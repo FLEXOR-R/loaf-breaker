@@ -58,7 +58,7 @@ turn ALGO 1 60
 wait 200
 turn K3 -1 60
 wait 300
-expect ppre 13
+expect ppre 20
 expect psmp 1
 wait 1500
 shot kit_snare.png
