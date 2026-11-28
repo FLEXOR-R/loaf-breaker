@@ -652,7 +652,9 @@ files before it define. `app/dsp/*.c` are separate `o2` units (brk, brk_fx, kick
   0.9.1"): the last `loaf-vA.B.C` tag's patch + 1 (`scripts/loaf_version.sh next`), or `./LOAF_FROM` if higher
   (0.9.21 now, FLEXOR: "on va dire 0.9.21"; then 0.9.22 ...; write 0.10.0 or 1.0.0 there for a new minor or major). Before: X.YY, 0.02 to 0.267. The package's own
   number (fm1-base's X.Y.Z, two digits each) is `scripts/loaf_version.sh pkg`: 0.267 is 1.0.68, A.B.C is A+2 . B . C
-  (0.9.1 is 2.9.1, 1.0.0 is 3.0.0), always above the one before (`check` in CI). Don't tag by hand. (`scripts/next_version.sh` and
+  (0.9.1 is 2.9.1, 1.0.0 is 3.0.0), always above the one before (`check` in CI). After 0.9.99 (28 Nov 2026, FLEXOR: "on
+  reste en 0.9 dans tous les cas"): 0.9.100, 0.9.101 ... (the package A+2 . B + C/100 . C%100: 0.9.100 is 2.10.0, up to
+  0.9.999); never a 0.10.x, it would sort under them. Don't tag by hand. (`scripts/next_version.sh` and
   `VERSION` are CHOPPAH's main branch's.)
 - **Always push to GitHub after changes** (Laurens' standing rule, 4 Nov 2026): commit and push as soon as a change is
   done, before moving on: to `dev` (a TEST build for FLEXOR), never straight to `loaf` (FLEXOR, 12 Nov 2026); `loaf`
