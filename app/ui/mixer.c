@@ -50,6 +50,10 @@ static void mix_value(uint32_t h, int i, char *t)
     } else if (i < 3)                    /* (K4: the MELODY's, 0.200-0.208; the ARP's route in 0.9.29-0.9.30, SENDS'
                                           * alone since, FLEXOR) */
         pct_text(i == 1 ? set.kick.volume : set.perc.volume, t);
+#if !LB_BIG
+    else
+        text_cat(t, SPK_NAME[set2.spk % SPK_MODES]);   /* (0.9.98: SPEAKER) */
+#endif
 }
 
 /* the MIXER's strip: four channels side by side (a fader, its value; BREAK and KICK with their level meters, FX with
@@ -79,7 +83,12 @@ static void mix_fader(int32_t x, float v, int on)   /* 0..1 from the bottom */
 }
 static void mix_picture(int32_t top)
 {
-    static const char *const NAME[5][4] = {{"BREAK", "KICK", "PERC", ""}, {"FX", "DRUMS", "DUCKS", "ROLL"},
+#if LB_BIG
+#define MX_K4 ""
+#else
+#define MX_K4 "SPEAKER"                  /* (0.9.98) */
+#endif
+    static const char *const NAME[5][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
                                            {"COMP", "RATIO", "DUCK", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "D RELEASE", "DUCKS"},
                                            {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};
@@ -168,6 +177,16 @@ static void mix_picture(int32_t top)
     mix_meter(90, meter_kick);
     mix_fader(130, set.perc.volume, set.perc.volume > 0.0f);
     mix_meter(150, meter_perc);
+#if !LB_BIG
+    {                                    /* (0.9.98: SPEAKER, the one taken lit; the speaker cut now: its box white) */
+        uint32_t j;
+        for (j = 0; j < SPK_MODES; j++) {
+            int on = set2.spk % SPK_MODES == j;
+            cv_rect(186, 22 + (int32_t)j * 26, 48, 22, on ? (j && app_spk_cut ? C_WHITE : C_BLOCK_HI) : C_BLOCK);
+            cv_text(190, 27 + (int32_t)j * 26, &FONT_XS, SPK_NAME[j], on ? C_BLACK : C_GRAY);
+        }
+    }
+#endif
 }
 static void draw_mixer(void)
 {

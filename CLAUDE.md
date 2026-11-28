@@ -256,6 +256,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   until 0.9.96), K3 RESO (set2.freso 0..100, 2 % a detent, `brk_fx_reso`: `res_of` adds it to both filters' 12 dB
   kinds, 0 bit for bit as before, 100 k 0.2), K4 KICK SWITCH (SCREEN FX's K4 until 0.9.96); SCREEN FX's K3 and K4
   empty. Probes bft freso; scenario filters (drumflt, kill moved there); engine test (each kind at the cutoff).
+- SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
+  on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
+  `spk_poll` (each frame): cut when OFF, or USB OFF and a computer connected (`usb_pc`: plat_battery 4 on the device,
+  plat_usb_session on the host), never with headphones in (fm1.toml `headphones = true`, plat_headphones 1). Cut:
+  `app_spk_cut` (app.h APP_GAIN 0) then plat_usb_audio_full(1); app_render puts MASTER's gain on itself, so the USB
+  recording's level never moves; the speaker silent. LB_BIG: never. Probes spk spkcut; scenario speaker (its wavs: the
+  speaker 0, the USB as ON).
 - KDR KSN KHH KCP (27 Nov 2026, 0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare, kill clap, kill hh
   pour pouvoir les activer ou désactiver"): `BKF_KDR`..`BKF_KCP`, last in BKF_* (after PEQ; BKF_N 34: PAD_BIT is a
   mask of keys, not of functions, so BKF_N may pass 32; a function a byte, 1 + BKF_*, up to 254): switches, app.c

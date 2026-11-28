@@ -43,6 +43,10 @@ void app_splash(void);
  * power-on as the saved setting says, advertising as "CHOPPAH XXXX" */
 #define APP_LOOP
 #define APP_DIM_LEVELS                   /* LOAF BREAKER (0.9.57): plat_dim_ns, SYSTEM › LIGHTS' GLOW at any strength */
+#define APP_GAIN(m) (app_spk_cut ? 0u : (m) * (m) >> 12)   /* LOAF BREAKER (0.9.98, MIX › LEVELS K4 SPEAKER): the
+                                         * speaker cut (app.c spk_poll), with USB audio full: the USB recording at its
+                                         * level as ever (app_render puts MASTER on itself), the speaker silent */
+extern volatile unsigned char app_spk_cut;
 #define APP_OVERLOAD                     /* the render over 90 % of its time: the FX chain sheds slots (PRD E-7) */
 /* LOAF BREAKER (24 Nov 2026, FLEXOR: "de quoi envoyer ce que j'ai fait sur le VST sur la machine ... un système de
  * traduction et de synchronisation"): fm1-base's backup and restore over USB (fm1.toml backup = true, device/backup.c):

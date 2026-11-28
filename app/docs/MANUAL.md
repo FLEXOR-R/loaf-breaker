@@ -179,7 +179,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
 | SEQ | PATTERN | The lanes (ALGORITHM); the views FULL, DRUMS and **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) on SELECT |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
-| LFO | MIX | LEVELS (BREAK, KICK, PERC), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
+| LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
 | GLO | SYSTEM | MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS, RESET (§7) |
 
@@ -1227,7 +1227,7 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| LEVELS | BREAK: the break's level (its throws into the delay and the reverb too) | KICK: the kick's level (the KICK page's VOLUME) | PERC: the snare, the hat and the clap together | |
+| LEVELS | BREAK: the break's level (its throws into the delay and the reverb too) | KICK: the kick's level (the KICK page's VOLUME) | PERC: the snare, the hat and the clap together | SPEAKER: ON; USB OFF (the speaker silent while a computer is connected over USB: record on the computer without the FM-1's speaker playing too); OFF (always silent). The headphones always play, and the USB recording keeps its level (MASTER) |
 | ROUTING | FX: the master FX chain against the dry sound | DRUMS: through the FX chain or around it | DUCKS: what MASTER's DUCK pushes down at each kick: BREAK (the break and its echoes), PERC (the snare, hats and clap alone: the kick in front of the snare, the break untouched), BOTH. The same as DYNAMICS' K4 | ROLL: what R8 · R16 · R32 roll: BREAK, KICK (the kick hit at the roll's rate instead of its pattern; the break plays on) or BOTH |
 | MASTER | COMP (its reduction metered) | RATIO (COMP's) | DUCK | MAX OUT |
 | DYNAMICS | COMP's ATTACK | COMP's RELEASE | DUCK's RELEASE | DUCKS: BREAK, PERC or BOTH |

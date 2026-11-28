@@ -485,13 +485,48 @@ typedef struct {
     uint8_t bft, freso;                  /* MIX › FILTERS (0.9.97): the break filter's kind (BRK_DFT_*), RESO 0..100 */
     uint8_t ohd, ohl;                    /* the hat open (0.9.97): OH DECAY, OH LEVEL (% of the hat's), 1 + 0..100 (0: the
                                           * starting 68, 92) */
-    uint8_t rsv[27];
+    uint8_t spk;                         /* MIX › LEVELS K4 SPEAKER (0.9.98): 0 ON, 1 USB OFF (off while a computer is
+                                          * connected), 2 OFF; the headphones always play (spk_poll) */
+    uint8_t rsv[26];
 } set2_t;
 static set2_t set2;
 static void set2_defaults(void)
 {
     memset(&set2, 0, sizeof set2);
     set2.magic = S2_MAGIC;
+}
+volatile unsigned char app_spk_cut;     /* the speaker cut now (APP_GAIN 0, USB audio full): spk_poll */
+#define SPK_MODES 3u
+static const char *const SPK_NAME[SPK_MODES] = {"ON", "USB OFF", "OFF"};
+static int usb_pc(void)                  /* a computer connected and awake */
+{
+#if defined(PLAT_HOST)
+    return plat_usb_session() != 0u;     /* (the simulator's "usb unplug" / "usb plug") */
+#else
+    return plat_battery() == 4;          /* (the bus configured and not suspended: unplugged, it is suspended) */
+#endif
+}
+/* the speaker (0.9.98, a player's ask: recording on a computer over USB, the FM-1's speaker played too): cut by
+ * MASTER's gain at 0 for the FM-1's own output, the USB audio taken at full level before it (plat_usb_audio_full),
+ * app_render putting MASTER on the USB itself, so the recording's level never moves. The headphones plugged in: never
+ * cut (the speaker mutes itself then). The order keeps every block's USB level right: cut before full, full off
+ * before the cut ends. Main loop */
+static void spk_poll(void)
+{
+    uint32_t m = set2.spk % SPK_MODES;
+    int want = m && plat_headphones() != 1 && (m == 2u || usb_pc());
+#if LB_BIG
+    want = 0;                            /* (the VST: no speaker) */
+#endif
+    if (want == (int)app_spk_cut)
+        return;
+    if (want) {
+        app_spk_cut = 1u;
+        plat_usb_audio_full(1);
+    } else {
+        plat_usb_audio_full(0);
+        app_spk_cut = 0u;
+    }
 }
 static uint32_t oh_dec(void) { return set2.ohd ? (set2.ohd - 1u > 100u ? 100u : set2.ohd - 1u) : 68u; }
 static uint32_t oh_lvl(void) { return set2.ohl ? (set2.ohl - 1u > 100u ? 100u : set2.ohl - 1u) : 92u; }
@@ -2853,6 +2888,10 @@ static float meter(const float *x, uint32_t n, float last)
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
+    if (app_spk_cut) {                   /* (0.9.98: the speaker cut, the render at full level for USB: MASTER here) */
+        uint32_t mp = plat_master();
+        master_q12 = mp * mp >> 12;
+    }
     /* (LOAF BREAKER: the block's buffers in the pool, 10 KB of RAM freed: the pool is RAM as fast) */
     static float mono[APP_BLOCK] PLAT_POOL, l[APP_BLOCK] PLAT_POOL, r[APP_BLOCK] PLAT_POOL, echo[APP_BLOCK] PLAT_POOL,
                  verb[APP_BLOCK] PLAT_POOL;

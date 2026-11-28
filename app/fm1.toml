@@ -15,6 +15,7 @@ mirror = true                  # LOAF BREAKER (0.9.43, FLEXOR): the screen and p
 backup = true                  # (LOAF BREAKER, 24 Nov 2026: everything saved over USB, the VST <-> FM-1 transfer; app.h APP_BACKUP_*)
 pool_spare = 3072              # LOAF BREAKER (0.9.43): the mirror's buffers (mr_seg, mr_msg, mr_wire, ~3 KB) spent the
                                # pool's 8 KB margin on purpose; 3,352 B are left: anything more in the pool frees its room first
+headphones = true             # LOAF BREAKER (0.9.98): the jack read (plat_headphones): MIX › LEVELS K4 SPEAKER never cuts the headphones
 midi_stamp = true             # LOAF BREAKER: MIDI in (the clock) stamped where it lands, USB and TRS (fm1-base)
 words = "words.tsv"
 font_trim = true               # LOAF BREAKER: each glyph stored as its lit box (the same pixels, the fonts ~55 % smaller);
