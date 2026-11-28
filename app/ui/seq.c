@@ -726,11 +726,13 @@ static const char *grp_name(uint32_t g)  /* LOAF BREAKER: a group of 16 as the s
     return N[g % NGRP];
 }
 static int grp_blocked(uint32_t g)       /* LOAF BREAKER: pattern g (0..63) can't come in now: another group, this
-                                          * one's changes not saved, playing (said) */
+                                          * one's changes not saved, playing (said); 0.9.99: only when another changed
+                                          * group is parked already (park in app.c) */
 {
-    if (g / NPAT % NGRP == set.pgrp || !grp_changed() || !playing_now())
+    uint32_t grp = g / NPAT % NGRP;
+    if (grp == set.pgrp || !grp_changed() || !playing_now() || !park.on || park.g == grp)
         return 0;
-    app_say("SAVE OR STOP", grp_name(set.pgrp));
+    app_say("SAVE OR STOP", grp_name(park.g));
     return 1;
 }
 static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the one playing (its group in first: this
@@ -738,13 +740,35 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
 {
     uint32_t grp = g / NPAT % NGRP;
     if (grp != set.pgrp) {
+        uint32_t was = set.pgrp % NGRP;
+        int chg;
         if (grp_blocked(g))
             return 0;
-        if (grp_changed() && !grp_save()) {
+        chg = grp_changed();
+        if (chg && !playing_now() && !grp_save()) {
             app_say("SAVE", "FAILED");
             return 0;
         }
-        grp_load(grp);
+        chg = chg && playing_now();      /* (0.9.99: playing, a changed group is parked, not written) */
+        if (park.on && park.g == grp) {  /* (back to the parked group: from RAM, swapped with this one) */
+            park_swap();
+            set.pgrp = (uint8_t)grp;
+            dx_lens();
+            grp_sum = grp_hash();
+            grp_new = 0u;
+            grp_unsaved = 1u;
+            park.g = (uint8_t)was;
+            park.on = (uint8_t)chg;
+        } else {
+            if (chg) {
+                memcpy(park.p, pats.p, sizeof park.p);
+                memcpy(park.kh, pats.kn, KH_SIZE);
+                memcpy(park.sb, steps.b, sizeof park.sb);
+                park.g = (uint8_t)was;
+                park.on = 1u;
+            }
+            grp_load(grp);
+        }
         undo_idx = 0xFFu;                /* (an undo was the other group's) */
     }
     set.pattern = (uint8_t)(g % NPAT);

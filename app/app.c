@@ -1353,7 +1353,8 @@ static km2_t km2 PLAT_POOL;
  * each (the pattern's bar64), a step 0..254 (the function's place, sk_norm) or MO_NONE (nothing there: the value
  * before holds). Each pattern (0..63) plays one, OFF or M1-M4 (`pat`). RAM (1.1 KB: the pool has no room), saved after
  * km2 in its object (OBJ_KMEM2 had 2 KB free; an older save's object is km2 alone: no motion) */
-#define MO_N 4u
+#define MO_N 8u                          /* (0.9.99, FLEXOR: "ok pour + de motion": M1-M8; 4 until 0.9.98) */
+#define MO_N_OLD 4u
 #define MO_LANES 4u
 #define MO_STEPS 64u
 #define MO_NONE 0xFFu
@@ -1361,10 +1362,12 @@ static km2_t km2 PLAT_POOL;
 typedef struct {
     uint8_t tag, rsv[3];
     uint8_t fn[MO_N][MO_LANES];          /* (each lane's function, 1 + SK_*; 0 empty) */
-    uint8_t pat[64];                     /* (each pattern (NPAT_ALL, asserted below)'s motion: 0 OFF, 1..MO_N) */
+    uint8_t pat[64];                     /* (each pattern (NPAT_ALL, asserted below)'s motion: 0 OFF, a code of
+                                          * track.c's MO_KIND_NAME: 1..4 M1-M4, 8..11 M5-M8, the others chains) */
     uint8_t v[MO_N][MO_LANES][MO_STEPS];
 } motion_t;
 _Static_assert(sizeof(km2_t) + sizeof(motion_t) <= 3840u, "km2 and the motions share a store object");
+#define MO_OLD_SIZE (4u + MO_N_OLD * MO_LANES + 64u + MO_N_OLD * MO_LANES * MO_STEPS)   /* (0.9.85-0.9.98's motion_t) */
 static motion_t mo;
 static void mo_defaults(void)
 {
@@ -1437,7 +1440,19 @@ static uint32_t grp_hash(void)
             h = (h ^ r[k][i]) * 16777619u;
     return h;
 }
-static int grp_changed(void) { return grp_new || grp_hash() != grp_sum; }
+/* LOAF BREAKER (0.9.99, FLEXOR: "changer de groupe de patterns en jouant, sans SAVE OR STOP"): a group whose patterns
+ * changed, left while playing, is kept here in RAM (its patterns, notes and hits, step bytes; its drums' bars 3-4 are
+ * dx's, every group's) instead of being written (a write stops the sound): written once the FM-1 stops (park_poll), or
+ * at SAVE; back to it, it comes from here (swapped with the group in RAM). One group parked at a time: leaving a
+ * changed group while another is parked is refused as before, SAVE OR STOP */
+static struct {
+    uint8_t on, g;
+    pat_t p[NPAT];
+    uint8_t kh[KH_SIZE];
+    uint8_t sb[NPAT][STEPB_N];
+} park;
+static uint8_t grp_unsaved;              /* (the group in RAM came back from park: changed whatever its hash) */
+static int grp_changed(void) { return grp_new || grp_unsaved || grp_hash() != grp_sum; }
 static uint8_t wiped;                    /* LOAF BREAKER (0.263): SYSTEM › RESET WIPE MEMORY done: nothing saved until a
                                           * restart (track.c wipe_step) */
 static int grp_save(void)                /* the group in RAM to its objects: 1 done */
@@ -1454,9 +1469,41 @@ static int grp_save(void)                /* the group in RAM to its objects: 1 d
     if (ok) {
         grp_sum = grp_hash();
         grp_new = 0u;
+        grp_unsaved = 0u;
         dx_old = 0u;                     /* (OBJ_DX written: lengths of 64 kept from now on) */
     }
     return ok;
+}
+static int park_save(void)               /* (0.9.99) the parked group to its objects: 1 done (none parked: 1) */
+{
+    uint32_t g = park.g % NGRP;
+    if (!park.on)
+        return 1;
+    if (wiped)
+        return 0;
+    if (plat_store_save(OBJ_PG0 + g, park.p, sizeof park.p) == 0 &&
+        plat_store_save(OBJ_KG0 + g, park.kh, KH_SIZE) == 0 &&
+        plat_store_save(OBJ_SG0 + g, park.sb, sizeof park.sb) == 0 && plat_store_save(OBJ_DX, &dx, sizeof dx) == 0) {
+        park.on = 0u;
+        return 1;
+    }
+    return 0;
+}
+static void park_swap(void)              /* (0.9.99) the group in RAM and the parked one, byte for byte */
+{
+    uint8_t *a[3] = {(uint8_t *)pats.p, pats.kn[0], steps.b[0]}, *b[3] = {(uint8_t *)park.p, park.kh, park.sb[0]};
+    const uint32_t n[3] = {sizeof pats.p, KH_SIZE, sizeof steps.b};
+    uint32_t k, i;
+    for (k = 0; k < 3u; k++)
+        for (i = 0; i < n[k]; i++) {
+            uint8_t t = a[k][i];
+            a[k][i] = b[k][i];
+            b[k][i] = t;
+        }
+}
+static const pat_t *grp_parked(uint32_t g)   /* (0.9.99: group g's patterns when parked, else 0: read from its objects) */
+{
+    return park.on && park.g == g % NGRP ? park.p : 0;
 }
 static int grp_has(uint32_t g)           /* the group's own objects there, whole */
 {
@@ -1491,6 +1538,7 @@ static void grp_load(uint32_t g)         /* group g into RAM (none saved yet: em
     dx_lens();
     grp_sum = grp_hash();
     grp_new = 0u;
+    grp_unsaved = 0u;
 }
 /* LOAF BREAKER (0.9.26, FLEXOR): each kick's own FX section (EQ B, EQ S, FX1, FX2: set.keq, set.kfx, kfxx, kmbc),
  * KICK 1..20, kept here packed (every setting 0..1 as 16 bits) while another kick plays; set.* hold the kick playing's.
@@ -1509,7 +1557,7 @@ typedef struct {
     } k[KICK_MEMS];
 } kfxm_t;
 _Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
-static kfxm_t kfxm PLAT_POOL;            /* (0.9.71: in the pool, for the RAM) */
+static kfxm_t kfxm;                      /* (0.9.71-0.9.98 in the pool; 0.9.99: in RAM, the pool's room to the dub line) */
 static float *kfx_f(uint32_t j, uint32_t i)   /* the kick FX slot j's setting i (KFX_NF of them) */
 {
     brk_fxslot_t *s = &set.kfx[j % BRK_KFX_SLOTS];
@@ -1658,7 +1706,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
         return 0;
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
     return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
-           plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() &&
+           plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
            klab_save() == 0 &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
            (kfx_put(set.kslot), plat_store_save(OBJ_KFXM, &kfxm, sizeof kfxm) == 0) &&   /* (each kick's FX, 0.9.26) */
@@ -2100,9 +2148,9 @@ static int16_t pcm_a[CH_PCM_MAX] PLAT_POOL;
 #if LB_BIG
 #define CH_DUB_LEN 176400u               /* (LOAF BREAKER's VST: 2 s a side, every time at every tempo) */
 #else
-#define CH_DUB_LEN 24256u                /* the dub delay's line: 0.55 s a side, 3/8 down to 123 BPM, 1/4 to 82 (0.9.71, FLEXOR,
-                                          * for the RAM: 0.70 s before, 3/8 down to 97; 12.9 KB of pool for the drums' room
-                                          * and the kicks' FX sections) */
+#define CH_DUB_LEN 28666u                /* the dub delay's line: 0.65 s a side, 3/8 down to 104 BPM, 1/4 to 69 (0.9.99,
+                                          * FLEXOR: the reverb's RAM freed, the drums' room and the kicks' FX sections back
+                                          * in RAM for the pool; 0.55 s in 0.9.71-0.9.98, 0.70 s before) */
 #endif
 static int16_t dub_line[CH_DUB_LEN] PLAT_POOL;
 static int16_t ovl_line[2u * OVL_LINE] PLAT_POOL;   /* the overlays' JET (1 KB; 4 KB with WOBBLE until 0.9.57) */
@@ -2650,6 +2698,13 @@ void app_init(void)
         mo_defaults();                   /* (0.9.85: the motions; a save before them: none) */
         if (kn == (int)(sizeof km2 + sizeof mo) && lb_bu_buf[sizeof km2] == MO_TAG)
             memcpy(&mo, lb_bu_buf + sizeof km2, sizeof mo);
+        else if (kn == (int)(sizeof km2 + MO_OLD_SIZE) && lb_bu_buf[sizeof km2] == MO_TAG) {
+            const uint8_t *o = lb_bu_buf + sizeof km2;   /* (0.9.85-0.9.98: four motions; M1-M4 kept, M5-M8 empty) */
+            memcpy(&mo, o, 4u);
+            memcpy(mo.fn, o + 4u, MO_N_OLD * MO_LANES);
+            memcpy(mo.pat, o + 4u + MO_N_OLD * MO_LANES, sizeof mo.pat);
+            memcpy(mo.v, o + 4u + MO_N_OLD * MO_LANES + sizeof mo.pat, MO_N_OLD * MO_LANES * MO_STEPS);
+        }
         if (kn >= (int)sizeof km2)
             memcpy(&km2, lb_bu_buf, sizeof km2);
         if (kn < (int)sizeof km2 || km2.magic != KM2_MAGIC)

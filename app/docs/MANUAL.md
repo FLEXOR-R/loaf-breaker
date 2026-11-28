@@ -536,7 +536,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | GAT | Gate: the break chopped on the beat | RATE | LENGTH (how much of each gate sounds) | | LATCH: ON, a press turns it on and the next off |
 | RND | Random slices | Amount | Random pitch | | LATCH: ON, a press turns it on and the next off |
 | FLT | Filter throw: the DJ filter sweeps to its target while held, back when let go | TARGET (low-pass left, high-pass right) | RESO | SPEED | THRU: BREAK (the break), DRUMS (the kick, the snare, the hat, the clap), BOTH |
-| DUB | Dub throw: the break into an echo while held, its tail ringing out | TIME (1/8, 3/16, 1/4, 3/8) | FEEDBACK | TONE | MIX (with a DELAY in the FX chain: that slot's own four) |
+| DUB | Dub throw: the break into an echo while held, its tail ringing out | TIME (1/8, 3/16, 1/4, 3/8; the echo holds 0.65 s: 3/8 down to 104 BPM, 1/4 down to 69) | FEEDBACK | TONE | MIX (with a DELAY in the FX chain: that slot's own four) |
 | ARP | Its ARP effect over the mix, while held (or latched): DIVE, RISE, RADIO, CRUSH, LO-FI, DIST, RING, CHOP, GATE, DUCK, PAN, BOOM, JET, KICK X2, KICK X4, KICK TRI | EFFECT | AMOUNT (that effect's) | TIME: RATE for CHOP, GATE, PAN; SWEEP for DIVE, RISE | LATCH (on RISE: RETURN, its sweep back down once let go: CUT, 1/4 BAR .. 2 BARS; RISE never latches) |
 | Several ARP keys | Put ARP on more than one key (CUSTOM, ARP › BLK): each is its own, with its own EFFECT and its own LATCH, and they play together (hold two, latch one and hold another…). The knobs tune the ARP key pressed last (its number shows under FX: MORE). Shared by all: ON / OFF, RATE, SWEEP, and each effect's AMOUNT and THRU | | | | |
 | ARP, FX while held (MORE) | | THRU: BREAK, KICK or THRU (everything; the ARP page's the same) | ON / OFF (OFF: K1 browses silent) | RATE (1/4 … 1/32) | SWEEP (1/4 bar … 2 bars) |
@@ -572,10 +572,11 @@ clap), each 32 steps in a new pattern whatever the mode (LENGTH: 16, 32 or 64). 
 pages (left of P1: P64); while playing, the next one starts when the loop comes round (the header shows "P2>").
 
 **Four groups of 16.** The FM-1 keeps one group in memory at a time: P1–16, P17–32, P33–48 or P49–64; the others wait
-in its flash. Within a group nothing changes. Going to another group reads it in, so the sound plays on, with one
-exception: if the group you leave has changes not yet saved, they must be written first, and a write cuts the sound
-for a moment. So, stopped, they are saved on the way (no sound to cut); playing, the FM-1 stays where it is and says
-**SAVE OR STOP**: press SAVE (or stop), then pick the pattern again. The same goes for a track or a drop that leads
+in its flash. Within a group nothing changes. Going to another group reads it in, so the sound plays on. If the group
+you leave has changes not yet saved: stopped, they are saved on the way; playing, the FM-1 keeps that group aside in
+its memory (a write would cut the sound) and writes it as soon as you stop (or at SAVE): go back to it and your
+changes are there. One group waits like that at a time: if one is waiting already and the group you are in has
+changes too, the FM-1 stays where it is and says **SAVE OR STOP**. The same goes for a track or a drop that leads
 into another group. A new group starts with 16 empty patterns.
 
 **SEQ** opens the sequencer. **ALGORITHM** picks what the white keys edit: every lane of the grid, top to bottom and
@@ -726,7 +727,7 @@ filter, the PRE EQ's gains and frequencies, the break's filter (BRK FLT), the SU
 lane keeps the function it was recorded with; recording another function on a lane replaces it. Between two written
 steps the value holds. While you turn a knob, its own lane waits for your hand.
 
-- **K1 MOTION**: the pattern's motion, OFF or M1–M4 (four motions, each pattern picks one: the motion changes with
+- **K1 MOTION**: the pattern's motion, OFF or M1–M8 (eight motions, each pattern picks one: the motion changes with
   the pattern). A pattern without one takes the first free motion as soon as REC writes.
 - **K2 REC**: OFF / ON (never saved: off at power-on).
 - **K3 LANE** (or ALGORITHM): K1–K4 or ALL, the lane lit on the page and the one CLEAR empties.
@@ -739,10 +740,10 @@ them.
 
 **ARP › M SET** (MOTION SETTINGS, ARP's last tab):
 
-- **K1 LENGTH**: the pattern's motion (the same as MOTION's K1): OFF, M1–M4 (64 steps each), **M1+M2** or **M3+M4**
-  (128 steps, 8 bars), **M1>M4** (256 steps, 16 bars: 22.6 s at 170). A chain is one motion: one REC pass writes M1,
-  then M2… as it goes, and it plays back at the engine's own count of steps, never drifting. The page shows the four
-  blocks (the chain's lit, the one playing white, RECORDED or EMPTY) and a bar of the place over the whole length; the
+- **K1 LENGTH**: the pattern's motion (the same as MOTION's K1): OFF, M1–M8 (64 steps each), **M1+M2**, **M3+M4**,
+  **M5+M6** or **M7+M8** (128 steps, 8 bars), **M1>M4** or **M5>M8** (256 steps, 16 bars: 22.6 s at 170). A chain is
+  one motion: one REC pass writes M1, then M2… as it goes, and it plays back at the engine's own count of steps, never
+  drifting. The page shows the eight blocks (the chain's lit, the one playing white, a bar under a recorded one) and a bar of the place over the whole length; the
   MOTION page shows the motion of the chain playing (its name by K1).
 - **K2 RESTART**: PATTERN (the chain starts again at PLAY and at every pattern) or PLAY (at PLAY alone: across
   patterns it goes on).

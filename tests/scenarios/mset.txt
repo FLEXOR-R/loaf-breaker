@@ -10,7 +10,7 @@ wait 150
 turn SELECT 6 10
 wait 150
 expect opage 6
-turn K1 7 10
+turn K1 13 10   # (0.9.99: M1>M4 after M1-M8 and the four pairs)
 wait 100
 expect mo 7
 turn SELECT -1 10

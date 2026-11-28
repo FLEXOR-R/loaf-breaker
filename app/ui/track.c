@@ -479,7 +479,9 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
                                           * canvas for room: it is drawn again before it is shown) */
             uint32_t sl = ui.drop_pat % NPAT, n = (sl + 1u) * (uint32_t)sizeof(pat_t);
             pat_t *tp = (pat_t *)(void *)cv_px;
-            if (plat_store_head(OBJ_PG0 + ui.drop_pat / NPAT % NGRP, tp, n) == (int)n)
+            if (grp_parked(ui.drop_pat / NPAT))   /* (0.9.99: a parked group: from RAM) */
+                p = (pat_t *)(void *)&grp_parked(ui.drop_pat / NPAT)[sl];
+            else if (plat_store_head(OBJ_PG0 + ui.drop_pat / NPAT % NGRP, tp, n) == (int)n)
                 p = &tp[sl];
             else {
                 memset(&tp[0], 0, sizeof(pat_t));   /* (none saved: an empty pattern) */
@@ -2128,7 +2130,11 @@ static void track_open(void)
  * each pattern; PLAY: at PLAY alone, on across patterns), K3 REC MODE (TOUCH: the steps turned; LATCH: a lane touched
  * written each step until REC goes off or PLAY stops), K4 COPY (left the pair, five right copy); motion_t rsv[0]:
  * MO_SET_TAG | bit 0 RESTART PLAY, bit 1 LATCH, bit 2 the MOT key's off. ---- */
-#define MO_KINDS 8u                      /* (0 OFF, 1..4 M1..M4, 5 M1+M2, 6 M3+M4, 7 M1>M4) */
+#define MO_KINDS 15u                     /* (codes, as saved: 0 OFF, 1..4 M1..M4, 5 M1+M2, 6 M3+M4, 7 M1>M4; 0.9.99: 8..11
+                                          * M5..M8, 12 M5+M6, 13 M7+M8, 14 M5>M8; turned in MO_ORD's order) */
+static const uint8_t MO_ORD[MO_KINDS] = {0u, 1u, 2u, 3u, 4u, 8u, 9u, 10u, 11u, 5u, 6u, 12u, 13u, 7u, 14u};
+static uint32_t mo_code(uint32_t m) { return m <= 4u ? m : m + 3u; }   /* (motion m, 1..8: its code alone) */
+static int mo_chain(uint32_t k) { return (k >= 5u && k <= 7u) || k >= 12u; }
 #define MO_SET_TAG 0x50u
 static uint8_t mo_arm, mo_lane;          /* (REC; the lane K3 shows, MO_LANES: ALL) */
 static int32_t mo_last = -1;             /* (the place put last) */
@@ -2136,7 +2142,7 @@ static uint32_t mo_hand[MO_LANES];       /* (when the hand last turned each lane
 static uint8_t mo_latched;               /* (LATCH: the lanes touched since REC went on) */
 #define MO_CLR_N 5u                      /* (FLEXOR: "un clear avec 5x turn": K4 five detents right, within 2 s of each
                                           * other, clears; left, or a pause, starts the count again) */
-static uint8_t mo_clr_n, mo_cp;          /* (and COPY's: its count, the pair, 0..11) */
+static uint8_t mo_clr_n, mo_cp;          /* (and COPY's: its count, the pair, 0..55) */
 static uint32_t mo_clr_t;
 static uint32_t mo_set(void) { return (mo.rsv[0] & 0xF8u) == MO_SET_TAG ? mo.rsv[0] & 7u : 0u; }
 static void mo_set_put(uint32_t v) { mo.rsv[0] = (uint8_t)(MO_SET_TAG | (v & 7u)); set_dirty = 1u; }
@@ -2146,8 +2152,12 @@ static uint32_t mo_of(void)              /* the pattern's kind: 0 OFF, 1..7 */
     uint32_t k = mo.pat[pat_cur() % NPAT_ALL];
     return k < MO_KINDS ? k : 0u;
 }
-static uint32_t mo_base(uint32_t k) { return k == 0u ? 0u : k <= MO_N ? k - 1u : k == 6u ? 2u : 0u; }
-static uint32_t mo_len(uint32_t k) { return k == 5u || k == 6u ? 128u : k == 7u ? 256u : 64u; }
+static uint32_t mo_base(uint32_t k)
+{
+    static const uint8_t B[MO_KINDS] = {0u, 0u, 1u, 2u, 3u, 0u, 2u, 0u, 4u, 5u, 6u, 7u, 4u, 6u, 4u};
+    return B[k % MO_KINDS];
+}
+static uint32_t mo_len(uint32_t k) { return k == 5u || k == 6u || k == 12u || k == 13u ? 128u : k == 7u || k == 14u ? 256u : 64u; }
 static int32_t mo_pos(const brk_status_t *st)   /* the place in the pattern's motion, -1 none */
 {
     uint32_t p = mo_set() & 1u ? st->play_pos : st->pat_pos;
@@ -2155,7 +2165,7 @@ static int32_t mo_pos(const brk_status_t *st)   /* the place in the pattern's mo
         return -1;
     return (int32_t)(p % mo_len(mo_of()));
 }
-static uint32_t mo_cur(void)             /* the motion (1..4) the page shows and REC writes: the one playing, 0 none */
+static uint32_t mo_cur(void)             /* the motion (1..8) the page shows and REC writes: the one playing, 0 none */
 {
     brk_status_t st;
     int32_t p;
@@ -2213,12 +2223,12 @@ static void mo_rec(uint32_t kn)          /* SEL + K(kn + 1) turned: written, REC
         return;
     if (!mo_of()) {                      /* (none yet: the first motion no pattern uses and empty, or M1) */
         for (m = 1u; m <= MO_N; m++) {
-            for (j = 0; j < NPAT_ALL && mo.pat[j] != m; j++)
+            for (j = 0; j < NPAT_ALL && mo.pat[j] != mo_code(m); j++)
                 ;
             if (j == NPAT_ALL && !mo_used(m - 1u))
                 break;
         }
-        mo.pat[pat_cur() % NPAT_ALL] = (uint8_t)(m > MO_N ? 1u : m);
+        mo.pat[pat_cur() % NPAT_ALL] = (uint8_t)mo_code(m > MO_N ? 1u : m);
     }
     p = mo_pos(&st);
     if (p < 0)
@@ -2257,7 +2267,8 @@ static void mo_frame(const brk_status_t *st)   /* each frame: a new step, the pa
         mo_put(f - 1u, (float)v * (1.0f / 254.0f));
     }
 }
-static const char *const MO_KIND_NAME[MO_KINDS] = {"OFF", "M1", "M2", "M3", "M4", "M1+M2", "M3+M4", "M1>M4"};
+static const char *const MO_KIND_NAME[MO_KINDS] = {"OFF", "M1", "M2", "M3", "M4", "M1+M2", "M3+M4", "M1>M4",
+                                                   "M5", "M6", "M7", "M8", "M5+M6", "M7+M8", "M5>M8"};
 static const char *const MO_KNOB[4] = {"MOTION", "REC", "LANE", "CLEAR"};
 static void mo_value(int i, char *t)
 {
@@ -2285,7 +2296,11 @@ static void mo_turn(int i, int32_t d)
 {
     char t[16];
     if (i == 0) {
-        mo.pat[pat_cur() % NPAT_ALL] = (uint8_t)clamp((int32_t)mo_of() + (d > 0 ? 1 : -1), 0, (int32_t)MO_KINDS - 1);
+        uint32_t o;
+        for (o = 0; o < MO_KINDS && MO_ORD[o] != mo_of(); o++)
+            ;
+        o = (uint32_t)clamp((int32_t)(o % MO_KINDS) + (d > 0 ? 1 : -1), 0, (int32_t)MO_KINDS - 1);
+        mo.pat[pat_cur() % NPAT_ALL] = MO_ORD[o];
         set_dirty = 1u;
     } else if (i == 1)
         mo_arm = d > 0;
@@ -2344,7 +2359,7 @@ static void draw_motion(void)
             text_cat(t, "K");
             int_text((int32_t)k + 1, t + 1);
             cv_text(3, y + 2, &FONT_T, t, on ? C_BLACK : C_DIM);
-            if (k == 0u && m && mo_of() > MO_N) {   /* (a chain: which of it) */
+            if (k == 0u && m && mo_chain(mo_of())) {   /* (a chain: which of it) */
                 t[0] = 'M';
                 t[1] = (char)('0' + m);
                 t[2] = 0;
@@ -2375,7 +2390,7 @@ static void draw_motion(void)
 static const char *const MS_KNOB[4] = {"LENGTH", "RESTART", "REC MODE", "COPY"};
 static void ms_cp_text(char *t)          /* COPY's pair: from, to */
 {
-    uint32_t a = mo_cp / 3u, b = mo_cp % 3u;
+    uint32_t a = mo_cp / (MO_N - 1u), b = mo_cp % (MO_N - 1u);
     b += b >= a;
     t[0] = 'M';
     t[1] = (char)('1' + a);
@@ -2413,7 +2428,7 @@ static void ms_turn(int i, int32_t d)
     {                                    /* COPY: left the pair (round), five right within 2 s of each other copy */
         uint32_t now = plat_ms();
         if (d < 0) {
-            mo_cp = (uint8_t)((mo_cp + 1u) % 12u);
+            mo_cp = (uint8_t)((mo_cp + 1u) % (MO_N * (MO_N - 1u)));
             mo_clr_n = 0u;
             ms_cp_text(t);
             app_say("COPY", t);
@@ -2437,7 +2452,7 @@ static void ms_turn(int i, int32_t d)
         }
         mo_clr_n = 0u;
         {
-            uint32_t a = mo_cp / 3u, b = mo_cp % 3u;
+            uint32_t a = mo_cp / (MO_N - 1u), b = mo_cp % (MO_N - 1u);
             b += b >= a;
             memcpy(mo.fn[b], mo.fn[a], sizeof mo.fn[a]);
             memcpy(mo.v[b], mo.v[a], sizeof mo.v[a]);
@@ -2476,17 +2491,18 @@ static void draw_mset(void)
             }
             if (mo_off())
                 cv_text(110, 3, &FONT_T, "MOT OFF", C_AMB);
-            for (m = 0; m < MO_N; m++) {
-                int32_t x = 2 + (int32_t)m * 60;
+            for (m = 0; m < MO_N; m++) {     /* (0.9.99: eight, 29 px each; a recorded one its bar under the name) */
+                int32_t x = 2 + (int32_t)m * 29;
                 int in = k && m >= lo && m < lo + n, now = in && p >= 0 && m == lo + (uint32_t)p / MO_STEPS;
-                cv_rect(x, 13, 53, 25, now ? C_WHITE : in ? C_BLOCK_HI : C_BLOCK);
+                cv_rect(x, 13, 27, 25, now ? C_WHITE : in ? C_BLOCK_HI : C_BLOCK);
                 t[0] = 'M';
                 t[1] = (char)('1' + m);
                 t[2] = 0;
                 cv_text(x + 4, 15, &FONT_XS, t, in ? C_BLACK : C_DIM);
-                cv_text(x + 4, 29, &FONT_T, mo_used(m) ? "RECORDED" : "EMPTY", in ? C_BLACK : C_LINE);
-                if (in && m + 1u < lo + n)
-                    cv_text(x + 54, 21, &FONT_T, ">", C_HI);
+                if (mo_used(m))
+                    cv_rect(x + 4, 32, 19, 3, in ? C_BLACK : C_HI);
+                else
+                    cv_rect(x + 4, 33, 19, 1, in ? C_BLACK : C_LINE);
             }
             cv_rect(2, 42, 236, 4, C_BLOCK);
             if (p >= 0)

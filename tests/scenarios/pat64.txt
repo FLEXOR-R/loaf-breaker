@@ -1,7 +1,8 @@
 # LOAF BREAKER: 64 patterns, four groups of 16 (one in RAM). PRESETS left of P1: P64 (the fourth group, empty). A
 # change there, then P1 while stopped: the group saved first (its three objects), P1-16 in. Back to P64: the change
-# kept. Playing, a change, then PRESETS to P1: refused (SAVE OR STOP: a write would stop the sound); SAVE, then it
-# comes in at the loop's end. After a reboot: the group saved with SAVE in again.
+# kept. Playing, a change, then PRESETS to P1 (0.9.99, FLEXOR: no more SAVE OR STOP): P1-16 comes in at the loop's end,
+# P49-64 kept changed in RAM (parked, written once stopped); back to P64: the change there, from RAM. SAVE; after a
+# reboot: the group saved in again.
 #   app/build/host/loaf-breaker_host tests/scenarios/pat64.txt app/build/scenarios
 wait 4200
 expect pattern 0
@@ -38,20 +39,17 @@ turn PRESET 1 10
 wait 300
 shot q_p64_wait.png
 wait 3200
-expect pattern 63
-expect pgrp 3
-tap SAVE
-wait 300
-expect grp_dirty 0
-turn PRESET 1 10
-wait 3500
 expect pattern 0
 expect pgrp 0
+expect parked 4
 expect playing 1
 turn PRESET -1 10
 wait 3500
 expect pattern 63
+expect pgrp 3
+expect parked 0
 expect lane_kick 5
+expect grp_dirty 1
 tap PLAY
 wait 300
 tap SAVE

@@ -268,6 +268,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   interpolated; damping's pole squared, the low cut and the wobble at RV_SR): the REVERB slot and KILL BREAK's tail
   alike. rv_mem 18,048 B (36,034 before): RAM 78,608 of 98,304. The tail's decay as before to 0.1 dB, 2-5 kHz ~3.7 dB
   under. The engine test's second-slot check allows 3 % (an impulse's place among the four samples).
+- The RAM put to use (28 Nov 2026, 0.9.99, FLEXOR: "ok pour 1 ... ok pour + de motion. ok pour le dub delay plus long"):
+  (1) a changed group left while playing is parked: app.c `park` (on, g, its pats.p / kn+hits / steps.b), seq.c
+  pat_go (playing and changed: copied there, the other group read in; back to it: `park_swap`, `grp_unsaved` keeps it
+  changed), `park_save` once stopped (main.c app_frame) and in store_all; `grp_parked(g)` for the readers of another
+  group (track.c's drop pattern, the Studio's edx_bank); one at a time: grp_blocked refuses past it (SAVE OR STOP, the
+  parked one named); RESET ALL forgets it. Probe parked; scenarios grppark, pat64. (2) Eight motions: MO_N 8, motion_t
+  fn[8][4], v[8][4][64] (km2 + mo 3,812 of 3,840 B); track.c's kinds are codes as saved (0-7 as before, 8-11 M5-M8, 12
+  M5+M6, 13 M7+M8, 14 M5>M8), turned in `MO_ORD`'s order, `mo_code`, `mo_chain`; an older save's four read through
+  MO_OLD_SIZE; COPY's pairs 56; M SET's eight blocks. (3) The DUB line CH_DUB_LEN 28666, 0.65 s (3/8 down to 104 BPM):
+  perc.c's room combs `rm_c` and `kfxm` back in RAM, their pool to it. RAM 94,160 of 98,304 (4,144 B free), pool
+  340,216 of 344,064.
 - SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
   on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
   `spk_poll` (each frame): cut when OFF, or USB OFF and a computer connected (`usb_pc`: plat_battery 4 on the device,
