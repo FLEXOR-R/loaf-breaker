@@ -487,9 +487,15 @@ typedef struct {
                                           * starting 68, 92) */
     uint8_t spk;                         /* MIX › LEVELS K4 SPEAKER (0.9.98): 0 ON, 1 USB OFF (off while a computer is
                                           * connected), 2 OFF; the headphones always play (spk_poll) */
+    uint8_t slab[10][SNL_N];             /* the SNARE LAB (28 Nov 2026, FLEXOR): each snare memory's (SNARE 1-10), perc.h
+                                          * SNL_*, 0 none of it (snl_of) */
+    uint8_t sl_style;                    /* its MAKE's STYLE (SNL_STYLE_N) */
     uint8_t rsv[26];
 } set2_t;
 static set2_t set2;
+_Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
+static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
+static uint8_t *snl_cur(void) { return snl_of(set.pslot[PV_SNARE]); }
 static void set2_defaults(void)
 {
     memset(&set2, 0, sizeof set2);
@@ -1145,6 +1151,7 @@ static void perc_apply(void)             /* all the drums' voices for the engine
     perc_set(&pa);
     for (k = 0; k < 3u; k++)             /* (LOAF BREAKER: their extras) */
         perc_set_x(k, perc_x(k));
+    perc_set_lab(snl_cur());             /* (the SNARE LAB: the snare memory playing's) */
 }
 static void settings_apply(void)
 {

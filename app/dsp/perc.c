@@ -43,7 +43,14 @@ typedef struct {                         /* a voice sounding */
     float sa, sb, sf;
     uint8_t sact;
     uint8_t op;                          /* (0.9.97: the hat, hit open: the OH sound, perc_t's fourth voice) */
+    uint8_t lon;                         /* (SNARE LAB: its clap layer still sounding) */
+    float ce, chp, clp, re, rph, s1, s2, gg;   /* (SNARE LAB: CRACK's level and band, RIM's level and phase, RING's
+                                          * resonance, the GATE's gain) */
+    float lhp, llp, lph0, lph1, lpe, le, lx;   /* (its clap: the band, the bursts counted, their level, the tail, a
+                                          * clean layer's sample) */
+    uint32_t t, lw;                      /* (samples since the hit; the clap's wait, LW_NEW until it is known) */
 } pv_t;
+#define LW_NEW 0xFFFFFFFFu
 typedef struct {                         /* a voice's settings, mapped for the block */
     float f, dec, dec2, lvl, hpk, lpk, body, noise, crack, g, make;
     float depth, kpe, lift, room;        /* (LOAF BREAKER: the drop, its fall a sample, LIFT, the room's send) */
@@ -52,6 +59,10 @@ typedef struct {                         /* a voice's settings, mapped for the b
     uint32_t slen;                       /* the pitch; its tone, a low-pass or a high-pass) */
     float sstep;
     uint8_t shp;
+    uint8_t lab, wave, l_on, glue, curve;   /* (SNARE LAB: any of it on; BODY's WAVE; the clap's, clean; the noise's fall) */
+    float cr_amt, cr_hp, cr_lp, cr_dec, rim, rim_f, rim_dec, ratio, b1, bm, ring, rf;
+    float l_lvl, l_hpk, l_lpk, l_dec, l_dec2, l_sp, l_nb, lin, gstep;
+    uint32_t l_del, sgate, hold;
 } pc_t;
 static const uint8_t *volatile p_sd[PERC_VOICES];   /* (LOAF BREAKER 0.9.45: each drum's sample, perc_set_sample) */
 static volatile uint32_t p_sl[PERC_VOICES], p_sr[PERC_VOICES];
@@ -74,6 +85,28 @@ void perc_set_x(uint32_t voice, const uint8_t *x)
     uint32_t j;
     for (j = 0; j < PX_N; j++)
         p_x[voice % PERC_VOICES][j] = x[j];
+}
+
+static volatile uint8_t p_l[SNL_N];     /* (SNARE LAB: the snare's, perc_set_lab) */
+void perc_set_lab(const uint8_t *l)
+{
+    uint32_t j;
+    for (j = 0; j < SNL_N; j++)
+        p_l[j] = l[j];
+}
+static float lab_x(const volatile uint8_t *l, uint32_t j) { return brk_exp2f_c((float)(int8_t)l[j] * 0.04f); }
+BRK_COLD float perc_lab_ms(const uint8_t *l, float ms)
+{
+    float m = ms * lab_x(l, SNL_NDEC) + (float)l[SNL_HOLD] * 1.2f, c;
+    if (l[SNL_CLAP]) {                   /* (its clap's tail, after its delay) */
+        c = (float)l[SNL_CDEL] + perc_decay_ms(PV_CLAP, (float)l[SNL_CDEC] * 0.01f) * 0.7f;
+        m = c > m ? c : m;
+    }
+    if (l[SNL_GATE]) {
+        c = 15.0f * brk_exp2f_c((float)l[SNL_GATE] * 0.05f) + 1.0f + (float)l[SNL_GFADE] * 0.8f;
+        m = c < m ? c : m;
+    }
+    return m;
 }
 
 static volatile perc_t p_p;
@@ -129,6 +162,58 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
         c->body = 1.0f - 0.6f * snap;
         c->noise = 0.35f + 0.85f * snap;
         c->crack = snap;
+        c->lab = 0u;
+        c->l_on = 0u;
+        {                                /* SNARE LAB (all 0: none of it, the snare as it always was) */
+            const volatile uint8_t *l = p_l;
+            uint32_t j;
+            uint8_t any = 0u;
+            for (j = 0; j < SNL_N; j++)
+                any |= l[j];
+            if (any) {
+                float hz, w = (float)(int8_t)l[SNL_WIDTH] * 0.025f, lp, hp, t;
+                c->lab = 1u;
+                c->dec = decay_factor(ms * 0.55f * lab_x(l, SNL_BDEC));
+                c->dec2 = decay_factor(ms * lab_x(l, SNL_NDEC));
+                hp = brk_clampf(700.0f * brk_exp2f_c(tone * 2.2f - w), 60.0f, 12000.0f);
+                lp = brk_clampf(3500.0f * brk_exp2f_c(tone * 1.5f + w), 300.0f, 18000.0f);
+                c->hpk = onepole(hp);
+                c->lpk = onepole(lp);
+                hz = 1000.0f * brk_exp2f_c((float)l[SNL_CTONE] * 0.03585f);   /* (CRACK: 1 .. 12 kHz) */
+                c->cr_amt = (float)l[SNL_CRACK] * 0.08f;
+                c->cr_hp = onepole(hz * 0.7f);
+                c->cr_lp = onepole(brk_clampf(hz * 1.6f, 1000.0f, 19000.0f));
+                t = brk_exp2f_c((float)l[SNL_CTIME] * 0.049f);   /* (1 .. 30 ms) */
+                c->cr_dec = brk_exp2f_c(-1.4427f / (t * 0.001f * (float)BRK_SR));
+                c->rim = (float)l[SNL_RIM] * 0.02f;
+                c->rim_f = c->f * 6.3f;
+                c->rim_dec = brk_exp2f_c(-1.4427f / (0.008f * (float)BRK_SR));
+                c->wave = (uint8_t)(l[SNL_WAVE] % SNW_N);
+                c->ratio = 1.62f * brk_exp2f_c((float)(int8_t)l[SNL_RATIO] * (1.0f / 12.0f));
+                c->bm = brk_clampf(0.4f + (float)(int8_t)l[SNL_BMIX] * 0.008f, 0.0f, 0.8f);
+                c->b1 = 1.0f - c->bm;
+                c->ring = (float)l[SNL_RING] * 0.01f;
+                c->rf = 6.2832f * 150.0f * brk_exp2f_c((float)l[SNL_RHZ] * 0.0332f) / (float)BRK_SR;
+                c->l_on = l[SNL_CLAP] != 0u;
+                if (c->l_on) {           /* (its clap, as the CLAP's voice makes one) */
+                    float ch = perc_tune_hz(PV_CLAP, (float)l[SNL_CTUNE] * 0.01f), ct = (float)l[SNL_CTONE2] * 0.01f;
+                    c->l_lvl = (float)l[SNL_CLAP] * 0.01f;
+                    c->l_hpk = onepole(ch * 0.6f);
+                    c->l_lpk = onepole(brk_clampf(ch * (1.2f + 1.5f * ct), 100.0f, 19000.0f));
+                    c->l_sp = (4.0f + 14.0f * (float)l[SNL_CSPRD] * 0.01f) * 0.001f * (float)BRK_SR;
+                    c->l_dec = decay_factor(perc_decay_ms(PV_CLAP, (float)l[SNL_CDEC] * 0.01f));
+                    c->l_dec2 = decay_factor(14.0f);
+                    c->l_nb = (float)((l[SNL_CBURST] ? l[SNL_CBURST] % 9u : 4u) - 1u);
+                    c->l_del = (uint32_t)((float)(l[SNL_CDEL] > 40u ? 40u : l[SNL_CDEL]) * 0.001f * (float)BRK_SR);
+                    c->glue = (uint8_t)(l[SNL_GLUE] & 1u);
+                }
+                c->curve = (uint8_t)(l[SNL_CURVE] % SNC_N);
+                c->hold = (uint32_t)((float)l[SNL_HOLD] * 0.0012f * (float)BRK_SR);
+                c->lin = 1.0f / (ms * lab_x(l, SNL_NDEC) * 0.0006f * (float)BRK_SR + 1.0f);
+                c->sgate = l[SNL_GATE] ? (uint32_t)(15.0f * brk_exp2f_c((float)l[SNL_GATE] * 0.05f) * 0.001f * (float)BRK_SR) : 0u;
+                c->gstep = 1.0f / ((1.0f + (float)l[SNL_GFADE] * 0.8f) * 0.001f * (float)BRK_SR);
+            }
+        }
     } else if (voice == PV_CLAP) {       /* LOAF BREAKER: the bursts' band, their spacing, the tail */
         float hz = c->f * (float)BRK_SR;
         c->dec = decay_factor(ms);
@@ -161,6 +246,13 @@ static void pv_hit(pv_t *v)
     v->sa = v->sb = 0.0f;
     v->sf = 1.0f;
     v->sact = 1u;
+    v->ce = v->re = v->gg = 1.0f;        /* (SNARE LAB) */
+    v->rph = v->s1 = v->s2 = v->chp = v->clp = 0.0f;
+    v->lon = 1u;
+    v->lhp = v->llp = v->lph0 = v->lph1 = v->lx = 0.0f;
+    v->lpe = v->le = 1.0f;
+    v->t = 0u;
+    v->lw = LW_NEW;
 }
 
 /* LOAF BREAKER (0.9.45): the voice's sample, decoded a sample at a time as the pitch asks, read between two; the fade,
@@ -214,6 +306,115 @@ static inline float snare_tick(pv_t *v, const pc_t *c)
     return x;
 }
 
+/* SNARE LAB: its clap, as clap_tick (the bursts c->l_sp samples apart, then the tail), after its delay */
+static inline float lay_tick(pv_t *v, const pc_t *c)
+{
+    float n, x;
+    if (v->lw == LW_NEW)
+        v->lw = c->l_del;
+    if (v->lw) {
+        v->lw--;
+        return 0.0f;
+    }
+    n = noise();
+    v->lhp += (n - v->lhp) * c->l_hpk;
+    v->llp += ((n - v->lhp) - v->llp) * c->l_lpk;
+    if (v->lph1 < c->l_nb) {
+        v->lph0 += 1.0f;
+        if (v->lph0 >= c->l_sp) {
+            v->lph0 = 0.0f;
+            v->lph1 += 1.0f;
+            v->lpe = 0.7f;
+        }
+        x = v->llp * v->lpe;
+    } else {
+        float t = 0.5f * v->le;
+        x = v->llp * (v->lpe > t ? v->lpe : t);
+        v->le *= c->l_dec;
+        if (v->le < 1e-5f && v->lpe < 1e-5f)
+            v->lon = 0u;
+    }
+    v->lpe *= c->l_dec2;
+    return x * 2.5f * c->l_lvl;
+}
+#define RING_G 1.2f                      /* (RING 100's level: measured, the engine test's) */
+static inline float sn_wave(float p, uint32_t w, float pe)
+{
+    if (w == SNW_TRI) {
+        float q = p + 0.25f;
+        q -= (float)(int32_t)q;
+        return 4.0f * brk_absf(q - 0.5f) - 1.0f;
+    }
+    if (w == SNW_SQUARE)
+        return soft(5.0f * brk_sin_turns(p)) * 1.2f;
+    if (w == SNW_FM)
+        return brk_sin_turns(p + (0.12f + 0.3f * pe) * brk_sin_turns(p * 2.0f));
+    return brk_sin_turns(p);
+}
+/* SNARE LAB: the snare with its blocks (snare_tick's, then CRACK, RIM, BODY's WAVE and second pitch, NOISE's RING and
+ * fall, the clap, the GATE) */
+static inline float snare_lab_tick(pv_t *v, const pc_t *c)
+{
+    float b, n = noise(), x, w = 1.0f + c->depth * v->pe, nz;
+    b = c->b1 * sn_wave(v->ph[0], c->wave, v->pe) + c->bm * sn_wave(v->ph[1], c->wave, v->pe);
+    v->ph[0] += c->f * w;
+    v->ph[1] += c->f * c->ratio * w;
+    if (v->ph[0] >= 1.0f)
+        v->ph[0] -= 1.0f;
+    if (v->ph[1] >= 1.0f)
+        v->ph[1] -= (float)(int32_t)v->ph[1];
+    v->pe *= c->kpe;
+    v->hp1 += (n - v->hp1) * c->hpk;
+    v->lp += ((n - v->hp1) - v->lp) * c->lpk;
+    nz = v->lp * v->env2;
+    x = b * v->env * c->body + nz * (c->noise + c->crack * 2.0f * v->pe * v->pe);
+    if (c->ring > 0.0f) {                /* (RING: a resonance the noise rings, s1 its low, s2 its band) */
+        v->s1 += c->rf * v->s2;
+        v->s2 += c->rf * (nz - v->s1 - 0.06f * v->s2);
+        x += v->s2 * c->ring * RING_G;
+    }
+    if (v->ce > 1e-5f) {                 /* (CRACK, RIM: on the hit) */
+        v->chp += (n - v->chp) * c->cr_hp;
+        v->clp += ((n - v->chp) - v->clp) * c->cr_lp;
+        x += v->clp * v->ce * c->cr_amt;
+        v->ce *= c->cr_dec;
+    }
+    if (c->rim > 0.0f && v->re > 1e-5f) {
+        x += soft(4.0f * brk_sin_turns(v->rph)) * v->re * c->rim;
+        v->rph += c->rim_f;
+        if (v->rph >= 1.0f)
+            v->rph -= 1.0f;
+        v->re *= c->rim_dec;
+    }
+    v->env *= c->dec;
+    if (v->t < c->hold) {                /* (the noise held, or rising: SWELL) */
+        if (c->curve == SNC_SWELL)
+            v->env2 = 0.25f + 0.75f * (float)v->t / (float)c->hold;
+    } else if (c->curve == SNC_LINEAR)
+        v->env2 = v->env2 > c->lin ? v->env2 - c->lin : 0.0f;
+    else
+        v->env2 *= c->curve == SNC_SWELL ? c->dec2 * c->dec2 : c->dec2;
+    v->lx = 0.0f;
+    if (c->l_on && v->lon) {             /* (its clap: in the drive with it, or clean beside it) */
+        float l = lay_tick(v, c);
+        if (c->glue)
+            v->lx = l * 2.0f;
+        else
+            x += l;
+    }
+    if (c->sgate && v->t >= c->sgate) {    /* (GATE: cut, faded) */
+        v->gg -= c->gstep;
+        if (v->gg <= 0.0f) {
+            v->gg = 0.0f;
+            v->env = v->env2 = v->ce = v->re = 0.0f;
+            v->lon = 0u;
+        }
+    }
+    v->t++;
+    v->lx *= v->gg;
+    return x * v->gg;
+}
+
 static inline float hat_tick(pv_t *v, const pc_t *c)
 {
     float m = 0.0f, x, h;
@@ -260,7 +461,7 @@ static inline float voice_tick(uint32_t k, pv_t *v, const pc_t *c)
 {
     if (c->sdat)
         return sample_tick(v, c);
-    return k == PV_SNARE ? snare_tick(v, c) : k == PV_CLAP ? clap_tick(v, c) : hat_tick(v, c);
+    return k == PV_SNARE ? (c->lab ? snare_lab_tick(v, c) : snare_tick(v, c)) : k == PV_CLAP ? clap_tick(v, c) : hat_tick(v, c);
 }
 /* LOAF BREAKER: a voice's sample out: its saturation (SOFT as ever, HARD, FOLD, BITS: 5 bits held 3 samples), LIFT
  * (quiet up, loud down: the gain worked out every 16th sample), its level */
@@ -365,7 +566,7 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
             hit = 1u;
             mh |= 1u << kv;
         }
-    if (!hit && !rm_open && rm_g < 1e-4f && !(pv[0].sact | pv[1].sact | pv[2].sact) && pv[0].env < 3e-5f && pv[0].env2 < 3e-5f && pv[1].env < 3e-5f && pv[2].env < 3e-5f &&
+    if (!hit && !rm_open && rm_g < 1e-4f && !(pv[0].sact | pv[1].sact | pv[2].sact) && pv[0].env < 3e-5f && pv[0].env2 < 3e-5f && !pv[0].lon && pv[1].env < 3e-5f && pv[2].env < 3e-5f &&
         pv[2].pe < 3e-5f && brk_absf(pv[0].declick) + brk_absf(pv[1].declick) + brk_absf(pv[2].declick) < 1e-5f) {
         for (i = 0; i < n; i++)          /* quiet, nothing coming: no work */
             out[i] = 0.0f;
@@ -414,10 +615,14 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
                 pv_t *v = &pv[k];
                 const pc_t *ck = k == PV_HAT && v->op ? &c[PV_STAB] : &c[k];   /* (0.9.97: OH or HH) */
                 float x = 0.0f;
-                if (ck->sdat ? v->sact : v->env > 1e-5f || (k == PV_SNARE && (v->env2 > 1e-5f)) ||
+                if (k == PV_SNARE && !ck->l_on)
+                    v->lon = 0u;         /* (SNARE LAB: no clap layer) */
+                if (ck->sdat ? v->sact : v->env > 1e-5f || (k == PV_SNARE && (v->env2 > 1e-5f || v->lon)) ||
                     (k == PV_CLAP && (v->pe > 1e-5f || v->ph[1] < 3.0f)))   /* (LOAF BREAKER, 0.226: a voice gone
                                           * quiet costs nothing) */
                     x = voice_out(v, ck, voice_tick(k, v, ck));
+                if (k == PV_SNARE && ck->lab && v->lx != 0.0f)
+                    x += v->lx * ck->lvl;   /* (SNARE LAB: its clap clean, beside the drive) */
                 v->last = x;
                 y += x + v->declick;
                 v->declick *= 0.985f;
@@ -477,7 +682,7 @@ BRK_COLD void perc_wave(uint32_t voice, const perc_voice_t *s, int8_t *px, uint3
         uint32_t j;
         float best = 0.0f;
         for (j = 0; j < per; j++) {
-            float x = soft(voice_tick(voice, &v, &c) * c.g) * c.make * c.lvl;
+            float x = soft(voice_tick(voice, &v, &c) * c.g) * c.make * c.lvl + v.lx * c.lvl;
             if (brk_absf(x) > brk_absf(best))
                 best = x;
         }
@@ -505,7 +710,7 @@ BRK_COLD void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4],
         uint32_t t;
         float pk[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         for (t = 0; t < per; t++) {
-            float x = soft(voice_tick(voice, &v, &c) * c.g) * c.make * c.lvl, b[4];
+            float x = soft(voice_tick(voice, &v, &c) * c.g) * c.make * c.lvl + v.lx * c.lvl, b[4];
             l1 += (x - l1) * 0.0285f;    /* (~200 Hz) */
             l2 += (x - l2) * 0.356f;     /* (~2.5 kHz) */
             b[0] = brk_absf(l1);
@@ -562,7 +767,7 @@ BRK_COLD int perc_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
     uint32_t j;
     while (pp.on && ticks--) {
-        float x = soft(voice_tick(pp.voice, &pp.v, &pp.c) * pp.c.g) * pp.c.make * pp.c.lvl;
+        float x = soft(voice_tick(pp.voice, &pp.v, &pp.c) * pp.c.g) * pp.c.make * pp.c.lvl + pp.v.lx * pp.c.lvl;
         if (pp.rgb) {
             float b[4];
             pp.l1 += (x - pp.l1) * 0.0285f;

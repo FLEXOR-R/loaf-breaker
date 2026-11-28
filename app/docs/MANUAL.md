@@ -1187,12 +1187,33 @@ clap; 909 OH is the open hat, one PRESETS turn away. Your saved drums stay as yo
 | SPACE | **DROP** (the snare: how far its body falls, x1.7 to x6; the hat: **OH DECAY**, its open hat's tail) | **TIME** (how fast it falls, 3 to 140 ms; the hat: **OH LEVEL**, its open hat against it) | **LIFT** (the tail brought up, the hit held down) | **ROOM** (a short room closed sharply after the hit: its level and its length) |
 | BEGINNER | **PRESET** | **FX**: DRY · ROOM · CRUSH · SMASH (twice the drive, the tail lifted, a longer room) · SMASH+BITS | Level | Tune |
 
-**ALGORITHM** goes through SOUND, SHAPE and SPACE. The industrial snares each come with the FX they were chosen with
+**ALGORITHM** goes through SOUND, SHAPE and SPACE (the snare: then its LAB, below). The industrial snares each come with the FX they were chosen with
 (the drop, the dirt, the lift and the room); in BEGINNER the FX changes on the same preset (its LEVEL and TUNE kept). Each memory (SNARE
 1-10 ..) keeps its own.
 
 MIDI notes 38 (D1) play the snare, 39 the clap, 42 and 44 the hat, 46 the hat open, also while stopped. SAVE keeps the drums with
 the rest.
+
+### The SNARE LAB
+
+The snare (EXPERT) has seven more parts after SPACE, its **LAB**: **ALGORITHM** goes on through CRACK, BODY, NOISE,
+CLAP, CLAP +, GATE and MAKE, then back to SOUND. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
+keeps its own lab, SEL + ARP copies it with the rest, and a PRESET puts the snare back as it came (the lab off). All
+of it off, the snare sounds exactly as before.
+
+| LAB | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| CRACK | **CRACK**: a burst of noise on the hit (OFF to 100%) | **CR TONE**: its band, 1 to 12 kHz | **CR TIME**: its length, 1 to 30 ms | **RIM**: a rim's knock on the hit |
+| BODY | **WAVE**: SINE (as ever), TRI, SQUARE, FM | **PITCH 2**: the second tone's pitch over the first (x1.62 as ever) | **B DECAY**: the body's tail, 25% to 400% | **MIX 2**: the second tone's share (40% as ever) |
+| NOISE | **WIDTH**: the snares' band narrower or wider | **RING**: a ringing note in the noise (OFF to 100%) | **RING HZ**: its pitch, 150 to 1500 Hz | **N DECAY**: the noise's tail, 25% to 400% |
+| CLAP | **CLAP**: a clap layered in the snare (OFF to 100%; turned on, it takes the CLAP's own sound) | **CL TUNE**: its band | **SPREAD**: its bursts' spacing | **CL DECAY**: its tail |
+| CLAP + | **DELAY**: the clap after the snare, 0 to 40 ms (a flam) | **CL TONE**: brighter | **BURSTS**: 1 to 8 (4 as the clap) | **GLUE**: IN DRIVE (through the snare's DRIVE and DIRT with it) or CLEAN (beside it) |
+| GATE | **GATE**: the snare cut at 15 to 480 ms (OFF) | **FADE**: the cut's fade, 1 to 81 ms | **HOLD**: the noise held 0 to 120 ms before it falls | **CURVE**: the noise's fall, EXP (as ever), LINEAR, SWELL (rising over HOLD) |
+| MAKE | **STYLE**: 909, DNB, JUNGLE, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG CLAP | **MAKE**: right, a new snare of the style (its LEVEL kept); left, the one before | **MUTATE**: right, the snare a little elsewhere (what is off stays off); left, back | **CLAP IN**: right, the CLAP playing layered in the snare; left, back |
+
+The clap layer is the snare's own: the CLAP lane and its sound stay free for something else. A snare made by MAKE is
+named MADE on SHAPE's PRESET; turn MAKE again for another, left to go back one, and SAVE (or SEL + ARP onto another
+memory) the ones to keep.
 
 ### Your own snare, hat and clap (IMPORT)
 

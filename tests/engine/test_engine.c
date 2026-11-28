@@ -2978,6 +2978,87 @@ static void test_drum_filter_kinds(void)
     CHECK(brk_fx_drum_hz(0.5f, BRK_DFT_CLASSIC) == 50.0f * brk_exp2f(3.5f), "CLASSIC's cutoff as it always was");
     brk_fx_drum_type(BRK_DFT_CLASSIC);
 }
+
+/* the SNARE LAB (28 Nov 2026): all 0 the snare as ever, bit for bit; its clap layered after its DELAY; the GATE cuts it;
+ * GLUE CLEAN keeps the clap out of the DRIVE */
+static void snare_lab_hit(const uint8_t *l, float drive, float *o, uint32_t n)
+{
+    perc_t p;
+    uint8_t x[PX_N] = {0};
+    uint32_t i;
+    perc_defaults(&p);
+    p.v[PV_SNARE].drive = drive;
+    perc_set(&p);
+    perc_set_x(PV_SNARE, x);
+    perc_set_lab(l);
+    perc_init();
+    perc_hit(PV_SNARE);
+    for (i = 0; i < n; i += BLOCK)
+        perc_render(o + i, BLOCK, 0, 0, 0u);
+}
+static void test_snare_lab(void)
+{
+    static float a[22050], b[22050];
+    uint8_t l[SNL_N] = {0};
+    uint32_t i, last = 0u;
+    double e0 = 0.0, e1 = 0.0, d0 = 0.0, d1 = 0.0;
+    snare_lab_hit(l, 0.1f, a, 22050u);   /* (the noise's dice run on from hit to hit: compared by their energy) */
+    l[SNL_CLAP] = 90u;                   /* (a clap 20 ms after the snare, a long tail) */
+    l[SNL_CTUNE] = 36u;
+    l[SNL_CSPRD] = 43u;
+    l[SNL_CDEC] = 70u;
+    l[SNL_CTONE2] = 50u;
+    l[SNL_CDEL] = 20u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    for (i = 0; i < 850u; i++) {
+        e0 += (double)a[i] * a[i];
+        e1 += (double)b[i] * b[i];
+    }
+    for (i = 900u; i < 6000u; i++) {
+        d0 += (double)a[i] * a[i];
+        d1 += (double)b[i] * b[i];
+    }
+    CHECK(fabs(10.0 * log10(e1 / (e0 + 1e-12))) < 3.0, "the clap waits its DELAY (%.2f dB before it)",
+          10.0 * log10(e1 / (e0 + 1e-12)));
+    CHECK(d1 > d0 * 1.5, "the clap layered after it (%.1f dB)", 10.0 * log10(d1 / (d0 + 1e-12)));
+    wav("snare_lab_clap", b, b, 22050u);
+    l[SNL_GATE] = 30u;                   /* (42 ms, then 5.8 ms) */
+    l[SNL_GFADE] = 6u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1700u && last < 2400u, "GATE 42 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);              /* GLUE: the clap clean beside a hard drive, past its ceiling */
+    l[SNL_CLAP] = 100u;
+    l[SNL_CTUNE] = 36u;
+    l[SNL_CDEC] = 60u;
+    l[SNL_CDEL] = 30u;
+    snare_lab_hit(l, 1.0f, a, 22050u);
+    l[SNL_GLUE] = 1u;
+    snare_lab_hit(l, 1.0f, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 1400u; i < 8000u; i++) {
+        e0 = fabsf(a[i]) > e0 ? fabsf(a[i]) : e0;
+        e1 = fabsf(b[i]) > e1 ? fabsf(b[i]) : e1;
+    }
+    CHECK(e1 > e0 * 1.1, "GLUE CLEAN: the clap past the drive's ceiling (peak %.2f, %.2f in it)", e1, e0);
+    memset(l, 0, sizeof l);              /* CRACK: more on the hit */
+    snare_lab_hit(l, 0.1f, a, 22050u);
+    l[SNL_CRACK] = 100u;
+    l[SNL_CTONE] = 50u;
+    l[SNL_CTIME] = 40u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 0; i < 260u; i++) {
+        e0 += (double)a[i] * a[i];
+        e1 += (double)b[i] * b[i];
+    }
+    CHECK(e1 > e0 * 1.6, "CRACK: the hit's first 6 ms %.1f dB up", 10.0 * log10(e1 / (e0 + 1e-12)));
+    memset(l, 0, sizeof l);
+    perc_set_lab(l);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1)
@@ -2998,6 +3079,7 @@ int main(int argc, char **argv)
     test_kick_hp();
     test_rewind();
     test_terror2();
+    test_snare_lab();
     test_kick_notes();
     test_kick_fx();
     test_terror_more();

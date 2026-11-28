@@ -1,0 +1,65 @@
+# LOAF BREAKER (28 Nov 2026, FLEXOR: "crée un SNARE LAB avec la possibilité de layer le snare avec un clap ... un
+# système de fabrication de snares"): the snare's page goes on past SPACE with its LAB: CRACK, BODY, NOISE, CLAP,
+# CLAP +, GATE, MAKE (ALGORITHM); each the memory playing's (set2.slab), all 0 the snare as it always sounded; a
+# PRESET turns it off; MAKE a STYLE's snare, turned left the one before.
+#   app/build/host/loaf-breaker_host tests/scenarios/snarelab.txt app/build/scenarios
+wait 4200
+press SEL
+tap EDIT
+release SEL
+wait 400
+expect page 7
+expect einst 1
+expect snlany 0
+# SOUND SHAPE SPACE, then CRACK
+turn ALGO 1 60
+turn ALGO 1 60
+turn ALGO 1 60
+wait 200
+expect ppg 4
+turn K1 20 40
+wait 300
+expect snl0 40
+shot snl_crack.png
+# CLAP (three on): its clap's settings the CLAP playing's, layered
+turn ALGO 1 60
+turn ALGO 1 60
+turn ALGO 1 60
+wait 200
+expect ppg 7
+turn K1 30 40
+wait 300
+expect snlclap 60
+shot snl_clap.png
+# GATE
+turn ALGO 1 60
+turn ALGO 1 60
+wait 200
+expect ppg 9
+turn K1 15 40
+wait 300
+expect snlgate 30
+shot snl_gate.png
+# round: MAKE, then SOUND again; the hat has its three alone
+turn ALGO 1 60
+wait 200
+expect ppg 10
+turn K1 3 60
+wait 200
+expect snlstyle 3
+turn K2 1 60
+wait 400
+expect ppre 254
+shot snl_make.png
+turn K2 -1 60
+wait 300
+expect snlgate 30
+expect ppre 0
+turn ALGO 1 60
+wait 200
+expect ppg 0
+# a PRESET: the lab off
+turn ALGO 1 60
+turn K3 1 60
+wait 300
+expect snlany 0

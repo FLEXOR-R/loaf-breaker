@@ -262,6 +262,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   DNB CLAP CROSS CLAP, PP_HH (the hat's first presets past its four: DNB HAT DNB METAL CROSS HAT; pp_nb / pp_ext); the
   engine as it is, rendered by tests' own perc.c (no host), each LEVEL brought to the 909's loudness (the page heard them
   level). A saved drum never changes; a sample's PRESET name follows PX_RSV, not the index. Scenario drumlab.
+- SNARE LAB (28 Nov 2026, FLEXOR: "crée un SNARE LAB avec la possibilité de layer le snare avec un clap dans un onglet
+  du snare lab ou c'est pertinent, le but va être d'essayer de créer un système de fabrication de snares"): the snare
+  page's parts after SPACE, EXPERT (ui.ppage 3..9, perc_pg 4..10, `perc_npg` ALGORITHM's round; the hat and clap keep
+  three): CRACK, BODY, NOISE, CLAP, CLAP +, GATE, MAKE (ui/perc.c `SNL_*`, `snl_value` / `snl_turn` / `snl_norm`; the
+  picture's title LAB). dsp/perc.h SNL_* (24 bytes, the int8 ones signed around as it was), perc_set_lab,
+  `perc_lab_ms`; perc.c `snare_lab_tick` (taken only when a byte is set: all 0 snare_tick, bit for bit), `lay_tick` (the
+  clap layer, clap_tick's, its own state in pv_t, LW_NEW its delay; GLUE CLEAN through `lx`, added after voice_out),
+  RING a Chamberlin SVF (RING_G), the GATE `sgate` / `gg`. Each snare memory's in set2.slab[10] (`snl_of`, `snl_cur`),
+  set2.sl_style MAKE's STYLE; a PRESET (pp_apply), RESET DRUMS, RESET ALL clear it; SEL + ARP copies it (`clip_snl`).
+  MAKE: `SNL_RANGE` each style's ranges (a range below the least: off that often), PX_PRE `PP_MADE` 0xFE named MADE,
+  `snl_undo` (a turn left swaps back); MUTATE keeps what is off; CLAP IN the CLAP voice's TUNE SNAP DECAY TONE (CLAP
+  turned on from nothing does it too). Probes ppg snl0 snlclap snlgate snlstyle snlany; scenario snarelab; engine test
+  test_snare_lab. Image 562,976 B, RAM 94,792. Next (FLEXOR to say): the ranges by ear, a clap or hat lab.
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,
   RV_EXC 6), `rv_step` (the input through a one-pole at ~7 kHz, summed over four, the outputs between two ticks

@@ -50,6 +50,30 @@ void perc_set_x(uint32_t voice, const uint8_t *x);   /* main loop: read at the n
 #define PX_SAMPLE 0xA1u
 void perc_set_sample(uint32_t voice, const uint8_t *adpcm, uint32_t len, uint32_t rate);
 float perc_sample_ms(float decay);       /* (the sample's fade, to -40 dB: 30 .. 1530 ms; 0: none) */
+/* LOAF BREAKER (28 Nov 2026, FLEXOR: "crée un SNARE LAB ... layer le snare avec un clap ... un système de fabrication
+ * de snares"): the snare's building blocks, each snare memory's, SNL_N bytes; all 0: the snare as it always sounded,
+ * bit for bit. The int8 ones signed around as it always was (0 the same).
+ *   CRACK   SNL_CRACK a burst of band-passed noise on the hit, SNL_CTONE its band (1 .. 12 kHz), SNL_CTIME its time
+ *           (1 .. 30 ms), SNL_RIM a rim's knock (a clipped sine at 6.3 times the body's note, ~12 ms)
+ *   BODY    SNL_WAVE SINE (as always), TRI, SQUARE, FM; SNL_RATIO the second's pitch over the first's, int8 semitones
+ *           from x1.62; SNL_BDEC its decay, int8 (x 2^(n / 25)); SNL_BMIX the second's share, int8 (0.4 + n x 0.008)
+ *   NOISE   SNL_WIDTH its band wider or narrower, int8 (each edge 2^(n / 40)); SNL_RING a ringing resonance on it,
+ *           SNL_RHZ its pitch (150 .. 1500 Hz); SNL_NDEC its decay, int8 (x 2^(n / 25))
+ *   CLAP    a clap layered in the snare's voice: SNL_CLAP its level (0 none), SNL_CTUNE its band, SNL_CSPRD its
+ *           bursts' spread, SNL_CDEC its tail (as the CLAP's TUNE, SNAP, DECAY, 0..100); SNL_CDEL its delay, 0..40 ms
+ *           (a flam), SNL_CTONE2 its tone, SNL_CBURST its bursts (0: 4, as the clap; 1..8), SNL_GLUE 0 through the
+ *           snare's DRIVE and DIRT with it, 1 clean beside it
+ *   GATE    SNL_GATE the snare cut at 15 .. 480 ms (0 never), SNL_GFADE its fade (1 .. 81 ms), SNL_HOLD the noise held
+ *           0 .. 120 ms before it falls, SNL_CURVE the noise's fall EXP (as always), LINEAR, SWELL (rising over HOLD,
+ *           then falling fast) */
+enum { SNL_CRACK, SNL_CTONE, SNL_CTIME, SNL_RIM, SNL_WAVE, SNL_RATIO, SNL_BDEC, SNL_BMIX, SNL_WIDTH, SNL_RING,
+       SNL_RHZ, SNL_NDEC, SNL_CLAP, SNL_CTUNE, SNL_CSPRD, SNL_CDEC, SNL_CDEL, SNL_CTONE2, SNL_CBURST, SNL_GLUE,
+       SNL_GATE, SNL_GFADE, SNL_HOLD, SNL_CURVE, SNL_N };
+enum { SNW_SINE, SNW_TRI, SNW_SQUARE, SNW_FM, SNW_N };
+enum { SNC_EXP, SNC_LINEAR, SNC_SWELL, SNC_N };
+void perc_set_lab(const uint8_t *l);     /* main loop: the snare's, read at the next render */
+float perc_lab_ms(const uint8_t *l, float ms);   /* the snare's DECAY (ms) as its lab makes it: the noise's, the gate's
+                                          * end, the clap's */
 void perc_hit(uint32_t voice);           /* main loop (a MIDI note): at the next render */
 /* render: n samples into out (overwritten); hits at the sample offsets at[0..nat-1] (rising), who[k] the voices
  * (bit PV_*) hit there */
