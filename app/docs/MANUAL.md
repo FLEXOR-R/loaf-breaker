@@ -1282,7 +1282,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | GLO, MIDI (PRESETS: notes in) | Clock in | Clock out | Meter (EXPERT) | BPM fine tune |
 | GLO, SETUP (SELECT) | Skin | Kick EQ (EXPERT) | Mode: tutorial / beginner / expert | Auto save |
 | GLO, DISPLAY (SELECT twice) | View: waveform / slices | Wave type | Wave zoom | Break time |
-| GLO, SCREEN FX (SELECT three times; keys 1–8: each on or off, 8 LOAF LORD) | The effect | On / off | Drum filter | Kick switch |
+| GLO, SCREEN FX (SELECT three times; keys 1–8: each on or off, 8 LOAF LORD) | The effect | On / off | (the drum filter: MIX › FILTERS) | (KICK SWITCH: MIX › FILTERS) |
 | GLO, SCREEN SET (SELECT four times) | Amount | On a kick | At the drop | Length |
 | GLO, LIGHTS (SELECT five times) | Glow | Pulse | Pulse on | Style |
 | GLO, RESET (SELECT six times; ALGORITHM: there too; after a reset, 3 s at rest) | | Reset (five clicks, then GLO) | | What |
