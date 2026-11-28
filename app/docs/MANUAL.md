@@ -1167,9 +1167,9 @@ round the same three views (RGB, WAVE, CLASSIC). The lower strip shows the drums
 
 | Voice | Is | Presets |
 | --- | --- | --- |
-| SNARE | Two tuned sines with a pitch drop (the body) and band-passed noise (the snares), with a crack on the hit | 909 · TIGHT · FAT · GABBER, then the industrial ones: SHRAPNEL · GRINDER · PISTON · CONCRETE · BUNKER · SHRAP CRUSH · GRIND CRUSH · CONCR SMASH · GABBER BITS |
-| HAT | Six square waves at the 808's ratios and noise, through two high-passes | 909 CH · 808 · 909 OH · TRASH |
-| CLAP | Noise bursts and a tail | 808 · 909 · TIGHT · BIG · BUNKER CLAP · FURNACE CLAP |
+| SNARE | Two tuned sines with a pitch drop (the body) and band-passed noise (the snares), with a crack on the hit | 909 · TIGHT · FAT · GABBER, then the industrial ones: SHRAPNEL · GRINDER · PISTON · CONCRETE · BUNKER · SHRAP CRUSH · GRIND CRUSH · CONCR SMASH · GABBER BITS, then drum & bass and crossbreed: DNB TIGHT · ROLLER · DNB FAT · AMEN SNAP · CROSS · CROSS FOLD · CROSS SMASH |
+| HAT | Six square waves at the 808's ratios and noise, through two high-passes | 909 CH · 808 · 909 OH · TRASH · DNB HAT · DNB METAL · CROSS HAT |
+| CLAP | Noise bursts and a tail | 808 · 909 · TIGHT · BIG · BUNKER CLAP · FURNACE CLAP · DNB CLAP · CROSS CLAP (on the snare's step with a DnB snare: the layered snare of drum & bass) |
 
 **HH and OH**: each step of the HAT lane is closed (HH, as ever) or open (OH): hold the step on SEQ and turn K1
 (right OH, left HH); an open step is drawn hollow. The open hat is the hat's own sound with a longer tail: the hat's

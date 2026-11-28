@@ -256,6 +256,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   until 0.9.96), K3 RESO (set2.freso 0..100, 2 % a detent, `brk_fx_reso`: `res_of` adds it to both filters' 12 dB
   kinds, 0 bit for bit as before, 100 k 0.2), K4 KICK SWITCH (SCREEN FX's K4 until 0.9.96); SCREEN FX's K3 and K4
   empty. Probes bft freso; scenario filters (drumflt, kill moved there); engine test (each kind at the cutoff).
+- Drums Lab DnB & crossbreed (28 Nov 2026, 0.9.99, FLEXOR: "des drums qui claquent comme dans la drum & bass ou le
+  crossbreed"; on https://claude.ai/artifact/39HJdwyqZhs5C739TwZNz3, store `labdnb/choix`, his note "rajoute tous les
+  presets"): ui/perc.c PP_SN's DNB TIGHT ROLLER DNB FAT AMEN SNAP CROSS CROSS FOLD CROSS SMASH after GABBER BITS, PP_CP's
+  DNB CLAP CROSS CLAP, PP_HH (the hat's first presets past its four: DNB HAT DNB METAL CROSS HAT; pp_nb / pp_ext); the
+  engine as it is, rendered by tests' own perc.c (no host), each LEVEL brought to the 909's loudness (the page heard them
+  level). A saved drum never changes; a sample's PRESET name follows PX_RSV, not the index. Scenario drumlab.
 - SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
   on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
   `spk_poll` (each frame): cut when OFF, or USB OFF and a computer connected (`usb_pc`: plat_battery 4 on the device,

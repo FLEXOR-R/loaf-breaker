@@ -39,13 +39,29 @@ static const ppre_t PP_SN[] = {
     {"SHRAP CRUSH", {85, 64, 31, 80, 75, 58}, {53, 18, DIRT_FOLD, 20, 0}, PFX_SMASHB},
     {"GRIND CRUSH", {85, 38, 50, 45, 65, 58}, {30, 55, DIRT_HARD, 40, 0}, PFX_SMASHB},
     {"CONCR SMASH", {85, 19, 56, 10, 30, 45}, {30, 60, DIRT_SOFT, 60, 0}, PFX_SMASH},
-    {"GABBER BITS", {85, 55, 45, 60, 75, 85}, {0, 0, DIRT_BITS, 0, 0}, PFX_DRY}};
+    {"GABBER BITS", {85, 55, 45, 60, 75, 85}, {0, 0, DIRT_BITS, 0, 0}, PFX_DRY},
+    /* (0.9.99, FLEXOR: "rajoute tous les presets" of his Drums Lab DnB & crossbreed,
+     * https://claude.ai/artifact/39HJdwyqZhs5C739TwZNz3, store labdnb/choix; each LEVEL set to the 909's loudness) */
+    {"DNB TIGHT", {100, 46, 30, 75, 80, 30}, {40, 15, DIRT_SOFT, 30, 0}, PFX_DRY},
+    {"ROLLER", {82, 50, 34, 85, 90, 45}, {55, 10, DIRT_HARD, 45, 20}, PFX_DRY},
+    {"DNB FAT", {82, 38, 50, 62, 68, 25}, {30, 25, DIRT_SOFT, 40, 35}, PFX_DRY},
+    {"AMEN SNAP", {100, 62, 26, 90, 85, 20}, {20, 8, DIRT_SOFT, 20, 15}, PFX_DRY},
+    {"CROSS", {58, 40, 45, 70, 75, 75}, {60, 20, DIRT_HARD, 55, 30}, PFX_DRY},
+    {"CROSS FOLD", {64, 42, 40, 80, 72, 65}, {50, 18, DIRT_FOLD, 50, 25}, PFX_DRY},
+    {"CROSS SMASH", {68, 44, 38, 78, 80, 40}, {50, 14, DIRT_HARD, 30, 0}, PFX_SMASH}};
 static const ppre_t PP_CP[] = {
     {"BUNKER CLAP", {80, 20, 70, 30, 50, 60}, {0, 0, DIRT_HARD, 70, 0}, PFX_SMASH},
-    {"FURNACE CLAP", {80, 30, 60, 35, 60, 45}, {0, 0, DIRT_FOLD, 50, 0}, PFX_SMASH}};
+    {"FURNACE CLAP", {80, 30, 60, 35, 60, 45}, {0, 0, DIRT_FOLD, 50, 0}, PFX_SMASH},
+    {"DNB CLAP", {73, 52, 30, 70, 30, 30}, {0, 0, DIRT_SOFT, 30, 20}, PFX_DRY},   /* (0.9.99: the Drums Lab) */
+    {"CROSS CLAP", {47, 45, 40, 65, 40, 60}, {0, 0, DIRT_HARD, 50, 30}, PFX_DRY}};
+static const ppre_t PP_HH[] = {          /* (0.9.99: the Drums Lab's hats, the hat's first presets past the four) */
+    {"DNB HAT", {83, 80, 12, 85, 82, 10}, {0, 0, DIRT_SOFT, 0, 0}, PFX_DRY},
+    {"DNB METAL", {100, 75, 15, 40, 75, 5}, {0, 0, DIRT_SOFT, 0, 0}, PFX_DRY},
+    {"CROSS HAT", {30, 78, 14, 80, 80, 50}, {0, 0, DIRT_HARD, 20, 0}, PFX_DRY}};
 #define N_SN (sizeof PP_SN / sizeof PP_SN[0])
 #define N_CP (sizeof PP_CP / sizeof PP_CP[0])
-static uint32_t pp_nb(uint32_t v) { return PERC_PRESETS + (v == PV_SNARE ? N_SN : v == PV_CLAP ? N_CP : 0u); }
+#define N_HH (sizeof PP_HH / sizeof PP_HH[0])
+static uint32_t pp_nb(uint32_t v) { return PERC_PRESETS + (v == PV_SNARE ? N_SN : v == PV_CLAP ? N_CP : N_HH); }
 /* LOAF BREAKER (0.9.45, FLEXOR: the site's IMPORT page): a drum with its own sample has one PRESET more, the last, its
  * name: the sample (PX_RSV PX_SAMPLE) in place of the synthesis */
 static uint32_t pp_n(uint32_t v) { return pp_nb(v) + (kit_has >> (v % 3u) & 1u); }
@@ -62,7 +78,7 @@ static float perc_dms(uint32_t v, const perc_voice_t *pv)   /* (its decay, ms: t
 static const ppre_t *pp_ext(uint32_t v, uint32_t i)   /* (i past the built-in four) */
 {
     i -= PERC_PRESETS;
-    return v == PV_SNARE ? &PP_SN[i % N_SN] : &PP_CP[i % N_CP];
+    return v == PV_SNARE ? &PP_SN[i % N_SN] : v == PV_CLAP ? &PP_CP[i % N_CP] : &PP_HH[i % N_HH];
 }
 static const char *pp_name(uint32_t v, uint32_t i)
 {
