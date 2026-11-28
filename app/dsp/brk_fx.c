@@ -176,11 +176,13 @@ BRK_COLD void brk_fx_meter(uint32_t slot, brk_fx_meter_t *m)
 /* ------------------------------------------------------------------- reverb --- */
 /* a plate after Jon Dattorro, "Effect Design, Part 1" (JAES 45/9, 1997): a pre-delay, four input diffusers, then a
  * tank of two cross-fed halves (a modulated allpass, a delay, damping, an allpass, a delay each) read at fourteen taps
- * for left and right. It runs at 22.05 kHz (every other sample; the tail needs no more) on 16-bit lines, ~35 KB, its
- * lengths Dattorro's at 29.76 kHz scaled. One in the chain: the first REVERB slot has it */
-#define RV(n) ((uint32_t)(((uint32_t)(n) * 22050u + 14880u) / 29761u))
-#define RV_EXC 12u                       /* the tank's modulation: up to 12 samples */
-#define RV_PRE 1324u                     /* 60 ms */
+ * for left and right. It runs at 11.025 kHz (0.9.99, FLEXOR: 22.05 kHz before, every other sample, 36 KB of RAM;
+ * now every fourth, the same plate in time and size, 18 KB of RAM back and half the CPU, a little darker over ~5 kHz)
+ * on 16-bit lines, its lengths Dattorro's at 29.76 kHz scaled. One in the chain: the first REVERB slot has it */
+#define RV_SR 11025u
+#define RV(n) ((uint32_t)(((uint32_t)(n) * RV_SR + 14880u) / 29761u))
+#define RV_EXC 6u                        /* the tank's modulation: up to 6 samples (0.54 ms, as 12 at 22.05 kHz) */
+#define RV_PRE 662u                      /* 60 ms */
 #define RV_Q 8192.0f                     /* a line's 1.0 (headroom to 4.0) */
 enum { RV_LPRE, RV_LAP1, RV_LAP2, RV_LAP3, RV_LAP4, RV_LMAP1, RV_LDL1, RV_LAP5, RV_LDL2, RV_LMAP2, RV_LDL3, RV_LAP6,
        RV_LDL4, RV_NL };
@@ -191,7 +193,7 @@ static const uint16_t RV_LEN[RV_NL] = {RV_PRE, RV(142), RV(107), RV(379), RV(277
 static int16_t rv_mem[RV_MEM];
 static struct {
     uint16_t base[RV_NL], w[RV_NL];
-    float damp_l, damp_r, last_l, last_r, ph, in_prev, y_l, y_r, yo_l, yo_r;
+    float damp_l, damp_r, last_l, last_r, ph, in_sum, y_l, y_r, yo_l, yo_r, aa1;
     uint8_t odd;
 } rv;
 
@@ -205,7 +207,7 @@ static void rv_clear(void)
         rv.w[i] = 0u;
         b += RV_LEN[i];
     }
-    rv.damp_l = rv.damp_r = rv.last_l = rv.last_r = rv.in_prev = 0.0f;
+    rv.damp_l = rv.damp_r = rv.last_l = rv.last_r = rv.in_sum = rv.aa1 = 0.0f;
     rv.y_l = rv.y_r = rv.yo_l = rv.yo_r = 0.0f;
     rv.odd = 0u;
 }
@@ -241,7 +243,7 @@ BRK_INL float rv_ap(uint32_t l, float x, float d, float g)
     return z + g * v;
 }
 
-/* one 22.05 kHz sample: in mono, out the plate's left and right */
+/* one 11.025 kHz sample: in mono, out the plate's left and right (damp: the damping's pole at that rate) */
 static struct { float g1, g2, exc, lc, lcz, width; } rvp = {0.75f, 0.625f, (float)RV_EXC, 0.0f, 0.0f, 1.0f};
 BRK_INL void rv_tick(float x, float decay, float damp, uint32_t pre, float *yl, float *yr)
 {
@@ -257,7 +259,7 @@ BRK_INL void rv_tick(float x, float decay, float damp, uint32_t pre, float *yl, 
     a = rv_ap(RV_LAP2, a, (float)RV(107), g1);
     a = rv_ap(RV_LAP3, a, (float)RV(379), g2);
     a = rv_ap(RV_LAP4, a, (float)RV(277), g2);
-    rv.ph += 0.9f / 22050.0f;            /* the tank's slow wobble: no metallic ring */
+    rv.ph += 0.9f / (float)RV_SR;            /* the tank's slow wobble: no metallic ring */
     if (rv.ph >= 1.0f)
         rv.ph -= 1.0f;
     m1 = (float)RV(672) + 1.0f + exc * (0.5f + 0.5f * brk_sin_turns(rv.ph));
@@ -287,6 +289,26 @@ BRK_INL void rv_tick(float x, float decay, float damp, uint32_t pre, float *yl, 
                   rv_tap(RV_LDL2, RV(2673)) - rv_tap(RV_LDL3, RV(2111)) - rv_tap(RV_LAP6, RV(335)) -
                   rv_tap(RV_LDL4, RV(121)));
 }
+/* the plate at a quarter of the rate (0.9.99): the input low-passed (a one-pole at ~7 kHz) and summed over four
+ * samples, a new pair out every fourth, the samples between them interpolated; damp is the 22.05 kHz pole the settings
+ * have always meant, squared for the same damping in Hz */
+BRK_INL void rv_step(float in, float decay, float damp, uint32_t pre, float *ol, float *or_)
+{
+    float t;
+    rv.aa1 += (in - rv.aa1) * 0.62f;
+    rv.in_sum += rv.aa1;
+    if (++rv.odd >= 4u) {
+        rv.odd = 0u;
+        rv.yo_l = rv.y_l;
+        rv.yo_r = rv.y_r;
+        rv_tick(0.25f * rv.in_sum, decay, damp * damp, pre, &rv.y_l, &rv.y_r);
+        rv.in_sum = 0.0f;
+    }
+    t = (float)(rv.odd + 1u) * 0.25f;
+    *ol = rv.yo_l + (rv.y_l - rv.yo_l) * t;
+    *or_ = rv.yo_r + (rv.y_r - rv.yo_r) * t;
+}
+
 /* the delay: a stereo ping-pong at 22.05 kHz on the 16-bit line the app hands over (left and right interleaved), at
  * a DELAY slot or after the chain (the DUB pad's settings) */
 const char *const BRK_DUB_DIV_NAME[BRK_DUB_DIVS] = {"1/8", "3/16", "1/4", "3/8"};
@@ -832,7 +854,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->b = c->a * (1.0f + p1);
         c->qi = (uint8_t)(brk_idx(x0, 3u) | (x1 >= 0.5f ? 4u : 0u));   /* the wave (SINE TRI SQUARE), 4: AM */
         break;
-    case FXT_REVERB:                     /* a: decay, b: damping, g: pre-delay (22.05 kHz samples) */
+    case FXT_REVERB:                     /* a: decay, b: damping (its pole at 22.05 kHz), g: pre-delay (RV_SR samples) */
         if (rv_taken || !c->on) {        /* (one reverb: a second passes the sound on) */
             c->on = 0u;
             break;
@@ -842,7 +864,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->b = 0.0005f + 0.7f * p1;
         c->g = (float)(uint32_t)(p2 * (float)(RV_PRE - 2u));
         rvp.width = x0;                  /* the extras straight into the plate (there is one) */
-        rvp.lc = x1 > 0.005f ? brk_clampf(6.2832f * 20.0f * c_exp2(x1 * 4.907f) / 22050.0f, 0.0f, 0.5f) : 0.0f;
+        rvp.lc = x1 > 0.005f ? brk_clampf(6.2832f * 20.0f * c_exp2(x1 * 4.907f) / (float)RV_SR, 0.0f, 0.5f) : 0.0f;
         rvp.exc = (float)RV_EXC * x2;
         rvp.g1 = 0.75f * (0.4f + 0.6f * x3);
         rvp.g2 = 0.625f * (0.4f + 0.6f * x3);
@@ -1153,20 +1175,9 @@ BRK_INL void slot_run(uint32_t k, float *xl, float *xr, uint32_t mono)
         *xr = yr + er;
         return;
     }
-    case FXT_REVERB: {                   /* the plate at half the rate: a new pair of outputs every other sample */
-        float in = 0.5f * (yl + yr) + cur_verb, ol, or_;
-        if (rv.odd) {
-            rv.yo_l = rv.y_l;
-            rv.yo_r = rv.y_r;
-            rv_tick(0.5f * (in + rv.in_prev), c->a, c->b, (uint32_t)c->g, &rv.y_l, &rv.y_r);
-            ol = 0.5f * (rv.yo_l + rv.y_l);
-            or_ = 0.5f * (rv.yo_r + rv.y_r);
-        } else {
-            ol = rv.y_l;
-            or_ = rv.y_r;
-        }
-        rv.in_prev = in;
-        rv.odd ^= 1u;
+    case FXT_REVERB: {                   /* the plate at a quarter of the rate (rv_step) */
+        float ol, or_;
+        rv_step(0.5f * (yl + yr) + cur_verb, c->a, c->b, (uint32_t)c->g, &ol, &or_);
         if (rvp.width < 0.995f) {        /* width: the plate's sides toward the middle */
             float m = 0.5f * (ol + or_);
             ol = m + (ol - m) * rvp.width;
@@ -1294,20 +1305,9 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             xl += el * q->dub_c.ret;
             xr += er * q->dub_c.ret;
         }
-        if (q->tail) {                   /* (0.9.58: KILL BREAK's tail, the plate alone at half the rate, as REVERB's) */
-            float in = cur_verb, ol, or_;
-            if (rv.odd) {
-                rv.yo_l = rv.y_l;
-                rv.yo_r = rv.y_r;
-                rv_tick(0.5f * (in + rv.in_prev), 0.84f, 0.3f, 0u, &rv.y_l, &rv.y_r);
-                ol = 0.5f * (rv.yo_l + rv.y_l);
-                or_ = 0.5f * (rv.yo_r + rv.y_r);
-            } else {
-                ol = rv.y_l;
-                or_ = rv.y_r;
-            }
-            rv.in_prev = in;
-            rv.odd ^= 1u;
+        if (q->tail) {                   /* (0.9.58: KILL BREAK's tail, the plate alone, as REVERB's) */
+            float ol, or_;
+            rv_step(cur_verb, 0.84f, 0.3f, 0u, &ol, &or_);
             xl += ol;
             xr += or_;
         }

@@ -262,6 +262,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   DNB CLAP CROSS CLAP, PP_HH (the hat's first presets past its four: DNB HAT DNB METAL CROSS HAT; pp_nb / pp_ext); the
   engine as it is, rendered by tests' own perc.c (no host), each LEVEL brought to the 909's loudness (the page heard them
   level). A saved drum never changes; a sample's PRESET name follows PX_RSV, not the index. Scenario drumlab.
+- The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
+  his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,
+  RV_EXC 6), `rv_step` (the input through a one-pole at ~7 kHz, summed over four, the outputs between two ticks
+  interpolated; damping's pole squared, the low cut and the wobble at RV_SR): the REVERB slot and KILL BREAK's tail
+  alike. rv_mem 18,048 B (36,034 before): RAM 78,608 of 98,304. The tail's decay as before to 0.1 dB, 2-5 kHz ~3.7 dB
+  under. The engine test's second-slot check allows 3 % (an impulse's place among the four samples).
 - SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
   on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
   `spk_poll` (each frame): cut when OFF, or USB OFF and a computer connected (`usb_pc`: plat_battery 4 on the device,

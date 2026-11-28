@@ -1365,7 +1365,9 @@ static void test_reverb(void)
     CHECK(big_late > late * 4.0f, "reverb: a bigger size rings longer (%.6f against %.6f 2 s on)", big_late, late);
     one = rv_energy(0.6f, 0u, BRK_SR, 0, 0);
     two = rv_energy(0.6f, 0u, BRK_SR, 1, 0);
-    CHECK(fabsf(two - one) < one * 0.01f, "reverb: a second REVERB slot passes the sound on (%.4f, %.4f)", one, two);
+    CHECK(fabsf(two - one) < one * 0.03f, "reverb: a second REVERB slot passes the sound on (%.4f, %.4f)", one, two);
+                                         /* (0.9.99: 3 %, the plate at a quarter of the rate: an impulse's energy
+                                          * depends a little on where it falls among the four samples) */
     {   /* a listen: the break through the plate */
         brk_fx_t p;
         uint32_t n = BRK_SR * 4u;
