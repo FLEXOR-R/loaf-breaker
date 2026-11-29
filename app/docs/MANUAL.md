@@ -1163,9 +1163,9 @@ pressed again frees it**.
 
 **SEL + EDIT** opens the drums. In EXPERT each drum's page is built like the KICK menu: **EDIT** goes from drum to
 drum (from the kick: SNARE, HAT, CLAP, then the KICK again), the tabs at the top are the drum's sections and
-**SELECT** moves along them (the snare: PRESET, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat: PRESET,
-SOUND, SHAPE, SPACE, TONE, MOVE, GATE, MAKE; the clap: PRESET, SOUND, SHAPE, SPACE, BURST, TONE, GATE, MAKE; past the
-last, the next sound's first; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
+**SELECT** moves along them (the snare: P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat: P,
+SOUND, SHAPE, SPACE, TONE, MOVE, GATE, MAKE; the clap: P, SOUND, SHAPE, SPACE, BURST, TONE, GATE, MAKE; past the
+last, the next sound's first, a small arrow after the last tab saying so; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
 NOISE; CLAP: CLAP, CLAP +). **ALGORITHM** goes through every part in turn. Each drum's big view shows its hit drawn
 large over its level, its decay marked in amber, its memory and tune, the part's knobs as cards; stopped, keys 1–4
 still play the four drums. (BEGINNER keeps its tabs KICK SN HH CP, SELECT going round them.) **PRESETS**
@@ -1207,7 +1207,7 @@ the rest.
 
 The snare (EXPERT) has seven more parts after SPACE, its **LAB**: **ALGORITHM** goes on through CRACK, BODY, NOISE,
 CLAP, CLAP +, GATE and MAKE, then back to SOUND. Its tabs at the top are its sections, SELECT from one to the next:
-PRESET, SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
+P (PRESET), SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
 keeps its own lab, SEL + ARP copies it with the rest, and a PRESET puts the snare back as it came (the lab off). All
 of it off, the snare sounds exactly as before.
 
@@ -1228,8 +1228,8 @@ memory) the ones to keep.
 ### The HAT LAB and the CLAP LAB
 
 The hat and the clap (EXPERT) have their own LAB after SPACE, as the snare: six more parts each, **ALGORITHM** going
-on through them, their tabs at the top (SELECT): the hat PRESET, SOUND, SHAPE, SPACE, TONE (METAL, FILTER, CRACK),
-MOVE, GATE, MAKE; the clap PRESET, SOUND, SHAPE, SPACE, BURST (BURSTS, BAND), TONE (CRACK, BODY), GATE, MAKE. Each
+on through them, their tabs at the top (SELECT): the hat P, SOUND, SHAPE, SPACE, TONE (METAL, FILTER, CRACK),
+MOVE, GATE, MAKE; the clap P, SOUND, SHAPE, SPACE, BURST (BURSTS, BAND), TONE (CRACK, BODY), GATE, MAKE. Each
 memory (HAT 1-10, CLAP 1-10) keeps its own lab, SEL + ARP copies it with the rest, a PRESET puts the drum back as it
 came. All of it off, the hat and the clap sound exactly as before.
 
@@ -1252,7 +1252,8 @@ came. All of it off, the hat and the clap sound exactly as before.
 | MAKE | **STYLE**: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG ROOM | **MAKE** | **MUTATE** | **RESET** |
 
 **SELECT** past a sound's last tab goes to the next sound's first (KICK › SNARE › HAT › CLAP › KICK), before its first
-tab to the last of the sound before: the whole kit in one row of tabs.
+tab to the last of the sound before: the whole kit in one row of tabs. A small arrow after the last tab
+(lit on it) says where SELECT goes next.
 
 ### Your own snare, hat and clap (IMPORT)
 

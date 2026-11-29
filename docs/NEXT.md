@@ -12,11 +12,12 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   (undo) and SEL + REC (SEQ's lane cleared, an effect reset) work only with SEL really held; a locked SEL (SEL twice) no
   longer copies, undoes or clears by mistake (the header says HOLD SEL).
 - **A PRESET tab first** (EXPERT): the KICK menu's first tab is **P**, the kick's PRESET alone (ATTACK starts at
-  CLICK); each drum's first tab is **PRESET** (K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and the drums open on it.
+  CLICK); each drum's first tab is **P** too, its PRESET (K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and the drums open on it.
 - **HAT LAB and CLAP LAB** (EXPERT), as the SNARE LAB: the hat's METAL (WAVE SQUARE PULSE TRI RING, SPREAD, DETUNE,
   VOICES), FILTER (BAND, RESO, LOW PASS, GRIT), CRACK (and PING), MOVE (SHIMMER, RATE, SWEEP, SW TIME), GATE and MAKE
   (eight styles: 909 808 DNB CROSS GABBER INDUSTRIAL LO-FI SHAKER); the clap's BURSTS (1-8, SHAPE EVEN TIGHT LOOSE
   HUMAN, B DECAY, FIRST), BAND (WIDTH, RESO, BAND 2), CRACK (and SLAP), BODY (THUMP, its tune and decay, TAIL), GATE and
   MAKE (… BIG ROOM). MAKE's K4 RESET turns the lab off (left: back). Each memory keeps its own.
 - **SELECT goes from sound to sound**: past the kick's last tab, the snare's first; past the snare's last, the hat's;
-  then the clap, then the kick again; the other way back.
+  then the clap, then the kick again; the other way back. A small arrow after the last tab (lit
+  when you are on it) invites you on to the next sound; the drums' PRESET tab is named P, as the kick's, to make room.

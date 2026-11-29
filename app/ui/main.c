@@ -2281,6 +2281,15 @@ static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t ga
     return x + w + gap;
 }
 static int32_t tab(int32_t x, const char *s, int on) { return tab_pad(x, s, on, 4, 3); }
+static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026, FLEXOR: "des petits > après le dernier onglet pour inciter a
+                                          * passer sur la fenêtre d'après"): a small arrow after a sound's last tab,
+                                          * SELECT on to the next sound; lit while on that last tab */
+{
+    int32_t k;
+    for (k = 0; k < 4; k++)
+        cv_rect(x + k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
+    return x + 6;
+}
 /* the pages' buttons as printed, GLOBAL's parts, SEQ's lanes: for the tabs and the header (page_say) */
 static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LFO", "SEQ", "EDIT", "ENV", "ARP",
                                         "EDIT", "GLO", "HOME", "HOME"};   /* (0.9.56: SETTINGS, SYSTEM's) */
@@ -2395,7 +2404,8 @@ static void draw_tabs(void)
             sel_hint = 1;
         } else {
             for (i = 0; i < KSECTS; i++)
-                x = tab(x, KSECT_NAME[i], i == ui.ksect % KSECTS);
+                x = tab_pad(x, KSECT_NAME[i], i == ui.ksect % KSECTS, 3, 2);   /* (the arrow after them: narrower) */
+            x = tab_next(x, ui.ksect % KSECTS == KSECTS - 1u);
             kick_part_name(kick_part(), part);
         }
         if (x + text_w(&FONT_T, part) + 16 > 236)
@@ -2407,8 +2417,9 @@ static void draw_tabs(void)
     } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
                                           * part when it fits) */
         for (i = 0; i < psects(); i++)
-            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), psects() > 4u ? 1 : 3, psects() > 4u ? 1 : 2);   /* (the
+            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 2, 2);   /* (the
                                           * snare's eight narrower, so MAKE fits) */
+        x = tab_next(x, psect_cur() == psects() - 1u);
         if (PSECT_NP[psect_cur()] > 1u)
             text_cat(part, ppage_name(ui.pvoice, perc_pg()));
         if (x + text_w(&FONT_T, part) + 16 > 236)

@@ -289,6 +289,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   SNARE HAT CLAP round, before the first the one before's last (kick scenarios that wrapped SELECT recounted). Probes
   hlany clany hlwave hlsweep clburst clthump hlstyle clstyle esound; scenario hatlab; engine test test_hat_clap_lab.
   Image 573,848 B (~7.7 KB left), RAM 95,416.
+  The tabs' arrow (29 Nov 2026, FLEXOR: "des petits > après le dernier onglet pour inciter a passer sur la fenêtre
+  d'après"): main.c `tab_next` after the KICK's sections (pad 3 gap 2 now) and the drums' (pad 2 gap 2), lit on the last
+  tab; the drums' PRESET tab named P, as the kick's, for the room.
 - The drums' pages as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
   seulement les snares ... en haut des onglets et en bas des sous-onglets ... j'ai plus besoin d'avoir un menu où en
   haut il y a marqué Snare, hi-hat et clap"): EXPERT only (BEGINNER keeps KICK SN HH CP, SELECT round them): EDIT the

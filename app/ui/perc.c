@@ -91,9 +91,9 @@ static const char *ppage_name(uint32_t v, uint32_t pg)   /* (a page's name: the 
                                           * premier onglet ... un onglet uniquement préset": PRESET first, BEGINNER's
                                           * page: K1 PRESET, K2 FX, K3 LEVEL, K4 DECAY) */
 static const char *const PSECT_NAMES[3][PSECTS] = {
-    {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"},
-    {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "MOVE", "GATE", "MAKE"},   /* (TONE: METAL, FILTER, CRACK) */
-    {"PRESET", "SOUND", "SHAPE", "SPACE", "BURST", "TONE", "GATE", "MAKE"}};  /* (BURST: BURSTS, BAND; TONE: CRACK, BODY) */
+    {"P", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"},
+    {"P", "SOUND", "SHAPE", "SPACE", "TONE", "MOVE", "GATE", "MAKE"},   /* (TONE: METAL, FILTER, CRACK) */
+    {"P", "SOUND", "SHAPE", "SPACE", "BURST", "TONE", "GATE", "MAKE"}};  /* (BURST: BURSTS, BAND; TONE: CRACK, BODY) */
 static const uint8_t PSECT_PG0S[3][PSECTS] = {{3, 0, 1, 2, 4, 7, 9, 10}, {3, 0, 1, 2, 4, 7, 8, 9}, {3, 0, 1, 2, 4, 6, 8, 9}};
 static const uint8_t PSECT_NPS[3][PSECTS] = {{1, 1, 1, 1, 3, 2, 1, 1}, {1, 1, 1, 1, 3, 1, 1, 1}, {1, 1, 1, 1, 2, 2, 1, 1}};
 #define PSECT_NAME PSECT_NAMES[ui.pvoice % 3u]
