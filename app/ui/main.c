@@ -729,6 +729,11 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
+    if (k == EN_SELECT && !set.novice && ui.page == PG_PERC) {   /* (29 Nov 2026, FLEXOR: EXPERT's drums as the KICK
+                                      * menu, SELECT their sections; EDIT the next drum) */
+        perc_sect_turn(d);
+        return;
+    }
     if (k == EN_SELECT && (ui.page == PG_KICK || ui.page == PG_PERC) &&
         (set.novice || (ui.page == PG_KICK && !ui.kclassic) || (ui.page == PG_PERC && ui.pbig))) {   /* (BEGINNER:
                                       * either view, 0.230) */
@@ -2269,7 +2274,7 @@ static void draw_tabs(void)
                           ? "DRUMS" : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK
                           ? "BREAK" : dom_name();
         x = ui.page == PG_TRACK || ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ||
-            (ui.page == PG_OVL && !set.novice) || ui.page == PG_HSET ||
+            (ui.page == PG_OVL && !set.novice) || ui.page == PG_HSET || (ui.page == PG_PERC && !set.novice) ||
             (ui.page == PG_GLOBAL && ui.gpage != GP_FILL && ui.gpage != GP_BREAK) ? 2   /* (0.9.50: ARP's four tabs want the room too) */   /* (LOAF BREAKER: the
                                           * KICK menu's six sections want the room; its picture says KICK n) */
             : cv_text(4, 1, &FONT_T, lab, C_WHITE) + 6;
@@ -2351,13 +2356,18 @@ static void draw_tabs(void)
         }
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
-    } else {                             /* SOUNDS: the drum, and its part */
-        for (i = set.novice ? 0u : 1u; i < NDRUMS; i++)
-            x = tab(x, DRUM_TAG[i], i == ui.einst);   /* (SN HH CP; BEGINNER: KICK first, SELECT round them) */
-        if (set.novice)
-            sel_hint = 1;
-        else
+    } else if (set.novice) {             /* SOUNDS: the drum (BEGINNER: KICK first, SELECT round them) */
+        for (i = 0; i < NDRUMS; i++)
+            x = tab(x, DRUM_TAG[i], i == ui.einst);
+        sel_hint = 1;
+    } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
+                                          * part when it fits) */
+        for (i = 0; i < psects(); i++)
+            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 3, 2);
+        if (PSECT_NP[psect_cur()] > 1u)
             text_cat(part, PPAGE_NAME[perc_pg()]);
+        if (x + text_w(&FONT_T, part) + 16 > 236)
+            part[0] = 0;
     }
 #if LB_BIG
     lb_cap_part(ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "KICK" : ui.page == PG_PERC ? "DRUMS"

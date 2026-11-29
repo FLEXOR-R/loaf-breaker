@@ -276,6 +276,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `snl_undo` (a turn left swaps back); MUTATE keeps what is off; CLAP IN the CLAP voice's TUNE SNAP DECAY TONE (CLAP
   turned on from nothing does it too). Probes ppg snl0 snlclap snlgate snlstyle snlany; scenario snarelab; engine test
   test_snare_lab. Image 562,976 B, RAM 94,792. Next (FLEXOR to say): the ranges by ear, a clap or hat lab.
+- The drums' pages as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
+  seulement les snares ... en haut des onglets et en bas des sous-onglets ... j'ai plus besoin d'avoir un menu où en
+  haut il y a marqué Snare, hi-hat et clap"): EXPERT only (BEGINNER keeps KICK SN HH CP, SELECT round them): EDIT the
+  next drum as before (KICK SN HH CP round), SELECT the drum's sections (ui/perc.c `PSECT_NAME` / `PSECT_PG0` /
+  `PSECT_NP`, `psects`, `psect_cur`, `perc_sect_turn`, `perc_pg_set`: the snare SOUND SHAPE SPACE TONE (CRACK BODY
+  NOISE) CLAP (CLAP CLAP +) GATE MAKE, the hat and clap SOUND SHAPE SPACE), main.c draw_tabs those tabs (no DRUMS
+  label), perc_picture the section's parts at the foot where the four drums' row was (keys 1-4 stopped still play
+  them); ALGORITHM every part in turn as before (lb_scan unchanged). The VST's drum card picked SN HH CP by SELECT:
+  it needs EDIT presses now. Scenarios drumbig, domains.
 - A break during a build (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se mette, mais une
   fois que le drop est parti ... profiter du moment où il y a un silence avant le drop"): main.c break_ask, a player's
   break while `build_on()` (build_p or build_wait) and playing: "AT THE DROP", ui.drop_asked set (the drop's DROP BRK,

@@ -45,6 +45,26 @@ static uint32_t perc_pg(void)
 }
 static uint32_t perc_npg(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? 3u + SNL_PAGES : 3u; }   /* (ALGORITHM's
                                           * round) */
+/* EXPERT's drum page as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
+ * seulement les snares ... avec en haut des onglets et en bas des sous-onglets ... à chaque fois que j'appuie sur Edit,
+ * je passe d'un drum à l'autre ... j'ai plus besoin d'avoir un menu où en haut il y a marqué Snare, hi-hat et clap"):
+ * the drum's sections the tabs at the top (SELECT), the section's parts the tabs at the picture's foot (ALGORITHM, every
+ * part in turn), EDIT the next drum; the SN HH CP tabs and the four drums' row gone (BEGINNER's kept) */
+#define PSECTS_SN 7u
+static const char *const PSECT_NAME[PSECTS_SN] = {"SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"};
+static const uint8_t PSECT_PG0[PSECTS_SN] = {0, 1, 2, 4, 7, 9, 10}, PSECT_NP[PSECTS_SN] = {1, 1, 1, 3, 2, 1, 1};
+static uint32_t perc_pg(void);
+static uint32_t psects(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? PSECTS_SN : 3u; }   /* (the hat, the clap:
+                                          * SOUND, SHAPE, SPACE) */
+static uint32_t psect_cur(void)
+{
+    uint32_t pg = perc_pg(), s;
+    for (s = 0; s < psects(); s++)
+        if (pg >= PSECT_PG0[s] && pg < PSECT_PG0[s] + PSECT_NP[s])
+            return s;
+    return 0u;
+}
+static void perc_pg_set(uint32_t pg) { ui.ppage = (uint8_t)(pg < 3u ? pg : pg - 1u); }
 static const char *perc_kname(uint32_t v, uint32_t pg, int i)
 {
     if (pg >= 4u)
@@ -523,6 +543,14 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
 
 /* LOAF BREAKER: the snare's, the hat's and the clap's memories, as the kick's (kick_mem_turn): SNARE 1..10, the one
  * playing kept as it is, the next as it was left (PRESETS on EDIT, SELECT on the drum's SEQ lane) */
+static void page_say(void);
+static void perc_sect_turn(int32_t d)    /* SELECT on EXPERT's drum page: the next section, at its first part */
+{
+    uint32_t n = psects();
+    perc_pg_set(PSECT_PG0[(psect_cur() + (d > 0 ? 1u : n - 1u)) % n]);
+    page_say();
+    ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+}
 static void perc_mem_turn(uint32_t v, int32_t d)
 {
     uint8_t *s = perc_slot(v);
@@ -794,7 +822,8 @@ static void perc_picture(const brk_status_t *st, int32_t top)
     else
         hz_text(perc_tune_hz(ui.pvoice, v->tune), t);
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
-    for (i = 0; i < NDRUMS; i++) {       /* the four drums, the one edited lit (stopped: key i + 1 plays it) */
+    if (set.novice)                      /* (BEGINNER: the four drums, the one edited lit; stopped: key i + 1 plays it) */
+    for (i = 0; i < NDRUMS; i++) {
         int32_t x = 4 + (int32_t)i * 59;
         int sel = i == ui.einst, hit = ui.aud_d == i && plat_ms() - ui.aud_t < 150u;
         cv_rect(x, PW_MID + PW_AMP + 7, 55, 12, hit ? C_HI : sel ? C_BLOCK_HI : C_BLOCK);
@@ -802,6 +831,18 @@ static void perc_picture(const brk_status_t *st, int32_t top)
         if (!st->playing) {
             char kn[2] = {(char)('1' + i), 0};
             cv_text(x + 52 - text_w(&FONT_T, kn), PW_MID + PW_AMP + 8, &FONT_T, kn, hit ? C_BLACK : C_DIM);
+        }
+    }
+    else {                               /* (EXPERT, 29 Nov 2026: the section's parts, the tabs at the bottom, as the
+                                          * KICK menu's; a section of one part, none) */
+        uint32_t sc = psect_cur(), n = PSECT_NP[sc], j, pg = perc_pg();
+        int32_t cx = 4, w = n > 1u ? ((int32_t)PW_W - 2 * ((int32_t)n - 1)) / (int32_t)n : 0;
+        for (j = 0; j < n && n > 1u; j++) {
+            uint32_t q = PSECT_PG0[sc] + j;
+            const char *nm = PPAGE_NAME[q];
+            cv_rect(cx, PW_MID + PW_AMP + 5, w, 15, q == pg ? C_HI : C_BLOCK);
+            cv_text(cx + (w - text_w(&FONT_T, nm) + 1) / 2, PW_MID + PW_AMP + 7, &FONT_T, nm, q == pg ? C_BLACK : C_GRAY);
+            cx += w + 2;
         }
     }
     cv_oy = 0;

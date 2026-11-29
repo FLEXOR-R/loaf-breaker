@@ -1,2 +1,6 @@
 <!-- What the next release adds, in a few lines for the players: the release workflow (loaf.yml) puts it at the top of
 the release's notes. Emptied (this comment kept) once the release is out. -->
+- **The drums' pages like the KICK menu** (EXPERT): EDIT goes from drum to drum (SNARE, HAT, CLAP, then the KICK); the
+  tabs at the top are the drum's sections, SELECT moves along them (the snare: SOUND, SHAPE, SPACE, TONE, CLAP, GATE,
+  MAKE; the hat and the clap: SOUND, SHAPE, SPACE), and a section's parts are tabs at the foot of the picture. The SN
+  HH CP tabs and the row of the four drums are gone (BEGINNER keeps its own).

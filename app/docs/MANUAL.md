@@ -176,7 +176,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | Button | Domain | Its parts |
 | --- | --- | --- |
 | HOME | LIVE | PERFORM, GENERATOR, SPLIT (EXPERT), CHAOS; HOME again: the next tab. HOME is the main page: FX, ENV, LFO, GLO, ARP or SEQ pressed again come back to it. Its waveform's settings are SYSTEM › DISPLAY's |
-| EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
+| EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
 | SEQ | PATTERN | The lanes (ALGORITHM); the views FULL, DRUMS and **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) on SELECT |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
 | LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
@@ -1156,15 +1156,18 @@ pressed again frees it**.
 
 ![SEL + EDIT: the snare, its settings, the drums' shapes below](img/screen-perc.png "The snare on EDIT")
 
-**SEL + EDIT** opens the drums; there, **SELECT** goes from drum to drum (SNARE, HAT, CLAP, and round; BEGINNER: the
-KICK too), and in EXPERT **EDIT** again from the kick goes to the snare, the hat, the clap. Each drum has a big view of
-its own: its hit drawn large over its level, its decay marked in amber, its memory and tune, the four drums along the
-bottom (stopped: keys 1–4 play them), the part's knobs as cards. **ALGORITHM** turns through its parts, **PRESETS**
+**SEL + EDIT** opens the drums. In EXPERT each drum's page is built like the KICK menu: **EDIT** goes from drum to
+drum (from the kick: SNARE, HAT, CLAP, then the KICK again), the tabs at the top are the drum's sections and
+**SELECT** moves along them (the snare: SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat and the clap: SOUND,
+SHAPE, SPACE), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
+NOISE; CLAP: CLAP, CLAP +). **ALGORITHM** goes through every part in turn. Each drum's big view shows its hit drawn
+large over its level, its decay marked in amber, its memory and tune, the part's knobs as cards; stopped, keys 1–4
+still play the four drums. (BEGINNER keeps its tabs KICK SN HH CP, SELECT going round them.) **PRESETS**
 picks its memories. SELECT is not the tempo there. The drums open in the view the kick has, and **EDIT held** goes
 round the same three views (RGB, WAVE, CLASSIC). The lower strip shows the drums side by side, each with its waveform
 (one hit, drawn again as you change the sound), the one edited outlined, lit on its hits.
 
-![The SNARE in its big view: its hit large, its decay marked, the five drums along the bottom](img/screen-drum-big.png "A drum's big view")
+![The SNARE in its big view: its sections at the top, its hit large, its decay marked](img/screen-drum-big.png "A drum's big view")
 
 | Voice | Is | Presets |
 | --- | --- | --- |
@@ -1187,7 +1190,7 @@ clap; 909 OH is the open hat, one PRESETS turn away. Your saved drums stay as yo
 | SPACE | **DROP** (the snare: how far its body falls, x1.7 to x6; the hat: **OH DECAY**, its open hat's tail) | **TIME** (how fast it falls, 3 to 140 ms; the hat: **OH LEVEL**, its open hat against it) | **LIFT** (the tail brought up, the hit held down) | **ROOM** (a short room closed sharply after the hit: its level and its length) |
 | BEGINNER | **PRESET** | **FX**: DRY · ROOM · CRUSH · SMASH (twice the drive, the tail lifted, a longer room) · SMASH+BITS | Level | Tune |
 
-**ALGORITHM** goes through SOUND, SHAPE and SPACE (the snare: then its LAB, below). The industrial snares each come with the FX they were chosen with
+**ALGORITHM** goes through SOUND, SHAPE and SPACE (the snare: then its LAB, below); in EXPERT **SELECT** jumps from section to section. The industrial snares each come with the FX they were chosen with
 (the drop, the dirt, the lift and the room); in BEGINNER the FX changes on the same preset (its LEVEL and TUNE kept). Each memory (SNARE
 1-10 ..) keeps its own.
 
@@ -1197,7 +1200,8 @@ the rest.
 ### The SNARE LAB
 
 The snare (EXPERT) has seven more parts after SPACE, its **LAB**: **ALGORITHM** goes on through CRACK, BODY, NOISE,
-CLAP, CLAP +, GATE and MAKE, then back to SOUND. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
+CLAP, CLAP +, GATE and MAKE, then back to SOUND. Its tabs at the top are its sections, SELECT from one to the next:
+SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
 keeps its own lab, SEL + ARP copies it with the rest, and a PRESET puts the snare back as it came (the lab off). All
 of it off, the snare sounds exactly as before.
 

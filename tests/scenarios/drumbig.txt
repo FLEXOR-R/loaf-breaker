@@ -1,6 +1,7 @@
-# LOAF BREAKER: the drums' big view. SEL + EDIT from the KICK menu: the DRUMS (the SNARE); SELECT (0.264, FLEXOR: the
-# tabs at the top) the drums one by one, the HAT, the CLAP, the SNARE again, not the tempo; SEL + EDIT from the CLAP:
-# SOUNDS' BREAK, again: the KICK.
+# LOAF BREAKER: the drums' big view. SEL + EDIT from the KICK menu: the DRUMS (the SNARE). EXPERT (29 Nov 2026, FLEXOR):
+# as the KICK menu, SELECT the drum's sections (the tabs at the top: the snare's SOUND SHAPE SPACE TONE CLAP GATE MAKE,
+# the hat's and the clap's SOUND SHAPE SPACE), not the drums nor the tempo; EDIT the next drum, the HAT, the CLAP, then
+# the KICK; SEL + EDIT from the CLAP: SOUNDS' BREAK, again: the KICK.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumbig.txt app/build/scenarios
 wait 4200
 tap EDIT
@@ -12,22 +13,35 @@ release SEL
 wait 300
 expect page 7
 expect einst 1
+expect ppg 0
 shot d_big_snare.png
 turn SELECT 1 10
 wait 300
-shot d_big_hat.png
-turn SELECT 1 10
-wait 300
-expect einst 3
-shot d_big_clap.png
-turn SELECT 1 10
-wait 300
-expect page 7
 expect einst 1
+expect ppg 1
+turn SELECT 2 10
+wait 300
+expect ppg 4
+shot d_big_snare_tone.png
+turn SELECT -3 10
+wait 300
+expect ppg 0
+tap EDIT
+wait 300
+expect einst 2
+shot d_big_hat.png
 turn SELECT -1 10
 wait 300
+expect einst 2
+expect ppg 2
+turn SELECT 1 10
+wait 300
+expect ppg 0
+tap EDIT
+wait 300
 expect page 7
 expect einst 3
+shot d_big_clap.png
 key w1 down
 key w1 up
 wait 40
