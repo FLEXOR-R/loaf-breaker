@@ -402,7 +402,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   draw_chaos / `bc_print` for chpg 2. dsp brk.c `brk_bcore` (scheme | move << 8 | every << 16, app.c chaos_push from
   set2.bc[4]), `BC_SEG` / `BC_SCH` / `BC_MOVE` (a byte a 16th: kind bits 0-2 hold K S H G L silence stop, code 3-6 a
   BRK_SROLL_* roll or 10 rise, 11 rush, 12 dive, 13 / 14 octave, 15 cut, bit 7 reversed; made by the session's gen.py
-  from the lab's patterns), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
+  from the lab's patterns; every scheme a whole number of bars: VENETIAN 7 two 7/4 phrases and an 8-step fill, ODD 5/8
+  three bars and a 5/8 bar with its fill, 64 steps each, FLEXOR: "les schemes font se décaler le break par rapport au
+  kick"), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
   scheme otherwise, from the pattern's start), `bc_step` (the roles by the Slice Map, `bc_role`), the rolls' `sr_dp` /
   `sr_acc`, the tape stop's `bc_tape` / `bc_tdec`; `brk_bcore_peek` for PRINT. `BKF_BRC` last in BKF_* (the K3
   left-of-R8 scenarios one more again, and chaos's HOME count). Probes bcsch bcmove bcmv; engine test test_bcore;

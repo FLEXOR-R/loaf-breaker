@@ -322,8 +322,8 @@ not touched. SAVE keeps CHAOS and CHAOS+; RESET ALL turns them off. A black key 
 own kick, snare and hat slices (the Slice Map's):
 
 - **K1 SCHEME**: OFF or one of ten, played in the pattern's place while it is on: AMEN CUT, RUSH, DRILL, VENETIAN 7 (a
-  7/4 phrase sliding against the bar), ODD 5/8, REVERSE, TAPE STOP, HALF DOUBLE, STUTTER, EVENT 128 (seven bars of
-  groove, then an event on the eighth).
+  7/4 phrase twice, then a short fill), ODD 5/8 (three bars, then a bar of 5/8 and its fill), REVERSE, TAPE STOP, HALF DOUBLE, STUTTER, EVENT 128 (seven bars of
+  groove, then an event on the eighth). Every scheme lands back on the kick's grid at least every 4 bars.
 - **K2 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
 - **K3 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **BRC** fires it, at the end of this bar
