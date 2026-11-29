@@ -21,7 +21,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SELECT goes from sound to sound**: past the kick's last tab, the snare's first; past the snare's last, the hat's;
   then the clap, then the kick again; the other way back. An arrow at each end of the tabs (lit
   on the first or the last) invites you on to the next sound or back; the drums' PRESET tab is named P, as the kick's, to make room.
-- **The sequencer's new views (a TEST, to try)**: SEQ opens on **BAR**, one bar of everything large (the break's half,
+- **The sequencer's new views** (first version, more to come): SEQ opens on **BAR**, one bar of everything large (the break's half,
   KICK, SN, HH, CP each in its colour), a map of the four bars over it, the white keys' numbers 1-16 under it, each
   step's HITS, COND, NUDGE, the kick's NOTE and the hat's OH drawn in it; ALGORITHM goes bar by bar, each drum in it.
   **LANE** shows one drum's four bars and, under them, its steps' HITS, COND, NUDGE and NOTE / OH. SELECT: BAR, LANE,
