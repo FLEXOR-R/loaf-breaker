@@ -1,5 +1,5 @@
 # LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; "envoie un
-# test comme si j'avais dit oui à tout"): HOME › BRKCORE, the CHAOS page's third part. K1 SCHEME (ten, in the pattern's
+# test comme si j'avais dit oui à tout"): HOME › SHRED (the code's BRKCORE), the CHAOS page's third part. K1 SCHEME (six, in the pattern's
 # place), K2 MOVE (eight, at a bar's end), K3 EVERY (BY KEY, 1-16 BARS, RANDOM; the BRC black key fires it), PRESETS
 # five right PRINT (the scheme into the pattern, the scheme off). bcsch bcmove: the knobs; bcmv: a move playing.
 #   app/build/host/loaf-breaker_host tests/scenarios/brkcore.txt app/build/scenarios
@@ -19,6 +19,7 @@ expect chpg 2
 turn K1 3 10
 wait 100
 expect bcsch 3
+expect bcoff 0
 turn K2 2 10
 turn K3 1 10
 wait 200
@@ -32,8 +33,37 @@ expect bcmv 0
 wait 1600
 tap PLAY
 wait 300
-# PRINT: the DRILL's two bars into the pattern, the scheme off
+# PRINT: ODD 5/8's two bars into the pattern, the scheme off
 turn PRESET 5 30
 wait 200
 expect bcsch 0
 expect bcmove 2
+# SCH (FLEXOR: "une black key pour on / off le scheme paramétré, pour l'activer en live"): key 1 to SCH (the last); no
+# scheme set: AMEN CUT on; a press off (the scheme kept), another on
+layout_0961
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -1 60
+wait 200
+expect bk_fn 35
+tap HOME
+wait 300
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect bcsch 1
+expect bcoff 0
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect bcsch 1
+expect bcoff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect bcoff 0

@@ -225,7 +225,7 @@ void brk_chaos2(uint32_t packed);
  * BRKCORE. A SCHEME (1..BRK_BC_SCHEMES, 0 none) plays in the pattern's break steps' place, its hits by role (the break's
  * Slice Map); a MOVE (1..BRK_BC_MOVES) takes a bar's last 16ths when fired (brk_bcore_fire) or every 1, 2, 4, 8, 16
  * bars (EVERY 1..5; 6 a bar in four by chance). Packed: scheme | move << 8 | every << 16 */
-#define BRK_BC_SCHEMES 10u
+#define BRK_BC_SCHEMES 6u
 #define BRK_BC_MOVES 8u
 void brk_bcore(uint32_t packed);
 void brk_bcore_fire(void);

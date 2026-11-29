@@ -3222,7 +3222,7 @@ static uint32_t bc_jumps(uint32_t packed)
 static void test_bcore(void)
 {
     uint32_t a = bc_jumps(0u), b = bc_jumps(2u << 8 | 1u << 16), c = bc_jumps(3u), d = bc_jumps(2u << 8);
-    CHECK(a == 0u && b >= 6u && c >= 6u && d == 0u, "BRKCORE: the loop plain (%u), DRILL BURST every bar (%u), the DRILL "
+    CHECK(a == 0u && b >= 6u && c >= 6u && d == 0u, "BRKCORE: the loop plain (%u), DRILL BURST every bar (%u), the ODD 5/8 "
           "scheme (%u), a move never fired (%u)", a, b, c, d);
 }
 

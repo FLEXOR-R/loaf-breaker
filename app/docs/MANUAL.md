@@ -316,18 +316,19 @@ It works on whatever the break plays: its loop, the GENERATOR's slices, the patt
 not touched. SAVE keeps CHAOS and CHAOS+; RESET ALL turns them off. A black key set to **CHS** turns CHAOS off and on
 (§4). While the TUTORIAL runs, HOME passes over these tabs.
 
-### BRKCORE
+### SHRED
 
-**HOME again after CHAOS+: BRKCORE** (a TEST to try out), schemes and moves from breakcore, played with your break's
+**HOME again after CHAOS+: SHRED** (a TEST to try out), schemes and moves from breakcore, played with your break's
 own kick, snare and hat slices (the Slice Map's):
 
-- **K1 SCHEME**: OFF or one of ten, played in the pattern's place while it is on: AMEN CUT, RUSH, DRILL, VENETIAN 7 (a
-  7/4 phrase twice, then a short fill), ODD 5/8 (three bars, then a bar of 5/8 and its fill), REVERSE, TAPE STOP, HALF DOUBLE, STUTTER, EVENT 128 (seven bars of
-  groove, then an event on the eighth). Every scheme lands back on the kick's grid at least every 4 bars.
+- **K1 SCHEME**: OFF or one of six, played in the pattern's place while it is on: AMEN CUT, RUSH, ODD 5/8 (three bars,
+  then a bar of 5/8 and its fill), REVERSE, HALF DOUBLE, STUTTER. Each is four bars long and lands back on the kick's
+  grid. A black key set to **SCH** switches the scheme off and on live, the scheme kept (lit while it plays; with none
+  set, AMEN CUT); turning K1 switches it on again.
 - **K2 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
-- **K3 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **BRC** fires it, at the end of this bar
-  or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). BRC fires it on any setting.
+- **K3 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
+  or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting.
 - **PRESETS, five detents right: PRINT**: the scheme's first two bars written into the pattern's break steps (with
   their rolls), the scheme off; edit them on SEQ › STEP. **SEL + SAVE** takes it back.
 
@@ -694,7 +695,7 @@ or back to the left; **ARP** again goes back to HOME.
 - **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
-  snare, the hat, the clap off / on), BRC (HOME › BRKCORE's MOVE at the bar's end). Turned on a preset, K3 makes a CUSTOM of it
+  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), SCH (HOME › SHRED's SCHEME on / off). Turned on a preset, K3 makes a CUSTOM of it
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 

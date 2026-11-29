@@ -247,8 +247,9 @@ static settings_t set;
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
-       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_N };   /* (29 Nov 2026:
-                                          * BRC, HOME › BRKCORE's MOVE fired at the bar's end) */   /* (0.9.96, FLEXOR: "une touche
+       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_N };   /* (29 Nov 2026:
+                                          * BRC, HOME › BRKCORE's MOVE fired at the bar's end; SCH, FLEXOR: "une black key
+                                          * pour on / off le scheme paramétré": its SCHEME heard or not, set2.bc[3] bit 0) */   /* (0.9.96, FLEXOR: "une touche
                                           * noire pour kill all drum, kill snare, kill clap, kill hh pour pouvoir les
                                           * activer ou désactiver": KDR KSN KHH KCP, switches, drum_mute) */   /* (0.9.93, FLEXOR: "un setting touche noire on / off pour
                                           * la totalité des eq pré disto": PEQ, the kick's PRE EQ, its three bands kept: kx2.px
@@ -491,7 +492,7 @@ typedef struct {
                                           * 1-10), perc.h HHL_* / CPL_* (lab_of) */
     uint8_t hl_style, cl_style;          /* their MAKE's STYLE */
     uint8_t bc[4];                       /* HOME › BRKCORE (29 Nov 2026): SCHEME 0..BRK_BC_SCHEMES, MOVE 0..BRK_BC_MOVES,
-                                          * EVERY 0..6, spare */
+                                          * EVERY 0..6, [3] BC_TAG | bit 0 the SCHEME switched off (the SCH key) */
     uint8_t rsv[22];
 } set2_t;
 static set2_t set2;
@@ -503,10 +504,21 @@ static uint8_t *lab_of(uint32_t v, uint32_t m)   /* (a drum's lab, its memory m:
     return v == PV_HAT ? set2.hlab[m % PERC_MEMS] : v == PV_CLAP ? set2.clab[m % PERC_MEMS] : set2.slab[m % PERC_MEMS];
 }
 static uint8_t *lab_cur(uint32_t v) { return lab_of(v, set.pslot[v % 3u]); }
+#define BC_TAG 0x80u                     /* (set2.bc[3]: the six schemes' numbers; untagged: a TEST's ten, bc_fix) */
+#define bc_off (set2.bc[3] & 1u)
 static void set2_defaults(void)
 {
     memset(&set2, 0, sizeof set2);
     set2.magic = S2_MAGIC;
+    set2.bc[3] = BC_TAG;
+}
+static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
+{
+    static const uint8_t R[11] = {0u, 1u, 2u, 0u, 0u, 3u, 4u, 0u, 5u, 6u, 0u};
+    if (set2.bc[3] & BC_TAG)
+        return;
+    set2.bc[0] = set2.bc[0] <= 10u ? R[set2.bc[0]] : 0u;
+    set2.bc[3] = BC_TAG;
 }
 volatile unsigned char app_spk_cut;     /* the speaker cut now (APP_GAIN 0, USB audio full): spk_poll */
 #define SPK_MODES 3u
@@ -669,7 +681,7 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
                   (uint32_t)kx2.chaos[3] << 24);
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
-    brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
+    brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES && !bc_off ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
               (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov 2026: HOME › BRKCORE) */
 }
 #define SP_TAG 0x5Bu                     /* (0.9.71's release: one split for all) */
@@ -2761,6 +2773,7 @@ void app_init(void)
             if (n >= (int)(sizeof klab + 4u) && !memcmp(lb_bu_buf + sizeof klab, &set2.magic, 4u))
                 memcpy(&set2, lb_bu_buf + sizeof klab,
                        (uint32_t)n - sizeof klab < sizeof set2 ? (uint32_t)n - sizeof klab : sizeof set2);
+            bc_fix();
         }
         if (n < (int)sizeof klab || klab.magic != KLAB_MAGIC)
             klab_defaults();

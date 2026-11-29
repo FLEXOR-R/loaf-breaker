@@ -1551,8 +1551,20 @@ static void input(void)
             brk_bcore_fire();
             app_say("MOVE", BC_MOVE_NAME[set2.bc[1]]);
         } else
-            app_say("NO MOVE", "HOME > BRKCORE: K2");
+            app_say("NO MOVE", "HOME > SHRED: K2");
         ui.redraw |= RG_FOOT;
+    }
+    if (kdn & PAD_BIT(BKF_SCH)) {        /* (29 Nov 2026, FLEXOR: "une black key pour on / off le scheme paramétré, pour
+                                          * l'activer en live"): SCH, a switch: HOME › BRKCORE's SCHEME heard or not, the
+                                          * scheme kept; on with none set, AMEN CUT */
+        int heard = set2.bc[0] && !bc_off;
+        set2.bc[3] = (uint8_t)(BC_TAG | (heard ? 1u : 0u));
+        if (!heard && !set2.bc[0])
+            set2.bc[0] = 1u;
+        chaos_push();
+        set_dirty = 1u;
+        app_say(heard ? "SCHEME OFF" : "SCHEME", BC_SCH_NAME[set2.bc[0]]);
+        ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_KDR)) {        /* LOAF BREAKER (0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare,
                                           * kill clap, kill hh pour pouvoir les activer ou désactiver"): KDR, a switch: the
@@ -2508,10 +2520,10 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[6] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "BRKCORE"};   /* (0.9.71
+        static const char *const HE[6] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED"};   /* (0.9.71
                                           * SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE) */
-        static const char *const HS[6] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "BRKCORE"};   /* (the room) */
-        static const char *const HB[5] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "BRKCORE"};
+        static const char *const HS[6] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED"};   /* (the room) */
+        static const char *const HB[5] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED"};
         int32_t at = ui.page == PG_HOME ? 0 : ui.page == PG_GEN ? 1 : ui.page == PG_SPLIT ? 2 : 3 + (int32_t)(ui.chpg % 3u);
         if (set.novice)
             tabs_row(x, HB, 0, 5u, at > 2 ? at - 1 : at);
@@ -2647,7 +2659,7 @@ static void page_say(void)
     case PG_HOME: text_cat(t, "PERFORM"); break;
     case PG_GEN: text_cat(t, "GENERATOR"); break;
     case PG_SPLIT: text_cat(t, "SPLIT"); break;
-    case PG_CHAOS: text_cat(t, ui.chpg == 2u ? "BRKCORE" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
+    case PG_CHAOS: text_cat(t, ui.chpg == 2u ? "SHRED" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
     case PG_HSET: text_cat(t, "DISPLAY"); break;
     case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
     case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;
@@ -4765,8 +4777,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv"};
-    int v[293];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff"};
+    int v[294];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -5124,6 +5136,7 @@ int app_expect(const char *what, int *got)
     v[290] = set2.bc[0];                 /* (BRKCORE: the SCHEME, the MOVE, a move playing now) */
     v[291] = set2.bc[1];
     v[292] = (int)brk_bcore_moving();   /* (the break's step 1's ROLL, BRK_SROLL_*) */
+    v[293] = (int)bc_off;                /* (the SCH key: the SCHEME switched off) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

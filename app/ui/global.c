@@ -917,9 +917,8 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
  * pattern's place: brk.h brk_bcore), K2 MOVE (one of eight, at a bar's end), K3 EVERY (when the move comes by itself;
  * the BRC black key fires it), PRESETS PRINT (five detents right: the scheme's two bars into the pattern) */
 static const char *const BC_NAME[4] = {"SCHEME", "MOVE", "EVERY", ""};
-static const char *const BC_SCH_NAME[BRK_BC_SCHEMES + 1u] = {"OFF", "AMEN CUT", "RUSH", "DRILL", "VENETIAN 7", "ODD 5/8",
-                                                              "REVERSE", "TAPE STOP", "HALF DOUBLE", "STUTTER",
-                                                              "EVENT 128"};
+static const char *const BC_SCH_NAME[BRK_BC_SCHEMES + 1u] = {"OFF", "AMEN CUT", "RUSH", "ODD 5/8", "REVERSE",
+                                                              "HALF DOUBLE", "STUTTER"};
 static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
                                                              "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP"};
 static const char *const BC_EVERY_NAME[7] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM"};
@@ -969,6 +968,8 @@ static void chaos_turn(int i, int32_t d)
         if (i > 2)
             return;
         set2.bc[i] = (uint8_t)clamp((int32_t)(set2.bc[i] <= BC_MAX[i] ? set2.bc[i] : 0u) + (d > 0 ? 1 : -1), 0, BC_MAX[i]);
+        if (!i)                          /* (a SCHEME turned: heard again, the SCH key's switch on) */
+            set2.bc[3] = BC_TAG;
         chaos_push();
         set_dirty = 1u;
         chaos_value(i, t);
@@ -1034,6 +1035,8 @@ static void bc_print(void)               /* (BRKCORE's PRINT: the scheme's first
 {
     uint32_t k;
     undo_mark(1u);
+    set2.bc[3] = BC_TAG;                 /* (switched off by SCH: printed all the same) */
+    chaos_push();
     for (k = 0; k < PAT_STEPS; k++) {
         brk_step_t s;
         if (!brk_bcore_peek(k, &s))
@@ -1047,7 +1050,7 @@ static void bc_print(void)               /* (BRKCORE's PRINT: the scheme's first
     set2.bc[0] = 0u;
     chaos_push();
     set_dirty = 1u;
-    app_say("BRKCORE", "PRINTED: SEL + SAVE UNDOES");
+    app_say("SHRED", "PRINTED: SEL + SAVE UNDOES");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the styles; CHAOS+ PRINT */
@@ -1108,9 +1111,10 @@ static void draw_chaos(void)
             int_text(5 - (int32_t)ch_prn, t);
             text_cat(t, " MORE >: PRINT");
         }
-        cv_text(6, 24, &FONT_XS, set2.bc[0] ? "THE SCHEME IN THE PATTERN'S PLACE" : "K1: A SCHEME, K2: A MOVE",
-                set2.bc[0] || brk_bcore_moving() ? C_AMB : C_DIM);
-        cv_text(6, 36, &FONT_XS, ch_prn ? t : set2.bc[1] && !set2.bc[2] ? "THE BRC BLACK KEY FIRES THE MOVE" :
+        cv_text(6, 24, &FONT_XS, set2.bc[0] && bc_off ? "SCHEME OFF: THE SCH KEY BRINGS IT" :
+                set2.bc[0] ? "THE SCHEME IN THE PATTERN'S PLACE" : "K1: A SCHEME, K2: A MOVE",
+                (set2.bc[0] && !bc_off) || brk_bcore_moving() ? C_AMB : C_DIM);
+        cv_text(6, 36, &FONT_XS, ch_prn ? t : set2.bc[1] && !set2.bc[2] ? "THE SHR BLACK KEY FIRES THE MOVE" :
                 "PRESETS 5X >: PRINT THE SCHEME", ch_prn ? C_HI : C_DIM);
     } else if (ui.chpg) {
         t[0] = 0;

@@ -26,9 +26,10 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A longer GAP**: SONG › BUILD's K4 GAP goes up to 1 BAR (half a bar at most before).
 - **Tabs across the screen**: on LIVE, PATTERN, SONG, MIX, ARP and SYSTEM the tabs now fill the top row from edge to
   edge; ARP's say BLACK, SEL BLACK and HOME K4 in full when there is room.
-- **BRKCORE (a test)**: HOME's new tab after CHAOS+. K1 a breakcore SCHEME played in your pattern's place (AMEN CUT,
-  RUSH, DRILL, VENETIAN 7, ODD 5/8, REVERSE, TAPE STOP, HALF DOUBLE, STUTTER, EVENT 128), K2 a MOVE for a bar's end
-  (SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP), K3 EVERY 1-16 bars, at
-  random, or by a black key set to the new **BRC**; PRESETS five times right prints the scheme into the pattern.
+- **SHRED (a test)**: HOME's new tab after CHAOS+, breakcore for your break. K1 a SCHEME played in your pattern's place
+  (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER), K2 a MOVE for a bar's end (SNARE RUSH, DRILL BURST,
+  REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP), K3 EVERY 1-16 bars, at random, or by a black key set
+  to the new **SHR**; a black key set to **SCH** switches the scheme off and on live; PRESETS five times right prints the
+  scheme into the pattern.
 - **Lighter firmware**: the code of features gone long ago (REC as a black key, CHOPPAH's Bluetooth audio page and its
   demo) taken out.

@@ -394,7 +394,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   from x to TABS_R 238, the room shared out as the tabs' padding, gap 2 or 1; the longer names when they fit with 2 px a
   side) on LIVE, SYSTEM (`glo_tabs`), ARP (`OPAGE_LONG`: BLACK, SEL BLACK, HOME K4 in full without the REC tabs), SONG,
   MIX and PATTERN; the KICK and drums' tabs (EDIT) and the FX page's slots as before.
-- BRKCORE (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
+- BRKCORE, named SHRED on the screen and in the docs (29 Nov 2026, FLEXOR: "trouver un autre nom"; the black keys SHR, the
+  move, and SCH, the scheme on / off) (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
   BREAKCORE LAB https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store `bclab/choix`, "sans énormément de
   convictions": DRILL BURST and REVERSE kept, SNARE RUSH no; then "envoie un test comme si j'avais dit oui à tout"):
   HOME's tab after CHAOS+, the CHAOS page's third part (ui.chpg 2; HOME: CHAOS, CHAOS+, BRKCORE, PERFORM; the tabs
@@ -406,8 +407,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   three bars and a 5/8 bar with its fill, 64 steps each, FLEXOR: "les schemes font se décaler le break par rapport au
   kick"), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
   scheme otherwise, from the pattern's start), `bc_step` (the roles by the Slice Map, `bc_role`), the rolls' `sr_dp` /
-  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec`; `brk_bcore_peek` for PRINT. `BKF_BRC` last in BKF_* (the K3
-  left-of-R8 scenarios one more again, and chaos's HOME count). Probes bcsch bcmove bcmv; engine test test_bcore;
+  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec`; `brk_bcore_peek` for PRINT. `BKF_BRC` (SHR) then `BKF_SCH` last in BKF_* (the K3
+  left-of-R8 scenarios one more each, and chaos's HOME count). Six schemes (FLEXOR: DRILL, VENETIAN 7, TAPE STOP, EVENT
+  128 out): AMEN CUT RUSH ODD 5/8 REVERSE HALF DOUBLE STUTTER, BC_SCH four bars each; set2.bc[3] `BC_TAG` 0x80 | bit 0
+  `bc_off` (SCH: the scheme off, kept; K1 turned or PRINT on again); untagged (a TEST's ten) remapped by app.c `bc_fix`
+  at load. Probe bcoff. Image 580,216 B (~1.3 KB left). Probes bcsch bcmove bcmv; engine test test_bcore;
   scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
