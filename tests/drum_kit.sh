@@ -54,7 +54,7 @@ release SEL
 wait 400
 expect page 7
 expect ppre 0
-turn ALGO 1 60
+turn ALGO 2 60
 wait 200
 turn K3 -1 60
 wait 300
