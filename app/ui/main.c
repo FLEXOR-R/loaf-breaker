@@ -1776,7 +1776,11 @@ static void input(void)
         seq_clear_drums();
         seq_wait = 0u;
         clr_arm = 0u;
-    } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && ui.page == PG_FX)
+    } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && !sel_now &&
+               (ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX) || ui.page == PG_SEQ))
+        app_say("REC", "HOLD SEL");      /* (29 Nov 2026, FLEXOR: SEL + REC's resets and clear with SEL held only, never
+                                          * SEL locked: nothing then, not even REC) */
+    else if (bdn & 1u << B_REC && btn & 1u << B_SEL && ui.page == PG_FX)
         fx_reset();                      /* LOAF BREAKER: SEL + REC on FX: the slot's effect reset (again: undone; was
                                           * SEL x2) */
     else if (bdn & 1u << B_REC && btn & 1u << B_SEL && ui.page == PG_KICK && ui.kpage == KP_FX)
@@ -1921,7 +1925,10 @@ static void input(void)
         }                                /* (LOAF BREAKER: two: SEL locked, above) */
         ui.sel_clicks = 0u;
     }
-    if (bdn & 1u << B_SAVE && btn & 1u << B_SEL)   /* SEL + SAVE: undo (again: redo) */
+    if (bdn & 1u << B_SAVE && btn & 1u << B_SEL && !sel_now)
+        app_say("SAVE", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: SEL + SAVE's undo with SEL held only; SEL locked, SAVE
+                                          * neither undoes nor saves: SEL to free it, then SAVE) */
+    else if (bdn & 1u << B_SAVE && btn & 1u << B_SEL)   /* SEL + SAVE: undo (again: redo) */
         undo_swap();
     else if (bdn & 1u << B_SAVE) {
         int pre = kpre_store();          /* (LOAF BREAKER: on STYLE, PRESET n picked: the knobs into it first) */

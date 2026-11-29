@@ -298,7 +298,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - Copies with SEL held only (29 Nov 2026, FLEXOR: "il faut que SEL soit appuyé et non pas latché (double cliqué) ça
   évitera les fausses copies"): main.c's SEL + ARP (kick_clip, drop_clip, perc_clip) and SEL + SEQ (pat_copy_paste) on
   `sel_now` (the physical SEL; btn carries B_SEL while locked); locked, they say COPY HOLD SEL and do nothing. Probe
-  clipk; scenario copyhold.
+  clipk; scenario copyhold. The same day (FLEXOR: "ok pour sel save, et les raccourcis sel + rec dans seq et
+  effects"): SEL + SAVE (undo; locked: SAVE HOLD SEL, no save either) and SEL + REC on SEQ, EFFECTS, a kick's FX (REC
+  HOLD SEL). The others (SEL + ENV, PRESETS, FX, SELECT) left as they are: PRD §12, "to settle one day".
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

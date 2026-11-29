@@ -105,7 +105,9 @@ keeps its own four, chosen in **KICK › MORE** (K1 SET .. K4 SET one by one, or
 
 **SEL twice quickly locks it down: SEL blinks** and counts as held, so both hands are free: K1–K4 move the kick, and
 every SEL combination works with one hand, except the copies (SEL + ARP on a kick, a drum or a drop, SEL + SEQ on a
-pattern): those want SEL really held, so a locked SEL never copies by mistake (the header says COPY HOLD SEL).
+pattern), SEL + SAVE (undo) and SEL + REC (SEQ's lane cleared, an effect reset): those want SEL really held, so a
+locked SEL never copies, undoes or clears by mistake (the header says HOLD SEL; SAVE then saves nothing either: free
+SEL, then SAVE).
 **SEL once more frees it** (the light goes out). Lock it before a set: the
 four kick knobs are always under your fingers, whatever page is open.
 

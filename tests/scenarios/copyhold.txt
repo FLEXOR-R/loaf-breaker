@@ -24,3 +24,45 @@ tap ARP
 release SEL
 wait 300
 expect clipk 3
+# SEL + SAVE (undo) and SEL + REC (SEQ's lane cleared, an effect reset): SEL held only too; locked, SAVE neither undoes
+# nor saves, REC does nothing (HOLD SEL)
+turn K1 3 10
+wait 200
+expect dirty 1
+tap SEL
+wait 60
+tap SEL
+wait 300
+expect sel_lock 1
+tap SAVE
+wait 300
+expect dirty 1
+tap SEL
+wait 300
+expect sel_lock 0
+tap SAVE
+wait 500
+expect dirty 0
+tap SEQ
+wait 400
+expect page 6
+expect lane_kick 0
+key w1 down
+key w1 up
+wait 200
+expect lane_kick 2
+tap SEL
+wait 60
+tap SEL
+wait 300
+expect sel_lock 1
+tap REC
+wait 300
+expect lane_kick 2
+tap SEL
+wait 300
+press SEL
+tap REC
+release SEL
+wait 300
+expect lane_kick 0
