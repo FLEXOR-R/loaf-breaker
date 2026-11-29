@@ -492,7 +492,7 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
             if (held)
                 cv_rect(x + 2, 2, 24, 46, ground);
             if (have)
-                for (c = 0; c < BLK_W - 4u; c++) {   /* the slice's shape, 22 columns of its 26 (under the role's band) */
+                for (c = 0; c < BLK_W - 4u; c++) {   /* the slice's shape, 22 columns of its 26, lower: the role's letter above */
                     int32_t h = blk_px[k][c * BLK_W / (BLK_W - 4u)] * 9 / 10;
                     cv_rect(x + 3 + (int32_t)c, 24 - h / 2, 1, h + 1, ink);
                 }
@@ -502,12 +502,9 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
                 uint32_t r = bb && k < BRK_MAX_SLICES ? bb->roles[k] : 0u;
                 const char *rl = r & 1u << BRK_ROLE_KICK ? "K" : r & 1u << BRK_ROLE_SNARE ? "S" :
                                  r & 1u << BRK_ROLE_HAT ? "H" : r & 1u << BRK_ROLE_PERC ? "P" : "";
-                if (rl[0]) {             /* (a band in the role's colour, the sequencer's: kick red, snare amber,
-                                          * hat cyan, another hit violet; its letter black, clear of the shape) */
-                    uint32_t d = rl[0] == 'K' ? DR_KICK : rl[0] == 'S' ? DR_SNARE : rl[0] == 'H' ? DR_HAT : DR_CLAP;
-                    cv_rect(x + 2, 2, 24, 11, DR_COL[d]);
-                    cv_text(x + 4, 2, &FONT_XS, rl, C_BLACK);
-                }
+                if (rl[0])               /* (white, as at first, the shape lower so they never meet: FLEXOR "pas fan
+                                          * des couleurs") */
+                    cv_text(x + 3, 1, &FONT_XS, rl, on ? C_BLACK : C_WHITE);
             }
             int_text((int32_t)k + 1, t);
             cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
