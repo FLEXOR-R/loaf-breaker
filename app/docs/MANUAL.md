@@ -104,7 +104,9 @@ keeps its own four, chosen in **KICK › MORE** (K1 SET .. K4 SET one by one, or
 **ARP › ASSIGN**.
 
 **SEL twice quickly locks it down: SEL blinks** and counts as held, so both hands are free: K1–K4 move the kick, and
-every SEL combination works with one hand. **SEL once more frees it** (the light goes out). Lock it before a set: the
+every SEL combination works with one hand, except the copies (SEL + ARP on a kick, a drum or a drop, SEL + SEQ on a
+pattern): those want SEL really held, so a locked SEL never copies by mistake (the header says COPY HOLD SEL).
+**SEL once more frees it** (the light goes out). Lock it before a set: the
 four kick knobs are always under your fingers, whatever page is open.
 
 When you know your way around: **SYSTEM › SETUP (GLO, then SELECT), K3 → EXPERT** shows every page (the kick's layers
@@ -190,7 +192,7 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 | SEL + | Does | SEL + | Does |
 | --- | --- | --- | --- |
 | EDIT | The next source | REC | On SEQ: clear the lane shown (§5) |
-| SEQ | Copy the pattern; on another, paste | SAVE | Undo |
+| SEQ | Copy the pattern; on another, paste (SEL held, not locked) | SAVE | Undo |
 | ENV | The build, then the drop | ALGORITHM | The break |
 | ARP | PATTERN's GROOVE | SELECT | The drums' filter |
 

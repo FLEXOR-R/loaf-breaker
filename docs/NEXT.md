@@ -8,3 +8,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   until the drop takes it, so you can turn through the breaks and read them.
 - **COPY K1-K20** (KICK › OUT K4 PRESET) now copies the whole kick, its PRE EQ, SUB SPLIT, TOK and TAIL GATE too, as SEL
   + ARP's paste already did.
+- **Copies want SEL held**: SEL + ARP (a kick, a drum, a drop) and SEL + SEQ (a pattern) copy and paste only with SEL
+  really held; a locked SEL (SEL twice) no longer copies by mistake (the header says COPY HOLD SEL).
