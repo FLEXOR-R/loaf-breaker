@@ -1348,18 +1348,14 @@ static void track_value(int i, char *t)
                 t[0] = 'P';
                 int_text(set.drop_after, t + 1);
             }
-        } else if (i == 2) {
+        } else if (i == 3) {             /* (29 Nov 2026, FLEXOR: AFTER DROP BREAK on K4; K3's CRASH on PRESETS) */
             if (set.drop_brk == DBRK_NEXT)
                 text_cat(t, "NEXT");
             else if (!set.drop_brk || set.drop_brk > n_breaks)
                 text_cat(t, "SAME");
             else
                 text_cat(t, break_name(set.drop_brk - 1u));
-        } else if (set.drop_crash) {
-            int_text(set.drop_crash, t);
-            text_cat(t, "%");
-        } else
-            text_cat(t, "OFF");
+        }
         return;
     }
     if (ui.tpage == 1u) {                /* PLAY */
@@ -1405,9 +1401,9 @@ static void track_value(int i, char *t)
 static void track_say(int i)             /* the knob turned, on the strip */
 {
     static const char *const N[NTPART][4] = {{"KICK", "PUT", "LOOPS", "BREAK"}, {"PLAY", "FROM ITEM", "AT THE END", ""},
-                                        {"BUILD", "AFTER DROP", "DROP BREAK", "CRASH"}, {"", "", "", ""},
+                                        {"BUILD", "AFTER DROP PATTERN", "", "AFTER DROP BREAK"}, {"", "", "", ""},
                                         {"BUILD STYLE", "SWEEP", "RISER", "GAP"}, {"RESET", "RESET", "RESET", "RESET"},
-                                        {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP"}};
+                                        {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"}};
     char t[20];
     track_value(i, t);
     int drp = !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
@@ -1517,13 +1513,13 @@ static void track_turn(int i, int32_t d)
             p = clamp(p + dir, -1, (int32_t)NPAT_ALL);
             set.drop_after = (uint8_t)(p < 0 ? (int32_t)DROP_SAME : p);
         }
-        else if (i == 2) {               /* (0.9.71, FLEXOR: SAME, NEXT, then each break, as AFTER DROP) */
+        else if (i == 3) {               /* (0.9.71, FLEXOR: SAME, NEXT, then each break, as AFTER DROP; K4 since 29 Nov
+                                          * 2026, the CRASH on PRESETS) */
             int32_t p = set.drop_brk == DBRK_NEXT ? 1 : set.drop_brk && set.drop_brk <= n_breaks ? set.drop_brk + 1 : 0;
             p = clamp(p + dir, 0, (int32_t)n_breaks + 1);
             set.drop_brk = (uint8_t)(p == 1 ? (int32_t)DBRK_NEXT : p > 1 ? p - 1 : 0);
-        }
-        else
-            set.drop_crash = (uint8_t)clamp((int32_t)set.drop_crash + d * 5, 0, 100);
+        } else
+            return;                      /* (K3: nothing) */
         changed();
     } else if (ui.tpage == 1u) {
         if (i == 0) {
@@ -1933,21 +1929,15 @@ static void track_picture(int32_t top)
         cv_text(134, 60, &FONT_XS, "STUTTER: THE", C_GRAY);
         cv_text(134, 72, &FONT_XS, "BREAK ROLLS INTO", C_GRAY);
         cv_text(134, 84, &FONT_XS, "THE DROP", C_GRAY);
-        cv_text(134, 104, &FONT_XS, "PRESETS: TEMPO RISE", C_GRAY);   /* (TEST) */
+        cv_text(134, 104, &FONT_XS, "PRESETS: BUILD KICK", C_GRAY);   /* (29 Nov 2026, FLEXOR: TEMPO RISE gone) */
         s[0] = 0;
-        if (!set.drop_accel)
-            text_cat(s, "OFF");
-        else {
-            s[0] = '+';
-            int_text(set.drop_accel, s + 1);
-            text_cat(s, "% TO THE DROP");
-        }
-        cv_text(134, 116, &FONT_XS, s, set.drop_accel ? C_HI : C_DIM);
+        drop_kick_text(s);
+        cv_text(134, 116, &FONT_XS, s, set.drop_kick ? C_HI : C_DIM);
         cv_oy = 0;
         return;
     }
     if (ui.tpage == 2u) {
-        static const char *const N[4] = {"BUILD", "AFTER DROP", "DROP BREAK", "CRASH"};
+        static const char *const N[4] = {"BUILD", "AFTER DROP PATTERN", "", "AFTER DROP BREAK"};
         for (i = 0; i < 4u; i++) {
             int32_t y = 6 + (int32_t)i * 34;
             cv_text(10, y, &FONT_XS, N[i], C_GRAY);
@@ -1961,10 +1951,14 @@ static void track_picture(int32_t top)
         cv_text(132, 58, &FONT_XS, "PLAYING ENDS IN IT", C_GRAY);
         cv_text(132, 78, &FONT_XS, "SEL + ENV BUILDING:", C_GRAY);
         cv_text(132, 90, &FONT_XS, "THE DROP NEXT BAR", C_GRAY);
-        cv_text(132, 110, &FONT_XS, "PRESETS: BUILD KICK", C_GRAY);   /* (LOAF BREAKER) */
+        cv_text(132, 110, &FONT_XS, "PRESETS: CRASH", C_GRAY);   /* (29 Nov 2026; BUILD KICK before) */
         s[0] = 0;
-        drop_kick_text(s);
-        cv_text(132, 122, &FONT_XS, s, set.drop_kick ? C_HI : C_DIM);
+        if (set.drop_crash) {
+            int_text(set.drop_crash, s);
+            text_cat(s, "%");
+        } else
+            text_cat(s, "OFF");
+        cv_text(132, 122, &FONT_XS, s, set.drop_crash ? C_HI : C_DIM);
         cv_oy = 0;
         return;
     }

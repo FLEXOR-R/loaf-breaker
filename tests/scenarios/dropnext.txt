@@ -1,5 +1,5 @@
 # LOAF BREAKER (0.9.71, FLEXOR: "dans les réglages drops, pouvoir mettre NEXT pour le drop break, comme dans AFTER
-# DROP"): SONG › DROP K3 DROP BREAK: SAME, NEXT (the break after the one playing, round), then each break. Here BUILD
+# DROP"): SONG › DROP K3 DROP BREAK (K4 AFTER DROP BREAK since 29 Nov 2026): SAME, NEXT (the break after the one playing, round), then each break. Here BUILD
 # NONE (the bar playing ends in the drop): each drop brings in the next break.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropnext.txt app/build/scenarios
 wait 4200
@@ -9,14 +9,14 @@ turn SELECT 2 10
 wait 300
 turn K1 -4 10
 expect dbrk 0
-turn K3 1 10
+turn K4 1 10
 wait 200
 expect dbrk 255
 shot t_dropnext.png
-turn K3 1 10
+turn K4 1 10
 wait 200
 expect dbrk 1
-turn K3 -1 10
+turn K4 -1 10
 wait 200
 expect dbrk 255
 tap HOME
@@ -40,6 +40,6 @@ tap ENV
 wait 200
 turn SELECT 2 10
 wait 300
-turn K3 -1 10
+turn K4 -1 10
 wait 200
 expect dbrk 0

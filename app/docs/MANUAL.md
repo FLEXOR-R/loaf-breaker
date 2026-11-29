@@ -396,13 +396,12 @@ ENV** while a track plays drops into its next pattern and the track goes on from
 **DROP**:
 
 - **K1 BUILD**: NONE (the bar playing ends in the drop), 1, 2, 4 or 8 bars.
-- **K2 AFTER**: the pattern a SEL + ENV drop brings in: NEXT, SAME (the pattern playing again from its start), or
-  P1–P64.
-- **K3 BREAK**: the break it brings in: SAME, **NEXT** (the break after the one playing, round, so each drop brings in
-  a new one), or any break, the firmware's and yours.
-- **K4 CRASH**: the crash's level.
-- **PRESETS: BUILD KICK**: the kick the build plays (SAME, or KICK 1–20: for its kick roll, say), the one before back
-  at the drop (a track's DROP item has its own: TRACKS K1).
+- **K2 AFTER DROP PATTERN**: the pattern a SEL + ENV drop brings in: NEXT, SAME (the pattern playing again from its
+  start), or P1–P64.
+- **K3**: nothing.
+- **K4 AFTER DROP BREAK**: the break it brings in: SAME, **NEXT** (the break after the one playing, round, so each drop
+  brings in a new one), or any break, the firmware's and yours.
+- **PRESETS: CRASH**: the crash's level.
 
 **BUILD**: how the build before a drop sounds, so drops don't all sound alike.
 
@@ -413,8 +412,8 @@ ENV** while a track plays drops into its next pattern and the track goes on from
 - **K3 RISER**: the rising noise, OFF to 200 %.
 - **K4 GAP**: silence just before the drop (none, a 16th, an 8th, a beat, half a bar), so the drop hits out of
   nothing.
-- **PRESETS: TEMPO RISE**, OFF to +30 %: the tempo climbs with the build and drops back to yours at the drop (not
-  while following a MIDI clock).
+- **PRESETS: BUILD KICK**: the kick the build plays (SAME, or KICK 1–20: for its kick roll, say), the one before back
+  at the drop (a track's DROP item has its own: TRACKS K1).
 
 **BUILD BRK**: what the break does in the build, over any BUILD STYLE (the drums' roll goes on under it).
 
@@ -426,10 +425,10 @@ ENV** while a track plays drops into its next pattern and the track goes on from
 
 RESET's BUILD sets them back to STILL and NOTHING.
 
-**DROP BANK**: **DROP 1–8**, each a whole drop: DROP's BUILD, AFTER, BREAK, CRASH and BUILD KICK; BUILD's STYLE,
-SWEEP, RISER, GAP and TEMPO RISE; BUILD BRK's STILL / ROLL, ROLL FROM and GAP KEEPS. The page (SONG's last tab) shows
+**DROP BANK**: **DROP 1–8**, each a whole drop: DROP's BUILD, AFTER DROP PATTERN, AFTER DROP BREAK and CRASH;
+BUILD's STYLE, SWEEP, RISER, GAP and BUILD KICK; BUILD BRK's STILL / ROLL, ROLL FROM and GAP KEEPS. The page (SONG's last tab) shows
 the eight as cards (their build, style and what comes after), the one selected lit: **K1** picks it, **K2–K4** set its
-BUILD, STYLE and AFTER DROP at once. The one selected is the one SEL + ENV plays and the one DROP, BUILD and BUILD BRK
+BUILD, STYLE and AFTER DROP PATTERN at once. The one selected is the one SEL + ENV plays and the one DROP, BUILD and BUILD BRK
 edit (each says DROP n, bottom right). **SEL + ARP** copies it; pick another, SEL + ARP again pastes it there. On
 TRACKS, a DROP item's K2 gives it its own (DROP 1–8, left of DROP): as its build begins, that drop is selected (as an
 item's kick is). SAVE keeps them; RESET ALL sets them as they start.

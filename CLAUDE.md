@@ -332,6 +332,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   "PRESET" (ui/perc.c PSECT_*, pg 3 = BEGINNER's page PRESET FX LEVEL DECAY, ui.ppage `PP_PRESET_PAGE` 10, `perc_algo`
   every part in the sections' order), app_ui_init opens the drums on it; the snare's eight tabs pad 1 gap 1. The kick
   scenarios' SELECT counts from the opening one more (P), the drums' ALGORITHM counts one more (PRESET).
+- SONG › DROP and BUILD (29 Nov 2026, FLEXOR: "supprime le tempo rise dans ENV > Build, remplace le par Build kick et a
+  la place du build kick tu met le crash, et a la place du crash tu mets drop break ... after drop patern ... after drop
+  break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 nothing, K4 AFTER DROP BREAK
+  (set.drop_brk), PRESETS CRASH (set.drop_crash, main.c's EN_PRESET); BUILD (tpage 4) PRESETS BUILD KICK
+  (set.drop_kick); TEMPO RISE gone (main.c's ramp block removed; set.drop_accel still in dm_put's bytes, read by
+  nothing). The foot AFTER PAT / AFTER BRK (KN_TRK), DROP BANK's K4 AFTER PAT. Probe dkick; scenarios dropkick, dropnext,
+  loaftest.
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

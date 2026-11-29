@@ -989,31 +989,29 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             kstyle_turn(d);          /* (KNOBS' STYLE: a style, the four knobs at once) */
         else
             kick_mem_turn(d);
-    } else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage == 2u) {   /* LOAF BREAKER: DROP's
-                                      * BUILD KICK (BEGINNER too, 0.9.22) */
+    } else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage == 2u) {   /* LOAF BREAKER: DROP's CRASH (29 Nov
+                                      * 2026, FLEXOR: PRESETS here, K4 AFTER DROP BREAK; BUILD KICK until then) */
+        char t[8];
+        set.drop_crash = (uint8_t)clamp((int32_t)set.drop_crash + (d > 0 ? 5 : -5), 0, 100);
+        changed();
+        t[0] = 0;
+        if (set.drop_crash) {
+            int_text(set.drop_crash, t);
+            text_cat(t, "%");
+        } else
+            text_cat(t, "OFF");
+        app_say("CRASH", t);
+        ui.redraw |= RG_BLOCKS;
+    } else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage < 2u)
+        track_pick(d);               /* LOAF BREAKER: ENV: the track */
+    else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage == 4u) {   /* BUILD's BUILD KICK (29 Nov 2026, FLEXOR:
+                                      * "supprime le tempo rise ... remplace le par Build kick"; DROP's PRESETS before) */
         char t[12];
         set.drop_kick = (uint8_t)clamp((int32_t)set.drop_kick + (d > 0 ? 1 : -1), 0, (int32_t)KICK_MEMS);
         t[0] = 0;
         drop_kick_text(t);
         set_dirty = 1u;
         app_say("BUILD KICK", t);
-        ui.redraw |= RG_BLOCKS;
-    } else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage < 2u)
-        track_pick(d);               /* LOAF BREAKER: ENV: the track */
-    else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage == 4u) {   /* LOAF BREAKER TEST:
-                                      * BUILD's TEMPO RISE */
-        char t[8];
-        set.drop_accel = (uint8_t)clamp((int32_t)set.drop_accel + (d > 0 ? 2 : -2), 0, 30);
-        changed();
-        t[0] = 0;
-        if (!set.drop_accel)
-            text_cat(t, "OFF");
-        else {
-            t[0] = '+';
-            int_text(set.drop_accel, t + 1);
-            text_cat(t, "%");
-        }
-        app_say("TEMPO RISE", t);
         ui.redraw |= RG_BLOCKS;
     }
     else if (k == EN_PRESET && ui.page == PG_HSET)
@@ -2628,10 +2626,10 @@ static const char *knob_name(int i)
                                               {"EFFECT", "ON / OFF", "", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
                                           * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
                                               {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
-    static const char *const KN_TRK[6][4] = {{"TRACK", "FROM", "END", ""}, {"BUILD", "AFTER", "BREAK", "CRASH"},
+    static const char *const KN_TRK[6][4] = {{"TRACK", "FROM", "END", ""}, {"BUILD", "AFTER PAT", "", "AFTER BRK"},
                                              {"STYLE", "SWEEP", "RISER", "GAP"}, {"", "RESET", "", "WHAT"},
                                              {"BREAK", "ROLL FROM", "GAP KEEPS", ""},   /* (0.9.58: K3 GAP KEEPS) */
-                                             {"DROP", "BUILD", "STYLE", "AFTER"}};   /* (0.9.58: DROPS) */   /* (0.9.50: SONG › BREAK) */
+                                             {"DROP", "BUILD", "STYLE", "AFTER PAT"}};   /* (0.9.58: DROPS) */   /* (0.9.50: SONG › BREAK) */
     static const char *const KN_FILL[4] = {"SWING", "BREAK ROWS", "FOLLOW", ""};   /* (LOAF BREAKER: GROOVE; 0.244 FILL gone) */
     static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", "REC MODE"},
                                               {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
@@ -2961,18 +2959,8 @@ void app_frame(void)
             }
         }
     }
-    {                                    /* LOAF BREAKER TEST: BUILD's TEMPO RISE: the tempo up with the build, back at
-                                          * the drop (not while following a clock) */
-        static uint8_t ramped;
-        if (build_p >= 0.0f && set.drop_accel && !ext_active()) {
-            brk_tempo((float)set.tempo_x10 * 0.1f * (1.0f + (float)set.drop_accel * 0.01f * build_p));
-            ramped = 1u;
-        } else if (ramped) {
-            ramped = 0u;
-            if (!ext_active())
-                brk_tempo((float)set.tempo_x10 * 0.1f);
-        }
-    }
+    /* (BUILD's TEMPO RISE gone, 29 Nov 2026, FLEXOR: "supprime le tempo rise"; set.drop_accel, as the DROP BANK's
+     * bytes keep it, read by nothing now) */
     if (build_p >= 0.0f && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far */
         char t[8];
         ui.build_said = now;
@@ -4595,8 +4583,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound"};
-    int v[285];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick"};
+    int v[286];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -4941,7 +4929,8 @@ int app_expect(const char *what, int *got)
     v[281] = lab_cur(PV_CLAP)[CPL_THUMP];
     v[282] = set2.hl_style;
     v[283] = set2.cl_style;
-    v[284] = ui.page == PG_PERC ? ui.einst : 0;   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
+    v[284] = ui.page == PG_PERC ? ui.einst : 0;
+    v[285] = set.drop_kick;              /* (BUILD's PRESETS: BUILD KICK, 0 SAME, n KICK n) */   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */
