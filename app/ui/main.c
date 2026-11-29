@@ -28,7 +28,7 @@ static int8_t clip_kick = -1;
 static int8_t clip_pv = -1, clip_ps;
 static perc_voice_t clip_pvoice;
 static uint8_t clip_px[PX_N];
-static uint8_t clip_snl[SNL_N];          /* (the snare copied: its SNARE LAB) */
+static uint8_t clip_snl[PL_N];           /* (the drum copied: its LAB) */
 static void kick_clip(void)
 {
     char t[16] = "KICK ";
@@ -80,16 +80,16 @@ static void perc_clip(void)
         clip_ps = (int8_t)s;
         clip_pvoice = *perc_voice(v);
         memcpy(clip_px, perc_x(v), PX_N);
-        if (v == PV_SNARE)
-            memcpy(clip_snl, snl_cur(), SNL_N);   /* (its SNARE LAB too) */
+        if (v < PV_STAB)
+            memcpy(clip_snl, lab_cur(v), PL_N);   /* (its LAB too) */
         int_text((int32_t)s + 1, t + text_n(t));
         app_say("COPIED", t);
         return;
     }
     *perc_voice(v) = clip_pvoice;
     memcpy(perc_x(v), clip_px, PX_N);
-    if (v == PV_SNARE)
-        memcpy(snl_cur(), clip_snl, SNL_N);
+    if (v < PV_STAB)
+        memcpy(lab_cur(v), clip_snl, PL_N);
     int_text(clip_ps + 1, t + text_n(t));
     text_cat(t, " > ");
     int_text((int32_t)s + 1, t + text_n(t));
@@ -723,6 +723,18 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         return;
     }
     if (k == EN_SELECT && !set.novice && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX())) {
+        if ((d > 0 && ui.ksect % KSECTS == KSECTS - 1u) || (d < 0 && ui.ksect % KSECTS == 0u)) {
+            ui.einst = d > 0 ? DR_SNARE : DR_CLAP;   /* (29 Nov 2026, FLEXOR: "quand je vais tout à droite et que je
+                                      * passe du dernier un cran vers la droite, ça aille en fait sur le snare ... ensuite
+                                      * le hi-hat et le clap de la même façon": past the KICK's last tab, the SNARE's
+                                      * first; before its first, the CLAP's last) */
+            ui.pvoice = (uint8_t)(ui.einst - 1u);
+            ui.pbig = (uint8_t)!ui.kclassic;
+            perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
+            edit_open();
+            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+            return;
+        }
         kick_sect_turn(d);           /* LOAF BREAKER (0.264, FLEXOR): EXPERT's KICK menu, SELECT the tabs at the top
                                       * (its sections), ALGORITHM those at the bottom (its parts); the drums: SEL +
                                       * EDIT */
@@ -731,6 +743,25 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if (k == EN_SELECT && !set.novice && ui.page == PG_PERC) {   /* (29 Nov 2026, FLEXOR: EXPERT's drums as the KICK
                                       * menu, SELECT their sections; EDIT the next drum) */
+        uint32_t sc = psect_cur();
+        if ((d > 0 && sc == psects() - 1u) || (d < 0 && sc == 0u)) {   /* (past a drum's last tab, the next sound's
+                                      * first: SNARE HAT CLAP KICK round; before its first, the one before's last) */
+            uint32_t e = ui.einst >= DR_SNARE && ui.einst < NDRUMS ? ui.einst : DR_SNARE;
+            e = d > 0 ? (e + 1u) % NDRUMS : e - 1u;
+            if (!e) {
+                ui.einst = 0u;
+                ui.ksect = (uint8_t)(d > 0 ? 0u : KSECTS - 1u);
+                kick_open();
+                page_say();
+            } else {
+                ui.einst = (uint8_t)e;
+                ui.pvoice = (uint8_t)(e - 1u);
+                perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
+                edit_open();
+            }
+            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+            return;
+        }
         perc_sect_turn(d);
         return;
     }
@@ -2379,7 +2410,7 @@ static void draw_tabs(void)
             x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), psects() > 4u ? 1 : 3, psects() > 4u ? 1 : 2);   /* (the
                                           * snare's eight narrower, so MAKE fits) */
         if (PSECT_NP[psect_cur()] > 1u)
-            text_cat(part, PPAGE_NAME[perc_pg()]);
+            text_cat(part, ppage_name(ui.pvoice, perc_pg()));
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
     }
@@ -2436,7 +2467,7 @@ static void page_say(void)
     default:
         text_cat(t, PERC_VOICE_NAME[ui.pvoice % PERC_VOICES]);
         text_cat(t, perc_pg() >= 4u ? " LAB " : " ");
-        text_cat(t, PPAGE_NAME[perc_pg()]);
+        text_cat(t, ppage_name(ui.pvoice, perc_pg()));
         break;
     }
     app_say(dom_name(), t);
@@ -4535,8 +4566,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk"};
-    int v[276];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound"};
+    int v[285];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -4866,6 +4897,22 @@ int app_expect(const char *what, int *got)
         v[274] = (int)a;                 /* (how many of its bytes are set) */
     }
     v[275] = clip_kick;                  /* (29 Nov 2026: the kick copied by SEL + ARP, -1 none) */
+    {                                    /* (the HAT LAB, the CLAP LAB, 29 Nov 2026: how many of their bytes are set) */
+        uint32_t j, a = 0u, b = 0u;
+        for (j = 0; j < PL_N; j++) {
+            a += lab_cur(PV_HAT)[j] != 0u;
+            b += lab_cur(PV_CLAP)[j] != 0u;
+        }
+        v[276] = (int)a;
+        v[277] = (int)b;
+    }
+    v[278] = lab_cur(PV_HAT)[HHL_WAVE];
+    v[279] = lab_cur(PV_HAT)[HHL_SWEEP];
+    v[280] = lab_cur(PV_CLAP)[CPL_BURST];
+    v[281] = lab_cur(PV_CLAP)[CPL_THUMP];
+    v[282] = set2.hl_style;
+    v[283] = set2.cl_style;
+    v[284] = ui.page == PG_PERC ? ui.einst : 0;   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

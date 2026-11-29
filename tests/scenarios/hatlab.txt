@@ -1,0 +1,118 @@
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... de la même façon que le snare ... avec
+# plein de façons de les modifier, de les transformer"; "quand je vais tout à droite et que je passe du dernier un cran
+# vers la droite, ça aille en fait sur le snare ... ensuite, ça va sur le hi-hat et le clap de la même façon"): the HAT
+# LAB (METAL, FILTER, CRACK, MOVE, GATE, MAKE) and the CLAP LAB (BURSTS, BAND, CRACK, BODY, GATE, MAKE), each the memory
+# playing's (set2.hlab / clab), all 0 the drum as it always sounded; SELECT past a sound's last tab the next sound's
+# first (KICK SNARE HAT CLAP round), before its first the one before's last.
+#   app/build/host/loaf-breaker_host tests/scenarios/hatlab.txt app/build/scenarios
+wait 4200
+press SEL
+tap EDIT
+release SEL
+wait 400
+expect page 7
+expect einst 1
+tap EDIT
+wait 400
+expect esound 2
+expect hlany 0
+# PRESET, SOUND, SHAPE, SPACE, then METAL: K1 WAVE RING
+turn ALGO 4 60
+wait 200
+expect ppg 4
+turn K1 3 60
+wait 300
+expect hlwave 3
+shot hl_metal.png
+# FILTER, CRACK, MOVE: K3 SWEEP (its SW TIME set as it comes on)
+turn ALGO 3 60
+wait 200
+expect ppg 7
+turn K3 20 40
+wait 300
+expect hlsweep 40
+expect hlany 3
+shot hl_move.png
+# GATE, MAKE: K1 STYLE DNB, K2 a hat made, K4 RESET, K4 left: back
+turn ALGO 2 60
+wait 200
+expect ppg 9
+turn K1 2 60
+wait 200
+expect hlstyle 2
+turn K2 1 60
+wait 400
+expect ppre 254
+shot hl_make.png
+turn K4 1 60
+wait 300
+expect hlany 0
+turn K4 -1 60
+wait 300
+expect ppre 254
+# SELECT past MAKE: the CLAP's first tab, PRESET
+turn SELECT 1 10
+wait 300
+expect esound 3
+expect ppg 3
+expect clany 0
+# BURSTS: K1 six bursts
+turn ALGO 4 60
+wait 200
+expect ppg 4
+turn K1 2 60
+wait 300
+expect clburst 6
+shot cl_bursts.png
+# BAND, CRACK, BODY: K1 THUMP (its TUNE and DECAY set as it comes on)
+turn ALGO 3 60
+wait 200
+expect ppg 7
+turn K1 20 40
+wait 300
+expect clthump 40
+shot cl_body.png
+# SELECT: GATE, MAKE, then past it the KICK's first tab, P
+turn SELECT 1 10
+wait 200
+turn SELECT 1 10
+wait 200
+expect ppg 9
+turn SELECT 1 10
+wait 300
+expect page 4
+expect ksect 0
+expect kpage 19
+# back: before P, the CLAP's last (MAKE); before its first, the HAT's last
+turn SELECT -1 10
+wait 300
+expect esound 3
+expect ppg 9
+turn SELECT -7 10
+wait 300
+expect ppg 3
+turn SELECT -1 10
+wait 300
+expect esound 2
+expect ppg 9
+# a PRESET puts the lab off
+turn SELECT -7 10
+wait 300
+expect ppg 3
+turn K1 1 60
+wait 300
+expect hlany 0
+# before the HAT's first, the SNARE's last (MAKE); before the SNARE's first, the KICK's last (MORE); past it, the SNARE
+turn SELECT -1 10
+wait 300
+expect esound 1
+expect ppg 10
+turn SELECT -8 10
+wait 300
+expect page 4
+expect ksect 7
+turn SELECT 1 10
+wait 300
+expect esound 1
+expect ppg 3
+shot drum_cross.png

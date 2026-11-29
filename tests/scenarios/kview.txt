@@ -36,7 +36,7 @@ wait 300
 expect ksect 7
 expect kpage 11
 shot kv_knobs.png
-turn SELECT 1 10
+turn SELECT -7 10
 wait 300
 expect ksect 0
 turn SELECT 1 10

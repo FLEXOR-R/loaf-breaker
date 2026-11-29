@@ -184,8 +184,7 @@ static void reset_do(uint32_t w)
             *perc_voice(v) = *perc_mem(v, m);
             memset(perc_xm(v, m), 0, PX_N);   /* (0.9.97: its extras off too, its PRESET named: as it came) */
             perc_xm(v, m)[PX_PRE] = (uint8_t)((m + PERC_DEF[v]) % PERC_PRESETS);
-            if (v == PV_SNARE)
-                memset(snl_of(m), 0, SNL_N);   /* (its SNARE LAB off) */
+            memset(lab_of(v, m), 0, PL_N);   /* (its LAB off: the SNARE's, the HAT's, the CLAP's) */
         }
     } else if (w == RST_MIX) {           /* MIX: the MIXER's four parts as they start */
         brk_fx_t f;

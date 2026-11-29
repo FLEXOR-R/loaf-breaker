@@ -71,9 +71,33 @@ enum { SNL_CRACK, SNL_CTONE, SNL_CTIME, SNL_RIM, SNL_WAVE, SNL_RATIO, SNL_BDEC, 
        SNL_GATE, SNL_GFADE, SNL_HOLD, SNL_CURVE, SNL_N };
 enum { SNW_SINE, SNW_TRI, SNW_SQUARE, SNW_FM, SNW_N };
 enum { SNC_EXP, SNC_LINEAR, SNC_SWELL, SNC_N };
-void perc_set_lab(const uint8_t *l);     /* main loop: the snare's, read at the next render */
-float perc_lab_ms(const uint8_t *l, float ms);   /* the snare's DECAY (ms) as its lab makes it: the noise's, the gate's
-                                          * end, the clap's */
+/* LOAF BREAKER (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... avec plein de façons de les modifier, de
+ * les transformer"): the HAT LAB and the CLAP LAB, as the snare's: each memory's PL_N bytes, all 0 as it always was.
+ *   HAT   METAL: HHL_WAVE SQUARE (as always), PULSE, TRI, RING (the squares multiplied in pairs); HHL_SPREAD the six
+ *         ratios stretched or squeezed, int8 (each r^(1 + n / 100)); HHL_DETUNE them pulled apart; HHL_VOICES 2..6 (0: 6)
+ *         FILTER: HHL_BAND a resonant band (1.5 .. 7 kHz, 0 none), HHL_RESO its peak, HHL_LPF a low-pass (18 .. 2.7 kHz,
+ *         0 none), HHL_GRIT the noise held 1 .. 11 samples (grainy)
+ *         CRACK: HHL_CRACK, HHL_CTONE, HHL_CTIME as the snare's, HHL_PING a high knock (9 times the hat's note)
+ *         MOVE: HHL_SHIM a tremolo's depth, HHL_RATE its speed (4 .. 64 Hz), HHL_SWEEP the cut swept up from lower (a zip),
+ *         HHL_SWTIME its time (5 .. 200 ms)
+ *         GATE: as the snare's on the hat's whole tail
+ *   CLAP  BURSTS: CPL_BURST 1..8 (0: 4), CPL_SHAPE EVEN (as always), TIGHT (each gap shorter), LOOSE (longer), HUMAN
+ *         (uneven), CPL_BDEC each burst's length, int8, CPL_FIRST the first burst's level, int8
+ *         BAND: CPL_WIDTH its band narrower / wider, int8, CPL_RESO a peak at its note, CPL_BAND2 a second band (500 Hz ..
+ *         7 kHz, 0 none), CPL_B2MIX its level
+ *         CRACK: CPL_CRACK, CPL_CTONE, CPL_CTIME as the snare's, CPL_SLAP a knock at the band's note
+ *         BODY: CPL_THUMP a low sine under it, CPL_THTUNE its note (60 .. 300 Hz), CPL_THDEC its length (10 .. 300 ms),
+ *         CPL_TTONE the tail darker
+ *         GATE: as the snare's */
+#define PL_N 24u                         /* (every lab's bytes, the snare's SNL_N too) */
+enum { HHL_WAVE, HHL_SPREAD, HHL_DETUNE, HHL_VOICES, HHL_BAND, HHL_RESO, HHL_LPF, HHL_GRIT, HHL_CRACK, HHL_CTONE,
+       HHL_CTIME, HHL_PING, HHL_SHIM, HHL_RATE, HHL_SWEEP, HHL_SWTIME, HHL_GATE, HHL_GFADE, HHL_HOLD, HHL_CURVE, HHL_N };
+enum { HHW_SQUARE, HHW_PULSE, HHW_TRI, HHW_RING, HHW_N };
+enum { CPL_BURST, CPL_SHAPE, CPL_BDEC, CPL_FIRST, CPL_WIDTH, CPL_RESO, CPL_BAND2, CPL_B2MIX, CPL_CRACK, CPL_CTONE,
+       CPL_CTIME, CPL_SLAP, CPL_THUMP, CPL_THTUNE, CPL_THDEC, CPL_TTONE, CPL_GATE, CPL_GFADE, CPL_HOLD, CPL_CURVE, CPL_N };
+enum { CPS_EVEN, CPS_TIGHT, CPS_LOOSE, CPS_HUMAN, CPS_N };
+void perc_set_lab(uint32_t voice, const uint8_t *l);   /* main loop: a drum's lab (PL_N bytes), read at the next render */
+float perc_lab_ms(uint32_t voice, const uint8_t *l, float ms);   /* the drum's DECAY (ms) as its lab makes it */
 void perc_hit(uint32_t voice);           /* main loop (a MIDI note): at the next render */
 /* render: n samples into out (overwritten); hits at the sample offsets at[0..nat-1] (rising), who[k] the voices
  * (bit PV_*) hit there */

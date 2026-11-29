@@ -1163,8 +1163,9 @@ pressed again frees it**.
 
 **SEL + EDIT** opens the drums. In EXPERT each drum's page is built like the KICK menu: **EDIT** goes from drum to
 drum (from the kick: SNARE, HAT, CLAP, then the KICK again), the tabs at the top are the drum's sections and
-**SELECT** moves along them (the snare: PRESET, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat and the clap:
-PRESET, SOUND, SHAPE, SPACE; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
+**SELECT** moves along them (the snare: PRESET, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat: PRESET,
+SOUND, SHAPE, SPACE, TONE, MOVE, GATE, MAKE; the clap: PRESET, SOUND, SHAPE, SPACE, BURST, TONE, GATE, MAKE; past the
+last, the next sound's first; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
 NOISE; CLAP: CLAP, CLAP +). **ALGORITHM** goes through every part in turn. Each drum's big view shows its hit drawn
 large over its level, its decay marked in amber, its memory and tune, the part's knobs as cards; stopped, keys 1–4
 still play the four drums. (BEGINNER keeps its tabs KICK SN HH CP, SELECT going round them.) **PRESETS**
@@ -1195,7 +1196,7 @@ clap; 909 OH is the open hat, one PRESETS turn away. Your saved drums stay as yo
 | SPACE | **DROP** (the snare: how far its body falls, x1.7 to x6; the hat: **OH DECAY**, its open hat's tail) | **TIME** (how fast it falls, 3 to 140 ms; the hat: **OH LEVEL**, its open hat against it) | **LIFT** (the tail brought up, the hit held down) | **ROOM** (a short room closed sharply after the hit: its level and its length) |
 | BEGINNER | **PRESET** | **FX**: DRY · ROOM · CRUSH · SMASH (twice the drive, the tail lifted, a longer room) · SMASH+BITS | Level | Tune |
 
-**ALGORITHM** goes through SOUND, SHAPE and SPACE (the snare: then its LAB, below); in EXPERT **SELECT** jumps from section to section. The industrial snares each come with the FX they were chosen with
+**ALGORITHM** goes through SOUND, SHAPE and SPACE (then its LAB, below); in EXPERT **SELECT** jumps from section to section. The industrial snares each come with the FX they were chosen with
 (the drop, the dirt, the lift and the room); in BEGINNER the FX changes on the same preset (its LEVEL and TUNE kept). Each memory (SNARE
 1-10 ..) keeps its own.
 
@@ -1223,6 +1224,35 @@ of it off, the snare sounds exactly as before.
 The clap layer is the snare's own: the CLAP lane and its sound stay free for something else. A snare made by MAKE is
 named MADE on SHAPE's PRESET; turn MAKE again for another, left to go back one, and SAVE (or SEL + ARP onto another
 memory) the ones to keep.
+
+### The HAT LAB and the CLAP LAB
+
+The hat and the clap (EXPERT) have their own LAB after SPACE, as the snare: six more parts each, **ALGORITHM** going
+on through them, their tabs at the top (SELECT): the hat PRESET, SOUND, SHAPE, SPACE, TONE (METAL, FILTER, CRACK),
+MOVE, GATE, MAKE; the clap PRESET, SOUND, SHAPE, SPACE, BURST (BURSTS, BAND), TONE (CRACK, BODY), GATE, MAKE. Each
+memory (HAT 1-10, CLAP 1-10) keeps its own lab, SEL + ARP copies it with the rest, a PRESET puts the drum back as it
+came. All of it off, the hat and the clap sound exactly as before.
+
+| HAT LAB | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| METAL | **WAVE**: SQUARE (as ever), PULSE, TRI, RING (the tones multiplied in pairs: bell-like) | **SPREAD**: the six tones squeezed (−) or stretched (+) | **DETUNE**: the tones pulled apart | **VOICES**: 2 to 6 tones (6 as ever) |
+| FILTER | **BAND**: a resonant band, 1.5 to 7 kHz (OFF) | **RESO**: its peak | **LOW PASS**: the top cut, 18 to 2.7 kHz (OFF) | **GRIT**: the noise grainy |
+| CRACK | **CRACK**: a burst of noise on the hit | **CR TONE**: its band, 1 to 12 kHz | **CR TIME**: its length, 1 to 30 ms | **PING**: a high knock on the hit |
+| MOVE | **SHIMMER**: a tremolo's depth | **RATE**: its speed, 4 to 64 Hz | **SWEEP**: the cut swept up from lower on the hit (a zip) | **SW TIME**: its time, 5 to 200 ms |
+| GATE | **GATE**: the hat cut at 15 to 480 ms (OFF) | **FADE**: the cut's fade | **HOLD**: held 0 to 120 ms before it falls | **CURVE**: EXP (as ever), LINEAR, SWELL |
+| MAKE | **STYLE**: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, SHAKER | **MAKE**: right, a new hat of the style; left, the one before | **MUTATE**: the hat a little elsewhere | **RESET**: the lab off (left: back) |
+
+| CLAP LAB | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| BURSTS | **BURSTS**: 1 to 8 (4 as ever) | **SHAPE**: EVEN (as ever), TIGHT (each gap shorter), LOOSE (longer), HUMAN (uneven) | **B DECAY**: each burst's length, 25% to 400% | **FIRST**: the first burst louder or softer, ±6 dB |
+| BAND | **WIDTH**: the clap's band narrower or wider | **RESO**: a peak at its band | **BAND 2**: a second band, 500 Hz to 7 kHz (OFF) | **B2 MIX**: its level |
+| CRACK | **CRACK**: a burst of noise on the hit | **CR TONE**: its band | **CR TIME**: its length | **SLAP**: a hand's knock at the band's note |
+| BODY | **THUMP**: a low sine under the clap (a body) | **TH TUNE**: its note, 60 to 300 Hz | **TH DECAY**: its length, 10 to 300 ms | **TAIL**: the tail darker, OPEN to 375 Hz |
+| GATE | **GATE** | **FADE** | **HOLD** | **CURVE** (as the hat's) |
+| MAKE | **STYLE**: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG ROOM | **MAKE** | **MUTATE** | **RESET** |
+
+**SELECT** past a sound's last tab goes to the next sound's first (KICK › SNARE › HAT › CLAP › KICK), before its first
+tab to the last of the sound before: the whole kit in one row of tabs.
 
 ### Your own snare, hat and clap (IMPORT)
 

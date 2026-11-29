@@ -35,6 +35,38 @@ static const int8_t SNL_HI[SNL_N] = {100, 100, 100, 100, SNW_N - 1, 19, 50, 50, 
 static int snl_signed(uint32_t j) { return SNL_LO[j % SNL_N] < 0; }
 static int32_t snl_get(const uint8_t *l, uint32_t j) { return snl_signed(j) ? (int32_t)(int8_t)l[j] : (int32_t)l[j]; }
 static void snl_put(uint8_t *l, uint32_t j, int32_t n) { l[j] = (uint8_t)(int8_t)clamp(n, SNL_LO[j], SNL_HI[j]); }
+/* the HAT LAB and the CLAP LAB (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... de la même façon que le
+ * snare ... avec plein de façons de les modifier, de les transformer"): their parts after SPACE, EXPERT's, each four of
+ * the engine's bytes in order (dsp/perc.h HHL_* / CPL_*: page n's K1-K4 the bytes 4n .. 4n + 3), the memory playing's
+ * (set2.hlab / clab), all 0 the drum as it always sounded; MAKE a STYLE's drum made, mutated, the lab reset */
+#define XL_PAGES 6u
+#define XL_MAKE 5u
+static const char *const XL_PAGE[2][XL_PAGES] = {{"METAL", "FILTER", "CRACK", "MOVE", "GATE", "MAKE"},
+                                                 {"BURSTS", "BAND", "CRACK", "BODY", "GATE", "MAKE"}};
+static const char *const XL_KNOB[2][XL_PAGES][4] = {
+    {{"WAVE", "SPREAD", "DETUNE", "VOICES"}, {"BAND", "RESO", "LOW PASS", "GRIT"}, {"CRACK", "CR TONE", "CR TIME", "PING"},
+     {"SHIMMER", "RATE", "SWEEP", "SW TIME"}, {"GATE", "FADE", "HOLD", "CURVE"}, {"STYLE", "MAKE", "MUTATE", "RESET"}},
+    {{"BURSTS", "SHAPE", "B DECAY", "FIRST"}, {"WIDTH", "RESO", "BAND 2", "B2 MIX"}, {"CRACK", "CR TONE", "CR TIME", "SLAP"},
+     {"THUMP", "TH TUNE", "TH DECAY", "TAIL"}, {"GATE", "FADE", "HOLD", "CURVE"}, {"STYLE", "MAKE", "MUTATE", "RESET"}}};
+static const int8_t XL_LO[2][PL_N] = {{0, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+                                      {0, 0, -50, -50, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
+static const int8_t XL_HI[2][PL_N] = {
+    {HHW_N - 1, 50, 100, 6, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, SNC_N - 1, 0, 0, 0, 0},
+    {8, CPS_N - 1, 50, 50, 40, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, SNC_N - 1, 0, 0, 0, 0}};
+static uint32_t xl_of(uint32_t v) { return v % PERC_VOICES == PV_CLAP ? 1u : 0u; }   /* (the hat 0, the clap 1) */
+static int32_t xl_get(uint32_t v, const uint8_t *l, uint32_t j)
+{
+    return XL_LO[xl_of(v)][j % PL_N] < 0 ? (int32_t)(int8_t)l[j % PL_N] : (int32_t)l[j % PL_N];
+}
+static void xl_put(uint32_t v, uint8_t *l, uint32_t j, int32_t n)
+{
+    j %= PL_N;
+    l[j] = (uint8_t)(int8_t)clamp(n, XL_LO[xl_of(v)][j], XL_HI[xl_of(v)][j]);
+}
+static uint32_t lab_np(uint32_t v)       /* (a drum's LAB pages, MAKE's with them) */
+{
+    return v % PERC_VOICES == PV_SNARE ? SNL_PAGES : XL_PAGES;
+}
 #define PP_PRESET_PAGE 10u               /* (ui.ppage of EXPERT's PRESET tab, 29 Nov 2026: pg 3, BEGINNER's page) */
 static uint32_t perc_pg(void)
 {
@@ -42,21 +74,32 @@ static uint32_t perc_pg(void)
         return 3u;
     if (ui.ppage < 3u)
         return ui.ppage;
-    return ui.pvoice % PERC_VOICES == PV_SNARE && ui.ppage < 3u + SNL_PAGES ? 4u + (ui.ppage - 3u) : 0u;
+    return ui.ppage < 3u + lab_np(ui.pvoice) ? 4u + (ui.ppage - 3u) : 0u;
+}
+static const char *ppage_name(uint32_t v, uint32_t pg)   /* (a page's name: the base four, then the drum's LAB's) */
+{
+    if (pg < 4u)
+        return PPAGE_NAME[pg];
+    return v % PERC_VOICES == PV_SNARE ? PPAGE_NAME[4u + (pg - 4u) % SNL_PAGES] : XL_PAGE[xl_of(v)][(pg - 4u) % XL_PAGES];
 }
 /* EXPERT's drum page as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
  * seulement les snares ... avec en haut des onglets et en bas des sous-onglets ... à chaque fois que j'appuie sur Edit,
  * je passe d'un drum à l'autre ... j'ai plus besoin d'avoir un menu où en haut il y a marqué Snare, hi-hat et clap"):
  * the drum's sections the tabs at the top (SELECT), the section's parts the tabs at the picture's foot (ALGORITHM, every
  * part in turn), EDIT the next drum; the SN HH CP tabs and the four drums' row gone (BEGINNER's kept) */
-#define PSECTS_SN 8u                     /* (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du
+#define PSECTS 8u                        /* (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du
                                           * premier onglet ... un onglet uniquement préset": PRESET first, BEGINNER's
                                           * page: K1 PRESET, K2 FX, K3 LEVEL, K4 DECAY) */
-static const char *const PSECT_NAME[PSECTS_SN] = {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"};
-static const uint8_t PSECT_PG0[PSECTS_SN] = {3, 0, 1, 2, 4, 7, 9, 10}, PSECT_NP[PSECTS_SN] = {1, 1, 1, 1, 3, 2, 1, 1};
-static uint32_t perc_pg(void);
-static uint32_t psects(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? PSECTS_SN : 4u; }   /* (the hat, the clap:
-                                          * PRESET, SOUND, SHAPE, SPACE) */
+static const char *const PSECT_NAMES[3][PSECTS] = {
+    {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"},
+    {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "MOVE", "GATE", "MAKE"},   /* (TONE: METAL, FILTER, CRACK) */
+    {"PRESET", "SOUND", "SHAPE", "SPACE", "BURST", "TONE", "GATE", "MAKE"}};  /* (BURST: BURSTS, BAND; TONE: CRACK, BODY) */
+static const uint8_t PSECT_PG0S[3][PSECTS] = {{3, 0, 1, 2, 4, 7, 9, 10}, {3, 0, 1, 2, 4, 7, 8, 9}, {3, 0, 1, 2, 4, 6, 8, 9}};
+static const uint8_t PSECT_NPS[3][PSECTS] = {{1, 1, 1, 1, 3, 2, 1, 1}, {1, 1, 1, 1, 3, 1, 1, 1}, {1, 1, 1, 1, 2, 2, 1, 1}};
+#define PSECT_NAME PSECT_NAMES[ui.pvoice % 3u]
+#define PSECT_PG0 PSECT_PG0S[ui.pvoice % 3u]
+#define PSECT_NP PSECT_NPS[ui.pvoice % 3u]
+static uint32_t psects(void) { return PSECTS; }
 static uint32_t psect_cur(void)
 {
     uint32_t pg = perc_pg(), s;
@@ -83,7 +126,8 @@ static void perc_algo(int32_t d)         /* ALGORITHM: every part in turn, the s
 static const char *perc_kname(uint32_t v, uint32_t pg, int i)
 {
     if (pg >= 4u)
-        return SNL_KNOB[(pg - 4u) % SNL_PAGES][i & 3];
+        return v % PERC_VOICES == PV_SNARE ? SNL_KNOB[(pg - 4u) % SNL_PAGES][i & 3]
+                                           : XL_KNOB[xl_of(v)][(pg - 4u) % XL_PAGES][i & 3];
     return PERC_KNOB[v % PERC_VOICES][pg & 3u][i & 3];
 }
 
@@ -141,8 +185,8 @@ static float perc_dms(uint32_t v, const perc_voice_t *pv)   /* (its decay, ms: t
     const kit_ent_t *e = kit_ent(v);
     float f;
     if (!perc_smp(v) || !e)
-        return v % PERC_VOICES == PV_SNARE && pv == perc_voice(PV_SNARE) ? perc_lab_ms(snl_cur(), perc_decay_ms(v, pv->decay))
-                                                                         : perc_decay_ms(v, pv->decay);
+        return v % PERC_VOICES < PV_STAB && pv == perc_voice(v) ? perc_lab_ms(v % PERC_VOICES, lab_cur(v), perc_decay_ms(v, pv->decay))
+                                                                : perc_decay_ms(v, pv->decay);
     f = perc_sample_ms(pv->decay);
     return f > 0.0f ? f : (float)e->len * 1000.0f / (float)e->rate / brk_exp2f_c((pv->tune - 0.5f) * 2.0f);
 }
@@ -193,8 +237,8 @@ static void pp_apply(uint32_t v, uint32_t i, int fx)   /* the drum's memory play
         own = e->fx;
     }
     x[PX_PRE] = (uint8_t)i;
-    if (v == PV_SNARE)
-        memset(snl_cur(), 0, SNL_N);     /* (the SNARE LAB off: the preset as it came) */
+    if (v < PV_STAB)
+        memset(lab_cur(v), 0, PL_N);     /* (its LAB off: the preset as it came) */
     x[PX_FX] = (uint8_t)(fx < 0 ? own : (uint32_t)fx % PFX_N);
     switch (x[PX_FX]) {
     case PFX_ROOM:
@@ -262,7 +306,8 @@ static uint8_t snl_n;                    /* (snares made since the start: MAKE's
 static struct {                          /* (the snare before the last MAKE, MUTATE or CLAP IN: turned left, back) */
     uint8_t ok;
     perc_voice_t v;
-    uint8_t x[PX_N], l[SNL_N];
+    uint8_t x[PX_N], l[PL_N];
+    uint8_t voice;                       /* (the drum it was: the SNARE, the HAT, the CLAP) */
 } snl_undo;
 static int32_t snl_draw(int32_t lo, int32_t hi)
 {
@@ -270,28 +315,29 @@ static int32_t snl_draw(int32_t lo, int32_t hi)
         return lo;
     return lo + (int32_t)(brk_rand(&snl_rng) % (uint32_t)(hi - lo + 1));
 }
-static void snl_keep(void)               /* (the snare as it is, for a turn left) */
+static void snl_keep(uint32_t v)         /* (the drum as it is, for a turn left) */
 {
     snl_undo.ok = 1u;
-    snl_undo.v = *perc_voice(PV_SNARE);
-    memcpy(snl_undo.x, perc_x(PV_SNARE), PX_N);
-    memcpy(snl_undo.l, snl_cur(), SNL_N);
+    snl_undo.voice = (uint8_t)v;
+    snl_undo.v = *perc_voice(v);
+    memcpy(snl_undo.x, perc_x(v), PX_N);
+    memcpy(snl_undo.l, lab_cur(v), PL_N);
 }
-static int snl_back(void)                /* (back to it; the one left kept in its place: again, forth) */
+static int snl_back(uint32_t v)          /* (back to it; the one left kept in its place: again, forth) */
 {
-    perc_voice_t v;
-    uint8_t x[PX_N], l[SNL_N];
-    if (!snl_undo.ok)
+    perc_voice_t pv;
+    uint8_t x[PX_N], l[PL_N];
+    if (!snl_undo.ok || snl_undo.voice != v)
         return 0;
-    v = *perc_voice(PV_SNARE);
-    memcpy(x, perc_x(PV_SNARE), PX_N);
-    memcpy(l, snl_cur(), SNL_N);
-    *perc_voice(PV_SNARE) = snl_undo.v;
-    memcpy(perc_x(PV_SNARE), snl_undo.x, PX_N);
-    memcpy(snl_cur(), snl_undo.l, SNL_N);
-    snl_undo.v = v;
+    pv = *perc_voice(v);
+    memcpy(x, perc_x(v), PX_N);
+    memcpy(l, lab_cur(v), PL_N);
+    *perc_voice(v) = snl_undo.v;
+    memcpy(perc_x(v), snl_undo.x, PX_N);
+    memcpy(lab_cur(v), snl_undo.l, PL_N);
+    snl_undo.v = pv;
     memcpy(snl_undo.x, x, PX_N);
-    memcpy(snl_undo.l, l, SNL_N);
+    memcpy(snl_undo.l, l, PL_N);
     return 1;
 }
 static void snl_make(void)               /* MAKE: a new snare of the STYLE (its LEVEL kept, dry) */
@@ -502,13 +548,13 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
             return;
         }
         if (d < 0) {                     /* (left: the snare before, again; left again: forth) */
-            if (!snl_back()) {
+            if (!snl_back(PV_SNARE)) {
                 app_say(SNL_KNOB[SNL_MAKE][i & 3], "NOTHING BEFORE");
                 return;
             }
             app_say(SNL_KNOB[SNL_MAKE][i & 3], "BACK");
         } else {
-            snl_keep();
+            snl_keep(PV_SNARE);
             if (i == 1) {
                 snl_make();
                 snl_n++;
@@ -552,6 +598,363 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
     }
     snl_value(pg, i, t);
     app_say(SNL_KNOB[pg % SNL_PAGES][i & 3], t);
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed();
+}
+
+/* ---- the HAT LAB's and the CLAP LAB's knobs (29 Nov 2026): each byte's value, its turn, its bar; MAKE's tools */
+#define XL_STYLE_N 8u
+static const char *const XL_STYLE_NAME[2][XL_STYLE_N] = {
+    {"909", "808", "DNB", "CROSS", "GABBER", "INDUSTRIAL", "LO-FI", "SHAKER"},
+    {"909", "808", "DNB", "CROSS", "GABBER", "INDUSTRIAL", "LO-FI", "BIG ROOM"}};
+/* each STYLE's ranges, as the snare's: TUNE DECAY TONE SNAP DRIVE, DROP TIME DIRT LIFT ROOM (the snare alone drops: 0),
+ * then the lab's 20 bytes in order; a range starting below the setting's least makes it off (or its least) that often */
+#define XL_RN 30u
+static const int8_t XL_RANGE[2][XL_STYLE_N][XL_RN][2] = {
+    {   /* the HAT: WAVE SPREAD DETUNE VOICES, BAND RESO LPF GRIT, CRACK CTONE CTIME PING, SHIM RATE SWEEP SWTIME, GATE GFADE
+         * HOLD CURVE */
+     {{55, 75}, {15, 35}, {50, 70}, {60, 80}, {0, 10}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, {-50, 20},
+      {0, 0}, {-10, 10}, {-50, 20}, {0, 0}, {-60, 40}, {0, 40}, {-80, 20}, {-90, 20}, {-70, 30}, {50, 80}, {20, 45},
+      {-80, 20}, {-90, 20}, {20, 60}, {-80, 20}, {10, 40}, {-80, 30}, {3, 15}, {-80, 10}, {0, 0}},   /* 909 */
+     {{25, 45}, {12, 30}, {15, 35}, {35, 55}, {0, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, {-50, 20},
+      {0, 0}, {-30, -10}, {0, 40}, {0, 0}, {-30, 30}, {0, 30}, {10, 50}, {-90, 10}, {-80, 20}, {30, 60}, {20, 40},
+      {-80, 10}, {-90, 10}, {20, 50}, {-90, 10}, {10, 30}, {-80, 20}, {3, 12}, {-90, 10}, {0, 0}},  /* 808 */
+     {{60, 85}, {8, 22}, {70, 95}, {75, 95}, {5, 30}, {0, 0}, {0, 0}, {0, 1}, {10, 40}, {-40, 30},
+      {0, 1}, {-10, 25}, {0, 50}, {0, 0}, {30, 80}, {20, 60}, {-80, 10}, {-80, 30}, {0, 60}, {60, 95}, {10, 35},
+      {-60, 40}, {-90, 20}, {30, 70}, {-70, 40}, {5, 25}, {-40, 50}, {3, 10}, {-80, 10}, {0, 1}},   /* DNB */
+     {{55, 80}, {10, 28}, {60, 90}, {70, 90}, {40, 80}, {0, 0}, {0, 0}, {1, 2}, {20, 60}, {-20, 40},
+      {0, 3}, {-20, 30}, {10, 60}, {3, 6}, {20, 80}, {20, 70}, {-70, 20}, {-40, 50}, {10, 70}, {50, 90}, {15, 45},
+      {-50, 50}, {-80, 30}, {30, 80}, {-60, 50}, {5, 30}, {-30, 50}, {3, 12}, {-70, 20}, {0, 1}},   /* CROSS */
+     {{50, 80}, {15, 35}, {60, 90}, {60, 85}, {70, 100}, {0, 0}, {0, 0}, {0, 3}, {10, 50}, {-50, 20},
+      {0, 3}, {-30, 30}, {0, 60}, {0, 0}, {-40, 60}, {0, 60}, {-70, 20}, {-50, 60}, {0, 70}, {40, 80}, {20, 50},
+      {-60, 40}, {-80, 30}, {20, 70}, {-70, 30}, {10, 40}, {-50, 40}, {3, 12}, {-70, 20}, {0, 1}},  /* GABBER */
+     {{20, 60}, {20, 50}, {30, 80}, {40, 80}, {50, 90}, {0, 0}, {0, 0}, {1, 3}, {30, 70}, {0, 60},
+      {1, 3}, {-50, 50}, {30, 100}, {2, 6}, {0, 70}, {30, 90}, {-30, 50}, {0, 80}, {0, 80}, {20, 70}, {30, 70},
+      {0, 70}, {-40, 60}, {10, 80}, {-40, 60}, {20, 80}, {-40, 40}, {5, 30}, {-50, 30}, {0, 2}},    /* INDUSTRIAL */
+     {{30, 60}, {15, 35}, {20, 50}, {40, 70}, {10, 40}, {0, 0}, {0, 0}, {3, 3}, {10, 40}, {-30, 30},
+      {0, 2}, {-20, 10}, {0, 30}, {0, 0}, {-50, 30}, {0, 30}, {30, 70}, {20, 70}, {-70, 20}, {20, 50}, {20, 40},
+      {-80, 10}, {-80, 20}, {10, 40}, {-80, 10}, {10, 30}, {-60, 20}, {3, 15}, {-80, 10}, {0, 1}},  /* LO-FI */
+     {{50, 80}, {20, 45}, {80, 100}, {60, 90}, {0, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, {-40, 30},
+      {0, 0}, {-10, 10}, {0, 20}, {2, 3}, {40, 80}, {0, 30}, {-60, 20}, {-40, 30}, {-90, 10}, {50, 80}, {20, 40},
+      {-90, 0}, {30, 80}, {40, 80}, {-20, 60}, {20, 60}, {-80, 10}, {3, 10}, {0, 30}, {0, 2}}},     /* SHAKER */
+    {   /* the CLAP: BURST SHAPE BDEC FIRST, WIDTH RESO BAND2 B2MIX, CRACK CTONE CTIME SLAP, THUMP THTUNE THDEC TTONE, GATE
+         * GFADE HOLD CURVE */
+     {{30, 42}, {40, 55}, {45, 60}, {35, 50}, {5, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, {-40, 30},
+      {0, 0}, {0, 0}, {-10, 10}, {-10, 10}, {-10, 10}, {-60, 30}, {-80, 30}, {20, 50}, {-70, 20}, {40, 70}, {20, 40},
+      {-70, 20}, {-80, 20}, {30, 60}, {20, 50}, {-60, 30}, {-80, 20}, {3, 15}, {-80, 10}, {0, 0}},  /* 909 */
+     {{30, 40}, {40, 55}, {35, 50}, {40, 55}, {5, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, {-40, 30},
+      {3, 4}, {0, 0}, {-5, 15}, {-10, 10}, {-20, 0}, {0, 40}, {-80, 20}, {20, 40}, {-80, 10}, {30, 60}, {20, 40},
+      {-80, 10}, {-70, 20}, {20, 50}, {20, 50}, {-30, 40}, {-80, 10}, {3, 12}, {-80, 10}, {0, 0}},  /* 808 */
+     {{45, 65}, {20, 40}, {60, 80}, {20, 40}, {15, 40}, {0, 0}, {0, 0}, {0, 1}, {10, 40}, {-30, 30},
+      {3, 5}, {0, 1}, {-30, 0}, {0, 30}, {-10, 20}, {0, 50}, {20, 80}, {20, 60}, {10, 70}, {60, 90}, {10, 30},
+      {-40, 50}, {-40, 40}, {40, 70}, {10, 40}, {-60, 20}, {-40, 40}, {3, 10}, {-80, 10}, {0, 1}},  /* DNB */
+     {{40, 55}, {30, 50}, {55, 80}, {30, 50}, {50, 85}, {0, 0}, {0, 0}, {1, 2}, {30, 60}, {-10, 40},
+      {3, 6}, {0, 2}, {-20, 20}, {0, 30}, {0, 30}, {20, 70}, {10, 70}, {30, 70}, {20, 80}, {50, 85}, {15, 40},
+      {0, 60}, {0, 50}, {30, 60}, {20, 50}, {-50, 30}, {-30, 50}, {3, 12}, {-70, 20}, {0, 1}},      /* CROSS */
+     {{35, 60}, {35, 55}, {50, 75}, {40, 65}, {75, 100}, {0, 0}, {0, 0}, {0, 3}, {20, 50}, {-50, 20},
+      {4, 6}, {0, 1}, {-20, 10}, {0, 40}, {-10, 20}, {10, 60}, {-50, 60}, {20, 60}, {0, 70}, {40, 80}, {20, 45},
+      {-50, 40}, {-50, 50}, {20, 50}, {20, 50}, {-60, 20}, {-50, 40}, {3, 12}, {-70, 20}, {0, 1}},  /* GABBER */
+     {{15, 45}, {45, 75}, {20, 60}, {50, 80}, {50, 90}, {0, 0}, {0, 0}, {1, 3}, {40, 75}, {20, 70},
+      {4, 8}, {2, 3}, {0, 40}, {-20, 30}, {-30, 30}, {30, 90}, {0, 60}, {30, 80}, {0, 70}, {20, 60}, {30, 70},
+      {0, 70}, {0, 70}, {0, 40}, {30, 80}, {0, 60}, {-40, 40}, {5, 30}, {-50, 30}, {0, 2}},         /* INDUSTRIAL */
+     {{25, 45}, {35, 55}, {20, 45}, {35, 55}, {15, 40}, {0, 0}, {0, 0}, {3, 3}, {10, 40}, {-30, 30},
+      {2, 4}, {3, 3}, {-10, 20}, {-10, 10}, {-40, -10}, {0, 30}, {-80, 10}, {20, 40}, {-80, 10}, {20, 50}, {20, 40},
+      {-70, 20}, {-60, 30}, {20, 50}, {20, 50}, {20, 70}, {-60, 20}, {3, 15}, {-80, 10}, {0, 1}},   /* LO-FI */
+     {{25, 45}, {60, 85}, {40, 65}, {55, 80}, {10, 40}, {0, 0}, {0, 0}, {0, 1}, {20, 50}, {40, 80},
+      {5, 8}, {2, 3}, {10, 40}, {-10, 20}, {10, 40}, {0, 40}, {-30, 50}, {30, 70}, {-60, 30}, {40, 70}, {20, 50},
+      {-60, 30}, {-30, 50}, {20, 50}, {30, 70}, {-40, 30}, {-80, 10}, {3, 15}, {0, 40}, {0, 2}}}};   /* BIG ROOM */
+static uint8_t *xl_style(uint32_t v) { return xl_of(v) ? &set2.cl_style : &set2.hl_style; }
+static void xl_make(uint32_t v)          /* MAKE: a new hat or clap of the STYLE (its LEVEL kept, dry) */
+{
+    const int8_t (*r)[2] = XL_RANGE[xl_of(v)][*xl_style(v) % XL_STYLE_N];
+    perc_voice_t *pv = perc_voice(v);
+    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
+    uint8_t *x = perc_x(v), *l = lab_cur(v);
+    uint32_t j;
+    snl_rng ^= plat_ms() * 2654435761u;
+    for (j = 0; j < 5u; j++)
+        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
+    x[PX_DROP] = x[PX_DTIME] = 0u;
+    x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
+    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
+    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
+    x[PX_RSV] = 0u;
+    x[PX_FX] = PFX_DRY;
+    x[PX_PRE] = PP_MADE;
+    memset(l, 0, PL_N);
+    for (j = 0; j < 20u; j++)
+        xl_put(v, l, j, snl_draw(r[10u + j][0], r[10u + j][1]));
+    if (!l[8])                           /* (CRACK off: its tone and time 0, as they are found off) */
+        l[9] = l[10] = 0u;
+    if (!l[16])                          /* (GATE off: its FADE) */
+        l[17] = 0u;
+    if (xl_of(v)) {
+        if (!l[CPL_BAND2])
+            l[CPL_B2MIX] = 0u;
+        if (!l[CPL_THUMP])
+            l[CPL_THTUNE] = l[CPL_THDEC] = 0u;
+        if (l[CPL_BURST] == 4u)
+            l[CPL_BURST] = 0u;
+    } else {
+        if (!l[HHL_BAND])
+            l[HHL_RESO] = 0u;
+        if (!l[HHL_SHIM])
+            l[HHL_RATE] = 0u;
+        if (!l[HHL_SWEEP])
+            l[HHL_SWTIME] = 0u;
+        if (l[HHL_VOICES] == 6u)
+            l[HHL_VOICES] = 0u;
+    }
+}
+static int xl_list(uint32_t v, uint32_t j)   /* (a byte that is a choice, not an amount: MUTATE leaves it) */
+{
+    return xl_of(v) ? j == CPL_BURST || j == CPL_SHAPE || j == CPL_CURVE : j == HHL_WAVE || j == HHL_VOICES || j == HHL_CURVE;
+}
+static void xl_mutate(uint32_t v)        /* MUTATE: the drum a little elsewhere (what is off stays off) */
+{
+    perc_voice_t *pv = perc_voice(v);
+    float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
+    uint8_t *x = perc_x(v), *l = lab_cur(v);
+    uint32_t j;
+    snl_rng ^= plat_ms() * 2654435761u;
+    for (j = 0; j < 5u; j++)
+        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+    if (x[PX_LIFT])
+        x[PX_LIFT] = (uint8_t)clamp((int32_t)x[PX_LIFT] + snl_draw(-8, 8), 1, 100);
+    if (x[PX_ROOM])
+        x[PX_ROOM] = (uint8_t)clamp((int32_t)x[PX_ROOM] + snl_draw(-8, 8), 1, 100);
+    for (j = 0; j < 20u; j++) {
+        int32_t n = xl_get(v, l, j);
+        if (n && !xl_list(v, j))
+            xl_put(v, l, j, n + snl_draw(-6, 6));
+    }
+}
+static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
+{
+    const uint8_t *l = lab_cur(v);
+    uint32_t j, c = xl_of(v);
+    int32_t n;
+    static const char *const HW[HHW_N] = {"SQUARE", "PULSE", "TRI", "RING"}, *const CS[CPS_N] = {"EVEN", "TIGHT", "LOOSE",
+                                                                                                 "HUMAN"},
+                             *const CN[SNC_N] = {"EXP", "LINEAR", "SWELL"};
+    t[0] = 0;
+    if (perc_smp(v)) {                   /* (a sample: the synthesis's, nothing) */
+        text_cat(t, "-");
+        return;
+    }
+    if (pg == XL_MAKE) {
+        if (i == 0)
+            text_cat(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N]);
+        else
+            text_cat(t, i == 1 && snl_n ? "AGAIN >" : "TURN >");
+        return;
+    }
+    j = (pg % XL_MAKE) * 4u + ((uint32_t)i & 3u);
+    n = xl_get(v, l, j);
+    if (j >= 8u) {                       /* (CRACK, GATE: as the snare's; then the drum's own) */
+        switch (j) {
+        case 9:
+            hz_text(1000.0f * brk_exp2f_c((float)n * 0.03585f), t);
+            return;
+        case 10:
+            snl_ms_text(brk_exp2f_c((float)n * 0.049f), t);
+            return;
+        case 16:
+            if (n)
+                snl_ms_text(15.0f * brk_exp2f_c((float)n * 0.05f), t);
+            else
+                text_cat(t, "OFF");
+            return;
+        case 17:
+            snl_ms_text(1.0f + (float)n * 0.8f, t);
+            return;
+        case 18:
+            if (n)
+                snl_ms_text((float)n * 1.2f, t);
+            else
+                text_cat(t, "OFF");
+            return;
+        case 19:
+            text_cat(t, CN[n % SNC_N]);
+            return;
+        default:
+            break;
+        }
+    }
+    if (!c)
+        switch (j) {
+        case HHL_WAVE:
+            text_cat(t, HW[n % HHW_N]);
+            return;
+        case HHL_SPREAD:
+            if (n > 0)
+                text_cat(t, "+");
+            int_text(n, t + text_n(t));
+            return;
+        case HHL_VOICES:
+            int_text(n < 2 ? 6 : n, t);
+            return;
+        case HHL_BAND:
+            if (n)
+                hz_text(1500.0f * brk_exp2f_c((float)n * 0.022f), t);
+            else
+                text_cat(t, "OFF");
+            return;
+        case HHL_LPF:
+            if (n)
+                hz_text(18000.0f * brk_exp2f_c(-(float)n * 0.0275f), t);
+            else
+                text_cat(t, "OFF");
+            return;
+        case HHL_RATE:
+            hz_text(4.0f * brk_exp2f_c((float)n * 0.04f), t);
+            return;
+        case HHL_SWTIME:
+            snl_ms_text(5.0f + 1.95f * (float)n, t);
+            return;
+        default:
+            break;
+        }
+    else
+        switch (j) {
+        case CPL_BURST:
+            int_text(n ? n : 4, t);
+            return;
+        case CPL_SHAPE:
+            text_cat(t, CS[n % CPS_N]);
+            return;
+        case CPL_BDEC:
+            int_text((int32_t)(100.0f * brk_exp2f_c((float)n * 0.04f) + 0.5f), t);
+            text_cat(t, "%");
+            return;
+        case CPL_FIRST: {                /* (dB: 2^(n / 50)) */
+            int32_t db = (int32_t)((float)n * 1.204f + (n < 0 ? -0.5f : 0.5f));
+            if (db > 0)
+                text_cat(t, "+");
+            else if (db < 0)
+                text_cat(t, "-");
+            tenths_text(db < 0 ? -db : db, t + text_n(t));
+            text_cat(t, " DB");
+            return;
+        }
+        case CPL_WIDTH:
+            if (n > 0)
+                text_cat(t, "+");
+            int_text(n, t + text_n(t));
+            return;
+        case CPL_BAND2:
+            if (n)
+                hz_text(500.0f * brk_exp2f_c((float)n * 0.038f), t);
+            else
+                text_cat(t, "OFF");
+            return;
+        case CPL_THTUNE:
+            hz_text(60.0f * brk_exp2f_c((float)n * 0.0232f), t);
+            return;
+        case CPL_THDEC:
+            snl_ms_text(10.0f * brk_exp2f_c((float)n * 0.049f), t);
+            return;
+        case CPL_TTONE:
+            if (n)
+                hz_text(12000.0f * brk_exp2f_c(-(float)n * 0.05f), t);
+            else
+                text_cat(t, "OPEN");
+            return;
+        default:
+            break;
+        }
+    if (!n)                              /* (the amounts: OFF, or n %) */
+        text_cat(t, "OFF");
+    else {
+        int_text(n, t);
+        text_cat(t, "%");
+    }
+}
+static float xl_norm(uint32_t v, uint32_t pg, int i)   /* (its card's bar, 0..1) */
+{
+    uint32_t j, c = xl_of(v);
+    if (pg == XL_MAKE)
+        return i == 0 ? (float)(*xl_style(v) % XL_STYLE_N) / (float)(XL_STYLE_N - 1u) : 0.0f;
+    j = (pg % XL_MAKE) * 4u + ((uint32_t)i & 3u);
+    return (float)(xl_get(v, lab_cur(v), j) - XL_LO[c][j]) / (float)(XL_HI[c][j] - XL_LO[c][j]);
+}
+static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
+{
+    uint8_t *l = lab_cur(v);
+    uint32_t j, c = xl_of(v);
+    int32_t n, step;
+    char t[16];
+    if (perc_smp(v)) {
+        app_say(c ? "CLAP LAB" : "HAT LAB", "NOT ON A SAMPLE");
+        return;
+    }
+    if (pg == XL_MAKE) {
+        if (i == 0) {
+            uint8_t *s = xl_style(v);
+            *s = (uint8_t)clamp((int32_t)(*s % XL_STYLE_N) + (d > 0 ? 1 : -1), 0, XL_STYLE_N - 1);
+            app_say("STYLE", XL_STYLE_NAME[c][*s]);
+            set_dirty = 1u;
+            ui.redraw |= RG_FOOT;
+            return;
+        }
+        if (d < 0) {                     /* (left: the drum before, again; left again: forth) */
+            if (!snl_back(v)) {
+                app_say(XL_KNOB[c][XL_MAKE][i & 3], "NOTHING BEFORE");
+                return;
+            }
+            app_say(XL_KNOB[c][XL_MAKE][i & 3], "BACK");
+        } else {
+            snl_keep(v);
+            if (i == 1) {
+                xl_make(v);
+                snl_n++;
+                t[0] = 0;
+                text_cat(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N]);
+                text_cat(t, " #");
+                int_text(snl_n, t + text_n(t));
+                app_say("MADE", t);
+            } else if (i == 2) {
+                xl_mutate(v);
+                app_say("MUTATE", "A LITTLE ELSEWHERE");
+            } else {
+                memset(l, 0, PL_N);      /* (RESET: the lab off, the drum's own sound; a turn left gives it back) */
+                app_say("RESET", c ? "THE CLAP AS IT IS" : "THE HAT AS IT IS");
+            }
+        }
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        changed();
+        return;
+    }
+    j = (pg % XL_MAKE) * 4u + ((uint32_t)i & 3u);
+    n = xl_get(v, l, j);
+    step = XL_HI[c][j] - XL_LO[c][j] >= 60 ? 2 : 1;
+    if (c && j == CPL_BURST) {           /* (0: the clap's own 4) */
+        n = clamp((n ? n : 4) + (d > 0 ? 1 : -1), 1, 8);
+        xl_put(v, l, j, n == 4 ? 0 : n);
+    } else if (!c && j == HHL_VOICES) {  /* (0: all six) */
+        n = clamp((n < 2 ? 6 : n) + (d > 0 ? 1 : -1), 2, 6);
+        xl_put(v, l, j, n == 6 ? 0 : n);
+    } else
+        xl_put(v, l, j, n + d * step);
+    if (!n && xl_get(v, l, j)) {         /* (a part turned on: its settings where they sound, if none yet) */
+        if (j == 8u && !l[9] && !l[10]) {
+            l[9] = 50u;
+            l[10] = 40u;
+        } else if (j == 16u && !l[17])
+            l[17] = 6u;
+        else if (!c && j == HHL_SHIM && !l[HHL_RATE])
+            l[HHL_RATE] = 40u;
+        else if (!c && j == HHL_SWEEP && !l[HHL_SWTIME])
+            l[HHL_SWTIME] = 20u;
+        else if (c && j == CPL_BAND2 && !l[CPL_B2MIX])
+            l[CPL_B2MIX] = 50u;
+        else if (c && j == CPL_THUMP && !l[CPL_THTUNE] && !l[CPL_THDEC]) {
+            l[CPL_THTUNE] = 40u;
+            l[CPL_THDEC] = 40u;
+        }
+    }
+    xl_value(v, pg, i, t);
+    app_say(XL_KNOB[c][pg % XL_PAGES][i & 3], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed();
 }
@@ -600,8 +1003,11 @@ static void perc_value(int i, char *t)
     uint8_t *x = perc_x(ui.pvoice), *xk = perc_xknob(i);
     uint32_t pg = perc_pg(), v = ui.pvoice % PERC_VOICES;
     t[0] = 0;
-    if (pg >= 4u) {                      /* (the SNARE LAB) */
-        snl_value(pg - 4u, i, t);
+    if (pg >= 4u) {                      /* (the SNARE LAB; the HAT's, the CLAP's) */
+        if (v == PV_SNARE)
+            snl_value(pg - 4u, i, t);
+        else
+            xl_value(v, pg - 4u, i, t);
         return;
     }
     if (pg == 2u && i < 2 && v == PV_HAT) {   /* (0.9.97: the hat open, OH: its DECAY, its LEVEL against the hat's) */
@@ -697,8 +1103,11 @@ static void perc_turn(int i, int32_t d)
     uint8_t *x = perc_x(ui.pvoice), *xk = perc_xknob(i);
     uint32_t pg = perc_pg(), v = ui.pvoice % PERC_VOICES;
     char t[16];
-    if (pg >= 4u) {                      /* (the SNARE LAB) */
-        snl_turn(pg - 4u, i, d);
+    if (pg >= 4u) {                      /* (the SNARE LAB; the HAT's, the CLAP's) */
+        if (v == PV_SNARE)
+            snl_turn(pg - 4u, i, d);
+        else
+            xl_turn(v, pg - 4u, i, d);
         return;
     }
     if ((pg == 1u && i == 2) || (pg == 3u && i < 2)) {   /* PRESET (no undo); BEGINNER's FX on it */
@@ -771,7 +1180,7 @@ static float perc_knob_f(int i)          /* the part's knob i, 0..1 (its card's 
     uint8_t *x = perc_x(ui.pvoice), *xk = perc_xknob(i);
     uint32_t pg = perc_pg(), n = pp_n(ui.pvoice % PERC_VOICES);
     if (pg >= 4u)
-        return snl_norm(pg - 4u, i);
+        return ui.pvoice % PERC_VOICES == PV_SNARE ? snl_norm(pg - 4u, i) : xl_norm(ui.pvoice % PERC_VOICES, pg - 4u, i);
     if ((pg == 1u && i == 2) || (pg == 3u && i == 0))
         return (float)(x[PX_PRE] % n) / (float)(n - 1u);
     if (pg == 3u && i == 1)
@@ -829,7 +1238,7 @@ static void perc_picture(const brk_status_t *st, int32_t top)
     text_cat(t, " ");
     text_cat(t, u);
     cv_text(6, 2, &FONT_B, t, C_WHITE);
-    if (perc_pg() >= 4u)                 /* (the SNARE LAB's parts) */
+    if (perc_pg() >= 4u)                 /* (the LAB's parts) */
         cv_text(10 + text_w(&FONT_B, t), 4, &FONT_XS, "LAB", C_HI);
     t[0] = 0;
     if (perc_smp(ui.pvoice))             /* (0.9.45: a sample: its name) */
@@ -854,7 +1263,7 @@ static void perc_picture(const brk_status_t *st, int32_t top)
         int32_t cx = 4, w = n > 1u ? ((int32_t)PW_W - 2 * ((int32_t)n - 1)) / (int32_t)n : 0;
         for (j = 0; j < n && n > 1u; j++) {
             uint32_t q = PSECT_PG0[sc] + j;
-            const char *nm = PPAGE_NAME[q];
+            const char *nm = ppage_name(ui.pvoice, q);
             cv_rect(cx, PW_MID + PW_AMP + 5, w, 15, q == pg ? C_HI : C_BLOCK);
             cv_text(cx + (w - text_w(&FONT_T, nm) + 1) / 2, PW_MID + PW_AMP + 7, &FONT_T, nm, q == pg ? C_BLACK : C_GRAY);
             cx += w + 2;
@@ -919,7 +1328,7 @@ static void draw_perc_big(const brk_status_t *st)
     const perc_voice_t *v = perc_voice(ui.pvoice);
     uint32_t sig = sig_of(v, sizeof *v) ^ (ui.pvoice * 2654435761u) ^ ez_idx() * 40503u ^ (ui.kview + 1u) * 97u ^
                    (uint32_t)perc_smp(ui.pvoice) * 7919u ^ kit_has * 131u ^ sig_of(perc_x(ui.pvoice), PX_N) * 31u ^
-                   (ui.pvoice % PERC_VOICES == PV_SNARE ? sig_of(snl_cur(), SNL_N) * 17u : 0u), top;
+                   (ui.pvoice % PERC_VOICES < PV_STAB ? sig_of(lab_cur(ui.pvoice), PL_N) * 17u : 0u), top;
     if (ui.kview == 0u && kv_sig)        /* (the kick's picture in kv_rgb since: this one again) */
         pw_sig = sig + 1u;
     if (sig != pw_sig && !pw_job) {      /* (its hit again, only when it changed; one at a time) */
@@ -961,7 +1370,7 @@ static void draw_perc(const brk_status_t *st)
         text_cat(t, u);
     }
     text_cat(t, "  ");
-    text_cat(t, PPAGE_NAME[perc_pg()]);
+    text_cat(t, ppage_name(ui.pvoice, perc_pg()));
     cv_text(6, 0, &FONT_XS, t, C_GRAY);
     for (i = 0; i < 6u; i++) {
         int32_t x = 6 + (int32_t)(i % 4u) * 58, y = 16 + (int32_t)(i / 4u) * 18;

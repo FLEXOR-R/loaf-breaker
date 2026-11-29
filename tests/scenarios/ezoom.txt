@@ -8,7 +8,7 @@ wait 400
 expect ezoom 0
 expect kv_ms 500
 shot ez_auto.png
-turn SELECT -1 10
+turn SELECT 7 10
 wait 200
 expect ksect 7
 turn ALGO 6 10

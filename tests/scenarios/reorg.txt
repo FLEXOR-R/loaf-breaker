@@ -30,19 +30,7 @@ wait 300
 expect page 2
 expect fx_focus 4
 shot r_kick_fx.png
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
+turn SELECT -1 10
 wait 300
 expect page 4
 expect kpage 5

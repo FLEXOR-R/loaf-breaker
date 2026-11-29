@@ -24,19 +24,7 @@ kset px.xo 13
 wait 100
 expect pxlow 5
 expect xo 13
-turn SELECT 1 10
-wait 200
-turn SELECT 1 10
-wait 200
-turn SELECT 1 10
-wait 200
-turn SELECT 1 10
-wait 200
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 200
-turn SELECT 1 10
+turn SELECT -1 10
 wait 200
 turn PRESET 1 10
 wait 200

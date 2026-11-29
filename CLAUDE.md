@@ -275,13 +275,26 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   MAKE: `SNL_RANGE` each style's ranges (a range below the least: off that often), PX_PRE `PP_MADE` 0xFE named MADE,
   `snl_undo` (a turn left swaps back); MUTATE keeps what is off; CLAP IN the CLAP voice's TUNE SNAP DECAY TONE (CLAP
   turned on from nothing does it too). Probes ppg snl0 snlclap snlgate snlstyle snlany; scenario snarelab; engine test
-  test_snare_lab. Image 562,976 B, RAM 94,792. Next (FLEXOR to say): the ranges by ear, a clap or hat lab.
+  test_snare_lab. Image 562,976 B, RAM 94,792. Next (FLEXOR to say): the ranges by ear.
+- HAT LAB and CLAP LAB (29 Nov 2026, FLEXOR: "on va faire un hi-hat et un clap lab ... de la même façon que le snare ...
+  avec plein de façons de les modifier, de les transformer"): their parts after SPACE, EXPERT, six each (ui.ppage
+  3..8, perc_pg 4..9; `lab_np`): the hat METAL FILTER CRACK MOVE GATE MAKE, the clap BURSTS BAND CRACK BODY GATE MAKE
+  (ui/perc.c `XL_*`, `xl_value` / `xl_turn` / `xl_norm`, `ppage_name`; page n's K1-K4 the bytes 4n .. 4n + 3).
+  dsp/perc.h PL_N 24, HHL_* / CPL_* (20 bytes each, GATE FADE HOLD CURVE the snare's), perc_set_lab(voice, l),
+  perc_lab_ms(voice, l, ms); perc.c `hat_lab_make` / `hat_lab_tick`, `clap_lab_make` / `clap_lab_tick`, `lab_common`
+  (CRACK, the GATE), taken only when a byte is set (`lab_any`: all 0 the old code, bit for bit). Each memory's in
+  set2.hlab[10] / clab[10] (app.c `lab_of`, `lab_cur`), set2.hl_style / cl_style; MAKE's K4 RESET (the lab off, left
+  back), `XL_RANGE` each style's ranges; `snl_undo` holds its voice. PRESET, RESET DRUMS, RESET ALL clear it, SEL + ARP
+  copies it. SELECT past a sound's last tab (main.c's EN_SELECT on PG_KICK and PG_PERC): the next sound's first, KICK
+  SNARE HAT CLAP round, before the first the one before's last (kick scenarios that wrapped SELECT recounted). Probes
+  hlany clany hlwave hlsweep clburst clthump hlstyle clstyle esound; scenario hatlab; engine test test_hat_clap_lab.
+  Image 573,848 B (~7.7 KB left), RAM 95,416.
 - The drums' pages as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
   seulement les snares ... en haut des onglets et en bas des sous-onglets ... j'ai plus besoin d'avoir un menu où en
   haut il y a marqué Snare, hi-hat et clap"): EXPERT only (BEGINNER keeps KICK SN HH CP, SELECT round them): EDIT the
   next drum as before (KICK SN HH CP round), SELECT the drum's sections (ui/perc.c `PSECT_NAME` / `PSECT_PG0` /
   `PSECT_NP`, `psects`, `psect_cur`, `perc_sect_turn`, `perc_pg_set`: the snare SOUND SHAPE SPACE TONE (CRACK BODY
-  NOISE) CLAP (CLAP CLAP +) GATE MAKE, the hat and clap SOUND SHAPE SPACE), main.c draw_tabs those tabs (no DRUMS
+  NOISE) CLAP (CLAP CLAP +) GATE MAKE, the hat and clap theirs: HAT LAB below), main.c draw_tabs those tabs (no DRUMS
   label), perc_picture the section's parts at the foot where the four drums' row was (keys 1-4 stopped still play
   them); ALGORITHM every part in turn as before (lb_scan unchanged). The VST's drum card picked SN HH CP by SELECT:
   it needs EDIT presses now. Scenarios drumbig, domains.

@@ -30,17 +30,7 @@ turn K1 20 40
 turn K3 10 40
 wait 200
 shot kl_tail2.png
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
+turn SELECT -2 10
 wait 300
 expect ksect 1
 # (0.253: ATTACK's PRESET first; 29 Nov 2026: PRESET in P, ATTACK from CLICK: four parts to STACK)

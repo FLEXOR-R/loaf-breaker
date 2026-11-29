@@ -2990,7 +2990,7 @@ static void snare_lab_hit(const uint8_t *l, float drive, float *o, uint32_t n)
     p.v[PV_SNARE].drive = drive;
     perc_set(&p);
     perc_set_x(PV_SNARE, x);
-    perc_set_lab(l);
+    perc_set_lab(PV_SNARE, l);
     perc_init();
     perc_hit(PV_SNARE);
     for (i = 0; i < n; i += BLOCK)
@@ -3056,7 +3056,98 @@ static void test_snare_lab(void)
     }
     CHECK(e1 > e0 * 1.6, "CRACK: the hit's first 6 ms %.1f dB up", 10.0 * log10(e1 / (e0 + 1e-12)));
     memset(l, 0, sizeof l);
-    perc_set_lab(l);
+    perc_set_lab(PV_SNARE, l);
+}
+
+/* the HAT LAB and the CLAP LAB (29 Nov 2026): a GATE cuts them where it says, the THUMP adds lows, the SWEEP and the
+ * waves change the hat; any bytes at all stay finite and under the ceiling */
+static void lab_hit(uint32_t v, const uint8_t *l, float *o, uint32_t n)
+{
+    perc_t p;
+    uint8_t x[PX_N] = {0}, z[PL_N] = {0};
+    uint32_t i;
+    perc_defaults(&p);
+    perc_set(&p);
+    perc_set_x(v, x);
+    perc_set_lab(PV_SNARE, z);
+    perc_set_lab(PV_HAT, v == PV_HAT ? l : z);
+    perc_set_lab(PV_CLAP, v == PV_CLAP ? l : z);
+    perc_init();
+    perc_hit(v);
+    for (i = 0; i < n; i += BLOCK)
+        perc_render(o + i, BLOCK, 0, 0, 0u);
+}
+static void test_hat_clap_lab(void)
+{
+    static float a[22050], b[22050];
+    uint8_t l[PL_N] = {0};
+    uint32_t i, k, v, last = 0u, bad = 0u;
+    double e0 = 0.0, e1 = 0.0, pk = 0.0;
+    float y = 0.0f;
+    l[CPL_GATE] = 30u;                   /* (the clap: 42 ms, then 5.8 ms) */
+    l[CPL_GFADE] = 6u;
+    lab_hit(PV_CLAP, l, b, 22050u);
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1700u && last < 2400u, "CLAP GATE 42 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);
+    lab_hit(PV_CLAP, l, a, 22050u);
+    l[CPL_THUMP] = 100u;                 /* (a 120 Hz sine under it) */
+    l[CPL_THTUNE] = 30u;
+    l[CPL_THDEC] = 50u;
+    lab_hit(PV_CLAP, l, b, 22050u);
+    for (i = 0; i < 22050u; i++) {       /* (the lows: a one-pole at ~200 Hz) */
+        y += 0.028f * (a[i] - y);
+        e0 += (double)y * y;
+    }
+    y = 0.0f;
+    for (i = 0; i < 22050u; i++) {
+        y += 0.028f * (b[i] - y);
+        e1 += (double)y * y;
+    }
+    CHECK(e1 > e0 * 3.0, "CLAP THUMP: the lows %.1f dB up", 10.0 * log10(e1 / (e0 + 1e-12)));
+    wav("clap_lab_thump", b, b, 22050u);
+    memset(l, 0, sizeof l);
+    l[HHL_GATE] = 20u;                   /* (the hat: 30 ms, then 5.8 ms) */
+    l[HHL_GFADE] = 6u;
+    l[HHL_HOLD] = 40u;
+    lab_hit(PV_HAT, l, b, 22050u);
+    last = 0u;
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1200u && last < 1800u, "HAT GATE 30 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);
+    lab_hit(PV_HAT, l, a, 22050u);
+    l[HHL_WAVE] = HHW_RING;
+    lab_hit(PV_HAT, l, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 0; i < 4000u; i++)
+        e0 += fabs((double)a[i] - b[i]);
+    CHECK(e0 > 1.0, "HAT WAVE RING: another hat (%.2f apart)", e0);
+    wav("hat_lab_ring", b, b, 22050u);
+    {                                    /* (any bytes: finite, under the ceiling) */
+        uint32_t r = 12345u;
+        for (k = 0; k < 40u; k++)
+            for (v = PV_HAT; v <= PV_CLAP; v++) {
+                for (i = 0; i < PL_N; i++) {
+                    r = r * 1664525u + 1013904223u;
+                    l[i] = (uint8_t)(i < 20u ? (r >> 24) % 101u : 0u);
+                }
+                l[v == PV_HAT ? HHL_SPREAD : CPL_BDEC] = (uint8_t)(int8_t)((int32_t)(r >> 20 & 63u) - 32);
+                lab_hit(v, l, b, 8192u);
+                for (i = 0; i < 8192u; i++) {
+                    if (!(b[i] == b[i]) || fabsf(b[i]) > 4.0f)
+                        bad++;
+                    pk = fabsf(b[i]) > pk ? fabsf(b[i]) : pk;
+                }
+            }
+    }
+    CHECK(!bad, "80 random HAT / CLAP LABS: finite, under 4 (%u bad, peak %.2f)", bad, pk);
+    memset(l, 0, sizeof l);
+    perc_set_lab(PV_HAT, l);
+    perc_set_lab(PV_CLAP, l);
 }
 
 int main(int argc, char **argv)
@@ -3080,6 +3171,7 @@ int main(int argc, char **argv)
     test_rewind();
     test_terror2();
     test_snare_lab();
+    test_hat_clap_lab();
     test_kick_notes();
     test_kick_fx();
     test_terror_more();

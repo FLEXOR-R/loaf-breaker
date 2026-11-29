@@ -39,7 +39,7 @@ turn SELECT 1 10
 wait 300
 expect ksect 7
 expect kpage 11
-turn SELECT 1 10
+turn SELECT -7 10
 wait 300
 # (0.253: ATTACK opens on PRESET, K1 the built-in kicks)
 expect kpage 19
