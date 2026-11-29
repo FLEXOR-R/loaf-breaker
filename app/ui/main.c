@@ -376,14 +376,43 @@ static int build_last_bar(void)          /* (the bar that ends in the drop, or t
     brk_status(&bs);
     return bs.bar16 >= 0 && (ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len);
 }
+/* (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... je navigue dans les kicks ... de manière
+ * prioritaire, pour choisir un kick pour un drop. Si ... le drop a déjà un kick d'assigné, ça annule l'assignation ...
+ * c'est la dernière chose de ces deux choses-là qui a été changée en dernier qui s'affichera en haut"): a kick turned
+ * (SEL + PRESETS, PRESETS on the KICK menu, SEQ's K2) while a build runs waits for the drop: the header says AT THE DROP
+ * and it, the build's own kick (BUILD KICK, a DROP item's) plays on to the drop, then this one comes in, not the one
+ * before the build; the header shows whichever of the break and the kick was turned last */
+static uint8_t drop_kpick;               /* (the kick for the drop, + 1; 0 none) */
+static uint8_t drop_last;                /* (what the header names in the build: 1 the break, 2 the kick) */
+static void drop_kpick_say(void)
+{
+    char t[10] = "KICK ";
+    int_text((int32_t)drop_kpick, t + 5);
+    app_say("AT THE DROP", t);
+}
+static int kick_pick_at_drop(int32_t d)
+{
+    uint32_t k;
+    if (!build_on() || !playing_now())
+        return 0;
+    k = drop_kpick ? drop_kpick - 1u : drop_kick_back ? drop_kick_back - 1u : set.kslot % KICK_MEMS;   /* (from yours,
+                                          * the build's own kick playing or not) */
+    drop_kpick = (uint8_t)((k + (d > 0 ? 1u : KICK_MEMS - 1u)) % KICK_MEMS + 1u);
+    drop_last = 2u;
+    drop_kpick_say();
+    ui.redraw |= RG_HEAD | RG_FOOT;
+    return 1;
+}
 static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
-    if (held)                            /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se
+    if (held) {                          /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se
                                           * mette, mais une fois que le drop est parti": the player's break waits for
                                           * the GAP's silence, or the drop itself, never in the build; and the drop's
                                           * DROP BRK no longer overrides it) */
         ui.drop_asked = 1u;
+        drop_last = 1u;
+    }
     if (i != set.brk)                    /* (0.9.71: another break, its own split or none: no half latched) */
         brk_half(-1);
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
@@ -2966,7 +2995,9 @@ void app_frame(void)
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);
         text_cat(t, "%");
-        if (brk_next >= 0)               /* (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut": a break picked
+        if (drop_kpick && (drop_last == 2u || brk_next < 0))
+            drop_kpick_say();            /* (the kick for the drop, turned after the break) */
+        else if (brk_next >= 0)          /* (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut": a break picked
                                           * in the build stays in the header, not the build's %, so the breaks can be
                                           * turned through and read until the drop takes it) */
             app_say("AT THE DROP", break_name((uint32_t)brk_next));
@@ -2988,6 +3019,10 @@ void app_frame(void)
             kick_mem_go(drop_kick_back - 1u);
             drop_kick_back = drop_kick_want = 0u;
         }
+        if (drop_kpick && !playing_now()) {   /* (stopped before the drop: the kick picked, now) */
+            kick_mem_go(drop_kpick - 1u);
+            drop_kpick = drop_last = 0u;
+        }
     }
     if (drop_n != ui.drop_seen) {        /* LOAF BREAKER: a DROP: the screen's flash, 0.9 s; the next pattern (its
                                           * drums already playing: the render took them at the drop) */
@@ -3008,6 +3043,12 @@ void app_frame(void)
         }
         drop_kick_want = 0u;
         track_dropped();                 /* (a track: on from there) */
+        if (drop_kpick) {                /* (29 Nov 2026: the kick picked in the build, over the build's own, the one
+                                          * before it and a track item's) */
+            kick_mem_go(drop_kpick - 1u);
+            drop_kpick = 0u;
+        }
+        drop_last = 0u;
     }
     if (ui.drop_t && now - ui.drop_t > 900u)   /* (LOAF BREAKER: the drop: the lights strobe 0.9 s, the screen as it
                                           * is: no flash screen) */
@@ -4583,8 +4624,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick"};
-    int v[286];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick"};
+    int v[287];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -4930,7 +4971,8 @@ int app_expect(const char *what, int *got)
     v[282] = set2.hl_style;
     v[283] = set2.cl_style;
     v[284] = ui.page == PG_PERC ? ui.einst : 0;
-    v[285] = set.drop_kick;              /* (BUILD's PRESETS: BUILD KICK, 0 SAME, n KICK n) */   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
+    v[285] = set.drop_kick;
+    v[286] = drop_kpick;                 /* (the kick picked in a build, + 1, for the drop) */              /* (BUILD's PRESETS: BUILD KICK, 0 SAME, n KICK n) */   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

@@ -210,8 +210,11 @@ static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything
     changed_kick();
     changed_fx();
 }
+static int kick_pick_at_drop(int32_t d);   /* (main.c: a build running, the kick picked for the drop) */
 static void kick_mem_turn(int32_t d)
 {
+    if (kick_pick_at_drop(d))
+        return;
     kick_mem_go((set.kslot % KICK_MEMS + (d > 0 ? 1u : KICK_MEMS - 1u)) % KICK_MEMS);
 }
 static const char *const KPAGE_NAME[KPAGES] = {"MIX", "LAYER", "LAYER FX", "MACRO", "OUT", "DISTO", "DISTO +",

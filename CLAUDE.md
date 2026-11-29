@@ -317,6 +317,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   sounding with the break quiet: b_gapm not BREAK; swapped at once) or `build_last_bar` (then the bar's last 16th: on
   the drop). The header (main.c's build say, every 250 ms) says AT THE DROP and brk_next's name while one is waiting,
   not BUILD n% (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut"). Scenario dropbreak (dropbreak_hdr.png).
+- A kick for the drop (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... de manière prioritaire,
+  pour choisir un kick pour un drop ... ça annule l'assignation ... la dernière chose ... changée en dernier qui
+  s'affichera en haut"): ui/kick.c kick_mem_turn asks main.c `kick_pick_at_drop` first: while build_on() and playing,
+  the turn moves `drop_kpick` (+ 1; from it, else from drop_kick_back, else the kick playing) and says AT THE DROP KICK n
+  (`drop_kpick_say`); the build's header every 250 ms names the last turned of the break and the kick (`drop_last`: 1
+  break_ask held, 2 the kick); at the drop (drop_n) after the BUILD KICK's return and track_dropped: kick_mem_go(it);
+  stopped before: at once. Probe dkpick; scenario dropkpick.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

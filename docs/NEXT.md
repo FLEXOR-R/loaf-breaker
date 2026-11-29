@@ -3,3 +3,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SONG › DROP and BUILD rearranged**: DROP's K2 is now named AFTER DROP PATTERN, its K4 AFTER DROP BREAK (the break the
   drop brings in, on K3 before), its PRESETS the CRASH (K4 before); BUILD's PRESETS is the BUILD KICK (DROP's PRESETS
   before). BUILD's TEMPO RISE is gone. DROP's K3 is free.
+- **A kick for the drop**: a kick turned while a drop builds (SEL + PRESETS, or PRESETS on the KICK menu) waits for
+  the drop, AT THE DROP and its number in the header, and comes in at the drop, in place of the drop's BUILD KICK and of
+  the kick from before. The header shows the last of the break and the kick you turned.

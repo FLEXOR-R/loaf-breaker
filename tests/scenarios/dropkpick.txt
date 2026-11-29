@@ -1,0 +1,68 @@
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... je navigue dans les kicks ... de
+# manière prioritaire, pour choisir un kick pour un drop. Si ... le drop a déjà un kick d'assigné, ça annule
+# l'assignation ... c'est la dernière chose de ces deux choses-là qui a été changée en dernier qui s'affichera en haut"):
+# a kick turned (SEL + PRESETS) while a build runs waits for the drop: the header says AT THE DROP and the kick, the
+# kick playing goes on, and at the drop the kick picked comes in (over the build's own BUILD KICK and the one before).
+# The header names the last turned of the break and the kick.
+#   app/build/host/loaf-breaker_host tests/scenarios/dropkpick.txt app/build/scenarios
+wait 4200
+expect kslot 3
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+press SEL
+turn PRESET 2 10
+release SEL
+wait 200
+expect kslot 3
+expect dkpick 6
+shot dropkpick_kick.png
+turn ALGO 1 10
+wait 400
+expect brk_next 1
+shot dropkpick_brk.png
+press SEL
+turn PRESET 1 10
+release SEL
+wait 400
+expect dkpick 7
+shot dropkpick_kick2.png
+wait 4000
+expect building 0
+expect kslot 6
+expect dkpick 0
+tap PLAY
+wait 300
+# a BUILD KICK set (BUILD's PRESETS: KICK 2): it plays in the build; a kick turned there (from yours: KICK 7 > 8)
+# comes in at the drop, not yours back
+tap ENV
+wait 200
+turn SELECT 3 10
+wait 300
+turn PRESET 2 10
+wait 200
+expect dkick 2
+tap HOME
+wait 200
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+expect kslot 1
+press SEL
+turn PRESET 1 10
+release SEL
+wait 200
+expect kslot 1
+expect dkpick 8
+wait 6500
+expect building 0
+expect kslot 7
+tap PLAY
