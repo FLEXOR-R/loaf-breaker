@@ -275,17 +275,16 @@ static const uint8_t BK_LAY[2][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_RE
                                           * KICKS X4, 8 KICKS X2; REC KILL BREAK; 0.9.53-0.9.57: VNL GAT FLT ARP ARP from key
                                           * 4; 0.9.26-0.9.52: RND HLF FLT ARP VNL) */
 /* (0.9.78, FLEXOR) FLEXOR LAYOUT's SEL layer (1 + BKF_*, 0 the key's own) and its REC key, part of the preset: read
- * while it is in use (selb_fn, rec_fn, rec_key_on), the player's own SEL BLACK and REC kept for the other layouts;
- * edited on FLEXOR LAYOUT, they become a CUSTOM's (ovl.c bk_custom_of). Keys 1-11, then REC */
-static const uint8_t FLX_SEL[12] = {0u, 0u, 0u, 1u + BKF_ARP, 1u + PAD_REVERSE, 1u + PAD_FILTER, 1u + PAD_FILTER,
-                                    1u + PAD_RANDOM, 1u + PAD_GATE, 1u + PAD_TAPESTOP, 0u, 0u};   /* (0.9.93, FLEXOR, on
+ * while it is in use (selb_fn, recb_fn), the player's own SEL BLACK and REC kept for the other layouts;
+ * edited on FLEXOR LAYOUT, they become a CUSTOM's (ovl.c bk_custom_of). Keys 1-11 */
+static const uint8_t FLX_SEL[11] = {0u, 0u, 0u, 1u + BKF_ARP, 1u + PAD_REVERSE, 1u + PAD_FILTER, 1u + PAD_FILTER,
+                                    1u + PAD_RANDOM, 1u + PAD_GATE, 1u + PAD_TAPESTOP, 0u};   /* (0.9.93, FLEXOR, on
                                           * https://claude.ai/artifact/DXWx8YDeebqUcxRAc3PwRG, store preset/flexor: alone
                                           * the live, with SEL chopping the break as CHOPPAH, with REC the kick's switches
                                           * while shaping it) */
 static const uint8_t FLX_RL[11] = {0u, 0u, 0u, 1u + BKF_SPL, 1u + BKF_CHS, 1u + BKF_PEQ, 1u + BKF_XSB, 1u + BKF_DRV,
                                    1u + BKF_DST, 1u + BKF_KBR, 0u};   /* (0.9.93: its REC layer; REC + K1-K4 the player's
                                           * own, none set: FLEXOR, "tout à assigner soi-même") */
-#define FLX_REC PAD_TAPESTOP             /* (its REC key: VINYL BREAK) */
 #define BK_PLAT 15u                      /* (bk[15]: 0xA0 | the LATCH bits of REVERSE, FREEZE, GATE, RANDOM (their K4),
                                           * 0.9.26, FLEXOR; tagged: an older save's byte there the STAB's leftover) */
 #define BK_FTHRU 16u                     /* (bk[16]: 0xC0 | the FILTER key's THRU, its K4: 0 BREAK, 1 DRUMS, 2 BOTH) */
@@ -359,15 +358,10 @@ static uint16_t bk_sel_dn;               /* (0.9.49: the black keys pressed with
 static uint32_t recb_fn(uint32_t j);     /* (0.9.93: its REC layer's, below) */
 static uint16_t bk_rec_dn;               /* (0.9.93: the black keys pressed with REC (REC MODE BLACK KEYS), their REC
                                           * function: bit j) */
-#define REC_KEY (1u << 27)               /* (0.9.58, FLEXOR: REC as a twelfth black key: its bit among the keys, past the
-                                          * 27 keys) */
-static uint32_t rec_fn(void);            /* (its function: below, with OBJ_KX2) */
 static uint32_t bk_fn(uint32_t j)        /* black key j's (0..10) function (0.9.49: pressed with SEL, its SEL KEYS
-                                          * function, when it has one; 11 the REC key's, 0.9.58) */
+                                          * function, when it has one) */
 {
     uint32_t p = bk_preset(), f;
-    if (j == 11u)                        /* (0.9.70, FLEXOR: its SEL function too, ARP › SEL BLACK) */
-        return bk_sel_dn >> 11 & 1u && selb_fn(11u) ? selb_fn(11u) - 1u : rec_fn();
     j %= 11u;
     if (bk_sel_dn >> j & 1u && selb_fn(j))
         return selb_fn(j) - 1u;
@@ -592,7 +586,7 @@ typedef struct {
     uint8_t ch_sw;                       /* (0.9.76, FLEXOR: the CHS black key's switch, CH_SW | 1 off; anything else
                                           * on: a KITS byte before) */
     uint8_t rsv4[14];                    /* (the rest of the KITS' bytes, 0.9.54-0.9.70: unused) */
-    uint8_t selrec;                      /* (appended, 0.9.70, FLEXOR: the REC key's SEL function, 1 + BKF_* but ARP, 0
+    uint8_t selrec;                      /* (appended, 0.9.70-0.9.92: the REC key's SEL function, unread since; 0
                                           * none; a shorter save: none) */
     uint8_t rsv3;
     uint16_t wk[WK_NB + 1u][BRK_KEYS];           /* (appended, 0.9.71, FLEXOR: "que les réglages des white keys restent sur les
@@ -789,26 +783,9 @@ static void kb_put(uint32_t mode, uint32_t latch, uint32_t time, uint32_t rev)
     kx2.rsv[KB_RSV] = (uint8_t)(KB_TAG | (mode % KB_N) | (latch & 1u) << 2 | (time % KB_TIMES) << 3);
     kx2.rsv[KB_RSV + 1u] = (uint8_t)(rev > 100u ? 100u : rev);
 }
-/* LOAF BREAKER (0.9.58, FLEXOR): the REC button a twelfth black key (REC_KEY), set on ARP › BLACK (its last key, right):
- * any function but ARP; then REC records no more. 0.9.70, FLEXOR: no REC KEY option any more (SYSTEM › MIDI K4 before):
- * NONE on BLACK, REC records as ever; a function there, REC is that key; with a SEL function (SEL BLACK) alone, SEL + REC
- * that function, REC alone records. kx2.rsv[50]: 0x80 | its function (untagged: KILL BREAK); rsv[51]: 0xA0 | assigned
- * (untagged: NONE) */
-#define RK_RSV 50u
-static uint32_t rec_key_on(void)        /* (0.9.93, FLEXOR: "enlever la touche REC qui fonctionne comme une touche noire
-                                          * ... rec sera utilisé comme SEL": never; REC records (REC MODE CLASSIC) or is a
-                                          * second SEL (BLACK KEYS); its bytes kept, unread) */
-{
-    return 0u;
-}
-static uint32_t rec_fn(void)             /* (its own, whatever the layout, 0.9.70; untagged KILL BREAK) */
-{
-    uint32_t f = kx2.rsv[RK_RSV] & 0x7Fu;
-    if (bk_preset() == BKP_FLEXOR)
-        return FLX_REC;
-    return kx2.rsv[RK_RSV] & 0x80u && f < BKF_N && f != BKF_ARP ? f : BKF_KBR;
-}
-static uint32_t nbk(void) { return 11u; }   /* (0.9.93: the eleven, REC no longer one of them) */   /* (the black keys, REC's with them: always since 0.9.70) */
+/* (0.9.58-0.9.92: the REC button a twelfth black key, kx2.rsv[50..51] its function: unread since 0.9.93, FLEXOR: "enlever
+ * la touche REC qui fonctionne comme une touche noire ... rec sera utilisé comme SEL") */
+static uint32_t nbk(void) { return 11u; }   /* (0.9.93: the eleven, REC no longer one of them) */
 /* LOAF BREAKER (0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la touche REC qui fonctionnera
  * comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique ... rec + K1 jusqu'à K4 avec
  * une page d'assignation"): REC MODE (ARP › SEL BLK K4) CLASSIC, REC as ever, or BLACK KEYS: REC a second SEL, held or
@@ -843,7 +820,6 @@ static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*
 static void selk_clear(void)             /* (0.9.49: the SEL layer, none: RESET ALL, RESET's PADS) */
 {
     memset(kx2.selk, 0, sizeof kx2.selk);
-    kx2.selrec = 0u;
     memset(kx2.rsv, 0, KIT_BPM0);        /* (SEL WHITE's 32 bytes, unused since 0.9.71) */
     if (rl_ok())                         /* (0.9.93: the REC layer's keys and knobs too, REC MODE kept) */
         memset(&kx2.rsv[RL_RSV + 1u], 0, 15u);
@@ -931,10 +907,10 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
     for (j = 0; j < 11u; j++)
         if (bk_fn(j) == f)
             return 1;
-    for (j = 0; j < 12u; j++)
+    for (j = 0; j < 11u; j++)
         if (selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u))
             return 1;
-    return rec_key_on() && rec_fn() == f;
+    return 0;
 }
 #define terror_off ((set.selk_hi & 16u) && bk_has(BKF_DST))   /* (the kick's own DST switch, each kick its own (kx_put);
                                           * 0.9.24: in either mode, where the layout has a DST key (BEGINNER keeps
@@ -3733,7 +3709,6 @@ void app_panic(void)
 #include "ui/fx.c"
 #include "ui/pads.c"
 #include "ui/keys.c"
-#include "ui/bta.c"
 #include "ui/global.c"
 #include "ui/ovl.c"
 #include "ui/seq.c"
@@ -3743,15 +3718,6 @@ void app_panic(void)
 #include "ui/track.c"                 /* (LOAF BREAKER: ENV's TRACKS, PLAY, DROP) */
 #include "ui/tutor.c"                 /* (LOAF BREAKER: the TUTORIAL) */
 #include "ui/screen.c"
-#if CH_DEMO
-#include "ui/demo.c"
-#else                                    /* GLOUPI BREAKS: no demo (ui/demo.c left out): what main.c calls of it, empty */
-static const struct { uint8_t on; } demo = {0u};
-static void demo_start(uint32_t now) { (void)now; }
-static void demo_end(void) {}
-static void demo_frame(uint32_t now) { (void)now; }
-static void demo_leds(uint32_t now) { (void)now; }
-#endif
 #include "ui/cdj.c"                   /* (LOAF BREAKER: HOME held: the break scrolling, as on a CDJ) */
 #include "ui/main.c"
 #undef C_WHITE                           /* (gfx.c's white again after the UI: skins, common.c) */

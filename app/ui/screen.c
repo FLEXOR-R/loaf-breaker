@@ -22,23 +22,7 @@ static const char *hdr_brk_name(void)
     t[k] = 0;
     return t;
 }
-static const uint8_t MARK_H[16] = {30, 12, 26, 10, 34, 14, 11, 20, 12, 22, 28, 24, 34, 10, 13, 22};
 #include "pp_wave.h"                     /* (LOAF BREAKER: PRESS PLAY's picture, tools/make_pp_wave.py) */
-static void mark(int32_t y0, uint32_t shown, const uint8_t (*px)[BLK_W])
-{
-    uint32_t k, c;
-    for (k = 0; k < 16u && k < shown; k++) {
-        int32_t x = 8 + (int32_t)k * 14, lift = (k == 5u || k == 11u) ? -10 : 0;
-        uint16_t col = (k == 5u || k == 11u) ? C_WHITE : C_BLOCK_HI;
-        if (px) {                        /* the loaded break: each slice's own shape */
-            for (c = 0; c < 12u; c++) {
-                int32_t h = px[k][c * BLK_W / 12u] * 2 + 1;
-                cv_rect(x + (int32_t)c, y0 + lift + 20 - h / 2, 1, h, col);
-            }
-        } else                           /* the splash, before any break is in: the drawn mark */
-            cv_rect(x, y0 + lift + 20 - MARK_H[k] / 2, 12, MARK_H[k], col);
-    }
-}
 
 /* the platform's own screens' faces (APP_SYS_TEXT, device/sys_text.c): the body FONT_XS, a heading FONT_B, the big
  * one FONT_B doubled (the device's: the simulator draws none of them) */
@@ -59,15 +43,6 @@ static void app_sys_text(int32_t x, int32_t y, int face, const char *s, uint16_t
         cv_text(x, y, face == SYS_B ? &FONT_B : &FONT_XS, s, c);
 }
 #endif
-
-static void title(int32_t y)             /* the name and the tagline, centred, into the current strip */
-{
-    cv_text2((240 - text2_w(&FONT_B, APP_NAME)) / 2, y, &FONT_B, APP_NAME, C_WHITE);
-#if CH_TAGLINE
-    cv_text((240 - text_w(&FONT_XS, "AMEN CHOPPER  FOR THE FM-1")) / 2, y + 36, &FONT_XS,
-            "AMEN CHOPPER  FOR THE FM-1", C_HI);
-#endif
-}
 
 /* the version, as the screens show it: "V0.7" (a release), "DEV" (any other build) */
 static void version_text(char *t)

@@ -422,8 +422,6 @@ static uint32_t bkf_mask(uint32_t f)
     for (j = 0; j < 11u; j++)
         if (bk_fn(j) == f)
             m |= 1u << BK[j];
-    if ((rec_key_on() || bk_sel_dn >> 11 & 1u) && bk_fn(11u) == f)   /* (0.9.58: the REC key's; 0.9.70 with SEL its SEL function) */
-        m |= REC_KEY;
     return m;
 }
 #define PAD_BIT(i) bkf_mask((uint32_t)(i))
@@ -464,7 +462,6 @@ static struct {
     uint32_t key_since;                  /* when it was pressed */
     int16_t shown;                       /* the strip shows: -1 the blocks, 0..10 a pad, 100 + k white key k */
     uint8_t gpage;                       /* the GLOBAL page's part: 0 MIDI and Bluetooth, 1 pitch, 2 BT audio */
-    uint8_t bta_sel, bta_booted;         /* BT AUDIO: the device chosen in its list; the boot's reconnect done */
     uint8_t kpage, klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
     uint8_t mpage;                       /* the MIXER's half: 0 LEVELS (break, kick, perc, FX), 1 GROOVE */
     uint8_t seq_lane, seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
@@ -477,7 +474,6 @@ static struct {
     uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
-    uint32_t idle_t;                     /* the last key, button or knob touched (the demo: demo.c) */
     uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
     uint8_t cdj, cdj_skip, blocks;       /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); this HOME

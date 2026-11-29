@@ -91,18 +91,11 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     ui.x2_focus = 0u;
     kick_x2 = 0u;
 }
-static const char *bk_long(uint32_t j)   /* (0.9.70: the REC key with no function: it records) */
-{
-    return j == 11u && !rec_key_on() ? "NONE: REC RECORDS" : BKF_LONG[bk_fn(j)];
-}
-static const char *bk_short(uint32_t j) { return j == 11u && !rec_key_on() ? "-" : BKF_NAME[bk_fn(j)]; }
-static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3", the REC key "REC KEY", 0.9.58) */
+static const char *bk_long(uint32_t j) { return BKF_LONG[bk_fn(j)]; }
+static const char *bk_short(uint32_t j) { return BKF_NAME[bk_fn(j)]; }
+static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3") */
 {
     t[0] = 0;
-    if (j == 11u) {
-        text_cat(t, "REC KEY");
-        return;
-    }
     text_cat(t, "KEY ");
     int_text((int32_t)j % 11 + 1, t + 4);
 }
@@ -136,11 +129,8 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
         set.bkeys.bk[2u + j] = BK_LAY[p][j];
     if (p == BKP_FLEXOR) {
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
-        kx2.selrec = FLX_SEL[11];
         for (j = 0; j < 11u; j++)        /* (0.9.93: its REC layer too) */
             *rl_at(j) = FLX_RL[j];
-        kx2.rsv[RK_RSV] = (uint8_t)(0x80u | FLX_REC);
-        kx2.rsv[RK_RSV + 1u] = 0xA1u;
     }
     set.bkeys.bk[1] = BKP_CUSTOM;
 }
@@ -172,31 +162,26 @@ static void bk_value(int i, char *t)
     if (ui.opage == 2u || ui.opage == 7u) {   /* (0.9.49: SEL KEYS: K2 the key, K3 its SEL function; 0.9.93 REC BLK
                                           * alike, SEL BLK's K4 REC MODE) */
         uint32_t f = ui.opage == 7u ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
-        if (i == 1 && ui.bk_sel == 11u)
-            text_cat(t, "REC");
-        else if (i == 1)
+        if (i == 1)
             int_text((int32_t)ui.bk_sel % 11 + 1, t);
         else if (i == 2)
-            text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");   /* (0.9.70: REC too) */
+            text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
         else if (i == 3 && ui.opage == 2u)
             text_cat(t, rec_bk() ? "BLACK KEYS" : "CLASSIC");
         return;
     }
     if (i == 0)
         text_cat(t, bk_preset() == BKP_FLEXOR ? "FLEXOR" : BKP_NAME[bk_preset()]);   /* (the foot's room) */
-    else if (i == 1 && ui.bk_sel == 11u)
-        text_cat(t, "REC");              /* (0.9.58: the REC key) */
     else if (i == 1)
         int_text((int32_t)ui.bk_sel % 11 + 1, t);
     else if (i == 2)
-        text_cat(t, ui.bk_sel == 11u && !rec_key_on() ? "NONE" : BKF_LONG[bk_fn(ui.bk_sel)]);   /* (0.9.70: REC records) */
+        text_cat(t, BKF_LONG[bk_fn(ui.bk_sel)]);
     else if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP)  /* (0.9.45: K4, an ARP key's own effect) */
         text_cat(t, OVL_NAME[arpk_fx(ui.bk_sel)]);
 }
 static void bk_turn(int i, int32_t d)
 {
     int dir = d > 0 ? 1 : -1;
-    uint32_t j;
     if (set.novice)
         return;
     if (ui.opage == 2u && i == 3) {      /* (0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
@@ -226,15 +211,13 @@ static void bk_turn(int i, int32_t d)
     }
     if (ui.opage == 2u && i != 1) {      /* (0.9.49, FLEXOR: SEL KEYS: K3 the key's function with SEL, ITS OWN (none)
                                           * then every function, round) */
-        uint8_t *v = ui.bk_sel == 11u ? &kx2.selrec : &kx2.selk[ui.bk_sel % 11u];   /* (0.9.70, FLEXOR: the REC key's too) */
+        uint8_t *v = &kx2.selk[ui.bk_sel % 11u];
         if (i != 2)
             return;
         bk_release_all();
         if (bk_preset() == BKP_FLEXOR)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of it first) */
             bk_custom_of();
         *v = (uint8_t)((selb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
-        if (ui.bk_sel == 11u && *v == 1u + BKF_ARP)   /* (the REC key: any function but ARP, as its own) */
-            *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
         bk_say();
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -254,23 +237,6 @@ static void bk_turn(int i, int32_t d)
         bk_say();
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
-    } else if (i == 2 && ui.bk_sel == 11u) {   /* (0.9.58: the REC key's own, any function but ARP; 0.9.70, FLEXOR:
-                                          * NONE first (REC records), whatever the layout, its preset kept) */
-        uint32_t v;
-        if (bk_preset() == BKP_FLEXOR)   /* (0.9.78: its REC key the preset's: edited, a CUSTOM of it first) */
-            bk_custom_of();
-        v = rec_key_on() ? rec_fn() + 1u : 0u;
-        v = (v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u);
-        if (v == 1u + BKF_ARP)
-            v = (v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u);
-        bk_release_all();
-        if (v) {
-            kx2.rsv[RK_RSV] = (uint8_t)(0x80u | (v - 1u));
-            ui.rec = 0u;                 /* (recording no more) */
-        }
-        kx2.rsv[RK_RSV + 1u] = (uint8_t)(0xA0u | (v ? 1u : 0u));
-        (void)j;
-        bk_say();
     } else if (i == 2) {
         uint32_t f = (bk_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N - 1)) % BKF_N;
         bk_custom_of();                  /* (a preset: its copy, CUSTOM, then the key) */
@@ -301,22 +267,15 @@ static void draw_bk(void)
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 52, C_BLACK);
         cv_oy = -(int32_t)band * 52;
-        for (j = 0; j < nbk(); j++) {    /* (0.9.58: the REC key last, right, narrower keys to fit) */
-            int rk = j == 11u;
-            uint32_t f = bk_fn(j), sf = rl ? recb_fn(j) : selb_fn(j);   /* (0.9.70: the REC key's SEL function too) */
-            int32_t kw = nbk() > 11u ? 15 : 17, x = nbk() > 11u ? (rk ? 212 : 4 + (int32_t)j * 17 + (int32_t)GRP[j] * 4)
-                                                                : 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
-            int sel = j == ui.bk_sel, chop = rk ? 0 : sl ? !sf : f == BK_LAY[0][j];
+        for (j = 0; j < nbk(); j++) {
+            uint32_t f = bk_fn(j), sf = rl ? recb_fn(j) : selb_fn(j);
+            int32_t kw = 17, x = 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
+            int sel = j == ui.bk_sel, chop = sl ? !sf : f == BK_LAY[0][j];
             const char *n = sl ? (sf ? BKF_NAME[sf - 1u] : "-") : bk_short(j);
-            if (rk)
-                kw = 24;
             cv_rect(x, 6, kw, 30, sel ? C_WHITE : chop ? C_LINE : C_AMB);
             cv_rect(x + 1, 7, kw - 2, 28, sel ? C_HI : C_BLOCK);
             t[0] = 0;
-            if (rk)
-                text_cat(t, "REC");
-            else
-                int_text((int32_t)j + 1, t);
+            int_text((int32_t)j + 1, t);
             cv_text(x + (kw - text_w(&FONT_T, t)) / 2, 9, &FONT_T, t, sel ? C_BLACK : C_DIM);
             cv_text(x + (kw - text_w(&FONT_T, n)) / 2, 23, &FONT_T, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE);
         }
@@ -328,7 +287,7 @@ static void draw_bk(void)
             cv_text(6, 50, &FONT_B, f ? BKF_LONG[f - 1u] : "ITS OWN", C_HI);
             t[0] = 0;
             text_cat(t, "WITHOUT: ");
-            text_cat(t, ui.bk_sel == 11u && !rec_key_on() ? "IT RECORDS" : bk_long(ui.bk_sel));
+            text_cat(t, bk_long(ui.bk_sel));
             cv_text(6, 72, &FONT_XS, t, C_GRAY);
             cv_text(6, 86, &FONT_XS, rl ? "REC + THIS KEY PLAYS THE ONE ABOVE" : "SEL + THIS KEY PLAYS THE ONE ABOVE", C_DIM);
             cv_oy = 0;
@@ -343,8 +302,7 @@ static void draw_bk(void)
             cv_text(6, 50, &FONT_B, bk_long(ui.bk_sel), C_HI);
         cv_text(6, 72, &FONT_XS, "PRESET", C_GRAY);
         cv_text(234 - text_w(&FONT_B, BKP_NAME[p]), 68, &FONT_B, BKP_NAME[p], p == BKP_CUSTOM ? C_AMB : C_WHITE);
-        cv_text(6, 86, &FONT_XS, ui.bk_sel == 11u ? "K3: NONE (IT RECORDS) OR A FUNCTION" : p == BKP_CUSTOM
-                ? "A BLACK KEY PICKS ITSELF" : "K3: A CUSTOM COPY, THAT KEY CHANGED",
+        cv_text(6, 86, &FONT_XS, p == BKP_CUSTOM ? "A BLACK KEY PICKS ITSELF" : "K3: A CUSTOM COPY, THAT KEY CHANGED",
                 C_DIM);
         cv_oy = 0;
         cv_blit(0, 88u + band * 52u);

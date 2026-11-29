@@ -669,16 +669,6 @@ static uint32_t fx_hash(uint32_t x)      /* a stable pseudo-random number from x
     return x ^ (x >> 16);
 }
 
-static void fx_ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* a circle of dots */
-{
-    uint32_t a;
-    for (a = 0; a < 64u; a++) {
-        float t = (float)a / 64.0f;
-        cv_rect(cx + (int32_t)((float)r * brk_sin_turns(t + 0.25f)), cy + (int32_t)((float)r * brk_sin_turns(t)),
-                2, 2, c);
-    }
-}
-
 static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BREAKER: a filled disc */
 {
     int32_t dy, w = r;
@@ -688,14 +678,6 @@ static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BRE
         cv_rect(cx - w, cy - dy, 2 * w + 1, 1, c);
         cv_rect(cx - w, cy + dy, 2 * w + 1, 1, c);
     }
-}
-
-static void fx_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
-{
-    int32_t n = (x1 > x0 ? x1 - x0 : x0 - x1) > (y1 > y0 ? y1 - y0 : y0 - y1) ? (x1 > x0 ? x1 - x0 : x0 - x1)
-                                                                            : (y1 > y0 ? y1 - y0 : y0 - y1), i;
-    for (i = 0; i <= n; i++)
-        cv_rect(x0 + (x1 - x0) * i / (n ? n : 1), y0 + (y1 - y0) * i / (n ? n : 1), 2, 2, c);
 }
 
 /* a slice's shape (blk_px) stretched over w columns from x, h times as tall, in colour c */

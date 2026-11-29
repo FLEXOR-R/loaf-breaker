@@ -714,7 +714,8 @@ without Bluetooth; the screen, the controls, the order of the work). Keep it cur
 
 
 `app/app.c` is the core (settings, patterns, MIDI, the render); it ends by including `app/ui/*.c` in order (common,
-fx, pads, keys, bta, global, ovl, seq, kick, perc, mixer, track, tutor, screen, demo, cdj, main): one unity build, so a page file sees what the
+fx, pads, keys, global, ovl, seq, kick, perc, mixer, track, tutor, screen, cdj, main; bta.c and demo.c, CHOPPAH's Bluetooth
+audio page and demo, removed 29 Nov 2026): one unity build, so a page file sees what the
 files before it define. `app/dsp/*.c` are separate `o2` units (brk, brk_fx, kick, perc, ovl, …).
 
 ## Hard rules

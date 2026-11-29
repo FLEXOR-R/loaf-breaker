@@ -48,7 +48,7 @@ different block size can call `app_render` in 256-frame pieces.
 | MIDI | `plat_midi_in`, `plat_midi_in_t24`, `plat_midi_send`, `plat_midi_ago` | USB-MIDI packets in (with their port and time stamp) and out; the time since the last one |
 | Storage | `plat_store_load`, `plat_store_save`, `plat_store_size`, `plat_store_head` | Numbered objects (`OBJ_*` in `app/app.h`) of at most 3,840 bytes: settings, patterns, steps, the KICK LAB… |
 | Status | `plat_cpu_pct`, `plat_battery` | The render's CPU share (SETUP's METER); the battery |
-| Bluetooth | `plat_ble_*`, `plat_bta_*` (13) | **Not to port**: LOAF BREAKER has no Bluetooth (FLEXOR's rule; `ble = false` in `app/fm1.toml`). Stub them or remove `app/ui/bta.c` |
+| Bluetooth | `plat_ble_*`, `plat_bta_*` (13) | **Not to port**: LOAF BREAKER has no Bluetooth (FLEXOR's rule; `ble = false` in `app/fm1.toml`). None is called (`app/ui/bta.c`, CHOPPAH's Bluetooth audio page, removed 29 Nov 2026) |
 
 So, without Bluetooth: **18 functions**.
 

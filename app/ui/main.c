@@ -456,7 +456,6 @@ static void reset_all(void)
     kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
     selk_clear();                        /* (0.9.49: no SEL layer) */
     kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
-    kx2.rsv[RK_RSV] = kx2.rsv[RK_RSV + 1u] = 0u;   /* (0.9.58: REC records, its key's function KILL BREAK) */
     memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
     kbrk_hold = 0u;
     kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
@@ -1184,12 +1183,11 @@ static void input(void)
                                           * 0.9.70, FLEXOR: when it has a function on BLACK, or a SEL function and SEL is
                                           * held or locked as it goes down, or on ARP's BLACK tabs to pick it; else it
                                           * records; decided as it goes down, kept until it is let go) */
-        static uint8_t rk_held, rk_key, rk_mod;
+        static uint8_t rk_held, rk_mod;
         if (btn >> B_REC & 1u) {
             if (!rk_held) {
                 rk_held = 1u;
-                rk_key = 0u;             /* (0.9.93, FLEXOR: no REC key among the black keys any more) */
-                rk_mod = (uint8_t)(!rk_key && rec_bk() && !sel_now);   /* (0.9.94: SEL locked, not held: REC still as
+                rk_mod = (uint8_t)(rec_bk() && !sel_now);   /* (0.9.94: SEL locked, not held: REC still as
                                           * SEL, so REC x2 there locks REC and frees SEL) */   /* (0.9.93: REC MODE BLACK KEYS, REC
                                           * as SEL; SEL + REC as ever: the clear, an effect back to its start) */
                 if (rk_mod && rm_lock) {
@@ -1209,10 +1207,7 @@ static void input(void)
                 }
                 rm_hold = rk_mod;
             }
-            if (rk_key) {
-                keys |= REC_KEY;
-                btn &= ~(1u << B_REC);
-            } else if (rk_mod)
+            if (rk_mod)
                 btn &= ~(1u << B_REC);   /* (it records no more: REC alone nothing, FLEXOR) */
         } else {
             if (rk_mod && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone, a click: two within 400 ms,
@@ -1226,7 +1221,7 @@ static void input(void)
                     app_say("REC", "LOCKED: PRESS TO FREE");
                 }
             }
-            rk_held = rk_key = rk_mod = rm_hold = 0u;
+            rk_held = rk_mod = rm_hold = 0u;
         }
         if (!rec_bk())
             rm_lock = 0u;
@@ -1253,7 +1248,7 @@ static void input(void)
     int k;
     if (keys != ui.keys || btn != ui.btn)
         ui.touched = 1u;                 /* (read here too between frames: app_input_only) */
-    if (ui.lobo_t || demo.on) {          /* RESET ALL's screen or the demo up: a press only ends it (app_frame) */
+    if (ui.lobo_t) {                     /* RESET ALL's screen up: a press only ends it (app_frame) */
         for (i = 0; i < 16u; i++)        /* (but what is let go is let go: no key loop or pad left on) */
             if (kup >> WK[i] & 1u)
                 brk_key((int)i, 0);
@@ -1379,11 +1374,8 @@ static void input(void)
         for (i = 0; i < 11u; i++)
             if (kdn >> BK[i] & 1u)
                 bk_pick(i);
-        if (kdn & REC_KEY)               /* (0.9.58: the REC key, the last) */
-            bk_pick(11u);
         for (i = 0; i < 11u; i++)
             kdn &= ~(1u << BK[i]);
-        kdn &= ~REC_KEY;
     }
     for (i = 0; i < 11u; i++)            /* (0.9.49, FLEXOR: a black key pressed with SEL held or locked: its SEL KEYS
                                           * function until it is let go, when it has one) */
@@ -1401,14 +1393,6 @@ static void input(void)
             else
                 bk_rec_dn &= (uint16_t)~(1u << i);
         }
-    if (kdn & REC_KEY) {                 /* (0.9.70, FLEXOR: the REC key's SEL function, as the black keys') */
-        if (btn & 1u << B_SEL)
-            ui.tap_combo = 1u;
-        if (btn & 1u << B_SEL && selb_fn(11u))
-            bk_sel_dn |= (uint16_t)(1u << 11);
-        else
-            bk_sel_dn &= (uint16_t)~(1u << 11);
-    }
     for (i = 0; i < BRK_NPADS; i++) {    /* black keys: the pads, held; the last one pressed has the screen (LOAF
                                           * BREAKER: on the keys the layout gives them, app.c bk_fn) */
         if (i <= PAD_ROLL32) {           /* LOAF BREAKER: the rolls, through their THRU (the break, the kick, both) */
@@ -1691,8 +1675,6 @@ static void input(void)
             bk_sel_dn &= (uint16_t)~(1u << i);
             bk_rec_dn &= (uint16_t)~(1u << i);
         }
-    if (!(keys & REC_KEY))               /* (0.9.70: the REC key too) */
-        bk_sel_dn &= (uint16_t)~(1u << 11);
     if (bdn & 1u << B_PLAY) {
         brk_status_t st;
         brk_status(&st);
@@ -2144,11 +2126,6 @@ static void leds(void)
         ctl_leds();
         return;
     }
-    if (demo.on) {                       /* the demo's own (demo.c) */
-        demo_leds(plat_ms());
-        after_intro = 1u;
-        return;
-    }
     if (intro_leds(plat_ms())) {         /* the start screen's own (screen.c) */
         after_intro = 1u;
         return;
@@ -2168,7 +2145,7 @@ static void leds(void)
                 ui.gpage == GP_FILL ? B_SEQ : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
     if (rec_bk() ? (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold) != 0u   /* (0.9.93: REC as SEL: lit held, blinking
                                           * locked) */
-        : rec_key_on() ? bkf_lit(rec_fn(), &st) != 0 : ui.rec != 0u)   /* (0.9.58: the REC key lit as its function) */
+        : ui.rec != 0u)
         b |= 1u << B_REC;
     if (set_dirty)
         b |= 1u << B_SAVE;
@@ -2941,7 +2918,6 @@ void app_ui_init(void)
     ui.last_step = ui.last_slice = -2;
     ui.intro = 1u;                       /* the start screen first */
     ui.intro_t0 = plat_ms();
-    ui.idle_t = ui.intro_t0;
     ui.intro_drawn = 0u;
     ui.touched = 0u;
     ui.pad_focus = ui.key_focus = -1;
@@ -3012,31 +2988,6 @@ void app_frame(void)
         ui.intro_drawn = 0u;
         ui.redraw = RG_ALL;
     }
-    if (ui.touched)                      /* (the time itself: "now | 1" was a millisecond ahead half the time, and
-                                          * now - idle_t then wrapped round to the demo at once) */
-        ui.idle_t = now;
-    if (demo.on) {                       /* the demo: until anything is touched (that touch does nothing else) */
-        if (ui.touched) {
-            ui.touched = 0u;
-            demo_end();
-        } else {
-            leds();
-            ch_bta_poll(now);
-            demo_frame(now);
-            return;
-        }
-    }
-#if CH_DEMO
-    else if (!ui.intro && !ui.lobo_t &&
-             (int32_t)(now - ui.idle_t) > (int32_t)(playing_now() ? DEMO_IDLE_PLAY_MS : DEMO_IDLE_MS)) {
-        slices_let_go(ui.keys);
-        ui.help = 0u;
-        demo_start(now);
-        leds();
-        demo_frame(now);
-        return;
-    }
-#endif
     leds();
     if (ui.intro) {                      /* any key or button opens the slicer (PLAY also starts the break) */
         if (ui.touched || now - ui.intro_t0 > 16u * INTRO_STEP + INTRO_HOLD)
@@ -3175,7 +3126,6 @@ void app_frame(void)
         }
     }
     ui.touched = 0u;
-    ch_bta_poll(now);
     brk_status(&st);
     b = brk_get_break();
     {                                    /* LOAF BREAKER: AUTO SAVE. A change waits a minute, then is saved once PLAY
@@ -4368,7 +4318,6 @@ int app_sysex(const uint8_t *p, uint32_t n)
     z = p[3] >> 4 & 7u;
     if (z == 2u && cmd <= 6u) {          /* (0.9.45: the drum kit, IMPORT) */
         lcd_sync();
-        ui.idle_t = plat_ms();
         ui.redraw |= RG_ALL;
         len = unpack7(p + 4, n - 4u > 700u ? 700u : n - 4u, u);
         return kit_sysex(cmd, u, len);
@@ -4393,8 +4342,6 @@ int app_sysex(const uint8_t *p, uint32_t n)
         ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
                               (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
                                                           (e[0] == 2u && len >= 6u && e[5]))));
-        if (ed_turned)
-            ui.idle_t = plat_ms();
         if (cmd <= 10u)
             return ed_sysex(cmd, e, len) || 1;
         if (cmd == 13u)                  /* (the rest: pages, tracks, the patterns, RGB, transport) */
@@ -4410,7 +4357,6 @@ int app_sysex(const uint8_t *p, uint32_t n)
         return 1;
     }
     lcd_sync();
-    ui.idle_t = plat_ms();
     ui.redraw |= RG_ALL;                 /* (the canvas taken: the screen drawn again) */
     len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, u);
     if (cmd == 1u || cmd == 5u) {        /* INFO, READ: any time */
@@ -4545,8 +4491,6 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             set.bkeys.bk[2u + j] = L[j];
         set.bkeys.bk[1] = BKP_CUSTOM;
         memset(kx2.selk, 0, sizeof kx2.selk);
-        kx2.selrec = 0u;
-        kx2.rsv[RK_RSV] = kx2.rsv[RK_RSV + 1u] = 0u;
         return 1;
     }
     if (!strcmp(cmd, "layout_0953")) {   /* layout_0953: the black keys as FLEXOR LAYOUT was 0.9.53-0.9.57 (R8 R16 R32 VNL
@@ -4707,10 +4651,6 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         return 1;
     }
-    if (!strcmp(cmd, "bta_sim")) {       /* bta_sim: a pretend Bluetooth audio (the host has no radio) for the page */
-        bta_sim_on = 1u;
-        return 1;
-    }
     if (!strcmp(cmd, "expect_bpm")) {    /* expect_bpm LO HI (whole BPM): the tempo the engine plays at */
         int32_t x100 = (int32_t)(brk_get_tempo() * 100.0f + 0.5f), bad = x100 < atoi(a) * 100 || x100 > atoi(b) * 100;
         host_fails += bad ? 1 : 0;
@@ -4747,7 +4687,7 @@ int app_expect(const char *what, int *got)
     v[15] = ovl_last;
     v[16] = set.ovl_latch;
     v[17] = (int)(set.pads.roll_pitch * 10.0f + (set.pads.roll_pitch < 0.0f ? -0.5f : 0.5f));
-    v[18] = demo.on;
+    v[18] = 0;                           /* (CHOPPAH's demo: none) */
     v[19] = ui.fx_page;
     v[20] = mbc_at(fx_foc())->solo;
     v[21] = (int)(brk_mb_thr_db(mbc_at(fx_foc())->thr[MB_LOW]) - 0.5f);   /* whole dB */
@@ -4918,8 +4858,8 @@ int app_expect(const char *what, int *got)
     v[177] = kbrk_hold;                  /* (0.9.58: KILL BREAK out, its MODE, the break's level now, %) */
     v[178] = (int)kb_mode();
     v[179] = (int)(kbrk_g * 100.0f + 0.5f);   /* (KILL BREAK's gain on the break, %) */
-    v[180] = (int)rec_key_on();          /* (0.9.58: REC as a black key, its function; REC recording) */
-    v[181] = (int)rec_fn();
+    v[180] = 0;                          /* (0.9.58-0.9.92: REC as a black key) */
+    v[181] = 0;                          /* (the REC key's function, gone in 0.9.93) */
     v[182] = ui.rec;
     {                                    /* (0.9.63: SEL WHITE's TRACK waiting, + 1; the break's step; the track) */
         brk_status_t bs;
