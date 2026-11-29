@@ -380,7 +380,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   "un roll 3/16 assigné à un step"): brk_step_t.rsv[0] BRK_SROLL_* (OFF 1/4 3/16 1/8 3/32 1/8T 1/16 1/16T 1/32 1/64),
   brk.c `sr_slice` / `sr_len` / `sr_left` (step_len() x the rate's 16ths; on through a REST: on_step's `sr_keep`; any
   other step, a key, a stop, VINYL end it), app.c `sroll_of` / `sroll_set` (steps.b[pi][168..183] a nibble a step, 166-167
-  'R' 'L'), seq.c SROLL_NAME / the picture's ticks; engine test test_step_roll. Image 576,868 B (~4.7 KB left).
+  'R' 'L'), seq.c SROLL_NAME, a white dot on a step with one (FLEXOR: "un petit point visible ... pour vérifier, passer
+  dessus": the outline on it, step_say names its rate; K3 too); engine test test_step_roll. Image 576,868 B (~4.7 KB left).
 - The drop at the loop's end (29 Nov 2026, FLEXOR: "le moment où il s'active c'est toujours à la fin d'un break, jamais
   au milieu, donc après le 16ème pas"): app.c `loop_len16` (32 16ths, BREAK TIME HALF 64); the render's `lpos` / `lend`
   (the drums' idx, from the pattern's start, as the break's step): build_wait starts a build only on the bar where

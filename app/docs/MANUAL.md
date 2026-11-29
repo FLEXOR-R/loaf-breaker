@@ -602,7 +602,9 @@ just pressed and K2 / K3 change the step it wrote (the outline has moved on).
 
 A step's **ROLL** (OFF, 1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64) plays its slice again at that rate, on
 through the RESTs after it, until the next step that hits: a slice with ROLL 3/16 and seven RESTs hits on steps 1, 4
-and 7; with 1/32 it doubles inside its own step. Each repeat is drawn as a white tick over the steps. While the break plays, the
+and 7; with 1/32 it doubles inside its own step. A step with a ROLL shows a white dot; move the outline onto it
+(ALGORITHM or K1) to see its rate, in the header and on K3. CLEAR (K4, five times right) clears the steps and their
+rolls. While the break plays, the
 keys play the slices as on HOME and black key 11 is its own function again (stop to write).
 
 ![SEQ › STEP: the break's 32 steps, the next one outlined](img/screen-stepbrk.png "SEQ › STEP")

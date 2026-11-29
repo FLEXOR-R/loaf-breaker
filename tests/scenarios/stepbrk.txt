@@ -79,6 +79,16 @@ wait 60
 tapkey w5
 wait 200
 shot stepbrk_roll.png
+# a dot on a step with a ROLL; the outline on it: its rate in the header and on K3 (FLEXOR: "pour vérifier, passer dessus")
+turn K1 -6 10
+wait 200
+expect recstep 0
+shot stepbrk_rollhere.png
+# CLEAR five right: the steps and the rolls, all of it
+turn K4 5 30
+wait 200
+expect sroll0 0
+expect bs4 33825
 # SELECT on: BAR again (round); left from BAR: STEP
 turn SELECT 1 10
 wait 200

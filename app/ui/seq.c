@@ -341,15 +341,13 @@ static void rec_move(int32_t d)
  * Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
 static const char *const SROLL_NAME[BRK_SROLL_N] = {"OFF", "1/4", "3/16", "1/8", "3/32", "1/8T", "1/16", "1/16T",
                                                      "1/32", "1/64"};
-static const uint8_t SROLL_96[BRK_SROLL_N] = {0u, 96u, 72u, 48u, 36u, 32u, 24u, 16u, 12u, 6u};   /* (in 96ths of a
-                                          * 16th... of a bar's 16th x 24: the picture's ticks) */
 static int8_t step_hk = -1;              /* (the white key that wrote last, while held: its step) */
 static uint8_t step_hs;
 static int step_entry(void) { return ui.page == PG_SEQ && ui.seqv == SV_STEP && !playing_now(); }
 #define UNDO_STEP 12u
 static void step_say(const char *what)
 {
-    char t[24], u[4];
+    char t[40], u[4];
     uint32_t n = pat_len();
     t[0] = 0;
     text_cat(t, "STEP ");
@@ -357,6 +355,10 @@ static void step_say(const char *what)
     text_cat(t, " / ");
     int_text((int32_t)n, u);
     text_cat(t, u);
+    if (!playing_now() && sroll_of(set.pattern, rec_step % n)) {   /* (on a step with a ROLL: its rate) */
+        text_cat(t, "  ROLL ");
+        text_cat(t, SROLL_NAME[sroll_of(set.pattern, rec_step % n)]);
+    }
     app_say(what, playing_now() ? "STOP TO WRITE" : t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1332,21 +1334,14 @@ static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the 
                 cv_rect(x + w - 1, y, 2, ch, C_WHITE);
             }
         }
-        for (i = 0; i < 16u; i++) {      /* (the ROLLs over the cells: a tick at each hit, through the RESTs after) */
-            uint32_t k = h * 16u + i, v = p->st[k][0], r = k < n ? sroll_of(set.pattern, k) : 0u;
-            int32_t x = sv_x(i);
+        for (i = 0; i < 16u; i++) {      /* (a step with a ROLL: a dot at its foot; its rate: the outline on it, K3,
+                                          * FLEXOR: "un petit point visible ... pour vérifier, passer dessus") */
+            uint32_t k = h * 16u + i;
             int now = st->playing && st->step == (int32_t)k;
-            if (v >= 2u && r) {
-                uint32_t q = SROLL_96[r], at, e = k + 1u;
-                while (e < n && !p->st[e][0])
-                    e++;
-                for (at = q; at < (e - k) * 24u; at += q) {
-                    uint32_t ks = k + at / 24u, col = ks % 16u;
-                    if (ks / 16u != h)
-                        break;
-                    cv_rect(sv_x(col) + (int32_t)((at % 24u) * (uint32_t)sv_w(col) / 24u), y + 13, 2, 18, C_WHITE);
-                }
-                cv_text(x + 1, y + ch - 9, &FONT_T, SROLL_NAME[r], now ? C_BLACK : C_AMB);
+            if (k < n && p->st[k][0] >= 2u && sroll_of(set.pattern, k)) {
+                int32_t x = sv_x(i) + (sv_w(i) - 6) / 2;
+                cv_rect(x - 1, y + ch - 10, 8, 8, now ? C_WHITE : C_BLACK);
+                cv_rect(x, y + ch - 9, 6, 6, now ? C_BLACK : C_WHITE);
             }
         }
     }
