@@ -323,7 +323,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the turn moves `drop_kpick` (+ 1; from it, else from drop_kick_back, else the kick playing) and says AT THE DROP KICK n
   (`drop_kpick_say`); the build's header every 250 ms names the last turned of the break and the kick (`drop_last`: 1
   break_ask held, 2 the kick); at the drop (drop_n) after the BUILD KICK's return and track_dropped: kick_mem_go(it);
-  stopped before: at once; it starts from, and wins over, DROP's K3 AFTER DROP KICK. Probe dkpick; scenario dropkpick.
+  stopped before: at once; it starts from, and wins over, DROP's K3 AFTER DROP KICK. The drop's kick in ahead (FLEXOR: "le premier kick du
+  drop, ce sera quand même le kick du build ... gagner un peu d'avance"): main.c `drop_kick_target` (the pick, AFTER DROP
+  KICK, or the one from before) put in at `gap_live` or the build's last 16th (build_last_bar, bar16 15), `drop_kearly`;
+  the drop then changes nothing more but a track item's kick and a later pick. Probes dkpick dkat (the kick as the drop
+  came); scenario dropkpick.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

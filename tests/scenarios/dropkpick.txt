@@ -3,7 +3,9 @@
 # l'assignation ... c'est la dernière chose de ces deux choses-là qui a été changée en dernier qui s'affichera en haut"):
 # a kick turned (SEL + PRESETS) while a build runs waits for the drop: the header says AT THE DROP and the kick, the
 # kick playing goes on, and at the drop the kick picked comes in (over the build's own BUILD KICK and the one before).
-# The header names the last turned of the break and the kick.
+# The header names the last turned of the break and the kick. The drop's kick goes in ahead (FLEXOR: "le premier kick du
+# drop, ce sera quand même le kick du build ... gagner un peu d'avance"), in the GAP or the build's last 16th: dkat, the
+# kick as the drop came, is already it.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropkpick.txt app/build/scenarios
 wait 4200
 expect kslot 3
@@ -34,6 +36,7 @@ shot dropkpick_kick2.png
 wait 4000
 expect building 0
 expect kslot 6
+expect dkat 7
 expect dkpick 0
 tap PLAY
 wait 300
@@ -65,6 +68,7 @@ expect dkpick 8
 wait 6500
 expect building 0
 expect kslot 7
+expect dkat 8
 tap PLAY
 wait 300
 # DROP's K3 AFTER DROP KICK (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop"): KICK 3 at the drop; a kick
@@ -86,6 +90,7 @@ release SEL
 wait 7000
 expect building 0
 expect kslot 2
+expect dkat 3
 press SEL
 tap ENV
 release SEL
@@ -99,4 +104,5 @@ expect dkpick 4
 wait 6500
 expect building 0
 expect kslot 3
+expect dkat 4
 tap PLAY

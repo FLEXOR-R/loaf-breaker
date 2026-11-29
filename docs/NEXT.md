@@ -7,3 +7,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A kick for the drop**: a kick turned while a drop builds (SEL + PRESETS, or PRESETS on the KICK menu) waits for
   the drop, AT THE DROP and its number in the header, and comes in at the drop, in place of the drop's AFTER DROP KICK,
   its BUILD KICK and the kick from before. The header shows the last of the break and the kick you turned.
+  The drop's kick now goes in just ahead of the drop (in the GAP, or the build's last 16th), so the drop's very first
+  kick is it, not the build's.
