@@ -132,6 +132,7 @@ static void reset_do(uint32_t w)
         set.drop_brk = 0u;
         set.drop_crash = 100u;
         set.drop_kick = 0u;
+        set.drop_accel = 0u;             /* (AFTER DROP KICK SAME; TEMPO RISE's byte) */
     } else if (w == RST_BUILD) {
         set.drop_style = DS_SNARE;
         set.drop_sweep = 0u;
@@ -441,6 +442,13 @@ static uint8_t b_stut;                   /* (0.9.26, FLEXOR: this build's STUTTE
                                           * rolled over the BUILD's style; kept in the item's break byte, a DROP's unused:
                                           * bit 0; bits 1-2 its K4, what the GAP keeps, b_gapm) */
 static const char *const GAPM_NAME[4] = {"NOTHING", "BREAK", "DRUMS", "ECHOES"};
+#define AKICK_TAG 0xA0u                  /* (DROP's K3 AFTER DROP KICK in set.drop_accel, TEMPO RISE's byte: the tag | 0..20) */
+static uint32_t drop_akick(void)         /* (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop": the kick the drop
+                                          * brings in, 0 SAME, n KICK n) */
+{
+    uint32_t v = set.drop_accel;
+    return (v & 0xE0u) == AKICK_TAG && (v & 0x1Fu) <= KICK_MEMS ? v & 0x1Fu : 0u;
+}
 static void drop_kick_text(char *t)      /* (DROP's PRESETS: SAME, KICK n) */
 {
     if (!set.drop_kick || set.drop_kick > KICK_MEMS)
@@ -1348,6 +1356,13 @@ static void track_value(int i, char *t)
                 t[0] = 'P';
                 int_text(set.drop_after, t + 1);
             }
+        } else if (i == 2) {             /* (29 Nov 2026, FLEXOR: K3 AFTER DROP KICK) */
+            if (!drop_akick())
+                text_cat(t, "SAME");
+            else {
+                text_cat(t, "KICK ");
+                int_text((int32_t)drop_akick(), t + 5);
+            }
         } else if (i == 3) {             /* (29 Nov 2026, FLEXOR: AFTER DROP BREAK on K4; K3's CRASH on PRESETS) */
             if (set.drop_brk == DBRK_NEXT)
                 text_cat(t, "NEXT");
@@ -1401,7 +1416,7 @@ static void track_value(int i, char *t)
 static void track_say(int i)             /* the knob turned, on the strip */
 {
     static const char *const N[NTPART][4] = {{"KICK", "PUT", "LOOPS", "BREAK"}, {"PLAY", "FROM ITEM", "AT THE END", ""},
-                                        {"BUILD", "AFTER DROP PATTERN", "", "AFTER DROP BREAK"}, {"", "", "", ""},
+                                        {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"}, {"", "", "", ""},
                                         {"BUILD STYLE", "SWEEP", "RISER", "GAP"}, {"RESET", "RESET", "RESET", "RESET"},
                                         {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"}};
     char t[20];
@@ -1518,8 +1533,8 @@ static void track_turn(int i, int32_t d)
             int32_t p = set.drop_brk == DBRK_NEXT ? 1 : set.drop_brk && set.drop_brk <= n_breaks ? set.drop_brk + 1 : 0;
             p = clamp(p + dir, 0, (int32_t)n_breaks + 1);
             set.drop_brk = (uint8_t)(p == 1 ? (int32_t)DBRK_NEXT : p > 1 ? p - 1 : 0);
-        } else
-            return;                      /* (K3: nothing) */
+        } else                           /* (K3 AFTER DROP KICK: SAME, KICK 1-20) */
+            set.drop_accel = (uint8_t)(AKICK_TAG | (uint32_t)clamp((int32_t)drop_akick() + dir, 0, (int32_t)KICK_MEMS));
         changed();
     } else if (ui.tpage == 1u) {
         if (i == 0) {
@@ -1937,7 +1952,7 @@ static void track_picture(int32_t top)
         return;
     }
     if (ui.tpage == 2u) {
-        static const char *const N[4] = {"BUILD", "AFTER DROP PATTERN", "", "AFTER DROP BREAK"};
+        static const char *const N[4] = {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"};
         for (i = 0; i < 4u; i++) {
             int32_t y = 6 + (int32_t)i * 34;
             cv_text(10, y, &FONT_XS, N[i], C_GRAY);

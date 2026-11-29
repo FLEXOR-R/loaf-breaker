@@ -395,7 +395,8 @@ static int kick_pick_at_drop(int32_t d)
     uint32_t k;
     if (!build_on() || !playing_now())
         return 0;
-    k = drop_kpick ? drop_kpick - 1u : drop_kick_back ? drop_kick_back - 1u : set.kslot % KICK_MEMS;   /* (from yours,
+    k = drop_kpick ? drop_kpick - 1u : drop_akick() ? drop_akick() - 1u : drop_kick_back ? drop_kick_back - 1u :
+        set.kslot % KICK_MEMS;   /* (from yours,
                                           * the build's own kick playing or not) */
     drop_kpick = (uint8_t)((k + (d > 0 ? 1u : KICK_MEMS - 1u)) % KICK_MEMS + 1u);
     drop_last = 2u;
@@ -2655,7 +2656,7 @@ static const char *knob_name(int i)
                                               {"EFFECT", "ON / OFF", "", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
                                           * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
                                               {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
-    static const char *const KN_TRK[6][4] = {{"TRACK", "FROM", "END", ""}, {"BUILD", "AFTER PAT", "", "AFTER BRK"},
+    static const char *const KN_TRK[6][4] = {{"TRACK", "FROM", "END", ""}, {"BUILD", "AFTER PAT", "AFTER KICK", "AFTER BRK"},
                                              {"STYLE", "SWEEP", "RISER", "GAP"}, {"", "RESET", "", "WHAT"},
                                              {"BREAK", "ROLL FROM", "GAP KEEPS", ""},   /* (0.9.58: K3 GAP KEEPS) */
                                              {"DROP", "BUILD", "STYLE", "AFTER PAT"}};   /* (0.9.58: DROPS) */   /* (0.9.50: SONG › BREAK) */
@@ -3036,11 +3037,13 @@ void app_frame(void)
             }
             ui.drop_pat = 0xFFu;
         }
-        if (drop_kick_back) {            /* (LOAF BREAKER: the kick from before the build back; the pattern dropped
+        if (drop_akick() && drop_akick() - 1u != set.kslot % KICK_MEMS)   /* (29 Nov 2026, FLEXOR: DROP's K3 AFTER
+                                          * DROP KICK: its kick in, not the one from before the build) */
+            kick_mem_go(drop_akick() - 1u);
+        else if (drop_kick_back)         /* (LOAF BREAKER: the kick from before the build back; the pattern dropped
                                           * into's own, a track's, after it) */
             kick_mem_go(drop_kick_back - 1u);
-            drop_kick_back = 0u;
-        }
+        drop_kick_back = 0u;
         drop_kick_want = 0u;
         track_dropped();                 /* (a track: on from there) */
         if (drop_kpick) {                /* (29 Nov 2026: the kick picked in the build, over the build's own, the one

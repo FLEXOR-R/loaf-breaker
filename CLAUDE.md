@@ -323,7 +323,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the turn moves `drop_kpick` (+ 1; from it, else from drop_kick_back, else the kick playing) and says AT THE DROP KICK n
   (`drop_kpick_say`); the build's header every 250 ms names the last turned of the break and the kick (`drop_last`: 1
   break_ask held, 2 the kick); at the drop (drop_n) after the BUILD KICK's return and track_dropped: kick_mem_go(it);
-  stopped before: at once. Probe dkpick; scenario dropkpick.
+  stopped before: at once; it starts from, and wins over, DROP's K3 AFTER DROP KICK. Probe dkpick; scenario dropkpick.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
@@ -341,10 +341,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   scenarios' SELECT counts from the opening one more (P), the drums' ALGORITHM counts one more (PRESET).
 - SONG › DROP and BUILD (29 Nov 2026, FLEXOR: "supprime le tempo rise dans ENV > Build, remplace le par Build kick et a
   la place du build kick tu met le crash, et a la place du crash tu mets drop break ... after drop patern ... after drop
-  break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 nothing, K4 AFTER DROP BREAK
+  break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 AFTER DROP KICK (FLEXOR: "met after drop kick
+  sur k3 dans drop"; track.c `drop_akick`, set.drop_accel's byte AKICK_TAG 0xA0 | 0 SAME .. 20, untagged SAME; at the
+  drop in place of the BUILD KICK's return, before track_dropped; RESET DROP SAME), K4 AFTER DROP BREAK
   (set.drop_brk), PRESETS CRASH (set.drop_crash, main.c's EN_PRESET); BUILD (tpage 4) PRESETS BUILD KICK
-  (set.drop_kick); TEMPO RISE gone (main.c's ramp block removed; set.drop_accel still in dm_put's bytes, read by
-  nothing). The foot AFTER PAT / AFTER BRK (KN_TRK), DROP BANK's K4 AFTER PAT. Probe dkick; scenarios dropkick, dropnext,
+  (set.drop_kick); TEMPO RISE gone (main.c's ramp block removed; its byte AFTER DROP KICK's, in dm_put's m[9]). The foot AFTER PAT / AFTER BRK (KN_TRK), DROP BANK's K4 AFTER PAT. Probe dkick; scenarios dropkick, dropnext,
   loaftest.
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",

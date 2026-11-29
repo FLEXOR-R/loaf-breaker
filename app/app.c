@@ -185,7 +185,9 @@ typedef struct {
     int8_t ksmem[KMEM_A][KS_N];          /* each kick memory's, as set.kmem */
     uint8_t kbass[4];                    /* LOAF BREAKER TEST: the kick's BASS part: GLIDE, REV BASS, its START, its
                                           * CURVE (0..100 each) */
-    uint8_t drop_accel;                  /* (TEST) BUILD's tempo rise to the drop: 0 .. 30 % */
+    uint8_t drop_accel;                  /* (TEST) BUILD's tempo rise to the drop: 0 .. 30 %; since 29 Nov 2026 (TEMPO RISE
+                                          * gone) DROP's K3 AFTER DROP KICK, AKICK_TAG | 0 SAME .. 20 KICK 20 (track.c
+                                          * drop_akick; an older byte, untagged: SAME) */
     uint8_t crt;                         /* GLO MORE K3 EFFECTS: the screen's effect, SFX_* (0 off, 1 CRT: an older
                                           * save's ON) */
     uint8_t scrfx;                       /* (appended: GLO MORE K1, the effect's AMOUNT, 0..100; an older save: 50) */

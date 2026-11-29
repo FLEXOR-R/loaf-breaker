@@ -66,3 +66,37 @@ wait 6500
 expect building 0
 expect kslot 7
 tap PLAY
+wait 300
+# DROP's K3 AFTER DROP KICK (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop"): KICK 3 at the drop; a kick
+# turned in the build (from it: KICK 4) wins over it
+tap ENV
+wait 200
+turn SELECT 2 10
+wait 300
+turn K3 3 10
+wait 200
+shot dropkpick_page.png
+tap HOME
+wait 200
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 7000
+expect building 0
+expect kslot 2
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+press SEL
+turn PRESET 1 10
+release SEL
+wait 200
+expect dkpick 4
+wait 6500
+expect building 0
+expect kslot 3
+tap PLAY

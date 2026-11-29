@@ -398,7 +398,8 @@ ENV** while a track plays drops into its next pattern and the track goes on from
 - **K1 BUILD**: NONE (the bar playing ends in the drop), 1, 2, 4 or 8 bars.
 - **K2 AFTER DROP PATTERN**: the pattern a SEL + ENV drop brings in: NEXT, SAME (the pattern playing again from its
   start), or P1–P64.
-- **K3**: nothing.
+- **K3 AFTER DROP KICK**: the kick the drop brings in: SAME (the kick from before the build, as ever), or KICK 1–20. A
+  kick turned while the build runs (SEL + PRESETS) wins over it.
 - **K4 AFTER DROP BREAK**: the break it brings in: SAME, **NEXT** (the break after the one playing, round, so each drop
   brings in a new one), or any break, the firmware's and yours.
 - **PRESETS: CRASH**: the crash's level.
