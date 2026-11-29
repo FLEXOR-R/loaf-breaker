@@ -13,4 +13,10 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   through the bar's last 16th: the new one is prepared around the bit still playing, and the silence before the bar is
   only a few hundredths of a second (the whole last 16th before).
 - **What each slice is**: HOME's SLICES view now marks each slice K (kick), S (snare), H (hat) or P (other hit), top
-  left, in a band of its colour (the sequencer's: kick red, snare amber, hat cyan, other violet), as CHOPPAH does.
+  left, as CHOPPAH does.
+- **SEQ › STEP: write the break step by step**: the sequencer's last view (SELECT, after GROOVE). Break stopped, each
+  white key plays its slice and writes it on the outlined step, then moves on; **black key 11 is a REST** there (the
+  step silent). ALGORITHM or K1 the step, K2 its slice, K3 its pitch, K4 five times right clears it all back to the
+  loop. Playing, the keys play as on HOME.
+- **Lighter firmware**: the code of features gone long ago (REC as a black key, CHOPPAH's Bluetooth audio page and its
+  demo) taken out.

@@ -367,6 +367,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   (set.drop_brk), PRESETS CRASH (set.drop_crash, main.c's EN_PRESET); BUILD (tpage 4) PRESETS BUILD KICK
   (set.drop_kick); TEMPO RISE gone (main.c's ramp block removed; its byte AFTER DROP KICK's, in dm_put's m[9]). The foot AFTER PAT / AFTER BRK (KN_TRK), DROP BANK's K4 AFTER PAT. Probe dkick; scenarios dropkick, dropnext,
   loaftest.
+- SEQ › STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une
+  séquence de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une
+  fonction REST uniquement dans ce mode"): SELECT's last view, after GROOVE (GROOVE's SELECT right goes there, its
+  right round to BAR): common.c `SV_STEP` 3 (ui.seqv; slices_page true there), seq.c `step_entry` (STEP and stopped),
+  `step_write` (st[k][0] at `rec_step`, REC's stopped step entry's cursor, then the next; undo UNDO_STEP), `step_value` /
+  `step_turn` (K1 STEP, K2 SLICE REST / LOOP / 1-16, K3 PITCH, K4 CLEAR five detents right: every step 1, the loop),
+  `sv_step_picture`; main.c: the white keys write while step_entry(), BK[10] a REST (stripped from kdn, lit), ALGORITHM
+  the step. Probes seqv (the old reckey's place) recstep (recfn's) bs4; scenario stepbrk. Image 575,304 B.
+- Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
+  rec_fn, REC_KEY; kx2.selrec and rsv[50..51] stay in the layout, unread), ui/bta.c and ui/demo.c, screen.c mark / title,
+  pads.c fx_ring / fx_line (-248 B). The compiler already drops unreferenced statics: what saves flash is code still
+  reachable; a coverage build of the host over every scenario (gcov) lists what never runs (most of it the SysEx paths
+  the page tests drive, the first start's question, RESET ALL).
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

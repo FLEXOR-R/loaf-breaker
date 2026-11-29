@@ -1,0 +1,62 @@
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une
+# séquence de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une
+# fonction REST uniquement dans ce mode"): SEQ's STEP, after GROOVE. Stopped: a white key writes its slice on the step
+# and goes to the next, black key 11 (b10) a REST; K1 / ALGORITHM the step; K4 CLEAR five detents right. Playing: the
+# keys play the slices, nothing written. bs4: steps 1-4, 5 bits each (0 REST, 1 LOOP, 2 + the slice).
+#   app/build/host/loaf-breaker_host tests/scenarios/stepbrk.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+turn SELECT -3 10
+wait 200
+expect seqv 3
+expect recstep 0
+shot stepbrk_empty.png
+# 3, 1, REST, 6 on steps 1-4 (slices + 1: 4 2 0 7)
+tapkey w2
+wait 100
+tapkey w0
+wait 100
+key b10 down
+wait 100
+key b10 up
+wait 100
+tapkey w5
+wait 100
+expect recstep 4
+expect bs4 229444
+# 13 and 2 further on, then back to step 2 (K1) and 4 there (5)
+tapkey w12
+wait 100
+tapkey w1
+wait 100
+turn K1 -5 10
+wait 200
+expect recstep 1
+tapkey w3
+wait 100
+expect bs4 229540
+expect recstep 2
+shot stepbrk.png
+# playing: the keys play, nothing written; b10 its own function
+tap PLAY
+wait 600
+tapkey w9
+wait 200
+expect recstep 2
+expect bs4 229540
+shot stepbrk_play.png
+tap PLAY
+wait 300
+# CLEAR: five detents right, the loop again
+turn K4 5 30
+wait 200
+expect bs4 33825
+expect recstep 0
+# SELECT on: BAR again (round); left from BAR: STEP
+turn SELECT 1 10
+wait 200
+expect seqv 1
+turn SELECT -1 10
+wait 200
+expect seqv 3

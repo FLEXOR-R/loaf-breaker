@@ -912,9 +912,10 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     if (k == EN_SELECT && ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* (SETTINGS: on round to FULL, back to
                                       * DRUMS) */
         ui.page = PG_SEQ;
-        if (d > 0)                       /* (29 Nov 2026, a TEST: on round to BAR) */
-            sv_set(SV_BAR);
-        else
+        if (d > 0) {                     /* (29 Nov 2026, FLEXOR: on to STEP, the last) */
+            sv_set(SV_STEP);
+            step_say("STEP");
+        } else
             seq_view_set(1u);
         page_say();
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
@@ -1030,7 +1031,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         else if (ui.page == PG_KICK) {    /* LOAF BREAKER: the KICK menu: the next part of its section */
             kick_sect_step(d);
             ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (ui.page == PG_SEQ) {   /* SEQ: the lane its keys edit */
+        } else if (ui.page == PG_SEQ && ui.seqv == SV_STEP)   /* (STEP: the step written next) */
+            step_turn(0, d);
+        else if (ui.page == PG_SEQ) {   /* SEQ: the lane its keys edit */
             ui.seq_manual = 1u;      /* (LOAF BREAKER: picked: not following the bar playing, until stopped) */
             seq_lane_step(d);        /* (0.9.31, FLEXOR: every lane, top to bottom, round) */
             page_say();
@@ -1312,7 +1315,7 @@ static void input(void)
                 sfx_toggle(i + 1u, -1);
             continue;
         }
-        if (ui.page == PG_SEQ && !SEQ_BRK && LB_SEQ_KEYS) {   /* the SEQ page: a break step to edit, or a drum lane's steps (LOAF
+        if (ui.page == PG_SEQ && !SEQ_BRK && LB_SEQ_KEYS && ui.seqv != SV_STEP) {   /* the SEQ page: a break step to edit, or a drum lane's steps (LOAF
                                           * BREAKER, 0.234: on its BREAK entry, the slices) */
             if (btn & 1u << B_SEQ) {     /* LOAF BREAKER: SEQ held + white key 1..4: the bar shown copied there */
                 if (kdn >> WK[i] & 1u) {
@@ -1350,7 +1353,9 @@ static void input(void)
             continue;
         }
         if (kdn >> WK[i] & 1u) {
-            if (ui.rec)
+            if (step_entry() && i < n_slices())
+                step_write(i + 2u);      /* (29 Nov 2026: SEQ's STEP, stopped: on the step, then the next) */
+            else if (ui.rec)
                 rec_slice(i);            /* REC: into the pattern too (stopped: step by step, LOAF BREAKER) */
             brk_key((int)i, 1);
             ui.key_focus = (int8_t)i;    /* the engine loops the key pressed last */
@@ -1368,6 +1373,11 @@ static void input(void)
                     ui.key_focus = (int8_t)i;
                     ui.key_since = now;
                 }
+    }
+    if (kdn >> BK[10] & 1u && step_entry()) {   /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a
+                                          * REST, nothing else) */
+        step_write(0u);
+        kdn &= ~(1u << BK[10]);
     }
     if (ui.page == PG_OVL && ((ui.opage >= 1u && ui.opage <= 2u) || ui.opage == 7u)) {   /* (0.9.93: REC BLK too) LOAF BREAKER: ARP › BLACK KEYS (0.9.49: and SEL KEYS): a black key
                                           * picks itself (what was held lets go as ever; nothing new starts) */
@@ -2175,6 +2185,8 @@ static void leds(void)
                                           * function, mid; 0.9.93 REC's alike) */
             mk |= 1u << BK[i];
     }
+    if (step_entry())                    /* (SEQ's STEP, stopped: key 11 the REST, lit) */
+        k |= 1u << BK[10];
     if (sel) {                           /* (0.9.57: the buttons with a SEL combination, mid) */
         mb |= 1u << B_EDIT | 1u << B_SEQ | 1u << B_ENV | 1u << B_ARP | 1u << B_REC | 1u << B_SAVE;
     }
@@ -2469,16 +2481,18 @@ static void draw_tabs(void)
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[6] = "P";                /* LOAF BREAKER: the pattern, then SELECT's views (0.9.31, FLEXOR: FULL, DRUMS,
                                           * SETTINGS); the lane the keys edit in the header */
-        uint32_t v = ui.page == PG_GLOBAL ? 4u : ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : brk_view() ? 2u : 3u;
+        uint32_t v = ui.page == PG_GLOBAL ? 4u : ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 5u
+                     : brk_view() ? 2u : 3u;
         int_text((int32_t)pat_cur() + 1, pn + 1);
         if (pat_next >= 0)
             text_cat(pn, ">");
-        x = tab_pad(x, pn, 0, 3, 2);
-        x = tab_pad(x, "BAR", v == 0u, 3, 2);   /* (29 Nov 2026, a TEST: BAR, LANE before the grid's two) */
-        x = tab_pad(x, "LANE", v == 1u, 3, 2);
-        x = tab_pad(x, "FULL", v == 2u, 3, 2);
-        x = tab_pad(x, "DRUMS", v == 3u, 3, 2);
-        tab_pad(x, "GROOVE", v == 4u, 3, 2);
+        x = tab_pad(x, pn, 0, 2, 2);
+        x = tab_pad(x, "BAR", v == 0u, 2, 2);   /* (29 Nov 2026, a TEST: BAR, LANE before the grid's two) */
+        x = tab_pad(x, "LANE", v == 1u, 2, 2);
+        x = tab_pad(x, "FULL", v == 2u, 2, 2);
+        x = tab_pad(x, "DRUMS", v == 3u, 2, 2);
+        x = tab_pad(x, "GROOVE", v == 4u, 2, 2);
+        tab_pad(x, "STEP", v == 5u, 2, 2);   /* (29 Nov 2026, FLEXOR: the break step by step, the last) */
     } else if (ui.page == PG_FX && !IS_KFX()) {
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
             x = tab(x, SLOT_NUM[i], i == fx_foc());
@@ -2753,7 +2767,10 @@ static const char *knob_name(int i)
         name = perc_kname(ui.pvoice, perc_pg(), (int)i);
     else if (ui.page == PG_KEQ)
         name = KEQ_NAME[ui.keq_part & 1u][i];
-    else if (ui.page == PG_SEQ && SEQ_BRK)
+    else if (ui.page == PG_SEQ && ui.seqv == SV_STEP) {
+        static const char *const KN_STEP[4] = {"STEP", "SLICE", "PITCH", "CLEAR"};
+        name = KN_STEP[i & 3];
+    } else if (ui.page == PG_SEQ && SEQ_BRK)
         name = i == 3 ? "STEPS" : "";   /* (LOAF BREAKER, 0.234: BREAK, K4 its rows shown) */
     else if (ui.page == PG_SEQ && ui.seq_lane >= SL_KICK) {
         static const char *const KN_LANE[2][4] = {{"FILL", "SOUND", "CLR / 4X4", "LENGTH"},
@@ -4666,8 +4683,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "reckey", "recfn", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat"};
-    int v[288];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4"};
+    int v[289];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -4858,8 +4875,8 @@ int app_expect(const char *what, int *got)
     v[177] = kbrk_hold;                  /* (0.9.58: KILL BREAK out, its MODE, the break's level now, %) */
     v[178] = (int)kb_mode();
     v[179] = (int)(kbrk_g * 100.0f + 0.5f);   /* (KILL BREAK's gain on the break, %) */
-    v[180] = 0;                          /* (0.9.58-0.9.92: REC as a black key) */
-    v[181] = 0;                          /* (the REC key's function, gone in 0.9.93) */
+    v[180] = ui.page == PG_SEQ ? ui.seqv : -1;   /* (SEQ's view: 0 the grid, 1 BAR, 2 LANE, 3 STEP; "reckey" until 0.9.92) */
+    v[181] = rec_step;                   /* (the step STEP, or REC stopped, writes next) */
     v[182] = ui.rec;
     {                                    /* (0.9.63: SEL WHITE's TRACK waiting, + 1; the break's step; the track) */
         brk_status_t bs;
@@ -5016,6 +5033,11 @@ int app_expect(const char *what, int *got)
     v[285] = set.drop_kick;
     v[286] = drop_kpick;
     v[287] = drop_kat;                   /* (the kick as the last drop came, + 1: in ahead, the drop's own) */                 /* (the kick picked in a build, + 1, for the drop) */              /* (BUILD's PRESETS: BUILD KICK, 0 SAME, n KICK n) */   /* (the sound edited: 0 the KICK, 1-3 SN HH CP) */
+    {                                    /* (STEP: the break's steps 1-4 as written, st[k][0] each 5 bits: 0 REST, 1 LOOP,
+                                          * 2 + a slice) */
+        const pat_t *bp = &pats.p[set.pattern % NPAT];
+        v[288] = bp->st[0][0] | bp->st[1][0] << 5 | bp->st[2][0] << 10 | bp->st[3][0] << 15;
+    }
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

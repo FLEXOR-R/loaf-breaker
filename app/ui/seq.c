@@ -136,13 +136,18 @@ static void sv_set(uint32_t v)           /* (BAR or LANE: the lane kept if it ha
     if (!lane_ok(ui.seq_lane))
         ui.seq_lane = SL_KICK;
 }
-static void seq_view_turn(int32_t d)     /* SELECT on SEQ: BAR, LANE, FULL, DRUMS, GROOVE (GP_FILL), round */
+static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
+static void step_say(const char *what);
+static void seq_view_turn(int32_t d)     /* SELECT on SEQ: BAR, LANE, FULL, DRUMS, GROOVE (GP_FILL), STEP, round */
 {
-    uint32_t v = ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : brk_view() ? 2u : 3u;
-    v = (v + (d > 0 ? 1u : 4u)) % 5u;
+    uint32_t v = ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 5u : brk_view() ? 2u : 3u;
+    v = (v + (d > 0 ? 1u : 5u)) % 6u;
     if (v == 4u)
         global_part(GP_FILL);
-    else if (v < 2u)
+    else if (v == 5u) {                  /* (29 Nov 2026, FLEXOR: STEP, the last) */
+        sv_set(SV_STEP);
+        step_say("STEP");
+    } else if (v < 2u)
         sv_set(v ? SV_LANE : SV_BAR);
     else
         seq_view_set(v - 2u);
@@ -295,7 +300,6 @@ static int playing_now(void)
     brk_status(&st);
     return st.playing;
 }
-static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step: the step the next key writes */
 static void rec_slice(uint32_t s)
 {
     int live = playing_now();
@@ -326,6 +330,114 @@ static void rec_move(int32_t d)
     text_cat(t, u);
     app_say(d > 0 ? "REST" : "BACK", t);
     ui.redraw |= RG_BLOCKS;
+}
+/* STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une séquence
+ * de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST
+ * uniquement dans ce mode"): SEQ's last view, after GROOVE. Stopped, a white key plays its slice and writes it on the
+ * step rec_step, then on to the next; the last black key (11) a REST: the step off (no slice starts there), on to the
+ * next. ALGORITHM and K1 the step, K2 its slice, K3 its pitch, K4 CLEAR (five detents right: every step back to the
+ * loop). Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
+static int step_entry(void) { return ui.page == PG_SEQ && ui.seqv == SV_STEP && !playing_now(); }
+#define UNDO_STEP 12u
+static void step_say(const char *what)
+{
+    char t[24], u[4];
+    uint32_t n = pat_len();
+    t[0] = 0;
+    text_cat(t, "STEP ");
+    int_text((int32_t)(rec_step % n) + 1, t + 5);
+    text_cat(t, " / ");
+    int_text((int32_t)n, u);
+    text_cat(t, u);
+    app_say(what, playing_now() ? "STOP TO WRITE" : t);
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void step_write(uint32_t v)       /* (v: st[k][0], 0 a REST, 2 + a slice) */
+{
+    uint32_t n = pat_len(), k = rec_step % n;
+    char t[8];
+    undo_mark(UNDO_STEP);
+    pat_now()->st[k][0] = (uint8_t)v;
+    pat_step_out(k);
+    set_dirty = 1u;
+    rec_step = (uint8_t)((k + 1u) % n);
+    t[0] = 0;
+    if (v >= 2u) {
+        text_cat(t, "SLICE ");
+        int_text((int32_t)v - 1, t + 6);
+    }
+    step_say(v >= 2u ? t : "REST");
+}
+static uint8_t step_clr_n;
+static uint32_t step_clr_t;
+static void step_value(int i, char *t)
+{
+    uint32_t n = pat_len(), k = rec_step % n, v = pat_now()->st[k][0];
+    t[0] = 0;
+    if (i == 0) {
+        char u[4];
+        int_text((int32_t)k + 1, t);
+        text_cat(t, " / ");
+        int_text((int32_t)n, u);
+        text_cat(t, u);
+    } else if (i == 1) {
+        if (v >= 2u)
+            int_text((int32_t)v - 1, t);
+        else
+            text_cat(t, v ? "LOOP" : "REST");
+    } else if (i == 2) {
+        int32_t p = (int8_t)pat_now()->st[k][1];
+        int_text(p, p > 0 ? t + 1 : t);
+        if (p > 0)
+            t[0] = '+';
+    } else if (step_clr_n && plat_ms() - step_clr_t < 2000u) {
+        int_text(5 - (int32_t)step_clr_n, t);
+        text_cat(t, " MORE >");
+    } else
+        text_cat(t, "TURN 5X >");
+}
+static void step_turn(int i, int32_t d)
+{
+    uint32_t n = pat_len(), k = rec_step % n;
+    uint8_t *b = pat_now()->st[k];
+    char t[16];
+    if (i == 0) {
+        rec_step = (uint8_t)((k + (d > 0 ? 1u : n - 1u)) % n);
+        step_say("STEP");
+        return;
+    }
+    if (i == 3) {                        /* CLEAR: five detents right within 2 s of each other; left starts again */
+        uint32_t now = plat_ms(), s;
+        if (d < 0 || now - step_clr_t > 2000u)
+            step_clr_n = 0u;
+        step_clr_t = now;
+        if (d > 0 && ++step_clr_n >= 5u) {
+            step_clr_n = 0u;
+            undo_mark(UNDO_CLEAR);
+            for (s = 0; s < PAT_STEPS; s++) {
+                pat_now()->st[s][0] = 1u;
+                pat_step_out(s);
+            }
+            rec_step = 0u;
+            set_dirty = 1u;
+            app_say("STEP", "CLEARED: THE LOOP AGAIN");
+        } else {
+            step_value(3, t);
+            app_say("CLEAR", d > 0 ? t : "TURN 5X RIGHT");
+        }
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        return;
+    }
+    undo_mark(UNDO_STEP);
+    if (i == 1)                          /* REST, LOOP, slices 1.. */
+        b[0] = (uint8_t)clamp((int32_t)b[0] + (d > 0 ? 1 : -1), 0, (int32_t)(n_slices() + 1u));
+    else
+        b[1] = (uint8_t)(int8_t)clamp((int8_t)b[1] + (d > 0 ? 1 : -1), -12, 12);
+    pat_step_out(k);
+    set_dirty = 1u;
+    step_value(i, t);
+    app_say(i == 1 ? "SLICE" : "PITCH", t);
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void midi_slice(int s, int on)    /* a note 48..63: as the white key, recorded with REC */
 {
@@ -657,6 +769,10 @@ static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS,
 {
     const uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
     t[0] = 0;
+    if (ui.seqv == SV_STEP) {            /* (STEP: its own) */
+        step_value(i, t);
+        return;
+    }
     if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK, K4 its rows shown) */
         if (i == 3)
             text_cat(t, brk_view() == 0u ? "HIDDEN" : brk_view() == 1u ? "16 STEPS" : "32 STEPS");
@@ -729,6 +845,10 @@ static void seq_turn(int i, int32_t d)
 {
     uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
     char t[12];
+    if (ui.seqv == SV_STEP) {            /* (STEP: its own) */
+        step_turn(i, d);
+        return;
+    }
     seq_lane_fix();
     if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
         if (i == 3) {
@@ -1147,6 +1267,60 @@ static void sv_lane_picture(const brk_status_t *st, int32_t top)   /* LANE: one 
     sv_numbers(150, st, -1);
     cv_oy = 0;
 }
+static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the break's steps large, the one written next */
+{
+    const pat_t *p = pat_now();
+    uint32_t n = pat_len(), cur = rec_step % n, h, i;
+    int stopped = !st->playing;
+    char t[24];
+    cv_oy = -top;
+    for (h = 0; h < 2u; h++) {           /* its two bars, 16 steps each */
+        int32_t y = 4 + (int32_t)h * 50, ch = 40;
+        cv_text(SQ_X - 3 - text_w(&FONT_T, h ? "17" : "1"), y + 14, &FONT_T, h ? "17" : "1", C_GRAY);
+        for (i = 0; i < 16u; i++) {
+            uint32_t k = h * 16u + i, v = p->st[k][0];
+            int32_t x = sv_x(i), w = sv_w(i), c;
+            int now = st->playing && st->step == (int32_t)k, here = stopped && k == cur, out = k >= n;
+            cv_rect(x, y, w, ch, out ? C_BLACK : now ? C_BLOCK_HI : v ? C_BLOCK : (i & 3u) ? C_LINE : C_LINE);
+            if (out)
+                continue;
+            if (v >= 2u && v - 2u < blk_n) {   /* a slice: its shape, its number over it */
+                for (c = 0; c < w; c++) {
+                    int32_t a = blk_px[v - 2u][(uint32_t)c * BLK_W / (uint32_t)w] * 3 / 4;
+                    cv_rect(x + c, y + 26 - a / 2, 1, a + 1, now ? C_BLACK : C_BLOCK_HI);
+                }
+            }
+            t[0] = 0;
+            if (v >= 2u)
+                int_text((int32_t)v - 1, t);
+            else
+                text_cat(t, v ? "." : "-");
+            cv_text(x + (w - text_w(&FONT_T, t)) / 2, y + 2, &FONT_T, t,
+                    now ? C_BLACK : v >= 2u ? C_WHITE : C_DIM);
+            if ((int8_t)p->st[k][1])     /* (a pitch: an amber line) */
+                cv_rect(x + 2, y + ch - 3, w - 4, 2, C_AMB);
+            if (here) {                  /* the step the next key writes: a thick white frame */
+                cv_rect(x - 1, y - 2, w + 2, 2, C_WHITE);
+                cv_rect(x - 1, y + ch, w + 2, 2, C_WHITE);
+                cv_rect(x - 1, y, 2, ch, C_WHITE);
+                cv_rect(x + w - 1, y, 2, ch, C_WHITE);
+            }
+        }
+    }
+    t[0] = 0;
+    if (stopped) {
+        text_cat(t, "STEP ");
+        int_text((int32_t)cur + 1, t + 5);
+        cv_text(6, 106, &FONT_B, t, C_HI);
+        cv_text(6 + text_w(&FONT_B, "STEP 00") + 10, 104, &FONT_XS, "WHITE KEYS: A SLICE, THEN NEXT", C_GRAY);
+        cv_text(6 + text_w(&FONT_B, "STEP 00") + 10, 116, &FONT_XS, "BLACK KEY 11: A REST", C_GRAY);
+    } else {
+        cv_text(6, 106, &FONT_B, "PLAYING", C_AMB);
+        cv_text(6 + text_w(&FONT_B, "PLAYING") + 8, 110, &FONT_XS, "STOP TO WRITE STEP BY STEP", C_GRAY);
+    }
+    sv_numbers(150, st, -1);
+    cv_oy = 0;
+}
 static void draw_seq(const brk_status_t *st)
 {
     int32_t top;
@@ -1154,7 +1328,9 @@ static void draw_seq(const brk_status_t *st)
     for (top = 0; top < SQ_H; top += 60) {   /* (the canvas holds 60 rows) */
         int32_t h = SQ_H - top < 60 ? SQ_H - top : 60;
         cv_begin(240, (uint32_t)h, C_BLACK);
-        if (ui.seqv == SV_BAR && !SEQ_BRK)
+        if (ui.seqv == SV_STEP)
+            sv_step_picture(st, top);
+        else if (ui.seqv == SV_BAR && !SEQ_BRK)
             sv_bar_picture(st, top);
         else if (ui.seqv == SV_LANE && !SEQ_BRK)
             sv_lane_picture(st, top);

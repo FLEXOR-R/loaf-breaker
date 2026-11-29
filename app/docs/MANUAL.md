@@ -78,7 +78,7 @@ DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bas
 ### 5. Build and drop
 
 **SEL + ENV**: a build from the next bar, then the drop. Then write your own patterns on **SEQ** (white keys: the
-steps of the lane shown; ALGORITHM: the lane; SELECT: the view, BAR, LANE, FULL, DRUMS or GROOVE) and chain them on **ENV**
+steps of the lane shown; ALGORITHM: the lane; SELECT: the view, BAR, LANE, FULL, DRUMS, GROOVE or STEP) and chain them on **ENV**
 (TRACKS: patterns and drops one after another).
 
 ### Two buttons to remember
@@ -181,7 +181,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | --- | --- | --- |
 | HOME | LIVE | PERFORM, GENERATOR, SPLIT (EXPERT), CHAOS; HOME again: the next tab. HOME is the main page: FX, ENV, LFO, GLO, ARP or SEQ pressed again come back to it. Its waveform's settings are SYSTEM › DISPLAY's |
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
-| SEQ | PATTERN | The lanes (ALGORITHM); the views BAR, LANE, FULL, DRUMS and **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) on SELECT |
+| SEQ | PATTERN | The lanes (ALGORITHM); the views BAR, LANE, FULL, DRUMS, **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) and **STEP** (the break step by step) on SELECT |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
 | LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
@@ -585,8 +585,17 @@ into another group. A new group starts with 16 empty patterns.
 
 **SEQ** opens the sequencer. **ALGORITHM** picks what the white keys edit: every lane of the grid, top to bottom and
 round (the break's rows shown, then each bar of the kick, the snare, the hat and the clap). **SELECT** picks the view:
-**FULL** (the break's rows and the drums, to start), **DRUMS** (the drums alone), **GROOVE** (SWING, BREAK ROWS,
-FOLLOW). **SEQ again** goes back to HOME.
+**BAR** (one bar of everything, large), **LANE** (one drum's four bars and its steps' settings), **FULL** (the break's
+rows and the drums), **DRUMS** (the drums alone), **GROOVE** (SWING, BREAK ROWS, FOLLOW) and, last, **STEP**.
+**SEQ again** goes back to HOME.
+
+**STEP** writes the break's sequence step by step, the break stopped: each white key plays its slice and writes it on
+the step outlined, then moves on to the next one; **black key 11 is a REST** there (the step left silent, then the next
+one), and only there. **ALGORITHM** or **K1** moves the outline, **K2** changes the outlined step's slice (REST, LOOP,
+1–16), **K3** its pitch, **K4** turned five times right clears every step back to the loop. While the break plays, the
+keys play the slices as on HOME and black key 11 is its own function again (stop to write).
+
+![SEQ › STEP: the break's 32 steps, the next one outlined](img/screen-stepbrk.png "SEQ › STEP")
 
 ![SEQ: the break's steps and the drum lanes](img/screen-seq.png "The SEQ page") ![A kick step held: NOTE, HITS, COND, NUDGE on K1–K4](img/screen-step.png "A step held")
 
@@ -1322,6 +1331,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | SEQ, a drum lane | Fill | Kick (KICK 1–20) / Sound (the drum's memory) | Clear / 4x4 | Length |
 | SEQ, a drum step held | Note (the kick's) | Hits | Cond | Nudge |
 | SEQ, GROOVE | Swing | Break rows | Follow | |
+| SEQ, STEP (stopped: white keys a slice, black key 11 a REST) | Step | Slice | Pitch | Clear (5× right) |
 | ENV TRACKS (ALGORITHM: the item; PRESETS: the track; SEL + PLAY: start here) | Kick (a DROP: its build's) | Put: pattern / DROP / END | Loops (a DROP: stutter) | Its break (a DROP: gap keeps) |
 | ENV PLAY (PLAY: the track) | Track | From item | At the end | |
 | ENV DROP (PRESETS: build kick) | Build bars | After the drop | Break | Crash |
