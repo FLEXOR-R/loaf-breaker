@@ -338,6 +338,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   muted as late as the measured decode (`brk_ld_ms`) and two frames allow; the roles and the strip's wave after the swap
   (`brk_post_later`, break_post). Engine test test_guard. Host: the silence 76 ms -> 42 ms (its frames are 20 ms apart).
   Image 579,740 B (~1.8 KB left).
+- The slices' roles on HOME (29 Nov 2026, FLEXOR, from CHOPPAH's PERFORM in a player's video): screen.c draw_blocks
+  writes each slice's role from brk_get_break()->roles (brk_auto_roles, CHAOS's Slice Map) top left, K S H P (in that
+  order when several), FONT_XS white. Scenario hset's home_slices.png.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

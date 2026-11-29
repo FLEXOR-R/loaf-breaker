@@ -493,6 +493,15 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
                     int32_t h = blk_px[k][c * BLK_W / (BLK_W - 4u)];
                     cv_rect(x + 3 + (int32_t)c, 19 - h / 2, 1, h + 1, ink);
                 }
+            if (have) {                  /* (29 Nov 2026, FLEXOR, as CHOPPAH's: the slice's role heard, K S H P, top
+                                          * left: brk_auto_roles, the Slice Map CHAOS uses) */
+                const brk_break_t *bb = brk_get_break();
+                uint32_t r = bb && k < BRK_MAX_SLICES ? bb->roles[k] : 0u;
+                const char *rl = r & 1u << BRK_ROLE_KICK ? "K" : r & 1u << BRK_ROLE_SNARE ? "S" :
+                                 r & 1u << BRK_ROLE_HAT ? "H" : r & 1u << BRK_ROLE_PERC ? "P" : "";
+                if (rl[0])
+                    cv_text(x + 3, 1, &FONT_XS, rl, on ? C_BLACK : C_WHITE);
+            }
             int_text((int32_t)k + 1, t);
             cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
             if (have && key_custom((int)k))  /* a loop of its own: a dot */

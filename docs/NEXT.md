@@ -12,3 +12,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **Smoother break changes**: playing, a new break still comes in at the end of the bar, but the old one now plays on
   through the bar's last 16th: the new one is prepared around the bit still playing, and the silence before the bar is
   only a few hundredths of a second (the whole last 16th before).
+- **What each slice is**: HOME's SLICES view now marks each slice K (kick), S (snare), H (hat) or P (other hit), top
+  left, as CHOPPAH does.

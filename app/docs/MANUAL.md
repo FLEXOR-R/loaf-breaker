@@ -795,7 +795,9 @@ SAVE**.
 
 **DISPLAY**: the waveform's settings.
 
-- **K1 VIEW**: WAVEFORM or SLICES: what PERFORM and GENERATOR show (HOME held still flips it).
+- **K1 VIEW**: WAVEFORM or SLICES: what PERFORM and GENERATOR show (HOME held still flips it). SLICES shows each slice's
+  shape, its number and, top left, what it sounds like: **K** a kick, **S** a snare, **H** a hat, **P** another hit (heard
+  from the break itself, as CHAOS uses them).
 - **K2 WAVE TYPE**: RGB, SERATO, 3 BAND or BLUE colours, for the CDJ view and the kick's and drums' pictures.
 - **K3 WAVE ZOOM**: how much of the past the wave holds.
 - **K4 BREAK TIME**: NORMAL, or HALF: the break at half the tempo, at its own speed, its steps every other 16th, while
