@@ -373,7 +373,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   right round to BAR): common.c `SV_STEP` 3 (ui.seqv; slices_page true there), seq.c `step_entry` (STEP and stopped),
   `step_write` (st[k][0] at `rec_step`, REC's stopped step entry's cursor, then the next; undo UNDO_STEP), `step_value` /
   `step_turn` (K1 STEP, K2 SLICE REST / LOOP / 1-16, K3 PITCH, K4 CLEAR five detents right: every step 1, the loop),
-  `sv_step_picture`; main.c: the white keys write while step_entry(), BK[10] a REST (stripped from kdn, lit), ALGORITHM
+  `sv_step_picture`; main.c: the white keys write while step_entry(), BK[10] a REST (stripped from kdn, lit; a REST is no new hit: the
+  slice before rings on, so slice + REST + REST is a 3/16, drawn joined to it while GATE is off), ALGORITHM
   the step. Probes seqv (the old reckey's place) recstep (recfn's) bs4; scenario stepbrk. Image 575,304 B.
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
   rec_fn, REC_KEY; kx2.selrec and rsv[50..51] stay in the layout, unread), ui/bta.c and ui/demo.c, screen.c mark / title,

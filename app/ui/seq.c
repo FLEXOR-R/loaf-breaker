@@ -1289,6 +1289,13 @@ static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the 
                     int32_t a = blk_px[v - 2u][(uint32_t)c * BLK_W / (uint32_t)w] * 3 / 4;
                     cv_rect(x + c, y + 26 - a / 2, 1, a + 1, now ? C_BLACK : C_BLOCK_HI);
                 }
+            } else if (!v && set.gate >= 100u) {   /* a REST: no new hit, the slice before rings on through it (no
+                                          * GATE): drawn as its tail, joined to it, so 3/16 reads as one block */
+                uint32_t j = k;
+                while (j > 0u && !p->st[j - 1u][0])
+                    j--;
+                if (j > 0u && p->st[j - 1u][0] >= 2u)
+                    cv_rect(i ? x - 2 : x, y + 22, i ? w + 2 : w, 9, now ? C_BLACK : C_BLOCK_HI);
             }
             t[0] = 0;
             if (v >= 2u)

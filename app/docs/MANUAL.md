@@ -590,8 +590,10 @@ rows and the drums), **DRUMS** (the drums alone), **GROOVE** (SWING, BREAK ROWS,
 **SEQ again** goes back to HOME.
 
 **STEP** writes the break's sequence step by step, the break stopped: each white key plays its slice and writes it on
-the step outlined, then moves on to the next one; **black key 11 is a REST** there (the step left silent, then the next
-one), and only there. **ALGORITHM** or **K1** moves the outline, **K2** changes the outlined step's slice (REST, LOOP,
+the step outlined, then moves on to the next one; **black key 11 is a REST** there, and only there: no new hit on that
+step, so the slice before rings on through it (drawn joined to it). A slice then two RESTs is a 3/16, a slice then one
+REST a 1/8: 3 + 3 + 2 is a slice, REST, REST, a slice, REST, REST, a slice, REST. With HOME's GATE turned down the
+slice stops at its gate and a REST is silence. **ALGORITHM** or **K1** moves the outline, **K2** changes the outlined step's slice (REST, LOOP,
 1–16), **K3** its pitch, **K4** turned five times right clears every step back to the loop. While the break plays, the
 keys play the slices as on HOME and black key 11 is its own function again (stop to write).
 
