@@ -6,13 +6,13 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 1 10
+turn SELECT 2 10
 wait 150
 turn SELECT 1 10
 wait 150
 turn SELECT 1 10
 wait 300
-expect ksect 3
+expect ksect 4
 turn ALGO 3 10
 wait 300
 expect kpage 22
@@ -97,8 +97,8 @@ wait 200
 expect kslot 3
 expect xo 17
 expect pxlow 6
-# ATTACK's PRESET, a built-in kick: the PRE EQ and SUB SPLIT off
-turn SELECT -3 10
+# P's PRESET (ATTACK's until 29 Nov 2026), a built-in kick: the PRE EQ and SUB SPLIT off
+turn SELECT -4 10
 wait 300
 expect ksect 0
 expect kpage 19

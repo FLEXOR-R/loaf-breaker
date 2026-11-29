@@ -301,6 +301,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   clipk; scenario copyhold. The same day (FLEXOR: "ok pour sel save, et les raccourcis sel + rec dans seq et
   effects"): SEL + SAVE (undo; locked: SAVE HOLD SEL, no save either) and SEL + REC on SEQ, EFFECTS, a kick's FX (REC
   HOLD SEL). The others (SEL + ENV, PRESETS, FX, SELECT) left as they are: PRD §12, "to settle one day".
+- A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
+  un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
+  first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section
+  "PRESET" (ui/perc.c PSECT_*, pg 3 = BEGINNER's page PRESET FX LEVEL DECAY, ui.ppage `PP_PRESET_PAGE` 10, `perc_algo`
+  every part in the sections' order), app_ui_init opens the drums on it; the snare's eight tabs pad 1 gap 1. The kick
+  scenarios' SELECT counts from the opening one more (P), the drums' ALGORITHM counts one more (PRESET).
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

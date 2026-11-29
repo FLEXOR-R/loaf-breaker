@@ -897,9 +897,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (ui.page == PG_PERC) {   /* the snare or the hat: SOUND or SHAPE (LOAF BREAKER: MORE; BEGINNER:
                                       * its one page) */
-            ui.ppage = (uint8_t)((perc_pg() >= 4u ? ui.ppage : perc_pg() % 3u) % perc_npg());
-            ui.ppage = (uint8_t)((ui.ppage + (d > 0 ? 1u : perc_npg() - 1u)) % perc_npg());   /* (the snare: its SNARE
-                                      * LAB's parts after SPACE, 28 Nov 2026) */
+            perc_algo(d);            /* (every part in turn: PRESET (EXPERT), SOUND, SHAPE, SPACE, the snare's LAB) */
             page_say();
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (ui.page == PG_FX)
@@ -2378,7 +2376,8 @@ static void draw_tabs(void)
     } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
                                           * part when it fits) */
         for (i = 0; i < psects(); i++)
-            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 3, 2);
+            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), psects() > 4u ? 1 : 3, psects() > 4u ? 1 : 2);   /* (the
+                                          * snare's eight narrower, so MAKE fits) */
         if (PSECT_NP[psect_cur()] > 1u)
             text_cat(part, PPAGE_NAME[perc_pg()]);
         if (x + text_w(&FONT_T, part) + 16 > 236)
@@ -2763,6 +2762,7 @@ void app_ui_init(void)
     ui.blocks = (uint8_t)(set.bkeys.bk[BK_VIEW] & 1u);   /* (0.9.2: HOME's VIEW as it was left) */
     ui.ksect = 0u;                       /* (LOAF BREAKER, 0.253, FLEXOR: the KICK menu opens on ATTACK's PRESET, the
                                           * built-in kicks first; 0.205-0.252 on BODY, its MIX) */
+    ui.ppage = PP_PRESET_PAGE;           /* (29 Nov 2026, FLEXOR: the drums open on their PRESET tab, as the kick on P) */
 #if CH_LOGO
     if (splash_t <= 1u)                  /* LOAF BREAKER: the splash stays (no clock when it was drawn: from now) */
         splash_t = plat_ms() | 1u;

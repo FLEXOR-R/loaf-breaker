@@ -18,7 +18,7 @@ tap EDIT
 wait 300
 turn SELECT -1 10
 wait 200
-expect ksect 6
+expect ksect 7
 turn ALGO 6 10
 wait 300
 expect kpage 18
@@ -27,9 +27,9 @@ wait 300
 expect wstyle 1
 expect kfocus 1
 shot kf_tools.png
-turn SELECT 2 10
+turn SELECT 3 10
 wait 400
-expect ksect 1
+expect ksect 2
 expect kpage 0
 shot kf_mix.png
 turn ALGO 1 60
@@ -47,8 +47,10 @@ wait 150
 turn SELECT 1 10
 wait 150
 turn SELECT 1 10
+wait 150
+turn SELECT 1 10
 wait 400
-expect ksect 0
+expect ksect 1
 shot kf_click.png
 turn ALGO 1 60
 wait 400
@@ -57,12 +59,12 @@ turn SELECT 1 10
 wait 150
 turn SELECT 1 10
 wait 400
-expect ksect 2
+expect ksect 3
 expect kpage 15
 shot kf_tail.png
 turn SELECT 4 10
 wait 300
-expect ksect 6
+expect ksect 7
 expect kpage 18
 turn K3 -1 60
 wait 200

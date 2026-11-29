@@ -69,9 +69,9 @@ two ARP keys, the kicks' TRI, X4 and X2, CHS, KIL) or your own.
 ### 4. EDIT: shape the kick
 
 **EDIT** opens the kick, drawn large: what you hear, its pitch falling in amber. K1–K4 change the part shown;
-**ALGORITHM** goes to the next part, **SELECT** to the next section (the tabs at the top: ATTACK, BODY, TAIL, DIST,
-FX1, FX2, MORE), and **EDIT** again to the next sound (KICK, SNARE, HAT, CLAP, round). In EXPERT it opens on ATTACK's
-**PRESET**: KNOB 1 picks a built-in kick, 909 to DOOMCORE. Each part says in a few words what it is for. Try **DIST ›
+**ALGORITHM** goes to the next part, **SELECT** to the next section (the tabs at the top: P, ATTACK, BODY, TAIL,
+DIST, FX1, FX2, MORE), and **EDIT** again to the next sound (KICK, SNARE, HAT, CLAP, round). In EXPERT it opens on the
+first tab, **P** (the kick's PRESET alone): KNOB 1 picks a built-in kick, 909 to DOOMCORE. Each part says in a few words what it is for. Try **DIST ›
 DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bass). **PRESETS** there picks one of the
 20 kick memories: each keeps its own sound.
 
@@ -923,7 +923,7 @@ for SCREAM, XSUB for SUB SPLIT, and SFX, PFX, GFX, CFX for the layers' effects, 
 ![The KICK menu: the kick in RGB, its parts in a row, its settings as cards](img/screen-kick.png "The KICK menu") ![EDIT held: the WAVE view](img/screen-kick-wave.png "WAVE view") ![EDIT held: the classic view, every drum's shape](img/screen-kick-classic.png "Classic view") ![The kick's SYNTH section](img/screen-kick-synth.png "SYNTH") ![ATTACK's PRESET: K1 the built-in kicks, INDUSTRIAL](img/screen-kick-preset.png "PRESET")
 
 **PRESETS** in the KICK menu picks the kick selected (KICK 1–20, each its own memory). **A built-in kick on the kick
-selected**: ATTACK's PRESET (K1) or **OUT K4 PRESET** (BODY's last part): 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM,
+selected**: the first tab's PRESET, P (K1) or **OUT K4 PRESET** (BODY's last part): 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM,
 INDUSTRIAL, TERROR, SPINE, GABBER, MILLENNIUM, DOOMCORE (below), its volume and steps kept.
 
 **A kick copied onto another:** OUT K4 PRESET past the built-in kicks, **COPY K1 … COPY K20**: that memory's whole kick onto
@@ -1163,8 +1163,8 @@ pressed again frees it**.
 
 **SEL + EDIT** opens the drums. In EXPERT each drum's page is built like the KICK menu: **EDIT** goes from drum to
 drum (from the kick: SNARE, HAT, CLAP, then the KICK again), the tabs at the top are the drum's sections and
-**SELECT** moves along them (the snare: SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat and the clap: SOUND,
-SHAPE, SPACE), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
+**SELECT** moves along them (the snare: PRESET, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat and the clap:
+PRESET, SOUND, SHAPE, SPACE; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
 NOISE; CLAP: CLAP, CLAP +). **ALGORITHM** goes through every part in turn. Each drum's big view shows its hit drawn
 large over its level, its decay marked in amber, its memory and tune, the part's knobs as cards; stopped, keys 1–4
 still play the four drums. (BEGINNER keeps its tabs KICK SN HH CP, SELECT going round them.) **PRESETS**
@@ -1206,7 +1206,7 @@ the rest.
 
 The snare (EXPERT) has seven more parts after SPACE, its **LAB**: **ALGORITHM** goes on through CRACK, BODY, NOISE,
 CLAP, CLAP +, GATE and MAKE, then back to SOUND. Its tabs at the top are its sections, SELECT from one to the next:
-SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
+PRESET, SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE. They build a snare out of its pieces. Each snare memory (SNARE 1-10)
 keeps its own lab, SEL + ARP copies it with the rest, and a PRESET puts the snare back as it came (the lab off). All
 of it off, the snare sounds exactly as before.
 
@@ -1282,7 +1282,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | HOME again (GENERATOR) | Complexity | Anchor | Roll | Fill |
 | HOME, SPLIT (EXPERT) | Split | Break B | Bar A | Bar B |
 | HOME, CHAOS | Chaos | Math | Rolls | Seed |
-| EDIT, the KICK menu (SELECT: its section; ALGORITHM: its part; EDIT again: the next sound) | ATTACK: PRESET, CLICK, CFX, PUNCH, PFX, STACK, TOK · BODY: MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT · TAIL: TAIL, TAIL +, BASS, CLEAN MORPH, GATE · DIST: DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT · FX1, FX2 · MORE: KNOBS, ASSIGN, K1–K4 SET, TOOLS, EQ B, EQ S (§8) | | | |
+| EDIT, the KICK menu (SELECT: its section; ALGORITHM: its part; EDIT again: the next sound) | P: PRESET · ATTACK: CLICK, CFX, PUNCH, PFX, STACK, TOK · BODY: MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT · TAIL: TAIL, TAIL +, BASS, CLEAN MORPH, GATE · DIST: DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT · FX1, FX2 · MORE: KNOBS, ASSIGN, K1–K4 SET, TOOLS, EQ B, EQ S (§8) | | | |
 | The drums (SELECT on the big view; SEL + EDIT; EDIT held: the other view) | Level · Snap / cut / spread / bend · Drop | Tune · Drive · Time | Decay · Preset · Lift | Tone · Dirt · Room |
 | SOUNDS › BREAK (SEL + EDIT; ALGORITHM: the break) | Pitch: keep length / speed | Grain | Snap | Level |
 | SEQ (the break's steps) | Slice | Pitch | Hits | Reverse |

@@ -11,7 +11,8 @@ wait 400
 expect page 7
 expect einst 1
 expect snlany 0
-# SOUND SHAPE SPACE, then CRACK
+# (PRESET first, 29 Nov 2026) SOUND SHAPE SPACE, then CRACK
+turn ALGO 1 60
 turn ALGO 1 60
 turn ALGO 1 60
 turn ALGO 1 60
@@ -57,9 +58,8 @@ expect snlgate 30
 expect ppre 0
 turn ALGO 1 60
 wait 200
-expect ppg 0
-# a PRESET: the lab off
-turn ALGO 1 60
-turn K3 1 60
+expect ppg 3
+# round to PRESET (the first tab, 29 Nov 2026): K1 a preset, the lab off
+turn K1 1 60
 wait 300
 expect snlany 0

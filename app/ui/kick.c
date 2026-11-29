@@ -307,14 +307,16 @@ static void kick_part_name(uint32_t p, char *t)
  * of them at the picture's foot, the one open lit). ATTACK: PRESET (0.253), CLICK, PUNCH, STACK. BODY: MIX, SUB, GRIT, SYNTH, SYNTH +,
  * MACRO, OUT. TAIL: TAIL, TAIL +, BASS, CLEAN MORPH. DIST (DIRT until 0.9.81): DISTO, DISTO +, SCREAM, the layers' effects. TONE: EQ
  * BANDS, EQ SHAPE, FX 1, FX 2. KNOBS: KNOBS, K1-K4 SET, STYLE, TOOLS. The menu opens on BODY (app_ui_init) */
-#define KSECTS 7u
-static const char *const KSECT_NAME[KSECTS] = {"ATTACK", "BODY", "TAIL", "DIST", "FX1", "FX2", "MORE"};   /* (DIST: DIRT until
+#define KSECTS 8u                        /* (29 Nov 2026, FLEXOR: "un onglet uniquement préset ... si pas de place dans
+                                          * les onglets de kick, mettre juste un p": P first, its PRESET alone, ATTACK
+                                          * from CLICK) */
+static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "DIST", "FX1", "FX2", "MORE"};   /* (DIST: DIRT until
                                           * 0.9.81, FLEXOR) */   /* (0.9.29,
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-static const uint8_t KSECT_N[KSECTS] = {7u, 9u, 5u, 7u, 1u, 1u, 9u};
-static const uint8_t KSECT[KSECTS][11] = {{32u, 7u, 8u, 3u, 4u, 30u, 33u},   /* (0.9.87, FLEXOR: "SFX, PFX, GFX et CFX après
+static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 7u, 1u, 1u, 9u};
+static const uint8_t KSECT[KSECTS][11] = {{32u}, {7u, 8u, 3u, 4u, 30u, 33u},   /* (0.9.87, FLEXOR: "SFX, PFX, GFX et CFX après
                                           * leur paramètre ... afin de libérer de la place dans DIST": each layer's
                                           * effect right after it, CLICK CFX PUNCH PFX here, SUB SFX GRIT GFX in BODY) */   /* (ATTACK: PRESET first, 0.253; TOK last, 0.9.45:
                                           * the parts before where they were) */

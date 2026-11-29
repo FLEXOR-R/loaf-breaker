@@ -9,7 +9,7 @@ release SEL
 wait 400
 expect page 7
 expect ppre 0
-turn ALGO 1 60
+turn ALGO 2 60
 wait 200
 # the snare: 4 built-in, 9 industrial, then the lab's seven: ROLLER is the 15th (index 14), CROSS SMASH the 20th
 turn K3 14 60

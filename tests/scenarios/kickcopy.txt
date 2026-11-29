@@ -8,7 +8,7 @@ wait 4200
 tap EDIT
 wait 300
 # (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
-turn SELECT 1 10
+turn SELECT 2 10
 wait 200
 turn SELECT 1 10
 wait 200
@@ -34,6 +34,8 @@ turn SELECT 1 10
 wait 200
 turn SELECT 1 10
 wait 150
+turn SELECT 1 10
+wait 200
 turn SELECT 1 10
 wait 200
 turn PRESET 1 10

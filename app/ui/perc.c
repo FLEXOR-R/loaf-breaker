@@ -35,27 +35,28 @@ static const int8_t SNL_HI[SNL_N] = {100, 100, 100, 100, SNW_N - 1, 19, 50, 50, 
 static int snl_signed(uint32_t j) { return SNL_LO[j % SNL_N] < 0; }
 static int32_t snl_get(const uint8_t *l, uint32_t j) { return snl_signed(j) ? (int32_t)(int8_t)l[j] : (int32_t)l[j]; }
 static void snl_put(uint8_t *l, uint32_t j, int32_t n) { l[j] = (uint8_t)(int8_t)clamp(n, SNL_LO[j], SNL_HI[j]); }
+#define PP_PRESET_PAGE 10u               /* (ui.ppage of EXPERT's PRESET tab, 29 Nov 2026: pg 3, BEGINNER's page) */
 static uint32_t perc_pg(void)
 {
-    if (set.novice)
+    if (set.novice || ui.ppage == PP_PRESET_PAGE)
         return 3u;
     if (ui.ppage < 3u)
         return ui.ppage;
-    return ui.pvoice % PERC_VOICES == PV_SNARE ? 4u + (ui.ppage - 3u) % SNL_PAGES : 0u;
+    return ui.pvoice % PERC_VOICES == PV_SNARE && ui.ppage < 3u + SNL_PAGES ? 4u + (ui.ppage - 3u) : 0u;
 }
-static uint32_t perc_npg(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? 3u + SNL_PAGES : 3u; }   /* (ALGORITHM's
-                                          * round) */
 /* EXPERT's drum page as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
  * seulement les snares ... avec en haut des onglets et en bas des sous-onglets ... à chaque fois que j'appuie sur Edit,
  * je passe d'un drum à l'autre ... j'ai plus besoin d'avoir un menu où en haut il y a marqué Snare, hi-hat et clap"):
  * the drum's sections the tabs at the top (SELECT), the section's parts the tabs at the picture's foot (ALGORITHM, every
  * part in turn), EDIT the next drum; the SN HH CP tabs and the four drums' row gone (BEGINNER's kept) */
-#define PSECTS_SN 7u
-static const char *const PSECT_NAME[PSECTS_SN] = {"SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"};
-static const uint8_t PSECT_PG0[PSECTS_SN] = {0, 1, 2, 4, 7, 9, 10}, PSECT_NP[PSECTS_SN] = {1, 1, 1, 3, 2, 1, 1};
+#define PSECTS_SN 8u                     /* (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du
+                                          * premier onglet ... un onglet uniquement préset": PRESET first, BEGINNER's
+                                          * page: K1 PRESET, K2 FX, K3 LEVEL, K4 DECAY) */
+static const char *const PSECT_NAME[PSECTS_SN] = {"PRESET", "SOUND", "SHAPE", "SPACE", "TONE", "CLAP", "GATE", "MAKE"};
+static const uint8_t PSECT_PG0[PSECTS_SN] = {3, 0, 1, 2, 4, 7, 9, 10}, PSECT_NP[PSECTS_SN] = {1, 1, 1, 1, 3, 2, 1, 1};
 static uint32_t perc_pg(void);
-static uint32_t psects(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? PSECTS_SN : 3u; }   /* (the hat, the clap:
-                                          * SOUND, SHAPE, SPACE) */
+static uint32_t psects(void) { return ui.pvoice % PERC_VOICES == PV_SNARE ? PSECTS_SN : 4u; }   /* (the hat, the clap:
+                                          * PRESET, SOUND, SHAPE, SPACE) */
 static uint32_t psect_cur(void)
 {
     uint32_t pg = perc_pg(), s;
@@ -64,7 +65,21 @@ static uint32_t psect_cur(void)
             return s;
     return 0u;
 }
-static void perc_pg_set(uint32_t pg) { ui.ppage = (uint8_t)(pg < 3u ? pg : pg - 1u); }
+static void perc_pg_set(uint32_t pg) { ui.ppage = (uint8_t)(pg == 3u ? PP_PRESET_PAGE : pg < 3u ? pg : pg - 1u); }
+static void perc_algo(int32_t d)         /* ALGORITHM: every part in turn, the sections' order (BEGINNER: its one page) */
+{
+    uint32_t pg = perc_pg(), s, j, n = 0u, at = 0u;
+    uint8_t ord[12];
+    if (set.novice)
+        return;
+    for (s = 0; s < psects(); s++)
+        for (j = 0; j < PSECT_NP[s]; j++) {
+            if (PSECT_PG0[s] + j == pg)
+                at = n;
+            ord[n++] = (uint8_t)(PSECT_PG0[s] + j);
+        }
+    perc_pg_set(ord[(at + (d > 0 ? 1u : n - 1u)) % n]);
+}
 static const char *perc_kname(uint32_t v, uint32_t pg, int i)
 {
     if (pg >= 4u)

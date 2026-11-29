@@ -8,7 +8,7 @@ wait 4200
 tap EDIT
 wait 300
 # (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
-turn SELECT 1 10
+turn SELECT 2 10
 wait 150
 turn SELECT 1 10
 wait 300
@@ -39,10 +39,12 @@ wait 150
 turn SELECT 1 10
 wait 150
 turn SELECT 1 10
+wait 150
+turn SELECT 1 10
 wait 300
-expect ksect 0
-# (0.253: ATTACK's PRESET first: three parts to STACK)
-turn ALGO 5 60
+expect ksect 1
+# (0.253: ATTACK's PRESET first; 29 Nov 2026: PRESET in P, ATTACK from CLICK: four parts to STACK)
+turn ALGO 4 60
 wait 200
 expect kpage 17
 turn K1 1 60

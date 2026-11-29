@@ -6,7 +6,7 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 1 10
+turn SELECT 2 10
 wait 150
 turn SELECT 1 10
 wait 300
