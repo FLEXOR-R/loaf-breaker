@@ -514,9 +514,9 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         ui.build_said = plat_ms();
         ui.drop_early = ui.drop_asked = 0u;
         int_text((int32_t)ui.drop_pat + 1, t + 3);
-        app_say(build_bars ? "BUILD NEXT BAR" : "DROP AT BAR END", t);
+        app_say(build_bars ? "BUILD, DROP AT LOOP END" : "DROP AT LOOP END", t);
     } else if (build_p >= 0.0f) {
-        app_say("DROP", "NEXT BAR");
+        app_say("DROP", "AT LOOP END");
         ui.drop_early = 1u;
     } else
         return;                          /* (asked already: it comes) */
@@ -1961,11 +1961,11 @@ static void track_picture(int32_t top)
             cv_rect(120, y + 6, 1, 20, C_LINE);
         }
         cv_text(132, 12, &FONT_XS, "SEL + ENV: THE DROP", C_HI);
-        cv_text(132, 26, &FONT_XS, "FROM THE NEXT BAR", C_GRAY);
-        cv_text(132, 46, &FONT_XS, "NONE: THE BAR", C_GRAY);
+        cv_text(132, 26, &FONT_XS, "ENDING WITH THE LOOP", C_GRAY);
+        cv_text(132, 46, &FONT_XS, "NONE: THE LOOP", C_GRAY);
         cv_text(132, 58, &FONT_XS, "PLAYING ENDS IN IT", C_GRAY);
         cv_text(132, 78, &FONT_XS, "SEL + ENV BUILDING:", C_GRAY);
-        cv_text(132, 90, &FONT_XS, "THE DROP NEXT BAR", C_GRAY);
+        cv_text(132, 90, &FONT_XS, "THE DROP AT LOOP END", C_GRAY);
         cv_text(132, 110, &FONT_XS, "PRESETS: CRASH", C_GRAY);   /* (29 Nov 2026; BUILD KICK before) */
         s[0] = 0;
         if (set.drop_crash) {

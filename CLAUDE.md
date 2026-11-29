@@ -376,6 +376,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `sv_step_picture`; main.c: the white keys write while step_entry(), BK[10] a REST (stripped from kdn, lit; a REST is no new hit: the
   slice before rings on, so slice + REST + REST is a 3/16, drawn joined to it while GATE is off), ALGORITHM
   the step. Probes seqv (the old reckey's place) recstep (recfn's) bs4; scenario stepbrk. Image 575,304 B.
+- The drop at the loop's end (29 Nov 2026, FLEXOR: "le moment où il s'active c'est toujours à la fin d'un break, jamais
+  au milieu, donc après le 16ème pas"): app.c `loop_len16` (32 16ths, BREAK TIME HALF 64); the render's `lpos` / `lend`
+  (the drums' idx, from the pattern's start, as the break's step): build_wait starts a build only on the bar where
+  (lpos + 16 x bars) % loop is 0 (a 1-bar build on the loop's second bar), b_rew on `lend` (the build's end, b_drop: SEL
+  + ENV again in a build, or no build); main.c `build_last_bar` (pat_pos) and `loop_last16` (the drop's kick in ahead).
+  The says: BUILD, DROP AT LOOP END / DROP AT LOOP END. Scenarios dropkick buildroll dropbreak dropkpick tutorial
+  re-timed.
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
   rec_fn, REC_KEY; kx2.selrec and rsv[50..51] stay in the layout, unread), ui/bta.c and ui/demo.c, screen.c mark / title,
   pads.c fx_ring / fx_line (-248 B). The compiler already drops unreferenced statics: what saves flash is code still

@@ -371,10 +371,20 @@ static int build_on(void) { return build_p >= 0.0f || build_wait; }   /* (a buil
 static int build_last_bar(void)          /* (the bar that ends in the drop, or the drop asked early) */
 {
     brk_status_t bs;
+    uint32_t lp = loop_len16(), pos;
     if (build_p < 0.0f)
         return 0;
     brk_status(&bs);
-    return bs.bar16 >= 0 && (ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len);
+    if (bs.pat_pos == 0xFFFFu)
+        return 0;
+    pos = bs.pat_pos % lp;               /* (29 Nov 2026: the drop at the loop's end, its last bar this one) */
+    return pos + 16u >= lp && (ui.drop_early || build_p * (float)build_len + (float)(lp - 1u - pos) >= (float)build_len);
+}
+static int loop_last16(void)             /* (the break loop's last 16th: the drop on the next) */
+{
+    brk_status_t bs;
+    brk_status(&bs);
+    return bs.pat_pos != 0xFFFFu && bs.pat_pos % loop_len16() == loop_len16() - 1u;
 }
 /* (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... je navigue dans les kicks ... de manière
  * prioritaire, pour choisir un kick pour un drop. Si ... le drop a déjà un kick d'assigné, ça annule l'assignation ...
@@ -3083,7 +3093,7 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if (k && (gap_live || (build_last_bar() && bs.bar16 >= 15))) {
+            if (k && (gap_live || (build_last_bar() && loop_last16()))) {
                 if (k - 1u != set.kslot % KICK_MEMS)
                     kick_mem_go(k - 1u);
                 drop_kick_back = 0u;

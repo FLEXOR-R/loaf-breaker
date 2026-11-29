@@ -77,7 +77,7 @@ DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bas
 
 ### 5. Build and drop
 
-**SEL + ENV**: a build from the next bar, then the drop. Then write your own patterns on **SEQ** (white keys: the
+**SEL + ENV**: a build, then the drop at the end of the break's loop. Then write your own patterns on **SEQ** (white keys: the
 steps of the lane shown; ALGORITHM: the lane; SELECT: the view, BAR, LANE, FULL, DRUMS, GROOVE or STEP) and chain them on **ENV**
 (TRACKS: patterns and drops one after another).
 
@@ -390,7 +390,7 @@ and stays on TRACKS (PLAY again stops it). What the track does at its end (LOOP,
 them lit), the big knob turns with it; the station shows the track's length, its items, where it starts and what it
 does at its end. **K2** the item it starts from (the same as TRACKS' SEL + PLAY, each track its own). **K3** what it
 does at its end: LOOP, STOP or HOLD. **PLAY** plays it from bar 1 and goes back to HOME; the header shows T1 … T8.
-Each pattern comes in at the end of the last loop of the one before; a DROP's build starts at the next bar. **SEL +
+Each pattern comes in at the end of the last loop of the one before; a DROP's build starts so that it ends with the break's loop. **SEL +
 ENV** while a track plays drops into its next pattern and the track goes on from there. PLAY again stops it.
 
 **DROP**:
@@ -434,7 +434,10 @@ edit (each says DROP n, bottom right). **SEL + ARP** copies it; pick another, SE
 TRACKS, a DROP item's K2 gives it its own (DROP 1–8, left of DROP): as its build begins, that drop is selected (as an
 item's kick is). SAVE keeps them; RESET ALL sets them as they start.
 
-**SEL + ENV** (playing) asks for the drop: the build starts at the next bar, so the drop always lands on a bar line.
+**SEL + ENV** (playing) asks for the drop. The drop always lands at the end of the break's loop (after its 32nd
+step, never after its 16th in the middle of it): the build starts at the bar that makes it end there (a 1-bar build in
+the loop's second bar, longer ones on its first), SEL + ENV again during a build brings the drop to the end of the
+loop playing, and with no build the loop plays out first.
 
 ![TRACKS: track 1's items, P1 ×4, P2 ×4, a DROP, P3 ×8](img/t_tracks.png "TRACKS") ![PLAY: the radio, track 2 tuned in](img/t_play.png "PLAY") ![A build on its way to the drop](img/t_build.png "BUILD")
 ![DROP: AFTER DROP SAME, the pattern playing again from its start](img/screen-drop-same.png "DROP") ![SONG › BUILD BRK: the break rolling in the build, from half way](img/screen-song-break.png "BREAK")

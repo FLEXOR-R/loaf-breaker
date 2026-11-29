@@ -23,7 +23,7 @@ shot dropbreak_hdr.png
 wait 1300
 expect building 1
 expect brk_next 1
-wait 3000
+wait 3900
 expect building 0
 expect brk_next -1
 tap PLAY

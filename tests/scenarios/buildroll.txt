@@ -21,12 +21,12 @@ release SEL
 wait 2500
 expect building 1
 expect stut -1
-wait 1600
+wait 2600
 expect building 1
 expect stut 0
-wait 1300
+wait 1500
 expect stut 1
-wait 600
+wait 700
 expect stut 2
 shot t_break_roll.png
 wait 1500

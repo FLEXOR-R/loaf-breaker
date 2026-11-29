@@ -169,7 +169,7 @@ expect tut 28
 press SEL
 tap ENV
 release SEL
-wait 12000
+wait 13300
 expect tut 29
 tap SAVE
 wait 300

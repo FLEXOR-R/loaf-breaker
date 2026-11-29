@@ -33,7 +33,7 @@ release SEL
 wait 400
 expect dkpick 7
 shot dropkpick_kick2.png
-wait 4000
+wait 5600
 expect building 0
 expect kslot 6
 expect dkat 7
@@ -56,7 +56,7 @@ wait 500
 press SEL
 tap ENV
 release SEL
-wait 1500
+wait 2400
 expect building 1
 expect kslot 1
 press SEL
@@ -87,7 +87,7 @@ wait 500
 press SEL
 tap ENV
 release SEL
-wait 7000
+wait 8200
 expect building 0
 expect kslot 2
 expect dkat 3

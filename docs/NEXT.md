@@ -19,5 +19,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   new hit, the slice before rings on through it, so a slice and two RESTs make a 3/16 (3 + 3 + 2 ...), drawn as one
   block. ALGORITHM or K1 the step, K2 its slice, K3 its pitch, K4 five times right clears it all back to the
   loop. Playing, the keys play as on HOME.
+- **The drop at the loop's end**: a drop now always lands at the end of the break's loop (after its 32nd step),
+  never in its middle: the build starts at the bar that makes it end there, SEL + ENV during a build drops at the end
+  of the loop playing (not the next bar), and with no build the loop plays out first.
 - **Lighter firmware**: the code of features gone long ago (REC as a black key, CHOPPAH's Bluetooth audio page and its
   demo) taken out.
