@@ -802,7 +802,10 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     if (k == EN_SELECT && ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* (SETTINGS: on round to FULL, back to
                                       * DRUMS) */
         ui.page = PG_SEQ;
-        seq_view_set(d > 0 ? 0u : 1u);
+        if (d > 0)                       /* (29 Nov 2026, a TEST: on round to BAR) */
+            sv_set(SV_BAR);
+        else
+            seq_view_set(1u);
         page_say();
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
@@ -2380,14 +2383,16 @@ static void draw_tabs(void)
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[6] = "P";                /* LOAF BREAKER: the pattern, then SELECT's views (0.9.31, FLEXOR: FULL, DRUMS,
                                           * SETTINGS); the lane the keys edit in the header */
-        uint32_t v = ui.page == PG_GLOBAL ? 2u : brk_view() ? 0u : 1u;
+        uint32_t v = ui.page == PG_GLOBAL ? 4u : ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : brk_view() ? 2u : 3u;
         int_text((int32_t)pat_cur() + 1, pn + 1);
         if (pat_next >= 0)
             text_cat(pn, ">");
-        x = tab(x, pn, 0);
-        x = tab(x, "FULL", v == 0u);
-        x = tab(x, "DRUMS", v == 1u);
-        tab(x, "GROOVE", v == 2u);
+        x = tab_pad(x, pn, 0, 3, 2);
+        x = tab_pad(x, "BAR", v == 0u, 3, 2);   /* (29 Nov 2026, a TEST: BAR, LANE before the grid's two) */
+        x = tab_pad(x, "LANE", v == 1u, 3, 2);
+        x = tab_pad(x, "FULL", v == 2u, 3, 2);
+        x = tab_pad(x, "DRUMS", v == 3u, 3, 2);
+        tab_pad(x, "GROOVE", v == 4u, 3, 2);
     } else if (ui.page == PG_FX && !IS_KFX()) {
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
             x = tab(x, SLOT_NUM[i], i == fx_foc());
@@ -2815,6 +2820,9 @@ void app_ui_init(void)
     ui.ksect = 0u;                       /* (LOAF BREAKER, 0.253, FLEXOR: the KICK menu opens on ATTACK's PRESET, the
                                           * built-in kicks first; 0.205-0.252 on BODY, its MIX) */
     ui.ppage = PP_PRESET_PAGE;           /* (29 Nov 2026, FLEXOR: the drums open on their PRESET tab, as the kick on P) */
+#if !(defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG)
+    ui.seqv = SV_BAR;                    /* (29 Nov 2026, a TEST: SEQ opens on BAR; the simulator's scenarios on the grid) */
+#endif
 #if CH_LOGO
     if (splash_t <= 1u)                  /* LOAF BREAKER: the splash stays (no clock when it was drawn: from now) */
         splash_t = plat_ms() | 1u;
@@ -3231,7 +3239,7 @@ void app_frame(void)
         uint32_t sl = ui.seq_lane % NSEQL, n = lane_len(p, sl) / 16u, bar, want;
         bar = sl < SL_KICK ? (st.step >= 16 ? 1u : 0u) : st.bar64 >= 0 ? (uint32_t)(st.bar64 >> 4) % n : 0u;
         want = sl - SL_BAR[sl] + bar;
-        if (n > 1u && want != sl && want < NSEQL && (want >= SL_KICK || brk_shown(want))) {   /* (0.234: not onto a
+        if (n > 1u && want != sl && want < NSEQL && (want >= SL_KICK ? 1 : lane_ok(want))) {   /* (0.234: not onto a
                                           * break row hidden) */
             ui.seq_lane = (uint8_t)want;
             ui.redraw |= RG_BLOCKS | RG_FOOT;

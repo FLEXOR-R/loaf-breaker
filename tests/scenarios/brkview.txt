@@ -41,7 +41,7 @@ expect page 3
 shot bv_settings.png
 turn K2 -1 80
 wait 200
-turn SELECT 1 80
+turn SELECT -2 80
 wait 300
 expect page 6
 expect brkview 1
@@ -53,7 +53,7 @@ expect seq_lane 0
 turn ALGO -1 80
 wait 150
 expect seq_lane 15
-turn SELECT -1 80
+turn SELECT 2 80
 wait 300
 expect page 3
 turn K2 1 80

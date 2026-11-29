@@ -78,7 +78,7 @@ DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bas
 ### 5. Build and drop
 
 **SEL + ENV**: a build from the next bar, then the drop. Then write your own patterns on **SEQ** (white keys: the
-steps of the lane shown; ALGORITHM: the lane; SELECT: the view, FULL, DRUMS or GROOVE) and chain them on **ENV**
+steps of the lane shown; ALGORITHM: the lane; SELECT: the view, BAR, LANE, FULL, DRUMS or GROOVE) and chain them on **ENV**
 (TRACKS: patterns and drops one after another).
 
 ### Two buttons to remember
@@ -181,7 +181,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | --- | --- | --- |
 | HOME | LIVE | PERFORM, GENERATOR, SPLIT (EXPERT), CHAOS; HOME again: the next tab. HOME is the main page: FX, ENV, LFO, GLO, ARP or SEQ pressed again come back to it. Its waveform's settings are SYSTEM › DISPLAY's |
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
-| SEQ | PATTERN | The lanes (ALGORITHM); the views FULL, DRUMS and **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) on SELECT |
+| SEQ | PATTERN | The lanes (ALGORITHM); the views BAR, LANE, FULL, DRUMS and **GROOVE** (SWING, BREAK ROWS, FOLLOW; also SEL + ARP) on SELECT |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
 | LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |

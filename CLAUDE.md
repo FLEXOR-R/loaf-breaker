@@ -292,6 +292,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   The tabs' arrow (29 Nov 2026, FLEXOR: "des petits > après le dernier onglet pour inciter a passer sur la fenêtre
   d'après"): main.c `tab_next` after the KICK's sections (pad 3 gap 2 now) and the drums' (pad 2 gap 2), lit on the last
   tab, and `tab_prev` before them (FLEXOR: "des flèches des deux côtés"), lit on the first; the drums' PRESET tab named P, as the kick's, for the room.
+- SEQ's BAR and LANE views (29 Nov 2026, a TEST, FLEXOR: "Montre moi avec des captures d'écran ce que donnerai le
+  séquenceur comme tu l'imagine, tu peux faire une version de Test"): seq.c `SV_GRID` / `SV_BAR` / `SV_LANE` (ui.seqv,
+  RAM; app_ui_init opens BAR on the FM-1, the web emulator and the VST, the grid on the host simulator: its scenarios),
+  SELECT BAR, LANE, FULL, DRUMS, GROOVE (`seq_view_turn`, `sv_set`; GROOVE on round to BAR); BAR `sv_bar_picture` (the
+  map of four bars, the break's half (`sv_brk_row`, editable on bars 1-2), the four drums large in `DR_COL` (the VST's
+  layer colours), `sv_cell` each step's HITS / COND / NUDGE / NOTE / OH, the keys' numbers `sv_numbers`), its ALGORITHM
+  bar by bar (`sv_bar_order`), FOLLOW the same; LANE `sv_lane_picture` (one drum's four bars, the picked bar's steps'
+  settings as rows; ALGORITHM drum by drum, no break). Scenarios domains, brkview, seqfollow recounted for SELECT's five;
+  scenario seqview. Image 578,208 B (~3.3 KB left). FLEXOR to say: keep, change, the step cursor and p-locks next.
 - The drums' pages as the KICK menu (29 Nov 2026, FLEXOR: "quand je clique sur Edit, ça m'envoie sur une page avec
   seulement les snares ... en haut des onglets et en bas des sous-onglets ... j'ai plus besoin d'avoir un menu où en
   haut il y a marqué Snare, hi-hat et clap"): EXPERT only (BEGINNER keeps KICK SN HH CP, SELECT round them): EDIT the
