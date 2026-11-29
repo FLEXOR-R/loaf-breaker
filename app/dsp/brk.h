@@ -221,6 +221,17 @@ void brk_chaos(uint32_t packed);
  * (the N 16ths round on across the bars, not again from each bar's first); ROLLS past 50 bring rolls in 4 and 6 with
  * their pitch climbing or falling */
 void brk_chaos2(uint32_t packed);
+/* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME ›
+ * BRKCORE. A SCHEME (1..BRK_BC_SCHEMES, 0 none) plays in the pattern's break steps' place, its hits by role (the break's
+ * Slice Map); a MOVE (1..BRK_BC_MOVES) takes a bar's last 16ths when fired (brk_bcore_fire) or every 1, 2, 4, 8, 16
+ * bars (EVERY 1..5; 6 a bar in four by chance). Packed: scheme | move << 8 | every << 16 */
+#define BRK_BC_SCHEMES 10u
+#define BRK_BC_MOVES 8u
+void brk_bcore(uint32_t packed);
+void brk_bcore_fire(void);
+uint32_t brk_bcore_moving(void);         /* (a move playing now) */
+int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the scheme's step at pattern step pos, as
+                                          * brk_step_set wants it, rsv[0] its roll; 0: no scheme) */
 /* main loop (CHAOS+'s PRINT): step st of the pattern (io as brk_step_set wants it) as CHAOS plays it this loop: its
  * slice written, reversed, ratchet (4 at most), pitch, cut; a step off stays off */
 void brk_chaos_peek(uint32_t st, brk_step_t *io);

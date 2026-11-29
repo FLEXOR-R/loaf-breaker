@@ -911,9 +911,28 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
     {30u, 0u, 90u, 5u, 1u, 2u, 0u, 0u, 0u},     /* STUTTER: the snares rolled in 4 and 6 */
     {60u, 7u, 30u, 42u, 0u, 0u, 0u, 3u, 0u},    /* GLITCH: seven against the bar, pitched and cut */
     {80u, 3u, 70u, 9u, 1u, 1u, 2u, 1u, 0u}};    /* FILLS: the loop's second bar only, every loop a new one */
+/* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; "envoie un
+ * test comme si j'avais dit oui à tout"): BRKCORE, the CHAOS page's third part (ui.chpg 2), from the BREAKCORE LAB's
+ * renders (https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store bclab/choix): K1 SCHEME (one of ten, in the
+ * pattern's place: brk.h brk_bcore), K2 MOVE (one of eight, at a bar's end), K3 EVERY (when the move comes by itself;
+ * the BRC black key fires it), PRESETS PRINT (five detents right: the scheme's two bars into the pattern) */
+static const char *const BC_NAME[4] = {"SCHEME", "MOVE", "EVERY", ""};
+static const char *const BC_SCH_NAME[BRK_BC_SCHEMES + 1u] = {"OFF", "AMEN CUT", "RUSH", "DRILL", "VENETIAN 7", "ODD 5/8",
+                                                              "REVERSE", "TAPE STOP", "HALF DOUBLE", "STUTTER",
+                                                              "EVENT 128"};
+static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
+                                                             "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP"};
+static const char *const BC_EVERY_NAME[7] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM"};
+static const uint8_t BC_MAX[3] = {BRK_BC_SCHEMES, BRK_BC_MOVES, 6u};
 static void chaos_value(int i, char *t)
 {
     t[0] = 0;
+    if (ui.chpg == 2u) {
+        uint32_t v = i < 3 && set2.bc[i] <= BC_MAX[i] ? set2.bc[i] : 0u;
+        if (i < 3)
+            text_cat(t, i == 0 ? BC_SCH_NAME[v] : i == 1 ? BC_MOVE_NAME[v] : BC_EVERY_NAME[v]);
+        return;
+    }
     if (ui.chpg) {
         uint32_t v = set2.ch[i & 3] > CH2_MAX[i & 3] ? 0u : set2.ch[i & 3];
         text_cat(t, i == 0 ? CH_EVOLVE[v] : i == 1 ? CH_TARGET[v] : i == 2 ? CH_WHERE[v] : CH_COLOR[v]);
@@ -946,6 +965,17 @@ static void chaos_turn(int i, int32_t d)
 {
     static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
     char t[16];
+    if (ui.chpg == 2u) {                 /* (BRKCORE) */
+        if (i > 2)
+            return;
+        set2.bc[i] = (uint8_t)clamp((int32_t)(set2.bc[i] <= BC_MAX[i] ? set2.bc[i] : 0u) + (d > 0 ? 1 : -1), 0, BC_MAX[i]);
+        chaos_push();
+        set_dirty = 1u;
+        chaos_value(i, t);
+        app_say(BC_NAME[i], t);
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        return;
+    }
     chaos_on();
     if (ui.chpg)
         set2.ch[i & 3] = (uint8_t)clamp((int32_t)(set2.ch[i & 3] > CH2_MAX[i & 3] ? 0u : set2.ch[i & 3]) + (d > 0 ? 1 : -1), 0,
@@ -961,7 +991,7 @@ static void chaos_turn(int i, int32_t d)
     chaos_push();
     set_dirty = 1u;
     chaos_value(i, t);
-    app_say(ui.chpg ? CH2_NAME[i & 3] : CN[i & 3], t);
+    app_say(ui.chpg ? CH2_NAME[i & 3] : CN[i & 3], t);   /* (chpg 1: CHAOS+; BRKCORE returned above) */
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_style(uint32_t n)      /* (a style: both parts' settings at once) */
@@ -999,6 +1029,27 @@ static void chaos_print(void)            /* (CHAOS+'s PRINT: this loop's chaos i
     app_say("CHAOS", "PRINTED: SEL + SAVE UNDOES");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static void bc_print(void)               /* (BRKCORE's PRINT: the scheme's first 32 16ths into the pattern's break steps,
+                                          * its rolls into the steps' ROLL; the scheme off then, the pattern playing it) */
+{
+    uint32_t k;
+    undo_mark(1u);
+    for (k = 0; k < PAT_STEPS; k++) {
+        brk_step_t s;
+        if (!brk_bcore_peek(k, &s))
+            return;
+        sroll_set(set.pattern, k, s.rsv[0] < BRK_SROLL_N ? s.rsv[0] : 0u);
+        s.rsv[0] = (uint8_t)sroll_of(set.pattern, k);
+        s.rsv[1] = 0u;
+        brk_step_set(k, &s);
+    }
+    pat_read_back();
+    set2.bc[0] = 0u;
+    chaos_push();
+    set_dirty = 1u;
+    app_say("BRKCORE", "PRINTED: SEL + SAVE UNDOES");
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the styles; CHAOS+ PRINT */
 {
     uint32_t now = plat_ms();
@@ -1011,7 +1062,10 @@ static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the style
     ch_prt = now;
     if (d > 0 && ++ch_prn >= 5u) {
         ch_prn = 0u;
-        chaos_print();
+        if (ui.chpg == 2u)
+            bc_print();
+        else
+            chaos_print();
     } else
         app_say("PRINT", d > 0 ? "TURN 5X >" : "");
     ui.redraw |= RG_BLOCKS;
@@ -1027,9 +1081,9 @@ static void draw_chaos(void)
     cv_begin(240, 52, C_BLACK);
     for (i = 0; i < 4u; i++) {
         int32_t x = 2 + (int32_t)i * 60;
-        int lit = ui.chpg ? set2.ch[i] != 0u : i == 3u ? on : kx2.chaos[i] != 0u;
+        int lit = ui.chpg == 2u ? i < 3u && set2.bc[i] != 0u : ui.chpg ? set2.ch[i] != 0u : i == 3u ? on : kx2.chaos[i] != 0u;
         cv_rect(x, 0, 56, 50, C_BLOCK);
-        cv_text(x + 4, 3, &FONT_XS, ui.chpg ? CH2_NAME[i] : N[i], C_GRAY);
+        cv_text(x + 4, 3, &FONT_XS, ui.chpg == 2u ? BC_NAME[i] : ui.chpg ? CH2_NAME[i] : N[i], C_GRAY);
         chaos_value((int)i, t);
         cv_text(x + 4, 32, text_w(&FONT_T, t) > 50 ? &FONT_XS : &FONT_T, t,
                 !ui.chpg && i == 3u ? (on ? C_WHITE : C_DIM) : lit ? C_HI : C_DIM);
@@ -1048,7 +1102,17 @@ static void draw_chaos(void)
         if (l[0] && x1 - x0 >= 6)
             cv_text(x0 + (x1 - x0 - text_w(&FONT_XS, l)) / 2, 4, &FONT_XS, l, c);
     }
-    if (ui.chpg) {
+    if (ui.chpg == 2u) {                 /* (BRKCORE: what plays, how the move comes) */
+        t[0] = 0;
+        if (ch_prn) {
+            int_text(5 - (int32_t)ch_prn, t);
+            text_cat(t, " MORE >: PRINT");
+        }
+        cv_text(6, 24, &FONT_XS, set2.bc[0] ? "THE SCHEME IN THE PATTERN'S PLACE" : "K1: A SCHEME, K2: A MOVE",
+                set2.bc[0] || brk_bcore_moving() ? C_AMB : C_DIM);
+        cv_text(6, 36, &FONT_XS, ch_prn ? t : set2.bc[1] && !set2.bc[2] ? "THE BRC BLACK KEY FIRES THE MOVE" :
+                "PRESETS 5X >: PRINT THE SCHEME", ch_prn ? C_HI : C_DIM);
+    } else if (ui.chpg) {
         t[0] = 0;
         if (ch_prn) {
             int_text(5 - (int32_t)ch_prn, t);

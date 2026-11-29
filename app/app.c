@@ -247,7 +247,8 @@ static settings_t set;
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
-       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_N };   /* (0.9.96, FLEXOR: "une touche
+       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_N };   /* (29 Nov 2026:
+                                          * BRC, HOME › BRKCORE's MOVE fired at the bar's end) */   /* (0.9.96, FLEXOR: "une touche
                                           * noire pour kill all drum, kill snare, kill clap, kill hh pour pouvoir les
                                           * activer ou désactiver": KDR KSN KHH KCP, switches, drum_mute) */   /* (0.9.93, FLEXOR: "un setting touche noire on / off pour
                                           * la totalité des eq pré disto": PEQ, the kick's PRE EQ, its three bands kept: kx2.px
@@ -489,7 +490,9 @@ typedef struct {
     uint8_t hlab[10][PL_N], clab[10][PL_N];   /* (29 Nov 2026) the HAT LAB, the CLAP LAB: each memory's (HAT 1-10, CLAP
                                           * 1-10), perc.h HHL_* / CPL_* (lab_of) */
     uint8_t hl_style, cl_style;          /* their MAKE's STYLE */
-    uint8_t rsv[26];
+    uint8_t bc[4];                       /* HOME › BRKCORE (29 Nov 2026): SCHEME 0..BRK_BC_SCHEMES, MOVE 0..BRK_BC_MOVES,
+                                          * EVERY 0..6, spare */
+    uint8_t rsv[22];
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -666,6 +669,8 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
                   (uint32_t)kx2.chaos[3] << 24);
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
+    brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
+              (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov 2026: HOME › BRKCORE) */
 }
 #define SP_TAG 0x5Bu                     /* (0.9.71's release: one split for all) */
 #define SP_TAG2 0x5Cu                    /* (each break its own: kx2.sp) */

@@ -3198,6 +3198,34 @@ static uint32_t roll_jumps(uint32_t code)
     }
     return jumps;
 }
+/* (29 Nov 2026) BRKCORE: a MOVE fired every bar (DRILL BURST) retriggers in the bar's second half, a SCHEME (DRILL)
+ * replaces the pattern; none: the loop as it is */
+static uint32_t bc_jumps(uint32_t packed)
+{
+    uint32_t i, n, jumps = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f) - 64u;
+    float prev = -1.0f;
+    fresh(2);
+    brk_bcore(packed);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        brk_status_t st;
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        brk_status(&st);
+        if (prev >= 0.0f && st.pos < prev - 200.0f)
+            jumps++;
+        prev = st.pos;
+    }
+    brk_bcore(0u);
+    return jumps;
+}
+static void test_bcore(void)
+{
+    uint32_t a = bc_jumps(0u), b = bc_jumps(2u << 8 | 1u << 16), c = bc_jumps(3u), d = bc_jumps(2u << 8);
+    CHECK(a == 0u && b >= 6u && c >= 6u && d == 0u, "BRKCORE: the loop plain (%u), DRILL BURST every bar (%u), the DRILL "
+          "scheme (%u), a move never fired (%u)", a, b, c, d);
+}
+
 static void test_step_roll(void)
 {
     uint32_t a = roll_jumps(BRK_SROLL_3_16), b = roll_jumps(0u), c = roll_jumps(BRK_SROLL_8);
@@ -3212,6 +3240,7 @@ int main(int argc, char **argv)
     test_straight();
     test_guard();
     test_step_roll();
+    test_bcore();
     test_tempo_accuracy();
     test_free_play();
     test_quantised_key();

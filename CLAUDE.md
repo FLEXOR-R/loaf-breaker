@@ -394,6 +394,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   from x to TABS_R 238, the room shared out as the tabs' padding, gap 2 or 1; the longer names when they fit with 2 px a
   side) on LIVE, SYSTEM (`glo_tabs`), ARP (`OPAGE_LONG`: BLACK, SEL BLACK, HOME K4 in full without the REC tabs), SONG,
   MIX and PATTERN; the KICK and drums' tabs (EDIT) and the FX page's slots as before.
+- BRKCORE (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
+  BREAKCORE LAB https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store `bclab/choix`, "sans énormément de
+  convictions": DRILL BURST and REVERSE kept, SNARE RUSH no; then "envoie un test comme si j'avais dit oui à tout"):
+  HOME's tab after CHAOS+, the CHAOS page's third part (ui.chpg 2; HOME: CHAOS, CHAOS+, BRKCORE, PERFORM; the tabs
+  PERFORM GEN SPLIT CHAOS CHAOS+ BRKCORE, GENERATOR in full where it fits), global.c `BC_*`, chaos_value / chaos_turn /
+  draw_chaos / `bc_print` for chpg 2. dsp brk.c `brk_bcore` (scheme | move << 8 | every << 16, app.c chaos_push from
+  set2.bc[4]), `BC_SEG` / `BC_SCH` / `BC_MOVE` (a byte a 16th: kind bits 0-2 hold K S H G L silence stop, code 3-6 a
+  BRK_SROLL_* roll or 10 rise, 11 rush, 12 dive, 13 / 14 octave, 15 cut, bit 7 reversed; made by the session's gen.py
+  from the lab's patterns), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
+  scheme otherwise, from the pattern's start), `bc_step` (the roles by the Slice Map, `bc_role`), the rolls' `sr_dp` /
+  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec`; `brk_bcore_peek` for PRINT. `BKF_BRC` last in BKF_* (the K3
+  left-of-R8 scenarios one more again, and chaos's HOME count). Probes bcsch bcmove bcmv; engine test test_bcore;
+  scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

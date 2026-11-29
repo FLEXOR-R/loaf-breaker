@@ -81,17 +81,17 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -4 60   # (key 1: R8 to KDR)
+turn K3 -5 60   # (key 1: R8 to KDR)
 wait 200
 expect bk_fn 30
 turn ALGO 1 10
 wait 200
-turn K3 -4 60   # (key 2: R16 to KSN)
+turn K3 -5 60   # (key 2: R16 to KSN)
 wait 200
 expect bk_fn 31
 turn ALGO 1 10
 wait 200
-turn K3 -4 60   # (key 3: R32 to KHH)
+turn K3 -5 60   # (key 3: R32 to KHH)
 wait 200
 expect bk_fn 32
 turn ALGO 1 10

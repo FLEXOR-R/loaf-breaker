@@ -616,6 +616,135 @@ static void key_press(lane_t *k, const brk_break_t *b, int32_t s, int playing, f
     }
 }
 
+/* ---- BRKCORE (29 Nov 2026): the schemes and moves, a byte a 16th: kind bits 0-2 (0 a hold: the hit before rings on,
+ * 1 K, 2 S, 3 H, 4 G (the last snare: a ghost), 5 the loop's own 16th, 6 silence, 7 a tape stop to the next hit), code
+ * bits 3-6 (1..9 a ROLL BRK_SROLL_*, 10 a 1/32 roll rising, 11 a rush (faster and higher each hit), 12 a 1/32 roll
+ * diving, 13 an octave down, 14 up, 15 cut short), bit 7 reversed; a segment its length then its 16ths
+ * (BC_SEG, made by the session's gen.py from the BREAKCORE LAB's renders) */
+static const uint8_t BC_SEG[295] = {
+    0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x00, 0x01, 0x03, 0x01, 0x02, 0x00, 0x04,
+    0x03, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x04, 0x02, 0x00, 0x01, 0x02, 0x00, 0x02, 0x04,
+    0x02, 0x02, 0x11, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x04, 0x02, 0x00, 0x01, 0x02, 0x00, 0x02,
+    0x04, 0x82, 0x42, 0x00, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x00, 0x01, 0x03,
+    0x01, 0x5A, 0x00, 0x00, 0x00, 0x0F, 0x01, 0x00, 0x43, 0x00, 0x02, 0x00, 0x4B, 0x00, 0x01, 0x43,
+    0x00, 0x42, 0x00, 0x4C, 0x03, 0x10, 0x01, 0x4B, 0x00, 0x00, 0x02, 0x00, 0x43, 0x01, 0x00, 0x41,
+    0x00, 0x4A, 0x00, 0x00, 0x44, 0x00, 0x10, 0x01, 0x4A, 0x00, 0x00, 0x43, 0x00, 0x02, 0x41, 0x00,
+    0x52, 0x00, 0x00, 0x00, 0x52, 0x00, 0x00, 0x1C, 0x01, 0x00, 0x02, 0x00, 0x01, 0x01, 0x02, 0x00,
+    0x03, 0x04, 0x01, 0x00, 0x42, 0x00, 0x01, 0x00, 0x82, 0x00, 0x01, 0x01, 0x4A, 0x00, 0x00, 0x03,
+    0x02, 0x00, 0x52, 0x00, 0x0A, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x42, 0x00, 0x00, 0x10,
+    0x01, 0x00, 0x03, 0x01, 0x82, 0x00, 0x03, 0x04, 0x00, 0x01, 0x03, 0x01, 0x82, 0x00, 0x00, 0x00,
+    0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x84, 0x00, 0x01, 0x03, 0x01, 0x02, 0x00, 0x04,
+    0x03, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x00, 0x01, 0x82, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x07, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x10, 0x69, 0x00, 0x00, 0x00, 0x6A, 0x00, 0x00, 0x00, 0x69, 0x00, 0x69, 0x00,
+    0x6A, 0x00, 0x00, 0x00, 0x10, 0x41, 0x43, 0x42, 0x43, 0x41, 0x41, 0x42, 0x43, 0x41, 0x43, 0x42,
+    0x44, 0x41, 0x42, 0x42, 0x42, 0x10, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x02,
+    0x02, 0x02, 0x42, 0x42, 0x4A, 0x72, 0x10, 0x01, 0x00, 0x82, 0x00, 0x01, 0x42, 0x00, 0x5A, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00,
+};
+static const uint16_t BC_SCH[BRK_BC_SCHEMES][9] = {   /* (each its segments, by place in BC_SEG; 0xFFFF the end) */
+    {0, 17, 0, 34, 65535, 65535, 65535, 65535, 65535},   /* AMEN CUT */
+    {0, 17, 0, 52, 65535, 65535, 65535, 65535, 65535},   /* RUSH */
+    {69, 85, 69, 102, 65535, 65535, 65535, 65535, 65535},   /* DRILL */
+    {119, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535},   /* VENETIAN 7 */
+    {0, 0, 0, 148, 65535, 65535, 65535, 65535, 65535},   /* ODD 5/8 */
+    {159, 176, 159, 193, 65535, 65535, 65535, 65535, 65535},   /* REVERSE */
+    {0, 17, 0, 210, 65535, 65535, 65535, 65535, 65535},   /* TAPE STOP */
+    {0, 227, 244, 0, 65535, 65535, 65535, 65535, 65535},   /* HALF DOUBLE */
+    {0, 261, 0, 17, 65535, 65535, 65535, 65535, 65535},   /* STUTTER */
+    {0, 17, 0, 17, 0, 17, 0, 278, 65535},   /* EVENT 128 */
+};
+static const uint8_t BC_MOVE[72] = {
+    0x04, 0x5A, 0x00, 0x00, 0x00, 0x08, 0x4B, 0x00, 0x4A, 0x00, 0x4B, 0x00, 0x52, 0x00, 0x04, 0x82,
+    0x00, 0x00, 0x00, 0x08, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x41, 0x00, 0x00,
+    0x00, 0x52, 0x00, 0x00, 0x00, 0x10, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x01, 0x00, 0x02,
+    0x00, 0x01, 0x02, 0x00, 0x42, 0x02, 0x08, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08,
+    0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D, 0x7D,
+};
+static const uint8_t BC_MOFF[BRK_BC_MOVES] = {0, 5, 14, 19, 28, 37, 54, 63};
+
+static volatile uint32_t p_bc, p_bc_fire;
+static uint32_t bc_seen, bc_bar = 0xFFFFFFFFu;
+static uint8_t bc_mv;
+static float bc_tape = 1.0f, bc_tdec;
+static float sr_dp, sr_acc = 1.0f, sr_min;
+BRK_COLD void brk_bcore(uint32_t packed) { p_bc = packed; }
+BRK_COLD void brk_bcore_fire(void) { p_bc_fire++; }
+BRK_COLD uint32_t brk_bcore_moving(void) { return bc_mv; }
+static uint32_t bc_sch(uint32_t sc, uint32_t pos)   /* scheme sc's 16th at pos, round */
+{
+    const uint16_t *l = BC_SCH[sc % BRK_BC_SCHEMES];
+    uint32_t i, tot = 0u;
+    for (i = 0; i < 9u && l[i] != 0xFFFFu; i++)
+        tot += BC_SEG[l[i]];
+    pos %= tot;
+    for (i = 0; pos >= BC_SEG[l[i]]; i++)
+        pos -= BC_SEG[l[i]];
+    return BC_SEG[l[i] + 1u + pos];
+}
+static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gives pattern step pos, 0: none */
+{
+    uint32_t sc = p_bc & 255u, mv = p_bc >> 8 & 255u, ev = p_bc >> 16 & 255u, b16 = pos & 15u, bar = pos >> 4;
+    if (mv && mv <= BRK_BC_MOVES) {
+        const uint8_t *m = &BC_MOVE[BC_MOFF[mv - 1u]];
+        uint32_t at = 16u - m[0];
+        if (decide && b16 == at) {       /* (its bar: fired, or EVERY's) */
+            int go = p_bc_fire != bc_seen;
+            bc_seen = p_bc_fire;
+            if (ev >= 1u && ev <= 5u)
+                go |= !((bar + 1u) % (1u << (ev - 1u)));
+            else if (ev == 6u)
+                go |= !(brk_rand(&rng) & 3u);
+            bc_bar = go ? bar : 0xFFFFFFFFu;
+        }
+        if (bar == bc_bar && b16 >= at) {
+            *t = m[1u + b16 - at];
+            return 2;
+        }
+    }
+    if (sc && sc <= BRK_BC_SCHEMES) {
+        *t = bc_sch(sc - 1u, pos);
+        return 1;
+    }
+    return 0;
+}
+static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G: the slice of that role) */
+{
+    uint32_t i, n = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES, r = k == 1u ? BRK_ROLE_KICK : k == 3u ?
+                   BRK_ROLE_HAT : BRK_ROLE_SNARE;
+    int32_t f = -1, l = -1;
+    for (i = 0; i < n; i++)
+        if (b->roles[i] >> r & 1u) {
+            if (f < 0)
+                f = (int32_t)i;
+            l = (int32_t)i;
+        }
+    if (k == 4u && l == f)               /* (no second snare: a hat for the ghost) */
+        return bc_role(b, 3u);
+    f = k == 4u ? l : f;
+    return f >= 0 ? f : (int32_t)((k == 1u ? 0u : k == 3u ? 3u : 2u) % (n ? n : 1u));
+}
+static void bc_step(const brk_break_t *b, uint32_t t, brk_step_t *q)
+{
+    uint32_t k = t & 7u, c = t >> 3 & 15u;
+    q->on = (uint8_t)(k != 0u);
+    q->slice = (int8_t)(k >= 1u && k <= 4u ? bc_role(b, k) : BRK_NO_SLICE);
+    q->pitch = (int8_t)(c == 13u ? -12 : c == 14u ? 12 : 0);
+    q->flags = (uint8_t)((t & 0x80u ? STEP_REVERSE : 0u) | (c == 15u ? STEP_CUT : 0u));
+    q->ratchet = 1u;
+    q->prob = 100u;
+    q->rsv[0] = (uint8_t)(c <= 9u ? c : c == 11u ? BRK_SROLL_16 : c <= 12u ? BRK_SROLL_32 : 0u);
+    q->rsv[1] = (uint8_t)c;
+}
+BRK_COLD int brk_bcore_peek(uint32_t pos, brk_step_t *s)
+{
+    uint32_t sc = p_bc & 255u;
+    if (!sc || sc > BRK_BC_SCHEMES || !brk_now)
+        return 0;
+    bc_step(brk_now, bc_sch(sc - 1u, pos), s);
+    return 1;
+}
+
 static void on_step(const brk_break_t *b)
 {
     uint32_t n = loop_steps(b), hl = n / 2u;
@@ -643,6 +772,29 @@ static void on_step(const brk_break_t *b)
     if (suppressed())
         return;
     p = &pat[step];
+    bc_mv = 0u;
+    if (p_bc) {                          /* (BRKCORE: its scheme or move in the pattern's place) */
+        static brk_step_t bq;
+        uint32_t t, w = bc_at(steps_total - pat_org, 1, &t);
+        if (w) {
+            uint32_t k = t & 7u;
+            bc_step(b, t, &bq);
+            p = &bq;
+            bc_mv = (uint8_t)(w == 2u);
+            if (k && k != 7u)
+                bc_tape = 1.0f, bc_tdec = 0.0f;
+            if (k == 6u) {               /* (silence: the voice out) */
+                v[cur].gate_left = 0.0f;
+                return;
+            }
+            if (k == 7u) {               /* (a tape stop down to 0 by the next hit) */
+                uint32_t q = 1u, u;
+                while (q < 16u && bc_at(steps_total - pat_org + q, 0, &u) && !(u & 7u))
+                    q++;
+                bc_tdec = 1.0f / ((float)q * step_len());
+            }
+        }
+    }
     if (K0->pending != BRK_NO_SLICE && K0->pending_wait < 0.0f && steps_total >= K0->pending_at) {   /* the snap */
         key_snapped(K0, b);
         if (roll_arm)
@@ -705,6 +857,9 @@ static void on_step(const brk_break_t *b)
             static const float SR_16[BRK_SROLL_N] = {0.0f, 4.0f, 3.0f, 2.0f, 1.5f, 4.0f / 3.0f, 1.0f, 2.0f / 3.0f,
                                                      0.5f, 0.25f};
             sr_len = step_len() * SR_16[p->rsv[0]];
+            sr_min = step_len() * 0.25f;
+            sr_dp = p->rsv[1] == 10u ? 1.0f : p->rsv[1] == 11u ? 0.7f : p->rsv[1] == 12u ? -1.5f : 0.0f;
+            sr_acc = p->rsv[1] == 11u ? 0.8f : 1.0f;
             sr_left = sr_len;
             sr_slice = s;
             sr_rev = rev;
@@ -901,6 +1056,8 @@ void brk_render(float *out, uint32_t n)
         roll_arm = 0u;
         rat_count = 0u;
         sr_slice = -1;
+        bc_tape = 1.0f;
+        bc_tdec = 0.0f;
         for (j = 0; j < 2u; j++) {
             kl[j].pending = BRK_NO_SLICE;
             if (kl[j].slice < 0)
@@ -1010,8 +1167,10 @@ void brk_render(float *out, uint32_t n)
             if (sr_slice >= 0) {         /* (a step's ROLL: its slice again) */
                 sr_left -= 1.0f;
                 if (sr_left <= 0.0f) {
+                    sr_len = sr_len * sr_acc > sr_min ? sr_len * sr_acc : sr_min;   /* (BRKCORE's rush: faster) */
                     sr_left += sr_len;
                     trigger(b, sr_slice, sr_rev);
+                    sr_pitch += sr_dp;   /* (its rises and dives) */
                     step_pitch = sr_pitch;
                 }
             }
@@ -1083,7 +1242,9 @@ void brk_render(float *out, uint32_t n)
                 fxp += p_ps.frz_pitch;
             fxp += K0->pitch;
             pf = brk_exp2f((p_pitch + step_pitch + fxp) * (1.0f / 12.0f));
-            inc = ratio * half * (p_vinyl ? tape : 1.0f);
+            if (bc_tdec > 0.0f && (bc_tape -= bc_tdec) < 0.0f)   /* (BRKCORE's tape stop) */
+                bc_tape = 0.0f;
+            inc = ratio * half * (p_vinyl ? tape : 1.0f) * bc_tape;
             if (!keep) {                 /* SPEED: the pitch is the speed */
                 inc *= pf;
                 pf = 1.0f;
@@ -1199,6 +1360,8 @@ BRK_COLD void brk_init(void)
     gate_pos = 0.0f;
     rat_count = 0u;
     sr_slice = -1;
+    bc_tape = 1.0f;
+    bc_tdec = 0.0f;
     step_pitch = 0.0f;
     steps_total = pat_org = 0u;
     rewind_seen = p_rewind;
