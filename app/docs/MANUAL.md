@@ -1165,7 +1165,7 @@ pressed again frees it**.
 drum (from the kick: SNARE, HAT, CLAP, then the KICK again), the tabs at the top are the drum's sections and
 **SELECT** moves along them (the snare: P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE; the hat: P,
 SOUND, SHAPE, SPACE, TONE, MOVE, GATE, MAKE; the clap: P, SOUND, SHAPE, SPACE, BURST, TONE, GATE, MAKE; past the
-last, the next sound's first, a small arrow after the last tab saying so; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
+last, the next sound's first, an arrow at each end of the tabs saying so; each drum opens on PRESET: K1 its preset, K2 its FX, K3 LEVEL, K4 DECAY), and a section with several parts shows them as tabs at the foot of the picture (TONE: CRACK, BODY,
 NOISE; CLAP: CLAP, CLAP +). **ALGORITHM** goes through every part in turn. Each drum's big view shows its hit drawn
 large over its level, its decay marked in amber, its memory and tune, the part's knobs as cards; stopped, keys 1–4
 still play the four drums. (BEGINNER keeps its tabs KICK SN HH CP, SELECT going round them.) **PRESETS**
@@ -1252,8 +1252,8 @@ came. All of it off, the hat and the clap sound exactly as before.
 | MAKE | **STYLE**: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG ROOM | **MAKE** | **MUTATE** | **RESET** |
 
 **SELECT** past a sound's last tab goes to the next sound's first (KICK › SNARE › HAT › CLAP › KICK), before its first
-tab to the last of the sound before: the whole kit in one row of tabs. A small arrow after the last tab
-(lit on it) says where SELECT goes next.
+tab to the last of the sound before: the whole kit in one row of tabs. An arrow at each end of the tabs
+(lit on the first or the last) says where SELECT goes next.
 
 ### Your own snare, hat and clap (IMPORT)
 

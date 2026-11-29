@@ -19,5 +19,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   HUMAN, B DECAY, FIRST), BAND (WIDTH, RESO, BAND 2), CRACK (and SLAP), BODY (THUMP, its tune and decay, TAIL), GATE and
   MAKE (… BIG ROOM). MAKE's K4 RESET turns the lab off (left: back). Each memory keeps its own.
 - **SELECT goes from sound to sound**: past the kick's last tab, the snare's first; past the snare's last, the hat's;
-  then the clap, then the kick again; the other way back. A small arrow after the last tab (lit
-  when you are on it) invites you on to the next sound; the drums' PRESET tab is named P, as the kick's, to make room.
+  then the clap, then the kick again; the other way back. An arrow at each end of the tabs (lit
+  on the first or the last) invites you on to the next sound or back; the drums' PRESET tab is named P, as the kick's, to make room.

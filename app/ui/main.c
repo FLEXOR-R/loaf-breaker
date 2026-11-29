@@ -2290,6 +2290,14 @@ static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026, FLEXOR: "des petit
         cv_rect(x + k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
     return x + 6;
 }
+static int32_t tab_prev(int32_t x, int on)   /* (FLEXOR, the same day: "des flèches des deux côtés"): before a sound's
+                                          * first tab, SELECT back to the sound before; lit on that first tab */
+{
+    int32_t k;
+    for (k = 0; k < 4; k++)
+        cv_rect(x + 3 - k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
+    return x + 6;
+}
 /* the pages' buttons as printed, GLOBAL's parts, SEQ's lanes: for the tabs and the header (page_say) */
 static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LFO", "SEQ", "EDIT", "ENV", "ARP",
                                         "EDIT", "GLO", "HOME", "HOME"};   /* (0.9.56: SETTINGS, SYSTEM's) */
@@ -2403,6 +2411,7 @@ static void draw_tabs(void)
                 x = tab(x, DRUM_TAG[i], i == 0u);
             sel_hint = 1;
         } else {
+            x = tab_prev(x, ui.ksect % KSECTS == 0u);
             for (i = 0; i < KSECTS; i++)
                 x = tab_pad(x, KSECT_NAME[i], i == ui.ksect % KSECTS, 3, 2);   /* (the arrow after them: narrower) */
             x = tab_next(x, ui.ksect % KSECTS == KSECTS - 1u);
@@ -2416,6 +2425,7 @@ static void draw_tabs(void)
         sel_hint = 1;
     } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
                                           * part when it fits) */
+        x = tab_prev(x, psect_cur() == 0u);
         for (i = 0; i < psects(); i++)
             x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 2, 2);   /* (the
                                           * snare's eight narrower, so MAKE fits) */
