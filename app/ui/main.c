@@ -2392,6 +2392,42 @@ static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t ga
     return x + w + gap;
 }
 static int32_t tab(int32_t x, const char *s, int on) { return tab_pad(x, s, on, 4, 3); }
+/* (29 Nov 2026, FLEXOR: "ajuster les onglets en haut pour qu'ils prennent toute la place de gauche à droite de l'écran
+ * (hors edit) et peut-être optimiser certains noms"): a row of n tabs from x to the screen's right edge, the room left
+ * shared out as their padding (gap 2, or 1 when tight); the longer names `lng` when they fit with 2 px a side, else
+ * `nm`; `on` the one lit (-1 none) */
+#define TABS_R 238
+static void tabs_row(int32_t x, const char *const *nm, const char *const *lng, uint32_t n, int32_t on)
+{
+    int32_t tw = 0, gap = 2, room, i;
+    const char *const *s = nm;
+    if (!n)
+        return;
+    if (lng) {
+        for (i = 0; i < (int32_t)n; i++)
+            tw += text_w(&FONT_T, lng[i]);
+        if (TABS_R - x - ((int32_t)n - 1) - tw >= 4 * (int32_t)n)
+            s = lng;
+    }
+    for (tw = 0, i = 0; i < (int32_t)n; i++)
+        tw += text_w(&FONT_T, s[i]);
+    room = TABS_R - x - gap * ((int32_t)n - 1) - tw;
+    if (room < 4 * (int32_t)n) {         /* (tight: the gaps a pixel) */
+        gap = 1;
+        room = TABS_R - x - ((int32_t)n - 1) - tw;
+    }
+    if (room < 2 * (int32_t)n)
+        room = 2 * (int32_t)n;
+    for (i = 0; i < (int32_t)n; i++) {
+        int32_t t = text_w(&FONT_T, s[i]), w = t + room * (i + 1) / (int32_t)n - room * i / (int32_t)n;
+#if LB_BIG
+        lb_cap_tab(s[i], i == on);
+#endif
+        cv_rect(x, 0, w, 13, i == on ? C_HI : C_BLOCK);
+        cv_text(x + (w - t) / 2, 1, &FONT_T, s[i], i == on ? C_BLACK : C_GRAY);
+        x += w + gap;
+    }
+}
 static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026, FLEXOR: "des petits > après le dernier onglet pour inciter a
                                           * passer sur la fenêtre d'après"): a small arrow after a sound's last tab,
                                           * SELECT on to the next sound; lit while on that last tab */
@@ -2414,10 +2450,18 @@ static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LF
                                         "EDIT", "GLO", "HOME", "HOME"};   /* (0.9.56: SETTINGS, SYSTEM's) */
 static const char *const GPART[NGPART] = {"MIDI", "PITCH", "SETUP", "SCREEN FX", "SCREEN SET", "RESET",
                                                    "GROOVE", "LIGHTS"};   /* (6: GP_FILL; 7 GP_LIGHTS, 0.9.57) */
-static int32_t tab_glo(int32_t x, uint32_t g, int on)   /* (0.9.57: SYSTEM's seven, narrower so they fit; 0.9.68,
-                                          * FLEXOR's names: SCREEN FX, SCREEN SET, DISPLAY, a pixel each side) */
+static void glo_tabs(int32_t x, uint32_t lit)   /* (0.9.57: SYSTEM's seven; 0.9.68, FLEXOR's names: SCREEN FX, SCREEN
+                                          * SET, DISPLAY; 29 Nov 2026 the row the screen's width) */
 {
-    return tab_pad(x, g == GLO_HSET ? "DISPLAY" : GPART[g % NGPART], on, 1, 1);
+    const char *nm[NGLO];
+    uint32_t i;
+    int32_t on = -1;
+    for (i = 0; i < NGLO; i++) {
+        nm[i] = GLO_ORD[i] == GLO_HSET ? "DISPLAY" : GPART[GLO_ORD[i] % NGPART];
+        if (GLO_ORD[i] == lit)
+            on = (int32_t)i;
+    }
+    tabs_row(x, nm, 0, NGLO, on);
 }
 /* LOAF BREAKER (0.201): each button a domain, its name on the screen (the button keeps its print): LIVE (HOME), SOUNDS
  * (EDIT: the kick, the drums, the melody, the break), PATTERN (SEQ), SONG (ENV), MIX (LFO), EFFECTS (FX), SYSTEM (GLO) */
@@ -2453,41 +2497,53 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        int32_t hp = set.novice ? 4 : 2, hg = set.novice ? 3 : 2;   /* (0.9.95: five tabs in EXPERT, narrower) */
-        x = tab_pad(x, "PERFORM", ui.page == PG_HOME, hp, hg);
-        x = tab_pad(x, "GENERATOR", ui.page == PG_GEN, hp, hg);
-        if (!set.novice)
-            x = tab_pad(x, "SPLIT", ui.page == PG_SPLIT, hp, hg);
-        x = tab_pad(x, "CHAOS", ui.page == PG_CHAOS && !ui.chpg, hp, hg);   /* (0.9.75) */
-        tab_pad(x, "CHAOS+", ui.page == PG_CHAOS && ui.chpg, hp, hg);   /* (0.9.95) */
+        static const char *const HE[5] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+"};   /* (0.9.71 SPLIT,
+                                          * EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+) */
+        static const char *const HB[4] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+"};
+        int32_t at = ui.page == PG_HOME ? 0 : ui.page == PG_GEN ? 1 : ui.page == PG_SPLIT ? 2 : ui.chpg ? 4 : 3;
+        if (set.novice)
+            tabs_row(x, HB, 0, 4u, at > 2 ? at - 1 : at);
+        else
+            tabs_row(x, HE, 0, 5u, at);
     }
     else if (ui.page == PG_HSET)         /* (0.9.56: SYSTEM's tabs, SETTINGS lit) */
-        for (i = 0; i < NGLO; i++)
-            x = tab_glo(x, GLO_ORD[i], GLO_ORD[i] == GLO_HSET);
+        glo_tabs(x, GLO_HSET);
     else if (ui.page == PG_OVL) {        /* (LOAF BREAKER: EXPERT, its three tabs; BEGINNER, ARP EFFECTS alone: no tab) */
-        if (!set.novice)
-            for (i = 0; i < op_n(); i++)   /* (0.259, FLEXOR: MORE gone for now; 0.9.49 SEL KEYS; SEL WHITE and KITS
-                                          * 0.9.50-0.9.70; 0.9.93 REC BLK, REC ASN) */
-                x = tab_pad(x, OPAGE_NAME[op_at(i)], op_at(i) == ui.opage, op_n() > 7u ? 1 : 4, op_n() > 7u ? 1 : 3);
+        if (!set.novice) {               /* (0.259, FLEXOR: MORE gone for now; 0.9.49 SEL KEYS; SEL WHITE and KITS
+                                          * 0.9.50-0.9.70; 0.9.93 REC BLK, REC ASN; the names in full when they fit) */
+            static const char *const OPAGE_LONG[9] = {"ARP", "BLACK", "SEL BLACK", "ASSIGN", "HOME K4", "MOTION",
+                                                      "M SET", "REC BLK", "REC K"};
+            const char *nm[9], *lg[9];
+            int32_t on = -1;
+            for (i = 0; i < op_n(); i++) {
+                nm[i] = OPAGE_NAME[op_at(i)];
+                lg[i] = OPAGE_LONG[op_at(i)];
+                if (op_at(i) == ui.opage)
+                    on = (int32_t)i;
+            }
+            tabs_row(x, nm, lg, op_n(), on);
+        }
     }
     else if (ui.page == PG_TRACK)        /* LOAF BREAKER: ENV: TRACKS, PLAY, DROP */
-        for (i = 0; i < NTORD; i++)   /* (TRACKS, PLAY, DROP, BUILD: no "ENV" before them, for the room; 0.9.69:
-                                          * narrower, BUILD BRK and DROP BANK in full) */
-            x = tab_pad(x, TPART[TORDER[i]], TORDER[i] == ui.tpage, 3, 2);
+    {                                    /* (TRACKS, PLAY, DROP, BUILD: no "ENV" before them, for the room; 0.9.69:
+                                          * BUILD BRK and DROP BANK in full) */
+        const char *nm[NTORD];
+        int32_t on = -1;
+        for (i = 0; i < NTORD; i++) {
+            nm[i] = TPART[TORDER[i]];
+            if (TORDER[i] == ui.tpage)
+                on = (int32_t)i;
+        }
+        tabs_row(x, nm, 0, NTORD, on);
+    }
     else if (ui.page == PG_GLOBAL && ui.gpage == GP_BREAK)   /* (SOUNDS' BREAK: the break playing) */
         tab(x, break_name(set.brk), 1);
     else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
-        for (i = 0; i < NGLO; i++)
-            x = tab_glo(x, GLO_ORD[i], GLO_ORD[i] == ui.gpage);
+        glo_tabs(x, ui.gpage);
     else if (ui.page == PG_MIX) {
-        int32_t p = set.novice ? 4 : 2, g = set.novice ? 3 : 2;   /* (0.9.97: five in EXPERT, narrower) */
-        x = tab_pad(x, "LEVELS", !ui.mpage, p, g);
-        x = tab_pad(x, "ROUTING", ui.mpage == 1u, p, g);
-        if (!set.novice) {
-            x = tab_pad(x, "MASTER", ui.mpage == 2u, p, g);
-            x = tab_pad(x, "DYNAMICS", ui.mpage == 3u, p, g);   /* (LOAF BREAKER: COMP's and DUCK's timing, what DUCK ducks) */
-            tab_pad(x, "FILTERS", ui.mpage == 4u, p, g);   /* (0.9.97, FLEXOR) */
-        }
+        static const char *const MP[5] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS"};   /* (DYNAMICS:
+                                          * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
+        tabs_row(x, MP, 0, set.novice ? 2u : 5u, (int32_t)ui.mpage);
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[6] = "P";                /* LOAF BREAKER: the pattern, then SELECT's views (0.9.31, FLEXOR: FULL, DRUMS,
                                           * SETTINGS); the lane the keys edit in the header */
@@ -2496,13 +2552,17 @@ static void draw_tabs(void)
         int_text((int32_t)pat_cur() + 1, pn + 1);
         if (pat_next >= 0)
             text_cat(pn, ">");
-        x = tab_pad(x, pn, 0, 2, 2);
-        x = tab_pad(x, "BAR", v == 0u, 2, 2);   /* (29 Nov 2026, a TEST: BAR, LANE before the grid's two) */
-        x = tab_pad(x, "LANE", v == 1u, 2, 2);
-        x = tab_pad(x, "FULL", v == 2u, 2, 2);
-        x = tab_pad(x, "DRUMS", v == 3u, 2, 2);
-        x = tab_pad(x, "GROOVE", v == 4u, 2, 2);
-        tab_pad(x, "STEP", v == 5u, 2, 2);   /* (29 Nov 2026, FLEXOR: the break step by step, the last) */
+        {                                /* (the pattern, then BAR, LANE before the grid's two, GROOVE, STEP last) */
+            const char *nm[7];
+            nm[0] = pn;
+            nm[1] = "BAR";
+            nm[2] = "LANE";
+            nm[3] = "FULL";
+            nm[4] = "DRUMS";
+            nm[5] = "GROOVE";
+            nm[6] = "STEP";
+            tabs_row(x, nm, 0, 7u, (int32_t)v + 1);
+        }
     } else if (ui.page == PG_FX && !IS_KFX()) {
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
             x = tab(x, SLOT_NUM[i], i == fx_foc());

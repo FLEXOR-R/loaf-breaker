@@ -389,6 +389,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   + ENV again in a build, or no build); main.c `build_last_bar` (pat_pos) and `loop_last16` (the drop's kick in ahead).
   The says: BUILD, DROP AT LOOP END / DROP AT LOOP END. Scenarios dropkick buildroll dropbreak dropkpick tutorial
   re-timed.
+- The tabs the screen's width (29 Nov 2026, FLEXOR: "ajuster les onglets en haut pour qu'ils prennent toute la place de
+  gauche a droite de l'écran (hors edit) et peut-être optimiser certains noms d'onglets"): main.c `tabs_row` (the row
+  from x to TABS_R 238, the room shared out as the tabs' padding, gap 2 or 1; the longer names when they fit with 2 px a
+  side) on LIVE, SYSTEM (`glo_tabs`), ARP (`OPAGE_LONG`: BLACK, SEL BLACK, HOME K4 in full without the REC tabs), SONG,
+  MIX and PATTERN; the KICK and drums' tabs (EDIT) and the FX page's slots as before.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

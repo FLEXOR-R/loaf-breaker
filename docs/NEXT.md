@@ -24,5 +24,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   never in its middle: the build starts at the bar that makes it end there, SEL + ENV during a build drops at the end
   of the loop playing (not the next bar), and with no build the loop plays out first.
 - **A longer GAP**: SONG › BUILD's K4 GAP goes up to 1 BAR (half a bar at most before).
+- **Tabs across the screen**: on LIVE, PATTERN, SONG, MIX, ARP and SYSTEM the tabs now fill the top row from edge to
+  edge; ARP's say BLACK, SEL BLACK and HOME K4 in full when there is room.
 - **Lighter firmware**: the code of features gone long ago (REC as a black key, CHOPPAH's Bluetooth audio page and its
   demo) taken out.
