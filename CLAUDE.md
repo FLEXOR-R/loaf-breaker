@@ -290,7 +290,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   break while `build_on()` (build_p or build_wait) and playing: "AT THE DROP", ui.drop_asked set (the drop's DROP BRK,
   asked through `brk_by_drop`, no longer overrides it); `break_poll` waits for app.c `gap_live` (the render's GAP
   sounding with the break quiet: b_gapm not BREAK; swapped at once) or `build_last_bar` (then the bar's last 16th: on
-  the drop). Scenario dropbreak.
+  the drop). The header (main.c's build say, every 250 ms) says AT THE DROP and brk_next's name while one is waiting,
+  not BUILD n% (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut"). Scenario dropbreak (dropbreak_hdr.png).
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

@@ -2903,7 +2903,12 @@ void app_frame(void)
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);
         text_cat(t, "%");
-        app_say("BUILD", t);
+        if (brk_next >= 0)               /* (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut": a break picked
+                                          * in the build stays in the header, not the build's %, so the breaks can be
+                                          * turned through and read until the drop takes it) */
+            app_say("AT THE DROP", break_name((uint32_t)brk_next));
+        else
+            app_say("BUILD", t);
     }
     {                                    /* LOAF BREAKER: a build begun: its own kick (DROP's PRESETS, a track's DROP
                                           * item's K1), the one before back at the drop (or stopped) */

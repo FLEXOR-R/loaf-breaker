@@ -1,6 +1,7 @@
 # LOAF BREAKER (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se mette, mais une fois que le
 # drop est parti ... profiter du moment où il y a un silence avant le drop"): a break picked while a build runs waits:
 # it goes in in BUILD's GAP (the silence before the drop) or, without one, on the drop itself, never in the build.
+# The header says AT THE DROP and the break until then, not the build's % (FLEXOR: "priorité à ça sur le bandeau").
 # Here a 4-bar build (SEL + ENV), no GAP: the break turned in its first bar is still waiting two bars on, in at the drop.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropbreak.txt app/build/scenarios
 wait 4200
@@ -17,7 +18,9 @@ turn ALGO 1 10
 wait 100
 expect brk 1
 expect brk_next 1
-wait 2500
+wait 1200
+shot dropbreak_hdr.png
+wait 1300
 expect building 1
 expect brk_next 1
 wait 3000
