@@ -292,6 +292,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   sounding with the break quiet: b_gapm not BREAK; swapped at once) or `build_last_bar` (then the bar's last 16th: on
   the drop). The header (main.c's build say, every 250 ms) says AT THE DROP and brk_next's name while one is waiting,
   not BUILD n% (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut"). Scenario dropbreak (dropbreak_hdr.png).
+- COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
+  reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
+  kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
 - Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,

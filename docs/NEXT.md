@@ -6,3 +6,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   HH CP tabs and the row of the four drums are gone (BEGINNER keeps its own).
 - **A break picked during a drop's build stays in the header** (AT THE DROP and its name, in place of the build's %)
   until the drop takes it, so you can turn through the breaks and read them.
+- **COPY K1-K20** (KICK › OUT K4 PRESET) now copies the whole kick, its PRE EQ, SUB SPLIT, TOK and TAIL GATE too, as SEL
+  + ARP's paste already did.

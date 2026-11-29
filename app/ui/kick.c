@@ -1080,14 +1080,11 @@ static void kick_knob_turn(int i, int32_t d)
                 ui.redraw |= RG_FOOT;
                 return;
             }
-            *k = (*kmem_at(n));
-            k->volume = vol;
-            for (j = 0; j < KS_N; j++)
-                set.ksyn[j] = ksmem_at(n)[j];
-            kx_get(n);
-            kfx_get(n);                  /* (0.9.26: its FX section too) */
-            changed_fx();
-            klab.cur = (*klmem_at(n));      /* (LOAF BREAKER: its KICK LAB too) */
+            (void)vol;
+            (void)j;
+            kick_copy_from(n);           /* (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de
+                                          * subsplit et de pré-EQ ... ils ne reviennent pas": SEL + ARP's whole copy,
+                                          * its PRE EQ, SUB SPLIT, TOK and TAIL GATE with the rest; COPY K left them) */
             app_say(t, "ON THIS KICK");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
             changed_kick();

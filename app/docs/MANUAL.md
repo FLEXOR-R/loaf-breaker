@@ -922,10 +922,11 @@ for SCREAM, XSUB for SUB SPLIT, and SFX, PFX, GFX, CFX for the layers' effects, 
 selected**: ATTACK's PRESET (K1) or **OUT K4 PRESET** (BODY's last part): 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM,
 INDUSTRIAL, TERROR, SPINE, GABBER, MILLENNIUM, DOOMCORE (below), its volume and steps kept.
 
-**A kick copied onto another:** OUT K4 PRESET past the built-in kicks, **COPY K1 … COPY K20**: that memory's kick, its
-SYNTH and its knobs (KNOBS, CLEAN SUB, BASS, MORPH) onto the kick selected, its volume kept (pick the kick to fill
-with PRESETS, then the one to copy with K4). Quicker, anywhere in the KICK menu: **SEL + ARP** copies the kick (COPIED
-KICK n), PRESETS to another, **SEL + ARP** again pastes it there whole, its FX section too (PASTED KICK a > b). On a
+**A kick copied onto another:** OUT K4 PRESET past the built-in kicks, **COPY K1 … COPY K20**: that memory's whole kick onto
+the kick selected (its SYNTH, its knobs, its LAB, its FX section, its PRE EQ and SUB SPLIT, TOK and TAIL GATE), its
+volume kept (pick the kick to fill with PRESETS, then the one to copy with K4). Quicker, anywhere in the KICK menu: **SEL
++ ARP** copies the kick (COPIED KICK n), PRESETS to another, **SEL + ARP** again pastes it there, the same whole kick
+(PASTED KICK a > b). On a
 drum's page the same copies the drum's sound onto another of its memories.
 
 ### The kick's layers

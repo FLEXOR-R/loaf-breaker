@@ -1,5 +1,6 @@
 # LOAF BREAKER: a kick copied onto another, a track's items each their kick. KICK 4 gets a CLEAN SUB (TAIL, CLEAN
-# MORPH); KICK 5 (PRESETS) takes it all from KICK 4: BODY's OUT, K4 PRESET past the eleven built-in kicks, COPY K4.
+# MORPH); KICK 5 (PRESETS) takes it all from KICK 4: BODY's OUT, K4 PRESET past the eleven built-in kicks, COPY K4 (its PRE EQ
+# and SUB SPLIT too since 29 Nov 2026, FLEXOR: as SEL + ARP's paste).
 # Then ENV TRACKS, track 2: P1, P2 (K2); the second item KICK 7 (ALGORITHM back to it, K1); PLAY: KICK 5
 # for P1, KICK 7 as P2 comes in.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickcopy.txt app/build/scenarios
@@ -18,6 +19,11 @@ turn K1 20 10
 wait 100
 expect csub 40
 expect kslot 3
+kset px.low 5
+kset px.xo 13
+wait 100
+expect pxlow 5
+expect xo 13
 turn SELECT 1 10
 wait 200
 turn SELECT 1 10
@@ -41,6 +47,8 @@ turn K4 11 10
 wait 200
 expect kpreset 15
 expect csub 40
+expect pxlow 5
+expect xo 13
 shot kc_copy.png
 tap ENV
 wait 200
