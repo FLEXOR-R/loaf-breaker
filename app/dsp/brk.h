@@ -45,7 +45,11 @@ typedef struct {
     uint8_t ratchet;                     /* 1..4 */
     uint8_t prob;                        /* 0..100 */
     uint8_t rsv[2];
-} brk_step_t;
+} brk_step_t;                            /* (rsv[0], 29 Nov 2026: the step's ROLL, BRK_SROLL_*: 0 none) */
+/* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): a break step's ROLL, its slice again every so many of the
+ * tempo's 16ths, from the step on, through the RESTs after it (steps off), until the next step that hits */
+enum { BRK_SROLL_OFF, BRK_SROLL_4, BRK_SROLL_3_16, BRK_SROLL_8, BRK_SROLL_3_32, BRK_SROLL_8T, BRK_SROLL_16,
+       BRK_SROLL_16T, BRK_SROLL_32, BRK_SROLL_64, BRK_SROLL_N };
 #define STEP_REVERSE 1u
 #define STEP_CUT 2u                      /* (LOAF BREAKER 0.9.95: the slice cut short, a stab: brk_chaos_peek says it; the app's patterns don't keep it) */
 

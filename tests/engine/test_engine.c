@@ -3169,12 +3169,49 @@ static void test_guard(void)
     CHECK(e0 < 1e-9 && e1 > 1.0, "guard: silent outside it (%.3g), the break again once off (%.3g)", e0, e1);
 }
 
+/* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): a step's ROLL plays its slice again every 3/16 through the
+ * RESTs after it: the playhead back at the slice's start on steps 3 and 6; none without it */
+static uint32_t roll_jumps(uint32_t code)
+{
+    brk_step_t s;
+    uint32_t i, n, jumps = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM / 4.0f * 7.5f);
+    float prev = -1.0f;
+    fresh(2);
+    memset(&s, 0, sizeof s);
+    s.ratchet = 1u;
+    s.prob = 100u;
+    for (i = 0; i < 32u; i++) {
+        s.on = (uint8_t)(i == 0u || i >= 8u);
+        s.slice = (int8_t)(i == 0u ? 3 : BRK_NO_SLICE);
+        s.rsv[0] = (uint8_t)(i == 0u ? code : 0u);
+        brk_step_set(i, &s);
+    }
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        brk_status_t st;
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        brk_status(&st);
+        if (prev >= 0.0f && st.pos < prev - 200.0f)
+            jumps++;
+        prev = st.pos;
+    }
+    return jumps;
+}
+static void test_step_roll(void)
+{
+    uint32_t a = roll_jumps(BRK_SROLL_3_16), b = roll_jumps(0u), c = roll_jumps(BRK_SROLL_8);
+    CHECK(a == 2u && b == 0u && c == 3u, "step ROLL: 3/16 hits again twice in 7.5 steps (%u), none without (%u), 1/8 three times (%u)",
+          a, b, c);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1)
         outdir = argv[1];
     test_straight();
     test_guard();
+    test_step_roll();
     test_tempo_accuracy();
     test_free_play();
     test_quantised_key();

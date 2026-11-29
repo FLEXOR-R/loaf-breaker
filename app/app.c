@@ -1788,6 +1788,32 @@ static void hat_open_set(uint32_t pi, uint32_t s, int on)
     else
         b[HO_AT + s / 8u] &= (uint8_t)~(1u << (s & 7u));
 }
+/* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): each break step's ROLL (BRK_SROLL_*, 0 none), a nibble a
+ * step in steps.b's spare bytes 168..183 (the MELODY's old place too), 166-167 'R' 'L' the tag (an older save's
+ * leftovers: none); with the patterns, their groups, undo and copy as steps.b */
+#define SR_AT 166u
+static uint32_t sroll_of(uint32_t pi, uint32_t s)
+{
+    const uint8_t *b = steps.b[pi % NPAT];
+    uint32_t v;
+    s &= 31u;
+    if (b[SR_AT] != 'R' || b[SR_AT + 1u] != 'L')
+        return 0u;
+    v = (uint32_t)(b[SR_AT + 2u + s / 2u] >> (s & 1u) * 4u) & 15u;
+    return v < BRK_SROLL_N ? v : 0u;
+}
+static void sroll_set(uint32_t pi, uint32_t s, uint32_t v)
+{
+    uint8_t *b = steps.b[pi % NPAT];
+    s &= 31u;
+    if (b[SR_AT] != 'R' || b[SR_AT + 1u] != 'L') {
+        memset(&b[SR_AT + 2u], 0, 16u);
+        b[SR_AT] = 'R';
+        b[SR_AT + 1u] = 'L';
+    }
+    b[SR_AT + 2u + s / 2u] = (uint8_t)((b[SR_AT + 2u + s / 2u] & (s & 1u ? 0x0Fu : 0xF0u)) |
+                                       (v % BRK_SROLL_N) << (s & 1u) * 4u);
+}
 static void steps_defaults(void)          /* (none: from the patterns' HITS) */
 {
     uint32_t pi, d, s;
@@ -2095,7 +2121,8 @@ static void pat_step_of(uint32_t pi, uint32_t k)   /* step k of pattern pi, to t
     s.flags = (uint8_t)(b[2] & 1u ? STEP_REVERSE : 0u);
     s.ratchet = (uint8_t)(((b[2] >> 1) & 3u) + 1u);
     s.prob = 100u;
-    s.rsv[0] = s.rsv[1] = 0u;
+    s.rsv[0] = (uint8_t)sroll_of(pi, k);  /* (29 Nov 2026: its ROLL) */
+    s.rsv[1] = 0u;
     brk_step_set(k, &s);
 }
 static void pat_step_out(uint32_t k) { pat_step_of(set.pattern, k); }   /* step k of the pattern playing */

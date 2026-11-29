@@ -17,8 +17,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SEQ › STEP: write the break step by step**: the sequencer's last view (SELECT, after GROOVE). Break stopped, each
   white key plays its slice and writes it on the outlined step, then moves on; **black key 11 is a REST** there: no
   new hit, the slice before rings on through it, so a slice and two RESTs make a 3/16 (3 + 3 + 2 ...), drawn as one
-  block. ALGORITHM or K1 the step, K2 its slice, K3 its pitch, K4 five times right clears it all back to the
-  loop. Playing, the keys play as on HOME.
+  block. ALGORITHM or K1 the step, K2 its slice, **K3 its ROLL** (1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32,
+  1/64: the slice again at that rate through the RESTs after it, so 3/16 plus RESTs gives 3-3-2 stutters), K4 five
+  times right clears it all back to the loop. Hold the key you just pressed to set its own step. Playing, the keys play as on HOME.
 - **The drop at the loop's end**: a drop now always lands at the end of the break's loop (after its 32nd step),
   never in its middle: the build starts at the bar that makes it end there, SEL + ENV during a build drops at the end
   of the loop playing (not the next bar), and with no build the loop plays out first.

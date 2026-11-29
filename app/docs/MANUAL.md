@@ -597,7 +597,12 @@ the step outlined, then moves on to the next one; **black key 11 is a REST** the
 step, so the slice before rings on through it (drawn joined to it). A slice then two RESTs is a 3/16, a slice then one
 REST a 1/8: 3 + 3 + 2 is a slice, REST, REST, a slice, REST, REST, a slice, REST. With HOME's GATE turned down the
 slice stops at its gate and a REST is silence. **ALGORITHM** or **K1** moves the outline, **K2** changes the outlined step's slice (REST, LOOP,
-1–16), **K3** its pitch, **K4** turned five times right clears every step back to the loop. While the break plays, the
+1–16), **K3** its **ROLL**, **K4** turned five times right clears every step back to the loop. Hold the white key you
+just pressed and K2 / K3 change the step it wrote (the outline has moved on).
+
+A step's **ROLL** (OFF, 1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64) plays its slice again at that rate, on
+through the RESTs after it, until the next step that hits: a slice with ROLL 3/16 and seven RESTs hits on steps 1, 4
+and 7; with 1/32 it doubles inside its own step. Each repeat is drawn as a white tick over the steps. While the break plays, the
 keys play the slices as on HOME and black key 11 is its own function again (stop to write).
 
 ![SEQ › STEP: the break's 32 steps, the next one outlined](img/screen-stepbrk.png "SEQ › STEP")
@@ -1336,7 +1341,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | SEQ, a drum lane | Fill | Kick (KICK 1–20) / Sound (the drum's memory) | Clear / 4x4 | Length |
 | SEQ, a drum step held | Note (the kick's) | Hits | Cond | Nudge |
 | SEQ, GROOVE | Swing | Break rows | Follow | |
-| SEQ, STEP (stopped: white keys a slice, black key 11 a REST) | Step | Slice | Pitch | Clear (5× right) |
+| SEQ, STEP (stopped: white keys a slice, black key 11 a REST; a key held: its step) | Step | Slice | Roll: off · 1/4 · 3/16 · 1/8 · 3/32 · 1/8T · 1/16 · 1/16T · 1/32 · 1/64 | Clear (5× right) |
 | ENV TRACKS (ALGORITHM: the item; PRESETS: the track; SEL + PLAY: start here) | Kick (a DROP: its build's) | Put: pattern / DROP / END | Loops (a DROP: stutter) | Its break (a DROP: gap keeps) |
 | ENV PLAY (PLAY: the track) | Track | From item | At the end | |
 | ENV DROP (PRESETS: build kick) | Build bars | After the drop | Break | Crash |

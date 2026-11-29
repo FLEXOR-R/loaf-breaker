@@ -53,6 +53,32 @@ turn K4 5 30
 wait 200
 expect bs4 33825
 expect recstep 0
+# ROLL (FLEXOR: "un roll 3/16 assigné à un step"): key 1 held, K3 two right: 3/16 on the step it wrote; then three
+# RESTs and key 6: the roll heard on steps 1 and 4 (and 7 of the next... the next hit ends it)
+key w0 down
+wait 100
+turn K3 2 10
+wait 100
+key w0 up
+wait 100
+expect sroll0 2
+key b10 down
+wait 60
+key b10 up
+key b10 down
+wait 60
+key b10 up
+key b10 down
+wait 60
+key b10 up
+wait 60
+key b10 down
+wait 60
+key b10 up
+wait 60
+tapkey w5
+wait 200
+shot stepbrk_roll.png
 # SELECT on: BAR again (round); left from BAR: STEP
 turn SELECT 1 10
 wait 200

@@ -52,6 +52,13 @@ static int key_tuned(void)
 {
     if (ui.key_focus < 0 || !slices_page())
         return -1;
+    if (ui.page == PG_SEQ && ui.seqv == SV_STEP) {   /* (SEQ's STEP, stopped: the knobs the step's, the key's own
+                                          * settings left alone) */
+        brk_status_t st;
+        brk_status(&st);
+        if (!st.playing)
+            return -1;
+    }
     return ui.pad_focus >= 0 && ui.pad_since > ui.key_since ? -1 : ui.key_focus;
 }
 

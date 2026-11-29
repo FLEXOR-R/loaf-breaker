@@ -335,8 +335,16 @@ static void rec_move(int32_t d)
  * de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST
  * uniquement dans ce mode"): SEQ's last view, after GROOVE. Stopped, a white key plays its slice and writes it on the
  * step rec_step, then on to the next; the last black key (11) a REST: the step off (no slice starts there), on to the
- * next. ALGORITHM and K1 the step, K2 its slice, K3 its pitch, K4 CLEAR (five detents right: every step back to the
- * loop). Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
+ * next. ALGORITHM and K1 the step, K2 its slice, K3 its ROLL (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step":
+ * the slice again every 1/4 .. 1/64, through the RESTs after it, app.c sroll_*, brk.c sr_*), K4 CLEAR (five detents
+ * right: every step back to the loop, no roll). A white key still held: K2 and K3 that key's step, the one it wrote.
+ * Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
+static const char *const SROLL_NAME[BRK_SROLL_N] = {"OFF", "1/4", "3/16", "1/8", "3/32", "1/8T", "1/16", "1/16T",
+                                                     "1/32", "1/64"};
+static const uint8_t SROLL_96[BRK_SROLL_N] = {0u, 96u, 72u, 48u, 36u, 32u, 24u, 16u, 12u, 6u};   /* (in 96ths of a
+                                          * 16th... of a bar's 16th x 24: the picture's ticks) */
+static int8_t step_hk = -1;              /* (the white key that wrote last, while held: its step) */
+static uint8_t step_hs;
 static int step_entry(void) { return ui.page == PG_SEQ && ui.seqv == SV_STEP && !playing_now(); }
 #define UNDO_STEP 12u
 static void step_say(const char *what)
@@ -352,12 +360,22 @@ static void step_say(const char *what)
     app_say(what, playing_now() ? "STOP TO WRITE" : t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void step_write(uint32_t v)       /* (v: st[k][0], 0 a REST, 2 + a slice) */
+static uint32_t step_tgt(void)           /* (the step K2 / K3 edit: a held key's, else the outlined one) */
+{
+    if (step_hk >= 0 && ui.keys >> WK[step_hk] & 1u)
+        return step_hs;
+    step_hk = -1;
+    return rec_step % pat_len();
+}
+static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a slice; key the white key, -1 none) */
 {
     uint32_t n = pat_len(), k = rec_step % n;
     char t[8];
     undo_mark(UNDO_STEP);
+    step_hk = (int8_t)key;
+    step_hs = (uint8_t)k;
     pat_now()->st[k][0] = (uint8_t)v;
+    sroll_set(set.pattern, k, 0u);       /* (a new hit: no roll till K3 gives it one) */
     pat_step_out(k);
     set_dirty = 1u;
     rec_step = (uint8_t)((k + 1u) % n);
@@ -372,7 +390,7 @@ static uint8_t step_clr_n;
 static uint32_t step_clr_t;
 static void step_value(int i, char *t)
 {
-    uint32_t n = pat_len(), k = rec_step % n, v = pat_now()->st[k][0];
+    uint32_t n = pat_len(), k = i == 1 || i == 2 ? step_tgt() : rec_step % n, v = pat_now()->st[k][0];
     t[0] = 0;
     if (i == 0) {
         char u[4];
@@ -385,12 +403,9 @@ static void step_value(int i, char *t)
             int_text((int32_t)v - 1, t);
         else
             text_cat(t, v ? "LOOP" : "REST");
-    } else if (i == 2) {
-        int32_t p = (int8_t)pat_now()->st[k][1];
-        int_text(p, p > 0 ? t + 1 : t);
-        if (p > 0)
-            t[0] = '+';
-    } else if (step_clr_n && plat_ms() - step_clr_t < 2000u) {
+    } else if (i == 2)
+        text_cat(t, SROLL_NAME[sroll_of(set.pattern, k)]);
+    else if (step_clr_n && plat_ms() - step_clr_t < 2000u) {
         int_text(5 - (int32_t)step_clr_n, t);
         text_cat(t, " MORE >");
     } else
@@ -416,6 +431,7 @@ static void step_turn(int i, int32_t d)
             undo_mark(UNDO_CLEAR);
             for (s = 0; s < PAT_STEPS; s++) {
                 pat_now()->st[s][0] = 1u;
+                sroll_set(set.pattern, s, 0u);
                 pat_step_out(s);
             }
             rec_step = 0u;
@@ -428,15 +444,18 @@ static void step_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
+    k = step_tgt();
+    b = pat_now()->st[k];
     undo_mark(UNDO_STEP);
     if (i == 1)                          /* REST, LOOP, slices 1.. */
         b[0] = (uint8_t)clamp((int32_t)b[0] + (d > 0 ? 1 : -1), 0, (int32_t)(n_slices() + 1u));
-    else
-        b[1] = (uint8_t)(int8_t)clamp((int8_t)b[1] + (d > 0 ? 1 : -1), -12, 12);
+    else                                 /* ROLL: OFF, 1/4 .. 1/64 */
+        sroll_set(set.pattern, k, (uint32_t)clamp((int32_t)sroll_of(set.pattern, k) + (d > 0 ? 1 : -1), 0,
+                                                  (int32_t)BRK_SROLL_N - 1));
     pat_step_out(k);
     set_dirty = 1u;
     step_value(i, t);
-    app_say(i == 1 ? "SLICE" : "PITCH", t);
+    app_say(i == 1 ? "SLICE" : "ROLL", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void midi_slice(int s, int on)    /* a note 48..63: as the white key, recorded with REC */
@@ -1311,6 +1330,23 @@ static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the 
                 cv_rect(x - 1, y + ch, w + 2, 2, C_WHITE);
                 cv_rect(x - 1, y, 2, ch, C_WHITE);
                 cv_rect(x + w - 1, y, 2, ch, C_WHITE);
+            }
+        }
+        for (i = 0; i < 16u; i++) {      /* (the ROLLs over the cells: a tick at each hit, through the RESTs after) */
+            uint32_t k = h * 16u + i, v = p->st[k][0], r = k < n ? sroll_of(set.pattern, k) : 0u;
+            int32_t x = sv_x(i);
+            int now = st->playing && st->step == (int32_t)k;
+            if (v >= 2u && r) {
+                uint32_t q = SROLL_96[r], at, e = k + 1u;
+                while (e < n && !p->st[e][0])
+                    e++;
+                for (at = q; at < (e - k) * 24u; at += q) {
+                    uint32_t ks = k + at / 24u, col = ks % 16u;
+                    if (ks / 16u != h)
+                        break;
+                    cv_rect(sv_x(col) + (int32_t)((at % 24u) * (uint32_t)sv_w(col) / 24u), y + 13, 2, 18, C_WHITE);
+                }
+                cv_text(x + 1, y + ch - 9, &FONT_T, SROLL_NAME[r], now ? C_BLACK : C_AMB);
             }
         }
     }

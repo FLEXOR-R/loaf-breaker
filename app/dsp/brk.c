@@ -90,6 +90,9 @@ static float roll_gain = 1.0f;           /* this repeat's level (the decay) */
 static float gate_pos;                   /* samples into the gate's cycle */
 static float rat_len, rat_left;
 static uint32_t rat_count;
+static float sr_len, sr_left, sr_pitch;  /* (29 Nov 2026: a step's ROLL: its length in samples, the next hit's, pitch) */
+static int32_t sr_slice = -1;            /* (the slice it rolls, -1 none) */
+static int sr_rev;
 static int32_t rat_slice;
 static int rat_rev;
 static float rat_pitch, step_pitch, rat_dp;   /* (rat_dp, 0.9.95: a big roll's pitch a repeat) */
@@ -619,6 +622,7 @@ static void on_step(const brk_break_t *b)
     const brk_step_t *p;
     int32_t s = BRK_NO_SLICE;
     int rev = (pads_now >> PAD_REVERSE) & 1u, cut = 0;
+    int32_t sr_keep;
     step = (int32_t)(((uint32_t)(step + 1)) % n);
     if (hl && !((uint32_t)step % hl)) {  /* a bar line (a split's halves are its bars): the half asked for */
         half_on = b->split ? p_half : -1;
@@ -630,6 +634,8 @@ static void on_step(const brk_break_t *b)
     step_age = 0.0f;
     rat_count = 0u;
     step_pitch = 0.0f;
+    sr_keep = sr_slice;                  /* (a step's ROLL: on through a REST, else this step's own or none) */
+    sr_slice = -1;
     if (p_ps.gate_div != 0u || !(step & 1))
         gate_pos = 0.0f;                 /* the gate starts with the step (1/8: every other step) */
     if (K1->pending != BRK_NO_SLICE && K1->pending_wait < 0.0f && steps_total >= K1->pending_at)
@@ -653,8 +659,10 @@ static void on_step(const brk_break_t *b)
         step_pitch = (float)(int32_t)((brk_randf(&rng) * 2.0f - 1.0f) * p_ps.rnd_pitch);
     } else {
         int32_t f;
-        if (!p->on)
+        if (!p->on) {                    /* (a REST: the slice before, and its ROLL, ring on) */
+            sr_slice = sr_keep;
             return;
+        }
         if (p->prob < 100u && brk_randf(&rng) * 100.0f >= (float)p->prob)
             return;
         f = follow_slice(b, ch_mathq((uint32_t)step, n, bar));   /* (CHAOS's MATH: the bar's first m 16ths round
@@ -693,6 +701,15 @@ static void on_step(const brk_break_t *b)
         step_pitch = keep;
         if (cut && s >= 0 && (uint32_t)s < b->nslices)   /* (0.9.95: CUT: a quarter of the slice, then its fade) */
             v[cur].gate_left = 0.25f * (float)(b->slice[s + 1] - b->slice[s]);
+        if (p->rsv[0] && p->rsv[0] < BRK_SROLL_N && s >= 0 && !(((pads_now >> PAD_RANDOM) & 1u))) {   /* (its ROLL) */
+            static const float SR_16[BRK_SROLL_N] = {0.0f, 4.0f, 3.0f, 2.0f, 1.5f, 4.0f / 3.0f, 1.0f, 2.0f / 3.0f,
+                                                     0.5f, 0.25f};
+            sr_len = step_len() * SR_16[p->rsv[0]];
+            sr_left = sr_len;
+            sr_slice = s;
+            sr_rev = rev;
+            sr_pitch = keep;
+        }
     }
     if (roll_arm)
         roll_begin(b);
@@ -741,6 +758,8 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         v[0].loop = v[1].loop = 0;
         frz_set = 0u;
     }
+    if (on & 1u << PAD_TAPESTOP && p_vinyl)
+        sr_slice = -1;                   /* (a step's ROLL too) */
     if (on & 1u << PAD_TAPESTOP && p_vinyl) {   /* LOAF BREAKER: the vinyl slows what plays down to nothing: no gate,
                                           * no ratchet, no slice's end (a gated, reversed or one-shot slice ended
                                           * there: the stop cut off) */
@@ -881,6 +900,7 @@ void brk_render(float *out, uint32_t n)
         roll_slice = -1;
         roll_arm = 0u;
         rat_count = 0u;
+        sr_slice = -1;
         for (j = 0; j < 2u; j++) {
             kl[j].pending = BRK_NO_SLICE;
             if (kl[j].slice < 0)
@@ -987,6 +1007,14 @@ void brk_render(float *out, uint32_t n)
                 clk_left -= 1.0f;
             }
             step_age += 1.0f;
+            if (sr_slice >= 0) {         /* (a step's ROLL: its slice again) */
+                sr_left -= 1.0f;
+                if (sr_left <= 0.0f) {
+                    sr_left += sr_len;
+                    trigger(b, sr_slice, sr_rev);
+                    step_pitch = sr_pitch;
+                }
+            }
             if (rat_count) {             /* the step's ratchet hits */
                 rat_left -= 1.0f;
                 if (rat_left <= 0.0f) {
@@ -1170,6 +1198,7 @@ BRK_COLD void brk_init(void)
     roll_gain = 1.0f;
     gate_pos = 0.0f;
     rat_count = 0u;
+    sr_slice = -1;
     step_pitch = 0.0f;
     steps_total = pat_org = 0u;
     rewind_seen = p_rewind;
