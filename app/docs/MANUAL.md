@@ -411,7 +411,7 @@ ENV** while a track plays drops into its next pattern and the track goes on from
   filter and the noise build), RANDOM (each build picks one).
 - **K2 SWEEP**: HIGH-PASS, LOW-PASS (closing down to ~400 Hz), NONE, RANDOM.
 - **K3 RISER**: the rising noise, OFF to 200 %.
-- **K4 GAP**: silence just before the drop (none, a 16th, an 8th, a beat, half a bar), so the drop hits out of
+- **K4 GAP**: silence just before the drop (none, a 16th, an 8th, a beat, half a bar, a whole bar), so the drop hits out of
   nothing.
 - **PRESETS: BUILD KICK**: the kick the build plays (SAME, or KICK 1–20: for its kick roll, say), the one before back
   at the drop (a track's DROP item has its own: TRACKS K1).

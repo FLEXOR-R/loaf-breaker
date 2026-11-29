@@ -388,6 +388,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   + ENV again in a build, or no build); main.c `build_last_bar` (pat_pos) and `loop_last16` (the drop's kick in ahead).
   The says: BUILD, DROP AT LOOP END / DROP AT LOOP END. Scenarios dropkick buildroll dropbreak dropkpick tutorial
   re-timed.
+- BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
+  (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
   rec_fn, REC_KEY; kx2.selrec and rsv[50..51] stay in the layout, unread), ui/bta.c and ui/demo.c, screen.c mark / title,
   pads.c fx_ring / fx_line (-248 B). The compiler already drops unreferenced statics: what saves flash is code still

@@ -510,7 +510,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         b_style = (uint8_t)(set.drop_style < DS_RANDOM ? set.drop_style : drop_rand(DS_RANDOM));   /* (BUILD) */
         b_sweep = (uint8_t)(set.drop_sweep < 3u ? set.drop_sweep : drop_rand(3u));
         b_riser = (float)(set.drop_riser > 100u ? 100u : set.drop_riser) * 0.02f;
-        b_gap = DROP_GAP[set.drop_gap % 5u];
+        b_gap = DROP_GAP[set.drop_gap % 6u];
         ui.build_said = plat_ms();
         ui.drop_early = ui.drop_asked = 0u;
         int_text((int32_t)ui.drop_pat + 1, t + 3);
@@ -1333,8 +1333,8 @@ static void track_value(int i, char *t)
                 text_cat(t, "%");
             }
         } else {
-            static const char *const G[5] = {"NONE", "1/16", "1/8", "1 BEAT", "1/2 BAR"};
-            text_cat(t, G[set.drop_gap % 5u]);
+            static const char *const G[6] = {"NONE", "1/16", "1/8", "1 BEAT", "1/2 BAR", "1 BAR"};
+            text_cat(t, G[set.drop_gap % 6u]);
         }
         return;
     }
@@ -1514,7 +1514,7 @@ static void track_turn(int i, int32_t d)
         else if (i == 2)
             set.drop_riser = (uint8_t)clamp((int32_t)set.drop_riser + d * 5, 0, 100);
         else
-            set.drop_gap = (uint8_t)clamp((int32_t)set.drop_gap + dir, 0, 4);
+            set.drop_gap = (uint8_t)clamp((int32_t)set.drop_gap + dir, 0, 5);
         changed();
         track_say(i);
         return;
