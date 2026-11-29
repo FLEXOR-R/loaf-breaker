@@ -18,7 +18,8 @@ void app_splash(void);
 #define CH_RESET_TEXT "15"
 #define CH_TAGLINE 0                     /* GLOUPI BREAKS: no "AMEN CHOPPER  FOR THE FM-1" under the name */
 #define CH_LOGO 1                        /* LOAF BREAKER: its picture on the splash, 1.5 s (splash_data.h), its
-                                          * lettering on the start screen (title_data.h) */
+                                          * lettering on the start screen (the splash's last rows since 29 Nov 2026:
+                                          * title_data.h's 6.2 KB gone) */
 #define CH_DEMO 0                        /* GLOUPI BREAKS: no demo (CHOPPAH: 1, ui/demo.c) */
 #define APP_PALETTE 3u                   /* gfx.c's red (GLOUPI BREAKS; CHOPPAH: 1u, amber) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */

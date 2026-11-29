@@ -340,7 +340,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Image 579,740 B (~1.8 KB left).
 - The slices' roles on HOME (29 Nov 2026, FLEXOR, from CHOPPAH's PERFORM in a player's video): screen.c draw_blocks
   writes each slice's role from brk_get_break()->roles (brk_auto_roles, CHAOS's Slice Map) top left, K S H P (in that
-  order when several), FONT_XS white. Scenario hset's home_slices.png.
+  order when several), black in a band of seq.c's DR_COL (FLEXOR: "les lettres sont un peu par dessus le gris"), the
+  shape 9/10 high, centred lower (y 24). Scenario hset's home_slices.png.
+- Room (29 Nov 2026, FLEXOR: "comment gagner de la place"): the start screen's lettering is the splash's own last rows
+  (screen.c grey_draw's r0, SPLASH_LOGO_ROW 164): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

@@ -4,7 +4,7 @@
 
   tools/make_egg.py art/loaf_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
   tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth
-  tools/make_egg.py art/loaf_breaker.webp app/title_data.h --name TITLE --rows 890:1254 --trim --fit 232x42
+  (the start screen's TITLE, title_data.h, gone 29 Nov 2026: it draws the splash's last rows, its lettering)
 
 --rows A:B keeps the source's rows A..B-1 (before anything else); --trim cuts the transparent margins (alpha over 40);
 --fit WxH scales it to fit W x H, aspect kept, and the picture is that size (without --fit: centred in SIZE x SIZE).

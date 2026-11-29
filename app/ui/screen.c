@@ -89,11 +89,13 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
         return 0;
     return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
 }
+#define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
 static void grey_draw(const uint8_t *rle, uint32_t len, const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
-                      int32_t y0)
+                      int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
+                                          * splash's own, its last rows: title_data.h's 6.2 KB gone) */
 {
     int32_t r, sh;
-    for (r = 0; r < h; r += sh) {
+    for (r = r0; r < h; r += sh) {
         uint32_t i;
         int32_t x = 0, row = 0;
         sh = h - r < 60 ? h - r : 60;
@@ -126,7 +128,7 @@ static void grey_draw(const uint8_t *rle, uint32_t len, const uint16_t *pal, int
                 }
             }
         }
-        cv_blit(0, (uint32_t)(y0 + r));
+        cv_blit(0, (uint32_t)(y0 + r - r0));
     }
 }
 
@@ -142,7 +144,7 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     gl_seed = age / 40u;
     sfx_splash_d = (uint8_t)(2 + gl_amt / 4);   /* (LOAF BREAKER: its red off, the more as it jumps) */
     gl_band = age < 700u ? (int32_t)(age * (uint32_t)SPLASH_H / 560u) - 8 : -1;   /* (rolling down the picture) */
-    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H);
+    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
     gl_amt = 0;
     gl_band = -1;
     sfx_splash_d = 0u;
@@ -155,7 +157,7 @@ void app_splash(void)
     lcd_fill(0, 0, 240, 240, C_BLACK);
 #if CH_LOGO
     sfx_splash_d = 2u;                   /* (LOAF BREAKER: the picture's red two pixels off) */
-    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H);
+    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
     sfx_splash_d = 0u;
     {
         char t[24];                     /* (a TEST's "0.268 TEST 12" too) */
@@ -220,7 +222,8 @@ static void intro_draw(uint32_t now)
         cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
         cv_blit(0, 16);
 #if CH_LOGO                              /* LOAF BREAKER: its lettering */
-        grey_draw(TITLE_RLE, sizeof TITLE_RLE, TITLE_PAL, TITLE_W, TITLE_H, (240 - TITLE_W) / 2, 114);
+        grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
+                  SPLASH_LOGO_ROW);      /* (the splash's lettering, its last rows) */
 #else
         cv_begin(240, 56, C_BLACK);
         title(0);
@@ -489,9 +492,9 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
             if (held)
                 cv_rect(x + 2, 2, 24, 46, ground);
             if (have)
-                for (c = 0; c < BLK_W - 4u; c++) {   /* the slice's shape, 22 columns of its 26 */
-                    int32_t h = blk_px[k][c * BLK_W / (BLK_W - 4u)];
-                    cv_rect(x + 3 + (int32_t)c, 19 - h / 2, 1, h + 1, ink);
+                for (c = 0; c < BLK_W - 4u; c++) {   /* the slice's shape, 22 columns of its 26 (under the role's band) */
+                    int32_t h = blk_px[k][c * BLK_W / (BLK_W - 4u)] * 9 / 10;
+                    cv_rect(x + 3 + (int32_t)c, 24 - h / 2, 1, h + 1, ink);
                 }
             if (have) {                  /* (29 Nov 2026, FLEXOR, as CHOPPAH's: the slice's role heard, K S H P, top
                                           * left: brk_auto_roles, the Slice Map CHAOS uses) */
@@ -499,8 +502,12 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
                 uint32_t r = bb && k < BRK_MAX_SLICES ? bb->roles[k] : 0u;
                 const char *rl = r & 1u << BRK_ROLE_KICK ? "K" : r & 1u << BRK_ROLE_SNARE ? "S" :
                                  r & 1u << BRK_ROLE_HAT ? "H" : r & 1u << BRK_ROLE_PERC ? "P" : "";
-                if (rl[0])
-                    cv_text(x + 3, 1, &FONT_XS, rl, on ? C_BLACK : C_WHITE);
+                if (rl[0]) {             /* (a band in the role's colour, the sequencer's: kick red, snare amber,
+                                          * hat cyan, another hit violet; its letter black, clear of the shape) */
+                    uint32_t d = rl[0] == 'K' ? DR_KICK : rl[0] == 'S' ? DR_SNARE : rl[0] == 'H' ? DR_HAT : DR_CLAP;
+                    cv_rect(x + 2, 2, 24, 11, DR_COL[d]);
+                    cv_text(x + 4, 2, &FONT_XS, rl, C_BLACK);
+                }
             }
             int_text((int32_t)k + 1, t);
             cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
