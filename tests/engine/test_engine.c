@@ -3150,11 +3150,31 @@ static void test_hat_clap_lab(void)
     perc_set_lab(PV_CLAP, l);
 }
 
+/* (29 Nov 2026) brk_guard: the break reads only [lo, hi); outside it, silence (the next break written round it) */
+static void test_guard(void)
+{
+    int32_t seen, sl[64];
+    uint32_t bar = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f), i;
+    double e0 = 0.0, e1 = 0.0;
+    fresh(1);
+    brk_play(1);
+    brk_guard(0, 0);                     /* (nothing readable) */
+    render(buf, bar / 2u, &seen, sl, 64);
+    for (i = 0; i < bar / 2u; i++)
+        e0 += (double)buf[i] * buf[i];
+    brk_guard(0, 0x7FFFFFFF);
+    render(buf, bar / 2u, &seen, sl, 64);
+    for (i = 0; i < bar / 2u; i++)
+        e1 += (double)buf[i] * buf[i];
+    CHECK(e0 < 1e-9 && e1 > 1.0, "guard: silent outside it (%.3g), the break again once off (%.3g)", e0, e1);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1)
         outdir = argv[1];
     test_straight();
+    test_guard();
     test_tempo_accuracy();
     test_free_play();
     test_quantised_key();

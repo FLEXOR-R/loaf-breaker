@@ -328,6 +328,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   KICK, or the one from before) put in at `gap_live` or the build's last 16th (build_last_bar, bar16 15), `drop_kearly`;
   the drop then changes nothing more but a track item's kick and a later pick. Probes dkpick dkat (the kick as the drop
   came); scenario dropkpick.
+- Break changes without the 16th's silence (29 Nov 2026, FLEXOR: "quand je change de break y'a toujours une micro
+  coupure ... que le break change a la fin de la mesure qui joue"): main.c break_poll: the next break (a bank break in
+  ADPCM, no split: app.c `break_bg_ok`) decoded into pcm_a during the bar's last 16th round the samples the old one still
+  reads there (`break_bg_start` / `break_bg_step` 24,576 a frame / `break_bg_end`: [lo, hi) from st.pos and the speed,
+  x2 + 0.1 s + 1024, its ADPCM state kept at lo and decoded last), dsp brk.c `brk_guard(lo, hi)` (pcm_at: silence outside
+  them, a key pressed meanwhile reads nothing new); muted only `brk_fr_ms` + 18 ms + what is left to decode before the
+  bar; else (a split, the VST's 16-bit bank, a key / pad / roll / layer at that 16th, BREAK TIME HALF) the old way but
+  muted as late as the measured decode (`brk_ld_ms`) and two frames allow; the roles and the strip's wave after the swap
+  (`brk_post_later`, break_post). Engine test test_guard. Host: the silence 76 ms -> 42 ms (its frames are 20 ms apart).
+  Image 579,740 B (~1.8 KB left).
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

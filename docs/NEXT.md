@@ -9,3 +9,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   its BUILD KICK and the kick from before. The header shows the last of the break and the kick you turned.
   The drop's kick now goes in just ahead of the drop (in the GAP, or the build's last 16th), so the drop's very first
   kick is it, not the build's.
+- **Smoother break changes**: playing, a new break still comes in at the end of the bar, but the old one now plays on
+  through the bar's last 16th: the new one is prepared around the bit still playing, and the silence before the bar is
+  only a few hundredths of a second (the whole last 16th before).

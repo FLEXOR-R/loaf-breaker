@@ -2552,17 +2552,112 @@ static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
     return d;
 }
 
+static uint8_t brk_post_later;           /* (29 Nov 2026: break_load leaves the roles and the strip's wave for after the swap,
+                                          * break_post: the break's silence the decode alone) */
+static void break_post(const brk_break_t *b)
+{
+    brk_auto_roles((brk_break_t *)b);    /* (0.9.75: the Slice Map heard, for HOME › CHAOS) */
+    wave_build(b);
+}
+static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's break, its PCM in pcm_a) */
+{
+    uint32_t k;
+    d->pcm = pcm_a;
+    d->len = s->len;
+    d->rate = s->rate;
+    d->bpm_x100 = s->bpm_x100;
+    d->bars = s->bars;
+    d->nslices = s->nslices;
+    d->split = 0u;
+    for (k = 0; k <= s->nslices; k++)
+        d->slice[k] = s->slice[k];
+    for (k = 0; k < 12u; k++)
+        d->name[k] = s->name[k];
+    d->name[12] = 0;
+}
+/* (29 Nov 2026, FLEXOR: "quand je change de break y'a toujours une micro coupure"): the next break decoded into pcm_a
+ * while the old one plays its bar's last 16th, round the samples it reads there [lo, hi) (brk_guard keeps it to
+ * them), a part each frame; those last, in the silence just before the bar. bl_* the work: 0 none */
+static struct {
+    uint8_t on, saved;
+    int32_t lo, hi;                      /* (the old break's samples still read) */
+    uint32_t front, len, brk;
+    const uint8_t *src;
+    const bank_slot_t *slot;
+    adpcm_state_t st, at_lo;
+} bl;
+static int break_bg_ok(uint32_t i)      /* (a bank break in ADPCM, no split: it can be written round the old one) */
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = slot_of(i, &bk);
+    return s && !BANK_PCM16(s) && !split_on_of(i) && s->len <= CH_PCM_MAX;
+}
+static int break_bg_start(uint32_t i, int32_t lo, int32_t hi)   /* 1: begun */
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = slot_of(i, &bk);
+    if (!break_bg_ok(i))
+        return 0;
+    bl.on = 1u;
+    bl.saved = 0u;
+    bl.lo = lo < 0 ? 0 : lo;
+    bl.hi = hi;
+    bl.front = 0u;
+    bl.len = s->len;
+    bl.brk = i;
+    bl.src = bk + s->data_off;
+    bl.slot = s;
+    bl.st.pred = 0;
+    bl.st.index = 0u;
+    brk_guard(bl.lo, bl.hi);
+    return 1;
+}
+static int break_bg_step(uint32_t n)     /* n samples more, round [lo, hi); 1: all but those done */
+{
+    uint32_t e = bl.front + n < bl.len ? bl.front + n : bl.len;
+    for (; bl.front < e; bl.front++) {
+        int16_t v;
+        if ((int32_t)bl.front == bl.lo) {
+            bl.at_lo = bl.st;            /* (the state where the part still playing begins: decoded last) */
+            bl.saved = 1u;
+        }
+        v = adpcm_at(&bl.st, bl.src, bl.front);
+        if ((int32_t)bl.front < bl.lo || (int32_t)bl.front >= bl.hi)
+            pcm_a[bl.front] = v;
+    }
+    return bl.front >= bl.len;
+}
+static const brk_break_t *break_bg_end(void)   /* (the old break silent) the rest, the part it played, the header */
+{
+    brk_break_t *d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
+    uint32_t i, e = (uint32_t)bl.hi < bl.len ? (uint32_t)bl.hi : bl.len;
+    (void)break_bg_step(bl.len);
+    if (bl.saved)
+        for (i = (uint32_t)bl.lo; i < e; i++)
+            pcm_a[i] = adpcm_at(&bl.at_lo, bl.src, i);
+    brk_guard(0, 0x7FFFFFFF);
+    bl.on = 0u;
+    break_hdr(d, bl.slot);
+    set.brk = (uint8_t)bl.brk;
+    return d;
+}
+static void break_bg_drop(void)          /* (given up: the old break as it is, unguarded; pcm_a partly new: the caller
+                                          * mutes and decodes it whole) */
+{
+    if (bl.on)
+        brk_guard(0, 0x7FFFFFFF);
+    bl.on = 0u;
+}
 static const brk_break_t *break_load(uint32_t i)
 {
     const uint8_t *bk;
     const bank_slot_t *s = slot_of(i, &bk);
     brk_break_t *d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
     const brk_break_t *b = &brk0;
-    uint32_t k;
     if (s && split_on_of(i) && split_load(i, split_b_of(i), d)) {   /* (0.9.71: the split, A and B) */
         set.brk = (uint8_t)i;
-        brk_auto_roles(d);               /* (0.9.75: its Slice Map, for CHAOS) */
-        wave_build(d);
+        if (!brk_post_later)
+            break_post(d);               /* (0.9.75: its Slice Map, for CHAOS; the strip) */
         return d;
     }
     if (s) {
@@ -2571,18 +2666,7 @@ static const brk_break_t *break_load(uint32_t i)
             memcpy(pcm_a, bk + s->data_off, 2u * s->len);
         else
             adpcm_decode(&st, bk + s->data_off, pcm_a, s->len);
-        d->pcm = pcm_a;
-        d->len = s->len;
-        d->rate = s->rate;
-        d->bpm_x100 = s->bpm_x100;
-        d->bars = s->bars;
-        d->nslices = s->nslices;
-        d->split = 0u;
-        for (k = 0; k <= s->nslices; k++)
-            d->slice[k] = s->slice[k];
-        for (k = 0; k < 12u; k++)
-            d->name[k] = s->name[k];
-        d->name[12] = 0;
+        break_hdr(d, s);
         b = d;
     } else {                             /* a built-in style, played into RAM now */
         if (i >= n_synth)
@@ -2593,8 +2677,8 @@ static const brk_break_t *break_load(uint32_t i)
 #endif
     }
     set.brk = (uint8_t)i;
-    brk_auto_roles((brk_break_t *)b);    /* (0.9.75: the Slice Map heard, for HOME › CHAOS) */
-    wave_build(b);
+    if (!brk_post_later)
+        break_post(b);
     return b;
 }
 

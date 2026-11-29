@@ -148,6 +148,9 @@ typedef struct {
 void brk_init(void);
 void brk_set_break(const brk_break_t *b);   /* main loop; takes effect at once (call stopped, or at a bar) */
 void brk_mute(int on);                   /* the break silent (an 8 ms fade), the clock and the steps running on */
+/* (29 Nov 2026) the samples [lo, hi) the break may read; outside, silence (the main loop writes the next break's PCM
+ * round the part still playing); brk_guard(0, 0x7FFFFFFF) to end it */
+void brk_guard(int32_t lo, int32_t hi);
 void brk_swap_break(const brk_break_t *b);   /* b takes over at the next step (stopped: the next render), its
                                           * voices clean, and the mute ends. Swapping while the old break
                                           * plays muted lets the main loop rewrite its PCM meanwhile */

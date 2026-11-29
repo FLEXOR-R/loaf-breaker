@@ -139,8 +139,11 @@ static uint32_t rewind_seen;
 static int was_playing;                  /* the transport at the last render: a stop fades the break out */
 static volatile uint32_t n_renders;
 
+static volatile int32_t p_glo = 0, p_ghi = 0x7FFFFFFF;   /* (29 Nov 2026: brk_guard: the samples the break may read) */
 static inline float pcm_at(const brk_break_t *b, int32_t i)
 {
+    if (i < p_glo || i >= p_ghi)         /* (the new break being written round them: silence, never its samples) */
+        return 0.0f;
     if (i < 0)
         i = 0;
     else if ((uint32_t)i >= b->len)
@@ -1259,6 +1262,11 @@ BRK_COLD void brk_keyset(uint32_t key, const brk_keyset_t *k)
 
 BRK_COLD void brk_set_break(const brk_break_t *b) { brk_now = b; }
 BRK_COLD void brk_mute(int on) { p_mute = on; }
+BRK_COLD void brk_guard(int32_t lo, int32_t hi)
+{
+    p_glo = lo;
+    p_ghi = hi;
+}
 BRK_COLD void brk_swap_break(const brk_break_t *b) { p_swap = b; }
 /* the render: the break waiting takes over, its voices start clean and it sounds again */
 static const brk_break_t *swap_now(void)

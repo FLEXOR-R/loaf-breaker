@@ -486,20 +486,70 @@ static void reset_all(void)
     ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
     draw_lobotomy();
 }
+/* (29 Nov 2026, FLEXOR: "quand je change de break y'a toujours une micro coupure ... que le break change a la fin de la
+ * mesure qui joue"): the old break plays on through the bar's last 16th, muted only as late as the new one's decode
+ * allows: the frame's gap, the fade and the decode each measured on the machine (brk_ld_ms, brk_fr_ms, the larger of the
+ * last and a slowly falling memory), so the silence before the next bar is that and no longer the whole 16th; the
+ * roles and the strip's wave worked out after the swap (break_post) */
+static uint16_t brk_ld_ms = 40u, brk_fr_ms = 20u;
 static void break_poll(void)
 {
-    static uint32_t mark;
+    static uint32_t mark, last;
     static uint8_t muting;
-    if (brk_next < 0)
+    uint32_t now = plat_ms();
+    {                                    /* (the main loop's frames, how far apart: the slowest lately) */
+        uint32_t dt = now - last;
+        last = now;
+        if (dt < 200u)
+            brk_fr_ms = (uint16_t)(dt > brk_fr_ms ? dt : brk_fr_ms - (brk_fr_ms > 8u && (now & 7u) == 0u));
+    }
+    if (brk_next < 0) {
+        break_bg_drop();
         return;
+    }
     if (!muting) {
         brk_status_t st;
         int gap = gap_live != 0u;
         brk_status(&st);
-        if (st.playing && build_on() && !gap && !build_last_bar())
+        if (st.playing && build_on() && !gap && !build_last_bar()) {
+            break_bg_drop();
             return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
-        if (st.playing && !gap && st.bar16 >= 0 && st.bar16 != 15)
-            return;                      /* playing: not before the bar's last 16th (the GAP: at once, unheard) */
+        }
+        if (bl.on && (int32_t)bl.brk != brk_next && !break_bg_start((uint32_t)brk_next, bl.lo, bl.hi)) {
+            break_bg_drop();             /* (another break asked meanwhile, one that can't be written round: the old
+                                          * break silent now, pcm_a part new) */
+            brk_mute(1);
+            mark = brk_renders();
+            muting = 1u;
+            return;
+        }
+        if (st.playing && !gap && st.bar16 >= 0) {
+            float step = 15000.0f / brk_get_tempo();   /* (a 16th, ms) */
+            float left = ((float)(15 - st.bar16) + (1.0f - st.phase)) * step;   /* (to the next bar) */
+            if (set.bkeys.bk[BK_BHALF] & 1u) {
+                if (st.bar16 != 15)
+                    return;              /* (BREAK TIME HALF: its last 16th, as before) */
+            } else {
+                const brk_break_t *cb = brk_get_break();
+                int bg = bl.on || (st.key < 0 && st.layer < 0 && !st.pads && st.roll_slice < 0 && cb && cb->rate &&
+                                   cb->bpm_x100 && break_bg_ok((uint32_t)brk_next));   /* (written round the old one) */
+                if (bg && !bl.on && st.bar16 == 15 && st.phase >= 0.05f) {   /* (the old break's last step fixed till
+                                          * the bar ends: the next one written round what it still reads) */
+                    float spd = brk_get_tempo() * 100.0f / (float)cb->bpm_x100;
+                    int32_t w = (int32_t)(left * 0.001f * (float)cb->rate * spd * 2.0f) + (int32_t)(cb->rate / 10u) + 1024;
+                    (void)break_bg_start((uint32_t)brk_next, (int32_t)st.pos - w, (int32_t)st.pos + w);
+                }
+                if (bg) {
+                    if (bl.on)
+                        (void)break_bg_step(24576u);
+                    float rest = bl.on && bl.len ? (float)(bl.len - bl.front + (uint32_t)(bl.hi - bl.lo)) /
+                                                   (float)bl.len : 1.0f;   /* (what is left to decode, of a whole) */
+                    if (st.bar16 < 15 || left > (float)brk_fr_ms + 18.0f + rest * (float)brk_ld_ms)
+                        return;          /* (the old break on: only the part it plays left, decoded in the silence) */
+                } else if (st.bar16 < 12 || left > (float)brk_ld_ms + 2.0f * (float)brk_fr_ms + 14.0f)
+                    return;              /* playing: the old break on, until just before the bar's end */
+            }
+        }
         brk_mute(1);
         mark = brk_renders();
         muting = 1u;
@@ -507,9 +557,29 @@ static void break_poll(void)
     }
     if (brk_renders() - mark < 2u)       /* the fade out done */
         return;
-    brk_swap_break(break_load((uint32_t)brk_next));
-    brk_next = -1;
-    muting = 0u;
+    {
+        const brk_break_t *b;
+        uint32_t t0 = plat_ms(), dt;
+        int bg = bl.on;
+        if (bl.on)
+            b = break_bg_end();          /* (the part the old break played, and what was left) */
+        else {
+            brk_post_later = 1u;
+            b = break_load((uint32_t)brk_next);
+            brk_post_later = 0u;
+        }
+        if (kx2.chaos[0])                /* (CHAOS on: its roles before the break plays) */
+            brk_auto_roles((brk_break_t *)b);
+        brk_swap_break(b);
+        dt = plat_ms() - t0;
+        if (!bg)                         /* (a whole decode's time, kept as the next one's guess) */
+            brk_ld_ms = (uint16_t)(dt + 4u > brk_ld_ms ? dt + 4u : (brk_ld_ms * 7u + dt + 4u) / 8u);
+        brk_next = -1;
+        muting = 0u;
+        if (!kx2.chaos[0])
+            brk_auto_roles((brk_break_t *)b);
+        wave_build(b);                   /* (the strip's wave, after) */
+    }
     ui.redraw |= RG_ALL;
 }
 
