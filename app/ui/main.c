@@ -366,15 +366,31 @@ static void break_turn(int32_t d)
 {
     break_ask((set.brk + (d > 0 ? 1u : n_breaks - 1u)) % n_breaks);
 }
+static uint8_t brk_by_drop;              /* (the drop's own DROP BRK asking: not the player's) */
+static int build_on(void) { return build_p >= 0.0f || build_wait; }   /* (a build on its way to the drop) */
+static int build_last_bar(void)          /* (the bar that ends in the drop, or the drop asked early) */
+{
+    brk_status_t bs;
+    if (build_p < 0.0f)
+        return 0;
+    brk_status(&bs);
+    return bs.bar16 >= 0 && (ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len);
+}
 static void break_ask(uint32_t i)
 {
+    int held = build_on() && playing_now() && !brk_by_drop;
+    if (held)                            /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se
+                                          * mette, mais une fois que le drop est parti": the player's break waits for
+                                          * the GAP's silence, or the drop itself, never in the build; and the drop's
+                                          * DROP BRK no longer overrides it) */
+        ui.drop_asked = 1u;
     if (i != set.brk)                    /* (0.9.71: another break, its own split or none: no half latched) */
         brk_half(-1);
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, FLEXOR: the white keys, the break's own) */
     brk_next = (int32_t)i;
     set_dirty = 1u;
-    app_say(playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
+    app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
     ui.redraw |= RG_HEAD;
 }
 
@@ -437,9 +453,12 @@ static void break_poll(void)
         return;
     if (!muting) {
         brk_status_t st;
+        int gap = gap_live != 0u;
         brk_status(&st);
-        if (st.playing && st.bar16 >= 0 && st.bar16 != 15)
-            return;                      /* playing: not before the bar's last 16th */
+        if (st.playing && build_on() && !gap && !build_last_bar())
+            return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
+        if (st.playing && !gap && st.bar16 >= 0 && st.bar16 != 15)
+            return;                      /* playing: not before the bar's last 16th (the GAP: at once, unheard) */
         brk_mute(1);
         mark = brk_renders();
         muting = 1u;
@@ -2850,8 +2869,11 @@ void app_frame(void)
         brk_status(&bs);
         if (bs.bar16 >= 0 && (ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len)) {
             ui.drop_asked = 1u;
-            if (trk_drop_brk() - 1u != set.brk)
+            if (trk_drop_brk() - 1u != set.brk) {
+                brk_by_drop = 1u;
                 break_ask(trk_drop_brk() - 1u);
+                brk_by_drop = 0u;
+            }
         }
     }
     {                                    /* LOAF BREAKER TEST: BUILD's TEMPO RISE: the tempo up with the build, back at

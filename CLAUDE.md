@@ -190,8 +190,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   HOME (GATE, BRK FLT, DRUM FLT). Probes hgate homek4; scenario homek4.
 - XSB (26 Nov 2026, 0.9.86, FLEXOR: "une touche noire assignable pour le ON/OFF xsub freq afin de jouer en live"):
   `BKF_XSB`, last in BKF_* (after CLP): a press, the kick's SUB SPLIT muted or back (kick_px_t `xoff` toggled, its old
-  rsv[0]; app.c klab_send hands kick_set_px xo 0 then; FLEXOR: "comme un mute", X FREQ never touched); lit while heard; X FREQ turned (kpx_turn,
-  SK_XO) clears xoff; each kick's (kx2.px), COPY copies it, a built-in PRESET clears it. CUSTOM / SEL BLACK / REC; probe
+  rsv[0]; app.c klab_send hands kick_set_px xo 0 then; FLEXOR: "comme un mute", X FREQ never touched); lit while heard; X FREQ turned on its page (kpx_turn) clears xoff; the knob
+  function SK_XO (29 Nov 2026, FLEXOR: "il fonctionne dépendamment du mute ou du unmute") the frequency alone, 1..KICK_XO_N
+  (40-300 Hz, never OFF), xoff untouched, its value "M " before the Hz while muted; each kick's (kx2.px), COPY copies it, a built-in PRESET clears it. CUSTOM / SEL BLACK / REC; probe
   xoff; scenario xsbkey; the scenarios turning K3 left of R8 one more (recsel kickx2 kickx4 kiltri killbreak reckey chskey
   splkey drumkeys).
 - CHAOS+ (27 Nov 2026, 0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore en gardant l'idée";
@@ -275,6 +276,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `snl_undo` (a turn left swaps back); MUTATE keeps what is off; CLAP IN the CLAP voice's TUNE SNAP DECAY TONE (CLAP
   turned on from nothing does it too). Probes ppg snl0 snlclap snlgate snlstyle snlany; scenario snarelab; engine test
   test_snare_lab. Image 562,976 B, RAM 94,792. Next (FLEXOR to say): the ranges by ear, a clap or hat lab.
+- A break during a build (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se mette, mais une
+  fois que le drop est parti ... profiter du moment où il y a un silence avant le drop"): main.c break_ask, a player's
+  break while `build_on()` (build_p or build_wait) and playing: "AT THE DROP", ui.drop_asked set (the drop's DROP BRK,
+  asked through `brk_by_drop`, no longer overrides it); `break_poll` waits for app.c `gap_live` (the render's GAP
+  sounding with the break quiet: b_gapm not BREAK; swapped at once) or `build_last_bar` (then the bar's last 16th: on
+  the drop). Scenario dropbreak.
+- Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,
   RV_EXC 6), `rv_step` (the input through a one-pole at ~7 kHz, summed over four, the outputs between two ticks

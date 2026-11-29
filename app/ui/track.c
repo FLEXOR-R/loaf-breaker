@@ -829,10 +829,13 @@ static void selk_value(uint32_t f, int i, char *t)
                 text_cat(t, "%");
             }
         } else if (f == SK_XO) {
-            if (!x->xo || x->xoff & 1u)
+            if (!x->xo)
                 text_cat(t, "OFF");
-            else
-                hz_text(40.0f + 5.0f * (float)(x->xo - 1u), t);
+            else {
+                if (x->xoff & 1u)        /* (muted by the XSB key: its frequency still shown, M before it) */
+                    text_cat(t, "M ");
+                hz_text(40.0f + 5.0f * (float)(x->xo - 1u), t + text_n(t));
+            }
         } else if (f == SK_BFLT)
             brk_flt_text(t);
         else if (f >= SK_PRE + 3u)
@@ -1029,10 +1032,11 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         if (f >= SK_PREQ) {              /* (0.9.94: a band's Q, a step a detent, -8 .. 12 as its page) */
             int8_t *q = kpx_q(x, f - SK_PREQ);
             *q = (int8_t)clamp((int32_t)*q + d, -8, 12);
-        } else if (f == SK_XO) {
-            x->xo = xo_turn(x->xo, d);   /* (0.9.95: a quick turn down stops at 40 Hz, OFF after a pause) */
-            x->xoff &= ~1u;              /* (the XSB switch on again) */
-        }
+        } else if (f == SK_XO)           /* (29 Nov 2026, FLEXOR: "si le paramètre xfreq est assigné à un knob, il
+                                          * fonctionne dépendamment du mute ou du unmute": the knob the frequency
+                                          * alone, 40 .. 300 Hz, never OFF, never the XSB key's mute; the KICK menu's X
+                                          * FREQ still both) */
+            x->xo = (uint8_t)clamp((int32_t)x->xo + d, 1, (int32_t)KICK_XO_N);
         else if (f >= SK_PRE + 3u)
             x->eq_f[b] = (int8_t)clamp((int32_t)x->eq_f[b] + d, KPX_FLO[b], KPX_FHI[b]);
         else

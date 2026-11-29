@@ -1920,6 +1920,7 @@ static uint8_t scope[SCOPE_N][4] PLAT_POOL;   /* (in the pool since 0.9.43: the 
 static volatile uint8_t scope_on = 1u;   /* (LOAF BREAKER, 0.226: the main loop's: the CDJ view on screen; else the
                                           * render spares the scope's work) */
 static volatile uint32_t scope_w;
+static volatile uint8_t gap_live;        /* (the render: the GAP before the drop sounding, the break quiet in it) */
 static volatile float build_p = -1.0f;   /* the build's progress 0..1, -1 none (the screen's and the lights') */
 static volatile uint16_t drum_now[NDRUMS][4];   /* the pattern playing's drums, bar by bar of four (their lengths
                                           * played out: pat_lanes_out), for the render */
@@ -3400,6 +3401,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             brk_fx_drums_dj(kick, perc, m, (float)set.kick_dj * 0.01f);   /* HOME's DRUM FLT (LOAF BREAKER: every drum,
                                           * not the break) */
             build_p = b_on ? (build_len ? (float)b_steps / (float)build_len : 1.0f) : -1.0f;
+            gap_live = (uint8_t)(b_on && gap_now && b_gapm != 1u);   /* (29 Nov 2026: the GAP's silence, the break
+                                          * quiet: a break asked during the build goes in then) */
             if (b_on && build_len) {     /* (the roll louder as it builds) */
                 float g = 0.35f + 0.65f * build_p;
                 for (i = 0; i < m; i++)

@@ -1,7 +1,8 @@
 # LOAF BREAKER (0.9.86, FLEXOR: "une touche noire assignable pour le ON/OFF xsub freq afin de jouer en live ... un on
 # off qui ne remet pas le sub split à 100hz, juste activation désactivation, comme un mute"): XSB, the last black-key
 # function (ARP › BLACK K3, left of R8): a press mutes the kick's SUB SPLIT, its X FREQ kept, the next brings it back;
-# X FREQ never set by it; X FREQ turned (KICK › DIST › SUB SPLIT, or a knob given XSUB FREQ) switches it back on.
+# X FREQ never set by it; X FREQ turned on its page (KICK › DIST › SUB SPLIT) switches it back on; a knob given XSUB FREQ
+# (29 Nov 2026, FLEXOR) moves the frequency alone, 40 to 300 Hz, muted or not, and never reaches OFF.
 #   app/build/host/loaf-breaker_host tests/scenarios/xsbkey.txt app/build/scenarios
 wait 4200
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
@@ -42,7 +43,7 @@ key b0 up
 wait 100
 expect xo 13
 expect xoff 0
-# muted, then X FREQ turned: on again, a step on
+# muted, then the knob turned: the frequency moves, still muted (29 Nov 2026, FLEXOR); the key brings it back
 key b0 down
 wait 60
 key b0 up
@@ -52,18 +53,19 @@ press SEL
 turn K1 1 10
 release SEL
 wait 100
-expect xoff 0
+expect xoff 1
 expect xo 14
-# no X FREQ: a press changes nothing heard, X FREQ stays OFF
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xoff 0
+# the knob down: it stops at 40 Hz, never OFF, even after a pause
 press SEL
 turn K1 -20 10
 wait 400
 turn K1 -1 10
 release SEL
 wait 100
-expect xo 0
-key b0 down
-wait 60
-key b0 up
-wait 100
-expect xo 0
+expect xo 1
+expect xoff 0
