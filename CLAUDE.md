@@ -415,6 +415,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `bc_off` (SCH: the scheme off, kept; K1 turned or PRINT on again); untagged (a TEST's ten) remapped by app.c `bc_fix`
   at load. Probe bcoff. Image 580,216 B (~1.3 KB left). Probes bcsch bcmove bcmv; engine test test_bcore;
   scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
+- The drums from RAM (30 Nov 2026, FLEXOR: "avec le snare, le hh et le clap, j'atteins plus facilement le fx bypassed
+  due to overload"): dsp/perc.c perc_render a voice at a time over the block (`voice_loop`: its hits, the vinyl's
+  steps `tk`, its declick and room send; the same sums in the same order; a quiet voice with no hit costs nothing),
+  the synthesis in `voice_run_ram` (BRK_RAM, .ram_text, everything BRK_INL, reached through `voice_run_p`, as
+  fx_samples) and a sample voice in `voice_run_smp` (flash: adpcm_at); the pictures through the same (`pic_run`,
+  `PIC_EACH`, `pic_c`: SOFT, no LIFT), no voice_tick any more; the settings (`pc_c`, RAM) worked out only when a setter
+  moved `p_gen`, not each block; the HAT LAB's oscillators by wave, its sweep's exp2 only while it moves. Host:
+  258k -> 222k instructions a block with the three labs; .ram_text 20,480 -> 28,300 of 32,768 (packed: the image
+  580,264 -> 580,008 B), RAM 96,860 of 98,304. The noise's order changes (a voice at a time): the same sound, another
+  draw.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
