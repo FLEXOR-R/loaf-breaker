@@ -438,7 +438,7 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
             t1 = (int32_t)f->h;
 #endif
             if (t1 > t0)
-                cv_rect(x - 1, y + t0, (int32_t)n + 1, t1 - t0, C_WHITE);
+                cv_rect(x - 1, y + t0, (int32_t)n + 2, t1 - t0, C_WHITE);   /* (a pixel round its letters both sides) */
         }
         cv_text(x, y, f, b, C_BLACK);
         x += (int32_t)n;
