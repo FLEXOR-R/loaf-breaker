@@ -407,7 +407,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   three bars and a 5/8 bar with its fill, 64 steps each, FLEXOR: "les schemes font se décaler le break par rapport au
   kick"), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
   scheme otherwise, from the pattern's start), `bc_step` (the roles by the Slice Map, `bc_role`), the rolls' `sr_dp` /
-  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec`; `brk_bcore_peek` for PRINT. `BKF_BRC` (SHR) then `BKF_SCH` last in BKF_* (the K3
+  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec` (back to 1 at the pattern's own 16th: a TAPE STOP move
+  with the scheme off left the break stopped until the TEST after 0.9.103-test21, FLEXOR: "le son ne suit pas"); `brk_bcore_peek` for PRINT. `BKF_BRC` (SHR) then `BKF_SCH` last in BKF_* (the K3
   left-of-R8 scenarios one more each, and chaos's HOME count). Six schemes (FLEXOR: DRILL, VENETIAN 7, TAPE STOP, EVENT
   128 out): AMEN CUT RUSH ODD 5/8 REVERSE HALF DOUBLE STUTTER, BC_SCH four bars each, every bar 16 16ths (gen.py asserts it: AMEN CUT's last bar was 17 until
   the TEST after 0.9.103-test20, FLEXOR: "le amen cut décalait"); set2.bc[3] `BC_TAG` 0x80 | bit 0

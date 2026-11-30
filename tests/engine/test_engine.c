@@ -3219,8 +3219,33 @@ static uint32_t bc_jumps(uint32_t packed)
     brk_bcore(0u);
     return jumps;
 }
+/* the break's level over a bar's first half, bar `at` of packed's (the TAPE STOP move every bar, no scheme: the break
+ * back at full speed after each stop, not left stopped) */
+static float bc_level(uint32_t packed, uint32_t at)
+{
+    uint32_t i, n, bar16 = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f), len = bar16 * at + bar16 / 2u;
+    float e = 0.0f;
+    fresh(2);
+    brk_bcore(packed);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        uint32_t j;
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        if (i >= bar16 * at)
+            for (j = 0; j < n * 2u; j++)
+                e += buf[j] * buf[j];
+    }
+    brk_bcore(0u);
+    return e;
+}
 static void test_bcore(void)
 {
+    {
+        float plain = bc_level(0u, 2u), after = bc_level(4u << 8 | 1u << 16, 2u);
+        CHECK(after > 0.5f * plain, "BRKCORE: after a TAPE STOP move the break plays again (%.3g of %.3g)",
+              (double)after, (double)plain);
+    }
     uint32_t a = bc_jumps(0u), b = bc_jumps(2u << 8 | 1u << 16), c = bc_jumps(3u), d = bc_jumps(2u << 8);
     CHECK(a == 0u && b >= 6u && c >= 6u && d == 0u, "BRKCORE: the loop plain (%u), DRILL BURST every bar (%u), the ODD 5/8 "
           "scheme (%u), a move never fired (%u)", a, b, c, d);

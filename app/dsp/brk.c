@@ -782,8 +782,10 @@ static void on_step(const brk_break_t *b)
                     q++;
                 bc_tdec = 1.0f / ((float)q * step_len());
             }
-        }
-    }
+        } else
+            bc_tape = 1.0f, bc_tdec = 0.0f;   /* (the pattern's own 16th: a tape stop's over, the scheme off or none) */
+    } else
+        bc_tape = 1.0f, bc_tdec = 0.0f;
     if (K0->pending != BRK_NO_SLICE && K0->pending_wait < 0.0f && steps_total >= K0->pending_at) {   /* the snap */
         key_snapped(K0, b);
         if (roll_arm)
