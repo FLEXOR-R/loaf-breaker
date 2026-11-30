@@ -379,22 +379,53 @@ static void skin_apply(uint32_t s)
 #define C_WHITE skin_white
 
 /* (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste qu'il est marqué
- * presets core"): a text that begins with the word PRESETS shows it as the knob's own key, black on white, and what it
- * does after it, apart: every page's words alike */
+ * presets core"; "fais pareil pour les K1 K2 K3 etc afin qu'ils se démarquent, dans tous les menus où c'est pertinent"):
+ * in a page's words, the controls PRESETS and K1-K4 are drawn as keys, black on white, what they do after them apart.
+ * A word at its start or after a space, ( or ,; PRESETS before a space, : or the end, Kn before a space or : (so
+ * "HOME K4", a tab, and "K1-K4", a range, stay plain) */
+static uint32_t key_tok(const char *q)   /* its length, 0: not one */
+{
+    if (q[0] == 'P' && q[1] == 'R' && q[2] == 'E' && q[3] == 'S' && q[4] == 'E' && q[5] == 'T' && q[6] == 'S' &&
+        (!q[7] || q[7] == ' ' || q[7] == ':'))
+        return 7u;
+    if (q[0] == 'K' && q[1] >= '1' && q[1] <= '4' && (q[2] == ' ' || q[2] == ':'))
+        return 2u;
+    return 0u;
+}
 static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
-    if (s[0] == 'P' && s[1] == 'R' && s[2] == 'E' && s[3] == 'S' && s[4] == 'E' && s[5] == 'T' && s[6] == 'S' &&
-        (!s[7] || s[7] == ' ' || s[7] == ':')) {
-        int32_t w = text_w(f, "PRESETS");
-        cv_rect(x - 2, y - 1, w + 4, (int32_t)f->h + 1, C_WHITE);
-        cv_text(x, y, f, "PRESETS", C_BLACK);
-        x += w + 5;
-        for (s += 7; *s == ':' || *s == ' '; s++)
+    const char *p = s, *q;
+    uint32_t tl = 0u;
+    for (q = s; *q; q++)                 /* (none: the words as they are, no copy) */
+        if ((q == s || q[-1] == ' ' || q[-1] == '(' || q[-1] == ',') && (tl = key_tok(q)) != 0u)
+            break;
+    if (!*q)
+        return cv_text(x, y, f, s, c);
+    while (*p) {
+        char b[48];
+        uint32_t n;
+        for (q = p, tl = 0u; *q; q++)
+            if ((q == s || q[-1] == ' ' || q[-1] == '(' || q[-1] == ',') && (tl = key_tok(q)) != 0u)
+                break;
+        while (p < q) {                  /* (the words before it) */
+            n = (uint32_t)(q - p) < sizeof b - 1u ? (uint32_t)(q - p) : (uint32_t)sizeof b - 1u;
+            memcpy(b, p, n);
+            b[n] = 0;
+            x = cv_text(x, y, f, b, c);
+            p += n;
+        }
+        if (!*q)
+            break;
+        memcpy(b, q, tl);                /* (the key) */
+        b[tl] = 0;
+        n = (uint32_t)text_w(f, b);
+        cv_rect(x - 2, y - 1, (int32_t)n + 4, (int32_t)f->h + 1, C_WHITE);
+        cv_text(x, y, f, b, C_BLACK);
+        x += (int32_t)n + 5;
+        for (p = q + tl; *p == ':' || *p == ' '; p++)
             ;
-        if (!*s)
-            return x;
     }
-    return cv_text(x, y, f, s, c);
+    return x;
 }
 #define cv_text cv_text_pr
 
