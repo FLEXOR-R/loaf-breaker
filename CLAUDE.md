@@ -415,6 +415,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `bc_off` (SCH: the scheme off, kept; K1 turned or PRINT on again); untagged (a TEST's ten) remapped by app.c `bc_fix`
   at load. Probe bcoff. Image 580,216 B (~1.3 KB left). Probes bcsch bcmove bcmv; engine test test_bcore;
   scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
+- PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
+  qu'il est marqué presets core"): common.c `cv_text_pr` (`#define cv_text cv_text_pr` for the UI after it): a text
+  beginning with the word PRESETS draws it black on white, then what it does apart (SETUP's PRESETS 2ND CORE, DROP's
+  PRESETS: CRASH, the says ...). New page words: write "PRESETS ..." and the key comes with it.
 - Two cores, the kick from RAM, the packed SRAM (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours,
   et pour la voix du kick en ram rapide"): fm1.toml `ram_layout = "packed"` (device/app_packed.ld: RAM code, .data/.bss
   and the pool one SRAM budget, 3,072 B kept spare; the 32 KiB of .ram_text was full), `cpu2 = true`,

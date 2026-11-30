@@ -378,6 +378,26 @@ static void skin_apply(uint32_t s)
 #undef C_WHITE                           /* (the app's white is the skin's: put back after the UI, app.c's end) */
 #define C_WHITE skin_white
 
+/* (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste qu'il est marqué
+ * presets core"): a text that begins with the word PRESETS shows it as the knob's own key, black on white, and what it
+ * does after it, apart: every page's words alike */
+static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
+{
+    if (s[0] == 'P' && s[1] == 'R' && s[2] == 'E' && s[3] == 'S' && s[4] == 'E' && s[5] == 'T' && s[6] == 'S' &&
+        (!s[7] || s[7] == ' ' || s[7] == ':')) {
+        int32_t w = text_w(f, "PRESETS");
+        cv_rect(x - 2, y - 1, w + 4, (int32_t)f->h + 1, C_WHITE);
+        cv_text(x, y, f, "PRESETS", C_BLACK);
+        x += w + 5;
+        for (s += 7; *s == ':' || *s == ' '; s++)
+            ;
+        if (!*s)
+            return x;
+    }
+    return cv_text(x, y, f, s, c);
+}
+#define cv_text cv_text_pr
+
 enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_TRACK, PG_OVL, PG_KEQ, PG_HSET, PG_SPLIT, PG_CHAOS, NPAGES };   /* (PG_SPLIT: HOME's third part, 0.9.71) */
 #define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 /* (LOAF BREAKER, 0.9.2, FLEXOR: PG_HSET, HOME's SETTINGS after PERFORM and GENERATOR) */

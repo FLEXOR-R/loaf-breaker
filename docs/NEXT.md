@@ -9,3 +9,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   one core (the page says 1 CORE and why). The METER ends with 2C or 1C.
 - **The kick from fast RAM**: the kick's voice now runs from the FM-1's RAM, out of the flash's way, as the effects
   and the drums: lighter again, and the firmware itself 2.7 KB smaller.
+- **PRESETS stands out**: wherever a page says what PRESETS does (SETUP's 2ND CORE, DROP's CRASH, BUILD's BUILD KICK,
+  the CHAOS styles ...), the word PRESETS is drawn as a white key, apart from the setting's name.
