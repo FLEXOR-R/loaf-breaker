@@ -380,7 +380,7 @@ static void skin_apply(uint32_t s)
 
 /* (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste qu'il est marqué
  * presets core"; "fais pareil pour les K1 K2 K3 etc afin qu'ils se démarquent, dans tous les menus où c'est pertinent"):
- * in a page's words, the controls PRESETS and K1-K4 are drawn as keys, black on white, what they do after them apart.
+ * in a page's words, the controls PRESETS and K1-K4 are drawn as keys, black on white, the words in their places.
  * A word at its start or after a space, ( or ,; PRESETS before a space, : or the end, Kn before a space or : (so
  * "HOME K4", a tab, and "K1-K4", a range, stay plain) */
 static uint32_t key_tok(const char *q)   /* its length, 0: not one */
@@ -416,14 +416,15 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
         }
         if (!*q)
             break;
-        memcpy(b, q, tl);                /* (the key) */
+        memcpy(b, q, tl);                /* (the key: on white within its own letters' room, never past it, so the
+                                          * words keep their places as plain text: FLEXOR, "priorité à ce que le reste ne
+                                          * soit pas dénaturé ou tronqué") */
         b[tl] = 0;
         n = (uint32_t)text_w(f, b);
-        cv_rect(x - 2, y - 1, (int32_t)n + 4, (int32_t)f->h + 1, C_WHITE);
+        cv_rect(x - 1, y, (int32_t)n + 1, (int32_t)f->h, C_WHITE);
         cv_text(x, y, f, b, C_BLACK);
-        x += (int32_t)n + 5;
-        for (p = q + tl; *p == ':' || *p == ' '; p++)
-            ;
+        x += (int32_t)n;
+        p = q + tl;
     }
     return x;
 }
