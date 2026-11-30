@@ -420,7 +420,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4
   (before a space or :), at its start or after a space, ( or , are drawn black on white within their own letters'
   room (FLEXOR: "priorité à ce que le reste ne soit pas dénaturé ou tronqué": the words keep their places as plain
-  text, nothing over their neighbours) ("HOME K4", a tab, and "K1-K4", a range, stay plain). New page words: write "K2 ..." or
+  text, nothing over their neighbours) and as high as their lit rows a pixel round them (the font's FONT_TRIM boxes: gd[1] top, gd[2]
+  rows; FLEXOR: "toutes les directions et surtout le bas et le haut"), never past the line ("HOME K4", a tab, and "K1-K4", a range, stay plain). New page words: write "K2 ..." or
   "PRESETS: ..." and the key comes with it.
 - Two cores, the kick from RAM, the packed SRAM (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours,
   et pour la voix du kick en ram rapide"): fm1.toml `ram_layout = "packed"` (device/app_packed.ld: RAM code, .data/.bss

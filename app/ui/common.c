@@ -421,7 +421,25 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
                                           * soit pas dénaturé ou tronqué") */
         b[tl] = 0;
         n = (uint32_t)text_w(f, b);
-        cv_rect(x - 1, y, (int32_t)n + 1, (int32_t)f->h, C_WHITE);
+        {                                /* (FLEXOR: "toutes les directions et surtout le bas et le haut": the box only
+                                          * as high as its letters' lit rows, a pixel round them, never past the line) */
+            int32_t t0 = (int32_t)f->h, t1 = 0;
+#ifdef FONT_TRIM
+            uint32_t k;
+            for (k = 0; k < tl; k++) {
+                const uint8_t *gd = f->data + f->off[glyph(f, (uint8_t)b[k])];
+                t0 = (int32_t)gd[1] < t0 ? (int32_t)gd[1] : t0;
+                t1 = (int32_t)(gd[1] + gd[2]) > t1 ? (int32_t)(gd[1] + gd[2]) : t1;
+            }
+            t0 = t0 > 0 ? t0 - 1 : 0;
+            t1 = t1 < (int32_t)f->h ? t1 + 1 : (int32_t)f->h;
+#else
+            t0 = 0;
+            t1 = (int32_t)f->h;
+#endif
+            if (t1 > t0)
+                cv_rect(x - 1, y + t0, (int32_t)n + 1, t1 - t0, C_WHITE);
+        }
         cv_text(x, y, f, b, C_BLACK);
         x += (int32_t)n;
         p = q + tl;
