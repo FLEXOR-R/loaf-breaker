@@ -1569,7 +1569,7 @@ typedef struct {
     } k[KICK_MEMS];
 } kfxm_t;
 _Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
-static kfxm_t kfxm;                      /* (0.9.71-0.9.98 in the pool; 0.9.99: in RAM, the pool's room to the dub line) */
+static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 static float *kfx_f(uint32_t j, uint32_t i)   /* the kick FX slot j's setting i (KFX_NF of them) */
 {
     brk_fxslot_t *s = &set.kfx[j % BRK_KFX_SLOTS];
@@ -2192,9 +2192,10 @@ static int16_t pcm_a[CH_PCM_MAX] PLAT_POOL;
 #if LB_BIG
 #define CH_DUB_LEN 176400u               /* (LOAF BREAKER's VST: 2 s a side, every time at every tempo) */
 #else
-#define CH_DUB_LEN 28666u                /* the dub delay's line: 0.65 s a side, 3/8 down to 104 BPM, 1/4 to 69 (0.9.99,
-                                          * FLEXOR: the reverb's RAM freed, the drums' room and the kicks' FX sections back
-                                          * in RAM for the pool; 0.55 s in 0.9.71-0.9.98, 0.70 s before) */
+#define CH_DUB_LEN 24256u                /* the dub delay's line: 0.55 s a side, 3/8 down to 123 BPM, 1/4 to 82 (0.9.71,
+                                          * FLEXOR, for the RAM; 0.65 s in 0.9.99-0.9.103, the drums' room and the kicks'
+                                          * FX sections in RAM then; back to 0.55 s on 30 Nov 2026, FLEXOR, for the RAM the
+                                          * drums from RAM take; 0.70 s before 0.9.71) */
 #endif
 static int16_t dub_line[CH_DUB_LEN] PLAT_POOL;
 static int16_t ovl_line[2u * OVL_LINE] PLAT_POOL;   /* the overlays' JET (1 KB; 4 KB with WOBBLE until 0.9.57) */

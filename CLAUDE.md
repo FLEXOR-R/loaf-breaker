@@ -448,7 +448,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   fn[8][4], v[8][4][64] (km2 + mo 3,812 of 3,840 B); track.c's kinds are codes as saved (0-7 as before, 8-11 M5-M8, 12
   M5+M6, 13 M7+M8, 14 M5>M8), turned in `MO_ORD`'s order, `mo_code`, `mo_chain`; an older save's four read through
   MO_OLD_SIZE; COPY's pairs 56; M SET's eight blocks. (3) The DUB line CH_DUB_LEN 28666, 0.65 s (3/8 down to 104 BPM):
-  perc.c's room combs `rm_c` and `kfxm` back in RAM, their pool to it. RAM 94,160 of 98,304 (4,144 B free), pool
+  perc.c's room combs `rm_c` and `kfxm` back in RAM, their pool to it. Taken back (30 Nov 2026, FLEXOR: "repasse-la comme avant"): 0.55 s, `rm_c`
+  and `kfxm` in the pool again, RAM 87,868 of 98,304 with the drums from RAM. RAM 94,160 of 98,304 (4,144 B free), pool
   340,216 of 344,064.
 - SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
   on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
