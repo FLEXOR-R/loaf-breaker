@@ -825,12 +825,18 @@ EXT CLOCK. The page shows the tempo large with a metronome beating it (its pendu
 four beats under the tempo; stopped, it beats the tempo all the same), the TAP card (the taps of this count, lit, the
 card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and out.
 
-**SETUP**: K1 **SKIN** (PRESETS too), K2 **KICK EQ** (EXPERT), K3 **MODE** (TUTORIAL, BEGINNER, EXPERT), K4 **AUTO
-SAVE**.
+**SETUP**: K1 **SKIN**, K2 **KICK EQ** (EXPERT), K3 **MODE** (TUTORIAL, BEGINNER, EXPERT), K4 **AUTO SAVE**,
+**PRESETS** **2ND CORE**.
 
 - **KICK EQ** OFF leaves every kick's EQ out (flat) without touching its settings, to hear the kicks without it; it is
   ON again at every start.
 - **AUTO SAVE** never saves while PLAY runs: it saves once PLAY has been stopped for 20 seconds.
+- **2ND CORE** (PRESETS): the FM-1 has two processor cores; with it ON (the start) the drums are made on the second
+  while the first makes the kick, the break and the effects, so the sound has more room before FX BYPASSED. Left: OFF
+  at once (one core); right: ON again from the next power-on. The page says what runs: **2 CORES**, or 1 CORE and
+  why: OFF, BAD READS (on some FM-1s the second core misreads its work: LOAF BREAKER notices it and carries on with
+  one), LATE JOB, FAULT, NO START. Whatever goes wrong with it, the FM-1 carries on with one core until it is switched
+  off, the sound as before. The METER (SYSTEM › MIDI K3) ends with 2C or 1C.
 
 **DISPLAY**: the waveform's settings.
 

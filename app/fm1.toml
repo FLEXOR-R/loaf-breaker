@@ -10,6 +10,11 @@ ble_stack = "own"              # fm1-base's own stack: nothing of JieLi's, ~40 K
 bt_audio = false               # GLOUPI BREAKS: no Bluetooth audio out (CHOPPAH: true, PRD A-72)
 usb_audio_in = true            # the FM-1 recordable over USB (PRD A-50)
 usb_audio_out = false
+ram_layout = "packed"          # LOAF BREAKER (30 Nov 2026, FLEXOR: the kick's voice in fast RAM): one SRAM budget, the RAM
+                               # code, .data/.bss and the pool together (device/app_packed.ld): the 32 KiB of RAM code full
+cpu2 = true                    # LOAF BREAKER (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
+cpu2_fallback = true           # drums on the second core; a failure: one core until power-off, never a restart
+cpu2_stack = 4096              # (perc_render's frame: the room's sends, a block's)
 mirror = true                  # LOAF BREAKER (0.9.43, FLEXOR): the screen and panel live on a computer over USB, the
                                # panel played from it (fm1-base's web/mirror: the site's mirror/; tools/fm1_mirror.py)
 backup = true                  # (LOAF BREAKER, 24 Nov 2026: everything saved over USB, the VST <-> FM-1 transfer; app.h APP_BACKUP_*)

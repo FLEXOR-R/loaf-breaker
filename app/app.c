@@ -493,7 +493,9 @@ typedef struct {
     uint8_t hl_style, cl_style;          /* their MAKE's STYLE */
     uint8_t bc[4];                       /* HOME › BRKCORE (29 Nov 2026): SCHEME 0..BRK_BC_SCHEMES, MOVE 0..BRK_BC_MOVES,
                                           * EVERY 0..6, [3] BC_TAG | bit 0 the SCHEME switched off (the SCH key) */
-    uint8_t rsv[22];
+    uint8_t cpu1;                        /* (30 Nov 2026) SYSTEM › SETUP PRESETS 2ND CORE: 0 ON (the start), 1 OFF; read at
+                                          * power-on only */
+    uint8_t rsv[21];
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -1140,6 +1142,57 @@ static void kick_apply(void)
     kick_send();                         /* (LOAF BREAKER: the kick, its SYNTH, MORPH and CLEAN SUB) */
     kick_set_bass((float)set.kbass[0] * (float)set.kbass[0] * 0.04f, (float)set.kbass[1] * 0.01f,
                   (float)set.kbass[2] * 0.01f, (float)set.kbass[3] * 0.01f);   /* (TEST: its BASS) */
+}
+/* LOAF BREAKER (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the drums a job for the FM-1's
+ * second core (fm1.toml cpu2, cpu2_fallback; fm1-base's plat_cpu2_*, Melodee's and X0X's start), made while this core
+ * makes the kick; handed back, or done here when it is off, gave up or dropped the job. Off: SYSTEM › SETUP PRESETS
+ * 2ND CORE (set2.cpu1), at the next power-on */
+#if defined(FM1B_CPU2) && FM1B_CPU2
+#define CPU2_ON 1
+#else
+#define CPU2_ON 0
+#endif
+static struct {
+    float *out;
+    const uint16_t *at;
+    const uint8_t *who;
+    uint32_t n, nat;
+} pj;
+static uint8_t pj_on;
+static void perc_job(uint32_t a)
+{
+    (void)a;
+    perc_render(pj.out, pj.n, pj.at, pj.who, pj.nat);
+}
+static int cpu2_go(void)                 /* 1: the second core has the drums */
+{
+#if CPU2_ON
+    return plat_cpu2_on() && plat_cpu2_run(perc_job, 0u) == 1;
+#else
+    return 0;
+#endif
+}
+static int cpu2_done(void)               /* 1: its job done; 0: dropped (the fallback), to do here */
+{
+#if CPU2_ON
+    return plat_cpu2_wait() == 0;
+#else
+    return 0;
+#endif
+}
+static const char *cpu2_state(void)      /* (the METER, SETUP) */
+{
+#if CPU2_ON
+    if (plat_cpu2_on())
+        return "2 CORES";
+    if (set2.cpu1)
+        return "1 CORE: OFF";
+    return plat_cpu2_gave_up() == 1 ? "1 CORE: BAD READS" : plat_cpu2_gave_up() == 2 ? "1 CORE: LATE JOB"
+           : plat_cpu2_gave_up() == 3 ? "1 CORE: BARRED" : plat_cpu2_gave_up() == 4 ? "1 CORE: FAULT"
+           : plat_cpu2_gave_up() == 5 ? "1 CORE: NO START" : "1 CORE";
+#else
+    return "1 CORE";
+#endif
 }
 static void perc_apply(void)             /* all the drums' voices for the engine (LOAF BREAKER: the MELODY's too) */
 {
@@ -2894,6 +2947,12 @@ void app_init(void)
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
     settings_apply();
     pat_apply();
+#if CPU2_ON
+    if (!set2.cpu1)                      /* (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
+                                          * second core, here only (before the audio); fm1.toml cpu2_fallback: a failed
+                                          * start, a misread, a fault or a late job, one core until power-off */
+        (void)plat_cpu2_set(1);
+#endif
 }
 
 /* ------------------------------------------------------- MIDI clock, Bluetooth --- */
@@ -3458,6 +3517,26 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_hit_n += nk;
             kick_pitches(kpm);
             kick_set_beat((float)BRK_SR * 60.0f / brk_get_tempo());   /* (TEST: the REVERSE BASS's beat) */
+            if (drum_mute) {             /* (0.9.96: KDR KSN KHH KCP: the drums switched off quiet) */
+                uint32_t a, b = 0u;
+                for (a = 0; a < np; a++) {
+                    uint8_t wv = (uint8_t)(who[a] & ~drum_mute);
+                    if (!(wv & 1u << PV_HAT))    /* (0.9.97: the hat quiet, its OPEN mark with it) */
+                        wv &= (uint8_t)~(1u << PV_STAB);
+                    if ((who[a] = wv) != 0u) {
+                        pa[b] = pa[a];
+                        who[b++] = who[a];
+                    }
+                }
+                np = b;
+            }
+            perc_hit_n += np;
+            pj.out = perc;               /* (30 Nov 2026: the drums on the second core while this one makes the kick) */
+            pj.at = pa;
+            pj.who = who;
+            pj.n = m;
+            pj.nat = np;
+            pj_on = cpu2_go();
             kick_render(kick, m, ka, nk);
             {                            /* (TEST: the kick's scope: from its hit, 250 ms) */
                 static uint32_t ki = KSC_N;
@@ -3478,21 +3557,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             brk_fx_kick_eq(kick, m);    /* LOAF BREAKER: HOME's KICK EQ */
             brk_fx_kick(kick, m);        /* and its KICK FX */
-            if (drum_mute) {             /* (0.9.96: KDR KSN KHH KCP: the drums switched off quiet) */
-                uint32_t a, b = 0u;
-                for (a = 0; a < np; a++) {
-                    uint8_t wv = (uint8_t)(who[a] & ~drum_mute);
-                    if (!(wv & 1u << PV_HAT))    /* (0.9.97: the hat quiet, its OPEN mark with it) */
-                        wv &= (uint8_t)~(1u << PV_STAB);
-                    if ((who[a] = wv) != 0u) {
-                        pa[b] = pa[a];
-                        who[b++] = who[a];
-                    }
-                }
-                np = b;
-            }
-            perc_hit_n += np;
-            perc_render(perc, m, pa, who, np);
+            if (!pj_on || !cpu2_done())  /* (its job back, or none handed over or dropped: the drums here) */
+                perc_job(0u);
             if (set.duck) {              /* LOAF BREAKER (crossbreed): DUCK: the break (and its throws; DRUMS: the
                                           * other drums too) pushed down at each kick, in its attack, back up over its
                                           * release (KNOB) */

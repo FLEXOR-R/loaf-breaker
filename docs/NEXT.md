@@ -3,3 +3,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **Lighter drums**: the snare, the hat and the clap (and their LABS) now run from the FM-1's fast RAM, a voice at a
   time, and a quiet drum costs nothing: far less CPU, so FX BYPASSED (overload) comes much later.
 - **DUB back to 0.55 s**: the dub throw's echo holds 0.55 s again (3/8 down to 123 BPM), for the RAM.
+- **Two cores**: the FM-1's second processor core now makes the drums while the first makes the kick, the break and
+  the effects: much more room before FX BYPASSED. SYSTEM › SETUP's PRESETS is **2ND CORE** (ON from the start; left
+  turns it off at once). On the few FM-1s whose second core misreads, LOAF BREAKER notices it and simply carries on with
+  one core (the page says 1 CORE and why). The METER ends with 2C or 1C.
+- **The kick from fast RAM**: the kick's voice now runs from the FM-1's RAM, out of the flash's way, as the effects
+  and the drums: lighter again, and the firmware itself 2.7 KB smaller.

@@ -415,6 +415,18 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `bc_off` (SCH: the scheme off, kept; K1 turned or PRINT on again); untagged (a TEST's ten) remapped by app.c `bc_fix`
   at load. Probe bcoff. Image 580,216 B (~1.3 KB left). Probes bcsch bcmove bcmv; engine test test_bcore;
   scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
+- Two cores, the kick from RAM, the packed SRAM (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours,
+  et pour la voix du kick en ram rapide"): fm1.toml `ram_layout = "packed"` (device/app_packed.ld: RAM code, .data/.bss
+  and the pool one SRAM budget, 3,072 B kept spare; the 32 KiB of .ram_text was full), `cpu2 = true`,
+  `cpu2_fallback = true` (a misread, a fault, a late job, a failed start: one core until power-off, never a restart),
+  `cpu2_stack = 4096`. kick.c `kv_tick_in` (BRK_INL) in `kv_tick_ram` (BRK_RAM), reached through `kv_tick_p` (the
+  `kv_tick` macro: kk_tick and the pictures). app.c `pj` / `perc_job` / `cpu2_go` / `cpu2_done` / `cpu2_state`
+  (`CPU2_ON`: FM1B_CPU2, off in the VST's core): app_render hands perc_render to the second core before kick_render
+  (the drums' hits filtered first), waits after it, or renders it there (off, given up, dropped); app_init
+  plat_cpu2_set(1) unless set2.cpu1 (SYSTEM › SETUP PRESETS 2ND CORE: left off at once, plat_cpu2_set(0); right on from
+  the next power-on; the page's PRESETS CORE line says 2 CORES / 1 CORE and why; the skin on PRESETS until then); the
+  METER's "2C" / "1C". The simulator runs a job at once (plat_host.c). Probes cpu1 cores; scenario selcombo. Image
+  579,512 B (577,304 with the kick in RAM alone), SRAM free 7,496 B.
 - The drums from RAM (30 Nov 2026, FLEXOR: "avec le snare, le hh et le clap, j'atteins plus facilement le fx bypassed
   due to overload"): dsp/perc.c perc_render a voice at a time over the block (`voice_loop`: its hits, the vinyl's
   steps `tk`, its declick and room send; the same sums in the same order; a quiet voice with no hit costs nothing),

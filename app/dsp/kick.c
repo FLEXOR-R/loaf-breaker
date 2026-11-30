@@ -529,7 +529,7 @@ static inline float layer_fx(kv_t *v, const kc_t *c, uint32_t i, float x)
     return x + (y - x) * c->wet[i];
 }
 
-static inline float kv_tick(kv_t *v, const kc_t *c)
+BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f;
     float clean = c->csub > 0.0f ? brk_sin_turns(v->ph[KL_SUB]) * v->env[KL_SUB] : 0.0f;   /* (CLEAN SUB: the SUB's
@@ -814,6 +814,12 @@ static inline float kv_tick(kv_t *v, const kc_t *c)
     v->declick *= 0.985f;
     return out;
 }
+/* LOAF BREAKER (30 Nov 2026, FLEXOR: "ok ... pour la voix du kick en ram rapide"): a voice's sample from RAM on the
+ * FM-1 (BRK_RAM, .ram_text: everything in it inlined, out of the flash cache's way), reached through a pointer as the FX
+ * chain's fx_samples and the drums' voice_run_ram */
+BRK_RAM static float kv_tick_ram(kv_t *v, const kc_t *c) { return kv_tick_in(v, c); }
+static float (*volatile kv_tick_p)(kv_t *, const kc_t *) = kv_tick_ram;
+#define kv_tick(v, c) kv_tick_p(v, c)
 
 BRK_COLD void kick_init(void)
 {
