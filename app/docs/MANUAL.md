@@ -321,9 +321,12 @@ not touched. SAVE keeps CHAOS and CHAOS+; RESET ALL turns them off. A black key 
 **HOME again after CHAOS+: SHRED** (a TEST to try out), schemes and moves from breakcore, played with your break's
 own kick, snare and hat slices (the Slice Map's):
 
-- **K1 SCHEME**: OFF or one of six, played in the pattern's place while it is on: AMEN CUT, RUSH, ODD 5/8 (three bars,
-  then a bar of 5/8 and its fill), REVERSE, HALF DOUBLE, STUTTER. Each is four bars long and lands back on the kick's
-  grid. A black key set to **SCH** switches the scheme off and on live, the scheme kept (lit while it plays; with none
+- **K1 SCHEME**: OFF or one of fourteen, played in the pattern's place while it is on: AMEN CUT, RUSH, ODD 5/8 (three
+  bars, then a bar of 5/8 and its fill), REVERSE, HALF DOUBLE, STUTTER; then eight that keep your break's own loop
+  and bend it hard (not only breakcore): HARD CUT (every other 16th gated short), SKIPPY (16ths held over, the loop
+  limping), FLIP (half beats played backwards), STABS (short gated stabs and rests), DOUBLE (every other 16th rolled in
+  32nds), PITCH JUMP (16ths an octave up or down), KICK PUSH (the break's kicks pushed in, off the beat), SNARE SPRAY
+  (the snares sprayed over the loop). Each is four bars long, its fourth a fill, and lands back on the kick's grid. A black key set to **SCH** switches the scheme off and on live, the scheme kept (lit while it plays; with none
   set, AMEN CUT); turning K1 switches it on again.
 - **K2 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
@@ -333,6 +336,28 @@ own kick, snare and hat slices (the Slice Map's):
   their rolls), the scheme off; edit them on SEQ › STEP. **SEL + SAVE** takes it back.
 
 The kick and the drums play on as they are. SAVE keeps the three settings.
+
+### POLY
+
+**HOME again after SHRED: POLY** (a TEST to try out), polyrhythms made of your break's own slices, from CHOPPAH's
+MATHCORE (its idea, with profikid's blessing, not its code). Three lanes, **K** the break's kick slices, **S** its
+snares, **H** its hats, each on its own cycle: 3 hits spread over 8 steps against 2 over 16 against 5 over 7, and the
+loop turns over itself, coming round again only when the cycles meet. The page draws the three lanes, the hits lit,
+the step playing white.
+
+**ALGORITHM** picks the row the knobs set: **KICK**, **SNARE**, **HAT** or **MIX**.
+
+| Knob | A lane (KICK, SNARE, HAT) | MIX |
+| --- | --- | --- |
+| K1 | LENGTH: OFF, 1 … 32 steps in its cycle | DENSITY: -100 … +100 %, fewer or more hits on every lane |
+| K2 | HITS: how many, spread as evenly as they can be (Euclid) | MATH: OWN (each lane's LENGTH) or a set of three lengths for K S H at once: 16 12 6, 16 7 5, 11 7 5, 13 7 5, 13 11 7, 13 11 5 |
+| K3 | ROTATE: the hits turned round their cycle | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
+
+When two lanes hit on the same step, the snare wins, then the kick. **PRESETS** picks a preset: OFF (every lane off),
+3:3:2, SNARE 7, 5 7 11, TRIPLETS, STUMBLE, SPARSE, ROLLER, GALLOP; then tune it. A SHRED move, when one plays, wins
+over POLY for its bar; a SHRED scheme on, POLY plays over it. The kick and the drums are not touched. SAVE keeps it;
+RESET ALL turns it off.
 
 ### Backup and restore
 
@@ -344,7 +369,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 ### Where things are
 
 - **HOME** (LIVE): playing, the main page. PERFORM and GENERATOR (HOME again: the next tab) both show the CDJ
-  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**. **SEL + PRESETS** there changes the kick (KICK
+  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and **POLY**. **SEL + PRESETS** there changes the kick (KICK
   1–20). The waveform's settings are on **SYSTEM › DISPLAY** (§7). SELECT stays the tempo.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).

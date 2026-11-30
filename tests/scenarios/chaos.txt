@@ -72,6 +72,9 @@ wait 150
 expect chpg 2   # (29 Nov 2026: BRKCORE after CHAOS+)
 tap HOME
 wait 150
+expect chpg 3   # (30 Nov 2026: POLY after SHRED)
+tap HOME
+wait 150
 expect page 0
 tap HOME
 wait 150
@@ -81,6 +84,8 @@ tap HOME
 wait 150
 expect page 13
 expect chpg 0
+tap HOME
+wait 150
 tap HOME
 wait 150
 tap HOME

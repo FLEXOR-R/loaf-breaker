@@ -12,3 +12,11 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **PRESETS and K1-K4 stand out**: wherever a page says what a knob does (SETUP's K1 SKIN ... PRESETS 2ND CORE,
   DROP's PRESETS: CRASH, BUILD's BUILD KICK, the TAP card's K4, SHRED, the CHAOS styles ...), the knob's name is drawn
   as a white key, apart from the setting's name.
+- **HOME › POLY** (a TEST to try out, from CHOPPAH's MATHCORE): your break's own kick, snare and hat slices each on
+  its own cycle (3 hits in 8 against 2 in 16 against 5 in 7 ...), the loop turning over itself. ALGORITHM picks the
+  row (KICK, SNARE, HAT: LENGTH, HITS, ROTATE, RATE; MIX: DENSITY, MATH, VARY, GAPS), PRESETS a preset (3:3:2,
+  SNARE 7, 5 7 11, TRIPLETS, STUMBLE, SPARSE, ROLLER, GALLOP), the page draws the lanes as they play.
+- **SHRED, eight more schemes** that keep your break's loop and bend it hard: HARD CUT, SKIPPY, FLIP, STABS, DOUBLE,
+  PITCH JUMP, KICK PUSH, SNARE SPRAY.
+- **HOME's tabs** without the LIVE label: PERFORM GEN SPLIT CHAOS CHAOS+ SHRED POLY across the screen.
+- **AMEN20 164** leaves the built-in breaks for the room (still in the site's library): six breaks.

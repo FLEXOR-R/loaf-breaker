@@ -495,7 +495,12 @@ typedef struct {
                                           * EVERY 0..6, [3] BC_TAG | bit 0 the SCHEME switched off (the SCH key) */
     uint8_t cpu1;                        /* (30 Nov 2026) SYSTEM › SETUP PRESETS 2ND CORE: 0 ON (the start), 1 OFF; read at
                                           * power-on only */
-    uint8_t rsv[21];
+    uint8_t poly[3][4];                  /* (30 Nov 2026) HOME › POLY: each lane (KICK, SNARE, HAT) LEN 0..32 (0 off), HITS,
+                                          * ROT, RATE 0..BRK_PL_RATES - 1 */
+    uint8_t pmix[4];                     /* its MIX: DENSITY int8 x 10 %, MATH 0..BRK_PL_MATHS - 1, VARY x 5 %, GAPS 0 HOLD
+                                          * 1 BREAK */
+    uint8_t pset;                        /* the preset picked last, 1 + n (0 none) */
+    uint8_t rsv[4];
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -683,6 +688,18 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
                   (uint32_t)kx2.chaos[3] << 24);
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
+    {                                    /* (30 Nov 2026: HOME › POLY) */
+        uint32_t l;
+        int32_t d = (int8_t)set2.pmix[0] * 10;
+        for (l = 0; l < 3u; l++) {
+            const uint8_t *q = set2.poly[l];
+            brk_poly(l, (uint32_t)(q[0] > 32u ? 32u : q[0]) | (uint32_t)(q[1] > 32u ? 32u : q[1]) << 6 |
+                        (uint32_t)(q[2] & 31u) << 12 | (uint32_t)(q[3] % BRK_PL_RATES) << 18);
+        }
+        brk_poly_mix((uint32_t)(128 + (d < -100 ? -100 : d > 100 ? 100 : d)) |
+                     (uint32_t)(set2.pmix[1] % BRK_PL_MATHS) << 8 |
+                     (uint32_t)(set2.pmix[2] > 20u ? 100u : set2.pmix[2] * 5u) << 16 | (uint32_t)(set2.pmix[3] & 1u) << 24);
+    }
     brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES && !bc_off ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
               (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov 2026: HOME › BRKCORE) */
 }

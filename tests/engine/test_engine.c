@@ -3251,6 +3251,47 @@ static void test_bcore(void)
           "scheme (%u), a move never fired (%u)", a, b, c, d);
 }
 
+/* POLY (30 Nov 2026): the euclidean lanes (3 hits in 8 spread, the rotation turning them) and the break's slices taken
+ * from them: the loop jumps back where it played straight */
+static uint32_t pl_jumps(uint32_t on)
+{
+    uint32_t i, n, jumps = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f) - 64u;
+    float prev = -1.0f;
+    fresh(2);
+    brk_poly(0u, on ? 8u | 3u << 6 : 0u);
+    brk_poly(1u, on ? 16u | 2u << 6 | 4u << 12 : 0u);
+    brk_poly(2u, on ? 16u | 8u << 6 | 1u << 12 : 0u);
+    brk_poly_mix(128u);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        brk_status_t st;
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        brk_status(&st);
+        if (prev >= 0.0f && st.pos < prev - 200.0f)
+            jumps++;
+        prev = st.pos;
+    }
+    for (i = 0; i < 3u; i++)
+        brk_poly(i, 0u);
+    return jumps;
+}
+static void test_poly(void)
+{
+    uint32_t i, h = 0u, at0 = 99u, at1 = 99u, a, b;
+    for (i = 0; i < 8u; i++) {
+        h += (uint32_t)brk_poly_hit(i, 8u, 3u, 0u);
+        if (at0 == 99u && brk_poly_hit(i, 8u, 3u, 0u))
+            at0 = i;
+        if (at1 == 99u && brk_poly_hit(i, 8u, 3u, 1u))
+            at1 = i;
+    }
+    CHECK(h == 3u && at1 != at0, "POLY: 3 hits in 8 (%u), the rotation moves them (first at %u, rotated %u)", h, at0, at1);
+    a = pl_jumps(0u);
+    b = pl_jumps(1u);
+    CHECK(a == 0u && b >= 4u, "POLY: the loop straight lanes off (%u jumps), the lanes' slices on (%u)", a, b);
+}
+
 static void test_step_roll(void)
 {
     uint32_t a = roll_jumps(BRK_SROLL_3_16), b = roll_jumps(0u), c = roll_jumps(BRK_SROLL_8);
@@ -3266,6 +3307,7 @@ int main(int argc, char **argv)
     test_guard();
     test_step_roll();
     test_bcore();
+    test_poly();
     test_tempo_accuracy();
     test_free_play();
     test_quantised_key();
