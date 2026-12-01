@@ -2925,10 +2925,20 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * fader sur l'avancée de certains paramètres quand c'est pertinent, et quand ça ne l'est pas, garder le carré sans la
  * barre"): each knob of the foot a card under the black keys' row, its name, its value, and a fader where the setting
  * has a travel (foot_norm, sk_norm >= 0; a list, a mode, a preset: none). The arc beside the value before */
+static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
+                                          * held (black or white), 2 SEL, 3 REC: its frame in the skin's white, secondary,
+                                          * hot colour */
 static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v, float norm, int bip)
 {
     int32_t x = 2 + (int32_t)i * 60;
     cv_rect(x, 15, 56, 33, C_BLOCK);     /* (0.9.83, FLEXOR: a few pixels more, the value off its fader) */
+    if (fc_ctx) {                        /* (a card a context brings: framed, 1 px) */
+        uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE;
+        cv_rect(x, 15, 56, 1, cc);
+        cv_rect(x, 47, 56, 1, cc);
+        cv_rect(x, 15, 1, 33, cc);
+        cv_rect(x + 55, 15, 1, 33, cc);
+    }
     if (name[0])
         cv_text(x + 3, 15, &FONT_T, name, ncol);
     if (v[0]) {
@@ -2983,6 +2993,9 @@ static void draw_foot(const brk_status_t *st)
     }
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
+        fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
+                           (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i < 2u) ||
+                           (ui.shown >= 0 && pad_knob_name(ui.shown, (int)i)) ? 1u : 0u);
         if (ui.sel_foot == 2u && reck_fn(i)) {   /* (0.9.93: REC + K1-K4: those given a function; the others the
                                           * page's, below) */
             selk_value(reck_fn(i) - 1u, 0, t);
@@ -3034,6 +3047,7 @@ static void draw_foot(const brk_status_t *st)
         }
     }
     cv_oy = 0;
+    fc_ctx = 0;
     cv_blit(0, ui.page == PG_SEQ || PL_PAGE ? 206u : 192u);
 }
 

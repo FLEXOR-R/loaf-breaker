@@ -558,7 +558,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   held (set2.ch[4] bits 2-5 LATCH OFF, KDR KSN KHH KCP; common.c `KDR_LAT_OFF`; main.c ui.pad_focus, kup clears it).
   A held key's empty knobs (1 Dec 2026, FLEXOR: "plutôt que mettre une case vide"): every pad, a knob pad_knob_name
   leaves 0 stays the page's (main.c draw_foot's pad branch and enc_one's pad_knob_turn only for a named knob; drumkill
-  K3 DRUM FLT with KSN held).
+  K3 DRUM FLT with KSN held). Their cards framed (1 Dec 2026, FLEXOR: "ok pour le cadre", of four mock-ups): main.c `fc_ctx` (1 a
+  key held, black or white but BEGINNER's blank, 2 SEL, 3 REC) set in draw_foot's loop, foot_card a 1 px frame in the
+  skin's C_WHITE / C_AMB / C_HI; the page's cards none.
 - REC MODE, REC as a second SEL (27 Nov 2026, 0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la
   touche REC qui fonctionnera comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique
   ... rec + K1 jusqu'à K4 avec une page d'assignation ... les onglets relatifs à rec dans Arp s'afficheront seulement si

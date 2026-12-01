@@ -4,3 +4,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   only while you hold the key.
 - **A black key held keeps the page's knobs it doesn't use**: where it has no setting, the card shows the page's knob,
   and it turns it (holding KSN on HOME, K3 is still DRUM FLT), instead of an empty card.
+- **Context cards framed**: the knob cards a held key, SEL or REC brings have a frame (a key white, SEL and REC in
+  the skin's colours), so you see at once which knobs are the context's and which the page's.

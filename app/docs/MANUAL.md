@@ -571,7 +571,8 @@ slices you marked ring out, the classic dub throw. (Without a DELAY slot, ECHO g
 
 The black keys act while held and combine. While a pad is held, the slice blocks give way to an animation of what it
 does, and **K1–K4 tune that pad** (the foot shows its settings; SAVE keeps them). A knob the pad has no setting for
-stays the page's, as it was (holding KSN on HOME, K3 is still DRUM FLT). HOME's K1 is the gate and K2 the DJ filter as
+stays the page's, as it was (holding KSN on HOME, K3 is still DRUM FLT). The cards a held key, SEL or REC brings are framed
+(a key in the skin's white, SEL in its second colour, REC in its bright one); the page's own stay plain. HOME's K1 is the gate and K2 the DJ filter as
 well.
 
 Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to right:
