@@ -382,6 +382,15 @@ static int build_last_bar(void)          /* (the bar that ends in the drop, or t
     pos = bs.pat_pos % lp;               /* (29 Nov 2026: the drop at the loop's end, its last bar this one) */
     return pos + 16u >= lp && (ui.drop_early || build_p * (float)build_len + (float)(lp - 1u - pos) >= (float)build_len);
 }
+static int loop_last_beat(void)          /* (2 Dec 2026, FLEXOR: "priorité au kick du drop pas le kick du build up": the
+                                          * loop's last beat, its last four 16ths: the drop's kick in there, a window wide
+                                          * enough that a slow frame on the FM-1 never lets the drop's first hit go by
+                                          * with the build's kick (the last 16th alone, 88 ms at 170, could be missed)) */
+{
+    brk_status_t bs;
+    brk_status(&bs);
+    return bs.pat_pos != 0xFFFFu && bs.pat_pos % loop_len16() + 4u >= loop_len16();
+}
 static int loop_last16(void)             /* (the break loop's last 16th: the drop on the next) */
 {
     brk_status_t bs;
@@ -3300,7 +3309,7 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if (k && (gap_live || (build_last_bar() && loop_last16()))) {
+            if (k && (gap_live || (build_last_bar() && loop_last_beat()))) {
                 if (k - 1u != set.kslot % KICK_MEMS)
                     kick_mem_go(k - 1u);
                 drop_kick_back = 0u;

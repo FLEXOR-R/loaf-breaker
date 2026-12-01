@@ -471,7 +471,9 @@ ENV** while a track plays drops into its next pattern and the track goes on from
 - **K4 GAP**: silence just before the drop (none, a 16th, an 8th, a beat, half a bar, a whole bar), so the drop hits out of
   nothing.
 - **PRESETS: BUILD KICK**: the kick the build plays (SAME, or KICK 1–20: for its kick roll, say), the one before back
-  at the drop (a track's DROP item has its own: TRACKS K1).
+  at the drop (a track's DROP item has its own: TRACKS K1). The drop's kick (the one you turned to in the build, DROP's
+  AFTER DROP KICK, or the one from before) takes over on the build's last beat, or as soon as its GAP falls silent, so the
+  drop's very first hit is always the drop's kick, never the build's.
 
 **BUILD BRK**: what the break does in the build, over any BUILD STYLE (the drums' roll goes on under it).
 

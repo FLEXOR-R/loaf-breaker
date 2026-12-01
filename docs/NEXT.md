@@ -13,3 +13,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   FUZZ on DISTO +'s TYPE. They move with the kick instead of a fixed curve: a resonant filter that sings, a fold on the
   hit and a clean tail, a drive on the click alone, a metallic feedback growl, crackle and hiss, ramped edges, a
   starved fuzz that sputters.
+- **The drop's kick, first**: the drop's kick now takes over on the build's last beat (it was its last 16th, which the
+  FM-1 could miss on a busy page), so the drop's first hit is never the build's kick.
