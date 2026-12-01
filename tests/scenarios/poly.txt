@@ -122,3 +122,21 @@ turn K3 5 30
 wait 200
 expect plk 16000
 expect pls 16000
+# PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
+# twice: the last preset, ROLLER; right: P1; P1 left 12: AMEN, the first preset (the kick 32 steps, 7 on)
+turn PRESET -2 10
+wait 200
+expect ppat 27
+turn PRESET 1 10
+wait 200
+expect ppat 0
+turn PRESET -12 10
+wait 200
+expect ppat 16
+expect plk 32007
+shot poly_preset.png
+# MIX's COPY on a preset: into the first empty pattern, P2
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plk 32007

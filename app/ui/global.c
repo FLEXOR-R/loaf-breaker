@@ -1064,16 +1064,27 @@ static void poly_turn(int i, int32_t d)
         pl_clr_t = now;
         if (d > 0 && ++*c >= 5u) {
             pl_clr_n = pl_cp_n = 0u;
-            t[0] = 'P';
-            if (i == 2) {
+            pl_name(set2.pl_cur, t);
+            if (i == 2 && pl_is_pre) {   /* (a preset: back as it comes) */
+                pl_scr_at = 0xFFu;
+                app_say("PRESET BACK", t);
+            } else if (i == 2) {
                 memset(p, 0, sizeof *p);
-                int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
                 app_say("POLY CLEAR", t);
-            } else {
+            } else {                     /* (a preset: into the first empty pattern; one's own: into the next) */
                 uint32_t to = (set2.pl_cur + 1u) % PL_PATS;
+                if (pl_is_pre) {
+                    for (to = 0; to < PL_PATS && !pl_empty(&set2.pl[to]); to++)
+                        ;
+                    if (to >= PL_PATS) {
+                        app_say("NO EMPTY PATTERN", "CLEAR ONE FIRST");
+                        ui.redraw |= RG_FOOT;
+                        return;
+                    }
+                }
                 set2.pl[to] = *p;
                 set2.pl_cur = (uint8_t)to;
-                int_text(to + 1u, t + 1);
+                pl_name(to, t);
                 app_say("POLY COPIED TO", t);
             }
             pl_changed();
@@ -1121,30 +1132,28 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, K and its bars, 
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
-static void poly_preset_turn(int32_t d)  /* PRESETS: the pattern, P1-P16 */
+static void poly_preset_turn(int32_t d)  /* PRESETS: P1-P16, then the presets, round (a wheel) */
 {
-    uint32_t from = pl_next < PL_PATS ? pl_next : set2.pl_cur % PL_PATS, n = (uint32_t)clamp((int32_t)from + (d > 0 ? 1 : -1), 0,
-                                                                                         (int32_t)PL_PATS - 1);
+    uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = (from + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL;
     brk_status_t st;
-    char t[8];
+    char t[12];
     brk_status(&st);
-    t[0] = 'P';
-    int_text(n + 1u, t + 1);
+    pl_name(n, t);
     if (st.playing && n != set2.pl_cur) {
         pl_next = (uint8_t)n;
-        app_say("POLY NEXT", t);
+        app_say(n >= PL_PATS ? "PRESET NEXT" : "POLY NEXT", t);
     } else {
         pl_next = 0xFFu;
         set2.pl_cur = (uint8_t)n;
         poly_push();
         set_dirty = 1u;
-        app_say(pl_empty(poly_now) ? "POLY EMPTY" : "POLY", t);
+        app_say(n >= PL_PATS ? "POLY PRESET" : pl_empty(poly_now) ? "POLY EMPTY" : "POLY", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the pattern asked in on the bar's last 16th) */
 {
-    if (pl_next >= PL_PATS || (st->playing && (st->pat_pos & 15) != 15))
+    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos & 15) != 15))
         return;
     set2.pl_cur = pl_next;
     pl_next = 0xFFu;
@@ -1190,17 +1199,20 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     if (h > 14)
         h = 14;
     cv_oy = -top;
-    t[0] = 'P';
-    int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
-    cv_text(4, 90, &FONT_XS, t, C_WHITE);
-    cv_text(26, 90, &FONT_XS, poly_off ? "OFF" : pl_empty(p) ? "EMPTY" : "ON", poly_off ? C_DIM : C_HI);
-    if (pl_next < PL_PATS) {
-        t[0] = 0;
-        text_cat(t, "NEXT P");
-        int_text(pl_next + 1u, t + 6);
-        cv_text(70, 90, &FONT_XS, t, C_AMB);
+    {                                    /* (the pattern or the preset, ON / OFF, the next asked) */
+        int32_t x = 4;
+        if (pl_is_pre)
+            x = cv_text(x, 90, &FONT_XS, "PRESET", C_AMB) + 4;
+        pl_name(set2.pl_cur, t);
+        x = cv_text(x, 90, &FONT_XS, t, C_WHITE) + 6;
+        x = cv_text(x, 90, &FONT_XS, poly_off ? "OFF" : pl_empty(p) ? "EMPTY" : "ON", poly_off ? C_DIM : C_HI) + 6;
+        if (pl_next < PL_WHEEL) {
+            x = cv_text(x, 90, &FONT_XS, "NEXT", C_DIM) + 4;
+            pl_name(pl_next, t);
+            cv_text(x, 90, &FONT_XS, t, C_AMB);
+        }
     }
-    cv_text(140, 90, &FONT_XS, "PRESETS: P1-P16", C_DIM);
+    cv_text(178, 90, &FONT_XS, "PRESETS:", C_DIM);
     for (l = 0; l < 3u; l++)
         for (b = 0; b < pl_bars(l); b++, k++) {
             int32_t now = pl_step_now(st, l);

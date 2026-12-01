@@ -697,7 +697,81 @@ static int pl_empty(const pl_pat_t *p)   /* (a POLY pattern with no step in what
     return 1;
 }
 #define poly_off (set2.pl_off & 1u)
-#define poly_now (&set2.pl[set2.pl_cur % PL_PATS])
+/* (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des presets fournis
+ * ... après avoir scrollé dans les 16 patterns ... comme une roue, ça revient à son point de départ"): POLY's built-in
+ * patterns, after P1-P16 on PRESETS' wheel (set2.pl_cur 16 ..). Each lane a bit a step, bars 1 and 2; played from a
+ * RAM copy (pl_scr: edits heard, kept by MIX's COPY into a pattern of one's own, CLEAR puts the preset back) */
+#define PL_NPRE 12u
+static const struct {
+    const char *name;
+    uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0) */
+    uint8_t len[3], rate[3], vary, gaps;
+} PL_PRE[PL_NPRE] = {
+    {"AMEN", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0u}}, {1u, 1u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"TWO STEP", {{0x0401u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"JUNGLE", {{0x0401u, 0x0409u}, {0x1010u, 0x5090u}, {0xFFFFu, 0u}}, {1u, 1u, 0u}, {0u, 0u, 0u}, 4u, 0u},
+    {"BREAKBEAT", {{0x0509u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"HALFTIME", {{0x0809u, 0u}, {0x0100u, 0u}, {0x1111u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"GABBER", {{0x1111u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"3:3:2", {{0x4949u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
+    {"STUTTER", {{0x0101u, 0u}, {0xF010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 3u, 0u}, 0u, 0u},
+    {"TRIPLETS", {{0x0401u, 0u}, {0x4444u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 7u, 0u}, 0u, 0u},
+    {"BROKEN", {{0x0441u, 0u}, {0x9010u, 0u}, {0x4884u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 6u, 0u},
+    {"DRILL", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, {0u, 0u, 3u}, 3u, 0u},
+    {"ROLLER", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 8u, 0u},
+};
+#define PL_WHEEL (PL_PATS + PL_NPRE)     /* (PRESETS' round: P1-P16, then the presets) */
+static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
+static uint8_t pl_scr_at = 0xFFu;
+static void pl_pre_load(pl_pat_t *p, uint32_t i)
+{
+    uint32_t l;
+    memset(p, 0, sizeof *p);
+    i %= PL_NPRE;
+    for (l = 0; l < 3u; l++) {
+        p->st[l][0] = (uint8_t)PL_PRE[i].m[l][0];
+        p->st[l][1] = (uint8_t)(PL_PRE[i].m[l][0] >> 8);
+        p->st[l][2] = (uint8_t)PL_PRE[i].m[l][1];
+        p->st[l][3] = (uint8_t)(PL_PRE[i].m[l][1] >> 8);
+        p->len[l] = PL_PRE[i].len[l];
+        p->rate[l] = PL_PRE[i].rate[l];
+    }
+    p->vary = PL_PRE[i].vary;
+    p->gaps = PL_PRE[i].gaps;
+}
+static pl_pat_t *pl_now(void)
+{
+    uint32_t c = set2.pl_cur % PL_WHEEL;
+    if (c < PL_PATS)
+        return &set2.pl[c];
+    if (pl_scr_at != c) {
+        pl_pre_load(&pl_scr, c - PL_PATS);
+        pl_scr_at = (uint8_t)c;
+    }
+    return &pl_scr;
+}
+#define poly_now (pl_now())
+#define pl_is_pre (set2.pl_cur % PL_WHEEL >= PL_PATS)
+static void pl_name(uint32_t c, char *t)  /* (P1-P16, or the preset's name) */
+{
+    c %= PL_WHEEL;
+    if (c >= PL_PATS) {
+        uint32_t i = 0u;
+        const char *n = PL_PRE[c - PL_PATS].name;
+        while (n[i] && i < 11u) {
+            t[i] = n[i];
+            i++;
+        }
+        t[i] = 0;
+        return;
+    }
+    t[0] = 'P';
+    c++;
+    if (c >= 10u)
+        t[1] = (char)('0' + c / 10u), t[2] = (char)('0' + c % 10u), t[3] = 0;
+    else
+        t[1] = (char)('0' + c), t[2] = 0;
+}
 static int poly_heard(void) { return !poly_off && !pl_empty(poly_now); }
 static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern playing to the engine, brk.h brk_poly) */
 {

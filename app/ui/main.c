@@ -1575,13 +1575,11 @@ static void input(void)
     }
     if (kdn & PAD_BIT(BKF_PLY)) {        /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le chaos"):
                                           * PLY, a switch: HOME › POLY heard or not, its patterns kept */
-        char t[8];
+        char t[12];
         set2.pl_off ^= 1u;
         poly_push();
         set_dirty = 1u;
-        t[0] = 'P';
-        t[1] = 0;
-        int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
+        pl_name(set2.pl_cur, t);
         app_say(poly_off ? "POLY OFF" : pl_empty(poly_now) ? "POLY EMPTY" : "POLY", t);
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -3362,7 +3360,7 @@ void app_frame(void)
     scope_on = (uint8_t)(ui.page == PG_HOME || ui.page == PG_GEN || ui.page == PG_KICK ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
-    if (pl_next < PL_PATS) {             /* (POLY: a pattern asked, in at the bar's end) */
+    if (pl_next < PL_WHEEL) {            /* (POLY: a pattern asked, in at the bar's end) */
         brk_status_t ps;
         brk_status(&ps);
         poly_frame(&ps);

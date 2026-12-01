@@ -439,6 +439,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   variations équilibrées pour faire varier le live"): on_step's ch_apply runs on them as on the pattern's (it did from
   the start: CHAOS+ alone does nothing, CHAOS's AMOUNT or ROLLS must be up); MATH (and SHIFT, WHERE) on the lanes'
   position `pp` before pl_step. Engine test test_poly (ROLLS, MATH).
+  Built-in presets (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des
+  presets fournis ... comme une roue, ça revient à son point de départ"): app.c `PL_PRE[PL_NPRE 12]` (AMEN TWO STEP
+  JUNGLE BREAKBEAT HALFTIME GABBER 3:3:2 STUTTER TRIPLETS BROKEN DRILL ROLLER; append, never reorder: pl_cur 16 + n is
+  saved), PRESETS' wheel `PL_WHEEL` (P1-P16 then the presets, round both ways), `pl_now` (a preset played from RAM
+  `pl_scr`, loaded when picked: edits heard, not saved), `pl_name`; MIX's CLEAR on a preset puts it back, COPY puts it
+  in the first empty pattern (none: NO EMPTY PATTERN). Scenario poly (ppat 16 AMEN, 27 ROLLER).
   `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
   1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
   say what next (per-step settings, which slice of a role).

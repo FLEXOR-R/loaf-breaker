@@ -352,9 +352,11 @@ break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each place
 | K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
 | K2 | HITS: the lane rewritten with that many steps spread evenly | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
 | K3 | ROTATE: the lane a step later (right) or earlier | CLEAR: five detents right, the pattern blank |
-| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one, which then plays |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
-**PRESETS** picks the POLY pattern, P1 to P16; playing, it changes at the end of the bar. When two lanes hit on the
+**PRESETS** picks the POLY pattern, P1 to P16, then on to twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then back to P1: a
+wheel, both ways. Playing, the change comes at the end of the bar. A preset can be edited and played as it is; MIX's
+COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it comes. When two lanes hit on the
 same step, the snare wins, then the kick. **CHAOS and CHAOS+ work on POLY too**, as on the pattern: with CHAOS's
 AMOUNT or ROLLS up, POLY's hits are swapped for others of their role, reversed, rolled, pitched or cut (EVOLVE, TARGET,
 WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 … 13 16ths: a solid POLY pattern, varied
