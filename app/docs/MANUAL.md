@@ -341,7 +341,7 @@ The kick and the drums play on as they are. SAVE keeps the three settings.
 
 **HOME again after SHRED: POLY** (a TEST to try out), a sequencer of your break's own drums: three lanes, **K** the
 break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each placed step by step as on SEQ, and its own
-**sixteen patterns**, apart from SEQ's. A lane is 16, 32 or 64 steps long; the page draws each lane over its bars
+**sixteen patterns**, apart from SEQ's. A lane is 16, 32 or 64 steps long, 32 to start (a whole break), the presets too; the page draws each lane over its bars
 (K, then 2, 3, 4), the steps on in its colour, the step playing white.
 
 **ALGORITHM** picks the row: the kick's bars, the snare's, the hat's, then **MIX**. The **white keys** put the row's
@@ -351,7 +351,7 @@ break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each place
 | --- | --- | --- |
 | K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
 | K2 | HITS: the lane rewritten with that many steps spread evenly | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
-| K3 | ROTATE: the lane a step later (right) or earlier | CLEAR: five detents right, the pattern blank |
+| K3 | ROTATE: the lane a step later (right) or earlier | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
 **PRESETS** picks the POLY pattern, P1 to P16, then on to twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then back to P1: a

@@ -14,7 +14,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   as a white key, apart from the setting's name.
 - **HOME › POLY** (a TEST to try out): a sequencer of your break's own kick, snare and hat slices, with its own 16
   patterns (PRESETS P1-P16, apart from SEQ's). ALGORITHM picks the row (each lane's bars, then MIX), the white keys
-  place its steps; a lane is 16, 32 or 64 steps (K1), K2 HITS spreads steps evenly, K3 ROTATE, K4 RATE (rolls too);
+  place its steps; a lane is 16, 32 or 64 steps (K1; 32 to start, a whole break, the presets too), K2 HITS spreads steps evenly, K3 ROTATE, K4 RATE (rolls too);
   MIX: VARY, GAPS, CLEAR, COPY. A new black key **PLY** turns POLY off and on.
   CHAOS and CHAOS+ vary POLY's hits as they vary the pattern's (CHAOS's MATH turns its lanes too).
   After P16, PRESETS goes on through twelve built-in presets (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER) and back to P1.

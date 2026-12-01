@@ -521,11 +521,32 @@ static uint8_t *lab_of(uint32_t v, uint32_t m)   /* (a drum's lab, its memory m:
 static uint8_t *lab_cur(uint32_t v) { return lab_of(v, set.pslot[v % 3u]); }
 #define BC_TAG 0x80u                     /* (set2.bc[3]: the six schemes' numbers; untagged: a TEST's ten, bc_fix) */
 #define bc_off (set2.bc[3] & 1u)
+/* (1 Dec 2026, FLEXOR: "la taille par défaut de tous les patterns et presets de poly sera 32 steps pour faire
+ * l'équivalent d'un break entier"): a POLY pattern never written (no step in any lane, every lane 16: a TEST's
+ * zeros, or new) gets its lanes 32 long; one with steps keeps its lengths */
+static void pl_blank(pl_pat_t *p)
+{
+    memset(p, 0, sizeof *p);
+    p->len[0] = p->len[1] = p->len[2] = 1u;
+}
+static void pl_norm(void)
+{
+    uint32_t i, l, j, any;
+    for (i = 0; i < PL_PATS; i++) {
+        pl_pat_t *p = &set2.pl[i];
+        for (any = 0u, l = 0; l < 3u; l++)
+            for (j = 0; j < 8u; j++)
+                any |= p->st[l][j];
+        if (!any && !p->len[0] && !p->len[1] && !p->len[2])
+            p->len[0] = p->len[1] = p->len[2] = 1u;
+    }
+}
 static void set2_defaults(void)
 {
     memset(&set2, 0, sizeof set2);
     set2.magic = S2_MAGIC;
     set2.bc[3] = BC_TAG;
+    pl_norm();
 }
 static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
 {
@@ -699,26 +720,26 @@ static int pl_empty(const pl_pat_t *p)   /* (a POLY pattern with no step in what
 #define poly_off (set2.pl_off & 1u)
 /* (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des presets fournis
  * ... après avoir scrollé dans les 16 patterns ... comme une roue, ça revient à son point de départ"): POLY's built-in
- * patterns, after P1-P16 on PRESETS' wheel (set2.pl_cur 16 ..). Each lane a bit a step, bars 1 and 2; played from a
+ * patterns, after P1-P16 on PRESETS' wheel (set2.pl_cur 16 ..). Each lane 32 steps, a bit a step, bars 1 and 2; played from a
  * RAM copy (pl_scr: edits heard, kept by MIX's COPY into a pattern of one's own, CLEAR puts the preset back) */
 #define PL_NPRE 12u
 static const struct {
     const char *name;
-    uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0) */
-    uint8_t len[3], rate[3], vary, gaps;
+    uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0; 0: bar 1 again) */
+    uint8_t rate[3], vary, gaps;
 } PL_PRE[PL_NPRE] = {
-    {"AMEN", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0u}}, {1u, 1u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"TWO STEP", {{0x0401u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"JUNGLE", {{0x0401u, 0x0409u}, {0x1010u, 0x5090u}, {0xFFFFu, 0u}}, {1u, 1u, 0u}, {0u, 0u, 0u}, 4u, 0u},
-    {"BREAKBEAT", {{0x0509u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"HALFTIME", {{0x0809u, 0u}, {0x0100u, 0u}, {0x1111u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"GABBER", {{0x1111u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"3:3:2", {{0x4949u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 0u, 0u},
-    {"STUTTER", {{0x0101u, 0u}, {0xF010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 3u, 0u}, 0u, 0u},
-    {"TRIPLETS", {{0x0401u, 0u}, {0x4444u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, {0u, 7u, 0u}, 0u, 0u},
-    {"BROKEN", {{0x0441u, 0u}, {0x9010u, 0u}, {0x4884u, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 6u, 0u},
-    {"DRILL", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, {0u, 0u, 3u}, 3u, 0u},
-    {"ROLLER", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, {0u, 0u, 0u}, 8u, 0u},
+    {"AMEN", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"TWO STEP", {{0x0401u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"JUNGLE", {{0x0401u, 0x0409u}, {0x1010u, 0x5090u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, 4u, 0u},
+    {"BREAKBEAT", {{0x0509u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"HALFTIME", {{0x0809u, 0u}, {0x0100u, 0u}, {0x1111u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"GABBER", {{0x1111u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"3:3:2", {{0x4949u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
+    {"STUTTER", {{0x0101u, 0u}, {0xF010u, 0u}, {0x5555u, 0u}}, {0u, 3u, 0u}, 0u, 0u},
+    {"TRIPLETS", {{0x0401u, 0u}, {0x4444u, 0u}, {0x5555u, 0u}}, {0u, 7u, 0u}, 0u, 0u},
+    {"BROKEN", {{0x0441u, 0u}, {0x9010u, 0u}, {0x4884u, 0u}}, {0u, 0u, 0u}, 6u, 0u},
+    {"DRILL", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 3u}, 3u, 0u},
+    {"ROLLER", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, 8u, 0u},
 };
 #define PL_WHEEL (PL_PATS + PL_NPRE)     /* (PRESETS' round: P1-P16, then the presets) */
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
@@ -731,9 +752,9 @@ static void pl_pre_load(pl_pat_t *p, uint32_t i)
     for (l = 0; l < 3u; l++) {
         p->st[l][0] = (uint8_t)PL_PRE[i].m[l][0];
         p->st[l][1] = (uint8_t)(PL_PRE[i].m[l][0] >> 8);
-        p->st[l][2] = (uint8_t)PL_PRE[i].m[l][1];
-        p->st[l][3] = (uint8_t)(PL_PRE[i].m[l][1] >> 8);
-        p->len[l] = PL_PRE[i].len[l];
+        p->st[l][2] = (uint8_t)(PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]);
+        p->st[l][3] = (uint8_t)((PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]) >> 8);
+        p->len[l] = 1u;                  /* (32 steps, a whole break) */
         p->rate[l] = PL_PRE[i].rate[l];
     }
     p->vary = PL_PRE[i].vary;
@@ -2941,6 +2962,7 @@ void app_init(void)
                 memcpy(&set2, lb_bu_buf + sizeof klab,
                        (uint32_t)n - sizeof klab < sizeof set2 ? (uint32_t)n - sizeof klab : sizeof set2);
             bc_fix();
+            pl_norm();
         }
         if (n < (int)sizeof klab || klab.magic != KLAB_MAGIC)
             klab_defaults();

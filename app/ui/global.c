@@ -1069,7 +1069,7 @@ static void poly_turn(int i, int32_t d)
                 pl_scr_at = 0xFFu;
                 app_say("PRESET BACK", t);
             } else if (i == 2) {
-                memset(p, 0, sizeof *p);
+                pl_blank(p);             /* (32 steps, as new) */
                 app_say("POLY CLEAR", t);
             } else {                     /* (a preset: into the first empty pattern; one's own: into the next) */
                 uint32_t to = (set2.pl_cur + 1u) % PL_PATS;

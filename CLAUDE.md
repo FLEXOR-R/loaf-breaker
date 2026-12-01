@@ -445,6 +445,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   saved), PRESETS' wheel `PL_WHEEL` (P1-P16 then the presets, round both ways), `pl_now` (a preset played from RAM
   `pl_scr`, loaded when picked: edits heard, not saved), `pl_name`; MIX's CLEAR on a preset puts it back, COPY puts it
   in the first empty pattern (none: NO EMPTY PATTERN). Scenario poly (ppat 16 AMEN, 27 ROLLER).
+  Every lane 32 steps to start (1 Dec 2026, FLEXOR: "la taille par défaut de tous les patterns et presets de poly sera
+  32 steps pour faire l'équivalent d'un break entier"): app.c `pl_norm` (set2_defaults and after the load: a pattern
+  with no step and every lane 16, a TEST's zeros or new, 32), `pl_blank` (CLEAR), the presets 32 (PL_PRE's bar 2 0:
+  bar 1 again).
   `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
   1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
   say what next (per-step settings, which slice of a role).
