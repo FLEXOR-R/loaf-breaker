@@ -717,6 +717,31 @@ static void fx_slice(int32_t s, int32_t x, int32_t w, float h, uint16_t c)
     }
 }
 
+/* (2 Dec 2026, FLEXOR) fx_slice in colour: each column's bands from the strip's (wave_b, the break's 240 columns over
+ * the slice's span), its height as fx_slice's; the hit playing full, the others darker */
+static void fx_slice_col(int32_t s, int32_t x, int32_t w, float h, int lit)
+{
+    const brk_break_t *b = brk_get_break();
+    int32_t i, a, z;
+    if (s < 0 || s >= (int32_t)blk_n || !b || !b->len) {
+        fx_slice(s, x, w, h, lit ? C_HI : C_DIM);
+        return;
+    }
+    a = (int32_t)(b->slice[s] * 240u / b->len);
+    z = (int32_t)(b->slice[s + 1] * 240u / b->len);
+    if (z <= a)
+        z = a + 1;
+    for (i = 0; i < w; i++) {
+        int32_t v = (int32_t)((float)blk_px[s][(uint32_t)i * BLK_W / (uint32_t)w] * 1.7f * h), c = a + (z - a) * i / w;
+        if (c > 239)
+            c = 239;
+        if (v > 0)
+            wave_col(x + i, FX_MID, v, wave_b[c][1], wave_b[c][2], wave_b[c][3], lit ? 255u : 150u, ws_style(), 0);
+        else
+            cv_rect(x + i, FX_MID, 1, 1, lit ? C_HI : C_DIM);
+    }
+}
+
 /* the held pad's picture: what it does to the break, moving with it, and its settings */
 static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t top)
 {
@@ -742,7 +767,13 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         int32_t rs = st->roll_slice >= 0 ? st->roll_slice : s, cur = (int32_t)(st->roll_n % 8u);
         float g = (float)(p->roll_level ? p->roll_level : 100u) * 0.01f;
         for (i = 0; i < 8; i++) {
-            fx_slice(rs, 4 + i * 29, 27, g, i == cur ? C_HI : C_DIM);
+            if (rv_mode() == RV_COLOR) { /* (2 Dec 2026, FLEXOR: ROLL VIEW COLOR, the slice in WAVE TYPE's colours, the
+                                          * hit playing marked under it) */
+                fx_slice_col(rs, 4 + i * 29, 27, g, i == cur);
+                if (i == cur)
+                    cv_rect(4 + i * 29, FX_MID + 36, 27, 2, C_WHITE);
+            } else
+                fx_slice(rs, 4 + i * 29, 27, g, i == cur ? C_HI : C_DIM);
             g = p->roll_decay >= 0.0f ? g * (1.0f - p->roll_decay) : g + (1.0f - g) * -p->roll_decay;
             if (g < 0.02f)
                 g = 0.02f;

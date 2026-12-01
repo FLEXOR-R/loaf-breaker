@@ -499,6 +499,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   MIX with VARY, GAPS and on the FX row PUT and its effect), the foot its cards alone, no black keys' row: 34 rows at
   206, cv_oy -14 (FLEXOR: the cards down to the screen's bottom, 207..239); main.c redraws wave, blocks and foot when PL_PAGE changes.
   SEL + ALGORITHM the break there (1 Dec 2026, FLEXOR; main.c sel_bt_page leaves PL_PAGE out: no BREAK TIME).
+- ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
+  même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
+  `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
+  slice's span, WAVE TYPE's style, the hit playing a white mark under it), WAVE main.c `foot_pad_hidden` (a roll held
+  sets no ui.shown: the page and its strip stay) and `foot_pad` (the foot, fc_ctx and draw_foot's EDIT branch read the
+  hidden roll's knobs). Probes rollv shown; scenario rollview.
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

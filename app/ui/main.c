@@ -2892,7 +2892,7 @@ static const char *knob_name(int i)
                                                 {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
     static const char *const KN_MORE[3][4] = {{"SKIN", "KICK EQ", "MODE", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
                                       * SETTINGS, 0.9.2) */
-                                              {"EFFECT", "ON / OFF", "", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
+                                              {"EFFECT", "ON / OFF", "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
                                           * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
                                               {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
     static const char *const KN_TRK[6][4] = {{"TRACK", "FROM", "END", ""}, {"BUILD", "AFTER PAT", "AFTER KICK", "AFTER BRK"},
@@ -2967,6 +2967,10 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * fader sur l'avancée de certains paramètres quand c'est pertinent, et quand ça ne l'est pas, garder le carré sans la
  * barre"): each knob of the foot a card under the black keys' row, its name, its value, and a fader where the setting
  * has a travel (foot_norm, sk_norm >= 0; a list, a mode, a preset: none). The arc beside the value before */
+/* (2 Dec 2026, FLEXOR: ROLL VIEW WAVE) a roll key held shows no picture: the page stays, the foot still the roll's
+ * knobs (foot_pad: the key whose knobs the foot shows, ui.shown's or then the hidden roll's) */
+static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus <= PAD_ROLL32 && rv_mode() == RV_WAVE; }
+static int32_t foot_pad(void) { return ui.shown >= 0 ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
 static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
                                           * held (black or white), 2 SEL, 3 REC: its frame in the skin's white, secondary,
                                           * hot colour */
@@ -3005,7 +3009,7 @@ static void draw_foot(const brk_status_t *st)
     char t[16];
     int ed = edit_page();
     draw_tabs();
-    if (ed && !ui.sel_foot && ui.shown < 0 && !ui.x2_focus && !ui.kil_focus) {
+    if (ed && !ui.sel_foot && ui.shown < 0 && foot_pad() < 0 && !ui.x2_focus && !ui.kil_focus) {
         if (ui.page == PG_KICK)          /* (the part's knobs: its cards, as large as they were) */
             kick_cards();
         else
@@ -3037,7 +3041,7 @@ static void draw_foot(const brk_status_t *st)
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
                            (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i < 2u) ||
-                           (ui.shown >= 0 && pad_knob_name(ui.shown, (int)i)) ? 1u : 0u);
+                           (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
         if (ui.sel_foot == 2u && reck_fn(i)) {   /* (0.9.93: REC + K1-K4: those given a function; the others the
                                           * page's, below) */
             selk_value(reck_fn(i) - 1u, 0, t);
@@ -3070,11 +3074,11 @@ static void draw_foot(const brk_status_t *st)
             foot_card(i, i ? "MUTES" : "LATCH", C_HI, i ? KIL_NAME[kil_what()] : set.half_mt_off & 4u ? "ON" : "OFF", -1.0f, 0);
             continue;
         }
-        if (ui.shown >= 0 && pad_knob_name(ui.shown, (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
+        if (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
                                           * a knob it leaves empty shows the page's, below, as it turns) */
-            name = pad_knob_name(ui.shown, (int)i);
+            name = pad_knob_name(foot_pad(), (int)i);
             t[0] = 0;
-            pad_knob_value(ui.shown, (int)i, t);
+            pad_knob_value(foot_pad(), (int)i, t);
             foot_card(i, name, C_HI, t, -1.0f, 0);
             continue;
         }
@@ -3490,7 +3494,7 @@ void app_frame(void)
             want = -2;
         else if (kt >= 0 && (ui.key_turned || now - ui.key_since >= KEY_SHOW_MS))
             want = (int16_t)(100 + kt);
-        else if (ui.pad_focus >= 0)
+        else if (ui.pad_focus >= 0 && !foot_pad_hidden())   /* (2 Dec 2026: ROLL VIEW WAVE, a roll's no picture) */
             want = ui.pad_focus;
         if (want != ui.shown) {
             if ((want >= 0) != (ui.shown >= 0) || want < -1 || ui.shown < -1)
@@ -4942,8 +4946,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick"};
-    int v[305];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown"};
+    int v[307];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -5317,6 +5321,8 @@ int app_expect(const char *what, int *got)
     v[302] = (int)(pl_n(3) * 1000u + pl_hits(3));   /* (POLY's LOOP lane, its FX row: LENGTH * 1000 + steps set) */
     v[303] = (int)(pl_n(4) * 1000u + pl_hits(4));
     v[304] = (int)drop_ppick;          /* (1 Dec 2026: the BRK SEQ pattern picked for the drop, + 1) */
+    v[305] = (int)rv_mode();           /* (2 Dec 2026: ROLL VIEW) */
+    v[306] = (int)ui.shown;            /* (the picture shown over the page: -1 none, a pad, 100 + a key) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

@@ -109,6 +109,8 @@ static void global_value(int i, char *t)
             text_cat(t, SFX_NAME[e]);
         else if (i == 1)
             text_cat(t, SFX_ON(e) ? "ON" : "OFF");
+        else if (i == 2)                 /* (2 Dec 2026, FLEXOR: ROLL VIEW, a roll key held) */
+            text_cat(t, RV_NAME[rv_mode()]);
         return;                          /* (K3 DRUM FILTER and K4 KICK SWITCH until 0.9.96: MIX › FILTERS since) */                          /* (K4 EDIT VIEW and PRESETS DRUM VIEW ZOOM until 0.9.28: KICK › KNOBS › TOOLS) */
     }
     if (ui.gpage == 2u) {                /* SETUP (FLEXOR, 0.213: the knobs in the screen's order, top to bottom): K1 SKIN,
@@ -235,6 +237,12 @@ static void global_turn(int i, int32_t d)
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (i == 1)
             sfx_toggle(e, d > 0);
+        else if (i == 2) {               /* (2 Dec 2026, FLEXOR: ROLL VIEW ROLL, COLOR, WAVE) */
+            set2.rollv = (uint8_t)clamp((int32_t)rv_mode() + (d > 0 ? 1 : -1), 0, RV_N - 1);
+            set_dirty = 1u;
+            app_say("ROLL VIEW", RV_NAME[rv_mode()]);
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+        }
                                          /* (K3 DRUM FILTER, K4 KICK SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR) */
                                          /* (K3 WAVE until 0.9.24: HOME's SETTINGS K2 alone; K4 EDIT VIEW until 0.9.28:
                                           * KICK › MORE › TOOLS, FLEXOR; neither named here since 0.9.30) */

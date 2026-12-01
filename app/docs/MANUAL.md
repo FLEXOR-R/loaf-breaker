@@ -898,8 +898,12 @@ card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and 
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off, K1 **EFFECT** and K2 **ON / OFF**
 too. Each effect's card is a small picture with that effect done to it, lit when on. Effect 8 is **LOAF LORD**: LOAF
-LORDS (32 px, the face in 15 tones) falling, bouncing once on the bottom, then through it. (The drums' filter's
-kind and KICK SWITCH were this page's K3 and K4 until 0.9.96: they are on MIX › FILTERS now, §9.)
+LORDS (32 px, the face in 15 tones) falling, bouncing once on the bottom, then through it. K3 **ROLL VIEW**: what a
+roll key held (R8, R16, R32) shows. **ROLL** its grey picture, the caught slice again and again (as it always was);
+**COLOR** the same picture in the colours of WAVE TYPE (SYSTEM › DISPLAY), the hit playing marked under it; **WAVE** no
+picture at all: the page stays as it was, the break's waveform and slices, and the knobs are still the roll's (RATE,
+BRK FLT, DRUM FLT, DECAY). (The drums' filter's kind and KICK SWITCH were this page's K3 and K4 until 0.9.96: they are on
+MIX › FILTERS now, §9.)
 
 **SCREEN SET**: the screen effects' settings: K1 **AMOUNT** (for LOAF LORD, the steady rain), K2 **ON A KICK** (a loaf
 on the kicks), K3 **AT THE DROP** (a burst), K4 **LENGTH**.
@@ -1439,7 +1443,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | GLO, MIDI (PRESETS: notes in) | Clock in | Clock out | Meter (EXPERT) | BPM fine tune |
 | GLO, SETUP (SELECT) | Skin | Kick EQ (EXPERT) | Mode: tutorial / beginner / expert | Auto save |
 | GLO, DISPLAY (SELECT twice) | View: waveform / slices | Wave type | Wave zoom | Break time |
-| GLO, SCREEN FX (SELECT three times; keys 1–8: each on or off, 8 LOAF LORD) | The effect | On / off | (the drum filter: MIX › FILTERS) | (KICK SWITCH: MIX › FILTERS) |
+| GLO, SCREEN FX (SELECT three times; keys 1–8: each on or off, 8 LOAF LORD) | The effect | On / off | ROLL VIEW: ROLL, COLOR, WAVE (a roll key held) | (KICK SWITCH: MIX › FILTERS) |
 | GLO, SCREEN SET (SELECT four times) | Amount | On a kick | At the drop | Length |
 | GLO, LIGHTS (SELECT five times) | Glow | Pulse | Pulse on | Style |
 | GLO, RESET (SELECT six times; ALGORITHM: there too; after a reset, 3 s at rest) | | Reset (five clicks, then GLO) | | What |

@@ -522,7 +522,9 @@ typedef struct {
                                           * souhaite") the breaks' order, the site's BREAKS page's: BORD_TAG, how many */
     char bord[24][12];                   /* their names in that order (names, not numbers: a break sent again keeps its
                                           * place); those not named come after, in the FM-1's own order (bord_list) */
-    uint8_t rsv[4];
+    uint8_t rollv;                       /* (2 Dec 2026, FLEXOR) SYSTEM › SCREEN FX K3 ROLL VIEW: 0 ROLL (as ever), 1 COLOR,
+                                          * 2 WAVE (rv_*, common.c) */
+    uint8_t rsv[3];
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");

@@ -361,6 +361,13 @@ static uint32_t strip_style(void)
     return (set.bta_codec & 0xF0u) == 0xC0u && (set.bta_codec & 15u) < SS_N ? set.bta_codec & 15u : SS_RGB;
 }
 static void strip_put(uint32_t s) { set.bta_codec = (uint8_t)(0xC0u | s % SS_N); }
+/* (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... une option pour
+ * avoir la même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 ROLL VIEW, a roll key held (R8 R16
+ * R32): ROLL its grey picture (as ever), COLOR the same picture in WAVE TYPE's colours, WAVE no picture, the page as it
+ * was (the break's wave and slices, the knobs still the roll's). set2.rollv */
+enum { RV_ROLL, RV_COLOR, RV_WAVE, RV_N };
+static const char *const RV_NAME[RV_N] = {"ROLL", "COLOR", "WAVE"};
+static uint32_t rv_mode(void) { return set2.rollv < RV_N ? set2.rollv : RV_ROLL; }
 static uint16_t skin_rgb(const uint8_t *c, uint32_t pct)   /* a colour at pct % of its brightness */
 {
     return RGB(c[0] * pct / 100u, c[1] * pct / 100u, c[2] * pct / 100u);
