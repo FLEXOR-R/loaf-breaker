@@ -1,0 +1,48 @@
+# LOAF BREAKER (1 Dec 2026, FLEXOR: "le choix d'un pattern de break ait le même comportement que le choix d'un kick ou
+# d'un break quand j'envoie un drop ... ça m'affiche le pattern de break en priorité"): the BRK SEQ pattern turned
+# (BRK SEQ's PRESETS) while a build runs waits for the drop: the header says AT THE DROP and its name, the pattern
+# playing goes on, and it comes in for the drop (on the build's last 16th or in the GAP); the header names the last
+# turned of the break, the kick and the pattern.
+#   app/build/host/loaf-breaker_host tests/scenarios/dropppat.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+expect chpg 3
+expect ppat 0
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+turn PRESET 2 10
+wait 200
+expect ppat 0
+expect dppick 3
+shot dropppat_pat.png
+press SEL
+turn ALGO 1 10
+release SEL
+wait 300
+expect brk_next 1
+turn PRESET 16 10
+wait 300
+expect ppat 0
+expect dppick 19
+shot dropppat_pat2.png
+wait 5600
+expect building 0
+expect ppat 18
+expect dppick 0
+tap PLAY
+wait 300
+# stopped: the pattern at once, as before
+turn PRESET -1 10
+wait 200
+expect ppat 17
+expect dppick 0

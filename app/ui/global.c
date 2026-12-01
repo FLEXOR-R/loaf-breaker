@@ -1179,11 +1179,14 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar (K S 
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
+static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
 static void poly_preset_turn(int32_t d)  /* PRESETS: P1-P16, then the presets and SHRED's schemes, round (a wheel) */
 {
     uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = (from + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL;
     brk_status_t st;
     char t[12];
+    if (poly_pick_at_drop(d))            /* (1 Dec 2026, FLEXOR: as the kick and the break, in a build: at the drop) */
+        return;
     brk_status(&st);
     pl_name(n, t);
     if (st.playing && n != set2.pl_cur) {

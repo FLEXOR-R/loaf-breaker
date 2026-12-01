@@ -338,7 +338,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   drop, ce sera quand même le kick du build ... gagner un peu d'avance"): main.c `drop_kick_target` (the pick, AFTER DROP
   KICK, or the one from before) put in at `gap_live` or the build's last 16th (build_last_bar, bar16 15), `drop_kearly`;
   the drop then changes nothing more but a track item's kick and a later pick. Probes dkpick dkat (the kick as the drop
-  came); scenario dropkpick.
+  came); scenario dropkpick. The BRK SEQ pattern alike (1 Dec 2026, FLEXOR: "le même comportement que le choix d'un kick ou d'un break
+  quand j'envoie un drop ... en priorité"): global.c poly_preset_turn asks main.c `poly_pick_at_drop` first (`drop_ppick`,
+  pattern + 1; drop_last 3; `drop_ppick_say`), in by `drop_ppick_in` in the GAP or the build's last 16th (else at the
+  drop; stopped at once); the header the last turned of the three. Probe dppick; scenario dropppat.
 - Break changes without the 16th's silence (29 Nov 2026, FLEXOR: "quand je change de break y'a toujours une micro
   coupure ... que le break change a la fin de la mesure qui joue"): main.c break_poll: the next break (a bank break in
   ADPCM, no split: app.c `break_bg_ok`) decoded into pcm_a during the bar's last 16th round the samples the old one still

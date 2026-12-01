@@ -427,6 +427,39 @@ static int kick_pick_at_drop(int32_t d)
     ui.redraw |= RG_HEAD | RG_FOOT;
     return 1;
 }
+/* (1 Dec 2026, FLEXOR: "le choix d'un pattern de break ait le même comportement que le choix d'un kick ou d'un break
+ * quand j'envoie un drop ... ça m'affiche le pattern de break en priorité"): the BRK SEQ pattern turned (its PRESETS,
+ * REC + ALGORITHM) while a build runs waits for the drop as the kick does: AT THE DROP and its name in the header (the
+ * last turned of the three there), in on the build's last 16th (or the GAP's silence), so the drop's first step plays it */
+static uint8_t drop_ppick;               /* (the BRK SEQ pattern for the drop, + 1; 0 none) */
+static void drop_ppick_say(void)
+{
+    char t[24];
+    pl_name(drop_ppick - 1u, t);
+    app_say("AT THE DROP", t);
+}
+static void drop_ppick_in(void)          /* (the pattern picked, in now) */
+{
+    pl_next = 0xFFu;
+    set2.pl_cur = (uint8_t)(drop_ppick - 1u);
+    poly_push();
+    set_dirty = 1u;
+    drop_ppick = 0u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static int poly_pick_at_drop(int32_t d)
+{
+    uint32_t f;
+    if (!build_on() || !playing_now())
+        return 0;
+    f = drop_ppick ? drop_ppick - 1u : pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL;
+    drop_ppick = (uint8_t)((f + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL + 1u);
+    pl_next = 0xFFu;                     /* (no bar's-end change in the build: the drop's) */
+    drop_last = 3u;
+    drop_ppick_say();
+    ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
+    return 1;
+}
 static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
@@ -3196,7 +3229,9 @@ void app_frame(void)
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);
         text_cat(t, "%");
-        if (drop_kpick && (drop_last == 2u || brk_next < 0))
+        if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
+            drop_ppick_say();            /* (1 Dec 2026: the BRK SEQ pattern for the drop, turned last) */
+        else if (drop_kpick && (drop_last == 2u || brk_next < 0))
             drop_kpick_say();            /* (the kick for the drop, turned after the break) */
         else if (brk_next >= 0)          /* (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut": a break picked
                                           * in the build stays in the header, not the build's %, so the breaks can be
@@ -3220,6 +3255,9 @@ void app_frame(void)
             kick_mem_go(drop_kick_back - 1u);
             drop_kick_back = drop_kick_want = 0u;
         }
+        if (drop_ppick && (!playing_now() || (b && (gap_live || (build_last_bar() && loop_last16())))))
+            drop_ppick_in();             /* (1 Dec 2026: the BRK SEQ pattern picked: stopped, now; playing, in the GAP or
+                                          * the build's last 16th, for the drop's first step) */
         if (drop_kpick && !playing_now()) {   /* (stopped before the drop: the kick picked, now) */
             kick_mem_go(drop_kpick - 1u);
             drop_kpick = drop_last = 0u;
@@ -3269,6 +3307,8 @@ void app_frame(void)
                 kick_mem_go(drop_kpick - 1u);
             drop_kpick = 0u;
         }
+        if (drop_ppick)                  /* (1 Dec 2026: not in ahead: at the drop) */
+            drop_ppick_in();
         drop_last = drop_kearly = 0u;
     }
     if (ui.drop_t && now - ui.drop_t > 900u)   /* (LOAF BREAKER: the drop: the lights strobe 0.9 s, the screen as it
@@ -4902,8 +4942,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx"};
-    int v[304];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick"};
+    int v[305];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -5276,6 +5316,7 @@ int app_expect(const char *what, int *got)
     v[301] = (int)poly_off;
     v[302] = (int)(pl_n(3) * 1000u + pl_hits(3));   /* (POLY's LOOP lane, its FX row: LENGTH * 1000 + steps set) */
     v[303] = (int)(pl_n(4) * 1000u + pl_hits(4));
+    v[304] = (int)drop_ppick;          /* (1 Dec 2026: the BRK SEQ pattern picked for the drop, + 1) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */
