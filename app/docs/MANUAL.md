@@ -292,7 +292,8 @@ patterns**, apart from SEQ's. Five lanes, each placed step by step as on SEQ:
   RISE, RUSH, DIVE, OCT DOWN, OCT UP, CUT, REST (silence) or STOP (a tape stop down to the next hit). An effect on an
   empty step plays on the loop's own slice.
 
-A lane is 16, 32 or 64 steps long, 32 to start (a whole break). The page shows one bar of every lane at a time
+A lane is 1 to 15, 16, 32 or 64 steps long, 32 to start (a whole break); under 16, its steps are drawn across
+the whole width and its white keys 1 to n set them. The page shows one bar of every lane at a time
 (BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
 roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
@@ -301,7 +302,7 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 
 | Knob | K, S, H, L | FX | MIX |
 | --- | --- | --- | --- |
-| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
+| K1 | LENGTH: 1 … 15, 16, 32, 64 (from 16 on, longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
 | K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |

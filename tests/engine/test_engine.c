@@ -3260,7 +3260,7 @@ static uint32_t pl_jumps(uint32_t on, uint32_t mix)
     fresh(2);
     brk_auto_roles(&brk);                /* (the Slice Map, as a break's load makes it) */
     brk_poly(0u, 0u);
-    brk_poly(1u, 1u);                    /* (the snare 32 steps) */
+    brk_poly(1u, 32u);                   /* (the snare 32 steps) */
     brk_poly(2u, 0u);
     brk_poly_steps(0u, 0u, on ? 0x0249u : 0u);   /* (the kick on 1, 4, 7, 10) */
     brk_poly_steps(1u, 0u, on ? 0x1010u : 0u);   /* (the snare on 5, 13) */

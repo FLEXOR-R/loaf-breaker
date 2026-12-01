@@ -797,7 +797,9 @@ BRK_COLD void brk_poly_mix(uint32_t packed)
 BRK_COLD uint32_t brk_bcore_scheme(uint32_t sc, uint32_t pos) { return bc_sch(sc, pos); }
 static uint32_t pl_fx_at(uint32_t pos)   /* (the FX row's byte at pattern step pos) */
 {
-    uint32_t n = 16u << ((p_pl[4] & 3u) > 2u ? 2u : (p_pl[4] & 3u)), s = pos % n;
+    uint32_t n = p_pl[4] & 127u, s;
+    n = n ? (n > 64u ? 64u : n) : 16u;
+    s = pos % n;
     return p_pfx[s >> 2] >> ((s & 3u) * 8u) & 0xFFu;
 }
 /* POLY's 16th at pattern step pos as a BRKCORE token (kind bits 0-2: 1 K 2 S 3 H 4 G 5 the loop's own 6 silence 7 tape
@@ -808,8 +810,8 @@ static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
     uint32_t i, m = p_pm, vary = m >> 8 & 127u, r, k = 0u, fx = pl_fx_at(pos);
     *rat = 1u;
     for (i = 0; i < 4u && !k; i++) {
-        uint32_t l = ORD[i], w = p_pl[l], n = 16u << ((w & 3u) > 2u ? 2u : (w & 3u)), rate = (w >> 2 & 7u) % BRK_PL_RATES,
-                 div = PL_DIV[rate], s;
+        uint32_t l = ORD[i], w = p_pl[l], n = w & 127u, rate = (w >> 8 & 7u) % BRK_PL_RATES, div = PL_DIV[rate], s;
+        n = n ? (n > 64u ? 64u : n) : 16u;
         if (pos % div)
             continue;
         s = pos / div % n;

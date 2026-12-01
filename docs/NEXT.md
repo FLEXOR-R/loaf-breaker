@@ -10,3 +10,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SCH** black key: now BRK SEQ off / on, as BSQ (gone from the list, a key set to it keeps working).
 - **POLY is now BRK SEQ** (the tab, the header and the screen's words), right after SPLIT on HOME (PERFORM GEN SPLIT BRK
   SEQ CHAOS CHAOS+ SHRED); its black key PLY now **BSQ**.
+- **BRK SEQ lanes from 1 to 15 steps** too (then 16, 32, 64): under 16, the steps fill the screen's width.

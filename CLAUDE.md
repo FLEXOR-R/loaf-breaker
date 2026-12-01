@@ -475,6 +475,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   SEQ CHAOS CHAOS+ SHRED; main.c `home_pos` / `home_go` / `home_next` (HOME's and the VST's SELECT round, BEGINNER
   without SPLIT, the TUTORIAL the first three), ui.chpg unchanged (3 BRK SEQ). The HOME counts in scenarios chaos,
   chaosplus, chskey, backup, brkcore, poly.
+  Lanes 1-15 steps too (2 Dec 2026, FLEXOR: "d'autres nombres de step que 16, 32 et 64, mais seulement en dessous de 16
+  ... ajusté pour faire toute la longueur de l'écran"): the LENGTH code 0 16, 1 32, 2 64 (as saved), 0x80 | n (app.c
+  `pl_steps` / `pl_code`); the engine's brk_poly takes the steps (bits 0-6, 0: 16) | RATE << 8; K1 1 .. 15 16 32 64;
+  a lane under 16 drawn across the width (poly_strip), its keys 1 .. n; the copy of the bars only from 16 up.
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

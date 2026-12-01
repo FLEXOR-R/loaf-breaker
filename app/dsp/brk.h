@@ -236,15 +236,15 @@ int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the sch
  * un séquenceur comme dans SEQ ... chaque drum de break sur 16 pas ... des longueurs réglables de 16, 32 et 64"):
  * HOME › POLY, three lanes of steps of the break's own slices by role (0 KICK, 1 SNARE, 2 HAT: the Slice Map's), each
  * its LENGTH (16, 32, 64) and RATE (BRK_PL_RATES: 1/16 1/8 1/4, 1/16 x2 x3 x4, 1/8 x2 x3: each hit rolled), on the
- * pattern's one clock. Where two hit together the snare, then the kick, then the hat. brk_poly: lane's length code 0..2
- * | RATE << 2; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
+ * pattern's one clock. Where two hit together the snare, then the kick, then the hat. brk_poly: lane's steps (1-64, 0:
+ * 16; 2 Dec 2026, FLEXOR: 1-15 too) | RATE << 8; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
  * slice before rings on; 1 BREAK: the pattern's own 16th) | VARY << 8 (0..100: hat rolls, snare ghosts on the
  * off-16ths, a kick before the bar: the same every time from the pattern's start) */
 #define BRK_PL_RATES 8u
 void brk_poly(uint32_t lane, uint32_t packed);
 void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);
 /* (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"):
- * lane 3 LOOP (the loop's own slice at that step), brk_poly(4, length code): the FX row's length; brk_poly_fx(w, 4
+ * lane 3 LOOP (the loop's own slice at that step), brk_poly(4, steps): the FX row's length; brk_poly_fx(w, 4
  * steps' bytes, step 4w first): each step's effect as BRKCORE's tokens (bits 3-6 a code: 1-9 BRK_SROLL_* rolls, 10
  * rise, 11 rush, 12 dive, 13 octave down, 14 up, 15 cut; bit 7 reversed; bits 0-2 6 REST, 7 STOP), on what plays there
  * (an empty step: the loop's own); brk_bcore_scheme(sc, pos): SHRED's old scheme sc's token (the UI's presets) */

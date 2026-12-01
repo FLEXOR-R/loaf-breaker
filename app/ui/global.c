@@ -966,8 +966,8 @@ static uint8_t pl_dummy;
 static uint8_t *pl_lenp(uint32_t l) { return l < 3u ? &poly_now->len[l] : &polyx_now->len[l > 3u]; }
 static uint8_t *pl_ratep(uint32_t l) { return l < 3u ? &poly_now->rate[l] : l == 3u ? &polyx_now->rate : &pl_dummy; }
 static uint8_t *pl_lb(uint32_t l) { return l < 3u ? poly_now->st[l] : polyx_now->l; }
-static uint32_t pl_bars(uint32_t l) { return 1u << (*pl_lenp(l % 5u) > 2u ? 2u : *pl_lenp(l % 5u)); }
-static uint32_t pl_n(uint32_t l) { return 16u * pl_bars(l); }
+static uint32_t pl_n(uint32_t l) { return pl_steps(*pl_lenp(l % 5u)); }
+static uint32_t pl_bars(uint32_t l) { return pl_n(l) > 16u ? pl_n(l) / 16u : 1u; }   /* (1-16 steps: one bar, drawn whole) */
 static uint32_t pl_row(void)             /* the row, made valid (a lane shortened: its first bar) */
 {
     uint32_t r = ui.plane;
@@ -1052,11 +1052,13 @@ static void poly_turn(int i, int32_t d)
     int32_t sg = d > 0 ? 1 : -1;
     char t[16], nm[24];
     if (r < PL_MIX && i == 0) {          /* LENGTH: 16 32 64; longer, the new bars as the first (when empty) */
-        uint32_t was = pl_n(l), c = (uint32_t)clamp((int32_t)(*pl_lenp(l) > 2u ? 2u : *pl_lenp(l)) + sg, 0, 2), e = 1u;
-        *pl_lenp(l) = (uint8_t)c;
+        uint32_t was = pl_n(l), at = was < 16u ? was - 1u : was == 16u ? 15u : was == 32u ? 16u : 17u, e = 1u;   /* (1-15, then
+                                          * 16 32 64, 2 Dec 2026) */
+        at = (uint32_t)clamp((int32_t)at + sg, 0, 17);
+        *pl_lenp(l) = pl_code(at < 15u ? at + 1u : 16u << (at - 15u));
         for (s = was; s < pl_n(l); s++)
             e &= (uint32_t)!pl_get(l, s);
-        if (e)
+        if (e && was >= 16u)             /* (a whole bar more: a copy of the bars before; under 16, the steps as they were) */
             for (s = was; s < pl_n(l); s++) {
                 if (l == PL_FXL)
                     x->fx[s] = x->fx[s % was];
@@ -1209,7 +1211,7 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
 static void poly_key(uint32_t i)         /* a white key: the row's step on or off (FX: the effect picked put or taken) */
 {
     uint32_t r = pl_row(), l = r / 4u, s = (r % 4u) * 16u + (i & 15u);
-    if (r >= PL_MIX)
+    if (r >= PL_MIX || s >= pl_n(l))     /* (a lane under 16 steps: its keys 1 .. n) */
         return;
     if (l == PL_FXL) {
         uint8_t *f = &polyx_now->fx[s & 63u], v = PL_FX_V[pl_fxsel % PL_FXN];
@@ -1229,7 +1231,7 @@ static uint32_t poly_keys_lit(const brk_status_t *st, int8_t *head)   /* (seq.c 
     int32_t now;
     if (r >= PL_MIX)
         return 0u;
-    for (i = 0; i < 16u; i++)
+    for (i = 0; i < 16u && (r % 4u) * 16u + i < pl_n(l); i++)
         m |= (uint32_t)pl_get(l, (r % 4u) * 16u + i) << i;
     now = pl_step_now(st, l);
     if (now >= 0 && (uint32_t)now / 16u == r % 4u)
@@ -1304,14 +1306,18 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         if (r == l * 4u + b)
             cv_rect(0, y - 1, 240, h + 1, C_LINE);
         cv_text(3, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
-        for (s = 0; s < 16u; s++) {
-            uint32_t q = b * 16u + s;
-            int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u);
+        for (s = 0; s < 16u && s < pl_n(l); s++) {
+            uint32_t q = b * 16u + s, n = pl_n(l);
+            int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u), ww = 12;   /* (16 steps: the beats apart) */
             int on = pl_get(l, q);
             uint16_t c = now == (int32_t)q ? C_WHITE : on ? (own ? LC[l] : C_GRAY) : C_BLOCK;
-            cv_rect(xx, y + 1, 12, h - 2, c);
+            if (n < 16u) {               /* (fewer: the steps stretched to the screen's width, as the first POLY) */
+                xx = 18 + (int32_t)(s * 222u / n);
+                ww = 18 + (int32_t)((s + 1u) * 222u / n) - xx - 1;
+            }
+            cv_rect(xx, y + 1, ww, h - 2, c);
             if (l == PL_FXL && on)
-                cv_text(xx + (12 - text_w(&FONT_XS, pl_fx_mark(x->fx[q]))) / 2, y + (h - 7) / 2, &FONT_XS,
+                cv_text(xx + (ww - text_w(&FONT_XS, pl_fx_mark(x->fx[q]))) / 2, y + (h - 7) / 2, &FONT_XS,
                         pl_fx_mark(x->fx[q]), C_BLACK);
         }
     }

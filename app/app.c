@@ -536,6 +536,10 @@ static uint8_t *lab_cur(uint32_t v) { return lab_of(v, set.pslot[v % 3u]); }
  * l'équivalent d'un break entier"): a POLY pattern never written (no step in any lane, every lane 16: a TEST's
  * zeros, or new) gets its lanes 32 long; one with steps keeps its lengths. Its LOOP and FX (plx) never written: as
  * long as its longest lane */
+/* (2 Dec 2026, FLEXOR: "d'autres nombres de step que 16, 32 et 64, mais seulement en dessous de 16"): a lane's LENGTH
+ * code: 0 16, 1 32, 2 64 (as saved before), 0x80 | n 1-15 steps */
+static uint32_t pl_steps(uint32_t c) { return c & 0x80u ? ((c & 15u) ? c & 15u : 1u) : 16u << (c > 2u ? 2u : c); }
+static uint8_t pl_code(uint32_t n) { return (uint8_t)(n >= 64u ? 2u : n >= 32u ? 1u : n >= 16u ? 0u : 0x80u | (n ? n : 1u)); }
 static void pl_blank(pl_pat_t *p, plx_t *x)
 {
     memset(p, 0, sizeof *p);
@@ -556,10 +560,10 @@ static void pl_norm(void)
         if (!any && !p->len[0] && !p->len[1] && !p->len[2])
             p->len[0] = p->len[1] = p->len[2] = 1u;
         if (x->tag != PLX_TAG) {
-            uint32_t m = p->len[0] > p->len[1] ? p->len[0] : p->len[1];
+            uint32_t m = pl_steps(p->len[0]) > pl_steps(p->len[1]) ? pl_steps(p->len[0]) : pl_steps(p->len[1]);
             memset(x, 0, sizeof *x);
-            m = m > p->len[2] ? m : p->len[2];
-            x->len[0] = x->len[1] = (uint8_t)(m > 2u ? 2u : m);
+            m = m > pl_steps(p->len[2]) ? m : pl_steps(p->len[2]);
+            x->len[0] = x->len[1] = pl_code(m);
             x->tag = PLX_TAG;
         }
     }
@@ -735,12 +739,12 @@ static int pl_empty(const pl_pat_t *p, const plx_t *x)   /* (a POLY pattern with
 {
     uint32_t l, i;
     for (l = 0; l < 4u; l++) {
-        uint32_t n = l < 3u ? p->len[l] : x->len[0];
-        for (i = 0; i < (2u << (n > 2u ? 2u : n)); i++)
-            if ((l < 3u ? p->st[l][i] : x->l[i]))
+        uint32_t n = pl_steps(l < 3u ? p->len[l] : x->len[0]);
+        for (i = 0; i < n; i++)
+            if ((l < 3u ? p->st[l][i >> 3] : x->l[i >> 3]) >> (i & 7u) & 1u)
                 return 0;
     }
-    for (i = 0; i < (16u << (x->len[1] > 2u ? 2u : x->len[1])); i++)
+    for (i = 0; i < pl_steps(x->len[1]); i++)
         if (x->fx[i])
             return 0;
     return 1;
@@ -864,12 +868,12 @@ static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern 
     uint32_t l;
     for (l = 0; l < 4u; l++) {
         const uint8_t *b = l < 3u ? p->st[l] : x->l;
-        uint32_t n = l < 3u ? p->len[l] : x->len[0], r = l < 3u ? p->rate[l] : x->rate;
-        brk_poly(l, (n > 2u ? 2u : n) | (r % BRK_PL_RATES) << 2);
+        uint32_t n = pl_steps(l < 3u ? p->len[l] : x->len[0]), r = l < 3u ? p->rate[l] : x->rate;
+        brk_poly(l, n | (r % BRK_PL_RATES) << 8);
         brk_poly_steps(l, 0u, (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24);
         brk_poly_steps(l, 1u, (uint32_t)b[4] | (uint32_t)b[5] << 8 | (uint32_t)b[6] << 16 | (uint32_t)b[7] << 24);
     }
-    brk_poly(4u, x->len[1] > 2u ? 2u : x->len[1]);
+    brk_poly(4u, pl_steps(x->len[1]));
     for (l = 0; l < 16u; l++)
         brk_poly_fx(l, (uint32_t)x->fx[4u * l] | (uint32_t)x->fx[4u * l + 1u] << 8 | (uint32_t)x->fx[4u * l + 2u] << 16 |
                        (uint32_t)x->fx[4u * l + 3u] << 24);

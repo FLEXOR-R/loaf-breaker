@@ -56,6 +56,18 @@ expect plh 32000
 turn K2 8 10
 wait 100
 expect plh 32008
+# under 16 (2 Dec 2026, FLEXOR: "seulement en dessous de 16 ... de 1 à 15"): 16, then 7 steps across the whole width;
+# back up, the steps kept
+turn K1 -1 10
+wait 100
+expect plh 16004
+turn K1 -9 10
+wait 100
+expect plh 7002
+shot poly_short.png
+turn K1 10 10
+wait 100
+expect plh 32008
 turn ALGO 5 10   # (L, FX, then bar 2: K, S, H)
 wait 100
 expect plrow 9
