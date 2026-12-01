@@ -456,14 +456,14 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 /* LOAF BREAKER (11 Nov 2026): the black keys' functions' names (app.c BKF_*), as the strip shows them */
 static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "HLF", "VNL", "GAT", "RND", "FLT", "DUB",
                                             "ARP", "KIL", "DST", "SUB", "DRV", "X2", "X4", "TRI", "SDR", "KBR", "CHS", "SPL",
-                                            "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH"};
+                                            "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH", "PLY"};
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
                                             "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP (OVERLAY)",
                                             "KICKS OFF", "DISTO", "SUB FX", "DRIVE", "KICKS X2",
                                             "KICKS X4", "KICK TRIPLETS", "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT",
                                             "KICK", "SNARE", "HAT", "CLAP", "SUB SPLIT", "MOTION", "PRE EQ",
                                             "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                            "SHRED SCHEME"};
+                                            "SHRED SCHEME", "POLY"};
 static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR LAYOUT", "CUSTOM"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
 /* LOAF BREAKER: what the TUTORIAL (tutor.c) watches, counted where it happens: white keys pressed, black keys pressed
@@ -623,6 +623,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #endif
 #define SV_STEP 3u                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP) && ui.page != PG_OVL &&
+                                         !(ui.page == PG_CHAOS && ui.chpg == 3u) &&   /* (1 Dec 2026: POLY, its steps) */
                                          !(ui.page == PG_GLOBAL && (ui.gpage == 3u || !ui.gpage)); }   /* (0.9.81: MIDI, the keys tap) */   /* (GLO EFFECTS: keys 1-8) */   /* (ARP: overlays) */
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 

@@ -3251,17 +3251,20 @@ static void test_bcore(void)
           "scheme (%u), a move never fired (%u)", a, b, c, d);
 }
 
-/* POLY (30 Nov 2026): the euclidean lanes (3 hits in 8 spread, the rotation turning them) and the break's slices taken
- * from them: the loop jumps back where it played straight */
-static uint32_t pl_jumps(uint32_t on)
+/* POLY (1 Dec 2026): three lanes of steps of the break's own slices: the loop jumps back where it played straight; the
+ * lanes off (or POLY off), the loop as it was */
+static uint32_t pl_jumps(uint32_t on, uint32_t mix)
 {
     uint32_t i, n, jumps = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f) - 64u;
     float prev = -1.0f;
     fresh(2);
-    brk_poly(0u, on ? 8u | 3u << 6 : 0u);
-    brk_poly(1u, on ? 16u | 2u << 6 | 4u << 12 : 0u);
-    brk_poly(2u, on ? 16u | 8u << 6 | 1u << 12 : 0u);
-    brk_poly_mix(128u);
+    brk_poly(0u, 0u);
+    brk_poly(1u, 1u);                    /* (the snare 32 steps) */
+    brk_poly(2u, 0u);
+    brk_poly_steps(0u, 0u, on ? 0x0249u : 0u);   /* (the kick on 1, 4, 7, 10) */
+    brk_poly_steps(1u, 0u, on ? 0x1010u : 0u);   /* (the snare on 5, 13) */
+    brk_poly_steps(2u, 0u, on ? 0x4444u : 0u);
+    brk_poly_mix(mix);
     brk_play(1);
     for (i = 0; i < len; i += n) {
         brk_status_t st;
@@ -3273,23 +3276,15 @@ static uint32_t pl_jumps(uint32_t on)
         prev = st.pos;
     }
     for (i = 0; i < 3u; i++)
-        brk_poly(i, 0u);
+        brk_poly_steps(i, 0u, 0u);
+    brk_poly_mix(0u);
     return jumps;
 }
 static void test_poly(void)
 {
-    uint32_t i, h = 0u, at0 = 99u, at1 = 99u, a, b;
-    for (i = 0; i < 8u; i++) {
-        h += (uint32_t)brk_poly_hit(i, 8u, 3u, 0u);
-        if (at0 == 99u && brk_poly_hit(i, 8u, 3u, 0u))
-            at0 = i;
-        if (at1 == 99u && brk_poly_hit(i, 8u, 3u, 1u))
-            at1 = i;
-    }
-    CHECK(h == 3u && at1 != at0, "POLY: 3 hits in 8 (%u), the rotation moves them (first at %u, rotated %u)", h, at0, at1);
-    a = pl_jumps(0u);
-    b = pl_jumps(1u);
-    CHECK(a == 0u && b >= 4u, "POLY: the loop straight lanes off (%u jumps), the lanes' slices on (%u)", a, b);
+    uint32_t a = pl_jumps(0u, 1u), b = pl_jumps(1u, 1u), c = pl_jumps(1u, 0u);
+    CHECK(a == 0u && b >= 4u && c == 0u, "POLY: the loop straight with no step (%u jumps), the lanes' slices on (%u), "
+          "POLY off (%u)", a, b, c);
 }
 
 static void test_step_roll(void)

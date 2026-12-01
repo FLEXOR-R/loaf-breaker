@@ -1,7 +1,8 @@
-# LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab POLY): HOME ›
-# POLY, the CHAOS page's fourth part. ALGORITHM the row (KICK SNARE HAT MIX); a lane's K1 LENGTH (OFF, 1-32), K2 HITS,
-# K3 ROTATE, K4 RATE; MIX K1 DENSITY, K2 MATH, K3 VARY, K4 GAPS; PRESETS a preset (OFF first). plrow pset plk pls plh
-# (LEN * 10000 + HITS * 100 + ROT) plmath: the page.
+# LOAF BREAKER (1 Dec 2026, FLEXOR: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ ... chaque drum de
+# break sur 16 pas ... des longueurs réglables de 16, 32 et 64 ... une touche noire pour désactiver POLY ... un system
+# de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
+# its bars, S, H, MIX), the white keys its steps; a lane's K1 LENGTH 16 / 32 / 64, K2 HITS, K3 ROTATE, K4 RATE; MIX K1
+# VARY, K2 GAPS, K3 CLEAR, K4 COPY; PRESETS P1-P16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
 #   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
 wait 4200
 tap HOME
@@ -18,45 +19,74 @@ tap HOME
 wait 300
 expect page 13
 expect chpg 3
-expect pset 0
-expect plk 0
-# PRESETS: 3:3:2 (the kick 3 in 8, the snare 2 in 16 a beat on, the hat 8 in 16)
-turn PRESET 1 10
-wait 200
-expect pset 1
-expect plk 80300
-expect pls 160204
-expect plh 160801
+expect ppat 0
+expect plrow 0
+expect plk 16000
+# the kick on steps 1, 4, 7, 11 (keys 1 4 7 11)
+key w0 down
+wait 40
+key w0 up
+key w3 down
+wait 40
+key w3 up
+key w6 down
+wait 40
+key w6 up
+key w10 down
+wait 40
+key w10 up
+wait 100
+expect plk 16004
+# the snare's row: HITS 2 (steps 1 and 9), ROTATE right four times (5 and 13)
+turn ALGO 1 10
+wait 100
+expect plrow 4
+turn K2 2 10
+wait 100
+expect pls 16002
+turn K3 4 10
+wait 100
+expect pls 16002
+# the hat: LENGTH 32 (its bar 2 as its bar 1), HITS 8
+turn ALGO 1 10
+wait 100
+expect plrow 8
+turn K1 1 10
+wait 100
+expect plh 32000
+turn K2 8 10
+wait 100
+expect plh 32008
+turn ALGO 1 10
+wait 100
+expect plrow 9
 shot poly.png
 tap PLAY
 wait 1500
 shot poly_play.png
-# the snare's row: LENGTH 7 (from 16: nine left), HITS 3
-turn ALGO 1 10
-wait 100
-expect plrow 1
-turn K1 -9 10
-wait 100
-expect pls 70204
-turn K2 1 10
-wait 100
-expect pls 70304
-# MIX: MATH 13 7 5
-turn ALGO 2 10
-wait 100
-expect plrow 3
-turn K2 4 10
-wait 100
-expect plmath 4
-wait 1000
-tap PLAY
+# PLY on key 1: POLY off, on again
+layout_0961
+tap ARP
 wait 300
-# HOME: PERFORM (after POLY), then six times: POLY again, as left
+turn SELECT 1 10
+wait 300
+turn K3 -1 60
+wait 200
+expect bk_fn 36
 tap HOME
 wait 300
-expect page 0
-expect chpg 0
-wait 1000
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect ploff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect ploff 0
+tap PLAY
+wait 1500
 tap HOME
 wait 300
 tap HOME
@@ -70,11 +100,25 @@ wait 300
 tap HOME
 wait 300
 expect chpg 3
-expect plrow 3
-expect page 13
-# PRESETS back to OFF: every lane off
-turn PRESET -5 10
+# PRESETS: P2, empty; back to P1; MIX's COPY: P1 into P2, which plays
+turn PRESET 1 10
 wait 200
-expect pset 0
-expect plk 0
-expect plmath 0
+expect ppat 1
+expect plk 16000
+turn PRESET -1 10
+wait 200
+expect ppat 0
+expect plk 16004
+turn ALGO 1 10
+wait 100
+expect plrow 12
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plk 16004
+expect plh 32008
+# CLEAR: P2 blank
+turn K3 5 30
+wait 200
+expect plk 16000
+expect pls 16000

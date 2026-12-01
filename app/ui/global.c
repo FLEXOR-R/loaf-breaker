@@ -943,163 +943,301 @@ static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH",
 static const char *const BC_EVERY_NAME[7] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM"};
 static const uint8_t BC_MAX[3] = {BRK_BC_SCHEMES, BRK_BC_MOVES, 6u};
 /* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab's name his,
- * POLY): HOME › POLY, the break's kick, snare and hat slices each on its own cycle (dsp brk.c brk_poly; CHOPPAH's
- * MATHCORE lanes the idea, credited). ALGORITHM the row: KICK, SNARE, HAT (K1 LENGTH, K2 HITS, K3 ROTATE, K4 RATE) or
- * MIX (K1 DENSITY, K2 MATH, K3 VARY, K4 GAPS); PRESETS a preset (OFF first). Stored in set2.poly / pmix / pset */
-static const char *const PL_NAME[2][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"DENSITY", "MATH", "VARY", "GAPS"}};
-static const char *const PL_ROW_NAME[4] = {"KICK", "SNARE", "HAT", "MIX"};
+ * POLY; 1 Dec 2026: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ et me laisser placer chaque drum de
+ * break sur 16 pas avec le même fonctionnement que poly dans la mesure du possible, juste avec des longueurs réglables
+ * de 16, 32 et 64 seulement ... un system de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, a sequencer
+ * of the break's own kick, snare and hat slices (dsp brk.c brk_poly, the Slice Map's roles). Its rows, as SEQ's lanes:
+ * K, then its bars 2-4 while its LENGTH has them, S, H, then MIX; ALGORITHM the row, the white keys its 16 steps. A
+ * lane's row: K1 LENGTH 16 / 32 / 64, K2 HITS (the lane's steps spread evenly), K3 ROTATE, K4 RATE; MIX: K1 VARY, K2
+ * GAPS, K3 CLEAR (five detents right), K4 COPY (five right: into the next pattern, which plays). PRESETS: P1-P16 (playing:
+ * at the bar's end). set2.pl[16], pl_cur, pl_off (the PLY key) */
+static const char *const PL_NAME[2][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "CLEAR", "COPY"}};
+static const char *const PL_LANE[3] = {"KICK", "SNARE", "HAT"};
 static const char *const PL_RATE_NAME[BRK_PL_RATES] = {"1/16", "1/8", "1/4", "1/16 X2", "1/16 X3", "1/16 X4", "1/8 X2",
                                                        "1/8 X3"};
-static const char *const PL_MATH_NAME[BRK_PL_MATHS] = {"OWN", "16 12 6", "16 7 5", "11 7 5", "13 7 5", "13 11 7",
-                                                       "13 11 5"};
-#define PL_PRESETS 8u
-static const char *const PL_PRE_NAME[PL_PRESETS + 1u] = {"OFF", "3:3:2", "SNARE 7", "5 7 11", "TRIPLETS", "STUMBLE",
-                                                         "SPARSE", "ROLLER", "GALLOP"};
-static const uint8_t PL_PRE[PL_PRESETS][4][4] = {   /* (each lane LEN HITS ROT RATE, then the MIX) */
-    {{8, 3, 0, 0}, {16, 2, 4, 0}, {16, 8, 1, 0}, {0, 0, 0, 0}},
-    {{16, 4, 0, 0}, {7, 3, 0, 0}, {8, 5, 0, 0}, {0, 0, 0, 0}},
-    {{11, 4, 0, 0}, {7, 2, 1, 0}, {5, 3, 0, 0}, {0, 0, 0, 0}},
-    {{16, 4, 0, 0}, {16, 2, 4, 7}, {12, 9, 0, 0}, {0, 0, 0, 0}},
-    {{13, 5, 0, 0}, {9, 2, 2, 0}, {6, 4, 0, 0}, {0, 0, 0, 0}},
-    {{16, 3, 0, 0}, {16, 1, 4, 0}, {10, 3, 0, 1}, {0, 0, 0, 1}},
-    {{16, 4, 0, 0}, {16, 4, 2, 0}, {16, 8, 0, 3}, {0, 0, 4, 0}},
-    {{16, 6, 0, 0}, {8, 1, 4, 0}, {16, 10, 0, 0}, {0, 0, 2, 0}},
-};
+#define PL_MIX 12u                       /* (ui.plane: lane * 4 + bar, or the MIX row) */
+static uint32_t pl_bars(uint32_t l) { return 1u << (poly_now->len[l % 3u] > 2u ? 2u : poly_now->len[l % 3u]); }
+static uint32_t pl_n(uint32_t l) { return 16u * pl_bars(l); }
+static uint32_t pl_row(void)             /* the row, made valid (a lane shortened: its first bar) */
+{
+    uint32_t r = ui.plane;
+    if (r >= PL_MIX)
+        return PL_MIX;
+    if (r / 4u > 2u)
+        return 0u;
+    return r % 4u < pl_bars(r / 4u) ? r : r & ~3u;
+}
+static int pl_get(const pl_pat_t *p, uint32_t l, uint32_t s) { return p->st[l][s >> 3 & 7u] >> (s & 7u) & 1; }
+static void pl_put(pl_pat_t *p, uint32_t l, uint32_t s, int on)
+{
+    if (on)
+        p->st[l][s >> 3 & 7u] |= (uint8_t)(1u << (s & 7u));
+    else
+        p->st[l][s >> 3 & 7u] &= (uint8_t)~(1u << (s & 7u));
+}
+static uint32_t pl_hits(const pl_pat_t *p, uint32_t l)   /* (the steps on in what the lane plays) */
+{
+    uint32_t s, h = 0u, n = 16u << (p->len[l] > 2u ? 2u : p->len[l]);
+    for (s = 0; s < n; s++)
+        h += (uint32_t)pl_get(p, l, s);
+    return h;
+}
+static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's step playing, -1 stopped or between) */
+{
+    static const uint8_t DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};
+    uint32_t div = DIV[poly_now->rate[l] % BRK_PL_RATES], pos = st->pat_pos;
+    if (!st->playing)
+        return -1;
+    return (int32_t)(pos / div % pl_n(l));
+}
+static void pl_changed(void)             /* (an edit: heard at once, POLY on again as a CHAOS knob turns CHAOS on) */
+{
+    set2.pl_off &= (uint8_t)~1u;
+    poly_push();
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 static void poly_value(int i, char *t)
 {
-    uint32_t r = ui.plane & 3u;
+    const pl_pat_t *p = poly_now;
+    uint32_t r = pl_row(), l = r / 4u;
     t[0] = 0;
-    if (r < 3u) {
-        const uint8_t *q = set2.poly[r];
-        if (i == 0) {
-            if (q[0])
-                int_text(q[0], t);
-            else
-                text_cat(t, "OFF");
-        } else if (i == 1)
-            int_text(q[1], t);
+    if (r < PL_MIX) {
+        if (i == 0)
+            int_text((int32_t)pl_n(l), t);
+        else if (i == 1)
+            int_text((int32_t)pl_hits(p, l), t);
         else if (i == 2)
-            int_text(q[2], t);
+            text_cat(t, "< >");
         else
-            text_cat(t, PL_RATE_NAME[q[3] % BRK_PL_RATES]);
+            text_cat(t, PL_RATE_NAME[p->rate[l] % BRK_PL_RATES]);
         return;
     }
     if (i == 0) {
-        int32_t d = (int8_t)set2.pmix[0] * 10;
-        if (d > 0)
-            text_cat(t, "+");
-        int_text(d, t);
+        int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t);
         text_cat(t, "%");
     } else if (i == 1)
-        text_cat(t, PL_MATH_NAME[set2.pmix[1] % BRK_PL_MATHS]);
-    else if (i == 2) {
-        int_text((int32_t)set2.pmix[2] * 5, t);
-        text_cat(t, "%");
-    } else
-        text_cat(t, set2.pmix[3] & 1u ? "BREAK" : "HOLD");
+        text_cat(t, p->gaps & 1u ? "BREAK" : "HOLD");
+    else
+        text_cat(t, "TURN 5X >");
 }
-static void poly_say(int i)
-{
-    char t[16], n[24];
-    poly_value(i, t);
-    n[0] = 0;
-    if ((ui.plane & 3u) < 3u) {
-        text_cat(n, PL_ROW_NAME[ui.plane & 3u]);
-        text_cat(n, " ");
-    }
-    text_cat(n, PL_NAME[(ui.plane & 3u) == 3u][i & 3]);
-    app_say(n, t);
-    chaos_push();
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
+static uint8_t pl_clr_n, pl_cp_n;        /* (MIX's CLEAR and COPY: detents right, within 2 s of each other) */
+static uint32_t pl_clr_t;
 static void poly_turn(int i, int32_t d)
 {
-    uint32_t r = ui.plane & 3u;
-    int32_t s = d > 0 ? 1 : -1;
-    if (r < 3u) {
-        uint8_t *q = set2.poly[r];
-        if (i == 0) {
-            q[0] = (uint8_t)clamp((int32_t)q[0] + s, 0, 32);
-            if (q[0] && !q[1])
-                q[1] = (uint8_t)(q[0] >= 4u ? q[0] / 4u : 1u);   /* (a lane on: a hit a beat to start) */
-        } else if (i == 1)
-            q[1] = (uint8_t)clamp((int32_t)q[1] + s, 0, q[0]);
-        else if (i == 2)
-            q[2] = (uint8_t)(q[0] ? ((uint32_t)q[2] + (s > 0 ? 1u : q[0] - 1u)) % q[0] : 0u);
-        else
-            q[3] = (uint8_t)clamp((int32_t)(q[3] % BRK_PL_RATES) + s, 0, BRK_PL_RATES - 1);
-        q[1] = q[1] > q[0] ? q[0] : q[1];
-        q[2] = q[0] && q[2] >= q[0] ? 0u : q[2];
-    } else if (i == 0)
-        set2.pmix[0] = (uint8_t)(int8_t)clamp((int8_t)set2.pmix[0] + s, -10, 10);
+    pl_pat_t *p = poly_now;
+    uint32_t r = pl_row(), l = r / 4u, n, s;
+    int32_t sg = d > 0 ? 1 : -1;
+    char t[16], nm[24];
+    if (r < PL_MIX && i == 0) {          /* LENGTH: 16 32 64; longer, the new bars as the first (when empty) */
+        uint32_t was = pl_n(l), c = (uint32_t)clamp((int32_t)(p->len[l] > 2u ? 2u : p->len[l]) + sg, 0, 2), e = 1u;
+        p->len[l] = (uint8_t)c;
+        for (s = was; s < pl_n(l); s++)
+            e &= (uint32_t)!pl_get(p, l, s);
+        if (e)
+            for (s = was; s < pl_n(l); s++)
+                pl_put(p, l, s, pl_get(p, l, s % was));
+    } else if (r < PL_MIX && i == 1) {   /* HITS: the lane rewritten, h steps spread evenly (the first on step 1) */
+        uint32_t h = (uint32_t)clamp((int32_t)pl_hits(p, l) + sg, 0, (int32_t)pl_n(l));
+        n = pl_n(l);
+        for (s = 0; s < n; s++)
+            pl_put(p, l, s, h && (s * h) % n < h);
+    } else if (r < PL_MIX && i == 2) {   /* ROTATE: the lane a step later (right) or earlier */
+        uint8_t b[8];
+        n = pl_n(l);
+        memcpy(b, p->st[l], 8u);
+        for (s = 0; s < n; s++) {
+            uint32_t f = (s + (sg > 0 ? n - 1u : 1u)) % n;
+            pl_put(p, l, s, b[f >> 3] >> (f & 7u) & 1u);
+        }
+    } else if (r < PL_MIX)
+        p->rate[l] = (uint8_t)clamp((int32_t)(p->rate[l] % BRK_PL_RATES) + sg, 0, BRK_PL_RATES - 1);
+    else if (i == 0)
+        p->vary = (uint8_t)clamp((int32_t)p->vary + sg, 0, 20);
     else if (i == 1)
-        set2.pmix[1] = (uint8_t)clamp((int32_t)(set2.pmix[1] % BRK_PL_MATHS) + s, 0, BRK_PL_MATHS - 1);
-    else if (i == 2)
-        set2.pmix[2] = (uint8_t)clamp((int32_t)set2.pmix[2] + s, 0, 20);
-    else
-        set2.pmix[3] = d > 0 ? 1u : 0u;
-    poly_say(i);
+        p->gaps = d > 0 ? 1u : 0u;
+    else {                               /* CLEAR, COPY: five detents right */
+        uint32_t now = plat_ms();
+        uint8_t *c = i == 2 ? &pl_clr_n : &pl_cp_n;
+        if (d < 0 || now - pl_clr_t > 2000u)
+            pl_clr_n = pl_cp_n = 0u;
+        pl_clr_t = now;
+        if (d > 0 && ++*c >= 5u) {
+            pl_clr_n = pl_cp_n = 0u;
+            t[0] = 'P';
+            if (i == 2) {
+                memset(p, 0, sizeof *p);
+                int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
+                app_say("POLY CLEAR", t);
+            } else {
+                uint32_t to = (set2.pl_cur + 1u) % PL_PATS;
+                set2.pl[to] = *p;
+                set2.pl_cur = (uint8_t)to;
+                int_text(to + 1u, t + 1);
+                app_say("POLY COPIED TO", t);
+            }
+            pl_changed();
+            return;
+        }
+        n = 5u - *c;
+        nm[0] = 0;
+        int_text(d > 0 ? n : 5, nm);
+        text_cat(nm, " MORE >");
+        app_say(PL_NAME[1][i & 3], nm);
+        ui.redraw |= RG_FOOT;
+        return;
+    }
+    poly_value(i, t);
+    nm[0] = 0;
+    if (r < PL_MIX) {
+        text_cat(nm, PL_LANE[l]);
+        text_cat(nm, " ");
+    }
+    text_cat(nm, PL_NAME[r >= PL_MIX][i & 3]);
+    app_say(nm, t);
+    pl_changed();
 }
-static void poly_row_turn(int32_t d)     /* ALGORITHM: the row */
+static void pl_row_say(void)
 {
-    ui.plane = (uint8_t)(((ui.plane & 3u) + (d > 0 ? 1u : 3u)) & 3u);
-    app_say("POLY", PL_ROW_NAME[ui.plane]);
+    uint32_t r = pl_row();
+    char t[12];
+    t[0] = 0;
+    if (r < PL_MIX) {
+        text_cat(t, "BAR ");
+        int_text(r % 4u + 1u, t + 4);
+    }
+    app_say(r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
+}
+static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, K and its bars, S, H, MIX, round */
+{
+    uint32_t r = pl_row(), k;
+    for (k = 0; k < 16u; k++) {
+        r = (r + (d > 0 ? 1u : PL_MIX)) % (PL_MIX + 1u);
+        if (r == PL_MIX || r % 4u < pl_bars(r / 4u))
+            break;
+    }
+    ui.plane = (uint8_t)r;
+    pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void poly_preset_turn(int32_t d)  /* PRESETS: a preset, OFF the lanes off */
+static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
+static void poly_preset_turn(int32_t d)  /* PRESETS: the pattern, P1-P16 */
 {
-    uint32_t n = (uint32_t)clamp((int32_t)(set2.pset > PL_PRESETS ? 0u : set2.pset) + (d > 0 ? 1 : -1), 0, PL_PRESETS), l;
-    set2.pset = (uint8_t)n;
-    for (l = 0; l < 3u; l++)
-        memcpy(set2.poly[l], n ? PL_PRE[n - 1u][l] : (const uint8_t *)"\0\0\0\0", 4u);
-    memcpy(set2.pmix, n ? PL_PRE[n - 1u][3] : (const uint8_t *)"\0\0\0\0", 4u);
-    chaos_push();
+    uint32_t from = pl_next < PL_PATS ? pl_next : set2.pl_cur % PL_PATS, n = (uint32_t)clamp((int32_t)from + (d > 0 ? 1 : -1), 0,
+                                                                                         (int32_t)PL_PATS - 1);
+    brk_status_t st;
+    char t[8];
+    brk_status(&st);
+    t[0] = 'P';
+    int_text(n + 1u, t + 1);
+    if (st.playing && n != set2.pl_cur) {
+        pl_next = (uint8_t)n;
+        app_say("POLY NEXT", t);
+    } else {
+        pl_next = 0xFFu;
+        set2.pl_cur = (uint8_t)n;
+        poly_push();
+        set_dirty = 1u;
+        app_say(pl_empty(poly_now) ? "POLY EMPTY" : "POLY", t);
+    }
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the pattern asked in on the bar's last 16th) */
+{
+    if (pl_next >= PL_PATS || (st->playing && (st->pat_pos & 15) != 15))
+        return;
+    set2.pl_cur = pl_next;
+    pl_next = 0xFFu;
+    poly_push();
     set_dirty = 1u;
-    app_say("POLY", PL_PRE_NAME[n]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* the lanes, a row each: its cells (the cycle's steps), the hits lit, the step playing white; the row ALGORITHM is on
- * outlined; the preset and what the MIX does under them */
+static void poly_key(uint32_t i)         /* a white key: the row's step on or off */
+{
+    uint32_t r = pl_row(), l = r / 4u, s = (r % 4u) * 16u + (i & 15u);
+    if (r >= PL_MIX)
+        return;
+    pl_put(poly_now, l, s, !pl_get(poly_now, l, s));
+    pl_changed();
+}
+static uint32_t poly_keys_lit(const brk_status_t *st, int8_t *head)   /* (seq.c keys_lit: the row's steps, the step playing) */
+{
+    uint32_t r = pl_row(), l = r / 4u, m = 0u, i;
+    int32_t now;
+    if (r >= PL_MIX)
+        return 0u;
+    for (i = 0; i < 16u; i++)
+        m |= (uint32_t)pl_get(poly_now, l, (r % 4u) * 16u + i) << i;
+    now = pl_step_now(st, l);
+    if (now >= 0 && (uint32_t)now / 16u == r % 4u)
+        *head = (int8_t)(now % 16);
+    return m;
+}
+/* the page, y 88..191 in two strips: a line (the pattern, ON / OFF, the next asked), then the rows, as SEQ's: each lane
+ * over its bars (K, 2, 3, 4), 16 steps across, the beats apart; the steps on in the lane's colour, the step playing
+ * white, the row the keys edit outlined; MIX's row its VARY and GAPS */
+static void poly_strip(const brk_status_t *st, int32_t top)
+{
+    const uint16_t LC[3] = {C_HI, C_AMB, C_GRAY};
+    static const char *const LT[3] = {"K", "S", "H"};
+    const pl_pat_t *p = poly_now;
+    uint32_t rows = 1u, l, b, s, r = pl_row(), k = 0u;
+    int32_t y0 = 101, h, y;
+    char t[24];
+    for (l = 0; l < 3u; l++)
+        rows += pl_bars(l);
+    h = (191 - y0) / (int32_t)rows;
+    if (h > 14)
+        h = 14;
+    cv_oy = -top;
+    t[0] = 'P';
+    int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
+    cv_text(4, 90, &FONT_XS, t, C_WHITE);
+    cv_text(26, 90, &FONT_XS, poly_off ? "OFF" : pl_empty(p) ? "EMPTY" : "ON", poly_off ? C_DIM : C_HI);
+    if (pl_next < PL_PATS) {
+        t[0] = 0;
+        text_cat(t, "NEXT P");
+        int_text(pl_next + 1u, t + 6);
+        cv_text(70, 90, &FONT_XS, t, C_AMB);
+    }
+    cv_text(140, 90, &FONT_XS, "PRESETS: P1-P16", C_DIM);
+    for (l = 0; l < 3u; l++)
+        for (b = 0; b < pl_bars(l); b++, k++) {
+            int32_t now = pl_step_now(st, l);
+            y = y0 + (int32_t)k * h;
+            if (r == l * 4u + b)
+                cv_rect(0, y - 1, 240, h + 1, C_LINE);
+            if (b)
+                int_text(b + 1u, t);
+            cv_text(4, y + (h - 7) / 2, &FONT_XS, b ? t : LT[l], b ? C_DIM : LC[l]);
+            for (s = 0; s < 16u; s++) {
+                uint32_t q = b * 16u + s;
+                int32_t x = 18 + (int32_t)s * 13 + (int32_t)(s / 4u);
+                uint16_t c = now == (int32_t)q ? C_WHITE : pl_get(p, l, q) ? LC[l] : C_BLOCK;
+                cv_rect(x, y + 1, 12, h - 2, c);
+            }
+        }
+    y = y0 + (int32_t)k * h;
+    if (r == PL_MIX)
+        cv_rect(0, y - 1, 240, h + 1, C_LINE);
+    cv_text(4, y + (h - 7) / 2, &FONT_XS, "MIX", r == PL_MIX ? C_WHITE : C_DIM);
+    t[0] = 0;
+    text_cat(t, "VARY ");
+    int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t + 5);
+    text_cat(t, "%");
+    cv_text(40, y + (h - 7) / 2, &FONT_XS, t, C_GRAY);
+    cv_text(110, y + (h - 7) / 2, &FONT_XS, p->gaps & 1u ? "GAPS BREAK" : "GAPS HOLD", C_GRAY);
+    cv_oy = 0;
+}
 static void draw_poly(void)
 {
     brk_status_t st;
-    uint32_t i, l;
-    char t[16];
     brk_status(&st);
     cv_begin(240, 52, C_BLACK);
-    for (i = 0; i < 4u; i++) {
-        int32_t x = 2 + (int32_t)i * 60;
-        cv_rect(x, 0, 56, 50, C_BLOCK);
-        cv_text(x + 4, 3, &FONT_XS, PL_NAME[(ui.plane & 3u) == 3u][i], C_GRAY);
-        cv_text(x + 4, 14, &FONT_XS, PL_ROW_NAME[ui.plane & 3u], (ui.plane & 3u) == 3u ? C_GRAY : C_AMB);
-        poly_value((int)i, t);
-        cv_text(x + 4, 32, text_w(&FONT_T, t) > 50 ? &FONT_XS : &FONT_T, t, C_HI);
-    }
+    poly_strip(&st, 88);
     cv_blit(0, 88);
     cv_begin(240, 52, C_BLACK);
-    for (l = 0; l < 3u; l++) {
-        uint32_t n, h, rot, div = brk_poly_lane(l, &n, &h, &rot), c, now;
-        int32_t y = 1 + (int32_t)l * 13;
-        static const char *const LT[3] = {"K", "S", "H"};
-        if ((ui.plane & 3u) == l)
-            cv_rect(0, y - 1, 240, 13, C_LINE);
-        cv_text(3, y + 1, &FONT_XS, LT[l], l == 0u ? C_WHITE : l == 1u ? C_AMB : C_GRAY);
-        if (!div) {
-            cv_text(16, y + 1, &FONT_XS, "OFF", C_DIM);
-            continue;
-        }
-        now = st.playing ? (uint32_t)st.pat_pos / div % n : 0xFFFFu;
-        for (c = 0; c < n; c++) {
-            int32_t x0 = 14 + (int32_t)(c * 224u / n), x1 = 14 + (int32_t)((c + 1u) * 224u / n) - 1;
-            int on = brk_poly_hit(c, n, h, rot);
-            cv_rect(x0, y + 1, x1 - x0, 9, c == now ? C_WHITE : on ? (l == 0u ? C_HI : l == 1u ? C_AMB : C_GRAY) : C_BLOCK);
-        }
-    }
-    cv_text(6, 41, &FONT_XS, "PRESETS:", C_DIM);
-    cv_text(12 + text_w(&FONT_XS, "PRESETS:"), 41, &FONT_XS, set2.pset && set2.pset <= PL_PRESETS ?
-            PL_PRE_NAME[set2.pset] : "CUSTOM", C_HI);
-    cv_text(130, 41, &FONT_XS, "ALGORITHM: THE ROW", C_DIM);
+    poly_strip(&st, 140);
     cv_blit(0, 140);
 }
 static void chaos_value(int i, char *t)

@@ -230,24 +230,20 @@ void brk_chaos2(uint32_t packed);
 void brk_bcore(uint32_t packed);
 void brk_bcore_fire(void);
 uint32_t brk_bcore_moving(void);         /* (a move playing now) */
-int brk_bcore_peek(uint32_t pos, brk_step_t *s);
-/* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore même si faut pas que ce soit une copie 1:1 (j'ai
- * la bénédiction de Laurens)"; CHOPPAH's MATHCORE lanes, credited): HOME › POLY. Three lanes of the break's own slices by
- * role (0 KICK, 1 SNARE, 2 HAT: the Slice Map's), each an even (euclidean) spread of HITS over a cycle of LEN steps,
- * turned by ROT, at RATE (BRK_PL_RATES: 1/16 1/8 1/4, 1/16 x2 x3 x4, 1/8 x2 x3: each hit rolled), all on the
- * pattern's one clock: a 7 against a 16 back on the bar every 7 bars. Where two hit together the snare, then the kick,
- * then the hat. Packed: lane len | hits << 6 | rot << 12 | rate << 18 (len 0: off); mix: DENSITY + 128 (-100..100: hits
- * taken off or added, even) | MATH << 8 (0 the lanes' own lengths, 1..6 BRK_PL_MATHS' sets) | VARY << 16 (0..100: hat
- * rolls, snare ghosts on the off-16ths, a kick before the bar: the same every time from the pattern's start) | GAPS <<
- * 24 (0 HOLD: the slice before rings on; 1 BREAK: the pattern's own 16th) */
-#define BRK_PL_RATES 8u
-#define BRK_PL_MATHS 7u
-void brk_poly(uint32_t lane, uint32_t packed);
-void brk_poly_mix(uint32_t packed);
-uint32_t brk_poly_lane(uint32_t lane, uint32_t *len, uint32_t *hits, uint32_t *rot);   /* (the UI: a lane as it plays,
-                                          * after MATH and DENSITY; returns its steps' size in 16ths, 0: off) */
-int brk_poly_hit(uint32_t step, uint32_t len, uint32_t hits, uint32_t rot);   /* (a lane hits at its step) */   /* (main loop, PRINT: the scheme's step at pattern step pos, as
+int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the scheme's step at pattern step pos, as
                                           * brk_step_set wants it, rsv[0] its roll; 0: no scheme) */
+/* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore"; 1 Dec 2026: "dans l'onglet poly tu va mettre
+ * un séquenceur comme dans SEQ ... chaque drum de break sur 16 pas ... des longueurs réglables de 16, 32 et 64"):
+ * HOME › POLY, three lanes of steps of the break's own slices by role (0 KICK, 1 SNARE, 2 HAT: the Slice Map's), each
+ * its LENGTH (16, 32, 64) and RATE (BRK_PL_RATES: 1/16 1/8 1/4, 1/16 x2 x3 x4, 1/8 x2 x3: each hit rolled), on the
+ * pattern's one clock. Where two hit together the snare, then the kick, then the hat. brk_poly: lane's length code 0..2
+ * | RATE << 2; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
+ * slice before rings on; 1 BREAK: the pattern's own 16th) | VARY << 8 (0..100: hat rolls, snare ghosts on the
+ * off-16ths, a kick before the bar: the same every time from the pattern's start) */
+#define BRK_PL_RATES 8u
+void brk_poly(uint32_t lane, uint32_t packed);
+void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);
+void brk_poly_mix(uint32_t packed);
 /* main loop (CHAOS+'s PRINT): step st of the pattern (io as brk_step_set wants it) as CHAOS plays it this loop: its
  * slice written, reversed, ratchet (4 at most), pitch, cut; a step off stays off */
 void brk_chaos_peek(uint32_t st, brk_step_t *io);

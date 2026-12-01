@@ -339,25 +339,26 @@ The kick and the drums play on as they are. SAVE keeps the three settings.
 
 ### POLY
 
-**HOME again after SHRED: POLY** (a TEST to try out), polyrhythms made of your break's own slices, from CHOPPAH's
-MATHCORE (its idea, with profikid's blessing, not its code). Three lanes, **K** the break's kick slices, **S** its
-snares, **H** its hats, each on its own cycle: 3 hits spread over 8 steps against 2 over 16 against 5 over 7, and the
-loop turns over itself, coming round again only when the cycles meet. The page draws the three lanes, the hits lit,
-the step playing white.
+**HOME again after SHRED: POLY** (a TEST to try out), a sequencer of your break's own drums: three lanes, **K** the
+break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each placed step by step as on SEQ, and its own
+**sixteen patterns**, apart from SEQ's. A lane is 16, 32 or 64 steps long; the page draws each lane over its bars
+(K, then 2, 3, 4), the steps on in its colour, the step playing white.
 
-**ALGORITHM** picks the row the knobs set: **KICK**, **SNARE**, **HAT** or **MIX**.
+**ALGORITHM** picks the row: the kick's bars, the snare's, the hat's, then **MIX**. The **white keys** put the row's
+16 steps on and off.
 
-| Knob | A lane (KICK, SNARE, HAT) | MIX |
+| Knob | A lane's row | MIX |
 | --- | --- | --- |
-| K1 | LENGTH: OFF, 1 … 32 steps in its cycle | DENSITY: -100 … +100 %, fewer or more hits on every lane |
-| K2 | HITS: how many, spread as evenly as they can be (Euclid) | MATH: OWN (each lane's LENGTH) or a set of three lengths for K S H at once: 16 12 6, 16 7 5, 11 7 5, 13 7 5, 13 11 7, 13 11 5 |
-| K3 | ROTATE: the hits turned round their cycle | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
-| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
+| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
+| K2 | HITS: the lane rewritten with that many steps spread evenly | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
+| K3 | ROTATE: the lane a step later (right) or earlier | CLEAR: five detents right, the pattern blank |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one, which then plays |
 
-When two lanes hit on the same step, the snare wins, then the kick. **PRESETS** picks a preset: OFF (every lane off),
-3:3:2, SNARE 7, 5 7 11, TRIPLETS, STUMBLE, SPARSE, ROLLER, GALLOP; then tune it. A SHRED move, when one plays, wins
-over POLY for its bar; a SHRED scheme on, POLY plays over it. The kick and the drums are not touched. SAVE keeps it;
-RESET ALL turns it off.
+**PRESETS** picks the POLY pattern, P1 to P16; playing, it changes at the end of the bar. When two lanes hit on the
+same step, the snare wins, then the kick. A SHRED move, when one plays, wins over POLY for its bar; a SHRED scheme on,
+POLY plays over it. The kick and the drums are not touched. A black key set to **PLY** turns POLY off and on, its
+patterns kept (lit while POLY plays); an edit on the page turns it on again. SAVE keeps the sixteen; RESET ALL clears
+them.
 
 ### Backup and restore
 
@@ -720,7 +721,7 @@ or back to the left; **ARP** again goes back to HOME.
 - **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
-  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), SCH (HOME › SHRED's SCHEME on / off). Turned on a preset, K3 makes a CUSTOM of it
+  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), SCH (HOME › SHRED's SCHEME on / off), PLY (HOME › POLY on / off). Turned on a preset, K3 makes a CUSTOM of it
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 

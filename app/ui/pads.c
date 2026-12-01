@@ -175,7 +175,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT", "KICK", "SNARE", "HAT",
                                               "CLAP", "SUB SPLIT", "MOTION", "PRE EQ", "KILL DRUMS", "KILL SNARE",
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                              "SHRED SCHEME"};
+                                              "SHRED SCHEME", "POLY"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1011,6 +1011,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return brk_bcore_moving() != 0u;
     if (f == BKF_SCH)                    /* (29 Nov 2026: lit while HOME › BRKCORE's SCHEME is heard) */
         return set2.bc[0] && !bc_off;
+    if (f == BKF_PLY)                    /* (1 Dec 2026: lit while HOME › POLY is heard) */
+        return poly_heard();
     if (f >= BKF_KDR && f <= BKF_KCP)    /* (0.9.96: lit while its drums are off: KDR all three) */
         return f == BKF_KDR ? drum_mute == KDR_ALL : (drum_mute & KDR_BIT[f - BKF_KSN]) != 0u;
     if (f == BKF_MOT)                    /* (0.9.86: the motions played) */

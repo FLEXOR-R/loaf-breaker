@@ -247,7 +247,8 @@ static settings_t set;
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
-       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_N };   /* (29 Nov 2026:
+       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_N };   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le
+                                          * chaos": PLY, HOME › POLY on / off, set2.pl_off) */   /* (29 Nov 2026:
                                           * BRC, HOME › BRKCORE's MOVE fired at the bar's end; SCH, FLEXOR: "une black key
                                           * pour on / off le scheme paramétré": its SCHEME heard or not, set2.bc[3] bit 0) */   /* (0.9.96, FLEXOR: "une touche
                                           * noire pour kill all drum, kill snare, kill clap, kill hh pour pouvoir les
@@ -472,6 +473,14 @@ static klab_obj_t klab;
  * the KICK LAB in its object (OBJ_KLAB: 136 B of its 3840 used before; an older firmware reads klab alone, the store
  * cutting the rest). Grows at its end, each field's default 0: a shorter (older) one keeps its own and 0 after it */
 #define S2_MAGIC 0x3253424Cu             /* "LBS2" */
+#define PL_PATS 16u                      /* (1 Dec 2026, FLEXOR: "un system de 16 patterns indépendants des patterns de SEQ") */
+typedef struct {                         /* a POLY pattern: KICK, SNARE, HAT lanes of the break's own slices */
+    uint8_t st[3][8];                    /* each lane's steps 1-64, a bit a step (steps 1-32 in bytes 0-3) */
+    uint8_t len[3];                      /* each lane's LENGTH: 0 16, 1 32, 2 64 */
+    uint8_t rate[3];                     /* its RATE, 0..BRK_PL_RATES - 1 */
+    uint8_t vary;                        /* MIX: VARY 0..20 (x 5 %) */
+    uint8_t gaps;                        /* GAPS: 0 HOLD, 1 BREAK */
+} pl_pat_t;
 typedef struct {
     uint32_t magic;
     uint8_t skx[4];                      /* SEL + K1..K4's function codes' bits 5-7 (code >> 5), the kick playing's: codes
@@ -495,11 +504,10 @@ typedef struct {
                                           * EVERY 0..6, [3] BC_TAG | bit 0 the SCHEME switched off (the SCH key) */
     uint8_t cpu1;                        /* (30 Nov 2026) SYSTEM › SETUP PRESETS 2ND CORE: 0 ON (the start), 1 OFF; read at
                                           * power-on only */
-    uint8_t poly[3][4];                  /* (30 Nov 2026) HOME › POLY: each lane (KICK, SNARE, HAT) LEN 0..32 (0 off), HITS,
-                                          * ROT, RATE 0..BRK_PL_RATES - 1 */
-    uint8_t pmix[4];                     /* its MIX: DENSITY int8 x 10 %, MATH 0..BRK_PL_MATHS - 1, VARY x 5 %, GAPS 0 HOLD
-                                          * 1 BREAK */
-    uint8_t pset;                        /* the preset picked last, 1 + n (0 none) */
+    uint8_t ptest[17];                   /* (30 Nov 2026's TEST of POLY, its euclidean lanes: unread) */
+    pl_pat_t pl[PL_PATS];                /* (1 Dec 2026) HOME › POLY's sixteen patterns, their own (not SEQ's) */
+    uint8_t pl_cur;                      /* the one playing, 0..15 */
+    uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept */
     uint8_t rsv[4];
 } set2_t;
 static set2_t set2;
@@ -679,6 +687,31 @@ static kick_px_t *kpx_at(uint32_t k) { return &kx2.px[k % KICK_MEMS]; }   /* (0.
 #define CH_TAG 0xC4u                     /* (0.9.75: CHAOS's bytes set) */
 #define CH_SW 0xE0u                      /* (0.9.76: the CHS key's switch, bit 0 off) */
 #define chaos_off (kx2.ch_sw == (CH_SW | 1u))
+static int pl_empty(const pl_pat_t *p)   /* (a POLY pattern with no step in what its lanes play) */
+{
+    uint32_t l, i;
+    for (l = 0; l < 3u; l++)
+        for (i = 0; i < (2u << (p->len[l] > 2u ? 2u : p->len[l])); i++)
+            if (p->st[l][i])
+                return 0;
+    return 1;
+}
+#define poly_off (set2.pl_off & 1u)
+#define poly_now (&set2.pl[set2.pl_cur % PL_PATS])
+static int poly_heard(void) { return !poly_off && !pl_empty(poly_now); }
+static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern playing to the engine, brk.h brk_poly) */
+{
+    const pl_pat_t *p = poly_now;
+    uint32_t l;
+    for (l = 0; l < 3u; l++) {
+        const uint8_t *b = p->st[l];
+        uint32_t n = p->len[l] > 2u ? 2u : p->len[l];
+        brk_poly(l, n | (uint32_t)(p->rate[l] % BRK_PL_RATES) << 2);
+        brk_poly_steps(l, 0u, (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24);
+        brk_poly_steps(l, 1u, (uint32_t)b[4] | (uint32_t)b[5] << 8 | (uint32_t)b[6] << 16 | (uint32_t)b[7] << 24);
+    }
+    brk_poly_mix((uint32_t)!poly_off | (uint32_t)(p->gaps & 1u) << 1 | (uint32_t)(p->vary > 20u ? 100u : p->vary * 5u) << 8);
+}
 static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h brk_chaos; off by the CHS key: none) */
 {
     if (kx2.ch_tag != CH_TAG || chaos_off)
@@ -688,18 +721,7 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
                   (uint32_t)kx2.chaos[3] << 24);
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
-    {                                    /* (30 Nov 2026: HOME › POLY) */
-        uint32_t l;
-        int32_t d = (int8_t)set2.pmix[0] * 10;
-        for (l = 0; l < 3u; l++) {
-            const uint8_t *q = set2.poly[l];
-            brk_poly(l, (uint32_t)(q[0] > 32u ? 32u : q[0]) | (uint32_t)(q[1] > 32u ? 32u : q[1]) << 6 |
-                        (uint32_t)(q[2] & 31u) << 12 | (uint32_t)(q[3] % BRK_PL_RATES) << 18);
-        }
-        brk_poly_mix((uint32_t)(128 + (d < -100 ? -100 : d > 100 ? 100 : d)) |
-                     (uint32_t)(set2.pmix[1] % BRK_PL_MATHS) << 8 |
-                     (uint32_t)(set2.pmix[2] > 20u ? 100u : set2.pmix[2] * 5u) << 16 | (uint32_t)(set2.pmix[3] & 1u) << 24);
-    }
+    poly_push();                         /* (HOME › POLY) */
     brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES && !bc_off ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
               (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov 2026: HOME › BRKCORE) */
 }

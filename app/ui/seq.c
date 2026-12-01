@@ -984,6 +984,8 @@ static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on 
         return ui.gpage == 3u ? set.sfx_on : !ui.gpage && ((tap_last && plat_ms() - tap_last < 90u) ||
                (st->playing && st->step >= 0 && !(st->step & 3))) ? 0xFFFFu : 0u;   /* (0.9.81: MIDI, the beat) */
     uint32_t m = 0u, i;
+    if (ui.page == PG_CHAOS)             /* (1 Dec 2026: HOME › POLY, the row's steps) */
+        return poly_keys_lit(st, &lit_head);
     if (ui.seq_lane >= SL_KICK) {
         int now = sl_now(st, ui.seq_lane);
         m = sl_get(pat_now(), ui.seq_lane);

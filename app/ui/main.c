@@ -1320,6 +1320,11 @@ static void input(void)
             }
             continue;
         }
+        if (ui.page == PG_CHAOS && ui.chpg == 3u) {   /* (1 Dec 2026: HOME › POLY, the row's steps on / off) */
+            if (kdn >> WK[i] & 1u)
+                poly_key(i);
+            continue;
+        }
         if (ui.page == PG_GLOBAL && !ui.gpage) {   /* (0.9.81, FLEXOR: SYSTEM › MIDI: any white key a tap) */
             if (kdn >> WK[i] & 1u)
                 tap_tempo();
@@ -1566,6 +1571,18 @@ static void input(void)
         chaos_push();
         set_dirty = 1u;
         app_say(heard ? "SCHEME OFF" : "SCHEME", BC_SCH_NAME[set2.bc[0]]);
+        ui.redraw |= RG_FOOT | RG_BLOCKS;
+    }
+    if (kdn & PAD_BIT(BKF_PLY)) {        /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le chaos"):
+                                          * PLY, a switch: HOME › POLY heard or not, its patterns kept */
+        char t[8];
+        set2.pl_off ^= 1u;
+        poly_push();
+        set_dirty = 1u;
+        t[0] = 'P';
+        t[1] = 0;
+        int_text(set2.pl_cur % PL_PATS + 1u, t + 1);
+        app_say(poly_off ? "POLY OFF" : pl_empty(poly_now) ? "POLY EMPTY" : "POLY", t);
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_KDR)) {        /* LOAF BREAKER (0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare,
@@ -2850,7 +2867,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_CHAOS && ui.chpg)
-        name = ui.chpg == 3u ? PL_NAME[(ui.plane & 3u) == 3u][i & 3] : ui.chpg == 2u ? BC_NAME[i & 3] : CH2_NAME[i & 3];   /* (0.9.95: CHAOS+; BRKCORE) */
+        name = ui.chpg == 3u ? PL_NAME[pl_row() == PL_MIX][i & 3] : ui.chpg == 2u ? BC_NAME[i & 3] : CH2_NAME[i & 3];   /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_HOME && i == 3 && home_k4() != 10u)
@@ -3345,6 +3362,11 @@ void app_frame(void)
     scope_on = (uint8_t)(ui.page == PG_HOME || ui.page == PG_GEN || ui.page == PG_KICK ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
+    if (pl_next < PL_PATS) {             /* (POLY: a pattern asked, in at the bar's end) */
+        brk_status_t ps;
+        brk_status(&ps);
+        poly_frame(&ps);
+    }
     if (ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
@@ -4787,7 +4809,7 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "pset", "plk", "pls", "plh", "plmath"};
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff"};
     int v[302];
     uint32_t i;
     v[0] = ui.page;
@@ -5153,12 +5175,12 @@ int app_expect(const char *what, int *got)
 #else
     v[295] = 1;
 #endif
-    v[296] = ui.plane;                   /* (30 Nov 2026: POLY's row, its preset, the lanes' LENGTH HITS ROTATE as
-                                          * LEN * 10000 + HITS * 100 + ROT, MIX's MATH) */
-    v[297] = set2.pset;
+    v[296] = (int)pl_row();              /* (1 Dec 2026: POLY's row, its pattern, each lane's LENGTH * 1000 + its steps on,
+                                          * POLY off) */
+    v[297] = set2.pl_cur;
     for (i = 0; i < 3u; i++)
-        v[298 + i] = set2.poly[i][0] * 10000 + set2.poly[i][1] * 100 + set2.poly[i][2];
-    v[301] = set2.pmix[1];
+        v[298 + i] = (int)(pl_n(i) * 1000u + pl_hits(poly_now, i));
+    v[301] = (int)poly_off;
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

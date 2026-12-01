@@ -418,18 +418,25 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Eight more schemes (30 Nov 2026, FLEXOR: "des presets un peu comme amen cut ... un style de break un peu agressif
   qui fait vraiment varier le break de base"), on the loop's own slices (gen.py's L): HARD CUT SKIPPY FLIP STABS DOUBLE
   PITCH JUMP KICK PUSH SNARE SPRAY (BRK_BC_SCHEMES 14; BC_SCH uint16_t, BC_SEG past 255).
-- POLY (30 Nov 2026, a TEST, FLEXOR: "rajoute le contenu de mathcore même si faut pas que ce soit une copie 1:1 (j'ai la
-  bénédiction de laurens) on appellera ça chaos ... créer un onglet chaos supplémentaire, enleve le "live" ... dans
-  HOME"; POLY his pick; AMEN20 164 out for the room, his pick: six breaks, image 552,080 B, ~29 KB left): the CHAOS
-  page's fourth part (ui.chpg 3, after SHRED; HOME's tabs PERFORM GEN SPLIT CHAOS CHAOS+ SHRED POLY, no LIVE label:
-  main.c's tab row from x 2 on HOME_PG). Three euclidean lanes on the Slice Map's roles, K S H (dsp brk.c `brk_poly`
-  LEN | HITS << 6 | ROT << 12 | RATE << 18, `brk_poly_mix` 128 + DENSITY | MATH << 8 | VARY << 16 | GAPS << 24,
-  `brk_poly_hit`, `brk_poly_lane` (MATH and DENSITY applied), `pl_step` in on_step after SHRED's scheme, a SHRED move
-  winning; the snare first, then the kick, then the hat; GAPS HOLD a step with on 0, BREAK the pattern's). global.c
-  `poly_*`, `PL_PRE` (eight presets; PRESETS, OFF first), `draw_poly`; ui.plane the row ALGORITHM picks (KICK SNARE HAT
-  MIX); set2.poly[3][4] / pmix[4] / pset, app.c chaos_push sends them. Probes plrow pset plk pls plh (LEN * 10000 +
-  HITS * 100 + ROT) plmath; scenario poly (chaos's HOME count one more); engine test test_poly. CHOPPAH's MATHCORE the
-  idea only (lanes, MATH sets, VARY), not its code. FLEXOR to say what stays.
+- POLY (30 Nov 2026, a TEST, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos ... enleve le "live"
+  ... dans HOME"; POLY his pick; AMEN20 164 out for the room, his pick: six breaks; the euclidean lanes of that day
+  replaced 1 Dec 2026, FLEXOR: "on va aller dans une direction différente de mathcore, dans l'onglet poly tu va mettre
+  un séquenceur comme dans SEQ et me laisser placer chaque drum de break sur 16 pas ... longueurs réglables de 16, 32
+  et 64 seulement ... une touche noire pour désactiver POLY comme le chaos ... un system de 16 patterns indépendants des
+  patterns de SEQ"): the CHAOS page's fourth part (ui.chpg 3, after SHRED; HOME's tabs PERFORM GEN SPLIT CHAOS CHAOS+
+  SHRED POLY, no LIVE label: main.c's tab row from x 2 on HOME_PG). Three lanes of steps of the Slice Map's roles, K S
+  H (dsp brk.c `brk_poly` length code 0..2 | RATE << 2, `brk_poly_steps` a lane's 64 bits in two words, `brk_poly_mix`
+  ON | GAPS << 1 | VARY << 8, `pl_step` in on_step after SHRED's scheme, a SHRED move winning; the snare first, then
+  the kick, then the hat; GAPS HOLD a step with on 0, BREAK the pattern's). app.c `pl_pat_t` (32 B: st[3][8], len, rate,
+  vary, gaps), set2.pl[PL_PATS 16] / pl_cur / pl_off (bit 0, the PLY key), `poly_now`, `poly_heard`, `pl_empty`,
+  `poly_push` (chaos_push calls it); set2's ptest[17] the 30 Nov TEST's bytes, unread. global.c `poly_*`: rows as SEQ's
+  lanes (ui.plane lane * 4 + bar, PL_MIX 12; `pl_row`, ALGORITHM `poly_row_turn`), white keys `poly_key` (common.c
+  slices_page false there, seq.c keys_lit `poly_keys_lit`), K1 LENGTH (longer: new bars a copy when empty), K2 HITS (the
+  lane rewritten evenly), K3 ROTATE, K4 RATE; MIX K1 VARY, K2 GAPS, K3 CLEAR, K4 COPY (five detents right, to the next
+  pattern); PRESETS P1-P16 (`pl_next`, in at the bar's last 16th: `poly_frame`); an edit turns POLY on again.
+  `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
+  1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
+  say what next (per-step settings, which slice of a role).
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

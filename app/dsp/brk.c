@@ -759,67 +759,53 @@ static void bc_step(const brk_break_t *b, uint32_t t, brk_step_t *q)
     q->rsv[0] = (uint8_t)(c <= 9u ? c : c == 11u ? BRK_SROLL_16 : c <= 12u ? BRK_SROLL_32 : 0u);
     q->rsv[1] = (uint8_t)c;
 }
-/* POLY (brk.h): the lanes, their mix */
-static volatile uint32_t p_pl[3], p_pm = 128u;
+/* POLY (brk.h): three lanes of steps, their mix */
+static volatile uint32_t p_pl[3], p_pb[3][2], p_pm;
 static uint8_t p_pl_on;
 static const uint8_t PL_DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};   /* (1/16 1/8 1/4, 1/16 x2 x3 x4, */
 static const uint8_t PL_RAT[BRK_PL_RATES] = {1u, 1u, 1u, 2u, 3u, 4u, 2u, 3u};   /* 1/8 x2 x3) */
-static const uint8_t PL_MATH[BRK_PL_MATHS][3] = {{0u, 0u, 0u}, {16u, 12u, 6u}, {16u, 7u, 5u}, {11u, 7u, 5u},
-                                                 {13u, 7u, 5u}, {13u, 11u, 7u}, {13u, 11u, 5u}};
 static void pl_on_set(void)
 {
     uint32_t l, on = 0u;
     for (l = 0; l < 3u; l++)
-        on |= (p_pl[l] & 63u) && (p_pl[l] >> 6 & 63u);
-    p_pl_on = (uint8_t)on;
+        on |= p_pb[l][0] | p_pb[l][1];
+    p_pl_on = (uint8_t)((p_pm & 1u) && on);
 }
 BRK_COLD void brk_poly(uint32_t lane, uint32_t packed)
 {
     if (lane < 3u)
         p_pl[lane] = packed;
+}
+BRK_COLD void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits)
+{
+    if (lane < 3u)
+        p_pb[lane][w & 1u] = bits;
     pl_on_set();
 }
-BRK_COLD void brk_poly_mix(uint32_t packed) { p_pm = packed; }
-int brk_poly_hit(uint32_t s, uint32_t n, uint32_t h, uint32_t rot)
+BRK_COLD void brk_poly_mix(uint32_t packed)
 {
-    return n && h && (((s + rot) % n) * h) % n < h;   /* (an even spread: h of every n, the first on the cycle's start) */
-}
-uint32_t brk_poly_lane(uint32_t l, uint32_t *len, uint32_t *hits, uint32_t *rot)
-{
-    uint32_t w = l < 3u ? p_pl[l] : 0u, m = p_pm, n = w & 63u, h = w >> 6 & 63u, math = m >> 8 & 7u;
-    int32_t d = (int32_t)(m & 255u) - 128;
-    *rot = w >> 12 & 63u;
-    if (n > 32u)
-        n = 32u;
-    if (h > n)
-        h = n;
-    if (n && math && math < BRK_PL_MATHS) {   /* (MATH: the lengths a set's, the hits kept in proportion) */
-        h = (h * PL_MATH[math][l] + n / 2u) / n;
-        n = PL_MATH[math][l];
-    }
-    if (n && d) {                        /* (DENSITY: hits off or on, still spread evenly) */
-        int32_t hh = (int32_t)h + (d * (int32_t)n + (d > 0 ? 50 : -50)) / 100;
-        h = hh < 0 ? 0u : hh > (int32_t)n ? n : (uint32_t)hh;
-    }
-    *len = n;
-    *hits = h;
-    return n ? PL_DIV[(w >> 18) & 7u] : 0u;
+    p_pm = packed;
+    pl_on_set();
 }
 static int pl_step(const brk_break_t *b, uint32_t pos, brk_step_t *q)   /* 1 a hit (q), 2 hold, 0 the pattern's */
 {
     static const uint8_t ORD[3] = {1u, 0u, 2u}, KIND[3] = {1u, 2u, 3u};   /* (snare, kick, hat; their roles) */
-    uint32_t i, m = p_pm, vary = m >> 16 & 127u, r;
+    uint32_t i, m = p_pm, vary = m >> 8 & 127u, r;
     q->pitch = 0;
     q->flags = 0u;
     q->prob = 100u;
     q->rsv[0] = q->rsv[1] = 0u;
     q->on = 1u;
     for (i = 0; i < 3u; i++) {
-        uint32_t l = ORD[i], n, h, rot, div = brk_poly_lane(l, &n, &h, &rot);
-        if (!div || pos % div || !brk_poly_hit(pos / div, n, h, rot))
+        uint32_t l = ORD[i], w = p_pl[l], n = 16u << ((w & 3u) > 2u ? 2u : (w & 3u)), rate = (w >> 2 & 7u) % BRK_PL_RATES,
+                 div = PL_DIV[rate], s;
+        if (pos % div)
+            continue;
+        s = pos / div % n;
+        if (!(p_pb[l][s >> 5] >> (s & 31u) & 1u))
             continue;
         q->slice = (int8_t)bc_role(b, KIND[l]);
-        q->ratchet = PL_RAT[(p_pl[l] >> 18) & 7u];
+        q->ratchet = PL_RAT[rate];
         if (vary && l == 2u && q->ratchet == 1u && ch_hash(pos * 7u + 3u) % 100u < vary / 3u)
             q->ratchet = 2u;             /* (VARY: a hat rolled now and then) */
         return 1;
@@ -836,7 +822,7 @@ static int pl_step(const brk_break_t *b, uint32_t pos, brk_step_t *q)   /* 1 a h
         return 1;
     }
     q->on = 0u;
-    return (m >> 24 & 1u) ? 0 : 2;
+    return (m >> 1 & 1u) ? 0 : 2;
 }
 
 BRK_COLD int brk_bcore_peek(uint32_t pos, brk_step_t *s)
