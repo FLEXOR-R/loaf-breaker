@@ -190,11 +190,21 @@ static int ovl_time_kind(uint32_t e)     /* 1 RATE, 2 SWEEP, 0 none */
  * retour, enlève le latch de rise et remplace le par un sweep dans l'autre sens"): RISE never latches; its K4 is
  * RETURN, the sweep back down once let go: CUT (as before, 5 ms) or 1/4 BAR .. 2 BARS, as SWEEP's. set.ovl_sweep
  * bits 0-1 the SWEEP, bits 4-6 RETURN (0 CUT: an older save's) */
-static uint32_t rise_ret(void) { uint32_t r = set.ovl_sweep >> 4 & 7u; return r > 4u ? 4u : r; }
-static const char *rise_ret_name(void) { return rise_ret() ? OVL_SWEEP_NAME[rise_ret() - 1u] : "CUT"; }
+/* (1 Dec 2026, FLEXOR: "pour le sweep back, mettre un cut possible plus bas, style 1/8 ou 1/16"): codes 5 1/16 and 6
+ * 1/8 (1..4 as saved before), turned in RET_ORD's order: CUT 1/16 1/8 1/4 BAR .. 2 BARS */
+static const uint8_t RET_ORD[7] = {0u, 5u, 6u, 1u, 2u, 3u, 4u};
+static uint32_t rise_ret(void) { uint32_t r = set.ovl_sweep >> 4 & 7u; return r > 6u ? 4u : r; }
+static const char *rise_ret_name(void)
+{
+    uint32_t r = rise_ret();
+    return r == 5u ? "1/16" : r == 6u ? "1/8" : r ? OVL_SWEEP_NAME[r - 1u] : "CUT";
+}
 static void rise_ret_turn(int32_t d)
 {
-    uint32_t r = (uint32_t)clamp((int32_t)rise_ret() + (d > 0 ? 1 : -1), 0, 4);
+    uint32_t r = rise_ret(), at = 0u;
+    while (at < 6u && RET_ORD[at] != r)
+        at++;
+    r = RET_ORD[clamp((int32_t)at + (d > 0 ? 1 : -1), 0, 6)];
     set.ovl_sweep = (uint8_t)((set.ovl_sweep & ~0x70u) | r << 4);
 }
 static void sweep_turn(int32_t d)        /* (SWEEP alone: RETURN's bits kept) */

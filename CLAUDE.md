@@ -218,7 +218,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   VST's kick blobs (.lbkick) don't carry skx yet: they will need it once a knob code passes 31. Scenario homek4 (SAVE,
   reboot).
 - RISE's RETURN (27 Nov 2026, 0.9.95, FLEXOR: "un fondu paramétrable sur le retour, enlève le latch de rise et
-  remplace le par un sweep dans l'autre sens"): set.ovl_sweep bits 4-6 (0 CUT: older saves; 1..4 1/4 BAR .. 2 BARS;
+  remplace le par un sweep dans l'autre sens"): set.ovl_sweep bits 4-6 (0 CUT: older saves; 1..4 1/4 BAR .. 2 BARS; 5 1/16, 6 1/8 since 1 Dec 2026, FLEXOR: "un cut possible plus
+  bas, style 1/8 ou 1/16", turned in pads.c RET_ORD's order CUT 1/16 1/8 1/4 BAR ..;
   defaults 1/4 BAR), pads.c `rise_ret` / `rise_ret_turn` / `sweep_turn` (SWEEP's writes keep those bits); RISE never
   latches (`arpk_latch` 0, the ARP page's keys held); K4 RETURN on the ARP page and an ARP key on RISE; dsp/ovl.c
   `p_ret`, `rise_tr`: let go, RISE stays on while rise_tr comes down to 0 over RETURN, then its 5 ms fade. Probe rret,
@@ -434,6 +435,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   slices_page false there, seq.c keys_lit `poly_keys_lit`), K1 LENGTH (longer: new bars a copy when empty), K2 HITS (the
   lane rewritten evenly), K3 ROTATE, K4 RATE; MIX K1 VARY, K2 GAPS, K3 CLEAR, K4 COPY (five detents right, to the next
   pattern); PRESETS P1-P16 (`pl_next`, in at the bar's last 16th: `poly_frame`); an edit turns POLY on again.
+  CHAOS and CHAOS+ on POLY's hits (1 Dec 2026, FLEXOR: "rendre les paramètres de chaos + effectifs sur le poly ... des
+  variations équilibrées pour faire varier le live"): on_step's ch_apply runs on them as on the pattern's (it did from
+  the start: CHAOS+ alone does nothing, CHAOS's AMOUNT or ROLLS must be up); MATH (and SHIFT, WHERE) on the lanes'
+  position `pp` before pl_step. Engine test test_poly (ROLLS, MATH).
   `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
   1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
   say what next (per-step settings, which slice of a role).

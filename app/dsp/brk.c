@@ -888,7 +888,13 @@ static void on_step(const brk_break_t *b)
         bc_tape = 1.0f, bc_tdec = 0.0f;
     if (p_pl_on && !bc_mv) {             /* (30 Nov 2026: POLY's lanes over the scheme or the pattern; a move first) */
         static brk_step_t pq;
-        if (pl_step(b, steps_total - pat_org, &pq))
+        uint32_t pp = steps_total - pat_org, m = p_chaos >> 8 & 0xFFu;
+        if (m >= 2u && m < BRK_STEPS_PER_BAR && ch_where((uint32_t)step, n, bar))   /* (1 Dec 2026, FLEXOR: "rendre les
+                                          * paramètres de chaos + effectifs sur le poly": CHAOS's MATH on the lanes too, each
+                                          * bar's first m 16ths round again, SHIFT on across the bars; the rest of CHAOS
+                                          * and CHAOS+ works on POLY's hits below, as on the pattern's) */
+            pp = pp - pp % BRK_STEPS_PER_BAR + (p_chaos2 >> 9 & 1u ? pp % m : pp % BRK_STEPS_PER_BAR % m);
+        if (pl_step(b, pp, &pq))
             p = &pq;
     }
     if (K0->pending != BRK_NO_SLICE && K0->pending_wait < 0.0f && steps_total >= K0->pending_at) {   /* the snap */

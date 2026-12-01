@@ -3258,6 +3258,7 @@ static uint32_t pl_jumps(uint32_t on, uint32_t mix)
     uint32_t i, n, jumps = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f) - 64u;
     float prev = -1.0f;
     fresh(2);
+    brk_auto_roles(&brk);                /* (the Slice Map, as a break's load makes it) */
     brk_poly(0u, 0u);
     brk_poly(1u, 1u);                    /* (the snare 32 steps) */
     brk_poly(2u, 0u);
@@ -3282,9 +3283,15 @@ static uint32_t pl_jumps(uint32_t on, uint32_t mix)
 }
 static void test_poly(void)
 {
-    uint32_t a = pl_jumps(0u, 1u), b = pl_jumps(1u, 1u), c = pl_jumps(1u, 0u);
+    uint32_t a = pl_jumps(0u, 1u), b = pl_jumps(1u, 1u), c = pl_jumps(1u, 0u), d, e;
     CHECK(a == 0u && b >= 4u && c == 0u, "POLY: the loop straight with no step (%u jumps), the lanes' slices on (%u), "
           "POLY off (%u)", a, b, c);
+    brk_chaos(100u << 16 | 7u << 24);    /* (CHAOS's ROLLS 100 on POLY's hits) */
+    d = pl_jumps(1u, 1u);
+    brk_chaos(5u << 8);                  /* (MATH 5: the lanes' first 5 16ths round again) */
+    e = pl_jumps(1u, 1u);
+    brk_chaos(0u);
+    CHECK(d > b && e != b, "POLY with CHAOS: ROLLS roll its hits (%u jumps, %u without), MATH turns its lanes (%u)", d, b, e);
 }
 
 static void test_step_roll(void)

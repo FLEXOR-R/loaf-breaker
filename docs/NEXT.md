@@ -16,6 +16,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   patterns (PRESETS P1-P16, apart from SEQ's). ALGORITHM picks the row (each lane's bars, then MIX), the white keys
   place its steps; a lane is 16, 32 or 64 steps (K1), K2 HITS spreads steps evenly, K3 ROTATE, K4 RATE (rolls too);
   MIX: VARY, GAPS, CLEAR, COPY. A new black key **PLY** turns POLY off and on.
+  CHAOS and CHAOS+ vary POLY's hits as they vary the pattern's (CHAOS's MATH turns its lanes too).
+- **RISE's RETURN** shorter: CUT, then 1/16 and 1/8, then 1/4 BAR to 2 BARS.
 - **SHRED, eight more schemes** that keep your break's loop and bend it hard: HARD CUT, SKIPPY, FLIP, STABS, DOUBLE,
   PITCH JUMP, KICK PUSH, SNARE SPRAY.
 - **HOME's tabs** without the LIVE label: PERFORM GEN SPLIT CHAOS CHAOS+ SHRED POLY across the screen.

@@ -355,8 +355,10 @@ break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each place
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one, which then plays |
 
 **PRESETS** picks the POLY pattern, P1 to P16; playing, it changes at the end of the bar. When two lanes hit on the
-same step, the snare wins, then the kick. A SHRED move, when one plays, wins over POLY for its bar; a SHRED scheme on,
-POLY plays over it. The kick and the drums are not touched. A black key set to **PLY** turns POLY off and on, its
+same step, the snare wins, then the kick. **CHAOS and CHAOS+ work on POLY too**, as on the pattern: with CHAOS's
+AMOUNT or ROLLS up, POLY's hits are swapped for others of their role, reversed, rolled, pitched or cut (EVOLVE, TARGET,
+WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 … 13 16ths: a solid POLY pattern, varied
+live. A SHRED move, when one plays, wins over POLY for its bar; a SHRED scheme on, POLY plays over it. The kick and the drums are not touched. A black key set to **PLY** turns POLY off and on, its
 patterns kept (lit while POLY plays); an edit on the page turns it on again. SAVE keeps the sixteen; RESET ALL clears
 them.
 
@@ -588,7 +590,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | RND | Random slices | Amount | Random pitch | | LATCH: ON, a press turns it on and the next off |
 | FLT | Filter throw: the DJ filter sweeps to its target while held, back when let go | TARGET (low-pass left, high-pass right) | RESO | SPEED | THRU: BREAK (the break), DRUMS (the kick, the snare, the hat, the clap), BOTH |
 | DUB | Dub throw: the break into an echo while held, its tail ringing out | TIME (1/8, 3/16, 1/4, 3/8; the echo holds 0.55 s: 3/8 down to 123 BPM, 1/4 down to 82) | FEEDBACK | TONE | MIX (with a DELAY in the FX chain: that slot's own four) |
-| ARP | Its ARP effect over the mix, while held (or latched): DIVE, RISE, RADIO, CRUSH, LO-FI, DIST, RING, CHOP, GATE, DUCK, PAN, BOOM, JET, KICK X2, KICK X4, KICK TRI | EFFECT | AMOUNT (that effect's) | TIME: RATE for CHOP, GATE, PAN; SWEEP for DIVE, RISE | LATCH (on RISE: RETURN, its sweep back down once let go: CUT, 1/4 BAR .. 2 BARS; RISE never latches) |
+| ARP | Its ARP effect over the mix, while held (or latched): DIVE, RISE, RADIO, CRUSH, LO-FI, DIST, RING, CHOP, GATE, DUCK, PAN, BOOM, JET, KICK X2, KICK X4, KICK TRI | EFFECT | AMOUNT (that effect's) | TIME: RATE for CHOP, GATE, PAN; SWEEP for DIVE, RISE | LATCH (on RISE: RETURN, its sweep back down once let go: CUT, 1/16, 1/8, 1/4 BAR .. 2 BARS; RISE never latches) |
 | Several ARP keys | Put ARP on more than one key (CUSTOM, ARP › BLK): each is its own, with its own EFFECT and its own LATCH, and they play together (hold two, latch one and hold another…). The knobs tune the ARP key pressed last (its number shows under FX: MORE). Shared by all: ON / OFF, RATE, SWEEP, and each effect's AMOUNT and THRU | | | | |
 | ARP, FX while held (MORE) | | THRU: BREAK, KICK or THRU (everything; the ARP page's the same) | ON / OFF (OFF: K1 browses silent) | RATE (1/4 … 1/32) | SWEEP (1/4 bar … 2 bars) |
 | KIL | While held, the sequencer's kicks are quiet (or its drums, or both: K2 MUTES); let go, they play again (a kick roll still plays). When the kicks come back, the drums' filter (SEL + SELECT) goes back to OFF at once, so a drop is never filtered by mistake, unless you turned it while the kicks were quiet: then they come back through the filter you set. MIX › FILTERS K4 KICK SWITCH sets this: SMART (to start, as just said), FLT OFF (always back to OFF), FLT KEEP (never) | LATCH: ON, a press quiets them and the next brings them back | MUTES: KICKS (to start), DRUMS (the snare, the hat and the clap: the break and the kicks play on), ALL (kicks and drums) | | |
@@ -699,7 +701,7 @@ the ARP key's).
 - **K3**: its RATE (CHOP, GATE, PAN) or SWEEP (DIVE, RISE), whichever it has.
 - **K4 LATCH**: on, a key switches its effect on and off (and what is latched stays on on the other pages). **RISE
   never latches**: with RISE picked, K4 is **RETURN**, the sweep back down once you let it go: CUT (the filter gone at
-  once), 1/4 BAR, 1/2 BAR, 1 BAR or 2 BARS (as SWEEP's), the low end coming back over that time; pressed again on the
+  once), 1/16, 1/8, 1/4 BAR, 1/2 BAR, 1 BAR or 2 BARS, the low end coming back over that time; pressed again on the
   way down, it rises again from there.
 
 The page and the ARP black key share one effect (with several ARP keys, the one pressed last): a white key touched
