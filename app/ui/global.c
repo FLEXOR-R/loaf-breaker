@@ -1228,19 +1228,29 @@ static void pl_row_say(void)
     }
     app_say(r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
 }
-static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar (K S H L FX of bar 1, of bar 2 ..), MIX, round */
+static uint8_t pl_dbar;                  /* (the bar shown: the row's; MIX keeps the bar it was reached from) */
+static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, each bar's MIX after its lanes (K S H L FX MIX
+                                          * of bar 1, of bar 2 ..), round (2 Dec 2026, FLEXOR: MIX on every page, no
+                                          * scrolling down to reach it) */
 {
-    uint8_t o[PL_MIX + 1u];
-    uint32_t r = pl_row(), n = 0u, b, l, at = 0u;
-    for (b = 0; b < 4u; b++)
+    uint8_t o[PL_MIX + 4u], ob[PL_MIX + 4u];
+    uint32_t r = pl_row(), n = 0u, b, l, at = 0u, nb = 1u;
+    for (l = 0; l < 5u; l++)
+        nb = pl_bars(l) > nb ? pl_bars(l) : nb;
+    for (b = 0; b < nb; b++) {
         for (l = 0; l < 5u; l++)
-            if (b < pl_bars(l))
+            if (b < pl_bars(l)) {
+                ob[n] = (uint8_t)b;
                 o[n++] = (uint8_t)(l * 4u + b);
-    o[n++] = PL_MIX;
-    while (at < n && o[at] != r)
+            }
+        ob[n] = (uint8_t)b;
+        o[n++] = PL_MIX;
+    }
+    while (at < n && !(o[at] == r && (r != PL_MIX || ob[at] == pl_dbar % nb)))
         at++;
-    r = o[(at % n + (d > 0 ? 1u : n - 1u)) % n];
-    ui.plane = (uint8_t)r;
+    at = (at % n + (d > 0 ? 1u : n - 1u)) % n;
+    ui.plane = o[at];
+    pl_dbar = ob[at];
     pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1329,7 +1339,6 @@ static const char *pl_fx_mark(uint32_t f)   /* (an FX step's letter on the page)
  * lane (K S H L FX, the bar the row the keys edit is in; a lane shorter: its own bar round, dim), 16 steps across, the
  * beats apart; the steps on in the lane's colour, the step playing white, the row the keys edit outlined; the FX row its
  * effects' letters; then MIX's row, its VARY and GAPS */
-static uint8_t pl_dbar;                  /* (the bar shown: the row's; MIX keeps the last) */
 static void poly_strip(const brk_status_t *st, int32_t top)
 {
     const uint16_t LC[5] = {C_HI, C_AMB, C_GRAY, C_WHITE, C_AMB};

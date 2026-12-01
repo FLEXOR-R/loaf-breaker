@@ -297,7 +297,7 @@ the whole width and its white keys 1 to n set them. The page shows one bar of ev
 (BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
 roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
-**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. **SEL + ALGORITHM**
+**ALGORITHM** picks the row bar by bar: K, S, H, L, FX and **MIX** of bar 1, then of bar 2 ...: MIX is never more than a detent past the bar you are on. **SEL + ALGORITHM**
 changes the break (as on SEQ). The **white keys** put
 the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
 
@@ -305,7 +305,7 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | --- | --- | --- | --- |
 | K1 | LENGTH: 1 … 15, 16, 32, 64 (from 16 on, longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
 | K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
-| K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | PICK: which of the break's hits a K, S or H step plays: FIRST (the break's first kick, snare or hat, as before), FOLLOW (the one of that role where the break itself is at that step: bar 2 plays bar 2's hits), CYCLE (each hit the next one of its role, through the whole break), RANDOM (any of them, the same every time from the pattern's start). Each pattern its own; one for all the presets and schemes |
+| K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | PICK: which of the break's hits a K, S or H step plays: FIRST (the break's first kick, snare or hat, as before), FOLLOW (the one of that role where the break itself is at that step: bar 2 plays bar 2's hits), CYCLE (each hit the next one of its role, through the whole break), RANDOM (any of them, the same every time from the pattern's start). Each pattern its own (FOLLOW to start); one for all the presets and schemes |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | LOAD: a built-in preset or SHRED scheme written into the BP pattern you are on, a detent each, heard at once and yours to edit; OWN, at the left end, puts the pattern back as it was before the first LOAD (on a preset itself: nothing) | CLEAR five detents left: the pattern blank (its lanes 32 steps; a preset: back as it comes). COPY five detents right: the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
 **PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
@@ -315,7 +315,7 @@ SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at 
 edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
 comes. A scheme you had on in SHRED comes back as its BRK SEQ preset.
 
-With PICK on FIRST, every kick, snare and hat comes from the first of its kind in the break, often its first bar: turn
+A new pattern starts on FOLLOW. With PICK on FIRST, every kick, snare and hat comes from the first of its kind in the break, often its first bar: turn
 PICK to FOLLOW, CYCLE or RANDOM to hear the rest of the break's hits too.
 
 When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on BRK SEQ

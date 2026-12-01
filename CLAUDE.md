@@ -485,7 +485,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   in set2.plx[16] after pl_off (an older save's: pl_norm makes them as long as the pattern), `plx_scr`, `plx_now`;
   `PL_NSCH` 14 schemes after PL_PRE (PL_WHEEL 42: ppat 28 AMEN CUT .. 41 SNARE SPRAY; `PL_SCH_NAME`, STUTTER 2), loaded
   64 steps from brk_bcore_scheme (G a SNARE step cut). global.c: lanes 0-4 (K S H L FX), ui.plane lane * 4 + bar,
-  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
+  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order; each bar's MIX after its lanes since 2 Dec 2026, FLEXOR: no scrolling down to reach it, `pl_dbar` the bar it came from), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
   row's K2 the effect its keys put (`pl_fxsel`, `PL_FX_NAME` / `PL_FX_V`), letters `pl_fx_mark`; `pl_kname` the knobs'
   names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
   Named BRK SEQ on the screen and in the docs (1 Dec 2026, FLEXOR: "Appelle l'onglet poly BRK SEQ"; the code keeps poly /
@@ -509,7 +509,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   bits 2-3 (brk.h BRK_PL_PICKS), dsp brk.c `bc_pick` in on_step's POLY branch: FIRST (0, as ever, older saves), FOLLOW
   (the role's last at or before the break's own slice at that step), CYCLE (`cyc[]` from the pattern's start), RANDOM
   (ch_hash of the pattern's 16th); app.c `pl_pick` / `pl_pick_put`: BP1-BP16 in pl_pat_t.gaps bits 1-2, the presets'
-  one set2.plpk. MIX K4 CLEAR five detents left, COPY five right (K3 CLEAR until then). Probe plpick; scenario poly;
+  one set2.plpk; FOLLOW to start (FLEXOR: "j'aime bien le pick follow": pl_blank, a new pattern in pl_norm, set2_defaults' plpk; a saved one kept). MIX K4 CLEAR five detents left, COPY five right (K3 CLEAR until then). Probe plpick; scenario poly;
   engine test (FIRST one kick slice, the others both).
   LOAD (2 Dec 2026, FLEXOR: "assigner un preset au pattern sur lequel je me trouve ... et ensuite le modifier"): the FX
   row's K4 (PL_NAME[2][3]), global.c `pl_load_turn` / `pl_load_name`: BP1-BP16 only, each detent `pl_pre_load` of preset

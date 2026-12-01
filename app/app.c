@@ -553,6 +553,7 @@ static void pl_blank(pl_pat_t *p, plx_t *x)
     memset(p, 0, sizeof *p);
     memset(x, 0, sizeof *x);
     p->len[0] = p->len[1] = p->len[2] = 1u;
+    p->gaps = 1u << 1;                   /* (PICK FOLLOW to start, 2 Dec 2026, FLEXOR: "j'aime bien le pick follow") */
     x->len[0] = x->len[1] = 1u;
     x->tag = PLX_TAG;
 }
@@ -565,8 +566,10 @@ static void pl_norm(void)
         for (any = 0u, l = 0; l < 3u; l++)
             for (j = 0; j < 8u; j++)
                 any |= p->st[l][j];
-        if (!any && !p->len[0] && !p->len[1] && !p->len[2])
+        if (!any && !p->len[0] && !p->len[1] && !p->len[2]) {
             p->len[0] = p->len[1] = p->len[2] = 1u;
+            p->gaps |= 1u << 1;          /* (a new pattern: PICK FOLLOW) */
+        }
         if (x->tag != PLX_TAG) {
             uint32_t m = pl_steps(p->len[0]) > pl_steps(p->len[1]) ? pl_steps(p->len[0]) : pl_steps(p->len[1]);
             memset(x, 0, sizeof *x);
@@ -581,6 +584,7 @@ static void set2_defaults(void)
     memset(&set2, 0, sizeof set2);
     set2.magic = S2_MAGIC;
     set2.bc[3] = BC_TAG | 2u;
+    set2.plpk = 1u;                      /* (the presets' PICK: FOLLOW to start) */
     pl_norm();
 }
 static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
