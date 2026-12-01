@@ -30,8 +30,8 @@ library shows (0.9.40, FLEXOR: `Artist – Track (kind)`, the FM-1's short name 
 | `dj_hidden_the_nightmare_connector_vip_outro_break.wav` | DJ Hidden, "The Nightmare Connector VIP" (outro break) | 175 | 2 | the library (NIGHT2 175, 0.9.40) |
 | `dj_hidden_times_like_these_vip_break_2.wav` | DJ Hidden, "Times Like These VIP" (break 2) | 175 | 2 | the library (TIMES2 175, 0.9.40) |
 | `dj_hidden_times_like_these_vip.wav` | DJ Hidden, "Times Like These VIP" (break) | 175 | 2 | the library (TIMES 175: the firmware's 0.9.43-0.9.49) |
-| `dngn_drgns_focuz_dngn_drgns_remix_break_2.wav` | DNGN DRGNS, "Focuz (DNGN DRGNS Remix)" (break 2) | 175 | 2 | the library (FOCUZ2 175, 0.9.40) |
-| `dngn_drgns_focuz_dngn_drgns_remix.wav` | DNGN DRGNS, "Focuz (DNGN DRGNS Remix)" (break) | 175 | 2 | FOCUZ 175 (the library in 0.9.40; the firmware since 0.9.43; since 0.9.70 the only one of this folder built in) |
+| `dngn_drgns_focuz_dngn_drgns_remix_break_2.wav` | Matt Green, "Focuz (DNGN DRGNS Remix)" (break 2) | 175 | 2 | the library (FOCUZ2 175, 0.9.40) |
+| `dngn_drgns_focuz_dngn_drgns_remix.wav` | Matt Green, "Focuz (DNGN DRGNS Remix)" (break) | 175 | 2 | FOCUZ 175 (the library in 0.9.40; the firmware since 0.9.43; since 0.9.70 the only one of this folder built in) |
 | `dolphin_bangphase.wav` | Dolphin, "Bangphase" (break) | 155 | 2 | the library (BANGPHS 155: the firmware's 0.9.50-0.9.69) |
 | `poley_tight_facecracker_break_2.wav` | Poley Tight, "Facecracker" (break 2) | 170 | 2 | the library (FACECR2 170, 0.9.40) |
 | `poley_tight_facecracker.wav` | Poley Tight, "Facecracker" (break) | 170 | 2 | the library (FACECR 170, 0.9.40) |
