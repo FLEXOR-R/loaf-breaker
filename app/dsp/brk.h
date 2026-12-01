@@ -239,7 +239,12 @@ int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the sch
  * pattern's one clock. Where two hit together the snare, then the kick, then the hat. brk_poly: lane's steps (1-64, 0:
  * 16; 2 Dec 2026, FLEXOR: 1-15 too) | RATE << 8; brk_poly_steps: lane's steps 1-32 (w 0) or 33-64 (w 1), a bit a step; mix: ON | GAPS << 1 (0 HOLD: the
  * slice before rings on; 1 BREAK: the pattern's own 16th) | VARY << 8 (0..100: hat rolls, snare ghosts on the
- * off-16ths, a kick before the bar: the same every time from the pattern's start) */
+ * off-16ths, a kick before the bar: the same every time from the pattern's start) | PICK << 2 (2 Dec 2026, FLEXOR: "un
+ * break scheme a tendance a jouer seulement les premières mesures du break ... plus de versatilité": which slice of a
+ * role a K, S, H hit takes: 0 FIRST, the break's first of it, as ever; 1 FOLLOW, its last at or before where the break
+ * itself is at that 16th, so the second bar plays the second bar's hits; 2 CYCLE, each hit the next of its role, from
+ * the pattern's start; 3 RANDOM, any of them, the same every time from the pattern's start) */
+#define BRK_PL_PICKS 4u
 #define BRK_PL_RATES 8u
 void brk_poly(uint32_t lane, uint32_t packed);
 void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);

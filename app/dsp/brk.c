@@ -747,6 +747,38 @@ static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G: the slic
     f = k == 4u ? l : f;
     return f >= 0 ? f : (int32_t)((k == 1u ? 0u : k == 3u ? 3u : 2u) % (n ? n : 1u));
 }
+/* (2 Dec 2026, FLEXOR) POLY's PICK (brk.h brk_poly_mix): a K S H G hit's slice among all of its role's, not the first;
+ * pp the pattern's 16th, st the loop's step (n of them); FIRST: bc_role's */
+static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t pp, uint32_t st, uint32_t n)
+{
+    static uint8_t cyc[5];
+    static uint32_t cyc_pp;
+    uint8_t idx[BRK_MAX_SLICES];
+    uint32_t i, c = 0u, ns = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES, r = k == 1u ? BRK_ROLE_KICK :
+             k == 3u ? BRK_ROLE_HAT : BRK_ROLE_SNARE, own;
+    if (!mode || k < 1u || k > 4u)
+        return bc_role(b, k);
+    for (i = 0; i < ns; i++)
+        if (b->roles[i] >> r & 1u)
+            idx[c++] = (uint8_t)i;
+    if (c < 2u)                          /* (one or none of that role: as FIRST) */
+        return bc_role(b, k);
+    if (mode == 1u) {                    /* FOLLOW: the role's last at or before the break's own place */
+        own = n ? st % n * ns / n : 0u;
+        for (i = c; i-- > 0u;)
+            if (idx[i] <= own)
+                return idx[i];
+        return idx[c - 1u];              /* (before its first: the loop's last, round) */
+    }
+    if (mode == 2u) {                    /* CYCLE: each hit the next, from the pattern's start */
+        if (pp < cyc_pp || pp == 0u)
+            for (i = 0; i < 5u; i++)
+                cyc[i] = 0u;
+        cyc_pp = pp;
+        return idx[cyc[k]++ % c];
+    }
+    return idx[ch_hash(pp % 256u * 7u + k * 131u + 0x5EEDu) % c];   /* RANDOM */
+}
 static void bc_step(const brk_break_t *b, uint32_t t, brk_step_t *q)
 {
     uint32_t k = t & 7u, c = t >> 3 & 15u;
@@ -912,6 +944,8 @@ static void on_step(const brk_break_t *b)
         if (pl_tok(pp, &t, &rat)) {
             uint32_t k = t & 7u;
             bc_step(b, t, &pq);
+            if (k >= 1u && k <= 4u && (p_pm >> 2 & 3u))   /* (2 Dec 2026: PICK, which of the role's slices) */
+                pq.slice = (int8_t)bc_pick(b, k, p_pm >> 2 & 3u, pp, (uint32_t)step, n);
             if (rat > pq.ratchet)
                 pq.ratchet = (uint8_t)rat;
             p = &pq;

@@ -956,9 +956,10 @@ static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 6u};   /* (set2.bc[1] MOVE, 
  * RATE; FX: K1 LENGTH, K2 the effect the keys put, K3 ROTATE; MIX: K1 VARY, K2 GAPS, K3 CLEAR (five detents right), K4
  * COPY (five right: into the next pattern, which plays). PRESETS: BP1-BP16, the presets, SHRED's schemes, round (playing:
  * at the bar's end). set2.pl[16] / plx[16], pl_cur, pl_off (the PLY key) */
-static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "CLEAR", "COPY"},
+static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "PICK", "CLR / CPY"},
                                           {"LENGTH", "FX", "ROTATE", ""}};
 static const char *const PL_LANE[5] = {"KICK", "SNARE", "HAT", "LOOP", "FX"};
+static const char *const PL_PICK_NAME[BRK_PL_PICKS] = {"FIRST", "FOLLOW", "CYCLE", "RANDOM"};   /* (2 Dec 2026: MIX K3) */
 static const char *const PL_RATE_NAME[BRK_PL_RATES] = {"1/16", "1/8", "1/4", "1/16 X2", "1/16 X3", "1/16 X4", "1/8 X2",
                                                        "1/8 X3"};
 #define PL_FXN 18u                       /* (the FX row's effects: brk.h brk_poly_fx's bytes) */
@@ -1047,8 +1048,10 @@ static void poly_value(int i, char *t)
         text_cat(t, "%");
     } else if (i == 1)
         text_cat(t, p->gaps & 1u ? "BREAK" : "HOLD");
+    else if (i == 2)
+        text_cat(t, PL_PICK_NAME[pl_pick()]);
     else
-        text_cat(t, "TURN 5X >");
+        text_cat(t, "< 5X 5X >");
 }
 static uint8_t pl_clr_n, pl_cp_n;        /* (MIX's CLEAR and COPY: detents right, within 2 s of each other) */
 static uint32_t pl_clr_t;
@@ -1101,14 +1104,17 @@ static void poly_turn(int i, int32_t d)
     else if (i == 0)
         p->vary = (uint8_t)clamp((int32_t)p->vary + sg, 0, 20);
     else if (i == 1)
-        p->gaps = d > 0 ? 1u : 0u;
-    else {                               /* CLEAR, COPY: five detents right */
+        p->gaps = (uint8_t)((p->gaps & ~1u) | (d > 0 ? 1u : 0u));
+    else if (i == 2)                     /* (2 Dec 2026, FLEXOR: PICK, which slice of the role: FIRST FOLLOW CYCLE RANDOM) */
+        pl_pick_put((uint32_t)clamp((int32_t)pl_pick() + sg, 0, BRK_PL_PICKS - 1));
+    else {                               /* (2 Dec 2026: K4, K3 PICK's since) CLEAR five detents left, COPY five right */
         uint32_t now = plat_ms();
-        uint8_t *c = i == 2 ? &pl_clr_n : &pl_cp_n;
-        if (d < 0 || now - pl_clr_t > 2000u)
+        uint8_t *c = d < 0 ? &pl_clr_n : &pl_cp_n;
+        if (now - pl_clr_t > 2000u || (d < 0 ? pl_cp_n : pl_clr_n))
             pl_clr_n = pl_cp_n = 0u;
         pl_clr_t = now;
-        if (d > 0 && ++*c >= 5u) {
+        i = d < 0 ? 2 : 3;               /* (below: 2 CLEAR, 3 COPY, as before) */
+        if (++*c >= 5u) {
             pl_clr_n = pl_cp_n = 0u;
             pl_name(set2.pl_cur, t);
             if (i == 2 && pl_is_pre) {   /* (a preset: back as it comes) */
@@ -1139,9 +1145,11 @@ static void poly_turn(int i, int32_t d)
         }
         n = 5u - *c;
         nm[0] = 0;
-        int_text(d > 0 ? n : 5, nm);
-        text_cat(nm, " MORE >");
-        app_say(PL_NAME[1][i & 3], nm);
+        if (d < 0)
+            text_cat(nm, "< ");
+        int_text((int32_t)n, nm);
+        text_cat(nm, d < 0 ? " MORE" : " MORE >");
+        app_say(d < 0 ? "CLEAR" : "COPY", nm);
         ui.redraw |= RG_FOOT;
         return;
     }
@@ -1356,6 +1364,9 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         if (r / 4u == PL_FXL && r < PL_MIX) {
             xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, "PUT", C_DIM) + 4;
             cv_text(xx, y + (h - 7) / 2, &FONT_XS, PL_FX_NAME[pl_fxsel % PL_FXN], C_AMB);
+        }        else {                           /* (2 Dec 2026: PICK, but on the FX row: its effect there) */
+            xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, "PICK", C_DIM) + 4;
+            cv_text(xx, y + (h - 7) / 2, &FONT_XS, PL_PICK_NAME[pl_pick()], pl_pick() ? C_AMB : C_GRAY);
         }
     }
     cv_oy = 0;

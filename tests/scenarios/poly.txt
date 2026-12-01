@@ -2,7 +2,7 @@
 # break sur 16 pas ... des longueurs réglables de 16, 32 et 64 ... une touche noire pour désactiver POLY ... un system
 # de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
 # its bars, S, H, MIX), the white keys its steps; a lane's K1 LENGTH 16 / 32 / 64, K2 HITS, K3 ROTATE, K4 RATE; MIX K1
-# VARY, K2 GAPS, K3 CLEAR, K4 COPY; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
+# VARY, K2 GAPS, K3 PICK (2 Dec 2026), K4 CLEAR five detents left / COPY five right; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
 #   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
 wait 4200
 tap HOME
@@ -122,8 +122,21 @@ wait 200
 expect ppat 1
 expect plk 32004
 expect plh 32008
-# CLEAR: P2 blank
-turn K3 5 30
+# (2 Dec 2026, FLEXOR: "un break scheme a tendance a jouer seulement les premières mesures du break ... plus de
+# versatilité") K3 PICK: which slice of a role a hit takes: FIRST (as ever), FOLLOW, CYCLE, RANDOM; BP2's own
+expect plpick 0
+turn K3 1 60
+wait 200
+expect plpick 1
+shot poly_pick.png
+turn K3 2 60
+wait 200
+expect plpick 3
+turn K3 -3 60
+wait 200
+expect plpick 0
+# CLEAR (K4, five detents left): BP2 blank
+turn K4 -5 30
 wait 200
 expect plk 32000
 expect pls 32000

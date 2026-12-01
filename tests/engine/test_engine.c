@@ -3281,8 +3281,39 @@ static uint32_t pl_jumps(uint32_t on, uint32_t mix)
     brk_poly_mix(0u);
     return jumps;
 }
+static uint32_t pl_kslices(uint32_t pick)   /* (2 Dec 2026: PICK) the kick lane on every beat over two bars: the
+                                          * different slices it plays */
+{
+    uint32_t i, n, seen = 0u, c = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 8.0f) - 64u;
+    fresh(2);
+    brk_auto_roles(&brk);
+    brk_poly(0u, 32u);
+    brk_poly(1u, 0u);
+    brk_poly(2u, 0u);
+    brk_poly_steps(0u, 0u, 0x11111111u);
+    brk_poly_mix(1u | pick << 2);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        brk_status_t st;
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        brk_status(&st);
+        if (st.slice >= 0 && st.slice < 32 && !(seen >> st.slice & 1u))
+            seen |= 1u << st.slice, c++;
+    }
+    brk_poly_steps(0u, 0u, 0u);
+    brk_poly_mix(0u);
+    return c;
+}
 static void test_poly(void)
 {
+    {
+        uint32_t f = pl_kslices(0u), w = pl_kslices(1u), y = pl_kslices(2u), r = pl_kslices(3u), k = 0u, i;
+        for (i = 0; i < brk.nslices; i++)
+            k += brk.roles[i] >> BRK_ROLE_KICK & 1u;
+        CHECK(f == 1u && (k < 2u || (w > 1u && y > 1u && r > 1u)), "POLY PICK: FIRST one slice (%u), FOLLOW %u, CYCLE %u, "
+              "RANDOM %u of the break's %u kicks", f, w, y, r, k);
+    }
     uint32_t a = pl_jumps(0u, 1u), b = pl_jumps(1u, 1u), c = pl_jumps(1u, 0u), d, e;
     CHECK(a == 0u && b >= 4u && c == 0u, "POLY: the loop straight with no step (%u jumps), the lanes' slices on (%u), "
           "POLY off (%u)", a, b, c);

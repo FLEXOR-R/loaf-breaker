@@ -479,7 +479,7 @@ typedef struct {                         /* a POLY pattern: KICK, SNARE, HAT lan
     uint8_t len[3];                      /* each lane's LENGTH: 0 16, 1 32, 2 64 */
     uint8_t rate[3];                     /* its RATE, 0..BRK_PL_RATES - 1 */
     uint8_t vary;                        /* MIX: VARY 0..20 (x 5 %) */
-    uint8_t gaps;                        /* GAPS: 0 HOLD, 1 BREAK */
+    uint8_t gaps;                        /* GAPS: bit 0 0 HOLD, 1 BREAK; bits 1-2 (2 Dec 2026) PICK, brk.h BRK_PL_PICKS */
 } pl_pat_t;
 #define PLX_TAG 0x5Au
 typedef struct {                         /* (1 Dec 2026, FLEXOR: SHRED's schemes into POLY) a POLY pattern's LOOP lane and
@@ -524,7 +524,9 @@ typedef struct {
                                           * place); those not named come after, in the FM-1's own order (bord_list) */
     uint8_t rollv;                       /* (2 Dec 2026, FLEXOR) SYSTEM › SCREEN FX K3 ROLL VIEW: 0 ROLL (as ever), 1 COLOR,
                                           * 2 WAVE (rv_*, common.c) */
-    uint8_t rsv[3];
+    uint8_t plpk;                        /* (2 Dec 2026) BRK SEQ's PICK on its built-in presets (one for all of them; BP1-BP16
+                                          * each their own, in gaps bits 1-2): brk.h BRK_PL_PICKS, 0 FIRST */
+    uint8_t rsv[2];
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -868,6 +870,19 @@ static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, or the preset's name) */
         t[2] = (char)('0' + c), t[3] = 0;
 }
 static int poly_heard(void) { return !poly_off && !pl_empty(poly_now, polyx_now); }
+static uint32_t pl_pick(void)            /* (2 Dec 2026) BRK SEQ's PICK: a preset's the presets' one, BP1-BP16 each its own */
+{
+    uint32_t v = pl_is_pre ? set2.plpk : (uint32_t)(poly_now->gaps >> 1 & 3u);
+    return v < BRK_PL_PICKS ? v : 0u;
+}
+static void pl_pick_put(uint32_t v)
+{
+    v %= BRK_PL_PICKS;
+    if (pl_is_pre)
+        set2.plpk = (uint8_t)v;
+    else
+        poly_now->gaps = (uint8_t)((poly_now->gaps & ~6u) | v << 1);
+}
 static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern playing to the engine, brk.h brk_poly) */
 {
     const pl_pat_t *p = poly_now;
@@ -884,7 +899,8 @@ static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern 
     for (l = 0; l < 16u; l++)
         brk_poly_fx(l, (uint32_t)x->fx[4u * l] | (uint32_t)x->fx[4u * l + 1u] << 8 | (uint32_t)x->fx[4u * l + 2u] << 16 |
                        (uint32_t)x->fx[4u * l + 3u] << 24);
-    brk_poly_mix((uint32_t)!poly_off | (uint32_t)(p->gaps & 1u) << 1 | (uint32_t)(p->vary > 20u ? 100u : p->vary * 5u) << 8);
+    brk_poly_mix((uint32_t)!poly_off | (uint32_t)(p->gaps & 1u) << 1 | pl_pick() << 2 |
+                 (uint32_t)(p->vary > 20u ? 100u : p->vary * 5u) << 8);
 }
 static void bc_to_poly(void)             /* (1 Dec 2026: a SHRED scheme saved on, playing: POLY's preset of it, once) */
 {

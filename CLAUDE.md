@@ -453,7 +453,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `poly_push` (chaos_push calls it); set2's ptest[17] the 30 Nov TEST's bytes, unread. global.c `poly_*`: rows as SEQ's
   lanes (ui.plane lane * 4 + bar, PL_MIX 12; `pl_row`, ALGORITHM `poly_row_turn`), white keys `poly_key` (common.c
   slices_page false there, seq.c keys_lit `poly_keys_lit`), K1 LENGTH (longer: new bars a copy when empty), K2 HITS (the
-  lane rewritten evenly), K3 ROTATE, K4 RATE; MIX K1 VARY, K2 GAPS, K3 CLEAR, K4 COPY (five detents right, to the next
+  lane rewritten evenly), K3 ROTATE, K4 RATE; MIX K1 VARY, K2 GAPS, K3 CLEAR (K4 left since 2 Dec 2026, K3 PICK), K4 COPY (five detents right, to the next
   pattern); PRESETS P1-P16 (`pl_next`, in at the bar's last 16th: `poly_frame`); an edit turns POLY on again.
   CHAOS and CHAOS+ on POLY's hits (1 Dec 2026, FLEXOR: "rendre les paramètres de chaos + effectifs sur le poly ... des
   variations équilibrées pour faire varier le live"): on_step's ch_apply runs on them as on the pattern's (it did from
@@ -499,6 +499,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   MIX with VARY, GAPS and on the FX row PUT and its effect), the foot its cards alone, no black keys' row: 34 rows at
   206, cv_oy -14 (FLEXOR: the cards down to the screen's bottom, 207..239); main.c redraws wave, blocks and foot when PL_PAGE changes.
   SEL + ALGORITHM the break there (1 Dec 2026, FLEXOR; main.c sel_bt_page leaves PL_PAGE out: no BREAK TIME).
+  PICK (2 Dec 2026, FLEXOR: "un break scheme a tendance a jouer seulement les premières mesures du break ... plus de
+  versatilité"): a K S H G token took bc_role's slice, the role's first (G its last snare); MIX K3 PICK, brk_poly_mix
+  bits 2-3 (brk.h BRK_PL_PICKS), dsp brk.c `bc_pick` in on_step's POLY branch: FIRST (0, as ever, older saves), FOLLOW
+  (the role's last at or before the break's own slice at that step), CYCLE (`cyc[]` from the pattern's start), RANDOM
+  (ch_hash of the pattern's 16th); app.c `pl_pick` / `pl_pick_put`: BP1-BP16 in pl_pat_t.gaps bits 1-2, the presets'
+  one set2.plpk. MIX K4 CLEAR five detents left, COPY five right (K3 CLEAR until then). Probe plpick; scenario poly;
+  engine test (FIRST one kick slice, the others both).
 - ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
   même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
   `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the

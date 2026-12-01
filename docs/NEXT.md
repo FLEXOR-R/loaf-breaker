@@ -3,3 +3,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **ROLL VIEW** (SYSTEM › SCREEN FX K3): what a roll key held (R8, R16, R32) shows. ROLL the grey picture as before,
   COLOR the same picture in your WAVE TYPE colours, WAVE no picture at all: the break's waveform stays on screen while
   you roll, the knobs still the roll's.
+- **BRK SEQ's PICK** (MIX K3): which of the break's hits a K, S or H step plays. FIRST as before (the first kick, snare
+  or hat of the break, often all from its first bar), FOLLOW the ones where the break itself is (bar 2 plays bar 2's),
+  CYCLE each hit the next one through the whole break, RANDOM any of them (the same every loop). Each pattern its own,
+  one for all the presets and schemes. MIX's CLEAR is now K4 turned five times left (COPY five times right).
