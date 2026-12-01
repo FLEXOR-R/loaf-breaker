@@ -1346,7 +1346,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     const pl_pat_t *p = poly_now;
     const plx_t *x = polyx_now;
     uint32_t l, s, r = pl_row(), nb = 1u;
-    int32_t y0 = 79, h = 21, y;
+    int32_t y0 = 79, h = 19, y;          /* (the lanes 19 rows each, MIX 31 below them: 2 Dec 2026) */
     char t[24];
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
@@ -1409,16 +1409,16 @@ static void poly_strip(const brk_status_t *st, int32_t top)
                         pl_fx_mark(x->fx[q]), C_BLACK);
         }
     }
-    y = y0 + 5 * h;
+    y = y0 + 5 * h + 1;
+    h = 206 - y;                         /* (MIX: to the cards, 31 rows) */
     {                                    /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
                                           * séquenceur", not words noted round it: a band of its own under an amber rule,
                                           * its three settings as framed cells, name and value) */
         static const char *const GN[2] = {"HOLD", "BREAK"};
-        const char *cn[3], *cv[3];
-        uint16_t cc[3];
+        const char *cn[4], *cv[4];
+        uint16_t cc[4];
         int sel = r == PL_MIX;
         uint32_t i;
-        int32_t ty = y + (h - 7) / 2;
         t[0] = 0;
         int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t);
         text_cat(t, "%");
@@ -1437,16 +1437,23 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv[2] = PL_PICK_NAME[pl_pick()];
             cc[2] = pl_pick() ? C_AMB : C_GRAY;
         }
+        cn[3] = "CLR / CPY";
+        cv[3] = "< 5X >";
+        cc[3] = C_GRAY;
         cv_rect(0, y, 240, h, sel ? C_LINE : C_BLOCK);
         cv_rect(0, y - 1, 240, 1, sel ? C_WHITE : C_AMB);
-        cv_text(3, ty, &FONT_XS, "MIX", sel ? C_WHITE : C_AMB);
-        for (i = 0; i < 3u; i++) {       /* (VARY's cell the narrowest, PICK / PUT's the widest: their words fit) */
-            static const uint8_t CX[3] = {22, 79, 151}, CW[3] = {55, 70, 87};
-            int32_t cx = CX[i], cw = CW[i], nw = text_w(&FONT_XS, cn[i]), vw = text_w(&FONT_XS, cv[i]);
-            cv_rect(cx, y + 2, cw, h - 4, C_BLACK);
-            if (nw + 4 + vw <= cw - 6)
-                cv_text(cx + 3, ty, &FONT_XS, cn[i], C_DIM);
-            cv_text(cx + cw - 3 - vw, ty, &FONT_XS, cv[i], sel ? C_WHITE : cc[i]);
+        cv_text(18 - 2 - text_w(&FONT_T, "MIX"), y + 8, &FONT_T, "MIX", sel ? C_WHITE : C_AMB);
+        for (i = 0; i < 4u; i++) {       /* (2 Dec 2026, FLEXOR: "rien n'est cadré": a cell a beat, on the steps' own
+                                          * columns above, framed alike; its name small on top, its value under it, both
+                                          * centred) */
+            int32_t cx = 18 + (int32_t)i * 53, cw = 51, vw = text_w(&FONT_XS, cv[i]);
+            const felucca_font_t *vf = vw <= cw - 4 ? &FONT_XS : &FONT_T;
+            uint16_t fr = sel ? C_WHITE : C_GRAY;
+            vw = text_w(vf, cv[i]);
+            cv_rect(cx, y + 1, cw, h - 2, fr);
+            cv_rect(cx + 1, y + 2, cw - 2, h - 4, C_BLACK);
+            cv_text(cx + (cw - text_w(&FONT_T, cn[i])) / 2, y + 3, &FONT_T, cn[i], C_DIM);
+            cv_text(cx + (cw - vw) / 2, y + 13, vf, cv[i], sel ? C_WHITE : cc[i]);
         }
     }
     cv_oy = 0;

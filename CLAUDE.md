@@ -482,7 +482,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   in set2.plx[16] after pl_off (an older save's: pl_norm makes them as long as the pattern), `plx_scr`, `plx_now`;
   `PL_NSCH` 14 schemes after PL_PRE (PL_WHEEL 42: ppat 28 AMEN CUT .. 41 SNARE SPRAY; `PL_SCH_NAME`, STUTTER 2), loaded
   64 steps from brk_bcore_scheme (G a SNARE step cut). global.c: lanes 0-4 (K S H L FX), ui.plane lane * 4 + bar,
-  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order; each bar's MIX after its lanes since 2 Dec 2026, FLEXOR: no scrolling down to reach it, `pl_dbar` the bar it came from; MIX drawn as a stage of its own, FLEXOR: "un autre étage reconnaissable": an amber rule, a band, VARY / GAPS / PICK (PUT on the FX row) in framed cells), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
+  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order; each bar's MIX after its lanes since 2 Dec 2026, FLEXOR: no scrolling down to reach it, `pl_dbar` the bar it came from; MIX drawn as a stage of its own, FLEXOR: "un autre étage reconnaissable": an amber rule, a band 31 rows high (the lanes 19 each), four framed cells on the four beats' columns, VARY GAPS PICK (PUT on the FX row) CLR / CPY, the name small on top and the value under it, centred; FLEXOR: "rien n'est cadré"), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
   row's K2 the effect its keys put (`pl_fxsel`, `PL_FX_NAME` / `PL_FX_V`), letters `pl_fx_mark`; `pl_kname` the knobs'
   names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
   Named BRK SEQ on the screen and in the docs (1 Dec 2026, FLEXOR: "Appelle l'onglet poly BRK SEQ"; the code keeps poly /
