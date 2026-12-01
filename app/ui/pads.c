@@ -1020,7 +1020,7 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
     if (f == BKF_BRC)                    /* (29 Nov 2026: lit while its move plays) */
         return brk_bcore_moving() != 0u;
     if (f == BKF_SCH)                    /* (29 Nov 2026: lit while HOME › BRKCORE's SCHEME is heard) */
-        return set2.bc[0] && !bc_off;
+        return poly_heard();             /* (1 Dec 2026: the schemes POLY's presets, SCH its switch as PLY) */
     if (f == BKF_PLY)                    /* (1 Dec 2026: lit while HOME › POLY is heard) */
         return poly_heard();
     if (f >= BKF_KDR && f <= BKF_KCP)    /* (0.9.96: lit while its drums are off: KDR all three) */

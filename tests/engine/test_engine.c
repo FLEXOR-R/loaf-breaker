@@ -3292,6 +3292,36 @@ static void test_poly(void)
     e = pl_jumps(1u, 1u);
     brk_chaos(0u);
     CHECK(d > b && e != b, "POLY with CHAOS: ROLLS roll its hits (%u jumps, %u without), MATH turns its lanes (%u)", d, b, e);
+    {                                    /* (1 Dec 2026: the LOOP lane, the loop's own; the FX row, a 1/32 roll on each
+                                          * beat: SHRED's schemes as POLY's) */
+        uint32_t i, n, jl = 0u, jf = 0u, pass, len = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f) - 64u;
+        for (pass = 0; pass < 2u; pass++) {
+            float prev = -1.0f;
+            fresh(2);
+            brk_auto_roles(&brk);
+            brk_poly(3u, 0u);
+            brk_poly(4u, 0u);
+            brk_poly_steps(3u, 0u, 0xFFFFu);
+            for (i = 0; i < 16u; i++)
+                brk_poly_fx(i, pass && !(i & 0u) ? 8u << 3 : 0u);   /* (each word's first step: every 4th 16th) */
+            brk_poly_mix(1u);
+            brk_play(1);
+            for (i = 0; i < len; i += n) {
+                brk_status_t st;
+                n = len - i < 64u ? len - i : 64u;
+                brk_render(buf, n);
+                brk_status(&st);
+                if (prev >= 0.0f && st.pos < prev - 200.0f)
+                    *(pass ? &jf : &jl) += 1u;
+                prev = st.pos;
+            }
+            brk_poly_steps(3u, 0u, 0u);
+            for (i = 0; i < 16u; i++)
+                brk_poly_fx(i, 0u);
+            brk_poly_mix(0u);
+        }
+        CHECK(jl == 0u && jf >= 4u, "POLY: the LOOP lane the loop as it is (%u jumps), the FX row's rolls on it (%u)", jl, jf);
+    }
 }
 
 static void test_step_roll(void)

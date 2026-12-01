@@ -243,6 +243,13 @@ int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the sch
 #define BRK_PL_RATES 8u
 void brk_poly(uint32_t lane, uint32_t packed);
 void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);
+/* (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"):
+ * lane 3 LOOP (the loop's own slice at that step), brk_poly(4, length code): the FX row's length; brk_poly_fx(w, 4
+ * steps' bytes, step 4w first): each step's effect as BRKCORE's tokens (bits 3-6 a code: 1-9 BRK_SROLL_* rolls, 10
+ * rise, 11 rush, 12 dive, 13 octave down, 14 up, 15 cut; bit 7 reversed; bits 0-2 6 REST, 7 STOP), on what plays there
+ * (an empty step: the loop's own); brk_bcore_scheme(sc, pos): SHRED's old scheme sc's token (the UI's presets) */
+void brk_poly_fx(uint32_t w, uint32_t bytes);
+uint32_t brk_bcore_scheme(uint32_t sc, uint32_t pos);
 void brk_poly_mix(uint32_t packed);
 /* main loop (CHAOS+'s PRINT): step st of the pattern (io as brk_step_set wants it) as CHAOS plays it this loop: its
  * slice written, reversed, ratchet (4 at most), pitch, cut; a step off stays off */

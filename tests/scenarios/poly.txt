@@ -38,10 +38,8 @@ wait 40
 key w10 up
 wait 100
 expect plk 32004
-# the kick's bar 2, then the snare's row: HITS 2 (steps 1 and 17), ROTATE right four times (5 and 21)
-turn ALGO 1 10
-wait 100
-expect plrow 1
+# ALGORITHM bar by bar (K S H L FX of bar 1, then of bar 2): the snare's row: HITS 2 (steps 1 and 17), ROTATE right four
+# times (5 and 21)
 turn ALGO 1 10
 wait 100
 expect plrow 4
@@ -52,7 +50,7 @@ turn K3 4 10
 wait 100
 expect pls 32002
 # the hat: LENGTH 16, back to 32 (its bar 2 as its bar 1), HITS 8
-turn ALGO 2 10
+turn ALGO 1 10
 wait 100
 expect plrow 8
 turn K1 -1 10
@@ -64,7 +62,7 @@ expect plh 32000
 turn K2 8 10
 wait 100
 expect plh 32008
-turn ALGO 1 10
+turn ALGO 5 10   # (L, FX, then bar 2: K, S, H)
 wait 100
 expect plrow 9
 shot poly.png
@@ -116,9 +114,9 @@ turn PRESET -1 10
 wait 200
 expect ppat 0
 expect plk 32004
-turn ALGO 1 10
+turn ALGO 3 10   # (bar 2: L, FX, then MIX)
 wait 100
-expect plrow 12
+expect plrow 20
 turn K4 5 30
 wait 200
 expect ppat 1
@@ -130,21 +128,55 @@ wait 200
 expect plk 32000
 expect pls 32000
 # PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
-# twice: the last preset, ROLLER; right: P1; P1 left 12: AMEN, the first preset (the kick 32 steps, 7 on)
+# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: P1; P1 left 26: AMEN, the first preset (the kick 32
+# steps, 7 on)
 turn PRESET -2 10
 wait 200
-expect ppat 27
+expect ppat 41
 turn PRESET 1 10
 wait 200
 expect ppat 0
-turn PRESET -12 10
+turn PRESET -26 10
 wait 200
 expect ppat 16
 expect plk 32007
 expect plh 32016   # (its hats 32 steps, bar 2 as bar 1)
+expect pll 32000
 shot poly_preset.png
 # MIX's COPY on a preset: into the first empty pattern, P2
 turn K4 5 30
 wait 200
 expect ppat 1
 expect plk 32007
+# SHRED's schemes, POLY's presets after its own (1 Dec 2026): AMEN CUT, 64 steps, its FX row (rolls)
+turn PRESET 27 10
+wait 200
+expect ppat 28
+expect pls 64024
+expect plfx 64010
+shot poly_scheme.png
+# HARD CUT: the LOOP lane (its snares the S lane), the FX row its cuts
+turn PRESET 6 10
+wait 200
+expect ppat 34
+expect pll 64051
+expect plfx 64037
+# the FX row: K2 the effect (REVERSE first), a key puts it, again takes it
+turn PRESET 8 10
+wait 200
+expect ppat 0
+turn ALGO -1 10   # (MIX to FX's bar 2)
+wait 100
+expect plrow 17
+expect plfx 32000
+key w0 down
+wait 40
+key w0 up
+wait 100
+expect plfx 32001
+shot poly_fx.png
+key w0 down
+wait 40
+key w0 up
+wait 100
+expect plfx 32000

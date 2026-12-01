@@ -481,6 +481,15 @@ typedef struct {                         /* a POLY pattern: KICK, SNARE, HAT lan
     uint8_t vary;                        /* MIX: VARY 0..20 (x 5 %) */
     uint8_t gaps;                        /* GAPS: 0 HOLD, 1 BREAK */
 } pl_pat_t;
+#define PLX_TAG 0x5Au
+typedef struct {                         /* (1 Dec 2026, FLEXOR: SHRED's schemes into POLY) a POLY pattern's LOOP lane and
+                                          * FX row, apart from pl_pat_t (saved after it, an older save's none) */
+    uint8_t l[8];                        /* LOOP's steps 1-64: the break's own slice at that 16th */
+    uint8_t fx[64];                      /* each step's effect (brk.h brk_poly_fx: BRKCORE's codes), 0 none */
+    uint8_t len[2];                      /* LOOP's, FX's LENGTH: 0 16, 1 32, 2 64 */
+    uint8_t rate;                        /* LOOP's RATE */
+    uint8_t tag;                         /* PLX_TAG: written (none: set as the pattern's at load, pl_norm) */
+} plx_t;
 typedef struct {
     uint32_t magic;
     uint8_t skx[4];                      /* SEL + K1..K4's function codes' bits 5-7 (code >> 5), the kick playing's: codes
@@ -508,6 +517,7 @@ typedef struct {
     pl_pat_t pl[PL_PATS];                /* (1 Dec 2026) HOME › POLY's sixteen patterns, their own (not SEQ's) */
     uint8_t pl_cur;                      /* the one playing, 0..15 */
     uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept */
+    plx_t plx[PL_PATS];                  /* (1 Dec 2026) their LOOP lanes and FX rows */
     uint8_t rsv[4];
 } set2_t;
 static set2_t set2;
@@ -519,33 +529,46 @@ static uint8_t *lab_of(uint32_t v, uint32_t m)   /* (a drum's lab, its memory m:
     return v == PV_HAT ? set2.hlab[m % PERC_MEMS] : v == PV_CLAP ? set2.clab[m % PERC_MEMS] : set2.slab[m % PERC_MEMS];
 }
 static uint8_t *lab_cur(uint32_t v) { return lab_of(v, set.pslot[v % 3u]); }
-#define BC_TAG 0x80u                     /* (set2.bc[3]: the six schemes' numbers; untagged: a TEST's ten, bc_fix) */
+#define BC_TAG 0x80u                     /* (set2.bc[3]: the six schemes' numbers; untagged: a TEST's ten, bc_fix; bit 1:
+                                          * the scheme made POLY's preset, 1 Dec 2026, pl_norm) */
 #define bc_off (set2.bc[3] & 1u)
 /* (1 Dec 2026, FLEXOR: "la taille par défaut de tous les patterns et presets de poly sera 32 steps pour faire
  * l'équivalent d'un break entier"): a POLY pattern never written (no step in any lane, every lane 16: a TEST's
- * zeros, or new) gets its lanes 32 long; one with steps keeps its lengths */
-static void pl_blank(pl_pat_t *p)
+ * zeros, or new) gets its lanes 32 long; one with steps keeps its lengths. Its LOOP and FX (plx) never written: as
+ * long as its longest lane */
+static void pl_blank(pl_pat_t *p, plx_t *x)
 {
     memset(p, 0, sizeof *p);
+    memset(x, 0, sizeof *x);
     p->len[0] = p->len[1] = p->len[2] = 1u;
+    x->len[0] = x->len[1] = 1u;
+    x->tag = PLX_TAG;
 }
 static void pl_norm(void)
 {
     uint32_t i, l, j, any;
     for (i = 0; i < PL_PATS; i++) {
         pl_pat_t *p = &set2.pl[i];
+        plx_t *x = &set2.plx[i];
         for (any = 0u, l = 0; l < 3u; l++)
             for (j = 0; j < 8u; j++)
                 any |= p->st[l][j];
         if (!any && !p->len[0] && !p->len[1] && !p->len[2])
             p->len[0] = p->len[1] = p->len[2] = 1u;
+        if (x->tag != PLX_TAG) {
+            uint32_t m = p->len[0] > p->len[1] ? p->len[0] : p->len[1];
+            memset(x, 0, sizeof *x);
+            m = m > p->len[2] ? m : p->len[2];
+            x->len[0] = x->len[1] = (uint8_t)(m > 2u ? 2u : m);
+            x->tag = PLX_TAG;
+        }
     }
 }
 static void set2_defaults(void)
 {
     memset(&set2, 0, sizeof set2);
     set2.magic = S2_MAGIC;
-    set2.bc[3] = BC_TAG;
+    set2.bc[3] = BC_TAG | 2u;
     pl_norm();
 }
 static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
@@ -708,21 +731,29 @@ static kick_px_t *kpx_at(uint32_t k) { return &kx2.px[k % KICK_MEMS]; }   /* (0.
 #define CH_TAG 0xC4u                     /* (0.9.75: CHAOS's bytes set) */
 #define CH_SW 0xE0u                      /* (0.9.76: the CHS key's switch, bit 0 off) */
 #define chaos_off (kx2.ch_sw == (CH_SW | 1u))
-static int pl_empty(const pl_pat_t *p)   /* (a POLY pattern with no step in what its lanes play) */
+static int pl_empty(const pl_pat_t *p, const plx_t *x)   /* (a POLY pattern with no step in what its lanes play) */
 {
     uint32_t l, i;
-    for (l = 0; l < 3u; l++)
-        for (i = 0; i < (2u << (p->len[l] > 2u ? 2u : p->len[l])); i++)
-            if (p->st[l][i])
+    for (l = 0; l < 4u; l++) {
+        uint32_t n = l < 3u ? p->len[l] : x->len[0];
+        for (i = 0; i < (2u << (n > 2u ? 2u : n)); i++)
+            if ((l < 3u ? p->st[l][i] : x->l[i]))
                 return 0;
+    }
+    for (i = 0; i < (16u << (x->len[1] > 2u ? 2u : x->len[1])); i++)
+        if (x->fx[i])
+            return 0;
     return 1;
 }
 #define poly_off (set2.pl_off & 1u)
 /* (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des presets fournis
  * ... après avoir scrollé dans les 16 patterns ... comme une roue, ça revient à son point de départ"): POLY's built-in
  * patterns, after P1-P16 on PRESETS' wheel (set2.pl_cur 16 ..). Each lane 32 steps, a bit a step, bars 1 and 2; played from a
- * RAM copy (pl_scr: edits heard, kept by MIX's COPY into a pattern of one's own, CLEAR puts the preset back) */
+ * RAM copy (pl_scr: edits heard, kept by MIX's COPY into a pattern of one's own, CLEAR puts the preset back). Then
+ * (FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes") SHRED's
+ * fourteen schemes, read from the engine's own tables (brk_bcore_scheme): 64 steps, their G a SNARE step cut short */
 #define PL_NPRE 12u
+#define PL_NSCH 14u                      /* (BRK_BC_SCHEMES) */
 static const struct {
     const char *name;
     uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0; 0: bar 1 again) */
@@ -741,21 +772,44 @@ static const struct {
     {"DRILL", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 3u}, 3u, 0u},
     {"ROLLER", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, 8u, 0u},
 };
-#define PL_WHEEL (PL_PATS + PL_NPRE)     /* (PRESETS' round: P1-P16, then the presets) */
+static const char *const PL_SCH_NAME[PL_NSCH] = {"AMEN CUT", "RUSH", "ODD 5/8", "REVERSE", "HALF DOUBLE",
+                                                 "STUTTER 2", "HARD CUT", "SKIPPY", "FLIP", "STABS", "DOUBLE",
+                                                 "PITCH JUMP", "KICK PUSH", "SNARE SPRAY"};
+_Static_assert(PL_NSCH == BRK_BC_SCHEMES, "a POLY preset a scheme");
+#define PL_WHEEL (PL_PATS + PL_NPRE + PL_NSCH)   /* (PRESETS' round: P1-P16, then the presets, then the schemes) */
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
+static plx_t plx_scr;
 static uint8_t pl_scr_at = 0xFFu;
-static void pl_pre_load(pl_pat_t *p, uint32_t i)
+static void pl_bit(uint8_t *b, uint32_t s) { b[s >> 3 & 7u] |= (uint8_t)(1u << (s & 7u)); }
+static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
 {
-    uint32_t l;
-    memset(p, 0, sizeof *p);
-    i %= PL_NPRE;
+    uint32_t l, s;
+    pl_blank(p, x);
+    if (i >= PL_NPRE) {                  /* (a scheme: its 64 16ths, each a token, brk.h) */
+        for (l = 0; l < 3u; l++)
+            p->len[l] = 2u;
+        x->len[0] = x->len[1] = 2u;
+        for (s = 0; s < 64u; s++) {
+            uint32_t t = brk_bcore_scheme(i - PL_NPRE, s), k = t & 7u, f = t & 0xF8u;
+            if (k >= 1u && k <= 3u)
+                pl_bit(p->st[k - 1u], s);
+            else if (k == 4u) {          /* (G, the ghost: a SNARE step cut short) */
+                pl_bit(p->st[1], s);
+                f = f ? f : 15u << 3;
+            } else if (k == 5u)
+                pl_bit(x->l, s);
+            else if (k >= 6u)
+                f |= k;                  /* (REST, STOP) */
+            x->fx[s] = (uint8_t)f;
+        }
+        return;
+    }
     for (l = 0; l < 3u; l++) {
         p->st[l][0] = (uint8_t)PL_PRE[i].m[l][0];
         p->st[l][1] = (uint8_t)(PL_PRE[i].m[l][0] >> 8);
         p->st[l][2] = (uint8_t)(PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]);
         p->st[l][3] = (uint8_t)((PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]) >> 8);
-        p->len[l] = 1u;                  /* (32 steps, a whole break) */
-        p->rate[l] = PL_PRE[i].rate[l];
+        p->rate[l] = PL_PRE[i].rate[l];   /* (32 steps, a whole break: pl_blank's) */
     }
     p->vary = PL_PRE[i].vary;
     p->gaps = PL_PRE[i].gaps;
@@ -766,19 +820,28 @@ static pl_pat_t *pl_now(void)
     if (c < PL_PATS)
         return &set2.pl[c];
     if (pl_scr_at != c) {
-        pl_pre_load(&pl_scr, c - PL_PATS);
+        pl_pre_load(&pl_scr, &plx_scr, c - PL_PATS);
         pl_scr_at = (uint8_t)c;
     }
     return &pl_scr;
 }
+static plx_t *plx_now(void)
+{
+    uint32_t c = set2.pl_cur % PL_WHEEL;
+    if (c < PL_PATS)
+        return &set2.plx[c];
+    pl_now();
+    return &plx_scr;
+}
 #define poly_now (pl_now())
+#define polyx_now (plx_now())
 #define pl_is_pre (set2.pl_cur % PL_WHEEL >= PL_PATS)
 static void pl_name(uint32_t c, char *t)  /* (P1-P16, or the preset's name) */
 {
     c %= PL_WHEEL;
     if (c >= PL_PATS) {
         uint32_t i = 0u;
-        const char *n = PL_PRE[c - PL_PATS].name;
+        const char *n = c < PL_PATS + PL_NPRE ? PL_PRE[c - PL_PATS].name : PL_SCH_NAME[c - PL_PATS - PL_NPRE];
         while (n[i] && i < 11u) {
             t[i] = n[i];
             i++;
@@ -793,19 +856,34 @@ static void pl_name(uint32_t c, char *t)  /* (P1-P16, or the preset's name) */
     else
         t[1] = (char)('0' + c), t[2] = 0;
 }
-static int poly_heard(void) { return !poly_off && !pl_empty(poly_now); }
+static int poly_heard(void) { return !poly_off && !pl_empty(poly_now, polyx_now); }
 static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern playing to the engine, brk.h brk_poly) */
 {
     const pl_pat_t *p = poly_now;
+    const plx_t *x = polyx_now;
     uint32_t l;
-    for (l = 0; l < 3u; l++) {
-        const uint8_t *b = p->st[l];
-        uint32_t n = p->len[l] > 2u ? 2u : p->len[l];
-        brk_poly(l, n | (uint32_t)(p->rate[l] % BRK_PL_RATES) << 2);
+    for (l = 0; l < 4u; l++) {
+        const uint8_t *b = l < 3u ? p->st[l] : x->l;
+        uint32_t n = l < 3u ? p->len[l] : x->len[0], r = l < 3u ? p->rate[l] : x->rate;
+        brk_poly(l, (n > 2u ? 2u : n) | (r % BRK_PL_RATES) << 2);
         brk_poly_steps(l, 0u, (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24);
         brk_poly_steps(l, 1u, (uint32_t)b[4] | (uint32_t)b[5] << 8 | (uint32_t)b[6] << 16 | (uint32_t)b[7] << 24);
     }
+    brk_poly(4u, x->len[1] > 2u ? 2u : x->len[1]);
+    for (l = 0; l < 16u; l++)
+        brk_poly_fx(l, (uint32_t)x->fx[4u * l] | (uint32_t)x->fx[4u * l + 1u] << 8 | (uint32_t)x->fx[4u * l + 2u] << 16 |
+                       (uint32_t)x->fx[4u * l + 3u] << 24);
     brk_poly_mix((uint32_t)!poly_off | (uint32_t)(p->gaps & 1u) << 1 | (uint32_t)(p->vary > 20u ? 100u : p->vary * 5u) << 8);
+}
+static void bc_to_poly(void)             /* (1 Dec 2026: a SHRED scheme saved on, playing: POLY's preset of it, once) */
+{
+    if (set2.bc[3] & 2u)
+        return;
+    if (set2.bc[0] && set2.bc[0] <= PL_NSCH && !bc_off) {
+        set2.pl_cur = (uint8_t)(PL_PATS + PL_NPRE + set2.bc[0] - 1u);
+        set2.pl_off &= (uint8_t)~1u;
+    }
+    set2.bc[3] |= 2u;
 }
 static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h brk_chaos; off by the CHS key: none) */
 {
@@ -817,8 +895,8 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
     poly_push();                         /* (HOME › POLY) */
-    brk_bcore((set2.bc[0] <= BRK_BC_SCHEMES && !bc_off ? set2.bc[0] : 0u) | (set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 |
-              (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov 2026: HOME › BRKCORE) */
+    brk_bcore((set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 | (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov
+                                          * 2026: HOME › BRKCORE, SHRED; its schemes POLY's presets since 1 Dec 2026) */
 }
 #define SP_TAG 0x5Bu                     /* (0.9.71's release: one split for all) */
 #define SP_TAG2 0x5Cu                    /* (each break its own: kx2.sp) */
@@ -2963,6 +3041,7 @@ void app_init(void)
                        (uint32_t)n - sizeof klab < sizeof set2 ? (uint32_t)n - sizeof klab : sizeof set2);
             bc_fix();
             pl_norm();
+            bc_to_poly();
         }
         if (n < (int)sizeof klab || klab.magic != KLAB_MAGIC)
             klab_defaults();

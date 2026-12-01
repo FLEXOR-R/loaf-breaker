@@ -396,7 +396,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   side) on LIVE, SYSTEM (`glo_tabs`), ARP (`OPAGE_LONG`: BLACK, SEL BLACK, HOME K4 in full without the REC tabs), SONG,
   MIX and PATTERN; the KICK and drums' tabs (EDIT) and the FX page's slots as before.
 - BRKCORE, named SHRED on the screen and in the docs (29 Nov 2026, FLEXOR: "trouver un autre nom"; the black keys SHR, the
-  move, and SCH, the scheme on / off) (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
+  move, and SCH, the scheme on / off, POLY's switch since 1 Dec 2026) (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
   BREAKCORE LAB https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store `bclab/choix`, "sans énormément de
   convictions": DRILL BURST and REVERSE kept, SNARE RUSH no; then "envoie un test comme si j'avais dit oui à tout"):
   HOME's tab after CHAOS+, the CHAOS page's third part (ui.chpg 2; HOME: CHAOS, CHAOS+, BRKCORE, PERFORM; the tabs
@@ -419,6 +419,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Eight more schemes (30 Nov 2026, FLEXOR: "des presets un peu comme amen cut ... un style de break un peu agressif
   qui fait vraiment varier le break de base"), on the loop's own slices (gen.py's L): HARD CUT SKIPPY FLIP STABS DOUBLE
   PITCH JUMP KICK PUSH SNARE SPRAY (BRK_BC_SCHEMES 14; BC_SCH uint16_t, BC_SEG past 255).
+  The schemes POLY's presets (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt
+  qu'il y ait deux schemes ... dans l'onglet shred, il n'y ait pas de double"): SHRED K1 MOVE (set2.bc[1]), K2 EVERY
+  (bc[2]), PRESETS nothing (PRINT, bc_print, gone); app.c chaos_push sends no scheme (set2.bc[0] kept, unread; a saved
+  scheme on became its POLY preset once: `bc_to_poly`, bc[3] bit 1); the engine's scheme code and tables stay (POLY's
+  presets read them, `brk_bcore_scheme`). The SCH key POLY off / on as PLY (main.c, pads.c bkf_lit), passed over in
+  ovl.c's three pickers (a key set to it keeps working); the K3 left-of-R8 scenarios one fewer.
 - POLY (30 Nov 2026, a TEST, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos ... enleve le "live"
   ... dans HOME"; POLY his pick; AMEN20 164 out for the room, his pick: six breaks; the euclidean lanes of that day
   replaced 1 Dec 2026, FLEXOR: "on va aller dans une direction différente de mathcore, dans l'onglet poly tu va mettre
@@ -452,6 +458,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
   1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
   say what next (per-step settings, which slice of a role).
+  The LOOP lane and the FX row (1 Dec 2026, with the schemes): dsp brk.c lane 3 LOOP (kind 5, the loop's own slice),
+  `brk_poly(4, len)` the FX row's length, `brk_poly_fx(w, 4 bytes)` its 64 bytes (BRKCORE tokens' code bits 3-6 and
+  reverse bit 7; bits 0-2 6 REST, 7 STOP); `pl_tok` makes each 16th a token (snare, kick, hat, loop; an effect on an
+  empty step on the loop's own; VARY's ghost kind 4 cut) played through `bc_step` with the scheme's REST / STOP handling
+  (the BRKCORE block leaves the tape alone while POLY is on). app.c `plx_t` (l[8], fx[64], len[2], rate, tag PLX_TAG)
+  in set2.plx[16] after pl_off (an older save's: pl_norm makes them as long as the pattern), `plx_scr`, `plx_now`;
+  `PL_NSCH` 14 schemes after PL_PRE (PL_WHEEL 42: ppat 28 AMEN CUT .. 41 SNARE SPRAY; `PL_SCH_NAME`, STUTTER 2), loaded
+  64 steps from brk_bcore_scheme (G a SNARE step cut). global.c: lanes 0-4 (K S H L FX), ui.plane lane * 4 + bar,
+  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
+  row's K2 the effect its keys put (`pl_fxsel`, `PL_FX_NAME` / `PL_FX_V`), letters `pl_fx_mark`; `pl_kname` the knobs'
+  names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

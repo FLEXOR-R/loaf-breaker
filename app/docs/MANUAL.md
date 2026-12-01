@@ -318,51 +318,55 @@ not touched. SAVE keeps CHAOS and CHAOS+; RESET ALL turns them off. A black key 
 
 ### SHRED
 
-**HOME again after CHAOS+: SHRED** (a TEST to try out), schemes and moves from breakcore, played with your break's
-own kick, snare and hat slices (the Slice Map's):
+**HOME again after CHAOS+: SHRED** (a TEST to try out), moves from breakcore at a bar's end, played with your break's
+own kick, snare and hat slices (the Slice Map's). Its schemes are POLY's presets now (below): one place for them.
 
-- **K1 SCHEME**: OFF or one of fourteen, played in the pattern's place while it is on: AMEN CUT, RUSH, ODD 5/8 (three
-  bars, then a bar of 5/8 and its fill), REVERSE, HALF DOUBLE, STUTTER; then eight that keep your break's own loop
-  and bend it hard (not only breakcore): HARD CUT (every other 16th gated short), SKIPPY (16ths held over, the loop
-  limping), FLIP (half beats played backwards), STABS (short gated stabs and rests), DOUBLE (every other 16th rolled in
-  32nds), PITCH JUMP (16ths an octave up or down), KICK PUSH (the break's kicks pushed in, off the beat), SNARE SPRAY
-  (the snares sprayed over the loop). Each is four bars long, its fourth a fill, and lands back on the kick's grid. A black key set to **SCH** switches the scheme off and on live, the scheme kept (lit while it plays; with none
-  set, AMEN CUT); turning K1 switches it on again.
-- **K2 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
+- **K1 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
-- **K3 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
+- **K2 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
   or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting.
-- **PRESETS, five detents right: PRINT**: the scheme's first two bars written into the pattern's break steps (with
-  their rolls), the scheme off; edit them on SEQ › STEP. **SEL + SAVE** takes it back.
 
-The kick and the drums play on as they are. SAVE keeps the three settings.
+The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over POLY for its
+bar.
 
 ### POLY
 
-**HOME again after SHRED: POLY** (a TEST to try out), a sequencer of your break's own drums: three lanes, **K** the
-break's kick slice, **S** its snare, **H** its hat (the Slice Map's), each placed step by step as on SEQ, and its own
-**sixteen patterns**, apart from SEQ's. A lane is 16, 32 or 64 steps long, 32 to start (a whole break), the presets too; the page draws each lane over its bars
-(K, then 2, 3, 4), the steps on in its colour, the step playing white.
+**HOME again after SHRED: POLY** (a TEST to try out), a sequencer of your break's own drums, with its own **sixteen
+patterns**, apart from SEQ's. Five lanes, each placed step by step as on SEQ:
 
-**ALGORITHM** picks the row: the kick's bars, the snare's, the hat's, then **MIX**. The **white keys** put the row's
-16 steps on and off.
+- **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
+- **L**, LOOP: the break's own slice at that 16th, as the loop plays it;
+- **FX**: an effect on what plays at that step: REVERSE, a ROLL (1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64),
+  RISE, RUSH, DIVE, OCT DOWN, OCT UP, CUT, REST (silence) or STOP (a tape stop down to the next hit). An effect on an
+  empty step plays on the loop's own slice.
 
-| Knob | A lane's row | MIX |
-| --- | --- | --- |
-| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
-| K2 | HITS: the lane rewritten with that many steps spread evenly | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
-| K3 | ROTATE: the lane a step later (right) or earlier | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
-| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
+A lane is 16, 32 or 64 steps long, 32 to start (a whole break). The page shows one bar of every lane at a time
+(BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
+roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
-**PRESETS** picks the POLY pattern, P1 to P16, then on to twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then back to P1: a
-wheel, both ways. Playing, the change comes at the end of the bar. A preset can be edited and played as it is; MIX's
-COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it comes. When two lanes hit on the
-same step, the snare wins, then the kick. **CHAOS and CHAOS+ work on POLY too**, as on the pattern: with CHAOS's
-AMOUNT or ROLLS up, POLY's hits are swapped for others of their role, reversed, rolled, pitched or cut (EVOLVE, TARGET,
-WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 … 13 16ths: a solid POLY pattern, varied
-live. A SHRED move, when one plays, wins over POLY for its bar; a SHRED scheme on, POLY plays over it. The kick and the drums are not touched. A black key set to **PLY** turns POLY off and on, its
-patterns kept (lit while POLY plays); an edit on the page turns it on again. SAVE keeps the sixteen; RESET ALL clears
-them.
+**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. The **white keys** put
+the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
+
+| Knob | K, S, H, L | FX | MIX |
+| --- | --- | --- | --- |
+| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
+| K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
+| K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
+
+**PRESETS** picks the POLY pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
+(AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
+SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
+edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
+comes. A scheme you had on in SHRED comes back as its POLY preset.
+
+When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on POLY
+too**, as on the pattern: with CHAOS's AMOUNT or ROLLS up, POLY's hits are swapped for others of their role, reversed,
+rolled, pitched or cut (EVOLVE, TARGET, WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 …
+13 16ths: a solid POLY pattern, varied live. The kick and the drums are not touched. A black key set to **PLY** turns
+POLY off and on, its patterns kept (lit while POLY plays; a key you had set to SCH does the same); an edit on the page
+turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
 
 ### Backup and restore
 
@@ -725,7 +729,7 @@ or back to the left; **ARP** again goes back to HOME.
 - **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
-  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), SCH (HOME › SHRED's SCHEME on / off), PLY (HOME › POLY on / off). Turned on a preset, K3 makes a CUSTOM of it
+  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), PLY (HOME › POLY on / off). Turned on a preset, K3 makes a CUSTOM of it
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 

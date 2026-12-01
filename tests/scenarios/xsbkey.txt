@@ -10,7 +10,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -10 60   # (0.9.86: MOT last, XSB before it; 0.9.93 PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, SCH, PLY last)
+turn K3 -9 60   # (0.9.86: MOT last, XSB before it; 0.9.93 PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, PLY last, SCH passed over)
 wait 200
 expect bk_fn 27
 # SEL + K1 given XSUB FREQ (ARP › ASSIGN): an X FREQ of 100 Hz

@@ -204,6 +204,8 @@ static void bk_turn(int i, int32_t d)
             bk_custom_of();
         v = rl_at(ui.bk_sel % 11u);
         *v = (uint8_t)((recb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
+        if (*v == 1u + BKF_SCH)          /* (1 Dec 2026: SCH as PLY, passed over: a key set to it still works) */
+            *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
         bk_say();
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -218,6 +220,8 @@ static void bk_turn(int i, int32_t d)
         if (bk_preset() == BKP_FLEXOR)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of it first) */
             bk_custom_of();
         *v = (uint8_t)((selb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
+        if (*v == 1u + BKF_SCH)          /* (SCH passed over) */
+            *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
         bk_say();
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -239,6 +243,8 @@ static void bk_turn(int i, int32_t d)
         return;
     } else if (i == 2) {
         uint32_t f = (bk_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N - 1)) % BKF_N;
+        if (f == BKF_SCH)                /* (SCH passed over) */
+            f = (f + (uint32_t)(dir > 0 ? 1 : BKF_N - 1)) % BKF_N;
         bk_custom_of();                  /* (a preset: its copy, CUSTOM, then the key) */
         bk_release_all();
         set.bkeys.bk[2u + ui.bk_sel % 11u] = (uint8_t)f;

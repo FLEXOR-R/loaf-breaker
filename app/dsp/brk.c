@@ -759,27 +759,34 @@ static void bc_step(const brk_break_t *b, uint32_t t, brk_step_t *q)
     q->rsv[0] = (uint8_t)(c <= 9u ? c : c == 11u ? BRK_SROLL_16 : c <= 12u ? BRK_SROLL_32 : 0u);
     q->rsv[1] = (uint8_t)c;
 }
-/* POLY (brk.h): three lanes of steps, their mix */
-static volatile uint32_t p_pl[3], p_pb[3][2], p_pm;
+/* POLY (brk.h): four lanes of steps (KICK SNARE HAT LOOP), the FX row (a step's effect, BRKCORE's codes), their mix */
+static volatile uint32_t p_pl[5], p_pb[4][2], p_pfx[16], p_pm;
 static uint8_t p_pl_on;
 static const uint8_t PL_DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};   /* (1/16 1/8 1/4, 1/16 x2 x3 x4, */
 static const uint8_t PL_RAT[BRK_PL_RATES] = {1u, 1u, 1u, 2u, 3u, 4u, 2u, 3u};   /* 1/8 x2 x3) */
 static void pl_on_set(void)
 {
     uint32_t l, on = 0u;
-    for (l = 0; l < 3u; l++)
+    for (l = 0; l < 4u; l++)
         on |= p_pb[l][0] | p_pb[l][1];
+    for (l = 0; l < 16u; l++)
+        on |= p_pfx[l];
     p_pl_on = (uint8_t)((p_pm & 1u) && on);
 }
 BRK_COLD void brk_poly(uint32_t lane, uint32_t packed)
 {
-    if (lane < 3u)
+    if (lane < 5u)
         p_pl[lane] = packed;
 }
 BRK_COLD void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits)
 {
-    if (lane < 3u)
+    if (lane < 4u)
         p_pb[lane][w & 1u] = bits;
+    pl_on_set();
+}
+BRK_COLD void brk_poly_fx(uint32_t w, uint32_t bytes)
+{
+    p_pfx[w & 15u] = bytes;
     pl_on_set();
 }
 BRK_COLD void brk_poly_mix(uint32_t packed)
@@ -787,16 +794,20 @@ BRK_COLD void brk_poly_mix(uint32_t packed)
     p_pm = packed;
     pl_on_set();
 }
-static int pl_step(const brk_break_t *b, uint32_t pos, brk_step_t *q)   /* 1 a hit (q), 2 hold, 0 the pattern's */
+BRK_COLD uint32_t brk_bcore_scheme(uint32_t sc, uint32_t pos) { return bc_sch(sc, pos); }
+static uint32_t pl_fx_at(uint32_t pos)   /* (the FX row's byte at pattern step pos) */
 {
-    static const uint8_t ORD[3] = {1u, 0u, 2u}, KIND[3] = {1u, 2u, 3u};   /* (snare, kick, hat; their roles) */
-    uint32_t i, m = p_pm, vary = m >> 8 & 127u, r;
-    q->pitch = 0;
-    q->flags = 0u;
-    q->prob = 100u;
-    q->rsv[0] = q->rsv[1] = 0u;
-    q->on = 1u;
-    for (i = 0; i < 3u; i++) {
+    uint32_t n = 16u << ((p_pl[4] & 3u) > 2u ? 2u : (p_pl[4] & 3u)), s = pos % n;
+    return p_pfx[s >> 2] >> ((s & 3u) * 8u) & 0xFFu;
+}
+/* POLY's 16th at pattern step pos as a BRKCORE token (kind bits 0-2: 1 K 2 S 3 H 4 G 5 the loop's own 6 silence 7 tape
+ * stop, 0 hold; code bits 3-6, reverse bit 7: bc_step's); *rat a lane's RATE's ratchet. 0: nothing here (GAPS BREAK) */
+static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
+{
+    static const uint8_t ORD[4] = {1u, 0u, 2u, 3u}, KIND[4] = {1u, 2u, 3u, 5u};   /* (snare, kick, hat, loop) */
+    uint32_t i, m = p_pm, vary = m >> 8 & 127u, r, k = 0u, fx = pl_fx_at(pos);
+    *rat = 1u;
+    for (i = 0; i < 4u && !k; i++) {
         uint32_t l = ORD[i], w = p_pl[l], n = 16u << ((w & 3u) > 2u ? 2u : (w & 3u)), rate = (w >> 2 & 7u) % BRK_PL_RATES,
                  div = PL_DIV[rate], s;
         if (pos % div)
@@ -804,27 +815,27 @@ static int pl_step(const brk_break_t *b, uint32_t pos, brk_step_t *q)   /* 1 a h
         s = pos / div % n;
         if (!(p_pb[l][s >> 5] >> (s & 31u) & 1u))
             continue;
-        q->slice = (int8_t)bc_role(b, KIND[l]);
-        q->ratchet = PL_RAT[rate];
-        if (vary && l == 2u && q->ratchet == 1u && ch_hash(pos * 7u + 3u) % 100u < vary / 3u)
-            q->ratchet = 2u;             /* (VARY: a hat rolled now and then) */
-        return 1;
+        k = KIND[l];
+        *rat = PL_RAT[rate];
+        if (vary && l == 2u && *rat == 1u && ch_hash(pos * 7u + 3u) % 100u < vary / 3u)
+            *rat = 2u;                   /* (VARY: a hat rolled now and then) */
     }
-    r = vary ? ch_hash(pos * 0x9E3779B9u + 11u) % 100u : 100u;
-    q->ratchet = 1u;
-    if ((pos & 15u) == 15u && r < vary / 2u) {
-        q->slice = (int8_t)bc_role(b, 1u);   /* (VARY: a kick before the bar) */
-        return 1;
+    if (!k && vary) {
+        r = ch_hash(pos * 0x9E3779B9u + 11u) % 100u;
+        if ((pos & 15u) == 15u && r < vary / 2u)
+            k = 1u;                      /* (VARY: a kick before the bar) */
+        else if ((pos & 1u) && r < vary * 2u / 5u)
+            k = 4u, fx = fx ? fx : 15u << 3;   /* (VARY: a snare ghost, cut short) */
     }
-    if ((pos & 1u) && r < vary * 2u / 5u) {
-        q->slice = (int8_t)bc_role(b, 2u);   /* (VARY: a snare ghost, cut short) */
-        q->flags = STEP_CUT;
-        return 1;
-    }
-    q->on = 0u;
-    return (m >> 1 & 1u) ? 0 : 2;
+    if ((fx & 7u) >= 6u)
+        k = fx & 7u;                     /* (FX REST, STOP: the step's) */
+    else if (!k && (fx & 0xF8u))
+        k = 5u;                          /* (an effect on an empty step: on the loop's own slice) */
+    if (!k && (m >> 1 & 1u))
+        return 0;                        /* (GAPS BREAK: the pattern's own 16th) */
+    *t = k | (k ? fx & 0xF8u : 0u);
+    return 1;
 }
-
 BRK_COLD int brk_bcore_peek(uint32_t pos, brk_step_t *s)
 {
     uint32_t sc = p_bc & 255u;
@@ -882,20 +893,40 @@ static void on_step(const brk_break_t *b)
                     q++;
                 bc_tdec = 1.0f / ((float)q * step_len());
             }
-        } else
-            bc_tape = 1.0f, bc_tdec = 0.0f;   /* (the pattern's own 16th: a tape stop's over, the scheme off or none) */
-    } else
+        } else if (!p_pl_on)
+            bc_tape = 1.0f, bc_tdec = 0.0f;   /* (the pattern's own 16th: a tape stop's over, the scheme off or none;
+                                          * POLY on: its own say, below) */
+    } else if (!p_pl_on)
         bc_tape = 1.0f, bc_tdec = 0.0f;
-    if (p_pl_on && !bc_mv) {             /* (30 Nov 2026: POLY's lanes over the scheme or the pattern; a move first) */
+    if (p_pl_on && !bc_mv) {             /* (30 Nov 2026: POLY's lanes over the pattern; a SHRED move first; 1 Dec 2026, its
+                                          * FX row: SHRED's schemes as POLY's presets, tokens as theirs) */
         static brk_step_t pq;
-        uint32_t pp = steps_total - pat_org, m = p_chaos >> 8 & 0xFFu;
+        uint32_t pp = steps_total - pat_org, m = p_chaos >> 8 & 0xFFu, t, rat;
         if (m >= 2u && m < BRK_STEPS_PER_BAR && ch_where((uint32_t)step, n, bar))   /* (1 Dec 2026, FLEXOR: "rendre les
                                           * paramètres de chaos + effectifs sur le poly": CHAOS's MATH on the lanes too, each
                                           * bar's first m 16ths round again, SHIFT on across the bars; the rest of CHAOS
                                           * and CHAOS+ works on POLY's hits below, as on the pattern's) */
             pp = pp - pp % BRK_STEPS_PER_BAR + (p_chaos2 >> 9 & 1u ? pp % m : pp % BRK_STEPS_PER_BAR % m);
-        if (pl_step(b, pp, &pq))
+        if (pl_tok(pp, &t, &rat)) {
+            uint32_t k = t & 7u;
+            bc_step(b, t, &pq);
+            if (rat > pq.ratchet)
+                pq.ratchet = (uint8_t)rat;
             p = &pq;
+            if (k && k != 7u)
+                bc_tape = 1.0f, bc_tdec = 0.0f;
+            if (k == 6u) {               /* (REST: the voice out) */
+                v[cur].gate_left = 0.0f;
+                return;
+            }
+            if (k == 7u) {               /* (STOP: a tape stop down to 0 by the next hit) */
+                uint32_t q = 1u, u, rr;
+                while (q < 16u && (!pl_tok(pp + q, &u, &rr) || !(u & 7u)))
+                    q++;
+                bc_tdec = 1.0f / ((float)q * step_len());
+            }
+        } else
+            bc_tape = 1.0f, bc_tdec = 0.0f;
     }
     if (K0->pending != BRK_NO_SLICE && K0->pending_wait < 0.0f && steps_total >= K0->pending_at) {   /* the snap */
         key_snapped(K0, b);
