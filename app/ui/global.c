@@ -1255,7 +1255,7 @@ static const char *pl_fx_mark(uint32_t f)   /* (an FX step's letter on the page)
         return "C";
     return f & 0x80u ? "<" : "";
 }
-/* the page, y 64..205 in three strips (1 Dec 2026, FLEXOR: "le but, c'est de tout voir": the wave 44..63 above it, the
+/* the page, y 64..199 in three strips (1 Dec 2026, FLEXOR: "le but, c'est de tout voir": the wave 44..63 above it, the
  * cards alone under it, no black keys' row): a line (the pattern, ON / OFF, the next asked, the bar shown), then one bar of every
  * lane (K S H L FX, the bar the row the keys edit is in; a lane shorter: its own bar round, dim), 16 steps across, the
  * beats apart; the steps on in the lane's colour, the step playing white, the row the keys edit outlined; the FX row its
@@ -1268,7 +1268,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     const pl_pat_t *p = poly_now;
     const plx_t *x = polyx_now;
     uint32_t l, s, r = pl_row(), nb = 1u;
-    int32_t y0 = 77, h = 19, y;
+    int32_t y0 = 76, h = 20, y;
     char t[24];
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
@@ -1330,11 +1330,13 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     text_cat(t, "VARY ");
     int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t + 5);
     text_cat(t, "%");
-    cv_text(40, y + (h - 7) / 2, &FONT_XS, t, C_GRAY);
-    cv_text(110, y + (h - 7) / 2, &FONT_XS, p->gaps & 1u ? "GAPS BREAK" : "GAPS HOLD", C_GRAY);
-    if (r / 4u == PL_FXL && r < PL_MIX) {   /* (the FX row: the effect its keys put) */
-        cv_text(3, y + h + 2, &FONT_XS, "KEYS PUT:", C_DIM);
-        cv_text(60, y + h + 2, &FONT_XS, PL_FX_NAME[pl_fxsel % PL_FXN], C_AMB);
+    {                                    /* (VARY, GAPS, and on the FX row the effect its keys put, in one row) */
+        int32_t xx = cv_text(26, y + (h - 7) / 2, &FONT_XS, t, C_GRAY) + 8;
+        xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, p->gaps & 1u ? "GAPS BREAK" : "GAPS HOLD", C_GRAY) + 8;
+        if (r / 4u == PL_FXL && r < PL_MIX) {
+            xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, "PUT", C_DIM) + 4;
+            cv_text(xx, y + (h - 7) / 2, &FONT_XS, PL_FX_NAME[pl_fxsel % PL_FXN], C_AMB);
+        }
     }
     cv_oy = 0;
 }
@@ -1343,8 +1345,8 @@ static void draw_poly(void)
     brk_status_t st;
     brk_status(&st);
     int32_t y;
-    for (y = 64; y < 206; y += 48) {     /* (64..111, 112..159, 160..205) */
-        uint32_t n = y + 48 > 206 ? (uint32_t)(206 - y) : 48u;
+    for (y = 64; y < 200; y += 48) {     /* (64..111, 112..159, 160..199: the cards from 200) */
+        uint32_t n = y + 48 > 200 ? (uint32_t)(200 - y) : 48u;
         cv_begin(240, n, C_BLACK);
         poly_strip(&st, y);
         cv_blit(0, (uint32_t)y);
