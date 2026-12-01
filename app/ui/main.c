@@ -3001,32 +3001,30 @@ static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cad
                                           * held (black or white), 2 SEL, 3 REC: its frame in the skin's white, secondary,
                                           * hot colour */
 static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v, float norm, int bip)
-{
-    int32_t x = 2 + (int32_t)i * 60;
-    cv_rect(x, 15, 56, 33, C_BLOCK);     /* (0.9.83, FLEXOR: a few pixels more, the value off its fader) */
-    if (fc_ctx) {                        /* (a card a context brings: framed, 1 px) */
-        uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE;
-        cv_rect(x, 15, 56, 1, cc);
-        cv_rect(x, 47, 56, 1, cc);
-        cv_rect(x, 15, 1, 33, cc);
-        cv_rect(x + 55, 15, 1, 33, cc);
-    }
+{                                        /* (2 Dec 2026, FLEXOR: "un mix de bandeau et contour", on the Knob Cards Lab:
+                                          * the card outlined, its name in a band on top, the value centred under it, the
+                                          * fader at its foot; a context's card: a 2 px frame and the band in the
+                                          * context's colour, the name black on it) */
+    int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1, vw = text_w(&FONT_XS, v);
+    uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
+    const felucca_font_t *vf = vw > 50 ? &FONT_T : &FONT_XS;
+    vw = text_w(vf, v);
+    cv_rect(x, 15, 56, 33, fr);
+    cv_rect(x + t, 25, 56 - 2 * t, 23 - t, C_BLACK);
     if (name[0])
-        cv_text(x + 3, 15, &FONT_T, name, ncol);
-    if (v[0]) {
-        if (text_w(&FONT_XS, v) > 51)    /* (a value wider than its card: the smaller letters, 0.238) */
-            cv_text(x + 1, 29, &FONT_T, v, C_WHITE);
-        else
-            cv_text(x + 3, 27, &FONT_XS, v, C_WHITE);
-    }
+        cv_text(x + (56 - text_w(&FONT_T, name)) / 2, 15, &FONT_T, name,
+                fc_ctx ? C_BLACK : ncol == C_GRAY ? C_WHITE : ncol);
+    if (v[0])
+        cv_text(x + (56 - vw) / 2, 27, vf, v, C_WHITE);
     if (norm >= 0.0f) {
-        int32_t w = (int32_t)(50.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
-        cv_rect(x + 3, 44, 50, 2, C_BLACK);
+        int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
+        uint16_t on = fc_ctx ? cc : C_HI;
+        cv_rect(x + 5, 43, 46, 2, C_BLOCK);
         if (bip) {                       /* (both ways: from the middle, its notch) */
-            cv_rect(x + 3 + (w < 25 ? w : 25), 44, w < 25 ? 25 - w : w - 25, 2, C_HI);
-            cv_rect(x + 27, 43, 2, 4, C_GRAY);
+            cv_rect(x + 5 + (w < 23 ? w : 23), 43, w < 23 ? 23 - w : w - 23, 2, on);
+            cv_rect(x + 27, 42, 2, 4, C_GRAY);
         } else
-            cv_rect(x + 3, 44, w, 2, C_HI);
+            cv_rect(x + 5, 43, w, 2, on);
     }
 }
 static void draw_foot(const brk_status_t *st)

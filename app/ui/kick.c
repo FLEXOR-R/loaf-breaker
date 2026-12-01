@@ -1717,21 +1717,18 @@ static void kick_cards(void)             /* the part's four knobs: its name, its
     for (i = 0; i < 4u; i++) {
         int32_t x = 2 + (int32_t)i * 60;
         const char *n = kick_knob_name((int)i);
-        cv_rect(x, 0, 56, (int32_t)KV_CARDS - 2, C_BLOCK);
-        if (!n[0])
-            continue;
-        if (ui.kpage == KP_STYLE) {      /* (LOAF BREAKER: STYLE: the function's value too, by its knob's name; too
-                                          * long for both, the value alone) */
+        t[0] = 0;
+        if (n[0])
+            kick_value((int)i, t);
+        big_card(x, (int32_t)KV_CARDS - 2, n, t, n[0] ? kick_knob_f((int)i) : 0.0f);
+        if (n[0] && ui.kpage == KP_STYLE) {   /* (LOAF BREAKER: STYLE: the function's value too, by its knob's name, in
+                                          * the band; too long for both, the value alone) */
             selk_value(selk_fn(i), 0, t);
+            cv_rect(x + 1, 0, 54, 12, C_LINE);
             if (text_w(&FONT_XS, t) <= 34)
-                cv_text(x + 4, 3, &FONT_XS, n, C_GRAY);
-            cv_text(x + 52 - text_w(&FONT_XS, t), 3, &FONT_XS, t, C_WHITE);
-        } else
-            cv_text(x + 4, 3, &FONT_XS, n, C_GRAY);
-        kick_value((int)i, t);
-        cv_text(x + 4, 16, text_w(&FONT_B, t) <= 50 ? &FONT_B : &FONT_XS, t, C_WHITE);
-        cv_rect(x + 4, 38, 48, 3, C_BLACK);
-        cv_rect(x + 4, 38, (int32_t)(48.0f * brk_clampf(kick_knob_f((int)i), 0.0f, 1.0f) + 0.5f), 3, C_HI);
+                cv_text(x + 3, 0, &FONT_XS, n, C_GRAY);
+            cv_text(x + 53 - text_w(&FONT_XS, t), 0, &FONT_XS, t, C_WHITE);
+        }
     }
     cv_blit(0, 44u + KV_PH);
 }

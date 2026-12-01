@@ -1279,14 +1279,10 @@ static void perc_cards(void)             /* the part's knobs: its name, its valu
     for (i = 0; i < 4u; i++) {
         int32_t x = 2 + (int32_t)i * 60;
         const char *n = perc_kname(ui.pvoice, perc_pg(), i);
-        cv_rect(x, 0, 56, (int32_t)KV_CARDS - 2, C_BLOCK);
-        if (!n[0])
-            continue;
-        cv_text(x + 4, 3, &FONT_XS, n, C_GRAY);
-        perc_value((int)i, t);
-        cv_text(x + 4, 16, text_w(&FONT_B, t) <= 50 ? &FONT_B : &FONT_XS, t, C_WHITE);
-        cv_rect(x + 4, 38, 48, 3, C_BLACK);
-        cv_rect(x + 4, 38, (int32_t)(48.0f * brk_clampf(perc_knob_f((int)i), 0.0f, 1.0f) + 0.5f), 3, C_HI);
+        t[0] = 0;
+        if (n[0])
+            perc_value((int)i, t);
+        big_card(x, (int32_t)KV_CARDS - 2, n, t, n[0] ? perc_knob_f((int)i) : 0.0f);
     }
     cv_blit(0, 44u + KV_PH);
 }

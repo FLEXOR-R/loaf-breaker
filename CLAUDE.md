@@ -594,7 +594,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   leaves 0 stays the page's (main.c draw_foot's pad branch and enc_one's pad_knob_turn only for a named knob; drumkill
   K3 DRUM FLT with KSN held). Their cards framed (1 Dec 2026, FLEXOR: "ok pour le cadre", of four mock-ups): main.c `fc_ctx` (1 a
   key held, black or white but BEGINNER's blank, 2 SEL, 3 REC) set in draw_foot's loop, foot_card a 1 px frame in the
-  skin's C_WHITE / C_AMB / C_HI; the page's cards none. Not framed when the context's knob is the page's own in that place (2 Dec 2026, FLEXOR: "si ça
+  skin's C_WHITE / C_AMB / C_HI; the page's cards none. The cards' look (2 Dec 2026, FLEXOR, on his Knob Cards Lab https://claude.ai/artifact/898f4vJ3wqqEf6VtXhsD4n, store
+  `cartes/choix`: "un mix de bandeau et contour"): main.c foot_card every card outlined (C_LINE), its name centred in a
+  band on top, the value centred under it, the fader at its foot; a context's card a 2 px frame and its band in the
+  context's colour, the name black; common.c `big_card` the same for kick_cards / perc_cards (the band holds STYLE's
+  value too). Not framed when the context's knob is the page's own in that place (2 Dec 2026, FLEXOR: "si ça
   fait doublon superposé ... pour l'utilisateur il n'a pas bougé. Fais ça pour tous les cas de figure similaire"):
   main.c `page_sk` (HOME's four as SK_*: GATE, BRK FLT, DRUM FLT, home_k4()) against SEL + K's / REC + K's function or a
   held key's (`pad_sk`: the rolls' BRK FLT, DRUM FLT only, a roll's DECAY is not the SUB's); probe fctx (the cards framed),

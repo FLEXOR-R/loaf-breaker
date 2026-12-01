@@ -763,6 +763,22 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
+static void big_card(int32_t x, int32_t h, const char *name, const char *val, float norm)   /* (2 Dec 2026, FLEXOR:
+                                          * the foot's cards' look, "bandeau et contour", on the KICK menu's and the
+                                          * drums' larger cards: outlined, the name in a band, the value large and
+                                          * centred, the bar at the foot) */
+{
+    const felucca_font_t *vf;
+    cv_rect(x, 0, 56, h, C_LINE);
+    cv_rect(x + 1, 12, 54, h - 13, C_BLACK);
+    if (!name[0])
+        return;
+    cv_text(x + (56 - text_w(&FONT_XS, name)) / 2, 0, &FONT_XS, name, C_WHITE);
+    vf = text_w(&FONT_B, val) <= 50 ? &FONT_B : &FONT_XS;
+    cv_text(x + (56 - text_w(vf, val)) / 2, vf == &FONT_B ? 15 : 20, vf, val, C_WHITE);
+    cv_rect(x + 5, h - 8, 46, 3, C_BLOCK);
+    cv_rect(x + 5, h - 8, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, C_HI);
+}
 static int32_t cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     return cv_textn(x, y, f, s, c, 2u);
