@@ -366,7 +366,7 @@ static void break_ask(uint32_t i);
  * half latched any more, so ALGORITHM always A) */
 static void break_turn(int32_t d)
 {
-    break_ask((set.brk + (d > 0 ? 1u : n_breaks - 1u)) % n_breaks);
+    break_ask(bord_step(set.brk, d));   /* (1 Dec 2026: in the player's order, the site's BREAKS page's) */
 }
 static uint8_t brk_by_drop;              /* (the drop's own DROP BRK asking: not the player's) */
 static int build_on(void) { return build_p >= 0.0f || build_wait; }   /* (a build on its way to the drop) */
@@ -4542,6 +4542,30 @@ int app_sysex(const uint8_t *p, uint32_t n)
     lcd_sync();
     ui.redraw |= RG_ALL;                 /* (the canvas taken: the screen drawn again) */
     len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, u);
+    if (cmd == 14u && !z) {              /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n, the break
+                                          * playing, 1 the player's order (0 the FM-1's own), the order (n break numbers),
+                                          * every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
+        uint8_t o[4u + BORD_N + 12u * BORD_N];
+        const uint8_t *bk;
+        uint32_t nb = n_breaks;
+        if (nb > BORD_N) {
+            cu_reply(p[3], 2u, 0, 0u);
+            return 1;
+        }
+        o[0] = 1u;
+        o[1] = (uint8_t)nb;
+        o[2] = (uint8_t)set.brk;
+        o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
+        (void)bord_list(o + 4);
+        for (i = 0; i < nb; i++) {
+            const bank_slot_t *sl = slot_of(i, &bk);
+            uint32_t k;
+            for (k = 0; k < 12u; k++)
+                o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
+        }
+        cu_reply(p[3], 0u, o, 4u + nb + 12u * nb);
+        return 1;
+    }
     if (cmd == 1u || cmd == 5u) {        /* INFO, READ: any time */
         if (cmd == 1u) {
             uint32_t v[1u + 3u * CU_NZ], y;
@@ -4584,6 +4608,35 @@ int app_sysex(const uint8_t *p, uint32_t n)
     if (playing_now()) {                 /* the writes stall the sound: stopped only */
         app_say("STOP FIRST", "TO LOAD A BREAK");
         cu_reply(p[3], 1u, 0, 0u);
+        return 1;
+    }
+    if (cmd == 15u && !z) {              /* (1 Dec 2026) ORDER written: {n, n break numbers} (n 0: the FM-1's own order
+                                          * again), kept by name in set2, saved at once */
+        uint32_t nb = len ? u[0] : 0u, seen = 0u;
+        if (nb && (nb != n_breaks || nb > BORD_N || len < 1u + nb))
+            code = 2u;
+        for (i = 0; !code && i < nb; i++)
+            if (u[1u + i] >= n_breaks || seen >> u[1u + i] & 1u)
+                code = 2u;
+            else
+                seen |= 1u << u[1u + i];
+        if (!code) {
+            memset(set2.bord, 0, sizeof set2.bord);
+            for (i = 0; i < nb; i++) {
+                const uint8_t *bk;
+                const bank_slot_t *sl = slot_of(u[1u + i], &bk);
+                uint32_t k;
+                for (k = 0; k < 12u; k++)
+                    set2.bord[i][k] = sl ? sl->name[k] : 0;
+            }
+            set2.bord_n = (uint8_t)nb;
+            set2.bord_tag = nb ? (uint8_t)BORD_TAG : 0u;
+            if (klab_save())
+                code = 3u;
+            else
+                app_say("BREAK ORDER", nb ? "SAVED" : "AS BUILT");
+        }
+        cu_reply(p[3], code, 0, 0u);
         return 1;
     }
     if (cmd == 2u || cmd == 6u) {        /* BEGIN, DELETE: room made, the zone's breaks gone */

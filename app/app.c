@@ -518,6 +518,10 @@ typedef struct {
     uint8_t pl_cur;                      /* the one playing, 0..15 */
     uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept */
     plx_t plx[PL_PATS];                  /* (1 Dec 2026) their LOOP lanes and FX rows */
+    uint8_t bord_tag, bord_n;            /* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les ranger comme on le
+                                          * souhaite") the breaks' order, the site's BREAKS page's: BORD_TAG, how many */
+    char bord[24][12];                   /* their names in that order (names, not numbers: a break sent again keeps its
+                                          * place); those not named come after, in the FM-1's own order (bord_list) */
     uint8_t rsv[4];
 } set2_t;
 static set2_t set2;
@@ -2741,12 +2745,67 @@ static const char *break_name(uint32_t i)
     return s ? t : brk0.name;
 }
 
+/* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les mettre et les ranger comme on le souhaite ... mieux régler
+ * l'enchaînement des breaks souhaités dans le live") the breaks in the player's order, ALGORITHM's: set2.bord's names
+ * first (each the first break of that name not yet placed), then the others in the FM-1's own order (the bank's by
+ * tempo, then the player's). None set (or more breaks than it holds: the VST's bank): the FM-1's own order */
+#define BORD_TAG 0xB0u
+#define BORD_N 24u
+static int brk_named(uint32_t i, const char *nm)
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = slot_of(i, &bk);
+    uint32_t k;
+    if (!s)
+        return 0;
+    for (k = 0; k < 12u; k++)
+        if (s->name[k] != nm[k])
+            return 0;
+        else if (!nm[k])
+            break;
+    return 1;
+}
+static uint32_t bord_list(uint8_t *o)    /* o[n_breaks] the play order (BORD_N at most): its length */
+{
+    uint32_t n = n_breaks, k = 0u, i, b;
+    uint32_t used = 0u;
+    if (n > BORD_N || set2.bord_tag != BORD_TAG) {
+        for (i = 0; i < n && i < BORD_N; i++)
+            o[i] = (uint8_t)i;
+        return n < BORD_N ? n : BORD_N;
+    }
+    for (i = 0; i < set2.bord_n && i < BORD_N; i++)
+        for (b = n_synth; b < n; b++)
+            if (!(used >> b & 1u) && brk_named(b, set2.bord[i])) {
+                used |= 1u << b;
+                o[k++] = (uint8_t)b;
+                break;
+            }
+    for (b = 0; b < n; b++)
+        if (!(used >> b & 1u))
+            o[k++] = (uint8_t)b;
+    return k;
+}
+static uint32_t bord_step(uint32_t cur, int32_t d)   /* the break d (±1) after cur in that order, round */
+{
+    uint8_t o[BORD_N];
+    uint32_t n, i;
+    if (n_breaks > BORD_N || set2.bord_tag != BORD_TAG)
+        return n_breaks ? (cur + (d > 0 ? 1u : n_breaks - 1u)) % n_breaks : 0u;
+    n = bord_list(o);
+    for (i = 0; i < n && o[i] != cur; i++)
+        ;
+    if (i >= n)
+        return o[0];
+    return o[(i + (d > 0 ? 1u : n - 1u)) % n];
+}
+
 /* break i into pcm_a and the descriptor the render isn't using (whatever plays from pcm_a meanwhile is muted, see
  * break_poll); hand it to the render after */
 /* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030): the split, break B's number */
 static uint32_t split_b_of(uint32_t a)
 {
-    uint32_t v = sp_get(a) & SP_BMASK, b = v ? v - 1u : (a + 1u) % (n_breaks ? n_breaks : 1u);
+    uint32_t v = sp_get(a) & SP_BMASK, b = v ? v - 1u : bord_step(a, 1);
     return b < n_breaks ? b : n_synth;
 }
 /* bar `bar` of a slot (its first n samples, n = a bar) decoded into dst; the bars before it decoded over dst and

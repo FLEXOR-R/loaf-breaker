@@ -516,8 +516,14 @@ does it:
    say the room taken, and a break that fits in neither is refused with the room left. Remove one, hear one.
    **Connect** the FM-1 by USB, **stop** LOAF BREAKER, **Send to the FM-1**: the list replaces what was on it (sending
    an empty list deletes them). Connected, the page reads back the ones on it.
+4. **The order on ALGORITHM**: every break on the FM-1, the built-in ones and yours, as tiles in the order ALGORITHM
+   goes through them. **Drag a tile between two others** to put it there (the others move aside), or use its ‹ ›;
+   **By tempo** puts them slowest first, **As built** back to the FM-1's own order (the built-in ones by tempo, then
+   yours). **Save the order** (stopped) keeps it on the FM-1, by name: a break of yours sent again keeps its place, a
+   new one comes last until you place it. SONG › DROP's AFTER DROP BREAK NEXT and SPLIT's B follow it too; RESET ALL
+   puts the FM-1's own order back.
 
-Your breaks come **after the built-in ones** on ALGORITHM, in the list's order (your saved patterns and tracks keep
+Your breaks come **after the built-in ones** on ALGORITHM, in the list's order, unless you set an order (4.) (your saved patterns and tracks keep
 their breaks). The FM-1 says RECEIVING A BREAK, then plays the first of them. They stay through updates of LOAF
 BREAKER; RESET ALL and WIPE MEMORY keep them.
 

@@ -171,6 +171,7 @@ jobs:
       - name: Your break (the custom break over SysEx; the site's page makes it as prep_breaks.py)   # (0.9.32, CHOPPAH 1.4's)
         run: |
           sh tests/custom_break.sh
+          sh tests/break_order.sh    # (1 Dec 2026: the breaks' order, SysEx 0E / 0F, ALGORITHM following it)
           sh tests/page_parity.sh
           sh tests/lib_same.sh
           sh tests/editor_link.sh
@@ -178,6 +179,7 @@ jobs:
           sh tests/import_page.sh
           sh tests/live_page.sh      # (0.9.71: the app's LIVE page against the simulator; skipped without Playwright)
           sh tests/studio_page.sh    # (0.9.87: the Studio, the VST's look, against the simulator; skipped without Playwright)
+          sh tests/order_page.sh     # (1 Dec 2026: the BREAKS page's order, drag and drop; skipped without Playwright)
           sh tests/atelier_page.sh   # (0.9.75: the secret installer atelier/ and the app's tile; skipped without Playwright)
 
       # LOAF BREAKER's site, as CHOPPAH's: the front page, the web installer, the emulator in the browser and the

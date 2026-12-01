@@ -84,6 +84,19 @@
 .brk .empty { color: var(--faint); font-size: 14px; padding: 6px 2px; }
 .brk .more { margin-top: 10px; }
 @media (max-width: 560px) { .brk .item { grid-template-columns: auto minmax(0, 1fr); } .brk .item .acts { grid-column: 1 / -1; } }
+/* (1 Dec 2026, FLEXOR: "glisser, déposer et ranger l'ordre ... je prends une tuile, je la mets entre deux, ça les écarte")
+   the order ALGORITHM goes through the breaks on the FM-1 */
+.brk .order { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; touch-action: none; }
+.brk .tile { display: flex; align-items: center; gap: 8px; min-width: 150px; padding: 8px 8px 8px 10px; border-radius: 8px;
+  background: var(--raise); border: 1px solid var(--line); border-left: 4px solid var(--amber); cursor: grab; user-select: none;
+  -webkit-user-select: none; }
+.brk .tile.yours { border-left-color: #7fd6a4; }
+.brk .tile.now { outline: 2px solid var(--amber); outline-offset: 1px; }
+.brk .tile.drag { cursor: grabbing; opacity: .85; box-shadow: 0 6px 18px rgba(0, 0, 0, .55); transform: scale(1.04); z-index: 2; position: relative; }
+.brk .tile .n { font: 700 13px/1 var(--f-mono); color: var(--dim); min-width: 2ch; text-align: right; }
+.brk .tile .nm { font: 600 14px/1.2 var(--f-mono); color: var(--fg); flex: 1; white-space: nowrap; }
+.brk .tile .kd { font: 600 9px/1 var(--f-mono); letter-spacing: .08em; color: var(--dim); display: block; margin-top: 3px; }
+.brk .tile button { padding: 5px 6px; font-size: 12px; line-height: 1; }
 </style>
 </head>
 <body class="brk">
@@ -124,6 +137,17 @@ computer.</p>
   what is on the FM-1 with your list as it is here (an empty list deletes them). Your breaks go in two places of the
   flash (the two bars: 140 KB and 92 KB); the page picks each one's and rewrites only a place that changes.
   Remove only takes a break off the list here: the FM-1 keeps it until you send.</p>
+  <h3 id="h-order">The order on ALGORITHM</h3>
+  <p class="sub">ALGORITHM goes through the breaks in this order on the FM-1, the built-in ones and yours mixed as you
+  like. <b>Drag a tile between two others</b> to put it there (or use its ‹ ›), then save the order: the FM-1 keeps it,
+  by name, so a break of yours sent again keeps its place. A new one of yours comes last until you place it.</p>
+  <div class="order" id="order" aria-labelledby="h-order"><p class="empty">Connect the FM-1 to see its breaks in order.</p></div>
+  <div class="row">
+    <button id="ordSave" class="go" disabled>Save the order</button>
+    <button id="ordTempo" disabled>By tempo</button>
+    <button id="ordReset" disabled>As built</button>
+    <span class="state" id="ordStatus" role="status"></span>
+  </div>
 </section>
 
 <section class="card hidden" id="listen" aria-labelledby="h-listen">
@@ -765,7 +789,119 @@ async function info() {
     mine = mine.concat(l);
   }
   renderMine();
+  devUsers = n;
+  await readOrder();
 }
+/* ---------------------------------------------------------------- the order on ALGORITHM (1 Dec 2026, FLEXOR) */
+/* ORDER (F0 7D 43 48 0E F7) -> {1, n, the break playing, 1 the player's order, n break numbers in play order, n names
+   of 12 bytes by number}; ORDER written (0F {n, the numbers}; n 0: the FM-1's own order), stopped only */
+let ord = null;                          /* {names, list, saved, cur, yours (the first of the player's)} */
+const bpmOf = (nm) => { const m = /(\d+(?:\.\d+)?)\s*$/.exec(nm); return m ? +m[1] : 999; };
+async function readOrder() {
+  let r;
+  try { r = await ask(14, [], 2000); } catch (e) {
+    ord = null; $("order").innerHTML = '<p class="empty">Update LOAF BREAKER (the site\'s installer) to order its breaks here.</p>';
+    orderButtons(); return;
+  }
+  if (r.code) { ord = null; $("order").innerHTML = '<p class="empty">Too many breaks to order here.</p>'; orderButtons(); return; }
+  const d = r.data, n = d[1], dec = new TextDecoder();
+  const names = [...Array(n)].map((_, i) => dec.decode(d.subarray(4 + n + 12 * i, 16 + n + 12 * i)).replace(/\0.*$/s, "").trim());
+  const list = [...d.subarray(4, 4 + n)];
+  ord = { names, list, saved: list.slice(), cur: d[2], yours: n - (devUsers || 0) };
+  renderOrder();
+}
+let devUsers = 0;
+function orderButtons() {
+  const ok = !!(out && ord), dirty = ok && ord.list.join() !== ord.saved.join();
+  $("ordSave").disabled = !dirty;
+  $("ordTempo").disabled = $("ordReset").disabled = !ok;
+}
+function renderOrder() {
+  const el = $("order");
+  if (!ord) return;
+  el.innerHTML = "";
+  ord.list.forEach((b, k) => {
+    const t = document.createElement("div");
+    t.className = "tile" + (b >= ord.yours ? " yours" : "") + (b === ord.cur ? " now" : "");
+    t.dataset.b = b;
+    t.innerHTML = `<span class="n">${k + 1}</span><span class="nm">${esc(ord.names[b])}<span class="kd">${b >= ord.yours ? "YOURS" : "BUILT IN"}${b === ord.cur ? " · PLAYING" : ""}</span></span>` +
+      `<button aria-label="${esc(ord.names[b])} earlier">‹</button><button aria-label="${esc(ord.names[b])} later">›</button>`;
+    const [l, r] = t.querySelectorAll("button");
+    l.onclick = () => moveTo(k, k - 1);
+    r.onclick = () => moveTo(k, k + 1);
+    t.addEventListener("pointerdown", grab);
+    el.appendChild(t);
+  });
+  orderButtons();
+}
+function moveTo(from, to) {
+  if (to < 0 || to >= ord.list.length) return;
+  const [b] = ord.list.splice(from, 1);
+  ord.list.splice(to, 0, b);
+  renderOrder();
+  const t = $("order").children[to];
+  t && t.querySelectorAll("button")[to < from ? 0 : 1].focus();
+}
+function flip(el, keep, change) {        /* the tiles slide to their new places (the others "écartées") */
+  const ts = [...el.children], r0 = new Map(ts.map((t) => [t, t.getBoundingClientRect()]));
+  change();
+  for (const t of ts) {
+    if (t === keep) continue;
+    const a = r0.get(t), b = t.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (dx || dy) t.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 170, easing: "ease-out" });
+  }
+}
+function grab(e) {
+  if (e.target.closest("button") || e.button > 0) return;
+  const t = e.currentTarget, el = $("order");
+  e.preventDefault();
+  t.setPointerCapture(e.pointerId);
+  t.classList.add("drag");
+  const move = (ev) => {
+    const over = document.elementFromPoint(ev.clientX, ev.clientY);
+    const o = over && over.closest(".tile");
+    if (!o || o === t || o.parentNode !== el) return;
+    const r = o.getBoundingClientRect(), after = ev.clientX > r.left + r.width / 2;
+    if ((after ? o.nextSibling : o) === t) return;
+    flip(el, t, () => el.insertBefore(t, after ? o.nextSibling : o));
+  };
+  const up = () => {
+    t.removeEventListener("pointermove", move);
+    t.removeEventListener("pointerup", up);
+    t.removeEventListener("pointercancel", up);
+    t.classList.remove("drag");
+    ord.list = [...el.children].map((c) => +c.dataset.b);
+    renderOrder();
+  };
+  t.addEventListener("pointermove", move);
+  t.addEventListener("pointerup", up);
+  t.addEventListener("pointercancel", up);
+}
+$("ordTempo").onclick = () => {          /* slowest first, as the FM-1 ranks the ones built in */
+  if (!ord) return;
+  ord.list = ord.list.map((b, k) => [b, k]).sort((x, y) => bpmOf(ord.names[x[0]]) - bpmOf(ord.names[y[0]]) || x[1] - y[1]).map((x) => x[0]);
+  renderOrder();
+  say($("ordStatus"), "By tempo, slowest first: <b>Save the order</b> to keep it.");
+};
+$("ordSave").onclick = async () => {
+  if (!ord) return;
+  $("ordSave").disabled = true;
+  try {
+    const r = await ask(15, [ord.list.length, ...ord.list], 8000);
+    if (r.code) throw new Error(ERR[r.code] || "code " + r.code);
+    ord.saved = ord.list.slice();
+    say($("ordStatus"), "Saved: ALGORITHM goes through them in this order.");
+  } catch (e) { say($("ordStatus"), "Not saved: " + e.message, true); }
+  orderButtons();
+};
+$("ordReset").onclick = async () => {
+  try {
+    const r = await ask(15, [0], 8000);
+    if (r.code) throw new Error(ERR[r.code] || "code " + r.code);
+    await readOrder();
+    say($("ordStatus"), "As built: the FM-1's own order again (built in by tempo, then yours).");
+  } catch (e) { say($("ordStatus"), "Not changed: " + e.message, true); }
+};
 async function readBack(z, size) {
   const img = new Uint8Array(size);
   for (let off = 0; off < size; off += 256) {

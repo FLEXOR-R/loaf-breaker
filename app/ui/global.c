@@ -831,7 +831,7 @@ static void split_turn(int i, int32_t d)
     if (i == 0)
         v = d > 0 ? v | SP_ON : v & ~SP_ON;
     else if (i == 1)
-        v = (v & ~SP_BMASK) | ((split_b_of(set.brk) + (d > 0 ? 1u : n_breaks - 1u)) % n_breaks + 1u);
+        v = (v & ~SP_BMASK) | (bord_step(split_b_of(set.brk), d) + 1u);
     else if (d > 0)
         v |= 1u << (SP_BARS + (uint32_t)i - 2u);
     else

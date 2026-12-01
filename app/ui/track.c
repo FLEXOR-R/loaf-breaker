@@ -667,7 +667,7 @@ static uint32_t trk_drop_brk(void)
 {
     uint32_t b = ui.trk_on && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
     if (!b || b > n_breaks)
-        b = set.drop_brk == DBRK_NEXT && n_breaks ? (set.brk + 1u) % n_breaks + 1u   /* (0.9.71, FLEXOR: NEXT, the break
+        b = set.drop_brk == DBRK_NEXT && n_breaks ? bord_step(set.brk, 1) + 1u   /* (0.9.71, FLEXOR: NEXT, the break
                                           * after the one playing, round) */
             : set.drop_brk <= n_breaks ? set.drop_brk : 0u;
     return b;
