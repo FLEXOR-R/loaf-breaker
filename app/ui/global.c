@@ -946,7 +946,7 @@ static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 6u};   /* (set2.bc[1] MOVE, 
  * rows, as SEQ's lanes: K, then its bars 2-4 while its LENGTH has them, S, H, L, FX, then MIX; ALGORITHM the row, the
  * white keys its 16 steps. A lane's row: K1 LENGTH 16 / 32 / 64, K2 HITS (the lane's steps spread evenly), K3 ROTATE, K4
  * RATE; FX: K1 LENGTH, K2 the effect the keys put, K3 ROTATE; MIX: K1 VARY, K2 GAPS, K3 CLEAR (five detents right), K4
- * COPY (five right: into the next pattern, which plays). PRESETS: P1-P16, the presets, SHRED's schemes, round (playing:
+ * COPY (five right: into the next pattern, which plays). PRESETS: BP1-BP16, the presets, SHRED's schemes, round (playing:
  * at the bar's end). set2.pl[16] / plx[16], pl_cur, pl_off (the PLY key) */
 static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "CLEAR", "COPY"},
                                           {"LENGTH", "FX", "ROTATE", ""}};
@@ -1180,7 +1180,7 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar (K S 
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
-static void poly_preset_turn(int32_t d)  /* PRESETS: P1-P16, then the presets and SHRED's schemes, round (a wheel) */
+static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets and SHRED's schemes, round (a wheel) */
 {
     uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = (from + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL;
     brk_status_t st;

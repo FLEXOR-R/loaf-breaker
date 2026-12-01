@@ -483,7 +483,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   row's K2 the effect its keys put (`pl_fxsel`, `PL_FX_NAME` / `PL_FX_V`), letters `pl_fx_mark`; `pl_kname` the knobs'
   names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
   Named BRK SEQ on the screen and in the docs (1 Dec 2026, FLEXOR: "Appelle l'onglet poly BRK SEQ"; the code keeps poly /
-  pl_*), its black key BSQ (BKF_PLY; SCH the same).
+  pl_*), its black key BSQ (BKF_PLY; SCH the same). Its patterns BP1-BP16 (1 Dec 2026, FLEXOR: "pour break pattern"; app.c pl_name).
   Right after SPLIT (1 Dec 2026, FLEXOR: "Mets l'onglet BRK SEQ juste après SPLIT"): HOME's tabs PERFORM GEN SPLIT BRK
   SEQ CHAOS CHAOS+ SHRED; main.c `home_pos` / `home_go` / `home_next` (HOME's and the VST's SELECT round, BEGINNER
   without SPLIT, the TUTORIAL the first three), ui.chpg unchanged (3 BRK SEQ). The HOME counts in scenarios chaos,

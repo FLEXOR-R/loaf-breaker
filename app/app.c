@@ -844,7 +844,7 @@ static plx_t *plx_now(void)
 #define poly_now (pl_now())
 #define polyx_now (plx_now())
 #define pl_is_pre (set2.pl_cur % PL_WHEEL >= PL_PATS)
-static void pl_name(uint32_t c, char *t)  /* (P1-P16, or the preset's name) */
+static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, or the preset's name) */
 {
     c %= PL_WHEEL;
     if (c >= PL_PATS) {
@@ -857,12 +857,13 @@ static void pl_name(uint32_t c, char *t)  /* (P1-P16, or the preset's name) */
         t[i] = 0;
         return;
     }
-    t[0] = 'P';
+    t[0] = 'B';                          /* (1 Dec 2026, FLEXOR: BP1-BP16, "pour break pattern": never SEQ's P1-P64) */
+    t[1] = 'P';
     c++;
     if (c >= 10u)
-        t[1] = (char)('0' + c / 10u), t[2] = (char)('0' + c % 10u), t[3] = 0;
+        t[2] = (char)('0' + c / 10u), t[3] = (char)('0' + c % 10u), t[4] = 0;
     else
-        t[1] = (char)('0' + c), t[2] = 0;
+        t[2] = (char)('0' + c), t[3] = 0;
 }
 static int poly_heard(void) { return !poly_off && !pl_empty(poly_now, polyx_now); }
 static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern playing to the engine, brk.h brk_poly) */

@@ -308,7 +308,7 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
-**PRESETS** picks the BRK SEQ pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+**PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
 HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
 (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
 SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
@@ -770,7 +770,7 @@ record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, 
   K1–K4 to give REC + that knob a function, ALGORITHM jumps a family. Left of the first one, **NONE**: that knob
   stays the page's own while REC is held.
 
-**REC + ALGORITHM** picks the BRK SEQ pattern from any page (P1-P16, then its presets and schemes, round; playing:
+**REC + ALGORITHM** picks the BRK SEQ pattern from any page (BP1-BP16, then its presets and schemes, round; playing:
 at the bar's end), as BRK SEQ's PRESETS. REC + SELECT and REC + PRESETS do what they do without REC.
 
 REC + K1–K4 are the same for every kick. While REC is held or locked, the foot shows the REC + K1–K4 functions (the

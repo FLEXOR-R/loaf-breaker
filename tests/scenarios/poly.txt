@@ -2,7 +2,7 @@
 # break sur 16 pas ... des longueurs réglables de 16, 32 et 64 ... une touche noire pour désactiver POLY ... un system
 # de 16 patterns indépendants des patterns de SEQ"): HOME › POLY, the CHAOS page's fourth part. ALGORITHM the row (K and
 # its bars, S, H, MIX), the white keys its steps; a lane's K1 LENGTH 16 / 32 / 64, K2 HITS, K3 ROTATE, K4 RATE; MIX K1
-# VARY, K2 GAPS, K3 CLEAR, K4 COPY; PRESETS P1-P16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
+# VARY, K2 GAPS, K3 CLEAR, K4 COPY; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
 #   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
 wait 4200
 tap HOME
@@ -105,7 +105,7 @@ wait 300
 tap HOME
 wait 300
 expect chpg 3
-# PRESETS: P2, empty; back to P1; MIX's COPY: P1 into P2, which plays
+# PRESETS: BP2, empty; back to BP1; MIX's COPY: BP1 into BP2, which plays
 turn PRESET 1 10
 wait 200
 expect ppat 1
@@ -128,7 +128,7 @@ wait 200
 expect plk 32000
 expect pls 32000
 # PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
-# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: P1; P1 left 26: AMEN, the first preset (the kick 32
+# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 26: AMEN, the first preset (the kick 32
 # steps, 7 on)
 turn PRESET -2 10
 wait 200
