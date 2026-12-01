@@ -180,3 +180,11 @@ wait 40
 key w0 up
 wait 100
 expect plfx 32000
+# SEL + ALGORITHM: the break (ALGORITHM alone the row; 1 Dec 2026, FLEXOR)
+expect brk 0
+press SEL
+turn ALGO 1 10
+release SEL
+wait 400
+expect brk 1
+expect plrow 17

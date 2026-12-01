@@ -297,7 +297,8 @@ the whole width and its white keys 1 to n set them. The page shows one bar of ev
 (BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
 roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
-**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. The **white keys** put
+**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. **SEL + ALGORITHM**
+changes the break (as on SEQ). The **white keys** put
 the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
 
 | Knob | K, S, H, L | FX | MIX |

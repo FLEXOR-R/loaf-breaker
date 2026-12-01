@@ -484,6 +484,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   at y 65, above every row's outline, PRESET left out and NEXT as > when it would not fit; lanes 21 rows from y 79, then
   MIX with VARY, GAPS and on the FX row PUT and its effect), the foot its cards alone, no black keys' row: 34 rows at
   206, cv_oy -14 (FLEXOR: the cards down to the screen's bottom, 207..239); main.c redraws wave, blocks and foot when PL_PAGE changes.
+  SEL + ALGORITHM the break there (1 Dec 2026, FLEXOR; main.c sel_bt_page leaves PL_PAGE out: no BREAK TIME).
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

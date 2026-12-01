@@ -189,9 +189,11 @@ static uint32_t rain_frame(uint32_t now)
     return m;
 }
 static uint32_t blk_draws;               /* (0.9.86: the page's strip drawn: the simulator's checks) */
-static int sel_bt_page(void)             /* (0.9.26, FLEXOR: the pages where SEL + ALGORITHM is BREAK TIME) */
+static int sel_bt_page(void)             /* (0.9.26, FLEXOR: the pages where SEL + ALGORITHM is BREAK TIME; not BRK SEQ,
+                                          * where ALGORITHM is the row: SEL + ALGORITHM the break there, 1 Dec 2026,
+                                          * FLEXOR, as on SEQ) */
 {
-    return HOME_PG(ui.page) || ui.page == PG_MIX || (ui.page == PG_OVL && ui.opage) ||
+    return (HOME_PG(ui.page) && !PL_PAGE) || ui.page == PG_MIX || (ui.page == PG_OVL && ui.opage) ||
            (ui.page == PG_TRACK && ui.tpage) || (ui.page == PG_GLOBAL && ui.gpage == GP_BREAK);
 }
 static void kfx_open(int on)             /* to KICK FX (on), or the FX page back on the chain */
