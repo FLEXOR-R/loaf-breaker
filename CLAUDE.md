@@ -756,7 +756,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   begin as the eight in order, round (0.9.33, FLEXOR: KICK 7 TERROR, KICK 8 SPINE; 0.9.39: the eleven, `KMEM_ORD`; `kmem_extra` / `kmem_extras` their rest and
   their PRESET stored, on a new FM-1, RESET ALL, ALL KICKS; a saved memory never changed: a PRESET never stored is read as
   the first six, round, `KICK_PRESETS_MEM`). Kick listening pages: the host's
-  `kset NAME VALUE` (ui/main.c) sets a kick exactly as its knobs show it.
+  `kset NAME VALUE` (ui/main.c) sets a kick exactly as its knobs show it (`kset sw.dst|sw.drv|sw.peq|sw.xsb 1|0` the
+  black keys' switches, 2 Dec 2026). After a `restore` the simulator stays muted until PLAY (app_panic's `muted`): tap
+  PLAY twice before recording.
 - FLEXOR's kicks as he plays them (2 Dec 2026, his backup of the FM-1 he plays daily, read in the simulator: `restore
   FILE`, then the host's `kdump FILE` a kick at a time; FLEXOR: "le kick 12 est parfait, en live j'active progressivement
   et dans des ordres différents le drive, la distortion, le pre eq et le xsub split et il sonne bien à tous les niveaux,
