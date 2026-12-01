@@ -587,7 +587,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   leaves 0 stays the page's (main.c draw_foot's pad branch and enc_one's pad_knob_turn only for a named knob; drumkill
   K3 DRUM FLT with KSN held). Their cards framed (1 Dec 2026, FLEXOR: "ok pour le cadre", of four mock-ups): main.c `fc_ctx` (1 a
   key held, black or white but BEGINNER's blank, 2 SEL, 3 REC) set in draw_foot's loop, foot_card a 1 px frame in the
-  skin's C_WHITE / C_AMB / C_HI; the page's cards none.
+  skin's C_WHITE / C_AMB / C_HI; the page's cards none. Not framed when the context's knob is the page's own in that place (2 Dec 2026, FLEXOR: "si ça
+  fait doublon superposé ... pour l'utilisateur il n'a pas bougé. Fais ça pour tous les cas de figure similaire"):
+  main.c `page_sk` (HOME's four as SK_*: GATE, BRK FLT, DRUM FLT, home_k4()) against SEL + K's / REC + K's function or a
+  held key's (`pad_sk`: the rolls' BRK FLT, DRUM FLT only, a roll's DECAY is not the SUB's); probe fctx (the cards framed),
+  scenario rollview. HOME's K2 named BRK FLT (FILTER until then).
 - REC MODE, REC as a second SEL (27 Nov 2026, 0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la
   touche REC qui fonctionnera comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique
   ... rec + K1 jusqu'à K4 avec une page d'assignation ... les onglets relatifs à rec dans Arp s'afficheront seulement si

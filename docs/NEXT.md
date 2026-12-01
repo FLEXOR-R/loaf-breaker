@@ -7,3 +7,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   or hat of the break, often all from its first bar), FOLLOW the ones where the break itself is (bar 2 plays bar 2's),
   CYCLE each hit the next one through the whole break, RANDOM any of them (the same every loop). Each pattern its own,
   one for all the presets and schemes. MIX's CLEAR is now K4 turned five times left (COPY five times right).
+- HOME's K2 is named **BRK FLT** (it was FILTER), as on the rolls. A card a held key, SEL or REC brings is no longer
+  framed when it is the page's own setting in the same place (a roll on HOME: BRK FLT and DRUM FLT stay plain).

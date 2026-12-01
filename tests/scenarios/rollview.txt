@@ -11,6 +11,9 @@ key b0 down
 wait 300
 expect shown 0
 shot rollview_roll.png
+# (2 Dec 2026, FLEXOR: "si ça fait doublon superposé ... pas besoin de considérer visuellement le drum filter comme un
+# paramètre de contexte"): on HOME a roll's K2 BRK FLT and K3 DRUM FLT are HOME's own: not framed; K1 RATE, K4 DECAY are
+expect fctx 9
 key b0 up
 wait 200
 tap GLO
