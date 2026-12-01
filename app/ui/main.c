@@ -4833,6 +4833,40 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("  kick SUB decay %d ms\n", (int)(kick_decay_ms(KL_SUB, lo) + 0.5f));
         return 1;
     }
+    if (!strcmp(cmd, "kdump")) {         /* kdump FILE: the kick selected, every part of the KICK menu, each knob's name and
+                                          * value as the screen shows them (2 Dec 2026: FLEXOR's backup read, his kicks
+                                          * described); appended to FILE */
+        FILE *f = fopen(a, "a");
+        uint32_t p;
+        if (!f)
+            return 1;
+        fprintf(f, "== KICK %u (preset %u) DST %s DRV %s SUB FX %s XSB %s PEQ %s\n", set.kslot % KICK_MEMS + 1u,
+                (unsigned)kpre_mem(set.kslot), terror_off ? "OFF" : "on", drive_off ? "OFF" : "on",
+                subfx_off ? "OFF" : "on", kpx_at(set.kslot)->xoff & 1u ? "MUTED" : "on",
+                kpx_at(set.kslot)->xoff & 2u ? "FLAT" : "on");
+        if (kpx_at(set.kslot)->xo)
+            fprintf(f, "   X FREQ kept: %u HZ\n", 40u + 5u * (kpx_at(set.kslot)->xo - 1u));
+        for (p = 0; p < KPARTS; p++) {
+            ed_ctx_t c;
+            uint8_t o[32];
+            int i;
+            if (!ed_enter(&c, 0u, p)) {
+                ed_leave(&c);
+                continue;
+            }
+            fprintf(f, "part %2u page %u:", p, ui.page == PG_KICK ? (unsigned)ui.kpage : 100u + ui.page);
+            for (i = 0; i < 4; i++) {
+                memset(o, 0, sizeof o);
+                ed_knob(0u, i, o);
+                if (o[0])
+                    fprintf(f, "  %.12s=%.16s", (const char *)o, (const char *)o + 12);
+            }
+            fprintf(f, "\n");
+            ed_leave(&c);
+        }
+        fclose(f);
+        return 1;
+    }
     if (!strcmp(cmd, "kset")) {          /* kset NAME VALUE: one of the kick's settings exactly as its knob shows it (the
                                           * listening pages of kicks FLEXOR makes presets from): disto, disto2 0..100;
                                           * dtype 0..8 (FOLD ..); drive, grit, punch, click, sub (levels) %; subdrv %

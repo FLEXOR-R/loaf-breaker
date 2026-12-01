@@ -757,6 +757,18 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   their PRESET stored, on a new FM-1, RESET ALL, ALL KICKS; a saved memory never changed: a PRESET never stored is read as
   the first six, round, `KICK_PRESETS_MEM`). Kick listening pages: the host's
   `kset NAME VALUE` (ui/main.c) sets a kick exactly as its knobs show it.
+- FLEXOR's kicks as he plays them (2 Dec 2026, his backup of the FM-1 he plays daily, read in the simulator: `restore
+  FILE`, then the host's `kdump FILE` a kick at a time; FLEXOR: "le kick 12 est parfait, en live j'active progressivement
+  et dans des ordres différents le drive, la distortion, le pre eq et le xsub split et il sonne bien à tous les niveaux,
+  il faut que tu te serves de ça ... souvent les kicks dans les tests d'écoute sont complètement à côté de la plaque"):
+  his reference is a TERROR-based kick with everything moderate so that DRV, DST, PEQ and XSB stack in any order: a 42 Hz
+  SUB with a long CLEAN tail (~1.3 s, SUB layer DRIVE 50 %), PUNCH ~93 Hz short, no GRIT layer, a short CLICK; DRIVE
+  (INTENSITY) low (~25 %), DISTO ~16 %, SCREAM ~12 %, D+ TYPE RECT with its DRIVE at the bottom and FIZZ below 0; a
+  pitch DROP of ~20 over ~170 ms; the PRE EQ a wide low boost (+6 dB, Q 0.2) and a narrow resonant mid (+5 dB at ~340 Hz,
+  Q 8) into the distortion; the SUB SPLIT at 40 Hz, clean; the KICK EQ lifting low, mid ~1.7 kHz and high a few dB. His
+  other worked kicks share the PRE EQ's resonant mid (340-400 Hz) and an XSUB at 40-50 Hz. He plays at 230 BPM with BREAK
+  TIME HALF, his BUILD KICK a short, dry copy of it (DST and DRV off) and AFTER DROP KICK the long one. Listening pages:
+  start from such a kick (moderate, toggles off, then each and all on) rather than a built-in pushed hard.
 - Built-in kicks remade (14 Nov 2026, 0.9.39, FLEXOR, by ear on https://claude.ai/artifact/GrjudTKC9s5nDRimcGXYEx, store `choix`;
   PRD A-54k): K1's round `KICK_PRESET_ORD` 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM, INDUSTRIAL, TERROR, SPINE, GABBER,
   MILLENNIUM, DOOMCORE; DISTORTO out of it (table index 5 kept, `KICK_PRESET_DISTORTO`: a kick saved from it keeps its name);
