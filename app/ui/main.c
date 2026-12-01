@@ -3009,22 +3009,23 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
     const felucca_font_t *vf = vw > 50 ? &FONT_T : &FONT_XS;
     vw = text_w(vf, v);
-    cv_rect(x, 15, 56, 33, fr);
-    cv_rect(x + t, 25, 56 - 2 * t, 23 - t, C_BLACK);
+    cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
+                                          * value's ink (FONT_XS 9 rows 3 under its y) centred above the fader) */
+    cv_rect(x + t, 26, 56 - 2 * t, 22 - t, C_BLACK);
     if (name[0])
         cv_text(x + (56 - text_w(&FONT_T, name)) / 2, 15, &FONT_T, name,
                 fc_ctx ? C_BLACK : ncol == C_GRAY ? C_WHITE : ncol);
     if (v[0])
-        cv_text(x + (56 - vw) / 2, 27, vf, v, C_WHITE);
+        cv_text(x + (56 - vw) / 2, vf == &FONT_XS ? 26 : 28, vf, v, C_WHITE);
     if (norm >= 0.0f) {
         int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
         uint16_t on = fc_ctx ? cc : C_HI;
-        cv_rect(x + 5, 43, 46, 2, C_BLOCK);
+        cv_rect(x + 5, 42, 46, 2, C_BLOCK);
         if (bip) {                       /* (both ways: from the middle, its notch) */
-            cv_rect(x + 5 + (w < 23 ? w : 23), 43, w < 23 ? 23 - w : w - 23, 2, on);
-            cv_rect(x + 27, 42, 2, 4, C_GRAY);
+            cv_rect(x + 5 + (w < 23 ? w : 23), 42, w < 23 ? 23 - w : w - 23, 2, on);
+            cv_rect(x + 27, 41, 2, 4, C_GRAY);
         } else
-            cv_rect(x + 5, 43, w, 2, on);
+            cv_rect(x + 5, 42, w, 2, on);
     }
 }
 static void draw_foot(const brk_status_t *st)

@@ -1724,7 +1724,7 @@ static void kick_cards(void)             /* the part's four knobs: its name, its
         if (n[0] && ui.kpage == KP_STYLE) {   /* (LOAF BREAKER: STYLE: the function's value too, by its knob's name, in
                                           * the band; too long for both, the value alone) */
             selk_value(selk_fn(i), 0, t);
-            cv_rect(x + 1, 0, 54, 12, C_LINE);
+            cv_rect(x + 1, 0, 54, 15, C_LINE);
             if (text_w(&FONT_XS, t) <= 34)
                 cv_text(x + 3, 0, &FONT_XS, n, C_GRAY);
             cv_text(x + 53 - text_w(&FONT_XS, t), 0, &FONT_XS, t, C_WHITE);

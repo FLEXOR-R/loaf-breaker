@@ -769,15 +769,18 @@ static void big_card(int32_t x, int32_t h, const char *name, const char *val, fl
                                           * centred, the bar at the foot) */
 {
     const felucca_font_t *vf;
-    cv_rect(x, 0, 56, h, C_LINE);
-    cv_rect(x + 1, 12, 54, h - 13, C_BLACK);
+    cv_rect(x, 0, 56, h, C_LINE);        /* (the band 15 rows, the name's 9 rows of ink 3 from its top: centred; the
+                                          * value's ink centred between the band and the bar: FONT_B's 11 rows 2 under
+                                          * its y, FONT_XS's 9 rows 3 under) */
+    cv_rect(x + 1, 15, 54, h - 16, C_BLACK);
     if (!name[0])
         return;
     cv_text(x + (56 - text_w(&FONT_XS, name)) / 2, 0, &FONT_XS, name, C_WHITE);
-    vf = text_w(&FONT_B, val) <= 50 ? &FONT_B : &FONT_XS;
-    cv_text(x + (56 - text_w(vf, val)) / 2, vf == &FONT_B ? 15 : 20, vf, val, C_WHITE);
-    cv_rect(x + 5, h - 8, 46, 3, C_BLOCK);
-    cv_rect(x + 5, h - 8, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, C_HI);
+    vf = text_w(&FONT_B, val) <= 48 ? &FONT_B : &FONT_XS;
+    cv_text(x + (56 - text_w(vf, val)) / 2, vf == &FONT_B ? 15 + (h - 7 - 15 - 11) / 2 - 2 : 15 + (h - 7 - 15 - 9) / 2 - 3,
+            vf, val, C_WHITE);
+    cv_rect(x + 5, h - 7, 46, 3, C_BLOCK);
+    cv_rect(x + 5, h - 7, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, C_HI);
 }
 static int32_t cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
