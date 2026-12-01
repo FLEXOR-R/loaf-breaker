@@ -479,6 +479,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   ... ajusté pour faire toute la longueur de l'écran"): the LENGTH code 0 16, 1 32, 2 64 (as saved), 0x80 | n (app.c
   `pl_steps` / `pl_code`); the engine's brk_poly takes the steps (bits 0-6, 0: 16) | RATE << 8; K1 1 .. 15 16 32 64;
   a lane under 16 drawn across the width (poly_strip), its keys 1 .. n; the copy of the bars only from 16 up.
+  The page to see it all (1 Dec 2026, FLEXOR: "le but, c'est de tout voir"): common.c `PL_PAGE`; screen.c draw_wave 20
+  rows there (44..63), the grid 64..205 in three strips (draw_poly; lanes 19 rows from y 77, MIX, KEYS PUT), the foot as
+  SEQ's (cards alone, 34 rows at 206, no black keys' row); main.c redraws wave, blocks and foot when PL_PAGE changes.
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

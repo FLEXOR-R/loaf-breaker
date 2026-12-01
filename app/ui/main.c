@@ -2940,7 +2940,7 @@ static void draw_foot(const brk_status_t *st)
     }
     {                                    /* (0.9.86, FLEXOR: SEQ, no black keys' row: its cards alone, 34 rows from y 206,
                                           * the grid down to 205) */
-        int sq = ui.page == PG_SEQ;
+        int sq = ui.page == PG_SEQ || PL_PAGE;   /* (1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir") */
         cv_begin(240, sq ? 34u : 48u, C_BLACK);
         if (sq)
             cv_oy = -15;
@@ -3009,7 +3009,7 @@ static void draw_foot(const brk_status_t *st)
         }
     }
     cv_oy = 0;
-    cv_blit(0, ui.page == PG_SEQ ? 206u : 192u);
+    cv_blit(0, ui.page == PG_SEQ || PL_PAGE ? 206u : 192u);
 }
 
 void app_ui_init(void)
@@ -3518,6 +3518,12 @@ void app_frame(void)
                                          /* (and the KICK menu's picture, GLOBAL's top) */
             ui.redraw |= RG_WAVE;
         last_page = ui.page;
+    }
+    {                                    /* (1 Dec 2026: BRK SEQ's short wave, its grid and its foot in or out: all again) */
+        static uint8_t last_pl;
+        if ((uint8_t)PL_PAGE != last_pl)
+            ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
+        last_pl = (uint8_t)PL_PAGE;
     }
     {                                    /* LOAF BREAKER: the screen's rows known (rows_send) forgotten on a whole redraw
                                           * and every 2 s, whatever else drew on it then shown right again */
