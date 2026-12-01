@@ -172,6 +172,14 @@ expect dmute 1
 turn K1 -1 10
 wait 100
 shot drumkill_latch.png
+# (1 Dec 2026, FLEXOR: "plutôt que mettre une case vide") K3, empty on KSN, stays the page's: HOME's DRUM FLT
+expect kick_dj 0
+turn K3 3 10
+wait 100
+expect kick_dj >0
+turn K3 -3 10
+wait 100
+expect kick_dj 0
 key b1 up
 wait 100
 expect dmute 0

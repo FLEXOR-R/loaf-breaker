@@ -1182,7 +1182,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             key_knob_turn(key_tuned(), k - EN_K1, d);
         else
             easy_no();               /* (0.229: said) */
-    } else if (ui.pad_focus >= 0)    /* a pad held: K1-K4 tune it (LOAF BREAKER, 0.232: BEGINNER too) */
+    } else if (ui.pad_focus >= 0 && pad_knob_name(ui.pad_focus, k - EN_K1))   /* a pad held: K1-K4 tune it (LOAF
+                                      * BREAKER, 0.232: BEGINNER too); (1 Dec 2026, FLEXOR: "plutôt que mettre une case
+                                      * vide") a knob it leaves empty stays the page's, below */
         pad_knob_turn(ui.pad_focus, k - EN_K1, d);
     else
         knob_turn(k, d);
@@ -3013,12 +3015,12 @@ static void draw_foot(const brk_status_t *st)
             foot_card(i, i ? "MUTES" : "LATCH", C_HI, i ? KIL_NAME[kil_what()] : set.half_mt_off & 4u ? "ON" : "OFF", -1.0f, 0);
             continue;
         }
-        if (ui.shown >= 0) {             /* a pad held: its own settings */
+        if (ui.shown >= 0 && pad_knob_name(ui.shown, (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
+                                          * a knob it leaves empty shows the page's, below, as it turns) */
             name = pad_knob_name(ui.shown, (int)i);
             t[0] = 0;
-            if (name)
-                pad_knob_value(ui.shown, (int)i, t);
-            foot_card(i, name ? name : "", C_HI, t, -1.0f, 0);
+            pad_knob_value(ui.shown, (int)i, t);
+            foot_card(i, name, C_HI, t, -1.0f, 0);
             continue;
         }
         if (!trk_knob_ok((int)i) || !glo_knob_ok((int)i)) {   /* (LOAF BREAKER: BEGINNER, a knob it leaves out: blank) */
