@@ -11,6 +11,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **POLY is now BRK SEQ** (the tab, the header and the screen's words), right after SPLIT on HOME (PERFORM GEN SPLIT BRK
   SEQ CHAOS CHAOS+ SHRED); its black key PLY now **BSQ**.
 - **BRK SEQ lanes from 1 to 15 steps** too (then 16, 32, 64): under 16, the steps fill the screen's width.
-- **BRK SEQ shows everything**: a shorter waveform above, no black keys' row, the knob cards smaller: every row, MIX
-  and the FX row's effect fit on the screen.
+- **BRK SEQ shows everything**: a shorter waveform above, no black keys' row, the knob cards down to the screen's
+  bottom, taller rows: every row, MIX and the FX row's effect fit on the screen, the pattern's line never hidden.
 - **BRK SEQ: SEL + ALGORITHM changes the break** (ALGORITHM alone picks the row), as on SEQ.
