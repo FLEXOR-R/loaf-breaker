@@ -471,6 +471,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
   Named BRK SEQ on the screen and in the docs (1 Dec 2026, FLEXOR: "Appelle l'onglet poly BRK SEQ"; the code keeps poly /
   pl_*), its black key BSQ (BKF_PLY; SCH the same).
+  Right after SPLIT (1 Dec 2026, FLEXOR: "Mets l'onglet BRK SEQ juste après SPLIT"): HOME's tabs PERFORM GEN SPLIT BRK
+  SEQ CHAOS CHAOS+ SHRED; main.c `home_pos` / `home_go` / `home_next` (HOME's and the VST's SELECT round, BEGINNER
+  without SPLIT, the TUTORIAL the first three), ui.chpg unchanged (3 BRK SEQ). The HOME counts in scenarios chaos,
+  chaosplus, chskey, backup, brkcore, poly.
 - PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
   qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
   cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4

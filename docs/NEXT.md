@@ -8,4 +8,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   1/64, RISE, RUSH, DIVE, octave down / up, CUT, REST, STOP), K2 picking the one the keys put. The page shows one bar of
   every row at a time, ALGORITHM going bar by bar.
 - **SCH** black key: now BRK SEQ off / on, as BSQ (gone from the list, a key set to it keeps working).
-- **POLY is now BRK SEQ** (the tab, the header and the screen's words), its black key PLY now **BSQ**.
+- **POLY is now BRK SEQ** (the tab, the header and the screen's words), right after SPLIT on HOME (PERFORM GEN SPLIT BRK
+  SEQ CHAOS CHAOS+ SHRED); its black key PLY now **BSQ**.

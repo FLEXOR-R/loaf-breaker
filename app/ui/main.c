@@ -782,6 +782,29 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
 static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turned on the FM-1 itself, as its CONTROLLER:
                                           * lbcore's lb_turn_hw) */
 #endif
+/* HOME's tabs in order (1 Dec 2026, FLEXOR: "Mets l'onglet BRK SEQ juste après SPLIT"): 0 PERFORM, 1 GENERATOR, 2 SPLIT
+ * (EXPERT), 3 BRK SEQ (PG_CHAOS, ui.chpg 3), 4 CHAOS, 5 CHAOS+, 6 SHRED (chpg 0..2); HOME and SELECT (the VST) go round
+ * them, BEGINNER without SPLIT, the TUTORIAL PERFORM, GENERATOR and SPLIT only */
+static uint32_t home_pos(void)
+{
+    return ui.page == PG_HOME ? 0u : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u : ui.chpg % 4u == 3u ? 3u :
+           4u + ui.chpg % 4u;
+}
+static void home_go(uint32_t p)
+{
+    ui.page = (uint8_t)(p == 0u ? PG_HOME : p == 1u ? PG_GEN : p == 2u ? PG_SPLIT : PG_CHAOS);
+    ui.chpg = (uint8_t)(p == 3u ? 3u : p >= 4u ? p - 4u : 0u);
+}
+static uint32_t home_next(uint32_t p, int32_t d)
+{
+    uint32_t k;
+    for (k = 0; k < 7u; k++) {
+        p = (p + (d > 0 ? 1u : 6u)) % 7u;
+        if (!(set.novice && p == 2u) && !(tut_on() && p >= 3u))
+            break;
+    }
+    return p;
+}
 static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (input's: SELECT, ALGORITHM, PRESETS a
                                           * detent at a time, 0.9.83) */
 {
@@ -965,23 +988,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     if (k == EN_SELECT && HOME_PG(ui.page)) {   /* (the VST, 24 Nov 2026, FLEXOR: "certaines commandes ... montent
                                       * le BPM": its tabs and arrows turn SELECT; HOME's tabs then, never the tempo,
                                       * which has its own control in the VST's header: lb_tempo) */
-        static const uint8_t HP[7] = { PG_HOME, PG_GEN, PG_SPLIT, PG_CHAOS, PG_CHAOS, PG_CHAOS, PG_CHAOS };   /* (0.9.95:
-                                          * CHAOS, CHAOS+; 29 Nov 2026 BRKCORE; 30 Nov 2026 POLY) */
-        uint32_t i, n = 7u, at = 0u;
-        for (i = 0; i < 7u; i++)
-            if (HP[i] == ui.page) {
-                at = i + (ui.page == PG_CHAOS ? ui.chpg % 4u : 0u);
-                break;
-            }
-        if (set.novice)              /* (BEGINNER: no SPLIT, as the tabs drawn) */
-            at = at >= 3u ? at - 1u : at, n = 6u;
-        at = (at + (d > 0 ? 1u : n - 1u)) % n;
-        if (set.novice && at >= 2u)
-            at++;
-        ui.page = HP[at];
-        ui.chpg = (uint8_t)(at >= 3u ? at - 3u : 0u);
-        if (tut_on() && ui.page == PG_CHAOS)
-            ui.page = PG_HOME;       /* (as HOME does while the TUTORIAL runs) */
+        home_go(home_next(home_pos(), d));   /* (HOME's tabs in their order, home_pos) */
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
         page_say();
         return;
@@ -1757,17 +1764,9 @@ static void input(void)
     }
     if (ui.home_hold && !(btn & 1u << B_HOME)) {
         ui.home_hold = 0u;
-        if (!ui.home_combo && HOME_PG(ui.page) && ui.page == PG_CHAOS && ui.chpg < 3u) {
-            ui.chpg++;                   /* (0.9.95: CHAOS, then CHAOS+, then (29 Nov 2026) BRKCORE, (30 Nov) POLY, then
-                                          * PERFORM) */
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-            page_say();
-        } else if (!ui.home_combo && HOME_PG(ui.page)) {
-            ui.chpg = 0u;
-            ui.page = ui.page == PG_HOME ? PG_GEN : ui.page == PG_GEN && !set.novice ? PG_SPLIT :
-                      (ui.page == PG_GEN || ui.page == PG_SPLIT) && !tut_on() ? PG_CHAOS : PG_HOME;   /* (0.9.75:
-                                          * CHAOS last; not while the TUTORIAL runs, its steps say PERFORM again) */   /* (0.9.56,
-                                          * FLEXOR: two tabs, SETTINGS in SYSTEM; 0.9.71, EXPERT: SPLIT third) */
+        if (!ui.home_combo && HOME_PG(ui.page)) {   /* (the next tab, home_next: PERFORM, GENERATOR, SPLIT (EXPERT), BRK
+                                          * SEQ, CHAOS, CHAOS+, SHRED, round; the TUTORIAL the first three) */
+            home_go(home_next(home_pos(), 1));
             ui.redraw |= RG_FOOT | RG_BLOCKS;
             page_say();
         }
@@ -2529,12 +2528,12 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (0.9.71
+        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "BRK SEQ", "CHAOS", "CHAOS+", "SHRED"};   /* (0.9.71
                                           * SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE, 30 Nov
                                           * POLY) */
-        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (the room) */
-        static const char *const HB[6] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};
-        int32_t at = ui.page == PG_HOME ? 0 : ui.page == PG_GEN ? 1 : ui.page == PG_SPLIT ? 2 : 3 + (int32_t)(ui.chpg % 4u);
+        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "BRK SEQ", "CHAOS", "CHAOS+", "SHRED"};   /* (the room) */
+        static const char *const HB[6] = {"PERFORM", "GENERATOR", "BRK SEQ", "CHAOS", "CHAOS+", "SHRED"};
+        int32_t at = (int32_t)home_pos();   /* (1 Dec 2026: BRK SEQ after SPLIT) */
         if (set.novice)
             tabs_row(x, HB, 0, 6u, at > 2 ? at - 1 : at);
         else

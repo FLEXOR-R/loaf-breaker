@@ -281,9 +281,48 @@ all. A black key set to **SPL** turns the split on and off (§4).
 
 ![HOME › SPLIT: AMEN10 in bar 1, UPDOWN in bar 2](img/screen-split.png "HOME: SPLIT")
 
+### BRK SEQ
+
+**HOME again after SPLIT (after GENERATOR in BEGINNER): BRK SEQ** (a TEST to try out), a sequencer of your break's own drums, with its own **sixteen
+patterns**, apart from SEQ's. Five lanes, each placed step by step as on SEQ:
+
+- **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
+- **L**, LOOP: the break's own slice at that 16th, as the loop plays it;
+- **FX**: an effect on what plays at that step: REVERSE, a ROLL (1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64),
+  RISE, RUSH, DIVE, OCT DOWN, OCT UP, CUT, REST (silence) or STOP (a tape stop down to the next hit). An effect on an
+  empty step plays on the loop's own slice.
+
+A lane is 16, 32 or 64 steps long, 32 to start (a whole break). The page shows one bar of every lane at a time
+(BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
+roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
+
+**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. The **white keys** put
+the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
+
+| Knob | K, S, H, L | FX | MIX |
+| --- | --- | --- | --- |
+| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
+| K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
+| K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
+
+**PRESETS** picks the BRK SEQ pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
+(AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
+SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
+edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
+comes. A scheme you had on in SHRED comes back as its BRK SEQ preset.
+
+When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on BRK SEQ
+too**, as on the pattern: with CHAOS's AMOUNT or ROLLS up, BRK SEQ's hits are swapped for others of their role, reversed,
+rolled, pitched or cut (EVOLVE, TARGET, WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 …
+13 16ths: a solid BRK SEQ pattern, varied live. The kick and the drums are not touched. A black key set to **BSQ** turns
+BRK SEQ off and on, its patterns kept (lit while BRK SEQ plays; a key you had set to SCH does the same); an edit on the page
+turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
+
 ### CHAOS
 
-**HOME › CHAOS** (HOME's last tab, in BEGINNER and EXPERT) scrambles the break **by role**, as CHOPPAH's MATHCORE
+**HOME › CHAOS** (after BRK SEQ, in BEGINNER and EXPERT) scrambles the break **by role**, as CHOPPAH's MATHCORE
 does. When a break loads, the FM-1 hears what each slice is (CHOPPAH's Slice Map: **K** kick, **S** snare, **H** hat,
 **P** perc, shown on the page under each slice). Then:
 
@@ -326,47 +365,8 @@ own kick, snare and hat slices (the Slice Map's). Its schemes are BRK SEQ's pres
 - **K2 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
   or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting.
 
-The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over BRK SEQ for its
+The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over BRK SEQ (above) for its
 bar.
-
-### BRK SEQ
-
-**HOME again after SHRED: BRK SEQ** (a TEST to try out), a sequencer of your break's own drums, with its own **sixteen
-patterns**, apart from SEQ's. Five lanes, each placed step by step as on SEQ:
-
-- **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
-- **L**, LOOP: the break's own slice at that 16th, as the loop plays it;
-- **FX**: an effect on what plays at that step: REVERSE, a ROLL (1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64),
-  RISE, RUSH, DIVE, OCT DOWN, OCT UP, CUT, REST (silence) or STOP (a tape stop down to the next hit). An effect on an
-  empty step plays on the loop's own slice.
-
-A lane is 16, 32 or 64 steps long, 32 to start (a whole break). The page shows one bar of every lane at a time
-(BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
-roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
-
-**ALGORITHM** picks the row bar by bar: K, S, H, L, FX of bar 1, then of bar 2 ..., then **MIX**. The **white keys** put
-the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
-
-| Knob | K, S, H, L | FX | MIX |
-| --- | --- | --- | --- |
-| K1 | LENGTH: 16, 32, 64 (longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
-| K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
-| K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
-| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
-
-**PRESETS** picks the BRK SEQ pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
-HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
-(AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
-SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
-edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
-comes. A scheme you had on in SHRED comes back as its BRK SEQ preset.
-
-When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on BRK SEQ
-too**, as on the pattern: with CHAOS's AMOUNT or ROLLS up, BRK SEQ's hits are swapped for others of their role, reversed,
-rolled, pitched or cut (EVOLVE, TARGET, WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 …
-13 16ths: a solid BRK SEQ pattern, varied live. The kick and the drums are not touched. A black key set to **BSQ** turns
-BRK SEQ off and on, its patterns kept (lit while BRK SEQ plays; a key you had set to SCH does the same); an edit on the page
-turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
 
 ### Backup and restore
 
@@ -378,7 +378,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 ### Where things are
 
 - **HOME** (LIVE): playing, the main page. PERFORM and GENERATOR (HOME again: the next tab) both show the CDJ
-  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and **BRK SEQ**. **SEL + PRESETS** there changes the kick (KICK
+  waveform (below); in EXPERT a third tab, **SPLIT**; then **BRK SEQ**, **CHAOS**, **CHAOS+** and **SHRED**. **SEL + PRESETS** there changes the kick (KICK
   1–20). The waveform's settings are on **SYSTEM › DISPLAY** (§7). SELECT stays the tempo.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).

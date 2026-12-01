@@ -9,13 +9,7 @@ tap HOME
 wait 150
 tap HOME
 wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+tap HOME   # (1 Dec 2026: BRK SEQ after SPLIT)
 wait 300
 expect page 13
 expect chpg 3
@@ -92,12 +86,6 @@ wait 100
 expect ploff 0
 tap PLAY
 wait 1500
-tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 300
 tap HOME
 wait 300
 tap HOME
