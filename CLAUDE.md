@@ -554,7 +554,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `drum_mute` (RAM only, never saved: all on at a start; a bit a drum, 1u << PV_SNARE / PV_HAT / PV_CLAP, common.c
   `KDR_BIT`, `KDR_ALL`), the render's hits filtered before perc_render (the sequencer's, MIDI's, KCK..CLP's); KDR any
   on: all off, else all on; lit while off. CUSTOM / SEL BLACK / REC; probe dmute; scenario drumkill; the scenarios
-  turning K3 left of R8 four more.
+  turning K3 left of R8 four more. Held, K1 LATCH (1 Dec 2026, FLEXOR: "un latch contextuel"): OFF the drum off only while
+  held (set2.ch[4] bits 2-5 LATCH OFF, KDR KSN KHH KCP; common.c `KDR_LAT_OFF`; main.c ui.pad_focus, kup clears it).
 - REC MODE, REC as a second SEL (27 Nov 2026, 0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la
   touche REC qui fonctionnera comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique
   ... rec + K1 jusqu'à K4 avec une page d'assignation ... les onglets relatifs à rec dans Arp s'afficheront seulement si

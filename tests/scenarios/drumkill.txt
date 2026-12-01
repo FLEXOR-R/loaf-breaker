@@ -165,3 +165,38 @@ wait 60
 key b0 up
 wait 100
 expect dmute 0
+# (1 Dec 2026, FLEXOR: "un latch contextuel") held, K1 LATCH: left OFF, the drum off only while held
+key b1 down
+wait 100
+expect dmute 1
+turn K1 -1 10
+wait 100
+shot drumkill_latch.png
+key b1 up
+wait 100
+expect dmute 0
+key b1 down
+wait 100
+expect dmute 1
+key b1 up
+wait 100
+expect dmute 0
+key b0 down
+wait 100
+turn K1 -1 10
+wait 100
+key b0 up
+wait 100
+expect dmute 0
+key b0 down
+wait 100
+expect dmute 7
+key b0 up
+wait 100
+expect dmute 0
+# KHH still a switch (its own LATCH on)
+key b2 down
+wait 60
+key b2 up
+wait 100
+expect dmute 2

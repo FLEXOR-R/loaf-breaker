@@ -501,6 +501,8 @@ static uint32_t bkf_mask(uint32_t f)
 /* LOAF BREAKER (0.9.96): the KSN KHH KCP keys' drums in drum_mute (app.c), KDR all three */
 static const uint8_t KDR_BIT[3] = {1u << PV_SNARE, 1u << PV_HAT, 1u << PV_CLAP};
 #define KDR_ALL ((uint8_t)(1u << PV_SNARE | 1u << PV_HAT | 1u << PV_CLAP))
+#define KDR_LAT_OFF(n) (set2.ch[4] >> (2u + (n)) & 1u)   /* (1 Dec 2026: KDR KSN KHH KCP's K1 LATCH OFF, n 0..3:
+                                          * off while held) */
 
 static struct {
     uint32_t keys, btn;

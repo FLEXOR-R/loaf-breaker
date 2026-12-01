@@ -167,7 +167,8 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {0, 0, 0, 0},                        /* (0.9.86: XSB, a press each) */
     {0, 0, 0, 0},                        /* (0.9.86: MOT, a press each) */
     {0, 0, 0, 0},                        /* (0.9.93: PEQ, a press each) */
-    {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};   /* (0.9.96: KDR KSN KHH KCP, a press each) */   /* (KIL, X2: their LATCH, main.c; DST,
+    {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}};   /* (0.9.96: KDR KSN KHH KCP, a press
+                                          * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
 static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", "FREEZE", "HALF SPEED",
                                               "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "OVERLAY", "KICKS OFF",
@@ -461,6 +462,9 @@ static void pad_knob_value(int pad, int k, char *t)
     case BKF_X2: case BKF_X4: case BKF_TRI:   /* (K1 LATCH: half_mt_off bits 3-5 are LATCH OFF) */
         text_cat(t, set.half_mt_off & (8u << (pad - BKF_X2)) ? "OFF" : "ON");
         break;
+    case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP:   /* (1 Dec 2026: K1 LATCH) */
+        text_cat(t, KDR_LAT_OFF((uint32_t)pad - BKF_KDR) ? "OFF" : "ON");
+        break;
     case BKF_CHS:                        /* (0.9.95: K1 LATCH, K2 SEED) */
         if (k == 1)
             int_text(kx2.ch_tag == CH_TAG ? kx2.chaos[3] : 0, t);
@@ -628,6 +632,16 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         }
         set_dirty = 1u;
         ui.redraw |= RG_FOOT;
+        break;
+    case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP:   /* (1 Dec 2026, FLEXOR: "un latch contextuel": K1
+                                          * LATCH right on (a press off, the next back), left off (off while held);
+                                          * set2.ch[4] bits 2-5) */
+        if (k == 0) {
+            uint32_t b = 4u << ((uint32_t)pad - BKF_KDR);
+            set2.ch[4] = (uint8_t)(d > 0 ? set2.ch[4] & ~b : set2.ch[4] | b);
+            set_dirty = 1u;
+            ui.redraw |= RG_FOOT;
+        }
         break;
     case BKF_CHS:                        /* (0.9.95: K1 LATCH right on, left off (CHAOS while held); K2 SEED) */
         if (kx2.ch_tag != CH_TAG) {
