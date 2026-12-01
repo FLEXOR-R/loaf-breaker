@@ -226,7 +226,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `skxm[20][4]` each kick's (kx_put / kx_get), `hk4` HOME K4 as 1 + SK_* (home_k4 reads it first; kx2.rsv's still
   written for an older firmware), `ch[8]` CHAOS+. A new setting: append a field before `rsv` and shrink `rsv`. The
   VST's kick blobs (.lbkick) don't carry skx yet: they will need it once a knob code passes 31. Scenario homek4 (SAVE,
-  reboot).
+  reboot). A new save format (1 Dec 2026, FLEXOR: "on ne fait rien pour l'instant", the pros and cons weighed): none; klab + set2 is
+  3,008 of 3,840 B (832 left); when it nears full, a keyed object for the new settings only, nothing converted.
 - RISE's RETURN (27 Nov 2026, 0.9.95, FLEXOR: "un fondu paramétrable sur le retour, enlève le latch de rise et
   remplace le par un sweep dans l'autre sens"): set.ovl_sweep bits 4-6 (0 CUT: older saves; 1..4 1/4 BAR .. 2 BARS; 5 1/16, 6 1/8 since 1 Dec 2026, FLEXOR: "un cut possible plus
   bas, style 1/8 ou 1/16", turned in pads.c RET_ORD's order CUT 1/16 1/8 1/4 BAR ..;
