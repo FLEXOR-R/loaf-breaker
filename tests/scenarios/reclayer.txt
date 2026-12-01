@@ -44,6 +44,27 @@ shot reclayer_knob.png
 release REC
 wait 100
 expect terror 8
+# (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme") REC + ALGORITHM, on any page: BRK SEQ's pattern (stopped: at
+# once); the page's own ALGORITHM untouched (still HOME, PERFORM); its release no click (no lock)
+expect ppat 0
+expect page 0
+press REC
+wait 400
+turn ALGO 2 10
+wait 100
+release REC
+wait 300
+expect ppat 2
+expect page 0
+expect reclock 0
+press REC
+wait 400
+turn ALGO -2 10
+wait 100
+release REC
+wait 300
+expect ppat 0
+expect reclock 0
 # REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un kick"; SEL + K1-K4 each kick's own):
 # another kick, REC + K1 still DISTO
 press SEL

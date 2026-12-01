@@ -764,6 +764,9 @@ record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, 
   K1–K4 to give REC + that knob a function, ALGORITHM jumps a family. Left of the first one, **NONE**: that knob
   stays the page's own while REC is held.
 
+**REC + ALGORITHM** picks the BRK SEQ pattern from any page (P1-P16, then its presets and schemes, round; playing:
+at the bar's end), as BRK SEQ's PRESETS. REC + SELECT and REC + PRESETS do what they do without REC.
+
 REC + K1–K4 are the same for every kick. While REC is held or locked, the foot shows the REC + K1–K4 functions (the
 others the page's), the strip and the lights the black keys' REC functions. SAVE keeps them; RESET's SEL KEYS clears
 the REC layer too (REC MODE kept), RESET ALL all of it.

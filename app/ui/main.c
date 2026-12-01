@@ -860,6 +860,15 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             return;
         }
     }
+    if ((k == EN_SELECT || k == EN_ALGO || k == EN_PRESET) && rec_mod() && !(btn & 1u << B_SEL)) {
+        rm_combo = 1u;                   /* (1 Dec 2026: REC + SELECT / ALGORITHM / PRESETS a combo, its release no click) */
+        if (k == EN_ALGO) {              /* (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme") REC + ALGORITHM, on any
+                                          * page: BRK SEQ's pattern, P1-P16 then its presets, round, at the bar's end while
+                                          * playing (as BRK SEQ's PRESETS); SELECT and PRESETS as without REC, for now */
+            poly_preset_turn(d);
+            return;
+        }
+    }
     if (k >= EN_K1 && k <= EN_K4 && btn & 1u << B_SEL && !bk_knobs_held()) {   /* LOAF BREAKER: SEL + K1 DUCK, K2 TERROR 2, K3 COMP
                                       * (was LIMIT), K4 TERROR, on any page: its amount (its settings: ENV's KNOB) */
         selk_turn(selk_fn((uint32_t)(k - EN_K1)), 0, d);
