@@ -1201,12 +1201,7 @@ The functions a knob can have:
   fold's gain, apart from AMOUNT's mix), TYPE (FOLD the scream, CLIP squared off, CRUSH in steps, RECT rectified: an
   octave up, hollow and metallic, TUBE uneven: warm and fat, HALF one side alone, pushed: dirty and hollow, SINE
   folded round a sine: it sings as DRIVE goes up, WRAP past the edge back in from the other side: digital and harsh,
-  FUZZ all but a square: a thick buzz; then seven that move with the kick, a TEST: FILTER a resonant filter with the
-  drive inside, opening on the hit and closing with it: it sings, MORPH the fold on the hit then a soft clip along the
-  tail, PUNCH the drive following the kick's upper partials: hard on the click and the pitch's fall, light on the sub,
-  FEEDBACK the output back in a moment later: a metallic growl, GRIT a crackle and a hiss as loud as the kick, SLEW
-  edges turned into ramps: gritty and darker, STARVE a dying battery's fuzz: the tail breaking up into sputter),
-  SCREECH (a resonant band, ~500 Hz–5 kHz, the whistle; OFF to the left), TAIL
+  FUZZ all but a square: a thick buzz), SCREECH (a resonant band, ~500 Hz–5 kHz, the whistle; OFF to the left), TAIL
   (the distortion dying fast, or hanging on between kicks).
 - **DRIVE**: the kick's INTENSITY.
 - **DECAY**: the SUB's tail (HOME's K4 to start). TUNE is not a knob function: SYNTH +'s K4 has it.

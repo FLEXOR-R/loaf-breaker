@@ -2877,45 +2877,6 @@ static void test_terror_more(void)
           df[2], df[3], pk);
 }
 
-/* (2 Dec 2026, a TEST) D+ TYPE's seven from the Distortion Lab 2 (FILTER .. STARVE): each apart from FOLD, all bounded,
- * no NaN, FEEDBACK not ringing on after the kick */
-static void test_dtypes(void)
-{
-    kick_t k;
-    static float ref[60u * BLOCK];
-    float pk = 0.0f, dmin = 1e9f, tail = 0.0f;
-    uint32_t m, i, nan = 0u;
-    for (m = 0; m < 8u; m++) {
-        uint16_t at = 0u;
-        float df = 0.0f;
-        kick_preset(&k, 0u);
-        k.volume = 0.8f;
-        KICK_TERROR(&k) = 70u;
-        KICK_T_TYPE(&k) = (uint8_t)(m ? 8u + m : 0u);
-        kick_set(&k);
-        kick_init();
-        for (i = 0; i < 60u * BLOCK; i += BLOCK)
-            kick_render(kick_buf + i, BLOCK, &at, i == 0u ? 1u : 0u);
-        for (i = 0; i < 60u * BLOCK; i++) {
-            float v = kick_buf[i];
-            if (v != v)
-                nan++;
-            if (!m)
-                ref[i] = v;
-            else
-                df += fabsf(v - ref[i]);
-            if (fabsf(v) > pk)
-                pk = fabsf(v);
-            if (m == 4u && i >= 55u * BLOCK && fabsf(v) > tail)
-                tail = fabsf(v);
-        }
-        if (m && df / (float)(60u * BLOCK) < dmin)
-            dmin = df / (float)(60u * BLOCK);
-    }
-    CHECK(!nan && pk <= 1.2f && dmin > 0.002f && tail < 0.5f, "D+ TYPE FILTER..STARVE: the least apart from FOLD %.4f, "
-          "peak %.2f, %u NaN, FEEDBACK's tail %.3f", dmin, pk, nan, tail);
-}
-
 /* LOAF BREAKER: KICK FX: the kick's own slots on its buffer (in place), the chain's apart. A RING there moves the
  * kick; a REVERB there (not allowed) passes it on untouched; bypassed, untouched */
 static void test_kick_fx(void)
@@ -3430,7 +3391,6 @@ int main(int argc, char **argv)
     test_kick_notes();
     test_kick_fx();
     test_terror_more();
-    test_dtypes();
     test_kick_synth();
     test_kick_bass();
     test_gate();

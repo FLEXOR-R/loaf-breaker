@@ -4869,7 +4869,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
     if (!strcmp(cmd, "kset")) {          /* kset NAME VALUE: one of the kick's settings exactly as its knob shows it (the
                                           * listening pages of kicks FLEXOR makes presets from): disto, disto2 0..100;
-                                          * dtype 0..15 (FOLD ..); sw.dst, sw.drv, sw.xsb, sw.peq 1 heard / 0 off (the black keys' switches); drive, grit, punch, click, sub (levels) %; subdrv %
+                                          * dtype 0..8 (FOLD ..); sw.dst, sw.drv, sw.xsb, sw.peq 1 heard / 0 off (the black keys' switches); drive, grit, punch, click, sub (levels) %; subdrv %
                                           * (0: the SUB's effect off); tdrive (TAIL +'s DRIVE) 0..100; tmode 0 CLASSIC,
                                           * 1 CLEAN, 2 SPLIT, 3 DIRTY; tamt their setting 0..100; eqlow, eqmid, eqhigh
                                           * dB; drop, dshape, hold -50..50; dtime MS */
