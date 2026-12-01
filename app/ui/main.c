@@ -2903,29 +2903,26 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * fader sur l'avancée de certains paramètres quand c'est pertinent, et quand ça ne l'est pas, garder le carré sans la
  * barre"): each knob of the foot a card under the black keys' row, its name, its value, and a fader where the setting
  * has a travel (foot_norm, sk_norm >= 0; a list, a mode, a preset: none). The arc beside the value before */
-static uint8_t fc_tight;                 /* (BRK SEQ: the cards shorter, their words higher, black under them) */
 static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v, float norm, int bip)
 {
-    int32_t x = 2 + (int32_t)i * 60, d = fc_tight ? 2 : 0;   /* (1 Dec 2026, FLEXOR: "couper plutôt vers le bas": the
-                                          * name a little off the card's top, the value and the fader up, the card
-                                          * ending 6 rows above the screen's bottom) */
-    cv_rect(x, 15, 56, fc_tight ? 29 : 33, C_BLOCK);   /* (0.9.83, FLEXOR: a few pixels more, the value off its fader) */
+    int32_t x = 2 + (int32_t)i * 60;
+    cv_rect(x, 15, 56, 33, C_BLOCK);     /* (0.9.83, FLEXOR: a few pixels more, the value off its fader) */
     if (name[0])
-        cv_text(x + 3, 15 + d, &FONT_T, name, ncol);
+        cv_text(x + 3, 15, &FONT_T, name, ncol);
     if (v[0]) {
         if (text_w(&FONT_XS, v) > 51)    /* (a value wider than its card: the smaller letters, 0.238) */
-            cv_text(x + 1, 29 - d, &FONT_T, v, C_WHITE);
+            cv_text(x + 1, 29, &FONT_T, v, C_WHITE);
         else
-            cv_text(x + 3, 27 - d, &FONT_XS, v, C_WHITE);
+            cv_text(x + 3, 27, &FONT_XS, v, C_WHITE);
     }
     if (norm >= 0.0f) {
-        int32_t w = (int32_t)(50.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), fy = fc_tight ? 39 : 44;
-        cv_rect(x + 3, fy, 50, 2, C_BLACK);
+        int32_t w = (int32_t)(50.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
+        cv_rect(x + 3, 44, 50, 2, C_BLACK);
         if (bip) {                       /* (both ways: from the middle, its notch) */
-            cv_rect(x + 3 + (w < 25 ? w : 25), fy, w < 25 ? 25 - w : w - 25, 2, C_HI);
-            cv_rect(x + 27, fy - 1, 2, 4, C_GRAY);
+            cv_rect(x + 3 + (w < 25 ? w : 25), 44, w < 25 ? 25 - w : w - 25, 2, C_HI);
+            cv_rect(x + 27, 43, 2, 4, C_GRAY);
         } else
-            cv_rect(x + 3, fy, w, 2, C_HI);
+            cv_rect(x + 3, 44, w, 2, C_HI);
     }
 }
 static void draw_foot(const brk_status_t *st)
@@ -2944,10 +2941,10 @@ static void draw_foot(const brk_status_t *st)
     {                                    /* (0.9.86, FLEXOR: SEQ, no black keys' row: its cards alone, 34 rows from y 206,
                                           * the grid down to 205) */
         int sq = ui.page == PG_SEQ || PL_PAGE;   /* (1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir") */
-        fc_tight = (uint8_t)PL_PAGE;     /* (BRK SEQ: 40 rows from 200, the cards 201..229) */
-        cv_begin(240, PL_PAGE ? 40u : sq ? 34u : 48u, C_BLACK);
+        cv_begin(240, sq ? 34u : 48u, C_BLACK);
         if (PL_PAGE)
-            cv_oy = -14;
+            cv_oy = -14;                 /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
+                                          * a black row over them) */
         else if (sq)
             cv_oy = -15;
         else if (ed)
@@ -3015,8 +3012,7 @@ static void draw_foot(const brk_status_t *st)
         }
     }
     cv_oy = 0;
-    fc_tight = 0;
-    cv_blit(0, PL_PAGE ? 200u : ui.page == PG_SEQ ? 206u : 192u);
+    cv_blit(0, ui.page == PG_SEQ || PL_PAGE ? 206u : 192u);
 }
 
 void app_ui_init(void)

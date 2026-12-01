@@ -1255,7 +1255,7 @@ static const char *pl_fx_mark(uint32_t f)   /* (an FX step's letter on the page)
         return "C";
     return f & 0x80u ? "<" : "";
 }
-/* the page, y 64..199 in three strips (1 Dec 2026, FLEXOR: "le but, c'est de tout voir": the wave 44..63 above it, the
+/* the page, y 64..205 in three strips (1 Dec 2026, FLEXOR: "le but, c'est de tout voir": the wave 44..63 above it, the
  * cards alone under it, no black keys' row): a line (the pattern, ON / OFF, the next asked, the bar shown), then one bar of every
  * lane (K S H L FX, the bar the row the keys edit is in; a lane shorter: its own bar round, dim), 16 steps across, the
  * beats apart; the steps on in the lane's colour, the step playing white, the row the keys edit outlined; the FX row its
@@ -1268,7 +1268,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     const pl_pat_t *p = poly_now;
     const plx_t *x = polyx_now;
     uint32_t l, s, r = pl_row(), nb = 1u;
-    int32_t y0 = 76, h = 20, y;
+    int32_t y0 = 79, h = 21, y;
     char t[24];
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
@@ -1276,21 +1276,12 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         pl_dbar = (uint8_t)(r % 4u);
     pl_dbar = (uint8_t)(pl_dbar % nb);
     cv_oy = -top;
-    {                                    /* (the pattern or the preset, ON / OFF, the next asked, the bar) */
-        int32_t xx = 4;
-        if (pl_is_pre)
-            xx = cv_text(xx, 66, &FONT_XS, "PRESET", C_AMB) + 4;
-        pl_name(set2.pl_cur, t);
-        xx = cv_text(xx, 66, &FONT_XS, t, C_WHITE) + 6;
-        xx = cv_text(xx, 66, &FONT_XS, poly_off ? "OFF" : pl_empty(p, x) ? "EMPTY" : "ON", poly_off ? C_DIM : C_HI) + 6;
-        if (pl_next < PL_WHEEL) {
-            xx = cv_text(xx, 66, &FONT_XS, "NEXT", C_DIM) + 4;
-            pl_name(pl_next, t);
-            cv_text(xx, 66, &FONT_XS, t, C_AMB);
-        }
-    }
-    {                                    /* (BAR n/N) */
-        char u[8];
+    {                                    /* (the pattern or the preset, ON / OFF, the next asked, the bar: the whole line
+                                          * above the rows' outline, never under it; BAR n/N at the right, the words
+                                          * before it shortened until they fit: PRESET left out, NEXT as >) */
+        char u[8], nm[24], nx[24];
+        const char *st_ = poly_off ? "OFF" : pl_empty(p, x) ? "EMPTY" : "ON";
+        int32_t xx = 4, bx, need, pre = pl_is_pre, nxw = 0;
         t[0] = 0;
         text_cat(t, "BAR ");
         int_text(pl_dbar + 1u, u);
@@ -1298,8 +1289,26 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         text_cat(t, "/");
         int_text((int32_t)nb, u);
         text_cat(t, u);
+        bx = 237 - text_w(&FONT_XS, t);
+        cv_text(bx, 65, &FONT_XS, t, nb > 1u ? C_WHITE : C_DIM);
+        pl_name(set2.pl_cur, nm);
+        nx[0] = 0;
+        if (pl_next < PL_WHEEL)
+            pl_name(pl_next, nx);
+        need = text_w(&FONT_XS, nm) + 6 + text_w(&FONT_XS, st_) + 6;
+        if (nx[0])
+            nxw = text_w(&FONT_XS, nx) + text_w(&FONT_XS, "NEXT") + 4;
+        if (pre && xx + text_w(&FONT_XS, "PRESET") + 4 + need + nxw > bx - 4)
+            pre = 0;
+        if (pre)
+            xx = cv_text(xx, 65, &FONT_XS, "PRESET", C_AMB) + 4;
+        xx = cv_text(xx, 65, &FONT_XS, nm, C_WHITE) + 6;
+        xx = cv_text(xx, 65, &FONT_XS, st_, poly_off ? C_DIM : C_HI) + 6;
+        if (nx[0]) {
+            xx = cv_text(xx, 65, &FONT_XS, xx + nxw > bx - 4 ? ">" : "NEXT", C_DIM) + 4;
+            cv_text(xx, 65, &FONT_XS, nx, C_AMB);
+        }
     }
-    cv_text(200, 66, &FONT_XS, t, nb > 1u ? C_WHITE : C_DIM);
     for (l = 0; l < 5u; l++) {
         uint32_t b = pl_dbar % pl_bars(l);
         int own = b == pl_dbar, now = pl_step_now(st, l);
@@ -1345,8 +1354,8 @@ static void draw_poly(void)
     brk_status_t st;
     brk_status(&st);
     int32_t y;
-    for (y = 64; y < 200; y += 48) {     /* (64..111, 112..159, 160..199: the cards from 200) */
-        uint32_t n = y + 48 > 200 ? (uint32_t)(200 - y) : 48u;
+    for (y = 64; y < 206; y += 48) {     /* (64..111, 112..159, 160..205: the cards from 206) */
+        uint32_t n = y + 48 > 206 ? (uint32_t)(206 - y) : 48u;
         cv_begin(240, n, C_BLACK);
         poly_strip(&st, y);
         cv_blit(0, (uint32_t)y);
