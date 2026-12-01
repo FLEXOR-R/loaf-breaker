@@ -4869,14 +4869,20 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
     if (!strcmp(cmd, "kset")) {          /* kset NAME VALUE: one of the kick's settings exactly as its knob shows it (the
                                           * listening pages of kicks FLEXOR makes presets from): disto, disto2 0..100;
-                                          * dtype 0..8 (FOLD ..); drive, grit, punch, click, sub (levels) %; subdrv %
+                                          * dtype 0..15 (FOLD ..); sw.dst, sw.drv, sw.xsb, sw.peq 1 heard / 0 off (the black keys' switches); drive, grit, punch, click, sub (levels) %; subdrv %
                                           * (0: the SUB's effect off); tdrive (TAIL +'s DRIVE) 0..100; tmode 0 CLASSIC,
                                           * 1 CLEAN, 2 SPLIT, 3 DIRTY; tamt their setting 0..100; eqlow, eqmid, eqhigh
                                           * dB; drop, dshape, hold -50..50; dtime MS */
         kick_t *k = &set.kick;
         float v = strtof(b, 0);
         int32_t n = atoi(b);
-        if (!strcmp(a, "disto"))
+        if (!strcmp(a, "sw.dst") || !strcmp(a, "sw.drv"))   /* (the DST / DRV switches: 1 heard, 0 off; 2 Dec 2026) */
+            set.selk_hi = (uint8_t)((set.selk_hi & ~(a[3] == 's' ? 16u : 32u)) | (n ? 0u : a[3] == 's' ? 16u : 32u));
+        else if (!strcmp(a, "sw.xsb") || !strcmp(a, "sw.peq")) {   /* (XSB / PEQ: 1 heard, 0 off) */
+            kick_px_t *x = kpx_at(set.kslot);
+            uint8_t m = a[3] == 'x' ? 1u : 2u;
+            x->xoff = (uint8_t)((x->xoff & ~m) | (n ? 0u : m));
+        } else if (!strcmp(a, "disto"))
             KICK_TERROR(k) = (uint8_t)clamp(n, 0, 100);
         else if (!strcmp(a, "disto2"))
             KICK_TERROR2(k) = (uint8_t)clamp(n, 0, 100);

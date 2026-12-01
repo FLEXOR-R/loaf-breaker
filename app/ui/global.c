@@ -1410,22 +1410,43 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         }
     }
     y = y0 + 5 * h;
-    if (r == PL_MIX)
-        cv_rect(0, y - 1, 240, h + 1, C_LINE);
-    cv_text(3, y + (h - 7) / 2, &FONT_XS, "MIX", r == PL_MIX ? C_WHITE : C_DIM);
-    t[0] = 0;
-    text_cat(t, "VARY ");
-    int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t + 5);
-    text_cat(t, "%");
-    {                                    /* (VARY, GAPS, and on the FX row the effect its keys put, in one row) */
-        int32_t xx = cv_text(26, y + (h - 7) / 2, &FONT_XS, t, C_GRAY) + 8;
-        xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, p->gaps & 1u ? "GAPS BREAK" : "GAPS HOLD", C_GRAY) + 8;
-        if (r / 4u == PL_FXL && r < PL_MIX) {
-            xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, "PUT", C_DIM) + 4;
-            cv_text(xx, y + (h - 7) / 2, &FONT_XS, PL_FX_NAME[pl_fxsel % PL_FXN], C_AMB);
-        }        else {                           /* (2 Dec 2026: PICK, but on the FX row: its effect there) */
-            xx = cv_text(xx, y + (h - 7) / 2, &FONT_XS, "PICK", C_DIM) + 4;
-            cv_text(xx, y + (h - 7) / 2, &FONT_XS, PL_PICK_NAME[pl_pick()], pl_pick() ? C_AMB : C_GRAY);
+    {                                    /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
+                                          * séquenceur", not words noted round it: a band of its own under an amber rule,
+                                          * its three settings as framed cells, name and value) */
+        static const char *const GN[2] = {"HOLD", "BREAK"};
+        const char *cn[3], *cv[3];
+        uint16_t cc[3];
+        int sel = r == PL_MIX;
+        uint32_t i;
+        int32_t ty = y + (h - 7) / 2;
+        t[0] = 0;
+        int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t);
+        text_cat(t, "%");
+        cn[0] = "VARY";
+        cv[0] = t;
+        cc[0] = p->vary ? C_AMB : C_GRAY;
+        cn[1] = "GAPS";
+        cv[1] = GN[p->gaps & 1u];
+        cc[1] = p->gaps & 1u ? C_AMB : C_GRAY;
+        if (r / 4u == PL_FXL && r < PL_MIX) {   /* (on the FX row: the effect its keys put) */
+            cn[2] = "PUT";
+            cv[2] = PL_FX_NAME[pl_fxsel % PL_FXN];
+            cc[2] = C_AMB;
+        } else {
+            cn[2] = "PICK";
+            cv[2] = PL_PICK_NAME[pl_pick()];
+            cc[2] = pl_pick() ? C_AMB : C_GRAY;
+        }
+        cv_rect(0, y, 240, h, sel ? C_LINE : C_BLOCK);
+        cv_rect(0, y - 1, 240, 1, sel ? C_WHITE : C_AMB);
+        cv_text(3, ty, &FONT_XS, "MIX", sel ? C_WHITE : C_AMB);
+        for (i = 0; i < 3u; i++) {       /* (VARY's cell the narrowest, PICK / PUT's the widest: their words fit) */
+            static const uint8_t CX[3] = {22, 79, 151}, CW[3] = {55, 70, 87};
+            int32_t cx = CX[i], cw = CW[i], nw = text_w(&FONT_XS, cn[i]), vw = text_w(&FONT_XS, cv[i]);
+            cv_rect(cx, y + 2, cw, h - 4, C_BLACK);
+            if (nw + 4 + vw <= cw - 6)
+                cv_text(cx + 3, ty, &FONT_XS, cn[i], C_DIM);
+            cv_text(cx + cw - 3 - vw, ty, &FONT_XS, cv[i], sel ? C_WHITE : cc[i]);
         }
     }
     cv_oy = 0;
