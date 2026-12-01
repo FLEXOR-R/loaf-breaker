@@ -957,7 +957,7 @@ static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 6u};   /* (set2.bc[1] MOVE, 
  * COPY (five right: into the next pattern, which plays). PRESETS: BP1-BP16, the presets, SHRED's schemes, round (playing:
  * at the bar's end). set2.pl[16] / plx[16], pl_cur, pl_off (the PLY key) */
 static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "PICK", "CLR / CPY"},
-                                          {"LENGTH", "FX", "ROTATE", ""}};
+                                          {"LENGTH", "FX", "ROTATE", "LOAD"}};
 static const char *const PL_LANE[5] = {"KICK", "SNARE", "HAT", "LOOP", "FX"};
 static const char *const PL_PICK_NAME[BRK_PL_PICKS] = {"FIRST", "FOLLOW", "CYCLE", "RANDOM"};   /* (2 Dec 2026: MIX K3) */
 static const char *const PL_RATE_NAME[BRK_PL_RATES] = {"1/16", "1/8", "1/4", "1/16 X2", "1/16 X3", "1/16 X4", "1/8 X2",
@@ -1025,6 +1025,51 @@ static void pl_changed(void)             /* (an edit: heard at once, POLY on aga
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+/* (2 Dec 2026, FLEXOR: "sur le k4 de FX sur le brk seq, rajouter une option k4 pour assigner un preset au pattern sur
+ * lequel je me trouve (un scheme déjà existant mais à poser sur p1 jusqu'à p16) et ensuite le modifier"): the FX row's K4
+ * LOAD: on BP1-BP16, each detent a built-in preset or scheme written into the pattern (heard at once, to edit after);
+ * OWN at the left end puts back the pattern as it was before the first LOAD (kept in RAM while it stays the one picked);
+ * its PICK kept. A preset or scheme played itself: nothing (it is one already) */
+static uint8_t pl_ld_at = 0xFFu, pl_ld;  /* (the pattern the copy is of; 0 OWN, 1 + the preset loaded) */
+static pl_pat_t pl_ld_p;
+static plx_t pl_ld_x;
+static void pl_load_name(char *t)
+{
+    t[0] = 0;
+    if (pl_is_pre)
+        text_cat(t, "-");
+    else if (pl_ld_at != set2.pl_cur % PL_WHEEL || !pl_ld)
+        text_cat(t, "OWN");
+    else
+        pl_name(PL_PATS + pl_ld - 1u, t);
+}
+static void pl_load_turn(int32_t sg)
+{
+    uint32_t c = set2.pl_cur % PL_WHEEL, pk;
+    char t[16];
+    if (pl_is_pre) {
+        app_say("LOAD", "ON BP1-BP16");
+        return;
+    }
+    if (pl_ld_at != c) {                 /* (the first LOAD on this pattern: it, as it is, kept) */
+        pl_ld_p = set2.pl[c];
+        pl_ld_x = set2.plx[c];
+        pl_ld_at = (uint8_t)c;
+        pl_ld = 0u;
+    }
+    pl_ld = (uint8_t)clamp((int32_t)pl_ld + sg, 0, (int32_t)(PL_NPRE + PL_NSCH));
+    pk = pl_pick();
+    if (pl_ld) {
+        pl_pre_load(&set2.pl[c], &set2.plx[c], pl_ld - 1u);
+        pl_pick_put(pk);
+    } else {
+        set2.pl[c] = pl_ld_p;
+        set2.plx[c] = pl_ld_x;
+    }
+    pl_load_name(t);
+    app_say(pl_ld ? "LOADED" : "BACK TO", t);
+    pl_changed();
+}
 static void poly_value(int i, char *t)
 {
     const pl_pat_t *p = poly_now;
@@ -1039,7 +1084,9 @@ static void poly_value(int i, char *t)
             int_text((int32_t)pl_hits(l), t);
         else if (i == 2)
             text_cat(t, "< >");
-        else if (l != PL_FXL)
+        else if (l == PL_FXL)
+            pl_load_name(t);
+        else
             text_cat(t, PL_RATE_NAME[*pl_ratep(l) % BRK_PL_RATES]);
         return;
     }
@@ -1097,6 +1144,9 @@ static void poly_turn(int i, int32_t d)
             else
                 pl_put(l, s, b[f >> 3] >> (f & 7u) & 1u);
         }
+    } else if (r < PL_MIX && l == PL_FXL && i == 3) {
+        pl_load_turn(sg);                /* (2 Dec 2026: the FX row's K4 LOAD) */
+        return;
     } else if (r < PL_MIX && l != PL_FXL)
         *pl_ratep(l) = (uint8_t)clamp((int32_t)(*pl_ratep(l) % BRK_PL_RATES) + sg, 0, BRK_PL_RATES - 1);
     else if (r < PL_MIX)

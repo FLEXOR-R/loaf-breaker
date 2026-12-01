@@ -201,3 +201,37 @@ release SEL
 wait 400
 expect brk 1
 expect plrow 17
+# (2 Dec 2026, FLEXOR: "sur le k4 de FX ... assigner un preset au pattern sur lequel je me trouve ... et ensuite le
+# modifier") the FX row's K4 LOAD on BP1: AMEN first (its kick 32 steps, 7 on), on to SHRED's AMEN CUT (64 steps), back
+# to OWN: BP1 as it was
+expect ppat 0
+expect plk 32004
+turn K4 1 60
+wait 200
+expect ppat 0
+expect plk 32007
+expect plh 32016
+shot poly_load.png
+turn K4 12 30
+wait 200
+expect pls 64024
+turn K4 -13 30
+wait 200
+expect plk 32004
+# AMEN again: BP1 is it now, to edit as any
+turn K4 1 60
+wait 200
+expect plk 32007
+# RESET › BREAK PATTERNS: BP1-BP16 blank
+tap GLO
+wait 100
+turn SELECT -1 10
+wait 200
+turn K4 15 10
+wait 100
+turn K2 5 10
+wait 200
+tap GLO
+wait 400
+expect plk 32000
+expect pls 32000

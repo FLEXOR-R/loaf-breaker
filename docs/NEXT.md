@@ -15,3 +15,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   starved fuzz that sputters.
 - **The drop's kick, first**: the drop's kick now takes over on the build's last beat (it was its last 16th, which the
   FM-1 could miss on a busy page), so the drop's first hit is never the build's kick.
+- **BRK SEQ's LOAD** (the FX row's K4): put a built-in preset or a SHRED scheme into the BP pattern you are on, then
+  edit it; OWN at the left end puts the pattern back as it was. And **RESET › BREAK PATTERNS** empties BP1-BP16.

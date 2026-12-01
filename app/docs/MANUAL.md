@@ -306,7 +306,7 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | K1 | LENGTH: 1 … 15, 16, 32, 64 (from 16 on, longer: the new bars start as a copy of the first) | LENGTH | VARY: 0 … 100 %: now and then a hat rolled, a snare ghost cut short, a kick before the bar |
 | K2 | HITS: the lane rewritten with that many steps spread evenly | the effect the keys put | GAPS: HOLD (between hits, the slice before rings on) or BREAK (the pattern's own break plays there) |
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | PICK: which of the break's hits a K, S or H step plays: FIRST (the break's first kick, snare or hat, as before), FOLLOW (the one of that role where the break itself is at that step: bar 2 plays bar 2's hits), CYCLE (each hit the next one of its role, through the whole break), RANDOM (any of them, the same every time from the pattern's start). Each pattern its own; one for all the presets and schemes |
-| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | CLEAR five detents left: the pattern blank (its lanes 32 steps; a preset: back as it comes). COPY five detents right: the pattern copied into the next one (a preset: into your first empty one), which then plays |
+| K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | LOAD: a built-in preset or SHRED scheme written into the BP pattern you are on, a detent each, heard at once and yours to edit; OWN, at the left end, puts the pattern back as it was before the first LOAD (on a preset itself: nothing) | CLEAR five detents left: the pattern blank (its lanes 32 steps; a preset: back as it comes). COPY five detents right: the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
 **PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
 HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
@@ -958,6 +958,8 @@ scrolls; each item says on the right what it puts back:
 - **WHITE LENGTH**: the break playing's white keys one slice each again, their PITCH, MODE and DECAY kept, the other
   breaks' keys untouched.
 - **SPLITS**: every break's split OFF, its break B and bars kept.
+- **BREAK PATTERNS**: BRK SEQ's BP1–BP16 empty again (32 steps, as new); its built-in presets and schemes are not
+  touched.
 - **SEL KEYS**: SEL + a black key its own again, and the REC layer cleared (REC MODE kept).
 - **TRACK**: this track: from its first item, every item's break SAME; its items kept.
 - **SCREEN**: the skin RED, the screen effects off, their settings at 50 %, WAVE ZOOM one bar, the LIGHTS as they came.

@@ -511,6 +511,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   (ch_hash of the pattern's 16th); app.c `pl_pick` / `pl_pick_put`: BP1-BP16 in pl_pat_t.gaps bits 1-2, the presets'
   one set2.plpk. MIX K4 CLEAR five detents left, COPY five right (K3 CLEAR until then). Probe plpick; scenario poly;
   engine test (FIRST one kick slice, the others both).
+  LOAD (2 Dec 2026, FLEXOR: "assigner un preset au pattern sur lequel je me trouve ... et ensuite le modifier"): the FX
+  row's K4 (PL_NAME[2][3]), global.c `pl_load_turn` / `pl_load_name`: BP1-BP16 only, each detent `pl_pre_load` of preset
+  or scheme pl_ld - 1 into set2.pl / plx (its PICK kept), 0 OWN the copy `pl_ld_p` / `pl_ld_x` taken at the first LOAD on
+  that pattern (`pl_ld_at`, RAM). RESET › BREAK PATTERNS (track.c RST_BPAT, after SPLITS): BP1-BP16 pl_blank. Scenario
+  poly.
 - ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
   même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
   `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
