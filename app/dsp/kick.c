@@ -17,6 +17,7 @@ const uint8_t KICK_PRESET_ORD[KICK_PRESETS_ON] = {0u, 8u, 1u, 2u, 3u, 4u, 6u, 7u
 static inline float soft(float x) { return x / (1.0f + brk_absf(x)); }
 
 /* one kick sounding, its layers' state (the screen's shape renders its own) */
+#define KICK_DFB 96u                     /* (FEEDBACK's line: 2.2 ms) */
 typedef struct {
     float ph[KICK_LAYERS], ph2, env[KICK_LAYERS], pe, pe2;
     float lp;                            /* CLICK: its noise's low-pass (what it keeps is above it) */
@@ -46,6 +47,11 @@ typedef struct {
     float pq[3][2], xl[4][2], xe;        /* (0.9.82) the PRE EQ's bells, the SUB SPLIT's two low-passes and two
                                           * high-passes, its fall */
     float xw;                            /* (0.9.92) the SUB SPLIT's weight now (-1: taken at the first sample) */
+    float d1, d2, dpe, dlp, dhp, dgl, dcr, dsl;   /* (2 Dec 2026, a TEST: the Distortion Lab 2's D+ TYPES) FILTER's two
+                                          * states, PUNCH's upper partials' level, FEEDBACK's loop filters, GRIT's hiss
+                                          * and crackle, SLEW's place */
+    int16_t dfb[KICK_DFB];               /* FEEDBACK's line */
+    uint8_t dfi;                         /* its place */
 } kv_t;
 
 /* the block's settings, mapped */
@@ -484,6 +490,10 @@ static void kv_hit(kv_t *v)
     v->xe = 1.0f;
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
+    v->d1 = v->d2 = v->dpe = v->dlp = v->dhp = v->dgl = v->dcr = v->dsl = 0.0f;   /* (the TEST's D+ TYPES) */
+    for (i = 0; i < KICK_DFB; i++)
+        v->dfb[i] = 0;
+    v->dfi = 0u;
 }
 
 static inline float noise(kv_t *v)
@@ -681,7 +691,59 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         if (t < 0.0f)
             t += 1.0f;
         z = 1.0f - 4.0f * brk_absf(t - 0.5f);   /* (the fold: h within +-1 untouched, beyond it back and forth) */
-        if (c->ttype == 1u)              /* (TEST) CLIP: squared off instead */
+        if (c->ttype >= 9u) {            /* (2 Dec 2026, a TEST, FLEXOR: "des genres de distortion pour rajouter des
+                                          * possibilités, pour l'instant on tourne un peu en rond": the Distortion Lab 2's
+                                          * seven, which move with the kick rather than a fixed curve) */
+            float e = v->tenv * 2.0f, s;
+            e = e < 1.0f ? e : 1.0f;
+            if (c->ttype == 9u) {        /* FILTER: a resonant low-pass with the drive in its loop, opening on the hit
+                                          * and falling with it (it sings) */
+                float g = (180.0f + 2600.0f * e * e) * 7.1238e-5f, v1, v2, k = 0.3f;
+                v1 = (v->d1 + g * (soft(h) - v->d2 - k * soft(v->d1))) / (1.0f + g * (g + k));
+                v2 = v->d2 + g * v1;
+                v->d1 = 2.0f * v1 - v->d1;
+                v->d2 = 2.0f * v2 - v->d2;
+                z = soft(1.5f * v2 + 0.6f * v1);
+            } else if (c->ttype == 10u) {   /* MORPH: the fold on the hit, a soft clip along the tail */
+                float w = 1.0f / (1.0f + (float)v->t * (1.0f / 1800.0f));
+                w *= w;
+                z = w * z + (1.0f - w) * soft(h * 0.6f);
+            } else if (c->ttype == 11u) {   /* PUNCH: the drive following the upper partials: hard on the click and the
+                                          * pitch's fall, light on the sub */
+                float a2 = brk_absf(out - v->tlo), r;
+                v->dpe += (a2 - v->dpe) * (a2 > v->dpe ? 0.05f : 0.0009f);
+                r = v->dpe / (v->tenv + 1e-4f);
+                r = r < 1.0f ? r : 1.0f;
+                z = soft(h * (0.25f + 1.75f * r));
+            } else if (c->ttype == 12u) {   /* FEEDBACK: the output back in, inverted, 2.2 ms later through a band-pass:
+                                          * a metallic comb growl (its loop under 1: it never rings on) */
+                float tap = (float)v->dfb[v->dfi] * (1.0f / 32767.0f);
+                v->dlp += (tap - v->dlp) * 0.33f;
+                v->dhp += (v->dlp - v->dhp) * 0.017f;
+                z = soft(h - 0.85f * (v->dlp - v->dhp));
+                v->dfb[v->dfi] = (int16_t)(brk_clampf(z, -1.0f, 1.0f) * 32767.0f);
+                v->dfi = (uint8_t)(v->dfi + 1u >= KICK_DFB ? 0u : v->dfi + 1u);
+            } else if (c->ttype == 13u) {   /* GRIT: a soft clip, then a hiss and a crackle as loud as the kick */
+                float wn = noise(v), cr = 0.0f;
+                v->dgl += (wn - v->dgl) * 0.22f;
+                if ((v->rng >> 8 & 1023u) < (uint32_t)(24.0f * e))
+                    cr = v->rng & 1u ? 1.0f : -1.0f;
+                v->dcr = v->dcr * 0.6f + cr;
+                s = soft(h * 0.7f);
+                z = s + 0.4f * e * (0.5f * (wn - v->dgl) + 0.6f * v->dcr);
+            } else if (c->ttype == 14u) {   /* SLEW: the wave never moves faster than a step: its edges ramps (gritty,
+                                          * darker) */
+                float dd = soft(h) - v->dsl;
+                v->dsl += dd > 0.05f ? 0.05f : dd < -0.05f ? -0.05f : dd;
+                z = v->dsl;
+            } else {                     /* STARVE: a dying battery's fuzz: a dead zone round 0 growing as the kick fades,
+                                          * the tail breaking up into sputter */
+                float th = 0.2f * (0.35f + 0.9f * (1.0f - e)), m;
+                s = soft(h * 0.5f);
+                m = brk_absf(s) - th;
+                z = m > 0.0f ? soft((s > 0.0f ? m : -m) * 4.0f) : 0.0f;
+            }
+        } else if (c->ttype == 1u)       /* (TEST) CLIP: squared off instead */
             z = brk_clampf(h, -1.0f, 1.0f);
         else if (c->ttype == 2u)         /* CRUSH: folded, then in eight steps */
             z = (float)(int32_t)(z * 4.0f) * 0.25f;

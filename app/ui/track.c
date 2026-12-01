@@ -730,7 +730,8 @@ static const char *const SK_KNOB[SK_N][4] = {{"AMOUNT", "ATTACK", "RELEASE", "DU
                                              {"FILTER", "", "", ""}, {"FREQ", "", "", ""}, {"GATE", "", "", ""},
                                              {"Q", "", "", ""}, {"Q", "", "", ""}, {"Q", "", "", ""}};
 static const char *const T_TYPE_NAME[KICK_T_TYPES] = {"FOLD", "CLIP", "CRUSH", "RECT", "TUBE", "HALF", "SINE",
-                                                      "WRAP", "FUZZ"};   /* (0.255: four more, FLEXOR) */
+                                                      "WRAP", "FUZZ", "FILTER", "MORPH", "PUNCH", "FEEDBACK", "GRIT", "SLEW",
+                                                      "STARVE"};   /* (0.255: four more, FLEXOR; 2 Dec 2026, a TEST: the Distortion Lab 2's seven) */
 /* what a SEL + knob can be given (KNOB, PRESETS), in that order: its code 1..15 is its place + 1 (0: the knob's own) */
 #define SK_CODES 31u                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
                                           * six and BRK FLT, 23-29: the fifth bit holds them, 31 at most) */

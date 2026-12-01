@@ -9,3 +9,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   one for all the presets and schemes. MIX's CLEAR is now K4 turned five times left (COPY five times right).
 - HOME's K2 is named **BRK FLT** (it was FILTER), as on the rolls. A card a held key, SEL or REC brings is no longer
   framed when it is the page's own setting in the same place (a roll on HOME: BRK FLT and DRUM FLT stay plain).
+- **Seven new D+ TYPEs** (a TEST, from the Distortion Lab 2): FILTER, MORPH, PUNCH, FEEDBACK, GRIT, SLEW, STARVE, after
+  FUZZ on DISTO +'s TYPE. They move with the kick instead of a fixed curve: a resonant filter that sings, a fold on the
+  hit and a clean tail, a drive on the click alone, a metallic feedback growl, crackle and hiss, ramped edges, a
+  starved fuzz that sputters.
