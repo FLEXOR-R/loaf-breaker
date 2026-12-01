@@ -1569,7 +1569,7 @@ static void input(void)
         poly_push();
         set_dirty = 1u;
         pl_name(set2.pl_cur, t);
-        app_say(poly_off ? "POLY OFF" : pl_empty(poly_now, polyx_now) ? "POLY EMPTY" : "POLY", t);
+        app_say(poly_off ? "BRK SEQ OFF" : pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_KDR)) {        /* LOAF BREAKER (0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare,
@@ -2529,11 +2529,11 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "POLY"};   /* (0.9.71
+        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (0.9.71
                                           * SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE, 30 Nov
                                           * POLY) */
-        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "POLY"};   /* (the room) */
-        static const char *const HB[6] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED", "POLY"};
+        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (the room) */
+        static const char *const HB[6] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};
         int32_t at = ui.page == PG_HOME ? 0 : ui.page == PG_GEN ? 1 : ui.page == PG_SPLIT ? 2 : 3 + (int32_t)(ui.chpg % 4u);
         if (set.novice)
             tabs_row(x, HB, 0, 6u, at > 2 ? at - 1 : at);
@@ -2669,7 +2669,7 @@ static void page_say(void)
     case PG_HOME: text_cat(t, "PERFORM"); break;
     case PG_GEN: text_cat(t, "GENERATOR"); break;
     case PG_SPLIT: text_cat(t, "SPLIT"); break;
-    case PG_CHAOS: text_cat(t, ui.chpg == 3u ? "POLY" : ui.chpg == 2u ? "SHRED" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
+    case PG_CHAOS: text_cat(t, ui.chpg == 3u ? "BRK SEQ" : ui.chpg == 2u ? "SHRED" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
     case PG_HSET: text_cat(t, "DISPLAY"); break;
     case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
     case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;

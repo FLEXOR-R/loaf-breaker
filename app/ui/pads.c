@@ -175,7 +175,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT", "KICK", "SNARE", "HAT",
                                               "CLAP", "SUB SPLIT", "MOTION", "PRE EQ", "KILL DRUMS", "KILL SNARE",
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                              "SHRED SCHEME", "POLY"};
+                                              "SHRED SCHEME", "BRK SEQ"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3

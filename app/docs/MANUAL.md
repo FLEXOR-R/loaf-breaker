@@ -319,19 +319,19 @@ not touched. SAVE keeps CHAOS and CHAOS+; RESET ALL turns them off. A black key 
 ### SHRED
 
 **HOME again after CHAOS+: SHRED** (a TEST to try out), moves from breakcore at a bar's end, played with your break's
-own kick, snare and hat slices (the Slice Map's). Its schemes are POLY's presets now (below): one place for them.
+own kick, snare and hat slices (the Slice Map's). Its schemes are BRK SEQ's presets now (below): one place for them.
 
 - **K1 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
 - **K2 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
   or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting.
 
-The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over POLY for its
+The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over BRK SEQ for its
 bar.
 
-### POLY
+### BRK SEQ
 
-**HOME again after SHRED: POLY** (a TEST to try out), a sequencer of your break's own drums, with its own **sixteen
+**HOME again after SHRED: BRK SEQ** (a TEST to try out), a sequencer of your break's own drums, with its own **sixteen
 patterns**, apart from SEQ's. Five lanes, each placed step by step as on SEQ:
 
 - **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
@@ -354,18 +354,18 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | CLEAR: five detents right, the pattern blank (its lanes 32 steps) |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | | COPY: five detents right, the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
-**PRESETS** picks the POLY pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+**PRESETS** picks the BRK SEQ pattern, P1 to P16, then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
 HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
 (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
 SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
 edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
-comes. A scheme you had on in SHRED comes back as its POLY preset.
+comes. A scheme you had on in SHRED comes back as its BRK SEQ preset.
 
-When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on POLY
-too**, as on the pattern: with CHAOS's AMOUNT or ROLLS up, POLY's hits are swapped for others of their role, reversed,
+When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop. **CHAOS and CHAOS+ work on BRK SEQ
+too**, as on the pattern: with CHAOS's AMOUNT or ROLLS up, BRK SEQ's hits are swapped for others of their role, reversed,
 rolled, pitched or cut (EVOLVE, TARGET, WHERE, COLOR as set), and MATH makes the lanes go round on the bar's first 3 …
-13 16ths: a solid POLY pattern, varied live. The kick and the drums are not touched. A black key set to **PLY** turns
-POLY off and on, its patterns kept (lit while POLY plays; a key you had set to SCH does the same); an edit on the page
+13 16ths: a solid BRK SEQ pattern, varied live. The kick and the drums are not touched. A black key set to **BSQ** turns
+BRK SEQ off and on, its patterns kept (lit while BRK SEQ plays; a key you had set to SCH does the same); an edit on the page
 turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
 
 ### Backup and restore
@@ -378,7 +378,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 ### Where things are
 
 - **HOME** (LIVE): playing, the main page. PERFORM and GENERATOR (HOME again: the next tab) both show the CDJ
-  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and **POLY**. **SEL + PRESETS** there changes the kick (KICK
+  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and **BRK SEQ**. **SEL + PRESETS** there changes the kick (KICK
   1–20). The waveform's settings are on **SYSTEM › DISPLAY** (§7). SELECT stays the tempo.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).
@@ -729,7 +729,7 @@ or back to the left; **ARP** again goes back to HOME.
 - **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
-  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), PLY (HOME › POLY on / off). Turned on a preset, K3 makes a CUSTOM of it
+  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), BSQ (HOME › BRK SEQ on / off). Turned on a preset, K3 makes a CUSTOM of it
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 

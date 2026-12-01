@@ -1106,7 +1106,7 @@ static void poly_turn(int i, int32_t d)
                 app_say("PRESET BACK", t);
             } else if (i == 2) {
                 pl_blank(p, x);          /* (32 steps, as new) */
-                app_say("POLY CLEAR", t);
+                app_say("BRK SEQ CLEAR", t);
             } else {                     /* (a preset: into the first empty pattern; one's own: into the next) */
                 uint32_t to = (set2.pl_cur + 1u) % PL_PATS;
                 if (pl_is_pre) {
@@ -1122,7 +1122,7 @@ static void poly_turn(int i, int32_t d)
                 set2.plx[to] = *x;
                 set2.pl_cur = (uint8_t)to;
                 pl_name(to, t);
-                app_say("POLY COPIED TO", t);
+                app_say("BRK SEQ COPY TO", t);
             }
             pl_changed();
             return;
@@ -1186,13 +1186,13 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: P1-P16, then the presets an
     pl_name(n, t);
     if (st.playing && n != set2.pl_cur) {
         pl_next = (uint8_t)n;
-        app_say(n >= PL_PATS ? "PRESET NEXT" : "POLY NEXT", t);
+        app_say(n >= PL_PATS ? "PRESET NEXT" : "BRK SEQ NEXT", t);
     } else {
         pl_next = 0xFFu;
         set2.pl_cur = (uint8_t)n;
         poly_push();
         set_dirty = 1u;
-        app_say(n >= PL_PATS ? "POLY PRESET" : pl_empty(poly_now, polyx_now) ? "POLY EMPTY" : "POLY", t);
+        app_say(n >= PL_PATS ? "BRK SEQ PRESET" : pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1469,7 +1469,7 @@ static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the style
         return;
     }
     if (ui.chpg == 2u) {                 /* (SHRED: its schemes are POLY's presets now) */
-        app_say("SCHEMES", "HOME > POLY: PRESETS");
+        app_say("SCHEMES", "BRK SEQ: PRESETS");
         return;
     }
     ch_prn = (uint8_t)(d < 0 || now - ch_prt >= 2000u ? 0u : ch_prn);
@@ -1521,7 +1521,7 @@ static void draw_chaos(void)
         cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] ? "THE MOVE AT A BAR'S END, BY ITSELF" :
                 "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, AT A BAR'S END", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
-        cv_text(6, 36, &FONT_XS, "THE SCHEMES: HOME > POLY, PRESETS", C_DIM);
+        cv_text(6, 36, &FONT_XS, "THE SCHEMES: HOME > BRK SEQ, PRESETS", C_DIM);
     } else if (ui.chpg) {
         t[0] = 0;
         if (ch_prn) {
