@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# LOAF BREAKER: the README's pictures (docs/img/screens.png, pads.png, kick.png, live.png, menus.png), each a grid of
+# LOAF BREAKER: the README's pictures (docs/img/screens.png, kick.png, break.png, drums.png, pads.png, live.png,
+# menus.png), each a grid of
 # the host simulator's screens. Run after ./build.sh --host and sh tools/site_shots.sh (which runs every scenario into
 # app/build/scenarios):
 #   python3 tools/readme_shots.py
@@ -12,12 +13,15 @@ SHOTS = ROOT / "app/build/scenarios"
 OUT = ROOT / "docs/img"
 BG, TILE, GAP = (40, 40, 46), 240, 10
 
-GRIDS = {  # the picture: (columns, the scenarios' shots in order)
-    "screens": (3, "u0_splash u3_intro_full site_cdj site_slices site_held km_big"),
-    "pads": (4, "p_roll8 p_gate a_freeze p_filter a_flt p_arp tri_on a_blackkeys"),
-    "kick": (3, "km_preset kl2_tok km_dirt kl_tail km_snare k_fx1"),
-    "live": (3, "t_tracks t_play t_build h_step m_maxout q_seq"),
-    "menus": (4, "a_thru_split sk_page tailsplit wkbreak_len t_break t_dropsame dm_sends fx_mix hset rs_reset kl2_gate lights_pulse"),
+GRIDS = {  # the picture: (columns, the scenarios' shots in order; 2 Dec 2026, FLEXOR: "met a jour la page github, tout,
+           # surtout les captures d'écran")
+    "screens": (3, "u0_splash u3_intro_full site_cdj home_slices km_big taptempo"),
+    "kick": (4, "km_preset kickpost_harm wreck kickpost_mb subsplit preeq kickpost_eq kickpost_denv"),
+    "break": (3, "poly_play chaos_page chaosplus brkcore split_page stepbrk"),
+    "drums": (4, "sv_bar sv_lane_kick seqfill hatopen snl_make snl_clap d_big_clap h_step"),
+    "pads": (4, "p_roll8 p_gate a_freeze p_filter a_flt p_arp tri_on rollview_color"),
+    "live": (3, "t_tracks t_play t_build dropbreak_hdr m_maxout filters"),
+    "menus": (4, "a_blackkeys sk_page arpassign motion mset hset lights_pulse loafrain_2"),
 }
 
 miss = []
