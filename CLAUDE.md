@@ -526,6 +526,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   rolls and STOP and a SEQ step's ROLL in the tempo's 16ths as before (brk_half_time(3), brk.c `p_bslow` 0; global.c
   `bt_mode`, `BT_NAME`, `bt_seq_half`): twice as fast, one step in two heard. Probe bhalf 0 / 1 / 3; scenario breaktime;
   engine test (the odd steps never heard).
+- A pattern picked plays out the one playing (2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step,
+  aller au bout des steps pour changer de pattern"): app.c `pat_next_full` (set by seq.c pattern_pick and the Studio's
+  pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /
+  64), main.c's pat_next switch on st.pat_pos then; a track keeps the break's loop end (its loops counted so). Scenario
+  patfull.
 - Set aside (2 Dec 2026, FLEXOR): SEL + OCT- / OCT+ and REC + OCT- / OCT+ as four assignable shortcut buttons (PRD §12;
   SEL + OCT does nothing today, REC armed and stopped moves the step cursor with them). Not started: FLEXOR to say when.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums

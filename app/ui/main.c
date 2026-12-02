@@ -3452,7 +3452,10 @@ void app_frame(void)
             ui.panel_drawn = now;
         }
     }
-    if (pat_next >= 0 && (!st.playing || (st.step >= 0 && (st.half >= 0 ? st.step % 16 == 15   /* (a split's half alone,
+    if (pat_next >= 0 && (!st.playing || (pat_next_full ? st.pat_pos != 0xFFFFu &&   /* (2 Dec 2026: picked by hand,
+                                          * at the end of the pattern playing's longest lane) */
+                                                          ((uint32_t)st.pat_pos + 1u) % pat_full16() == 0u
+                                          : st.step >= 0 && (st.half >= 0 ? st.step % 16 == 15   /* (a split's half alone,
                                           * 0.9.71) */
                                                           : (uint32_t)st.step + 1u >= pat_len())))) {
         int ok = pat_go((uint32_t)pat_next);   /* the pattern picked: in for the loop's next round (its last step
@@ -4104,7 +4107,7 @@ static int ed_step(const uint8_t *u)
         if (grp_blocked(want))
             ok = 0;
         else if (playing_now())
-            pat_next = (int8_t)want;
+            pat_next = (int8_t)want, pat_next_full = 1u;
         else if ((ok = pat_go(want)) != 0) {
             pat_apply();
             set_dirty = 1u;

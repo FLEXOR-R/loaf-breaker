@@ -1,0 +1,24 @@
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "quand je change de pattern, si le pattern en cours fait un certain nombre de step,
+# aller au bout des steps pour changer de pattern"): the kick's lane 64 steps (four bars), PLAY, the next pattern picked
+# (PRESETS): not in at the break's loop end (32 16ths), only at the end of the 64 steps.
+#   app/build/host/loaf-breaker_host tests/scenarios/patfull.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+expect seq_lane 2
+turn K4 4 10
+wait 150
+expect lane_steps 64
+expect pattern 0
+tap PLAY
+wait 200
+turn PRESET 1 10
+wait 100
+expect pattern 0
+shot patfull_wait.png
+wait 3600
+expect pattern 0
+wait 2600
+expect pattern 1
+tap PLAY
+wait 300

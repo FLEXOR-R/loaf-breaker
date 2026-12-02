@@ -156,7 +156,7 @@ on any key, the main view opens. PLAY on the start screen also starts the break.
 
 The main view, top to bottom:
 
-- **Header:** play or stop, the break's name, the pattern (P1–P64; "P2>" while P2 waits for the loop's end), REC
+- **Header:** play or stop, the break's name, the pattern (P1–P64; "P2>" while P2 waits for the pattern's end), REC
   while recording, a level meter (left and right, what leaves after MASTER: amber from −8 dB, white near full scale),
   and the tempo, lit white on each beat. The line under the header flashes on each kick and a tick under it walks the
   bar's four beats. The PLAY light blinks off on each kick; during a build the next white key to light blinks, faster
@@ -232,7 +232,7 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 | SEL + ARP | PATTERN › GROOVE; **in the KICK menu: copy the kick, then, on another kick (PRESETS), paste it** (its sound, LAB, KNOBS and FX; its volume kept); on a drum's page the same for that drum's memories |
 | SEL + SAVE | **Undo** the last pattern wipe (SEL + REC, a drum lane's FILL, CLR / 4X4 or COPY); again: redo |
 | OCT− / OCT+ | Pitch in semitones (hold to go faster). Both: back to 0. It is back to 0 at every start too |
-| PRESETS | The pattern, P1–P64 (§5); while playing, the new one starts at the end of the loop |
+| PRESETS | The pattern, P1–P64 (§5); while playing, the new one starts once the one playing has played all its steps: the end of its longest lane (a drum at 64 steps: four bars), the break's loop at least (a track's next item keeps the loop's end) |
 | SEQ · REC | The sequencer; recording the keys into the pattern (§5). SEL + REC on SEQ: clear the lane shown (SEL + SAVE takes it back) |
 | MIDI notes | Notes 48–63 (C3–D#4) play slices 1–16, held like the white keys; 36 the kick, 38 the snare, 39 the clap, 42 / 44 the hat, 46 the hat open (§8); any channel. SYSTEM › MIDI's PRESETS, NOTES IN: ALL, DRUMS (the drums alone), OFF |
 | ALGORITHM | (HOME, MIXER; SEL held: any page) The next or previous break: its name shows at once (amber in the header) and, while playing, it comes in at the next bar (the old one goes quiet for the bar's last 16th meanwhile); stopped, at once. Picked while a drop builds, it waits for the drop (the header shows AT THE DROP and the break picked, in place of the build's %, until the drop: turn through the breaks and read them as you go): it goes in in BUILD's GAP, the silence before the drop, or on the drop itself, never during the build. The kick does the same: turned while a drop builds (SEL + PRESETS, or PRESETS on the KICK menu), it waits for the drop with AT THE DROP and its number in the header, and comes in at the drop in place of the build's BUILD KICK and of the kick before it; so does the BRK SEQ pattern (its PRESETS, or REC + ALGORITHM), in for the drop's first step; the header names whichever of the break, the kick and the pattern you turned last. The breaks, slowest first, 2 bars each, played at the tempo you set: AMEN10 135, AMEN20 164, UPDOWN 165, AMEN19 172, FOCUZ 175, DETEST 175, AMEN14 175 (the Amens and UPDOWN: The Winstons, cut by Cyberworm; FOCUZ: Matt Green, "Focuz (DNGN DRGNS Remix)"; DETEST: Detest & Tripped, "Hardcore To The Penis"); then **your own breaks**, if you sent some (below) |

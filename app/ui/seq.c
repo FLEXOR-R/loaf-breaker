@@ -955,15 +955,28 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
     set.pattern = (uint8_t)(g % NPAT);
     return 1;
 }
-static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the loop's end) */
+static uint32_t pat_full16(void)        /* (2 Dec 2026) the pattern playing's whole length in the tempo's 16ths: the
+                                          * break's loop (BREAK TIME HALF: twice) or its longest drum lane, 16 .. 64 */
+{
+    uint32_t l = loop_len16(), d;
+    for (d = 0; d < NDRUMS; d++) {
+        uint32_t b = drum_bars(pat_now(), d) * BRK_STEPS_PER_BAR;
+        if (b > l)
+            l = b;
+    }
+    return l;
+}
+static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the end of the one
+                                          * playing, its longest lane) */
 {
     int32_t cur = pat_next >= 0 ? pat_next : (int32_t)pat_cur();
     int32_t want = (cur + (d > 0 ? 1 : (int32_t)NPAT_ALL - 1)) % (int32_t)NPAT_ALL;
     if (grp_blocked((uint32_t)want))
         return;
-    if (playing_now())
+    if (playing_now()) {
         pat_next = (int8_t)want;
-    else {
+        pat_next_full = 1u;
+    } else {
         if (!pat_go((uint32_t)want))
             return;
         pat_apply();

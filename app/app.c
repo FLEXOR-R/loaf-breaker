@@ -2284,6 +2284,10 @@ static volatile float build_p = -1.0f;   /* the build's progress 0..1, -1 none (
 static volatile uint16_t drum_now[NDRUMS][4];   /* the pattern playing's drums, bar by bar of four (their lengths
                                           * played out: pat_lanes_out), for the render */
 static int8_t pat_next = -1;             /* a pattern picked while playing: it starts at the loop's end */
+static uint8_t pat_next_full;            /* (2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step, aller
+                                          * au bout des steps pour changer de pattern") picked by hand (PRESETS, SEL +
+                                          * PRESETS, the Studio): in at the end of the pattern playing's longest lane
+                                          * (pat_full16), not the break's loop; a track's item keeps the loop's end */
 
 static void trk_defaults(void)          /* every track empty; the first a start: P1, P2, a drop, P3 */
 {

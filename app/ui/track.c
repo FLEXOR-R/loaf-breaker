@@ -628,7 +628,8 @@ static void track_next(void)
     ui.trk_pos = (uint8_t)i;
     ui.trk_loops = 0u;
     if (t->it[i] - 1u != pat_cur() && !grp_blocked(t->it[i] - 1u))
-        pat_next = (int8_t)(t->it[i] - 1u);
+        pat_next = (int8_t)(t->it[i] - 1u), pat_next_full = 0u;   /* (a track: at the loop's end, its loops
+                                          * counted so) */
     trk_brk_go(i);                       /* (its break, from the same bar: break_poll swaps at its last 16th) */
     trk_kick_go(i, 0);                   /* (LOAF BREAKER: its kick, as its pattern comes in) */
     ui.redraw |= RG_HEAD | RG_BLOCKS;
