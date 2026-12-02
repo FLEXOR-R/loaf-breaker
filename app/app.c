@@ -3338,6 +3338,8 @@ static struct {
     uint32_t last, n;                    /* the last tick; ticks since the start (FA) */
     float bpm, used;                     /* the tempo they give, smoothed; the one the engine has */
     uint8_t run, port;                   /* started (FA / FB, not yet FC); where they come from */
+    uint8_t pend;                        /* (2 Dec 2026) PLAY pressed while a clock came without its Start: the start
+                                          * at the next tick, as if one had come */
 } ext;
 
 /* GLOUPI BREAKS: the clock's tempo and the newest tick's time, from a straight line through the ring's ticks (least
@@ -3380,8 +3382,18 @@ static int ext_active(void)              /* following an outside clock: on, and 
 
 /* PLAY: the transport, and with clock out on, MIDI start / stop after it. HOME + PLAY (restart): back to bar 1,
  * and while playing a start again */
+static int ext_active(void);
 static void transport(int on, int restart)
 {
+    if (on && !restart && !ext.run && ext_active()) {   /* (2 Dec 2026, issue #6: a clock coming without its Start
+                                          * (the FM-1's own PLAY while the clock runs, an app that sends none): the
+                                          * start at the next tick, the loop held to the ticks from it, as a Start) */
+        ext.pend = 1u;
+        if (set.clk_out)
+            plat_midi_send(PKT_RT(0xFAu), midi_dest());
+        return;
+    }
+    ext.pend = 0u;
     if (restart)
         brk_reset();
     else
@@ -3429,8 +3441,11 @@ void app_loop(void)
         if (st == 0xF8u) {
             float bpm;
             int32_t at = 0;
-            if (ext.i && t - ext.last > 250u)   /* the clock gone a while (stopped, unplugged): a fresh fit */
+            if (ext.i && t - ext.last > 250u) {   /* the clock gone a while (stopped, unplugged): a fresh fit; and
+                                          * (2 Dec 2026) its beats taken again from where the loop is, not its old count */
                 ext.i = 0u;
+                ext.run = 0u;
+            }
             ext.ring[ext.i % EXT_FIT] = t24;
             ext.i++;
             ext.last = t;
@@ -3447,6 +3462,24 @@ void app_loop(void)
                 }
             } else
                 at = 0;
+            if (!ext.run && ext.i >= 2u) {   /* (2 Dec 2026, issue #6: no Start came, a clock followed all the same:
+                                          * without it the loop took the clock's tempo but never its beats, and drifted
+                                          * off in a minute) */
+                brk_status_t bs;
+                brk_status(&bs);
+                if (ext.pend) {          /* PLAY pressed meanwhile: it starts on this tick, its first beat */
+                    ext.pend = 0u;
+                    ext.n = 0u;
+                    ext.run = 1u;
+                    brk_play(0);
+                    brk_play(1);
+                    muted = 0u;
+                } else if (bs.playing && bs.play_pos != 0xFFFFu) {   /* already playing (FOLLOW turned on, the cable
+                                          * plugged in): the ticks from where the loop is, nothing restarted */
+                    ext.n = (uint32_t)bs.play_pos * 6u + 3u;
+                    ext.run = 1u;
+                }
+            }
             if (ext.run) {               /* each beat: where the outside clock is, for the render */
                 if (ext.n % 24u == 0u) {
                     sync_n16 = ext.n / 6u;

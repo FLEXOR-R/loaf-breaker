@@ -881,7 +881,10 @@ LIGHTS, RESET. **GLO** again goes back to HOME (GLO also confirms a RESET and qu
 0.1 BPM a click (172.3, not 172), 40–300 BPM. **PRESETS** is NOTES IN: ALL, DRUMS (the drums alone), OFF. **Any white
 key is a tap** here: from the second tap the tempo follows (the mean of the last four gaps, to 0.1 BPM); 2 s without a
 tap starts a new count. The keys light on the beat. While CLOCK IN follows an outside clock, the clock has the tempo:
-EXT CLOCK. The page shows the tempo large with a metronome beating it (its pendulum at an end on each beat, the bar's
+EXT CLOCK, and the loop is held to its beats. Best started from the app or DAW (its MIDI Start: the FM-1 starts on its
+first beat). Started with the FM-1's own PLAY while the clock runs, it starts on the next tick and keeps to the clock
+from there (its first beat where you pressed); turned on, or plugged in, while the FM-1 plays, it keeps to the clock from
+where the loop is. The page shows the tempo large with a metronome beating it (its pendulum at an end on each beat, the bar's
 four beats under the tempo; stopped, it beats the tempo all the same), the TAP card (the taps of this count, lit, the
 card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and out.
 

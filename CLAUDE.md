@@ -562,6 +562,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   SRAM: kick.c's kp and perc.c's pp in one `brk_pic_mem` (never at once), OVL_LINE 256 -> 212 (JET reads 209 back):
   free 3,412 B (3,072 spare); image 567,512 B. Untested on the FM-1's CPU: MB DRIVE three soft clips a sample,
   HARMONICS one division.
+- MIDI clock in without a Start (2 Dec 2026, issue #6, a player: Koala on an iPad and Ableton over USB, "bpm on fm1 flicker
+  ... in 1 minute of playing it goes off beat"; the same on CHOPPAH, whose code it is; FLEXOR's own, started from the
+  master, fine): the loop's phase (brk_sync every beat) only ran after FA / FB (`ext.run`), so a clock with no Start gave
+  the tempo alone and drifted. app.c: transport(1) with a clock coming and no run sets `ext.pend` (and sends FA with CLOCK
+  OUT): the next F8 starts the loop on itself, ext.n 0, run; a loop already playing when ticks come (FOLLOW turned on,
+  the cable plugged in) takes them from brk_status play_pos (ext.n = play_pos x 6 + 3), nothing restarted; a clock gone
+  250 ms clears run with its fit (its old count never jumps the loop). Probes extrun, clkerr (dsp brk.c `brk_sync_err`,
+  thousandths of a 16th); scenario clocknostart (172 BPM, 1.5 ms of jitter: about -0.15 of a 16th, steady). The host's
+  plat_midi_in_t24 is real time, not the script's: the simulator never fits the tempo (its EXT tempo stays as it was),
+  only the phase is tested there. The BPM shown moving 0.1-0.2: the fit over an uneven USB / iPad clock, as it was.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

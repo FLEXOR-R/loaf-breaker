@@ -1868,6 +1868,8 @@ uint32_t brk_step_events(uint16_t *off, uint8_t *idx, uint32_t max)
     return n;
 }
 
+static float sync_err;                   /* (brk_sync_err: the last beat's distance) */
+float brk_sync_err(void) { return sync_err; }
 void brk_sync(uint32_t n16, float age)
 {
     float sl = step_len(), len, pos, err;
@@ -1876,6 +1878,7 @@ void brk_sync(uint32_t n16, float age)
     len = (float)step_in_len;
     pos = (float)(steps_total - 1u) + (len - to_next) / len;   /* where the loop is, in 16ths since its start */
     err = pos - ((float)n16 + age / sl);                        /* > 0: the loop is ahead */
+    sync_err = err;
     if (err > 1.5f || err < -1.5f) {     /* far off (a start missed, a tempo jump): the next step is the clock's */
         uint32_t n = loop_steps(brk_now);
         uint32_t want = n16 + (uint32_t)(age / sl) + 1u;   /* the 16th that begins next */

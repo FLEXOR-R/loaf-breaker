@@ -276,6 +276,7 @@ void brk_randomize(void);                /* writes random slices into the patter
  * tempo itself comes from brk_tempo. */
 uint32_t brk_clock_ticks(uint16_t *off, uint32_t max);
 void brk_sync(uint32_t n16, float age);
+float brk_sync_err(void);                /* (2 Dec 2026) the last brk_sync's distance from the clock, in 16ths (> 0 ahead) */
 /* the steps begun in the last render (called after brk_render, in its context): their sample offsets, and each one's
  * place in four bars (0..63: & 15 its place in the bar; counted from the reset like the outside clock's, whatever the
  * loop's length). The drums' lanes play from these (the kick's over four bars). */
