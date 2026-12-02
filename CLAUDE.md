@@ -531,8 +531,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /
   64), main.c's pat_next switch on st.pat_pos then; a track keeps the break's loop end (its loops counted so). Scenario
   patfull.
-- Set aside (2 Dec 2026, FLEXOR): SEL + OCT- / OCT+ and REC + OCT- / OCT+ as four assignable shortcut buttons (PRD §12;
-  SEL + OCT does nothing today, REC armed and stopped moves the step cursor with them). Not started: FLEXOR to say when.
+- SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
+  SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
+  recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with
+  SEL (or REC as SEL) and a function there: bit 27 / 28 among the keys and bk_sel_dn / bk_rec_dn's 11 / 12 until let go,
+  the OCT button stripped (no pitch); ovl.c SEL BLK / REC BLK: O- O+ left of key 1 (BK_SL_PAGE, bk_slpos / bk_slsel: K2's
+  order OCT- OCT+ 1..11; bk_sel_fix), every layout's own (no CUSTOM copy); RESET's SEL KEYS clears them. Scenario
+  octkeys.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
   se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
   (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c

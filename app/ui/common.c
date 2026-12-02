@@ -496,12 +496,14 @@ static uint8_t tut_heard, tut_drs;   /* (LOAF BREAKER, 0.252: the drums played o
                                           * since the step's start) */
 /* LOAF BREAKER (11 Nov 2026): the keys of a function (BKF_*) in the layout in use (app.c bk_fn), a bit each (none:
  * 0). The pads' code asks PAD_BIT(pad) */
+#define OCT_KBIT 27u                     /* (2 Dec 2026: SEL / REC + OCT- / OCT+ as two more black keys, bits 27 and 28 of
+                                          * the keys: the FM-1 has 27 keys, 0..26) */
 static uint32_t bkf_mask(uint32_t f)
 {
     uint32_t j, m = 0u;
-    for (j = 0; j < 11u; j++)
+    for (j = 0; j < 13u; j++)            /* (2 Dec 2026: 11 / 12 SEL or REC + OCT- / OCT+, bits OCT_KBIT + 0 / 1) */
         if (bk_fn(j) == f)
-            m |= 1u << BK[j];
+            m |= 1u << (j < 11u ? BK[j] : OCT_KBIT + j - 11u);
     return m;
 }
 #define PAD_BIT(i) bkf_mask((uint32_t)(i))

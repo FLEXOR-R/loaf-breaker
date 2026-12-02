@@ -1312,6 +1312,38 @@ static void input(void)
             app_say("REC", "FREE");
         }
     }
+    {                                    /* (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves": OCT- / OCT+ pressed
+                                          * with SEL (held or locked) or REC (REC MODE BLACK KEYS) and a function given
+                                          * there (ARP › SEL BLK / REC BLK, left of key 1): a black key, 11 / 12, among the
+                                          * keys at OCT_KBIT, held until let go; the pitch untouched. Nothing given: as
+                                          * ever) */
+        static uint8_t oct_prev, oct_v;
+        uint32_t o, raw_o = 0u;
+        for (o = 0; o < 2u; o++) {
+            uint32_t b = o ? B_OCTUP : B_OCTDN, h = btn >> b & 1u;
+            raw_o |= h << o;
+            if (h && !(oct_prev >> o & 1u)) {
+                bk_sel_dn &= (uint16_t)~(1u << (11u + o));
+                bk_rec_dn &= (uint16_t)~(1u << (11u + o));
+                if (btn & 1u << B_SEL && selb_fn(11u + o)) {
+                    oct_v |= (uint8_t)(1u << o);
+                    bk_sel_dn |= (uint16_t)(1u << (11u + o));
+                    ui.tap_combo = 1u;   /* (no SEL click) */
+                } else if (rec_mod() && recb_fn(11u + o)) {
+                    oct_v |= (uint8_t)(1u << o);
+                    bk_rec_dn |= (uint16_t)(1u << (11u + o));
+                    rm_combo = 1u;
+                }
+            }
+            if (!h)
+                oct_v &= (uint8_t)~(1u << o);
+            if (oct_v >> o & 1u) {
+                keys |= 1u << (OCT_KBIT + o);
+                btn &= ~(1u << b);
+            }
+        }
+        oct_prev = (uint8_t)raw_o;
+    }
     if (sel_now && !ui.sel_raw)
         ui.sel_t = now;                  /* (LOAF BREAKER: SEL down: held a moment, the foot shows its knobs) */
     ui.sel_raw = (uint8_t)sel_now;
@@ -1807,8 +1839,9 @@ static void input(void)
             if ((keys & PAD_BIT(i)))
                 ui.pad_focus = (int8_t)i;
     }
-    for (i = 0; i < 11u; i++)            /* (0.9.49: let go: its own function again; 0.9.93 the REC layer's too) */
-        if (!(keys >> BK[i] & 1u)) {
+    for (i = 0; i < 13u; i++)            /* (0.9.49: let go: its own function again; 0.9.93 the REC layer's too; 11 / 12
+                                          * SEL or REC + OCT- / OCT+) */
+        if (!(keys >> (i < 11u ? BK[i] : OCT_KBIT + i - 11u) & 1u)) {
             bk_sel_dn &= (uint16_t)~(1u << i);
             bk_rec_dn &= (uint16_t)~(1u << i);
         }

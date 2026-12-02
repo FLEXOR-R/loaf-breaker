@@ -230,6 +230,7 @@ Based on the behaviour of BB Gen / X0X's break part and ABG's "randomizing algor
 | A-52p | **BREAK TIME: the break at half the tempo** (LOAF BREAKER, 11 Nov 2026, 0.256, FLEXOR: "jouer à 230 bpm mais qu'un break à 115 ne soit pas doublé de vitesse, pour jouer de la terror avec un break à vitesse normale"): SYSTEM › MIDI K4, NORMAL / HALF (settings bkeys.bk[13], BK_BHALF); brk.c p_bhalf, brk_half_time(): the break's step every other 16th, its playback ratio halved, its keys' windows and snap twice as long; the drums' steps (brk_step_events), the swing and the clock out at the tempo | P2 | *Done; engine test_half_time, scenario breaktime (CI)* |
 | A-52q | **BREAK TIME HALF FAST** (LOAF BREAKER, 2 Dec 2026, FLEXOR: "remettre le fonctionnement original avant correction mais comme une option"): BREAK TIME's third value, after HALF: the break at half the tempo, BRK SEQ (its rolls, STOP, a SEQ step's ROLL) in the tempo's 16ths as before 0.9.110 (bk[BK_BHALF] 3; brk_half_time(3), brk.c p_bslow) | P2 | *TEST 2 Dec 2026; engine test, scenario breaktime* |
 | A-52r | **A pattern picked plays out the one playing** (LOAF BREAKER, 2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step, aller au bout des steps pour changer de pattern"): a pattern picked by hand while playing (PRESETS, SEL + PRESETS, the Studio) comes in at the end of the playing one's longest lane (seq.c pat_full16: the break's loop, BREAK TIME HALF twice, or a drum lane's 1-4 bars; main.c on st.pat_pos), not the break's loop end; a track's item keeps the loop's end (app.c pat_next_full) | P2 | *TEST 2 Dec 2026; scenario patfull* |
+| A-52s | **SEL / REC + OCT- / OCT+** (LOAF BREAKER, 2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans SEL black et SEL rec"): ARP › SEL BLK and REC BLK show OCT- and OCT+ left of key 1, each a black-key function (set2.oct[4]); pressed with SEL (held or locked) or REC (REC MODE BLACK KEYS) and given one, OCT is a black key 11 / 12 (keys bits 27 / 28) held until let go, the pitch untouched; nothing given, OCT as ever. Every layout's own; RESET's SEL KEYS clears them | P2 | *TEST 2 Dec 2026; scenario octkeys* |
 | A-52q | **EDIT ZOOM 750 MS** (LOAF BREAKER, 11 Nov 2026, 0.257, FLEXOR): EZ_MS 250, 500, 750, 1000, 1500, 2000 (common.c); set.ezoom EZ_TAG | index, an older save's 3.. one further on (ez_idx) | P2 | *Done; scenario ezoom* |
 | A-52r | **SEL's knobs at the foot** (LOAF BREAKER, 11 Nov 2026, 0.258, FLEXOR): SEL held 0.3 s or locked (SEL x2): the foot shows SEL + K1-K4, the functions (SK_NAME, amber) and their values (selk_value), the page's again when SEL goes up or is freed (ui.sel_foot, ui.sel_t); freeing a lock no longer counts as a click (the card opened) | P2 | *Done; scenario selfoot (CI)* |
 | A-52s | **Before going public** (LOAF BREAKER, 11 Nov 2026, 0.259, FLEXOR): ARP's MORE tab gone for now (two tabs: ARP EFFECTS, BLACK KEYS); SYSTEM › MIDI without the BT port box and the clock out "TO USB"; README's tagline HARDCORE - GABBER - BREAKCORE - TERROR - SPEEDCORE | P2 | *Done* |
@@ -770,34 +771,7 @@ user presets (the kick is saved with the settings), and the overload guard (E-7,
   and may surprise when the lock is forgotten: SEL + ENV (a DROP instead of SONG), SEL + PRESETS (the kick or the
   pattern instead of the page's preset), SEL + FX on EFFECTS (the slot bypassed), SEL + SELECT (the drums' filter
   instead of the tempo or the tabs). FLEXOR to say which he plays one-handed with SEL locked.
-- **SEL / REC + OCT- / OCT+ as shortcut buttons, set aside** (2 Dec 2026, FLEXOR: "met de côté le fait qu'il serait bien
-  de se servir de SEL et de REC pour utiliser OCT- et OCT+ comme de nouveaux boutons sur lesquels placer des raccourcis
-  pour plus d'ergonomie"): four new places for assignable shortcuts (SEL + OCT-, SEL + OCT+, REC + OCT-, REC + OCT+), as
-  SEL BLK / REC BLK assign the black keys. Today OCT- / OCT+ alone pitch the break (both: back to 0) and SEL + OCT does
-  nothing; with REC armed and stopped they move the step-entry cursor (OCT+ a REST, OCT- a step back), so REC + OCT
-  would only be a shortcut with REC MODE BLACK KEYS (REC the second SEL). To settle: which functions (black-key
-  functions, page jumps, BREAK TIME, a SAVE), where to assign them (ARP's SEL BLK / REC BLK pages), saved in set2.
-
----
-
-## 13. Milestones
-
-| Milestone | Scope | Exit criteria |
-| --- | --- | --- |
-| **M0 Pipeline** | fm1-base bootstrapped, app builds, flashes, restores to stock | App boots on the FM-1 showing CHOPPAH; stock restore tested once |
-| **M1 Break player** | Bank format, ADPCM decode to pool, 1 built-in break, 16 slices on white keys, play/stop, tempo, repitch, fades | A-1, A-3, A-4, A-6, A-37 pass on device. *Built and simulator-tested 30 Oct 2026 (image 352 KB, pool 210 KB): engine, all pads, 4 FX + DJ filter + limiter, plus an 8-break Amen bank built into the image (Cyberworm's royalty-free cw_amen loops from archive.org, 22.05 kHz ADPCM, 16 slices each) chosen on ALGORITHM. Flashed to the FM-1 30 Oct 2026 (FM-1_8600); on-device acceptance checks still to run.* |
-| **M2 Sequencer + generator** | Steps, swing, generator, randomize, tap tempo, patterns, persistence | A-7, A-10, A-11, A-38, B-14, B-20, B-21 |
-| **M3 Remix FX + looper** | Freeze, reverse gate, retrigger, RMX, step random, pitch ±, looper with overdub | §4.3, §4.4 P0 rows |
-| **M4 DSP** | Ring mod, stereo HPF, flanger, degrader, master DJ filter + limiter; overload guard | §4.5 P0 rows, N-1, N-2 |
-| **M5 Breaks** | prep tool (built); loading your own breaks dropped 3 Nov 2026 | §4.7 |
-| **M6 Performance mode** | Black-key pads, hold-to-loop, scrub, tape stop, p-locks, chains | §5 P0 rows |
-| **M7 MIDI + sync** | Clock in/out, note/CC maps, USB audio recording flow | §4.8 |
-| **M8 Release 1.0** | Manual, help cards, emulator, web installer, soak test | All P0 + N-1..N-6. *LOAF BREAKER (11 Nov 2026): the manual, the help cards, the emulator, the installer and a 30-minute simulator soak at every release are done; to go: the FM-1 tests (Firmware Hub point 5), the repository public, the breaks' rights; then `LOAF_MAJOR` 1 makes the release 1.00 (package 2.0.0, above 0.220's 1.0.21)* |
-
----
-
-## 14. References
-
+- **SEL / REC + OCT- / OCT+ as shortcut buttons**: done 2 Dec 2026 (A-52s).
 - Amen Break Generator (Revived), App Store listing: feature reference for §4
 - fm1-base: https://github.com/charlesvestal/fm1-base (platform, MPL-2.0)
 - felucca-bsp: https://github.com/hugelton/felucca-bsp

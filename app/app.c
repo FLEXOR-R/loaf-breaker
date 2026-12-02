@@ -365,9 +365,17 @@ static uint32_t recb_fn(uint32_t j);     /* (0.9.93: its REC layer's, below) */
 static uint16_t bk_rec_dn;               /* (0.9.93: the black keys pressed with REC (REC MODE BLACK KEYS), their REC
                                           * function: bit j) */
 static uint32_t bk_fn(uint32_t j)        /* black key j's (0..10) function (0.9.49: pressed with SEL, its SEL KEYS
-                                          * function, when it has one) */
+                                          * function, when it has one; 2 Dec 2026: 11 OCT-, 12 OCT+ with SEL or REC, BKF_N
+                                          * none) */
 {
     uint32_t p = bk_preset(), f;
+    if (j == 11u || j == 12u) {
+        if (bk_sel_dn >> j & 1u && selb_fn(j))
+            return selb_fn(j) - 1u;
+        if (bk_rec_dn >> j & 1u && recb_fn(j))
+            return recb_fn(j) - 1u;
+        return BKF_N;
+    }
     j %= 11u;
     if (bk_sel_dn >> j & 1u && selb_fn(j))
         return selb_fn(j) - 1u;
@@ -531,8 +539,12 @@ typedef struct {
     uint8_t sw[2];                       /* (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou
                                           * les drums se sont unmute") the latched switches as saved: [0] SW_TAG | bit 0 KIL,
                                           * bit 1 KBR, bits 2-4 X2 X4 TRI; [1] the drums off (KDR KSN KHH KCP, drum_mute's
-                                          * bits); untagged (older saves): all on. set2's last byte: a new field needs set2
-                                          * longer (klab + set2 3,008 of 3,840 B) */
+                                          * bits); untagged (older saves): all on */
+    uint8_t oct[4];                      /* (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a
+                                          * gauche dans SEL black et SEL rec") SEL + OCT-, SEL + OCT+, REC + OCT-, REC +
+                                          * OCT+: a black-key function each, 1 + BKF_*, 0 none (OCT- / OCT+ as ever).
+                                          * set2's last field: a new one is appended after it (klab + set2 3,012 of
+                                          * 3,840 B) */
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -1074,9 +1086,11 @@ static uint8_t *rl_at(uint32_t i)        /* (i 0..14: the keys', then the knobs'
     }
     return &kx2.rsv[RL_RSV + 1u + i % 15u];
 }
-static uint32_t recb_fn(uint32_t j)      /* (black key j's REC function, 1 + BKF_*; 0: none) */
+static uint32_t recb_fn(uint32_t j)      /* (black key j's REC function, 1 + BKF_*; 0: none; 11 / 12 REC + OCT- / OCT+) */
 {
     uint32_t f = j < 11u && rl_ok() ? kx2.rsv[RL_RSV + 1u + j] : 0u;
+    if (j == 11u || j == 12u)
+        return set2.oct[2u + j - 11u] <= BKF_N ? set2.oct[2u + j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.93: FLEXOR LAYOUT's own REC layer) */
         f = j < 11u ? FLX_RL[j] : 0u;
     return f <= BKF_N ? f : 0u;
@@ -1089,6 +1103,7 @@ static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*
 static void selk_clear(void)             /* (0.9.49: the SEL layer, none: RESET ALL, RESET's PADS) */
 {
     memset(kx2.selk, 0, sizeof kx2.selk);
+    memset(set2.oct, 0, sizeof set2.oct);   /* (2 Dec 2026: SEL / REC + OCT- / OCT+) */
     memset(kx2.rsv, 0, KIT_BPM0);        /* (SEL WHITE's 32 bytes, unused since 0.9.71) */
     if (rl_ok())                         /* (0.9.93: the REC layer's keys and knobs too, REC MODE kept) */
         memset(&kx2.rsv[RL_RSV + 1u], 0, 15u);
@@ -1128,9 +1143,12 @@ static void ovl_order_fix(void)
         set.rsv2[6] = (uint8_t)((set.rsv2[6] & 0xF0u) | MAP[set.rsv2[6] & 15u]);
     }
 }
-static uint32_t selb_fn(uint32_t j)      /* (black key j's SEL function, 1 + BKF_*; 0: none) */
+static uint32_t selb_fn(uint32_t j)      /* (black key j's SEL function, 1 + BKF_*; 0: none; 11 / 12 SEL + OCT- / OCT+, 2 Dec
+                                          * 2026, the player's own on every layout) */
 {
     uint32_t f = j < 11u ? kx2.selk[j] : 0u;   /* (the REC key's, 11, 0.9.70-0.9.92: gone, 0.9.93) */
+    if (j == 11u || j == 12u)
+        return set2.oct[j - 11u] <= BKF_N ? set2.oct[j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.78: FLEXOR LAYOUT's own SEL layer) */
         f = j < 11u ? FLX_SEL[j] : 0u;
     return f <= BKF_N ? f : 0u;

@@ -93,11 +93,25 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
 }
 static const char *bk_long(uint32_t j) { return BKF_LONG[bk_fn(j)]; }
 static const char *bk_short(uint32_t j) { return BKF_NAME[bk_fn(j)]; }
-static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3") */
+static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3"; 2 Dec 2026: 11 OCT-, 12 OCT+) */
 {
     t[0] = 0;
+    if (j == 11u || j == 12u) {
+        text_cat(t, j == 11u ? "OCT-" : "OCT+");
+        return;
+    }
     text_cat(t, "KEY ");
     int_text((int32_t)j % 11 + 1, t + 4);
+}
+/* (2 Dec 2026, FLEXOR) SEL BLK and REC BLK: OCT- and OCT+ left of key 1, K2's order OCT- OCT+ 1 .. 11 (ui.bk_sel 11, 12,
+ * then 0 .. 10); BLACK KEYS: the eleven */
+#define BK_SL_PAGE (ui.opage == 2u || ui.opage == 7u)
+static uint32_t bk_slpos(uint32_t s) { return s >= 11u ? s - 11u : s + 2u; }
+static uint32_t bk_slsel(uint32_t p) { return p < 2u ? 11u + p : p - 2u; }
+static void bk_sel_fix(void)             /* (a key 11 / 12 picked on SEL BLK, then BLACK KEYS: key 1) */
+{
+    if (ui.bk_sel >= (BK_SL_PAGE ? 13u : nbk()))
+        ui.bk_sel = 0u;
 }
 #define FLAY_TAG 0x5Cu                    /* (kx2.rsv[52]: FLEXOR LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
 static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR; 0.9.78, FLEXOR's new FLEXOR LAYOUT: its ARP keys' effects, its
@@ -137,8 +151,7 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
 static void bk_say(void)
 {
     char t[24];
-    if (ui.bk_sel >= nbk())
-        ui.bk_sel = 0u;
+    bk_sel_fix();
     bk_key_name(ui.bk_sel, t);
     if (ui.opage == 2u || ui.opage == 7u) {   /* (0.9.49: SEL KEYS, SEL + the key; 0.9.93 REC BLK, REC + it) */
         uint32_t f = ui.opage == 7u ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
@@ -159,10 +172,13 @@ static void bk_pick(uint32_t j)          /* a black key pressed on BLACK KEYS */
 static void bk_value(int i, char *t)
 {
     t[0] = 0;
+    bk_sel_fix();
     if (ui.opage == 2u || ui.opage == 7u) {   /* (0.9.49: SEL KEYS: K2 the key, K3 its SEL function; 0.9.93 REC BLK
                                           * alike, SEL BLK's K4 REC MODE) */
         uint32_t f = ui.opage == 7u ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
-        if (i == 1)
+        if (i == 1 && ui.bk_sel >= 11u)
+            bk_key_name(ui.bk_sel, t);
+        else if (i == 1)
             int_text((int32_t)ui.bk_sel % 11 + 1, t);
         else if (i == 2)
             text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
@@ -194,15 +210,21 @@ static void bk_turn(int i, int32_t d)
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
+    bk_sel_fix();
     if (ui.opage == 7u && i != 1) {      /* (0.9.93: REC BLK: K3 the key's function with REC, ITS OWN then every
                                           * function, round) */
         uint8_t *v;
         if (i != 2)
             return;
         bk_release_all();
-        if (bk_preset() == BKP_FLEXOR)   /* (FLEXOR LAYOUT's REC layer the preset's: edited, a CUSTOM of it first) */
-            bk_custom_of();
-        v = rl_at(ui.bk_sel % 11u);
+        if (ui.bk_sel >= 11u)            /* (2 Dec 2026: REC + OCT- / OCT+, the player's own on every layout) */
+            v = &set2.oct[2u + ui.bk_sel - 11u];
+        else {
+            if (bk_preset() == BKP_FLEXOR)   /* (FLEXOR LAYOUT's REC layer the preset's: edited, a CUSTOM of it
+                                          * first) */
+                bk_custom_of();
+            v = rl_at(ui.bk_sel % 11u);
+        }
         *v = (uint8_t)((recb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
         if (*v == 1u + BKF_SCH)          /* (1 Dec 2026: SCH as PLY, passed over: a key set to it still works) */
             *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
@@ -213,11 +235,13 @@ static void bk_turn(int i, int32_t d)
     }
     if (ui.opage == 2u && i != 1) {      /* (0.9.49, FLEXOR: SEL KEYS: K3 the key's function with SEL, ITS OWN (none)
                                           * then every function, round) */
-        uint8_t *v = &kx2.selk[ui.bk_sel % 11u];
+        uint8_t *v = ui.bk_sel >= 11u ? &set2.oct[ui.bk_sel - 11u] : &kx2.selk[ui.bk_sel % 11u];   /* (2 Dec 2026:
+                                          * SEL + OCT- / OCT+) */
         if (i != 2)
             return;
         bk_release_all();
-        if (bk_preset() == BKP_FLEXOR)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of it first) */
+        if (bk_preset() == BKP_FLEXOR && ui.bk_sel < 11u)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of
+                                          * it first) */
             bk_custom_of();
         *v = (uint8_t)((selb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
         if (*v == 1u + BKF_SCH)          /* (SCH passed over) */
@@ -236,7 +260,10 @@ static void bk_turn(int i, int32_t d)
         flexor_lay_fix(1);               /* (0.9.58: its key 5 RISE) */
         app_say("BLACK KEYS", BKP_NAME[p]);
     } else if (i == 1) {
-        ui.bk_sel = (uint8_t)clamp((int32_t)ui.bk_sel + dir, 0, (int32_t)nbk() - 1);   /* (0.9.58: the
+        if (BK_SL_PAGE)                  /* (2 Dec 2026: OCT- OCT+ then the keys) */
+            ui.bk_sel = (uint8_t)bk_slsel((uint32_t)clamp((int32_t)bk_slpos(ui.bk_sel) + dir, 0, 12));
+        else
+            ui.bk_sel = (uint8_t)clamp((int32_t)ui.bk_sel + dir, 0, (int32_t)nbk() - 1);   /* (0.9.58: the
                                           * REC key last; 0.9.93 not on REC BLK: REC is held there) */
         bk_say();
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -270,18 +297,24 @@ static void draw_bk(void)
     uint32_t band, j, p = bk_preset();
     int sl = ui.opage == 2u || ui.opage == 7u, rl = ui.opage == 7u;   /* (0.9.49: SEL KEYS; 0.9.93 REC BLK) */
     char t[40];
+    bk_sel_fix();
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 52, C_BLACK);
         cv_oy = -(int32_t)band * 52;
-        for (j = 0; j < nbk(); j++) {
-            uint32_t f = bk_fn(j), sf = rl ? recb_fn(j) : selb_fn(j);
-            int32_t kw = 17, x = 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
+        for (j = 0; j < nbk() + (sl ? 2u : 0u); j++) {   /* (2 Dec 2026: SEL BLK / REC BLK, OCT- and OCT+ at the left) */
+            uint32_t f = j < 11u ? bk_fn(j) : BKF_N, sf = rl ? recb_fn(j) : selb_fn(j);
+            int32_t kw = sl ? 15 : 17, x = sl ? (j >= 11u ? 2 + (int32_t)(j - 11u) * 17
+                                                : 40 + (int32_t)j * 17 + (int32_t)GRP[j] * 3)
+                                         : 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
             int sel = j == ui.bk_sel, chop = sl ? !sf : f == BK_LAY[0][j];
             const char *n = sl ? (sf ? BKF_NAME[sf - 1u] : "-") : bk_short(j);
             cv_rect(x, 6, kw, 30, sel ? C_WHITE : chop ? C_LINE : C_AMB);
             cv_rect(x + 1, 7, kw - 2, 28, sel ? C_HI : C_BLOCK);
             t[0] = 0;
-            int_text((int32_t)j + 1, t);
+            if (j >= 11u)
+                text_cat(t, j == 11u ? "O-" : "O+");
+            else
+                int_text((int32_t)j + 1, t);
             cv_text(x + (kw - text_w(&FONT_T, t)) / 2, 9, &FONT_T, t, sel ? C_BLACK : C_DIM);
             cv_text(x + (kw - text_w(&FONT_T, n)) / 2, 23, &FONT_T, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE);
         }
@@ -293,7 +326,8 @@ static void draw_bk(void)
             cv_text(6, 50, &FONT_B, f ? BKF_LONG[f - 1u] : "ITS OWN", C_HI);
             t[0] = 0;
             text_cat(t, "WITHOUT: ");
-            text_cat(t, bk_long(ui.bk_sel));
+            text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "THE BREAK'S PITCH DOWN" : "THE BREAK'S PITCH UP")
+                                         : bk_long(ui.bk_sel));
             cv_text(6, 72, &FONT_XS, t, C_GRAY);
             cv_text(6, 86, &FONT_XS, rl ? "REC + THIS KEY PLAYS THE ONE ABOVE" : "SEL + THIS KEY PLAYS THE ONE ABOVE", C_DIM);
             cv_oy = 0;

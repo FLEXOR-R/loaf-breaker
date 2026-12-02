@@ -1,0 +1,78 @@
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans SEL black et
+# SEL rec"): ARP › SEL BLK, OCT- left of key 1 (K2), given KDR (K3): SEL + OCT- switches the drums off and back, the
+# break's pitch untouched; OCT- alone the pitch as ever. REC BLK alike with REC MODE BLACK KEYS (REC + OCT+).
+#   app/build/host/loaf-breaker_host tests/scenarios/octkeys.txt app/build/scenarios
+wait 4200
+tap ARP
+wait 300
+turn SELECT 2 10
+wait 300
+expect opage 2
+turn K2 -2 60
+wait 200
+expect bk_key 11
+turn K3 31 60
+wait 200
+expect selk 31
+shot octsel.png
+tap HOME
+wait 300
+tap PLAY
+wait 600
+expect dmute 0
+expect bpitch 0
+press SEL
+wait 60
+press OCT-
+wait 100
+release OCT-
+wait 60
+release SEL
+wait 200
+expect dmute 7
+expect bpitch 0
+press SEL
+wait 60
+press OCT-
+wait 100
+release OCT-
+wait 60
+release SEL
+wait 200
+expect dmute 0
+tap OCT-
+wait 200
+expect bpitch -1
+tap OCT+
+wait 200
+expect bpitch 0
+# REC MODE BLACK KEYS (SEL BLK's K4), REC BLK: OCT+ given KHH: REC + OCT+ the hat off
+tap ARP
+wait 300
+turn SELECT 2 10
+wait 300
+expect opage 2
+turn K4 1 10
+wait 200
+turn SELECT 1 10
+wait 300
+expect opage 7
+turn K2 -1 60
+wait 200
+expect bk_key 12
+turn K3 33 60
+wait 200
+tap HOME
+wait 300
+press REC
+wait 60
+press OCT+
+wait 100
+release OCT+
+wait 60
+release REC
+wait 200
+expect dmute 2
+expect bpitch 0
+tap PLAY
+wait 300

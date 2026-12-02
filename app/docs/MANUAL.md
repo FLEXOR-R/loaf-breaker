@@ -763,6 +763,10 @@ plays as without SEL. While a black key with knobs is held with SEL (held or loc
 shows that effect's settings and K1–K4 tune them; SEL + K1–K4 again once the key is let go. SAVE keeps them; RESET's
 SEL KEYS and RESET ALL clear them.
 
+Left of key 1, two more: **OCT-** and **OCT+** (O- and O+). Give one a function and **SEL + OCT-** (or OCT+) plays it,
+as a black key, held while you hold OCT. With nothing given, OCT- and OCT+ pitch the break as ever, SEL or not. They
+are yours on every layout, FLEXOR LAYOUT too.
+
 ![SEL BLACK: key 11 with SEL, KICKS X2 (without SEL: SUB FX)](img/screen-selblack.png "SEL BLACK")
 
 ### REC MODE: REC as a second SEL
@@ -773,7 +777,8 @@ their **REC functions**, the knobs their **REC + K1–K4** functions. REC alone 
 record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, only in BLACK KEYS:
 
 - **REC** (REC BLACK): as SEL BLK, **K2 KEY** (or ALGORITHM, or press the key), **K3 REC +**: what that key does
-  with REC, ITS OWN or any function. The eleven black keys (REC is the one you hold).
+  with REC, ITS OWN or any function. The eleven black keys (REC is the one you hold), and left of them **OCT-** and
+  **OCT+**: REC + OCT- / OCT+ play the function you give them.
 - **REC K** (REC KNOB ASSIGN): as ASSIGN, the four knobs on the left, every function on the right by family; turn
   K1–K4 to give REC + that knob a function, ALGORITHM jumps a family. Left of the first one, **NONE**: that knob
   stays the page's own while REC is held.
