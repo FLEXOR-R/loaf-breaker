@@ -1013,7 +1013,8 @@ static uint32_t pl_hits(uint32_t l)      /* (the steps on in what the lane plays
 static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's step playing, -1 stopped) */
 {
     static const uint8_t DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};
-    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = st->pat_pos;
+    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = st->pat_pos >> (set.bkeys.bk[BK_BHALF] & 1u);   /* (BREAK
+                                          * TIME HALF: the break's own 16ths, as the engine counts them, 2 Dec 2026) */
     if (!st->playing)
         return -1;
     return (int32_t)(pos / div % pl_n(l));
@@ -1279,7 +1280,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets 
 }
 static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the pattern asked in on the bar's last 16th) */
 {
-    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos & 15) != 15))
+    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos >> (set.bkeys.bk[BK_BHALF] & 1u) & 15) != 15))
         return;
     set2.pl_cur = pl_next;
     pl_next = 0xFFu;

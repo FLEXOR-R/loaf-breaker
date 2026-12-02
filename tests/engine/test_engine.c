@@ -3353,6 +3353,32 @@ static void test_poly(void)
         }
         CHECK(jl == 0u && jf >= 4u, "POLY: the LOOP lane the loop as it is (%u jumps), the FX row's rolls on it (%u)", jl, jf);
     }
+    {                                    /* (2 Dec 2026, FLEXOR: BREAK TIME HALF, the lanes in the break's own 16ths: a kick
+                                          * on every odd step heard; counted in the tempo's 16ths, the break's steps fall on
+                                          * the even ones only, and none of them would be) */
+        uint32_t i, n, j = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 8.0f) - 64u;
+        float prev = -1.0f;
+        fresh(2);
+        brk_auto_roles(&brk);
+        brk_half_time(1);
+        brk_poly(0u, 0u);
+        brk_poly_steps(0u, 0u, 0xAAAAu);
+        brk_poly_mix(1u);
+        brk_play(1);
+        for (i = 0; i < len; i += n) {
+            brk_status_t st;
+            n = len - i < 64u ? len - i : 64u;
+            brk_render(buf, n);
+            brk_status(&st);
+            if (prev >= 0.0f && st.pos < prev - 200.0f)
+                j++;
+            prev = st.pos;
+        }
+        brk_poly_steps(0u, 0u, 0u);
+        brk_poly_mix(0u);
+        brk_half_time(0);
+        CHECK(j >= 4u, "POLY at BREAK TIME HALF: its steps the break's 16ths, the odd ones heard (%u jumps)", j);
+    }
 }
 
 static void test_step_roll(void)

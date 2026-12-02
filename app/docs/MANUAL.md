@@ -901,7 +901,7 @@ card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and 
 - **K3 WAVE ZOOM**: how much of the past the wave holds.
 - **K4 BREAK TIME**: NORMAL, or HALF: the break at half the tempo, at its own speed, its steps every other 16th, while
   the kick, the drums and the clock stay at the tempo: a 115 break under a 230 kick (SEL + ALGORITHM too, on the pages
-  where ALGORITHM is the break).
+  where ALGORITHM is the break). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off, K1 **EFFECT** and K2 **ON / OFF**
 too. Each effect's card is a small picture with that effect done to it, lit when on. Effect 8 is **LOAF LORD**: LOAF

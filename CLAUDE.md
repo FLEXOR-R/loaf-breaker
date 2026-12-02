@@ -517,6 +517,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   or scheme pl_ld - 1 into set2.pl / plx (its PICK kept), 0 OWN the copy `pl_ld_p` / `pl_ld_x` taken at the first LOAD on
   that pattern (`pl_ld_at`, RAM). RESET › BREAK PATTERNS (track.c RST_BPAT, after SPLITS): BP1-BP16 pl_blank. Scenario
   poly.
+  BREAK TIME HALF (2 Dec 2026, FLEXOR: "le séquenceur de break suive son rythme, indépendamment du reste"): its
+  place in the break's own 16ths, (steps_total - pat_org) >> 1 (dsp brk.c on_step's `pp`; on_step runs every other
+  16th then: the odd steps were never heard), a STOP's fall and every step ROLL (`bl`, SEQ's too) in the break's 16ths;
+  global.c pl_step_now and poly_frame the same; the drums keep the tempo's. Engine test (a kick on every odd step).
 - ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
   même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
   `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
