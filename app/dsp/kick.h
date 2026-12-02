@@ -161,6 +161,16 @@ typedef struct {
 #define KICK_XO_N 53u
 #define KICK_PX_DB 18
 void kick_set_px(const kick_px_t *x);    /* main loop: the kick playing's */
+/* LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive"; the D+ TYPEs of 0.9.108
+ * changed nothing at his levels, D+ DRIVE at its bottom): WRECK, a stage of its own after the DISTOs (before the SUB
+ * SPLIT's lows come back), its AMOUNT its own, heard whatever the drive: TYPE, AMOUNT, TONE (each type's colour), MIX.
+ * type 0: off, the kick bit for bit as before */
+typedef struct {
+    uint8_t type, amt, tone, mix;        /* type KICK_WR_*; amt, tone, mix 0..100 */
+} kick_wr_t;
+enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
+       KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_TYPES };
+void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
 /* main loop: STACK's attack, its kick, SYNTH and LAB (its own STACK not heard); k 0: off */
 void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l);
 void kick_set_solo(uint32_t s);          /* STACK's SOLO: 0 both, 1 the attack alone, 2 the tail alone */

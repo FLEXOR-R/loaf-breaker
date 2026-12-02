@@ -5,7 +5,7 @@
 /* ---- the KICK page (PRD K-*): EDIT opens it, EDIT again the next sub-page. The white keys are the kick's 16
  * steps, ALGORITHM the layer, PRESETS the built-in kicks, SEL + EDIT through the FX chain or around it */
 enum { KP_MIX, KP_LAYER, KP_FX, KP_MACRO, KP_OUT, KP_TERROR, KP_TMORE, KP_TERROR2, KP_SYN1, KP_SYN2, KP_BASS, KP_KNOBS,
-       KP_KSET, KP_CMORPH, KP_STYLE, KP_TAIL, KP_TAIL2, KP_STACK, KP_TOOLS, KP_PRESET, KP_TOK, KP_GATE, KP_PREQ, KP_PREQ2, KP_XSUB, KP_PREQ3, KPAGES };   /* (KP_TOK,
+       KP_KSET, KP_CMORPH, KP_STYLE, KP_TAIL, KP_TAIL2, KP_STACK, KP_TOOLS, KP_PRESET, KP_TOK, KP_GATE, KP_PREQ, KP_PREQ2, KP_XSUB, KP_PREQ3, KP_WRECK, KPAGES };   /* (KP_TOK,
                                           * KP_GATE: 0.9.45, FLEXOR's Kick Lab 2) */   /* (KP_PRESET: LOAF
                                           * BREAKER 0.253, FLEXOR: ATTACK's first part, the built-in kicks alone) */
 /* LOAF BREAKER: the KICK LAB, the menu's LAB section (klab in app.c, kick.h kick_lab_t): TAIL (K1 MODE, K2 NOTE, K3
@@ -207,6 +207,7 @@ static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything
     klab.cur = (*klmem_at(n));
     *kx2_at(set.kslot) = *kx2_at(n);     /* (0.9.45: its TOK and TAIL GATE too) */
     *kpx_at(set.kslot) = *kpx_at(n);     /* (0.9.82: its PRE EQ and SUB SPLIT) */
+    set2.kwr[set.kslot % KICK_MEMS] = set2.kwr[n % KICK_MEMS];   /* (2 Dec 2026: its WRECK) */
     changed_kick();
     changed_fx();
 }
@@ -220,18 +221,21 @@ static void kick_mem_turn(int32_t d)
 static const char *const KPAGE_NAME[KPAGES] = {"MIX", "LAYER", "LAYER FX", "MACRO", "OUT", "DISTO", "DISTO +",
                                                 "SCREAM", "SYNTH", "SYNTH +", "BASS", "KNOBS", "K SET",
                                                 "CLEAN MORPH", "ASSIGN", "TAIL", "TAIL +", "STACK", "TOOLS", "PRESET",
-                                                "TOK", "TAIL GATE", "PRE LOW", "PRE MID", "SUB SPLIT", "PRE HIGH"};
+                                                "TOK", "TAIL GATE", "PRE LOW", "PRE MID", "SUB SPLIT", "PRE HIGH",
+                                                "WRECK"};
 /* the kick's parts in a row, as ALGORITHM turns through them: MIX, SUB, SUB FX, PUNCH, PUNCH FX, GRIT, GRIT FX,
  * CLICK, CLICK FX, MACRO, OUT (each a sub-page, and for a layer its layer); LOAF BREAKER TEST: then EQ BANDS, EQ
  * SHAPE (the KICK EQ page), FX 1, FX 2 (the FX page on the kick's slots), TERROR, TERROR +, TERROR 2 */
 #define KP_BASE (3u + 2u * KICK_LAYERS)
-#define KPARTS (KP_BASE + 28u)       /* (LOAF BREAKER: then the LAB's TAIL, TAIL +, STACK, TOOLS; then PRESET, 0.253; TOK,
+#define KPARTS (KP_BASE + 29u)       /* (LOAF BREAKER: then the LAB's TAIL, TAIL +, STACK, TOOLS; then PRESET, 0.253; TOK,
                                           * TAIL GATE, 0.9.45) */
 #define KP_PART_PRESET (KP_BASE + 21u)
 #define KP_PART_TOK (KP_BASE + 22u)
 #define KP_PART_GATE (KP_BASE + 23u)
 #define KP_PART_PREQ (KP_BASE + 24u)     /* (0.9.82, FLEXOR: DIRT's PRE EQ, PRE EQ +, SUB SPLIT, its last three) */
 static int kpx_page(void) { return ui.kpage >= KP_PREQ && ui.kpage <= KP_PREQ3; }   /* (0.9.87: PRL PRM XSUB PRH) */
+#define KP_PART_WRK (KP_BASE + 28u)      /* (2 Dec 2026, FLEXOR: DIST's WRECK, last) */
+static int wr_page(void) { return ui.kpage == KP_WRECK; }
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
                                             "SYNTH", "SYNTH +", "BASS", "KNOBS"};   /* (then K1 SET .. K4 SET: "K1 C SUB") */   /* (SYNTH, SYNTH +: ALGORITHM left from MIX) */
@@ -245,6 +249,8 @@ static uint32_t kick_part(void)
         return ui.kpage == KP_TOK ? KP_PART_TOK : KP_PART_GATE;
     if (ui.page == PG_KICK && kpx_page())
         return KP_PART_PREQ + (uint32_t)(ui.kpage - KP_PREQ);
+    if (ui.page == PG_KICK && wr_page())
+        return KP_PART_WRK;
     if (ui.page == PG_FX)
         return KP_BASE + 2u + (uint32_t)(ui.fx_focus - BRK_FX_SLOTS) % 2u;
     if (ui.kpage == KP_CMORPH)
@@ -272,6 +278,10 @@ static void kick_part_name(uint32_t p, char *t)
     }
     if (kpx_part(p)) {
         text_cat(t, KPAGE_NAME[KP_PREQ + p - KP_PART_PREQ]);
+        return;
+    }
+    if (p == KP_PART_WRK) {
+        text_cat(t, "WRECK");
         return;
     }
     if (p == KP_BASE + 15u) {
@@ -318,14 +328,14 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 7u, 1u, 1u, 9u};
+static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 8u, 1u, 1u, 9u};
 static const uint8_t KSECT[KSECTS][11] = {{32u}, {7u, 8u, 3u, 4u, 30u, 33u},   /* (0.9.87, FLEXOR: "SFX, PFX, GFX et CFX après
                                           * leur paramètre ... afin de libérer de la place dans DIST": each layer's
                                           * effect right after it, CLICK CFX PUNCH PFX here, SUB SFX GRIT GFX in BODY) */   /* (ATTACK: PRESET first, 0.253; TOK last, 0.9.45:
                                           * the parts before where they were) */
                                          {0u, 1u, 2u, 5u, 6u, 18u, 19u, 9u, 10u}, {28u, 29u, 20u, 26u, 34u},   /* (TAIL: its GATE
                                           * last, 0.9.45) */
-                                        {15u, 16u, 17u, 35u, 36u, 38u, 37u}, {13u}, {14u},   /* (DIRT: PRE EQ,
+                                        {15u, 16u, 17u, 35u, 36u, 38u, 37u, 39u}, {13u}, {14u},   /* (DIRT: PRE EQ,
                                           * PRE EQ +, SUB SPLIT last, 0.9.82; 0.9.87, FLEXOR: PRL PRM PRH, then XSUB) */
                                         {21u, 27u, 22u, 23u, 24u, 25u, 31u, 11u, 12u}};   /* (KNOBS: KP_BASE + 10 ..; 26 CLEAN MORPH;
                                           * 0.9.29, FLEXOR: ASSIGN right after KNOBS) */
@@ -421,6 +431,8 @@ static void kick_part_set(uint32_t p)
         ui.kpage = p == KP_PART_TOK ? KP_TOK : KP_GATE;
     else if (kpx_part(p))                /* (0.9.82: DIRT's PRE EQ, PRE EQ +, SUB SPLIT) */
         ui.kpage = (uint8_t)(KP_PREQ + p - KP_PART_PREQ);
+    else if (p == KP_PART_WRK)           /* (2 Dec 2026: WRECK) */
+        ui.kpage = KP_WRECK;
     else if (p >= KP_BASE) {                  /* (TEST) the KICK EQ, the kick's FX slots, its TERRORs */
         uint32_t q = (p - KP_BASE) % 21u;
         if (q >= 17u)                    /* (LOAF BREAKER: the LAB) */
@@ -474,7 +486,8 @@ static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"}
                                                {"LEVEL", "TYPE", "PITCH", "LENGTH"}, {"DIVISION", "LENGTH", "FADE IN", ""},
                                                {"LOW DB", "LOW FREQ", "LOW Q", "RESET"}, {"MID DB", "MID FREQ", "MID Q", "RESET"},
                                                {"X FREQ", "SUB LEVEL", "SUB DIRT", "SUB DECAY"},
-                                               {"HIGH DB", "HIGH FREQ", "HIGH Q", "RESET"}};   /* (0.9.82: PRE
+                                               {"HIGH DB", "HIGH FREQ", "HIGH Q", "RESET"},
+                                               {"TYPE", "AMOUNT", "TONE", "MIX"}};   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
                                           * EQ LOW and MID each beside its frequency, PRE EQ + HIGH's and the MID's Q, 0.9.83,
                                           * FLEXOR;
                                           * SUB SPLIT) */   /* (KNOBS,
@@ -703,6 +716,74 @@ static void kpx_turn(int i, int32_t d)
     changed_kick();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+/* (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive") DIST's WRECK: K1 TYPE, K2 AMOUNT,
+ * K3 TONE (each type's colour), K4 MIX; each kick memory its own (set2.kwr, kick.h kick_wr_t); a type picked from OFF
+ * starts at AMOUNT 50, TONE 50, MIX 100 */
+static const char *const WR_NAME[KICK_WR_TYPES] = {"OFF", "DECIMATE", "BITS", "SUB OCT", "RING", "STAGES", "BIAS",
+                                                   "TAPE", "DIODE"};
+static void wr_value(int i, char *t)
+{
+    const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+    t[0] = 0;
+    if (i == 0) {
+        text_cat(t, WR_NAME[w->type < KICK_WR_TYPES ? w->type : 0u]);
+        return;
+    }
+    if (!w->type) {
+        text_cat(t, "-");
+        return;
+    }
+    if (i == 1 && w->type == KICK_WR_DECIM) {   /* (its rate) */
+        int_text((int32_t)(44.1f / (1.0f + (float)w->amt * (float)w->amt * 0.0031f) + 0.5f), t);
+        text_cat(t, " KHZ");
+    } else if (i == 1 && w->type == KICK_WR_BITS) {   /* (its bits) */
+        int_text((int32_t)(12.0f - 0.1f * (float)w->amt + 0.5f), t);
+        text_cat(t, " BITS");
+    } else if (i == 2 && w->type == KICK_WR_RING) {   /* (the ratio to the SUB's note) */
+        int32_t r = (int32_t)(5.0f + 0.75f * (float)w->tone + 0.5f);
+        char d[3] = {'.', (char)('0' + r % 10), 0};
+        text_cat(t, "X");
+        int_text(r / 10, t + 1);
+        text_cat(t, d);
+    } else {
+        int_text((int32_t)(i == 1 ? w->amt : i == 2 ? w->tone : w->mix), t);
+        text_cat(t, "%");
+    }
+}
+static float wr_norm(int i)
+{
+    const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+    if (i == 0 || !w->type)
+        return -1.0f;
+    return (float)(i == 1 ? w->amt : i == 2 ? w->tone : w->mix) * 0.01f;
+}
+static void wr_turn(int i, int32_t d)
+{
+    kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+    char t[16];
+    if (i == 0) {
+        uint32_t was = w->type;
+        w->type = (uint8_t)clamp((int32_t)w->type + (d > 0 ? 1 : -1), 0, KICK_WR_TYPES - 1);
+        if (!was && w->type) {           /* (from OFF: heard at once) */
+            if (!w->amt)
+                w->amt = 50u;
+            if (!w->tone)
+                w->tone = 50u;
+            if (!w->mix)
+                w->mix = 100u;
+        }
+    } else if (!w->type)
+        return;
+    else {
+        uint8_t *v = i == 1 ? &w->amt : i == 2 ? &w->tone : &w->mix;
+        *v = (uint8_t)clamp((int32_t)*v + d * 2, 0, 100);
+    }
+    wr_value(i, t);
+    app_say(KN_KICK[KP_WRECK][i & 3], t);
+    set_dirty = 1u;
+    changed_kick();
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 /* LOAF BREAKER: OUT's K2 TERROR, K3 TERROR 2 (kick.h), 0..100 each; SEL + K4 and SEL + K3 on any page (main.c) */
 static uint8_t *kick_hc(kick_t *k, int i) { return i == 2 ? &KICK_TERROR2(k) : &KICK_TERROR(k); }
 static void kick_hc_text(const kick_t *k, int i, char *t)
@@ -788,6 +869,10 @@ static void kick_value(int i, char *t)
     }
     if (kpx_page()) {                    /* (0.9.82: PRE EQ, PRE EQ +, SUB SPLIT) */
         kpx_value(i, t);
+        return;
+    }
+    if (wr_page()) {                     /* (2 Dec 2026: WRECK) */
+        wr_value(i, t);
         return;
     }
     if (ui.kpage == KP_PRESET) {         /* (LOAF BREAKER, 0.253: ATTACK's PRESET: K1 the built-in kick, alone) */
@@ -967,6 +1052,10 @@ static void kick_knob_turn(int i, int32_t d)
         kpx_turn(i, d);
         return;
     }
+    if (wr_page()) {                     /* (2 Dec 2026: WRECK) */
+        wr_turn(i, d);
+        return;
+    }
     if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
         char w[24];
         kick_layer_t *sub = &k->l[KL_SUB];
@@ -1067,6 +1156,7 @@ static void kick_knob_turn(int i, int32_t d)
             memset(&klab.cur, 0, sizeof klab.cur);   /* (and its KICK LAB off) */
             memset(kx2_at(set.kslot), 0, sizeof(kick_x2_t));   /* (0.9.45: its TOK and TAIL GATE off, as the LAB) */
             memset(kpx_at(set.kslot), 0, sizeof(kick_px_t));   /* (0.9.82: its PRE EQ and SUB SPLIT off) */
+            memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));   /* (2 Dec 2026: its WRECK off) */
             klab.cur.pre = (uint8_t)(ui.kpreset + 1u);   /* (the PRESET it shows, as its memory's, 0.9.2) */
             kpre_extra(ui.kpreset);
             if (KICK_TERROR(k))          /* (0.9.40, FLEXOR: a preset made with its DISTO sounds with it: the DST
@@ -1227,6 +1317,8 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return kx2_norm(i);
     if (kpx_page())                      /* (0.9.82: PRE EQ, PRE EQ +, SUB SPLIT) */
         return kpx_norm(i);
+    if (wr_page())                       /* (2 Dec 2026: WRECK) */
+        return wr_norm(i);
     if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
         uint32_t e = ke(i);
         switch (e) {
@@ -1357,15 +1449,15 @@ static void kick_chip(uint32_t p, char *t)   /* (LOAF BREAKER: a part's name at 
     }
     {                                    /* (the long ones short: "SYNTH +" SYN+, "DISTO +" D+, EQ's BANDS, SHAPE;
                                           * a layer's effect S FX .. C FX, below) */
-        static const uint8_t P[14] = {KP_BASE + 8u, KP_BASE + 5u, KP_BASE + 0u, KP_BASE + 1u, KP_BASE + 18u,
+        static const uint8_t P[15] = {KP_BASE + 8u, KP_BASE + 5u, KP_BASE + 0u, KP_BASE + 1u, KP_BASE + 18u,
                                      KP_BASE + 2u, KP_BASE + 3u, KP_PART_GATE, KP_PART_PREQ, KP_PART_PREQ + 1u,
-                                     KP_PART_PREQ + 2u, KP_BASE + 4u, KP_BASE + 6u, KP_PART_PREQ + 3u};
-        static const char *const S[14] = {"SYN+", "D+", "EQ B", "EQ S", "TAIL+", "FX1", "FX2", "GATE", "PRE L", "PRE M",
-                                          "XSUB", "DIST", "SCR", "PRE H"};   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
+                                     KP_PART_PREQ + 2u, KP_BASE + 4u, KP_BASE + 6u, KP_PART_PREQ + 3u, KP_PART_WRK};
+        static const char *const S[15] = {"SYN+", "D+", "EQ B", "EQ S", "TAIL+", "FX1", "FX2", "GATE", "PRE L", "PRE M",
+                                          "XSUB", "DIST", "SCR", "PRE H", "WRECK"};   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
                                           * SCR) */   /* (FX's: 0.9.2;
                                           * TAIL GATE's, 0.9.45) */
         uint32_t j;
-        for (j = 0; j < 14u; j++)
+        for (j = 0; j < 15u; j++)
             if (p == P[j]) {
                 text_cat(t, S[j]);
                 return;

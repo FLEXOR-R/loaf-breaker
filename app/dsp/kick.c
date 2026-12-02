@@ -46,6 +46,9 @@ typedef struct {
     float pq[3][2], xl[4][2], xe;        /* (0.9.82) the PRE EQ's bells, the SUB SPLIT's two low-passes and two
                                           * high-passes, its fall */
     float xw;                            /* (0.9.92) the SUB SPLIT's weight now (-1: taken at the first sample) */
+    float wph, whold, wlp, wlp2, wff, wprev, wenv, wrph, wdc;   /* (2 Dec 2026) WRECK's state: DECIMATE's clock and held
+                                          * sample, its filters, SUB OCT's flip-flop and the kick's level, RING's phase,
+                                          * an offset followed */
 } kv_t;
 
 /* the block's settings, mapped */
@@ -95,12 +98,16 @@ typedef struct {
     float xa1, xa2, xa3, xg, xn, xdec;   /* the split's low-pass (LR4: two Butterworths), the lows' drive and their
                                           * make-up, their fall a sample (1: as the kick) */
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
+    uint8_t wtype;                       /* (2 Dec 2026) WRECK: KICK_WR_* (0 off) */
+    float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
 } kc_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
 static volatile kick_px_t p_px;          /* (0.9.82) kick_set_px */
 static uint8_t xo_last;                  /* (0.9.92) the SUB SPLIT's last X FREQ (its fade to OFF) */
 BRK_COLD void kick_set_px(const kick_px_t *x) { *(kick_px_t *)&p_px = *x; }
+static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
+BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
 static volatile float p_glide, p_rbl, p_rbs, p_rbk, p_spb = 15562.0f;   /* (TEST) kick_set_bass, kick_set_beat */
 void kick_set_bass(float glide_ms, float rb_level, float rb_start, float rb_curve)
 {
@@ -406,6 +413,53 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->g_fade_k = fn > 0.0f ? 1.0f / fn : 0.0f;
         }
     }
+    {                                    /* (2 Dec 2026) WRECK: the kick playing's (kick_set_wr) */
+        kick_wr_t w = *(const kick_wr_t *)&p_wr;
+        float a = (float)(w.amt > 100u ? 100u : w.amt) * 0.01f, t = (float)(w.tone > 100u ? 100u : w.tone) * 0.01f;
+        c->wtype = (uint8_t)(w.type < KICK_WR_TYPES && w.mix ? w.type : 0u);
+        c->wmix = (float)(w.mix > 100u ? 100u : w.mix) * 0.01f;
+        c->wa = a;
+        c->wg = 1.0f;
+        c->wk = c->wk2 = 1.0f;
+        c->wb = 0.0f;
+        c->wlev = 1.0f;
+        switch (c->wtype) {
+        case KICK_WR_DECIM:              /* (the rate: down to 1/32 of 44.1 kHz; TONE smooths the steps) */
+            c->wg = 1.0f / (1.0f + a * a * 31.0f);
+            c->wk = 1.0f - 0.92f * t;
+            break;
+        case KICK_WR_BITS:               /* (12 bits down to 2; TONE pushes into them) */
+            c->wlev = brk_exp2f_c(12.0f - 10.0f * a);
+            c->wg = 1.0f + 3.0f * t;
+            break;
+        case KICK_WR_SUBOCT:             /* (an octave under the body, its level; TONE its edge, round to square) */
+            c->wg = 1.8f * a;
+            c->wk = 0.012f;
+            c->wk2 = 0.01f + 0.4f * t * t;
+            break;
+        case KICK_WR_RING:               /* (a sine at 0.5 .. 8 x the SUB's note; TONE the ratio) */
+            c->wb = 0.5f + 7.5f * t;
+            break;
+        case KICK_WR_STAGES:             /* (three soft clips, a low-pass between: TONE how bright) */
+            c->wg = 1.0f + 8.0f * a;
+            c->wk = 0.05f + 0.9f * t;
+            break;
+        case KICK_WR_BIAS:               /* (pushed off centre: TONE how far) */
+            c->wg = 1.0f + 6.0f * a;
+            c->wb = 0.1f + 0.7f * t;
+            break;
+        case KICK_WR_TAPE:               /* (soft, its highs rolled off: TONE how bright) */
+            c->wg = 1.0f + 5.0f * a;
+            c->wk = 0.12f + 0.85f * t;
+            break;
+        case KICK_WR_DIODE:              /* (a hard knee, one side lower: TONE the knee) */
+            c->wg = 1.0f + 9.0f * a;
+            c->wb = 0.9f - 0.7f * t;
+            break;
+        default:
+            break;
+        }
+    }
     {                                    /* (0.9.82) the PRE EQ and the SUB SPLIT: the kick playing's (kick_set_px) */
         kick_px_t x = *(const kick_px_t *)&p_px;
         static const float F0[3] = {80.0f, 600.0f, 3000.0f};
@@ -484,6 +538,8 @@ static void kv_hit(kv_t *v)
     v->xe = 1.0f;
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
+    v->wph = v->whold = v->wlp = v->wlp2 = v->wprev = v->wenv = v->wrph = v->wdc = 0.0f;   /* (2 Dec 2026: WRECK) */
+    v->wff = 1.0f;
 }
 
 static inline float noise(kv_t *v)
@@ -728,6 +784,53 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         m = v->t2env * 2.5f;
         z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->t2mix;
+    }
+    if (c->wtype) {                      /* (2 Dec 2026, FLEXOR) WRECK: after the DISTOs, its amount its own; the SUB
+                                          * SPLIT's lows still come back clean under it */
+        float z = out;
+        if (c->wtype == KICK_WR_DECIM) {
+            v->wph += c->wg;
+            if (v->wph >= 1.0f) {
+                v->wph -= 1.0f;
+                v->whold = out;
+            }
+            v->wlp += (v->whold - v->wlp) * c->wk;
+            z = v->wlp;
+        } else if (c->wtype == KICK_WR_BITS) {
+            float q = brk_clampf(out * c->wg, -1.0f, 1.0f) * c->wlev;
+            z = (float)(int32_t)(q + (q >= 0.0f ? 0.5f : -0.5f)) / c->wlev;
+        } else if (c->wtype == KICK_WR_SUBOCT) {
+            float a = brk_absf(out);
+            v->wlp += (out - v->wlp) * c->wk;
+            if (v->wprev <= 0.0f && v->wlp > 0.0f)
+                v->wff = -v->wff;        /* (a flip-flop on the body's rising zero: half its frequency) */
+            v->wprev = v->wlp;
+            v->wenv += (a - v->wenv) * (a > v->wenv ? 0.02f : 0.0006f);
+            v->wlp2 += (v->wff * v->wenv - v->wlp2) * c->wk2;
+            z = brk_clampf(out + v->wlp2 * c->wg, -1.2f, 1.2f);
+        } else if (c->wtype == KICK_WR_RING) {
+            v->wrph += c->f[KL_SUB] * v->pm * c->wb;
+            v->wrph -= (float)(int32_t)v->wrph;
+            z = out + (out * brk_sin_turns(v->wrph) - out) * c->wa;
+        } else if (c->wtype == KICK_WR_STAGES) {
+            float s = soft(out * c->wg);
+            v->wlp += (s - v->wlp) * c->wk;
+            z = soft(soft(v->wlp * c->wg * 0.6f) * 1.5f) * 1.35f;
+        } else if (c->wtype == KICK_WR_BIAS) {
+            z = soft((out + c->wb) * c->wg) - soft(c->wb * c->wg);
+            v->wdc += (z - v->wdc) * 0.002f;
+            z = (z - v->wdc) * 1.4f;
+        } else if (c->wtype == KICK_WR_TAPE) {
+            v->wlp += (soft(out * c->wg) * 1.25f - v->wlp) * c->wk;
+            z = v->wlp;
+        } else {                         /* DIODE */
+            float x = out * c->wg, kn = c->wb, kl = c->wb * 0.5f;
+            x = x > kn ? kn + (x - kn) * 0.12f : x < -kl ? -kl + (x + kl) * 0.05f : x;
+            z = brk_clampf(x, -1.0f, 1.0f);
+            v->wdc += (z - v->wdc) * 0.002f;
+            z = (z - v->wdc) * 1.3f;
+        }
+        out = brk_clampf(out + (z - out) * c->wmix, -1.2f, 1.2f);
     }
     if (c->xo) {                         /* (0.9.82) the SUB SPLIT: the lows back, clean or driven on their own */
         out += soft(xlow * c->xg) * c->xn * v->xe;

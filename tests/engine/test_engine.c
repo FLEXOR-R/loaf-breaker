@@ -2378,6 +2378,36 @@ static void test_kick_lab(void)
         memset(&px, 0, sizeof px);
         kick_set_px(&px);
     }
+    {                                    /* (2 Dec 2026, FLEXOR) WRECK: MIX 0 (or no type) the kick bit for bit; each type at
+                                          * AMOUNT 60, TONE 50, MIX 100 another kick, bounded */
+        kick_wr_t w;
+        uint32_t same = 1u, t;
+        float h0 = 0.0f;
+        memset(&w, 0, sizeof w);
+        w.type = KICK_WR_DECIM;
+        w.amt = 60u;
+        w.tone = 50u;
+        kick_set_wr(&w);
+        kick_run(&k, BRK_SR / 2, 0u);
+        for (i = 0; i < BRK_SR / 2; i++)
+            same &= kick_buf[i] == ref[i];
+        CHECK(same, "WRECK at MIX 0: the kick bit for bit");
+        for (i = 0; i < BRK_SR / 5; i++)
+            h0 += ref[i] * ref[i];
+        for (t = 1u; t < KICK_WR_TYPES; t++) {
+            float h1 = 0.0f, pk;
+            w.type = (uint8_t)t;
+            w.mix = 100u;
+            kick_set_wr(&w);
+            pk = kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
+            CHECK(h1 > h0 * 0.02f && pk < 1.6f, "WRECK type %u: another kick (%.2f changed of %.1f), bounded (peak %.2f)",
+                  (unsigned)t, h1, h0, pk);
+        }
+        memset(&w, 0, sizeof w);
+        kick_set_wr(&w);
+    }
     memset(&lab, 0, sizeof lab);
     lab.src = 1u;
     lab.cross = 50u;

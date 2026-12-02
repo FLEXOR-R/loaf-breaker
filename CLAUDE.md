@@ -531,6 +531,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /
   64), main.c's pat_next switch on st.pat_pos then; a track keeps the break's loop end (its loops counted so). Scenario
   patfull.
+- WRECK (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test et fais une page d'écoute après. N'y a il pas
+  d'autres types de drive"; the D+ TYPEs of 0.9.108 changed nothing at his kick 12's levels, D+ DRIVE at its bottom):
+  KICK › DIST's last part (KP_WRECK, part KP_PART_WRK = KP_BASE + 28, KPARTS + 1, the chip WRECK; ALGORITHM from XSUB
+  now WRECK, then round), a stage of its own after TERROR 2, before the SUB SPLIT's lows come back: kick.h `kick_wr_t`
+  {type, amt, tone, mix}, `KICK_WR_*` OFF DECIMATE BITS SUB OCT RING STAGES BIAS TAPE DIODE, `kick_set_wr` (app.c
+  klab_send); kick.c kc_t wtype / wa / wmix / wg / wk / wk2 / wb / wlev, kv_t w* (kv_hit clears them), if / else (no
+  switch: .ram_text); OFF or MIX 0 bit for bit. Each kick memory's in set2.kwr[20] (`KICK_MEMS`; kick_copy_from copies,
+  a built-in PRESET, RESET KICK clear, kx2_defaults (ALL KICKS, RESET ALL) clears all); ui/kick.c `wr_value` /
+  `wr_norm` / `wr_turn` (`WR_NAME`; from OFF: AMOUNT 50, TONE 50, MIX 100). Host `kset wr.type|wr.amt|wr.tone|wr.mix`;
+  probes wrtype wramt; scenario wreck (prexsub's ALGORITHM count); engine test (MIX 0 bit for bit, each type another
+  kick). Not in the VST's .lbkick blobs yet (set2, not the kick's objects). Image 563,824 B, RAM code 35,584 B.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

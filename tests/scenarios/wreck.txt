@@ -1,0 +1,42 @@
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test"): KICK › DIST's last part WRECK (kpage 26):
+# K1 TYPE from OFF to DECIMATE (AMOUNT 50, TONE 50, MIX 100 at once), K2 AMOUNT; each kick its own (another kick: OFF,
+# back: DECIMATE); SAVE, a restart: kept.
+#   app/build/host/loaf-breaker_host tests/scenarios/wreck.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+turn SELECT 4 10
+wait 300
+expect ksect 4
+turn ALGO 7 10
+wait 300
+expect kpage 26
+expect wrtype 0
+turn K1 1 10
+wait 200
+expect wrtype 1
+expect wramt 50
+turn K2 5 10
+wait 200
+expect wramt 60
+shot wreck.png
+turn K1 3 10
+wait 200
+expect wrtype 4
+shot wreck_ring.png
+expect kslot 3
+turn PRESET 1 10
+wait 300
+expect kslot 4
+expect wrtype 0
+turn PRESET -1 10
+wait 300
+expect kslot 3
+expect wrtype 4
+expect wramt 60
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect wrtype 4
+expect wramt 60

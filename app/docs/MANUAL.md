@@ -1031,7 +1031,7 @@ for SCREAM, XSUB for SUB SPLIT, and SFX, PFX, GFX, CFX for the layers' effects, 
 | ATTACK | PRESET (K1 the built-in kicks; the part the menu opens on), CLICK, CFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT |
 | TAIL | TAIL, TAIL +, BASS, CLEAN MORPH, GATE |
-| DIST | DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT |
+| DIST | DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT, WRECK |
 | FX1, FX2 | The kick's two FX slots, a section each: ALGORITHM goes through the effect's parts (MAIN, MORE, MOD, or the MB COMP's), as on the FX page; PRESETS the effect, SEL + PRESETS the kick |
 | MORE | KNOBS, ASSIGN, K1 SET .. K4 SET, TOOLS, then EQ B and EQ S (the kick's EQ, its bands and shape) |
 
@@ -1124,6 +1124,21 @@ A low band up drives the body harder, a mid cut leaves a hole the DISTO cannot f
 Both are drawn in frequency (20 Hz to 12 kHz, the kick's note a small amber mark): the EQ's curve and its three
 points; the lows in blue, what goes into the dirt in red, the split a white line with its frequency. Each kick has its
 own; a built-in PRESET turns them off. The black keys PEQ and XSB switch them off and on live (§4).
+
+**WRECK**, DIST's last part, is a distortion of its own after the DISTOs, with its own amount: it is heard even when
+DRIVE and DISTO are low. The SUB SPLIT's lows still come back clean under it.
+
+- K1 **TYPE**: OFF, then DECIMATE (the kick at a lower sample rate: a metallic, gritty grain), BITS (fewer bits: it
+  crackles, most on the tail), SUB OCT (an octave under the body, made from it), RING (a sine following the kick's
+  note: metallic, industrial), STAGES (three soft saturations in a row with a filter between: denser, not louder),
+  BIAS (pushed off centre: an uneven, warmer grain), TAPE (soft, its highs rolled off), DIODE (a hard knee, one side
+  lower). Picked from OFF it starts at AMOUNT 50, TONE 50, MIX 100.
+- K2 **AMOUNT**: how far (DECIMATE shows the rate, BITS the bits).
+- K3 **TONE**: each type's colour: DECIMATE smooths its steps, BITS pushes into them, SUB OCT round to square, RING
+  the ratio to the kick's note (x0.5 .. x8), STAGES and TAPE how bright, BIAS how far off centre, DIODE its knee.
+- K4 **MIX**: the wrecked kick against the kick before it.
+
+Each kick has its own; a built-in PRESET and RESET KICK turn it off, COPY copies it.
 
 ### The KICK LAB (TAIL, TAIL +, STACK, TOOLS)
 

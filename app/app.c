@@ -542,10 +542,12 @@ typedef struct {
                                           * bits); untagged (older saves): all on */
     uint8_t oct[4];                      /* (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a
                                           * gauche dans SEL black et SEL rec") SEL + OCT-, SEL + OCT+, REC + OCT-, REC +
-                                          * OCT+: a black-key function each, 1 + BKF_*, 0 none (OCT- / OCT+ as ever).
-                                          * set2's last field: a new one is appended after it (klab + set2 3,012 of
-                                          * 3,840 B) */
+                                          * OCT+: a black-key function each, 1 + BKF_*, 0 none (OCT- / OCT+ as ever) */
+    kick_wr_t kwr[20];                   /* (2 Dec 2026, FLEXOR) each kick memory's WRECK (KICK 1-20; kick.h kick_wr_t,
+                                          * type 0 off). set2's last field: a new one is appended after it (klab + set2
+                                          * 3,092 of 3,840 B) */
 } set2_t;
+_Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
 static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
@@ -1014,6 +1016,7 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
 }
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
+    memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */
     memset(&kx2.m, 0, sizeof kx2.m);
     memset(kx2.px, 0, sizeof kx2.px);    /* (0.9.82: the PRE EQ and SUB SPLIT off too) */
     kx2.px_tag = PX_TAG;
@@ -1172,6 +1175,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             x.eq_g[0] = x.eq_g[1] = x.eq_g[2] = 0;
         kick_set_px(&x);
     }
+    kick_set_wr(&set2.kwr[set.kslot % KICK_MEMS]);   /* (2 Dec 2026: its WRECK) */
     if (!klab.cur.src)
         kick_set_stack(0, 0, 0);
     else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */
