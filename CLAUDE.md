@@ -526,6 +526,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   rolls and STOP and a SEQ step's ROLL in the tempo's 16ths as before (brk_half_time(3), brk.c `p_bslow` 0; global.c
   `bt_mode`, `BT_NAME`, `bt_seq_half`): twice as fast, one step in two heard. Probe bhalf 0 / 1 / 3; scenario breaktime;
   engine test (the odd steps never heard).
+- Set aside (2 Dec 2026, FLEXOR): SEL + OCT- / OCT+ and REC + OCT- / OCT+ as four assignable shortcut buttons (PRD §12;
+  SEL + OCT does nothing today, REC armed and stopped moves the step cursor with them). Not started: FLEXOR to say when.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
   se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
   (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c

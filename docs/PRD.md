@@ -769,6 +769,13 @@ user presets (the kick is saved with the settings), and the overload guard (E-7,
   and may surprise when the lock is forgotten: SEL + ENV (a DROP instead of SONG), SEL + PRESETS (the kick or the
   pattern instead of the page's preset), SEL + FX on EFFECTS (the slot bypassed), SEL + SELECT (the drums' filter
   instead of the tempo or the tabs). FLEXOR to say which he plays one-handed with SEL locked.
+- **SEL / REC + OCT- / OCT+ as shortcut buttons, set aside** (2 Dec 2026, FLEXOR: "met de côté le fait qu'il serait bien
+  de se servir de SEL et de REC pour utiliser OCT- et OCT+ comme de nouveaux boutons sur lesquels placer des raccourcis
+  pour plus d'ergonomie"): four new places for assignable shortcuts (SEL + OCT-, SEL + OCT+, REC + OCT-, REC + OCT+), as
+  SEL BLK / REC BLK assign the black keys. Today OCT- / OCT+ alone pitch the break (both: back to 0) and SEL + OCT does
+  nothing; with REC armed and stopped they move the step-entry cursor (OCT+ a REST, OCT- a step back), so REC + OCT
+  would only be a shortcut with REC MODE BLACK KEYS (REC the second SEL). To settle: which functions (black-key
+  functions, page jumps, BREAK TIME, a SAVE), where to assign them (ARP's SEL BLK / REC BLK pages), saved in set2.
 
 ---
 
