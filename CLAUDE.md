@@ -87,7 +87,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   BORD_N 24 breaks (the VST's bank): the FM-1's own order. SysEx (zone 0) 0E ORDER read {1, n, set.brk, custom, the order,
   the names}, 0F ORDER written {n, the numbers} (n 0: as built; stopped only; klab_save at once): 7-13 are the Studio's.
   The site's BREAKS page: card 1's "The order on ALGORITHM", tiles dragged with pointer events (flip: the others slide
-  aside), ‹ › for the keyboard, SAVE THE ORDER / BY TEMPO / AS BUILT. Tests break_order.sh (firmware), order_page.sh
+  aside), ‹ › for the keyboard, SAVE THE ORDER / BY TEMPO / AS BUILT. A real drag and drop since 2 Dec 2026 (FLEXOR: "vraiment avoir un
+  effet drag & drop"): the tile taken follows the pointer (position fixed, the window's pointer events), a dashed place
+  shows where it lands, the nearest tile's middle decides, the page scrolls at its edges; the tiles follow the list at
+  once (`syncOrder` from renderMine, FLEXOR: "sans que j'ai à refresh"): a break added shows dashed, NOT SENT YET, and
+  lands where it was dragged at the send (`keepOrder`, by name), one taken off the list struck through until then. Tests break_order.sh (firmware), order_page.sh
   (the page, an FM-1 stand-in in Chromium). RESET ALL clears it.
 - Patterns (10 Nov 2026, 0.197): 64, four groups of 16 (`NGRP`, `NPAT_ALL`); the group in RAM is pats.p/kn/hits and
   steps.b (`set.pgrp`; `set.pattern` its slot; `pat_cur()` 0..63; `pat_go()` brings one in). Each group has its own

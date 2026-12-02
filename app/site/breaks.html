@@ -92,7 +92,14 @@
   -webkit-user-select: none; }
 .brk .tile.yours { border-left-color: #7fd6a4; }
 .brk .tile.now { outline: 2px solid var(--amber); outline-offset: 1px; }
-.brk .tile.drag { cursor: grabbing; opacity: .85; box-shadow: 0 6px 18px rgba(0, 0, 0, .55); transform: scale(1.04); z-index: 2; position: relative; }
+.brk .tile.drag { cursor: grabbing; box-shadow: 0 12px 28px rgba(0, 0, 0, .65); z-index: 50; position: fixed; margin: 0;
+  pointer-events: none; opacity: 1; background: var(--raise); transform: rotate(-1.5deg) scale(1.05); }
+.brk .tile.ph { border: 2px dashed var(--amber); background: transparent; box-shadow: none; }
+.brk .tile.ph > * { visibility: hidden; }
+.brk .tile.pend { border-style: dashed; border-left-style: solid; border-left-color: #7fd6a4; opacity: .8; }
+.brk .tile.pend .kd { color: #7fd6a4; }
+.brk .tile.leaving { opacity: .5; }
+.brk .tile.leaving .nm { text-decoration: line-through; }
 .brk .tile .n { font: 700 13px/1 var(--f-mono); color: var(--dim); min-width: 2ch; text-align: right; }
 .brk .tile .nm { font: 600 14px/1.2 var(--f-mono); color: var(--fg); flex: 1; white-space: nowrap; }
 .brk .tile .kd { font: 600 9px/1 var(--f-mono); letter-spacing: .08em; color: var(--dim); display: block; margin-top: 3px; }
@@ -140,7 +147,8 @@ computer.</p>
   <h3 id="h-order">The order on ALGORITHM</h3>
   <p class="sub">ALGORITHM goes through the breaks in this order on the FM-1, the built-in ones and yours mixed as you
   like. <b>Drag a tile between two others</b> to put it there (or use its ‹ ›), then save the order: the FM-1 keeps it,
-  by name, so a break of yours sent again keeps its place. A new one of yours comes last until you place it.</p>
+  by name, so a break of yours sent again keeps its place. A break you add to your list shows here at once, dashed:
+  place it where you want, and it lands there when you send.</p>
   <div class="order" id="order" aria-labelledby="h-order"><p class="empty">Connect the FM-1 to see its breaks in order.</p></div>
   <div class="row">
     <button id="ordSave" class="go" disabled>Save the order</button>
@@ -594,6 +602,7 @@ function renderMine() {
   $("send").textContent = mine.length || !(onDev[0] || onDev[1]) ? "Send to the FM-1" : "Delete them from the FM-1";
   $("ladd").disabled = !heard || heard.built || mine.some((m) => m.one === heard.one);
   renderLib();
+  syncOrder();                           /* (the order's tiles follow the list at once) */
 }
 function add(name, one, b, st = $("sendStatus"), id = "") {   /* (id: the library's, 0.9.70: its row marked IN YOUR LIST) */   /* (the sample's own line under it: addStatus) */
   if (mine.length >= MAX_MINE) { say(st, `Eight is the most: remove one of yours first.`, true); return false; }
@@ -796,101 +805,194 @@ async function info() {
 /* ORDER (F0 7D 43 48 0E F7) -> {1, n, the break playing, 1 the player's order, n break numbers in play order, n names
    of 12 bytes by number}; ORDER written (0F {n, the numbers}; n 0: the FM-1's own order), stopped only */
 let ord = null;                          /* {names, list, saved, cur, yours (the first of the player's)} */
+let view = null;                         /* the tiles in order: {d: device break number} or {p: a pending break of the list} */
+let devUsers = 0;
 const bpmOf = (nm) => { const m = /(\d+(?:\.\d+)?)\s*$/.exec(nm); return m ? +m[1] : 999; };
+const pkey = (m) => m.name + ":" + m.one.length + ":" + crc32(m.one);
 async function readOrder() {
   let r;
   try { r = await ask(14, [], 2000); } catch (e) {
-    ord = null; $("order").innerHTML = '<p class="empty">Update LOAF BREAKER (the site\'s installer) to order its breaks here.</p>';
+    ord = view = null; $("order").innerHTML = '<p class="empty">Update LOAF BREAKER (the site\'s installer) to order its breaks here.</p>';
     orderButtons(); return;
   }
-  if (r.code) { ord = null; $("order").innerHTML = '<p class="empty">Too many breaks to order here.</p>'; orderButtons(); return; }
+  if (r.code) { ord = view = null; $("order").innerHTML = '<p class="empty">Too many breaks to order here.</p>'; orderButtons(); return; }
   const d = r.data, n = d[1], dec = new TextDecoder();
   const names = [...Array(n)].map((_, i) => dec.decode(d.subarray(4 + n + 12 * i, 16 + n + 12 * i)).replace(/\0.*$/s, "").trim());
   const list = [...d.subarray(4, 4 + n)];
   ord = { names, list, saved: list.slice(), cur: d[2], yours: n - (devUsers || 0) };
+  view = null;
+  syncOrder();
+}
+/* (2 Dec 2026, FLEXOR: "que les tuiles se mettent à jour toutes seules ... au fur et à mesure que je les ajoute"): the
+   tiles follow the list as it changes: a break added shows at once, dashed, last (wherever it is dragged, it lands there
+   at the send); one of yours taken off the list shows struck through until the send */
+function syncOrder() {
+  if (!ord) return;
+  const pend = mine.filter((m) => !m.sent), keys = new Set(pend.map(pkey));
+  let v = view ? view.filter((e) => e.d !== undefined ? ord.list.includes(e.d) : keys.has(e.p)) : ord.list.map((b) => ({ d: b }));
+  for (const b of ord.list) if (!v.some((e) => e.d === b)) v.push({ d: b });
+  for (const m of pend) if (!v.some((e) => e.p === pkey(m))) v.push({ p: pkey(m), name: m.name });
+  view = v;
   renderOrder();
 }
-let devUsers = 0;
+const devList = () => view.filter((e) => e.d !== undefined).map((e) => e.d);
 function orderButtons() {
-  const ok = !!(out && ord), dirty = ok && ord.list.join() !== ord.saved.join();
+  const ok = !!(out && ord && view), dirty = ok && devList().join() !== ord.saved.join();
   $("ordSave").disabled = !dirty;
   $("ordTempo").disabled = $("ordReset").disabled = !ok;
 }
+function tileOf(e, k) {
+  const t = document.createElement("div"), names = new Set(mine.map((m) => m.name));
+  let name, cls = "tile", kd;
+  if (e.d !== undefined) {
+    const b = e.d, yours = b >= ord.yours, leaving = yours && !names.has(ord.names[b]);
+    name = ord.names[b];
+    cls += (yours ? " yours" : "") + (b === ord.cur ? " now" : "") + (leaving ? " leaving" : "");
+    kd = leaving ? "OFF AT THE NEXT SEND" : (yours ? "YOURS" : "BUILT IN") + (b === ord.cur ? " · PLAYING" : "");
+  } else {
+    name = e.name; cls += " yours pend"; kd = "NOT SENT YET";
+  }
+  t.className = cls;
+  t.dataset.k = k;
+  t.innerHTML = `<span class="n">${k + 1}</span><span class="nm">${esc(name)}<span class="kd">${kd}</span></span>` +
+    `<button aria-label="${esc(name)} earlier">‹</button><button aria-label="${esc(name)} later">›</button>`;
+  const [l, r] = t.querySelectorAll("button");
+  l.onclick = () => moveTo(k, k - 1);
+  r.onclick = () => moveTo(k, k + 1);
+  t.addEventListener("pointerdown", grab);
+  return t;
+}
 function renderOrder() {
   const el = $("order");
-  if (!ord) return;
+  if (!ord || !view) return;
   el.innerHTML = "";
-  ord.list.forEach((b, k) => {
-    const t = document.createElement("div");
-    t.className = "tile" + (b >= ord.yours ? " yours" : "") + (b === ord.cur ? " now" : "");
-    t.dataset.b = b;
-    t.innerHTML = `<span class="n">${k + 1}</span><span class="nm">${esc(ord.names[b])}<span class="kd">${b >= ord.yours ? "YOURS" : "BUILT IN"}${b === ord.cur ? " · PLAYING" : ""}</span></span>` +
-      `<button aria-label="${esc(ord.names[b])} earlier">‹</button><button aria-label="${esc(ord.names[b])} later">›</button>`;
-    const [l, r] = t.querySelectorAll("button");
-    l.onclick = () => moveTo(k, k - 1);
-    r.onclick = () => moveTo(k, k + 1);
-    t.addEventListener("pointerdown", grab);
-    el.appendChild(t);
-  });
+  view.forEach((e, k) => el.appendChild(tileOf(e, k)));
   orderButtons();
 }
 function moveTo(from, to) {
-  if (to < 0 || to >= ord.list.length) return;
-  const [b] = ord.list.splice(from, 1);
-  ord.list.splice(to, 0, b);
+  if (to < 0 || to >= view.length) return;
+  const el = $("order"), ts = [...el.children], r0 = ts.map((t) => t.getBoundingClientRect());
+  const [e] = view.splice(from, 1);
+  view.splice(to, 0, e);
   renderOrder();
-  const t = $("order").children[to];
+  slideFrom(r0, from, to);
+  const t = el.children[to];
   t && t.querySelectorAll("button")[to < from ? 0 : 1].focus();
+  orderNote();
 }
-function flip(el, keep, change) {        /* the tiles slide to their new places (the others "écartées") */
-  const ts = [...el.children], r0 = new Map(ts.map((t) => [t, t.getBoundingClientRect()]));
-  change();
-  for (const t of ts) {
-    if (t === keep) continue;
-    const a = r0.get(t), b = t.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
-    if (dx || dy) t.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 170, easing: "ease-out" });
-  }
+function slideFrom(r0, from, to) {        /* (‹ ›: each tile slides from where it was) */
+  const ts = [...$("order").children];
+  const old = (i) => i === to ? from : from < to ? (i >= from && i < to ? i + 1 : i) : (i > to && i <= from ? i - 1 : i);
+  ts.forEach((t, i) => {
+    const a = r0[old(i)], b = t.getBoundingClientRect();
+    if (a && (a.left !== b.left || a.top !== b.top))
+      t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+  });
 }
-function grab(e) {
-  if (e.target.closest("button") || e.button > 0) return;
-  const t = e.currentTarget, el = $("order");
-  e.preventDefault();
-  t.setPointerCapture(e.pointerId);
-  t.classList.add("drag");
-  const move = (ev) => {
-    const over = document.elementFromPoint(ev.clientX, ev.clientY);
-    const o = over && over.closest(".tile");
-    if (!o || o === t || o.parentNode !== el) return;
-    const r = o.getBoundingClientRect(), after = ev.clientX > r.left + r.width / 2;
-    if ((after ? o.nextSibling : o) === t) return;
-    flip(el, t, () => el.insertBefore(t, after ? o.nextSibling : o));
+/* (2 Dec 2026, FLEXOR: "vraiment pouvoir faire bouger les tuiles ... horizontalement et vraiment avoir un effet drag &
+   drop"): the tile taken follows the pointer wherever it goes, a dashed place shows where it will land, the others slide
+   aside as it moves (the nearest tile's middle decides before or after), the page scrolls at its edges; let go, it
+   flies into its place */
+function grab(ev) {
+  if (ev.target.closest("button") || ev.button > 0 || !view) return;
+  const t = ev.currentTarget, el = $("order"), r = t.getBoundingClientRect();
+  const ox = ev.clientX - r.left, oy = ev.clientY - r.top;
+  let px = ev.clientX, py = ev.clientY, moved = false, raf = 0;
+  ev.preventDefault();                   /* (the window follows the pointer: the tile moves out of the row as it is taken) */
+  const ph = t.cloneNode(true);
+  ph.classList.add("ph");
+  ph.classList.remove("now");
+  const start = () => {
+    moved = true;
+    el.insertBefore(ph, t);
+    Object.assign(t.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+    t.classList.add("drag");
+    document.body.appendChild(t);       /* (above everything, free in both directions) */
   };
-  const up = () => {
-    t.removeEventListener("pointermove", move);
-    t.removeEventListener("pointerup", up);
-    t.removeEventListener("pointercancel", up);
-    t.classList.remove("drag");
-    ord.list = [...el.children].map((c) => +c.dataset.b);
-    renderOrder();
+  const place = () => {                  /* the place under the pointer: before or after the nearest tile */
+    const others = [...el.children].filter((c) => c !== ph);
+    if (!others.length) return;
+    let best = null, bd = 1e9;
+    for (const o of others) {
+      const q = o.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+      const dy = py < q.top ? q.top - py : py > q.bottom ? py - q.bottom : 0;
+      const d = dy * 4 + Math.abs(px - cx);   /* (the row first, then along it) */
+      if (d < bd) { bd = d; best = o; }
+    }
+    const q = best.getBoundingClientRect(), after = px > q.left + q.width / 2;
+    const ref = after ? best.nextSibling : best;
+    if (ref === ph || ref === ph.nextSibling) return;   /* (already there) */
+    const ts = [...el.children], r0 = new Map(ts.map((c) => [c, c.getBoundingClientRect()]));
+    el.insertBefore(ph, ref);
+    for (const c of ts) {
+      const a = r0.get(c), b = c.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+    }
   };
-  t.addEventListener("pointermove", move);
-  t.addEventListener("pointerup", up);
-  t.addEventListener("pointercancel", up);
+  const tick = () => {                   /* (the page scrolls when the pointer nears its top or bottom) */
+    raf = 0;
+    if (!moved) return;
+    const m = 48, h = window.innerHeight;
+    const v = py < m ? -(m - py) / 3 : py > h - m ? (py - (h - m)) / 3 : 0;
+    if (v) { window.scrollBy(0, v); place(); raf = requestAnimationFrame(tick); }
+  };
+  const move = (e) => {
+    if (e.pointerId !== ev.pointerId) return;
+    px = e.clientX; py = e.clientY;
+    if (!moved) {
+      if (Math.abs(px - ev.clientX) + Math.abs(py - ev.clientY) < 4) return;
+      start();
+    }
+    t.style.left = px - ox + "px";
+    t.style.top = py - oy + "px";
+    place();
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const up = (e) => {
+    if (e.pointerId !== ev.pointerId) return;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    if (raf) cancelAnimationFrame(raf);
+    if (!moved) return;
+    const to = [...el.children].indexOf(ph), from = +t.dataset.k, q = ph.getBoundingClientRect();
+    const a = t.getBoundingClientRect();
+    t.animate([{ transform: "none" }, { transform: `translate(${q.left - a.left}px, ${q.top - a.top}px)` }], { duration: 140, easing: "ease-out" })
+      .finished.catch(() => {}).then(() => {
+        t.remove();
+        const [e] = view.splice(from, 1);
+        view.splice(to, 0, e);           /* (the place among the others: its index once the tile is out) */
+        renderOrder();
+        orderNote();
+      });
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+}
+function orderNote() {
+  if (view && view.some((e) => e.p !== undefined))
+    say($("ordStatus"), "The dashed ones land where they are when you <b>Send to the FM-1</b>; the order is kept then.");
 }
 $("ordTempo").onclick = () => {          /* slowest first, as the FM-1 ranks the ones built in */
-  if (!ord) return;
-  ord.list = ord.list.map((b, k) => [b, k]).sort((x, y) => bpmOf(ord.names[x[0]]) - bpmOf(ord.names[y[0]]) || x[1] - y[1]).map((x) => x[0]);
+  if (!view) return;
+  const nm = (e) => e.d !== undefined ? ord.names[e.d] : e.name;
+  view = view.map((e, k) => [e, k]).sort((x, y) => bpmOf(nm(x[0])) - bpmOf(nm(y[0])) || x[1] - y[1]).map((x) => x[0]);
   renderOrder();
   say($("ordStatus"), "By tempo, slowest first: <b>Save the order</b> to keep it.");
 };
+async function saveOrder(list) {
+  const r = await ask(15, [list.length, ...list], 8000);
+  if (r.code) throw new Error(ERR[r.code] || "code " + r.code);
+  ord.saved = list.slice();
+}
 $("ordSave").onclick = async () => {
-  if (!ord) return;
+  if (!view) return;
   $("ordSave").disabled = true;
   try {
-    const r = await ask(15, [ord.list.length, ...ord.list], 8000);
-    if (r.code) throw new Error(ERR[r.code] || "code " + r.code);
-    ord.saved = ord.list.slice();
-    say($("ordStatus"), "Saved: ALGORITHM goes through them in this order.");
+    await saveOrder(devList());
+    say($("ordStatus"), view.some((e) => e.p !== undefined) ? "Saved. The dashed ones take their places when you send them."
+                                                              : "Saved: ALGORITHM goes through them in this order.");
   } catch (e) { say($("ordStatus"), "Not saved: " + e.message, true); }
   orderButtons();
 };
@@ -902,6 +1004,22 @@ $("ordReset").onclick = async () => {
     say($("ordStatus"), "As built: the FM-1's own order again (built in by tempo, then yours).");
   } catch (e) { say($("ordStatus"), "Not changed: " + e.message, true); }
 };
+/* (after a send: the order the tiles showed, the new breaks where they were dragged, written by name) */
+async function keepOrder(want) {
+  if (!ord || !want || !want.length) return "";
+  const used = new Set(), list = [];
+  for (const n of want) {
+    const b = ord.names.findIndex((x, i) => x === n && !used.has(i));
+    if (b >= 0 && ord.list.includes(b)) { used.add(b); list.push(b); }
+  }
+  for (const b of ord.list) if (!used.has(b)) list.push(b);
+  if (list.join() === ord.list.join()) return "";
+  await saveOrder(list);
+  ord.list = list.slice();
+  view = null;
+  syncOrder();
+  return " The order is kept, the new ones where you put them.";
+}
 async function readBack(z, size) {
   const img = new Uint8Array(size);
   for (let off = 0; off < size; off += 256) {
@@ -916,6 +1034,10 @@ async function readBack(z, size) {
 $("send").onclick = async () => {
   const st = $("sendStatus"), bar = $("bar");
   $("send").disabled = true;
+  const names = new Set(mine.map((m) => m.name));
+  const want = view && view.some((e) => e.p !== undefined || (e.d !== undefined && devList().join() !== ord.saved.join()))
+    ? view.filter((e) => e.p !== undefined || !(e.d >= ord.yours && !names.has(ord.names[e.d]))).map((e) => e.d !== undefined ? ord.names[e.d] : e.name)
+    : null;
   try {
     lp.stop(); player.stop();
     const todo = [0, 1].filter((z) => sig(inZone(mine, z)) !== onDev[z]);
@@ -947,6 +1069,7 @@ $("send").onclick = async () => {
     say(st, mine.length ? `On the FM-1: ${mine.map((m, k) => `<b>${esc(m.name)}</b> (break ${NB + 1 + k})`).join(", ")}. ALGORITHM reaches them after the ${NB} built in.`
                         : `Your breaks are deleted from the FM-1. The ${NB} built in stay.`);
     await info();
+    try { const k = await keepOrder(want); if (k) st.innerHTML += k; } catch (e) { say($("ordStatus"), "The order could not be kept: " + e.message, true); }
   } catch (e) {
     say(st, "Not sent: " + e.message, true);
     renderMine();
