@@ -226,6 +226,7 @@ void brk_fx_kick_dj(float *x, uint32_t n, float pos);   /* GLOUPI BREAKS: the ki
 /* LOAF BREAKER: HOME's KICK EQ, the chain's EQ on the kick alone (p: LOW, MID, HIGH, FREQ, LO FREQ, MID Q, HI FREQ,
  * LEVEL, 0..1, 0.5 flat), in place (render) */
 void brk_fx_set_kick_eq(const float *p);
+void brk_fx_set_kick_eq_q(int32_t lo, int32_t hi);   /* (2 Dec 2026) its LOW and HIGH shelves' Q steps, -8 .. 12 (0: 0.707) */
 void brk_fx_kick_eq(float *x, uint32_t n);
 /* LOAF BREAKER: KICK FX, the kick's own slots (their extras and MB COMP detail: brk_fx_set_fxx / _mbc, slots 4, 5),
  * from the main loop; the render runs them on the kick (mono), after its EQ. A REVERB or DELAY there passes it on */

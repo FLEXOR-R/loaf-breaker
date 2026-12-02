@@ -4929,17 +4929,13 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
             uint8_t *f = a[3] == 't' && a[4] == 'y' ? &w->type : a[3] == 'a' ? &w->amt : a[3] == 't' ? &w->tone : &w->mix;
             *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_TYPES - 1 : 100);
-        } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: the POST stages: ps.gN
-                                          * ps.fN ps.qN the POST EQ's band N (0..2), ps.mN MB DRIVE (3 SPLIT), ps.hN
-                                          * HARMONICS, ps.eN DRIVE ENV (MODE DEPTH TIME TARGET); the raw values) */
+        } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: ps.qN the KICK EQ
+                                          * shelves' Q (0 LOW, 1 HIGH), ps.mN MB DRIVE (3 SPLIT), ps.hN HARMONICS, ps.eN DRIVE
+                                          * ENV (MODE DEPTH TIME TARGET); the raw values) */
             kick_ps_t *x = &set2.kps[set.kslot % KICK_MEMS];
             uint32_t j = (uint32_t)(a[4] - '0');
-            if (a[3] == 'g' && j < 3u)
-                x->eq_g[j] = (int8_t)clamp(n, -KICK_PX_DB, KICK_PX_DB);
-            else if (a[3] == 'f' && j < 3u)
-                x->eq_f[j] = (int8_t)clamp(n, -90, 90);
-            else if (a[3] == 'q' && j < 3u)
-                x->eq_q[j] = (int8_t)clamp(n, -8, 12);
+            if (a[3] == 'q' && j < 2u)
+                x->keq_q[j] = (int8_t)clamp(n, -8, 12);
             else if (a[3] == 'm')
                 x->mb[j] = (uint8_t)clamp(n, 0, 100);
             else if (a[3] == 'h')
@@ -5083,8 +5079,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psg0", "psmb2", "psh0", "psde0", "psany"};
-    int v[316];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo"};
+    int v[317];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -5468,7 +5464,7 @@ int app_expect(const char *what, int *got)
         const kick_ps_t *x = &set2.kps[set.kslot % KICK_MEMS];
         const uint8_t *r = (const uint8_t *)x;
         uint32_t j, any = 0u;
-        v[311] = x->eq_g[0];
+        v[311] = x->keq_q[0];
         v[312] = x->mb[2];
         v[313] = x->hm[0];
         v[314] = x->de[0];
@@ -5476,6 +5472,7 @@ int app_expect(const char *what, int *got)
             any += r[j] != 0u;
         v[315] = (int)any;
     }
+    v[316] = (int)(set.keq[0] * 100.0f + 0.5f);   /* (the KICK EQ's LOW, 50 flat) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */

@@ -1,6 +1,7 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"): HARMONICS and DRIVE ENV in KICK › DIST (before the SUB
-# SPLIT, last), the POST section (WRECK, MB DRIVE, POST L M H); each kick its own (another kick: none, back: kept); SAVE,
-# a restart: kept.
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4", then "crée carrément un onglet EQ ... avec le pre eq et l'eq
+# basique, en les séparant bien"): KICK › DIST's HARMONICS, DRIVE ENV, WRECK, MB DRIVE; KICK › EQ: PRE L M H, then the
+# KICK EQ's EQ L M H (K1 DB, K2 FREQ, K3 Q, K4 LEVEL); each kick its own (another kick: none, back: kept); SAVE, a
+# restart: kept.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickpost.txt app/build/scenarios
 wait 4200
 tap EDIT
@@ -8,7 +9,7 @@ wait 300
 turn SELECT 4 10
 wait 300
 expect ksect 4
-turn ALGO 6 10
+turn ALGO 3 10
 wait 300
 expect kpage 31
 expect psh0 0
@@ -23,24 +24,33 @@ turn K1 1 10
 wait 200
 expect psde0 1
 shot kickpost_denv.png
-turn SELECT 1 10
-wait 300
-expect ksect 5
-expect kpage 26
-turn ALGO 1 10
+turn ALGO 2 10
 wait 300
 expect kpage 30
 turn K3 30 10
 wait 200
 expect psmb2 60
 shot kickpost_mb.png
-turn ALGO 1 10
+turn SELECT 1 10
+wait 300
+expect ksect 5
+expect kpage 22
+shot kickpost_pre.png
+turn ALGO 3 10
 wait 300
 expect kpage 27
-turn K1 6 10
+expect keqlo 50
+turn K1 10 10
 wait 200
-expect psg0 6
+expect keqlo 70
+turn K3 4 10
+wait 200
+expect psq0 4
 shot kickpost_eq.png
+turn ALGO 1 10
+wait 300
+expect kpage 28
+shot kickpost_eqm.png
 expect kslot 3
 turn PRESET 1 10
 wait 300
@@ -49,13 +59,15 @@ expect psany 0
 turn PRESET -1 10
 wait 300
 expect kslot 3
-expect psg0 6
+expect psq0 4
 expect psh0 40
+expect keqlo 70
 tap SAVE
 wait 800
 reboot
 wait 4200
-expect psg0 6
+expect psq0 4
 expect psh0 40
 expect psmb2 60
 expect psde0 1
+expect keqlo 70

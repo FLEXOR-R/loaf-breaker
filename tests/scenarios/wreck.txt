@@ -1,14 +1,16 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test"): KICK › POST's first part WRECK (kpage 26;
-# DIST's last until the POST section came, the same day):
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test"): KICK › DIST's WRECK (kpage 26), after
+# DRIVE ENV:
 # K1 TYPE from OFF to DECIMATE (AMOUNT 50, TONE 50, MIX 100 at once), K2 AMOUNT; each kick its own (another kick: OFF,
 # back: DECIMATE); SAVE, a restart: kept.
 #   app/build/host/loaf-breaker_host tests/scenarios/wreck.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 5 10
+turn SELECT 4 10
 wait 300
-expect ksect 5
+expect ksect 4
+turn ALGO 6 10
+wait 300
 expect kpage 26
 expect wrtype 0
 turn K1 1 10

@@ -2408,22 +2408,21 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
-    {                                    /* (2 Dec 2026, FLEXOR) POST EQ, MB DRIVE, HARMONICS, DRIVE ENV: at 0 (SPLIT,
-                                          * MODE, TIME set) the kick bit for bit; each another kick, bounded; the POST EQ's
-                                          * LOW +12 dB the lows up; DRIVE ENV's ATTACK and TAIL two kicks */
+    {                                    /* (2 Dec 2026, FLEXOR) MB DRIVE, HARMONICS, DRIVE ENV: at 0 (SPLIT, MODE, TIME
+                                          * set) the kick bit for bit; each another kick, bounded; DRIVE ENV's ATTACK and
+                                          * TAIL two kicks */
         kick_ps_t x;
         uint32_t same = 1u, t;
-        float h0 = 0.0f, l0 = 0.0f, l1 = 0.0f, lp = 0.0f, ea[2] = {0.0f, 0.0f};
+        float h0 = 0.0f, ea[2] = {0.0f, 0.0f};
         memset(&x, 0, sizeof x);
         x.mb[3] = 50u;
         x.de[0] = KICK_DE_ATTACK;
         x.de[2] = 50u;
-        x.eq_f[1] = 5;
         kick_set_ps(&x);
         kick_run(&k, BRK_SR / 2, 0u);
         for (i = 0; i < BRK_SR / 2; i++)
             same &= kick_buf[i] == ref[i];
-        CHECK(same, "POST EQ, MB DRIVE, HARMONICS, DRIVE ENV at 0: the kick bit for bit");
+        CHECK(same, "MB DRIVE, HARMONICS, DRIVE ENV at 0: the kick bit for bit");
         for (i = 0; i < BRK_SR / 5; i++)
             h0 += ref[i] * ref[i];
         for (t = 0; t < 6u; t++) {
@@ -2458,26 +2457,34 @@ static void test_kick_lab(void)
         CHECK(fabsf(ea[0] - ea[1]) > 0.02f * fabsf(ea[0]) + 1.0f, "DRIVE ENV: ATTACK and TAIL two kicks (%.1f, %.1f)",
               ea[0], ea[1]);
         memset(&x, 0, sizeof x);
-        x.eq_g[0] = 12;
         kick_set_ps(&x);
-        kick_run(&k, BRK_SR / 2, 0u);
-        {                                /* (made up: the band up is the others down, the kick's peak kept): what is
-                                          * above ~1 kHz a far smaller share */
-            float t0 = 0.0f, t1 = 0.0f;
-            for (i = 0; i < BRK_SR / 2; i++) {
-                lp += (ref[i] - lp) * 0.133f;
-                l0 += (ref[i] - lp) * (ref[i] - lp);
-                t0 += ref[i] * ref[i];
-            }
-            for (i = 0, lp = 0.0f; i < BRK_SR / 2; i++) {
-                lp += (kick_buf[i] - lp) * 0.133f;
-                l1 += (kick_buf[i] - lp) * (kick_buf[i] - lp);
-                t1 += kick_buf[i] * kick_buf[i];
-            }
-            CHECK(l1 / t1 < 0.5f * l0 / t0, "POST EQ LOW +12 dB: the highs' share down (%.3f, %.3f)", l1 / t1, l0 / t0);
+    }
+    {                                    /* (2 Dec 2026, FLEXOR: "tous les réglages d'une fréquence ensemble") the KICK EQ's
+                                          * shelves a Q each: at 0 as ever (0.707), up a resonance; flat, nothing at all */
+        static float b0[BRK_SR / 4], b1[BRK_SR / 4];
+        float eq[8] = {1.0f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f}, d = 0.0f, e = 0.0f;
+        uint32_t same = 1u;
+        for (i = 0; i < BRK_SR / 4; i++)
+            b0[i] = b1[i] = kick_buf[i];
+        brk_fx_set_kick_eq(eq);
+        brk_fx_set_kick_eq_q(0, 0);
+        brk_fx_kick_eq(b0, BRK_SR / 4);
+        brk_fx_set_kick_eq_q(12, 0);
+        brk_fx_kick_eq(b1, BRK_SR / 4);
+        for (i = 0; i < BRK_SR / 4; i++) {
+            d += (b1[i] - b0[i]) * (b1[i] - b0[i]);
+            e += b0[i] * b0[i];
         }
-        memset(&x, 0, sizeof x);
-        kick_set_ps(&x);
+        CHECK(d > e * 0.001f, "KICK EQ LOW shelf's Q: another curve (%.3f of %.1f)", d, e);
+        eq[0] = 0.5f;
+        brk_fx_set_kick_eq(eq);
+        for (i = 0; i < BRK_SR / 4; i++)
+            b1[i] = kick_buf[i];
+        brk_fx_kick_eq(b1, BRK_SR / 4);
+        for (i = 0; i < BRK_SR / 4; i++)
+            same &= b1[i] == kick_buf[i];
+        CHECK(same, "KICK EQ flat, its shelves' Q set: the kick untouched");
+        brk_fx_set_kick_eq_q(0, 0);
     }
     memset(&lab, 0, sizeof lab);
     lab.src = 1u;

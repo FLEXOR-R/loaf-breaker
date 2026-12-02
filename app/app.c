@@ -546,8 +546,8 @@ typedef struct {
     kick_wr_t kwr[20];                   /* (2 Dec 2026, FLEXOR) each kick memory's WRECK (KICK 1-20; kick.h kick_wr_t,
                                           * type 0 off) */
     kick_ps_t kps[20];                   /* (2 Dec 2026, FLEXOR: "let's go pour les 4") each kick memory's POST EQ, MB
-                                          * DRIVE, HARMONICS, DRIVE ENV (kick.h kick_ps_t, all 0 off). set2's last field: a
-                                          * new one is appended after it (klab + set2 3,512 of 3,840 B) */
+                                          * DRIVE, HARMONICS, DRIVE ENV, the KICK EQ shelves' Q (kick.h kick_ps_t, all 0 off).
+                                          * set2's last field: a new one is appended after it (klab + set2 3,552 of 3,840 B) */
 } set2_t;
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
@@ -1415,6 +1415,8 @@ static void kick_apply(void)
 {
     static const float FLAT[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
     brk_fx_set_kick_eq(keq_flat ? FLAT : set.keq);
+    brk_fx_set_kick_eq_q(set2.kps[set.kslot % KICK_MEMS].keq_q[0], set2.kps[set.kslot % KICK_MEMS].keq_q[1]);   /* (2 Dec
+                                          * 2026: its shelves' Q, each kick's) */
     kick_send();                         /* (LOAF BREAKER: the kick, its SYNTH, MORPH and CLEAN SUB) */
     kick_set_bass((float)set.kbass[0] * (float)set.kbass[0] * 0.04f, (float)set.kbass[1] * 0.01f,
                   (float)set.kbass[2] * 0.01f, (float)set.kbass[3] * 0.01f);   /* (TEST: its BASS) */

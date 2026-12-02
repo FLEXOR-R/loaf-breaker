@@ -1,5 +1,5 @@
 # LOAF BREAKER (0.9.82, FLEXOR: "l'eq avant la disto (fonction très importante pour la variété des kicks) et le sub
-# séparé"): KICK › DIST's last four parts: PRL, PRM, PRH (0.9.87, FLEXOR: each band its own part, K1 DB, K2 FREQ, K3 Q;
+# séparé"): KICK › EQ's first three parts and DIST's SUB SPLIT (DIST's last four until 2 Dec 2026): PRL, PRM, PRH (0.9.87, FLEXOR: each band its own part, K1 DB, K2 FREQ, K3 Q;
 # PRE EQ / PRE EQ + before), three bells before the drive and the DISTOs; SUB SPLIT (K1 X FREQ OFF, 40 .. 300 Hz,
 # K2 SUB LEVEL, K3 SUB DIRT, K4 SUB DECAY), the lows around the dirt. Each kick its own; a built-in PRESET clears them.
 #   app/build/host/loaf-breaker_host tests/scenarios/prexsub.txt app/build/scenarios
@@ -11,10 +11,10 @@ wait 150
 turn SELECT 1 10
 wait 150
 turn SELECT 1 10
+wait 150
+turn SELECT 1 10   # (2 Dec 2026: PRE L M H the EQ section's first three)
 wait 300
-expect ksect 4
-turn ALGO 3 10
-wait 300
+expect ksect 5
 expect kpage 22
 expect pxlow 0
 turn K1 6 60
@@ -50,7 +50,9 @@ turn K3 -2 60
 wait 200
 expect pxqh -2
 shot preeq3.png
-turn ALGO 2 10   # (HARMONICS between them since 2 Dec 2026)
+turn SELECT -1 10   # (XSUB in DIST: DISTO D+ SCREAM HARMONICS XSUB, since 2 Dec 2026)
+wait 300
+turn ALGO 4 10
 wait 300
 expect kpage 24
 expect xo 0
@@ -83,7 +85,7 @@ shot subsplitoff.png
 turn K1 17 60
 turn K2 60 60
 wait 200
-turn ALGO 2 10   # (XSUB, then DRIVE ENV, 2 Dec 2026, then round to DISTO)
+turn ALGO 4 10   # (XSUB, then DRIVE ENV, WRECK, MB DRIVE, 2 Dec 2026, then round to DISTO)
 wait 300
 expect kpage 5
 # KICK 5: none of it (each kick its own), KICK 4 again: its own back

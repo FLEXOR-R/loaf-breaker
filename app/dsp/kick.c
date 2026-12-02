@@ -105,15 +105,12 @@ typedef struct {
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
-    uint8_t po_n, mb_on;                 /* the POST EQ's bells (0: none), MB DRIVE on */
-    float po_c;                          /* the POST EQ's make-up: 1 / its highest bell's gain (the kick at full scale
-                                          * already: a band up is the others down, not the limiter pumping) */
-    float po_a1[3], po_a2[3], po_a3[3], po_m1[3];   /* the POST EQ's coefficients (as the PRE EQ's) */
+    uint8_t mb_on;                       /* MB DRIVE on */
     float mb_a1[2], mb_a2[2], mb_a3[2], mb_g[3], mb_n[3], mb_w[3], ivol;   /* MB DRIVE: its two low-passes, each band's
                                           * drive, make-up, weight; 1 / the kick's volume (driven as before it) */
 } kc_t;
-typedef struct {                         /* (2 Dec 2026) the stages after the voices (kpost): their state */
-    float pq[3][2], ms[2][2];
+typedef struct {                         /* (2 Dec 2026) MB DRIVE after the voices (kpost): its two low-passes */
+    float ms[2][2];
 } kpo_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
@@ -498,19 +495,10 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             break;
         }
     }
-    {                                    /* (2 Dec 2026, FLEXOR) POST EQ, MB DRIVE, HARMONICS, DRIVE ENV: the kick
+    {                                    /* (2 Dec 2026, FLEXOR) MB DRIVE, HARMONICS, DRIVE ENV: the kick
                                           * playing's (kick_set_ps) */
         kick_ps_t x = *(const kick_ps_t *)&p_ps;
-        uint32_t b, n = 0u;
-        int32_t gmax = 0;
-        for (b = 0; b < 3u; b++) {
-            n |= x.eq_g[b] != 0;
-            gmax = x.eq_g[b] > gmax ? x.eq_g[b] : gmax;
-            bell_make(b, x.eq_g[b], x.eq_f[b], x.eq_q[b], c->po_a1, c->po_a2, c->po_a3, c->po_m1);
-        }
-        c->po_n = (uint8_t)(n ? 3u : 0u);
-        gmax = gmax > KICK_PX_DB ? KICK_PX_DB : gmax;
-        c->po_c = brk_exp2f_c(-(float)gmax * 0.1660964f);   /* (10^(-dB / 20)) */
+        uint32_t b;
         c->mb_on = (uint8_t)(x.mb[0] || x.mb[1] || x.mb[2]);
         c->ivol = c->vol > 1e-4f ? 1.0f / c->vol : 0.0f;
         if (c->mb_on) {                  /* (two low-passes: LOW under SPLIT, MID under 5 x SPLIT, HIGH the rest; each
@@ -1030,7 +1018,7 @@ BRK_RAM static float kv_tick_ram(kv_t *v, const kc_t *c) { return kv_tick_in(v, 
 static float (*volatile kv_tick_p)(kv_t *, const kc_t *) = kv_tick_ram;
 #define kv_tick(v, c) kv_tick_p(v, c)
 /* (2 Dec 2026, FLEXOR) after the voices (STACK's too), from flash: MB DRIVE (the kick split in three, each band driven on
- * its own, before the kick's volume) and the POST EQ's bells. Nothing on: x as it is, bit for bit */
+ * its own, before the kick's volume). Off: x as it is, bit for bit */
 static inline float kpost(kpo_t *s, const kc_t *c, float x)
 {
     uint32_t i;
@@ -1050,23 +1038,11 @@ static inline float kpost(kpo_t *s, const kc_t *c, float x)
             z += b[i] + (soft(b[i] * c->mb_g[i]) * c->mb_n[i] - b[i]) * c->mb_w[i];
         x = brk_clampf(z, -1.2f, 1.2f) * c->vol;
     }
-    for (i = 0; i < c->po_n; i++) {      /* (the PRE EQ's bells, after it all) */
-        float *q = s->pq[i], v3 = x - q[1], v1 = c->po_a1[i] * q[0] + c->po_a2[i] * v3,
-              v2 = q[1] + c->po_a2[i] * q[0] + c->po_a3[i] * v3;
-        q[0] = 2.0f * v1 - q[0];
-        q[1] = 2.0f * v2 - q[1];
-        x += c->po_m1[i] * v1;
-    }
-    if (c->po_n)
-        x *= c->po_c;
     return x;
 }
 static kpo_t kpo;                        /* (the render's) */
 static void memset_kpo(kpo_t *s)
 {
-    uint32_t i;
-    for (i = 0; i < 3u; i++)
-        s->pq[i][0] = s->pq[i][1] = 0.0f;
     s->ms[0][0] = s->ms[0][1] = s->ms[1][0] = s->ms[1][1] = 0.0f;
 }
 
@@ -1190,7 +1166,7 @@ BRK_COLD void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, 
 {
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}, {{0.0f}}};
+    kpo_t po = {{{0.0f}}};
     uint32_t i, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     {
         kick_lab_t lab = *(const kick_lab_t *)&p_lab;
@@ -1224,7 +1200,7 @@ BRK_COLD void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t 
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};   /* (app.c's scope: the highs up, they are quieter) */
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}, {{0.0f}}};
+    kpo_t po = {{{0.0f}}};
     uint32_t i, j, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     float l1 = 0.0f, l2 = 0.0f, e[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     {
@@ -1268,7 +1244,7 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
 {
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}, {{0.0f}}};
+    kpo_t po = {{{0.0f}}};
     uint32_t i, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     {
         kick_lab_t lab = *(const kick_lab_t *)&p_lab;

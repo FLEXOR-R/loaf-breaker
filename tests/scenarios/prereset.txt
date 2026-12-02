@@ -6,11 +6,9 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 4 10
+turn SELECT 5 10   # (2 Dec 2026: PRE L M H in the EQ section)
 wait 300
-expect ksect 4
-turn ALGO 3 10
-wait 300
+expect ksect 5
 expect kpage 22
 turn K1 6 60
 wait 200

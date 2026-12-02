@@ -1024,17 +1024,17 @@ alike.
 **SELECT** goes through the tabs at the top, the kick's sections from its hit to its end; **ALGORITHM** through the
 section's parts, a bar of tabs at the foot of the picture, the whole width, the one open lit (each section remembers
 where you were; BEGINNER dims those it passes over). The bar uses short names: SYN+ for SYNTH +, D+ for DISTO +, SCR
-for SCREAM, XSUB for SUB SPLIT, HARM for HARMONICS, D ENV for DRIVE ENV, MB DRV for MB DRIVE, and SFX, PFX, GFX, CFX for the layers' effects, each right after its layer.
+for SCREAM, XSUB for SUB SPLIT, HARM for HARMONICS, D ENV for DRIVE ENV, MB DRV for MB DRIVE, EQ L / M / H for the KICK EQ's bands, and SFX, PFX, GFX, CFX for the layers' effects, each right after its layer.
 
 | Section | Its parts |
 | --- | --- |
 | ATTACK | PRESET (K1 the built-in kicks; the part the menu opens on), CLICK, CFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT |
 | TAIL | TAIL, TAIL +, BASS, CLEAN MORPH, GATE |
-| DIST | DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, HARMONICS, SUB SPLIT, DRIVE ENV |
-| POST | WRECK, MB DRIVE, POST L, POST M, POST H: what comes after the distortion |
+| DIST | DISTO, DISTO +, SCREAM, HARMONICS, SUB SPLIT, DRIVE ENV, WRECK, MB DRIVE |
+| EQ | PRE L, PRE M, PRE H (before the distortion), then, after a rule, EQ L, EQ M, EQ H (the KICK EQ, after it) |
 | FX1, FX2 | The kick's two FX slots, a section each: ALGORITHM goes through the effect's parts (MAIN, MORE, MOD, or the MB COMP's), as on the FX page; PRESETS the effect, SEL + PRESETS the kick |
-| MORE | KNOBS, ASSIGN, K1 SET .. K4 SET, TOOLS, then EQ B and EQ S (the kick's EQ, its bands and shape) |
+| MORE | KNOBS, ASSIGN, K1 SET .. K4 SET, TOOLS |
 
 ![The KICK menu: the kick in RGB, its parts in a row, its settings as cards](img/screen-kick.png "The KICK menu") ![EDIT held: the WAVE view](img/screen-kick-wave.png "WAVE view") ![EDIT held: the classic view, every drum's shape](img/screen-kick-classic.png "Classic view") ![The kick's SYNTH section](img/screen-kick-synth.png "SYNTH") ![ATTACK's PRESET: K1 the built-in kicks, INDUSTRIAL](img/screen-kick-preset.png "PRESET")
 
@@ -1097,10 +1097,15 @@ The kick's **SYNTH** parts (BODY) and its **BASS** and **CLEAN MORPH** (TAIL):
 
 At 0 each leaves the kick as it is. They go with its memory (KICK 1–20); its PRESET puts them back to 0.
 
-### DIST: DISTO, PRE EQ and SUB SPLIT
+### DIST and EQ: DISTO, the SUB SPLIT, the PRE EQ and the KICK EQ
 
 **DIST** holds DISTO, DISTO + (DRIVE, TYPE, SCREECH, TAIL) and SCREAM (their settings: the live knobs, below), then
-the PRE EQ and the SUB SPLIT. The DISTO and SCREAM's settings are the kick's own: they go with its memory.
+HARMONICS, the SUB SPLIT, DRIVE ENV, WRECK and MB DRIVE. The DISTO and SCREAM's settings are the kick's own: they go
+with its memory.
+
+**EQ** holds the kick's two EQs, apart: first the PRE EQ (PRE L, PRE M, PRE H, before the distortion, drawn in
+orange), then after a rule the KICK EQ (EQ L, EQ M, EQ H, after it all, drawn in blue). Each band is its own part with
+all its settings together.
 
 **The PRE EQ** shapes the kick *before* its drive and its DISTOs, where it changes what they bite into: three bands,
 each its own part, **PRE L** (low), **PRE M** (mid), **PRE H** (high):
@@ -1112,6 +1117,16 @@ each its own part, **PRE L** (low), **PRE M** (mid), **PRE H** (high):
   foot counts down).
 
 A low band up drives the body harder, a mid cut leaves a hole the DISTO cannot fill, a high band up makes it scream.
+
+**The KICK EQ** shapes the kick *after* the distortion, before its FX1 and FX2: **EQ L** (a low shelf, 40 .. 400 Hz),
+**EQ M** (a bell, 200 Hz .. 5 kHz), **EQ H** (a high shelf, 2 .. 16 kHz):
+
+- K1 **DB**: −12 .. +12 dB.
+- K2 **FREQ**: where the band is.
+- K3 **Q**: the MID's width; on the LOW and HIGH shelves, a bump at their corner as it goes up.
+- K4 **LEVEL**: the EQ's level, the same on the three parts.
+
+SYSTEM › SETUP K2 KICK EQ OFF leaves it out for every kick (its curve then says so). Each kick has its own.
 
 **The SUB SPLIT** keeps the lows out of the dirt:
 
@@ -1139,28 +1154,23 @@ DRIVE and DISTO are low. The SUB SPLIT's lows still come back clean under it.
   the ratio to the kick's note (x0.5 .. x8), STAGES and TAPE how bright, BIAS how far off centre, DIODE its knee.
 - K4 **MIX**: the wrecked kick against the kick before it.
 
-**WRECK** is POST's first part (DIST's last until the POST section came): POST holds what comes after the distortion.
+**WRECK** is in DIST after DRIVE ENV.
 
 **HARMONICS**, in DIST before the SUB SPLIT: harmonics added to what goes into the drive, so the distortion has more to
 work with (as the PRE EQ shapes what goes in). K1 **2ND** (an octave up), K2 **3RD** (an octave and a fifth), K3 **4TH**
 (two octaves), K4 **5TH**: each -100 .. +100 %, OFF at 0; a negative value turns that harmonic over, another colour.
 
-**DRIVE ENV**, DIST's last part: the drive following time. K1 **MODE**: OFF, ATTACK (up to five times the drive on the
+**DRIVE ENV**, in DIST after the SUB SPLIT: the drive following time. K1 **MODE**: OFF, ATTACK (up to five times the drive on the
 hit, down to a fifth after it: a dirty attack, a cleaner tail), TAIL (the other way: a clean hit, the tail getting
 dirtier). K2 **DEPTH**, K3 **TIME** (10 ms .. 1 s: how long the way from one to the other takes), K4 **TARGET**: ALL,
 the DRIVE alone, or the DISTOs alone. Picked from OFF it starts at DEPTH 50, TIME 100 ms.
 
-**MB DRIVE**, in POST: the kick split in three, each band driven on its own after the distortion. K1 **LOW**, K2
+**MB DRIVE**, DIST's last part: the kick split in three, each band driven on its own after the distortion. K1 **LOW**, K2
 **MID**, K3 **HIGH**: CLEAN at 0, then more and more drive; K4 **SPLIT** 60 .. 600 Hz, LOW under it, MID up to five
 times it, HIGH above. LOW drives the sub too (the SUB SPLIT's clean lows come back before it): leave it CLEAN to keep
 the sub round.
 
-**POST L, POST M, POST H**, the POST EQ: three bells after the distortion and WRECK, as PRE L / M / H (K1 DB, K2 FREQ
-20 Hz .. 12 kHz, K3 Q, K4 RESET five detents right), drawn in frequency. The PRE EQ shapes what the distortion gets, the
-POST EQ what comes out of it: cut a harsh band the DISTOs make, or bring a body back. The kick is at full scale already,
-so a band up is the others down (the kick as loud at its peak): no pumping on the limiter.
-
-Each kick has its own HARMONICS, DRIVE ENV, MB DRIVE and POST EQ (COPY copies them, a built-in PRESET turns them off).
+Each kick has its own HARMONICS, DRIVE ENV and MB DRIVE (COPY copies them, a built-in PRESET turns them off).
 
 Each kick has its own; a built-in PRESET and RESET KICK turn it off, COPY copies it.
 
@@ -1467,7 +1477,7 @@ all the way up: −3 dB to start with (headroom for the FM-1's output and your s
 | HOME again (GENERATOR) | Complexity | Anchor | Roll | Fill |
 | HOME, SPLIT (EXPERT) | Split | Break B | Bar A | Bar B |
 | HOME, CHAOS | Chaos | Math | Rolls | Seed |
-| EDIT, the KICK menu (SELECT: its section; ALGORITHM: its part; EDIT again: the next sound) | P: PRESET · ATTACK: CLICK, CFX, PUNCH, PFX, STACK, TOK · BODY: MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT · TAIL: TAIL, TAIL +, BASS, CLEAN MORPH, GATE · DIST: DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT · FX1, FX2 · MORE: KNOBS, ASSIGN, K1–K4 SET, TOOLS, EQ B, EQ S (§8) | | | |
+| EDIT, the KICK menu (SELECT: its section; ALGORITHM: its part; EDIT again: the next sound) | P: PRESET · ATTACK: CLICK, CFX, PUNCH, PFX, STACK, TOK · BODY: MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT · TAIL: TAIL, TAIL +, BASS, CLEAN MORPH, GATE · DIST: DISTO, DISTO +, SCREAM, HARMONICS, SUB SPLIT, DRIVE ENV, WRECK, MB DRIVE · EQ: PRE L, PRE M, PRE H, EQ L, EQ M, EQ H · FX1, FX2 · MORE: KNOBS, ASSIGN, K1–K4 SET, TOOLS (§8) | | | |
 | The drums (SELECT on the big view; SEL + EDIT; EDIT held: the other view) | Level · Snap / cut / spread / bend · Drop | Tune · Drive · Time | Decay · Preset · Lift | Tone · Dirt · Room |
 | SOUNDS › BREAK (SEL + EDIT; ALGORITHM: the break) | Pitch: keep length / speed | Grain | Snap | Level |
 | SEQ (the break's steps) | Slice | Pitch | Hits | Reverse |

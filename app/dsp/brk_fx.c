@@ -640,6 +640,15 @@ BRK_INL float eq_run(svf_t *s, const svf_c *c, const float *m, float x)
  * (p: LOW, MID, HIGH, the mid's FREQ; then the low's freq, the mid's Q, the high's freq, LEVEL; 0..1, 0.5 flat) */
 static volatile float p_keq[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
 static svf_t keq_s[3];
+static volatile float p_kq[2] = {0.707f, 0.707f};   /* (2 Dec 2026, FLEXOR: the KICK EQ's bands each with its own Q:
+                                          * the LOW and HIGH shelves', 0.707 as they always were) */
+BRK_COLD void brk_fx_set_kick_eq_q(int32_t lo, int32_t hi)
+{
+    lo = lo < -8 ? -8 : lo > 12 ? 12 : lo;
+    hi = hi < -8 ? -8 : hi > 12 ? 12 : hi;
+    p_kq[0] = lo ? 0.707f * c_exp2((float)lo * 0.25f) : 0.707f;
+    p_kq[1] = hi ? 0.707f * c_exp2((float)hi * 0.25f) : 0.707f;
+}
 BRK_COLD void brk_fx_set_kick_eq(const float *p)
 {
     uint32_t i;
@@ -658,9 +667,9 @@ BRK_COLD void brk_fx_kick_eq(float *x, uint32_t n)
     }
     if (flat)
         return;
-    eq_band(&c[0], m[0], BAND_LOWSHELF, 40.0f * c_exp2(p[4] * 3.3219f), 0.707f, (p[0] - 0.5f) * 24.0f);
+    eq_band(&c[0], m[0], BAND_LOWSHELF, 40.0f * c_exp2(p[4] * 3.3219f), p_kq[0], (p[0] - 0.5f) * 24.0f);
     eq_band(&c[1], m[1], BAND_BELL, 200.0f * c_exp2(p[3] * 4.64f), 0.3f * c_exp2(p[5] * 3.737f), (p[1] - 0.5f) * 24.0f);
-    eq_band(&c[2], m[2], BAND_HIGHSHELF, 2000.0f * c_exp2(p[6] * 3.0f), 0.707f, (p[2] - 0.5f) * 24.0f);
+    eq_band(&c[2], m[2], BAND_HIGHSHELF, 2000.0f * c_exp2(p[6] * 3.0f), p_kq[1], (p[2] - 0.5f) * 24.0f);
     lvl = c_exp2((p[7] - 0.5f) * 24.0f * 0.16610f);
     for (i = 0; i < n; i++) {
         y = x[i];

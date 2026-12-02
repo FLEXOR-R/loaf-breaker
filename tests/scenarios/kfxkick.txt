@@ -28,11 +28,12 @@ release SEL
 wait 300
 expect kslot 3
 expect fx_type 3
-turn SELECT 2 10
+turn SELECT -1 10
 wait 300
-turn ALGO -1 10
+turn ALGO 3 10
 wait 300
-expect page 10
+expect page 4
+expect kpage 27
 turn PRESET 2 10
 wait 200
-expect kslot 3
+expect kslot 5
