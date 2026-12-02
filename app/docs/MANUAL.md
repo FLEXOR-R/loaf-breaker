@@ -1134,7 +1134,7 @@ DRIVE and DISTO are low. The SUB SPLIT's lows still come back clean under it.
   BIAS (pushed off centre: an uneven, warmer grain), TAPE (soft, its highs rolled off), DIODE (a hard knee, one side
   lower). Picked from OFF it starts at AMOUNT 50, TONE 50, MIX 100.
 - K2 **AMOUNT**: how far (DECIMATE shows the rate, BITS the bits).
-- K3 **TONE**: each type's colour: DECIMATE smooths its steps, BITS pushes into them, SUB OCT round to square, RING
+- K3 **TONE**: each type's colour: DECIMATE smooths its steps, BITS lowers the rate too (a bitcrusher), SUB OCT round to square, RING
   the ratio to the kick's note (x0.5 .. x8), STAGES and TAPE how bright, BIAS how far off centre, DIODE its knee.
 - K4 **MIX**: the wrecked kick against the kick before it.
 

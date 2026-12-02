@@ -424,13 +424,16 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         c->wb = 0.0f;
         c->wlev = 1.0f;
         switch (c->wtype) {
-        case KICK_WR_DECIM:              /* (the rate: down to 1/32 of 44.1 kHz; TONE smooths the steps) */
+        case KICK_WR_DECIM:              /* (the rate: down to 1/32 of 44.1 kHz; TONE smooths the steps, gently: its
+                                          * grit kept) */
             c->wg = 1.0f / (1.0f + a * a * 31.0f);
-            c->wk = 1.0f - 0.92f * t;
+            c->wk = 1.0f - 0.75f * t * t;
             break;
-        case KICK_WR_BITS:               /* (12 bits down to 2; TONE pushes into them) */
-            c->wlev = brk_exp2f_c(12.0f - 10.0f * a);
-            c->wg = 1.0f + 3.0f * t;
+        case KICK_WR_BITS:               /* (4 bits down to 0.4, at the kick's own level (no clip before them; a loud
+                                          * kick hides its steps above that); TONE the rate too, as a bitcrusher: 44.1 kHz
+                                          * down to 1/8) */
+            c->wlev = brk_exp2f_c(4.0f - 3.6f * a);
+            c->wg = 1.0f / (1.0f + 7.0f * t * t);
             break;
         case KICK_WR_SUBOCT:             /* (an octave under the body, its level; TONE its edge, round to square) */
             c->wg = 1.8f * a;
@@ -449,7 +452,7 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->wb = 0.1f + 0.7f * t;
             break;
         case KICK_WR_TAPE:               /* (soft, its highs rolled off: TONE how bright) */
-            c->wg = 1.0f + 5.0f * a;
+            c->wg = 1.0f + 9.0f * a;
             c->wk = 0.12f + 0.85f * t;
             break;
         case KICK_WR_DIODE:              /* (a hard knee, one side lower: TONE the knee) */
@@ -797,7 +800,13 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
             v->wlp += (v->whold - v->wlp) * c->wk;
             z = v->wlp;
         } else if (c->wtype == KICK_WR_BITS) {
-            float q = brk_clampf(out * c->wg, -1.0f, 1.0f) * c->wlev;
+            float q;
+            v->wph += c->wg;
+            if (v->wph >= 1.0f) {
+                v->wph -= 1.0f;
+                v->whold = out;
+            }
+            q = v->whold * c->wlev;
             z = (float)(int32_t)(q + (q >= 0.0f ? 0.5f : -0.5f)) / c->wlev;
         } else if (c->wtype == KICK_WR_SUBOCT) {
             float a = brk_absf(out);

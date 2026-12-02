@@ -737,7 +737,10 @@ static void wr_value(int i, char *t)
         int_text((int32_t)(44.1f / (1.0f + (float)w->amt * (float)w->amt * 0.0031f) + 0.5f), t);
         text_cat(t, " KHZ");
     } else if (i == 1 && w->type == KICK_WR_BITS) {   /* (its bits) */
-        int_text((int32_t)(12.0f - 0.1f * (float)w->amt + 0.5f), t);
+        int32_t b10 = (int32_t)(40.0f - 0.36f * (float)w->amt + 0.5f);   /* (tenths of a bit) */
+        char d[3] = {'.', (char)('0' + b10 % 10), 0};
+        int_text(b10 / 10, t);
+        text_cat(t, d);
         text_cat(t, " BITS");
     } else if (i == 2 && w->type == KICK_WR_RING) {   /* (the ratio to the SUB's note) */
         int32_t r = (int32_t)(5.0f + 0.75f * (float)w->tone + 0.5f);
