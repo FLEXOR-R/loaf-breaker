@@ -528,7 +528,11 @@ typedef struct {
                                           * 2 WAVE (rv_*, common.c) */
     uint8_t plpk;                        /* (2 Dec 2026) BRK SEQ's PICK on its built-in presets (one for all of them; BP1-BP16
                                           * each their own, in gaps bits 1-2): brk.h BRK_PL_PICKS, 0 FIRST */
-    uint8_t rsv[2];
+    uint8_t sw[2];                       /* (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou
+                                          * les drums se sont unmute") the latched switches as saved: [0] SW_TAG | bit 0 KIL,
+                                          * bit 1 KBR, bits 2-4 X2 X4 TRI; [1] the drums off (KDR KSN KHH KCP, drum_mute's
+                                          * bits); untagged (older saves): all on. set2's last byte: a new field needs set2
+                                          * longer (klab + set2 3,008 of 3,840 B) */
 } set2_t;
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
@@ -2010,6 +2014,7 @@ static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after
     memcpy(lb_bu_buf + sizeof klab, &set2, sizeof set2);
     return plat_store_save(OBJ_KLAB, lb_bu_buf, sizeof klab + sizeof set2);
 }
+static void sw_put(void);              /* (2 Dec 2026: the latched switches into set2.sw) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
@@ -2017,7 +2022,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
     return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
-           klab_save() == 0 &&
+           (sw_put(), klab_save() == 0) &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
            (kfx_put(set.kslot), plat_store_save(OBJ_KFXM, &kfxm, sizeof kfxm) == 0) &&   /* (each kick's FX, 0.9.26) */
            (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
@@ -2174,7 +2179,7 @@ static volatile int16_t kscope[KSC_W];
 static volatile uint32_t kscope_hit;
 static volatile uint8_t drum_mute;       /* LOAF BREAKER (0.9.96, FLEXOR): the KDR KSN KHH KCP keys' switches, a bit a drum
                                           * (1u << PV_SNARE, PV_HAT, PV_CLAP): its hits quiet, the sequencer's, the MIDI
-                                          * notes' and the KCK..CLP keys' alike; RAM only, never saved */
+                                          * notes' and the KCK..CLP keys' alike; kept with SAVE since 2 Dec 2026 (set2.sw) */
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
 /* (0.9.85, FLEXOR, from issue #5: "mute the entire drum section"): KIL's K2 MUTES, what it quiets: KICKS (0: as before,
  * older saves), DRUMS (snare, hat, clap), ALL; set.half_mt_off bits 6-7 (3 read as KICKS) */
@@ -2190,6 +2195,27 @@ static volatile uint8_t kick_x2;         /* LOAF BREAKER (0.9.48, FLEXOR): bit 0
                                           * kicks in 8th-note triplets (three a beat, from the next beat) instead */
 static volatile uint8_t kick_ovl;        /* (0.9.55, FLEXOR: the same three as ARP effects, KICK X2 X4 TRI: their bits, ovl.c's
                                           * ovl_push; the render takes kick_x2 | kick_ovl) */
+/* (2 Dec 2026, FLEXOR: "quand je met des paramètres en on ou en off genre kill kick etc, quand je sauvegarde et que je
+ * rallume la machine le kick ou les drums se sont unmute"): the black keys' latched switches kept with SAVE (set2.sw)
+ * and as they were at power-on: KIL, KBR, X2 X4 TRI (each with its LATCH on: one held is never kept), the drums KDR
+ * KSN KHH KCP switched off */
+#define SW_TAG 0x80u
+static void sw_put(void)
+{
+    uint8_t x = (uint8_t)(kick_x2 & 7u & ~(set.half_mt_off >> 3 & 7u));   /* (half_mt_off bits 3-5: X2 X4 TRI's LATCH OFF) */
+    set2.sw[0] = (uint8_t)(SW_TAG | (kick_hold && set.half_mt_off & 4u ? 1u : 0u) | (kbrk_hold && kb_latch() ? 2u : 0u) |
+                           (uint32_t)x << 2);
+    set2.sw[1] = drum_mute;
+}
+static void sw_get(void)                 /* (at power-on, set2 read) */
+{
+    if ((set2.sw[0] & 0xE0u) != SW_TAG)
+        return;
+    kick_hold = (uint8_t)(set2.sw[0] & 1u);
+    kbrk_hold = (uint8_t)(set2.sw[0] >> 1 & 1u);
+    kick_x2 = (uint8_t)(set2.sw[0] >> 2 & 7u);
+    drum_mute = set2.sw[1];
+}
 #define LIM_LA 64u                       /* LOAF BREAKER: the output limiter's look-ahead, samples (1.5 ms) */
 static inline float lim_soft(float x)    /* over 0.95: rounded off, never reaching 1 */
 {
@@ -3130,6 +3156,7 @@ void app_init(void)
             bc_fix();
             pl_norm();
             bc_to_poly();
+            sw_get();
         }
         if (n < (int)sizeof klab || klab.magic != KLAB_MAGIC)
             klab_defaults();

@@ -526,6 +526,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   rolls and STOP and a SEQ step's ROLL in the tempo's 16ths as before (brk_half_time(3), brk.c `p_bslow` 0; global.c
   `bt_mode`, `BT_NAME`, `bt_seq_half`): twice as fast, one step in two heard. Probe bhalf 0 / 1 / 3; scenario breaktime;
   engine test (the odd steps never heard).
+- The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
+  se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
+  (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c
+  `sw_put` (store_all, before klab_save) / `sw_get` (power-on, set2 read; untagged: all on as before); a latched toggle
+  sets set_dirty (AUTO SAVE takes it). Scenario drumkill (SAVE, reboot).
 - ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
   même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
   `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
@@ -598,7 +603,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - KDR KSN KHH KCP (27 Nov 2026, 0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare, kill clap, kill hh
   pour pouvoir les activer ou désactiver"): `BKF_KDR`..`BKF_KCP`, last in BKF_* (after PEQ; BKF_N 34: PAD_BIT is a
   mask of keys, not of functions, so BKF_N may pass 32; a function a byte, 1 + BKF_*, up to 254): switches, app.c
-  `drum_mute` (RAM only, never saved: all on at a start; a bit a drum, 1u << PV_SNARE / PV_HAT / PV_CLAP, common.c
+  `drum_mute` (kept with SAVE since 2 Dec 2026, set2.sw below; a bit a drum, 1u << PV_SNARE / PV_HAT / PV_CLAP, common.c
   `KDR_BIT`, `KDR_ALL`), the render's hits filtered before perc_render (the sequencer's, MIDI's, KCK..CLP's); KDR any
   on: all off, else all on; lit while off. CUSTOM / SEL BLACK / REC; probe dmute; scenario drumkill; the scenarios
   turning K3 left of R8 four more. Held, K1 LATCH (1 Dec 2026, FLEXOR: "un latch contextuel"): OFF the drum off only while

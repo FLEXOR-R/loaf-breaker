@@ -1640,6 +1640,7 @@ static void input(void)
                                           * (1 Dec 2026, FLEXOR: "un latch contextuel") its K1 LATCH OFF: off while held */
         drum_mute = KDR_LAT_OFF(0) ? KDR_ALL : drum_mute == KDR_ALL ? 0u : KDR_ALL;
         app_say("DRUMS", KDR_LAT_OFF(0) ? "OFF WHILE HELD" : drum_mute ? "OFF" : "ON");
+        set_dirty = 1u;                  /* (2 Dec 2026: the switches kept with SAVE, set2.sw) */
         ui.pad_focus = (int8_t)BKF_KDR;  /* (held: K1 LATCH) */
         ui.pad_since = now;
         ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -1659,6 +1660,7 @@ static void input(void)
                 else
                     drum_mute ^= KDR_BIT[d];
                 app_say(KN[d], KDR_LAT_OFF(d + 1u) ? "OFF WHILE HELD" : drum_mute & KDR_BIT[d] ? "OFF" : "ON");
+                set_dirty = 1u;
                 ui.pad_focus = (int8_t)(BKF_KSN + d);
                 ui.pad_since = now;
                 ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -1720,6 +1722,8 @@ static void input(void)
         kbrk_rev = (uint8_t)kb_rev();
         kbrk_echo = (uint8_t)(kb_mode() == KB_BAR ? kb_echo() : 0u);
         kbrk_hold = kb_latch() ? (uint8_t)!kbrk_hold : 1u;
+        if (kb_latch())
+            set_dirty = 1u;              /* (2 Dec 2026: kept with SAVE, set2.sw) */
         ui.pad_focus = (int8_t)BKF_KBR;
         ui.pad_since = plat_ms();
         app_say("KILL BREAK", kbrk_hold ? (kb_mode() == KB_BAR ? "AT THE BAR'S END" : kb_mode() == KB_ENDF ? "AT THE LOOP'S END" : "OUT") : "BACK");
@@ -1758,6 +1762,8 @@ static void input(void)
                                           * refused it) */
                 ui.x2_focus = (uint8_t)(q + 1u);
                 kick_x2 = set.half_mt_off & LB[q] ? (uint8_t)(kick_x2 | b) : (uint8_t)(kick_x2 ^ b);
+                if (!(set.half_mt_off & LB[q]))
+                    set_dirty = 1u;      /* (2 Dec 2026: latched, kept with SAVE, set2.sw) */
                 app_say(N[q], kick_x2 & b ? (set.half_mt_off & LB[q] ? "ON (HELD)" : "ON (LATCHED)") : "OFF");
                 ui.redraw |= RG_FOOT;
             } else if (!(keys & PAD_BIT(F[q]))) {
@@ -1777,6 +1783,8 @@ static void input(void)
                                           * LATCH (K1 while held): a press quiet, the next back */
         ui.kil_focus = 1u;
         kick_hold = set.half_mt_off & 4u ? (uint8_t)!kick_hold : 1u;
+        if (set.half_mt_off & 4u)
+            set_dirty = 1u;              /* (2 Dec 2026: latched, kept with SAVE, set2.sw) */
         if (!kick_hold)
             kil_back_flt();
         app_say(KIL_NAME[kil_what()], kick_hold ? (set.half_mt_off & 4u ? "QUIET (KIL LATCHED)" : "QUIET (KIL)") : "BACK");

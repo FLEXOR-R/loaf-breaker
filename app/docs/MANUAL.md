@@ -750,7 +750,8 @@ or back to the left; **ARP** again goes back to HOME.
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 
-SAVE keeps the layout. BEGINNER keeps the layout in use; a new FM-1 and RESET ALL start on CHOPPAH's.
+SAVE keeps the layout, and the switches as they are: KIL, KBR, X2, X4 and TRI latched, the drums switched off by KDR
+KSN KHH KCP (a key held without its LATCH is never kept). BEGINNER keeps the layout in use; a new FM-1 and RESET ALL start on CHOPPAH's.
 
 ![ARP › BLACK: the FLEXOR LAYOUT, key 1 edited](img/screen-blackkeys.png "BLACK")
 

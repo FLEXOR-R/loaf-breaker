@@ -208,3 +208,26 @@ wait 60
 key b2 up
 wait 100
 expect dmute 2
+# (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums se sont unmute") the
+# switches kept with SAVE: KHH off, KIL latched (key 11 on this layout: held, K1 LATCH right on, it stays), X2 latched
+key b10 down
+wait 100
+turn K1 1 10
+wait 100
+key b10 up
+wait 100
+expect kickhold 1
+key b7 down
+wait 60
+key b7 up
+wait 100
+expect kx2on 1
+tap PLAY
+wait 300
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect dmute 2
+expect kickhold 1
+expect kx2on 1
