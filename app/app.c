@@ -544,10 +544,13 @@ typedef struct {
                                           * gauche dans SEL black et SEL rec") SEL + OCT-, SEL + OCT+, REC + OCT-, REC +
                                           * OCT+: a black-key function each, 1 + BKF_*, 0 none (OCT- / OCT+ as ever) */
     kick_wr_t kwr[20];                   /* (2 Dec 2026, FLEXOR) each kick memory's WRECK (KICK 1-20; kick.h kick_wr_t,
-                                          * type 0 off). set2's last field: a new one is appended after it (klab + set2
-                                          * 3,092 of 3,840 B) */
+                                          * type 0 off) */
+    kick_ps_t kps[20];                   /* (2 Dec 2026, FLEXOR: "let's go pour les 4") each kick memory's POST EQ, MB
+                                          * DRIVE, HARMONICS, DRIVE ENV (kick.h kick_ps_t, all 0 off). set2's last field: a
+                                          * new one is appended after it (klab + set2 3,512 of 3,840 B) */
 } set2_t;
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
+_Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
 static set2_t set2;
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
 static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
@@ -1017,6 +1020,7 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
     memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */
+    memset(set2.kps, 0, sizeof set2.kps);   /* (and their POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
     memset(&kx2.m, 0, sizeof kx2.m);
     memset(kx2.px, 0, sizeof kx2.px);    /* (0.9.82: the PRE EQ and SUB SPLIT off too) */
     kx2.px_tag = PX_TAG;
@@ -1176,6 +1180,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
         kick_set_px(&x);
     }
     kick_set_wr(&set2.kwr[set.kslot % KICK_MEMS]);   /* (2 Dec 2026: its WRECK) */
+    kick_set_ps(&set2.kps[set.kslot % KICK_MEMS]);   /* (and its POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
     if (!klab.cur.src)
         kick_set_stack(0, 0, 0);
     else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */
@@ -2030,6 +2035,7 @@ static int km2_save(void)                /* (km2, then the motions, one object) 
     memcpy(lb_bu_buf + sizeof km2, &mo, sizeof mo);
     return plat_store_save(OBJ_KMEM2, lb_bu_buf, sizeof km2 + sizeof mo);
 }
+_Static_assert(sizeof(klab_obj_t) + sizeof(set2_t) <= sizeof lb_bu_buf, "the KICK LAB and set2 fit one object");
 static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after it, one object) */
 {
     memcpy(lb_bu_buf, &klab, sizeof klab);
@@ -2548,7 +2554,7 @@ static int16_t pcm_a[CH_PCM_MAX] PLAT_POOL;
                                           * drums from RAM take; 0.70 s before 0.9.71) */
 #endif
 static int16_t dub_line[CH_DUB_LEN] PLAT_POOL;
-static int16_t ovl_line[2u * OVL_LINE] PLAT_POOL;   /* the overlays' JET (1 KB; 4 KB with WOBBLE until 0.9.57) */
+static int16_t ovl_line[2u * OVL_LINE] PLAT_POOL;   /* the overlays' JET (848 B; 4 KB with WOBBLE until 0.9.57) */
 static brk_break_t brk0;
 static brk_break_t brk_cur[2];           /* the bank's break playing (pcm_a holds it), and the next one's: the render
                                           * keeps its own while the next is written */

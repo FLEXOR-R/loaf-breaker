@@ -533,8 +533,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   patfull.
 - WRECK (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test et fais une page d'écoute après. N'y a il pas
   d'autres types de drive"; the D+ TYPEs of 0.9.108 changed nothing at his kick 12's levels, D+ DRIVE at its bottom):
-  KICK › DIST's last part (KP_WRECK, part KP_PART_WRK = KP_BASE + 28, KPARTS + 1, the chip WRECK; ALGORITHM from XSUB
-  now WRECK, then round), a stage of its own after TERROR 2, before the SUB SPLIT's lows come back: kick.h `kick_wr_t`
+  KICK › DIST's last part then (KP_WRECK, part KP_PART_WRK = KP_BASE + 28, the chip WRECK; POST's first since the same
+  day), a stage of its own after TERROR 2, before the SUB SPLIT's lows come back: kick.h `kick_wr_t`
   {type, amt, tone, mix}, `KICK_WR_*` OFF DECIMATE BITS SUB OCT RING STAGES BIAS TAPE DIODE, `kick_set_wr` (app.c
   klab_send); kick.c kc_t wtype / wa / wmix / wg / wk / wk2 / wb / wlev, kv_t w* (kv_hit clears them), if / else (no
   switch: .ram_text); OFF or MIX 0 bit for bit. Each kick memory's in set2.kwr[20] (`KICK_MEMS`; kick_copy_from copies,
@@ -542,6 +542,21 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `wr_norm` / `wr_turn` (`WR_NAME`; from OFF: AMOUNT 50, TONE 50, MIX 100). Host `kset wr.type|wr.amt|wr.tone|wr.mix`;
   probes wrtype wramt; scenario wreck (prexsub's ALGORITHM count); engine test (MIX 0 bit for bit, each type another
   kick). Not in the VST's .lbkick blobs yet (set2, not the kick's objects). Image 563,824 B, RAM code 35,584 B.
+- HARMONICS, DRIVE ENV, POST (2 Dec 2026, FLEXOR: "let's go pour les 4", after "les pre eq ... ça a été game changer": shape
+  what goes into the distortion and what comes out): DIST's HARMONICS (KP_HARM, part KP_PART_PS + 4, chip HARM: 2ND 3RD 4TH
+  5TH -100..100, Chebyshev of the input at its level followed, kv_tick after the PRE EQ, before the SUB SPLIT; `hen` / `hdc`)
+  and DRIVE ENV (KP_DENV, + 5, D ENV: MODE OFF / ATTACK / TAIL, DEPTH, TIME 10 ms .. 1 s, TARGET ALL / DRIVE / DISTO: the
+  drive's factor 1 + 4a down to its inverse or back, `dm`, de_d / de_x). A new section POST after DIST (KSECTS 9: P ATTACK
+  BODY TAIL DIST POST FX1 FX2 MORE; ui.kpos[9]): WRECK (moved from DIST), MB DRIVE (KP_MBD: LOW MID HIGH drives, SPLIT 60 ..
+  600 Hz, MID to 5 x it), POST L / M / H (KP_POSTL..: the PRE EQ's bells, bell_make shared, made up by 1 / the highest
+  gain: the kick at full scale, a band up is the others down; drawn as the PRE EQ, kpx_picture(post)). MB DRIVE and the
+  POST EQ run after the voices from flash (kick.c `kpost`, kpo_t: kick_render and the four pictures), not in kv_tick's RAM.
+  Each kick's in set2.kps[20] (kick.h kick_ps_t, 21 B; kick_set_ps from klab_send; COPY, a built-in PRESET, RESET KICK, ALL
+  KICKS as WRECK); all 0 bit for bit. The picture's sig takes set2.kwr and kps (WRECK did not redraw it before). Host
+  `kset ps.gN|fN|qN|mN|hN|eN`; probes psg0 psmb2 psh0 psde0 psany; scenario kickpost (and every scenario counting SELECT
+  past DIST, one more). SRAM: kick.c's kp and perc.c's pp in one `brk_pic_mem` (never at once), OVL_LINE 256 -> 212 (JET
+  reads 209 back): free 3,460 B (3,072 spare); image 567,360 B. Untested on the FM-1's CPU: MB DRIVE three soft clips a
+  sample, HARMONICS one division.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

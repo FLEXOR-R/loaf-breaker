@@ -4,7 +4,7 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 5 10
+turn SELECT 6 10
 wait 300
 turn ALGO 2 10
 wait 300

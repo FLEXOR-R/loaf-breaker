@@ -25,6 +25,10 @@
 #else
 #define BRK_POOL
 #endif
+/* (2 Dec 2026) the kick's and the drums' pictures' work (kick.c kick_pic_*, perc.c perc_pic_*): never at once (one page
+ * shows, and the two share the picture's buffers already), so one place for both (kick.c's) */
+#define BRK_PIC_WORDS 336u
+extern float brk_pic_mem[BRK_PIC_WORDS];
 #ifdef BRK_ENGINE
 #define BRK_INL static inline __attribute__((always_inline))
 #else

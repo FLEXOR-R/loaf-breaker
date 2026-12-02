@@ -12,7 +12,7 @@ turn SELECT 1 10
 wait 200
 turn SELECT 1 10
 wait 200
-turn SELECT 1 10
+turn SELECT 2 10
 wait 200
 turn SELECT 1 10
 wait 200

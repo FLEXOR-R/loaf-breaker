@@ -587,7 +587,7 @@ static struct {
     uint8_t seqv;                        /* (29 Nov 2026, a TEST) SEQ's view: 0 the grid (FULL / DRUMS, set.brkv), 1 BAR,
                                           * 2 LANE (seq.c SV_*); RAM only */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
-    uint8_t ksect, kpos[8], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
+    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
     uint8_t kview;                       /* (LOAF BREAKER: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
     uint8_t kclassic, edit_hold;         /* (EDIT held on the KICK menu: the view as it was, the drums' shapes; EDIT
                                           * down: when, and whether it has done its hold) */

@@ -12,7 +12,7 @@ turn SELECT 1 10
 wait 150
 turn SELECT 1 10
 wait 150
-turn SELECT 1 10
+turn SELECT 2 10
 wait 300
 expect page 2
 expect fx_focus 4

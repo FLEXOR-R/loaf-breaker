@@ -19,7 +19,7 @@ tap EDIT
 wait 300
 # (0.253: the KICK menu opens on ATTACK's PRESET; 0.9.29: SELECT six times MORE, its EQ B two parts back; SELECT
 # twice back FX1)
-turn SELECT 7 10
+turn SELECT 8 10
 wait 200
 turn ALGO -2 10
 wait 300
@@ -30,7 +30,7 @@ wait 300
 expect page 2
 expect fx_focus 4
 shot r_kick_fx.png
-turn SELECT -1 10
+turn SELECT -2 10
 wait 300
 expect page 4
 expect kpage 5
@@ -61,9 +61,9 @@ wait 200
 shot r_master.png
 tap EDIT
 wait 300
-turn SELECT 3 10
+turn SELECT 4 10
 wait 300
-expect ksect 7
+expect ksect 8
 # (MORE kept its last part, EQ B: two on, KNOBS)
 turn ALGO 2 10
 wait 300

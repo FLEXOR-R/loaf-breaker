@@ -2408,6 +2408,77 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
+    {                                    /* (2 Dec 2026, FLEXOR) POST EQ, MB DRIVE, HARMONICS, DRIVE ENV: at 0 (SPLIT,
+                                          * MODE, TIME set) the kick bit for bit; each another kick, bounded; the POST EQ's
+                                          * LOW +12 dB the lows up; DRIVE ENV's ATTACK and TAIL two kicks */
+        kick_ps_t x;
+        uint32_t same = 1u, t;
+        float h0 = 0.0f, l0 = 0.0f, l1 = 0.0f, lp = 0.0f, ea[2] = {0.0f, 0.0f};
+        memset(&x, 0, sizeof x);
+        x.mb[3] = 50u;
+        x.de[0] = KICK_DE_ATTACK;
+        x.de[2] = 50u;
+        x.eq_f[1] = 5;
+        kick_set_ps(&x);
+        kick_run(&k, BRK_SR / 2, 0u);
+        for (i = 0; i < BRK_SR / 2; i++)
+            same &= kick_buf[i] == ref[i];
+        CHECK(same, "POST EQ, MB DRIVE, HARMONICS, DRIVE ENV at 0: the kick bit for bit");
+        for (i = 0; i < BRK_SR / 5; i++)
+            h0 += ref[i] * ref[i];
+        for (t = 0; t < 6u; t++) {
+            float h1 = 0.0f, pk;
+            static const char *const NM[6] = {"MB LOW", "MB HIGH", "HARM 2ND", "HARM ALL", "DRIVE ENV ATTACK",
+                                              "DRIVE ENV TAIL"};
+            memset(&x, 0, sizeof x);
+            x.mb[3] = 40u;
+            if (t == 0u)
+                x.mb[0] = 80u;
+            else if (t == 1u)
+                x.mb[2] = 80u;
+            else if (t == 2u)
+                x.hm[0] = 80;
+            else if (t == 3u)
+                x.hm[0] = x.hm[1] = x.hm[2] = x.hm[3] = 100;
+            else {
+                x.de[0] = (uint8_t)(t == 4u ? KICK_DE_ATTACK : KICK_DE_TAIL);
+                x.de[1] = 80u;
+                x.de[2] = 40u;
+            }
+            kick_set_ps(&x);
+            pk = kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
+            if (t >= 4u)
+                for (i = 0; i < BRK_SR / 5; i++)
+                    ea[t - 4u] += kick_buf[i] * (float)i;
+            CHECK(h1 > h0 * 0.02f && pk < 1.6f, "%s: another kick (%.2f changed of %.1f), bounded (peak %.2f)", NM[t], h1,
+                  h0, pk);
+        }
+        CHECK(fabsf(ea[0] - ea[1]) > 0.02f * fabsf(ea[0]) + 1.0f, "DRIVE ENV: ATTACK and TAIL two kicks (%.1f, %.1f)",
+              ea[0], ea[1]);
+        memset(&x, 0, sizeof x);
+        x.eq_g[0] = 12;
+        kick_set_ps(&x);
+        kick_run(&k, BRK_SR / 2, 0u);
+        {                                /* (made up: the band up is the others down, the kick's peak kept): what is
+                                          * above ~1 kHz a far smaller share */
+            float t0 = 0.0f, t1 = 0.0f;
+            for (i = 0; i < BRK_SR / 2; i++) {
+                lp += (ref[i] - lp) * 0.133f;
+                l0 += (ref[i] - lp) * (ref[i] - lp);
+                t0 += ref[i] * ref[i];
+            }
+            for (i = 0, lp = 0.0f; i < BRK_SR / 2; i++) {
+                lp += (kick_buf[i] - lp) * 0.133f;
+                l1 += (kick_buf[i] - lp) * (kick_buf[i] - lp);
+                t1 += kick_buf[i] * kick_buf[i];
+            }
+            CHECK(l1 / t1 < 0.5f * l0 / t0, "POST EQ LOW +12 dB: the highs' share down (%.3f, %.3f)", l1 / t1, l0 / t0);
+        }
+        memset(&x, 0, sizeof x);
+        kick_set_ps(&x);
+    }
     memset(&lab, 0, sizeof lab);
     lab.src = 1u;
     lab.cross = 50u;

@@ -110,7 +110,7 @@ expect ppg 10
 turn SELECT -8 10
 wait 300
 expect page 4
-expect ksect 7
+expect ksect 8
 turn SELECT 1 10
 wait 300
 expect esound 1

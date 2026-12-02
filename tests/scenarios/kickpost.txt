@@ -1,0 +1,61 @@
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"): HARMONICS and DRIVE ENV in KICK › DIST (before the SUB
+# SPLIT, last), the POST section (WRECK, MB DRIVE, POST L M H); each kick its own (another kick: none, back: kept); SAVE,
+# a restart: kept.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickpost.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+turn SELECT 4 10
+wait 300
+expect ksect 4
+turn ALGO 6 10
+wait 300
+expect kpage 31
+expect psh0 0
+turn K1 20 10
+wait 200
+expect psh0 40
+shot kickpost_harm.png
+turn ALGO 2 10
+wait 300
+expect kpage 32
+turn K1 1 10
+wait 200
+expect psde0 1
+shot kickpost_denv.png
+turn SELECT 1 10
+wait 300
+expect ksect 5
+expect kpage 26
+turn ALGO 1 10
+wait 300
+expect kpage 30
+turn K3 30 10
+wait 200
+expect psmb2 60
+shot kickpost_mb.png
+turn ALGO 1 10
+wait 300
+expect kpage 27
+turn K1 6 10
+wait 200
+expect psg0 6
+shot kickpost_eq.png
+expect kslot 3
+turn PRESET 1 10
+wait 300
+expect kslot 4
+expect psany 0
+turn PRESET -1 10
+wait 300
+expect kslot 3
+expect psg0 6
+expect psh0 40
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect psg0 6
+expect psh0 40
+expect psmb2 60
+expect psde0 1

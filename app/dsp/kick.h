@@ -171,6 +171,22 @@ typedef struct {
 enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
        KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_TYPES };
 void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
+/* LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"; the PRE EQ "game changer": shaping what goes into and out of
+ * the distortion): POST EQ, three bells after the DISTOs and WRECK (on the whole kick, its sub too: the PRE EQ's bands,
+ * dB, a semitone from 80 / 600 / 3000 Hz, Q as the PRE EQ's); MB DRIVE, the kick split in three (at SPLIT and 5 x it),
+ * each band driven on its own (0: clean); HARMONICS, the 2nd to the 5th harmonic of what goes into the drive (after the
+ * PRE EQ, before the SUB SPLIT), each -100 .. 100 %; DRIVE ENV, the drive following time: ATTACK (dirtier on the hit,
+ * cleaner after), TAIL (the other way), its DEPTH, TIME, and what it moves (ALL, the DRIVE, the DISTOs). All 0: the kick
+ * bit for bit as before */
+typedef struct {
+    int8_t eq_g[3], eq_f[3], eq_q[3];    /* POST EQ: dB (+-KICK_PX_DB), semitones (the PRE EQ's ranges), Q -8 .. 12 */
+    uint8_t mb[4];                       /* MB DRIVE: LOW, MID, HIGH 0..100, SPLIT 0..100 (60 .. 600 Hz) */
+    int8_t hm[4];                        /* HARMONICS: 2ND 3RD 4TH 5TH, -100 .. 100 */
+    uint8_t de[4];                       /* DRIVE ENV: MODE (KICK_DE_*), DEPTH 0..100, TIME 0..100 (10 ms .. 1 s), TARGET
+                                          * (0 ALL, 1 DRIVE, 2 DISTO) */
+} kick_ps_t;
+enum { KICK_DE_OFF, KICK_DE_ATTACK, KICK_DE_TAIL, KICK_DE_MODES };
+void kick_set_ps(const kick_ps_t *s);    /* main loop: the kick playing's */
 /* main loop: STACK's attack, its kick, SYNTH and LAB (its own STACK not heard); k 0: off */
 void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l);
 void kick_set_solo(uint32_t s);          /* STACK's SOLO: 0 both, 1 the attack alone, 2 the tail alone */

@@ -1024,14 +1024,15 @@ alike.
 **SELECT** goes through the tabs at the top, the kick's sections from its hit to its end; **ALGORITHM** through the
 section's parts, a bar of tabs at the foot of the picture, the whole width, the one open lit (each section remembers
 where you were; BEGINNER dims those it passes over). The bar uses short names: SYN+ for SYNTH +, D+ for DISTO +, SCR
-for SCREAM, XSUB for SUB SPLIT, and SFX, PFX, GFX, CFX for the layers' effects, each right after its layer.
+for SCREAM, XSUB for SUB SPLIT, HARM for HARMONICS, D ENV for DRIVE ENV, MB DRV for MB DRIVE, and SFX, PFX, GFX, CFX for the layers' effects, each right after its layer.
 
 | Section | Its parts |
 | --- | --- |
 | ATTACK | PRESET (K1 the built-in kicks; the part the menu opens on), CLICK, CFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYNTH +, MACRO, OUT |
 | TAIL | TAIL, TAIL +, BASS, CLEAN MORPH, GATE |
-| DIST | DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, SUB SPLIT, WRECK |
+| DIST | DISTO, DISTO +, SCREAM, PRE L, PRE M, PRE H, HARMONICS, SUB SPLIT, DRIVE ENV |
+| POST | WRECK, MB DRIVE, POST L, POST M, POST H: what comes after the distortion |
 | FX1, FX2 | The kick's two FX slots, a section each: ALGORITHM goes through the effect's parts (MAIN, MORE, MOD, or the MB COMP's), as on the FX page; PRESETS the effect, SEL + PRESETS the kick |
 | MORE | KNOBS, ASSIGN, K1 SET .. K4 SET, TOOLS, then EQ B and EQ S (the kick's EQ, its bands and shape) |
 
@@ -1137,6 +1138,29 @@ DRIVE and DISTO are low. The SUB SPLIT's lows still come back clean under it.
 - K3 **TONE**: each type's colour: DECIMATE smooths its steps, BITS lowers the rate too (a bitcrusher), SUB OCT round to square, RING
   the ratio to the kick's note (x0.5 .. x8), STAGES and TAPE how bright, BIAS how far off centre, DIODE its knee.
 - K4 **MIX**: the wrecked kick against the kick before it.
+
+**WRECK** is POST's first part (DIST's last until the POST section came): POST holds what comes after the distortion.
+
+**HARMONICS**, in DIST before the SUB SPLIT: harmonics added to what goes into the drive, so the distortion has more to
+work with (as the PRE EQ shapes what goes in). K1 **2ND** (an octave up), K2 **3RD** (an octave and a fifth), K3 **4TH**
+(two octaves), K4 **5TH**: each -100 .. +100 %, OFF at 0; a negative value turns that harmonic over, another colour.
+
+**DRIVE ENV**, DIST's last part: the drive following time. K1 **MODE**: OFF, ATTACK (up to five times the drive on the
+hit, down to a fifth after it: a dirty attack, a cleaner tail), TAIL (the other way: a clean hit, the tail getting
+dirtier). K2 **DEPTH**, K3 **TIME** (10 ms .. 1 s: how long the way from one to the other takes), K4 **TARGET**: ALL,
+the DRIVE alone, or the DISTOs alone. Picked from OFF it starts at DEPTH 50, TIME 100 ms.
+
+**MB DRIVE**, in POST: the kick split in three, each band driven on its own after the distortion. K1 **LOW**, K2
+**MID**, K3 **HIGH**: CLEAN at 0, then more and more drive; K4 **SPLIT** 60 .. 600 Hz, LOW under it, MID up to five
+times it, HIGH above. LOW drives the sub too (the SUB SPLIT's clean lows come back before it): leave it CLEAN to keep
+the sub round.
+
+**POST L, POST M, POST H**, the POST EQ: three bells after the distortion and WRECK, as PRE L / M / H (K1 DB, K2 FREQ
+20 Hz .. 12 kHz, K3 Q, K4 RESET five detents right), drawn in frequency. The PRE EQ shapes what the distortion gets, the
+POST EQ what comes out of it: cut a harsh band the DISTOs make, or bring a body back. The kick is at full scale already,
+so a band up is the others down (the kick as loud at its peak): no pumping on the limiter.
+
+Each kick has its own HARMONICS, DRIVE ENV, MB DRIVE and POST EQ (COPY copies them, a built-in PRESET turns them off).
 
 Each kick has its own; a built-in PRESET and RESET KICK turn it off, COPY copies it.
 

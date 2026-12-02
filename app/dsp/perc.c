@@ -1147,7 +1147,7 @@ BRK_COLD void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4],
 
 /* LOAF BREAKER (0.9.83, FLEXOR: "optimiser tout ça à tout prix"): the drums' big picture a slice at a time, as the
  * kick's (kick.c kick_pic_*): perc_rgb's columns, or perc_shape's and perc_wave's in one pass */
-static struct {
+typedef struct {
     pc_t c;
     pv_t v;
     uint32_t voice, n, per, i, s, rgb, on, bi;
@@ -1155,7 +1155,9 @@ static struct {
     uint8_t (*col)[4];
     uint8_t *px;
     int8_t *wv;
-} pp BRK_POOL;
+} pp_t;
+_Static_assert(sizeof(pp_t) <= sizeof brk_pic_mem, "the drums' picture's work fits brk_pic_mem");
+#define pp (*(pp_t *)brk_pic_mem)   /* (2 Dec 2026: in kick.c's brk_pic_mem, as kick.c's kp: one picture at a time) */
 BRK_COLD void perc_pic_start(uint32_t voice, const perc_voice_t *s, uint32_t rgb, uint8_t (*col)[4], uint8_t *px,
                              int8_t *wv, uint32_t n, uint32_t ms, uint32_t height)
 {

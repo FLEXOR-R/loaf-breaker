@@ -50,7 +50,7 @@ turn K3 -2 60
 wait 200
 expect pxqh -2
 shot preeq3.png
-turn ALGO 1 10
+turn ALGO 2 10   # (HARMONICS between them since 2 Dec 2026)
 wait 300
 expect kpage 24
 expect xo 0
@@ -83,7 +83,7 @@ shot subsplitoff.png
 turn K1 17 60
 turn K2 60 60
 wait 200
-turn ALGO 2 10   # (XSUB, then WRECK, 2 Dec 2026, then round to DISTO)
+turn ALGO 2 10   # (XSUB, then DRIVE ENV, 2 Dec 2026, then round to DISTO)
 wait 300
 expect kpage 5
 # KICK 5: none of it (each kick its own), KICK 4 again: its own back
