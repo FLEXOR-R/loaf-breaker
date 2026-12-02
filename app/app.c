@@ -265,7 +265,9 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
 enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_N };
 #define BK_TAG 0xB4u
 #define BK_VIEW 14u                      /* (bk[14]: HOME's VIEW, 0 the waveform, 1 the slices, 0.9.2) */
-#define BK_BHALF 13u                     /* (bk[13]: BREAK TIME, 0 NORMAL, 1 HALF: the break at half the tempo, 0.256) */
+#define BK_BHALF 13u                     /* (bk[13]: BREAK TIME, 0 NORMAL, 1 HALF: the break at half the tempo, 0.256; 3
+                                          * HALF FAST, 2 Dec 2026: HALF with BRK SEQ in the tempo's 16ths, as before
+                                          * 0.9.110; bit 0 the half time itself, so an older firmware reads it as HALF) */
 static const uint8_t BK_LAY[2][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
                                        PAD_TAPESTOP, PAD_GATE, PAD_RANDOM, PAD_FILTER, PAD_DUB},
                                       {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, BKF_TRI,
@@ -1457,7 +1459,7 @@ static void perc_apply(void)             /* all the drums' voices for the engine
 static void settings_apply(void)
 {
     brk_tempo((float)set.tempo_x10 * 0.1f);
-    brk_half_time(set.bkeys.bk[BK_BHALF] & 1u);   /* (LOAF BREAKER, 0.256: SYSTEM › MIDI K4 BREAK TIME) */
+    brk_half_time(set.bkeys.bk[BK_BHALF] & 3u);   /* (LOAF BREAKER, 0.256: SYSTEM › MIDI K4 BREAK TIME) */
     brk_pitch((float)set.pitch);
     brk_swing((float)set.swing * 0.01f);
     brk_gen(&set.gen);

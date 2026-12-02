@@ -778,11 +778,20 @@ static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGOR
  * the slices; HOME held still flips it), K2 WAVE TYPE (REKORDBOX, SERATO; SYSTEM EFFECTS' K3 until 0.9.24), K3 WAVE ZOOM (SYSTEM
  * SETUP's K2 until 0.9.1), K4 BREAK TIME (SYSTEM MIDI's K4 until 0.9.1). VIEW saved in bkeys.bk[BK_VIEW] */
 static const char *const HSET_NAME[4] = {"VIEW", "WAVE TYPE", "WAVE ZOOM", "BREAK TIME"};
+static const char *const BT_NAME[3] = {"NORMAL", "HALF", "HALF FAST"};
+static uint32_t bt_mode(void)            /* (2 Dec 2026, FLEXOR: "remettre le fonctionnement original avant correction mais
+                                          * comme une option") 0 NORMAL, 1 HALF, 2 HALF FAST (bk 3: BRK SEQ in the tempo's
+                                          * 16ths, one step in two heard, as before 0.9.110) */
+{
+    uint8_t b = set.bkeys.bk[BK_BHALF];
+    return b & 1u ? (b & 2u ? 2u : 1u) : 0u;
+}
+static uint32_t bt_seq_half(void) { return bt_mode() == 1u; }   /* (BRK SEQ in the break's own 16ths) */
 static void hset_value(int i, char *t)
 {
     t[0] = 0;
     text_cat(t, i == 0 ? (ui.blocks ? "SLICES" : "WAVEFORM") : i == 1 ? WS_NAME[ws_style()]   /* (0.9.70: 3 BAND, BLUE) */
-                : i == 2 ? CDJ_ZNAME[set.wzoom % CDJ_ZN] : (set.bkeys.bk[BK_BHALF] & 1u ? "HALF" : "NORMAL"));
+                : i == 2 ? CDJ_ZNAME[set.wzoom % CDJ_ZN] : BT_NAME[bt_mode()]);
 }
 static void hset_turn(int i, int32_t d)
 {
@@ -794,8 +803,11 @@ static void hset_turn(int i, int32_t d)
         set.wstyle = (uint8_t)clamp((int32_t)ws_style() + (d > 0 ? 1 : d < -1 ? (int32_t)d : -1), 0, WS_N - 1);   /* (the Studio: -3 back to RGB) */
     else if (i == 2)
         set.wzoom = (uint8_t)clamp((int32_t)(set.wzoom % CDJ_ZN) + (d > 0 ? 1 : -1), 0, CDJ_ZN - 1);
-    else
-        set.bkeys.bk[BK_BHALF] = d > 0 ? 1u : 0u;   /* (right HALF: a 115 break under a 230 kick at its own speed) */
+    else {
+        static const uint8_t BT_B[3] = {0u, 1u, 3u};
+        set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)bt_mode() + (d > 0 ? 1 : -1), 0, 2)];   /* (right HALF: a 115
+                                          * break under a 230 kick at its own speed; then HALF FAST) */
+    }
     changed();
     hset_value(i, t);
     app_say(HSET_NAME[i & 3], t);
@@ -1013,7 +1025,7 @@ static uint32_t pl_hits(uint32_t l)      /* (the steps on in what the lane plays
 static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's step playing, -1 stopped) */
 {
     static const uint8_t DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};
-    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = st->pat_pos >> (set.bkeys.bk[BK_BHALF] & 1u);   /* (BREAK
+    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = st->pat_pos >> bt_seq_half();   /* (BREAK
                                           * TIME HALF: the break's own 16ths, as the engine counts them, 2 Dec 2026) */
     if (!st->playing)
         return -1;
@@ -1280,7 +1292,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets 
 }
 static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the pattern asked in on the bar's last 16th) */
 {
-    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos >> (set.bkeys.bk[BK_BHALF] & 1u) & 15) != 15))
+    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos >> bt_seq_half() & 15) != 15))
         return;
     set2.pl_cur = pl_next;
     pl_next = 0xFFu;

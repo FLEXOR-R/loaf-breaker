@@ -5147,7 +5147,7 @@ int app_expect(const char *what, int *got)
     v[119] = set.pads.frz_len;
     v[120] = ui.opage;
     v[121] = set.auto_save;
-    v[122] = set.bkeys.bk[BK_BHALF] & 1u;
+    v[122] = set.bkeys.bk[BK_BHALF] & 3u;   /* (3 HALF FAST, 2 Dec 2026) */
     v[123] = wiped ? 2 : wipe_at ? 1 : 0;   /* (the host keeps the store apart: the erase itself is the FM-1's) */
     v[124] = (int32_t)skin_idx();
     v[125] = build_p >= 0.0f && b_stut;

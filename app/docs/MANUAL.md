@@ -227,7 +227,7 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 | SELECT | Tempo on HOME, 1 BPM a detent · **SEL + SELECT**, on any page: the drums' filter (DRUM FLT, as HOME's K3) |
 | ENV | **TRACK**: tracks of patterns and drops, playing them, the drop's settings (below) |
 | SEL (pressed alone) | The combinations card: every SEL combination on the strip. SEL used with something else (SEL + a knob, SEL + ALGORITHM, SEL + REC…) does that instead |
-| SEL + ALGORITHM | The break, from any page; **BREAK TIME** (right HALF, left NORMAL) where ALGORITHM alone is already the break: HOME, SOUNDS › BREAK, SONG's PLAY / DROP / BUILD, MIX, ARP's tabs but ARP |
+| SEL + ALGORITHM | The break, from any page; **BREAK TIME** (right HALF then HALF FAST, left NORMAL) where ALGORITHM alone is already the break: HOME, SOUNDS › BREAK, SONG's PLAY / DROP / BUILD, MIX, ARP's tabs but ARP |
 | SEL + PRESETS | The pattern, from any page; **the kick** (KICK 1–20) on HOME, PATTERN (SEQ, GROOVE), MIX, ARP and SYSTEM's MIDI, SCREEN SET and RESET; in the KICK menu, the kick on KNOBS, ASSIGN, K1–K4 SET (PRESETS alone: their knob presets) and on FX1, FX2 |
 | SEL + ARP | PATTERN › GROOVE; **in the KICK menu: copy the kick, then, on another kick (PRESETS), paste it** (its sound, LAB, KNOBS and FX; its volume kept); on a drum's page the same for that drum's memories |
 | SEL + SAVE | **Undo** the last pattern wipe (SEL + REC, a drum lane's FILL, CLR / 4X4 or COPY); again: redo |
@@ -902,6 +902,8 @@ card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and 
 - **K4 BREAK TIME**: NORMAL, or HALF: the break at half the tempo, at its own speed, its steps every other 16th, while
   the kick, the drums and the clock stay at the tempo: a 115 break under a 230 kick (SEL + ALGORITHM too, on the pages
   where ALGORITHM is the break). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
+  Or **HALF FAST**, the last: the break at half the tempo as HALF, but BRK SEQ (its rolls, its STOP and a SEQ step's
+  ROLL too) at the tempo's 16ths, as it was before 0.9.110: twice as fast, one of its steps in two heard.
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off, K1 **EFFECT** and K2 **ON / OFF**
 too. Each effect's card is a small picture with that effect done to it, lit when on. Effect 8 is **LOAF LORD**: LOAF
