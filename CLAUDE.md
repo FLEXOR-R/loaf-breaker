@@ -597,13 +597,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   in app.c goes through lbs_* (st_size / st_load are fm1-base's names on the device). No mark (a save before 0.9.113): read
   as before. The VST's fm1sync copies settings and OBJ_KLAB whole: their marks travel together. Probes alien lgrp ltok;
   the host's `alien_settings`; scenario alien.
-- The rolls' presses (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents"): a roll pressed playing waited for the
-  next step (`roll_arm`; up to a whole step, two of the tempo's 16ths at BREAK TIME HALF) and one let go before it came
-  never sounded. dsp brk.c pads_changed: pressed in the first half of the break's step (`el` from to_next and the swing,
-  the odd 16th's own at half time), roll_begin at once, its repeats on the grid (roll_left = roll_len - el, the past ones
-  counted); later, armed as before. `roll_tap`: let go before its first repeat, it plays on until a repeat past
-  `roll_tap_len` (the break's step) with one played, suppressed() quiet meanwhile, the sequencer back on its step;
-  `roll_age`. Engine tests (early, late, a tap; the decay / level tests press late in the step).
+- The rolls' presses (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents", then in 0.9.114's TEST "plus aussi
+  accurate qu'avant ... toujours pas fixé"): the real cause, there since CHOPPAH: a roll asked (`roll_arm`) began only
+  in on_step's paths that triggered a hit; a step that plays none of its own (a slice two steps long: follow_slice -1,
+  the pattern's step off, a REST, BRK SEQ's empty step, a chance missed, FREEZE / TAPE suppressed) returned first, so the
+  roll waited one step more, or several: 1, 2, 3 steps late from one press to the next. dsp brk.c: on_step a wrapper
+  round `on_step_in`: still armed after it, `roll_catch` begins the roll on that step from what sounds (the voice's
+  slice and its place, `c->pos`; nothing sounding: the break's own audio at that step, voice_start). Quantised as
+  before 0.9.114 (its start at once in a step's first half taken out: FLEXOR heard the rolls change, the step before's
+  slice caught); `roll_tap`: let go before its step came, the roll for that one step, ended at the next on_step (the
+  wrapper), the sequencer back there; let go once begun, at once as ever. Engine tests (quantised, a tap, a step with
+  no hit).
 - The VST's host tempo (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas
   correctement avec la vst ... pour tous les supports imaginables"): the core fitted the tempo from the host clock's
   ticks stamped by the PC's wall clock (plat_ticks24 on the host): stopped it kept its own tempo, at a start it played

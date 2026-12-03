@@ -261,10 +261,12 @@ static void test_pads(void)
     brk_pad(PAD_ROLL16, 0);
     render(buf, brk_step_len_samples() * 2u, &seen, sl, 16);
     CHECK(seen >= 2 && sl[1] == (int32_t)((3u + 6u + 1u) % 16u), "and rejoins in phase (got %d)", sl[1]);
-    {                                    /* (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents") pressed early in
-                                          * a step: from that step, at once; tapped (let go before its first repeat):
-                                          * heard all the same, then the sequencer back in phase */
+    {                                    /* (3 Dec 2026, FLEXOR: "toujours pas fixé") pressed early in a step: quantised
+                                          * as ever, the next step's; tapped (let go before its step): that step rolled,
+                                          * then the sequencer back in phase; asked on a step that plays no hit of its
+                                          * own (the pattern's step off): it begins there all the same, not a step later */
         brk_status_t st;
+        brk_step_t ps;
         uint32_t L = brk_step_len_samples();
         fresh(1);
         brk_play(1);
@@ -272,13 +274,10 @@ static void test_pads(void)
         brk_pad(PAD_ROLL16, 1);
         render(buf, 64u, 0, 0, 0);
         brk_status(&st);
-        CHECK(st.roll_slice == 3, "ROLL pressed early in step 3 rolls step 3 at once (slice %d)", st.roll_slice);
-        render(buf, L * 3u, &seen, sl, 16);
-        ok = 1;
-        for (i = 0; i < seen; i++)
-            if (sl[i] != 3)
-                ok = 0;
-        CHECK(ok && seen >= 2, "and holds it on the grid (%d steps)", seen);
+        CHECK(st.roll_slice < 0, "ROLL pressed early in step 3 waits for step 4 (slice %d)", st.roll_slice);
+        render(buf, L, &seen, sl, 16);
+        brk_status(&st);
+        CHECK(st.roll_slice == 4, "and rolls step 4 (slice %d)", st.roll_slice);
         brk_pad(PAD_ROLL16, 0);
         fresh(1);
         brk_play(1);
@@ -292,6 +291,25 @@ static void test_pads(void)
         render(buf, L * 4u, &seen, sl, 16);
         CHECK(seen >= 3 && sl[seen - 1] == (int32_t)((sl[seen - 2] + 1) % 16), "then the sequencer back (%d %d)",
               seen >= 2 ? sl[seen - 2] : -1, sl[seen - 1]);
+        brk_status(&st);
+        CHECK(st.roll_slice < 0, "the tap's roll over after its step (slice %d)", st.roll_slice);
+        fresh(1);                        /* step 4 off: no hit of its own there */
+        brk_step_get(4u, &ps);
+        ps.on = 0u;
+        brk_step_set(4u, &ps);
+        brk_play(1);
+        render(buf, L * 3u + L * 3u / 4u, 0, 0, 0);
+        brk_pad(PAD_ROLL16, 1);
+        render(buf, L / 4u + L / 8u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_slice >= 0, "ROLL asked on a step with no hit begins there (slice %d)", st.roll_slice);
+        render(buf, L * 2u + L / 2u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_slice == 3, "rolling what sounded there, step 3's slice (%d)", st.roll_slice);
+        brk_pad(PAD_ROLL16, 0);
+        brk_step_get(4u, &ps);
+        ps.on = 1u;
+        brk_step_set(4u, &ps);
     }
     /* a tape stop is silent after a beat */
     fresh(1);
