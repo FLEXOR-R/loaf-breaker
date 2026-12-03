@@ -734,7 +734,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   single press of one frees the other, locked or held (REC held: no longer the modifier, its release no click); REC is the modifier unless SEL is physically held (`sel_now`), so REC x2
   works with SEL locked. REC + ALGORITHM (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme"; REC + SELECT and PRESETS left free for
   him to fill): BRK SEQ's pattern from any page (main.c enc_one, poly_preset_turn; SELECT / ALGORITHM / PRESETS with
-  REC a combo, rm_combo, no click); scenario reclayer. SEL + REC clears on SEQ only (the lane shown; 0.9.94, FLEXOR: "sur le séquenceur, pas sur
+  REC a combo, rm_combo, no click); scenario reclayer. REC + PRESETS (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern
+  de break jungle ... avec une combinaison"): the FX row's LOAD (global.c pl_load_turn) from any page, a preset or scheme
+  into the BP pattern picked, OWN at the left end; on a preset played: LOAD ON BP1-BP16. REC + SELECT still free. SEL + REC clears on SEQ only (the lane shown; 0.9.94, FLEXOR: "sur le séquenceur, pas sur
   le reste": elsewhere nothing, the pattern never wiped; the FX pages' effect reset kept). Probes recmode reclock recb
   reck1 bkfn0; scenario reclayer. Image 550,488 B
   (AMEN06 169 out, seven breaks: ~31 KB left; Break Lab 4's eight then: 573,380 B, ~8 KB left).

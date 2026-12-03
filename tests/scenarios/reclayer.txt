@@ -65,6 +65,39 @@ release REC
 wait 300
 expect ppat 0
 expect reclock 0
+# (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern de break jungle ... avec une combinaison") REC + PRESETS, on any
+# page: a preset written into the BP pattern picked (BP1 here): one detent AMEN, three JUNGLE; left to the end, OWN: BP1
+# as it was; the pattern picked never changes, the page neither (BP1 empty: 32 steps, none on; AMEN's snare 9 steps,
+# JUNGLE's snare 6, kick 5, hat 32)
+expect pls 32000
+press REC
+wait 400
+turn PRESET 1 10
+wait 100
+release REC
+wait 300
+expect ppat 0
+expect page 0
+expect reclock 0
+expect pls 32009
+press REC
+wait 400
+turn PRESET 2 10
+wait 100
+release REC
+wait 300
+expect ppat 0
+expect pls 32006
+expect plk 32005
+expect plh 32032
+press REC
+wait 400
+turn PRESET -5 10
+wait 100
+release REC
+wait 300
+expect ppat 0
+expect pls 32000
 # REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un kick"; SEL + K1-K4 each kick's own):
 # another kick, REC + K1 still DISTO
 press SEL

@@ -910,6 +910,14 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             poly_preset_turn(d);
             return;
         }
+        if (k == EN_PRESET) {            /* (3 Dec 2026, FLEXOR: "sur les 16 patterns de break ... assigner des presets
+                                          * ... sur mon pattern 1 le pattern de break jungle ... avec une combinaison"):
+                                          * REC + PRESETS, on any page: the FX row's LOAD, a preset or scheme written into
+                                          * the BP pattern picked (OWN at the left end: it as it was), heard at once */
+            pl_load_turn(d > 0 ? 1 : -1);
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+            return;
+        }
     }
     if (k >= EN_K1 && k <= EN_K4 && btn & 1u << B_SEL && !bk_knobs_held()) {   /* LOAF BREAKER: SEL + K1 DUCK, K2 TERROR 2, K3 COMP
                                       * (was LIMIT), K4 TERROR, on any page: its amount (its settings: ENV's KNOB) */

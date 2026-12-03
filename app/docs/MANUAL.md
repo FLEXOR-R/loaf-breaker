@@ -784,7 +784,10 @@ record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, 
   stays the page's own while REC is held.
 
 **REC + ALGORITHM** picks the BRK SEQ pattern from any page (BP1-BP16, then its presets and schemes, round; playing:
-at the bar's end), as BRK SEQ's PRESETS. REC + SELECT and REC + PRESETS do what they do without REC.
+at the bar's end), as BRK SEQ's PRESETS. **REC + PRESETS** puts a preset or a scheme into that BP pattern (BP1-BP16),
+from any page, as the FX row's K4 LOAD: each detent the next one (JUNGLE on BP1: REC + ALGORITHM to BP1, then REC +
+PRESETS to JUNGLE), heard at once, yours to edit after; turned left to the end, OWN puts the pattern back as it was.
+REC + SELECT does what it does without REC.
 
 REC + K1–K4 are the same for every kick. While REC is held or locked, the foot shows the REC + K1–K4 functions (the
 others the page's), the strip and the lights the black keys' REC functions. SAVE keeps them; RESET's SEL KEYS clears
