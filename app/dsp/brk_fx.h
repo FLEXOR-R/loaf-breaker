@@ -256,3 +256,6 @@ float brk_fx_drum_hz(float pos, uint32_t t);   /* its cutoff at pos (-1 .. 1; 0 
  * the chain; 0 for none). pads: brk_status_t.pads */
 void brk_fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
                     float *l, float *r, uint32_t n, uint32_t pads);
+#if LB_BIG
+void brk_fx_tap(float *b);               /* (3 Dec 2026, the VST only) the break after HOME's DJ filter written there (0: none) */
+#endif

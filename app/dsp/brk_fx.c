@@ -1230,6 +1230,10 @@ BRK_COLD void brk_fx_mb_meter(uint32_t slot, float *gr, float *lvl)
 
 /* the block's samples, all four slots: from RAM on the FM-1 (BRK_RAM, one call a block: nothing in it calls out) */
 typedef struct { svf_c djc; dl_c_t dub_c; float wet, g1; int dj_hp, dub_on, soft; uint32_t k0, k1, kick, fmode, late, tail; } fx_q_t;
+#if LB_BIG
+static float *volatile brk_tap;          /* (3 Dec 2026) the VST's BREAK output, the break after HOME's DJ filter, or 0 */
+void brk_fx_tap(float *b) { brk_tap = b; }
+#endif
 BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *thru, const float *echo, const float *verb,
                                const float *post, float *l, float *r, uint32_t n)
 {
@@ -1265,6 +1269,10 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             h = svf_run(&dj_v, &q->djc, vb, &lp);
             vb = q->dj_hp ? h : lp;
         }
+#if LB_BIG
+        if (brk_tap)                     /* (3 Dec 2026, the VST's BREAK output: the break as HOME's filter left it) */
+            brk_tap[i] = x;
+#endif
         if (thru)
             x += dv;
         xl = xr = x;

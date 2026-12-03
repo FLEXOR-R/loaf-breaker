@@ -606,6 +606,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   lb_host_tempo, every block, playing or stopped, SYNC on) set as the engine's tempo in app_loop, no fit; each tick's
   frame (`lb_tk_ring`, pushed by lbcore's lb_midi_in at lb_frames, lb_audio's count) its time: the 250 ms gap and
   the sync's age (`sync_fr`) in the core's own samples.
+- The VST's own outputs (3 Dec 2026, FLEXOR: "met tout"): LB_BIG only (the FM-1's image the same): app.c `lb_stem[3]
+  [APP_BLOCK]` KICK, DRUMS, BREAK, each as it goes into the chain (the kick after its KICK EQ / FX and the drums' filter,
+  the drums after it, the break after HOME's DJ filter: dsp brk_fx.c `brk_fx_tap`, fx_samples writing x there), the GAP's
+  gating on them too, at the main's scale (gain / 8388608); the main output untouched. lbcore reads them (lb_audio_ex).
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

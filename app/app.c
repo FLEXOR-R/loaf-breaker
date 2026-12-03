@@ -3397,6 +3397,10 @@ static volatile uint32_t clkq_w, clkq_r; /* and the 1 kHz tick sends them */
  * them): the ticks' wall-clock stamps, bunched by the host's blocks and meaningless in a bounce, no longer measure the
  * tempo nor time the loop */
 float lb_hbpm;
+float lb_stem[3][APP_BLOCK];             /* (3 Dec 2026, FLEXOR: "met tout") the VST's own outputs: KICK, DRUMS, BREAK, each as
+                                          * it goes into the chain (the kick with its EQ and FX, the drums with their filter,
+                                          * the break after HOME's filter), before the chain and the master, at the main's
+                                          * scale; the main output untouched */
 uint64_t lb_frames, lb_tk_ring[64];
 uint32_t lb_tk_w, lb_tk_r;
 static uint64_t sync_fr, tk_last_fr;
@@ -3685,6 +3689,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     }
     while (n) {
         uint32_t m = n < APP_BLOCK ? n : APP_BLOCK, i, ngev = 0u;
+#if LB_BIG
+        const uint32_t lb_at = total - n;   /* (this piece's place in the block, for the VST's outputs) */
+        for (i = 0; i < m && lb_at + i < APP_BLOCK; i++)
+            lb_stem[0][lb_at + i] = lb_stem[1][lb_at + i] = lb_stem[2][lb_at + i] = 0.0f;
+#endif
         uint16_t gev_at[4];              /* (the GAP: where it begins or ends in this block) */
         uint8_t gev_v[4], gap_was = gap_now;
         brk_sends(echo, verb);           /* the slices' throws into the delay and the reverb */
@@ -4114,6 +4123,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             meter_kick = meter(kick, m, meter_kick);
             meter_perc = meter(perc, m, meter_perc);
+#if LB_BIG
+            for (i = 0; i < m && lb_at + i < APP_BLOCK; i++) {   /* (the VST's KICK and DRUMS outputs) */
+                lb_stem[0][lb_at + i] = kick[i];
+                lb_stem[1][lb_at + i] = perc[i];
+            }
+#endif
             if (!kick_dry)               /* (LOAF BREAKER: THRU BREAK or KICK, the kick joins after the chain) */
                 for (i = 0; i < m; i++)
                     kick[i] += perc[i];
@@ -4134,15 +4149,25 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (km != 2u) {          /* (BREAK, ECHOES: the kick and the drums) */
                     kick[i] *= gk;
                     perc[i] *= gk;
+#if LB_BIG
+                    if (lb_at + i < APP_BLOCK)
+                        lb_stem[0][lb_at + i] *= gk, lb_stem[1][lb_at + i] *= gk;
+#endif
                 }
             }
         }
         /* the break through the DJ filter, the drums joining it into the chain (or around it) */
         {
             const float *drums = kick_dry ? perc : kick;   /* (the kick apart: the snare and the hat alone here) */
+#if LB_BIG
+            brk_fx_tap(lb_at + m <= APP_BLOCK ? &lb_stem[2][lb_at] : 0);   /* (the VST's BREAK output, after HOME's filter) */
+#endif
             brk_fx_late_limit((uint32_t)kick_dry);   /* (0.9.31: then the limiter after the kick joins, brk_fx_add_dry) */
             brk_fx_process(mono, set.drums_chain ? drums : 0, echo, verb, set.drums_chain ? 0 : drums, l, r, m,
                            st.pads);
+#if LB_BIG
+            brk_fx_tap(0);
+#endif
         }
         {                                /* the overlays (ARP's white keys), on the whole mix: on the engine's beat while
                                           * playing, a clock of their own stopped */
@@ -4323,6 +4348,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             lr[2u * i] = (int32_t)(l[i] * gain);
             lr[2u * i + 1u] = (int32_t)(r[i] * gain);
         }
+#if LB_BIG
+        for (i = 0; i < m && lb_at + i < APP_BLOCK; i++) {   /* (the VST's outputs at the main's scale, -1..1) */
+            const float sg = gain * (1.0f / 8388608.0f);
+            lb_stem[0][lb_at + i] *= sg;
+            lb_stem[1][lb_at + i] *= sg;
+            lb_stem[2][lb_at + i] *= sg;
+        }
+#endif
         lr += 2u * m;
         n -= m;
     }
