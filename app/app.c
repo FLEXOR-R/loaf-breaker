@@ -552,8 +552,11 @@ typedef struct {
                                           * at a SAVE: the settings read with another mark are another firmware's (st_alien).
                                           * 0 none yet (older saves); [0] 0x10..0xFF, never CHOPPAH's bta_on 0 / 1 */
     uint8_t lgrp;                        /* (3 Dec 2026) the groups whose objects may be another firmware's (bits 0-3): not
-                                          * read until LOAF BREAKER saves them. set2's last field: a new one is appended
-                                          * after it */
+                                          * read until LOAF BREAKER saves them */
+    uint8_t kil_link;                    /* (3 Dec 2026, FLEXOR: "quand je coupe le kick ... ça coupe l'égaliseur qui était
+                                          * sur le break") KIL's K3 LINK TO: 0 OFF, 1..4 the chain's FX1-FX4, bypassed while
+                                          * KIL holds the kicks out (fx_apply, kil_link_poll). set2's last field: a new one is
+                                          * appended after it */
 } set2_t;
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
@@ -1481,16 +1484,19 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
 /* LOAF BREAKER: the FX chain's part of settings_apply (its four slots and the kick's two, their extras), and the
  * kick's (its layers, SYNTH, MORPH, CLEAN SUB, BASS, EQ, the ARP's REESE in its key): a knob of theirs applies them
  * alone (changed_fx, changed_kick) */
+static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
+static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none */
 static void fx_apply(void)
 {
     uint32_t k;
-    if (set.novice) {                    /* (LOAF BREAKER, 0.229: BEGINNER's chain two slots, the others muted) */
-        brk_fx_t f = set.fx;
+    brk_fx_t f = set.fx;
+    if (set.novice)                      /* (LOAF BREAKER, 0.229: BEGINNER's chain two slots, the others muted) */
         for (k = 2u; k < BRK_FX_SLOTS; k++)
             f.slot[k].on = 0u;
-        brk_fx_set(&f);
-    } else
-        brk_fx_set(&set.fx);
+    kil_linked = (uint8_t)(kick_hold && set2.kil_link && set2.kil_link <= BRK_FX_SLOTS ? set2.kil_link : 0u);
+    if (kil_linked)                      /* (3 Dec 2026, FLEXOR: KIL's LINK TO: the kicks out, that slot bypassed with them) */
+        f.slot[kil_linked - 1u].on = 0u;
+    brk_fx_set(&f);
     brk_fx_flt_thru(bk_fthru());         /* (the FILTER key's THRU, 0.9.26) */
     for (k = 0; k < BRK_FX_SLOTS; k++) {
         brk_fx_set_mbc(k, &set.mbc[k]);
@@ -2321,7 +2327,6 @@ static volatile uint32_t kscope_hit;
 static volatile uint8_t drum_mute;       /* LOAF BREAKER (0.9.96, FLEXOR): the KDR KSN KHH KCP keys' switches, a bit a drum
                                           * (1u << PV_SNARE, PV_HAT, PV_CLAP): its hits quiet, the sequencer's, the MIDI
                                           * notes' and the KCK..CLP keys' alike; kept with SAVE since 2 Dec 2026 (set2.sw) */
-static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
 /* (0.9.85, FLEXOR, from issue #5: "mute the entire drum section"): KIL's K2 MUTES, what it quiets: KICKS (0: as before,
  * older saves), DRUMS (snare, hat, clap), ALL; set.half_mt_off bits 6-7 (3 read as KICKS) */
 enum { KIL_KICKS, KIL_DRUMS, KIL_ALL };

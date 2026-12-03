@@ -166,7 +166,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   toggle was there already, KIL's K1 LATCH and KBR's K4): KIL's K2 MUTES KICKS (as before) / DRUMS (snare, hat, clap) /
   ALL, `kil_what()` (set.half_mt_off bits 6-7, 3 read as KICKS), `KIL_NAME`; the render's `kil_k` / `kil_d` (np = 0: every
   drum hit, the black keys' KCK..CLP too while it holds); pads.c `kil_what_turn`; main.c kil_focus K2 and its foot card.
-  Probes phits (the drums' hits since the last look, `perc_hit_n`) kilwhat; scenario kilmutes. Bluetooth (the same issue):
+  Probes phits (the drums' hits since the last look, `perc_hit_n`) kilwhat; scenario kilmutes. K3 LINK TO (3 Dec 2026,
+  FLEXOR: "quand je coupe le kick ... ça coupe l'égaliseur qui était sur le break ... avoir des basses sur les breaks"):
+  OFF / FX1-FX4, set2.kil_link (appended after lgrp), pads.c `kil_link_turn` (PAD_KNOB, pad_knob_value / turn, main.c's
+  kil_focus K3 and its card); app.c fx_apply bypasses that slot of the chain (a copy of set.fx, `kil_linked`) while
+  kick_hold, main.c `kil_link_poll` each frame applies the chain again when it changes (no set_dirty: a bypass, not a
+  setting). Probes killink kilfx; scenario kilmutes (kil_link.png). Bluetooth (the same issue):
   still FLEXOR's no, but he gave the player his blessing to add it in his own fork or custom build (26 Nov 2026).
 - The PRE EQ and BRK FLT as knob functions (26 Nov 2026, 0.9.85, FLEXOR: "les db+ et db- des trois fréquences du pre-eq
   ainsi que les low freq, med freq, high freq ... sculpter les kicks en direct ou grâce à une motion"): track.c SK 22-24
