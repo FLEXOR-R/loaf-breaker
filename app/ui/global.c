@@ -513,6 +513,17 @@ static void draw_midi(const brk_status_t *st)
             cv_rect(x, 0, 74, 31, C_BLOCK);
             cv_text(x + 4, 0, &FONT_XS, CN[i], C_GRAY);
             cv_text(x + 4, 13, &FONT_T, t, c);
+            if (i == 0u && ext_active() && ext.run && st->playing) {   /* (3 Dec 2026, issue #6: how far the loop is
+                                          * from the clock, in ms, > 0 ahead: a few at most, steady) */
+                int32_t ms = (int32_t)(brk_sync_err() * 15000.0f / (ext.bpm > 1.0f ? ext.bpm : 1.0f) +
+                                       (brk_sync_err() < 0.0f ? -0.5f : 0.5f));
+                t[0] = 0;
+                text_cat(t, ms < 0 ? "SYNC -" : "SYNC +");
+                int_text(ms < 0 ? -ms : ms, v);
+                text_cat(t, v);
+                text_cat(t, " MS");
+                cv_text(x + 4, 23, &FONT_XS, t, ms > 5 || ms < -5 ? C_HI : C_GRAY);
+            }
         }
         cv_text(6, 36, &FONT_XS, "IN / OUT", C_DIM);
         for (i = 0; i < NPORTS; i++) {   /* (USB and TRS: lit in the last 0.3 s; no Bluetooth) */

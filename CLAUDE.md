@@ -572,6 +572,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   thousandths of a 16th); scenario clocknostart (172 BPM, 1.5 ms of jitter: about -0.15 of a 16th, steady). The host's
   plat_midi_in_t24 is real time, not the script's: the simulator never fits the tempo (its EXT tempo stays as it was),
   only the phase is tested there. The BPM shown moving 0.1-0.2: the fit over an uneven USB / iPad clock, as it was.
+  Then (3 Dec 2026, FLEXOR: "fais la correction ... qu'on en finisse"; the player on USB, FLEXOR on TRS, fine; SHRUB
+  V1.59, which he follows well, read from its package: every tick stamped, queued, put at its sample + SYNC DELAY, the
+  sequencer held to each): brk_sync each 8th (ext.n % 12; not a 16th: the swing moves the odd ones), the 8th's time in
+  plat_ticks24's clock (`sync_t24`, the fit's `at` unrounded ms) and the render's age signed from plat_ticks24 (plat_ms's
+  whole ms, unsigned, made an 8th the line put ahead of now ~4e9 ms old: that correction dropped, often with USB's
+  uneven ticks); the 250 ms gap between the ticks' stamps (a main loop held while the clock ran restarted it all);
+  the loop adopted at play_pos + its 16th's phase. SYSTEM › MIDI's CLOCK IN card SYNC +n MS (brk_sync_err). Untested
+  on a USB clock by Claude (the host's stamps are real time): FLEXOR's FM-1 on USB, then the player's word.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

@@ -886,7 +886,9 @@ first beat). Started with the FM-1's own PLAY while the clock runs, it starts on
 from there (its first beat where you pressed); turned on, or plugged in, while the FM-1 plays, it keeps to the clock from
 where the loop is. The page shows the tempo large with a metronome beating it (its pendulum at an end on each beat, the bar's
 four beats under the tempo; stopped, it beats the tempo all the same), the TAP card (the taps of this count, lit, the
-card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and out.
+card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and out. Following a clock and playing,
+the CLOCK IN card also shows **SYNC**: how far the loop is from the clock, in ms (+ ahead): a few ms at most, and steady,
+over USB as over the TRS jack; more than 5 is drawn brighter.
 
 **SETUP**: K1 **SKIN**, K2 **KICK EQ** (EXPERT), K3 **MODE** (TUTORIAL, BEGINNER, EXPERT), K4 **AUTO SAVE**,
 **PRESETS** **2ND CORE**.

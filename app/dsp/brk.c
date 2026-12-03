@@ -1891,7 +1891,8 @@ void brk_sync(uint32_t n16, float age)
         clk_k = 12u;
         return;
     }
-    to_next += err * sl * 0.3f;          /* near: eased, a third of the way a beat */
+    to_next += err * sl * 0.3f;          /* near: eased, a third of the way each 8th the app hands (3 Dec 2026: each
+                                          * beat before) */
     if (to_next < 1.0f)
         to_next = 1.0f;
 }

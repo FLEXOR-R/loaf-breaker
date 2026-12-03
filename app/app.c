@@ -3330,7 +3330,8 @@ static void midi_ohat(void);
  * simulator keeps plat_ms in its own time) */
 static volatile uint32_t clkq_due[CLKQ]; /* clock out: when each tick is due (plat_ms); the render writes them */
 static volatile uint32_t clkq_w, clkq_r; /* and the 1 kHz tick sends them */
-static volatile uint32_t sync_n16, sync_ms, sync_c;   /* clock in: the outside 16th begun, when, and a count */
+static volatile uint32_t sync_n16, sync_t24, sync_c;  /* clock in: the outside 16th begun, when (plat_ticks24's clock: the
+                                          * line through the ticks, not one tick's jitter), and a count */
 static uint32_t sync_seen;
 #define EXT_FIT 96u                      /* GLOUPI BREAKS: the ticks the tempo is fitted over, four beats */
 static struct {
@@ -3348,7 +3349,7 @@ static struct {
  * moves. LOAF BREAKER: the ring holds where each tick landed (plat_midi_in_t24, fm1.toml midi_stamp: 24 MHz, within
  * 0.05 ms of its landing), the line through them steadier still. Returns 0 until there are two beats' worth; *at: the
  * newest tick as the line has it (ms, from t24, the newest's own stamp) */
-static int ext_fit(uint32_t t24, float *bpm, int32_t *at)
+static int ext_fit(uint32_t t24, float *bpm, float *at)
 {
     uint32_t m = ext.i < EXT_FIT ? ext.i : EXT_FIT, k;
     float sx = 0.0f, sy = 0.0f, sxx = 0.0f, sxy = 0.0f, n, per;
@@ -3366,7 +3367,7 @@ static int ext_fit(uint32_t t24, float *bpm, int32_t *at)
     if (per <= 0.0f)
         return 0;
     *bpm = 2500.0f / per;                /* 24 ticks a beat: 60000 / (24 per) */
-    *at = (int32_t)(sy / n + per * ((n - 1.0f) - sx / n) + (sy < 0.0f ? -0.5f : 0.5f));
+    *at = sy / n + per * ((n - 1.0f) - sx / n);   /* (3 Dec 2026: kept in ms, unrounded) */
     return 1;
 }
 
@@ -3439,10 +3440,13 @@ void app_loop(void)
         if (!set.clk_in)
             continue;
         if (st == 0xF8u) {
-            float bpm;
-            int32_t at = 0;
-            if (ext.i && t - ext.last > 250u) {   /* the clock gone a while (stopped, unplugged): a fresh fit; and
-                                          * (2 Dec 2026) its beats taken again from where the loop is, not its old count */
+            float bpm, at = 0.0f;
+            if (ext.i && (t24 - ext.ring[(ext.i - 1u) % EXT_FIT] > 250u * 24000u || t - ext.last > 2000u)) {
+                                         /* the clock gone a while (stopped, unplugged): a fresh fit; and (2 Dec 2026)
+                                          * its beats taken again from where the loop is, not its old count. (3 Dec
+                                          * 2026, issue #6: the gap between the ticks' landings, not their reads: a
+                                          * main loop held 250 ms (a page drawn, a break loaded) while the clock ran
+                                          * started it all again, the loop then held to a 16th rounded) */
                 ext.i = 0u;
                 ext.run = 0u;
             }
@@ -3461,7 +3465,7 @@ void app_loop(void)
                     set.tempo_x10 = (uint16_t)(ext.bpm * 10.0f + 0.5f);   /* (shown; not a change to save) */
                 }
             } else
-                at = 0;
+                at = 0.0f;
             if (!ext.run && ext.i >= 2u) {   /* (2 Dec 2026, issue #6: no Start came, a clock followed all the same:
                                           * without it the loop took the clock's tempo but never its beats, and drifted
                                           * off in a minute) */
@@ -3476,15 +3480,17 @@ void app_loop(void)
                     muted = 0u;
                 } else if (bs.playing && bs.play_pos != 0xFFFFu) {   /* already playing (FOLLOW turned on, the cable
                                           * plugged in): the ticks from where the loop is, nothing restarted */
-                    ext.n = (uint32_t)bs.play_pos * 6u + 3u;
+                    ext.n = (uint32_t)bs.play_pos * 6u + (uint32_t)(bs.phase * 6.0f + 0.5f);   /* (3 Dec 2026:
+                                          * where in its 16th, not its middle) */
                     ext.run = 1u;
                 }
             }
-            if (ext.run) {               /* each beat: where the outside clock is, for the render */
-                if (ext.n % 24u == 0u) {
+            if (ext.run) {               /* each 8th (3 Dec 2026, issue #6: each beat before; an 8th, not a 16th:
+                                          * the swing moves the odd ones): where the outside clock is, for the render */
+                if (ext.n % 12u == 0u) {
                     sync_n16 = ext.n / 6u;
-                    sync_ms = t - (plat_ticks24() - t24) / 24000u + (uint32_t)at;   /* (the beat's time as the
-                                          * line has it, from where it landed: not when it was read) */
+                    sync_t24 = t24 + (uint32_t)(int32_t)(at * 24000.0f);   /* (the 8th's time as the line through
+                                          * the ticks has it, from where it landed: not when it was read) */
                     sync_c++;
                 }
                 ext.n++;
@@ -3560,10 +3566,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         meter_l = meter_r = 0.0f;
         return;
     }
-    if (sync_c != sync_seen) {           /* the outside clock's beat, and how long ago it came */
-        float age = (float)(t0 - sync_ms) / MS_PER_SAMPLE;
+    if (sync_c != sync_seen) {           /* the outside clock's 8th, and how long ago it came */
+        int32_t d = (int32_t)(plat_ticks24() - sync_t24);   /* (3 Dec 2026, issue #6: signed, in the stamps' own
+                                          * clock: plat_ms's whole ms, unsigned, made an 8th the line put a ms ahead of
+                                          * now some 4 billion ms old, and that correction was dropped: USB's ticks,
+                                          * less even than the jack's, lost many, and the loop drifted off) */
+        float age = (float)d * ((float)BRK_SR / 24000000.0f);
         sync_seen = sync_c;
-        if (age < (float)BRK_SR * 0.25f)
+        if (age > -(float)BRK_SR * 0.05f && age < (float)BRK_SR * 0.25f)
             brk_sync(sync_n16, age);
     }
     while (n) {
