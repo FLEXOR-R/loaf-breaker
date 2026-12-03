@@ -1065,7 +1065,7 @@ static void pl_load_name(char *t)
     else if (pl_ld_at != set2.pl_cur % PL_WHEEL || !pl_ld)
         text_cat(t, "OWN");
     else
-        pl_name(PL_PATS + pl_ld - 1u, t);
+        pl_name(pl_ord(PL_PATS + pl_ld - 1u), t);
 }
 static void pl_load_turn(int32_t sg)
 {
@@ -1081,10 +1081,10 @@ static void pl_load_turn(int32_t sg)
         pl_ld_at = (uint8_t)c;
         pl_ld = 0u;
     }
-    pl_ld = (uint8_t)clamp((int32_t)pl_ld + sg, 0, (int32_t)(PL_NPRE + PL_NSCH));
+    pl_ld = (uint8_t)clamp((int32_t)pl_ld + sg, 0, (int32_t)(PL_NPRE + PL_NSCH + PL_NNEW));
     pk = pl_pick();
-    if (pl_ld) {
-        pl_pre_load(&set2.pl[c], &set2.plx[c], pl_ld - 1u);
+    if (pl_ld) {                         /* (in the wheel's order: PRESETS' round past BP16) */
+        pl_pre_load(&set2.pl[c], &set2.plx[c], pl_ord(PL_PATS + pl_ld - 1u) - PL_PATS);
         pl_pick_put(pk);
     } else {
         set2.pl[c] = pl_ld_p;
@@ -1282,7 +1282,7 @@ static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked,
 static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
 static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets and SHRED's schemes, round (a wheel) */
 {
-    uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = (from + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL;
+    uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = pl_turn(from, d);
     brk_status_t st;
     char t[12];
     if (poly_pick_at_drop(d))            /* (1 Dec 2026, FLEXOR: as the kick and the break, in a build: at the drop) */

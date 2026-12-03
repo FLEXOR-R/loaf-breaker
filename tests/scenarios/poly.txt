@@ -141,15 +141,15 @@ wait 200
 expect plk 32000
 expect pls 32000
 # PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
-# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 26: AMEN, the first preset (the kick 32
-# steps, 7 on)
+# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 40 (the 12 presets, the 14 of 3 Dec 2026,
+# the 14 schemes): AMEN, the first preset (the kick 32 steps, 7 on)
 turn PRESET -2 10
 wait 200
 expect ppat 41
 turn PRESET 1 10
 wait 200
 expect ppat 0
-turn PRESET -26 10
+turn PRESET -40 10
 wait 200
 expect ppat 16
 expect plk 32007
@@ -161,8 +161,21 @@ turn K4 5 30
 wait 200
 expect ppat 1
 expect plk 32007
+# the presets of 3 Dec 2026 after the first twelve (their codes after the schemes: 42 ..): BOOM BAP, then END ROLL (its FX
+# row: 4 rolls)
+turn PRESET 26 10
+wait 200
+expect ppat 27
+turn PRESET 1 10
+wait 200
+expect ppat 42
+expect plk 32006
+turn PRESET 6 10
+wait 200
+expect ppat 48
+expect plfx 32004
 # SHRED's schemes, POLY's presets after its own (1 Dec 2026): AMEN CUT, 64 steps, its FX row (rolls)
-turn PRESET 27 10
+turn PRESET 8 10
 wait 200
 expect ppat 28
 expect pls 64024
@@ -214,8 +227,11 @@ expect plh 32016
 shot poly_load.png
 turn K4 12 30
 wait 200
+expect pls 32004   # (BOOM BAP, the first of 3 Dec 2026)
+turn K4 14 30
+wait 200
 expect pls 64024
-turn K4 -13 30
+turn K4 -27 30
 wait 200
 expect plk 32004
 # AMEN again: BP1 is it now, to edit as any

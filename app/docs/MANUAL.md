@@ -308,8 +308,10 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | PICK: which of the break's hits a K, S or H step plays: FIRST (the break's first kick, snare or hat, as before), FOLLOW (the one of that role where the break itself is at that step: bar 2 plays bar 2's hits), CYCLE (each hit the next one of its role, through the whole break), RANDOM (any of them, the same every time from the pattern's start). Each pattern its own (FOLLOW to start); one for all the presets and schemes |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | LOAD: a built-in preset or SHRED scheme written into the BP pattern you are on, a detent each, heard at once and yours to edit; OWN, at the left end, puts the pattern back as it was before the first LOAD (on a preset itself: nothing) | CLEAR five detents left: the pattern blank (its lanes 32 steps; a preset: back as it comes). COPY five detents right: the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
-**PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then twelve **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
-HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then SHRED's fourteen **schemes**, four bars each
+**PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then the **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then fourteen more: six classic grooves (BOOM BAP,
+FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE) and eight with a fill on the break's last beats from the FX row (END
+ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP, DIVE OUT, STUTTER END), then SHRED's fourteen **schemes**, four bars each
 (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
 SNARE SPRAY), then back to P1: a wheel, both ways. Playing, the change comes at the end of the bar. A preset can be
 edited and played as it is; MIX's COPY keeps it in the first empty pattern of yours, CLEAR puts the preset back as it
@@ -784,10 +786,10 @@ record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, 
   stays the page's own while REC is held.
 
 **REC + ALGORITHM** picks the BRK SEQ pattern from any page (BP1-BP16, then its presets and schemes, round; playing:
-at the bar's end), as BRK SEQ's PRESETS. **REC + PRESETS** puts a preset or a scheme into that BP pattern (BP1-BP16),
-from any page, as the FX row's K4 LOAD: each detent the next one (JUNGLE on BP1: REC + ALGORITHM to BP1, then REC +
+at the bar's end), as BRK SEQ's PRESETS. On the BRK SEQ page, **REC + PRESETS** puts a preset or a scheme into the BP
+pattern playing (BP1-BP16), as the FX row's K4 LOAD: each detent the next one (JUNGLE on BP1: BP1 picked, then REC +
 PRESETS to JUNGLE), heard at once, yours to edit after; turned left to the end, OWN puts the pattern back as it was.
-REC + SELECT does what it does without REC.
+Elsewhere REC + PRESETS, and REC + SELECT, do what they do without REC.
 
 REC + K1–K4 are the same for every kick. While REC is held or locked, the foot shows the REC + K1–K4 functions (the
 others the page's), the strip and the lights the black keys' REC functions. SAVE keeps them; RESET's SEL KEYS clears

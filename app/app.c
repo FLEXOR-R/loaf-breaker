@@ -840,7 +840,59 @@ static const char *const PL_SCH_NAME[PL_NSCH] = {"AMEN CUT", "RUSH", "ODD 5/8", 
                                                  "STUTTER 2", "HARD CUT", "SKIPPY", "FLIP", "STABS", "DOUBLE",
                                                  "PITCH JUMP", "KICK PUSH", "SNARE SPRAY"};
 _Static_assert(PL_NSCH == BRK_BC_SCHEMES, "a POLY preset a scheme");
-#define PL_WHEEL (PL_PATS + PL_NPRE + PL_NSCH)   /* (PRESETS' round: P1-P16, then the presets, then the schemes) */
+/* (3 Dec 2026, FLEXOR: "rajoute des presets de sequence de break et de schemes ... des choses simples et efficaces, des
+ * classiques"): more presets, saved after the schemes (set2.pl_cur 42 ..: the codes before never move) but met on the
+ * wheel right after the first twelve (PL_ORD). Six grooves, then eight with an FX row (a fill, a roll, a tape stop on the
+ * break's last beats); each bar written out (0 an empty bar), 32 steps, their FX row 32 steps: `fx` up to three runs
+ * {from step, to step (1-32), every, token}: brk.h brk_poly_fx's bytes */
+#define PL_NNEW 14u
+static const struct {
+    const char *name;
+    uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0) */
+    uint8_t vary;
+    uint8_t fx[3][4];
+} PL_NEW[PL_NNEW] = {
+    {"BOOM BAP", {{0x0481u, 0x0481u}, {0x1010u, 0x1010u}, {0x5555u, 0x5555u}}, 0u, {{0}}},
+    {"FOUR FLOOR", {{0x1111u, 0x1111u}, {0x1010u, 0x1010u}, {0x4444u, 0x4444u}}, 0u, {{0}}},
+    {"DEMBOW", {{0x1111u, 0x1111u}, {0x4848u, 0x4848u}, {0x5555u, 0x5555u}}, 0u, {{0}}},
+    {"FOOTWORK", {{0x1249u, 0x1249u}, {0x0100u, 0x1100u}, {0x4444u, 0x4444u}}, 0u, {{0}}},
+    {"SPEEDCORE", {{0x5555u, 0x5555u}, {0x1010u, 0x1010u}, {0xFFFFu, 0xFFFFu}}, 0u, {{0}}},
+    {"BREAKCORE", {{0x0549u, 0x0105u}, {0xD010u, 0xF090u}, {0xFFFFu, 0xFFFFu}}, 6u, {{0}}},
+    {"END ROLL", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0x5555u}}, 0u, {{29, 32, 1, 8u << 3}}},
+    {"REV END", {{0x0401u, 0x0401u}, {0x1010u, 0x1010u}, {0x5555u, 0x5555u}}, 0u, {{29, 32, 1, 0x80u}}},
+    {"TAPE END", {{0x0509u, 0x0509u}, {0x1010u, 0x1010u}, {0x5555u, 0x5555u}}, 0u, {{29, 29, 1, 7u}}},
+    {"SNARE BUILD", {{0x0401u, 0x0001u}, {0x1010u, 0xFFFFu}, {0x5555u, 0u}}, 0u, {{17, 32, 1, 10u << 3}}},
+    {"CHOPPED", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0x5555u}}, 0u, {{18, 32, 2, 6u}}},
+    {"OCT JUMP", {{0x0509u, 0x0509u}, {0x1010u, 0x1010u}, {0x5555u, 0x5555u}}, 0u,
+     {{13, 16, 1, 14u << 3}, {29, 32, 1, 13u << 3}}},
+    {"DIVE OUT", {{0x0401u, 0x0409u}, {0x1010u, 0x5090u}, {0xFFFFu, 0xFFFFu}}, 0u, {{25, 32, 1, 12u << 3}}},
+    {"STUTTER END", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0x5555u}}, 0u,
+     {{25, 28, 1, 6u << 3}, {29, 32, 1, 9u << 3}}},
+};
+#define PL_WHEEL (PL_PATS + PL_NPRE + PL_NSCH + PL_NNEW)   /* (every code: P1-P16, the presets, the schemes, the new) */
+/* the wheel's place p (PRESETS' round: P1-P16, the first presets, the new ones, then the schemes) as a code, and back */
+static uint32_t pl_ord(uint32_t p)
+{
+    p %= PL_WHEEL;
+    if (p < PL_PATS + PL_NPRE)
+        return p;
+    if (p < PL_PATS + PL_NPRE + PL_NNEW)
+        return p + PL_NSCH;
+    return p - PL_NNEW;
+}
+static uint32_t pl_pos(uint32_t c)
+{
+    c %= PL_WHEEL;
+    if (c < PL_PATS + PL_NPRE)
+        return c;
+    if (c < PL_PATS + PL_NPRE + PL_NSCH)
+        return c + PL_NNEW;
+    return c - PL_NSCH;
+}
+static uint32_t pl_turn(uint32_t c, int32_t d)   /* (the code d places on round the wheel) */
+{
+    return pl_ord(pl_pos(c) + (d > 0 ? 1u : PL_WHEEL - 1u));
+}
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
 static plx_t plx_scr;
 static uint8_t pl_scr_at = 0xFFu;
@@ -849,6 +901,21 @@ static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
 {
     uint32_t l, s;
     pl_blank(p, x);
+    if (i >= PL_NPRE + PL_NSCH) {        /* (3 Dec 2026: the new ones, each bar as written, an FX row's runs) */
+        uint32_t r;
+        i -= PL_NPRE + PL_NSCH;
+        if (i >= PL_NNEW)
+            return;
+        for (l = 0; l < 3u; l++)
+            for (s = 0; s < 32u; s++)
+                if (PL_NEW[i].m[l][s >> 4] >> (s & 15u) & 1u)
+                    pl_bit(p->st[l], s);
+        p->vary = PL_NEW[i].vary;
+        for (r = 0; r < 3u; r++)
+            for (s = PL_NEW[i].fx[r][0]; s && s <= PL_NEW[i].fx[r][1] && s <= 32u; s += PL_NEW[i].fx[r][2] ? PL_NEW[i].fx[r][2] : 1u)
+                x->fx[s - 1u] = PL_NEW[i].fx[r][3];
+        return;
+    }
     if (i >= PL_NPRE) {                  /* (a scheme: its 64 16ths, each a token, brk.h) */
         for (l = 0; l < 3u; l++)
             p->len[l] = 2u;
@@ -905,7 +972,9 @@ static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, or the preset's name) */
     c %= PL_WHEEL;
     if (c >= PL_PATS) {
         uint32_t i = 0u;
-        const char *n = c < PL_PATS + PL_NPRE ? PL_PRE[c - PL_PATS].name : PL_SCH_NAME[c - PL_PATS - PL_NPRE];
+        const char *n = c < PL_PATS + PL_NPRE ? PL_PRE[c - PL_PATS].name
+                        : c < PL_PATS + PL_NPRE + PL_NSCH ? PL_SCH_NAME[c - PL_PATS - PL_NPRE]
+                                                          : PL_NEW[c - PL_PATS - PL_NPRE - PL_NSCH].name;
         while (n[i] && i < 11u) {
             t[i] = n[i];
             i++;

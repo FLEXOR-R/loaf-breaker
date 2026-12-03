@@ -462,7 +462,7 @@ static int poly_pick_at_drop(int32_t d)
     if (!build_on() || !playing_now())
         return 0;
     f = drop_ppick ? drop_ppick - 1u : pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL;
-    drop_ppick = (uint8_t)((f + (d > 0 ? 1u : PL_WHEEL - 1u)) % PL_WHEEL + 1u);
+    drop_ppick = (uint8_t)(pl_turn(f, d) + 1u);
     pl_next = 0xFFu;                     /* (no bar's-end change in the build: the drop's) */
     drop_last = 3u;
     drop_ppick_say();
@@ -910,10 +910,11 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             poly_preset_turn(d);
             return;
         }
-        if (k == EN_PRESET) {            /* (3 Dec 2026, FLEXOR: "sur les 16 patterns de break ... assigner des presets
-                                          * ... sur mon pattern 1 le pattern de break jungle ... avec une combinaison"):
-                                          * REC + PRESETS, on any page: the FX row's LOAD, a preset or scheme written into
-                                          * the BP pattern picked (OWN at the left end: it as it was), heard at once */
+        if (k == EN_PRESET && PL_PAGE) { /* (3 Dec 2026, FLEXOR: "sur les 16 patterns de break ... assigner des presets
+                                          * ... sur mon pattern 1 le pattern de break jungle ... avec une combinaison";
+                                          * "uniquement sur le BRK SEQ"): REC + PRESETS on BRK SEQ: the FX row's LOAD, a
+                                          * preset or scheme written into the BP pattern picked (OWN at the left end: it
+                                          * as it was), heard at once; elsewhere PRESETS as without REC */
             pl_load_turn(d > 0 ? 1 : -1);
             ui.redraw |= RG_BLOCKS | RG_FOOT;
             return;
