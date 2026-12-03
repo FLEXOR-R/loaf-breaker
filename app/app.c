@@ -3390,6 +3390,17 @@ static void midi_ohat(void);
  * simulator keeps plat_ms in its own time) */
 static volatile uint32_t clkq_due[CLKQ]; /* clock out: when each tick is due (plat_ms); the render writes them */
 static volatile uint32_t clkq_w, clkq_r; /* and the 1 kHz tick sends them */
+#if LB_BIG
+/* (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas correctement avec la vst")
+ * the VST's core: its host's tempo handed over as it is (lbcore lb_host_tempo; 0 none), playing or stopped, and each
+ * clock tick's place in the core's own samples (lbcore's lb_midi_in pushes the frame it came in at, lb_audio counts
+ * them): the ticks' wall-clock stamps, bunched by the host's blocks and meaningless in a bounce, no longer measure the
+ * tempo nor time the loop */
+float lb_hbpm;
+uint64_t lb_frames, lb_tk_ring[64];
+uint32_t lb_tk_w, lb_tk_r;
+static uint64_t sync_fr, tk_last_fr;
+#endif
 static volatile uint32_t sync_n16, sync_t24, sync_c;  /* clock in: the outside 16th begun, when (plat_ticks24's clock: the
                                           * line through the ticks, not one tick's jitter), and a count */
 static uint32_t sync_seen;
@@ -3471,6 +3482,17 @@ void app_loop(void)
 {
     uint32_t pkt;
     int port;
+#if LB_BIG
+    if (set.clk_in && lb_hbpm >= 40.0f && lb_hbpm <= 300.0f) {   /* the host's tempo, as it is */
+        float d = lb_hbpm - ext.used;
+        if (d > 0.0005f || d < -0.0005f) {
+            ext.bpm = ext.used = lb_hbpm;
+            brk_tempo(lb_hbpm);
+            brk_fx_tempo(lb_hbpm);
+            set.tempo_x10 = (uint16_t)(lb_hbpm * 10.0f + 0.5f);
+        }
+    }
+#endif
     while (plat_midi_in(&pkt, &port)) {
         uint32_t st = pkt >> 8 & 0xFFu, t = plat_ms(), t24 = plat_midi_in_t24();   /* (t24: where it landed) */
         if (ctl_on || (st == 0xBFu && (pkt >> 16 & 0x7Fu) == 127u)) {   /* (0.9.79: CONTROLLER's, and all of it while on) */
@@ -3501,6 +3523,20 @@ void app_loop(void)
             continue;
         if (st == 0xF8u) {
             float bpm, at = 0.0f;
+#if LB_BIG
+            uint64_t tf = lb_tk_r != lb_tk_w ? lb_tk_ring[lb_tk_r++ % 64u] : lb_frames;   /* (the frame it came in at) */
+            int hb = lb_hbpm >= 40.0f && lb_hbpm <= 300.0f;
+            if (hb) {                    /* (the tempo is the host's, set above: no fit) */
+                if (ext.i && tf - tk_last_fr > (uint64_t)(BRK_SR / 4)) {   /* (a gap of a quarter second, in samples) */
+                    ext.i = 0u;
+                    ext.run = 0u;
+                }
+                ext.i++;
+                ext.last = t;
+                ext.port = (uint8_t)port;
+            } else
+#endif
+            {
             if (ext.i && (t24 - ext.ring[(ext.i - 1u) % EXT_FIT] > 250u * 24000u || t - ext.last > 2000u)) {
                                          /* the clock gone a while (stopped, unplugged): a fresh fit; and (2 Dec 2026)
                                           * its beats taken again from where the loop is, not its old count. (3 Dec
@@ -3526,6 +3562,10 @@ void app_loop(void)
                 }
             } else
                 at = 0.0f;
+            }
+#if LB_BIG
+            tk_last_fr = tf;
+#endif
             if (!ext.run && ext.i >= 2u) {   /* (2 Dec 2026, issue #6: no Start came, a clock followed all the same:
                                           * without it the loop took the clock's tempo but never its beats, and drifted
                                           * off in a minute) */
@@ -3551,6 +3591,9 @@ void app_loop(void)
                     sync_n16 = ext.n / 6u;
                     sync_t24 = t24 + (uint32_t)(int32_t)(at * 24000.0f);   /* (the 8th's time as the line through
                                           * the ticks has it, from where it landed: not when it was read) */
+#if LB_BIG
+                    sync_fr = hb ? tf : 0u;   /* (the VST: the frame it came in at, exactly) */
+#endif
                     sync_c++;
                 }
                 ext.n++;
@@ -3632,6 +3675,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * now some 4 billion ms old, and that correction was dropped: USB's ticks,
                                           * less even than the jack's, lost many, and the loop drifted off) */
         float age = (float)d * ((float)BRK_SR / 24000000.0f);
+#if LB_BIG
+        if (sync_fr)                     /* (the VST: in the core's own samples, exactly) */
+            age = (float)(int32_t)(int64_t)(lb_frames - sync_fr);
+#endif
         sync_seen = sync_c;
         if (age > -(float)BRK_SR * 0.05f && age < (float)BRK_SR * 0.25f)
             brk_sync(sync_n16, age);

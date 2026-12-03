@@ -598,6 +598,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   counted); later, armed as before. `roll_tap`: let go before its first repeat, it plays on until a repeat past
   `roll_tap_len` (the break's step) with one played, suppressed() quiet meanwhile, the sequencer back on its step;
   `roll_age`. Engine tests (early, late, a tap; the decay / level tests press late in the step).
+- The VST's host tempo (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas
+  correctement avec la vst ... pour tous les supports imaginables"): the core fitted the tempo from the host clock's
+  ticks stamped by the PC's wall clock (plat_ticks24 on the host): stopped it kept its own tempo, at a start it played
+  two beats at the old one (48 ticks before a fit; nearly a 16th ahead, back in 1.5 s), uneven callbacks moved it, a
+  bounce faster than real time could not fit at all. LB_BIG only (the FM-1's image the same): app.c `lb_hbpm` (lbcore
+  lb_host_tempo, every block, playing or stopped, SYNC on) set as the engine's tempo in app_loop, no fit; each tick's
+  frame (`lb_tk_ring`, pushed by lbcore's lb_midi_in at lb_frames, lb_audio's count) its time: the 250 ms gap and
+  the sync's age (`sync_fr`) in the core's own samples.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with
