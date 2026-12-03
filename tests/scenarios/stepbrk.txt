@@ -7,7 +7,7 @@
 wait 4200
 tap SEQ
 wait 300
-turn SELECT -3 10
+turn SELECT 1 10   # (3 Dec 2026: FULL, then STEP)
 wait 200
 expect seqv 3
 expect recstep 0
@@ -89,10 +89,10 @@ turn K4 5 30
 wait 200
 expect sroll0 0
 expect bs4 33825
-# SELECT on: BAR again (round); left from BAR: STEP
+# SELECT on: KICK+BRK (3 Dec 2026: STEP before it); left: STEP again
 turn SELECT 1 10
 wait 200
-expect seqv 1
+expect plkon 1
 turn SELECT -1 10
 wait 200
 expect seqv 3

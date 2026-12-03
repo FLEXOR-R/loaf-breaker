@@ -1,67 +1,33 @@
-# LOAF BREAKER (0.9.31, FLEXOR): SEQ's SELECT, its three views: FULL (the break's rows and the drums, as to start),
-# DRUMS (the drums alone), SETTINGS (SWING, BREAK ROWS, FOLLOW); ALGORITHM every lane, top to bottom, round. On K1:
-# ALGORITHM up twice, the break's rows; SELECT: DRUMS, the break's rows gone, ALGORITHM up from K1 round to the clap;
-# SELECT: SETTINGS, K2 BREAK ROWS 16; SELECT: FULL with BRK1 alone; SELECT back from FULL: SETTINGS.
+# LOAF BREAKER (0.9.31, FLEXOR: SEQ's views; 3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum que tu
+# nommera full (il s'appellera full mais sans le break)"): FULL the drums alone, never the break's rows (BAR and STEP
+# edit those), in the drums' colours, two lines between two drums (the upper one's colour, the lower one's);
+# ALGORITHM every drum lane, top to bottom, round; GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone with the break's rows).
 #   app/build/host/loaf-breaker_host tests/scenarios/brkview.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300
 expect page 6
 expect seq_lane 2
-expect brkview 2
 turn ALGO -1 80
-wait 150
-expect seq_lane 1
-turn ALGO -1 80
-wait 150
-expect seq_lane 0
-wait 800
-shot bv_32.png
-turn ALGO -1 80
-wait 150
-expect seq_lane 15
-turn ALGO 3 80
-wait 150
-expect seq_lane 2
-turn SELECT 1 80
 wait 200
-expect brkview 0
-expect page 6
-wait 800
-shot bv_hidden.png
-turn ALGO -1 80
-wait 150
-expect seq_lane 15
+expect seq_lane >2
 turn ALGO 1 80
-wait 150
+wait 200
 expect seq_lane 2
-turn SELECT 1 80
+turn ALGO -2 80
+wait 200
+expect seq_lane >2
+turn ALGO 2 80
+wait 200
+expect seq_lane 2
+shot bv_full.png
+turn SELECT 4 10
 wait 300
 expect page 3
-shot bv_settings.png
-turn K2 -1 80
+turn K1 3 10
 wait 200
-turn SELECT -2 80
+shot bv_groove.png
+turn SELECT 1 10
 wait 300
 expect page 6
-expect brkview 1
-wait 800
-shot bv_16.png
-turn ALGO -1 80
-wait 150
-expect seq_lane 0
-turn ALGO -1 80
-wait 150
-expect seq_lane 15
-turn SELECT 2 80
-wait 300
-expect page 3
-turn K2 1 80
-wait 200
-turn SELECT -1 80
-wait 300
-expect page 6
-expect brkview 0
-turn SELECT -1 80
-wait 300
-expect brkview 2
+expect seqv 1

@@ -556,8 +556,12 @@ typedef struct {
                                           * read until LOAF BREAKER saves them */
     uint8_t kil_link;                    /* (3 Dec 2026, FLEXOR: "quand je coupe le kick ... ça coupe l'égaliseur qui était
                                           * sur le break") KIL's K3 LINK TO: 0 OFF, 1..4 the chain's FX1-FX4, bypassed while
-                                          * KIL holds the kicks out (fx_apply, kil_link_poll). set2's last field: a new one is
-                                          * appended after it */
+                                          * KIL holds the kicks out (fx_apply, kil_link_poll) */
+    uint8_t pbp[64];                     /* (3 Dec 2026, FLEXOR: "un systeme de break patterns assignables a chaque pattern
+                                          * classique") each pattern's BRK SEQ pattern, 1 + its code (BP1-BP16, a preset, a
+                                          * scheme); 0 none: the BRK SEQ pattern playing stays. Set as one is picked on it
+                                          * (pl_assign), put back as the pattern comes in (main.c pbp_poll). set2's last
+                                          * field: a new one is appended after it */
 } set2_t;
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
@@ -1874,6 +1878,8 @@ _Static_assert(offsetof(pats_t, hits) == offsetof(pats_t, kn) + sizeof(((pats_t 
 static uint32_t grp_sum;                 /* the group's hash as it came in or was saved */
 static uint8_t grp_new;                  /* the group has none of its own objects yet (an older save's P1-16) */
 static uint32_t pat_cur(void) { return set.pgrp % NGRP * NPAT + set.pattern % NPAT; }   /* 0..63 */
+static void pl_assign(void) { set2.pbp[pat_cur() % 64u] = (uint8_t)(set2.pl_cur % PL_WHEEL + 1u); }   /* (the BRK SEQ
+                                          * pattern playing now the pattern's own, set2.pbp) */
 static uint32_t grp_hash(void)
 {
     const uint8_t *r[4] = {(const uint8_t *)pats.p, pats.kn[0], steps.b[0], (const uint8_t *)dx.b[set.pgrp % NGRP]};

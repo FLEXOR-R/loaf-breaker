@@ -80,11 +80,9 @@ expect ppat 0
 expect pls 32000
 turn PRESET -1 10
 wait 200
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+tap SEQ   # (3 Dec 2026: BRK SEQ PATTERN's, SELECT: FULL > STEP > KICK+BRK > BRK SEQ)
+wait 300
+turn SELECT 3 10
 wait 300
 expect page 13
 expect chpg 3
@@ -115,14 +113,8 @@ release REC
 wait 300
 expect ppat 0
 expect pls 32000
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 300
+tap HOME   # (BRK SEQ PATTERN's: HOME, PERFORM at once)
+wait 750
 expect page 0
 # REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un kick"; SEL + K1-K4 each kick's own):
 # another kick, REC + K1 still DISTO
@@ -255,6 +247,8 @@ release REC
 wait 300
 # (0.9.94, FLEXOR: "sur le séquenceur, pas sur le reste") SEL + REC clears on SEQ only: on HOME nothing
 tap SEQ
+wait 300
+turn SELECT -1 10   # (SEQ as left: STEP, passed through to BRK SEQ; FULL before it)
 wait 300
 expect seq_lane 2
 turn K1 4 10

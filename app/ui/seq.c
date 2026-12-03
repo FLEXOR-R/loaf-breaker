@@ -70,7 +70,10 @@ static uint32_t seq_last_lane(void)      /* the pattern's last lane (its clap's,
 static int brk_shown(uint32_t sl)         /* (a break row on the grid: SELECT's FULL view, BREAK ROWS 16 or 32; 0.9.31,
                                           * FLEXOR: BEGINNER too) */
 {
-    return brk_view() > sl;
+    (void)sl;                            /* (3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum que tu nommera
+                                          * full (il s'appellera full mais sans le break)": the grid never shows the break's
+                                          * rows now; its steps are BAR's and STEP's. set.brkv kept for an older firmware) */
+    return 0;
 }
 /* (29 Nov 2026, a TEST, FLEXOR: "Montre moi ... ce que donnerai le séquenceur comme tu l'imagine"): SEQ's views BAR
  * (one bar of every drum, large, the four bars' map over it, the keys' numbers under it) and LANE (one drum's four bars,
@@ -138,19 +141,47 @@ static void sv_set(uint32_t v)           /* (BAR or LANE: the lane kept if it ha
 }
 static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
 static void step_say(const char *what);
-static void seq_view_turn(int32_t d)     /* SELECT on SEQ: BAR, LANE, FULL, DRUMS, GROOVE (GP_FILL), STEP, round */
+/* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
+ * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
+ * the break's rows gone from the tabs), 3 STEP, 4 KICK+BRK, 5 BRK SEQ (both PG_CHAOS chpg 3, ui.plk), 6 GROOVE (GP_FILL);
+ * SELECT round them from any */
+#define PAT_TABS 7u
+static uint32_t pat_tab_pos(void)
 {
-    uint32_t v = ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 5u : brk_view() ? 2u : 3u;
-    v = (v + (d > 0 ? 1u : 5u)) % 6u;
-    if (v == 4u)
+    if (ui.page == PG_GLOBAL)
+        return 6u;
+    if (ui.page == PG_CHAOS)
+        return ui.plk ? 4u : 5u;
+    return ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 3u : 2u;
+}
+static void pat_tab_go(uint32_t v)
+{
+    if (v == 6u) {
         global_part(GP_FILL);
-    else if (v == 5u) {                  /* (29 Nov 2026, FLEXOR: STEP, the last) */
+        return;
+    }
+    if (v == 4u || v == 5u) {            /* (each its own row: KICK+BRK opens on the kick's, BRK SEQ on its last) */
+        static uint8_t row[2] = {0u, PL_KROW};
+        uint8_t k = (uint8_t)(v == 4u), on = (uint8_t)(ui.page == PG_CHAOS && ui.chpg == 3u);
+        row[on ? ui.plk : ui.plane >= PL_KROW] = ui.plane;   /* (the row left, kept for its tab) */
+        ui.plane = row[k];
+        ui.page = PG_CHAOS;
+        ui.chpg = 3u;
+        ui.plk = k;
+        return;
+    }
+    ui.page = PG_SEQ;
+    if (v == 3u) {                       /* (29 Nov 2026, FLEXOR: STEP) */
         sv_set(SV_STEP);
         step_say("STEP");
     } else if (v < 2u)
         sv_set(v ? SV_LANE : SV_BAR);
     else
-        seq_view_set(v - 2u);
+        seq_view_set(1u);
+}
+static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
+{
+    pat_tab_go((pat_tab_pos() + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS);
 }
 static void seq_value(int i, char *t);
 enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
@@ -229,6 +260,7 @@ static pat_t clip_pat;
 static uint8_t clip_kn[13], clip_steps[STEPB_N];
 static uint16_t clip_dx[6];
 static int8_t clip_from = -1;            /* the pattern copied, -1 none */
+static uint8_t clip_pbp;                 /* (the copied pattern's BRK SEQ pattern, set2.pbp) */
 static void pat_copy_paste(void)
 {
     char t[16] = "P";
@@ -241,6 +273,7 @@ static void pat_copy_paste(void)
             clip_steps[k] = steps.b[cur][k];
         for (k = 0; k < 6u; k++)
             clip_dx[k] = dx.b[set.pgrp % NGRP][cur][k];
+        clip_pbp = set2.pbp[all % 64u];  /* (3 Dec 2026: its BRK SEQ pattern too) */
         clip_from = (int8_t)all;
         int_text((int32_t)all + 1, t + 1);
         app_say("COPIED", t);
@@ -254,6 +287,11 @@ static void pat_copy_paste(void)
         steps.b[cur][k] = clip_steps[k];
     for (k = 0; k < 6u; k++)
         dx.b[set.pgrp % NGRP][cur][k] = clip_dx[k];
+    set2.pbp[all % 64u] = clip_pbp;
+    if (clip_pbp && clip_pbp - 1u < PL_WHEEL && clip_pbp - 1u != set2.pl_cur % PL_WHEEL) {
+        set2.pl_cur = (uint8_t)(clip_pbp - 1u);
+        poly_push();
+    }
     pat_apply();
     set_dirty = 1u;
     {
@@ -1061,8 +1099,9 @@ static void seq_picture(const brk_status_t *st, int32_t top)
             t[1] = 0;
         } else
             text_cat(t, TAG[sl_drum(sl)]);   /* (LOAF BREAKER: the letters alone, the length the grid shows) */
-        cv_text(SQ_X - 3 - text_w(&FONT_XS, t), y + (ch - 8) / 2, &FONT_XS, t, picked ? C_HI : brk || !SL_BAR[sl] ? C_GRAY
-                : C_DIM);
+        cv_text(SQ_X - 3 - text_w(&FONT_XS, t), y + (ch - 8) / 2, &FONT_XS, t, picked ? C_WHITE : brk ? C_GRAY :
+                !SL_BAR[sl] ? DR_COL[sl_drum(sl) % 4u] : (uint16_t)((DR_COL[sl_drum(sl) % 4u] >> 1) & 0x7BEFu));   /* (3 Dec
+                                          * 2026, FLEXOR: FULL in the drums' colours, as BAR and LANE) */
         for (i = 0; i < 16u; i++) {
             int32_t x = SQ_X + (int32_t)(i * (240u - SQ_X) / 16u), w = SQ_X + (int32_t)((i + 1u) * (240u - SQ_X) / 16u) - x - 2;
             uint16_t c;
@@ -1086,7 +1125,7 @@ static void seq_picture(const brk_status_t *st, int32_t top)
                     cv_rect(x + 2, y + ch - 2, w - 4, 1, now ? C_BLACK : C_AMB);
                 continue;
             }
-            c = at == (int32_t)i ? C_WHITE : m >> i & 1u ? (picked ? C_BLOCK_HI : C_AMB) : (i & 3u) ? C_BLOCK : C_LINE;
+            c = at == (int32_t)i ? C_WHITE : m >> i & 1u ? DR_COL[sl_drum(sl) % 4u] : (i & 3u) ? C_BLOCK : C_LINE;
             cv_rect(x, y, w, ch, c);
             if (m >> i & 1u && ch > 4) { /* (LOAF BREAKER: the step's own: its HITS split it, a CHANCE dims its
                                           * lower half, a NUDGE marks how late) */
@@ -1107,14 +1146,18 @@ static void seq_picture(const brk_status_t *st, int32_t top)
                                           /* (a step with a note: a white line on top) */
                 cv_rect(x + 1, y, w - 2, 2, C_WHITE);
         }
-        if (picked && !brk && pitch - ch >= 2)   /* the lane the keys edit: a line under it */
-            cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, C_HI);
+        if (!brk && r + 1u < n && row[r + 1u] >= SL_KICK && sl_drum(row[r + 1u]) != sl_drum(sl) && pitch - ch >= 2) {
+            /* (3 Dec 2026, FLEXOR: "délimiter les drums entre elles (une barre horizontale de deux lignes de pixels, la
+             * ligne du haut avec la couleur du drum du haut, et la ligne du bas avec la couleur du drum du bas") */
+            cv_rect(0, y + ch, 240, 1, DR_COL[sl_drum(sl) % 4u]);
+            cv_rect(0, y + ch + 1, 240, 1, DR_COL[sl_drum(row[r + 1u]) % 4u]);
+        } else if (picked && !brk && pitch - ch >= 2)   /* the lane the keys edit: a line under it */
+            cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, C_WHITE);
     }
     cv_oy = 0;
 }
 /* ---- BAR and LANE (29 Nov 2026, a TEST): the drums in their colours (the VST's: the kick red, the snare amber, the hat
  * cyan, the clap violet), a step's own settings drawn in it, the white keys' numbers under the steps */
-static const uint16_t DR_COL[NDRUMS] = {RGB(255, 88, 72), RGB(255, 180, 56), RGB(80, 204, 236), RGB(184, 124, 255)};
 static uint16_t sv_dim(uint16_t c) { return (uint16_t)((c >> 1) & 0x7BEFu); }   /* (half as bright) */
 static uint32_t sv_shown(void)           /* the bar shown: the lane's (the break's halves 1 and 2) */
 {

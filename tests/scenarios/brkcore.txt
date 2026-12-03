@@ -14,8 +14,6 @@ tap HOME
 wait 150
 tap HOME
 wait 150
-tap HOME   # (BRK SEQ after SPLIT, 1 Dec 2026)
-wait 300
 expect page 13
 expect chpg 2
 turn K1 2 10

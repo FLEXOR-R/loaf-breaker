@@ -456,9 +456,14 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
 #define cv_text cv_text_pr
 
 enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_TRACK, PG_OVL, PG_KEQ, PG_HSET, PG_SPLIT, PG_CHAOS, NPAGES };   /* (PG_SPLIT: HOME's third part, 0.9.71) */
-#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
-#define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows, the grid to 205, the
-                                         * cards alone from 206 as SEQ's) */
+#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || ((p) == PG_CHAOS && ui.chpg != 3u))   /* (0.9.75:
+                                          * CHAOS; 3 Dec 2026, FLEXOR: BRK SEQ (chpg 3) PATTERN's, SEQ's tabs, not HOME's) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
+#define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (PATTERN's BRK SEQ and KICK+BRK (ui.plk): the wave 20 rows,
+                                         * the grid to 205, the cards alone from 206 as SEQ's) */
+/* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
+ * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
+ * BAR, LANE and FULL, BRK SEQ's K S H alike */
+static const uint16_t DR_COL[4] = {RGB(255, 88, 72), RGB(255, 180, 56), RGB(80, 204, 236), RGB(184, 124, 255)};
 /* (LOAF BREAKER, 0.9.2, FLEXOR: PG_HSET, HOME's SETTINGS after PERFORM and GENERATOR) */
                                          /* (LOAF BREAKER: PG_KEQ, HOME's third part, the KICK EQ; PG_TRACK, ENV's
                                           * TRACKS, PLAY, DROP where TAP TEMPO was) */
@@ -529,7 +534,10 @@ static struct {
     uint32_t aud_t;                      /* LOAF BREAKER: a drum played on its key (the classic view, the drums' pages):
                                           * when, which */
     uint8_t aud_d;
-    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY) */
+    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
+    uint8_t plk;                         /* (3 Dec 2026, FLEXOR: "le séquenceur du kick synthétisé ... et le séquenceur de
+                                          * break ... superposés dans un seul onglet") on chpg 3: KICK+BRK, the kick's
+                                          * lane over BRK SEQ's, no MIX row */
     uint8_t plane;                       /* (30 Nov 2026: POLY's row ALGORITHM picks: 0 KICK, 1 SNARE, 2 HAT, 3 MIX) */
     uint8_t opage, bk_sel;               /* LOAF BREAKER: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
                                           * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */

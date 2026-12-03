@@ -539,6 +539,29 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   rolls and STOP and a SEQ step's ROLL in the tempo's 16ths as before (brk_half_time(3), brk.c `p_bslow` 0; global.c
   `bt_mode`, `BT_NAME`, `bt_seq_half`): twice as fast, one step in two heard. Probe bhalf 0 / 1 / 3; scenario breaktime;
   engine test (the odd steps never heard).
+- SEQ's tabs and BRK SEQ by pattern (3 Dec 2026, FLEXOR: "dans le séquenceur ... un onglet avec le séquenceur du kick
+  synthétisé ... et le séquenceur de break comme dans break seq, tous superposés dans un seul onglet. avec un systeme de
+  break patterns assignables a chaque pattern classique. Le haut de l'écran affiche désormais P0 + BP0. Colore le
+  séquenceur de l'onglet full ... pareil pour les couleurs du séquenceur de break"; his pick "SEQ + BRK SEQ seulement mais
+  tu supprime full et tu le remplace par drum que tu nommera full ... et tu met groove tout a la fin des onglets"; FULL's
+  rule "une barre horizontale de deux lignes de pixels, la ligne du haut avec la couleur du drum du haut, et la ligne du
+  bas avec la couleur de drum du bas"; CHAOS, CHAOS+, SHRED stay on HOME, FLEXOR: "on change pas le menu home pour
+  l'instant"): PATTERN's tabs P1+BP1 BAR LANE FULL STEP KICK+BRK BRK SEQ GROOVE (seq.c `pat_tab_pos` / `pat_tab_go` /
+  seq_view_turn, SELECT on PG_SEQ, GROOVE and PL_PAGE; main.c draw_tabs: no PATTERN label, the long names when they fit,
+  else the first in full and K+BRK BSQ GRV); FULL the drums alone (seq.c brk_shown always 0: the grid never shows the
+  break's rows, set.brkv kept for an older firmware; seq_view_set(1)), each drum in common.c `DR_COL` (moved from
+  seq.c), two lines between two drums; BRK SEQ (PG_CHAOS chpg 3) PATTERN's: HOME_PG leaves it out, dom_name PATTERN, the
+  SEQ LED, SEQ there goes HOME as on SEQ, home_pos / home_go / home_next six tabs (PERFORM GEN SPLIT CHAOS CHAOS+ SHRED);
+  KICK+BRK the same page with `ui.plk`: the pattern's kick lane on top (global.c `PL_KROW` 24 + its bar in ui.plane,
+  `pl_kbars`, `pl_kseq` SEQ's own seq_turn / seq_value on SL_KICK + bar, poly_key / poly_keys_lit / poly_row_turn /
+  poly_strip, a K on red), no MIX row, six rows of 21; each tab its own row (pat_tab_go's `row[2]`); BRK SEQ's K S H in
+  DR_COL, L green, FX violet. set2.pbp[64] (1 + the BRK SEQ code, 0 none) each pattern's own: app.c `pl_assign` as one is
+  picked (poly_preset_turn, poly_frame, MIX's COPY, drop_ppick_in), main.c `pbp_poll` each frame puts a pattern's back as
+  it comes in (none: the one playing stays), `pbp_drop`: a pick for the drop goes on the pattern the drop brings; SEL +
+  SEQ copies it (seq.c clip_pbp). GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone). Probes pbp plkon kbar0; scenario seqbsq;
+  brkview rewritten (FULL, GROOVE); the HOME and SEQ counts in poly reclayer dropppat domains seqfollow chaos chskey
+  backup chaosplus stepbrk brkcore recounted. The VST: the PATTERN tabs KICK+BRK and BRK SEQ are no sequencer grid
+  (SeqPanel) there, to see to when the VST follows.
 - A pattern picked plays out the one playing (2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step,
   aller au bout des steps pour changer de pattern"): app.c `pat_next_full` (set by seq.c pattern_pick and the Studio's
   pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /

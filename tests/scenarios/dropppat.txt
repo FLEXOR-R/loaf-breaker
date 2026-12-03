@@ -5,12 +5,10 @@
 # turned of the break, the kick and the pattern.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropppat.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
+tap SEQ   # (3 Dec 2026: BRK SEQ PATTERN's, SELECT: FULL > STEP > KICK+BRK > BRK SEQ)
+wait 300
+turn SELECT 3 10
+wait 300
 expect chpg 3
 expect ppat 0
 tap PLAY

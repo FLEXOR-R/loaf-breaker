@@ -10,8 +10,6 @@ tap HOME
 wait 150
 tap HOME
 wait 300
-tap HOME   # (1 Dec 2026: BRK SEQ after SPLIT, then CHAOS)
-wait 150
 expect page 13
 turn K1 20 10
 wait 200
