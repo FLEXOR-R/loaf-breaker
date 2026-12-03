@@ -250,17 +250,49 @@ static void test_pads(void)
     /* a roll keeps the slice it caught while the sequencer counts on */
     fresh(1);
     brk_play(1);
-    render(buf, brk_step_len_samples() * 3u + 10u, 0, 0, 0);
+    render(buf, brk_step_len_samples() * 3u + brk_step_len_samples() * 3u / 4u, 0, 0, 0);
     brk_pad(PAD_ROLL16, 1);
-    render(buf, brk_step_len_samples() * 6u, &seen, sl, 16);
-    /* pressed during step 3, the roll is quantised: it catches step 4's slice and repeats it */
+    render(buf, brk_step_len_samples() * 6u - brk_step_len_samples() * 3u / 4u + 10u, &seen, sl, 16);
+    /* pressed late in step 3, the roll is quantised: it catches step 4's slice and repeats it */
     for (i = 2; i < seen; i++)
         if (sl[i] != sl[1])
             ok = 0;
-    CHECK(ok && sl[1] == 4, "ROLL catches the next step's slice and holds it (%d)", sl[1]);
+    CHECK(ok && sl[1] == 4, "ROLL pressed late catches the next step's slice and holds it (%d)", sl[1]);
     brk_pad(PAD_ROLL16, 0);
     render(buf, brk_step_len_samples() * 2u, &seen, sl, 16);
     CHECK(seen >= 2 && sl[1] == (int32_t)((3u + 6u + 1u) % 16u), "and rejoins in phase (got %d)", sl[1]);
+    {                                    /* (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents") pressed early in
+                                          * a step: from that step, at once; tapped (let go before its first repeat):
+                                          * heard all the same, then the sequencer back in phase */
+        brk_status_t st;
+        uint32_t L = brk_step_len_samples();
+        fresh(1);
+        brk_play(1);
+        render(buf, L * 3u + L / 5u, 0, 0, 0);
+        brk_pad(PAD_ROLL16, 1);
+        render(buf, 64u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_slice == 3, "ROLL pressed early in step 3 rolls step 3 at once (slice %d)", st.roll_slice);
+        render(buf, L * 3u, &seen, sl, 16);
+        ok = 1;
+        for (i = 0; i < seen; i++)
+            if (sl[i] != 3)
+                ok = 0;
+        CHECK(ok && seen >= 2, "and holds it on the grid (%d steps)", seen);
+        brk_pad(PAD_ROLL16, 0);
+        fresh(1);
+        brk_play(1);
+        render(buf, L * 3u + L * 3u / 4u, 0, 0, 0);
+        brk_pad(PAD_ROLL16, 1);
+        render(buf, L / 8u, 0, 0, 0);
+        brk_pad(PAD_ROLL16, 0);          /* a tap, let go before step 4 */
+        render(buf, L / 8u + L / 4u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_slice == 4, "a tapped ROLL still rolls step 4 (slice %d)", st.roll_slice);
+        render(buf, L * 4u, &seen, sl, 16);
+        CHECK(seen >= 3 && sl[seen - 1] == (int32_t)((sl[seen - 2] + 1) % 16), "then the sequencer back (%d %d)",
+              seen >= 2 ? sl[seen - 2] : -1, sl[seen - 1]);
+    }
     /* a tape stop is silent after a beat */
     fresh(1);
     brk_play(1);
@@ -545,9 +577,9 @@ static void test_pad_settings(void)
     ps.roll_decay = 0.5f;
     brk_padset(&ps);
     brk_play(1);
-    render(buf, s * 2u + 10u, 0, 0, 0);
+    render(buf, s * 2u + s * 3u / 4u, 0, 0, 0);
     brk_pad(PAD_ROLL16, 1);
-    render(buf, s, 0, 0, 0);             /* to the roll's first hit */
+    render(buf, s / 4u + 10u, 0, 0, 0);             /* to the roll's first hit */
     for (i = 0; i < 4u; i++)
         pk[i] = render(buf, s * 2u, 0, 0, 0);
     brk_pad(PAD_ROLL16, 0);
@@ -562,9 +594,9 @@ static void test_pad_settings(void)
         ps.roll_level = 25u;
         brk_padset(&ps);
         brk_play(1);
-        render(buf, s * 2u + 10u, 0, 0, 0);
+        render(buf, s * 2u + s * 3u / 4u, 0, 0, 0);
         brk_pad(PAD_ROLL16, 1);
-        render(buf, s, 0, 0, 0);
+        render(buf, s / 4u + 10u, 0, 0, 0);
         for (i = 0; i < 2u; i++)
             g[i] = render(buf, s * 2u, 0, 0, 0);
         brk_pad(PAD_ROLL16, 0);
@@ -574,9 +606,9 @@ static void test_pad_settings(void)
         ps.roll_decay = -0.5f;
         brk_padset(&ps);
         brk_play(1);
-        render(buf, s * 2u + 10u, 0, 0, 0);
+        render(buf, s * 2u + s * 3u / 4u, 0, 0, 0);
         brk_pad(PAD_ROLL16, 1);
-        render(buf, s, 0, 0, 0);
+        render(buf, s / 4u + 10u, 0, 0, 0);
         for (i = 0; i < 4u; i++)
             g[i] = render(buf, s * 2u, 0, 0, 0);
         brk_pad(PAD_ROLL16, 0);

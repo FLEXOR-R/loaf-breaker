@@ -89,6 +89,9 @@ static int32_t roll_slice = -1;
 static uint8_t roll_arm;                 /* a roll pressed while playing starts at the next step (quantised) */
 static int32_t roll_pad = -1;            /* the roll pad whose rate rolls (the last pressed) */
 static uint32_t roll_n;                  /* repeats since the roll began */
+static uint8_t roll_tap;                 /* (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents") the roll pads
+                                          * let go before its first repeat: it plays its tap's worth all the same */
+static float roll_age, roll_tap_len;     /* samples since it began; a tap's length (a break's step, or one repeat) */
 static float roll_gain = 1.0f;           /* this repeat's level (the decay) */
 static float gate_pos;                   /* samples into the gate's cycle */
 static float rat_len, rat_left;
@@ -541,6 +544,9 @@ static int suppressed(void)              /* pads that own the voice: the sequenc
     uint32_t fz = frz_set ? 1u << PAD_FREEZE : 0u;
     if (roll_arm)
         return (pads_now & (fz | ts)) != 0u;
+    if (roll_tap && roll_slice >= 0)     /* (a tap's roll: until its last repeat; its next one past the tap's length,
+                                          * one played: done there, the sequencer back) */
+        return !roll_n || roll_age + roll_left < roll_tap_len - 1.0f;
     return (pads_now & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32 | fz | ts)) != 0u;
 }
 static void freeze_voice(const brk_break_t *b, voice_t *c)   /* (part of) the slice c plays, looping */
@@ -561,6 +567,7 @@ static void roll_begin(const brk_break_t *b)   /* the roll repeats the slice sou
     roll_slice = c->slice;
     roll_pos = c->dir > 0.0f ? (float)b->slice[c->slice] : (float)b->slice[c->slice + 1] - 1.0f;
     roll_left = roll_len;                /* this hit has just started: the next one a roll's length on */
+    roll_age = 0.0f;
     roll_n = 0u;
     roll_gain = (float)(p_ps.roll_level ? p_ps.roll_level : 100u) * 0.01f;   /* the repeats begin at the level */
     if (roll_gain > 1.0f)
@@ -1063,17 +1070,40 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
                 roll_pad = (int32_t)k;
     if (rolls) {
         roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
+        roll_tap = 0u;
         if (roll_slice < 0 && !roll_arm) {
-            if (p_playing)
-                roll_arm = 1u;           /* on the grid: from the next step */
-            else if (c->active) {        /* free play: from the slice's start, now */
+            if (p_playing) {             /* on the grid: from the next step; pressed in the first half of the break's
+                                          * step (3 Dec 2026, FLEXOR: "incohérents": up to a whole step's wait, two of
+                                          * the tempo's at half time), from this one, its repeats where the grid has them */
+                uint32_t q = steps_total - 1u - pat_org;
+                float sw = brk_clampf(p_swing, 0.5f, 0.75f);
+                float lc = 2.0f * sl * ((q & 1u) ? 1.0f - sw : sw);   /* (this 16th of the tempo, swung) */
+                float el = lc - to_next + (p_bhalf && (q & 1u) ? 2.0f * sl * sw : 0.0f);
+                float stl = p_bhalf ? 2.0f * sl : lc;
+                roll_tap_len = stl;
+                if (steps_total && step_in_len && el >= 0.0f && el <= 0.5f * stl && c->active && c->slice >= 0 &&
+                    K0->slice < 0) {
+                    roll_begin(b);
+                    roll_age = el;
+                    roll_left = roll_len - el;
+                    while (roll_left <= 0.0f) {   /* (the repeats it would have had: past) */
+                        roll_left += roll_len;
+                        roll_n++;
+                    }
+                } else
+                    roll_arm = 1u;
+            } else if (c->active) {      /* free play: from the slice's start, now */
                 roll_begin(b);
                 roll_left = 0.0f;
+                roll_tap_len = sl;
             }
         }
+    } else if ((roll_arm || (roll_slice >= 0 && !roll_n)) && p_playing) {
+        roll_tap = 1u;                   /* (let go before its first repeat: a tap, heard all the same) */
     } else {
         roll_slice = -1;
         roll_arm = 0u;
+        roll_tap = 0u;
     }
     if (on & 1u << PAD_REVERSE && c->active) {   /* reverse flips the voice playing now */
         c->dir = -1.0f;
@@ -1230,7 +1260,7 @@ void brk_render(float *out, uint32_t n)
     if (was_playing && !playing) {       /* stopped: the break fades out (2 ms), but a key held loops on */
         uint32_t k, j;
         roll_slice = -1;
-        roll_arm = 0u;
+        roll_arm = roll_tap = 0u;
         rat_count = 0u;
         sr_slice = -1;
         bc_tape = 1.0f;
@@ -1388,7 +1418,11 @@ void brk_render(float *out, uint32_t n)
         }
         if (roll_slice >= 0) {           /* the roll: the captured spot again, every roll_len */
             roll_left -= 1.0f;
-            if (roll_left <= 0.0f) {
+            roll_age += 1.0f;
+            if (roll_left <= 0.0f && roll_tap && roll_n && roll_age >= roll_tap_len - 1.0f) {
+                roll_slice = -1;         /* (a tap's roll: done, the sequencer back from this step) */
+                roll_tap = 0u;
+            } else if (roll_left <= 0.0f) {
                 roll_left += roll_len;
                 float dc = brk_clampf(p_ps.roll_decay, -0.9f, 0.9f);
                 roll_n++;                /* each repeat at the level, then quieter (the decay) or louder (a swell) */
@@ -1530,7 +1564,7 @@ BRK_COLD void brk_init(void)
     to_next = 0.0f;
     tape = gate_amp = 1.0f;
     roll_slice = -1;
-    roll_arm = 0u;
+    roll_arm = roll_tap = 0u;
     roll_pad = -1;
     roll_n = 0u;
     roll_gain = 1.0f;

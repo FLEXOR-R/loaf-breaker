@@ -604,7 +604,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 
 | Pad | Does | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
-| R8 · R16 · R32 | Roll from the next 16th | RATE (3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, then the triplets) | BRK FLT (HOME's break filter: roll and filter at once; what the roll takes, BREAK, KICK or BOTH, is MIX › ROUTING K4 ROLL) | DRUM FLT (HOME's drums' filter) | DECAY: DOWN (each repeat quieter) or UP (a swell up to full) |
+| R8 · R16 · R32 | Roll on the grid: pressed in the first half of a step, from that step at once; later, from the next. A quick tap still plays its roll (a step's worth, at least one repeat) | RATE (3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, then the triplets) | BRK FLT (HOME's break filter: roll and filter at once; what the roll takes, BREAK, KICK or BOTH, is MIX › ROUTING K4 ROLL) | DRUM FLT (HOME's drums' filter) | DECAY: DOWN (each repeat quieter) or UP (a swell up to full) |
 | REV | Reverse | Speed | | | LATCH: ON, a press turns it on and the next off |
 | FRZ | FREEZE: the slice playing loops while held | LENGTH: the slice, 1/2, 1/4, 1/8 | PITCH (±12 semitones) | | LATCH: ON, a press turns it on and the next off |
 | HLF | Half speed | Speed | MASTER TEMPO: the pitch kept (ON) or dropped | LATCH: ON, a press turns it on and the next off | |

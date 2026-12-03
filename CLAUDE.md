@@ -591,6 +591,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   in app.c goes through lbs_* (st_size / st_load are fm1-base's names on the device). No mark (a save before 0.9.113): read
   as before. The VST's fm1sync copies settings and OBJ_KLAB whole: their marks travel together. Probes alien lgrp ltok;
   the host's `alien_settings`; scenario alien.
+- The rolls' presses (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents"): a roll pressed playing waited for the
+  next step (`roll_arm`; up to a whole step, two of the tempo's 16ths at BREAK TIME HALF) and one let go before it came
+  never sounded. dsp brk.c pads_changed: pressed in the first half of the break's step (`el` from to_next and the swing,
+  the odd 16th's own at half time), roll_begin at once, its repeats on the grid (roll_left = roll_len - el, the past ones
+  counted); later, armed as before. `roll_tap`: let go before its first repeat, it plays on until a repeat past
+  `roll_tap_len` (the break's step) with one played, suppressed() quiet meanwhile, the sequencer back on its step;
+  `roll_age`. Engine tests (early, late, a tap; the decay / level tests press late in the step).
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with
