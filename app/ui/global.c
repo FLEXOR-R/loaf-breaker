@@ -1645,7 +1645,7 @@ static void draw_chaos(void)
     const brk_break_t *b = brk_get_break();
     static const char *const N[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
     uint32_t i, n;
-    char t[16];
+    char t[40];                          /* (3 Dec 2026: 16 overflowed, "PRESETS: BREAKCORE", found by ASan) */
     int on = (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]) && !chaos_off;
     if (ui.chpg == 3u) {
         draw_poly();

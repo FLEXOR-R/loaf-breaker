@@ -372,7 +372,8 @@ static uint32_t step_tgt(void)           /* (the step K2 / K3 edit: a held key's
 static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a slice; key the white key, -1 none) */
 {
     uint32_t n = pat_len(), k = rec_step % n;
-    char t[8];
+    char t[16];                          /* (3 Dec 2026, FLEXOR: "la touche 10 fait planter la machine dans l'onglet
+                                          * STEP": t[8] took "SLICE 9" and its end, "SLICE 10" ran past it on the stack) */
     undo_mark(UNDO_STEP);
     step_hk = (int8_t)key;
     step_hs = (uint8_t)k;
