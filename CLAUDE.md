@@ -558,7 +558,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   DR_COL, L green, FX violet. set2.pbp[64] (1 + the BRK SEQ code, 0 none) each pattern's own: app.c `pl_assign` as one is
   picked (poly_preset_turn, poly_frame, MIX's COPY, drop_ppick_in), main.c `pbp_poll` each frame puts a pattern's back as
   it comes in (none: the one playing stays), `pbp_drop`: a pick for the drop goes on the pattern the drop brings; SEL +
-  SEQ copies it (seq.c clip_pbp). GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone). Probes pbp plkon kbar0; scenario seqbsq;
+  SEQ copies it (seq.c clip_pbp). GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone). BEGINNER (FLEXOR: "le séquenceur de break n'est pas dans le mode
+  débutant ... il n'a pas a y être"): no KICK+BRK nor BRK SEQ tab (seq.c `pat_tab_ok`, draw_tabs six), the first tab P1
+  alone. FULL's rules across the steps only (FLEXOR: "être de la taille des 16 steps du séquenceur suffit"). SETUP's K3
+  MODE lit (FLEXOR: "insister visuellement sur l'endroit dans GLO où changer de mode de complexité (surligner)"): its
+  line on C_HI (global.c), its foot card framed (main.c draw_foot, fc_ctx 3). Probes pbp plkon kbar0; scenario seqbsq;
   brkview rewritten (FULL, GROOVE); the HOME and SEQ counts in poly reclayer dropppat domains seqfollow chaos chskey
   backup chaosplus stepbrk brkcore recounted. The VST: the PATTERN tabs KICK+BRK and BRK SEQ are no sequencer grid
   (SeqPanel) there, to see to when the VST follows.

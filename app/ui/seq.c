@@ -179,9 +179,17 @@ static void pat_tab_go(uint32_t v)
     else
         seq_view_set(1u);
 }
+static int pat_tab_ok(uint32_t v) { return !set.novice || (v != 4u && v != 5u); }   /* (3 Dec 2026, FLEXOR: "le séquenceur
+                                          * de break ... n'a pas à y être" in BEGINNER: no KICK+BRK, no BRK SEQ) */
 static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
 {
-    pat_tab_go((pat_tab_pos() + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS);
+    uint32_t p = pat_tab_pos(), k;
+    for (k = 0; k < PAT_TABS; k++) {
+        p = (p + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS;
+        if (pat_tab_ok(p))
+            break;
+    }
+    pat_tab_go(p);
 }
 static void seq_value(int i, char *t);
 enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
@@ -1149,8 +1157,9 @@ static void seq_picture(const brk_status_t *st, int32_t top)
         if (!brk && r + 1u < n && row[r + 1u] >= SL_KICK && sl_drum(row[r + 1u]) != sl_drum(sl) && pitch - ch >= 2) {
             /* (3 Dec 2026, FLEXOR: "délimiter les drums entre elles (une barre horizontale de deux lignes de pixels, la
              * ligne du haut avec la couleur du drum du haut, et la ligne du bas avec la couleur du drum du bas") */
-            cv_rect(0, y + ch, 240, 1, DR_COL[sl_drum(sl) % 4u]);
-            cv_rect(0, y + ch + 1, 240, 1, DR_COL[sl_drum(row[r + 1u]) % 4u]);
+            cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, DR_COL[sl_drum(sl) % 4u]);   /* (FLEXOR: "être de la taille des 16
+                                          * steps du séquenceur suffit") */
+            cv_rect(SQ_X, y + ch + 1, 240 - SQ_X - 2, 1, DR_COL[sl_drum(row[r + 1u]) % 4u]);
         } else if (picked && !brk && pitch - ch >= 2)   /* the lane the keys edit: a line under it */
             cv_rect(SQ_X, y + ch, 240 - SQ_X - 2, 1, C_WHITE);
     }

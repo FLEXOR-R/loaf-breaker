@@ -671,8 +671,8 @@ into another group. A new group starts with 16 empty patterns.
 BP1; a preset by its name, P1+AMEN). **SELECT** picks the tab: **BAR** (one bar of everything, large, the break's half
 on top), **LANE** (one drum's four bars and its steps' settings), **FULL** (every bar of the drums, in their colours: the
 kick red, the snare amber, the hat cyan, the clap violet, two lines between two drums, the upper one's colour and the
-lower one's), **STEP** (the break step by step), **KICK+BRK** (the kick's lane over BRK SEQ's, below), **BRK SEQ** (the
-break's own sequencer, below) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
+lower one's, across the steps), **STEP** (the break step by step), **KICK+BRK** (the kick's lane over BRK SEQ's, below), **BRK SEQ** (the
+break's own sequencer, below; KICK+BRK and BRK SEQ are EXPERT's) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
 on the tab (FULL: every bar of the kick, the snare, the hat and the clap, top to bottom and round). **SEQ again** goes
 back to HOME.
 
@@ -915,8 +915,8 @@ card flashing on each), then CLOCK IN, CLOCK OUT, NOTES IN and USB / TRS in and 
 the CLOCK IN card also shows **SYNC**: how far the loop is from the clock, in ms (+ ahead): a few ms at most, and steady,
 over USB as over the TRS jack; more than 5 is drawn brighter.
 
-**SETUP**: K1 **SKIN**, K2 **KICK EQ** (EXPERT), K3 **MODE** (TUTORIAL, BEGINNER, EXPERT), K4 **AUTO SAVE**,
-**PRESETS** **2ND CORE**.
+**SETUP**: K1 **SKIN**, K2 **KICK EQ** (EXPERT), K3 **MODE** (TUTORIAL, BEGINNER, EXPERT: lit on the page, its card framed, to find it at once), K4
+**AUTO SAVE**, **PRESETS** **2ND CORE**.
 
 - **KICK EQ** OFF leaves every kick's EQ out (flat) without touching its settings, to hear the kicks without it; it is
   ON again at every start.

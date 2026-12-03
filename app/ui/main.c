@@ -2749,11 +2749,13 @@ static void draw_tabs(void)
             text_cat(pn, ">");
         text_cat(ps, pn + 1);
         pl_name(set2.pl_cur % PL_WHEEL, bp);
-        text_cat(pn, "+");
-        text_cat(pn, bp);
-        text_cat(ps, set2.pl_cur % PL_WHEEL < PL_PATS ? "+" : "+PRE");   /* (no room: a preset's name left out) */
-        if (set2.pl_cur % PL_WHEEL < PL_PATS)
-            text_cat(ps, bp);
+        if (!set.novice) {               /* (BEGINNER: no BRK SEQ, the pattern alone) */
+            text_cat(pn, "+");
+            text_cat(pn, bp);
+            text_cat(ps, set2.pl_cur % PL_WHEEL < PL_PATS ? "+" : "+PRE");   /* (no room: a preset's name left out) */
+            if (set2.pl_cur % PL_WHEEL < PL_PATS)
+                text_cat(ps, bp);
+        }
         {
             const char *nm[8], *lg[8];
             nm[0] = ps;
@@ -2780,7 +2782,12 @@ static void draw_tabs(void)
                         nm[0] = pn;
                 }
             }
-            tabs_row(x, nm, lg, 8u, (int32_t)pat_tab_pos() + 1);
+            if (set.novice) {            /* (BEGINNER: P1 BAR LANE FULL STEP GROOVE) */
+                nm[5] = nm[7];
+                lg[5] = lg[7];
+                tabs_row(x, nm, lg, 6u, (int32_t)pat_tab_pos() + 1 - (pat_tab_pos() >= 6u ? 2 : 0));
+            } else
+                tabs_row(x, nm, lg, 8u, (int32_t)pat_tab_pos() + 1);
         }
     } else if (ui.page == PG_FX && !IS_KFX()) {
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
@@ -3180,6 +3187,8 @@ static void draw_foot(const brk_status_t *st)
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
                            (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i != 2u) ||
                            (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
+        if (!fc_ctx && ui.page == PG_GLOBAL && ui.gpage == 2u && i == 2u && !ui.sel_foot)
+            fc_ctx = 3u;                 /* (3 Dec 2026, FLEXOR: SETUP's K3 MODE stands out, framed in the bright colour) */
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
             int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) :
                          ui.shown < 100 ? pad_sk(foot_pad(), i) : -1;

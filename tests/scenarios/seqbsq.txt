@@ -103,3 +103,28 @@ wait 300
 expect page 13
 expect chpg 0
 shot home_tabs.png
+# BEGINNER (FLEXOR: "le séquenceur de break ... n'a pas à y être"): no KICK+BRK, no BRK SEQ; SETUP's K3 MODE lit
+tap GLO
+wait 300
+turn SELECT 1 10
+wait 300
+expect gpage 2
+turn K3 -1 10
+wait 300
+shot setup_mode.png
+tap SEQ
+wait 300
+expect page 6
+turn SELECT -1 10
+wait 300
+turn SELECT 1 10
+wait 300
+expect seqv 3
+turn SELECT 1 10
+wait 300
+expect page 3
+turn SELECT -1 10
+wait 300
+expect page 6
+expect seqv 3
+shot seq_beginner.png

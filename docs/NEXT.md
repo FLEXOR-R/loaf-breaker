@@ -11,3 +11,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **Each pattern its own break pattern**: pick a BRK SEQ pattern (or preset) on a pattern and it comes back with that
   pattern (PRESETS, a track, a drop). SEL + SEQ's copy takes it along.
 - **GROOVE**: K1 SWING, K2 FOLLOW (BREAK ROWS gone with FULL's break rows).
+- **SYSTEM › SETUP**: K3 MODE (BEGINNER / EXPERT) lit, its card framed, so it is found at once. BEGINNER's SEQ has no
+  KICK+BRK nor BRK SEQ tab.
