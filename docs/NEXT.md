@@ -8,3 +8,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   stays the page's.
 - **K3 stays HOME's drum filter while a black key is held, wherever the key has room**: HLF's LATCH, KIL's LINK TO,
   SPL's BAR OF B and PEQ's PRE HIGH moved to K4.
+- **CLOCK IN FOLLOW X2 and FOLLOW /2** (SYSTEM › MIDI K1): an outside clock at 85 BPM, LOAF BREAKER at 170 and held to
+  its beats (or a clock at 172, LOAF BREAKER at 86). CLOCK OUT sends LOAF BREAKER's own tempo.

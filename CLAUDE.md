@@ -593,6 +593,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   uneven ticks); the 250 ms gap between the ticks' stamps (a main loop held while the clock ran restarted it all);
   the loop adopted at play_pos + its 16th's phase. SYSTEM › MIDI's CLOCK IN card SYNC +n MS (brk_sync_err). Untested
   on a USB clock by Claude (the host's stamps are real time): FLEXOR's FM-1 on USB, then the player's word.
+- CLOCK IN X2 and /2 (3 Dec 2026, issue #7, a player: "an ext master running at 85 bpm ... while loaf runs double time";
+  FLEXOR: "ok go pour le X2 et /2"): SYSTEM › MIDI K1 OFF / FOLLOW / FOLLOW X2 / FOLLOW /2, set.clk_in 0..3 (an older
+  firmware follows 2 and 3 as FOLLOW); app.c `clk_mul` (the fitted tempo, or the VST's lb_hbpm, times 2 or 0.5: ext.bpm is
+  the FM-1's tempo) and `clk_tp` (ticks a 16th: 6, X2 3, /2 12; the sync each 8th of the FM-1's, ext.n % 2tp; ext.n from
+  play_pos x tp); a ratio turned: ext.run and the fit afresh. CLOCK OUT the FM-1's tempo. global.c CLK_IN_NAME. Probe
+  clkin; scenario clockx2 (the simulator's frames give a steady offset growing with the ticks' rate, X1 the same at the
+  same rate; a wrong ratio is never steady, so it holds clkerr between -0.2 and 1.2 16ths).
 - Another firmware's saves (3 Dec 2026, issue #6, FLEXOR: "oui pour la protection des sauvegardes"; the player's kicks,
   claps and hats silent, no wave, after trying CHOPPAH: its settings share LOAF BREAKER's magic CHP7 and places): a
   mark, set2.ltok[2] ([0] 0x10..0xFF, never CHOPPAH's bta_on 0 / 1), made once at a SAVE (store_all) and copied into

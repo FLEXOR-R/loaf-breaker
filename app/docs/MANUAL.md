@@ -886,11 +886,13 @@ catches the VERB throws and KILL BREAK's BAR END (§3, §4). The kick has two FX
 **GLO** opens SYSTEM; **SELECT** (or ALGORITHM) goes through its parts: MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET,
 LIGHTS, RESET. **GLO** again goes back to HOME (GLO also confirms a RESET and quits the TUTORIAL).
 
-**MIDI**: K1 **CLOCK IN**, K2 **CLOCK OUT**, K3 **METER** (EXPERT), K4 **BPM FINE TUNE** (BPM FINE on the foot):
+**MIDI**: K1 **CLOCK IN** (OFF, FOLLOW, **FOLLOW X2**, **FOLLOW /2**), K2 **CLOCK OUT**, K3 **METER** (EXPERT), K4 **BPM FINE TUNE** (BPM FINE on the foot):
 0.1 BPM a click (172.3, not 172), 40–300 BPM. **PRESETS** is NOTES IN: ALL, DRUMS (the drums alone), OFF. **Any white
 key is a tap** here: from the second tap the tempo follows (the mean of the last four gaps, to 0.1 BPM); 2 s without a
 tap starts a new count. The keys light on the beat. While CLOCK IN follows an outside clock, the clock has the tempo:
-EXT CLOCK, and the loop is held to its beats. Best started from the app or DAW (its MIDI Start: the FM-1 starts on its
+EXT CLOCK, and the loop is held to its beats. **FOLLOW X2** plays twice the clock's tempo (a clock at 85 BPM, the
+FM-1 at 170), still held to its beats; **FOLLOW /2** half of it (a clock at 172, the FM-1 at 86). CLOCK OUT sends the
+FM-1's own tempo. Best started from the app or DAW (its MIDI Start: the FM-1 starts on its
 first beat). Started with the FM-1's own PLAY while the clock runs, it starts on the next tick and keeps to the clock
 from there (its first beat where you pressed); turned on, or plugged in, while the FM-1 plays, it keeps to the clock from
 where the loop is. The page shows the tempo large with a metronome beating it (its pendulum at an end on each beat, the bar's

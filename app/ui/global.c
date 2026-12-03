@@ -82,6 +82,7 @@ static void cpu2_turn(int32_t d)
     app_say("2ND CORE", set2.cpu1 ? "OFF: ONE CORE" : CPU2_ON && plat_cpu2_on() ? "ON: 2 CORES" : "ON AT THE NEXT POWER-ON");
     ui.redraw |= RG_BLOCKS;
 }
+static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW /2"};   /* (issue #7: app.c clk_mul) */
 static void global_value(int i, char *t)
 {
     t[0] = 0;
@@ -147,7 +148,7 @@ static void global_value(int i, char *t)
             tenths_text(set.tempo_x10, t);
         return;
     }
-    text_cat(t, i == 0 ? (set.clk_in ? "FOLLOW" : "OFF") : i == 1 ? (set.clk_out ? "ON" : "OFF")
+    text_cat(t, i == 0 ? CLK_IN_NAME[set.clk_in & 3u] : i == 1 ? (set.clk_out ? "ON" : "OFF")
                 : i == 2 && !set.novice ? (ui.meter_on ? "ON" : "OFF")
                 : "");                   /* (LOAF BREAKER: K3 the METER, EXPERT only; K4 BREAK TIME 0.256-0.9.1: HOME's
                                           * SETTINGS now) */
@@ -322,7 +323,12 @@ static void global_turn(int i, int32_t d)
         return;
     }
     if (i == 0) {
-        set.clk_in = d > 0;
+        uint32_t was = set.clk_in & 3u;
+        set.clk_in = (uint8_t)clamp((int32_t)was + (d > 0 ? 1 : -1), 0, 3);   /* (OFF, FOLLOW, FOLLOW X2, FOLLOW /2) */
+        if (set.clk_in != was && set.clk_in) {   /* (another ratio: its ticks counted afresh, the tempo fitted again) */
+            ext.run = 0u;
+            ext.bpm = ext.used = 0.0f;
+        }
         if (!set.clk_in) {               /* the tempo is the knob's again */
             ext.i = ext.n = 0u;
             ext.run = 0u;
@@ -731,7 +737,7 @@ static void draw_global(const brk_status_t *st)
     else {
         tenths_text((int32_t)(ext.bpm * 10.0f + 0.5f), v);
         text_cat(t, v);
-        text_cat(t, " BPM ");
+        text_cat(t, set.clk_in == 2u ? " BPM X2 " : set.clk_in == 3u ? " BPM /2 " : " BPM ");   /* (the FM-1's tempo) */
         text_cat(t, PORT_NAME[ext.port % NPORTS]);
         text_cat(t, ext.run ? "  RUNNING" : "  STOPPED");
     }

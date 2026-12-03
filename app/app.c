@@ -64,7 +64,8 @@ typedef struct {
     brk_gen_t gen;
     brk_fx_t fx;
     uint8_t brk;                         /* the break: 0 the synthesised one, 1.. the bank's slots */
-    uint8_t clk_in;                      /* MIDI clock in: 0 off, 1 follow (the tempo, start / stop) */
+    uint8_t clk_in;                      /* MIDI clock in: 0 off, 1 follow (the tempo, start / stop); 2 FOLLOW X2, 3
+                                          * FOLLOW /2 (3 Dec 2026, issue #7: clk_mul; an older firmware follows them as 1) */
     uint8_t clk_out;                     /* MIDI clock out: 0 off, 1 on (24 a beat while playing, start / stop) */
     uint8_t ble_off;                     /* Bluetooth MIDI: 0 on (the default), 1 off */
     uint8_t midi_to;                     /* where MIDI goes: 0 USB and Bluetooth, 1 USB, 2 Bluetooth */
@@ -3498,6 +3499,11 @@ static struct {
  * moves. LOAF BREAKER: the ring holds where each tick landed (plat_midi_in_t24, fm1.toml midi_stamp: 24 MHz, within
  * 0.05 ms of its landing), the line through them steadier still. Returns 0 until there are two beats' worth; *at: the
  * newest tick as the line has it (ms, from t24, the newest's own stamp) */
+/* (3 Dec 2026, issue #7, FLEXOR: "ok go pour le X2 et /2"): CLOCK IN FOLLOW X2 (an outside clock at 85, the FM-1 at
+ * 170) and FOLLOW /2: the tempo the clock's times clk_mul(), and clk_tp() of its ticks a 16th (24 a beat: 6, X2 3, /2
+ * 12): the loop held to its beats as ever, twice or half as many 16ths a beat */
+static float clk_mul(void) { return set.clk_in == 2u ? 2.0f : set.clk_in == 3u ? 0.5f : 1.0f; }
+static uint32_t clk_tp(void) { return set.clk_in == 2u ? 3u : set.clk_in == 3u ? 12u : 6u; }
 static int ext_fit(uint32_t t24, float *bpm, float *at)
 {
     uint32_t m = ext.i < EXT_FIT ? ext.i : EXT_FIT, k;
@@ -3561,13 +3567,14 @@ void app_loop(void)
     uint32_t pkt;
     int port;
 #if LB_BIG
-    if (set.clk_in && lb_hbpm >= 40.0f && lb_hbpm <= 300.0f) {   /* the host's tempo, as it is */
-        float d = lb_hbpm - ext.used;
+    if (set.clk_in && lb_hbpm * clk_mul() >= 40.0f && lb_hbpm * clk_mul() <= 300.0f) {   /* the host's tempo, as it
+                                          * is (X2, /2: times clk_mul) */
+        float hb = lb_hbpm * clk_mul(), d = hb - ext.used;
         if (d > 0.0005f || d < -0.0005f) {
-            ext.bpm = ext.used = lb_hbpm;
-            brk_tempo(lb_hbpm);
-            brk_fx_tempo(lb_hbpm);
-            set.tempo_x10 = (uint16_t)(lb_hbpm * 10.0f + 0.5f);
+            ext.bpm = ext.used = hb;
+            brk_tempo(hb);
+            brk_fx_tempo(hb);
+            set.tempo_x10 = (uint16_t)(hb * 10.0f + 0.5f);
         }
     }
 #endif
@@ -3603,7 +3610,7 @@ void app_loop(void)
             float bpm, at = 0.0f;
 #if LB_BIG
             uint64_t tf = lb_tk_r != lb_tk_w ? lb_tk_ring[lb_tk_r++ % 64u] : lb_frames;   /* (the frame it came in at) */
-            int hb = lb_hbpm >= 40.0f && lb_hbpm <= 300.0f;
+            int hb = lb_hbpm * clk_mul() >= 40.0f && lb_hbpm * clk_mul() <= 300.0f;
             if (hb) {                    /* (the tempo is the host's, set above: no fit) */
                 if (ext.i && tf - tk_last_fr > (uint64_t)(BRK_SR / 4)) {   /* (a gap of a quarter second, in samples) */
                     ext.i = 0u;
@@ -3628,7 +3635,8 @@ void app_loop(void)
             ext.i++;
             ext.last = t;
             ext.port = (uint8_t)port;
-            if (ext_fit(t24, &bpm, &at) && bpm >= 40.0f && bpm <= 300.0f) {
+            if (ext_fit(t24, &bpm, &at) && (bpm *= clk_mul()) >= 40.0f && bpm <= 300.0f) {   /* (X2, /2: the FM-1's
+                                          * tempo, not the clock's) */
                 float d = bpm - ext.bpm;     /* eased; a real change (over 2 BPM) followed at once */
                 ext.bpm = ext.bpm > 0.0f ? ext.bpm + d * (d > 2.0f || d < -2.0f ? 0.5f : 0.05f) : bpm;
                 d = ext.bpm - ext.used;
@@ -3658,15 +3666,15 @@ void app_loop(void)
                     muted = 0u;
                 } else if (bs.playing && bs.play_pos != 0xFFFFu) {   /* already playing (FOLLOW turned on, the cable
                                           * plugged in): the ticks from where the loop is, nothing restarted */
-                    ext.n = (uint32_t)bs.play_pos * 6u + (uint32_t)(bs.phase * 6.0f + 0.5f);   /* (3 Dec 2026:
+                    ext.n = (uint32_t)bs.play_pos * clk_tp() + (uint32_t)(bs.phase * (float)clk_tp() + 0.5f);   /* (3 Dec 2026:
                                           * where in its 16th, not its middle) */
                     ext.run = 1u;
                 }
             }
             if (ext.run) {               /* each 8th (3 Dec 2026, issue #6: each beat before; an 8th, not a 16th:
                                           * the swing moves the odd ones): where the outside clock is, for the render */
-                if (ext.n % 12u == 0u) {
-                    sync_n16 = ext.n / 6u;
+                if (ext.n % (2u * clk_tp()) == 0u) {   /* (an 8th of the FM-1's: 12 ticks, X2 6, /2 24) */
+                    sync_n16 = ext.n / clk_tp();
                     sync_t24 = t24 + (uint32_t)(int32_t)(at * 24000.0f);   /* (the 8th's time as the line through
                                           * the ticks has it, from where it landed: not when it was read) */
 #if LB_BIG
