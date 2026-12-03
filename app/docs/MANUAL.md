@@ -979,6 +979,10 @@ scrolls; each item says on the right what it puts back:
 - **WIPE MEMORY**: before installing another firmware. Every save LOAF BREAKER keeps in the FM-1's memory is erased,
   a sector at a time while the screen counts to 40, playing stopped first; then MEMORY WIPED, and nothing is saved
   again until the FM-1 restarts: install the other firmware next, and it finds that memory blank.
+  Coming back from CHOPPAH (LOAF BREAKER's family: the same places in memory), LOAF BREAKER knows its own saves: settings
+  another firmware wrote over them are not read, the FM-1 starts as new (ANOTHER FIRMWARE'S SAVE) and your next SAVE
+  makes them LOAF BREAKER's again. This works from a LOAF BREAKER save made with 0.9.113 or later; before, use
+  EVERYTHING.
 - **EVERYTHING** (last): RESET ALL, everything back to how it came (tempo, generator, FX chain, the drums, mixer, keys,
   slices, SYSTEM, the tracks and all 64 patterns; the first break), saved at once; the screen says so: LOBOTOMIZED,
   for 3 seconds.

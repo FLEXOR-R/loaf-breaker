@@ -580,6 +580,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   uneven ticks); the 250 ms gap between the ticks' stamps (a main loop held while the clock ran restarted it all);
   the loop adopted at play_pos + its 16th's phase. SYSTEM › MIDI's CLOCK IN card SYNC +n MS (brk_sync_err). Untested
   on a USB clock by Claude (the host's stamps are real time): FLEXOR's FM-1 on USB, then the player's word.
+- Another firmware's saves (3 Dec 2026, issue #6, FLEXOR: "oui pour la protection des sauvegardes"; the player's kicks,
+  claps and hats silent, no wave, after trying CHOPPAH: its settings share LOAF BREAKER's magic CHP7 and places): a
+  mark, set2.ltok[2] ([0] 0x10..0xFF, never CHOPPAH's bta_on 0 / 1), made once at a SAVE (store_all) and copied into
+  settings_t's unused bta_on and mel_vol; RESET ALL keeps it (set2_defaults). app_init: settings with SET_MAGIC but
+  another mark than OBJ_KLAB's set2 has -> `st_alien`: the magic cleared (a new FM-1's start), every object read through
+  app.c `lbs_size` / `lbs_load` refused this session (not OBJ_PANEL, OBJ_BLE: the drum samples), the store untouched
+  until a SAVE; set2.lgrp the groups still another's (0x0F), cleared as each group is saved (grp_save, park_save: then
+  klab_save at once). The screen says ANOTHER FIRMWARE'S SAVE / NOT READ: A FRESH START. Every new read of a store object
+  in app.c goes through lbs_* (st_size / st_load are fm1-base's names on the device). No mark (a save before 0.9.113): read
+  as before. The VST's fm1sync copies settings and OBJ_KLAB whole: their marks travel together. Probes alien lgrp ltok;
+  the host's `alien_settings`; scenario alien.
 - SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
   SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
   recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with

@@ -546,12 +546,34 @@ typedef struct {
     kick_wr_t kwr[20];                   /* (2 Dec 2026, FLEXOR) each kick memory's WRECK (KICK 1-20; kick.h kick_wr_t,
                                           * type 0 off) */
     kick_ps_t kps[20];                   /* (2 Dec 2026, FLEXOR: "let's go pour les 4") each kick memory's POST EQ, MB
-                                          * DRIVE, HARMONICS, DRIVE ENV, the KICK EQ shelves' Q (kick.h kick_ps_t, all 0 off).
-                                          * set2's last field: a new one is appended after it (klab + set2 3,552 of 3,840 B) */
+                                          * DRIVE, HARMONICS, DRIVE ENV, the KICK EQ shelves' Q (kick.h kick_ps_t, all 0 off) */
+    uint8_t ltok[2];                     /* (3 Dec 2026, issue #6: CHOPPAH shares the settings' magic and places) LOAF
+                                          * BREAKER's own mark, also in settings_t's bta_on and mel_vol (unused), written
+                                          * at a SAVE: the settings read with another mark are another firmware's (st_alien).
+                                          * 0 none yet (older saves); [0] 0x10..0xFF, never CHOPPAH's bta_on 0 / 1 */
+    uint8_t lgrp;                        /* (3 Dec 2026) the groups whose objects may be another firmware's (bits 0-3): not
+                                          * read until LOAF BREAKER saves them. set2's last field: a new one is appended
+                                          * after it */
 } set2_t;
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
 static set2_t set2;
+/* (3 Dec 2026, issue #6) CHOPPAH and LOAF BREAKER, one family, share the settings' magic ("CHP7") and the store's places:
+ * after CHOPPAH, its saves read as LOAF BREAKER's left the kicks and drums silent. The settings and set2 carry LOAF
+ * BREAKER's mark (set2.ltok); settings read with another are another firmware's: st_alien, nothing of the store read
+ * this session (a new FM-1's start; the panel and the drum samples kept), the store itself untouched until a SAVE.
+ * Every read of the app's objects goes through lbs_size / lbs_load */
+static uint8_t st_alien;
+static int st_skip(uint32_t obj)
+{
+    if (obj == OBJ_PANEL || obj == OBJ_BLE)
+        return 0;
+    if (st_alien)
+        return 1;
+    return obj >= OBJ_PG0 && obj < OBJ_SG0 + 4u && (set2.lgrp >> ((obj - OBJ_PG0) % 4u) & 1u);
+}
+static int lbs_size(uint32_t obj) { return st_skip(obj) ? -1 : plat_store_size(obj); }
+static int lbs_load(uint32_t obj, void *dst, uint32_t max) { return st_skip(obj) ? -1 : plat_store_load(obj, dst, max); }
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
 static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
 static uint8_t *snl_cur(void) { return snl_of(set.pslot[PV_SNARE]); }
@@ -604,7 +626,10 @@ static void pl_norm(void)
 }
 static void set2_defaults(void)
 {
+    uint8_t t0 = set2.ltok[0], t1 = set2.ltok[1];   /* (the mark kept: RESET ALL is still LOAF BREAKER's) */
     memset(&set2, 0, sizeof set2);
+    set2.ltok[0] = t0;
+    set2.ltok[1] = t1;
     set2.magic = S2_MAGIC;
     set2.bc[3] = BC_TAG | 2u;
     set2.plpk = 1u;                      /* (the presets' PICK: FOLLOW to start) */
@@ -735,7 +760,7 @@ static int kx2_size(void)
     int n = 0, z;
     uint32_t i;
     for (i = 0; i < sizeof KX2_OBJ / sizeof KX2_OBJ[0]; i++) {
-        z = plat_store_size(KX2_OBJ[i]);
+        z = lbs_size(KX2_OBJ[i]);
         if (z <= 0)
             break;
         n += z;
@@ -749,15 +774,15 @@ static int kx2_load(uint32_t n)
     uint32_t o = 0, i;
     for (i = 0; o < n; i++, o += PLAT_STORE_MAX) {
         uint32_t m = n - o < PLAT_STORE_MAX ? n - o : PLAT_STORE_MAX;
-        if (plat_store_load(KX2_OBJ[i], (uint8_t *)&kx2 + o, m) != (int)m)
+        if (lbs_load(KX2_OBJ[i], (uint8_t *)&kx2 + o, m) != (int)m)
             return -1;
     }
     return (int)n;
 }
 #else
 #define kx2_save() plat_store_save(OBJ_KX2, &kx2, sizeof kx2)
-#define kx2_size() plat_store_size(OBJ_KX2)
-#define kx2_load(n) plat_store_load(OBJ_KX2, &kx2, (n))
+#define kx2_size() lbs_size(OBJ_KX2)
+#define kx2_load(n) lbs_load(OBJ_KX2, &kx2, (n))
 #endif
 static kick_x2_t *kx2_at(uint32_t k) { return &kx2.m[k % KICK_MEMS]; }
 static kick_px_t *kpx_at(uint32_t k) { return &kx2.px[k % KICK_MEMS]; }   /* (0.9.82: its PRE EQ, SUB SPLIT) */
@@ -1798,6 +1823,7 @@ static uint8_t grp_unsaved;              /* (the group in RAM came back from par
 static int grp_changed(void) { return grp_new || grp_unsaved || grp_hash() != grp_sum; }
 static uint8_t wiped;                    /* LOAF BREAKER (0.263): SYSTEM › RESET WIPE MEMORY done: nothing saved until a
                                           * restart (track.c wipe_step) */
+static int klab_save(void);
 static int grp_save(void)                /* the group in RAM to its objects: 1 done */
 {
     uint32_t g = set.pgrp % NGRP;
@@ -1810,6 +1836,11 @@ static int grp_save(void)                /* the group in RAM to its objects: 1 d
                                           * MELODY's notes, no more) */
              plat_store_save(OBJ_DX, &dx, sizeof dx) == 0;   /* (0.9.30: the drums' bars 3 and 4, every group's) */
     if (ok) {
+        if (set2.lgrp >> g & 1u) {       /* (3 Dec 2026: LOAF BREAKER's now, and set2 says so at once: a group saved
+                                          * on its own, leaving it stopped, read back after a power-off) */
+            set2.lgrp = (uint8_t)(set2.lgrp & ~(1u << g));
+            (void)klab_save();
+        }
         grp_sum = grp_hash();
         grp_new = 0u;
         grp_unsaved = 0u;
@@ -1828,6 +1859,10 @@ static int park_save(void)               /* (0.9.99) the parked group to its obj
         plat_store_save(OBJ_KG0 + g, park.kh, KH_SIZE) == 0 &&
         plat_store_save(OBJ_SG0 + g, park.sb, sizeof park.sb) == 0 && plat_store_save(OBJ_DX, &dx, sizeof dx) == 0) {
         park.on = 0u;
+        if (set2.lgrp >> g & 1u) {
+            set2.lgrp = (uint8_t)(set2.lgrp & ~(1u << g));
+            (void)klab_save();
+        }
         return 1;
     }
     return 0;
@@ -1850,8 +1885,8 @@ static const pat_t *grp_parked(uint32_t g)   /* (0.9.99: group g's patterns when
 }
 static int grp_has(uint32_t g)           /* the group's own objects there, whole */
 {
-    return plat_store_size(OBJ_PG0 + g) == (int)sizeof pats.p && plat_store_size(OBJ_KG0 + g) == (int)KH_SIZE &&
-           plat_store_size(OBJ_SG0 + g) == (int)sizeof steps.b;
+    return lbs_size(OBJ_PG0 + g) == (int)sizeof pats.p && lbs_size(OBJ_KG0 + g) == (int)KH_SIZE &&
+           lbs_size(OBJ_SG0 + g) == (int)sizeof steps.b;
 }
 static void grp_blank(void)              /* the group in RAM: 16 empty patterns (pat_defaults' own) */
 {
@@ -1871,9 +1906,9 @@ static void grp_blank(void)              /* the group in RAM: 16 empty patterns 
 static void grp_load(uint32_t g)         /* group g into RAM (none saved yet: empty) */
 {
     g %= NGRP;
-    if (!grp_has(g) || plat_store_load(OBJ_PG0 + g, pats.p, sizeof pats.p) != (int)sizeof pats.p ||
-        plat_store_load(OBJ_KG0 + g, pats.kn, KH_SIZE) != (int)KH_SIZE ||
-        plat_store_load(OBJ_SG0 + g, steps.b, sizeof steps.b) != (int)sizeof steps.b) {
+    if (!grp_has(g) || lbs_load(OBJ_PG0 + g, pats.p, sizeof pats.p) != (int)sizeof pats.p ||
+        lbs_load(OBJ_KG0 + g, pats.kn, KH_SIZE) != (int)KH_SIZE ||
+        lbs_load(OBJ_SG0 + g, steps.b, sizeof steps.b) != (int)sizeof steps.b) {
         grp_blank();
         memset(dx.b[g], 0, sizeof dx.b[g]);
     }
@@ -2050,6 +2085,13 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
         return 0;
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
+    if (set2.ltok[0] < 0x10u) {          /* (3 Dec 2026, issue #6: LOAF BREAKER's mark, made once, then the same) */
+        uint32_t r = (plat_ticks24() ^ plat_ms() * 2654435761u) >> 7;
+        set2.ltok[0] = (uint8_t)(0x10u + r % 0xF0u);
+        set2.ltok[1] = (uint8_t)(r >> 8);
+    }
+    set.bta_on = set2.ltok[0];
+    set.mel_vol = set2.ltok[1];
     return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
            (sw_put(), klab_save() == 0) &&
@@ -3124,6 +3166,8 @@ static int16_t rum_line[4096] PLAT_POOL;   /* LOAF BREAKER: the kick's RUMBLE, i
 void app_init(void)
 {
     int fresh = 0;                       /* (0.9.33: no settings saved: a new FM-1) */
+    st_alien = 0u;                       /* (3 Dec 2026: the simulator's reboot runs this again, statics kept) */
+    set2.ltok[0] = set2.ltok[1] = 0u;
     keq_flat = 0u;                       /* (0.9.57: the KICK EQ on at every start, FLEXOR) */
     kick_rumble_buf(rum_line, 4096u);
     brk_init();
@@ -3136,8 +3180,8 @@ void app_init(void)
     kit_scan();                          /* (0.9.45: the player's drum samples) */
     settings_defaults();                 /* (what a shorter, older save doesn't reach keeps these) */
     {
-        int sz = plat_store_size(OBJ_SETTINGS);
-        if (sz < (int)SET_SIZE_MIN || sz > (int)sizeof set || plat_store_load(OBJ_SETTINGS, &set, (uint32_t)sz) != sz)
+        int sz = lbs_size(OBJ_SETTINGS);
+        if (sz < (int)SET_SIZE_MIN || sz > (int)sizeof set || lbs_load(OBJ_SETTINGS, &set, (uint32_t)sz) != sz)
             set.magic = 0u;
         else if (sz <= (int)offsetof(settings_t, novice))
             set.novice = 0u;             /* (TEST: a save from before the MODE: its owner knows the way, EXPERT) */
@@ -3156,6 +3200,20 @@ void app_init(void)
                          /* (LOAF BREAKER: a save from before the TUTORIAL: an FM-1 in use, none started;
                                           * SETUP K1 starts it) */
     }
+    if (set.magic == SET_MAGIC) {        /* (3 Dec 2026, issue #6) LOAF BREAKER's mark in set2 (after the KICK LAB) and
+                                          * another in the settings: they are another firmware's (CHOPPAH's, its magic
+                                          * the same): none of the store read, a new FM-1's start */
+        int n = plat_store_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
+        uint32_t m = sizeof klab, at = m + (uint32_t)offsetof(set2_t, ltok);
+        uint32_t mg = S2_MAGIC;
+        if (n >= (int)(at + 2u) && !memcmp(lb_bu_buf + m, &mg, 4u) && lb_bu_buf[at] >= 0x10u &&
+            (set.bta_on != lb_bu_buf[at] || set.mel_vol != lb_bu_buf[at + 1u])) {
+            set2.ltok[0] = lb_bu_buf[at];    /* (the mark kept: the next SAVE's settings agree with the set2 there) */
+            set2.ltok[1] = lb_bu_buf[at + 1u];
+            set.magic = 0u;
+            st_alien = 1u;
+        }
+    }
     if (set.magic != SET_MAGIC || set.tempo_x10 < 400u || set.tempo_x10 > 3000u || set.swing < 50u ||
         set.swing > 75u) {
         settings_defaults();
@@ -3171,16 +3229,16 @@ void app_init(void)
     trk_defaults();
     pats.mem.fx_ok = pats.mem.kfx_ok = pats.kfm_ok = 0u;   /* (an older save: no effect remembered) */
     {
-        int sz = plat_store_size(OBJ_PAT);   /* (LOAF BREAKER: a save from before the tracks: its patterns) */
+        int sz = lbs_size(OBJ_PAT);   /* (LOAF BREAKER: a save from before the tracks: its patterns) */
         if ((sz != (int)sizeof pats && sz != (int)PATS_SIZE_OLD && sz != (int)PATS_SIZE_TRK &&
              sz != (int)PATS_SIZE_MEM && sz != (int)PATS_SIZE_KFM && sz != (int)PATS_SIZE_KN) ||
-            plat_store_load(OBJ_PAT, &pats, (uint32_t)sz) != sz)
+            lbs_load(OBJ_PAT, &pats, (uint32_t)sz) != sz)
             pats.magic = 0u;
     }
     if (pats.magic != PAT_MAGIC && pats.magic != PAT2_MAGIC && pats.magic != PAT1_MAGIC)
         pat_defaults();
     {                                    /* (0.9.95: the KICK LAB, set2 after it) */
-        int n = plat_store_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
+        int n = lbs_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
         set2_defaults();
         if (n >= (int)sizeof klab) {
             memcpy(&klab, lb_bu_buf, sizeof klab);
@@ -3194,6 +3252,8 @@ void app_init(void)
         }
         if (n < (int)sizeof klab || klab.magic != KLAB_MAGIC)
             klab_defaults();
+        if (st_alien)
+            set2.lgrp = 0x0Fu;           /* (every group's objects another firmware's until saved) */
     }
     {                                    /* (0.9.45: a save before TOK and the TAIL GATE: none on any kick; 0.9.49: a
                                           * shorter one, before the SEL layer: none) */
@@ -3240,7 +3300,7 @@ void app_init(void)
     {                                    /* (LOAF BREAKER, 0.9.2: KICK 11..20; a save before them: as they begin; the
                                           * KICK LAB's line above may have cleared their LAB: theirs read after) */
         km2_lab_clear();
-        int kn = plat_store_load(OBJ_KMEM2, lb_bu_buf, sizeof lb_bu_buf);
+        int kn = lbs_load(OBJ_KMEM2, lb_bu_buf, sizeof lb_bu_buf);
         mo_defaults();                   /* (0.9.85: the motions; a save before them: none) */
         if (kn == (int)(sizeof km2 + sizeof mo) && lb_bu_buf[sizeof km2] == MO_TAG)
             memcpy(&mo, lb_bu_buf + sizeof km2, sizeof mo);
@@ -3255,19 +3315,19 @@ void app_init(void)
             memcpy(&km2, lb_bu_buf, sizeof km2);
         if (kn < (int)sizeof km2 || km2.magic != KM2_MAGIC)
             km2_defaults();
-        if (plat_store_load(OBJ_KFXM, &kfxm, sizeof kfxm) != (int)sizeof kfxm || kfxm.magic != KFXM_MAGIC)
+        if (lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm) != (int)sizeof kfxm || kfxm.magic != KFXM_MAGIC)
             kfx_all();                   /* (0.9.26: each kick's FX section; before, the one they shared) */
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
         dx_old = 0u;
-        if (plat_store_load(OBJ_DX, &dx, sizeof dx) != (int)sizeof dx || dx.magic != DX_MAGIC) {
+        if (lbs_load(OBJ_DX, &dx, sizeof dx) != (int)sizeof dx || dx.magic != DX_MAGIC) {
             memset(&dx, 0, sizeof dx);   /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */
             dx.magic = DX_MAGIC;
             dx_old = 1u;
             dx_lens();
         }
     }
-    int ssz = plat_store_load(OBJ_STEP, &steps, sizeof steps), sok;
+    int ssz = lbs_load(OBJ_STEP, &steps, sizeof steps), sok;
     sok = (ssz == (int)sizeof steps || ssz == (int)STEPS_SIZE_KPRE || ssz == (int)STEPS_SIZE_KXH || ssz == (int)STEPS_SIZE_TK || ssz == (int)STEPS_SIZE_KX ||
            ssz == (int)STEPS_SIZE_TB ||
            ssz == (int)STEPS_SIZE_OLD) && steps.magic == STEPS_MAGIC;
@@ -3302,7 +3362,7 @@ void app_init(void)
         grp_load(set.pgrp);
     else {
         grp_sum = grp_hash();
-        grp_new = (uint8_t)(plat_store_size(OBJ_PAT) > 0);
+        grp_new = (uint8_t)(lbs_size(OBJ_PAT) > 0);
         if (grp_new)
             (void)grp_save();
     }

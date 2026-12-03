@@ -1,0 +1,36 @@
+# LOAF BREAKER (3 Dec 2026, issue #6: "All the kicks claps and hihats are gone, there is no soundwave"): CHOPPAH and
+# LOAF BREAKER share the settings' magic and the store's places, so CHOPPAH's saves read as LOAF BREAKER's broke the
+# kicks and drums. A SAVE marks the settings and set2 (set2.ltok, the settings' bta_on / mel_vol); settings read with
+# another mark are another firmware's: none of the store read (a new FM-1's start), until LOAF BREAKER saves again.
+#   app/build/host/loaf-breaker_host tests/scenarios/alien.txt app/build/scenarios
+wait 4200
+expect alien 0
+tap HOME
+wait 200
+turn SELECT 5 10
+wait 200
+expect tempo10 1750
+tap SAVE
+wait 800
+expect ltok 1
+reboot
+wait 4200
+expect alien 0
+expect ltok 1
+expect lgrp 0
+expect tempo10 1750
+# another firmware of the family saves its settings over them: none of it read, the FM-1 as new
+alien_settings
+reboot
+wait 4200
+expect alien 1
+expect tempo10 1700
+expect lgrp 15
+# LOAF BREAKER saves: its own again; the groups not saved yet stay unread
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect alien 0
+expect ltok 1
+expect lgrp 14
