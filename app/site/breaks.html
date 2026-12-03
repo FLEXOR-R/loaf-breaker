@@ -76,6 +76,11 @@
 .brk .item .meta { font: 500 12px/1.4 var(--f-mono); color: var(--dim); }
 .brk .item .acts { display: flex; gap: 6px; align-items: center; }
 .brk .item button { padding: 8px 10px; font-size: 12px; }
+/* (3 Dec 2026, FLEXOR: "à la place du play y'ait un logo pause ... stop le playback en appuyant sur le même emplacement")
+   the hear button: a triangle, or two bars while that break plays */
+.brk .item button.hear { width: 38px; height: 34px; padding: 0; display: grid; place-items: center; }
+.brk .item button.hear svg { width: 12px; height: 12px; fill: currentColor; display: block; }
+.brk .item button.hear.on { background: var(--amber); color: #1a1406; }
 .brk .tag { font: 600 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 7px;
   border-radius: 4px; background: #2a261d; color: var(--dim); white-space: nowrap; }
 .brk .tag.hot { background: var(--amber); color: #1a1406; }
@@ -549,8 +554,25 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const kb = (n) => (n / 1024).toFixed(1) + " KB";
 let src = null, made = null;
 const player = new Player($("keys"), $("wave"), (on) => { $("play").textContent = on ? "Stop" : "Play"; });
-const lp = new Player($("lkeys"), $("lwave"), (on) => { $("lplay").textContent = on ? "Stop" : "Play"; });
+const lp = new Player($("lkeys"), $("lwave"), (on) => { $("lplay").textContent = on ? "Stop" : "Play"; syncHear(); });
 let heard = null;                        /* what the Listening card holds: {name, one (a bank of one), b, from} */
+/* (3 Dec 2026) each list row's hear button: ▶, or ❚❚ while its break plays; that button again stops it */
+const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
+function hearBtn(btn, label, isIt, go) {
+  btn.className = "hear";
+  btn._is = isIt;
+  btn._label = label;
+  btn.onclick = () => (isIt() && lp.on ? lp.stop() : go());
+  paintHear(btn);
+}
+function paintHear(btn) {
+  const on = !!(btn._is() && lp.on);
+  btn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+  btn.classList.toggle("on", on);
+  btn.setAttribute("aria-label", (on ? "Stop " : "Hear ") + btn._label);
+}
+function syncHear() { document.querySelectorAll(".brk .item button.hear").forEach((b) => b._is && paintHear(b)); }
 
 /* ---------------------------------------------------------------- your breaks: the list sent to the FM-1 */
 let mine = [], onDev = ["", ""];         /* [{name, bpm, one, b, z}] in the FM-1's order; each place as the FM-1 has it */
@@ -579,12 +601,12 @@ function renderMine() {
   mine.forEach((m, k) => {
     const row = document.createElement("div");
     row.className = "item" + (heard && heard.one === m.one ? " now" : "");
-    row.innerHTML = `<button aria-label="Hear ${esc(m.name)}">▶</button><div><div class="nm">${esc(m.name)}</div>` +
+    row.innerHTML = `<button></button><div><div class="nm">${esc(m.name)}</div>` +
       `<div class="meta">break ${NB + 1 + k} · ${m.bpm.toFixed(2)} BPM · ${kb(m.one.length)}</div></div>` +
       `<div class="acts"><span class="tag${m.sent ? "" : " hot"}">${m.sent ? "On the FM-1" : "Not sent yet"}</span>` +
       `<button aria-label="Remove ${esc(m.name)}">Remove</button></div>`;
     const [hear, , ] = row.querySelectorAll("button");
-    hear.onclick = () => listen({ name: m.name, one: m.one, b: m.b, from: "mine" }, true);
+    hearBtn(hear, m.name, () => !!heard && heard.one === m.one, () => listen({ name: m.name, one: m.one, b: m.b, from: "mine" }, true));
     row.querySelector(".acts button").onclick = () => {
       mine.splice(k, 1); renderMine();
       if (m.sent) say($("sendStatus"), `${esc(m.name)} is off the list. The FM-1 keeps it until you press <b>${esc($("send").textContent)}</b>.`);
@@ -654,13 +676,13 @@ function renderLib() {
       taken = !e.built && mine.some((m) => m.id === e.id || (one && m.one === one) || m.name === e.name);   /* (0.9.70: by its
                                           * library id, its bytes, or its name as the FM-1 gave it back) */
     row.className = "item" + (e.built ? " in-fw" : taken ? " in-list" : "") + (heard && heard.id === e.id ? " now" : "");
-    row.innerHTML = `<button aria-label="Hear ${esc(e.title || e.name)}">▶</button><div><div class="nm">${esc(e.title || e.name)}</div>` +
+    row.innerHTML = `<button></button><div><div class="nm">${esc(e.title || e.name)}</div>` +
       `<div class="meta">${e.title ? `on the FM-1: ${esc(e.name)} · ` : ""}${esc(e.folder)} · ${e.bpm.toFixed(2)} BPM · ${e.bars} bar${e.bars > 1 ? "s" : ""} · ${kb(e.size)}</div></div>` +
       `<div class="acts">${e.built || taken ? "" : "<button>+ Add</button>"}</div>`;   /* (0.9.70: the row's own mark says IN THE FIRMWARE or IN YOUR LIST) */
-    row.querySelector("button").onclick = async () => {
+    hearBtn(row.querySelector("button"), e.title || e.name, () => !!heard && heard.from === "lib" && heard.id === e.id, async () => {
       const img = await libBank(e);
       listen({ name: e.name, title: e.title, one: img, b: readBank(img), from: "lib", id: e.id, built: e.built }, true);
-    };
+    });
     const addB = row.querySelector(".acts button");
     if (addB) addB.onclick = async () => { const img = await libBank(e); add(e.name, img, readBank(img), undefined, e.id); };
     el.appendChild(row);
