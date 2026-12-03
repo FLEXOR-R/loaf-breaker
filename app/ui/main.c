@@ -1237,7 +1237,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_FOOT;
     } else if (ui.kil_focus && k == EN_K2) {   /* (0.9.85: KIL held, K2: what it quiets, KICKS / DRUMS / ALL) */
         kil_what_turn(d);
-    } else if (ui.kil_focus && k == EN_K3) {   /* (3 Dec 2026: KIL held, K3: LINK TO OFF / FX1-FX4) */
+    } else if (ui.kil_focus && k == EN_K4) {   /* (3 Dec 2026: KIL held, K4: LINK TO OFF / FX1-FX4; K3 the page's,
+                                      * FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus souvent possible") */
         kil_link_turn(d);
     } else if (key_tuned() >= 0) {   /* a white key held: K1-K4 tune its loop (LOAF BREAKER: BEGINNER, not) */
         if (!set.novice)
@@ -3128,7 +3129,7 @@ static void draw_foot(const brk_status_t *st)
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
-                           (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i < 3u) ||
+                           (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i != 2u) ||
                            (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
             int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) :
@@ -3165,11 +3166,11 @@ static void draw_foot(const brk_status_t *st)
             foot_card(0u, "LATCH", C_HI, set.half_mt_off & (8u << ((ui.x2_focus - 1u) % 3u)) ? "OFF" : "ON", -1.0f, 0);
             continue;
         }
-        if (ui.kil_focus && i < 3u && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K3
+        if (ui.kil_focus && i != 2u && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4
                                           * LINK TO (3 Dec 2026) */
             t[0] = 0;
             pad_knob_value(BKF_KIL, (int)i, t);
-            foot_card(i, i == 2u ? "LINK TO" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
+            foot_card(i, i == 3u ? "LINK TO" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
             continue;
         }
         if (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
@@ -3240,8 +3241,7 @@ static int bk_more(int pad, int k)
 {
     switch (pad) {
     case BKF_DST: case BKF_DRV: case BKF_SDR: case BKF_XSB: return k == 0;
-    case BKF_PEQ: return k < 3;
-    case BKF_SPL: return k >= 1;
+    case BKF_PEQ: case BKF_SPL: return k != 2;   /* (3 Dec 2026, FLEXOR: K3 left to the page, HOME's DRUM FLT) */
     case BKF_CHS: return k >= 2;
     case BKF_BRC: return k < 2;
     case BKF_SCH: case BKF_PLY: return 1;
@@ -3251,7 +3251,7 @@ static int bk_more(int pad, int k)
 static int32_t bk_more_sk(int pad, int k)   /* (the knob function it stands for, SK_*; -1 none) */
 {
     return pad == BKF_DST ? 3 : pad == BKF_DRV ? 5 : pad == BKF_SDR ? 21 : pad == BKF_XSB ? (int32_t)SK_XO :
-           pad == BKF_PEQ ? (int32_t)SK_PRE + k : -1;
+           pad == BKF_PEQ ? (int32_t)SK_PRE + (k == 3 ? 2 : k) : -1;
 }
 static void bk_more_value(int pad, int k, char *t)
 {
@@ -3263,7 +3263,7 @@ static void bk_more_value(int pad, int k, char *t)
         return;
     }
     if (pad == BKF_SPL)
-        split_value(k + 1, t);
+        split_value(k == 3 ? 3 : k + 1, t);   /* (K1 BREAK B, K2 BAR OF A, K4 BAR OF B) */
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
         chaos_value(k == 2 ? 0 : 2, t);
@@ -3290,7 +3290,7 @@ static void bk_more_turn(int pad, int k, int32_t d)
         return;
     }
     if (pad == BKF_SPL)
-        split_turn(k + 1, d);
+        split_turn(k == 3 ? 3 : k + 1, d);
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
         chaos_turn(k == 2 ? 0 : 2, d);

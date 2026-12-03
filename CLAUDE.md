@@ -169,7 +169,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Probes phits (the drums' hits since the last look, `perc_hit_n`) kilwhat; scenario kilmutes. K3 LINK TO (3 Dec 2026,
   FLEXOR: "quand je coupe le kick ... ça coupe l'égaliseur qui était sur le break ... avoir des basses sur les breaks"):
   OFF / FX1-FX4, set2.kil_link (appended after lgrp), pads.c `kil_link_turn` (PAD_KNOB, pad_knob_value / turn, main.c's
-  kil_focus K3 and its card); app.c fx_apply bypasses that slot of the chain (a copy of set.fx, `kil_linked`) while
+  kil_focus K4 and its card; K3 until the same day, then FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus
+  souvent possible en utilisant k4 à la place": HLF's LATCH, KIL's LINK TO, SPL's BAR OF B, PEQ's PRE HIGH on K4, K3
+  the page's, HOME's DRUM FLT; a new key's settings leave K3 free when they can); app.c fx_apply bypasses that slot of the chain (a copy of set.fx, `kil_linked`) while
   kick_hold, main.c `kil_link_poll` each frame applies the chain again when it changes (no set_dirty: a bypass, not a
   setting). Probes killink kilfx; scenario kilmutes (kil_link.png). Bluetooth (the same issue):
   still FLEXOR's no, but he gave the player his blessing to add it in his own fork or custom build (26 Nov 2026).
@@ -676,8 +678,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - The black keys held, their settings (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
   utiliser le knob K1 ... où que je sois pour changer les moves de shred ... comme par exemple je peux naviguer dans le
   menu arp à partir de la touche noire, tous les paramètres où c'est pertinent"): pads.c PAD_KNOB DST DISTO, DRV DRIVE,
-  SDR SUB DRIVE, XSB X FREQ, PEQ PRE LOW / MID / HIGH (the knob functions SK 3, 5, 21, SK_XO, SK_PRE + b through
-  selk_turn / selk_value), SPL K2-K4 BREAK B / BAR OF A / BAR OF B (global.c split_*), CHS K3 CHAOS / K4 ROLLS
+  SDR SUB DRIVE, XSB X FREQ, PEQ K1 K2 K4 PRE LOW / MID / HIGH (the knob functions SK 3, 5, 21, SK_XO, SK_PRE + b through
+  selk_turn / selk_value), SPL K1 BREAK B, K2 BAR OF A, K4 BAR OF B (global.c split_*), CHS K3 CHAOS / K4 ROLLS
   (chaos_* with ui.chpg 0), SHR (BKF_BRC) MOVE / EVERY (chpg 2), SCH and BSQ PATTERN (poly_preset_turn) / PICK / VARY /
   GAPS (poly_* with chpg 3 and ui.plane PL_MIX, put back after); main.c `bk_more` / `bk_more_sk` / `bk_more_value` /
   `bk_more_turn` (after every page; pads.c's pad_knob_value / turn hand them over), `HF[]` the keys whose press sets

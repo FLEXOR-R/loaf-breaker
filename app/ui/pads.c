@@ -147,14 +147,14 @@ static const char *const FTHRU_NAME[3] = {"BREAK", "DRUMS", "BOTH"};
 /* what K1-K4 tune while a pad is held, by pad (brk.h PAD_*); 0: that knob does nothing for it */
 static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app.c BKF_*) */
     {"RATE", "BRK FLT", "DRUM FLT", "DECAY"}, {"RATE", "BRK FLT", "DRUM FLT", "DECAY"}, {"RATE", "BRK FLT", "DRUM FLT", "DECAY"},
-    {"SPEED", 0, 0, "LATCH"}, {"LENGTH", "PITCH", 0, "LATCH"}, {"SPEED", "M. TEMPO", "LATCH", 0},
+    {"SPEED", 0, 0, "LATCH"}, {"LENGTH", "PITCH", 0, "LATCH"}, {"SPEED", "M. TEMPO", 0, "LATCH"},
     {"THRU", "LATCH", "STOP", "SPIN UP"}, {"RATE", "LENGTH", 0, "LATCH"}, {"AMOUNT", "PITCH", 0, "LATCH"},
     {"TARGET", "RESO", "SPEED", "THRU"},   /* (0.9.26, FLEXOR: K4 LATCH on the keys with a knob free; FILTER's K4
                                           * THRU: BREAK, DRUMS, BOTH) */
     {"TIME", "FEEDBACK", "TONE", "MIX"},   /* (DUB: CHOPPAH's; a DELAY in the chain: its own, fx_param_name) */
     {"EFFECT", "AMOUNT", "TIME", "LATCH"},   /* (the ARP key's; FX while held: MORE, pad_knob_name; K2 what goes
                                           * through the ARP effects: the kick, the break, or both) */
-    {"LATCH", "MUTES", "LINK TO", 0},            /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
+    {"LATCH", "MUTES", 0, "LINK TO"},            /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
                                           * and turned as the other keys', main.c's kil_focus the same) */
     {"DISTO", 0, 0, 0}, {0, 0, 0, 0}, {"DRIVE", 0, 0, 0},   /* (DST, SUB, DRV: a press each; 3 Dec 2026, FLEXOR: held,
                                           * the setting they switch on K1: DISTO, DRIVE; bk_more_*, main.c) */
@@ -163,11 +163,11 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {"MODE", "TIME", "REVERB", "LATCH"},   /* (0.9.58: KILL BREAK) */
     {"LATCH", "SEED", "CHAOS", "ROLLS"},   /* (0.9.76: CHS, a press each; 0.9.95, FLEXOR: K1 LATCH (OFF: CHAOS while held),
                                           * K2 SEED, another variation; 3 Dec 2026, K3 CHAOS's AMOUNT, K4 ROLLS) */
-    {0, "BREAK B", "BAR OF A", "BAR OF B"},   /* (0.9.78: SPL, a press each; 3 Dec 2026, held: HOME › SPLIT's B and bars) */
+    {"BREAK B", "BAR OF A", 0, "BAR OF B"},   /* (0.9.78: SPL, a press each; 3 Dec 2026, held: HOME › SPLIT's B and bars) */
     {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0},   /* (0.9.81: KCK SNR HAT CLP, a hit each press) */
     {"X FREQ", 0, 0, 0},                 /* (0.9.86: XSB, a press each; held, K1 its X FREQ, 40-300 Hz) */
     {0, 0, 0, 0},                        /* (0.9.86: MOT, a press each) */
-    {"PRE LOW", "PRE MID", "PRE HIGH", 0},   /* (0.9.93: PEQ, a press each; held, the three bands' DB) */
+    {"PRE LOW", "PRE MID", 0, "PRE HIGH"},   /* (0.9.93: PEQ, a press each; held, the three bands' DB) */
     {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0},
     {"MOVE", "EVERY", 0, 0},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
                                           * changer les moves de shred"): SHR held, HOME › SHRED's MOVE and EVERY */
@@ -434,7 +434,8 @@ static void pad_knob_value(int pad, int k, char *t)
     case PAD_HALF:                       /* (GLOUPI BREAKS: K2 its master tempo) */
         if (k == 0) times_text(p->half_speed, t);
         else if (k == 1) text_cat(t, set.half_mt_off & 1u ? "OFF" : "ON");
-        else text_cat(t, set.half_mt_off & 2u ? "ON" : "OFF");   /* (LOAF BREAKER: K3 LATCH) */
+        else if (k == 3) text_cat(t, set.half_mt_off & 2u ? "ON" : "OFF");   /* (LOAF BREAKER: K4 LATCH; K3 until
+                                          * 3 Dec 2026, FLEXOR: K3 left to the page, HOME's DRUM FLT) */
         break;
     case PAD_TAPESTOP:                   /* (LOAF BREAKER: the VINYL BREAK; 0.9.45, FLEXOR: K1 THRU, K2 HOME's break
                                           * filter (as the rolls') until 0.9.63, its LATCH since (FLEXOR), K3 STOP, K4
@@ -492,7 +493,7 @@ static void pad_knob_value(int pad, int k, char *t)
         break;
     }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */
-        if (k == 2) {                    /* (3 Dec 2026: K3 LINK TO) */
+        if (k == 3) {                    /* (3 Dec 2026: K4 LINK TO; K3 the page's, HOME's DRUM FLT) */
             uint32_t v = set2.kil_link % (BRK_FX_SLOTS + 1u);
             if (v) {
                 text_cat(t, "FX");
@@ -579,7 +580,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
     case PAD_HALF:                       /* GLOUPI BREAKS: K2 MASTER TEMPO, right on (the pitch kept), left off */
         if (k == 0) p->half_speed = knob_f(p->half_speed, d, 0.05f, 0.25f, 0.75f);
         else if (k == 1) set.half_mt_off = (uint8_t)((set.half_mt_off & ~1u) | (d < 0 ? 1u : 0u));
-        else {                           /* LOAF BREAKER: K3 LATCH, right on (held now: it stays on), left off */
+        else if (k == 3) {               /* LOAF BREAKER: K4 LATCH, right on (held now: it stays on), left off */
             set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 2u : set.half_mt_off & ~2u);
             half_lat = (uint8_t)(d > 0 && ui.pad_focus == PAD_HALF);
         }
@@ -670,7 +671,9 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * main.c's kil_focus) */
-        if (k == 2) {
+        if (k == 2)
+            break;                       /* (K3: the page's) */
+        if (k == 3) {
             kil_link_turn(d);
             break;
         }
