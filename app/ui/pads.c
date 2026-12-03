@@ -156,18 +156,23 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
                                           * through the ARP effects: the kick, the break, or both) */
     {"LATCH", "MUTES", "LINK TO", 0},            /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
                                           * and turned as the other keys', main.c's kil_focus the same) */
-    {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0},   /* (DST, SUB, DRV: a press each) */
+    {"DISTO", 0, 0, 0}, {0, 0, 0, 0}, {"DRIVE", 0, 0, 0},   /* (DST, SUB, DRV: a press each; 3 Dec 2026, FLEXOR: held,
+                                          * the setting they switch on K1: DISTO, DRIVE; bk_more_*, main.c) */
     {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0},   /* (X2, X4, TRI: their K1 LATCH, as KIL's) */
-    {0, 0, 0, 0},                        /* (SDR: a press each) */
+    {"SUB DRIVE", 0, 0, 0},              /* (SDR: a press each; held, K1 SUB DRIVE) */
     {"MODE", "TIME", "REVERB", "LATCH"},   /* (0.9.58: KILL BREAK) */
-    {"LATCH", "SEED", 0, 0},             /* (0.9.76: CHS, a press each; 0.9.95, FLEXOR: K1 LATCH (OFF: CHAOS while held),
-                                          * K2 SEED, another variation) */
-    {0, 0, 0, 0},                        /* (0.9.78: SPL, a press each) */
+    {"LATCH", "SEED", "CHAOS", "ROLLS"},   /* (0.9.76: CHS, a press each; 0.9.95, FLEXOR: K1 LATCH (OFF: CHAOS while held),
+                                          * K2 SEED, another variation; 3 Dec 2026, K3 CHAOS's AMOUNT, K4 ROLLS) */
+    {0, "BREAK B", "BAR OF A", "BAR OF B"},   /* (0.9.78: SPL, a press each; 3 Dec 2026, held: HOME › SPLIT's B and bars) */
     {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0},   /* (0.9.81: KCK SNR HAT CLP, a hit each press) */
-    {0, 0, 0, 0},                        /* (0.9.86: XSB, a press each) */
+    {"X FREQ", 0, 0, 0},                 /* (0.9.86: XSB, a press each; held, K1 its X FREQ, 40-300 Hz) */
     {0, 0, 0, 0},                        /* (0.9.86: MOT, a press each) */
-    {0, 0, 0, 0},                        /* (0.9.93: PEQ, a press each) */
-    {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}};   /* (0.9.96: KDR KSN KHH KCP, a press
+    {"PRE LOW", "PRE MID", "PRE HIGH", 0},   /* (0.9.93: PEQ, a press each; held, the three bands' DB) */
+    {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0},
+    {"MOVE", "EVERY", 0, 0},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
+                                          * changer les moves de shred"): SHR held, HOME › SHRED's MOVE and EVERY */
+    {"PATTERN", "PICK", "VARY", "GAPS"}, {"PATTERN", "PICK", "VARY", "GAPS"}};   /* (SCH, BSQ held: BRK SEQ's pattern
+                                          * (BP1-BP16, its presets, round) and its MIX) */   /* (0.9.96: KDR KSN KHH KCP, a press
                                           * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
 static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", "FREEZE", "HALF SPEED",
@@ -385,11 +390,19 @@ static void roll_decay_text(float dc, char *t)
     text_cat(t, v);
 }
 
+static int bk_more(int pad, int k);      /* (3 Dec 2026: the black keys whose held knobs are another page's settings:
+                                          * main.c, after every page) */
+static void bk_more_value(int pad, int k, char *t);
+static void bk_more_turn(int pad, int k, int32_t d);
 static void pad_knob_value(int pad, int k, char *t)
 {
     const brk_padset_t *p = &set.pads;
     const brk_fx_t *f = &set.fx;
     t[0] = 0;
+    if (bk_more(pad, k)) {
+        bk_more_value(pad, k, t);
+        return;
+    }
     switch (pad <= PAD_ROLL32 ? 0 : pad) {
     case 0:
         if (k == 0) text_cat(t, BRK_ROLL_DIV_NAME[p->roll_div[pad] % BRK_ROLL_DIVS]);
@@ -522,6 +535,10 @@ static void pad_knob_turn(int pad, int k, int32_t d)
     char t[16];
     if (pad < 0 || pad >= (int)BKF_N || k < 0 || k > 3 || !pad_knob_name(pad, k))
         return;
+    if (bk_more(pad, k)) {
+        bk_more_turn(pad, k, d);
+        return;
+    }
     switch (pad <= PAD_ROLL32 ? 0 : pad) {
     case 0:
         if (k == 0) {                    /* (RATE: longest to shortest, the triplets last: BRK_ROLL_ORDER) */

@@ -673,6 +673,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   258k -> 222k instructions a block with the three labs; .ram_text 20,480 -> 28,300 of 32,768 (packed: the image
   580,264 -> 580,008 B), RAM 96,860 of 98,304. The noise's order changes (a voice at a time): the same sound, another
   draw.
+- The black keys held, their settings (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
+  utiliser le knob K1 ... où que je sois pour changer les moves de shred ... comme par exemple je peux naviguer dans le
+  menu arp à partir de la touche noire, tous les paramètres où c'est pertinent"): pads.c PAD_KNOB DST DISTO, DRV DRIVE,
+  SDR SUB DRIVE, XSB X FREQ, PEQ PRE LOW / MID / HIGH (the knob functions SK 3, 5, 21, SK_XO, SK_PRE + b through
+  selk_turn / selk_value), SPL K2-K4 BREAK B / BAR OF A / BAR OF B (global.c split_*), CHS K3 CHAOS / K4 ROLLS
+  (chaos_* with ui.chpg 0), SHR (BKF_BRC) MOVE / EVERY (chpg 2), SCH and BSQ PATTERN (poly_preset_turn) / PICK / VARY /
+  GAPS (poly_* with chpg 3 and ui.plane PL_MIX, put back after); main.c `bk_more` / `bk_more_sk` / `bk_more_value` /
+  `bk_more_turn` (after every page; pads.c's pad_knob_value / turn hand them over), `HF[]` the keys whose press sets
+  ui.pad_focus, the let-go loop over every key with knobs (not the first twelve alone). Scenario bkheld.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

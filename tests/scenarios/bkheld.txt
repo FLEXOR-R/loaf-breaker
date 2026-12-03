@@ -1,0 +1,66 @@
+# LOAF BREAKER (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred, il faut que je puisse utiliser
+# le knob K1 ... où que je sois pour changer les moves de shred ... tous les paramètres où c'est pertinent"): a black key
+# held, the settings of what it switches on its knobs, from any page. SHR: K1 MOVE, K2 EVERY; BSQ: K1 the BRK SEQ
+# pattern, K2 PICK, K3 VARY, K4 GAPS; DST: K1 DISTO (and DRV DRIVE, SDR SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's DB, SPL
+# SPLIT's B and bars, CHS K3 CHAOS / K4 ROLLS). Key 1 given SHR, then BSQ (ARP › BLACK K3: left of R8, BSQ then SHR).
+#   app/build/host/loaf-breaker_host tests/scenarios/bkheld.txt app/build/scenarios
+wait 4200
+layout_0961   # (R8 R16 R32 ARP ARP TRI X4 X2 SUB DST KIL, as CUSTOM)
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -2 60
+wait 300
+expect bk_pre 2
+tap HOME
+wait 300
+expect page 0
+expect bcmove 0
+# SHR held on HOME's PERFORM: K1 MOVE (two on), the page's own K1 untouched; let go, the knob the page's again
+key b0 down
+wait 200
+turn K1 2 10
+wait 100
+expect bcmove 2
+shot bkheld_shr.png
+key b0 up
+wait 300
+expect page 0
+expect bcmove 2
+# BSQ on key 1: held, K1 the BRK SEQ pattern (BP2), K2 PICK (FOLLOW to RANDOM, two right)
+tap ARP
+wait 300
+expect opage 0
+turn SELECT 1 10
+wait 300
+turn K3 1 60
+wait 100
+expect bkfn0 36
+wait 300
+tap HOME
+wait 300
+expect ppat 0
+expect plpick 1
+key b0 down
+wait 200
+turn K1 1 10
+wait 100
+expect ppat 1
+turn K2 2 10
+wait 100
+expect plpick 3
+shot bkheld_bsq.png
+key b0 up
+wait 300
+expect ppat 1
+# DST (key 10) held: K1 DISTO, 4 detents (2 a detent)
+expect terror 0
+key b9 down
+wait 200
+turn K1 4 60
+wait 100
+expect terror 8
+key b9 up
+wait 300
+expect terror 8

@@ -1844,10 +1844,21 @@ static void input(void)
             ui.redraw |= RG_FOOT;
         }
     }
+    {                                    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob
+                                          * K1 ... où que je sois ... tous les paramètres où c'est pertinent"): the keys a
+                                          * press switches, held: their settings on the knobs (bk_more_*) */
+        static const uint8_t HF[9] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY};
+        for (i = 0; i < 9u; i++)
+            if (kdn & PAD_BIT(HF[i])) {
+                ui.pad_focus = (int8_t)HF[i];
+                ui.pad_since = now;
+                ui.redraw |= RG_FOOT;
+            }
+    }
     if (ui.pad_focus >= 0 && !((keys & PAD_BIT(ui.pad_focus)))) {   /* let go: another pad still held, or none */
         ui.pad_focus = -1;
-        for (i = 0; i <= BKF_ARP; i++)
-            if ((keys & PAD_BIT(i)))
+        for (i = 0; i < BKF_N; i++)      /* (3 Dec 2026: any key with knobs, not the first twelve alone) */
+            if ((keys & PAD_BIT(i)) && (i <= BKF_ARP || pad_knob_name((int)i, 0) || pad_knob_name((int)i, 1)))
                 ui.pad_focus = (int8_t)i;
     }
     for (i = 0; i < 13u; i++)            /* (0.9.49: let go: its own function again; 0.9.93 the REC layer's too; 11 / 12
@@ -3219,6 +3230,84 @@ void app_ui_init(void)
         app_say("ANOTHER FIRMWARE'S SAVE", "NOT READ: A FRESH START");
 }
 
+/* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ... utiliser le knob K1 ... où que je sois
+ * ... comme par exemple je peux naviguer dans le menu arp à partir de la touche noire, tous les paramètres où c'est
+ * pertinent"): a black key held, the settings of what it switches on its knobs, from any page: DST DISTO, DRV DRIVE, SDR
+ * SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's three DB (the knob functions', selk_*), SPL HOME › SPLIT's B and bars, CHS
+ * K3 / K4 CHAOS's AMOUNT and ROLLS, SHR SHRED's MOVE and EVERY, SCH / BSQ BRK SEQ's pattern and MIX (their pages' own
+ * code, ui.chpg / ui.plane put back after) */
+static int bk_more(int pad, int k)
+{
+    switch (pad) {
+    case BKF_DST: case BKF_DRV: case BKF_SDR: case BKF_XSB: return k == 0;
+    case BKF_PEQ: return k < 3;
+    case BKF_SPL: return k >= 1;
+    case BKF_CHS: return k >= 2;
+    case BKF_BRC: return k < 2;
+    case BKF_SCH: case BKF_PLY: return 1;
+    default: return 0;
+    }
+}
+static int32_t bk_more_sk(int pad, int k)   /* (the knob function it stands for, SK_*; -1 none) */
+{
+    return pad == BKF_DST ? 3 : pad == BKF_DRV ? 5 : pad == BKF_SDR ? 21 : pad == BKF_XSB ? (int32_t)SK_XO :
+           pad == BKF_PEQ ? (int32_t)SK_PRE + k : -1;
+}
+static void bk_more_value(int pad, int k, char *t)
+{
+    int32_t f = bk_more_sk(pad, k);
+    uint8_t pg = ui.chpg, pl = ui.plane;
+    t[0] = 0;
+    if (f >= 0) {
+        selk_value((uint32_t)f, 0, t);
+        return;
+    }
+    if (pad == BKF_SPL)
+        split_value(k + 1, t);
+    else if (pad == BKF_CHS) {
+        ui.chpg = 0u;
+        chaos_value(k == 2 ? 0 : 2, t);
+    } else if (pad == BKF_BRC) {
+        ui.chpg = 2u;
+        chaos_value(k, t);
+    } else if (k == 0)
+        pl_name(set2.pl_cur, t);
+    else {
+        ui.chpg = 3u;
+        ui.plane = (uint8_t)PL_MIX;
+        poly_value(k == 1 ? 2 : k == 2 ? 0 : 1, t);   /* (MIX: K1 VARY, K2 GAPS, K3 PICK) */
+    }
+    ui.chpg = pg;
+    ui.plane = pl;
+}
+static void bk_more_turn(int pad, int k, int32_t d)
+{
+    int32_t f = bk_more_sk(pad, k);
+    uint8_t pg = ui.chpg, pl = ui.plane;
+    if (f >= 0) {
+        selk_turn((uint32_t)f, 0, d);
+        ui.redraw |= RG_FOOT;
+        return;
+    }
+    if (pad == BKF_SPL)
+        split_turn(k + 1, d);
+    else if (pad == BKF_CHS) {
+        ui.chpg = 0u;
+        chaos_turn(k == 2 ? 0 : 2, d);
+    } else if (pad == BKF_BRC) {
+        ui.chpg = 2u;
+        chaos_turn(k, d);
+    } else if (k == 0)
+        poly_preset_turn(d > 0 ? 1 : -1);
+    else {
+        ui.chpg = 3u;
+        ui.plane = (uint8_t)PL_MIX;
+        poly_turn(k == 1 ? 2 : k == 2 ? 0 : 1, d);   /* (its own say: VARY, GAPS, PICK) */
+    }
+    ui.chpg = pg;
+    ui.plane = pl;
+    ui.redraw |= RG_FOOT;
+}
 /* (3 Dec 2026) KIL's LINK TO: the chain applied again as KIL takes the kicks out or brings them back (a bypass, not a
  * setting: nothing to save) */
 static void kil_link_poll(void)
