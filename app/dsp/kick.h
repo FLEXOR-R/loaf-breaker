@@ -156,7 +156,9 @@ typedef struct {
     int8_t eq_qe[2];                     /* (0.9.87, FLEXOR: "PRL PRM PRH ... DB, FREQ, et Q ... faire des pics comme je
                                           * veux") LOW's and HIGH's Q: 0.8 x 2^(q / 4), -8 .. 12 (0: 0.8, as always; the
                                           * old rsv[0..1], 0 in every save) */
-    uint8_t rsv[2];
+    uint8_t xoff2;                       /* (4 Dec 2026, the app's alone: the DEN key 1 DRIVE ENV off, PNC 2, GRT 4, CLK 8
+                                          * the layers muted, their settings kept; the old rsv[0], 0 in every save) */
+    uint8_t rsv[1];
 } kick_px_t;
 #define KICK_XO_N 53u
 #define KICK_PX_DB 18

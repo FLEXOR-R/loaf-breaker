@@ -172,7 +172,13 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {"MOVE", "EVERY", 0, 0},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
                                           * changer les moves de shred"): SHR held, HOME › SHRED's MOVE and EVERY */
     {"PATTERN", "PICK", "VARY", "GAPS"}, {"PATTERN", "PICK", "VARY", "GAPS"},
-    {"BREAK TIME", 0, 0, 0}};            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
+    {"BREAK TIME", 0, 0, 0},
+    {"2ND", "3RD", "4TH", "5TH"},        /* (4 Dec 2026: HRM held, the four HARMONICS; SCR SCREAM's AMOUNT; SCK SCREECH; D+
+                                          * D+ DRIVE, D+ TYPE, D+ TAIL (K3 the page's); WRK TYPE, AMOUNT, MIX; MBD LOW, MID,
+                                          * HIGH; DEN MODE, DEPTH, TIME; PNC GRT CLK the layer's LEVEL) */
+    {"SCREAM", 0, 0, 0}, {"SCREECH", 0, 0, 0}, {"D+ DRIVE", "D+ TYPE", 0, "D+ TAIL"},
+    {"TYPE", "AMOUNT", 0, "MIX"}, {"LOW", "MID", 0, "HIGH"}, {"MODE", "DEPTH", 0, "TIME"},
+    {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}};            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
                                           * (BP1-BP16, its presets, round) and its MIX) */   /* (0.9.96: KDR KSN KHH KCP, a press
                                           * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
@@ -182,7 +188,9 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT", "KICK", "SNARE", "HAT",
                                               "CLAP", "SUB SPLIT", "MOTION", "PRE EQ", "KILL DRUMS", "KILL SNARE",
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                              "SHRED SCHEME", "BRK SEQ", "BREAK TIME"};
+                                              "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
+                                              "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
+                                              "GRIT", "CLICK"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1129,6 +1137,21 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return f == BKF_KDR ? drum_mute == KDR_ALL : (drum_mute & KDR_BIT[f - BKF_KSN]) != 0u;
     if (f == BKF_MOT)                    /* (0.9.86: the motions played) */
         return !mo_off();
+    if (f >= BKF_HRM && f <= BKF_CLK) {   /* (4 Dec 2026: the sculpting keys, lit while what they switch is heard) */
+        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+        const kick_t *k = &set.kick;
+        switch (f) {
+        case BKF_HRM: return !(x->xoff & KO_HRM) && (p->hm[0] || p->hm[1] || p->hm[2] || p->hm[3]);
+        case BKF_SCR: return !(x->xoff & KO_SCR) && KICK_TERROR2(k);
+        case BKF_SCK: return !(x->xoff & (KO_SCK | KO_DPL)) && KICK_T_SCREECH(k);
+        case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || KICK_T_TYPE(k) || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
+        case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
+        case BKF_MBD: return !(x->xoff & KO_MBD) && (p->mb[0] || p->mb[1] || p->mb[2]);
+        case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
+        default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        }
+    }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */
         const kick_px_t *x = kpx_at(set.kslot);
         return !(x->xoff & 2u) && (x->eq_g[0] || x->eq_g[1] || x->eq_g[2]);

@@ -1710,6 +1710,22 @@ static void input(void)
         app_say("PRE EQ", x->xoff & 2u ? "OFF" : "ON");
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
+    {                                    /* (4 Dec 2026, FLEXOR: "des touches noires pour les harmoniques ... le scream et
+                                          * le screech ... le disto plus ... sculpter le kick en live en rajoutant des
+                                          * layers, d'effets"): HRM SCR SCK D+ WRK MBD DEN PNC GRT CLK, switches of the kick
+                                          * playing (each kick its own: kx2.px xoff, xoff2), nothing of its settings changed */
+        static const uint8_t KO_B[10] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK};
+        uint32_t f;
+        for (f = BKF_HRM; f <= BKF_CLK; f++)
+            if (kdn & PAD_BIT(f)) {
+                kick_px_t *x = kpx_at(set.kslot);
+                uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
+                *b ^= KO_B[f - BKF_HRM];
+                changed_kick();
+                app_say(PAD_TITLE[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
+                ui.redraw |= RG_FOOT | RG_BLOCKS;
+            }
+    }
     if (kdn & PAD_BIT(BKF_BRC)) {        /* (29 Nov 2026: BRC, HOME › BRKCORE's MOVE at this bar's end, or the next's) */
         if (set2.bc[1] && set2.bc[1] <= BRK_BC_MOVES) {
             brk_bcore_fire();
@@ -1911,9 +1927,10 @@ static void input(void)
     {                                    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob
                                           * K1 ... où que je sois ... tous les paramètres où c'est pertinent"): the keys a
                                           * press switches, held: their settings on the knobs (bk_more_*) */
-        static const uint8_t HF[10] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
-                                       BKF_BTM};
-        for (i = 0; i < 10u; i++)
+        static const uint8_t HF[20] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
+                                       BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC,
+                                       BKF_GRT, BKF_CLK};
+        for (i = 0; i < 20u; i++)
             if (kdn & PAD_BIT(HF[i])) {
                 ui.pad_focus = (int8_t)HF[i];
                 ui.pad_since = now;
@@ -3332,6 +3349,49 @@ void app_ui_init(void)
  * SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's three DB (the knob functions', selk_*), SPL HOME › SPLIT's B and bars, CHS
  * K3 / K4 CHAOS's AMOUNT and ROLLS, SHR SHRED's MOVE and EVERY, SCH / BSQ BRK SEQ's pattern and MIX (their pages' own
  * code, ui.chpg / ui.plane put back after) */
+/* (4 Dec 2026) the sculpting keys held: d 0 the value into t, else a turn; through the pages' own code (ui.kpage put
+ * back after: HARMONICS, MB DRIVE, DRIVE ENV, WRECK), selk's DISTO + (D+ DRIVE, TYPE, TAIL), a layer's LEVEL */
+static void bk_kick_knob(int pad, int k, int32_t d, char *t)
+{
+    uint8_t pg = ui.kpage;
+    int i = pad == BKF_HRM ? k : k == 3 ? (pad == BKF_DEN || pad == BKF_MBD ? 2 : 3) : k;   /* (K4: the third or fourth setting) */
+    if (pad == BKF_DPL) {
+        if (d)
+            selk_turn(4u, i, d);
+        else
+            selk_value(4u, i, t);
+        return;
+    }
+    if (pad >= (int)BKF_PNC) {
+        kick_layer_t *l = &set.kick.l[KL_PUNCH + (pad - (int)BKF_PNC)];
+        char v[12];
+        if (d) {
+            l->level = knob_f(l->level, d, 0.02f, 0.0f, 1.0f);
+            changed_kick();
+        }
+        v[0] = 0;
+        int_text((int32_t)(l->level * 100.0f + 0.5f), v);
+        text_cat(v, "%");
+        if (d)
+            app_say(PAD_TITLE[pad], v);
+        else {
+            t[0] = 0;
+            text_cat(t, v);
+        }
+        return;
+    }
+    ui.kpage = (uint8_t)(pad == BKF_HRM ? KP_HARM : pad == BKF_MBD ? KP_MBD : pad == BKF_DEN ? KP_DENV : KP_WRECK);
+    if (pad == BKF_WRK) {
+        if (d)
+            wr_turn(i, d);
+        else
+            wr_value(i, t);
+    } else if (d)
+        ps_turn(i, d);
+    else
+        ps_value(i, t);
+    ui.kpage = pg;
+}
 static int bk_more(int pad, int k)
 {
     switch (pad) {
@@ -3341,13 +3401,16 @@ static int bk_more(int pad, int k)
     case BKF_BRC: return k < 2;
     case BKF_SCH: case BKF_PLY: return 1;
     case BKF_BTM: return k == 0;
+    case BKF_HRM: return 1;
+    case BKF_SCR: case BKF_SCK: case BKF_PNC: case BKF_GRT: case BKF_CLK: return k == 0;
+    case BKF_DPL: case BKF_WRK: case BKF_MBD: case BKF_DEN: return k != 2;   /* (K3 the page's) */
     default: return 0;
     }
 }
 static int32_t bk_more_sk(int pad, int k)   /* (the knob function it stands for, SK_*; -1 none) */
 {
     return pad == BKF_DST ? 3 : pad == BKF_DRV ? 5 : pad == BKF_SDR ? 21 : pad == BKF_XSB ? (int32_t)SK_XO :
-           pad == BKF_PEQ ? (int32_t)SK_PRE + (k == 3 ? 2 : k) : -1;
+           pad == BKF_PEQ ? (int32_t)SK_PRE + (k == 3 ? 2 : k) : pad == BKF_SCR ? 1 : pad == BKF_SCK ? 7 : -1;
 }
 static void bk_more_value(int pad, int k, char *t)
 {
@@ -3356,6 +3419,14 @@ static void bk_more_value(int pad, int k, char *t)
     t[0] = 0;
     if (f >= 0) {
         selk_value((uint32_t)f, 0, t);
+        return;
+    }
+    if (pad >= (int)BKF_DPL && pad <= (int)BKF_CLK) {   /* (4 Dec 2026: the sculpting keys' settings, their pages' code) */
+        bk_kick_knob(pad, k, 0, t);
+        return;
+    }
+    if (pad == BKF_HRM) {
+        bk_kick_knob(pad, k, 0, t);
         return;
     }
     if (pad == BKF_BTM)
@@ -3384,6 +3455,11 @@ static void bk_more_turn(int pad, int k, int32_t d)
     uint8_t pg = ui.chpg, pl = ui.plane;
     if (f >= 0) {
         selk_turn((uint32_t)f, 0, d);
+        ui.redraw |= RG_FOOT;
+        return;
+    }
+    if (pad == BKF_HRM || (pad >= (int)BKF_DPL && pad <= (int)BKF_CLK)) {
+        bk_kick_knob(pad, k, d, 0);
         ui.redraw |= RG_FOOT;
         return;
     }
@@ -5149,7 +5225,18 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         int32_t n = atoi(b);
         if (!strcmp(a, "sw.dst") || !strcmp(a, "sw.drv"))   /* (the DST / DRV switches: 1 heard, 0 off; 2 Dec 2026) */
             set.selk_hi = (uint8_t)((set.selk_hi & ~(a[3] == 's' ? 16u : 32u)) | (n ? 0u : a[3] == 's' ? 16u : 32u));
-        else if (!strcmp(a, "sw.xsb") || !strcmp(a, "sw.peq")) {   /* (XSB / PEQ: 1 heard, 0 off) */
+        else if (!strncmp(a, "sw.", 3) && a[3] && !a[3 + strspn(a + 3, "abcdefghijklmnopqrstuvwxyz+")] &&
+                 strcmp(a, "sw.xsb") && strcmp(a, "sw.peq")) {   /* (4 Dec 2026: sw.hrm scr sck d+ wrk mbd den pnc grt clk) */
+            static const char *const SWN[10] = {"hrm", "scr", "sck", "d+", "wrk", "mbd", "den", "pnc", "grt", "clk"};
+            static const uint8_t SWB[10] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK};
+            kick_px_t *x = kpx_at(set.kslot);
+            uint32_t j;
+            for (j = 0; j < 10u; j++)
+                if (!strcmp(a + 3, SWN[j])) {
+                    uint8_t *f = j >= 6u ? &x->xoff2 : &x->xoff;
+                    *f = (uint8_t)((*f & ~SWB[j]) | (n ? 0u : SWB[j]));
+                }
+        } else if (!strcmp(a, "sw.xsb") || !strcmp(a, "sw.peq")) {   /* (XSB / PEQ: 1 heard, 0 off) */
             kick_px_t *x = kpx_at(set.kslot);
             uint8_t m = a[3] == 'x' ? 1u : 2u;
             x->xoff = (uint8_t)((x->xoff & ~m) | (n ? 0u : m));
@@ -5307,8 +5394,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks"};
-    int v[327];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit"};
+    int v[329];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -5711,7 +5798,16 @@ int app_expect(const char *what, int *got)
     v[322] = set2.kil_link;              /* (3 Dec 2026: KIL's K4 LINK TO, 0 OFF, 1..4 FX1-FX4) */
     v[323] = kil_linked;                 /* (the slot it bypasses now, + 1; 0 none) */
     v[324] = set.clk_in;                 /* (issue #7: 0 OFF, 1 FOLLOW, 2 X2, 3 /2) */
-    v[326] = ui.blocks;                  /* (HOME: the SLICES view up) */
+    v[326] = ui.blocks;
+    v[327] = kpx_at(set.kslot)->xoff | kpx_at(set.kslot)->xoff2 << 8;   /* (4 Dec 2026: the sculpting keys' switches) */
+    {                                    /* (and which of them are lit, a bit each from HRM) */
+        uint32_t f;
+        brk_status_t bs;
+        brk_status(&bs);
+        v[328] = 0;
+        for (f = BKF_HRM; f <= BKF_CLK; f++)
+            v[328] |= bkf_lit(f, &bs) << (f - BKF_HRM);
+    }                  /* (HOME: the SLICES view up) */
     v[325] = set2.pbp[pat_cur() % 64u];   /* (3 Dec 2026: the pattern's BRK SEQ pattern, 1 + its code, 0 none) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
     v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */

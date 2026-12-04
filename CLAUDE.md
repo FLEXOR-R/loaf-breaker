@@ -735,6 +735,17 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   three, bk_more; lit while not NORMAL; the K3 left-of-R8 scenarios one more); SYSTEM's ALGORITHM main.c `glo_algo`
   (MIDI CLOCK IN, SETUP SKIN, DISPLAY VIEW, SCREEN FX / SET the effect, LIGHTS GLOW, RESET what: K4); SHRED's PRESETS
   the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
+- The kick sculpted by black keys (4 Dec 2026, FLEXOR: "des touches noires pour les harmoniques ... le scream et le
+  screech ... le disto plus ... sculpter le kick en live en rajoutant des layers, d'effets"): `BKF_HRM` SCR SCK DPL (D+)
+  WRK MBD DEN PNC GRT `BKF_CLK` last in BKF_* (BKF_N 48; the K3 left-of-R8 scenarios ten more): switches of the kick
+  playing, each kick its own in kx2.px: xoff bits 2-7 (app.c KO_HRM .. KO_MBD), xoff2 (the old rsv[0]: KO2_DEN, PNC, GRT,
+  CLK), heard only with a key of the layout (or SEL / REC layer) doing it (`ko_off` / `ko2_off`, bk_has as DST's);
+  applied on copies: kick_send's `kick_sw` (SCREAM, SCREECH, D+ DRIVE / TYPE / SCREECH / TAIL plain, the layers' level
+  0, with DST DRV SUB), klab_send (WRECK's type, MB DRIVE's and HARMONICS' bytes, DRIVE ENV's MODE). Lit while heard
+  (pads.c bkf_lit). Held (main.c HF, bk_more, `bk_kick_knob`: the pages' ps_* / wr_* with ui.kpage put back, selk 4 for
+  D+, a layer's LEVEL): HRM 2ND-5TH, SCR SCREAM, SCK SCREECH, D+ DRIVE TYPE · TAIL, WRK TYPE AMOUNT · MIX, MBD LOW MID ·
+  HIGH, DEN MODE DEPTH · TIME (K3 the page's), PNC GRT CLK LEVEL. Host `kset sw.hrm|scr|sck|d+|wrk|mbd|den|pnc|grt|clk`;
+  probes sculpt (xoff | xoff2 << 8), sculit (lit, a bit each from HRM); scenario sculptkeys.
 - Back from OFF, its value (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme
   ça où il y a des off et sur les cas où c'est pertinent"; his choice on the VST overhaul page
   https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, store `choix/vst`): common.c `off_turn` (a setting whose OFF is

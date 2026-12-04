@@ -248,7 +248,14 @@ static settings_t set;
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
-       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM, BKF_N };   /* (4 Dec 2026, FLEXOR:
+       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
+       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_N };   /* (4 Dec 2026,
+                                          * FLEXOR: "des touches noires pour les harmoniques ... le scream et le screech ...
+                                          * le disto plus ... pour sculpter le kick en live en rajoutant des layers,
+                                          * d'effets": switches of the kick playing, its settings kept, each kick its own
+                                          * (kx2.px xoff bits 2-7, xoff2): HARMONICS, SCREAM, SCREECH, DISTO + (D+ DRIVE,
+                                          * TYPE, SCREECH, TAIL as plain), WRECK, MB DRIVE, DRIVE ENV, the PUNCH, GRIT and
+                                          * CLICK layers) */   /* (4 Dec 2026, FLEXOR:
                                           * "rajoute une touche noire aussi au cas où": BTM, BREAK TIME NORMAL / the last
                                           * other; held, K1 NORMAL / HALF / HALF FAST) */   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le
                                           * chaos": PLY, HOME › POLY on / off, set2.pl_off) */   /* (29 Nov 2026:
@@ -1276,6 +1283,19 @@ static void klab_defaults(void)
     km2_lab_clear();                     /* (KICK 11..20's too) */
     klab.magic = KLAB_MAGIC;
 }
+/* (4 Dec 2026) the sculpting keys' switches (kick_send's kick_sw) */
+#define KO_HRM 4u
+#define KO_SCR 8u
+#define KO_SCK 16u
+#define KO_DPL 32u
+#define KO_WRK 64u
+#define KO_MBD 128u
+#define KO2_DEN 1u
+#define KO2_PNC 2u
+#define KO2_GRT 4u
+#define KO2_CLK 8u
+static int ko_off(uint32_t bit, uint32_t f);
+static int ko2_off(uint32_t bit, uint32_t f);
 static void klab_send(void)              /* the LAB to the engine, STACK's attack with it (its kick memory's) */
 {
     uint32_t n = klab.cur.src ? (uint32_t)(klab.cur.src - 1u) % KICK_MEMS : 0u;
@@ -1289,8 +1309,21 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             x.eq_g[0] = x.eq_g[1] = x.eq_g[2] = 0;
         kick_set_px(&x);
     }
-    kick_set_wr(&set2.kwr[set.kslot % KICK_MEMS]);   /* (2 Dec 2026: its WRECK) */
-    kick_set_ps(&set2.kps[set.kslot % KICK_MEMS]);   /* (and its POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
+    {                                    /* (2 Dec 2026: its WRECK, MB DRIVE, HARMONICS, DRIVE ENV; 4 Dec 2026, the WRK
+                                          * MBD HRM DEN keys: each off, its settings kept) */
+        kick_wr_t w = set2.kwr[set.kslot % KICK_MEMS];
+        kick_ps_t p = set2.kps[set.kslot % KICK_MEMS];
+        if (ko_off(KO_WRK, BKF_WRK))
+            w.type = 0u;
+        if (ko_off(KO_MBD, BKF_MBD))
+            memset(p.mb, 0, sizeof p.mb);
+        if (ko_off(KO_HRM, BKF_HRM))
+            memset(p.hm, 0, sizeof p.hm);
+        if (ko2_off(KO2_DEN, BKF_DEN))
+            p.de[0] = 0u;
+        kick_set_wr(&w);
+        kick_set_ps(&p);
+    }
     if (!klab.cur.src)
         kick_set_stack(0, 0, 0);
     else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */
@@ -1325,17 +1358,41 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
                                           * (INTENSITY) off, its amount kept; each kick its own, as DST) */
 #define subfx_off ((set.selk_hi & 64u) && bk_has(BKF_SUB))   /* (LOAF BREAKER 0.9.43, FLEXOR: SUB, the kick's SUB FX (the
                                           * SUB layer's effect, whichever) off, its settings kept; each kick its own) */
+/* (4 Dec 2026) the sculpting keys' switches (kx2.px xoff bits 2-7, xoff2 bits 0-3), heard only where a key of the
+ * layout (or SEL / REC layer) does it, as DST's */
+static int ko_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff & bit) && bk_has(f); }
+static int ko2_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff2 & bit) && bk_has(f); }
+static void kick_sw(kick_t *k)           /* (the switches on the kick handed to the engine, set.kick untouched) */
+{
+    if (terror_off)
+        KICK_TERROR(k) = 0u;
+    if (drive_off)
+        k->intensity = 0.0f;
+    if (subfx_off)
+        k->l[KL_SUB].fx = KFX_OFF;
+    if (ko_off(KO_SCR, BKF_SCR))
+        KICK_TERROR2(k) = 0u;
+    if (ko_off(KO_SCK, BKF_SCK))
+        KICK_T_SCREECH(k) = 0u;
+    if (ko_off(KO_DPL, BKF_DPL)) {
+        KICK_T_DRIVE(k) = 0u;
+        KICK_T_TYPE(k) = 0u;
+        KICK_T_SCREECH(k) = 0u;
+        KICK_T_TAIL(k) = 0u;
+    }
+    if (ko2_off(KO2_PNC, BKF_PNC))
+        k->l[KL_PUNCH].level = 0.0f;
+    if (ko2_off(KO2_GRT, BKF_GRT))
+        k->l[KL_GRIT].level = 0.0f;
+    if (ko2_off(KO2_CLK, BKF_CLK))
+        k->l[KL_CLICK].level = 0.0f;
+}
 static void kick_send(void)
 {
     uint32_t m = set.kmorph > 100u ? 100u : set.kmorph, i, j;
     if (!m) {
         kick_t k = set.kick;
-        if (terror_off)
-            KICK_TERROR(&k) = 0u;
-        if (drive_off)
-            k.intensity = 0.0f;
-        if (subfx_off)
-            k.l[KL_SUB].fx = KFX_OFF;
+        kick_sw(&k);
         kick_set(&k);
         kick_set_synth(set.ksyn);
     } else {
@@ -1373,12 +1430,7 @@ static void kick_send(void)
         k.intensity += (b->intensity - k.intensity) * t;
         for (j = 0; j < KS_N; j++)
             sy[j] = (int8_t)morph_i(set.ksyn[j], ksmem_at(set.kmorph_to % KICK_MEMS)[j], m);
-        if (terror_off)
-            KICK_TERROR(&k) = 0u;
-        if (drive_off)
-            k.intensity = 0.0f;
-        if (subfx_off)
-            k.l[KL_SUB].fx = KFX_OFF;
+        kick_sw(&k);
         kick_set(&k);
         kick_set_synth(sy);
     }

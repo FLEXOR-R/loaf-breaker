@@ -1,0 +1,84 @@
+# LOAF BREAKER (4 Dec 2026, FLEXOR: "des touches noires pour les harmoniques ... le scream et le screech ... le disto
+# plus ... sculpter le kick en live en rajoutant des layers, d'effets"): HRM SCR SCK D+ WRK MBD DEN PNC GRT CLK, the
+# last black-key functions (ARP › BLACK K3, left of R8): a press switches what they name off for the kick playing, its
+# settings kept (lit while heard: the layers' keys too, the kick having them), the next brings it back; held, its settings on the knobs (K3 the page's where it can).
+#   app/build/host/loaf-breaker_host tests/scenarios/sculptkeys.txt app/build/scenarios
+wait 4200
+layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -9 60    # (R8 round to the last: CLK, GRT, PNC, DEN, MBD, WRK, D+, SCK, SCR)
+wait 200
+expect bk_fn 39
+tap HOME
+wait 300
+kset disto2 40
+wait 100
+expect sculpt 0
+expect sculit 898
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect sculpt 8
+expect sculit 896
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect sculpt 0
+expect sculit 898
+# PNC: the PUNCH layer off and back, held K1 its LEVEL
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 6 60
+wait 200
+expect bk_fn 45
+tap HOME
+wait 300
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect sculpt 512
+key b0 down
+wait 300
+turn K1 -5 40
+wait 200
+shot sculpt_held.png
+key b0 up
+wait 100
+expect sculpt 0
+# HRM: HARMONICS off and back, held K2 the 3RD
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -7 60
+wait 200
+expect bk_fn 38
+tap HOME
+wait 300
+kset ps.h0 40
+wait 100
+expect sculit 899
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect sculpt 4
+expect sculit 898
+expect psh0 40
+shot sculpt_off.png
+key b0 down
+wait 300
+turn K1 5 40
+wait 200
+key b0 up
+wait 100
+expect psh0 50
+expect sculpt 0

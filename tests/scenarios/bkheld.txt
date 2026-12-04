@@ -10,7 +10,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -3 60   # (4 Dec 2026: BTM last)
+turn K3 -13 60   # (4 Dec 2026: BTM last; 4 Dec 2026 HRM .. CLK last)
 wait 300
 expect bk_pre 2
 tap HOME
