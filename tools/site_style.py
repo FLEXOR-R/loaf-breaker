@@ -466,7 +466,7 @@ def main(site):
              "another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
     fm1_page(site, "mirror", "Mirror", "The FM-1's screen, big",
              "Its screen and panel live on your computer, to film it, stream it or play it from here.")
-    for f in (APP / "site" / "vst_img").glob("*.png"):
+    for f in sorted((APP / "site" / "vst_img").glob("*.png")) + sorted((APP / "site" / "vst_img").glob("*.jpg")):
         (site / "vst" / f.name).write_bytes(f.read_bytes())
     home(site)
     man = site / "manual" / "index.html"

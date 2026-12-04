@@ -1,104 +1,222 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- LOAF BREAKER's VST page (24 Nov 2026, FLEXOR: "faire un onglet VST sur le site, et mettre en avant le côté VST"):
-     the plugin, LOAF BREAKER on the computer (VST3 and Standalone on Windows; VST3, AU and Standalone on a Mac), what it adds to the FM-1, its pictures
-     (app/site/vst_img/, copied to vst/ by tools/site_style.py `vst`), where to get it. tools/site_style.py puts it at
-     vst/ on the site, with the site's style and header. -->
+<!-- LOAF BREAKER's VST page (24 Nov 2026, FLEXOR: "faire un onglet VST sur le site, et mettre en avant le côté VST";
+     4 Dec 2026, FLEXOR: "met à jour la page de la VST ... avec des images comme loaf breaker for fm1, met tout à jour et
+     montre les fonctionnalités comme sur l'autre page"): laid out as the front page (home.html): a hero, three things you
+     do, then each feature beside its picture, the steps to install. The pictures are the VST 0.9.116 itself
+     (app/site/vst_img/, copied to vst/ by tools/site_style.py), taken in its LOAF LORD skin. tools/site_style.py puts it
+     at vst/ on the site, with the site's style and header. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOAF BREAKER · VST</title>
-<meta name="description" content="LOAF BREAKER as a plugin: the FM-1's firmware running in your DAW (VST3 and Standalone on Windows; VST3, AU and Standalone on a Mac), with real menus, a full sequencer, 98 breaks in CD quality and a kick library.">
-<!-- (26 Nov 2026, FLEXOR: the VST's picture wherever its link is shared, the sequencer in its base colours, LOAF LORD's black and bone) -->
+<meta name="description" content="LOAF BREAKER as a plugin: the FM-1's firmware running in your DAW (VST3 and Standalone on Windows; VST3, AU and Standalone on a Mac), synced to your DAW, with a full sequencer, a song arranger, 98 breaks in CD quality, a kick library and your FM-1 as its controller.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LOAF BREAKER · VST">
-<meta property="og:description" content="The FM-1's firmware in your DAW (Windows and Mac): real menus, a full sequencer, 98 breaks in CD quality, a kick library.">
+<meta property="og:description" content="The FM-1's firmware in your DAW (Windows and Mac): a full sequencer, a song arranger, 98 breaks in CD quality, a kick library, your FM-1 as its controller.">
 <meta property="og:image" content="https://flexor-r.github.io/loaf-breaker/vst/sequencer.png">
 <meta property="og:url" content="https://flexor-r.github.io/loaf-breaker/vst/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://flexor-r.github.io/loaf-breaker/vst/sequencer.png">
 <style>/*SITE_CSS*/
-.vst h1 { margin-top: 8px; }
-.vst .lede { color: var(--dim); max-width: 760px; margin: 0 0 22px; font-size: 18px; }
-.vst .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 30px; }
-.vst .cta a {
-  font: 700 16px/1 var(--f-display); letter-spacing: .13em; text-transform: uppercase; text-decoration: none;
-  padding: 14px 18px; border-radius: 2px; border: 1px solid var(--fg); background: none; color: var(--fg);
+body.vstp main { display: block; }
+.hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 30px; align-items: center; padding: 26px 0 46px; }
+.hero h1 { font-size: clamp(36px, 4.8vw, 56px); line-height: 1.02; margin: 12px 0 14px; max-width: 16ch; }
+.hero p { margin: 0 0 22px; color: var(--dim); font-size: 19px; max-width: 46ch; }
+.hero p b { color: var(--fg); font-weight: 600; }
+.shot { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 24px 60px -24px #000; }
+.paths { display: flex; gap: 10px; flex-wrap: wrap; }
+.small { margin-top: 16px; font: 500 14px/1.45 var(--f-body); color: var(--faint); max-width: 60ch; }
+.small a { color: var(--dim); }
+.wip { display: inline-block; margin: 0 0 6px; padding: 6px 12px; border: 1px solid var(--amber); border-radius: 4px;
+  color: var(--amber); font: 700 13px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.sec { border-top: 1px solid var(--line); padding: 54px 0; display: grid; gap: 26px; }
+.sec h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.05; margin: 8px 0 0; padding: 0; border: 0; display: block; }
+.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.does article { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; min-width: 0; }
+.does img { width: 100%; aspect-ratio: 1400 / 850; object-fit: cover; display: block; border-bottom: 1px solid var(--line); background: #000; }
+.does div { padding: 16px 18px 20px; }
+.does h3 { font-size: 26px; margin: 0 0 8px; color: var(--fg); }
+.does p { margin: 0; color: var(--dim); font-size: 16px; }
+.feat { display: grid; grid-template-columns: .85fr 1.15fr; gap: 34px; align-items: center; }
+.feat.flip { grid-template-columns: 1.15fr .85fr; }
+.feat.flip > div { order: 2; }
+.feat h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; margin: 8px 0 10px; color: var(--fg); }
+.feat p { color: var(--dim); margin: 0 0 14px; max-width: 48ch; font-size: 17px; }
+.feat ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--dim); font-size: 16px; }
+.feat li::before { content: "—"; color: var(--faint); margin-right: 10px; }
+.feat li b { color: var(--fg); font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pair figure { margin: 0; }
+.pair figcaption { color: var(--faint); font-size: 14px; margin-top: 8px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.grid4 section { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 16px 18px; }
+.grid4 h3 { margin: 0 0 6px; font-size: 21px; color: var(--fg); }
+.grid4 p { margin: 0; color: var(--dim); font-size: 15px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.steps div { border-left: 2px solid var(--fg); padding: 2px 0 2px 16px; }
+.steps b { display: block; font: 700 24px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+.steps b em { font-style: normal; color: var(--faint); margin-right: 8px; }
+.steps p { margin: 0; color: var(--dim); font-size: 16px; }
+.keys { columns: 2 280px; color: var(--dim); font-size: 15px; margin: 0; padding-left: 18px; }
+.genres { font: 800 clamp(26px, 5vw, 58px)/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em;
+  display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--faint); }
+.genres span:nth-child(odd) { color: var(--fg); }
+.ver { font: 500 13px/1.5 var(--f-body); color: var(--faint); max-width: 80ch; }
+@media (max-width: 980px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .hero, .feat, .feat.flip { grid-template-columns: 1fr; padding-top: 10px; }
+  .feat.flip > div { order: 0; }
+  .does, .steps, .pair { grid-template-columns: 1fr; }
 }
-.vst .cta a.go { background: var(--fg); color: #000; }
-.vst .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0 0 30px; }
-.vst .grid section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-.vst .grid h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 19px; }
-.vst .grid p { margin: 0; color: var(--dim); font-size: 15px; }
-.vst figure { margin: 0 0 26px; }
-.vst figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
-.vst figcaption { color: var(--dim); font-size: 14px; margin-top: 8px; }
-.vst .keys { columns: 2 280px; color: var(--dim); font-size: 15px; margin: 0 0 30px; padding-left: 18px; }
-.vst .note { color: var(--dim); font-size: 14px; max-width: 760px; }
-.vst .wip { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border: 1px solid var(--amber); border-radius: 4px;
-  color: var(--amber); font: 700 14px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
-.vst .wipnote { color: var(--dim); max-width: 760px; margin: -8px 0 22px; font-size: 15px; }
+@media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
 </style>
 </head>
-<body>
+<body class="vstp">
+<a class="skip" href="#content">Skip to content</a>
 <!--HEADER-->
-<main class="page vst">
-<div class="intro-lb"><div class="eyebrow">On your computer</div><h1>LOAF BREAKER, the plugin</h1>
-<p><b>The same machine, on your computer</b>, in Ableton, FL Studio or on its own: a big screen for everything the FM-1
-does.</p></div>
-<p class="wip">Work in progress</p>
-<p class="wipnote">The plugin is being built right now: things move from one version to the next, some pages are still
-being redrawn, and bugs are expected. Your projects stay yours, but keep a backup of anything that matters.</p>
-<p class="lede">The FM-1's firmware as a plugin: the very same code, breaks, kicks and effects, running in your DAW (VST3) or on
-its own (Standalone), on Windows and on a Mac. No 240 × 240 screen any more: every page as real menus, a full sequencer, and the
-FM-1's limits lifted.</p>
-<div class="cta">
-  <a class="go" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download (Windows, Mac)</a>
-  <a href="../breaks/">The breaks</a>
-  <a href="../manual/">The manual</a>
-</div>
+<div class="page">
+<main id="content" tabindex="-1">
 
-<div class="grid">
-  <section><h2>The same engine</h2><p>Not a remake: the FM-1's firmware itself runs inside the plugin. What you build on one sounds
-  the same on the other.</p></section>
-  <section><h2>98 breaks, CD quality</h2><p>The whole library at 44.1 kHz, 16-bit (the FM-1 holds seven, compressed), on an even
-  grid. Click the break's name: every break by category (FLEXOR, CYBERWORM AMENS, HUGE AMEN PACK, CLASSICS, yours).</p></section>
-  <section><h2>A playlist</h2><p>Your breaks in your order, saved with the project: &lt; and &gt; under the break's name, or a key
-  of your own.</p></section>
-  <section><h2>Real menus</h2><p>Every part of a page at once, each setting with the control it needs: a switch, buttons, a list,
-  or a slider with real ends. Long sliders keep a wide OFF zone.</p></section>
-  <section><h2>A real sequencer</h2><p>The break's 32 steps (each its slice's waveform), the kick's 64, the snare, hat and clap; click
-  or paint, the step's HITS, chance, nudge and notes, the 64 patterns above.</p></section>
-  <section><h2>Keyboard first</h2><p>Arrows through the grid, ENTER puts a step, F1–F8 the pages, CTRL shortcuts for the rest. Every
-  key remappable, with its modifiers.</p></section>
-  <section><h2>Your FM-1, managed</h2><p>Read your FM-1 over USB: hear its kicks, send or take kicks, patterns and tracks one by one,
-  the rest of the machine left as it was.</p></section>
-  <section><h2>A kick library</h2><p>As many kicks as you like on the computer, named and filed in folders, heard before they go
-  to the FM-1 or into the plugin.</p></section>
-  <section><h2>Skins</h2><p>LOAF LORD's black and bone by default, the FM-1's 24 skins, one that follows your FM-1, or your own,
-  colour by colour.</p></section>
-</div>
+<section class="hero">
+  <div>
+    <div class="eyebrow">On your computer</div>
+    <h1>LOAF BREAKER, the plugin</h1>
+    <p><b>The FM-1's firmware, running in your DAW</b>: the same kicks, breaks and effects, the very same code, with a big
+    screen for everything. In Ableton, FL Studio, Logic, Bitwig or on its own. Synced to your DAW, with a real sequencer,
+    a song arranger and 98 breakbeats in CD quality.</p>
+    <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download (Windows, Mac)</a><a class="btn" href="../">LOAF BREAKER for FM-1</a></div>
+    <div class="small"><span class="wip">Work in progress</span><br>Free · VST3 and Standalone on Windows; VST3, AU and
+    Standalone on a Mac · Things still move from one version to the next: keep a backup of what matters.</div>
+  </div>
+  <img class="shot" src="sequencer.png" alt="The LOAF BREAKER VST playing: the break's waveform on top of the sequencer, the kick, snare, hat and clap rows, the playhead, the master's waveform in the header" width="1400" height="850">
+</section>
 
-<figure><img src="sequencer.png" alt="The sequencer: the break's steps with their waveforms, the kick, snare, hat and clap rows, the step's settings below" loading="lazy"><figcaption>The sequencer, in the VST's own colours (skin LOAF LORD): the break's steps with their slices' waveforms, the drums, the step's settings below.</figcaption></figure>
-<figure><img src="menus.png" alt="The kick's TAIL: the kick drawn big in rekordbox's RGB colours, its parts as cards, each setting a slider or buttons" loading="lazy"><figcaption>A page as menus: the kick's TAIL, all its parts at once, the kick drawn in RGB as on rekordbox. The FM-1's screen stays in a corner, if you want it.</figcaption></figure>
-<figure><img src="manager.png" alt="The manager: the VST's kicks, patterns and tracks, the kick library, the FM-1's" loading="lazy"><figcaption>The manager: the plugin, your kick library, your FM-1.</figcaption></figure>
+<section class="sec" id="does">
+  <div><div class="eyebrow">What you do with it</div><h2>Everything the FM-1 does, with room to see it</h2></div>
+  <div class="does">
+    <article><img src="menus.png" alt="The kick's TAIL page: the kick drawn big over 1.5 s in RGB, its settings as cards with tiles and sliders" loading="lazy">
+      <div><h3>Shape your kick</h3><p>The kick drawn big as you turn it, every setting of a page on screen at once, with
+      the control it needs: tiles, buttons, lists, sliders. Twenty kicks in the project, a library on your disk.</p></div></article>
+    <article><img src="sequencer.png" alt="The sequencer: the break's steps with their waveforms, the four drums' steps, the step's settings below" loading="lazy">
+      <div><h3>Program the beat</h3><p>The break's 32 steps with their own waveforms, the kick's 64, the snare, hat and clap:
+      click or paint, set each step's hits, chance and nudge. Keyboard first: arrows and ENTER.</p></div></article>
+    <article><img src="song.jpg" alt="The song arranger: eight tracks on a timeline, each block a pattern, a drop between them" loading="lazy">
+      <div><h3>Build the set</h3><p>Lay your patterns on eight tracks like in a DAW, stretch them, drop builds and drops
+      between them, and play the track. Or play it all live from the pads.</p></div></article>
+  </div>
+</section>
 
-<h2>Keys</h2>
-<ul class="keys">
-  <li>SPACE play · F1–F8 the pages · TAB the tabs</li>
-  <li>Arrows: the sequencer's cursor (SHIFT a beat, CTRL a bar)</li>
-  <li>ENTER a step on / off · DEL off</li>
-  <li>ALT+↑↓ hits (the break: its slice) · SHIFT+↑↓ note / pitch</li>
-  <li>[ ] the lane a step earlier / later</li>
-  <li>CTRL+S save · CTRL+Z undo · CTRL+C / V the pattern</li>
-  <li>CTRL+B the breaks · C / V the playlist · CTRL+G the manager</li>
-  <li>QWERTYUI ASDFGHJK the 16 slices · 1–0 and - the pads</li>
-</ul>
-<p class="note">Windows 10 or 11, 64-bit: unzip, copy <b>LOAF BREAKER.vst3</b> into C:\Program Files\Common Files\VST3, rescan in
-your DAW. Mac (macOS 11 or later, Apple Silicon or Intel): the Mac zip has the VST3, the AU (Logic) and the app; it is not
-signed by Apple, so run <b>xattr -cr</b> on the unzipped folder once (its LISEZ-MOI says how), then copy the plugins into
-~/Library/Audio/Plug-Ins. LOAF BREAKER is FLEXOR's, built on CHOPPAH by Laurens Profittlich (profikid).</p>
+<section class="sec">
+  <div class="feat">
+    <div><div class="eyebrow">Sound design</div><h3>The whole kick engine, laid out</h3>
+      <p>Each section of the FM-1's KICK menu as one page: the layers, the tail, the distortion, the EQs, two effects.</p>
+      <ul><li><b>DIST</b>: DISTO, DISTO + and its nine shapes drawn, SCREAM, HARMONICS, DRIVE ENV, WRECK, MB DRIVE</li>
+        <li><b>EQ</b>: the PRE EQ into the distortion and the KICK EQ after it, as curves you drag</li>
+        <li><b>SUB SPLIT</b>: the sub kept clean under the distortion</li>
+        <li>Eleven built-in kicks, from 909 to DOOMCORE, as a starting point</li></ul></div>
+    <img class="shot" src="dist.jpg" alt="The kick's DIST page: DISTO, DISTO + with its curves, SCREAM, HARMONICS, SUB SPLIT, DRIVE ENV, WRECK, MB DRIVE" loading="lazy" width="1400" height="850">
+  </div>
+  <div class="pair">
+    <figure><img class="shot" src="eq.jpg" alt="The kick's EQ page: the PRE EQ and the KICK EQ as curves with their points" loading="lazy" width="1400" height="850"><figcaption>EQ: the PRE EQ (into the distortion) and the KICK EQ, each band's DB, FREQ and Q.</figcaption></figure>
+    <figure><img class="shot" src="drums.jpg" alt="The drums page: the snare drawn, its sections, the SNARE LAB's settings" loading="lazy" width="1400" height="850"><figcaption>The drums: snare, hat and clap, each with its LAB to build your own.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="feat flip">
+    <div><div class="eyebrow">Breaks</div><h3>98 breakbeats, CD quality</h3>
+      <p>The whole library at 44.1 kHz, 16-bit, on an even grid (the FM-1 holds six, compressed). Click the break's name:
+      every break by category, FLEXOR's own, the Amen packs, the classics, yours.</p>
+      <ul><li><b>A playlist</b> in your order, saved with the project: &lt; and &gt; under the break's name</li>
+        <li>The break always drawn, its slices, a click plays one</li>
+        <li>Waveforms as you like them: RGB, SERATO, 3 BAND, BLUE or the FM-1's</li>
+        <li>CHAOS, SHRED and BRK SEQ to make the break your own</li></ul></div>
+    <img class="shot" src="breaks.jpg" alt="The break menu: the 98 breaks by category, the classics open with their tempos" loading="lazy" width="1400" height="850">
+  </div>
+</section>
+
+<section class="sec">
+  <div class="feat">
+    <div><div class="eyebrow">In your DAW</div><h3>Locked to your DAW</h3>
+      <p>The plugin follows your DAW's tempo and transport, at once, playing or stopped. Bounce it faster than real time:
+      it stays in time.</p>
+      <ul><li><b>DAW mode</b>: it plays only when a MIDI clip plays, the rest of the time it waits in time</li>
+        <li><b>Three more outputs</b>: KICK, DRUMS and BREAK on their own mixer channels</li>
+        <li><b>Eight macros</b>, automatable, each on a knob function of your choice</li>
+        <li>Drag a pattern into your DAW as a MIDI clip · presets of the whole plugin</li>
+        <li>LUFS and true peak meters on the master, its waveform in the header or in a window of its own</li></ul></div>
+    <img class="shot" src="master.jpg" alt="The master's waveform opened big over the page, with its LUFS and true peak" loading="lazy" width="1400" height="850">
+  </div>
+</section>
+
+<section class="sec">
+  <div class="feat flip">
+    <div><div class="eyebrow">Your FM-1</div><h3>The plugin and the machine, together</h3>
+      <p>Everything you make in the plugin can go to the FM-1, and back. One firmware, so it sounds the same on both.</p>
+      <ul><li><b>The manager</b>: read your FM-1 over USB, hear its kicks, send or take kicks, patterns and tracks one by
+        one, the rest of the machine left as it was</li>
+        <li><b>A kick library</b> on your computer: named, filed in folders, heard before it goes anywhere</li>
+        <li><b>Play the plugin with your FM-1</b>: its keys, knobs and buttons drive the VST, its lights follow it</li>
+        <li>The FM-1's own screen in a corner, or in a window of its own</li></ul></div>
+    <img class="shot" src="manager.png" alt="The manager: the VST's kicks on the left, the FM-1 on the right, COPY between them" loading="lazy" width="1400" height="850">
+  </div>
+</section>
+
+<section class="sec">
+  <div><div class="eyebrow">And also</div><h2>Every page of the machine</h2></div>
+  <div class="pair">
+    <figure><img class="shot" src="live.jpg" alt="The LIVE page: the break drawn in RGB with its sixteen slices, the four knobs as sliders, the pads below" loading="lazy" width="1400" height="850"><figcaption>LIVE: the break and its slices, the pads at the bottom, a click on a pad for its settings.</figcaption></figure>
+    <figure><img class="shot" src="effects.jpg" alt="The EFFECTS page: the effect list, CRUNCH's settings, its modulation" loading="lazy" width="1400" height="850"><figcaption>EFFECTS: the four slots of the chain, every effect with its settings and its modulation.</figcaption></figure>
+  </div>
+  <div class="grid4">
+    <section><h3>Same engine</h3><p>Not a remake: the FM-1's firmware runs inside the plugin. What you build sounds the
+    same on both.</p></section>
+    <section><h3>Skins</h3><p>LOAF LORD's black and bone, BLOOD, TOXIC, ICE, RUST, PAPER, the FM-1's 24, or your own.</p></section>
+    <section><h3>Any screen</h3><p>Any window size, full screen or borderless, drawn sharp on every monitor.</p></section>
+    <section><h3>Keyboard first</h3><p>Every action a key, remappable with its modifiers. F1–F8 the pages, arrows through
+    the grid.</p></section>
+  </div>
+</section>
+
+<section class="sec">
+  <div><div class="eyebrow">Keys</div><h2>Without the mouse</h2></div>
+  <ul class="keys">
+    <li>SPACE play · F1–F8 the pages · TAB the tabs</li>
+    <li>Arrows: the sequencer's cursor (SHIFT a beat, CTRL a bar)</li>
+    <li>ENTER a step on / off · DEL off</li>
+    <li>ALT+↑↓ hits (the break: its slice) · SHIFT+↑↓ note / pitch</li>
+    <li>[ ] the lane a step earlier / later</li>
+    <li>CTRL+S save · CTRL+Z undo · CTRL+C / V the pattern</li>
+    <li>CTRL+B the breaks · C / V the playlist · CTRL+G the manager</li>
+    <li>QWERTYUI ASDFGHJK the 16 slices · 1–0 and - the pads · F11 full screen</li>
+  </ul>
+</section>
+
+<section class="sec" id="get">
+  <div><div class="eyebrow">Get started</div><h2>Three steps</h2></div>
+  <div class="steps">
+    <div><b><em>1</em>Download</b><p>The Windows zip, or the Mac zip, from <a href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">the latest release</a>.</p></div>
+    <div><b><em>2</em>Install</b><p>Windows 10 or 11, 64-bit: copy <strong>LOAF BREAKER.vst3</strong> into C:\Program Files\Common
+    Files\VST3. Mac (macOS 11 or later): run <strong>xattr -cr</strong> on the unzipped folder once (not signed by Apple; its
+    LISEZ-MOI says how), then copy the plugins into ~/Library/Audio/Plug-Ins.</p></div>
+    <div><b><em>3</em>Play</b><p>Rescan your plugins, put LOAF BREAKER on an instrument track and press play in your DAW.
+    Or open the standalone app.</p></div>
+  </div>
+  <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download (Windows, Mac)</a><a class="btn" href="../manual/">The manual</a><a class="btn" href="../breaks/">The breaks</a></div>
+</section>
+
+<section class="sec">
+  <div class="eyebrow">Made for</div>
+  <div class="genres"><span>Hardcore</span><span>Gabber</span><span>Breakcore</span><span>Terror</span><span>Speedcore</span></div>
+  <p class="ver">The pictures: the VST 0.9.116, skin LOAF LORD. LOAF BREAKER is FLEXOR's, built on CHOPPAH by Laurens
+  Profittlich (profikid), on fm1-base and felucca-bsp. M-VAVE and FM-1 are trademarks of their owners; LOAF BREAKER is
+  not affiliated with M-VAVE.</p>
+</section>
+
 </main>
+</div>
+<!--FOOT-->
 </body>
 </html>
