@@ -89,10 +89,10 @@ turn K4 5 30
 wait 200
 expect sroll0 0
 expect bs4 33825
-# SELECT on: KICK+BRK (3 Dec 2026: STEP before it); left: STEP again
+# SELECT on: BRK SEQ (3 Dec 2026: STEP before it); left: STEP again
 turn SELECT 1 10
 wait 200
-expect plkon 1
+expect chpg 3
 turn SELECT -1 10
 wait 200
 expect seqv 3

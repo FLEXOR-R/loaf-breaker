@@ -78,7 +78,7 @@ DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bas
 ### 5. Build and drop
 
 **SEL + ENV**: a build, then the drop at the end of the break's loop. Then write your own patterns on **SEQ** (white keys: the
-steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, STEP, KICK+BRK, BRK SEQ or GROOVE) and chain them on **ENV**
+steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, STEP, BRK SEQ or GROOVE) and chain them on **ENV**
 (TRACKS: patterns and drops one after another).
 
 ### Two buttons to remember
@@ -181,7 +181,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | --- | --- | --- |
 | HOME | LIVE | PERFORM, GENERATOR, SPLIT (EXPERT), CHAOS, CHAOS+, SHRED; HOME again: the next tab. HOME is the main page: FX, ENV, LFO, GLO, ARP or SEQ pressed again come back to it. Its waveform's settings are SYSTEM › DISPLAY's |
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
-| SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step), **KICK+BRK** (the kick over BRK SEQ), **BRK SEQ** and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
+| SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step), **BRK SEQ** and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
 | LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
@@ -283,7 +283,7 @@ all. A black key set to **SPL** turns the split on and off (§4).
 
 ### BRK SEQ
 
-**SEQ › BRK SEQ** (SELECT, after KICK+BRK), a sequencer of your break's own drums, with its own **sixteen
+**SEQ › BRK SEQ** (SELECT, after STEP), a sequencer of your break's own drums, with its own **sixteen
 patterns**, BP1-BP16, each pattern of SEQ playing the one you gave it (above). Five lanes, each placed step by step as on SEQ:
 
 - **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
@@ -326,12 +326,6 @@ rolled, pitched or cut (EVOLVE, TARGET, WHERE, COLOR as set), and MATH makes the
 13 16ths: a solid BRK SEQ pattern, varied live. The kick and the drums are not touched. A black key set to **BSQ** turns
 BRK SEQ off and on, its patterns kept (lit while BRK SEQ plays; a key you had set to SCH does the same); an edit on the page
 turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
-
-**KICK+BRK** (SEQ, SELECT before BRK SEQ) is BRK SEQ with the pattern's own kick lane on top, **K** on red: the
-synthesized kick over the break's kick, snare and hat, one bar of each, to write them against each other. ALGORITHM goes
-bar by bar, the kick's row first then K S H L FX (no MIX here: it is BRK SEQ's); on the kick's row the white keys are its
-steps and K1-K4 SEQ's own (FILL, KICK, CLR / 4X4, LENGTH), on the others BRK SEQ's. PRESETS picks the break pattern, as on
-BRK SEQ.
 
 ### CHAOS
 
@@ -671,8 +665,8 @@ into another group. A new group starts with 16 empty patterns.
 BP1; a preset by its name, P1+AMEN). **SELECT** picks the tab: **BAR** (one bar of everything, large, the break's half
 on top), **LANE** (one drum's four bars and its steps' settings), **FULL** (every bar of the drums, in their colours: the
 kick red, the snare amber, the hat cyan, the clap violet, two lines between two drums, the upper one's colour and the
-lower one's, across the steps), **STEP** (the break step by step), **KICK+BRK** (the kick's lane over BRK SEQ's, below), **BRK SEQ** (the
-break's own sequencer, below; KICK+BRK and BRK SEQ are EXPERT's) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
+lower one's, across the steps), **STEP** (the break step by step), **BRK SEQ** (the
+break's own sequencer, below; EXPERT's) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
 on the tab (FULL: every bar of the kick, the snare, the hat and the clap, top to bottom and round). **SEQ again** goes
 back to HOME.
 

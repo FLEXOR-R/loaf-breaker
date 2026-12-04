@@ -1006,45 +1006,16 @@ static uint8_t *pl_ratep(uint32_t l) { return l < 3u ? &poly_now->rate[l] : l ==
 static uint8_t *pl_lb(uint32_t l) { return l < 3u ? poly_now->st[l] : polyx_now->l; }
 static uint32_t pl_n(uint32_t l) { return pl_steps(*pl_lenp(l % 5u)); }
 static uint32_t pl_bars(uint32_t l) { return pl_n(l) > 16u ? pl_n(l) / 16u : 1u; }   /* (1-16 steps: one bar, drawn whole) */
-/* (3 Dec 2026, FLEXOR: "le séquenceur du kick synthétisé ... et le séquenceur de break ... superposés dans un seul
- * onglet"): KICK+BRK (ui.plk), BRK SEQ's page with the pattern's kick lane on top, ui.plane PL_KROW + its bar, its keys
- * the kick's steps, its knobs SEQ's own on that lane (FILL, KICK, CLR / 4X4, LENGTH); no MIX row there */
-#define PL_KROW 24u
-static void seq_value(int i, char *t);   /* (seq.c, further on) */
-static void seq_turn(int i, int32_t d);
-static pat_t *pl_kpat(void) { return &pats.p[set.pattern % NPAT]; }
-static uint32_t pl_kbars(void) { return drum_bars(pl_kpat(), DR_KICK); }
-static void pl_kseq(uint32_t r, int i, int32_t d, char *t)   /* (the kick row's knob i: SEQ's, on the kick's lane) */
-{
-    uint8_t sv = ui.seqv, sl = ui.seq_lane, sb = ui.seq_brk, nk = ui.note_key;
-    ui.seqv = 0u;                        /* (SV_GRID: a lane's knobs, not STEP's) */
-    ui.seq_lane = (uint8_t)(2u + (r - PL_KROW) % 4u);   /* (SL_KICK + the bar: seq.c's enum, further on) */
-    ui.seq_brk = 0u;
-    ui.note_key = 0u;
-    if (t)
-        seq_value(i, t);
-    else
-        seq_turn(i, d);
-    ui.seqv = sv;
-    ui.seq_lane = sl;
-    ui.seq_brk = sb;
-    ui.note_key = nk;
-}
 static uint32_t pl_row(void)             /* the row, made valid (a lane shortened: its first bar) */
 {
     uint32_t r = ui.plane;
-    if (r >= PL_KROW)
-        return !ui.plk ? 0u : r - PL_KROW < pl_kbars() ? r : PL_KROW;
     if (r >= PL_MIX)
-        return ui.plk ? PL_KROW : PL_MIX;
+        return PL_MIX;
     return r % 4u < pl_bars(r / 4u) ? r : r & ~3u;
 }
 static const char *pl_kname(int i)       /* (the row's knobs' names) */
 {
-    static const char *const KK[4] = {"FILL", "KICK", "CLR / 4X4", "LENGTH"};
     uint32_t r = pl_row();
-    if (r >= PL_KROW)
-        return KK[i & 3];
     return PL_NAME[r >= PL_MIX ? 1 : r / 4u == PL_FXL ? 2 : 0][i & 3];
 }
 static int pl_get(uint32_t l, uint32_t s)
@@ -1134,10 +1105,6 @@ static void poly_value(int i, char *t)
     const pl_pat_t *p = poly_now;
     uint32_t r = pl_row(), l = r / 4u;
     t[0] = 0;
-    if (r >= PL_KROW) {
-        pl_kseq(r, i, 0, t);
-        return;
-    }
     if (r < PL_MIX) {
         if (i == 0)
             int_text((int32_t)pl_n(l), t);
@@ -1172,11 +1139,6 @@ static void poly_turn(int i, int32_t d)
     uint32_t r = pl_row(), l = r / 4u, n, s;
     int32_t sg = d > 0 ? 1 : -1;
     char t[16], nm[24];
-    if (r >= PL_KROW) {                  /* (KICK+BRK's kick row: SEQ's own knobs on the kick's lane) */
-        pl_kseq(r, i, d, 0);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
     if (r < PL_MIX && i == 0) {          /* LENGTH: 16 32 64; longer, the new bars as the first (when empty) */
         uint32_t was = pl_n(l), at = was < 16u ? was - 1u : was == 16u ? 15u : was == 32u ? 16u : 17u, e = 1u;   /* (1-15, then
                                           * 16 32 64, 2 Dec 2026) */
@@ -1291,34 +1253,22 @@ static void pl_row_say(void)
     uint32_t r = pl_row();
     char t[12];
     t[0] = 0;
-    if (r < PL_MIX || r >= PL_KROW) {
+    if (r < PL_MIX) {
         text_cat(t, "BAR ");
         int_text(r % 4u + 1u, t + 4);
     }
-    app_say(r >= PL_KROW ? "KICK LANE" : r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
+    app_say(r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
 }
 static uint8_t pl_dbar;                  /* (the bar shown: the row's; MIX keeps the bar it was reached from) */
 static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, each bar's MIX after its lanes (K S H L FX MIX
                                           * of bar 1, of bar 2 ..), round (2 Dec 2026, FLEXOR: MIX on every page, no
                                           * scrolling down to reach it) */
 {
-    uint8_t o[PL_KROW + 8u], ob[PL_KROW + 8u];
-    uint32_t r = pl_row(), n = 0u, b, l, at = 0u, nb = ui.plk ? pl_kbars() : 1u;
+    uint8_t o[PL_MIX + 8u], ob[PL_MIX + 8u];
+    uint32_t r = pl_row(), n = 0u, b, l, at = 0u, nb = 1u;
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
     for (b = 0; b < nb; b++) {
-        if (ui.plk) {                    /* (KICK+BRK: the kick's bar first, no MIX) */
-            if (b < pl_kbars()) {
-                ob[n] = (uint8_t)b;
-                o[n++] = (uint8_t)(PL_KROW + b);
-            }
-            for (l = 0; l < 5u; l++)
-                if (b < pl_bars(l)) {
-                    ob[n] = (uint8_t)b;
-                    o[n++] = (uint8_t)(l * 4u + b);
-                }
-            continue;
-        }
         for (l = 0; l < 5u; l++)
             if (b < pl_bars(l)) {
                 ob[n] = (uint8_t)b;
@@ -1373,17 +1323,6 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
 static void poly_key(uint32_t i)         /* a white key: the row's step on or off (FX: the effect picked put or taken) */
 {
     uint32_t r = pl_row(), l = r / 4u, s = (r % 4u) * 16u + (i & 15u);
-    if (r >= PL_KROW) {                  /* (KICK+BRK: the kick's step, as on SEQ) */
-        uint32_t b = r - PL_KROW, m = drum_bar(pl_kpat(), DR_KICK, b) ^ 1u << (i & 15u);
-        char t[12];
-        drum_bar_set(pl_kpat(), DR_KICK, b, m);
-        pat_lanes_out();
-        set_dirty = 1u;
-        int_text((int32_t)(b * 16u + (i & 15u)) + 1, t);
-        app_say(m >> (i & 15u) & 1u ? "KICK" : "KICK OFF", t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
     if (r >= PL_MIX || s >= pl_n(l))     /* (a lane under 16 steps: its keys 1 .. n) */
         return;
     if (l == PL_FXL) {
@@ -1402,12 +1341,6 @@ static uint32_t poly_keys_lit(const brk_status_t *st, int8_t *head)   /* (seq.c 
 {
     uint32_t r = pl_row(), l = r / 4u, m = 0u, i;
     int32_t now;
-    if (r >= PL_KROW) {                  /* (the kick's bar, the step playing in it) */
-        uint32_t b = r - PL_KROW;
-        if (st->playing && st->bar64 >= 0 && (uint32_t)(st->bar64 >> 4) % pl_kbars() == b)
-            *head = (int8_t)(st->bar64 & 15);
-        return drum_bar(pl_kpat(), DR_KICK, b);
-    }
     if (r >= PL_MIX)
         return 0u;
     for (i = 0; i < 16u && (r % 4u) * 16u + i < pl_n(l); i++)
@@ -1447,13 +1380,12 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     static const char *const LT[5] = {"K", "S", "H", "L", "FX"};
     const pl_pat_t *p = poly_now;
     const plx_t *x = polyx_now;
-    uint32_t l, s, r = pl_row(), nb = ui.plk ? pl_kbars() : 1u, kk = ui.plk ? 1u : 0u;
-    int32_t y0 = 79, h = ui.plk ? 21 : 19, y;   /* (the lanes 19 rows each, MIX 31 below them: 2 Dec 2026; KICK+BRK
-                                          * six rows of 21, no MIX) */
+    uint32_t l, s, r = pl_row(), nb = 1u;
+    int32_t y0 = 79, h = 19, y;          /* (the lanes 19 rows each, MIX 31 below them: 2 Dec 2026) */
     char t[24];
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
-    if (r < PL_MIX || r >= PL_KROW)
+    if (r < PL_MIX)
         pl_dbar = (uint8_t)(r % 4u);
     pl_dbar = (uint8_t)(pl_dbar % nb);
     cv_oy = -top;
@@ -1490,28 +1422,10 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv_text(xx, 65, &FONT_XS, nx, C_AMB);
         }
     }
-    if (kk) {                            /* (KICK+BRK: the pattern's kick lane on top, its bar, a rule under it) */
-        uint32_t kb = pl_kbars(), b = pl_dbar % kb, m = drum_bar(pl_kpat(), DR_KICK, b);
-        int own = b == pl_dbar, now = -1;
-        if (st->playing && st->bar64 >= 0 && (uint32_t)(st->bar64 >> 4) % kb == b)
-            now = st->bar64 & 15;
-        y = y0;
-        if (r == PL_KROW + b)
-            cv_rect(0, y - 1, 240, h + 1, C_LINE);
-        cv_rect(1, y + 2, 15, h - 5, own ? DR_COL[0] : C_GRAY);   /* (the pattern's kick: K on its colour, the break's K
-                                          * in its colour alone) */
-        cv_text(1 + (15 - text_w(&FONT_XS, "K")) / 2, y + (h - 7) / 2, &FONT_XS, "K", C_BLACK);
-        for (s = 0; s < 16u; s++) {
-            int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u);
-            int on = (int)(m >> s & 1u);
-            cv_rect(xx, y + 1, 12, h - 3, now == (int32_t)s ? C_WHITE : on ? (own ? DR_COL[0] : C_GRAY) : C_BLOCK);
-        }
-        cv_rect(0, y + h - 1, 240, 1, C_AMB);
-    }
     for (l = 0; l < 5u; l++) {
         uint32_t b = pl_dbar % pl_bars(l);
         int own = b == pl_dbar, now = pl_step_now(st, l);
-        y = y0 + (int32_t)(l + kk) * h;
+        y = y0 + (int32_t)l * h;
         if (r == l * 4u + b)
             cv_rect(0, y - 1, 240, h + 1, C_LINE);
         cv_text(3, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
@@ -1532,7 +1446,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     }
     y = y0 + 5 * h + 1;
     h = 206 - y;                         /* (MIX: to the cards, 31 rows) */
-    if (!kk) {                           /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
+    {                                    /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
                                           * séquenceur", not words noted round it: a band of its own under an amber rule,
                                           * its three settings as framed cells, name and value) */
         static const char *const GN[2] = {"HOLD", "BREAK"};

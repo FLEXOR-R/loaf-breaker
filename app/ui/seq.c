@@ -143,31 +143,27 @@ static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by s
 static void step_say(const char *what);
 /* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
  * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
- * the break's rows gone from the tabs), 3 STEP, 4 KICK+BRK, 5 BRK SEQ (both PG_CHAOS chpg 3, ui.plk), 6 GROOVE (GP_FILL);
- * SELECT round them from any */
-#define PAT_TABS 7u
+ * the break's rows gone from the tabs), 3 STEP, 4 BRK SEQ (PG_CHAOS chpg 3), 5 GROOVE (GP_FILL); SELECT round them from
+ * any. (KICK+BRK, the pattern's kick lane over BRK SEQ, was a tab in 0.9.117-0.9.118: FLEXOR, 4 Dec 2026, "enlève le
+ * kick plus break seq ... on va garder juste le séquenceur de break") */
+#define PAT_TABS 6u
 static uint32_t pat_tab_pos(void)
 {
     if (ui.page == PG_GLOBAL)
-        return 6u;
+        return 5u;
     if (ui.page == PG_CHAOS)
-        return ui.plk ? 4u : 5u;
+        return 4u;
     return ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 3u : 2u;
 }
 static void pat_tab_go(uint32_t v)
 {
-    if (v == 6u) {
+    if (v == 5u) {
         global_part(GP_FILL);
         return;
     }
-    if (v == 4u || v == 5u) {            /* (each its own row: KICK+BRK opens on the kick's, BRK SEQ on its last) */
-        static uint8_t row[2] = {0u, PL_KROW};
-        uint8_t k = (uint8_t)(v == 4u), on = (uint8_t)(ui.page == PG_CHAOS && ui.chpg == 3u);
-        row[on ? ui.plk : ui.plane >= PL_KROW] = ui.plane;   /* (the row left, kept for its tab) */
-        ui.plane = row[k];
+    if (v == 4u) {
         ui.page = PG_CHAOS;
         ui.chpg = 3u;
-        ui.plk = k;
         return;
     }
     ui.page = PG_SEQ;
@@ -179,8 +175,8 @@ static void pat_tab_go(uint32_t v)
     else
         seq_view_set(1u);
 }
-static int pat_tab_ok(uint32_t v) { return !set.novice || (v != 4u && v != 5u); }   /* (3 Dec 2026, FLEXOR: "le séquenceur
-                                          * de break ... n'a pas à y être" in BEGINNER: no KICK+BRK, no BRK SEQ) */
+static int pat_tab_ok(uint32_t v) { return !set.novice || v != 4u; }   /* (3 Dec 2026, FLEXOR: "le séquenceur de break
+                                          * ... n'a pas à y être" in BEGINNER: no BRK SEQ) */
 static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
 {
     uint32_t p = pat_tab_pos(), k;

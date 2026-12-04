@@ -80,9 +80,9 @@ expect ppat 0
 expect pls 32000
 turn PRESET -1 10
 wait 200
-tap SEQ   # (3 Dec 2026: BRK SEQ PATTERN's, SELECT: FULL > STEP > KICK+BRK > BRK SEQ)
+tap SEQ   # (3 Dec 2026: BRK SEQ PATTERN's, SELECT: FULL > STEP > BRK SEQ)
 wait 300
-turn SELECT 3 10
+turn SELECT 2 10
 wait 300
 expect page 13
 expect chpg 3

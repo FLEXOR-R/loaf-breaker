@@ -2,42 +2,24 @@
 # séquenceur de break comme dans break seq, tous superposés dans un seul onglet. avec un systeme de break patterns
 # assignables a chaque pattern classique. Le haut de l'écran affiche désormais P0 + BP0"; "SEQ + BRK SEQ seulement mais
 # tu supprime full et tu le remplace par drum que tu nommera full ... et tu met groove tout a la fin des onglets"):
-# PATTERN's tabs P1+BP1 BAR LANE FULL STEP KICK+BRK BRK SEQ GROOVE; KICK+BRK the pattern's kick lane over BRK SEQ's;
-# each pattern its own BRK SEQ pattern, back as the pattern comes in; HOME without BRK SEQ.
+# PATTERN's tabs P1+BP1 BAR LANE FULL STEP BRK SEQ GROOVE (KICK+BRK, 0.9.117-0.9.118, gone: FLEXOR, 4 Dec 2026,
+# "on va garder juste le séquenceur de break"); each pattern its own BRK SEQ pattern, back as the pattern comes in; HOME without BRK SEQ.
 #   app/build/host/loaf-breaker_host tests/scenarios/seqbsq.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300
 expect page 6
-# SELECT: FULL (the simulator opens on the grid) > STEP > KICK+BRK, its kick row first
+# SELECT: FULL (the simulator opens on the grid) > STEP > BRK SEQ
 turn SELECT 2 10
 wait 300
 expect page 13
 expect chpg 3
-expect plkon 1
-expect plrow 24
 expect pbp 0
-# the kick's steps 1 and 5 from its row
-tapkey w0
-wait 100
-tapkey w4
-wait 100
-expect kbar0 17
 # PRESETS: BRK SEQ's pattern, the preset AMEN, now P1's own
 turn PRESET 16 10
 wait 300
 expect ppat 16
 expect pbp 17
-shot kickbrk.png
-# ALGORITHM on: the break's K row
-turn ALGO 1 10
-wait 200
-expect plrow 0
-# SELECT: BRK SEQ, no kick row
-turn SELECT 1 10
-wait 300
-expect plkon 0
-expect chpg 3
 shot seq_bsq.png
 # GROOVE last, then round to BAR; PRESETS: P2, none given: AMEN stays
 turn SELECT 1 10
@@ -55,7 +37,7 @@ expect ppat 16
 # P2: BP3 (BRK SEQ, PRESETS back to its place 2)
 turn SELECT -2 10
 wait 300
-expect plkon 0
+expect chpg 3
 turn PRESET -14 10
 wait 300
 expect ppat 2
@@ -87,7 +69,7 @@ shot seq_pbp.png
 tap PLAY
 wait 300
 # SEQ on BRK SEQ: HOME, as SEQ on SEQ
-turn SELECT 3 10
+turn SELECT 2 10
 wait 300
 expect page 13
 tap SEQ
@@ -103,7 +85,7 @@ wait 300
 expect page 13
 expect chpg 0
 shot home_tabs.png
-# BEGINNER (FLEXOR: "le séquenceur de break ... n'a pas à y être"): no KICK+BRK, no BRK SEQ; SETUP's K3 MODE lit
+# BEGINNER (FLEXOR: "le séquenceur de break ... n'a pas à y être"): no BRK SEQ; SETUP's K3 MODE lit
 tap GLO
 wait 300
 turn SELECT 1 10
