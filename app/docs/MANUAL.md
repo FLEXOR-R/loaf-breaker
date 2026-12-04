@@ -301,7 +301,7 @@ the whole width and its white keys 1 to n set them. The page shows one bar of ev
 (BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
 roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
-**ALGORITHM** picks the row bar by bar: K, S, H, L, FX and **MIX** of bar 1, then of bar 2 ...: MIX is never more than a detent past the bar you are on. **SEL + ALGORITHM**
+**ALGORITHM** picks the row bar by bar: K, S, H, L, FX and **MIX** of bar 1, then of bar 2 ...: MIX is never more than a detent past the bar you are on. **SELECT** jumps straight to the next or previous bar and keeps the row you are on (K bar 1 › K bar 2 › K bar 3 › K bar 4, round within that lane's own bars), so a 64-step lane is a few detents away; the tempo is then **SEL + SELECT**, as on every page. The row you are on is framed white, its letter filled with its colour. **SEL + ALGORITHM**
 changes the break (as on SEQ). The **white keys** put
 the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
 

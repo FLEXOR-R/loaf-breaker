@@ -1,0 +1,54 @@
+# LOAF BREAKER (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... je suis obligé de défiler tout en bas 1 fois,
+# 2 fois, 3 fois ... un raccourci"; his pick): SELECT on HOME › BRK SEQ, the bar, the lane kept, round within the lane's
+# own bars; the tempo SEL + SELECT there, as on every page.
+#   app/build/host/loaf-breaker_host tests/scenarios/polybar.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect chpg 3
+expect plrow 0
+expect tempo10 1700
+# the kick 64 steps (K1 LENGTH: 32 > 64), then SELECT bar 2, bar 4, round to bar 1
+turn K1 1 10
+wait 100
+expect plk 64000
+turn SELECT 1 10
+wait 100
+expect plrow 1
+turn SELECT 2 10
+wait 100
+expect plrow 3
+shot polybar.png
+turn SELECT 1 10
+wait 100
+expect plrow 0
+expect tempo10 1700
+# the snare's row (32 steps, two bars): SELECT round within them
+turn ALGO 1 10
+wait 100
+expect plrow 4
+turn SELECT 1 10
+wait 100
+expect plrow 5
+turn SELECT 1 10
+wait 100
+expect plrow 4
+# the tempo still on SEL + SELECT
+press SEL
+wait 40
+turn SELECT 2 10
+wait 100
+release SEL
+wait 100
+expect tempo10 1720
+expect plrow 4

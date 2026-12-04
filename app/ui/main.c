@@ -1102,6 +1102,15 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
+    if (k == EN_SELECT && PL_PAGE && !set.novice
+#if LB_BIG
+        && lb_hw_sel                     /* (the VST: its own SELECT is HOME's tabs; the FM-1's in controller mode the bar) */
+#endif
+       ) {                               /* (4 Dec 2026, FLEXOR's pick: SELECT on BRK SEQ, the bar, the lane kept; the
+                                          * tempo is SEL + SELECT there as on every page) */
+        poly_bar_turn(d);
+        return;
+    }
 #if LB_BIG
     if (k == EN_SELECT && lb_hw_sel)   /* (0.9.79, FLEXOR: "SELECT change le tempo en mode contrôleur": the FM-1's
                                       * own SELECT, the VST played from it: as on the FM-1, the tempo; let go by input's

@@ -746,6 +746,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   D+, a layer's LEVEL): HRM 2ND-5TH, SCR SCREAM, SCK SCREECH, D+ DRIVE TYPE · TAIL, WRK TYPE AMOUNT · MIX, MBD LOW MID ·
   HIGH, DEN MODE DEPTH · TIME (K3 the page's), PNC GRT CLK LEVEL. Host `kset sw.hrm|scr|sck|d+|wrk|mbd|den|pnc|grt|clk`;
   probes sculpt (xoff | xoff2 << 8), sculit (lit, a bit each from HRM); scenario sculptkeys.
+- BRK SEQ's SELECT, the bar (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... obligé de défiler ... un
+  raccourci"; his pick of four: SELECT): on PL_PAGE (EXPERT), SELECT moves the bar and keeps the lane (global.c
+  `poly_bar_turn`: ui.plane lane * 4 + bar, round within the lane's own bars; on MIX the bar its page shows, pl_dbar); the
+  tempo SEL + SELECT there as everywhere; HOME's other tabs keep SELECT the tempo. In the VST (LB_BIG) only the FM-1's own
+  SELECT (lb_hw_sel) does it, the VST's tabs still HOME's tabs. The row ALGORITHM is on framed white, its letter filled
+  (poly_strip). Scenario polybar.
 - The black keys' pages as a grid (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une
   vue globale ... comme une liste déroulante, mais ... garder les touches noires en visuel"): ARP › BLACK, SEL BLK, REC
   BLK (common.c `BK_PAGE`, `TALL_PAGE` with BRK SEQ's PL_PAGE: the wave 20 rows, the page 64..205, the cards alone from

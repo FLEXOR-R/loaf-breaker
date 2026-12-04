@@ -1285,6 +1285,23 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, each
     pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... je suis obligé de
+                                          * défiler ... un raccourci"; his pick: SELECT on BRK SEQ the bar, the lane kept,
+                                          * round within the lane's bars; MIX: the bar its page shows; the tempo SEL + SELECT) */
+{
+    uint32_t r = pl_row(), nb = 1u, l;
+    for (l = 0; l < 5u; l++)
+        nb = pl_bars(l) > nb ? pl_bars(l) : nb;
+    if (r >= PL_MIX)
+        pl_dbar = (uint8_t)((pl_dbar % nb + (d > 0 ? 1u : nb - 1u)) % nb);
+    else {
+        uint32_t ln = r / 4u, n = pl_bars(ln), b = (r % 4u + (d > 0 ? 1u : n - 1u)) % n;
+        ui.plane = (uint8_t)(ln * 4u + b);
+        pl_dbar = (uint8_t)b;
+    }
+    pl_row_say();
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
 static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets and SHRED's schemes, round (a wheel) */
