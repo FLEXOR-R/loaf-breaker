@@ -28,7 +28,7 @@ MAP = {  # the manual's name: the scenario's shot
     "screen-seq": "q_seq", "screen-step": "h_step", "screen-fxchain": "n_fx",
     "screen-fx-tape": "v_tape", "screen-fx-more": "n_fx2", "screen-mbcomp": "c_multiband",
     "screen-mbcomp-band": "c_mb_low", "screen-mbcomp-solo": "c_mb_solo", "screen-global": "n_glo",
-    "screen-glomore": "n_glo3", "screen-lobotomized": "site_lobo", "screen-kick": "km_big",
+    "screen-glomore": "n_glo3", "screen-reset-all": "site_reset", "screen-kick": "km_big",
     "screen-kick-classic": "km_classic", "screen-kick-synth": "km_synth", "screen-perc": "km_snare",
     "screen-mixer": "x_levels", "screen-master": "m_maxout", "c_cdj_gen": "c_cdj_gen", "t_tracks": "t_tracks",
     "t_play": "t_play", "t_build": "t_build", "screen-drum-big": "d_big_snare",

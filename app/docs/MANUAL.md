@@ -1003,7 +1003,7 @@ scrolls; each item says on the right what it puts back:
   makes them LOAF BREAKER's again. This works from a LOAF BREAKER save made with 0.9.113 or later; before, use
   EVERYTHING.
 - **EVERYTHING** (last): RESET ALL, everything back to how it came (tempo, generator, FX chain, the drums, mixer, keys,
-  slices, SYSTEM, the tracks and all 64 patterns; the first break), saved at once; the screen says so: LOBOTOMIZED,
+  slices, SYSTEM, the tracks and all 64 patterns; the first break), saved at once; the screen says so: RESET ALL,
   for 3 seconds.
 
 To reset, **turn K2 five clicks**, each within 2 s of the last (five boxes fill as you turn; a pause starts them again
