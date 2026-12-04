@@ -9,7 +9,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -7 60   # (0.9.93: PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, PLY last, SCH passed over)
+turn K3 -8 60   # (0.9.93: PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, PLY, BTM last, SCH passed over)
 wait 200
 expect bk_fn 29
 tap HOME

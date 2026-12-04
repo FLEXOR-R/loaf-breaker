@@ -1631,8 +1631,9 @@ static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the style
         chaos_style((n + (d > 0 ? 1u : CH_STYLES - 1u)) % CH_STYLES);
         return;
     }
-    if (ui.chpg == 2u) {                 /* (SHRED: its schemes are POLY's presets now) */
-        app_say("SCHEMES", "BRK SEQ: PRESETS");
+    if (ui.chpg == 2u) {                 /* (SHRED: its schemes are POLY's presets now; 4 Dec 2026, FLEXOR: PRESETS the
+                                          * MOVE, as K1) */
+        chaos_turn(0, d);
         return;
     }
     ch_prn = (uint8_t)(d < 0 || now - ch_prt >= 2000u ? 0u : ch_prn);

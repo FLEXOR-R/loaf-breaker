@@ -248,7 +248,9 @@ static settings_t set;
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
-       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_N };   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le
+       BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM, BKF_N };   /* (4 Dec 2026, FLEXOR:
+                                          * "rajoute une touche noire aussi au cas où": BTM, BREAK TIME NORMAL / the last
+                                          * other; held, K1 NORMAL / HALF / HALF FAST) */   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY comme le
                                           * chaos": PLY, HOME › POLY on / off, set2.pl_off) */   /* (29 Nov 2026:
                                           * BRC, HOME › BRKCORE's MOVE fired at the bar's end; SCH, FLEXOR: "une black key
                                           * pour on / off le scheme paramétré": its SCHEME heard or not, set2.bc[3] bit 0) */   /* (0.9.96, FLEXOR: "une touche

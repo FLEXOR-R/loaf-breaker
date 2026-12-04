@@ -208,10 +208,9 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 - The white keys play slices everywhere but on SEQ, ARP and SYSTEM › MIDI (where they tap the tempo). On SONG's tabs
   too they play slices: the knobs pick there.
 - **ARP opens its page of effects** (§5).
-- **SEL + ALGORITHM is the break and SEL + PRESETS the pattern, on every page.** Where ALGORITHM alone is already the
-  break (HOME, SOUNDS › BREAK, SONG's PLAY / DROP / BUILD, MIX, ARP's tabs but ARP), **SEL + ALGORITHM is BREAK TIME**
-  (right HALF, left NORMAL). **SEL + PRESETS is the kick** on HOME, PATTERN, MIX, ARP and SYSTEM's MIDI, SCREEN SET
-  and RESET.
+- **SEL + SELECT is the tempo, SEL + ALGORITHM the break and SEL + PRESETS the kick, on every page.** In the KICK
+  menu, where PRESETS alone is the kick, SEL + PRESETS is the pattern. **BREAK TIME** is REC + ALGORITHM (REC MODE
+  BLACK KEYS), the BTM black key and SYSTEM › DISPLAY's K4.
 - **SEL pressed alone** shows a card on the strip: above, the SEL combinations that work on any page; below, this
   page's own shortcuts (on HOME and the pages without any: what SEL + K1–K4 turn). SEL again, or any other button,
   key or knob, closes it. The control map (§11) shows all of it at once.
@@ -227,8 +226,9 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 | SELECT | Tempo on HOME, 1 BPM a detent · **SEL + SELECT**: the tempo on any page · **HOME held + SELECT**: HOME's tabs, both ways (PERFORM to BRK SEQ; held from another page: PERFORM first) |
 | ENV | **TRACK**: tracks of patterns and drops, playing them, the drop's settings (below) |
 | SEL (pressed alone) | The combinations card: every SEL combination on the strip. SEL used with something else (SEL + a knob, SEL + ALGORITHM, SEL + REC…) does that instead |
-| SEL + ALGORITHM | The break, from any page; **BREAK TIME** (right HALF then HALF FAST, left NORMAL) where ALGORITHM alone is already the break: HOME, SOUNDS › BREAK, SONG's PLAY / DROP / BUILD, MIX, ARP's tabs but ARP |
-| SEL + PRESETS | The pattern, from any page; **the kick** (KICK 1–20) on HOME, PATTERN (SEQ, GROOVE), MIX, ARP and SYSTEM's MIDI, SCREEN SET and RESET; in the KICK menu, the kick on KNOBS, ASSIGN, K1–K4 SET (PRESETS alone: their knob presets) and on FX1, FX2 |
+| SEL + ALGORITHM | The break, from any page |
+| SEL + PRESETS | **The kick** (KICK 1–20), from any page; in the KICK menu, where PRESETS alone is the kick, the pattern (but on KNOBS, ASSIGN, K1–K4 SET and FX1, FX2, where PRESETS is something else: the kick) |
+| REC + ALGORITHM | **BREAK TIME** from any page (REC MODE BLACK KEYS): right HALF then HALF FAST, left NORMAL |
 | SEL + ARP | PATTERN › GROOVE; **in the KICK menu: copy the kick, then, on another kick (PRESETS), paste it** (its sound, LAB, KNOBS and FX; its volume kept); on a drum's page the same for that drum's memories |
 | SEL + SAVE | **Undo** the last pattern wipe (SEL + REC, a drum lane's FILL, CLR / 4X4 or COPY); again: redo |
 | OCT− / OCT+ | Pitch in semitones (hold to go faster). Both: back to 0. It is back to 0 at every start too |
@@ -796,8 +796,8 @@ record); SEL + REC still clears the lane on SEQ. Two tabs appear after SEL BLK, 
   K1–K4 to give REC + that knob a function, ALGORITHM jumps a family. Left of the first one, **NONE**: that knob
   stays the page's own while REC is held.
 
-**REC + ALGORITHM** picks the BRK SEQ pattern from any page (BP1-BP16, then its presets and schemes, round; playing:
-at the bar's end), as BRK SEQ's PRESETS. On the BRK SEQ page, **REC + PRESETS** puts a preset or a scheme into the BP
+**REC + ALGORITHM** is BREAK TIME from any page (right HALF then HALF FAST, left NORMAL). The BRK SEQ pattern from any
+page: a black key set to BSQ, held, K1 (and BRK SEQ's PRESETS on its page). On the BRK SEQ page, **REC + PRESETS** puts a preset or a scheme into the BP
 pattern playing (BP1-BP16), as the FX row's K4 LOAD: each detent the next one (JUNGLE on BP1: BP1 picked, then REC +
 PRESETS to JUNGLE), heard at once, yours to edit after; turned left to the end, OWN puts the pattern back as it was.
 Elsewhere REC + PRESETS, and REC + SELECT, do what they do without REC.
@@ -929,8 +929,8 @@ over USB as over the TRS jack; more than 5 is drawn brighter.
 - **K2 WAVE TYPE**: RGB, SERATO, 3 BAND or BLUE colours, for the CDJ view and the kick's and drums' pictures.
 - **K3 WAVE ZOOM**: how much of the past the wave holds.
 - **K4 BREAK TIME**: NORMAL, or HALF: the break at half the tempo, at its own speed, its steps every other 16th, while
-  the kick, the drums and the clock stay at the tempo: a 115 break under a 230 kick (SEL + ALGORITHM too, on the pages
-  where ALGORITHM is the break). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
+  the kick, the drums and the clock stay at the tempo: a 115 break under a 230 kick (also REC + ALGORITHM on any page, and the BTM black key: a press NORMAL or back,
+  held K1 the three). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
   Or **HALF FAST**, the last: the break at half the tempo as HALF, but BRK SEQ (its rolls, its STOP and a SEQ step's
   ROLL too) at the tempo's 16ths, as it was before 0.9.110: twice as fast, one of its steps in two heard.
 

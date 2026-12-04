@@ -44,9 +44,11 @@ shot reclayer_knob.png
 release REC
 wait 100
 expect terror 8
-# (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme") REC + ALGORITHM, on any page: BRK SEQ's pattern (stopped: at
-# once); the page's own ALGORITHM untouched (still HOME, PERFORM); its release no click (no lock)
-expect ppat 0
+# (4 Dec 2026, FLEXOR: "ok pour rec + algorithm break time partout"; BRK SEQ's pattern 1-4 Dec 2026) REC + ALGORITHM,
+# on any page: BREAK TIME, right HALF then HALF FAST, left NORMAL; the page's own ALGORITHM untouched (still HOME,
+# PERFORM, the break the same); its release no click (no lock)
+expect bhalf 0
+expect brk 0
 expect page 0
 press REC
 wait 400
@@ -54,16 +56,18 @@ turn ALGO 2 10
 wait 100
 release REC
 wait 300
-expect ppat 2
+expect bhalf 3
+expect brk 0
 expect page 0
 expect reclock 0
+expect ppat 0
 press REC
 wait 400
 turn ALGO -2 10
 wait 100
 release REC
 wait 300
-expect ppat 0
+expect bhalf 0
 expect reclock 0
 # (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern de break jungle ... avec une combinaison"; "uniquement sur le BRK
 # SEQ") REC + PRESETS: on HOME's PERFORM nothing of BRK SEQ's (BP1 still empty); on BRK SEQ a preset written into the BP

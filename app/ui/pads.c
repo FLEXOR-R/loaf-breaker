@@ -171,7 +171,8 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0},
     {"MOVE", "EVERY", 0, 0},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
                                           * changer les moves de shred"): SHR held, HOME › SHRED's MOVE and EVERY */
-    {"PATTERN", "PICK", "VARY", "GAPS"}, {"PATTERN", "PICK", "VARY", "GAPS"}};   /* (SCH, BSQ held: BRK SEQ's pattern
+    {"PATTERN", "PICK", "VARY", "GAPS"}, {"PATTERN", "PICK", "VARY", "GAPS"},
+    {"BREAK TIME", 0, 0, 0}};            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
                                           * (BP1-BP16, its presets, round) and its MIX) */   /* (0.9.96: KDR KSN KHH KCP, a press
                                           * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
@@ -181,7 +182,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT", "KICK", "SNARE", "HAT",
                                               "CLAP", "SUB SPLIT", "MOTION", "PRE EQ", "KILL DRUMS", "KILL SNARE",
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                              "SHRED SCHEME", "BRK SEQ"};
+                                              "SHRED SCHEME", "BRK SEQ", "BREAK TIME"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1120,6 +1121,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return brk_bcore_moving() != 0u;
     if (f == BKF_SCH)                    /* (29 Nov 2026: lit while HOME › BRKCORE's SCHEME is heard) */
         return poly_heard();             /* (1 Dec 2026: the schemes POLY's presets, SCH its switch as PLY) */
+    if (f == BKF_BTM)                    /* (4 Dec 2026: lit while BREAK TIME is not NORMAL) */
+        return (set.bkeys.bk[BK_BHALF] & 1u) != 0u;
     if (f == BKF_PLY)                    /* (1 Dec 2026: lit while HOME › POLY is heard) */
         return poly_heard();
     if (f >= BKF_KDR && f <= BKF_KCP)    /* (0.9.96: lit while its drums are off: KDR all three) */

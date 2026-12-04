@@ -87,7 +87,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -1 60
+turn K3 -2 60   # (4 Dec 2026: BTM last)
 wait 200
 expect bk_fn 36
 tap HOME

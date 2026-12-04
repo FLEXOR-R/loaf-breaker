@@ -727,6 +727,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   tab, no SLICES view; held from another page, PERFORM at once then the same), SEL + SELECT `tempo_turn` on any page
   (SELECT on HOME the same function); DRUM FLT HOME's K3 and a knob function. Probe hblocks; scenarios hometabs,
   sellock, trkflt (kill, drumflt by K3).
+- The ergonomics' seven points (4 Dec 2026, FLEXOR, on his page https://claude.ai/artifact/21jTtfdQRRJueiD5rUtauQ and
+  its questions): SEL + PRESETS the kick on every page but the KICK menu (PRESETS the kick there, SEL + PRESETS the
+  pattern; KNOBS / ASSIGN / K SET / FX1 / FX2 the kick as before); SEL + ALGORITHM the break everywhere (main.c's
+  sel_bt_page gone); REC + ALGORITHM BREAK TIME from any page (hset_turn(3); BRK SEQ's pattern 1-4 Dec, now the BSQ key
+  held K1 and its page's PRESETS); `BKF_BTM` last in BKF_* (a press NORMAL / the last other, `bt_last`; held K1 the
+  three, bk_more; lit while not NORMAL; the K3 left-of-R8 scenarios one more); SYSTEM's ALGORITHM main.c `glo_algo`
+  (MIDI CLOCK IN, SETUP SKIN, DISPLAY VIEW, SCREEN FX / SET the effect, LIGHTS GLOW, RESET what: K4); SHRED's PRESETS
+  the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + SELECT and REC +
+  PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

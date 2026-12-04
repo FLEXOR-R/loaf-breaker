@@ -32,8 +32,11 @@ expect bcmv 0
 wait 1600
 tap PLAY
 wait 300
-# PRESETS: no PRINT any more (the schemes are POLY's), nothing moves
-turn PRESET 5 30
+# PRESETS: the MOVE, as K1 (4 Dec 2026, FLEXOR; no PRINT any more: the schemes are BRK SEQ's)
+turn PRESET 1 30
+wait 200
+expect bcmove 3
+turn PRESET -1 30
 wait 200
 expect bcmove 2
 expect bcsch 0
