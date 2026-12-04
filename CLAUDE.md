@@ -730,12 +730,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - The ergonomics' seven points (4 Dec 2026, FLEXOR, on his page https://claude.ai/artifact/21jTtfdQRRJueiD5rUtauQ and
   its questions): SEL + PRESETS the kick on every page but the KICK menu (PRESETS the kick there, SEL + PRESETS the
   pattern; KNOBS / ASSIGN / K SET / FX1 / FX2 the kick as before); SEL + ALGORITHM the break everywhere (main.c's
-  sel_bt_page gone); REC + ALGORITHM BREAK TIME from any page (hset_turn(3); BRK SEQ's pattern 1-4 Dec, now the BSQ key
-  held K1 and its page's PRESETS); `BKF_BTM` last in BKF_* (a press NORMAL / the last other, `bt_last`; held K1 the
+  sel_bt_page gone); REC + SELECT BREAK TIME from any page (hset_turn(3); REC + ALGORITHM's on 4 Dec only, then back to BRK SEQ's
+  pattern, FLEXOR: "plus de raccourci qui me permet de changer de break pattern en live"); `BKF_BTM` last in BKF_* (a press NORMAL / the last other, `bt_last`; held K1 the
   three, bk_more; lit while not NORMAL; the K3 left-of-R8 scenarios one more); SYSTEM's ALGORITHM main.c `glo_algo`
   (MIDI CLOCK IN, SETUP SKIN, DISPLAY VIEW, SCREEN FX / SET the effect, LIGHTS GLOW, RESET what: K4); SHRED's PRESETS
-  the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + SELECT and REC +
-  PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
+  the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
@@ -815,7 +814,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   REC a combo, rm_combo, no click); scenario reclayer. REC + PRESETS (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern
   de break jungle ... avec une combinaison"; "uniquement sur le BRK SEQ"): on BRK SEQ (PL_PAGE) only, the FX row's LOAD
   (global.c pl_load_turn), a preset or scheme into the BP pattern picked, OWN at the left end; on a preset played: LOAD ON
-  BP1-BP16; elsewhere PRESETS as without REC. REC + SELECT still free. SEL + REC clears on SEQ only (the lane shown; 0.9.94, FLEXOR: "sur le séquenceur, pas sur
+  BP1-BP16; elsewhere PRESETS as without REC. REC + SELECT BREAK TIME (4 Dec 2026). SEL + REC clears on SEQ only (the lane shown; 0.9.94, FLEXOR: "sur le séquenceur, pas sur
   le reste": elsewhere nothing, the pattern never wiped; the FX pages' effect reset kept). Probes recmode reclock recb
   reck1 bkfn0; scenario reclayer. Image 550,488 B
   (AMEN06 169 out, seven breaks: ~31 KB left; Break Lab 4's eight then: 573,380 B, ~8 KB left).

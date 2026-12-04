@@ -967,10 +967,16 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if ((k == EN_SELECT || k == EN_ALGO || k == EN_PRESET) && rec_mod() && !(btn & 1u << B_SEL)) {
         rm_combo = 1u;                   /* (1 Dec 2026: REC + SELECT / ALGORITHM / PRESETS a combo, its release no click) */
-        if (k == EN_ALGO) {              /* (4 Dec 2026, FLEXOR: "ok pour rec + algorithm break time partout"): REC +
-                                          * ALGORITHM, on any page, BREAK TIME, right HALF then HALF FAST, left NORMAL
-                                          * (BRK SEQ's pattern 1 Dec - 4 Dec 2026: the BSQ key held, K1, and BRK SEQ's
-                                          * PRESETS since); SELECT and PRESETS as without REC, but on BRK SEQ */
+        if (k == EN_ALGO) {              /* (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme"; BREAK TIME there on 4 Dec
+                                          * only, then back, FLEXOR: "plus de raccourci qui me permet de changer de break
+                                          * pattern en live"): REC + ALGORITHM, on any page, BRK SEQ's pattern, BP1-BP16
+                                          * then its presets, round, at the bar's end while playing (as BRK SEQ's
+                                          * PRESETS; in a build, at the drop) */
+            poly_preset_turn(d);
+            return;
+        }
+        if (k == EN_SELECT) {            /* (4 Dec 2026, FLEXOR: REC + SELECT, on any page, BREAK TIME, right HALF then
+                                          * HALF FAST, left NORMAL; REC + ALGORITHM's for a day) */
             hset_turn(3, d);
             return;
         }
