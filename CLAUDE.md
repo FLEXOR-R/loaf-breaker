@@ -760,19 +760,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   key's lit, those on another key of the layer white. K3 walks the grid (`bkg_step`; SCH not in it), so the scenarios'
   K3 counts follow the grid (recounted from a log of the old order's starts and ends). Scenario sculptkeys
   (sculpt_black.png, sculpt_selblk.png).
-- Back from OFF, its value (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme
-  ça où il y a des off et sur les cas où c'est pertinent"; his choice on the VST overhaul page
-  https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, store `choix/vst`): common.c `off_turn` (a setting whose OFF is
-  its value: its text OFF or CLEAN): turned to OFF, the text it showed when that turn began kept (`off_g`: a new turn
-  after 700 ms or the other way), RAM only, OFF_N 6, each with the kick it was on; turned away from OFF on the same
-  kick, turned on a detent at a time through its own code to that text (an end or OFF again: as far as it goes). Hooked
-  in track.c selk_turn (every knob function: the TERROR pages, SEL / REC + K, the held keys', HOME's GATE now through
-  it, HOME K4; not DRUM FLT / BRK FLT, whose OFF is their middle, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE),
-  kpx_turn (SUB SPLIT: X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). Not HARMONICS (4 Dec 2026, FLEXOR: a detent past OFF went to 100 %: its OFF is its middle): kick.c ps_turn
-  stops there turned across OFF and leaves it only by a detent XO_GUARD_MS after the one before (xo_last shared with X
-  FREQ's floor); scenario kickpost. `off_hold` (the VST's lb_scan / lb_options /
-  lb_set: their turns are exact) skips it. DRIVE ENV's MODE and WRECK's TYPE kept their settings already. Scenario
-  offback; prexsub's X FREQ one detent back to 17.
+- A safety detent at OFF (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je
+  puisse retourner à off rapidement"; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"; it
+  replaced the same day's back-from-OFF recall, his choice on https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, which
+  jumped to the value before OFF, often the top): common.c `off_turn` (a setting whose text is OFF or CLEAN): turned
+  onto OFF, it stays OFF `OFF_GUARD_MS` 300 whatever comes (off_gk / off_gt: the setting and when), then a detent at a
+  time. Hooked in track.c selk_turn (every knob function, SEL / REC + K, the held keys', HOME's GATE, HOME K4; not DRUM
+  FLT / BRK FLT, whose OFF is their middle swept live, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE; HARMONICS
+  -100..100 stops at OFF turned across it), kpx_turn (X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). `off_hold`
+  (the VST's lb_scan / lb_options / lb_set) skips it. Scenarios offback, kickpost (HARMONICS), prexsub (X FREQ).
 - The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer
   absolument tous mes paramètres"): set2.un_tag (UN_TAG 0xD5), un_base (n_synth + n_bank), un_n, uname[8][12], written
   at each SAVE (app.c un_put in store_all): a backup read by the VST maps the player's own breaks by name (its 98)
