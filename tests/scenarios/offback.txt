@@ -1,0 +1,37 @@
+# LOAF BREAKER (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme ça où il y a
+# des off"): a setting whose OFF is its value turned to OFF keeps what it was; turned away from OFF, it is back there
+# at once. HOME's GATE (OFF at the top), HOME › CHAOS's CHAOS (OFF at 0).
+#   app/build/host/loaf-breaker_host tests/scenarios/offback.txt app/build/scenarios
+wait 4200
+expect page 0
+turn K1 -6 10
+wait 100
+expect hgate 70
+turn K1 8 10
+wait 100
+expect hgate 100
+turn K1 -1 10
+wait 100
+expect hgate 70
+turn K1 -1 10
+wait 100
+expect hgate 65
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+turn K1 20 10
+wait 200
+expect chaos 40
+turn K1 -25 10
+wait 200
+expect chaos 0
+turn K1 1 10
+wait 200
+expect chaos 40
+turn K1 1 10
+wait 200
+expect chaos 42

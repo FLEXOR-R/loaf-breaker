@@ -702,10 +702,15 @@ static uint8_t xo_turn(uint8_t xo, int32_t d)
         n = xo == 1u && held ? 0 : 1;    /* (at 40: OFF after a pause alone; from above: 40) */
     return (uint8_t)clamp(n, 0, (int32_t)KICK_XO_N);
 }
+static void kpx_turn(int i, int32_t d);
+static void kpx_off_t(uint32_t c, int i, int32_t d) { (void)c; kpx_turn(i, d); }
+static void kpx_off_v(uint32_t c, int i, char *t) { (void)c; kpx_value(i, t); }
 static void kpx_turn(int i, int32_t d)
 {
     kick_px_t *x = kpx_at(set.kslot);
     int dir = d > 0 ? 1 : -1;
+    if (ui.kpage == KP_XSUB && off_turn(200u, 0u, i, d, kpx_off_t, kpx_off_v))
+        return;                          /* (4 Dec 2026: X FREQ, SUB DIRT back from OFF / CLEAN, their value) */
     char t[16];
     if (ui.kpage != KP_XSUB) {
         uint32_t m = kpx_knob(i), b = m & 3u;
@@ -901,9 +906,14 @@ static float ps_norm(int i)
         return -1.0f;
     return (float)x->de[i] * 0.01f;
 }
+static void ps_turn(int i, int32_t d);
+static void ps_off_t(uint32_t c, int i, int32_t d) { (void)c; ps_turn(i, d); }
+static void ps_off_v(uint32_t c, int i, char *t) { (void)c; ps_value(i, t); }
 static void ps_turn(int i, int32_t d)
 {
     kick_ps_t *x = ps_cur();
+    if ((ui.kpage == KP_MBD || ui.kpage == KP_HARM) && off_turn(100u + ui.kpage, 0u, i, d, ps_off_t, ps_off_v))
+        return;                          /* (4 Dec 2026: back from OFF / CLEAN, its value) */
     uint32_t b = (uint32_t)(ui.kpage - KP_EQL);
     int dir = d > 0 ? 1 : -1;
     char t[16];

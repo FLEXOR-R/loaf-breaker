@@ -211,6 +211,9 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 - **SEL + SELECT is the tempo, SEL + ALGORITHM the break and SEL + PRESETS the kick, on every page.** In the KICK
   menu, where PRESETS alone is the kick, SEL + PRESETS is the pattern. **REC + ALGORITHM is the BRK SEQ pattern and
   REC + SELECT BREAK TIME** (REC MODE BLACK KEYS); BREAK TIME is also the BTM black key and SYSTEM › DISPLAY's K4.
+- **Back from OFF, the value it had.** A setting whose OFF is the end of its knob (DISTO, SCREAM, X FREQ, HARMONICS,
+  MB DRIVE, GATE, CHAOS, ROLLS, any knob function) turned to OFF remembers where it was; one detent back the other
+  way and it is there again (the same kick), so you can cut it to hear the difference and bring it back exactly.
 - **SEL pressed alone** shows a card on the strip: above, the SEL combinations that work on any page; below, this
   page's own shortcuts (on HOME and the pages without any: what SEL + K1–K4 turn). SEL again, or any other button,
   key or knob, closes it. The control map (§11) shows all of it at once.

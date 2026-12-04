@@ -1015,9 +1015,13 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
 }
 /* turned: SEL + its knob (i 0), on KNOB, or on EDIT KICK's TERROR parts */
 static uint8_t sk_quiet;                 /* (LOAF BREAKER: a preset putting values back: nothing said) */
+static void sk_off_t(uint32_t f, int i, int32_t d) { selk_turn(f, i, d); }
+static void sk_off_v(uint32_t f, int i, char *t) { selk_value(f, i, t); }
 static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
+    if (f != 18u && f != SK_BFLT && !sk_quiet && off_turn(f, f, i, d, sk_off_t, sk_off_v))
+        return;                          /* (4 Dec 2026: back from OFF, its value; the filters' OFF is their middle) */
     if (f == 18u) {                      /* LOAF BREAKER: DRUM FLT: HOME K3's own (its say, its change) */
         if (i == 0)
             kick_flt_turn(d);

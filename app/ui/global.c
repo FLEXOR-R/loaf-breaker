@@ -1546,12 +1546,17 @@ static void chaos_on(void)               /* (a knob turned here: CHAOS heard aga
     kx2.ch_tag = CH_TAG;
     kx2.ch_sw = CH_SW;
 }
+static void chaos_turn(int i, int32_t d);
+static void ch_off_t(uint32_t c, int i, int32_t d) { (void)c; chaos_turn(i, d); }
+static void ch_off_v(uint32_t c, int i, char *t) { (void)c; chaos_value(i, t); }
 static void chaos_turn(int i, int32_t d)
 {
     if (ui.chpg == 3u) {
         poly_turn(i, d);
         return;
     }
+    if (ui.chpg == 0u && (i == 0 || i == 2) && off_turn(300u, 0u, i, d, ch_off_t, ch_off_v))
+        return;                          /* (4 Dec 2026: CHAOS, ROLLS back from OFF, their value) */
     static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
     char t[16];
     if (ui.chpg == 2u) {                 /* (BRKCORE) */

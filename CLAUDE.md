@@ -735,6 +735,21 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   three, bk_more; lit while not NORMAL; the K3 left-of-R8 scenarios one more); SYSTEM's ALGORITHM main.c `glo_algo`
   (MIDI CLOCK IN, SETUP SKIN, DISPLAY VIEW, SCREEN FX / SET the effect, LIGHTS GLOW, RESET what: K4); SHRED's PRESETS
   the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
+- Back from OFF, its value (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme
+  ça où il y a des off et sur les cas où c'est pertinent"; his choice on the VST overhaul page
+  https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, store `choix/vst`): common.c `off_turn` (a setting whose OFF is
+  its value: its text OFF or CLEAN): turned to OFF, the text it showed when that turn began kept (`off_g`: a new turn
+  after 700 ms or the other way), RAM only, OFF_N 6, each with the kick it was on; turned away from OFF on the same
+  kick, turned on a detent at a time through its own code to that text (an end or OFF again: as far as it goes). Hooked
+  in track.c selk_turn (every knob function: the TERROR pages, SEL / REC + K, the held keys', HOME's GATE now through
+  it, HOME K4; not DRUM FLT / BRK FLT, whose OFF is their middle, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE),
+  kpx_turn (SUB SPLIT: X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). `off_hold` (the VST's lb_scan / lb_options /
+  lb_set: their turns are exact) skips it. DRIVE ENV's MODE and WRECK's TYPE kept their settings already. Scenario
+  offback; prexsub's X FREQ one detent back to 17.
+- The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer
+  absolument tous mes paramètres"): set2.un_tag (UN_TAG 0xD5), un_base (n_synth + n_bank), un_n, uname[8][12], written
+  at each SAVE (app.c un_put in store_all): a backup read by the VST maps the player's own breaks by name (its 98)
+  instead of its first break. klab + set2 3,720 of 3,840 B.
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

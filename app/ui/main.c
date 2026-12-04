@@ -305,17 +305,14 @@ static void knob_turn(int k, int32_t d)
 #endif
         ui.redraw |= RG_BLOCKS;
     } else if (ui.page == PG_HOME) {
-        if (k == EN_K1) {                /* the gate: how much of every slice sounds (complexity: GENERATOR) */
-            set.gate = (uint8_t)clamp((int32_t)(set.gate ? set.gate : 100u) + d * 5, 5, 100);
-            if (set.gate >= 100u)
-                app_say("GATE", "OFF");
-            else
-                say_int("GATE", set.gate, "%");
-        } else if (k == EN_K2) {         /* the break's DJ filter (LOAF BREAKER: a low-pass alone) */
+        if (k == EN_K1)                  /* the gate: how much of every slice sounds (complexity: GENERATOR); the knob
+                                          * function's own code (4 Dec 2026: back from OFF, its value) */
+            selk_turn(SK_GATE, 0, d);
+        else if (k == EN_K2)             /* the break's DJ filter (LOAF BREAKER: a low-pass alone) */
             brk_flt_turn(d);             /* (LOAF BREAKER: a low-pass alone, pads.c) */
-        } else if (k == EN_K3) {         /* GLOUPI BREAKS: the kick's own DJ filter (CHOPPAH: FX) */
+        else if (k == EN_K3)             /* GLOUPI BREAKS: the kick's own DJ filter (CHOPPAH: FX) */
             kick_flt_turn(d);            /* (LOAF BREAKER: SEQ's K2 the same) */
-        } else                           /* GLOUPI BREAKS: the kick's SUB decay (EDIT's; CHOPPAH: COMPLEXITY, on
+        else                             /* GLOUPI BREAKS: the kick's SUB decay (EDIT's; CHOPPAH: COMPLEXITY, on
                                           * GENERATOR alone now); 0.9.86: the knob function ARP › HOME K4 gives it */
             selk_turn(home_k4(), 0, d);
     } else if (ui.page == PG_HSET) {     /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */

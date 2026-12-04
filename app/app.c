@@ -562,9 +562,15 @@ typedef struct {
     uint8_t pbp[64];                     /* (3 Dec 2026, FLEXOR: "un systeme de break patterns assignables a chaque pattern
                                           * classique") each pattern's BRK SEQ pattern, 1 + its code (BP1-BP16, a preset, a
                                           * scheme); 0 none: the BRK SEQ pattern playing stays. Set as one is picked on it
-                                          * (pl_assign), put back as the pattern comes in (main.c pbp_poll). set2's last
-                                          * field: a new one is appended after it */
+                                          * (pl_assign), put back as the pattern comes in (main.c pbp_poll) */
+    uint8_t un_tag, un_base, un_n;       /* (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer
+                                          * absolument tous mes paramètres") the player's own breaks named in the save, so a
+                                          * backup read elsewhere (the VST) finds them by name: UN_TAG, the number of the
+                                          * first (n_synth + n_bank), how many; written at each SAVE (un_put) */
+    char uname[8][12];                   /* their names, in the FM-1's order (zone 0's, then zone 1's). set2's last field:
+                                          * a new one is appended after it */
 } set2_t;
+#define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
 static set2_t set2;
@@ -2164,6 +2170,7 @@ static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after
     return plat_store_save(OBJ_KLAB, lb_bu_buf, sizeof klab + sizeof set2);
 }
 static void sw_put(void);              /* (2 Dec 2026: the latched switches into set2.sw) */
+static void un_put(void);              /* (4 Dec 2026: the player's breaks' names into set2) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
@@ -2178,7 +2185,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     set.mel_vol = set2.ltok[1];
     return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
-           (sw_put(), klab_save() == 0) &&
+           (sw_put(), un_put(), klab_save() == 0) &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
            (kfx_put(set.kslot), plat_store_save(OBJ_KFXM, &kfxm, sizeof kfxm) == 0) &&   /* (each kick's FX, 0.9.26) */
            (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
@@ -2940,6 +2947,23 @@ static void breaks_count(void)
     if (!n_bank)                         /* a build without a bank still has a break: a synthesised Amen */
         n_synth = 1u;
     n_breaks = n_synth + n_bank + n_user;
+}
+
+/* (4 Dec 2026) the player's breaks' names into set2 (un_*), for a backup read by the VST: its own breaks found there by
+ * name, not by number */
+static void un_put(void)
+{
+    uint32_t i, k, b = n_synth + n_bank;
+    const uint8_t *bk;
+    memset(set2.uname, 0, sizeof set2.uname);
+    set2.un_tag = (uint8_t)UN_TAG;
+    set2.un_base = (uint8_t)b;
+    set2.un_n = (uint8_t)(n_user < 8u ? n_user : 8u);
+    for (i = 0; i < set2.un_n; i++) {
+        const bank_slot_t *sl = slot_of(b + i, &bk);
+        for (k = 0; sl && k < 12u; k++)
+            set2.uname[i][k] = sl->name[k];
+    }
 }
 
 /* break i's name, for the screen before it is in */

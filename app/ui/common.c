@@ -6,6 +6,74 @@
 #define brk_exp2f brk_exp2f_c
 #define brk_log2f brk_log2f_c
 
+/* (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme ça où il y a des off")
+ * back from OFF, the value it had: a setting whose OFF is its value 0 (DISTO, SCREAM, X FREQ, HARMONICS, MB DRIVE,
+ * GATE, CHAOS, ROLLS ...) turned to OFF keeps the text it showed; turned away from OFF again (the same kick), it is
+ * turned on to that value, a detent at a time through its own code. RAM only, a few at a time (OFF_N, the oldest
+ * forgotten). off_turn: 1 done (the caller returns), 0 the caller turns as ever (inside a turn of its own, a preset
+ * putting values back, the VST's menus: off_hold) */
+#define OFF_N 6u
+static struct { uint16_t key; uint8_t k; char v[11]; } offm[OFF_N];
+static uint8_t off_busy, off_hold, offm_at;
+static uint16_t off_gk;                  /* (the key turned last, and what it showed when that turn began: a turn going to
+                                          * OFF a detent at a time keeps the value it started from, not the one before OFF) */
+static uint32_t off_gt;
+static int8_t off_gd;                    /* (its direction: a turn back the other way is a new one) */
+static char off_g[11];
+typedef void (*off_tf)(uint32_t c, int i, int32_t d);
+typedef void (*off_vf)(uint32_t c, int i, char *t);
+static int off_eq(const char *a, const char *b)   /* (the device has no strcmp) */
+{
+    while (*a && *a == *b)
+        a++, b++;
+    return *a == *b;
+}
+static int off_is(const char *t) { return off_eq(t, "OFF") || off_eq(t, "CLEAN"); }
+static int off_turn(uint32_t key, uint32_t c, int i, int32_t d, off_tf turn, off_vf val)
+{
+    char a[20], b[20], e[20];
+    uint32_t j, n;
+    if (off_busy || off_hold)
+        return 0;
+    off_busy = 1u;
+    key = key * 4u + ((uint32_t)i & 3u);
+    a[0] = b[0] = 0;
+    val(c, i, a);
+    if (off_gk != key || plat_ms() - off_gt > 700u || (d > 0) != (off_gd > 0)) {   /* (a new turn: what it shows now) */
+        off_gk = (uint16_t)key;
+        off_gd = (int8_t)(d > 0 ? 1 : -1);
+        for (n = 0; n < 10u && a[n]; n++)
+            off_g[n] = a[n];
+        off_g[n] = 0;
+    }
+    off_gt = plat_ms();
+    turn(c, i, d);
+    val(c, i, b);
+    a[10] = b[10] = 0;                   /* (compared as kept: ten letters) */
+    for (j = 0; j < OFF_N && offm[j].key != key; j++)
+        ;
+    if (!off_is(a) && off_is(b) && a[0]) {   /* (to OFF: what it was when the turn began, kept) */
+        const char *w = off_is(off_g) || !off_g[0] ? a : off_g;
+        if (j == OFF_N)
+            j = offm_at++ % OFF_N;
+        offm[j].key = (uint16_t)key, offm[j].k = set.kslot;
+        for (n = 0; n < 10u && w[n]; n++)
+            offm[j].v[n] = w[n];
+        offm[j].v[n] = 0;
+    } else if (off_is(a) && !off_is(b) && j < OFF_N && offm[j].k == set.kslot && offm[j].v[0]) {
+        for (n = 0; n < 400u && !off_eq(b, offm[j].v); n++) {   /* (on to it, a detent at a time) */
+            turn(c, i, d > 0 ? 1 : -1);
+            val(c, i, e);
+            e[10] = 0;
+            if (off_eq(e, b) || off_is(e))
+                break;           /* (an end reached, or round to OFF: as far as it goes) */
+            memcpy(b, e, sizeof b);
+        }
+    }
+    off_busy = 0u;
+    return 1;
+}
+
 /* LOAF BREAKER: WAVE ZOOM (GLO MORE, PRESETS): how much of the past the screen's width holds, in twelfths of a bar
  * (cdj.c; each pixel back is CDJ_Z / 12 of the render's columns): 1/2, 2/3, 5/6, 1 (as it was), 1 1/4, 1 1/2, 2 bars */
 #define CDJ_ZN 7u

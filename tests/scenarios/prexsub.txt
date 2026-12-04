@@ -82,7 +82,8 @@ turn K1 -1 10
 wait 200
 expect xo 0
 shot subsplitoff.png
-turn K1 17 60
+# (4 Dec 2026, FLEXOR: back from OFF, the value it had: one detent right, X FREQ 17 again)
+turn K1 1 60
 turn K2 60 60
 wait 200
 turn ALGO 4 10   # (XSUB, then DRIVE ENV, WRECK, MB DRIVE, 2 Dec 2026, then round to DISTO)
