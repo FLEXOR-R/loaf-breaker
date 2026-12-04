@@ -912,8 +912,9 @@ static void ps_off_v(uint32_t c, int i, char *t) { (void)c; ps_value(i, t); }
 static void ps_turn(int i, int32_t d)
 {
     kick_ps_t *x = ps_cur();
-    if ((ui.kpage == KP_MBD || ui.kpage == KP_HARM) && off_turn(100u + ui.kpage, 0u, i, d, ps_off_t, ps_off_v))
-        return;                          /* (4 Dec 2026: back from OFF / CLEAN, its value) */
+    if (ui.kpage == KP_MBD && off_turn(100u + ui.kpage, 0u, i, d, ps_off_t, ps_off_v))
+        return;                          /* (4 Dec 2026: back from OFF / CLEAN, its value; not HARMONICS, whose OFF is
+                                          * its middle: a detent past it went on to an end, 100 %) */
     uint32_t b = (uint32_t)(ui.kpage - KP_EQL);
     int dir = d > 0 ? 1 : -1;
     char t[16];
@@ -929,8 +930,16 @@ static void ps_turn(int i, int32_t d)
         if (i < 3 && !x->mb[0] && !x->mb[1] && !x->mb[2] && !x->mb[3])
             x->mb[3] = 40u;              /* (from nothing: SPLIT at ~150 Hz) */
         x->mb[i] = (uint8_t)clamp((int32_t)x->mb[i] + d * 2, 0, 100);
-    } else if (ui.kpage == KP_HARM)
-        x->hm[i] = (int8_t)clamp((int32_t)x->hm[i] + d * 2, -100, 100);
+    } else if (ui.kpage == KP_HARM) {    /* (4 Dec 2026, FLEXOR: "un petit cran de sécurité ... retourner à off
+                                          * rapidement": turned across OFF it stops there; on past it only by a detent
+                                          * XO_GUARD_MS after the one before, as X FREQ's floor) */
+        int32_t v = x->hm[i], n = v + d * 2;
+        uint32_t now = plat_ms(), held = now - xo_last >= XO_GUARD_MS;
+        xo_last = now;
+        if ((v > 0 && n < 0) || (v < 0 && n > 0) || (!v && !held))
+            n = 0;
+        x->hm[i] = (int8_t)clamp(n, -100, 100);
+    }
     else if (i == 0) {
         uint32_t was = x->de[0];
         x->de[0] = (uint8_t)clamp((int32_t)x->de[0] + dir, 0, KICK_DE_MODES - 1);

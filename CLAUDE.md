@@ -768,7 +768,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   kick, turned on a detent at a time through its own code to that text (an end or OFF again: as far as it goes). Hooked
   in track.c selk_turn (every knob function: the TERROR pages, SEL / REC + K, the held keys', HOME's GATE now through
   it, HOME K4; not DRUM FLT / BRK FLT, whose OFF is their middle, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE),
-  kpx_turn (SUB SPLIT: X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). `off_hold` (the VST's lb_scan / lb_options /
+  kpx_turn (SUB SPLIT: X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). Not HARMONICS (4 Dec 2026, FLEXOR: a detent past OFF went to 100 %: its OFF is its middle): kick.c ps_turn
+  stops there turned across OFF and leaves it only by a detent XO_GUARD_MS after the one before (xo_last shared with X
+  FREQ's floor); scenario kickpost. `off_hold` (the VST's lb_scan / lb_options /
   lb_set: their turns are exact) skips it. DRIVE ENV's MODE and WRECK's TYPE kept their settings already. Scenario
   offback; prexsub's X FREQ one detent back to 17.
 - The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer

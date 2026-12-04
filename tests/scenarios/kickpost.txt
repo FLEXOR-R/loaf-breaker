@@ -17,6 +17,21 @@ turn K1 20 10
 wait 200
 expect psh0 40
 shot kickpost_harm.png
+# (4 Dec 2026, FLEXOR: "un petit cran de sécurité"): turned across OFF it stops there, on only after a pause
+turn K1 -25 10
+wait 200
+expect psh0 0
+wait 400
+turn K1 -1 10
+wait 200
+expect psh0 -2
+turn K1 3 10
+wait 200
+expect psh0 0
+wait 400
+turn K1 20 10
+wait 200
+expect psh0 40
 turn ALGO 2 10
 wait 300
 expect kpage 32
