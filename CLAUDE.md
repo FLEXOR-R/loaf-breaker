@@ -553,7 +553,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   seq.c), two lines between two drums; BRK SEQ (PG_CHAOS chpg 3) PATTERN's: HOME_PG leaves it out, dom_name PATTERN, the
   SEQ LED, SEQ there goes HOME as on SEQ, home_pos / home_go / home_next six tabs (PERFORM GEN SPLIT CHAOS CHAOS+ SHRED);
   KICK+BRK (the pattern's kick lane over BRK SEQ's, `ui.plk`) in 0.9.117-0.9.118 only (4 Dec 2026, FLEXOR: "enlève le
-  kick plus break seq ... on va garder juste le séquenceur de break dans la page SEQ"); BRK SEQ's K S H in
+  kick plus break seq ... on va garder juste le séquenceur de break dans la page SEQ"); then BRK SEQ itself back on
+  HOME, its last tab (4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin"):
+  PATTERN's tabs P1+BP1 BAR LANE FULL STEP GROOVE (seq.c PAT_TABS 5), HOME PERFORM GEN SPLIT CHAOS CHAOS+ SHRED BRK SEQ
+  (main.c HOME_N 7, home_pos 6 = chpg 3; BEGINNER without SPLIT nor BRK SEQ), HOME_PG all of PG_CHAOS, SEQ there goes to
+  SEQ, the HOME LED; the scenarios reach it with six HOME presses from PERFORM; BRK SEQ's K S H in
   DR_COL, L green, FX violet. set2.pbp[64] (1 + the BRK SEQ code, 0 none) each pattern's own: app.c `pl_assign` as one is
   picked (poly_preset_turn, poly_frame, MIX's COPY, drop_ppick_in), main.c `pbp_poll` each frame puts a pattern's back as
   it comes in (none: the one playing stays), `pbp_drop`: a pick for the drop goes on the pattern the drop brings; SEL +

@@ -456,9 +456,9 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
 #define cv_text cv_text_pr
 
 enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_TRACK, PG_OVL, PG_KEQ, PG_HSET, PG_SPLIT, PG_CHAOS, NPAGES };   /* (PG_SPLIT: HOME's third part, 0.9.71) */
-#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || ((p) == PG_CHAOS && ui.chpg != 3u))   /* (0.9.75:
-                                          * CHAOS; 3 Dec 2026, FLEXOR: BRK SEQ (chpg 3) PATTERN's, SEQ's tabs, not HOME's) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
-#define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (PATTERN's BRK SEQ: the wave 20 rows,
+#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS; BRK SEQ
+                                          * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
+#define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
 /* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
  * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's

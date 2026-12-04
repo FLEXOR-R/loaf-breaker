@@ -5,9 +5,17 @@
 # VARY, K2 GAPS, K3 PICK (2 Dec 2026), K4 CLEAR five detents left / COPY five right; PRESETS BP1-BP16. plrow ppat plk pls plh (LENGTH * 1000 + steps on) ploff.
 #   app/build/host/loaf-breaker_host tests/scenarios/poly.txt app/build/scenarios
 wait 4200
-tap SEQ   # (3 Dec 2026: BRK SEQ PATTERN's, SELECT: FULL > STEP > BRK SEQ)
-wait 300
-turn SELECT 2 10
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME   # (4 Dec 2026: BRK SEQ HOME's last tab, after SHRED)
 wait 300
 expect page 13
 expect chpg 3
@@ -96,9 +104,17 @@ wait 100
 expect ploff 0
 tap PLAY
 wait 1500
-tap SEQ   # (SEQ as left: STEP, then BRK SEQ)
-wait 570
-turn SELECT 1 10
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME   # (4 Dec 2026: BRK SEQ HOME's last tab, after SHRED)
 wait 300
 expect chpg 3
 # PRESETS: BP2, empty; back to BP1; MIX's COPY: BP1 into BP2, which plays

@@ -143,27 +143,20 @@ static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by s
 static void step_say(const char *what);
 /* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
  * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
- * the break's rows gone from the tabs), 3 STEP, 4 BRK SEQ (PG_CHAOS chpg 3), 5 GROOVE (GP_FILL); SELECT round them from
- * any. (KICK+BRK, the pattern's kick lane over BRK SEQ, was a tab in 0.9.117-0.9.118: FLEXOR, 4 Dec 2026, "enlève le
- * kick plus break seq ... on va garder juste le séquenceur de break") */
-#define PAT_TABS 6u
+ * the break's rows gone from the tabs), 3 STEP, 4 GROOVE (GP_FILL); SELECT round them from any. (KICK+BRK, the
+ * pattern's kick lane over BRK SEQ, a tab in 0.9.117-0.9.118, and BRK SEQ itself, back on HOME's last tab: FLEXOR,
+ * 4 Dec 2026) */
+#define PAT_TABS 5u
 static uint32_t pat_tab_pos(void)
 {
     if (ui.page == PG_GLOBAL)
-        return 5u;
-    if (ui.page == PG_CHAOS)
         return 4u;
     return ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 3u : 2u;
 }
 static void pat_tab_go(uint32_t v)
 {
-    if (v == 5u) {
-        global_part(GP_FILL);
-        return;
-    }
     if (v == 4u) {
-        ui.page = PG_CHAOS;
-        ui.chpg = 3u;
+        global_part(GP_FILL);
         return;
     }
     ui.page = PG_SEQ;
@@ -175,17 +168,9 @@ static void pat_tab_go(uint32_t v)
     else
         seq_view_set(1u);
 }
-static int pat_tab_ok(uint32_t v) { return !set.novice || v != 4u; }   /* (3 Dec 2026, FLEXOR: "le séquenceur de break
-                                          * ... n'a pas à y être" in BEGINNER: no BRK SEQ) */
 static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
 {
-    uint32_t p = pat_tab_pos(), k;
-    for (k = 0; k < PAT_TABS; k++) {
-        p = (p + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS;
-        if (pat_tab_ok(p))
-            break;
-    }
-    pat_tab_go(p);
+    pat_tab_go((pat_tab_pos() + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS);
 }
 static void seq_value(int i, char *t);
 enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */

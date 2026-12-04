@@ -1,17 +1,24 @@
-# LOAF BREAKER (3 Dec 2026, FLEXOR: "dans le séquenceur ... un onglet avec le séquenceur du kick synthétisé ... et le
-# séquenceur de break comme dans break seq, tous superposés dans un seul onglet. avec un systeme de break patterns
-# assignables a chaque pattern classique. Le haut de l'écran affiche désormais P0 + BP0"; "SEQ + BRK SEQ seulement mais
-# tu supprime full et tu le remplace par drum que tu nommera full ... et tu met groove tout a la fin des onglets"):
-# PATTERN's tabs P1+BP1 BAR LANE FULL STEP BRK SEQ GROOVE (KICK+BRK, 0.9.117-0.9.118, gone: FLEXOR, 4 Dec 2026,
-# "on va garder juste le séquenceur de break"); each pattern its own BRK SEQ pattern, back as the pattern comes in; HOME without BRK SEQ.
+# LOAF BREAKER (3 Dec 2026, FLEXOR: "avec un systeme de break patterns assignables a chaque pattern classique. Le haut
+# de l'écran affiche désormais P0 + BP0"; "tu supprime full et tu le remplace par drum que tu nommera full ... et tu met
+# groove tout a la fin des onglets"; 4 Dec 2026: KICK+BRK gone, then "remets le séquenceur de break ... dans le menu
+# home ... tout à la fin"): PATTERN's tabs P1+BP1 BAR LANE FULL STEP GROOVE; BRK SEQ HOME's last tab (PERFORM GEN SPLIT
+# CHAOS CHAOS+ SHRED BRK SEQ, EXPERT); each pattern its own BRK SEQ pattern, back as the pattern comes in.
 #   app/build/host/loaf-breaker_host tests/scenarios/seqbsq.txt app/build/scenarios
 wait 4200
-tap SEQ
-wait 300
-expect page 6
-# SELECT: FULL (the simulator opens on the grid) > STEP > BRK SEQ
-turn SELECT 2 10
-wait 300
+expect page 0
+# HOME six times: BRK SEQ, the last tab
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
 expect page 13
 expect chpg 3
 expect pbp 0
@@ -21,30 +28,43 @@ wait 300
 expect ppat 16
 expect pbp 17
 shot seq_bsq.png
-# GROOVE last, then round to BAR; PRESETS: P2, none given: AMEN stays
-turn SELECT 1 10
+# HOME again: PERFORM, round
+tap HOME
 wait 300
-expect page 3
-turn SELECT 1 10
+expect page 0
+# SEQ, PRESETS: P2, none given: AMEN stays
+tap SEQ
 wait 300
 expect page 6
-expect seqv 1
 turn PRESET 1 10
 wait 300
 expect pattern 1
 expect pbp 0
 expect ppat 16
 # P2: BP3 (BRK SEQ, PRESETS back to its place 2)
-turn SELECT -2 10
+tap HOME
 wait 300
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
 expect chpg 3
 turn PRESET -14 10
 wait 300
 expect ppat 2
 expect pbp 3
 # P1 again: AMEN back; P2: BP3 back
-turn SELECT 2 10
+tap SEQ
 wait 300
+expect page 6
 turn PRESET -1 10
 wait 300
 expect pattern 0
@@ -53,7 +73,17 @@ turn PRESET 1 10
 wait 300
 expect pattern 1
 expect ppat 2
-# FULL: the drums alone, in their colours, a rule between two drums
+# PATTERN's tabs from FULL (the simulator's): STEP, GROOVE, then BAR, round; FULL the drums alone, a rule between two
+turn SELECT 1 10
+wait 300
+expect seqv 3
+turn SELECT 1 10
+wait 300
+expect page 3
+turn SELECT 1 10
+wait 300
+expect page 6
+expect seqv 1
 turn SELECT 2 10
 wait 300
 expect seqv 0
@@ -68,23 +98,27 @@ expect ppat 16
 shot seq_pbp.png
 tap PLAY
 wait 300
-# SEQ on BRK SEQ: HOME, as SEQ on SEQ
-turn SELECT 2 10
-wait 300
-expect page 13
-tap SEQ
+# HOME's tabs, BRK SEQ last
+tap HOME
 wait 300
 expect page 0
-# HOME: PERFORM GEN SPLIT CHAOS CHAOS+ SHRED
 tap HOME
-wait 300
+wait 200
 tap HOME
-wait 300
+wait 200
 tap HOME
-wait 300
-expect page 13
-expect chpg 0
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+expect chpg 3
 shot home_tabs.png
+tap HOME
+wait 300
+expect page 0
 # BEGINNER (FLEXOR: "le séquenceur de break ... n'a pas à y être"): no BRK SEQ; SETUP's K3 MODE lit
 tap GLO
 wait 300
@@ -94,11 +128,32 @@ expect gpage 2
 turn K3 -1 10
 wait 300
 shot setup_mode.png
+# HOME: PERFORM GENERATOR CHAOS CHAOS+ SHRED, then PERFORM again
+tap HOME
+wait 300
+expect page 0
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 200
+expect page 13
+expect chpg 2
+shot home_beginner.png
+tap HOME
+wait 300
+expect page 0
 tap SEQ
 wait 300
 expect page 6
 turn SELECT -1 10
 wait 300
+turn SELECT 1 10
+wait 300
+expect seqv 0
 turn SELECT 1 10
 wait 300
 expect seqv 3

@@ -78,7 +78,7 @@ DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the rawstyle reverse bas
 ### 5. Build and drop
 
 **SEL + ENV**: a build, then the drop at the end of the break's loop. Then write your own patterns on **SEQ** (white keys: the
-steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, STEP, BRK SEQ or GROOVE) and chain them on **ENV**
+steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, STEP or GROOVE) and chain them on **ENV**
 (TRACKS: patterns and drops one after another).
 
 ### Two buttons to remember
@@ -181,7 +181,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | --- | --- | --- |
 | HOME | LIVE | PERFORM, GENERATOR, SPLIT (EXPERT), CHAOS, CHAOS+, SHRED; HOME again: the next tab. HOME is the main page: FX, ENV, LFO, GLO, ARP or SEQ pressed again come back to it. Its waveform's settings are SYSTEM › DISPLAY's |
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
-| SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step), **BRK SEQ** and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
+| SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step) and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
 | LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
@@ -283,7 +283,7 @@ all. A black key set to **SPL** turns the split on and off (§4).
 
 ### BRK SEQ
 
-**SEQ › BRK SEQ** (SELECT, after STEP), a sequencer of your break's own drums, with its own **sixteen
+**HOME › BRK SEQ** (EXPERT: HOME's last tab, after SHRED), a sequencer of your break's own drums, with its own **sixteen
 patterns**, BP1-BP16, each pattern of SEQ playing the one you gave it (above). Five lanes, each placed step by step as on SEQ:
 
 - **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
@@ -386,7 +386,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 ### Where things are
 
 - **HOME** (LIVE): playing, the main page. PERFORM and GENERATOR (HOME again: the next tab) both show the CDJ
-  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+** and **SHRED** (BRK SEQ is SEQ's). **SEL + PRESETS** there changes the kick (KICK
+  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and, last in EXPERT, **BRK SEQ**. **SEL + PRESETS** there changes the kick (KICK
   1–20). The waveform's settings are on **SYSTEM › DISPLAY** (§7). SELECT stays the tempo.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).
@@ -637,7 +637,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | MOT | **MOTION on / off**: a press stops the motions playing (ARP › MOTION), what they hold kept; the next plays them again. Lit while on | | | | |
 | PEQ | **PRE EQ on / off**, to play it live: a press switches the kick's whole PRE EQ (KICK › DIST › PRE L, PRE M, PRE H) flat, every band's DB, FREQ and Q kept, the next brings it back as it was: an on / off, nothing else. Each kick its own, saved. Lit while the PRE EQ is heard (a band set and the switch on); a band edited on PRE L / M / H switches it back on | PRE LOW: its DB | PRE MID: its DB | | PRE HIGH: its DB |
 | KDR · KSN · KHH · KCP | **The drums off and on**, to play them live: a press of KDR quiets the snare, the hat and the clap (the kicks play on), the next brings them back; KSN, KHH and KCP do the same for the snare, the hat or the clap alone (KDR with some already off: all off). The sequencer's hits, the MIDI notes and the KCK..CLP keys alike; the pattern is never touched. Lit while off. Not saved: everything on at each start | LATCH: ON (a press off, the next back) or OFF (off only while the key is held) | | | |
-| SHR · BSQ | SHR fires HOME › SHRED's MOVE; BSQ turns SEQ › BRK SEQ off or on. Held, from any page (3 Dec 2026) | SHR: MOVE · BSQ: PATTERN (BP1-BP16, its presets, round) | SHR: EVERY · BSQ: PICK | BSQ: VARY | BSQ: GAPS |
+| SHR · BSQ | SHR fires HOME › SHRED's MOVE; BSQ turns HOME › BRK SEQ off or on. Held, from any page (3 Dec 2026) | SHR: MOVE · BSQ: PATTERN (BP1-BP16, its presets, round) | SHR: EVERY · BSQ: PICK | BSQ: VARY | BSQ: GAPS |
 
 FLEXOR LAYOUT has X2, X4, TRI and CHS on its keys, and SPL, CHS, PEQ, XSB, DRV, DST and KBR on its REC layer. SDR,
 MOT, KCK, SNR, HAT, CLP, KDR, KSN, KHH and KCP are in no preset layout: put them on a key of CUSTOM, as a SEL function or as a REC
@@ -665,8 +665,7 @@ into another group. A new group starts with 16 empty patterns.
 BP1; a preset by its name, P1+AMEN). **SELECT** picks the tab: **BAR** (one bar of everything, large, the break's half
 on top), **LANE** (one drum's four bars and its steps' settings), **FULL** (every bar of the drums, in their colours: the
 kick red, the snare amber, the hat cyan, the clap violet, two lines between two drums, the upper one's colour and the
-lower one's, across the steps), **STEP** (the break step by step), **BRK SEQ** (the
-break's own sequencer, below; EXPERT's) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
+lower one's, across the steps), **STEP** (the break step by step) and, last, **GROOVE** (K1 SWING, K2 FOLLOW). **ALGORITHM** picks what the white keys edit
 on the tab (FULL: every bar of the kick, the snare, the hat and the clap, top to bottom and round). **SEQ again** goes
 back to HOME.
 
@@ -760,7 +759,7 @@ or back to the left; **ARP** again goes back to HOME.
 - **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
-  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), BSQ (SEQ › BRK SEQ on / off). Turned on a preset, K3 makes a CUSTOM of it
+  snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), BSQ (HOME › BRK SEQ on / off). Turned on a preset, K3 makes a CUSTOM of it
   first, that key changed (keys outlined amber differ from CHOPPAH's).
 - **K4 ARP FX**, on an ARP key: its own effect (several ARP keys, each with its own, play at once).
 

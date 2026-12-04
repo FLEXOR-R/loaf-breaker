@@ -40,7 +40,7 @@ expect page 4
 tap SEQ
 wait 300
 expect seq_lane 2
-turn SELECT 3 10   # (FULL STEP BRK SEQ GROOVE)
+turn SELECT 2 10   # (FULL STEP GROOVE)
 wait 200
 expect page 3
 expect gpage 6

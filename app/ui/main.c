@@ -856,25 +856,25 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
 static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turned on the FM-1 itself, as its CONTROLLER:
                                           * lbcore's lb_turn_hw) */
 #endif
-/* HOME's tabs in order (1 Dec 2026, FLEXOR: "Mets l'onglet BRK SEQ juste après SPLIT"): 0 PERFORM, 1 GENERATOR, 2 SPLIT
- * (EXPERT), 3 BRK SEQ (PG_CHAOS, ui.chpg 3), 4 CHAOS, 5 CHAOS+, 6 SHRED (chpg 0..2); HOME and SELECT (the VST) go round
- * them, BEGINNER without SPLIT, the TUTORIAL PERFORM, GENERATOR and SPLIT only */
-static uint32_t home_pos(void)           /* (3 Dec 2026, FLEXOR: BRK SEQ PATTERN's now: PERFORM GEN SPLIT CHAOS CHAOS+
-                                          * SHRED) */
+/* HOME's tabs in order: 0 PERFORM, 1 GENERATOR, 2 SPLIT (EXPERT), 3 CHAOS, 4 CHAOS+, 5 SHRED (PG_CHAOS, ui.chpg 0..2),
+ * 6 BRK SEQ (chpg 3, EXPERT; 4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin";
+ * after SPLIT 1-2 Dec, PATTERN's tab 3 Dec); HOME and SELECT (the VST) go round them, the TUTORIAL the first three */
+#define HOME_N 7u
+static uint32_t home_pos(void)
 {
-    return ui.page == PG_HOME ? 0u : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u : 3u + ui.chpg % 3u;
+    return ui.page == PG_HOME ? 0u : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u : ui.chpg == 3u ? 6u : 3u + ui.chpg % 3u;
 }
 static void home_go(uint32_t p)
 {
     ui.page = (uint8_t)(p == 0u ? PG_HOME : p == 1u ? PG_GEN : p == 2u ? PG_SPLIT : PG_CHAOS);
-    ui.chpg = (uint8_t)(p >= 3u ? p - 3u : 0u);
+    ui.chpg = (uint8_t)(p == 6u ? 3u : p >= 3u ? p - 3u : 0u);
 }
 static uint32_t home_next(uint32_t p, int32_t d)
 {
     uint32_t k;
-    for (k = 0; k < 6u; k++) {
-        p = (p + (d > 0 ? 1u : 5u)) % 6u;
-        if (!(set.novice && p == 2u) && !(tut_on() && p >= 3u))
+    for (k = 0; k < HOME_N; k++) {
+        p = (p + (d > 0 ? 1u : HOME_N - 1u)) % HOME_N;
+        if (!(set.novice && (p == 2u || p == 6u)) && !(tut_on() && p >= 3u))
             break;
     }
     return p;
@@ -1034,8 +1034,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (k == EN_SELECT && ((ui.page == PG_GLOBAL && ui.gpage == GP_FILL) || PL_PAGE)) {   /* (GROOVE, BRK SEQ:
-                                      * PATTERN's tabs, 3 Dec 2026) */
+    if (k == EN_SELECT && ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* (GROOVE: PATTERN's tabs, 3 Dec 2026) */
         seq_view_turn(d);
         page_say();
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
@@ -2080,8 +2079,8 @@ static void input(void)
     else if (bdn & 1u << B_SEQ) {        /* SEQ: the pattern's steps and lanes; again, the next lane (LOAF BREAKER:
                                           * at its release; held 0.7 s, anywhere: the whole pattern cleared) */
         seq_t = now;
-        seq_wait = (uint8_t)(ui.page == PG_SEQ || PL_PAGE ? 3u : 1u);   /* (3 Dec 2026: BRK SEQ, SEQ's) */
-        if (ui.page != PG_SEQ && !PL_PAGE) {
+        seq_wait = (uint8_t)(ui.page == PG_SEQ ? 3u : 1u);
+        if (ui.page != PG_SEQ) {
             slices_let_go(keys);
             ui.seq_lane = SL_KICK;       /* LOAF BREAKER: back on SEQ from another page, always K1 */
             ui.seq_brk = 0u;
@@ -2353,7 +2352,7 @@ static void leds(void)
     static const uint8_t PAGE_BTN[NPAGES] = {B_HOME, B_HOME, B_FX, B_GLO, B_EDIT, B_LFO, B_SEQ, B_EDIT, B_ENV, B_ARP,
                                              B_EDIT, B_GLO, B_HOME, B_HOME};   /* (TEST: KICK EQ under EDIT; 0.9.56 SETTINGS under GLO) */
     b |= 1u << (IS_KFX() || (ui.page == PG_GLOBAL && ui.gpage == GP_BREAK) ? B_EDIT : ui.page == PG_GLOBAL &&
-                ui.gpage == GP_FILL ? B_SEQ : PL_PAGE ? B_SEQ : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
+                ui.gpage == GP_FILL ? B_SEQ : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
     if (rec_bk() ? (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold) != 0u   /* (0.9.93: REC as SEL: lit held, blinking
                                           * locked) */
         : ui.rec != 0u)
@@ -2662,7 +2661,7 @@ static const char *dom_name(void)
 {
     if (IS_KFX() || (ui.page == PG_GLOBAL && ui.gpage == GP_BREAK))
         return "SOUNDS";
-    if ((ui.page == PG_GLOBAL && ui.gpage == GP_FILL) || PL_PAGE)
+    if (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)
         return "PATTERN";
     return DOM[ui.page % NPAGES];
 }
@@ -2683,8 +2682,8 @@ static void draw_tabs(void)
         x = ui.page == PG_TRACK || ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ||
             (ui.page == PG_OVL && !set.novice) || ui.page == PG_HSET || (ui.page == PG_PERC && !set.novice) ||
             (ui.page == PG_GLOBAL && ui.gpage != GP_FILL && ui.gpage != GP_BREAK) || HOME_PG(ui.page) ||
-            ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) || PL_PAGE ? 2   /* (3 Dec 2026: PATTERN's
-                                          * seven tabs, no label) */   /* (0.9.50:
+            ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) ? 2   /* (3 Dec 2026: PATTERN's
+                                          * tabs, no label) */   /* (0.9.50:
                                           * ARP's four tabs want the room too; 30 Nov 2026, FLEXOR: HOME without LIVE,
                                           * its seven tabs) */   /* (LOAF BREAKER: the
                                           * KICK menu's six sections want the room; its picture says KICK n) */
@@ -2692,16 +2691,17 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[6] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED"};   /* (0.9.71
-                                          * SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE; BRK SEQ
-                                          * PATTERN's since 3 Dec 2026) */
-        static const char *const HS[6] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED"};   /* (the room) */
-        static const char *const HB[5] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED"};
+        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /*
+                                          * (0.9.71 SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE;
+                                          * BRK SEQ last again, 4 Dec 2026) */
+        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (the room) */
+        static const char *const HB[5] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED"};   /* (BEGINNER: no SPLIT,
+                                          * no BRK SEQ) */
         int32_t at = (int32_t)home_pos();
         if (set.novice)
             tabs_row(x, HB, 0, 5u, at > 2 ? at - 1 : at);
         else
-            tabs_row(x, HS, HE, 6u, at);
+            tabs_row(x, HS, HE, HOME_N, at);
     }
     else if (ui.page == PG_HSET)         /* (0.9.56: SYSTEM's tabs, SETTINGS lit) */
         glo_tabs(x, GLO_HSET);
@@ -2741,7 +2741,7 @@ static void draw_tabs(void)
         static const char *const MP[5] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS"};   /* (DYNAMICS:
                                           * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
         tabs_row(x, MP, 0, set.novice ? 2u : 5u, (int32_t)ui.mpage);
-    } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) || PL_PAGE) {
+    } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
         char pn[24] = "P", ps[16] = "P", bp[24];   /* LOAF BREAKER: the pattern and (3 Dec 2026, FLEXOR: "P0 + BP0") its
                                           * BRK SEQ pattern, then SELECT's tabs (seq.c pat_tab_pos) */
         int_text((int32_t)pat_cur() + 1, pn + 1);
@@ -2757,35 +2757,29 @@ static void draw_tabs(void)
                 text_cat(ps, bp);
         }
         {
-            const char *nm[8], *lg[8];
+            const char *nm[6], *lg[6];
             nm[0] = ps;
             lg[0] = pn;
             nm[1] = lg[1] = "BAR";
             nm[2] = lg[2] = "LANE";
             nm[3] = lg[3] = "FULL";
             nm[4] = lg[4] = "STEP";
-            nm[5] = "BSQ";
-            lg[5] = "BRK SEQ";
-            nm[6] = "GRV";
-            lg[6] = "GROOVE";
+            nm[5] = "GRV";
+            lg[5] = "GROOVE";
             {                            /* (all in full when they fit; else the pattern's in full, the rest short) */
                 int32_t w = 0;
-                for (i = 0; i < 7u; i++)
+                for (i = 0; i < 6u; i++)
                     w += text_w(&FONT_T, i ? lg[i] : pn);
                 if (TABS_R - x - 7 - w < 32) {
                     w = text_w(&FONT_T, pn) - text_w(&FONT_T, ps);
-                    for (i = 0; i < 7u; i++)
+                    for (i = 0; i < 6u; i++)
                         w += text_w(&FONT_T, nm[i]);
                     if (TABS_R - x - 7 - w >= 16)
                         nm[0] = pn;
                 }
             }
-            if (set.novice) {            /* (BEGINNER: P1 BAR LANE FULL STEP GROOVE) */
-                nm[5] = nm[6];
-                lg[5] = lg[6];
-                tabs_row(x, nm, lg, 6u, (int32_t)pat_tab_pos() + 1 - (pat_tab_pos() >= 5u ? 1 : 0));
-            } else
-                tabs_row(x, nm, lg, 7u, (int32_t)pat_tab_pos() + 1);
+            tabs_row(x, nm, lg, 6u, (int32_t)pat_tab_pos() + 1);   /* (P1+BP1 BAR LANE FULL STEP GROOVE; BEGINNER
+                                          * P1 alone first) */
         }
     } else if (ui.page == PG_FX && !IS_KFX()) {
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
