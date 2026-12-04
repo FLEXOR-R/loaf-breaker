@@ -2610,6 +2610,8 @@ static const char *const OPAGE_NAME[9] = {"ARP", "BLK", "SEL BLK", "ASSIGN", "K4
  * the part as the screen draws them, noted for the VST's own interface: lbcore.c) */
 static void lb_cap_tab(const char *s, int on);
 static void lb_cap_part(const char *label, const char *part);
+static void lb_cap_card(uint32_t i, const char *name, const char *v, float norm, int bip, int ctx);   /* (4 Dec 2026: the foot's
+                                          * cards as drawn, their context: the VST's K1-K4 bar, "la même logique") */
 #endif
 static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t gap)
 {
@@ -3159,6 +3161,9 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * context's colour, the name black on it) */
     int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1, vw = text_w(&FONT_XS, v);
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
+#if LB_BIG
+    lb_cap_card(i, name, v, norm, bip, fc_ctx);
+#endif
     const felucca_font_t *vf = vw > 50 ? &FONT_T : &FONT_XS;
     vw = text_w(vf, v);
     cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
