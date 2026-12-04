@@ -1425,15 +1425,22 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     for (l = 0; l < 5u; l++) {
         uint32_t b = pl_dbar % pl_bars(l);
         int own = b == pl_dbar, now = pl_step_now(st, l);
+        int sel = r == l * 4u + b;       /* (4 Dec 2026, FLEXOR: "une ligne un petit peu en surbrillance ... pour savoir si
+                                          * je suis sur le kick, le snare, le hat, le loop ou le fx" when ALGORITHM moves:
+                                          * the row framed white, its letter filled with its colour, its empty steps lit) */
         y = y0 + (int32_t)l * h;
-        if (r == l * 4u + b)
-            cv_rect(0, y - 1, 240, h + 1, C_LINE);
-        cv_text(3, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
+        if (sel) {
+            cv_rect(0, y - 1, 240, h + 1, C_WHITE);
+            cv_rect(1, y, 238, h - 1, C_LINE);
+            cv_rect(1, y, 15, h - 1, LC[l]);
+            cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], C_BLACK);
+        } else
+            cv_text(3, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
         for (s = 0; s < 16u && s < pl_n(l); s++) {
             uint32_t q = b * 16u + s, n = pl_n(l);
             int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u), ww = 12;   /* (16 steps: the beats apart) */
             int on = pl_get(l, q);
-            uint16_t c = now == (int32_t)q ? C_WHITE : on ? (own ? LC[l] : C_GRAY) : C_BLOCK;
+            uint16_t c = now == (int32_t)q ? C_WHITE : on ? (own ? LC[l] : C_GRAY) : sel ? RGB(78, 78, 88) : C_BLOCK;
             if (n < 16u) {               /* (fewer: the steps stretched to the screen's width, as the first POLY) */
                 xx = 18 + (int32_t)(s * 222u / n);
                 ww = 18 + (int32_t)((s + 1u) * 222u / n) - xx - 1;
