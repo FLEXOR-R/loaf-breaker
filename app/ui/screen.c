@@ -373,7 +373,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
 static void draw_wave(const brk_status_t *st, const brk_break_t *b)
 {
     uint32_t i;
-    int32_t H = PL_PAGE ? 20 : 44, M = H / 2;   /* (1 Dec 2026, FLEXOR: "réduire un petit peu la waveform du break en
+    int32_t H = TALL_PAGE ? 20 : 44, M = H / 2;   /* (1 Dec 2026, FLEXOR: "réduire un petit peu la waveform du break en
                                           * haut pour le séquenceur de break": 20 rows there, the grid under it) */
     cv_begin(240, (uint32_t)H, C_BLACK);
     if (b && b->len) {

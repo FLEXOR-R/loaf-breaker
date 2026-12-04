@@ -528,6 +528,10 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
                                           * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
+#define BK_PAGE (ui.page == PG_OVL && (ui.opage == 1u || ui.opage == 2u || ui.opage == 7u) && !set.novice)   /* (4 Dec 2026,
+                                         * FLEXOR: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
+                                         * keys and every function at once) */
+#define TALL_PAGE (PL_PAGE || BK_PAGE)
 /* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
  * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
  * BAR, LANE and FULL, BRK SEQ's K S H alike */

@@ -68,7 +68,7 @@ key b0 down
 wait 100
 key b0 up
 wait 200
-turn K3 -30 10   # (left of R8: CLP, HAT, SNR, KCK (0.9.81), SPL, CHS, KBR, SDR, TRI, X4; 0.9.58, CHS 0.9.76, SPL 0.9.78; 0.9.86 XSB, MOT last; 0.9.93 PEQ last; 0.9.96 KDR KSN KHH KCP last; BRC, PLY, BTM last, SCH passed over; 4 Dec 2026 HRM .. CLK last)
+turn K3 21 10   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
 wait 300
 expect bk_fn 17
 shot x4_key.png

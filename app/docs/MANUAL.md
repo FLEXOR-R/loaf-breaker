@@ -762,7 +762,12 @@ or back to the left; **ARP** again goes back to HOME.
 - **K1 PRESET**: CHOPPAH (CHOPPAH's eleven, the ARP key not among them), FLEXOR LAYOUT (with its own SEL and REC
   layers, §4) or CUSTOM.
 - **K2 KEY** (or **ALGORITHM**): the key you edit; or press it (here a black key picks itself and plays nothing).
-- **K3 EFFECT**: what it does: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
+- **The page shows it all at once** (4 Dec 2026): the keys on top with their functions, the key you edit lit, its
+  function in full under them with its family, then every function in a grid of five rows, one colour a family:
+  BREAK (the slices' effects, KBR, BTM), LIVE (ARP, CHS, SPL, SHR, BSQ, MOT), KICK (KIL, X2, X4, TRI, DST, DRV, SUB, SDR,
+  XSB, PEQ), SCULPT (HRM .. CLK) and DRUMS (KCK .. KCP). The key's function is lit, those on another key are white, the
+  others grey. SEL BLK and REC BLK are drawn the same, with OWN (the key's own function) after LIVE.
+- **K3 EFFECT** (it walks the grid, row by row): R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4,
   TRI, SDR (SUB DRIVE), KBR (KILL BREAK), CHS (CHAOS on / off), SPL (SPLIT on / off), KCK, SNR, HAT, CLP (a drum each),
   XSB (SUB SPLIT on / off), MOT (MOTION on / off), PEQ (PRE EQ on / off), KDR KSN KHH KCP (the drums, the
   snare, the hat, the clap off / on), SHR (HOME › SHRED's MOVE at the bar's end), BSQ (HOME › BRK SEQ on / off), BTM (BREAK TIME), HRM SCR SCK D+ WRK

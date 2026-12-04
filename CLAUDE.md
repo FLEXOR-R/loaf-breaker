@@ -746,6 +746,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   D+, a layer's LEVEL): HRM 2ND-5TH, SCR SCREAM, SCK SCREECH, D+ DRIVE TYPE · TAIL, WRK TYPE AMOUNT · MIX, MBD LOW MID ·
   HIGH, DEN MODE DEPTH · TIME (K3 the page's), PNC GRT CLK LEVEL. Host `kset sw.hrm|scr|sck|d+|wrk|mbd|den|pnc|grt|clk`;
   probes sculpt (xoff | xoff2 << 8), sculit (lit, a bit each from HRM); scenario sculptkeys.
+- The black keys' pages as a grid (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une
+  vue globale ... comme une liste déroulante, mais ... garder les touches noires en visuel"): ARP › BLACK, SEL BLK, REC
+  BLK (common.c `BK_PAGE`, `TALL_PAGE` with BRK SEQ's PL_PAGE: the wave 20 rows, the page 64..205, the cards alone from
+  206); ovl.c `bk_draw_at`: the keys (28 rows), the key, its family and its function, then `BK_GRID` 5 x 10 (BREAK, LIVE
+  from the second row's fourth, KICK, SCULPT, DRUMS; `BKG_OWN` ITS OWN on SEL / REC BLK, `BKG_FAM`, `BKG_COL`), the
+  key's lit, those on another key of the layer white. K3 walks the grid (`bkg_step`; SCH not in it), so the scenarios'
+  K3 counts follow the grid (recounted from a log of the old order's starts and ends). Scenario sculptkeys
+  (sculpt_black.png, sculpt_selblk.png).
 - Back from OFF, its value (4 Dec 2026, FLEXOR: "je veux que les paramètres soient sauvegardés sur les cas précis comme
   ça où il y a des off et sur les cas où c'est pertinent"; his choice on the VST overhaul page
   https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, store `choix/vst`): common.c `off_turn` (a setting whose OFF is

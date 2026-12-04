@@ -14,11 +14,11 @@ expect bk_pre 0
 turn SELECT 1 10
 wait 300
 expect opage 2
-turn K3 14 60
+turn K3 5 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
 wait 200
 turn K2 1 60
 wait 200
-turn K3 15 60
+turn K3 7 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
 wait 200
 tap HOME
 wait 300

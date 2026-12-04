@@ -3217,9 +3217,10 @@ static void draw_foot(const brk_status_t *st)
     }
     {                                    /* (0.9.86, FLEXOR: SEQ, no black keys' row: its cards alone, 34 rows from y 206,
                                           * the grid down to 205) */
-        int sq = ui.page == PG_SEQ || PL_PAGE;   /* (1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir") */
+        int sq = ui.page == PG_SEQ || TALL_PAGE;   /* (1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir"; 4 Dec 2026 the
+                                          * black keys' pages, their keys drawn above) */
         cv_begin(240, sq ? 34u : 48u, C_BLACK);
-        if (PL_PAGE)
+        if (TALL_PAGE)
             cv_oy = -14;                 /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
                                           * a black row over them) */
         else if (sq)
@@ -3305,7 +3306,7 @@ static void draw_foot(const brk_status_t *st)
     }
     cv_oy = 0;
     fc_ctx = 0;
-    cv_blit(0, ui.page == PG_SEQ || PL_PAGE ? 206u : 192u);
+    cv_blit(0, ui.page == PG_SEQ || TALL_PAGE ? 206u : 192u);
 }
 
 void app_ui_init(void)
@@ -3982,9 +3983,10 @@ void app_frame(void)
     }
     {                                    /* (1 Dec 2026: BRK SEQ's short wave, its grid and its foot in or out: all again) */
         static uint8_t last_pl;
-        if ((uint8_t)PL_PAGE != last_pl)
+        uint8_t tp = (uint8_t)(PL_PAGE ? 1u : BK_PAGE ? 2u : 0u);
+        if (tp != last_pl)
             ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
-        last_pl = (uint8_t)PL_PAGE;
+        last_pl = tp;
     }
     {                                    /* LOAF BREAKER: the screen's rows known (rows_send) forgotten on a whole redraw
                                           * and every 2 s, whatever else drew on it then shown right again */

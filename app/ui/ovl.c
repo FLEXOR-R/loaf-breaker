@@ -148,6 +148,50 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
     }
     set.bkeys.bk[1] = BKP_CUSTOM;
 }
+/* (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une vue globale ... un petit peu
+ * comme une liste déroulante, mais ... garder les touches noires en visuel"): every function at once, by family, five
+ * rows of ten: BREAK (the slices' effects), LIVE (the pages switched), KICK, SCULPT (the kick's distortions and layers),
+ * DRUMS; K3 walks them in this order (SCH passed over: BSQ is it), SEL BLK and REC BLK's ITS OWN after LIVE */
+#define BKG_OWN 0xFEu
+#define BKG_NONE 0xFFu
+static const uint8_t BK_GRID[5][10] = {
+    {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
+    {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, BKF_MOT, BKG_OWN},
+    {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
+    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},
+    {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKG_NONE, BKG_NONE}};
+static const char *const BKG_FAM[5] = {"BREAK", "LIVE", "KICK", "SCULPT", "DRUMS"};
+static const uint16_t BKG_COL[5] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),
+                                    RGB(80, 204, 236)};
+static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE from the second row's fourth) */
+{
+    return c / 10u == 1u ? (c % 10u < 3u ? 0u : 1u) : c / 10u;
+}
+static int32_t bkg_cell(uint32_t v, int sl)   /* (the cell holding function v: on SEL BLK / REC BLK v is 1 + f, 0 ITS OWN) */
+{
+    uint32_t c;
+    for (c = 0; c < 50u; c++) {
+        uint8_t g = BK_GRID[c / 10u][c % 10u];
+        if (sl ? (g == BKG_OWN ? v == 0u : g < BKF_N && v == g + 1u) : g < BKF_N && v == g)
+            return (int32_t)c;
+    }
+    return -1;
+}
+static uint32_t bkg_step(uint32_t v, int dir, int sl)   /* (K3: the next function in the grid's order, round) */
+{
+    int32_t c = bkg_cell(v, sl), n;
+    if (c < 0)
+        c = 0;
+    for (n = 0; n < 50; n++) {
+        uint8_t g;
+        c = (c + (dir > 0 ? 1 : 49)) % 50;
+        g = BK_GRID[c / 10][c % 10];
+        if (g == BKG_NONE || (g == BKG_OWN && !sl))
+            continue;
+        return sl ? (g == BKG_OWN ? 0u : g + 1u) : g;
+    }
+    return v;
+}
 static void bk_say(void)
 {
     char t[24];
@@ -225,9 +269,8 @@ static void bk_turn(int i, int32_t d)
                 bk_custom_of();
             v = rl_at(ui.bk_sel % 11u);
         }
-        *v = (uint8_t)((recb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
-        if (*v == 1u + BKF_SCH)          /* (1 Dec 2026: SCH as PLY, passed over: a key set to it still works) */
-            *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
+        *v = (uint8_t)bkg_step(recb_fn(ui.bk_sel), dir, 1);   /* (4 Dec 2026: the grid's order; SCH, as PLY, not in
+                                          * it: a key set to it still works) */
         bk_say();
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -243,9 +286,7 @@ static void bk_turn(int i, int32_t d)
         if (bk_preset() == BKP_FLEXOR && ui.bk_sel < 11u)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of
                                           * it first) */
             bk_custom_of();
-        *v = (uint8_t)((selb_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
-        if (*v == 1u + BKF_SCH)          /* (SCH passed over) */
-            *v = (uint8_t)((*v + (uint32_t)(dir > 0 ? 1 : BKF_N)) % (BKF_N + 1u));
+        *v = (uint8_t)bkg_step(selb_fn(ui.bk_sel), dir, 1);   /* (the grid's order, SCH not in it) */
         bk_say();
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -269,9 +310,7 @@ static void bk_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     } else if (i == 2) {
-        uint32_t f = (bk_fn(ui.bk_sel) + (uint32_t)(dir > 0 ? 1 : BKF_N - 1)) % BKF_N;
-        if (f == BKF_SCH)                /* (SCH passed over) */
-            f = (f + (uint32_t)(dir > 0 ? 1 : BKF_N - 1)) % BKF_N;
+        uint32_t f = bkg_step(bk_fn(ui.bk_sel), dir, 0);   /* (4 Dec 2026: the grid's order, SCH not in it) */
         bk_custom_of();                  /* (a preset: its copy, CUSTOM, then the key) */
         bk_release_all();
         set.bkeys.bk[2u + ui.bk_sel % 11u] = (uint8_t)f;
@@ -290,62 +329,85 @@ static void bk_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* the BLACK KEYS tab: the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), each with its function, the one edited
- * lit; under them that key and its effect, the preset */
-static void draw_bk(void)
+ * lit; under them that key and its effect, then (4 Dec 2026) every function by family, the key's lit, those on another
+ * key of the layer white, the others grey: 64..205 (the wave 20 rows above, the cards alone below, as BRK SEQ's) */
+static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = screen row 64; the band set by cv_oy) */
 {
     static const uint8_t GRP[11] = {0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
-    uint32_t band, j, p = bk_preset();
+    uint32_t j, c, p = bk_preset(), used[2] = {0u, 0u};
     int sl = ui.opage == 2u || ui.opage == 7u, rl = ui.opage == 7u;   /* (0.9.49: SEL KEYS; 0.9.93 REC BLK) */
+    uint32_t cur = sl ? (rl ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel)) : bk_fn(ui.bk_sel);
+    int32_t cc = bkg_cell(cur, sl);
     char t[40];
-    bk_sel_fix();
-    for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
-        cv_oy = -(int32_t)band * 52;
-        for (j = 0; j < nbk() + (sl ? 2u : 0u); j++) {   /* (2 Dec 2026: SEL BLK / REC BLK, OCT- and OCT+ at the left) */
-            uint32_t f = j < 11u ? bk_fn(j) : BKF_N, sf = rl ? recb_fn(j) : selb_fn(j);
-            int32_t kw = sl ? 15 : 17, x = sl ? (j >= 11u ? 2 + (int32_t)(j - 11u) * 17
-                                                : 40 + (int32_t)j * 17 + (int32_t)GRP[j] * 3)
-                                         : 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
-            int sel = j == ui.bk_sel, chop = sl ? !sf : f == BK_LAY[0][j];
-            const char *n = sl ? (sf ? BKF_NAME[sf - 1u] : "-") : bk_short(j);
-            cv_rect(x, 6, kw, 30, sel ? C_WHITE : chop ? C_LINE : C_AMB);
-            cv_rect(x + 1, 7, kw - 2, 28, sel ? C_HI : C_BLOCK);
-            t[0] = 0;
-            if (j >= 11u)
-                text_cat(t, j == 11u ? "O-" : "O+");
-            else
-                int_text((int32_t)j + 1, t);
-            cv_text(x + (kw - text_w(&FONT_T, t)) / 2, 9, &FONT_T, t, sel ? C_BLACK : C_DIM);
-            cv_text(x + (kw - text_w(&FONT_T, n)) / 2, 23, &FONT_T, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE);
-        }
-        bk_key_name(ui.bk_sel, t);
-        if (sl) {                        /* (0.9.49, FLEXOR: SEL KEYS: what each key does pressed with SEL) */
-            uint32_t f = rl ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
-            text_cat(t, rl ? " WITH REC" : " WITH SEL");
-            cv_text(6, 40, &FONT_XS, t, C_GRAY);
-            cv_text(6, 50, &FONT_B, f ? BKF_LONG[f - 1u] : "ITS OWN", C_HI);
-            t[0] = 0;
-            text_cat(t, "WITHOUT: ");
-            text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "THE BREAK'S PITCH DOWN" : "THE BREAK'S PITCH UP")
-                                         : bk_long(ui.bk_sel));
-            cv_text(6, 72, &FONT_XS, t, C_GRAY);
-            cv_text(6, 86, &FONT_XS, rl ? "REC + THIS KEY PLAYS THE ONE ABOVE" : "SEL + THIS KEY PLAYS THE ONE ABOVE", C_DIM);
-            cv_oy = 0;
-            cv_blit(0, 88u + band * 52u);
+    (void)y0;
+    for (j = 0; j < nbk() + (sl ? 2u : 0u); j++) {   /* (2 Dec 2026: SEL BLK / REC BLK, OCT- and OCT+ at the left) */
+        uint32_t f = j < 11u ? bk_fn(j) : BKF_N, sf = rl ? recb_fn(j) : selb_fn(j);
+        int32_t kw = sl ? 15 : 17, x = sl ? (j >= 11u ? 2 + (int32_t)(j - 11u) * 17
+                                            : 40 + (int32_t)j * 17 + (int32_t)GRP[j] * 3)
+                                     : 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
+        int sel = j == ui.bk_sel, chop = sl ? !sf : f == BK_LAY[0][j];
+        const char *n = sl ? (sf ? BKF_NAME[sf - 1u] : "-") : bk_short(j);
+        uint32_t u = sl ? (sf ? sf - 1u : BKF_N) : f;
+        if (u < BKF_N && !sel)
+            used[u >> 5] |= 1u << (u & 31u);
+        cv_rect(x, 1, kw, 28, sel ? C_WHITE : chop ? C_LINE : C_AMB);
+        cv_rect(x + 1, 2, kw - 2, 26, sel ? C_HI : C_BLOCK);
+        t[0] = 0;
+        if (j >= 11u)
+            text_cat(t, j == 11u ? "O-" : "O+");
+        else
+            int_text((int32_t)j + 1, t);
+        cv_text(x + (kw - text_w(&FONT_T, t)) / 2, 3, &FONT_T, t, sel ? C_BLACK : C_DIM);
+        cv_text(x + (kw - text_w(&FONT_T, n)) / 2, 16, &FONT_T, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE);
+    }
+    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full) */
+    if (sl)
+        text_cat(t, rl ? " + REC" : " + SEL");
+    cv_text(6, 32, &FONT_XS, t, C_GRAY);
+    if (cc >= 0) {
+        uint32_t fm = bkg_fam((uint32_t)cc);
+        cv_text(6 + text_w(&FONT_XS, t) + 6, 32, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
+    }
+    if (sl) {
+        t[0] = 0;
+        text_cat(t, "WITHOUT: ");
+        text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "PITCH DOWN" : "PITCH UP") : bk_short(ui.bk_sel));
+    } else {
+        t[0] = 0;
+        text_cat(t, BKP_NAME[p]);
+    }
+    cv_text(234 - text_w(&FONT_XS, t), 32, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
+    if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
+        cv_text(6, 42, &FONT_B, "ARP", C_HI);
+        cv_text(6 + text_w(&FONT_B, "ARP "), 42, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
+    } else
+        cv_text(6, 42, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
+    for (c = 0; c < 50u; c++) {          /* (the grid: 5 rows of 10, 23 x 15 a cell, from row 62) */
+        uint8_t g = BK_GRID[c / 10u][c % 10u];
+        uint32_t fm = bkg_fam(c);
+        int32_t x = 2 + (int32_t)(c % 10u) * 23 + (c / 10u == 1u && c % 10u >= 3u ? 1 : 0), y = 62 + (int32_t)(c / 10u) * 16;
+        int on = (int32_t)c == cc, use;
+        const char *n;
+        if (g == BKG_NONE || (g == BKG_OWN && !sl))
             continue;
-        }
-        cv_text(6, 40, &FONT_XS, t, C_GRAY);
-        if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
-            cv_text(6, 50, &FONT_B, "ARP", C_HI);
-            cv_text(6 + text_w(&FONT_B, "ARP "), 50, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
-        } else
-            cv_text(6, 50, &FONT_B, bk_long(ui.bk_sel), C_HI);
-        cv_text(6, 72, &FONT_XS, "PRESET", C_GRAY);
-        cv_text(234 - text_w(&FONT_B, BKP_NAME[p]), 68, &FONT_B, BKP_NAME[p], p == BKP_CUSTOM ? C_AMB : C_WHITE);
-        cv_text(6, 86, &FONT_XS, p == BKP_CUSTOM ? "A BLACK KEY PICKS ITSELF" : "K3: A CUSTOM COPY, THAT KEY CHANGED",
-                C_DIM);
+        n = g == BKG_OWN ? "OWN" : BKF_NAME[g];
+        use = g < BKF_N && (used[g >> 5] >> (g & 31u) & 1u);
+        cv_rect(x, y, 22, 15, on ? C_HI : C_BLOCK);
+        cv_rect(x, y + 13, 22, 2, on ? C_HI : BKG_COL[fm]);
+        cv_text(x + (22 - text_w(&FONT_T, n)) / 2, y + 2, &FONT_T, n, on ? C_BLACK : use ? C_WHITE : C_GRAY);
+    }
+}
+static void draw_bk(void)
+{
+    uint32_t band;
+    bk_sel_fix();
+    for (band = 0; band < 3u; band++) {  /* (64..123, 124..183, 184..205) */
+        uint32_t h = band < 2u ? 60u : 22u;
+        cv_begin(240, h, C_BLACK);
+        cv_oy = -(int32_t)band * 60;
+        bk_draw_at(0);
         cv_oy = 0;
-        cv_blit(0, 88u + band * 52u);
+        cv_blit(0, 64u + band * 60u);
     }
 }
 
