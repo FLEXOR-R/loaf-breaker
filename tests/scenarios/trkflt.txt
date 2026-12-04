@@ -1,5 +1,5 @@
-# LOAF BREAKER: SEL + SELECT, on any page, turns the drums' filter (DRUM FLT, HOME's K3; was the kick's memories).
-# A track playing, PRESETS still picks the pattern (a DRUM FLT there, tried in 0.167, undone).
+# LOAF BREAKER: SEL + SELECT, on any page, turns the tempo (4 Dec 2026, FLEXOR; the drums' filter until then): here on
+# SONG, whose SELECT alone is its tabs; the kick and the filter untouched.
 #   app/build/host/loaf-breaker_host tests/scenarios/trkflt.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -10,7 +10,9 @@ turn SELECT -6 10
 release SEL
 wait 200
 expect kslot 3
-expect kick_dj -26
+expect kick_dj 0
+expect tempo10 1640
+expect page 8
 shot sel_flt.png
 tap PLAY
 wait 400
@@ -20,4 +22,4 @@ wait 300
 expect pattern 0
 turn PRESET 1 10
 wait 200
-expect kick_dj -26
+expect tempo10 1640

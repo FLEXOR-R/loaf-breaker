@@ -97,9 +97,7 @@ expect khits 4
 expect kswitch 0
 key b10 down
 wait 50
-press SEL
-turn SELECT -1 10
-release SEL
+turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
 key b10 up
@@ -124,9 +122,7 @@ tap HOME
 wait 200
 key b10 down
 wait 50
-press SEL
-turn SELECT -1 10
-release SEL
+turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
 key b10 up
@@ -142,9 +138,7 @@ wait 200
 expect kswitch 2
 tap HOME
 wait 200
-press SEL
-turn SELECT -1 10
-release SEL
+turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
 key b10 down

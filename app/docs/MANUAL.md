@@ -224,7 +224,7 @@ a drum's part; where there is nothing to pick, the break); **PRESETS** the patte
 | --- | --- |
 | PLAY | Play / stop. HOME + PLAY: back to bar 1 |
 | White keys | Slices 1–16. Playing: at the next snap point (SOUNDS › BREAK, SNAP: 1 slice, an 8th on the 2-bar breaks, to start; OFF, 1/8 … 4 slices). Stopped: at once. Held: the key loops (below), playing or stopped |
-| SELECT | Tempo on HOME, 1 BPM a detent · **SEL + SELECT**, on any page: the drums' filter (DRUM FLT, as HOME's K3) |
+| SELECT | Tempo on HOME, 1 BPM a detent · **SEL + SELECT**: the tempo on any page · **HOME held + SELECT**: HOME's tabs, both ways (PERFORM to BRK SEQ; held from another page: PERFORM first) |
 | ENV | **TRACK**: tracks of patterns and drops, playing them, the drop's settings (below) |
 | SEL (pressed alone) | The combinations card: every SEL combination on the strip. SEL used with something else (SEL + a knob, SEL + ALGORITHM, SEL + REC…) does that instead |
 | SEL + ALGORITHM | The break, from any page; **BREAK TIME** (right HALF then HALF FAST, left NORMAL) where ALGORITHM alone is already the break: HOME, SOUNDS › BREAK, SONG's PLAY / DROP / BUILD, MIX, ARP's tabs but ARP |
@@ -1306,7 +1306,7 @@ The functions a knob can have:
   FREQ**: their frequencies, a semitone a detent. **PRE LOW Q, PRE MID Q, PRE HIGH Q**: each band's width (last in K
   SET's list). Sculpt the kick's PRE EQ live.
 - **XSUB FREQ**: the SUB SPLIT's X FREQ, 40 to 300 Hz. The knob moves the frequency alone: it stops at 40 Hz (never OFF) and leaves the XSB key's mute as it is (muted, its value shows M before it); the page's X FREQ reaches OFF and switches the split back on.
-- **DRUM FLT**: the drums' filter (SEL + SELECT's). **BRK FLT**: the break's DJ filter (HOME's K2). **GATE**: HOME's
+- **DRUM FLT**: the drums' filter (HOME's K3). **BRK FLT**: the break's DJ filter (HOME's K2). **GATE**: HOME's
   gate.
 
 DUCK and COMP are not knob functions: the MIXER (LFO) has them, on MASTER and DYNAMICS. Every one of them also has its

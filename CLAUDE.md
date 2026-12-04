@@ -721,6 +721,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   GAPS (poly_* with chpg 3 and ui.plane PL_MIX, put back after); main.c `bk_more` / `bk_more_sk` / `bk_more_value` /
   `bk_more_turn` (after every page; pads.c's pad_knob_value / turn hand them over), `HF[]` the keys whose press sets
   ui.pad_focus, the let-go loop over every key with knobs (not the first twelve alone). Scenario bkheld.
+- HOME + SELECT, SEL + SELECT (4 Dec 2026, FLEXOR: "home + select pour naviguer dans les onglets de home. remplace sel +
+  select (drum filter) par sel + select = bpm n'importe où"; HOME's SELECT stays the tempo, "le BPM c'est important"):
+  main.c enc_one, HOME held + SELECT HOME's tabs both ways (home_next; ui.home_combo and cdj_skip: its release no next
+  tab, no SLICES view; held from another page, PERFORM at once then the same), SEL + SELECT `tempo_turn` on any page
+  (SELECT on HOME the same function); DRUM FLT HOME's K3 and a knob function. Probe hblocks; scenarios hometabs,
+  sellock, trkflt (kill, drumflt by K3).
 - BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
   (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
 - Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,

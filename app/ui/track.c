@@ -704,7 +704,7 @@ static void track_dropped(void)
 /* LOAF BREAKER (9 Nov 2026): 9 TUNE (the kick's, SYNTH's), 10 DECAY (the SUB's), 11 REV BASS (its amount, start,
  * curve), 12 GLIDE, 13 CLEAN SUB (the round sine under the distortion), 14 MORPH (towards another kick memory) */
 /* LOAF BREAKER (10 Nov 2026, early next gen): 15 PITCH DROP (SYNTH's DROP, its TIME), 16 RUMBLE (its amount, its
- * time), 17 PUNCH (MACRO's), 18 DRUM FLT (the drums' filter, SEL + SELECT's), 19 HOLD (SYNTH's), 20 KICK FX (the
+ * time), 17 PUNCH (MACRO's), 18 DRUM FLT (the drums' filter, HOME's K3), 19 HOLD (SYNTH's), 20 KICK FX (the
  * kick's two FX slots' mix) */
 #define SK_N 34u                         /* (0.9.62, FLEXOR: 21 SUB DRV, the SUB layer's DRIVE gain; 0.9.85, FLEXOR: "les db+
                                           * et db- des trois fréquences du pre-eq ainsi que les low freq, med freq, high
@@ -1018,7 +1018,7 @@ static uint8_t sk_quiet;                 /* (LOAF BREAKER: a preset putting valu
 static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
-    if (f == 18u) {                      /* LOAF BREAKER: DRUM FLT: SEL + SELECT's own (its say, its change) */
+    if (f == 18u) {                      /* LOAF BREAKER: DRUM FLT: HOME K3's own (its say, its change) */
         if (i == 0)
             kick_flt_turn(d);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
