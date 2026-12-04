@@ -1116,6 +1116,20 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the VST's word (`vstbar`, hidden for the visit by its ✕) and the welcome's STUDIO / VST side by side. Test
   tests/studio_page.sh (tests/studio_page.mjs: the simulator driven as a scenario through a FIFO, "sysex", "wait 30",
   a "sysex_log" file a cycle: --serve hands the app no SysEx), in CI.
+- The Studio follows the FM-1 (4 Dec 2026, FLEXOR: "mettre à jour le studio ... contrôler la machine avec plus de visuel
+  ... le calquer sur la VST le plus possible ... les patterns de break et tout"): main.c ED_X 9 MODEL (`edx_model`:
+  draw_foot run with `ex_cap` set, `cap_tab` / `cap_part` / `cap_card` noting the tabs, the part and the foot's cards with
+  their context, as the VST's lb_cap_*; the black keys, lit, where the hands are: seq_lane, pl_row, mo_lane ...), 10 VIEW
+  {kind, op, a, b, c} (`edx_vedit` then `edx_view`: 1 black keys, 2 ARP, 3 MOTION, 4 CHAOS, 5 SPLIT, 6 DROP / BUILD, 7
+  STEP, 8 BRK SEQ: lbcore's lb_view / lb_bseq in bytes), 11 NAMES (`EX_TBL`: BKF_NAME, BKF_LONG, OVL_NAME, SK_NAME,
+  PL_FX_NAME, SROLL_NAME, BKG_FAM, BKP_NAME, MO_KIND_NAME), 12 INPUT (the Studio's hands: `ex_btn` / `ex_keys` OR'ed in,
+  `ex_enc` added, through main.c's plat_keys / plat_buttons / plat_enc wrappers; let go 2 s after its last request, `ex_t`).
+  global.c `pl_toggle` (poly_key's, the Studio's step). editor.js: `M` the model (~3 a second), `viewFor` the view its
+  page wants (followed: categories its page buttons, tabs SELECT by the difference, LIVE HOME held + SELECT, SOUNDS SEL +
+  EDIT, as the VST's goDomain / goSource), the K1-K4 bar `#kbar` (turns as EN_K1..), the pads (black keys, REC, white
+  keys; Shift + click held), the views bseq bkeys arpfx motion chaos split drop step gen brk groove page; `.fm1` the FM-1's
+  place framed, `.glow` what moved. An older firmware (no MODEL): the Studio's own views as before. Image 578,052 B
+  (~3.5 KB left). Test tests/studio_page.sh (each view reached from the page, a BRK SEQ step, the row).
 - Site stats (27 Nov 2026, FLEXOR: "connaître la fréquentation du site"; his choice GoatCounter: no cookies, no consent
   banner): tools/site_style.py `GOATCOUNTER` (the account's code; empty: nothing added) and `stats`: its counter on every
   page but atelier/, and an event (`download: NAME`) for each link to a .fwsc, a .zip or a release page clicked. The

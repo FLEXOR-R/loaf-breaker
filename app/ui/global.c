@@ -1337,10 +1337,16 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static void pl_toggle(uint32_t l, uint32_t s);
 static void poly_key(uint32_t i)         /* a white key: the row's step on or off (FX: the effect picked put or taken) */
 {
-    uint32_t r = pl_row(), l = r / 4u, s = (r % 4u) * 16u + (i & 15u);
-    if (r >= PL_MIX || s >= pl_n(l))     /* (a lane under 16 steps: its keys 1 .. n) */
+    uint32_t r = pl_row();
+    if (r < PL_MIX)
+        pl_toggle(r / 4u, (r % 4u) * 16u + (i & 15u));
+}
+static void pl_toggle(uint32_t l, uint32_t s)   /* (lane l's step s; the Studio's grid too, main.c edx_view) */
+{
+    if (l >= 5u || s >= pl_n(l))         /* (a lane under 16 steps: its keys 1 .. n) */
         return;
     if (l == PL_FXL) {
         uint8_t *f = &polyx_now->fx[s & 63u], v = PL_FX_V[pl_fxsel % PL_FXN];

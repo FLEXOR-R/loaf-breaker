@@ -488,7 +488,9 @@ const TABNAME = { live: "Live", kick: "Kick", drums: "Drums", seq: "Sequencer", 
 const catOf = (id) => CATS.find((c) => c[1].includes(id)) || CATS[0];
 const lastTab = {};
 function buildNav(id) {
+  if (hasModel && M) { drawNavModel(); return; }   /* (4 Dec 2026: the FM-1's own domains and tabs, as the VST's) */
   const cats = $("cats"), nav = $("nav"), cur = catOf(id || "live");
+  cats.dataset.kind = ""; nav.dataset.kind = ""; nav.dataset.sig = "";
   cats.innerHTML = "";
   CATS.forEach((c) => {
     const b = h("button", "", esc(c[0]));
@@ -507,12 +509,13 @@ function buildNav(id) {
   });
   $("crumb").textContent = cur[0] + " / " + (TABNAME[id] || "");
 }
-function openView(id) {
+function openView(id, auto) {
   const v = VIEWS.find((x) => x.id === id) || VIEWS[0];
   if (view && view.leave) view.leave();
   view = v;
   lastTab[catOf(v.id)[0]] = v.id;
   buildNav(v.id);
+  if (!auto && hasModel && M) followOn = true;
   const root = $("view");
   root.innerHTML = "";
   root.scrollTop = 0;
@@ -537,6 +540,8 @@ async function refreshView(first) {
 setInterval(async () => {                    /* the status ~8 times a second; a turn quiet: the view again; idle: now and then */
   if (!out || !ready || document.hidden) return;
   await poll();
+  if (hasModel && performance.now() - modelAt > 280) await pollModel();   /* (4 Dec 2026: where the FM-1 is, ~3 a second) */
+  if (view && view.tick && !flushing) view.tick();
   if (!view || flushing) return;
   const quiet = Date.now() - lastTurn;
   if (turnedAny && quiet > 700) {           /* (after a turn: the whole view again only where one knob moves others) */
@@ -557,6 +562,7 @@ function welcome(root) {                     /* (0.9.87, FLEXOR: "le studio c'es
   root.innerHTML = `<div class="welcome"><h1>LOAF BREAKER <span>Studio</span></h1>
   <p>Your FM-1 on the computer, in the VST's look: the kick and the drums, the sequencer, the 64 patterns, the tracks of
   your set, the effects and the mix. Plug the FM-1 in by USB (LOAF BREAKER 0.9.43 or later), then <b>Connect</b> above.
+  From 0.9.122 it follows the FM-1 page by page, as the VST does: its tabs, its K1-K4, its keys, BRK SEQ and every page's own view.
   Chrome or Edge, on a computer.</p>
   <div class="vs">
     <div><h2>Studio <small>THIS PAGE · THE FM-1 WORKS</small></h2>
@@ -987,7 +993,18 @@ defView({ id: "seq", title: "Sequencer", every: 2500,
     if (was.brk !== S.brk) setTimeout(() => readBreakWave().then(() => this.breakRow()).catch(() => {}), S.playing ? 2500 : 300);
   },
   redrawWaves() { this.breakRow(); },
+  model(was) { if (!was || was.seqLane !== M.seqLane) this.head(); },
+  fm1Lane() {                                /* (4 Dec 2026: the FM-1's lane, ALGORITHM's: the break's half or a drum's bar, framed) */
+    document.querySelectorAll("#grid .cell.fml").forEach((c) => c.classList.remove("fml", "fml0", "fml1"));
+    if (!M) return;
+    const L = M.seqLane, r = L < 2 ? 4 : (L - 2) >> 2, b = L < 2 ? L : (L - 2) & 3;
+    for (let i = 0; i < 16; i++) {
+      const c = document.querySelector(`#grid .cell[data-r="${r}"][data-i="${b * 16 + i}"]`);
+      if (c) c.classList.add("fml", i ? "fmx" : "fml0", i === 15 ? "fml1" : "fmx");
+    }
+  },
   head() {                                   /* the steps playing, lit */
+    this.fm1Lane();
     document.querySelectorAll("#grid .cell.now").forEach((c) => c.classList.remove("now"));
     if (!S.playing) return;
     if (S.bstep !== 255) { const c = document.querySelector(`#grid .cell[data-r="4"][data-i="${S.bstep}"]`); if (c) c.classList.add("now"); }
@@ -1486,6 +1503,663 @@ defView({ id: "sys", title: "System", every: 6000,
   },
 });
 
+/* ================================================================== the FM-1 as the VST sees it (4 Dec 2026, FLEXOR: "il
+ * faut que tu mettes à jour le studio ... afin de contrôler la machine avec plus de visuel ... le calquer sur la VST le
+ * plus possible ... les patterns de break et tout"). The firmware's ED_X 9 MODEL (where it is: its domain, tabs, part,
+ * the foot's four cards and their context, the black keys, where its hands are), 10 VIEW (the pages' own views: the
+ * black keys, ARP, MOTION, CHAOS, SPLIT, DROP / BUILD, STEP, BRK SEQ), 11 NAMES, 12 INPUT (its buttons, keys and
+ * encoders, as the VST's hands on the core). The Studio follows the FM-1 as the VST follows its core: a category its
+ * page button, a tab SELECT turned by the difference (LIVE: HOME held), the K1-K4 bar its knobs */
+const B = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, OCTDN: 12, OCTUP: 13 };
+const EN = { SELECT: 0, ALGO: 1, PRESET: 2, K1: 3 };
+const WKEY = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26], BKEY = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
+const DOMS = [["LIVE", B.HOME], ["SOUNDS", B.EDIT], ["PATTERN", B.SEQ], ["SONG", B.ENV], ["MIX", B.LFO], ["EFFECTS", B.FX], ["ARP", B.ARP], ["SYSTEM", B.GLO]];
+const ROLEC = ["#ff5848", "#ffb438", "#50ccec", "#b87cff"];   /* (the slices' roles K S H P, as the VST's) */
+const BSQ_COL = [LANEHEX[0], LANEHEX[1], LANEHEX[2], "#6fd37e", "#b87cff"];   /* (BRK SEQ: K S H in the drums' colours, L green, FX violet) */
+const BSQ_NAME = ["KICK", "SNARE", "HAT", "LOOP", "FX"];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let M = null, hasModel = false, modelAt = 0, NAMES = {};
+const nm = (t, i, d = "") => (NAMES[t] && NAMES[t][i]) || d;
+async function hand(op, a, b) { if (!out) return; try { await ask(13, [12, op, a, b & 255], 1000); } catch (e) { /* lost */ } }
+const hold = (b, d) => hand(1, b, d ? 1 : 0);
+const keyHand = (k, d) => hand(2, k, d ? 1 : 0);
+async function tap(b) { await hold(b, 1); await sleep(70); await hold(b, 0); soon(); }
+async function turnEnc(e, n) { while (n) { const s = clamp(n, -100, 100); await hand(3, e, s); n -= s; } soon(); }
+let soonT = 0;
+function soon(ms = 110) { clearTimeout(soonT); soonT = setTimeout(() => { pollModel(true); if (view && view.kind) view.readView(); }, ms); }
+function readModel(d) {
+  const m = { page: d[1], novice: d[2], dom: str(d, 3, 8), label: str(d, 11, 8), part: str(d, 19, 16), tabs: [], on: d[36] === 255 ? -1 : d[36], cards: [] };
+  for (let i = 0; i < d[35]; i++) m.tabs.push(str(d, 37 + 10 * i, 10));
+  for (let i = 0; i < 4; i++) {
+    const o = 197 + 31 * i;
+    m.cards.push({ name: str(d, o, 12), text: str(d, o + 12, 16), bar: d[o + 28] === 255 ? null : d[o + 28] / 200, bip: !!d[o + 29], ctx: d[o + 30] });
+  }
+  let k = 197 + 124;
+  m.locks = d[k++];
+  m.say = [str(d, k, 16), str(d, k + 16, 16)]; k += 32;
+  m.sayId = d[k] | d[k + 1] << 8; k += 2;
+  m.fns = [...d.subarray(k, k + 11)]; k += 11;
+  m.lit = d[k] | d[k + 1] << 8; k += 2;
+  const W = ["seqLane", "seqv", "plRow", "moLane", "chpg", "opage", "bkSel", "tpage", "mpage", "gpage", "einst", "kslot", "recStep", "plBar", "playing"];
+  W.forEach((n) => { m[n] = d[k++]; });
+  return m;
+}
+async function loadNames() {
+  for (let t = 0; t < 9; t++) {
+    try { const r = await ask(13, [11, t], 1200), d = r.data; NAMES[t] = Array.from({ length: d[2] }, (_, i) => str(d, 3 + 16 * i, 16)); } catch (e) { return; }
+  }
+}
+let modelBusy = false;
+async function pollModel(force) {
+  if (!hasModel || !out || !ready || modelBusy || (!force && (inflight > 1 || flushing))) return;
+  modelBusy = true; modelAt = performance.now();
+  try { const r = await ask(13, [9, 0], 1200); const was = M; M = readModel(r.data); onModel(was); } catch (e) { /* lost */ }
+  modelBusy = false;
+}
+/* the view the FM-1's page wants, as the VST's Root picks its body */
+function viewFor(m) {
+  const t = m.on >= 0 ? m.tabs[m.on] || "" : "";
+  switch (m.dom) {
+    case "LIVE": return t === "PERFORM" ? "live" : /^GEN/.test(t) ? "gen" : t === "SPLIT" ? "split" : t === "BRK SEQ" || t === "BSQ" ? "bseq" : /CHAOS|SHRED/.test(t) ? "chaos" : "live";
+    case "SOUNDS": return m.label === "KICK" ? "kick" : m.label === "DRUMS" ? "drums" : "brk";
+    case "PATTERN": return t === "STEP" ? "step" : t === "GROOVE" || t === "GRV" ? "groove" : /BAR|LANE|FULL/.test(t) ? "seq" : m.on === 0 ? "pat" : "seq";
+    case "SONG": return t === "TRACKS" ? "trk" : /^(DROP|BUILD)/.test(t) && t !== "DROP BANK" ? "drop" : "page";
+    case "MIX": return "mix";
+    case "EFFECTS": return "fx";
+    case "ARP": return t === "ARP" ? "arpfx" : /BLK|BLACK|^REC$/.test(t) ? "bkeys" : /MOTION|M SET/.test(t) ? "motion" : "page";
+    case "SYSTEM": return "sys";
+  }
+  return "live";
+}
+let followOn = true, navGlow = [0, 0, 0];
+function onModel(was) {
+  const m = M, now = performance.now();
+  if (!was || was.dom !== m.dom) navGlow[0] = now;
+  if (!was || was.on !== m.on || was.dom !== m.dom) navGlow[1] = now;
+  if (!was || was.part !== m.part) navGlow[2] = now;
+  drawNavModel();
+  drawKbar();
+  drawPadsModel();
+  if (m.say[0] && (!was || was.sayId !== m.sayId)) { $("deckTxt").textContent = (m.say[0] + " " + m.say[1]).trim(); clearTimeout(onModel.st); onModel.st = setTimeout(() => { $("deckTxt").textContent = "MASTER · LIVE FROM THE FM-1"; }, 2200); }
+  if (followOn && !dragging) {
+    const id = viewFor(m);
+    if (!view || view.id !== id) openView(id, true);
+  }
+  if (view && view.model) view.model(was);
+}
+let dragging = false;
+/* the categories and the tabs as the FM-1 has them */
+function drawNavModel() {
+  const m = M, cats = $("cats"), nav = $("nav"), now = performance.now();
+  if (!m) return;
+  if (cats.dataset.kind !== "fm1") {
+    cats.dataset.kind = "fm1"; cats.innerHTML = "";
+    DOMS.forEach(([n, b], i) => {
+      const e = h("button", "", esc(n));
+      e.onclick = () => goDomain(i);
+      cats.appendChild(e);
+    });
+  }
+  [...cats.children].forEach((e, i) => {
+    const on = DOMS[i][0] === m.dom;
+    e.setAttribute("aria-current", String(on));
+    e.classList.toggle("glow", on && now - navGlow[0] < 900);
+  });
+  const sig = m.dom + "|" + m.label + "|" + m.tabs.join(",") + "|" + m.on;
+  if (nav.dataset.sig !== sig) {
+    nav.dataset.sig = sig; nav.dataset.kind = "fm1"; nav.innerHTML = "";
+    if (m.dom === "SOUNDS") {
+      ["KICK", "DRUMS", "BREAK"].forEach((s) => {
+        const e = h("button", "src", s);
+        e.setAttribute("aria-current", String(m.label === s));
+        e.onclick = () => goSource(s);
+        nav.appendChild(e);
+      });
+      nav.appendChild(h("span", "sep"));
+    }
+    m.tabs.forEach((t, i) => {
+      const e = h("button", "", esc(t));
+      e.setAttribute("aria-current", String(i === m.on));
+      e.onclick = () => goTab(i);
+      e.dataset.i = i;
+      nav.appendChild(e);
+    });
+    nav.appendChild(h("span", "sp"));
+    const tool = (txt, title, fn, up) => { const e = h("button", "tool", txt); e.title = title; e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); fn(); }); if (up) { e.addEventListener("pointerup", up); e.addEventListener("pointerleave", up); } nav.appendChild(e); return e; };
+    tool("SHIFT", "SEL held while pressed: the SEL + K1-K4 functions on the bar below", () => { shiftDn = true; hold(B.SEL, 1); }, () => { if (shiftDn) { shiftDn = false; hold(B.SEL, 0); soon(); } });
+    tool("‹", "ALGORITHM back: the part before", () => turnEnc(EN.ALGO, -1));
+    tool("PART", "", () => {}).classList.add("lab");
+    tool("›", "ALGORITHM on: the next part", () => turnEnc(EN.ALGO, 1));
+    tool("‹", "PRESETS back", () => turnEnc(EN.PRESET, -1));
+    tool("PRESET", "", () => {}).classList.add("lab");
+    tool("›", "PRESETS on", () => turnEnc(EN.PRESET, 1));
+    tool("SAVE", "The FM-1's SAVE", () => tap(B.SAVE));
+  }
+  nav.querySelectorAll("button[data-i]").forEach((e) => e.classList.toggle("glow", +e.dataset.i === m.on && now - navGlow[1] < 900));
+  const path = [m.dom];
+  if (m.label && m.label !== m.dom) path.push(m.label);
+  if (m.on >= 0 && m.tabs[m.on]) path.push(m.tabs[m.on]);
+  if (m.part) path.push(m.part);
+  const cr = $("crumb");
+  cr.textContent = path.join(" / ");
+  cr.classList.toggle("glow", now - navGlow[2] < 900);
+}
+let shiftDn = false;
+async function goDomain(i) {
+  if (!M) return;
+  if (M.dom !== DOMS[i][0]) await tap(DOMS[i][1]);
+}
+async function goSource(s) {
+  if (!M) return;
+  if (M.dom !== "SOUNDS") { await tap(B.EDIT); await sleep(150); await pollModel(true); }
+  for (let n = 0; n < 4 && M && M.label !== s; n++) {      /* (SEL + EDIT: KICK > DRUMS > BREAK, as the VST does) */
+    await hold(B.SEL, 1); await sleep(40); await tap(B.EDIT); await sleep(40); await hold(B.SEL, 0);
+    await sleep(160); await pollModel(true);
+  }
+}
+async function goTab(i) {
+  if (!M || M.on < 0 || i === M.on) return;
+  const d = i - M.on;
+  if (M.dom === "LIVE") {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs) */
+    await hold(B.HOME, 1); await sleep(40); await turnEnc(EN.SELECT, d); await sleep(80); await hold(B.HOME, 0);
+  } else await turnEnc(EN.SELECT, d);
+  soon(60);
+}
+/* the K1-K4 bar, the FM-1's foot as it draws it: a key held (white), SEL (amber), REC (red) framed; dragged or wheeled */
+const CTXN = ["", "KEY", "SEL", "REC"];
+function buildKbar() {
+  const k = $("kbar");
+  k.innerHTML = `<div class="ksay"><b id="kbSay"></b><span id="kbLocks"></span></div>`;
+  for (let i = 0; i < 4; i++) {
+    const c = h("div", "kc", `<div class="kb"><span class="kk">K${i + 1}</span><span class="kn2"></span></div><div class="kv"></div><div class="kf"><i></i><em></em></div>`);
+    c.tabIndex = 0; c.setAttribute("role", "slider"); c.setAttribute("aria-label", "K" + (i + 1));
+    let x0 = 0, y0 = null, acc = 0;
+    c.addEventListener("pointerdown", (e) => { y0 = e.clientY; x0 = e.clientX; acc = 0; c.setPointerCapture(e.pointerId); dragging = true; });
+    c.addEventListener("pointermove", (e) => {
+      if (y0 === null) return;
+      acc += ((e.clientX - x0) + (y0 - e.clientY)) / (e.shiftKey ? 16 : 6); x0 = e.clientX; y0 = e.clientY;
+      const n = Math.trunc(acc); if (n) { acc -= n; kTurn(i, n); }
+    });
+    const up = () => { y0 = null; dragging = false; };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("wheel", (e) => { e.preventDefault(); kTurn(i, (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1)); }, { passive: false });
+    c.addEventListener("keydown", (e) => {
+      const s = e.shiftKey ? 5 : 1;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") kTurn(i, s); else if (e.key === "ArrowDown" || e.key === "ArrowLeft") kTurn(i, -s); else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+    k.appendChild(c);
+  }
+}
+const kLit = [0, 0, 0, 0];
+let kq = [0, 0, 0, 0], kBusy = false;
+async function kTurn(i, n) {
+  kq[i] += n; kLit[i] = performance.now(); lastTurn = Date.now();
+  if (kBusy) return;
+  kBusy = true;
+  for (;;) {
+    const j = kq.findIndex((v) => v);
+    if (j < 0) break;
+    const d = clamp(kq[j], -40, 40); kq[j] -= d;
+    await hand(3, EN.K1 + j, d);
+    await sleep(25);
+    await pollModel(true);
+  }
+  kBusy = false;
+}
+function drawKbar() {
+  const m = M, k = $("kbar");
+  if (!m || !k) return;
+  if (!k.children.length) buildKbar();
+  k.classList.remove("hidden");
+  $("kbSay").textContent = m.say[0] ? (m.say[0] + " " + m.say[1]).trim() : (m.part || (m.on >= 0 ? m.tabs[m.on] : m.dom));
+  const L = [];
+  if (m.locks & 1) L.push("SEL LOCKED"); else if (m.locks & 16) L.push("SEL");
+  if (m.locks & 4) L.push("REC LOCKED"); else if (m.locks & 2) L.push("REC");
+  $("kbLocks").textContent = L.join(" · ");
+  $("kbLocks").className = m.locks & 6 ? "rec" : m.locks & 17 ? "sel" : "";
+  const now = performance.now();
+  [...k.querySelectorAll(".kc")].forEach((c, i) => {
+    const d = m.cards[i];
+    c.querySelector(".kn2").textContent = d.name || "—";
+    c.querySelector(".kv").textContent = d.text;
+    c.dataset.ctx = CTXN[d.ctx] || "";
+    c.classList.toggle("empty", !d.name);
+    c.classList.toggle("lit", now - kLit[i] < 700);
+    const f = c.querySelector(".kf");
+    f.classList.toggle("hidden", d.bar === null);
+    if (d.bar !== null) {
+      const v = clamp(d.bar, 0, 1), i0 = d.bip ? Math.min(v, 0.5) : 0, w = d.bip ? Math.abs(v - 0.5) : v;
+      f.querySelector("i").style.left = i0 * 100 + "%"; f.querySelector("i").style.width = w * 100 + "%";
+      f.querySelector("em").style.left = v * 100 + "%";
+    }
+    c.setAttribute("aria-label", `K${i + 1} ${d.name}`); c.setAttribute("aria-valuetext", d.text);
+  });
+}
+/* the pads, as the VST's: the eleven black keys (the layout's functions, lit as on the FM-1) and REC, the sixteen white
+ * keys; held while pressed (Shift + click: held until clicked again, its knobs on the K1-K4 bar) */
+const padHeld = new Set();
+function buildPadsModel() {
+  const p = $("pads");
+  if (p.dataset.kind === "fm1") return;
+  p.dataset.kind = "fm1";
+  p.innerHTML = `<div class="prow"><span class="lab">Black keys</span><span id="bkPads"></span><span class="lab">Hit</span><span id="hitPads"></span></div>
+    <div class="prow"><span class="lab">White keys</span><span id="wkPads"></span><span class="note">Shift + click: held until clicked again (its knobs on K1-K4)</span></div>`;
+  const mk = (box, label, key, cls) => {
+    const b = h("button", cls, label);
+    const dn = (e) => {
+      e.preventDefault();
+      if (e.shiftKey) { if (padHeld.has(key)) { padHeld.delete(key); b.classList.remove("held"); padOut(key, 0); } else { padHeld.add(key); b.classList.add("held"); padOut(key, 1); } return; }
+      if (padHeld.has(key)) return;
+      b.classList.add("down"); padOut(key, 1);
+      const up = () => { b.classList.remove("down"); padOut(key, 0); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointerup", up);
+    };
+    b.addEventListener("pointerdown", dn);
+    box.appendChild(b);
+    return b;
+  };
+  for (let j = 0; j < 11; j++) mk($("bkPads"), String(j + 1), "k" + BKEY[j], "bk").dataset.j = j;
+  mk($("bkPads"), "REC", "b" + B.REC, "bk rec").dataset.j = 11;
+  for (let i = 0; i < 16; i++) mk($("wkPads"), String(i + 1), "k" + WKEY[i], "wk");
+  ["Kick", "Snare", "Hat", "Clap"].forEach((n, d) => { const b = h("button", "hit", n); b.dataset.d = d; b.onclick = () => act(2, d); $("hitPads").appendChild(b); });
+}
+function padOut(key, d) { if (key[0] === "k") keyHand(+key.slice(1), d); else hold(+key.slice(1), d); soon(160); }
+function drawPadsModel() {
+  if (!M) return;
+  buildPadsModel();
+  document.querySelectorAll("#bkPads .bk").forEach((b) => {
+    const j = +b.dataset.j;
+    if (j < 11) { b.textContent = nm(0, M.fns[j], String(j + 1)); b.title = `Black key ${j + 1}: ${nm(1, M.fns[j])}`; }
+    else b.title = M.locks & 8 ? "REC: a second SEL (REC MODE BLACK KEYS)" : "REC";
+    b.classList.toggle("on", !!(M.lit >> j & 1));
+  });
+}
+/* ---------------------------------------------------------------- the views' reads (ED_X 10) */
+async function viewReq(kind, op = 0, a = 0, b = 0, c = 0) {
+  const r = await ask(13, [10, kind, op, a & 255, b & 255, c & 255], 1500);
+  return r.data;
+}
+function kindView(o) {                       /* a view of the FM-1's own (kind), read now and then and after each move */
+  return Object.assign({ every: 2500, kind: o.kind, rate: o.rate || 300, d: null,
+    async readView(op = 0, a = 0, b = 0, c = 0) {
+      if (!out) return;
+      try { this.d = await viewReq(this.kind, op, a, b, c); this.vat = performance.now(); if (view === this) this.draw(); } catch (e) { /* lost */ }
+      if (op) pollModel(true);
+    },
+    async refresh() { await this.readView(); },
+    tick() { if (performance.now() - (this.vat || 0) > this.rate && !busyNow() && !inflight) this.readView(); },
+    edit(op, a = 0, b = 0, c = 0) { lastTurn = Date.now() - 500; return this.readView(op, a, b, c); },
+  }, o);
+}
+const roleOf = (r) => ["K", "S", "H", "P"].filter((_, i) => r >> i & 1).join("") || "·";
+const roleCol = (r) => { for (let i = 0; i < 4; i++) if (r >> i & 1) return ROLEC[i]; return "#4a4842"; };
+function stepper(name, val, fn, cls = "") {
+  const e = h("div", "stp " + cls, `<span class="n">${esc(name)}</span><button aria-label="${esc(name)} down">‹</button><span class="v">${esc(val)}</span><button aria-label="${esc(name)} up">›</button>`);
+  const [a, b] = e.querySelectorAll("button");
+  a.onclick = (ev) => fn(ev.shiftKey ? -5 : -1); b.onclick = (ev) => fn(ev.shiftKey ? 5 : 1);
+  e.addEventListener("wheel", (ev) => { ev.preventDefault(); fn(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
+  return e;
+}
+function hintFm1(root, t) { root.appendChild(h("p", "hint fm1h", t)); }
+
+/* ---------------------------------------------------------------- LIVE › BRK SEQ: the break's sequencer, every step */
+defView(kindView({ id: "bseq", title: "BRK SEQ", kind: 8, rate: 250,
+  render(root) {
+    vh(root, "BRK SEQ", "The break's own sequencer: its kick, snare and hat slices, the loop and the FX row. Click a step; a lane's name: the FM-1's row (ALGORITHM); the wheel on it: its LENGTH. The row framed white is where the FM-1's keys and knobs are.", (r) => {
+      r.innerHTML = `<button id="bqPrev" aria-label="Pattern before">‹</button><span class="pname" id="bqName">—</span><button id="bqNext" aria-label="Next pattern">›</button><button id="bqOn" class="go">ON</button>`;
+    });
+    $("bqPrev").onclick = () => this.edit(2, 0, 0, -1); $("bqNext").onclick = () => this.edit(2, 0, 0, 1); $("bqOn").onclick = () => this.edit(5);
+    root.appendChild(h("div", "bq", `<div class="bqgrid" id="bqGrid"></div>`));
+    root.appendChild(h("div", "bqfoot", `<div class="card"><h2>FX row: the effect the keys put</h2><div class="fxpal" id="bqFx"></div></div><div class="card"><h2>MIX</h2><div class="bqmix" id="bqMix"></div></div>`));
+    $("bqGrid").addEventListener("click", (e) => {
+      const c = e.target.closest("[data-l]");
+      if (!c) return;
+      if (c.dataset.s !== undefined) this.edit(1, +c.dataset.l, +c.dataset.s);
+      else this.edit(7, +c.dataset.l * 4 + (+c.dataset.b || 0));
+    });
+    $("bqGrid").addEventListener("wheel", (e) => { const c = e.target.closest(".lname"); if (!c) return; e.preventDefault(); this.edit(4, +c.dataset.l * 4, 0, e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  },
+  parse() {
+    const d = this.d; if (!d || d[1] !== 8) return null;
+    const q = { off: d[2], cur: d[3], row: d[4], name: str(d, 5, 12), fxsel: d[17], fxn: d[18], n: [], head: [], st: [[], [], [], [], []], mark: [], mix: [] };
+    let k = 19;
+    for (let l = 0; l < 5; l++) { q.n.push(d[k]); q.head.push(d[k + 1] === 255 ? -1 : d[k + 1]); k += 2; }
+    for (let l = 0; l < 4; l++) { for (let s = 0; s < 64; s++) q.st[l].push(d[k + (s >> 3)] >> (s & 7) & 1); k += 8; }
+    for (let s = 0; s < 64; s++) { q.st[4].push(d[k + s]); q.mark.push(d[k + 64 + s] ? String.fromCharCode(d[k + 64 + s]) : ""); }
+    k += 128;
+    for (let i = 0; i < 4; i++) { q.mix.push([str(d, k, 8), str(d, k + 8, 12)]); k += 20; }
+    q.bar = d[k];
+    return q;
+  },
+  draw() {
+    const q = this.parse(), g = $("bqGrid");
+    if (!q || !g) return;
+    $("bqName").textContent = q.name; $("bqOn").textContent = q.off ? "OFF" : "ON"; $("bqOn").classList.toggle("off", !!q.off);
+    let html = "";
+    for (let l = 0; l < 5; l++) {
+      const n = q.n[l], bars = n > 16 ? n / 16 : 1, per = n > 16 ? 16 : n;
+      html += `<div class="lane" style="--lc:${BSQ_COL[l]}">`;
+      for (let b = 0; b < bars; b++) {
+        const r = l * 4 + b, fm = q.row === r;
+        html += `<div class="brow${fm ? " fm1" : ""}">`;
+        html += b ? `<div class="lname sub" data-l="${l}" data-b="${b}">BAR ${b + 1}</div>` : `<div class="lname" data-l="${l}" data-b="0" title="The FM-1's row: click. Its LENGTH: the wheel"><b>${BSQ_NAME[l]}</b><small>${n} STEPS</small></div>`;
+        html += `<div class="steps" style="grid-template-columns:repeat(${per},1fr)">`;
+        for (let i = 0; i < per; i++) {
+          const s = b * 16 + i, v = q.st[l][s], on = l === 4 ? v !== 0 : !!v;
+          const cls = "bs" + (on ? " on" : "") + (i % 4 === 0 ? " q" : "") + (q.head[l] === s ? " now" : "");
+          html += `<div class="${cls}" data-l="${l}" data-s="${s}" title="${BSQ_NAME[l]} step ${s + 1}">${l === 4 && on ? esc(q.mark[s]) : ""}</div>`;
+        }
+        html += "</div></div>";
+      }
+      html += "</div>";
+    }
+    if (q.row >= 20) html += `<div class="brow fm1 mixrow"><div class="lname"><b>MIX</b></div><div class="lab">THE FM-1 IS ON MIX: K1 VARY · K2 GAPS · K3 PICK · K4 CLEAR / COPY</div></div>`;
+    g.innerHTML = html;
+    const fx = $("bqFx");
+    if (fx.dataset.n !== String(q.fxn)) {
+      fx.dataset.n = String(q.fxn); fx.innerHTML = "";
+      for (let i = 0; i < q.fxn; i++) { const b = h("button", "", esc(nm(4, i, "FX " + (i + 1)))); b.onclick = () => this.edit(3, i); fx.appendChild(b); }
+    }
+    [...fx.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === q.fxsel)));
+    const mx = $("bqMix"); mx.innerHTML = "";
+    q.mix.forEach(([n, v], i) => {
+      if (i === 3) { mx.appendChild(h("div", "stp", `<span class="n">NEXT</span><span class="v">${esc(v || "—")}</span>`)); return; }
+      mx.appendChild(stepper(n, v, (d) => this.edit(4, 20, i, d)));
+    });
+  },
+}));
+
+/* ---------------------------------------------------------------- the black keys: three layers, the grid by family */
+defView(kindView({ id: "bkeys", title: "Black keys", kind: 1, rate: 500,
+  render(root) {
+    vh(root, "Black keys", "Each black key's function, on its three layers: alone, with SEL, with REC. Click a key, then a function in the grid: it goes on that key of the layer shown.", (r) => {
+      r.innerHTML = `<button id="bkPrev">‹</button><span class="pname" id="bkLay">—</span><button id="bkNext">›</button>`;
+    });
+    $("bkPrev").onclick = () => this.edit(3, 0, 0, -1); $("bkNext").onclick = () => this.edit(3, 0, 0, 1);
+    root.appendChild(h("div", "card", `<header><h2 id="bkLayer">Layer</h2></header><div class="bkrow" id="bkKeys"></div>`));
+    root.appendChild(h("div", "card bkg", `<header><h2>Functions</h2><div class="r"><span class="lab" id="bkWhat"></span></div></header><div class="bkgrid" id="bkGrid"></div>`));
+    $("bkKeys").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) this.edit(1, +b.dataset.k); });
+    $("bkGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-f]"); if (!b || !this.q) return;
+      this.edit(2, this.q.sel, this.q.layer, +b.dataset.f);
+    });
+  },
+  parse() {
+    const d = this.d; if (!d || d[1] !== 1) return null;
+    const q = { layer: d[2], sel: d[3], preset: d[4], recmode: d[5], nf: d[6], fn: [[], [], []], grid: [], arp: [] };
+    for (let l = 0; l < 3; l++) for (let j = 0; j < 13; j++) q.fn[l].push(d[7 + 13 * l + j]);
+    q.lit = d[46] | d[47] << 8;
+    for (let c = 0; c < 50; c++) q.grid.push(d[48 + c]);
+    for (let j = 0; j < 11; j++) q.arp.push(d[98 + j]);
+    return q;
+  },
+  draw() {
+    const q = this.q = this.parse();
+    if (!q) return;
+    const LAY = ["BLACK KEYS", "SEL + A KEY", "REC + A KEY"];
+    $("bkLay").textContent = nm(7, q.preset, "LAYOUT");
+    $("bkLayer").textContent = LAY[q.layer] + (q.layer === 2 && !q.recmode ? " (REC MODE CLASSIC: not played)" : "");
+    const nk = q.layer ? 13 : 11, fns = q.fn[q.layer];
+    let html = "";
+    for (let j = 0; j < nk; j++) {
+      const f = fns[j], lab = j >= 11 ? (j === 11 ? "OCT-" : "OCT+") : String(j + 1);
+      const name = f === 255 ? (q.layer ? "OWN" : "—") : nm(0, f, "?");
+      const long = f === 255 ? (q.layer ? "its own function" : "") : nm(1, f) + (f === 11 && j < 11 ? " · " + nm(2, q.arp[j]) : "");
+      html += `<button data-k="${j}" class="${j === q.sel ? "sel" : ""}${!q.layer && q.lit >> j & 1 ? " on" : ""}" title="${esc(long)}"><small>${lab}</small><b>${esc(name)}</b></button>`;
+    }
+    $("bkKeys").innerHTML = html;
+    const cur = fns[q.sel], used = new Set(fns.filter((f, j) => j !== q.sel && f !== 255));
+    $("bkWhat").textContent = `KEY ${q.sel >= 11 ? (q.sel === 11 ? "OCT-" : "OCT+") : q.sel + 1}: ${cur === 255 ? (q.layer ? "ITS OWN" : "—") : nm(1, cur)}`;
+    const FAMC = ["#ffb438", "#b87cff", "#ff5848", "#ff6eaa", "#50ccec"];
+    let gh = "";
+    for (let r = 0; r < 5; r++) {
+      gh += `<div class="fam" style="--fc:${FAMC[r]}">${esc(nm(6, r, ""))}</div>`;
+      for (let c = 0; c < 10; c++) {
+        const g = q.grid[r * 10 + c];
+        if (g === 255) { gh += "<span></span>"; continue; }
+        if (g === 254 && !q.layer) { gh += "<span></span>"; continue; }
+        const f = g === 254 ? -2 : g, on = g === 254 ? cur === 255 : cur === g;
+        gh += `<button data-f="${f}" style="--fc:${FAMC[r]}" class="${on ? "cur" : ""}${used.has(g) ? " used" : ""}" title="${esc(g === 254 ? "The key's own function" : nm(1, g))}">${esc(g === 254 ? "OWN" : nm(0, g))}</button>`;
+      }
+    }
+    $("bkGrid").innerHTML = gh;
+  },
+}));
+
+/* ---------------------------------------------------------------- ARP: the sixteen effects as pads */
+defView(kindView({ id: "arpfx", title: "ARP", kind: 2, rate: 220,
+  render(root) {
+    vh(root, "ARP", "The sixteen ARP effects: hold a pad to play it (the FM-1's white key on this page), its amount and where it goes under it. The one framed white is the last touched: its settings on K1-K4.");
+    root.appendChild(h("div", "arpgrid", ""));
+    const g = root.lastChild;
+    for (let i = 0; i < 16; i++) {
+      const b = h("button", "ap", `<b></b><span class="am"><i></i></span><small></small>`);
+      b.dataset.i = i;
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); b.classList.add("down"); keyHand(WKEY[i], 1); soon(80);
+        const up = () => { b.classList.remove("down"); keyHand(WKEY[i], 0); soon(80); window.removeEventListener("pointerup", up); };
+        window.addEventListener("pointerup", up);
+      });
+      g.appendChild(b);
+    }
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 2) return;
+    const on = d[2] | d[3] << 8, lat = d[4] | d[5] << 8, last = d[6], latchmode = d[7];
+    const RT = ["THRU", "BREAK", "KICK", "THRU"];
+    document.querySelectorAll(".arpgrid .ap").forEach((b, i) => {
+      b.querySelector("b").textContent = nm(2, i, "FX " + (i + 1));
+      b.querySelector(".am i").style.width = clamp(d[8 + i], 0, 100) + "%";
+      b.querySelector("small").textContent = `${d[8 + i]}% · ${RT[d[24 + i]] || d[24 + i]}${lat >> i & 1 ? " · LATCHED" : ""}`;
+      b.classList.toggle("on", !!(on >> i & 1));
+      b.classList.toggle("last", i === last);
+    });
+    this.lm = latchmode;
+  },
+}));
+
+/* ---------------------------------------------------------------- MOTION: the motion playing's four lanes */
+defView(kindView({ id: "motion", title: "Motion", kind: 3, rate: 300,
+  render(root) {
+    vh(root, "Motion", "The pattern's motion: its four lanes, each a knob function's moves over the steps. REC, then SEL + K1-K4 on the FM-1 (or the K1-K4 bar with SHIFT) while it plays: written step by step.", (r) => {
+      r.innerHTML = `<button id="moPrev">‹</button><span class="pname" id="moKind">—</span><button id="moNext">›</button><button id="moRec" class="rec">REC</button>`;
+    });
+    $("moPrev").onclick = () => this.edit(1, 0, 0, -1); $("moNext").onclick = () => this.edit(1, 0, 0, 1);
+    $("moRec").onclick = () => this.edit(1, 1, 0, this.q && this.q.rec ? -1 : 1);
+    root.appendChild(h("div", "molanes", ""));
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 3) return;
+    const q = this.q = { kind: d[2], cur: d[3], rec: d[4], pos: (d[5] | d[6] << 8) << 16 >> 16, len: d[7] | d[8] << 8, off: d[9], lane: d[10], name: str(d, 11, 8) };
+    $("moKind").textContent = q.name + (q.cur ? ` · M${q.cur}` : "") + (q.off ? " · MOT OFF" : "");
+    $("moRec").classList.toggle("on", !!q.rec);
+    const box = document.querySelector(".molanes");
+    if (!box) return;
+    if (!box.children.length) for (let l = 0; l < 4; l++) box.appendChild(h("div", "molane", `<div class="mn"><b>K${l + 1}</b><span></span></div><canvas></canvas>`));
+    [...box.children].forEach((e, l) => {
+      const fn = str(d, 19 + 12 * l, 12);
+      e.querySelector(".mn span").textContent = fn || "—";
+      e.classList.toggle("fm1", q.lane === l || q.lane === 4);
+      const cv = e.querySelector("canvas"), dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+      if (!W) return;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const g = cv.getContext("2d");
+      g.fillStyle = "#0b0b0a"; g.fillRect(0, 0, W, H);
+      for (let s = 0; s < 64; s++) {
+        const v = d[67 + 64 * l + s], x = s * W / 64;
+        if (s % 16 === 0) { g.fillStyle = "#2c2b29"; g.fillRect(x, 0, dpr, H); }
+        if (v === 255 || !fn) continue;
+        const hh = v / 254 * (H - 4 * dpr);
+        g.fillStyle = LANEHEX[l]; g.fillRect(x + dpr, H - hh, W / 64 - 2 * dpr, hh);
+      }
+      if (q.pos >= 0) { const x = (q.pos % 64) * W / 64; g.fillStyle = "#fff"; g.fillRect(x, 0, 2 * dpr, H); }
+    });
+  },
+}));
+
+/* ---------------------------------------------------------------- CHAOS, CHAOS+, SHRED: the loop as written, as heard */
+defView(kindView({ id: "chaos", title: "Chaos", kind: 4, rate: 300,
+  render(root) {
+    vh(root, "Chaos", "The loop's 32 steps as the pattern writes them, then as CHAOS plays them this time round: another slice of the same role, reversed (◀), ratcheted (×). The slices' roles from the Slice Map: K S H P.");
+    root.appendChild(h("div", "card", `<header><h2 id="chT">CHAOS</h2><div class="r"><span class="lab" id="chOn"></span></div></header>
+      <div class="chrow"><span class="lab">WRITTEN</span><div class="chsteps" id="chPlain"></div></div>
+      <div class="chrow"><span class="lab">HEARD</span><div class="chsteps" id="chHeard"></div></div>
+      <div class="chrow"><span class="lab">SLICES</span><div class="chroles" id="chRoles"></div></div>`));
+    root.appendChild(h("div", "card", `<h2>Its four knobs</h2><div class="chk" id="chK"></div>`));
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 4) return;
+    const page = d[2], on = d[3], ns = d[4], step = d[5], P = ["CHAOS", "CHAOS+", "SHRED"];
+    const roles = [...d.subarray(186, 186 + ns)];
+    $("chT").textContent = P[page] || "CHAOS"; $("chOn").textContent = on ? "ON" : "OFF"; $("chOn").className = "lab " + (on ? "onl" : "");
+    const cell = (sl, i, extra) => `<div class="cs${i === step ? " now" : ""}${i % 4 === 0 ? " q" : ""}" style="--rc:${sl === 255 ? "transparent" : roleCol(roles[sl] || 0)}">${sl === 255 ? "" : sl + 1}${extra || ""}</div>`;
+    let a = "", b = "";
+    const rv = d[70] | d[71] << 8 | d[72] << 16 | d[73] << 24;
+    for (let i = 0; i < 32; i++) {
+      a += cell(d[6 + i], i);
+      const ch = d[38 + i] !== d[6 + i] || (rv >>> i & 1) || d[74 + i] > 1;
+      b += cell(d[38 + i], i, `${rv >>> i & 1 ? "<em>◀</em>" : ""}${d[74 + i] > 1 ? "<em>×" + d[74 + i] + "</em>" : ""}`).replace('class="cs', `class="cs${ch ? " ch" : ""}`);
+    }
+    $("chPlain").innerHTML = a; $("chHeard").innerHTML = b;
+    $("chRoles").innerHTML = roles.map((r, i) => `<span style="--rc:${roleCol(r)}"><b>${i + 1}</b>${roleOf(r)}</span>`).join("");
+    const kk = $("chK"); kk.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+      const n = str(d, 106 + 20 * i, 8), v = str(d, 114 + 20 * i, 12);
+      if (!n) continue;
+      kk.appendChild(stepper(n, v, (x) => this.edit(1, i, page, x)));
+    }
+  },
+}));
+
+/* ---------------------------------------------------------------- SPLIT: A's bar, then B's */
+defView(kindView({ id: "split", title: "Split", kind: 5, rate: 400,
+  render(root) {
+    vh(root, "Split", "The loop as two bars: a bar of this break (A), then a bar of another (B). Each break keeps its own split.");
+    root.appendChild(h("div", "spl", `<div class="card spa"><header><h2>A · THIS BREAK</h2></header><div class="big" id="spA">—</div><div id="spAb"></div></div>
+      <div class="card spb"><header><h2>B · THE OTHER</h2></header><div class="big" id="spB">—</div><div id="spBb"></div></div>
+      <div class="card"><header><h2>SPLIT</h2></header><button class="go" id="spOn">ON</button><div class="sploop" id="spLoop"><span>A</span><span>B</span><i></i></div></div>`));
+    $("spOn").onclick = () => this.edit(1, 0, 0, this.on ? -1 : 1);
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 5) return;
+    const ok = d[2], on = this.on = d[3];
+    $("spA").textContent = str(d, 6, 12); $("spB").textContent = str(d, 18, 12);
+    $("spOn").textContent = !ok ? "NOT ON THIS BREAK" : on ? "ON" : "OFF"; $("spOn").classList.toggle("off", !on);
+    const bars = (el, which, v, knob) => { el.innerHTML = ""; el.appendChild(h("span", "lab", "BAR ")); for (let b = 0; b < 2; b++) { const e = h("button", "", String(b + 1)); e.setAttribute("aria-pressed", String(v === b)); e.onclick = () => { if (v !== b) this.edit(1, knob, 0, b - v); }; el.appendChild(e); } };
+    bars($("spAb"), "A", d[4], 2); bars($("spBb"), "B", d[5], 3);
+    if (!$("spBb").querySelector(".bn")) {
+      const p = h("button", "bn", "‹"), n = h("button", "bn", "›");
+      p.onclick = () => this.edit(1, 1, 0, -1); n.onclick = () => this.edit(1, 1, 0, 1);
+      $("spBb").prepend(p, n);
+    }
+  },
+  anim() {
+    const i = document.querySelector("#spLoop i"); if (!i) return;
+    const p = stepPos(); i.style.display = p < 0 ? "none" : ""; if (p >= 0) i.style.left = (p / 32 * 100) + "%";
+  },
+}));
+
+/* ---------------------------------------------------------------- SONG › DROP, BUILD, BUILD BRK side by side */
+defView(kindView({ id: "drop", title: "Drop", kind: 6, rate: 350,
+  render(root) {
+    vh(root, "Drop · Build", "The drop and its build, side by side: what the build does, what comes after the drop. DROP launches it (SEL + ENV on the FM-1). The column framed is the FM-1's tab.", (r) => {
+      r.innerHTML = `<button class="go" id="drGo">DROP</button>`;
+    });
+    $("drGo").onclick = () => this.edit(2);
+    root.appendChild(h("div", "drcols", ""));
+    root.appendChild(h("div", "card drstate", `<header><h2>The build</h2><div class="r"><span class="lab" id="drSt"></span></div></header><div class="prog"><i id="drProg"></i></div><p class="hint" id="drMore"></p>`));
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 6) return;
+    const box = document.querySelector(".drcols"), T = ["DROP", "BUILD", "BUILD BRK"], TP = [2, 4, 6];
+    box.innerHTML = "";
+    for (let p = 0; p < 3; p++) {
+      const c = h("div", "card" + (M && M.dom === "SONG" && M.tpage === TP[p] ? " fm1" : ""), `<h2>${T[p]}</h2>`);
+      for (let k = 0; k < 4; k++) {
+        const o = 2 + 96 * p + 24 * k, n = str(d, o, 12), v = str(d, o + 12, 12);
+        if (n) c.appendChild(stepper(n, v, (x) => this.edit(1, p, k, x)));
+      }
+      box.appendChild(c);
+    }
+    const st = d[310], ST = ["READY", "WAITING FOR THE LOOP'S END", "BUILDING"];
+    $("drSt").textContent = ST[st] + (d[312] ? "" : " · STOPPED");
+    $("drProg").style.width = (st === 2 ? d[311] / 2 : 0) + "%";
+    $("drMore").textContent = `CRASH ${str(d, 290, 8)} · BUILD KICK ${str(d, 298, 12)}`;
+  },
+}));
+
+/* ---------------------------------------------------------------- PATTERN › STEP: the break step by step, dragged */
+defView(kindView({ id: "step", title: "Step", kind: 7, rate: 300,
+  render(root) {
+    vh(root, "Step", "The break written step by step, stopped: click a step (the next written), then a slice, REST or LOOP. Or drag a slice onto a step; a step onto another copies it. ROLL: the step's own roll.", (r) => {
+      r.innerHTML = `<span class="lab">ROLL</span><button id="stRp">‹</button><span class="pname" id="stRoll">—</span><button id="stRn">›</button>`;
+    });
+    $("stRp").onclick = () => this.edit(3, 0, 0, -1); $("stRn").onclick = () => this.edit(3, 0, 0, 1);
+    root.appendChild(h("div", "card", `<header><h2>Steps</h2><div class="r"><span class="lab" id="stNote"></span></div></header><div class="ststeps" id="stSteps"></div>`));
+    root.appendChild(h("div", "card", `<header><h2>Slices</h2><div class="r"><span class="lab">click: written at the step framed · drag: onto any step</span></div></header><div class="stpal" id="stPal"></div>`));
+    const write = (to, code) => { this.edit(2, to, code); };
+    let drag = null;
+    const start = (e, code, from) => { drag = { code, from, x: e.clientX, y: e.clientY, moved: false }; };
+    window.addEventListener("pointermove", (e) => { if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.moved = true; document.body.classList.add("dragging"); } });
+    window.addEventListener("pointerup", (e) => {
+      if (!drag) return;
+      const dd = drag; drag = null; document.body.classList.remove("dragging");
+      const t = document.elementFromPoint(e.clientX, e.clientY), cell = t && t.closest("#stSteps [data-s]");
+      if (dd.moved && cell) write(+cell.dataset.s, dd.code);
+      else if (!dd.moved && dd.from < 0 && this.q) write(this.q.cur, dd.code);
+      else if (!dd.moved && dd.from >= 0) this.edit(1, dd.from);
+    });
+    $("stSteps").addEventListener("pointerdown", (e) => { const c = e.target.closest("[data-s]"); if (c && this.q) { e.preventDefault(); start(e, this.q.v[+c.dataset.s], +c.dataset.s); } });
+    $("stPal").addEventListener("pointerdown", (e) => { const c = e.target.closest("[data-c]"); if (c) { e.preventDefault(); start(e, +c.dataset.c, -1); } });
+  },
+  draw() {
+    const d = this.d; if (!d || d[1] !== 7) return;
+    const q = this.q = { n: d[2], cur: d[3], playing: d[4], head: d[5], ns: d[6], v: [...d.subarray(7, 71)], roll: [...d.subarray(71, 135)], roles: [...d.subarray(135, 199)] };
+    $("stNote").textContent = q.playing ? "PLAYING: STOP TO WRITE" : `STEP ${q.cur + 1} / ${q.n} NEXT`;
+    $("stRoll").textContent = nm(5, q.roll[q.cur], "OFF");
+    let html = "";
+    for (let s = 0; s < q.n; s++) {
+      const v = q.v[s], sl = v - 2, col = v >= 2 ? roleCol(q.roles[sl]) : "transparent";
+      const txt = v >= 2 ? sl + 1 : v === 1 ? "LOOP" : "";
+      html += `<div data-s="${s}" class="ss${s === q.cur ? " cur" : ""}${s === q.head ? " now" : ""}${s % 4 === 0 ? " q" : ""}${v === 0 ? " rest" : ""}" style="--rc:${col}">${txt}${q.roll[s] ? "<i></i>" : ""}</div>`;
+    }
+    $("stSteps").innerHTML = html;
+    $("stSteps").style.gridTemplateColumns = `repeat(${Math.min(32, q.n)}, 1fr)`;
+    let p = "";
+    for (let i = 0; i < q.ns; i++) p += `<div data-c="${i + 2}" class="ps" style="--rc:${roleCol(q.roles[i])}"><b>${i + 1}</b><small>${roleOf(q.roles[i])}</small></div>`;
+    p += `<div data-c="0" class="ps rest"><b>REST</b></div><div data-c="1" class="ps"><b>LOOP</b></div>`;
+    $("stPal").innerHTML = p;
+  },
+}));
+
+/* ---------------------------------------------------------------- the pages with knobs alone: their cards */
+const cardsView = (id, title, sub, addrs) => defView({ id, title, every: 4000,
+  render(root) {
+    vh(root, title, sub);
+    const g = h("div", "grid3"); root.appendChild(g);
+    for (const [t, a] of addrs) { const c = h("div", "card", `<h2>${t}</h2>`); addPanel(c, new Panel(a, "", { big: true })); g.appendChild(c); }
+    if (id === "brk") { const c = h("div", "card", `<header><h2>The break</h2><span class="mono" id="brW"></span></header><canvas class="wave" id="brWave" style="height:140px"></canvas>`); root.appendChild(c); c.style.marginTop = "12px"; }
+  },
+  async refresh(first) {
+    if (id !== "brk") return;
+    if (first || brkFor !== S.brk || !brkCols) await readBreakWave();
+    this.redrawWaves();
+  },
+  redrawWaves() { if (id === "brk" && $("brWave") && brkCols) { $("brW").textContent = breakName(S.brk); drawRGB($("brWave"), brkCols); } },
+});
+cardsView("gen", "Generator", "The break's generator: how it plays the slices, as on HOME › GEN.", [["Generator", { t: "p", pg: PG.GEN }]]);
+cardsView("brk", "Break", "SOUNDS › BREAK: the break's pitch, level and the rest of its sound.", [["Break", { t: "p", pg: PG.GLOBAL, a: 1 }]]);
+cardsView("groove", "Groove", "PATTERN › GROOVE: the swing and how the sequencer follows.", [["Groove", { t: "p", pg: PG.GLOBAL, a: 6 }]]);
+defView({ id: "page", title: "Page", every: 4000,
+  render(root) {
+    vh(root, "On the FM-1", "This page is its four knobs: K1-K4 below, as the FM-1 shows them. Drag one, roll the wheel, or the arrows (Shift: five).");
+    root.appendChild(h("div", "pagebig", `<div class="pt" id="pgT">—</div><div class="pp" id="pgP"></div>`));
+  },
+  model() { if ($("pgT") && M) { $("pgT").textContent = [M.dom, M.on >= 0 ? M.tabs[M.on] : ""].filter(Boolean).join(" › "); $("pgP").textContent = M.part || ""; } },
+  async refresh() { this.model(); },
+});
+
 /* ================================================================== connecting, the keys */
 async function readBreaks() {
   const r = await ask(13, [8, 4, 0, 0]), d = r.data;
@@ -1514,6 +2188,17 @@ $("connect").onclick = async () => {
   ["play", "brkPrev", "brkNext", "brkSel", "wstyle", "save"].forEach((id) => { $(id).disabled = false; });
   document.querySelectorAll("#pads .hit").forEach((b) => { b.disabled = false; });
   await readBreaks().catch(() => {});
+  hasModel = false; M = null;
+  try { const r = await ask1(13, [9, 0], 900); if (r.data[0] === 9) { hasModel = true; M = readModel(r.data); } } catch (e) { /* older: its own views */ }
+  if (hasModel) {
+    await loadNames();
+    buildPadsModel(); drawPadsModel(); drawKbar();
+    await poll();
+    openView(viewFor(M), true);
+    onModel(null);
+    return;
+  }
+  $("kbar").classList.add("hidden");
   bkPads().catch(() => {});
   await poll();
   let v = "live"; try { v = localStorage.getItem("lb.view") || "live"; } catch (e) { /* no storage */ }

@@ -5,6 +5,31 @@
 /* LOAF BREAKER: KICK FX: the FX page on the kick's slots (4, 5); (TEST) EDIT KICK's FX 1, FX 2 parts */
 #define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)
 static void page_say(void);
+/* LOAF BREAKER (4 Dec 2026, FLEXOR: the site's Studio "afin de contrôler la machine", as the VST's hands on the core):
+ * the Studio's hands (edx_sysex 12 INPUT), held with the panel's (OR), its turns added to the encoders'; let go 2 s
+ * after the Studio last asked anything (unplugged, the page closed) */
+static uint32_t ex_keys, ex_t;
+static uint16_t ex_btn;
+static int8_t ex_enc[7];
+static uint32_t ex_plat_keys(void)
+{
+    if ((ex_keys | ex_btn) && plat_ms() - ex_t > 2000u)
+        ex_keys = ex_btn = 0u;
+    return plat_keys() | ex_keys;
+}
+static uint32_t ex_plat_buttons(void) { return plat_buttons() | ex_btn; }
+static int32_t ex_plat_enc(int k)
+{
+    int32_t d = plat_enc(k);
+    if (k >= 0 && k < 7) {
+        d += ex_enc[k];
+        ex_enc[k] = 0;
+    }
+    return d;
+}
+#define plat_keys ex_plat_keys
+#define plat_buttons ex_plat_buttons
+#define plat_enc ex_plat_enc
 /* LOAF BREAKER (0.9.93, FLEXOR): REC MODE BLACK KEYS: REC as SEL, held (rm_hold) or locked (REC x2, rm_lock: pressed
  * again, free); a black key or a knob with it: its REC function (app.c recb_fn, reck_fn); REC alone nothing */
 static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks;
@@ -2639,11 +2664,59 @@ static void lb_cap_part(const char *label, const char *part);
 static void lb_cap_card(uint32_t i, const char *name, const char *v, float norm, int bip, int ctx);   /* (4 Dec 2026: the foot's
                                           * cards as drawn, their context: the VST's K1-K4 bar, "la même logique") */
 #endif
-static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t gap)
+/* (4 Dec 2026, FLEXOR: the site's Studio "calqué sur la VST": its MODEL, edx_model below, notes the tabs, the part and the
+ * foot's cards as they are drawn, as the VST's core does: ex_cap the reply being filled, 0 otherwise) */
+static uint8_t *ex_cap;
+static uint32_t ed_str(uint8_t *o, const char *t, uint32_t n);
+#define EXM_LABEL 11u                    /* (the reply's places: edx_model) */
+#define EXM_PART 19u
+#define EXM_NT 35u
+#define EXM_TABS 37u
+#define EXM_TABW 10u
+#define EXM_NTMAX 16u
+#define EXM_CARDS 197u
+#define EXM_CARD 31u
+static void cap_tab(const char *s, int on)
 {
+    uint8_t *o = ex_cap;
 #if LB_BIG
     lb_cap_tab(s, on);
 #endif
+    if (!o || o[EXM_NT] >= EXM_NTMAX)
+        return;
+    ed_str(o + EXM_TABS + EXM_TABW * o[EXM_NT], s, EXM_TABW);
+    if (on)
+        o[EXM_NT + 1u] = o[EXM_NT];
+    o[EXM_NT]++;
+}
+static void cap_part(const char *label, const char *part)
+{
+#if LB_BIG
+    lb_cap_part(label, part);
+#endif
+    if (ex_cap) {
+        ed_str(ex_cap + EXM_LABEL, label, 8u);
+        ed_str(ex_cap + EXM_PART, part, 16u);
+    }
+}
+static void cap_card(uint32_t i, const char *name, const char *v, float norm, int bip, int ctx)
+{
+    uint8_t *o;
+#if LB_BIG
+    lb_cap_card(i, name, v, norm, bip, ctx);
+#endif
+    if (!ex_cap || i > 3u)
+        return;
+    o = ex_cap + EXM_CARDS + EXM_CARD * i;
+    ed_str(o, name, 12u);
+    ed_str(o + 12, v, 16u);
+    o[28] = norm < 0.0f ? 255u : (uint8_t)(brk_clampf(norm, 0.0f, 1.0f) * 200.0f + 0.5f);
+    o[29] = (uint8_t)(bip != 0);
+    o[30] = (uint8_t)ctx;
+}
+static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t gap)
+{
+    cap_tab(s, on);
     int32_t w = text_w(&FONT_T, s) + 2 * pad;
     cv_rect(x, 0, w, 13, on ? C_HI : C_BLOCK);
     cv_text(x + pad, 1, &FONT_T, s, on ? C_BLACK : C_GRAY);
@@ -2678,9 +2751,7 @@ static void tabs_row(int32_t x, const char *const *nm, const char *const *lng, u
         room = 2 * (int32_t)n;
     for (i = 0; i < (int32_t)n; i++) {
         int32_t t = text_w(&FONT_T, s[i]), w = t + room * (i + 1) / (int32_t)n - room * i / (int32_t)n;
-#if LB_BIG
-        lb_cap_tab(s[i], i == on);
-#endif
+        cap_tab(s[i], i == on);
         cv_rect(x, 0, w, 13, i == on ? C_HI : C_BLOCK);
         cv_text(x + (w - t) / 2, 1, &FONT_T, s[i], i == on ? C_BLACK : C_GRAY);
         x += w + gap;
@@ -2896,10 +2967,8 @@ static void draw_tabs(void)
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
     }
-#if LB_BIG
-    lb_cap_part(ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "KICK" : ui.page == PG_PERC ? "DRUMS"
-                : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? "BREAK" : dom_name(), part);
-#endif
+    cap_part(ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "KICK" : ui.page == PG_PERC ? "DRUMS"
+             : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? "BREAK" : dom_name(), part);
     if (sel_hint)                        /* (LOAF BREAKER, 0.230: BEGINNER's sounds, SELECT goes round them) */
         cv_text(236 - text_w(&FONT_T, "SELECT: KICK SN HH CP"), 1, &FONT_T, "SELECT: KICK SN HH CP", C_DIM);
     if (part[0]) {                       /* "< PART >": ALGORITHM turns it */
@@ -3187,9 +3256,7 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * context's colour, the name black on it) */
     int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1, vw = text_w(&FONT_XS, v);
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
-#if LB_BIG
-    lb_cap_card(i, name, v, norm, bip, fc_ctx);
-#endif
+    cap_card(i, name, v, norm, bip, fc_ctx);
     const felucca_font_t *vf = vw > 50 ? &FONT_T : &FONT_XS;
     vw = text_w(vf, v);
     cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
@@ -4766,6 +4833,390 @@ static uint32_t edx_rgb(const uint8_t *u, uint8_t *o)
     }
     return k + 240u * 4u;
 }
+/* LOAF BREAKER (4 Dec 2026, FLEXOR: "mettre à jour le studio ... afin de contrôler la machine avec plus de visuel ... le
+ * calquer sur la VST le plus possible ... les patterns de break et tout"): what the VST's core reads (lbcore.c lb_model,
+ * lb_view, lb_bseq), for the site's Studio, whose hands are the mirror's remote (fm1-base mirror.c cmd 0x54).
+ * 9 MODEL {9} -> the page as the FM-1 shows it: {9, page, novice, domain 8, label 8, part 16, tabs n, the lit one (255
+ * none), tabs 16 x 10, the foot's four cards {name 12, text 16, bar 0..200 / 255, from the middle, context 0 the page's
+ * 1 a key held 2 SEL 3 REC} at 197, locks (1 SEL locked, 2 REC held, 4 REC locked, 8 REC MODE BLACK KEYS, 16 SEL held),
+ * the message 2 x 16 and its time u16, the black keys' functions 11, lit u16 (bit 11 REC), then where the hands are: SEQ's
+ * lane, its view, BRK SEQ's row, MOTION's lane, chpg, opage, bk_sel, tpage, mpage, gpage, einst, kick, STEP's step,
+ * BRK SEQ's bar shown, playing};
+ * 10 VIEW {10, kind, op, a, b, c (int8)}: op a change first (edx_vedit), then the view {10, kind, ...} (edx_view);
+ * 11 NAMES {11, table} -> {11, table, n, each 16}: the FM-1's own names (EX_TBL) */
+static uint32_t edx_model(uint8_t *o)
+{
+    brk_status_t st;
+    uint32_t i, k, lit = 0u;
+    char t[24];
+    memset(o, 0, 400u);
+    brk_status(&st);
+    o[0] = 9u;
+    o[1] = ui.page;
+    o[2] = set.novice;
+    ed_str(o + 3, dom_name(), 8u);
+    o[EXM_NT + 1u] = 255u;
+    for (i = 0; i < 4u; i++) {           /* (the KICK and drums' own cards: the page's knobs) */
+        uint8_t *c = o + EXM_CARDS + EXM_CARD * i;
+        float f = foot_norm((int)i);
+        t[0] = 0;
+        knob_value((int)i, t);
+        ed_str(c, knob_name((int)i), 12u);
+        ed_str(c + 12, t, 16u);
+        c[28] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+    }
+    ex_cap = o;
+    draw_foot(&st);                      /* (its tabs, part and cards noted; the same pixels) */
+    ex_cap = 0;
+    k = EXM_CARDS + 4u * EXM_CARD;
+    o[k++] = (uint8_t)((ui.sel_lock ? 1u : 0u) | (rm_hold ? 2u : 0u) | (rm_lock ? 4u : 0u) | (rec_bk() ? 8u : 0u) |
+                       (ui.sel_raw ? 16u : 0u));
+    if (plat_ms() < ui.msg_until) {
+        ed_str(o + k, ui.msg[0], 16u);
+        ed_str(o + k + 16, ui.msg[1], 16u);
+    }
+    k += 32u;
+    o[k++] = (uint8_t)ui.msg_until;
+    o[k++] = (uint8_t)(ui.msg_until >> 8);
+    for (i = 0; i < 11u; i++) {
+        uint32_t f = bk_fn_shown(i);
+        o[k++] = (uint8_t)f;
+        lit |= (uint32_t)(f == BKF_ARP ? arpk_on(i) : bkf_lit(f, &st)) << i;
+    }
+    lit |= (uint32_t)(rec_bk() ? rec_mod() != 0u : ui.rec != 0u) << 11;
+    o[k++] = (uint8_t)lit;
+    o[k++] = (uint8_t)(lit >> 8);
+    o[k++] = ui.seq_lane;
+    o[k++] = ui.seqv;
+    o[k++] = (uint8_t)pl_row();
+    o[k++] = mo_lane;
+    o[k++] = ui.chpg;
+    o[k++] = ui.opage;
+    o[k++] = ui.bk_sel;
+    o[k++] = ui.tpage;
+    o[k++] = ui.mpage;
+    o[k++] = ui.gpage;
+    o[k++] = ui.einst;
+    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = rec_step;
+    o[k++] = pl_dbar;
+    o[k++] = (uint8_t)playing_now();
+    return k;
+}
+static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t c)
+{
+    uint8_t pg = ui.page, tp = ui.tpage, ch = ui.chpg, pl = ui.plane;
+    if (kind == 8u) {                    /* BRK SEQ: 1 a step (lane a, step b), 2 PRESETS c, 3 the FX row's effect a,
+                                          * 4 row a's knob b turned c, 5 on / off, 6 the bar c (SELECT's), 7 the row a */
+        if (op == 1u)
+            pl_toggle(a, b);
+        else if (op == 2u)
+            poly_preset_turn(c);
+        else if (op == 3u && a < PL_FXN)
+            pl_fxsel = (uint8_t)a;
+        else if (op == 4u && a <= PL_MIX && b < 4u) {
+            ui.plane = (uint8_t)a;
+            poly_turn((int)b, c);
+            ui.plane = pl;
+        } else if (op == 5u) {
+            set2.pl_off ^= 1u;
+            poly_push();
+            set_dirty = 1u;
+        } else if (op == 6u)
+            poly_bar_turn(c);
+        else if (op == 7u && a <= PL_MIX)
+            ui.plane = (uint8_t)a;
+        else
+            return 0;
+        if (op == 1u)
+            pl_changed();
+    } else if (kind == 1u) {             /* the black keys: 1 the key a, 2 key a of layer b given c (-2 its own, -1 none),
+                                          * 3 the layout turned c */
+        if (op == 1u && a < 13u) {
+            ui.bk_sel = (uint8_t)a;
+            bk_sel_fix();
+        } else if (op == 2u && a < 13u && b < 3u && c >= -2 && c < (int32_t)BKF_N && !(b == 0u && (a >= 11u || c < 0))) {
+            uint8_t *v;
+            bk_release_all();
+            if (b == 0u) {
+                bk_custom_of();
+                set.bkeys.bk[2u + a] = (uint8_t)c;
+            } else {
+                if (a < 11u && bk_preset() == BKP_FLEXOR)
+                    bk_custom_of();
+                v = a >= 11u ? &set2.oct[(b == 2u ? 2u : 0u) + a - 11u] : b == 1u ? &kx2.selk[a] : rl_at(a);
+                *v = (uint8_t)(c < 0 ? 0 : c + 1);
+            }
+            ui.bk_sel = (uint8_t)a;
+            set_dirty = 1u;
+            changed_kick();
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+        } else if (op == 3u) {
+            uint8_t op_was = ui.opage;
+            ui.opage = 1u;
+            bk_turn(0, c);
+            ui.opage = op_was;
+        } else
+            return 0;
+    } else if (kind == 3u && op == 1u && a < 4u)   /* MOTION: knob a turned c (MOTION, REC, LANE, CLEAR) */
+        mo_turn((int)a, c);
+    else if (kind == 4u && op == 1u && a < 4u && b < 4u) {   /* CHAOS: part b's knob a turned c */
+        ui.page = PG_CHAOS;
+        ui.chpg = (uint8_t)b;
+        chaos_turn((int)a, c);
+    } else if (kind == 5u && op == 1u && a < 4u)   /* SPLIT: knob a turned c */
+        split_turn((int)a, c);
+    else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */
+        static const uint8_t TP[3] = {2u, 4u, 6u};
+        ui.page = PG_TRACK;
+        ui.tpage = TP[a];
+        knob_turn(EN_K1 + (int)b, c);
+    } else if (kind == 6u && op == 2u)
+        build_click();
+    else if (kind == 7u) {               /* STEP: 1 the step a, 2 step a written b (0 REST, 1 LOOP, 2 + a slice; stopped),
+                                          * 3 its ROLL turned c */
+        if (op == 1u && a < pat_len())
+            rec_step = (uint8_t)a;
+        else if (op == 2u && a < pat_len()) {
+            if (playing_now()) {
+                app_say("STEP", "STOP TO WRITE");
+                return 0;
+            }
+            rec_step = (uint8_t)a;
+            step_write(b, -1);
+        } else if (op == 3u)
+            step_turn(2, c);
+        else
+            return 0;
+    } else
+        return 0;
+    ui.page = pg;
+    ui.tpage = tp;
+    ui.chpg = ch;
+    ui.redraw |= RG_ALL;
+    return 1;
+}
+static uint32_t edx_view(uint32_t kind, uint8_t *o)
+{
+    brk_status_t st;
+    const brk_break_t *bb = brk_get_break();
+    uint32_t k = 2u, i, j, m;
+    char t[24];
+    brk_status(&st);
+    o[0] = 10u;
+    o[1] = (uint8_t)kind;
+    if (kind == 8u) {                    /* BRK SEQ: off, pattern, row, name 12, the FX row's effect, effects, each lane
+                                          * {steps, playing}, the K S H L lanes' 64 bits, the FX row's 64, their letters,
+                                          * MIX's four {name 8, text 12}, the bar shown */
+        o[k++] = (uint8_t)poly_off;
+        o[k++] = set2.pl_cur;
+        o[k++] = (uint8_t)pl_row();
+        pl_name(set2.pl_cur, t);
+        k += ed_str(o + k, t, 12u);
+        o[k++] = (uint8_t)(pl_fxsel % PL_FXN);
+        o[k++] = (uint8_t)PL_FXN;
+        for (i = 0; i < 5u; i++) {
+            int32_t h = pl_step_now(&st, i);
+            o[k++] = (uint8_t)pl_n(i);
+            o[k++] = (uint8_t)(h < 0 ? 255 : h);
+        }
+        for (i = 0; i < 4u; i++)
+            for (j = 0; j < 64u; j += 8u) {
+                for (m = 0; m < 8u; m++)
+                    o[k] = (uint8_t)(o[k] >> 1 | (j + m < pl_n(i) && pl_get(i, j + m) ? 0x80u : 0u));
+                k++;
+            }
+        for (i = 0; i < 64u; i++) {
+            uint8_t f = polyx_now->fx[i];
+            o[k] = f;
+            o[k + 64u] = f ? (uint8_t)pl_fx_mark(f)[0] : 0u;
+            k++;
+        }
+        k += 64u;
+        m = ui.plane;
+        ui.plane = PL_MIX;
+        for (i = 0; i < 4u; i++) {
+            t[0] = 0;
+            if (i < 3u)
+                poly_value((int)i, t);
+            else if (pl_next < PL_WHEEL)
+                pl_name(pl_next, t);
+            k += ed_str(o + k, i < 3u ? pl_kname((int)i) : "NEXT", 8u);
+            k += ed_str(o + k, t, 12u);
+        }
+        ui.plane = (uint8_t)m;
+        o[k++] = pl_dbar;
+    } else if (kind == 1u) {             /* the black keys: layer, key, layout, REC MODE, functions, each layer's 13 (255
+                                          * none), lit u16, the grid 50 (254 its own, 255 none), the ARP keys' effects 11 */
+        o[k++] = (uint8_t)(ui.opage == 2u ? 1u : ui.opage == 7u ? 2u : 0u);
+        o[k++] = ui.bk_sel;
+        o[k++] = (uint8_t)bk_preset();
+        o[k++] = (uint8_t)rec_bk();
+        o[k++] = (uint8_t)BKF_N;
+        for (j = 0; j < 13u; j++) {
+            uint32_t sf = selb_fn(j), rf = recb_fn(j);
+            o[k + j] = j < 11u ? (uint8_t)bk_fn(j) : 255u;
+            o[k + 13u + j] = sf ? (uint8_t)(sf - 1u) : 255u;
+            o[k + 26u + j] = rf ? (uint8_t)(rf - 1u) : 255u;
+        }
+        k += 39u;
+        for (m = 0, j = 0; j < 11u; j++)
+            m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
+        o[k++] = (uint8_t)m;
+        o[k++] = (uint8_t)(m >> 8);
+        for (j = 0; j < 50u; j++) {
+            uint8_t g = BK_GRID[j / 10u][j % 10u];
+            o[k++] = g == BKG_OWN ? 254u : g == BKG_NONE ? 255u : g;
+        }
+        for (j = 0; j < 11u; j++)
+            o[k++] = (uint8_t)arpk_fx(j);
+    } else if (kind == 2u) {             /* ARP: on u16, latched u16, the last, LATCH, the amounts 16, the routes 16 */
+        m = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
+        o[k++] = (uint8_t)m;
+        o[k++] = (uint8_t)(m >> 8);
+        o[k++] = (uint8_t)ovl_latched;
+        o[k++] = (uint8_t)(ovl_latched >> 8);
+        o[k++] = (uint8_t)ovl_last;
+        o[k++] = (uint8_t)(set.ovl_latch != 0u);
+        for (i = 0; i < 16u; i++) {
+            o[k + i] = set.ovl_amt[i];
+            o[k + 16u + i] = (uint8_t)arp_route(i);
+        }
+        k += 32u;
+    } else if (kind == 3u) {             /* MOTION: kind, the one playing, REC, place i16, length u16, MOT off, lane, the
+                                          * kind's name 8, the lanes' functions 4 x 12, their values 4 x 64 (255 none) */
+        uint32_t mc = mo_cur(), kd = mo_of();
+        int32_t p = mo_pos(&st);
+        o[k++] = (uint8_t)kd;
+        o[k++] = (uint8_t)mc;
+        o[k++] = mo_arm;
+        o[k++] = (uint8_t)p;
+        o[k++] = (uint8_t)((uint32_t)p >> 8);
+        o[k++] = (uint8_t)(kd ? mo_len(kd) : 0u);
+        o[k++] = (uint8_t)((kd ? mo_len(kd) : 0u) >> 8);
+        o[k++] = (uint8_t)mo_off();
+        o[k++] = mo_lane;
+        k += ed_str(o + k, MO_KIND_NAME[kd % MO_KINDS], 8u);
+        if (!mc && kd)
+            mc = mo_base(kd) + 1u;
+        for (i = 0; i < MO_LANES; i++) {
+            uint32_t f = mc ? mo.fn[mc - 1u][i] : 0u;
+            ed_str(o + k + 12u * i, f && f <= SK_N ? SK_NAME[f - 1u] : "", 12u);
+            for (j = 0; j < MO_STEPS; j++)
+                o[k + 48u + 64u * i + j] = f ? mo.v[mc - 1u][i][j] : MO_NONE;
+        }
+        k += 48u + 64u * MO_LANES;
+    } else if (kind == 4u) {             /* CHAOS: part, on, slices, the step, the loop's slices 32 as written and as heard
+                                          * (255 none), reversed u32, ratchets 32, the part's knobs 4 x {8, 12}, roles */
+        uint32_t ns = bb ? (bb->nslices < 64u ? bb->nslices : 64u) : 0u, rv = 0u;
+        o[k++] = ui.page == PG_CHAOS ? ui.chpg : 0u;
+        o[k++] = (uint8_t)(!chaos_off && kx2.ch_tag == CH_TAG && (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]));
+        o[k++] = (uint8_t)ns;
+        o[k++] = (uint8_t)(st.playing ? st.step % 32 : 255);
+        for (i = 0; i < 32u; i++) {
+            brk_step_t s;
+            uint8_t pl0 = 255u;
+            brk_step_get(i, &s);
+            if (s.on && s.slice >= 0)
+                pl0 = (uint8_t)s.slice;
+            else if (s.on && bb && bb->len) {   /* (the loop's own: the slice starting within this step, as heard) */
+                uint32_t a = bb->len / 32u * i, z = a + bb->len / 32u;
+                for (j = 0; j < ns; j++)
+                    if (bb->slice[j] >= a && bb->slice[j] < z) {
+                        pl0 = (uint8_t)j;
+                        break;
+                    }
+            }
+            o[k + i] = pl0;
+            brk_chaos_peek(i, &s);
+            o[k + 32u + i] = s.on && s.slice >= 0 ? (uint8_t)s.slice : 255u;
+            rv |= (uint32_t)((s.flags & STEP_REVERSE) != 0) << i;
+            o[k + 68u + i] = s.ratchet;
+        }
+        o[k + 64u] = (uint8_t)rv;
+        o[k + 65u] = (uint8_t)(rv >> 8);
+        o[k + 66u] = (uint8_t)(rv >> 16);
+        o[k + 67u] = (uint8_t)(rv >> 24);
+        k += 100u;
+        m = ui.chpg;
+        ui.chpg = (uint8_t)(o[2] < 3u ? o[2] : 0u);
+        for (i = 0; i < 4u; i++) {
+            static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
+            t[0] = 0;
+            chaos_value((int)i, t);
+            k += ed_str(o + k, ui.chpg == 2u ? BC_NAME[i] : ui.chpg ? CH2_NAME[i] : CN[i], 8u);
+            k += ed_str(o + k, t, 12u);
+        }
+        ui.chpg = (uint8_t)m;
+        for (i = 0; i < ns; i++)
+            o[k++] = bb->roles[i];
+    } else if (kind == 5u) {             /* SPLIT: on this break, on, A's bar, B's bar, A 12, B 12 */
+        o[k++] = (uint8_t)(set.brk < WK_NB);
+        o[k++] = (uint8_t)split_on();
+        o[k++] = (uint8_t)(split_bars_of(set.brk) & 1u);
+        o[k++] = (uint8_t)(split_bars_of(set.brk) >> 1 & 1u);
+        k += ed_str(o + k, break_name(set.brk), 12u);
+        k += ed_str(o + k, break_name(split_b_of(set.brk)), 12u);
+    } else if (kind == 6u) {             /* DROP, BUILD, BUILD BRK: each knob {12, 12}; CRASH 8, BUILD KICK 12, state (2 a
+                                          * build, 1 waiting), its progress 0..200, playing */
+        static const uint8_t TP[3] = {2u, 4u, 6u};
+        uint8_t pg = ui.page, tp = ui.tpage;
+        for (i = 0; i < 3u; i++) {
+            ui.page = PG_TRACK;
+            ui.tpage = TP[i];
+            for (j = 0; j < 4u; j++) {
+                t[0] = 0;
+                knob_value((int)j, t);
+                k += ed_str(o + k, knob_name((int)j), 12u);
+                k += ed_str(o + k, t, 12u);
+            }
+        }
+        ui.page = pg;
+        ui.tpage = tp;
+        t[0] = 0;
+        if (set.drop_crash) {
+            int_text(set.drop_crash, t);
+            text_cat(t, "%");
+        } else
+            text_cat(t, "OFF");
+        k += ed_str(o + k, t, 8u);
+        t[0] = 0;
+        drop_kick_text(t);
+        k += ed_str(o + k, t, 12u);
+        o[k++] = (uint8_t)(build_p >= 0.0f ? 2u : build_wait ? 1u : 0u);
+        o[k++] = (uint8_t)(build_p >= 0.0f ? brk_clampf(build_p, 0.0f, 1.0f) * 200.0f : 0.0f);
+        o[k++] = (uint8_t)(st.playing != 0);
+    } else if (kind == 7u) {             /* STEP: steps, the one written next, playing, the step playing (255), slices,
+                                          * each step's st[k][0] 64, ROLL 64, the slices' roles 64 */
+        uint32_t n = pat_len(), ns = bb ? (bb->nslices < 64u ? bb->nslices : 64u) : 0u;
+        n = n < 64u ? n : 64u;
+        o[k++] = (uint8_t)n;
+        o[k++] = (uint8_t)(rec_step % pat_len());
+        o[k++] = (uint8_t)(st.playing != 0);
+        o[k++] = (uint8_t)(st.playing ? (uint32_t)st.step % pat_len() : 255u);
+        o[k++] = (uint8_t)ns;
+        for (i = 0; i < 64u; i++) {
+            o[k + i] = i < n ? pat_now()->st[i][0] : 0u;
+            o[k + 64u + i] = i < n ? (uint8_t)sroll_of(set.pattern, i) : 0u;
+            o[k + 128u + i] = i < ns ? bb->roles[i] : 0u;
+        }
+        k += 192u;
+    }
+    return k;
+}
+static uint32_t edx_names(uint32_t tb, uint8_t *o)
+{
+    static const struct { const char *const *t; uint8_t n; } EX_TBL[9] = {
+        {BKF_NAME, BKF_N}, {BKF_LONG, BKF_N}, {OVL_NAME, OVL_N}, {SK_NAME, SK_N}, {PL_FX_NAME, PL_FXN},
+        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, 5u}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
+    uint32_t k = 0u, i, n = tb < 9u ? EX_TBL[tb].n : 0u;
+    o[k++] = 11u;
+    o[k++] = (uint8_t)tb;
+    o[k++] = (uint8_t)n;
+    for (i = 0; i < n && i < 64u; i++)
+        k += ed_str(o + k, EX_TBL[tb].t[i], 16u);
+    return k;
+}
 static int edx_sysex(const uint8_t *u, uint32_t len)
 {
     uint8_t *o = ed_o;
@@ -4773,6 +5224,7 @@ static int edx_sysex(const uint8_t *u, uint32_t len)
     int ok = 1;
     if (len < 2u)
         return 0;
+    ex_t = plat_ms();
     if (u[0] == 2u && len >= 5u)
         ok = edx_page(u, len, o, &n);
     else if (u[0] == 3u)
@@ -4794,6 +5246,29 @@ static int edx_sysex(const uint8_t *u, uint32_t len)
         n = edx_track(set.trk, o);
     } else if (u[0] == 6u)
         n = edx_bank(u[1], o);
+    else if (u[0] == 9u)
+        n = edx_model(o);
+    else if (u[0] == 10u && len >= 6u) {
+        if (u[2])
+            ok = edx_vedit(u[1], u[2], u[3], u[4], (int8_t)u[5]);
+        n = edx_view(u[1], o);
+    } else if (u[0] == 11u)
+        n = edx_names(u[1], o);
+    else if (u[0] == 12u && len >= 4u) { /* INPUT {12, op, a, b}: 1 button a (B_*) down b, 2 key a (0..26) down b, 3
+                                          * encoder a (EN_*) turned b (int8), 0 everything let go -> {12, op} */
+        if (u[1] == 1u && u[2] < 16u)
+            ex_btn = (uint16_t)(u[3] ? ex_btn | 1u << u[2] : ex_btn & ~(1u << u[2]));
+        else if (u[1] == 2u && u[2] < 27u)
+            ex_keys = u[3] ? ex_keys | 1u << u[2] : ex_keys & ~(1u << u[2]);
+        else if (u[1] == 3u && u[2] < 7u)
+            ex_enc[u[2]] = (int8_t)clamp(ex_enc[u[2]] + (int8_t)u[3], -100, 100);
+        else if (u[1] == 0u)
+            ex_keys = ex_btn = 0u;
+        else
+            ok = 0;
+        o[n++] = 12u;
+        o[n++] = u[1];
+    }
     else if (u[0] == 7u && len >= 4u)
         n = edx_rgb(u, o);
     else if (u[0] == 8u && len >= 4u) {
@@ -4935,6 +5410,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
         uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
         uint32_t m = unpack7(p + 4, n - 4u, q);
         if (q[0] == 1u) {
+            ex_t = plat_ms();
             cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
             return 1;
         }
@@ -4948,7 +5424,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
         len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
         ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
                               (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
-                                                          (e[0] == 2u && len >= 6u && e[5]))));
+                                                          (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
         if (cmd <= 10u)
             return ed_sysex(cmd, e, len) || 1;
         if (cmd == 13u)                  /* (the rest: pages, tracks, the patterns, RGB, transport) */
