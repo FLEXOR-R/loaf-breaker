@@ -34,6 +34,12 @@ wait 300
 expect keasy 4
 tap EDIT
 wait 300
+expect keasy 5
+tap EDIT
+wait 300
+expect keasy 6
+tap EDIT
+wait 300
 expect kpage 4
 expect keasy 0
 turn K1 1 60
@@ -59,6 +65,11 @@ expect subdrv -1
 tap EDIT
 wait 300
 expect keasy 1
+wait 1500
+shot nv_dist.png
+tap EDIT
+wait 300
+expect keasy 2
 expect kl_mode 1
 turn K4 1 60
 wait 200
@@ -76,17 +87,22 @@ wait 1500
 shot nv_shape.png
 tap EDIT
 wait 300
-expect keasy 2
+expect keasy 3
+wait 1500
+shot nv_tone.png
+tap EDIT
+wait 300
+expect keasy 4
 wait 1500
 shot nv_sculpt.png
 tap EDIT
 wait 300
-expect keasy 3
+expect keasy 5
 wait 1500
 shot nv_eq.png
 tap EDIT
 wait 300
-expect keasy 4
+expect keasy 6
 wait 1500
 shot nv_mix.png
 turn SELECT 1 80

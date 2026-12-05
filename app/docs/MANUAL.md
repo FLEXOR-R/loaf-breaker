@@ -17,8 +17,9 @@ LOAF BREAKER turns the M-VAVE FM-1 into a hardcore break machine: a breakbeat cu
 built from scratch, drums, effects and drops. You don't need the whole manual to start: these five steps are enough.
 The FM-1 starts in **BEGINNER** mode (SYSTEM › SETUP K3: GLO, then SELECT): the advanced pages stay hidden until you
 want them. In BEGINNER, **HOME** has PERFORM, GENERATOR and **BRK SEQ** as presets alone (K1 or PRESETS: OFF, then
-the built-in break patterns; K2 BRK FLT and K3 DRUM FLT as on PERFORM; K4 PICK); the **KICK** five pages, EDIT going
-round them: KICK (PRESET, DISTO, SUB DRIVE, DRIVE), SHAPE (PITCH DROP, DROP TIME, TAIL, TAIL MODE), **SCULPT** (PRE
+the built-in break patterns; K2 BRK FLT and K3 DRUM FLT as on PERFORM; K4 PICK); the **KICK** seven pages, EDIT going
+round them: KICK (PRESET, DISTO, SUB DRIVE, DRIVE), **DIST** (SCREAM, D+ DRIVE, D+ TYPE, WRECK: more distortion, each
+its own colour), SHAPE (PITCH DROP, DROP TIME, TAIL, TAIL MODE), **TONE** (TUNE, PUNCH, RUMBLE, REV BASS), **SCULPT** (PRE
 LOW, PRE MID, PRE HIGH: the EQ into the distortion, its curve drawn; XSUB: the sub kept apart), **EQ** (the KICK EQ
 after it: LOW, MID, HIGH, LEVEL, its curve drawn) and MIX (the four layers' levels). A white key held leaves the
 knobs to the page; a knob BEGINNER leaves out names itself and says where it is (IN EXPERT: SETUP K3).

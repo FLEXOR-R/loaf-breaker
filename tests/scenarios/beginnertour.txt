@@ -53,11 +53,28 @@ shot bt_kick.png
 tap EDIT
 wait 300
 expect keasy 1
+expect wrtype 0
+turn K1 5 10
+wait 200
+turn K4 1 10
+wait 200
+expect wrtype 1
+expect wramt 50
+shot bt_dist.png
+tap EDIT
+wait 300
+expect keasy 2
 turn K3 3 10
 wait 200
 tap EDIT
 wait 300
-expect keasy 2
+expect keasy 3
+turn K2 3 10
+wait 200
+shot bt_tone.png
+tap EDIT
+wait 300
+expect keasy 4
 turn K2 4 10
 wait 200
 turn K4 2 10
@@ -65,7 +82,7 @@ wait 800
 shot bt_sculpt.png
 tap EDIT
 wait 300
-expect keasy 3
+expect keasy 5
 turn K1 3 10
 wait 200
 turn K4 -2 10
@@ -73,7 +90,7 @@ wait 800
 shot bt_eq.png
 tap EDIT
 wait 300
-expect keasy 4
+expect keasy 6
 shot bt_mix.png
 tap EDIT
 wait 300

@@ -219,7 +219,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
     case TC_EDIT:
         return ui.page == PG_KICK;
     case TC_SHAPE:                       /* (BEGINNER's KICK, its SHAPE page) */
-        return ui.page == PG_KICK && keasy_pg == 1u;
+        return ui.page == PG_KICK && keasy_pg == KEP_SHAPE;
     case TC_TAIL:                        /* (three detents longer; 0.252: then key 1, heard) */
         return set.kick.l[KL_SUB].decay - tut_at.tail >= 0.059f && (tut_heard & 1u || st->playing);
     case TC_STOP:
@@ -299,7 +299,7 @@ static const char *tut_away(uint32_t c, uint16_t *btn)
             *btn = 1u << B_EDIT;
             return "PRESS EDIT: BACK TO THE KICK";
         }
-        if (set.novice && c != TC_PRESETS && c != TC_KEYS4 && keasy_pg != (c == TC_TAIL ? 1u : 0u)) {
+        if (set.novice && c != TC_PRESETS && c != TC_KEYS4 && keasy_pg != (c == TC_TAIL ? KEP_SHAPE : KEP_KICK)) {
             *btn = 1u << B_EDIT;
             return c == TC_TAIL ? "PRESS EDIT: THE SHAPE TAB" : "PRESS EDIT: THE KICK TAB";
         }

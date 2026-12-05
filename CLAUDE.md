@@ -885,6 +885,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the call, `ke_kpage`) EQ (KE_EQL..KE_EQLV: ps_* on KP_EQL.., `ke_ki`) MIX; `ke_fq`: SCULPT and EQ drawn in frequency
   (kpx_picture 0 / 1). Blank knobs: a white key held in BEGINNER leaves the knobs to the page (no blank cards); BREAK's
   PITCH (glo_knob_ok); the drums' lanes any LENGTH; common.c `easy_no(name)`: the knob's name, IN EXPERT: SETUP K3.
+  Seven KICK pages since (5 Dec 2026, FLEXOR: "plus d'options pour le kick dans le mode débutant ... que ça reste
+  relativement facile (drive, etc)"): KICK DIST SHAPE TONE SCULPT EQ MIX (`KEP_*`), DIST K1 SCREAM K2 D+ DRIVE K3 D+ TYPE
+  K4 WRECK (its type; from OFF AMOUNT 50, MIX 100), TONE K1 TUNE K2 PUNCH K3 RUMBLE K4 REV BASS: `KE_SK` the knob
+  function and its knob (selk_value / selk_turn / sk_norm: the EXPERT knob functions' own, their says and OFF's safety;
+  WRECK wr_*); the tabs 33 px. Scenarios beginnertour (bt_dist, bt_tone: wrtype), novice (nv_dist, nv_tone).
   TUTORIAL 18 steps (tutor.c TUT[]: PLAY, slices, ALGORITHM, a black key, HOME twice to BRK SEQ (TC_BSQPG), K1 a preset
   (TC_BSQ), SEQ, two kicks, a snare, EDIT, K1, K2 DISTO, SELECT the SNARE, K1, FX + PRESETS (one step), SEL + ENV, SAVE,
   the end; playing all along: the kick and snare steps heard while playing, no key 1 / key 2; TC_PLAY's way back HOME;

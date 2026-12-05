@@ -7,3 +7,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   step). The ghost now rings on to the next step.
 - MIX › CROSS: the first kick back after KIL is never lowered: it lands with its attack over the snare, whatever BRK
   MIX does; the next ones as set.
+- BEGINNER's KICK has two more pages, seven in all: DIST (SCREAM, D+ DRIVE, D+ TYPE, WRECK) after KICK, and TONE (TUNE,
+  PUNCH, RUMBLE, REV BASS) after SHAPE. EDIT goes round them.
