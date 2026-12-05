@@ -1094,6 +1094,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - Release notes (24 Nov 2026, FLEXOR: "mettre à jour aussi le github"; this session can't edit releases): docs/NEXT.md
   lists, for the players, what the next firmware release adds (not the site's changes: they go up on their own); loaf.yml puts it at the top of the release's notes (its
   comment stripped). Add a line there with each change worth telling; empty it (the comment kept) after a release.
+- To check on the FM-1 together (5 Dec 2026, FLEXOR: "met de côté pour les choses à vérifier sur la machine et d'ici
+  pas longtemps on s'occupe de faire le test ensemble"): a session with FLEXOR at his FM-1, not before he says so. The
+  list: MB DRIVE and HARMONICS' CPU (SYSTEM › MIDI K3 METER: CPU with several on, the drums' labs, two cores); the MIDI
+  clock in over USB (issue #6: SYNC +n MS on SYSTEM › MIDI's CLOCK IN card, steady over minutes) and CLOCK IN X2 and /2
+  (issue #7); then the players' replies on those two issues (drafted for FLEXOR to approve before posting).
 - Testing (27 Nov 2026, FLEXOR: "la machine est testée quotidiennement et pendant les sessions de clauding"): FLEXOR
   plays every TEST on his FM-1 daily and during the sessions; no separate stabilisation phase or hand testing to
   propose, the CI's scenarios and engine tests besides.
