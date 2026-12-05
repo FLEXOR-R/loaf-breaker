@@ -1536,7 +1536,9 @@ snare takes its place, and its tail comes back whole (the picture: the kick, the
 colour, the kick's level as a white line). AMOUNT is how much (100 %: the snare alone at the hit), LENGTH how long, RETURN
 how fast the kick comes back. Only the kicks that land with that kind of slice (within about 12 ms: a NUDGE still
 counts) change; the others, and the break itself, are as they were. A snare made OFF by BRK MIX, the break's fader at 0,
-KILL BREAK and the GAP before a drop leave the kick whole. Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms.
+KILL BREAK and the GAP before a drop leave the kick whole, and so does the first kick back after **KIL** (the kicks
+cut, then let back in: that first hit lands with its attack over the snare, the next ones as set). Start around AMOUNT
+70 %, LENGTH 30 ms, RETURN 20 ms.
 
 FX is how much of the chain you hear (the drums routed around it stay dry). Bring BREAK down to drop the break and
 let the drums run alone, then up again for the drop. HOME keeps the gate (K1), the drums' filter (K3) and the SUB's

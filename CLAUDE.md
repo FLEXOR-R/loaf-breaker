@@ -866,6 +866,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   slice (this block's or the last one's, `xb_sn`) lowers the kick buffer 1 - AMOUNT (1 ms in), held LENGTH, back over
   RETURN (smoothstep), the rest untouched (OFF: no work); not when the role is silent (bmx_gain < 0.06), the break's
   fader at 0, KILL BREAK or the GAP. A snare starting in the next block after a kick (a NUDGE earlier) is missed.
+  The first kick back after KIL never lowered (5 Dec 2026, FLEXOR: "à la première activation et au premier kick, le kick
+  passe avant le snare et même l'attaque"): the render's `xb_first` (set while kil_k, cleared by the next kick, CROSS
+  OFF clears it), `xb_skips`; probe xbskip; scenario xbreed (KIL held and let go twice, ANY HIT).
   Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
   set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
   scenario xbreed.

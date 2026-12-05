@@ -3932,6 +3932,7 @@ static float meter(const float *x, uint32_t n, float last)
 }
 
 static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks CROSS lowered: the probe xbhits) */
+static volatile uint32_t xb_skips;       /* (the first kick after KIL, left whole: the probe xbskip) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
@@ -4398,14 +4399,24 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     if (take && g > 0.06f)
                         sn[ns++] = xb_sn = (int32_t)ho[a];
                 }
+                static uint8_t xb_first;  /* (5 Dec 2026, FLEXOR: "si je joue avec le kill kick ... à la première
+                                          * activation et au premier kick, le kick passe avant le snare et même
+                                          * l'attaque": the kicks back from KIL, their first hit never lowered) */
+                if (kil_k)
+                    xb_first = 1u;
                 if (!amt)
-                    xb_t = -1;
+                    xb_t = -1, xb_first = 0u;
                 for (i = 0; i < m && (amt || xb_t >= 0); i++) {
                     while (h < nk && ka[h] <= i) {   /* (a kick: lowered when a snare is near, else as it is) */
                         int32_t q, near = 0;
                         for (q = 0; q < ns; q++)
                             near |= sn[q] - (int32_t)ka[h] <= XB_NEAR && (int32_t)ka[h] - sn[q] <= XB_NEAR;
                         xb_t = near && amt ? 0 : -1;
+                        if (xb_first && !kil_k) {   /* (the first kick after KIL: whole, its attack over the snare) */
+                            xb_skips += xb_t == 0;
+                            xb_t = -1;
+                            xb_first = 0u;
+                        }
                         xb_hits += xb_t == 0;
                         xb_a = (float)amt * 0.05f;
                         h++;

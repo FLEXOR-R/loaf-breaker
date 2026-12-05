@@ -98,6 +98,21 @@ turn SELECT 1 10
 wait 4000
 expect xbhits 23
 shot cross_brkmix.png
+# (FLEXOR: "si je joue avec le kill kick ... à la première activation et au premier kick, le kick passe avant le snare
+# et même l'attaque"): KIL held, then let go: the first kick back is never lowered, the next ones as before
+turn K4 -1 10
+wait 2000
+expect xbskip 0
+key b10 down
+wait 1500
+key b10 up
+wait 3000
+expect xbskip 1
+key b10 down
+wait 1500
+key b10 up
+wait 3000
+expect xbskip 2
 tap PLAY
 wait 300
 turn K1 -30 10

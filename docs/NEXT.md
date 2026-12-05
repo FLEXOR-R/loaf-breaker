@@ -5,3 +5,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   did on its own). DUCKS (BREAK / PERC / BOTH) stays on ROUTING K3.
 - Fixed: BRK SEQ's VARY left short silences in the break (its snare ghost was cut short, then nothing until the next
   step). The ghost now rings on to the next step.
+- MIX › CROSS: the first kick back after KIL is never lowered: it lands with its attack over the snare, whatever BRK
+  MIX does; the next ones as set.
