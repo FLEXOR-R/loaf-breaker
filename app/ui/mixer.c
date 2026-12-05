@@ -25,8 +25,12 @@ static void mix_value(uint32_t h, int i, char *t)
             text_cat(t, KSW_NAME[ksw_mode()]);
         return;
     }
-    if (h == 3u) {                       /* LOAF BREAKER: DYNAMICS: COMP's attack, release; DUCK's release, what it ducks */
-        selk_value(i < 2 ? 2u : 0u, i == 0 ? 2 : i == 1 ? 3 : i == 2 ? 2 : 3, t);
+    if (h == 3u) {                       /* LOAF BREAKER: DYNAMICS: COMP's attack, release; DUCK's release, D SPARE */
+        if (i == 3) {
+            text_cat(t, DSP_NAME[dspare()]);
+            return;
+        }
+        selk_value(i < 2 ? 2u : 0u, i == 0 ? 2 : i == 1 ? 3 : 2, t);
         return;
     }
     if (h == 2u) {                       /* LOAF BREAKER: MASTER: COMP, its RATIO, DUCK, MAX OUT */
@@ -98,7 +102,7 @@ static void mix_picture(int32_t top)
 #endif
     static const char *const NAME[7][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
                                            {"COMP", "RATIO", "DUCK", "MAX OUT"},
-                                           {"C ATTACK", "C RELEASE", "D RELEASE", "DUCKS"},
+                                           {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
                                            {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"},
                                            {"KICK", "SNARE", "HAT", "ACTIVE"},
                                            {"AMOUNT", "LENGTH", "RETURN", "ON"}};

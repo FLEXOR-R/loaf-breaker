@@ -213,9 +213,10 @@ void brk_slicefx_defaults(brk_slicefx_t *f);   /* off, level 100 */
 void brk_slicefx(uint32_t slice, const brk_slicefx_t *f);   /* main loop; the slice's next hit follows it */
 /* the render, before brk_render: where it writes the slices' throws (ECHO, VERB) for the effects; 0: none */
 void brk_sends(float *echo, float *verb);
-void brk_duck_part(float *p);            /* (5 Dec 2026, FLEXOR: the DUCK spares a role BREAK MIX raises) the render's
-                                          * block: the slices' share kept out of the DUCK (their role's dB / 12, 0 .. 1)
-                                          * summed as out is, or 0: none (all 0 when no role is above 0 dB) */
+void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, FLEXOR: what the DUCK spares, MIX › DYNAMICS K4)
+                                          * the render's block: the slices' share kept out of the DUCK summed as out is,
+                                          * or 0 / mode 0: none. mode 1 SNARE, 2 HAT, 3 SN + HAT (those slices whole), 4
+                                          * RAISED (a role BREAK MIX raises: its dB / 12, 0 .. 1) */
 void brk_pad(int pad, int down);
 void brk_gen(const brk_gen_t *g);
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break):

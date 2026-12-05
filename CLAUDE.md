@@ -842,6 +842,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   fourth sum `pa`, `brk_duck_part(p)` the render's `duck_pt[APP_BLOCK]` (set while DUCK is on and takes the break), the
   BREAK fader's and KILL BREAK's gains on it as on mono; the DUCK then mono * g + depth * de * duck_pt (all 0 at 0 dB:
   bit for bit as before). Engine test test_duck_part (none, +12 all, +6 half, a kick slice none). SRAM free 5,740 B.
+  A choice since (5 Dec 2026, FLEXOR: "que le snare soit affecté ou non par le duck par un paramètre ... par une
+  sélection plutôt que d'office"): MIX › DYNAMICS K4 D SPARE (DUCKS there before; ROUTING's K3 and the knob function
+  DUCK's K4 still DUCKS): OFF (the start: nothing spared), SNARE, HAT, SN+HAT (those slices whole, the role as BREAK MIX
+  takes it, a snare's first), RAISED (the dB share above); set2.ptest[5] app.c `DS_TAG` 0xD0 | it, `dspare`, `DSP_NAME`,
+  brk_duck_part(p, mode) (dsp brk.c `ds_mode`; RAISED with `kk`, the others not); RESET MIX OFF. Probe dspare; scenario
+  duckpick; engine test (OFF, SNARE at 0 dB whole, SN+HAT a kick slice none).
   ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
   steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
   `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding

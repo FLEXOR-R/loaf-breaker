@@ -200,6 +200,7 @@ static void reset_do(uint32_t w)
         set.swing = 50u;
         set.drums_chain = 0u;            /* (0.9.2: AROUND, FLEXOR) */
         set.comp = set.duck = set.duck_what = set.max_out = 0u;
+        set2.ptest[5] = 0u;              /* (D SPARE OFF) */
         set.comp_ratio = 3u;
         set.comp_att = 59u;
         set.comp_rel = 55u;

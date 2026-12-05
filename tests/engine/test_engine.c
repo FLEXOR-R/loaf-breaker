@@ -853,7 +853,7 @@ static void test_break_mix(void)
               e, c, f, a);
     }
 }
-static float duck_run(float snare, uint32_t only, float *peak, float *diff, float *pk)   /* (5 Dec 2026) */
+static float duck_run(float snare, uint32_t only, uint32_t mode, float *peak, float *diff, float *pk)   /* (5 Dec 2026) */
 {
     static float part[BLOCK];
     uint32_t i;
@@ -868,7 +868,7 @@ static float duck_run(float snare, uint32_t only, float *peak, float *diff, floa
         t.on = 1u;
         brk_step_set(i, &t);
     }
-    brk_duck_part(part);
+    brk_duck_part(part, mode);
     brk_play(1);
     *peak = *diff = *pk = 0.0f;
     for (i = 0; i < 400u; i++) {
@@ -884,7 +884,7 @@ static float duck_run(float snare, uint32_t only, float *peak, float *diff, floa
             if ((d < 0.0f ? -d : d) > *diff) *diff = d < 0.0f ? -d : d;
         }
     }
-    brk_duck_part(0);
+    brk_duck_part(0, 0u);
     return *peak;
 }
 static void test_duck_part(void)
@@ -901,14 +901,20 @@ static void test_duck_part(void)
     }
     if (sn == 99u || kk == 99u)
         return;
-    duck_run(1.0f, sn, &peak, &diff, &pk);
-    CHECK(peak > 0.005f && pk == 0.0f, "DUCK spares BREAK MIX's raised roles: none raised, nothing spared (%.5f)", pk);
-    duck_run(4.0f, sn, &peak, &diff, &pk);
+    duck_run(1.0f, sn, 4u, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && pk == 0.0f, "DUCK SPARE RAISED: none raised, nothing spared (%.5f)", pk);
+    duck_run(4.0f, sn, 4u, &peak, &diff, &pk);
     CHECK(peak > 0.005f && diff < peak * 1e-4f, "DUCK: a snare +12 dB, all of it spared (peak %.5f, apart %.6f)", peak, diff);
-    duck_run(2.0f, sn, &peak, &diff, &pk);
+    duck_run(2.0f, sn, 4u, &peak, &diff, &pk);
     CHECK(pk > peak * 0.45f && pk < peak * 0.55f, "DUCK: a snare +6 dB, half of it spared (%.5f of %.5f)", pk, peak);
-    duck_run(4.0f, kk, &peak, &diff, &pk);
+    duck_run(4.0f, kk, 4u, &peak, &diff, &pk);
     CHECK(peak > 0.005f && pk == 0.0f, "DUCK: a kick slice, its role at 0 dB, nothing spared (%.5f)", pk);
+    duck_run(4.0f, sn, 0u, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && pk == 0.0f, "DUCK SPARE NONE: a snare +12 dB ducked all the same (%.5f)", pk);
+    duck_run(1.0f, sn, 1u, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && diff < peak * 1e-4f, "DUCK SPARE SNARE: a snare at 0 dB spared whole (apart %.6f)", diff);
+    duck_run(1.0f, kk, 3u, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && pk == 0.0f, "DUCK SPARE SN + HAT: a kick slice never spared (%.5f)", pk);
 }
 static void test_chaos(void)
 {

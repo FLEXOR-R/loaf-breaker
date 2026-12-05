@@ -691,6 +691,12 @@ static uint32_t xb_amt(void) { return set2.ptest[0] == XB_TAG && set2.ptest[1] <
 static uint32_t xb_len(void) { return set2.ptest[0] == XB_TAG && set2.ptest[2] < XB_N ? set2.ptest[2] : 6u; }
 static uint32_t xb_ret(void) { return set2.ptest[0] == XB_TAG && set2.ptest[3] < XB_N ? set2.ptest[3] : 4u; }
 static uint32_t xb_on(void) { return set2.ptest[0] == XB_TAG && set2.ptest[4] < XB_ONS ? set2.ptest[4] : 0u; }
+#define DS_TAG 0xD0u                     /* (5 Dec 2026, FLEXOR: "que le snare soit affecté ou non par le duck par un
+                                          * paramètre ... par une sélection plutôt que d'office"): MIX › DYNAMICS K4 D SPARE,
+                                          * what the DUCK leaves out of the break: set2.ptest[5] DS_TAG | it; untagged OFF */
+#define DS_N 5u
+static const char *const DSP_NAME[DS_N] = {"OFF", "SNARE", "HAT", "SN+HAT", "RAISED"};
+static uint32_t dspare(void) { return (set2.ptest[5] & 0xF0u) == DS_TAG && (set2.ptest[5] & 15u) < DS_N ? set2.ptest[5] & 15u : 0u; }
 static void set2_defaults(void)
 {
     uint8_t t0 = set2.ltok[0], t1 = set2.ltok[1];   /* (the mark kept: RESET ALL is still LOAF BREAKER's) */
@@ -4000,7 +4006,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
             brk_role_onkick(bmx_act() == 4u, km[0], km[1]);
         }
-        brk_duck_part(set.duck && set.duck_what != 2u ? duck_pt : 0);   /* (5 Dec 2026: what the DUCK spares) */
+        brk_duck_part(set.duck && set.duck_what != 2u ? duck_pt : 0, dspare());   /* (5 Dec 2026: what the DUCK
+                                          * spares, D SPARE) */
         brk_render(mono, m);
         brk_status(&st);
         {                                /* the MIXER's BREAK fader (eased: no zipper), on the break and its throws */

@@ -1201,7 +1201,13 @@ static float rg_sl[BRK_MAX_SLICES];      /* (each slice's this block, by its rol
 static float rg_pr[BRK_MAX_SLICES];      /* (5 Dec 2026, FLEXOR: the DUCK spares a role BREAK MIX raises: each slice's
                                           * share kept out of it, its role's dB / 12, 0 .. 1: +6 dB half, +12 none) */
 static float *duck_part;                 /* (the render's: the slices' sum times their share, or 0: none asked) */
-void brk_duck_part(float *p) { duck_part = p; }
+static uint32_t ds_mode;                 /* (5 Dec 2026, FLEXOR: "par une sélection plutôt que d'office": 1 SNARE, 2 HAT,
+                                          * 3 SN + HAT spared whole, 4 RAISED: a role BREAK MIX raises, by its dB) */
+void brk_duck_part(float *p, uint32_t mode)
+{
+    duck_part = mode && mode <= 4u ? p : 0;
+    ds_mode = duck_part ? mode : 0u;
+}
 void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi)
 {
     rg_km[0] = on ? lo : 0xFFFFFFFFu;
@@ -1224,8 +1230,12 @@ static void role_gains(const brk_break_t *b)   /* (once a block) */
         uint32_t r = j < b->nslices ? b->roles[j] : 0u;
         rg_sl[j] = r >> BRK_ROLE_SNARE & 1u ? rg_s[1] : r >> BRK_ROLE_KICK & 1u ? rg_s[0] :
                    r >> BRK_ROLE_HAT & 1u ? rg_s[2] : 1.0f;
-        rg_pr[j] = duck_part && rg_sl[j] > 1.0001f ? brk_clampf(brk_log2f_c(rg_sl[j]) * (6.0206f / 12.0f), 0.0f, 1.0f)
-                                                   : 0.0f;
+        if (ds_mode == 4u)
+            rg_pr[j] = rg_sl[j] > 1.0001f ? brk_clampf(brk_log2f_c(rg_sl[j]) * (6.0206f / 12.0f), 0.0f, 1.0f) : 0.0f;
+        else {                           /* (the role as BREAK MIX takes it: a snare's first, then a kick's, a hat's) */
+            uint32_t sn = r >> BRK_ROLE_SNARE & 1u, ht = !sn && !(r >> BRK_ROLE_KICK & 1u) && (r >> BRK_ROLE_HAT & 1u);
+            rg_pr[j] = ((ds_mode & 1u) && sn) || ((ds_mode & 2u) && ht) ? 1.0f : 0.0f;
+        }
     }
 }
 static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, float *acc, float *ea, float *va,
@@ -1262,7 +1272,7 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
                                           * and a key's DECAY) */
     o->env *= o->env_k;
     *acc += x;
-    if (o->kk && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
+    if (ds_mode && (o->kk || ds_mode < 4u) && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
         *pa += x * rg_pr[o->slice];      /* (its share spared by the DUCK) */
     *ea += x * o->echo;
     *va += x * o->verb;

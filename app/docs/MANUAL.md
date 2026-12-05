@@ -1514,9 +1514,9 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | LEVELS | BREAK: the break's level (its throws into the delay and the reverb too) | KICK: the kick's level (the KICK page's VOLUME) | PERC: the snare, the hat and the clap together | SPEAKER: ON; USB OFF (the speaker silent while a computer is connected over USB: record on the computer without the FM-1's speaker playing too); OFF (always silent). The headphones always play, and the USB recording keeps its level (MASTER) |
-| ROUTING | FX: the master FX chain against the dry sound | DRUMS: through the FX chain or around it | DUCKS: what MASTER's DUCK pushes down at each kick: BREAK (the break and its echoes), PERC (the snare, hats and clap alone: the kick in front of the snare, the break untouched), BOTH. The same as DYNAMICS' K4 | ROLL: what R8 · R16 · R32 roll: BREAK, KICK (the kick hit at the roll's rate instead of its pattern; the break plays on) or BOTH |
+| ROUTING | FX: the master FX chain against the dry sound | DRUMS: through the FX chain or around it | DUCKS: what MASTER's DUCK pushes down at each kick: BREAK (the break and its echoes), PERC (the snare, hats and clap alone: the kick in front of the snare, the break untouched), BOTH. The same as the knob function DUCK's K4 | ROLL: what R8 · R16 · R32 roll: BREAK, KICK (the kick hit at the roll's rate instead of its pattern; the break plays on) or BOTH |
 | MASTER | COMP (its reduction metered) | RATIO (COMP's) | DUCK | MAX OUT |
-| DYNAMICS | COMP's ATTACK | COMP's RELEASE | DUCK's RELEASE | DUCKS: BREAK, PERC or BOTH |
+| DYNAMICS | COMP's ATTACK | COMP's RELEASE | DUCK's RELEASE | D SPARE: what DUCK leaves out of the break: OFF (all of it ducked, the start), SNARE, HAT, SN+HAT (those slices never ducked, by the Slice Map), RAISED (a role MIX › BRK MIX raises, in step: +6 dB half, +12 dB none) |
 | BRK MIX | KICK: the break's kick slices louder or quieter | SNARE: its snare slices | HAT: its hat slices | ACTIVE: when it is heard: OFF (to start), WITH KICK (only while the kicks play: KIL holding them out, every slice at its own level, your mix back with the kicks), NO KICK (the other way round), ALWAYS, ON KICK (only the slices that fall on a step where the pattern plays a kick: a snare on a kick louder, the others as they are; X2 and X4 count) |
 | CROSS | AMOUNT: how much of the kick's attack goes under a snare of the break: OFF (to start), 5-100 % (100 %: the attack gone) | LENGTH: how long the attack stays lowered, 2 ms to 200 ms | RETURN: how long the kick takes to come back, 2 ms to 200 ms (a smooth curve) | ON: SNARE (a snare slice), SN+GHOST (a ghost note too), ANY HIT (any slice the break plays with the kick), BRK MIX (only the snares BRK MIX raises: while it is heard, its SNARE above 0 dB; with ACTIVE ON KICK, the snares on the kick's steps) |
 | FILTERS | BREAK FLT: the kind of HOME's break filter: CLASSIC (as it always was), SMOOTH (a DJ mixer's: flatter, the first part of the turn moves it little), SOFT (a gentle 6 dB), RESO (with a peak) | DRUM FLT: the same four for the drums' filter (SEL + SELECT, HOME's K3) | RESO: a resonance added to both filters, 0 % each kind as it is, up to 100 % a sharp peak (SOFT has none) | KICK SWITCH: what KIL does to the drums' filter when the kicks come back (§4): SMART, FLT OFF, FLT KEEP |
@@ -1525,8 +1525,9 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 H on HOME's slices: a slice with a snare counts as a snare), gliding in about 80 ms. KICK, SNARE and HAT are 0 dB in the
 middle, down to OFF at the bottom (about 1.4 dB a detent below 0 dB, 0.7 above), up to +12 dB at the top; come back to
 0 dB and the fader stops there while you keep turning the same way, as HOME's filters stop at OFF: rest the knob half a
-second, or turn the other way, to go on. With MASTER's DUCK on, a role you raise is spared by it in step: +6 dB, half the
-DUCK; +12 dB, none of it (a snare pushed up stays over the kick while the rest of the break ducks). The black key **BMX** switches it OFF and back to its ACTIVE before; held, its
+second, or turn the other way, to go on. With MASTER's DUCK on and DYNAMICS' D SPARE on RAISED, a role you raise is spared by it in
+step: +6 dB, half the DUCK; +12 dB, none of it (a snare pushed up stays over the kick while the rest of the break
+ducks). The black key **BMX** switches it OFF and back to its ACTIVE before; held, its
 K1-K4 are this page's four from any page. Nothing else of the break changes, and the drums (SN HH CP) are not in it.
 (0.9.123 had it as an effect of the FX chain: a saved one comes here, its slot left EMPTY.)
 
