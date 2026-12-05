@@ -1,36 +1,37 @@
-# LOAF BREAKER (5 Dec 2026, FLEXOR: "rajoute un FX ... si je l'allume, ça va me permettre de mixer le break ... le kick,
-# soit le snare, soit le hi-hat plus fort ou moins fort ... un fader qui commence à 0 ... un link to ... quand je kill le
-# kick, tout est au même niveau et quand je rallume le kick, le snare est plus fort"): BREAK MIX, an effect of the FX
-# chain: K1 KICK, K2 SNARE, K3 HAT (0 dB in the middle, OFF at the bottom, +12 dB at the top), K4 ACTIVE; the break's
-# slices by their role. KIL held, K4 LINK TO FX1: the kicks out, BREAK MIX bypassed with them, every role as it is.
+# LOAF BREAKER (5 Dec 2026, FLEXOR: "rajoute un FX ... mixer le break ... le kick, soit le snare, soit le hi-hat plus
+# fort ou moins fort ... un fader qui commence à 0"; then "break mix tu peux mettre dans LFO (un onglet brk mix avec
+# exactement le même truc) ... une touche noire pour régler le FX break mix ... rajoute une option OFF parmi les options
+# de k4 ... tu peux enlever le break mix des FX"): MIX › BRK MIX, K1 KICK, K2 SNARE, K3 HAT (0 dB in the middle, OFF at
+# the bottom, +12 dB at the top), K4 ACTIVE OFF / WITH KICK / NO KICK / ALWAYS; the break's slices by their role. The
+# BMX key: a press OFF or back, held its four.
 #   app/build/host/loaf-breaker_host tests/scenarios/breakmix.txt app/build/scenarios
 wait 4200
-tap FX
+tap LFO
 wait 300
-expect fxtype 2
-turn PRESET 12 10
+turn SELECT 5 10
 wait 300
-expect fxtype 16
+expect mpage 5
 expect bmkick 100
-expect bmsnare 100
-shot breakmix.png
 turn K2 10 10
 wait 200
-expect bmsnare 174
+expect bmsnare 100
+turn K4 1 10
+wait 200
+expect bmsnare 229
 turn K1 -25 10
 wait 200
 expect bmkick 0
 turn K1 13 10
 wait 200
-expect bmkick 27
+expect bmkick 54
 turn K3 -5 10
 wait 200
-expect bmhat 58
-shot breakmix_set.png
+expect bmhat 44
+shot breakmix.png
 tap PLAY
 wait 600
-# K4 ACTIVE (FLEXOR: "qu'il soit actif que quand il y a un kick"): WITH KICK (to start): KIL holding the kicks out, every
-# role as it is; NO KICK the other way round; ALWAYS whatever KIL does
+# K4 ACTIVE (FLEXOR: "qu'il soit actif que quand il y a un kick"): WITH KICK (the first on): KIL holding the kicks out,
+# every role as it is; NO KICK the other way round; ALWAYS whatever KIL does
 key b10 down
 wait 50
 turn K1 -1 10
@@ -41,34 +42,82 @@ expect bmkick 100
 key b10 up
 wait 200
 expect kickhold 0
-expect bmsnare 174
+expect bmsnare 229
 turn K4 1 10
 wait 200
 expect bmsnare 100
 key b10 down
 wait 200
-expect bmsnare 174
+expect bmsnare 229
 key b10 up
 wait 200
 expect bmsnare 100
-turn K4 -2 10
+turn K4 1 10
 wait 200
-expect bmsnare 174
+expect bmsnare 229
 shot breakmix_active.png
 key b10 down
 wait 200
-expect bmsnare 174
-# ... and KIL's LINK TO on its slot: bypassed while KIL holds the kicks out, whatever ACTIVE says
-turn K4 1 10
-wait 100
-expect killink 1
-expect kilfx 1
-expect bmsnare 100
-expect bmkick 100
+expect bmsnare 229
 key b10 up
 wait 200
-expect kickhold 0
-expect bmsnare 174
-expect bmkick 27
 tap PLAY
 wait 300
+# the BMX key (ARP › BLACK K3, the DRUMS row's last): a press OFF, the next back to ALWAYS; held, K1-K4 its four
+layout_0961
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 47 120
+wait 200
+expect bk_fn 48
+tap HOME
+wait 300
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect bmsnare 100
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect bmsnare 229
+key b0 down
+wait 200
+turn K2 -10 10
+wait 200
+expect bmsnare 100
+turn K4 -3 10
+wait 200
+shot breakmix_key.png
+key b0 up
+wait 100
+expect bmsnare 100
+# (FLEXOR: "le même principe que les filtres ... par rapport au cran de sûreté"): back at 0 dB a fader holds there while
+# turned on the same way, until the knob rests half a second; the other way at once
+tap LFO
+wait 300
+turn SELECT 5 10
+wait 300
+expect mpage 5
+turn K4 3 10
+wait 100
+turn K2 4 60
+wait 200
+expect bmsnare 139
+turn K2 -8 60
+wait 100
+expect bmsnare 100
+turn K2 -1 60
+wait 100
+expect bmsnare 100
+turn K2 1 60
+wait 100
+expect bmsnare 109
+turn K2 -1 60
+wait 700
+turn K2 -1 60
+wait 100
+expect bmsnare 85

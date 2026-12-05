@@ -7,6 +7,10 @@ static void selk_value(uint32_t f, int i, char *t);
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
+    if (h == 5u) {                       /* (5 Dec 2026, FLEXOR) BRK MIX: KICK, SNARE, HAT, ACTIVE */
+        bmx_value(i, t);
+        return;
+    }
     if (h == 4u) {                       /* LOAF BREAKER (0.9.97, FLEXOR): FILTERS: BREAK FLT, DRUM FLT, RESO, KICK SWITCH */
         if (i == 0 || i == 1)
             text_cat(t, DFT_NAME[i ? dft_kind() : set2.bft % BRK_DFTS]);
@@ -88,18 +92,39 @@ static void mix_picture(int32_t top)
 #else
 #define MX_K4 "SPEAKER"                  /* (0.9.98) */
 #endif
-    static const char *const NAME[5][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
+    static const char *const NAME[6][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
                                            {"COMP", "RATIO", "DUCK", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "D RELEASE", "DUCKS"},
-                                           {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};
+                                           {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"},
+                                           {"KICK", "SNARE", "HAT", "ACTIVE"}};
     uint32_t c;
     cv_oy = -top;                        /* (this strip's rows of the picture) */
     for (c = 0; c < 4u; c++) {
         int32_t x = (int32_t)c * 60;
         if (c)
             cv_rect(x, 4, 1, 96, C_LINE);
-        if (NAME[ui.mpage % 5u][c][0])
-            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 5u][c], C_GRAY);
+        if (NAME[ui.mpage % 6u][c][0])
+            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 6u][c], C_GRAY);
+    }
+    if (ui.mpage == 5u) {                /* BRK MIX (5 Dec 2026): each role's level from 0 dB (the middle), in its drum's
+                                          * colour while heard; ACTIVE's four, the one taken lit */
+        uint32_t j, on = (uint32_t)bmx_heard();
+        for (c = 0; c < 3u; c++) {
+            int32_t x = (int32_t)c * 60 + 20, m = MX_Y + MX_H / 2, v = (int32_t)bmx_lv(c);
+            int32_t y = MX_Y + MX_H - v * MX_H / 100;
+            cv_rect(x, MX_Y, 20, MX_H, C_BLOCK);
+            cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
+            cv_rect(x - 2, m, 24, 1, C_WHITE);
+            if (!v)
+                cv_text(x + 1, MX_Y + MX_H - 10, &FONT_XS, "OFF", C_GRAY);
+        }
+        for (j = 0; j < 4u; j++) {
+            int sel = bmx_act() == j;
+            cv_rect(186, 16 + (int32_t)j * 21, 50, 18, sel ? C_BLOCK_HI : C_BLOCK);
+            cv_text(189, 20 + (int32_t)j * 21, text_w(&FONT_XS, BMX_ACT_NAME[j]) <= 44 ? &FONT_XS : &FONT_T,
+                    BMX_ACT_NAME[j], sel ? C_BLACK : C_GRAY);
+        }
+        return;
     }
     if (ui.mpage == 4u) {                /* FILTERS (0.9.97): each kind a box, the one taken lit; RESO a fader */
         uint32_t j;

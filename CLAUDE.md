@@ -780,16 +780,23 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   (each held one restarts the wait); after a pause, NORMAL. Every way it turns (REC + SELECT, BTM held, DISPLAY's K4);
   off_hold (the VST's lb_options) skips it. Scenario breaktime.
 - BREAK MIX (5 Dec 2026, FLEXOR: "rajoute un FX ... mixer le break ... le kick, le snare, le hi-hat plus fort ou moins
-  fort ... un fader qui commence à 0 ... un link to ... quand je kill le kick, tout est au même niveau et quand je
-  rallume le kick, le snare est plus fort"): an effect of the chain, brk_fx.h `FXT_BMIX` 16 (past BRK_NFXT 14 and the
-  UI's MAGIC 14 / 15, so no table, memory or saved layout moved; the chain reads it as EMPTY: nothing in its audio),
-  after CLIP in fx_type_turn's list (not a kick's slot, not BEGINNER); fx.c `fxt_nm`, `bmix_tenths`, KICK SNARE HAT,
-  p 0.5 0 dB, 0 OFF, below -24 dB .. above +12 dB, one page (fx_npages), its K S H bars in draw_xview; K4 ACTIVE (the
-  slot's mix, 0.5 a detent: ALWAYS, WITH KICK (0.5, the start), NO KICK; FLEXOR: "qu'il soit actif que quand il y a un
-  kick", MIX not needed), app.c `bmix_kq` (KIL holding the kicks out; main.c kil_link_poll applies the chain again when
-  it changes). app.c fx_apply: the first BREAK MIX on (after KIL's LINK TO bypass) and ACTIVE to dsp brk.c `brk_role_gain` (each slice by its Slice
-  Map role, a snare's first, then a kick's, then a hat's; `role_gains` once a block, ~80 ms glide; 1, 1, 1 bit for
-  bit; brk_init resets it). Probes fxtype bmkick bmsnare bmhat; scenario breakmix; engine test test_break_mix.
+  fort ... un fader qui commence à 0"; then, the same day, "break mix tu peux mettre dans LFO (un onglet brk mix avec
+  exactement le même truc) ... une touche noire pour régler le FX break mix ... rajoute une option OFF parmi les options
+  de k4 ... tu peux enlever le break mix des FX"; "le même principe que les filtres ... par rapport au cran de sûreté ...
+  1,5x plus vite"): MIX's sixth tab BRK MIX (ui.mpage 5, EXPERT; mixer.c its faders from 0 dB in DR_COL and ACTIVE's
+  four) and the black key `BKF_BMX`, last in BKF_* (BKF_N 49; the grid's DRUMS row after KCP; the K3 left-of-R8
+  scenarios one more): a press OFF / back to its ACTIVE before (`bmx_last`), held K1-K4 its four (bk_more), lit while
+  on. K1 KICK, K2 SNARE, K3 HAT 0..100 (50 0 dB, 0 OFF, below 0 dB x 0.48, above x 0.24: -24 .. +12 dB; 3 a detent),
+  back at 0 dB held there while turned the same way until the knob rests 500 ms (HOME's filters' flt_turn; `BMX_LK`,
+  `BMX_LT`); K4 ACTIVE OFF (the start) / WITH KICK / NO KICK / ALWAYS (`bmx_heard`: KIL holding the kicks, app.c
+  `bmix_kq`; main.c kil_link_poll applies the chain again when it changes). Stored in set2.ptest's unread bytes (30 Nov
+  TEST's; no room in SRAM for set2 to grow by 4: the merged globals' padding took 32): [8..10] the hold (RAM in effect),
+  [11] bmx_last, [12] BMX_TAG 0xB7, [13..16] `bmx_b` (1 + level, ACTIVE); untagged all 0 (`bmx_tag`, set2_defaults and
+  load). fx.c `bmx_value` / `bmx_turn` / `bmx_norm`, `BMX_KNOB`, `BMX_ACT_NAME`. app.c fx_apply hands `bmx_gain(j)` to dsp
+  brk.c `brk_role_gain` (each slice by its Slice Map role, a snare's first, then a kick's, then a hat's; `role_gains`
+  once a block, ~80 ms glide; 1, 1, 1 bit for bit). 0.9.123 had it as an effect of the chain (brk_fx.h `FXT_BMIX` 16,
+  kept for this): app.c `bmx_from_fx` at power-on moves a saved one here (when ACTIVE is still OFF), its slot EMPTY.
+  Probes mpage bmkick bmsnare bmhat (the gains as heard, x 100); scenario breakmix; engine test test_break_mix.
 - The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
   vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
   words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,

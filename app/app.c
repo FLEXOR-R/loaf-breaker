@@ -249,7 +249,7 @@ static settings_t set;
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
-       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_N };   /* (4 Dec 2026,
+       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_N };   /* (4 Dec 2026,
                                           * FLEXOR: "des touches noires pour les harmoniques ... le scream et le screech ...
                                           * le disto plus ... pour sculpter le kick en live en rajoutant des layers,
                                           * d'effets": switches of the kick playing, its settings kept, each kick its own
@@ -533,7 +533,10 @@ typedef struct {
                                           * EVERY 0..6, [3] BC_TAG | bit 0 the SCHEME switched off (the SCH key) */
     uint8_t cpu1;                        /* (30 Nov 2026) SYSTEM › SETUP PRESETS 2ND CORE: 0 ON (the start), 1 OFF; read at
                                           * power-on only */
-    uint8_t ptest[17];                   /* (30 Nov 2026's TEST of POLY, its euclidean lanes: unread) */
+    uint8_t ptest[17];                   /* (30 Nov 2026's TEST of POLY, its euclidean lanes: unread; 5 Dec 2026, its last
+                                          * six BREAK MIX's: [11] the BMX key's ACTIVE back, [12] BMX_TAG, [13..16] bmx_b:
+                                          * KICK SNARE HAT 1 + 0..100 (50 0 dB, 0 OFF, 100 +12 dB; 0: 0 dB), ACTIVE 0 OFF,
+                                          * 1 WITH KICK, 2 NO KICK, 3 ALWAYS; untagged: all 0, bmx_tag) */
     pl_pat_t pl[PL_PATS];                /* (1 Dec 2026) HOME › POLY's sixteen patterns, their own (not SEQ's) */
     uint8_t pl_cur;                      /* the one playing, 0..15 */
     uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept */
@@ -647,6 +650,16 @@ static void pl_norm(void)
         }
     }
 }
+#define BMX_TAG 0xB7u                    /* (5 Dec 2026, FLEXOR: "break mix tu peux mettre dans LFO ... tu peux enlever le
+                                          * break mix des FX"): MIX › BRK MIX, the BMX key, in ptest's last six (bmx_*) */
+#define bmx_b (set2.ptest + 13)
+static void bmx_tag(void)
+{
+    if (set2.ptest[12] != BMX_TAG) {
+        memset(set2.ptest + 11, 0, 6u);
+        set2.ptest[12] = BMX_TAG;
+    }
+}
 static void set2_defaults(void)
 {
     uint8_t t0 = set2.ltok[0], t1 = set2.ltok[1];   /* (the mark kept: RESET ALL is still LOAF BREAKER's) */
@@ -656,6 +669,7 @@ static void set2_defaults(void)
     set2.magic = S2_MAGIC;
     set2.bc[3] = BC_TAG | 2u;
     set2.plpk = 1u;                      /* (the presets' PICK: FOLLOW to start) */
+    bmx_tag();
     pl_norm();
 }
 static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
@@ -1550,8 +1564,38 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
  * kick's (its layers, SYNTH, MORPH, CLEAN SUB, BASS, EQ, the ARP's REESE in its key): a knob of theirs applies them
  * alone (changed_fx, changed_kick) */
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
-static float bmix_g[3] = {1.0f, 1.0f, 1.0f};
 static uint8_t bmix_kq;                  /* (the kicks quiet when the chain was last applied: BREAK MIX's ACTIVE) */   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
+static uint32_t bmx_lv(uint32_t j) { return bmx_b[j] ? (bmx_b[j] - 1u) % 101u : 50u; }   /* (BREAK MIX: 0..100) */
+static uint32_t bmx_act(void) { return bmx_b[3] & 3u; }
+static int bmx_heard(void)               /* (ACTIVE now: ALWAYS, WITH KICK with the kicks, NO KICK without; FLEXOR: "qu'il
+                                          * soit actif que quand il y a un kick") */
+{
+    uint32_t w = bmx_act();
+    return w == 3u || (w == 1u && !bmix_kq) || (w == 2u && bmix_kq);
+}
+static float bmx_gain(uint32_t j)        /* (a role's gain as heard now) */
+{
+    float v = (float)bmx_lv(j) * 0.01f, db = v < 0.5f ? (v - 0.5f) * 48.0f : (v - 0.5f) * 24.0f;
+    return !bmx_heard() ? 1.0f : v <= 0.001f ? 0.0f : brk_exp2f_c(db * 0.16609640f);
+}
+static void bmx_from_fx(void)            /* (5 Dec 2026: 0.9.123's BREAK MIX was an effect of the chain: a saved one moves
+                                          * to MIX › BRK MIX, its slot EMPTY) */
+{
+    uint32_t k, j;
+    bmx_tag();
+    for (k = 0; k < BRK_FX_SLOTS; k++) {
+        brk_fxslot_t *sl = &set.fx.slot[k];
+        if (sl->type != FXT_BMIX)
+            continue;
+        if (!bmx_b[3] && sl->on) {
+            for (j = 0; j < 3u; j++)
+                bmx_b[j] = (uint8_t)(1u + (uint32_t)(brk_clampf(sl->p[j], 0.0f, 1.0f) * 100.0f + 0.5f));
+            bmx_b[3] = (uint8_t)(sl->mix < 0.25f ? 3u : sl->mix < 0.75f ? 1u : 2u);
+        }
+        brk_fx_slot_defaults(sl, FXT_EMPTY);
+        sl->on = 0u;
+    }
+}
 static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none */
 static void fx_apply(void)
 {
@@ -1564,27 +1608,10 @@ static void fx_apply(void)
     if (kil_linked)                      /* (3 Dec 2026, FLEXOR: KIL's LINK TO: the kicks out, that slot bypassed with them) */
         f.slot[kil_linked - 1u].on = 0u;
     brk_fx_set(&f);
-    {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, the first on: the break's kicks, snares and
-                                          * hats louder or quieter; bypassed (KIL's LINK TO too), all as they are) */
-        float g[3] = {1.0f, 1.0f, 1.0f};
-        uint32_t j, w;
+    {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, MIX › BRK MIX and the BMX key: the break's
+                                          * kicks, snares and hats louder or quieter; OFF, or ACTIVE not met: as they are) */
         bmix_kq = (uint8_t)(kick_hold && (set.half_mt_off >> 6 & 3u) != 1u);   /* (the kicks quiet: KIL holds them out) */
-        for (k = 0; k < BRK_FX_SLOTS; k++)
-            if (f.slot[k].type == FXT_BMIX && f.slot[k].on) {
-                w = f.slot[k].mix < 0.25f ? 0u : f.slot[k].mix < 0.75f ? 1u : 2u;   /* (K4 ACTIVE: ALWAYS, WITH KICK,
-                                          * NO KICK; 5 Dec 2026, FLEXOR: "qu'il soit actif que quand il y a un kick") */
-                if ((w == 1u && bmix_kq) || (w == 2u && !bmix_kq))
-                    break;
-                for (j = 0; j < 3u; j++) {
-                    float v = brk_clampf(f.slot[k].p[j], 0.0f, 1.0f);
-                    float db = v < 0.5f ? (v - 0.5f) * 48.0f : (v - 0.5f) * 24.0f;
-                    g[j] = v <= 0.001f ? 0.0f : brk_exp2f_c(db * 0.16609640f);
-                }
-                break;
-            }
-        brk_role_gain(g[0], g[1], g[2]);
-        for (j = 0; j < 3u; j++)
-            bmix_g[j] = g[j];
+        brk_role_gain(bmx_gain(0u), bmx_gain(1u), bmx_gain(2u));
     }
     brk_fx_flt_thru(bk_fthru());         /* (the FILTER key's THRU, 0.9.26) */
     for (k = 0; k < BRK_FX_SLOTS; k++) {
@@ -3437,6 +3464,7 @@ void app_init(void)
             klab_defaults();
         if (st_alien)
             set2.lgrp = 0x0Fu;           /* (every group's objects another firmware's until saved) */
+        bmx_from_fx();
     }
     {                                    /* (0.9.45: a save before TOK and the TAIL GATE: none on any kick; 0.9.49: a
                                           * shorter one, before the SEL layer: none) */

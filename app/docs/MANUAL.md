@@ -90,7 +90,7 @@ steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, 
 ### Moving around
 
 On every page with tabs, **SELECT turns the tabs at the top** (EFFECTS' slots; SONG's TRACKS, PLAY, DROP, BUILD,
-BUILD BRK, DROP BANK; MIX's LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS; SYSTEM's parts; ARP's tabs; the KICK menu's sections)
+BUILD BRK, DROP BANK; MIX's LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX; SYSTEM's parts; ARP's tabs; the KICK menu's sections)
 and **ALGORITHM those below** (an effect's MAIN, MORE, MOD; the kick's parts). **A page's button pressed again goes
 back to HOME**, the main page (FX, ENV, LFO, GLO, ARP, SEQ); HOME again goes to HOME's next tab, EDIT again to the
 next sound. The tempo is SELECT's on HOME.
@@ -183,7 +183,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
 | SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step) and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
-| LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS |
+| LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS, BRK MIX |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
 | GLO | SYSTEM | MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS, RESET (§7) |
 
@@ -398,7 +398,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).
 - **ENV** (SONG): TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK (below).
-- **LFO** (MIX): LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS (§9).
+- **LFO** (MIX): LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX (§9).
 - **FX** (EFFECTS): the FX chain (§6).
 - **ARP**: the ARP effects and, in EXPERT, the black keys' layouts, the knobs' assignments and MOTION (§5).
 - **GLO** (SYSTEM): MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS, RESET (§7).
@@ -643,6 +643,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | XSB | **SUB SPLIT on / off**, to play it live: a press mutes the kick's SUB SPLIT (KICK › DIST › SUB SPLIT), its X FREQ kept, the next brings it back: an on / off, nothing else (with no X FREQ set, there is no split to hear). Each kick its own, saved. Lit while the split is heard; turning X FREQ on its page switches it back on. A knob given XSUB FREQ moves the frequency alone, muted or not: it never switches the split on or off | X FREQ: the SUB SPLIT's frequency, 40-300 Hz |  |  |  |
 | MOT | **MOTION on / off**: a press stops the motions playing (ARP › MOTION), what they hold kept; the next plays them again. Lit while on | | | | |
 | PEQ | **PRE EQ on / off**, to play it live: a press switches the kick's whole PRE EQ (KICK › DIST › PRE L, PRE M, PRE H) flat, every band's DB, FREQ and Q kept, the next brings it back as it was: an on / off, nothing else. Each kick its own, saved. Lit while the PRE EQ is heard (a band set and the switch on); a band edited on PRE L / M / H switches it back on | PRE LOW: its DB | PRE MID: its DB | | PRE HIGH: its DB |
+| BMX | **BREAK MIX on and off** (MIX › BRK MIX, §9): a press OFF, the next back to its ACTIVE before (WITH KICK to start); lit while on | KICK | SNARE | HAT | ACTIVE: OFF, WITH KICK, NO KICK, ALWAYS |
 | KDR · KSN · KHH · KCP | **The drums off and on**, to play them live: a press of KDR quiets the snare, the hat and the clap (the kicks play on), the next brings them back; KSN, KHH and KCP do the same for the snare, the hat or the clap alone (KDR with some already off: all off). The sequencer's hits, the MIDI notes and the KCK..CLP keys alike; the pattern is never touched. Lit while off. Not saved: everything on at each start | LATCH: ON (a press off, the next back) or OFF (off only while the key is held) | | | |
 | HRM · SCR · SCK · D+ · WRK · MBD · DEN | **The kick's distortions on / off**, to sculpt it live: a press switches off what the key names for the kick playing, every setting kept, the next brings it back: HRM the HARMONICS, SCR SCREAM, SCK the SCREECH, D+ the DISTO + (D+ DRIVE, D+ TYPE, SCREECH and D+ TAIL heard as plain DISTO), WRK the WRECK, MBD the MB DRIVE, DEN the DRIVE ENV. Each kick its own, saved. Lit while heard (something set and the switch on). Held, their settings from any page, K3 left to the page where it can | HRM: 2ND · SCR: SCREAM · SCK: SCREECH · D+: D+ DRIVE · WRK: TYPE · MBD: LOW · DEN: MODE | HRM: 3RD · D+: D+ TYPE · WRK: AMOUNT · MBD: MID · DEN: DEPTH | HRM: 4TH | HRM: 5TH · D+: D+ TAIL · WRK: MIX · MBD: HIGH · DEN: TIME |
 | PNC · GRT · CLK | **The kick's layers on / off**: a press mutes the PUNCH, GRIT or CLICK layer of the kick playing, its level kept, the next brings it back: build the kick up or strip it down live. Each kick its own, saved. Lit while heard | LEVEL: the layer's | | | |
@@ -899,14 +900,6 @@ still writes).
 slot. K1–K3 are the effect's settings in that part, K4 its mix; an MB COMP has six settings of its own. **FX** again
 goes back to HOME. Tap SEL on the FX page for its own shortcuts: **SEL + FX** bypasses the slot, **FX held +
 ALGORITHM** moves it along the chain, **SEL + REC** resets its effect.
-
-**BREAK MIX** (after CLIP in PRESETS' list, the chain's slots only) mixes the break itself by its drums: **K1 KICK**,
-**K2 SNARE**, **K3 HAT**, each 0 dB in the middle, down to OFF at the bottom (-24 dB a detent above it), up to +12 dB
-at the top; **K4 ACTIVE** when it is heard: **WITH KICK** (to start: only while the kicks play; KIL holding them out,
-every slice at its own level, and your mix back with the kicks: a louder snare over the kick, for one), **NO KICK**
-(the other way round) or **ALWAYS**. Each slice goes louder or quieter by its role (the Slice Map, the K S H on HOME's
-slices: a slice with a snare counts as a snare), gliding in about 80 ms. KIL's **LINK TO** on its slot bypasses it while
-KIL holds the kicks out, whatever ACTIVE says. Nothing else of the break changes, and the drums (SN HH CP) are not in it.
 
 How much of the chain you hear is the FX fader: MIX › ROUTING K1, or **LFO held + K4** on any page; the FX page's tabs
 show it as FX MIX nn %. A DELAY slot catches the slices' ECHO throws and gives DUB its four settings; a REVERB slot
@@ -1499,7 +1492,7 @@ ALL; WIPE MEMORY erases them.
 ## 9. The mixer
 
 **LFO** opens the MIXER: three channels side by side, each a fader (BREAK, KICK and PERC with a level meter).
-**SELECT** turns to ROUTING, MASTER, DYNAMICS and FILTERS; **LFO again** goes back to HOME. **LFO held + K1–K4**, on any page:
+**SELECT** turns to ROUTING, MASTER, DYNAMICS, FILTERS and BRK MIX; **LFO again** goes back to HOME. **LFO held + K1–K4**, on any page:
 the break's, the kick's and the drums' level, and (K4) the FX fader, 5 % a detent (on the MIXER's own page: 2 %), the
 page staying where it is (LFO let go after a turn opens nothing): the mix moved without going into the MIXER.
 
@@ -1511,7 +1504,16 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 | ROUTING | FX: the master FX chain against the dry sound | DRUMS: through the FX chain or around it | DUCKS: what MASTER's DUCK pushes down at each kick: BREAK (the break and its echoes), PERC (the snare, hats and clap alone: the kick in front of the snare, the break untouched), BOTH. The same as DYNAMICS' K4 | ROLL: what R8 · R16 · R32 roll: BREAK, KICK (the kick hit at the roll's rate instead of its pattern; the break plays on) or BOTH |
 | MASTER | COMP (its reduction metered) | RATIO (COMP's) | DUCK | MAX OUT |
 | DYNAMICS | COMP's ATTACK | COMP's RELEASE | DUCK's RELEASE | DUCKS: BREAK, PERC or BOTH |
+| BRK MIX | KICK: the break's kick slices louder or quieter | SNARE: its snare slices | HAT: its hat slices | ACTIVE: when it is heard: OFF (to start), WITH KICK (only while the kicks play: KIL holding them out, every slice at its own level, your mix back with the kicks), NO KICK (the other way round), ALWAYS |
 | FILTERS | BREAK FLT: the kind of HOME's break filter: CLASSIC (as it always was), SMOOTH (a DJ mixer's: flatter, the first part of the turn moves it little), SOFT (a gentle 6 dB), RESO (with a peak) | DRUM FLT: the same four for the drums' filter (SEL + SELECT, HOME's K3) | RESO: a resonance added to both filters, 0 % each kind as it is, up to 100 % a sharp peak (SOFT has none) | KICK SWITCH: what KIL does to the drums' filter when the kicks come back (§4): SMART, FLT OFF, FLT KEEP |
+
+**BRK MIX** mixes the break itself by its drums: each slice goes louder or quieter by its role (the Slice Map, the K S
+H on HOME's slices: a slice with a snare counts as a snare), gliding in about 80 ms. KICK, SNARE and HAT are 0 dB in the
+middle, down to OFF at the bottom (about 1.4 dB a detent below 0 dB, 0.7 above), up to +12 dB at the top; come back to
+0 dB and the fader stops there while you keep turning the same way, as HOME's filters stop at OFF: rest the knob half a
+second, or turn the other way, to go on. The black key **BMX** switches it OFF and back to its ACTIVE before; held, its
+K1-K4 are this page's four from any page. Nothing else of the break changes, and the drums (SN HH CP) are not in it.
+(0.9.123 had it as an effect of the FX chain: a saved one comes here, its slot left EMPTY.)
 
 FX is how much of the chain you hear (the drums routed around it stay dry). Bring BREAK down to drop the break and
 let the drums run alone, then up again for the drop. HOME keeps the gate (K1), the drums' filter (K3) and the SUB's

@@ -178,7 +178,8 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
                                           * HIGH; DEN MODE, DEPTH, TIME; PNC GRT CLK the layer's LEVEL) */
     {"SCREAM", 0, 0, 0}, {"SCREECH", 0, 0, 0}, {"D+ DRIVE", "D+ TYPE", 0, "D+ TAIL"},
     {"TYPE", "AMOUNT", 0, "MIX"}, {"LOW", "MID", 0, "HIGH"}, {"MODE", "DEPTH", 0, "TIME"},
-    {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}};            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
+    {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0},
+    {"KICK", "SNARE", "HAT", "ACTIVE"}};   /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) */            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
                                           * (BP1-BP16, its presets, round) and its MIX) */   /* (0.9.96: KDR KSN KHH KCP, a press
                                           * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
@@ -190,7 +191,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK"};
+                                              "GRIT", "CLICK", "BREAK MIX"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -347,7 +348,7 @@ static void kil_link_turn(int32_t d)
         text_cat(t, "FX");
         int_text(v, t + 2);
         text_cat(t, " ");
-        text_cat(t, sl->type < BRK_NFXT || sl->type == FXT_BMIX ? fxt_nm(sl->type) : "-");
+        text_cat(t, sl->type < BRK_NFXT ? fxt_nm(sl->type) : "-");
     } else
         text_cat(t, "OFF");
     app_say("KIL LINK TO", t);
@@ -1131,6 +1132,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return poly_heard();             /* (1 Dec 2026: the schemes POLY's presets, SCH its switch as PLY) */
     if (f == BKF_BTM)                    /* (4 Dec 2026: lit while BREAK TIME is not NORMAL) */
         return (set.bkeys.bk[BK_BHALF] & 1u) != 0u;
+    if (f == BKF_BMX)                    /* (5 Dec 2026: lit while BREAK MIX is on, ACTIVE not OFF) */
+        return bmx_act() != 0u;
     if (f == BKF_PLY)                    /* (1 Dec 2026: lit while HOME › POLY is heard) */
         return poly_heard();
     if (f >= BKF_KDR && f <= BKF_KCP)    /* (0.9.96: lit while its drums are off: KDR all three) */
