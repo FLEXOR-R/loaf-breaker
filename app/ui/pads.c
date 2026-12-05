@@ -154,7 +154,7 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {"TIME", "FEEDBACK", "TONE", "MIX"},   /* (DUB: CHOPPAH's; a DELAY in the chain: its own, fx_param_name) */
     {"EFFECT", "AMOUNT", "TIME", "LATCH"},   /* (the ARP key's; FX while held: MORE, pad_knob_name; K2 what goes
                                           * through the ARP effects: the kick, the break, or both) */
-    {"LATCH", "MUTES", 0, "LINK TO"},            /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
+    {"LATCH", "MUTES", "LINK FX", "LINK TO"},            /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
                                           * and turned as the other keys', main.c's kil_focus the same) */
     {"DISTO", 0, 0, 0}, {0, 0, 0, 0}, {"DRIVE", 0, 0, 0},   /* (DST, SUB, DRV: a press each; 3 Dec 2026, FLEXOR: held,
                                           * the setting they switch on K1: DISTO, DRIVE; bk_more_*, main.c) */
@@ -335,12 +335,21 @@ static void kil_what_turn(int32_t d)
 /* (3 Dec 2026, FLEXOR: "link to fx1, 2, 3 ou 4 ... quand je coupe le kick ... ça coupe l'égaliseur qui était sur le
  * break, afin de ... avoir des basses sur les breaks"): KIL's K3 LINK TO, OFF / FX1-FX4: that slot of the chain bypassed
  * while KIL holds the kicks out (app.c fx_apply), back with them */
+static void kil_lfx_turn(int32_t d)      /* (5 Dec 2026, FLEXOR: "sur K3 ... link effect ... éteindre, allumer"): KIL's K3
+                                          * LINK FX: OFF the linked slot bypassed while the kicks are out (as before), ON
+                                          * on while they are out and bypassed while they play */
+{
+    set2.kil_link = (uint8_t)(d > 0 ? set2.kil_link | KIL_LON : set2.kil_link & ~KIL_LON);
+    set_dirty = 1u;
+    app_say("KIL LINK FX", set2.kil_link & KIL_LON ? "ON: FX ON, KICKS OUT" : "OFF: FX OFF, KICKS OUT");
+    ui.redraw |= RG_FOOT;
+}
 static void kil_link_turn(int32_t d)
 {
-    int32_t v = (int32_t)(set2.kil_link % (BRK_FX_SLOTS + 1u)) + (d > 0 ? 1 : -1);
+    int32_t v = (int32_t)kil_link_n() + (d > 0 ? 1 : -1);
     char t[24];
     v = v < 0 ? 0 : v > (int32_t)BRK_FX_SLOTS ? (int32_t)BRK_FX_SLOTS : v;
-    set2.kil_link = (uint8_t)v;
+    set2.kil_link = (uint8_t)((set2.kil_link & KIL_LON) | (uint32_t)v);
     set_dirty = 1u;
     t[0] = 0;
     if (v) {
@@ -503,8 +512,10 @@ static void pad_knob_value(int pad, int k, char *t)
         break;
     }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */
-        if (k == 3) {                    /* (3 Dec 2026: K4 LINK TO; K3 the page's, HOME's DRUM FLT) */
-            uint32_t v = set2.kil_link % (BRK_FX_SLOTS + 1u);
+        if (k == 2)                      /* (5 Dec 2026: K3 LINK FX) */
+            text_cat(t, set2.kil_link & KIL_LON ? "ON" : "OFF");
+        else if (k == 3) {               /* (3 Dec 2026: K4 LINK TO) */
+            uint32_t v = kil_link_n();
             if (v) {
                 text_cat(t, "FX");
                 int_text((int32_t)v, t + 2);
@@ -681,8 +692,10 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * main.c's kil_focus) */
-        if (k == 2)
-            break;                       /* (K3: the page's) */
+        if (k == 2) {                    /* (5 Dec 2026: K3 LINK FX) */
+            kil_lfx_turn(d);
+            break;
+        }
         if (k == 3) {
             kil_link_turn(d);
             break;

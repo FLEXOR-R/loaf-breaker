@@ -141,21 +141,12 @@ expect khits >0
 expect phits >0
 # (3 Dec 2026, FLEXOR: "link to fx1, 2, 3 ou 4 ... quand je coupe le kick ... ça coupe l'égaliseur qui était sur le
 # break") KIL held, K4 LINK TO: OFF, FX1 .. FX4, stopping at the ends; while KIL holds the kicks out, that slot of the
-# chain bypassed, back with them. K3 the page's (FLEXOR: "garder le filtre dj de k3 sur les touches noires"): here
-# HOME's DRUM FLT. LATCH off again first
+# chain bypassed, back with them. LATCH off again first
 key b10 down
 wait 50
 turn K1 -1 10
 wait 50
 expect killink 0
-expect kick_dj 0
-turn K3 3 10
-wait 100
-expect kick_dj >0
-expect killink 0
-turn K3 -3 10
-wait 600
-expect kick_dj 0
 turn K4 2 10
 wait 100
 expect killink 2
@@ -178,4 +169,24 @@ expect kilfx 2
 key b10 up
 wait 200
 expect kilfx 0
-
+# (5 Dec 2026, FLEXOR: "sur K3 ... link effect ... éteindre, allumer") K3 LINK FX: ON, the linked slot on while KIL holds
+# the kicks out (0x10), bypassed while they play; OFF as before
+key b10 down
+wait 50
+turn K3 1 10
+wait 100
+expect killink 130
+expect kilfx 18
+shot kil_linkfx.png
+key b10 up
+wait 200
+expect kilfx 2
+key b10 down
+wait 50
+turn K3 -1 10
+wait 100
+expect killink 2
+expect kilfx 2
+key b10 up
+wait 200
+expect kilfx 0

@@ -1324,6 +1324,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_FOOT;
     } else if (ui.kil_focus && k == EN_K2) {   /* (0.9.85: KIL held, K2: what it quiets, KICKS / DRUMS / ALL) */
         kil_what_turn(d);
+    } else if (ui.kil_focus && k == EN_K3) {   /* (5 Dec 2026, FLEXOR: KIL held, K3 LINK FX OFF / ON) */
+        kil_lfx_turn(d);
     } else if (ui.kil_focus && k == EN_K4) {   /* (3 Dec 2026: KIL held, K4: LINK TO OFF / FX1-FX4; K3 the page's,
                                       * FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus souvent possible") */
         kil_link_turn(d);
@@ -3347,7 +3349,7 @@ static void draw_foot(const brk_status_t *st)
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
-                           (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || (ui.kil_focus && i != 2u) ||
+                           (ui.shown >= 100 && !set.novice) || (ui.x2_focus && i == 0u) || ui.kil_focus ||
                            (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
         if (!fc_ctx && ui.page == PG_GLOBAL && ui.gpage == 2u && i == 2u && !ui.sel_foot)
             fc_ctx = 3u;                 /* (3 Dec 2026, FLEXOR: SETUP's K3 MODE stands out, framed in the bright colour) */
@@ -3386,11 +3388,11 @@ static void draw_foot(const brk_status_t *st)
             foot_card(0u, "LATCH", C_HI, set.half_mt_off & (8u << ((ui.x2_focus - 1u) % 3u)) ? "OFF" : "ON", -1.0f, 0);
             continue;
         }
-        if (ui.kil_focus && i != 2u && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4
-                                          * LINK TO (3 Dec 2026) */
+        if (ui.kil_focus && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4 LINK TO
+                                          * (3 Dec 2026), K3 LINK FX (5 Dec 2026) */
             t[0] = 0;
             pad_knob_value(BKF_KIL, (int)i, t);
-            foot_card(i, i == 3u ? "LINK TO" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
+            foot_card(i, i == 3u ? "LINK TO" : i == 2u ? "LINK FX" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
             continue;
         }
         if (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
@@ -3600,7 +3602,7 @@ static void bk_more_turn(int pad, int k, int32_t d)
  * setting: nothing to save) */
 static void kil_link_poll(void)
 {
-    uint8_t want = (uint8_t)(kick_hold && set2.kil_link && set2.kil_link <= BRK_FX_SLOTS ? set2.kil_link : 0u);
+    uint8_t want = kil_link_now();
     if (want != kil_linked || (kick_hold && kil_what() != KIL_DRUMS) != bmix_kq) {   /* (and BREAK MIX's ACTIVE) */
         apply_fx = 1u;
         foot_dirty = 1u;

@@ -173,7 +173,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   souvent possible en utilisant k4 à la place": HLF's LATCH, KIL's LINK TO, SPL's BAR OF B, PEQ's PRE HIGH on K4, K3
   the page's, HOME's DRUM FLT; a new key's settings leave K3 free when they can); app.c fx_apply bypasses that slot of the chain (a copy of set.fx, `kil_linked`) while
   kick_hold, main.c `kil_link_poll` each frame applies the chain again when it changes (no set_dirty: a bypass, not a
-  setting). Probes killink kilfx; scenario kilmutes (kil_link.png). Bluetooth (the same issue):
+  setting). Probes killink kilfx; scenario kilmutes (kil_link.png). K3 LINK FX (5 Dec 2026, FLEXOR: "sur K3 ... link effect ...
+  éteindre, allumer"; K3 no longer HOME's DRUM FLT while KIL is held: its LATCH on, KIL let go, HOME's K3 turns it):
+  OFF as before (the linked slot bypassed while the kicks are out), ON the slot on while they are out and bypassed while
+  they play; set2.kil_link bit 7 (app.c `KIL_LON`, `kil_link_n`, `kil_link_now`: kil_linked 1 + slot, | 0x10 forced on;
+  an older firmware reads it as OFF); pads.c `kil_lfx_turn`. Scenarios kilmutes (kil_linkfx.png), kill (LATCH).
+  Bluetooth (the same issue):
   still FLEXOR's no, but he gave the player his blessing to add it in his own fork or custom build (26 Nov 2026).
 - The PRE EQ and BRK FLT as knob functions (26 Nov 2026, 0.9.85, FLEXOR: "les db+ et db- des trois fréquences du pre-eq
   ainsi que les low freq, med freq, high freq ... sculpter les kicks en direct ou grâce à une motion"): track.c SK 22-24

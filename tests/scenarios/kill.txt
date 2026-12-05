@@ -94,20 +94,33 @@ wait 1500
 expect khits 4
 # (0.9.50, FLEXOR) the kicks back with KIL: the drums' filter OFF at once (never a drop filtered by mistake); 0.9.64,
 # FLEXOR, KICK SWITCH SMART (the default): unless it was turned while the kicks were quiet: then they come back into it
+# (5 Dec 2026: KIL held, K3 is its LINK FX; so LATCH on, KIL let go, HOME's K3 the DRUM FLT while the kicks are out)
 expect kswitch 0
 key b10 down
 wait 50
+turn K1 1 10
+wait 50
+key b10 up
+wait 100
+expect kickhold 1
 turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
+key b10 down
+wait 50
 key b10 up
 wait 100
 expect kickhold 0
 expect kick_dj -16
 key b10 down
-wait 100
+wait 50
 key b10 up
 wait 100
+key b10 down
+wait 50
+key b10 up
+wait 100
+expect kickhold 0
 expect kick_dj 0
 # FLT OFF (SYSTEM › EFFECTS K4): always OFF, as 0.9.50-0.9.63
 tap LFO
@@ -122,11 +135,17 @@ tap HOME
 wait 200
 key b10 down
 wait 50
+key b10 up
+wait 100
+expect kickhold 1
 turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
+key b10 down
+wait 50
 key b10 up
 wait 100
+expect kickhold 0
 expect kick_dj 0
 # FLT KEEP: never touched
 tap LFO
@@ -142,7 +161,12 @@ turn K3 -1 10   # (HOME's DRUM FLT; SEL + SELECT the tempo since 4 Dec 2026)
 wait 100
 expect kick_dj -16
 key b10 down
-wait 100
+wait 50
 key b10 up
 wait 100
+key b10 down
+wait 50
+key b10 up
+wait 100
+expect kickhold 0
 expect kick_dj -16

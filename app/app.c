@@ -1597,7 +1597,21 @@ static void bmx_from_fx(void)            /* (5 Dec 2026: 0.9.123's BREAK MIX was
         sl->on = 0u;
     }
 }
-static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none */
+static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none; 0x10
+                                          * with it: that slot on (LINK FX ON, the kicks out) */
+#define KIL_LON 0x80u                    /* (5 Dec 2026, FLEXOR: "sur K3 ... link effect ... éteindre, allumer"): set2.kil_link
+                                          * bit 7, KIL's K3 LINK FX ON: the linked slot on while KIL holds the kicks out,
+                                          * bypassed while they play; clear (as before): bypassed while they are out */
+static uint32_t kil_link_n(void) { uint32_t v = set2.kil_link & 7u; return v <= BRK_FX_SLOTS ? v : 0u; }
+static uint8_t kil_link_now(void)        /* (the state fx_apply gives the linked slot, as kil_linked) */
+{
+    uint32_t n = kil_link_n();
+    if (!n)
+        return 0u;
+    if (set2.kil_link & KIL_LON)
+        return (uint8_t)(kick_hold ? n | 0x10u : n);
+    return (uint8_t)(kick_hold ? n : 0u);
+}
 static void fx_apply(void)
 {
     uint32_t k;
@@ -1605,9 +1619,10 @@ static void fx_apply(void)
     if (set.novice)                      /* (LOAF BREAKER, 0.229: BEGINNER's chain two slots, the others muted) */
         for (k = 2u; k < BRK_FX_SLOTS; k++)
             f.slot[k].on = 0u;
-    kil_linked = (uint8_t)(kick_hold && set2.kil_link && set2.kil_link <= BRK_FX_SLOTS ? set2.kil_link : 0u);
-    if (kil_linked)                      /* (3 Dec 2026, FLEXOR: KIL's LINK TO: the kicks out, that slot bypassed with them) */
-        f.slot[kil_linked - 1u].on = 0u;
+    kil_linked = kil_link_now();
+    if (kil_linked)                      /* (3 Dec 2026, FLEXOR: KIL's LINK TO: the kicks out, that slot bypassed with them;
+                                          * 5 Dec 2026, LINK FX ON: on with them out, bypassed while they play) */
+        f.slot[(kil_linked & 7u) - 1u].on = (uint8_t)(kil_linked >> 4 & 1u);
     brk_fx_set(&f);
     {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, MIX › BRK MIX and the BMX key: the break's
                                           * kicks, snares and hats louder or quieter; OFF, or ACTIVE not met: as they are) */

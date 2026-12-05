@@ -5,3 +5,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - MIX › BRK MIX: ACTIVE has a fifth, ON KICK: only the break's slices that fall on a step where the pattern plays a kick
   get your mix (a snare on a kick louder, the others as they are), for a crossbreed feel. X2 and X4 count; KIL holding
   the kicks, none.
+- KIL held: K3 LINK FX. OFF (as before): the effect linked on K4 (LINK TO) is bypassed while KIL takes the kicks out.
+  ON: that effect plays only while the kicks are out, bypassed while they play. (With KIL held, K3 is no longer the
+  drum filter: put KIL's LATCH on, let go, and HOME's K3 turns it while the kicks are out.)
