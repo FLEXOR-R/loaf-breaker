@@ -887,7 +887,8 @@ BRK_COLD static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
         if ((pos & 15u) == 15u && r < vary / 2u)
             k = 1u;                      /* (VARY: a kick before the bar) */
         else if ((pos & 1u) && r < vary * 2u / 5u)
-            k = 4u, fx = fx ? fx : 15u << 3;   /* (VARY: a snare ghost, cut short) */
+            k = 4u;                      /* (VARY: a snare ghost; 5 Dec 2026, FLEXOR: "des micro-coupures": cut short
+                                          * then nothing until the next step, a hole; it rings on to the next one now) */
     }
     if ((fx & 7u) >= 6u)
         k = fx & 7u;                     /* (FX REST, STOP: the step's) */

@@ -3596,8 +3596,44 @@ static uint32_t pl_kslices(uint32_t pick)   /* (2 Dec 2026: PICK) the kick lane 
     brk_poly_mix(0u);
     return c;
 }
+static uint32_t pl_holes(uint32_t vary, uint32_t gaps)   /* (5 Dec 2026, FLEXOR: "des micro-coupures ... quand ça varie") the
+                                          * silent stretches (2 ms or more) over four bars of POLY, VARY at vary % */
+{
+    uint32_t i, j, n, holes = 0u, run = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 16.0f) - 64u;
+    fresh(2);
+    brk_auto_roles(&brk);
+    brk_poly(0u, 0u);
+    brk_poly(1u, 0u);
+    brk_poly(2u, 0u);
+    brk_poly_steps(0u, 0u, 0x0101u);     /* (a kick on 1 and 9, a snare on 5 and 13: room for VARY) */
+    brk_poly_steps(1u, 0u, 0x1010u);
+    brk_poly_steps(2u, 0u, 0x4444u);  /* (hats: VARY's rolls) */
+    brk_poly_mix(1u | gaps << 1 | vary << 8);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        for (j = 0; j < n; j++) {
+            float a = buf[j] < 0.0f ? -buf[j] : buf[j];
+            if (a < 1e-4f) {
+                if (++run == (uint32_t)(BRK_SR * 0.002f))
+                    holes++;
+            } else
+                run = 0u;
+        }
+    }
+    for (i = 0; i < 3u; i++)
+        brk_poly_steps(i, 0u, 0u);
+    brk_poly_mix(0u);
+    return holes;
+}
 static void test_poly(void)
 {
+    {
+        uint32_t h0 = pl_holes(0u, 0u), h1 = pl_holes(100u, 0u), g0 = pl_holes(0u, 1u), g1 = pl_holes(100u, 1u);
+        CHECK(h1 <= h0 && g1 <= g0, "BRK SEQ VARY 100 %%: no silent stretch it adds (GAPS HOLD %u, VARY 0 %u; GAPS "
+              "BREAK %u, VARY 0 %u)", h1, h0, g1, g0);
+    }
     {
         uint32_t f = pl_kslices(0u), w = pl_kslices(1u), y = pl_kslices(2u), r = pl_kslices(3u), k = 0u, i;
         for (i = 0; i < brk.nslices; i++)
