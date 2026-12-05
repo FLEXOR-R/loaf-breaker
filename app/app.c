@@ -666,6 +666,29 @@ static void bmx_tag(void)
         set2.ptest[12] = BMX_TAG;
     }
 }
+/* (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un snare quand
+ * c'en est un, pour faire comme du crossbreed et garder bien la tail du kick") MIX › XBREED: a kick that falls with a
+ * snare slice of the break has its attack lowered by AMOUNT over LENGTH, back over RETURN, its tail as it was. In
+ * ptest's first bytes (the 30 Nov TEST's, unread): [0] XB_TAG, [1] AMOUNT 0..20 (x 5 %, 0 OFF), [2] LENGTH, [3] RETURN
+ * (XB_MS's places), [4] ON 0 SNARE, 1 SNARE + GHOST (the PERC role too), 2 ANY HIT (any slice the sequencer begins) */
+#define XB_TAG 0xC8u
+#define XB_N 15u
+static const uint8_t XB_MS[XB_N] = {2u, 5u, 10u, 15u, 20u, 25u, 30u, 40u, 50u, 60u, 80u, 100u, 120u, 150u, 200u};
+#define XB_ONS 3u
+static void xb_tag(void)
+{
+    if (set2.ptest[0] != XB_TAG) {
+        set2.ptest[0] = XB_TAG;
+        set2.ptest[1] = 0u;              /* (OFF) */
+        set2.ptest[2] = 6u;              /* (30 ms) */
+        set2.ptest[3] = 4u;              /* (20 ms) */
+        set2.ptest[4] = 0u;              /* (SNARE) */
+    }
+}
+static uint32_t xb_amt(void) { return set2.ptest[0] == XB_TAG && set2.ptest[1] <= 20u ? set2.ptest[1] : 0u; }
+static uint32_t xb_len(void) { return set2.ptest[0] == XB_TAG && set2.ptest[2] < XB_N ? set2.ptest[2] : 6u; }
+static uint32_t xb_ret(void) { return set2.ptest[0] == XB_TAG && set2.ptest[3] < XB_N ? set2.ptest[3] : 4u; }
+static uint32_t xb_on(void) { return set2.ptest[0] == XB_TAG && set2.ptest[4] < XB_ONS ? set2.ptest[4] : 0u; }
 static void set2_defaults(void)
 {
     uint8_t t0 = set2.ltok[0], t1 = set2.ltok[1];   /* (the mark kept: RESET ALL is still LOAF BREAKER's) */
@@ -676,6 +699,7 @@ static void set2_defaults(void)
     set2.bc[3] = BC_TAG | 2u;
     set2.plpk = 1u;                      /* (the presets' PICK: FOLLOW to start) */
     bmx_tag();
+    xb_tag();
     pl_norm();
 }
 static void bc_fix(void)                 /* (29 Nov 2026: DRILL, VENETIAN 7, TAPE STOP, EVENT 128 gone, FLEXOR) */
@@ -3899,6 +3923,7 @@ static float meter(const float *x, uint32_t n, float last)
     return pk > last ? pk : last;
 }
 
+static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks XBREED lowered: the probe xbhits) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
@@ -4339,6 +4364,59 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.nat = np;
             pj_on = cpu2_go();
             kick_render(kick, m, ka, nk);
+            {                            /* (5 Dec 2026, FLEXOR: crossbreed) MIX › XBREED: a kick that falls with a snare
+                                          * slice the break begins (within XB_NEAR) has its attack lowered by AMOUNT,
+                                          * held LENGTH, back over RETURN (smooth), its tail untouched; OFF: nothing */
+#define XB_NEAR (BRK_SR / 80)            /* (12.5 ms: a NUDGE's kick still the snare's) */
+                static int32_t xb_t = -1, xb_sn = -0x40000000;   /* (samples since the attack lowered; the last
+                                          * snare's start, from this block's start) */
+                static float xb_a;
+                uint16_t ho[8];
+                uint8_t hr[8];
+                uint32_t a, h = 0u, nh = brk_hit_events(ho, hr, 8u), amt = xb_amt(), on = xb_on();
+                int32_t sn[9], ns = 0, L = (int32_t)XB_MS[xb_len()] * (BRK_SR / 1000), R = (int32_t)XB_MS[xb_ret()] *
+                        (BRK_SR / 1000), D = BRK_SR / 1000;
+                float g0 = bmx_gain(0u), g1 = bmx_gain(1u), g2 = bmx_gain(2u);
+                int heard = set.brk_level && kbrk_g > 0.5f && !gap_now;
+                if (xb_sn > -0x40000000)
+                    sn[ns++] = xb_sn;
+                for (a = 0; a < nh && heard; a++) {
+                    uint32_t r = hr[a];
+                    float g = r >> BRK_ROLE_SNARE & 1u ? g1 : r >> BRK_ROLE_KICK & 1u ? g0 : r >> BRK_ROLE_HAT & 1u ? g2
+                              : 1.0f;
+                    int take = on == 2u ? 1 : (r >> BRK_ROLE_SNARE & 1u) || (on == 1u && r >> BRK_ROLE_PERC & 1u);
+                    if (take && g > 0.06f)
+                        sn[ns++] = xb_sn = (int32_t)ho[a];
+                }
+                if (!amt)
+                    xb_t = -1;
+                for (i = 0; i < m && (amt || xb_t >= 0); i++) {
+                    while (h < nk && ka[h] <= i) {   /* (a kick: lowered when a snare is near, else as it is) */
+                        int32_t q, near = 0;
+                        for (q = 0; q < ns; q++)
+                            near |= sn[q] - (int32_t)ka[h] <= XB_NEAR && (int32_t)ka[h] - sn[q] <= XB_NEAR;
+                        xb_t = near && amt ? 0 : -1;
+                        xb_hits += xb_t == 0;
+                        xb_a = (float)amt * 0.05f;
+                        h++;
+                    }
+                    if (xb_t >= 0) {
+                        float g;
+                        if (xb_t < D)
+                            g = 1.0f - xb_a * (float)xb_t / (float)D;   /* (1 ms in: no click on the tail before) */
+                        else if (xb_t < L)
+                            g = 1.0f - xb_a;
+                        else {
+                            float x = (float)(xb_t - L) / (float)R;
+                            g = 1.0f - xb_a * (1.0f - x * x * (3.0f - 2.0f * x));
+                        }
+                        kick[i] *= g;
+                        if (++xb_t >= L + R)
+                            xb_t = -1;
+                    }
+                }
+                xb_sn = xb_sn > -0x40000000 + (int32_t)m ? xb_sn - (int32_t)m : -0x40000000;
+            }
             {                            /* (TEST: the kick's scope: from its hit, 250 ms) */
                 static uint32_t ki = KSC_N;
                 uint32_t i0 = 0u, c;

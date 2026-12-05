@@ -138,6 +138,9 @@ static uint32_t clk_k = 12u;             /* ticks given in this pair of 16ths (1
 #define EV_MAX 8u
 static uint16_t ev_off[EV_MAX];          /* the last render's steps: offsets and places in the bar */
 static uint8_t ev_idx[EV_MAX];
+static uint16_t hs_off[EV_MAX];          /* (5 Dec 2026, FLEXOR: crossbreed, the kick's attack under a snare) the slices begun
+                                          * on the last render's steps: their offsets and roles (brk_hit_events) */
+static uint8_t hs_role[EV_MAX], hs_cnt, hs_new;
 static uint32_t ev_cnt;
 static uint32_t steps_total;             /* steps begun since the reset (the outside clock counts from its start) */
 static uint32_t pat_org;                 /* LOAF BREAKER: steps_total at the pattern's first step (brk_rewind): the
@@ -307,8 +310,10 @@ BRK_COLD static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, 
         n->kk = (uint8_t)(rg_km[ps >> 5] >> (ps & 31u) & 1u);
     }
     n->active = 1;
-    if (pv == v)
+    if (pv == v) {
         last_slice = s;
+        hs_new = (uint8_t)(0x80u | (s < (int32_t)BRK_MAX_SLICES && (uint32_t)s < b->nslices ? b->roles[s] & 0x7Fu : 0u));
+    }
 }
 static void voice_start(const brk_break_t *b, int32_t s, int rev, float at, float gain)
 {
@@ -1309,6 +1314,7 @@ void brk_render(float *out, uint32_t n)
     if (p_swap && (!playing || !b))      /* stopped: a break waiting takes over at once */
         b = swap_now();
     if (!b || !b->len || !b->nslices) {
+        hs_cnt = 0u;
         for (i = 0; i < n; i++) {
             out[i] = 0.0f;
             if (duck_part)
@@ -1331,6 +1337,7 @@ void brk_render(float *out, uint32_t n)
     }
     clk_cnt = 0u;
     ev_cnt = 0u;
+    hs_cnt = 0u;
     if (was_playing && !playing) {       /* stopped: the break fades out (2 ms), but a key held loops on */
         uint32_t k, j;
         roll_slice = -1;
@@ -1421,8 +1428,13 @@ void brk_render(float *out, uint32_t n)
                     ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
                             (p_bhalf ? 0.5f : 1.0f);
                 }
+                hs_new = 0u;
                 if (!p_bhalf || !((steps_total - pat_org) & 1u))
                     on_step(b);          /* (half time: the break's step every other 16th) */
+                if (hs_new && hs_cnt < EV_MAX) {   /* (a slice begun on this step: where, and its roles) */
+                    hs_off[hs_cnt] = (uint16_t)i;
+                    hs_role[hs_cnt++] = (uint8_t)(hs_new & 0x7Fu);
+                }
                 if (ev_cnt < EV_MAX) {
                     ev_off[ev_cnt] = (uint16_t)i;
                     ev_idx[ev_cnt++] = (uint8_t)((steps_total - pat_org) & 63u);
@@ -1654,6 +1666,7 @@ BRK_COLD void brk_init(void)
     clk_cnt = 0u;
     clk_k = 12u;
     ev_cnt = 0u;
+    hs_cnt = 0u;
     {
         brk_keyset_t d;
         uint32_t k;
@@ -1972,6 +1985,16 @@ uint32_t brk_step_events(uint16_t *off, uint8_t *idx, uint32_t max)
     for (i = 0; i < n; i++) {
         off[i] = ev_off[i];
         idx[i] = ev_idx[i];
+    }
+    return n;
+}
+
+uint32_t brk_hit_events(uint16_t *off, uint8_t *role, uint32_t max)
+{
+    uint32_t i, n = hs_cnt < max ? hs_cnt : max;
+    for (i = 0; i < n; i++) {
+        off[i] = hs_off[i];
+        role[i] = hs_role[i];
     }
     return n;
 }

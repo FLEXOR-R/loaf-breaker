@@ -7,6 +7,10 @@ static void selk_value(uint32_t f, int i, char *t);
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
+    if (h == 6u) {                       /* (5 Dec 2026, FLEXOR: crossbreed) XBREED: AMOUNT, LENGTH, RETURN, ON */
+        xb_value(0u, i, t);
+        return;
+    }
     if (h == 5u) {                       /* (5 Dec 2026, FLEXOR) BRK MIX: KICK, SNARE, HAT, ACTIVE */
         bmx_value(i, t);
         return;
@@ -92,19 +96,45 @@ static void mix_picture(int32_t top)
 #else
 #define MX_K4 "SPEAKER"                  /* (0.9.98) */
 #endif
-    static const char *const NAME[6][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
+    static const char *const NAME[7][4] = {{"BREAK", "KICK", "PERC", MX_K4}, {"FX", "DRUMS", "DUCKS", "ROLL"},
                                            {"COMP", "RATIO", "DUCK", "MAX OUT"},
                                            {"C ATTACK", "C RELEASE", "D RELEASE", "DUCKS"},
                                            {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"},
-                                           {"KICK", "SNARE", "HAT", "ACTIVE"}};
+                                           {"KICK", "SNARE", "HAT", "ACTIVE"},
+                                           {"AMOUNT", "LENGTH", "RETURN", "ON"}};
     uint32_t c;
     cv_oy = -top;                        /* (this strip's rows of the picture) */
     for (c = 0; c < 4u; c++) {
         int32_t x = (int32_t)c * 60;
         if (c)
             cv_rect(x, 4, 1, 96, C_LINE);
-        if (NAME[ui.mpage % 6u][c][0])
-            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 6u][c], C_GRAY);
+        if (NAME[ui.mpage % 7u][c][0])
+            cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 7u][c], C_GRAY);
+    }
+    if (ui.mpage == 6u) {                /* XBREED (5 Dec 2026): a kick over 300 ms, what is kept in the kick's colour,
+                                          * what the snare takes in the snare's; the kick's gain a white line */
+        int32_t x, L = XB_MS[xb_len()], R = XB_MS[xb_ret()], amt = (int32_t)xb_amt(), y0 = MX_Y + MX_H;
+        cv_rect(0, MX_Y, 240, MX_H, C_BLOCK);
+        for (x = 0; x < 232; x++) {
+            float t = (float)x * (300.0f / 232.0f), e = brk_exp2f_c(-t * (1.0f / 90.0f)), g = 1.0f, a = (float)amt * 0.05f;
+            int32_t he, hk;
+            if (t < 1.0f)
+                g = 1.0f - a * t;
+            else if (t < (float)L)
+                g = 1.0f - a;
+            else if (t < (float)(L + R)) {
+                float q = (t - (float)L) / (float)R;
+                g = 1.0f - a * (1.0f - q * q * (3.0f - 2.0f * q));
+            }
+            he = (int32_t)(e * (float)(MX_H - 6));
+            hk = (int32_t)(e * g * (float)(MX_H - 6));
+            if (he > hk)
+                cv_rect(4 + x, y0 - he, 1, he - hk, DR_COL[1]);   /* (the attack the snare takes) */
+            if (hk)
+                cv_rect(4 + x, y0 - hk, 1, hk, DR_COL[0]);
+            cv_rect(4 + x, y0 - 1 - (int32_t)(g * (float)(MX_H - 6)), 1, 1, C_WHITE);
+        }
+        return;
     }
     if (ui.mpage == 5u) {                /* BRK MIX (5 Dec 2026): each role's level from 0 dB (the middle), in its drum's
                                           * colour while heard; ACTIVE's four, the one taken lit */

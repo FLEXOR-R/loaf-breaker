@@ -76,6 +76,55 @@ static void bmx_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
+/* (5 Dec 2026, FLEXOR: crossbreed) MIX › XBREED: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
+ * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT */
+static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
+static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT"};
+static void xb_value(uint32_t c, int i, char *t)
+{
+    (void)c;
+    t[0] = 0;
+    if (i == 0) {
+        if (!xb_amt())
+            text_cat(t, "OFF");
+        else {
+            int_text((int32_t)xb_amt() * 5, t);
+            text_cat(t, "%");
+        }
+    } else if (i == 1 || i == 2) {
+        int_text(XB_MS[i == 1 ? xb_len() : xb_ret()], t);
+        text_cat(t, " MS");
+    } else
+        text_cat(t, XB_ON_NAME[xb_on()]);
+}
+static void xb_set(uint32_t c, int i, int32_t d)
+{
+    (void)c;
+    xb_tag();
+    if (i == 0)
+        set2.ptest[1] = (uint8_t)clamp((int32_t)xb_amt() + (d > 0 ? 1 : -1), 0, 20);
+    else if (i == 1 || i == 2)
+        set2.ptest[i + 1] = (uint8_t)clamp((int32_t)(i == 1 ? xb_len() : xb_ret()) + (d > 0 ? 1 : -1), 0, (int32_t)XB_N - 1);
+    else if (i == 3)
+        set2.ptest[4] = (uint8_t)clamp((int32_t)xb_on() + (d > 0 ? 1 : -1), 0, (int32_t)XB_ONS - 1);
+}
+static void xb_turn(int i, int32_t d)
+{
+    char t[16];
+    if (i < 0 || i > 3)
+        return;
+    if (!(i == 0 && off_turn(0xC8u, 0u, i, d, xb_set, xb_value)))   /* (AMOUNT: the safety detent at OFF) */
+        xb_set(0u, i, d);
+    xb_value(0u, i, t);
+    app_say(i == 0 ? "XBREED AMOUNT" : XB_KNOB[i], t);
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static float xb_norm(int i)
+{
+    return i == 0 ? (float)xb_amt() * 0.05f : i == 1 ? (float)xb_len() / (float)(XB_N - 1u) :
+           i == 2 ? (float)xb_ret() / (float)(XB_N - 1u) : -1.0f;
+}
 static float bmx_norm(int i) { return i == 3 ? (float)bmx_act() * 0.25f : (float)bmx_lv((uint32_t)i & 3u) * 0.01f; }
 static uint32_t fx_nslots(void) { return set.novice ? FX_EASY_SLOTS : BRK_FX_SLOTS; }
 static brk_fxslot_t *fx_sl(uint32_t k)

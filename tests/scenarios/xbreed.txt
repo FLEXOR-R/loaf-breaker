@@ -1,0 +1,97 @@
+# LOAF BREAKER (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un
+# snare quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX › XBREED, K1 AMOUNT
+# (OFF, 5-100 %), K2 LENGTH, K3 RETURN (2 ms .. 200 ms), K4 ON SNARE / SN+GHOST / ANY HIT: a kick that falls with a
+# break slice of that kind has its attack lowered, its tail as it was. Kept with SAVE.
+#   app/build/host/loaf-breaker_host tests/scenarios/xbreed.txt app/build/scenarios
+wait 4200
+# the kick on steps 1, 5, 9, 13 of its lane's four bars (as kickx2.txt): the break's snares on 5 and 13
+tap SEQ
+wait 200
+key w0 down
+wait 30
+key w0 up
+key w4 down
+wait 30
+key w4 up
+key w8 down
+wait 30
+key w8 up
+key w12 down
+wait 30
+key w12 up
+turn ALGO 1 10
+wait 100
+key w0 down
+wait 30
+key w0 up
+key w4 down
+wait 30
+key w4 up
+key w8 down
+wait 30
+key w8 up
+key w12 down
+wait 30
+key w12 up
+turn ALGO 1 10
+wait 100
+key w0 down
+wait 30
+key w0 up
+key w4 down
+wait 30
+key w4 up
+key w8 down
+wait 30
+key w8 up
+key w12 down
+wait 30
+key w12 up
+turn ALGO 1 10
+wait 100
+key w0 down
+wait 30
+key w0 up
+key w4 down
+wait 30
+key w4 up
+key w8 down
+wait 30
+key w8 up
+key w12 down
+wait 30
+key w12 up
+tap HOME
+wait 200
+tap LFO
+wait 300
+turn SELECT 6 10
+wait 300
+expect mpage 6
+expect xbamt 0
+shot xbreed_off.png
+tap PLAY
+wait 3000
+expect xbhits 0
+turn K1 16 10
+wait 200
+expect xbamt 80
+wait 4000
+expect xbhits 5
+turn K4 2 10
+wait 4000
+expect xbhits 16
+shot xbreed.png
+tap PLAY
+wait 300
+turn K1 -30 10
+wait 200
+expect xbamt 0
+turn K1 1 10
+wait 200
+expect xbamt 5
+tap SAVE
+wait 600
+reboot
+wait 4200
+expect xbamt 5
