@@ -88,6 +88,14 @@ turn SELECT -2 10
 wait 100
 release REC
 wait 300
+expect bhalf 1
+# (5 Dec 2026: down from HALF FAST, HALF holds while the turn goes on; NORMAL after a pause)
+press REC
+wait 500
+turn SELECT -1 10
+wait 100
+release REC
+wait 300
 expect bhalf 0
 expect reclock 0
 # (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern de break jungle ... avec une combinaison"; "uniquement sur le BRK

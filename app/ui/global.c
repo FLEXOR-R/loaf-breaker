@@ -796,6 +796,7 @@ static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGOR
  * SETUP's K2 until 0.9.1), K4 BREAK TIME (SYSTEM MIDI's K4 until 0.9.1). VIEW saved in bkeys.bk[BK_VIEW] */
 static const char *const HSET_NAME[4] = {"VIEW", "WAVE TYPE", "WAVE ZOOM", "BREAK TIME"};
 static const char *const BT_NAME[3] = {"NORMAL", "HALF", "HALF FAST"};
+#define BT_GUARD_MS 400u                 /* (HALF's hold coming down from HALF FAST: hset_turn) */
 static uint32_t bt_mode(void)            /* (2 Dec 2026, FLEXOR: "remettre le fonctionnement original avant correction mais
                                           * comme une option") 0 NORMAL, 1 HALF, 2 HALF FAST (bk 3: BRK SEQ in the tempo's
                                           * 16ths, one step in two heard, as before 0.9.110) */
@@ -822,7 +823,17 @@ static void hset_turn(int i, int32_t d)
         set.wzoom = (uint8_t)clamp((int32_t)(set.wzoom % CDJ_ZN) + (d > 0 ? 1 : -1), 0, CDJ_ZN - 1);
     else {
         static const uint8_t BT_B[3] = {0u, 1u, 3u};
-        set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)bt_mode() + (d > 0 ? 1 : -1), 0, 2)];   /* (right HALF: a 115
+        static uint32_t bt_gt;           /* (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur
+                                          * le normal ... une petite sécurité ... mais il faut que je puisse y retourner
+                                          * rapidement quand même"): come down from HALF FAST, HALF holds while the turn
+                                          * goes on; a pause of BT_GUARD_MS, then a detent left, NORMAL */
+        uint32_t m = bt_mode();
+        if (d < 0 && m == 1u && bt_gt && !off_hold && plat_ms() - bt_gt < BT_GUARD_MS) {   /* (off_hold: the VST looking ahead) */
+            bt_gt = plat_ms();
+            return;
+        }
+        bt_gt = d < 0 && m == 2u ? plat_ms() : 0u;
+        set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)m + (d > 0 ? 1 : -1), 0, 2)];   /* (right HALF: a 115
                                           * break under a 230 kick at its own speed; then HALF FAST) */
     }
     changed();

@@ -27,6 +27,20 @@ shot g_breaktime_fast.png
 turn K4 -1 10
 wait 300
 expect bhalf 1
+# (5 Dec 2026, FLEXOR: HALF and HALF FAST juggled, never NORMAL by a turn too many): coming down from HALF FAST, HALF
+# holds while the turn goes on, BT_GUARD_MS 400 after the last detent
+turn K4 -1 10
+wait 200
+expect bhalf 1
+turn K4 1 10
+wait 100
+expect bhalf 3
+turn K4 -1 10
+wait 100
+turn K4 -1 10
+wait 100
+expect bhalf 1
+wait 500
 turn K4 -1 10
 wait 300
 expect bhalf 0

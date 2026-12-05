@@ -6,3 +6,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   buttons and pictured tiles, the PRE EQ's and KICK EQ's curves with points you drag, the D+ TYPE's curve on DIST, the
   kick drawn big with its 20 memories and layers, the effects as a list, the FM-1's own screen live beside the pages
   that have no picture. The mouse wheel only scrolls: it never changes a setting.
+- BREAK TIME: coming down from HALF FAST, HALF holds while you keep turning (REC + SELECT, the BTM key, its page), so
+  HALF and HALF FAST can be juggled live without falling to NORMAL; NORMAL after a 0.4 s pause, one detent left.

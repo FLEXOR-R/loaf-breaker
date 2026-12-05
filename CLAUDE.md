@@ -774,6 +774,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   for this): set2.bc[2] 7 (global.c BC_EV_OFF, `bc_ev_pos`: turned first, OFF BY KEY 1 BAR .. RANDOM; the engine and an
   older firmware read it as BY KEY), main.c's SHR press then says EVERY OFF and fires nothing; held, its K1 MOVE, K2
   EVERY as ever. Probe bcev; scenario brkcore. He also mentioned more SHRED moves or settings for them: not asked yet.
+- BREAK TIME's guard (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur le normal ... une
+  petite sécurité avec un nombre de millisecondes pertinent ... mais il faut que je puisse y retourner rapidement"):
+  global.c hset_turn: come down from HALF FAST onto HALF, a detent left within BT_GUARD_MS 400 of the last is held there
+  (each held one restarts the wait); after a pause, NORMAL. Every way it turns (REC + SELECT, BTM held, DISPLAY's K4);
+  off_hold (the VST's lb_options) skips it. Scenario breaktime.
 - The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
   vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
   words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,

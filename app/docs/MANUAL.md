@@ -950,6 +950,8 @@ over USB as over the TRS jack; more than 5 is drawn brighter.
   held K1 the three). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
   Or **HALF FAST**, the last: the break at half the tempo as HALF, but BRK SEQ (its rolls, its STOP and a SEQ step's
   ROLL too) at the tempo's 16ths, as it was before 0.9.110: twice as fast, one of its steps in two heard.
+  Coming down from HALF FAST, HALF holds while you keep turning: juggle HALF and HALF FAST left-right without falling
+  to NORMAL; to reach NORMAL, stop turning for 0.4 s, then one detent left.
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off, K1 **EFFECT** and K2 **ON / OFF**
 too. Each effect's card is a small picture with that effect done to it, lit when on. Effect 8 is **LOAF LORD**: LOAF
