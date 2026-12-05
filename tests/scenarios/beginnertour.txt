@@ -1,0 +1,125 @@
+# LOAF BREAKER (5 Dec 2026, FLEXOR: "prends le temps de tester plus souvent le mode débutant"): every page of BEGINNER
+# visited, its knobs turned, a shot each. HOME: PERFORM, GENERATOR, BRK SEQ (its presets: K1, PRESETS; no CHAOS, CHAOS+,
+# SHRED, SPLIT); the KICK's five pages KICK SHAPE SCULPT (PRE EQ, XSUB) EQ (the KICK EQ) MIX, the curves on SCULPT and
+# EQ; the snare; SEQ (a drum lane's LENGTH); MIX; FX; ARP; SONG; SYSTEM; a white key held: the page's knobs, no blank.
+#   app/build/host/loaf-breaker_host tests/scenarios/beginnertour.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 150
+turn SELECT 1 10
+wait 300
+turn K3 -1 10
+wait 200
+tap HOME
+wait 300
+expect page 0
+tap PLAY
+wait 600
+turn K2 -3 10
+wait 200
+shot bt_perform.png
+key w2 down
+wait 100
+turn K3 2 10
+wait 100
+shot bt_keyheld.png
+key w2 up
+wait 300
+tap HOME
+wait 600
+expect page 1
+shot bt_gen.png
+tap HOME
+wait 600
+expect chpg 3
+turn K1 1 10
+wait 300
+turn PRESET 2 10
+wait 2500
+expect ppat 18
+turn K4 1 10
+wait 300
+shot bt_brkseq.png
+tap HOME
+wait 600
+expect page 0
+tap EDIT
+wait 300
+expect page 4
+expect keasy 0
+turn K2 5 10
+wait 200
+shot bt_kick.png
+tap EDIT
+wait 300
+expect keasy 1
+turn K3 3 10
+wait 200
+tap EDIT
+wait 300
+expect keasy 2
+turn K2 4 10
+wait 200
+turn K4 2 10
+wait 800
+shot bt_sculpt.png
+tap EDIT
+wait 300
+expect keasy 3
+turn K1 3 10
+wait 200
+turn K4 -2 10
+wait 800
+shot bt_eq.png
+tap EDIT
+wait 300
+expect keasy 4
+shot bt_mix.png
+tap EDIT
+wait 300
+expect keasy 0
+turn SELECT 1 10
+wait 300
+expect page 7
+turn K1 1 10
+wait 200
+turn K2 1 10
+wait 300
+shot bt_snare.png
+tap SEQ
+wait 300
+expect page 6
+turn ALGO 1 10
+wait 200
+turn K4 1 10
+wait 300
+shot bt_seq.png
+tap LFO
+wait 300
+expect page 5
+turn SELECT 9 10
+wait 300
+expect mpage 1
+shot bt_lfo.png
+tap FX
+wait 300
+expect page 2
+turn PRESET 1 10
+wait 300
+shot bt_fx.png
+tap ARP
+wait 300
+expect page 9
+shot bt_arp.png
+tap ENV
+wait 300
+expect page 8
+shot bt_song.png
+tap GLO
+wait 300
+expect page 3
+shot bt_sys.png
+tap HOME
+wait 300
+tap PLAY
+wait 300

@@ -74,7 +74,7 @@ shot poly_short.png
 turn K1 10 10
 wait 100
 expect plh 32008
-turn ALGO 6 10   # (L, FX, MIX, then bar 2: K, S, H: each bar its MIX, 2 Dec 2026)
+turn ALGO 5 10   # (L, FX, then bar 2: K, S, H: MIX after each window of two bars, 5 Dec 2026)
 wait 100
 expect plrow 9
 shot poly.png

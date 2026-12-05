@@ -893,7 +893,9 @@ static uint32_t home_next(uint32_t p, int32_t d)
     uint32_t k;
     for (k = 0; k < HOME_N; k++) {
         p = (p + (d > 0 ? 1u : HOME_N - 1u)) % HOME_N;
-        if (!(set.novice && (p == 2u || p == 6u)) && !(tut_on() && p >= 3u))
+        if (!(set.novice && p >= 2u && p <= 5u) && !(tut_on() && p >= 2u && p <= 5u))   /* (the TUTORIAL: PERFORM,
+                                          * GENERATOR, BRK SEQ) */   /* (5 Dec 2026, FLEXOR: BEGINNER PERFORM,
+                                          * GENERATOR, BRK SEQ as presets; SPLIT, CHAOS, CHAOS+, SHRED: EXPERT) */
             break;
     }
     return p;
@@ -1166,7 +1168,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         else if (btn & 1u << B_SEL)
             break_turn(d);           /* (4 Dec 2026, FLEXOR: SEL + ALGORITHM the break on every page; BREAK TIME, there
                                       * where ALGORITHM alone was the break since 0.9.26, REC + ALGORITHM's now) */
-        else if (ui.page == PG_CHAOS && ui.chpg == 3u)
+        else if (ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice)
             poly_row_turn(d);        /* (30 Nov 2026: POLY, ALGORITHM the row, KICK SNARE HAT MIX) */
         else if (ui.page == PG_OVL && !ui.opage)
             ovl_step(d);             /* (0.9.52, FLEXOR: ARP, ALGORITHM the 16 effects in order; SEL + ALGORITHM
@@ -1331,11 +1333,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     } else if (ui.kil_focus && k == EN_K4) {   /* (3 Dec 2026: KIL held, K4: LINK TO OFF / FX1-FX4; K3 the page's,
                                       * FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus souvent possible") */
         kil_link_turn(d);
-    } else if (key_tuned() >= 0) {   /* a white key held: K1-K4 tune its loop (LOAF BREAKER: BEGINNER, not) */
-        if (!set.novice)
-            key_knob_turn(key_tuned(), k - EN_K1, d);
-        else
-            easy_no();               /* (0.229: said) */
+    } else if (key_tuned() >= 0 && !set.novice) {   /* a white key held: K1-K4 tune its loop (5 Dec 2026: BEGINNER,
+                                      * the page's knobs as if no key were held, never a blank) */
+        key_knob_turn(key_tuned(), k - EN_K1, d);
     } else if (ui.pad_focus >= 0 && pad_knob_name(ui.pad_focus, k - EN_K1))   /* a pad held: K1-K4 tune it (LOAF
                                       * BREAKER, 0.232: BEGINNER too); (1 Dec 2026, FLEXOR: "plutôt que mettre une case
                                       * vide") a knob it leaves empty stays the page's, below */
@@ -1529,7 +1529,8 @@ static void input(void)
             }
             continue;
         }
-        if (ui.page == PG_CHAOS && ui.chpg == 3u) {   /* (1 Dec 2026: HOME › POLY, the row's steps on / off) */
+        if (ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice) {   /* (1 Dec 2026: HOME › POLY, the row's steps on /
+                                          * off; BEGINNER: the slices) */
             if (kdn >> WK[i] & 1u)
                 poly_key(i);
             continue;
@@ -2864,11 +2865,11 @@ static void draw_tabs(void)
                                           * (0.9.71 SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE;
                                           * BRK SEQ last again, 4 Dec 2026) */
         static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (the room) */
-        static const char *const HB[5] = {"PERFORM", "GENERATOR", "CHAOS", "CHAOS+", "SHRED"};   /* (BEGINNER: no SPLIT,
-                                          * no BRK SEQ) */
+        static const char *const HB[3] = {"PERFORM", "GENERATOR", "BRK SEQ"};   /* (5 Dec 2026, FLEXOR: BEGINNER, BRK SEQ
+                                          * its presets; no SPLIT, CHAOS, CHAOS+, SHRED) */
         int32_t at = (int32_t)home_pos();
         if (set.novice)
-            tabs_row(x, HB, 0, 5u, at > 2 ? at - 1 : at);
+            tabs_row(x, HB, 0, 3u, at >= 2 ? 2 : at);
         else
             tabs_row(x, HS, HE, HOME_N, at);
     }
@@ -3132,6 +3133,11 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     }
     if (ui.page == PG_GEN)
         return i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
+    if (ui.page == PG_CHAOS && ui.chpg == 3u && set.novice && (i == 1 || i == 2)) {   /* (BEGINNER's BRK SEQ: HOME's
+                                          * two filters) */
+        foot_bip = 1u;
+        return sk_norm(i == 1 ? SK_BFLT : 18u, 0);
+    }
     if (ui.page == PG_CHAOS && ui.chpg)  /* (0.9.95: CHAOS+'s four lists, no fader) */
         return -1.0f;
     if (ui.page == PG_CHAOS)
@@ -3378,11 +3384,7 @@ static void draw_foot(const brk_status_t *st)
             foot_card(i, SK_NAME[selk_fn(i)], C_AMB, t, sk_norm(selk_fn(i), 0), 0);
             continue;
         }
-        if (ui.shown >= 100 && set.novice) {
-            foot_card(i, "", C_GRAY, "", -1.0f, 0);   /* (LOAF BREAKER: BEGINNER, a key held: no knob) */
-            continue;
-        }
-        if (ui.shown >= 100) {           /* a white key held: its loop, or its slice's effect */
+        if (ui.shown >= 100 && !set.novice) {   /* (5 Dec 2026: BEGINNER, a key held: the page's knobs, not blanks) */           /* a white key held: its loop, or its slice's effect */
             if (ui.key_layer)
                 slx_knob_value(ui.shown - 100, (int)i, t);
             else

@@ -1485,7 +1485,7 @@ static void track_turn(int i, int32_t d)
         return;
     }
     if (!trk_knob_ok(i)) {
-        easy_no();                       /* (BEGINNER: not this one) */
+        easy_no(knob_name(i));           /* (BEGINNER: not this one) */
         return;
     }
     if (ui.tpage == 7u) {                /* (0.9.58: DROPS: K1 the drop; K2-K4 its BUILD, STYLE, AFTER DROP) */

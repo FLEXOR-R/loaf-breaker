@@ -8,7 +8,8 @@
  * quits it, SEL + GLO skips a step. set.tut: 0 off, 1..TUT_N the step running (kept with SAVE), TUT_DONE finished.
  * (Part of app.c's unity: included there in order, before screen.c, which draws the header.) */
 
-enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD };   /* (0.9.2, FLEXOR: HOME's tabs) */
+enum { TC_HGEN = 100, TC_HSET, TC_HVIEW, TC_HBACK, TC_HHOLD, TC_BSQPG, TC_BSQ };   /* (0.9.2, FLEXOR: HOME's tabs; 5 Dec
+                                          * 2026 BRK SEQ's presets) */
 enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT, TC_STOP, TC_KEYS4, TC_KPRE, TC_DISTO, TC_SHAPE, TC_TAIL, TC_PRESETS,
        TC_SNPG, TC_PPRE, TC_PFX, TC_SEQ, TC_KICKS, TC_SNARE, TC_FXPG, TC_FXT, TC_DROP, TC_SAVE, TC_END };
 #define TK_WHITE 1u                      /* (the keys a step blinks: the white ones, the black ones) */
@@ -16,43 +17,33 @@ enum { TC_HOME, TC_PLAY, TC_SLICES, TC_BRK, TC_PAD, TC_OVLPG, TC_OVLKEY, TC_EDIT
 #define TK_DRUMS 4u                      /* (keys 1-4: the kick, the snare, the hat, the clap, stopped) */
 #define TK_KEY1 8u                       /* (key 1: the kick) */
 #define TK_KEY2 16u                      /* (key 2: the snare) */
-#define TUT_LESSONS 10u
+#define TUT_LESSONS 11u
 static const char *const TUT_LESSON[TUT_LESSONS] = {"THE BREAK", "EFFECTS", "THE KICK", "THE DRUMS", "THE PATTERN", "THE FX",
-                                                    "THE DROP", "SAVE", "DONE", "HOME"};
+                                                    "THE DROP", "SAVE", "DONE", "HOME", "BRK SEQ"};
 static const struct {
     uint8_t lesson, cond, keys, wait;    /* (wait: 1, its result to hear: 5 s before the next; 0: at once) */
     uint16_t btn;                        /* (the buttons it blinks: bit B_*) */
     const char *say;
-} TUT[] = {                              /* (LOAF BREAKER, 0.235, FLEXOR: 23 steps (0.244: 25, the OVERLAY page; 0.246, FLEXOR: 24, the ARP key's step gone; 0.252: 26, THE PATTERN before THE KICK, the kick and the snare heard stopped on keys 1-4), BEGINNER as he chose it: its KICK's
-                                          * pages, the drums' PRESET and FX by SELECT, the FX page) */
-    {0u, TC_HOME, 0u, 0u, 1u << B_HOME, "PRESS HOME: THE PERFORM MENU"},
+} TUT[] = {                              /* (5 Dec 2026, FLEXOR: "refaire le tuto logiquement en évitant qu'il y ait trop
+                                          * d'étapes": 18, the 29 before cut down and in the order things are built: the
+                                          * break and its keys, an effect, a BRK SEQ preset, the pattern's kick and snare,
+                                          * the kick's sound, the snare's, the FX chain, the drop, SAVE; the BEGINNER of
+                                          * that day. Playing all along: no stop to hear a kick on key 1 any more) */
     {0u, TC_PLAY, 0u, 1u, 1u << B_PLAY, "PRESS PLAY: THE BREAK PLAYS"},
     {0u, TC_SLICES, TK_WHITE, 1u, 0u, "PLAY THE WHITE KEYS: ITS SLICES"},
     {0u, TC_BRK, 0u, 1u, 0u, "TURN ALGORITHM: ANOTHER BREAK"},
-    {9u, TC_HGEN, 0u, 0u, 1u << B_HOME, "PRESS HOME AGAIN: GENERATOR"},   /* (0.9.2, FLEXOR: HOME's tabs) */
-    {9u, TC_HBACK, 0u, 0u, 1u << B_HOME, "PRESS HOME AGAIN: PERFORM"},   /* (0.9.56: SETTINGS in SYSTEM) */
-    {9u, TC_HVIEW, 0u, 1u, 1u << B_HOME, "HOLD HOME: THE SLICES"},
-    {9u, TC_HHOLD, 0u, 1u, 1u << B_HOME, "HOLD HOME: THE WAVEFORM AGAIN"},
     {1u, TC_PAD, TK_BLACK, 1u, 0u, "HOLD A BLACK KEY: AN EFFECT"},
-    {1u, TC_OVLPG, 0u, 0u, 1u << B_ARP, "PRESS ARP: ALL THE EFFECTS"},   /* (0.244: the OVERLAY page back) */
-    {1u, TC_OVLKEY, TK_WHITE, 1u, 0u, "HOLD WHITE KEYS: AN EFFECT EACH"},
-    {4u, TC_SEQ, 0u, 0u, 1u << B_SEQ, "PRESS SEQ: THE PATTERN"},   /* (0.252, FLEXOR: THE PATTERN before THE
-                                          * KICK: kicks in it first) */
+    {10u, TC_BSQPG, 0u, 0u, 1u << B_HOME, "PRESS HOME TWICE: BRK SEQ"},
+    {10u, TC_BSQ, 0u, 1u, 0u, "TURN KNOB 1: A BREAK PATTERN"},
+    {4u, TC_SEQ, 0u, 0u, 1u << B_SEQ, "PRESS SEQ: THE PATTERN"},
     {4u, TC_KICKS, TK_WHITE, 1u, 0u, "WHITE KEYS: PUT 2 KICKS IN"},
     {4u, TC_SNARE, TK_WHITE, 1u, 0u, "ALGORITHM TO SNARE, ADD ONE"},
     {2u, TC_EDIT, 0u, 0u, 1u << B_EDIT, "PRESS EDIT: THE KICK"},
-    {2u, TC_STOP, 0u, 0u, 1u << B_PLAY, "PRESS PLAY: STOP THE BREAK"},   /* (0.252, FLEXOR: heard stopped, keys 1-4) */
-    {2u, TC_KEYS4, TK_DRUMS, 1u, 0u, "KEYS 1-4: KICK SNARE HAT CLAP"},
-    {2u, TC_KPRE, TK_KEY1, 1u, 0u, "TURN KNOB 1, KEY 1: HEAR THE KICK"},
-    {2u, TC_DISTO, TK_KEY1, 1u, 0u, "TURN KNOB 2, KEY 1: ITS DISTO"},
-    {2u, TC_SHAPE, 0u, 0u, 1u << B_EDIT, "PRESS EDIT: SHAPE, ITS TAIL"},
-    {2u, TC_TAIL, TK_KEY1, 1u, 0u, "TURN KNOB 3, KEY 1: LONGER TAIL"},
-    {2u, TC_PRESETS, TK_KEY1, 1u, 0u, "TURN PRESETS, KEY 1: KICK 2"},
+    {2u, TC_KPRE, 0u, 1u, 0u, "TURN KNOB 1: ANOTHER KICK"},
+    {2u, TC_DISTO, 0u, 1u, 0u, "TURN KNOB 2: ITS DISTO"},
     {3u, TC_SNPG, 0u, 0u, 0u, "TURN SELECT: THE SNARE"},
-    {3u, TC_PPRE, TK_KEY2, 1u, 0u, "TURN KNOB 1, KEY 2: ITS PRESETS"},
-    {3u, TC_PFX, TK_KEY2, 1u, 0u, "TURN KNOB 2, KEY 2: ITS FX"},
-    {5u, TC_FXPG, 0u, 0u, 1u << B_FX, "PLAY, THEN PRESS FX: EFFECTS"},   /* (0.252: playing again) */
-    {5u, TC_FXT, 0u, 1u, 0u, "TURN PRESETS: AN EFFECT"},
+    {3u, TC_PPRE, 0u, 1u, 0u, "TURN KNOB 1: ANOTHER SNARE"},
+    {5u, TC_FXT, 0u, 1u, 1u << B_FX, "FX, THEN PRESETS: AN EFFECT"},
     {6u, TC_DROP, 0u, 1u, 1u << B_SEL | 1u << B_ENV, "PLAYING: HOLD SEL, PRESS ENV"},
     {7u, TC_SAVE, 0u, 0u, 1u << B_SAVE, "PRESS SAVE: ALL KEPT"},
     {8u, TC_END, 0u, 0u, 0u, "THE REST: THE MANUAL. ENJOY!"},
@@ -65,7 +56,7 @@ static int tut_on(void) { return set.tut >= 1u && set.tut <= TUT_N; }
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
 static struct {
     uint32_t wk, padm, padn, kturn, sk4, lane, saves, home, kpre, t, fx, ovlk;
-    uint8_t kslot, drop, brk, disto, ppre, pfx;
+    uint8_t kslot, drop, brk, disto, ppre, pfx, bsq;
     float tail;
 } tut_at;
 static uint32_t tut_fx_sig(void)        /* (the FX chain's first two slots: their effects, presets included) */
@@ -95,6 +86,7 @@ static void tut_mark(void)
     tut_at.pfx = perc_x(PV_SNARE)[PX_FX];
     tut_at.fx = tut_fx_sig();
     tut_at.ovlk = tut_ovl;
+    tut_at.bsq = set2.pl_cur;
     tut_at.t = plat_ms();
     tut_drs = 0u;
 }
@@ -120,7 +112,7 @@ static void tut_start(void)              /* SETUP K3 left of BEGINNER: from wher
 #define TUT_ASK 0xFDu
 static uint8_t ask_sel = 1u, ask_drawn = 0xFFu;
 static const char *const ASK_NAME[3] = {"TUTORIAL", "BEGINNER", "EXPERT"};
-static const char *const ASK_TEXT[3][2] = {{"26 GUIDED STEPS", "THE BUTTONS TO PRESS BLINK"},
+static const char *const ASK_TEXT[3][2] = {{"18 GUIDED STEPS", "THE BUTTONS TO PRESS BLINK"},
                                            {"THE ESSENTIALS", "PLAY RIGHT AWAY"},
                                            {"EVERYTHING", "EVERY SETTING, EVERY PAGE"}};
 static void tut_quit(void);
@@ -206,6 +198,10 @@ static int tut_done(uint32_t c, const brk_status_t *st)
         return ui.page == PG_HOME;
     case TC_HHOLD:
         return ui.page == PG_HOME && !ui.blocks;
+    case TC_BSQPG:                       /* (5 Dec 2026: HOME's BRK SEQ, its presets) */
+        return PL_PAGE;
+    case TC_BSQ:                         /* (a preset picked: playing, or asked for the bar's end) */
+        return !poly_off && (set2.pl_cur != tut_at.bsq || pl_next < PL_WHEEL);
     case TC_HOME:                        /* (HOME pressed, PERFORM: on it already, it stays: tut_home_stay) */
         return tut_home != tut_at.home && ui.page == PG_HOME;
     case TC_PLAY:
@@ -225,7 +221,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
     case TC_SHAPE:                       /* (BEGINNER's KICK, its SHAPE page) */
         return ui.page == PG_KICK && keasy_pg == 1u;
     case TC_TAIL:                        /* (three detents longer; 0.252: then key 1, heard) */
-        return set.kick.l[KL_SUB].decay - tut_at.tail >= 0.059f && (tut_heard & 1u);
+        return set.kick.l[KL_SUB].decay - tut_at.tail >= 0.059f && (tut_heard & 1u || st->playing);
     case TC_STOP:
         return !st->playing;
     case TC_KEYS4:                       /* (the four drums each played once, stopped) */
@@ -233,20 +229,20 @@ static int tut_done(uint32_t c, const brk_status_t *st)
     case TC_SNPG:
         return ui.page == PG_PERC && ui.einst == DR_SNARE;
     case TC_PPRE:                        /* (0.252: and key 2 after it, heard) */
-        return perc_x(PV_SNARE)[PX_PRE] != tut_at.ppre && (tut_heard & 2u);
+        return perc_x(PV_SNARE)[PX_PRE] != tut_at.ppre && (tut_heard & 2u || st->playing);
     case TC_PFX:
-        return perc_x(PV_SNARE)[PX_FX] != tut_at.pfx && (tut_heard & 2u);
+        return perc_x(PV_SNARE)[PX_FX] != tut_at.pfx && (tut_heard & 2u || st->playing);
     case TC_FXPG:                        /* (0.252: playing again) */
         return ui.page == PG_FX && st->playing;
     case TC_FXT:
         return tut_fx_sig() != tut_at.fx;
     case TC_KPRE:                        /* (another kick, then key 1: heard; 0.252) */
-        return tut_kpre != tut_at.kpre && (tut_heard & 1u);
+        return tut_kpre != tut_at.kpre && (tut_heard & 1u || st->playing);   /* (5 Dec 2026: playing, heard) */
     case TC_PRESETS:
-        return set.kslot != tut_at.kslot && (tut_heard & 1u);
+        return set.kslot != tut_at.kslot && (tut_heard & 1u || st->playing);
     case TC_DISTO:                       /* (five detents either way: 10 %, then key 1) */
         return (KICK_TERROR(&set.kick) >= tut_at.disto + 10u || KICK_TERROR(&set.kick) + 10u <= tut_at.disto) &&
-               (tut_heard & 1u);
+               (tut_heard & 1u || st->playing);
     case TC_SEQ:
         return ui.page == PG_SEQ;
     case TC_KICKS:
@@ -280,6 +276,7 @@ static const char *tut_away(uint32_t c, uint16_t *btn)
             return "PRESS HOME: BACK TO PERFORM";
         }
         return 0;
+    case TC_PLAY:                        /* (5 Dec 2026: the first step, from SETUP: HOME first) */
     case TC_SLICES:
     case TC_BRK:
         if (!home) {
@@ -330,10 +327,16 @@ static const char *tut_away(uint32_t c, uint16_t *btn)
         if (c == TC_KICKS && !sl_kick(ui.seq_lane))
             return "TURN SELECT: THE KICK LANE";
         return 0;
-    case TC_FXT:
+    case TC_FXT:                         /* (5 Dec 2026: the FX page and its PRESETS one step) */
         if (ui.page != PG_FX) {
             *btn = 1u << B_FX;
-            return "PRESS FX: BACK TO THE EFFECTS";
+            return 0;
+        }
+        return 0;
+    case TC_BSQ:
+        if (!PL_PAGE) {
+            *btn = 1u << B_HOME;
+            return "PRESS HOME: BACK TO BRK SEQ";
         }
         return 0;
     default:
@@ -439,7 +442,8 @@ static void tut_leds(uint32_t *b, uint32_t *k, int playing)   /* the step's butt
         }
     }
     *b |= TUT[s].btn;
-    if ((TUT[s].cond == TC_DROP || TUT[s].cond == TC_FXPG || TUT[s].cond == TC_FXT) && !playing)   /* (the drop, the
+    if ((TUT[s].cond == TC_DROP || TUT[s].cond == TC_FXPG || TUT[s].cond == TC_FXT || TUT[s].cond >= TC_KPRE) && !playing
+        && TUT[s].cond != TC_SAVE && TUT[s].cond != TC_END)   /* (the drop, the
                                           * FX: PLAY first) */
         *b |= 1u << B_PLAY;
     for (i = 0; i < 16u && TUT[s].keys & TK_WHITE; i++)

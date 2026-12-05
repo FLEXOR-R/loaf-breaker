@@ -1,6 +1,7 @@
 # LOAF BREAKER: SYSTEM › SETUP's MODE (K3). BEGINNER (left): the KICK menu is three pages on OUT's part (0.229, FLEXOR's
 # checklist): KICK (K1 PRESET, K2 DISTO, K3 SUB DRIVE, K4 DRIVE), SHAPE (K1 P DROP, K2 DROP TIME, K3 TAIL, K4 TAIL MODE)
-# and MIX (the layers' levels: SUB, PUNCH, GRIT, CLICK); EDIT again and ALGORITHM go round them; SUB DRIVE OFF at the
+# , SCULPT (PRE LOW / MID / HIGH, XSUB) and EQ (the KICK EQ: LOW MID HIGH LEVEL; 5 Dec 2026, FLEXOR) and MIX (the
+# layers' levels: SUB, PUNCH, GRIT, CLICK); EDIT again and ALGORITHM go round them; SUB DRIVE OFF at the
 # left; the header KICK SN HH CP, SELECT going round them (0.230); LFO: LEVELS and SENDS only. EXPERT (right): the whole
 # menu again, from OUT.
 #   app/build/host/loaf-breaker_host tests/scenarios/novice.txt app/build/scenarios
@@ -25,6 +26,12 @@ expect keasy 1
 tap EDIT
 wait 300
 expect keasy 2
+tap EDIT
+wait 300
+expect keasy 3
+tap EDIT
+wait 300
+expect keasy 4
 tap EDIT
 wait 300
 expect kpage 4
@@ -70,6 +77,16 @@ shot nv_shape.png
 tap EDIT
 wait 300
 expect keasy 2
+wait 1500
+shot nv_sculpt.png
+tap EDIT
+wait 300
+expect keasy 3
+wait 1500
+shot nv_eq.png
+tap EDIT
+wait 300
+expect keasy 4
 wait 1500
 shot nv_mix.png
 turn SELECT 1 80

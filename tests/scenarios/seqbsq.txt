@@ -128,23 +128,20 @@ expect gpage 2
 turn K3 -1 10
 wait 300
 shot setup_mode.png
-# HOME: PERFORM GENERATOR CHAOS CHAOS+ SHRED, then PERFORM again
+# HOME: PERFORM GENERATOR BRK SEQ (its presets: 5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute break seq en
+# mode presets", then "enlève chaos en mode débutant"), then PERFORM again; SEQ's tabs: no BRK SEQ there
 tap HOME
 wait 300
 expect page 0
 tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-expect page 13
-expect chpg 2
-shot home_beginner.png
+wait 300
 tap HOME
 wait 300
+expect page 13
+expect chpg 3
+shot home_beginner.png
+tap HOME
+wait 600
 expect page 0
 tap SEQ
 wait 300

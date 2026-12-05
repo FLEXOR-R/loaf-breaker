@@ -199,14 +199,14 @@ static void tap_tempo(void)
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's BREAK its LEVEL alone (K4; the pitch: OCT), GROOVE its SWING alone */
 static int glo_knob_ok(int i)
 {
-    return !set.novice || ui.page != PG_GLOBAL || (ui.gpage == GP_FILL ? i < 3 : ui.gpage == GP_BREAK ? i == 3 : ui.gpage == 2u ? i != 1 : 1);
+    return !set.novice || ui.page != PG_GLOBAL || (ui.gpage == GP_FILL ? i < 3 : ui.gpage == GP_BREAK ? i == 0 || i == 3 : ui.gpage == 2u ? i != 1 : 1);
 }
 static void global_turn(int i, int32_t d)
 {
     static const char *const NAME[4] = {"CLOCK IN", "CLOCK OUT", "BLUETOOTH", "BREAK TIME"};
     char t[16];
     if (!glo_knob_ok(i)) {
-        easy_no();
+        easy_no(knob_name(i));
         return;
     }
     if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: SEQ's SETTINGS (GROOVE until 0.9.30): K1 SWING; 0.9.31, FLEXOR:
@@ -867,7 +867,7 @@ static void split_turn(int i, int32_t d)
     uint32_t was = sp_get(set.brk), v = was;   /* (0.9.71, FLEXOR: the break playing's own split, kept for it) */
     char t[16];
     if (set.novice) {
-        easy_no();
+        easy_no("SPLIT");
         return;
     }
     if (set.brk >= WK_NB) {
@@ -1037,9 +1037,12 @@ static uint32_t pl_row(void)             /* the row, made valid (a lane shortene
         return PL_MIX;
     return r % 4u < pl_bars(r / 4u) ? r : r & ~3u;
 }
+static const char *const PE_NAME[4] = {"PRESET", "BRK FLT", "DRUM FLT", "PICK"};   /* (5 Dec 2026: BEGINNER's BRK SEQ) */
 static const char *pl_kname(int i)       /* (the row's knobs' names) */
 {
     uint32_t r = pl_row();
+    if (set.novice)
+        return PE_NAME[i & 3];
     return PL_NAME[r >= PL_MIX ? 1 : r / 4u == PL_FXL ? 2 : 0][i & 3];
 }
 static int pl_get(uint32_t l, uint32_t s)
@@ -1124,9 +1127,15 @@ static void pl_load_turn(int32_t sg)
     app_say(pl_ld ? "LOADED" : "BACK TO", t);
     pl_changed();
 }
+static void pe_value(int i, char *t);
+static void pe_turn(int i, int32_t d);
 static void poly_value(int i, char *t)
 {
     const pl_pat_t *p = poly_now;
+    if (set.novice) {
+        pe_value(i, t);
+        return;
+    }
     uint32_t r = pl_row(), l = r / 4u;
     t[0] = 0;
     if (r < PL_MIX) {
@@ -1163,6 +1172,10 @@ static void poly_turn(int i, int32_t d)
     uint32_t r = pl_row(), l = r / 4u, n, s;
     int32_t sg = d > 0 ? 1 : -1;
     char t[16], nm[24];
+    if (set.novice) {
+        pe_turn(i, d);
+        return;
+    }
     if (r < PL_MIX && i == 0) {          /* LENGTH: 16 32 64; longer, the new bars as the first (when empty) */
         uint32_t was = pl_n(l), at = was < 16u ? was - 1u : was == 16u ? 15u : was == 32u ? 16u : 17u, e = 1u;   /* (1-15, then
                                           * 16 32 64, 2 Dec 2026) */
@@ -1284,22 +1297,25 @@ static void pl_row_say(void)
     app_say(r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
 }
 static uint8_t pl_dbar;                  /* (the bar shown: the row's; MIX keeps the bar it was reached from) */
-static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, each bar's MIX after its lanes (K S H L FX MIX
-                                          * of bar 1, of bar 2 ..), round (2 Dec 2026, FLEXOR: MIX on every page, no
+static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, MIX after each window's two bars (K S H L FX
+                                          * of bar 1, of bar 2, MIX, then bars 3 and 4 ..), round (2 Dec 2026, FLEXOR: MIX on every page, no
                                           * scrolling down to reach it) */
 {
     uint8_t o[PL_MIX + 8u], ob[PL_MIX + 8u];
     uint32_t r = pl_row(), n = 0u, b, l, at = 0u, nb = 1u;
     for (l = 0; l < 5u; l++)
         nb = pl_bars(l) > nb ? pl_bars(l) : nb;
-    for (b = 0; b < nb; b++) {
+    for (b = 0; b < nb; b++) {           /* (5 Dec 2026, FLEXOR: the left bar's rows, then the right bar's, then MIX,
+                                          * then the next window's: bars 3-4) */
         for (l = 0; l < 5u; l++)
             if (b < pl_bars(l)) {
                 ob[n] = (uint8_t)b;
                 o[n++] = (uint8_t)(l * 4u + b);
             }
-        ob[n] = (uint8_t)b;
-        o[n++] = PL_MIX;
+        if (b % 2u == 1u || b == nb - 1u) {
+            ob[n] = (uint8_t)(b & ~1u);
+            o[n++] = PL_MIX;
+        }
     }
     while (at < n && !(o[at] == r && (r != PL_MIX || ob[at] == pl_dbar % nb)))
         at++;
@@ -1469,33 +1485,52 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv_text(xx, 65, &FONT_XS, nx, C_AMB);
         }
     }
-    for (l = 0; l < 5u; l++) {
-        uint32_t b = pl_dbar % pl_bars(l);
-        int own = b == pl_dbar, now = pl_step_now(st, l);
-        int sel = r == l * 4u + b;       /* (4 Dec 2026, FLEXOR: "une ligne un petit peu en surbrillance ... pour savoir si
-                                          * je suis sur le kick, le snare, le hat, le loop ou le fx" when ALGORITHM moves:
-                                          * the row framed white, its letter filled with its colour, its empty steps lit) */
-        y = y0 + (int32_t)l * h;
-        if (sel) {
-            cv_rect(0, y - 1, 240, h + 1, C_WHITE);
-            cv_rect(1, y, 238, h - 1, C_LINE);
-            cv_rect(1, y, 15, h - 1, LC[l]);
-            cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], C_BLACK);
-        } else
-            cv_text(3, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
-        for (s = 0; s < 16u && s < pl_n(l); s++) {
-            uint32_t q = b * 16u + s, n = pl_n(l);
-            int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u), ww = 12;   /* (16 steps: the beats apart) */
-            int on = pl_get(l, q);
-            uint16_t c = now == (int32_t)q ? C_WHITE : on ? (own ? LC[l] : C_GRAY) : sel ? RGB(78, 78, 88) : C_BLOCK;
-            if (n < 16u) {               /* (fewer: the steps stretched to the screen's width, as the first POLY) */
-                xx = 18 + (int32_t)(s * 222u / n);
-                ww = 18 + (int32_t)((s + 1u) * 222u / n) - xx - 1;
+    {                                    /* (5 Dec 2026, FLEXOR: "la même vision ... 32 pas ... les deux parties de 16 pas
+                                          * séparées ... un encadrement ... sur les 16 pas des 4 rangées ... la ligne sur
+                                          * laquelle je suis soulignée"): two bars side by side, the window of the bar the
+                                          * row is in (bars 1-2, then 3-4), the bar edited framed over every lane, the
+                                          * row underlined; a lane shorter than the window: its own bars round, dim */
+        static const int32_t HX[2] = {19, 131};   /* (each half: 16 steps of 6, the beats 2 apart: 102 wide) */
+        uint32_t w0 = (pl_dbar / 2u) * 2u, ab = pl_dbar % 2u, hb;
+        int on_mix = r >= PL_MIX;
+        for (l = 0; l < 5u; l++) {
+            int now = pl_step_now(st, l), sel = !on_mix && r / 4u == l;
+            y = y0 + (int32_t)l * h;
+            if (sel) {
+                cv_rect(1, y + 1, 15, h - 2, LC[l]);
+                cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], C_BLACK);
+            } else
+                cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], LC[l]);
+            for (hb = 0; hb < 2u; hb++) {
+                uint32_t bb = w0 + hb, nbl = pl_bars(l), b = bb % nbl, n = pl_n(l);
+                int own = bb < nbl;
+                for (s = 0; s < 16u && s < n; s++) {
+                    uint32_t q = b * 16u + s;
+                    int32_t xx = HX[hb] + (int32_t)s * 6 + (int32_t)(s / 4u) * 2, ww = 5;
+                    int on = pl_get(l, q);
+                    uint16_t c = now == (int32_t)q && own ? C_WHITE : on ? (own ? LC[l] : C_GRAY)
+                                 : sel && hb == ab ? RGB(78, 78, 88) : C_BLOCK;
+                    if (n < 16u) {       /* (fewer than 16: the steps stretched over the half) */
+                        xx = HX[hb] + (int32_t)(s * 102u / n);
+                        ww = HX[hb] + (int32_t)((s + 1u) * 102u / n) - xx - 1;
+                    }
+                    cv_rect(xx, y + 2, ww, h - 4, c);
+                    if (l == PL_FXL && on && ww >= 5)
+                        cv_text(xx + (ww - text_w(&FONT_XS, pl_fx_mark(x->fx[q]))) / 2, y + (h - 7) / 2, &FONT_XS,
+                                pl_fx_mark(x->fx[q]), C_BLACK);
+                }
             }
-            cv_rect(xx, y + 1, ww, h - 2, c);
-            if (l == PL_FXL && on)
-                cv_text(xx + (ww - text_w(&FONT_XS, pl_fx_mark(x->fx[q]))) / 2, y + (h - 7) / 2, &FONT_XS,
-                        pl_fx_mark(x->fx[q]), C_BLACK);
+            if (sel) {                   /* (the row edited: underlined under the bar framed) */
+                cv_rect(HX[ab] - 1, y + h - 2, 104, 2, C_WHITE);
+            }
+        }
+        cv_rect(126, y0 - 2, 1, 5 * h + 2, C_LINE);   /* (the two halves apart) */
+        if (!on_mix) {                   /* (the bar edited framed, its 16 steps over the five rows) */
+            int32_t fx = HX[ab] - 3, fy = y0 - 2, fw = 108, fh = 5 * h + 2;
+            cv_rect(fx, fy, fw, 1, C_WHITE);
+            cv_rect(fx, fy + fh - 1, fw, 1, C_WHITE);
+            cv_rect(fx, fy, 1, fh, C_WHITE);
+            cv_rect(fx + fw - 1, fy, 1, fh, C_WHITE);
         }
     }
     y = y0 + 5 * h + 1;
@@ -1547,11 +1582,147 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     }
     cv_oy = 0;
 }
+/* (5 Dec 2026, FLEXOR: "rajoute break seq en mode presets") BEGINNER's BRK SEQ: no grid, no editing. K1 (and PRESETS)
+ * the built-in presets in the wheel's order, OFF at the left end (the BSQ key's switch); K2 BRK FLT and K3 DRUM FLT as
+ * on PERFORM; K4 PICK. The picture: the preset's name large, its K S H L lanes drawn as they play. A preset picked while
+ * playing comes in at the bar's end (poly_frame), as PRESETS in EXPERT; from OFF at once */
+#define PE_N (PL_WHEEL - PL_PATS)
+static uint32_t pe_pos(void)             /* (0 OFF or a BP pattern, 1.. the presets' places) */
+{
+    uint32_t c = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL;
+    if ((poly_off && pl_next >= PL_WHEEL) || c < PL_PATS)
+        return 0u;
+    return pl_pos(c) - PL_PATS + 1u;
+}
+static void pe_value(int i, char *t)
+{
+    t[0] = 0;
+    if (i == 0) {
+        if (!poly_heard())               /* (off, or an empty BP pattern: nothing played) */
+            text_cat(t, "OFF");
+        else
+            pl_name(set2.pl_cur, t);
+    } else if (i == 1)
+        brk_flt_text(t);
+    else if (i == 2)
+        kick_flt_text(t);
+    else
+        text_cat(t, PL_PICK_NAME[pl_pick()]);
+}
+static void pe_turn(int i, int32_t d)
+{
+    int32_t sg = d > 0 ? 1 : -1;
+    char t[16];
+    if (i == 1) {
+        brk_flt_turn(d);
+        return;
+    }
+    if (i == 2) {
+        kick_flt_turn(d);
+        return;
+    }
+    if (i == 3) {
+        pl_pick_put((uint32_t)clamp((int32_t)pl_pick() + sg, 0, BRK_PL_PICKS - 1));
+        poly_push();
+        set_dirty = 1u;
+        app_say("PICK", PL_PICK_NAME[pl_pick()]);
+    } else {
+        int32_t p = clamp((int32_t)pe_pos() + sg, 0, (int32_t)PE_N);
+        brk_status_t st;
+        brk_status(&st);
+        if (!p) {
+            pl_next = 0xFFu;
+            set2.pl_off |= 1u;
+            poly_push();
+            app_say("BRK SEQ", "OFF");
+        } else {
+            uint32_t n = pl_ord(PL_PATS + (uint32_t)p - 1u);
+            pl_name(n, t);
+            if (st.playing && !poly_off && n != set2.pl_cur % PL_WHEEL) {
+                pl_next = (uint8_t)n;    /* (at the bar's end, poly_frame) */
+                app_say("PRESET NEXT", t);
+            } else {
+                pl_next = 0xFFu;
+                set2.pl_off &= (uint8_t)~1u;
+                set2.pl_cur = (uint8_t)n;
+                pl_assign();
+                poly_push();
+                app_say("BRK SEQ PRESET", t);
+            }
+        }
+        set_dirty = 1u;
+    }
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void draw_pe(void)                /* (y 64..205: the name, its place, the lanes as they play) */
+{
+    const uint16_t LC[4] = {DR_COL[0], DR_COL[1], DR_COL[2], RGB(120, 220, 110)};
+    static const char *const LT[4] = {"K", "S", "H", "L"};
+    brk_status_t st;
+    char nm[24], u[24];
+    int32_t y, top;
+    brk_status(&st);
+    nm[0] = 0;
+    if (!poly_heard())
+        text_cat(nm, "OFF");
+    else
+        pl_name(set2.pl_cur, nm);
+    for (top = 64; top < 206; top += 48) {
+        uint32_t n = top + 48 > 206 ? (uint32_t)(206 - top) : 48u, l, s;
+        cv_begin(240, n, C_BLACK);
+        cv_oy = -top;
+        cv_text(6, 68, &FONT_XS, "BRK SEQ PRESET", C_AMB);
+        u[0] = 0;
+        if (pe_pos()) {
+            int_text((int32_t)pe_pos(), u);
+            text_cat(u, " / ");
+            {
+                char *e = u;
+                while (*e)
+                    e++;
+                int_text((int32_t)PE_N, e);
+            }
+        }
+        cv_text(234 - text_w(&FONT_XS, u), 68, &FONT_XS, u, C_GRAY);
+        if (text2_w(&FONT_B, nm) <= 228)
+            cv_text2((240 - text2_w(&FONT_B, nm)) / 2, 82, &FONT_B, nm, !poly_heard() ? C_DIM : C_WHITE);
+        else
+            cv_text((240 - text_w(&FONT_B, nm)) / 2, 90, &FONT_B, nm, !poly_heard() ? C_DIM : C_WHITE);
+        if (pl_next < PL_WHEEL) {
+            u[0] = 0;
+            text_cat(u, "NEXT ");
+            pl_name(pl_next, u + 5);
+            cv_text((240 - text_w(&FONT_XS, u)) / 2, 118, &FONT_XS, u, C_AMB);
+        }
+        for (l = 0; l < 4u; l++) {       /* (the lanes, 32 steps at a time: the window the step playing is in) */
+            int32_t now = poly_off ? -1 : pl_step_now(&st, l), w0 = now >= 0 ? now / 32 * 32 : 0;
+            uint32_t ln = pl_n(l);
+            y = 132 + (int32_t)l * 15;
+            cv_text(2, y + 2, &FONT_XS, LT[l], poly_off ? C_DIM : LC[l]);
+            for (s = 0; s < 32u; s++) {
+                uint32_t k = (uint32_t)w0 + s;
+                int32_t x = 12 + (int32_t)s * 7;
+                int on = k < ln && pl_get(l, k);
+                uint16_t c = k >= ln ? C_BLACK : on ? (poly_off ? C_DIM : LC[l]) : C_BLOCK;
+                if ((int32_t)k == now)
+                    c = C_WHITE;
+                cv_rect(x, y + (s % 4u ? 2 : 0), 6, s % 4u ? 9 : 13, c);
+            }
+        }
+        cv_text(6, 194, &FONT_XS, "K1 / PRESETS: PICK A PRESET", C_GRAY);
+        cv_oy = 0;
+        cv_blit(0, (uint32_t)top);
+    }
+}
 static void draw_poly(void)
 {
     brk_status_t st;
     brk_status(&st);
     int32_t y;
+    if (set.novice) {
+        draw_pe();
+        return;
+    }
     for (y = 64; y < 206; y += 48) {     /* (64..111, 112..159, 160..205: the cards from 206) */
         uint32_t n = y + 48 > 206 ? (uint32_t)(206 - y) : 48u;
         cv_begin(240, n, C_BLACK);
@@ -1693,7 +1864,10 @@ static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the style
 {
     uint32_t now = plat_ms();
     if (ui.chpg == 3u) {
-        poly_preset_turn(d);
+        if (set.novice)
+            pe_turn(0, d);               /* (BEGINNER: the presets alone) */
+        else
+            poly_preset_turn(d);
         return;
     }
     if (!ui.chpg) {

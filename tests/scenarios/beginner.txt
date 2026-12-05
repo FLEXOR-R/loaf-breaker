@@ -45,7 +45,7 @@ wait 200
 expect lane_steps 32
 turn K4 2 60
 wait 200
-expect lane_steps 32
+expect lane_steps 64   # (5 Dec 2026: a drum lane's LENGTH in BEGINNER too)
 shot bg_len.png
 tap ENV
 wait 150

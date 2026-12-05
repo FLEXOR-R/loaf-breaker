@@ -558,14 +558,10 @@ static void lane_knob(int i, int32_t d)
     uint32_t m = sl_get(pat_now(), ui.seq_lane), n = 0u, k;
     char t[16];
     if (set.novice && ui.note_key) {
-        easy_no();                       /* (BEGINNER: no step menu) */
+        easy_no("STEP SETTINGS");        /* (BEGINNER: no step menu) */
         return;
-    }
-    if (set.novice && i == 3 && !sl_kick(ui.seq_lane)) {   /* (0.227, FLEXOR: BEGINNER's LENGTH the kick's alone, 16,
-                                          * 32 or 64; the drums 16) */
-        app_say("16 STEPS", "LONGER: EXPERT MODE");
-        return;
-    }
+    }                                    /* (5 Dec 2026: BEGINNER's drum lanes their LENGTH too, 16 / 32 / 64: 0.227's
+                                          * "16 STEPS" was out of date since every drum starts 32) */
     if (ui.note_key && sl_notes(ui.seq_lane) && (i || !sl_tuned(ui.seq_lane))) {   /* LOAF BREAKER: a step held, K2
                                           * its HITS (1..4 in its step), K3 its CHANCE, K4 its NUDGE (later) */
         uint32_t s = ui.note_key - 1u, dr = sl_drum(ui.seq_lane), ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;

@@ -16,7 +16,12 @@ and drums, nothing else.
 LOAF BREAKER turns the M-VAVE FM-1 into a hardcore break machine: a breakbeat cut into 16 slices, a distorted kick
 built from scratch, drums, effects and drops. You don't need the whole manual to start: these five steps are enough.
 The FM-1 starts in **BEGINNER** mode (SYSTEM › SETUP K3: GLO, then SELECT): the advanced pages stay hidden until you
-want them.
+want them. In BEGINNER, **HOME** has PERFORM, GENERATOR and **BRK SEQ** as presets alone (K1 or PRESETS: OFF, then
+the built-in break patterns; K2 BRK FLT and K3 DRUM FLT as on PERFORM; K4 PICK); the **KICK** five pages, EDIT going
+round them: KICK (PRESET, DISTO, SUB DRIVE, DRIVE), SHAPE (PITCH DROP, DROP TIME, TAIL, TAIL MODE), **SCULPT** (PRE
+LOW, PRE MID, PRE HIGH: the EQ into the distortion, its curve drawn; XSUB: the sub kept apart), **EQ** (the KICK EQ
+after it: LOW, MID, HIGH, LEVEL, its curve drawn) and MIX (the four layers' levels). A white key held leaves the
+knobs to the page; a knob BEGINNER leaves out names itself and says where it is (IN EXPERT: SETUP K3).
 
 **Or let the FM-1 show you: the TUTORIAL.** A new FM-1 asks first, after its start screen: **TUTORIAL**, **BEGINNER**
 or **EXPERT** (a knob moves the choice, PLAY takes it; white keys 1–3 too). SYSTEM › SETUP K3, turned left past
@@ -24,17 +29,15 @@ BEGINNER, starts the tutorial again.
 
 The header says one thing to do at a time and the button or keys that do it blink. When it's done, "OK!" and the
 next step: at once for a button (HOME, EDIT, SEQ, SAVE…), five seconds later where there is something to hear (an
-effect, a kick, the drop). There are 30 steps in nine lessons:
+effect, a kick, the drop). There are 18 steps, the break playing all along:
 
-- **THE BREAK**: HOME (the PERFORM menu), PLAY, the slices, ALGORITHM (another break).
-- **HOME**: HOME again (GENERATOR), HOME again (PERFORM), HOME held (the slices), HOME held again (the waveform).
-- **EFFECTS**: a black key; ARP, its page, two of its effects.
+- **THE BREAK**: PLAY, the slices (white keys), ALGORITHM (another break).
+- **EFFECTS**: a black key held.
+- **BRK SEQ**: HOME twice, KNOB 1 a break pattern.
 - **THE PATTERN**: SEQ, two kicks, a snare.
-- **THE KICK**: EDIT, PLAY to stop (stopped, white keys 1–4 play the kick, the snare, the hat and the clap); KNOB 1 a
-  built-in kick, key 1 to hear it; KNOB 2 its DISTO; EDIT again: SHAPE, KNOB 3 a longer tail; PRESETS: your twenty
-  kicks, each heard on key 1.
-- **THE DRUMS**: SELECT to the SNARE, KNOB 1 its presets, KNOB 2 its FX, heard on key 2.
-- **THE FX**: PLAY again, FX, PRESETS: an effect.
+- **THE KICK**: EDIT, KNOB 1 another kick, KNOB 2 its DISTO.
+- **THE DRUMS**: SELECT to the SNARE, KNOB 1 another snare.
+- **THE FX**: FX, PRESETS: an effect.
 - **THE DROP**: SEL + ENV.
 - **SAVE**.
 
@@ -288,7 +291,7 @@ all. A black key set to **SPL** turns the split on and off (§4).
 
 ### BRK SEQ
 
-**HOME › BRK SEQ** (EXPERT: HOME's last tab, after SHRED), a sequencer of your break's own drums, with its own **sixteen
+**HOME › BRK SEQ** (HOME's last tab, after SHRED; in BEGINNER its presets alone, above), a sequencer of your break's own drums, with its own **sixteen
 patterns**, BP1-BP16, each pattern of SEQ playing the one you gave it (above). Five lanes, each placed step by step as on SEQ:
 
 - **K** the break's kick slice, **S** its snare, **H** its hat (the Slice Map's);
@@ -298,11 +301,14 @@ patterns**, BP1-BP16, each pattern of SEQ playing the one you gave it (above). F
   empty step plays on the loop's own slice.
 
 A lane is 1 to 15, 16, 32 or 64 steps long, 32 to start (a whole break); under 16, its steps are drawn across
-the whole width and its white keys 1 to n set them. The page shows one bar of every lane at a time
-(BAR n/N at the top right), the steps on in the lane's colour, the step playing white, the FX steps with a letter (R a
-roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
+its bar's half and its white keys 1 to n set them. The page shows **two bars side by side**, 32 steps of every lane
+(bars 1 and 2, then 3 and 4 for a 64-step lane; BAR n/N at the top right, the bar you edit), the two halves apart, the
+bar you edit **framed** over the five lanes and the row you are on **underlined** (its letter filled with its colour);
+the steps on in the lane's colour, the step playing white, a lane shorter than the bar shown dim, the FX steps with a
+letter (R a roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
 
-**ALGORITHM** picks the row bar by bar: K, S, H, L, FX and **MIX** of bar 1, then of bar 2 ...: MIX is never more than a detent past the bar you are on. **SELECT** jumps straight to the next or previous bar and keeps the row you are on (K bar 1 › K bar 2 › K bar 3 › K bar 4, round within that lane's own bars), so a 64-step lane is a few detents away; the tempo is then **SEL + SELECT**, as on every page. The row you are on is framed white, its letter filled with its colour. **SEL + ALGORITHM**
+**ALGORITHM** picks the row: K, S, H, L, FX of the left bar, then of the right bar (the frame moves over), then **MIX**,
+then bars 3 and 4 the same (a new window) for a 64-step lane. **SELECT** jumps straight to the next or previous bar and keeps the row you are on (K bar 1 › K bar 2 › K bar 3 › K bar 4, round within that lane's own bars), so a 64-step lane is a few detents away; the tempo is then **SEL + SELECT**, as on every page. **SEL + ALGORITHM**
 changes the break (as on SEQ). The **white keys** put
 the row's 16 steps on and off; on the FX row, they put (or take off) the effect K2 picked.
 
@@ -334,7 +340,7 @@ turns it on again. SAVE keeps the sixteen; RESET ALL clears them.
 
 ### CHAOS
 
-**HOME › CHAOS** (after SPLIT; after GENERATOR in BEGINNER) scrambles the break **by role**, as CHOPPAH's MATHCORE
+**HOME › CHAOS** (after SPLIT; EXPERT) scrambles the break **by role**, as CHOPPAH's MATHCORE
 does. When a break loads, the FM-1 hears what each slice is (CHOPPAH's Slice Map: **K** kick, **S** snare, **H** hat,
 **P** perc, shown on the page under each slice). Then:
 
@@ -398,7 +404,8 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 ### Where things are
 
 - **HOME** (LIVE): playing, the main page. PERFORM and GENERATOR (HOME again: the next tab) both show the CDJ
-  waveform (below); in EXPERT a third tab, **SPLIT**; then **CHAOS**, **CHAOS+**, **SHRED** and, last in EXPERT, **BRK SEQ**. **SEL + PRESETS** there changes the kick (KICK
+  waveform (below); in EXPERT a third tab, **SPLIT**, then **CHAOS**, **CHAOS+**, **SHRED** and, last, **BRK SEQ**
+(BEGINNER: PERFORM, GENERATOR and BRK SEQ's presets). **SEL + PRESETS** there changes the kick (KICK
   1–20). The waveform's settings are on **SYSTEM › DISPLAY** (§7). SELECT stays the tempo.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).

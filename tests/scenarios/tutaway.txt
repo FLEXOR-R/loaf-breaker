@@ -1,7 +1,8 @@
 # LOAF BREAKER: the TUTORIAL keeps to its steps (0.249, FLEXOR: "the tutorial must flow"): a page button the step
 # doesn't ask for does nothing ("FOLLOW THE STEP"); off the step's page all the same (0.248), the header says the way
-# back and only that button blinks and works. Step 3 (the slices, HOME): EDIT held back. SEL + GLO to step 13 (two kicks
-# into the pattern; 9 before HOME's four steps, 0.9.56), still on HOME: "PRESS SEQ: BACK TO THE PATTERN"; EDIT held back, SEQ: the pattern, the step again.
+# back and only that button blinks and works. Step 1 (PLAY) from SETUP: "PRESS HOME", EDIT held back; step 2 (the
+# slices): EDIT held back. SEL + GLO to step 8 (two kicks into the pattern; 5 Dec 2026's 18 steps), still on HOME:
+# "PRESS SEQ: BACK TO THE PATTERN"; EDIT held back, SEQ: the pattern, the step again.
 #   app/build/host/loaf-breaker_host tests/scenarios/tutaway.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -13,11 +14,15 @@ wait 200
 turn K3 -1 80
 wait 300
 expect tut 1
+tap EDIT
+wait 400
+expect page 3
 tap HOME
 wait 300
+expect page 0
 tap PLAY
 wait 5600
-expect tut 3
+expect tut 2
 tap EDIT
 wait 400
 expect page 0
@@ -34,15 +39,9 @@ wait 150
 tap GLO
 wait 150
 tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
 release SEL
 wait 300
-expect tut 13
+expect tut 8
 expect page 0
 tap EDIT
 wait 400

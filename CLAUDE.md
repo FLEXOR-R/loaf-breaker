@@ -862,6 +862,26 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
   set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
   scenario xbreed.
+- BEGINNER reworked, the TUTORIAL shorter, BRK SEQ's grid in 32 (5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute
+  break seq en mode presets ... plus d'options game changer au kick ... prends le temps de tester plus souvent le mode
+  débutant"; then "enlève chaos en mode débutant", "mettre quand même sur le kick les EQ", "le graphique des eq pour la
+  page eq et pour le pre eq", "refaire le tuto logiquement en évitant qu'il y ait trop d'étapes"): BEGINNER's HOME
+  PERFORM GENERATOR BRK SEQ (main.c home_next skips 2-5 in BEGINNER and the TUTORIAL; HB[3]); BRK SEQ in BEGINNER its
+  presets alone (global.c `pe_*`, `draw_pe`, PE_NAME: K1 / PRESETS OFF then the built-ins in the wheel's order, `pe_pos`,
+  from OFF at once, playing at the bar's end through pl_next; K2 BRK FLT, K3 DRUM FLT, K4 PICK; the name large, K S H L
+  drawn as they play; ALGORITHM the break, the white keys the slices: common.c slices_page, main.c); poly_value /
+  poly_turn / pl_kname / chaos_preset_turn / draw_poly hand over in BEGINNER. The KICK's five pages (ui/kick.c KEASY,
+  KE_PAGES 5): KICK SHAPE SCULPT (KE_PREL..KE_XSUB: kpx_value / kpx_turn / kpx_norm with ui.kpage set to KP_PREQ.. for
+  the call, `ke_kpage`) EQ (KE_EQL..KE_EQLV: ps_* on KP_EQL.., `ke_ki`) MIX; `ke_fq`: SCULPT and EQ drawn in frequency
+  (kpx_picture 0 / 1). Blank knobs: a white key held in BEGINNER leaves the knobs to the page (no blank cards); BREAK's
+  PITCH (glo_knob_ok); the drums' lanes any LENGTH; common.c `easy_no(name)`: the knob's name, IN EXPERT: SETUP K3.
+  TUTORIAL 18 steps (tutor.c TUT[]: PLAY, slices, ALGORITHM, a black key, HOME twice to BRK SEQ (TC_BSQPG), K1 a preset
+  (TC_BSQ), SEQ, two kicks, a snare, EDIT, K1, K2 DISTO, SELECT the SNARE, K1, FX + PRESETS (one step), SEL + ENV, SAVE,
+  the end; playing all along: the kick and snare steps heard while playing, no key 1 / key 2; TC_PLAY's way back HOME;
+  lesson BRK SEQ). BRK SEQ's grid (EXPERT, global.c poly_strip): two bars side by side (HX 19 / 131, 6 px a step, the beats
+  2 apart), the window pl_dbar / 2 (bars 1-2, 3-4), the bar edited framed over the five lanes, the row underlined under
+  it, a lane's bar past its own bars dim; poly_row_turn: the left bar's rows, the right's, MIX, the next window. Scenario
+  beginnertour (every BEGINNER page, in CI); novice, beginner, seqbsq, poly, tutorial, tutaway updated.
 - The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
   vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
   words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,

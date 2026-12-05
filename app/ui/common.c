@@ -734,7 +734,8 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #endif
 #define SV_STEP 3u                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP) && ui.page != PG_OVL &&
-                                         !(ui.page == PG_CHAOS && ui.chpg == 3u) &&   /* (1 Dec 2026: POLY, its steps) */
+                                         !(ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice) &&   /* (1 Dec 2026: POLY, its
+                                          * steps; BEGINNER's presets: the slices) */
                                          !(ui.page == PG_GLOBAL && (ui.gpage == 3u || !ui.gpage)); }   /* (0.9.81: MIDI, the keys tap) */   /* (GLO EFFECTS: keys 1-8) */   /* (ARP: overlays) */
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 
@@ -927,4 +928,9 @@ static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const cha
 }
 
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a knob BEGINNER leaves out (drawn blank), turned: said where it is */
-static void easy_no(void) { app_say("EXPERT MODE", "SETUP K3: EXPERT"); }
+static const char *knob_name(int i);
+static void easy_no(const char *what)   /* (BEGINNER: what is left out, by its name, and where it is: 5 Dec 2026, rather
+                                          * than "EXPERT MODE" alone) */
+{
+    app_say(what && what[0] ? what : "EXPERT MODE", "IN EXPERT: SETUP K3");
+}

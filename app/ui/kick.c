@@ -243,7 +243,8 @@ static int wr_page(void) { return ui.kpage == KP_WRECK; }
                                           * HARMONICS, DRIVE ENV (kpages KP_EQL ..) */
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
-static int kfq_page(void) { return kpx_page() || po_page(); }   /* (drawn in frequency) */
+static int ke_fq(void);                  /* (5 Dec 2026, FLEXOR: BEGINNER's SCULPT and EQ, their curves) */
+static int kfq_page(void) { return kpx_page() || po_page() || ke_fq(); }   /* (drawn in frequency) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
                                             "SYNTH", "SYNTH +", "BASS", "KNOBS"};   /* (then K1 SET .. K4 SET: "K1 C SUB") */   /* (SYNTH, SYNTH +: ALGORITHM left from MIX) */
@@ -386,14 +387,25 @@ static int kp_hidden(uint32_t p) { return set.novice && p < 32u && (KP_ADV >> p 
 #define KP_PART_OUT 10u                  /* (OUT's part, BODY's last) */
 static int kick_easy(void) { return set.novice && ui.page == PG_KICK && ui.kpage == KP_OUT; }
 enum { KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE, KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE, KE_LSUB, KE_LPUNCH, KE_LGRIT,
-       KE_LCLICK, KE_N };                /* (KE_LSUB .. KE_LCLICK: the layers' levels, in KL_* order) */
-#define KE_PAGES 3u
+       KE_LCLICK, KE_PREL, KE_PREM, KE_PREH, KE_XSUB, KE_EQL, KE_EQM, KE_EQH, KE_EQLV, KE_N };   /* (KE_EQL ..: the
+                                          * KICK EQ after the disto, FLEXOR the same day: "mettre quand même sur le kick les
+                                          * EQ") */   /* (KE_LSUB .. KE_LCLICK: the layers' levels, in KL_*
+                                          * order; 5 Dec 2026, FLEXOR: "ok pour rajouter plus d'options game changer au
+                                          * kick": SCULPT, the PRE EQ's three gains and the SUB SPLIT's X FREQ) */
+#define KE_PAGES 5u
 static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE}, {KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE},
+                                           {KE_PREL, KE_PREM, KE_PREH, KE_XSUB}, {KE_EQL, KE_EQM, KE_EQH, KE_EQLV},
                                            {KE_LSUB, KE_LPUNCH, KE_LGRIT, KE_LCLICK}};
 static const char *const KE_NAME[KE_N] = {"PRESET", "DISTO", "SUB DRIVE", "DRIVE", "P DROP", "DROP TIME", "TAIL",
-                                          "TAIL MODE", "SUB", "PUNCH", "GRIT", "CLICK"};
-static const char *const KE_PAGE[KE_PAGES] = {"KICK", "SHAPE", "MIX"};
-static uint8_t keasy_pg;                 /* (the page: 0 KICK, 1 SHAPE, 2 MIX) */
+                                          "TAIL MODE", "SUB", "PUNCH", "GRIT", "CLICK", "PRE LOW", "PRE MID", "PRE HIGH",
+                                          "XSUB", "EQ LOW", "EQ MID", "EQ HIGH", "EQ LEVEL"};
+static const char *const KE_PAGE[KE_PAGES] = {"KICK", "SHAPE", "SCULPT", "EQ", "MIX"};
+static uint8_t keasy_pg;                 /* (the page: 0 KICK, 1 SHAPE, 2 SCULPT, 3 EQ, 4 MIX) */
+static int ke_px(uint32_t e) { return e >= KE_PREL && e <= KE_EQLV; }
+static int ke_fq(void) { return kick_easy() && (keasy_pg == 2u || keasy_pg == 3u); }   /* (SCULPT the PRE EQ's curve, EQ
+                                          * the KICK EQ's: "met le graphique des eq pour la page eq et pour le pre eq") */   /* (SCULPT's and EQ's: an EXPERT page's knob) */
+static uint8_t ke_kpage(uint32_t e);
+static int ke_ki(uint32_t e) { return e == KE_EQLV ? 3 : 0; }   /* (the knob on it: the gains K1, the EQ's LEVEL K4) */
 static uint32_t ke(int i) { return KEASY[keasy_pg % KE_PAGES][i & 3]; }
 static void kick_open(void)              /* the KICK menu, at its section's part */
 {
@@ -625,6 +637,11 @@ static int8_t *kpx_q(kick_px_t *x, uint32_t b) { return b == 1u ? &x->eq_q : &x-
 static float kpx_qv(const kick_px_t *x, uint32_t b)   /* (the band's Q: the MID's 1 at 0, LOW's and HIGH's 0.8) */
 {
     return (b == 1u ? 1.0f : 0.8f) * brk_exp2f_c((float)*kpx_q((kick_px_t *)x, b) * 0.25f);
+}
+static uint8_t ke_kpage(uint32_t e)
+{
+    return (uint8_t)(e == KE_PREL ? KP_PREQ : e == KE_PREM ? KP_PREQ2 : e == KE_PREH ? KP_PREQ3 : e == KE_XSUB ? KP_XSUB :
+                     e == KE_EQM ? KP_EQM : e == KE_EQH ? KP_EQH : KP_EQL);
 }
 __attribute__((noinline)) static void kpx_value(int i, char *t)
 {
@@ -1057,6 +1074,16 @@ static void kick_value(int i, char *t)
             kpre_text(t);
         return;
     }
+    if (kick_easy() && ke_px(ke(i))) {  /* (SCULPT: the EXPERT page's own K1) */
+        uint8_t kp = ui.kpage;
+        ui.kpage = ke_kpage(ke(i));
+        if (ke(i) >= KE_EQL)
+            ps_value(ke_ki(ke(i)), t);
+        else
+            kpx_value(0, t);
+        ui.kpage = kp;
+        return;
+    }
     if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
         uint32_t e = ke(i);
         switch (e) {
@@ -1235,6 +1262,17 @@ static void kick_knob_turn(int i, int32_t d)
     }
     if (ps_page()) {                     /* (2 Dec 2026: POST L M H, MB DRIVE, HARMONICS, DRIVE ENV) */
         ps_turn(i, d);
+        return;
+    }
+    if (kick_easy() && ke_px(ke(i))) {  /* (SCULPT: the EXPERT page's own K1, its say and its safety at OFF) */
+        uint8_t kp = ui.kpage;
+        ui.kpage = ke_kpage(ke(i));
+        if (ke(i) >= KE_EQL)
+            ps_turn(ke_ki(ke(i)), d);
+        else
+            kpx_turn(0, d);
+        ui.kpage = kp;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
     if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
@@ -1503,6 +1541,14 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return wr_norm(i);
     if (ps_page())
         return ps_norm(i);
+    if (kick_easy() && ke_px(ke(i))) {
+        uint8_t kp = ui.kpage;
+        float v;
+        ui.kpage = ke_kpage(ke(i));
+        v = ke(i) >= KE_EQL ? ps_norm(ke_ki(ke(i))) : kpx_norm(0);
+        ui.kpage = kp;
+        return v;
+    }
     if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
         uint32_t e = ke(i);
         switch (e) {
@@ -1862,9 +1908,9 @@ static void kick_picture(int32_t top)
     float tms = 120.0f * brk_exp2f_c((float)set.ksyn[KS_TIME] * 0.04f);
     char t[32], u[8];                    /* (t: the part's words, "PRESETS: EARLY NEXT GEN": room to spare) */
     cv_oy = -top;
-    if (kpx_page())                      /* (0.9.82: PRE EQ, SUB SPLIT: in frequency) */
+    if (kpx_page() || (ke_fq() && keasy_pg == 2u))   /* (0.9.82: PRE EQ, SUB SPLIT: in frequency; BEGINNER's SCULPT) */
         kpx_picture(hz, kpx_at(set.kslot), 0);
-    else if (po_page())                  /* (2 Dec 2026: the KICK EQ, drawn as the PRE EQ) */
+    else if (po_page() || ke_fq())       /* (BEGINNER's EQ too) */                  /* (2 Dec 2026: the KICK EQ, drawn as the PRE EQ) */
         kpx_picture(hz, kpx_at(set.kslot), 1);
     else {                               /* (the kick in time) */
     cv_rect(4, KV_MID, KV_W, 1, C_LINE);   /* (the middle; LOAF BREAKER: up, the parts' bar under it) */
@@ -1961,8 +2007,8 @@ static void kick_picture(int32_t top)
             text_cat(t, kstyle_name());
         }
         else if (kick_easy())            /* (BEGINNER's pages) */
-            text_cat(t, keasy_pg == 2u ? "THE FOUR LAYERS' LEVELS" : keasy_pg ? "THE PITCH DROP, THE TAIL"
-                                                                                : "PRESET, DISTO, DRIVE");
+            text_cat(t, keasy_pg == 4u ? "THE FOUR LAYERS' LEVELS" : keasy_pg == 3u ? "EQ AFTER THE DISTO"
+                    : keasy_pg == 2u ? "EQ BEFORE THE DISTO" : keasy_pg ? "THE PITCH DROP, THE TAIL" : "PRESET, DISTO, DRIVE");
         else if (p == KP_PART_PRESET)
             text_cat(t, "THE BUILT-IN KICKS");
         else if (kpx_part(p))            /* (0.9.82) */
@@ -2001,13 +2047,12 @@ static void kick_picture(int32_t top)
         uint32_t j;
         int32_t cx = 4, y = KV_BOT + 6;
         if (set.novice) {                /* (BEGINNER: its pages, KICK, SHAPE, MIX, as tabs; EDIT the next) */
-            for (j = 0; j < KE_PAGES; j++) {
-                int32_t x = cx + (int32_t)j * 64;
-                cv_rect(x, y, 60, 15, j == keasy_pg ? C_HI : C_DIM);
-                cv_text(x + 30 - text_w(&FONT_T, KE_PAGE[j]) / 2, y + 2, &FONT_T, KE_PAGE[j],
+            for (j = 0; j < KE_PAGES; j++) {   /* (five since 5 Dec 2026: SCULPT, EQ) */
+                int32_t x = cx + (int32_t)j * 47;
+                cv_rect(x, y, 45, 15, j == keasy_pg ? C_HI : C_DIM);
+                cv_text(x + 22 - text_w(&FONT_T, KE_PAGE[j]) / 2, y + 2, &FONT_T, KE_PAGE[j],
                         j == keasy_pg ? C_BLACK : C_GRAY);
             }
-            cv_text(cx + 198, y + 4, &FONT_XS, "EDIT", C_DIM);
         } else
             ksect_row(y);
     }
