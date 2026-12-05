@@ -670,11 +670,13 @@ static void bmx_tag(void)
  * c'en est un, pour faire comme du crossbreed et garder bien la tail du kick") MIX › CROSS: a kick that falls with a
  * snare slice of the break has its attack lowered by AMOUNT over LENGTH, back over RETURN, its tail as it was. In
  * ptest's first bytes (the 30 Nov TEST's, unread): [0] XB_TAG, [1] AMOUNT 0..20 (x 5 %, 0 OFF), [2] LENGTH, [3] RETURN
- * (XB_MS's places), [4] ON 0 SNARE, 1 SNARE + GHOST (the PERC role too), 2 ANY HIT (any slice the sequencer begins) */
+ * (XB_MS's places), [4] ON 0 SNARE, 1 SNARE + GHOST (the PERC role too), 2 ANY HIT (any slice the sequencer begins),
+ * 3 BRK MIX (a snare slice while BREAK MIX is heard and its SNARE above 0 dB: ON KICK's snares on the kick's steps) */
 #define XB_TAG 0xC8u
 #define XB_N 15u
 static const uint8_t XB_MS[XB_N] = {2u, 5u, 10u, 15u, 20u, 25u, 30u, 40u, 50u, 60u, 80u, 100u, 120u, 150u, 200u};
-#define XB_ONS 3u
+#define XB_ONS 4u                        /* (5 Dec 2026, FLEXOR: "que le cross fonctionne avec le break mix ... sur les
+                                          * snares concernés par le break mix"): 3 BRK MIX, a snare slice BREAK MIX raises */
 static void xb_tag(void)
 {
     if (set2.ptest[0] != XB_TAG) {
@@ -4384,7 +4386,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     uint32_t r = hr[a];
                     float g = r >> BRK_ROLE_SNARE & 1u ? g1 : r >> BRK_ROLE_KICK & 1u ? g0 : r >> BRK_ROLE_HAT & 1u ? g2
                               : 1.0f;
-                    int take = on == 2u ? 1 : (r >> BRK_ROLE_SNARE & 1u) || (on == 1u && r >> BRK_ROLE_PERC & 1u);
+                    int take = on == 2u ? 1 : on == 3u ? (r >> BRK_ROLE_SNARE & 1u) && g1 > 1.01f :
+                               (r >> BRK_ROLE_SNARE & 1u) || (on == 1u && r >> BRK_ROLE_PERC & 1u);
                     if (take && g > 0.06f)
                         sn[ns++] = xb_sn = (int32_t)ho[a];
                 }

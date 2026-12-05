@@ -77,9 +77,9 @@ static void bmx_turn(int i, int32_t d)
     changed_fx();
 }
 /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
- * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT */
+ * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT / BRK MIX */
 static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
-static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT"};
+static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT", "BRK MIX"};
 static void xb_value(uint32_t c, int i, char *t)
 {
     (void)c;

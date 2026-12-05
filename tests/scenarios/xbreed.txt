@@ -82,6 +82,22 @@ turn K4 2 10
 wait 4000
 expect xbhits 16
 shot cross.png
+# K4's fourth, BRK MIX (FLEXOR: "que le cross fonctionne avec le break mix ... sur les snares concernés par le break
+# mix"): a snare slice only while BREAK MIX is heard with its SNARE above 0 dB; BREAK MIX OFF: no kick lowered
+turn K4 1 10
+wait 4000
+expect xbhits 16
+turn SELECT -1 10
+wait 300
+expect mpage 5
+turn K2 4 10
+turn K4 3 10
+wait 200
+expect bmsnare 139
+turn SELECT 1 10
+wait 4000
+expect xbhits 23
+shot cross_brkmix.png
 tap PLAY
 wait 300
 turn K1 -30 10
