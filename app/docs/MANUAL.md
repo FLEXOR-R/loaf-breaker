@@ -900,6 +900,13 @@ slot. K1–K3 are the effect's settings in that part, K4 its mix; an MB COMP has
 goes back to HOME. Tap SEL on the FX page for its own shortcuts: **SEL + FX** bypasses the slot, **FX held +
 ALGORITHM** moves it along the chain, **SEL + REC** resets its effect.
 
+**BREAK MIX** (after CLIP in PRESETS' list, the chain's slots only) mixes the break itself by its drums: **K1 KICK**,
+**K2 SNARE**, **K3 HAT**, each 0 dB in the middle, down to OFF at the bottom (-24 dB a detent above it), up to +12 dB
+at the top; **K4 MIX** how much of it. Each slice goes louder or quieter by its role (the Slice Map, the K S H on HOME's
+slices: a slice with a snare counts as a snare), gliding in about 80 ms. With **KIL**'s **LINK TO** on its slot, it is
+bypassed while KIL holds the kicks out: every slice at its own level; let the kicks back in and your mix comes back with
+them (a louder snare over the kick, for one). Nothing else of the break changes, and the drums (SN HH CP) are not in it.
+
 How much of the chain you hear is the FX fader: MIX › ROUTING K1, or **LFO held + K4** on any page; the FX page's tabs
 show it as FX MIX nn %. A DELAY slot catches the slices' ECHO throws and gives DUB its four settings; a REVERB slot
 catches the VERB throws and KILL BREAK's BAR END (§3, §4). The kick has two FX slots of its own: KICK › FX1 and FX2

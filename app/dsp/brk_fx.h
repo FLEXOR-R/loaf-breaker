@@ -38,6 +38,10 @@
  *            ceiling */
 enum { FXT_EMPTY, FXT_FILTER, FXT_CRUNCH, FXT_DRIVE, FXT_PUNCH, FXT_FLANGER, FXT_RING, FXT_TREMOLO, FXT_REVERB,
        FXT_DELAY, FXT_EQ, FXT_TAPE, FXT_MBCOMP, FXT_CLIP, BRK_NFXT };
+#define FXT_BMIX 16u                     /* LOAF BREAKER (5 Dec 2026, FLEXOR: "un FX ... qui va me permettre de mixer le
+                                          * break"): BREAK MIX, the break's kick, snare and hat slices louder or quieter
+                                          * (brk_role_gain, set by app.c fx_apply); past the list's 14 and the UI's two
+                                          * presets (14, 15): no memory, nothing in the chain itself (read as EMPTY here) */
 #define BRK_DLY_DIVS 8u
 extern const char *const BRK_DLY_DIV_NAME[BRK_DLY_DIVS];
 extern const char *const BRK_FXT_NAME[BRK_NFXT];

@@ -347,7 +347,7 @@ static void kil_link_turn(int32_t d)
         text_cat(t, "FX");
         int_text(v, t + 2);
         text_cat(t, " ");
-        text_cat(t, sl->type < BRK_NFXT ? BRK_FXT_NAME[sl->type] : "-");
+        text_cat(t, sl->type < BRK_NFXT || sl->type == FXT_BMIX ? fxt_nm(sl->type) : "-");
     } else
         text_cat(t, "OFF");
     app_say("KIL LINK TO", t);

@@ -166,6 +166,11 @@ void brk_reset(void);                    /* to the pattern's first step (the nex
  * pattern starts at its step 1, not where the old one was */
 void brk_rewind(void);
 void brk_tempo(float bpm);               /* 40..300 */
+void brk_role_gain(float kick, float snare, float hat);   /* LOAF BREAKER (5 Dec 2026, FLEXOR: "mixer le break ... le
+                                          * kick, le snare, le hi-hat plus fort ou moins fort"): each slice's level by its
+                                          * role (the Slice Map: a snare's first, then a kick's, then a hat's; the others
+                                          * as they are), gliding ~80 ms; 1, 1, 1 bit for bit as before (the FX chain's
+                                          * BREAK MIX) */
 void brk_half_time(int on);             /* LOAF BREAKER: 1, the break at half the tempo (its steps every other 16th,
                                           * its own speed); the drums, the clock at the tempo; 3 HALF FAST: the same but
                                           * BRK SEQ (and the steps' rolls) counted in the tempo's 16ths, as before 0.9.110 */

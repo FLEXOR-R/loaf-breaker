@@ -10,6 +10,11 @@
 #define FX_EASY ((1u << FXT_EMPTY) | (1u << FXT_FILTER) | (1u << FXT_CRUNCH) | (1u << FXT_DRIVE) | (1u << FXT_FLANGER) | \
                  (1u << FXT_REVERB) | (1u << FXT_DELAY) | (1u << FXT_TAPE) | (1u << FXT_CLIP))
 #define FX_EASY_SLOTS 2u
+static const char *fxt_nm(uint32_t t) { return t == FXT_BMIX ? "BREAK MIX" : BRK_FXT_NAME[t % BRK_NFXT]; }
+static uint32_t bmix_tenths(float v)     /* (BREAK MIX: a knob 0..1 as tenths of a dB from -240; 0 OFF, 0.5 0 dB, 1 +12) */
+{
+    return v < 0.5f ? (uint32_t)(v * 480.0f + 0.5f) : 240u + (uint32_t)((v - 0.5f) * 240.0f + 0.5f);
+}
 static uint32_t fx_nslots(void) { return set.novice ? FX_EASY_SLOTS : BRK_FX_SLOTS; }
 static brk_fxslot_t *fx_sl(uint32_t k)
 {
@@ -220,7 +225,7 @@ static const xk_t *xk(uint32_t ty, int i)   /* effect ty's MORE knob i, 0 for no
 }
 static const char *const MODK[4] = {"RATE", "DEPTH", "SHAPE", "TARGET"};
 
-static uint32_t fx_npages(uint32_t t) { return t == FXT_EMPTY ? 1u : t == FXT_MBCOMP ? NMBP : NXP; }
+static uint32_t fx_npages(uint32_t t) { return t == FXT_EMPTY || t == FXT_BMIX ? 1u : t == FXT_MBCOMP ? NMBP : NXP; }
 static brk_fxx_t *fxx_of(uint32_t k)     /* slot k's extras, its effect's defaults if they were another's */
 {
     brk_fxx_t *x = fxx_at(k);
@@ -346,8 +351,11 @@ static const char *fx_param_name(uint32_t slot, int i)
 static const char *base_param_name(uint32_t slot, int i)   /* its MAIN part's */
 {
     const brk_fxslot_t *sl = fx_sl(slot);
+    static const char *const BM[3] = {"KICK", "SNARE", "HAT"};
     if (i == 3)
         return sl->type == FXT_EMPTY ? "" : sl->type == FXT_DELAY ? "SEND" : sl->type == FXT_EQ ? "MID FREQ" : "MIX";
+    if (sl->type == FXT_BMIX)
+        return BM[i % 3];
     return FXP_NAME[sl->type < BRK_NFXT ? sl->type : 0][i & 3];
 }
 
@@ -366,6 +374,20 @@ static void fx_value(uint32_t slot, int i, char *t)
     }
     if (sl->type == FXT_EMPTY || !fx_param_name(slot, i)[0])
         return;
+    if (sl->type == FXT_BMIX && i < 3) { /* (BREAK MIX: dB, 0 in the middle, OFF at the bottom) */
+        int32_t d = (int32_t)bmix_tenths(v) - 240;
+        if (v <= 0.001f) {
+            text_cat(t, "OFF");
+            return;
+        }
+        if (d > 0)
+            text_cat(t, "+");
+        else if (d < 0)
+            text_cat(t, "-");
+        tenths_text(d < 0 ? -d : d, t + (d != 0));
+        text_cat(t, " DB");
+        return;
+    }
     if (i == 3) {
         if (sl->type == FXT_EQ)          /* the EQ's K4: the mid's frequency */
             hz_text(200.0f * brk_exp2f(v * 4.64f), t);
@@ -545,7 +567,7 @@ static int eq_magic_is(uint32_t k)       /* an EQ set as MAGIC EQ: its extras' r
 static const char *fx_name(uint32_t k)
 {
     uint32_t r = mb_preset(k);
-    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : BRK_FXT_NAME[fx_sl(k)->type % BRK_NFXT];
+    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_sl(k)->type);
 }
 /* LOAF BREAKER: MAGIC MBC, FLEXOR's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
  * (0 dB, 8:1, 10 / 150 ms) and 6 dB down, the mid -34 dB 3:1 5 / 100 ms, the high -48 dB 2:1 2 / 60 ms and 2 dB up;
@@ -586,7 +608,7 @@ static void fx_type_turn(int32_t d)
     brk_fxslot_t *sl = fx_sl(fx_foc());
     brk_mbc_t *mc = mbc_at(fx_foc());
     uint32_t pre = mb_preset(fx_foc());
-    int32_t list[BRK_NFXT + 2], n = 0, pos = 0, t, q, dir = d > 0 ? 1 : -1, cur;
+    int32_t list[BRK_NFXT + 3], n = 0, pos = 0, t, q, dir = d > 0 ? 1 : -1, cur;
     int meq = eq_magic_is(fx_foc());
     char nm[16];
     int had;
@@ -598,6 +620,8 @@ static void fx_type_turn(int32_t d)
             continue;
         list[n++] = q;
     }
+    if (!FX_KICK() && !set.novice)       /* (5 Dec 2026: BREAK MIX, the break's own: not a kick's slot) */
+        list[n++] = (int32_t)FXT_BMIX;
     list[n++] = FXT_MAGEQ;               /* (LOAF BREAKER: FLEXOR's own, at the list's end, past CLIP) */
     list[n++] = FXT_MAGMB;
     cur = pre == 3u ? FXT_MAGMB : meq ? FXT_MAGEQ : (int32_t)sl->type;
@@ -633,6 +657,18 @@ static void fx_type_turn(int32_t d)
         return;
     }
     mc->rsv[0] = 0u;                     /* (a preset left: a plain MB COMP's detail from the start) */
+    if (t == (int32_t)FXT_BMIX) {        /* (BREAK MIX: every fader at 0 dB, the whole of it, on) */
+        brk_fx_slot_defaults(sl, FXT_EMPTY);
+        sl->type = (uint8_t)FXT_BMIX;
+        sl->p[0] = sl->p[1] = sl->p[2] = 0.5f;
+        sl->mix = 1.0f;
+        sl->on = 1u;
+        brk_fxx_defaults(fxx_at(fx_foc()), FXT_EMPTY);
+        app_say(nm, "BREAK MIX");
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        changed();
+        return;
+    }
     brk_fx_slot_defaults(sl, (int)t);
     sl->on = (uint8_t)(t != FXT_EMPTY);
     brk_fxx_defaults(fxx_at(fx_foc()), (int)t);   /* its extras: the new effect's */
@@ -662,10 +698,18 @@ static void fx_reset(void)
         *fxx_at(k) = fx_undo.x;
         *mbc_at(k) = fx_undo.m;
         fx_undo.t = 0u;
-        app_say(BRK_FXT_NAME[sl->type % BRK_NFXT], "RESET UNDONE");
+        app_say(fxt_nm(sl->type), "RESET UNDONE");
     } else {
         uint8_t on = sl->on;
         t = sl->type;
+        if (t == FXT_BMIX) {             /* (BREAK MIX: back to 0 dB) */
+            sl->p[0] = sl->p[1] = sl->p[2] = 0.5f;
+            sl->mix = 1.0f;
+            app_say("BREAK MIX", "RESET");
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+            changed();
+            return;
+        }
         if (t == FXT_EMPTY || t >= BRK_NFXT) {
             app_say("SLOT", "EMPTY");
             return;
@@ -1057,7 +1101,7 @@ static void draw_xview(uint32_t now)
     for (i = 0; i < 4u; i++)             /* the settings as the modulator leaves them (as set while it is off) */
         p[i] = sl->on ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
     cv_begin(240, 52, C_BLACK);
-    fx_chips(XP_NAME, NXP, ui.fx_page, 40, sl->on ? "ON" : "BYPASS", sl->on ? C_HI : C_DIM);
+    fx_chips(XP_NAME, t == FXT_BMIX ? 1u : NXP, ui.fx_page, 40, sl->on ? "ON" : "BYPASS", sl->on ? C_HI : C_DIM);
     {
     int32_t mid = 32, amp = 19;          /* (KICK FX 0.9.2-0.9.28 lower, its section's parts under it; 0.9.29: FX1, FX2
                                           * sections of their own, the slot's parts in the row above, as the chain's) */
@@ -1065,7 +1109,18 @@ static void draw_xview(uint32_t now)
         cv_rect(x, mid, 2, 1, C_LINE);
     if (t == FXT_EMPTY)
         cv_text(6, mid - 6, &FONT_T, "EMPTY: PRESETS PUTS AN EFFECT HERE", C_GRAY);
-    for (x = 0; t != FXT_EMPTY && x < 240; x++) {
+    if (t == FXT_BMIX)                   /* (5 Dec 2026: BREAK MIX, each role's level from 0 dB, the middle line) */
+        for (i = 0; i < 3u; i++) {
+            static const char *const L[3] = {"K", "S", "H"};
+            float v = sl->p[i];
+            int32_t w = (int32_t)(v < 0.5f ? (v - 0.5f) * 192.0f : (v - 0.5f) * 192.0f);
+            y = 14 + (int32_t)i * 13;
+            cv_text(4, y - 1, &FONT_T, L[i], DR_COL[i]);
+            cv_rect(14, y + 4, 216, 1, C_LINE);
+            cv_rect(w < 0 ? 120 + w : 120, y + 1, w < 0 ? -w : w ? w : 1, 7, sl->on ? DR_COL[i] : C_GRAY);
+            cv_rect(120, y, 1, 9, C_WHITE);
+        }
+    for (x = 0; t != FXT_EMPTY && t != FXT_BMIX && x < 240; x++) {
         float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
         y = mid - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * (float)amp);
         yb = mid - (int32_t)(base * (float)amp);
@@ -1095,7 +1150,9 @@ static void draw_xview(uint32_t now)
     }
     cv_rect(0, 14, 176, 38, C_BLOCK);    /* the modulator: its cycle, where it is, what it moves */
     shape = brk_idx(xx[FXX_SHAPE], BRK_MOD_SHAPES);
-    if (t == FXT_EMPTY || (depth > -0.01f && depth < 0.01f))
+    if (t == FXT_BMIX)
+        cv_text(6, 26, &FONT_T, "THE BREAK'S SLICES BY ROLE: KIL LINK TO", C_DIM);
+    else if (t == FXT_EMPTY || (depth > -0.01f && depth < 0.01f))
         cv_text(6, 26, &FONT_T, FX_KICK() ? "MOD OFF  (FX AGAIN: MOD)" : "MOD OFF  (ALGORITHM: MOD)", C_DIM);
     else {
         for (x = 0; shape < MOD_SH && x < 176; x++) {

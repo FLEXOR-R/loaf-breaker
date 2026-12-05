@@ -1174,6 +1174,28 @@ static inline float grain_at(const brk_break_t *b, float p)   /* (round the brea
 /* one sample of a voice: inc its speed, pf the pitch to read it at (1: as it runs). KEEP LENGTH with a pitch: two
  * grains half a cycle apart, each a triangle (the two sum to one), each reading pf times as fast from where the voice
  * was when it began; a grain begins again at the foot of its triangle, so nothing clicks */
+static float rg_t[3] = {1.0f, 1.0f, 1.0f}, rg_s[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX, its gains
+                                          * asked and as they glide) */
+static float rg_sl[BRK_MAX_SLICES];      /* (each slice's this block, by its role) */
+void brk_role_gain(float kick, float snare, float hat)
+{
+    rg_t[0] = kick;
+    rg_t[1] = snare;
+    rg_t[2] = hat;
+}
+static void role_gains(const brk_break_t *b)   /* (once a block) */
+{
+    uint32_t j;
+    for (j = 0; j < 3u; j++) {
+        float d = rg_t[j] - rg_s[j];
+        rg_s[j] = d < 1e-4f && d > -1e-4f ? rg_t[j] : rg_s[j] + d * 0.07f;
+    }
+    for (j = 0; j < BRK_MAX_SLICES; j++) {
+        uint32_t r = j < b->nslices ? b->roles[j] : 0u;
+        rg_sl[j] = r >> BRK_ROLE_SNARE & 1u ? rg_s[1] : r >> BRK_ROLE_KICK & 1u ? rg_s[0] :
+                   r >> BRK_ROLE_HAT & 1u ? rg_s[2] : 1.0f;
+    }
+}
 static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, float *acc, float *ea, float *va)
 {
     float x;
@@ -1200,6 +1222,8 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
         }
         o->g_age = age;
     }
+    if (o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
+        x *= rg_sl[o->slice];            /* (BREAK MIX: 1 bit for bit) */
     x = voice_fx_run(o, x) * o->amp * o->env;   /* the slice's own effect and level, then the voice's fade (0.9.50:
                                           * and a key's DECAY) */
     o->env *= o->env_k;
@@ -1263,6 +1287,7 @@ void brk_render(float *out, uint32_t n)
         }
         return;
     }
+    role_gains(b);
     if (p_reset != reset_seen) {
         reset_seen = p_reset;
         step = -1;
@@ -1554,6 +1579,7 @@ BRK_COLD static void pattern_defaults(void)
 /* boot (and the tests): everything back to the start, the render's state too (call it with no render running) */
 BRK_COLD void brk_init(void)
 {
+    rg_t[0] = rg_t[1] = rg_t[2] = rg_s[0] = rg_s[1] = rg_s[2] = 1.0f;   /* (BREAK MIX: every role as it is) */
     pattern_defaults();
     v[0].active = v[1].active = lv[0].active = lv[1].active = 0u;
     v[0].loop = v[1].loop = lv[0].loop = lv[1].loop = 0u;

@@ -1550,6 +1550,7 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
  * kick's (its layers, SYNTH, MORPH, CLEAN SUB, BASS, EQ, the ARP's REESE in its key): a knob of theirs applies them
  * alone (changed_fx, changed_kick) */
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
+static float bmix_g[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
 static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none */
 static void fx_apply(void)
 {
@@ -1562,6 +1563,24 @@ static void fx_apply(void)
     if (kil_linked)                      /* (3 Dec 2026, FLEXOR: KIL's LINK TO: the kicks out, that slot bypassed with them) */
         f.slot[kil_linked - 1u].on = 0u;
     brk_fx_set(&f);
+    {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, the first on: the break's kicks, snares and
+                                          * hats louder or quieter; bypassed (KIL's LINK TO too), all as they are) */
+        float g[3] = {1.0f, 1.0f, 1.0f};
+        uint32_t j;
+        for (k = 0; k < BRK_FX_SLOTS; k++)
+            if (f.slot[k].type == FXT_BMIX && f.slot[k].on) {
+                for (j = 0; j < 3u; j++) {
+                    float v = brk_clampf(f.slot[k].p[j], 0.0f, 1.0f);
+                    float db = v < 0.5f ? (v - 0.5f) * 48.0f : (v - 0.5f) * 24.0f;
+                    float lin = v <= 0.001f ? 0.0f : brk_exp2f_c(db * 0.16609640f);
+                    g[j] = 1.0f + (lin - 1.0f) * brk_clampf(f.slot[k].mix, 0.0f, 1.0f);
+                }
+                break;
+            }
+        brk_role_gain(g[0], g[1], g[2]);
+        for (j = 0; j < 3u; j++)
+            bmix_g[j] = g[j];
+    }
     brk_fx_flt_thru(bk_fthru());         /* (the FILTER key's THRU, 0.9.26) */
     for (k = 0; k < BRK_FX_SLOTS; k++) {
         brk_fx_set_mbc(k, &set.mbc[k]);
