@@ -1550,7 +1550,8 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
  * kick's (its layers, SYNTH, MORPH, CLEAN SUB, BASS, EQ, the ARP's REESE in its key): a knob of theirs applies them
  * alone (changed_fx, changed_kick) */
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
-static float bmix_g[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
+static float bmix_g[3] = {1.0f, 1.0f, 1.0f};
+static uint8_t bmix_kq;                  /* (the kicks quiet when the chain was last applied: BREAK MIX's ACTIVE) */   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
 static uint8_t kil_linked;               /* (3 Dec 2026) the slot KIL's LINK TO bypasses now, 1 + its number; 0 none */
 static void fx_apply(void)
 {
@@ -1566,14 +1567,18 @@ static void fx_apply(void)
     {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, the first on: the break's kicks, snares and
                                           * hats louder or quieter; bypassed (KIL's LINK TO too), all as they are) */
         float g[3] = {1.0f, 1.0f, 1.0f};
-        uint32_t j;
+        uint32_t j, w;
+        bmix_kq = (uint8_t)(kick_hold && (set.half_mt_off >> 6 & 3u) != 1u);   /* (the kicks quiet: KIL holds them out) */
         for (k = 0; k < BRK_FX_SLOTS; k++)
             if (f.slot[k].type == FXT_BMIX && f.slot[k].on) {
+                w = f.slot[k].mix < 0.25f ? 0u : f.slot[k].mix < 0.75f ? 1u : 2u;   /* (K4 ACTIVE: ALWAYS, WITH KICK,
+                                          * NO KICK; 5 Dec 2026, FLEXOR: "qu'il soit actif que quand il y a un kick") */
+                if ((w == 1u && bmix_kq) || (w == 2u && !bmix_kq))
+                    break;
                 for (j = 0; j < 3u; j++) {
                     float v = brk_clampf(f.slot[k].p[j], 0.0f, 1.0f);
                     float db = v < 0.5f ? (v - 0.5f) * 48.0f : (v - 0.5f) * 24.0f;
-                    float lin = v <= 0.001f ? 0.0f : brk_exp2f_c(db * 0.16609640f);
-                    g[j] = 1.0f + (lin - 1.0f) * brk_clampf(f.slot[k].mix, 0.0f, 1.0f);
+                    g[j] = v <= 0.001f ? 0.0f : brk_exp2f_c(db * 0.16609640f);
                 }
                 break;
             }

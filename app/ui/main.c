@@ -3568,7 +3568,7 @@ static void bk_more_turn(int pad, int k, int32_t d)
 static void kil_link_poll(void)
 {
     uint8_t want = (uint8_t)(kick_hold && set2.kil_link && set2.kil_link <= BRK_FX_SLOTS ? set2.kil_link : 0u);
-    if (want != kil_linked) {
+    if (want != kil_linked || (kick_hold && kil_what() != KIL_DRUMS) != bmix_kq) {   /* (and BREAK MIX's ACTIVE) */
         apply_fx = 1u;
         foot_dirty = 1u;
     }

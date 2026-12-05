@@ -9,5 +9,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - BREAK TIME: coming down from HALF FAST, HALF holds while you keep turning (REC + SELECT, the BTM key, its page), so
   HALF and HALF FAST can be juggled live without falling to NORMAL; NORMAL after a 0.4 s pause, one detent left.
 - EFFECTS: a new effect, BREAK MIX, to mix the break by its drums: K1 KICK, K2 SNARE, K3 HAT, 0 dB in the middle, down
-  to OFF, up to +12 dB; K4 MIX. Link it to KIL (K4 LINK TO): kicks out, the break as it is; kicks back, your mix back
-  (the snare louder over the kick, for one).
+  to OFF, up to +12 dB; K4 ACTIVE: WITH KICK (to start: KIL holds the kicks out, the break as it is; kicks back, your
+  mix back, the snare louder over the kick for one), NO KICK or ALWAYS.

@@ -353,7 +353,8 @@ static const char *base_param_name(uint32_t slot, int i)   /* its MAIN part's */
     const brk_fxslot_t *sl = fx_sl(slot);
     static const char *const BM[3] = {"KICK", "SNARE", "HAT"};
     if (i == 3)
-        return sl->type == FXT_EMPTY ? "" : sl->type == FXT_DELAY ? "SEND" : sl->type == FXT_EQ ? "MID FREQ" : "MIX";
+        return sl->type == FXT_EMPTY ? "" : sl->type == FXT_DELAY ? "SEND" : sl->type == FXT_EQ ? "MID FREQ" :
+               sl->type == FXT_BMIX ? "ACTIVE" : "MIX";
     if (sl->type == FXT_BMIX)
         return BM[i % 3];
     return FXP_NAME[sl->type < BRK_NFXT ? sl->type : 0][i & 3];
@@ -386,6 +387,10 @@ static void fx_value(uint32_t slot, int i, char *t)
             text_cat(t, "-");
         tenths_text(d < 0 ? -d : d, t + (d != 0));
         text_cat(t, " DB");
+        return;
+    }
+    if (i == 3 && sl->type == FXT_BMIX) {   /* (BREAK MIX's K4: when it is heard) */
+        text_cat(t, v < 0.25f ? "ALWAYS" : v < 0.75f ? "WITH KICK" : "NO KICK");
         return;
     }
     if (i == 3) {
@@ -493,7 +498,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     if (sl->type == FXT_EMPTY || i < 0 || i > 3 || !fx_param_name(slot, i)[0])
         return;
     if (i == 3)
-        sl->mix = knob_f(sl->mix, d, 0.02f, 0.0f, 1.0f);
+        sl->mix = knob_f(sl->mix, d, sl->type == FXT_BMIX ? 0.5f : 0.02f, 0.0f, 1.0f);
     else {
         if (sl->type == FXT_FILTER && i == 2)
             step = 0.5f;                 /* LP, BP, HP */
@@ -661,7 +666,7 @@ static void fx_type_turn(int32_t d)
         brk_fx_slot_defaults(sl, FXT_EMPTY);
         sl->type = (uint8_t)FXT_BMIX;
         sl->p[0] = sl->p[1] = sl->p[2] = 0.5f;
-        sl->mix = 1.0f;
+        sl->mix = 0.5f;                  /* (ACTIVE: WITH KICK) */
         sl->on = 1u;
         brk_fxx_defaults(fxx_at(fx_foc()), FXT_EMPTY);
         app_say(nm, "BREAK MIX");
@@ -704,7 +709,7 @@ static void fx_reset(void)
         t = sl->type;
         if (t == FXT_BMIX) {             /* (BREAK MIX: back to 0 dB) */
             sl->p[0] = sl->p[1] = sl->p[2] = 0.5f;
-            sl->mix = 1.0f;
+            sl->mix = 0.5f;
             app_say("BREAK MIX", "RESET");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
             changed();

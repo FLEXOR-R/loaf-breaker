@@ -1,7 +1,7 @@
 # LOAF BREAKER (5 Dec 2026, FLEXOR: "rajoute un FX ... si je l'allume, ça va me permettre de mixer le break ... le kick,
 # soit le snare, soit le hi-hat plus fort ou moins fort ... un fader qui commence à 0 ... un link to ... quand je kill le
 # kick, tout est au même niveau et quand je rallume le kick, le snare est plus fort"): BREAK MIX, an effect of the FX
-# chain: K1 KICK, K2 SNARE, K3 HAT (0 dB in the middle, OFF at the bottom, +12 dB at the top), K4 MIX; the break's
+# chain: K1 KICK, K2 SNARE, K3 HAT (0 dB in the middle, OFF at the bottom, +12 dB at the top), K4 ACTIVE; the break's
 # slices by their role. KIL held, K4 LINK TO FX1: the kicks out, BREAK MIX bypassed with them, every role as it is.
 #   app/build/host/loaf-breaker_host tests/scenarios/breakmix.txt app/build/scenarios
 wait 4200
@@ -29,10 +29,36 @@ expect bmhat 58
 shot breakmix_set.png
 tap PLAY
 wait 600
+# K4 ACTIVE (FLEXOR: "qu'il soit actif que quand il y a un kick"): WITH KICK (to start): KIL holding the kicks out, every
+# role as it is; NO KICK the other way round; ALWAYS whatever KIL does
 key b10 down
 wait 50
 turn K1 -1 10
-wait 50
+wait 100
+expect kickhold 1
+expect bmsnare 100
+expect bmkick 100
+key b10 up
+wait 200
+expect kickhold 0
+expect bmsnare 174
+turn K4 1 10
+wait 200
+expect bmsnare 100
+key b10 down
+wait 200
+expect bmsnare 174
+key b10 up
+wait 200
+expect bmsnare 100
+turn K4 -2 10
+wait 200
+expect bmsnare 174
+shot breakmix_active.png
+key b10 down
+wait 200
+expect bmsnare 174
+# ... and KIL's LINK TO on its slot: bypassed while KIL holds the kicks out, whatever ACTIVE says
 turn K4 1 10
 wait 100
 expect killink 1
