@@ -800,7 +800,8 @@ SEL KEYS and RESET ALL clear them.
 
 Left of key 1, two more: **OCT-** and **OCT+** (O- and O+). Give one a function and **SEL + OCT-** (or OCT+) plays it,
 as a black key, held while you hold OCT. With nothing given, OCT- and OCT+ pitch the break as ever, SEL or not. They
-are yours on every layout, FLEXOR LAYOUT too.
+are yours on every layout, FLEXOR LAYOUT too. On this page (and REC BLK), pressing OCT- or OCT+ jumps to it, as a black
+key pressed there does, so K3 gives it a function straight away.
 
 ![SEL BLACK: key 11 with SEL, KICKS X2 (without SEL: SUB FX)](img/screen-selblack.png "SEL BLACK")
 

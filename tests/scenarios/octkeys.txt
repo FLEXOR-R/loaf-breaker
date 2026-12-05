@@ -8,6 +8,10 @@ wait 300
 turn SELECT 2 10
 wait 300
 expect opage 2
+tap OCT+   # (5 Dec 2026: OCT+ picks itself on SEL BLK)
+wait 200
+expect bk_key 12
+expect bpitch 0
 turn K2 -2 60
 wait 200
 expect bk_key 11
@@ -57,11 +61,17 @@ wait 200
 turn SELECT 1 10
 wait 300
 expect opage 7
-turn K2 -20 60   # (to OCT-, the list's first, wherever the key was; then OCT+)
-wait 100
-turn K2 1 60
+# (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon sur sel black et rec"): on SEL BLK / REC BLK,
+# OCT- / OCT+ pressed pick themselves, as a black key does; the pitch untouched
+tap OCT-
+wait 200
+expect bk_key 11
+expect bpitch 0
+tap OCT+
 wait 200
 expect bk_key 12
+expect bpitch 0
+shot octpick.png
 turn K3 -22 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
 wait 200
 tap HOME

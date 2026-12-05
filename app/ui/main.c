@@ -1421,6 +1421,18 @@ static void input(void)
         for (o = 0; o < 2u; o++) {
             uint32_t b = o ? B_OCTUP : B_OCTDN, h = btn >> b & 1u;
             raw_o |= h << o;
+            if (ui.page == PG_OVL && BK_SL_PAGE) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
+                                          * sur sel black et rec"): on ARP › SEL BLK / REC BLK, OCT- / OCT+ pick themselves,
+                                          * as a black key there does; the pitch and their functions untouched */
+                if (h && !(oct_prev >> o & 1u)) {
+                    ui.bk_sel = (uint8_t)(11u + o);
+                    bk_say();
+                    ui.redraw |= RG_BLOCKS | RG_FOOT;
+                }
+                oct_v &= (uint8_t)~(1u << o);
+                btn &= ~(1u << b);
+                continue;
+            }
             if (h && !(oct_prev >> o & 1u)) {
                 bk_sel_dn &= (uint16_t)~(1u << (11u + o));
                 bk_rec_dn &= (uint16_t)~(1u << (11u + o));
