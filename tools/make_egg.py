@@ -3,7 +3,7 @@
 """GLOUPI BREAKS' grey pictures (LOAF LORD's egg, LOAF BREAKER's splash and title): a picture -> a C header.
 
   tools/make_egg.py art/loaf_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
-  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --huff
+  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --ac
   (the start screen's TITLE, title_data.h, gone 29 Nov 2026: it draws the splash's last rows, its lettering)
 
 --rows A:B keeps the source's rows A..B-1 (before anything else); --trim cuts the transparent margins (alpha over 40);
@@ -115,7 +115,105 @@ def huff_header(N, src, w, h, n, pal565, data):
             f"static const uint8_t {N}_HUF[{len(buf)}] = {{{body}\n}};\n"), len(buf)
 
 
-def from_header(hdr, out):
+# --ac (5 Dec 2026): each pixel coded from its neighbours, a binary range coder (LZMA's) over its grey's 4 bits, MSB
+# first, each bit's probability (12 bits, adapting by 1/16) in its context: the grey on its left (0 at a row's start)
+# and the step to the grey above (0 on the first row), clamped to -2..+2: 16 x 5 contexts of a 16-node tree. The same
+# pixels as the RLE in ~60 % of the Huffman's room; the app (screen.c ac_*) decodes it the same way.
+AC_BITS, AC_SH = 12, 4
+
+
+def ac_ctx(left, up):
+    return left * 5 + max(-2, min(2, up - left)) + 2
+
+
+def ac_pack(px, w, h):
+    P = [[1 << (AC_BITS - 1)] * 16 for _ in range(80)]
+    low, rng, cache, csize, out = 0, 0xFFFFFFFF, 0, 1, bytearray()
+
+    def shift():
+        nonlocal low, cache, csize
+        if low < 0xFF000000 or low >= 1 << 32:
+            carry, t = low >> 32, cache
+            while True:
+                out.append((t + carry) & 0xFF)
+                t = 0xFF
+                csize -= 1
+                if not csize:
+                    break
+            cache = (low >> 24) & 0xFF
+        csize += 1
+        low = (low & 0x00FFFFFF) << 8
+    for y in range(h):
+        for x in range(w):
+            v = px[y * w + x]
+            left = px[y * w + x - 1] if x else 0
+            up = px[(y - 1) * w + x] if y else 0
+            p, node = P[ac_ctx(left, up)], 1
+            for b in (3, 2, 1, 0):
+                bit = v >> b & 1
+                bound = (rng >> AC_BITS) * p[node]
+                if not bit:
+                    rng = bound
+                    p[node] += ((1 << AC_BITS) - p[node]) >> AC_SH
+                else:
+                    low += bound
+                    rng -= bound
+                    p[node] -= p[node] >> AC_SH
+                while rng < 1 << 24:
+                    rng = (rng << 8) & 0xFFFFFFFF
+                    shift()
+                node = node * 2 + bit
+    for _ in range(5):
+        shift()
+    return bytes(out)
+
+
+def ac_unpack(buf, w, h):
+    P = [[1 << (AC_BITS - 1)] * 16 for _ in range(80)]
+    pos, rng, code = 5, 0xFFFFFFFF, int.from_bytes(buf[1:5], "big")
+    px = []
+    for y in range(h):
+        for x in range(w):
+            left = px[y * w + x - 1] if x else 0
+            up = px[(y - 1) * w + x] if y else 0
+            p, node = P[ac_ctx(left, up)], 1
+            while node < 16:
+                bound = (rng >> AC_BITS) * p[node]
+                if code < bound:
+                    rng = bound
+                    p[node] += ((1 << AC_BITS) - p[node]) >> AC_SH
+                    node = node * 2
+                else:
+                    code -= bound
+                    rng -= bound
+                    p[node] -= p[node] >> AC_SH
+                    node = node * 2 + 1
+                while rng < 1 << 24:
+                    rng = (rng << 8) & 0xFFFFFFFF
+                    code = ((code << 8) | (buf[pos] if pos < len(buf) else 0)) & 0xFFFFFFFF
+                    pos += 1
+            px.append(node - 16)
+    return px
+
+
+def ac_header(N, src, w, h, n, pal565, data):
+    px = []
+    for b in data:
+        px += [b & 15] * ((b >> 4) + 1)
+    assert len(px) == w * h, "the runs do not fill the picture"
+    buf = ac_pack(px, w, h)
+    assert ac_unpack(buf, w, h) == px, "the range coder does not give the pixels back"
+    body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(buf))
+    return ("/* SPDX-License-Identifier: MPL-2.0 */\n"
+            f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, each pixel range coded "
+            f"from its neighbours (--ac) in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
+            "#pragma once\n#include <stdint.h>\n"
+            f"#define {N}_W {w}\n#define {N}_H {h}\n"
+            f"static const uint16_t {N}_PAL[{n}] = {{{pal565}}};\n"
+            f"static const uint8_t {N}_AC[{len(buf)}] = {{{body}\n}};\n"), len(buf)
+
+
+def from_header(hdr, out, ac=False):
     """--from-header: an RLE header re-packed, its pixels as they are."""
     import re
     t = hdr.read_text()
@@ -126,15 +224,15 @@ def from_header(hdr, out):
     rle = t[t.index(f"{name}_RLE["):]
     data = bytes(int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{2})", rle[rle.index("{"):]))
     src = re.search(r"from (\S+):", t).group(1)
-    text, size = huff_header(name, src, w, h, int(pal.group(1)), pal.group(2), data)
+    text, size = (ac_header if ac else huff_header)(name, src, w, h, int(pal.group(1)), pal.group(2), data)
     out.write_text(text)
-    print(f"{out}: {name} {w} x {h}, {len(data)} RLE bytes -> {size} Huffman bytes")
+    print(f"{out}: {name} {w} x {h}, {len(data)} RLE bytes -> {size} {'range coded' if ac else 'Huffman'} bytes")
 
 
 def main():
     import sys
-    if len(sys.argv) == 4 and sys.argv[1] == "--from-header":
-        from_header(Path(sys.argv[2]), Path(sys.argv[3]))
+    if len(sys.argv) in (4, 5) and sys.argv[1] == "--from-header":
+        from_header(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4:] == ["--ac"])
         return
     from PIL import Image
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -148,7 +246,8 @@ def main():
     ap.add_argument("--levels", type=int, default=16)
     ap.add_argument("--bg", type=int, default=0, help="the grey under its transparent parts and in the margins (0 black)")
     ap.add_argument("--preview", type=Path)
-    ap.add_argument("--huff", action="store_true", help="the runs Huffman coded (NAME_HUF, the app's splash)")
+    ap.add_argument("--huff", action="store_true", help="the runs Huffman coded (NAME_HUF)")
+    ap.add_argument("--ac", action="store_true", help="each pixel range coded from its neighbours (NAME_AC, the app's splash)")
     ap.add_argument("--smooth", action="store_true", help="in the three darkest greys, a pixel one grey off both its "
                     "neighbours, which agree: theirs (0.9.92: the dither's lone specks in the near-black gone, its runs "
                     "longer: the splash 1.2 KB smaller, nothing seen)")
@@ -199,7 +298,9 @@ def main():
     N = a.name.upper()
     pal565 = ", ".join(f"0x{((g >> 3) << 11) | ((g >> 2) << 5) | (g >> 3):04X}u" for g in greys)
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(data))
-    if a.huff:
+    if a.ac:
+        a.header.write_text(ac_header(N, a.src.name, w, h, n, pal565, data)[0])
+    elif a.huff:
         a.header.write_text(huff_header(N, a.src.name, w, h, n, pal565, data)[0])
     else:
       a.header.write_text(

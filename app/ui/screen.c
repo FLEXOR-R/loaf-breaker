@@ -65,44 +65,68 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
     return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
 }
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
-static uint32_t hb_sym(uint32_t *pos, const uint8_t *buf, const uint8_t *cnt, const uint8_t *sym)   /* (5 Dec 2026, FLEXOR: "on optimise
-                                          * le firmware en terme de place": a canonical code, tools/make_egg.py --huff) */
+typedef struct {                         /* the splash's range decoder (tools/make_egg.py --ac, LZMA's coder) */
+    const uint8_t *b, *e;
+    uint32_t rng, code;
+} ac_t;
+static uint32_t ac_bit(ac_t *a, uint16_t *p)   /* one bit, its probability (12 bits) adapting by 1/16 */
 {
-    int32_t code = 0, first = 0, idx = 0, ln;
-    for (ln = 1; ln < 16; ln++) {
-        code |= buf[*pos >> 3] >> (7u - (*pos & 7u)) & 1;
-        (*pos)++;
-        if (code - first < cnt[ln])
-            return sym[idx + code - first];
-        idx += cnt[ln];
-        first = (first + cnt[ln]) << 1;
-        code <<= 1;
+    uint32_t bound = (a->rng >> 12) * *p, bit = a->code >= bound;
+    if (!bit) {
+        a->rng = bound;
+        *p = (uint16_t)(*p + ((4096u - *p) >> 4));
+    } else {
+        a->code -= bound;
+        a->rng -= bound;
+        *p = (uint16_t)(*p - (*p >> 4));
     }
-    return 0u;
+    while (a->rng < 1u << 24) {
+        a->rng <<= 8;
+        a->code = a->code << 8 | (a->b < a->e ? *a->b++ : 0u);
+    }
+    return bit;
 }
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
-                                          * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 its runs
-                                          * Huffman coded, SPLASH_HUF: 8.7 KB, 12.7 KB as RLE) */
+                                          * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
+                                          * pixel range coded from its neighbours, SPLASH_AC: 5.2 KB, 8.7 KB Huffman
+                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.9 KB of stack) */
 {
-    int32_t r, sh;
+    uint16_t pr[80][16];                 /* (each context's 16-node tree: the grey on the left x 5 + the step up) */
+    uint8_t rw[2][SPLASH_W];
+    ac_t a;
+    int32_t r, sh, y = 0, i;
+    for (i = 0; i < 80 * 16; i++)
+        (&pr[0][0])[i] = 2048u;
+    a.b = SPLASH_AC + 5;
+    a.e = SPLASH_AC + sizeof SPLASH_AC;
+    a.rng = 0xFFFFFFFFu;
+    a.code = (uint32_t)SPLASH_AC[1] << 24 | (uint32_t)SPLASH_AC[2] << 16 | (uint32_t)SPLASH_AC[3] << 8 | SPLASH_AC[4];
     for (r = r0; r < h; r += sh) {
-        uint32_t i, c = 0u, hb = 0u;   /* (hb: the next code's first bit) */
-        int32_t x = 0, row = 0;
         sh = h - r < 60 ? h - r : 60;
         cv_begin(240, (uint32_t)sh, C_BLACK);
-        for (i = 0; i < SPLASH_N && row < r + sh; i++) {
-            int32_t n;
-            c = (c + hb_sym(&hb, SPLASH_HUF, SPLASH_HC[0], SPLASH_HS[0])) & 15u;
-            n = (int32_t)hb_sym(&hb, SPLASH_HUF, SPLASH_HC[1], SPLASH_HS[1]) + 1;
-            if (c && row >= r) {
-                int32_t g = gl_shift(row);   /* (the glitch: the band shifted, its light greyed) */
-                cv_rect(x0 + x + g, row - r, n, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
+        for (; y < r + sh; y++) {
+            uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
+            int32_t x, x1;
+            uint32_t left = 0u;
+            for (x = 0; x < w; x++) {
+                int32_t d = (y ? (int32_t)up[x] : 0) - (int32_t)left;
+                uint32_t node = 1u;
+                uint16_t *p = pr[left * 5u + (uint32_t)((d < -2 ? -2 : d > 2 ? 2 : d) + 2)];
+                while (node < 16u)
+                    node = node * 2u + ac_bit(&a, p + node);
+                cur[x] = (uint8_t)(left = node - 16u);
             }
-            x += n;
-            if (x >= w) {
-                x = 0;
-                row++;
+            if (y < r)
+                continue;
+            for (x = 0; x < w; x = x1) {     /* (drawn as runs of one grey) */
+                uint32_t c = cur[x];
+                for (x1 = x + 1; x1 < w && cur[x1] == c; x1++)
+                    ;
+                if (c) {
+                    int32_t g = gl_shift(y);   /* (the glitch: the band shifted, its light greyed) */
+                    cv_rect(x0 + x + g, y - r, x1 - x, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
+                }
             }
         }
         if (gl_amt) {                    /* (LOAF BREAKER: VHS: the tracking band rolling down, a smear of grey

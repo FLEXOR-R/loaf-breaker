@@ -377,11 +377,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   shape 9/10 high, centred lower (y 24). Scenario hset's home_slices.png.
 - Room (29 Nov 2026, FLEXOR: "comment gagner de la place"): the start screen's lettering is the splash's own last rows
   (screen.c grey_draw's r0, SPLASH_LOGO_ROW 164): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
-  The splash Huffman coded (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place"): its RLE runs (12,695)
-  each a grey delta (mod 16) and a length - 1, two canonical codes of 16 symbols (15 bits at most, MSB first):
-  app/splash_data.h SPLASH_HC / SPLASH_HS / SPLASH_HUF, screen.c `hb_sym` (puff's decode), grey_draw drawing the same
-  pixels (checked against the RLE build). tools/make_egg.py `--huff` (and `--from-header HDR OUT` re-codes a header
-  without the photo). Image 581,112 -> 577,396 B (~4.2 KB left), SRAM free 3,076 B (no static: the bit place local).
+  The splash range coded (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place", "grapiller un peu de mémoire
+  partout ... sans enlever les fonctionnalités"): each pixel's grey (4 bits, MSB first, a 16-node tree) by LZMA's binary
+  range coder, 12-bit probabilities adapting by 1/16, in 80 contexts: the grey on the left x 5 + the step to the grey
+  above clamped to -2..+2 (0 outside the picture). app/splash_data.h SPLASH_AC (5,223 B; Huffman runs 8,717, RLE
+  12,695), screen.c `ac_bit` / grey_draw: decoded once a drawing (the strips go on from the same decoder), its
+  probabilities and two rows on the stack (2.9 KB; the main stack is 24 KB), the same pixels (ui.txt's shots
+  identical). tools/make_egg.py `--ac` (`--huff` kept), `--from-header RLE.h OUT --ac` re-codes an RLE header (the
+  RLE one is in git before 5 Dec 2026). Image 577,396 -> 573,928 B (581,112 before both).
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
