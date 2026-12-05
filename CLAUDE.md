@@ -377,6 +377,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   shape 9/10 high, centred lower (y 24). Scenario hset's home_slices.png.
 - Room (29 Nov 2026, FLEXOR: "comment gagner de la place"): the start screen's lettering is the splash's own last rows
   (screen.c grey_draw's r0, SPLASH_LOGO_ROW 164): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
+  The splash Huffman coded (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place"): its RLE runs (12,695)
+  each a grey delta (mod 16) and a length - 1, two canonical codes of 16 symbols (15 bits at most, MSB first):
+  app/splash_data.h SPLASH_HC / SPLASH_HS / SPLASH_HUF, screen.c `hb_sym` (puff's decode), grey_draw drawing the same
+  pixels (checked against the RLE build). tools/make_egg.py `--huff` (and `--from-header HDR OUT` re-codes a header
+  without the photo). Image 581,112 -> 577,396 B (~4.2 KB left), SRAM free 3,076 B (no static: the bit place local).
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

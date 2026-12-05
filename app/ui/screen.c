@@ -65,19 +65,36 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
     return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
 }
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
-static void grey_draw(const uint8_t *rle, uint32_t len, const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
+static uint32_t hb_sym(uint32_t *pos, const uint8_t *buf, const uint8_t *cnt, const uint8_t *sym)   /* (5 Dec 2026, FLEXOR: "on optimise
+                                          * le firmware en terme de place": a canonical code, tools/make_egg.py --huff) */
+{
+    int32_t code = 0, first = 0, idx = 0, ln;
+    for (ln = 1; ln < 16; ln++) {
+        code |= buf[*pos >> 3] >> (7u - (*pos & 7u)) & 1;
+        (*pos)++;
+        if (code - first < cnt[ln])
+            return sym[idx + code - first];
+        idx += cnt[ln];
+        first = (first + cnt[ln]) << 1;
+        code <<= 1;
+    }
+    return 0u;
+}
+static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
-                                          * splash's own, its last rows: title_data.h's 6.2 KB gone) */
+                                          * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 its runs
+                                          * Huffman coded, SPLASH_HUF: 8.7 KB, 12.7 KB as RLE) */
 {
     int32_t r, sh;
     for (r = r0; r < h; r += sh) {
-        uint32_t i;
+        uint32_t i, c = 0u, hb = 0u;   /* (hb: the next code's first bit) */
         int32_t x = 0, row = 0;
         sh = h - r < 60 ? h - r : 60;
         cv_begin(240, (uint32_t)sh, C_BLACK);
-        for (i = 0; i < len && row < r + sh; i++) {
-            uint32_t b = rle[i], c = b & 15u;
-            int32_t n = (int32_t)(b >> 4) + 1;
+        for (i = 0; i < SPLASH_N && row < r + sh; i++) {
+            int32_t n;
+            c = (c + hb_sym(&hb, SPLASH_HUF, SPLASH_HC[0], SPLASH_HS[0])) & 15u;
+            n = (int32_t)hb_sym(&hb, SPLASH_HUF, SPLASH_HC[1], SPLASH_HS[1]) + 1;
             if (c && row >= r) {
                 int32_t g = gl_shift(row);   /* (the glitch: the band shifted, its light greyed) */
                 cv_rect(x0 + x + g, row - r, n, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
@@ -119,7 +136,7 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
     gl_seed = age / 40u;
     sfx_splash_d = (uint8_t)(2 + gl_amt / 4);   /* (LOAF BREAKER: its red off, the more as it jumps) */
     gl_band = age < 700u ? (int32_t)(age * (uint32_t)SPLASH_H / 560u) - 8 : -1;   /* (rolling down the picture) */
-    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+    grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
     gl_amt = 0;
     gl_band = -1;
     sfx_splash_d = 0u;
@@ -132,7 +149,7 @@ void app_splash(void)
     lcd_fill(0, 0, 240, 240, C_BLACK);
 #if CH_LOGO
     sfx_splash_d = 2u;                   /* (LOAF BREAKER: the picture's red two pixels off) */
-    grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
+    grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
     sfx_splash_d = 0u;
     {
         char t[24];                     /* (a TEST's "0.268 TEST 12" too) */
@@ -197,7 +214,7 @@ static void intro_draw(uint32_t now)
         cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
         cv_blit(0, 16);
 #if CH_LOGO                              /* LOAF BREAKER: its lettering */
-        grey_draw(SPLASH_RLE, sizeof SPLASH_RLE, SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
+        grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
                   SPLASH_LOGO_ROW);      /* (the splash's lettering, its last rows) */
 #else
         cv_begin(240, 56, C_BLACK);

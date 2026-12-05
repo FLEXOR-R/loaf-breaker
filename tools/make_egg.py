@@ -3,7 +3,7 @@
 """GLOUPI BREAKS' grey pictures (LOAF LORD's egg, LOAF BREAKER's splash and title): a picture -> a C header.
 
   tools/make_egg.py art/loaf_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
-  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth
+  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --huff
   (the start screen's TITLE, title_data.h, gone 29 Nov 2026: it draws the splash's last rows, its lettering)
 
 --rows A:B keeps the source's rows A..B-1 (before anything else); --trim cuts the transparent margins (alpha over 40);
@@ -11,14 +11,132 @@
 Transparent parts are --bg's grey (black at first). Greys reduced to LEVELS (2..16, black to white, dithered), run-length coded a byte a
 run: bits 0-3 the grey, bits 4-7 the run's length less one (1..16 pixels), rows one after another, no run crossing a
 row. The header defines NAME_W, NAME_H, NAME_PAL[], NAME_RLE[]. Needs Pillow.
+
+--huff (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place"): the runs Huffman coded instead, the same pixels
+in ~70 % of the room: each run its grey as a step from the run before's (mod 16) then its length less one, two canonical
+codes of 16 symbols (at most 15 bits), the bits MSB first. The header defines NAME_N (the runs), NAME_HC[2][16] (each
+code's count of codes of each length, [0] the greys', [1] the lengths'), NAME_HS[2][16] (their symbols in code order) and
+NAME_HUF[]; the app's grey_draw reads it. --from-header HDR re-packs an RLE header as it is, every pixel kept (no Pillow).
 """
 import argparse
 from pathlib import Path
 
-from PIL import Image
+
+
+def huff_lengths(freq):
+    """Huffman code lengths of {symbol: count} (a single symbol: 1)."""
+    import heapq
+    if len(freq) == 1:
+        return {next(iter(freq)): 1}
+    h = [(f, i, [sym]) for i, (sym, f) in enumerate(sorted(freq.items()))]
+    heapq.heapify(h)
+    ln = {sym: 0 for sym in freq}
+    k = len(h)
+    while len(h) > 1:
+        a, b = heapq.heappop(h), heapq.heappop(h)
+        for sym in a[2] + b[2]:
+            ln[sym] += 1
+        heapq.heappush(h, (a[0] + b[0], k, a[2] + b[2]))
+        k += 1
+    assert max(ln.values()) <= 15, "a code longer than 15 bits"
+    return ln
+
+
+def huff_pack(data):
+    """RLE bytes -> (runs, counts[2][16], symbols[2][16], bitstream): canonical codes, symbols ordered by (length, value)."""
+    from collections import Counter
+    toks, prev = [], 0
+    for b in data:
+        toks.append(((b & 15) - prev) & 15)
+        toks.append(b >> 4)
+        prev = b & 15
+    alph = [Counter(toks[0::2]), Counter(toks[1::2])]
+    cnt, syms, codes = [], [], []
+    for fr in alph:
+        ln = huff_lengths(fr)
+        order = sorted(ln, key=lambda v: (ln[v], v))
+        c = [0] * 16
+        for v in order:
+            c[ln[v]] += 1
+        code, cd = 0, {}
+        last = 0
+        for v in order:
+            code <<= ln[v] - last
+            last = ln[v]
+            cd[v] = (code, ln[v])
+            code += 1
+        cnt.append(c)
+        syms.append(order + [0] * (16 - len(order)))
+        codes.append(cd)
+    bits = []
+    for i, t in enumerate(toks):
+        code, n = codes[i & 1][t]
+        bits += [(code >> (n - 1 - k)) & 1 for k in range(n)]
+    bits += [0] * (-len(bits) % 8)
+    out = bytes(sum(bits[i + k] << (7 - k) for k in range(8)) for i in range(0, len(bits), 8))
+    return len(data), cnt, syms, out
+
+
+def huff_unpack(n, cnt, syms, buf):
+    """The reverse, as the app's grey_draw decodes it (the check)."""
+    pos, out, prev = 0, bytearray(), 0
+    def sym(a):
+        nonlocal pos
+        code = first = idx = 0
+        for ln in range(1, 16):
+            code |= (buf[pos >> 3] >> (7 - (pos & 7))) & 1
+            pos += 1
+            c = cnt[a][ln]
+            if code - first < c:
+                return syms[a][idx + code - first]
+            idx += c
+            first = (first + c) << 1
+            code <<= 1
+        raise ValueError("a bad code")
+    for _ in range(n):
+        prev = (prev + sym(0)) & 15
+        out.append(sym(1) << 4 | prev)
+    return bytes(out)
+
+
+def huff_header(N, src, w, h, n, pal565, data):
+    runs, cnt, syms, buf = huff_pack(data)
+    assert huff_unpack(runs, cnt, syms, buf) == bytes(data), "the Huffman code does not give the runs back"
+    arr = lambda t: "{" + ", ".join("{" + ", ".join(str(v) for v in r) + "}" for r in t) + "}"
+    body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(buf))
+    return ("/* SPDX-License-Identifier: MPL-2.0 */\n"
+            f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, {runs} runs Huffman "
+            f"coded in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
+            "#pragma once\n#include <stdint.h>\n"
+            f"#define {N}_W {w}\n#define {N}_H {h}\n#define {N}_N {runs}u\n"
+            f"static const uint16_t {N}_PAL[{n}] = {{{pal565}}};\n"
+            f"static const uint8_t {N}_HC[2][16] = {arr(cnt)};\n"
+            f"static const uint8_t {N}_HS[2][16] = {arr(syms)};\n"
+            f"static const uint8_t {N}_HUF[{len(buf)}] = {{{body}\n}};\n"), len(buf)
+
+
+def from_header(hdr, out):
+    """--from-header: an RLE header re-packed, its pixels as they are."""
+    import re
+    t = hdr.read_text()
+    N = re.search(r"#define (\w+)_W (\d+)", t)
+    name, w = N.group(1), int(N.group(2))
+    h = int(re.search(rf"#define {name}_H (\d+)", t).group(1))
+    pal = re.search(rf"{name}_PAL\[(\d+)\] = \{{([^}}]*)\}}", t)
+    rle = t[t.index(f"{name}_RLE["):]
+    data = bytes(int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{2})", rle[rle.index("{"):]))
+    src = re.search(r"from (\S+):", t).group(1)
+    text, size = huff_header(name, src, w, h, int(pal.group(1)), pal.group(2), data)
+    out.write_text(text)
+    print(f"{out}: {name} {w} x {h}, {len(data)} RLE bytes -> {size} Huffman bytes")
 
 
 def main():
+    import sys
+    if len(sys.argv) == 4 and sys.argv[1] == "--from-header":
+        from_header(Path(sys.argv[2]), Path(sys.argv[3]))
+        return
+    from PIL import Image
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("src", type=Path)
     ap.add_argument("header", type=Path)
@@ -30,6 +148,7 @@ def main():
     ap.add_argument("--levels", type=int, default=16)
     ap.add_argument("--bg", type=int, default=0, help="the grey under its transparent parts and in the margins (0 black)")
     ap.add_argument("--preview", type=Path)
+    ap.add_argument("--huff", action="store_true", help="the runs Huffman coded (NAME_HUF, the app's splash)")
     ap.add_argument("--smooth", action="store_true", help="in the three darkest greys, a pixel one grey off both its "
                     "neighbours, which agree: theirs (0.9.92: the dither's lone specks in the near-black gone, its runs "
                     "longer: the splash 1.2 KB smaller, nothing seen)")
@@ -80,7 +199,10 @@ def main():
     N = a.name.upper()
     pal565 = ", ".join(f"0x{((g >> 3) << 11) | ((g >> 2) << 5) | (g >> 3):04X}u" for g in greys)
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(data))
-    a.header.write_text(
+    if a.huff:
+        a.header.write_text(huff_header(N, a.src.name, w, h, n, pal565, data)[0])
+    else:
+      a.header.write_text(
         "/* SPDX-License-Identifier: MPL-2.0 */\n"
         f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {a.src.name}: {w} x {h}, {n} greys, "
         f"{len(data)} bytes. Regenerate it, don't edit it. */\n"
