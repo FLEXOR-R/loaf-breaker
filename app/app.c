@@ -3485,6 +3485,10 @@ void app_init(void)
     {                                    /* (0.9.45: a save before TOK and the TAIL GATE: none on any kick; 0.9.49: a
                                           * shorter one, before the SEL layer: none) */
         int sz = kx2_size();
+        uint8_t oc[sizeof set2.oct];     /* (5 Dec 2026, FLEXOR: "quand j'éteins et je rallume la machine, les raccourcis
+                                          * que j'ai enregistrés sur Select, Rec et Octave+ ... ne sont plus à jour":
+                                          * selk_clear clears SEL / REC + OCT- / OCT+ too, set2's, read just before: kept) */
+        memcpy(oc, set2.oct, sizeof oc);
         selk_clear();
         if (sz < (int)offsetof(kx2_t, selk) || sz > (int)sizeof kx2 ||
             kx2_load((uint32_t)sz) != sz || kx2.magic != KX2_MAGIC) {
@@ -3492,6 +3496,7 @@ void app_init(void)
             selk_clear();
             sz = 0;
         }
+        memcpy(set2.oct, oc, sizeof oc);
         if (sz < (int)(offsetof(kx2_t, wk) + sizeof kx2.wk))   /* (0.9.71: a save before each break's white keys:
                                           * every break as the keys were) */
             wk_fill();

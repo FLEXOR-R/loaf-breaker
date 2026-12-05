@@ -88,3 +88,15 @@ expect dmute 2
 expect bpitch 0
 tap PLAY
 wait 300
+# (5 Dec 2026, FLEXOR: "les raccourcis que j'ai enregistrés sur Select, Rec et Octave+ ... ne sont plus à jour" after a
+# restart: selk_clear at power-on cleared set2's OCT functions, read just before) SAVE, a restart: both kept
+tap PLAY
+wait 300
+expect octsel 31000
+expect octrec 33
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect octsel 31000
+expect octrec 33
