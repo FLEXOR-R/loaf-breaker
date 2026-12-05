@@ -1080,7 +1080,8 @@ static void chaos_push(void)             /* (HOME › CHAOS to the engine: brk.h
     brk_chaos2((uint32_t)(set2.ch[0] & 7u) | (uint32_t)(set2.ch[1] & 3u) << 3 | (uint32_t)(set2.ch[2] & 3u) << 5 |
                (uint32_t)(set2.ch[3] & 3u) << 7 | (uint32_t)(set2.ch[4] >> 1 & 1u) << 9);   /* (0.9.95: CHAOS+) */
     poly_push();                         /* (HOME › POLY) */
-    brk_bcore((set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 | (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16);   /* (29 Nov
+    brk_bcore((set2.bc[1] <= BRK_BC_MOVES ? set2.bc[1] : 0u) << 8 | (set2.bc[2] <= 6u ? set2.bc[2] : 0u) << 16 |
+              (uint32_t)(set2.bc[3] >> 2 & 15u) << 24);   /* (5 Dec 2026: LENGTH, WHERE: bc[3] bits 2-3, 4-5) */   /* (29 Nov
                                           * 2026: HOME › BRKCORE, SHRED; its schemes POLY's presets since 1 Dec 2026) */
 }
 #define SP_TAG 0x5Bu                     /* (0.9.71's release: one split for all) */

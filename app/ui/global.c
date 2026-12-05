@@ -979,7 +979,13 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
  * eight, at a bar's end: brk.h brk_bcore), K2 EVERY (when the move comes by itself; the SHR black key fires it). Its
  * SCHEMES are POLY's presets since 1 Dec 2026 (FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur
  * plutôt qu'il y ait deux schemes"; set2.bc[0] kept, unread: a saved one became POLY's, app.c bc_to_poly) */
-static const char *const BC_NAME[4] = {"MOVE", "EVERY", "", ""};
+static const char *const BC_NAME[4] = {"MOVE", "EVERY", "LENGTH", "WHERE"};
+/* (5 Dec 2026, FLEXOR: "ok pour lenght et where") K3 LENGTH: the move as it is, or a quarter, half, whole bar (cut to its
+ * end, or again ending on its end); K4 WHERE: at the bar's end (as ever), the next bar's start, the next beat.
+ * set2.bc[3] bits 2-3, 4-5 (0 as ever: older saves) */
+static const char *const BC_LEN_NAME[4] = {"AUTO", "1/4 BAR", "1/2 BAR", "1 BAR"};
+static const char *const BC_WH_NAME[3] = {"BAR END", "BAR START", "NEXT BEAT"};
+static uint32_t bc_lw(int i) { return i == 2 ? set2.bc[3] >> 2 & 3u : (set2.bc[3] >> 4 & 3u) % 3u; }
 static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
                                                              "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP"};
 static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM",
@@ -1564,6 +1570,8 @@ static void chaos_value(int i, char *t)
         uint32_t v = i < 2 && set2.bc[i + 1] <= BC_MAX[i + 1] ? set2.bc[i + 1] : 0u;
         if (i < 2)
             text_cat(t, i == 0 ? BC_MOVE_NAME[v] : BC_EVERY_NAME[v]);
+        else
+            text_cat(t, i == 2 ? BC_LEN_NAME[bc_lw(2)] : BC_WH_NAME[bc_lw(3)]);
         return;
     }
     if (ui.chpg) {
@@ -1608,10 +1616,14 @@ static void chaos_turn(int i, int32_t d)
     static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
     char t[16];
     if (ui.chpg == 2u) {                 /* (BRKCORE) */
-        uint32_t b = (uint32_t)i + 1u;   /* (K1 MOVE, K2 EVERY) */
-        if (i > 1)
+        uint32_t b = (uint32_t)i + 1u;   /* (K1 MOVE, K2 EVERY, K3 LENGTH, K4 WHERE) */
+        if (i > 3 || i < 0)
             return;
-        if (b == 2u) {                   /* (EVERY: OFF, BY KEY, 1 BAR .. RANDOM) */
+        if (i >= 2) {
+            uint32_t sh = i == 2 ? 2u : 4u;
+            int32_t q = clamp((int32_t)bc_lw(i) + (d > 0 ? 1 : -1), 0, i == 2 ? 3 : 2);
+            set2.bc[3] = (uint8_t)((set2.bc[3] & ~(3u << sh)) | (uint32_t)q << sh);
+        } else if (b == 2u) {                   /* (EVERY: OFF, BY KEY, 1 BAR .. RANDOM) */
             int32_t q = (int32_t)bc_ev_pos(set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u) + (d > 0 ? 1 : -1);
             q = clamp(q, 0, 7);
             set2.bc[2] = (uint8_t)(q ? q - 1 : (int32_t)BC_EV_OFF);
@@ -1718,7 +1730,7 @@ static void draw_chaos(void)
     cv_begin(240, 52, C_BLACK);
     for (i = 0; i < 4u; i++) {
         int32_t x = 2 + (int32_t)i * 60;
-        int lit = ui.chpg == 2u ? i < 2u && set2.bc[i + 1u] != 0u : ui.chpg ? set2.ch[i] != 0u : i == 3u ? on : kx2.chaos[i] != 0u;
+        int lit = ui.chpg == 2u ? (i < 2u ? set2.bc[i + 1u] != 0u : bc_lw((int)i) != 0u) : ui.chpg ? set2.ch[i] != 0u : i == 3u ? on : kx2.chaos[i] != 0u;
         cv_rect(x, 0, 56, 50, C_BLOCK);
         cv_text(x + 4, 3, &FONT_XS, ui.chpg == 2u ? BC_NAME[i] : ui.chpg ? CH2_NAME[i] : N[i], C_GRAY);
         chaos_value((int)i, t);
@@ -1741,7 +1753,7 @@ static void draw_chaos(void)
     }
     if (ui.chpg == 2u) {                 /* (BRKCORE: how the move comes; the schemes POLY's) */
         cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] == BC_EV_OFF ? "OFF: THE SHR KEY, ITS KNOBS ALONE" :
-                set2.bc[2] ? "THE MOVE AT A BAR'S END, BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, AT A BAR'S END", set2.bc[1] || brk_bcore_moving() ?
+                set2.bc[2] ? "THE MOVE COMES BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, K3 ITS LENGTH, K4 WHERE", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
         cv_text(6, 36, &FONT_XS, "THE SCHEMES: SEQ > BRK SEQ, PRESETS", C_DIM);
     } else if (ui.chpg) {

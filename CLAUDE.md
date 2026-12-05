@@ -773,7 +773,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   accès aux paramètres mais sans déclencher le move"; he had first asked for a list of moves chained, then took it back
   for this): set2.bc[2] 7 (global.c BC_EV_OFF, `bc_ev_pos`: turned first, OFF BY KEY 1 BAR .. RANDOM; the engine and an
   older firmware read it as BY KEY), main.c's SHR press then says EVERY OFF and fires nothing; held, its K1 MOVE, K2
-  EVERY as ever. Probe bcev; scenario brkcore. He also mentioned more SHRED moves or settings for them: not asked yet.
+  EVERY as ever. Probe bcev; scenario brkcore. Then (FLEXOR: "ok pour lenght et where", of four ideas: LENGTH, WHERE,
+  RATE, PITCH): K3 LENGTH AUTO / 1/4 / 1/2 / 1 BAR, K4 WHERE BAR END / BAR START / NEXT BEAT (global.c `BC_LEN_NAME`,
+  `BC_WH_NAME`, `bc_lw`; set2.bc[3] bits 2-3, 4-5, 0 as ever), brk_bcore bits 24-25, 26-27; dsp brk.c bc_at: the move's
+  first 16th `bc_from` (pattern-relative; forgotten when the pattern starts again), a place it may start BAR END's
+  16 - L, BAR START's 0, NEXT BEAT's every beat (EVERY's bars at 0); a token `(i + (len - L % len) % len) % len` (cut
+  to its end, or again ending on its end); AUTO at BAR END bit for bit as before. SHR held: K4 WHERE (K3 HOME's DRUM
+  FLT). Probe bclw; scenario brkcore; engine test (LENGTH 1 BAR, BAR START, NEXT BEAT).
 - BREAK TIME's guard (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur le normal ... une
   petite sécurité avec un nombre de millisecondes pertinent ... mais il faut que je puisse y retourner rapidement"):
   global.c hset_turn: come down from HALF FAST onto HALF, a detent left within BT_GUARD_MS 400 of the last is held there

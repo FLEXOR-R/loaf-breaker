@@ -230,7 +230,8 @@ void brk_chaos2(uint32_t packed);
 /* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME ›
  * BRKCORE. A SCHEME (1..BRK_BC_SCHEMES, 0 none) plays in the pattern's break steps' place, its hits by role (the break's
  * Slice Map); a MOVE (1..BRK_BC_MOVES) takes a bar's last 16ths when fired (brk_bcore_fire) or every 1, 2, 4, 8, 16
- * bars (EVERY 1..5; 6 a bar in four by chance). Packed: scheme | move << 8 | every << 16 */
+ * bars (EVERY 1..5; 6 a bar in four by chance). Packed: scheme | move << 8 | every << 16 | LENGTH << 24 (0 the move's
+ * own, 1 1/4 BAR, 2 1/2, 3 1 BAR) | WHERE << 26 (0 BAR END, 1 BAR START, 2 NEXT BEAT) */
 #define BRK_BC_SCHEMES 14u
 #define BRK_BC_MOVES 8u
 void brk_bcore(uint32_t packed);

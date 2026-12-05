@@ -3459,6 +3459,12 @@ static void test_bcore(void)
     uint32_t a = bc_jumps(0u), b = bc_jumps(2u << 8 | 1u << 16), c = bc_jumps(3u), d = bc_jumps(2u << 8);
     CHECK(a == 0u && b >= 6u && c >= 6u && d == 0u, "BRKCORE: the loop plain (%u), DRILL BURST every bar (%u), the ODD 5/8 "
           "scheme (%u), a move never fired (%u)", a, b, c, d);
+    {                                    /* (5 Dec 2026: the move's LENGTH 1 BAR, longer; WHERE BAR START, NEXT BEAT) */
+        uint32_t l = bc_jumps(2u << 8 | 1u << 16 | 3u << 24), w = bc_jumps(2u << 8 | 1u << 16 | 1u << 26),
+                 q = bc_jumps(2u << 8 | 1u << 16 | 1u << 24 | 2u << 26);
+        CHECK(l > b && w >= 6u && q >= 2u && q < b, "BRKCORE LENGTH and WHERE: DRILL BURST a whole bar (%u jumps, %u its own), "
+              "at the bar's start (%u), 1/4 BAR from the next beat (%u)", l, b, w, q);
+    }
 }
 
 /* POLY (1 Dec 2026): three lanes of steps of the break's own slices: the loop jumps back where it played straight; the

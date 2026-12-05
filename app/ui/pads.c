@@ -169,7 +169,7 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {0, 0, 0, 0},                        /* (0.9.86: MOT, a press each) */
     {"PRE LOW", "PRE MID", 0, "PRE HIGH"},   /* (0.9.93: PEQ, a press each; held, the three bands' DB) */
     {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0}, {"LATCH", 0, 0, 0},
-    {"MOVE", "EVERY", 0, 0},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
+    {"MOVE", "EVERY", 0, "WHERE"},             /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
                                           * changer les moves de shred"): SHR held, HOME › SHRED's MOVE and EVERY */
     {"PATTERN", "PICK", "VARY", "GAPS"}, {"PATTERN", "PICK", "VARY", "GAPS"},
     {"BREAK TIME", 0, 0, 0},

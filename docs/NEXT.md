@@ -5,3 +5,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   OFF; rest the knob half a second to go on), down to OFF, up to +12 dB, and 1.5 times faster than before; K4 ACTIVE:
   OFF (to start), WITH KICK, NO KICK, ALWAYS. A new black key, BMX: a press switches it OFF and back; held, its four
   knobs from any page. A BREAK MIX saved in the FX chain in 0.9.123 moves there by itself.
+- HOME › SHRED: K3 LENGTH (AUTO, 1/4, 1/2 or 1 BAR: the move shortened to its end, or played again to fill it) and K4
+  WHERE (BAR END as before, BAR START, NEXT BEAT). Hold SHR: K4 is WHERE from any page.

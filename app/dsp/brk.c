@@ -694,7 +694,7 @@ static const uint8_t BC_MOVE[72] = {
 static const uint8_t BC_MOFF[BRK_BC_MOVES] = {0, 5, 14, 19, 28, 37, 54, 63};
 
 static volatile uint32_t p_bc, p_bc_fire;
-static uint32_t bc_seen, bc_bar = 0xFFFFFFFFu;
+static uint32_t bc_seen, bc_from = 0xFFFFFFFFu;   /* (the move playing: its first 16th) */
 static uint8_t bc_mv;
 static float bc_tape = 1.0f, bc_tdec;
 static float sr_dp, sr_acc = 1.0f, sr_min;
@@ -716,19 +716,29 @@ static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gi
 {
     uint32_t sc = p_bc & 255u, mv = p_bc >> 8 & 255u, ev = p_bc >> 16 & 255u, b16 = pos & 15u, bar = pos >> 4;
     if (mv && mv <= BRK_BC_MOVES) {
+        /* (5 Dec 2026, FLEXOR: "ok pour lenght et where") LENGTH (bits 24-25): AUTO its own, 1/4, 1/2, 1 BAR, the move
+         * cut to its end or played again ending on its end; WHERE (bits 26-27): BAR END (as ever), BAR START (the next
+         * bar's first 16ths), NEXT BEAT (from the next beat on, a bar crossed if it must) */
         const uint8_t *m = &BC_MOVE[BC_MOFF[mv - 1u]];
-        uint32_t at = 16u - m[0];
-        if (decide && b16 == at) {       /* (its bar: fired, or EVERY's) */
+        uint32_t len = m[0] ? m[0] : 1u, lc = p_bc >> 24 & 3u, wh = p_bc >> 26 & 3u;
+        uint32_t L = lc ? 4u << (lc - 1u) : len, at = wh == 0u ? 16u - L : 0u;
+        if (decide && pos < bc_from && bc_from != 0xFFFFFFFFu)
+            bc_from = 0xFFFFFFFFu;       /* (the pattern again from its start: no move left over) */
+        if (decide && (wh == 2u ? !(b16 & 3u) : b16 == at)) {   /* (a place it may start: fired, or EVERY's) */
             int go = p_bc_fire != bc_seen;
             bc_seen = p_bc_fire;
-            if (ev >= 1u && ev <= 5u)
-                go |= !((bar + 1u) % (1u << (ev - 1u)));
-            else if (ev == 6u)
-                go |= !(brk_rand(&rng) & 3u);
-            bc_bar = go ? bar : 0xFFFFFFFFu;
+            if (b16 == at) {
+                uint32_t eb = wh ? bar : bar + 1u;   /* (BAR END: the bar before EVERY's; the others its first) */
+                if (ev >= 1u && ev <= 5u)
+                    go |= !(eb % (1u << (ev - 1u)));
+                else if (ev == 6u)
+                    go |= !(brk_rand(&rng) & 3u);
+            }
+            if (go)
+                bc_from = pos;
         }
-        if (bar == bc_bar && b16 >= at) {
-            *t = m[1u + b16 - at];
+        if (pos >= bc_from && pos - bc_from < L) {
+            *t = m[1u + (pos - bc_from + (len - L % len) % len) % len];
             return 2;
         }
     }

@@ -55,3 +55,28 @@ shot brkcore_off.png
 turn K2 1 10
 wait 100
 expect bcev 0
+# LENGTH and WHERE (5 Dec 2026, FLEXOR: "ok pour lenght et where"): K3 the move AUTO / 1/4 / 1/2 / 1 BAR, K4 at the
+# BAR END / BAR START / NEXT BEAT; EVERY 1 BAR, a whole bar from each bar's start: the move playing at once
+expect bclw 0
+turn K3 3 10
+wait 100
+expect bclw 3
+turn K4 1 10
+wait 100
+expect bclw 7
+turn K2 1 10
+wait 100
+shot brkcore_lenwhere.png
+tap PLAY
+wait 300
+expect bcmv 1
+wait 900
+expect bcmv 1
+tap PLAY
+wait 300
+turn K3 -3 10
+turn K4 -1 10
+turn K2 -1 10
+wait 200
+expect bclw 0
+expect bcev 0

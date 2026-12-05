@@ -378,9 +378,14 @@ own kick, snare and hat slices (the Slice Map's). Its schemes are BRK SEQ's pres
   EVERY from any page without setting a move off), BY KEY (never by itself: a black key set to **SHR** fires it, at the
   end of this bar or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting but
   OFF.
-  Hold SHR, from any page: K1 is MOVE and K2 EVERY, to change the move without coming here.
+- **K3 LENGTH**: AUTO (the move as it is, a few 16ths), 1/4 BAR, 1/2 BAR or 1 BAR: shorter, its end alone; longer, it
+  plays again and still ends on its own end.
+- **K4 WHERE**: BAR END (at the end of the bar, as it always was), BAR START (from the next bar's first 16th), NEXT
+  BEAT (from the next beat, the next bar too if it is long).
+  Hold SHR, from any page: K1 is MOVE, K2 EVERY and K4 WHERE, to change the move without coming here (K3 stays HOME's
+  drum filter).
 
-The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over BRK SEQ (above) for its
+The kick and the drums play on as they are. SAVE keeps the four settings. A move, when it plays, wins over BRK SEQ (above) for its
 bar.
 
 ### Backup and restore
@@ -647,7 +652,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | KDR · KSN · KHH · KCP | **The drums off and on**, to play them live: a press of KDR quiets the snare, the hat and the clap (the kicks play on), the next brings them back; KSN, KHH and KCP do the same for the snare, the hat or the clap alone (KDR with some already off: all off). The sequencer's hits, the MIDI notes and the KCK..CLP keys alike; the pattern is never touched. Lit while off. Not saved: everything on at each start | LATCH: ON (a press off, the next back) or OFF (off only while the key is held) | | | |
 | HRM · SCR · SCK · D+ · WRK · MBD · DEN | **The kick's distortions on / off**, to sculpt it live: a press switches off what the key names for the kick playing, every setting kept, the next brings it back: HRM the HARMONICS, SCR SCREAM, SCK the SCREECH, D+ the DISTO + (D+ DRIVE, D+ TYPE, SCREECH and D+ TAIL heard as plain DISTO), WRK the WRECK, MBD the MB DRIVE, DEN the DRIVE ENV. Each kick its own, saved. Lit while heard (something set and the switch on). Held, their settings from any page, K3 left to the page where it can | HRM: 2ND · SCR: SCREAM · SCK: SCREECH · D+: D+ DRIVE · WRK: TYPE · MBD: LOW · DEN: MODE | HRM: 3RD · D+: D+ TYPE · WRK: AMOUNT · MBD: MID · DEN: DEPTH | HRM: 4TH | HRM: 5TH · D+: D+ TAIL · WRK: MIX · MBD: HIGH · DEN: TIME |
 | PNC · GRT · CLK | **The kick's layers on / off**: a press mutes the PUNCH, GRIT or CLICK layer of the kick playing, its level kept, the next brings it back: build the kick up or strip it down live. Each kick its own, saved. Lit while heard | LEVEL: the layer's | | | |
-| SHR · BSQ | SHR fires HOME › SHRED's MOVE; BSQ turns HOME › BRK SEQ off or on. Held, from any page (3 Dec 2026) | SHR: MOVE · BSQ: PATTERN (BP1-BP16, its presets, round) | SHR: EVERY · BSQ: PICK | BSQ: VARY | BSQ: GAPS |
+| SHR · BSQ | SHR fires HOME › SHRED's MOVE; BSQ turns HOME › BRK SEQ off or on. Held, from any page (3 Dec 2026) | SHR: MOVE · BSQ: PATTERN (BP1-BP16, its presets, round) | SHR: EVERY · BSQ: PICK | BSQ: VARY | SHR: WHERE · BSQ: GAPS |
 
 FLEXOR LAYOUT has X2, X4, TRI and CHS on its keys, and SPL, CHS, PEQ, XSB, DRV, DST and KBR on its REC layer. SDR,
 MOT, KCK, SNR, HAT, CLP, KDR, KSN, KHH, KCP and the kick's sculpting keys (HRM .. CLK) are in no preset layout: put them on a key of CUSTOM, as a SEL function or as a REC
