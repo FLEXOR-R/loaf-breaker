@@ -29,6 +29,8 @@ font_trim = true               # LOAF BREAKER: each glyph stored as its lit box 
 include = ["dsp"]
 o2 = ["dsp/*.c"]               # the engine, at -O2
 unity_opt = "z"                # the platform and the UI at -Oz (the engine stays -O2): smaller
+ir_pass = "../tools/size_pass.py"   # LOAF BREAKER (5 Dec 2026): the UI's functions with local arrays kept out of
+                               # their callers (app_frame's frame smaller, its code too): ~2.3 KB of flash
 boot_pack = true               # the start-up's RAM images stored LZMA-packed: smaller
 # the site (tools/make_site.py)
 title = "LOAF BREAKER"         # the name people see (firmware.json; the site: tools/site_style.py)

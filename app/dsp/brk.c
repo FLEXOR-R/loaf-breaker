@@ -273,7 +273,7 @@ BRK_COLD float brk_key_decay_ms(uint32_t d)
 /* a voice of the pair pv (pc: the one playing) starts slice s; the other fades out */
 static volatile uint32_t rg_km[2];       /* (BREAK MIX's ON KICK: the steps whose slices take its gains, a bit a step of
                                           * the pattern's 64; all of them but in ON KICK: brk_role_onkick) */
-static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, int32_t s, int rev, float at, float gain)
+BRK_COLD static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, int32_t s, int rev, float at, float gain)
 {
     voice_t *o = &pv[*pc], *n;
     if (o->active) {                     /* the old voice fades out */
@@ -319,7 +319,7 @@ static uint8_t frz_set;                  /* (0.9.27: FREEZE holds a slice: only 
                                           * voice sounding (stopped, a gap), latched, it held nothing and kept the break
                                           * quiet for good: now the next slice played is the one frozen) */
 static void freeze_voice(const brk_break_t *b, voice_t *c);
-static void trigger(const brk_break_t *b, int32_t s, int rev)
+BRK_COLD static void trigger(const brk_break_t *b, int32_t s, int rev)
 {
     if (!b || s < 0 || (uint32_t)s >= b->nslices)
         return;
@@ -349,7 +349,7 @@ static void key_refresh(lane_t *k, const brk_break_t *b, int32_t s)
 }
 
 /* a repeat of key s's loop: its window from the start, forwards or backwards (the mode, the REVERSE pad) */
-static void key_begin(lane_t *k, const brk_break_t *b, int32_t s)
+BRK_COLD static void key_begin(lane_t *k, const brk_break_t *b, int32_t s)
 {
     float ns = (float)b->len / (float)(b->bars * BRK_STEPS_PER_BAR);         /* a 16th in the break's samples */
     float hi;
@@ -481,7 +481,7 @@ static int32_t ch_swap(const brk_break_t *b, int32_t s, uint32_t role, uint32_t 
 
 /* CHAOS on one hit (on_step's and brk_chaos_peek's): s and rev in and out; ratch the step's ratchet in and out, dp
  * its pitch a repeat, pitch and cut out */
-static void ch_apply(const brk_break_t *b, uint32_t st, uint32_t n, uint32_t lp, int32_t *s, int *rev, uint32_t *ratch,
+BRK_COLD static void ch_apply(const brk_break_t *b, uint32_t st, uint32_t n, uint32_t lp, int32_t *s, int *rev, uint32_t *ratch,
                      float *dp, float *pitch, int *cut)
 {
     static const int8_t CPITCH[4] = {-12, -7, 7, 12};
@@ -617,7 +617,7 @@ static void key_snap(lane_t *k, const brk_break_t *b, int32_t s)
 }
 
 /* a key down on lane k: playing, at its snap point; stopped (free play), now, looping while held */
-static void key_press(lane_t *k, const brk_break_t *b, int32_t s, int playing, float sl)
+BRK_COLD static void key_press(lane_t *k, const brk_break_t *b, int32_t s, int playing, float sl)
 {
     if (playing)
         key_snap(k, b, s);
@@ -718,7 +718,7 @@ static uint32_t bc_sch(uint32_t sc, uint32_t pos)   /* scheme sc's 16th at pos, 
         pos -= BC_SEG[l[i]];
     return BC_SEG[l[i] + 1u + pos];
 }
-static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gives pattern step pos, 0: none */
+BRK_COLD static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gives pattern step pos, 0: none */
 {
     uint32_t sc = p_bc & 255u, mv = p_bc >> 8 & 255u, ev = p_bc >> 16 & 255u, b16 = pos & 15u, bar = pos >> 4;
     if (mv && mv <= BRK_BC_MOVES) {
@@ -754,7 +754,7 @@ static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gi
     }
     return 0;
 }
-static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G: the slice of that role) */
+BRK_COLD static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G: the slice of that role) */
 {
     uint32_t i, n = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES, r = k == 1u ? BRK_ROLE_KICK : k == 3u ?
                    BRK_ROLE_HAT : BRK_ROLE_SNARE;
@@ -859,7 +859,7 @@ static uint32_t pl_fx_at(uint32_t pos)   /* (the FX row's byte at pattern step p
 }
 /* POLY's 16th at pattern step pos as a BRKCORE token (kind bits 0-2: 1 K 2 S 3 H 4 G 5 the loop's own 6 silence 7 tape
  * stop, 0 hold; code bits 3-6, reverse bit 7: bc_step's); *rat a lane's RATE's ratchet. 0: nothing here (GAPS BREAK) */
-static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
+BRK_COLD static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
 {
     static const uint8_t ORD[4] = {1u, 0u, 2u, 3u}, KIND[4] = {1u, 2u, 3u, 5u};   /* (snare, kick, hat, loop) */
     uint32_t i, m = p_pm, vary = m >> 8 & 127u, r, k = 0u, fx = pl_fx_at(pos);
@@ -1965,7 +1965,7 @@ uint32_t brk_step_events(uint16_t *off, uint8_t *idx, uint32_t max)
 
 static float sync_err;                   /* (brk_sync_err: the last beat's distance) */
 float brk_sync_err(void) { return sync_err; }
-void brk_sync(uint32_t n16, float age)
+BRK_COLD void brk_sync(uint32_t n16, float age)
 {
     float sl = step_len(), len, pos, err;
     if (!p_playing || !steps_total || !step_in_len)

@@ -119,6 +119,51 @@ static int sfx_live(uint32_t now)       /* a kick's or a drop's moment of SHAKE,
  * strip in crt_blit (under the other effects); main.c's rain_frame moves them and redraws the parts of the screen they
  * cross. AMOUNT a steady rain (0: none), ON A KICK a loaf a kick at that chance, AT THE DROP a burst. RAM only */
 static const uint16_t LOAF_PAL[15] = {0x1081u, 0x20E2u, 0x3164u, 0x41C5u, 0x5A47u, 0x6AC8u, 0x7B2Au, 0x8BABu, 0x9C2Du, 0xACB0u, 0xB532u, 0xC5B4u, 0xD636u, 0xE6B8u, 0xEF3Au};
+/* the pictures' range decoder (5 Dec 2026, FLEXOR: "grapiller un peu de mémoire partout"; tools/make_egg.py --ac,
+ * LZMA's binary coder): each pixel's grey (4 bits, MSB first, a 16-node tree) in one of 80 contexts, the grey on its
+ * left x 5 + the step to the grey above clamped to -2..+2 (0 outside the picture); 12-bit probabilities adapting by
+ * 1/16. The splash (screen.c grey_draw) and VINYL BREAK's face (pads.c vn_band) */
+#define AC_CTX (80u * 16u)
+typedef struct {
+    const uint8_t *b, *e;
+    uint32_t rng, code;
+} ac_t;
+static uint32_t ac_bit(ac_t *a, uint16_t *p)   /* one bit, its probability (12 bits) adapting by 1/16 */
+{
+    uint32_t bound = (a->rng >> 12) * *p, bit = a->code >= bound;
+    if (!bit) {
+        a->rng = bound;
+        *p = (uint16_t)(*p + ((4096u - *p) >> 4));
+    } else {
+        a->code -= bound;
+        a->rng -= bound;
+        *p = (uint16_t)(*p - (*p >> 4));
+    }
+    while (a->rng < 1u << 24) {
+        a->rng <<= 8;
+        a->code = a->code << 8 | (a->b < a->e ? *a->b++ : 0u);
+    }
+    return bit;
+}
+static void ac_open(ac_t *a, uint16_t *pr, const uint8_t *s, uint32_t n)
+{
+    uint32_t i;
+    for (i = 0; i < AC_CTX; i++)
+        pr[i] = 2048u;
+    a->b = s + 5;
+    a->e = s + n;
+    a->rng = 0xFFFFFFFFu;
+    a->code = (uint32_t)s[1] << 24 | (uint32_t)s[2] << 16 | (uint32_t)s[3] << 8 | s[4];
+}
+static uint32_t ac_grey(ac_t *a, uint16_t *pr, uint32_t left, uint32_t up)   /* (up 0 on the first row) */
+{
+    int32_t d = (int32_t)up - (int32_t)left;
+    uint32_t node = 1u;
+    uint16_t *p = pr + (left * 5u + (uint32_t)((d < -2 ? -2 : d > 2 ? 2 : d) + 2)) * 16u;
+    while (node < 16u)
+        node = node * 2u + ac_bit(a, p + node);
+    return node - 16u;
+}
 static const uint8_t LOAF_PX[512] = {
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x11u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
     0x00u, 0x00u, 0x00u, 0x00u, 0x10u, 0x11u, 0x54u, 0x55u, 0x55u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,

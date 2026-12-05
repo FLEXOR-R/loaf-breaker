@@ -65,43 +65,17 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
     return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
 }
 #define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
-typedef struct {                         /* the splash's range decoder (tools/make_egg.py --ac, LZMA's coder) */
-    const uint8_t *b, *e;
-    uint32_t rng, code;
-} ac_t;
-static uint32_t ac_bit(ac_t *a, uint16_t *p)   /* one bit, its probability (12 bits) adapting by 1/16 */
-{
-    uint32_t bound = (a->rng >> 12) * *p, bit = a->code >= bound;
-    if (!bit) {
-        a->rng = bound;
-        *p = (uint16_t)(*p + ((4096u - *p) >> 4));
-    } else {
-        a->code -= bound;
-        a->rng -= bound;
-        *p = (uint16_t)(*p - (*p >> 4));
-    }
-    while (a->rng < 1u << 24) {
-        a->rng <<= 8;
-        a->code = a->code << 8 | (a->b < a->e ? *a->b++ : 0u);
-    }
-    return bit;
-}
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
                                           * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
                                           * pixel range coded from its neighbours, SPLASH_AC: 5.2 KB, 8.7 KB Huffman
                                           * coded, 12.7 KB as RLE; decoded once a drawing, 2.9 KB of stack) */
 {
-    uint16_t pr[80][16];                 /* (each context's 16-node tree: the grey on the left x 5 + the step up) */
+    uint16_t pr[AC_CTX];
     uint8_t rw[2][SPLASH_W];
     ac_t a;
-    int32_t r, sh, y = 0, i;
-    for (i = 0; i < 80 * 16; i++)
-        (&pr[0][0])[i] = 2048u;
-    a.b = SPLASH_AC + 5;
-    a.e = SPLASH_AC + sizeof SPLASH_AC;
-    a.rng = 0xFFFFFFFFu;
-    a.code = (uint32_t)SPLASH_AC[1] << 24 | (uint32_t)SPLASH_AC[2] << 16 | (uint32_t)SPLASH_AC[3] << 8 | SPLASH_AC[4];
+    int32_t r, sh, y = 0;
+    ac_open(&a, pr, SPLASH_AC, sizeof SPLASH_AC);
     for (r = r0; r < h; r += sh) {
         sh = h - r < 60 ? h - r : 60;
         cv_begin(240, (uint32_t)sh, C_BLACK);
@@ -109,14 +83,8 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
             uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
             int32_t x, x1;
             uint32_t left = 0u;
-            for (x = 0; x < w; x++) {
-                int32_t d = (y ? (int32_t)up[x] : 0) - (int32_t)left;
-                uint32_t node = 1u;
-                uint16_t *p = pr[left * 5u + (uint32_t)((d < -2 ? -2 : d > 2 ? 2 : d) + 2)];
-                while (node < 16u)
-                    node = node * 2u + ac_bit(&a, p + node);
-                cur[x] = (uint8_t)(left = node - 16u);
-            }
+            for (x = 0; x < w; x++)
+                cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
             if (y < r)
                 continue;
             for (x = 0; x < w; x = x1) {     /* (drawn as runs of one grey) */

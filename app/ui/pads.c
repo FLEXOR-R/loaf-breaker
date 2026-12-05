@@ -1025,11 +1025,26 @@ static void vn_circle(int32_t r, float off, int32_t step, uint16_t c, int32_t to
         cs = t;
     }
 }
-static void vn_band(const brk_status_t *st, int32_t top)
+static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte
+                                          * (its own frame, out of the drawing's: 2.6 KB of stack while it runs) */
+{
+    uint16_t pr[AC_CTX];
+    ac_t a;
+    uint32_t i, left = 0u;
+    ac_open(&a, pr, FACE_AC, sizeof FACE_AC);
+    for (i = 0; i < FACE_N * FACE_N; i++) {
+        uint32_t up = i >= FACE_N ? (face[(i - FACE_N) >> 1] >> (i & 1u ? 0 : 4)) & 15u : 0u;
+        left = ac_grey(&a, pr, i % FACE_N ? left : 0u, up);
+        face[i >> 1] = (uint8_t)(i & 1u ? (face[i >> 1] & 0xF0u) | left : left << 4);
+    }
+}
+static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t top)   /* (noinline: its face's 2 KB
+                                          * out of app_frame's frame) */
 {
     float tape = st->tape, ca = brk_sin_turns(0.25f - ui.reel), sa = brk_sin_turns(-ui.reel);
     int32_t r, x, y;
     char t[16];
+    uint8_t face[FACE_N * FACE_N / 2u];
     cv_begin(240, FX_BAND, C_BLACK);
     cv_oy = -top;
     fx_disc(VN_CX, VN_CY, VN_R + 2, C_BLOCK);
@@ -1040,6 +1055,8 @@ static void vn_band(const brk_status_t *st, int32_t top)
     for (r = VN_R - 25; r > 40; r -= 5)
         vn_circle(r, 0.0f, 3, C_LINE, top, 1);
     fx_disc(VN_CX, VN_CY, 36, C_HI);     /* the label: the face, turning with the record */
+    if (VN_CY + 32 > top && VN_CY - 32 < top + FX_BAND)
+        face_decode(face);               /* (its pixels decoded here: FACE_AC, 783 B) */
     for (y = VN_CY - 32; y < VN_CY + 32; y++) {
         if (y < top || y >= top + FX_BAND)
             continue;
@@ -1049,7 +1066,7 @@ static void vn_band(const brk_status_t *st, int32_t top)
             uint32_t v;
             if ((uint32_t)sx >= FACE_N || (uint32_t)sy >= FACE_N)
                 continue;
-            v = FACE_PX[((uint32_t)sy * FACE_N + (uint32_t)sx) >> 1];
+            v = face[((uint32_t)sy * FACE_N + (uint32_t)sx) >> 1];
             v = sx & 1 ? v & 15u : v >> 4;
             if (v)
                 cv_pset(VN_CX + x, y, (uint16_t)((v * 2u) << 11 | (v * 4u) << 5 | v * 2u));

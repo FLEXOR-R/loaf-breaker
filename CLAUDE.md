@@ -385,6 +385,18 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   probabilities and two rows on the stack (2.9 KB; the main stack is 24 KB), the same pixels (ui.txt's shots
   identical). tools/make_egg.py `--ac` (`--huff` kept), `--from-header RLE.h OUT --ac` re-codes an RLE header (the
   RLE one is in git before 5 Dec 2026). Image 577,396 -> 573,928 B (581,112 before both).
+  The same day, the rest without taking anything out: VINYL BREAK's face range coded too (app/face_data.h FACE_AC,
+  783 B; 2,048 before; tools/make_face.py, `--from-header`), common.c `ac_open` / `ac_grey` / `ac_bit` shared with the
+  splash, pads.c `face_decode` into vn_band's own 2 KB (both noinline: inlined into app_frame, their arrays made all of
+  app_frame's code longer, +1.3 KB); the engine's event-rate functions BRK_COLD (brk.c bc_at bc_role brk_sync ch_apply
+  key_begin key_press pl_tok trigger voice_start_in, brk_fx.c rv_clear, kick.c kv_hit: a step's or a hit's work in the
+  audio interrupt, never per sample: -1 KB); fm1.toml `ir_pass = "../tools/size_pass.py"`: the UI's functions with 16 B
+  or more of local arrays noinline (114; never on the audio path: what app_render, the interrupts, the second core's
+  job, the RAM code and any function whose address is taken reach), app_frame's frame smaller: -2.3 KB. Image 569,624 B
+  (~11.9 KB left), SRAM free 3,076 B; the stacks (stack_check, with the pass: main 8,236 of 24,320 B, interrupt 3,468
+  of 7,936; its recursion check fails on off_turn / selk_turn, as before, so it stays off). Tried and left: font_pack
+  without a cache (-1.3 KB, text 3x the work), every UI function noinline (+284 B), the name tables as fixed-width
+  arrays (~1 KB at best).
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).

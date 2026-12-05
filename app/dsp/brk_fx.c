@@ -197,7 +197,7 @@ static struct {
     uint8_t odd;
 } rv;
 
-static void rv_clear(void)
+BRK_COLD static void rv_clear(void)
 {
     uint32_t i, b = 0u;
     for (i = 0; i < RV_MEM; i++)

@@ -570,7 +570,7 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
     }
 }
 
-static void kv_hit(kv_t *v)
+BRK_COLD static void kv_hit(kv_t *v)
 {
     uint32_t i;
     v->declick = v->last;                /* the kick still sounding fades out under the new one */
