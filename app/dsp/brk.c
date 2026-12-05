@@ -1193,6 +1193,10 @@ static inline float grain_at(const brk_break_t *b, float p)   /* (round the brea
 static float rg_t[3] = {1.0f, 1.0f, 1.0f}, rg_s[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX, its gains
                                           * asked and as they glide) */
 static float rg_sl[BRK_MAX_SLICES];      /* (each slice's this block, by its role) */
+static float rg_pr[BRK_MAX_SLICES];      /* (5 Dec 2026, FLEXOR: the DUCK spares a role BREAK MIX raises: each slice's
+                                          * share kept out of it, its role's dB / 12, 0 .. 1: +6 dB half, +12 none) */
+static float *duck_part;                 /* (the render's: the slices' sum times their share, or 0: none asked) */
+void brk_duck_part(float *p) { duck_part = p; }
 void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi)
 {
     rg_km[0] = on ? lo : 0xFFFFFFFFu;
@@ -1215,9 +1219,12 @@ static void role_gains(const brk_break_t *b)   /* (once a block) */
         uint32_t r = j < b->nslices ? b->roles[j] : 0u;
         rg_sl[j] = r >> BRK_ROLE_SNARE & 1u ? rg_s[1] : r >> BRK_ROLE_KICK & 1u ? rg_s[0] :
                    r >> BRK_ROLE_HAT & 1u ? rg_s[2] : 1.0f;
+        rg_pr[j] = duck_part && rg_sl[j] > 1.0001f ? brk_clampf(brk_log2f_c(rg_sl[j]) * (6.0206f / 12.0f), 0.0f, 1.0f)
+                                                   : 0.0f;
     }
 }
-static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, float *acc, float *ea, float *va)
+static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, float *acc, float *ea, float *va,
+                       float *pa)
 {
     float x;
     if (!o->active)
@@ -1250,6 +1257,8 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
                                           * and a key's DECAY) */
     o->env *= o->env_k;
     *acc += x;
+    if (o->kk && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
+        *pa += x * rg_pr[o->slice];      /* (its share spared by the DUCK) */
     *ea += x * o->echo;
     *va += x * o->verb;
     o->pos += inc * o->dir;
@@ -1302,6 +1311,8 @@ void brk_render(float *out, uint32_t n)
     if (!b || !b->len || !b->nslices) {
         for (i = 0; i < n; i++) {
             out[i] = 0.0f;
+            if (duck_part)
+                duck_part[i] = 0.0f;
             if (send_echo)
                 send_echo[i] = 0.0f;
             if (send_verb)
@@ -1390,7 +1401,7 @@ void brk_render(float *out, uint32_t n)
         half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
     ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : 1.0f);
     for (i = 0; i < n; i++) {
-        float acc = 0.0f, ea = 0.0f, va = 0.0f, g;
+        float acc = 0.0f, ea = 0.0f, va = 0.0f, pa = 0.0f, g;
         if (playing) {
             to_next -= 1.0f;
             if (to_next <= 0.0f) {
@@ -1521,16 +1532,16 @@ void brk_render(float *out, uint32_t n)
             }
             pf *= hmt;
         }
-        voice_tick(b, &v[0], inc, pf, &acc, &ea, &va);
-        voice_tick(b, &v[1], inc, pf, &acc, &ea, &va);
+        voice_tick(b, &v[0], inc, pf, &acc, &ea, &va, &pa);
+        voice_tick(b, &v[1], inc, pf, &acc, &ea, &va, &pa);
         if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
             float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f)), linc = ratio * half * tape;
             if (!keep) {
                 linc *= lpf;
                 lpf = 1.0f;
             }
-            voice_tick(b, &lv[0], linc, lpf, &acc, &ea, &va);
-            voice_tick(b, &lv[1], linc, lpf, &acc, &ea, &va);
+            voice_tick(b, &lv[0], linc, lpf, &acc, &ea, &va, &pa);
+            voice_tick(b, &lv[1], linc, lpf, &acc, &ea, &va, &pa);
         }
         /* the gate pad: open for gate_len of each 1/8, 1/16 or 1/32 */
         g = 1.0f;
@@ -1546,6 +1557,8 @@ void brk_render(float *out, uint32_t n)
         {
             float k = (1.0f / 32768.0f) * gate_amp * mute_amp * (p_vinyl && tape < 0.02f ? tape * 50.0f : 1.0f);
             out[i] = acc * k;
+            if (duck_part)
+                duck_part[i] = pa * k;
             if (send_echo)               /* the slices' throws, for the effects' delay and reverb */
                 send_echo[i] = ea * k;
             if (send_verb)

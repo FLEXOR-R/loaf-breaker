@@ -837,6 +837,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   once a block, ~80 ms glide; 1, 1, 1 bit for bit). 0.9.123 had it as an effect of the chain (brk_fx.h `FXT_BMIX` 16,
   kept for this): app.c `bmx_from_fx` at power-on moves a saved one here (when ACTIVE is still OFF), its slot EMPTY.
   Probes mpage bmkick bmsnare bmhat (the gains as heard, x 100); scenario breakmix; engine test test_break_mix.
+  The DUCK spares a raised role (5 Dec 2026, FLEXOR's go for option 1 of four: "le duck suit BREAK MIX
+  automatiquement"): dsp brk.c `rg_pr` (each slice's share, its role's dB / 12, 0 .. 1, only with `kk`), voice_tick's
+  fourth sum `pa`, `brk_duck_part(p)` the render's `duck_pt[APP_BLOCK]` (set while DUCK is on and takes the break), the
+  BREAK fader's and KILL BREAK's gains on it as on mono; the DUCK then mono * g + depth * de * duck_pt (all 0 at 0 dB:
+  bit for bit as before). Engine test test_duck_part (none, +12 all, +6 half, a kick slice none). SRAM free 5,740 B.
   ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
   steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
   `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding

@@ -1517,7 +1517,8 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 H on HOME's slices: a slice with a snare counts as a snare), gliding in about 80 ms. KICK, SNARE and HAT are 0 dB in the
 middle, down to OFF at the bottom (about 1.4 dB a detent below 0 dB, 0.7 above), up to +12 dB at the top; come back to
 0 dB and the fader stops there while you keep turning the same way, as HOME's filters stop at OFF: rest the knob half a
-second, or turn the other way, to go on. The black key **BMX** switches it OFF and back to its ACTIVE before; held, its
+second, or turn the other way, to go on. With MASTER's DUCK on, a role you raise is spared by it in step: +6 dB, half the
+DUCK; +12 dB, none of it (a snare pushed up stays over the kick while the rest of the break ducks). The black key **BMX** switches it OFF and back to its ACTIVE before; held, its
 K1-K4 are this page's four from any page. Nothing else of the break changes, and the drums (SN HH CP) are not in it.
 (0.9.123 had it as an effect of the FX chain: a saved one comes here, its slot left EMPTY.)
 

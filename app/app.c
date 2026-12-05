@@ -3899,6 +3899,7 @@ static float meter(const float *x, uint32_t n, float last)
     return pk > last ? pk : last;
 }
 
+static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (app_spk_cut) {                   /* (0.9.98: the speaker cut, the render at full level for USB: MASTER here) */
@@ -3972,6 +3973,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
             brk_role_onkick(bmx_act() == 4u, km[0], km[1]);
         }
+        brk_duck_part(set.duck && set.duck_what != 2u ? duck_pt : 0);   /* (5 Dec 2026: what the DUCK spares) */
         brk_render(mono, m);
         brk_status(&st);
         {                                /* the MIXER's BREAK fader (eased: no zipper), on the break and its throws */
@@ -3980,6 +3982,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             for (i = 0; i < m; i++) {
                 lvl += (want - lvl) * 0.002f;
                 mono[i] *= lvl;
+                duck_pt[i] *= lvl;
                 echo[i] *= lvl;
                 verb[i] *= lvl;
             }
@@ -4020,6 +4023,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 else if (mode == KB_CUT || kdone)
                     kg *= 0.97f;         /* (out in ~1.5 ms: no click) */
                 mono[i] *= kg;
+                duck_pt[i] *= kg;
                 if (!send) {
                     echo[i] *= kg;
                     verb[i] *= kg;
@@ -4375,7 +4379,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     dt *= dr;
                     g = 1.0f - depth * de;
                     if (db) {
-                        mono[i] *= g;
+                        mono[i] = mono[i] * g + depth * de * duck_pt[i];   /* (5 Dec 2026, FLEXOR: a role BREAK MIX
+                                          * raises spared: +6 dB half the DUCK, +12 dB none; 0 bit for bit) */
                         echo[i] *= g;
                         verb[i] *= g;
                     }

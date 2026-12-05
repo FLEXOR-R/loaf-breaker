@@ -853,6 +853,63 @@ static void test_break_mix(void)
               e, c, f, a);
     }
 }
+static float duck_run(float snare, uint32_t only, float *peak, float *diff, float *pk)   /* (5 Dec 2026) */
+{
+    static float part[BLOCK];
+    uint32_t i;
+    fresh(2);
+    brk_auto_roles(&brk);
+    brk_role_gain(1.0f, snare, 1.0f);
+    brk_role_onkick(0u, 0u, 0u);
+    for (i = 0; i < BRK_MAX_STEPS; i++) {
+        brk_step_t t;
+        brk_step_get(i, &t);
+        t.slice = (int8_t)only;
+        t.on = 1u;
+        brk_step_set(i, &t);
+    }
+    brk_duck_part(part);
+    brk_play(1);
+    *peak = *diff = *pk = 0.0f;
+    for (i = 0; i < 400u; i++) {
+        uint32_t j;
+        brk_render(buf, BLOCK);
+        if (i < 300u)
+            continue;
+        for (j = 0; j < BLOCK; j++) {
+            float a = buf[j] < 0.0f ? -buf[j] : buf[j], p = part[j] < 0.0f ? -part[j] : part[j],
+                  d = buf[j] - part[j];
+            if (a > *peak) *peak = a;
+            if (p > *pk) *pk = p;
+            if ((d < 0.0f ? -d : d) > *diff) *diff = d < 0.0f ? -d : d;
+        }
+    }
+    brk_duck_part(0);
+    return *peak;
+}
+static void test_duck_part(void)
+{
+    uint32_t i, sn = 99u, kk = 99u;
+    float peak, diff, pk;
+    fresh(2);
+    brk_auto_roles(&brk);
+    for (i = 0; i < brk.nslices; i++) {
+        if (sn == 99u && brk.roles[i] == 1u << BRK_ROLE_SNARE)
+            sn = i;
+        if (kk == 99u && brk.roles[i] == 1u << BRK_ROLE_KICK)
+            kk = i;
+    }
+    if (sn == 99u || kk == 99u)
+        return;
+    duck_run(1.0f, sn, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && pk == 0.0f, "DUCK spares BREAK MIX's raised roles: none raised, nothing spared (%.5f)", pk);
+    duck_run(4.0f, sn, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && diff < peak * 1e-4f, "DUCK: a snare +12 dB, all of it spared (peak %.5f, apart %.6f)", peak, diff);
+    duck_run(2.0f, sn, &peak, &diff, &pk);
+    CHECK(pk > peak * 0.45f && pk < peak * 0.55f, "DUCK: a snare +6 dB, half of it spared (%.5f of %.5f)", pk, peak);
+    duck_run(4.0f, kk, &peak, &diff, &pk);
+    CHECK(peak > 0.005f && pk == 0.0f, "DUCK: a kick slice, its role at 0 dB, nothing spared (%.5f)", pk);
+}
 static void test_chaos(void)
 {
     int32_t a[64], b2[64], c[64], d[64], na, nb, nc, nd, i, k = 0, s = 0, h = 0, ok = 1, diff = 0;
@@ -3657,6 +3714,7 @@ int main(int argc, char **argv)
     test_split();
     test_chaos();
     test_break_mix();
+    test_duck_part();
     test_key_loops();
     test_clock();
     test_keep_length();
