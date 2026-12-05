@@ -31,6 +31,7 @@ function unpack7(p) {
 let ready = false, midi = null, out = null, waiting = null, chain = Promise.resolve(), inflight = 0, lost = false;
 function onMsg(e) {
   const d = e.data;
+  if (d[0] === 0xF0 && d[1] === 0x00) { mrFeed(d); return; }   /* (the FM-1's screen: fm1-base's mirror) */
   if (d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x43 || d[3] !== 0x48) return;
   if (waiting && (d[4] & 0x3F) === waiting.cmd) { const w = waiting; waiting = null; w.done = true; w.res({ code: d[5], data: unpack7(d.subarray(6, d.length - 1)) }); }
 }
@@ -98,6 +99,11 @@ function colOf(v, bright) {                 /* v: lows, mids, highs, peak (0..25
 }
 /* an RGB waveform (cols: [l, m, h, peak] each) into a canvas: each column as tall as its peak, both ways */
 function drawRGB(cv, cols, opt = {}) {
+  if (opt.style !== undefined && opt.style >= 0 && opt.style !== wstyle) {   /* (a picture's own colours: the VST's chips) */
+    const w0 = wstyle; wstyle = opt.style;
+    try { drawRGB(cv, cols, { ...opt, style: undefined }); } finally { wstyle = w0; }
+    return;
+  }
   const dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
   if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -151,140 +157,347 @@ async function knobReq(a, knob, d) {
   const r = await ask(13, [2, a.pg, a.a || 0, a.b || 0, knob, d & 255]);
   return { code: r.code, ks: parseKnobs(r.data, 4, 120) };
 }
+/* ================================================================== the settings as the VST's menus (5 Dec 2026, FLEXOR:
+ * "copies vraiment la VST le plus possible ... échelle 1 sur 1"; PluginEditor.cpp menus::kindOf, MenuContent). A card a
+ * part, its chip in its layer's colour and a few words under its name; each setting drawn after the values it can take
+ * (OPTS: the VST core's lb_options, the firmware's own values): two a switch, a few short ones buttons, names a list, numbers
+ * a slider with its ends (a long one's OFF a wider hatched stretch, a value both ways filled from its 0, few steps each
+ * marked), pictures as tiles (TAIL's MODE, D+ TYPE, the layers' effects ...). A click puts the value where it is clicked,
+ * a drag follows the hand; the FM-1 is turned by the difference, its own answer shown once the hand is still. The mouse
+ * wheel never changes a value (FLEXOR: "la molette de la souris ne change pas de paramètres ... ça évite les misclics"):
+ * it scrolls the page, as in the VST. */
+const optFor = (key) => { const e = key && OPTS.K[key]; return e ? { v: OPTS.L[e[0]], wrap: !!e[1] } : null; };
+const optNumeric = (s) => { let t = s.trimStart(); if (/^[+\-X]/.test(t)) t = t.slice(1); return /^\d/.test(t); };
+const optDigit = (s) => /\d/.test(s);
+const optNamed = (s) => {
+  const i = s.lastIndexOf(" "), w = i > 0 ? s.slice(0, i) : "", n = i > 0 ? s.slice(i + 1) : "";
+  return (!!w && !optDigit(w) && /^\d+$/.test(n)) || (s.length <= 3 && s[0] === "P" && /^\d+$/.test(s.slice(1)));
+};
+function optKind(v) {
+  const n = v.length;
+  if (n <= 1) return "fixed";
+  if (n === 2) return "seg";
+  let num = 0, dig = 0, named = 0, longest = 0;
+  for (const s of v) { num += optNumeric(s) ? 1 : 0; dig += optDigit(s) ? 1 : 0; named += optNamed(s) ? 1 : 0; longest = Math.max(longest, s.length); }
+  if (n <= 5 && longest <= 8) return "seg";
+  if (named * 10 >= n * 5) return "list";
+  if ((num * 10 >= n * 7 || dig * 10 >= n * 8) && n > 5) return "slider";
+  return "list";
+}
+/* the icons of some settings' values (PluginEditor.cpp iconAt): each a little picture of what it does, over u 0..1 */
+function iconAt(v, u) {
+  const pi = Math.PI, x = u * 2 - 1, env = (k) => Math.exp(-u * k), cl = (a) => Math.max(-1, Math.min(1, a)), s40 = Math.sin(u * 40);
+  const tw = (f) => Math.sin(u * 2 * pi * f);
+  switch (v.trim()) {
+    case "CLASSIC": return env(2.2) * Math.tanh(1.8 * s40);
+    case "CLEAN": return env(2.2) * s40;
+    case "SPLIT": return env(2.2) * (u < 0.35 ? Math.tanh(2 * s40) : s40);
+    case "DIRTY": return env(2.2) * cl(s40 * (0.4 + u * 3) * 3);
+    case "CHOP": { const g = u < 0.45 ? 1 : Math.max(0, 1 - (u - 0.45) * 7); return env(2.2) * Math.tanh(1.8 * s40) * g * g; }
+    case "EXP": return env(4) * 2 - 1;
+    case "LINEAR": return 1 - 2 * u;
+    case "SNAP": return (u < 0.55 ? 1 - u * 0.25 : Math.max(0, 0.86 - (u - 0.55) * 6)) * 2 - 1;
+    case "SOFT": return Math.cos(u * pi);
+    case "SHARP": return u < 0.5 ? 1 : -1;
+    case "FOLD": return Math.sin(x * 2.6);
+    case "CLIP": return cl(x * 1.8);
+    case "CRUSH": return Math.round(x * 3) / 3;
+    case "RECT": return Math.abs(x) * 2 - 1;
+    case "TUBE": return x > 0 ? Math.tanh(x * 2.4) : Math.tanh(x * 1.1) * 0.85;
+    case "HALF": return Math.max(0, x) * 2 - 0.3;
+    case "SINE": return Math.sin(x * pi * 0.5);
+    case "WRAP": { let y = x * 1.8; while (y > 1) y -= 2; while (y < -1) y += 2; return y; }
+    case "FUZZ": return (x < 0 ? -1 : 1) * (1 - Math.exp(-Math.abs(x) * 5));
+    case "SQUARE": return Math.sin(u * 18) > 0 ? 0.8 : -0.8;
+    case "NOISE": return Math.sin(u * 517) * Math.sin(u * 211 + 1) * 0.9;
+    case "DRIVE": return Math.tanh(3 * tw(2));
+    case "CRUNCH": case "BITS": return Math.round(tw(2) * 2) / 2;
+    case "FILTER": return u < 0.55 ? 0.6 : 0.6 - (u - 0.55) * 3.5;
+    case "RING MOD": return tw(7) * Math.sin(u * pi);
+    case "HARD": return cl(tw(2) * 3);
+    case "OFF": case "EMPTY": return 0;
+    case "PUNCH": case "MB COMP": case "MAGIC MBC": return (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) * 0.5) * 1.6 - 0.8;
+    case "FLANGER": return Math.sin(u * 2 * pi * 3 + tw(1) * 2) * 0.8;
+    case "TREMOLO": return tw(9) * (0.5 + 0.4 * tw(2));
+    case "REVERB": return Math.sin(u * 70) * Math.exp(-u * 3) * 0.9;
+    case "DELAY": return u % 0.33 < 0.05 ? 0.9 * (1 - u) : 0;
+    case "EQ": case "MAGIC EQ": return tw(1) * 0.6;
+    case "TAPE": return Math.tanh(2 * Math.sin(u * 2 * pi * 2 + 0.3 * Math.sin(u * 9))) * 0.85;
+  }
+  return null;
+}
+const hasIcons = (v) => v.length >= 2 && v.length <= 12 && v.every((s) => iconAt(s, 0.5) !== null);
+function iconSvg(v, cls = "") {
+  let d = "";
+  for (let i = 0; i <= 40; i++) { const u = i / 40, y = 20 - clamp(iconAt(v, u) || 0, -1, 1) * 17; d += (i ? "L" : "M") + (u * 100).toFixed(1) + " " + y.toFixed(1); }
+  return `<svg class="ico ${cls}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+/* the layers' colours, everywhere (Ui.cpp ui::layer) and the parts' few words (ui::subtitle) */
+function layerCol(n) {
+  const t = (n || "").toUpperCase();
+  if (t.startsWith("SUB")) return "#e5484d";
+  if (t.startsWith("PUNCH")) return "#f5a524";
+  if (t.startsWith("GRIT")) return "#8fd14f";
+  if (t.startsWith("CLICK")) return "#6cc4ff";
+  if (t.startsWith("TOK")) return "#c99cff";
+  return "";
+}
+const SUBTITLE = { PRESET: "LES KICKS INTÉGRÉS", CLICK: "LE CLAQUEMENT", PUNCH: "LE COUP", STACK: "L'ATTAQUE D'UN AUTRE KICK",
+  TOK: "UN DEUXIÈME CLIC", MIX: "LES COUCHES", SUB: "LE GRAVE", GRIT: "LE GRAIN", SYNTH: "LA CHUTE DE HAUTEUR",
+  "SYNTH +": "GRONDEMENT, ASYMÉTRIE", MACRO: "TOUT D'UN COUP", OUT: "LA SORTIE DU KICK", TAIL: "SON CARACTÈRE, SA NOTE, SA FIN",
+  "TAIL +": "FILTRE ET DRIVE DE LA QUEUE", BASS: "GLISSE, BASSE INVERSÉE", "CLEAN MORPH": "VERS UN AUTRE KICK",
+  "TAIL GATE": "LA QUEUE HACHÉE", DISTO: "LA TOUCHE DST", "DISTO +": "DRIVE, FORME, SCREECH", SCREAM: "LE HURLEMENT",
+  "SUB FX": "L'EFFET DU GRAVE", "PUNCH FX": "L'EFFET DU COUP", "GRIT FX": "L'EFFET DU GRAIN", "CLICK FX": "L'EFFET DU CLIC",
+  KNOBS: "K1-K4 DU FM-1", ASSIGN: "CE QUE TOURNENT K1-K4", TOOLS: "MUTER, COMPARER, VOIR", "EQ BANDS": "L'EQ DU KICK",
+  "EQ SHAPE": "SES FRÉQUENCES", LOW: "L'EQ DU KICK, APRÈS LA DISTO", MID: "L'EQ DU KICK, APRÈS LA DISTO",
+  HIGH: "L'EQ DU KICK, APRÈS LA DISTO", "PRE LOW": "AVANT LA DISTO", "PRE MID": "AVANT LA DISTO", "PRE HIGH": "AVANT LA DISTO",
+  HARMONICS: "DES HARMONIQUES DANS LE DRIVE", "DRIVE ENV": "LE DRIVE DANS LE TEMPS", WRECK: "UNE AUTRE DISTORSION",
+  "MB DRIVE": "CHAQUE BANDE SATURÉE", "SUB SPLIT": "LE GRAVE À PART", SOUND: "LE CORPS", SHAPE: "L'ATTAQUE, LA SALETÉ",
+  SPACE: "CHUTE, MONTÉE, PIÈCE" };
+const OFFS = ["OFF", "CLEAN", "OPEN"];
 let lastTurn = 0, turnedAny = false, turnedAll = false, lastPollT = 0, polling = false;
 const pending = new Map();                  /* panel -> [clicks per knob] */
 let flushing = false;
+let menuEl = null;                          /* (a list's values, open) */
+function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+document.addEventListener("pointerdown", (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }, true);
 class Panel {
   constructor(addr, title, opt = {}) {
     this.addr = addr; this.title = title; this.opt = opt;
-    this.el = h("div", "panel" + (opt.big ? " big" : ""));
-    if (title) this.el.appendChild(h("h3", "", esc(title)));
-    if (opt.fx) this.fxEl = this.fxHead();
-    const row = h("div", "knobs");
-    this.knobs = [0, 1, 2, 3].map((i) => this.knob(i));
-    this.knobs.forEach((k) => row.appendChild(k));
-    this.el.appendChild(row);
-    if (opt.color) this.el.style.setProperty("--kc", opt.color);
+    const chip = opt.chip || layerCol(title);
+    this.el = h("div", "vc" + (opt.wide ? " wide" : "") + (opt.headless ? " hidden" : ""));
+    if (chip) this.el.style.setProperty("--chip", chip);
+    const sub = opt.sub !== undefined ? opt.sub : SUBTITLE[title] || "";
+    this.head = h("div", "vch", `${chip ? '<i class="chip"></i>' : ""}<b>${esc(title || "")}</b><span class="sub">${esc(sub)}</span><span class="r"></span>`);
+    if (title || sub) this.el.appendChild(this.head);
+    if (opt.graph) { this.gEl = h("div", "vgraph"); this.el.appendChild(this.gEl); }
+    this.body = h("div", "vcb" + (opt.faders ? " faders" : ""));
+    this.el.appendChild(this.body);
+    this.rows = [0, 1, 2, 3].map(() => ({ el: null, sig: "" }));
+    this.knobs = [];
     this.ks = null;
-    this.loc = [null, null, null, null];    /* (0.9.65: what the knob shows while it turns, ahead of the FM-1's answer) */
-    this.step = [0.02, 0.02, 0.02, 0.02];   /* (a click's worth, learned from the answers) */
-    this.held = [0, 0, 0, 0];               /* (the last local move: the FM-1's own value back once quiet) */
+    this.loc = [null, null, null, null];    /* (the index shown while the hand moves it, ahead of the FM-1's answer) */
+    this.want = [null, null, null, null];   /* (where the hand put it: the FM-1 turned on until it is there) */
+    this.held = [0, 0, 0, 0];
+    this.step = [0.02, 0.02, 0.02, 0.02];   /* (a detent's worth on a bar with no list: learned from the answers) */
   }
-  knob(i) {
-    /* (0.9.87, as the VST's cards: the name, a bar of the value, the value; dragged sideways or up) */
-    const el = h("div", "kn blank", `<div class="n"></div><div class="bar" aria-hidden="true"><i></i><em></em></div><div class="v"></div>`);
-    el.tabIndex = 0; el.setAttribute("role", "slider");
-    let y0 = null, x0 = 0, acc = 0, moved = false;
-    el.addEventListener("pointerdown", (e) => { if (e.button) return; y0 = e.clientY; x0 = e.clientX; acc = 0; moved = false; el.setPointerCapture(e.pointerId); });
-    el.addEventListener("pointermove", (e) => {
-      if (y0 === null) return;
-      acc += ((e.clientX - x0) + (y0 - e.clientY)) / (e.shiftKey ? 14 : 5); y0 = e.clientY; x0 = e.clientX;
-      const n = Math.trunc(acc);
-      if (n) { acc -= n; moved = true; this.turn(i, n); }
-    });
-    el.addEventListener("pointerup", (e) => {
-      if (y0 !== null && !moved && el.classList.contains("choice")) this.turn(i, e.shiftKey ? -1 : 1);   /* (a choice: a click the next) */
-      y0 = null;
-    });
-    el.addEventListener("contextmenu", (e) => { if (el.classList.contains("choice")) { e.preventDefault(); this.turn(i, -1); } });
-    el.addEventListener("wheel", (e) => { e.preventDefault(); this.turn(i, (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1)); }, { passive: false });
-    el.addEventListener("keydown", (e) => {
+  key(i) {
+    const k = this.ks && this.ks[i];
+    if (!k || !k.name) return "";
+    return this.opt.okey ? this.opt.okey(k.name, i, this) : "";
+  }
+  info(i) {                                 /* what the setting is: its values, where it is, how it is drawn */
+    const k = this.ks[i], o = optFor(this.key(i));
+    const r = { k, o, n: 0, cur: -1, kind: k.bar === null ? "step" : "bar", off: -1, offW: 1, centre: -1, tiles: false };
+    if (!o) return r;
+    const cur = o.v.indexOf(k.text);
+    if (cur < 0) return r;                  /* (the list moved on: the FM-1's own text, turned a step at a time) */
+    r.n = o.v.length; r.cur = cur; r.wrap = o.wrap; r.v = o.v;
+    r.kind = optKind(o.v);
+    if (r.kind === "fixed") { r.kind = k.bar === null ? "step" : "bar"; return r; }
+    r.tiles = hasIcons(o.v) && r.n > 2;
+    if (r.kind === "slider" && r.n > 12) { const j = o.v.findIndex((s) => OFFS.includes(s.trim())); if (j >= 0) { r.off = j; r.offW = Math.max(2.5, 0.14 * (r.n - 1)); } }
+    if (r.kind === "slider" && r.off < 0 && /^\s*-/.test(o.v[0]) && /^\s*\+?[\d.]/.test(o.v[r.n - 1]) && !/^\s*-/.test(o.v[r.n - 1]))
+      r.centre = o.v.findIndex((s) => parseFloat(s) === 0 && /0/.test(s));
+    return r;
+  }
+  /* a slider's places: each value a unit wide, its OFF wider; where value i sits (0..1), the value at x (0..1) */
+  static units(r) { const u = []; let a = 0; for (let i = 0; i < r.n; i++) { const w = i === r.off ? r.offW : 1; u.push(a + w / 2); a += w; } return u; }
+  static frac(r, i) { const u = Panel.units(r); return r.n > 1 ? (u[i] - u[0]) / (u[r.n - 1] - u[0]) : 0; }
+  static at(r, x) {
+    const u = Panel.units(r), t = u[0] + clamp(x, 0, 1) * (u[r.n - 1] - u[0]);
+    let best = 0, bd = 1e9;
+    for (let i = 0; i < r.n; i++) { const d = Math.abs(u[i] - t); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  show(ks) { this.ks = ks; this.paint(); }
+  local(i) { const p = pending.get(this); return this.loc[i] !== null && ((p && p[i]) || performance.now() - this.held[i] < SETTLE); }
+  label(i, name) { return (this.opt.live && this.opt.live(this) ? `<em>K${i + 1}</em> ` : "") + esc(name); }
+  build(i, r) {                             /* a row's controls, made again only when what it is changes */
+    const row = h("div", "vr " + (r.tiles ? "tiles" : r.kind) + (this.opt.faders ? " fd" : ""));
+    row.dataset.i = i;
+    const name = h("span", "vn"); row.appendChild(name);
+    const ctl = h("div", "vctl"); row.appendChild(ctl);
+    if (this.opt.faders && (r.kind === "slider" || r.kind === "bar")) {
+      ctl.innerHTML = `<div class="ftrack"><i></i><em></em></div><span class="vv"></span>`;
+      this.drag(ctl.querySelector(".ftrack"), i, true);
+    } else if (r.tiles) {
+      ctl.innerHTML = r.v.map((s, j) => `<button class="tile" data-j="${j}">${iconSvg(s)}<span>${esc(s)}</span></button>`).join("");
+      ctl.querySelectorAll(".tile").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
+    } else if (r.kind === "seg") {
+      ctl.innerHTML = r.v.map((s, j) => `<button class="seg" data-j="${j}">${esc(s)}</button>`).join("");
+      ctl.querySelectorAll(".seg").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
+    } else if (r.kind === "list" && this.opt.listed) {   /* (a part of one list, PRESET: listed whole, as the VST's) */
+      row.classList.add("listed");
+      ctl.innerHTML = r.v.map((s, j) => `<button class="li" data-j="${j}">${esc(s)}</button>`).join("");
+      ctl.querySelectorAll(".li").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
+    } else if (r.kind === "list") {
+      ctl.innerHTML = `<button class="dd"><span class="vv"></span><i>▾</i></button>`;
+      ctl.querySelector(".dd").onclick = (e) => this.menu(i, e.currentTarget);
+    } else if (r.kind === "slider" || r.kind === "bar") {
+      ctl.innerHTML = `<div class="track"><s></s><b></b><i></i><em></em><span class="vv"></span></div>`;
+      const tr = ctl.querySelector(".track");
+      if (r.off >= 0) { const s = tr.querySelector("s"); const a = Panel.frac(r, r.off), w = r.offW / (Panel.units(r)[r.n - 1] - Panel.units(r)[0] || 1); s.style.left = Math.max(0, a - w / 2) * 100 + "%"; s.style.width = Math.min(1, w) * 100 + "%"; }
+      if (r.centre >= 0) tr.querySelector("b").style.left = Panel.frac(r, r.centre) * 100 + "%";
+      if (r.n > 1 && r.n <= 33) for (let j = 1; j < r.n - 1; j++) { const m = h("u"); m.style.left = Panel.frac(r, j) * 100 + "%"; tr.appendChild(m); }
+      this.drag(tr, i, false);
+    } else {                                /* (a value the list doesn't hold: ‹ › a step) */
+      ctl.innerHTML = `<button class="st1" data-d="-1">‹</button><span class="vv"></span><button class="st1" data-d="1">›</button>`;
+      ctl.querySelectorAll(".st1").forEach((b) => { b.onclick = (e) => this.turn(i, +b.dataset.d * (e.shiftKey ? 5 : 1)); });
+    }
+    row.tabIndex = -1;
+    row.addEventListener("keydown", (e) => {
       const m = e.shiftKey ? 5 : 1;
       if (e.key === "ArrowUp" || e.key === "ArrowRight") this.turn(i, m);
       else if (e.key === "ArrowDown" || e.key === "ArrowLeft") this.turn(i, -m);
-      else if (e.key === "PageUp") this.turn(i, 10);
-      else if (e.key === "PageDown") this.turn(i, -10);
-      else if (e.key === "Enter" && el.classList.contains("choice")) this.turn(i, 1);
       else return;
       e.preventDefault(); e.stopPropagation();
     });
-    return el;
+    return row;
   }
-  fxHead() {
-    const e = h("div", "fxhead", `<button data-d="-1" aria-label="Previous effect">◀</button><span class="fxn">—</span>` +
-      `<button data-d="1" aria-label="Next effect">▶</button><button class="pw" aria-pressed="false">On</button><div class="tabs"></div>`);
-    e.querySelectorAll("button[data-d]").forEach((b) => { b.onclick = () => this.turn(4, +b.dataset.d); });
-    e.querySelector(".pw").onclick = (ev) => this.turn(5, ev.currentTarget.getAttribute("aria-pressed") === "true" ? -1 : 1);
-    this.el.appendChild(e);
-    return e;
+  drag(tr, i, vert) {                       /* a click puts it there, a drag follows the hand */
+    tr.tabIndex = 0; tr.setAttribute("role", "slider");
+    let on = false;
+    const pos = (e) => { const b = tr.getBoundingClientRect(); return vert ? 1 - (e.clientY - b.top) / b.height : (e.clientX - b.left) / b.width; };
+    const put = (e) => {
+      const r = this.info(i);
+      if (r.n > 1) this.go(i, Panel.at(r, pos(e)));
+      else if (this.ks[i].bar !== null) {   /* (no list: by the bar, a detent's worth learned) */
+        const cur = this.loc[i] !== null ? this.loc[i] : this.ks[i].bar, d = Math.round((clamp(pos(e), 0, 1) - cur) / this.step[i]);
+        if (d) this.turn(i, d);
+      }
+    };
+    tr.addEventListener("pointerdown", (e) => { if (e.button) return; on = true; dragging = true; tr.setPointerCapture(e.pointerId); put(e); e.preventDefault(); });
+    tr.addEventListener("pointermove", (e) => { if (on) put(e); });
+    const up = () => { on = false; dragging = false; };
+    tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
+    tr.addEventListener("dblclick", () => { const r = this.info(i); if (r.off >= 0) this.go(i, r.off); else if (r.centre >= 0) this.go(i, r.centre); });
+    tr.addEventListener("keydown", (e) => {
+      const m = e.shiftKey ? 5 : 1;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") this.turn(i, m);
+      else if (e.key === "ArrowDown" || e.key === "ArrowLeft") this.turn(i, -m);
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
   }
-  show(ks) {
-    this.ks = ks;
+  menu(i, at) {                             /* a list's values, every one (the VST's popup) */
+    closeMenu();
+    const r = this.info(i);
+    if (r.n < 2) { this.turn(i, 1); return; }
+    const cur = this.loc[i] !== null ? this.loc[i] : r.cur;
+    menuEl = h("div", "vmenu");
+    menuEl.innerHTML = r.v.map((s, j) => `<button data-j="${j}"${j === cur ? ' aria-pressed="true"' : ""}>${esc(s)}</button>`).join("");
+    menuEl.querySelectorAll("button").forEach((b) => { b.onclick = () => { closeMenu(); this.go(i, +b.dataset.j); }; });
+    document.body.appendChild(menuEl);
+    const b = at.getBoundingClientRect(), mh = Math.min(380, r.n * 30 + 8);
+    menuEl.style.left = Math.min(b.left, innerWidth - Math.max(b.width, 180) - 8) + "px";
+    menuEl.style.minWidth = b.width + "px";
+    menuEl.style.top = (b.bottom + mh < innerHeight ? b.bottom + 2 : Math.max(8, b.top - mh - 2)) + "px";
+    menuEl.style.maxHeight = mh + "px";
+    const sel = menuEl.querySelector('[aria-pressed="true"]');
+    if (sel) sel.scrollIntoView({ block: "center" });
+  }
+  go(i, j) {                                /* to value j: the FM-1 turned by the difference (a list that goes round: the
+                                             * short way) */
+    const r = this.info(i);
+    if (r.n < 2) return;
+    const cur = this.loc[i] !== null ? this.loc[i] : r.cur;
+    let d = j - cur;
+    if (r.wrap && Math.abs(d) > r.n / 2) d -= Math.sign(d) * r.n;
+    if (!d) return;
+    this.want[i] = j; this.tries = 0;
+    this.loc[i] = j;
+    this.held[i] = performance.now();
     this.paint();
-  }
-  local(i) {                                /* (a knob still turning, or its clicks not all answered: its local value) */
-    const p = pending.get(this);
-    return this.loc[i] !== null && ((p && p[i]) || performance.now() - this.held[i] < SETTLE);
+    this.turn(i, d, true);
   }
   paint() {
     if (!this.ks) return;
-    const ks = this.ks.map((k, i) => (k.bar !== null && this.local(i) ? { ...k, bar: this.loc[i] } : k));
-    ks.fx = this.ks.fx;
-    for (let i = 0; i < 4; i++) if (!this.local(i)) this.loc[i] = null;
-    ks.forEach((k, i) => {
-      const el = this.knobs[i];
+    for (let i = 0; i < 4; i++) if (this.loc[i] !== null && !this.local(i)) this.loc[i] = null;
+    const live = !!(this.opt.live && this.opt.live(this));
+    this.el.classList.toggle("islive", live);
+    this.knobs = [];
+    this.ks.forEach((k, i) => {
+      const R = this.rows[i];
       const hide = !k.name || !!(this.opt.hide && this.opt.hide(k, i));
-      el.classList.toggle("blank", hide);
-      el.tabIndex = hide ? -1 : 0;
-      el.classList.toggle("choice", k.bar === null);
-      el.querySelector(".v").textContent = k.text;
-      el.querySelector(".n").textContent = k.name;
-      if (k.bar !== null) {
-        const pc = (clamp(k.bar, 0, 1) * 100).toFixed(1) + "%";
-        el.querySelector(".bar i").style.width = pc;
-        el.querySelector(".bar em").style.left = pc;
-        el.setAttribute("aria-valuenow", String(Math.round(k.bar * 100)));
-      } else el.removeAttribute("aria-valuenow");
-      el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", "100");
-      el.setAttribute("aria-label", (this.opt.label || this.title || "") + " " + k.name);
-      el.setAttribute("aria-valuetext", k.text);
-    });
-    if (this.fxEl && ks.fx) {
-      const f = ks.fx;
-      this.fxEl.querySelector(".fxn").textContent = f.name;
-      const pw = this.fxEl.querySelector(".pw"), empty = f.name === "EMPTY";
-      pw.setAttribute("aria-pressed", String(f.on && !empty)); pw.textContent = empty ? "Empty" : f.on ? "On" : "Bypassed"; pw.disabled = empty;
-      this.el.closest(".dev") && this.el.closest(".dev").classList.toggle("off", !f.on || empty);
-      this.addr.fxp = this.addr.t === "k" ? f.page : undefined;
-      if (this.addr.t === "p") this.addr.b = f.page;
-      const tabs = this.fxEl.querySelector(".tabs"), sig = f.pages.join(",");
-      if (tabs.dataset.sig !== sig) {
-        tabs.dataset.sig = sig;
-        tabs.innerHTML = f.pages.length > 1 ? f.pages.map((n, m) => `<button data-m="${m}">${esc(n)}</button>`).join("") : "";
-        tabs.querySelectorAll("button").forEach((b) => { b.onclick = () => { if (this.addr.t === "k") this.addr.fxp = +b.dataset.m; else this.addr.b = +b.dataset.m; this.read(); }; });
+      if (hide) { if (R.el) { R.el.remove(); R.el = null; R.sig = ""; } this.knobs.push(null); return; }
+      const r = this.info(i);
+      const sig = k.name + "|" + (r.tiles ? "t" : r.kind) + (this.opt.listed ? "L" : "") + "|" + r.n + "|" + (r.v ? r.v[0] + r.v[r.n - 1] : "");
+      if (R.sig !== sig || !R.el) {
+        const n = this.build(i, r);
+        if (R.el) R.el.replaceWith(n); else {
+          const after = this.rows.slice(i + 1).find((x) => x.el);
+          if (after) this.body.insertBefore(n, after.el); else this.body.appendChild(n);
+        }
+        R.el = n; R.sig = sig;
       }
-      tabs.querySelectorAll("button").forEach((b, m) => b.setAttribute("aria-pressed", String(m === f.page)));
-    }
-    if (this.opt.onShow) this.opt.onShow(ks);
+      const el = R.el;
+      this.knobs.push(el);
+      el.querySelector(".vn").innerHTML = this.label(i, k.name);
+      const cur = this.loc[i] !== null && r.n > 1 ? this.loc[i] : r.cur;
+      const text = r.n > 1 && cur >= 0 ? r.v[cur] : k.text;
+      el.querySelectorAll(".vv").forEach((v) => { v.textContent = text; });
+      el.classList.toggle("isoff", r.off >= 0 ? cur === r.off : OFFS.includes(text.trim()));
+      el.querySelectorAll("[data-j]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.j === cur)));
+      const tr = el.querySelector(".track, .ftrack");
+      if (tr) {
+        let t, from = 0;
+        if (r.n > 1) { t = Panel.frac(r, cur); if (r.off >= 0) from = Panel.frac(r, r.off); if (r.centre >= 0) from = Panel.frac(r, r.centre); }
+        else { t = clamp(this.loc[i] !== null ? this.loc[i] : k.bar, 0, 1); from = k.bip ? 0.5 : 0; }
+        const fi = tr.querySelector("i"), em = tr.querySelector("em");
+        if (tr.classList.contains("ftrack")) { fi.style.bottom = Math.min(from, t) * 100 + "%"; fi.style.height = Math.abs(t - from) * 100 + "%"; em.style.bottom = t * 100 + "%"; }
+        else { fi.style.left = Math.min(from, t) * 100 + "%"; fi.style.width = Math.abs(t - from) * 100 + "%"; em.style.left = t * 100 + "%"; }
+        tr.setAttribute("aria-valuenow", String(Math.round(t * 100)));
+        tr.setAttribute("aria-valuetext", text);
+        tr.setAttribute("aria-label", (this.title || "") + " " + k.name);
+      }
+    });
+    if (this.opt.onShow) this.opt.onShow(this.ks, this);
+    if (this.gEl && this.opt.draw) this.opt.draw(this);
   }
   async read() {
     if (!out) return;
     try { const r = await knobReq(this.addr, 0, 0); if (!r.code) this.show(r.ks); else this.el.classList.add("hidden"); } catch (e) { /* lostLink says it */ }
   }
-  turn(i, n) {
+  turn(i, n, keepWant) {
     if (!out) return;
+    if (!keepWant) this.want[i] = null;
     const p = pending.get(this) || [0, 0, 0, 0, 0, 0];
     p[i] += n; pending.set(this, p);
     lastTurn = Date.now(); turnedAny = true;
     if (this.knobs[i]) this.knobs[i].classList.add("busy");
     const k = i < 4 && this.ks && this.ks[i];
-    if (k && k.bar !== null) {              /* (0.9.65, FLEXOR "fluide": the knob moves now; the FM-1 follows, and once
-                                             * quiet its own value is shown again: what it didn't take, undone) */
-      this.loc[i] = clamp((this.loc[i] !== null ? this.loc[i] : k.bar) + n * this.step[i], 0, 1);
+    if (!keepWant && k) {                    /* (the value moves now; the FM-1 follows) */
+      const r = this.info(i);
+      if (r.n > 1) this.loc[i] = clamp((this.loc[i] !== null ? this.loc[i] : r.cur) + n, 0, r.n - 1);
+      else if (k.bar !== null) this.loc[i] = clamp((this.loc[i] !== null ? this.loc[i] : k.bar) + n * this.step[i], 0, 1);
       this.held[i] = performance.now();
       this.paint();
-      clearTimeout(this.settleT);
-      this.settleT = setTimeout(() => this.paint(), SETTLE + 30);
     }
+    clearTimeout(this.settleT);
+    this.settleT = setTimeout(() => this.paint(), SETTLE + 30);
     flush();
   }
-  learn(i, before, d) {                     /* (a click's worth from what the FM-1 did with d clicks) */
+  answered(i, before, d) {                  /* the FM-1's answer to d detents: a detent's worth learned; not there yet
+                                             * (a detent that is not a value: OFF's safety, a two-step knob), on again */
     const k = this.ks && this.ks[i];
-    if (!k || k.bar === null || before === null || !d) return;
-    const s = Math.abs(k.bar - before) / Math.abs(d);
-    if (s > 0.0005 && k.bar > 0.001 && k.bar < 0.999) this.step[i] = clamp(s, 0.002, 0.5);
+    if (!k) return;
+    if (k.bar !== null && before !== null && d) {
+      const s = Math.abs(k.bar - before) / Math.abs(d);
+      if (s > 0.0005 && k.bar > 0.001 && k.bar < 0.999) this.step[i] = clamp(s, 0.002, 0.5);
+    }
+    const w = this.want[i], p = pending.get(this);
+    if (w === null || (p && p[i])) return;
+    const r = this.info(i);
+    if (r.n < 2 || r.cur === w) { this.want[i] = null; return; }
+    if ((this.tries = (this.tries || 0) + 1) > 4) { this.want[i] = null; return; }
+    let dd = w - r.cur;
+    if (r.wrap && Math.abs(dd) > r.n / 2) dd -= Math.sign(dd) * r.n;
+    const wait = OFFS.includes(k.text.trim()) ? OFF_GUARD + 20 : 0;   /* (held at OFF a moment: the FM-1's safety detent) */
+    setTimeout(() => { if (this.want[i] === w) { const q = pending.get(this) || [0, 0, 0, 0, 0, 0]; q[i] += dd; pending.set(this, q); this.held[i] = performance.now(); flush(); } }, wait);
   }
 }
+const OFF_GUARD = 300;                      /* (common.c OFF_GUARD_MS) */
 const SETTLE = 450;                         /* (ms after the last move: the FM-1's own value shown again) */
 const busyNow = () => Date.now() - lastTurn < 600 || [...pending.values()].some((a) => a.some((x) => x));
 async function flush() {
@@ -299,16 +512,15 @@ async function flush() {
       p[i] -= d;
       const before = panel.ks && panel.ks[i] ? panel.ks[i].bar : null;
       const r = await knobReq(panel.addr, i, d);
-      if (!r.code) { panel.ks = r.ks; panel.learn(i, before, d); panel.paint(); }
+      if (!r.code) { panel.ks = r.ks; panel.answered(i, before, d); panel.paint(); }
       if (!p[i] && panel.knobs[i]) panel.knobs[i].classList.remove("busy");
       if (panel.opt.onTurn) panel.opt.onTurn(i, d);
       if (panel.opt.all) turnedAll = true;
-      if (performance.now() - lastPollT > 700) await poll(true);   /* (the live deck fed while a knob turns: now and
-                                             * then, 0.9.65: not between every click) */
+      if (performance.now() - lastPollT > 700) await poll(true);
     }
   } catch (e) {                             /* (no answer: what moved here goes back to the FM-1's value) */
-    for (const pn of pending.keys()) { pn.loc = [null, null, null, null]; pn.paint(); }
-    pending.clear(); document.querySelectorAll(".kn.busy").forEach((k) => k.classList.remove("busy"));
+    for (const pn of pending.keys()) { pn.loc = [null, null, null, null]; pn.want = [null, null, null, null]; pn.paint(); }
+    pending.clear(); document.querySelectorAll(".vr.busy").forEach((k) => k.classList.remove("busy"));
   }
   flushing = false;
 }
@@ -370,7 +582,7 @@ function showStatus(was) {
   if ($("brkSel").value !== String(S.brk) && document.activeElement !== $("brkSel")) $("brkSel").value = String(S.brk);
   if (view && view.status) view.status(was);
 }
-/* the tempo: drag up and down, the wheel, the arrows (Shift: ten times), a double-click to type it */
+/* the tempo: drag up and down, the arrows (Shift: ten times), a double-click to type it */
 let tempoDrag = false;
 function tempoBy(d) {
   if (!out || S.ext) return;
@@ -385,7 +597,6 @@ function tempoBy(d) {
   t.addEventListener("pointerdown", (e) => { y0 = e.clientY; acc = 0; tempoDrag = true; t.setPointerCapture(e.pointerId); });
   t.addEventListener("pointermove", (e) => { if (y0 === null) return; acc += (y0 - e.clientY) / 4; y0 = e.clientY; const n = Math.trunc(acc); if (n) { acc -= n; tempoBy(n * (e.shiftKey ? 1 : 10)); } });
   t.addEventListener("pointerup", () => { y0 = null; tempoDrag = false; });
-  t.addEventListener("wheel", (e) => { e.preventDefault(); tempoBy((e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 1 : 10)); }, { passive: false });
   t.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp" || e.key === "ArrowRight") tempoBy(e.shiftKey ? 100 : 10);
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft") tempoBy(e.shiftKey ? -100 : -10);
@@ -671,27 +882,16 @@ function stepPos() {                           /* the break's step now, with its
 }
 defView({ id: "live", title: "Live", every: 4000,
   render(root) {
-    vh(root, "Live", "The break, the launcher, the track and its next drop, the macros: your set at a glance.");
-    const L = h("div", "live");
-    const left = h("div"), right = h("div");
-    L.append(left, right);
-    root.appendChild(L);
-    const bc = h("div", "card", `<header><h2>Break</h2><span class="mono" id="lvBrk"></span><div class="r"><span class="lab" id="lvSl"></span></div></header>
-      <canvas class="wave" id="lvWave" style="height:150px"></canvas>`);
-    left.appendChild(bc);
-    const mc = h("div", "card", "<h2>Macros</h2>");
-    mc.style.marginTop = "12px";
-    left.appendChild(mc);
-    addPanel(mc, new Panel({ t: "p", pg: PG.HOME }, "Home", { big: true }));
-    addPanel(mc, new Panel({ t: "p", pg: PG.MIX, a: 0 }, "Levels", { big: true }));
-    addPanel(mc, new Panel({ t: "p", pg: PG.MIX, a: 1 }, "Sends", { big: true }));
-    const tc = h("div", "card", `<header><h2>Track</h2><div class="r"><button id="lvPlay">Play track</button><button id="lvStop">Stop</button></div></header>
+    this.strip = breakStrip(root, "big");             /* (5 Dec 2026: as the VST's LIVE › PERFORM: the break big, its card) */
+    const row = h("div", "cards");
+    root.appendChild(row);
+    addPanel(row, new Panel({ t: "p", pg: PG.HOME }, "PERFORM", { okey: (n) => `P|LIVE|PERFORM|${n}`, live: () => true, sub: "HOME" }));
+    const tc = h("div", "vc", `<div class="vch"><b>TRACK</b><span class="sub">LE SET ET SON PROCHAIN DROP</span><span class="r"><button id="lvPlay">Play track</button><button id="lvStop">Stop</button></span></div>
       <div class="tabs" id="lvTrk" role="group" aria-label="Track"></div><div class="minitrk" id="lvMini" style="margin:10px 0"></div>
       <div class="row" style="justify-content:space-between"><span class="lab">Next drop</span><span class="count" id="lvDrop">—</span></div>`);
-    right.appendChild(tc);
-    const lc = h("div", "card", `<header><h2>Launcher</h2><div class="r"><span class="lab">Click: next pattern</span></div></header><div class="launch" id="lvLaunch"></div>`);
-    lc.style.marginTop = "12px";
-    right.appendChild(lc);
+    row.appendChild(tc);
+    const lc = h("div", "vc wide", `<div class="vch"><b>PATTERNS</b><span class="sub">UN CLIC : LE PROCHAIN</span></div><div class="launch" id="lvLaunch"></div>`);
+    row.appendChild(lc);
     for (let t = 0; t < 8; t++) { const b = h("button", "", String(t + 1)); b.onclick = () => ask(13, [5, 3, t]).then(() => { poll(); this.drawTrack(); }).catch(() => {}); $("lvTrk").appendChild(b); }
     $("lvPlay").onclick = () => ask(13, [5, 1, S.trk]).then(poll).catch(() => {});
     $("lvStop").onclick = () => ask(13, [5, 2, S.trk]).then(poll).catch(() => {});
@@ -710,16 +910,17 @@ defView({ id: "live", title: "Live", every: 4000,
     if (first || brkFor !== S.brk || !brkCols) await readBreakWave();
     if (first) { for (let g = 0; g < 4; g++) await readBank(g); for (let t = 0; t < 8; t++) await loadTrack(t); }
     else { await readBank(S.pat >> 4); await loadTrack(S.trk); }
-    this.drawLaunch(); this.drawTrack(); this.drawBreak();
+    this.drawLaunch(); this.drawTrack(); this.strip.paint();
   },
-  redrawWaves() { this.drawBreak(); },
+  redrawWaves() { this.strip.paint(); },
+  model() { view.panels.forEach((p) => p.paint()); },
   status(was) {
-    if (was.brk !== S.brk) setTimeout(() => readBreakWave().then(() => this.drawBreak()).catch(() => {}), S.playing ? 2500 : 300);
+    if (was.brk !== S.brk) setTimeout(() => readBreakWave().then(() => this.strip.paint()).catch(() => {}), S.playing ? 2500 : 300);
     if (was.pat !== S.pat || was.next !== S.next) this.drawLaunch();
     if (was.trk !== S.trk) loadTrack(S.trk).then(() => this.drawTrack()).catch(() => {});
     $("lvDrop").textContent = S.trkOn && S.dropIn > 0 ? S.dropIn + (S.dropIn > 1 ? " bars" : " bar") : "—";
   },
-  anim() { this.drawBreak(); this.trkHead(); },
+  anim() { this.strip.paint(); this.trkHead(); },
   drawBreak() {
     const cv = $("lvWave");
     if (!cv || !brkCols) return;
@@ -769,126 +970,6 @@ defView({ id: "live", title: "Live", every: 4000,
     if (!p) return;
     p.style.display = S.trkOn && S.total ? "" : "none";
     if (S.trkOn && S.total) p.style.left = Math.min(100, S.done / S.total * 100) + "%";
-  },
-});
-
-/* ================================================================== KICK */
-let kickZoom = 500, kickMode = "rgb";
-defView({ id: "kick", title: "Kick", every: 6000,
-  render(root) {
-    vh(root, "Kick", "Every part of the KICK menu at once, FX1 and FX2 too. Drag a knob, roll the wheel, or the arrows (Shift: five).", (r) => {
-      r.innerHTML = `<span class="lab">Kick</span><div class="tabs" id="kSlots"></div><button id="kHit" class="go">▶ Hit <kbd>H</kbd></button>`;
-    });
-    for (let n = 0; n < 20; n++) {
-      const b = h("button", "", String(n + 1));
-      b.setAttribute("aria-label", "KICK " + (n + 1));
-      b.onclick = () => act(1, n).then(() => { poll(); refreshView(true); });
-      $("kSlots").appendChild(b);
-    }
-    $("kHit").onclick = () => act(2, 0);
-    const top = h("div", "grid2");
-    top.style.gridTemplateColumns = "minmax(0, 1fr) 270px";
-    top.innerHTML = `<div class="card"><header><h2>The hit</h2><div class="r"><div class="tabs"><button data-m="rgb">RGB</button><button data-m="db">Level (dB)</button></div>
-      <select id="kZoom" aria-label="Zoom">${[250, 500, 750, 1000, 1500, 2000].map((v) => `<option value="${v}">${v} ms</option>`).join("")}</select></div></header>
-      <canvas class="wave" id="kWave" style="height:200px"></canvas></div><div class="card" id="kPre"><h2>Built-in kick</h2></div>`;
-    root.appendChild(top);
-    $("kZoom").value = String(kickZoom);
-    $("kZoom").onchange = () => { kickZoom = +$("kZoom").value; this.wave(); };
-    top.querySelectorAll("[data-m]").forEach((b) => { b.onclick = () => { kickMode = b.dataset.m; this.wave(); }; });
-    const onTurn = () => { clearTimeout(this.wt); this.wt = setTimeout(() => this.wave(), SETTLE); };
-    addPanel($("kPre"), new Panel({ t: "k", snd: 0, part: 32 }, "", { big: true, onTurn, label: "Built-in kick", all: true }));
-    $("kPre").insertAdjacentHTML("beforeend", '<p class="hint" style="margin:6px 0 0">Turn it to load a built-in kick on this memory.</p>');
-    const main = h("div", "grid3");
-    main.style.marginTop = "12px";
-    main.style.gridTemplateColumns = "repeat(auto-fit, minmax(310px, 1fr))";
-    root.appendChild(main);
-    const fx = h("div", "rack");
-    const more = h("details", "card", "<summary class=\"st\" style=\"margin:0;cursor:pointer\">MORE · the SEL + knobs, their functions, tools, the EQ</summary>");
-    more.style.marginTop = "12px";
-    const moreIn = h("div", "grid3"); moreIn.style.marginTop = "10px"; more.appendChild(moreIn);
-    for (const s of info.sects) {
-      if (s.name === "FX1" || s.name === "FX2") {
-        for (const p of s.parts) {
-          const dev = h("div", "dev", `<div class="slot">${esc(s.name)} · THE KICK'S OWN</div>`);
-          addPanel(dev, new Panel({ t: "k", snd: 0, part: p.p, fxp: 0 }, "", { fx: true, onTurn, label: s.name }));
-          fx.appendChild(dev);
-        }
-        continue;
-      }
-      const card = h("div", "card", `<h2>${esc(s.name)}</h2>`);
-      for (const p of s.parts) {
-        if (s.name === "ATTACK" && p.p === 32) continue;
-        addPanel(card, new Panel({ t: "k", snd: 0, part: p.p }, p.name, { onTurn, hide: (k) => k.name === "PRESET", all: s.name === "MORE" }));
-      }
-      (s.name === "MORE" ? moreIn : main).appendChild(card);
-    }
-    root.appendChild(h("div", "st", "FX1 · FX2"));
-    root.appendChild(fx);
-    root.appendChild(more);
-  },
-  async refresh() {
-    document.querySelectorAll("#kSlots button").forEach((b, n) => b.setAttribute("aria-pressed", String(n === S.kslot)));
-    await this.wave();
-  },
-  status(was) { if (was.kslot !== S.kslot) refreshView(true); },
-  redrawWaves() { this.paint(); },
-  async wave() {
-    if (!out) return;
-    if (busyNow()) { clearTimeout(this.wt); this.wt = setTimeout(() => this.wave(), SETTLE); return; }   /* (0.9.65: after
-                                             * the hand, never in its way: the picture costs the FM-1 the most) */
-    document.querySelectorAll(".vh + .grid2 [data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === kickMode)));
-    try {
-      if (kickMode === "rgb") { const r = await ask(13, [7, 0, kickZoom & 255, kickZoom >> 8]); this.cols = colsOf(r.data, 2, 240); this.db = null; }
-      else { const r = await ask(10, [kickZoom & 255, kickZoom >> 8]); this.db = [...r.data]; }
-    } catch (e) { return; }
-    this.paint();
-  },
-  paint() {
-    const cv = $("kWave");
-    if (!cv) return;
-    const ruler = (g, W, H, dpr) => {
-      g.fillStyle = "#a39a85"; g.font = `600 ${10 * dpr}px "IBM Plex Mono", monospace`;
-      for (let t = 0; t < kickZoom; t += kickZoom / 5) { const x = t / kickZoom * W; g.fillRect(x, H - 5 * dpr, dpr, 5 * dpr); g.fillText(Math.round(t) + " ms", x + 4 * dpr, H - 7 * dpr); }
-    };
-    if (kickMode === "rgb" && this.cols) drawRGB(cv, this.cols, { after: ruler });
-    else if (this.db) {
-      const dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      const g = cv.getContext("2d"), n = this.db.length;
-      g.fillStyle = "#070706"; g.fillRect(0, 0, W, H);
-      g.fillStyle = accent;
-      for (let i = 0; i < n; i++) {
-        const a = Math.abs((this.db[i] << 24 >> 24) / 60), v = a > 0 ? Math.max(0, 1 + Math.log10(a) * 20 / 36) : 0, hh = v * (H / 2 - 8 * dpr);
-        g.fillRect(i * W / n, H / 2 - hh, Math.ceil(W / n), Math.max(1, 2 * hh));
-      }
-      ruler(g, W, H, dpr);
-    }
-  },
-});
-
-/* ================================================================== DRUMS */
-defView({ id: "drums", title: "Drums", every: 6000,
-  render(root) {
-    vh(root, "Drums", "The snare, the hat and the clap: every page of each, side by side. Keys 1 2 3 play them.");
-    const g = h("div", "grid3");
-    root.appendChild(g);
-    this.waves = [];
-    DRUM.forEach((name, v) => {
-      const c = h("div", "card", `<header><h2 style="color:${LANEC[v + 1]}">${name}</h2><div class="r"><button>▶ Hit <kbd>${v + 1}</kbd></button></div></header>
-        <canvas class="wave" style="height:96px;margin-bottom:8px"></canvas>`);
-      c.querySelector("button").onclick = () => act(2, v + 1);
-      const cv = c.querySelector("canvas");
-      this.waves.push({ cv, cols: null });
-      const onTurn = () => { clearTimeout(this.wt); this.wt = setTimeout(() => this.wave(v), SETTLE); };
-      DPAGE.forEach((pg, k) => addPanel(c, new Panel({ t: "k", snd: v + 1, part: k }, pg, { color: LANEC[v + 1], onTurn, label: name + " " + pg })));
-      g.appendChild(c);
-    });
-  },
-  async refresh() { for (let v = 0; v < 3; v++) await this.wave(v); },
-  redrawWaves() { this.waves.forEach((w) => w.cols && drawRGB(w.cv, w.cols)); },
-  async wave(v) {
-    if (busyNow()) { clearTimeout(this.wt); this.wt = setTimeout(() => this.wave(v), SETTLE); return; }
-    try { const r = await ask(13, [7, v + 1, 400 & 255, 400 >> 8]); this.waves[v].cols = colsOf(r.data, 2, 240); drawRGB(this.waves[v].cv, this.waves[v].cols); } catch (e) { /* lost */ }
   },
 });
 
@@ -971,7 +1052,6 @@ defView({ id: "seq", title: "Sequencer", every: 2500,
     });
     for (const id of ["stepCtl", "barCtl"]) {
       $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) this.insp(b, e.shiftKey ? 5 : 1); });
-      $(id).addEventListener("wheel", (e) => { const row = e.target.closest(".ctl"); if (!row) return; e.preventDefault(); this.insp(row.querySelectorAll("button")[e.deltaY < 0 ? 1 : 0], e.shiftKey ? 5 : 1); }, { passive: false });
     }
   },
   async refresh(first) {
@@ -1382,68 +1462,6 @@ defView({ id: "trk", title: "Tracks", every: 3000,
   },
 });
 
-/* ================================================================== FX: the chain as a rack */
-defView({ id: "fx", title: "FX", every: 5000,
-  render(root) {
-    vh(root, "FX", "The break's effects chain, slot by slot as on the FM-1's FX page: ◀ ▶ picks the effect, On bypasses it, its tabs are its parts.");
-    const rack = h("div", "rack");
-    root.appendChild(rack);
-    for (let i = 0; i < 4; i++) {
-      const dev = h("div", "dev", `<div class="slot">SLOT ${i + 1}</div>`);
-      addPanel(dev, new Panel({ t: "p", pg: PG.FX, a: i, b: 0 }, "", { fx: true, label: "Slot " + (i + 1) }));
-      rack.appendChild(dev);
-    }
-    root.appendChild(h("div", "st", "SENDS · SETS"));
-    const g = h("div", "grid3");
-    root.appendChild(g);
-    const c1 = h("div", "card", "<h2>Sends</h2>"), c2 = h("div", "card", "<h2>FX set</h2>"), c3 = h("div", "card", "<h2>Slice effects</h2>");
-    g.append(c1, c2, c3);
-    addPanel(c1, new Panel({ t: "p", pg: PG.MIX, a: 1 }, ""));
-    addPanel(c2, new Panel({ t: "p", pg: PG.GLOBAL, a: 4 }, ""));
-    addPanel(c3, new Panel({ t: "p", pg: PG.GLOBAL, a: 3 }, ""));
-  },
-});
-
-/* ================================================================== MIX */
-defView({ id: "mix", title: "Mix", every: 4000,
-  render(root) {
-    vh(root, "Mix", "The levels as faders (drag them, or the wheel), the sends, the master and its dynamics.");
-    const row = h("div", "row");
-    row.style.alignItems = "flex-start";
-    root.appendChild(row);
-    const strips = h("div", "strips");
-    row.appendChild(strips);
-    const lv = new Panel({ t: "p", pg: PG.MIX, a: 0 }, "Levels");
-    view.panels.push(lv);
-    const C = ["var(--b)", "var(--k)", "var(--s)"];
-    this.f = ["BREAK", "KICK", "DRUMS"].map((n, i) => {
-      const s = h("div", "strip", `<b style="color:${C[i]}">${n}</b><div class="fader" style="--lc:${C[i]}" tabindex="0" role="slider" aria-label="${n} level"><i></i><em></em></div><span class="v">—</span>`);
-      const f = s.querySelector(".fader");
-      let y0 = null, acc = 0;
-      f.addEventListener("pointerdown", (e) => { y0 = e.clientY; acc = 0; f.setPointerCapture(e.pointerId); });
-      f.addEventListener("pointermove", (e) => { if (y0 === null) return; acc += (y0 - e.clientY) / 3.6; y0 = e.clientY; const n = Math.trunc(acc); if (n) { acc -= n; lv.turn(i, n); } });
-      f.addEventListener("pointerup", () => { y0 = null; });
-      f.addEventListener("wheel", (e) => { e.preventDefault(); lv.turn(i, e.deltaY < 0 ? 1 : -1); }, { passive: false });
-      f.addEventListener("keydown", (e) => { if (e.key === "ArrowUp") lv.turn(i, 1); else if (e.key === "ArrowDown") lv.turn(i, -1); else return; e.preventDefault(); });
-      strips.appendChild(s);
-      return s;
-    });
-    lv.opt.onShow = (ks) => this.f.forEach((s, i) => {
-      const k = ks[i], v = k.bar || 0;
-      s.querySelector(".fader i").style.height = v * 100 + "%";
-      s.querySelector(".fader em").style.bottom = v * 100 + "%";
-      s.querySelector(".v").textContent = k.text;
-      s.querySelector(".fader").setAttribute("aria-valuetext", k.text);
-    });
-    const g = h("div", "grid3");
-    g.style.flex = "1"; g.style.minWidth = "320px";
-    row.appendChild(g);
-    const add = (title, a) => { const c = h("div", "card", `<h2>${title}</h2>`); addPanel(c, new Panel({ t: "p", pg: PG.MIX, a }, "", { big: true })); g.appendChild(c); };
-    add("Sends", 1); add("Master", 2); add("Dynamics", 3);
-    const c = h("div", "card", "<h2>Home</h2>"); addPanel(c, new Panel({ t: "p", pg: PG.HOME }, "", { big: true })); g.appendChild(c);
-  },
-});
-
 /* ================================================================== ARP and the black keys */
 defView({ id: "arp", title: "ARP · Keys", every: 6000,
   render(root) {
@@ -1480,26 +1498,6 @@ defView({ id: "arp", title: "ARP · Keys", every: 6000,
         if (i === 0) this.layout = r.ks[0].text;
       } catch (e) { return; }
     }
-  },
-});
-
-/* ================================================================== SYSTEM */
-defView({ id: "sys", title: "System", every: 6000,
-  render(root) {
-    vh(root, "System", "The FM-1's settings: setup, MIDI, HOME's settings, the lights, the generator, the groove, the break's own. RESET stays on the FM-1.");
-    const g = h("div", "grid3");
-    root.appendChild(g);
-    const add = (title, addr) => { const c = h("div", "card", `<h2>${title}</h2>`); addPanel(c, new Panel(addr, "")); g.appendChild(c); };
-    add("Setup", { t: "p", pg: PG.GLOBAL, a: 2 });
-    add("MIDI", { t: "p", pg: PG.GLOBAL, a: 0 });
-    add("Home settings", { t: "p", pg: PG.HSET });
-    add("Lights", { t: "p", pg: PG.GLOBAL, a: 7 });
-    add("Groove", { t: "p", pg: PG.GLOBAL, a: 6 });
-    add("Break", { t: "p", pg: PG.GLOBAL, a: 1 });
-    add("Generator", { t: "p", pg: PG.GEN });
-    const c = h("div", "card", `<h2>Save</h2><p class="hint" style="margin:0 0 10px">Every setting, the kicks, the patterns and the tracks into the FM-1's memory, as its SAVE.</p><button class="go" id="sysSave">Save now</button>`);
-    g.appendChild(c);
-    $("sysSave").onclick = () => act(3, 0);
   },
 });
 
@@ -1665,11 +1663,11 @@ async function goTab(i) {
   } else await turnEnc(EN.SELECT, d);
   soon(60);
 }
-/* the K1-K4 bar, the FM-1's foot as it draws it: a key held (white), SEL (amber), REC (red) framed; dragged or wheeled */
+/* the K1-K4 bar, the FM-1's foot as it draws it: a key held (white), SEL (amber), REC (red) framed (dragged; the wheel scrolls) */
 const CTXN = ["", "KEY", "SEL", "REC"];
 function buildKbar() {
   const k = $("kbar");
-  k.innerHTML = `<div class="ksay"><b id="kbSay"></b><span id="kbLocks"></span></div>`;
+  k.innerHTML = `<div class="ksay"><span class="kbt">K1-K4</span><b id="kbSay"></b><span id="kbLocks"></span></div>`;
   for (let i = 0; i < 4; i++) {
     const c = h("div", "kc", `<div class="kb"><span class="kk">K${i + 1}</span><span class="kn2"></span></div><div class="kv"></div><div class="kf"><i></i><em></em></div>`);
     c.tabIndex = 0; c.setAttribute("role", "slider"); c.setAttribute("aria-label", "K" + (i + 1));
@@ -1682,7 +1680,6 @@ function buildKbar() {
     });
     const up = () => { y0 = null; dragging = false; };
     c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
-    c.addEventListener("wheel", (e) => { e.preventDefault(); kTurn(i, (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1)); }, { passive: false });
     c.addEventListener("keydown", (e) => {
       const s = e.shiftKey ? 5 : 1;
       if (e.key === "ArrowUp" || e.key === "ArrowRight") kTurn(i, s); else if (e.key === "ArrowDown" || e.key === "ArrowLeft") kTurn(i, -s); else return;
@@ -1743,8 +1740,8 @@ function buildPadsModel() {
   const p = $("pads");
   if (p.dataset.kind === "fm1") return;
   p.dataset.kind = "fm1";
-  p.innerHTML = `<div class="prow"><span class="lab">Black keys</span><span id="bkPads"></span><span class="lab">Hit</span><span id="hitPads"></span></div>
-    <div class="prow"><span class="lab">White keys</span><span id="wkPads"></span><span class="note">Shift + click: held until clicked again (its knobs on K1-K4)</span></div>`;
+  p.innerHTML = `<div class="prow"><span class="lab" title="Shift + click: held until clicked again (its knobs on K1-K4)">PADS</span><span id="bkPads"></span><span class="pgap"></span><span id="wkPads"></span><span id="hitPads" class="hidden"></span></div>`;   /* (5 Dec 2026: one row,
+                                             * as the VST's strip: the black keys and REC, then the sixteen white keys) */
   const mk = (box, label, key, cls) => {
     const b = h("button", cls, label);
     const dn = (e) => {
@@ -1798,7 +1795,6 @@ function stepper(name, val, fn, cls = "") {
   const e = h("div", "stp " + cls, `<span class="n">${esc(name)}</span><button aria-label="${esc(name)} down">‹</button><span class="v">${esc(val)}</span><button aria-label="${esc(name)} up">›</button>`);
   const [a, b] = e.querySelectorAll("button");
   a.onclick = (ev) => fn(ev.shiftKey ? -5 : -1); b.onclick = (ev) => fn(ev.shiftKey ? 5 : 1);
-  e.addEventListener("wheel", (ev) => { ev.preventDefault(); fn(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
   return e;
 }
 function hintFm1(root, t) { root.appendChild(h("p", "hint fm1h", t)); }
@@ -1806,7 +1802,7 @@ function hintFm1(root, t) { root.appendChild(h("p", "hint fm1h", t)); }
 /* ---------------------------------------------------------------- LIVE › BRK SEQ: the break's sequencer, every step */
 defView(kindView({ id: "bseq", title: "BRK SEQ", kind: 8, rate: 250,
   render(root) {
-    vh(root, "BRK SEQ", "The break's own sequencer: its kick, snare and hat slices, the loop and the FX row. Click a step; a lane's name: the FM-1's row (ALGORITHM); the wheel on it: its LENGTH. The row framed white is where the FM-1's keys and knobs are.", (r) => {
+    vh(root, "BRK SEQ", "The break's own sequencer: its kick, snare and hat slices, the loop and the FX row. Click a step; a lane's name: the FM-1's row (ALGORITHM); K1 its LENGTH. The row framed white is where the FM-1's keys and knobs are.", (r) => {
       r.innerHTML = `<button id="bqPrev" aria-label="Pattern before">‹</button><span class="pname" id="bqName">—</span><button id="bqNext" aria-label="Next pattern">›</button><button id="bqOn" class="go">ON</button>`;
     });
     $("bqPrev").onclick = () => this.edit(2, 0, 0, -1); $("bqNext").onclick = () => this.edit(2, 0, 0, 1); $("bqOn").onclick = () => this.edit(5);
@@ -1818,7 +1814,6 @@ defView(kindView({ id: "bseq", title: "BRK SEQ", kind: 8, rate: 250,
       if (c.dataset.s !== undefined) this.edit(1, +c.dataset.l, +c.dataset.s);
       else this.edit(7, +c.dataset.l * 4 + (+c.dataset.b || 0));
     });
-    $("bqGrid").addEventListener("wheel", (e) => { const c = e.target.closest(".lname"); if (!c) return; e.preventDefault(); this.edit(4, +c.dataset.l * 4, 0, e.deltaY < 0 ? 1 : -1); }, { passive: false });
   },
   parse() {
     const d = this.d; if (!d || d[1] !== 8) return null;
@@ -1843,7 +1838,7 @@ defView(kindView({ id: "bseq", title: "BRK SEQ", kind: 8, rate: 250,
       for (let b = 0; b < bars; b++) {
         const r = l * 4 + b, fm = q.row === r;
         html += `<div class="brow${fm ? " fm1" : ""}">`;
-        html += b ? `<div class="lname sub" data-l="${l}" data-b="${b}">BAR ${b + 1}</div>` : `<div class="lname" data-l="${l}" data-b="0" title="The FM-1's row: click. Its LENGTH: the wheel"><b>${BSQ_NAME[l]}</b><small>${n} STEPS</small></div>`;
+        html += b ? `<div class="lname sub" data-l="${l}" data-b="${b}">BAR ${b + 1}</div>` : `<div class="lname" data-l="${l}" data-b="0" title="The FM-1's row: click. Its LENGTH: K1"><b>${BSQ_NAME[l]}</b><small>${n} STEPS</small></div>`;
         html += `<div class="steps" style="grid-template-columns:repeat(${per},1fr)">`;
         for (let i = 0; i < per; i++) {
           const s = b * 16 + i, v = q.st[l][s], on = l === 4 ? v !== 0 : !!v;
@@ -2133,31 +2128,506 @@ defView(kindView({ id: "step", title: "Step", kind: 7, rate: 300,
   },
 }));
 
-/* ---------------------------------------------------------------- the pages with knobs alone: their cards */
-const cardsView = (id, title, sub, addrs) => defView({ id, title, every: 4000,
+/* ================================================================== SOUNDS, MIX, EFFECTS, SYSTEM as the VST draws them
+ * (5 Dec 2026, FLEXOR: "que le studio ressemble en tout point à la VST ... les visuels sur les EQ"): under the tabs the
+ * sound drawn big (the kick, a drum; the break elsewhere), the tab's parts as cards under it, the live one framed white
+ * with K1-K4; KICK › EQ the PRE EQ's and the KICK EQ's curves, their points dragged; DIST the D+ TYPE's curve; an effect's
+ * page its list first; the pages with no picture of their own the FM-1's screen beside their card */
+const tabNow = () => (M && M.on >= 0 ? M.tabs[M.on] || "" : "");
+const sameKnobs = (p) => {                  /* (a card whose four knobs are the FM-1's foot, as it turns them) */
+  if (!M || !p.ks || M.cards.some((c) => c.ctx)) return false;
+  const a = p.ks.map((k) => k.name).join("|"), b = M.cards.map((c) => c.name).join("|");
+  return !!a.replace(/\|/g, "") && a === b;
+};
+const liveFor = (title) => (p) => {        /* (the part the FM-1's knobs turn: its part named, or its four knobs the foot's) */
+  if (!M) return false;
+  if (M.part) return M.part === title;
+  if (!p.ks || M.cards.some((c) => c.ctx)) return false;
+  const a = p.ks.map((k) => k.name).join("|"), b = M.cards.map((c) => c.name).join("|");
+  return !!a.replace(/\|/g, "") && a === b;
+};
+const pageKey = (name) => `P|${M ? M.dom : ""}|${tabNow()}|${name}`;
+const KZ = [["60 MS", 60], ["400 MS", 400], ["1.5 S", 1500], ["AUTO", 0]];
+const WSN = ["RGB", "SERATO", "3 BAND", "BLUE", "FM-1"];
+let kZoom = 3, picStyle = 4;                /* (AUTO; the FM-1's WAVE TYPE) */
+const autoMs = (t) => ({ ATTACK: 60, BODY: 400, DIST: 400, TAIL: 1500, P: 700 })[t] || 700;
+function chips(box, list, cur, fn) {
+  box.innerHTML = list.map((n, i) => `<button class="chipb" data-i="${i}"${i === cur ? ' aria-pressed="true"' : ""}>${esc(n)}</button>`).join("");
+  box.querySelectorAll("button").forEach((b) => { b.onclick = () => { box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.dataset.i); }; });
+}
+/* the picture: a sound's RGB waveform (ED_X 7: 0 the kick, 1-3 a drum), its time under it */
+function soundPic(root, what, label) {
+  const p = h("div", "pic", `<div class="phead"><span class="pcrumb"></span><span class="sp"></span><span class="chs sty"></span><span class="chs zm"></span></div>
+    <div class="pbox"><canvas class="wave"></canvas><div class="dtype hidden"><b></b><canvas></canvas><small>ENTRÉE &gt; SORTIE</small></div></div>`);
+  root.appendChild(p);
+  const o = { el: p, cv: p.querySelector("canvas"), cols: null, ms: 400, what, crumb: p.querySelector(".pcrumb"), dt: p.querySelector(".dtype") };
+  chips(p.querySelector(".sty"), WSN, picStyle, (i) => { picStyle = i; o.paint(); });
+  if (what === 0) chips(p.querySelector(".zm"), KZ.map((z) => z[0]), kZoom, (i) => { kZoom = i; o.read(); });
+  o.msNow = () => (what ? 400 : KZ[kZoom][1] || autoMs(tabNow()));
+  o.read = async () => {
+    if (!out) return;
+    if (busyNow()) { clearTimeout(o.t); o.t = setTimeout(o.read, SETTLE); return; }   /* (after the hand: the picture costs
+                                             * the FM-1 the most) */
+    o.ms = o.msNow();
+    try { const r = await ask(13, [7, what, o.ms & 255, o.ms >> 8]); o.cols = colsOf(r.data, 2, 240); } catch (e) { return; }
+    o.paint();
+  };
+  o.later = () => { clearTimeout(o.t); o.t = setTimeout(o.read, SETTLE); };
+  o.paint = () => {
+    if (!o.cols) return;
+    o.crumb.textContent = label();
+    drawRGB(o.cv, o.cols, { style: picStyle < 4 ? picStyle : -1, after: (g, W, H, dpr) => {
+      g.fillStyle = "rgba(232,227,216,.45)"; g.font = `600 ${10 * dpr}px "Barlow Condensed", sans-serif`;
+      for (let k = 0; k <= 8; k++) {
+        const x = k / 8 * W, t = o.ms * k / 8;
+        g.fillRect(Math.min(W - dpr, x), H - 5 * dpr, dpr, 5 * dpr);
+        if (k < 8) g.fillText((t >= 1000 ? (t / 1000).toFixed(2) + " S" : Math.round(t) + " MS"), x + 4 * dpr, H - 8 * dpr);
+      }
+    } });
+  };
+  return o;
+}
+/* the D+ TYPE's curve, big, bent by its DRIVE (DIST's picture) */
+function drawDtype(box, type, drive) {
+  const cv = box.querySelector("canvas"), dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  box.querySelector("b").textContent = "D+ TYPE " + type;
+  const g = cv.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = dpr;
+  g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
+  const k = 1 + clamp((parseFloat(drive) || 0) + 50, 0, 100) / 100;
+  g.strokeStyle = "#fff"; g.lineWidth = 2 * dpr; g.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const u = i / 120, x = clamp((u * 2 - 1) * k, -1, 1), y = iconAt(type, (x + 1) / 2);
+    const px = u * W, py = H / 2 - clamp(y === null ? x : y, -1, 1) * (H / 2 - 6 * dpr);
+    if (i) g.lineTo(px, py); else g.moveTo(px, py);
+  }
+  g.stroke();
+}
+/* the EQs' curves (PluginEditor.cpp drawEq, eqGain): the PRE EQ (three bells, each its Q; its points up / down and
+ * sideways), the KICK EQ (a low shelf, a bell, a high shelf, each its Q, then LEVEL; its points up / down only) */
+const parseHz = (t) => (parseFloat(t) || 0) * (/KHZ/i.test(t) ? 1000 : 1);
+function eqView(pn, pre) {
+  const names = pre ? ["PRE LOW", "PRE MID", "PRE HIGH"] : ["LOW", "MID", "HIGH"], B = ["LOW", "MID", "HIGH"];
+  const band = (t) => view.panels.find((p) => p.title === t && p.ks);
+  const val = (j, what) => { const p = band(names[j]); if (!p) return null; const i = p.ks.findIndex((k) => k.name === B[j] + " " + what); return i < 0 ? null : { p, i, t: p.loc[i] !== null && p.info(i).n > 1 ? p.info(i).v[p.loc[i]] : p.ks[i].text }; };
+  const pts = () => [0, 1, 2].map((j) => {
+    const db = val(j, "DB"), f = val(j, "FREQ"), q = val(j, "Q");
+    return { db: db ? parseFloat(db.t) || 0 : 0, hz: f ? parseHz(f.t) || [126, 999, 5700][j] : [126, 999, 5700][j], q: q ? parseFloat(q.t) || 0.7 : (pre ? 0.8 : [0.707, 1.1, 0.707][j]), dbK: db, fK: f };
+  });
+  const range = pre ? 18 : 12;
+  const gain = (P, hz) => {
+    if (pre) return P.reduce((a, e) => a + e.db / (1 + Math.pow(Math.max(0.2, e.q) * (hz / e.hz - e.hz / hz), 2)), 0);
+    let db = 0;
+    P.forEach((e, j) => {
+      if (Math.abs(e.db) < 0.25) return;
+      const a = Math.pow(10, e.db / 40), w = hz / e.hz, w2 = w * w, Q = Math.max(0.1, e.q), aq = a * w2 / (Q * Q);
+      let nu, de;
+      if (j !== 1) { const lo = (a - w2) * (a - w2) + aq, hi = (1 - a * w2) * (1 - a * w2) + aq; nu = a * a * (j === 0 ? lo : hi); de = j === 0 ? hi : lo; }
+      else { const b = (1 - w2) * (1 - w2); nu = b + (w * a / Q) ** 2; de = b + (w / (a * Q)) ** 2; }
+      db += 10 * Math.log10(nu / Math.max(1e-9, de));
+    });
+    const lv = band("LOW") && band("LOW").ks.find((k) => k.name === "LEVEL");
+    return db + (lv && /DB/i.test(lv.text) ? parseFloat(lv.text) || 0 : 0);
+  };
+  let cv = pn.gEl.querySelector("canvas");
+  if (!cv) {
+    pn.gEl.innerHTML = `<canvas></canvas><div class="eqv"></div>`;
+    cv = pn.gEl.querySelector("canvas");
+    let drag = -1;
+    const at = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+    const toHz = (x) => 20 * Math.pow(1000, clamp(x, 0, 1)), toDb = (y) => clamp((0.5 - y) / (0.5 - 6 / cv.clientHeight) * (range + 3), -range, range);
+    const nearest = (K, want, hz) => {     /* the value of that setting nearest where the point is put */
+      const r = K.p.info(K.i);
+      if (r.n < 2) return;
+      let best = r.cur, bd = 1e9;
+      r.v.forEach((s, j) => { const x = hz ? Math.log(Math.max(1, parseHz(s))) : parseFloat(s); const d = Math.abs(x - (hz ? Math.log(want) : want)); if (d < bd) { bd = d; best = j; } });
+      K.p.go(K.i, best);
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      const [x, y] = at(e), P = pts();
+      let best = -1, bd = 1e9;
+      P.forEach((p, j) => { const px = Math.log(p.hz / 20) / Math.log(1000), py = 0.5 - p.db / (range + 3) * 0.45, d = Math.hypot((px - x) * 2, py - y); if (d < bd) { bd = d; best = j; } });
+      if (best < 0) return;
+      drag = best; dragging = true; cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (drag < 0) return;
+      const [x, y] = at(e), P = pts();
+      if (P[drag].dbK) nearest(P[drag].dbK, toDb(y), false);
+      if (pre && P[drag].fK) nearest(P[drag].fK, toHz(x), true);
+    });
+    const up = () => { drag = -1; dragging = false; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  const dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d"), P = pts(), X = (hz) => Math.log(hz / 20) / Math.log(1000) * W, Y = (db) => H / 2 - db / (range + 3) * (H / 2 - 6 * dpr);
+  g.fillStyle = "#070707"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = dpr;
+  g.fillStyle = "rgba(232,227,216,.4)"; g.font = `600 ${9.5 * dpr}px "Barlow Condensed", sans-serif`;
+  [50, 100, 200, 500, 1000, 2000, 5000, 10000].forEach((f) => { const x = X(f); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(f >= 1000 ? f / 1000 + "K" : String(f), x + 3 * dpr, H - 4 * dpr); });
+  [-12, -6, 0, 6, 12].forEach((d) => { if (Math.abs(d) > range) return; const y = Y(d); g.strokeStyle = d ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.22)"; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillText((d > 0 ? "+" : "") + d, 3 * dpr, y - 3 * dpr); });
+  const col = pre ? "#f5a524" : "#6cc4ff";
+  g.beginPath();
+  for (let i = 0; i <= W; i += 2) { const y = Y(clamp(gain(P, 20 * Math.pow(1000, i / W)), -range - 3, range + 3)); if (i) g.lineTo(i, y); else g.moveTo(i, y); }
+  g.strokeStyle = col; g.lineWidth = 2 * dpr; g.stroke();
+  g.lineTo(W, H / 2); g.lineTo(0, H / 2); g.closePath(); g.fillStyle = col + "22"; g.fill();
+  P.forEach((p, j) => {
+    const x = X(p.hz), y = Y(clamp(p.db, -range, range));
+    g.beginPath(); g.arc(x, y, 7 * dpr, 0, 7); g.fillStyle = "#0a0a0a"; g.fill(); g.lineWidth = 2 * dpr; g.strokeStyle = col; g.stroke();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(B[j][0], x, y + 3.5 * dpr); g.textAlign = "left";
+  });
+  pn.gEl.querySelector(".eqv").innerHTML = P.map((p, j) => `<span><b>${B[j]}</b> ${esc(p.db > 0 ? "+" + p.db : String(p.db))} DB · ${p.hz >= 1000 ? (p.hz / 1000).toFixed(1) + " KHZ" : Math.round(p.hz) + " HZ"} · Q ${p.q}</span>`).join("") +
+    `<em>${pre ? "UN POINT : GLISSÉ EN HAUT / EN BAS SON GAIN, SUR LE CÔTÉ SA FRÉQUENCE" : "UN POINT : GLISSÉ EN HAUT / EN BAS SON GAIN (LES FRÉQUENCES : LEURS RÉGLAGES)"}</em>`;
+}
+/* an effect's page (a kick's FX1 / FX2, a slot of the chain): the effects in a list first, then its parts as cards */
+function fxGroup(root, base, list, ctx) {
+  const wrap = h("div", "fxg"), lc = h("div", "vc fxlist", `<div class="vch"><b>EFFET</b><span class="sub">PRESETS : L'EFFET</span><span class="r"><button class="pw">ON</button></span></div><div class="fxl"></div>`);
+  wrap.appendChild(lc);
+  const parts = h("div", "fxparts");
+  wrap.appendChild(parts);
+  root.appendChild(wrap);
+  const g = { name: "", pages: [], panels: [], on: true };
+  const head = new Panel({ ...base }, "", { headless: true, okey: () => "" });
+  view.panels.push(head);
+  const fl = lc.querySelector(".fxl");
+  fl.innerHTML = list.map((n, j) => `<button data-j="${j}">${iconSvg(n)}<span>${esc(n)}</span></button>`).join("");
+  fl.querySelectorAll("button").forEach((b) => { b.onclick = () => { const j = +b.dataset.j, c = list.indexOf(g.name); if (c >= 0 && j !== c) { head.turn(4, j - c); setTimeout(() => g.sync(), 500); } }; });
+  lc.querySelector(".pw").onclick = () => { head.turn(5, g.on ? -1 : 1); setTimeout(() => g.sync(), 400); };
+  g.sync = async () => {
+    await head.read();
+    const f = head.ks && head.ks.fx;
+    if (!f) return;
+    g.on = f.on;
+    const pw = lc.querySelector(".pw");
+    pw.textContent = f.name === "EMPTY" ? "VIDE" : f.on ? "ON" : "BYPASS"; pw.setAttribute("aria-pressed", String(f.on && f.name !== "EMPTY"));
+    fl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(list[+b.dataset.j] === f.name)));
+    const sig = f.name + "|" + f.pages.join(",");
+    if (g.sig === sig) return;
+    g.sig = sig; g.name = f.name;
+    view.panels = view.panels.filter((p) => !g.panels.includes(p));
+    parts.innerHTML = "";
+    g.panels = f.pages.map((pn, m) => {
+      const a = { ...base };
+      if (a.t === "k") a.fxp = m; else a.b = m;
+      const title = (f.name === "EMPTY" ? "" : f.name) + (m ? " " + (pn || "") : "");
+      const p = new Panel(a, title.trim() || f.name, { sub: m === 0 ? "" : "", okey: (n) => `FX|${f.name}|${m}|${n}`, live: (pp) => !!(ctx && ctx.live && ctx.live()) && sameKnobs(pp) });
+      p.el.classList.toggle("off", !f.on);
+      parts.appendChild(p.el); view.panels.push(p);
+      p.read();
+      return p;
+    });
+  };
+  g.sync();
+  return g;
+}
+/* the FM-1's screen, live (fm1-base's mirror, as the site's live/ page): the VST's "L'ÉCRAN DU FM-1 SUR CETTE PAGE" */
+const MR_REQ = 0x50;
+function mrPack7(bytes) { const o = []; let acc = 0, nb = 0; for (const b of bytes) { acc |= b << nb; nb += 8; while (nb >= 7) { o.push(acc & 0x7F); acc >>= 7; nb -= 7; } } if (nb) o.push(acc & 0x7F); return o; }
+function mrUnpack7(src) { const o = []; let acc = 0, nb = 0; for (const b of src) { acc |= (b & 0x7F) << nb; nb += 7; if (nb >= 8) { o.push(acc & 0xFF); acc >>= 8; nb -= 8; } } return o; }
+const mrRequest = (op) => [0xF0, ...mrPack7([0x00, 0x59, MR_REQ, 1, 0, 0, op, ~op & 0xFF]), 0xF7];
+const mrHash = (c) => (Math.imul(c, 40503) >>> 10) & 63;
+const MIR = { screen: new Uint16Array(240 * 240), seq: -1, dirty: false, want: 0, heard: 0, last: 0 };
+function mrRect(b) {
+  const x = b[0], y = b[1], w = b[2], hh = b[3], total = w * hh, cache = new Uint16Array(64), s = MIR.screen;
+  let i = 5, p = 0, cur = 0;
+  if (!w || !hh || x + w > 240 || y + hh > 240) return false;
+  const put = (c, n) => { if (p + n > total) return false; for (let k = 0; k < n; k++, p++) s[(y + (p / w | 0)) * 240 + x + p % w] = c; return true; };
+  while (i < b.length) {
+    const op = b[i++];
+    if (op < 0x80) { if (!put(cur, op + 1)) return false; }
+    else if (op < 0xC0) { cur = cache[op & 63]; if (!put(cur, 1)) return false; }
+    else { if (i + 2 > b.length) return false; cur = b[i] << 8 | b[i + 1]; i += 2; cache[mrHash(cur)] = cur; if (!put(cur, (op & 63) + 1)) return false; }
+  }
+  return p === total;
+}
+function mrFrame(raw) {
+  const m = mrUnpack7(raw);
+  if (m.length < 7 || m[0] !== 0 || m[1] !== 0x59) return;
+  const n = m[3] | m[4] << 8 | m[5] << 16;
+  let sum = 0;
+  for (let i = 6; i < 6 + n; i++) sum += m[i];
+  if (n + 7 !== m.length || (~sum & 0xFF) !== m[6 + n]) return;
+  const cmd = m[2], b = m.slice(6, 6 + n);
+  MIR.heard = performance.now();
+  if (cmd === 0x51 || cmd === 0x52) { if (MIR.seq >= 0 && b[4] !== MIR.seq) mrAsk(); MIR.seq = (b[4] + 1) & 255; }
+  if (cmd === 0x51) { if (!mrRect(b)) mrAsk(); MIR.dirty = true; }
+  else if (cmd === 0x52 && n >= 7) { const c = b[5] << 8 | b[6]; for (let j = b[1]; j < Math.min(240, b[1] + b[3]); j++) MIR.screen.fill(c, j * 240 + b[0], j * 240 + Math.min(240, b[0] + b[2])); MIR.dirty = true; }
+}
+function mrAsk() { const t = performance.now(); if (t - MIR.last < 1000 || !out) return; MIR.last = t; MIR.seq = -1; try { out.send(mrRequest(2)); } catch (e) { /* gone */ } }
+function mrFeed(d) {                         /* (the mirror's SysEx: 00 59 ...; the Studio's own: 7D 43 48) */
+  if (d[0] !== 0xF0 || d[1] === 0x7D) return;
+  const raw = [];
+  for (let i = 1; i < d.length && d[i] !== 0xF7; i++) raw.push(d[i]);
+  mrFrame(raw);
+}
+setInterval(() => {                          /* (the mirror kept on while a screen is shown: it stops 6 s without a word) */
+  if (!out || !document.querySelector(".fm1scr canvas")) return;
+  try { out.send(mrRequest(1)); } catch (e) { /* gone */ }
+  if (performance.now() - MIR.heard > 3000) mrAsk();
+}, 2000);
+function fm1Screen(root) {
+  const c = h("div", "vc fm1scr", `<div class="vch"><b>L'ÉCRAN DU FM-1</b><span class="sub">SUR CETTE PAGE, EN DIRECT</span></div><canvas width="240" height="240"></canvas>`);
+  root.appendChild(c);
+  if (out) { try { out.send(mrRequest(1)); } catch (e) { /* gone */ } mrAsk(); }
+  return c;
+}
+(function paintMirror() {
+  const cv = MIR.dirty && document.querySelector(".fm1scr canvas");
+  if (cv) {
+    const g = cv.getContext("2d"), img = g.createImageData(240, 240), s = MIR.screen, d = img.data;
+    for (let i = 0, j = 0; i < s.length; i++, j += 4) { const c = s[i]; d[j] = (c >> 11 & 31) * 255 / 31; d[j + 1] = (c >> 5 & 63) * 255 / 63; d[j + 2] = (c & 31) * 255 / 31; d[j + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    MIR.dirty = false;
+  }
+  requestAnimationFrame(paintMirror);
+})();
+
+/* ---------------------------------------------------------------- SOUNDS › KICK */
+const KICK_TABS = ["P", "ATTACK", "BODY", "TAIL", "DIST", "EQ", "FX1", "FX2", "MORE"];
+let kickTabLocal = "ATTACK";
+const kickTab = () => (M && M.dom === "SOUNDS" && M.label === "KICK" && M.on >= 0 ? M.tabs[M.on] : kickTabLocal);
+defView({ id: "kick", title: "Kick", every: 6000,
   render(root) {
-    vh(root, title, sub);
-    const g = h("div", "grid3"); root.appendChild(g);
-    for (const [t, a] of addrs) { const c = h("div", "card", `<h2>${t}</h2>`); addPanel(c, new Panel(a, "", { big: true })); g.appendChild(c); }
-    if (id === "brk") { const c = h("div", "card", `<header><h2>The break</h2><span class="mono" id="brW"></span></header><canvas class="wave" id="brWave" style="height:140px"></canvas>`); root.appendChild(c); c.style.marginTop = "12px"; }
+    const hero = h("div", "hero kickhero");
+    root.appendChild(hero);
+    this.pic = soundPic(hero, 0, () => [`KICK ${S.kslot + 1}`, this.pre || "", kickTab(), this.pic.ms >= 1000 ? (this.pic.ms / 1000) + " S" : this.pic.ms + " MS"].filter(Boolean).join("  /  "));
+    const kc = h("div", "kcard", `<div class="kt"><b id="kNum">KICK —</b><span id="kPre"></span></div>
+      <p class="kl">PRESETS (POTARD) : KICK 1-20  /  LISTE PRESET : UN KICK INTÉGRÉ DANS CE KICK</p>
+      <div class="kslots" id="kSlots"></div>
+      <div class="kact"><button id="kHit" class="go">ÉCOUTER</button><button id="kCopy">COPIER / COLLER</button><button id="kSave">SAVE</button></div>
+      <div class="klev" id="kLev"></div>`);
+    hero.appendChild(kc);
+    for (let n = 0; n < 20; n++) {
+      const b = h("button", "", String(n + 1));
+      b.setAttribute("aria-label", "KICK " + (n + 1));
+      b.onclick = () => act(1, n).then(() => { poll(); this.cards(); });
+      $("kSlots").appendChild(b);
+    }
+    $("kHit").onclick = () => act(2, 0);
+    $("kSave").onclick = () => act(3, 0);
+    $("kCopy").onclick = async () => { await hold(B.SEL, 1); await sleep(40); await tap(B.ARP); await sleep(60); await hold(B.SEL, 0); soon(); };
+    const LAY = ["SUB", "PUNCH", "GRIT", "CLICK", "TOK"];
+    $("kLev").innerHTML = LAY.map((n, i) => `<div class="lv" data-i="${i}" style="--c:${layerCol(n)}"><div class="lt"><i></i></div><span>${n}</span></div>`).join("");
+    this.mix = new Panel({ t: "k", snd: 0, part: 0 }, "MIX", { headless: true, okey: (n) => `K|MIX|${n}`, onShow: () => this.levels() });
+    this.tok = new Panel({ t: "k", snd: 0, part: 33 }, "TOK", { headless: true, okey: (n) => `K|TOK|${n}`, onShow: () => this.levels() });
+    this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; this.pic.paint(); } });
+    view.panels.push(this.mix, this.tok, this.preP);
+    $("kLev").querySelectorAll(".lv").forEach((e) => {
+      const i = +e.dataset.i, p = i < 4 ? this.mix : this.tok, k = i < 4 ? i : 0, t = e.querySelector(".lt");
+      let on = false;
+      const put = (ev) => { const b = t.getBoundingClientRect(), f = 1 - (ev.clientY - b.top) / b.height, r = p.info(k); if (r.n > 1) p.go(k, Panel.at(r, f)); };
+      t.addEventListener("pointerdown", (ev) => { on = true; dragging = true; t.setPointerCapture(ev.pointerId); put(ev); });
+      t.addEventListener("pointermove", (ev) => { if (on) put(ev); });
+      t.addEventListener("pointerup", () => { on = false; dragging = false; });
+    });
+    this.box = h("div", "cards");
+    root.appendChild(this.box);
+    this.cards();
   },
+  levels() {
+    const L = [0, 1, 2, 3].map((i) => this.mix.ks && this.mix.ks[i]).concat([this.tok.ks && this.tok.ks[0]]);
+    document.querySelectorAll("#kLev .lv").forEach((e, i) => {
+      const p = i < 4 ? this.mix : this.tok, k = i < 4 ? i : 0, K = L[i];
+      if (!K) return;
+      const r = p.info(k), f = r.n > 1 ? Panel.frac(r, p.loc[k] !== null ? p.loc[k] : r.cur) : K.bar || 0;
+      e.querySelector("i").style.height = clamp(f, 0, 1) * 100 + "%";
+      e.title = `${["SUB", "PUNCH", "GRIT", "CLICK", "TOK"][i]} ${K.text}`;
+    });
+  },
+  cards() {                                 /* the tab's parts, a card each (FX1 / FX2: the effect's page) */
+    const tab = kickTab();
+    this.tab = tab;
+    view.panels = view.panels.filter((p) => p === this.mix || p === this.tok || p === this.preP);
+    this.box.innerHTML = "";
+    this.box.className = "cards" + (tab === "P" ? " one" : "");
+    this.pic.el.querySelector(".dtype").classList.toggle("hidden", tab !== "DIST");
+    const onTurn = () => this.pic.later();
+    const sect = info && info.sects.find((s) => s.name === tab);
+    if (!sect) { this.box.appendChild(h("p", "hint", "—")); return; }
+    if (tab === "FX1" || tab === "FX2") {
+      fxGroup(this.box, { t: "k", snd: 0, part: sect.parts[0].p, fxp: 0 }, OPTS.FXK || OPTS.FXL, { live: () => !!M && M.label === "KICK" && M.on >= 0 && M.tabs[M.on] === tab });
+      return;
+    }
+    for (const p of sect.parts) {
+      const title = p.name;
+      const graph = tab === "EQ" && (title === "PRE LOW" || title === "LOW");
+      const pn = new Panel({ t: "k", snd: 0, part: p.p }, title, {
+        onTurn, okey: (n) => `K|${title}|${n}`, live: liveFor(title), all: tab === "MORE" || title === "PRESET" || title === "OUT",
+        listed: title === "PRESET", graph, wide: graph,
+        faders: title === "MIX" || title === "MACRO",
+        draw: graph ? (q) => eqView(q, title === "PRE LOW") : null,
+        onShow: tab === "EQ" ? () => this.eqs() : tab === "DIST" && title === "DISTO +" ? (ks) => this.dt(ks) : null,
+      });
+      addPanel(this.box, pn);
+    }
+  },
+  eqs() { view.panels.forEach((p) => { if (p.opt.graph && p.opt.draw) p.opt.draw(p); }); },
+  dt(ks) { const t = ks.find((k) => k.name === "TYPE"), d = ks.find((k) => k.name === "DRIVE"); if (t) drawDtype(this.pic.dt, t.text, d ? d.text : "0"); },
   async refresh(first) {
-    if (id !== "brk") return;
-    if (first || brkFor !== S.brk || !brkCols) await readBreakWave();
-    this.redrawWaves();
+    $("kNum").textContent = "KICK " + (S.kslot + 1);
+    document.querySelectorAll("#kSlots button").forEach((b, n) => b.setAttribute("aria-pressed", String(n === S.kslot)));
+    if (first) await this.pic.read(); else this.pic.later();
   },
-  redrawWaves() { if (id === "brk" && $("brWave") && brkCols) { $("brW").textContent = breakName(S.brk); drawRGB($("brWave"), brkCols); } },
+  model(was) {
+    if (kickTab() !== this.tab) { this.cards(); refreshView(false); if (!kZoom) this.pic.later(); }
+    else if (!was || was.part !== M.part) view.panels.forEach((p) => p.paint());
+  },
+  status(was) { if (was.kslot !== S.kslot) { $("kNum").textContent = "KICK " + (S.kslot + 1); refreshView(true); } },
+  redrawWaves() { this.pic.paint(); this.eqs(); },
 });
-cardsView("gen", "Generator", "The break's generator: how it plays the slices, as on HOME › GEN.", [["Generator", { t: "p", pg: PG.GEN }]]);
-cardsView("brk", "Break", "SOUNDS › BREAK: the break's pitch, level and the rest of its sound.", [["Break", { t: "p", pg: PG.GLOBAL, a: 1 }]]);
-cardsView("groove", "Groove", "PATTERN › GROOVE: the swing and how the sequencer follows.", [["Groove", { t: "p", pg: PG.GLOBAL, a: 6 }]]);
-defView({ id: "page", title: "Page", every: 4000,
+
+/* ---------------------------------------------------------------- SOUNDS › DRUMS: the drum's sections, as the KICK menu */
+const DRUMN = ["SNARE", "HAT", "CLAP"], DRK = ["SN", "HH", "CP"];
+const PSECT = [[["P", 3, 1], ["SOUND", 0, 1], ["SHAPE", 1, 1], ["SPACE", 2, 1], ["TONE", 4, 3], ["CLAP", 7, 2], ["GATE", 9, 1], ["MAKE", 10, 1]],
+  [["P", 3, 1], ["SOUND", 0, 1], ["SHAPE", 1, 1], ["SPACE", 2, 1], ["TONE", 4, 3], ["MOVE", 7, 1], ["GATE", 8, 1], ["MAKE", 9, 1]],
+  [["P", 3, 1], ["SOUND", 0, 1], ["SHAPE", 1, 1], ["SPACE", 2, 1], ["BURST", 4, 2], ["TONE", 6, 2], ["GATE", 8, 1], ["MAKE", 9, 1]]];
+const PPAGE = [["SOUND", "SHAPE", "SPACE", "PRESET", "CRACK", "BODY", "NOISE", "CLAP", "CLAP +", "GATE", "MAKE"],
+  ["SOUND", "SHAPE", "SPACE", "PRESET", "METAL", "FILTER", "CRACK", "MOVE", "GATE", "MAKE"],
+  ["SOUND", "SHAPE", "SPACE", "PRESET", "BURSTS", "BAND", "CRACK", "BODY", "GATE", "MAKE"]];
+let drumLocal = 0, drumTabLocal = "P";
+const drumNow = () => (M && M.dom === "SOUNDS" && M.label === "DRUMS" && M.einst >= 1 && M.einst <= 3 ? M.einst - 1 : drumLocal);
+const drumTab = () => (M && M.dom === "SOUNDS" && M.label === "DRUMS" && M.on >= 0 ? M.tabs[M.on] : drumTabLocal);
+async function pickDrum(d) {                 /* (EDIT presses: KICK SN HH CP round, as the VST's pickDrum) */
+  drumLocal = d;
+  for (let n = 0; n < 4 && M && drumNow() !== d; n++) { await tap(B.EDIT); await sleep(160); await pollModel(true); }
+}
+defView({ id: "drums", title: "Drums", every: 6000,
   render(root) {
-    vh(root, "On the FM-1", "This page is its four knobs: K1-K4 below, as the FM-1 shows them. Drag one, roll the wheel, or the arrows (Shift: five).");
-    root.appendChild(h("div", "pagebig", `<div class="pt" id="pgT">—</div><div class="pp" id="pgP"></div>`));
+    const hero = h("div", "hero drumhero");
+    root.appendChild(hero);
+    this.pic = soundPic(hero, drumNow() + 1, () => [DRUMN[drumNow()], this.pres[drumNow()] || "", drumTab(), "400 MS"].filter(Boolean).join("  /  "));
+    const side = h("div", "dcards");
+    hero.appendChild(side);
+    this.pres = ["", "", ""];
+    this.dp = DRUMN.map((n, d) => {
+      const c = h("div", "dcard", `<b style="color:${LANEHEX[d + 1]}">${DRK[d]}</b><span class="dn">${n}</span><span class="dpre">—</span><div class="dl"><i style="background:${LANEHEX[d + 1]}"></i></div><button>ÉCOUTER</button>`);
+      c.onclick = (e) => { if (e.target.closest("button")) return; pickDrum(d); };
+      c.querySelector("button").onclick = () => act(2, d + 1);
+      side.appendChild(c);
+      const p = new Panel({ t: "k", snd: d + 1, part: 3 }, "PRESET", { headless: true, okey: (k) => `${DRK[d]}|PRESET|${k}`, onShow: (ks) => {
+        this.pres[d] = ks[0] && ks[0].text;
+        c.querySelector(".dpre").textContent = this.pres[d] || "—";
+        c.querySelector(".dl i").style.width = ((ks[2] && ks[2].bar) || 0) * 100 + "%";
+        if (d === drumNow()) this.pic.paint();
+      } });
+      view.panels.push(p);
+      return { c, p };
+    });
+    this.box = h("div", "cards");
+    root.appendChild(this.box);
+    this.cards();
   },
-  model() { if ($("pgT") && M) { $("pgT").textContent = [M.dom, M.on >= 0 ? M.tabs[M.on] : ""].filter(Boolean).join(" › "); $("pgP").textContent = M.part || ""; } },
-  async refresh() { this.model(); },
+  cards() {
+    const d = drumNow(), tab = drumTab();
+    this.key = d + "|" + tab;
+    this.dp.forEach((x, j) => x.c.classList.toggle("on", j === d));
+    this.pic.what = d + 1;
+    view.panels = view.panels.filter((p) => this.dp.some((x) => x.p === p));
+    this.box.innerHTML = "";
+    const s = PSECT[d].find((x) => x[0] === tab) || PSECT[d][0];
+    for (let pg = s[1]; pg < s[1] + s[2]; pg++) {
+      const name = PPAGE[d][pg] || "";
+      addPanel(this.box, new Panel({ t: "k", snd: d + 1, part: pg }, name, { chip: LANEHEX[d + 1], okey: (n) => `${DRK[d]}|${name}|${n}`, live: liveFor(name),
+        listed: name === "PRESET", sub: name === "PRESET" ? "LES SONS INTÉGRÉS, LEUR EFFET" : undefined, onTurn: () => this.pic.later() }));
+    }
+  },
+  async refresh(first) { if (first) await this.pic.read(); else this.pic.later(); },
+  model(was) {
+    if (drumNow() + "|" + drumTab() !== this.key) { const dc = drumNow() + 1 !== this.pic.what; this.cards(); refreshView(false); if (dc) this.pic.read(); }
+    else if (!was || was.part !== M.part) view.panels.forEach((p) => p.paint());
+  },
+  redrawWaves() { this.pic.paint(); },
+});
+
+/* ---------------------------------------------------------------- the break's strip, over the pages that have none */
+function breakStrip(root, big) {
+  const c = h("div", "bstrip" + (big ? " big" : ""), `<div class="phead"><span class="pcrumb"></span><span class="sp"></span><span class="chs sty"></span></div><canvas class="wave"></canvas>`);
+  root.appendChild(c);
+  const o = { el: c, cv: c.querySelector("canvas") };
+  chips(c.querySelector(".sty"), WSN, picStyle, (i) => { picStyle = i; o.paint(); });
+  o.paint = () => {
+    if (!brkCols) return;
+    c.querySelector(".pcrumb").textContent = `${breakName(S.brk)}  /  ${brkSlices.length} SLICES  /  ${brkBars} BARS`;
+    const pos = stepPos();
+    drawRGB(o.cv, brkCols, { style: picStyle < 4 ? picStyle : -1, after: (g, W, H, dpr) => {
+      g.font = `600 ${10 * dpr}px "Barlow Condensed", sans-serif`;
+      brkSlices.forEach((s, i) => { const x = s / 240 * W; g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x, 0, Math.max(1, dpr), H); g.fillStyle = "#e8dfcc"; g.fillText(String(i + 1), x + 3 * dpr, 12 * dpr); });
+      for (let s = 0; s <= 32; s++) { g.fillStyle = s % 4 ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.35)"; g.fillRect(s / 32 * W, H - (s % 4 ? 4 : 8) * dpr, dpr, (s % 4 ? 4 : 8) * dpr); }
+      if (pos >= 0) { const x = pos / 32 * W; g.fillStyle = "#fff"; g.fillRect(x - dpr, 0, 2 * dpr, H); }
+    } });
+  };
+  o.read = async () => { if (!brkCols || brkFor !== S.brk) { try { await readBreakWave(); } catch (e) { return; } } o.paint(); };
+  return o;
+}
+/* ---------------------------------------------------------------- a page as the VST shows it: its card, the FM-1's screen */
+const PG_SPLIT = 12, PG_CHAOS = 13;
+function pageAddr() {
+  if (!M) return null;
+  const pg = M.page;
+  if (pg === PG.MIX) return { t: "p", pg, a: M.mpage };
+  if (pg === PG.TRACK) return { t: "p", pg, a: M.tpage, b: 0 };
+  if (pg === PG.GLOBAL) return M.gpage === 5 ? null : { t: "p", pg, a: M.gpage };
+  if (pg === PG.OVL) return { t: "p", pg, a: M.opage, b: M.bkSel };
+  if (pg === PG.FX) return null;
+  if ([PG.HOME, PG.GEN, PG.HSET, PG_SPLIT, PG_CHAOS].includes(pg)) return { t: "p", pg };
+  return null;
+}
+function pageCards(view0, root, opt = {}) {
+  const row = h("div", "cards pagecards");
+  root.appendChild(row);
+  const a = pageAddr(), t = tabNow();
+  view0.sig = (M ? M.dom + "|" + t + "|" + M.page : "");
+  if (a) {
+    const title = t || (M ? M.dom : "");
+    addPanel(row, new Panel(a, title, { okey: pageKey, live: () => true, faders: opt.faders, all: true, sub: opt.sub || "" }));
+  }
+  if (opt.screen !== false) fm1Screen(row);
+  return row;
+}
+const pageView = (id, title, o = {}) => defView({ id, title, every: 3000,
+  render(root) {
+    if (o.strip) this.strip = breakStrip(root, o.strip === "big");
+    this.root = root;
+    this.box = h("div");
+    root.appendChild(this.box);
+    this.fill();
+  },
+  fill() { view.panels = []; this.box.innerHTML = ""; pageCards(this, this.box, o.cards ? o.cards() : {}); },
+  async refresh() { if (this.strip) await this.strip.read(); },
+  model() { const s = M ? M.dom + "|" + tabNow() + "|" + M.page : ""; if (s !== this.sig) { this.fill(); refreshView(false); } else view.panels.forEach((p) => p.paint()); },
+  anim() { if (this.strip) this.strip.paint(); },
+  redrawWaves() { if (this.strip) this.strip.paint(); },
+});
+pageView("brk", "Break", { strip: "big" });
+pageView("gen", "Generator", { strip: "big" });
+pageView("groove", "Groove", { strip: true });
+pageView("page", "Page", { strip: true });
+pageView("sys", "System", { strip: true });
+pageView("mix", "Mix", { strip: true, cards: () => ({ faders: tabNow() === "LEVELS" }) });
+
+/* ---------------------------------------------------------------- EFFECTS: a slot of the chain, its effect and parts */
+defView({ id: "fx", title: "Effects", every: 4000,
+  render(root) {
+    this.strip = breakStrip(root, false);
+    this.box = h("div", "cards");
+    root.appendChild(this.box);
+    this.fill();
+  },
+  fill() {
+    const slot = M && M.dom === "EFFECTS" && M.on >= 0 ? M.on : 0;
+    this.slot = slot;
+    view.panels = []; this.box.innerHTML = "";
+    fxGroup(this.box, { t: "p", pg: PG.FX, a: slot, b: 0 }, OPTS.FXL, { live: () => !!M && M.dom === "EFFECTS" && M.on === this.slot });
+  },
+  async refresh() { await this.strip.read(); },
+  model() { const s = M && M.dom === "EFFECTS" && M.on >= 0 ? M.on : 0; if (s !== this.slot) { this.fill(); } else view.panels.forEach((p) => p.paint()); },
+  anim() { this.strip.paint(); },
+  redrawWaves() { this.strip.paint(); },
 });
 
 /* ================================================================== connecting, the keys */

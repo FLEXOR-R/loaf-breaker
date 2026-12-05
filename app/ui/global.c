@@ -971,8 +971,15 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
 static const char *const BC_NAME[4] = {"MOVE", "EVERY", "", ""};
 static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 1u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
                                                              "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP"};
-static const char *const BC_EVERY_NAME[7] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM"};
-static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 6u};   /* (set2.bc[1] MOVE, bc[2] EVERY) */
+static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM",
+                                            "OFF"};   /* (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette
+                                          * d'actionner la touche noire pour avoir accès aux paramètres mais sans
+                                          * déclencher le move": 7 OFF, turned first; the engine reads it as BY KEY
+                                          * and the SHR key fires nothing, its knobs held as ever; an older firmware
+                                          * reads 7 as BY KEY) */
+static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES, 7u};   /* (set2.bc[1] MOVE, bc[2] EVERY) */
+#define BC_EV_OFF 7u
+static uint32_t bc_ev_pos(uint32_t v) { return v == BC_EV_OFF ? 0u : v + 1u; }   /* (EVERY in turning order: OFF first) */
 /* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab's name his,
  * POLY; 1 Dec 2026: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ et me laisser placer chaque drum de
  * break sur 16 pas avec le même fonctionnement que poly dans la mesure du possible, juste avec des longueurs réglables
@@ -1593,7 +1600,12 @@ static void chaos_turn(int i, int32_t d)
         uint32_t b = (uint32_t)i + 1u;   /* (K1 MOVE, K2 EVERY) */
         if (i > 1)
             return;
-        set2.bc[b] = (uint8_t)clamp((int32_t)(set2.bc[b] <= BC_MAX[b] ? set2.bc[b] : 0u) + (d > 0 ? 1 : -1), 0, BC_MAX[b]);
+        if (b == 2u) {                   /* (EVERY: OFF, BY KEY, 1 BAR .. RANDOM) */
+            int32_t q = (int32_t)bc_ev_pos(set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u) + (d > 0 ? 1 : -1);
+            q = clamp(q, 0, 7);
+            set2.bc[2] = (uint8_t)(q ? q - 1 : (int32_t)BC_EV_OFF);
+        } else
+            set2.bc[b] = (uint8_t)clamp((int32_t)(set2.bc[b] <= BC_MAX[b] ? set2.bc[b] : 0u) + (d > 0 ? 1 : -1), 0, BC_MAX[b]);
         chaos_push();
         set_dirty = 1u;
         chaos_value(i, t);
@@ -1717,8 +1729,8 @@ static void draw_chaos(void)
             cv_text(x0 + (x1 - x0 - text_w(&FONT_XS, l)) / 2, 4, &FONT_XS, l, c);
     }
     if (ui.chpg == 2u) {                 /* (BRKCORE: how the move comes; the schemes POLY's) */
-        cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] ? "THE MOVE AT A BAR'S END, BY ITSELF" :
-                "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, AT A BAR'S END", set2.bc[1] || brk_bcore_moving() ?
+        cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] == BC_EV_OFF ? "OFF: THE SHR KEY, ITS KNOBS ALONE" :
+                set2.bc[2] ? "THE MOVE AT A BAR'S END, BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, AT A BAR'S END", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
         cv_text(6, 36, &FONT_XS, "THE SCHEMES: SEQ > BRK SEQ, PRESETS", C_DIM);
     } else if (ui.chpg) {

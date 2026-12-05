@@ -102,15 +102,40 @@ await shot(1, 0, "studio_live.png");
 await shot(2, 1, "studio_kick.png");
 const crumb = await page.textContent("#crumb");
 check(/Sounds \/ Kick/i.test(crumb), `where you are: ${crumb}`);
-const bars = await page.$$eval(".kn:not(.blank) .bar", (b) => b.length);
-check(bars > 8, `the kick's cards, a bar a value (${bars})`);
-const k = await page.$(".kn:not(.blank):not(.choice)");
-const v0 = await k.$eval(".v", (e) => e.textContent);
+await page.click('#nav button[data-i="1"]');            // (the KICK menu opens on P: ATTACK, as the VST's)
+await settle(2500);
+const bars = await page.$$eval(".vc .vr .track", (b) => b.length);
+check(bars > 8, `the kick's cards as the VST's, a slider a value (${bars})`);
+const k = await page.$(".vc .vr.slider .track");
+const v0 = await k.$eval(".vv", (e) => e.textContent);
 await k.focus();
 for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
 await settle(1500);
-const v1 = await k.$eval(".v", (e) => e.textContent);
+const v1 = await k.$eval(".vv", (e) => e.textContent);
 check(v1 !== v0, `a value turned on the FM-1 (${v0} -> ${v1})`);
+const tb = await k.boundingBox();                    // (5 Dec 2026: the wheel scrolls, never turns)
+await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2);
+await page.mouse.wheel(0, -300);
+await settle(1200);
+check((await k.$eval(".vv", (e) => e.textContent)) === v1, "the mouse wheel on a setting changes nothing");
+await page.mouse.click(tb.x + tb.width * 0.9, tb.y + tb.height / 2);   // (a click: the value where it is clicked)
+await settle(2000);
+const v2 = await k.$eval(".vv", (e) => e.textContent);
+check(v2 !== v1, `a click on the slider puts the value there (${v1} -> ${v2})`);
+check((await page.$$(".vr.tiles .tile, .vr.seg .seg")).length > 0, "tiles and buttons where the values are few");
+await page.screenshot({ path: join(out, "studio_kick_attack.png") });
+await page.click('#nav button[data-i="5"]');            // EQ: the PRE EQ's and the KICK EQ's curves
+await settle(3500);
+check((await page.$$(".vgraph canvas")).length === 2, "KICK › EQ: the PRE EQ's and the KICK EQ's curves");
+await page.screenshot({ path: join(out, "studio_kick_eq.png") });
+await page.click('#nav button[data-i="4"]');            // DIST: the D+ TYPE's curve
+await settle(3500);
+check(!(await page.$eval(".dtype", (e) => e.classList.contains("hidden"))), "KICK › DIST: the D+ TYPE's curve");
+await page.screenshot({ path: join(out, "studio_kick_dist.png") });
+await page.click('#nav button[data-i="6"]');            // FX1: the effects listed
+await settle(3500);
+check((await page.$$(".fxlist .fxl button")).length > 10, "KICK › FX1: the effects listed");
+await page.screenshot({ path: join(out, "studio_kick_fx1.png") });
 await shot(2, 2, "studio_drums.png");
 await shot(3, 1, "studio_seq.png");
 await shot(3, 2, "studio_patterns.png");

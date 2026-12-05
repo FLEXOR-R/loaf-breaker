@@ -769,6 +769,26 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   FLT / BRK FLT, whose OFF is their middle swept live, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE; HARMONICS
   -100..100 stops at OFF turned across it), kpx_turn (X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). `off_hold`
   (the VST's lb_scan / lb_options / lb_set) skips it. Scenarios offback, kickpost (HARMONICS), prexsub (X FREQ).
+- SHRED's EVERY OFF (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette d'actionner la touche noire pour avoir
+  accès aux paramètres mais sans déclencher le move"; he had first asked for a list of moves chained, then took it back
+  for this): set2.bc[2] 7 (global.c BC_EV_OFF, `bc_ev_pos`: turned first, OFF BY KEY 1 BAR .. RANDOM; the engine and an
+  older firmware read it as BY KEY), main.c's SHR press then says EVERY OFF and fires nothing; held, its K1 MOVE, K2
+  EVERY as ever. Probe bcev; scenario brkcore. He also mentioned more SHRED moves or settings for them: not asked yet.
+- The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
+  vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
+  words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,
+  generated from the VST core: lb_scan / lb_options / lb_fx_list over every page, the dumper the VST's core/optdump.c;
+  keys K|PART|KNOB, SN/HH/CP|PART|KNOB, FX|EFFECT|PAGE|KNOB, P|DOMAIN|TAB|KNOB; site_style.py inlines it before
+  editor.js; regenerate it when a knob's values change): the VST's kindOf, iconAt's tiles, a slider's OFF hatched, a
+  click there turning the FM-1 by the difference (Panel.go / answered: on again when a detent is no value, OFF's safety
+  waited). No wheel handler anywhere: it scrolls. The KICK view the VST's hero (soundPic: chips RGB SERATO 3 BAND BLUE
+  FM-1, 60 MS 400 MS 1.5 S AUTO; the kick card: 20 memories, ÉCOUTER, COPIER / COLLER as SEL + ARP, SAVE, the layers'
+  levels dragged) and the tab's parts as cards; EQ's PRE LOW and LOW the curves (eqView, the VST's eqGain); DIST the D+
+  TYPE curve (drawDtype); FX1 / FX2 and EFFECTS fxGroup (the effects listed, the effect's pages as cards). DRUMS its
+  picture and SN HH CP cards (pickDrum: EDIT presses), the section's pages (PSECT, the firmware's tables). MIX, SYSTEM,
+  SONG's other tabs, the break: their card through ED_X 2 (pageAddr from MODEL) and the FM-1's screen live (fm1-base's
+  mirror decoded as live.html's, kept on while shown). Firmware: ED_KNOB's drums every perc_pg (perc_pg_set, the labs
+  too), ed_kpart WRECK / the KICK EQ / MB DRIVE / HARMONICS / DRIVE ENV (they read TERROR's places before).
 - The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer
   absolument tous mes paramètres"): set2.un_tag (UN_TAG 0xD5), un_base (n_synth + n_bank), un_n, uname[8][12], written
   at each SAVE (app.c un_put in store_all): a backup read by the VST maps the player's own breaks by name (its 98)

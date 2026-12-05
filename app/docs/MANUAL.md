@@ -374,8 +374,10 @@ own kick, snare and hat slices (the Slice Map's). Its schemes are BRK SEQ's pres
 
 - **K1 MOVE**: OFF or one of eight, played over a bar's last 16ths: SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE
   LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP.
-- **K2 EVERY**: when the move comes by itself: BY KEY (never: a black key set to **SHR** fires it, at the end of this bar
-  or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting.
+- **K2 EVERY**: when the move comes by itself: OFF (never, and SHR fires nothing either: hold SHR to reach MOVE and
+  EVERY from any page without setting a move off), BY KEY (never by itself: a black key set to **SHR** fires it, at the
+  end of this bar or the next), every 1, 2, 4, 8 or 16 bars, or RANDOM (a bar in four). SHR fires it on any setting but
+  OFF.
   Hold SHR, from any page: K1 is MOVE and K2 EVERY, to change the move without coming here.
 
 The kick and the drums play on as they are. SAVE keeps the two settings. A move, when it plays, wins over BRK SEQ (above) for its

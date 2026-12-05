@@ -40,3 +40,18 @@ turn PRESET -1 30
 wait 200
 expect bcmove 2
 expect bcsch 0
+# EVERY OFF (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette d'actionner la touche noire pour avoir accès aux
+# paramètres mais sans déclencher le move"): first in K2's list, before BY KEY; the SHR key then fires nothing
+turn K2 -1 10
+wait 100
+expect bcev 0
+turn K2 -1 10
+wait 100
+expect bcev 7
+turn K2 -1 10
+wait 100
+expect bcev 7
+shot brkcore_off.png
+turn K2 1 10
+wait 100
+expect bcev 0
