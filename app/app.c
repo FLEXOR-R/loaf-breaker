@@ -488,7 +488,6 @@ typedef struct {
     kick_lab_t cur;                      /* the kick playing's */
     kick_lab_t mem[KMEM_A];              /* each kick memory's (KICK 1..10; 11..20: km2's) */
 } klab_obj_t;
-static klab_obj_t klab;
 /* LOAF BREAKER (0.9.95, FLEXOR: "le nouvel objet de réglages"): the settings past settings_t's 3840 bytes, saved after
  * the KICK LAB in its object (OBJ_KLAB: 136 B of its 3840 used before; an older firmware reads klab alone, the store
  * cutting the rest). Grows at its end, each field's default 0: a shorter (older) one keeps its own and 0 after it */
@@ -583,7 +582,14 @@ typedef struct {
 #define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
 _Static_assert(sizeof(((set2_t *)0)->kps) / sizeof(kick_ps_t) == KICK_MEMS, "a POST stage a kick memory");
-static set2_t set2;
+static struct {                         /* (5 Dec 2026, FLEXOR: the RAM "grapillée"; the KICK LAB and set2 one after the
+                                          * other in RAM as in their object: klab_save writes them as they are, no copy) */
+    klab_obj_t k;
+    set2_t s;
+} kls;
+#define klab kls.k
+#define set2 kls.s
+_Static_assert(offsetof(__typeof__(kls), s) == sizeof(klab_obj_t), "set2 right after the KICK LAB, as saved");
 /* (3 Dec 2026, issue #6) CHOPPAH and LOAF BREAKER, one family, share the settings' magic ("CHP7") and the store's places:
  * after CHOPPAH, its saves read as LOAF BREAKER's left the kicks and drums silent. The settings and set2 carry LOAF
  * BREAKER's mark (set2.ltok); settings read with another are another firmware's: st_alien, nothing of the store read
@@ -1921,7 +1927,6 @@ typedef struct {
     kick_lab_t lab[KICK_MEMS - KMEM_A];
 } km2_t;
 _Static_assert(sizeof(km2_t) <= 3840u, "a store object holds 3840 bytes");
-static km2_t km2 PLAT_POOL;
 /* LOAF BREAKER (26 Nov 2026, 0.9.85, a TEST, FLEXOR, from issue #5: "motion control recording"; his choices: SEL + K1-K4
  * and BRK FLT, four motions, each pattern its own, "utiliser un motion sur l'étendue d'un pattern de 64 steps"): MOTION.
  * A motion: four lanes (SEL + K1..K4 as they were when recorded: the function each lane holds, 1 + SK_*), 64 steps
@@ -1943,7 +1948,14 @@ typedef struct {
 } motion_t;
 _Static_assert(sizeof(km2_t) + sizeof(motion_t) <= 3840u, "km2 and the motions share a store object");
 #define MO_OLD_SIZE (4u + MO_N_OLD * MO_LANES + 64u + MO_N_OLD * MO_LANES * MO_STEPS)   /* (0.9.85-0.9.98's motion_t) */
-static motion_t mo;
+static struct {                         /* (5 Dec 2026: km2 and the motions one after the other, as in OBJ_KMEM2: km2_save
+                                          * writes them as they are, no copy; the pool's) */
+    km2_t k;
+    motion_t m;
+} kmo PLAT_POOL;
+#define km2 kmo.k
+#define mo kmo.m
+_Static_assert(offsetof(__typeof__(kmo), m) == sizeof(km2_t), "the motions right after km2, as saved");
 static void mo_defaults(void)
 {
     memset(&mo, 0, sizeof mo);
@@ -2022,11 +2034,18 @@ static uint32_t grp_hash(void)
  * dx's, every group's) instead of being written (a write stops the sound): written once the FM-1 stops (park_poll), or
  * at SAVE; back to it, it comes from here (swapped with the group in RAM). One group parked at a time: leaving a
  * changed group while another is parked is refused as before, SAVE OR STOP */
-static struct {
-    uint8_t on, g;
+typedef struct {
     pat_t p[NPAT];
     uint8_t kh[KH_SIZE];
     uint8_t sb[NPAT][STEPB_N];
+} park_d_t;
+/* (5 Dec 2026, FLEXOR: the RAM "grapillée") the parked group's place is also lb_bu_buf, app.h's APP_BACKUP_BUF: the
+ * scratch the power-on reads go through and a USB restore's (backup.c). Neither while a group is parked: at power-on
+ * none is, and a restore asked writes it first (app_backup_playing); park.on stays outside it. 3.8 KB of RAM back */
+uint8_t lb_bu_buf[sizeof(park_d_t) > 3840u ? sizeof(park_d_t) : 3840u] __attribute__((aligned(8)));
+#define parkd (*(park_d_t *)(void *)lb_bu_buf)
+static struct {
+    uint8_t on, g;
 } park;
 static uint8_t grp_unsaved;              /* (the group in RAM came back from park: changed whatever its hash) */
 static int grp_changed(void) { return grp_new || grp_unsaved || grp_hash() != grp_sum; }
@@ -2064,9 +2083,9 @@ static int park_save(void)               /* (0.9.99) the parked group to its obj
         return 1;
     if (wiped)
         return 0;
-    if (plat_store_save(OBJ_PG0 + g, park.p, sizeof park.p) == 0 &&
-        plat_store_save(OBJ_KG0 + g, park.kh, KH_SIZE) == 0 &&
-        plat_store_save(OBJ_SG0 + g, park.sb, sizeof park.sb) == 0 && plat_store_save(OBJ_DX, &dx, sizeof dx) == 0) {
+    if (plat_store_save(OBJ_PG0 + g, parkd.p, sizeof parkd.p) == 0 &&
+        plat_store_save(OBJ_KG0 + g, parkd.kh, KH_SIZE) == 0 &&
+        plat_store_save(OBJ_SG0 + g, parkd.sb, sizeof parkd.sb) == 0 && plat_store_save(OBJ_DX, &dx, sizeof dx) == 0) {
         park.on = 0u;
         if (set2.lgrp >> g & 1u) {
             set2.lgrp = (uint8_t)(set2.lgrp & ~(1u << g));
@@ -2078,7 +2097,7 @@ static int park_save(void)               /* (0.9.99) the parked group to its obj
 }
 static void park_swap(void)              /* (0.9.99) the group in RAM and the parked one, byte for byte */
 {
-    uint8_t *a[3] = {(uint8_t *)pats.p, pats.kn[0], steps.b[0]}, *b[3] = {(uint8_t *)park.p, park.kh, park.sb[0]};
+    uint8_t *a[3] = {(uint8_t *)pats.p, pats.kn[0], steps.b[0]}, *b[3] = {(uint8_t *)parkd.p, parkd.kh, parkd.sb[0]};
     const uint32_t n[3] = {sizeof pats.p, KH_SIZE, sizeof steps.b};
     uint32_t k, i;
     for (k = 0; k < 3u; k++)
@@ -2090,7 +2109,7 @@ static void park_swap(void)              /* (0.9.99) the group in RAM and the pa
 }
 static const pat_t *grp_parked(uint32_t g)   /* (0.9.99: group g's patterns when parked, else 0: read from its objects) */
 {
-    return park.on && park.g == g % NGRP ? park.p : 0;
+    return park.on && park.g == g % NGRP ? parkd.p : 0;
 }
 static int grp_has(uint32_t g)           /* the group's own objects there, whole */
 {
@@ -2273,20 +2292,14 @@ static void kmem_extras(void)            /* (every memory: a new FM-1, RESET ALL
         set.ksyn[k] = ksmem_at(set.kslot % KICK_MEMS)[k];
 }
 static uint8_t bu_held;                  /* (a backup streaming over USB: no saving meanwhile, backup.c) */
-uint8_t lb_bu_buf[3840] __attribute__((aligned(4)));   /* (a restore's scratch: RAM, the pool has no room; 0.9.85: km2
-                                          * and the motions put together to be saved, and read back) */
-static int km2_save(void)                /* (km2, then the motions, one object) */
+static int km2_save(void)                /* (km2, then the motions, one object: kmo as it is) */
 {
-    memcpy(lb_bu_buf, &km2, sizeof km2);
-    memcpy(lb_bu_buf + sizeof km2, &mo, sizeof mo);
-    return plat_store_save(OBJ_KMEM2, lb_bu_buf, sizeof km2 + sizeof mo);
+    return plat_store_save(OBJ_KMEM2, &kmo, sizeof kmo);
 }
-_Static_assert(sizeof(klab_obj_t) + sizeof(set2_t) <= sizeof lb_bu_buf, "the KICK LAB and set2 fit one object");
-static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after it, one object) */
+_Static_assert(sizeof kls <= 3840u, "the KICK LAB and set2 fit one object");
+static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after it, one object: kls as it is) */
 {
-    memcpy(lb_bu_buf, &klab, sizeof klab);
-    memcpy(lb_bu_buf + sizeof klab, &set2, sizeof set2);
-    return plat_store_save(OBJ_KLAB, lb_bu_buf, sizeof klab + sizeof set2);
+    return plat_store_save(OBJ_KLAB, &kls, sizeof kls);
 }
 static void sw_put(void);              /* (2 Dec 2026: the latched switches into set2.sw) */
 static void un_put(void);              /* (4 Dec 2026: the player's breaks' names into set2) */
@@ -2312,7 +2325,15 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
 }
 /* LOAF BREAKER (24 Nov 2026): fm1-base's backup and restore (app.h APP_BACKUP_*; the VST sends and fetches through it) */
 static int playing_now(void);          /* (seq.c) */
-int app_backup_playing(void) { return playing_now(); }
+static int park_save(void);
+int app_backup_playing(void)             /* (a backup or a restore asked: playing, refused; 5 Dec 2026: stopped, a parked
+                                          * group written first, its place a restore's scratch) */
+{
+    if (playing_now())
+        return 1;
+    (void)park_save();
+    return 0;
+}
 void app_backup_flush(void) { store_all(); }   /* (stopped: everything as it is now, saved first) */
 void app_backup_hold(int on) { bu_held = (uint8_t)(on != 0); }
 void app_backup_restored(void) { plat_restart(); }   /* (everything read again, as at power-on) */

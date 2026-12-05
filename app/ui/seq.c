@@ -970,9 +970,9 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
             park.on = (uint8_t)chg;
         } else {
             if (chg) {
-                memcpy(park.p, pats.p, sizeof park.p);
-                memcpy(park.kh, pats.kn, KH_SIZE);
-                memcpy(park.sb, steps.b, sizeof park.sb);
+                memcpy(parkd.p, pats.p, sizeof parkd.p);
+                memcpy(parkd.kh, pats.kn, KH_SIZE);
+                memcpy(parkd.sb, steps.b, sizeof parkd.sb);
                 park.g = (uint8_t)was;
                 park.on = 1u;
             }

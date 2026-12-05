@@ -863,17 +863,17 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
     case BKF_KBR: {                      /* (0.9.58: KILL BREAK: its shape, the break's level falling as its MODE says) */
         static const char *const KD[KB_N] = {"THE BREAK FADES OUT", "THE BREAK CUT AT ONCE", "OUT AT THE BAR'S END,",
                                              "TO ITS LOOP'S END, THEN FADES OUT"};
-        uint32_t mo = kb_mode();
+        uint32_t kbm = kb_mode();
         for (i = 0; i < 200; i++) {      /* (its level over time: down the ramp, the step, or at the bar's end) */
-            int32_t h = mo == KB_FADE ? 24 - i * 24 / 200 : mo == KB_CUT ? (i < 20 ? 24 : 0) : mo == KB_ENDF
+            int32_t h = kbm == KB_FADE ? 24 - i * 24 / 200 : kbm == KB_CUT ? (i < 20 ? 24 : 0) : kbm == KB_ENDF
                         ? (i < 100 ? 24 : 24 - (i - 100) * 24 / 100) : (i < 150 ? 24 : 0);
             cv_rect(20 + i, FX_MID + 6 - h, 1, h > 0 ? h : 1, h > 0 ? C_HI : C_LINE);
         }
-        if (mo == KB_BAR)                /* (the reverb's tail after it) */
+        if (kbm == KB_BAR)                /* (the reverb's tail after it) */
             for (i = 150; i < 220; i++)
                 cv_rect(20 + i, FX_MID + 6 - (220 - i) / 7, 1, (220 - i) / 7 + 1, C_DIM);
-        cv_text(20, FX_MID + 11, &FONT_XS, KD[mo], C_GRAY);
-        if (mo == KB_BAR)
+        cv_text(20, FX_MID + 11, &FONT_XS, KD[kbm], C_GRAY);
+        if (kbm == KB_BAR)
             cv_text(20, FX_MID + 22, &FONT_XS, kb_echo() ? "ITS LAST 8TH INTO THE ECHO AND REVERB" : "ITS LAST 8TH INTO THE REVERB", C_GRAY);
         cv_text(234 - text_w(&FONT_XS, kbrk_hold ? "OUT" : "BACK"), 2, &FONT_XS, kbrk_hold ? "OUT" : "BACK",
                 kbrk_hold ? C_HI : C_GRAY);

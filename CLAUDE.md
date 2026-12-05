@@ -397,6 +397,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   of 7,936; its recursion check fails on off_turn / selk_turn, as before, so it stays off). Tried and left: font_pack
   without a cache (-1.3 KB, text 3x the work), every UI function noinline (+284 B), the name tables as fixed-width
   arrays (~1 KB at best).
+  The RAM the same day (FLEXOR: "go pour ta recommandation", point 2): SRAM free 3,076 -> 6,908 B, nothing taken out.
+  The KICK LAB and set2 one struct in RAM (app.c `kls`, `#define klab kls.k`, `#define set2 kls.s`, asserted
+  contiguous) and km2 and the motions one in the pool (`kmo`, `km2` / `mo` the same way; pads.c's local `mo` renamed):
+  klab_save / km2_save write them as they are, no copy. `lb_bu_buf` (APP_BACKUP_BUF) is the parked group's place now:
+  `park_d_t` (its patterns, notes, step bytes) in lb_bu_buf, `parkd` reads it, `park` keeps only on / g; the power-on
+  reads go through it (no group parked then) and a USB restore (backup.c's bu_buf): app_backup_playing writes a parked
+  group first (park_save). Never use lb_bu_buf while park.on. The VST's core builds and passes as before.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
