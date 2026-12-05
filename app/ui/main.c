@@ -263,7 +263,7 @@ static void knob_turn(int k, int32_t d)
     }
     if (ui.page == PG_MIX) {             /* LEVELS: break, kick, the drums; SENDS: FX, the drums' route (LOAF BREAKER 0.201) */
         char t[16];
-        if (ui.mpage == 6u)              /* (5 Dec 2026, FLEXOR: crossbreed) XBREED */
+        if (ui.mpage == 6u)              /* (5 Dec 2026, FLEXOR: crossbreed) CROSS */
             xb_turn(k - EN_K1, d);
         else if (ui.mpage == 5u)         /* (5 Dec 2026, FLEXOR) BRK MIX: K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE */
             bmx_turn(k - EN_K1, d);
@@ -1108,7 +1108,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if (k == EN_SELECT && ui.page == PG_MIX) {   /* (0.9.2, FLEXOR: MIX, SELECT its tabs: LEVELS, SENDS, MASTER,
                                       * DYNAMICS; BEGINNER the first two) */
-        uint32_t n = set.novice ? 2u : 7u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, XBREED) */
+        uint32_t n = set.novice ? 2u : 7u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS) */
         ui.mpage = (uint8_t)((ui.mpage % n + (d > 0 ? 1u : n - 1u)) % n);
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
         page_say();
@@ -2907,9 +2907,9 @@ static void draw_tabs(void)
     else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
         glo_tabs(x, ui.gpage);
     else if (ui.page == PG_MIX) {
-        static const char *const MP[7] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "XBREED"};   /* (DYNAMICS:
+        static const char *const MP[7] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS"};   /* (DYNAMICS:
                                           * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
-        static const char *const MS[7] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "XBREED"};   /* (5 Dec
+        static const char *const MS[7] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS"};   /* (5 Dec
                                           * 2026: seven, the short names unless the long ones fit) */
         tabs_row(x, MS, MP, set.novice ? 2u : 7u, (int32_t)ui.mpage);
     } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
@@ -3026,7 +3026,7 @@ static void page_say(void)
     case PG_HSET: text_cat(t, "DISPLAY"); break;
     case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
     case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;
-    case PG_MIX: text_cat(t, ui.mpage == 6u ? "CROSSBREED" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
+    case PG_MIX: text_cat(t, ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? "DYNAMICS" : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
     case PG_SEQ: text_cat(t, SEQ_BRK ? "BREAK" : SEQ_LANE_NAME[ui.seq_lane % NSEQL]); break;
     case PG_TRACK: text_cat(t, TPART[ui.tpage % NTPART]); break;
     case PG_OVL: text_cat(t, ui.opage == 8u ? "REC KNOB ASSIGN" : ui.opage == 7u ? "REC BLACK" : ui.opage == 6u ? "MOTION SETTINGS" : ui.opage == 4u ? "HOME K4" : ui.opage == 3u ? "KNOB ASSIGN" : ui.opage == 2u ? "SEL BLACK" : ui.opage == 1u ? "BLACK" : ui.opage % 9u ? OPAGE_NAME[ui.opage % 9u] : "EFFECTS"); break;   /* (LOAF BREAKER: its tabs;
@@ -3140,7 +3140,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
         return set.fx.wet;
-    if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: XBREED) */
+    if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
         return xb_norm(i);
     if (ui.page == PG_MIX && ui.mpage == 5u) {   /* (5 Dec 2026: BRK MIX's three levels from 0 dB, its ACTIVE) */
         foot_bip = i < 3;
@@ -6351,7 +6351,7 @@ int app_expect(const char *what, int *got)
     v[335] = (int)bmx_act();             /* (BREAK MIX's ACTIVE: 4 ON KICK) */
     v[336] = (int)set2.oct[0] * 1000 + (int)set2.oct[1];   /* (SEL + OCT- / OCT+: 1 + BKF_*, kept at a restart) */
     v[337] = (int)set2.oct[2] * 1000 + (int)set2.oct[3];   /* (REC + OCT- / OCT+) */
-    v[338] = (int)xb_amt() * 5;          /* (5 Dec 2026: XBREED's AMOUNT, %) */
+    v[338] = (int)xb_amt() * 5;          /* (5 Dec 2026: CROSS's AMOUNT, %) */
     v[339] = (int)xb_hits;               /* (the kicks it lowered since power-on) */
     v[329] = set2.bc[2];                 /* (5 Dec 2026: SHRED's EVERY, 7 OFF) */
     v[325] = set2.pbp[pat_cur() % 64u];   /* (3 Dec 2026: the pattern's BRK SEQ pattern, 1 + its code, 0 none) */

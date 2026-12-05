@@ -76,7 +76,7 @@ static void bmx_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
-/* (5 Dec 2026, FLEXOR: crossbreed) MIX › XBREED: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
+/* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
  * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT */
 static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
 static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT"};
@@ -116,7 +116,7 @@ static void xb_turn(int i, int32_t d)
     if (!(i == 0 && off_turn(0xC8u, 0u, i, d, xb_set, xb_value)))   /* (AMOUNT: the safety detent at OFF) */
         xb_set(0u, i, d);
     xb_value(0u, i, t);
-    app_say(i == 0 ? "XBREED AMOUNT" : XB_KNOB[i], t);
+    app_say(i == 0 ? "CROSS AMOUNT" : XB_KNOB[i], t);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }

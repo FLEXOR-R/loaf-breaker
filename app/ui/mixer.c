@@ -7,7 +7,7 @@ static void selk_value(uint32_t f, int i, char *t);
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
-    if (h == 6u) {                       /* (5 Dec 2026, FLEXOR: crossbreed) XBREED: AMOUNT, LENGTH, RETURN, ON */
+    if (h == 6u) {                       /* (5 Dec 2026, FLEXOR: crossbreed) CROSS: AMOUNT, LENGTH, RETURN, ON */
         xb_value(0u, i, t);
         return;
     }
@@ -111,7 +111,7 @@ static void mix_picture(int32_t top)
         if (NAME[ui.mpage % 7u][c][0])
             cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 7u][c], C_GRAY);
     }
-    if (ui.mpage == 6u) {                /* XBREED (5 Dec 2026): a kick over 300 ms, what is kept in the kick's colour,
+    if (ui.mpage == 6u) {                /* CROSS (5 Dec 2026): a kick over 300 ms, what is kept in the kick's colour,
                                           * what the snare takes in the snare's; the kick's gain a white line */
         int32_t x, L = XB_MS[xb_len()], R = XB_MS[xb_ret()], amt = (int32_t)xb_amt(), y0 = MX_Y + MX_H;
         cv_rect(0, MX_Y, 240, MX_H, C_BLOCK);

@@ -848,9 +848,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the kicks: none), `rg_km[2]` (all ones but in ON KICK, brk_init too); a voice begun keeps `kk` (its step's bit,
   voice_start_in), voice_tick takes the gains only with it. Probe bmact; engine test (no kick step, every step, every
   other).
-- XBREED (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un snare
+- CROSS (5 Dec 2026, named XBREED in its first TEST, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un snare
   quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX's seventh tab (ui.mpage 6,
-  EXPERT; the tabs short LEVEL ROUTE MASTER DYN FILTER BRK MIX XBREED unless the long ones fit; the header CROSSBREED):
+  EXPERT; the tabs short LEVEL ROUTE MASTER DYN FILTER BRK MIX CROSS unless the long ones fit; the header CROSS):
   K1 AMOUNT OFF / 5-100 % (off_turn's safety detent), K2 LENGTH, K3 RETURN (XB_MS 2 .. 200 ms), K4 ON SNARE / SN+GHOST
   (the PERC role too) / ANY HIT. dsp brk.c `brk_hit_events` (each step's slice begun by on_step, its offset and roles:
   voice_start_in's `hs_new` on the main voice); app.c after kick_render: a kick hit within XB_NEAR (12.5 ms) of such a

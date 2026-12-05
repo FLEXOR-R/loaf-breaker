@@ -1,5 +1,5 @@
 # LOAF BREAKER (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un
-# snare quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX › XBREED, K1 AMOUNT
+# snare quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX › CROSS, K1 AMOUNT
 # (OFF, 5-100 %), K2 LENGTH, K3 RETURN (2 ms .. 200 ms), K4 ON SNARE / SN+GHOST / ANY HIT: a kick that falls with a
 # break slice of that kind has its attack lowered, its tail as it was. Kept with SAVE.
 #   app/build/host/loaf-breaker_host tests/scenarios/xbreed.txt app/build/scenarios
@@ -69,7 +69,7 @@ turn SELECT 6 10
 wait 300
 expect mpage 6
 expect xbamt 0
-shot xbreed_off.png
+shot cross_off.png
 tap PLAY
 wait 3000
 expect xbhits 0
@@ -81,7 +81,7 @@ expect xbhits 5
 turn K4 2 10
 wait 4000
 expect xbhits 16
-shot xbreed.png
+shot cross.png
 tap PLAY
 wait 300
 turn K1 -30 10

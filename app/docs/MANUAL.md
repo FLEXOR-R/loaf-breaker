@@ -90,7 +90,7 @@ steps of the lane shown; ALGORITHM: the lane; SELECT: the tab, BAR, LANE, FULL, 
 ### Moving around
 
 On every page with tabs, **SELECT turns the tabs at the top** (EFFECTS' slots; SONG's TRACKS, PLAY, DROP, BUILD,
-BUILD BRK, DROP BANK; MIX's LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX, XBREED; SYSTEM's parts; ARP's tabs; the KICK menu's sections)
+BUILD BRK, DROP BANK; MIX's LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX, CROSS; SYSTEM's parts; ARP's tabs; the KICK menu's sections)
 and **ALGORITHM those below** (an effect's MAIN, MORE, MOD; the kick's parts). **A page's button pressed again goes
 back to HOME**, the main page (FX, ENV, LFO, GLO, ARP, SEQ); HOME again goes to HOME's next tab, EDIT again to the
 next sound. The tempo is SELECT's on HOME.
@@ -183,7 +183,7 @@ sources, the pattern, the song, the mix, the effects, the system.
 | EDIT | SOUNDS | Three sources, **SEL + EDIT** the next: **KICK** (its menu, by the kick's anatomy: ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE; SELECT its next section; EDIT again the next sound in EXPERT: SNARE, HAT, CLAP, then the KICK), **DRUMS** (SNARE, HAT, CLAP; EDIT again the next; in EXPERT SELECT the drum's sections, as the KICK menu's), **BREAK** (PITCH, GRAIN, SNAP, LEVEL; ALGORITHM the break) |
 | SEQ | PATTERN | The pattern and its break pattern (P1+BP1); on SELECT the tabs BAR, LANE, FULL (the drums), **STEP** (the break step by step) and **GROOVE** (SWING, FOLLOW; also SEL + ARP); ALGORITHM the lane or row |
 | ENV | SONG | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK |
-| LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS, BRK MIX, XBREED |
+| LFO | MIX | LEVELS (BREAK, KICK, PERC, SPEAKER), ROUTING (FX, the drums' route, DUCKS, ROLL), MASTER, DYNAMICS, FILTERS, BRK MIX, CROSS |
 | FX | EFFECTS | The four slots: MAIN, MORE, MOD |
 | GLO | SYSTEM | MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS, RESET (§7) |
 
@@ -403,7 +403,7 @@ asks on the screen: **SEL** yes, **HOME** no; the FM-1 then restarts with it.
 - **EDIT** (SOUNDS): the **KICK menu**, the drums and the break's sound (§8).
 - **SEQ** (PATTERN): the sequencer (§5).
 - **ENV** (SONG): TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK (below).
-- **LFO** (MIX): LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX, XBREED (§9).
+- **LFO** (MIX): LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX, CROSS (§9).
 - **FX** (EFFECTS): the FX chain (§6).
 - **ARP**: the ARP effects and, in EXPERT, the black keys' layouts, the knobs' assignments and MOTION (§5).
 - **GLO** (SYSTEM): MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS, RESET (§7).
@@ -1498,7 +1498,7 @@ ALL; WIPE MEMORY erases them.
 ## 9. The mixer
 
 **LFO** opens the MIXER: three channels side by side, each a fader (BREAK, KICK and PERC with a level meter).
-**SELECT** turns to ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX and XBREED; **LFO again** goes back to HOME. **LFO held + K1–K4**, on any page:
+**SELECT** turns to ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX and CROSS; **LFO again** goes back to HOME. **LFO held + K1–K4**, on any page:
 the break's, the kick's and the drums' level, and (K4) the FX fader, 5 % a detent (on the MIXER's own page: 2 %), the
 page staying where it is (LFO let go after a turn opens nothing): the mix moved without going into the MIXER.
 
@@ -1511,7 +1511,7 @@ page staying where it is (LFO let go after a turn opens nothing): the mix moved 
 | MASTER | COMP (its reduction metered) | RATIO (COMP's) | DUCK | MAX OUT |
 | DYNAMICS | COMP's ATTACK | COMP's RELEASE | DUCK's RELEASE | DUCKS: BREAK, PERC or BOTH |
 | BRK MIX | KICK: the break's kick slices louder or quieter | SNARE: its snare slices | HAT: its hat slices | ACTIVE: when it is heard: OFF (to start), WITH KICK (only while the kicks play: KIL holding them out, every slice at its own level, your mix back with the kicks), NO KICK (the other way round), ALWAYS, ON KICK (only the slices that fall on a step where the pattern plays a kick: a snare on a kick louder, the others as they are; X2 and X4 count) |
-| XBREED | AMOUNT: how much of the kick's attack goes under a snare of the break: OFF (to start), 5-100 % (100 %: the attack gone) | LENGTH: how long the attack stays lowered, 2 ms to 200 ms | RETURN: how long the kick takes to come back, 2 ms to 200 ms (a smooth curve) | ON: SNARE (a snare slice), SN+GHOST (a ghost note too), ANY HIT (any slice the break plays with the kick) |
+| CROSS | AMOUNT: how much of the kick's attack goes under a snare of the break: OFF (to start), 5-100 % (100 %: the attack gone) | LENGTH: how long the attack stays lowered, 2 ms to 200 ms | RETURN: how long the kick takes to come back, 2 ms to 200 ms (a smooth curve) | ON: SNARE (a snare slice), SN+GHOST (a ghost note too), ANY HIT (any slice the break plays with the kick) |
 | FILTERS | BREAK FLT: the kind of HOME's break filter: CLASSIC (as it always was), SMOOTH (a DJ mixer's: flatter, the first part of the turn moves it little), SOFT (a gentle 6 dB), RESO (with a peak) | DRUM FLT: the same four for the drums' filter (SEL + SELECT, HOME's K3) | RESO: a resonance added to both filters, 0 % each kind as it is, up to 100 % a sharp peak (SOFT has none) | KICK SWITCH: what KIL does to the drums' filter when the kicks come back (§4): SMART, FLT OFF, FLT KEEP |
 
 **BRK MIX** mixes the break itself by its drums: each slice goes louder or quieter by its role (the Slice Map, the K S
@@ -1523,7 +1523,7 @@ DUCK; +12 dB, none of it (a snare pushed up stays over the kick while the rest o
 K1-K4 are this page's four from any page. Nothing else of the break changes, and the drums (SN HH CP) are not in it.
 (0.9.123 had it as an effect of the FX chain: a saved one comes here, its slot left EMPTY.)
 
-**XBREED** is crossbreed's trick: when a kick falls with a snare slice of the break, the kick's attack is lowered so the
+**CROSS** is crossbreed's trick: when a kick falls with a snare slice of the break, the kick's attack is lowered so the
 snare takes its place, and its tail comes back whole (the picture: the kick, the part the snare takes in the snare's
 colour, the kick's level as a white line). AMOUNT is how much (100 %: the snare alone at the hit), LENGTH how long, RETURN
 how fast the kick comes back. Only the kicks that land with that kind of slice (within about 12 ms: a NUDGE still

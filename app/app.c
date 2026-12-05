@@ -667,7 +667,7 @@ static void bmx_tag(void)
     }
 }
 /* (5 Dec 2026, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un snare quand
- * c'en est un, pour faire comme du crossbreed et garder bien la tail du kick") MIX › XBREED: a kick that falls with a
+ * c'en est un, pour faire comme du crossbreed et garder bien la tail du kick") MIX › CROSS: a kick that falls with a
  * snare slice of the break has its attack lowered by AMOUNT over LENGTH, back over RETURN, its tail as it was. In
  * ptest's first bytes (the 30 Nov TEST's, unread): [0] XB_TAG, [1] AMOUNT 0..20 (x 5 %, 0 OFF), [2] LENGTH, [3] RETURN
  * (XB_MS's places), [4] ON 0 SNARE, 1 SNARE + GHOST (the PERC role too), 2 ANY HIT (any slice the sequencer begins) */
@@ -3923,7 +3923,7 @@ static float meter(const float *x, uint32_t n, float last)
     return pk > last ? pk : last;
 }
 
-static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks XBREED lowered: the probe xbhits) */
+static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks CROSS lowered: the probe xbhits) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
@@ -4364,7 +4364,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.nat = np;
             pj_on = cpu2_go();
             kick_render(kick, m, ka, nk);
-            {                            /* (5 Dec 2026, FLEXOR: crossbreed) MIX › XBREED: a kick that falls with a snare
+            {                            /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: a kick that falls with a snare
                                           * slice the break begins (within XB_NEAR) has its attack lowered by AMOUNT,
                                           * held LENGTH, back over RETURN (smooth), its tail untouched; OFF: nothing */
 #define XB_NEAR (BRK_SR / 80)            /* (12.5 ms: a NUDGE's kick still the snare's) */
