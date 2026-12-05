@@ -805,6 +805,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   once a block, ~80 ms glide; 1, 1, 1 bit for bit). 0.9.123 had it as an effect of the chain (brk_fx.h `FXT_BMIX` 16,
   kept for this): app.c `bmx_from_fx` at power-on moves a saved one here (when ACTIVE is still OFF), its slot EMPTY.
   Probes mpage bmkick bmsnare bmhat (the gains as heard, x 100); scenario breakmix; engine test test_break_mix.
+  ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
+  steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
+  `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding
+  the kicks: none), `rg_km[2]` (all ones but in ON KICK, brk_init too); a voice begun keeps `kk` (its step's bit,
+  voice_start_in), voice_tick takes the gains only with it. Probe bmact; engine test (no kick step, every step, every
+  other).
 - The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
   vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
   words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,
