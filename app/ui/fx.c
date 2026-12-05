@@ -15,7 +15,7 @@
  * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
 static const char *const BMX_KNOB[4] = {"KICK", "SNARE", "HAT", "ACTIVE"};
-static const char *const BMX_ACT_NAME[4] = {"OFF", "WITH KICK", "NO KICK", "ALWAYS"};
+static const char *const BMX_ACT_NAME[5] = {"OFF", "WITH KICK", "NO KICK", "ALWAYS", "ON KICK"};
 static void bmx_value(int i, char *t)
 {
     t[0] = 0;
@@ -48,7 +48,7 @@ static void bmx_turn(int i, int32_t d)
 {
     char t[16];
     if (i == 3) {
-        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 3);
+        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 4);
         if (bmx_b[3])
             bmx_last = (uint8_t)bmx_b[3];
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
@@ -76,7 +76,7 @@ static void bmx_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
-static float bmx_norm(int i) { return i == 3 ? (float)bmx_act() * (1.0f / 3.0f) : (float)bmx_lv((uint32_t)i & 3u) * 0.01f; }
+static float bmx_norm(int i) { return i == 3 ? (float)bmx_act() * 0.25f : (float)bmx_lv((uint32_t)i & 3u) * 0.01f; }
 static uint32_t fx_nslots(void) { return set.novice ? FX_EASY_SLOTS : BRK_FX_SLOTS; }
 static brk_fxslot_t *fx_sl(uint32_t k)
 {

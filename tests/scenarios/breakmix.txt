@@ -61,6 +61,15 @@ wait 200
 expect bmsnare 229
 key b10 up
 wait 200
+# ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les steps du
+# séquenceur seront plus forts"): the fifth, the slices begun on a kick's step alone
+turn K4 1 10
+wait 200
+expect bmact 4
+shot breakmix_onkick.png
+turn K4 -1 10
+wait 200
+expect bmact 3
 tap PLAY
 wait 300
 # the BMX key (ARP › BLACK K3, the DRUMS row's last): a press OFF, the next back to ALWAYS; held, K1-K4 its four

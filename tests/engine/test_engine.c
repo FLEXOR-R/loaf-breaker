@@ -792,12 +792,14 @@ static void chaos_run(uint32_t packed, int32_t *sls, int32_t *seen)
 /* LOAF BREAKER (5 Dec 2026, FLEXOR: "mixer le break ... le kick, le snare, le hi-hat plus fort ou moins fort"): BREAK
  * MIX, brk_role_gain: 1, 1, 1 the break bit for bit; the snares off: the loop quieter, and a snare slice alone silent
  * once it has glided down, a kick slice untouched */
+static uint32_t mk_on, mk_lo, mk_hi;     /* (ON KICK: the steps given after the reset) */
 static float mix_run(float k, float s, float h, uint32_t only, uint32_t n)
 {
     uint32_t i, sl;
     fresh(2);
     brk_auto_roles(&brk);
     brk_role_gain(k, s, h);
+    brk_role_onkick(mk_on, mk_lo, mk_hi);
     sl = brk_step_len_samples();
     for (i = 0; i < BRK_MAX_STEPS; i++)   /* (only: every step that slice, else the loop as it is) */
         if (only < 64u) {
@@ -839,6 +841,16 @@ static void test_break_mix(void)
               "%.5f), a kick slice untouched (%.5f, %.5f)", d, c, e, f);
         d = mix_run(1.0f, 2.0f, 1.0f, sn, 0u);
         CHECK(d > c * 1.9f && d < c * 2.1f, "BREAK MIX: the snares +6 dB, twice as loud (%.5f, %.5f)", d, c);
+        mk_on = 1u, mk_lo = mk_hi = 0u;   /* (5 Dec 2026: ON KICK, no kick on any step: the snares as they are) */
+        e = mix_run(1.0f, 2.0f, 1.0f, sn, 0u);
+        mk_lo = mk_hi = 0xFFFFFFFFu;   /* (a kick on every step: every snare up) */
+        f = mix_run(1.0f, 2.0f, 1.0f, sn, 0u);
+        mk_lo = mk_hi = 0x55555555u;   /* (a kick on every other step: half of them) */
+        a = mix_run(1.0f, 2.0f, 1.0f, sn, 0u);
+        mk_on = 0u;
+        CHECK(e > c * 0.99f && e < c * 1.01f && f > c * 1.9f && a > e * 1.2f && a < f * 0.9f, "BREAK MIX ON KICK: no kick "
+              "step, the snares as they are (%.5f, %.5f); a kick on each, +6 dB (%.5f); on every other, between (%.5f)",
+              e, c, f, a);
     }
 }
 static void test_chaos(void)

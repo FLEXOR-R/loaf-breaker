@@ -1567,12 +1567,12 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
 static uint8_t bmix_kq;                  /* (the kicks quiet when the chain was last applied: BREAK MIX's ACTIVE) */   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
 static uint32_t bmx_lv(uint32_t j) { return bmx_b[j] ? (bmx_b[j] - 1u) % 101u : 50u; }   /* (BREAK MIX: 0..100) */
-static uint32_t bmx_act(void) { return bmx_b[3] & 3u; }
+static uint32_t bmx_act(void) { return bmx_b[3] <= 4u ? bmx_b[3] : 0u; }   /* (4 ON KICK, 5 Dec 2026) */
 static int bmx_heard(void)               /* (ACTIVE now: ALWAYS, WITH KICK with the kicks, NO KICK without; FLEXOR: "qu'il
                                           * soit actif que quand il y a un kick") */
 {
     uint32_t w = bmx_act();
-    return w == 3u || (w == 1u && !bmix_kq) || (w == 2u && bmix_kq);
+    return w >= 3u || (w == 1u && !bmix_kq) || (w == 2u && bmix_kq);   /* (ON KICK: the engine picks the slices) */
 }
 static float bmx_gain(uint32_t j)        /* (a role's gain as heard now) */
 {
@@ -3916,6 +3916,21 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         uint16_t gev_at[4];              /* (the GAP: where it begins or ends in this block) */
         uint8_t gev_v[4], gap_was = gap_now;
         brk_sends(echo, verb);           /* the slices' throws into the delay and the reverb */
+        {                                /* (5 Dec 2026, FLEXOR: "on kick ... seuls les snares qui se joueront sur des kicks
+                                          * qui sont placés dans les steps du séquenceur seront plus forts"): BREAK MIX's
+                                          * ON KICK, the pattern's kick steps (X2, X4 as they add; KIL holding: none) */
+            uint32_t km[2] = {0u, 0u}, b4, kx = (uint32_t)kick_x2 | kick_ovl;
+            if (bmx_act() == 4u && !(kick_hold && kil_what() != KIL_DRUMS))
+                for (b4 = 0; b4 < 4u; b4++) {
+                    uint32_t w = drum_now[DR_KICK][b4];
+                    if (w && kx & 2u)
+                        w = 0xFFFFu;
+                    else if (w && kx & 1u)
+                        w |= 0x5555u;
+                    km[b4 >> 1] |= w << (b4 & 1u ? 16u : 0u);
+                }
+            brk_role_onkick(bmx_act() == 4u, km[0], km[1]);
+        }
         brk_render(mono, m);
         brk_status(&st);
         {                                /* the MIXER's BREAK fader (eased: no zipper), on the break and its throws */

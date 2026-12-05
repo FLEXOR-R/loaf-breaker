@@ -67,7 +67,7 @@ typedef struct {
     float g_pos[2], g_age;               /* KEEP LENGTH: the two grains' read positions, samples into the cycle */
     float gate_left;                     /* the gate: the break's samples left before it fades (< 0: no gate) */
     /* the slice's own effect (brk_slicefx), set as it starts */
-    uint8_t fxt;
+    uint8_t fxt, kk;                     /* (kk: begun on a step with a kick, BREAK MIX's ON KICK) */
     float lvl, echo, verb;               /* its level; its throws */
     float f1, f2, fa1, fa2, fa3, fk;     /* LO-PASS / HI-PASS: a TPT state-variable filter */
     float fq, fstep, fph, fhold;         /* CRUNCH: levels, the rate's step, phase, held; RING: fstep, fph, fq = mix */
@@ -271,6 +271,8 @@ BRK_COLD float brk_key_decay_ms(uint32_t d)
     return d ? 25.0f * brk_exp2f_c((float)((d > 15u ? 15u : d) - 1u) * 0.45f) : 0.0f;
 }
 /* a voice of the pair pv (pc: the one playing) starts slice s; the other fades out */
+static volatile uint32_t rg_km[2];       /* (BREAK MIX's ON KICK: the steps whose slices take its gains, a bit a step of
+                                          * the pattern's 64; all of them but in ON KICK: brk_role_onkick) */
 static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, int32_t s, int rev, float at, float gain)
 {
     voice_t *o = &pv[*pc], *n;
@@ -300,6 +302,10 @@ static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, int32_t s
     n->g_age = 0.0f;
     n->gate_left = -1.0f;
     voice_fx(n, b, s);
+    {                                    /* (ON KICK: begun on a step with a kick, or not ON KICK) */
+        uint32_t ps = (steps_total - pat_org) & 63u;
+        n->kk = (uint8_t)(rg_km[ps >> 5] >> (ps & 31u) & 1u);
+    }
     n->active = 1;
     if (pv == v)
         last_slice = s;
@@ -1187,6 +1193,11 @@ static inline float grain_at(const brk_break_t *b, float p)   /* (round the brea
 static float rg_t[3] = {1.0f, 1.0f, 1.0f}, rg_s[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX, its gains
                                           * asked and as they glide) */
 static float rg_sl[BRK_MAX_SLICES];      /* (each slice's this block, by its role) */
+void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi)
+{
+    rg_km[0] = on ? lo : 0xFFFFFFFFu;
+    rg_km[1] = on ? hi : 0xFFFFFFFFu;
+}
 void brk_role_gain(float kick, float snare, float hat)
 {
     rg_t[0] = kick;
@@ -1233,7 +1244,8 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
         o->g_age = age;
     }
     if (o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
-        x *= rg_sl[o->slice];            /* (BREAK MIX: 1 bit for bit) */
+        x *= o->kk ? rg_sl[o->slice] : 1.0f;   /* (BREAK MIX: 1 bit for bit; ON KICK: a slice begun on
+                                          * a kick's step alone) */
     x = voice_fx_run(o, x) * o->amp * o->env;   /* the slice's own effect and level, then the voice's fade (0.9.50:
                                           * and a key's DECAY) */
     o->env *= o->env_k;
@@ -1590,6 +1602,7 @@ BRK_COLD static void pattern_defaults(void)
 BRK_COLD void brk_init(void)
 {
     rg_t[0] = rg_t[1] = rg_t[2] = rg_s[0] = rg_s[1] = rg_s[2] = 1.0f;   /* (BREAK MIX: every role as it is) */
+    rg_km[0] = rg_km[1] = 0xFFFFFFFFu;
     pattern_defaults();
     v[0].active = v[1].active = lv[0].active = lv[1].active = 0u;
     v[0].loop = v[1].loop = lv[0].loop = lv[1].loop = 0u;
