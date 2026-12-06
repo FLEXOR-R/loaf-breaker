@@ -855,6 +855,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   takes it, a snare's first), RAISED (the dB share above); set2.ptest[5] app.c `DS_TAG` 0xD0 | it, `dspare`, `DSP_NAME`,
   brk_duck_part(p, mode) (dsp brk.c `ds_mode`; RAISED with `kk`, the others not); RESET MIX OFF. Probe dspare; scenario
   duckpick; engine test (OFF, SNARE at 0 dB whole, SN+HAT a kick slice none).
+  ACTIVE's sixth, ON 5+13 (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et 13 pour avoir cet
+  effet snare sur la moitié de la mesure"): bmx_b[3] 5 (an older firmware reads OFF), brk_role_onkick(2, ..): dsp brk.c
+  `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
+  `rg_slx` / `rg_prx` the gains of a voice begun elsewhere (every role's but the snare's); engine test bb_run; scenario
+  breakmix (breakmix_on513.png).
   ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
   steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
   `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding

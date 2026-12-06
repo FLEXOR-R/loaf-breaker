@@ -174,7 +174,8 @@ void brk_rewind(void);
 void brk_tempo(float bpm);               /* 40..300 */
 void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi);   /* (5 Dec 2026, FLEXOR: BREAK MIX's ACTIVE ON KICK:
                                           * the gains on the slices begun on a step with a kick only; lo / hi the
-                                          * pattern's 64 steps, a bit a step) */
+                                          * pattern's 64 steps, a bit a step; 6 Dec 2026, on 2: ON 5+13, the snares'
+                                          * gain on the break's steps 5 and 13 of each bar alone) */
 void brk_role_gain(float kick, float snare, float hat);   /* LOAF BREAKER (5 Dec 2026, FLEXOR: "mixer le break ... le
                                           * kick, le snare, le hi-hat plus fort ou moins fort"): each slice's level by its
                                           * role (the Slice Map: a snare's first, then a kick's, then a hat's; the others

@@ -848,6 +848,26 @@ static float mix_run(float k, float s, float h, uint32_t only, uint32_t n)
     render(buf, n ? n : sl * 32u, 0, 0, 0);
     return rms_of(buf, n ? n : sl * 32u);
 }
+static void bb_run(float k, float sn, uint32_t only, float *on, float *off)   /* (6 Dec 2026: ON 5+13) the energy
+                                          * of the steps 5 and 13 and of the others, a slice on every step */
+{
+    uint32_t i, j, sl, nb[2] = {0u, 0u};
+    float e[2] = {0.0f, 0.0f};
+    mix_run(k, sn, 1.0f, only, 64u);     /* (the same start, glided) */
+    sl = brk_step_len_samples();
+    for (i = 0; i < sl * 64u / 64u; i++) {
+        brk_status_t st;
+        uint32_t w;
+        brk_render(buf, 64u);
+        brk_status(&st);
+        w = ((uint32_t)st.step & 15u) == 4u || ((uint32_t)st.step & 15u) == 12u;
+        for (j = 0; j < 64u; j++)
+            e[w] += buf[j] * buf[j];
+        nb[w] += 64u;
+    }
+    *on = sqrtf(e[1] / (float)(nb[1] ? nb[1] : 1u));
+    *off = sqrtf(e[0] / (float)(nb[0] ? nb[0] : 1u));
+}
 static void test_break_mix(void)
 {
     uint32_t i, sn = 99u, kk = 99u;
@@ -884,6 +904,23 @@ static void test_break_mix(void)
         CHECK(e > c * 0.99f && e < c * 1.01f && f > c * 1.9f && a > e * 1.2f && a < f * 0.9f, "BREAK MIX ON KICK: no kick "
               "step, the snares as they are (%.5f, %.5f); a kick on each, +6 dB (%.5f); on every other, between (%.5f)",
               e, c, f, a);
+        {                                /* (6 Dec 2026, FLEXOR: "les active snare ... juste effectifs sur le step 5 et
+                                          * 13"): ON 5+13, the snares up there alone, a kick up everywhere */
+            float s1, s0, n1, n0, k1, k0;
+            bb_run(1.0f, 1.0f, sn, &n1, &n0);
+            mk_on = 2u;
+            bb_run(1.0f, 2.0f, sn, &s1, &s0);
+            bb_run(2.0f, 1.0f, kk, &k1, &k0);
+            mk_on = 0u;
+            CHECK(s1 > n1 * 1.6f && s0 < n0 * 1.1f && k1 > k0 * 0.5f && k0 > 0.0f, "BREAK MIX ON 5+13: the snares +6 dB on "
+                  "steps 5 and 13 (%.5f, %.5f before), not elsewhere (%.5f, %.5f)", s1, n1, s0, n0);
+            bb_run(1.0f, 1.0f, kk, &n1, &n0);
+            mk_on = 2u;
+            bb_run(2.0f, 1.0f, kk, &k1, &k0);
+            mk_on = 0u;
+            CHECK(k1 > n1 * 1.6f && k0 > n0 * 1.6f, "BREAK MIX ON 5+13: a kick +6 dB on every step (%.5f, %.5f; before "
+                  "%.5f, %.5f)", k1, k0, n1, n0);
+        }
     }
 }
 static float duck_run(float snare, uint32_t only, uint32_t mode, float *peak, float *diff, float *pk)   /* (5 Dec 2026) */

@@ -12,3 +12,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - R8 · R16 · R32: K2 START, each key its own: NOW (the roll at once, from where the break is), NEXT GRID (the next
   step, as before: the start), NEXT 1/8, NEXT BEAT. The break filter left the rolls' K2 (HOME's K2 still has it).
 - No more micro-cuts after a reversed hit: a slice played backwards (CHAOS above 50, BRK SEQ's REV effect, a pitched-up hit) now runs on backwards until the next hit, as a forward one runs on; it stopped at its slice's start and left a silence when BRK SEQ held the step.
+- MIX › BRK MIX K4 ACTIVE has a sixth choice, ON 5+13: the SNARE fader acts only on the snares of the break's steps 5
+  and 13 of each bar (its backbeat; with BREAK TIME HALF, the middle of the bar); KICK and HAT act everywhere.

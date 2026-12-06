@@ -282,6 +282,10 @@ BRK_COLD float brk_key_decay_ms(uint32_t d)
 /* a voice of the pair pv (pc: the one playing) starts slice s; the other fades out */
 static volatile uint32_t rg_km[2];       /* (BREAK MIX's ON KICK: the steps whose slices take its gains, a bit a step of
                                           * the pattern's 64; all of them but in ON KICK: brk_role_onkick) */
+static volatile uint8_t rg_bb;           /* (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et
+                                          * 13": ON 5+13, the snares' gain on the slices begun on the break's own steps
+                                          * 5 and 13 of a bar alone (BRK SEQ's steps: its 16ths at HALF), the kick's and
+                                          * the hat's on every one) */
 BRK_COLD static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, int32_t s, int rev, float at, float gain)
 {
     voice_t *o = &pv[*pc], *n;
@@ -317,6 +321,10 @@ BRK_COLD static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, 
     {                                    /* (ON KICK: begun on a step with a kick, or not ON KICK) */
         uint32_t ps = (steps_total - pat_org) & 63u;
         n->kk = (uint8_t)(rg_km[ps >> 5] >> (ps & 31u) & 1u);
+        if (rg_bb) {                     /* (ON 5+13: the break's 16th in its bar) */
+            ps = (uint32_t)(steps_total - pat_org) >> (p_bslow ? 1 : 0) & 15u;
+            n->kk = (uint8_t)(ps == 4u || ps == 12u);
+        }
     }
     n->active = 1;
     if (pv == v) {
@@ -1221,6 +1229,8 @@ static inline float grain_at(const brk_break_t *b, float p)   /* (round the brea
 static float rg_t[3] = {1.0f, 1.0f, 1.0f}, rg_s[3] = {1.0f, 1.0f, 1.0f};   /* (5 Dec 2026: BREAK MIX, its gains
                                           * asked and as they glide) */
 static float rg_sl[BRK_MAX_SLICES];      /* (each slice's this block, by its role) */
+static float rg_slx[BRK_MAX_SLICES], rg_prx[BRK_MAX_SLICES];   /* (a voice begun off ON KICK's or ON 5+13's steps:
+                                          * 1, or ON 5+13 every role's but the snare's) */
 static float rg_pr[BRK_MAX_SLICES];      /* (5 Dec 2026, FLEXOR: the DUCK spares a role BREAK MIX raises: each slice's
                                           * share kept out of it, its role's dB / 12, 0 .. 1: +6 dB half, +12 none) */
 static float *duck_part;                 /* (the render's: the slices' sum times their share, or 0: none asked) */
@@ -1233,8 +1243,9 @@ void brk_duck_part(float *p, uint32_t mode)
 }
 void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi)
 {
-    rg_km[0] = on ? lo : 0xFFFFFFFFu;
-    rg_km[1] = on ? hi : 0xFFFFFFFFu;
+    rg_km[0] = on == 1u ? lo : 0xFFFFFFFFu;
+    rg_km[1] = on == 1u ? hi : 0xFFFFFFFFu;
+    rg_bb = (uint8_t)(on == 2u);
 }
 void brk_role_gain(float kick, float snare, float hat)
 {
@@ -1259,6 +1270,8 @@ static void role_gains(const brk_break_t *b)   /* (once a block) */
             uint32_t sn = r >> BRK_ROLE_SNARE & 1u, ht = !sn && !(r >> BRK_ROLE_KICK & 1u) && (r >> BRK_ROLE_HAT & 1u);
             rg_pr[j] = ((ds_mode & 1u) && sn) || ((ds_mode & 2u) && ht) ? 1.0f : 0.0f;
         }
+        rg_slx[j] = rg_bb && !(r >> BRK_ROLE_SNARE & 1u) ? rg_sl[j] : 1.0f;
+        rg_prx[j] = ds_mode < 4u || (rg_bb && !(r >> BRK_ROLE_SNARE & 1u)) ? rg_pr[j] : 0.0f;
     }
 }
 static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, float *acc, float *ea, float *va,
@@ -1289,14 +1302,14 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
         o->g_age = age;
     }
     if (o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
-        x *= o->kk ? rg_sl[o->slice] : 1.0f;   /* (BREAK MIX: 1 bit for bit; ON KICK: a slice begun on
+        x *= o->kk ? rg_sl[o->slice] : rg_slx[o->slice];   /* (BREAK MIX: 1 bit for bit; ON KICK: a slice begun on
                                           * a kick's step alone) */
     x = voice_fx_run(o, x) * o->amp * o->env;   /* the slice's own effect and level, then the voice's fade (0.9.50:
                                           * and a key's DECAY) */
     o->env *= o->env_k;
     *acc += x;
-    if (ds_mode && (o->kk || ds_mode < 4u) && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
-        *pa += x * rg_pr[o->slice];      /* (its share spared by the DUCK) */
+    if (ds_mode && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
+        *pa += x * (o->kk ? rg_pr[o->slice] : rg_prx[o->slice]);      /* (its share spared by the DUCK) */
     *ea += x * o->echo;
     *va += x * o->verb;
     o->pos += inc * o->dir;
@@ -1666,6 +1679,7 @@ BRK_COLD void brk_init(void)
 {
     rg_t[0] = rg_t[1] = rg_t[2] = rg_s[0] = rg_s[1] = rg_s[2] = 1.0f;   /* (BREAK MIX: every role as it is) */
     rg_km[0] = rg_km[1] = 0xFFFFFFFFu;
+    rg_bb = 0u;
     pattern_defaults();
     v[0].active = v[1].active = lv[0].active = lv[1].active = 0u;
     v[0].loop = v[1].loop = lv[0].loop = lv[1].loop = 0u;

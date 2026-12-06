@@ -67,7 +67,15 @@ turn K4 1 10
 wait 200
 expect bmact 4
 shot breakmix_onkick.png
-turn K4 -1 10
+# ON 5+13 (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et 13"): the sixth, the last
+turn K4 1 10
+wait 200
+expect bmact 5
+shot breakmix_on513.png
+turn K4 1 10
+wait 200
+expect bmact 5
+turn K4 -2 10
 wait 200
 expect bmact 3
 tap PLAY

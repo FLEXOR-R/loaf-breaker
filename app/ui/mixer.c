@@ -152,10 +152,10 @@ static void mix_picture(int32_t top)
             if (!v)
                 cv_text(x + 1, MX_Y + MX_H - 10, &FONT_XS, "OFF", C_GRAY);
         }
-        for (j = 0; j < 5u; j++) {       /* (ON KICK the fifth, 5 Dec 2026) */
+        for (j = 0; j < 6u; j++) {       /* (ON KICK the fifth, 5 Dec 2026; ON 5+13 the sixth, 6 Dec 2026) */
             int sel = bmx_act() == j;
-            cv_rect(186, 14 + (int32_t)j * 17, 50, 15, sel ? C_BLOCK_HI : C_BLOCK);
-            cv_text(189, 17 + (int32_t)j * 17, text_w(&FONT_XS, BMX_ACT_NAME[j]) <= 44 ? &FONT_XS : &FONT_T,
+            cv_rect(186, 14 + (int32_t)j * 14, 50, 13, sel ? C_BLOCK_HI : C_BLOCK);
+            cv_text(189, 16 + (int32_t)j * 14, text_w(&FONT_XS, BMX_ACT_NAME[j]) <= 44 ? &FONT_XS : &FONT_T,
                     BMX_ACT_NAME[j], sel ? C_BLACK : C_GRAY);
         }
         return;

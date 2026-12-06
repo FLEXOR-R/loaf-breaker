@@ -1605,7 +1605,8 @@ static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..
 static volatile uint8_t kick_hold;       /* LOAF BREAKER: KIL (the tenth black key) held: the sequencer's kicks quiet */
 static uint8_t bmix_kq;                  /* (the kicks quiet when the chain was last applied: BREAK MIX's ACTIVE) */   /* (5 Dec 2026: BREAK MIX's gains as sent: the probes) */
 static uint32_t bmx_lv(uint32_t j) { return bmx_b[j] ? (bmx_b[j] - 1u) % 101u : 50u; }   /* (BREAK MIX: 0..100) */
-static uint32_t bmx_act(void) { return bmx_b[3] <= 4u ? bmx_b[3] : 0u; }   /* (4 ON KICK, 5 Dec 2026) */
+static uint32_t bmx_act(void) { return bmx_b[3] <= 5u ? bmx_b[3] : 0u; }   /* (4 ON KICK, 5 Dec 2026; 5 ON 5+13, 6 Dec
+                                          * 2026: an older firmware reads it OFF) */
 static int bmx_heard(void)               /* (ACTIVE now: ALWAYS, WITH KICK with the kicks, NO KICK without; FLEXOR: "qu'il
                                           * soit actif que quand il y a un kick") */
 {
@@ -4005,7 +4006,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         w |= 0x5555u;
                     km[b4 >> 1] |= w << (b4 & 1u ? 16u : 0u);
                 }
-            brk_role_onkick(bmx_act() == 4u, km[0], km[1]);
+            brk_role_onkick(bmx_act() == 4u ? 1u : bmx_act() == 5u ? 2u : 0u, km[0], km[1]);
         }
         brk_duck_part(set.duck && set.duck_what != 2u ? duck_pt : 0, dspare());   /* (5 Dec 2026: what the DUCK
                                           * spares, D SPARE) */

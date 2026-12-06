@@ -15,7 +15,7 @@
  * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
 static const char *const BMX_KNOB[4] = {"KICK", "SNARE", "HAT", "ACTIVE"};
-static const char *const BMX_ACT_NAME[5] = {"OFF", "WITH KICK", "NO KICK", "ALWAYS", "ON KICK"};
+static const char *const BMX_ACT_NAME[6] = {"OFF", "WITH KICK", "NO KICK", "ALWAYS", "ON KICK", "ON 5+13"};
 static void bmx_value(int i, char *t)
 {
     t[0] = 0;
@@ -48,7 +48,7 @@ static void bmx_turn(int i, int32_t d)
 {
     char t[16];
     if (i == 3) {
-        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 4);
+        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 5);
         if (bmx_b[3])
             bmx_last = (uint8_t)bmx_b[3];
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
