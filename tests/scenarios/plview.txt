@@ -1,0 +1,66 @@
+# LOAF BREAKER (6 Dec 2026, FLEXOR: "Mets la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"): DISPLAY's ALGORITHM, BRK SEQ
+# 32 STEPS (two bars side by side, the start) or 16 STEPS (one bar across the screen, MIX after each bar's rows).
+#   app/build/host/loaf-breaker_host tests/scenarios/plview.txt app/build/scenarios
+wait 4200
+expect plv16 0
+tap GLO
+wait 200
+turn SELECT 2 10
+wait 300
+expect page 11
+turn ALGO 1 10
+wait 300
+expect plv16 1
+shot plview_display.png
+tap HOME
+wait 300
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect chpg 3
+expect plrow 0
+shot plview_16.png
+# 16: the kick, snare, hat, loop and FX rows of bar 1, then MIX
+turn ALGO 5 10
+wait 200
+expect plrow 20
+turn ALGO -5 10
+wait 200
+expect plrow 0
+# back to 32: the left bar's five rows, then the right bar's
+tap GLO
+wait 200
+turn SELECT 2 10
+wait 300
+expect page 11
+turn ALGO -1 10
+wait 300
+expect plv16 0
+tap HOME
+wait 300
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect chpg 3
+turn ALGO 5 10
+wait 200
+expect plrow 1
+shot plview_32.png

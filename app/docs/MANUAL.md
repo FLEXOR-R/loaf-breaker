@@ -306,7 +306,9 @@ its bar's half and its white keys 1 to n set them. The page shows **two bars sid
 (bars 1 and 2, then 3 and 4 for a 64-step lane; BAR n/N at the top right, the bar you edit), the two halves apart, the
 bar you edit **framed** over the five lanes and the row you are on **underlined** (its letter filled with its colour);
 the steps on in the lane's colour, the step playing white, a lane shorter than the bar shown dim, the FX steps with a
-letter (R a roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive).
+letter (R a roll, < reverse, + - octaves, C cut, _ rest, S stop, ^ U V rise, rush, dive). SYSTEM › DISPLAY's
+ALGORITHM sets the view: **32 STEPS** (two bars, as above, the start) or **16 STEPS** (one bar across the screen, the row
+you are on framed, MIX after each bar's rows).
 
 **ALGORITHM** picks the row: K, S, H, L, FX of the left bar, then of the right bar (the frame moves over), then **MIX**,
 then bars 3 and 4 the same (a new window) for a 64-step lane. **SELECT** jumps straight to the next or previous bar and keeps the row you are on (K bar 1 › K bar 2 › K bar 3 › K bar 4, round within that lane's own bars), so a 64-step lane is a few detents away; the tempo is then **SEL + SELECT**, as on every page. **SEL + ALGORITHM**
@@ -963,6 +965,7 @@ over USB as over the TRS jack; more than 5 is drawn brighter.
 - **K4 BREAK TIME**: NORMAL, or HALF: the break at half the tempo, at its own speed, its steps every other 16th, while
   the kick, the drums and the clock stay at the tempo: a 115 break under a 230 kick (also REC + SELECT on any page, and the BTM black key: a press NORMAL or back,
   held K1 the three). BRK SEQ follows the break: its steps are the break's 16ths, its rolls and STOP too.
+- **ALGORITHM**: BRK SEQ's view, 32 STEPS (two bars side by side, the start) or 16 STEPS (one bar across the screen).
   Or **HALF FAST**, the last: the break at half the tempo as HALF, but BRK SEQ (its rolls, its STOP and a SEQ step's
   ROLL too) at the tempo's 16ths, as it was before 0.9.110: twice as fast, one of its steps in two heard.
   Coming down from HALF FAST, HALF holds while you keep turning: juggle HALF and HALF FAST left-right without falling

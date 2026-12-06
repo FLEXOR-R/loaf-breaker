@@ -860,6 +860,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
   `rg_slx` / `rg_prx` the gains of a voice begun elsewhere (every role's but the snare's); engine test bb_run; scenario
   breakmix (breakmix_on513.png).
+  The page laid out (6 Dec 2026, FLEXOR: "le texte sort des cases ... que tout soit parfaitement cadré ... la ligne en
+  bas qui montre les touches noires pour l'enlever"): common.c `BMX_PAGE`, mixer.c draw_mixer 118 rows (88..205) there,
+  main.c draw_foot its cards alone from 206 (as SEQ); ACTIVE's six boxes 55 x 16, 17 apart from y 15, their names
+  centred (FONT_T only past 51 px); the faders 100 rows from 15. Scenario breakmix.
   ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
   steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
   `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding
@@ -883,6 +887,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
   set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
   scenario xbreed.
+- BRK SEQ's view 16 / 32 (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"; the 16 he had taken out
+  the day before back as an option): DISPLAY's ALGORITHM (K1 VIEW's twin until then; main.c glo_algo), set2.ptest[6]
+  app.c `PLV_TAG` 0xE0 | 1 16 (`pl_v16`; untagged 32, the start; RESET SCREEN 32); global.c poly_strip's one bar of 16
+  across the screen (the row framed white, as before 5 Dec 2026), poly_row_turn MIX after each bar; draw_hset's line
+  ALGORITHM: BRK SEQ n STEPS (SELECT: SYSTEM'S PARTS out for it). Probe plv16; scenario plview.
 - BEGINNER reworked, the TUTORIAL shorter, BRK SEQ's grid in 32 (5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute
   break seq en mode presets ... plus d'options game changer au kick ... prends le temps de tester plus souvent le mode
   débutant"; then "enlève chaos en mode débutant", "mettre quand même sur le kick les EQ", "le graphique des eq pour la

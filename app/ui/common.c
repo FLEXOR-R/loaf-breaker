@@ -550,6 +550,9 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
                                          * FLEXOR: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
                                          * keys and every function at once) */
 #define TALL_PAGE (PL_PAGE || BK_PAGE)
+#define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026, FLEXOR: MIX › BRK MIX "parfaitement cadré ...
+                                          * la ligne en bas qui montre les touches noires pour l'enlever": its picture
+                                          * 88..205, the cards alone from 206) */
 /* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
  * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
  * BAR, LANE and FULL, BRK SEQ's K S H alike */

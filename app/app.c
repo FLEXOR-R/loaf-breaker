@@ -696,6 +696,10 @@ static uint32_t xb_on(void) { return set2.ptest[0] == XB_TAG && set2.ptest[4] < 
                                           * what the DUCK leaves out of the break: set2.ptest[5] DS_TAG | it; untagged OFF */
 #define DS_N 5u
 static const char *const DSP_NAME[DS_N] = {"OFF", "SNARE", "HAT", "SN+HAT", "RAISED"};
+#define PLV_TAG 0xE0u                    /* (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"): set2.ptest[6]
+                                          * PLV_TAG | 1 BRK SEQ's grid one bar of 16 across the screen; else (untagged) two
+                                          * bars side by side, 32 */
+static int pl_v16(void) { return set2.ptest[6] == (PLV_TAG | 1u); }
 static uint32_t dspare(void) { return (set2.ptest[5] & 0xF0u) == DS_TAG && (set2.ptest[5] & 15u) < DS_N ? set2.ptest[5] & 15u : 0u; }
 static void set2_defaults(void)
 {

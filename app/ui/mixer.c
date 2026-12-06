@@ -111,7 +111,7 @@ static void mix_picture(int32_t top)
     for (c = 0; c < 4u; c++) {
         int32_t x = (int32_t)c * 60;
         if (c)
-            cv_rect(x, 4, 1, 96, C_LINE);
+            cv_rect(x, 4, 1, ui.mpage == 5u ? 114 : 96, C_LINE);
         if (NAME[ui.mpage % 7u][c][0])
             cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 7u][c], C_GRAY);
     }
@@ -143,20 +143,25 @@ static void mix_picture(int32_t top)
     if (ui.mpage == 5u) {                /* BRK MIX (5 Dec 2026): each role's level from 0 dB (the middle), in its drum's
                                           * colour while heard; ACTIVE's four, the one taken lit */
         uint32_t j, on = (uint32_t)bmx_heard();
+        const int32_t FY = 15, FH = 100; /* (6 Dec 2026: the picture 118 rows, no black keys' row: BMX_PAGE) */
         for (c = 0; c < 3u; c++) {
-            int32_t x = (int32_t)c * 60 + 20, m = MX_Y + MX_H / 2, v = (int32_t)bmx_lv(c);
-            int32_t y = MX_Y + MX_H - v * MX_H / 100;
-            cv_rect(x, MX_Y, 20, MX_H, C_BLOCK);
+            int32_t x = (int32_t)c * 60 + 20, m = FY + FH / 2, v = (int32_t)bmx_lv(c);
+            int32_t y = FY + FH - v * FH / 100;
+            cv_rect(x, FY, 20, FH, C_BLOCK);
             cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
             cv_rect(x - 2, m, 24, 1, C_WHITE);
             if (!v)
-                cv_text(x + 1, MX_Y + MX_H - 10, &FONT_XS, "OFF", C_GRAY);
+                cv_text(x + (20 - text_w(&FONT_XS, "OFF")) / 2, FY + FH - 11, &FONT_XS, "OFF", C_GRAY);
         }
-        for (j = 0; j < 6u; j++) {       /* (ON KICK the fifth, 5 Dec 2026; ON 5+13 the sixth, 6 Dec 2026) */
+        for (j = 0; j < 6u; j++) {       /* (ON KICK the fifth, 5 Dec 2026; ON 5+13 the sixth, 6 Dec 2026; each its box,
+                                          * 6 Dec 2026, FLEXOR: "que tout soit parfaitement cadré": 52 x 16, the name
+                                          * centred in it, the six down to the cards) */
             int sel = bmx_act() == j;
-            cv_rect(186, 14 + (int32_t)j * 14, 50, 13, sel ? C_BLOCK_HI : C_BLOCK);
-            cv_text(189, 16 + (int32_t)j * 14, text_w(&FONT_XS, BMX_ACT_NAME[j]) <= 44 ? &FONT_XS : &FONT_T,
-                    BMX_ACT_NAME[j], sel ? C_BLACK : C_GRAY);
+            int32_t by = 15 + (int32_t)j * 17, w = text_w(&FONT_XS, BMX_ACT_NAME[j]);
+            const felucca_font_t *f = w <= 51 ? &FONT_XS : &FONT_T;
+            w = text_w(f, BMX_ACT_NAME[j]);
+            cv_rect(183, by, 55, 16, sel ? C_BLOCK_HI : C_BLOCK);
+            cv_text(183 + (55 - w) / 2, by + (f == &FONT_XS ? 1 : -1), f, BMX_ACT_NAME[j], sel ? C_BLACK : C_GRAY);
         }
         return;
     }
@@ -249,12 +254,12 @@ static void mix_picture(int32_t top)
 }
 static void draw_mixer(void)
 {
-    cv_begin(240, 52, C_BLACK);
-    mix_picture(0);
-    cv_oy = 0;
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);
-    mix_picture(52);
-    cv_oy = 0;
-    cv_blit(0, 140);
+    int32_t top, h = BMX_PAGE ? 118 : 104;   /* (BRK MIX: down to 205, its cards from 206) */
+    for (top = 0; top < h; top += 52) {
+        uint32_t n = top + 52 > h ? (uint32_t)(h - top) : 52u;
+        cv_begin(240, n, C_BLACK);
+        mix_picture(top);
+        cv_oy = 0;
+        cv_blit(0, 88u + (uint32_t)top);
+    }
 }

@@ -1312,8 +1312,8 @@ static void poly_row_turn(int32_t d)     /* ALGORITHM: the row, bar by bar, MIX 
                 ob[n] = (uint8_t)b;
                 o[n++] = (uint8_t)(l * 4u + b);
             }
-        if (b % 2u == 1u || b == nb - 1u) {
-            ob[n] = (uint8_t)(b & ~1u);
+        if (pl_v16() || b % 2u == 1u || b == nb - 1u) {   /* (the 16 view: MIX after each bar) */
+            ob[n] = (uint8_t)(pl_v16() ? b : b & ~1u);
             o[n++] = PL_MIX;
         }
     }
@@ -1485,7 +1485,36 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv_text(xx, 65, &FONT_XS, nx, C_AMB);
         }
     }
-    {                                    /* (5 Dec 2026, FLEXOR: "la même vision ... 32 pas ... les deux parties de 16 pas
+    if (pl_v16()) {                      /* (6 Dec 2026, FLEXOR: SYSTEM › DISPLAY's BRK SEQ 16: one bar across the screen,
+                                          * as before 5 Dec 2026; the row framed white, its letter filled) */
+        for (l = 0; l < 5u; l++) {
+            uint32_t b = pl_dbar % pl_bars(l);
+            int own = b == pl_dbar, now = pl_step_now(st, l);
+            int sel = r == l * 4u + b;
+            y = y0 + (int32_t)l * h;
+            if (sel) {
+                cv_rect(0, y - 1, 240, h + 1, C_WHITE);
+                cv_rect(1, y, 238, h - 1, C_LINE);
+                cv_rect(1, y, 15, h - 1, LC[l]);
+                cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], C_BLACK);
+            } else
+                cv_text(1 + (15 - text_w(&FONT_XS, LT[l])) / 2, y + (h - 7) / 2, &FONT_XS, LT[l], own ? LC[l] : C_DIM);
+            for (s = 0; s < 16u && s < pl_n(l); s++) {
+                uint32_t q = b * 16u + s, n = pl_n(l);
+                int32_t xx = 18 + (int32_t)s * 13 + (int32_t)(s / 4u), ww = 12;   /* (16 steps: the beats apart) */
+                int on = pl_get(l, q);
+                uint16_t c = now == (int32_t)q ? C_WHITE : on ? (own ? LC[l] : C_GRAY) : sel ? RGB(78, 78, 88) : C_BLOCK;
+                if (n < 16u) {           /* (fewer: the steps stretched to the screen's width) */
+                    xx = 18 + (int32_t)(s * 222u / n);
+                    ww = 18 + (int32_t)((s + 1u) * 222u / n) - xx - 1;
+                }
+                cv_rect(xx, y + 1, ww, h - 2, c);
+                if (l == PL_FXL && on)
+                    cv_text(xx + (ww - text_w(&FONT_XS, pl_fx_mark(x->fx[q]))) / 2, y + (h - 7) / 2, &FONT_XS,
+                            pl_fx_mark(x->fx[q]), C_BLACK);
+            }
+        }
+    } else {                             /* (5 Dec 2026, FLEXOR: "la même vision ... 32 pas ... les deux parties de 16 pas
                                           * séparées ... un encadrement ... sur les 16 pas des 4 rangées ... la ligne sur
                                           * laquelle je suis soulignée"): two bars side by side, the window of the bar the
                                           * row is in (bars 1-2, then 3-4), the bar edited framed over every lane, the
@@ -1985,7 +2014,9 @@ static void draw_hset(void)
         text_cat(sv, SS_NAME[strip_style()]);
         cv_text(6, 14, &FONT_XS, sv, C_HI);
     }
-    cv_text(6, 26, &FONT_XS, t, C_DIM);
-    cv_text(6, 38, &FONT_XS, "SELECT: SYSTEM'S PARTS", C_DIM);
+    cv_text(6, 26, &FONT_XS, pl_v16() ? "ALGORITHM: BRK SEQ 16 STEPS" : "ALGORITHM: BRK SEQ 32 STEPS", C_HI);   /* (6 Dec
+                                          * 2026, FLEXOR: the BRK SEQ view, 16 or 32; SELECT: SYSTEM'S PARTS left out for
+                                          * it, the tabs say it) */
+    cv_text(6, 38, &FONT_XS, t, C_DIM);
     cv_blit(0, 140);
 }

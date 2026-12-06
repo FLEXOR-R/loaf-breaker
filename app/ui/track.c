@@ -300,6 +300,7 @@ static void reset_do(uint32_t w)
                                           * start (GLO MORE, EFFECTS, FX SET) */
         set.skin = SKIN_NEW | SKIN_DEFAULT;   /* (LOAF BREAKER, 0.240: RED) */
         set.sfx_on = 0u;
+        set2.ptest[6] = 0u;              /* (6 Dec 2026: BRK SEQ's view 32) */
         set.scrfx = set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;
         set.wzoom = 3u;
         set.ezoom = 0u;                  /* (LOAF BREAKER: EDIT ZOOM AUTO) */
