@@ -629,7 +629,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 
 | Pad | Does | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
-| R8 · R16 · R32 | Roll on the grid: pressed in the first half of a step, from that step at once; later, from the next. A quick tap still plays its roll (a step's worth, at least one repeat) | RATE (3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, then the triplets) | BRK FLT (HOME's break filter: roll and filter at once; what the roll takes, BREAK, KICK or BOTH, is MIX › ROUTING K4 ROLL) | DRUM FLT (HOME's drums' filter) | DECAY: DOWN (each repeat quieter) or UP (a swell up to full) |
+| R8 · R16 · R32 | Roll on the grid: from the next step (START NEXT GRID). A quick tap still plays its roll (a step's worth, at least one repeat). What the roll takes, BREAK, KICK or BOTH, is MIX › ROUTING K4 ROLL | RATE (3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, then the triplets) | START, each key its own: NOW (at once, from where the break is), NEXT GRID (the next 16th: the start), NEXT 1/8 (the break's next 8th), NEXT BEAT (its next beat) | DRUM FLT (HOME's drums' filter) | DECAY: DOWN (each repeat quieter) or UP (a swell up to full) |
 | REV | Reverse | Speed | | | LATCH: ON, a press turns it on and the next off |
 | FRZ | FREEZE: the slice playing loops while held | LENGTH: the slice, 1/2, 1/4, 1/8 | PITCH (±12 semitones) | | LATCH: ON, a press turns it on and the next off |
 | HLF | Half speed | Speed | MASTER TEMPO: the pitch kept (ON) or dropped | | LATCH: ON, a press turns it on and the next off |
@@ -974,7 +974,7 @@ LORDS (32 px, the face in 15 tones) falling, bouncing once on the bottom, then t
 roll key held (R8, R16, R32) shows. **ROLL** its grey picture, the caught slice again and again (as it always was);
 **COLOR** the same picture in the colours of WAVE TYPE (SYSTEM › DISPLAY), the hit playing marked under it; **WAVE** no
 picture at all: the page stays as it was, the break's waveform and slices, and the knobs are still the roll's (RATE,
-BRK FLT, DRUM FLT, DECAY). (The drums' filter's kind and KICK SWITCH were this page's K3 and K4 until 0.9.96: they are on
+START, DRUM FLT, DECAY). (The drums' filter's kind and KICK SWITCH were this page's K3 and K4 until 0.9.96: they are on
 MIX › FILTERS now, §9.)
 
 **SCREEN SET**: the screen effects' settings: K1 **AMOUNT** (for LOAF LORD, the steady rain), K2 **ON A KICK** (a loaf
@@ -1377,7 +1377,7 @@ bottom. RESET KNOB puts back the kick playing's.
 
 **SEL held a moment, or locked, shows the SEL + K1–K4 functions at the foot of the screen** (their names in amber,
 their values), back to the page's knobs when SEL goes up or is freed. While a black key is held with SEL (held or
-locked), its own knobs win: the foot shows that effect's settings and K1–K4 tune them (a roll's RATE, BRK FLT…; KIL's
+locked), its own knobs win: the foot shows that effect's settings and K1–K4 tune them (a roll's RATE, START…; KIL's
 and X2's LATCH); SEL + K1–K4 again once the key is let go. **SEL ×2 (two quick clicks) locks it down**: SEL blinks and
 counts as held, so every SEL combination works with one hand (SEL + a knob, SELECT, PRESETS, ALGORITHM, ENV…); **SEL
 pressed again frees it**.

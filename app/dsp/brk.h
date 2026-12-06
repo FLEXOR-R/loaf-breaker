@@ -69,7 +69,8 @@ typedef struct {
     uint8_t gate_div;                    /* 0..BRK_GATE_DIVS-1 */
     uint8_t roll_level;                  /* the roll's repeats, % of full: 5..100, ghost notes low (0, in older saves:
                                           * 100) */
-    uint8_t rsv[2];
+    uint8_t rsv[2];                      /* ([0] the rolls' THRU, the app's; [1] (6 Dec 2026) each roll pad's START,
+                                          * BRK_RS_TAG | a pad's two bits: BRK_RS_*; untagged NEXT GRID) */
     float roll_decay;                    /* -0.9..0.9: > 0 each repeat this much quieter, < 0 louder (a swell up to
                                           * full) */
     float roll_pitch;                    /* -12..+12 semitones a repeat (the sum held to +-36) */
@@ -82,6 +83,11 @@ typedef struct {
     float rnd_amount;                    /* 0..1: the chance a step plays a random slice */
     float rnd_pitch;                     /* 0..12 semitones of random pitch */
 } brk_padset_t;
+#define BRK_RS_TAG 0x80u                 /* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler
+                                          * quand le roll s'active": START, rsv[1] bits 7-6 10, pad n's at bits 2n) */
+enum { BRK_RS_GRID, BRK_RS_NOW, BRK_RS_8TH, BRK_RS_BEAT, BRK_RS_N };   /* (NEXT GRID: the next 16th, as ever; NOW: at
+                                          * once, from where the break is; NEXT 1/8, NEXT BEAT: the next 8th / beat of the
+                                          * break's own grid) */
 extern const char *const BRK_ROLL_DIV_NAME[BRK_ROLL_DIVS];
 extern const uint8_t BRK_ROLL_ORDER[BRK_ROLL_DIVS];   /* 3/8 1/4 3/16 1/8 3/32 1/16 1/32 1/64, the triplets */
 

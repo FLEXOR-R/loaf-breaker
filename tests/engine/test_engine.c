@@ -311,6 +311,39 @@ static void test_pads(void)
         ps.on = 1u;
         brk_step_set(4u, &ps);
     }
+    {                                    /* (6 Dec 2026, FLEXOR: "régler quand le roll s'active") START: NOW at once, the
+                                          * step playing's slice; NEXT 1/8 and NEXT BEAT wait for the break's 8th / beat */
+        brk_status_t st;
+        brk_padset_t pz;
+        uint32_t L = brk_step_len_samples(), m;
+        for (m = 0; m < 3u; m++) {
+            static const uint8_t MD[3] = {BRK_RS_NOW, BRK_RS_8TH, BRK_RS_BEAT};
+            fresh(1);
+            brk_padset_defaults(&pz);
+            pz.rsv[1] = (uint8_t)(BRK_RS_TAG | (uint32_t)MD[m] << 2);   /* (the R16 key's, pad 1) */
+            brk_padset(&pz);
+            brk_play(1);
+            render(buf, L * (m == 2u ? 1u : 2u) + L / 5u, 0, 0, 0);   /* (pressed early in step 2, or 1 for NEXT BEAT) */
+            brk_pad(PAD_ROLL16, 1);
+            render(buf, 64u, 0, 0, 0);
+            brk_status(&st);
+            if (m == 0u)
+                CHECK(st.roll_slice == 2, "ROLL START NOW: at once, step 2's slice (%d)", st.roll_slice);
+            else {
+                render(buf, L * (m == 2u ? 2u : 1u) + L / 4u, 0, 0, 0);   /* (into step 3) */
+                brk_status(&st);
+                CHECK(st.roll_slice < 0, "ROLL START NEXT %s: not yet in step 3 (%d)", m == 1u ? "1/8" : "BEAT",
+                      st.roll_slice);
+                render(buf, L, 0, 0, 0); /* (into step 4) */
+                brk_status(&st);
+                CHECK(st.roll_slice == 4, "ROLL START NEXT %s: from step 4 (%d)", m == 1u ? "1/8" : "BEAT",
+                      st.roll_slice);
+            }
+            brk_pad(PAD_ROLL16, 0);
+        }
+        brk_padset_defaults(&pz);
+        brk_padset(&pz);
+    }
     /* a tape stop is silent after a beat */
     fresh(1);
     brk_play(1);

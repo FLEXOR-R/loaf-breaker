@@ -30,7 +30,7 @@ wait 100
 expect khits <9
 turn K2 -3 10
 wait 100
-expect brk_dj <0
+expect rstart 132
 expect rthru 1
 wait 1312
 expect khits >13

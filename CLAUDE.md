@@ -684,7 +684,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   before 0.9.114 (its start at once in a step's first half taken out: FLEXOR heard the rolls change, the step before's
   slice caught); `roll_tap`: let go before its step came, the roll for that one step, ended at the next on_step (the
   wrapper), the sequencer back there; let go once begun, at once as ever. Engine tests (quantised, a tap, a step with
-  no hit).
+  no hit). START (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler quand le roll s'active ...
+  next grid"): each roll key's K2 (BRK FLT there 0.9.40-0.9.126: HOME's K2 still), NOW / NEXT GRID (the start, as ever) /
+  NEXT 1/8 / NEXT BEAT, set.pads.rsv[1] (brk.h BRK_RS_TAG 0x80 | two bits a key, BRK_RS_*; untagged NEXT GRID); pads.c
+  `RS_NAME`, `RS_ORD`, `roll_start_of` / `roll_start_turn`; dsp brk.c `roll_start` (the pressed pad's), pads_changed NOW
+  roll_catch at once, on_step's wrapper holds an armed roll (`roll_hold`, suppressed() as while armed) until the break's
+  next 8th / beat (step + 1 even / a multiple of 4). Probe rstart; scenarios pads kroll rollview; engine test (NOW step 2,
+  NEXT 1/8 and NEXT BEAT from step 4).
 - The VST's host tempo (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas
   correctement avec la vst ... pour tous les supports imaginables"): the core fitted the tempo from the host clock's
   ticks stamped by the PC's wall clock (plat_ticks24 on the host): stopped it kept its own tempo, at a start it played

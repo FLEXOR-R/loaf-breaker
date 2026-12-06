@@ -9,3 +9,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   MIX does; the next ones as set.
 - BEGINNER's KICK has two more pages, seven in all: DIST (SCREAM, D+ DRIVE, D+ TYPE, WRECK) after KICK, and TONE (TUNE,
   PUNCH, RUMBLE, REV BASS) after SHAPE. EDIT goes round them.
+- R8 · R16 · R32: K2 START, each key its own: NOW (the roll at once, from where the break is), NEXT GRID (the next
+  step, as before: the start), NEXT 1/8, NEXT BEAT. The break filter left the rolls' K2 (HOME's K2 still has it).

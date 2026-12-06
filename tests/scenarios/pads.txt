@@ -12,6 +12,7 @@ key b0 down
 wait 250
 turn K2 10 10
 wait 300
+expect rstart 131
 wait 350
 shot p_roll8.png
 key b0 up
@@ -42,12 +43,12 @@ key b3 down
 wait 250
 turn K3 2 10
 wait 300
-expect brk_dj 48
+expect brk_dj 0
 turn K2 1 10
 wait 300
 shot p_stop.png
 expect padlat 64
-expect brk_dj 48
+expect brk_dj 0
 key b3 up
 wait 250
 expect padlat 64

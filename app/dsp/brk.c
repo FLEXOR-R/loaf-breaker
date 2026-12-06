@@ -89,6 +89,12 @@ static int32_t roll_slice = -1;
 static uint8_t roll_arm;                 /* a roll pressed while playing starts at the next step (quantised) */
 static int32_t roll_pad = -1;            /* the roll pad whose rate rolls (the last pressed) */
 static uint32_t roll_n;                  /* repeats since the roll began */
+static uint8_t roll_hold;                /* (6 Dec 2026: START NEXT 1/8 / BEAT: armed, waiting past this step) */
+static uint32_t roll_start(void)         /* (the roll pad's START, BRK_RS_*) */
+{
+    uint32_t r = p_ps.rsv[1];
+    return roll_pad >= 0 && (r & 0xC0u) == BRK_RS_TAG ? r >> (2 * roll_pad) & 3u : BRK_RS_GRID;
+}
 static uint8_t roll_tap;                 /* (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents") the roll pads
                                           * let go before its step came: the roll all the same, for that one step */
 static float roll_gain = 1.0f;           /* this repeat's level (the decay) */
@@ -552,7 +558,7 @@ static int suppressed(void)              /* pads that own the voice: the sequenc
 {
     uint32_t ts = p_vinyl ? 1u << PAD_TAPESTOP : 0u;   /* (the vinyl on the drums alone: the break plays on) */
     uint32_t fz = frz_set ? 1u << PAD_FREEZE : 0u;
-    if (roll_arm)
+    if (roll_arm || roll_hold)
         return (pads_now & (fz | ts)) != 0u;
     if (roll_tap && roll_slice >= 0)     /* (a tap's roll: its one step) */
         return 1;
@@ -942,6 +948,17 @@ static void on_step(const brk_break_t *b)
         roll_slice = -1;
         roll_tap = 0u;
     }
+    {                                    /* (6 Dec 2026: START NEXT 1/8 / NEXT BEAT: not yet, the step plays as it is) */
+        uint32_t rs = roll_arm ? roll_start() : BRK_RS_GRID, nx = ((uint32_t)(step + 1)) % loop_steps(b);
+        if (rs == BRK_RS_8TH ? (nx & 1u) != 0u : rs == BRK_RS_BEAT && (nx & 3u) != 0u) {
+            roll_arm = 0u;
+            roll_hold = 1u;
+            on_step_in(b);
+            roll_hold = 0u;
+            roll_arm = 1u;
+            return;
+        }
+    }
     on_step_in(b);
     if (roll_arm)                        /* (no hit of its own on this step: the roll from what sounds) */
         roll_catch(b);
@@ -1129,7 +1146,9 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
         roll_tap = 0u;
         if (roll_slice < 0 && !roll_arm) {
-            if (p_playing)               /* on the grid: from the next step (the break's), whatever it plays */
+            if (p_playing && roll_start() == BRK_RS_NOW)
+                roll_catch(b);           /* (6 Dec 2026: START NOW: at once, from where the break is) */
+            else if (p_playing)          /* on the grid: from the next step (the break's), whatever it plays */
                 roll_arm = 1u;
             else if (c->active) {        /* free play: from the slice's start, now */
                 roll_begin(b);
