@@ -11,3 +11,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   PUNCH, RUMBLE, REV BASS) after SHAPE. EDIT goes round them.
 - R8 · R16 · R32: K2 START, each key its own: NOW (the roll at once, from where the break is), NEXT GRID (the next
   step, as before: the start), NEXT 1/8, NEXT BEAT. The break filter left the rolls' K2 (HOME's K2 still has it).
+- No more micro-cuts after a reversed hit: a slice played backwards (CHAOS above 50, BRK SEQ's REV effect, a pitched-up hit) now runs on backwards until the next hit, as a forward one runs on; it stopped at its slice's start and left a silence when BRK SEQ held the step.

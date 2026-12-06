@@ -3660,8 +3660,44 @@ static uint32_t pl_holes(uint32_t vary, uint32_t gaps)   /* (5 Dec 2026, FLEXOR:
     brk_poly_mix(0u);
     return holes;
 }
+static uint32_t pl_rev_holes(uint32_t rev)   /* (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary"): a
+                                          * snare on BRK SEQ's first step, the bar's other steps held (GAPS HOLD), the
+                                          * FX row's REVERSE on it or not: the silent stretches over two bars */
+{
+    uint32_t i, j, n, holes = 0u, run = 0u, len = (uint32_t)(BRK_SR * 60.0f / BPM * 8.0f) - 64u;
+    fresh(2);
+    brk_auto_roles(&brk);
+    for (i = 0; i < 3u; i++)
+        brk_poly(i, 0u);
+    brk_poly(4u, 0u);
+    brk_poly_steps(1u, 0u, 0x0001u);
+    brk_poly_fx(0u, rev ? 0x80u : 0u);
+    brk_poly_mix(1u);
+    brk_play(1);
+    for (i = 0; i < len; i += n) {
+        n = len - i < 64u ? len - i : 64u;
+        brk_render(buf, n);
+        for (j = 0; j < n; j++) {
+            float a = buf[j] < 0.0f ? -buf[j] : buf[j];
+            if (a < 1e-4f) {
+                if (++run == (uint32_t)(BRK_SR * 0.002f))
+                    holes++;
+            } else
+                run = 0u;
+        }
+    }
+    brk_poly_steps(1u, 0u, 0u);
+    brk_poly_fx(0u, 0u);
+    brk_poly_mix(0u);
+    return holes;
+}
 static void test_poly(void)
 {
+    {
+        uint32_t f = pl_rev_holes(0u), r = pl_rev_holes(1u);
+        CHECK(r <= f, "BRK SEQ: a reversed hit held runs on backwards, no silence until the next (%u silent stretches, "
+              "forwards %u)", r, f);
+    }
     {
         uint32_t h0 = pl_holes(0u, 0u), h1 = pl_holes(100u, 0u), g0 = pl_holes(0u, 1u), g1 = pl_holes(100u, 1u);
         CHECK(h1 <= h0 && g1 <= g0, "BRK SEQ VARY 100 %%: no silent stretch it adds (GAPS HOLD %u, VARY 0 %u; GAPS "

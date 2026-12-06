@@ -306,7 +306,10 @@ BRK_COLD static void voice_start_in(voice_t *pv, int *pc, const brk_break_t *b, 
     n->amp_step = gain / FADE_IN;
     n->env = n->env_k = 1.0f;
     n->loop = 0;
-    n->wrap = (uint8_t)(p_playing && !rev);
+    n->wrap = (uint8_t)p_playing;        /* (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary": backwards
+                                          * too it runs on, back through the slices before, until the next trigger; it
+                                          * stopped at its slice's start, quiet until the next hit: a held BRK SEQ step,
+                                          * a pitched-up or CHAOS-reversed hit) */
     n->g_pos[0] = n->g_pos[1] = n->pos;  /* the grains start on the hit (the second at full: the attack whole) */
     n->g_age = 0.0f;
     n->gate_left = -1.0f;
@@ -1311,6 +1314,11 @@ static void voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf, fl
             o->pos -= (float)b->len;     /* a loop player: round again */
         else if (o->loop && o->hi > o->lo + 1.0f)
             o->pos += (o->dir > 0.0f ? -1.0f : 1.0f) * (o->hi - o->lo);
+        else if (o->wrap && o->dir < 0.0f) {   /* (backwards, playing: on through the slices before, round) */
+            o->lo = 0.0f;
+            if (o->pos < 0.0f)
+                o->pos += (float)b->len;
+        }
         else {
             o->pos = o->dir > 0.0f ? o->hi - 1.0f : o->lo;
             if (o->amp_to > 0.0f) {      /* the end: a short fade instead of a click */

@@ -521,7 +521,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `brk_poly(4, len)` the FX row's length, `brk_poly_fx(w, 4 bytes)` its 64 bytes (BRKCORE tokens' code bits 3-6 and
   reverse bit 7; bits 0-2 6 REST, 7 STOP); `pl_tok` makes each 16th a token (snare, kick, hat, loop; an effect on an
   empty step on the loop's own; VARY's ghost kind 4, not cut since 5 Dec 2026: FLEXOR heard "des micro-coupures", the cut left the
-  rest of the 16th silent; engine test pl_holes) played through `bc_step` with the scheme's REST / STOP handling
+  rest of the 16th silent; engine test pl_holes); a reversed voice playing runs on backwards too (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary": voice_start_in's wrap on both ways, the end's backwards branch round the break; it stopped at its slice's start, a hole while BRK SEQ held the step or pitched up; engine test pl_rev_holes; CHAOS+ COLOR CUT's quarter is the cut it means) played through `bc_step` with the scheme's REST / STOP handling
   (the BRKCORE block leaves the tape alone while POLY is on). app.c `plx_t` (l[8], fx[64], len[2], rate, tag PLX_TAG)
   in set2.plx[16] after pl_off (an older save's: pl_norm makes them as long as the pattern), `plx_scr`, `plx_now`;
   `PL_NSCH` 14 schemes after PL_PRE (PL_WHEEL 42: ppat 28 AMEN CUT .. 41 SNARE SPRAY; `PL_SCH_NAME`, STUTTER 2), loaded
