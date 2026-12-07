@@ -1435,7 +1435,12 @@ while the app area is rewritten. It ships in the package, so it shows when that 
 `base/tools/make_site.py` builds the GitHub Pages site; `tools/site_style.py` then gives it CHOPPAH's look
 (`app/site/site.css`; the installer and the emulator, fm1-base's pages, also `app/site/install.css` and
 `app/site/emu.css`: only their style, never their markup, ids or script) and puts the interactive control map (`app/site/controlmap.html`) into the manual's section
-"The control map". When a page's controls change, update that file's `PAGES` list with the manual. Manual screenshots
+"The control map". When a page's controls change, update that file's `PAGES` list with the manual. The manual (app/docs/MANUAL.md) was remade
+on 7 Dec 2026 (FLEXOR: "une refonte TOTALE et pertinente"): 18 sections by task (Start in five minutes, install, the
+FM-1 and its modes, getting around, HOME, the black keys by family, ARP, the sequencer, SONG, the kick, the drums, MIX,
+EFFECTS, SYSTEM, the site and the plugins, every shortcut, the control map (site_style.py fills section 16 by its
+title), saving, troubleshooting), each page a K1-K4 table from the code's own names; keep it so: a new page or knob
+goes in its section's table, a new shortcut in §15. Manual screenshots
 come from the host scenarios (`app/build/scenarios/*.png`, copied into `app/docs/img`). `tools/site_shots.sh` (its MAP: the manual's
 name for each shot) does it, at every release too; `tools/readme_shots.py` then makes the README's grids (docs/img: screens,
 pads, kick, live, menus: the newest menus), by hand when the menus change (0.9.57).
