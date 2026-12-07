@@ -1,47 +1,44 @@
 # LOAF BREAKER: start in five minutes
 
 LOAF BREAKER turns the M-VAVE FM-1 into a hardcore break machine: a breakbeat cut into 16 slices, a distorted kick
-built from scratch, drums, effects and drops. You don't need the whole manual to start: these five steps are enough.
-The FM-1 starts in **BEGINNER** mode (SYSTEM › SETUP: GLO, then SELECT; K3): the advanced pages stay hidden until you want them.
-A new FM-1 first asks for its mode: **TUTORIAL**, **BEGINNER** or **EXPERT** (turn a knob, press PLAY). The **TUTORIAL**: the header says what to do, the buttons to press blink, 18 steps, five seconds after the ones with something to hear (SEL + GLO
-skips one, GLO quits; SETUP K3 left of BEGINNER starts it again).
+built from scratch, drums, effects and drops. These five steps are enough to start; the manual has the rest.
+
+A new FM-1 first asks how you want to begin: **TUTORIAL** (the FM-1 shows you, step by step), **BEGINNER** (the
+essential pages only) or **EXPERT** (everything). Turn a knob, press PLAY. You can change it later: SYSTEM › SETUP K3
+(GLO, then SELECT).
 
 ## 1. Press PLAY
 
-The break plays with its kick at once (AMEN10 135 to start). **ALGORITHM** picks the next break (it changes on the next
-bar), **SELECT** sets the tempo, **PRESETS** the pattern (P1–P64). PLAY again stops.
+The break plays with its kick. **ALGORITHM** picks another break (it comes in at the next bar), **SELECT** sets the
+tempo, **PRESETS** the pattern (P1–P64). PLAY again stops.
 
-## 2. Play the white keys: the slices
+## 2. Play the white keys
 
-The 16 white keys are the break's 16 slices. Tap one: that slice. **Hold one: it loops** until you let go, in time.
-Play two or three in turn and you are already chopping.
+Each white key is a slice of the break. Tap one: that slice. **Hold one: it loops** in time until you let go. Play a
+few in turn: you are chopping.
 
-## 3. Hold a black key: the effects
+## 3. Hold a black key
 
-The black keys act while held and can be combined. They start as CHOPPAH's, left to right: **R8 · R16 · R32** roll
-the break, **REV** plays it backwards, **FRZ** freezes the slice playing, **HLF** halves the speed, **VNL** stops it like
-a record, **GAT** gates it, **RND** shuffles the slices, **FLT** sweeps a filter, **DUB** throws it into an echo. While
-one is held, K1–K4 tune it. In EXPERT, **ARP › BLACK** picks another layout (FLEXOR LAYOUT) or makes your own.
+The black keys are live effects, while held, and they combine. A new FM-1 has CHOPPAH's layout, left to right:
+**R8 · R16 · R32** roll the break, **REV** reverses it, **FRZ** freezes the slice playing, **HLF** slows it down,
+**VNL** stops it like a record, **GAT** gates it, **RND** shuffles the slices, **FLT** sweeps a filter, **DUB** throws it
+into an echo. While one is held, K1–K4 tune it.
 
-## 4. EDIT: shape the kick
+## 4. EDIT: the kick
 
-**EDIT** opens the kick, drawn large: what you hear, its pitch falling in amber. K1–K4 change the part shown;
-**ALGORITHM** goes to the next part, **SELECT** to the next section (ATTACK, BODY, TAIL, DIST, FX1, FX2, MORE: the tabs at the top), and **EDIT** again to the next sound (KICK, SNARE, HAT, CLAP, round). In EXPERT it opens on ATTACK's **PRESET**: KNOB 1 picks a built-in kick, 909 to SPINE. Each part
-says in a few words what it is for. Try **DIST › DISTO** (K1: the distortion) and **TAIL › BASS** (K2: the
-rawstyle reverse bass). **PRESETS** there picks one of the 20 kick memories: each keeps its own sound.
+**EDIT** opens the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 its DISTO, K3 its SUB
+DRIVE, K4 its DRIVE; **EDIT** again for the next page (DIST, SHAPE, TONE, SCULPT, EQ, MIX). **PRESETS** picks one of
+the 20 kick memories.
 
 ## 5. Build and drop
 
-**SEL + ENV**: a build from the next bar, then the drop. Then write your own patterns on **SEQ** (white keys: the
-steps of the lane shown; ALGORITHM: the lane) and chain them on **ENV** (TRACKS: patterns and drops one after another).
+**SEL + ENV**: the break builds up, falls silent and drops at the end of its loop.
 
-## Two buttons to remember
+## Three things to remember
 
-- **SEL**, tapped alone: the card of shortcuts, those that work everywhere and those of the page you are on.
-  Twice quickly: SEL stays held (lit) for one-handed shortcuts; once more frees it.
-- **SAVE**: keeps everything (or SYSTEM › SETUP: AUTO SAVE).
-- **Live: SEL + K1–K4** change the kick while it plays, on any page (DRIVE, SCREAM, SCREECH, DISTO to start). **SEL
-  twice** locks SEL down, lit: both hands free for the kick knobs; once more frees it.
+- **SEL tapped alone** lists every shortcut where you are. **SEL twice quickly** locks it (it blinks); once more frees
+  it.
+- **SAVE** keeps everything (or turn on AUTO SAVE, SYSTEM › SETUP K4).
+- **SEL + K1–K4, on any page**, change the kick while it plays (DRIVE, SCREAM, D+ SCREECH, DISTO to start).
 
-When you know your way around: **SYSTEM › SETUP (GLO, then SELECT), K3 → EXPERT** shows every page (the kick's layers and their effects,
-SCREAM and DISTO +, SYNTH +, CLEAN MORPH, each knob's settings…). The full manual has the rest.
+A page's button pressed again takes you back to HOME, the main page.

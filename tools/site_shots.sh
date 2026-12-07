@@ -21,24 +21,23 @@ import sys
 from pathlib import Path
 from PIL import Image
 out, img, ldr = map(Path, sys.argv[1:4])
-MAP = {  # the manual's name: the scenario's shot
-    "motion": "motion", "arpassign": "arpassign", "screen-stepbrk": "stepbrk", "screen-boot": "u0_splash", "screen-slicer": "site_cdj", "screen-slices": "site_slices", "screen-start": "u3_intro_full",
-    "screen-selhelp": "site_selhelp", "screen-held": "site_held", "screen-keyloop": "u6_held",
-    "screen-slicefx": "x_key_fx", "pad-roll8": "p_roll8", "pad-stop": "p_stop", "pad-dub": "p_dub",
-    "screen-seq": "q_seq", "screen-step": "h_step", "screen-fxchain": "n_fx",
-    "screen-fx-tape": "v_tape", "screen-fx-more": "n_fx2", "screen-mbcomp": "c_multiband",
-    "screen-mbcomp-band": "c_mb_low", "screen-mbcomp-solo": "c_mb_solo", "screen-global": "n_glo",
-    "screen-glomore": "n_glo3", "screen-reset-all": "site_reset", "screen-kick": "km_big",
-    "screen-kick-classic": "km_classic", "screen-kick-synth": "km_synth", "screen-perc": "km_snare",
-    "screen-mixer": "x_levels", "screen-master": "m_maxout", "c_cdj_gen": "c_cdj_gen", "t_tracks": "t_tracks",
-    "t_play": "t_play", "t_build": "t_build", "screen-drum-big": "d_big_snare",
-    "screen-klab-tail": "kl_tail", "screen-klab-stack": "kl_stack", "screen-kick-wave": "km_wave", "screen-tutorial": "tu_1",
-    "screen-blackkeys": "a_blackkeys", "screen-split": "split_page",
-    # (0.9.57: the menus of 0.9.45-0.9.56)
-    "screen-arp": "a_thru_split", "screen-selblack": "sk_page",
-    "screen-song-break": "t_break", "screen-drop-same": "t_dropsame", "screen-sends": "dm_sends",
-    "screen-settings": "hset", "screen-reset": "rs_reset", "screen-fx-mix": "fx_mix", "screen-kick-tok": "kl2_tok",
-    "screen-kick-gate": "kl2_gate", "screen-kick-fx": "k_fx1", "screen-kick-preset": "km_preset", "screen-lights": "lights_pulse",
+MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade, its pictures named by section)
+    "boot": "u0_splash", "start": "u3_intro_full", "tutorial": "tu_1", "selhelp": "site_selhelp",
+    "home-perform": "site_cdj", "home-slices": "home_slices", "home-split": "split_page", "home-chaos": "chaos_page",
+    "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
+    "brkseq-beginner": "home_beginner", "key-held": "site_held", "key-fx": "x_key_fx",
+    "blackkeys": "a_blackkeys", "pad-roll": "p_roll8", "pad-vinyl": "p_stop", "selblack": "sk_page",
+    "recblack": "reclayer_recblk", "arp": "a_thru_split", "assign": "arpassign", "motion": "motion", "mset": "mset",
+    "seq-bar": "sv_bar", "seq-lane": "sv_lane_kick", "seq-full": "q_seq", "seq-step": "h_step",
+    "seq-stepbrk": "stepbrk", "song-build": "t_build", "song-atdrop": "dropbreak_hdr", "song-drop": "t_drop",
+    "song-drops": "t_drops", "song-tracks": "t_tracks", "song-play": "t_play",
+    "kick-attack": "km_big", "kick-preset": "km_preset", "kick-tail": "kl_tail", "kick-stack": "kl_stack",
+    "kick-harm": "kickpost_harm", "kick-wreck": "wreck", "kick-xsub": "subsplit", "kick-preeq": "kickpost_pre",
+    "kick-eq": "kickpost_eq", "kick-knobs": "kn_knobs", "kick-beginner": "nv_kick",
+    "drum-snare": "d_big_snare", "drum-preset": "d_big_snare_preset", "drum-make": "snl_make", "drum-hatlab": "hl_metal",
+    "mix-levels": "x_levels", "mix-master": "m_maxout", "mix-filters": "filters", "mix-brkmix": "breakmix",
+    "mix-cross": "cross", "fx-chain": "n_fx", "fx-mbcomp": "c_multiband",
+    "sys-midi": "m_global", "sys-setup": "setup_mode", "sys-screenfx": "fx_page", "sys-reset": "rs_reset",
 }
 miss = []
 for dst, src in MAP.items():

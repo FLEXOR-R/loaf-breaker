@@ -9,8 +9,8 @@ started on the FM-1 itself.
 
 > Work in progress
 
-![LOAF BREAKER's start-up screen](manual/img/screen-boot.png "Switched on")
-![LOAF BREAKER playing: the mix scrolling in as on a CDJ, in rekordbox's colours](manual/img/screen-slicer.png "Playing")
+![LOAF BREAKER's start-up screen](manual/img/boot.png "Switched on")
+![LOAF BREAKER playing: the mix scrolling in as on a CDJ, in rekordbox's colours](manual/img/home-perform.png "Playing")
 
 Version {{VERSION}} (beta). Installing is at your own risk; the installer can put M-VAVE's own firmware back. 6 breaks, 2 bars
 each, slowest first: AMEN10 135, UPDOWN 165, AMEN19 172, FOCUZ 175, DETEST 175, AMEN14 175. Five to seven of your own after them: [Breaks](breaks/), the library's breaks to hear, or a sample of yours.
