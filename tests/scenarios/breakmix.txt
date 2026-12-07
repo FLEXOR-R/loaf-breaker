@@ -71,7 +71,15 @@ shot breakmix_onkick.png
 turn K4 1 10
 wait 200
 expect bmact 5
+expect bmsnare 229
 shot breakmix_on513.png
+# (7 Dec 2026, FLEXOR: "ça s'active seulement quand il y a les kicks"): KIL holding the kicks out, the snares as they are
+key b10 down
+wait 200
+expect bmsnare 100
+key b10 up
+wait 200
+expect bmsnare 229
 turn K4 1 10
 wait 200
 expect bmact 5

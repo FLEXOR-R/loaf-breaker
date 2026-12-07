@@ -859,7 +859,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   effet snare sur la moitié de la mesure"): bmx_b[3] 5 (an older firmware reads OFF), brk_role_onkick(2, ..): dsp brk.c
   `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
   `rg_slx` / `rg_prx` the gains of a voice begun elsewhere (every role's but the snare's); engine test bb_run; scenario
-  breakmix (breakmix_on513.png).
+  breakmix (breakmix_on513.png). Heard only while the kicks play (7 Dec 2026, FLEXOR: "que le réglage 5 plus 13
+  dépende des kicks ... ça monte pas le volume quand les kicks sont tués"): app.c bmx_heard ON 5+13 as WITH KICK.
   The page laid out (6 Dec 2026, FLEXOR: "le texte sort des cases ... que tout soit parfaitement cadré ... la ligne en
   bas qui montre les touches noires pour l'enlever"): common.c `BMX_PAGE`, mixer.c draw_mixer 118 rows (88..205) there,
   main.c draw_foot its cards alone from 206 (as SEQ); ACTIVE's six boxes 55 x 16, 17 apart from y 15, their names

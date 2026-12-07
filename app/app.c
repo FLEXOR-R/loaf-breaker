@@ -1615,7 +1615,10 @@ static int bmx_heard(void)               /* (ACTIVE now: ALWAYS, WITH KICK with 
                                           * soit actif que quand il y a un kick") */
 {
     uint32_t w = bmx_act();
-    return w >= 3u || (w == 1u && !bmix_kq) || (w == 2u && bmix_kq);   /* (ON KICK: the engine picks the slices) */
+    return w == 3u || w == 4u || ((w == 1u || w == 5u) && !bmix_kq) || (w == 2u && bmix_kq);   /* (ON KICK: the engine
+                                          * picks the slices; 7 Dec 2026, FLEXOR: "que le réglage 5 plus 13 dépende des
+                                          * kicks ... ça monte pas le volume quand les kicks sont tués": ON 5+13 heard
+                                          * only while the kicks play, as WITH KICK) */
 }
 static float bmx_gain(uint32_t j)        /* (a role's gain as heard now) */
 {
