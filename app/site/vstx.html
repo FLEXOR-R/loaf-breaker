@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- LOAF BREAKER's VST-X page (7 Dec 2026, FLEXOR: "un endroit du site internet, la VST-X en la présentant pour ce
+     qu'elle est ... comme quelque chose de plus caché ... dans Tools"): VST-X, FLEXOR's independent plugin (LOAF BREAKER
+     X, its own engine, FLEXOR-R/LOAF-LORD-S-DEN, private), shown as a workshop project: under Tools only (its last tab,
+     a line at the foot of tools/), not indexed, no download (its repository is private). Its pictures are VST-X 0.1.0's
+     own windows (app/site/vstx_img/, copied to vstx/ by tools/site_style.py). Keep it in step with VST-X's README. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LOAF BREAKER · VST-X</title>
+<meta name="description" content="VST-X: LOAF BREAKER's kicks, breaks and drums as a plugin of their own, built for writing tracks in a DAW. In the workshop.">
+<style>/*SITE_CSS*/
+body.vstx main { display: block; }
+.hero { display: grid; grid-template-columns: .85fr 1.15fr; gap: 30px; align-items: center; padding: 26px 0 46px; }
+.hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.02; margin: 12px 0 14px; max-width: 14ch; }
+.hero p { margin: 0 0 16px; color: var(--dim); font-size: 19px; max-width: 46ch; }
+.hero p b { color: var(--fg); font-weight: 600; }
+.wip { display: inline-block; margin: 0 0 6px; padding: 6px 12px; border: 1px solid var(--amber); border-radius: 4px;
+  color: var(--amber); font: 700 13px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.shot { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 24px 60px -24px #000; }
+.sec { border-top: 1px solid var(--line); padding: 54px 0; display: grid; gap: 26px; }
+.sec h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.05; margin: 8px 0 0; padding: 0; border: 0; display: block; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.facts div { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 16px 18px; }
+.facts b { display: block; font: 800 30px/1.05 var(--f-display); color: var(--fg); margin-bottom: 6px; }
+.facts span { color: var(--dim); font-size: 15px; }
+.feat { display: grid; grid-template-columns: .85fr 1.15fr; gap: 34px; align-items: center; }
+.feat.flip { grid-template-columns: 1.15fr .85fr; }
+.feat.flip > div { order: 2; }
+.feat h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; margin: 8px 0 10px; color: var(--fg); }
+.feat p { color: var(--dim); margin: 0 0 14px; max-width: 48ch; font-size: 17px; }
+.feat ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--dim); font-size: 16px; }
+.feat li::before { content: "—"; color: var(--faint); margin-right: 10px; }
+.feat li b { color: var(--fg); font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pair figure { margin: 0; }
+.pair figcaption { color: var(--faint); font-size: 14px; margin-top: 8px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.two section { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 18px 20px; }
+.two h3 { margin: 0 0 8px; font-size: 24px; color: var(--fg); }
+.two p { margin: 0; color: var(--dim); font-size: 16px; }
+.ver { font: 500 13px/1.5 var(--f-body); color: var(--faint); max-width: 80ch; }
+@media (max-width: 980px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .hero, .feat, .feat.flip { grid-template-columns: 1fr; padding-top: 10px; }
+  .feat.flip > div { order: 0; }
+  .pair, .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="vstx">
+<a class="skip" href="#content">Skip to content</a>
+<!--HEADER-->
+<div class="page">
+<main id="content" tabindex="-1">
+
+<section class="hero">
+  <div>
+    <span class="wip">In the workshop</span>
+    <h1>VST-X</h1>
+    <p><b>LOAF BREAKER's kicks, breaks and drums as a plugin of their own</b>, built for writing tracks in Ableton or
+    FL Studio. Not the FM-1 in your DAW: a new instrument with its own engine, and no FM-1 needed.</p>
+    <p>It isn't out yet. This page shows where it stands.</p>
+  </div>
+  <img class="shot" src="window.jpg" width="1600" height="1037" alt="VST-X's window: a break cut into slices, one sequencer for the break and the drums, the black keys, the kick, the drums and the mix">
+</section>
+
+<section class="sec">
+  <div><div class="eyebrow">What it is</div><h2>The FM-1's ideas, without its limits</h2></div>
+  <div class="facts">
+    <div><b>No aliasing</b><span>The kick runs at 8 times the DAW's rate: every distortion stays 79 to 91 dB under what it plays.</span></div>
+    <div><b>One sequencer</b><span>The break's slices and the drums in one grid, every lane its own length, 1 to 64 steps.</span></div>
+    <div><b>Your sounds</b><span>Breaks and samples dropped in, kept inside your DAW's project.</span></div>
+    <div><b>Your FM-1, if you like</b><span>Plug it in and it becomes VST-X's controller: PLAY, keys, knobs, lights.</span></div>
+  </div>
+  <p class="ver">The <a href="../vst/">VST</a> is the FM-1's own firmware in your DAW, sounding exactly like the machine and
+  sending your work back to it. VST-X is something else: the same spirit, made again from scratch for the studio.</p>
+</section>
+
+<section class="sec">
+  <div class="feat">
+    <div>
+      <div class="eyebrow">The sequencer</div>
+      <h3>The break and the drums together</h3>
+      <p>Lanes that pick the break's own kicks, snares and hats wherever they are, a lane for effects on the break, and
+      the synthesized kick, snare, hat and clap beside them.</p>
+      <ul>
+        <li><b>Every step</b> its velocity, chance, pitch and rolls up to x8</li>
+        <li><b>Each pattern</b> its own break and its own kick</li>
+        <li><b>CHAOS</b> varies the break the same way every loop; <b>SHRED</b> fills the end of a bar</li>
+        <li><b>BUILD</b> rolls faster and faster, a gap, then the drop</li>
+      </ul>
+    </div>
+    <img class="shot" src="sequencer.jpg" width="1400" height="347" alt="The sequencer: the break's lanes above, the drums below">
+  </div>
+</section>
+
+<section class="sec">
+  <div class="feat flip">
+    <div>
+      <div class="eyebrow">The kick</div>
+      <h3>Every setting in one window</h3>
+      <p>Pitch, body and click, the tail over time, harmonics, a sample layer, the PRE EQ into the distortion, six
+      distortions, the SUB SPLIT, the KICK EQ. Every curve can be grabbed with the mouse.</p>
+      <ul>
+        <li><b>SCULPT</b>: GRIT and SYNTH layers, SCREAM, WRECK, MB DRIVE</li>
+        <li><b>Eight memories</b>, a different kick for each part of a track</li>
+      </ul>
+    </div>
+    <img class="shot" src="kick.jpg" width="1400" height="872" alt="The KICK editor">
+  </div>
+</section>
+
+<section class="sec">
+  <div><div class="eyebrow">Every effect drawn</div><h2>See what you change</h2></div>
+  <div class="pair">
+    <figure><img class="shot" src="sculpt.jpg" width="1400" height="923" alt="SCULPT: the kick with and without its layers and stages"><figcaption>SCULPT: the kick's first 80 ms, with and without</figcaption></figure>
+    <figure><img class="shot" src="keys.jpg" width="1400" height="511" alt="The black keys, each drawn"><figcaption>The twelve black keys, each one drawn as it plays</figcaption></figure>
+    <figure><img class="shot" src="chaos.jpg" width="1400" height="728" alt="CHAOS and SHRED"><figcaption>CHAOS and SHRED: what each step will play</figcaption></figure>
+    <figure><img class="shot" src="fx.jpg" width="1400" height="488" alt="Four FX slots"><figcaption>Four FX slots, on the break, the drums, the kick or the mix</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="feat">
+    <div>
+      <div class="eyebrow">Live</div>
+      <h3>The black keys, and the drop</h3>
+      <p>Twelve keys laid out like the FM-1's, each any of its functions: rolls, reverse, freeze, vinyl stop, the kicks
+      doubled, CHAOS, and the ARP's effects on the break, RISE, DIVE, RADIO, JET, CRUSH and more. Held or latched, from
+      the mouse, MIDI or your FM-1.</p>
+    </div>
+    <img class="shot" src="build.jpg" width="1400" height="674" alt="BUILD AND DROP: the rolls, RISE, the gap, the drop">
+  </div>
+</section>
+
+<section class="sec">
+  <div><div class="eyebrow">For your tracks</div><h2>Made for the DAW</h2></div>
+  <div class="two">
+    <section><h3>In time</h3><p>MIDI lands on its sample, the DAW's tempo is followed even stopped, and a pattern
+    can be dragged out as a MIDI clip that plays it back exactly.</p></section>
+    <section><h3>In your mix</h3><p>The kick, the drums and the break on outputs of their own, the loudness in LUFS and
+    true peak, presets as files, everything you import saved in the project.</p></section>
+  </div>
+  <p class="ver">VST-X 0.1.0, December 2026: Windows (VST3, Standalone) and Mac (VST3, AU, Standalone). It isn't
+  available to download yet.</p>
+</section>
+
+</main>
+</div>
+<!--FOOT-->
+</body>
+</html>
