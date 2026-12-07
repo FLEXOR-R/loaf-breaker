@@ -569,11 +569,15 @@ static int suppressed(void)              /* pads that own the voice: the sequenc
 {
     uint32_t ts = p_vinyl ? 1u << PAD_TAPESTOP : 0u;   /* (the vinyl on the drums alone: the break plays on) */
     uint32_t fz = frz_set ? 1u << PAD_FREEZE : 0u;
+    uint32_t hf = 1u << PAD_HALF;        /* (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas
+                                          * correctement": the steps went on starting a slice each 16th, each played
+                                          * slowed for its 16th alone, the break never slower; held, the break crawls on
+                                          * from where it is at half speed, the sequencer quiet, back on its grid let go) */
     if (roll_arm || roll_hold)
-        return (pads_now & (fz | ts)) != 0u;
+        return (pads_now & (fz | ts | hf)) != 0u;
     if (roll_tap && roll_slice >= 0)     /* (a tap's roll: its one step) */
         return 1;
-    return (pads_now & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32 | fz | ts)) != 0u;
+    return (pads_now & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32 | fz | ts | hf)) != 0u;
 }
 static void freeze_voice(const brk_break_t *b, voice_t *c)   /* (part of) the slice c plays, looping */
 {
@@ -1172,6 +1176,24 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         roll_slice = -1;
         roll_arm = 0u;
         roll_tap = 0u;
+    }
+    if (on & 1u << PAD_HALF && p_playing) {   /* (7 Dec 2026: HALF SPEED: what plays runs on, slowed, no gate cutting
+                                          * it; nothing sounding: the break's own audio from its place at this step) */
+        if (c->active && c->amp_to > 0.0f && c->slice >= 0) {
+            c->gate_left = -1.0f;
+            c->loop = 0u;
+            if (c->dir > 0.0f) {
+                c->hi = (float)b->len;
+                c->wrap = 1u;
+            }
+        } else {
+            uint32_t steps = b->bars * BRK_STEPS_PER_BAR, p = (uint32_t)(step < 0 ? 0 : step) % steps,
+                     f = p * b->nslices / steps;
+            float fr = (float)(p * b->nslices % steps) / (float)steps;
+            if (f < b->nslices)
+                voice_start(b, (int32_t)f, (pads_now >> PAD_REVERSE) & 1u,
+                            (float)b->slice[f] + fr * (float)(b->slice[f + 1] - b->slice[f]), 1.0f);
+        }
     }
     if (on & 1u << PAD_REVERSE && c->active) {   /* reverse flips the voice playing now */
         c->dir = -1.0f;

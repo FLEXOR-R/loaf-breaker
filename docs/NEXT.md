@@ -6,3 +6,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   (no black keys' row there), the faders taller.
 - MIX › BRK MIX's ACTIVE ON 5+13 now works only while the kicks play, as WITH KICK: KIL holding the kicks out, the
   snares are back at their own level.
+- Fixed: HLF (HALF SPEED) now really slows the break down: held, it crawls on from where it is at half speed (or the
+  speed set on K1), the sequencer quiet; let go, the break is back on the beat. Before, each 16th still started its
+  slice, only played slower, so the break never slowed.

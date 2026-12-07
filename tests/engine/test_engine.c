@@ -243,8 +243,42 @@ static void test_generator(void)
     wav("generator.wav", buf, 0, bars4);
 }
 
+static float half_run(int on, uint32_t *jumps)   /* (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne
+                                          * fonctionne pas correctement") HALF SPEED held 8 steps: how far the break went (in
+                                          * its own slices) and how often its place jumped back */
+{
+    uint32_t i, sl;
+    float start, last, moved = 0.0f;
+    brk_status_t st;
+    fresh(2);
+    brk_play(1);
+    sl = brk_step_len_samples();
+    render(buf, sl * 4u, 0, 0, 0);
+    brk_pad(PAD_HALF, on);
+    brk_status(&st);
+    start = last = st.pos;
+    *jumps = 0u;
+    for (i = 0; i < sl * 8u; i += 64u) {
+        brk_render(buf, 64u);
+        brk_status(&st);
+        if (st.pos < last - 1.0f && st.pos > 1.0f)
+            (*jumps)++;
+        else if (st.pos >= last)
+            moved += st.pos - last;
+        last = st.pos;
+    }
+    brk_pad(PAD_HALF, 0);
+    (void)start;
+    return moved / ((float)brk.len / (float)brk.nslices);
+}
 static void test_pads(void)
 {
+    {
+        uint32_t j0, j1;
+        float m0 = half_run(0, &j0), m1 = half_run(1, &j1);
+        CHECK(j1 == 0u && m1 > m0 * 0.4f && m1 < m0 * 0.6f, "HALF SPEED: the break crawls on at half speed, never back to a "
+              "step's slice (%.2f slices in 8 steps, %u jumps back; at full speed %.2f)", m1, j1, m0);
+    }
     int32_t seen, sl[16], i, ok = 1;
     float peak;
     /* a roll keeps the slice it caught while the sequencer counts on */

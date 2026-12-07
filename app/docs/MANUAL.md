@@ -65,7 +65,7 @@ Play two or three in turn and you are already chopping.
 ### 3. Hold a black key: the effects
 
 The black keys act while held and can be combined. A new FM-1 has CHOPPAH's layout, left to right: **R8 · R16 ·
-R32** roll the break, **REV** plays it backwards, **FRZ** freezes the slice playing, **HLF** halves the speed, **VNL**
+R32** roll the break, **REV** plays it backwards, **FRZ** freezes the slice playing, **HLF** slows the break down where it is (it crawls on until let go, then back on the beat), **VNL**
 stops it like a record, **GAT** gates it, **RND** shuffles the slices, **FLT** sweeps a filter, **DUB** throws it into
 an echo. While one is held, K1–K4 tune it. In EXPERT, **ARP › BLK** gives them another layout (FLEXOR LAYOUT: DUB,
 two ARP keys, the kicks' TRI, X4 and X2, CHS, KIL) or your own.
@@ -634,7 +634,7 @@ Which key does what is a **layout** (ARP › BLK, §5), keys 1–11 left to righ
 | R8 · R16 · R32 | Roll on the grid: from the next step (START NEXT GRID). A quick tap still plays its roll (a step's worth, at least one repeat). What the roll takes, BREAK, KICK or BOTH, is MIX › ROUTING K4 ROLL | RATE (3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, then the triplets) | START, each key its own: NOW (at once, from where the break is), NEXT GRID (the next 16th: the start), NEXT 1/8 (the break's next 8th), NEXT BEAT (its next beat) | DRUM FLT (HOME's drums' filter) | DECAY: DOWN (each repeat quieter) or UP (a swell up to full) |
 | REV | Reverse | Speed | | | LATCH: ON, a press turns it on and the next off |
 | FRZ | FREEZE: the slice playing loops while held | LENGTH: the slice, 1/2, 1/4, 1/8 | PITCH (±12 semitones) | | LATCH: ON, a press turns it on and the next off |
-| HLF | Half speed | Speed | MASTER TEMPO: the pitch kept (ON) or dropped | | LATCH: ON, a press turns it on and the next off |
+| HLF | Half speed: the break crawls on from where it is, back on the beat let go | Speed | MASTER TEMPO: the pitch kept (ON) or dropped | | LATCH: ON, a press turns it on and the next off |
 | VNL | VINYL BREAK: the record slowing to a stop, spinning back up when let go; with THRU BOTH or KICK the kick and the drums slow with it, their steps further and further apart down to the stop. The screen: a Technics platter over the wave, its strobe dots racing back as it slows, the LOAF BREAKER face turning on its label, the speed and its semitones on the right | THRU: the break, the kick or both | LATCH: ON, a press stops the record, the next spins it back up | STOP (beats) | SPIN UP |
 | GAT | Gate: the break chopped on the beat | RATE | LENGTH (how much of each gate sounds) | | LATCH: ON, a press turns it on and the next off |
 | RND | Random slices | Amount | Random pitch | | LATCH: ON, a press turns it on and the next off |
