@@ -9,3 +9,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - Fixed: HLF (HALF SPEED) now really slows the break down: held, it crawls on from where it is at half speed (or the
   speed set on K1), the sequencer quiet; let go, the break is back on the beat. Before, each 16th still started its
   slice, only played slower, so the break never slowed.
+- The header shows BRK SEQ's pattern next to the pattern (P1 BP1, or the preset's name), in EXPERT: grey while heard,
+  dim while BRK SEQ is off or empty, amber with > when the next one is waiting for the bar's end.

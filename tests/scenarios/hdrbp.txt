@@ -1,0 +1,21 @@
+# LOAF BREAKER (7 Dec 2026, FLEXOR: "à côté de P1 ... il y a aussi marqué BP avec le nom du pattern de break ... pas en
+# mode débutant, juste en mode expert"): the header's P1, then BRK SEQ's pattern (BP1, or a preset's name).
+#   app/build/host/loaf-breaker_host tests/scenarios/hdrbp.txt app/build/scenarios
+wait 4200
+shot hdrbp_bp1.png
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect chpg 3
+turn PRESET 17 10
+wait 4000
+shot hdrbp_preset.png

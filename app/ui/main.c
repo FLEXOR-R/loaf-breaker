@@ -3636,6 +3636,14 @@ void app_frame(void)
     input();
     kil_link_poll();
     pbp_poll();                          /* (3 Dec 2026: the pattern come in, its BRK SEQ pattern) */
+    {                                    /* (7 Dec 2026: the header's BRK SEQ pattern, redrawn when it changes) */
+        static uint32_t hsig = 0xFFFFFFFFu;
+        uint32_t s = set2.pl_cur | (uint32_t)pl_next << 8 | (uint32_t)poly_heard() << 16 | (uint32_t)set.novice << 17;
+        if (s != hsig) {
+            hsig = s;
+            ui.redraw |= RG_HEAD;
+        }
+    }
     if (ctl_on) {                        /* (0.9.79: CONTROLLER: the lights, the still screen; nothing else) */
         leds();
         if (!ctl.drawn) {

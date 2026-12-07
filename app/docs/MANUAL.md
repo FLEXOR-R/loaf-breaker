@@ -322,7 +322,8 @@ the row's 16 steps on and off; on the FX row, they put (or take off) the effect 
 | K3 | ROTATE: the lane a step later (right) or earlier | ROTATE | PICK: which of the break's hits a K, S or H step plays: FIRST (the break's first kick, snare or hat, as before), FOLLOW (the one of that role where the break itself is at that step: bar 2 plays bar 2's hits), CYCLE (each hit the next one of its role, through the whole break), RANDOM (any of them, the same every time from the pattern's start). Each pattern its own (FOLLOW to start); one for all the presets and schemes |
 | K4 | RATE: 1/16, 1/8, 1/4, or 1/16 X2 / X3 / X4, 1/8 X2 / X3 (each hit rolled) | LOAD: a built-in preset or SHRED scheme written into the BP pattern you are on, a detent each, heard at once and yours to edit; OWN, at the left end, puts the pattern back as it was before the first LOAD (on a preset itself: nothing) | CLEAR five detents left: the pattern blank (its lanes 32 steps; a preset: back as it comes). COPY five detents right: the pattern copied into the next one (a preset: into your first empty one), which then plays |
 
-**PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then the **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
+The header shows the one behind the pattern playing, next to P1 (BP1, or a preset's name; dim while BRK SEQ is off or empty, amber
+with > while one waits for the bar's end). **PRESETS** picks the BRK SEQ pattern, BP1 to BP16 (BP: break pattern), then the **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT,
 HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER), then fourteen more: six classic grooves (BOOM BAP,
 FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE) and eight with a fill on the break's last beats from the FX row (END
 ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP, DIVE OUT, STUTTER END), then SHRED's fourteen **schemes**, four bars each

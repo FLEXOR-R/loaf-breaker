@@ -354,6 +354,26 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
             if (pat_next >= 0)
                 text_cat(t, ">");
             x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 ? C_AMB : C_GRAY);
+            if (!set.novice) {           /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
+                                          * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
+                                          * name, dim while off or empty, amber with > when one is asked; cut to the
+                                          * room left of the tempo) */
+                char nm[24], tp[12];
+                int32_t room;
+                tenths_text(set.tempo_x10, tp);
+                room = 218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12 - 3 - (x + 5);   /* (to the level meter,
+                                          * 3 px clear of it) */
+                uint32_t n;
+                pl_name(pl_next < PL_WHEEL ? pl_next : set2.pl_cur, nm);
+                if (pl_next < PL_WHEEL)
+                    text_cat(nm, ">");
+                for (n = 0u; nm[n]; n++)
+                    ;
+                while (n > 2u && text_w(&FONT_T, nm) > room)
+                    nm[--n] = 0;
+                if (n && text_w(&FONT_T, nm) <= room)
+                    x = cv_text(x + 5, 10, &FONT_T, nm, pl_next < PL_WHEEL ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
+            }
             if (ui.trk_on) {             /* LOAF BREAKER: a track playing: "T1" */
                 t[0] = 'T';
                 int_text((int32_t)set.trk + 1, t + 1);

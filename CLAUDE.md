@@ -893,6 +893,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   app.c `PLV_TAG` 0xE0 | 1 16 (`pl_v16`; untagged 32, the start; RESET SCREEN 32); global.c poly_strip's one bar of 16
   across the screen (the row framed white, as before 5 Dec 2026), poly_row_turn MIX after each bar; draw_hset's line
   ALGORITHM: BRK SEQ n STEPS (SELECT: SYSTEM'S PARTS out for it). Probe plv16; scenario plview.
+- The header's BRK SEQ pattern (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break ... pas en mode
+  débutant"): screen.c draw_head after P1, EXPERT only, pl_name of pl_next (amber, ">") or set2.pl_cur (grey heard, dim
+  off or empty), cut to the room left of the level meter (3 px clear); main.c redraws RG_HEAD when pl_cur / pl_next /
+  poly_heard change (by pbp_poll). Scenario hdrbp.
 - BEGINNER reworked, the TUTORIAL shorter, BRK SEQ's grid in 32 (5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute
   break seq en mode presets ... plus d'options game changer au kick ... prends le temps de tester plus souvent le mode
   débutant"; then "enlève chaos en mode débutant", "mettre quand même sur le kick les EQ", "le graphique des eq pour la
