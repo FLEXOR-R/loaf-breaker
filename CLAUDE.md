@@ -22,6 +22,20 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   given once for this, 27 Nov 2026), firmware changes still wait for his "publie". docs/NEXT.md holds the firmware's
   news only (the players' release notes). The VST is published only when the firmware change reaches it (the sound, the
   menus, the shared code) or the VST itself changed; its number then jumps to the firmware's of the time.
+- **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
+  sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
+  sur le kick, etc."): VST-X is FLEXOR's independent plugin (LOAF BREAKER X, the repository FLEXOR-R/LOAF-LORD-S-DEN, its
+  own engine: nothing of this code, its notes in its CLAUDE.md). Every firmware function that makes or changes sound (a
+  kick effect, a break move, a drum, an FX, a live key) goes to the FM-1 first, then the VST as below, then VST-X:
+  rethought for it (anti-aliased, its own windows with a picture of what it does), its tests, its TEST. Menus, the
+  FM-1's screen, its storage and its hardware stay the firmware's. A change to CONTROLLER's protocol (app.c `ctl_on`)
+  goes to VST-X's controller too (its Processor::fm1*). Its page on the site: app/site/vstx.html at vstx/, its pictures VST-X 0.1.0's
+  windows (app/site/vstx_img/, JPEG), its download the repository's latest release; keep it in step with VST-X. Hidden
+  under Tools at first; the same day its repository public (FLEXOR: "expliquer la différence entre les deux VST ...
+  quand tu cliques sur la VST, il y ait marqué les deux trucs et ça guide ... la VST X ... plus utile à quelqu'un qui
+  n'a pas la machine"): the VST entry's two tabs VST and VST-X, vst/ opening on the two compared (#which: who each is
+  for, its + and −, a quick pick), a line on the front page's VST section and at the foot of tools/. FLEXOR may rename
+  the repository (Breaker X): GitHub redirects the old links, but put the new name in the pages' links.
 - **Download links** (26 Nov 2026, FLEXOR: "j'apprécie quand tu me mets un lien de téléchargement directement ici pour
   les tests du firmware ou VST"): every reply that brings a TEST (or a release) gives its direct download link (the
   draft's asset: `gh api repos/FLEXOR-R/loaf-breaker/releases?per_page=1`, the VST's `vst-test` likewise) once its
@@ -859,7 +873,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   effet snare sur la moitié de la mesure"): bmx_b[3] 5 (an older firmware reads OFF), brk_role_onkick(2, ..): dsp brk.c
   `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
   `rg_slx` / `rg_prx` the gains of a voice begun elsewhere (every role's but the snare's); engine test bb_run; scenario
-  breakmix (breakmix_on513.png).
+  breakmix (breakmix_on513.png). Heard only while the kicks play (7 Dec 2026, FLEXOR: "que le réglage 5 plus 13
+  dépende des kicks ... ça monte pas le volume quand les kicks sont tués"): app.c bmx_heard ON 5+13 as WITH KICK.
+  The page laid out (6 Dec 2026, FLEXOR: "le texte sort des cases ... que tout soit parfaitement cadré ... la ligne en
+  bas qui montre les touches noires pour l'enlever"): common.c `BMX_PAGE`, mixer.c draw_mixer 118 rows (88..205) there,
+  main.c draw_foot its cards alone from 206 (as SEQ); ACTIVE's six boxes 55 x 16, 17 apart from y 15, their names
+  centred (FONT_T only past 51 px); the faders 100 rows from 15. Scenario breakmix.
   ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
   steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
   `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding
@@ -883,6 +902,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
   set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
   scenario xbreed.
+- BRK SEQ's view 16 / 32 (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"; the 16 he had taken out
+  the day before back as an option): DISPLAY's ALGORITHM (K1 VIEW's twin until then; main.c glo_algo), set2.ptest[6]
+  app.c `PLV_TAG` 0xE0 | 1 16 (`pl_v16`; untagged 32, the start; RESET SCREEN 32); global.c poly_strip's one bar of 16
+  across the screen (the row framed white, as before 5 Dec 2026), poly_row_turn MIX after each bar; draw_hset's line
+  ALGORITHM: BRK SEQ n STEPS (SELECT: SYSTEM'S PARTS out for it). Probe plv16; scenario plview.
+- The header's BRK SEQ pattern (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break ... pas en mode
+  débutant"): screen.c draw_head after P1, EXPERT only, pl_name of pl_next (amber, ">") or set2.pl_cur (grey heard, dim
+  off or empty), cut to the room left of the level meter (3 px clear); main.c redraws RG_HEAD when pl_cur / pl_next /
+  poly_heard change (by pbp_poll). Scenario hdrbp.
 - BEGINNER reworked, the TUTORIAL shorter, BRK SEQ's grid in 32 (5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute
   break seq en mode presets ... plus d'options game changer au kick ... prends le temps de tester plus souvent le mode
   débutant"; then "enlève chaos en mode débutant", "mettre quand même sur le kick les EQ", "le graphique des eq pour la
@@ -1220,6 +1248,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   BOTH, 0.9.26, FLEXOR: no LATCH on FILTER; bk[18] BK_BROLL 0xE0 (0.9.50), bk[19..23] the ARP effects' THRU (0.9.51), none free now: older saves hold the STAB's leftovers there). ARP's
   tabs in EXPERT (`ui.opage`, ovl.c; SELECT both ways, 0.9.52): ARP EFFECTS (ALGORITHM the 16 effects in order, `ovl_step`, 0.9.52, FLEXOR; SEL + ALGORITHM the break there), BLACK KEYS (bk_turn, draw_bk), SEL BLK (0.9.49, FLEXOR, SEL KEYS at first: each black key a second function pressed with SEL held or locked, `kx2.selk` (1 + BKF_*, 0 its own) appended to OBJ_KX2; 0.9.70, FLEXOR: the REC key's too, `kx2.selrec` appended after `kit`, any function but ARP, bk_sel_dn bit 11), SEL WHITE (0.9.50, FLEXOR: each white key a shortcut with SEL, any kind on any key: NONE, KICK, PATTERN, BREAK, EFFECT, DROP, KIT, TRACK (0.9.63, FLEXOR: the whole track, stopped at once, playing at the break's loop end: main.c `trk_want`, track.c `trk_seam`, no restart; on the KICK and drum pages, stopped, keys 1-4 hear the drums first, SEL or not: `drum_hear_key`) and its value, `kx2.rsv` two bytes a key, ovl.c `sw_*`, main.c `sw_do` / `sw_held`; the tabs' names short, FLEXOR: ARP, BLK, SEL BLK, SEL WHITE (BLACK and SEL BLACK in full since 0.9.53, FLEXOR: there is room), KITS (0.9.54, FLEXOR: sixteen kits, a kick, a break, a tempo, a pattern each, 0 KEEP, `kx2.kit[16]` (kick, break, pattern) appended to OBJ_KX2 and their tempo in `kx2.rsv[32..47]` (`kit_bpm`: BPM - 49; for the pool, whose margin is then 3,076 B of the 3,072 the build wants; a shorter save: all KEEP), ovl.c `kit_*` / `draw_kits`, main.c `kit_apply`; SEL WHITE's kind SW_KIT loads one; RESET's KITS) (a fifth, SETTINGS, every white key at once, 0.9.50-0.9.51: gone, FLEXOR: the white keys set held, as ever, RESET's WHITE KEYS for all), no OVERLAY label; a white key held: K1 LENGTH, K2 PITCH, K3 MODE, K4 DECAY (0.9.50, FLEXOR: START gone, brk_keyset_t.start bits 4-7, each repeat fading, `brk_key_decay_ms`); 0.9.56, FLEXOR: SEL + a key with nothing assigned (white or black) plays as without SEL, SEL let go after it no tap; SEL + a roll no longer the kick alone; `bk_sel_dn` holds a key's SEL function until let go, app.c `bk_fn`; `bk_fn_shown` for the lights and the strip; 0.9.57, FLEXOR: SEL held or locked and a black key with knobs held, its knobs win over SEL + K1-K4, foot and knobs, main.c `bk_knobs_held`); MORE gone for now (0.259, FLEXOR; its idea: new black-key
   settings, e.g. the ARP effects one a key). SYSTEM › MIDI shows USB and TRS only (no BT box, 0.259). The simulator starts on FLEXOR LAYOUT (its scenarios).
+- HALF SPEED (HLF) crawls (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas correctement"):
+  since CHOPPAH the steps went on starting a slice each 16th while it was held, each read slowed for its 16th alone (the
+  break moved on at full speed, the slices' starts slowed); dsp brk.c suppressed() takes PAD_HALF (the sequencer
+  quiet, as the rolls), pads_changed: on, the voice playing runs on (no gate, round the break) or, none, the break's own
+  audio from its place; let go, the next step on the grid. Engine test half_run (about 4 slices in 8 steps at 0.5).
 - VINYL BREAK and the drums (17 Nov 2026, 0.9.67, FLEXOR: "le vinyl stop coupe le kick"): held with THRU BOTH or KICK,
   the drums' steps come from the render's record clock (app.c `v_pos`, from the pattern's last step `v_idx` + `v_since`,
   advancing by the tape's speed `spd`): kicks and drums further apart down to the stop, slowed by kick_speed/perc_speed.

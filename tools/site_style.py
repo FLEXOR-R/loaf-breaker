@@ -34,11 +34,11 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
 # Look A (27 Nov 2026, FLEXOR: "une identité visuelle un petit peu plus marquée ... des onglets un peu plus digestes"):
 # the site in five entries, each its pages (a row of tabs under the header): (entry, its first page, its pages)
 SECTIONS = [
-    ("VST", "vst/", [("vst/", "The plugin")]),
+    ("VST", "vst/", [("vst/", "VST"), ("vstx/", "VST-X")]),   # (vst/ opens on the two compared, 7 Dec 2026)
     ("Firmware", "install/", [("install/", "Install · Update"), ("emu/", "Try it"), ("backup/", "Backup")]),
     ("Sounds", "breaks/", [("breaks/", "Breaks"), ("import/", "Drum samples")]),
     ("Tools", "tools/", [("tools/", "All tools"), ("editor/", "Studio"), ("live/", "Live"), ("mirror/", "Mirror"),
-                         ("app/", "App"), ("vstx/", "VST-X")]),   # (VST-X: FLEXOR's own plugin, in the workshop, 7 Dec 2026)
+                         ("app/", "App")]),
     ("Manual", "manual/", [("start/", "Start in 5 minutes"), ("manual/", "The manual"),
                            ("manual/#controls", "Control map")]),
 ]
@@ -461,7 +461,7 @@ def main(site):
     page_of(site, "app", "App")
     page_of(site, "vst", "VST")          # (24 Nov 2026, FLEXOR: "un onglet VST sur le site": the plugin, its pictures)
     page_of(site, "tools", "Tools")      # (27 Nov 2026, look A: the four tools on one page)
-    page_of(site, "vstx", "VST-X")       # (7 Dec 2026, FLEXOR: VST-X under Tools, "plus caché": not indexed, no download)
+    page_of(site, "vstx", "VST-X")       # (7 Dec 2026: FLEXOR's own plugin, VST's second tab since its repository is public)
     page_of(site, "start", "Start")      # (27 Nov 2026, FLEXOR: "Start in 5 minutes" as its own page)
     fm1_page(site, "backup", "Backup", "Keep your work safe",
              "Your kicks, patterns and tracks, saved as one file on your computer. Put them back after an update, or on "

@@ -5,7 +5,10 @@
      montre les fonctionnalités comme sur l'autre page"): laid out as the front page (home.html): a hero, three things you
      do, then each feature beside its picture, the steps to install. The pictures are the VST 0.9.116 itself
      (app/site/vst_img/, copied to vst/ by tools/site_style.py), taken in its LOAF LORD skin. tools/site_style.py puts it
-     at vst/ on the site, with the site's style and header. -->
+     at vst/ on the site, with the site's style and header. 7 Dec 2026, FLEXOR: "comment faire ... pour expliquer la
+     différence entre les deux VST ... quand tu cliques sur la VST, il y ait marqué les deux trucs et ça guide": the page
+     opens on the two plugins side by side (#which: who each is for, what it does, what it doesn't, the quick pick), VST-X
+     (vstx/, its own page and VST's second tab) for those without an FM-1 or writing tracks. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,6 +24,29 @@
 <meta name="twitter:image" content="https://flexor-r.github.io/loaf-breaker/vst/sequencer.png">
 <style>/*SITE_CSS*/
 body.vstp main { display: block; }
+.which { padding: 22px 0 50px; display: grid; gap: 24px; }
+.which h1 { font-size: clamp(36px, 4.8vw, 56px); line-height: 1.02; margin: 8px 0 0; }
+.which .lead { color: var(--dim); font-size: 19px; max-width: 62ch; margin: 0; }
+.pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pick article { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.pick img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; display: block; border-bottom: 1px solid var(--line); background: #000; }
+.pick .in { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.pick .for { font: 700 13px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.pick h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.05; margin: 0; padding: 0; border: 0; display: block; }
+.pick p { margin: 0; color: var(--dim); font-size: 17px; }
+.pick ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 16px; color: var(--dim); }
+.pick li { padding-left: 22px; position: relative; }
+.pick li::before { position: absolute; left: 0; content: "+"; color: var(--fg); font-weight: 700; }
+.pick li.no::before { content: "\2212"; color: var(--faint); }
+.pick li b { color: var(--fg); font-weight: 600; }
+.pick .paths { margin-top: auto; padding-top: 6px; }
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.quick div { border-left: 2px solid var(--fg); padding: 2px 0 2px 16px; }
+.quick b { display: block; font: 700 22px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+.quick b em { font-style: normal; color: var(--faint); }
+.quick p { margin: 0; color: var(--dim); font-size: 16px; }
+.which .small { margin-top: 0; }
+.hero h2 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; margin: 12px 0 14px; max-width: 16ch; padding: 0; border: 0; display: block; }
 .hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 30px; align-items: center; padding: 26px 0 46px; }
 .hero h1 { font-size: clamp(36px, 4.8vw, 56px); line-height: 1.02; margin: 12px 0 14px; max-width: 16ch; }
 .hero p { margin: 0 0 22px; color: var(--dim); font-size: 19px; max-width: 46ch; }
@@ -68,7 +94,7 @@ body.vstp main { display: block; }
 @media (max-width: 860px) {
   .hero, .feat, .feat.flip { grid-template-columns: 1fr; padding-top: 10px; }
   .feat.flip > div { order: 0; }
-  .does, .steps, .pair { grid-template-columns: 1fr; }
+  .does, .steps, .pair, .pick, .quick { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
 </style>
@@ -79,10 +105,47 @@ body.vstp main { display: block; }
 <div class="page">
 <main id="content" tabindex="-1">
 
-<section class="hero">
+<section class="which" id="which">
+  <div><div class="eyebrow">On your computer</div><h1>Two plugins. Which one is yours?</h1></div>
+  <p class="lead">LOAF BREAKER comes as two plugins for Ableton, FL Studio and other DAWs. Both are free. One is the FM-1
+  itself in your DAW; the other is made for the studio, with no FM-1 needed.</p>
+  <div class="pick">
+    <article><img src="sequencer.png" alt="The LOAF BREAKER VST: the break's waveform over the sequencer" width="1400" height="850">
+      <div class="in"><div class="for">You have an FM-1</div><h2>LOAF BREAKER VST</h2>
+        <p>The FM-1's own firmware, running in your DAW, with a big screen for everything.</p>
+        <ul><li><b>Sounds exactly like your FM-1</b>: it is the same code</li>
+          <li>Kicks, patterns and tracks go to the machine and come back</li>
+          <li>Prepare your set at home, play it live on the FM-1</li>
+          <li>98 breaks, a song arranger, your FM-1 as its controller</li>
+          <li class="no">It works like the machine: its pages, its menus, its sound, rough edges included</li></ul>
+        <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download the VST</a><a class="btn" href="#vst">See it</a></div></div></article>
+    <article><img src="../vstx/window.jpg" alt="VST-X: the break cut into slices, the sequencer, the black keys, the kick, the drums and the mix in one window" width="1600" height="1037">
+      <div class="in"><div class="for">No FM-1, or writing tracks</div><h2>VST-X</h2>
+        <p>LOAF BREAKER's kicks, breaks and drums made again from scratch as a studio plugin.</p>
+        <ul><li><b>No FM-1 needed</b></li>
+          <li><b>A cleaner sound</b>: the kick runs at 8 times the rate, no aliasing in its distortions</li>
+          <li>Made for the mouse: one window, every curve grabbed, every effect drawn</li>
+          <li>Your own breaks and samples dropped in, kept in your project</li>
+          <li class="no">Its own engine: it doesn't sound exactly like the FM-1 and doesn't swap kicks or patterns with it
+          (an FM-1 can still play it as a controller)</li>
+          <li class="no">Brand new: version 0.1</li></ul>
+        <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/LOAF-LORD-S-DEN/releases/latest">Download VST-X</a><a class="btn" href="../vstx/">See VST-X</a></div></div></article>
+  </div>
+  <div class="quick">
+    <div><b><em>›</em> You play an FM-1</b><p>Take the <a href="#vst">VST</a>: what you make goes to the machine and
+    sounds the same there.</p></div>
+    <div><b><em>›</em> You don't have one</b><p>Take <a href="../vstx/">VST-X</a>: everything with the mouse, nothing
+    to plug in.</p></div>
+    <div><b><em>›</em> You write tracks</b><p>Take <a href="../vstx/">VST-X</a>. Keep the VST too if your set is played on
+    the FM-1: they install side by side.</p></div>
+  </div>
+  <p class="small">Windows and Mac. In your DAW they show up as LOAF BREAKER and LOAF BREAKER X.</p>
+</section>
+
+<section class="sec hero" id="vst">
   <div>
-    <div class="eyebrow">On your computer</div>
-    <h1>LOAF BREAKER, the plugin</h1>
+    <div class="eyebrow">For FM-1 players</div>
+    <h2>LOAF BREAKER VST</h2>
     <p><b>The FM-1's firmware, running in your DAW</b>: the same kicks, breaks and effects, the very same code, with a big
     screen for everything. In Ableton, FL Studio, Logic, Bitwig or on its own. Synced to your DAW, with a real sequencer,
     a song arranger and 98 breakbeats in CD quality.</p>
