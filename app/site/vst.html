@@ -26,6 +26,7 @@
 body.vstp main { display: block; }
 .which { padding: 22px 0 50px; display: grid; gap: 24px; }
 .which h1 { font-size: clamp(36px, 4.8vw, 56px); line-height: 1.02; margin: 8px 0 0; }
+.which .lead b { color: var(--fg); font-weight: 600; }
 .which .lead { color: var(--dim); font-size: 19px; max-width: 62ch; margin: 0; }
 .pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .pick article { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
@@ -107,44 +108,46 @@ body.vstp main { display: block; }
 
 <section class="which" id="which">
   <div><div class="eyebrow">On your computer</div><h1>Two plugins. Which one is yours?</h1></div>
-  <p class="lead">LOAF BREAKER comes as two plugins for Ableton, FL Studio and other DAWs. Both are free. One is the FM-1
-  itself in your DAW; the other is made for the studio, with no FM-1 needed.</p>
+  <p class="lead">LOAF BREAKER comes as two plugins for Ableton, FL Studio and other DAWs, both free, and neither needs an
+  FM-1 to run. <b>The VST</b> is the FM-1's firmware itself: it works exactly like the machine, so what you prepare in it
+  plays the same on the FM-1, but it keeps the machine's limits. <b>VST-X</b> goes much further, with an engine of its
+  own and none of those limits, but without the VST's link to the FM-1.</p>
   <div class="pick">
     <article><img src="sequencer.png" alt="The LOAF BREAKER VST: the break's waveform over the sequencer" width="1400" height="850">
-      <div class="in"><div class="for">You have an FM-1</div><h2>LOAF BREAKER VST</h2>
-        <p>The FM-1's own firmware, running in your DAW, with a big screen for everything.</p>
-        <ul><li><b>Sounds exactly like your FM-1</b>: it is the same code</li>
-          <li>Kicks, patterns and tracks go to the machine and come back</li>
-          <li>Prepare your set at home, play it live on the FM-1</li>
-          <li>98 breaks, a song arranger, your FM-1 as its controller</li>
-          <li class="no">It works like the machine: its pages, its menus, its sound, rough edges included</li></ul>
+      <div class="in"><div class="for">Works exactly like the FM-1</div><h2>LOAF BREAKER VST</h2>
+        <p>The FM-1's own firmware, running in your DAW with a big screen for every page. You don't need an FM-1 to use
+        it, but everything in it is made for the machine.</p>
+        <ul><li><b>Works and sounds exactly like the FM-1</b>: it is the same code</li>
+          <li>Prepare kicks, patterns and tracks, send them to your FM-1 and back</li>
+          <li>Play them live on the machine just as you made them</li>
+          <li>98 breaks, a song arranger, the FM-1 as its controller</li>
+          <li class="no">Built around the FM-1, it keeps its limits: the machine's pages and menus, its engine, its rough
+          edges</li></ul>
         <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download the VST</a><a class="btn" href="#vst">See it</a></div></div></article>
     <article><img src="../vstx/window.jpg" alt="VST-X: the break cut into slices, the sequencer, the black keys, the kick, the drums and the mix in one window" width="1600" height="1037">
-      <div class="in"><div class="for">No FM-1, or writing tracks</div><h2>VST-X</h2>
-        <p>LOAF BREAKER's kicks, breaks and drums made again from scratch as a studio plugin.</p>
-        <ul><li><b>No FM-1 needed</b></li>
-          <li><b>A cleaner sound</b>: the kick runs at 8 times the rate, no aliasing in its distortions</li>
+      <div class="in"><div class="for">Goes much further</div><h2>VST-X</h2>
+        <p>LOAF BREAKER's kicks, breaks and drums made again from scratch for the studio, free of the machine's limits.</p>
+        <ul><li><b>A cleaner sound</b>: the kick runs at 8 times the rate, no aliasing in its distortions</li>
           <li>Made for the mouse: one window, every curve grabbed, every effect drawn</li>
-          <li>Your own breaks and samples dropped in, kept in your project</li>
-          <li class="no">Its own engine: it doesn't sound exactly like the FM-1 and doesn't swap kicks or patterns with it
-          (an FM-1 can still play it as a controller)</li>
+          <li>The break and the drums in one sequencer, your own breaks and samples dropped in</li>
+          <li class="no">Not the FM-1's firmware: it doesn't sound exactly like the machine, and what you make in it
+          doesn't go to the FM-1 (an FM-1 can still play it as a controller)</li>
           <li class="no">Brand new: version 0.1</li></ul>
         <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/LOAF-LORD-S-DEN/releases/latest">Download VST-X</a><a class="btn" href="../vstx/">See VST-X</a></div></div></article>
   </div>
   <div class="quick">
-    <div><b><em>›</em> You play an FM-1</b><p>Take the <a href="#vst">VST</a>: what you make goes to the machine and
-    sounds the same there.</p></div>
-    <div><b><em>›</em> You don't have one</b><p>Take <a href="../vstx/">VST-X</a>: everything with the mouse, nothing
-    to plug in.</p></div>
-    <div><b><em>›</em> You write tracks</b><p>Take <a href="../vstx/">VST-X</a>. Keep the VST too if your set is played on
-    the FM-1: they install side by side.</p></div>
+    <div><b><em>›</em> You prepare for the FM-1</b><p>Take the <a href="#vst">VST</a>: what you make in it plays the
+    same on the machine.</p></div>
+    <div><b><em>›</em> You want to go further</b><p>Take <a href="../vstx/">VST-X</a>: tracks in your DAW with a cleaner
+    sound and more room, without the machine's limits.</p></div>
+    <div><b><em>›</em> Both</b><p>They install side by side: the VST for what goes on your FM-1, VST-X for the rest.</p></div>
   </div>
   <p class="small">Windows and Mac. In your DAW they show up as LOAF BREAKER and LOAF BREAKER X.</p>
 </section>
 
 <section class="sec hero" id="vst">
   <div>
-    <div class="eyebrow">For FM-1 players</div>
+    <div class="eyebrow">Works exactly like the FM-1</div>
     <h2>LOAF BREAKER VST</h2>
     <p><b>The FM-1's firmware, running in your DAW</b>: the same kicks, breaks and effects, the very same code, with a big
     screen for everything. In Ableton, FL Studio, Logic, Bitwig or on its own. Synced to your DAW, with a real sequencer,
