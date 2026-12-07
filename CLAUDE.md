@@ -29,9 +29,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   kick effect, a break move, a drum, an FX, a live key) goes to the FM-1 first, then the VST as below, then VST-X:
   rethought for it (anti-aliased, its own windows with a picture of what it does), its tests, its TEST. Menus, the
   FM-1's screen, its storage and its hardware stay the firmware's. A change to CONTROLLER's protocol (app.c `ctl_on`)
-  goes to VST-X's controller too (its Processor::fm1*). Its page on the site (7 Dec 2026, FLEXOR: "plus caché ... dans
-  Tools"): app/site/vstx.html at vstx/, Tools' last tab and a line at the foot of tools/, not indexed, no download (its
-  repository is private), its pictures VST-X 0.1.0's windows (app/site/vstx_img/, JPEG); keep it in step with VST-X.
+  goes to VST-X's controller too (its Processor::fm1*). Its page on the site: app/site/vstx.html at vstx/, its pictures VST-X 0.1.0's
+  windows (app/site/vstx_img/, JPEG), its download the repository's latest release; keep it in step with VST-X. Hidden
+  under Tools at first; the same day its repository public (FLEXOR: "expliquer la différence entre les deux VST ...
+  quand tu cliques sur la VST, il y ait marqué les deux trucs et ça guide ... la VST X ... plus utile à quelqu'un qui
+  n'a pas la machine"): the VST entry's two tabs VST and VST-X, vst/ opening on the two compared (#which: who each is
+  for, its + and −, a quick pick), a line on the front page's VST section and at the foot of tools/. FLEXOR may rename
+  the repository (Breaker X): GitHub redirects the old links, but put the new name in the pages' links.
 - **Download links** (26 Nov 2026, FLEXOR: "j'apprécie quand tu me mets un lien de téléchargement directement ici pour
   les tests du firmware ou VST"): every reply that brings a TEST (or a release) gives its direct download link (the
   draft's asset: `gh api repos/FLEXOR-R/loaf-breaker/releases?per_page=1`, the VST's `vst-test` likewise) once its

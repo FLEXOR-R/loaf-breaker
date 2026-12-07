@@ -1,17 +1,16 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- LOAF BREAKER's VST-X page (7 Dec 2026, FLEXOR: "un endroit du site internet, la VST-X en la présentant pour ce
-     qu'elle est ... comme quelque chose de plus caché ... dans Tools"): VST-X, FLEXOR's independent plugin (LOAF BREAKER
-     X, its own engine, FLEXOR-R/LOAF-LORD-S-DEN, private), shown as a workshop project: under Tools only (its last tab,
-     a line at the foot of tools/), not indexed, no download (its repository is private). Its pictures are VST-X 0.1.0's
-     own windows (app/site/vstx_img/, copied to vstx/ by tools/site_style.py). Keep it in step with VST-X's README. -->
+     qu'elle est"): VST-X, FLEXOR's independent plugin (LOAF BREAKER X, its own engine, FLEXOR-R/LOAF-LORD-S-DEN). First
+     under Tools, hidden; the same day its repository public (FLEXOR: "je vais passer le dépôt en public"), so VST's second
+     tab, its download its latest release, and vst/ opens on the two plugins compared (#which). Its pictures are VST-X
+     0.1.0's own windows (app/site/vstx_img/, copied to vstx/ by tools/site_style.py). Keep it in step with VST-X. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>LOAF BREAKER · VST-X</title>
-<meta name="description" content="VST-X: LOAF BREAKER's kicks, breaks and drums as a plugin of their own, built for writing tracks in a DAW. In the workshop.">
+<meta name="description" content="VST-X: LOAF BREAKER's kicks, breaks and drums as a plugin of their own, built for writing tracks in a DAW. Free, for Windows and Mac.">
 <style>/*SITE_CSS*/
 body.vstx main { display: block; }
 .hero { display: grid; grid-template-columns: .85fr 1.15fr; gap: 30px; align-items: center; padding: 26px 0 46px; }
@@ -42,12 +41,19 @@ body.vstx main { display: block; }
 .two section { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 18px 20px; }
 .two h3 { margin: 0 0 8px; font-size: 24px; color: var(--fg); }
 .two p { margin: 0; color: var(--dim); font-size: 16px; }
+.paths { display: flex; gap: 10px; flex-wrap: wrap; }
+.small { margin-top: 16px; font: 500 14px/1.45 var(--f-body); color: var(--faint); max-width: 60ch; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.steps div { border-left: 2px solid var(--fg); padding: 2px 0 2px 16px; }
+.steps b { display: block; font: 700 24px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+.steps b em { font-style: normal; color: var(--faint); margin-right: 8px; }
+.steps p { margin: 0; color: var(--dim); font-size: 16px; overflow-wrap: anywhere; }
 .ver { font: 500 13px/1.5 var(--f-body); color: var(--faint); max-width: 80ch; }
 @media (max-width: 980px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .hero, .feat, .feat.flip { grid-template-columns: 1fr; padding-top: 10px; }
   .feat.flip > div { order: 0; }
-  .pair, .two { grid-template-columns: 1fr; }
+  .pair, .two, .steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
 </style>
@@ -60,11 +66,13 @@ body.vstx main { display: block; }
 
 <section class="hero">
   <div>
-    <span class="wip">In the workshop</span>
+    <div class="eyebrow">The studio plugin</div>
     <h1>VST-X</h1>
     <p><b>LOAF BREAKER's kicks, breaks and drums as a plugin of their own</b>, built for writing tracks in Ableton or
     FL Studio. Not the FM-1 in your DAW: a new instrument with its own engine, and no FM-1 needed.</p>
-    <p>It isn't out yet. This page shows where it stands.</p>
+    <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/LOAF-LORD-S-DEN/releases/latest">Download (Windows, Mac)</a><a class="btn" href="../vst/#which">VST or VST-X?</a></div>
+    <div class="small">Free · VST3 and Standalone on Windows; VST3, AU and Standalone on a Mac · Brand new: version 0.1,
+    it grows with each version.</div>
   </div>
   <img class="shot" src="window.jpg" width="1600" height="1037" alt="VST-X's window: a break cut into slices, one sequencer for the break and the drums, the black keys, the kick, the drums and the mix">
 </section>
@@ -146,8 +154,22 @@ body.vstx main { display: block; }
     <section><h3>In your mix</h3><p>The kick, the drums and the break on outputs of their own, the loudness in LUFS and
     true peak, presets as files, everything you import saved in the project.</p></section>
   </div>
-  <p class="ver">VST-X 0.1.0, December 2026: Windows (VST3, Standalone) and Mac (VST3, AU, Standalone). It isn't
-  available to download yet.</p>
+</section>
+
+<section class="sec" id="get">
+  <div><div class="eyebrow">Get started</div><h2>Three steps</h2></div>
+  <div class="steps">
+    <div><b><em>1</em>Download</b><p>The Windows zip, or the Mac zip, from <a href="https://github.com/FLEXOR-R/LOAF-LORD-S-DEN/releases/latest">the latest release</a>.</p></div>
+    <div><b><em>2</em>Install</b><p>Windows 10 or 11, 64-bit: copy <strong>LOAF BREAKER X.vst3</strong> into
+    C:\Program Files\Common Files\VST3. Mac (macOS 11 or later): run <strong>xattr -cr</strong> on the unzipped folder
+    once (it isn't signed by Apple), then copy <strong>LOAF BREAKER X.vst3</strong> into ~/Library/Audio/Plug-Ins/VST3 and
+    <strong>LOAF BREAKER X.component</strong> into ~/Library/Audio/Plug-Ins/Components.</p></div>
+    <div><b><em>3</em>Play</b><p>Rescan your plugins, put LOAF BREAKER X on an instrument track and press play in your
+    DAW. Or open the standalone app.</p></div>
+  </div>
+  <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/LOAF-LORD-S-DEN/releases/latest">Download (Windows, Mac)</a><a class="btn" href="../vst/">The FM-1's VST</a></div>
+  <p class="ver">The pictures: VST-X 0.1.0, December 2026. VST-X is FLEXOR's, its own engine, made for LOAF BREAKER's
+  sound; it shares no code with the FM-1's firmware.</p>
 </section>
 
 </main>
