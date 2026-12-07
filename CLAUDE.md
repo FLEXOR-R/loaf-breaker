@@ -29,7 +29,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   kick effect, a break move, a drum, an FX, a live key) goes to the FM-1 first, then the VST as below, then VST-X:
   rethought for it (anti-aliased, its own windows with a picture of what it does), its tests, its TEST. Menus, the
   FM-1's screen, its storage and its hardware stay the firmware's. A change to CONTROLLER's protocol (app.c `ctl_on`)
-  goes to VST-X's controller too (its Processor::fm1*).
+  goes to VST-X's controller too (its Processor::fm1*). Its page on the site (7 Dec 2026, FLEXOR: "plus caché ... dans
+  Tools"): app/site/vstx.html at vstx/, Tools' last tab and a line at the foot of tools/, not indexed, no download (its
+  repository is private), its pictures VST-X 0.1.0's windows (app/site/vstx_img/, JPEG); keep it in step with VST-X.
 - **Download links** (26 Nov 2026, FLEXOR: "j'apprécie quand tu me mets un lien de téléchargement directement ici pour
   les tests du firmware ou VST"): every reply that brings a TEST (or a release) gives its direct download link (the
   draft's asset: `gh api repos/FLEXOR-R/loaf-breaker/releases?per_page=1`, the VST's `vst-test` likewise) once its
