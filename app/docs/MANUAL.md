@@ -723,6 +723,9 @@ to HOME.
 | K3 COND | ALWAYS, 75 %, 50 %, 25 % (it plays that often), 1:2 (the first loop of two), 2:2 (the second) |
 | K4 NUDGE | On time … 7/16 of a step late |
 
+An empty step held comes on as soon as you turn one of its settings (its NOTE, HH / OH, HITS, COND or NUDGE), as if
+you had put it: let go, it stays on.
+
 ![A kick step held: NOTE, HITS, COND, NUDGE](img/seq-step.png "A step held")
 
 ### The break's steps

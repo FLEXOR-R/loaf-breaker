@@ -552,6 +552,19 @@ static void lane_sound_text(char *t)
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's drum lanes as EXPERT's (0.229: K1 FILL again, the BEAT presets of
  * 0.224-0.228 gone, FLEXOR: "a sequencer without them"), but no step menu (a step held: nothing) and K4 LENGTH the
  * kick's alone (0.227: 16, 32, 64; a drum lane says EXPERT) */
+/* (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de tuile posée dessus ... poser une note,
+ * ça compte comme si j'avais posé une step ... sinon on a l'impression qu'on change rien") a held step's setting turned
+ * (its NOTE, HH / OH, HITS, COND, NUDGE): an empty step comes on with it, as if its key had put it */
+static void held_step_on(void)
+{
+    uint32_t s = ui.note_key - 1u, m = sl_get(pat_now(), ui.seq_lane);
+    if (!ui.note_key || m >> s & 1u)
+        return;
+    sl_set(pat_now(), ui.seq_lane, m | 1u << s);
+    tut_lane++;
+    pat_lanes_out();
+    ui.redraw |= RG_BLOCKS;
+}
 static void lane_knob(int i, int32_t d)
 {
     static const char *const NAME[4] = {"FILL", "SOUND", "LANE", "LENGTH"};
@@ -569,6 +582,7 @@ static void lane_knob(int i, int32_t d)
         static const char *const W[4] = {"", "HITS", "COND", "NUDGE"};
         if (!i && dr == DR_HAT) {        /* (0.9.97, FLEXOR: K1 on a hat step, HH (closed) or OH (open): right open) */
             hat_open_set(set.pattern, ks, d > 0);
+            held_step_on();
             ui.note_turned = 1u;
             set_dirty = 1u;
             say_int("HAT", (int32_t)ks + 1, "");
@@ -585,6 +599,7 @@ static void lane_knob(int i, int32_t d)
                                           * FILL gone with the FILL) */
         else
             *b = (uint8_t)((*b & 0x1Fu) | (uint32_t)clamp((int32_t)(*b >> 5) + (d > 0 ? 1 : -1), 0, 7) << 5);
+        held_step_on();
         ui.note_turned = 1u;
         set_dirty = 1u;
         seq_value(i, t);
@@ -598,6 +613,7 @@ static void lane_knob(int i, int32_t d)
         uint32_t s = ui.note_key - 1u, ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;
         int32_t v = kick_note(pat_now(), ks) + (d > 0 ? 1 : -1);
         kick_note_set(pat_now(), ks, v);
+        held_step_on();
         ui.note_turned = 1u;
         set_dirty = 1u;
         t[0] = 0;

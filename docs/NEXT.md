@@ -11,3 +11,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   slice, only played slower, so the break never slowed.
 - The header shows BRK SEQ's pattern next to the pattern (P1 BP1, or the preset's name), in EXPERT: grey while heard,
   dim while BRK SEQ is off or empty, amber with > when the next one is waiting for the bar's end.
+- SEQ: an empty step held now comes on as soon as you turn one of its settings (the kick's NOTE, the hat's HH / OH,
+  HITS, COND, NUDGE): before, the setting changed but the step stayed off, so nothing seemed to happen.

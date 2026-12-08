@@ -615,6 +615,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   brkview rewritten (FULL, GROOVE); the HOME and SEQ counts in poly reclayer dropppat domains seqfollow chaos chskey
   backup chaosplus stepbrk brkcore recounted. The VST: the PATTERN tabs STEP and BRK SEQ are no sequencer grid
   (SeqPanel) there, to see to when the VST follows.
+- A held step's setting puts the step (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de
+  tuile posée dessus ... poser une note, ça compte comme si j'avais posé une step"): seq.c `held_step_on` in lane_knob's
+  NOTE, HH / OH, HITS / COND / NUDGE branches (the step on, its key's release no toggle as ever). Scenario stepnote.
 - A pattern picked plays out the one playing (2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step,
   aller au bout des steps pour changer de pattern"): app.c `pat_next_full` (set by seq.c pattern_pick and the Studio's
   pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /
