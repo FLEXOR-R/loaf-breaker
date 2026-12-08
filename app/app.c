@@ -584,7 +584,11 @@ typedef struct {
                                           * comme je peux mettre plusieurs harpes") the NTE keys: [0] NTE_TAG; [1 + j] key
                                           * j's (0..10): bits 0-5 its NOTE + 24 (-24..+24 semitones), bits 6-7 its TARGET
                                           * (NT_KICK, NT_BREAK, NT_BOTH); [12..13] the LATCH, a bit a key. Untagged: +12,
-                                          * KICK, no LATCH (ntk_*). set2's last field: a new one is appended after it */
+                                          * KICK, no LATCH (ntk_*) */
+    uint8_t chn[8][8];                   /* (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... quand je joue le
+                                          * premier, les autres s'enchaînent ... jusqu'à 256 steps") SONG › CHAIN: 8
+                                          * chains of 8 places, each 1 + a pattern (0..63), 0 none */
+    uint8_t chn_off;                     /* its K4 CHAINS: 1 off, 0 on. set2's last field: a new one appended after it */
 } set2_t;
 #define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");

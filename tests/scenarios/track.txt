@@ -38,7 +38,7 @@ turn SELECT 1 10
 wait 200
 turn SELECT 1 10
 wait 200
-turn SELECT 3 10   # (0.9.58: past DROPS)
+turn SELECT 4 10   # (0.9.58: past DROPS; 8 Dec 2026: and CHAIN)
 wait 300
 tap PLAY
 wait 300
@@ -67,7 +67,7 @@ turn SELECT 1 10
 wait 200
 turn SELECT 1 10
 wait 200
-turn SELECT 3 10   # (0.9.58: past DROPS)
+turn SELECT 4 10   # (0.9.58: past DROPS; 8 Dec 2026: and CHAIN)
 wait 200
 tap PLAY
 wait 300

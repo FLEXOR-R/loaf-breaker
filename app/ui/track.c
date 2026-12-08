@@ -8,10 +8,11 @@
 
 static void page_say(void);
 static void break_ask(uint32_t i);      /* (main.c) */
-#define NTPART 8u
-static const char *const TPART[NTPART] = {"TRACKS", "PLAY", "DROP", "KNOB", "BUILD", "RESET", "BUILD BRK", "DROP BANK"};
-#define NTORD 6u
-static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 4u, 6u, 7u};   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
+#define NTPART 9u
+static const char *const TPART[NTPART] = {"TRACKS", "PLAY", "DROP", "KNOB", "BUILD", "RESET", "BUILD BRK", "DROP BANK",
+                                          "CHAIN"};
+#define NTORD 7u
+static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 4u, 6u, 7u, 8u};   /* (8 Dec 2026, FLEXOR: CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
 static const char *const BROLL_NAME[2] = {"STILL", "ROLL"};
 static const char *const BFROM_NAME[3] = {"BUILD START", "HALF WAY", "LAST QUARTER"};   /* (ENV's parts in order: BUILD after DROP; LOAF BREAKER TEST:
                                           * KNOB out (EDIT KICK's KNOBS has it all), RESET on GLO, its sixth part) */
@@ -1305,11 +1306,141 @@ static void trk_item_text(const track_t *t, uint32_t i, char *s, char *r)   /* "
         int_text((int32_t)t->rep[i], r + 1);
     }
 }
+/* ---- SONG › CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... les patterns 10, 11, 12, 13 jouent
+ * toujours ensemble en live ... quand je joue le premier, les autres s'enchaînent ... jusqu'à 256 steps"; "8 colonnes de
+ * 8 comme dans track"): eight chains (the columns C1-C8) of eight places (the rows), each a pattern or none (set2.chn).
+ * Playing, a pattern that begins a chain (its first place) brings the chain: each of its patterns played to its own end
+ * (its longest lane, as a pattern picked by hand), then the next place, round to the first; a pattern picked by hand
+ * (PRESETS, SEL + a key, a track, a drop) takes over and the chain stops, unless it is one that begins a chain. K1 the
+ * chain, K2 the place, K3 its pattern (- none, P1-P64), K4 CHAINS ON / OFF; ALGORITHM the places in turn ---- */
+static uint8_t chn_c, chn_r;             /* the place edited */
+static int8_t ch_run = -1, ch_pos, ch_nrow = -1;   /* the chain playing, its place, the place next (-1 none) */
+static int32_t ch_seen = -1;             /* the pattern last seen in */
+static int32_t ch_next = -1;             /* the pattern the chain brings next, 0..63 (-1 none) */
+static uint16_t ch_at = 0xFFFFu;         /* (the step it was asked on: once a pattern's end) */
+static int32_t chain_after(uint32_t c, uint32_t r)   /* the next place with a pattern after r, round; -1 none */
+{
+    uint32_t k;
+    for (k = 1u; k <= 8u; k++)
+        if (set2.chn[c & 7u][(r + k) & 7u])
+            return (int32_t)((r + k) & 7u);
+    return -1;
+}
+static void chain_poll(void)             /* each frame: which chain plays, what comes next */
+{
+    int32_t p = (int32_t)pat_cur(), r;
+    uint32_t c;
+    if (set2.chn_off || ui.trk_on) {
+        ch_run = -1;
+        ch_next = -1;
+        ch_seen = p;
+        return;
+    }
+    if (p != ch_seen || ch_run < 0) {   /* (none playing: looked for every frame, a chain just written too) */
+        ch_seen = p;
+        if (ch_run >= 0 && ch_nrow >= 0 && p == (int32_t)set2.chn[ch_run][ch_nrow] - 1)
+            ch_pos = ch_nrow;            /* (the chain's next: on) */
+        else {
+            ch_run = -1;
+            for (c = 0u; c < 8u && ch_run < 0; c++)
+                if ((r = chain_after(c, 7u)) >= 0 && (int32_t)set2.chn[c][r] - 1 == p) {
+                    ch_run = (int8_t)c;
+                    ch_pos = (int8_t)r;
+                    app_say("CHAIN", c == 0u ? "C1" : c == 1u ? "C2" : c == 2u ? "C3" : c == 3u ? "C4" : c == 4u ? "C5"
+                            : c == 5u ? "C6" : c == 6u ? "C7" : "C8");
+                }
+        }
+    }
+    ch_nrow = ch_run >= 0 ? (int8_t)chain_after((uint32_t)ch_run, (uint32_t)ch_pos) : (int8_t)-1;
+    ch_next = ch_nrow >= 0 ? (int32_t)set2.chn[ch_run][ch_nrow] - 1 : -1;
+    if (ch_next == p && ch_nrow == ch_pos)
+        ch_next = -1;                    /* (a chain of one pattern: nothing to bring) */
+}
+static void chain_value(int i, char *t)
+{
+    uint32_t v = set2.chn[chn_c & 7u][chn_r & 7u];
+    t[0] = 0;
+    if (i == 0) {
+        t[0] = 'C';
+        int_text((int32_t)chn_c + 1, t + 1);
+    } else if (i == 1)
+        int_text((int32_t)chn_r + 1, t);
+    else if (i == 2) {
+        if (!v)
+            text_cat(t, "-");
+        else {
+            t[0] = 'P';
+            int_text((int32_t)v, t + 1);
+        }
+    } else
+        text_cat(t, set2.chn_off ? "OFF" : "ON");
+}
+static void chain_turn(int i, int32_t d)
+{
+    int dir = d > 0 ? 1 : -1;
+    if (i == 0)
+        chn_c = (uint8_t)((chn_c + 8 + dir) & 7);
+    else if (i == 1)
+        chn_r = (uint8_t)((chn_r + 8 + dir) & 7);
+    else if (i == 2) {
+        int32_t v = (int32_t)set2.chn[chn_c & 7u][chn_r & 7u] + d;
+        set2.chn[chn_c & 7u][chn_r & 7u] = (uint8_t)(v < 0 ? 0 : v > (int32_t)NPAT_ALL ? (int32_t)NPAT_ALL : v);
+        set_dirty = 1u;
+    } else {
+        set2.chn_off = (uint8_t)(dir < 0);
+        set_dirty = 1u;
+    }
+}
+static void chain_algo(int32_t d)        /* (ALGORITHM: the places in turn, a chain after the other) */
+{
+    uint32_t k = (uint32_t)(chn_c * 8u + chn_r) + (d > 0 ? 1u : 63u);
+    chn_c = (uint8_t)((k >> 3) & 7u);
+    chn_r = (uint8_t)(k & 7u);
+    app_say("CHAIN", "");
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void chain_picture(void)          /* the 8 x 8 grid: the place edited framed, the chain playing lit, its place
+                                          * playing white, the next amber */
+{
+    uint32_t c, r;
+    char t[8];
+    for (c = 0u; c < 8u; c++) {
+        int32_t x = 1 + (int32_t)c * 30;
+        t[0] = 'C';
+        int_text((int32_t)c + 1, t + 1);
+        cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == ch_run ? C_HI : C_GRAY);
+        for (r = 0u; r < 8u; r++) {
+            int32_t y = 16 + (int32_t)r * 16;
+            uint32_t v = set2.chn[c][r];
+            int now = (int32_t)c == ch_run && (int32_t)r == ch_pos, nx = (int32_t)c == ch_run && (int32_t)r == ch_nrow;
+            uint16_t bg = now ? C_HI : nx ? C_AMB : v ? C_BLOCK : C_BLACK;
+            if (v || now)
+                cv_rect(x, y, 28, 14, bg);
+            else
+                cv_rect(x + 10, y + 7, 8, 1, C_LINE);
+            if (c == chn_c && r == chn_r) {
+                cv_rect(x - 1, y - 1, 30, 1, C_WHITE);
+                cv_rect(x - 1, y + 14, 30, 1, C_WHITE);
+                cv_rect(x - 1, y - 1, 1, 16, C_WHITE);
+                cv_rect(x + 28, y - 1, 1, 16, C_WHITE);
+            }
+            if (v) {
+                t[0] = 'P';
+                int_text((int32_t)v, t + 1);
+                cv_text(x + (28 - text_w(&FONT_T, t)) / 2, y + 1, &FONT_T, t, now || nx ? C_BLACK : C_WHITE);
+            }
+        }
+    }
+}
 static void track_value(int i, char *t)
 {
     const track_t *tr = trk_now();
     char r[6];
     t[0] = 0;
+    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+        chain_value(i, t);
+        return;
+    }
     if (RST_ON) {                        /* RESET (GLO): what, and K2-K4: the clicks */
         if (i == 3)                      /* (LOAF BREAKER, 0.239, FLEXOR: K4 what, K2 the clicks, then GLO) */
             text_cat(t, RST_NAME[ui.rst_sel % NRST]);
@@ -1437,7 +1568,8 @@ static void track_say(int i)             /* the knob turned, on the strip */
     static const char *const N[NTPART][4] = {{"KICK", "PUT", "LOOPS", "BREAK"}, {"PLAY", "FROM ITEM", "AT THE END", ""},
                                         {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"}, {"", "", "", ""},
                                         {"BUILD STYLE", "SWEEP", "RISER", "GAP"}, {"RESET", "RESET", "RESET", "RESET"},
-                                        {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"}};
+                                        {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"},
+                                        {"CHAIN", "STEP", "PATTERN", "CHAINS"}};
     char t[20];
     track_value(i, t);
     int drp = !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
@@ -1457,6 +1589,11 @@ static void track_turn(int i, int32_t d)
     track_t *t = trk_now();
     uint32_t c = ui.trk_cur % TRK_ITEMS;
     int dir = d > 0 ? 1 : -1;
+    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+        chain_turn(i, d);
+        track_say(i);
+        return;
+    }
     if (RST_ON) {                        /* RESET (GLO): K1 (or ALGORITHM) what; K2, K3 or K4 turned RST_TURNS clicks:
                                           * done (then 3 s of nothing: the clicks past the last don't count) */
         if (rst_cool())
@@ -1829,6 +1966,11 @@ static void track_picture(int32_t top)
     uint32_t i, n = trk_len(t);
     char s[20], r[8];
     cv_oy = -top;
+    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+        chain_picture();
+        cv_oy = 0;
+        return;
+    }
     if (RST_ON) {                        /* RESET (GLO): the list (K4), what it puts back, the clicks */
         uint32_t w = ui.rst_sel % NRST;
         uint32_t on = rst_live() ? ui.rst_n : 0u;

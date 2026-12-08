@@ -24,3 +24,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   while its second bar plays, then takes over on the loop's first step, the last hit of the old one ringing into it.
   Before, the break went silent for about 35 ms at each change. (Splits and one-bar breaks still change the old way,
   at the loop's end too.)
+- SONG › CHAIN, a new tab after DROP BANK: eight chains of up to eight patterns each (an 8 x 8 grid). Pick a chain's
+  first pattern and the others follow on their own, each played to its end, then round to the first: up to 512 steps
+  of patterns in a row. K1 the chain, K2 the place, K3 its pattern, K4 CHAINS ON / OFF; ALGORITHM moves along the
+  places. Picking another pattern by hand takes over at the end of the one playing.

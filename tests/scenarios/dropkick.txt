@@ -30,7 +30,7 @@ expect kslot 3
 tap PLAY
 wait 300
 turn PRESET -7 10
-turn SELECT 3 10   # (0.9.58: past DROPS)
+turn SELECT 4 10   # (0.9.58: past DROPS; 8 Dec 2026: and CHAIN)
 wait 300
 expect page 8
 turn PRESET 1 10

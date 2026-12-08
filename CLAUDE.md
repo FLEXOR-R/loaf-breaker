@@ -396,6 +396,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   way, muted just before the loop's end. Engine test test_swap_loop; scenario brkglide (its wav: 35 ms of silence
   before, none now). Next (FLEXOR, same day): split further (A B A B by quarters), a progressive change; SONG's last two
   tabs (break changes, CHAIN: patterns chained, 8 x 8 as TRACKS, up to 256 steps).
+- SONG › CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... quand je joue le premier, les autres
+  s'enchaînent ... jusqu'à 256 steps"; "deux onglets à la fin, après drop ... un pour chaîner les patterns ... 8 colonnes
+  de 8, comme dans track"; he doesn't play TRACKS himself, a rework later for other players): SONG's last tab (track.c
+  TPART / TORDER 8, NTPART 9; main.c KN_TRK[6]), set2.chn[8][8] (1 + a pattern, 0 none) and chn_off (K4 CHAINS),
+  appended to set2. track.c `chain_poll` each frame (main.c, before the pattern switch): a pattern that is a chain's
+  first place brings the chain (stopped too: armed), `ch_next` its next place's pattern, put in pat_next (full: at the
+  pattern's own end) once a step (`ch_at`, the step it was asked on: the pattern just in is still on that step); a
+  pattern picked by hand in its place stops it (unless it starts one); off during a track. K1 CHAIN, K2 STEP, K3 PATTERN,
+  K4 CHAINS; ALGORITHM `chain_algo`; `chain_picture` the 8 x 8 grid. Probes chrun chpos; scenario chain (track,
+  dropkick, droppat recounted for the tab). The second tab FLEXOR spoke of (the break changes'?) not made: to ask.
 - The slices' roles on HOME (29 Nov 2026, FLEXOR, from CHOPPAH's PERFORM in a player's video): screen.c draw_blocks
   writes each slice's role from brk_get_break()->roles (brk_auto_roles, CHAOS's Slice Map) top left, K S H P (in that
   order when several), black in a band of seq.c's DR_COL (FLEXOR: "les lettres sont un peu par dessus le gris"), the
