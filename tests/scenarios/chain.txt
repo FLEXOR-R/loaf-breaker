@@ -1,7 +1,8 @@
-# LOAF BREAKER (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... quand je joue le premier, les autres
-# s'enchaînent ... 8 colonnes de 8 comme dans track"): SONG › CHAIN, chain C1 P1 P2 P3. PLAY on P1: the chain plays,
-# P2 at P1's end, P3 at P2's, then P1 again (armed already stopped on P1, its first); PRESETS (a pattern by hand)
-# takes over at the end of the pattern playing and the chain stops.
+# LOAF BREAKER (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... 8 colonnes de 8 comme dans track"; then "de
+# 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça recommencera à 1 ... une grande roue ... des
+# chains de break pattern ... B1 jusqu'à B8"): SONG › CHAIN, C1 = P1 P2 P3; PRESETS left of P1 goes to C8 .. C1 (the
+# wheel); C1 picked: P1, then P2, P3, P1 each at the other's end; PRESETS left of C1, P64: by hand, the chain ends.
+# SONG › BRK CHAIN, B1 = BP1 BP2; on BRK SEQ, PRESETS left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
 #   app/build/host/loaf-breaker_host tests/scenarios/chain.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -17,12 +18,15 @@ wait 100
 turn K2 1 10
 turn K3 3 10
 wait 200
-shot chain.png
-expect chrun 0
-tap PLAY
-wait 300
+expect chrun -1
+turn PRESET -8 10
+wait 200
 expect chrun 0
 expect chpos 0
+expect pattern 0
+shot chain.png
+tap PLAY
+wait 300
 expect pattern 0
 wait 2800
 expect pattern 1
@@ -31,14 +35,70 @@ wait 2820
 expect pattern 2
 expect chpos 2
 shot chain_play.png
-wait 2820
+tap PLAY
+wait 200
 expect pattern 0
 expect chpos 0
-turn PRESET 4 10
-wait 200
 expect chrun 0
-wait 3000
-expect pattern 4
+tap PLAY
+wait 300
+wait 2800
+expect pattern 1
+expect chpos 1
+turn PRESET -1 10
+wait 200
 expect chrun -1
+wait 3000
+expect pattern 63
+expect chrun -1
+tap PLAY
+wait 300
+turn SELECT 1 10
+wait 200
+expect tpage 9
+turn K2 -2 10
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 200
+shot chain_brk.png
+tap HOME
+wait 200
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect chpg 3
+expect plcur 0
+turn PRESET -8 10
+wait 200
+expect bchrun 0
+expect plcur 0
+tap PLAY
+wait 300
+wait 2800
+expect plcur 1
+expect bchpos 1
+tap PLAY
+wait 200
+expect plcur 0
+expect bchpos 0
+tap PLAY
+wait 300
+wait 2800
+expect plcur 1
+wait 2820
+expect plcur 0
+expect bchpos 0
+turn PRESET 1 10
+wait 100
+expect bchrun 0
+turn PRESET -2 10
+wait 100
+expect bchrun -1
 tap PLAY
 wait 300

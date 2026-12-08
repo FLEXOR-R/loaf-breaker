@@ -1344,13 +1344,60 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
-static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets and SHRED's schemes, round (a wheel) */
+/* (8 Dec 2026, FLEXOR: "des chains de break pattern pour chaîner des patterns de break ... B1 jusqu'à B8") chain c of
+ * BRK SEQ patterns picked on BRK SEQ's wheel (after its patterns and presets): its first in at the bar's end (stopped,
+ * or already playing: at once), each place then played for its own bars (its longest lane), round */
+static void bchain_pick(uint32_t c)
 {
-    uint32_t from = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL, n = pl_turn(from, d);
+    int32_t r = chain_after(kfxm.bchn, c, 7u);
+    uint32_t code;
+    char t[4];
+    chain_name(t, 1, c);
+    bch_pend = (int8_t)c;
+    ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+    if (r < 0) {
+        app_say(t, "EMPTY");
+        return;
+    }
+    code = (uint32_t)kfxm.bchn[c][r] - 1u;
+    if (playing_now() && code != set2.pl_cur % PL_WHEEL) {
+        pl_next = (uint8_t)code;
+        app_say("NEXT BRK CHAIN", t);
+        return;
+    }
+    pl_next = 0xFFu;
+    set2.pl_cur = (uint8_t)code;
+    poly_push();
+    bch_run = (int8_t)c;
+    bch_pos = (int8_t)r;
+    bch_pend = -1;
+    bch_bars = 0u;
+    app_say("BRK CHAIN", t);
+}
+static uint32_t bch_len(void)            /* (the BRK SEQ pattern playing's bars: its longest lane, one at least) */
+{
+    uint32_t l, b = 1u;
+    for (l = 0u; l < 5u; l++)
+        if (pl_bars(l) > b)
+            b = pl_bars(l);
+    return b;
+}
+static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets and SHRED's schemes, then the chains
+                                          * B1-B8, round (a wheel) */
+{
+    uint32_t w = PL_WHEEL + 8u, at = bch_pend >= 0 ? PL_WHEEL + (uint32_t)bch_pend : pl_next < PL_WHEEL ? pl_pos(pl_next)
+                 : bch_run >= 0 ? PL_WHEEL + (uint32_t)bch_run : pl_pos(set2.pl_cur % PL_WHEEL);
+    uint32_t to = (at + (d > 0 ? 1u : w - 1u)) % w, n;
     brk_status_t st;
     char t[12];
     if (poly_pick_at_drop(d))            /* (1 Dec 2026, FLEXOR: as the kick and the break, in a build: at the drop) */
         return;
+    if (to >= PL_WHEEL) {
+        bchain_pick(to - PL_WHEEL);
+        return;
+    }
+    n = pl_ord(to);
+    bch_run = bch_pend = -1;             /* (a pattern by hand: no chain) */
     brk_status(&st);
     pl_name(n, t);
     if (st.playing && n != set2.pl_cur) {
@@ -1368,10 +1415,34 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: BP1-BP16, then the presets 
 }
 static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the pattern asked in on the bar's last 16th) */
 {
-    if (pl_next >= PL_WHEEL || (st->playing && (st->pat_pos >> bt_seq_half() & 15) != 15))
+    int last = st->playing && st->pat_pos != 0xFFFFu && (st->pat_pos >> bt_seq_half() & 15) == 15;
+    bch_nrow = bch_run >= 0 ? (int8_t)chain_after(kfxm.bchn, (uint32_t)bch_run, (uint32_t)bch_pos) : (int8_t)-1;
+    if (bch_run < 0)
+        bch_arm = 0u;
+    if (bch_run >= 0 && last && st->pat_pos != bch_at) {   /* (8 Dec 2026: a BRK CHAIN, its place's bars counted) */
+        bch_at = st->pat_pos;
+        if (++bch_bars >= bch_len() && pl_next >= PL_WHEEL && bch_nrow >= 0 && bch_nrow != bch_pos) {
+            pl_next = (uint8_t)(kfxm.bchn[bch_run][bch_nrow] - 1u);
+            bch_arm = 1u;
+        }
+    }
+    if (pl_next >= PL_WHEEL || (st->playing && !last))
         return;
+    if (bch_arm) {                       /* (the chain's own: its place on) */
+        bch_pos = bch_nrow;
+        bch_bars = 0u;
+        bch_arm = 0u;
+    } else if (bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0 &&
+               pl_next == kfxm.bchn[bch_pend][chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u)] - 1u) {
+        bch_run = bch_pend;              /* (the chain picked: its first in) */
+        bch_pos = (int8_t)chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u);
+        bch_bars = 0u;
+        bch_pend = -1;
+    } else
+        bch_run = bch_pend = -1;
     set2.pl_cur = pl_next;
-    pl_assign();
+    if (bch_run < 0)
+        pl_assign();                     /* (a chain's patterns never become a pattern's own) */
     pl_next = 0xFFu;
     poly_push();
     set_dirty = 1u;

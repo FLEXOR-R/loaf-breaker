@@ -8,11 +8,11 @@
 
 static void page_say(void);
 static void break_ask(uint32_t i);      /* (main.c) */
-#define NTPART 9u
+#define NTPART 10u
 static const char *const TPART[NTPART] = {"TRACKS", "PLAY", "DROP", "KNOB", "BUILD", "RESET", "BUILD BRK", "DROP BANK",
-                                          "CHAIN"};
-#define NTORD 7u
-static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 4u, 6u, 7u, 8u};   /* (8 Dec 2026, FLEXOR: CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
+                                          "CHAIN", "BRK CHAIN"};
+#define NTORD 8u
+static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 4u, 6u, 7u, 8u, 9u};   /* (8 Dec 2026, FLEXOR: CHAIN, BRK CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
 static const char *const BROLL_NAME[2] = {"STILL", "ROLL"};
 static const char *const BFROM_NAME[3] = {"BUILD START", "HALF WAY", "LAST QUARTER"};   /* (ENV's parts in order: BUILD after DROP; LOAF BREAKER TEST:
                                           * KNOB out (EDIT KICK's KNOBS has it all), RESET on GLO, its sixth part) */
@@ -1306,74 +1306,87 @@ static void trk_item_text(const track_t *t, uint32_t i, char *s, char *r)   /* "
         int_text((int32_t)t->rep[i], r + 1);
     }
 }
-/* ---- SONG › CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... les patterns 10, 11, 12, 13 jouent
- * toujours ensemble en live ... quand je joue le premier, les autres s'enchaînent ... jusqu'à 256 steps"; "8 colonnes de
- * 8 comme dans track"): eight chains (the columns C1-C8) of eight places (the rows), each a pattern or none (set2.chn).
- * Playing, a pattern that begins a chain (its first place) brings the chain: each of its patterns played to its own end
- * (its longest lane, as a pattern picked by hand), then the next place, round to the first; a pattern picked by hand
- * (PRESETS, SEL + a key, a track, a drop) takes over and the chain stops, unless it is one that begins a chain. K1 the
- * chain, K2 the place, K3 its pattern (- none, P1-P64), K4 CHAINS ON / OFF; ALGORITHM the places in turn ---- */
-static uint8_t chn_c, chn_r;             /* the place edited */
-static int8_t ch_run = -1, ch_pos, ch_nrow = -1;   /* the chain playing, its place, the place next (-1 none) */
-static int32_t ch_seen = -1;             /* the pattern last seen in */
-static int32_t ch_next = -1;             /* the pattern the chain brings next, 0..63 (-1 none) */
-static uint16_t ch_at = 0xFFFFu;         /* (the step it was asked on: once a pattern's end) */
-static int32_t chain_after(uint32_t c, uint32_t r)   /* the next place with a pattern after r, round; -1 none */
-{
-    uint32_t k;
-    for (k = 1u; k <= 8u; k++)
-        if (set2.chn[c & 7u][(r + k) & 7u])
-            return (int32_t)((r + k) & 7u);
-    return -1;
-}
-static void chain_poll(void)             /* each frame: which chain plays, what comes next */
+/* ---- SONG › CHAIN and BRK CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... jusqu'à 256 steps",
+ * "8 colonnes de 8 comme dans track", then "dans les patterns sélectionnables ... de 1 jusqu'à 64 ... et après ... C1
+ * jusqu'à C8 ... une grande roue ... un deuxième menu avec exactement la même tronche ... B1 jusqu'à B8"): eight chains
+ * (the columns) of eight places (the rows), each a pattern (CHAIN, set2.chn) or a BRK SEQ pattern (BRK CHAIN,
+ * kfxm.bchn), or none. A chain plays when picked on its wheel (PRESETS: P1-P64 then C1-C8; BRK SEQ's PRESETS: its
+ * patterns and presets then B1-B8): each place to its own end, then the next, round; a pattern picked by hand ends it.
+ * K1 the chain, K2 the place, K3 what is there; ALGORITHM the places in turn (app.c ch_* / bch_*) ---- */
+static uint8_t chn_c, chn_r;             /* the place edited (both tabs) */
+#define CHN_BRK (ui.tpage == 9u)
+static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
     int32_t p = (int32_t)pat_cur(), r;
-    uint32_t c;
-    if (set2.chn_off || ui.trk_on) {
-        ch_run = -1;
+    if (ui.trk_on) {
+        ch_run = ch_pend = -1;
         ch_next = -1;
         ch_seen = p;
         return;
     }
-    if (p != ch_seen || ch_run < 0) {   /* (none playing: looked for every frame, a chain just written too) */
+    if (p != ch_seen) {
         ch_seen = p;
-        if (ch_run >= 0 && ch_nrow >= 0 && p == (int32_t)set2.chn[ch_run][ch_nrow] - 1)
-            ch_pos = ch_nrow;            /* (the chain's next: on) */
-        else {
-            ch_run = -1;
-            for (c = 0u; c < 8u && ch_run < 0; c++)
-                if ((r = chain_after(c, 7u)) >= 0 && (int32_t)set2.chn[c][r] - 1 == p) {
-                    ch_run = (int8_t)c;
-                    ch_pos = (int8_t)r;
-                    app_say("CHAIN", c == 0u ? "C1" : c == 1u ? "C2" : c == 2u ? "C3" : c == 3u ? "C4" : c == 4u ? "C5"
-                            : c == 5u ? "C6" : c == 6u ? "C7" : "C8");
-                }
-        }
+        if (ch_pend >= 0 && (r = chain_after(set2.chn, (uint32_t)ch_pend, 7u)) >= 0 && p == (int32_t)set2.chn[ch_pend][r] - 1) {
+            char t[4];
+            ch_run = ch_pend;            /* (the chain picked: its first in) */
+            ch_pos = (int8_t)r;
+            chain_name(t, 0, (uint32_t)ch_run);
+            app_say("CHAIN", t);
+        } else if (!ch_adv)
+            ch_run = -1;                 /* (a pattern from elsewhere: the chain ends) */
+        ch_adv = 0u;
+        ch_pend = -1;
     }
-    ch_nrow = ch_run >= 0 ? (int8_t)chain_after((uint32_t)ch_run, (uint32_t)ch_pos) : (int8_t)-1;
-    ch_next = ch_nrow >= 0 ? (int32_t)set2.chn[ch_run][ch_nrow] - 1 : -1;
-    if (ch_next == p && ch_nrow == ch_pos)
-        ch_next = -1;                    /* (a chain of one pattern: nothing to bring) */
+    ch_nrow = ch_run >= 0 ? (int8_t)chain_after(set2.chn, (uint32_t)ch_run, (uint32_t)ch_pos) : (int8_t)-1;
+    ch_next = ch_nrow >= 0 && ch_nrow != ch_pos ? (int32_t)set2.chn[ch_run][ch_nrow] - 1 : -1;
+}
+/* (8 Dec 2026, FLEXOR: "quand je mets sur pause, si je suis en train d'utiliser une chaîne ... il faudra revenir sur le
+ * premier pattern. Comme ça, quand je relance, ça relance la chaîne"): stopped while a chain still plays (the one picked,
+ * not left since), back to its first place: the patterns' and BRK SEQ's alike */
+static void chain_stop_poll(int playing)
+{
+    static int was;
+    int32_t r;
+    if (was && !playing) {
+        if (ch_run >= 0 && (r = chain_after(set2.chn, (uint32_t)ch_run, 7u)) >= 0 && r != ch_pos &&
+            pat_go((uint32_t)set2.chn[ch_run][r] - 1u)) {
+            pat_apply();
+            ch_pos = (int8_t)r;
+            ch_seen = (int32_t)pat_cur();
+            pat_next = -1;
+        }
+        if (bch_run >= 0 && (r = chain_after(kfxm.bchn, (uint32_t)bch_run, 7u)) >= 0) {
+            pl_next = 0xFFu;
+            bch_arm = 0u;
+            bch_bars = 0u;
+            if (r != bch_pos) {
+                set2.pl_cur = (uint8_t)(kfxm.bchn[bch_run][r] - 1u);
+                poly_push();
+            }
+            bch_pos = (int8_t)r;
+        }
+        ui.redraw |= RG_HEAD | RG_BLOCKS;
+    }
+    was = playing;
 }
 static void chain_value(int i, char *t)
 {
-    uint32_t v = set2.chn[chn_c & 7u][chn_r & 7u];
+    uint32_t v = (CHN_BRK ? kfxm.bchn : set2.chn)[chn_c & 7u][chn_r & 7u];
     t[0] = 0;
-    if (i == 0) {
-        t[0] = 'C';
-        int_text((int32_t)chn_c + 1, t + 1);
-    } else if (i == 1)
+    if (i == 0)
+        chain_name(t, CHN_BRK, chn_c);
+    else if (i == 1)
         int_text((int32_t)chn_r + 1, t);
     else if (i == 2) {
         if (!v)
             text_cat(t, "-");
+        else if (CHN_BRK)
+            pl_name(v - 1u, t);
         else {
             t[0] = 'P';
             int_text((int32_t)v, t + 1);
         }
-    } else
-        text_cat(t, set2.chn_off ? "OFF" : "ON");
+    }
 }
 static void chain_turn(int i, int32_t d)
 {
@@ -1382,12 +1395,16 @@ static void chain_turn(int i, int32_t d)
         chn_c = (uint8_t)((chn_c + 8 + dir) & 7);
     else if (i == 1)
         chn_r = (uint8_t)((chn_r + 8 + dir) & 7);
-    else if (i == 2) {
+    else if (i == 2 && CHN_BRK) {        /* (in BRK SEQ's wheel order, - first) */
+        uint8_t *c = &kfxm.bchn[chn_c & 7u][chn_r & 7u];
+        int32_t w = *c ? (int32_t)pl_pos(*c - 1u) + 1 : 0;
+        w += dir;
+        w = w < 0 ? 0 : w > (int32_t)PL_WHEEL ? (int32_t)PL_WHEEL : w;
+        *c = (uint8_t)(w ? pl_ord((uint32_t)w - 1u) + 1u : 0u);
+        set_dirty = 1u;
+    } else if (i == 2) {
         int32_t v = (int32_t)set2.chn[chn_c & 7u][chn_r & 7u] + d;
         set2.chn[chn_c & 7u][chn_r & 7u] = (uint8_t)(v < 0 ? 0 : v > (int32_t)NPAT_ALL ? (int32_t)NPAT_ALL : v);
-        set_dirty = 1u;
-    } else {
-        set2.chn_off = (uint8_t)(dir < 0);
         set_dirty = 1u;
     }
 }
@@ -1396,24 +1413,25 @@ static void chain_algo(int32_t d)        /* (ALGORITHM: the places in turn, a ch
     uint32_t k = (uint32_t)(chn_c * 8u + chn_r) + (d > 0 ? 1u : 63u);
     chn_c = (uint8_t)((k >> 3) & 7u);
     chn_r = (uint8_t)(k & 7u);
-    app_say("CHAIN", "");
+    app_say(CHN_BRK ? "BRK CHAIN" : "CHAIN", "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chain_picture(void)          /* the 8 x 8 grid: the place edited framed, the chain playing lit, its place
-                                          * playing white, the next amber */
+                                          * playing in the highlight, the next amber */
 {
     uint32_t c, r;
-    char t[8];
+    int brk = CHN_BRK;
+    int32_t run = brk ? bch_run : ch_run, pos = brk ? bch_pos : ch_pos, nx = brk ? bch_nrow : ch_nrow;
+    char t[12];
     for (c = 0u; c < 8u; c++) {
         int32_t x = 1 + (int32_t)c * 30;
-        t[0] = 'C';
-        int_text((int32_t)c + 1, t + 1);
-        cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == ch_run ? C_HI : C_GRAY);
+        chain_name(t, brk, c);
+        cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == run ? C_HI : C_GRAY);
         for (r = 0u; r < 8u; r++) {
             int32_t y = 16 + (int32_t)r * 16;
-            uint32_t v = set2.chn[c][r];
-            int now = (int32_t)c == ch_run && (int32_t)r == ch_pos, nx = (int32_t)c == ch_run && (int32_t)r == ch_nrow;
-            uint16_t bg = now ? C_HI : nx ? C_AMB : v ? C_BLOCK : C_BLACK;
+            uint32_t v = (brk ? kfxm.bchn : set2.chn)[c][r];
+            int now = (int32_t)c == run && (int32_t)r == pos, nxt = (int32_t)c == run && (int32_t)r == nx && nx != pos;
+            uint16_t bg = now ? C_HI : nxt ? C_AMB : v ? C_BLOCK : C_BLACK;
             if (v || now)
                 cv_rect(x, y, 28, 14, bg);
             else
@@ -1425,9 +1443,18 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 cv_rect(x + 28, y - 1, 1, 16, C_WHITE);
             }
             if (v) {
-                t[0] = 'P';
-                int_text((int32_t)v, t + 1);
-                cv_text(x + (28 - text_w(&FONT_T, t)) / 2, y + 1, &FONT_T, t, now || nx ? C_BLACK : C_WHITE);
+                uint32_t n;
+                if (brk)
+                    pl_name(v - 1u, t);
+                else {
+                    t[0] = 'P';
+                    int_text((int32_t)v, t + 1);
+                }
+                for (n = 0u; t[n]; n++)
+                    ;
+                while (n > 1u && text_w(&FONT_T, t) > 27)   /* (a preset's long name cut to the cell) */
+                    t[--n] = 0;
+                cv_text(x + (28 - text_w(&FONT_T, t)) / 2, y + 1, &FONT_T, t, now || nxt ? C_BLACK : C_WHITE);
             }
         }
     }
@@ -1437,7 +1464,7 @@ static void track_value(int i, char *t)
     const track_t *tr = trk_now();
     char r[6];
     t[0] = 0;
-    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_value(i, t);
         return;
     }
@@ -1569,7 +1596,7 @@ static void track_say(int i)             /* the knob turned, on the strip */
                                         {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"}, {"", "", "", ""},
                                         {"BUILD STYLE", "SWEEP", "RISER", "GAP"}, {"RESET", "RESET", "RESET", "RESET"},
                                         {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"},
-                                        {"CHAIN", "STEP", "PATTERN", "CHAINS"}};
+                                        {"CHAIN", "STEP", "PATTERN", ""}, {"BRK CHAIN", "STEP", "BRK PATTERN", ""}};
     char t[20];
     track_value(i, t);
     int drp = !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
@@ -1589,7 +1616,7 @@ static void track_turn(int i, int32_t d)
     track_t *t = trk_now();
     uint32_t c = ui.trk_cur % TRK_ITEMS;
     int dir = d > 0 ? 1 : -1;
-    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_turn(i, d);
         track_say(i);
         return;
@@ -1966,7 +1993,7 @@ static void track_picture(int32_t top)
     uint32_t i, n = trk_len(t);
     char s[20], r[8];
     cv_oy = -top;
-    if (ui.tpage == 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN) */
+    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_picture();
         cv_oy = 0;
         return;

@@ -349,11 +349,19 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         {                                /* the break, the pattern (> one queued), REC */
             int32_t x = cv_text(24, 6, &FONT_B, b ? hdr_brk_name() : "NO BREAK",   /* (amber: still to come) */
                                 brk_next >= 0 ? C_AMB : C_WHITE);
-            t[0] = 'P';
-            int_text((int32_t)pat_cur() + 1, t + 1);
-            if (pat_next >= 0)
-                text_cat(t, ">");
-            x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 ? C_AMB : C_GRAY);
+            t[0] = 0;
+            if (ch_run >= 0 || ch_pend >= 0) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
+                chain_name(t, 0, (uint32_t)(ch_pend >= 0 ? ch_pend : ch_run));
+                text_cat(t, ch_pend >= 0 ? ">" : " ");
+            }
+            if (ch_pend < 0) {
+                uint32_t n = text_n(t);
+                t[n] = 'P';
+                int_text((int32_t)pat_cur() + 1, t + n + 1);
+                if (pat_next >= 0)
+                    text_cat(t, ">");
+            }
+            x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 || ch_pend >= 0 ? C_AMB : C_GRAY);
             if (!set.novice) {           /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
@@ -364,7 +372,12 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 room = 218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12 - 3 - (x + 5);   /* (to the level meter,
                                           * 3 px clear of it) */
                 uint32_t n;
-                pl_name(pl_next < PL_WHEEL ? pl_next : set2.pl_cur, nm);
+                nm[0] = 0;
+                if (bch_run >= 0 || bch_pend >= 0) {   /* (8 Dec 2026: the BRK CHAIN: "B1 BP3") */
+                    chain_name(nm, 1, (uint32_t)(bch_pend >= 0 ? bch_pend : bch_run));
+                    text_cat(nm, " ");
+                }
+                pl_name(pl_next < PL_WHEEL ? pl_next : set2.pl_cur, nm + text_n(nm));
                 if (pl_next < PL_WHEEL)
                     text_cat(nm, ">");
                 for (n = 0u; nm[n]; n++)

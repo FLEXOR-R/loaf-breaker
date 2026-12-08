@@ -396,16 +396,22 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   way, muted just before the loop's end. Engine test test_swap_loop; scenario brkglide (its wav: 35 ms of silence
   before, none now). Next (FLEXOR, same day): split further (A B A B by quarters), a progressive change; SONG's last two
   tabs (break changes, CHAIN: patterns chained, 8 x 8 as TRACKS, up to 256 steps).
-- SONG › CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... quand je joue le premier, les autres
-  s'enchaînent ... jusqu'à 256 steps"; "deux onglets à la fin, après drop ... un pour chaîner les patterns ... 8 colonnes
-  de 8, comme dans track"; he doesn't play TRACKS himself, a rework later for other players): SONG's last tab (track.c
-  TPART / TORDER 8, NTPART 9; main.c KN_TRK[6]), set2.chn[8][8] (1 + a pattern, 0 none) and chn_off (K4 CHAINS),
-  appended to set2. track.c `chain_poll` each frame (main.c, before the pattern switch): a pattern that is a chain's
-  first place brings the chain (stopped too: armed), `ch_next` its next place's pattern, put in pat_next (full: at the
-  pattern's own end) once a step (`ch_at`, the step it was asked on: the pattern just in is still on that step); a
-  pattern picked by hand in its place stops it (unless it starts one); off during a track. K1 CHAIN, K2 STEP, K3 PATTERN,
-  K4 CHAINS; ALGORITHM `chain_algo`; `chain_picture` the 8 x 8 grid. Probes chrun chpos; scenario chain (track,
-  dropkick, droppat recounted for the tab). The second tab FLEXOR spoke of (the break changes'?) not made: to ask.
+- SONG › CHAIN and BRK CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... jusqu'à 256 steps"; "8
+  colonnes de 8, comme dans track"; then "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça
+  recommencera à 1 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"; "quand je mets sur pause ...
+  revenir sur le premier pattern"; he doesn't play TRACKS himself, a rework later for other players): SONG's last two
+  tabs (track.c TPART / TORDER 8 and 9, NTPART 10; main.c KN_TRK[6], [7]), 8 x 8 grids: set2.chn (1 + a pattern) and
+  kfxm.bchn (1 + a BRK SEQ code; appended to kfxm_t: set2's object was full, 3,799 of 3,840 B with chn; KFXM_OLD, the
+  load takes the shorter object, no chain), set2.chn_off unread (the first TEST's K4). app.c ch_* / bch_* the state,
+  `chain_after`, `chain_name`. The wheels: seq.c pattern_pick P1-P64 then C1-C8 (`chain_pick`), global.c
+  poly_preset_turn BRK SEQ's then B1-B8 (`bchain_pick`); a pattern picked on a wheel ends its chain. track.c
+  `chain_poll` (the pick's first in: the chain on; a pattern from elsewhere: off), main.c's pattern switch asks the
+  next place at the pattern's own end (ch_adv 2: the chain's own, its place moves on, the same pattern twice too);
+  global.c poly_frame counts BRK SEQ's bars (`bch_len`, the longest lane), called while a chain runs (main.c); pbp_poll
+  leaves a running BRK CHAIN alone and poly_frame never assigns a chain's patterns to the pattern (pl_assign);
+  `chain_stop_poll`: stopped mid-chain, back to its first place. K1 CHAIN, K2 STEP, K3 PATTERN / BRK PAT; ALGORITHM
+  `chain_algo`; `chain_picture`; the header C1 P3 / C2> and B1 BP3 (screen.c). RESET ALL clears both. Probes chrun chpos
+  bchrun bchpos plcur; scenario chain (track, dropkick, droppat recounted for the tabs).
 - The slices' roles on HOME (29 Nov 2026, FLEXOR, from CHOPPAH's PERFORM in a player's video): screen.c draw_blocks
   writes each slice's role from brk_get_break()->roles (brk_auto_roles, CHAOS's Slice Map) top left, K S H P (in that
   order when several), black in a band of seq.c's DR_COL (FLEXOR: "les lettres sont un peu par dessus le gris"), the

@@ -153,15 +153,15 @@ wait 200
 expect plk 32000
 expect pls 32000
 # PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
-# twice: the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 40 (the 12 presets, the 14 of 3 Dec 2026,
+# twice (and past the chains B8 .. B1 since 8 Dec 2026): the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 48 (the chains, the 12 presets, the 14 of 3 Dec 2026,
 # the 14 schemes): AMEN, the first preset (the kick 32 steps, 7 on)
-turn PRESET -2 10
+turn PRESET -10 10   # (8 Dec 2026: past B8 .. B1)
 wait 200
 expect ppat 41
-turn PRESET 1 10
+turn PRESET 9 10   # (8 Dec 2026: past B1 .. B8)
 wait 200
 expect ppat 0
-turn PRESET -40 10
+turn PRESET -48 10
 wait 200
 expect ppat 16
 expect plk 32007
@@ -200,7 +200,7 @@ expect ppat 34
 expect pll 64051
 expect plfx 64037
 # the FX row: K2 the effect (REVERSE first), a key puts it, again takes it
-turn PRESET 8 10
+turn PRESET 16 10   # (8 Dec 2026: past B1 .. B8)
 wait 200
 expect ppat 0
 turn ALGO -1 10   # (MIX to FX's bar 2)

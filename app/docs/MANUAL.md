@@ -169,7 +169,7 @@ Each page button is a **domain**, named on the screen:
 | HOME | **LIVE**, the main page | PERFORM, GEN (GENERATOR), SPLIT, CHAOS, CHAOS+, SHRED, BRK SEQ; BEGINNER: PERFORM, GENERATOR, BRK SEQ (§4) |
 | EDIT | **SOUNDS** | The kick's sections: P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE (§9); EDIT again: the snare, the hat, the clap, the kick (§10) |
 | SEQ | **PATTERN** (the row starts with the pattern's name, P1+BP1) | BAR, LANE, FULL, STEP, GROOVE (§7) |
-| ENV | **SONG** | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN (§8) |
+| ENV | **SONG** | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN, BRK CHAIN (§8) |
 | LFO | **MIX** | LEVELS, ROUTING, MASTER, DYNAMICS, FILTERS, BRK MIX, CROSS (§11) |
 | FX | **EFFECTS** | The four slots of the FX chain (§12) |
 | ARP | **ARP** | ARP, BLACK, SEL BLACK, (REC, REC K), ASSIGN, HOME K4, MOTION, M SET (§6) |
@@ -784,7 +784,7 @@ ALGORITHM picks a lane by hand; it then stays put until you stop.
 
 ## 8. SONG: tracks, builds and drops
 
-**ENV** opens SONG. **SELECT** goes through TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN. The white keys keep
+**ENV** opens SONG. **SELECT** goes through TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN, BRK CHAIN. The white keys keep
 playing slices here: the knobs pick. ENV again goes back to HOME.
 
 ### The drop: SEL + ENV
@@ -837,21 +837,26 @@ STYLE and AFTER PAT at once. **SEL + ARP** copies a drop; on another, pastes it.
 
 ![DROP: what the drop brings](img/song-drop.png "DROP") ![DROP BANK: eight drops](img/song-drops.png "DROP BANK")
 
-### CHAIN: patterns that play together
+### CHAIN and BRK CHAIN: patterns that play together
 
-Eight chains (the columns **C1–C8**) of eight places (the rows), each place a pattern or nothing: up to eight patterns
-played one after the other, each to its own end (its longest lane), then round to the first. With 64-step patterns
-that is up to 512 steps. A chain starts when its **first pattern** comes in: pick it with **PRESETS** (or any way you
-pick patterns) and the rest follow on their own. Picking another pattern takes over at the end of the one playing
-and the chain stops (unless that pattern starts a chain). The grid shows the chain playing lit, its place playing in
-the highlight colour, the next one in amber. **ALGORITHM** moves along the places, a chain after the other.
+**CHAIN**: eight chains (the columns **C1–C8**) of eight places (the rows), each place a pattern or nothing.
+**BRK CHAIN**: the same for BRK SEQ's patterns (**B1–B8**: BP1–BP16 or its presets).
 
-| Knob | What it does |
-|---|---|
-| K1 CHAIN | The chain edited, C1–C8 |
-| K2 STEP | Its place, 1–8 |
-| K3 PATTERN | The pattern there, P1–P64, or - (none: skipped) |
-| K4 CHAINS | ON or OFF: OFF, no chain plays (they stay written) |
+A chain plays when you pick it on its **wheel**: **PRESETS** goes P1 … P64, then **C1 … C8**, then P1 again; on BRK
+SEQ, **PRESETS** goes through its patterns and presets, then **B1 … B8**. The chain's first place comes in at the end of
+what plays (stopped: at once), then each place plays to its own end (a pattern its longest lane, a BRK SEQ pattern its
+bars) and the next comes in, round to the first. With 64-step patterns that is up to 512 steps. Picking a pattern on
+the wheel ends the chain at the end of the one playing; a chain with nothing in it says EMPTY. Stopped while a chain
+plays, it goes back to its first place, so PLAY starts it again from there. The header shows it: **C1 P3**, **B2 BP4**.
+
+The grid shows the chain playing lit, its place playing in the highlight colour, the next one in amber.
+**ALGORITHM** moves along the places, a chain after the other.
+
+| Knob | CHAIN | BRK CHAIN |
+|---|---|---|
+| K1 CHAIN | The chain edited, C1–C8 | B1–B8 |
+| K2 STEP | Its place, 1–8 | Its place, 1–8 |
+| K3 PATTERN | P1–P64, or - (none: skipped) | BP1–BP16 or a preset, or - |
 
 ### TRACKS: songs of patterns and drops
 

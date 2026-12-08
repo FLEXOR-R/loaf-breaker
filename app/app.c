@@ -588,7 +588,9 @@ typedef struct {
     uint8_t chn[8][8];                   /* (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... quand je joue le
                                           * premier, les autres s'enchaînent ... jusqu'à 256 steps") SONG › CHAIN: 8
                                           * chains of 8 places, each 1 + a pattern (0..63), 0 none */
-    uint8_t chn_off;                     /* its K4 CHAINS: 1 off, 0 on. set2's last field: a new one appended after it */
+    uint8_t chn_off;                     /* (unread: K4 CHAINS of the first TEST; a chain plays when picked on the wheel).
+                                          * set2's last field: a new one appended after it (3,799 of the object's 3,840
+                                          * bytes with the KICK LAB: BRK CHAIN's went to kfxm) */
 } set2_t;
 #define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
@@ -1026,6 +1028,29 @@ static uint32_t pl_turn(uint32_t c, int32_t d)   /* (the code d places on round 
 {
     return pl_ord(pl_pos(c) + (d > 0 ? 1u : PL_WHEEL - 1u));
 }
+/* (8 Dec 2026, FLEXOR: "dans les patterns sélectionnables, ça va aller de 1 jusqu'à 64 ... et après, il y aura les C1,
+ * C2 jusqu'à C8 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"): the chains SONG › CHAIN and BRK
+ * CHAIN write (set2.chn, kfxm.bchn: 8 chains of 8 places, 1 + a pattern or a BRK SEQ code), played when picked on their
+ * wheel: PRESETS' patterns P1-P64 then C1-C8, BRK SEQ's patterns and presets then B1-B8. ch_* the patterns' chain
+ * (seq.c chain_pick, track.c chain_poll, main.c's pattern switch), bch_* BRK SEQ's (global.c bchain_pick, poly_frame);
+ * _run the chain playing (-1 none), _pend the one picked waiting for its first to come in, _pos its place */
+static int8_t ch_run = -1, ch_pend = -1, ch_pos, ch_nrow = -1;
+static int32_t ch_seen = -1, ch_next = -1;
+static uint8_t ch_adv;                   /* (the pattern switch brought the chain's own next) */
+static uint16_t ch_at = 0xFFFFu;         /* (the step it was asked on: once a pattern's end) */
+static int8_t bch_run = -1, bch_pend = -1, bch_pos, bch_nrow = -1;
+static uint8_t bch_bars, bch_arm;
+static uint16_t bch_at = 0xFFFFu;
+static int32_t chain_after(const uint8_t (*t)[8], uint32_t c, uint32_t r)   /* chain c's next place with something after
+                                          * r, round (r 7: its first); -1 none */
+{
+    uint32_t k;
+    for (k = 1u; k <= 8u; k++)
+        if (t[c & 7u][(r + k) & 7u])
+            return (int32_t)((r + k) & 7u);
+    return -1;
+}
+static void chain_name(char *t, int brk, uint32_t c) { t[0] = brk ? 'B' : 'C'; t[1] = (char)('1' + (c & 7u)); t[2] = 0; }
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
 static plx_t plx_scr;
 static uint8_t pl_scr_at = 0xFFu;
@@ -2255,7 +2280,11 @@ typedef struct {
         kfxp_t s[BRK_KFX_SLOTS];
         uint16_t eq[8];
     } k[KICK_MEMS];
+    uint8_t bchn[8][8];                  /* (8 Dec 2026, FLEXOR: "des chains de break pattern ... B1 jusqu'à B8") SONG › BRK
+                                          * CHAIN: 8 chains of BRK SEQ patterns, each 1 + a BRK SEQ code, 0 none (here: the
+                                          * room set2's object no longer had); an older object, shorter: none */
 } kfxm_t;
+#define KFXM_OLD offsetof(kfxm_t, bchn)
 _Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 static float *kfx_f(uint32_t j, uint32_t i)   /* the kick FX slot j's setting i (KFX_NF of them) */
@@ -3666,8 +3695,13 @@ void app_init(void)
             memcpy(&km2, lb_bu_buf, sizeof km2);
         if (kn < (int)sizeof km2 || km2.magic != KM2_MAGIC)
             km2_defaults();
-        if (lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm) != (int)sizeof kfxm || kfxm.magic != KFXM_MAGIC)
-            kfx_all();                   /* (0.9.26: each kick's FX section; before, the one they shared) */
+        {
+            int kn2 = lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm);
+            if (kn2 < (int)KFXM_OLD || kfxm.magic != KFXM_MAGIC)
+                kfx_all();               /* (0.9.26: each kick's FX section; before, the one they shared) */
+            if (kn2 < (int)sizeof kfxm)  /* (8 Dec 2026: an object from before BRK CHAIN: no chain) */
+                memset(kfxm.bchn, 0, sizeof kfxm.bchn);
+        }
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
         dx_old = 0u;

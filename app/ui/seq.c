@@ -1006,13 +1006,55 @@ static uint32_t pat_full16(void)        /* (2 Dec 2026) the pattern playing's wh
     }
     return l;
 }
-static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the end of the one
-                                          * playing, its longest lane) */
+/* (8 Dec 2026, FLEXOR: "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça recommencera à 1"):
+ * chain c picked on the wheel: its first pattern in at the end of the one playing (stopped: at once), the chain from it;
+ * one with nothing in it said EMPTY, kept as the wheel's place */
+static void chain_pick(uint32_t c)
 {
-    int32_t cur = pat_next >= 0 ? pat_next : (int32_t)pat_cur();
-    int32_t want = (cur + (d > 0 ? 1 : (int32_t)NPAT_ALL - 1)) % (int32_t)NPAT_ALL;
+    int32_t r = chain_after(set2.chn, c, 7u), p;
+    char t[4];
+    chain_name(t, 0, c);
+    ch_pend = (int8_t)c;
+    ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+    if (r < 0) {
+        app_say(t, "EMPTY");
+        return;
+    }
+    p = (int32_t)set2.chn[c][r] - 1;
+    if (grp_blocked((uint32_t)p))
+        return;
+    if (playing_now() && p != (int32_t)pat_cur()) {
+        pat_next = (int8_t)p;
+        pat_next_full = 1u;
+        app_say("NEXT CHAIN", t);
+        return;
+    }
+    if (!playing_now()) {
+        if (!pat_go((uint32_t)p))
+            return;
+        pat_apply();
+        set_dirty = 1u;
+    }
+    ch_run = (int8_t)c;                  /* (stopped, or its first already playing: on from it now) */
+    ch_pos = (int8_t)r;
+    ch_pend = -1;
+    ch_seen = p;
+    app_say("CHAIN", t);
+}
+static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the end of the one
+                                          * playing, its longest lane); past P64 the chains C1-C8, then P1 again */
+{
+    int32_t w = (int32_t)NPAT_ALL + 8;
+    int32_t cur = ch_pend >= 0 ? (int32_t)NPAT_ALL + ch_pend : pat_next >= 0 ? pat_next
+                  : ch_run >= 0 ? (int32_t)NPAT_ALL + ch_run : (int32_t)pat_cur();
+    int32_t want = (cur + (d > 0 ? 1 : w - 1)) % w;
+    if (want >= (int32_t)NPAT_ALL) {
+        chain_pick((uint32_t)(want - (int32_t)NPAT_ALL));
+        return;
+    }
     if (grp_blocked((uint32_t)want))
         return;
+    ch_run = ch_pend = -1;               /* (a pattern by hand: no chain) */
     if (playing_now()) {
         pat_next = (int8_t)want;
         pat_next_full = 1u;
