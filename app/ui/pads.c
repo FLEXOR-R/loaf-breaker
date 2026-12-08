@@ -91,6 +91,73 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
             }
     return arp_foc % 11u;
 }
+/* (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
+ * donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes différentes.
+ * Tout comme je peux mettre plusieurs harpes"): NTE, each key its own NOTE (-24..+24 semitones), TARGET (the kick's
+ * hits, the breaks' PITCH, both) and LATCH (app.c ntk_*, set2.nte). Held: its note while held; LATCH: a press on, the
+ * same key again off, another latched key takes over. Several at once: the one pressed last sounds (a key held over a
+ * latched one, then the latched one again when let go) */
+static uint16_t nte_held, nte_lat;       /* (bit j: NTE key j held without LATCH; the one latched on) */
+static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs); the one sounding (0xFF none) */
+static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held sounds) */
+static int ntk_is(uint32_t j)            /* (key j an NTE key on any layer: its LATCH can always be undone) */
+{
+    uint16_t sd = bk_sel_dn, rd = bk_rec_dn;
+    int r;
+    j %= 11u;
+    bk_sel_dn = bk_rec_dn = 0u;          /* (the layout's own function, whatever is held) */
+    r = bk_fn(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE;
+    bk_sel_dn = sd;
+    bk_rec_dn = rd;
+    return r;
+}
+static int ntk_on(uint32_t j) { return nte_cur == j % 11u; }
+static void ntk_key(uint32_t j, int dn)
+{
+    uint16_t b;
+    j %= 11u;
+    b = (uint16_t)(1u << j);
+    if (!dn) {
+        nte_held &= (uint16_t)~b;
+        return;
+    }
+    nte_foc = (uint8_t)j;
+    nte_ord[j] = ++nte_cnt;
+    if (ntk_latch(j))
+        nte_lat = nte_lat & b ? 0u : b;   /* (one latched at a time: a press on, again off) */
+    else
+        nte_held |= b;
+}
+static void nte_poll(void)               /* (each frame: the key sounding, its note on the kick and the break) */
+{
+    uint32_t j, cur = 0xFFu, best = 0u;
+    for (j = 0; j < 11u; j++) {
+        if (!ntk_is(j))
+            nte_held &= (uint16_t)~(1u << j), nte_lat &= (uint16_t)~(1u << j);
+        if (nte_held >> j & 1u && nte_ord[j] >= best)
+            best = nte_ord[j], cur = j;
+    }
+    if (cur == 0xFFu && nte_lat)
+        for (j = 0; j < 11u; j++)
+            if (nte_lat >> j & 1u)
+                cur = j;
+    {
+        int32_t n = cur == 0xFFu ? 0 : ntk_note(cur);
+        uint32_t t = cur == 0xFFu ? NT_KICK : ntk_tgt(cur);
+        float kf = n && t != NT_BREAK ? brk_exp2f((float)n * (1.0f / 12.0f)) : 1.0f;
+        int8_t bs = (int8_t)(t != NT_KICK ? n : 0);
+        if (cur != nte_cur)
+            ui.redraw |= RG_BLOCKS;
+        nte_cur = (uint8_t)cur;
+        if (kf != nte_kf)
+            nte_kf = kf;
+        if (bs != nte_bs) {
+            nte_bs = bs;
+            brk_pitch((float)(set.pitch + nte_bs));
+        }
+    }
+}
+static const char *const NT_NAME[NT_N] = {"KICK", "BREAK", "BOTH"};
 static int ovl_pad_on(void);
 /* LOAF BREAKER: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, FLEXOR: their K2 the break's filter, to roll
  * and filter at once; K2 0.245-0.9.39; set.pads.rsv[0]): 0 BREAK (the roll as ever), 1 KICK (the kick rolled
@@ -198,7 +265,8 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
     {"SCREAM", 0, 0, 0}, {"SCREECH", 0, 0, 0}, {"D+ DRIVE", "D+ TYPE", 0, "D+ TAIL"},
     {"TYPE", "AMOUNT", 0, "MIX"}, {"LOW", "MID", 0, "HIGH"}, {"MODE", "DEPTH", 0, "TIME"},
     {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0},
-    {"KICK", "SNARE", "HAT", "ACTIVE"}};   /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) */            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
+    {"KICK", "SNARE", "HAT", "ACTIVE"},
+    {"NOTE", "TARGET", 0, "LATCH"}};   /* (8 Dec 2026, FLEXOR: NTE held, its own NOTE, TARGET, LATCH; K3 the page's) */   /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) */            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
                                           * (BP1-BP16, its presets, round) and its MIX) */   /* (0.9.96: KDR KSN KHH KCP, a press
                                           * each; 1 Dec 2026, FLEXOR: K1 LATCH, OFF: off while held) */   /* (KIL, X2: their LATCH, main.c; DST,
                                           * SUB, DRV: a press each) */
@@ -210,7 +278,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK", "BREAK MIX"};
+                                              "GRIT", "CLICK", "BREAK MIX", "NOTE"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -530,6 +598,15 @@ static void pad_knob_value(int pad, int k, char *t)
             text_cat(t, arpk_latch(arpk_focus()) ? "ON" : "OFF");
         break;
     }
+    case BKF_NTE:                        /* (8 Dec 2026: the NTE key touched last's) */
+        if (k == 0) {
+            int32_t n = ntk_note(nte_foc);
+            t[0] = n > 0 ? '+' : 0;
+            int_text(n, t + (n > 0));
+            text_cat(t, " ST");
+        } else
+            text_cat(t, k == 1 ? NT_NAME[ntk_tgt(nte_foc)] : ntk_latch(nte_foc) ? "ON" : "OFF");
+        break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */
         if (k == 2)                      /* (5 Dec 2026: K3 LINK FX) */
             text_cat(t, set2.kil_link & KIL_LON ? "ON" : "OFF");
@@ -707,6 +784,24 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         ovl_push();
         ui.redraw |= RG_FOOT;
         ui.redraw |= RG_BLOCKS;
+        break;
+    case BKF_NTE:                        /* (8 Dec 2026: K1 NOTE a semitone a detent, K2 TARGET, K4 LATCH right on, left
+                                          * off) */
+        if (k == 0)
+            ntk_set(nte_foc, ntk_note(nte_foc) + (d > 0 ? 1 : -1), ntk_tgt(nte_foc));
+        else if (k == 1)
+            ntk_set(nte_foc, ntk_note(nte_foc), (uint32_t)clamp((int32_t)ntk_tgt(nte_foc) + (d > 0 ? 1 : -1), 0, NT_N - 1));
+        else {
+            ntk_set_latch(nte_foc, d > 0);
+            if (d < 0)
+                nte_lat &= (uint16_t)~(1u << nte_foc);
+            else if (nte_held >> nte_foc & 1u) {   /* (held now: latched on as it is let go) */
+                nte_held &= (uint16_t)~(1u << nte_foc);
+                nte_lat = (uint16_t)(1u << nte_foc);
+            }
+        }
+        set_dirty = 1u;
+        ui.redraw |= RG_FOOT;
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * main.c's kil_focus) */
@@ -1180,6 +1275,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return poly_heard();             /* (1 Dec 2026: the schemes POLY's presets, SCH its switch as PLY) */
     if (f == BKF_BTM)                    /* (4 Dec 2026: lit while BREAK TIME is not NORMAL) */
         return (set.bkeys.bk[BK_BHALF] & 1u) != 0u;
+    if (f == BKF_NTE)                    /* (8 Dec 2026: lit while one of them sounds; by key: ntk_on) */
+        return nte_cur != 0xFFu;
     if (f == BKF_BMX)                    /* (5 Dec 2026: lit while BREAK MIX is on, ACTIVE not OFF) */
         return bmx_act() != 0u;
     if (f == BKF_PLY)                    /* (1 Dec 2026: lit while HOME › POLY is heard) */

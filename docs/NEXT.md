@@ -15,3 +15,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   HITS, COND, NUDGE): before, the setting changed but the step stayed off, so nothing seemed to happen.
 - SEQ › BAR and LANE: a step that is off still shows what you set on it, dimmed (the kick's note, HITS, COND, NUDGE,
   OH), so you see what it will play once it is on.
+- New black-key function NTE (NOTE), the last of ARP › BLACK's grid: held, the kick plays another note (K1 NOTE, -24 to
+  +24 semitones, +12 to start); K2 TARGET puts it on the kick, the break (its PITCH) or both; K4 LATCH keeps it on with
+  a press, the same key again takes it off. Several NTE keys, each its own note, as several ARP keys: the one pressed
+  last sounds, and a latched one comes back when the key held over it is let go. Saved with SAVE.

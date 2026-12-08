@@ -566,6 +566,18 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | KDR · KSN · KHH · KCP | The drums off / on: KDR the snare, hat and clap, the others one each; the pattern untouched | LATCH (OFF: off only while held) |
 | BMX | BREAK MIX off / back on (§11) | KICK · K2 SNARE · K3 HAT · K4 ACTIVE |
 
+**NOTE**: NTE plays another note. Held, the kick (or the break, or both) is pitched by the key's NOTE while you hold
+it; with its LATCH on, a press keeps it there and the same key again brings it back. Put NTE on several keys, each
+with its own NOTE, TARGET and LATCH, as you can several ARP keys: the key pressed last sounds (a key held over a
+latched one, then the latched one again when you let go). It is the grid's last function (ARP › BLACK, K3 left of R8).
+
+| Key | Does | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- | --- |
+| NTE | Another note while held, or latched | NOTE (-24 … +24 semitones, +12 to start) | TARGET: KICK, BREAK (its PITCH), BOTH | | LATCH |
+
+The kick's hits take the note on top of the step's own (SEQ's NOTE); the break's, on top of OCT- / OCT+. Each key's
+NOTE, TARGET and LATCH are saved with SAVE.
+
 Each kick (KICK 1–20) keeps its own DST, DRV, SUB, XSB, PEQ and sculpt switches, saved with it; picking a built-in
 kick turns DST, DRV and SUB back on where it uses them. SAVE also keeps what is latched: KIL, KBR, X2, X4, TRI and the
 drums switched off.

@@ -243,13 +243,15 @@ static float rel_ms(uint32_t v) { return 20.0f * brk_exp2f_c((float)(v > 100u ? 
 #define SET_SIZE_MIN offsetof(settings_t, rsv2)   /* the shortest save that loads: CHP7's first size */
 _Static_assert(sizeof(settings_t) <= 3840u, "a store object holds 3840 bytes");
 static settings_t set;
+static volatile float nte_kf = 1.0f;     /* (8 Dec 2026) the NTE key sounding: the kick's hits' factor (the render's) */
+static int8_t nte_bs;                    /* and the semitones it adds to the breaks' PITCH (brk_pitch) */
 /* LOAF BREAKER (11 Nov 2026, FLEXOR): the black keys' functions, BKF_*: the eleven pads (brk.h PAD_*: FREEZE and DUB
  * back), then ARP (an OVERLAY effect), KIL (the sequencer's kicks quiet), DST (the kick's DISTO), SUB (its SUB FX on / off: 0.9.43, FLEXOR).
  * A layout: the function of each key, left to right. Presets: CHOPPAH (CHOPPAH's keys; BEGINNER's only), FLEXOR LAYOUT
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
-       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_N };   /* (4 Dec 2026,
+       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_N };   /* (4 Dec 2026,
                                           * FLEXOR: "des touches noires pour les harmoniques ... le scream et le screech ...
                                           * le disto plus ... pour sculpter le kick en live en rajoutant des layers,
                                           * d'effets": switches of the kick playing, its settings kept, each kick its own
@@ -576,8 +578,13 @@ typedef struct {
                                           * absolument tous mes paramètres") the player's own breaks named in the save, so a
                                           * backup read elsewhere (the VST) finds them by name: UN_TAG, the number of the
                                           * first (n_synth + n_bank), how many; written at each SAVE (un_put) */
-    char uname[8][12];                   /* their names, in the FM-1's order (zone 0's, then zone 1's). set2's last field:
-                                          * a new one is appended after it */
+    char uname[8][12];                   /* their names, in the FM-1's order (zone 0's, then zone 1's) */
+    uint8_t nte[14];                     /* (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur
+                                          * des notes ... plusieurs black keys avec ... plusieurs notes différentes. Tout
+                                          * comme je peux mettre plusieurs harpes") the NTE keys: [0] NTE_TAG; [1 + j] key
+                                          * j's (0..10): bits 0-5 its NOTE + 24 (-24..+24 semitones), bits 6-7 its TARGET
+                                          * (NT_KICK, NT_BREAK, NT_BOTH); [12..13] the LATCH, a bit a key. Untagged: +12,
+                                          * KICK, no LATCH (ntk_*). set2's last field: a new one is appended after it */
 } set2_t;
 #define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
@@ -606,6 +613,49 @@ static int st_skip(uint32_t obj)
 }
 static int lbs_size(uint32_t obj) { return st_skip(obj) ? -1 : plat_store_size(obj); }
 static int lbs_load(uint32_t obj, void *dst, uint32_t max) { return st_skip(obj) ? -1 : plat_store_load(obj, dst, max); }
+/* (8 Dec 2026, FLEXOR) the NTE keys, each its own NOTE, TARGET and LATCH (set2.nte), as the ARP keys their effect */
+#define NTE_TAG 0xE7u
+enum { NT_KICK, NT_BREAK, NT_BOTH, NT_N };
+static int32_t ntk_note(uint32_t j)      /* (-24..+24 semitones) */
+{
+    j %= 11u;
+    return set2.nte[0] == NTE_TAG ? (int32_t)(set2.nte[1u + j] & 63u) - 24 : 12;
+}
+static uint32_t ntk_tgt(uint32_t j)
+{
+    j %= 11u;
+    return set2.nte[0] == NTE_TAG ? (uint32_t)(set2.nte[1u + j] >> 6) % NT_N : NT_KICK;
+}
+static uint32_t ntk_latch(uint32_t j)
+{
+    j %= 11u;
+    return set2.nte[0] == NTE_TAG ? (uint32_t)(set2.nte[12u + j / 8u] >> (j % 8u)) & 1u : 0u;
+}
+static void ntk_own(void)                /* (untagged: every key +12, KICK, no LATCH, then its own) */
+{
+    uint32_t j;
+    if (set2.nte[0] == NTE_TAG)
+        return;
+    memset(set2.nte, 0, sizeof set2.nte);
+    set2.nte[0] = NTE_TAG;
+    for (j = 0; j < 11u; j++)
+        set2.nte[1u + j] = (uint8_t)(12 + 24);
+}
+static void ntk_set(uint32_t j, int32_t note, uint32_t tgt)
+{
+    j %= 11u;
+    ntk_own();
+    note = note < -24 ? -24 : note > 24 ? 24 : note;
+    set2.nte[1u + j] = (uint8_t)((uint32_t)(note + 24) | (tgt % NT_N) << 6);
+}
+static void ntk_set_latch(uint32_t j, uint32_t on)
+{
+    uint8_t m;
+    j %= 11u;
+    ntk_own();
+    m = (uint8_t)(1u << (j % 8u));
+    set2.nte[12u + j / 8u] = (uint8_t)(on ? set2.nte[12u + j / 8u] | m : set2.nte[12u + j / 8u] & ~m);
+}
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
 static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
 static uint8_t *snl_cur(void) { return snl_of(set.pslot[PV_SNARE]); }
@@ -1771,7 +1821,7 @@ static void settings_apply(void)
 {
     brk_tempo((float)set.tempo_x10 * 0.1f);
     brk_half_time(set.bkeys.bk[BK_BHALF] & 3u);   /* (LOAF BREAKER, 0.256: SYSTEM › MIDI K4 BREAK TIME) */
-    brk_pitch((float)set.pitch);
+    brk_pitch((float)(set.pitch + nte_bs));   /* (8 Dec 2026: an NTE key's TARGET BREAK on top) */
     brk_swing((float)set.swing * 0.01f);
     brk_gen(&set.gen);
     fx_apply();
@@ -4359,6 +4409,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_speed(vs ? spd : 0);
             perc_speed(vs ? spd : 0);
             kick_hit_n += nk;
+            if (nte_kf != 1.0f)          /* (8 Dec 2026: an NTE key held or latched, its TARGET the kick: every hit its
+                                          * note) */
+                for (i = 0; i < nk; i++)
+                    kpm[i] *= nte_kf;
             kick_pitches(kpm);
             kick_set_beat((float)BRK_SR * 60.0f / brk_get_tempo());   /* (TEST: the REVERSE BASS's beat) */
             if (drum_mute) {             /* (0.9.96: KDR KSN KHH KCP: the drums switched off quiet) */

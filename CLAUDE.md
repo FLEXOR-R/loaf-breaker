@@ -615,6 +615,18 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   brkview rewritten (FULL, GROOVE); the HOME and SEQ counts in poly reclayer dropppat domains seqfollow chaos chskey
   backup chaosplus stepbrk brkcore recounted. The VST: the PATTERN tabs STEP and BRK SEQ are no sequencer grid
   (SeqPanel) there, to see to when the VST follows.
+- NTE (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
+  donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes
+  différentes. Tout comme je peux mettre plusieurs harpes"): `BKF_NTE` last in BKF_* (BKF_N 50; BK_GRID's last cell,
+  DRUMS row after BMX; the K3 left-of-R8 scenarios one more: sculptkeys octkeys drumkeys xsbkey peqkey drumkill). Each
+  key its own, as the ARP keys: set2.nte[14] (appended after uname; [0] NTE_TAG 0xE7, [1 + j] NOTE + 24 in bits 0-5,
+  TARGET bits 6-7 NT_KICK / NT_BREAK / NT_BOTH, [12..13] LATCH a bit a key; untagged +12 KICK no LATCH): app.c
+  `ntk_note` / `ntk_tgt` / `ntk_latch` / `ntk_set` / `ntk_set_latch`. pads.c `nte_held` / `nte_lat` (one latched at a
+  time) / `nte_ord` (the last pressed held sounds, else the latched one), `ntk_key`, `nte_poll` each frame (main.c's
+  key loop): `nte_cur`, app.c `nte_kf` (the render multiplies every kick hit's kpm by it before kick_pitches) and
+  `nte_bs` (brk_pitch(set.pitch + nte_bs), settings_apply too); `ntk_is` (any layer: a key no longer NTE drops its
+  latch). Held: K1 NOTE, K2 TARGET, K4 LATCH (K3 the page's); lit by key (`ntk_on`, the four lit loops). Probes ntcur
+  ntkf ntbs ntfoc; scenario notekeys. Not yet in the VST nor VST-X.
 - A held step's setting puts the step (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de
   tuile posée dessus ... poser une note, ça compte comme si j'avais posé une step"): seq.c `held_step_on` in lane_knob's
   NOTE, HH / OH, HITS / COND / NUDGE branches (the step on, its key's release no toggle as ever). The same day (FLEXOR: "qu'on voit les
