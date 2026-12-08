@@ -3558,6 +3558,53 @@ static void test_guard(void)
     CHECK(e0 < 1e-9 && e1 > 1.0, "guard: silent outside it (%.3g), the break again once off (%.3g)", e0, e1);
 }
 
+/* (8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... qu'il n'y ait pas cette
+ * micro-coupure"): a break asked for the loop (brk_swap_at_loop) comes in on the loop's first step, not before; the
+ * one playing sounds up to it and the new one from it, never muted between (A and B side by side in one buffer, B
+ * faster: another length) */
+static void test_swap_loop(void)
+{
+    static brk_break_t a, b;
+    static int16_t two[200000];
+    uint32_t bar = (uint32_t)(BRK_SR * 60.0f / BPM * 4.0f), i, n, at = 0u, quiet = 0u, run = 0u;
+    int swapped = 0, early = 0;
+    fresh(2);
+    a = brk;
+    a.pcm = two;
+    memcpy(two, pcm, 2u * brk.len);
+    brk_synth_break(pcm, RATE, BPM * 1.25f, 2u, &b);
+    b.split = 0u;
+    memcpy(two + a.len + 64u, pcm, 2u * b.len);
+    b.pcm = two + a.len + 64u;
+    brk_set_break(&a);
+    brk_play(1);
+    for (i = 0; i < bar + bar / 2u; i += n) {   /* (into the second bar: asked there) */
+        n = BLOCK;
+        brk_render(buf, n);
+    }
+    brk_swap_at_loop(&b);
+    for (i = 0; i < bar; i += n) {
+        brk_status_t st;
+        uint32_t j;
+        n = BLOCK;
+        brk_render(buf, n);
+        brk_status(&st);
+        for (j = 0; j < n; j++) {        /* (the longest run of exact silence: a mute or a cut) */
+            run = buf[j] == 0.0f ? run + 1u : 0u;
+            if (run > quiet)
+                quiet = run;
+        }
+        if (!swapped && brk_get_break() == &b) {
+            swapped = 1;
+            at = (uint32_t)st.step;
+        }
+        if (!swapped && st.step < 8 && i > BLOCK * 4u)
+            early = 1;                   /* (the loop came round without it) */
+    }
+    CHECK(swapped && at == 0u && !early && !brk_swap_waiting(), "swap at loop: in on the loop's first step (step %u)", at);
+    CHECK(quiet < 64u, "swap at loop: no silence round it (longest %u samples)", quiet);
+}
+
 /* (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step"): a step's ROLL plays its slice again every 3/16 through the
  * RESTs after it: the playhead back at the slice's start on steps 3 and 6; none without it */
 static uint32_t roll_jumps(uint32_t code)
@@ -3886,6 +3933,7 @@ int main(int argc, char **argv)
         outdir = argv[1];
     test_straight();
     test_guard();
+    test_swap_loop();
     test_step_roll();
     test_bcore();
     test_poly();

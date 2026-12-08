@@ -3376,10 +3376,13 @@ static void break_post(const brk_break_t *b)
     brk_auto_roles((brk_break_t *)b);    /* (0.9.75: the Slice Map heard, for HOME › CHAOS) */
     wave_build(b);
 }
+/* (8 Dec 2026) every break from the bank centred in pcm_a, its second bar from pcm_a's middle: the next one's first bar
+ * then goes beside the bar playing, never over it (glide_*, break_poll) */
+static int16_t *pcm_mid(uint32_t len) { return pcm_a + (CH_PCM_MAX / 2u - (len < CH_PCM_MAX ? len : CH_PCM_MAX) / 2u); }
 static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's break, its PCM in pcm_a) */
 {
     uint32_t k;
-    d->pcm = pcm_a;
+    d->pcm = pcm_mid(s->len);
     d->len = s->len;
     d->rate = s->rate;
     d->bpm_x100 = s->bpm_x100;
@@ -3392,78 +3395,79 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
         d->name[k] = s->name[k];
     d->name[12] = 0;
 }
-/* (29 Nov 2026, FLEXOR: "quand je change de break y'a toujours une micro coupure"): the next break decoded into pcm_a
- * while the old one plays its bar's last 16th, round the samples it reads there [lo, hi) (brk_guard keeps it to
- * them), a part each frame; those last, in the silence just before the bar. bl_* the work: 0 none */
+/* (8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... qu'il n'y ait pas cette micro-coupure
+ * ... quitte à ce que changer de break peut mettre plus de temps"): the next break written beside the one playing, never
+ * over it. Both centred in pcm_a (pcm_mid), so while the old one plays its second bar (from pcm_a's middle on), the new
+ * one's first bar goes before the middle, where nothing is read but the old first bar's slices a sequence may still
+ * call (they hear the new break a step early); the render takes it at the loop's first step (brk_swap_at_loop: no mute,
+ * the voices carried over); its second bar is written next, over the old second bar no longer played (brk_guard keeps
+ * the new break's reads before it meanwhile). gl.stage 1: the first bar in place, waiting for the loop; 2: in, the
+ * second bar to write */
 static struct {
-    uint8_t on, saved;
-    int32_t lo, hi;                      /* (the old break's samples still read) */
-    uint32_t front, len, brk;
+    uint8_t stage;
+    uint32_t brk, len, mid;
+    int16_t *dst;
     const uint8_t *src;
     const bank_slot_t *slot;
-    adpcm_state_t st, at_lo;
-} bl;
-static int break_bg_ok(uint32_t i)      /* (a bank break in ADPCM, no split: it can be written round the old one) */
+    brk_break_t *d;
+    adpcm_state_t st;
+} gl;
+static int glide_ok(uint32_t i)          /* (a bank or player's break, no split, two bars, after one centred so) */
 {
     const uint8_t *bk;
     const bank_slot_t *s = slot_of(i, &bk);
-    return s && !BANK_PCM16(s) && !split_on_of(i) && s->len <= CH_PCM_MAX;
+    const brk_break_t *c = brk_get_break();
+    return s && !split_on_of(i) && s->len <= CH_PCM_MAX && s->bars == 2u && c && !c->split && c->bars == 2u &&
+           c->pcm == pcm_mid(c->len);
 }
-static int break_bg_start(uint32_t i, int32_t lo, int32_t hi)   /* 1: begun */
+static void glide_write(uint32_t from, uint32_t to)
+{
+    if (BANK_PCM16(gl.slot))
+        memcpy(gl.dst + from, (const int16_t *)(const void *)gl.src + from, 2u * (to - from));
+    else
+        for (; from < to; from++)
+            gl.dst[from] = adpcm_at(&gl.st, gl.src, from);
+}
+static const brk_break_t *glide_begin(uint32_t i)   /* the first bar written, the break handed over for the loop */
 {
     const uint8_t *bk;
     const bank_slot_t *s = slot_of(i, &bk);
-    if (!break_bg_ok(i))
+    gl.d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
+    gl.brk = i;
+    gl.slot = s;
+    gl.src = bk + s->data_off;
+    gl.len = s->len;
+    gl.mid = s->len / 2u;
+    gl.dst = pcm_mid(s->len);
+    gl.st.pred = 0;
+    gl.st.index = 0u;
+    glide_write(0u, gl.mid);
+    break_hdr(gl.d, s);
+    memcpy(gl.d->roles, brk_get_break()->roles, sizeof gl.d->roles);   /* (the old roles meanwhile, CHAOS's; the new
+                                          * ones once whole: break_after) */
+    gl.stage = 1u;
+    brk_swap_at_loop(gl.d);
+    return gl.d;
+}
+static int glide_poll(void)              /* 1: the new break whole (set.brk, its roles and wave to do) */
+{
+    if (gl.stage == 1u && !brk_swap_waiting() && brk_get_break() == gl.d)
+        gl.stage = 2u;
+    if (gl.stage != 2u)
         return 0;
-    bl.on = 1u;
-    bl.saved = 0u;
-    bl.lo = lo < 0 ? 0 : lo;
-    bl.hi = hi;
-    bl.front = 0u;
-    bl.len = s->len;
-    bl.brk = i;
-    bl.src = bk + s->data_off;
-    bl.slot = s;
-    bl.st.pred = 0;
-    bl.st.index = 0u;
-    brk_guard(bl.lo, bl.hi);
+    brk_guard(0, (int32_t)gl.mid);       /* (its second bar being written: its reads there silent) */
+    glide_write(gl.mid, gl.len);
+    brk_guard(0, 0x7FFFFFFF);
+    gl.stage = 0u;
     return 1;
 }
-static int break_bg_step(uint32_t n)     /* n samples more, round [lo, hi); 1: all but those done */
+static void glide_cancel(void)           /* (the loop passed before it was asked: in at the next step instead) */
 {
-    uint32_t e = bl.front + n < bl.len ? bl.front + n : bl.len;
-    for (; bl.front < e; bl.front++) {
-        int16_t v;
-        if ((int32_t)bl.front == bl.lo) {
-            bl.at_lo = bl.st;            /* (the state where the part still playing begins: decoded last) */
-            bl.saved = 1u;
-        }
-        v = adpcm_at(&bl.st, bl.src, bl.front);
-        if ((int32_t)bl.front < bl.lo || (int32_t)bl.front >= bl.hi)
-            pcm_a[bl.front] = v;
+    brk_swap_at_loop(0);
+    if (gl.stage == 1u && brk_get_break() != gl.d) {
+        brk_swap_break(gl.d);
+        gl.stage = 2u;
     }
-    return bl.front >= bl.len;
-}
-static const brk_break_t *break_bg_end(void)   /* (the old break silent) the rest, the part it played, the header */
-{
-    brk_break_t *d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
-    uint32_t i, e = (uint32_t)bl.hi < bl.len ? (uint32_t)bl.hi : bl.len;
-    (void)break_bg_step(bl.len);
-    if (bl.saved)
-        for (i = (uint32_t)bl.lo; i < e; i++)
-            pcm_a[i] = adpcm_at(&bl.at_lo, bl.src, i);
-    brk_guard(0, 0x7FFFFFFF);
-    bl.on = 0u;
-    break_hdr(d, bl.slot);
-    set.brk = (uint8_t)bl.brk;
-    return d;
-}
-static void break_bg_drop(void)          /* (given up: the old break as it is, unguarded; pcm_a partly new: the caller
-                                          * mutes and decodes it whole) */
-{
-    if (bl.on)
-        brk_guard(0, 0x7FFFFFFF);
-    bl.on = 0u;
 }
 static const brk_break_t *break_load(uint32_t i)
 {
@@ -3480,9 +3484,9 @@ static const brk_break_t *break_load(uint32_t i)
     if (s) {
         adpcm_state_t st = {0, 0, 0};
         if (BANK_PCM16(s))               /* (the VST's 16-bit bank) */
-            memcpy(pcm_a, bk + s->data_off, 2u * s->len);
+            memcpy(pcm_mid(s->len), bk + s->data_off, 2u * s->len);
         else
-            adpcm_decode(&st, bk + s->data_off, pcm_a, s->len);
+            adpcm_decode(&st, bk + s->data_off, pcm_mid(s->len), s->len);   /* (8 Dec 2026: centred, pcm_mid) */
         break_hdr(d, s);
         b = d;
     } else {                             /* a built-in style, played into RAM now */

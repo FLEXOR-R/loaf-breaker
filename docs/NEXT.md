@@ -19,3 +19,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   +24 semitones, +12 to start); K2 TARGET puts it on the kick, the break (its PITCH) or both; K4 LATCH keeps it on with
   a press, the same key again takes it off. Several NTE keys, each its own note, as several ARP keys: the one pressed
   last sounds, and a latched one comes back when the key held over it is let go. Saved with SAVE.
+- Changing break while playing: the new break now comes in at the end of the loop playing (the break's 32 steps, so
+  up to two bars later), not at the next bar, and with no gap at all: the new break is written beside the old one
+  while its second bar plays, then takes over on the loop's first step, the last hit of the old one ringing into it.
+  Before, the break went silent for about 35 ms at each change. (Splits and one-bar breaks still change the old way,
+  at the loop's end too.)

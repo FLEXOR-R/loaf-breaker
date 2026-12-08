@@ -12,6 +12,9 @@
 /* written by the main loop, read by the render (single words) */
 static const brk_break_t *volatile brk_now;
 static const brk_break_t *volatile p_swap;   /* a break waiting for the next step (brk_swap_break) */
+static const brk_break_t *volatile p_swap_loop;   /* (8 Dec 2026) a break waiting for the loop's first step, its voices
+                                          * carried over (brk_swap_at_loop) */
+static const brk_break_t *swap_keep(void);
 static volatile int p_mute;              /* the break silent (brk_mute), still running */
 static float mute_amp = 1.0f;
 static volatile float p_tempo = 136.9f, p_pitch, p_swing = 0.5f;
@@ -1386,6 +1389,8 @@ void brk_render(float *out, uint32_t n)
     n_renders++;
     if (p_swap && (!playing || !b))      /* stopped: a break waiting takes over at once */
         b = swap_now();
+    if (p_swap_loop && (!playing || !b))   /* (stopped: at once, too) */
+        b = swap_keep();
     if (!b || !b->len || !b->nslices) {
         hs_cnt = 0u;
         for (i = 0; i < n; i++) {
@@ -1498,6 +1503,13 @@ void brk_render(float *out, uint32_t n)
                 if (p_swap && (!p_bhalf || !((steps_total - pat_org) & 1u))) {   /* a break waiting: in on this step
                                           * (the main loop asks at a bar's end) */
                     b = swap_now();
+                    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
+                            (p_bhalf ? 0.5f : 1.0f);
+                }
+                if (p_swap_loop && (!p_bhalf || !((steps_total - pat_org) & 1u)) &&
+                    ((uint32_t)(step + 1)) % loop_steps(b) == 0u) {   /* (the loop's first step: the next break in,
+                                          * the voices carried over) */
+                    b = swap_keep();
                     ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
                             (p_bhalf ? 0.5f : 1.0f);
                 }
@@ -1840,6 +1852,36 @@ static const brk_break_t *swap_now(void)
     v[0].active = v[1].active = lv[0].active = lv[1].active = 0u;
     p_mute = 0;
     mute_amp = 1.0f;
+    return brk_now;
+}
+/* (8 Dec 2026, FLEXOR: "que tous les changements de break soient très fluides ... qu'il n'y ait pas cette micro-coupure")
+ * the break waiting for the loop's first step, written beside the old one in the same memory (the app's pcm_a): the
+ * voices sounding go on, their places moved to the new break's start (the same samples read), none cut, no mute; a
+ * voice whose place falls outside the new break stops (it was ending) */
+BRK_COLD void brk_swap_at_loop(const brk_break_t *b) { p_swap_loop = b; }
+int brk_swap_waiting(void) { return p_swap_loop != 0; }
+static const brk_break_t *swap_keep(void)
+{
+    const brk_break_t *o = brk_now, *b = p_swap_loop;
+    float d = o && o->pcm && b->pcm ? (float)(o->pcm - b->pcm) : 0.0f, len = (float)b->len;
+    uint32_t k;
+    p_swap_loop = 0;
+    brk_now = b;
+    for (k = 0; k < 2u; k++) {
+        voice_t *x = &v[k];
+        if (!x->active)
+            continue;
+        if (!o) {
+            x->active = 0u;
+            continue;
+        }
+        x->pos += d;
+        x->lo += d;
+        x->hi += d;
+        if (x->pos < 0.0f || x->pos >= len)
+            x->active = 0u;
+    }
+    lv[0].active = lv[1].active = 0u;
     return brk_now;
 }
 const brk_break_t *brk_get_break(void) { return brk_now; }

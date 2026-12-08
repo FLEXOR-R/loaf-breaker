@@ -383,6 +383,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   muted as late as the measured decode (`brk_ld_ms`) and two frames allow; the roles and the strip's wave after the swap
   (`brk_post_later`, break_post). Engine test test_guard. Host: the silence 76 ms -> 42 ms (its frames are 20 ms apart).
   Image 579,740 B (~1.8 KB left).
+- Break changes at the loop's end, gapless (8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en
+  cours ... que tous les changements de break soient très fluides ... qu'il n'y ait pas cette micro-coupure"; it replaced
+  the 29 Nov write-around above, break_bg_* gone): every bank / player's break centred in pcm_a (app.c `pcm_mid`, its
+  second bar from pcm_a's middle; break_hdr, break_load; split_load still at pcm_a's start); playing, main.c break_poll
+  waits for the loop's second bar and its last steps (time for one frame's decode), then app.c `glide_begin` writes the
+  next break's first bar before the middle (nothing reads there but the old first bar's slices a sequence calls: they
+  hear the new break a step early) and hands it to dsp brk.c `brk_swap_at_loop`: the render takes it on the loop's first
+  step (`swap_keep`: v[] rebased to the same samples, none killed, no mute; lv[] stopped); `glide_poll` then writes its
+  second bar over the old one (brk_guard on it meanwhile), `break_after` its roles and strip; `glide_cancel` if the loop
+  came round first (in at the next step). `glide_ok`: a slot, no split, two bars, after a centred break; else the old
+  way, muted just before the loop's end. Engine test test_swap_loop; scenario brkglide (its wav: 35 ms of silence
+  before, none now). Next (FLEXOR, same day): split further (A B A B by quarters), a progressive change; SONG's last two
+  tabs (break changes, CHAIN: patterns chained, 8 x 8 as TRACKS, up to 256 steps).
 - The slices' roles on HOME (29 Nov 2026, FLEXOR, from CHOPPAH's PERFORM in a player's video): screen.c draw_blocks
   writes each slice's role from brk_get_break()->roles (brk_auto_roles, CHAOS's Slice Map) top left, K S H P (in that
   order when several), black in a band of seq.c's DR_COL (FLEXOR: "les lettres sont un peu par dessus le gris"), the

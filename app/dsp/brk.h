@@ -164,6 +164,10 @@ void brk_guard(int32_t lo, int32_t hi);
 void brk_swap_break(const brk_break_t *b);   /* b takes over at the next step (stopped: the next render), its
                                           * voices clean, and the mute ends. Swapping while the old break
                                           * plays muted lets the main loop rewrite its PCM meanwhile */
+/* (8 Dec 2026) the break b in at the loop's first step (the break's own step 0), the voices carried over: b's PCM must
+ * already be in place for its first bar, beside the one playing; waiting: brk_swap_waiting */
+void brk_swap_at_loop(const brk_break_t *b);
+int brk_swap_waiting(void);
 const brk_break_t *brk_get_break(void);
 
 void brk_play(int on);

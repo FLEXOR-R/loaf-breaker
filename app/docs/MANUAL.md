@@ -18,7 +18,7 @@ You don't need this whole manual to start. A new FM-1 asks first how you want to
 you, step by step), **BEGINNER** (the essential pages only) or **EXPERT** (everything). Turn a knob to choose, press
 PLAY. You can change it later in SYSTEM › SETUP.
 
-**1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the next bar),
+**1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the end of the loop playing, with no gap),
 **SELECT** sets the tempo.
 
 **2. Play the white keys.** Each is a slice of the break. Tap one: that slice. Hold one: it loops in time until you let
@@ -272,7 +272,7 @@ HOME again for the waveform. SYSTEM › DISPLAY sets the view, its colours and i
 
 ### The breaks
 
-**ALGORITHM** picks the next or previous break. Its name shows at once and, playing, it comes in at the next bar;
+**ALGORITHM** picks the next or previous break. Its name shows at once and, playing, it comes in at the end of the loop playing (its 32 steps), with no gap: the new break is written beside the old one while its second bar plays;
 stopped, at once. The built-in breaks, slowest first, two bars each, played at your tempo:
 
 | Break | From |
@@ -1460,7 +1460,7 @@ map as one table, and who owns K1–K4 when something is held.
   the speaker while a computer is connected; headphones always play).
 - **The kick or the drums are gone.** A black key may hold them off: KIL, KDR, KSN, KHH, KCP (their light shows it).
   On the KICK, the DST, DRV, SUB, PEQ, XSB and sculpt keys switch parts of it off.
-- **The break doesn't change.** Playing, a new break comes in at the next bar; during a build, at the drop (AT THE
+- **The break doesn't change.** Playing, a new break comes in at the end of the loop playing (up to two bars later); during a build, at the drop (AT THE
   DROP in the header).
 - **A pattern doesn't change.** It waits for the one playing to finish its longest lane ("P2>" in the header).
 - **SAVE OR STOP.** You have unsaved changes in two groups of patterns: save, or stop and go on.
