@@ -442,7 +442,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   doing) simpler views, features rolled back or taken out, with what each frees. Done: DETEST 175 out of the bank
   (551,116 B); the MB COMP's page simpler (fx.c draw_mbcomp: the bands as blocks at their splits dipping by their
   reduction, each band's level / reduction bars and ratio, threshold, gain; the spectrum's response curve, mb_resp_db,
-  and each band's in / out curve gone): 550,028 B, ~31.5 KB left. Candidates he turned down: the Studio's SysEx, the
+  and each band's in / out curve gone): 550,028 B, ~31.5 KB left; the fonts packed (A2): 548,832 B. Candidates he turned down: the Studio's SysEx, the
   splash, FONT_B, MOTION.
 - Room for the chains (8 Dec 2026: the image 582,304 B, 740 over the slot): dsp brk.c `on_step_in` (a step's work,
   once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
@@ -1438,7 +1438,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   every save stay; a built-in PRESET, RESET KICK, ALL KICKS, RESET ALL clear it; COPY copies it); scenario kicklab2.
 - No Bluetooth, ever (FLEXOR's rule). The GLOUPI BREAKS start-up photo must never come back into the repository. FLEXOR's
   sleeping photo (art/egg_sleep.png, commit afbbd5c, 6 Nov) stays in the history: FLEXOR, 12 Nov 2026, no purge.
-- Fonts: `font_trim` is on (fm1.toml, 9 Nov 2026). LOAF BREAKER draws in FONT_T, FONT_XS and FONT_B only (cv_text2 for
+- Fonts: `font_trim` is on (fm1.toml, 9 Nov 2026); `font_pack` too since 9 Dec 2026 (FLEXOR: "ok pour A2", for room:
+  each glyph's alphas Huffman-coded, -1,196 B), app.h APP_FONT_CACHE 1024 / APP_FONT_CACHE_BITS 6 the glyphs drawn lately
+  decoded (RAM +1,408 B: free 3,636 of which 3,072 kept spare); the same pixels (the scenarios' shots identical), a glyph
+  not in the cache about 3x the work to draw (main loop only, never the audio). LOAF BREAKER draws in FONT_T, FONT_XS and FONT_B only (cv_text2 for
   bigger: those doubled). fm1-base still generates S, M (~5 KB trimmed) and L (~9 KB trimmed, 31 px), left out of the
   image as never read. FLEXOR asked to be reminded of them whenever bigger or other text would help (a big tempo, a
   title): say what one would cost then.
