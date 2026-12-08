@@ -724,7 +724,8 @@ to HOME.
 | K4 NUDGE | On time … 7/16 of a step late |
 
 An empty step held comes on as soon as you turn one of its settings (its NOTE, HH / OH, HITS, COND or NUDGE), as if
-you had put it: let go, it stays on.
+you had put it: let go, it stays on. A step that is off keeps its settings and BAR and LANE still show them,
+dimmed.
 
 ![A kick step held: NOTE, HITS, COND, NUDGE](img/seq-step.png "A step held")
 

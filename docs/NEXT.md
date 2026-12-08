@@ -13,3 +13,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   dim while BRK SEQ is off or empty, amber with > when the next one is waiting for the bar's end.
 - SEQ: an empty step held now comes on as soon as you turn one of its settings (the kick's NOTE, the hat's HH / OH,
   HITS, COND, NUDGE): before, the setting changed but the step stayed off, so nothing seemed to happen.
+- SEQ › BAR and LANE: a step that is off still shows what you set on it, dimmed (the kick's note, HITS, COND, NUDGE,
+  OH), so you see what it will play once it is on.

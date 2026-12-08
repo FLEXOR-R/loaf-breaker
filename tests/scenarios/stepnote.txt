@@ -2,6 +2,7 @@
 # poser une note, ça compte comme si j'avais posé une step"): an empty step held, a setting of its own turned (K1 the
 # kick's NOTE, K2 HITS, the hat's HH / OH ...): the step comes on with it; let go, it stays on (no toggle). Held and let
 # go without a turn: on and off as ever.
+# A step off keeps what it holds and shows it, dimmed: BAR its NOTE's number, its HITS, NUDGE; LANE its rows.
 #   app/build/host/loaf-breaker_host tests/scenarios/stepnote.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -29,3 +30,21 @@ key w1 up
 wait 100
 expect lane_kick 4497
 shot stepnote.png
+key w1 down
+wait 100
+turn K1 3 10
+turn K4 3 10
+wait 100
+key w1 up
+wait 100
+key w1 down
+wait 100
+key w1 up
+wait 100
+expect lane_kick 4497
+turn SELECT -1 10
+wait 300
+shot stepnote_lane.png
+turn SELECT -1 10
+wait 300
+shot stepnote_bar.png

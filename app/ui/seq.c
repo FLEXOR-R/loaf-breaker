@@ -1206,6 +1206,30 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
             }
         }
     }
+    if (!on && !dim) {                   /* (8 Dec 2026, FLEXOR: a step off shows what it holds, dimmed: its NOTE's
+                                          * number, its HITS, COND, NUDGE, OH, where they differ from the start) */
+        uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
+        uint16_t dc = sv_dim(col);
+        for (j = 1; j < hn; j++)
+            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, ch - 4, dc);
+        if (cd && cd < 6u)
+            cv_rect(x + 1, y + ch - 3, w - 2, 2, dc);
+        if (sb >> 5)
+            cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, C_GRAY);
+        if (d == DR_HAT && hat_open(pi, ks)) {
+            cv_rect(x + 2, y + 2, w - 4, 1, dc);
+            cv_rect(x + 2, y + ch / 2 - 1, w - 4, 1, dc);
+        }
+        if (d == DR_KICK && ch >= 14) {
+            int32_t v = kick_note(&pats.p[pi % NPAT], ks);
+            if (v) {
+                char t[4];
+                t[0] = v > 0 ? '+' : '-';
+                int_text(v > 0 ? v : -v, t + 1);
+                cv_text(x + (w - text_w(&FONT_T, t)) / 2, y + (ch - 11) / 2, &FONT_T, t, col);
+            }
+        }
+    }
     if (now) {                           /* the step playing: a white frame */
         cv_rect(x - 1, y - 1, w + 2, 1, C_WHITE);
         cv_rect(x - 1, y + ch, w + 2, 1, C_WHITE);
@@ -1314,36 +1338,40 @@ static void sv_lane_picture(const brk_status_t *st, int32_t top)   /* LANE: one 
         for (i = 0; i < 16u; i++) {
             uint32_t ks = pb * 16u + i, sb = *stepb(set.pattern, d, ks), on = mp >> i & 1u;
             int32_t x = sv_x(i), w = sv_w(i), h = 0;
+            uint16_t dc = on ? DR_COL[d] : sv_dim(DR_COL[d]), wc = on ? C_WHITE : C_GRAY;   /* (8 Dec 2026, FLEXOR:
+                                          * "qu'on voit les notes qu'on a posées même s'il n'y a pas de step dessus": a
+                                          * step off shows what it holds, dimmed; only what differs from the start) */
             cv_rect(x, y, w, ch, (i & 3u) ? C_BLOCK : C_LINE);
-            if (!on)
+            if (!on && (r == 0u ? !(sb & 3u) : r == 1u ? !(sb >> 2 & 7u) : r == 2u ? !(sb >> 5) :
+                        d == DR_KICK ? !kick_note(p, ks) : !hat_open(set.pattern, ks)))
                 continue;
             if (r == 0u)
                 h = ch * (int32_t)((sb & 3u) + 1u) / 4;
             else if (r == 1u) {
                 uint32_t cd = sb >> 2 & 7u;
                 if (cd == 0u || cd >= 6u)   /* (ALWAYS: a thin line, only a condition stands out) */
-                    cv_rect(x + 1, y + ch - 2, w - 2, 2, sv_dim(DR_COL[d]));
+                    cv_rect(x + 1, y + ch - 2, w - 2, 2, sv_dim(dc));
                 else if (cd < 4u)        /* (75 %, 50 %, 25 %: as tall as its chance) */
                     h = ch * (4 - (int32_t)cd) / 4;
                 else                     /* (1:2, 2:2: a half, the left or the right) */
-                    cv_rect(x + (cd == 5u ? w / 2 : 0), y, w / 2, ch, DR_COL[d]);
+                    cv_rect(x + (cd == 5u ? w / 2 : 0), y, w / 2, ch, dc);
             } else if (r == 2u) {
                 if (sb >> 5)
-                    cv_rect(x, y + ch / 2 - 2, w * (int32_t)(sb >> 5) / 7, 4, C_WHITE);
+                    cv_rect(x, y + ch / 2 - 2, w * (int32_t)(sb >> 5) / 7, 4, wc);
                 else
                     cv_rect(x + w / 2 - 1, y + ch / 2 - 1, 2, 2, C_DIM);
             } else if (d == DR_KICK) {   /* (the note, up or down from the middle) */
                 int32_t v = kick_note(p, ks), hh = (v < 0 ? -v : v) * (ch / 2) / 8;
                 cv_rect(x, y + ch / 2, w, 1, C_DIM);
                 if (v)
-                    cv_rect(x + 1, v > 0 ? y + ch / 2 - hh : y + ch / 2 + 1, w - 2, hh ? hh : 1, DR_COL[d]);
+                    cv_rect(x + 1, v > 0 ? y + ch / 2 - hh : y + ch / 2 + 1, w - 2, hh ? hh : 1, dc);
             } else if (hat_open(set.pattern, ks)) {
-                cv_rect(x, y, w, ch, DR_COL[d]);
+                cv_rect(x, y, w, ch, dc);
                 cv_rect(x + 2, y + 2, w - 4, ch - 4, C_BLACK);
             } else
-                cv_rect(x + 2, y + ch - 4, w - 4, 3, DR_COL[d]);
+                cv_rect(x + 2, y + ch - 4, w - 4, 3, dc);
             if (h)
-                cv_rect(x, y + ch - h, w, h, DR_COL[d]);
+                cv_rect(x, y + ch - h, w, h, dc);
         }
     }
     sv_numbers(150, st, -1);
