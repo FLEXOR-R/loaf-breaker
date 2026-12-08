@@ -431,13 +431,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `chain_stop_poll`: stopped mid-chain, back to its first place. K1 CHAIN, K2 STEP, K3 PATTERN / BRK PAT; ALGORITHM
   `chain_algo`; `chain_picture`; the header C1 P3 / C2> and B1 BP3 (screen.c). RESET ALL clears both. Probes chrun chpos
   bchrun bchpos plcur; scenario chain (track, dropkick, droppat recounted for the tabs).
+- **Long-term goal: room** (9 Dec 2026, FLEXOR: "le but, à inscrire sur les buts à long terme, c'est d'optimiser sans
+  avoir peur de revenir sur des trucs, afin d'essayer d'espacer et de pouvoir rajouter des fonctions, et aussi
+  probablement de rajouter au moins un break pour revenir jusqu'à 6"): keep looking for flash to free, simplifications
+  and roll-backs included (proposed to him first, what each frees), so new functions fit; and get back to six built-in
+  breaks (five since DETEST went), maybe faster ones (FLEXOR to pick, from 9 Dec 2026). Not to propose again (FLEXOR,
+  9 Dec 2026: "non pour tes pistes"): the Studio's SysEx, the splash, FONT_B, MOTION.
 - Room, FLEXOR's standing go (9 Dec 2026: "ok pour que tu me demande pour des trucs similaires, pourquoi pas retourner
   en arrière sur certaines choses si ça nous fait gagner de la place"): when room runs short, propose (and ask before
   doing) simpler views, features rolled back or taken out, with what each frees. Done: DETEST 175 out of the bank
   (551,116 B); the MB COMP's page simpler (fx.c draw_mbcomp: the bands as blocks at their splits dipping by their
   reduction, each band's level / reduction bars and ratio, threshold, gain; the spectrum's response curve, mb_resp_db,
-  and each band's in / out curve gone): 550,028 B, ~31.5 KB left. Next candidates told him: the Studio's SysEx (~8-10
-  KB, the VST edits better), the splash (5.2 KB), FONT_B (3.7 KB), MOTION (~2.6 KB).
+  and each band's in / out curve gone): 550,028 B, ~31.5 KB left. Candidates he turned down: the Studio's SysEx, the
+  splash, FONT_B, MOTION.
 - Room for the chains (8 Dec 2026: the image 582,304 B, 740 over the slot): dsp brk.c `on_step_in` (a step's work,
   once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
   fx.c `cv_frame`: image 580,560 B (~1 KB left). The local device build works here (scripts/bootstrap.sh, then
