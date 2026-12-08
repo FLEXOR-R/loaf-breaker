@@ -35,4 +35,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   EVERY 2ND, B SNARES, A KICKS, GRID; K4 B PITCH, LOCKED (B in A's tempo, as before) or ITS OWN. SPLIT+ K1 BAR OF A,
   K2 BAR OF B, K3 B LEVEL, K4 CHANGE: CUT, or BY SPLIT (a new break first plays a loop as B under the old one as A).
   PRESETS on SPLIT opens the GRID: the white keys are a bar's 16ths, each A or B (lit: B), K3 the bar. Each break keeps
-  its own. HOME's tabs now PERFORM GEN SPLIT SPL+ CHAOS CHS+ SHRED BRK SEQ.
+  its own. The page shows the loop's 32 16ths as boxes, each with the wave that plays there, framed grey for A and red
+  for B. HOME's tabs now PERFORM GEN SPLIT SPL+ CHAOS CHS+ SHRED BRK SEQ.

@@ -960,30 +960,32 @@ static uint32_t split_keys_lit(const brk_status_t *st, int8_t *head)
 static void draw_split(void)
 {
     uint32_t i, r, a = set.brk < WK_NB ? set.brk : 0u, m = sp_mask(a), on = split_on(), g = ui.spgrid && !ui.sppg;
-    char t[24];
+    const brk_break_t *bk = brk_get_break();
     for (r = 0; r < 2u; r++) {
         cv_begin(240, 52, C_BLACK);
         if (!r) {
-            t[0] = 0;
-            text_cat(t, "A ");
-            text_cat(t, break_name(set.brk));
-            cv_text(4, 2, &FONT_XS, t, on ? C_WHITE : C_DIM);
-            t[0] = 0;
-            text_cat(t, "B ");
-            text_cat(t, break_name(split_b_of(set.brk)));
-            cv_text(124, 2, &FONT_XS, t, on ? C_AMB : C_DIM);
-            cv_text(4, 40, &FONT_XS, g ? "KEYS: A OR B. K3: THE BAR" : "PRESETS: THE GRID",
-                    on ? C_GRAY : C_DIM);
-        } else
-            cv_text(4, 40, &FONT_XS, !on ? "K1: ON" : g ? "PRESETS: DISPO" :
-                    SPD_NAME[spd_of(a)], on ? C_HI : C_DIM);
+            cv_text(4, 2, &FONT_XS, break_name(set.brk), on ? C_GRAY : C_DIM);   /* (A grey, B red: as their frames) */
+            cv_text(124, 2, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
+            cv_text(4, 40, &FONT_XS, g ? "KEYS: A OR B. K3: THE BAR. PRESETS: DISPO" : on ? "PRESETS: THE GRID" :
+                    "K1: ON", on ? C_GRAY : C_DIM);
+        }
         for (i = 0; i < 16u; i++) {      /* (a row a bar of the loop; GRID: one row, the bar shown) */
             uint32_t s = (g ? ui.spbar : r) * 16u + i, b = m >> s & 1u;
             int32_t x = 4 + (int32_t)i * 14 + (int32_t)(i / 4u) * 2;
             if (g && r)
                 break;
-            cv_rect(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);
-            cv_text(x + 3, 19, &FONT_XS, b ? "B" : "A", C_BLACK);
+            cv_frame(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);   /* (8 Dec 2026, FLEXOR: "l'affichage
+                                          * avec la waveform créée par la découpe ... un cadre"): the 16th's own wave,
+                                          * from its half, framed in B's colour or A's */
+            if (on && bk && bk->split && bk->len) {
+                uint32_t lo = b ? bk->slice[bk->split] : 0u, hi = b ? bk->len : bk->slice[bk->split], k;
+                for (k = 0; k < 10u; k++) {
+                    uint32_t c = (lo + (hi - lo) * (s % 16u * 10u + k) / 160u) * 240u / bk->len;
+                    c = c < 240u ? c : 239u;
+                    wave_col(x + 1 + (int32_t)k, 25, wave_b[c][0] * 9 / 20, wave_b[c][1], wave_b[c][2], wave_b[c][3],
+                             255u, SS_WS[strip_style()], 0);
+                }
+            }
         }
         cv_blit(0, 88 + 52 * (int32_t)r);
     }

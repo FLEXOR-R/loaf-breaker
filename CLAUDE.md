@@ -402,8 +402,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   HOME_N 8, home_pos 3 = PG_SPLIT with ui.sppg 1; the scenarios' HOME counts past SPLIT one more). global.c: settings by
   number 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's), 4 DISPO, 5 B PITCH, 6 B LEVEL, 7 CHANGE; `split_at`
   the knob's (SPLIT 0 1 4 5, SPLIT+ 2 3 6 7), `SPD_NAME`, `split_mode` (PRESETS: ui.spgrid, the GRID from the DISPO
-  picked), `split_key` (a white key its 16th of the bar ui.spbar), `split_keys_lit`, draw_split (the loop's 32 16ths A
-  or B; the GRID one bar, large). app.c: kfxm.spg[WK_NB] (GRID, a bit a 16th, 1 B), spd (bits 0-3 SPD_*, bit 4 B ITS
+  picked), `split_key` (a white key its 16th of the bar ui.spbar), `split_keys_lit`, draw_split (the loop's 32 16ths,
+  each box the wave that plays there from wave_b, framed C_GRAY A / C_AMB B, FLEXOR: "la waveform créée par la découpe
+  ... un cadre"; the breaks' names in those colours; the GRID one bar). app.c: kfxm.spg[WK_NB] (GRID, a bit a 16th, 1 B), spd (bits 0-3 SPD_*, bit 4 B ITS
   OWN), spl (1 + %, 0 100), spc (CHANGE, every break's); KFXM_SPL, an older kfxm none; `SPD_MASK`, `spd_of`, `sp_mask`,
   `split_push` (dsp brk.c `brk_split_disp(on, mask, level)`: `sp_map` after the step's slice, the slice of the other
   half at the same place; HALF none, bit for bit; B's level in role_gains on slices >= split); split_load B ITS OWN its
@@ -412,7 +413,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   (`spv_hold` until its second bar), `spv_on` meanwhile; splits change the muted way. Probes spd sppg spgrid spmask spl
   spc spv brklen spown; scenario splitdispo (split recounted); engine test test_split_disp. brk_half (one half alone,
   never set since 0.9.73) removed. Room: draw_keq and the PG_KEQ input paths LB_BIG only (common.c `KEQ_PG`: the
-  FM-1 never shows PG_KEQ, the Studio passes through it headless). Image 581,532 B: 32 B left; the next feature needs
+  FM-1 never shows PG_KEQ, the Studio passes through it headless). Image 581,516 B: 48 B left; the next feature needs
   room taken first (ask FLEXOR what).
 - SONG › CHAIN and BRK CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... jusqu'à 256 steps"; "8
   colonnes de 8, comme dans track"; then "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça

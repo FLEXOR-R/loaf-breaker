@@ -376,7 +376,7 @@ goes from one to the other.
 | K3 B LEVEL | B's slices, 0–100 % |
 | K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone (every break's) |
 
-**PRESETS on SPLIT: the GRID.** The strip under the tabs shows the loop's two bars, A grey, B in colour. PRESETS turns
+**PRESETS on SPLIT: the GRID.** Under the tabs, the loop's two bars, a box a 16th: the wave that plays there, framed grey for A and red for B (the two breaks named above in the same colours). PRESETS turns
 the GRID on: the white keys are the 16ths of one bar (lit: B), a key turns its 16th from A to B or back, K3 picks the
 bar on the keys; the DISPO is GRID from then on, starting from the one you had. PRESETS again, back to the list.
 
