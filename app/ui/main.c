@@ -650,13 +650,18 @@ static void break_poll(void)
             float step = 15000.0f / brk_get_tempo() * ((set.bkeys.bk[BK_BHALF] & 1u) ? 2.0f : 1.0f);   /* (the
                                           * break's step, ms) */
             float left = ((float)(n - 1 - st.step) + (1.0f - st.phase)) * step;   /* (to the loop's end) */
-            if (!spv_a && glide_ok((uint32_t)brk_next)) {
+            if (glide_ok((uint32_t)brk_next)) {
                 float need = 3.0f * (float)brk_fr_ms + 0.5f * (float)brk_ld_ms + 30.0f;
                 if (st.step < n / 2 || left > (need > step ? need : step))
                     return;              /* (its second bar playing, and only just enough time left to write) */
-                (void)glide_begin((uint32_t)brk_next);
-                brk_next = -1;
-                return;
+                if (glide_begin((uint32_t)brk_next)) {   /* (9 Dec 2026: a split too, CHANGE BY SPLIT's loop too) */
+                    spv_on = spv_a != 0u;
+                    spv_hold = spv_on;
+                    if (!spv_a)
+                        brk_next = -1;
+                    spv_a = 0u;
+                    return;
+                }
             }
             if (st.step < n / 2 || left > (float)brk_ld_ms + 2.0f * (float)brk_fr_ms + 14.0f)
                 return;                  /* playing: the old break on, until just before the loop's end */

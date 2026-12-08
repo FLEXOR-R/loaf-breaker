@@ -954,6 +954,7 @@ static void roll_catch(const brk_break_t *b)
         float fr = (float)(p * b->nslices % steps) / (float)steps;
         if (f >= b->nslices)
             return;
+        f = (uint32_t)sp_map(b, (int32_t)f);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
         roll_slice = (int32_t)f;
         roll_pos = (float)b->slice[f] + fr * (float)(b->slice[f + 1] - b->slice[f]);
         voice_start(b, roll_slice, (pads_now >> PAD_REVERSE) & 1u, roll_pos, 1.0f);
@@ -1869,6 +1870,7 @@ BRK_COLD static const brk_break_t *swap_keep(void)
     uint32_t k;
     p_swap_loop = 0;
     brk_now = b;
+    p_spon = 0u;                         /* (9 Dec 2026: the split's DISPO off until the app has B written and pushes it) */
     for (k = 0; k < 2u; k++) {
         voice_t *x = &v[k];
         if (!x->active)

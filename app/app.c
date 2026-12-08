@@ -3374,45 +3374,46 @@ static uint32_t split_slices(const bank_slot_t *s, uint32_t bar, uint32_t from, 
 /* the split: bar 1 of break a (as it is), then bar 2 of break b repitched to a's bar's length (it plays at a's
  * tempo), in pcm_a. b's bar decoded to pcm_a's end, then read forwards into place behind a's: the reads stay ahead
  * of the writes. 0: one isn't there */
-static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
+/* (9 Dec 2026, FLEXOR: "plus fluide") the split centred in pcm_a as every break, A's bar ending at pcm_a's middle and
+ * B's from it: a split comes in as any break does, written beside the one playing (glide_*), no mute. split_head
+ * writes A's bar and the descriptor, split_tail B's bar (the glide's second stage, once the old break's second bar is
+ * no longer played); split_load both at once */
+#define SP_MID (CH_PCM_MAX / 2u)
+static struct {
+    uint32_t b, la, lb, m;
+    uint8_t own, barb;
+} spx;
+static uint32_t bar_from(const bank_slot_t *s, uint32_t bar)
 {
-    const uint8_t *ka, *kb;
-    const bank_slot_t *sa = slot_of(a, &ka), *sb = slot_of(b, &kb);
-    uint32_t la, lb, fa, fb, o, k, na, nb, m;
-    int16_t *raw;
-    float r, pos;
+    uint32_t bars = s->bars ? s->bars : 1u;
+    return (s->len / bars * (bar < bars ? bar : bars - 1u)) & ~1u;
+}
+static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d)
+{
+    const uint8_t *ka;
+    const bank_slot_t *sa = slot_of(a, &ka), *sb = slot_of(b, &ka);
+    uint32_t la, lb, fa, o, k, na, nb, m;
     if (!sa || !sb)
         return 0;
     la = sa->len / (sa->bars ? sa->bars : 1u);
     lb = sb->len / (sb->bars ? sb->bars : 1u);
-    if (la > (CH_PCM_MAX - 8u) / 2u)
-        la = (CH_PCM_MAX - 8u) / 2u;
-    if (la + lb + 6u + lb / la > CH_PCM_MAX)
-        lb = CH_PCM_MAX - 6u - la - 2u;
+    la = la < SP_MID - 8u ? la : SP_MID - 8u;
+    lb = lb < SP_MID - 8u ? lb : SP_MID - 8u;
     if (la < 64u || lb < 64u || lb > 7u * la)
         return 0;
-    bar_decode(ka, sa, split_bars_of(a) & 1u, pcm_a, la, &fa);
-    m = la;
-    if (a < WK_NB && kfxm.spd[a] >> 4 & 1u && !spv_a && la + lb + 8u <= CH_PCM_MAX) {   /* (8 Dec 2026: B at its own
-                                          * pitch: its bar as it is, its slices where they fall) */
-        bar_decode(kb, sb, (split_bars_of(a) >> 1) & 1u, pcm_a + la, lb, &fb);
-        m = lb;
-    } else {
-    raw = pcm_a + CH_PCM_MAX - lb;
-    bar_decode(kb, sb, (split_bars_of(a) >> 1) & 1u, raw, lb, &fb);
-    r = (float)lb / (float)la;
-    for (o = 0, pos = 0.0f; o < la; o++, pos = (float)o * r) {   /* 4-point Hermite, as the voices read */
-        int32_t i = (int32_t)pos, y;
-        float t = pos - (float)i, xm = (float)raw[i > 0 ? i - 1 : 0], x0 = (float)raw[i];
-        float x1 = (float)raw[(uint32_t)i + 1u < lb ? i + 1 : i], x2 = (float)raw[(uint32_t)i + 2u < lb ? i + 2 : i];
-        float c1 = 0.5f * (x1 - xm), c2 = xm - 2.5f * x0 + 2.0f * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm) + 1.5f * (x0 - x1);
-        y = (int32_t)(((c3 * t + c2) * t + c1) * t + x0);
-        pcm_a[la + o] = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : y);
-    }
-    }
+    sa = slot_of(a, &ka);
+    bar_decode(ka, sa, split_bars_of(a) & 1u, pcm_a + SP_MID - la, la, &fa);
+    spx.own = (uint8_t)(a < WK_NB && kfxm.spd[a] >> 4 & 1u && !spv_a);   /* (8 Dec 2026: B at its own pitch: its bar as
+                                          * it is, its slices where they fall) */
+    m = spx.own ? lb : la;
+    spx.b = b;
+    spx.la = la;
+    spx.lb = lb;
+    spx.m = m;
+    spx.barb = (uint8_t)((split_bars_of(a) >> 1) & 1u);
     na = split_slices(sa, split_bars_of(a) & 1u, fa, la, la, 0u, d, 0u);
-    nb = split_slices(sb, (split_bars_of(a) >> 1) & 1u, fb, lb, m, la, d, na);
-    d->pcm = pcm_a;
+    nb = split_slices(sb, spx.barb, bar_from(sb, spx.barb), lb, m, la, d, na);
+    d->pcm = pcm_a + SP_MID - la;
     d->len = la + m;
     d->rate = sa->rate;
     d->bpm_x100 = sa->bpm_x100;          /* (two bars of a's: its tempo) */
@@ -3426,6 +3427,39 @@ static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
     for (o = 0; k < 12u && o < 12u && sb->name[o] && sb->name[o] != ' '; o++)
         d->name[k++] = sb->name[o];
     d->name[k] = 0;
+    return d;
+}
+static void split_tail(void)             /* B's bar from pcm_a's middle: as it is (ITS OWN), or repitched to A's bar,
+                                          * decoded to pcm_a's end and read forwards into place (the reads ahead) */
+{
+    const uint8_t *kb;
+    const bank_slot_t *sb = slot_of(spx.b, &kb);
+    uint32_t la = spx.la, lb = spx.lb, o, fb;
+    int16_t *raw, *dst = pcm_a + SP_MID;
+    float r, pos;
+    if (!sb)
+        return;
+    if (spx.own) {
+        bar_decode(kb, sb, spx.barb, dst, lb, &fb);
+        return;
+    }
+    raw = pcm_a + CH_PCM_MAX - lb;
+    bar_decode(kb, sb, spx.barb, raw, lb, &fb);
+    r = (float)lb / (float)la;
+    for (o = 0, pos = 0.0f; o < la; o++, pos = (float)o * r) {   /* 4-point Hermite, as the voices read */
+        int32_t i = (int32_t)pos, y;
+        float t = pos - (float)i, xm = (float)raw[i > 0 ? i - 1 : 0], x0 = (float)raw[i];
+        float x1 = (float)raw[(uint32_t)i + 1u < lb ? i + 1 : i], x2 = (float)raw[(uint32_t)i + 2u < lb ? i + 2 : i];
+        float c1 = 0.5f * (x1 - xm), c2 = xm - 2.5f * x0 + 2.0f * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm) + 1.5f * (x0 - x1);
+        y = (int32_t)(((c3 * t + c2) * t + c1) * t + x0);
+        dst[o] = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : y);
+    }
+}
+static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
+{
+    if (!split_head(a, b, d))
+        return 0;
+    split_tail();
     return d;
 }
 
@@ -3464,7 +3498,7 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
  * the new break's reads before it meanwhile). gl.stage 1: the first bar in place, waiting for the loop; 2: in, the
  * second bar to write */
 static struct {
-    uint8_t stage;
+    uint8_t stage, sp;
     uint32_t brk, len, mid;
     int16_t *dst;
     const uint8_t *src;
@@ -3472,13 +3506,14 @@ static struct {
     brk_break_t *d;
     adpcm_state_t st;
 } gl;
-static int glide_ok(uint32_t i)          /* (a bank or player's break, no split, two bars, after one centred so) */
+static int glide_ok(uint32_t i)          /* (a bank or player's break, two bars, or a split (9 Dec 2026), after one whose
+                                          * second half starts at pcm_a's middle) */
 {
     const uint8_t *bk;
     const bank_slot_t *s = slot_of(i, &bk);
     const brk_break_t *c = brk_get_break();
-    return s && !split_on_of(i) && s->len <= CH_PCM_MAX && s->bars == 2u && c && !c->split && c->bars == 2u &&
-           c->pcm == pcm_mid(c->len);
+    return s && (spv_a || split_on_of(i) || (s->len <= CH_PCM_MAX && s->bars == 2u)) && c && c->bars == 2u &&
+           c->pcm + (c->split ? c->slice[c->split] : c->len / 2u) == pcm_a + SP_MID;
 }
 static void glide_write(uint32_t from, uint32_t to)
 {
@@ -3494,6 +3529,17 @@ static const brk_break_t *glide_begin(uint32_t i)   /* the first bar written, th
     const bank_slot_t *s = slot_of(i, &bk);
     gl.d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
     gl.brk = i;
+    gl.sp = 0u;
+    if (spv_a || split_on_of(i)) {       /* (9 Dec 2026: a split, its A's bar now, B's once in: split_tail) */
+        if (!split_head(spv_a ? spv_a - 1u : i, spv_a ? i : split_b_of(i), gl.d))
+            return 0;
+        gl.sp = 1u;
+        gl.mid = spx.la;
+        memcpy(gl.d->roles, brk_get_break()->roles, sizeof gl.d->roles);
+        gl.stage = 1u;
+        brk_swap_at_loop(gl.d);
+        return gl.d;
+    }
     gl.slot = s;
     gl.src = bk + s->data_off;
     gl.len = s->len;
@@ -3516,7 +3562,10 @@ static int glide_poll(void)              /* 1: the new break whole (set.brk, its
     if (gl.stage != 2u)
         return 0;
     brk_guard(0, (int32_t)gl.mid);       /* (its second bar being written: its reads there silent) */
-    glide_write(gl.mid, gl.len);
+    if (gl.sp)
+        split_tail();
+    else
+        glide_write(gl.mid, gl.len);
     brk_guard(0, 0x7FFFFFFF);
     gl.stage = 0u;
     return 1;
@@ -3524,6 +3573,7 @@ static int glide_poll(void)              /* 1: the new break whole (set.brk, its
 static void glide_cancel(void)           /* (the loop passed before it was asked: in at the next step instead) */
 {
     brk_swap_at_loop(0);
+    brk_split_disp(0, 0u, 1.0f);         /* (no DISPO until B is written: glide_poll, then split_push) */
     if (gl.stage == 1u && brk_get_break() != gl.d) {
         brk_swap_break(gl.d);
         gl.stage = 2u;

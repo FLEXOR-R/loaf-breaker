@@ -893,8 +893,8 @@ static void split_turn(int i, int32_t d)
     } else if (i == 4 && ui.spgrid)
         ui.spbar = d > 0;
     else if (i == 4)
-        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | (uint32_t)clamp((int32_t)spd_of(a) + (d > 0 ? 1 : -1), 0,
-                                                                         SPD_N - 1));
+        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | (spd_of(a) + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N);   /* (round,
+                                          * 9 Dec 2026) */
     else if (i == 6)
         kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));
     else {

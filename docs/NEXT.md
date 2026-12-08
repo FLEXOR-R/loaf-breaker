@@ -42,3 +42,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - EFFECTS: an MB COMP's page simpler (for room in the firmware): the three bands across the spectrum at their splits,
   each dipping as it is pressed, then each band's level, reduction, ratio, threshold and gain; the spectrum's curve and
   each band's in / out curve are gone.
+- A split now changes with no gap either: switching it on or off, its B, its bars or B's pitch, and CHANGE BY SPLIT,
+  all come in at the loop's end without the short cut they had, a roll held going on through it. DISPO goes round
+  (after GRID, HALF again). A roll started where nothing plays takes the half the DISPO gives that 16th.

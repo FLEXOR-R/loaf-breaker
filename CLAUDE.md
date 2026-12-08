@@ -410,7 +410,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   half at the same place; HALF none, bit for bit; B's level in role_gains on slices >= split); split_load B ITS OWN its
   bar as decoded, m = its length. CHANGE BY SPLIT: break_ask sets `spv_a` (1 + the old, a bank break, playing, nothing
   pending), break_load then split_load(old, new) (DEMI, no level), break_poll keeps brk_next for the loop after
-  (`spv_hold` until its second bar), `spv_on` meanwhile; splits change the muted way. Probes spd sppg spgrid spmask spl
+  (`spv_hold` until its second bar), `spv_on` meanwhile. Gapless since 9 Dec 2026 (FLEXOR: "plus fluide ... des knobs
+  ne s'enregistrent pas ... des problèmes avec certains rolls"): a split centred too (app.c `SP_MID`, A's bar ending at
+  pcm_a's middle, B's from it), `split_head` (A, the descriptor; `spx`) / `split_tail` (B) / split_load both; glide_ok
+  takes splits and CHANGE BY SPLIT's loop (the old one's second half at SP_MID), glide_begin split_head, glide_poll
+  split_tail; dsp brk.c swap_keep turns the DISPO off (`p_spon`) until the app pushes it once B is written; roll_catch's
+  slice through sp_map; DISPO round both ways. Probes spd sppg spgrid spmask spl
   spc spv brklen spown; scenario splitdispo (split recounted); engine test test_split_disp. brk_half (one half alone,
   never set since 0.9.73) removed. Room: draw_keq and the PG_KEQ input paths LB_BIG only (common.c `KEQ_PG`: the
   FM-1 never shows PG_KEQ, the Studio passes through it headless). Image 581,516 B: 48 B left; then DETEST 175 out of
