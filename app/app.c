@@ -8,6 +8,10 @@
  * Breaks: the bank built into the image (app/bank_data.h, which ./build.sh generates from breaks/breaks.txt), chosen
  * on ALGORITHM; a build with no bank falls back to one synthesised break. */
 #include <stddef.h>
+/* PERSO stress build (8 Dec 2026, FLEXOR: "un firmware de test ... j'ai juste à appuyer sur play et tout est déjà
+ * réglé"): the branch perso/stress only, never dev. Every heavy thing on at power-on (ui/main.c stress_setup) and
+ * nothing written to the FM-1's memory: its saves stay as they were. */
+#define LB_STRESS 1
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
 #include <stdlib.h>                  /* (getenv: LOAF_ASK, the first start's question) */
 #endif
@@ -18,6 +22,16 @@
 #include "kick.h"
 #include "ovl.h"
 #include "perc.h"
+#if LB_STRESS
+static int lb_no_save(uint32_t obj, const void *src, uint32_t len)   /* (the stress build saves nothing) */
+{
+    (void)obj;
+    (void)src;
+    (void)len;
+    return 0;
+}
+#define plat_store_save lb_no_save
+#endif
 #if defined(__has_include)
 #if __has_include("bank_data.h")
 #include "bank_data.h"
