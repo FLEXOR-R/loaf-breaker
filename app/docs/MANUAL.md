@@ -280,7 +280,6 @@ stopped, at once. The built-in breaks, slowest first, two bars each, played at y
 | AMEN10 135, AMEN19 172, AMEN14 175 | The Winstons' Amen break, cut by Cyberworm (royalty free) |
 | UPDOWN 165 | An Amen from the Huge Amen pack, by Cyberworm (royalty free) |
 | FOCUZ 175 | Matt Green, "Focuz (DNGN DRGNS Remix)" |
-| DETEST 175 | Detest & Tripped, "Hardcore To The Penis" |
 
 Then come **your own breaks**, if you sent some from the site's Breaks page (§14). The order ALGORITHM goes through can
 be set there too, by dragging the breaks.

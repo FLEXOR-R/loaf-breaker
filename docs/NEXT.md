@@ -37,3 +37,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   PRESETS on SPLIT opens the GRID: the white keys are a bar's 16ths, each A or B (lit: B), K3 the bar. Each break keeps
   its own. The page shows the loop's 32 16ths as boxes, each with the wave that plays there, framed grey for A and red
   for B. HOME's tabs now PERFORM GEN SPLIT SPL+ CHAOS CHS+ SHRED BRK SEQ.
+- DETEST 175 leaves the built-in breaks for room (five now: AMEN10 135, UPDOWN 165, AMEN19 172, FOCUZ 175, AMEN14 175);
+  it stays in the site's Breaks library, to put on your FM-1 as one of your own breaks.

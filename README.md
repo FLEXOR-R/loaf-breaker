@@ -132,8 +132,9 @@ SYSTEM (GLO). The button again: the next part; SEL + a button: that domain's sec
 
 ## Breaks
 
-LOAF BREAKER has 6 breaks on ALGORITHM, 2 bars each, slowest first: AMEN10 135, UPDOWN 165, AMEN19 172,
-FOCUZ 175, DETEST 175 and AMEN14 175 (FLEXOR's choice; FOCUZ and DETEST from `breaks/flexor/`), every break
+LOAF BREAKER has 5 breaks on ALGORITHM, 2 bars each, slowest first: AMEN10 135, UPDOWN 165, AMEN19 172,
+FOCUZ 175 and AMEN14 175 (FLEXOR's choice; FOCUZ from `breaks/flexor/`; DETEST 175 in the site's library since 8 Dec
+2026), every break
 on an even grid and at the same level (-12 LUFS). [`breaks/breaks.txt`](breaks/breaks.txt) marks with `*` the ones
 built in (the bank has 400 KB); `./build.sh` builds them into `app/bank_data.h` (generated, git-ignored). The breaks
 are built in, and your own go after them, five to seven in 232 KB (0.9.32, from CHOPPAH 1.4's break manager): the site's
