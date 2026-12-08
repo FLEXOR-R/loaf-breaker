@@ -1352,6 +1352,219 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     else
         knob_turn(k, d);
 }
+#if LB_STRESS
+/* PERSO stress build (8 Dec 2026, FLEXOR: "un firmware de test ... j'ai juste à appuyer sur play"): the worst case at
+ * once, PLAY and read the CPU (SYSTEM › MIDI's METER, on). On HOME, white keys 1-7 switch a block off and on (lit in
+ * the header's say), key 8 all of them: 1 the kick's DIST (HARMONICS, MB DRIVE, DRIVE ENV, WRECK), 2 STACK, 3 the
+ * kick's FX1 / FX2, 4 the drums' labs, 5 the FX chain, 6 CHAOS and BRK SEQ, 7 BREAK MIX, CROSS, DUCK, COMP. Set on the
+ * settings as loaded, never saved */
+#define ST_N 7u
+static uint8_t st_on = 0x7Fu;
+static struct {
+    kick_ps_t ps;
+    kick_wr_t wr;
+    uint8_t src, lab[3][PL_N], bmx, xb, duck, comp;
+} st_full;
+static const char *const ST_NAME[ST_N] = {"KICK DIST", "STACK", "KICK FX", "DRUM LABS", "FX CHAIN", "CHAOS+BRK SEQ",
+                                          "MIX"};
+static uint8_t *st_lab(uint32_t v) { return v == 0u ? snl_cur() : lab_cur(v == 1u ? PV_HAT : PV_CLAP); }
+static void st_apply(void)
+{
+    uint32_t j, on;
+    for (j = 0; j < ST_N; j++) {
+        on = st_on >> j & 1u;
+        if (j == 0u) {
+            if (on) {
+                set2.kps[set.kslot % KICK_MEMS] = st_full.ps;
+                set2.kwr[set.kslot % KICK_MEMS] = st_full.wr;
+            } else {
+                memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));
+                memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));
+            }
+        } else if (j == 1u)
+            klab.cur.src = on ? st_full.src : 0u;
+        else if (j == 2u) {
+            uint32_t s;
+            for (s = 0; s < BRK_KFX_SLOTS; s++)
+                set.kfx[s].on = (uint8_t)on;
+        } else if (j == 3u) {
+            uint32_t v;
+            for (v = 0; v < 3u; v++) {
+                if (on)
+                    memcpy(st_lab(v), st_full.lab[v], PL_N);
+                else
+                    memset(st_lab(v), 0, PL_N);
+            }
+        } else if (j == 4u) {
+            uint32_t s;
+            for (s = 0; s < BRK_FX_SLOTS; s++)
+                set.fx.slot[s].on = (uint8_t)on;
+        } else if (j == 5u) {
+            kx2.ch_sw = (uint8_t)(on ? CH_SW : CH_SW | 1u);
+            set2.pl_off = (uint8_t)(on ? 0u : 1u);
+        } else {
+            bmx_b[3] = on ? st_full.bmx : 0u;
+            set2.ptest[1] = on ? st_full.xb : 0u;
+            set.duck = on ? st_full.duck : 0u;
+            set.comp = on ? st_full.comp : 0u;
+        }
+    }
+    settings_apply();
+    klab_send();
+    chaos_push();
+    poly_push();
+}
+static void st_say(void)
+{
+    char t[24];
+    uint32_t j, n = 0;
+    for (j = 0; j < ST_N; j++) {
+        t[n++] = st_on >> j & 1u ? (char)('1' + j) : '.';
+        t[n++] = ' ';
+    }
+    t[n - 1] = 0;
+    app_say("STRESS ON", t);
+}
+static int stress_key(uint32_t i)        /* (HOME, a white key 1-8 pressed: its block switched; 1 used) */
+{
+    if (ui.page != PG_HOME || i >= 8u)
+        return 0;
+    st_on = (uint8_t)(i == 7u ? (st_on ? 0u : 0x7Fu) : st_on ^ 1u << i);
+    st_apply();
+    if (i < 7u)
+        app_say(ST_NAME[i], st_on >> i & 1u ? "ON" : "OFF");
+    else
+        st_say();
+    return 1;
+}
+static void stress_setup(void)
+{
+    static const uint8_t FXT4[4] = {FXT_REVERB, FXT_DELAY, FXT_MBCOMP, FXT_TAPE};
+    static const uint32_t LM[4] = {0x5555u, 0x1212u, 0xFFFFu, 0x1010u};   /* (kick 8ths, snare + ghosts, hat 16ths, clap) */
+    kick_t *k = &set.kick;
+    kick_px_t *x = kpx_at(set.kslot);
+    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS];
+    kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+    uint8_t *lb;
+    uint32_t j;
+    set.novice = 0u;                     /* EXPERT, no first-start question, no tutorial */
+    set.tut = 0xFEu;
+    set.auto_save = 0u;
+    ui.meter_on = 1u;
+    set.tempo_x10 = 2300u;               /* (FLEXOR's: 230 BPM, BREAK TIME HALF) */
+    set.bkeys.bk[BK_BHALF] = 1u;
+    set.bkeys.bk[1] = BKP_FLEXOR;
+    flexor_lay_fix(1);
+    /* the kick: every layer through its effect (sound ones: no RING), DRIVE, DISTO, DISTO +, SCREAM, PRE EQ, SUB SPLIT */
+    k->intensity = 0.6f;
+    KICK_TERROR(k) = 25u;
+    KICK_TERROR2(k) = 20u;
+    KICK_T_DRIVE(k) = 20u;
+    KICK_T_SCREECH(k) = 20u;
+    for (j = 0; j < KICK_LAYERS; j++) {
+        k->l[j].level = j == KL_SUB ? 0.9f : 0.5f;
+        k->l[j].fx = (uint8_t)(j == KL_CLICK ? KFX_FILTER : j == KL_PUNCH ? KFX_CRUNCH : KFX_DRIVE);
+        k->l[j].fa = 0.4f;
+        k->l[j].fb = 0.5f;
+        k->l[j].wet = j == KL_PUNCH ? 0.4f : 1.0f;
+    }
+    set.selk_hi = (uint8_t)(set.selk_hi & ~(16u | 32u | 64u));   /* (DST, DRV, SUB heard) */
+    x->eq_g[0] = 6;
+    x->eq_g[1] = 5;
+    x->eq_g[2] = 2;
+    x->eq_q = 8;
+    x->xo = 2u;
+    x->sdrv = 0u;
+    x->xoff = 0u;                        /* (every sculpting switch heard) */
+    x->xoff2 = 0u;
+    ps->hm[0] = 30;                      /* HARMONICS */
+    ps->hm[1] = 20;
+    ps->hm[2] = 10;
+    ps->hm[3] = 10;
+    ps->mb[0] = 0u;                      /* MB DRIVE: the sub clean, the mids and highs driven */
+    ps->mb[1] = 40u;
+    ps->mb[2] = 40u;
+    ps->mb[3] = 30u;
+    ps->de[0] = KICK_DE_ATTACK;          /* DRIVE ENV */
+    ps->de[1] = 40u;
+    ps->de[2] = 40u;
+    ps->de[3] = 0u;
+    w->type = KICK_WR_TAPE;              /* WRECK */
+    w->amt = 40u;
+    w->tone = 50u;
+    w->mix = 60u;
+    klab.cur.mode = KTM_CLEAN;           /* the LAB: a clean tail, STACK on (two kick voices) */
+    klab.cur.drive = 30u;
+    klab.cur.src = (uint8_t)(set.kslot % 10u == 0u ? 2u : 1u);
+    klab.cur.cross = 30u;
+    for (j = 0; j < BRK_KFX_SLOTS; j++) {   /* the kick's FX1, FX2 */
+        brk_fx_slot_defaults(&set.kfx[j], j ? FXT_CLIP : FXT_EQ);
+        brk_fxx_defaults(&set.kfxx[j], j ? FXT_CLIP : FXT_EQ);
+        set.kfx[j].on = 1u;
+        set.kfx[j].mix = 1.0f;
+    }
+    /* the drums' labs, each drum's memory playing */
+    lb = snl_cur();
+    lb[SNL_CRACK] = 40u;
+    lb[SNL_WAVE] = 1u;
+    lb[SNL_RING] = 30u;
+    lb[SNL_CLAP] = 50u;
+    lb[SNL_GATE] = 50u;
+    lb = lab_cur(PV_HAT);
+    lb[HHL_WAVE] = 1u;
+    lb[HHL_BAND] = 40u;
+    lb[HHL_CRACK] = 30u;
+    lb[HHL_SHIM] = 30u;
+    lb[HHL_SWEEP] = 30u;
+    lb = lab_cur(PV_CLAP);
+    lb[CPL_BURST] = 6u;
+    lb[CPL_BAND2] = 40u;
+    lb[CPL_CRACK] = 30u;
+    lb[CPL_THUMP] = 40u;
+    /* the FX chain's four slots, the first one's MOD on */
+    for (j = 0; j < BRK_FX_SLOTS; j++) {
+        brk_fx_slot_defaults(&set.fx.slot[j], (int)FXT4[j]);
+        brk_fxx_defaults(&set.fxx[j], (int)FXT4[j]);
+        if (FXT4[j] == FXT_MBCOMP)
+            brk_mbc_defaults(&set.mbc[j]);
+        set.fx.slot[j].on = 1u;
+        set.fx.slot[j].mix = j < 2u ? 0.25f : 0.6f;
+    }
+    set.fxx[0].x[5] = 0.4f;
+    set.fx.wet = 1.0f;
+    set.duck = 40u;                      /* the mixer: DUCK, COMP */
+    set.comp = 30u;
+    /* the pattern: every drum busy, its four bars */
+    for (j = SL_KICK; j < NSEQL; j++)
+        sl_set(pat_now(), j, LM[SL_DR[j] % 4u]);
+    pat_lanes_out();
+    /* the break: CHAOS BREAKCORE, BRK SEQ ROLLER, BREAK MIX ALWAYS, CROSS */
+    chaos_style(2u);
+    set2.pl_off = 0u;
+    set2.pl_cur = 27u;                   /* (16 + ROLLER's place in the presets) */
+    pl_assign();
+    bmx_tag();
+    bmx_b[0] = 1u + 40u;
+    bmx_b[1] = 1u + 70u;
+    bmx_b[2] = 1u + 45u;
+    bmx_b[3] = 3u;                       /* (ALWAYS) */
+    xb_tag();
+    set2.ptest[1] = 10u;                 /* (CROSS 50 %) */
+    set2.ptest[4] = 0u;                  /* (ON SNARE) */
+    st_full.ps = *ps;                    /* (what the keys put back) */
+    st_full.wr = *w;
+    st_full.src = klab.cur.src;
+    for (j = 0; j < 3u; j++)
+        memcpy(st_full.lab[j], st_lab(j), PL_N);
+    st_full.bmx = bmx_b[3];
+    st_full.xb = set2.ptest[1];
+    st_full.duck = set.duck;
+    st_full.comp = set.comp;
+    st_on = 0x7Fu;
+    st_apply();
+    app_say("STRESS TEST", "PLAY; KEYS 1-8 ON HOME");
+}
+#endif
 static void input(void)
 {
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms(), i, sel_now = btn >> B_SEL & 1u;
@@ -1514,6 +1727,21 @@ static void input(void)
         bdn &= ~(TUT_NAV & ~tut_btn_ok());
         app_say("TUTORIAL", "FOLLOW THE STEP");
     }
+#if LB_STRESS
+    {                                    /* (the stress build: HOME's white keys 1-8 its blocks, no slice; their own
+                                          * memory of what was down, since ui.keys never holds them) */
+        static uint32_t st_prev;
+        uint32_t sdn = keys & ~st_prev;
+        st_prev = keys;
+        if (ui.page == PG_HOME)
+            for (i = 0; i < 8u; i++) {
+                if (sdn >> WK[i] & 1u)
+                    (void)stress_key(i);
+                keys &= ~(1u << WK[i]);
+                kdn &= ~(1u << WK[i]);
+            }
+    }
+#endif
     raw = keys;
     for (i = 0; i < 16u; i++)            /* (0.9.56, FLEXOR: SEL + a white key: the key as without SEL, and SEL let go
                                           * after it no click, no card; SEL WHITE's shortcuts gone in 0.9.71, FLEXOR) */
@@ -3435,132 +3663,6 @@ static void draw_foot(const brk_status_t *st)
     cv_blit(0, ui.page == PG_SEQ || TALL_PAGE || BMX_PAGE ? 206u : 192u);
 }
 
-#if LB_STRESS
-/* PERSO stress build: the worst case at once, PLAY and listen (the CPU on SYSTEM › MIDI's METER, on). The kick playing
- * every distortion and layer with STACK, the three drums' labs, a busy pattern at 230 BPM with BREAK TIME HALF, the FX
- * chain's four slots (one with its MOD), the kick's two FX slots, CHAOS BREAKCORE, BRK SEQ ROLLER, BREAK MIX, CROSS,
- * DUCK and COMP; FLEXOR LAYOUT for the ARP keys. Set on the settings as loaded, never saved */
-static void stress_setup(void)
-{
-    static const uint8_t FXT4[4] = {FXT_REVERB, FXT_DELAY, FXT_MBCOMP, FXT_TAPE};
-    static const uint32_t LM[4] = {0x5555u, 0x1212u, 0xFFFFu, 0x1010u};   /* (kick 8ths, snare + ghosts, hat 16ths, clap) */
-    kick_t *k = &set.kick;
-    kick_px_t *x = kpx_at(set.kslot);
-    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS];
-    kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
-    uint8_t *lb;
-    uint32_t j;
-    set.novice = 0u;                     /* EXPERT, no first-start question, no tutorial */
-    set.tut = 0xFEu;
-    set.auto_save = 0u;
-    ui.meter_on = 1u;
-    set.tempo_x10 = 2300u;               /* (FLEXOR's: 230 BPM, BREAK TIME HALF) */
-    set.bkeys.bk[BK_BHALF] = 1u;
-    set.bkeys.bk[1] = BKP_FLEXOR;
-    flexor_lay_fix(1);
-    /* the kick: every layer through its effect, the drive, DISTO, DISTO +, SCREAM, the PRE EQ, the SUB SPLIT */
-    k->intensity = 0.7f;
-    KICK_TERROR(k) = 40u;
-    KICK_TERROR2(k) = 40u;
-    KICK_T_DRIVE(k) = 40u;
-    KICK_T_SCREECH(k) = 40u;
-    for (j = 0; j < KICK_LAYERS; j++) {
-        k->l[j].level = j == KL_SUB ? 0.9f : 0.6f;
-        k->l[j].fx = (uint8_t)(j == KL_SUB ? KFX_DRIVE : j == KL_PUNCH ? KFX_CRUNCH : j == KL_GRIT ? KFX_RING : KFX_FILTER);
-        k->l[j].fa = 0.5f;
-        k->l[j].fb = 0.5f;
-        k->l[j].wet = 1.0f;
-    }
-    set.selk_hi = (uint8_t)(set.selk_hi & ~(16u | 32u | 64u));   /* (DST, DRV, SUB heard) */
-    x->eq_g[0] = 6;
-    x->eq_g[1] = 5;
-    x->eq_g[2] = 4;
-    x->eq_q = 8;
-    x->xo = 8u;
-    x->sdrv = 30u;
-    x->xoff = 0u;                        /* (every sculpting switch heard) */
-    x->xoff2 = 0u;
-    ps->hm[0] = 50;                      /* HARMONICS */
-    ps->hm[1] = -40;
-    ps->hm[2] = 30;
-    ps->hm[3] = 20;
-    ps->mb[0] = 60u;                     /* MB DRIVE */
-    ps->mb[1] = 60u;
-    ps->mb[2] = 60u;
-    ps->mb[3] = 50u;
-    ps->de[0] = KICK_DE_ATTACK;          /* DRIVE ENV */
-    ps->de[1] = 50u;
-    ps->de[2] = 40u;
-    ps->de[3] = 0u;
-    w->type = KICK_WR_STAGES;            /* WRECK */
-    w->amt = 60u;
-    w->tone = 50u;
-    w->mix = 100u;
-    klab.cur.mode = KTM_CLEAN;           /* the LAB: a clean tail, STACK on (two kick voices) */
-    klab.cur.drive = 50u;
-    klab.cur.filt = 40u;
-    klab.cur.src = (uint8_t)(set.kslot % 10u == 0u ? 2u : 1u);
-    klab.cur.cross = 30u;
-    for (j = 0; j < BRK_KFX_SLOTS; j++) {   /* the kick's FX1, FX2 */
-        brk_fx_slot_defaults(&set.kfx[j], j ? FXT_CLIP : FXT_FILTER);
-        brk_fxx_defaults(&set.kfxx[j], j ? FXT_CLIP : FXT_FILTER);
-        set.kfx[j].on = 1u;
-        set.kfx[j].mix = 1.0f;
-    }
-    /* the drums' labs, each drum's memory playing */
-    lb = snl_cur();
-    lb[SNL_CRACK] = 60u;
-    lb[SNL_WAVE] = 3u;
-    lb[SNL_RING] = 60u;
-    lb[SNL_CLAP] = 60u;
-    lb[SNL_GATE] = 50u;
-    lb = lab_cur(PV_HAT);
-    lb[HHL_WAVE] = 3u;
-    lb[HHL_BAND] = 50u;
-    lb[HHL_CRACK] = 50u;
-    lb[HHL_SHIM] = 50u;
-    lb[HHL_SWEEP] = 50u;
-    lb = lab_cur(PV_CLAP);
-    lb[CPL_BURST] = 8u;
-    lb[CPL_BAND2] = 50u;
-    lb[CPL_CRACK] = 50u;
-    lb[CPL_THUMP] = 60u;
-    /* the FX chain's four slots, the first one's MOD on */
-    for (j = 0; j < BRK_FX_SLOTS; j++) {
-        brk_fx_slot_defaults(&set.fx.slot[j], (int)FXT4[j]);
-        brk_fxx_defaults(&set.fxx[j], (int)FXT4[j]);
-        if (FXT4[j] == FXT_MBCOMP)
-            brk_mbc_defaults(&set.mbc[j]);
-        set.fx.slot[j].on = 1u;
-        set.fx.slot[j].mix = 0.6f;
-    }
-    set.fxx[0].x[5] = 0.6f;
-    set.fx.wet = 1.0f;
-    set.duck = 60u;                      /* the mixer: DUCK, COMP */
-    set.comp = 50u;
-    /* the pattern: every drum busy, its four bars */
-    for (j = SL_KICK; j < NSEQL; j++)
-        sl_set(pat_now(), j, LM[SL_DR[j] % 4u]);
-    pat_lanes_out();
-    /* the break: CHAOS BREAKCORE, BRK SEQ ROLLER, BREAK MIX ALWAYS, CROSS */
-    chaos_style(2u);
-    set2.pl_off = 0u;
-    set2.pl_cur = 27u;                   /* (16 + ROLLER's place in the presets) */
-    pl_assign();
-    poly_push();
-    bmx_tag();
-    bmx_b[0] = 1u + 30u;
-    bmx_b[1] = 1u + 80u;
-    bmx_b[2] = 1u + 40u;
-    bmx_b[3] = 3u;                       /* (ALWAYS) */
-    xb_tag();
-    set2.ptest[1] = 14u;                 /* (CROSS 70 %) */
-    set2.ptest[4] = 2u;                  /* (ANY HIT) */
-    settings_apply();
-    klab_send();
-    app_say("STRESS TEST", "PRESS PLAY: METER ON");
-}
-#endif
 void app_ui_init(void)
 {
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG

@@ -12,7 +12,7 @@
  * réglé"): the branch perso/stress only, never dev. Every heavy thing on at power-on (ui/main.c stress_setup) and
  * nothing written to the FM-1's memory: its saves stay as they were. */
 #if defined(PLAT_HOST)
-#define LB_STRESS 0                      /* (the simulator, the web emulator and CI's scenarios as ever) */
+#define LB_STRESS 0                     /* (the simulator, the web emulator and CI's scenarios as ever) */
 #else
 #define LB_STRESS 1
 #endif
