@@ -849,93 +849,144 @@ static void strip_turn(int32_t d)        /* (0.9.70, FLEXOR) SYSTEM › DISPLAY'
     ui.redraw |= RG_ALL;
 }
 static void break_ask(uint32_t i);
-/* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME's third part (EXPERT): K1 on /
- * off, K2 break B, K3 A's bar, K4 B's bar; a change reloads the break at the next bar, as a break change */
+/* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME's third part (EXPERT); redone 8
+ * Dec 2026 (FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
+ * dispositions"). The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
+ * DISPO (GRID mode: the grid's bar), 5 B PITCH, 6 B LEVEL, 7 CHANGE. SPLIT K1-K4 0 1 4 5, SPLIT+ 2 3 6 7 */
+static const char *const SPD_NAME[SPD_N] = {"HALF", "QUARTER", "8TH", "16TH", "B | A", "LAST QTR B", "BAR END B",
+                                            "EVERY 2ND", "B SNARES", "A KICKS", "GRID"};
+static const char *const SPLIT_NAME[8] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B", "DISPO", "B PITCH", "B LEVEL",
+                                          "CHANGE"};
+static int split_at(int k) { return ui.sppg ? (k < 2 ? 2 + k : 4 + k) : (k < 2 ? k : 2 + k); }
 static void split_value(int i, char *t)
 {
+    uint32_t a = set.brk < WK_NB ? set.brk : 0u;
     t[0] = 0;
     if (i == 0)
         text_cat(t, split_on() ? "ON" : "OFF");
     else if (i == 1)
         text_cat(t, break_name(split_b_of(set.brk)));
-    else
+    else if (i < 4)
         text_cat(t, split_bars_of(set.brk) >> (i - 2) & 1u ? "BAR 2" : "BAR 1");
+    else if (i == 4)
+        text_cat(t, ui.spgrid ? (ui.spbar ? "BAR 2" : "BAR 1") : SPD_NAME[spd_of(a)]);
+    else if (i == 5)
+        text_cat(t, kfxm.spd[a] >> 4 & 1u ? "ITS OWN" : "LOCKED");
+    else if (i == 6)
+        pct_text((float)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) * 0.01f, t);
+    else
+        text_cat(t, kfxm.spc ? "BY SPLIT" : "CUT");
 }
 static void split_turn(int i, int32_t d)
 {
-    static const char *const SN[4] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B"};
-    uint32_t was = sp_get(set.brk), v = was;   /* (0.9.71, FLEXOR: the break playing's own split, kept for it) */
+    uint32_t a = set.brk, was = sp_get(a), v = was;   /* (0.9.71, FLEXOR: the break playing's own split, kept for it) */
     char t[16];
     if (set.novice) {
         easy_no("SPLIT");
         return;
     }
-    if (set.brk >= WK_NB) {
+    if (i == 7)
+        kfxm.spc = d > 0;                /* (CHANGE: every break's) */
+    else if (a >= WK_NB) {
         app_say("SPLIT", "NOT ON THIS BREAK");
         return;
+    } else if (i == 4 && ui.spgrid)
+        ui.spbar = d > 0;
+    else if (i == 4)
+        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | (uint32_t)clamp((int32_t)spd_of(a) + (d > 0 ? 1 : -1), 0,
+                                                                         SPD_N - 1));
+    else if (i == 6)
+        kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));
+    else {
+        if (!(v & SP_BMASK))             /* (B as shown: the one after A, until one is picked) */
+            v |= split_b_of(a) + 1u;
+        if (i == 0)
+            v = d > 0 ? v | SP_ON : v & ~SP_ON;
+        else if (i == 1)
+            v = (v & ~SP_BMASK) | (bord_step(split_b_of(a), d) + 1u);
+        else if (i == 5)
+            kfxm.spd[a] = (uint8_t)(d > 0 ? kfxm.spd[a] | 16u : kfxm.spd[a] & ~16u);
+        else if (d > 0)
+            v |= 1u << (SP_BARS + (uint32_t)i - 2u);
+        else
+            v &= ~(1u << (SP_BARS + (uint32_t)i - 2u));
+        sp_put(a, v);
+        if (((v & SP_ON) && (was != v || i == 5)) || (i == 0 && was != v))   /* the break again, at the next bar
+                                          * (break_poll), with the split's own keys or the break's (break_ask's
+                                          * wk_follow) */
+            break_ask(a);
     }
-    if (!(v & SP_BMASK))                 /* (B as shown: the one after A, until one is picked) */
-        v |= split_b_of(set.brk) + 1u;
-    if (i == 0)
-        v = d > 0 ? v | SP_ON : v & ~SP_ON;
-    else if (i == 1)
-        v = (v & ~SP_BMASK) | (bord_step(split_b_of(set.brk), d) + 1u);
-    else if (d > 0)
-        v |= 1u << (SP_BARS + (uint32_t)i - 2u);
-    else
-        v &= ~(1u << (SP_BARS + (uint32_t)i - 2u));
-    if (was != v) {
-        sp_put(set.brk, v);
-        if (!(v & SP_ON))
-            brk_half(-1);
-        if ((v & SP_ON) || i == 0)       /* the break again, at the next bar (break_poll), with the split's own keys
-                                          * or the break's (break_ask's wk_follow) */
-            break_ask(set.brk);
+    split_push();
+    set_dirty = 1u;
+    split_value(i, t);
+    app_say(SPLIT_NAME[i & 7], t);       /* (after break_ask's own) */
+    ui.redraw |= RG_BLOCKS | RG_HEAD | RG_FOOT;
+}
+static void split_mode(void)             /* SPLIT's PRESETS: DISPO's list, or the GRID on the white keys */
+{
+    uint32_t a = set.brk;
+    if (set.novice || a >= WK_NB)
+        return;
+    ui.sppg = 0u;
+    ui.spgrid ^= 1u;
+    if (ui.spgrid && spd_of(a) != SPD_GRID) {   /* (the grid from the DISPO picked: edited from there) */
+        kfxm.spg[a] = sp_mask(a);
+        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | SPD_GRID);
+        split_push();
         set_dirty = 1u;
     }
-    split_value(i, t);
-    app_say(SN[i & 3], t);               /* (after break_ask's own) */
-    ui.redraw |= RG_BLOCKS | RG_HEAD;
+    app_say("SPLIT", ui.spgrid ? "GRID" : "DISPO");
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* LOAF BREAKER (0.9.71): HOME's SPLIT, the four as cards (the name, the value), then the two breaks and how the keys
- * work */
+static void split_key(uint32_t i)        /* GRID: a white key, its 16th of the bar shown A or B */
+{
+    uint32_t a = set.brk;
+    if (a >= WK_NB)
+        return;
+    kfxm.spg[a] ^= 1u << (ui.spbar * 16u + i);
+    kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | SPD_GRID);
+    split_push();
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS;
+}
+static uint32_t split_keys_lit(const brk_status_t *st, int8_t *head)
+{
+    if (st->playing && st->step >= 0 && (uint32_t)st->step / 16u % 2u == ui.spbar)
+        *head = (int8_t)(st->step % 16);
+    return set.brk < WK_NB ? sp_mask(set.brk) >> (ui.spbar * 16u) & 0xFFFFu : 0u;
+}
+/* HOME's SPLIT and SPLIT+ (their four knobs the foot's cards): the two breaks, then the loop's 32 16ths, A or B, in
+ * two rows of a bar (GRID: the bar shown, its 16 keys, large) */
 static void draw_split(void)
 {
-    const brk_break_t *b = brk_get_break();
-    static const char *const N[4] = {"SPLIT", "BREAK B", "BAR A", "BAR B"};
-    uint32_t i;
+    uint32_t i, r, a = set.brk < WK_NB ? set.brk : 0u, m = sp_mask(a), on = split_on(), g = ui.spgrid && !ui.sppg;
     char t[24];
-    int on = (int)split_on();
-    cv_begin(240, 52, C_BLACK);
-    for (i = 0; i < 4u; i++) {
-        int32_t x = 2 + (int32_t)i * 60;
-        cv_rect(x, 0, 56, 50, C_BLOCK);
-        cv_text(x + 4, 3, &FONT_XS, N[i], C_GRAY);
-        split_value((int)i, t);
-        if (text_w(&FONT_T, t) > 50) {   /* (a break's name: its first word, on the card) */
-            uint32_t j = 0u;
-            while (t[j] && t[j] != ' ')
-                j++;
-            t[j] = 0;
+    for (r = 0; r < 2u; r++) {
+        cv_begin(240, 52, C_BLACK);
+        if (!r) {
+            t[0] = 0;
+            text_cat(t, "A ");
+            text_cat(t, break_name(set.brk));
+            cv_text(4, 2, &FONT_XS, t, on ? C_WHITE : C_DIM);
+            t[0] = 0;
+            text_cat(t, "B ");
+            text_cat(t, break_name(split_b_of(set.brk)));
+            cv_text(124, 2, &FONT_XS, t, on ? C_AMB : C_DIM);
+            cv_text(4, 40, &FONT_XS, g ? "KEYS: A OR B. K3: THE BAR" : "PRESETS: THE GRID",
+                    on ? C_GRAY : C_DIM);
+        } else
+            cv_text(4, 40, &FONT_XS, !on ? "K1: ON" : g ? "PRESETS: DISPO" :
+                    SPD_NAME[spd_of(a)], on ? C_HI : C_DIM);
+        for (i = 0; i < 16u; i++) {      /* (a row a bar of the loop; GRID: one row, the bar shown) */
+            uint32_t s = (g ? ui.spbar : r) * 16u + i, b = m >> s & 1u;
+            int32_t x = 4 + (int32_t)i * 14 + (int32_t)(i / 4u) * 2;
+            if (g && r)
+                break;
+            cv_rect(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);
+            cv_text(x + 3, 19, &FONT_XS, b ? "B" : "A", C_BLACK);
         }
-        cv_text(x + 4, 32, text_w(&FONT_T, t) > 50 ? &FONT_XS : &FONT_T, t, i == 0 || on ? C_HI : C_DIM);
+        cv_blit(0, 88 + 52 * (int32_t)r);
     }
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);
-    t[0] = 0;
-    text_cat(t, "A ");
-    text_cat(t, break_name(set.brk));
-    cv_text(6, 2, &FONT_XS, t, on ? C_WHITE : C_DIM);
-    cv_text(130, 2, &FONT_XS, split_bars_of(set.brk) & 1u ? "BAR 2: KEYS 1-8" : "BAR 1: KEYS 1-8", C_DIM);
-    t[0] = 0;
-    text_cat(t, "B ");
-    text_cat(t, break_name(split_b_of(set.brk)));
-    cv_text(6, 13, &FONT_XS, t, on ? C_WHITE : C_DIM);
-    cv_text(130, 13, &FONT_XS, split_bars_of(set.brk) & 2u ? "BAR 2: KEYS 9-16" : "BAR 1: KEYS 9-16", C_DIM);
-    cv_text(6, 26, &FONT_XS, !on ? "K1: ONE BAR OF A, ONE OF B, IN A'S TEMPO" : b && b->split ?
-            "KEYS PLAY THEIR SLICES, THE LOOP A + B" : "ON AT THE NEXT BAR", on ? C_AMB : C_DIM);
-    cv_text(6, 37, &FONT_XS, "A KEY OF EACH HELD: LAYERED", on ? C_WHITE : C_DIM);
-    cv_blit(0, 140);
 }
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the
  * break): HOME › CHAOS, after GENERATOR (and SPLIT in EXPERT). K1 CHAOS (each hit for another of its role: a kick for a

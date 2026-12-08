@@ -9,6 +9,8 @@ wait 150
 tap HOME
 wait 150
 tap HOME
+wait 150
+tap HOME
 wait 300
 expect page 13
 turn K1 20 10

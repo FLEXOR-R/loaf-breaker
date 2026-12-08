@@ -149,7 +149,7 @@ typedef struct {
     int8_t bar64;                        /* its place in four bars, 0..63 (as brk_step_events), -1 none yet */
     uint16_t pat_pos, play_pos;          /* (0.9.86, the app's MOTION: the steps since the pattern began, since PLAY;
                                           * 0xFFFF none yet; their low bits as bar64's, never drifting) */
-    int8_t half;                         /* the split's half in force (brk_half): -1 both, 0 the first, 1 the second */
+    int8_t half;                         /* (the split's half alone, out since 0.9.73: -1) */
     int32_t layer;                       /* the layer's key looping (its slice), -1 none (PRD S-032) */
     float layer_lo, layer_w, layer_phase;   /* its window and how far into this repeat, as the key's */
     float layer_pos;                     /* its playhead in the break's samples, -1 quiet */
@@ -200,11 +200,11 @@ void brk_half_master(int on);            /* GLOUPI BREAKS: HALF SPEED keeps the 
  * app's kick_speed / perc_speed; the status's tape still runs) */
 void brk_vinyl(int on);
 /* a split break (brk_break_t.split, PRD S-030 to S-032): a white key held in the half the key looping isn't in layers
- * on voices of its own (one key a half; within a half the last pressed wins). brk_half keeps the loop to one half
- * (0, 1; -1 both, the default): the change waits for the next bar line, and the loop's own slices (the pattern's,
- * the generator's, RANDOM's) fold into that half; keys still play any slice. Without a split it does nothing */
-void brk_half(int h);
-int brk_get_half(void);                  /* the half asked for */
+ * on voices of its own (one key a half; within a half the last pressed wins). (brk_half, one half alone: out since
+ * 0.9.73, never set) */
+/* LOAF BREAKER (8 Dec 2026, FLEXOR): the split's DISPO, a bit a 16th of the loop (1 B, 0 A; on 0: the loop as it
+ * lies), and B's level (1 as it is) */
+void brk_split_disp(int on, uint32_t mask, float lv);
 void brk_swing(float s);                 /* 0.5 straight .. 0.75 */
 /* the gate (PRD B-30): how much of each slice the loop plays sounds, 0.05..1 (1: all of it). A slice gated at g
  * fades out once it has played g of its own length (at whatever speed), so it follows the tempo and the pitch. For

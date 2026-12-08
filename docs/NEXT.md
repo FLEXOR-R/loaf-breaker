@@ -30,3 +30,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   PRESETS goes through its patterns and presets, then B1 ... B8. Each place plays to its own end, then the next, round:
   up to 512 steps in a row. Picking a pattern ends the chain; stopping goes back to the chain's first place, so PLAY
   starts it again. The header shows C1 P3 and B2 BP4.
+- HOME › SPLIT redone, with a second tab SPLIT+ (FLEXOR's pick on the Split Lab): SPLIT K1 ON, K2 BREAK B, K3 DISPO,
+  which 16ths of the loop are A's and which B's: HALF (as before), QUARTER, 8TH, 16TH, B | A, LAST QTR B, BAR END B,
+  EVERY 2ND, B SNARES, A KICKS, GRID; K4 B PITCH, LOCKED (B in A's tempo, as before) or ITS OWN. SPLIT+ K1 BAR OF A,
+  K2 BAR OF B, K3 B LEVEL, K4 CHANGE: CUT, or BY SPLIT (a new break first plays a loop as B under the old one as A).
+  PRESETS on SPLIT opens the GRID: the white keys are a bar's 16ths, each A or B (lit: B), K3 the bar. Each break keeps
+  its own. HOME's tabs now PERFORM GEN SPLIT SPL+ CHAOS CHS+ SHRED BRK SEQ.

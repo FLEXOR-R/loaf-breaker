@@ -13,6 +13,8 @@ wait 300
 expect plv16 1
 shot plview_display.png
 tap HOME
+wait 150
+tap HOME
 wait 300
 tap HOME
 wait 150
@@ -45,6 +47,8 @@ expect page 11
 turn ALGO -1 10
 wait 300
 expect plv16 0
+tap HOME
+wait 150
 tap HOME
 wait 300
 tap HOME

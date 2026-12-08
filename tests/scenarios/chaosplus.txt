@@ -11,6 +11,8 @@ tap HOME
 wait 150
 tap HOME
 wait 150
+tap HOME
+wait 150
 expect page 13
 expect chpg 0
 turn PRESET 1 10

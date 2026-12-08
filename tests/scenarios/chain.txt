@@ -64,6 +64,8 @@ turn K3 2 10
 wait 200
 shot chain_brk.png
 tap HOME
+wait 150
+tap HOME
 wait 200
 tap HOME
 tap HOME

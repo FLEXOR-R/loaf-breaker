@@ -2242,6 +2242,8 @@ static void keq_turn(int i, int32_t d)
     app_say(KEQ_NAME[ui.keq_part & 1u][i & 3], t);
     ui.redraw |= RG_BLOCKS;
 }
+#if LB_BIG                               /* (8 Dec 2026: PG_KEQ is never on the FM-1's screen: the Studio passes through it
+                                          * headless, ed_leave puts the page back; the VST's core may show it) */
 static void draw_keq(void)
 {
     const float *k = set.keq;
@@ -2282,6 +2284,7 @@ static void draw_keq(void)
     }
     cv_blit(0, 140);
 }
+#endif
 
 /* LOAF BREAKER: the KICK LAB's pages (klab.cur, the kick playing's; kick.h kick_lab_t says what each does) */
 static const char *const KL_CURVE[3] = {"EXP", "LINEAR", "SNAP"};

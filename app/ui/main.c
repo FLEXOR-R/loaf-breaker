@@ -257,7 +257,7 @@ static void knob_turn(int k, int32_t d)
         perc_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_KEQ) {             /* LOAF BREAKER: HOME's KICK EQ */
+    if (KEQ_PG) {             /* LOAF BREAKER: HOME's KICK EQ */
         keq_turn(k - EN_K1, d);
         return;
     }
@@ -352,8 +352,8 @@ static void knob_turn(int k, int32_t d)
     } else if (ui.page == PG_HSET) {     /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         hset_turn(k - EN_K1, d);
         return;
-    } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT) */
-        split_turn(k - EN_K1, d);
+    } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
+        split_turn(split_at(k - EN_K1), d);
     } else if (ui.page == PG_CHAOS) {    /* (0.9.75: HOME's CHAOS) */
         chaos_turn(k - EN_K1, d);
         return;
@@ -535,8 +535,8 @@ static void break_ask(uint32_t i)
         ui.drop_asked = 1u;
         drop_last = 1u;
     }
-    if (i != set.brk)                    /* (0.9.71: another break, its own split or none: no half latched) */
-        brk_half(-1);
+    if (kfxm.spc && i != set.brk && set.brk >= n_synth && brk_next < 0 && !spv_on && playing_now() && !held && !gl.stage)
+        spv_a = (uint8_t)(set.brk + 1u);   /* (8 Dec 2026, SPLIT+ CHANGE BY SPLIT: a loop of the old as A, the new as B) */
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, FLEXOR: the white keys, the break's own) */
     brk_next = (int32_t)i;
@@ -559,7 +559,6 @@ static void reset_all(void)
     kx2.ch_tag = CH_TAG;
     chaos_push();
     kx2.sp_tag = SP_TAG2;
-    brk_half(-1);
     drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
     mo_defaults();                       /* (0.9.85: no motion) */
     kx2.rsv[HK4_RSV] = 0u;               /* (0.9.86: HOME's K4 SUB DECAY again) */
@@ -628,6 +627,7 @@ static void break_poll(void)
         if (glide_poll()) {
             set.brk = (uint8_t)gl.brk;
             break_after(gl.d);
+            split_push();
         }
         return;                          /* (another asked meanwhile: after it) */
     }
@@ -639,13 +639,18 @@ static void break_poll(void)
         const brk_break_t *cb = brk_get_break();
         int32_t n = cb && cb->bars ? (int32_t)cb->bars * 16 : 32;
         brk_status(&st);
+        if (spv_hold) {                  /* (CHANGE BY SPLIT: the loop old + new once round, then the new) */
+            if (!st.playing || (st.step >= 0 && st.step < n / 2))
+                spv_hold = 0u;
+            return;
+        }
         if (st.playing && build_on() && !gap && !build_last_bar())
             return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
         if (st.playing && !gap && st.step >= 0) {
             float step = 15000.0f / brk_get_tempo() * ((set.bkeys.bk[BK_BHALF] & 1u) ? 2.0f : 1.0f);   /* (the
                                           * break's step, ms) */
             float left = ((float)(n - 1 - st.step) + (1.0f - st.phase)) * step;   /* (to the loop's end) */
-            if (glide_ok((uint32_t)brk_next)) {
+            if (!spv_a && glide_ok((uint32_t)brk_next)) {
                 float need = 3.0f * (float)brk_fr_ms + 0.5f * (float)brk_ld_ms + 30.0f;
                 if (st.step < n / 2 || left > (need > step ? need : step))
                     return;              /* (its second bar playing, and only just enough time left to write) */
@@ -675,7 +680,12 @@ static void break_poll(void)
         dt = plat_ms() - t0;
         brk_ld_ms = (uint16_t)(dt + 4u > brk_ld_ms ? dt + 4u : (brk_ld_ms * 7u + dt + 4u) / 8u);   /* (a whole
                                           * decode's time, kept as the next one's guess) */
-        brk_next = -1;
+        spv_on = spv_a != 0u;
+        spv_hold = spv_on;
+        if (!spv_a)                      /* (CHANGE BY SPLIT: the new one asked again, for the loop after) */
+            brk_next = -1;
+        spv_a = 0u;
+        split_push();
         muting = 0u;
         if (!kx2.chaos[0])
             brk_auto_roles((brk_break_t *)b);
@@ -713,7 +723,7 @@ static void rec_toggle(void)
 
 static int drum_hear_key(uint32_t i)    /* (white key i plays a drum to hear it: the KICK menu, the drums' pages, stopped) */
 {
-    return i < NDRUMS && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() || ui.page == PG_PERC) && !playing_now();
+    return i < NDRUMS && (ui.page == PG_KICK || KEQ_PG || IS_KFX() || ui.page == PG_PERC) && !playing_now();
 }
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
@@ -874,25 +884,27 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
 static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turned on the FM-1 itself, as its CONTROLLER:
                                           * lbcore's lb_turn_hw) */
 #endif
-/* HOME's tabs in order: 0 PERFORM, 1 GENERATOR, 2 SPLIT (EXPERT), 3 CHAOS, 4 CHAOS+, 5 SHRED (PG_CHAOS, ui.chpg 0..2),
- * 6 BRK SEQ (chpg 3, EXPERT; 4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin";
+/* HOME's tabs in order: 0 PERFORM, 1 GENERATOR, 2 SPLIT, 3 SPLIT+ (EXPERT; ui.sppg, 8 Dec 2026), 4 CHAOS, 5 CHAOS+, 6
+ * SHRED (PG_CHAOS, ui.chpg 0..2), 7 BRK SEQ (chpg 3, EXPERT; 4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin";
  * after SPLIT 1-2 Dec, PATTERN's tab 3 Dec); HOME and SELECT (the VST) go round them, the TUTORIAL the first three */
-#define HOME_N 7u
+#define HOME_N 8u
 static uint32_t home_pos(void)
 {
-    return ui.page == PG_HOME ? 0u : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u : ui.chpg == 3u ? 6u : 3u + ui.chpg % 3u;
+    return ui.page == PG_HOME ? 0u : ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
+           ui.chpg == 3u ? 7u : 4u + ui.chpg % 3u;
 }
 static void home_go(uint32_t p)
 {
-    ui.page = (uint8_t)(p == 0u ? PG_HOME : p == 1u ? PG_GEN : p == 2u ? PG_SPLIT : PG_CHAOS);
-    ui.chpg = (uint8_t)(p == 6u ? 3u : p >= 3u ? p - 3u : 0u);
+    ui.page = (uint8_t)(p == 0u ? PG_HOME : p == 1u ? PG_GEN : p <= 3u ? PG_SPLIT : PG_CHAOS);
+    ui.sppg = (uint8_t)(p == 3u);
+    ui.chpg = (uint8_t)(p == 7u ? 3u : p >= 4u ? p - 4u : 0u);
 }
 static uint32_t home_next(uint32_t p, int32_t d)
 {
     uint32_t k;
     for (k = 0; k < HOME_N; k++) {
         p = (p + (d > 0 ? 1u : HOME_N - 1u)) % HOME_N;
-        if (!(set.novice && p >= 2u && p <= 5u) && !(tut_on() && p >= 2u && p <= 5u))   /* (the TUTORIAL: PERFORM,
+        if (!(set.novice && p >= 2u && p <= 6u) && !(tut_on() && p >= 2u && p <= 6u))   /* (the TUTORIAL: PERFORM,
                                           * GENERATOR, BRK SEQ) */   /* (5 Dec 2026, FLEXOR: BEGINNER PERFORM,
                                           * GENERATOR, BRK SEQ as presets; SPLIT, CHAOS, CHAOS+, SHRED: EXPERT) */
             break;
@@ -1028,7 +1040,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_FOOT;        /* (the foot shows them: SEL held or locked) */
         return;
     }
-    if (k == EN_SELECT && !set.novice && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX())) {
+    if (k == EN_SELECT && !set.novice && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
         if ((d > 0 && ui.ksect % KSECTS == KSECTS - 1u) || (d < 0 && ui.ksect % KSECTS == 0u)) {
             ui.einst = d > 0 ? DR_SNARE : DR_CLAP;   /* (29 Nov 2026, FLEXOR: "quand je vais tout à droite et que je
                                       * passe du dernier un cran vers la droite, ça aille en fait sur le snare ... ensuite
@@ -1220,7 +1232,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             seq_lane_step(d);        /* (0.9.31, FLEXOR: every lane, top to bottom, round) */
             page_say();
             ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (ui.page == PG_KEQ) {   /* (the KICK menu's EQ: MORE's next part; FX1, FX2: their own parts, as the
+        } else if (KEQ_PG) {   /* (the KICK menu's EQ: MORE's next part; FX1, FX2: their own parts, as the
                                       * FX page's, below; 0.9.29, FLEXOR) */
             kick_sect_step(d);
             ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1234,13 +1246,13 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         else {                     /* the next or previous break */
             break_turn(d);
         }
-    } else if (k == EN_PRESET && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX())) {
+    } else if (k == EN_PRESET && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
         if (IS_KFX() && !(btn & 1u << B_SEL))   /* (0.9.29, FLEXOR: FX1, FX2, PRESETS the effects alone; SEL +
                                       * PRESETS the kick there) */
             fx_type_turn(d);
-        else if (IS_KFX() || (ui.page == PG_KEQ && btn & 1u << B_SEL))
+        else if (IS_KFX() || (KEQ_PG && btn & 1u << B_SEL))
             kick_mem_turn(d);
-        else if (ui.page == PG_KEQ)
+        else if (KEQ_PG)
             ;                        /* (0.9.29, FLEXOR: EQ B, EQ S, PRESETS nothing, SEL + PRESETS the kick) */
         else if (ui.page == PG_KICK && (ui.kpage == KP_KNOBS || ui.kpage == KP_STYLE || ui.kpage == KP_KSET)) {
             if (btn & 1u << B_SEL)   /* (0.9.66, FLEXOR: "dans KNOBS, PRESETS sert à défiler les presets de knobs":
@@ -1265,6 +1277,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     else if (k == EN_PRESET && ui.page == PG_CHAOS)   /* (0.9.95: CHAOS's styles; CHAOS+'s PRINT) */
         chaos_preset_turn(d);
+    else if (k == EN_PRESET && ui.page == PG_SPLIT)   /* (8 Dec 2026: DISPO or the GRID on the keys) */
+        split_mode();
     else if (k == EN_PRESET && ui.page == PG_FX)
         fx_type_turn(d);   /* the focused slot's effect (LOAF
                                       * BREAKER: BEGINNER, a whole scene) */
@@ -1532,6 +1546,11 @@ static void input(void)
                 ui.aud_d = (uint8_t)i;
                 ui.redraw |= RG_BLOCKS;
             }
+            continue;
+        }
+        if (ui.page == PG_SPLIT && ui.spgrid && !ui.sppg) {   /* (8 Dec 2026: the split's GRID, a 16th A or B) */
+            if (kdn >> WK[i] & 1u)
+                split_key(i);
             continue;
         }
         if (ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice) {   /* (1 Dec 2026: HOME › POLY, the row's steps on /
@@ -1905,8 +1924,6 @@ static void input(void)
                 v |= split_b_of(set.brk) + 1u;
             v ^= SP_ON;
             sp_put(set.brk, v);
-            if (!(v & SP_ON))
-                brk_half(-1);
             break_ask(set.brk);
             set_dirty = 1u;
             app_say("SPLIT", v & SP_ON ? "ON" : "OFF");
@@ -2093,7 +2110,7 @@ static void input(void)
     if (bdn & 1u << B_EDIT) {            /* LOAF BREAKER: EDIT: SOUNDS, the KICK menu; again, its next section (SOUND
                                           * ...). SEL + EDIT: the next source: KICK, DRUMS, BREAK (0.201; the MELODY
                                           * out in 0.209) */
-        int kickp = ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX();
+        int kickp = ui.page == PG_KICK || KEQ_PG || IS_KFX();
         if (btn & 1u << B_SEL) {
             ui.pbig = (uint8_t)!ui.kclassic;   /* (the drums in the view the kick has) */
             if (kickp) {
@@ -2285,10 +2302,10 @@ static void input(void)
             seq_clear(2);
         }
     }
-    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ||
+    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
         (ui.page == PG_TRACK && ui.tpage == 7u) || ui.page == PG_PERC))
         app_say("COPY", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: the copies with SEL held only, never SEL locked) */
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX()))
+    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && (ui.page == PG_KICK || KEQ_PG || IS_KFX()))
         kick_clip();                     /* (LOAF BREAKER, 0.9.26, FLEXOR: in the KICK LAB, SEL + ARP copies the kick, on
                                           * another kick pastes it) */
     else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && ui.page == PG_TRACK && ui.tpage == 7u)
@@ -2694,7 +2711,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
     else if (ui.page == PG_HSET)
         hset_value(i, t);
     else if (ui.page == PG_SPLIT)
-        split_value(i, t);
+        split_value(split_at(i), t);
     else if (ui.page == PG_CHAOS)
         chaos_value(i, t);
     else if (ui.page == PG_GEN) {
@@ -2870,10 +2887,10 @@ static void draw_tabs(void)
     part[0] = 0;
     cv_begin(240, 14, C_BLACK);
     {                                    /* (LOAF BREAKER: the domain; SOUNDS: the source, KICK, DRUMS, BREAK) */
-        const char *lab = ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "KICK" : ui.page == PG_PERC
+        const char *lab = ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : ui.page == PG_PERC
                           ? "DRUMS" : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK
                           ? "BREAK" : dom_name();
-        x = ui.page == PG_TRACK || ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ||
+        x = ui.page == PG_TRACK || ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
             (ui.page == PG_OVL && !set.novice) || ui.page == PG_HSET || (ui.page == PG_PERC && !set.novice) ||
             (ui.page == PG_GLOBAL && ui.gpage != GP_FILL && ui.gpage != GP_BREAK) || HOME_PG(ui.page) ||
             ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) ? 2   /* (3 Dec 2026: PATTERN's
@@ -2885,15 +2902,15 @@ static void draw_tabs(void)
     }
     if (HOME_PG(ui.page)) {              /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
                                           * EXPERT) */
-        static const char *const HE[7] = {"PERFORM", "GENERATOR", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /*
+        static const char *const HE[8] = {"PERFORM", "GENERATOR", "SPLIT", "SPLIT+", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /*
                                           * (0.9.71 SPLIT, EXPERT; 0.9.75 CHAOS, 0.9.95 CHAOS+, 29 Nov 2026 BRKCORE;
                                           * BRK SEQ last again, 4 Dec 2026) */
-        static const char *const HS[7] = {"PERFORM", "GEN", "SPLIT", "CHAOS", "CHAOS+", "SHRED", "BRK SEQ"};   /* (the room) */
+        static const char *const HS[8] = {"PERFORM", "GEN", "SPLIT", "SPL+", "CHAOS", "CHS+", "SHRED", "BRK SEQ"};   /* (the room) */
         static const char *const HB[3] = {"PERFORM", "GENERATOR", "BRK SEQ"};   /* (5 Dec 2026, FLEXOR: BEGINNER, BRK SEQ
                                           * its presets; no SPLIT, CHAOS, CHAOS+, SHRED) */
         int32_t at = (int32_t)home_pos();
         if (set.novice)
-            tabs_row(x, HB, 0, 3u, at >= 2 ? 2 : at);
+            tabs_row(x, HB, 0, 3u, at >= 2 ? 2 : at);   /* (BRK SEQ: home_pos 7) */
         else
             tabs_row(x, HS, HE, HOME_N, at);
     }
@@ -2992,7 +3009,7 @@ static void draw_tabs(void)
         }
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
-    } else if (ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX()) {   /* LOAF BREAKER: the KICK menu: its sections,
+    } else if (ui.page == PG_KICK || KEQ_PG || IS_KFX()) {   /* LOAF BREAKER: the KICK menu: its sections,
                                           * the part (if it fits) */
         if (kick_easy()) {               /* (LOAF BREAKER: BEGINNER's KICK: the sounds, SELECT going round them; its
                                           * pages are the foot's tabs, 0.230, FLEXOR) */
@@ -3024,7 +3041,7 @@ static void draw_tabs(void)
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
     }
-    cap_part(ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "KICK" : ui.page == PG_PERC ? "DRUMS"
+    cap_part(ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : ui.page == PG_PERC ? "DRUMS"
              : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? "BREAK" : dom_name(), part);
     if (sel_hint)                        /* (LOAF BREAKER, 0.230: BEGINNER's sounds, SELECT goes round them) */
         cv_text(236 - text_w(&FONT_T, "SELECT: KICK SN HH CP"), 1, &FONT_T, "SELECT: KICK SN HH CP", C_DIM);
@@ -3113,7 +3130,7 @@ static void draw_help(void)
     for (i = 0; i < 4u; i++) {           /* (SEL + a button: two columns) */
         cv_text(6, (int32_t)i * 13, &FONT_XS, G[i][0], C_HI);
         cv_text(46, (int32_t)i * 13, &FONT_XS, i != 3u ? G[i][1] : ui.page == PG_PERC ? "COPY DRUM"
-                : ui.page == PG_KICK || ui.page == PG_KEQ || IS_KFX() ? "COPY KICK" : G[i][1], C_WHITE);
+                : ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "COPY KICK" : G[i][1], C_WHITE);
         cv_text(124, (int32_t)i * 13, &FONT_XS, G[i + 4u][0], C_HI);
         cv_text(170, (int32_t)i * 13, &FONT_XS, i == 0u
                 ? (ui.page == PG_SEQ ? "CLEAR LANE" : ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX)
@@ -3245,6 +3262,8 @@ static const char *knob_name(int i)
                        : KN[ui.page][i];
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
+    if (ui.page == PG_SPLIT)
+        name = SPLIT_NAME[split_at(i)];  /* (8 Dec 2026: SPLIT, SPLIT+) */
     if (ui.page == PG_CHAOS && ui.chpg)
         name = ui.chpg == 3u ? pl_kname(i) : ui.chpg == 2u ? BC_NAME[i & 3] : CH2_NAME[i & 3];   /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
@@ -3948,9 +3967,7 @@ void app_frame(void)
     if (pat_next >= 0 && (!st.playing || (pat_next_full ? st.pat_pos != 0xFFFFu &&   /* (2 Dec 2026: picked by hand,
                                           * at the end of the pattern playing's longest lane) */
                                                           ((uint32_t)st.pat_pos + 1u) % pat_full16() == 0u
-                                          : st.step >= 0 && (st.half >= 0 ? st.step % 16 == 15   /* (a split's half alone,
-                                          * 0.9.71) */
-                                                          : (uint32_t)st.step + 1u >= pat_len())))) {
+                                          : st.step >= 0 && (uint32_t)st.step + 1u >= pat_len()))) {
         int chn = ch_adv == 2u && ch_run >= 0 && pat_next == ch_next;   /* (the chain's own next) */
         int ok = pat_go((uint32_t)pat_next);   /* the pattern picked: in for the loop's next round (its last step
                                           * plays; LOAF BREAKER: another group's, read in now; refused: this one's
@@ -4203,8 +4220,10 @@ void app_frame(void)
             draw_seq(&st);
         else if (ui.page == PG_PERC)
             draw_perc(&st);
+#if LB_BIG
         else if (ui.page == PG_KEQ)
-            draw_keq();
+            draw_keq();                  /* (the FM-1 never shows it: kick.c) */
+#endif
         else if (ui.page == PG_GLOBAL) {
             draw_global(&st);
             ui.panel_drawn = now;
@@ -5983,8 +6002,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur"};
-    int v[353];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown"};
+    int v[362];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -6203,7 +6222,7 @@ int app_expect(const char *what, int *got)
             v[198] = bs.half;
             v[200] = bs.layer;
         }
-        v[199] = brk_get_half();
+        v[199] = -1;               /* (the split's half alone: out since 0.9.73) */
         v[201] = (int)(sp_get(set.brk) & SP_BMASK);
         v[202] = set.keys[0].start >> 4; /* (0.9.71: the first white key's DECAY) */
         v[203] = set.pitch;              /* (0.9.73: the breaks' PITCH, 0 at every start) */
@@ -6419,6 +6438,15 @@ int app_expect(const char *what, int *got)
     v[350] = bch_run;
     v[351] = bch_pos;
     v[352] = (int)(set2.pl_cur % PL_WHEEL);
+    v[353] = (int)spd_of(set.brk);       /* (8 Dec 2026: the split redone) */
+    v[354] = ui.sppg;
+    v[355] = ui.spgrid;
+    v[356] = set.brk < WK_NB ? (int)sp_mask(set.brk) : 0;
+    v[357] = set.brk < WK_NB && kfxm.spl[set.brk] ? kfxm.spl[set.brk] - 1 : 100;
+    v[358] = kfxm.spc;
+    v[359] = spv_on;
+    v[360] = brk_get_break() ? (int)brk_get_break()->len : 0;
+    v[361] = set.brk < WK_NB ? kfxm.spd[set.brk] >> 4 & 1 : 0;
     v[341] = (int)xb_skips;              /* (the first kicks after KIL CROSS left whole) */
     v[340] = (int)dspare();              /* (D SPARE: 0 OFF, 1 SNARE, 2 HAT, 3 SN+HAT, 4 RAISED) */
     v[329] = set2.bc[2];                 /* (5 Dec 2026: SHRED's EVERY, 7 OFF) */

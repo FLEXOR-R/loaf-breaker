@@ -14,6 +14,8 @@ wait 150
 tap HOME
 wait 150
 tap HOME
+wait 150
+tap HOME
 wait 300
 expect chpg 3
 turn PRESET 17 10

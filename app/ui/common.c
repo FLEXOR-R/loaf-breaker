@@ -542,6 +542,12 @@ static int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t *f, const c
 #define cv_text cv_text_pr
 
 enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_TRACK, PG_OVL, PG_KEQ, PG_HSET, PG_SPLIT, PG_CHAOS, NPAGES };   /* (PG_SPLIT: HOME's third part, 0.9.71) */
+#if LB_BIG
+#define KEQ_PG (ui.page == PG_KEQ)
+#else
+#define KEQ_PG 0
+#endif   /* (8 Dec 2026: the old KICK EQ page, never the FM-1's own page: the
+                                          * Studio's parts 11 / 12 pass through it headless; the VST's core) */
 #define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS; BRK SEQ
                                           * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
@@ -631,6 +637,8 @@ static struct {
                                           * when, which */
     uint8_t aud_d;
     uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
+    uint8_t sppg, spgrid, spbar;         /* (8 Dec 2026: HOME's SPLIT: 0 SPLIT, 1 SPLIT+; SPLIT's PRESETS the GRID mode;
+                                          * the grid's bar on the keys) */
     uint8_t plane;                       /* (30 Nov 2026: POLY's row ALGORITHM picks: 0 KICK, 1 SNARE, 2 HAT, 3 MIX) */
     uint8_t opage, bk_sel;               /* LOAF BREAKER: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
                                           * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
@@ -737,7 +745,8 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #endif
 #define SV_STEP 3u                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP) && ui.page != PG_OVL &&
-                                         !(ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice) &&   /* (1 Dec 2026: POLY, its
+                                         !(ui.page == PG_CHAOS && ui.chpg == 3u && !set.novice) &&
+                                         !(ui.page == PG_SPLIT && ui.spgrid && !ui.sppg) &&   /* (8 Dec 2026: the GRID) */   /* (1 Dec 2026: POLY, its
                                           * steps; BEGINNER's presets: the slices) */
                                          !(ui.page == PG_GLOBAL && (ui.gpage == 3u || !ui.gpage)); }   /* (0.9.81: MIDI, the keys tap) */   /* (GLO EFFECTS: keys 1-8) */   /* (ARP: overlays) */
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };

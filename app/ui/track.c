@@ -276,7 +276,6 @@ static void reset_do(uint32_t w)
         for (a = 0; a < WK_NB; a++)
             if (sp_get(a) & SP_ON)
                 sp_put(a, sp_get(a) & ~SP_ON);
-        brk_half(-1);
         if (was)
             break_ask(set.brk);
         set_dirty = 1u;

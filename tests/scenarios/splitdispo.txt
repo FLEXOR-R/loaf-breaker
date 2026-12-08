@@ -1,0 +1,101 @@
+# LOAF BREAKER (8 Dec 2026, FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
+# dispositions ... preset, change complètement de mode de split ... la grille AB"): HOME › SPLIT K1 ON, K2 BREAK B, K3
+# DISPO (HALF QUARTER 8TH 16TH B | A LAST QTR B BAR END B EVERY 2ND B SNARES A KICKS GRID), K4 B PITCH (LOCKED / ITS
+# OWN); SPLIT+ K1 BAR OF A, K2 BAR OF B, K3 B LEVEL, K4 CHANGE (CUT / BY SPLIT); PRESETS on SPLIT the GRID: the white
+# keys each a 16th of the bar shown A or B, K3 the bar.
+#   app/build/host/loaf-breaker_host tests/scenarios/splitdispo.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 12
+expect sppg 0
+expect spd 0
+turn K1 1 10
+wait 400
+turn K3 1 10
+wait 300
+expect spd 1
+expect spmask -16711936
+turn K3 2 10
+wait 300
+expect spd 3
+expect spmask -858993460
+tap PLAY
+wait 3000
+shot split_dispo.png
+turn K3 7 10
+wait 300
+expect spd 10
+turn K3 -9 10
+wait 300
+expect spd 1
+# PRESETS: the GRID, from QUARTER; key 1 a 16th of B, then bar 2's key 1
+turn PRESET 1 10
+wait 300
+expect spgrid 1
+expect spd 10
+expect spmask -16711936
+tapkey w0
+wait 200
+expect spmask -16711935
+turn K3 1 10
+wait 200
+tapkey w0
+wait 200
+expect spmask -16646399
+wait 2000
+shot split_grid.png
+turn PRESET 1 10
+wait 300
+expect spgrid 0
+expect spd 10
+# SPLIT+: B's level, the change BY SPLIT
+tap HOME
+wait 300
+expect page 12
+expect sppg 1
+turn K3 -10 10
+wait 300
+expect spl 80
+turn K4 1 10
+wait 300
+expect spc 1
+shot split_plus.png
+turn ALGO 1 10
+wait 1000
+expect spv 1
+expect brk 1
+shot split_change.png
+wait 3000
+expect spv 0
+expect brk 1
+expect brk_next -1
+# back on break 1 (BY SPLIT again), its split as it was; B at its own pitch: the break longer than two of A's bars
+turn ALGO -1 10
+wait 6500
+expect brk 0
+expect spv 0
+expect spd 10
+press HOME
+wait 100
+turn SELECT -1 10
+release HOME
+wait 300
+expect sppg 0
+turn K4 1 10
+wait 3500
+expect spown 1
+shot split_own.png
+tap PLAY
+wait 300
+tap SAVE
+wait 600
+reboot
+wait 4200
+expect spd 10
+expect spmask -16646399
+expect spl 80
+expect spc 1
+expect spown 1

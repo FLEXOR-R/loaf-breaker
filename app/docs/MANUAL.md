@@ -146,7 +146,7 @@ hides pages.
 
 A knob BEGINNER leaves out says so where its card would be: its name and **IN EXPERT: SETUP K3**.
 
-**EXPERT** shows every page: HOME's SPLIT, CHAOS, CHAOS+, SHRED and the BRK SEQ sequencer, the kick's full menu, the
+**EXPERT** shows every page: HOME's SPLIT, SPLIT+, CHAOS, CHAOS+, SHRED and the BRK SEQ sequencer, the kick's full menu, the
 drums' labs, ARP's tabs, the step settings.
 
 **The TUTORIAL** (SETUP K3, turned left past BEGINNER) teaches the FM-1 on the FM-1 itself, the break playing all
@@ -166,7 +166,7 @@ Each page button is a **domain**, named on the screen:
 
 | Button | Page | Its tabs (SELECT) |
 | --- | --- | --- |
-| HOME | **LIVE**, the main page | PERFORM, GEN (GENERATOR), SPLIT, CHAOS, CHAOS+, SHRED, BRK SEQ; BEGINNER: PERFORM, GENERATOR, BRK SEQ (§4) |
+| HOME | **LIVE**, the main page | PERFORM, GEN (GENERATOR), SPLIT, SPLIT+ (SPL+), CHAOS, CHAOS+ (CHS+), SHRED, BRK SEQ; BEGINNER: PERFORM, GENERATOR, BRK SEQ (§4) |
 | EDIT | **SOUNDS** | The kick's sections: P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE (§9); EDIT again: the snare, the hat, the clap, the kick (§10) |
 | SEQ | **PATTERN** (the row starts with the pattern's name, P1+BP1) | BAR, LANE, FULL, STEP, GROOVE (§7) |
 | ENV | **SONG** | TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN, BRK CHAIN (§8) |
@@ -356,22 +356,34 @@ The generator rearranges the break as it plays, the same view as PERFORM.
 | K3 ROLL | How often it repeats a slice or takes the one next to it |
 | K4 FILL | How much it breaks the rules in a phrase's last bar |
 
-### SPLIT (EXPERT)
+### SPLIT and SPLIT+ (EXPERT)
 
-**Two breaks in one loop**: bar 1 a bar of break A (the break playing), bar 2 a bar of break B, repitched to A's bar so
-the two stay in time.
+**Two breaks in one loop**: break A (the break playing) and break B share the loop's 32 16ths, B repitched to A's bar so
+the two stay in time. Which 16th is A's and which is B's is the **DISPO**. SPLIT and SPLIT+ are two tabs: HOME again
+goes from one to the other.
 
-| Knob | Sets |
+| SPLIT | Sets |
 | --- | --- |
-| K1 SPLIT | OFF / ON: at the next bar the loop is A + B (the header shows "AMEN10+FOCUZ") |
+| K1 SPLIT | OFF / ON: at the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
 | K2 BREAK B | Any break, built-in or yours |
-| K3 BAR A | Which of A's bars plays: BAR 1, BAR 2 |
-| K4 BAR B | Which of B's bars plays |
+| K3 DISPO | HALF (A's bar, then B's), QUARTER (8 16ths each, round), 8TH (4 each), 16TH (2 each), B \| A (B first), LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other 16th B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
+| K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's 16ths |
 
-On a split, keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each
-break keeps its own split** (with its B, bars and white keys): go to another break and there is none until you set
-one; come back and it is there. The **SPL** black key turns it on and off live. SYSTEM › RESET › SPLITS turns them all
-off.
+| SPLIT+ | Sets |
+| --- | --- |
+| K1 BAR OF A | Which of A's bars plays: BAR 1, BAR 2 |
+| K2 BAR OF B | Which of B's bars plays |
+| K3 B LEVEL | B's slices, 0–100 % |
+| K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone (every break's) |
+
+**PRESETS on SPLIT: the GRID.** The strip under the tabs shows the loop's two bars, A grey, B in colour. PRESETS turns
+the GRID on: the white keys are the 16ths of one bar (lit: B), a key turns its 16th from A to B or back, K3 picks the
+bar on the keys; the DISPO is GRID from then on, starting from the one you had. PRESETS again, back to the list.
+
+Keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
+its own split** (with its B, bars, DISPO, grid, B's pitch and level, and its white keys): go to another break and there
+is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. SYSTEM › RESET ›
+SPLITS turns them all off.
 
 ![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
 

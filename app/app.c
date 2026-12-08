@@ -2283,7 +2283,12 @@ typedef struct {
     uint8_t bchn[8][8];                  /* (8 Dec 2026, FLEXOR: "des chains de break pattern ... B1 jusqu'à B8") SONG › BRK
                                           * CHAIN: 8 chains of BRK SEQ patterns, each 1 + a BRK SEQ code, 0 none (here: the
                                           * room set2's object no longer had); an older object, shorter: none */
+    uint32_t spg[WK_NB];                 /* (8 Dec 2026, FLEXOR: the split redone) each break A's GRID: a bit a 16th, 1 B */
+    uint8_t spd[WK_NB];                  /* its DISPO (bits 0-3, SPD_*), bit 4 B at its own pitch */
+    uint8_t spl[WK_NB];                  /* B's LEVEL: 1 + %, 0 100 % */
+    uint8_t spc;                         /* SPLIT+ K4 CHANGE: 0 CUT, 1 BY SPLIT (one loop old + new, then the new) */
 } kfxm_t;
+#define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
 _Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
@@ -3305,6 +3310,21 @@ static uint32_t split_b_of(uint32_t a)
     uint32_t v = sp_get(a) & SP_BMASK, b = v ? v - 1u : bord_step(a, 1);
     return b < n_breaks ? b : n_synth;
 }
+/* (8 Dec 2026, FLEXOR: "demi, quart, 8e, 16e, et ensuite tes dispositions"): the split's DISPO, a bit a 16th of the
+ * loop, 1 B; HALF the loop as it lies (A's bar, then B's); GRID the break's own (kfxm.spg, SPLIT's PRESETS) */
+enum { SPD_HALF, SPD_QTR, SPD_8TH, SPD_16TH, SPD_BA, SPD_LASTQ, SPD_BAREND, SPD_ALT, SPD_SNARE, SPD_KICK, SPD_GRID, SPD_N };
+static const uint32_t SPD_MASK[SPD_N - 1u] = {0xFFFF0000u, 0xFF00FF00u, 0xF0F0F0F0u, 0xCCCCCCCCu, 0x0000FFFFu,
+                                              0xFF000000u, 0xF000F000u, 0xAAAAAAAAu, 0x10101010u, 0xFAFEFAFEu};
+static uint32_t spd_of(uint32_t a) { return a < WK_NB && (kfxm.spd[a] & 15u) < SPD_N ? kfxm.spd[a] & 15u : 0u; }
+static uint32_t sp_mask(uint32_t a) { return spd_of(a) == SPD_GRID ? kfxm.spg[a] : SPD_MASK[spd_of(a)]; }
+static uint8_t spv_a, spv_on, spv_hold;  /* (CHANGE BY SPLIT: 1 + the old break, asked; the loop old + new playing;
+                                          * the new one waiting for that loop's second bar) */
+static void split_push(void)
+{
+    uint32_t a = set.brk;
+    brk_split_disp(!spv_on && a < WK_NB && spd_of(a) ? 1 : 0, a < WK_NB ? sp_mask(a) : 0u,
+                   a < WK_NB && kfxm.spl[a] && !spv_on ? (float)(kfxm.spl[a] - 1u) * 0.01f : 1.0f);
+}
 /* bar `bar` of a slot (its first n samples, n = a bar) decoded into dst; the bars before it decoded over dst and
  * forgotten (IMA ADPCM only reads forwards). from: where the bar begins in the slot */
 static uint32_t bar_decode(const uint8_t *bk, const bank_slot_t *s, uint32_t bar, int16_t *dst, uint32_t n,
@@ -3358,7 +3378,7 @@ static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
 {
     const uint8_t *ka, *kb;
     const bank_slot_t *sa = slot_of(a, &ka), *sb = slot_of(b, &kb);
-    uint32_t la, lb, fa, fb, o, k, na, nb;
+    uint32_t la, lb, fa, fb, o, k, na, nb, m;
     int16_t *raw;
     float r, pos;
     if (!sa || !sb)
@@ -3372,6 +3392,12 @@ static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
     if (la < 64u || lb < 64u || lb > 7u * la)
         return 0;
     bar_decode(ka, sa, split_bars_of(a) & 1u, pcm_a, la, &fa);
+    m = la;
+    if (a < WK_NB && kfxm.spd[a] >> 4 & 1u && !spv_a && la + lb + 8u <= CH_PCM_MAX) {   /* (8 Dec 2026: B at its own
+                                          * pitch: its bar as it is, its slices where they fall) */
+        bar_decode(kb, sb, (split_bars_of(a) >> 1) & 1u, pcm_a + la, lb, &fb);
+        m = lb;
+    } else {
     raw = pcm_a + CH_PCM_MAX - lb;
     bar_decode(kb, sb, (split_bars_of(a) >> 1) & 1u, raw, lb, &fb);
     r = (float)lb / (float)la;
@@ -3383,15 +3409,16 @@ static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
         y = (int32_t)(((c3 * t + c2) * t + c1) * t + x0);
         pcm_a[la + o] = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : y);
     }
+    }
     na = split_slices(sa, split_bars_of(a) & 1u, fa, la, la, 0u, d, 0u);
-    nb = split_slices(sb, (split_bars_of(a) >> 1) & 1u, fb, lb, la, la, d, na);
+    nb = split_slices(sb, (split_bars_of(a) >> 1) & 1u, fb, lb, m, la, d, na);
     d->pcm = pcm_a;
-    d->len = 2u * la;
+    d->len = la + m;
     d->rate = sa->rate;
     d->bpm_x100 = sa->bpm_x100;          /* (two bars of a's: its tempo) */
     d->bars = 2u;
     d->nslices = na + nb;
-    d->slice[na + nb] = 2u * la;
+    d->slice[na + nb] = la + m;
     d->split = na;
     for (k = o = 0; o < 5u && sa->name[o] && sa->name[o] != ' '; o++)   /* "AMEN10+FOCUZ" */
         d->name[k++] = sa->name[o];
@@ -3508,6 +3535,13 @@ static const brk_break_t *break_load(uint32_t i)
     const bank_slot_t *s = slot_of(i, &bk);
     brk_break_t *d = brk_get_break() == &brk_cur[0] ? &brk_cur[1] : &brk_cur[0];
     const brk_break_t *b = &brk0;
+    if (s && spv_a && split_load(spv_a - 1u, i, d)) {   /* (8 Dec 2026: CHANGE BY SPLIT, a loop of the old as A, the
+                                          * new as B) */
+        set.brk = (uint8_t)i;
+        if (!brk_post_later)
+            break_post(d);
+        return d;
+    }
     if (s && split_on_of(i) && split_load(i, split_b_of(i), d)) {   /* (0.9.71: the split, A and B) */
         set.brk = (uint8_t)i;
         if (!brk_post_later)
@@ -3699,8 +3733,10 @@ void app_init(void)
             int kn2 = lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm);
             if (kn2 < (int)KFXM_OLD || kfxm.magic != KFXM_MAGIC)
                 kfx_all();               /* (0.9.26: each kick's FX section; before, the one they shared) */
-            if (kn2 < (int)sizeof kfxm)  /* (8 Dec 2026: an object from before BRK CHAIN: no chain) */
+            if (kn2 < (int)KFXM_SPL)    /* (8 Dec 2026: an object from before BRK CHAIN: no chain) */
                 memset(kfxm.bchn, 0, sizeof kfxm.bchn);
+            if (kn2 < (int)sizeof kfxm)  /* (before the split's DISPO: HALF, B as it was) */
+                memset(kfxm.spg, 0, sizeof kfxm - KFXM_SPL);
         }
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */

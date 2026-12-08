@@ -8,6 +8,8 @@ wait 4200
 expect page 0
 # HOME six times: BRK SEQ, the last tab
 tap HOME
+wait 150
+tap HOME
 wait 200
 tap HOME
 wait 200
@@ -42,6 +44,8 @@ expect pattern 1
 expect pbp 0
 expect ppat 16
 # P2: BP3 (BRK SEQ, PRESETS back to its place 2)
+tap HOME
+wait 150
 tap HOME
 wait 300
 tap HOME
@@ -102,6 +106,8 @@ wait 300
 tap HOME
 wait 300
 expect page 0
+tap HOME
+wait 150
 tap HOME
 wait 200
 tap HOME

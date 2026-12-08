@@ -1,5 +1,5 @@
 # LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5 / 1.5.1, PRD S-030 to S-033): the split, HOME's third part (EXPERT:
-# HOME, HOME again): K1 SPLIT on, K2 break B, K3 / K4 the bar of each. Bar 1 is a bar of break A (keys 1-8), bar 2 a bar
+# HOME, HOME again): K1 SPLIT on, K2 break B; SPLIT+ (8 Dec 2026) K1 / K2 the bar of each. Bar 1 is a bar of break A (keys 1-8), bar 2 a bar
 # of break B (keys 9-16) in A's tempo: a key plays its slices, the loop always A + B (0.9.73: no half latched); a key of
 # each half held plays both, layered; ALGORITHM changes break A.
 #   app/build/host/loaf-breaker_host tests/scenarios/split.txt app/build/scenarios
@@ -18,9 +18,18 @@ expect split_at 8
 turn K2 2 10
 wait 400
 expect split_b 4
-turn K4 1 10
+tap HOME
+wait 300
+expect sppg 1
+turn K2 1 10
 wait 400
 expect split_at 8
+press HOME
+wait 100
+turn SELECT -1 10
+release HOME
+wait 300
+expect sppg 0
 shot split_page.png
 tap PLAY
 wait 3000
@@ -74,7 +83,13 @@ expect split_at 8
 turn ALGO 1 10
 wait 3000
 turn K1 1 10
-turn K3 1 10
+tap HOME
+wait 150
+turn K1 1 10
+press HOME
+wait 100
+turn SELECT -1 10
+release HOME
 wait 3000
 expect brk 1
 expect split 1
