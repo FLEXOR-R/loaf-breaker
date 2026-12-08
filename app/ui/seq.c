@@ -624,7 +624,7 @@ static void lane_knob(int i, int32_t d)
         text_cat(t, " ST");
         say_int("KICK NOTE", (int32_t)ks + 1, "");
         app_say(ui.msg[0], t);
-        ui.redraw |= RG_BLOCKS;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (8 Dec 2026, FLEXOR: the foot's NOTE card at each detent, as the header) */
         return;
     }
     if (i == 1) {                        /* LOAF BREAKER: K2 what this lane plays (the drums' filter: HOME's K3 alone):

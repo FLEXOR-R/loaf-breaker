@@ -48,3 +48,11 @@ shot stepnote_lane.png
 turn SELECT -1 10
 wait 300
 shot stepnote_bar.png
+turn SELECT 1 10
+wait 300
+key w0 down
+wait 100
+turn K1 2 10
+wait 60
+shot stepnote_card.png
+key w0 up
