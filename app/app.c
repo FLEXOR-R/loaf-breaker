@@ -11,7 +11,11 @@
 /* PERSO stress build (8 Dec 2026, FLEXOR: "un firmware de test ... j'ai juste à appuyer sur play et tout est déjà
  * réglé"): the branch perso/stress only, never dev. Every heavy thing on at power-on (ui/main.c stress_setup) and
  * nothing written to the FM-1's memory: its saves stay as they were. */
+#if defined(PLAT_HOST)
+#define LB_STRESS 0                      /* (the simulator, the web emulator and CI's scenarios as ever) */
+#else
 #define LB_STRESS 1
+#endif
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
 #include <stdlib.h>                  /* (getenv: LOAF_ASK, the first start's question) */
 #endif
