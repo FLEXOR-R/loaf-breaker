@@ -1242,7 +1242,7 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 | DELAY | TIME · FEEDBK · TONE (K4 SEND) | WIDTH, LOW CUT, DUCK |
 | EQ | LOW · MID · HIGH (K4 MID FREQ) | LOW F, MID Q, HIGH F, LEVEL |
 | TAPE | DRIVE · WARMTH · WOW | FLUTTER, WOW RATE, HISS |
-| MB COMP | A three-band compressor: AMOUNT, then each band's THRESH, RATIO, ATTACK, RELEASE, GAIN, X-OVER (ALGORITHM through them) | |
+| MB COMP | A three-band compressor: AMOUNT, then each band's THRESH, RATIO, ATTACK, RELEASE, GAIN, X-OVER (ALGORITHM through them). Its page: the three bands across the spectrum at their splits, each dipping as it is pressed, then each band's level in, its reduction (the peak held a second), its ratio, threshold and gain | |
 | CLIP | DRIVE · KNEE · CEILING | BIAS, OUTPUT |
 
 A **DELAY** slot catches the slices' ECHO throws and gives the DUB key its settings; a **REVERB** slot catches the VERB

@@ -862,39 +862,6 @@ static mb_eff_t mb_eff(uint32_t slot, uint32_t b)
     return e;
 }
 
-/* the bands' response at f Hz, each at its gain g[] now: the low's 2-pole low-pass and the high's 2-pole high-pass
- * (as the engine's SVFs at Q 0.5, analog), the mid what is left; the dry under it by the mix; in dB. *band: the band
- * giving most of it there */
-static float mb_resp_db(float f, float flo, float fhi, const float *g, uint32_t solo, float mix, uint32_t *band)
-{
-    float w = f / flo, a = 1.0f - w * w, b = 2.0f * w, n = a * a + b * b;
-    float v = f / fhi, c = 1.0f - v * v, e = 2.0f * v, m = c * c + e * e;
-    float hr[3], hi[3], tr = 0.0f, ti = 0.0f, best = -1.0f;
-    uint32_t k;
-    hr[0] = a / n;                       /* 1 / (1 + jw)^2 */
-    hi[0] = -b / n;
-    hr[2] = -v * v * c / m;              /* (jv)^2 / (1 + jv)^2 */
-    hi[2] = v * v * e / m;
-    hr[1] = 1.0f - hr[0] - hr[2];        /* the mid: what the two leave */
-    hi[1] = -hi[0] - hi[2];
-    for (k = 0; k < MB_BANDS; k++) {
-        float p = (hr[k] * hr[k] + hi[k] * hi[k]) * g[k] * g[k];
-        if (solo && solo != k + 1u)
-            continue;
-        tr += g[k] * hr[k];
-        ti += g[k] * hi[k];
-        if (p > best) {
-            best = p;
-            *band = k;
-        }
-    }
-    if (!solo) {                         /* the parallel mix */
-        tr = 1.0f + (tr - 1.0f) * mix;
-        ti *= mix;
-    }
-    return 3.0103f * brk_log2f(tr * tr + ti * ti + 1e-9f);
-}
-
 /* a row of chips along the top of a strip (the one chosen lit), and a word at the right */
 static void fx_chips(const char *const *nm, uint32_t n, uint32_t sel, int32_t w, const char *st, uint16_t stc)
 {
@@ -918,30 +885,30 @@ static void cv_frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
     cv_rect(x + w - 1, y, 1, h, c);
 }
 
-/* the FX page with an MB COMP focused (PRD A-49a). Above: its parts as tabs, then the spectrum 20 Hz .. 20 kHz split
- * in its three bands, the curve the sound goes through right now (each band at its reduction: it dips as the band is
- * pressed), the splits marked. Below: each band's in / out curve (threshold, ratio, knee) with its level riding it as
- * a dot, its level in, its reduction (a peak held a second), its ratio, threshold and gain */
+/* the FX page with an MB COMP focused (PRD A-49a; the simpler view since 9 Dec 2026, FLEXOR: "ok pour la vue plus simple
+ * du mb comp", for room: the spectrum's curve and each band's in / out curve gone). Above: its parts as tabs, then the
+ * three bands across 20 Hz .. 20 kHz at their splits, each as high as it comes out (a dip as it is pressed), the splits'
+ * frequencies. Below: each band's level in, its reduction (a peak held a second), its ratio, threshold and gain */
 #define MB_X(f) ((int32_t)(brk_log2f((f) * 0.05f) * (239.0f / 9.9658f) + 0.5f))   /* 20 Hz .. 20 kHz on 0..239 */
 static void draw_mbcomp(uint32_t now)
 {
     uint32_t k = fx_foc(), b, solo;
     const brk_fxslot_t *sl = fx_sl(k);
     const brk_mbc_t *m = mbc_at(k);
-    float gr[MB_BANDS], lvl[MB_BANDS], g[MB_BANDS], g_rest[MB_BANDS], grdb[MB_BANDS], flo, fhi;
+    float gr[MB_BANDS], lvl[MB_BANDS], grdb[MB_BANDS], flo, fhi;
     mb_eff_t e[MB_BANDS];
-    int32_t x, xlo, xhi, py = 0, focus = ui.fx_page >= MBP_LOW && ui.fx_page <= MBP_HIGH ? ui.fx_page - MBP_LOW : -1;
+    int32_t x, xs[4], focus = ui.fx_page >= MBP_LOW && ui.fx_page <= MBP_HIGH ? ui.fx_page - MBP_LOW : -1;
     char t[16];
     solo = m->solo <= MB_BANDS ? m->solo : 0u;
     brk_fx_mb_meter(k, gr, lvl);
     flo = brk_mb_xlo_hz(m->xlo);
     fhi = brk_mb_xhi_hz(m->xhi);
-    xlo = MB_X(flo);
-    xhi = MB_X(fhi);
+    xs[0] = 0;
+    xs[1] = MB_X(flo);
+    xs[2] = MB_X(fhi);
+    xs[3] = 240;
     for (b = 0; b < MB_BANDS; b++) {
         e[b] = mb_eff(k, b);
-        g_rest[b] = brk_exp2f((brk_mb_db24(m->gain[b]) + brk_mb_db24(m->out)) * 0.16610f);
-        g[b] = gr[b] * g_rest[b];
         grdb[b] = gr[b] < 0.9995f ? -6.0206f * brk_log2f(gr[b] > 0.001f ? gr[b] : 0.001f) : 0.0f;
         if (grdb[b] >= ui.mb_hold[b] || now - ui.mb_hold_t[b] > 1000u) {   /* the peak, held a second */
             ui.mb_hold[b] = grdb[b];
@@ -949,44 +916,25 @@ static void draw_mbcomp(uint32_t now)
         }
     }
 
-    /* ---- above: the parts, the spectrum */
+    /* ---- above: the parts, the bands across the spectrum */
     cv_begin(240, 52, C_BLACK);
     fx_chips(MBP_TAB, NMBP, ui.fx_page, 30, !sl->on ? "BYPASS" : solo ? "SOLO" : "ON",
              !sl->on ? C_DIM : solo ? MB_COL[solo - 1u] : C_HI);
-    for (x = 0; x < 3; x++) {            /* 100 Hz, 1 kHz, 10 kHz: faint marks */
-        int32_t gx = MB_X(x == 0 ? 100.0f : x == 1 ? 1000.0f : 10000.0f), y;
-        for (y = 13; y < 41; y += 3)
-            cv_rect(gx, y, 1, 1, C_LINE);
-    }
-    for (x = 0; x < 240; x++) {          /* 1 px a dB, +4 .. -23 (0 dB on row 17): where it rests (dotted: each band's
-                                          * GAIN and the OUTPUT), and now, filled under in its band's colour (its
-                                          * reduction a dip; the make-up left out, it would hide the dip) */
-        uint32_t zb = MB_MID, zr = MB_MID;
-        float f = 20.0f * brk_exp2f((float)x * (9.9658f / 239.0f)), mix = brk_clampf(sl->mix, 0.0f, 1.0f);
-        float db = mb_resp_db(f, flo, fhi, g, solo, sl->on ? mix : 0.0f, &zb);
-        float rdb = mb_resp_db(f, flo, fhi, g_rest, solo, sl->on ? mix : 0.0f, &zr);
-        int32_t y = 17 - (int32_t)(db + (db < 0.0f ? -0.5f : 0.5f)), ry = 17 - (int32_t)(rdb + (rdb < 0.0f ? -0.5f : 0.5f));
-        int lit = focus < 0 ? !solo : (int32_t)zb == focus;
-        y = y < 13 ? 13 : y > 40 ? 40 : y;
-        ry = ry < 13 ? 13 : ry > 39 ? 39 : ry;
-        if (y < 40)
-            cv_rect(x, y, 1, 40 - y, !sl->on ? C_BLOCK : lit || (solo && solo == zb + 1u) ? MB_DIM[zb] : MB_TINT_HI[zb]);
-        if (!(x & 1) && ry < y)          /* where it would be: what the reduction takes away shows between */
-            cv_rect(x, ry, 1, 1, C_GRAY);
-        if (x && y < 40)
-            cv_line(x - 1, py, x, y, sl->on ? MB_COL[zb] : C_GRAY);
-        py = y < 40 ? y : 39;
+    for (b = 0; b < MB_BANDS; b++) {     /* 1 px a dB under 0 dB (row 17), to row 39 */
+        int32_t y = 17 + (int32_t)(brk_clampf(grdb[b], 0.0f, 22.0f) + 0.5f);
+        int dim = !sl->on || (solo && solo != b + 1u);
+        cv_rect(xs[b], y, xs[b + 1] - xs[b], 40 - y, dim ? C_BLOCK : (int32_t)b == focus || focus < 0 ? MB_DIM[b] : MB_TINT_HI[b]);
+        cv_rect(xs[b], y, xs[b + 1] - xs[b], 1, dim ? C_GRAY : MB_COL[b]);
     }
     for (x = 0; x < 240; x += 4)         /* 0 dB */
         cv_rect(x, 17, 2, 1, C_DIM);
-    for (b = 0; b < 2u; b++) {           /* the splits, their frequencies under them (lit on X-OVER) */
-        int32_t sx = b ? xhi : xlo, y, w;
+    for (b = 1; b < 3u; b++) {           /* the splits, their frequencies under them (lit on X-OVER) */
+        int32_t w;
         uint16_t c = ui.fx_page == MBP_XOVER ? C_WHITE : C_GRAY;
-        for (y = 13; y < 41; y += 2)
-            cv_rect(sx, y, 1, 1, c);
-        hz_text(b ? fhi : flo, t);
+        cv_rect(xs[b], 13, 1, 27, c);
+        hz_text(b == 2u ? fhi : flo, t);
         w = text_w(&FONT_T, t);
-        x = sx - w / 2;
+        x = xs[b] - w / 2;
         x = x < 1 ? 1 : x + w > 239 ? 239 - w : x;
         cv_text(x, 40, &FONT_T, t, c);
     }
@@ -995,7 +943,7 @@ static void draw_mbcomp(uint32_t now)
     /* ---- below: each band */
     cv_begin(240, 52, C_BLACK);
     for (b = 0; b < MB_BANDS; b++) {
-        int32_t x0 = (int32_t)b * 80, bx = x0 + 3, by = 14, i, cy = 0;
+        int32_t x0 = (int32_t)b * 80, by = 14;
         int dim = !sl->on || (solo && solo != b + 1u);
         uint16_t col = dim ? C_GRAY : MB_COL[b];
         float in_db = lvl[b] > 0.0039f ? 6.0206f * brk_log2f(lvl[b]) : -48.0f;   /* (-48 dB and under: the floor) */
@@ -1006,60 +954,35 @@ static void draw_mbcomp(uint32_t now)
             signed_tenths(-grdb[b], "DB", t);
             cv_text(x0 + 76 - text_w(&FONT_T, t), 1, &FONT_T, t, C_WHITE);
         }
-        /* its curve: in -48 .. 0 dB across 34 px, out the same up */
-        cv_rect(bx, by, 34, 34, C_BLOCK);
-        for (i = 0; i < 34; i += 2)      /* in = out */
-            cv_rect(bx + i, by + 33 - i, 1, 1, C_LINE);
-        if (e[b].ratio > 1.001f) {       /* the threshold */
-            int32_t tx = bx + (int32_t)((e[b].thr + 48.0f) * (33.0f / 48.0f) + 0.5f);
-            for (i = 0; i < 34; i += 3)
-                cv_rect(tx, by + i, 1, 1, C_DIM);
-        }
-        for (i = 0; i < 34; i++) {
-            float idb = -48.0f + (float)i * (48.0f / 33.0f), odb = idb - brk_mb_reduce(idb - e[b].thr, e[b].slope, e[b].knee);
-            int32_t y = by + 33 - (int32_t)((odb + 48.0f) * (33.0f / 48.0f) + 0.5f);
-            y = y < by ? by : y > by + 33 ? by + 33 : y;
-            if (i)
-                cv_line(bx + i - 1, cy, bx + i, y, col);
-            cy = y;
-        }
-        if (lvl[b] > 0.0039f && sl->on) {   /* its level, riding the curve */
-            float odb = in_db - brk_mb_reduce(in_db - e[b].thr, e[b].slope, e[b].knee);
-            int32_t dx = bx + (int32_t)((in_db + 48.0f) * (33.0f / 48.0f) + 0.5f);
-            int32_t dy = by + 33 - (int32_t)((odb + 48.0f) * (33.0f / 48.0f) + 0.5f);
-            dx = dx > bx + 33 ? bx + 33 : dx;
-            dy = dy < by ? by : dy;
-            cv_rect(dx - 1, dy - 1, 3, 3, C_WHITE);
-        }
         {                                /* its level in (up from the floor), the threshold marked */
             int32_t h = (int32_t)((in_db + 48.0f) * (34.0f / 48.0f) + 0.5f), ty;
-            cv_rect(x0 + 40, by, 4, 34, C_BLOCK);
+            cv_rect(x0 + 5, by, 12, 34, C_BLOCK);
             if (h > 0)
-                cv_rect(x0 + 40, by + 34 - h, 4, h, dim ? C_DIM : MB_DIM[b]);
+                cv_rect(x0 + 5, by + 34 - h, 12, h, dim ? C_DIM : MB_DIM[b]);
             ty = by + 33 - (int32_t)((e[b].thr + 48.0f) * (33.0f / 48.0f) + 0.5f);
             if (e[b].ratio > 1.001f)
-                cv_rect(x0 + 39, ty, 6, 1, C_WHITE);
+                cv_rect(x0 + 3, ty, 16, 1, C_WHITE);
         }
         {                                /* its reduction (down from the top, 0 .. 24 dB), the peak held */
             int32_t h = (int32_t)(brk_clampf(grdb[b], 0.0f, 24.0f) * (34.0f / 24.0f) + 0.5f);
             int32_t hh = (int32_t)(brk_clampf(ui.mb_hold[b], 0.0f, 24.0f) * (34.0f / 24.0f) + 0.5f);
-            cv_rect(x0 + 46, by, 5, 34, C_BLOCK);
+            cv_rect(x0 + 20, by, 12, 34, C_BLOCK);
             if (h > 0)
-                cv_rect(x0 + 46, by, 5, h, C_HI);
+                cv_rect(x0 + 20, by, 12, h, C_HI);
             if (hh > 1)
-                cv_rect(x0 + 46, by + hh - 1, 5, 1, C_WHITE);
+                cv_rect(x0 + 20, by + hh - 1, 12, 1, C_WHITE);
         }
         ratio_text(e[b].ratio, t);       /* its ratio, threshold and gain as they act */
-        cv_text(x0 + 54, by - 1, &FONT_T, t, e[b].ratio > 1.001f ? col : C_DIM);
+        cv_text(x0 + 38, by - 1, &FONT_T, t, e[b].ratio > 1.001f ? col : C_DIM);
         if (e[b].ratio > 1.001f) {
             int_text((int32_t)(e[b].thr - 0.5f), t);
-            cv_text(x0 + 54, by + 11, &FONT_T, t, C_GRAY);
+            cv_text(x0 + 38, by + 11, &FONT_T, t, C_GRAY);
         }
         {
             float gdb = brk_mb_db24(m->gain[b]);
             if (gdb > 0.05f || gdb < -0.05f) {
                 signed_tenths(gdb, "", t);
-                cv_text(x0 + 54, by + 23, &FONT_T, t, C_GRAY);
+                cv_text(x0 + 38, by + 23, &FONT_T, t, C_GRAY);
             }
         }
     }

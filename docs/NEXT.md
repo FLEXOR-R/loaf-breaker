@@ -39,3 +39,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   for B. HOME's tabs now PERFORM GEN SPLIT SPL+ CHAOS CHS+ SHRED BRK SEQ.
 - DETEST 175 leaves the built-in breaks for room (five now: AMEN10 135, UPDOWN 165, AMEN19 172, FOCUZ 175, AMEN14 175);
   it stays in the site's Breaks library, to put on your FM-1 as one of your own breaks.
+- EFFECTS: an MB COMP's page simpler (for room in the firmware): the three bands across the spectrum at their splits,
+  each dipping as it is pressed, then each band's level, reduction, ratio, threshold and gain; the spectrum's curve and
+  each band's in / out curve are gone.
