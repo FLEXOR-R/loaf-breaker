@@ -1437,10 +1437,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
             else
                 cv_rect(x + 10, y + 7, 8, 1, C_LINE);
             if (c == chn_c && r == chn_r) {
-                cv_rect(x - 1, y - 1, 30, 1, C_WHITE);
-                cv_rect(x - 1, y + 14, 30, 1, C_WHITE);
-                cv_rect(x - 1, y - 1, 1, 16, C_WHITE);
-                cv_rect(x + 28, y - 1, 1, 16, C_WHITE);
+                cv_frame(x - 1, y - 1, 30, 16, C_WHITE);
             }
             if (v) {
                 uint32_t n;
@@ -2194,19 +2191,13 @@ static void track_picture(int32_t top)
         if (i > n)
             cv_rect(x + 10, y + 13, 8, 1, C_LINE);   /* (past the END: nothing) */
         else if (i < n && t->it[i] == TI_GAP) {   /* (a gap: its outline, a +) */
-            cv_rect(x, y, 28, 1, C_LINE);
-            cv_rect(x, y + TK_CH - 4, 28, 1, C_LINE);
-            cv_rect(x, y, 1, TK_CH - 3, C_LINE);
-            cv_rect(x + 27, y, 1, TK_CH - 3, C_LINE);
+            cv_frame(x, y, 28, TK_CH - 3, C_LINE);
             cv_rect(x + 10, y + 12, 9, 1, C_GRAY);
             cv_rect(x + 14, y + 8, 1, 9, C_GRAY);
         } else
             cv_rect(x, y, 28, TK_CH - 3, bg);
         if (mark) {                      /* (the item edited: a white frame) */
-            cv_rect(x - 1, y - 1, 30, 1, C_WHITE);
-            cv_rect(x - 1, y + TK_CH - 3, 30, 1, C_WHITE);
-            cv_rect(x - 1, y - 1, 1, TK_CH - 1, C_WHITE);
-            cv_rect(x + 28, y - 1, 1, TK_CH - 1, C_WHITE);
+            cv_frame(x - 1, y - 1, 30, TK_CH - 1, C_WHITE);
         }
         if (i == TRK_FROM && i < n && !ui.tpage) {   /* (LOAF BREAKER: the first item PLAY plays: a flag at its corner) */
             uint16_t fc = now ? C_BLACK : C_WHITE;

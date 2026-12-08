@@ -981,7 +981,7 @@ static void on_step(const brk_break_t *b)
     if (roll_arm)                        /* (no hit of its own on this step: the roll from what sounds) */
         roll_catch(b);
 }
-static void on_step_in(const brk_break_t *b)
+BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's work, once a 16th: built for size) */
 {
     uint32_t n = loop_steps(b), hl = n / 2u;
     const brk_step_t *p;
@@ -1860,7 +1860,7 @@ static const brk_break_t *swap_now(void)
  * voice whose place falls outside the new break stops (it was ending) */
 BRK_COLD void brk_swap_at_loop(const brk_break_t *b) { p_swap_loop = b; }
 int brk_swap_waiting(void) { return p_swap_loop != 0; }
-static const brk_break_t *swap_keep(void)
+BRK_COLD static const brk_break_t *swap_keep(void)
 {
     const brk_break_t *o = brk_now, *b = p_swap_loop;
     float d = o && o->pcm && b->pcm ? (float)(o->pcm - b->pcm) : 0.0f, len = (float)b->len;
