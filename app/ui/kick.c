@@ -2016,8 +2016,7 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
 
 /* (9 Dec 2026) WT (and D+): left, the curve the kick goes through at DISTO's drive (in across, out up; the clean line
  * dim, the attack's curve grey where SCAN moves it, the curve white; DISTO OFF: grey); right, the table's nine curves
- * three by three, the one heard framed amber where POSITION is (the next dim while between), the table's name over the
- * curve's */
+ * one behind the other, the one heard amber, the table's name over them */
 static void wv_curve(int32_t x0, int32_t y0, int32_t w, int32_t h, uint32_t tb, float pos, float g, int col)
 {
     int32_t i, py = 0;
@@ -2057,22 +2056,35 @@ static void wv_picture(void)
     wv_curve(8, 20, 100, 100, tb, pos, g, on ? C_WHITE : C_GRAY);
     if (!on)
         cv_text(12, 110, &FONT_XS, "DISTO OFF", C_GRAY);
-    for (j = 0; j < (int32_t)KICK_WT_CURVES; j++) {   /* the table: 3 x 3, 30 x 22 each */
-        int32_t x0 = 122 + (j % 3) * 38, y0 = 33 + (j / 3) * 24;
-        int cur = j == (int32_t)(p / 10u), nx = j == (int32_t)(p / 10u) + 1 && p % 10u;
-        int col = cur ? C_AMB : nx ? C_DIM : C_LINE;
-        cv_rect(x0, y0, 34, 1, col);
-        cv_rect(x0, y0 + 21, 34, 1, col);
-        cv_rect(x0, y0, 1, 22, col);
-        cv_rect(x0 + 33, y0, 1, 22, col);
-        wv_curve(x0 + 1, y0 + 1, 32, 20, tb, (float)j, 2.0f, cur ? C_WHITE : C_GRAY);
+    {                                    /* the table: its nine curves one behind the other, the first in front (9 Dec
+                                          * 2026, FLEXOR: "j'aimais bien ce visuel"); each hides what is behind it under
+                                          * its line; the one heard amber at POSITION's place, between two curves while
+                                          * between them (both red), SCAN's start grey */
+        int32_t fl = (int32_t)(p / 10u), fr = (int32_t)(p % 10u), ps = sc ? clamp((int32_t)p + sc, 0, KICK_WV_POS) : -1;
+        for (j = (int32_t)KICK_WT_CURVES - 1; j >= -1; j--) {
+            int32_t d = j >= 0 ? j * 10 : (int32_t)p;   /* (j -1: the heard one when between curves, last) */
+            int32_t x0, y0, py = 0, c;
+            float at = (float)d * 0.1f;
+            int col;
+            if (j < 0 && !fr)
+                break;
+            x0 = 122 + d * 2 / 5;
+            y0 = 62 - d / 2;
+            col = j < 0 || (j == fl && !fr) ? C_AMB : (j == fl || j == fl + 1) && fr ? C_HI : C_GRAY;
+            if (j >= 0 && ps >= 0 && ps / 10 == j && ps % 10 == 0 && col == C_GRAY)
+                col = C_WHITE;
+            for (c = 0; c <= 80; c++) {
+                float u = ((float)c * (2.0f / 80.0f) - 1.0f) * 2.0f, z = brk_clampf(kick_wt_at(tb, at, u), -1.0f, 1.0f);
+                int32_t y = y0 + 20 - (int32_t)(z * 19.0f);
+                if (j >= 0)              /* (the heard one between two: its line alone, over them) */
+                    cv_rect(x0 + c, y + 1, 1, y0 + 41 - y, C_BLACK);
+                if (c)
+                    cv_line(x0 + c - 1, py, x0 + c, y, col);
+                py = y;
+            }
+        }
     }
     cv_text(122, 20, &FONT_XS, WT_TNAME[tb], C_GRAY);
-    if (sc) {                            /* (SCAN's start, over the grid: the attack's curve) */
-        uint32_t ps = (uint32_t)clamp((int32_t)p + sc, 0, KICK_WV_POS) / 10u;
-        int32_t x0 = 122 + (int32_t)(ps % 3u) * 38, y0 = 33 + (int32_t)(ps / 3u) * 24;
-        cv_rect(x0 + 2, y0 + 2, 3, 3, C_GRAY);
-    }
     tx[0] = 0;
     wv_pos_text(tb, (int32_t)p, tx);
     cv_text(234 - text_w(&FONT_B, tx), 108, &FONT_B, tx, on ? C_AMB : C_GRAY);
