@@ -4771,11 +4771,11 @@ static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
     }
     return k;
 }
-typedef struct { uint8_t page, mpage, tpage, gpage, opage, bk, fxf, fxp, fxm, trk, novice; } edx_ctx_t;
+typedef struct { uint8_t page, mpage, tpage, gpage, opage, bk, fxf, fxp, fxm, trk, novice, chpg, sppg, spgrid; } edx_ctx_t;
 static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
 {
     edx_ctx_t c = {ui.page, ui.mpage, ui.tpage, ui.gpage, ui.opage, ui.bk_sel, ui.fx_focus, ui.fx_page, ui.fx_main,
-                   ui.trk_cur, set.novice};
+                   ui.trk_cur, set.novice, ui.chpg, ui.sppg, ui.spgrid};
     uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i;
     int32_t d = len >= 6u ? (int8_t)u[5] : 0;
     int ok = 1;
@@ -4799,7 +4799,15 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
             ui.fx_page = (uint8_t)(b < np ? b : 0u);
         } else
             ok = 0;
-    } else if (pg != PG_HOME && pg != PG_GEN && pg != PG_HSET && pg != PG_SPLIT && pg != PG_CHAOS)
+    } else if (pg == PG_CHAOS) {
+        if (a)                           /* (9 Dec 2026, the Studio X: 1 + the part, CHAOS CHAOS+ SHRED; 0 the one shown) */
+            ui.chpg = (uint8_t)((a - 1u) % 3u);
+    } else if (pg == PG_SPLIT) {
+        if (a) {                         /* (1 + SPLIT / SPLIT+; 0 the one shown) */
+            ui.sppg = (uint8_t)((a - 1u) & 1u);
+            ui.spgrid = 0u;
+        }
+    } else if (pg != PG_HOME && pg != PG_GEN && pg != PG_HSET)
         ok = 0;                          /* (the kick, the drums, SEQ: their own commands) */
     if (ok && d) {
         if (pg == PG_FX && u[4] == 4u) {
@@ -4818,7 +4826,8 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     o[k++] = 2u;
     o[k++] = (uint8_t)pg;
     o[k++] = ui.page == PG_MIX ? ui.mpage : ui.page == PG_TRACK ? ui.tpage : ui.page == PG_GLOBAL ? ui.gpage :
-             ui.page == PG_OVL ? ui.opage : ui.page == PG_FX ? ui.fx_focus : 0u;
+             ui.page == PG_OVL ? ui.opage : ui.page == PG_FX ? ui.fx_focus : ui.page == PG_CHAOS ? 1u + ui.chpg :
+             ui.page == PG_SPLIT ? 1u + ui.sppg : 0u;
     o[k++] = ui.page == PG_TRACK ? ui.trk_cur : ui.page == PG_OVL ? ui.bk_sel : ui.page == PG_FX ? ui.fx_page : 0u;
     for (i = 0; i < 4u; i++, k += 29u) {
         char t[24];
@@ -4851,6 +4860,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     }
     ui.page = c.page; ui.mpage = c.mpage; ui.tpage = c.tpage; ui.gpage = c.gpage; ui.opage = c.opage; ui.bk_sel = c.bk;
     ui.fx_focus = c.fxf; ui.fx_page = c.fxp; ui.fx_main = c.fxm; ui.trk_cur = c.trk; set.novice = c.novice;
+    ui.chpg = c.chpg; ui.sppg = c.sppg; ui.spgrid = c.spgrid;
     if (ed_turned)
         ui.redraw |= RG_ALL;
     *n = k;
@@ -5073,9 +5083,42 @@ static uint32_t edx_model(uint8_t *o)
     o[k++] = (uint8_t)playing_now();
     return k;
 }
+/* (9 Dec 2026, the Studio X; the VST's lb_clip, FLEXOR: "quand il y a un bouton copier coller il faut un bouton copier et
+ * un bouton coller") SEL + ARP's copy / paste (kick_clip, perc_clip, drop_clip) as two: 1 copies, 2 pastes only what was
+ * copied onto another place. what 0 the kick, 1..3 SN HH CP, 4 SONG's drop */
+static int ed_clip(uint32_t op, uint32_t what)
+{
+    if (what == 0u) {
+        const int cur = (int)(set.kslot % KICK_MEMS);
+        if (op == 1u) { clip_kick = -1; kick_clip(); return 1; }
+        if (clip_kick >= 0 && clip_kick != cur) { kick_clip(); return 1; }
+        app_say("PASTE", clip_kick < 0 ? "COPY A KICK FIRST" : "PICK ANOTHER KICK");
+        return 0;
+    }
+    if (what <= 3u) {
+        const uint8_t was = ui.pvoice;
+        const uint32_t v = what - 1u, sl = *perc_slot(v) % PERC_MEMS;
+        int r = 0;
+        ui.pvoice = (uint8_t)v;
+        if (op == 1u) { clip_pv = -1; perc_clip(); r = 1; }
+        else if (clip_pv == (int8_t)v && (uint32_t)clip_ps != sl) { perc_clip(); r = 1; }
+        else app_say("PASTE", clip_pv != (int8_t)v ? "COPY THIS DRUM FIRST" : "PICK ANOTHER MEMORY");
+        ui.pvoice = was;
+        return r;
+    }
+    {
+        const int cur = (int)drop_sel();
+        if (op == 1u) { clip_drop = -1; drop_clip(); return 1; }
+        if (clip_drop >= 0 && clip_drop != cur) { drop_clip(); return 1; }
+        app_say("PASTE", clip_drop < 0 ? "COPY A DROP FIRST" : "PICK ANOTHER DROP");
+    }
+    return 0;
+}
 static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t c)
 {
     uint8_t pg = ui.page, tp = ui.tpage, ch = ui.chpg, pl = ui.plane;
+    if (kind == 9u)                      /* (9 Dec 2026: COPY 1 / PASTE 2 of a: 0 the kick, 1..3 a drum, 4 the drop) */
+        return (op == 1u || op == 2u) && a <= 4u ? ed_clip(op, a) : 0;
     if (kind == 8u) {                    /* BRK SEQ: 1 a step (lane a, step b), 2 PRESETS c, 3 the FX row's effect a,
                                           * 4 row a's knob b turned c, 5 on / off, 6 the bar c (SELECT's), 7 the row a */
         if (op == 1u)
