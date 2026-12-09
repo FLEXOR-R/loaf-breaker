@@ -328,6 +328,7 @@ static void reset_do(uint32_t w)
         memset(kx2_at(set.kslot), 0, sizeof(kick_x2_t));   /* (0.9.45: its TOK and TAIL GATE off) */
         memset(kpx_at(set.kslot), 0, sizeof(kick_px_t));   /* (0.9.82: its PRE EQ and SUB SPLIT off) */
         memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));   /* (2 Dec 2026: its WRECK off) */
+        memset(kwv_at(set.kslot), 0, sizeof(kick_wv_t));   /* (9 Dec 2026: its WAVE off) */
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }

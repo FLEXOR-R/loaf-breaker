@@ -1270,8 +1270,14 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
         brk_keyset(k, &set.keys[k]);
     }
 }
+static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
+    {                                    /* (9 Dec 2026: their WAVE off too) */
+        uint32_t k;
+        for (k = 0; k < KICK_MEMS; k++)
+            memset(kwv_at(k), 0, sizeof(kick_wv_t));
+    }
     memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */
     memset(set2.kps, 0, sizeof set2.kps);   /* (and their POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
     memset(&kx2.m, 0, sizeof kx2.m);
@@ -1459,6 +1465,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             p.de[0] = 0u;
         kick_set_wr(&w);
         kick_set_ps(&p);
+        kick_set_wv(kwv_at(set.kslot));   /* (9 Dec 2026: its WAVE) */
     }
     if (!klab.cur.src)
         kick_set_stack(0, 0, 0);
@@ -2287,9 +2294,12 @@ typedef struct {
     uint8_t spd[WK_NB];                  /* its DISPO (bits 0-3, SPD_*), bit 4 B at its own pitch */
     uint8_t spl[WK_NB];                  /* B's LEVEL: 1 + %, 0 100 % */
     uint8_t spc;                         /* SPLIT+ K4 CHANGE: 0 CUT, 1 BY SPLIT (one loop old + new, then the new) */
+    kick_wv_t kwv[KICK_MEMS];            /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion") each kick memory's WAVE
+                                          * (kick.h kick_wv_t); an older object: off */
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
+#define KFXM_WV offsetof(kfxm_t, kwv)
 _Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 static float *kfx_f(uint32_t j, uint32_t i)   /* the kick FX slot j's setting i (KFX_NF of them) */
@@ -2343,6 +2353,7 @@ static void kfx_get(uint32_t n)          /* kick n's FX section, the one playing
     for (i = 0; i < 8u; i++)
         set.keq[i] = (float)kfxm.k[n].eq[i] * (1.0f / 65535.0f);
 }
+static kick_wv_t *kwv_at(uint32_t k) { return &kfxm.kwv[k % KICK_MEMS]; }
 static void kfx_all(void)                /* every kick with the FX section playing (an older save, a reset) */
 {
     uint32_t k;
@@ -3938,8 +3949,10 @@ void app_init(void)
                 kfx_all();               /* (0.9.26: each kick's FX section; before, the one they shared) */
             if (kn2 < (int)KFXM_SPL)    /* (8 Dec 2026: an object from before BRK CHAIN: no chain) */
                 memset(kfxm.bchn, 0, sizeof kfxm.bchn);
-            if (kn2 < (int)sizeof kfxm)  /* (before the split's DISPO: HALF, B as it was) */
-                memset(kfxm.spg, 0, sizeof kfxm - KFXM_SPL);
+            if (kn2 < (int)KFXM_WV)      /* (before the split's DISPO: HALF, B as it was) */
+                memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);
+            if (kn2 < (int)sizeof kfxm)  /* (9 Dec 2026: before WAVE: off) */
+                memset(kfxm.kwv, 0, sizeof kfxm.kwv);
         }
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */

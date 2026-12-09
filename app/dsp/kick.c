@@ -5,6 +5,7 @@
 #include "kick.h"
 #include "brk.h"
 #include "brk_math.h"
+#include "kick_wt.h"
 
 const char *const KICK_LAYER_NAME[KICK_LAYERS] = {"SUB", "PUNCH", "GRIT", "CLICK"};
 const char *const KICK_FX_NAME[KICK_FX] = {"OFF", "DRIVE", "CRUNCH", "FILTER", "RING MOD"};
@@ -46,6 +47,7 @@ typedef struct {
     float pq[3][2], xl[4][2], xe;        /* (0.9.82) the PRE EQ's bells, the SUB SPLIT's two low-passes and two
                                           * high-passes, its fall */
     float xw;                            /* (0.9.92) the SUB SPLIT's weight now (-1: taken at the first sample) */
+    float vdc;                           /* (9 Dec 2026) WAVE's offset followed */
     float wph, whold, wlp, wlp2, wff, wprev, wenv, wrph, wdc;   /* (2 Dec 2026) WRECK's state: DECIMATE's clock and held
                                           * sample, its filters, SUB OCT's flip-flop and the kick's level, RING's phase,
                                           * an offset followed */
@@ -95,6 +97,8 @@ typedef struct {
                                           * starts, its fade in (0 at once) */
     float g_fade_k;
     uint8_t pq_n;                        /* (0.9.82) the PRE EQ: its bells on (0: none) */
+    uint8_t pq_on;                       /* (9 Dec 2026) a bit a band: those not at 0 dB (the others no work, their
+                                          * state held at 0: they added 0, the kick the same bit for bit) */
     uint8_t xo;                          /* the SUB SPLIT on */
     float pq_a1[3], pq_a2[3], pq_a3[3], pq_m1[3];   /* each bell's coefficients (Simper's SVF) */
     float xa1, xa2, xa3, xg, xn, xdec;   /* the split's low-pass (LR4: two Butterworths), the lows' drive and their
@@ -102,6 +106,7 @@ typedef struct {
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
     uint8_t wtype;                       /* (2 Dec 2026) WRECK: KICK_WR_* (0 off) */
     float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
+    float vmix, vpos, vscan, vg;         /* (9 Dec 2026) WAVE: its mix (0 off), position (0..7), scan, drive */
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
@@ -119,6 +124,28 @@ static uint8_t xo_last;                  /* (0.9.92) the SUB SPLIT's last X FREQ
 BRK_COLD void kick_set_px(const kick_px_t *x) { *(kick_px_t *)&p_px = *x; }
 static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
 BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
+static volatile kick_wv_t p_wv;          /* (9 Dec 2026) kick_set_wv */
+BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
+/* (9 Dec 2026) WAVE: the table at a position (0..7) for an input (-8..8): two curves read between their points, then
+ * between the two */
+BRK_INL float wt_at(float pos, float u)
+{
+    float x, xf, ff, ya, yb;
+    int32_t fi, xi;
+    const int16_t *a;
+    pos = brk_clampf(pos, 0.0f, 7.0f);
+    fi = (int32_t)pos;
+    fi = fi > 6 ? 6 : fi;
+    ff = pos - (float)fi;
+    x = (brk_clampf(u, -7.999f, 7.999f) + 8.0f) * 16.0f;
+    xi = (int32_t)x;
+    xf = x - (float)xi;
+    a = &KICK_WT[fi][xi];
+    ya = (float)a[0] + (float)(a[1] - a[0]) * xf;
+    yb = (float)a[KICK_WT_N] + (float)(a[KICK_WT_N + 1] - a[KICK_WT_N]) * xf;
+    return (ya + (yb - ya) * ff) * (1.0f / KICK_WT_ONE);
+}
+BRK_COLD float kick_wt_at(float pos, float u) { return wt_at(pos, u); }
 static volatile float p_glide, p_rbl, p_rbs, p_rbk, p_spb = 15562.0f;   /* (TEST) kick_set_bass, kick_set_beat */
 void kick_set_bass(float glide_ms, float rb_level, float rb_start, float rb_curve)
 {
@@ -445,6 +472,13 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->g_fade_k = fn > 0.0f ? 1.0f / fn : 0.0f;
         }
     }
+    {                                    /* (9 Dec 2026) WAVE: the kick playing's (kick_set_wv) */
+        kick_wv_t w = *(const kick_wv_t *)&p_wv;
+        c->vmix = (float)(w.mix > 100u ? 100u : w.mix) * 0.01f;
+        c->vpos = (float)(w.pos > KICK_WV_POS ? KICK_WV_POS : w.pos) * 0.1f;
+        c->vscan = (float)(w.scan < -70 ? -70 : w.scan > 70 ? 70 : w.scan) * 0.1f;
+        c->vg = brk_exp2f_c((float)(w.drv > 100u ? 100u : w.drv) * 0.03f);
+    }
     {                                    /* (2 Dec 2026) WRECK: the kick playing's (kick_set_wr) */
         kick_wr_t w = *(const kick_wr_t *)&p_wr;
         float a = (float)(w.amt > 100u ? 100u : w.amt) * 0.01f, t = (float)(w.tone > 100u ? 100u : w.tone) * 0.01f;
@@ -541,11 +575,14 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         for (b = 0; b < 3u; b++) {       /* (0.9.92, FLEXOR: "plus doux": each band its own bell, even at 0 dB (none
                                           * then, bit for bit): a band coming in or going no longer moves the others' */
             n |= x.eq_g[b] != 0;
+            if (x.eq_g[b] != 0)
+                n |= 2u << b;            /* (9 Dec 2026: pq_on's bit) */
             bell_make(b, x.eq_g[b], x.eq_f[b], b == 1u ? x.eq_q : x.eq_qe[b >> 1], c->pq_a1, c->pq_a2, c->pq_a3, c->pq_m1);
             /* (0.9.87: LOW's and HIGH's Q too, 0.8 at 0; its own variable since 0.9.91: 0.9.87-0.9.90 wrote it over the
              * frequency, FREQ did nothing) */
         }
         c->pq_n = (uint8_t)(n ? 3u : 0u);
+        c->pq_on = (uint8_t)(n >> 1);
         c->xw = x.xo ? 1.0f : 0.0f;      /* (0.9.92, FLEXOR: "du sub split à 40 % jusqu'à off, que ce soit pas
                                           * brutal": where each voice's weight goes, kv_tick; X FREQ OFF (or XSB) while a
                                           * voice still holds some, the split on at its last X FREQ, its lows going back
@@ -600,6 +637,7 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
     v->wph = v->whold = v->wlp = v->wlp2 = v->wprev = v->wenv = v->wrph = v->wdc = 0.0f;   /* (2 Dec 2026: WRECK) */
+    v->vdc = 0.0f;                       /* (9 Dec 2026: WAVE) */
     v->wff = 1.0f;
     v->dm = -1.0f;                       /* (2 Dec 2026: DRIVE ENV from the hit; HARMONICS) */
     v->hen = v->hdc = 0.0f;
@@ -756,8 +794,15 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         v->tok_env *= c->tok_edec;
     }
     for (i = 0; i < c->pq_n; i++) {      /* (0.9.82) the PRE EQ: its bells, before the drive and the DISTOs */
-        float *q = v->pq[i], v3 = y - q[1], v1 = c->pq_a1[i] * q[0] + c->pq_a2[i] * v3,
-              v2 = q[1] + c->pq_a2[i] * q[0] + c->pq_a3[i] * v3;
+        float *q = v->pq[i], v1, v2, v3;
+        if (!(c->pq_on & (1u << i))) {   /* (9 Dec 2026: a band at 0 dB adds nothing: no work, its state at 0 as at a
+                                          * hit; the kick the same bit for bit) */
+            q[0] = q[1] = 0.0f;
+            continue;
+        }
+        v3 = y - q[1];
+        v1 = c->pq_a1[i] * q[0] + c->pq_a2[i] * v3;
+        v2 = q[1] + c->pq_a2[i] * q[0] + c->pq_a3[i] * v3;
         q[0] = 2.0f * v1 - q[0];
         q[1] = 2.0f * v2 - q[1];
         y += c->pq_m1[i] * v1;
@@ -885,6 +930,12 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         m = v->t2env * 2.5f;
         z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->t2mix;
+    }
+    if (c->vmix > 0.0f) {                /* (9 Dec 2026, FLEXOR) WAVE: the kick through the table, its position moved by
+                                          * SCAN on the hit and back with the drop; its offset taken off */
+        float z = wt_at(c->vpos + c->vscan * v->pe, out * c->vg);
+        v->vdc += (z - v->vdc) * 0.002f;
+        out += (z - v->vdc - out) * c->vmix;
     }
     if (c->wtype) {                      /* (2 Dec 2026, FLEXOR) WRECK: after the DISTOs, its amount its own; the SUB
                                           * SPLIT's lows still come back clean under it */

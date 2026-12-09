@@ -2704,6 +2704,46 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
+    {                                    /* (9 Dec 2026, FLEXOR) WAVE, the distortion wavetable: MIX 0 the kick bit for
+                                          * bit; each of the eight curves another kick, bounded; SCAN another again */
+        kick_wv_t w;
+        uint32_t same = 1u, c;
+        float h0 = 0.0f, prev[BRK_SR / 5];
+        memset(&w, 0, sizeof w);
+        w.pos = 30u;
+        w.drv = 40u;
+        kick_set_wv(&w);
+        kick_run(&k, BRK_SR / 2, 0u);
+        for (i = 0; i < BRK_SR / 2; i++)
+            same &= kick_buf[i] == ref[i];
+        CHECK(same, "WAVE at MIX 0: the kick bit for bit");
+        for (i = 0; i < BRK_SR / 5; i++)
+            h0 += ref[i] * ref[i];
+        w.mix = 100u;
+        for (c = 0; c < KICK_WV_CURVES; c++) {
+            float h1 = 0.0f, pk;
+            w.pos = (uint8_t)(c * 10u);
+            kick_set_wv(&w);
+            pk = kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
+            CHECK(h1 > h0 * 0.005f && pk < 1.6f, "WAVE curve %u: another kick (%.2f changed of %.1f), bounded (peak %.2f)",
+                  (unsigned)c, h1, h0, pk);
+        }
+        for (i = 0; i < BRK_SR / 5; i++)
+            prev[i] = kick_buf[i];
+        {
+            float h1 = 0.0f;
+            w.scan = -40;
+            kick_set_wv(&w);
+            kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - prev[i]) * (kick_buf[i] - prev[i]);
+            CHECK(h1 > h0 * 0.002f, "WAVE SCAN: the attack on another curve (%.2f changed)", h1);
+        }
+        memset(&w, 0, sizeof w);
+        kick_set_wv(&w);
+    }
     {                                    /* (2 Dec 2026, FLEXOR) MB DRIVE, HARMONICS, DRIVE ENV: at 0 (SPLIT, MODE, TIME
                                           * set) the kick bit for bit; each another kick, bounded; DRIVE ENV's ATTACK and
                                           * TAIL two kicks */

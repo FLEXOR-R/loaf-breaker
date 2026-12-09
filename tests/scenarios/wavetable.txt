@@ -1,0 +1,45 @@
+# LOAF BREAKER (9 Dec 2026, FLEXOR: "fais un firmware de test et montre moi a quoi ressemble la wavetable de
+# distortion"): KICK › DIST's WAVE, last of DIST: K4 MIX from OFF, K1 POSITION, K2 DRIVE, K3 SCAN; each kick its own;
+# SAVE, a restart: kept.
+#   app/build/host/loaf-breaker_host tests/scenarios/wavetable.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+turn SELECT 4 10
+wait 300
+expect ksect 4
+turn ALGO 8 10
+wait 300
+expect wvmix 0
+shot wave_off.png
+turn K4 50 10
+wait 300
+expect wvmix 100
+turn K1 13 10
+wait 300
+expect wvpos 13
+turn K2 20 10
+wait 300
+shot wavetable.png
+turn K3 25 10
+wait 300
+shot wave_scan.png
+turn K1 27 10
+wait 300
+expect wvpos 40
+shot wave_fold.png
+expect kslot 3
+turn PRESET 1 10
+wait 300
+expect kslot 4
+expect wvmix 0
+turn PRESET -1 10
+wait 300
+expect wvpos 40
+expect wvmix 100
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect wvpos 40
+expect wvmix 100

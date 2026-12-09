@@ -3,3 +3,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 
 - The site's Studio X (the VST-X layout, on the Studio's gear): CHAOS, CHAOS+, SHRED, SPLIT and SPLIT+ edited each on its own, and COPY / PASTE of a kick, a drum or a drop.
 - Less CPU for the kick (a layer at level 0 costs nothing, the SUB SPLIT at half the work, the same sound), and when the FM-1 is overloaded the main chain's FX are bypassed first: the kick's FX1 and FX2 only once none is left.
+- KICK › DIST › WT, a distortion wavetable: eight curves (SOFT, WARM, THICK, HARD, FOLD, SINE, STEPS, FOLD 3) to sweep through with K1 POSITION, K2 DRIVE, K3 SCAN (the attack on another curve than the tail), K4 MIX; each kick its own. And the PRE EQ's flat bands now cost nothing.
