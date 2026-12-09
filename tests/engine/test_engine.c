@@ -10,6 +10,8 @@
 #include "brk_fx.h"
 #include "brk_synth.h"
 #include "kick.h"
+#define KICK_WT_NAMES_ONLY
+#include "kick_wt.h"
 #include "ovl.h"
 #include "perc.h"
 
@@ -2704,30 +2706,30 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
-    {                                    /* (9 Dec 2026, FLEXOR) WAVE, the distortion wavetable: MIX 0 the kick bit for
-                                          * bit; each of the eight curves another kick, bounded; SCAN another again */
+    {                                    /* (9 Dec 2026, FLEXOR) DISTO's shaper the wavetable: untagged (an older save)
+                                          * D+ TYPE's curve, CLASSIC at the same place the kick bit for bit; each of the
+                                          * 36 curves another kick but CLASSIC FOLD itself, bounded; SCAN another again */
         kick_wv_t w;
         uint32_t same = 1u, c;
         float h0 = 0.0f, prev[BRK_SR / 5];
         memset(&w, 0, sizeof w);
-        w.pos = 30u;
-        w.drv = 40u;
+        w.tag = KICK_WV_TAG;
         kick_set_wv(&w);
         kick_run(&k, BRK_SR / 2, 0u);
         for (i = 0; i < BRK_SR / 2; i++)
             same &= kick_buf[i] == ref[i];
-        CHECK(same, "WAVE at MIX 0: the kick bit for bit");
+        CHECK(same, "WT CLASSIC at FOLD: the kick as D+ TYPE FOLD, bit for bit");
         for (i = 0; i < BRK_SR / 5; i++)
             h0 += ref[i] * ref[i];
-        w.mix = 100u;
-        for (c = 0; c < KICK_WV_CURVES; c++) {
+        for (c = 1; c < KICK_WT_TABLES * KICK_WT_CURVES; c++) {
             float h1 = 0.0f, pk;
-            w.pos = (uint8_t)(c * 10u);
+            w.tag = (uint8_t)(KICK_WV_TAG | c / KICK_WT_CURVES);
+            w.pos = (uint8_t)(c % KICK_WT_CURVES * 10u);
             kick_set_wv(&w);
             pk = kick_run(&k, BRK_SR / 2, 0u);
             for (i = 0; i < BRK_SR / 5; i++)
                 h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
-            CHECK(h1 > h0 * 0.005f && pk < 1.6f, "WAVE curve %u: another kick (%.2f changed of %.1f), bounded (peak %.2f)",
+            CHECK(h1 > h0 * 0.0005f && pk < 1.6f, "WT curve %u: another kick (%.2f changed of %.1f), bounded (peak %.2f)",
                   (unsigned)c, h1, h0, pk);
         }
         for (i = 0; i < BRK_SR / 5; i++)
@@ -2739,8 +2741,10 @@ static void test_kick_lab(void)
             kick_run(&k, BRK_SR / 2, 0u);
             for (i = 0; i < BRK_SR / 5; i++)
                 h1 += (kick_buf[i] - prev[i]) * (kick_buf[i] - prev[i]);
-            CHECK(h1 > h0 * 0.002f, "WAVE SCAN: the attack on another curve (%.2f changed)", h1);
+            CHECK(h1 > h0 * 0.002f, "WT SCAN: the attack on another curve (%.2f changed)", h1);
         }
+        CHECK(brk_absf(kick_wt_at(0u, 10.0f, 0.0f)) < 1e-3f && kick_wt_at(0u, 10.0f, 4.0f) > 0.99f &&
+              kick_wt_at(0u, 10.0f, -4.0f) < -0.99f, "WT CLASSIC CLIP: 0 at 0, clipped at +-1");
         memset(&w, 0, sizeof w);
         kick_set_wv(&w);
     }

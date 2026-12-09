@@ -1293,7 +1293,7 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_HRM: return !(x->xoff & KO_HRM) && (p->hm[0] || p->hm[1] || p->hm[2] || p->hm[3]);
         case BKF_SCR: return !(x->xoff & KO_SCR) && KICK_TERROR2(k);
         case BKF_SCK: return !(x->xoff & (KO_SCK | KO_DPL)) && KICK_T_SCREECH(k);
-        case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || KICK_T_TYPE(k) || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
+        case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || dt_pos() || dt_table() || kwv_at(set.kslot)->scan || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
         case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
         case BKF_MBD: return !(x->xoff & KO_MBD) && (p->mb[0] || p->mb[1] || p->mb[2]);
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];

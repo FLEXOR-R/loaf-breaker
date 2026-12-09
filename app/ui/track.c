@@ -745,8 +745,6 @@ static const char *const SK_KNOB[SK_N][4] = {{"AMOUNT", "ATTACK", "RELEASE", "DU
                                              {"FREQ", "", "", ""}, {"FREQ", "", "", ""}, {"FREQ", "", "", ""},
                                              {"FILTER", "", "", ""}, {"FREQ", "", "", ""}, {"GATE", "", "", ""},
                                              {"Q", "", "", ""}, {"Q", "", "", ""}, {"Q", "", "", ""}};
-static const char *const T_TYPE_NAME[KICK_T_TYPES] = {"FOLD", "CLIP", "CRUSH", "RECT", "TUBE", "HALF", "SINE",
-                                                      "WRAP", "FUZZ"};   /* (0.255: four more, FLEXOR) */
 /* what a SEL + knob can be given (KNOB, PRESETS), in that order: its code 1..15 is its place + 1 (0: the knob's own) */
 #define SK_CODES 31u                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
                                           * six and BRK FLT, 23-29: the fifth bit holds them, 31 at most) */
@@ -932,8 +930,8 @@ static void selk_value(uint32_t f, int i, char *t)
     }
     v = *sk_byte(f, i);
     sv = (int8_t)v;
-    if (f == 4u && i == 1)
-        text_cat(t, T_TYPE_NAME[v < KICK_T_TYPES ? v : 0u]);
+    if (f == 4u && i == 1)               /* (9 Dec 2026: the place in DISTO's wavetable, kick.c dt_pos) */
+        wv_pos_text(dt_table(), (int32_t)dt_pos(), t);
     else if (f == 4u && i == 2) {        /* SCREECH: its band */
         if (!v)
             text_cat(t, "OFF");
@@ -1009,7 +1007,7 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
     if (sk_signed(f, i))
         return ((float)(int8_t)v + 50.0f) * 0.01f;
     if (f == 4u && i == 1)
-        return (float)v / (float)(KICK_T_TYPES - 1u);
+        return (float)dt_pos() / (float)KICK_WV_POS;
     if ((f == 0u && i == 3))             /* (BREAK, PERC, BOTH: left to right) */
         return v == 1u ? 1.0f : v == 2u ? 0.5f : 0.0f;
     if (f == 2u && i == 1)
@@ -1114,9 +1112,12 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         uint8_t *b = sk_byte(f, i);
         if (sk_signed(f, i))
             *b = (uint8_t)(int8_t)clamp((int32_t)(int8_t)*b + d * 2, -50, 50);
-        else if (f == 4u && i == 1)
-            *b = (uint8_t)clamp((int32_t)*b + (d > 0 ? 1 : -1), 0, (int32_t)KICK_T_TYPES - 1);   /* (LOAF BREAKER: RECT,
-                                          * TUBE too; 0.255 HALF, SINE, WRAP, FUZZ) */
+        else if (f == 4u && i == 1) {    /* (9 Dec 2026: a curve of DISTO's wavetable a detent, its table kept; WT's
+                                          * POSITION goes between them) */
+            int32_t p = (int32_t)dt_pos();
+            p = d > 0 ? (p / 10 + 1) * 10 : (p + 9) / 10 * 10 - 10;
+            dt_set(dt_table(), (uint32_t)clamp(p, 0, (int32_t)KICK_WV_POS));
+        }
         else if (f == 0u && i == 3) {    /* (0.9.64, FLEXOR: BREAK, PERC, BOTH; stored 0, 2, 1: an older save's 1
                                           * stays BOTH) */
             static const uint8_t POS[3] = {0u, 2u, 1u};   /* (its place from its code, and back: the same) */

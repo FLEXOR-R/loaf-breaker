@@ -10,7 +10,7 @@ expect ksect 0
 turn SELECT 4 1
 wait 300
 expect ksect 4
-turn ALGO 3 1
+turn ALGO 4 1
 wait 300
 expect kpage 31   # (DIST's HARMONICS since 2 Dec 2026)
 turn ALGO -2 1

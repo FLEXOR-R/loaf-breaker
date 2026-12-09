@@ -9,7 +9,7 @@ wait 300
 turn SELECT 4 10
 wait 300
 expect ksect 4
-turn ALGO 6 10
+turn ALGO 7 10
 wait 300
 expect kpage 26
 expect wrtype 0

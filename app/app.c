@@ -16,6 +16,8 @@
 #include "brk_math.h"
 #include "brk_synth.h"
 #include "kick.h"
+#define KICK_WT_NAMES_ONLY                /* (its names and counts: the curves are the engine's) */
+#include "kick_wt.h"
 #include "ovl.h"
 #include "perc.h"
 #if defined(__has_include)
@@ -1465,7 +1467,12 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             p.de[0] = 0u;
         kick_set_wr(&w);
         kick_set_ps(&p);
-        kick_set_wv(kwv_at(set.kslot));   /* (9 Dec 2026: its WAVE) */
+        {                                /* (9 Dec 2026: DISTO's wavetable; the DPL key off: CLASSIC FOLD, as D+ off) */
+            kick_wv_t v = *kwv_at(set.kslot);
+            if (ko_off(KO_DPL, BKF_DPL))
+                memset(&v, 0, sizeof v);
+            kick_set_wv(&v);
+        }
     }
     if (!klab.cur.src)
         kick_set_stack(0, 0, 0);
@@ -2354,6 +2361,36 @@ static void kfx_get(uint32_t n)          /* kick n's FX section, the one playing
         set.keq[i] = (float)kfxm.k[n].eq[i] * (1.0f / 65535.0f);
 }
 static kick_wv_t *kwv_at(uint32_t k) { return &kfxm.kwv[k % KICK_MEMS]; }
+/* (9 Dec 2026, FLEXOR: "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer
+ * complètement cet endroit"; "plusieurs [tables] sélectionnables") D+ TYPE is DISTO's place in a wavetable: the kick
+ * playing's table (0 CLASSIC: D+'s nine types) and POSITION (0..KICK_WV_POS, ten a curve); an untagged kwv (an older
+ * save, a built-in PRESET) reads D+ TYPE n as CLASSIC's curve n. dt_set tags it and writes KICK_T_TYPE the nearest old
+ * type (an older firmware, the VST until it follows) */
+static uint32_t dt_table(void)
+{
+    const kick_wv_t *w = kwv_at(set.kslot);
+    return KICK_WV_ON(w) ? (uint32_t)(w->tag & 15u) : 0u;
+}
+static uint32_t dt_pos(void)
+{
+    const kick_wv_t *w = kwv_at(set.kslot);
+    uint32_t t = KICK_T_TYPE(&set.kick);
+    if (KICK_WV_ON(w))
+        return w->pos > KICK_WV_POS ? KICK_WV_POS : w->pos;
+    return t < KICK_T_TYPES ? t * 10u : 0u;
+}
+static void dt_set(uint32_t table, uint32_t pos)
+{
+    static const uint8_t LEG[KICK_WT_TABLES * KICK_WT_CURVES] = KICK_WT_LEGS;
+    kick_wv_t *w = kwv_at(set.kslot);
+    if (!KICK_WV_ON(w))
+        w->scan = 0;
+    table %= KICK_WT_TABLES;
+    pos = pos > KICK_WV_POS ? KICK_WV_POS : pos;
+    w->tag = (uint8_t)(KICK_WV_TAG | table);
+    w->pos = (uint8_t)pos;
+    KICK_T_TYPE(&set.kick) = LEG[table * KICK_WT_CURVES + (pos + 5u) / 10u];
+}
 static void kfx_all(void)                /* every kick with the FX section playing (an older save, a reset) */
 {
     uint32_t k;

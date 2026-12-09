@@ -240,7 +240,7 @@ static int kpx_page(void) { return ui.kpage >= KP_PREQ && ui.kpage <= KP_PREQ3; 
 #define KP_PART_WRK (KP_BASE + 28u)      /* (2 Dec 2026, FLEXOR: DIST's WRECK, last) */
 static int wr_page(void) { return ui.kpage == KP_WRECK; }
 #define KP_PART_WV (KP_BASE + 35u)       /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion") DIST's WAVE, last */
-static int wv_page(void) { return ui.kpage == KP_WAVE; }
+static int wv_page(void) { return ui.kpage == KP_WAVE; }   /* (D+, KP_TMORE, draws it too) */
 #define KP_PART_PS (KP_BASE + 29u)       /* (2 Dec 2026, FLEXOR: "let's go pour les 4"; "crée carrément un onglet EQ") EQ's EQ
                                           * LOW, MID, HIGH (the KICK EQ, a part a band as the PRE EQ's), DIST's MB DRIVE,
                                           * HARMONICS, DRIVE ENV (kpages KP_EQL ..) */
@@ -248,7 +248,7 @@ static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
 static int ke_fq(void);                  /* (5 Dec 2026, FLEXOR: BEGINNER's SCULPT and EQ, their curves) */
 static int wv_page(void);
-static int kfq_page(void) { return kpx_page() || po_page() || ke_fq() || wv_page(); }   /* (drawn in frequency; 9 Dec
+static int kfq_page(void) { return kpx_page() || po_page() || ke_fq() || wv_page() || (ui.page == PG_KICK && ui.kpage == KP_TMORE); }   /* (drawn in frequency; 9 Dec
                                           * 2026: WAVE, its curves, not the kick in time) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
@@ -364,7 +364,7 @@ static const uint8_t KSECT[KSECTS][11] = {{32u}, {7u, 8u, 3u, 4u, 30u, 33u},   /
                                           * the parts before where they were) */
                                          {0u, 1u, 2u, 5u, 6u, 18u, 19u, 9u, 10u}, {28u, 29u, 20u, 26u, 34u},   /* (TAIL: its GATE
                                           * last, 0.9.45) */
-                                        {15u, 16u, 17u, 44u, 37u, 45u, 39u, 43u, 46u}, {35u, 36u, 38u, 40u, 41u, 42u},
+                                        {15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u, 43u}, {35u, 36u, 38u, 40u, 41u, 42u},
                                         {13u}, {14u},   /* (2 Dec 2026, FLEXOR: DIST DISTO D+ SCREAM, HARMONICS, XSUB,
                                           * DRIVE ENV, WRECK, MB DRIVE; EQ: PRE L M H, then the KICK EQ's EQ L M H, a gap
                                           * between; EQ B and EQ S out of MORE) */   /* (DIRT: PRE EQ,
@@ -551,7 +551,7 @@ static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"}
                                                {"LOW DB", "LOW FREQ", "LOW Q", "LEVEL"}, {"MID DB", "MID FREQ", "MID Q", "LEVEL"},
                                                {"HIGH DB", "HIGH FREQ", "HIGH Q", "LEVEL"}, {"LOW", "MID", "HIGH", "SPLIT"},
                                                {"2ND", "3RD", "4TH", "5TH"}, {"MODE", "DEPTH", "TIME", "TARGET"},
-                                              {"POSITION", "DRIVE", "SCAN", "MIX"}};   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
+                                              {"POSITION", "DRIVE", "SCAN", "TABLE"}};   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
                                           * EQ LOW and MID each beside its frequency, PRE EQ + HIGH's and the MID's Q, 0.9.83,
                                           * FLEXOR;
                                           * SUB SPLIT) */   /* (KNOBS,
@@ -861,15 +861,18 @@ static void wr_turn(int i, int32_t d)
     changed_kick();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* (9 Dec 2026, FLEXOR: "une wavetable de distorsion ne serait pas utile ... changerait radicalement la façon dont je
- * peux faire des kicks") DIST's WAVE: K1 POSITION (the table's eight curves, ten detents from one to the next), K2 DRIVE,
- * K3 SCAN (the position on the hit, back as the drop goes: the attack on one curve, the tail on another), K4 MIX (OFF:
- * the stage out); each kick memory its own (kfxm.kwv, kick.h kick_wv_t) */
-static const char *const WV_NAME[KICK_WV_CURVES] = {"SOFT", "WARM", "THICK", "HARD", "FOLD", "SINE", "STEPS", "FOLD 3"};
-static void wv_pos_text(int32_t p, char *t)   /* "WARM", "WARM 40" (to THICK) */
+/* (9 Dec 2026, FLEXOR: "une wavetable de distorsion ... changerait radicalement la façon dont je peux faire des
+ * kicks"; "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer complètement cet
+ * endroit"; "plusieurs [tables] sélectionnables") WT, DISTO's shaper seen as its wavetable: K1 POSITION (the table's nine
+ * curves, ten detents from one to the next: D+ TYPE goes a curve a detent), K2 DRIVE (D+ DRIVE), K3 SCAN (the position on
+ * the hit, back as the pitch drop goes: the attack on one curve, the tail on another), K4 TABLE (CLASSIC: D+'s nine
+ * types; FAT, FOLD, DIGITAL); DISTO's AMOUNT is how much of it is heard. Each kick memory its own (kfxm.kwv, dt_*) */
+static const char *const WT_TNAME[KICK_WT_TABLES] = KICK_WT_TNAMES;
+static const char *const WT_NAME[KICK_WT_TABLES * KICK_WT_CURVES] = KICK_WT_NAMES;
+static void wv_pos_text(uint32_t tb, int32_t p, char *t)   /* "WARM", "WARM 40" (on to THICK) */
 {
     p = clamp(p, 0, KICK_WV_POS);
-    text_cat(t, WV_NAME[p / 10]);
+    text_cat(t, WT_NAME[(tb % KICK_WT_TABLES) * KICK_WT_CURVES + (uint32_t)p / 10u]);
     if (p % 10) {
         char u[8];
         u[0] = ' ';
@@ -881,52 +884,47 @@ static void wv_value(int i, char *t)
 {
     const kick_wv_t *w = kwv_at(set.kslot);
     t[0] = 0;
-    if (i == 3) {
-        if (!w->mix)
-            text_cat(t, "OFF");
-        else {
-            int_text(w->mix, t);
-            text_cat(t, "%");
-        }
-    } else if (i == 0)
-        wv_pos_text(w->pos, t);
-    else if (i == 1) {                   /* (the drive into it: 1 .. 8x) */
-        int32_t x10 = (int32_t)(brk_exp2f_c((float)w->drv * 0.03f) * 10.0f + 0.5f);
-        char d[3] = {'.', (char)('0' + x10 % 10), 0};
-        text_cat(t, "X");
-        int_text(x10 / 10, t + 1);
-        text_cat(t, d);
-    } else if (!w->scan)
+    if (i == 0)
+        wv_pos_text(dt_table(), (int32_t)dt_pos(), t);
+    else if (i == 1)
+        selk_value(4u, 0, t);
+    else if (i == 3)
+        text_cat(t, WT_TNAME[dt_table()]);
+    else if (!KICK_WV_ON(w) || !w->scan)
         text_cat(t, "OFF");
-    else {                               /* (where the hit starts: "> FOLD 3") */
+    else {                               /* (where the hit starts: "+FOLD 3") */
         text_cat(t, w->scan > 0 ? "+" : "-");
-        wv_pos_text(clamp((int32_t)w->pos + w->scan, 0, KICK_WV_POS), t + 1);
+        wv_pos_text(dt_table(), clamp((int32_t)dt_pos() + w->scan, 0, KICK_WV_POS), t + 1);
     }
 }
 static float wv_norm(int i)
 {
     const kick_wv_t *w = kwv_at(set.kslot);
-    return i == 0 ? (float)w->pos / (float)KICK_WV_POS : i == 1 ? (float)w->drv * 0.01f
-           : i == 2 ? -1.0f : (float)w->mix * 0.01f;
+    return i == 0 ? (float)dt_pos() / (float)KICK_WV_POS : i == 1 ? sk_norm(4u, 0)
+           : i == 2 ? (KICK_WV_ON(w) ? ((float)w->scan + 70.0f) / 140.0f : 0.5f)
+                    : (float)dt_table() / (float)(KICK_WT_TABLES - 1u);
 }
 static void wv_set(int i, int32_t d)
 {
     kick_wv_t *w = kwv_at(set.kslot);
     if (i == 0)
-        w->pos = (uint8_t)clamp((int32_t)w->pos + d, 0, KICK_WV_POS);
-    else if (i == 1)
-        w->drv = (uint8_t)clamp((int32_t)w->drv + d * 2, 0, 100);
-    else if (i == 2)
+        dt_set(dt_table(), (uint32_t)clamp((int32_t)dt_pos() + d, 0, KICK_WV_POS));
+    else if (i == 2) {
+        dt_set(dt_table(), dt_pos());
         w->scan = (int8_t)clamp((int32_t)w->scan + d, -70, 70);
-    else
-        w->mix = (uint8_t)clamp((int32_t)w->mix + d * 2, 0, 100);
+    } else if (i == 3)                   /* (the same place in another table) */
+        dt_set((uint32_t)clamp((int32_t)dt_table() + (d > 0 ? 1 : -1), 0, (int32_t)KICK_WT_TABLES - 1), dt_pos());
 }
 static void wv_off_t(uint32_t c, int i, int32_t d) { (void)c; wv_set(i, d); }
 static void wv_off_v(uint32_t c, int i, char *t) { (void)c; wv_value(i, t); }
 static void wv_turn(int i, int32_t d)
 {
     char t[20];
-    if (!((i == 2 || i == 3) && off_turn(300u, 0u, i, d, wv_off_t, wv_off_v)))   /* (SCAN and MIX: OFF's safety) */
+    if (i == 1) {                        /* (DRIVE: D+ DRIVE, its own say) */
+        selk_turn(4u, 0, d);
+        return;
+    }
+    if (!(i == 2 && off_turn(300u, 0u, i, d, wv_off_t, wv_off_v)))   /* (SCAN: OFF's safety) */
         wv_set(i, d);
     wv_value(i, t);
     app_say(KN_KICK[KP_WAVE][i & 3], t);
@@ -2034,14 +2032,15 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
 }
 
 
-/* (9 Dec 2026) DIST's WAVE: left, the curve the kick goes through (in across, out up; the clean line grey, the attack's
- * curve dim where SCAN moves it, the curve white); right, the table's eight curves one behind the other, the one heard
- * amber where POSITION is, its name under them */
-static void wv_curve(int32_t x0, int32_t y0, int32_t w, int32_t h, float pos, float g, int col)
+/* (9 Dec 2026) WT (and D+): left, the curve the kick goes through at DISTO's drive (in across, out up; the clean line
+ * dim, the attack's curve grey where SCAN moves it, the curve white; DISTO OFF: grey); right, the table's nine curves
+ * three by three, the one heard framed amber where POSITION is (the next dim while between), the table's name over the
+ * curve's */
+static void wv_curve(int32_t x0, int32_t y0, int32_t w, int32_t h, uint32_t tb, float pos, float g, int col)
 {
     int32_t i, py = 0;
     for (i = 0; i <= w; i++) {
-        float u = ((float)i * 2.0f / (float)w - 1.0f) * g, z = brk_clampf(kick_wt_at(pos, u), -1.0f, 1.0f);
+        float u = ((float)i * 2.0f / (float)w - 1.0f) * g, z = brk_clampf(kick_wt_at(tb, pos, u), -1.0f, 1.0f);
         int32_t y = y0 + h / 2 - (int32_t)(z * (float)(h / 2));
         if (i)
             cv_line(x0 + i - 1, py, x0 + i, y, col);
@@ -2051,11 +2050,15 @@ static void wv_curve(int32_t x0, int32_t y0, int32_t w, int32_t h, float pos, fl
 static void wv_picture(void)
 {
     const kick_wv_t *w = kwv_at(set.kslot);
-    float pos = (float)w->pos * 0.1f, g = brk_exp2f_c((float)w->drv * 0.03f);
-    int32_t i, j;
-    char t[24];
-    /* the curve: 100 x 100 at (8, 20) */
-    for (i = 0; i <= 100; i += 4) {
+    const kick_t *k = &set.kick;
+    uint32_t tb = dt_table(), p = dt_pos();
+    float t = (float)(KICK_TERROR(k) > 100u ? 100u : KICK_TERROR(k)) * 0.01f;
+    float g = brk_clampf((2.0f + 60.0f * t * t) * brk_exp2f_c((float)(int8_t)KICK_T_DRIVE(k) * 0.04f), 1.0f, 40.0f);
+    float pos = (float)p * 0.1f;
+    int on = KICK_TERROR(k) != 0u;
+    int32_t i, j, sc = KICK_WV_ON(w) ? w->scan : 0;
+    char tx[24];
+    for (i = 0; i <= 100; i += 4) {      /* the curve: 100 x 100 at (8, 20) */
         cv_rect(8 + i, 70, 2, 1, C_LINE);
         cv_rect(58, 20 + i, 1, 2, C_LINE);
     }
@@ -2064,38 +2067,33 @@ static void wv_picture(void)
     cv_rect(7, 19, 1, 103, C_LINE);
     cv_rect(109, 19, 1, 103, C_LINE);
     cv_line(8, 120, 108, 20, C_DIM);     /* (clean) */
-    if (w->scan) {
-        float pa = brk_clampf(pos + (float)w->scan * 0.1f, 0.0f, 7.0f);
-        wv_curve(8, 20, 100, 100, pa, g, C_GRAY);
+    if (sc) {
+        float pa = brk_clampf(pos + (float)sc * 0.1f, 0.0f, 8.0f);
+        wv_curve(8, 20, 100, 100, tb, pa, g, C_GRAY);
         cv_text(12, 22, &FONT_XS, "ATTACK", C_GRAY);
     }
-    wv_curve(8, 20, 100, 100, pos, g, w->mix ? C_WHITE : C_GRAY);
-    /* the table: its eight curves, four by two, 26 x 26 each; the one heard framed amber (the next one dim amber
-     * while POSITION is between them) */
-    for (j = 0; j < (int32_t)KICK_WV_CURVES; j++) {
-        int32_t x0 = 120 + (j & 3) * 29, y0 = 20 + (j >> 2) * 30;
-        int on = j == (int32_t)pos, nx = j == (int32_t)pos + 1 && w->pos % 10;
-        int col = on ? C_AMB : nx ? C_DIM : C_LINE;
-        cv_rect(x0, y0, 28, 1, col);
-        cv_rect(x0, y0 + 27, 28, 1, col);
-        cv_rect(x0, y0, 1, 28, col);
-        cv_rect(x0 + 27, y0, 1, 28, col);
-        wv_curve(x0 + 1, y0 + 1, 25, 25, (float)j, 2.0f, on ? C_WHITE : C_GRAY);
+    wv_curve(8, 20, 100, 100, tb, pos, g, on ? C_WHITE : C_GRAY);
+    if (!on)
+        cv_text(12, 110, &FONT_XS, "DISTO OFF", C_GRAY);
+    for (j = 0; j < (int32_t)KICK_WT_CURVES; j++) {   /* the table: 3 x 3, 30 x 22 each */
+        int32_t x0 = 122 + (j % 3) * 38, y0 = 33 + (j / 3) * 24;
+        int cur = j == (int32_t)(p / 10u), nx = j == (int32_t)(p / 10u) + 1 && p % 10u;
+        int col = cur ? C_AMB : nx ? C_DIM : C_LINE;
+        cv_rect(x0, y0, 34, 1, col);
+        cv_rect(x0, y0 + 21, 34, 1, col);
+        cv_rect(x0, y0, 1, 22, col);
+        cv_rect(x0 + 33, y0, 1, 22, col);
+        wv_curve(x0 + 1, y0 + 1, 32, 20, tb, (float)j, 2.0f, cur ? C_WHITE : C_GRAY);
     }
-    for (i = 0; i < 116; i += 2)         /* POSITION along the table; SCAN's attack where it starts */
-        cv_rect(120 + i, 84, 1, 1, C_LINE);
-    i = 120 + (int32_t)((float)w->pos * (115.0f / (float)KICK_WV_POS) + 0.5f);
-    if (w->scan) {
-        j = 120 + (int32_t)((float)clamp((int32_t)w->pos + w->scan, 0, KICK_WV_POS) * (115.0f / (float)KICK_WV_POS) + 0.5f);
-        cv_rect(i < j ? i : j, 84, (i < j ? j - i : i - j) + 1, 1, C_GRAY);
-        cv_rect(j - 1, 82, 3, 5, C_GRAY);
+    cv_text(122, 20, &FONT_XS, WT_TNAME[tb], C_GRAY);
+    if (sc) {                            /* (SCAN's start, over the grid: the attack's curve) */
+        uint32_t ps = (uint32_t)clamp((int32_t)p + sc, 0, KICK_WV_POS) / 10u;
+        int32_t x0 = 122 + (int32_t)(ps % 3u) * 38, y0 = 33 + (int32_t)(ps / 3u) * 24;
+        cv_rect(x0 + 2, y0 + 2, 3, 3, C_GRAY);
     }
-    cv_rect(i - 1, 81, 3, 7, C_AMB);
-    t[0] = 0;
-    wv_pos_text(w->pos, t);
-    cv_text(234 - text_w(&FONT_B, t), 108, &FONT_B, t, w->mix ? C_AMB : C_GRAY);
-    if (!w->mix)
-        cv_text(124, 112, &FONT_XS, "MIX OFF", C_GRAY);
+    tx[0] = 0;
+    wv_pos_text(tb, (int32_t)p, tx);
+    cv_text(234 - text_w(&FONT_B, tx), 108, &FONT_B, tx, on ? C_AMB : C_GRAY);
 }
 
 static void kick_picture(int32_t top)
@@ -2113,7 +2111,7 @@ static void kick_picture(int32_t top)
         kpx_picture(hz, kpx_at(set.kslot), 0);
     else if (po_page() || ke_fq())       /* (BEGINNER's EQ too) */                  /* (2 Dec 2026: the KICK EQ, drawn as the PRE EQ) */
         kpx_picture(hz, kpx_at(set.kslot), 1);
-    else if (wv_page())                  /* (9 Dec 2026: WAVE) */
+    else if (wv_page() || ui.kpage == KP_TMORE)   /* (9 Dec 2026: WT, and D+ whose TYPE is its place) */
         wv_picture();
     else {                               /* (the kick in time) */
     cv_rect(4, KV_MID, KV_W, 1, C_LINE);   /* (the middle; LOAF BREAKER: up, the parts' bar under it) */

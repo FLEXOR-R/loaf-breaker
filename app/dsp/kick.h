@@ -173,21 +173,23 @@ typedef struct {
 enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
        KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_TYPES };
 void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
-/* LOAF BREAKER (9 Dec 2026, FLEXOR: "une wavetable de distorsion ... changerait radicalement la façon dont je peux faire
- * des kicks"): WAVE, a distortion through a table of eight curves (kick_wt.h: SOFT WARM THICK HARD FOLD SINE STEPS
- * FOLD 3), POSITION between them, SCAN the position moved on the hit and coming back with the pitch's drop (the attack
- * on one curve, the tail on another); after the DISTOs, before WRECK, the SUB SPLIT's lows still clean under it. mix 0:
- * off, the kick bit for bit as before */
+/* (9 Dec 2026, FLEXOR: "une wavetable de distorsion"; "dans la Wavetable ... tous les types de disto qu'il y a déjà
+ * dans Disto Plus ... remplacer complètement cet endroit"; "plusieurs [tables] sélectionnables qui soient pertinentes")
+ * DISTO's shaper is a wavetable: four tables (kick_wt.h: CLASSIC, FAT, FOLD, DIGITAL) of nine curves, POSITION ten
+ * steps a curve, read between two; CLASSIC is D+'s nine TYPEs in their order. Untagged (an older kick, a built-in
+ * PRESET): CLASSIC at D+ TYPE x 10, as it always sounded, no SCAN */
 typedef struct {
-    uint8_t pos;                         /* POSITION 0..KICK_WV_POS: ten steps a curve (0 SOFT, 10 WARM .. 70 FOLD 3) */
-    uint8_t drv;                         /* DRIVE 0..100: 1 .. 8x into the table */
-    int8_t scan;                         /* SCAN -70..70: the position moved on the hit, back as the drop goes */
-    uint8_t mix;                         /* MIX 0..100 (0: off) */
+    uint8_t pos;                         /* POSITION 0..KICK_WV_POS in the table: ten steps a curve */
+    uint8_t tag;                         /* KICK_WV_TAG | the table (0..3); anything else: untagged */
+    int8_t scan;                         /* SCAN -80..80: the position on the hit, back as the drop goes */
+    uint8_t rsv;
 } kick_wv_t;
-#define KICK_WV_POS 70u
-#define KICK_WV_CURVES 8u
+#define KICK_WV_POS 80u
+#define KICK_WV_TAG 0xD0u
+#define KICK_WV_ON(w) (((w)->tag & 0xF0u) == KICK_WV_TAG && ((w)->tag & 15u) < 4u)
 void kick_set_wv(const kick_wv_t *w);    /* main loop: the kick playing's */
-float kick_wt_at(float pos, float u);    /* the table at a position (0..7) for an input u (-8..8): the screen's */
+float kick_wt_at(uint32_t table, float pos, float h);   /* table's curves at a position (0..8) for a drive's input h:
+                                          * the screen's */
 /* LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"; the PRE EQ "game changer": shaping what goes into and out of
  * the distortion): MB DRIVE, the kick split in three (at SPLIT and 5 x it),
  * each band driven on its own (0: clean); HARMONICS, the 2nd to the 5th harmonic of what goes into the drive (after the

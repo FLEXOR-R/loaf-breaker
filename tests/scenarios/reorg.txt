@@ -36,7 +36,7 @@ expect page 4
 expect kpage 5
 turn K1 20 10
 shot r_terror.png
-turn ALGO 1 10
+turn ALGO 2 10   # (WT, then D+: 9 Dec 2026)
 wait 200
 expect kpage 6
 turn K2 1 10

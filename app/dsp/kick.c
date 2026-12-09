@@ -47,7 +47,6 @@ typedef struct {
     float pq[3][2], xl[4][2], xe;        /* (0.9.82) the PRE EQ's bells, the SUB SPLIT's two low-passes and two
                                           * high-passes, its fall */
     float xw;                            /* (0.9.92) the SUB SPLIT's weight now (-1: taken at the first sample) */
-    float vdc;                           /* (9 Dec 2026) WAVE's offset followed */
     float wph, whold, wlp, wlp2, wff, wprev, wenv, wrph, wdc;   /* (2 Dec 2026) WRECK's state: DECIMATE's clock and held
                                           * sample, its filters, SUB OCT's flip-flop and the kick's level, RING's phase,
                                           * an offset followed */
@@ -73,8 +72,6 @@ typedef struct {
     float tsub, tfz, tsus;               /* (ENV's KNOB) TERROR's split, its fizz's low-pass, its follow */
     float t2sub, t2scr, t2push;          /* TERROR 2's split, its mids' low-pass, their push */
     float trel;                          /* (TEST) TERROR's TAIL: its level's fall a sample */
-    uint8_t ttype;                       /* its TYPE (0 FOLD, 1 CLIP, 2 CRUSH, 3 RECT, 4 TUBE, 5 HALF, 6 SINE, 7 WRAP,
-                                          * 8 FUZZ: KICK_T_TYPES) */
     float csub;                          /* LOAF BREAKER: CLEAN SUB, 0..1 */
     float sa1, sa2, sa3, sgain;          /* its SCREECH: the band's coefficients and level (0: off) */
     float sdrop, asym, rum, rfb;         /* (SYNTH) the SUB's drop, the uneven drive, the rumble's level and feedback */
@@ -106,7 +103,8 @@ typedef struct {
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
     uint8_t wtype;                       /* (2 Dec 2026) WRECK: KICK_WR_* (0 off) */
     float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
-    float vmix, vpos, vscan, vg;         /* (9 Dec 2026) WAVE: its mix (0 off), position (0..7), scan, drive */
+    float tpos, tscan;                   /* (9 Dec 2026) DISTO's wavetable: its position (0..8), SCAN (on the hit) */
+    uint8_t tbase;                       /* the table's first curve in KICK_WT */
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
@@ -126,26 +124,45 @@ static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
 BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
 static volatile kick_wv_t p_wv;          /* (9 Dec 2026) kick_set_wv */
 BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
-/* (9 Dec 2026) WAVE: the table at a position (0..7) for an input (-8..8): two curves read between their points, then
- * between the two */
-BRK_INL float wt_at(float pos, float u)
+/* (9 Dec 2026) DISTO's wavetable: curve c at the drive's input h (KICK_WT_ONE's scale): a folder over its period, a
+ * saturation over h / (1 + |h|) (make_wavetable.py) */
+BRK_INL float wt_one(uint32_t c, float h)
 {
-    float x, xf, ff, ya, yb;
-    int32_t fi, xi;
+    float x, xf;
+    int32_t xi;
     const int16_t *a;
-    pos = brk_clampf(pos, 0.0f, 7.0f);
-    fi = (int32_t)pos;
-    fi = fi > 6 ? 6 : fi;
-    ff = pos - (float)fi;
-    x = (brk_clampf(u, -7.999f, 7.999f) + 8.0f) * 16.0f;
+    if (KICK_WT_PERB[c]) {
+        x = h * 0.25f + 0.25f;
+        x -= (float)(int32_t)x;
+        if (x < 0.0f)
+            x += 1.0f;
+        x *= (float)(KICK_WT_N - 1u);
+    } else
+        x = (h / (1.0f + brk_absf(h)) + 1.0f) * (0.5f * (float)(KICK_WT_N - 1u));
     xi = (int32_t)x;
+    xi = xi < 0 ? 0 : xi > (int32_t)KICK_WT_N - 2 ? (int32_t)KICK_WT_N - 2 : xi;
     xf = x - (float)xi;
-    a = &KICK_WT[fi][xi];
-    ya = (float)a[0] + (float)(a[1] - a[0]) * xf;
-    yb = (float)a[KICK_WT_N] + (float)(a[KICK_WT_N + 1] - a[KICK_WT_N]) * xf;
-    return (ya + (yb - ya) * ff) * (1.0f / KICK_WT_ONE);
+    a = &KICK_WT[c][xi];
+    return (float)a[0] + (float)(a[1] - a[0]) * xf;
 }
-BRK_COLD float kick_wt_at(float pos, float u) { return wt_at(pos, u); }
+/* the table from base at a position (0..8): two curves, between them */
+BRK_INL float wt_at(uint32_t base, float pos, float h)
+{
+    int32_t fi;
+    float ff, za;
+    pos = brk_clampf(pos, 0.0f, 8.0f);
+    fi = (int32_t)pos;
+    fi = fi > 7 ? 7 : fi;
+    ff = pos - (float)fi;
+    za = wt_one(base + (uint32_t)fi, h);
+    if (ff > 0.0f)
+        za += (wt_one(base + (uint32_t)fi + 1u, h) - za) * ff;
+    return za * (1.0f / KICK_WT_ONE);
+}
+BRK_COLD float kick_wt_at(uint32_t table, float pos, float h)
+{
+    return wt_at((table < KICK_WT_TABLES ? table : 0u) * KICK_WT_CURVES, pos, h);
+}
 static volatile float p_glide, p_rbl, p_rbs, p_rbk, p_spb = 15562.0f;   /* (TEST) kick_set_bass, kick_set_beat */
 void kick_set_bass(float glide_ms, float rb_level, float rb_start, float rb_curve)
 {
@@ -366,7 +383,18 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
     }
     {                                    /* (TEST) TERROR's TYPE, TAIL, SCREECH */
         float tl = brk_clampf((float)(int8_t)KICK_T_TAIL(k), -50.0f, 50.0f), sw = (float)KICK_T_SCREECH(k);
-        c->ttype = (uint8_t)(KICK_T_TYPE(k) < KICK_T_TYPES ? KICK_T_TYPE(k) : 0u);
+        {                                /* (9 Dec 2026) its shaper the wavetable: CLASSIC at D+ TYPE untagged */
+            kick_wv_t w = *(const kick_wv_t *)&p_wv;
+            if (KICK_WV_ON(&w)) {
+                c->tbase = (uint8_t)((w.tag & 15u) * KICK_WT_CURVES);
+                c->tpos = (float)(w.pos > KICK_WV_POS ? KICK_WV_POS : w.pos) * 0.1f;
+                c->tscan = (float)(w.scan < -80 ? -80 : w.scan > 80 ? 80 : w.scan) * 0.1f;
+            } else {
+                c->tbase = 0u;
+                c->tpos = (float)(KICK_T_TYPE(k) < KICK_T_TYPES ? KICK_T_TYPE(k) : 0u);
+                c->tscan = 0.0f;
+            }
+        }
         c->trel = 0.0012f * brk_exp2f_c(-tl * 0.07f);   /* (+50: ~11x slower, the fold hangs on; -50: faster) */
         c->sgain = 0.0f;
         if (sw > 0.0f) {                 /* a band at ~500 Hz .. 5 kHz, Q ~6 (Simper's state-variable) */
@@ -471,13 +499,6 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->g_fade_n = (uint32_t)fn;
             c->g_fade_k = fn > 0.0f ? 1.0f / fn : 0.0f;
         }
-    }
-    {                                    /* (9 Dec 2026) WAVE: the kick playing's (kick_set_wv) */
-        kick_wv_t w = *(const kick_wv_t *)&p_wv;
-        c->vmix = (float)(w.mix > 100u ? 100u : w.mix) * 0.01f;
-        c->vpos = (float)(w.pos > KICK_WV_POS ? KICK_WV_POS : w.pos) * 0.1f;
-        c->vscan = (float)(w.scan < -70 ? -70 : w.scan > 70 ? 70 : w.scan) * 0.1f;
-        c->vg = brk_exp2f_c((float)(w.drv > 100u ? 100u : w.drv) * 0.03f);
     }
     {                                    /* (2 Dec 2026) WRECK: the kick playing's (kick_set_wr) */
         kick_wr_t w = *(const kick_wr_t *)&p_wr;
@@ -637,7 +658,6 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
     v->wph = v->whold = v->wlp = v->wlp2 = v->wprev = v->wenv = v->wrph = v->wdc = 0.0f;   /* (2 Dec 2026: WRECK) */
-    v->vdc = 0.0f;                       /* (9 Dec 2026: WAVE) */
     v->wff = 1.0f;
     v->dm = -1.0f;                       /* (2 Dec 2026: DRIVE ENV from the hit; HARMONICS) */
     v->hen = v->hdc = 0.0f;
@@ -871,42 +891,26 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
     if (c->tmix > 0.0f) {                /* LOAF BREAKER: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
                                           * triangle fold (it folds back instead of flattening: the scream), then
                                           * clipped and its fizz rounded */
-        float h, t, z, a = brk_absf(out);
+        float h, z, a = brk_absf(out);
         v->tenv += (a - v->tenv) * (a > v->tenv ? 0.05f : c->trel);   /* (the kick's level: fast up, ~20 ms down;
                                           * TAIL: slower or faster) */
         v->tlo += (out - v->tlo) * c->tsub;
         h = (out - v->tlo) * c->tg * dirt;   /* (DIRTY: the DISTO rising too) */
         if (c->de_x)                     /* (DRIVE ENV) */
             h *= em;
-        t = h * 0.25f + 0.25f;
-        t -= (float)(int32_t)t;
-        if (t < 0.0f)
-            t += 1.0f;
-        z = 1.0f - 4.0f * brk_absf(t - 0.5f);   /* (the fold: h within +-1 untouched, beyond it back and forth) */
-        if (c->ttype == 1u)              /* (TEST) CLIP: squared off instead */
-            z = brk_clampf(h, -1.0f, 1.0f);
-        else if (c->ttype == 2u)         /* CRUSH: folded, then in eight steps */
-            z = (float)(int32_t)(z * 4.0f) * 0.25f;
-        else if (c->ttype == 6u)         /* LOAF BREAKER (0.255, FLEXOR: more types): SINE, folded round a sine (it
-                                          * sings as the drive goes up, metallic) */
-            z = brk_sin_turns(h * 0.25f);
-        else if (c->ttype == 7u) {       /* WRAP: past the edge, back in from the other side (digital, harsh) */
-            float w = h * 0.5f + 0.5f;
-            w -= (float)(int32_t)w;
-            if (w < 0.0f)
-                w += 1.0f;
-            z = 2.0f * w - 1.0f;
-        } else if (c->ttype == 8u)       /* FUZZ: clipped to all but a square (a thick buzz) */
-            z = soft(h * 6.0f) * 1.15f;
-        else if (c->ttype >= 3u) {       /* LOAF BREAKER: RECT, rectified (an octave up, hollow and metallic); TUBE,
-                                          * one side pushed harder than the other (even harmonics, warm and fat); HALF,
-                                          * one side alone, pushed (dirty, hollow, the low end kept); their offset
-                                          * taken off */
-            float s = soft(h);
-            z = c->ttype == 3u ? 2.0f * brk_absf(s) : c->ttype == 5u ? (h > 0.0f ? 2.0f * soft(h * 1.5f) : 0.0f)
-                : (h > 0.0f ? soft(h * 1.8f) : 0.6f * soft(h * 0.7f));
-            v->rdc += (z - v->rdc) * 0.002f;
-            z -= v->rdc;
+        {                                /* (9 Dec 2026) the shaper: the wavetable (CLASSIC's curves D+'s TYPEs), SCAN
+                                          * moving it on the hit; an uneven curve's offset taken off */
+            float p = c->tpos;
+            int32_t fi;
+            if (c->tscan != 0.0f)
+                p = brk_clampf(p + c->tscan * v->pe, 0.0f, 8.0f);
+            z = wt_at(c->tbase, p, h);
+            fi = (int32_t)p;
+            fi = fi > 7 ? 7 : fi;
+            if (KICK_WT_DCB[c->tbase + (uint32_t)fi] || (p > (float)fi && KICK_WT_DCB[c->tbase + (uint32_t)fi + 1u])) {
+                v->rdc += (z - v->rdc) * 0.002f;
+                z -= v->rdc;
+            }
         }
         if (c->sgain > 0.0f) {           /* SCREECH: its band, resonant, on top */
             float v3 = z - v->sc2, v1 = c->sa1 * v->sc1 + c->sa2 * v3, v2 = v->sc2 + c->sa2 * v->sc1 + c->sa3 * v3;
@@ -930,12 +934,6 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         m = v->t2env * 2.5f;
         z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->t2mix;
-    }
-    if (c->vmix > 0.0f) {                /* (9 Dec 2026, FLEXOR) WAVE: the kick through the table, its position moved by
-                                          * SCAN on the hit and back with the drop; its offset taken off */
-        float z = wt_at(c->vpos + c->vscan * v->pe, out * c->vg);
-        v->vdc += (z - v->vdc) * 0.002f;
-        out += (z - v->vdc - out) * c->vmix;
     }
     if (c->wtype) {                      /* (2 Dec 2026, FLEXOR) WRECK: after the DISTOs, its amount its own; the SUB
                                           * SPLIT's lows still come back clean under it */
