@@ -4,7 +4,7 @@
  * edx_sysex). */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const str = (d, a, n) => { let s = ""; for (let i = a; i < a + n && i < d.length && d[i]; i++) s += String.fromCharCode(d[i]); return s; };
+const str = (d, a, n) => { let s = ""; for (let i = a; i < a + n && i < d.length && d[i]; i++) { if (d[i] < 0x20 || d[i] > 0x7E) break; s += String.fromCharCode(d[i]); } return s; };   /* (9 Dec 2026: only the FM-1's own letters, never a stray byte's) */
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const PG = { HOME: 0, GEN: 1, FX: 2, GLOBAL: 3, KICK: 4, MIX: 5, SEQ: 6, PERC: 7, TRACK: 8, OVL: 9, KEQ: 10, HSET: 11 };
@@ -33,12 +33,34 @@ function onMsg(e) {
   const d = e.data;
   if (d[0] === 0xF0 && d[1] === 0x00) { mrFeed(d); return; }   /* (the FM-1's screen: fm1-base's mirror) */
   if (d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x43 || d[3] !== 0x48) return;
-  if (waiting && (d[4] & 0x3F) === waiting.cmd) { const w = waiting; waiting = null; w.done = true; w.res({ code: d[5], data: unpack7(d.subarray(6, d.length - 1)) }); }
+  if (waiting && (d[4] & 0x3F) === waiting.cmd) {
+    const data = unpack7(d.subarray(6, d.length - 1));
+    if (!waiting.ok(data)) { late++; slowMs = Math.min(8000, slowMs * 1.5 + 500); return; }   /* (an answer to an
+                                             * earlier request, too late: never read as this one's; the wait made longer) */
+    const w = waiting; waiting = null; w.done = true;
+    const dt = performance.now() - w.t0;
+    slowMs = Math.max(0, slowMs * 0.9 + (dt > 600 ? dt : 0) * 0.1);
+    w.res({ code: d[5], data });
+  }
+}
+/* (9 Dec 2026, FLEXOR: "le studio bug ... des caractères qui n'existent pas ... à partir du moment où la machine est très
+ * chargée": the FM-1, busy, answered after the page had given up; its answer was taken for the next request's of the
+ * same command and read as another structure. Each answer now must be the one asked: its command's own bytes) */
+let late = 0, slowMs = 0;
+function answers(cmd, q) {
+  if (cmd === 8) return (d) => d.length > 1 && d[0] === q[0] && d[1] === q[1];
+  if (cmd === 13) {                     /* (ED_X: each subcommand's answer head; 4 and 5 answer the track, 8 the status) */
+    const head = { 4: [3], 5: [3], 8: [8, 1] }[q[0]] || [q[0]];
+    return (d) => d.length > 0 && head.includes(d[0]) && (![2, 7, 10, 11].includes(q[0]) || d[1] === q[1]);
+  }
+  if (cmd === 11) return (d) => d.length > 1 && d[0] === 1;
+  return () => true;
 }
 const REPLY = { 9: 7, 12: 11 };              /* (ED_ACT answers as ED_INFO, ED_STEP as ED_SEQ) */
 function ask1(cmd, data, ms = 2500, port = out) {
   return new Promise((res, rej) => {
-    const me = { cmd: REPLY[cmd] || cmd, res, done: false };
+    const me = { cmd: REPLY[cmd] || cmd, res, done: false, ok: answers(REPLY[cmd] || cmd, Array.from(data)), t0: performance.now() };
+    ms = Math.max(ms, Math.min(8000, slowMs * 3));   /* (the FM-1 slow: waited for longer) */
     if (waiting && !waiting.done) { waiting.done = true; waiting.rej(new Error("superseded")); }   /* (0.9.65: never a
                                              * request left hanging: one waits at a time, an older one fails) */
     me.rej = rej;
@@ -155,7 +177,9 @@ async function knobReq(a, knob, d) {
     return { code: r.code, ks: parseKnobs(r.data, 2, 118) };
   }
   const r = await ask(13, [2, a.pg, a.a || 0, a.b || 0, knob, d & 255]);
-  return { code: r.code, ks: parseKnobs(r.data, 4, 120) };
+  const ks = parseKnobs(r.data, 4, 120);
+  ks.pa = r.data[2];                         /* (the page's part as the FM-1 read it: the Studio X's CHAOS / SPLIT parts) */
+  return { code: r.code, ks };
 }
 /* ================================================================== the settings as the VST's menus (5 Dec 2026, FLEXOR:
  * "copies vraiment la VST le plus possible ... échelle 1 sur 1"; PluginEditor.cpp menus::kindOf, MenuContent). A card a
@@ -910,9 +934,9 @@ defView({ id: "live", title: "Live", every: 4000,
     if (first || brkFor !== S.brk || !brkCols) await readBreakWave();
     if (first) { for (let g = 0; g < 4; g++) await readBank(g); for (let t = 0; t < 8; t++) await loadTrack(t); }
     else { await readBank(S.pat >> 4); await loadTrack(S.trk); }
-    this.drawLaunch(); this.drawTrack(); this.strip.paint();
+    this.drawLaunch(); this.drawTrack(); if (this.strip) this.strip.paint();
   },
-  redrawWaves() { this.strip.paint(); },
+  redrawWaves() { if (this.strip) this.strip.paint(); },
   model() { view.panels.forEach((p) => p.paint()); },
   status(was) {
     if (was.brk !== S.brk) setTimeout(() => readBreakWave().then(() => this.strip.paint()).catch(() => {}), S.playing ? 2500 : 300);
@@ -920,7 +944,7 @@ defView({ id: "live", title: "Live", every: 4000,
     if (was.trk !== S.trk) loadTrack(S.trk).then(() => this.drawTrack()).catch(() => {});
     $("lvDrop").textContent = S.trkOn && S.dropIn > 0 ? S.dropIn + (S.dropIn > 1 ? " bars" : " bar") : "—";
   },
-  anim() { this.strip.paint(); this.trkHead(); },
+  anim() { if (this.strip) this.strip.paint(); this.trkHead(); },
   drawBreak() {
     const cv = $("lvWave");
     if (!cv || !brkCols) return;
@@ -996,7 +1020,7 @@ async function seqOp(op, a, b, c, d) {
     const r = await ask(12, [op, a, b, c, d & 255]);
     sq = readSeq(r.data); lastTurn = Date.now();
     if (r.code) toast(op === 5 ? "That pattern is in another group of 16: SAVE (or STOP) first." : "Nothing to undo.");
-    if (view && view.id === "seq") view.draw();
+    if (view && (view.id === "seq" || view.id === "x")) view.draw();
   } catch (e) { /* lost */ }
 }
 defView({ id: "seq", title: "Sequencer", every: 2500,
@@ -1579,7 +1603,7 @@ function onModel(was) {
   drawKbar();
   drawPadsModel();
   if (m.say[0] && (!was || was.sayId !== m.sayId)) { $("deckTxt").textContent = (m.say[0] + " " + m.say[1]).trim(); clearTimeout(onModel.st); onModel.st = setTimeout(() => { $("deckTxt").textContent = "MASTER · LIVE FROM THE FM-1"; }, 2200); }
-  if (followOn && !dragging) {
+  if (followOn && !dragging && !studioX()) {   /* (Studio X: its one page, whatever the FM-1 shows) */
     const id = viewFor(m);
     if (!view || view.id !== id) openView(id, true);
   }
@@ -2415,7 +2439,7 @@ defView({ id: "kick", title: "Kick", every: 6000,
     $("kLev").innerHTML = LAY.map((n, i) => `<div class="lv" data-i="${i}" style="--c:${layerCol(n)}"><div class="lt"><i></i></div><span>${n}</span></div>`).join("");
     this.mix = new Panel({ t: "k", snd: 0, part: 0 }, "MIX", { headless: true, okey: (n) => `K|MIX|${n}`, onShow: () => this.levels() });
     this.tok = new Panel({ t: "k", snd: 0, part: 33 }, "TOK", { headless: true, okey: (n) => `K|TOK|${n}`, onShow: () => this.levels() });
-    this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; this.pic.paint(); } });
+    this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; if (this.pic) this.pic.paint(); } });
     view.panels.push(this.mix, this.tok, this.preP);
     $("kLev").querySelectorAll(".lv").forEach((e) => {
       const i = +e.dataset.i, p = i < 4 ? this.mix : this.tok, k = i < 4 ? i : 0, t = e.querySelector(".lt");
@@ -2478,7 +2502,7 @@ defView({ id: "kick", title: "Kick", every: 6000,
     else if (!was || was.part !== M.part) view.panels.forEach((p) => p.paint());
   },
   status(was) { if (was.kslot !== S.kslot) { $("kNum").textContent = "KICK " + (S.kslot + 1); refreshView(true); } },
-  redrawWaves() { this.pic.paint(); this.eqs(); },
+  redrawWaves() { if (this.pic) this.pic.paint(); this.eqs(); },
 });
 
 /* ---------------------------------------------------------------- SOUNDS › DRUMS: the drum's sections, as the KICK menu */
@@ -2541,7 +2565,7 @@ defView({ id: "drums", title: "Drums", every: 6000,
     if (drumNow() + "|" + drumTab() !== this.key) { const dc = drumNow() + 1 !== this.pic.what; this.cards(); refreshView(false); if (dc) this.pic.read(); }
     else if (!was || was.part !== M.part) view.panels.forEach((p) => p.paint());
   },
-  redrawWaves() { this.pic.paint(); },
+  redrawWaves() { if (this.pic) this.pic.paint(); },
 });
 
 /* ---------------------------------------------------------------- the break's strip, over the pages that have none */
@@ -2664,7 +2688,7 @@ $("connect").onclick = async () => {
     await loadNames();
     buildPadsModel(); drawPadsModel(); drawKbar();
     await poll();
-    openView(viewFor(M), true);
+    openView(studioX() ? "x" : viewFor(M), true);
     onModel(null);
     return;
   }
@@ -2672,7 +2696,7 @@ $("connect").onclick = async () => {
   bkPads().catch(() => {});
   await poll();
   let v = "live"; try { v = localStorage.getItem("lb.view") || "live"; } catch (e) { /* no storage */ }
-  openView(v);
+  openView(studioX() ? "x" : v);
 };
 /* the pads (0.9.87, at the foot as the VST's): the drums heard on the FM-1 (ED_ACT 2), the black keys' functions as the
  * layout has them, a click their settings (ARP); the keys themselves are played on the FM-1 */
@@ -2702,6 +2726,7 @@ async function bkPads() {
 })();
 document.addEventListener("keydown", (e) => {
   if (e.target.closest && e.target.closest("input, select, textarea")) return;
+  if (e.altKey && studioX()) return;
   if (e.altKey && /^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10; if (VIEWS[i]) { openView(VIEWS[i].id); e.preventDefault(); } return; }
   if (e.altKey && /^Digit[0-9]$/.test(e.code)) { const i = (+e.code.slice(5) + 9) % 10; if (VIEWS[i]) { openView(VIEWS[i].id); e.preventDefault(); } return; }
   if (!out) return;

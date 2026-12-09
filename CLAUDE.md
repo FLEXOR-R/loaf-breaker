@@ -1418,6 +1418,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   keys; Shift + click held), the views bseq bkeys arpfx motion chaos split drop step gen brk groove page; `.fm1` the FM-1's
   place framed, `.glow` what moved. An older firmware (no MODEL): the Studio's own views as before. Image 578,052 B
   (~3.5 KB left). Test tests/studio_page.sh (each view reached from the page, a BRK SEQ step, the row).
+- Studio X (9 Dec 2026, FLEXOR: "un mode Studio X avec le layout de la VST X ... un petit menu ... discret sur le côté
+  ... changer le layout"): app/site/editor_x.js (inlined after editor.js by site_style.py `editor`), the view "x":
+  VST-X's one page (the break and its roles, the pattern grid BREAK / BRK SEQ's five / the four drums, the black keys,
+  the step's settings, KICK DRUMS MIX cards, VST-X's floating windows: KICK, PRE EQ, KICK EQ, DISTO, SUB, SCULPT, the
+  drums' editors, BRK MIX, CHAOS, SPLIT, BUILD, ARP, DUCK, CROSS, FILTER, MASTER, FX) over the same SysEx as the Studio,
+  never moving the FM-1's page (ED_X 2's page, the ctx put back). The gear on the right edge (#xGear): LAYOUT STUDIO /
+  STUDIO X, kept in localStorage `lb.layout`; body.studiox hides the Studio's rows. Firmware (dev, after 0.9.128): ED_X 2
+  on PG_CHAOS / PG_SPLIT takes a = 1 + chpg / sppg (o[2] says which), ED_X 10 kind 9 COPY / PASTE (main.c `ed_clip`: the
+  kick, a drum, the drop, as SEL + ARP); an older firmware: those parts say UPDATE THE FM-1. The replies checked (same
+  day, FLEXOR: "le studio ... m'affiche des caractères qui n'existent pas ... quand la machine est très chargée"):
+  editor.js `answers` (each request's answer head: a late one for an older request is dropped, never read as another's),
+  `str` printable bytes only, the wait longer while answers come late (`slowMs`). Test tests/studio_page.mjs (Studio X
+  after the Studio's checks; its firmware parts only when main.c has them).
 - Site stats (27 Nov 2026, FLEXOR: "connaître la fréquentation du site"; his choice GoatCounter: no cookies, no consent
   banner): tools/site_style.py `GOATCOUNTER` (the account's code; empty: nothing added) and `stats`: its counter on every
   page but atelier/, and an event (`download: NAME`) for each link to a .fwsc, a .zip or a release page clicked. The

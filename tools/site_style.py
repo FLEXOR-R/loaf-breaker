@@ -367,6 +367,7 @@ def editor(site):
     css = (APP / "site" / "site.css").read_text(encoding="utf-8")
     js = (APP / "site" / "editor.js").read_text(encoding="utf-8")   # (0.9.43: the Studio's script, its own file)
     js = (APP / "site" / "editor_opts.js").read_text(encoding="utf-8") + js   # (5 Dec 2026: every setting's values, the VST's)
+    js += (APP / "site" / "editor_x.js").read_text(encoding="utf-8")   # (9 Dec 2026: the Studio X, VST-X's layout)
     if "/*SITE_CSS*/" not in page or "<!--HEADER-->" not in page or "/*SCRIPT*/" not in page:
         raise SystemExit("app/site/editor.html: no /*SITE_CSS*/, <!--HEADER--> or /*SCRIPT*/ to fill")
     page = page.replace("<style>/*SITE_CSS*/", FONTS + "<style>" + css, 1).replace("<!--HEADER-->", header("Studio"), 1)
