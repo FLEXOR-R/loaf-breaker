@@ -4086,7 +4086,8 @@ void app_frame(void)
             uint32_t k, on = 0u;
             for (k = 0; k < BRK_FX_SLOTS; k++)
                 on |= set.fx.slot[k].on;
-            app_say("OVERLOAD", on ? "FX SLOT BYPASSED" : "CPU FULL: FEWER SOUNDS");
+            app_say("OVERLOAD", brk_fx_shed_kick() ? "KICK FX BYPASSED" : on ? "FX SLOT BYPASSED"
+                                : "CPU FULL: FEWER SOUNDS");
         }
         shed_seen = sh;
     }

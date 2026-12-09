@@ -205,6 +205,7 @@ void brk_fx_flt_thru(uint32_t m);        /* LOAF BREAKER (0.9.26): the FILTER pa
                                           * drums (the kick, the snare, the hat, the clap), 2 both */
 void brk_fx_overload(void);
 uint32_t brk_fx_shed(void);
+uint32_t brk_fx_shed_kick(void);        /* (9 Dec 2026) of those, the kick's own (the chain had none left on) */
 
 void brk_mbc_defaults(brk_mbc_t *m);
 void brk_fx_set_mbc(uint32_t slot, const brk_mbc_t *m);   /* from the main loop, as brk_fx_set */

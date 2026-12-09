@@ -98,8 +98,10 @@ static volatile brk_fxx_t p_fxx[BRK_FX_ALL];
 static volatile uint32_t shed_hit;       /* the platform: a render ran over 90 % */
 static uint32_t shed_lv, shed_n;         /* slots shed now (from the chain's end), blocks till one comes back */
 static uint32_t shed_age = 32u;          /* blocks since a lone overload (32: none lately) */
+static uint32_t shed_k;                  /* of those, the kick's slots to bypass (the chain's went first) */
 void brk_fx_overload(void) { shed_hit = 1u; }
 uint32_t brk_fx_shed(void) { return shed_lv; }
+uint32_t brk_fx_shed_kick(void) { return shed_k; }
 static volatile uint32_t watch = BRK_FX_ALL;   /* the slot the screen meters (BRK_FX_ALL: none) */
 void brk_fx_watch(uint32_t slot) { watch = slot; }
 static struct {
@@ -1393,7 +1395,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     if (shed_age < 32u)
         shed_age++;
     if (shed_hit && (!shed_lv || shed_n < SHED_BLOCKS - 32u)) {   /* over: one more slot off (not twice in 0.2 s) */
-        if (shed_lv < BRK_FX_SLOTS)
+        if (shed_lv < BRK_FX_ALL)
             shed_lv++;
         shed_n = SHED_BLOCKS;
         shed_age = 32u;
@@ -1407,6 +1409,9 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
             sc[k].on = 0u;
             i--;
         }
+    shed_k = i;                          /* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick ... le
+                                          * cœur de ce que j'utilise": the kick's own slots only once the chain has
+                                          * none left on to give) */
     {
         fx_q_t q;
         q.djc = djc;
@@ -1430,10 +1435,11 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
 }
 
 /* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
- * render over), the kick's go first */
+ * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
+ * chain is off */
 void brk_fx_kick(float *x, uint32_t n)
 {
-    uint32_t k, any = 0u;
+    uint32_t k, any = 0u, sk = shed_k;
     for (k = 0; k < BRK_KFX_SLOTS; k++)
         kfx[k] = *(const brk_fxslot_t *)&p_kfx[k];
     for (k = BRK_FX_SLOTS; k < BRK_FX_ALL; k++) {
@@ -1441,8 +1447,12 @@ void brk_fx_kick(float *x, uint32_t n)
         fxx_get(k, fslot(k)->type < BRK_NFXT ? fslot(k)->type : FXT_EMPTY, &xx);
         mod_block(k, n, xx.x);
         slot_block(k, xx.x);
-        if (shed_lv)
+    }
+    for (k = BRK_FX_ALL; k-- > BRK_FX_SLOTS;) {
+        if (sk && sc[k].on) {
             sc[k].on = 0u;
+            sk--;
+        }
         any |= sc[k].on;
     }
     if (any) {

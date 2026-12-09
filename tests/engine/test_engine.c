@@ -2261,6 +2261,59 @@ static void test_overload(void)
           lone, before, during, i, after, brk_fx_shed());
 }
 
+/* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick"): the overload sheds the chain's slots first,
+ * the kick's own last (they went first until then) */
+static void test_overload_kick(void)
+{
+    static float kx[BLOCK];
+    brk_fx_t p;
+    brk_fxslot_t ks;
+    uint32_t b, i, sh1, sh2, sk1, sk2;
+    float k1, k2, c1;
+    tone_in(8000.0f, 0.25f, BLOCK);
+    brk_fx_defaults(&p);
+    brk_fx_slot_defaults(&p.slot[0], FXT_FILTER);   /* the chain: a low-pass at 100 Hz */
+    p.slot[0].on = 1u;
+    p.slot[0].p[0] = 0.2f;
+    brk_fx_slot_defaults(&ks, FXT_FILTER);  /* the kick's FX1 the same */
+    ks.on = 1u;
+    ks.p[0] = 0.2f;
+    mb_fresh();
+    brk_fx_set(&p);
+    brk_fx_set_kick_slot(0u, &ks);
+#define OVK_BLOCK() do { for (i = 0; i < BLOCK; i++) kx[i] = buf[i]; brk_fx_kick(kx, BLOCK); \
+                         brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u); } while (0)
+    for (b = 0; b < 400u; b++)
+        OVK_BLOCK();
+    brk_fx_overload();                   /* (two within 32 blocks: one shed) */
+    OVK_BLOCK();
+    brk_fx_overload();
+    for (b = 0; b < 10u; b++)
+        OVK_BLOCK();
+    sh1 = brk_fx_shed();
+    sk1 = brk_fx_shed_kick();
+    c1 = peak_of(bl, 0u, BLOCK);
+    k1 = peak_of(kx, 0u, BLOCK);
+    for (b = 0; b < 40u; b++)            /* (another, later: the chain has none left, the kick's FX1 goes) */
+        OVK_BLOCK();
+    brk_fx_overload();
+    OVK_BLOCK();
+    brk_fx_overload();
+    for (b = 0; b < 10u; b++)
+        OVK_BLOCK();
+    sh2 = brk_fx_shed();
+    sk2 = brk_fx_shed_kick();
+    k2 = peak_of(kx, 0u, BLOCK);
+    CHECK(sh1 == 1u && sk1 == 0u && c1 > 0.2f && k1 < 0.01f && sh2 == 2u && sk2 == 1u && k2 > 0.2f,
+          "OVERLOAD: the chain's slot first (%u shed, the kick's %u; chain 8 kHz %.3f, kick %.3f), then the kick's "
+          "(%u, %u; kick %.3f)", sh1, sk1, c1, k1, sh2, sk2, k2);
+    for (b = 0; b < 1000u; b++)          /* (everything back, for the tests after) */
+        OVK_BLOCK();
+    brk_fx_slot_defaults(&ks, FXT_EMPTY);
+    brk_fx_set_kick_slot(0u, &ks);
+#undef OVK_BLOCK
+}
+
 /* the snare and the hat (PRD K-10): each sounds on its own, in range, and dies away; the presets differ; a hit lands
  * on its sample; the snare's body is near its TUNE */
 static void test_perc(void)
@@ -3935,6 +3988,7 @@ int main(int argc, char **argv)
     test_mb_detail();
     test_fx_extras();
     test_overload();
+    test_overload_kick();
     test_dj_break();
     test_kick();
     test_kick_lab();

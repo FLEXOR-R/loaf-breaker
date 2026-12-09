@@ -660,29 +660,38 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         float q = 1.0f - v->pl;
         pv = c->curve == 1u ? v->pl : 1.0f - q * q * q;
     }
+    /* (9 Dec 2026, FLEXOR: "souvent en overload ... le kick ... ce qui consomme le plus") a layer at level 0 is no work:
+     * its oscillators and its effect skipped (it adds nothing: the kick the same, bit for bit), its phase still moving,
+     * its noise still drawn (the other layers' the same as ever) */
+#define KL_ON(i) (c->lvl[i] != 0.0f)   /* (undefined after kv_tick_in) */
     /* SUB: a sine dropping an octave and a half to its pitch, saturated by its tone */
-    x[KL_SUB] = soft(brk_sin_turns(v->ph[KL_SUB]) * c->sub_sat) * (1.0f + c->sub_sat) / c->sub_sat;
+    x[KL_SUB] = KL_ON(KL_SUB) ? soft(brk_sin_turns(v->ph[KL_SUB]) * c->sub_sat) * (1.0f + c->sub_sat) / c->sub_sat
+                              : 0.0f;
     v->ph[KL_SUB] += c->f[KL_SUB] * v->pm * (1.0f + c->sdrop * pv);   /* (SYNTH: its DROP) */
     if (v->hold == 0xFFFFFFFFu)
         v->hold = c->hold_n;
     /* PUNCH: a sine swept down fast from far above */
-    x[KL_PUNCH] = brk_sin_turns(v->ph[KL_PUNCH]);
+    x[KL_PUNCH] = KL_ON(KL_PUNCH) ? brk_sin_turns(v->ph[KL_PUNCH]) : 0.0f;
     v->ph[KL_PUNCH] += c->f[KL_PUNCH] * v->pm * (1.0f + c->punch_sweep * v->pe2);
     /* GRIT: FM (the modulator at 1.41x), driven, noise by its tone */
-    x[KL_GRIT] = soft(4.0f * (brk_sin_turns(v->ph[KL_GRIT] + c->grit_index * 0.159f * brk_sin_turns(v->ph2)) +
-                              c->grit_noise * noise(v)));
+    x[KL_GRIT] = KL_ON(KL_GRIT) ? soft(4.0f * (brk_sin_turns(v->ph[KL_GRIT] + c->grit_index * 0.159f *
+                                                             brk_sin_turns(v->ph2)) + c->grit_noise * noise(v)))
+                                : (noise(v), 0.0f);
     {                                    /* (LAB CLEAN: GRIT falls as the SUB does, its FM harmonic) */
         float ge = c->clean ? 1.0f + c->sdrop * pv : 1.0f + pv;
         v->ph[KL_GRIT] += c->f[KL_GRIT] * v->pm * ge;
         v->ph2 += c->f[KL_GRIT] * v->pm * c->grat * ge;
     }
     /* CLICK: noise high-passed at its pitch, and a click ringing there; tone between them */
-    {
+    if (KL_ON(KL_CLICK)) {
         float n = noise(v), ring = brk_sin_turns(v->ph[KL_CLICK]);
         v->lp += (n - v->lp) * c->click_k;
         x[KL_CLICK] = (n - v->lp) * c->click_noise + ring * (1.0f - c->click_noise);
-        v->ph[KL_CLICK] += c->f[KL_CLICK];
+    } else {
+        x[KL_CLICK] = 0.0f;
+        noise(v);
     }
+    v->ph[KL_CLICK] += c->f[KL_CLICK];
     {                                    /* (LAB CLEAN: the layers against the SUB's level: the distortion works on a
                                           * steady sound, the SUB's fall put on after it) */
     float ie = c->clean ? 1.0f / (v->env[KL_SUB] > 1e-4f ? v->env[KL_SUB] : 1e-4f) : 0.0f;
@@ -694,7 +703,8 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         }
         if (v->ph[i] >= 1.0f)
             v->ph[i] -= (float)(uint32_t)v->ph[i];
-        y += layer_fx(v, c, i, x[i] * e) * c->lvl[i];
+        if (KL_ON(i))
+            y += layer_fx(v, c, i, x[i] * e) * c->lvl[i];
         if (i == KL_SUB && v->hold)      /* (SYNTH: the SUB held at full) */
             v->hold--;
         else
@@ -768,16 +778,19 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
     if (c->xo) {                         /* (0.9.82) the SUB SPLIT, a Linkwitz-Riley crossover (two Butterworths each
                                           * side, the two summing flat): the lows out of the drive, the highs into it */
         float lo = y, hi = y;
-        for (i = 0; i < 4u; i++) {
-            float *q = v->xl[i], z = i < 2u ? lo : hi, v3 = z - q[1], v1 = c->xa1 * q[0] + c->xa2 * v3,
+        for (i = 0; i < 2u; i++) {       /* (9 Dec 2026: the two low-passes; the highs are the all-pass the two sides
+                                          * sum to, less the lows: LP2^2 + HP2^2 = AP2 for these Butterworths, so
+                                          * y - 2 sqrt 2 bp (the first one's band) - lo, the same as two high-passes
+                                          * to the rounding, at half the work) */
+            float *q = v->xl[i], v3 = lo - q[1], v1 = c->xa1 * q[0] + c->xa2 * v3,
                   v2 = q[1] + c->xa2 * q[0] + c->xa3 * v3;
             q[0] = 2.0f * v1 - q[0];
             q[1] = 2.0f * v2 - q[1];
-            if (i < 2u)
-                lo = v2;
-            else
-                hi = z - 1.41421356f * v1 - v2;
+            if (!i)
+                hi = y - 2.82842712f * v1;
+            lo = v2;
         }
+        hi -= lo;
         v->xw = v->xw < 0.0f ? c->xw : v->xw + (c->xw - v->xw) * 0.0015f;   /* (0.9.92: ~15 ms a sample at a time) */
         v->xw = v->xw > 0.9995f ? 1.0f : v->xw;
         xlow = lo * v->xw;               /* (going OFF: the lows back into the drive) */
@@ -1014,6 +1027,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 /* LOAF BREAKER (30 Nov 2026, FLEXOR: "ok ... pour la voix du kick en ram rapide"): a voice's sample from RAM on the
  * FM-1 (BRK_RAM, .ram_text: everything in it inlined, out of the flash cache's way), reached through a pointer as the FX
  * chain's fx_samples and the drums' voice_run_ram */
+#undef KL_ON
 BRK_RAM static float kv_tick_ram(kv_t *v, const kc_t *c) { return kv_tick_in(v, c); }
 static float (*volatile kv_tick_p)(kv_t *, const kc_t *) = kv_tick_ram;
 #define kv_tick(v, c) kv_tick_p(v, c)
