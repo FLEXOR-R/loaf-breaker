@@ -82,6 +82,7 @@ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_PAT, OBJ_STEP, OBJ_PG0, OBJ_KG0 = O
        OBJ_NG0 = OBJ_SG0 + 4, OBJ_KLAB = OBJ_NG0 + 4,
 #if LB_BIG
        OBJ_KX2B, OBJ_KX2C, OBJ_KX2D,     /* (LOAF BREAKER's VST: kx2's rest, every break's white keys and split) */
+       OBJ_KFXMB,                        /* (the VST: kfxm's rest past PLAT_STORE_MAX, 9 Dec 2026: its splits and WAVE) */
 #endif
        OBJ_NOBJ };
 #define OBJ_KFXM (OBJ_NG0 + 1)          /* (LOAF BREAKER, 0.9.26: each kick's FX section, EQ and FX1 FX2: 0xBA000) */

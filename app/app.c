@@ -2305,8 +2305,29 @@ typedef struct {
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
 #define KFXM_WV offsetof(kfxm_t, kwv)
-_Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
+#if LB_BIG
+/* (the VST, 9 Dec 2026: its 128 breaks' splits and the WAVE pass PLAT_STORE_MAX: the rest in OBJ_KFXMB) */
+_Static_assert(sizeof(kfxm_t) <= 2u * PLAT_STORE_MAX, "kfxm fits its objects");
+static int kfxm_save(void)
+{
+    return plat_store_save(OBJ_KFXM, &kfxm, PLAT_STORE_MAX) == 0 &&
+                   plat_store_save(OBJ_KFXMB, (uint8_t *)&kfxm + PLAT_STORE_MAX, sizeof kfxm - PLAT_STORE_MAX) == 0
+               ? 0 : -1;
+}
+static int kfxm_load(void)
+{
+    int n = lbs_load(OBJ_KFXM, &kfxm, PLAT_STORE_MAX), m;
+    if (n < (int)PLAT_STORE_MAX)
+        return n;
+    m = lbs_load(OBJ_KFXMB, (uint8_t *)&kfxm + PLAT_STORE_MAX, sizeof kfxm - PLAT_STORE_MAX);
+    return n + (m > 0 ? m : 0);
+}
+#else
+_Static_assert(sizeof(kfxm_t) <= 3840u, "a store object holds 3840 bytes");
+#define kfxm_save() plat_store_save(OBJ_KFXM, &kfxm, sizeof kfxm)
+#define kfxm_load() lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm)
+#endif
 static float *kfx_f(uint32_t j, uint32_t i)   /* the kick FX slot j's setting i (KFX_NF of them) */
 {
     brk_fxslot_t *s = &set.kfx[j % BRK_KFX_SLOTS];
@@ -2493,7 +2514,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
            (sw_put(), un_put(), klab_save() == 0) &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
-           (kfx_put(set.kslot), plat_store_save(OBJ_KFXM, &kfxm, sizeof kfxm) == 0) &&   /* (each kick's FX, 0.9.26) */
+           (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
            (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
                                           * break's white keys, 0.9.71) */
 }
@@ -3980,7 +4001,7 @@ void app_init(void)
         if (kn < (int)sizeof km2 || km2.magic != KM2_MAGIC)
             km2_defaults();
         {
-            int kn2 = lbs_load(OBJ_KFXM, &kfxm, sizeof kfxm);
+            int kn2 = kfxm_load();
             if (kn2 < (int)KFXM_OLD || kfxm.magic != KFXM_MAGIC)
                 kfx_all();               /* (0.9.26: each kick's FX section; before, the one they shared) */
             if (kn2 < (int)KFXM_SPL)    /* (8 Dec 2026: an object from before BRK CHAIN: no chain) */
