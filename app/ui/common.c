@@ -605,11 +605,24 @@ static uint8_t tut_heard, tut_drs;   /* (LOAF BREAKER, 0.252: the drums played o
  * 0). The pads' code asks PAD_BIT(pad) */
 #define OCT_KBIT 27u                     /* (2 Dec 2026: SEL / REC + OCT- / OCT+ as two more black keys, bits 27 and 28 of
                                           * the keys: the FM-1 has 27 keys, 0..26) */
+/* (9 Dec 2026, FLEXOR: "quand le break change et que je lance un kick ça loupe l'input": input() asked bk_fn some
+ * 13,000 times a frame through PAD_BIT) each key's function worked out once and kept while nothing it hangs on moved:
+ * the frame (bkm_seq, bumped by input() and each encoder detent: a layout edited), SEL's and REC's keys down */
+static uint32_t bkm_seq, bkm_at = 0xFFFFFFFFu;
+static uint16_t bkm_sel, bkm_rec;
+static uint8_t bkm_f[13];
 static uint32_t bkf_mask(uint32_t f)
 {
     uint32_t j, m = 0u;
+    if (bkm_at != bkm_seq || bkm_sel != bk_sel_dn || bkm_rec != bk_rec_dn) {
+        for (j = 0; j < 13u; j++)
+            bkm_f[j] = (uint8_t)bk_fn(j);
+        bkm_at = bkm_seq;
+        bkm_sel = bk_sel_dn;
+        bkm_rec = bk_rec_dn;
+    }
     for (j = 0; j < 13u; j++)            /* (2 Dec 2026: 11 / 12 SEL or REC + OCT- / OCT+, bits OCT_KBIT + 0 / 1) */
-        if (bk_fn(j) == f)
+        if (bkm_f[j] == f)
             m |= 1u << (j < 11u ? BK[j] : OCT_KBIT + j - 11u);
     return m;
 }

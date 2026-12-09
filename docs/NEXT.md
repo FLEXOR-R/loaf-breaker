@@ -45,3 +45,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - A split now changes with no gap either: switching it on or off, its B, its bars or B's pitch, and CHANGE BY SPLIT,
   all come in at the loop's end without the short cut they had, a roll held going on through it. DISPO goes round
   (after GRID, HALF again). A roll started where nothing plays takes the half the DISPO gives that 16th.
+- Playing, ALGORITHM now browses the breaks: turn through the names (shown grey in the header, NEXT BREAK?) without
+  anything changing; once you stop turning for 0.7 s, the break shown is asked and comes in at the loop's end.
+- A break change no longer holds the FM-1 up on the loop's first beat (the moment you play a kick): writing the new break,
+  working out its hits and its coloured wave are spread over the frames that follow, a few ms each. And the black keys'
+  functions are looked up once a frame instead of thousands of times: the keys and knobs answer quicker everywhere.

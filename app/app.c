@@ -2963,6 +2963,11 @@ static brk_break_t brk_cur[2];           /* the bank's break playing (pcm_a hold
 static uint32_t n_synth;                 /* 0; 1 in a build with no bank: a synthesised break (brk_synth.c) */
 static uint32_t n_breaks;                /* then the bank's valid slots */
 static int32_t brk_next = -1;            /* a break chosen, waiting for the next bar (break_ask), or -1 */
+static int16_t brk_pick = -1;            /* (9 Dec 2026, FLEXOR: "scroller sur les noms des breaks sans que ça refresh au bout
+                                          * d'un cran ... attendre un peu après une sélection") playing, the break ALGORITHM
+                                          * is on, asked once it rests BRK_PICK_MS: main.c break_turn / break_poll; -1 none */
+static uint32_t brk_pick_t;
+#define BRK_PICK_MS 700u
 static uint8_t wave_px[240];             /* the waveform's height per column, for the screen */
 static uint8_t wave_b[240][4] PLAT_POOL; /* (0.9.70, FLEXOR: the strip's colours) each column's height by its level as
                                           * heard (0..20) and its lows, mids, highs (0..255, against the break's loudest) */
@@ -2991,58 +2996,72 @@ static volatile uint8_t out_sound;       /* LOAF BREAKER: a block was heard (ove
 #define LR_TEST_LEN (4u * BRK_SR)
 static volatile uint32_t lr_test;        /* the left / right test (BT AUDIO K3 while streaming): samples left of it */
 
-static void wave_build(const brk_break_t *b)
+/* (9 Dec 2026, FLEXOR: "quand le break change et que je lance un kick ça loupe l'input": the whole of it in the frame
+ * the new break came in held the main loop, the keys read late) the strip's pictures worked out a column at a time:
+ * wave_later starts it, wave_poll goes on each frame for a few ms (main.c), wave_build at once */
+static struct {
+    const brk_break_t *b;
+    uint32_t x;
+    uint8_t p;                           /* 0 idle, 1 the peaks, 2 / 3 the bands' two passes, 4 the blocks */
+    float l1, l2, k1, k2, top, tb;
+} wv;
+static void wave_later(const brk_break_t *b)
 {
-    uint32_t x, i;
-    for (x = 0; x < 240u; x++) {
+    float r = (float)(b->rate ? b->rate : 22050u);
+    wv.b = b;
+    wv.x = 0u;
+    wv.p = 1u;
+    wv.k1 = 1.0f - brk_exp2f_c(-9.0647f * 200.0f / r);
+    wv.k2 = 1.0f - brk_exp2f_c(-9.0647f * 2500.0f / r);
+    wv.top = wv.tb = 1e-9f;
+    wv.l1 = wv.l2 = 0.0f;
+}
+static int wave_step(void)               /* one column (a block in the last pass); 1: done */
+{
+    const brk_break_t *b = wv.b;
+    uint32_t x = wv.x, i;
+    if (!wv.p)
+        return 1;
+    if (wv.p == 1u) {
         uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u, pk = 0u;
         for (i = a; i < z; i++) {
-            int32_t s = b->pcm[i] < 0 ? -b->pcm[i] : b->pcm[i];
-            if ((uint32_t)s > pk)
-                pk = (uint32_t)s;
+            int32_t v = b->pcm[i] < 0 ? -b->pcm[i] : b->pcm[i];
+            if ((uint32_t)v > pk)
+                pk = (uint32_t)v;
         }
         wave_px[x] = (uint8_t)(pk * 24u / 32768u);
-    }
-    {                                    /* (0.9.70) the strip's colours: each column's mean level and its three bands, a
+    } else if (wv.p <= 3u) {             /* (0.9.70) the strip's colours: each column's mean level and its three bands, a
                                           * one-pole split at ~200 Hz and ~2.5 kHz (the CDJ view's); the height the mean's
                                           * 0.8th power against the loudest (the hits stand out of a squashed break). Two
-                                          * passes, the loudest first: nothing kept on the stack */
-        float k1 = 1.0f - brk_exp2f_c(-9.0647f * 200.0f / (float)(b->rate ? b->rate : 22050u)),
-              k2 = 1.0f - brk_exp2f_c(-9.0647f * 2500.0f / (float)(b->rate ? b->rate : 22050u)), top = 1e-9f, tb = 1e-9f;
-        uint32_t p;
-        for (p = 0; p < 2u; p++) {
-            float l1 = 0.0f, l2 = 0.0f;
-            for (x = 0; x < 240u; x++) {
-                uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u;
-                float s[4] = {0.0f, 0.0f, 0.0f, 0.0f}, n = (float)(z > a ? z - a : 1u);
-                for (i = a; i < z; i++) {
-                    float v = (float)b->pcm[i] * (1.0f / 32768.0f);
-                    l1 += (v - l1) * k1;
-                    l2 += (v - l2) * k2;
-                    s[0] += brk_absf(v);
-                    s[1] += brk_absf(l1);
-                    s[2] += brk_absf(l2 - l1);
-                    s[3] += brk_absf(v - l2);
-                }
-                for (i = 0; i < 4u; i++)
-                    s[i] /= n;
-                if (!p) {
-                    top = s[0] > top ? s[0] : top;
-                    for (i = 1u; i < 4u; i++)
-                        tb = s[i] > tb ? s[i] : tb;
-                    continue;
-                }
-                for (i = 0; i < 4u; i++) {
-                    float q = s[i] / (i ? tb : top);
-                    q = q > 1e-4f ? brk_exp2f_c(0.8f * brk_log2f_c(q)) : 0.0f;
-                    wave_b[x][i] = (uint8_t)((i ? 255.0f : 20.0f) * (q > 1.0f ? 1.0f : q) + 0.5f);
-                }
-            }
+                                          * passes, the loudest first */
+        uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u;
+        float s[4] = {0.0f, 0.0f, 0.0f, 0.0f}, n = (float)(z > a ? z - a : 1u);
+        for (i = a; i < z; i++) {
+            float v = (float)b->pcm[i] * (1.0f / 32768.0f);
+            wv.l1 += (v - wv.l1) * wv.k1;
+            wv.l2 += (v - wv.l2) * wv.k2;
+            s[0] += brk_absf(v);
+            s[1] += brk_absf(wv.l1);
+            s[2] += brk_absf(wv.l2 - wv.l1);
+            s[3] += brk_absf(v - wv.l2);
         }
-    }
-    blk_n = (uint8_t)(b->nslices < BLK_N ? b->nslices : BLK_N);
-    for (x = 0; x < BLK_N; x++) {
-        uint32_t a = x < blk_n ? b->slice[x] : 0u, z = x < blk_n ? b->slice[x + 1] : 0u, c;
+        for (i = 0; i < 4u; i++)
+            s[i] /= n;
+        if (wv.p == 2u) {
+            wv.top = s[0] > wv.top ? s[0] : wv.top;
+            for (i = 1u; i < 4u; i++)
+                wv.tb = s[i] > wv.tb ? s[i] : wv.tb;
+        } else
+            for (i = 0; i < 4u; i++) {
+                float q = s[i] / (i ? wv.tb : wv.top);
+                q = q > 1e-4f ? brk_exp2f_c(0.8f * brk_log2f_c(q)) : 0.0f;
+                wave_b[x][i] = (uint8_t)((i ? 255.0f : 20.0f) * (q > 1.0f ? 1.0f : q) + 0.5f);
+            }
+    } else {
+        uint32_t a, z, c;
+        blk_n = (uint8_t)(b->nslices < BLK_N ? b->nslices : BLK_N);
+        a = x < blk_n ? b->slice[x] : 0u;
+        z = x < blk_n ? b->slice[x + 1] : 0u;
         for (c = 0; c < BLK_W; c++) {
             uint32_t i0 = a + (z - a) * c / BLK_W, i1 = a + (z - a) * (c + 1u) / BLK_W, pk = 0u;
             for (i = i0; i < i1; i++) {
@@ -3053,6 +3072,18 @@ static void wave_build(const brk_break_t *b)
             blk_px[x][c] = (uint8_t)(pk * 19u / 32768u);
         }
     }
+    if (++wv.x >= (wv.p == 4u ? BLK_N : 240u)) {
+        wv.x = 0u;
+        wv.l1 = wv.l2 = 0.0f;
+        wv.p = (uint8_t)(wv.p == 4u ? 0u : wv.p + 1u);
+    }
+    return !wv.p;
+}
+static void wave_build(const brk_break_t *b)
+{
+    wave_later(b);
+    while (!wave_step())
+        ;
 }
 
 /* a bank's slot i (0..), or 0 when absent or not sane (size: the bytes the bank may span; CHOPPAH 1.4's) */
@@ -3382,13 +3413,36 @@ static uint32_t split_slices(const bank_slot_t *s, uint32_t bar, uint32_t from, 
 static struct {
     uint32_t b, la, lb, m;
     uint8_t own, barb;
+    uint32_t fb, i, o;                   /* (split_tail's steps: B's bar from fb in its slot, decoded up to i, o written) */
+    uint32_t fa, ai;                     /* (split_head's: A's bar from fa in its slot, decoded up to ai) */
+    const uint8_t *asrc;
+    uint8_t ap16;
+    adpcm_state_t ast;
+    const uint8_t *src;
+    const bank_slot_t *sb;
+    adpcm_state_t st;
 } spx;
 static uint32_t bar_from(const bank_slot_t *s, uint32_t bar)
 {
     uint32_t bars = s->bars ? s->bars : 1u;
     return (s->len / bars * (bar < bars ? bar : bars - 1u)) & ~1u;
 }
-static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d)
+static int split_head_step(uint32_t n)   /* (A's bar into place, n samples' worth a call; 1: whole) */
+{
+    uint32_t la = spx.la, end = spx.fa + la;
+    int16_t *dst = pcm_a + SP_MID - la;
+    if (spx.ap16 && spx.ai < end) {
+        memcpy(dst, (const int16_t *)(const void *)spx.asrc + spx.fa, 2u * la);
+        spx.ai = end;
+    }
+    for (; spx.ai < end && n; spx.ai++, n--) {
+        int16_t v = adpcm_at(&spx.ast, spx.asrc, spx.ai);
+        if (spx.ai >= spx.fa)
+            dst[spx.ai - spx.fa] = v;
+    }
+    return spx.ai >= end;
+}
+static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d, int now)
 {
     const uint8_t *ka;
     const bank_slot_t *sa = slot_of(a, &ka), *sb = slot_of(b, &ka);
@@ -3402,7 +3456,16 @@ static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d)
     if (la < 64u || lb < 64u || lb > 7u * la)
         return 0;
     sa = slot_of(a, &ka);
-    bar_decode(ka, sa, split_bars_of(a) & 1u, pcm_a + SP_MID - la, la, &fa);
+    fa = bar_from(sa, split_bars_of(a) & 1u);
+    spx.asrc = ka + sa->data_off;
+    spx.ap16 = (uint8_t)BANK_PCM16(sa);
+    spx.fa = fa;
+    spx.ai = 0u;
+    spx.ast.pred = 0;
+    spx.ast.index = 0u;
+    spx.la = la;
+    if (now)
+        (void)split_head_step(0xFFFFFFFFu);
     spx.own = (uint8_t)(a < WK_NB && kfxm.spd[a] >> 4 & 1u && !spv_a);   /* (8 Dec 2026: B at its own pitch: its bar as
                                           * it is, its slices where they fall) */
     m = spx.own ? lb : la;
@@ -3429,35 +3492,62 @@ static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d)
     d->name[k] = 0;
     return d;
 }
-static void split_tail(void)             /* B's bar from pcm_a's middle: as it is (ITS OWN), or repitched to A's bar,
-                                          * decoded to pcm_a's end and read forwards into place (the reads ahead) */
+/* B's bar from pcm_a's middle: as it is (ITS OWN), or repitched to A's bar, decoded to pcm_a's end and read forwards
+ * into place (the reads ahead). In steps (9 Dec 2026): split_tail_begin, then split_tail_step(n) n samples' worth a call
+ * (the glide's: a frame each, its reads guarded up to split_tail_done), 1 when whole */
+static void split_tail_begin(void)
 {
     const uint8_t *kb;
-    const bank_slot_t *sb = slot_of(spx.b, &kb);
-    uint32_t la = spx.la, lb = spx.lb, o, fb;
-    int16_t *raw, *dst = pcm_a + SP_MID;
-    float r, pos;
-    if (!sb)
-        return;
-    if (spx.own) {
-        bar_decode(kb, sb, spx.barb, dst, lb, &fb);
-        return;
+    spx.sb = slot_of(spx.b, &kb);
+    spx.src = spx.sb ? kb + spx.sb->data_off : 0;
+    spx.fb = spx.sb ? bar_from(spx.sb, spx.barb) : 0u;
+    spx.i = spx.o = 0u;
+    spx.st.pred = 0;
+    spx.st.index = 0u;
+}
+static uint32_t split_tail_done(void)    /* B's samples in place so far */
+{
+    return spx.own ? (spx.i > spx.fb ? spx.i - spx.fb : 0u) : spx.o;
+}
+static int split_tail_step(uint32_t n)
+{
+    uint32_t la = spx.la, lb = spx.lb, end = spx.fb + lb;
+    int16_t *raw = spx.own ? pcm_a + SP_MID : pcm_a + CH_PCM_MAX - lb, *dst = pcm_a + SP_MID;
+    if (!spx.sb)
+        return 1;
+    if (BANK_PCM16(spx.sb) && spx.i < end) {   /* (the VST's 16-bit bank: read in place) */
+        memcpy(raw, (const int16_t *)(const void *)spx.src + spx.fb, 2u * lb);
+        spx.i = end;
     }
-    raw = pcm_a + CH_PCM_MAX - lb;
-    bar_decode(kb, sb, spx.barb, raw, lb, &fb);
-    r = (float)lb / (float)la;
-    for (o = 0, pos = 0.0f; o < la; o++, pos = (float)o * r) {   /* 4-point Hermite, as the voices read */
+    for (; spx.i < end && n; spx.i++, n--) {   /* (the bars before B's decoded and let go: ADPCM reads forwards) */
+        int16_t v = adpcm_at(&spx.st, spx.src, spx.i);
+        if (spx.i >= spx.fb)
+            raw[spx.i - spx.fb] = v;
+    }
+    if (spx.i < end)
+        return 0;
+    if (spx.own)
+        return 1;
+    for (n = n ? n / 4u + 1u : 0u; spx.o < la && n; spx.o++, n--) {   /* 4-point Hermite, as the voices read */
+        float pos = (float)spx.o * ((float)lb / (float)la);
         int32_t i = (int32_t)pos, y;
         float t = pos - (float)i, xm = (float)raw[i > 0 ? i - 1 : 0], x0 = (float)raw[i];
         float x1 = (float)raw[(uint32_t)i + 1u < lb ? i + 1 : i], x2 = (float)raw[(uint32_t)i + 2u < lb ? i + 2 : i];
         float c1 = 0.5f * (x1 - xm), c2 = xm - 2.5f * x0 + 2.0f * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm) + 1.5f * (x0 - x1);
         y = (int32_t)(((c3 * t + c2) * t + c1) * t + x0);
-        dst[o] = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : y);
+        dst[spx.o] = (int16_t)(y > 32767 ? 32767 : y < -32768 ? -32768 : y);
     }
+    return spx.o >= la;
+}
+static void split_tail(void)
+{
+    split_tail_begin();
+    while (!split_tail_step(0xFFFFFFFFu))
+        ;
 }
 static const brk_break_t *split_load(uint32_t a, uint32_t b, brk_break_t *d)
 {
-    if (!split_head(a, b, d))
+    if (!split_head(a, b, d, 1))
         return 0;
     split_tail();
     return d;
@@ -3497,9 +3587,10 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
  * the voices carried over); its second bar is written next, over the old second bar no longer played (brk_guard keeps
  * the new break's reads before it meanwhile). gl.stage 1: the first bar in place, waiting for the loop; 2: in, the
  * second bar to write */
+#define GL_CHUNK 12288u                  /* (samples written a frame: a few ms on the FM-1) */
 static struct {
     uint8_t stage, sp;
-    uint32_t brk, len, mid;
+    uint32_t brk, len, mid, w;           /* (w: the second bar written up to, 0 not begun) */
     int16_t *dst;
     const uint8_t *src;
     const bank_slot_t *slot;
@@ -3531,13 +3622,13 @@ static const brk_break_t *glide_begin(uint32_t i)   /* the first bar written, th
     gl.brk = i;
     gl.sp = 0u;
     if (spv_a || split_on_of(i)) {       /* (9 Dec 2026: a split, its A's bar now, B's once in: split_tail) */
-        if (!split_head(spv_a ? spv_a - 1u : i, spv_a ? i : split_b_of(i), gl.d))
+        if (!split_head(spv_a ? spv_a - 1u : i, spv_a ? i : split_b_of(i), gl.d, 0))
             return 0;
         gl.sp = 1u;
         gl.mid = spx.la;
+        gl.w = 0u;
         memcpy(gl.d->roles, brk_get_break()->roles, sizeof gl.d->roles);
-        gl.stage = 1u;
-        brk_swap_at_loop(gl.d);
+        gl.stage = 3u;                   /* (9 Dec 2026: its first bar written a frame at a time: glide_poll) */
         return gl.d;
     }
     gl.slot = s;
@@ -3547,31 +3638,93 @@ static const brk_break_t *glide_begin(uint32_t i)   /* the first bar written, th
     gl.dst = pcm_mid(s->len);
     gl.st.pred = 0;
     gl.st.index = 0u;
-    glide_write(0u, gl.mid);
+    gl.w = 0u;
     break_hdr(gl.d, s);
     memcpy(gl.d->roles, brk_get_break()->roles, sizeof gl.d->roles);   /* (the old roles meanwhile, CHAOS's; the new
                                           * ones once whole: break_after) */
-    gl.stage = 1u;
-    brk_swap_at_loop(gl.d);
+    gl.stage = 3u;                       /* (9 Dec 2026: its first bar written a frame at a time: glide_poll) */
     return gl.d;
+}
+static uint32_t glide_need(uint32_t i)   /* (9 Dec 2026: break_poll's lead: the first bar's samples to decode, the
+                                          * bars before it in the slot too: ADPCM reads forwards) */
+{
+    const uint8_t *bk;
+    const bank_slot_t *s = slot_of(spv_a ? spv_a - 1u : i, &bk);
+    uint32_t bars;
+    if (!s)
+        return 0u;
+    bars = s->bars ? s->bars : 1u;
+    if (!spv_a && !split_on_of(i))
+        return s->len / 2u;
+    return s->len / bars * (1u + ((spv_a ? split_bars_of(spv_a - 1u) : split_bars_of(i)) & 1u));
+}
+static int glide_bar1(uint32_t n)        /* (stage 3: the first bar, n samples' worth; 1: whole) */
+{
+    uint32_t to;
+    if (gl.sp)
+        return split_head_step(n);
+    to = gl.w + n < gl.mid && gl.w + n > gl.w ? gl.w + n : gl.mid;
+    glide_write(gl.w, to);
+    gl.w = to;
+    return to >= gl.mid;
 }
 static int glide_poll(void)              /* 1: the new break whole (set.brk, its roles and wave to do) */
 {
+    if (gl.stage == 3u) {                /* (its first bar a frame's worth at a time, then handed over for the loop) */
+        if (glide_bar1(GL_CHUNK)) {
+            gl.w = 0u;
+            gl.stage = 1u;
+            brk_swap_at_loop(gl.d);
+        }
+        return 0;
+    }
     if (gl.stage == 1u && !brk_swap_waiting() && brk_get_break() == gl.d)
         gl.stage = 2u;
     if (gl.stage != 2u)
         return 0;
-    brk_guard(0, (int32_t)gl.mid);       /* (its second bar being written: its reads there silent) */
-    if (gl.sp)
-        split_tail();
-    else
-        glide_write(gl.mid, gl.len);
+    if (!gl.w)                           /* (its second bar not written yet: its reads there silent) */
+        brk_guard(0, (int32_t)gl.mid);
+    if (gl.sp) {                         /* (9 Dec 2026: a frame's worth at a time, the keys read between: its reads up to
+                                          * what is written, the rest silent meanwhile) */
+        if (!gl.w)
+            split_tail_begin();
+        gl.w = 1u;
+        if (!split_tail_step(GL_CHUNK)) {
+            brk_guard(0, (int32_t)(gl.mid + split_tail_done()));
+            return 0;
+        }
+    } else {
+        uint32_t to;
+        if (!gl.w)
+            gl.w = gl.mid;
+        to = gl.w + GL_CHUNK < gl.len ? gl.w + GL_CHUNK : gl.len;
+        glide_write(gl.w, to);
+        gl.w = to;
+        if (to < gl.len) {
+            brk_guard(0, (int32_t)to);
+            return 0;
+        }
+    }
     brk_guard(0, 0x7FFFFFFF);
     gl.stage = 0u;
+    gl.w = 0u;
     return 1;
+}
+static void glide_now(void)             /* (asked too late to write a frame at a time: the first bar at once, in at the
+                                          * loop's end all the same) */
+{
+    (void)glide_bar1(0xFFFFFFFFu);
+    gl.w = 0u;
+    gl.stage = 1u;
+    brk_swap_at_loop(gl.d);
 }
 static void glide_cancel(void)           /* (the loop passed before it was asked: in at the next step instead) */
 {
+    if (gl.stage == 3u) {                /* (its first bar not whole yet: now, at once) */
+        (void)glide_bar1(0xFFFFFFFFu);
+        gl.w = 0u;
+        gl.stage = 1u;
+    }
     brk_swap_at_loop(0);
     brk_split_disp(0, 0u, 1.0f);         /* (no DISPO until B is written: glide_poll, then split_push) */
     if (gl.stage == 1u && brk_get_break() != gl.d) {

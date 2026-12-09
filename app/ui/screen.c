@@ -347,8 +347,9 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         } else
             cv_rect(8, 9, 10, 10, C_DIM);
         {                                /* the break, the pattern (> one queued), REC */
-            int32_t x = cv_text(24, 6, &FONT_B, b ? hdr_brk_name() : "NO BREAK",   /* (amber: still to come) */
-                                brk_next >= 0 ? C_AMB : C_WHITE);
+            int32_t x = cv_text(24, 6, &FONT_B, !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) :
+                                hdr_brk_name(), brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
+                                          * still to come; grey: browsed, 9 Dec 2026) */
             t[0] = 0;
             if (ch_run >= 0 || ch_pend >= 0) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
                 chain_name(t, 0, (uint32_t)(ch_pend >= 0 ? ch_pend : ch_run));

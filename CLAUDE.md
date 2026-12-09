@@ -420,6 +420,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   never set since 0.9.73) removed. Room: draw_keq and the PG_KEQ input paths LB_BIG only (common.c `KEQ_PG`: the
   FM-1 never shows PG_KEQ, the Studio passes through it headless). Image 581,516 B: 48 B left; then DETEST 175 out of
   the bank (FLEXOR): 551,116 B, ~30 KB left.
+- The break change spread over frames (9 Dec 2026, FLEXOR: "quand le break change et que je lance un kick ça loupe
+  l'input"; callgrind: bk_fn 32 % of the host's run, ~13,000 calls a frame from input()'s PAD_BIT, and the swap's frame
+  doing the second bar, the roles, wave_build (~5.6 M instructions) and a whole redraw): common.c bkf_mask keeps each key's
+  function (`bkm_f`) while the frame (`bkm_seq`, bumped by input() and each enc_one detent), bk_sel_dn and bk_rec_dn
+  stay; app.c wave_build a stepper (`wv`, `wave_later`, `wave_step` a column a call), glide's first bar (stage 3,
+  `glide_bar1`, the split's `split_head_step`) and second (`gl.w`, `split_tail_step`) GL_CHUNK 12,288 samples a frame,
+  the reads guarded up to what is written; main.c `post_poll` (break_after: the roles the frame after, then the
+  pictures 3 ms a frame), break_poll's lead from `glide_need` (the first bar's samples, a split's bars before it too),
+  too late for that: `glide_now` (at once, as before). Scenario spglide-like checks: no gap; dropnext.
+- Breaks browsed while playing (9 Dec 2026, FLEXOR: "scroller sur les noms des breaks sans que ça refresh au bout d'un
+  cran ... attendre un peu après une sélection"): main.c break_turn playing sets app.c `brk_pick` (NEXT BREAK?, the header's
+  name grey: screen.c), break_poll asks it once ALGORITHM rests BRK_PICK_MS 700 (or stopped); stopped, at once. Probe
+  bpick; scenario brkpick (tutorial dropbreak dropkpick dropppat brkglide splitdispo wait for it).
 - SONG › CHAIN and BRK CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... jusqu'à 256 steps"; "8
   colonnes de 8, comme dans track"; then "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça
   recommencera à 1 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"; "quand je mets sur pause ...

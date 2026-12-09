@@ -1,0 +1,37 @@
+# LOAF BREAKER (9 Dec 2026, FLEXOR: "quand c'est sur PLAY, je puisse scroller sur le noms des breaks sans que ça refresh
+# au bout d'un cran ... attendre un peu après une selection pour etre sur que c'est ce break que je voulais"): playing,
+# ALGORITHM browses the breaks' names (the header grey, NEXT BREAK?), nothing asked; resting 700 ms, the one shown is
+# asked (amber), in at the loop's end. Stopped, at once as ever.
+#   app/build/host/loaf-breaker_host tests/scenarios/brkpick.txt app/build/scenarios
+wait 4200
+expect brk 0
+tap PLAY
+wait 600
+turn ALGO 1 10
+wait 150
+expect bpick 1
+expect brk_next -1
+turn ALGO 1 10
+wait 150
+turn ALGO 1 10
+wait 150
+expect bpick 3
+expect brk_next -1
+shot brkpick_browse.png
+turn ALGO -1 10
+wait 400
+expect bpick 2
+expect brk_next -1
+wait 500
+expect bpick -1
+expect brk_next 2
+shot brkpick_asked.png
+wait 3500
+expect brk 2
+expect brk_next -1
+tap PLAY
+wait 300
+turn ALGO 1 10
+wait 200
+expect bpick -1
+expect brk 3

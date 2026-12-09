@@ -272,8 +272,10 @@ HOME again for the waveform. SYSTEM › DISPLAY sets the view, its colours and i
 
 ### The breaks
 
-**ALGORITHM** picks the next or previous break. Its name shows at once and, playing, it comes in at the end of the loop playing (its 32 steps), with no gap: the new break is written beside the old one while its second bar plays;
-stopped, at once. The built-in breaks, slowest first, two bars each, played at your tempo:
+**ALGORITHM** picks the next or previous break. Playing, it browses: the header shows the name in grey (NEXT BREAK?) and
+nothing changes while you turn; rest the knob 0.7 s and the break shown is asked (its name amber), then it comes in at
+the end of the loop playing (its 32 steps), with no gap: the new break is written beside the old one while its second
+bar plays. Stopped, at once. The built-in breaks, slowest first, two bars each, played at your tempo:
 
 | Break | From |
 | --- | --- |

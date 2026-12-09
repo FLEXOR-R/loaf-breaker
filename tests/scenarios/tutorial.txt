@@ -39,6 +39,7 @@ tapkey w8
 wait 5400
 expect tut 3
 turn ALGO 1 80
+wait 700
 wait 5400
 expect tut 4
 key b1 down

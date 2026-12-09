@@ -390,6 +390,13 @@ static void break_ask(uint32_t i);
  * half latched any more, so ALGORITHM always A) */
 static void break_turn(int32_t d)
 {
+    if (playing_now()) {                 /* (9 Dec 2026: browsed, the names alone; asked when ALGORITHM rests, break_poll) */
+        brk_pick = (int16_t)bord_step(brk_pick >= 0 ? (uint32_t)brk_pick : set.brk, d);
+        brk_pick_t = plat_ms();
+        app_say("NEXT BREAK?", break_name((uint32_t)brk_pick));
+        ui.redraw |= RG_HEAD;
+        return;
+    }
     break_ask(bord_step(set.brk, d));   /* (1 Dec 2026: in the player's order, the site's BREAKS page's) */
 }
 static uint8_t brk_by_drop;              /* (the drop's own DROP BRK asking: not the player's) */
@@ -602,17 +609,48 @@ static void reset_all(void)
  * break, after a split): the old way, the old break on until just before the loop's end, muted as late as the decode
  * allows (brk_ld_ms, brk_fr_ms: the frame's gap and the decode measured on the machine); stopped or in the GAP, at once */
 static uint16_t brk_ld_ms = 40u, brk_fr_ms = 20u;
-static void break_after(const brk_break_t *b)   /* (the new break whole: its roles, the strip) */
+/* (the new break whole: its roles, then the strip's pictures. 9 Dec 2026, FLEXOR: "quand le break change et que je
+ * lance un kick ça loupe l'input": done in the frame it came in, on the loop's first beat, they held the keys' reading;
+ * now the roles the frame after, the pictures a few ms a frame: post_poll, from break_poll each frame) */
+static const brk_break_t *post_b;
+static uint8_t post_st;                  /* (1 the roles to do, 2 the pictures under way) */
+static void break_after(const brk_break_t *b)
 {
-    brk_auto_roles((brk_break_t *)b);
-    wave_build(b);
-    ui.redraw |= RG_ALL;
+    post_b = b;
+    post_st = 1u;
+    ui.redraw |= RG_HEAD;
+}
+static void post_poll(void)
+{
+    uint32_t t0;
+    if (post_st == 1u) {
+        brk_auto_roles((brk_break_t *)post_b);
+        wave_later(post_b);
+        post_st = 2u;
+        return;
+    }
+    if (post_st != 2u)
+        return;
+    t0 = plat_ms();
+    while (!wave_step())
+        if (plat_ms() - t0 >= 3u)
+            return;
+    post_st = 0u;
+    ui.redraw |= RG_WAVE | RG_BLOCKS;
 }
 static void break_poll(void)
 {
     static uint32_t mark, last;
     static uint8_t muting;
     uint32_t now = plat_ms();
+    post_poll();
+    if (brk_pick >= 0 && (!playing_now() || now - brk_pick_t >= BRK_PICK_MS)) {   /* (the break browsed: asked now) */
+        uint32_t i = (uint32_t)brk_pick;
+        brk_pick = -1;
+        ui.redraw |= RG_HEAD;
+        if (i != set.brk)
+            break_ask(i);
+    }
     {                                    /* (the main loop's frames, how far apart: the slowest lately) */
         uint32_t dt = now - last;
         last = now;
@@ -622,7 +660,8 @@ static void break_poll(void)
     if (gl.stage) {                      /* (a glide on its way: its second bar once in) */
         brk_status_t st;
         brk_status(&st);
-        if (gl.stage == 1u && brk_swap_waiting() && st.step >= 0 && st.step < 16 && st.phase > 0.3f)
+        if (((gl.stage == 1u && brk_swap_waiting() && st.phase > 0.3f) || gl.stage == 3u) && st.step >= 0 &&
+            st.step < 16)
             glide_cancel();              /* (the loop passed while its first bar was written: at the next step) */
         if (glide_poll()) {
             set.brk = (uint8_t)gl.brk;
@@ -651,10 +690,15 @@ static void break_poll(void)
                                           * break's step, ms) */
             float left = ((float)(n - 1 - st.step) + (1.0f - st.phase)) * step;   /* (to the loop's end) */
             if (glide_ok((uint32_t)brk_next)) {
-                float need = 3.0f * (float)brk_fr_ms + 0.5f * (float)brk_ld_ms + 30.0f;
+                float need = (float)(4u + glide_need((uint32_t)brk_next) / GL_CHUNK) * (float)brk_fr_ms +
+                             0.5f * (float)brk_ld_ms + 30.0f;   /* (9 Dec 2026: its first bar written GL_CHUNK a frame,
+                                          * the frames it takes before the loop's end, and three to spare) */
+                int late = left < (float)(1u + glide_need((uint32_t)brk_next) / GL_CHUNK) * (float)brk_fr_ms + 10.0f;
                 if (st.step < n / 2 || left > (need > step ? need : step))
                     return;              /* (its second bar playing, and only just enough time left to write) */
                 if (glide_begin((uint32_t)brk_next)) {   /* (9 Dec 2026: a split too, CHANGE BY SPLIT's loop too) */
+                    if (late)            /* (no time to write it a frame at a time: at once, as before) */
+                        glide_now();
                     spv_on = spv_a != 0u;
                     spv_hold = spv_on;
                     if (!spv_a)
@@ -692,9 +736,7 @@ static void break_poll(void)
         spv_a = 0u;
         split_push();
         muting = 0u;
-        if (!kx2.chaos[0])
-            brk_auto_roles((brk_break_t *)b);
-        wave_build(b);                   /* (the strip's wave, after) */
+        break_after(b);                  /* (the roles and the strip's wave, after: a frame at a time) */
     }
     ui.redraw |= RG_ALL;
 }
@@ -952,6 +994,7 @@ static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent (SELECT on
 static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (input's: SELECT, ALGORITHM, PRESETS a
                                           * detent at a time, 0.9.83) */
 {
+    bkm_seq++;                           /* (a detent may change a key's function: bkf_mask afresh) */
     ui.touched = 1u;
     tut_heard = 0u;                  /* (LOAF BREAKER: a knob turned: heard again only after it) */
     if (k >= EN_K1 && k <= EN_K4) {  /* (LOAF BREAKER: the TUTORIAL's counts: the kick's knobs, SEL + K4) */
@@ -1372,6 +1415,7 @@ static void input(void)
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms(), i, sel_now = btn >> B_SEL & 1u;
     uint32_t raw;                        /* (0.9.50: the keys as pressed; keys without SEL WHITE's held) */
     uint32_t kdn, kup, bdn;
+    bkm_seq++;                           /* (9 Dec 2026: the keys' functions afresh this frame: bkf_mask) */
     if (ctl_on) {                        /* (0.9.79: CONTROLLER: the keys go to the VST) */
         ctl_input();
         return;
@@ -6007,8 +6051,8 @@ int app_expect(const char *what, int *got)
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
-                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown"};
-    int v[362];
+                                    "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick"};
+    int v[363];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -6452,6 +6496,7 @@ int app_expect(const char *what, int *got)
     v[359] = spv_on;
     v[360] = brk_get_break() ? (int)brk_get_break()->len : 0;
     v[361] = set.brk < WK_NB ? kfxm.spd[set.brk] >> 4 & 1 : 0;
+    v[362] = brk_pick;
     v[341] = (int)xb_skips;              /* (the first kicks after KIL CROSS left whole) */
     v[340] = (int)dspare();              /* (D SPARE: 0 OFF, 1 SNARE, 2 HAT, 3 SN+HAT, 4 RAISED) */
     v[329] = set2.bc[2];                 /* (5 Dec 2026: SHRED's EVERY, 7 OFF) */

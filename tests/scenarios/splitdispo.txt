@@ -64,7 +64,7 @@ wait 300
 expect spc 1
 shot split_plus.png
 turn ALGO 1 10
-wait 1000
+wait 3200
 expect spv 1
 expect brk 1
 shot split_change.png
@@ -74,6 +74,7 @@ expect brk 1
 expect brk_next -1
 # back on break 1 (BY SPLIT again), its split as it was; B at its own pitch: the break longer than two of A's bars
 turn ALGO -1 10
+wait 700
 wait 6500
 expect brk 0
 expect spv 0

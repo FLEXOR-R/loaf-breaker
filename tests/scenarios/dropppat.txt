@@ -36,6 +36,7 @@ shot dropppat_pat.png
 press SEL
 turn ALGO 1 10
 release SEL
+wait 700
 wait 300
 expect brk_next 1
 turn PRESET 16 10

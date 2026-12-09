@@ -24,6 +24,7 @@ expect kslot 3
 expect dkpick 6
 shot dropkpick_kick.png
 turn ALGO 1 10
+wait 700
 wait 400
 expect brk_next 1
 shot dropkpick_brk.png
