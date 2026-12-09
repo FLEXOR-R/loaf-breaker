@@ -1374,7 +1374,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   POSITION (ten detents a curve), K2 DRIVE (D+ DRIVE, selk 4 0), K3 SCAN -70..70 (the position at the hit, back as the
   pitch envelope falls; off_turn's safety), K4 TABLE (the same place in another table); DISTO's AMOUNT is how much is
   heard. D+'s K2 TYPE (selk 4 1: the D+ page, the knob functions, BEGINNER's DIST K3, motions) a curve a detent, its
-  table kept. ui/kick.c wv_*, `wv_picture` (the curve at DISTO's real drive, the table's nine curves one behind the other in perspective (each smaller, closer and darker further back, on a receding floor: FLEXOR, "on voit pas vraiment la perspective"), the first in front, the heard one amber, between two both red (FLEXOR: "j'aimais bien ce visuel", the waterfall over the 3 x 3), the table's name; DISTO
+  table kept. ui/kick.c wv_*, `wv_picture` (the curve at DISTO's real drive, the table's nine curves the right side's width, one under the other 4 px apart, no frame, crossing, the others white, the heard one amber, between two both red (FLEXOR's photo of the first TEST's screen: "j'aimais bien ce visuel", "rien ne ressemble à ça" to a waterfall and a perspective tried before it), the table's name; DISTO
   OFF grey), drawn on WT and D+ (kfq_page). Host `kset wv.pos|table|scan` (dtype: untagged); probes wvpos wvtab;
   scenario wavetable (kickpost wreck reorg prexsub encfast recounted); engine test. The first TEST's WAVE stage (its
   own DRIVE and MIX, after the DISTOs) gone; a kick saved from it reads untagged. The PRE EQ's bells skip a flat band
