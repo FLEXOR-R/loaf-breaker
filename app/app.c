@@ -2996,7 +2996,8 @@ static int16_t pcm_a[CH_PCM_MAX] PLAT_POOL;
 #if LB_BIG
 #define CH_DUB_LEN 176400u               /* (LOAF BREAKER's VST: 2 s a side, every time at every tempo) */
 #else
-#define CH_DUB_LEN 24256u                /* the dub delay's line: 0.55 s a side, 3/8 down to 123 BPM, 1/4 to 82 (0.9.71,
+#define CH_DUB_LEN 24224u                /* the dub delay's line: 0.55 s a side, 3/8 down to 123 BPM, 1/4 to 82 (9 Dec 2026:
+                                          * 32 samples less, 0.13 %, for the RAM DISTO's CLASSIC formulas take; 0.9.71,
                                           * FLEXOR, for the RAM; 0.65 s in 0.9.99-0.9.103, the drums' room and the kicks'
                                           * FX sections in RAM then; back to 0.55 s on 30 Nov 2026, FLEXOR, for the RAM the
                                           * drums from RAM take; 0.70 s before 0.9.71) */

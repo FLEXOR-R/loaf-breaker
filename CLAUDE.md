@@ -1368,8 +1368,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   blended), `kick_wt_at` (the pictures). D+ TYPE is the place: kfxm.kwv[20] (kick.h kick_wv_t {pos 0..80, tag 0xD0 |
   table, scan}; app.c `kwv_at`, `dt_table` / `dt_pos` / `dt_set`: dt_set tags it and writes KICK_T_TYPE the nearest old
   type, for an older firmware and the VST); untagged (an older save, a built-in PRESET, RESET KICK, COPY of one) reads
-  D+ TYPE n as CLASSIC n x 10, as it sounded (CLASSIC's curves are D+'s formulas, interpolated over 129 points: near,
-  not bit for bit). The DPL key off sends it untagged (D+ TYPE 0: FOLD), as before. KICK › DIST's second part WT (KP_WAVE,
+  D+ TYPE n as CLASSIC n x 10, as it sounded (CLASSIC worked out by D+'s own formulas, kick.c `wt_cls`, not read from the table: bit for bit as before, every TYPE, checked on 81 kicks against 7b3facc's engine, FLEXOR: "si ... je peux toujours avoir les exacts mêmes résultats publie tout"; the table's 129 points had smoothed CRUSH's steps and WRAP's jump, heard; its RAM: the dub line 32 samples shorter). The DPL key off sends it untagged (D+ TYPE 0: FOLD), as before. KICK › DIST's second part WT (KP_WAVE,
   part KP_PART_WV KP_BASE + 35; DIST WT D+ SCR HARM XSUB D ENV WRECK MB DRV), the header DISTORTION WAVETABLE: K1
   POSITION (ten detents a curve), K2 DRIVE (D+ DRIVE, selk 4 0), K3 SCAN -70..70 (the position at the hit, back as the
   pitch envelope falls; off_turn's safety), K4 TABLE (the same place in another table); DISTO's AMOUNT is how much is

@@ -105,6 +105,7 @@ typedef struct {
     float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
     float tpos, tscan;                   /* (9 Dec 2026) DISTO's wavetable: its position (0..8), SCAN (on the hit) */
     uint8_t tbase;                       /* the table's first curve in KICK_WT */
+    uint16_t tdcb;                       /* its curves whose offset is taken off (KICK_WT_DCB), a bit each */
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
@@ -139,19 +140,54 @@ BRK_INL float wt_one(uint32_t c, float h)
     a = &KICK_WT[c][xi];
     return (float)a[0] + (float)(a[1] - a[0]) * xf;
 }
-/* the table from base at a position (0..8): two curves, between them */
+/* (9 Dec 2026, FLEXOR: "si la wavetable remplace les types de disto ... et que je peux toujours avoir les exacts mêmes
+ * résultats"): CLASSIC's curve c worked out as D+'s TYPE c always was, not read from the table (CRUSH's steps and WRAP's
+ * jump, smoothed by 129 points, were heard), so a kick of an older save sounds bit for bit as before */
+BRK_INL float wt_cls(uint32_t c, float h)
+{
+    float t = h * 0.25f + 0.25f, z;
+    t -= (float)(int32_t)t;
+    if (t < 0.0f)
+        t += 1.0f;
+    z = 1.0f - 4.0f * brk_absf(t - 0.5f);   /* (FOLD) */
+    switch (c) {
+    case 1u:                             /* CLIP */
+        return brk_clampf(h, -1.0f, 1.0f);
+    case 2u:                             /* CRUSH */
+        return (float)(int32_t)(z * 4.0f) * 0.25f;
+    case 3u:                             /* RECT, TUBE, HALF: their offset taken off by the caller (KICK_WT_DCB) */
+        return 2.0f * brk_absf(soft(h));
+    case 4u:
+        return h > 0.0f ? soft(h * 1.8f) : 0.6f * soft(h * 0.7f);
+    case 5u:
+        return h > 0.0f ? 2.0f * soft(h * 1.5f) : 0.0f;
+    case 6u:                             /* SINE */
+        return brk_sin_turns(h * 0.25f);
+    case 7u:                             /* WRAP */
+        t = h * 0.5f + 0.5f;
+        t -= (float)(int32_t)t;
+        if (t < 0.0f)
+            t += 1.0f;
+        return 2.0f * t - 1.0f;
+    case 8u:                             /* FUZZ */
+        return soft(h * 6.0f) * 1.15f;
+    default:
+        return z;
+    }
+}
+/* the table from base at a position (0..8): two curves, between them (one place each works out a curve: the RAM's room) */
 BRK_INL float wt_at(uint32_t base, float pos, float h)
 {
-    int32_t fi;
-    float ff, za;
+    int32_t fi, j, n;
+    float ff, z[2];
     pos = brk_clampf(pos, 0.0f, 8.0f);
     fi = (int32_t)pos;
-    fi = fi > 7 ? 7 : fi;
     ff = pos - (float)fi;
-    za = wt_one(base + (uint32_t)fi, h);
-    if (ff > 0.0f)
-        za += (wt_one(base + (uint32_t)fi + 1u, h) - za) * ff;
-    return za * (1.0f / KICK_WT_ONE);
+    n = fi < 8 && ff > 0.0f ? 2 : 1;
+    for (j = 0; j < n; j++)              /* (CLASSIC: D+'s formulas; the others the table) */
+        z[j] = base == 0u ? wt_cls((uint32_t)(fi + j), h)
+                          : wt_one(base + (uint32_t)(fi + j), h) * (1.0f / KICK_WT_ONE);
+    return n == 2 ? z[0] + (z[1] - z[0]) * ff : z[0];
 }
 BRK_COLD float kick_wt_at(uint32_t table, float pos, float h)
 {
@@ -387,6 +423,12 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
                 c->tbase = 0u;
                 c->tpos = (float)(KICK_T_TYPE(k) < KICK_T_TYPES ? KICK_T_TYPE(k) : 0u);
                 c->tscan = 0.0f;
+            }
+            {
+                uint32_t q;
+                c->tdcb = 0u;
+                for (q = 0; q < KICK_WT_CURVES; q++)
+                    c->tdcb |= (uint16_t)((uint32_t)KICK_WT_DCB[c->tbase + q] << q);
             }
         }
         c->trel = 0.0012f * brk_exp2f_c(-tl * 0.07f);   /* (+50: ~11x slower, the fold hangs on; -50: faster) */
@@ -881,8 +923,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
                 p = brk_clampf(p + c->tscan * v->pe, 0.0f, 8.0f);
             z = wt_at(c->tbase, p, h);
             fi = (int32_t)p;
-            fi = fi > 7 ? 7 : fi;
-            if (KICK_WT_DCB[c->tbase + (uint32_t)fi] || (p > (float)fi && KICK_WT_DCB[c->tbase + (uint32_t)fi + 1u])) {
+            if (((uint32_t)c->tdcb >> fi & 1u) || (p > (float)fi && ((uint32_t)c->tdcb >> (fi + 1) & 1u))) {
                 v->rdc += (z - v->rdc) * 0.002f;
                 z -= v->rdc;
             }
