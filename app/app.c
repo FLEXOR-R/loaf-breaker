@@ -1459,8 +1459,6 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
         kick_ps_t p = set2.kps[set.kslot % KICK_MEMS];
         if (ko_off(KO_WRK, BKF_WRK))
             w.type = 0u;
-        if (ko_off(KO_MBD, BKF_MBD))
-            memset(p.mb, 0, sizeof p.mb);
         if (ko_off(KO_HRM, BKF_HRM))
             memset(p.hm, 0, sizeof p.hm);
         if (ko2_off(KO2_DEN, BKF_DEN))

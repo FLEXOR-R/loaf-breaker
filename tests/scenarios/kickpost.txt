@@ -1,5 +1,5 @@
 # LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4", then "crée carrément un onglet EQ ... avec le pre eq et l'eq
-# basique, en les séparant bien"): KICK › DIST's HARMONICS, DRIVE ENV, WRECK, MB DRIVE; KICK › EQ: PRE L M H, then the
+# basique, en les séparant bien"): KICK › DIST's HARMONICS, DRIVE ENV, WRECK (MB DRIVE out on 9 Dec 2026); KICK › EQ: PRE L M H, then the
 # KICK EQ's EQ L M H (K1 DB, K2 FREQ, K3 Q, K4 LEVEL); each kick its own (another kick: none, back: kept); SAVE, a
 # restart: kept.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickpost.txt app/build/scenarios
@@ -39,13 +39,6 @@ turn K1 1 10
 wait 200
 expect psde0 1
 shot kickpost_denv.png
-turn ALGO 2 10
-wait 300
-expect kpage 30
-turn K3 30 10
-wait 200
-expect psmb2 60
-shot kickpost_mb.png
 turn SELECT 1 10
 wait 300
 expect ksect 5
@@ -83,6 +76,5 @@ reboot
 wait 4200
 expect psq0 4
 expect psh0 40
-expect psmb2 60
 expect psde0 1
 expect keqlo 70

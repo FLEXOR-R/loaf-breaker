@@ -354,7 +354,7 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 9u, 6u, 1u, 1u, 7u};
+static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 8u, 6u, 1u, 1u, 7u};
 #define KS_EQ 5u                         /* (2 Dec 2026, FLEXOR: "un onglet EQ ... avec le pre eq et l'eq basique, en les séparant
                                           * bien": PRE L M H, then EQ L M H after a gap, KS_EQ_SPLIT their first) */
 #define KS_EQ_SPLIT 3u
@@ -364,9 +364,9 @@ static const uint8_t KSECT[KSECTS][11] = {{32u}, {7u, 8u, 3u, 4u, 30u, 33u},   /
                                           * the parts before where they were) */
                                          {0u, 1u, 2u, 5u, 6u, 18u, 19u, 9u, 10u}, {28u, 29u, 20u, 26u, 34u},   /* (TAIL: its GATE
                                           * last, 0.9.45) */
-                                        {15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u, 43u}, {35u, 36u, 38u, 40u, 41u, 42u},
+                                        {15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u}, {35u, 36u, 38u, 40u, 41u, 42u},
                                         {13u}, {14u},   /* (2 Dec 2026, FLEXOR: DIST DISTO D+ SCREAM, HARMONICS, XSUB,
-                                          * DRIVE ENV, WRECK, MB DRIVE; EQ: PRE L M H, then the KICK EQ's EQ L M H, a gap
+                                          * DRIVE ENV, WRECK (MB DRIVE out on 9 Dec 2026, FLEXOR); EQ: PRE L M H, then the KICK EQ's EQ L M H, a gap
                                           * between; EQ B and EQ S out of MORE) */   /* (DIRT: PRE EQ,
                                           * PRE EQ +, SUB SPLIT last, 0.9.82; 0.9.87, FLEXOR: PRL PRM PRH, then XSUB) */
                                         {21u, 27u, 22u, 23u, 24u, 25u, 31u}};   /* (KNOBS: KP_BASE + 10 ..; 26 CLEAN MORPH;
@@ -937,7 +937,7 @@ static void wv_turn(int i, int32_t d)
  * KICK EQ after it all (set.keq, brk_fx.c brk_fx_kick_eq: a low shelf, a bell, a high shelf), a part a band as PRE L / M
  * / H: K1 DB (-12 .. 12), K2 FREQ (LOW 40 .. 400 Hz, MID 200 Hz .. 5 kHz, HIGH 2 .. 16 kHz), K3 Q (the MID's set.keq[5],
  * the shelves' set2.kps keq_q), K4 LEVEL (the EQ's, on all three);
- * MB DRIVE K1 LOW, K2 MID, K3 HIGH (each band's drive, 0 CLEAN), K4 SPLIT (60 .. 600 Hz, MID to 5 x it); HARMONICS K1
+ * (MB DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive"); HARMONICS K1
  * 2ND .. K4 5TH (-100 .. 100 %); DRIVE ENV K1 MODE (OFF ATTACK TAIL), K2 DEPTH, K3 TIME, K4 TARGET (ALL DRIVE DISTO).
  * Each kick memory its own (set2.kps, kick.h kick_ps_t) */
 static const char *const DE_MODE[KICK_DE_MODES] = {"OFF", "ATTACK", "TAIL"};
@@ -954,7 +954,6 @@ static float keq_qv(uint32_t b)          /* (its Q) */
 {
     return b == 1u ? 0.3f * brk_exp2f(set.keq[5] * 3.737f) : 0.707f * brk_exp2f_c((float)ps_cur()->keq_q[b >> 1] * 0.25f);
 }
-static float ps_split(const kick_ps_t *x) { return 60.0f * brk_exp2f_c((float)x->mb[3] * 0.0332193f); }
 static void ps_value(int i, char *t)
 {
     const kick_ps_t *x = ps_cur();
@@ -966,17 +965,6 @@ static void ps_value(int i, char *t)
             hundredths_text(keq_qv(b), t);
         else
             keq_jtext(i == 0 ? KEQ_G[b] : i == 1 ? KEQ_F[b] : 7u, t);
-        return;
-    }
-    if (ui.kpage == KP_MBD) {
-        if (i == 3)
-            hz_text(ps_split(x), t);
-        else if (!x->mb[i])
-            text_cat(t, "CLEAN");
-        else {
-            int_text(x->mb[i], t);
-            text_cat(t, "%");
-        }
         return;
     }
     if (ui.kpage == KP_HARM) {
@@ -1013,8 +1001,6 @@ static float ps_norm(int i)
     if (po_page())
         return i == 2 ? (b == 1u ? set.keq[5] : (float)(x->keq_q[b >> 1] + 8) * 0.05f)
                : set.keq[i == 0 ? KEQ_G[b] : i == 1 ? KEQ_F[b] : 7u];
-    if (ui.kpage == KP_MBD)
-        return (float)x->mb[i] * 0.01f;
     if (ui.kpage == KP_HARM)
         return (float)(x->hm[i] + 100) * 0.005f;
     if (i == 0 || i == 3 || !x->de[0])
@@ -1027,7 +1013,7 @@ static void ps_off_v(uint32_t c, int i, char *t) { (void)c; ps_value(i, t); }
 static void ps_turn(int i, int32_t d)
 {
     kick_ps_t *x = ps_cur();
-    if ((ui.kpage == KP_MBD || ui.kpage == KP_HARM) && off_turn(100u + ui.kpage, 0u, i, d, ps_off_t, ps_off_v))
+    if (ui.kpage == KP_HARM && off_turn(100u + ui.kpage, 0u, i, d, ps_off_t, ps_off_v))
         return;                          /* (4 Dec 2026: OFF / CLEAN held a moment, common.c off_turn) */
     uint32_t b = (uint32_t)(ui.kpage - KP_EQL);
     int dir = d > 0 ? 1 : -1;
@@ -1040,10 +1026,6 @@ static void ps_turn(int i, int32_t d)
             uint32_t j = i == 0 ? KEQ_G[b] : i == 1 ? KEQ_F[b] : i == 2 ? 5u : 7u;
             set.keq[j] = knob_f(set.keq[j], d, 0.02f, 0.0f, 1.0f);
         }
-    } else if (ui.kpage == KP_MBD) {
-        if (i < 3 && !x->mb[0] && !x->mb[1] && !x->mb[2] && !x->mb[3])
-            x->mb[3] = 40u;              /* (from nothing: SPLIT at ~150 Hz) */
-        x->mb[i] = (uint8_t)clamp((int32_t)x->mb[i] + d * 2, 0, 100);
     } else if (ui.kpage == KP_HARM) {    /* (4 Dec 2026, FLEXOR: "un petit cran de sécurité": turned across OFF it stops
                                           * there, held a moment by off_turn) */
         int32_t v = x->hm[i], n = v + d * 2;

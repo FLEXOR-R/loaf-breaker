@@ -732,6 +732,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `wr_norm` / `wr_turn` (`WR_NAME`; from OFF: AMOUNT 50, TONE 50, MIX 100). Host `kset wr.type|wr.amt|wr.tone|wr.mix`;
   probes wrtype wramt; scenario wreck (prexsub's ALGORITHM count); engine test (MIX 0 bit for bit, each type another
   kick). Not in the VST's .lbkick blobs yet (set2, not the kick's objects). Image 563,824 B, RAM code 35,584 B.
+- MB DRIVE out (9 Dec 2026, FLEXOR: "enlève le mb drive"): no DIST part (KSECT's DIST row eight: DIST WT D+ SCR HARM
+  XSUB D ENV WRECK), no engine (kick.c kpost gone), set2.kps mb[4] unread; KP_MBD and its part (KP_PART_PS + 3, ed_kpart
+  refuses it) kept as numbers; BKF_MBD kept as a code (saved keys): out of BK_GRID (an empty cell), a key still set to it
+  does nothing, unlit. Scenarios sculptkeys xsbkey peqkey breakmix (K3 one fewer), kickpost, prexsub recounted. Not yet
+  out of the VST nor VST-X.
 - HARMONICS, DRIVE ENV, MB DRIVE; KICK › EQ (2 Dec 2026, FLEXOR: "let's go pour les 4", after "les pre eq ... ça a été
   game changer": shape what goes into the distortion and what comes out; then "crée carrément un onglet EQ ... avec le pre
   eq et l'eq basique, en les séparant bien ... tous les réglages d'une fréquence ensemble"): DIST DISTO D+ SCR HARM XSUB

@@ -2748,13 +2748,14 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wv(&w);
     }
-    {                                    /* (2 Dec 2026, FLEXOR) MB DRIVE, HARMONICS, DRIVE ENV: at 0 (SPLIT, MODE, TIME
-                                          * set) the kick bit for bit; each another kick, bounded; DRIVE ENV's ATTACK and
-                                          * TAIL two kicks */
+    {                                    /* (2 Dec 2026, FLEXOR) HARMONICS, DRIVE ENV: at 0 (MODE, TIME set; MB DRIVE's
+                                          * old bytes, out on 9 Dec 2026, unread) the kick bit for bit; each another kick,
+                                          * bounded; DRIVE ENV's ATTACK and TAIL two kicks */
         kick_ps_t x;
         uint32_t same = 1u, t;
         float h0 = 0.0f, ea[2] = {0.0f, 0.0f};
         memset(&x, 0, sizeof x);
+        x.mb[0] = x.mb[2] = 80u;
         x.mb[3] = 50u;
         x.de[0] = KICK_DE_ATTACK;
         x.de[2] = 50u;
@@ -2762,20 +2763,15 @@ static void test_kick_lab(void)
         kick_run(&k, BRK_SR / 2, 0u);
         for (i = 0; i < BRK_SR / 2; i++)
             same &= kick_buf[i] == ref[i];
-        CHECK(same, "MB DRIVE, HARMONICS, DRIVE ENV at 0: the kick bit for bit");
+        CHECK(same, "HARMONICS, DRIVE ENV at 0 (MB DRIVE's old bytes set): the kick bit for bit");
         for (i = 0; i < BRK_SR / 5; i++)
             h0 += ref[i] * ref[i];
-        for (t = 0; t < 6u; t++) {
+        for (t = 2u; t < 6u; t++) {
             float h1 = 0.0f, pk;
             static const char *const NM[6] = {"MB LOW", "MB HIGH", "HARM 2ND", "HARM ALL", "DRIVE ENV ATTACK",
                                               "DRIVE ENV TAIL"};
             memset(&x, 0, sizeof x);
-            x.mb[3] = 40u;
-            if (t == 0u)
-                x.mb[0] = 80u;
-            else if (t == 1u)
-                x.mb[2] = 80u;
-            else if (t == 2u)
+            if (t == 2u)
                 x.hm[0] = 80;
             else if (t == 3u)
                 x.hm[0] = x.hm[1] = x.hm[2] = x.hm[3] = 100;

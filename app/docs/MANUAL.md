@@ -222,7 +222,7 @@ black keys play their REC functions and K1–K4 their REC functions. **REC + ALG
 
 ### A safety detent at OFF
 
-A setting that has an OFF (DISTO, SCREAM, X FREQ, HARMONICS, MB DRIVE, CHAOS, ROLLS, GATE, any knob function) stays on
+A setting that has an OFF (DISTO, SCREAM, X FREQ, HARMONICS, CHAOS, ROLLS, GATE, any knob function) stays on
 OFF for a moment (0.3 s) when you turn onto it, whatever the knob does, then moves a detent at a time. Turn down fast:
 it lands on OFF without overshooting. The DJ filters (BRK FLT, DRUM FLT) sweep through their middle as they always
 did, and BREAK MIX's faders hold at 0 dB the same way (half a second).
@@ -550,7 +550,7 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | DRV | The kick's DRIVE off / on | DRIVE | | | |
 | SUB | The SUB layer's effect off / on | | | | |
 | SDR | SUB DRIVE: the SUB layer through its DRIVE, or off | SUB DRIVE | | | |
-| XSB | The kick's SUB SPLIT muted / back (§9) | X FREQ | | | |
+| XSB | The kick's SUB SPLIT muted / back (§9) | X FREQ: down to OFF after a pause at 40 Hz; OFF, the key does nothing until K1 is back up | | | |
 | PEQ | The kick's PRE EQ flat / back, its bands kept | PRE LOW | PRE MID | | PRE HIGH |
 
 **KIL's LINK TO** bypasses one effect of the chain while the kicks are out (LINK FX OFF), or plays it only then (ON):
@@ -567,7 +567,6 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | SCK | SCREECH | SCREECH | | | |
 | D+ | DISTO + (heard as plain DISTO) | D+ DRIVE | D+ TYPE | | D+ TAIL |
 | WRK | WRECK | TYPE | AMOUNT | | MIX |
-| MBD | MB DRIVE | LOW | MID | | HIGH |
 | DEN | DRIVE ENV | MODE | DEPTH | | TIME |
 | PNC · GRT · CLK | The PUNCH, GRIT or CLICK layer | LEVEL | | | |
 
@@ -948,7 +947,7 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 | ATTACK | CLICK, CFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYN+, MACRO, OUT |
 | TAIL | TAIL, TAIL+, BASS, MORPH, GATE |
-| DIST | DIST (DISTO), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), D ENV, WRECK, MB DRV |
+| DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), D ENV, WRECK |
 | EQ | PRE L, PRE M, PRE H (before the distortion) · EQ L, EQ M, EQ H (the KICK EQ, after it) |
 | FX1, FX2 | The kick's two effects (ALGORITHM: the effect's parts, PRESETS: the effect, as on the FX page §12) |
 | MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS |
@@ -1003,20 +1002,19 @@ The tail modes:
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | DIST (DISTO) | AMOUNT: the fold distortion | SUB: what stays clean under it | FIZZ: its top, darker or brighter | SUSTAIN: dying with the kick, or a wall |
-| D+ (DISTO +) | DRIVE: the fold's gain | TYPE: FOLD, CLIP, CRUSH, RECT, TUBE, HALF, SINE, WRAP, FUZZ | SCREECH: a resonant whistle, 500 Hz–5 kHz | TAIL: dying fast, or hanging on |
+| WT (wavetable) | POSITION: DISTO's curve, sliding from one to the next | DRIVE: the D+ DRIVE | SCAN: the hit on another curve than the tail | TABLE: CLASSIC, FAT, FOLD, DIGITAL |
+| D+ (DISTO +) | DRIVE: the fold's gain | TYPE: a curve of the wavetable, one a detent (CLASSIC: FOLD, CLIP, CRUSH, RECT, TUBE, HALF, SINE, WRAP, FUZZ) | SCREECH: a resonant whistle, 500 Hz–5 kHz | TAIL: dying fast, or hanging on |
 | SCR (SCREAM) | AMOUNT | SUB: what stays clean under it | SCREAM: the mids it pushes | PUSH: how hard |
 | HARM | 2ND: an octave up | 3RD | 4TH | 5TH (each −100 … +100 %, harmonics added into the drive) |
 | XSUB (SUB SPLIT) | X FREQ: OFF, 40–300 Hz: the lows go round the distortion | SUB LEVEL | SUB DIRT: CLEAN, or its own saturation | SUB DECAY |
 | D ENV (DRIVE ENV) | MODE: OFF, ATTACK (a dirty hit, cleaner tail), TAIL (the other way) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
 | WRECK | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE | AMOUNT | TONE: each type's colour | MIX |
-| MB DRV (MB DRIVE) | LOW: its drive | MID | HIGH | SPLIT: 60–600 Hz |
 
 **The SUB SPLIT** keeps the low end out of the dirt: everything under X FREQ goes round the drive and the DISTOs and
 comes back clean after them. Turned down fast, X FREQ stops at 40 Hz; OFF is one detent more after a short pause. Its
 picture is drawn in frequency: the lows in blue, what goes into the dirt in red.
 
-**WRECK** is a distortion of its own after the DISTOs, heard even with DRIVE and DISTO low. **MB DRIVE** drives the
-kick in three bands after the distortion (LOW drives the sub too: leave it CLEAN to keep the sub round).
+**WRECK** is a distortion of its own after the DISTOs, heard even with DRIVE and DISTO low.
 
 ![HARMONICS](img/kick-harm.png "HARM") ![WRECK: DECIMATE](img/kick-wreck.png "WRECK") ![SUB SPLIT at 120 Hz](img/kick-xsub.png "XSUB")
 

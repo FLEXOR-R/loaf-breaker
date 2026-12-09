@@ -92,7 +92,7 @@ wait 100
 expect xo 1
 turn K2 60 60
 wait 200
-turn ALGO 4 10   # (XSUB, then DRIVE ENV, WRECK, MB DRIVE, round to DISTO; WT after DISTO since 9 Dec 2026)
+turn ALGO 3 10   # (XSUB, then DRIVE ENV, WRECK, round to DISTO; WT after DISTO since 9 Dec 2026; MB DRIVE out the same day)
 wait 300
 expect kpage 5
 # KICK 5: none of it (each kick its own), KICK 4 again: its own back

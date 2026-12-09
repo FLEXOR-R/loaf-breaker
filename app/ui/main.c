@@ -1862,7 +1862,7 @@ static void input(void)
         static const uint8_t KO_B[10] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK};
         uint32_t f;
         for (f = BKF_HRM; f <= BKF_CLK; f++)
-            if (kdn & PAD_BIT(f)) {
+            if (f != BKF_MBD && kdn & PAD_BIT(f)) {   /* (MBD: MB DRIVE out on 9 Dec 2026, nothing) */
                 kick_px_t *x = kpx_at(set.kslot);
                 uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
                 *b ^= KO_B[f - BKF_HRM];
@@ -2088,10 +2088,10 @@ static void input(void)
     {                                    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob
                                           * K1 ... où que je sois ... tous les paramètres où c'est pertinent"): the keys a
                                           * press switches, held: their settings on the knobs (bk_more_*) */
-        static const uint8_t HF[21] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
-                                       BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC,
+        static const uint8_t HF[20] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
+                                       BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_DEN, BKF_PNC,
                                        BKF_GRT, BKF_CLK, BKF_BMX};
-        for (i = 0; i < 21u; i++)
+        for (i = 0; i < 20u; i++)
             if (kdn & PAD_BIT(HF[i])) {
                 ui.pad_focus = (int8_t)HF[i];
                 ui.pad_since = now;
@@ -3568,11 +3568,11 @@ void app_ui_init(void)
  * K3 / K4 CHAOS's AMOUNT and ROLLS, SHR SHRED's MOVE and EVERY, SCH / BSQ BRK SEQ's pattern and MIX (their pages' own
  * code, ui.chpg / ui.plane put back after) */
 /* (4 Dec 2026) the sculpting keys held: d 0 the value into t, else a turn; through the pages' own code (ui.kpage put
- * back after: HARMONICS, MB DRIVE, DRIVE ENV, WRECK), selk's DISTO + (D+ DRIVE, TYPE, TAIL), a layer's LEVEL */
+ * back after: HARMONICS, DRIVE ENV, WRECK), selk's DISTO + (D+ DRIVE, TYPE, TAIL), a layer's LEVEL */
 static void bk_kick_knob(int pad, int k, int32_t d, char *t)
 {
     uint8_t pg = ui.kpage;
-    int i = pad == BKF_HRM ? k : k == 3 ? (pad == BKF_DEN || pad == BKF_MBD ? 2 : 3) : k;   /* (K4: the third or fourth setting) */
+    int i = pad == BKF_HRM ? k : k == 3 ? (pad == BKF_DEN ? 2 : 3) : k;   /* (K4: the third or fourth setting) */
     if (pad == BKF_DPL) {
         if (d)
             selk_turn(4u, i, d);
@@ -3598,7 +3598,7 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
         }
         return;
     }
-    ui.kpage = (uint8_t)(pad == BKF_HRM ? KP_HARM : pad == BKF_MBD ? KP_MBD : pad == BKF_DEN ? KP_DENV : KP_WRECK);
+    ui.kpage = (uint8_t)(pad == BKF_HRM ? KP_HARM : pad == BKF_DEN ? KP_DENV : KP_WRECK);
     if (pad == BKF_WRK) {
         if (d)
             wr_turn(i, d);
@@ -3621,7 +3621,7 @@ static int bk_more(int pad, int k)
     case BKF_BTM: return k == 0;
     case BKF_HRM: case BKF_BMX: return 1;
     case BKF_SCR: case BKF_SCK: case BKF_PNC: case BKF_GRT: case BKF_CLK: return k == 0;
-    case BKF_DPL: case BKF_WRK: case BKF_MBD: case BKF_DEN: return k != 2;   /* (K3 the page's) */
+    case BKF_DPL: case BKF_WRK: case BKF_DEN: return k != 2;   /* (K3 the page's) */
     default: return 0;
     }
 }
@@ -4398,6 +4398,8 @@ static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no messa
         ui.kpage = KP_WAVE;
         return 1;
     }
+    if (p == KP_PART_PS + 3u)            /* (MB DRIVE: out on 9 Dec 2026) */
+        return 0;
     if (p == KP_PART_WRK || (p >= KP_PART_PS && p < KP_PART_PS + 6u)) {   /* (5 Dec 2026: WRECK, the KICK EQ's LOW MID
                                           * HIGH, MB DRIVE, HARMONICS, DRIVE ENV: TERRORs' places read before) */
         ui.kpage = (uint8_t)(p == KP_PART_WRK ? KP_WRECK : KP_EQL + p - KP_PART_PS);
@@ -5968,14 +5970,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             uint8_t *f = a[3] == 't' && a[4] == 'y' ? &w->type : a[3] == 'a' ? &w->amt : a[3] == 't' ? &w->tone : &w->mix;
             *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_TYPES - 1 : 100);
         } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: ps.qN the KICK EQ
-                                          * shelves' Q (0 LOW, 1 HIGH), ps.mN MB DRIVE (3 SPLIT), ps.hN HARMONICS, ps.eN DRIVE
+                                          * shelves' Q (0 LOW, 1 HIGH), ps.hN HARMONICS, ps.eN DRIVE
                                           * ENV (MODE DEPTH TIME TARGET); the raw values) */
             kick_ps_t *x = &set2.kps[set.kslot % KICK_MEMS];
             uint32_t j = (uint32_t)(a[4] - '0');
             if (a[3] == 'q' && j < 2u)
                 x->keq_q[j] = (int8_t)clamp(n, -8, 12);
-            else if (a[3] == 'm')
-                x->mb[j] = (uint8_t)clamp(n, 0, 100);
             else if (a[3] == 'h')
                 x->hm[j] = (int8_t)clamp(n, -100, 100);
             else if (a[3] == 'e')

@@ -108,13 +108,7 @@ typedef struct {
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
-    uint8_t mb_on;                       /* MB DRIVE on */
-    float mb_a1[2], mb_a2[2], mb_a3[2], mb_g[3], mb_n[3], mb_w[3], ivol;   /* MB DRIVE: its two low-passes, each band's
-                                          * drive, make-up, weight; 1 / the kick's volume (driven as before it) */
 } kc_t;
-typedef struct {                         /* (2 Dec 2026) MB DRIVE after the voices (kpost): its two low-passes */
-    float ms[2][2];
-} kpo_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
 static volatile kick_px_t p_px;          /* (0.9.82) kick_set_px */
@@ -550,28 +544,9 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             break;
         }
     }
-    {                                    /* (2 Dec 2026, FLEXOR) MB DRIVE, HARMONICS, DRIVE ENV: the kick
-                                          * playing's (kick_set_ps) */
+    {                                    /* (2 Dec 2026, FLEXOR) HARMONICS, DRIVE ENV: the kick playing's (kick_set_ps;
+                                          * its MB DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive") */
         kick_ps_t x = *(const kick_ps_t *)&p_ps;
-        uint32_t b;
-        c->mb_on = (uint8_t)(x.mb[0] || x.mb[1] || x.mb[2]);
-        c->ivol = c->vol > 1e-4f ? 1.0f / c->vol : 0.0f;
-        if (c->mb_on) {                  /* (two low-passes: LOW under SPLIT, MID under 5 x SPLIT, HIGH the rest; each
-                                          * driven into a soft clip, about as loud, its amount faded in from 0) */
-            float f = 60.0f * brk_exp2f_c((float)(x.mb[3] > 100u ? 100u : x.mb[3]) * 0.0332193f);   /* (10^(s / 100)) */
-            for (b = 0; b < 2u; b++) {
-                float g = brk_tan_pi_c((b ? 5.0f * f : f) / (float)BRK_SR);
-                c->mb_a1[b] = 1.0f / (1.0f + g * (g + 1.41421356f));
-                c->mb_a2[b] = g * c->mb_a1[b];
-                c->mb_a3[b] = g * c->mb_a2[b];
-            }
-            for (b = 0; b < 3u; b++) {
-                float a = (float)(x.mb[b] > 100u ? 100u : x.mb[b]) * 0.01f;
-                c->mb_g[b] = 1.0f + 30.0f * a * a;
-                c->mb_n[b] = 1.4f / brk_exp2f_c(brk_log2f_c(c->mb_g[b]) * 0.5f);   /* (/ sqrt: about as loud) */
-                c->mb_w[b] = a * 5.0f < 1.0f ? a * 5.0f : 1.0f;
-            }
-        }
         c->h2 = (float)x.hm[0] * 0.01f;
         c->h3 = (float)x.hm[1] * 0.01f;
         c->h4 = (float)x.hm[2] * 0.01f;
@@ -1080,34 +1055,6 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 BRK_RAM static float kv_tick_ram(kv_t *v, const kc_t *c) { return kv_tick_in(v, c); }
 static float (*volatile kv_tick_p)(kv_t *, const kc_t *) = kv_tick_ram;
 #define kv_tick(v, c) kv_tick_p(v, c)
-/* (2 Dec 2026, FLEXOR) after the voices (STACK's too), from flash: MB DRIVE (the kick split in three, each band driven on
- * its own, before the kick's volume). Off: x as it is, bit for bit */
-static inline float kpost(kpo_t *s, const kc_t *c, float x)
-{
-    uint32_t i;
-    if (c->mb_on) {
-        float z = x * c->ivol, b[3];
-        for (i = 0; i < 2u; i++) {       /* (LOW: under SPLIT; MID: the rest under 5 x SPLIT; HIGH: the rest) */
-            float *q = s->ms[i], v3 = z - q[1], v1 = c->mb_a1[i] * q[0] + c->mb_a2[i] * v3,
-                  v2 = q[1] + c->mb_a2[i] * q[0] + c->mb_a3[i] * v3;
-            q[0] = 2.0f * v1 - q[0];
-            q[1] = 2.0f * v2 - q[1];
-            b[i] = v2;
-            z -= v2;
-        }
-        b[2] = z;
-        z = 0.0f;
-        for (i = 0; i < 3u; i++)
-            z += b[i] + (soft(b[i] * c->mb_g[i]) * c->mb_n[i] - b[i]) * c->mb_w[i];
-        x = brk_clampf(z, -1.2f, 1.2f) * c->vol;
-    }
-    return x;
-}
-static kpo_t kpo;                        /* (the render's) */
-static void memset_kpo(kpo_t *s)
-{
-    s->ms[0][0] = s->ms[0][1] = s->ms[1][0] = s->ms[1][1] = 0.0f;
-}
 
 BRK_COLD void kick_init(void)
 {
@@ -1209,14 +1156,14 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         if (gk < 1.0f)
             kv.pm += (kv.pm_t - kv.pm) * gk;
         if (!ks_sp)
-            out[i] = kpost(&kpo, &c, kk_tick(&c, &c2));
+            out[i] = kk_tick(&c, &c2);
         else {                           /* the vinyl: the kick's own time runs at the speed, read between */
             float s = ks_sp[i];
             ks_ph += s;
             if (ks_ph >= 1.0f) {
                 ks_ph -= 1.0f;
                 ks_a = ks_b;
-                ks_b = kpost(&kpo, &c, kk_tick(&c, &c2));
+                ks_b = kk_tick(&c, &c2);
             }
             out[i] = (ks_a + (ks_b - ks_a) * ks_ph) * (s < 0.02f ? s * 50.0f : 1.0f);
         }
@@ -1229,7 +1176,6 @@ BRK_COLD void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, 
 {
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}};
     uint32_t i, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     {
         kick_lab_t lab = *(const kick_lab_t *)&p_lab;
@@ -1250,7 +1196,7 @@ BRK_COLD void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, 
         uint32_t s;
         float pk = 0.0f;
         for (s = 0; s < per; s++) {
-            float a = brk_absf(kpost(&po, &c, kv_tick(&v, &c)));
+            float a = brk_absf(kv_tick(&v, &c));
             if (a > pk)
                 pk = a;
         }
@@ -1263,7 +1209,6 @@ BRK_COLD void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t 
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};   /* (app.c's scope: the highs up, they are quieter) */
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}};
     uint32_t i, j, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     float l1 = 0.0f, l2 = 0.0f, e[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     {
@@ -1285,7 +1230,7 @@ BRK_COLD void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t 
         uint32_t s;
         float pk[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         for (s = 0; s < per; s++) {
-            float x = kpost(&po, &c, kv_tick(&v, &c)), b[4];
+            float x = kv_tick(&v, &c), b[4];
             l1 += (x - l1) * 0.0285f;    /* (~200 Hz) */
             l2 += (x - l2) * 0.356f;     /* (~2.5 kHz) */
             b[0] = brk_absf(l1);
@@ -1307,7 +1252,6 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
 {
     kc_t c;
     kv_t v;
-    kpo_t po = {{{0.0f}}};
     uint32_t i, total = ms * (BRK_SR / 1000u), per = total / (n ? n : 1u);
     {
         kick_lab_t lab = *(const kick_lab_t *)&p_lab;
@@ -1328,7 +1272,7 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
         uint32_t s;
         float best = 0.0f;
         for (s = 0; s < per; s++) {
-            float x = kpost(&po, &c, kv_tick(&v, &c));
+            float x = kv_tick(&v, &c);
             if (brk_absf(x) > brk_absf(best))
                 best = x;
         }
@@ -1344,7 +1288,6 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
 typedef struct {
     kc_t c;
     kv_t v;
-    kpo_t po;
     uint32_t n, per, i, s, rgb, on;
     float l1, l2, e[4], pk[4], h;
     uint8_t (*col)[4];
@@ -1382,7 +1325,6 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     kp.l1 = kp.l2 = 0.0f;
     for (j = 0; j < 4u; j++)
         kp.e[j] = kp.pk[j] = 0.0f;
-    memset_kpo(&kp.po);
     kp.on = n && kp.per;
 }
 BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
@@ -1390,7 +1332,7 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
     uint32_t j;
     while (kp.on && ticks--) {
-        float x = kpost(&kp.po, &kp.c, kv_tick(&kp.v, &kp.c));
+        float x = kv_tick(&kp.v, &kp.c);
         if (kp.rgb) {                    /* (kick_rgb's bands, each followed ~15 ms down) */
             float b[4];
             kp.l1 += (x - kp.l1) * 0.0285f;

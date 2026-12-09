@@ -199,7 +199,7 @@ float kick_wt_at(uint32_t table, float pos, float h);   /* table's curves at a p
  * distortion already, FLEXOR: "si ils eq tous les deux après la disto c'est la même chose non ?") */
 typedef struct {
     uint8_t old[9];                      /* (the first TEST's POST EQ: unread) */
-    uint8_t mb[4];                       /* MB DRIVE: LOW, MID, HIGH 0..100, SPLIT 0..100 (60 .. 600 Hz) */
+    uint8_t mb[4];                       /* (MB DRIVE's LOW, MID, HIGH, SPLIT: out on 9 Dec 2026, FLEXOR; unread) */
     int8_t hm[4];                        /* HARMONICS: 2ND 3RD 4TH 5TH, -100 .. 100 */
     uint8_t de[4];                       /* DRIVE ENV: MODE (KICK_DE_*), DEPTH 0..100, TIME 0..100 (10 ms .. 1 s), TARGET
                                           * (0 ALL, 1 DRIVE, 2 DISTO) */

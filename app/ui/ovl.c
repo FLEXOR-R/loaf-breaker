@@ -158,7 +158,8 @@ static const uint8_t BK_GRID[5][10] = {
     {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
     {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, BKF_MOT, BKG_OWN},
     {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
-    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},
+    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKG_NONE, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place empty:
+                                          * MB DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive") */
     {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
 static const char *const BKG_FAM[5] = {"BREAK", "LIVE", "KICK", "SCULPT", "DRUMS"};
 static const uint16_t BKG_COL[5] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),

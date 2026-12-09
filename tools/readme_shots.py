@@ -16,7 +16,7 @@ BG, TILE, GAP = (40, 40, 46), 240, 10
 GRIDS = {  # the picture: (columns, the scenarios' shots in order; 2 Dec 2026, FLEXOR: "met a jour la page github, tout,
            # surtout les captures d'écran")
     "screens": (3, "u0_splash u3_intro_full site_cdj home_slices km_big taptempo"),
-    "kick": (4, "km_preset kickpost_harm wreck kickpost_mb subsplit preeq kickpost_eq kickpost_denv"),
+    "kick": (4, "km_preset kickpost_harm wreck subsplit preeq kickpost_eq kickpost_denv"),
     "break": (3, "poly_play chaos_page chaosplus brkcore split_page stepbrk"),
     "drums": (4, "sv_bar sv_lane_kick seqfill hatopen snl_make snl_clap d_big_clap h_step"),
     "pads": (4, "p_roll8 p_gate a_freeze p_filter a_flt p_arp tri_on rollview_color"),

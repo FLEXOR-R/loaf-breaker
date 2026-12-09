@@ -263,7 +263,7 @@ static const char *const PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function,
                                           * D+ DRIVE, D+ TYPE, D+ TAIL (K3 the page's); WRK TYPE, AMOUNT, MIX; MBD LOW, MID,
                                           * HIGH; DEN MODE, DEPTH, TIME; PNC GRT CLK the layer's LEVEL) */
     {"SCREAM", 0, 0, 0}, {"SCREECH", 0, 0, 0}, {"D+ DRIVE", "D+ TYPE", 0, "D+ TAIL"},
-    {"TYPE", "AMOUNT", 0, "MIX"}, {"LOW", "MID", 0, "HIGH"}, {"MODE", "DEPTH", 0, "TIME"},
+    {"TYPE", "AMOUNT", 0, "MIX"}, {0, 0, 0, 0}, {"MODE", "DEPTH", 0, "TIME"},
     {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0}, {"LEVEL", 0, 0, 0},
     {"KICK", "SNARE", "HAT", "ACTIVE"},
     {"NOTE", "TARGET", 0, "LATCH"}};   /* (8 Dec 2026, FLEXOR: NTE held, its own NOTE, TARGET, LATCH; K3 the page's) */   /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) */            /* (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) */   /* (SCH, BSQ held: BRK SEQ's pattern
@@ -1295,7 +1295,7 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_SCK: return !(x->xoff & (KO_SCK | KO_DPL)) && KICK_T_SCREECH(k);
         case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || dt_pos() || dt_table() || kwv_at(set.kslot)->scan || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
         case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
-        case BKF_MBD: return !(x->xoff & KO_MBD) && (p->mb[0] || p->mb[1] || p->mb[2]);
+        case BKF_MBD: return 0;          /* (MB DRIVE out on 9 Dec 2026: a key still set to it does nothing) */
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
         default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
         }
