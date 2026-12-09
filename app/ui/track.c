@@ -720,6 +720,7 @@ static void track_dropped(void)
                                           * knob could be given any more (SK_CODE)) */
 #define SK_GATE 30u                      /* (0.9.86, FLEXOR: "les options gate, Break Filter, et drum filter doivent être des knob assignables aussi": HOME's K1 GATE) */
 #define SK_XO 29u                        /* (0.9.86, FLEXOR: "un knob assign pour l'XFREQ de l'onglet xsub": SUB SPLIT's X FREQ) */
+static uint8_t xo_key;                  /* (9 Dec 2026: SK_XO turned by the XSB key held: OFF reachable) */
 /* (LOAF BREAKER, 10 Nov 2026: on the screen TERROR is DISTO, TERROR 2 SCREAM, TERROR + DISTO +, its settings D+ ..: names
  * a newcomer reads; the code keeps TERROR's) */
 static const char *const SK_NAME[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "DISTO +", "DRIVE", "D+ TYPE",
@@ -1061,8 +1062,14 @@ static void selk_turn(uint32_t f, int i, int32_t d)
                                           * fonctionne dépendamment du mute ou du unmute": the knob the frequency
                                           * alone, 40 .. 300 Hz, never OFF, never the XSB key's mute; the KICK menu's X
                                           * FREQ still both) */
-            x->xo = (uint8_t)clamp((int32_t)x->xo + d, 1, (int32_t)KICK_XO_N);
-        else if (f >= SK_PRE + 3u)
+        {
+            x->xo = xo_key ? xo_turn(x->xo, d)   /* (9 Dec 2026, FLEXOR: "mettre à 0 (off) le xsub sur la touche
+                                          * noire": the XSB key held, its K1 down to OFF too, after X FREQ's pause at
+                                          * 40 Hz; up from OFF 40 Hz) */
+                           : (uint8_t)clamp((int32_t)x->xo + d, 1, (int32_t)KICK_XO_N);
+            if (!x->xo)                  /* (OFF: muted too; K1 back to 40 Hz, the key brings it back) */
+                x->xoff |= 1u;
+        } else if (f >= SK_PRE + 3u)
             x->eq_f[b] = (int8_t)clamp((int32_t)x->eq_f[b] + d, KPX_FLO[b], KPX_FHI[b]);
         else
             x->eq_g[b] = (int8_t)clamp((int32_t)x->eq_g[b] + d, -KICK_PX_DB, KICK_PX_DB);

@@ -69,3 +69,36 @@ release SEL
 wait 100
 expect xo 1
 expect xoff 0
+# (9 Dec 2026, FLEXOR: "mettre à 0 (off) le xsub sur la touche noire ... ne peut être réactivé par la touche noire a
+# moins que je sois remonté a au moins 40hz"): XSB held, its K1 goes on down to OFF after X FREQ's pause at 40 Hz;
+# OFF, the key switches nothing; K1 up again: 40 Hz, muted, the key brings it back
+key b0 down
+wait 100
+turn K1 -1 10
+wait 400
+turn K1 -1 10
+wait 100
+key b0 up
+wait 100
+expect xo 0
+expect xoff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 0
+expect xoff 1
+key b0 down
+wait 100
+turn K1 1 10
+wait 100
+key b0 up
+wait 100
+expect xo 1
+expect xoff 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect xo 1
+expect xoff 0

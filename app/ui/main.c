@@ -1955,11 +1955,17 @@ static void input(void)
                                           * freq afin de jouer en live"): XSB, a switch: the kick's SUB SPLIT muted (its X FREQ
                                           * kept) or on again */
         kick_px_t *x = kpx_at(set.kslot);
-        x->xoff ^= 1u;                   /* (FLEXOR: "un on off qui ne remet pas le sub split à 100hz, juste activation
+        if (!x->xo)                      /* (9 Dec 2026, FLEXOR: "un xsub en off grâce à K1 ne peut être réactivé par la
+                                          * touche noire à moins que je sois remonté à au moins 40hz": X FREQ OFF, the
+                                          * key switches nothing) */
+            app_say("SUB SPLIT", "X FREQ OFF: K1 UP");
+        else {
+            x->xoff ^= 1u;               /* (FLEXOR: "un on off qui ne remet pas le sub split à 100hz, juste activation
                                           * désactivation, comme un mute": X FREQ never touched) */
-        changed_kick();
-        set_dirty = 1u;
-        app_say("SUB SPLIT", x->xoff & 1u ? "OFF" : "ON");
+            changed_kick();
+            set_dirty = 1u;
+            app_say("SUB SPLIT", x->xoff & 1u ? "OFF" : "ON");
+        }
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_SPL)) {        /* LOAF BREAKER (0.9.78, FLEXOR: "rajoute une touche noire split on / off"): SPL,
@@ -3668,7 +3674,9 @@ static void bk_more_turn(int pad, int k, int32_t d)
     int32_t f = bk_more_sk(pad, k);
     uint8_t pg = ui.chpg, pl = ui.plane;
     if (f >= 0) {
+        xo_key = pad == BKF_XSB;         /* (9 Dec 2026: XSB's K1 down to OFF too) */
         selk_turn((uint32_t)f, 0, d);
+        xo_key = 0u;
         ui.redraw |= RG_FOOT;
         return;
     }

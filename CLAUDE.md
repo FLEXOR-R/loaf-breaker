@@ -230,7 +230,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   `BKF_XSB`, last in BKF_* (after CLP): a press, the kick's SUB SPLIT muted or back (kick_px_t `xoff` toggled, its old
   rsv[0]; app.c klab_send hands kick_set_px xo 0 then; FLEXOR: "comme un mute", X FREQ never touched); lit while heard; X FREQ turned on its page (kpx_turn) clears xoff; the knob
   function SK_XO (29 Nov 2026, FLEXOR: "il fonctionne dépendamment du mute ou du unmute") the frequency alone, 1..KICK_XO_N
-  (40-300 Hz, never OFF), xoff untouched, its value "M " before the Hz while muted; each kick's (kx2.px), COPY copies it, a built-in PRESET clears it. CUSTOM / SEL BLACK / REC; probe
+  (40-300 Hz, never OFF), xoff untouched, its value "M " before the Hz while muted; the XSB key held, its K1 (9 Dec
+  2026, FLEXOR: "mettre à 0 (off) le xsub sur la touche noire") goes on to OFF after X FREQ's 300 ms pause at 40 Hz
+  (track.c `xo_key`, set by main.c bk_more_turn: xo_turn), OFF mutes it too (xoff bit 0), and while X FREQ is OFF a
+  press switches nothing (X FREQ OFF: K1 UP); K1 up from OFF 40 Hz, still muted, the next press brings it back; each kick's (kx2.px), COPY copies it, a built-in PRESET clears it. CUSTOM / SEL BLACK / REC; probe
   xoff; scenario xsbkey; the scenarios turning K3 left of R8 one more (recsel kickx2 kickx4 kiltri killbreak reckey chskey
   splkey drumkeys).
 - CHAOS+ (27 Nov 2026, 0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore en gardant l'idée";
