@@ -2057,32 +2057,52 @@ static void wv_picture(void)
     if (!on)
         cv_text(12, 110, &FONT_XS, "DISTO OFF", C_GRAY);
     {                                    /* the table: its nine curves one behind the other, the first in front (9 Dec
-                                          * 2026, FLEXOR: "j'aimais bien ce visuel"); each hides what is behind it under
-                                          * its line; the one heard amber at POSITION's place, between two curves while
-                                          * between them (both red), SCAN's start grey */
+                                          * 2026, FLEXOR: "j'aimais bien ce visuel"; "on voit pas vraiment la
+                                          * perspective"): each smaller, closer to the one before and darker the further
+                                          * back (1 / z, z 1 .. 2.3), on a floor whose rails go to the back; each hides
+                                          * what is behind it under its line; the one heard amber at POSITION's place
+                                          * (between two curves: there, both red), SCAN's start white */
         int32_t fl = (int32_t)(p / 10u), fr = (int32_t)(p % 10u), ps = sc ? clamp((int32_t)p + sc, 0, KICK_WV_POS) : -1;
-        for (j = (int32_t)KICK_WT_CURVES - 1; j >= -1; j--) {
-            int32_t d = j >= 0 ? j * 10 : (int32_t)p;   /* (j -1: the heard one when between curves, last) */
-            int32_t x0, y0, py = 0, c;
-            float at = (float)d * 0.1f;
+        int32_t n, ds[10], nd = 0;
+        for (j = (int32_t)KICK_WT_CURVES - 1; j >= 0; j--) {   /* (back to front; the heard one in its place) */
+            if (fr && j == fl)
+                ds[nd++] = -1;
+            ds[nd++] = j;
+        }
+        for (n = 0; n < nd; n++) {
+            int32_t jj = ds[n], d = jj >= 0 ? jj * 10 : (int32_t)p, x0, y0, w, h, py = 0, c;
+            float at = (float)d * 0.1f, sz = 1.0f / (1.0f + (float)d * (1.3f / 80.0f)), q = (1.0f - sz) * (1.0f / 0.5652f);
             int col;
-            if (j < 0 && !fr)
-                break;
-            x0 = 122 + d * 2 / 5;
-            y0 = 62 - d / 2;
-            col = j < 0 || (j == fl && !fr) ? C_AMB : (j == fl || j == fl + 1) && fr ? C_HI : C_GRAY;
-            if (j >= 0 && ps >= 0 && ps / 10 == j && ps % 10 == 0 && col == C_GRAY)
+            w = (int32_t)(100.0f * sz + 0.5f);
+            h = (int32_t)(46.0f * sz + 0.5f);
+            x0 = 122 + (int32_t)(q * 56.0f + 0.5f);
+            y0 = 104 - h - (int32_t)(q * 60.0f + 0.5f);
+            if (jj < 0 || (jj == fl && !fr))
+                col = C_AMB;
+            else if (fr && (jj == fl || jj == fl + 1))
+                col = C_HI;
+            else if (ps >= 0 && ps % 10 == 0 && ps / 10 == jj)
                 col = C_WHITE;
-            for (c = 0; c <= 80; c++) {
-                float u = ((float)c * (2.0f / 80.0f) - 1.0f) * 2.0f, z = brk_clampf(kick_wt_at(tb, at, u), -1.0f, 1.0f);
-                int32_t y = y0 + 20 - (int32_t)(z * 19.0f);
-                if (j >= 0)              /* (the heard one between two: its line alone, over them) */
-                    cv_rect(x0 + c, y + 1, 1, y0 + 41 - y, C_BLACK);
+            else {
+                uint32_t v = 215u - (uint32_t)d * 2u;   /* (215 in front, 55 at the back) */
+                col = RGB(v, v, v);
+            }
+            for (c = 0; c <= w; c++) {
+                float u = ((float)c * 2.0f / (float)w - 1.0f) * 2.0f, z = brk_clampf(kick_wt_at(tb, at, u), -1.0f, 1.0f);
+                int32_t y = y0 + h / 2 - (int32_t)(z * (float)(h / 2 - 2));
+                if (jj >= 0) {           /* (what is behind hidden under the line; the heard one between two: its line
+                                          * alone) */
+                    uint32_t v = 110u - (uint32_t)d;
+                    cv_rect(x0 + c, y + 1, 1, y0 + h - y, C_BLACK);
+                    cv_rect(x0 + c, y0 + h, 1, 1, RGB(v, v, v));   /* (its floor line, receding) */
+                }
                 if (c)
                     cv_line(x0 + c - 1, py, x0 + c, y, col);
                 py = y;
             }
         }
+        cv_line(122, 104, 178, 44, C_DIM);   /* (the floor's sides, to the back, over it all) */
+        cv_line(222, 104, 222, 44, C_DIM);
     }
     cv_text(122, 20, &FONT_XS, WT_TNAME[tb], C_GRAY);
     tx[0] = 0;
