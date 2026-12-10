@@ -1,0 +1,39 @@
+# PERSO bluetooth (10 Dec 2026, FLEXOR's build for him alone): SYSTEM › BT, Bluetooth audio out (CHOPPAH's page, ui/bta.c).
+# K1 on, K3 a scan, K2 the device, K4 right connects, left hangs up; K3 while streaming the left / right test. The host
+# has no radio: bta_sim pretends one (two devices found after 2 s, streaming 1.3 s after K4).
+#   app/build/host/loaf-breaker_host tests/scenarios/btaudio.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 200
+turn SELECT 6 10
+wait 300
+expect page 3
+expect gpage 8
+shot b_notbuilt.png
+bta_sim
+wait 200
+turn K1 1 10
+wait 200
+shot b_ready.png
+turn K3 1 10
+wait 600
+shot b_scanning.png
+wait 2000
+turn K2 1 10
+wait 200
+shot b_found.png
+turn K4 1 10
+wait 2000
+shot b_streaming.png
+turn K3 1 10
+wait 500
+shot b_lr_test.png
+turn K4 -1 10
+wait 300
+shot b_hungup.png
+turn SELECT 1 10
+wait 300
+expect gpage 5
+turn SELECT -2 10
+wait 300
+expect gpage 7

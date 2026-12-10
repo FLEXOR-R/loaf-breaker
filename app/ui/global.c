@@ -25,9 +25,10 @@ static void sfx_toggle(uint32_t e, int on)   /* LOAF BREAKER: GLO EFFECTS: effec
 #define GP_BREAK 1u
 #define GP_FILL 6u
 #define GP_LIGHTS 7u                     /* (0.9.57, FLEXOR: the LEDs: GLOW and the PULSE) */
-#define NGLO 7u
+#define GP_BT 8u                         /* (PERSO bluetooth: Bluetooth audio out, bta.c) */
+#define NGLO 8u
 #define GLO_HSET 0xF0u                   /* (0.9.56, FLEXOR: HOME's SETTINGS, its page PG_HSET, now SYSTEM's, after SETUP) */
-static const uint8_t GLO_ORD[NGLO] = {0u, 2u, GLO_HSET, 3u, 4u, GP_LIGHTS, 5u};
+static const uint8_t GLO_ORD[NGLO] = {0u, 2u, GLO_HSET, 3u, 4u, GP_LIGHTS, GP_BT, 5u};
 static uint32_t glo_next(int32_t d)      /* SYSTEM's next or previous part (from the break's or GROOVE: MIDI) */
 {
     uint32_t i, cur = ui.page == PG_HSET ? GLO_HSET : ui.gpage;
@@ -86,6 +87,10 @@ static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW
 static void global_value(int i, char *t)
 {
     t[0] = 0;
+    if (ui.gpage == GP_BT) {             /* (PERSO bluetooth) */
+        ch_bta_value(i, t);
+        return;
+    }
     if (ui.gpage == GP_FILL) {           /* (SEQ's SETTINGS: SWING; 0.9.31, FLEXOR: BREAK ROWS, FOLLOW) */
         if (i == 0) {
             int_text(set.swing, t);
@@ -217,6 +222,10 @@ static void global_turn(int i, int32_t d)
 {
     static const char *const NAME[4] = {"CLOCK IN", "CLOCK OUT", "BLUETOOTH", "BREAK TIME"};
     char t[16];
+    if (ui.gpage == GP_BT) {             /* (PERSO bluetooth) */
+        ch_bta_turn(i, d);
+        return;
+    }
     if (!glo_knob_ok(i)) {
         easy_no(knob_name(i));
         return;
@@ -569,6 +578,14 @@ static void draw_global(const brk_status_t *st)
     int bs = plat_ble_state();
     cv_begin(240, 44, C_BLACK);          /* LOAF BREAKER: no waveform on GLOBAL: its place the skins' on MORE, black
                                           * on the others */
+    if (ui.gpage == GP_BT) {             /* (PERSO bluetooth: SYSTEM › BT) */
+        cv_text(6, 1, &FONT_T, "BLUETOOTH AUDIO", C_GRAY);
+        cv_text(6, 16, &FONT_XS, "K1 ON, K3 SCAN, K2 THE DEVICE, K4 CONNECT", C_DIM);
+        cv_text(6, 28, &FONT_XS, bs == BLE_OFF ? "BT MIDI: OFF" : "BT MIDI: ON (LOAF ....)", C_DIM);
+        cv_blit(0, 44);
+        draw_bta();
+        return;
+    }
     if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: GROOVE: the swing (0.244: FILL gone), and the bar's 16ths
                                           * as it lays them out */
         static const char *const SN[2] = {"SWING", "FOLLOW"};

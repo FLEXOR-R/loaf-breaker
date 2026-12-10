@@ -71,7 +71,11 @@ void app_loop(void);
 void app_tick(void);
 int app_ble_at_boot(void);
 #define APP_BLE_AT_BOOT (app_ble_at_boot())
-#define BLE_DEVICE_NAME "CHOPPAH"
+#define BLE_DEVICE_NAME "LOAF"
+/* PERSO bluetooth (10 Dec 2026): what Bluetooth keeps held in RAM (app.c app_ble_load / app_ble_save), not in OBJ_BLE,
+ * whose sectors hold the drum samples' kit: the address is the chip's own anyway, the pairings and the remembered audio
+ * devices last until power-off */
+#define APP_BLE_STORE
 /* Bluetooth audio out (fm1.toml bt_audio, PRD A-72): its packet queue (40 x 332 B) in the pool, not RAM (the RAM is
  * the tighter here: the reverb's lines are in it) */
 #define BP_MQ_ATTR PLAT_POOL
@@ -103,7 +107,7 @@ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_PAT, OBJ_STEP, OBJ_PG0, OBJ_KG0 = O
 #if LB_BIG
 #define CH_PCM_MAX (1u << 20)            /* (LOAF BREAKER's VST: 23 s at 44.1 kHz, every break of the library whole) */
 #else
-#define CH_PCM_MAX 106496u               /* samples: 4.8 s at 22.05 kHz (2 bars at 99.4 BPM and up: Funky Drummer) */
+#define CH_PCM_MAX 87040u                /* PERSO bluetooth (10 Dec 2026): 3.9 s at 22.05 kHz (2 bars at 122 BPM and up), the pool's 38 KB for Bluetooth (106496 in the firmware) */
 #endif
 #define CH_RATE 22050u                   /* the built-in break's rate */
 

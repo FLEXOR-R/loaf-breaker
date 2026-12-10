@@ -4272,6 +4272,23 @@ static void transport(int on, int restart)
 }
 
 int app_ble_at_boot(void) { return !set.ble_off; }
+#if FM1B_BLE
+static struct plat_ble_rec ble_ram;      /* (PERSO bluetooth: app.h APP_BLE_STORE, until power-off) */
+static uint8_t ble_ram_ok;
+int app_ble_load(struct plat_ble_rec *r)
+{
+    if (!ble_ram_ok)
+        return 0;
+    *r = ble_ram;
+    return 1;
+}
+int app_ble_save(const struct plat_ble_rec *r)
+{
+    ble_ram = *r;
+    ble_ram_ok = 1u;
+    return 0;
+}
+#endif
 
 /* main loop, every pass: MIDI in. With clock in on, ticks set the tempo (a beat's worth, smoothed) and every beat
  * the loop's phase (brk_sync, in the render); start, continue and stop drive the transport */
@@ -5274,6 +5291,7 @@ void app_panic(void)
 #include "ui/fx.c"
 #include "ui/pads.c"
 #include "ui/keys.c"
+#include "ui/bta.c"                   /* (PERSO bluetooth: SYSTEM › BT, Bluetooth audio out) */
 #include "ui/global.c"
 #include "ui/ovl.c"
 #include "ui/seq.c"

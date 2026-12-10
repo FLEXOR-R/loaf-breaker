@@ -976,6 +976,8 @@ static void glo_algo(int32_t d)         /* (4 Dec 2026, FLEXOR) ALGORITHM on SYS
         ui.redraw = RG_ALL;
     } else if (ui.gpage == GP_LIGHTS)
         lights_turn(0, d);
+    else if (ui.gpage == GP_BT)          /* (PERSO bluetooth: the device) */
+        ch_bta_turn(1, d);
     else if (ui.gpage == 0u)             /* (10 Dec 2026, issue #9: MIDI's ALGORITHM the notes' channel; CLOCK IN K1's
                                           * twin until then) */
         notes_ch_turn(d);
@@ -2908,7 +2910,7 @@ static int32_t tab_prev(int32_t x, int on)   /* (FLEXOR, the same day: "des flè
 static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LFO", "SEQ", "EDIT", "ENV", "ARP",
                                         "EDIT", "GLO", "HOME", "HOME"};   /* (0.9.56: SETTINGS, SYSTEM's) */
 static const char *const GPART[NGPART] = {"MIDI", "PITCH", "SETUP", "SCREEN FX", "SCREEN SET", "RESET",
-                                                   "GROOVE", "LIGHTS"};   /* (6: GP_FILL; 7 GP_LIGHTS, 0.9.57) */
+                                                   "GROOVE", "LIGHTS", "BT"};   /* (6: GP_FILL; 7 GP_LIGHTS, 0.9.57) */
 static void glo_tabs(int32_t x, uint32_t lit)   /* (0.9.57: SYSTEM's seven; 0.9.68, FLEXOR's names: SCREEN FX, SCREEN
                                           * SET, DISPLAY; 29 Nov 2026 the row the screen's width) */
 {
@@ -2916,7 +2918,8 @@ static void glo_tabs(int32_t x, uint32_t lit)   /* (0.9.57: SYSTEM's seven; 0.9.
     uint32_t i;
     int32_t on = -1;
     for (i = 0; i < NGLO; i++) {
-        nm[i] = GLO_ORD[i] == GLO_HSET ? "DISPLAY" : GPART[GLO_ORD[i] % NGPART];
+        nm[i] = GLO_ORD[i] == GLO_HSET ? "DISPLAY" : GLO_ORD[i] == 3u ? "SCR FX" : GLO_ORD[i] == 4u ? "SCR SET"
+              : GPART[GLO_ORD[i] % NGPART];   /* (PERSO bluetooth: SCR FX, SCR SET, so BT and RESET fit) */
         if (GLO_ORD[i] == lit)
             on = (int32_t)i;
     }
@@ -3307,12 +3310,13 @@ static const char *knob_name(int i)
                                               {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
                                       * BLACK KEYS, MORE) */
     static const char *const KN_LIGHTS[4] = {"GLOW", "PULSE", "PULSE ON", "STYLE"};   /* (0.9.57: SYSTEM › LIGHTS) */
+    static const char *const KN_BT[4] = {"BT AUDIO", "DEVICE", "SCAN", "CONNECT"};   /* (PERSO bluetooth) */
     static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
     static const char *const KN_RB[4] = {"", "KEY", "REC +", ""};   /* (0.9.93: REC BLK) */
     static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
     const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
                        ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
-                       ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
+                       ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : ui.page == PG_GLOBAL && ui.gpage == GP_BT ? KN_BT[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
                        ui.tpage ? KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
                        ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
@@ -3727,6 +3731,7 @@ void app_frame(void)
     const brk_break_t *b;
     uint32_t now = plat_ms(), hdr, rain_m;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
+    ch_bta_poll(now);                    /* (PERSO bluetooth) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
         (void)park_save();
     input();
@@ -5838,6 +5843,11 @@ int app_host_fails(void) { return host_fails; }
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)a; (void)b; (void)c; (void)d;
+    if (!strcmp(cmd, "bta_sim")) {       /* bta_sim: a pretend Bluetooth audio (the host has no radio) for SYSTEM › BT
+                                          * (PERSO bluetooth) */
+        bta_sim_on = 1u;
+        return 1;
+    }
     if (!strcmp(cmd, "alien_settings")) {   /* alien_settings: the settings as another firmware of the family (CHOPPAH)
                                           * would save them over LOAF BREAKER's: its magic, its own bytes (here: the mark
                                           * not LOAF BREAKER's, the tempo 123.4); then reboot */

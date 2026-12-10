@@ -5,9 +5,12 @@ id_prefix = "FM-1_2623"        # package identity, its own (CHOPPAH's: FM-1_86):
                                # free on the Firmware Hub's catalogue, 9 Nov 2026 (no identity there starts 2623)
 usb_manufacturer = "LOAF BREAKER"
 usb_product = "LOAF BREAKER FM-1"     # LOAF BREAKER: "FM-1" kept in the name, so the installer and the tools find the port by themselves
-ble = false                    # GLOUPI BREAKS: no Bluetooth (CHOPPAH: true, Bluetooth MIDI, PRD A-71)
+ble = true                     # PERSO bluetooth (FLEXOR, 10 Dec 2026, a build for him alone): Bluetooth MIDI
 ble_stack = "own"              # fm1-base's own stack: nothing of JieLi's, ~40 KB
-bt_audio = false               # GLOUPI BREAKS: no Bluetooth audio out (CHOPPAH: true, PRD A-72)
+ble_diag = false
+ble_heap_kb = 16
+ble_stack_kb = 6
+bt_audio = true                # PERSO bluetooth: Bluetooth audio out
 usb_audio_in = true            # the FM-1 recordable over USB (PRD A-50)
 usb_audio_out = false
 ram_layout = "packed"          # LOAF BREAKER (30 Nov 2026, FLEXOR: the kick's voice in fast RAM): one SRAM budget, the RAM
