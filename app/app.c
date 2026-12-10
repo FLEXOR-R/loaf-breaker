@@ -1323,6 +1323,12 @@ static uint32_t notes_in(void) { return (set.rsv6[2] & 0xF0u) == 0xA0u && (set.r
 static uint32_t vnl_lat(void) { return (set.rsv6[2] & 0xF0u) == 0xA0u ? set.rsv6[2] >> 2 & 1u : 0u; }   /* (0.9.64: bit 2,
                                           * VINYL BREAK's LATCH, its K2) */
 static void notes_in_put(uint32_t m) { set.rsv6[2] = (uint8_t)(0xA0u | m % NI_N | vnl_lat() << 2); }
+/* (10 Dec 2026, issue #9, a player: "a midi channel selection (1-16) ... to control samples from an external keyboard")
+ * SYSTEM › MIDI's ALGORITHM: the notes' channel, ANY (as before) or 1-16; the clock, Start and Stop on any channel as
+ * ever, a slice's note-off whatever the channel. set2.ptest[7] NCH_TAG | 1..16, else ANY (RESET ALL: ANY). The FM-1's
+ * own: the VST's core (LB_BIG) takes the DAW's notes on any channel */
+#define NCH_TAG 0xA0u
+static uint32_t notes_ch(void) { return (set2.ptest[7] & 0xE0u) == NCH_TAG && (set2.ptest[7] & 0x1Fu) <= 16u ? set2.ptest[7] & 0x1Fu : 0u; }
 /* (0.9.70, FLEXOR: "pour activer SEL WHITE, une option dans GLO"; off for every mode, on only in EXPERT) SYSTEM › SETUP's
  * PRESETS: the SEL WHITE shortcuts (SEL + a white key) on or off, set.rsv6[2] bit 3; untagged (a new FM-1, RESET ALL,
  * a save from before): OFF */
@@ -4158,6 +4164,7 @@ static int ext_active(void)              /* following an outside clock: on, and 
 /* PLAY: the transport, and with clock out on, MIDI start / stop after it. HOME + PLAY (restart): back to bar 1,
  * and while playing a start again */
 static int ext_active(void);
+static int track_ext_start(void);       /* (ui/track.c: a MIDI Start on SONG › TRACKS / PLAY plays the track) */
 static void transport(int on, int restart)
 {
     if (on && !restart && !ext.run && ext_active()) {   /* (2 Dec 2026, issue #6: a clock coming without its Start
@@ -4207,6 +4214,10 @@ void app_loop(void)
                                           * 36 the kick, 38 the snare, 42 / 44 / 46 the hat (a drum machine's) */
             static uint16_t mid_held;    /* (the slices a note holds: their note-off whatever NOTES IN says now) */
             uint32_t note = pkt >> 16 & 0x7Fu, on = (st & 0xF0u) == 0x90u && (pkt >> 24 & 0x7Fu), ni = notes_in();
+#if !LB_BIG
+            if (notes_ch() && (st & 15u) + 1u != notes_ch())
+                on = 0u;                 /* (another channel: no note on; its note-offs still let a held slice go) */
+#endif
             if (note >= MIDI_SLICE0 && note < MIDI_SLICE0 + 16u) {
                 uint32_t b = 1u << (note - MIDI_SLICE0);
                 if (on && ni == NI_ALL) {
@@ -4306,8 +4317,10 @@ void app_loop(void)
         } else if (st == 0xFAu || st == 0xFBu) {   /* start (continue starts again too: no song position yet) */
             ext.n = 0u;
             ext.run = 1u;
-            brk_play(0);
-            brk_play(1);
+            if (!track_ext_start()) {    /* (10 Dec 2026, issue #9: on SONG › TRACKS / PLAY, the track) */
+                brk_play(0);
+                brk_play(1);
+            }
             muted = 0u;
         } else if (st == 0xFCu) {
             ext.run = 0u;

@@ -162,6 +162,18 @@ static void notes_in_turn(int32_t d)
             ? "DRUMS ONLY: 36-46" : "OFF: CLOCK ALONE");
     ui.redraw |= RG_BLOCKS;
 }
+/* (10 Dec 2026, issue #9) SYSTEM › MIDI's ALGORITHM: the notes' channel, ANY or 1-16 (app.c notes_ch) */
+static void notes_ch_turn(int32_t d)
+{
+    char t[24] = "CHANNEL ";
+    uint32_t c = (uint32_t)clamp((int32_t)notes_ch() + (d > 0 ? 1 : -1), 0, 16);
+    set2.ptest[7] = c ? (uint8_t)(NCH_TAG | c) : 0u;
+    set_dirty = 1u;
+    if (c)
+        int_text((int32_t)c, t + 8);
+    app_say("NOTES IN", c ? t : "ANY CHANNEL");
+    ui.redraw |= RG_BLOCKS;
+}
 /* (0.9.81, FLEXOR, from CHOPPAH's: "tap it in and roll out") SYSTEM › MIDI: any white key a tap. From the second, the
  * tempo the mean of the last four gaps, to 0.1 BPM, 40-300; 2 s without one: a new count. Not while CLOCK IN follows */
 static uint32_t tap_t[5], tap_last;
@@ -509,9 +521,15 @@ static void draw_midi(const brk_status_t *st)
                     text_cat(t, "OFF"), c = C_GRAY;
                 else
                     text_cat(t, st->playing ? "SENDING" : "USB"), c = st->playing ? C_HI : C_WHITE;
-            } else
-                text_cat(t, notes_in() == NI_ALL ? "ALL" : notes_in() == NI_DRUMS ? "DRUMS" : "OFF"),
-                    c = notes_in() == NI_ALL ? C_WHITE : C_HI;
+            } else {
+                text_cat(t, notes_in() == NI_ALL ? "ALL" : notes_in() == NI_DRUMS ? "DRUMS" : "OFF");
+                c = notes_in() == NI_ALL && !notes_ch() ? C_WHITE : C_HI;
+                if (notes_ch() && notes_in() != NI_OFF) {   /* (issue #9: the channel, ALGORITHM) */
+                    text_cat(t, " CH");
+                    int_text((int32_t)notes_ch(), v);
+                    text_cat(t, v);
+                }
+            }
             cv_rect(x, 0, 74, 31, C_BLOCK);
             cv_text(x + 4, 0, &FONT_XS, CN[i], C_GRAY);
             cv_text(x + 4, 13, &FONT_T, t, c);

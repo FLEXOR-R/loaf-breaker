@@ -1,0 +1,76 @@
+# LOAF BREAKER (10 Dec 2026, issue #9, a player slaving the FM-1 dawless: "Tracks do not auto start when slaved"; FLEXOR:
+# "si je lance un play en MIDI alors que je suis sur le menu Home, ça ne déclenche pas la track. Mais si je suis sur le
+# menu track et sur le menu play, oui"): a MIDI Start on HOME plays the pattern; on SONG › TRACKS or PLAY the track
+# picked there, from its first item (a Start counts with SYSTEM › MIDI's CLOCK IN on, as ever). Then the notes' channel (SYSTEM › MIDI's ALGORITHM): ANY, or 1-16, a held slice
+# let go by its note-off on any channel.
+#   app/build/host/loaf-breaker_host tests/scenarios/midistart.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 300
+turn K1 1 10
+wait 200
+expect clkin 1
+tap HOME
+wait 300
+expect playing 0
+midi USB FA 00 00
+wait 300
+expect playing 1
+expect trk_on 0
+midi USB FC 00 00
+wait 300
+expect playing 0
+tap ENV
+wait 300
+expect page 8
+expect tpage 0
+expect trk_on 0
+midi USB FA 00 00
+wait 400
+expect playing 1
+expect trk_on 1
+expect trk_pos 0
+expect page 8
+shot ms_tracks.png
+midi USB FC 00 00
+wait 300
+expect playing 0
+turn SELECT 1 10
+wait 300
+expect tpage 1
+midi USB FA 00 00
+wait 400
+expect playing 1
+expect trk_on 1
+expect page 0
+midi USB FC 00 00
+wait 300
+tap GLO
+wait 300
+expect notesch 0
+midi USB 90 32 7F
+wait 100
+expect key 2
+midi USB 80 32 00
+wait 100
+expect key -1
+turn ALGO 5 10
+wait 200
+expect notesch 5
+shot ms_channel.png
+midi USB 90 32 7F
+wait 100
+expect key -1
+midi USB 80 32 00
+midi USB 94 32 7F
+wait 100
+expect key 2
+turn ALGO -1 10
+wait 200
+expect notesch 4
+midi USB 84 32 00
+wait 100
+expect key -1
+turn ALGO -9 10
+wait 200
+expect notesch 0

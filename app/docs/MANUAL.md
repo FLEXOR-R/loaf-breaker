@@ -883,7 +883,8 @@ Eight tracks (**PRESETS** picks one), each up to 32 items. An item is a pattern 
 | K4 BREAK | SAME, or a break, in with the item | GAP KEEPS: NOTHING, BREAK, DRUMS, ECHOES |
 
 **ENV held** opens an empty item after the one edited (K2 fills it); ENV held on an empty item takes it out. **SEL +
-PLAY** makes the item edited the one the track starts from. **PLAY** on TRACKS plays the track from there.
+PLAY** makes the item edited the one the track starts from. **PLAY** on TRACKS plays the track from there; so does a
+MIDI Start from a master clock (SYSTEM › MIDI's CLOCK IN on), on TRACKS or PLAY only (anywhere else, the pattern).
 
 ### PLAY: the radio
 
@@ -1269,14 +1270,18 @@ RESET. GLO again goes back to HOME.
 | K3 METER | The CPU, picture and frame meter on the screen (EXPERT) |
 | K4 BPM FINE | The tempo by 0.1 BPM |
 | PRESETS | NOTES IN: ALL, DRUMS (the drum notes alone), OFF |
+| ALGORITHM | The notes' channel: ANY, or 1–16 (an outside keyboard on its own channel) |
 
 **Every white key is a tap** here: from the second tap the tempo follows (the mean of the last four taps); two seconds
 without a tap start a new count. The page draws the tempo large with a metronome. Following a clock, the CLOCK IN card
 shows **SYNC**: how far the loop is from the clock, in ms (a few at most, steady). Best started from the app or DAW's
 own Start; started from the FM-1's PLAY or plugged in while playing, it keeps to the clock from where the loop is.
 
-**MIDI notes in**, any channel: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
+**MIDI notes in**, on any channel or the one ALGORITHM picked: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
 and 44 the hat, 46 the open hat.
+
+**A MIDI Start** (CLOCK IN on) plays the pattern, as PLAY does; on SONG › TRACKS or PLAY it plays the track picked
+there, from its first item (§8): slaved to a master, the song starts with it.
 
 ![MIDI: the tempo, the TAP card, the clock](img/sys-midi.png "MIDI")
 

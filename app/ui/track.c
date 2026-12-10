@@ -554,23 +554,27 @@ static void build_click(void)
 }
 
 /* PLAY: the track from its first item (TRK_FROM; a DROP there: the pattern after it), from bar 1; HOME (home: 0, from
- * TRACKS: it stays) */
-static void track_play(int home)
+ * TRACKS: it stays). ext: a MIDI Start (track_ext_start), the transport started here without a Start sent back */
+static int track_play_ex(int home, int ext)
 {
     const track_t *t = trk_now();
     int i = trk_pat_from(t, TRK_FROM < trk_len(t) ? TRK_FROM : 0u, 0);
     char n[8] = "TRACK ";
     if (i < 0) {
         app_say("TRACK", "EMPTY");
-        return;
+        return 0;
     }
     if (!pat_go(t->it[i] - 1u))          /* (LOAF BREAKER: another group's; refused: SAVE OR STOP) */
-        return;
+        return 0;
     pat_next = -1;
     pat_apply();
     trk_brk_go((uint32_t)i);             /* (its break) */
     trk_kick_go((uint32_t)i, 1);         /* (LOAF BREAKER: its kick) */
-    if (playing_now())
+    if (ext) {                           /* (the clock's Start: bar 1 on its first tick, as any Start) */
+        brk_play(0);
+        brk_reset();
+        brk_play(1);
+    } else if (playing_now())
         transport(1, 1);                 /* (from bar 1) */
     else {
         brk_reset();
@@ -585,7 +589,19 @@ static void track_play(int home)
         ui.page = PG_HOME;
     ui.redraw = RG_ALL;
     int_text((int32_t)set.trk + 1, n + 6);
-    app_say(n, "PLAYING");
+    app_say(n, ext ? "MIDI START" : "PLAYING");
+    return 1;
+}
+static void track_play(int home) { (void)track_play_ex(home, 0); }
+/* (10 Dec 2026, issue #9, a player slaving the FM-1 dawless: "Tracks do not auto start when slaved"; FLEXOR: "si je
+ * lance un play en MIDI alors que je suis sur le menu Home, ça ne déclenche pas la track. Mais si je suis sur le menu
+ * track et sur le menu play, oui"): a MIDI Start (or Continue) on SONG › TRACKS or PLAY plays the track picked there
+ * from its first item, as PLAY pressed there; anywhere else, or an empty track, the pattern as ever (app.c's 0xFA) */
+static int track_ext_start(void)
+{
+    if (ui.page != PG_TRACK || ui.tpage > 1u)
+        return 0;
+    return track_play_ex(ui.tpage == 1u, 1);
 }
 static void track_stop(const char *why)
 {

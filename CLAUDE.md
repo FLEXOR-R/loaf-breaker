@@ -1259,6 +1259,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   list: MB DRIVE and HARMONICS' CPU (SYSTEM › MIDI K3 METER: CPU with several on, the drums' labs, two cores); the MIDI
   clock in over USB (issue #6: SYNC +n MS on SYSTEM › MIDI's CLOCK IN card, steady over minutes) and CLOCK IN X2 and /2
   (issue #7); then the players' replies on those two issues (drafted for FLEXOR to approve before posting).
+- Issue #9 (10 Dec 2026, a player slaving the FM-1 dawless; FLEXOR: "si je lance un play en MIDI alors que je suis sur
+  le menu Home, ça ne déclenche pas la track. Mais si je suis sur le menu track et sur le menu play, oui"): a MIDI Start
+  / Continue (CLOCK IN on, as ever) on SONG › TRACKS or PLAY plays the track picked there from its first item (TRK_FROM)
+  as PLAY pressed there (track.c `track_ext_start` / `track_play_ex(home, ext)`: ext the transport started without a
+  Start sent back; app.c's 0xFA calls it first, forward-declared); elsewhere or an empty track, the pattern as before.
+  The notes' channel: SYSTEM › MIDI's ALGORITHM (CLOCK IN, K1's twin, until then), ANY / 1-16, set2.ptest[7] app.c
+  `NCH_TAG` 0xA0 | 1..16 (`notes_ch`, global.c `notes_ch_turn`), the NOTES IN card "ALL CH5"; a note on another channel
+  no note-on (its note-off still lets a held slice go); the clock, Start, Stop any channel; the VST's core (LB_BIG) never
+  filters. Probe notesch; scenario midistart (btmkey's MIDI ALGORITHM now the channel).
 - Testing (27 Nov 2026, FLEXOR: "la machine est testée quotidiennement et pendant les sessions de clauding"): FLEXOR
   plays every TEST on his FM-1 daily and during the sessions; no separate stabilisation phase or hand testing to
   propose, the CI's scenarios and engine tests besides.
