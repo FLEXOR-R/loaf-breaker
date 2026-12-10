@@ -1366,6 +1366,70 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
  * a computer: on the FM-1 a whole frame lost to it at each change), worked out a slice at a time between the main
  * loop's frames. kick_pic_start takes the kick as it is (its settings now), kick_pic_step goes on for so many ticks:
  * the RGB view's columns (kick_rgb's), or the WAVE view's peak and wave (kick_shape's and kick_wave's in one pass) */
+/* (10 Dec 2026) KICK › MORE › CPU (kick.h kick_cost): each stage as kv_tick_in takes it, its weight a sample from the
+ * voice measured with every stage on, each taken out in turn (host instructions, 10 Dec 2026): DISTO 167 and SCAN 24
+ * on it, SCREAM 87, SCREECH 33, a PRE EQ band 28, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN
+ * SUB 19, TAIL SPLIT 55, a layer's effect 21, TAIL FILTER 21, ASYM 19; the voice the rest, 476 */
+BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
+{
+    uint32_t i, t = 0u, n;
+    for (i = 0; i < KICK_CO_N; i++)
+        w[i] = 0u;
+    w[KICK_CO_VOICE] = 476u;
+    if (c->tmix > 0.0f) {
+        w[KICK_CO_DISTO] = (uint16_t)(c->tscan != 0.0f ? 191u : 167u);
+        if (c->sgain > 0.0f)
+            w[KICK_CO_SCREECH] = 33u;
+    }
+    if (c->t2mix > 0.0f)
+        w[KICK_CO_SCREAM] = 87u;
+    for (i = n = 0; i < 3u; i++)
+        n += c->pq_n && (c->pq_on >> i & 1u);
+    w[KICK_CO_PREEQ] = (uint16_t)(28u * n);
+    if (c->xo)
+        w[KICK_CO_XSUB] = 80u;
+    if (c->hm_on)
+        w[KICK_CO_HARM] = 60u;
+    if (c->wtype)
+        w[KICK_CO_WRECK] = 61u;
+    if (c->de_on)
+        w[KICK_CO_DENV] = 16u;
+    if (c->rum > 0.0f && c->rlen)
+        w[KICK_CO_RUMBLE] = 64u;
+    if (c->csub > 0.0f)
+        w[KICK_CO_CSUB] = 19u;
+    if (c->sp_n)
+        w[KICK_CO_SPLIT] = 55u;
+    for (i = n = 0; i < KICK_LAYERS; i++)
+        n += c->lvl[i] != 0.0f && c->fx[i] != KFX_OFF;
+    w[KICK_CO_LFX] = (uint16_t)(21u * n);
+    if (c->filt)
+        w[KICK_CO_TFILT] = 21u;
+    if (c->asym > 0.0f)
+        w[KICK_CO_ASYM] = 19u;
+    for (i = 0; i < KICK_CO_N; i++)
+        t += w[i];
+    return t;
+}
+uint32_t kick_cost(uint16_t *w)
+{
+    kick_t k = *(const kick_t *)&p_k;
+    kick_lab_t lab = *(const kick_lab_t *)&p_lab;
+    kc_t c;
+    uint32_t t;
+    kc_make(&k, &c, p_syn, &lab);
+    t = kc_cost(&c, w);
+    if (p_aon && lab.src) {              /* (STACK: the attack's voice too, as kick_render makes it) */
+        uint16_t w2[KICK_CO_N];
+        kick_t ak = *(const kick_t *)&p_ak;
+        kick_lab_t al = *(const kick_lab_t *)&p_alab;
+        kc_make(&ak, &c, p_asyn, &al);
+        c.rum = c.csub = 0.0f;
+        w[KICK_CO_STACK] = (uint16_t)kc_cost(&c, w2);
+        t += w[KICK_CO_STACK];
+    }
+    return t;
+}
 typedef struct {
     kc_t c;
     kv_t v;

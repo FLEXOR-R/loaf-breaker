@@ -951,7 +951,7 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 | DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), D ENV, WRECK |
 | EQ | PRE L, PRE M, PRE H (before the distortion) · EQ L, EQ M, EQ H (the KICK EQ, after it) |
 | FX1, FX2 | The kick's two effects (ALGORITHM: the effect's parts, PRESETS: the effect, as on the FX page §12) |
-| MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS |
+| MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS, CPU |
 
 ### ATTACK and BODY: the layers
 
@@ -1048,13 +1048,20 @@ four. While SEL is held, the cards at the foot show them in amber.
 - **TOOLS**: K1 **MUTATE** (right: the kick a little elsewhere at random; left: back), K2 **A/B** (the kick against
   itself as last saved), K3 **EDIT VIEW** (the whole kick, or the part edited), K4 **DRUM ZOOM** (how much time the
   pictures show).
+- **CPU**: what each part of the kick costs. The kick's stages in two columns (VOICE, DISTO, SCREAM, RUMBLE, PRE EQ,
+  SUB SPLIT, LAYER FX, WRECK, HARMONICS, TAIL SPLIT, SCREECH, TAIL FILTER, CLEAN SUB, ASYM, DRIVE ENV, STACK), each
+  with a bar and its share: of the CPU while it plays (the kick's time measured, at the top with its peak and the whole
+  render's), of the kick when stopped; a dash: not used by this kick. K1 **STAGE**, K2 **ON / OFF** (the stage out, its
+  settings kept: hear whether it is worth what it costs; each kick its own, kept with SAVE; turning its own page brings
+  it back), K3 **GO TO** (a turn right: the stage's page), K4 **ALL ON**. VOICE (the four layers, the clip) is always
+  on.
 
 The functions a knob can have: DRIVE, DISTO, SCREAM, SUB DRIVE, DISTO + (D+ DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL),
 DECAY, PITCH DROP, RUMBLE, PUNCH, HOLD, CLEAN SUB, REV BASS, GLIDE, MORPH, KICK FX (FX1 and FX2's mix), the PRE EQ's
 gains, frequencies and Qs, XSUB FREQ, and HOME's GATE, BRK FLT and DRUM FLT. **ARP › ASSIGN** sets them too, with the
 whole list in view (§6); **ARP › MOTION** records them (§6).
 
-![MORE › KNOBS: what SEL + K1–K4 turn](img/kick-knobs.png "KNOBS")
+![MORE › KNOBS: what SEL + K1–K4 turn](img/kick-knobs.png "KNOBS") ![MORE › CPU: what each stage costs](img/kick-cpu.png "CPU")
 
 ### The kick in BEGINNER
 

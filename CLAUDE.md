@@ -1410,6 +1410,21 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   default kick ~546): DISTO 200, TERROR 2 87, the layers' effects 85, PRE EQ 85, SUB SPLIT 81, RUMBLE 62, HARMONICS 61,
   WRECK 58, TAIL MODE SPLIT 56, CLEAN SUB 45, SCAN 35, SCREECH 28. Not done (they'd change the sound or need FLEXOR's
   word): divisions by block constants as products (SUB's / sat, CLEAN's), a stage-at-a-time render over the block.
+- KICK › MORE › CPU (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage
+  ... pour pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la
+  place sur le CPU"): MORE's last part (KP_CPU, KP_PART_CPU KP_BASE + 36, chip CPU; kickknobs / klab's ALGORITHM counts
+  one more). dsp kick.c `kick_cost` / `kc_cost` (kick.h KICK_CO_*): kc_make on the kick as the engine has it, each
+  stage's weight a sample when on, host instructions measured 10 Dec 2026 (VOICE 476, DISTO 167 + SCAN 24, SCREAM 87,
+  SCREECH 33, PRE EQ 28 a band, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN SUB 19, TAIL SPLIT
+  55, a layer's FX 21, TAIL FILTER 21, ASYM 19; STACK its second voice's sum): re-measure (the scratch ablation, a
+  stage taken out of a kick with all on) when the voice changes. app.c `kick_t24` / `kick_pk24` / `kick_nb` (plat_ticks24
+  round kick_render each block); ui/kick.c `co_poll` (kv_poll, a second: the mean and longest block as tenths of % of the
+  block, playing only), `co_picture` (two columns of eight in CO_ORD's order: bar against the kick's whole, the share
+  of the CPU playing, of the kick stopped; "-" unused, OFF), K1 STAGE (`co_sel`), K2 ON / OFF, K3 GO TO (`co_go`: the
+  stage's page), K4 ALL ON. The switches: each kick's set2.kps[].co (kick_ps_t's first test bytes: co_tag CO_TAG 0xC9,
+  co[2] a bit a stage from DISTO; COPY, PRESET, RESET KICK as kps), app.c `co_mask` / `co_off` / `co_put`, applied on the
+  copies handed to the engine (kick_sw, `kick_syn_sw`, klab_send, the CLEAN SUB): heard whatever the layout; a stage's own
+  page turned clears it (`co_touch` in kick_knob_turn). Probes comask cosel codisto cotot; scenario kickcpu. Image 567,944 B.
 - HALF SPEED (HLF) crawls (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas correctement"):
   since CHOPPAH the steps went on starting a slice each 16th while it was held, each read slowed for its 16th alone (the
   break moved on at full speed, the slices' starts slowed); dsp brk.c suppressed() takes PAD_HALF (the sequencer

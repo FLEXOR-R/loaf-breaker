@@ -198,7 +198,10 @@ float kick_wt_at(uint32_t table, float pos, float h);   /* table's curves at a p
  * bit for bit as before. (A POST EQ, three bells after it all, was in the first TEST only: the KICK EQ after the
  * distortion already, FLEXOR: "si ils eq tous les deux après la disto c'est la même chose non ?") */
 typedef struct {
-    uint8_t old[9];                      /* (the first TEST's POST EQ: unread) */
+    uint8_t co_tag, co[2];               /* (10 Dec 2026) KICK › MORE › CPU: the stages switched off there (the app's, not
+                                          * the engine's: kick_send hands it the kick without them), a bit each from
+                                          * KICK_CO_DISTO (bit 0); untagged (co_tag not the app's CO_TAG): none */
+    uint8_t old[6];                      /* (the first TEST's POST EQ: unread) */
     uint8_t mb[4];                       /* (MB DRIVE's LOW, MID, HIGH, SPLIT: out on 9 Dec 2026, FLEXOR; unread) */
     int8_t hm[4];                        /* HARMONICS: 2ND 3RD 4TH 5TH, -100 .. 100 */
     uint8_t de[4];                       /* DRIVE ENV: MODE (KICK_DE_*), DEPTH 0..100, TIME 0..100 (10 ms .. 1 s), TARGET
@@ -211,6 +214,15 @@ void kick_set_ps(const kick_ps_t *s);    /* main loop: the kick playing's */
 /* main loop: STACK's attack, its kick, SYNTH and LAB (its own STACK not heard); k 0: off */
 void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l);
 void kick_set_solo(uint32_t s);          /* STACK's SOLO: 0 both, 1 the attack alone, 2 the tail alone */
+/* (10 Dec 2026, FLEXOR: "une page pour avoir des données sur le pourcentage et sur ce qui pèse vraiment sur le CPU")
+ * KICK › MORE › CPU: the kick as the engine has it now, each stage's cost a sample (0: off), in host instructions as
+ * measured on 10 Dec 2026 (callgrind, the kick's voice with every stage on, each taken out in turn): their weights
+ * against one another, not the FM-1's microseconds. KICK_CO_VOICE the voice itself (its four layers, the drive's
+ * clip, the envelopes: always); KICK_CO_STACK STACK's second voice, its own stages in it. Returns the sum. Main loop */
+enum { KICK_CO_VOICE, KICK_CO_DISTO, KICK_CO_SCREAM, KICK_CO_SCREECH, KICK_CO_PREEQ, KICK_CO_XSUB, KICK_CO_HARM,
+       KICK_CO_WRECK, KICK_CO_DENV, KICK_CO_RUMBLE, KICK_CO_CSUB, KICK_CO_SPLIT, KICK_CO_LFX, KICK_CO_TFILT,
+       KICK_CO_ASYM, KICK_CO_STACK, KICK_CO_N };
+uint32_t kick_cost(uint16_t *w);
 
 void kick_init(void);
 void kick_set(const kick_t *k);          /* main loop: read at the next render */

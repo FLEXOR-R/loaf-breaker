@@ -1446,28 +1446,41 @@ static void klab_defaults(void)
 #define KO2_CLK 8u
 static int ko_off(uint32_t bit, uint32_t f);
 static int ko2_off(uint32_t bit, uint32_t f);
+static volatile uint32_t kick_t24, kick_pk24, kick_nb;   /* (10 Dec 2026) the kick's render: its plat_ticks24 summed, its
+                                          * longest block, the blocks; the CPU page reads and clears them */
+static int co_off(uint32_t s);
 static void klab_send(void)              /* the LAB to the engine, STACK's attack with it (its kick memory's) */
 {
-    uint32_t n = klab.cur.src ? (uint32_t)(klab.cur.src - 1u) % KICK_MEMS : 0u;
-    kick_set_lab(&klab.cur);
+    uint32_t n = klab.cur.src && !co_off(KICK_CO_STACK) ? (uint32_t)(klab.cur.src - 1u) % KICK_MEMS : 0u;
+    {                                    /* (10 Dec 2026: the CPU page's TAIL SPLIT and TAIL FILTER off) */
+        kick_lab_t l = klab.cur;
+        if (co_off(KICK_CO_SPLIT) && l.mode == KTM_SPLIT)
+            l.mode = 0u;
+        if (co_off(KICK_CO_TFILT))
+            l.filt = 0u;
+        kick_set_lab(&l);
+    }
     kick_set_x2(kx2_at(set.kslot));      /* (0.9.45: its TOK and TAIL GATE) */
     {                                    /* (0.9.82: its PRE EQ and SUB SPLIT; 0.9.86 XSB off: no split, X FREQ kept) */
         kick_px_t x = *kpx_at(set.kslot);
         if (x.xoff & 1u)
             x.xo = 0u;
-        if (x.xoff & 2u)                 /* (0.9.93 PEQ off: the bells flat, their settings kept) */
+        if ((x.xoff & 2u) || co_off(KICK_CO_PREEQ))   /* (0.9.93 PEQ off: the bells flat, their settings kept; the CPU
+                                          * page's too) */
             x.eq_g[0] = x.eq_g[1] = x.eq_g[2] = 0;
+        if (co_off(KICK_CO_XSUB))
+            x.xo = 0u;
         kick_set_px(&x);
     }
     {                                    /* (2 Dec 2026: its WRECK, MB DRIVE, HARMONICS, DRIVE ENV; 4 Dec 2026, the WRK
                                           * MBD HRM DEN keys: each off, its settings kept) */
         kick_wr_t w = set2.kwr[set.kslot % KICK_MEMS];
         kick_ps_t p = set2.kps[set.kslot % KICK_MEMS];
-        if (ko_off(KO_WRK, BKF_WRK))
+        if (ko_off(KO_WRK, BKF_WRK) || co_off(KICK_CO_WRECK))
             w.type = 0u;
-        if (ko_off(KO_HRM, BKF_HRM))
+        if (ko_off(KO_HRM, BKF_HRM) || co_off(KICK_CO_HARM))
             memset(p.hm, 0, sizeof p.hm);
-        if (ko2_off(KO2_DEN, BKF_DEN))
+        if (ko2_off(KO2_DEN, BKF_DEN) || co_off(KICK_CO_DENV))
             p.de[0] = 0u;
         kick_set_wr(&w);
         kick_set_ps(&p);
@@ -1478,7 +1491,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             kick_set_wv(&v);
         }
     }
-    if (!klab.cur.src)
+    if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);
     else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */
         kick_set_stack(&set.kick, set.ksyn, &klab.cur);
@@ -1516,8 +1529,37 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
  * layout (or SEL / REC layer) does it, as DST's */
 static int ko_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff & bit) && bk_has(f); }
 static int ko2_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff2 & bit) && bk_has(f); }
+/* (10 Dec 2026, FLEXOR: "pour pouvoir en fait en éteindre un ou deux si jamais ils changent pas grand chose au son,
+ * mais que ils prennent de la place sur le CPU") KICK › MORE › CPU's switches: each kick's (set2.kps[].co, saved with
+ * it, copied with COPY, cleared with its PRESET / RESET KICK), a bit a stage from KICK_CO_DISTO, the stage off and its
+ * settings kept; heard whatever the layout (no key needed: the page shows them); its own page turned: on again
+ * (ui/kick.c co_touch) */
+#define CO_TAG 0xC9u
+static uint32_t co_mask(void)
+{
+    const kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    return p->co_tag == CO_TAG ? (uint32_t)p->co[0] | (uint32_t)p->co[1] << 8 : 0u;
+}
+static int co_off(uint32_t s) { return (int)(co_mask() >> (s - 1u) & 1u); }   /* (s a KICK_CO_*, from DISTO) */
+static void co_put(uint32_t m)
+{
+    kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    p->co_tag = (uint8_t)(m ? CO_TAG : 0u);
+    p->co[0] = (uint8_t)m;
+    p->co[1] = (uint8_t)(m >> 8);
+}
 static void kick_sw(kick_t *k)           /* (the switches on the kick handed to the engine, set.kick untouched) */
 {
+    uint32_t i;
+    if (co_off(KICK_CO_DISTO))           /* (10 Dec 2026: the CPU page's) */
+        KICK_TERROR(k) = 0u;
+    if (co_off(KICK_CO_SCREAM))
+        KICK_TERROR2(k) = 0u;
+    if (co_off(KICK_CO_SCREECH))
+        KICK_T_SCREECH(k) = 0u;
+    if (co_off(KICK_CO_LFX))
+        for (i = 0; i < KICK_LAYERS; i++)
+            k->l[i].fx = KFX_OFF;
     if (terror_off)
         KICK_TERROR(k) = 0u;
     if (drive_off)
@@ -1541,14 +1583,24 @@ static void kick_sw(kick_t *k)           /* (the switches on the kick handed to 
     if (ko2_off(KO2_CLK, BKF_CLK))
         k->l[KL_CLICK].level = 0.0f;
 }
+static void kick_syn_sw(int8_t *sy)      /* (10 Dec 2026: the CPU page's RUMBLE and ASYM off: 0 or below is none) */
+{
+    if (co_off(KICK_CO_RUMBLE))
+        sy[KS_RUMBLE] = 0;
+    if (co_off(KICK_CO_ASYM))
+        sy[KS_ASYM] = 0;
+}
 static void kick_send(void)
 {
     uint32_t m = set.kmorph > 100u ? 100u : set.kmorph, i, j;
     if (!m) {
         kick_t k = set.kick;
+        int8_t sy[KS_N];
+        memcpy(sy, set.ksyn, sizeof sy);
         kick_sw(&k);
         kick_set(&k);
-        kick_set_synth(set.ksyn);
+        kick_syn_sw(sy);
+        kick_set_synth(sy);
     } else {
         kick_t k = set.kick;
         const kick_t *b = kmem_at(set.kmorph_to % KICK_MEMS);
@@ -1586,9 +1638,10 @@ static void kick_send(void)
             sy[j] = (int8_t)morph_i(set.ksyn[j], ksmem_at(set.kmorph_to % KICK_MEMS)[j], m);
         kick_sw(&k);
         kick_set(&k);
+        kick_syn_sw(sy);
         kick_set_synth(sy);
     }
-    kick_set_clean_sub((float)(set.csub > 100u ? 100u : set.csub) * 0.01f);
+    kick_set_clean_sub(co_off(KICK_CO_CSUB) ? 0.0f : (float)(set.csub > 100u ? 100u : set.csub) * 0.01f);
     klab_send();
 }
 /* (0.9.39: the kick memories' first eleven, KICK 1-11, then again: PRESET's round with ROTTERDAM kept KICK 4, the start,
@@ -4799,7 +4852,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.n = m;
             pj.nat = np;
             pj_on = cpu2_go();
-            kick_render(kick, m, ka, nk);
+            {                            /* (10 Dec 2026: KICK › MORE › CPU, the kick's time measured, a block at a time) */
+                uint32_t t0 = plat_ticks24(), dt;
+                kick_render(kick, m, ka, nk);
+                dt = plat_ticks24() - t0;
+                kick_t24 += dt;
+                kick_pk24 = dt > kick_pk24 ? dt : kick_pk24;
+                kick_nb++;
+            }
             {                            /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: a kick that falls with a snare
                                           * slice the break begins (within XB_NEAR) has its attack lowered by AMOUNT,
                                           * held LENGTH, back over RETURN (smooth), its tail untouched; OFF: nothing */
