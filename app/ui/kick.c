@@ -2259,9 +2259,17 @@ static void wv_picture(void)
 }
 
 
-/* (10 Dec 2026) MORE's CPU: the reading on top (the kick's share of the CPU now, its longest block, the whole render's),
- * then the stages in two columns: the name (dim: not used by this kick; OFF: switched off here), the weight as a bar
- * (against the kick's whole), the share (of the CPU while it plays, else of the kick); K1's framed */
+/* (10 Dec 2026) MORE's CPU, laid out on FONT_T's own boxes (12 rows a line, its letters on rows 2..10, the longest name
+ * TAIL FILTER 47 px, the longest share <0.1% 25 px), nothing over anything (FLEXOR: "les choses se chevauchent ... fais
+ * ça proprement"): under the title (FONT_B, down to row 17), the reading from y 18 (the kick's share of the CPU now, its
+ * longest block, the whole render's; right, what the shares are of), a rule at 31; then two columns of eight cells, 12
+ * rows each from y 33 (down to 129: the parts' tabs at KV_BOT + 6 = 130), a rule between them at x 119. A cell, 114 px:
+ * the name from +3 (to +50 at most), the bar +53 .. +82 (the stage's part of the kick), the share right-aligned to +111
+ * (from +86 at least). K1's cell filled (C_HI, its words black); dim: not used by this kick; OFF: switched off here */
+#define CO_Y0 33
+#define CO_RH 12
+#define CO_BX 53
+#define CO_BW 29
 static void co_picture(void)
 {
     uint16_t w[KICK_CO_N];
@@ -2269,38 +2277,34 @@ static void co_picture(void)
     char t[40];
     t[0] = 0;
     if (live) {
+        char u[8];
         text_cat(t, "KICK ");
         co_tenths(co_now, t);
-        text_cat(t, " PEAK ");
+        text_cat(t, "  PEAK ");
         co_tenths(co_pk, t);
-        {
-            char u[8];
-            text_cat(t, "  ALL ");
-            int_text((int32_t)plat_cpu_pct(), u);
-            text_cat(t, u);
-            text_cat(t, "%");
-        }
+        text_cat(t, "  ALL ");
+        int_text((int32_t)plat_cpu_pct(), u);
+        text_cat(t, u);
+        text_cat(t, "%");
     } else
-        text_cat(t, "PLAY: THE KICK MEASURED LIVE");
-    cv_text(6, 17, &FONT_XS, t, live ? C_WHITE : C_GRAY);
+        text_cat(t, "PLAY TO MEASURE THE KICK");
+    cv_text(6, 18, &FONT_T, t, live ? C_WHITE : C_GRAY);
     t[0] = 0;
-    text_cat(t, live ? "OF THE CPU" : "OF THE KICK");
-    cv_text(234 - text_w(&FONT_XS, t), 17, &FONT_XS, t, C_AMB);
+    text_cat(t, live ? "% OF THE CPU" : "% OF THE KICK");
+    cv_text(234 - text_w(&FONT_T, t), 18, &FONT_T, t, C_AMB);
+    cv_rect(4, 31, 232, 1, C_LINE);
+    cv_rect(119, CO_Y0, 1, 8 * CO_RH, C_LINE);
     for (j = 0; j < KICK_CO_N; j++) {
         uint32_t s = CO_ORD[j], off = s != KICK_CO_VOICE && (m >> (s - 1u) & 1u), v, bw;
-        int32_t x0 = j < 8u ? 4 : 122, y0 = 29 + (int32_t)(j % 8u) * 12;
-        int sel = j == co_sel % KICK_CO_N;
-        if (sel) {
-            cv_rect(x0, y0, 114, 1, C_AMB);
-            cv_rect(x0, y0 + 11, 114, 1, C_AMB);
-            cv_rect(x0, y0, 1, 12, C_AMB);
-            cv_rect(x0 + 113, y0, 1, 12, C_AMB);
-        }
-        cv_text(x0 + 3, y0 + 2, &FONT_XS, CO_NAME[s], off || !w[s] ? C_DIM : sel ? C_WHITE : C_GRAY);
+        int32_t x0 = j < 8u ? 4 : 122, y0 = CO_Y0 + (int32_t)(j % 8u) * CO_RH;
+        int sel = j == co_sel % KICK_CO_N, used = w[s] != 0u;
+        if (sel)
+            cv_rect(x0, y0, 114, CO_RH, C_HI);
+        cv_text(x0 + 3, y0, &FONT_T, CO_NAME[s], sel ? C_BLACK : off ? C_GRAY : used ? C_WHITE : C_DIM);
         t[0] = 0;
         if (off)
             text_cat(t, "OFF");
-        else if (!w[s])
+        else if (!used)
             text_cat(t, "-");
         else {
             v = live ? (uint32_t)co_now * w[s] / tot : w[s] * 1000u / tot;
@@ -2309,11 +2313,11 @@ static void co_picture(void)
             else
                 text_cat(t, "<0.1%");
         }
-        cv_text(x0 + 111 - text_w(&FONT_XS, t), y0 + 2, &FONT_XS, t, off ? C_AMB : !w[s] ? C_DIM : C_WHITE);
-        bw = tot ? w[s] * 34u / tot : 0u;   /* (the bar: the stage's part of the kick, 34 px the whole) */
-        cv_rect(x0 + 56, y0 + 5, 34, 2, C_LINE);
-        if (bw && !off)
-            cv_rect(x0 + 56, y0 + 4, (int32_t)bw, 4, w[s] * 5u >= tot ? C_AMB : C_HI);
+        cv_text(x0 + 111 - text_w(&FONT_T, t), y0, &FONT_T, t, sel ? C_BLACK : off ? C_AMB : used ? C_WHITE : C_DIM);
+        cv_rect(x0 + CO_BX, y0 + 6, CO_BW, 1, sel ? C_BLACK : C_LINE);   /* (the bar's track, its letters' middle) */
+        bw = tot && used && !off ? (w[s] * CO_BW + tot / 2u) / tot : 0u;
+        if (bw)
+            cv_rect(x0 + CO_BX, y0 + 4, (int32_t)bw, 5, sel ? C_BLACK : w[s] * 5u >= tot ? C_AMB : C_HI);
     }
 }
 static void kick_picture(int32_t top)
