@@ -1400,6 +1400,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   LR4 sums to, y - 2 sqrt2 bp1, less lo; identical to the rounding): -16 % on such a kick's voice. Tried and left: a
   layer faded under -120 dB skipped (they live the whole beat at 230 BPM, and DRIVE's smoothing rings on: no gain).
   The kick's hits come from the break's steps (after brk_render), so it can't go to the second core ahead of the break.
+  Then (10 Dec 2026, FLEXOR: "un moteur de kick qui peut difficilement monter et overload le CPU"), bit for bit (200 random
+  kicks and 30 with everything on, rendered before and after, identical): kick_render hands the voice the block from hit
+  to hit (kick.c `kv_run_ram`, the loop in RAM: one call from the flash a hit, not one a sample; `kv_tick` the pictures',
+  STACK's and the vinyl's single sample through it), the SUB's sine once for the SUB and CLEAN SUB (`ss`), the wavetable's
+  saturation once for its two curves (`wt_idx`), CLASSIC's fold only for FOLD and CRUSH, block constants in kc_make
+  (`sub_k1`, CLEAN's `sg_c`, BIAS's `wbs`: three divisions a sample fewer): the voice -8 % with everything on, -10 % on
+  random kicks (host instructions). The stages' cost with everything on (host, instructions a sample, 1,426 in all, a
+  default kick ~546): DISTO 200, TERROR 2 87, the layers' effects 85, PRE EQ 85, SUB SPLIT 81, RUMBLE 62, HARMONICS 61,
+  WRECK 58, TAIL MODE SPLIT 56, CLEAN SUB 45, SCAN 35, SCREECH 28. Not done (they'd change the sound or need FLEXOR's
+  word): divisions by block constants as products (SUB's / sat, CLEAN's), a stage-at-a-time render over the block.
 - HALF SPEED (HLF) crawls (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas correctement"):
   since CHOPPAH the steps went on starting a slice each 16th while it was held, each read slowed for its 16th alone (the
   break moved on at full speed, the slices' starts slowed); dsp brk.c suppressed() takes PAD_HALF (the sequencer

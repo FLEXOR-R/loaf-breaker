@@ -109,6 +109,8 @@ typedef struct {
     uint8_t hm_on, de_on, de_d, de_x;    /* (2 Dec 2026) HARMONICS on; DRIVE ENV on, on the DRIVE, on the DISTOs */
     float h2, h3, h4, h5;                /* HARMONICS: each one's level */
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
+    float sub_k1, sg_c, wbs;             /* (10 Dec 2026) worked out once a block, not a sample (the same values: the kick
+                                          * bit for bit): 1 + sub_sat, CLEAN's soft(g), WRECK BIAS's soft(wb wg) */
 } kc_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
@@ -119,22 +121,13 @@ static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
 BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
 static volatile kick_wv_t p_wv;          /* (9 Dec 2026) kick_set_wv */
 BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
-/* (9 Dec 2026) DISTO's wavetable: curve c at the drive's input h (KICK_WT_ONE's scale): a folder over its period, a
- * saturation over h / (1 + |h|) (make_wavetable.py) */
-BRK_INL float wt_one(uint32_t c, float h)
+/* (9 Dec 2026) DISTO's wavetable: curve c read at x (0 .. KICK_WT_N - 1, between two points; KICK_WT_ONE's scale); x from
+ * the drive's input h: a folder over its period, a saturation over h / (1 + |h|) (make_wavetable.py; wt_at) */
+BRK_INL float wt_idx(uint32_t c, float x)
 {
-    float x, xf;
-    int32_t xi;
+    int32_t xi = (int32_t)x;
+    float xf;
     const int16_t *a;
-    if (KICK_WT_PERB[c]) {
-        x = h * 0.25f + 0.25f;
-        x -= (float)(int32_t)x;
-        if (x < 0.0f)
-            x += 1.0f;
-        x *= (float)(KICK_WT_N - 1u);
-    } else
-        x = (h / (1.0f + brk_absf(h)) + 1.0f) * (0.5f * (float)(KICK_WT_N - 1u));
-    xi = (int32_t)x;
     xi = xi < 0 ? 0 : xi > (int32_t)KICK_WT_N - 2 ? (int32_t)KICK_WT_N - 2 : xi;
     xf = x - (float)xi;
     a = &KICK_WT[c][xi];
@@ -145,16 +138,10 @@ BRK_INL float wt_one(uint32_t c, float h)
  * jump, smoothed by 129 points, were heard), so a kick of an older save sounds bit for bit as before */
 BRK_INL float wt_cls(uint32_t c, float h)
 {
-    float t = h * 0.25f + 0.25f, z;
-    t -= (float)(int32_t)t;
-    if (t < 0.0f)
-        t += 1.0f;
-    z = 1.0f - 4.0f * brk_absf(t - 0.5f);   /* (FOLD) */
+    float t, z;
     switch (c) {
     case 1u:                             /* CLIP */
         return brk_clampf(h, -1.0f, 1.0f);
-    case 2u:                             /* CRUSH */
-        return (float)(int32_t)(z * 4.0f) * 0.25f;
     case 3u:                             /* RECT, TUBE, HALF: their offset taken off by the caller (KICK_WT_DCB) */
         return 2.0f * brk_absf(soft(h));
     case 4u:
@@ -171,8 +158,14 @@ BRK_INL float wt_cls(uint32_t c, float h)
         return 2.0f * t - 1.0f;
     case 8u:                             /* FUZZ */
         return soft(h * 6.0f) * 1.15f;
-    default:
-        return z;
+    default:                             /* FOLD (0), CRUSH (2) folded then stepped (10 Dec 2026: the fold worked out for
+                                          * them alone) */
+        t = h * 0.25f + 0.25f;
+        t -= (float)(int32_t)t;
+        if (t < 0.0f)
+            t += 1.0f;
+        z = 1.0f - 4.0f * brk_absf(t - 0.5f);
+        return c == 2u ? (float)(int32_t)(z * 4.0f) * 0.25f : z;
     }
 }
 /* the table from base at a position (0..8): two curves, between them (one place each works out a curve: the RAM's room) */
@@ -184,9 +177,23 @@ BRK_INL float wt_at(uint32_t base, float pos, float h)
     fi = (int32_t)pos;
     ff = pos - (float)fi;
     n = fi < 8 && ff > 0.0f ? 2 : 1;
-    for (j = 0; j < n; j++)              /* (CLASSIC: D+'s formulas; the others the table) */
-        z[j] = base == 0u ? wt_cls((uint32_t)(fi + j), h)
-                          : wt_one(base + (uint32_t)(fi + j), h) * (1.0f / KICK_WT_ONE);
+    if (base == 0u) {                    /* (CLASSIC: D+'s formulas; the others the table) */
+        for (j = 0; j < n; j++)
+            z[j] = wt_cls((uint32_t)(fi + j), h);
+    } else {                             /* (10 Dec 2026: where the input reads, worked out once for both curves: the
+                                          * saturation's division one a sample, not two; the same values) */
+        float xp = h * 0.25f + 0.25f, xs = 0.0f;
+        xp -= (float)(int32_t)xp;
+        if (xp < 0.0f)
+            xp += 1.0f;
+        xp *= (float)(KICK_WT_N - 1u);
+        if (!KICK_WT_PERB[base + (uint32_t)fi] || (n == 2 && !KICK_WT_PERB[base + (uint32_t)fi + 1u]))
+            xs = (h / (1.0f + brk_absf(h)) + 1.0f) * (0.5f * (float)(KICK_WT_N - 1u));
+        for (j = 0; j < n; j++) {
+            uint32_t cv = base + (uint32_t)(fi + j);
+            z[j] = wt_idx(cv, KICK_WT_PERB[cv] ? xp : xs) * (1.0f / KICK_WT_ONE);
+        }
+    }
     return n == 2 ? z[0] + (z[1] - z[0]) * ff : z[0];
 }
 BRK_COLD float kick_wt_at(uint32_t table, float pos, float h)
@@ -643,6 +650,9 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
                              : 1.0f;
         }
     }
+    c->sub_k1 = 1.0f + c->sub_sat;
+    c->sg_c = soft(c->g);
+    c->wbs = soft(c->wb * c->wg);
 }
 
 BRK_COLD static void kv_hit(kv_t *v)
@@ -726,8 +736,10 @@ static inline float layer_fx(kv_t *v, const kc_t *c, uint32_t i, float x)
 BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f, em = 1.0f;
-    float clean = c->csub > 0.0f ? brk_sin_turns(v->ph[KL_SUB]) * v->env[KL_SUB] : 0.0f;   /* (CLEAN SUB: the SUB's
-                                          * sine, this sample, before anything drives it) */
+    float ss = c->csub > 0.0f || c->lvl[KL_SUB] != 0.0f ? brk_sin_turns(v->ph[KL_SUB]) : 0.0f;   /* (10 Dec 2026: the
+                                          * SUB's sine this sample, once for the SUB and CLEAN SUB) */
+    float clean = c->csub > 0.0f ? ss * v->env[KL_SUB] : 0.0f;   /* (CLEAN SUB: the SUB's sine, this sample, before
+                                          * anything drives it) */
     uint32_t i;
     /* LOAF BREAKER LAB: the drop's shape: EXP as always, LINEAR or SNAP a ramp landing on the note */
     float pv = v->pe;
@@ -740,7 +752,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
      * its noise still drawn (the other layers' the same as ever) */
 #define KL_ON(i) (c->lvl[i] != 0.0f)   /* (undefined after kv_tick_in) */
     /* SUB: a sine dropping an octave and a half to its pitch, saturated by its tone */
-    x[KL_SUB] = KL_ON(KL_SUB) ? soft(brk_sin_turns(v->ph[KL_SUB]) * c->sub_sat) * (1.0f + c->sub_sat) / c->sub_sat
+    x[KL_SUB] = KL_ON(KL_SUB) ? soft(ss * c->sub_sat) * c->sub_k1 / c->sub_sat
                               : 0.0f;
     v->ph[KL_SUB] += c->f[KL_SUB] * v->pm * (1.0f + c->sdrop * pv);   /* (SYNTH: its DROP) */
     if (v->hold == 0xFFFFFFFFu)
@@ -989,7 +1001,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
             v->wlp += (s - v->wlp) * c->wk;
             z = soft(soft(v->wlp * c->wg * 0.6f) * 1.5f) * 1.35f;
         } else if (c->wtype == KICK_WR_BIAS) {
-            z = soft((out + c->wb) * c->wg) - soft(c->wb * c->wg);
+            z = soft((out + c->wb) * c->wg) - c->wbs;
             v->wdc += (z - v->wdc) * 0.002f;
             z = (z - v->wdc) * 1.4f;
         } else if (c->wtype == KICK_WR_TAPE) {
@@ -1009,7 +1021,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         v->xe *= c->xdec;
     }
     if (c->clean) {                      /* LOAF BREAKER LAB CLEAN: the SUB's fall, as loud as the clip made it */
-        float et = v->env[KL_SUB] > 1e-4f ? v->env[KL_SUB] : 1e-4f, ge = et * c->g, eg = soft(ge) / soft(c->g);
+        float et = v->env[KL_SUB] > 1e-4f ? v->env[KL_SUB] : 1e-4f, ge = et * c->g, eg = soft(ge) / c->sg_c;
         out *= eg * (1.0f - c->hard) + (ge < 1.0f ? ge : 1.0f) * c->hard;
     }
     if (c->filt) {                       /* LAB: the TAIL FILTER, closing as the kick goes */
@@ -1093,9 +1105,22 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
  * FM-1 (BRK_RAM, .ram_text: everything in it inlined, out of the flash cache's way), reached through a pointer as the FX
  * chain's fx_samples and the drums' voice_run_ram */
 #undef KL_ON
-BRK_RAM static float kv_tick_ram(kv_t *v, const kc_t *c) { return kv_tick_in(v, c); }
-static float (*volatile kv_tick_p)(kv_t *, const kc_t *) = kv_tick_ram;
-#define kv_tick(v, c) kv_tick_p(v, c)
+/* (10 Dec 2026, FLEXOR: "un moteur de kick qui peut difficilement ... overload le CPU") n samples at a go: kick_render
+ * hands it the block from hit to hit (one call from the flash a hit, not one a sample); the pictures and STACK one */
+BRK_RAM static void kv_run_ram(kv_t *v, const kc_t *c, float *out, uint32_t n)
+{
+    uint32_t i;
+    for (i = 0; i < n; i++)
+        out[i] = kv_tick_in(v, c);
+}
+static void (*volatile kv_run_p)(kv_t *, const kc_t *, float *, uint32_t) = kv_run_ram;
+static inline float kv_tick_one(kv_t *v, const kc_t *c)
+{
+    float x;
+    kv_run_p(v, c, &x, 1u);
+    return x;
+}
+#define kv_tick(v, c) kv_tick_one(v, c)
 
 BRK_COLD void kick_init(void)
 {
@@ -1183,6 +1208,21 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
     ks_on = ks_sp != 0;
     {
     float gk = p_glide > 0.5f ? 1.0f / (p_glide * 0.001f * (float)BRK_SR) : 1.0f;   /* (TEST) GLIDE's step a sample */
+    if (!ks_sp && !st_on && gk >= 1.0f && p_solo != 1u) {   /* (10 Dec 2026) the kick alone, as ever: from hit to hit in
+                                          * one go (the same samples, bit for bit) */
+        for (i = 0; i < n;) {
+            uint32_t e;
+            for (; j < nat && at[j] <= i; j++) {
+                kv_hit(&kv);
+                kv.pm_t = kv.pm = ks_pm ? ks_pm[j] : 1.0f;
+            }
+            e = j < nat && at[j] < n ? at[j] : n;
+            kv_run_p(&kv, &c, out + i, e - i);
+            i = e;
+        }
+        ks_last = out[n - 1u];
+        return;
+    }
     for (i = 0; i < n; i++) {
         while (j < nat && at[j] <= i) {  /* the steps' kicks, on their samples */
             float np = ks_pm ? ks_pm[j] : 1.0f;
