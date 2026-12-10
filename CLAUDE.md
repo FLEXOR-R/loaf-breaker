@@ -432,6 +432,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the reads guarded up to what is written; main.c `post_poll` (break_after: the roles the frame after, then the
   pictures 3 ms a frame), break_poll's lead from `glide_need` (the first bar's samples, a split's bars before it too),
   too late for that: `glide_now` (at once, as before). Scenario spglide-like checks: no gap; dropnext.
+- The split's decode halved (10 Dec 2026, FLEXOR: "le split ... va vers le FX bypass, overload ... alléger ça sans
+  impacter la qualité"; "juste calculé différemment, oui"): IMA ADPCM reads forwards only, so a split's bar 2 (A's or
+  B's) was reached by decoding bar 1 and throwing it away. tools/prep_breaks.py writes into bank_data.h CH_BANK_MID
+  (each ADPCM slot's data_off, its second bar's first sample bar_from(s, 1), the decoder's pred | index << 16; flash,
+  no RAM: a RAM cache cost 288 B, over the 3,072 B spare), app.c `aq_get` reads it in bar_decode, split_head_step,
+  split_tail_step and glide_need (the lead then a bar shorter); the player's breaks (flash zones) the old way. The
+  strip's wave (wave_step) one pass fewer: the peaks in the bands' first pass. Bit for bit: every scenario's shots and
+  wavs identical to before (a split on bar 2 across break changes too). Not done: smaller GL_CHUNK writes (begun
+  earlier, the old first bar's slices called late would hear the new break sooner).
 - Breaks browsed while playing (9 Dec 2026, FLEXOR: "scroller sur les noms des breaks sans que ça refresh au bout d'un
   cran ... attendre un peu après une sélection"): main.c break_turn playing sets app.c `brk_pick` (NEXT BREAK?, the header's
   name grey: screen.c), break_poll asks it once ALGORITHM rests BRK_PICK_MS 700 (or stopped); stopped, at once. Probe

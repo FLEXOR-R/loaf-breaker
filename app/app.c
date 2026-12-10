@@ -3129,7 +3129,7 @@ static volatile uint32_t lr_test;        /* the left / right test (BT AUDIO K3 w
 static struct {
     const brk_break_t *b;
     uint32_t x;
-    uint8_t p;                           /* 0 idle, 1 the peaks, 2 / 3 the bands' two passes, 4 the blocks */
+    uint8_t p;                           /* 0 idle, 2 / 3 the bands' two passes (the peaks in the first), 4 the blocks */
     float l1, l2, k1, k2, top, tb;
 } wv;
 static void wave_later(const brk_break_t *b)
@@ -3137,7 +3137,7 @@ static void wave_later(const brk_break_t *b)
     float r = (float)(b->rate ? b->rate : 22050u);
     wv.b = b;
     wv.x = 0u;
-    wv.p = 1u;
+    wv.p = 2u;                           /* (10 Dec 2026: the peaks in the bands' first pass, one read fewer) */
     wv.k1 = 1.0f - brk_exp2f_c(-9.0647f * 200.0f / r);
     wv.k2 = 1.0f - brk_exp2f_c(-9.0647f * 2500.0f / r);
     wv.top = wv.tb = 1e-9f;
@@ -3149,22 +3149,18 @@ static int wave_step(void)               /* one column (a block in the last pass
     uint32_t x = wv.x, i;
     if (!wv.p)
         return 1;
-    if (wv.p == 1u) {
-        uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u, pk = 0u;
-        for (i = a; i < z; i++) {
-            int32_t v = b->pcm[i] < 0 ? -b->pcm[i] : b->pcm[i];
-            if ((uint32_t)v > pk)
-                pk = (uint32_t)v;
-        }
-        wave_px[x] = (uint8_t)(pk * 24u / 32768u);
-    } else if (wv.p <= 3u) {             /* (0.9.70) the strip's colours: each column's mean level and its three bands, a
+    if (wv.p <= 3u) {             /* (0.9.70) the strip's colours: each column's mean level and its three bands, a
                                           * one-pole split at ~200 Hz and ~2.5 kHz (the CDJ view's); the height the mean's
                                           * 0.8th power against the loudest (the hits stand out of a squashed break). Two
                                           * passes, the loudest first */
-        uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u;
+        uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u, pk = 0u;
         float s[4] = {0.0f, 0.0f, 0.0f, 0.0f}, n = (float)(z > a ? z - a : 1u);
         for (i = a; i < z; i++) {
             float v = (float)b->pcm[i] * (1.0f / 32768.0f);
+            if (wv.p == 2u) {
+                uint32_t m = (uint32_t)(b->pcm[i] < 0 ? -b->pcm[i] : b->pcm[i]);
+                pk = m > pk ? m : pk;
+            }
             wv.l1 += (v - wv.l1) * wv.k1;
             wv.l2 += (v - wv.l2) * wv.k2;
             s[0] += brk_absf(v);
@@ -3175,6 +3171,7 @@ static int wave_step(void)               /* one column (a block in the last pass
         for (i = 0; i < 4u; i++)
             s[i] /= n;
         if (wv.p == 2u) {
+            wave_px[x] = (uint8_t)(pk * 24u / 32768u);
             wv.top = s[0] > wv.top ? s[0] : wv.top;
             for (i = 1u; i < 4u; i++)
                 wv.tb = s[i] > wv.tb ? s[i] : wv.tb;
@@ -3483,6 +3480,31 @@ static void split_push(void)
     brk_split_disp(!spv_on && a < WK_NB && spd_of(a) ? 1 : 0, a < WK_NB ? sp_mask(a) : 0u,
                    a < WK_NB && kfxm.spl[a] && !spv_on ? (float)(kfxm.spl[a] - 1u) * 0.01f : 1.0f);
 }
+/* (10 Dec 2026, FLEXOR: "le split ... comment est-ce qu'on peut alléger ça sans impacter la qualité"): IMA ADPCM only
+ * reads forwards, so a bar past the first was reached by decoding the bars before it and throwing them away (the
+ * split's A and B on bar 2: up to twice the decode). The bank's breaks carry their decoder state where their second bar
+ * begins (tools/prep_breaks.py: bank_data.h CH_BANK_MID, flash, no RAM): the bar decoded from there, the same samples bit
+ * for bit. The player's own breaks the old way */
+static int aq_get(const uint8_t *src, uint32_t at, adpcm_state_t *st)
+{
+#if CH_HAVE_BANK && defined(CH_BANK_NMID)
+    const uint8_t *b0 = CH_BANK;
+    uint32_t k, o = (uint32_t)(src - b0);
+    if ((const uint8_t *)BANK_PTR != b0 || src < b0 || o >= CH_BANK_SIZE)   /* (the VST's own bank: none) */
+        return 0;
+    for (k = 0; k < (uint32_t)CH_BANK_NMID; k++)
+        if (CH_BANK_MID[k][0] == o && CH_BANK_MID[k][1] == at) {
+            st->pred = (int16_t)(CH_BANK_MID[k][2] & 0xFFFFu);
+            st->index = (uint8_t)(CH_BANK_MID[k][2] >> 16);
+            return 1;
+        }
+#else
+    (void)src;
+    (void)at;
+    (void)st;
+#endif
+    return 0;
+}
 /* bar `bar` of a slot (its first n samples, n = a bar) decoded into dst; the bars before it decoded over dst and
  * forgotten (IMA ADPCM only reads forwards). from: where the bar begins in the slot */
 static uint32_t bar_decode(const uint8_t *bk, const bank_slot_t *s, uint32_t bar, int16_t *dst, uint32_t n,
@@ -3497,6 +3519,10 @@ static uint32_t bar_decode(const uint8_t *bk, const bank_slot_t *s, uint32_t bar
     if (BANK_PCM16(s)) {                 /* (the VST's 16-bit bank: read in place) */
         memcpy(dst, src + 2u * skip, 2u * n);
         return n;
+    }
+    if (skip && aq_get(src, skip, &st)) {   /* (10 Dec 2026: the bar's start known: from there) */
+        src += skip / 2u;
+        skip = 0u;
     }
     while (skip) {
         uint32_t k = skip < (n & ~1u) ? skip : n & ~1u;
@@ -3562,11 +3588,12 @@ static int split_head_step(uint32_t n)   /* (A's bar into place, n samples' wort
         memcpy(dst, (const int16_t *)(const void *)spx.asrc + spx.fa, 2u * la);
         spx.ai = end;
     }
-    for (; spx.ai < end && n; spx.ai++, n--) {
-        int16_t v = adpcm_at(&spx.ast, spx.asrc, spx.ai);
-        if (spx.ai >= spx.fa)
-            dst[spx.ai - spx.fa] = v;
-    }
+    if (spx.ai < spx.fa && aq_get(spx.asrc, spx.fa, &spx.ast))   /* (10 Dec 2026: A's bar's start known) */
+        spx.ai = spx.fa;
+    for (; spx.ai < spx.fa && n; spx.ai++, n--)   /* (the bars before A's: decoded and let go) */
+        (void)adpcm_at(&spx.ast, spx.asrc, spx.ai);
+    for (; spx.ai < end && n; spx.ai++, n--)
+        dst[spx.ai - spx.fa] = adpcm_at(&spx.ast, spx.asrc, spx.ai);
     return spx.ai >= end;
 }
 static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d, int now)
@@ -3646,11 +3673,12 @@ static int split_tail_step(uint32_t n)
         memcpy(raw, (const int16_t *)(const void *)spx.src + spx.fb, 2u * lb);
         spx.i = end;
     }
-    for (; spx.i < end && n; spx.i++, n--) {   /* (the bars before B's decoded and let go: ADPCM reads forwards) */
-        int16_t v = adpcm_at(&spx.st, spx.src, spx.i);
-        if (spx.i >= spx.fb)
-            raw[spx.i - spx.fb] = v;
-    }
+    if (spx.i < spx.fb && aq_get(spx.src, spx.fb, &spx.st))   /* (10 Dec 2026: B's bar's start known) */
+        spx.i = spx.fb;
+    for (; spx.i < spx.fb && n; spx.i++, n--)   /* (the bars before B's decoded and let go: ADPCM reads forwards) */
+        (void)adpcm_at(&spx.st, spx.src, spx.i);
+    for (; spx.i < end && n; spx.i++, n--)
+        raw[spx.i - spx.fb] = adpcm_at(&spx.st, spx.src, spx.i);
     if (spx.i < end)
         return 0;
     if (spx.own)
@@ -3783,7 +3811,13 @@ static uint32_t glide_need(uint32_t i)   /* (9 Dec 2026: break_poll's lead: the 
     bars = s->bars ? s->bars : 1u;
     if (!spv_a && !split_on_of(i))
         return s->len / 2u;
-    return s->len / bars * (1u + ((spv_a ? split_bars_of(spv_a - 1u) : split_bars_of(i)) & 1u));
+    {
+        adpcm_state_t st;
+        uint32_t b = (spv_a ? split_bars_of(spv_a - 1u) : split_bars_of(i)) & 1u;
+        if (b && !BANK_PCM16(s) && aq_get(bk + s->data_off, bar_from(s, 1u), &st))
+            b = 0u;                      /* (10 Dec 2026: its bar's start known: that bar alone) */
+        return s->len / bars * (1u + b);
+    }
 }
 static int glide_bar1(uint32_t n)        /* (stage 3: the first bar, n samples' worth; 1: whole) */
 {
