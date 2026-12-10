@@ -562,7 +562,7 @@ static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"}
                                                {"LOW DB", "LOW FREQ", "LOW Q", "LEVEL"}, {"MID DB", "MID FREQ", "MID Q", "LEVEL"},
                                                {"HIGH DB", "HIGH FREQ", "HIGH Q", "LEVEL"}, {"LOW", "MID", "HIGH", "SPLIT"},
                                                {"2ND", "3RD", "4TH", "5TH"}, {"MODE", "DEPTH", "TIME", "TARGET"},
-                                              {"POSITION", "DRIVE", "SCAN", "TABLE"}, {"STAGE", "ON / OFF", "GO TO", "ALL ON"}};   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
+                                              {"POSITION", "DRIVE", "SCAN", "TABLE"}, {"STAGE", "ON / OFF", "GO TO", ""}};   /* (10 Dec 2026: CPU, its K4 empty) */   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
                                           * EQ LOW and MID each beside its frequency, PRE EQ + HIGH's and the MID's Q, 0.9.83,
                                           * FLEXOR;
                                           * SUB SPLIT) */   /* (KNOBS,
@@ -949,7 +949,8 @@ static void wv_turn(int i, int32_t d)
  * MORE's CPU: the kick's stages that cost, two columns of eight, each its weight (dsp kick_cost) as a bar and as a
  * share of the CPU (the kick's render measured as it plays, app.c kick_t24, shared out by the weights) or, the kick
  * quiet, of the kick; K1 STAGE, K2 ON / OFF (app.c co_*: the stage out, its settings kept, each kick its own), K3 GO TO
- * (a detent right: the stage's page), K4 ALL ON. The voice itself can't be off */
+ * (a detent right: the stage's page); K4 nothing (ALL ON, every stage back at once, taken out the same day, FLEXOR:
+ * "j'ai pas forcément envie de paramètres qui activent tout en même temps ... dangereux"). The voice itself can't be off */
 static const uint8_t CO_ORD[KICK_CO_N] = {KICK_CO_VOICE, KICK_CO_DISTO, KICK_CO_SCREAM, KICK_CO_RUMBLE, KICK_CO_PREEQ,
                                           KICK_CO_XSUB, KICK_CO_LFX, KICK_CO_WRECK, KICK_CO_HARM, KICK_CO_SPLIT,
                                           KICK_CO_SCREECH, KICK_CO_TFILT, KICK_CO_CSUB, KICK_CO_ASYM, KICK_CO_DENV,
@@ -1008,7 +1009,7 @@ static void co_tenths(uint32_t v, char *t)   /* "3.4%" (tenths), "12%" from 10 %
 }
 static void co_value(int i, char *t)
 {
-    uint32_t s = co_stage(), m = co_mask(), n = 0u, j;
+    uint32_t s = co_stage(), m = co_mask();
     t[0] = 0;
     if (i == 0)
         text_cat(t, CO_NAME[s]);
@@ -1016,16 +1017,6 @@ static void co_value(int i, char *t)
         text_cat(t, s == KICK_CO_VOICE ? "ALWAYS" : m >> (s - 1u) & 1u ? "OFF" : "ON");
     else if (i == 2)
         text_cat(t, "TURN >");
-    else {
-        for (j = 0; j < 16u; j++)
-            n += m >> j & 1u;
-        if (!n)
-            text_cat(t, "ALL ON");
-        else {
-            int_text((int32_t)n, t);
-            text_cat(t, " OFF");
-        }
-    }
 }
 static float co_norm(int i)
 {
@@ -1050,6 +1041,8 @@ static void co_turn(int i, int32_t d)
 {
     uint32_t s = co_stage(), m = co_mask();
     char t[20];
+    if (i == 3)
+        return;                          /* (K4: nothing) */
     if (i == 0)
         co_sel = (uint8_t)((co_sel + KICK_CO_N + (d > 0 ? 1u : KICK_CO_N - 1u)) % KICK_CO_N);
     else if (i == 2) {
@@ -1065,12 +1058,9 @@ static void co_turn(int i, int32_t d)
         m = d > 0 ? m | 1u << (s - 1u) : m & ~(1u << (s - 1u));
         co_put(m);
         changed_kick();
-    } else if (d > 0 && m) {             /* (K4: every stage back) */
-        co_put(0u);
-        changed_kick();
     }
     co_value(i, t);
-    app_say(i == 0 ? "STAGE" : i == 1 ? CO_NAME[s] : "ALL ON", t);
+    app_say(i == 0 ? "STAGE" : CO_NAME[s], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void co_touch(int i)              /* (a stage's own page turned: on again, as the PEQ / XSB keys' X FREQ) */

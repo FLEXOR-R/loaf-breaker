@@ -1421,7 +1421,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   round kick_render each block); ui/kick.c `co_poll` (kv_poll, a second: the mean and longest block as tenths of % of the
   block, playing only), `co_picture` (two columns of eight in CO_ORD's order: bar against the kick's whole, the share
   of the CPU playing, of the kick stopped; "-" unused, OFF), K1 STAGE (`co_sel`), K2 ON / OFF, K3 GO TO (`co_go`: the
-  stage's page), K4 ALL ON. The switches: each kick's set2.kps[].co (kick_ps_t's first test bytes: co_tag CO_TAG 0xC9,
+  stage's page), K4 nothing (ALL ON taken out the same day, FLEXOR: "dangereux"). The switches: each kick's set2.kps[].co (kick_ps_t's first test bytes: co_tag CO_TAG 0xC9,
   co[2] a bit a stage from DISTO; COPY, PRESET, RESET KICK as kps), app.c `co_mask` / `co_off` / `co_put`, applied on the
   copies handed to the engine (kick_sw, `kick_syn_sw`, klab_send, the CLEAN SUB): heard whatever the layout; a stage's own
   page turned clears it (`co_touch` in kick_knob_turn). Probes comask cosel codisto cotot; scenario kickcpu. Image 567,944 B.

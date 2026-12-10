@@ -1053,7 +1053,7 @@ four. While SEL is held, the cards at the foot show them in amber.
   with a bar and its share: of the CPU while it plays (the kick's time measured, at the top with its peak and the whole
   render's), of the kick when stopped; a dash: not used by this kick. K1 **STAGE**, K2 **ON / OFF** (the stage out, its
   settings kept: hear whether it is worth what it costs; each kick its own, kept with SAVE; turning its own page brings
-  it back), K3 **GO TO** (a turn right: the stage's page), K4 **ALL ON**. VOICE (the four layers, the clip) is always
+  it back), K3 **GO TO** (a turn right: the stage's page); K4 nothing. VOICE (the four layers, the clip) is always
   on.
 
 The functions a knob can have: DRIVE, DISTO, SCREAM, SUB DRIVE, DISTO + (D+ DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL),

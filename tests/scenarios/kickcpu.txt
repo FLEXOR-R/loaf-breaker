@@ -1,7 +1,7 @@
 # LOAF BREAKER (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage ... pour
 # pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la place sur le
 # CPU"): KICK › MORE › CPU, the kick's stages and their weight; K1 STAGE, K2 ON / OFF (the stage out, its settings
-# kept, each kick its own, saved), K3 GO TO its page (turned there: on again), K4 ALL ON.
+# kept, each kick its own, saved), K3 GO TO its page (turned there: on again); K4 nothing.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickcpu.txt app/build/scenarios
 wait 4200
 tap EDIT
