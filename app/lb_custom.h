@@ -6,16 +6,16 @@
  * and the CUSTOM read each other's. A plain header: the engine (dsp/) includes it too */
 #pragma once
 #ifndef LB_CUSTOM
-#define LB_CUSTOM 0
+#define LB_CUSTOM 1
 #endif
 #ifndef LB_CUSTOM_SPLASH                 /* (the CUSTOM with the start picture kept: FLEXOR, 14 Dec 2026, on his choosing page) */
-#define LB_CUSTOM_SPLASH 0
+#define LB_CUSTOM_SPLASH 1
 #endif
 #ifndef LB_CUSTOM_SFX                    /* (SCREEN FX kept in the CUSTOM: FLEXOR, 14 Dec 2026, "remet les screen fx") */
-#define LB_CUSTOM_SFX 0
+#define LB_CUSTOM_SFX 1
 #endif
 #ifndef LB_CUSTOM_VINYL                  /* (VINYL BREAK's picture kept: 0, the CUSTOM without it, FLEXOR, 14 Dec 2026) */
-#define LB_CUSTOM_VINYL 0
+#define LB_CUSTOM_VINYL 1
 #endif
 #ifndef LB_CUSTOM_METRO                  /* (SYSTEM › MIDI's page of 0.9.83, TAP, BPM FINE kept: 0, the CUSTOM without them, FLEXOR, 14 Dec 2026) */
 #define LB_CUSTOM_METRO 0
