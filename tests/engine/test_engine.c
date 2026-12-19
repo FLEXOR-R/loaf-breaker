@@ -2888,6 +2888,48 @@ static void test_kick_lab(void)
         memset(&w, 0, sizeof w);
         kick_set_wr(&w);
     }
+    {                                    /* (19 Dec 2026, FLEXOR: "le moteur de kick ultime") MID EQ and GLUE: all 0 the
+                                          * kick bit for bit; a band of the MID EQ, GLUE HARD and SOFT each another kick,
+                                          * bounded; the screen's curve at a band's frequency its gain */
+        kick_me_t m;
+        uint32_t same = 1u, b;
+        float h0 = 0.0f;
+        memset(&m, 0, sizeof m);
+        m.f[1] = 5;
+        m.q[2] = 4;
+        m.push = 20u;                    /* (CLIP OFF: nothing heard) */
+        kick_set_me(&m);
+        kick_run(&k, BRK_SR / 2, 0u);
+        for (i = 0; i < BRK_SR / 2; i++)
+            same &= kick_buf[i] == ref[i];
+        CHECK(same, "MID EQ at 0 dB, GLUE OFF: the kick bit for bit");
+        for (i = 0; i < BRK_SR / 5; i++)
+            h0 += ref[i] * ref[i];
+        for (b = 0; b < 6u; b++) {
+            float h1 = 0.0f, pk;
+            memset(&m, 0, sizeof m);
+            if (b < 4u)
+                m.g[b] = (int8_t)(b & 1u ? -12 : 12);
+            else {
+                m.clip = (uint8_t)(b == 4u ? KICK_GL_HARD : KICK_GL_SOFT);
+                m.push = 18u;
+                m.out = -3;
+            }
+            kick_set_me(&m);
+            pk = kick_run(&k, BRK_SR / 2, 0u);
+            for (i = 0; i < BRK_SR / 5; i++)
+                h1 += (kick_buf[i] - ref[i]) * (kick_buf[i] - ref[i]);
+            CHECK(h1 > h0 * 0.002f && pk < 1.6f, "MID EQ / GLUE %u: another kick (%.3f changed of %.1f), bounded (peak %.2f)",
+                  (unsigned)b, h1, h0, pk);
+        }
+        memset(&m, 0, sizeof m);
+        m.g[2] = 9;
+        CHECK(fabsf(kick_me_db(&m, -1, 1000.0f) - 9.0f) < 0.05f && fabsf(kick_me_db(&m, -1, 30.0f)) < 0.5f,
+              "MID EQ's curve: +9 dB at its 1 kHz, flat far from it (%.2f, %.2f)", kick_me_db(&m, -1, 1000.0f),
+              kick_me_db(&m, -1, 30.0f));
+        memset(&m, 0, sizeof m);
+        kick_set_me(&m);
+    }
     {                                    /* (9 Dec 2026, FLEXOR) DISTO's shaper the wavetable: untagged (an older save)
                                           * D+ TYPE's curve, CLASSIC at the same place the kick bit for bit; each of the
                                           * 36 curves another kick but CLASSIC FOLD itself, bounded; SCAN another again */

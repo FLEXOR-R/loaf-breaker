@@ -168,6 +168,23 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   Measured: image 570,924 B, SRAM free 3,484 B; the kick ~290 host instructions a sample playing (LOAF's default ~550),
   but from flash. Not in it (FLEXOR to say): SOURCE / RESAMPLE (an 88 KB buffer), the black keys that sculpt LOAF's
   kick (DST DRV PEQ XSB HRM ...: nothing heard), LEVEL, CPU, the Studio's kick pages.
+- **MID EQ, GLUE, GABBER** (19 Dec 2026, a TEST, FLEXOR: "mélanger un petit peu les bonnes idées des deux [LOAF et
+  GABBERKIX] afin d'arriver à des meilleurs résultats ... le moteur de kick ultime avec de la variation"; "oui pousse ça
+  dans le test"): GABBERKIX's ideas rewritten in our own code (its code GPL: never copied into dev), the first three of
+  six proposed (next, FLEXOR to say: auto PUNCH, DICE with level matching, PERF peaks). KICK › DIST's last two parts,
+  after WRECK (KSECT_N[4] 10; chips WRK MEQ GLUE: the row fits only with WRECK's chip short): MEQ (KP_MEQ, KP_PART_MEQ
+  KP_BASE + 38), four Simper bells on `out` after the drive's clip and its DC, before DISTO (TERROR), K1 BAND (ui/kick.c
+  `me_band`, RAM), K2 GAIN -24..24 dB, K3 FREQ semitones from 100 / 300 / 1000 / 3000 Hz (-36..36, 20 Hz-16 kHz), K4 Q
+  (0.8 x 2^(q / 4), -8..16); its output clamped to +-4 (stacked bells with nothing after them to clip: the fuzz's bound);
+  drawn in frequency (`me_picture`, dsp `kick_me_db`); GLUE (KP_GLUE, KP_BASE + 39) before TAIL SPLIT: the whole kick
+  (the SUB SPLIT's lows back in) x PUSH (0..36 dB) into a HARD or SOFT clip, x OUT (-24..12 dB), K1 CLIP OFF / HARD /
+  SOFT (from OFF PUSH 9, OUT -3). kick.h `kick_me_t` (16 B), `kick_set_me` (app.c klab_send), kc_t me_* / gl_*,
+  KICK_HC_BYTES 720. WRECK's tenth type KICK_WR_GABBER: soft(x 4 (1 + 7 AMOUNT)), + 0.9 TONE x its square less its mean
+  (the even buzz), x 1.2 clipped. Each kick's in kfxm.kme[20] (appended after kwv: an older object none, `KFXM_ME`;
+  `kme_at`; COPY, a built-in PRESET, RESET KICK, ALL KICKS as WRECK); all 0 bit for bit (engine test). Not in KICK ›
+  MORE › CPU (its 16 places full). Host `kset me.gN|fN|qN|push|clip|out`; probes meg0 meband glclip glpush; scenario
+  kickglue (prexsub's DIST round one more: ALGO 5); engine test; fuzz_engine. Image 576,844 B (+3.6 KB), SRAM free
+  3,212 B. Not yet in the VST nor VST-X (ask FLEXOR).
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible

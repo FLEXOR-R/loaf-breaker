@@ -55,6 +55,7 @@ typedef struct {
                                           * an offset followed */
     float dm, hen, hdc;                  /* (2 Dec 2026) DRIVE ENV's gain now (-1: taken at the first sample); HARMONICS:
                                           * the level followed, its offset */
+    float me[4][2];                      /* (19 Dec 2026) the MID EQ's bells */
 } kv_t;
 
 /* the block's settings, mapped */
@@ -105,6 +106,10 @@ typedef struct {
     float xa1, xa2, xa3, xg, xn, xdec;   /* the split's low-pass (LR4: two Butterworths), the lows' drive and their
                                           * make-up, their fall a sample (1: as the kick) */
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
+    uint8_t me_on;                       /* (19 Dec 2026) the MID EQ: a bit a band not at 0 dB (none: no work) */
+    uint8_t gl_clip;                     /* GLUE: KICK_GL_* (0 off) */
+    float me_a1[4], me_a2[4], me_a3[4], me_m1[4];   /* the MID EQ's bells (Simper's SVF) */
+    float gl_push, gl_out;               /* GLUE's gains */
     uint8_t wtype;                       /* (2 Dec 2026) WRECK: KICK_WR_* (0 off) */
     float wa, wmix, wg, wk, wk2, wb, wlev;   /* its amount, mix, drive, filters' coefficients, bias or knee, levels */
     float tpos, tscan;                   /* (9 Dec 2026) DISTO's wavetable: its position (0..8), SCAN (on the hit) */
@@ -351,6 +356,48 @@ BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, f
     m1[b] = k * (A * A - 1.0f);
 }
 static volatile kick_ps_t p_ps;          /* (2 Dec 2026) kick_set_ps */
+static volatile kick_me_t p_me;          /* (19 Dec 2026) kick_set_me */
+BRK_COLD void kick_set_me(const kick_me_t *x) { *(kick_me_t *)&p_me = *x; }
+static const float ME_F0[4] = {100.0f, 300.0f, 1000.0f, 3000.0f};
+BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, float *a1, float *a2, float *a3, float *m1)
+{                                        /* (19 Dec 2026) a MID EQ bell, as bell_make: Simper's SVF bell */
+    int32_t gd = m->g[b], qs = m->q[b];
+    float A, g, k, q, hz;
+    gd = gd < -KICK_ME_DB ? -KICK_ME_DB : gd > KICK_ME_DB ? KICK_ME_DB : gd;
+    qs = qs < -8 ? -8 : qs > 16 ? 16 : qs;
+    q = 0.8f * brk_exp2f_c((float)qs * 0.25f);
+    hz = brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f);
+    A = brk_exp2f_c((float)gd * 0.0830482f);
+    g = brk_tan_pi_c(hz / (float)BRK_SR);
+    k = 1.0f / (q * A);
+    a1[b] = 1.0f / (1.0f + g * (g + k));
+    a2[b] = g * a1[b];
+    a3[b] = g * a2[b];
+    m1[b] = k * (A * A - 1.0f);
+}
+BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bells' gain at hz, the analog bell's:
+                                          * |H|^2 = ((1 - w^2)^2 + (w A / Q)^2) / ((1 - w^2)^2 + (w / (A Q))^2), w = hz / f0) */
+{
+    float db = 0.0f;
+    uint32_t b;
+    for (b = 0; b < 4u; b++) {
+        int32_t gd = m->g[b], qs = m->q[b];
+        float a, q, f0, w, u, nu, de;
+        if ((band >= 0 && (int)b != band) || !gd)
+            continue;
+        gd = gd < -KICK_ME_DB ? -KICK_ME_DB : gd > KICK_ME_DB ? KICK_ME_DB : gd;
+        qs = qs < -8 ? -8 : qs > 16 ? 16 : qs;
+        q = 0.8f * brk_exp2f_c((float)qs * 0.25f);
+        f0 = brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f);
+        a = brk_exp2f_c((float)gd * 0.0830482f);
+        w = hz / f0;
+        u = (1.0f - w * w) * (1.0f - w * w);
+        nu = u + (w * a / q) * (w * a / q);
+        de = u + (w / (a * q)) * (w / (a * q));
+        db += 3.0103f * brk_log2f_c(nu / (de > 1e-9f ? de : 1e-9f));
+    }
+    return db;
+}
 BRK_COLD void kick_set_ps(const kick_ps_t *x) { *(kick_ps_t *)&p_ps = *x; }
 BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *syn, const kick_lab_t *lab, float sb)
 {
@@ -567,6 +614,19 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             c->g_fade_k = fn > 0.0f ? 1.0f / fn : 0.0f;
         }
     }
+    {                                    /* (19 Dec 2026) the MID EQ and GLUE: the kick playing's (kick_set_me) */
+        kick_me_t m = *(const kick_me_t *)&p_me;
+        uint32_t b;
+        c->me_on = 0u;
+        for (b = 0; b < 4u; b++)
+            if (m.g[b]) {
+                c->me_on |= (uint8_t)(1u << b);
+                me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
+            }
+        c->gl_clip = (uint8_t)(m.clip < KICK_GL_N ? m.clip : 0u);
+        c->gl_push = brk_exp2f_c((float)(m.push > 36u ? 36u : m.push) * 0.16609640f);   /* (10^(dB / 20)) */
+        c->gl_out = brk_exp2f_c((float)(m.out < -24 ? -24 : m.out > 12 ? 12 : m.out) * 0.16609640f);
+    }
     {                                    /* (2 Dec 2026) WRECK: the kick playing's (kick_set_wr) */
         kick_wr_t w = *(const kick_wr_t *)&p_wr;
         float a = (float)(w.amt > 100u ? 100u : w.amt) * 0.01f, t = (float)(w.tone > 100u ? 100u : w.tone) * 0.01f;
@@ -612,6 +672,11 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         case KICK_WR_DIODE:              /* (a hard knee, one side lower: TONE the knee) */
             c->wg = 1.0f + 9.0f * a;
             c->wb = 0.9f - 0.7f * t;
+            break;
+        case KICK_WR_GABBER:             /* (19 Dec 2026: 4x (12 dB) more into a soft stage, then AMOUNT's drive; its
+                                          * square, the even buzz, TONE of it; a hard clip) */
+            c->wg = 4.0f * (1.0f + 7.0f * a);
+            c->wb = 0.9f * t;
             break;
         default:
             break;
@@ -703,6 +768,8 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->g_s = 1.0f;
     for (i = 0; i < 3u; i++)             /* (0.9.82: the PRE EQ and the split from the hit) */
         v->pq[i][0] = v->pq[i][1] = 0.0f;
+    for (i = 0; i < 4u; i++)             /* (19 Dec 2026: the MID EQ too) */
+        v->me[i][0] = v->me[i][1] = 0.0f;
     for (i = 0; i < 4u; i++)
         v->xl[i][0] = v->xl[i][1] = 0.0f;
     v->xe = 1.0f;
@@ -941,6 +1008,20 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         v->dc += (out - v->dc) * 0.0005f;
         out -= v->dc;
     }
+    if (c->me_on)                        /* (19 Dec 2026) the MID EQ: between the drive's clip and DISTO */
+        for (i = 0; i < 4u; i++) {
+            float *q = v->me[i], v1, v2, v3;
+            if (!(c->me_on >> i & 1u))
+                continue;
+            v3 = out - q[1];
+            v1 = c->me_a1[i] * q[0] + c->me_a2[i] * v3;
+            v2 = q[1] + c->me_a2[i] * q[0] + c->me_a3[i] * v3;
+            q[0] = 2.0f * v1 - q[0];
+            q[1] = 2.0f * v2 - q[1];
+            out += c->me_m1[i] * v1;
+        }
+    if (c->me_on)                        /* (its boost bounded: the bells stacked, nothing after it to clip) */
+        out = brk_clampf(out, -4.0f, 4.0f);
     if (c->tmix > 0.0f) {                /* LOAF BREAKER: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
                                           * triangle fold (it folds back instead of flattening: the scream), then
                                           * clipped and its fizz rounded */
@@ -1031,6 +1112,11 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         } else if (c->wtype == KICK_WR_TAPE) {
             v->wlp += (soft(out * c->wg) * 1.25f - v->wlp) * c->wk;
             z = v->wlp;
+        } else if (c->wtype == KICK_WR_GABBER) {
+            float x = soft(out * c->wg);
+            x += c->wb * (x * x - v->wdc);   /* (its square: the even buzz, its offset taken off) */
+            v->wdc += (x * x - v->wdc) * 0.002f;
+            z = brk_clampf(x * 1.2f, -1.0f, 1.0f);
         } else {                         /* DIODE */
             float x = out * c->wg, kn = c->wb, kl = c->wb * 0.5f;
             x = x > kn ? kn + (x - kn) * 0.12f : x < -kl ? -kl + (x + kl) * 0.05f : x;
@@ -1071,6 +1157,10 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
                                           * sine at the SUB's note in: the round bass under the dirt */
         v->clp += (out - v->clp) * 0.013f;
         out = brk_clampf(out - v->clp * c->csub + clean * 0.9f * c->csub, -1.2f, 1.2f);
+    }
+    if (c->gl_clip) {                    /* (19 Dec 2026) GLUE: the whole kick, its lows back in, pushed into a clip */
+        float x = out * c->gl_push;
+        out = (c->gl_clip == KICK_GL_HARD ? brk_clampf(x, -1.0f, 1.0f) : soft(x)) * c->gl_out;
     }
     if (c->sp_n) {                       /* (0.9.71) TAIL MODE SPLIT: from sp_n, the kick faded into a clean sine on the
                                           * SUB's phase, as loud as the kick was there, falling as the SUB does */

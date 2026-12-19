@@ -1402,12 +1402,15 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
     }
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
+static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
     {                                    /* (9 Dec 2026: their WAVE off too) */
         uint32_t k;
         for (k = 0; k < KICK_MEMS; k++)
             memset(kwv_at(k), 0, sizeof(kick_wv_t));
+        for (k = 0; k < KICK_MEMS; k++)
+            memset(kme_at(k), 0, sizeof(kick_me_t));
     }
     memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */
     memset(set2.kps, 0, sizeof set2.kps);   /* (and their POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
@@ -1621,6 +1624,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
                 memset(&v, 0, sizeof v);
             kick_set_wv(&v);
         }
+        kick_set_me(kme_at(set.kslot));   /* (19 Dec 2026: MID EQ, GLUE) */
     }
     if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);
@@ -2540,10 +2544,14 @@ typedef struct {
     uint8_t spc;                         /* SPLIT+ K4 CHANGE: 0 CUT, 1 BY SPLIT (one loop old + new, then the new) */
     kick_wv_t kwv[KICK_MEMS];            /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion") each kick memory's WAVE
                                           * (kick.h kick_wv_t); an older object: off */
+    kick_me_t kme[KICK_MEMS];            /* (19 Dec 2026, FLEXOR: "le moteur de kick ultime", GABBERKIX's ideas in LOAF's
+                                          * own code) each kick memory's MID EQ (four bells between DISTO and TERROR 2)
+                                          * and GLUE (a clip of the whole kick); an older object: off */
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
 #define KFXM_WV offsetof(kfxm_t, kwv)
+#define KFXM_ME offsetof(kfxm_t, kme)
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 #if LB_BIG
 /* (the VST, 9 Dec 2026: its 128 breaks' splits and the WAVE pass PLAT_STORE_MAX: the rest in OBJ_KFXMB) */
@@ -2635,6 +2643,7 @@ static void kfx_get(uint32_t n)          /* kick n's FX section, the one playing
         set.keq[i] = (float)kfxm.k[n].eq[i] * (1.0f / 65535.0f);
 }
 static kick_wv_t *kwv_at(uint32_t k) { return &kfxm.kwv[k % KICK_MEMS]; }
+static kick_me_t *kme_at(uint32_t k) { return &kfxm.kme[k % KICK_MEMS]; }
 /* (9 Dec 2026, FLEXOR: "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer
  * complètement cet endroit"; "plusieurs [tables] sélectionnables") D+ TYPE is DISTO's place in a wavetable: the kick
  * playing's table (0 CLASSIC: D+'s nine types) and POSITION (0..KICK_WV_POS, ten a curve); an untagged kwv (an older
@@ -4457,8 +4466,10 @@ void app_init(void)
                 memset(kfxm.bchn, 0, sizeof kfxm.bchn);
             if (kn2 < (int)KFXM_WV)      /* (before the split's DISPO: HALF, B as it was) */
                 memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);
-            if (kn2 < (int)sizeof kfxm)  /* (9 Dec 2026: before WAVE: off) */
+            if (kn2 < (int)KFXM_ME)      /* (9 Dec 2026: before WAVE: off) */
                 memset(kfxm.kwv, 0, sizeof kfxm.kwv);
+            if (kn2 < (int)sizeof kfxm)  /* (19 Dec 2026: before MID EQ and GLUE: off) */
+                memset(kfxm.kme, 0, sizeof kfxm.kme);
         }
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */

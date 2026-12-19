@@ -188,6 +188,23 @@ static void rand_kick_more(void)
         wv.scan = (int8_t)ri(-70, 70);
     }
     kick_set_wv(&wv);
+    {                                    /* (19 Dec 2026: the MID EQ, GLUE) */
+        kick_me_t me;
+        uint32_t j;
+        memset(&me, 0, sizeof me);
+        if (chance(40))
+            for (j = 0; j < 4u; j++) {
+                me.g[j] = (int8_t)ri(-24, 24);
+                me.f[j] = (int8_t)ri(-36, 36);
+                me.q[j] = (int8_t)ri(-8, 16);
+            }
+        if (chance(40)) {
+            me.clip = (uint8_t)ri(0, KICK_GL_N - 1);
+            me.push = (uint8_t)ri(0, 36);
+            me.out = (int8_t)ri(-24, 12);
+        }
+        kick_set_me(&me);
+    }
     memset(&ps, 0, sizeof ps);
     if (chance(40))
         for (i = 0; i < 4; i++)

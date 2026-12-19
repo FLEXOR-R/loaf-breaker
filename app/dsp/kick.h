@@ -171,7 +171,23 @@ typedef struct {
     uint8_t type, amt, tone, mix;        /* type KICK_WR_*; amt, tone, mix 0..100 */
 } kick_wr_t;
 enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
-       KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_TYPES };
+       KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_GABBER, KICK_WR_TYPES };   /* (19 Dec 2026: GABBER, after GABBERKIX's idea: a
+                                          * soft stage 12 dB hotter, an even buzz on it (TONE), into a hard clip) */
+/* (19 Dec 2026, FLEXOR: "mélanger un petit peu les bonnes idées des deux ... le moteur de kick ultime"; GABBERKIX's
+ * ideas, our own code) MID EQ: four bells between the drive's clip and DISTO (the EQ between two distortions: what the
+ * next one bites on), each GAIN -24 .. 24 dB, FREQ semitones from 100 / 300 / 1000 / 3000 Hz (20 Hz .. 16 kHz), Q 0.8 x
+ * 2^(q / 4) (-8 .. 16: 0.2 .. 12.7); GLUE: the whole kick (its SUB SPLIT's lows back in) pushed into a clip, HARD or
+ * SOFT, PUSH 0 .. 36 dB, OUT -24 .. 12 dB: its layers pressed into one kick. All 0: the kick bit for bit as before */
+typedef struct {
+    int8_t g[4], f[4], q[4];             /* MID EQ: each band's GAIN dB, FREQ semitones from its own, Q step */
+    uint8_t push, clip;                  /* GLUE: PUSH dB 0..36, CLIP KICK_GL_* */
+    int8_t out;                          /* GLUE: OUT dB -24..12 */
+    uint8_t rsv;
+} kick_me_t;
+enum { KICK_GL_OFF, KICK_GL_HARD, KICK_GL_SOFT, KICK_GL_N };
+#define KICK_ME_DB 24
+void kick_set_me(const kick_me_t *m);    /* main loop: the kick playing's */
+float kick_me_db(const kick_me_t *m, int band, float hz);   /* (the screen: the MID EQ at hz, its band b or all (-1), dB) */
 void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
 /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion"; "dans la Wavetable ... tous les types de disto qu'il y a déjà
  * dans Disto Plus ... remplacer complètement cet endroit"; "plusieurs [tables] sélectionnables qui soient pertinentes")
@@ -233,7 +249,7 @@ uint32_t kick_cost(uint16_t *w);
  * all than the line: no RUMBLE heard). kick_hear_hit: the next hit (1: a RUMBLE, whose echoes the hits before feed).
  * kick_hear_room: brk_pic_mem past the voice, the caller's while it hears. Main loop */
 #define KICK_HEAR_RUM 0x80000000u
-#define KICK_HC_BYTES 640u
+#define KICK_HC_BYTES 720u
 typedef union {
     void *p;
     float f;
