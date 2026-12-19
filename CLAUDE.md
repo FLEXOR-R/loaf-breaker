@@ -153,6 +153,21 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   each changed doc by `update` (files, names, bytes, machine, at): its `mem` / `memNames` left as they were. The memory
   breaks are FLEXOR's, step by step on the BREAKS page (BLACK first, then he gives the data, then ORANGE): at a
   "custom", CUSTOM*_MEM.txt from what he gives, not from the store's `mem`.
+- **CUSTOM GABBERKIX** (19 Dec 2026, FLEXOR: "prends gabberkix et crée une custom test gabberkix basée sur la custom
+  black avec le moteur de kick remplacé par celui de gabberkix"): the branch perso/custom-gabberkix = a dev commit + the
+  BLACK's commit (custom_commit.py BLACK SPLASH SFX VINYL STUDIO) + one commit "CUSTOM GABBERKIX" (cherry-picked again
+  onto a new base when FLEXOR asks for it rebuilt; not with every TEST): GABBERKIX 1.1.0's kick engine (Presethead,
+  github.com/ejtb76/gabberkix, GPL-3.0-only) as app/dsp/gk_kick.c / .h (names prefixed gk_, GKKP_ ..; gk_README.md,
+  gk_LICENSE), app/lb_custom.h LB_GABBER 1, app.c gk_render_block in app_render's kick_render place (LOAF BREAKER's hits,
+  GABBERKIX's limiter, then VOLUME), gk_cook_poll from kv_poll, ui/gk_ui.c the KICK menu (KSECTS 14: P 909 EQ D1 EQ2 D2
+  PST PN PEQ A SUB TOT ENV PRF; ALGORITHM the band or the second row; P K1 DICE, K2 NEW KICK), the twenty memories in
+  OBJ_DX's tail (1-13) and OBJ_BLE (14-20; the drum samples' sectors), as they begin tools/gk_presets.c's gk_presets.h
+  (gk_randomize at start-up was ~1 G host instructions: the watchdog), CI tests/scenarios/gabberkix.txt, its splash
+  "A.B.C GABBERKIX", the draft "LOAF BREAKER PERSO custom-gabberkix". Its code GPL: never on dev, loaf, the site or the
+  VST (the note above on GABBERKIX's ideas still holds for them); a firmware from that branch is GPL-3.0 as a whole.
+  Measured: image 570,924 B, SRAM free 3,484 B; the kick ~290 host instructions a sample playing (LOAF's default ~550),
+  but from flash. Not in it (FLEXOR to say): SOURCE / RESAMPLE (an 88 KB buffer), the black keys that sculpt LOAF's
+  kick (DST DRV PEQ XSB HRM ...: nothing heard), LEVEL, CPU, the Studio's kick pages.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
