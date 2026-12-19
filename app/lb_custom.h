@@ -6,13 +6,13 @@
  * and the CUSTOM read each other's. A plain header: the engine (dsp/) includes it too */
 #pragma once
 #ifndef LB_CUSTOM
-#define LB_CUSTOM 0
+#define LB_CUSTOM 1
 #endif
 #ifndef LB_CUSTOM_SPLASH                 /* (the CUSTOM with the start picture kept: FLEXOR, 14 Dec 2026, on his choosing page) */
-#define LB_CUSTOM_SPLASH 0
+#define LB_CUSTOM_SPLASH 1
 #endif
 #ifndef LB_CUSTOM_SFX                    /* (SCREEN FX kept in the CUSTOM: FLEXOR, 14 Dec 2026, "remet les screen fx") */
-#define LB_CUSTOM_SFX 0
+#define LB_CUSTOM_SFX 1
 #endif
 #ifndef LB_CUSTOM_VINYL                  /* (VINYL BREAK's picture kept: 0, the CUSTOM without it, FLEXOR, 14 Dec 2026) */
 #define LB_CUSTOM_VINYL 0
@@ -22,11 +22,11 @@
 #endif
 #ifndef LB_KICKER2                      /* (19 Dec 2026, FLEXOR: LOAF KICKER 2, LOAF KICKER with a new kick engine (dsp/kx.c,
                                           * ui/kx_ui.c): LB_KICKER 1 too; perso/kicker2) */
-#define LB_KICKER2 0
+#define LB_KICKER2 1
 #endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
-#define LB_KICKER 0
+#define LB_KICKER 1
 #endif
 #ifndef LB_BREAK                         /* (18 Dec 2026, FLEXOR: LOAF BREAKER BREAK, his break machine: LB_CUSTOM 1 too, the
                                           * kick out, its lane kept silent; perso/break) */
