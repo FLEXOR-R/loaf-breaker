@@ -4014,7 +4014,7 @@ static void draw_tabs(void)
         } else {
             x = tab_prev(x, ui.ksect % KSECTS == 0u);
             for (i = 0; i < KSECTS; i++)
-                x = tab_pad(x, KSECT_NAME[i], i == ui.ksect % KSECTS, 3, 2);   /* (the arrow after them: narrower) */
+                x = tab_pad(x, KSECT_NAME[i], i == ui.ksect % KSECTS, LB_GABBER ? 1 : 3, LB_GABBER ? 1 : 2);   /* (the arrow after them: narrower; GABBERKIX's fourteen tighter) */
             x = tab_next(x, ui.ksect % KSECTS == KSECTS - 1u);
             kick_part_name(kick_part(), part);
         }

@@ -1,0 +1,134 @@
+# The CUSTOM GABBERKIX (19 Dec 2026, FLEXOR: the CUSTOM BLACK with GABBERKIX's kick engine; app/lb_custom.h LB_GABBER 1,
+# perso/custom-gabberkix only): its CI runs this. The kick heard playing, EDIT GABBERKIX's pages (P 909 EQ D1 EQ2 D2
+# POST PUNCH P.EQ GROUP A SUB TOTAL ENV PERF), a setting of each turned, DICE, SAVE and the kick read back after a
+# reboot; no crash.
+#   app/build/host/loaf-breaker_host tests/scenarios/gabberkix.txt app/build/scenarios
+wait 300
+wait 4200
+expect page 0
+tap SEQ
+wait 300
+key w1 down
+wait 50
+key w1 up
+key w5 down
+wait 50
+key w5 up
+key w9 down
+wait 50
+key w9 up
+key w13 down
+wait 50
+key w13 up
+wait 200
+tap HOME
+wait 300
+tap PLAY
+wait 200
+peakreset
+wait 1500
+expect playing 1
+expect peak_db_min -30
+expect khits >3
+wav gabberkix_kick1.wav
+wait 2500
+wavstop
+tap EDIT
+wait 500
+expect page 4
+shot gk_p.png
+turn K1 1 1
+wait 400
+shot gk_dice.png
+wav gabberkix_dice.wav
+wait 2500
+wavstop
+turn K1 -1 1
+wait 300
+turn SELECT 1 1
+wait 400
+shot gk_909.png
+turn K4 1 6
+wait 200
+turn ALGO 1 1
+wait 300
+shot gk_909b.png
+turn SELECT 1 1
+wait 400
+turn K2 1 12
+wait 200
+turn K4 -1 5
+wait 400
+shot gk_eq.png
+turn ALGO 1 1
+wait 300
+shot gk_eq_b2.png
+turn SELECT 1 1
+wait 400
+turn K2 1 10
+wait 400
+shot gk_d1.png
+turn SELECT 1 1
+wait 300
+turn SELECT 1 1
+wait 300
+shot gk_d2.png
+turn SELECT 1 1
+wait 300
+shot gk_post.png
+turn SELECT 1 1
+wait 300
+turn K2 1 4
+wait 300
+shot gk_punch.png
+turn SELECT 1 1
+wait 300
+shot gk_peq.png
+turn SELECT 1 1
+wait 300
+turn ALGO -1 1
+wait 300
+turn K1 1 3
+wait 300
+shot gk_a.png
+turn SELECT 1 1
+wait 300
+turn K1 -1 8
+wait 300
+shot gk_sub.png
+turn SELECT 1 1
+wait 300
+shot gk_total.png
+turn SELECT 1 1
+wait 300
+turn K4 -1 6
+wait 300
+shot gk_env.png
+turn SELECT 1 1
+wait 300
+turn K1 1 10
+wait 300
+shot gk_perf.png
+peakreset
+wait 1200
+expect peak_db_min -30
+wav gabberkix_edit.wav
+wait 2500
+wavstop
+turn SELECT 1 1
+wait 300
+shot gk_p_round.png
+tap PLAY
+wait 300
+tap SAVE
+wait 800
+reboot
+wait 300
+wait 4200
+tap HOME
+wait 300
+expect page 0
+tap EDIT
+wait 400
+expect page 4
+shot gk_reboot.png

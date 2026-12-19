@@ -24,6 +24,11 @@
                                           * studio"; it hides what the CUSTOM leaves out, told by ED_INFO's last bytes) */
 #define LB_CUSTOM_STUDIO 1
 #endif
+#ifndef LB_GABBER                       /* (19 Dec 2026, FLEXOR: the CUSTOM GABBERKIX, the CUSTOM BLACK with GABBERKIX's
+                                          * kick engine (Presethead's, GPL-3.0-only: dsp/gk_kick.c, ui/gk_ui.c), perso/
+                                          * custom-gabberkix only: never on dev, loaf, the site or the VST) */
+#define LB_GABBER 1
+#endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
 #define LB_KICKER 0

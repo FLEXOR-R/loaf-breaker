@@ -16,6 +16,14 @@
 #include "brk_math.h"
 #include "brk_synth.h"
 #include "kick.h"
+#if LB_GABBER                             /* (19 Dec 2026, FLEXOR: "crée une custom test gabberkix basée sur la custom black
+                                          * avec le moteur de kick remplacé par celui de gabberkix": GABBERKIX's engine,
+                                          * Presethead's, GPL-3.0-only: this build is GPL-3.0 as a whole, never on dev) */
+#include "gk_kick.h"
+static void gk_hit(void);
+static void gk_cook_poll(void);
+#define kick_hit gk_hit                  /* (a MIDI note, the Studio's, key 16 stopped: GABBERKIX's kick) */
+#endif
 #define KICK_WT_NAMES_ONLY                /* (its names and counts: the curves are the engine's) */
 #include "kick_wt.h"
 #include "ovl.h"
@@ -2656,7 +2664,56 @@ typedef struct {
                                           * as set; RS_ON heard: a kick's own, or rsa (0: 100) where it has none; RS_OFF none */
 #endif
 } dx_t;
+#if LB_GABBER                             /* (each kick memory's GABBERKIX settings: KICK 1-13 in OBJ_DX after dx (another
+                                          * firmware reads dx alone, the store cuts the rest), KICK 14-20 in OBJ_BLE (the
+                                          * drum samples' sectors: this CUSTOM has no drums) */
+#define GKM_TAG 0x584B4247u              /* "GBKX" */
+#define GKM_N GKKP_SRC                   /* (the settings kept: all but SOURCE's, RESAMPLE: the 909 always here) */
+#define GKM_A 13u
+typedef struct { int16_t v[GKM_N]; } gkm_t;
+static struct {
+    dx_t d;
+    uint32_t tag;
+    gkm_t k[GKM_A];
+} dxk PLAT_POOL;
+static struct {
+    uint32_t tag;
+    gkm_t k[KICK_MEMS - GKM_A];
+} gkb PLAT_POOL;
+_Static_assert(sizeof dxk <= 3840u && sizeof gkb <= 3840u, "a store object");
+#define dx dxk.d
+#define DX_OBJ (&dxk)
+#define DX_OBJ_SIZE sizeof dxk
+static gkm_t *gk_mem(uint32_t n)
+{
+    n %= KICK_MEMS;
+    return n < GKM_A ? &dxk.k[n] : &gkb.k[n - GKM_A];
+}
+static void gk_get(uint32_t n, gk_params_t *p)   /* kick memory n's settings, whole */
+{
+    gk_params_default(p);
+    memcpy(p->v, gk_mem(n)->v, sizeof(gkm_t));
+}
+static void gk_put(uint32_t n, const gk_params_t *p) { memcpy(gk_mem(n)->v, p->v, sizeof(gkm_t)); }
+#include "gk_presets.h"                /* (GK_PRE: the twenty as they begin, tools/gk_presets.c) */
+_Static_assert(sizeof GK_PRE[0] == sizeof(gkm_t), "a kick's settings");
+static void gkm_defaults(uint32_t a, uint32_t b)   /* KICK a+1 .. b as they begin: KICK 1 GABBERKIX's new kick, the
+                                          * others thrown by its dice (worked out once, tools/gk_presets.c: too long for
+                                          * the start-up) */
+{
+    uint32_t n;
+    for (n = a; n < b; n++)
+        memcpy(gk_mem(n)->v, GK_PRE[n % 20u], sizeof(gkm_t));
+    if (a < GKM_A)
+        dxk.tag = GKM_TAG;
+    if (b > GKM_A)
+        gkb.tag = GKM_TAG;
+}
+#else
 static dx_t dx PLAT_POOL;
+#define DX_OBJ (&dx)
+#define DX_OBJ_SIZE sizeof dx
+#endif
 #if LB_KM2
 #define K2_TAG 0x5332324Bu               /* "K22S" */
 #define DX_OLD __builtin_offsetof(dx_t, tag)
@@ -2702,7 +2759,7 @@ static int dx_save(void)
 }
 #else
 #define DX_OLD sizeof dx
-#define dx_save() plat_store_save(OBJ_DX, &dx, sizeof dx)
+#define dx_save() plat_store_save(OBJ_DX, DX_OBJ, DX_OBJ_SIZE)
 #endif
 static uint8_t dx_old;                   /* (a save before it: bits 5-7 of the lengths cleared as a group comes in) */
 static const pat_t *dx_tp;
@@ -3127,8 +3184,12 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
            (sw_put(), un_put(), klab_save() == 0) &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
            (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
-           (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
+           (wk_store(), kx2_save() == 0)    /* (each kick's TOK and TAIL GATE, 0.9.45; each
                                           * break's white keys, 0.9.71) */
+#if LB_GABBER
+           && plat_store_save(OBJ_BLE, &gkb, sizeof gkb) == 0   /* (GABBERKIX's KICK 14-20) */
+#endif
+           ;
 }
 /* LOAF BREAKER (24 Nov 2026): fm1-base's backup and restore (app.h APP_BACKUP_*; the VST sends and fetches through it) */
 static int playing_now(void);          /* (seq.c) */
@@ -4678,6 +4739,9 @@ void app_init(void)
     brk_fx_init();
     brk_fx_delay_buffer(dub_line, CH_DUB_LEN);
     kick_init();
+#if LB_GABBER
+    gk_init();
+#endif
     if (!LB_CUT_DRUMS)
         perc_init();
     ovl_init(ovl_line);
@@ -4849,6 +4913,23 @@ void app_init(void)
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
         dx_old = 0u;
+#if LB_GABBER
+        {
+            int n = lbs_load(OBJ_DX, DX_OBJ, DX_OBJ_SIZE);
+            if (n != (int)DX_OBJ_SIZE)
+                dxk.tag = 0u;            /* (a save without GABBERKIX's kicks: they begin, below) */
+            if (n < (int)sizeof dx)
+                dx.magic = 0u;
+            if (lbs_load(OBJ_BLE, &gkb, sizeof gkb) != (int)sizeof gkb)
+                gkb.tag = 0u;
+        }
+        if (dx.magic != DX_MAGIC) {
+            memset(&dx, 0, sizeof dx);   /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */
+            dx.magic = DX_MAGIC;
+            dx_old = 1u;
+            dx_lens();
+        }
+#else
         {
             int n = lbs_load(OBJ_DX, &dx, sizeof dx);
 #if LB_KM2
@@ -4867,6 +4948,7 @@ void app_init(void)
                 dx_lens();
             }
         }
+#endif
     }
     int ssz = lbs_load(OBJ_STEP, &steps, sizeof steps), sok;
     sok = (ssz == (int)sizeof steps || ssz == (int)STEPS_SIZE_KPRE || ssz == (int)STEPS_SIZE_KXH || ssz == (int)STEPS_SIZE_TK || ssz == (int)STEPS_SIZE_KX ||
@@ -4909,6 +4991,13 @@ void app_init(void)
     }
     ovl_order_fix();                     /* (0.9.55: an older save's ARP effects in their new places) */
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
+#if LB_GABBER
+    if (dxk.tag != GKM_TAG)              /* (a new FM-1, or a save before GABBERKIX's kicks: they begin) */
+        gkm_defaults(0u, GKM_A);
+    if (gkb.tag != GKM_TAG)
+        gkm_defaults(GKM_A, KICK_MEMS);
+    gk_cook_poll();
+#endif
     split_push();                        /* (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que
                                           * j'éteins"): the break's saved DISPO, GRID and B LEVEL to the engine too; it
                                           * played HALF until a split setting was touched */
@@ -5285,6 +5374,80 @@ static uint8_t ck_was;                   /* (one still rings) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 static float lw1, lw2;                  /* (20 Dec 2026: D SPARE's LOW: the split's low-pass, its state) */
 static uint8_t lw_on, dsp_blk;          /* (its state live; D SPARE as this block read it) */
+#if LB_GABBER
+/* GABBERKIX's kick (19 Dec 2026): the kick memory playing's settings cooked in the main loop (gk_cook_poll, each frame,
+ * when they change: into the pair's other half, then flipped; the render reads gk_c[gk_cur] at a block's start), its kit
+ * rendered from hit to hit (the hits LOAF BREAKER's: the pattern, the keys, X2, KIL ...), GABBERKIX's master limiter
+ * on it, then the kick's VOLUME. The punch's source a preset (P1-P16): KICK 1-16's settings */
+static gk_coefs_t gk_c[2], gk_sc[2];
+static volatile uint8_t gk_cur;
+static gk_kit_t gk_kit;
+static float gk_lim;
+static gkm_t gk_was, gk_swas;
+static uint8_t gk_wslot = 0xFFu, gk_have, gk_wsrc;
+static volatile uint32_t gk_hits;       /* (kick_hit's: a kick at the next block) */
+static uint32_t gk_hseen;
+static void gk_hit(void) { gk_hits++; }
+static void gk_cook_poll(void)
+{
+    uint32_t s = set.kslot % KICK_MEMS;
+    const gkm_t *m = gk_mem(s);
+    int32_t src = m->v[GKKP_P_SRC] >= GKKPS_P1 ? m->v[GKKP_P_SRC] - GKKPS_P1 : -1;
+    gk_params_t p;
+    uint8_t nx;
+    if (gk_have && s == gk_wslot && !memcmp(m, &gk_was, sizeof *m) && (uint8_t)(src + 1) == gk_wsrc &&
+        (src < 0 || !memcmp(gk_mem((uint32_t)src), &gk_swas, sizeof gk_swas)))
+        return;
+    nx = (uint8_t)(gk_cur ^ 1u);
+    gk_get(s, &p);
+    gk_cook(&p, &gk_c[nx]);
+    if (src >= 0) {                      /* (the punch's source a preset: its midbody, its own source the 909) */
+        gk_params_t sp;
+        gk_get((uint32_t)src, &sp);
+        gk_cook(&sp, &gk_sc[nx]);
+        gk_c[nx].p_src = &gk_sc[nx];
+        gk_swas = *gk_mem((uint32_t)src);
+    }
+    gk_cur = nx;
+    gk_was = *m;
+    gk_wslot = (uint8_t)s;
+    gk_wsrc = (uint8_t)(src + 1);
+    gk_have = 1u;
+}
+static int gk_semis(float pm)            /* (a hit's note, a factor: semitones) */
+{
+    float st = 12.0f * brk_log2f_c(pm > 0.01f ? pm : 0.01f);
+    return (int)(st < 0.0f ? st - 0.5f : st + 0.5f);
+}
+static void gk_render_block(float *out, uint32_t m, const uint16_t *at, uint32_t nat, const float *pm)
+{
+    const gk_coefs_t *c = &gk_c[gk_cur];
+    uint32_t done = 0u, i, h = gk_hits;
+    float v;
+    if (!gk_have) {
+        memset(out, 0, sizeof(float) * m);
+        return;
+    }
+    if (h != gk_hseen) {                 /* (a MIDI note's, the Studio's: at the block's start) */
+        gk_hseen = h;
+        gk_kit_trigger(&gk_kit, c, 0);
+    }
+    for (i = 0; i < nat; i++) {
+        uint32_t a = at[i] < m ? at[i] : m;
+        if (a > done) {
+            gk_kit_render(&gk_kit, c, out + done, a - done);
+            done = a;
+        }
+        gk_kit_trigger(&gk_kit, c, gk_semis(pm[i]));
+    }
+    if (m > done)
+        gk_kit_render(&gk_kit, c, out + done, m - done);
+    gk_master(&gk_lim, out, m);          /* (GABBERKIX's master: a limiter at -0.3 dBFS) */
+    v = brk_clampf(set.kick.volume, 0.0f, 4.0f);
+    for (i = 0; i < m; i++)
+        out[i] *= v;
+}
+#endif
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (app_spk_cut) {                   /* (0.9.98: the speaker cut, the render at full level for USB: MASTER here) */
@@ -5952,6 +6115,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: the kick's lane kept, its hits (ka) what DUCK, BREAK MIX's
                                           * ON KICK follow, never heard) */
                 memset(kick, 0, sizeof(float) * m);
+#elif LB_GABBER                           /* (GABBERKIX's kick, the kick memory playing's settings) */
+                gk_render_block(kick, m, ka, nk, kpm);
 #else
                 kick_render(kick, m, ka, nk);
 #endif
@@ -6426,7 +6591,13 @@ void app_panic(void)
 #include "ui/ovl.c"
 #include "ui/seq.c"
 #include "ui/kick.c"
+#if LB_GABBER
+#undef dx                                 /* (perc.c's own dx, a local) */
+#endif
 #include "ui/perc.c"
+#if LB_GABBER
+#define dx dxk.d
+#endif
 #include "ui/mixer.c"
 #include "ui/track.c"                 /* (LOAF BREAKER: ENV's TRACKS, PLAY, DROP) */
 #include "ui/tutor.c"                 /* (LOAF BREAKER: the TUTORIAL) */

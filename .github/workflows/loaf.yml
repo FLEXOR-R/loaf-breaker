@@ -186,6 +186,10 @@ jobs:
           elif grep -q '^#define LB_BREAK 1' app/lb_custom.h; then   # (LOAF BREAKER BREAK)
             "$H" tests/scenarios/break.txt screens || bad="$bad break"
             LC_SC=break tools/layout_check.sh app/build/layout || bad="$bad layout"
+          elif grep -q '^#define LB_GABBER 1' app/lb_custom.h; then   # (19 Dec 2026: the CUSTOM GABBERKIX: the CUSTOM's and its own)
+            "$H" tests/scenarios/custom.txt screens || bad="$bad custom"
+            "$H" tests/scenarios/gabberkix.txt screens || bad="$bad gabberkix"
+            LC_SC="custom gabberkix" tools/layout_check.sh app/build/layout || bad="$bad layout"
           elif grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (14 Dec 2026: FLEXOR's CUSTOM, no drums, no TRACKS,
             "$H" tests/scenarios/custom.txt screens || bad="$bad custom"   # no BEGINNER ...: its own scenario)
             "$H" tests/scenarios/hq.txt screens || bad="$bad hq"   # (20 Dec 2026: its HQ, KICK › MORE › CPU K4)

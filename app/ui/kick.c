@@ -15,6 +15,17 @@ enum { KP_MIX, KP_LAYER, KP_FX, KP_MACRO, KP_OUT, KP_TERROR, KP_TMORE, KP_TERROR
 /* LOAF BREAKER: the KICK LAB, the menu's LAB section (klab in app.c, kick.h kick_lab_t): TAIL (K1 MODE, K2 NOTE, K3
  * CURVE, K4 END), TAIL + (K1 FILTER, K2 F TIME, K3 DRIVE), STACK (K1 ATTACK, K2 CROSS, K3 FADE, K4 SOLO), TOOLS (K1
  * MUTATE, K2 A/B) */
+#if LB_GABBER                             /* (GABBERKIX's KICK menu: gk_ui.c, included below, after the picture's sizes) */
+static const char *gku_kname(int i);
+static void gku_value(int i, char *t);
+static void gku_turn(int i, int32_t d);
+static float gku_knob_f(int i);
+static void gku_cards(void);
+static void gku_draw(void);
+static void gku_poll(void);
+static void gku_algo(int32_t d);
+static void gku_part(char *t);
+#endif
 static int klab_page(void) { return ui.kpage >= KP_TAIL && ui.kpage <= KP_TOOLS; }
 static void klab_value(int i, char *t);
 static float klab_norm(int i);
@@ -225,6 +236,9 @@ static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)n; return;
 #endif
+#if LB_GABBER
+    *gk_mem(set.kslot) = *gk_mem(n);     /* (GABBERKIX's settings too) */
+#endif
     float vol = set.kick.volume;
     uint32_t j;
     set.kick = (*kmem_at(n));
@@ -357,6 +371,11 @@ static uint32_t kick_part(void)
 }
 static void kick_part_name(uint32_t p, char *t)
 {
+#if LB_GABBER
+    (void)p;
+    gku_part(t);
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)p; t[0] = 0; return;
 #endif
@@ -438,6 +457,12 @@ static void kick_part_name(uint32_t p, char *t)
  * of them at the picture's foot, the one open lit). ATTACK: PRESET (0.253), CLICK, PUNCH, STACK. BODY: MIX, SUB, GRIT, SYNTH, SYNTH +,
  * MACRO, OUT. TAIL: TAIL, TAIL +, BASS, CLEAN MORPH. DIST (DIRT until 0.9.81): DISTO, DISTO +, SCREAM, the layers' effects. TONE: EQ
  * BANDS, EQ SHAPE, FX 1, FX 2. KNOBS: KNOBS, K1-K4 SET, STYLE, TOOLS. The menu opens on BODY (app_ui_init) */
+#if LB_GABBER                             /* (GABBERKIX's pages: P, then its own, SOURCE left out) */
+#define KSECTS 14u
+static const char *const KSECT_NAME[KSECTS] = {"P", "909", "EQ", "D1", "EQ2", "D2", "PST", "PN", "PEQ", "A", "SUB",
+                                               "TOT", "ENV", "PRF"};
+static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 8u, 6u, 1u, 1u, 9u, 1u, 1u, 1u, 1u, 1u};
+#else
 #define KSECTS 9u                        /* (29 Nov 2026, FLEXOR: "un onglet uniquement préset ... si pas de place dans
                                           * les onglets de kick, mettre juste un p": P first, its PRESET alone, ATTACK
                                           * from CLICK) */
@@ -447,6 +472,7 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
 static const uint8_t KSECT_N[KSECTS] = {LB_KM2 ? 2u : 1u, 6u, 9u, 5u, 9u, 7u, 1u, 1u, 9u};
+#endif
 #define KS_EQ 5u                         /* (2 Dec 2026, FLEXOR: "un onglet EQ ... avec le pre eq et l'eq basique, en les séparant
                                           * bien": PRE L M H, then EQ L M H after a gap, KS_EQ_SPLIT their first) */
 #define KS_EQ_SPLIT 3u
@@ -532,6 +558,12 @@ static int ke_ki(uint32_t e) { return e == KE_EQLV ? 3 : 0; }   /* (the knob on 
 static uint32_t ke(int i) { return KEASY[keasy_pg % KE_PAGES][i & 3]; }
 static void kick_open(void)              /* the KICK menu, at its section's part */
 {
+#if LB_GABBER
+    ui.page = PG_KICK;
+    ui.kpage = KP_PRESET;                /* (GABBERKIX: none of the old parts' pages) */
+    ui.kclassic = 0u;
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: no kick, "remettre les drums ...
                                           * dans Edit, le moteur qui va avec": wherever the kick's page would open, the
                                           * drum's, the SNARE first) */
@@ -581,6 +613,10 @@ static void kick_sect_turn(int32_t d)    /* LOAF BREAKER (0.264, FLEXOR): SELECT
 }
 static void kick_sect_step(int32_t d)    /* ALGORITHM on it: the tabs at the bottom, its parts */
 {
+#if LB_GABBER
+    gku_algo(d);                         /* (GABBERKIX: a page's band, or its second row) */
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)d; return;
 #endif
@@ -1789,6 +1825,10 @@ static void ktm_turn(kick_lab_t *l, int32_t d)
 }
 static const char *kick_knob_name(int i)
 {
+#if LB_GABBER
+    if (ui.page == PG_KICK)
+        return gku_kname(i);
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)i; return 0;
 #endif
@@ -1820,6 +1860,12 @@ static const char *kick_knob_name(int i)
 }
 static void kick_value(int i, char *t)
 {
+#if LB_GABBER
+    if (ui.page == PG_KICK) {
+        gku_value(i, t);
+        return;
+    }
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)i; t[0] = 0; return;
 #endif
@@ -2044,6 +2090,12 @@ static void kfx_reset(void)
 }
 static void kick_knob_turn(int i, int32_t d)
 {
+#if LB_GABBER
+    if (ui.page == PG_KICK) {
+        gku_turn(i, d);
+        return;
+    }
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)i; (void)d; return;
 #endif
@@ -2404,6 +2456,10 @@ static void draw_drums(const brk_status_t *st)
  * four layers' levels (the one the part edits lit, amber with an effect on); then the three drums */
 static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar) */
 {
+#if LB_GABBER
+    if (ui.page == PG_KICK)
+        return gku_knob_f(i);
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)i; return 0.0f;
 #endif
@@ -2618,6 +2674,9 @@ static uint8_t kv_hz_n[KV_W] PLAT_POOL, kv_hz[KV_W] PLAT_POOL;   /* (22 Dec 2026
 static uint32_t kv_job_sig;
 static uint8_t kv_job, kv_job_view;      /* (a picture being worked out; its view) */
 #define KV_BUDGET_MS 3u                  /* (a frame's share of it, at most: the knobs and the tabs answered first) */
+#if LB_GABBER
+#include "gk_ui.c"                       /* (GABBERKIX: the KICK menu over its engine) */
+#endif
 /* (18 Dec 2026) LEVEL's measure a slice a frame (lu_run, from kv_poll, as the pictures; the host: whole in a frame,
  * plat_ms standing still, but for lu_hstep), playing or not: its job and its voice in brk_pic_mem (the pictures' words:
  * one of the three at a time; a picture begun cancels it, lu_cancel, it cancels theirs as it begins, and waits while
@@ -3585,6 +3644,10 @@ static void kick_picture(int32_t top)
 static void kick_cards(void)             /* the part's four knobs: its name, its value large, its bar (0.9.82: the foot,
                                           * draw_foot) */
 {
+#if LB_GABBER
+    gku_cards();
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     return;
 #endif
@@ -3664,6 +3727,11 @@ static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick, i
 }
 static void kv_poll(void)                /* (each frame: the picture a slice further, at most KV_BUDGET_MS; whole, shown) */
 {
+#if LB_GABBER
+    gk_cook_poll();                      /* (GABBERKIX: the kick playing's settings cooked as they change) */
+    gku_poll();
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     return;
 #endif
@@ -3704,6 +3772,11 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
 }
 static void draw_kick(const brk_status_t *st)
 {
+#if LB_GABBER
+    (void)st;
+    gku_draw();
+    return;
+#endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)st; return;
 #endif
