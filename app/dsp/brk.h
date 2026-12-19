@@ -220,6 +220,7 @@ void brk_vinyl(int on);
 /* LOAF BREAKER (8 Dec 2026, FLEXOR): the split's DISPO, a bit a 16th of the loop (1 B, 0 A; on 0: the loop as it
  * lies), and B's level (1 as it is) */
 void brk_split_disp(int on, uint32_t mask, float lv);
+uint32_t brk_split_now(void);
 void brk_swing(float s);                 /* 0.5 straight .. 0.75 */
 /* the gate (PRD B-30): how much of each slice the loop plays sounds, 0.05..1 (1: all of it). A slice gated at g
  * fades out once it has played g of its own length (at whatever speed), so it follows the tempo and the pitch. For

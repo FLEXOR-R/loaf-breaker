@@ -878,7 +878,8 @@ HOME's GATE down, a slice stops at its gate and a REST is silence. While the bre
 - **SEL + SAVE**: undo; again, redo.
 
 **Playing, the keys follow the bar playing** on a lane longer than 16 (GROOVE K2 FOLLOW): you write where you hear.
-ALGORITHM picks a lane by hand; it then stays put until you stop.
+Picking a lane with ALGORITHM, editing a step (a white key) or turning a lane's knob stops the following: the line
+you edit stays put until you stop. GROOVE K2 FOLLOW OFF: the keys never follow.
 
 ---
 

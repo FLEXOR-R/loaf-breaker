@@ -817,6 +817,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   VST-X's own engine. Left as it was (dev too): HALF held, FREEZE pressed and let go, the voice stops at its slice's end
   until HALF is let go; a break whose file begins with digital silence plays it at each loop's start (2-3 ms at 230
   HALF).
+- The split at power-on (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que j'éteins ... comme si
+  ça m'avait remis un split de base"): app_init loaded the break (split_load, A and B) but never told the engine its DISPO,
+  GRID and B LEVEL (split_push came only with a split setting turned or a break change): it played HALF. split_push after
+  the boot's break_load; dsp brk.c brk_init clears p_spon / p_spm / p_splv (the host's reboot kept the engine's).
+  brk_split_now, probe spheard (the DISPO the engine plays); scenario splitsave.
+- SEQ's line kept while playing (19 Dec 2026, FLEXOR: "la ligne que j'édite ... se déplace avec la track qui joue ...
+  rester sur une seule ligne"): seq.c seq_key (a white key) and seq_turn (a lane's knob) set ui.seq_manual as ALGORITHM
+  did: the bar playing no longer followed until STOP (main.c's follow block); GROOVE K2 FOLLOW OFF as before. Scenario
+  seqstay.
 - Breaks browsed while playing (9 Dec 2026, FLEXOR: "scroller sur les noms des breaks sans que ça refresh au bout d'un
   cran ... attendre un peu après une sélection"): main.c break_turn playing sets app.c `brk_pick` (NEXT BREAK?, the header's
   name grey: screen.c), break_poll asks it once ALGORITHM rests BRK_PICK_MS 700 (or stopped); stopped, at once. Probe

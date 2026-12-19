@@ -4511,6 +4511,9 @@ void app_init(void)
     }
     ovl_order_fix();                     /* (0.9.55: an older save's ARP effects in their new places) */
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
+    split_push();                        /* (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que
+                                          * j'éteins"): the break's saved DISPO, GRID and B LEVEL to the engine too; it
+                                          * played HALF until a split setting was touched */
     settings_apply();
     pat_apply();
 #if CPU2_ON

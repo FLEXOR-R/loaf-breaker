@@ -803,6 +803,9 @@ static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit
 {
     char t[8];
     seq_lane_fix();
+    ui.seq_manual = 1u;                  /* (19 Dec 2026, FLEXOR: "la ligne que j'édite ... se déplace avec la track
+                                          * qui joue ... rester sur une seule ligne"): a step edited, the line stays
+                                          * where it is, no longer the bar playing, until stopped (as ALGORITHM) */
     if (ui.seq_lane >= SL_KICK) {
         lane_toggle(ui.seq_lane, i);
         return;
@@ -947,6 +950,7 @@ static void seq_turn(int i, int32_t d)
         return;
     }
     seq_lane_fix();
+    ui.seq_manual = 1u;                  /* (19 Dec 2026: a lane's knob turned, the same) */
     if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
         if (i == 3) {
             set.brkv = (uint8_t)(BRKV_TAG | (uint32_t)clamp((int32_t)brk_view() + (d > 0 ? 1 : -1), 0, 2));

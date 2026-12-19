@@ -1,0 +1,33 @@
+# LOAF BREAKER (19 Dec 2026, FLEXOR: "quand j'édite un pattern avec la musique qui joue ... la ligne que j'édite, elle se
+# déplace avec la track qui joue ... rester sur une seule ligne"): FOLLOW on, the grid goes with the bar playing until a
+# step is edited (a white key) or a lane's knob turned: then it stays on that line until STOP, as after ALGORITHM.
+#   app/build/host/loaf-breaker_host tests/scenarios/seqstay.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+expect seq_lane 2
+turn K4 1 10
+wait 150
+expect lane_steps 64
+tap PLAY
+wait 3500
+expect seq_lane >2
+tap PLAY
+wait 300
+# a step edited on the first bar: the line kept while the bars go on
+tap PLAY
+wait 100
+tapkey w4
+wait 150
+expect seq_lane 2
+wait 3500
+expect seq_lane 2
+shot seq_stay.png
+# stopped: the next PLAY follows again
+tap PLAY
+wait 300
+tap PLAY
+wait 3500
+expect seq_lane >2
+tap PLAY
+wait 300

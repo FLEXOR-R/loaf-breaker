@@ -1960,6 +1960,9 @@ BRK_COLD void brk_init(void)
     rg_t[0] = rg_t[1] = rg_t[2] = rg_s[0] = rg_s[1] = rg_s[2] = 1.0f;   /* (BREAK MIX: every role as it is) */
     rg_km[0] = rg_km[1] = 0xFFFFFFFFu;
     rg_bb = 0u;
+    p_spon = 0u;                         /* (the split's DISPO: none until the app pushes the break's, split_push) */
+    p_spm = 0u;
+    p_splv = 1.0f;
     pattern_defaults();
     v[0].active = v[1].active = lv[0].active = lv[1].active = 0u;
     v[0].loop = v[1].loop = lv[0].loop = lv[1].loop = 0u;
@@ -2199,6 +2202,7 @@ BRK_COLD void brk_pitch_mode(int keep_length, float grain_ms)
     p_keep = keep_length != 0;
 }
 BRK_COLD void brk_split_disp(int on, uint32_t mask, float lv) { p_spon = (uint8_t)(on != 0); p_spm = mask; p_splv = lv; }
+uint32_t brk_split_now(void) { return p_spon ? p_spm : 0u; }   /* (the DISPO heard: the host's probe spheard) */
 BRK_COLD void brk_swing(float s) { p_swing = brk_clampf(s, 0.5f, 0.75f); }
 BRK_COLD void brk_gate(float g) { p_gate = brk_clampf(g, 0.05f, 1.0f); }
 BRK_COLD void brk_snap(float slices) { p_snap = brk_clampf(slices, 0.0f, 16.0f); }
