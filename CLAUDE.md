@@ -124,6 +124,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   An FM-1 whose firmware breaks are the other CUSTOM's: nothing kept or sent (the wrong link), said on the page. The breaks page tags a break "déjà sur BLACK / ORANGE" (the other machine's choice, unsaved
   too). On "custom" (or "custom black" / "custom orange"): read both docs, rebuild the one(s) asked, or both when he
   says custom alone and both lists changed; ask which when unclear. perso/custom no longer built.
+  Room (19 Dec 2026, FLEXOR: "enlève detest", "enleve faecr"; the BLACK had 16 B left): DETEST 175 out of the BLACK,
+  FACECR 170 out of the ORANGE, seven built-in breaks each: BLACK 553,804 B (~27.1 KB left), ORANGE 549,336 B (~31.5 KB).
   Every TEST goes out on both CUSTOMs too (18 Dec 2026, FLEXOR: "quand tu fais une modification en test ... tu la
   poussais en même temps ... le test, tu le sors en même temps que les customs qui serviront en fait de test pour moi"):
   each firmware change pushed to dev, perso/custom-black and perso/custom-orange rebuilt on dev's commit at once
