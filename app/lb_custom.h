@@ -6,16 +6,16 @@
  * and the CUSTOM read each other's. A plain header: the engine (dsp/) includes it too */
 #pragma once
 #ifndef LB_CUSTOM
-#define LB_CUSTOM 0
+#define LB_CUSTOM 1
 #endif
 #ifndef LB_CUSTOM_SPLASH                 /* (the CUSTOM with the start picture kept: FLEXOR, 14 Dec 2026, on his choosing page) */
-#define LB_CUSTOM_SPLASH 0
+#define LB_CUSTOM_SPLASH 1
 #endif
 #ifndef LB_CUSTOM_SFX                    /* (SCREEN FX kept in the CUSTOM: FLEXOR, 14 Dec 2026, "remet les screen fx") */
-#define LB_CUSTOM_SFX 0
+#define LB_CUSTOM_SFX 1
 #endif
 #ifndef LB_CUSTOM_VINYL                  /* (VINYL BREAK's picture kept: 0, the CUSTOM without it, FLEXOR, 14 Dec 2026) */
-#define LB_CUSTOM_VINYL 0
+#define LB_CUSTOM_VINYL 1
 #endif
 #ifndef LB_CUSTOM_METRO                  /* (SYSTEM › MIDI's page of 0.9.83, TAP, BPM FINE kept: 0, the CUSTOM without them, FLEXOR, 14 Dec 2026) */
 #define LB_CUSTOM_METRO 0
@@ -30,7 +30,7 @@
 #endif
 #ifndef LB_BREAK                         /* (18 Dec 2026, FLEXOR: LOAF BREAKER BREAK, his break machine: LB_CUSTOM 1 too, the
                                           * kick out, its lane kept silent; perso/break) */
-#define LB_BREAK 0
+#define LB_BREAK 1
 #endif
 #define LB_CUT_DRUMS (LB_CUSTOM && !LB_KICKER && !LB_BREAK)   /* (the snare, hat, clap: the CUSTOM's out, KICKER's and
                                           * BREAK's kept: BREAK v2, 19 Dec 2026, FLEXOR: "remettre les drums") */
