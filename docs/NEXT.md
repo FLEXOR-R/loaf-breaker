@@ -15,3 +15,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   the MID EQ's MID EQ).
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
   K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › BLACK, SEL BLACK, REC BLACK).
+- MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
+  break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
+  RAISED as before.

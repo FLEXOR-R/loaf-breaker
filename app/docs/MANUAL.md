@@ -1318,7 +1318,7 @@ staying where it is.
 | LEVELS | BREAK | KICK | PERC: the snare, hat and clap | SPEAKER: ON, USB OFF (silent while a computer is connected: record over USB without the speaker playing), OFF |
 | ROUTING | FX: the FX chain, dry to wet | DRUMS: AROUND the chain (to start) or THRU it | DUCKS: what DUCK pushes down at each kick: BREAK, PERC (the drums alone), BOTH | ROLL: what R8 · R16 · R32 roll: BREAK, KICK, BOTH |
 | MASTER | COMP: the compressor (its reduction metered) | RATIO | DUCK: the break ducked under the kick | MAX OUT: how loud MASTER goes, −12 … 0 dB (−3 to start) |
-| DYNAMICS | C ATTACK | C RELEASE | D RELEASE: DUCK's | D SPARE: what DUCK leaves alone: OFF, SNARE, HAT, SN+HAT, RAISED (what BRK MIX raises) |
+| DYNAMICS | C ATTACK | C RELEASE | D RELEASE: DUCK's | D SPARE: what DUCK leaves alone: OFF, SNARE, HAT, SN+HAT, RAISED (what BRK MIX raises), then LOW 63 … LOW 400: only the break's lows under that frequency ducked, its snares and hats whole |
 | FILTERS | BREAK FLT: the break filter's kind: CLASSIC, SMOOTH (a DJ mixer's), SOFT (6 dB), RESO | DRUM FLT: the same for the drums' filter | RESO: resonance added to both | KICK SW: what KIL does to the drums' filter when the kicks come back: SMART, FLT OFF, FLT KEEP |
 
 **No saturation.** Whatever the effects do, a last guard holds every peak under full scale by turning it down, never

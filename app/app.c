@@ -801,8 +801,16 @@ static uint32_t xb_on(void) { return set2.ptest[0] == XB_TAG && set2.ptest[4] < 
 #define DS_TAG 0xD0u                     /* (5 Dec 2026, FLEXOR: "que le snare soit affecté ou non par le duck par un
                                           * paramètre ... par une sélection plutôt que d'office"): MIX › DYNAMICS K4 D SPARE,
                                           * what the DUCK leaves out of the break: set2.ptest[5] DS_TAG | it; untagged OFF */
-#define DSP_N 5u
-static const char *const DSP_NAME[DSP_N] = {"OFF", "SNARE", "HAT", "SN+HAT", "RAISED"};
+#define DSP_N 14u                        /* (20 Dec 2026, FLEXOR: "DUCK sur les basses seulement ... oui si c'est
+                                          * paramètrable": past RAISED, LOW 63 .. LOW 400: only the break's lows under that
+                                          * frequency ducked, its snares and hats whole; an older firmware reads them OFF) */
+#define DSP_LOW 5u                       /* (the first LOW) */
+static const char *const DSP_NAME[DSP_N] = {"OFF", "SNARE", "HAT", "SN+HAT", "RAISED", "LOW 63", "LOW 80", "LOW 100",
+                                            "LOW 125", "LOW 160", "LOW 200", "LOW 250", "LOW 315", "LOW 400"};
+static const uint16_t DSP_HZ[DSP_N - DSP_LOW] = {63u, 80u, 100u, 125u, 160u, 200u, 250u, 315u, 400u};
+static const float DSP_LG[DSP_N - DSP_LOW] = {0.004488020f, 0.005699096f, 0.007123913f, 0.008904976f, 0.011398562f,
+                                              0.014248550f, 0.017811365f, 0.022443715f, 0.028502886f};   /* (tan(pi f /
+                                          * 44100): the split's low-pass, a TPT state-variable filter) */
 #define PLV_TAG 0xE0u                    /* (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"): set2.ptest[6]
                                           * PLV_TAG | 1 BRK SEQ's grid one bar of 16 across the screen; else (untagged) two
                                           * bars side by side, 32 */
@@ -4909,6 +4917,8 @@ static int soak_report(void)
 static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks CROSS lowered: the probe xbhits) */
 static volatile uint32_t xb_skips;       /* (the first kick after KIL, left whole: the probe xbskip) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
+static float lw1, lw2;                  /* (20 Dec 2026: D SPARE's LOW: the split's low-pass, its state) */
+static uint8_t lw_on, dsp_blk;          /* (its state live; D SPARE as this block read it) */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (app_spk_cut) {                   /* (0.9.98: the speaker cut, the render at full level for USB: MASTER here) */
@@ -4982,8 +4992,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
             brk_role_onkick(bmx_act() == 4u ? 1u : bmx_act() == 5u ? 2u : 0u, km[0], km[1]);
         }
-        brk_duck_part(set.duck && set.duck_what != 2u ? duck_pt : 0, dspare());   /* (5 Dec 2026: what the DUCK
-                                          * spares, D SPARE) */
+        dsp_blk = (uint8_t)dspare();     /* (20 Dec 2026: read once a block, the DUCK below follows the same) */
+        brk_duck_part(set.duck && set.duck_what != 2u && dsp_blk < DSP_LOW ? duck_pt : 0,
+                      dsp_blk < DSP_LOW ? dsp_blk : 0u);   /* (5 Dec 2026: what the DUCK spares, D SPARE; its LOW
+                                          * modes split the break below instead) */
         brk_render(mono, m);
 #if LB_NOBRK                             /* (LOAF KICKER: the break's engine kept as the clock, never heard) */
         memset(mono, 0, sizeof(float) * m);
@@ -5605,28 +5617,65 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * buffers' stores could have been them; the same values) */
                 int dp = set.duck_what == 1u || set.duck_what == 2u, db = set.duck_what != 2u;   /* (0.9.64: PERC,
                                           * the drums alone) */
-                uint32_t j = 0u;
-                for (i = 0; i < m; i++) {
-                    float g;
-                    while (j < nk && ka[j] <= i) {
-                        t = 1.0f;
-                        j++;
-                    }
-                    e += (t - e) * da;
-                    t *= dr;
-                    g = 1.0f - depth * e;
-                    if (db) {
-                        mono[i] = mono[i] * g + depth * e * duck_pt[i];   /* (5 Dec 2026, FLEXOR: a role BREAK MIX
-                                          * raises spared: +6 dB half the DUCK, +12 dB none; 0 bit for bit) */
+                uint32_t j = 0u, dl = dsp_blk;
+                if (dl >= DSP_LOW && db) {   /* (20 Dec 2026, FLEXOR: "DUCK sur les basses seulement ... paramètrable"):
+                                          * LOW n: the break split at n Hz (a 12 dB Butterworth state-variable filter,
+                                          * the highs what's left), its lows pushed down, its highs (snares, hats)
+                                          * whole; the throws and the drums as ever */
+                    float lg = DSP_LG[dl - DSP_LOW], a1 = 1.0f / (1.0f + lg * (lg + 1.41421356f)), a2 = lg * a1,
+                          a3 = lg * a2, s1 = lw1, s2 = lw2;
+                    if (!lw_on)          /* (from rest: the filter's state from nothing) */
+                        s1 = s2 = 0.0f;
+                    for (i = 0; i < m; i++) {
+                        float g, v1, v2, v3;
+                        while (j < nk && ka[j] <= i) {
+                            t = 1.0f;
+                            j++;
+                        }
+                        e += (t - e) * da;
+                        t *= dr;
+                        g = 1.0f - depth * e;
+                        v3 = mono[i] - s2;
+                        v1 = a1 * s1 + a2 * v3;
+                        v2 = s2 + a2 * s1 + a3 * v3;
+                        s1 = 2.0f * v1 - s1;
+                        s2 = 2.0f * v2 - s2;
+                        mono[i] -= (1.0f - g) * (v2 + 0.41421356f * v1);   /* (the lows, LP + (sqrt 2 - 1) BP:
+                                          * what's left at the knee as loud as before, never 1.8 dB over; the break as
+                                          * it is while nothing ducks) */
                         echo[i] *= g;
                         verb[i] *= g;
+                        if (dp)
+                            perc[i] *= g;
                     }
-                    if (dp)
-                        perc[i] *= g;
+                    lw1 = s1;
+                    lw2 = s2;
+                    lw_on = 1u;
+                } else {
+                    lw_on = 0u;
+                    for (i = 0; i < m; i++) {
+                        float g;
+                        while (j < nk && ka[j] <= i) {
+                            t = 1.0f;
+                            j++;
+                        }
+                        e += (t - e) * da;
+                        t *= dr;
+                        g = 1.0f - depth * e;
+                        if (db) {
+                            mono[i] = mono[i] * g + depth * e * duck_pt[i];   /* (5 Dec 2026, FLEXOR: a role BREAK MIX
+                                          * raises spared: +6 dB half the DUCK, +12 dB none; 0 bit for bit) */
+                            echo[i] *= g;
+                            verb[i] *= g;
+                        }
+                        if (dp)
+                            perc[i] *= g;
+                    }
                 }
                 dt = t;
                 de = e;
-            }
+            } else
+                lw_on = 0u;              /* (20 Dec 2026: the LOW split begins again from nothing) */
             brk_fx_drum_type(dft_kind());   /* (0.9.67: its kind) */
             brk_fx_brk_type(set2.bft < BRK_DFTS ? set2.bft : BRK_DFT_CLASSIC);   /* (0.9.97: MIX › FILTERS) */
             brk_fx_reso(set2.freso);

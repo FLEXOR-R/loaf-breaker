@@ -1450,7 +1450,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   DUCK's K4 still DUCKS): OFF (the start: nothing spared), SNARE, HAT, SN+HAT (those slices whole, the role as BREAK MIX
   takes it, a snare's first), RAISED (the dB share above); set2.ptest[5] app.c `DS_TAG` 0xD0 | it, `dspare`, `DSP_NAME`,
   brk_duck_part(p, mode) (dsp brk.c `ds_mode`; RAISED with `kk`, the others not); RESET MIX OFF. Probe dspare; scenario
-  duckpick; engine test (OFF, SNARE at 0 dB whole, SN+HAT a kick slice none).
+  duckpick; engine test (OFF, SNARE at 0 dB whole, SN+HAT a kick slice none). LOW (20 Dec 2026, FLEXOR: "DUCK sur
+  les basses seulement ... oui si c'est paramètrable"): past RAISED, LOW 63 80 100 125 160 200 250 315 400 (DS_TAG |
+  5..13, app.c `DSP_LOW`, `DSP_HZ`, `DSP_LG`; an older firmware reads them OFF): the render's DUCK block splits the
+  break (a Simper state-variable low-pass, Q 0.707, file-scope `lw1` / `lw2` / `lw_on`, from nothing when DUCK was off)
+  and takes (1 - g) x (LP + 0.414 BP) off it: its lows ducked, the knee never over +0.8 dB (1 - LP alone was +1.8),
+  g 1 the break exactly; the throws and the drums as ever, brk_duck_part none (`dsp_blk`, D SPARE read once a block);
+  OFF .. RAISED the old loop, bit for bit (every CI scenario's shots, wavs, logs). Probe ducklw; scenario ducklow.
+  Image +604 B, SRAM -16 B.
   ACTIVE's sixth, ON 5+13 (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et 13 pour avoir cet
   effet snare sur la moitié de la mesure"): bmx_b[3] 5 (an older firmware reads OFF), brk_role_onkick(2, ..): dsp brk.c
   `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
