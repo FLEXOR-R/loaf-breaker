@@ -163,7 +163,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   PST PN PEQ A SUB TOT ENV PRF; ALGORITHM the band or the second row; P K1 DICE, K2 NEW KICK), the twenty memories in
   OBJ_DX's tail (1-13) and OBJ_BLE (14-20; the drum samples' sectors), as they begin tools/gk_presets.c's gk_presets.h
   (gk_randomize at start-up was ~1 G host instructions: the watchdog), CI tests/scenarios/gabberkix.txt, its splash
-  "A.B.C GABBERKIX", the draft "LOAF BREAKER PERSO custom-gabberkix". Its code GPL: never on dev, loaf, the site or the
+  "A.B.C GK", the draft "LOAF BREAKER PERSO custom-gabberkix". On the atelier as LOAF BREAKER GK (20 Dec 2026, FLEXOR:
+  "met la version gabberkix sur l'atelier, nommée loaf breaker GK"): loaf.yml's atelier step for PERSO custom-gabberkix,
+  the branch custom-build-gabberkix, atelier.js AT_CU / AT_NM `gk`, site_style.py its card (GPL-3.0 said, its sources
+  that branch's); the card a link to the build only, no GPL code on dev, loaf or the site. Its code GPL: never on dev, loaf, the site or the
   VST (the note above on GABBERKIX's ideas still holds for them); a firmware from that branch is GPL-3.0 as a whole.
   Measured: image 570,924 B, SRAM free 3,484 B; the kick ~290 host instructions a sample playing (LOAF's default ~550),
   but from flash. Not in it (FLEXOR to say): SOURCE / RESAMPLE (an 88 KB buffer), the black keys that sculpt LOAF's
