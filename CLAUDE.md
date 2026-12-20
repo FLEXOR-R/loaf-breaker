@@ -160,9 +160,16 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   github.com/ejtb76/gabberkix, GPL-3.0-only) as app/dsp/gk_kick.c / .h (names prefixed gk_, GKKP_ ..; gk_README.md,
   gk_LICENSE), app/lb_custom.h LB_GABBER 1, app.c gk_render_block in app_render's kick_render place (LOAF BREAKER's hits,
   GABBERKIX's limiter, then VOLUME), gk_cook_poll from kv_poll, ui/gk_ui.c the KICK menu (KSECTS 14: P 909 EQ D1 EQ2 D2
-  PST PN PEQ A SUB TOT ENV PRF; ALGORITHM the band or the second row; P K1 DICE, K2 NEW KICK), the twenty memories in
+  PST PN PEQ A SUB TOT ENV PRF; ALGORITHM the band or the second row; P K1 DICE, K4 NEW KICK: 20 Dec 2026, FLEXOR: "2 fois à tourner K4 plutôt que
+  tourner 5 fois K2", GKU_NEW_N 2), the twenty memories in
   OBJ_DX's tail (1-13) and OBJ_BLE (14-20; the drum samples' sectors), as they begin tools/gk_presets.c's gk_presets.h
-  (gk_randomize at start-up was ~1 G host instructions: the watchdog), CI tests/scenarios/gabberkix.txt, its splash
+  (gk_randomize at start-up was ~1 G host instructions: the watchdog). The DICE (20 Dec 2026, FLEXOR: "le générateur aléatoire de kick ne
+  fonctionne pas très bien"): GABBERKIX's gk_randomize rendered the whole kick up to four times a throw (4.1 beats a dice,
+  up to 16: seconds of the main loop) for DIST 2's OUT, which hardly moved the level (the clippers after it); now dsp
+  gk_dice_begin / gk_dice_step, a slice of GKU_DICE_MS 8 a frame on the picture's kit (gku_poll waits): one beat of the
+  midbody (tap D2) sets DIST 2's OUT to a new kick's midbody level, one beat of the whole kick TOTAL's OUT to -11 dB
+  (+-0.3; a third of the work); left during it stops it. The picture in colour (FLEXOR: "toutes les waveforms par
+  défaut ... sur les kicks ... en couleur. RGB Record Box"): kick_rgb's bands and gains, wave_col in WAVE TYPE's style, CI tests/scenarios/gabberkix.txt, its splash
   "A.B.C GK", the draft "LOAF BREAKER PERSO custom-gabberkix". On the atelier as LOAF BREAKER GK (20 Dec 2026, FLEXOR:
   "met la version gabberkix sur l'atelier, nommée loaf breaker GK"): loaf.yml's atelier step for PERSO custom-gabberkix,
   the branch custom-build-gabberkix, atelier.js AT_CU / AT_NM `gk`, site_style.py its card (GPL-3.0 said, its sources
@@ -270,6 +277,11 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   the slot; ORANGE 577,948 B): in the CUSTOM only, texts it can't show taken out (seq.c SEQ_LANE_NAME's drum lanes,
   NULL: main.c's page name reads "" then; DROP BANK's TRACKS line; draw_help's TRACKS column; RST_WHAT of DRUMS and
   TRACK) and RESET's DRUMS and TRACK parts passed over (track.c reset_pick). The public build's those unchanged.
+- **Kick pictures in colour** (20 Dec 2026, FLEXOR: "toutes les waveforms par défaut de tous les firmware ... sur les
+  kicks, quand j'arrive sur un nouveau truc comme GaberKick ... soient les waveforms en couleur. RGB Record Box"): every
+  firmware, edition and CUSTOM opens its kick's (and drums') picture in colour, WAVE TYPE's style, RGB to start (LOAF's
+  ui.kview 0, the GK's gku_strip); a new kick engine or edition draws its kick the same way (lows, mids, highs: kick_rgb's
+  bands, wave_col).
 - **Download links** (26 Nov 2026, FLEXOR: "j'apprécie quand tu me mets un lien de téléchargement directement ici pour
   les tests du firmware ou VST"): every reply that brings a TEST (or a release) gives its direct download link (the
   draft's asset: `gh api repos/FLEXOR-R/loaf-breaker/releases?per_page=1`, the VST's `vst-test` likewise) once its
