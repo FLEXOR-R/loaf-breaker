@@ -2434,8 +2434,9 @@ plain:;
 #undef KL_ON
 /* (10 Dec 2026, FLEXOR: "un moteur de kick qui peut difficilement ... overload le CPU") n samples at a go: kick_render
  * hands it the block from hit to hit (one call from the flash a hit, not one a sample); the pictures and STACK one */
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick at all, out of .ram_text so the linker
-                                          * drops it) */
+#if LB_NOKICK || LB_GABBER               /* (LOAF BREAKER BREAK: no kick at all, out of .ram_text so the linker
+                                          * drops it; LOAF BREAKER GK, 20 Dec 2026: GABBERKIX's kick plays, this one
+                                          * never: in flash, its SRAM free) */
 __attribute__((noinline)) static void kv_run_ram(kv_t *v, const kc_t *c, float *out, uint32_t n)
 #else
 BRK_RAM static void kv_run_ram(kv_t *v, const kc_t *c, float *out, uint32_t n)
