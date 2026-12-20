@@ -42,3 +42,7 @@
 #define LB_CUT_VINYL (LB_CUSTOM && !LB_CUSTOM_VINYL)
 #define LB_CUT_METRO (LB_CUSTOM && !LB_CUSTOM_METRO)
 #define LB_CUT_STUDIO (LB_CUSTOM && !LB_CUSTOM_STUDIO)
+#define LB_HQ (LB_CUSTOM && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026, FLEXOR, after the HQ listening page: "pousse
+                                          * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
+                                          * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
+                                          * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */

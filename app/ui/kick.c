@@ -617,6 +617,11 @@ static void kick_part_set(uint32_t p)
     }
     page_say();
 }
+#if LB_HQ
+#define CO_K4 "HQ"                       /* (20 Dec 2026: the CPU page's K4, the CUSTOMs' HQ) */
+#else
+#define CO_K4 ""
+#endif
 static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"},
                                                {"LEVEL", "PITCH", "DECAY", "TONE"},
                                                {"EFFECT", "", "", "WET"},
@@ -641,7 +646,7 @@ static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"}
                                                {"LOW DB", "LOW FREQ", "LOW Q", "LEVEL"}, {"MID DB", "MID FREQ", "MID Q", "LEVEL"},
                                                {"HIGH DB", "HIGH FREQ", "HIGH Q", "LEVEL"}, {"LOW", "MID", "HIGH", "SPLIT"},
                                                {"2ND", "3RD", "4TH", "5TH"}, {"MODE", "DEPTH", "TIME", "TARGET"},
-                                              {"POSITION", "DRIVE", "SCAN", "TABLE"}, {"STAGE", "ON / OFF", "GO TO", ""}, {"TARGET", "MATCH", "MATCH ALL", "TRIM"},
+                                              {"POSITION", "DRIVE", "SCAN", "TABLE"}, {"STAGE", "ON / OFF", "GO TO", CO_K4}, {"TARGET", "MATCH", "MATCH ALL", "TRIM"},
                                               {"BAND", "GAIN", "FREQ", "Q"}, {"CLIP", "PUSH", "OUT", ""}};   /* (10 Dec 2026: CPU, its K4 empty) */   /* (2 Dec 2026: WRECK) */   /* (0.9.82: PRE
                                           * EQ LOW and MID each beside its frequency, PRE EQ + HIGH's and the MID's Q, 0.9.83,
                                           * FLEXOR;
@@ -1205,9 +1210,17 @@ static void co_value(int i, char *t)
         text_cat(t, s == KICK_CO_VOICE ? "ALWAYS" : m >> (s - 1u) & 1u ? "OFF" : "ON");
     else if (i == 2)
         text_cat(t, "TURN >");
+#if LB_HQ
+    else if (i == 3)
+        text_cat(t, hq_on() ? "2X" : "OFF");
+#endif
 }
 static float co_norm(int i)
 {
+#if LB_HQ
+    if (i == 3)
+        return hq_on() ? 1.0f : 0.0f;
+#endif
     return i == 0 ? (float)(co_sel % KICK_CO_N) / (float)(KICK_CO_N - 1u)
            : i == 1 ? (co_stage() != KICK_CO_VOICE && (co_mask() >> (co_stage() - 1u) & 1u) ? 0.0f : 1.0f) : -1.0f;
 }
@@ -1229,8 +1242,17 @@ static void co_turn(int i, int32_t d)
 {
     uint32_t s = co_stage(), m = co_mask();
     char t[20];
-    if (i == 3)
+    if (i == 3) {
+#if LB_HQ
+        if ((d > 0) != hq_on()) {        /* (20 Dec 2026, the CUSTOMs: K4 HQ, OFF / 2X) */
+            hq_put(d > 0);
+            changed_kick();
+        }
+        app_say("HQ", hq_on() ? "2X: DISTO + SCREAM" : "OFF: AS EVER");
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+#endif
         return;                          /* (K4: nothing) */
+    }
     if (i == 0)
         co_sel = (uint8_t)((co_sel + KICK_CO_N + (d > 0 ? 1u : KICK_CO_N - 1u)) % KICK_CO_N);
     else if (i == 2) {
@@ -3065,7 +3087,13 @@ static void co_picture(void)
         int sel = j == co_sel % KICK_CO_N, used = w[s] != 0u;
         if (sel)
             cv_rect(x0, y0, 114, CO_RH, C_HI);
+#if LB_HQ                                 /* (20 Dec 2026: HQ on, its stages say 2X) */
+        cv_text(x0 + 3, y0, &FONT_T, hq_on() && used && !off && (s == KICK_CO_DISTO || s == KICK_CO_SCREAM ||
+                s == KICK_CO_SCREECH) ? (s == KICK_CO_DISTO ? "DISTO 2X" : s == KICK_CO_SCREAM ? "SCREAM 2X" : "SCREECH 2X")
+                : CO_NAME[s], sel ? C_BLACK : off ? C_GRAY : used ? C_WHITE : C_DIM);
+#else
         cv_text(x0 + 3, y0, &FONT_T, CO_NAME[s], sel ? C_BLACK : off ? C_GRAY : used ? C_WHITE : C_DIM);
+#endif
         t[0] = 0;
         if (off)
             text_cat(t, "OFF");

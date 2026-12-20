@@ -1595,6 +1595,14 @@ static int ko2_off(uint32_t bit, uint32_t f);
 static volatile uint32_t kick_t24, kick_pk24, kick_nb;   /* (10 Dec 2026) the kick's render: its plat_ticks24 summed, its
                                           * longest block, the blocks; the CPU page reads and clears them */
 static int co_off(uint32_t s);
+#if LB_HQ
+/* (20 Dec 2026, FLEXOR after the HQ listening page: "pousse dans les customs pour l'instant avec un interrupteur") each
+ * kick's HQ, DISTO and SCREAM worked out at twice the rate (KICK › MORE › CPU K4, the CUSTOMs' alone): set2.kps' unread
+ * old[2] HQ_TAG, anything else off (an older save, a built-in PRESET, RESET KICK: kps cleared); COPY copies it */
+#define HQ_TAG 0xB5u
+static int hq_on(void) { return set2.kps[set.kslot % KICK_MEMS].old[2] == HQ_TAG; }
+static void hq_put(int on) { set2.kps[set.kslot % KICK_MEMS].old[2] = (uint8_t)(on ? HQ_TAG : 0u); }
+#endif
 static void klab_send(void)              /* the LAB to the engine, STACK's attack with it (its kick memory's) */
 {
     uint32_t n = klab.cur.src && !co_off(KICK_CO_STACK) ? (uint32_t)(klab.cur.src - 1u) % KICK_MEMS : 0u;
@@ -1644,6 +1652,9 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             kick_set_me(&m);
         }
     }
+#if LB_HQ
+    kick_set_hq((uint32_t)hq_on());      /* (20 Dec 2026: its HQ) */
+#endif
     if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);
     else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */

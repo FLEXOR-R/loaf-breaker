@@ -204,6 +204,8 @@ typedef struct {
 #define KICK_WV_TAG 0xD0u
 #define KICK_WV_ON(w) (((w)->tag & 0xF0u) == KICK_WV_TAG && ((w)->tag & 15u) < 4u)
 void kick_set_wv(const kick_wv_t *w);    /* main loop: the kick playing's */
+void kick_set_hq(uint32_t on);           /* (20 Dec 2026, the CUSTOMs' alone: LB_HQ) main loop: the kick playing's HQ, DISTO and
+                                          * SCREAM at twice the rate */
 float kick_wt_at(uint32_t table, float pos, float h);   /* table's curves at a position (0..8) for a drive's input h:
                                           * the screen's */
 /* LOAF BREAKER (2 Dec 2026, FLEXOR: "let's go pour les 4"; the PRE EQ "game changer": shaping what goes into and out of

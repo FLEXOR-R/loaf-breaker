@@ -1,0 +1,41 @@
+# LOAF BREAKER (20 Dec 2026, FLEXOR after the HQ listening page: "pousse dans les customs pour l'instant avec un
+# interrupteur"): the CUSTOMs' HQ, KICK › MORE › CPU K4 OFF / 2X: DISTO (its SCREECH too) and SCREAM worked out at twice
+# the rate, each kick's, saved with it; OFF the kick as ever. The CUSTOM's CI alone (not GK's: its kick GABBERKIX's).
+#   app/build/host/loaf-breaker_host tests/scenarios/hq.txt app/build/scenarios
+wait 4200
+kick_part 47
+wait 300
+expect kpage 34
+kset disto 70
+kset disto2 40
+kset t.screech 40
+wait 300
+expect hq 0
+wav hq_off.wav
+tap PLAY
+wait 2400
+tap PLAY
+wait 600
+wavstop
+turn K4 1 10
+wait 300
+expect hq 1
+expect_msg 2X
+shot hq_cpu.png
+wav hq_on.wav
+tap PLAY
+wait 2400
+tap PLAY
+wait 600
+wavstop
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect hq 1
+kick_part 47
+wait 300
+turn K4 -1 10
+wait 300
+expect hq 0
+expect_msg OFF

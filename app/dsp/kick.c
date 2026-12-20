@@ -56,6 +56,11 @@ typedef struct {
     float dm, hen, hdc;                  /* (2 Dec 2026) DRIVE ENV's gain now (-1: taken at the first sample); HARMONICS:
                                           * the level followed, its offset */
     float me[4][2];                      /* (19 Dec 2026) the MID EQ's bells */
+#if LB_HQ
+    float hq_u[2][6], hq_d[2][6];        /* (20 Dec 2026, the CUSTOMs' HQ) the half-bands up and down: each section's last
+                                          * input [0] and output [1] */
+    uint8_t hql;                         /* (1: they hold HQ's last sample; 0: cleared, HQ off) */
+#endif
 } kv_t;
 
 /* the block's settings, mapped */
@@ -120,6 +125,10 @@ typedef struct {
     float de0, de1, dek;                 /* DRIVE ENV: the drive's factor on the hit, where it goes, its step a sample */
     float sub_k1, sg_c, wbs;             /* (10 Dec 2026) worked out once a block, not a sample (the same values: the kick
                                           * bit for bit): 1 + sub_sat, CLEAN's soft(g), WRECK BIAS's soft(wb wg) */
+#if LB_HQ
+    uint8_t hq;                          /* (20 Dec 2026, the CUSTOMs) DISTO and SCREAM at twice the rate (kick_set_hq) */
+    float hq_trel, hq_tsub, hq_tfz, hq_t2sub, hq_t2scr, hq_sa1, hq_sa2, hq_sa3;   /* their filters at that rate */
+#endif
 } kc_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
@@ -130,6 +139,26 @@ static volatile kick_wr_t p_wr;          /* (2 Dec 2026) kick_set_wr */
 BRK_COLD void kick_set_wr(const kick_wr_t *w) { *(kick_wr_t *)&p_wr = *w; }
 static volatile kick_wv_t p_wv;          /* (9 Dec 2026) kick_set_wv */
 BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
+#if LB_HQ
+static volatile uint8_t p_hq;            /* (20 Dec 2026, the CUSTOMs) kick_set_hq */
+BRK_COLD void kick_set_hq(uint32_t on) { p_hq = (uint8_t)(on != 0u); }
+/* a one-pole's step k (y += (x - y) k) at twice the rate, the same time: 1 - (1 - k)^(1/2), as k / (1 + (1 - k)^(1/2))
+ * (no cancellation for a small k); the root by three of Newton's steps from the exponent halved (float's precision) */
+BRK_COLD static float hq_sqrt(float x)
+{
+    union { float f; uint32_t u; } a;
+    float y;
+    if (!(x > 0.0f))
+        return 0.0f;
+    a.f = x;
+    a.u = (a.u >> 1) + 0x1FBD1DF5u;
+    y = a.f;
+    y = 0.5f * (y + x / y);
+    y = 0.5f * (y + x / y);
+    return 0.5f * (y + x / y);
+}
+BRK_COLD static float hq_half(float k) { return k >= 1.0f ? 1.0f : k / (1.0f + hq_sqrt(1.0f - k)); }
+#endif
 #if !LB_CUT_WT
 /* (9 Dec 2026) DISTO's wavetable: curve c read at x (0 .. KICK_WT_N - 1, between two points; KICK_WT_ONE's scale); x from
  * the drive's input h: a folder over its period, a saturation over h / (1 + |h|) (make_wavetable.py; wt_at). (16 Dec
@@ -536,6 +565,24 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         c->t2scr = brk_clampf(0.085f * brk_exp2f_c(brk_clampf(b, -50.0f, 50.0f) * 0.04f), 0.01f, 0.6f);
         c->t2push = 1.2f * brk_exp2f_c(brk_clampf(e, -50.0f, 50.0f) * 0.03f);
     }
+#if LB_HQ
+    c->hq = (uint8_t)(p_hq && (c->tmix > 0.0f || c->t2mix > 0.0f));   /* (20 Dec 2026, the CUSTOMs' HQ: DISTO's and
+                                          * SCREAM's filters at 88.2 kHz, the same times; SCREECH's band where it was) */
+    if (c->hq) {
+        c->hq_trel = hq_half(c->trel);
+        c->hq_tsub = hq_half(c->tsub);
+        c->hq_tfz = hq_half(c->tfz);
+        c->hq_t2sub = hq_half(c->t2sub);
+        c->hq_t2scr = hq_half(c->t2scr);
+        if (c->sgain > 0.0f) {           /* (its g, tan(pi f / fs), at fs x 2: tan(t / 2) = g / (1 + (1 + g^2)^(1/2))) */
+            float g = c->sa2 / c->sa1, kq = 1.0f / 6.0f;
+            g = g / (1.0f + hq_sqrt(1.0f + g * g));
+            c->hq_sa1 = 1.0f / (1.0f + g * (g + kq));
+            c->hq_sa2 = g * c->hq_sa1;
+            c->hq_sa3 = g * c->hq_sa2;
+        }
+    }
+#endif
     c->vol = brk_clampf(k->volume, 0.0f, 4.0f);   /* (to 4 since 17 Dec 2026: VOLUME x the kick's LEVEL TRIM) */
     c->csub = brk_clampf(p_csub, 0.0f, 1.0f);
     {                                    /* LOAF BREAKER: the KICK LAB */
@@ -824,6 +871,97 @@ static inline float layer_fx(kv_t *v, const kc_t *c, uint32_t i, float x)
     return x + (y - x) * c->wet[i];
 }
 
+#if LB_HQ
+/* (20 Dec 2026, the CUSTOMs' HQ, FLEXOR after the HQ listening page: "pousse dans les customs pour l'instant avec un
+ * interrupteur") DISTO (TERROR, its SCREECH) and SCREAM (TERROR 2) worked out at twice the rate, each kick's switch
+ * (KICK › MORE › CPU K4): what their folds put past 22 kHz no longer comes back down as aliases. The kick goes up through
+ * a half-band (two paths of first-order all-passes, three sections each: flat to 19.8 kHz, -80 dB from 24.3 kHz), each
+ * of its two samples through the stages with their filters' steps for 88.2 kHz (kc_make's hq_*; the attacks, the
+ * offset's and SCREAM's release as constants: 1 - (1 - k)^(1/2) of 0.05, 0.002, 0.0012), then down through the same
+ * half-band. kv_hq2 is kv_tick_in's two stages as they are but those steps: change one, change the other. */
+#define HQ_S(i, k) {                                                                                             \
+        float y_ = (k) * (x - ym[i]) + xm[i];                                                                    \
+        xm[i] = x;                                                                                               \
+        ym[i] = y_;                                                                                              \
+        x = y_;                                                                                                  \
+    }
+BRK_INL float hq_p0(float *xm, float *ym, float x)   /* (the half-band's first path: its sections 0, 2, 4) */
+{
+    HQ_S(0, 0.0602973910f)
+    HQ_S(2, 0.4125907204f)
+    HQ_S(4, 0.7727156537f)
+    return x;
+}
+BRK_INL float hq_p1(float *xm, float *ym, float x)   /* (its second: 1, 3, 5) */
+{
+    HQ_S(1, 0.2159714446f)
+    HQ_S(3, 0.6043586265f)
+    HQ_S(5, 0.9238861387f)
+    return x;
+}
+#undef HQ_S
+BRK_INL float kv_hq2(kv_t *v, const kc_t *c, float out, float dirt, float em)
+{
+    if (c->tmix > 0.0f) {                /* LOAF BREAKER: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
+                                          * triangle fold (it folds back instead of flattening: the scream), then
+                                          * clipped and its fizz rounded */
+        float h, z, a = brk_fabsf(out);
+        v->tenv += (a - v->tenv) * (a > v->tenv ? 2.532056552e-02f : c->hq_trel);   /* (the kick's level: fast up, ~20 ms down;
+                                          * TAIL: slower or faster) */
+        v->tlo += (out - v->tlo) * c->hq_tsub;
+        h = (out - v->tlo) * c->tg * dirt;   /* (DIRTY: the DISTO rising too) */
+        if (c->de_x)                     /* (DRIVE ENV) */
+            h *= em;
+        {                                /* (9 Dec 2026) the shaper: the wavetable (CLASSIC's curves D+'s TYPEs), SCAN
+                                          * moving it on the hit; an uneven curve's offset taken off */
+            float p = c->tpos;
+            int32_t fi;
+            if (c->tscan != 0.0f)
+                p = brk_clampf(p + c->tscan * v->pe, 0.0f, 8.0f);
+            z = wt_at(c->tbase, p, h);
+            fi = (int32_t)p;
+            if (((uint32_t)c->tdcb >> fi & 1u) || (p > (float)fi && ((uint32_t)c->tdcb >> (fi + 1) & 1u))) {
+                v->rdc += (z - v->rdc) * 1.000500501e-03f;
+                z -= v->rdc;
+            }
+        }
+        if (c->sgain > 0.0f) {           /* SCREECH: its band, resonant, on top */
+            float v3 = z - v->sc2, v1 = c->hq_sa1 * v->sc1 + c->hq_sa2 * v3,
+                  v2 = v->sc2 + c->hq_sa2 * v->sc1 + c->hq_sa3 * v3;
+            v->sc1 = 2.0f * v1 - v->sc1;
+            v->sc2 = 2.0f * v2 - v->sc2;
+            z = brk_clampf(z + v1 * c->sgain, -1.5f, 1.5f);
+        }
+        v->tlp += (z - v->tlp) * c->hq_tfz;
+        a = v->tenv * c->tsus;              /* (the fold follows the kick down: its punch and its tail kept, not a wall) */
+        z = brk_clampf(v->tlo * 1.2f + v->tlp * 0.85f * (a < 1.0f ? a : 1.0f), -1.0f, 1.0f);
+        out += (z - out) * c->tmix;
+    }
+    if (c->t2mix > 0.0f) {               /* LOAF BREAKER: TERROR 2: the whole kick driven into a sine folder (round
+                                          * and round: the screech), its mids pushed, clipped hard; the sub back under */
+        float a = brk_fabsf(out), z, m;
+        v->t2env += (a - v->t2env) * (a > v->t2env ? 2.532056552e-02f : 6.001801081e-04f);
+        v->t2lo += (out - v->t2lo) * c->hq_t2sub;   /* (~110 Hz) */
+        z = brk_sin_turns(out * (c->de_x ? c->t2g * em : c->t2g) * 0.25f);   /* (|x| up to 1: a sine; past it, folded back and forth) */
+        v->t2lp += (z - v->t2lp) * c->hq_t2scr;   /* (~600 Hz: what's above it pushed, the scream) */
+        z = brk_clampf((z + c->t2push * (z - v->t2lp)) * 1.3f, -1.0f, 1.0f);
+        m = v->t2env * 2.5f;
+        z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
+        out += (z - out) * c->t2mix;
+    }
+    return out;
+}
+BRK_INL float kv_hq(kv_t *v, const kc_t *c, float out, float dirt, float em)
+{
+    float s[2];
+    uint32_t j;
+    s[0] = hq_p0(v->hq_u[0], v->hq_u[1], out);   /* (up: the two samples, the first and the one between) */
+    s[1] = hq_p1(v->hq_u[0], v->hq_u[1], out);
+    for (j = 0; j < 2u; j++)
+        s[j] = kv_hq2(v, c, s[j], dirt, em);
+    return 0.5f * (hq_p0(v->hq_d[0], v->hq_d[1], s[1]) + hq_p1(v->hq_d[0], v->hq_d[1], s[0]));   /* (down) */
+}
+#endif
 BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f, em = 1.0f;
@@ -1022,6 +1160,11 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         }
     if (c->me_on)                        /* (its boost bounded: the bells stacked, nothing after it to clip) */
         out = brk_clampf(out, -4.0f, 4.0f);
+#if LB_HQ
+    if (c->hq)                           /* (20 Dec 2026, the CUSTOMs' HQ: the two stages at twice the rate) */
+        out = kv_hq(v, c, out, dirt, em);
+    else {
+#endif
     if (c->tmix > 0.0f) {                /* LOAF BREAKER: TERROR: the sub (below ~110 Hz) kept, the rest driven into a
                                           * triangle fold (it folds back instead of flattening: the scream), then
                                           * clipped and its fizz rounded */
@@ -1068,6 +1211,9 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         z = brk_clampf(v->t2lo * 1.3f + z * 0.8f * (m < 1.0f ? m : 1.0f), -1.0f, 1.0f);
         out += (z - out) * c->t2mix;
     }
+#if LB_HQ
+    }
+#endif
     if (c->wtype) {                      /* (2 Dec 2026, FLEXOR) WRECK: after the DISTOs, its amount its own; the SUB
                                           * SPLIT's lows still come back clean under it */
         float z = out;
@@ -1286,6 +1432,21 @@ static inline float kk_tick(const kc_t *c, const kc_t *c2)
         kv2.last = kv2.declick = 0.0f;
     return (p_solo == 2u ? 0.0f : a * (1.0f - x)) + (p_solo == 1u ? 0.0f : b * x);
 }
+#if LB_HQ
+BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (20 Dec 2026) HQ off: its half-bands cleared, once */
+{
+    uint32_t i;
+    if (c->hq) {
+        v->hql = 1u;
+        return;
+    }
+    if (!v->hql)
+        return;
+    for (i = 0; i < 6u; i++)
+        v->hq_u[0][i] = v->hq_u[1][i] = v->hq_d[0][i] = v->hq_d[1][i] = 0.0f;
+    v->hql = 0u;
+}
+#endif
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
     kick_t k = *(const kick_t *)&p_k;
@@ -1310,6 +1471,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         return;
     }
     kc_make(&k, &c, p_syn, &lab, p_spb);
+#if LB_HQ
+    hq_fresh(&kv, &c);
+#endif
     if (st_on) {                         /* (the attack's settings: no rumble, reverse bass or clean sub of its own) */
         kick_t ak = *(const kick_t *)&p_ak;
         kick_lab_t al = *(const kick_lab_t *)&p_alab;
@@ -1318,6 +1482,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         c2.tok_lvl = 0.0f;               /* (0.9.45: TOK and the gate the tail kick's alone) */
         c2.g_len = 0u;
         c2.vol = c.vol;                  /* (at the kick's volume) */
+#if LB_HQ
+        hq_fresh(&kv2, &c2);
+#endif
     } else
         c2 = c;
     if (ks_sp && !ks_on) {               /* the vinyl begins: from the kick as it is */
@@ -1492,6 +1659,10 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
  * voice measured with every stage on, each taken out in turn (host instructions, 10 Dec 2026): DISTO 167 and SCAN 24
  * on it, SCREAM 87, SCREECH 33, a PRE EQ band 28, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN
  * SUB 19, TAIL SPLIT 55, a layer's effect 21, TAIL FILTER 21, ASYM 19; the voice the rest, 476 */
+#if LB_HQ
+#define KICK_CO_HQ 110u                  /* (20 Dec 2026) HQ's half-bands and its own work, a sample (host instructions, as
+                                          * the rest: DISTO alone +214 with HQ, SCREAM alone +188, both +290) */
+#endif
 BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
 {
     uint32_t i, t = 0u, n;
@@ -1529,6 +1700,16 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
         w[KICK_CO_TFILT] = 21u;
     if (c->asym > 0.0f)
         w[KICK_CO_ASYM] = 19u;
+#if LB_HQ
+    if (c->hq) {                         /* (20 Dec 2026, the CUSTOMs' HQ: the two stages twice, the half-bands with the
+                                          * first) */
+        uint32_t f = w[KICK_CO_DISTO] ? KICK_CO_DISTO : KICK_CO_SCREAM;
+        w[KICK_CO_DISTO] = (uint16_t)(2u * w[KICK_CO_DISTO]);
+        w[KICK_CO_SCREAM] = (uint16_t)(2u * w[KICK_CO_SCREAM]);
+        w[KICK_CO_SCREECH] = (uint16_t)(2u * w[KICK_CO_SCREECH]);
+        w[f] = (uint16_t)(w[f] + KICK_CO_HQ);
+    }
+#endif
     for (i = 0; i < KICK_CO_N; i++)
         t += w[i];
     return t;

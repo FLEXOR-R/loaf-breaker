@@ -209,6 +209,21 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   MORE › CPU (its 16 places full). Host `kset me.gN|fN|qN|push|clip|out`; probes meg0 meband glclip glpush; scenario
   kickglue (prexsub's DIST round one more: ALGO 5); engine test; fuzz_engine. Image 576,844 B (+3.6 KB), SRAM free
   3,212 B. Not yet in the VST nor VST-X (ask FLEXOR).
+- **HQ 2X, the CUSTOMs'** (20 Dec 2026, FLEXOR after the HQ listening page https://claude.ai/artifact/WwY2YiMJ7oXfDovWomSrkc,
+  store `choix/hq`, his kick 12 heard "peu": "pousse dans les customs pour l'instant avec un interrupteur"): KICK › MORE ›
+  CPU K4 HQ OFF / 2X, each kick's (set2.kps' unread old[2]: app.c HQ_TAG 0xB5, `hq_on` / `hq_put`; COPY copies it, a
+  built-in PRESET and RESET KICK clear it as kps), klab_send `kick_set_hq`. dsp/kick.c `kv_hq`: DISTO (TERROR, its
+  SCREECH) and SCREAM (TERROR 2) at 88.2 kHz, the kick up through a half-band (two paths of first-order all-passes, three
+  sections each, `hq_p0` / `hq_p1`: transition 0.05, flat to 19.8 kHz, -80 dB from 24.3 kHz), `kv_hq2` on each of its two
+  samples, down through the same; kv_hq2 is kv_tick_in's two stages copied with their filters' steps for that rate (kc_make's
+  `hq_*` by `hq_half`, 1 - (1 - k)^(1/2); SCREECH's g / (1 + (1 + g^2)^(1/2)); the attacks, the offset's and SCREAM's
+  release as constants): a change to DISTO or SCREAM goes in both copies. kv_t `hq_u` / `hq_d`, cleared once as HQ goes
+  off (kick_render's `hq_fresh`). app/lb_custom.h `LB_HQ` (LB_CUSTOM && !LB_NOKICK && !LB_GABBER: the CUSTOMs, KICKER; not
+  GK, not BREAK): the public build byte for byte the same, the CUSTOM with HQ off bit for bit (custom.txt's every output);
+  the engine as the page's prototype within -86 .. -145 dB. The CPU page: K4 HQ, the rows DISTO 2X, SCREAM 2X, SCREECH 2X,
+  their weight twice + KICK_CO_HQ 110 (host: DISTO alone +214 instructions a sample, SCREAM alone +188, both +290). Probe
+  hq; scenario hq (the CUSTOM's CI, not GK's). CUSTOM BLACK image 558,900 -> 560,444 B, SRAM free 21,352 -> 19,016 B (RAM
+  code +2,148 B). Not in the public firmware, the VST nor VST-X (FLEXOR to say).
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
