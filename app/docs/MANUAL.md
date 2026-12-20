@@ -397,7 +397,7 @@ goes from one to the other.
 | --- | --- |
 | K1 SPLIT | OFF / ON: at the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
 | K2 BREAK B | Any break, built-in or yours |
-| K3 DISPO | HALF (A's bar, then B's), QUARTER (8 16ths each, round), 8TH (4 each), 16TH (2 each), B \| A (B first), LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other 16th B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
+| K3 DISPO | HALF (A's bar, then B's), QUARTER (8 16ths each, round), 8TH (4 each), 8TH SN A (AAAA ABBB: the 8TH with A's snares on 5 and 13), 8TH SN B (BBBB BAAA, B's snares), 16TH (2 each), 16TH SN A (BBAA ABAA, A's snares), 16TH SN B (AABB BABB, B's snares), B \| A (B first), LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other 16th B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
 | K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's 16ths |
 
 | SPLIT+ | Sets |

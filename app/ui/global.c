@@ -929,7 +929,17 @@ static void break_ask(uint32_t i);
  * dispositions"). The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
  * DISPO (GRID mode: the grid's bar), 5 B PITCH, 6 B LEVEL, 7 CHANGE. SPLIT K1-K4 0 1 4 5, SPLIT+ 2 3 6 7 */
 static const char *const SPD_NAME[SPD_N] = {"HALF", "QUARTER", "8TH", "16TH", "B | A", "LAST QTR B", "BAR END B",
-                                            "EVERY 2ND", "B SNARES", "A KICKS", "GRID"};
+                                            "EVERY 2ND", "B SNARES", "A KICKS", "GRID", "8TH SN A", "16TH SN B",
+                                            "8TH SN B", "16TH SN A"};
+static const uint8_t SPD_ORD[SPD_N] = {SPD_HALF, SPD_QTR, SPD_8TH, SPD_8SA, SPD_8SB, SPD_16TH, SPD_16SA,
+                                       SPD_16SB, SPD_BA, SPD_LASTQ, SPD_BAREND, SPD_ALT, SPD_SNARE, SPD_KICK, SPD_GRID};   /* (K3's round) */
+static uint32_t spd_next(uint32_t v, int32_t d)
+{
+    uint32_t p = 0;
+    while (p < SPD_N - 1u && SPD_ORD[p] != v)
+        p++;
+    return SPD_ORD[(p + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N];
+}
 static const char *const SPLIT_NAME[8] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B", "DISPO", "B PITCH", "B LEVEL",
                                           "CHANGE"};
 static int split_at(int k) { return ui.sppg ? (k < 2 ? 2 + k : 4 + k) : (k < 2 ? k : 2 + k); }
@@ -968,7 +978,7 @@ static void split_turn(int i, int32_t d)
     } else if (i == 4 && ui.spgrid)
         ui.spbar = d > 0;
     else if (i == 4)
-        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | (spd_of(a) + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N);   /* (round,
+        kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | spd_next(spd_of(a), d));   /* (round,
                                           * 9 Dec 2026) */
     else if (i == 6)
         kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));

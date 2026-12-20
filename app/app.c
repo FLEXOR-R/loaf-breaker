@@ -3817,9 +3817,16 @@ static uint32_t split_b_of(uint32_t a)
 }
 /* (8 Dec 2026, FLEXOR: "demi, quart, 8e, 16e, et ensuite tes dispositions"): the split's DISPO, a bit a 16th of the
  * loop, 1 B; HALF the loop as it lies (A's bar, then B's); GRID the break's own (kfxm.spg, SPLIT's PRESETS) */
-enum { SPD_HALF, SPD_QTR, SPD_8TH, SPD_16TH, SPD_BA, SPD_LASTQ, SPD_BAREND, SPD_ALT, SPD_SNARE, SPD_KICK, SPD_GRID, SPD_N };
-static const uint32_t SPD_MASK[SPD_N - 1u] = {0xFFFF0000u, 0xFF00FF00u, 0xF0F0F0F0u, 0xCCCCCCCCu, 0x0000FFFFu,
-                                              0xFF000000u, 0xF000F000u, 0xAAAAAAAAu, 0x10101010u, 0xFAFEFAFEu};
+/* (20 Dec 2026, FLEXOR: "des variations avec 8th avec les snares de A sur 5 et 13, puis ceux de B et pareil pour
+ * 16th ... il me faut les A et B pour 8 et A et B pour 16"): 8TH SN A (the 8TH, A's snares on 5 and 13: AAAA ABBB),
+ * 8TH SN B its mirror (BBBB BAAA), 16TH SN B (the 16TH, B's: AABB BABB), 16TH SN A its mirror (BBAA ABAA); the 8TH's
+ * own 5 and 13 are B's already, the 16TH's A's. After GRID as saved (an older firmware reads them HALF), turned beside
+ * their 8TH / 16TH (global.c SPD_ORD) */
+enum { SPD_HALF, SPD_QTR, SPD_8TH, SPD_16TH, SPD_BA, SPD_LASTQ, SPD_BAREND, SPD_ALT, SPD_SNARE, SPD_KICK, SPD_GRID,
+       SPD_8SA, SPD_16SB, SPD_8SB, SPD_16SA, SPD_N };
+static const uint32_t SPD_MASK[SPD_N] = {0xFFFF0000u, 0xFF00FF00u, 0xF0F0F0F0u, 0xCCCCCCCCu, 0x0000FFFFu,
+                                         0xFF000000u, 0xF000F000u, 0xAAAAAAAAu, 0x10101010u, 0xFAFEFAFEu, 0u,
+                                         0xE0E0E0E0u, 0xDCDCDCDCu, 0x1F1F1F1Fu, 0x23232323u};
 static uint32_t spd_of(uint32_t a) { return a < WK_NB && (kfxm.spd[a] & 15u) < SPD_N ? kfxm.spd[a] & 15u : 0u; }
 static uint32_t sp_mask(uint32_t a) { return spd_of(a) == SPD_GRID ? kfxm.spg[a] : SPD_MASK[spd_of(a)]; }
 static uint8_t spv_a, spv_on, spv_hold;  /* (CHANGE BY SPLIT: 1 + the old break, asked; the loop old + new playing;

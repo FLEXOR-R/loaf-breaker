@@ -1,6 +1,6 @@
 # LOAF BREAKER (8 Dec 2026, FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
 # dispositions ... preset, change complètement de mode de split ... la grille AB"): HOME › SPLIT K1 ON, K2 BREAK B, K3
-# DISPO (HALF QUARTER 8TH 16TH B | A LAST QTR B BAR END B EVERY 2ND B SNARES A KICKS GRID), K4 B PITCH (LOCKED / ITS
+# DISPO (HALF QUARTER 8TH 8TH SN A 8TH SN B 16TH 16TH SN A 16TH SN B B | A LAST QTR B BAR END B EVERY 2ND B SNARES A KICKS GRID), K4 B PITCH (LOCKED / ITS
 # OWN); SPLIT+ K1 BAR OF A, K2 BAR OF B, K3 B LEVEL, K4 CHANGE (CUT / BY SPLIT); PRESETS on SPLIT the GRID: the white
 # keys each a 16th of the bar shown A or B, K3 the bar.
 #   app/build/host/loaf-breaker_host tests/scenarios/splitdispo.txt app/build/scenarios
@@ -18,17 +18,40 @@ turn K3 1 10
 wait 300
 expect spd 1
 expect spmask -16711936
-turn K3 2 10
+# (20 Dec 2026) 8TH, 8TH SN A (A's snares on 5 and 13), 8TH SN B (its mirror), 16TH, 16TH SN A, 16TH SN B
+turn K3 1 10
+wait 300
+expect spd 2
+turn K3 1 10
+wait 300
+expect spd 11
+expect spmask -522133280
+turn K3 1 10
+wait 300
+expect spd 13
+expect spmask 522133279
+turn K3 1 10
 wait 300
 expect spd 3
 expect spmask -858993460
 tap PLAY
 wait 3000
 shot split_dispo.png
+turn K3 1 10
+wait 300
+expect spd 14
+expect spmask 589505315
+turn K3 1 10
+wait 300
+expect spd 12
+expect spmask -589505316
+expect spheard -589505316
+wait 1500
+shot split_16snb.png
 turn K3 7 10
 wait 300
 expect spd 10
-turn K3 -9 10
+turn K3 -13 10
 wait 300
 expect spd 1
 # PRESETS: the GRID, from QUARTER; key 1 a 16th of B, then bar 2's key 1

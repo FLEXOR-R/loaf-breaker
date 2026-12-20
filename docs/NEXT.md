@@ -8,3 +8,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   OUT) and WRECK's tenth type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
 - SEQ while playing: once you edit a step or turn a lane's knob, the line you edit stays put until you stop (it went
   on following the bar playing). GROOVE K2 FOLLOW OFF never follows.
+- HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
+  **8TH SN B** (BBBB BAAA), **16TH SN A** (BBAA ABAA) and **16TH SN B** (AABB BABB).

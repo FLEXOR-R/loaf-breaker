@@ -759,7 +759,7 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   picked), `split_key` (a white key its 16th of the bar ui.spbar), `split_keys_lit`, draw_split (the loop's 32 16ths,
   each box the wave that plays there from wave_b, framed C_GRAY A / C_AMB B, FLEXOR: "la waveform créée par la découpe
   ... un cadre"; the breaks' names in those colours; the GRID one bar). app.c: kfxm.spg[WK_NB] (GRID, a bit a 16th, 1 B), spd (bits 0-3 SPD_*, bit 4 B ITS
-  OWN), spl (1 + %, 0 100), spc (CHANGE, every break's); KFXM_SPL, an older kfxm none; `SPD_MASK`, `spd_of`, `sp_mask`,
+  OWN), spl (1 + %, 0 100), spc (CHANGE, every break's); KFXM_SPL, an older kfxm none; DISPO 11 8TH SN A (AAAA ABBB), 12 16TH SN B (AABB BABB), 13 8TH SN B (BBBB BAAA), 14 16TH SN A (BBAA ABAA) (20 Dec 2026, FLEXOR: "des variations avec 8th avec les snares de A sur 5 et 13, puis ceux de B et pareil pour 16th ... il me faut les A et B pour 8 et A et B pour 16": each the other's mirror; the 8TH's own 5 and 13 are B's, the 16TH's A's, so SN B of the 8TH would be the 8TH), after GRID as saved, K3 turns them beside 8TH / 16TH (global.c SPD_ORD, spd_next); an older firmware reads them HALF; `SPD_MASK`, `spd_of`, `sp_mask`,
   `split_push` (dsp brk.c `brk_split_disp(on, mask, level)`: `sp_map` after the step's slice, the slice of the other
   half at the same place; HALF none, bit for bit; B's level in role_gains on slices >= split); split_load B ITS OWN its
   bar as decoded, m = its length. CHANGE BY SPLIT: break_ask sets `spv_a` (1 + the old, a bank break, playing, nothing
