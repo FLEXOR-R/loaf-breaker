@@ -23,6 +23,7 @@ static float gku_knob_f(int i);
 static void gku_cards(void);
 static void gku_draw(void);
 static void gku_poll(void);
+static void gku_dice_poll(void);
 static void gku_algo(int32_t d);
 static void gku_part(char *t);
 #endif
@@ -3729,6 +3730,7 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
 {
 #if LB_GABBER
     gk_cook_poll();                      /* (GABBERKIX: the kick playing's settings cooked as they change) */
+    gku_dice_poll();
     gku_poll();
     return;
 #endif

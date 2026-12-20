@@ -14,9 +14,8 @@
 #define F_MIN 20.0f
 #define F_MAX (0.45f * GK_RATE)        /* 19.8 kHz: the SVF's tan stays far from its pole */
 #define DC_R 0.99929f                    /* the DC blockers after the distortions: 5 Hz */
-#define RND_LOUD -11.0f                  /* gk_randomize: a new kick's loudness, dBFS, */
-#define RND_SPREAD 1.5f                  /* this close, */
-#define RND_TRIES 8                      /* in at most so many throws */
+#define RND_LOUD -11.0f                  /* the dice: a new kick's loudness, dBFS (one beat at 160 BPM, after the limiter) */
+#define RND_TRIES 8                      /* throws at most for a DIST 2 OUT in its range */
 #define T_OUT -3                         /* TOTAL's OUT on a new kick: as loud as before the sub (chain_test) */
 #define A_OUT -6                         /* group A's OUT on a new kick: as loud as before the punch (chain_test) */
 #define D2_OUT -9                        /* DIST 2's OUT on a new kick: as loud as the clean 909 (chain_test) */
@@ -1002,27 +1001,6 @@ uint32_t gk_render_one(const gk_coefs_t *c, int semis, float *out, uint32_t max)
 }
 
 /* ------------------------------------------------------------- the dice --- */
-/* how loud a kick is: one beat at 160 BPM through the master's limiter, its mean square, dBFS */
-float gk_loudness(const gk_coefs_t *c)
-{
-    static gk_kit_t k;
-    static float blk[256];
-    float env = 0.0f, sum = 0.0f;
-    uint32_t n = 0, beat = GK_RATE * 60u / 160u, i;
-    gk_kit_reset(&k);
-    gk_kit_trigger(&k, c, 0);
-    while (n < beat) {
-        uint32_t m = beat - n < 256u ? beat - n : 256u;
-        gk_kit_render(&k, c, blk, m);
-        gk_master(&env, blk, m);
-        for (i = 0; i < m; i++)
-            sum += blk[i] * blk[i];
-        n += m;
-    }
-    sum /= (float)beat;
-    return sum > 1e-12f ? 3.0103f * fm_log2f(sum) : -120.0f;
-}
-
 static uint32_t dice(uint32_t *s)        /* 24 random bits */
 {
     *s = *s * 1664525u + 1013904223u;
@@ -1067,72 +1045,130 @@ static void dice_dist(gk_params_t *p, int d, int drive_lo, int drive_hi, uint32_
     p->v[d + GKKD_MIX] = 100;
 }
 
-int gk_randomize(gk_params_t *p, uint32_t *seed, float *best_db)
+static void dice_throw(gk_params_t *q, uint32_t *seed)   /* GABBERKIX's throw (its ranges as they were) */
 {
-    gk_params_t q, best, d;
-    gk_coefs_t c;
-    float best_off = 1e9f, bdb = -120.0f;
-    int tries, i;
-    gk_params_default(&d);             /* POST and TOTAL as on a new kick: a colour that suits one throw may not */
-    for (i = GKKP_POST; i < GKKP_POST + GKKB_N * GK_POST_BANDS; i++)   /* suit the next */
-        p->v[i] = d.v[i];
+    q->v[GKKP_SWEEP] = (int16_t)(dice_in(seed, 20, 100) * 5);   /* the 909's attack: a sweep of 1..5 octaves, */
+    q->v[GKKP_CLICK] = (int16_t)(dice_in(seed, 0, 40) * 2);     /* a click of 0..80 %, */
+    q->v[GKKP_DECAY] = (int16_t)(dice_in(seed, 40, 180) * 5);   /* a kick's length, 200..900 ms, each as likely */
+    dice_eq(q, GKKE_EQ1, 30, 1000, 35, 90, 1000, 1000, seed);   /* the lows steer the first distortion; the root's */
+                                                                 /* body stays */
+    dice_dist(q, GKKP_D1, 6, 30, seed);
+    dice_eq(q, GKKE_EQ2, 100, 8000, 0, 0, 5000, 2000, seed);    /* the overtones it made, not too shrill */
+    dice_dist(q, GKKP_D2, 0, 15, seed);  /* milder: a heavy last clip would flatten what the EQs did */
+    if (dice_in(seed, 0, 1) == 0)        /* the punch: none, one time in two; else another tick (from the preset it */
+        q->v[GKKP_P_SRC] = GKKPS_OFF;    /* was from, or this kick; DRIVE and group A stay) */
+    else if (q->v[GKKP_P_SRC] == GKKPS_OFF)
+        q->v[GKKP_P_SRC] = GKKPS_SELF;
+    q->v[GKKP_P_TUNE] = (int16_t)dice_in(seed, -12, 12);
+    q->v[GKKP_P_HOLD] = (int16_t)dice_in(seed, 0, 10);
+    q->v[GKKP_P_DECAY] = (int16_t)dice_in(seed, 1, 200);   /* its whole range, each length as likely */
+    q->v[GKKP_P_LEVEL] = (int16_t)dice_in(seed, -12, 6);   /* GAIN: from a hint to on top, not over it */
+    q->v[GKKP_X_FREQ] = (int16_t)dice_log(seed, 60, 200);  /* the sub: its split, level and envelope */
+    q->v[GKKP_S_GAIN] = (int16_t)dice_in(seed, -3, 6);
+    q->v[GKKP_S_HOLD] = (int16_t)dice_in(seed, 0, 100);
+    q->v[GKKP_S_DECAY] = (int16_t)(dice_in(seed, 0, 2) ? dice_in(seed, 15, 150) * 10 : INFO[GKKP_S_DECAY].max);
+    q->v[GKKP_NOISE] = (int16_t)(dice_in(seed, 0, 1) ? 0 : dice_in(seed, 1, 20));   /* noise: none one time in two */
+    dice_eq(q, GKKE_PEQ, 300, 10000, 0, 0, 10000, 10000, seed);
+}
+
+enum { DJ_REF, DJ_THROW, DJ_MID, DJ_ALL, DJ_DONE };
+#define DJ_BEAT (GK_RATE * 60u / 160u)   /* one beat at 160 BPM: what is measured */
+static float dj_ref = 1.0f;              /* a new kick's midbody after DIST 2 at its OUT 0, dB (1: not measured yet) */
+
+static void dj_cook(gk_dice_t *j)
+{
+    gk_cook(&j->q, &j->c);
+    if (j->src && j->q.v[GKKP_P_SRC] >= GKKPS_P1)
+        j->c.p_src = j->src;
+}
+static void dj_start(gk_dice_t *j, int tap)   /* a beat of the kick (tap: GKKT_D2 the midbody alone) from silence */
+{
+    gk_kit_reset(j->k);
+    j->k->tap = (uint8_t)tap;
+    gk_kit_trigger(j->k, &j->c, 0);
+    j->sum = j->env = 0.0f;
+    j->n = 0u;
+}
+static int dj_clamp(int v, int i) { return v < INFO[i].min ? INFO[i].min : v > INFO[i].max ? INFO[i].max : v; }
+static int dj_round(float x) { return (int)(x + (x < 0.0f ? -0.5f : 0.5f)); }
+
+void gk_dice_begin(gk_dice_t *j, gk_kit_t *k, const gk_params_t *p, uint32_t seed, const void *src)
+{
+    gk_params_t d;
+    int i;
+    j->q = *p;
+    gk_params_default(&d);             /* POST and TOTAL as on a new kick: a colour that suits one throw may not suit */
+    for (i = GKKP_POST; i < GKKP_POST + GKKB_N * GK_POST_BANDS; i++)   /* the next */
+        j->q.v[i] = d.v[i];
     for (i = GKKP_TEQ; i <= GKKP_T_OUT; i++)
-        p->v[i] = d.v[i];
+        j->q.v[i] = d.v[i];
     for (i = GKKP_PF_FREQ; i <= GKKP_PF_LENGTH; i++)   /* and PERF: each throw played from the middle */
-        p->v[i] = d.v[i];
-    p->v[GKKP_PF_FREQ2] = d.v[GKKP_PF_FREQ2];
-    p->v[GKKP_PF_FREQ3] = d.v[GKKP_PF_FREQ3];
-    for (tries = 1; tries <= RND_TRIES; tries++) {
-        float db = -120.0f;
-        int k;
-        q = *p;
-        q.v[GKKP_SWEEP] = (int16_t)(dice_in(seed, 20, 100) * 5);   /* the 909's attack: a sweep of 1..5 octaves, */
-        q.v[GKKP_CLICK] = (int16_t)(dice_in(seed, 0, 40) * 2);     /* a click of 0..80 %, */
-        q.v[GKKP_DECAY] = (int16_t)(dice_in(seed, 40, 180) * 5);   /* a kick's length, 200..900 ms, each as likely */
-        dice_eq(&q, GKKE_EQ1, 30, 1000, 35, 90, 1000, 1000, seed);   /* the lows steer the first distortion; the */
-                                                                    /* root's body stays */
-        dice_dist(&q, GKKP_D1, 6, 30, seed);
-        dice_eq(&q, GKKE_EQ2, 100, 8000, 0, 0, 5000, 2000, seed);    /* the overtones it made, not too shrill */
-        dice_dist(&q, GKKP_D2, 0, 15, seed);     /* milder: a heavy last clip would flatten what the EQs did */
-        if (dice_in(seed, 0, 1) == 0)          /* the punch: none, one time in two; else another tick (from */
-            q.v[GKKP_P_SRC] = GKKPS_OFF;           /* the preset it was from, or this kick; DRIVE and group A stay) */
-        else if (q.v[GKKP_P_SRC] == GKKPS_OFF)
-            q.v[GKKP_P_SRC] = GKKPS_SELF;
-        q.v[GKKP_P_TUNE] = (int16_t)dice_in(seed, -12, 12);
-        q.v[GKKP_P_HOLD] = (int16_t)dice_in(seed, 0, 10);
-        q.v[GKKP_P_DECAY] = (int16_t)dice_in(seed, 1, 200);   /* its whole range, each length as likely */
-        q.v[GKKP_P_LEVEL] = (int16_t)dice_in(seed, -12, 6);   /* GAIN: from a hint to on top, not over it */
-        q.v[GKKP_X_FREQ] = (int16_t)dice_log(seed, 60, 200);   /* the sub: its split, level and envelope (TOTAL */
-        q.v[GKKP_S_GAIN] = (int16_t)dice_in(seed, -3, 6);      /* stays) */
-        q.v[GKKP_S_HOLD] = (int16_t)dice_in(seed, 0, 100);
-        q.v[GKKP_S_DECAY] = (int16_t)(dice_in(seed, 0, 2) ? dice_in(seed, 15, 150) * 10 : INFO[GKKP_S_DECAY].max);
-        q.v[GKKP_NOISE] = (int16_t)(dice_in(seed, 0, 1) ? 0 : dice_in(seed, 1, 20));   /* noise: none one time in two */
-        dice_eq(&q, GKKE_PEQ, 300, 10000, 0, 0, 10000, 10000, seed);
-        for (k = 0;; k++) {                    /* DIST2's OUT to a new kick's loudness: measured, moved, */
-            int out = q.v[GKKP_D2 + GKKD_OUT], to;  /* measured again (each a beat rendered: no more than needed) */
-            gk_cook(&q, &c);
-            db = gk_loudness(&c);
-            if (fm_fabsf(db - RND_LOUD) <= 0.5f || k == 3)
-                break;
-            to = out + (int)(RND_LOUD - db + (RND_LOUD > db ? 0.5f : -0.5f));
-            to = to < INFO[GKKP_D2 + GKKD_OUT].min ? INFO[GKKP_D2 + GKKD_OUT].min
-                 : to > INFO[GKKP_D2 + GKKD_OUT].max ? INFO[GKKP_D2 + GKKD_OUT].max : to;
-            if (to == out)
-                break;
-            q.v[GKKP_D2 + GKKD_OUT] = (int16_t)to;
-        }
-        if (fm_fabsf(db - RND_LOUD) < best_off) {
-            best_off = fm_fabsf(db - RND_LOUD);
-            best = q;
-            bdb = db;
-        }
-        if (best_off <= RND_SPREAD)
-            break;
+        j->q.v[i] = d.v[i];
+    j->q.v[GKKP_PF_FREQ2] = d.v[GKKP_PF_FREQ2];
+    j->q.v[GKKP_PF_FREQ3] = d.v[GKKP_PF_FREQ3];
+    j->k = k;
+    j->seed = seed;
+    j->src = src;
+    j->tries = 0u;
+    j->stage = DJ_THROW;
+    if (dj_ref > 0.0f) {                 /* (the first dice: a new kick's midbody measured first) */
+        j->c.p_src = 0;
+        gk_cook(&d, &j->c);
+        dj_start(j, GKKT_D2);
+        j->stage = DJ_REF;
     }
-    *p = best;
-    if (best_db)
-        *best_db = bdb;
-    return tries > RND_TRIES ? RND_TRIES : tries;
+}
+
+int gk_dice_step(gk_dice_t *j, uint32_t max)
+{
+    while (max && j->stage != DJ_DONE) {
+        uint32_t m, i;
+        float db;
+        if (j->stage == DJ_THROW) {
+            dice_throw(&j->q, &j->seed);
+            j->q.v[GKKP_D2 + GKKD_OUT] = 0;
+            dj_cook(j);
+            dj_start(j, GKKT_D2);
+            j->tries++;
+            j->stage = DJ_MID;
+            continue;
+        }
+        m = DJ_BEAT - j->n < 64u ? DJ_BEAT - j->n : 64u;
+        m = m < max ? m : max;
+        gk_kit_render(j->k, &j->c, j->blk, m);
+        if (j->stage == DJ_ALL)
+            gk_master(&j->env, j->blk, m);
+        for (i = 0; i < m; i++)
+            j->sum += j->blk[i] * j->blk[i];
+        j->n += m;
+        max -= m;
+        if (j->n < DJ_BEAT && gk_kit_sounding(j->k))
+            continue;
+        db = j->sum > 1e-12f * (float)DJ_BEAT ? 3.0103f * fm_log2f(j->sum / (float)DJ_BEAT) : -120.0f;
+        if (j->stage == DJ_REF) {        /* (a new kick's DIST 2 OUT taken off: its level at OUT 0) */
+            gk_params_t d;
+            gk_params_default(&d);
+            dj_ref = db - (float)d.v[GKKP_D2 + GKKD_OUT];
+            dj_ref = dj_ref > 0.0f ? 0.0f : dj_ref;
+            j->stage = DJ_THROW;
+        } else if (j->stage == DJ_MID) { /* DIST 2's OUT: the midbody as loud as a new kick's */
+            int want = db > -100.0f ? dj_round(dj_ref - db) : INFO[GKKP_D2 + GKKD_OUT].max + 1;
+            int out = dj_clamp(want, GKKP_D2 + GKKD_OUT);
+            if (out != want && j->tries < RND_TRIES) {   /* (out of its range: silent or wild; another throw) */
+                j->stage = DJ_THROW;
+                continue;
+            }
+            j->q.v[GKKP_D2 + GKKD_OUT] = (int16_t)out;
+            dj_cook(j);
+            dj_start(j, GKKT_ALL);
+            j->stage = DJ_ALL;
+        } else {                         /* TOTAL's OUT: the kick as loud as a new one (after the last clipper) */
+            int t = j->q.v[GKKP_T_OUT] + (db > -100.0f ? dj_round(RND_LOUD - db) : 0);
+            j->q.v[GKKP_T_OUT] = (int16_t)dj_clamp(t, GKKP_T_OUT);
+            j->stage = DJ_DONE;
+        }
+    }
+    return j->stage == DJ_DONE;
 }
 
 /* ------------------------------------------------------------- RESAMPLE --- */

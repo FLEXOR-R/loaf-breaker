@@ -1,6 +1,6 @@
 # The CUSTOM GABBERKIX (19 Dec 2026, FLEXOR: the CUSTOM BLACK with GABBERKIX's kick engine; app/lb_custom.h LB_GABBER 1,
 # perso/custom-gabberkix only): its CI runs this. The kick heard playing, EDIT GABBERKIX's pages (P 909 EQ D1 EQ2 D2
-# POST PUNCH P.EQ GROUP A SUB TOTAL ENV PERF), a setting of each turned, DICE, SAVE and the kick read back after a
+# POST PUNCH P.EQ GROUP A SUB TOTAL ENV PERF), a setting of each turned, DICE, NEW KICK (K4 twice), SAVE and the kick read back after a
 # reboot; no crash.
 #   app/build/host/loaf-breaker_host tests/scenarios/gabberkix.txt app/build/scenarios
 wait 300
@@ -39,12 +39,24 @@ expect page 4
 shot gk_p.png
 turn K1 1 1
 wait 400
+expect_msg LEFT: UNDO
 shot gk_dice.png
 wav gabberkix_dice.wav
 wait 2500
 wavstop
 turn K1 -1 1
 wait 300
+expect_msg UNDONE
+turn K4 1 1
+wait 200
+expect_msg 1 MORE
+turn K4 1 1
+wait 300
+expect_msg DICE LEFT: UNDO
+shot gk_new.png
+turn K1 -1 1
+wait 300
+expect_msg UNDONE
 turn SELECT 1 1
 wait 400
 shot gk_909.png

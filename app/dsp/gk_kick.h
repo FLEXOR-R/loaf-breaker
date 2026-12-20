@@ -41,11 +41,12 @@
  *   gk_master(env, buf, n)             the master: a peak limiter at -0.3 dBFS (env: its state, 0 at the start)
  *   gk_curve(c, eq, hz)                an EQ's gain at hz, dB (GKKE_*: the screen)
  *   gk_band_db(c, eq, b, hz)           one of its bands'
- *   gk_randomize(p, seed, db)          throw the dice: the 909's sweep, click and decay, extreme curves on both
- *                                        EQs, new distortions, the punch and the sub; POST and TOTAL back to a new
- *                                        kick's; and DIST2's OUT
- *                                        set so the kick is as loud as a new one (never soft or silent; main loop)
- *   gk_loudness(c)                     a kick's loudness: one beat at 160 BPM after the limiter, dBFS */
+ *   gk_dice_begin(j, k, p, seed, src) throw the dice: the 909's sweep, click and decay, extreme curves on both
+ *   gk_dice_step(j, max)                 EQs, new distortions, the punch and the sub; POST and TOTAL back to a new
+ *                                        kick's; DIST 2's OUT so the midbody drives group A as a new kick's does,
+ *                                        TOTAL's OUT so the kick is as loud as a new one (never soft or silent).
+ *                                        A slice at a time (main loop): step until it returns 1, j->q the kick
+ */
 #ifndef GK_H
 #define GK_H
 #include <stdint.h>
@@ -273,7 +274,6 @@ float gk_curve(const gk_coefs_t *c, int eq, float hz);
 float gk_band_db(const gk_coefs_t *c, int eq, int band, float hz);
 float gk_xover_db(const gk_coefs_t *c, int low, float hz);   /* the crossover's lowpass (with the sub's gain) or
                                                                    * highpass at hz, dB */
-int gk_randomize(gk_params_t *p, uint32_t *seed, float *db);   /* the throws it took; db: the kick's loudness */
 float gk_perf_db(const gk_coefs_t *c, float hz);   /* PERF's three peaks at hz, dB (the screen) */
 float gk_env_db(const gk_coefs_t *c, uint32_t t);  /* ENV at t samples from the kick, dB (the screen) */
 /* RESAMPLE: the sample a kick with SRC != 0 plays (main loop; 0: none, the 909 then). One sample for all: one level of
@@ -286,6 +286,23 @@ uint32_t gk_resample(const gk_params_t *p, int16_t *buf, uint32_t max);   /* a k
 void gk_params_fresh(gk_params_t *p);   /* the chain blank over a resampled source: the EQs flat, no distortion, no
                                              * punch, the groups and the sub wires, the 909 a straight window on the
                                              * sample: it sounds as the preset did */
-float gk_loudness(const gk_coefs_t *c);
+/* the dice, a slice at a time (20 Dec 2026, the CUSTOM GABBERKIX, FLEXOR: "le générateur aléatoire de kick ne
+ * fonctionne pas très bien"): GABBERKIX's gk_randomize rendered a beat of the whole kick up to four times a throw to
+ * set DIST 2's OUT (4.1 beats a dice on average, up to 16: seconds of the FM-1's main loop, the watchdog), and the
+ * kick's level hardly followed it, the clippers after it holding it. Now one beat of the midbody alone sets DIST 2's
+ * OUT (the midbody after DIST 2 is linear in it), one beat of the whole kick TOTAL's OUT (after the last clipper:
+ * linear too), each rendered max samples a step */
+typedef struct {
+    gk_params_t q;                       /* the throw; the new kick once gk_dice_step returned 1 */
+    gk_coefs_t c;
+    gk_kit_t *k;                         /* a kit to hear it (the caller's, not used by anything else meanwhile) */
+    float blk[64];
+    const void *src;                     /* the punch's source a preset's coefficients (gk_coefs_t), or 0 */
+    float sum, env;
+    uint32_t n, seed;
+    uint8_t stage, tries;
+} gk_dice_t;
+void gk_dice_begin(gk_dice_t *j, gk_kit_t *k, const gk_params_t *p, uint32_t seed, const void *src);
+int gk_dice_step(gk_dice_t *j, uint32_t max);   /* max samples rendered at most; 1: done, j->q the new kick */
 
 #endif

@@ -4,8 +4,9 @@
  * in kick.c's places (its functions hand over to these when LB_GABBER). SELECT GABBERKIX's pages (kick.c's KSECT_NAME:
  * P 909 EQ D1 EQ2 D2 POST PUNCH P.EQ GROUP A SUB TOTAL ENV PERF; SOURCE, RESAMPLE, left out), K1-K4 a page's settings
  * as GABBERKIX has them (an EQ page: K1 BAND, K2 GAIN, K3 Q, K4 FREQ), ALGORITHM the band or the page's second row,
- * PRESETS the kick memory (KICK 1-20, as ever). P: K1 DICE (GABBERKIX's randomizer; left: the kick before), K2 NEW KICK
- * (five detents right). Each kick memory's settings app.c's gk_mem (OBJ_DX's tail, OBJ_BLE). The picture: the kick
+ * PRESETS the kick memory (KICK 1-20, as ever). P: K1 DICE (GABBERKIX's randomizer, worked out a slice a frame:
+ * dsp gk_dice_*; left: the kick before, or the dice stopped), K4 NEW KICK (two detents right; 20 Dec 2026, FLEXOR:
+ * "2 fois à tourner K4 plutôt que tourner 5 fois K2"). Each kick memory's settings app.c's gk_mem (OBJ_DX's tail, OBJ_BLE). The picture: the kick
  * worked out a slice a frame, its peaks, and over it the page's curve (its EQ, the crossover, PERF, ENV) */
 enum { GKU_P, GKU_909, GKU_EQ, GKU_D1, GKU_EQ2, GKU_D2, GKU_POST, GKU_PN, GKU_PEQ, GKU_A, GKU_SUB, GKU_TOT, GKU_ENV,
        GKU_PERF, GKU_N };
@@ -19,7 +20,7 @@ _Static_assert(GKU_N == KSECTS, "a page a tab");
 #define GS_EQ {GS_BAND, GS_GAIN, GS_Q, GS_FREQ, -1, -1, -1, -1}
 #define GS_DIST(d) {(d) + GKKD_TYPE, (d) + GKKD_DRIVE, (d) + GKKD_BIAS, (d) + GKKD_OUT, (d) + GKKD_MIX, -1, -1, -1}
 static const int8_t GKU_K[GKU_N][8] = {
-    {GS_DICE, GS_NEW, -1, -1, -1, -1, -1, -1},
+    {GS_DICE, -1, -1, GS_NEW, -1, -1, -1, -1},
     {GKKP_SWEEP, GKKP_SWEEP_T, GKKP_HOLD, GKKP_DECAY, GKKP_TUNE, GKKP_CLICK, GKKP_LEVEL, GKKP_NOISE},
     GS_EQ, GS_DIST(GKKP_D1), GS_EQ, GS_DIST(GKKP_D2), GS_EQ,
     {GKKP_P_SRC, GKKP_P_LEVEL, GKKP_P_HOLD, GKKP_P_DECAY, GKKP_P_DRIVE, GKKP_P_TUNE, -1, -1},
@@ -38,6 +39,12 @@ static gk_params_t gku_undo;             /* DICE's: the kick before it */
 static uint8_t gku_has_undo, gku_new_n;
 static uint32_t gku_new_t;
 static uint32_t gku_seed = 0x2F6B1D93u;
+#define GKU_NEW_N 2u                     /* NEW KICK: detents right within 2 s */
+#define GKU_DICE_MS 8u                   /* the dice: its slice of a frame (the main loop), ms */
+static gk_dice_t gku_dj PLAT_POOL;       /* (1.7 KB: the throw, its coefficients; it hears it on the picture's kit) */
+static uint8_t gku_djon, gku_djslot;     /* a dice under way, on that kick memory */
+static gk_kit_t gku_kit PLAT_POOL;       /* (the picture's kit, and the dice's while it rolls: the picture waits) */
+static uint8_t gku_job;
 
 static uint32_t gku_sect(void) { return ui.ksect % GKU_N; }
 static int gku_eq(void) { return GKU_EQ_OF[gku_sect()]; }
@@ -96,9 +103,12 @@ static void gku_changed(void)
 static void gku_dice(int32_t d)
 {
     gk_params_t p;
-    float db;
     if (d < 0) {
-        if (gku_has_undo) {
+        if (gku_djon) {                  /* (under way: stopped, the kick as it was) */
+            gku_djon = 0u;
+            app_say("DICE", "STOPPED");
+            ui.redraw |= RG_FOOT;
+        } else if (gku_has_undo) {
             gk_put(set.kslot, &gku_undo);
             gku_has_undo = 0u;
             app_say("DICE", "UNDONE");
@@ -106,33 +116,58 @@ static void gku_dice(int32_t d)
         }
         return;
     }
+    if (gku_djon) {                      /* (one at a time: the detents meanwhile are the same throw) */
+        app_say("DICE", "ROLLING ...");
+        return;
+    }
     gk_get(set.kslot, &p);
+    gku_seed ^= plat_ms() * 2654435761u;
+    gku_job = 0u;                        /* (a picture under way: begun again after, of the new kick) */
+    gk_dice_begin(&gku_dj, &gku_kit, &p, gku_seed, gk_have ? gk_c[gk_cur].p_src : 0);
+    gku_djon = 1u;
+    gku_djslot = (uint8_t)(set.kslot % KICK_MEMS);
+    app_say("DICE", "ROLLING ...");
+    ui.redraw |= RG_FOOT;
+}
+static void gku_dice_poll(void)          /* (each frame, any page: the dice a slice further; done, the kick in) */
+{
+    uint32_t t0 = plat_ms();
+    gk_params_t p;
+    if (!gku_djon)
+        return;
+    while (!gk_dice_step(&gku_dj, 512u))
+        if (plat_ms() - t0 >= GKU_DICE_MS)
+            return;
+    gku_djon = 0u;
+    gku_seed = gku_dj.seed;
+    gk_get(gku_djslot, &p);
     gku_undo = p;
     gku_has_undo = 1u;
-    gku_seed ^= plat_ms() * 2654435761u;
-    (void)gk_randomize(&p, &gku_seed, &db);
-    gk_put(set.kslot, &p);
+    gk_put(gku_djslot, &gku_dj.q);
     app_say("DICE", "LEFT: UNDO");
     gku_changed();
 }
-static void gku_new(int32_t d)           /* (five detents right within 2 s: GABBERKIX's new kick) */
+static void gku_new(int32_t d)           /* (GKU_NEW_N detents right within 2 s: GABBERKIX's new kick) */
 {
     uint32_t now = plat_ms();
     if (d < 0 || now - gku_new_t > 2000u)
         gku_new_n = 0u;
     gku_new_t = now;
-    if (d < 0)
+    if (d < 0) {
+        ui.redraw |= RG_FOOT;
         return;
-    if (++gku_new_n < 5u) {
+    }
+    if (++gku_new_n < GKU_NEW_N) {
         char t[16];
         t[0] = 0;
-        int_text((int32_t)(5u - gku_new_n), t);
+        int_text((int32_t)(GKU_NEW_N - gku_new_n), t);
         text_cat(t, " MORE >");
         app_say("NEW KICK", t);
         ui.redraw |= RG_FOOT;
         return;
     }
     gku_new_n = 0u;
+    gku_djon = 0u;                       /* (a dice under way: stopped) */
     {
         gk_params_t p;
         gk_get(set.kslot, &p);
@@ -187,9 +222,9 @@ static void gku_value(int i, char *t)
     int p = gku_par(i);
     t[0] = 0;
     if (p == GS_DICE)
-        text_cat(t, gku_has_undo ? "UNDO <" : "> NEW");
+        text_cat(t, gku_djon ? "ROLLING" : gku_has_undo ? "UNDO <" : "> NEW");
     else if (p == GS_NEW)
-        text_cat(t, gku_new_n ? "MORE >" : "TURN 5X >");
+        text_cat(t, gku_new_n ? "1 MORE >" : "TURN 2X >");
     else if (p == GS_BAND) {
         text_cat(t, "BAND ");
         int_text((int32_t)gku_band() + 1, t + 5);
@@ -241,21 +276,31 @@ static void gku_part(char *t)            /* (the header: the page in full, its b
         text_cat(t, gku_row() ? " 2/2" : " 1/2");
 }
 
-/* the picture: the kick (a slice a frame, KV_BUDGET_MS at most), its peaks over GKU_MS */
+/* the picture: the kick (a slice a frame, KV_BUDGET_MS at most) over GKU_MS, in colour as LOAF BREAKER's kick
+ * (20 Dec 2026, FLEXOR: "toutes les waveforms par défaut ... sur les kicks ... soient les waveforms en couleur. RGB
+ * Record Box"): each column its lows, mids, highs and peak (dsp kick.c kick_rgb's bands and gains), drawn by wave_col
+ * in WAVE TYPE's style (RGB to start) */
 #define GKU_W 232u
 #define GKU_MS 600u
-static uint8_t gku_pk[GKU_W], gku_pkn[GKU_W];
-static gk_kit_t gku_kit PLAT_POOL;
-static float gku_lim, gku_buf[64];
+static uint8_t gku_rgb[GKU_W][4] PLAT_POOL, gku_rgbn[GKU_W][4] PLAT_POOL;
+static float gku_lim, gku_buf[64], gku_l1, gku_l2, gku_e[4], gku_cb[4];
 static gkm_t gku_sig;
-static uint8_t gku_job, gku_have, gku_sslot = 0xFFu;
+static uint8_t gku_have, gku_sslot = 0xFFu;
 static uint32_t gku_at, gku_col;
-static float gku_cpk;
+static void gku_col_put(void)            /* (the column worked out: its bands, as kick_rgb's gains) */
+{
+    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
+    uint32_t j;
+    for (j = 0; j < 4u; j++) {
+        gku_rgbn[gku_col % GKU_W][j] = (uint8_t)brk_clampf(gku_cb[j] * G[j], 0.0f, 255.0f);
+        gku_cb[j] = 0.0f;
+    }
+}
 static void gku_poll(void)
 {
     uint32_t t0 = plat_ms(), total = (uint32_t)GKU_MS * 441u / 10u;
     const gk_coefs_t *c;
-    if (ui.page != PG_KICK || !gk_have)
+    if (ui.page != PG_KICK || !gk_have || gku_djon)   /* (the dice first: the picture after, of the new kick) */
         return;
     if (!gku_job && (!gku_have || gku_sslot != set.kslot % KICK_MEMS || memcmp(gku_k(), &gku_sig, sizeof gku_sig))) {
         if (gk_wslot != set.kslot % KICK_MEMS || memcmp(gku_k(), &gk_was, sizeof gk_was))
@@ -268,7 +313,9 @@ static void gku_poll(void)
         gk_kit_trigger(&gku_kit, &gk_c[gk_cur], 0);
         gku_at = 0u;
         gku_col = 0u;
-        gku_cpk = 0.0f;
+        gku_l1 = gku_l2 = 0.0f;
+        memset(gku_e, 0, sizeof gku_e);
+        memset(gku_cb, 0, sizeof gku_cb);
     }
     if (!gku_job)
         return;
@@ -278,23 +325,31 @@ static void gku_poll(void)
         gk_kit_render(&gku_kit, c, gku_buf, n);
         gk_master(&gku_lim, gku_buf, n);
         for (i = 0; i < n; i++) {
-            float a = gku_buf[i] < 0.0f ? -gku_buf[i] : gku_buf[i];
-            uint32_t col = (gku_at + i) * GKU_W / total;
+            float x = gku_buf[i], b[4];
+            uint32_t col = (gku_at + i) * GKU_W / total, j;
             if (col != gku_col) {
-                gku_pkn[gku_col % GKU_W] = (uint8_t)(gku_cpk > 1.0f ? 200u : (uint32_t)(gku_cpk * 200.0f));
+                gku_col_put();
                 gku_col = col;
-                gku_cpk = 0.0f;
             }
-            gku_cpk = a > gku_cpk ? a : gku_cpk;
+            gku_l1 += (x - gku_l1) * 0.0285f;   /* (~200 Hz) */
+            gku_l2 += (x - gku_l2) * 0.356f;    /* (~2.5 kHz) */
+            b[0] = brk_absf(gku_l1);
+            b[1] = brk_absf(gku_l2 - gku_l1);
+            b[2] = brk_absf(x - gku_l2);
+            b[3] = brk_absf(x);
+            for (j = 0; j < 4u; j++) {           /* (each band followed, ~15 ms down, as kick_rgb) */
+                gku_e[j] = b[j] > gku_e[j] ? b[j] : gku_e[j] * 0.9985f;
+                gku_cb[j] = gku_e[j] > gku_cb[j] ? gku_e[j] : gku_cb[j];
+            }
         }
         gku_at += n;
         if (plat_ms() - t0 >= KV_BUDGET_MS && gku_at < total)
             return;
     }
-    gku_pkn[gku_col % GKU_W] = (uint8_t)(gku_cpk > 1.0f ? 200u : (uint32_t)(gku_cpk * 200.0f));
+    gku_col_put();
     gku_job = 0u;
     gku_have = 1u;
-    memcpy(gku_pk, gku_pkn, sizeof gku_pk);
+    memcpy(gku_rgb, gku_rgbn, sizeof gku_rgb);
     ui.redraw |= RG_BLOCKS;
 }
 static float gku_hz(uint32_t x)          /* (column x: 20 Hz .. 20 kHz, log) */
@@ -316,12 +371,18 @@ static void gku_strip(int32_t top, uint32_t h)   /* rows top .. top + h of the p
     char t[24];
     (void)h;
     cv_rect(X0, MID - top, (int32_t)GKU_W, 1, C_LINE);
-    if (gku_have)                        /* (the kick's peaks: dim under a curve) */
+    if (gku_have) {                      /* (the kick in colour, as tall as its peak; darker under a curve) */
+        uint32_t pk = 1u;
+        for (c = 0; c < GKU_W; c++)
+            pk = gku_rgb[c][3] > pk ? gku_rgb[c][3] : pk;
         for (c = 0; c < GKU_W; c++) {
-            int32_t a = (int32_t)gku_pk[c] * AMP / 200;
+            const uint8_t *v = gku_rgb[c];
+            int32_t a = (int32_t)((uint32_t)v[3] * (uint32_t)AMP / pk);
+            uint32_t br = curve ? 50u + (uint32_t)v[3] * 60u / pk : 120u + (uint32_t)v[3] * 135u / pk;
             if (a)
-                cv_rect(X0 + (int32_t)c, MID - a - top, 1, 2 * a + 1, curve ? C_DIM : C_HI);
+                wave_col(X0 + (int32_t)c, MID - top, a, v[0], v[1], v[2], br, ws_style(), 1);
         }
+    }
     if (gk_have && curve) {
         int32_t yp = 0, yq = 0, hl = AMP;
         for (c = 1; c < 4u; c++) {       /* (the grid: 100 Hz, 1 kHz, 10 kHz; ENV's quarters) */
@@ -363,7 +424,7 @@ static void gku_strip(int32_t top, uint32_t h)   /* rows top .. top + h of the p
         text_cat(t, "KICK ");
         int_text((int32_t)set.kslot % (int32_t)KICK_MEMS + 1, t + 5);
         cv_text(X0 + 2, 2, &FONT_XS, t, C_WHITE);
-        cv_text(X0 + 2, 12, &FONT_XS, "GABBERKIX", C_DIM);
+        cv_text(X0 + 2, 12, &FONT_XS, "GABBERKIX", C_GRAY);
         t[0] = 0;
         text_cat(t, GKU_TITLE[s]);
         cv_text(236 - text_w(&FONT_XS, t), 2, &FONT_XS, t, C_GRAY);
