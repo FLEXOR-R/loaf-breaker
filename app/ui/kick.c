@@ -1950,6 +1950,8 @@ static void kick_knob_turn(int i, int32_t d)
         return;
     }
     if (me_page() || gl_page()) {        /* (19 Dec 2026: MID EQ, GLUE) */
+        if (me_page() && i)              /* (20 Dec 2026: a band edited on its page, the MEQ key's switch back on, as PEQ) */
+            kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MEQ;
         me_turn(i, d);
         return;
     }
@@ -2741,8 +2743,9 @@ static void kick_chip(uint32_t p, char *t)   /* (LOAF BREAKER: a part's name at 
                                      KP_PART_PS + 5u, KP_PART_WV, KP_PART_MEQ};
         static const char *const S[23] = {"SYN+", "D+", "EQ B", "EQ S", "TAIL+", "FX1", "FX2", "GATE", "PRE L", "PRE M",
                                           "XSUB", "DIST", "SCR", "PRE H", "WRK", "EQ L", "EQ M", "EQ H",
-                                          "MB DRV", "HARM", "ENV", "WT", "MID"};   /* (20 Dec 2026: ENV, D ENV until then, so DIST's fit
-                                          * with room; MID the MID EQ, between PRE and EQ in EQ) */   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
+                                          "MB DRV", "HARM", "ENV", "WT", "MID EQ"};   /* (20 Dec 2026: ENV, D ENV until then, so DIST's fit
+                                          * with room; MID EQ, between PRE and EQ in EQ: "MID" for a day, FLEXOR: "qu'il
+                                          * soit noté mid EQ ... pour un souci de cohérence") */   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
                                           * SCR) */   /* (FX's: 0.9.2;
                                           * TAIL GATE's, 0.9.45) */
         uint32_t j;

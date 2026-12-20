@@ -632,6 +632,7 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | SCK | SCREECH | SCREECH | | | |
 | D+ | DISTO + (heard as plain DISTO) | D+ DRIVE | D+ TYPE | | D+ TAIL |
 | WRK | WRECK | TYPE | AMOUNT | | MIX |
+| MEQ | MID EQ: its four bands flat, GLUE untouched; a band turned on its page brings it back | BAND | GAIN (the band's) | | FREQ (the band's) |
 | DEN | DRIVE ENV | MODE | DEPTH | | TIME |
 | PNC · GRT · CLK | The PUNCH, GRIT or CLICK layer | LEVEL | | | |
 
@@ -655,7 +656,7 @@ latched one, then the latched one again when you let go). It is the grid's last 
 The kick's hits take the note on top of the step's own (SEQ's NOTE); the break's, on top of OCT- / OCT+. Each key's
 NOTE, TARGET and LATCH are saved with SAVE.
 
-Each kick (KICK 1–20) keeps its own DST, DRV, SUB, XSB, PEQ and sculpt switches, saved with it; picking a built-in
+Each kick (KICK 1–20) keeps its own DST, DRV, SUB, XSB, PEQ, MEQ and sculpt switches, saved with it; picking a built-in
 kick turns DST, DRV and SUB back on where it uses them. SAVE also keeps what is latched: KIL, KBR, X2, X4, TRI and the
 drums switched off.
 
@@ -1053,7 +1054,7 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYN+, MACRO, OUT |
 | TAIL | TAIL, TAIL+, BASS, MORPH, GATE |
 | DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), ENV (DRIVE ENV), WRK (WRECK), GLUE |
-| EQ | The three EQs in the order they act: PRE L, PRE M, PRE H (before the drive) · MID (the MID EQ, between the drive and DISTO) · EQ L, EQ M, EQ H (the KICK EQ, after it all) |
+| EQ | The three EQs in the order they act: PRE L, PRE M, PRE H (before the drive) · MID EQ (between the drive and DISTO) · EQ L, EQ M, EQ H (the KICK EQ, after it all) |
 | FX1, FX2 | The kick's two effects (ALGORITHM: the effect's parts, PRESETS: the effect, as on the FX page §12) |
 | MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS, CPU, LEVEL |
 
@@ -1132,18 +1133,18 @@ louder and denser; OUT sets its level after.
 
 The three EQs, left to right in the order they act on the kick. **The PRE EQ** (PRE L, PRE M, PRE H, drawn in orange)
 shapes what goes **into** the drive: a low band up drives the body harder, a narrow mid peak gives the distortion
-something to scream on, a cut leaves a hole the DISTO cannot fill. **The MID EQ** (MID) shapes what the DISTO bites on:
+something to scream on, a cut leaves a hole the DISTO cannot fill. **The MID EQ** (MID EQ) shapes what the DISTO bites on:
 four bells after the DRIVE, before DISTO, so a boost there comes out distorted (a resonant mid at 300–400 Hz turns into
 the kick's bark); its picture is drawn in frequency, K1's band in white. **The KICK EQ** (EQ L, EQ M, EQ H, drawn in blue) shapes what comes **out**, before FX1 and FX2.
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | PRE L · PRE M · PRE H | DB: −18 … +18 (0: the band off) | FREQ: 20 Hz–12 kHz, any band anywhere | Q: narrow for a peak, wide for a tilt | RESET: five detents right within 2 s, the band back to flat |
-| MID (MID EQ) | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
+| MID EQ | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
 | EQ L · EQ M · EQ H | DB: −12 … +12 | FREQ (LOW 40–400 Hz, MID 200 Hz–5 kHz, HIGH 2–16 kHz) | Q | LEVEL: the KICK EQ's output |
 
 SYSTEM › SETUP K2 KICK EQ OFF leaves the KICK EQ out for every kick, to compare. The PEQ black key switches the PRE EQ
-flat and back.
+flat and back, the MEQ key the MID EQ.
 
 ![PRE EQ into the distortion](img/kick-preeq.png "PRE EQ") ![KICK EQ after it](img/kick-eq.png "KICK EQ")
 

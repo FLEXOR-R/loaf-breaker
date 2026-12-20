@@ -264,7 +264,10 @@ static int8_t nte_bs;                    /* and the semitones it adds to the bre
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
-       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_N };   /* (4 Dec 2026,
+       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_MEQ, BKF_N };   /* (20 Dec 2026,
+                                          * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
+                                          * j'ai mis sur le mid EQ": MEQ, as PEQ, the kick's MID EQ flat or back, its four
+                                          * bands kept: kx2.px xoff2 bit 4) */   /* (4 Dec 2026,
                                           * FLEXOR: "des touches noires pour les harmoniques ... le scream et le screech ...
                                           * le disto plus ... pour sculpter le kick en live en rajoutant des layers,
                                           * d'effets": switches of the kick playing, its settings kept, each kick its own
@@ -1578,6 +1581,7 @@ static void klab_defaults(void)
 #define KO2_PNC 2u
 #define KO2_GRT 4u
 #define KO2_CLK 8u
+#define KO2_MEQ 16u                      /* (20 Dec 2026: the MEQ key, the MID EQ's four bands flat) */
 static int ko_off(uint32_t bit, uint32_t f);
 static int ko2_off(uint32_t bit, uint32_t f);
 static volatile uint32_t kick_t24, kick_pk24, kick_nb;   /* (10 Dec 2026) the kick's render: its plat_ticks24 summed, its
@@ -1624,7 +1628,13 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
                 memset(&v, 0, sizeof v);
             kick_set_wv(&v);
         }
-        kick_set_me(kme_at(set.kslot));   /* (19 Dec 2026: MID EQ, GLUE) */
+        {                                /* (19 Dec 2026: MID EQ, GLUE; 20 Dec 2026, the MEQ key off: the bands flat, their
+                                          * settings and GLUE kept) */
+            kick_me_t m = *kme_at(set.kslot);
+            if (ko2_off(KO2_MEQ, BKF_MEQ))
+                memset(m.g, 0, sizeof m.g);
+            kick_set_me(&m);
+        }
     }
     if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);

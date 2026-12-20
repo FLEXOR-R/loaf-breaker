@@ -187,7 +187,13 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   dans le test"): GABBERKIX's ideas rewritten in our own code (its code GPL: never copied into dev), the first three of
   six proposed (next, FLEXOR to say: auto PUNCH, DICE with level matching, PERF peaks). MEQ in KICK › EQ between PRE H
   and EQ L since 20 Dec 2026 (FLEXOR: "que les 3 EQ soient dans l'ordre du premier au dernier à avoir effet": PRE EQ,
-  MID EQ, KICK EQ, a rule each side, KS_EQ_SPLIT / KS_EQ_SPLIT2; its chip MID), GLUE DIST's last after WRECK (KSECT_N
+  MID EQ, KICK EQ, a rule each side, KS_EQ_SPLIT / KS_EQ_SPLIT2; its chip MID EQ, FLEXOR: "pour un souci de
+  cohérence"; the MEQ black key, 20 Dec 2026, FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer", for his
+  REC BLACK KEYS kick layer: BKF_MEQ last in BKF_* (BKF_N 51), as PEQ, kx2.px xoff2 bit 4 KO2_MEQ (klab_send hands
+  kick_set_me the bands' GAIN 0; GLUE kept), lit while a band's GAIN is set and on, its MID EQ page's K2-K4 turn it on
+  again (kick_knob_turn), held K1 BAND K2 GAIN K4 FREQ (main.c bk_meq), BK_GRID's SCULPT row in MBD's place (the K3
+  grid counts past it one more: peqkey xsbkey sculptkeys breakmix); host `kset sw.meq`, probes meqoff meqlit, scenario
+  meqkey), GLUE DIST's last after WRECK (KSECT_N
   {.., 9, 7, ..}). The parts' row at the picture's foot (ui/kick.c ksect_row; FLEXOR: "c'est pas très lisible": DIST's
   ten went to no margin and text_fit squeezed the letters) takes the biggest that fits with no letter squeezed (XS
   with room, a pixel between tabs, then FONT_T: its TRY list); DRIVE ENV's chip ENV. MEQ (KP_MEQ, KP_PART_MEQ

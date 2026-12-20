@@ -1,0 +1,63 @@
+# LOAF BREAKER (20 Dec 2026, FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que j'ai mis sur
+# le mid EQ", for his REC BLACK KEYS layer): MEQ, the last black-key function (the SCULPT row's sixth, MB DRIVE's old
+# place): a press switches the kick's MID EQ flat, its four bands and GLUE kept, the next brings it back as it was;
+# held, K1 BAND, K2 GAIN, K4 FREQ (the switch left as it is); a band edited on KICK › EQ › MID EQ switches it back on.
+#   app/build/host/loaf-breaker_host tests/scenarios/meqkey.txt app/build/scenarios
+wait 4200
+layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -15 60   # (K3 in the grid's order, left of R8: NTE .. KCK, CLK GRT PNC DEN, MEQ)
+wait 200
+expect bk_fn 50
+shot meqkey_grid.png
+tap HOME
+wait 300
+kset me.g0 6
+kset me.g2 -4
+kset me.clip 1
+wait 100
+expect meqoff 0
+expect meqlit 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect meqoff 1
+expect meqlit 0
+expect meg0 6
+expect glclip 1
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect meqoff 0
+expect meqlit 1
+expect meg0 6
+# held: K2 the band's GAIN, the switch untouched
+key b0 down
+wait 100
+turn K2 2 10
+wait 200
+expect meg0 8
+expect meqoff 1
+shot meqkey_held.png
+key b0 up
+wait 100
+expect meqoff 1
+# off, then MID EQ's GAIN turned on its page: on again, a dB more
+tap EDIT
+wait 300
+turn SELECT 5 10
+wait 300
+expect ksect 5
+turn ALGO 3 10
+wait 300
+expect kpage 36
+turn K2 1 10
+wait 200
+expect meqoff 0
+expect meg0 9
+shot meqkey_page.png

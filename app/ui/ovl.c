@@ -196,8 +196,9 @@ static const uint8_t BK_GRID[5][10] = {
     {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
 #else
     {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
-    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKG_NONE, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place empty:
-                                          * MB DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive") */
+    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MEQ, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place, MB
+                                          * DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive"; MEQ there since 20 Dec
+                                          * 2026) */
 #endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: the drums back, no KCK) */
     {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};

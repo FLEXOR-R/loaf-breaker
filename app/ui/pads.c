@@ -242,7 +242,7 @@ enum { PK__, PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY, PK_SPEED, PK_LATCH, PK_LE
        PK_BREAK_B, PK_BAR_OF_A, PK_BAR_OF_B, PK_X_FREQ, PK_PRE_LOW, PK_PRE_MID, PK_PRE_HIGH, PK_MOVE, PK_EVERY,
        PK_WHERE, PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS, PK_BREAK_TIME, PK_2ND, PK_3RD, PK_4TH, PK_5TH, PK_SCREAM,
        PK_SCREECH, PK_D_DRIVE, PK_D_TYPE, PK_D_TAIL, PK_TYPE, PK_DEPTH, PK_LEVEL, PK_KICK, PK_SNARE, PK_HAT,
-       PK_ACTIVE, PK_NOTE, PK_N };
+       PK_ACTIVE, PK_NOTE, PK_BAND, PK_GAIN, PK_FREQ, PK_N };
 static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY", "SPEED", "LATCH", "LENGTH",
                                           "PITCH", "M. TEMPO", "THRU", "STOP", "SPIN UP", "AMOUNT", "TARGET", "RESO",
                                           "TIME", "FEEDBACK", "TONE", "MIX", "EFFECT", "MUTES", "LINK FX", "LINK TO",
@@ -251,7 +251,7 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "PRE HIGH", "MOVE", "EVERY", "WHERE", "PATTERN", "PICK", "VARY", "GAPS",
                                           "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
                                           "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
-                                          "ACTIVE", "NOTE"};
+                                          "ACTIVE", "NOTE", "BAND", "GAIN", "FREQ"};
 static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app.c BKF_*) */
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY}, {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
     {PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY},
@@ -297,8 +297,9 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_TYPE, PK_AMOUNT, PK__, PK_MIX}, {PK__, PK__, PK__, PK__}, {PK_MODE, PK_DEPTH, PK__, PK_TIME},
     {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__},
     {PK_KICK, PK_SNARE, PK_HAT, PK_ACTIVE},
-    {PK_NOTE, PK_TARGET, PK__, PK_LATCH}};   /* (8 Dec 2026, FLEXOR: NTE held, its own NOTE, TARGET, LATCH; K3 the
+    {PK_NOTE, PK_TARGET, PK__, PK_LATCH},   /* (8 Dec 2026, FLEXOR: NTE held, its own NOTE, TARGET, LATCH; K3 the
                                             * page's) */
+    {PK_BAND, PK_GAIN, PK__, PK_FREQ}};   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
  * 2026, FLEXOR: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
@@ -310,7 +311,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK", "BREAK MIX", "NOTE"};
+                                              "GRIT", "CLICK", "BREAK MIX", "NOTE", "MID EQ"};
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
 
 /* LOAF BREAKER: the ARP key's knobs (the OVERLAY page gone, its settings here). MAIN: K1 EFFECT, K2 its AMOUNT, K3
@@ -1331,6 +1332,11 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
         default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
         }
+    }
+    if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
+        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_me_t *m = kme_at(set.kslot);
+        return !(x->xoff2 & KO2_MEQ) && (m->g[0] || m->g[1] || m->g[2] || m->g[3]);
     }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */
         const kick_px_t *x = kpx_at(set.kslot);
