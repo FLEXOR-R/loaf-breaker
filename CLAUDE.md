@@ -218,7 +218,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   samples, down through the same; kv_hq2 is kv_tick_in's two stages copied with their filters' steps for that rate (kc_make's
   `hq_*` by `hq_half`, 1 - (1 - k)^(1/2); SCREECH's g / (1 + (1 + g^2)^(1/2)); the attacks, the offset's and SCREAM's
   release as constants): a change to DISTO or SCREAM goes in both copies. kv_t `hq_u` / `hq_d`, cleared once as HQ goes
-  off (kick_render's `hq_fresh`). app/lb_custom.h `LB_HQ` (LB_CUSTOM && !LB_NOKICK && !LB_GABBER: the CUSTOMs, KICKER; not
+  off (kick_render's `hq_fresh`) and on every voice set field by field, the pictures' (`hq_clear`: a new kv_t field must
+  be set there too, or it holds what the stack or brk_pic_mem held). app/lb_custom.h `LB_HQ` (LB_CUSTOM && !LB_NOKICK && !LB_GABBER: the CUSTOMs, KICKER; not
   GK, not BREAK): the public build byte for byte the same, the CUSTOM with HQ off bit for bit (custom.txt's every output);
   the engine as the page's prototype within -86 .. -145 dB. The CPU page: K4 HQ, the rows DISTO 2X, SCREAM 2X, SCREECH 2X,
   their weight twice + KICK_CO_HQ 110 (host: DISTO alone +214 instructions a sample, SCREAM alone +188, both +290). Probe
