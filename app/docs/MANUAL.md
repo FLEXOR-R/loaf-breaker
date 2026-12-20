@@ -405,7 +405,7 @@ goes from one to the other.
 | K1 BAR OF A | Which of A's bars plays: BAR 1, BAR 2 |
 | K2 BAR OF B | Which of B's bars plays |
 | K3 B LEVEL | B's slices, 0–100 % |
-| K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone (every break's) |
+| K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone. BLEND 2, BLEND 4, BLEND 8: the new break comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two, then three, then all of it); another break asked meanwhile ends the blend at the loop's end, STOP brings the new one at once (every break's) |
 
 **PRESETS on SPLIT: the GRID.** Under the tabs, the loop's two bars, a box a 16th: the wave that plays there, framed grey for A and red for B (the two breaks named above in the same colours). PRESETS turns
 the GRID on: the white keys are the 16ths of one bar (lit: B), a key turns its 16th from A to B or back, K3 picks the

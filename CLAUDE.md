@@ -793,7 +793,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   half at the same place; HALF none, bit for bit; B's level in role_gains on slices >= split); split_load B ITS OWN its
   bar as decoded, m = its length. CHANGE BY SPLIT: break_ask sets `spv_a` (1 + the old, a bank break, playing, nothing
   pending), break_load then split_load(old, new) (DEMI, no level), break_poll keeps brk_next for the loop after
-  (`spv_hold` until its second bar), `spv_on` meanwhile. Gapless since 9 Dec 2026 (FLEXOR: "plus fluide ... des knobs
+  (`spv_hold` until its second bar), `spv_on` meanwhile. BLEND 2 / 4 / 8 (20 Dec 2026, FLEXOR: "un changement
+  progressif ... oui a mettre quelque part"): kfxm.spc 2..4 (`SPC_N` 5, global.c SPC_NAME; an older firmware reads
+  them BY SPLIT), app.c `spv_l` L (spv_begin, as spv_on is set), `spv_j` the loop, `spv_ps` the step last seen:
+  break_poll holds the split loop old + new for L - 1 loops, its DISPO `spv_mask` (each bar's last 16 j / L 16ths the
+  new's; split_push, B LEVEL 100 %), j moving on as the step comes round (the first beat's bits the same in every mask,
+  so a frame late is exact), then glides to the new as BY SPLIT does; another break asked meanwhile or STOP: spv_l 0
+  (the loop playing the last; stopped, the new at once). Probes spvl spvj (spheard the mask); scenario splitblend.
+  Gapless since 9 Dec 2026 (FLEXOR: "plus fluide ... des knobs
   ne s'enregistrent pas ... des problèmes avec certains rolls"): a split centred too (app.c `SP_MID`, A's bar ending at
   pcm_a's middle, B's from it), `split_head` (A, the descriptor; `spx`) / `split_tail` (B) / split_load both; glide_ok
   takes splits and CHANGE BY SPLIT's loop (the old one's second half at SP_MID), glide_begin split_head, glide_poll

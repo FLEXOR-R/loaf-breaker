@@ -18,3 +18,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
   break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
   RAISED as before.
+- HOME › SPLIT+ K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
+  then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
+  then three, then the new break alone), with no gap.

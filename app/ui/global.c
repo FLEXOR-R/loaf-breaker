@@ -940,6 +940,8 @@ static uint32_t spd_next(uint32_t v, int32_t d)
         p++;
     return SPD_ORD[(p + (d > 0 ? 1u : SPD_N - 1u)) % SPD_N];
 }
+static const char *const SPC_NAME[SPC_N] = {"CUT", "BY SPLIT", "BLEND 2", "BLEND 4", "BLEND 8"};   /* (SPLIT+ K4
+                                          * CHANGE; 20 Dec 2026 the BLENDs: over 2, 4, 8 loops) */
 static const char *const SPLIT_NAME[8] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B", "DISPO", "B PITCH", "B LEVEL",
                                           "CHANGE"};
 static int split_at(int k) { return ui.sppg ? (k < 2 ? 2 + k : 4 + k) : (k < 2 ? k : 2 + k); }
@@ -960,7 +962,7 @@ static void split_value(int i, char *t)
     else if (i == 6)
         pct_text((float)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) * 0.01f, t);
     else
-        text_cat(t, kfxm.spc ? "BY SPLIT" : "CUT");
+        text_cat(t, SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u]);
 }
 static void split_turn(int i, int32_t d)
 {
@@ -971,7 +973,8 @@ static void split_turn(int i, int32_t d)
         return;
     }
     if (i == 7)
-        kfxm.spc = d > 0;                /* (CHANGE: every break's) */
+        kfxm.spc = (uint8_t)clamp((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u) + (d > 0 ? 1 : -1), 0, SPC_N - 1);   /*
+                                          * (CHANGE: every break's; 20 Dec 2026 the BLENDs) */
     else if (a >= WK_NB) {
         app_say("SPLIT", "NOT ON THIS BREAK");
         return;

@@ -3849,9 +3849,31 @@ static uint32_t spd_of(uint32_t a) { return a < WK_NB && (kfxm.spd[a] & 15u) < S
 static uint32_t sp_mask(uint32_t a) { return spd_of(a) == SPD_GRID ? kfxm.spg[a] : SPD_MASK[spd_of(a)]; }
 static uint8_t spv_a, spv_on, spv_hold;  /* (CHANGE BY SPLIT: 1 + the old break, asked; the loop old + new playing;
                                           * the new one waiting for that loop's second bar) */
+static uint8_t spv_l, spv_j, spv_ps;     /* (20 Dec 2026, FLEXOR: "un changement progressif ... oui a mettre quelque
+                                          * part": CHANGE BLEND 2 / 4 / 8, the change over that many loops: the loops
+                                          * old + new, the new break's share growing a loop at a time (each bar's last
+                                          * 16 j / L 16ths, j the loop), then the new. spv_l L (0 BY SPLIT's halves),
+                                          * spv_j the loop playing, spv_ps the step last seen) */
+#define SPC_N 5u                         /* (CHANGE: 0 CUT, 1 BY SPLIT, 2 BLEND 2, 3 BLEND 4, 4 BLEND 8; an older
+                                          * firmware reads the blends BY SPLIT) */
+static uint32_t spv_mask(void)           /* the blend's loop j of L: the new break's 16ths of each bar */
+{
+    uint32_t k = 16u * spv_j / spv_l, b = k ? (0xFFFFu << (16u - k)) & 0xFFFFu : 0u;
+    return b | b << 16;
+}
+static void spv_begin(void)              /* (the loops old + new beginning: CHANGE as it is then) */
+{
+    spv_l = (uint8_t)(spv_on && kfxm.spc >= 2u && kfxm.spc < SPC_N ? 2u << (kfxm.spc - 2u) : 0u);
+    spv_j = 1u;
+    spv_ps = 0u;
+}
 static void split_push(void)
 {
     uint32_t a = set.brk;
+    if (spv_on && spv_l) {               /* (a blend: its share of the new, at full level) */
+        brk_split_disp(1, spv_mask(), 1.0f);
+        return;
+    }
     brk_split_disp(!spv_on && a < WK_NB && spd_of(a) ? 1 : 0, a < WK_NB ? sp_mask(a) : 0u,
                    a < WK_NB && kfxm.spl[a] && !spv_on ? (float)(kfxm.spl[a] - 1u) * 0.01f : 1.0f);
 }
