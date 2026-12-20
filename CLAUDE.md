@@ -128,7 +128,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   FACECR 170 out of the ORANGE, seven built-in breaks each: BLACK 553,804 B (~27.1 KB left), ORANGE 549,336 B (~31.5 KB).
   Every TEST goes out on both CUSTOMs too (18 Dec 2026, FLEXOR: "quand tu fais une modification en test ... tu la
   poussais en même temps ... le test, tu le sors en même temps que les customs qui serviront en fait de test pour moi"):
-  each firmware change pushed to dev, perso/custom-black and perso/custom-orange rebuilt on dev's commit at once
+  each firmware change pushed to dev, perso/custom-black and perso/custom-orange (and perso/custom-gabberkix, LOAF
+  BREAKER GK, since 20 Dec 2026: see CUSTOM GABBERKIX) rebuilt on dev's commit at once
   (both store docs read, custom_commit.py BLACK / ORANGE SPLASH SFX VINYL STUDIO, force-pushed), without waiting to be asked;
   the reply gives the two CUSTOM links (he tests on them) and the TEST's. A dev push of notes or site files alone: no
   CUSTOM rebuild.
@@ -156,7 +157,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - **CUSTOM GABBERKIX** (19 Dec 2026, FLEXOR: "prends gabberkix et crée une custom test gabberkix basée sur la custom
   black avec le moteur de kick remplacé par celui de gabberkix"): the branch perso/custom-gabberkix = a dev commit + the
   BLACK's commit (custom_commit.py BLACK SPLASH SFX VINYL STUDIO) + one commit "CUSTOM GABBERKIX" (cherry-picked again
-  onto a new base when FLEXOR asks for it rebuilt; not with every TEST): GABBERKIX 1.1.0's kick engine (Presethead,
+  onto a new base; since 20 Dec 2026 with every TEST, as the CUSTOMs: FLEXOR, "pousse sur gabberkix les mêmes tests que
+  sur les customs ... tous les tests seront pour l'instant à jour sur GK aussi": its commits, those after the BLACK's on
+  perso/custom-gabberkix, cherry-picked onto dev's + the BLACK's, force-pushed, its link given with the TEST's): GABBERKIX 1.1.0's kick engine (Presethead,
   github.com/ejtb76/gabberkix, GPL-3.0-only) as app/dsp/gk_kick.c / .h (names prefixed gk_, GKKP_ ..; gk_README.md,
   gk_LICENSE), app/lb_custom.h LB_GABBER 1, app.c gk_render_block in app_render's kick_render place (LOAF BREAKER's hits,
   GABBERKIX's limiter, then VOLUME), gk_cook_poll from kv_poll, ui/gk_ui.c the KICK menu (KSECTS 14: P 909 EQ D1 EQ2 D2
@@ -176,7 +179,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   that branch's); the card a link to the build only, no GPL code on dev, loaf or the site. Its code GPL: never on dev, loaf, the site or the
   VST (the note above on GABBERKIX's ideas still holds for them); a firmware from that branch is GPL-3.0 as a whole.
   Measured: image 570,924 B, SRAM free 3,484 B; the kick ~290 host instructions a sample playing (LOAF's default ~550),
-  but from flash. Not in it (FLEXOR to say): SOURCE / RESAMPLE (an 88 KB buffer), the black keys that sculpt LOAF's
+  but from flash; LOAF's kick voice kept out of .ram_text there (kick.c, LB_NOKICK || LB_GABBER: on dev 5ab757e SRAM
+  free 10,124 B, image 577,900 B). Not in it (FLEXOR to say): SOURCE / RESAMPLE (an 88 KB buffer), the black keys that sculpt LOAF's
   kick (DST DRV PEQ XSB HRM ...: nothing heard), LEVEL, CPU, the Studio's kick pages.
 - **MID EQ, GLUE, GABBER** (19 Dec 2026, a TEST, FLEXOR: "mélanger un petit peu les bonnes idées des deux [LOAF et
   GABBERKIX] afin d'arriver à des meilleurs résultats ... le moteur de kick ultime avec de la variation"; "oui pousse ça
