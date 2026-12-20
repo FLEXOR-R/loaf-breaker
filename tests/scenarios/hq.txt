@@ -39,3 +39,9 @@ turn K4 -1 10
 wait 300
 expect hq 0
 expect_msg OFF
+turn K4 1 10
+wait 300
+expect hq 1
+kick_part 15
+wait 1500
+shot hq_disto.png

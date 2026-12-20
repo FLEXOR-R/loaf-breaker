@@ -1433,18 +1433,20 @@ static inline float kk_tick(const kc_t *c, const kc_t *c2)
     return (p_solo == 2u ? 0.0f : a * (1.0f - x)) + (p_solo == 1u ? 0.0f : b * x);
 }
 #if LB_HQ
-BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (20 Dec 2026) HQ off: its half-bands cleared, once */
+BRK_COLD static void hq_clear(kv_t *v)   /* (20 Dec 2026) HQ's half-bands from nothing: a voice of its own (the pictures',
+                                          * not set whole), or HQ gone off */
 {
     uint32_t i;
-    if (c->hq) {
-        v->hql = 1u;
-        return;
-    }
-    if (!v->hql)
-        return;
     for (i = 0; i < 6u; i++)
         v->hq_u[0][i] = v->hq_u[1][i] = v->hq_d[0][i] = v->hq_d[1][i] = 0.0f;
     v->hql = 0u;
+}
+BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices: HQ off, its half-bands cleared, once) */
+{
+    if (c->hq)
+        v->hql = 1u;
+    else if (v->hql)
+        hq_clear(v);
 }
 #endif
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
@@ -1559,6 +1561,9 @@ BRK_COLD void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, 
     v.last = v.declick = 0.0f;
     v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
     kv_hit(&v);
+#if LB_HQ
+    hq_clear(&v);
+#endif
     v.declick = 0.0f;
     for (i = 0; i < n; i++) {
         uint32_t s;
@@ -1594,6 +1599,9 @@ BRK_COLD void kick_rgb(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t 
     v.last = v.declick = 0.0f;
     v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
     kv_hit(&v);
+#if LB_HQ
+    hq_clear(&v);
+#endif
     v.declick = 0.0f;
     for (i = 0; i < n; i++) {
         uint32_t s;
@@ -1637,6 +1645,9 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
     v.last = v.declick = 0.0f;
     v.rdc = v.clp = 0.0f;               /* (the offset followed, CLEAN SUB's lows: kv_hit leaves them) */
     kv_hit(&v);
+#if LB_HQ
+    hq_clear(&v);
+#endif
     v.declick = 0.0f;
     for (i = 0; i < n; i++) {
         uint32_t s;
@@ -1762,6 +1773,9 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     kp.v.last = kp.v.declick = 0.0f;
     kp.v.rdc = kp.v.clp = 0.0f;         /* (not the last picture's, nor perc.c's pp in the same words) */
     kv_hit(&kp.v);
+#if LB_HQ
+    hq_clear(&kp.v);
+#endif
     kp.v.declick = 0.0f;
     kp.n = n;
     kp.per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
