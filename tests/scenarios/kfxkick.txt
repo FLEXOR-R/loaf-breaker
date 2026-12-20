@@ -30,7 +30,7 @@ expect kslot 3
 expect fx_type 3
 turn SELECT -1 10
 wait 300
-turn ALGO 3 10
+turn ALGO 4 10   # (20 Dec 2026: past the MID EQ)
 wait 300
 expect page 4
 expect kpage 27

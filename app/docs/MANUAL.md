@@ -1052,8 +1052,8 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 | ATTACK | CLICK, CFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYN+, MACRO, OUT |
 | TAIL | TAIL, TAIL+, BASS, MORPH, GATE |
-| DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), D ENV, WRK (WRECK), MEQ (MID EQ), GLUE |
-| EQ | PRE L, PRE M, PRE H (before the distortion) · EQ L, EQ M, EQ H (the KICK EQ, after it) |
+| DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), ENV (DRIVE ENV), WRK (WRECK), GLUE |
+| EQ | The three EQs in the order they act: PRE L, PRE M, PRE H (before the drive) · MID (the MID EQ, between the drive and DISTO) · EQ L, EQ M, EQ H (the KICK EQ, after it all) |
 | FX1, FX2 | The kick's two effects (ALGORITHM: the effect's parts, PRESETS: the effect, as on the FX page §12) |
 | MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS, CPU, LEVEL |
 
@@ -1112,9 +1112,8 @@ The tail modes:
 | SCR (SCREAM) | AMOUNT | SUB: what stays clean under it | SCREAM: the mids it pushes | PUSH: how hard |
 | HARM | 2ND: an octave up | 3RD | 4TH | 5TH (each −100 … +100 %, harmonics added into the drive) |
 | XSUB (SUB SPLIT) | X FREQ: OFF, 40–300 Hz: the lows go round the distortion | SUB LEVEL | SUB DIRT: CLEAN, or its own saturation | SUB DECAY |
-| D ENV (DRIVE ENV) | MODE: OFF, ATTACK (a dirty hit, cleaner tail), TAIL (the other way) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
+| ENV (DRIVE ENV) | MODE: OFF, ATTACK (a dirty hit, cleaner tail), TAIL (the other way) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
 | WRK (WRECK) | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE, GABBER | AMOUNT | TONE: each type's colour | MIX |
-| MEQ (MID EQ) | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
 | GLUE | CLIP: OFF, HARD, SOFT | PUSH: 0–36 dB into the clip | OUT: −24 … +12 dB after it | |
 
 **The SUB SPLIT** keeps the low end out of the dirt: everything under X FREQ goes round the drive and the DISTOs and
@@ -1124,22 +1123,23 @@ picture is drawn in frequency: the lows in blue, what goes into the dirt in red.
 **WRECK** is a distortion of its own after the DISTOs, heard even with DRIVE and DISTO low. Its **GABBER** type drives
 a soft stage hard, adds an even buzz (TONE) and clips it: the classic gabber kick's grind.
 
-**MID EQ** shapes what the distortion bites on: four bells between the DRIVE and DISTO, so a boost there comes out
-distorted (a resonant mid at 300–400 Hz turns into the kick's bark). Its picture is drawn in frequency, K1's band in
-white. **GLUE** pushes the whole kick, its lows back in, into one clip at the end: the layers pressed into one kick,
+**GLUE** pushes the whole kick, its lows back in, into one clip at the end: the layers pressed into one kick,
 louder and denser; OUT sets its level after.
 
 ![HARMONICS](img/kick-harm.png "HARM") ![WRECK: DECIMATE](img/kick-wreck.png "WRECK") ![SUB SPLIT at 120 Hz](img/kick-xsub.png "XSUB")
 
-### EQ: before and after the distortion
+### EQ: before, inside and after the distortion
 
-**The PRE EQ** (PRE L, PRE M, PRE H, drawn in orange) shapes what goes **into** the distortion: a low band up drives
-the body harder, a narrow mid peak gives the distortion something to scream on, a cut leaves a hole the DISTO cannot
-fill. **The KICK EQ** (EQ L, EQ M, EQ H, drawn in blue) shapes what comes **out**, before FX1 and FX2.
+The three EQs, left to right in the order they act on the kick. **The PRE EQ** (PRE L, PRE M, PRE H, drawn in orange)
+shapes what goes **into** the drive: a low band up drives the body harder, a narrow mid peak gives the distortion
+something to scream on, a cut leaves a hole the DISTO cannot fill. **The MID EQ** (MID) shapes what the DISTO bites on:
+four bells after the DRIVE, before DISTO, so a boost there comes out distorted (a resonant mid at 300–400 Hz turns into
+the kick's bark); its picture is drawn in frequency, K1's band in white. **The KICK EQ** (EQ L, EQ M, EQ H, drawn in blue) shapes what comes **out**, before FX1 and FX2.
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | PRE L · PRE M · PRE H | DB: −18 … +18 (0: the band off) | FREQ: 20 Hz–12 kHz, any band anywhere | Q: narrow for a peak, wide for a tilt | RESET: five detents right within 2 s, the band back to flat |
+| MID (MID EQ) | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
 | EQ L · EQ M · EQ H | DB: −12 … +12 | FREQ (LOW 40–400 Hz, MID 200 Hz–5 kHz, HIGH 2–16 kHz) | Q | LEVEL: the KICK EQ's output |
 
 SYSTEM › SETUP K2 KICK EQ OFF leaves the KICK EQ out for every kick, to compare. The PEQ black key switches the PRE EQ

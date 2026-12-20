@@ -185,8 +185,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
 - **MID EQ, GLUE, GABBER** (19 Dec 2026, a TEST, FLEXOR: "mélanger un petit peu les bonnes idées des deux [LOAF et
   GABBERKIX] afin d'arriver à des meilleurs résultats ... le moteur de kick ultime avec de la variation"; "oui pousse ça
   dans le test"): GABBERKIX's ideas rewritten in our own code (its code GPL: never copied into dev), the first three of
-  six proposed (next, FLEXOR to say: auto PUNCH, DICE with level matching, PERF peaks). KICK › DIST's last two parts,
-  after WRECK (KSECT_N[4] 10; chips WRK MEQ GLUE: the row fits only with WRECK's chip short): MEQ (KP_MEQ, KP_PART_MEQ
+  six proposed (next, FLEXOR to say: auto PUNCH, DICE with level matching, PERF peaks). MEQ in KICK › EQ between PRE H
+  and EQ L since 20 Dec 2026 (FLEXOR: "que les 3 EQ soient dans l'ordre du premier au dernier à avoir effet": PRE EQ,
+  MID EQ, KICK EQ, a rule each side, KS_EQ_SPLIT / KS_EQ_SPLIT2; its chip MID), GLUE DIST's last after WRECK (KSECT_N
+  {.., 9, 7, ..}). The parts' row at the picture's foot (ui/kick.c ksect_row; FLEXOR: "c'est pas très lisible": DIST's
+  ten went to no margin and text_fit squeezed the letters) takes the biggest that fits with no letter squeezed (XS
+  with room, a pixel between tabs, then FONT_T: its TRY list); DRIVE ENV's chip ENV. MEQ (KP_MEQ, KP_PART_MEQ
   KP_BASE + 38), four Simper bells on `out` after the drive's clip and its DC, before DISTO (TERROR), K1 BAND (ui/kick.c
   `me_band`, RAM), K2 GAIN -24..24 dB, K3 FREQ semitones from 100 / 300 / 1000 / 3000 Hz (-36..36, 20 Hz-16 kHz), K4 Q
   (0.8 x 2^(q / 4), -8..16); its output clamped to +-4 (stacked bells with nothing after them to clip: the fuzz's bound);

@@ -414,17 +414,20 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 10u, 6u, 1u, 1u, 9u};
+static const uint8_t KSECT_N[KSECTS] = {1u, 6u, 9u, 5u, 9u, 7u, 1u, 1u, 9u};
 #define KS_EQ 5u                         /* (2 Dec 2026, FLEXOR: "un onglet EQ ... avec le pre eq et l'eq basique, en les séparant
                                           * bien": PRE L M H, then EQ L M H after a gap, KS_EQ_SPLIT their first) */
 #define KS_EQ_SPLIT 3u
+#define KS_EQ_SPLIT2 4u                  /* (20 Dec 2026, FLEXOR: "que les 3 EQ soient dans l'ordre du premier au dernier à
+                                          * avoir effet": PRE L M H (before the drive), MID EQ (after it, before DISTO),
+                                          * then the KICK EQ (after it all), a rule between each) */
 static const uint8_t KSECT[KSECTS][11] = {{32u}, {7u, 8u, 3u, 4u, 30u, 33u},   /* (0.9.87, FLEXOR: "SFX, PFX, GFX et CFX après
                                           * leur paramètre ... afin de libérer de la place dans DIST": each layer's
                                           * effect right after it, CLICK CFX PUNCH PFX here, SUB SFX GRIT GFX in BODY) */   /* (ATTACK: PRESET first, 0.253; TOK last, 0.9.45:
                                           * the parts before where they were) */
                                          {0u, 1u, 2u, 5u, 6u, 18u, 19u, 9u, 10u}, {28u, 29u, 20u, 26u, 34u},   /* (TAIL: its GATE
                                           * last, 0.9.45) */
-                                        {15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u, 49u, 50u}, {35u, 36u, 38u, 40u, 41u, 42u},
+                                        {15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u, 50u}, {35u, 36u, 38u, 49u, 40u, 41u, 42u},
                                         {13u}, {14u},   /* (2 Dec 2026, FLEXOR: DIST DISTO D+ SCREAM, HARMONICS, XSUB,
                                           * DRIVE ENV, WRECK (MB DRIVE out on 9 Dec 2026, FLEXOR); EQ: PRE L M H, then the KICK EQ's EQ L M H, a gap
                                           * between; EQ B and EQ S out of MORE) */   /* (DIRT: PRE EQ,
@@ -2738,7 +2741,8 @@ static void kick_chip(uint32_t p, char *t)   /* (LOAF BREAKER: a part's name at 
                                      KP_PART_PS + 5u, KP_PART_WV, KP_PART_MEQ};
         static const char *const S[23] = {"SYN+", "D+", "EQ B", "EQ S", "TAIL+", "FX1", "FX2", "GATE", "PRE L", "PRE M",
                                           "XSUB", "DIST", "SCR", "PRE H", "WRK", "EQ L", "EQ M", "EQ H",
-                                          "MB DRV", "HARM", "D ENV", "WT", "MEQ"};   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
+                                          "MB DRV", "HARM", "ENV", "WT", "MID"};   /* (20 Dec 2026: ENV, D ENV until then, so DIST's fit
+                                          * with room; MID the MID EQ, between PRE and EQ in EQ) */   /* (0.9.82, FLEXOR: DIST's ten, DISTO DIST, SCREAM
                                           * SCR) */   /* (FX's: 0.9.2;
                                           * TAIL GATE's, 0.9.45) */
         uint32_t j;
@@ -2762,7 +2766,7 @@ static void kick_chip(uint32_t p, char *t)   /* (LOAF BREAKER: a part's name at 
  * they fit, else smaller. The section: the open part's */
 static void ksect_row(int32_t y)
 {
-    uint32_t open = kick_part(), s = ui.ksect % KSECTS, n, j, w = 0u, extra, gap;
+    uint32_t open = kick_part(), s = ui.ksect % KSECTS, n, j, w = 0u, extra, gap, pad = 8u, sp = 2u;
     const felucca_font_t *f = &FONT_T;
     int32_t cx = 4;
     char c[16];
@@ -2772,23 +2776,25 @@ static void ksect_row(int32_t y)
             break;
         }
     n = KSECT_N[s];
-    gap = s == KS_EQ ? KS_EQ_SPLIT : 99u;   /* (2 Dec 2026: EQ's PRE EQ and KICK EQ apart, a rule between) */
-    for (j = 0; j < n; j++) {
-        c[0] = 0;
-        kick_chip(KSECT[s][j], c);
-        w += (uint32_t)text_w(&FONT_T, c) + 8u;
-    }
-    w += 2u * (n - 1u) + (gap < n ? 6u : 0u);
-    uint32_t pad = 8u;
-    if (w > KV_W) {                  /* (too wide: the small letters; 0.9.29, MORE's nine: narrower margins too) */
-        f = &FONT_XS;
-        for (pad = 6u;; pad -= 2u) {     /* (0.9.82: DIST's ten, down to no margin) */
-            for (w = 2u * (n - 1u) + (gap < n ? 6u : 0u), j = 0; j < n; j++) {
+    gap = s == KS_EQ ? 2u : 0u;          /* (2 Dec 2026: EQ's PRE EQ and KICK EQ apart, a rule between; 20 Dec 2026: the
+                                          * MID EQ between them, a rule each side) */
+    {                                    /* (20 Dec 2026, FLEXOR: "c'est pas très lisible": DIST's ten went down to no
+                                          * margin, text_fit then squeezed the letters together. Now the biggest that fits
+                                          * with no letter squeezed: the small letters (XS) with room, a pixel between the
+                                          * tabs, the tabs' letters (T); only past all that the margins taken in) */
+        static const uint8_t TRY[5][3] = {{1u, 8u, 2u}, {1u, 4u, 2u}, {1u, 4u, 1u}, {1u, 3u, 1u}, {0u, 4u, 2u}};
+        uint32_t t;
+        for (t = 0; t < 7u; t++) {
+            uint32_t big = t < 5u ? TRY[t][0] : 0u;
+            pad = t < 5u ? TRY[t][1] : t == 5u ? 3u : 0u;
+            sp = t < 5u ? TRY[t][2] : 1u;
+            f = big ? &FONT_XS : &FONT_T;
+            for (w = sp * (n - 1u) + 6u * gap, j = 0; j < n; j++) {
                 c[0] = 0;
                 kick_chip(KSECT[s][j], c);
-                w += (uint32_t)text_w(&FONT_XS, c) + pad;
+                w += (uint32_t)text_w(f, c) + pad;
             }
-            if (w <= KV_W || !pad)
+            if (w <= KV_W)
                 break;
         }
     }
@@ -2796,7 +2802,8 @@ static void ksect_row(int32_t y)
     for (j = 0; j < n; j++) {
         uint32_t p = KSECT[s][j];
         int32_t tw, sw;
-        if (j == gap) {                  /* (the PRE EQ's tabs, then the KICK EQ's: a rule in the gap) */
+        if (gap && (j == KS_EQ_SPLIT || j == KS_EQ_SPLIT2)) {   /* (the PRE EQ's tabs, the MID EQ, then the KICK
+                                          * EQ's: a rule in each gap) */
             cv_rect(cx + 2, y - 1, 2, 17, C_WHITE);
             cx += 6;
         }
@@ -2807,7 +2814,7 @@ static void ksect_row(int32_t y)
         cv_rect(cx, y, sw, 15, p == open ? C_HI : C_BLOCK);
         text_fit(f, cx, y, sw, 15, c, p == open ? C_BLACK : kp_hidden(p) ? C_DIM : C_GRAY, 0);   /* (15 Dec
                                           * 2026: centred on their own letters) */
-        cx += sw + 2;
+        cx += sw + (int32_t)sp;
     }
 }
 /* LOAF BREAKER (0.9.82, FLEXOR: "des visuels plus marqués ... quelque chose de visible sur le XSUB (l'endroit où ça
