@@ -1585,11 +1585,13 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         return;
     }
 #if LB_CUSTOM && !LB_BIG
-    if (k == EN_SELECT && home_here()) {   /* (19 Dec 2026, FLEXOR, the CUSTOMs: "pour changer le BPM, ce soit SEL +
-                                      * Select ... la molette select va être libérée dans Home et va servir ... à
-                                      * naviguer dans les différents onglets comme sur les autres"): SELECT on every
+    if (k == EN_SELECT && home_here() && !rec_mod()) {   /* (19 Dec 2026, FLEXOR, the CUSTOMs: "pour changer le BPM,
+                                      * ce soit SEL + Select ... la molette select va être libérée dans Home et va servir
+                                      * ... à naviguer dans les différents onglets comme sur les autres"): SELECT on every
                                       * HOME tab (BRK SEQ too: its bar by ALGORITHM) HOME's tabs, as HOME held + SELECT;
-                                      * the tempo SEL + SELECT, above */
+                                      * the tempo SEL + SELECT, above; REC + SELECT BREAK TIME, below, as on every page
+                                      * (21 Dec 2026, FLEXOR: "sur home dans les custom rec et select me font me déplacer
+                                      * dans les onglets mais il faut que ça fasse break time") */
         if (home_paged())
             pb_turn(d);
         else

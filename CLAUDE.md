@@ -420,7 +420,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   naviguer dans les différents onglets ... aller dans Perform et dans Kicks à droite et à gauche"; "mets Replace et R
   KILL ... R kill sera affecté par le kill ... à part sur le play qui est sur la 16e touche blanche"): LB_CUSTOM only
   (every edition), SELECT on every HOME tab HOME's tabs as HOME held + SELECT (main.c, before LFO + K; BRK SEQ's bar
-  then by ALGORITHM), the tempo SEL + SELECT; K2's R KILL after REPLACE (app.c `kk_rkil`, `KK_ORD6`, code 5: kk_mode
+  then by ALGORITHM), the tempo SEL + SELECT, REC + SELECT BREAK TIME there as on every page (21 Dec 2026, FLEXOR: "il
+  faut que ça fasse break time": it moved the tabs, the CUSTOM's SELECT read before REC's; now `!rec_mod()` there;
+  custom.txt checks it); K2's R KILL after REPLACE (app.c `kk_rkil`, `KK_ORD6`, code 5: kk_mode
   and the public firmware read it as REPLACE), kick_rmode 3: the held or latched key's rhythm as REPLACE's but no kkm
   bit, so KIL quiets it (its 1/8T too), and it plays as KIL is let go; key 16 and its REPEAT through KIL as ever.
   Scenario custom.txt (custom_rkill.png). The public build byte for byte the same.

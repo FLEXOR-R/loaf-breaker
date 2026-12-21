@@ -120,3 +120,37 @@ expect khits 15
 key b10 up
 tap PLAY
 wait 300
+# (21 Dec 2026, FLEXOR: "sur home dans les custom rec et select me font me déplacer dans les onglets mais il faut que ça
+# fasse break time"): REC + SELECT (REC MODE BLACK KEYS) BREAK TIME on HOME's tabs too, the tab kept; SELECT alone the tabs
+tap ARP
+wait 300
+turn SELECT 2 10
+wait 300
+expect opage 2
+turn K4 1 60
+wait 200
+expect recmode 1
+tap HOME
+wait 300
+expect hpos 1
+expect bhalf 0
+press REC
+wait 400
+turn SELECT 2 10
+wait 100
+release REC
+wait 300
+expect bhalf 3
+expect hpos 1
+expect reclock 0
+turn SELECT 1 10
+wait 200
+expect hpos 2
+press REC
+wait 400
+turn SELECT -2 10
+wait 100
+release REC
+wait 300
+expect bhalf 1
+expect hpos 2
