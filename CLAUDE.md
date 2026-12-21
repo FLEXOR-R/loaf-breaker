@@ -225,6 +225,26 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   their weight twice + KICK_CO_HQ 110 (host: DISTO alone +214 instructions a sample, SCREAM alone +188, both +290). Probe
   hq; scenario hq (the CUSTOM's CI, not GK's). CUSTOM BLACK image 558,900 -> 560,444 B, SRAM free 21,352 -> 19,016 B (RAM
   code +2,148 B). Not in the public firmware, the VST nor VST-X (FLEXOR to say).
+- **The second core in the CUSTOMs** (21 Dec 2026, FLEXOR's OUI on the ideas page: "Le 2e cœur au travail dans tes
+  CUSTOMs"): no drums for it there, so app/lb_custom.h `LB_CPU2K` (LB_CUT_DRUMS: BLACK, ORANGE, GK; never the public
+  build) gives it the FX chain's first pass while the first core makes the kick (app.c `chain_job` through cpu2_go, CPU2_ON
+  then; `cj` its buffers). dsp brk_fx.c `brk_fx_pre` (the block's settings, the DJ filter, the throws, the slots:
+  fx_samples' stage 1, its share kept in its own buffers, the dry in mono, the throws in echo and verb, the chain in l and
+  r: none read after the chain) and `brk_fx_post` (stage 2: the wet mix, the drums (the kick) around the chain, the delay
+  after it, the tail, the limiter), `pre_q` the settings between; shed_k published by brk_fx_post (`shed_kn`: the kick's FX
+  read the last block's, as before). Moved before the hand-over in the CUSTOMs: the drums' buffer silent (perc_job), the
+  DUCK (app/render_duck.inc, included there, after the kick elsewhere), the filters' kinds, the GAP's break share (`gap_run`,
+  its gain worked out twice, the same), the limiter's place. Not split (all of it after the kick, as ever) with the drums
+  through the chain (set.drums_chain) or the FILTER pad's THRU (q.fmode). Bit for bit: nothing shared (a kick FX slot is
+  never the reverb nor the delay: slot_block; their flags rv_taken / dl_taken the chain's), the 250 scenarios' wavs and logs
+  the same on BLACK and GK, the job before the kick (the host's stand-in) and after it (FM1B_CPU2=0); SETUP's PRESETS CORE
+  line says 2 CORES. Every fx_q_t sets `stage` (brk_fx_kick's left it once: the kick's FX through a pass at random, a
+  crash; valgrind on 16 scenarios clean since). Gain (host instructions, the first core's): a heavy kick with CRUNCH,
+  REVERB, FLANGER, MB COMP in the chain -24 %, the chain empty -2.6 % (its end, the limiter, stays on the first core); the
+  job 1,480 B of stack at most (cpu2_stack 4096). BLACK image 560,476 -> 562,124 B (fm1-base's second core ~1 KB of it),
+  SRAM free 19,016 -> 18,664 B; GK 579,112 -> 581,344 B (220 B left), SRAM free 10,108 -> 9,708 B. The public build byte
+  for byte the same. Probe cjpre (the blocks handed over); custom.txt expects cores 2 and cjpre > 0. SYSTEM › SETUP
+  PRESETS 2ND CORE turns it off (set2.cpu1), as in the public firmware.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible

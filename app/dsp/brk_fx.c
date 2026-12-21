@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* CHOPPAH's effects (brk_fx.h). */
 #define BRK_ENGINE 1                     /* (slot_run runs from RAM on the FM-1: what it uses inlined, brk_math.h) */
+#include "../lb_custom.h"   /* (LB_CPU2K: the CUSTOMs' chain in two passes, brk_fx_pre / brk_fx_post) */
 #include "brk_fx.h"
 #include "brk.h"
 #include "brk_math.h"
@@ -100,6 +101,10 @@ static volatile uint32_t shed_hit;       /* the platform: a render ran over 90 %
 static uint32_t shed_lv, shed_n;         /* slots shed now (from the chain's end), blocks till one comes back */
 static uint32_t shed_age = 32u;          /* blocks since a lone overload (32: none lately) */
 static uint32_t shed_k;                  /* of those, the kick's slots to bypass (the chain's went first) */
+#if LB_CPU2K
+static uint32_t shed_kn;                 /* (the CUSTOMs: this block's, made by brk_fx_pre while the other core reads the last
+                                          * one's for the kick's FX; brk_fx_post puts it in shed_k) */
+#endif
 void brk_fx_overload(void) { shed_hit = 1u; }
 uint32_t brk_fx_shed(void) { return shed_lv; }
 uint32_t brk_fx_shed_kick(void) { return shed_k; }
@@ -1277,7 +1282,16 @@ BRK_COLD void brk_fx_mb_meter(uint32_t slot, float *gr, float *lvl)
  * the REVERB, the delay after the chain only without the DELAY, the KICK FX neither; a meter's peak is the most of
  * the same samples. So the same sums, bit for bit; the slot's switch, its checks and its settings once a slot, not
  * once a sample) */
-typedef struct { svf_c djc; dl_c_t dub_c; float wet, g1; int dj_hp, dub_on, soft; uint32_t k0, k1, kick, fmode, late, tail; } fx_q_t;
+typedef struct { svf_c djc; dl_c_t dub_c; float wet, g1; int dj_hp, dub_on, soft; uint32_t k0, k1, kick, fmode, late, tail;
+#if LB_CPU2K
+                 uint32_t stage;          /* (the CUSTOMs, 21 Dec 2026) 0 the whole block; 1 brk_fx_pre's share: the
+                                          * inputs, the slots, each sample kept in the buffers it was read from (the
+                                          * chain's two sides in l and r, the dry in in, the throws in echo and verb),
+                                          * nothing of the drums read; 2 brk_fx_post's: from them, the wet mix, the drums
+                                          * around the chain, the delay after it, the tail, the limiter. The same sums
+                                          * in the same order as 0, so the same samples bit for bit */
+#endif
+} fx_q_t;
 #if LB_BIG
 static float *volatile brk_tap;          /* (3 Dec 2026) the VST's BREAK output, the break after HOME's DJ filter, or 0 */
 void brk_fx_tap(float *b) { brk_tap = b; }
@@ -1292,6 +1306,20 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
     uint32_t i0, i, j, k, m, mono;
     for (i0 = 0; i0 < n; i0 += m) {
         m = n - i0 < FX_CH ? n - i0 : FX_CH;
+#if LB_CPU2K
+        if (q->stage == 2u) {            /* (brk_fx_post: the chain's share made by brk_fx_pre, the drums with it) */
+            for (j = 0; j < m; j++) {
+                i = i0 + j;
+                b[j].l = l[i];
+                b[j].r = r[i];
+                b[j].x = in[i];
+                b[j].d = post ? post[i] : 0.0f;
+                b[j].t = echo[i];
+                b[j].v = verb[i];
+            }
+            goto end;
+        }
+#endif
         for (j = 0; j < m; j++) {        /* the inputs */
             float x, lp, ec, vb, dv;
             int djon;
@@ -1366,6 +1394,21 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                     }
                 mono &= ~(FX_STEREO >> t) & 1u;   /* (from a stereo effect on, both sides) */
             }
+#if LB_CPU2K
+        if (q->stage == 1u) {            /* (brk_fx_pre: kept for brk_fx_post where it was read, brk_fx_pre's own
+                                          * buffers, read above and never again) */
+            for (j = 0; j < m; j++) {
+                i = i0 + j;
+                l[i] = b[j].l;
+                r[i] = b[j].r;
+                ((float *)in)[i] = b[j].x;
+                ((float *)echo)[i] = b[j].t;
+                ((float *)verb)[i] = b[j].v;
+            }
+            continue;
+        }
+    end:
+#endif
         for (j = 0; j < m; j++) {        /* the chain's end */
             float xl = b[j].l, xr = b[j].r, x = b[j].x, dv = b[j].d, thr = b[j].t;
             i = i0 + j;
@@ -1414,8 +1457,14 @@ static void (*volatile fx_samples_p)(const fx_q_t *, const float *, const float 
                                      const float *, float *, float *, uint32_t) = fx_samples;
 
 
+#if LB_CPU2K
+static fx_q_t pre_q;                     /* (brk_fx_pre's block settings, for brk_fx_post: stage 2, or 0 for all of it) */
+static void fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
+                       float *l, float *r, uint32_t n, uint32_t pads, uint32_t stage)
+#else
 void brk_fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
                     float *l, float *r, uint32_t n, uint32_t pads)
+#endif
 {
     uint32_t k, i;
     svf_c djc;
@@ -1476,9 +1525,13 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
             sc[k].on = 0u;
             i--;
         }
+#if LB_CPU2K
+    shed_kn = i;                         /* (the CUSTOMs: in shed_k once the kick's FX are made, brk_fx_post) */
+#else
     shed_k = i;                          /* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick ... le
                                           * cœur de ce que j'utilise": the kick's own slots only once the chain has
                                           * none left on to give) */
+#endif
     {
         fx_q_t q;
         q.djc = djc;
@@ -1502,9 +1555,48 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
             float home = brk_clampf(fx.dj, -1.0f, 1.0f);
             q.fmode = throw || dj_s - home > 0.01f || dj_s - home < -0.01f ? p_fthru : 0u;
         }
+#if LB_CPU2K
+        q.stage = 0u;
+        if (stage) {                     /* brk_fx_pre: the settings kept; the samples' first share made now if the
+                                          * FILTER pad's THRU leaves the drums alone (they are the other core's still),
+                                          * else all of them in brk_fx_post */
+            pre_q = q;
+            if (q.fmode || !echo || !verb)
+                return;
+            pre_q.stage = 2u;
+            q.stage = 1u;
+        }
+#endif
         fx_samples_p(&q, in, thru, echo, verb, post, l, r, n);
     }
+#if LB_CPU2K
+    if (!stage)
+        shed_k = shed_kn;
+#endif
 }
+#if LB_CPU2K
+void brk_fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
+                    float *l, float *r, uint32_t n, uint32_t pads)
+{
+    fx_process(in, thru, echo, verb, post, l, r, n, pads, 0u);
+}
+/* (21 Dec 2026, FLEXOR, the CUSTOMs: "Le 2e cœur au travail dans tes CUSTOMs") the chain in two passes, brk_fx_process
+ * cut where the drums join it: brk_fx_pre (the second core, while the first makes the kick) the block's settings, the
+ * DJ filter, the throws, the slots; brk_fx_post (the first, the kick made) the wet mix, the drums around the chain, the
+ * delay after it, the tail, the limiter. The kick's FX meanwhile read the last block's shed_k, as they did before the
+ * chain ran. Bit for bit brk_fx_process: each sample's sums the same, in the same order; nothing brk_fx_pre touches is
+ * the kick's (its slots, sc[] and st[] from BRK_FX_SLOTS on, have neither the reverb nor the delay) */
+void brk_fx_pre(float *in, float *echo, float *verb, float *l, float *r, uint32_t n, uint32_t pads)
+{
+    fx_process(in, 0, echo, verb, 0, l, r, n, pads, 1u);
+}
+void brk_fx_post(const float *in, const float *echo, const float *verb, const float *post, float *l, float *r,
+                 uint32_t n)
+{
+    fx_samples_p(&pre_q, in, 0, echo, verb, post, l, r, n);
+    shed_k = shed_kn;
+}
+#endif
 
 /* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
  * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
@@ -1541,6 +1633,9 @@ void brk_fx_kick(float *x, uint32_t n)
         q.wet = 1.0f;
         q.dj_hp = q.dub_on = q.soft = 0;
         q.g1 = 0.0f;
+#if LB_CPU2K
+        q.stage = 0u;                    /* (the whole block: the kick's alone) */
+#endif
         fx_samples_p(&q, x, 0, 0, 0, 0, x, x, n);
     }
 }

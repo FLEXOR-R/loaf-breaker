@@ -11,6 +11,9 @@ peakreset
 wait 1500
 expect playing 1
 expect peak_db_min -30
+# (21 Dec 2026, LB_CPU2K) the second core at work: two cores, the FX chain's first pass handed over to it
+expect cores 2
+expect cjpre >0
 shot custom_home.png
 tap EDIT
 wait 400

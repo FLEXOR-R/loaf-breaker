@@ -2054,7 +2054,8 @@ static void kick_apply(void)
  * second core (fm1.toml cpu2, cpu2_fallback; fm1-base's plat_cpu2_*, Melodee's and X0X's start), made while this core
  * makes the kick; handed back, or done here when it is off, gave up or dropped the job. Off: SYSTEM › SETUP PRESETS
  * 2ND CORE (set2.cpu1), at the next power-on */
-#if defined(FM1B_CPU2) && FM1B_CPU2 && !LB_CUT_DRUMS   /* (the CUSTOM: no drums for the second core) */
+#if defined(FM1B_CPU2) && FM1B_CPU2 && (!LB_CUT_DRUMS || LB_CPU2K)   /* (the CUSTOMs: no drums for the second core, the
+                                          * FX chain's first pass instead, LB_CPU2K) */
 #define CPU2_ON 1
 #else
 #define CPU2_ON 0
@@ -2079,10 +2080,51 @@ static void perc_job(uint32_t a)
     perc_render(pj.out, pj.n, pj.at, pj.who, pj.nat);
 #endif
 }
-static int cpu2_go(void)                 /* 1: the second core has the drums */
+#if LB_CPU2K
+/* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail dans tes CUSTOMs") the CUSTOMs have no drums for the
+ * second core: it makes the FX chain's first pass on the break (brk_fx_pre) while this one makes the kick, its last
+ * pass after (brk_fx_post, the kick joining); handed back, or made here when it is off, gave up or dropped the job */
+static struct {
+    float *in, *echo, *verb, *l, *r;     /* (brk_fx_pre's share kept in them for brk_fx_post) */
+    uint32_t n, pads;
+} cj;
+static uint32_t cj_pre;                  /* (the blocks it was handed over in: the probe cjpre) */
+static void chain_job(uint32_t a)
+{
+    (void)a;
+    brk_fx_pre(cj.in, cj.echo, cj.verb, cj.l, cj.r, cj.n, cj.pads);
+}
+#define CPU2_JOB chain_job
+static float gap_gk = 1.0f;              /* (the GAP's gain, smoothed: app_render's GAP block's gk) */
+/* the CUSTOMs' GAP, app_render's GAP block in two: its gain over the block worked out as there (the same sums), on the
+ * break and its throws (a, b, c) before the kick, then on the kick and the drums (a, b; c 0) once it is made, kept
+ * (keep) after that one; a 0: the gain alone */
+static void gap_run(uint32_t m, uint32_t on, uint32_t ngev, const uint16_t *at, const uint8_t *v, float *a, float *b,
+                    float *c, int keep)
+{
+    float gk = gap_gk;
+    uint32_t i, j = 0u;
+    for (i = 0; i < m; i++) {
+        while (j < ngev && at[j] <= i)
+            on = v[j++];
+        gk += ((on ? 0.0f : 1.0f) - gk) * 0.02f;
+        if (a) {
+            a[i] *= gk;
+            b[i] *= gk;
+            if (c)
+                c[i] *= gk;
+        }
+    }
+    if (keep)
+        gap_gk = gk;
+}
+#else
+#define CPU2_JOB perc_job
+#endif
+static int cpu2_go(void)                 /* 1: the second core has the drums (the CUSTOMs: the chain's first pass) */
 {
 #if CPU2_ON
-    return plat_cpu2_on() && plat_cpu2_run(perc_job, 0u) == 1;
+    return plat_cpu2_on() && plat_cpu2_run(CPU2_JOB, 0u) == 1;
 #else
     return 0;
 #endif
@@ -5009,6 +5051,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #endif
         uint16_t gev_at[4];              /* (the GAP: where it begins or ends in this block) */
         uint8_t gev_v[4], gap_was = gap_now;
+#if LB_CPU2K
+        int cj_split = 0, gap_cut = 0;   /* (the CUSTOMs: the chain in two passes, its first on the second core; the
+                                          * GAP's two parts) */
+#endif
         brk_sends(echo, verb);           /* the slices' throws into the delay and the reverb */
         {                                /* (5 Dec 2026, FLEXOR: "on kick ... seuls les snares qui se joueront sur des kicks
                                           * qui sont placés dans les steps du séquenceur seront plus forts"): BREAK MIX's
@@ -5517,7 +5563,35 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.who = who;
             pj.n = m;
             pj.nat = np;
+#if LB_CPU2K                             /* (21 Dec 2026, the CUSTOMs: the drums' buffer silent, the DUCK, the filters'
+                                          * kinds, the GAP's break share and the limiter's place now, before the kick: the
+                                          * chain's first pass goes to the second core while this one makes the kick,
+                                          * the drums (the kick) around the chain; through it, all of it after the kick as
+                                          * ever) */
+            pj_on = 0u;
+            perc_job(0u);
+#include "render_duck.inc"
+            brk_fx_drum_type(dft_kind());
+            brk_fx_brk_type(set2.bft < BRK_DFTS ? set2.bft : BRK_DFT_CLASSIC);
+            brk_fx_reso(set2.freso);
+            gap_cut = (gap_was || ngev) && b_gapm;
+            if (gap_cut && b_gapm != 1u) /* (DRUMS, ECHOES: the break and its throws) */
+                gap_run(m, gap_was, ngev, gev_at, gev_v, mono, echo, verb, 0);
+            brk_fx_late_limit((uint32_t)kick_dry);
+            if ((cj_split = !set.drums_chain) != 0) {
+                cj.in = mono;
+                cj.echo = echo;
+                cj.verb = verb;
+                cj.l = l;
+                cj.r = r;
+                cj.n = m;
+                cj.pads = st.pads;
+                pj_on = (uint8_t)cpu2_go();
+                cj_pre += pj_on;
+            }
+#else
             pj_on = cpu2_go();
+#endif
             {                            /* (10 Dec 2026: KICK › MORE › CPU, the kick's time measured, a block at a time) */
                 uint32_t t0 = plat_ticks24(), dt;
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: the kick's lane kept, its hits (ka) what DUCK, BREAK MIX's
@@ -5636,82 +5710,21 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             brk_fx_kick_eq(kick, m);    /* LOAF BREAKER: HOME's KICK EQ */
             brk_fx_kick(kick, m);        /* and its KICK FX */
+#if LB_CPU2K
+            if (cj_split && (!pj_on || !cpu2_done()))   /* (the chain's first pass back, or made here) */
+                chain_job(0u);
+#else
             if (!pj_on || !cpu2_done())  /* (its job back, or none handed over or dropped: the drums here) */
                 perc_job(0u);
+#endif
             SOAK_CHK(SK_KFX, kick, m);
             SOAK_CHK(SK_PERC, perc, m);
-            if (set.duck) {              /* LOAF BREAKER (crossbreed): DUCK: the break (and its throws; DRUMS: the
-                                          * other drums too) pushed down at each kick, in its attack, back up over its
-                                          * release (KNOB) */
-                static float dt, de;
-                float depth = (float)(set.duck > 100u ? 100u : set.duck) * 0.01f;
-                float da = 1.0f / (1.0f + att_ms(set.duck_att) * 44.1f), dr = 1.0f - 1.0f / (rel_ms(set.duck_rel) * 44.1f);
-                float t = dt, e = de;    /* (18 Dec 2026: held through the block, not read and written a sample: the
-                                          * buffers' stores could have been them; the same values) */
-                int dp = set.duck_what == 1u || set.duck_what == 2u, db = set.duck_what != 2u;   /* (0.9.64: PERC,
-                                          * the drums alone) */
-                uint32_t j = 0u, dl = dsp_blk;
-                if (dl >= DSP_LOW && db) {   /* (20 Dec 2026, FLEXOR: "DUCK sur les basses seulement ... paramètrable"):
-                                          * LOW n: the break split at n Hz (a 12 dB Butterworth state-variable filter,
-                                          * the highs what's left), its lows pushed down, its highs (snares, hats)
-                                          * whole; the throws and the drums as ever */
-                    float lg = DSP_LG[dl - DSP_LOW], a1 = 1.0f / (1.0f + lg * (lg + 1.41421356f)), a2 = lg * a1,
-                          a3 = lg * a2, s1 = lw1, s2 = lw2;
-                    if (!lw_on)          /* (from rest: the filter's state from nothing) */
-                        s1 = s2 = 0.0f;
-                    for (i = 0; i < m; i++) {
-                        float g, v1, v2, v3;
-                        while (j < nk && ka[j] <= i) {
-                            t = 1.0f;
-                            j++;
-                        }
-                        e += (t - e) * da;
-                        t *= dr;
-                        g = 1.0f - depth * e;
-                        v3 = mono[i] - s2;
-                        v1 = a1 * s1 + a2 * v3;
-                        v2 = s2 + a2 * s1 + a3 * v3;
-                        s1 = 2.0f * v1 - s1;
-                        s2 = 2.0f * v2 - s2;
-                        mono[i] -= (1.0f - g) * (v2 + 0.41421356f * v1);   /* (the lows, LP + (sqrt 2 - 1) BP:
-                                          * what's left at the knee as loud as before, never 1.8 dB over; the break as
-                                          * it is while nothing ducks) */
-                        echo[i] *= g;
-                        verb[i] *= g;
-                        if (dp)
-                            perc[i] *= g;
-                    }
-                    lw1 = s1;
-                    lw2 = s2;
-                    lw_on = 1u;
-                } else {
-                    lw_on = 0u;
-                    for (i = 0; i < m; i++) {
-                        float g;
-                        while (j < nk && ka[j] <= i) {
-                            t = 1.0f;
-                            j++;
-                        }
-                        e += (t - e) * da;
-                        t *= dr;
-                        g = 1.0f - depth * e;
-                        if (db) {
-                            mono[i] = mono[i] * g + depth * e * duck_pt[i];   /* (5 Dec 2026, FLEXOR: a role BREAK MIX
-                                          * raises spared: +6 dB half the DUCK, +12 dB none; 0 bit for bit) */
-                            echo[i] *= g;
-                            verb[i] *= g;
-                        }
-                        if (dp)
-                            perc[i] *= g;
-                    }
-                }
-                dt = t;
-                de = e;
-            } else
-                lw_on = 0u;              /* (20 Dec 2026: the LOW split begins again from nothing) */
+#if !LB_CPU2K                            /* (the CUSTOMs: before the kick, above) */
+#include "render_duck.inc"
             brk_fx_drum_type(dft_kind());   /* (0.9.67: its kind) */
             brk_fx_brk_type(set2.bft < BRK_DFTS ? set2.bft : BRK_DFT_CLASSIC);   /* (0.9.97: MIX › FILTERS) */
             brk_fx_reso(set2.freso);
+#endif
             brk_fx_drums_dj(kick, perc, m, (float)set.kick_dj * 0.01f);   /* HOME's DRUM FLT (LOAF BREAKER: every drum,
                                           * not the break) */
             build_p = b_on ? (build_len ? (float)b_steps / (float)build_len : 1.0f) : -1.0f;
@@ -5734,6 +5747,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 for (i = 0; i < m; i++)
                     kick[i] += perc[i];
         }
+#if LB_CPU2K
+        if (gap_cut)                     /* (the CUSTOMs: the kick and the drums; the break's share before the kick) */
+            gap_run(m, gap_was, ngev, gev_at, gev_v, b_gapm != 2u ? kick : 0, perc, 0, 1);
+#else
         if ((gap_was || ngev) && b_gapm) {   /* (0.9.26: a GAP that keeps something: the others quiet here, before
                                           * the chain, in ~1 ms, as the whole mix below otherwise) */
             static float gk = 1.0f;
@@ -5757,15 +5774,25 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
             }
         }
+#endif
         /* the break through the DJ filter, the drums joining it into the chain (or around it) */
         {
             const float *drums = kick_dry ? perc : kick;   /* (the kick apart: the snare and the hat alone here) */
 #if LB_BIG
             brk_fx_tap(lb_at + m <= APP_BLOCK ? &lb_stem[2][lb_at] : 0);   /* (the VST's BREAK output, after HOME's filter) */
 #endif
+#if LB_CPU2K
+            if (cj_split)                /* (the CUSTOMs: the chain's last pass, the drums around it) */
+                brk_fx_post(mono, echo, verb, drums, l, r, m);
+            else {
+                brk_fx_late_limit((uint32_t)kick_dry);
+                brk_fx_process(mono, drums, echo, verb, 0, l, r, m, st.pads);
+            }
+#else
             brk_fx_late_limit((uint32_t)kick_dry);   /* (0.9.31: then the limiter after the kick joins, brk_fx_add_dry) */
             brk_fx_process(mono, set.drums_chain ? drums : 0, echo, verb, set.drums_chain ? 0 : drums, l, r, m,
                            st.pads);
+#endif
             SOAK_CHK(SK_CHAIN, l, m);
             SOAK_CHK(SK_CHAIN, r, m);
 #if LB_BIG

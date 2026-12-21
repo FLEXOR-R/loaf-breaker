@@ -46,3 +46,8 @@
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
                                           * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#define LB_CPU2K LB_CUT_DRUMS                     /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail dans tes
+                                          * CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes the FX
+                                          * chain's first pass on the break while the first core makes the kick (app.c
+                                          * chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same samples
+                                          * bit for bit */
