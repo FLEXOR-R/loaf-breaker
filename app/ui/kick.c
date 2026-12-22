@@ -3718,22 +3718,55 @@ static const char *const KL_SOLO[3] = {"BOTH", "ATTACK", "TAIL"};
 static kick_t mut_from;
 static uint8_t mut_n;
 static uint32_t mut_rng = 0x2545F491u;
+#if LB_KM2
+static uint8_t ab_k[MK_OWN], ab_hi, ab_mk[4];   /* (22 Dec 2026: the whole kick, make2.c's stores; its switches; what MAKE says
+                                          * of it) */
+static void ab_go(int swap)              /* (the kick playing into ab_*, or the two exchanged) */
+{
+    mk_t *m = mk_here();
+    uint8_t *p = ab_k, *q, x, was[4] = {0u, 0u, 0u, 0u};
+    uint32_t s, j;
+    for (s = 0; s < MS_N; s++)
+        for (q = mk_live(s), j = 0; j < MK_ST[s].n; j++, p++, q++) {
+            x = *p;
+            *p = *q;
+            if (swap)
+                *q = x;
+        }
+    x = ab_hi;
+    ab_hi = set.selk_hi & 0x70u;
+    if (m) {
+        was[0] = m->half[0];
+        was[1] = m->half[1];
+        memcpy(&was[2], &m->dice, 2u);
+    }
+    if (swap) {
+        set.selk_hi = (uint8_t)((set.selk_hi & 0x8Fu) | x);
+        if (m) {
+            m->half[0] = ab_mk[0];
+            m->half[1] = ab_mk[1];
+            memcpy(&m->dice, &ab_mk[2], 2u);
+        }
+        k2_was.k = 0u;
+    }
+    memcpy(ab_mk, was, sizeof ab_mk);
+}
+#else
 static kick_t ab_k;
 static int8_t ab_syn[KS_N];
 static kick_lab_t ab_lab;
-#if LB_KM2
-static kick_src_t ab_src;                /* (22 Dec 2026: its modes too) */
 #endif
 static uint8_t ab_b;                     /* 1: B, the kick as it came, playing (A, the edited one, kept in ab_*) */
 static void ab_take(void)
 {
+#if LB_KM2
+    ab_go(0);
+#else
     uint32_t j;
     ab_k = set.kick;
     for (j = 0; j < KS_N; j++)
         ab_syn[j] = set.ksyn[j];
     ab_lab = klab.cur;
-#if LB_KM2
-    ab_src = *k2_at(set.kslot);
 #endif
     ab_b = 0u;
     mut_n = 0u;
@@ -3880,6 +3913,11 @@ static void mutate(int32_t d)
 }
 static void ab_swap(void)
 {
+#if LB_KM2
+    float vol = set.kick.volume;
+    ab_go(1);
+    set.kick.volume = vol;
+#else
     kick_t k = set.kick;
     kick_lab_t l = klab.cur;
     float vol = set.kick.volume;
@@ -3894,12 +3932,6 @@ static void ab_swap(void)
     }
     klab.cur = ab_lab;
     ab_lab = l;
-#if LB_KM2
-    {
-        kick_src_t s = *k2_at(set.kslot);
-        *k2_at(set.kslot) = ab_src;
-        ab_src = s;
-    }
 #endif
     ab_b ^= 1u;
     app_say("A/B", ab_b ? "B: AS SAVED" : "A: AS EDITED");

@@ -34,7 +34,7 @@ FIELDS = {   # the setting's name: its id in make2.c
     'src.last': 'MKD_LAST', 'wr.type': 'MKD_WT', 'wr.amt': 'MKD_WA', 'wr.tone': 'MKD_WTON', 'wr.mix': 'MKD_WMIX',
     'lab.mode': 'MKD_TMODE', 'lab.amt': 'MKD_TAMT', 'lab.drive': 'MKD_TDRV', 'src.fix': 'MKD_FIX', 'lab.filt': 'MKD_FILT',
     'lab.ftime': 'MKD_FTIME', 'csub': 'MKD_CSUB', 'keq0': 'MKD_E0', 'keq1': 'MKD_E1', 'keq2': 'MKD_E2', 'keq3': 'MKD_E3', 'keq4': 'MKD_E4',
-    'keq5': 'MKD_E5', 'keq6': 'MKD_E6', 'keq.ql': 'MKD_EQ0', 'keq.qh': 'MKD_EQ1'}
+    'keq5': 'MKD_E5', 'keq6': 'MKD_E6', 'keq7': 'MKD_E7', 'keq.ql': 'MKD_EQ0', 'keq.qh': 'MKD_EQ1'}
 
 
 def val(name, v):

@@ -5,9 +5,9 @@
  * A kick in two halves: its BASE (what makes the sound: the layers, the drop, the modes of SUB, PUNCH, HIT) and its DIRT
  * (what is done to it: PRE EQ, drive, DISTO, SCREAM, SUB SPLIT, WRECK, GLUE). K1 and K2 each a list, the kick's OWN half,
  * as it came, at the left end: any base through any dirt, every pair at the same loudness (MK_TRIM). K3 DARK / RAW. K4 DICE:
- * right another kick (a base, a dirt, both moved a little), left the ones before, down to the kick's own: a throw is a
- * number, the same kick each time it comes back. Its DRV, DST ... switches on, as with a PRESET (0.9.40), its loudness the
- * kick's own as it came (LEVEL's measure, taken while MAKE is shown). Never touched: the volume, NOTE, TUNE, END, GATE, ROLL
+ * right another kick (a base, a dirt, both moved a little), left the ones before, down to the kick as it was: a throw is a
+ * number, the same kick each time it comes back. A list's half with its switches on, as a PRESET's (0.9.40); its loudness
+ * the kick's own as it came (LEVEL's measure, taken while MAKE is shown). Never touched: the volume, NOTE, TUNE, END, GATE, ROLL
  * SUB, AIR, FX1, FX2, the knobs' functions. */
 
 /* a setting of the kick playing: its store and its place there, MK_F: a float 0..1 (its value a percent) */
@@ -32,7 +32,7 @@ enum {
     MKD_PQ1, MKD_PQ0, MKD_PQ2, MKD_XO, MKD_XLVL, MKD_XDRV, MKD_XDEC, MKD_H2, MKD_H3, MKD_H4, MKD_H5, MKD_DE0, MKD_DE1, MKD_DE2, MKD_DE3,
     MKD_MG0, MKD_MG1, MKD_MG2, MKD_MG3, MKD_MF0, MKD_MF1, MKD_MF2, MKD_MF3, MKD_MQ0, MKD_MQ1, MKD_MQ2, MKD_MQ3, MKD_PUSH, MKD_CLIP, MKD_OUT,
     MKD_LAST, MKD_WT, MKD_WA, MKD_WTON, MKD_WMIX, MKD_TMODE, MKD_TAMT, MKD_TDRV, MKD_FIX, MKD_FILT, MKD_FTIME,
-    MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_EQ0, MKD_EQ1, MK_N
+    MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1, MK_N
 };
 static const mk_f_t MK[MK_N] = {
     MKL(0, level), MKL(0, pitch), MKL(0, decay), MKL(0, tone), MKL(1, level), MKL(1, pitch), MKL(1, decay), MKL(1, tone),
@@ -63,7 +63,7 @@ static const mk_f_t MK[MK_N] = {
     {MS_WR, MKO(kick_wr_t, tone)}, {MS_WR, MKO(kick_wr_t, mix)}, {MS_LAB | MK_KEEP, MKO(kick_lab_t, mode)},
     {MS_LAB, MKO(kick_lab_t, amt)}, {MS_LAB, MKO(kick_lab_t, drive)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, fix)},
     {MS_LAB, MKO(kick_lab_t, filt)}, {MS_LAB, MKO(kick_lab_t, ftime)}, {MS_CSUB, 0u}, MKE(0u), MKE(1u), MKE(2u), MKE(3u), MKE(4u),
-    MKE(5u), MKE(6u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}};
+    MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}};
 /* the stores of the kick playing: where each is, how far apart the kicks' are (0: the one playing's own), its size */
 typedef struct { void *at; uint8_t step, n; } mk_st_t;
 static const mk_st_t MK_ST[MS_N] = {
@@ -86,6 +86,7 @@ typedef struct {                         /* a kick made, in RAM: the MK_SLOTS ma
     uint8_t hi;                          /* its switches as they were (set.selk_hi's bits 4-6) */
     int8_t lu;                           /* its own loudness over MK_T0, half dBs (0 not measured) */
     uint16_t dice;                       /* the throw, 0 none */
+    uint8_t was[2];                      /* the halves before the first throw: 0's */
     uint32_t seed;                       /* where its throws start */
     uint8_t own[MK_OWN];                 /* the kick as it came, store by store */
 } mk_t;
@@ -128,6 +129,32 @@ static void mk_copy(mk_t *m, uint32_t h, int back)   /* (half h's settings into 
         memcpy(back ? l : o, back ? o : l, MK[f].st & MK_F ? 4u : 1u);
     }
 }
+/* a half's switches: the BASE's PNC, GRT, CLK and MOD, the DIRT's DST, DRV, SUB, XSB, PEQ, HRM ... and the CPU page's: how
+ * 0 kept with its own, 1 back with it, 2 on, as with a PRESET (0.9.40). The other half's are left alone: his own dirt on
+ * another base keeps what his black keys took out of it */
+static void mk_sw(mk_t *m, uint32_t h, uint32_t how)
+{
+    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS], *po = (kick_ps_t *)(void *)mk_owned(m, MS_PS);
+    kick_px_t *px = kpx_at(set.kslot), *xo = (kick_px_t *)(void *)mk_owned(m, MS_PX);
+    uint8_t b = h ? KO2_DEN | KO2_MEQ : KO2_PNC | KO2_GRT | KO2_CLK | KO2_MOD;
+    if (!how) {
+        xo->xoff2 = (uint8_t)((xo->xoff2 & ~b) | (px->xoff2 & b));
+        if (h) {
+            xo->xoff = px->xoff;
+            m->hi = set.selk_hi & 0x70u;
+            memcpy(&po->co_tag, &ps->co_tag, 3u);
+        }
+        return;
+    }
+    px->xoff2 = (uint8_t)((px->xoff2 & ~b) | (how == 1u ? xo->xoff2 & b : 0u));
+    if (h) {
+        px->xoff = how == 1u ? xo->xoff : 0u;
+        set.selk_hi = (uint8_t)((set.selk_hi & 0x8Fu) | (how == 1u ? m->hi : 0u));
+        memcpy(&ps->co_tag, &po->co_tag, 3u);
+        if (how != 1u)
+            ps->co_tag = 0u;
+    }
+}
 static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, kept; both were: the kick whole) */
 {
     mk_t *m = mk_here();
@@ -135,7 +162,8 @@ static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, ke
     if (!m) {                            /* (not made yet: an empty place, or the oldest's) */
         for (s = 0; s < MK_SLOTS - 1u && mk_s[s].k; s++)
             ;
-        memmove(&mk_s[1], &mk_s[0], s * sizeof mk_s[0]);
+        for (; s; s--)
+            mk_s[s] = mk_s[s - 1u];
         m = &mk_s[0];
         memset(m, 0, sizeof *m);
         m->k = (uint8_t)(1u + set.kslot % KICK_MEMS);
@@ -146,10 +174,13 @@ static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, ke
         for (s = 0; s < MS_N; s++)
             memcpy(mk_owned(m, s), mk_live(s), MK_ST[s].n);
         m->lu = lu_now() && lu_l1 > -999 ? (int8_t)clamp((lu_l1 + lu_trim() * 5 - MK_T0) / 5, -24, 24) : 0;
-    } else if (!m->half[h])
+    } else if (!m->half[h]) {
         mk_copy(m, h, 0);
+        mk_sw(m, h, 0u);
+    }
     return m;
 }
+static uint8_t mut_n;                    /* (TOOLS' MUTATE, kick.c: how many times) */
 static uint32_t mk_dices(void) { return mk_here() ? mk_here()->dice : 0u; }
 static uint32_t mk_rng;
 static uint32_t mk_rand(uint32_t n)
@@ -164,6 +195,7 @@ static void mk_half(mk_t *k, uint32_t h)
     uint32_t f, n = k->half[h];
     const uint8_t *t = h ? MK_DIRT : MK_BASE;
     const uint16_t *at = h ? MK_DIRT_AT : MK_BASE_AT;
+    mk_sw(k, h, n ? 2u : 1u);
     if (!n) {
         mk_copy(k, h, 1);
         return;
@@ -222,43 +254,39 @@ static void mk_dark_in(uint32_t id, int i, int32_t d)
 }
 static void mk_turn(uint32_t id, int32_t d)
 {
-    uint32_t h = id - K2_BASE, j;
-    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS], *po;
-    kick_px_t *px = kpx_at(set.kslot), *xo;
-    mk_t *m;
+    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS];
+    uint32_t h = id - K2_BASE, n, j;
+    mk_t *m = mk_here();
     if (id == K2_DARK) {
         if (!off_turn(0x300u + id, id, 0, d, mk_dark_in, k2_val_in))
             mk_dark_in(id, 0, d);
         return;
     }
-    d = d > 0 ? 1 : -1;
+    j = m ? h < 2u ? m->half[h] : m->dice : 0u;
+    n = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, h < 2u ? (int32_t)MK_NB(h) : 999);
+    if (n == j)
+        return;                          /* (an end of the list: the kick as it is, what was turned by hand on it too) */
+    m = mk_own(h == 1u);
     if (h < 2u) {
-        m = mk_own(h);
         m->dice = 0u;
-        m->half[h] = (uint8_t)clamp((int32_t)m->half[h] + d, 0, (int32_t)MK_NB(h));
+        m->half[h] = (uint8_t)n;
         mk_half(m, h);
-    } else {                             /* (throw n, 0 the kick's own: its number its kick) */
-        mk_own(0u);
-        m = mk_own(1u);
-        m->dice = (uint16_t)clamp((int32_t)m->dice + d, 0, 999);
-        mk_rng = m->seed + m->dice * 0x9E3779B9u;
+    } else {                             /* (throw n: its number its kick; 0: the halves before the first) */
+        (void)mk_own(1u);
+        if (!m->dice)
+            memcpy(m->was, m->half, 2u);
+        m->dice = (uint16_t)n;
+        mk_rng = m->seed + n * 0x9E3779B9u;
         for (j = 0; j < 2u; j++)
-            m->half[j] = (uint8_t)(m->dice ? 1u + mk_rand(MK_NB(j)) : 0u);
+            m->half[j] = (uint8_t)(n ? 1u + mk_rand(MK_NB(j)) : m->was[j]);
         mk_half(m, 0u);
         mk_half(m, 1u);
     }
-    /* its switches (DRV, DST, SUB, XSB, PEQ ..., the CPU page's) on for a list's; its own back with its own */
-    j = !mk_own_now();
-    po = (kick_ps_t *)(void *)mk_owned(m, MS_PS);
-    xo = (kick_px_t *)(void *)mk_owned(m, MS_PX);
-    set.selk_hi = (uint8_t)((set.selk_hi & 0x8Fu) | (j ? 0u : m->hi));
-    px->xoff = j ? 0u : xo->xoff;
-    px->xoff2 = j ? 0u : xo->xoff2;
-    ps->co_tag = j ? 0u : po->co_tag;
-    memcpy(ps->old, po->old, 2u);
+    memcpy(ps->old, ((kick_ps_t *)(void *)mk_owned(m, MS_PS))->old, 2u);
     if (m->half[0] && m->half[1]) {      /* (both the lists': the pair's TRIM, as loud as the kick was; else the kick's) */
         ps->old[0] = LU_TAG;
         ps->old[1] = (uint8_t)(int8_t)clamp(MK_TRIM[m->half[0] - 1u][m->half[1] - 1u] + m->lu, -48, 24);
     }
     k2_was.k = 0u;                       /* (the modes' knobs left on the kick before: not this one's) */
+    mut_n = 0u;                          /* (nor MUTATE's undo) */
 }

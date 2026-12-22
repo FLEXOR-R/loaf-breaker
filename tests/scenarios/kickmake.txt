@@ -50,7 +50,7 @@ shot kq_dice.png
 turn K4 -5 10
 wait 300
 expect mkdice 0
-expect_msg AS IT CAME
+expect_msg AS IT WAS
 turn K4 1 10
 wait 300
 turn K4 -1 10

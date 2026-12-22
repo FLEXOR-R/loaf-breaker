@@ -4461,6 +4461,9 @@ void app_ui_init(void)
 #endif
     flexor_lay_fix(0);                   /* (0.9.58: FLEXOR LAYOUT's key 5 RISE, once) */
     lu_reset();                          /* (18 Dec 2026: KICK › MORE › LEVEL: no measure going on, no reading) */
+#if LB_KM2
+    memset(mk_s, 0, sizeof mk_s);        /* (22 Dec 2026: MAKE: no kick's own kept) */
+#endif
     ab_take();                           /* (LOAF BREAKER: TOOLS' A/B: the kick as it was saved) */
     ui.kpreset = (uint8_t)kpre_mem(set.kslot);   /* (0.9.2: the PRESET page names the kick's own) */
     ui.blocks = (uint8_t)(set.bkeys.bk[BK_VIEW] & 1u);   /* (0.9.2: HOME's VIEW as it was left) */
@@ -7949,8 +7952,12 @@ int app_expect(const char *what, int *got)
                                           * 16 MATCH asked, 32 the reading not this kick's, 64 MATCH ALL asked, 128
                                           * waiting for room) */
     v[380] = (int)lu_begun;              /* (the measures begun since the start) */
+#if LB_KM2
+    v[381] = (int)(sig_of(ab_k, sizeof ab_k) >> 2) + ab_b;
+#else
     v[381] = (int)((sig_of(&ab_k, sizeof ab_k) ^ sig_of(ab_syn, sizeof ab_syn) * 3u ^ sig_of(&ab_lab, sizeof ab_lab) * 5u) >>
                    2) + ab_b;            /* (TOOLS' A/B: what it holds, hashed, and which plays) */
+#endif
     v[382] = (int)lu_clash;              /* (a picture's work and LEVEL's measure in brk_pic_mem at once: 0) */
     v[383] = (int)lu_need;               /* (its RUMBLE's line last asked for, samples; 0 none) */
     v[384] = (int)lu_freed;              /* (the measures dropped as lb_bu_buf was wanted: a group parked, a restore) */

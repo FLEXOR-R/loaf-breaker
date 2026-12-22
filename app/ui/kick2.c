@@ -208,7 +208,7 @@ static void k2_turn(uint32_t id, int32_t d)
     if (id >= K2_BASE && id <= K2_DICE) {
         mk_turn(id, d);
         k2_value(id, t);
-        app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT CAME" : t);
+        app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
         int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
