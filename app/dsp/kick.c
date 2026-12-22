@@ -73,10 +73,11 @@ typedef struct {
     float shl, fg, prv, pol;             /* MOTEUR 2: subfat: the lows followed, the gain (1 at the hit), the last sample
                                           * before VOLUME (sdc: the offset, summed from it), which way round the dirt
                                           * leaves the wave (>= 0 as it goes in) */
+    float sda, sdt;                      /* SAW: this wave's offset so far, where sdc slides to (a step a wave) */
     /* MOTEUR 2: subtorn */
     float tl, tp, te, tg;                /* GROWL, MOTOR, GRAVEL: the kick's lows, their tops and their bottoms followed, the
                                           * mode's share */
-    float tl2;                           /* GROWL's colour; MOTOR: the SUB's phase before */
+    float tl2;                           /* GROWL's colour; MOTOR: the SUB's phase before; GRAVEL: tz, its edges eased */
     float tt, tq, tw;                    /* MOTOR: where its share goes, the waves to the next one open, how many between two */
     float tz;                            /* GRAVEL: this piece's level, the samples left of it */
     int32_t tn;
@@ -644,8 +645,12 @@ BRK_COLD static void hit_make(kc_t *c, const kick_src_t *x)   /* (LEVEL, PITCH, 
     k *= 1.0f / (65536.0f * (float)(HIT_N - 2u));
     c->hk = 1.0f / (353.0f + 14.1f * h[2]);   /* (8 .. 40 ms, never past its samples) */
     c->hk = c->hk > k ? c->hk : k;
-    c->hv = c->hk * brk_exp2f_c((50.0f - h[3]) * 0.024f);   /* (the kick back as the hit goes, 50; 0 .. 100: in 0.44 ..
-                                          * 2.3 times its LENGTH) */
+    if (h[3] < 50.0f) {                  /* (DUCK: 0 the kick doesn't step back, both at once .. 50 back as the hit goes ..
+                                          * 100 in 2.3 times its LENGTH: a gap) */
+        c->hd *= 0.02f * h[3];
+        h[3] = 50.0f;
+    }
+    c->hv = c->hk * brk_exp2f_c((50.0f - h[3]) * 0.024f);
 }
 BRK_COLD static float hit_take(const int16_t *p, uint32_t m, uint32_t n, float t)   /* (n samples made: from p, from where
                                           * they pass t; or KNOCK's, CRACK's; the sum of their first 25 ms) */
@@ -776,8 +781,9 @@ BRK_COLD static void punch_make(kc_t *c, const kick_src_t *x)
  * t1 the lows' pole, from the SUB's note; t2 the gain they are clipped with, at their own level; t3 the note's share taken
  * off again: what is left is the grain of a torn sub, no louder sub. COLOUR (a, 0 .. 1):
  * GROWL: that grain, darkened (t7), its level t5, with the dirt turned down (t4).
- * MOTOR: what is over the lows let through one wave in t6 (2, 3 at 50, 4 at 70), t7 more each time from there: an engine
- * that stalls. t4 a wave open, t5 one shut, t8 the grain's own knock with it on a clean kick.
+ * MOTOR: what is over the lows let through one wave in t6: 2, 3 from COLOUR 25, 4 from 60 (between two of them only
+ * another accident); from 85, t7 more each time: an engine that stalls. t4 a wave open, t5 one shut, t8 the grain's own
+ * knock with it on a clean kick.
  * GRAVEL: the grain broken by chance in pieces of about t7 (30 .. 3 ms), in the dirt's place; t5 its level, t4 how uneven.
  * Those two cut at t6 times the lows' own level: no peak for the limiter to turn the kick down for */
 enum { TN_OFF, TN_GROWL, TN_MOTOR, TN_GRAVEL };
@@ -806,12 +812,10 @@ BRK_COLD static void tn_make(kc_t *c, uint32_t m)
     } else if (m == TN_MOTOR) {
         c->t4 = 0.3f;
         c->t5 = -1.0f;
-        c->t6 = 2.0f + 4.0f * a * a;
+        c->t6 = a < 0.25f ? 2.0f : a < 0.6f ? 3.0f : 4.0f;
         c->t7 = 0.0f;
-        if (c->t6 > 4.0f) {              /* (at 100: 1, 2, 3, 4 waves ..) */
-            c->t7 = 3.4142f * a - 2.4142f;
-            c->t6 = 4.0f - 3.0f * c->t7;
-        }
+        if (a >= 0.85f)                  /* (1, 2, 3, 4 waves ..) */
+            c->t6 = c->t7 = 1.0f;
         c->t8 = (2.0f + 1.667f * a) * (1.0f - q);
         c->t9 = 0.025f;                  /* (~1 ms) */
     } else {
@@ -838,32 +842,35 @@ BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
      * spend as long above as below (else an offset). So each lays a few low partials on the SUB's sine, which move its
      * crossings, all from one more wave h (a sine by a parabola, half its period a wave) and its square u: SAW the octave
      * and a little of the 3rd (the SUB's own sine x (k0 + k1 u + k2 u u): waves that lean, long and short), DEEP the half,
-     * 1.5 and 2.5 (h x (..): one wave in two is another, a second SUB an octave under the first, locked to it), REESE the
-     * same at 0.74 of that speed (a second SUB 11 % above the first, with its own octave below: the two turn against each
-     * other; 15 % at COLOUR 100, faster). COLOUR goes from a row's first five numbers to the next five: k0 k1 k2, the lows
-     * given back after the dirt, the level that adds taken off again as it comes in (the kick no louder into the master's
-     * limiter than without; its hit whole) */
+     * 1.5 and 2.5 (h x (..): one wave in two is another, a second SUB an octave under the first, locked to it), REESE a
+     * second SUB 4 % above the first with its own 3rd and 5th (9 % at COLOUR 100: the two turn against each other, faster;
+     * odd ones alone: a wave's two halves stay alike, no offset that wanders as they turn). COLOUR goes from a row's first
+     * five numbers to the next five: k0 k1 k2, the lows given back after the dirt, the level that adds taken off again as
+     * it comes in (the kick no louder into the master's limiter than without; its hit whole) */
     case KSM_SAW:
     case KSM_DEEP:
     case KSM_REESE: {
         static const int16_t K[3][10] = {   /* (x 1024) */
-            {729, 245, -2396, 666, 195, 1260, -856, -2192, 922, 266},
-            {2240, -1801, -652, 307, 143, 2838, 406, -3898, 307, 174},
-            {6912, -15228, 8718, 205, 31, 7768, -17486, 10154, 205, 41}};
+            {729, 245, -2396, 500, 150, 1260, -856, -2192, 700, 200},
+            {2240, -1801, -652, 307, 184, 2838, 406, -3898, 307, 215},
+            {2379, -3657, 206, 1133, 159, -536, 5374, -6355, 490, 194}};
         const int16_t *k = K[c->sm - KSM_SAW];
         float cl = 1.0f / (1.0f + c->lvl[KL_SUB] * c->g * (1.0f + c->tdrive));   /* (a clean kick: every partial heard as
                                           * it is: less of them, and the level they add taken back) */
+        float hb = c->sm == KSM_REESE ? 1.1f : 0.5f;
         uint32_t i;
+        if (c->sm == KSM_DEEP)           /* (its first quarter turn did more than all the rest) */
+            a *= 0.6f + 0.4f * a;
         a *= 1.0f - 1.2f * cl;
         for (i = 0; i < 5u; i++)
-            c->fk[i] = ((float)k[i] + (float)(k[i + 5u] - k[i]) * a) * (1.0f - 0.5f * cl) * (1.0f / 1024.0f);
-        c->fk[4] *= 1.0f - 1.6f * cl;
+            c->fk[i] = ((float)k[i] + (float)(k[i + 5u] - k[i]) * a) * (1.0f - hb * cl) * (1.0f / 1024.0f);
+        c->fk[4] *= 1.0f - (2.1f - hb) * cl;
         c->fat = c->lvl[KL_SUB] > 0.0f ? c->sm : 0u;
         c->s1 = 1.0f;                    /* (h's speed, half turns a wave; s4 where it starts) */
-        c->s2 = c->sm == KSM_SAW ? 0.0027f : 0.0013f;   /* (how fast the wave is moved until its offset is 0) */
+        c->s2 = c->sm == KSM_SAW ? 0.0f : 0.0013f;   /* (how fast the wave is moved until its offset is 0: kv_tick_in) */
         if (c->sm == KSM_REESE) {
-            c->s1 = 0.74f + 0.03f * a;
-            c->s4 = 4.0f - 3.0f * c->s1;   /* (the two SUBs together on the third wave: a roll keeps its level) */
+            c->s1 = 2.0778f + 0.11f * a;
+            c->s4 = 8.7652f - 3.0f * c->s1;   /* (where the second is on the third wave, whatever its speed) */
         }
         c->s3 = 1.0f - (0.35f + 0.55f * c->fk[3]) * cl;
         c->sub_sat *= c->s3;             /* (the wave x s3 into SHAPE's clip: sub_k1 below) */
@@ -1403,7 +1410,7 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->hen = v->hdc = 0.0f;
 #if LB_KM2
     v->cyc = v->px = v->sdc = 0.0f;   /* (22 Dec 2026: MOTEUR 2) */
-    v->shl = v->prv = v->pol = 0.0f;     /* MOTEUR 2: subfat */
+    v->shl = v->prv = v->pol = v->sda = v->sdt = 0.0f;   /* MOTEUR 2: subfat */
     v->fg = 1.0f;
     /* MOTEUR 2: punch (from its first sample; a hit less than 130 ms after the last, a roll: its times shortened alike, so
      * that the note is left its place) */
@@ -1591,8 +1598,12 @@ BRK_INL float kv_punch(kv_t *v, const kc_t *c)
 BRK_INL float kv_src(kv_t *v, const kc_t *c, float ss, float dr)
 {
     float p = v->ph[KL_SUB], z = ss, inc;
-    if (p < v->px)                       /* (a wave begins) */
+    if (p < v->px - 0.5f) {              /* (a wave begins) */
         v->cyc += 1.0f;
+        v->sdt += v->sda;                /* MOTEUR 2: subfat: (SAW) */
+        v->sda = 0.0f;
+    } else if (p > v->px + 0.5f && v->cyc > 0.0f)
+        v->cyc -= 1.0f;                  /* (RIP: back into the one before) */
     v->px = p;
     if (c->fat) {                 /* MOTEUR 2: subfat: SAW, DEEP, REESE (src_make) */
         float P = v->cyc + p, x = p, h = ss, u;   /* (x h's place in its half turn, its sine a parabola) */
@@ -1800,10 +1811,13 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
 #if LB_KM2
     if (c->fat) {                        /* MOTEUR 2: subfat: the wave moved until the kick heard is as long above 0 as
                                           * below: its offset summed, the other way where the dirt turns the wave over
-                                          * (else it would be pushed ever further off, and held there) */
+                                          * (else it would be pushed ever further off, and held there). SAW's a whole wave
+                                          * at a time (sdt, kv_src): summed all along, it would bend the wave itself */
+        float e = v->pol >= 0.0f ? v->prv : -v->prv;
         y -= v->sdc * v->env[KL_SUB];
         v->pol += (y * v->prv - v->pol) * 0.002f;
-        v->sdc += v->prv * (v->pol >= 0.0f ? c->s2 : -c->s2);
+        v->sda += e * c->f[KL_SUB];
+        v->sdc += c->s2 > 0.0f ? e * c->s2 : (v->sdt - v->sdc) * 0.01f;
     }
 #endif
     /* the sum: a drive into a clip, soft and then (INTENSITY over half) hard: the distorted kick */
@@ -2058,7 +2072,8 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
                     v->tz = v->tz > c->t5 ? c->t5 - d : c->t5 + d;
                     v->tn = (int32_t)((float)(512u + (r >> 12 & 1023u)) * c->t7);
                 }
-                y = l - z * v->tz;
+                v->tl2 += (v->tz - v->tl2) * 0.3f;   /* (an edge, no tick) */
+                y = l - z * v->tl2;
             }
             p *= c->t6;
             n *= c->t6;
@@ -2067,7 +2082,7 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
             out += v->tg * (y - out);
         } else {
             float ph = v->ph[KL_SUB], g;
-            if (ph < v->tl2) {           /* (a wave of the SUB begins: shut, or the one in n open) */
+            if (ph < v->tl2 - 0.5f) {    /* (a wave of the SUB begins: shut, or the one in n open) */
                 g = c->t5;
                 v->tq -= 1.0f;
                 if (v->tq <= 0.0f) {
@@ -2415,7 +2430,7 @@ static uint8_t ks_fat;                   /* MOTEUR 2: subfat: which of the three
                                           * sounds (a black key, live): the jump it makes fades, as the next hit's does */
 BRK_COLD static void fat_join(float *out, uint32_t n, uint32_t m)
 {
-    float d = ks_last - out[0];
+    float d = ks_last != 0.0f ? ks_last - out[0] : 0.0f;   /* (after a silence: the hit whole) */
     uint32_t i;
     for (i = 0; i < n; i++) {
         out[i] += d;
@@ -2537,6 +2552,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 #endif
         kv.last = ks_last = 0.0f;
         ks_on = 0u;
+#if LB_KM2
+        tn_on = TN_OFF;                  /* MOTEUR 2: subtorn: (nothing to fade: the next hit's mode from its start) */
+#endif
         return;
     }
 #if LB_KM2

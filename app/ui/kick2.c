@@ -101,8 +101,12 @@ static float k2_note_hz(void)            /* (the SUB's note: LAB's NOTE or its P
 }
 static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
 {
-    return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_P0;
+    return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_H3 ||
+           id == K2_P0;
 }
+/* MOTOR's COLOUR: one wave of the SUB in how many is heard, then an engine that stalls (dsp kick.c tn_make: 0, 25, 60, 85) */
+static const char *const K2_MOTOR[4] = {"1 IN 2", "1 IN 3", "1 IN 4", "STALL"};
+static uint32_t k2_motor(uint32_t v) { return (v >= 25u) + (v >= 60u) + (v >= 85u); }
 static void k2_tenths(uint32_t v, char *t)   /* ("3", "3.4") */
 {
     char u[12];
@@ -150,11 +154,8 @@ static void k2_value(uint32_t id, char *t)
         text_cat(t, "OFF");
         return;
     }
-    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (MOTOR: one wave of the SUB in 2 .. 4 heard, then it stalls: dsp tn_make) */
-        text_cat(t, v > 70u ? "STALL " : "1 IN ");
-        k2_tenths(v > 70u ? (v - 70u) * 10u / 3u * 10u : 20u + v * v / 250u, t);
-        if (v > 70u)
-            text_cat(t, "%");
+    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {
+        text_cat(t, K2_MOTOR[k2_motor(v)]);
         return;
     }
     m = k2_mode(1u);
@@ -174,7 +175,7 @@ static void k2_value(uint32_t id, char *t)
         }
         v = (uint32_t)(f + 0.5f);
     }
-    if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH, DUCK) */
+    if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH; DUCK a %) */
         int32_t s = (int32_t)(v * 36u + 50u) / 100 - 18;
         if (s > 0)
             text_cat(t, "+");
@@ -182,8 +183,8 @@ static void k2_value(uint32_t id, char *t)
         text_cat(t, " ST");
         return;
     }
-    if (id == K2_H2 || id == K2_H3) {
-        ms_text((8.0f + 0.32f * (float)s->h[2]) * (id == K2_H2 ? 1.0f : brk_exp2f_c(((float)v - 50.0f) * 0.024f)), t);
+    if (id == K2_H2) {
+        ms_text(8.0f + 0.32f * (float)v, t);
         return;
     }
     int_text((int32_t)v, u);
@@ -229,6 +230,11 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     uint8_t *b = k2_byte(id);
     kick_src_t *s = k2_cur();
     (void)i;
+    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (its four, a detent each) */
+        *b = (uint8_t)(35u * (uint32_t)clamp((int32_t)k2_motor(*b) + (d > 0 ? 1 : -1), 0, 3));
+        *b = *b > 100u ? 100u : *b;
+        return;
+    }
     if (id == K2_END) {
         int32_t p = (s->air ? -(int32_t)((s->air + 4u) / 5u) : (int32_t)klab.cur.end) + d;
         k2_offz = 0u;
