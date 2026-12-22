@@ -346,3 +346,9 @@ void kick_shape(const kick_t *k, uint8_t *px, uint32_t n, uint32_t ms, uint32_t 
 void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n, uint32_t ms,
                     uint32_t height);
 int kick_pic_step(uint32_t ticks);
+#if LB_KM2
+/* (22 Dec 2026, MOTEUR 2) and the SUB's note as it really falls, PUNCH's modes in it: n bytes, a column each, 30 Hz 0 ..
+ * KICK_PIC_OCT octaves over it 255. After kick_pic_start */
+#define KICK_PIC_OCT 7.0f
+void kick_pic_note(uint8_t *hz);
+#endif

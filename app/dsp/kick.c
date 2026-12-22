@@ -1961,6 +1961,11 @@ typedef struct {
     uint8_t (*col)[4];
     uint8_t *px;
     int8_t *wv;
+#if LB_KM2
+    uint8_t *hz;                         /* (22 Dec 2026, MOTEUR 2) the SUB's note as it falls (kick_pic_note), its phase last
+                                          * seen, a column's turns */
+    float ph, hzs;
+#endif
 } kp_t;
 float brk_pic_mem[BRK_PIC_WORDS] BRK_POOL __attribute__((aligned(8)));   /* (2 Dec 2026: kp here, perc.c's pp too) */
 _Static_assert(sizeof(kp_t) <= sizeof brk_pic_mem, "the kick's picture's work fits brk_pic_mem");
@@ -1998,7 +2003,14 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     for (j = 0; j < 4u; j++)
         kp.e[j] = kp.pk[j] = 0.0f;
     kp.on = n && kp.per;
+#if LB_KM2
+    kp.hz = 0;
+    kp.ph = kp.hzs = 0.0f;
+#endif
 }
+#if LB_KM2
+BRK_COLD void kick_pic_note(uint8_t *hz) { kp.hz = hz; }
+#endif
 /* (17 Dec 2026, FLEXOR: "un procédé fiable pour avoir un volume similaire sur mes kicks") KICK › MORE › LEVEL: the kick
  * heard a slice at a time from the main loop (18 Dec 2026), as the engine has it now (its switches, LAB, SYNTH, its
  * RUMBLE, TOK, PRE EQ, WRECK ...; not STACK's attack voice) at VOLUME 1, one hit. Its kc_t made again for each slice
@@ -2091,6 +2103,11 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
     uint32_t j;
     while (kp.on && ticks--) {
         float x = kv_tick(&kp.v, &kp.c);
+#if LB_KM2
+        float dp = kp.v.ph[KL_SUB] - kp.ph;
+        kp.ph = kp.v.ph[KL_SUB];
+        kp.hzs += brk_absf(dp > 0.5f ? dp - 1.0f : dp < -0.5f ? dp + 1.0f : dp);
+#endif
         if (kp.rgb) {                    /* (kick_rgb's bands, each followed ~15 ms down) */
             float b[4];
             kp.l1 += (x - kp.l1) * 0.0285f;
@@ -2118,6 +2135,12 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
             kp.px[kp.i] = (uint8_t)(brk_clampf(kp.pk[0], 0.0f, 1.0f) * kp.h + 0.5f);
             kp.wv[kp.i] = (int8_t)(brk_clampf(kp.pk[1], -1.0f, 1.0f) * kp.h);
         }
+#if LB_KM2
+        if (kp.hz)                       /* (30 Hz 0 .. 30 x 2^KICK_PIC_OCT Hz 255) */
+            kp.hz[kp.i] = (uint8_t)(brk_clampf(brk_log2f_c(kp.hzs * ((float)BRK_SR / 30.0f) / (float)kp.per + 1e-6f) *
+                                               (1.0f / KICK_PIC_OCT), 0.0f, 1.0f) * 255.0f);
+        kp.hzs = 0.0f;
+#endif
         for (j = 0; j < 4u; j++)
             kp.pk[j] = 0.0f;
         kp.s = 0u;

@@ -2502,6 +2502,10 @@ static uint32_t kv_ms(void)
 {
     if (ez_idx())                        /* (LOAF BREAKER: EDIT ZOOM, SYSTEM › EFFECTS: the time chosen, every part) */
         return EZ_MS[ez_idx()];
+#if LB_KM2
+    if (k2_close())
+        return 150u;
+#endif
     if (set.kfocus) {
         if ((ui.kpage == KP_LAYER || ui.kpage == KP_FX) && ui.klayer == KL_CLICK)
             return 50u;
@@ -2544,6 +2548,9 @@ static uint32_t kv_sig;
  * these, then copied over the one shown: the old one stays until the new is whole, the frames short meanwhile) */
 static uint8_t kv_rgb_n[KV_W][4] PLAT_POOL, kv_px_n[KV_W] PLAT_POOL;
 static int8_t kv_wave_n[KV_W] PLAT_POOL;
+#if LB_KM2
+static uint8_t kv_hz_n[KV_W] PLAT_POOL, kv_hz[KV_W] PLAT_POOL;   /* (22 Dec 2026, MOTEUR 2: the note as it really falls) */
+#endif
 static uint32_t kv_job_sig;
 static uint8_t kv_job, kv_job_view;      /* (a picture being worked out; its view) */
 #define KV_BUDGET_MS 3u                  /* (a frame's share of it, at most: the knobs and the tabs answered first) */
@@ -3354,6 +3361,20 @@ static void kick_picture(int32_t top)
             }
         }
     }
+#if LB_KM2
+    if (k2_mode(1u) && !ko2_off(KO2_MOD, BKF_MOD))   /* (22 Dec 2026: a PUNCH mode: as it was worked out, 30 Hz
+                                          * at the bottom .. 4 kHz at the top) */
+        for (x = 0; x < (int32_t)KV_W; x += 2) {
+            int32_t y = KV_BOT - (int32_t)kv_hz[x] * (KV_BOT - 16) / 255;
+            if (x) {                     /* (a black edge: the hit's own colours are pale) */
+                cv_line(2 + x, py - 1, 4 + x, y - 1, C_BLACK);
+                cv_line(2 + x, py + 1, 4 + x, y + 1, C_BLACK);
+                cv_line(2 + x, py, 4 + x, y, ui.kview == 0u ? C_WHITE : C_AMB);
+            }
+            py = y;
+        }
+    else
+#endif
     for (x = 0; x < (int32_t)KV_W; x += 2) {   /* the SUB's pitch: 30 Hz at the bottom .. 1 kHz at the top, as it falls */
         float ms = (float)x * ((float)KV_MS / (float)KV_W), pe = brk_exp2f_c(-6.644f * ms / tms);
         float pl = brk_clampf(1.0f - ms / (tms * 0.5f), 0.0f, 1.0f), f;
@@ -3439,7 +3460,11 @@ static void kick_picture(int32_t top)
     int_text((int32_t)(hz + 0.5f), t);
     text_cat(t, " HZ");
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
-    if (!kfq_page() && kv_ms() != (ui.kview == 0u ? 500u : 250u)) {   /* (LOAF BREAKER: KICK VIEW PART or EDIT ZOOM: the picture's
+    if (!kfq_page() && kv_ms() != (ui.kview == 0u ? 500u : 250u)
+#if LB_KM2
+        && !k2_close()
+#endif
+        ) {   /* (LOAF BREAKER: KICK VIEW PART or EDIT ZOOM: the picture's
                                           * time, under the pitch: the right end, the tail's quiet) */
         uint32_t ms = kv_ms();
         t[0] = 0;
@@ -3563,6 +3588,9 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
             return;
     kv_job = 0u;
     kv_sig = kv_job_sig;
+#if LB_KM2
+    memcpy(kv_hz, kv_hz_n, sizeof kv_hz);
+#endif
     if (kv_job_view == 0u)
         memcpy(kv_rgb, kv_rgb_n, sizeof kv_rgb);
     else {                               /* (the wave over its level, as tall as it goes) */
@@ -3595,6 +3623,9 @@ static void draw_kick(const brk_status_t *st)
         lu_cancel();                     /* (18 Dec 2026: LEVEL's measure out of the pictures' words, its own begun again
                                           * when its page is back) */
         kick_pic_start(&kk, kv_job_view == 0u, kv_rgb_n, kv_px_n, kv_wave_n, KV_W, KV_MS, (uint32_t)KV_AMP);
+#if LB_KM2
+        kick_pic_note(kv_hz_n);
+#endif
         kv_poll();                       /* (its first slice now: a quick one shown at once) */
     }
     for (top = 0; top < KV_PH; top += 60u) {   /* (y 44..167, strips of 60 rows) */

@@ -239,6 +239,11 @@ static const char *k2_words(void)        /* (the picture's few words where a mod
     }
     return 0;
 }
+static int k2_close(void)                /* (a PUNCH or HIT mode's own page, EDIT ZOOM AUTO: its hit up close, 150 ms) */
+{
+    return !ez_idx() && ui.kpage == KP_LAYER &&
+           ((ui.klayer == KL_PUNCH && k2_mode(1u)) || (ui.klayer == KL_CLICK && k2_mode(2u)));
+}
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
 static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to work on: PUNCH's, CLICK's, their mode on) */
 {
