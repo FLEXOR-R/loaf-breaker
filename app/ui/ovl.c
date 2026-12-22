@@ -421,13 +421,13 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
         text_in(x + 1, 2, kw - 2, 13, t, sel ? C_BLACK : C_DIM, 0, 0);   /* (15 Dec 2026: on their ink, the keys a pixel wider) */
         text_in(x + 1, 15, kw - 2, 13, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE, 0, 0);
     }
-    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full) */
+    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full under them, 4 px apart) */
     if (sl)
         text_cat(t, rl ? " + REC" : " + SEL");
-    cv_text(6, 32, &FONT_XS, t, C_GRAY);
+    cv_text(6, 30, &FONT_XS, t, C_GRAY);
     if (cc >= 0) {
         uint32_t fm = bkg_fam((uint32_t)cc);
-        cv_text(6 + text_w(&FONT_XS, t) + 6, 32, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
+        cv_text(6 + text_w(&FONT_XS, t) + 6, 30, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
     }
     if (sl) {
         t[0] = 0;
@@ -437,12 +437,12 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
         t[0] = 0;
         text_cat(t, BKP_NAME[p]);
     }
-    cv_text(234 - text_w(&FONT_XS, t), 32, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
+    cv_text(234 - text_w(&FONT_XS, t), 30, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
     if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
-        cv_text(6, 42, &FONT_B, "ARP", C_HI);
-        cv_text(6 + text_w(&FONT_B, "ARP "), 42, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
+        cv_text(6, 44, &FONT_B, "ARP", C_HI);
+        cv_text(6 + text_w(&FONT_B, "ARP "), 44, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
     } else
-        cv_text(6, 42, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
+        cv_text(6, 44, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
     for (c = 0; c < 50u; c++) {          /* (the grid: 5 rows of 10, 23 x 15 a cell, from row 62) */
         uint8_t g = BK_GRID[c / 10u][c % 10u];
         uint32_t fm = bkg_fam(c);
