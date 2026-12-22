@@ -245,6 +245,19 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   SRAM free 19,016 -> 18,664 B; GK 579,112 -> 581,344 B (220 B left), SRAM free 10,108 -> 9,708 B. The public build byte
   for byte the same. Probe cjpre (the blocks handed over); custom.txt expects cores 2 and cjpre > 0. SYSTEM › SETUP
   PRESETS 2ND CORE turns it off (set2.cpu1), as in the public firmware.
+- **Kick engine lab** (22 Dec 2026, FLEXOR: "on peut faire quoi pour améliorer le moteur de kick ou pour trouver de
+  nouvelles idées"): fifteen ideas prototyped in the real engine, measured, attacked, repaired; nothing in the firmware
+  before his answers on the listening page https://claude.ai/artifact/VRvxx2GDqx2xZaRKFSSidj (store `choix/kicklab`:
+  picks in words, raw, notes, note, fini). The same store's `labo/*` (owner only) keeps the work: `labo/readme` first
+  (each idea, its kset names, its cost, how to rebuild it from the patches on dev d22757b), `labo/notes` (the diagnosis:
+  what his kick 12 lacks, his taste in figures), `labo/audit` (105 knobs of the KICK menu: verdict, useful range,
+  proposal), `labo/patches1|2`, `labo/ultime-lean4` (the four that go best together), `labo/bench`, `labo/page`. Read
+  both when he says he has answered. Order proposed: ROLL SUB (the only one that fits the public firmware, with four
+  kicks of today's knobs and the knobs' ranges), LAST, DARK / RAW, SCREAM 2, the repairs; the four together 6.5 KB
+  without their pages, +12 % of kick 12's cost while it sounds. Found in today's firmware, measured twice, left as it is
+  until he answers: D+ TAIL does nothing, CLEAN SUB takes sub away with the SUB SPLIT on, SCREAM jumps between 16 and 20,
+  DISTO past 34 hardly moves, CLICK is swallowed by the distortion, X4 loses 11 dB at 20-60 Hz. In the simulator alone,
+  `kset sw.dst` moves DRV's switch (ui/main.c: `a[3] == 's'` must be `a[4]`): with the next firmware push.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
@@ -348,8 +361,8 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   dev as it lands (a container recycled while waiting loses what isn't pushed).
 - **The VST** (24 Nov 2026, FLEXOR: "synchroniser la VST et loaf breaker pour la fm1 ... toujours d'abord s'occuper de la
   fm1, me demander si il faut publier, et ensuite faire les modifs et possiblement la publication de la vst"): this
-  firmware also runs as FLEXOR's plugin, in his private repository FLEXOR-R/loaf-breaker-vst (this repository as its
-  `firmware` submodule, run through fm1-base's host core, host/rfm1.c with PLAT_RFM1). The order, every time: the
+  firmware also runs as FLEXOR's plugin, in his repository FLEXOR-R/loaf-breaker-vst (public, seen 22 Dec 2026; this
+  repository as its `firmware` submodule, run through fm1-base's host core, host/rfm1.c with PLAT_RFM1). The order, every time: the
   FM-1 first (dev, its TEST), then ask FLEXOR whether to publish; then the VST (its submodule moved to the firmware's
   commit, the VST's changes, its TEST), published only if he wants (its version is the firmware's). Keep the host
   build (`./build.sh --host`) working: the VST is built from it. LB_BIG (the VST only): SELECT never the tempo (HOME's tabs there,
