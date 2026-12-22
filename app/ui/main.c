@@ -658,6 +658,10 @@ static void break_ask(uint32_t i)
 static void reset_all(void)
 {
     uint8_t ble_was_off = set.ble_off;
+    bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
+                                          * key gone with the layout, kept the kicks doubled, and the save made here keeps
+                                          * it over a power-off) */
+    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */

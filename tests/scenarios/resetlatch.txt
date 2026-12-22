@@ -1,0 +1,31 @@
+# RESET EVERYTHING lets go of what the black keys had latched (22 Dec 2026): X2 stayed on, its key gone with the layout, a power-off after it too
+wait 4500
+# (the simulator's layout: FLEXOR LAYOUT: key 8 X2, key 11 KIL)
+key b7 down
+wait 60
+key b7 up
+wait 200
+expect kx2on 1
+key b10 down
+turn K1 1 40
+wait 100
+key b10 up
+wait 200
+expect kickhold 1
+tap GLO
+wait 200
+turn SELECT -1 10
+wait 200
+turn K4 40 10
+wait 100
+expect_msg EVERYTHING
+turn K2 5 10
+wait 100
+tap GLO
+wait 3500
+expect kx2on 0
+expect kickhold 0
+reboot
+wait 4500
+expect kx2on 0
+expect kickhold 0

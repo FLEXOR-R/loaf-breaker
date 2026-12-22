@@ -21,3 +21,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - HOME › SPLIT+ K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.
+- RESET › EVERYTHING also lets go of what the black keys had latched: X2, X4 or TRI left on kept the kicks doubled
+  afterwards, on a layout without their key.
