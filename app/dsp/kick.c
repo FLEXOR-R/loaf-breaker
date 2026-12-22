@@ -530,10 +530,10 @@ BRK_COLD static void live_make(kc_t *c, const volatile int8_t *syn, float sb)
                 ms *= brk_exp2f_c((-42.0f - tm) * 0.04f * u);
             for (b = 0; b < 3u && (c->me_on >> b & 1u); b++)
                 ;
-            if (!(c->me_on >> b & 1u)) { /* (a bell on the first free band of the MID EQ, to +8 dB) */
+            if (!(c->me_on >> b & 1u)) { /* (a bell on the first free band of the MID EQ, to +8 dB; +10 on a kick already torn) */
                 c->me_on |= (uint8_t)(1u << b);
-                m.g[b] = (int8_t)(a * 8.0f + 0.5f);
-                m.f[b] = (int8_t)(20 - 20 * (int32_t)b);
+                m.g[b] = (int8_t)(a * (w > 0.8f ? 10.0f : 8.0f) + 0.5f);
+                m.f[b] = (int8_t)(19 - 20 * (int32_t)b);
                 m.q[b] = 0;
                 me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
             }
