@@ -536,7 +536,7 @@ static void chain_bands(void)
         uint8_t rows[8];
         int32_t at;
         uint32_t n = chain_rows(rows, &at), i;
-        if (!ui.trk_on)
+        if (!TRK_ON)
             for (i = 0; i < n; i++) {
                 int32_t x = 2 + (int32_t)(i * 240u / n);
                 uint16_t c = ch_drow == (int8_t)(rows[i] + (chain_brk() ? 8u : 0u)) && (int32_t)i != at ? (plat_ms() >> 8 & 1u ? C_WHITE : C_GRAY)

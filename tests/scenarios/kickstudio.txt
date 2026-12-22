@@ -1,0 +1,29 @@
+# the Studio's sliders on the knobs of MOTEUR 2 that have a useful travel (22 Dec 2026): ED_KNOB {sound 0, part, knob,
+# delta} sends a slider's whole way at once. The knob stops at its travel's end (before, the turn was taken back whole and
+# more: dragged up, it went down)
+wait 4500
+tap EDIT
+wait 300
+kset sub.pitch 0.6
+wait 100
+sysex F0 7D 43 48 08 00 00 01 01 32 00 F7
+wait 200
+expect kpitch 70
+kset sub.pitch 0.62
+wait 100
+sysex F0 7D 43 48 08 00 00 01 01 19 00 F7
+wait 200
+expect kpitch 70
+# down: the whole way, 0
+sysex F0 7D 43 48 08 08 00 01 01 1C 00 F7
+wait 200
+expect kpitch 0
+# a value saved past the end stays, one detent up changes nothing, one down comes back in
+kset sub.pitch 0.9
+wait 100
+sysex F0 7D 43 48 08 00 00 01 01 01 00 F7
+wait 200
+expect kpitch 90
+sysex F0 7D 43 48 08 08 00 01 01 7F 00 F7
+wait 200
+expect kpitch 89

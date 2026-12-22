@@ -441,7 +441,7 @@ static int trk_where(const brk_status_t *st, uint32_t *done, uint32_t *total, in
 {
     const track_t *t = trk_now();
     uint32_t i, b = 0u, lb = pat_len() / 16u, pos = ui.trk_pos % TRK_ITEMS, n = trk_len(t), in, item;
-    if (!ui.trk_on || !n)
+    if (!TRK_ON || !n)
         return 0;
     if (!lb)
         lb = 1u;
@@ -565,7 +565,7 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     uint32_t n, k, b, full;
     int brk = chain_brk();
     brk_status(&bs);
-    if (ui.trk_on || ch_pend >= 0 || bch_pend >= 0 || bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
+    if (TRK_ON || ch_pend >= 0 || bch_pend >= 0 || bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
         o < 0 || (brk && n != 4u && n != 8u))   /* (BRK CHAIN any length: a drop on its places with 4 or 8 only) */
         return -1;
     if (brk) {                           /* (its place's bars, in the tempo's 16ths: BREAK TIME's bar) */
@@ -679,7 +679,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
 /* SEL clicked three times: the drop, into DROP's AFTER (a track playing: its next pattern, the track on from it) */
 static void build_click(void)
 {
-    if (ui.trk_on && build_p < 0.0f && !build_wait) {
+    if (TRK_ON && build_p < 0.0f && !build_wait) {
         const track_t *t = trk_now();
         int i = trk_pat_from(t, ui.trk_pos + 1u, t->end == 0u);
         if (i >= 0) {
@@ -797,10 +797,10 @@ static void track_next(void)
 /* the main loop, each frame: the loops counted (one as its last bar begins), the next item asked for */
 static void track_poll(const brk_status_t *st)
 {
-    if (!ui.trk_on)
+    if (!TRK_ON)
         return;
     if (!st->playing) {
-        if (ui.trk_on == 1u)
+        if (TRK_ON == 1u)
             track_stop("STOPPED");
         return;
     }
@@ -836,7 +836,7 @@ static void track_poll(const brk_status_t *st)
 /* the break a drop brings in, + 1 (0: none): a track's, the pattern dropped into's own; else DROP's DROP BREAK */
 static uint32_t trk_drop_brk(void)
 {
-    uint32_t b = ui.trk_on && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
+    uint32_t b = TRK_ON && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
     if (!b || b > n_breaks)
         b = set.drop_brk == DBRK_NEXT && n_breaks ? bord_step(set.brk, 1) + 1u   /* (0.9.71, FLEXOR: NEXT, the break
                                           * after the one playing, round) */
@@ -846,7 +846,7 @@ static uint32_t trk_drop_brk(void)
 /* the drop came (the main loop, drop_n): a track's on from the pattern it went to */
 static void track_dropped(void)
 {
-    if (ui.trk_drop == 0xFFu)
+    if (LB_CUSTOM || ui.trk_drop == 0xFFu)
         return;
     ui.trk_pos = ui.trk_drop;
     ui.trk_drop = 0xFFu;
@@ -906,7 +906,7 @@ static const char *const SK_SHORT[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "D
                                            "P MID", "P HIGH", "P LO F", "P MID F", "P HI F", "B FLT", "X FREQ", "GATE",
                                            "P LO Q", "P MID Q", "P HI Q"
 #if LB_KM2
-                                           , "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+                                           , LB_KICKER ? "DARK" : "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
 #endif
                                            };
 /* (18 Dec 2026, for room: each name once in SKN_NAME, SK_KNOB's cells a byte each, SKN_*) */
@@ -1592,7 +1592,7 @@ static uint8_t chn_c, chn_r;             /* the place edited (both tabs) */
 static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
     int32_t p = (int32_t)pat_cur(), r;
-    if (ui.trk_on) {
+    if (TRK_ON) {
         ch_run = ch_pend = -1;
         ch_next = -1;
         ch_seen = p;
@@ -2160,7 +2160,7 @@ static void track_gap(void)
         }
         t->it[TRK_ITEMS - 1u] = TI_END;
         *trk_brk(TRK_ITEMS - 1u) = *trk_kick(TRK_ITEMS - 1u) = 0u;
-        if (ui.trk_on && ui.trk_pos > c)
+        if (TRK_ON && ui.trk_pos > c)
             ui.trk_pos--;
         if (ui.trk_drop != 0xFFu && ui.trk_drop > c)
             ui.trk_drop--;
@@ -2190,7 +2190,7 @@ static void track_gap(void)
     t->rep[c + 1u] = 0u;
     *trk_brk(c + 1u) = *trk_kick(c + 1u) = 0u;
     ui.trk_cur = (uint8_t)(c + 1u);
-    if (ui.trk_on && ui.trk_pos > c && ui.trk_pos + 1u < TRK_ITEMS)
+    if (TRK_ON && ui.trk_pos > c && ui.trk_pos + 1u < TRK_ITEMS)
         ui.trk_pos++;                    /* (a track playing: on where it was) */
     if (ui.trk_drop != 0xFFu && ui.trk_drop > c && ui.trk_drop + 1u < TRK_ITEMS)
         ui.trk_drop++;
@@ -2234,7 +2234,7 @@ static void radio_picture(void)
     int32_t x, k;
     float a;
     char s[24], u[8];
-    int on_air = ui.trk_on && 1;
+    int on_air = TRK_ON && 1;
     /* the dial: a lit window, a scale, the stations */
     cv_rect(6, 2, 228, 44, C_BLOCK);
     cv_rect(10, 6, 220, 36, RGB(40, 26, 12));
@@ -2491,7 +2491,7 @@ static void track_picture(int32_t top)
     text_cat(s, " BARS  ");
     text_cat(s, TRK_END_NAME[t->end % 3u]);
     cv_text(234 - text_w(&FONT_XS, s), 6, &FONT_XS, s, C_GRAY);
-    if (ui.trk_on && ui.tpage == 1u)
+    if (TRK_ON && ui.tpage == 1u)
         cv_text(100, 6, &FONT_XS, "PLAYING", C_HI);
     if (!ui.tpage && TRK_FROM && TRK_FROM < n) {   /* (LOAF BREAKER: where PLAY starts it) */
         char f[12] = "FROM ";
@@ -2501,7 +2501,7 @@ static void track_picture(int32_t top)
     for (i = 0; i < TRK_ITEMS; i++) {
         int32_t x = 1 + (int32_t)(i % 8u) * 30, y = TK_GY + (int32_t)(i / 8u) * TK_CH;
         int mark = ui.tpage ? i == TRK_FROM : i == ui.trk_cur;
-        int now = ui.trk_on && i == ui.trk_pos;
+        int now = TRK_ON && i == ui.trk_pos;
         uint16_t bg = now ? C_HI : i < n ? (t->it[i] == TI_DROP ? C_AMB : C_BLOCK) : C_BLACK;
         if (i > n)
             cv_rect(x + 10, y + 13, 8, 1, C_LINE);   /* (past the END: nothing) */

@@ -4010,6 +4010,7 @@ static void draw_tabs(void)
         sel_hint = 1;
     } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
                                           * part when it fits) */
+#if !LB_CUT_DRUMS                        /* (the CUSTOM: no drums' pages) */
         x = tab_prev(x, psect_cur() == 0u);
         for (i = 0; i < psects(); i++)
             x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 2, 2);   /* (the
@@ -4019,6 +4020,7 @@ static void draw_tabs(void)
             text_cat(part, ppage_name(ui.pvoice, perc_pg()));
         if (x + text_w(&FONT_T, part) + 16 > 236)
             part[0] = 0;
+#endif
     }
     cap_part(ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC ? "DRUMS"
              : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? "BREAK" : dom_name(), part);
@@ -4068,11 +4070,13 @@ static void page_say(void)
         text_cat(t, " ");
         kick_part_name(kick_part(), t);
         break;
+#if !LB_CUT_DRUMS
     default:
         text_cat(t, PERC_VOICE_NAME[ui.pvoice % PERC_VOICES]);
         text_cat(t, perc_pg() >= 4u ? " LAB " : " ");
         text_cat(t, ppage_name(ui.pvoice, perc_pg()));
         break;
+#endif
     }
     app_say(dom_name(), t);
 }

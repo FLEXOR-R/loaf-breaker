@@ -2475,15 +2475,18 @@ static const k2_rg_t *k2_rg(int i)
                 return &K2_RG[j];
     return 0;
 }
-static void k2_knob_turn(int i, int32_t d)
+static void k2_knob_turn(int i, int32_t d)   /* (a detent at a time: the Studio's slider sends its whole way at once) */
 {
     const k2_rg_t *r = k2_rg(i);
-    float a = r ? kick_knob_f(i) * 100.0f : 0.0f, b;
-    kick_knob_turn(i, d);
-    if (r) {
-        b = kick_knob_f(i) * 100.0f;
-        if ((b > (float)r->hi + 0.4f && b > a) || (b < (float)r->lo - 0.4f && b < a))
-            kick_knob_turn(i, -d);
+    int32_t s = !r ? d : d < 0 ? -1 : 1;
+    for (; d; d -= s) {
+        float a = r ? kick_knob_f(i) * 100.0f : 0.0f, b;
+        kick_knob_turn(i, s);
+        b = r ? kick_knob_f(i) * 100.0f : 0.0f;
+        if (r && ((b > (float)r->hi + 0.4f && b > a) || (b < (float)r->lo - 0.4f && b < a))) {
+            kick_knob_turn(i, -s);
+            break;
+        }
     }
 }
 static float k2_knob_f(int i)

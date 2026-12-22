@@ -1360,6 +1360,12 @@ static struct {
     float reel;                          /* the tape stop's reels, turns */
     uint8_t redraw;                      /* RG_* bits: the regions to draw again */
 } ui;
+#if LB_CUSTOM                            /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
+                                          * folded away there) */
+#define TRK_ON 0
+#else
+#define TRK_ON ui.trk_on
+#endif
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG
 static uint32_t lc_page(void) { return ui.page; }
 #endif

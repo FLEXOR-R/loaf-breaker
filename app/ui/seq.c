@@ -37,7 +37,11 @@ static int sl_notes(uint32_t sl)         /* LOAF BREAKER: a drum lane: its keys 
 }
 static int sl_tuned(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
 static int sl_kick(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
+#if LB_CUT_DRUMS                            /* (22 Dec 2026, for room: the CUSTOM's lanes the kick's alone, sl_active) */
+static uint32_t sl_drum(uint32_t sl) { (void)sl; return DR_KICK; }
+#else
 static uint32_t sl_drum(uint32_t sl) { return SL_DR[sl % NSEQL]; }
+#endif
 static uint32_t sl_get(const pat_t *p, uint32_t sl)   /* the 16 steps a drum lane of SEQ (SL_KICK..) edits */
 {
     return drum_bar(p, sl_drum(sl), SL_BAR[sl % NSEQL]);

@@ -1400,7 +1400,14 @@ BRK_INL float kv_src(kv_t *v, const kc_t *c, float ss, float dr)
     return soft(z * c->sub_sat) * c->sub_k1 / c->sub_sat;
 }
 #endif
-BRK_INL float kv_tick_in(kv_t *v, const kc_t *c, const float *side)   /* (side: CRACK's snare, read with c->ck alone) */
+#if LB_KM2                                /* (the CUSTOMs': CRACK's snare, read with c->ck alone) */
+#define KV_SIDE , const float *side
+#define KV_SIDE_AT(p) , p
+#else
+#define KV_SIDE
+#define KV_SIDE_AT(p)
+#endif
+BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f, em = 1.0f;
     float ss = c->csub > 0.0f || c->lvl[KL_SUB] != 0.0f ? brk_sin_turns(v->ph[KL_SUB]) : 0.0f;   /* (10 Dec 2026: the
@@ -1580,8 +1587,6 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c, const float *side)   /* (side: 
         v->ckf += (a - v->ckf) * (a > v->ckf ? 0.03f : 0.001f);
         y += *side * v->ckf;
     }
-#else
-    (void)side;
 #endif
     d = y * c->g;
     if (c->de_on) {                      /* (2 Dec 2026, FLEXOR) DRIVE ENV: the drive (and / or the DISTOs) following time */
@@ -1854,7 +1859,7 @@ BRK_RAM static void kv_run_ram(kv_t *v, const kc_t *c, float *out, uint32_t n)
 {
     uint32_t i;
     for (i = 0; i < n; i++)
-        out[i] = kv_tick_in(v, c, out + i);
+        out[i] = kv_tick_in(v, c KV_SIDE_AT(out + i));
 }
 static void (*volatile kv_run_p)(kv_t *, const kc_t *, float *, uint32_t) = kv_run_ram;
 #if LB_KM2
@@ -1905,15 +1910,28 @@ BRK_COLD static void kv_go(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* 
     if (v->hm)
         hit_over(v, c, out, n);
 }
-#else
-#define kv_go(v, c, o, n) kv_run_p(v, c, o, n)
-#endif
 static inline float kv_tick_one(kv_t *v, const kc_t *c, float x)   /* (x: CRACK's side, as kv_run_ram's out) */
 {
     kv_go(v, c, &x, 1u);
     return x;
 }
 #define kv_tick(v, c) kv_tick_one(v, c, 0.0f)
+#define KK_PAR , float side
+#define KK_ON , side
+#define KK_SIDE(x) , x
+#else
+#define kv_go(v, c, o, n) kv_run_p(v, c, o, n)
+static inline float kv_tick_one(kv_t *v, const kc_t *c)
+{
+    float x;
+    kv_run_p(v, c, &x, 1u);
+    return x;
+}
+#define kv_tick(v, c) kv_tick_one(v, c)
+#define KK_PAR
+#define KK_ON
+#define KK_SIDE(x)
+#endif
 
 BRK_COLD void kick_init(void)
 {
@@ -1947,14 +1965,14 @@ void kick_pitches(const float *pm) { ks_pm = pm; }
 /* LOAF BREAKER LAB: STACK, the attack's voice over the kick's own until the hand-over, then the kick alone (SOLO:
  * either alone) */
 static uint8_t st_on;
-static inline float kk_tick(const kc_t *c, const kc_t *c2, float side)
+static inline float kk_tick(const kc_t *c, const kc_t *c2 KK_PAR)
 {
     uint32_t t = kv.t;
-    float b = kv_tick_one(&kv, c, side), a, x;
+    float b = kv_tick_one(&kv, c KK_ON), a, x;
     if (!st_on || t > c->x1 || kv2.t != t)   /* (past the hand-over, or not hit with the kick: STACK came on since) */
         return p_solo == 1u ? 0.0f : b;
     kv2.pm = kv.pm;
-    a = kv_tick_one(&kv2, c2, side);
+    a = kv_tick_one(&kv2, c2 KK_ON);
     x = t <= c->x0 ? 0.0f : (float)(t - c->x0) / (float)(c->x1 - c->x0);
     if (t == c->x1)                      /* (handed over: its voice left, nothing to fade in at the next hit) */
         kv2.last = kv2.declick = 0.0f;
@@ -1982,7 +2000,6 @@ BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices:
  * voice takes it into the DRIVE. The snare (over 180 Hz, under ~500, 12 dB an octave each) is held at one level (its peaks
  * up in 1 ms, down in 60, so its ring comes up), times AMOUNT and TIME's fall, in over 12 ms (the kick's own attack
  * leads), out over the last 14 ms before the next beat */
-#define KK_SIDE(x) (x)
 #define CK_OUT 600u                      /* (its fade before the next beat) */
 static volatile uint8_t p_cka, p_ckt;
 static uint8_t ck_on, ck_live;           /* a kick cracking now; this block has a side */
@@ -2051,8 +2068,6 @@ BRK_COLD uint32_t kick_crack(const float *brk, float *out, uint32_t n, const uin
     }
     return 1u;
 }
-#else
-#define KK_SIDE(x) 0.0f
 #endif
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
@@ -2176,14 +2191,14 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
         if (gk < 1.0f)
             kv.pm += (kv.pm_t - kv.pm) * gk;
         if (!ks_sp)
-            out[i] = kk_tick(&c, &c2, KK_SIDE(out[i]));
+            out[i] = kk_tick(&c, &c2 KK_SIDE(out[i]));
         else {                           /* the vinyl: the kick's own time runs at the speed, read between */
             float s = ks_sp[i];
             ks_ph += s;
             if (ks_ph >= 1.0f) {
                 ks_ph -= 1.0f;
                 ks_a = ks_b;
-                ks_b = kk_tick(&c, &c2, KK_SIDE(out[i]));
+                ks_b = kk_tick(&c, &c2 KK_SIDE(out[i]));
             }
             out[i] = (ks_a + (ks_b - ks_a) * ks_ph) * (s < 0.02f ? s * 50.0f : 1.0f);
         }
