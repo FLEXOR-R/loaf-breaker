@@ -29,7 +29,7 @@
 /* (2 Dec 2026) the kick's and the drums' pictures' work (kick.c kick_pic_*, perc.c perc_pic_*): never at once (one page
  * shows, and the two share the picture's buffers already), so one place for both (kick.c's) */
 #if LB_KM2                                /* (22 Dec 2026, MOTEUR 2: its voice longer) */
-#define BRK_PIC_WORDS 416u
+#define BRK_PIC_WORDS 440u
 #else
 #define BRK_PIC_WORDS 336u
 #endif

@@ -1401,6 +1401,11 @@ static void selk_turn(uint32_t f, int i, int32_t d)
             *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
 #endif
     }
+#if LB_KM2                                /* (22 Dec 2026: two knobs repaired, D+ TAIL that did nothing and CLEAN SUB that took the
+                                          * sub away under a SUB SPLIT: once turned on a kick; until then as it was saved) */
+    if (f == 13u || (f == 4u && i == 3))
+        k2_cur()->fix |= f == 4u ? KICK_FIX_TAIL : KICK_FIX_CSUB;
+#endif
     if (!sk_quiet) {
         selk_value(f, i, t);
         n[0] = 0;

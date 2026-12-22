@@ -123,8 +123,9 @@ void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
 /* (22 Dec 2026, MOTEUR 2, FLEXOR: "le punch de la 909 ... on peut avoir différents modes de punch ... pouvoir changer
  * comment fonctionne le sub, comment est-ce que c'est généré à la base") MODE: how a layer is made at its source. All 0:
  * as it always was, bit for bit; a mode's settings are its own, so 909 again is the kick as it was.
- * SUB: the tail's wave (from its third wave on: the hit is PUNCH's). SAW leans (its waves uneven: fat), FIFTH a second
- * note in the drive (a power chord), REESE two partials drifting, GROWL each wave torn at its start, MOTOR one wave in
+ * SUB: the tail's wave (from its third wave on: the hit is PUNCH's). SAW leans (its waves long and short: fat), DEEP
+ * another wave one time in two (a second SUB an octave under), REESE two SUBs a little apart, turning against each other
+ * (these three: src_make), GROWL each wave torn at its start, MOTOR one wave in
  * two or more torn, GRAVEL each wave torn another way. COLOUR (TONE's knob) how far.
  * PUNCH: how the note falls on the hit (909: a sine of its own, as ever, lost in a heavy drive). DEPTH (0: the 909's way,
  * 100: the mode's alone), HEIGHT, TIME, and one of its own: 808 a long slow bend (own HANG: the note held up first),
@@ -132,7 +133,7 @@ void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
  * fall kept under it), STAIRS down by equal steps (FLOORS: 2..5), RIP torn by chance (GRAIN), DOUBLE down twice, a flam
  * (BODY too). Good at 100 50 50 50, every one.
  * HIT (CLICK's place): a short sound laid over the dirt, not into it */
-enum { KSM_909, KSM_SAW, KSM_FIFTH, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_N };
+enum { KSM_909, KSM_SAW, KSM_DEEP, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_N };
 enum { KPM_909, KPM_808, KPM_WOOD, KPM_WHIP, KPM_STAIRS, KPM_RIP, KPM_DOUBLE, KPM_N };
 enum { KHM_CLICK, KHM_KNOCK, KHM_CRACK, KHM_BKICK, KHM_BSNARE, KHM_N };
 typedef struct {
@@ -145,7 +146,7 @@ typedef struct {
     uint8_t roll;                        /* ROLL SUB, 0..100 (0 off) */
     uint8_t air;                         /* AIR, 0..100 (0 off): the tail's end before the next kick */
     int8_t dark;                         /* DARK / RAW, -100..100 (0 the kick as it is) */
-    uint8_t fix;                         /* KFX_*: a bit a repaired knob this kick uses (0 as ever) */
+    uint8_t fix;                         /* KICK_FIX_*: a bit a repaired knob this kick uses (0 as ever) */
     uint8_t rsv[4];
 } kick_src_t;                            /* 24 bytes; all 0: the kick as it sounded, bit for bit */
 void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
@@ -159,6 +160,11 @@ float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v);
  * frame (b 0: not now, its samples being written): made again when the kick playing asks for another mode, or again
  * (another break), never under a hit that sounds; 1: made */
 int kick_hit_load(const brk_break_t *b, int again);
+/* MOTEUR 2: dirt. fix's bits: D+ TAIL under 0 (the highs of DISTO and SCREAM leave the tail, as FADE), CLEAN SUB (it adds
+ * lows, never takes them), SUB SPLIT's SUB LEVEL (-50 none, 0 as it was, +50 +12 dB) */
+enum { KICK_FIX_TAIL = 1, KICK_FIX_CSUB = 2, KICK_FIX_SUBLVL = 4 };
+void kick_last(float *x, uint32_t n, float eq, const uint16_t *at, uint32_t nat);
+void kick_last_on(float *x, uint32_t n, float *st, float vol, const uint16_t *at, uint32_t nat);
 #endif
 /* LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2: chosen by ear, HARD 909's dry attack and ROLL's chopped tail): TOK, a short
  * pitched attack in front of the layers, into the clip with them (the dirt takes it too); the TAIL GATE, the kick
@@ -215,6 +221,13 @@ typedef struct {
 enum { KICK_WR_OFF, KICK_WR_DECIM, KICK_WR_BITS, KICK_WR_SUBOCT, KICK_WR_RING, KICK_WR_STAGES, KICK_WR_BIAS,
        KICK_WR_TAPE, KICK_WR_DIODE, KICK_WR_GABBER, KICK_WR_TYPES };   /* (19 Dec 2026: GABBER, after GABBERKIX's idea: a
                                           * soft stage 12 dB hotter, an even buzz on it (TONE), into a hard clip) */
+#if LB_KM2
+/* MOTEUR 2: dirt. Two more: GABBER done again (a kick saved with KICK_WR_GABBER keeps its sound), DESK, a mixing desk pushed
+ * too far, into its cabinet */
+enum { KICK_WR_GAB2 = KICK_WR_TYPES, KICK_WR_DESK, KICK_WR_N };
+#else
+enum { KICK_WR_N = KICK_WR_TYPES };
+#endif
 /* (19 Dec 2026, FLEXOR: "mélanger un petit peu les bonnes idées des deux ... le moteur de kick ultime"; GABBERKIX's
  * ideas, our own code) MID EQ: four bells between the drive's clip and DISTO (the EQ between two distortions: what the
  * next one bites on), each GAIN -24 .. 24 dB, FREQ semitones from 100 / 300 / 1000 / 3000 Hz (20 Hz .. 16 kHz), Q 0.8 x

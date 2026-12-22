@@ -5870,6 +5870,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
             }
             brk_fx_kick_eq(kick, m);    /* LOAF BREAKER: HOME's KICK EQ */
+#if LB_KM2
+            kick_last(kick, m, brk_fx_kick_eq_gain(), ka, nk);   /* (MOTEUR 2: dirt: GLUE's LAST) */
+#endif
             brk_fx_kick(kick, m);        /* and its KICK FX */
 #if LB_CPU2K
             if (cj_split && (!pj_on || !cpu2_done()))   /* (the chain's first pass back, or made here) */

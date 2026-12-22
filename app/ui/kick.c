@@ -922,8 +922,12 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
         x->xo = xo_turn(x->xo, d);
         x->xoff &= ~1u;                  /* (0.9.86: X FREQ turned: the XSB switch on again) */
     }
-    else if (i == 1)
+    else if (i == 1) {
         x->sg = (int8_t)clamp((int32_t)x->sg + d, -50, 50);
+#if LB_KM2                                /* (22 Dec 2026: SUB LEVEL repaired, after the clip that held it: once turned on a kick) */
+        k2_at(set.kslot)->fix |= KICK_FIX_SUBLVL;
+#endif
+    }
     else if (i == 2)
         x->sdrv = (uint8_t)clamp((int32_t)x->sdrv + d * 2, 0, 100);
     else
@@ -936,14 +940,20 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
 /* (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive") DIST's WRECK: K1 TYPE, K2 AMOUNT,
  * K3 TONE (each type's colour), K4 MIX; each kick memory its own (set2.kwr, kick.h kick_wr_t); a type picked from OFF
  * starts at AMOUNT 50, TONE 50, MIX 100 */
+#if LB_KM2
+static const char *const WR_NAME[KICK_WR_N] = {"OFF", "DECIMATE", "BITS", "SUB OCT", "RING", "STAGES", "BIAS",
+                                               "TAPE", "DIODE", "GABBER 1", "GABBER", "DESK"};   /* (MOTEUR 2: dirt: GABBER
+                                          * done again, DESK; the first GABBER only on a kick saved with it) */
+#else
 static const char *const WR_NAME[KICK_WR_TYPES] = {"OFF", "DECIMATE", "BITS", "SUB OCT", "RING", "STAGES", "BIAS",
                                                    "TAPE", "DIODE", "GABBER"};   /* (19 Dec 2026: GABBER) */
+#endif
 static void wr_value(int i, char *t)
 {
     const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
     t[0] = 0;
     if (i == 0) {
-        text_cat(t, WR_NAME[w->type < KICK_WR_TYPES ? w->type : 0u]);
+        text_cat(t, WR_NAME[w->type < KICK_WR_N ? w->type : 0u]);
         return;
     }
     if (!w->type) {
@@ -983,7 +993,11 @@ static void wr_turn(int i, int32_t d)
     char t[16];
     if (i == 0) {
         uint32_t was = w->type;
-        w->type = (uint8_t)clamp((int32_t)w->type + (d > 0 ? 1 : -1), 0, KICK_WR_TYPES - 1);
+        w->type = (uint8_t)clamp((int32_t)w->type + (d > 0 ? 1 : -1), 0, KICK_WR_N - 1);
+#if LB_KM2
+        if (w->type == KICK_WR_GABBER)   /* (MOTEUR 2: dirt: the wheel passes over the first GABBER) */
+            w->type = d > 0 ? KICK_WR_GAB2 : KICK_WR_DIODE;
+#endif
         if (!was && w->type) {           /* (from OFF: heard at once) */
             if (!w->amt)
                 w->amt = 50u;
@@ -2580,7 +2594,11 @@ static uint8_t kv_job, kv_job_view;      /* (a picture being worked out; its vie
  * its start; the same, the same samples whatever the frames (kick.c kick_hear) */
 typedef struct {
     uint32_t sig, n, i, k;               /* the kick measured (lu_hash); the beat's samples; how far; the second beat */
+#if LB_KM2
+    float e, st[13];                     /* (MOTEUR 2: dirt: and LAST's) */
+#else
     float e, st[10];                     /* the beat's energy so far; the KICK EQ's and the K weighting's states */
+#endif
 } lu_job_t;
 #define LU_JOB (((uint32_t)sizeof(lu_job_t) + 7u) & ~7u)
 static uint8_t pw_job;                   /* (perc.c: the drums' picture, in the same words) */
@@ -2847,7 +2865,7 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
             jb->k = 1u;
             jb->i = 0u;
             jb->e = 0.0f;
-            for (j = 0; j < 10u; j++)
+            for (j = 0; j < (uint32_t)(sizeof jb->st / sizeof jb->st[0]); j++)
                 jb->st[j] = 0.0f;
         }
         if (plat_ms() - t0 >= KV_BUDGET_MS)
@@ -2859,6 +2877,12 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
         m = jb->n - jb->i < 128u ? jb->n - jb->i : 128u;
         kick_hear(&hc, b, m, &ln);
         brk_fx_kick_eq_on(b, m, jb->st);
+#if LB_KM2
+        {                                /* MOTEUR 2: dirt: GLUE's LAST */
+            uint16_t o = 0u;
+            kick_last_on(b, m, jb->st + 10, brk_fx_kick_eq_gain(), &o, jb->i == 0u);
+        }
+#endif
         jb->e += brk_fx_kweight(b, m, jb->st + 6);
         jb->i += m;
     }

@@ -7366,7 +7366,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         } else if (!strncmp(a, "wr.", 3)) {   /* (2 Dec 2026: WRECK, wr.type 0..8, wr.amt / wr.tone / wr.mix 0..100) */
             kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
             uint8_t *f = a[3] == 't' && a[4] == 'y' ? &w->type : a[3] == 'a' ? &w->amt : a[3] == 't' ? &w->tone : &w->mix;
-            *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_TYPES - 1 : 100);
+            *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_N - 1 : 100);
         } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: ps.qN the KICK EQ
                                           * shelves' Q (0 LOW, 1 HIGH), ps.hN HARMONICS, ps.eN DRIVE
                                           * ENV (MODE DEPTH TIME TARGET); the raw values) */

@@ -703,6 +703,13 @@ BRK_COLD void brk_fx_kick_eq_on(float *x, uint32_t n, float *st)
         x[i] = y * lvl;
     }
 }
+#if LB_KM2
+BRK_COLD float brk_fx_kick_eq_gain(void)   /* MOTEUR 2: dirt: what the KICK EQ adds to the kick's peaks, its LOW and its
+                                          * LEVEL (LAST's clip stands that much higher) */
+{
+    return c_exp2((p_keq[0] + p_keq[7] - 1.0f) * 3.9863f);
+}
+#endif
 /* (17 Dec 2026) KICK › MORE › LEVEL: x as BS.1770 hears it (its K weighting: a shelf +4 dB from ~1.7 kHz, a high-pass
  * at 38 Hz; the breaks' -12 LUFS are measured so, prep_breaks.py loudness_db), st four floats; the sum of its squares */
 BRK_COLD float brk_fx_kweight(const float *x, uint32_t n, float *st)

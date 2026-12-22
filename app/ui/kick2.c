@@ -19,19 +19,19 @@ static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DI
 static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
 _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
 static const char *const K2_MODE[3][K2_MODES] = {
-    {"909", "SAW", "FIFTH", "REESE", "GROWL", "MOTOR", "GRAVEL"},
+    {"909", "SAW", "DEEP", "REESE", "GROWL", "MOTOR", "GRAVEL"},
     {"909", "808", "WOOD", "WHIP", "STAIRS", "RIP", "DOUBLE"},
     {"CLICK", "KNOCK", "SNAP", "BRK KICK", "BRK SNR"}};
 /* what each does, in the picture's few words (22 letters at most) */
 static const char *const K2_SAY[3][K2_MODES] = {
-    {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "A SECOND NOTE IN IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
+    {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "AN OCTAVE UNDER IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
      "AN ENGINE TURNING", "BROKEN CONCRETE"},
     {"THE 909'S THUMP", "A LONG BEND DOWN", "A BLOCK OF WOOD", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
      "TORN ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
-    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {50u}, {50u}, {50u}},
+    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {100u}, {50u}},
     {{0u, 0u, 0u, 0u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u},
      {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}},
     {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
@@ -137,6 +137,20 @@ static void k2_value(uint32_t id, char *t)
     }
     if (!v && k2_zero(id)) {
         text_cat(t, "OFF");
+        return;
+    }
+    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (MOTOR: one wave of the SUB in 2 .. 4 heard, then it stalls: dsp tn_make) */
+        m = 20u + v * v / 250u;
+        text_cat(t, v > 70u ? "STALL " : "1 IN ");
+        int_text((int32_t)(v > 70u ? (v - 70u) * 10u / 3u : m / 10u), u);
+        text_cat(t, u);
+        if (v > 70u)
+            text_cat(t, "%");
+        else if (m % 10u) {
+            text_cat(t, ".");
+            int_text((int32_t)(m % 10u), u);
+            text_cat(t, u);
+        }
         return;
     }
     m = k2_mode(1u);
