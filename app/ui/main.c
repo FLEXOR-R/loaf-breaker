@@ -7230,8 +7230,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         } else if (!strncmp(a, "make.", 5)) {  /* (MAKE's K1, K2, K4 at place N: make.base, make.dirt, make.dice) */
             uint32_t id = a[5] == 'b' ? K2_BASE : a[6] == 'i' && a[7] == 'r' ? K2_DIRT : K2_DICE;
             int32_t g, c;
-            mk_own();
-            for (g = 0; g < 1000 && (c = (int32_t)(id == K2_DICE ? mk.dice : mk.half[id - K2_BASE])) != n; g++)
+            for (g = 0; g < 1000 && (c = !mk_here() ? 0 : (int32_t)(id == K2_DICE ? mk.dice : mk.half[id - K2_BASE])) != n; g++)
                 mk_turn(id, c < n ? 1 : -1);
 #endif
         } else if (!strncmp(a, "me.", 3) && a[3] && (a[3] == 'p' || a[3] == 'c' || a[3] == 'o' ||

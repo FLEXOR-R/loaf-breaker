@@ -350,7 +350,7 @@ static void reset_do(uint32_t w)
         memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
 #if LB_KM2
         memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
-        mk.k = 0u;
+        mk_k = 0u;
 #endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;

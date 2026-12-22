@@ -18,6 +18,7 @@ FIELDS = {   # the setting's name: its id in make2.c
     'lab.curve': 'MKB_CURVE', 'tok': 'MKB_TOK', 'tok.type': 'MKB_TOKT', 'tok.pitch': 'MKB_TOKP', 'tok.len': 'MKB_TOKL',
     'src.sub': 'MKB_SUB', 'src.col': 'MKB_COL', 'src.punch': 'MKB_PUN', 'src.p0': 'MKB_P0', 'src.p1': 'MKB_P1', 'src.p2': 'MKB_P2',
     'src.p3': 'MKB_P3', 'src.hit': 'MKB_HIT', 'src.h0': 'MKB_H0', 'src.h1': 'MKB_H1', 'src.h2': 'MKB_H2', 'src.h3': 'MKB_H3',
+    'syn.rumble': 'MKB_RUM', 'syn.rtime': 'MKB_RTIME', 'lab.src': 'MKB_STACK', 'bass': 'MKB_RBASS', 'morph': 'MKB_MORPH',
     # DIRT: the SUB's effect, the drive, DISTO, SCREAM, PRE EQ, SUB SPLIT, HARMONICS, DRIVE ENV, MID EQ, GLUE, WRECK, TAIL
     'sub.fx': 'MKD_SFX', 'sub.fa': 'MKD_SFA', 'sub.fb': 'MKD_SFB', 'sub.wet': 'MKD_SWET', 'drive': 'MKD_DRIVE',
     'disto': 'MKD_DISTO', 't.sub': 'MKD_DSUB', 't.fizz': 'MKD_FIZZ', 't.sus': 'MKD_SUS', 't.drive': 'MKD_DDRV', 't.type': 'MKD_DTYPE',
@@ -30,7 +31,9 @@ FIELDS = {   # the setting's name: its id in make2.c
     'me.g3': 'MKD_MG3', 'me.f0': 'MKD_MF0', 'me.f1': 'MKD_MF1', 'me.f2': 'MKD_MF2', 'me.f3': 'MKD_MF3', 'me.q0': 'MKD_MQ0',
     'me.q1': 'MKD_MQ1', 'me.q2': 'MKD_MQ2', 'me.q3': 'MKD_MQ3', 'me.push': 'MKD_PUSH', 'me.clip': 'MKD_CLIP', 'me.out': 'MKD_OUT',
     'src.last': 'MKD_LAST', 'wr.type': 'MKD_WT', 'wr.amt': 'MKD_WA', 'wr.tone': 'MKD_WTON', 'wr.mix': 'MKD_WMIX',
-    'lab.mode': 'MKD_TMODE', 'lab.amt': 'MKD_TAMT', 'lab.drive': 'MKD_TDRV', 'src.fix': 'MKD_FIX'}
+    'lab.mode': 'MKD_TMODE', 'lab.amt': 'MKD_TAMT', 'lab.drive': 'MKD_TDRV', 'src.fix': 'MKD_FIX', 'lab.filt': 'MKD_FILT',
+    'lab.ftime': 'MKD_FTIME', 'csub': 'MKD_CSUB', 'keq0': 'MKD_E0', 'keq1': 'MKD_E1', 'keq2': 'MKD_E2', 'keq3': 'MKD_E3', 'keq4': 'MKD_E4',
+    'keq5': 'MKD_E5', 'keq6': 'MKD_E6', 'keq.ql': 'MKD_EQ0', 'keq.qh': 'MKD_EQ1'}
 
 
 def val(name, v):

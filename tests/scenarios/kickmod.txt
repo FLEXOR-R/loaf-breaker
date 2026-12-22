@@ -118,8 +118,6 @@ wait 300
 expect opage 3
 turn K1 1 40
 wait 600
-turn K1 1 40
-wait 300
 expect selk1_fn 35
 tap HOME
 wait 300

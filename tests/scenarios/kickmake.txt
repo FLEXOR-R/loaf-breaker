@@ -75,3 +75,27 @@ expect k2dark 0
 kick_part 24
 wait 300
 shot kq_end.png
+# a kick replaced whole (a PRESET, a copy, a reset) is its OWN at once: MAKE's lists back at OWN, nothing of the one before
+kick_part 51
+wait 300
+turn K1 1 10
+wait 300
+turn K2 1 10
+wait 300
+expect mkbase 1
+expect mkdirt 1
+kick_part 32
+wait 300
+turn K1 1 10
+wait 400
+kick_part 51
+wait 300
+expect mkbase 0
+expect mkdirt 0
+khash keep
+turn K2 1 10
+wait 300
+khash other
+turn K2 -1 10
+wait 300
+khash same
