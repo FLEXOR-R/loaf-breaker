@@ -1,0 +1,245 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER, MOTEUR 2's pages (22 Dec 2026, FLEXOR: "différents modes de punch ... différents modes de kick ... pouvoir
+ * changer ... comment fonctionne le sub, comment est-ce que c'est généré à la base ... qui gardent aussi les sonorités de
+ * base ... pas brouillon"). (Part of app.c's unity: kick.c includes it, the CUSTOMs' alone, LB_KM2.)
+ * The menu opens on P: K1 PRESET, then how each of the kick's three sources is MADE: K2 SUB, K3 PUNCH, K4 HIT; at the
+ * left end the kick as it always was (909, 909, CLICK). A mode's own knobs are on the pages those layers always had:
+ * BODY's SUB K4 COLOUR, ATTACK's PUNCH and CLICK K1-K4. P's second part, MAKE: K1 BASE, K2 DIRT, K3 DARK / RAW, K4 DICE
+ * (make2.c). The rest sits on knobs that had nothing, or next to nothing, to do: SCREAM K2-K4 HIT FADE TAME, GLUE K4 LAST,
+ * TAIL's END left of OFF AIR, its GATE K4 ROLL SUB.
+ * Each knob is an id (K2_*): its name, its value, its bar and its turn are the same wherever it is met (its page, MIX, a
+ * black key held, SEL + a knob). Each kick its own (app.c k2_at) */
+
+enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
+       K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
+static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DIRT", "DARK RAW", "DICE", "COLOUR", "DEPTH",
+                                          "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "", "HIT", "FADE", "TAME", "LAST",
+                                          "ROLL SUB", "AIR", "END"};
+#define K2_MODES 7u                      /* (the longest of the three lists) */
+static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
+_Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
+static const char *const K2_MODE[3][K2_MODES] = {
+    {"909", "SAW", "FIFTH", "REESE", "GROWL", "MOTOR", "GRAVEL"},
+    {"909", "ZAP", "HOLD", "DOUBLE", "SCRATCH", "STEPS", "SKIN"},
+    {"CLICK", "KNOCK", "CRACK", "BRK KICK", "BRK SNR"}};
+/* what each does, in the picture's few words (22 letters at most) */
+static const char *const K2_SAY[3][K2_MODES] = {
+    {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "A SECOND NOTE IN IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
+     "AN ENGINE TURNING", "BROKEN CONCRETE"},
+    {"THE 909'S THUMP", "DROPS FROM VERY HIGH", "HELD HIGH, THEN DROPS", "DROPS TWICE", "UP AND DOWN",
+     "DROPS IN STEPS", "A DRUM'S SKIN"},
+    {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY CRACK ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
+/* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
+static const uint8_t K2_ST[3][K2_MODES][4] = {
+    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {50u}, {50u}, {50u}},
+    {{0u, 0u, 0u, 0u}, {60u, 60u, 40u, 0u}, {60u, 40u, 40u, 30u}, {60u, 45u, 50u, 30u}, {50u, 40u, 50u, 40u},
+     {60u, 45u, 50u, 50u}, {60u, 40u, 50u, 50u}},
+    {{0u, 0u, 0u, 0u}, {70u, 40u, 40u, 0u}, {70u, 50u, 40u, 0u}, {70u, 50u, 60u, 0u}, {70u, 50u, 60u, 0u}}};
+static const char *const K2_POWN[KPM_N] = {"", "", "FALL", "TIMES", "TURNS", "STEPS", "SPREAD"};   /* (PUNCH's K4) */
+static const char *const K2_HOWN[KHM_N] = {"", "", "", "", ""};   /* (the HIT's K4) */
+
+static kick_src_t *k2_cur(void) { return k2_at(set.kslot); }
+static uint8_t *k2_modep(kick_src_t *s, uint32_t w) { return w == 0u ? &s->sub : w == 1u ? &s->punch : &s->hit; }
+static uint32_t k2_mode(uint32_t w)      /* (the kick playing's mode of source w: 0 SUB, 1 PUNCH, 2 HIT) */
+{
+    uint32_t m = *k2_modep(k2_cur(), w);
+    return m < K2_MN[w] ? m : 0u;
+}
+static void mk_value(uint32_t id, char *t);   /* (make2.c) */
+static float mk_norm(uint32_t id);
+static void mk_turn(uint32_t id, int32_t d);
+static uint32_t mk_dices(void);
+static void k2_val_in(uint32_t id, int i, char *t);
+static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
+static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
+{
+    switch (ui.kpage) {
+    case KP_PRESET: return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
+    case KP_MAKE: return K2_BASE + (uint32_t)i;
+    case KP_LAYER:
+        if (ui.klayer == KL_SUB)
+            return i == 3 && k2_mode(0u) ? K2_COL : K2__;
+        if (ui.klayer == KL_PUNCH)
+            return k2_mode(1u) ? K2_P0 + (uint32_t)i : K2__;
+        return ui.klayer == KL_CLICK && k2_mode(2u) ? K2_H0 + (uint32_t)i : K2__;
+    case KP_MIX: return i == 1 && k2_mode(1u) ? K2_P0 : i == 3 && k2_mode(2u) ? K2_H0 : K2__;
+    case KP_GLUE: return i == 3 ? K2_LAST : K2__;
+    case KP_GATE: return i == 3 ? K2_ROLL : K2__;
+    case KP_TAIL: return i == 3 ? K2_END : K2__;
+    default: return K2__;
+    }
+}
+static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes, BASE, DIRT, DARK / RAW, DICE, END: none) */
+{
+    kick_src_t *s = k2_cur();
+    if (id >= K2_P0 && id <= K2_P3)
+        return &s->p[id - K2_P0];
+    if (id >= K2_H0 && id <= K2_H3)
+        return &s->h[id - K2_H0];
+    if (id >= K2_SC0 && id <= K2_SC2)
+        return &s->sc[id - K2_SC0];
+    return id == K2_COL ? &s->col : id == K2_LAST ? &s->last : id == K2_ROLL ? &s->roll : id == K2_AIR ? &s->air : 0;
+}
+static const char *k2_name(uint32_t id)
+{
+    if (id == K2_P0 && ui.kpage == KP_MIX)
+        return "PUNCH";
+    if (id == K2_H0 && ui.kpage == KP_MIX)
+        return "HIT";
+    if (id == K2_P3)
+        return K2_POWN[k2_mode(1u)];
+    if (id == K2_H3)
+        return K2_HOWN[k2_mode(2u)];
+    if (id == K2_END && k2_cur()->air)
+        return "AIR";
+    return K2_NAME[id < K2_N ? id : 0u];
+}
+static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
+{
+    return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_P0;
+}
+static void k2_value(uint32_t id, char *t)
+{
+    kick_src_t *s = k2_cur();
+    uint8_t *b = k2_byte(id);
+    uint32_t v = b ? *b : 0u, m;
+    char u[12];
+    t[0] = 0;
+    u[0] = 0;
+    if (id >= K2_MSUB && id <= K2_MHIT) {
+        text_cat(t, K2_MODE[id - K2_MSUB][k2_mode(id - K2_MSUB)]);
+        return;
+    }
+    if (id >= K2_BASE && id <= K2_DICE) {
+        mk_value(id, t);
+        return;
+    }
+    if (id == K2_END) {                  /* (left of OFF, AIR: the tail over before the next kick, by a share of the gap) */
+        if (s->air) {
+            int_text((int32_t)s->air, t);
+            text_cat(t, "%");
+        } else if (klab.cur.end)
+            ms_text(kick_lab_ms(KLM_END, klab.cur.end), t);
+        else
+            text_cat(t, "OFF");
+        return;
+    }
+    if (!b)
+        return;
+    if (!v && k2_zero(id)) {
+        text_cat(t, "OFF");
+        return;
+    }
+    m = k2_mode(1u);
+    if (id == K2_P1 && m != KPM_SKIN) {  /* (HEIGHT: how far over the note it falls from) */
+        hz_text(150.0f * brk_exp2f_c((float)v * 0.06f), t);
+        return;
+    }
+    if (id == K2_P2) {                   /* (TIME) */
+        ms_text(4.0f * brk_exp2f_c((float)v * 0.05f), t);
+        return;
+    }
+    if (id == K2_P3 && m == KPM_HOLD) {
+        ms_text(2.0f + 0.28f * (float)v, t);
+        return;
+    }
+    if (id == K2_P3 && (m == KPM_DOUBLE || m == KPM_SCRATCH || m == KPM_STEPS)) {
+        int_text((int32_t)(m == KPM_STEPS ? 2u + v * 7u / 101u : 1u + v * 4u / 101u), t);
+        return;
+    }
+    int_text((int32_t)v, u);
+    text_cat(t, u);
+    text_cat(t, "%");
+}
+static float k2_norm(uint32_t id)
+{
+    kick_src_t *s = k2_cur();
+    uint8_t *b = k2_byte(id);
+    if (b)
+        return (float)*b * 0.01f;
+    if (id >= K2_MSUB && id <= K2_MHIT)
+        return (float)k2_mode(id - K2_MSUB) / (float)(K2_MN[id - K2_MSUB] - 1u);
+    if (id == K2_END)
+        return s->air ? (float)s->air * 0.01f : (float)klab.cur.end * (1.0f / (float)KICK_END_MAX);
+    return mk_norm(id);
+}
+/* (a mode left on this kick, its knobs kept in RAM: turned past and back, as it was; another kick, or power off: its
+ * first ones) */
+static struct { uint8_t k, on[3], v[3][K2_MODES][4]; } k2_was;
+static void k2_mode_set(uint32_t w, uint32_t m)
+{
+    kick_src_t *s = k2_cur();
+    uint8_t *mode = k2_modep(s, w), *v = w == 0u ? &s->col : w == 1u ? s->p : s->h;
+    uint32_t j, n = w ? 4u : 1u, was = k2_mode(w);
+    if (k2_was.k != (uint8_t)(set.kslot + 1u)) {
+        memset(&k2_was, 0, sizeof k2_was);
+        k2_was.k = (uint8_t)(set.kslot + 1u);
+    }
+    if (was)
+        k2_was.on[w] |= (uint8_t)(1u << was);
+    for (j = 0; j < n; j++) {
+        k2_was.v[w][was][j] = v[j];
+        v[j] = !m ? 0u : k2_was.on[w] >> m & 1u ? k2_was.v[w][m][j] : K2_ST[w][m][j];
+    }
+    *mode = (uint8_t)m;
+}
+static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; END: AIR 5 % a detent left of OFF) */
+{
+    uint8_t *b = k2_byte(id);
+    kick_src_t *s = k2_cur();
+    (void)i;
+    if (id == K2_END) {
+        int32_t p = (s->air ? -(int32_t)((s->air + 4u) / 5u) : (int32_t)klab.cur.end) + d;
+        if ((s->air && p > 0) || (klab.cur.end && p < 0))
+            p = 0;                       /* (never across OFF in one turn) */
+        s->air = (uint8_t)(p < 0 ? clamp(-p, 1, 20) * 5 : 0);
+        klab.cur.end = (uint8_t)(p > 0 ? clamp(p, 0, (int32_t)KICK_END_MAX) : 0);
+        return;
+    }
+    if (b)
+        *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+}
+static void k2_val_in(uint32_t id, int i, char *t) { (void)i; k2_value(id, t); }
+static void k2_turn(uint32_t id, int32_t d)
+{
+    char t[16];
+    if (id >= K2_BASE && id <= K2_DICE) {
+        mk_turn(id, d);
+        k2_value(id, t);
+        app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT CAME" : t);
+    } else if (id >= K2_MSUB && id <= K2_MHIT) {
+        uint32_t w = id - K2_MSUB, m = k2_mode(w);
+        int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
+        kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;   /* (a mode turned: the MOD key's switch back on, as PEQ, MEQ) */
+        k2_foc = (uint8_t)(1u + w);
+        if ((uint32_t)n != m)
+            k2_mode_set(w, (uint32_t)n);
+        app_say(K2_MODE[w][n], K2_SAY[w][n]);
+    } else {
+        if (!k2_name(id)[0])
+            return;                      /* (a mode with no fourth knob) */
+        if (!((k2_zero(id) || id == K2_END) && off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in)))
+            k2_turn_in(id, 0, d);
+        k2_value(id, t);
+        app_say(k2_name(id), t);
+    }
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed_kick();
+}
+static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
+{
+    if (ui.kpage == KP_PRESET && k2_foc && k2_foc <= 3u)
+        return K2_SAY[k2_foc - 1u][k2_mode(k2_foc - 1u)];
+    if (ui.kpage == KP_LAYER && ui.klayer != KL_GRIT) {
+        uint32_t w = ui.klayer == KL_SUB ? 0u : ui.klayer == KL_PUNCH ? 1u : 2u;
+        return k2_mode(w) ? K2_SAY[w][k2_mode(w)] : 0;
+    }
+    return 0;
+}
+static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
+static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to work on: PUNCH's, CLICK's, their mode on) */
+{
+    return (p == 4u && k2_mode(1u)) || (p == 8u && k2_mode(2u));
+}
+#include "make2.c"

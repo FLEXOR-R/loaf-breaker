@@ -264,7 +264,11 @@ static int8_t nte_bs;                    /* and the semitones it adds to the bre
  * (LOAF BREAKER's until 0.244), CUSTOM (each key its own: ARP › BLACK KEYS) */
 enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, BKF_TRI, BKF_SDR, BKF_KBR, BKF_CHS, BKF_SPL,
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
-       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_MEQ, BKF_N };   /* (20 Dec 2026,
+       BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_MEQ,
+#if LB_KM2
+       BKF_MOD, BKF_AIR,                 /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held) */
+#endif
+       BKF_N };   /* (20 Dec 2026,
                                           * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
                                           * j'ai mis sur le mid EQ": MEQ, as PEQ, the kick's MID EQ flat or back, its four
                                           * bands kept: kx2.px xoff2 bit 4) */   /* (4 Dec 2026,
@@ -1414,6 +1418,9 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
 static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
+#if LB_KM2
+static kick_src_t *k2_at(uint32_t k);   /* (22 Dec 2026: its MOTEUR 2 modes and settings, after dx) */
+#endif
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
     {                                    /* (9 Dec 2026: their WAVE off too) */
@@ -1422,6 +1429,10 @@ static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the S
             memset(kwv_at(k), 0, sizeof(kick_wv_t));
         for (k = 0; k < KICK_MEMS; k++)
             memset(kme_at(k), 0, sizeof(kick_me_t));
+#if LB_KM2
+        for (k = 0; k < KICK_MEMS; k++)
+            memset(k2_at(k), 0, sizeof(kick_src_t));
+#endif
     }
     memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */
     memset(set2.kps, 0, sizeof set2.kps);   /* (and their POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
@@ -1517,7 +1528,7 @@ static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*
     uint32_t f = rl_ok() ? kx2.rsv[RL_RSV + 12u + (k & 3u)] : 0u;
     if (LB_NOKICK && f != 31u && f != 29u && f != 19u)   /* (LOAF BREAKER BREAK: HOME's GATE, BRK FLT, DRUM FLT alone) */
         return 0u;
-    return f <= 34u ? f : 0u;            /* (1 + SK_*: SK_N 34 since 0.9.94) */
+    return f <= (LB_KM2 ? 38u : 34u) ? f : 0u;            /* (1 + SK_*: SK_N 34 since 0.9.94; MOTEUR 2's four more) */
 }
 static void selk_clear(void)             /* (0.9.49: the SEL layer, none: RESET ALL, RESET's PADS) */
 {
@@ -1590,6 +1601,10 @@ static void klab_defaults(void)
 #define KO2_GRT 4u
 #define KO2_CLK 8u
 #define KO2_MEQ 16u                      /* (20 Dec 2026: the MEQ key, the MID EQ's four bands flat) */
+#define KO2_MOD 32u                      /* (22 Dec 2026: the MOD key, the kick's modes out, its 909 back) */
+#if LB_KM2
+static uint8_t k2_air;                   /* (the AIR key held or latched: 0 no, else the AIR it gives; RAM) */
+#endif
 static int ko_off(uint32_t bit, uint32_t f);
 static int ko2_off(uint32_t bit, uint32_t f);
 static volatile uint32_t kick_t24, kick_pk24, kick_nb;   /* (10 Dec 2026) the kick's render: its plat_ticks24 summed, its
@@ -1654,6 +1669,23 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
     }
 #if LB_HQ
     kick_set_hq((uint32_t)hq_on());      /* (20 Dec 2026: its HQ) */
+#endif
+#if LB_KM2
+    {                                    /* (22 Dec 2026, MOTEUR 2: its modes; the MOD key off: its 909 back, their
+                                          * settings kept; a layer's or SCREAM's key off: what they add off with it) */
+        kick_src_t s = *k2_at(set.kslot);
+        if (ko2_off(KO2_MOD, BKF_MOD))
+            s.sub = s.punch = s.hit = 0u;
+        if (ko2_off(KO2_PNC, BKF_PNC))
+            s.punch = 0u;
+        if (ko2_off(KO2_CLK, BKF_CLK))
+            s.hit = 0u;
+        if (ko_off(KO_SCR, BKF_SCR) || co_off(KICK_CO_SCREAM))
+            memset(s.sc, 0, sizeof s.sc);
+        if (k2_air)
+            s.air = k2_air;
+        kick_set_src(&s);
+    }
 #endif
     if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);
@@ -2450,8 +2482,24 @@ _Static_assert(sizeof(((motion_t *)0)->pat) == NPAT_ALL, "a motion for each patt
 typedef struct {
     uint32_t magic;
     uint16_t b[NGRP][NPAT][6];           /* the snare's bars 3, 4, the hat's, the clap's */
+#if LB_KM2
+    /* (22 Dec 2026, MOTEUR 2) KICK 1..20's modes and settings (kick.h kick_src_t) after the drums' bars, in the same
+     * object: a firmware without them reads its first part and lets the rest go (the store cuts it); a save before them, or
+     * untagged: all 0, every kick as it sounded */
+    uint32_t tag;                        /* K2_TAG */
+    kick_src_t k[KICK_MEMS];
+    uint8_t air, airl, rsv[14];          /* the AIR key's amount (0: 60) and its LATCH (1 on), every kick's */
+#endif
 } dx_t;
 static dx_t dx PLAT_POOL;
+#if LB_KM2
+#define K2_TAG 0x5332324Bu               /* "K22S" */
+#define DX_OLD __builtin_offsetof(dx_t, tag)
+_Static_assert(sizeof dx <= PLAT_STORE_MAX, "a store object holds 3840 bytes");
+static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
+#else
+#define DX_OLD sizeof dx
+#endif
 static uint8_t dx_old;                   /* (a save before it: bits 5-7 of the lengths cleared as a group comes in) */
 static const pat_t *dx_tp;
 static uint8_t dx_tg, dx_ts;
@@ -4572,11 +4620,20 @@ void app_init(void)
         if (fresh)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
         dx_old = 0u;
-        if (lbs_load(OBJ_DX, &dx, sizeof dx) != (int)sizeof dx || dx.magic != DX_MAGIC) {
-            memset(&dx, 0, sizeof dx);   /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */
-            dx.magic = DX_MAGIC;
-            dx_old = 1u;
-            dx_lens();
+        {
+            int n = lbs_load(OBJ_DX, &dx, sizeof dx);
+#if LB_KM2
+            if (n < (int)sizeof dx || dx.magic != DX_MAGIC || dx.tag != K2_TAG) {
+                memset(&dx.tag, 0, sizeof dx - DX_OLD);   /* (22 Dec 2026: a save without MOTEUR 2: every kick as it was) */
+                dx.tag = K2_TAG;
+            }
+#endif
+            if ((LB_KM2 ? n < (int)DX_OLD : n != (int)DX_OLD) || dx.magic != DX_MAGIC) {
+                memset(&dx, 0, DX_OLD);  /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */
+                dx.magic = DX_MAGIC;
+                dx_old = 1u;
+                dx_lens();
+            }
         }
     }
     int ssz = lbs_load(OBJ_STEP, &steps, sizeof steps), sok;

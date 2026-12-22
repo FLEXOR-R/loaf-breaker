@@ -1,0 +1,6 @@
+{"base": [
+ {"name": "909", "set": {"sub.level": 90, "sub.pitch": 30, "sub.decay": 40, "sub.tone": 20, "punch.level": 60, "punch.pitch": 40, "punch.decay": 40, "punch.tone": 50, "click.level": 30, "click.pitch": 50, "click.decay": 30, "syn.drop": 10}},
+ {"name": "SAW ZAP", "set": {"sub.level": 90, "sub.pitch": 25, "sub.decay": 60, "syn.drop": 10, "src.sub": 1, "src.col": 60, "src.punch": 1, "src.p0": 60, "src.p1": 60, "src.p2": 40}}],
+ "dirt": [
+ {"name": "CLEAN", "set": {"drive": 5}},
+ {"name": "HARD", "set": {"drive": 60, "disto": 30, "wv.table": 0, "wv.pos": 10}}]}

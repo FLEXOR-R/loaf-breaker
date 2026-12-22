@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
+"""MAKE's two lists (KICK > P > MAKE, app/ui/make2.c; 22 Dec 2026): a kick in two halves, its BASE (what makes the sound) and
+its DIRT (what is done to it), each a few settings by name, as the simulator's `kset` takes them; every other setting of that
+half is 0. And TRIM: each pair's gain, half dBs, so that every pair is as loud (measured by the kick lab's bench, K-weighted).
+
+    python3 tools/make_kicks.py app/ui/make2_tab.h      (regenerate it, never edit it)
+"""
+import json, os, sys
+
+FIELDS = {   # the setting's name: its id in make2.c
+    # BASE: the layers (percents), the drop, TOK, the modes
+    'sub.level': 'MKB_SLVL', 'sub.pitch': 'MKB_SPIT', 'sub.decay': 'MKB_SDEC', 'sub.tone': 'MKB_STON',
+    'punch.level': 'MKB_PLVL', 'punch.pitch': 'MKB_PPIT', 'punch.decay': 'MKB_PDEC', 'punch.tone': 'MKB_PTON',
+    'grit.level': 'MKB_GLVL', 'grit.pitch': 'MKB_GPIT', 'grit.decay': 'MKB_GDEC', 'grit.tone': 'MKB_GTON',
+    'click.level': 'MKB_CLVL', 'click.pitch': 'MKB_CPIT', 'click.decay': 'MKB_CDEC', 'click.tone': 'MKB_CTON',
+    'syn.drop': 'MKB_DROP', 'syn.time': 'MKB_TIME', 'syn.shape': 'MKB_SHAPE', 'syn.hold': 'MKB_HOLD', 'syn.asym': 'MKB_ASYM',
+    'lab.curve': 'MKB_CURVE', 'tok': 'MKB_TOK', 'tok.type': 'MKB_TOKT', 'tok.pitch': 'MKB_TOKP', 'tok.len': 'MKB_TOKL',
+    'src.sub': 'MKB_SUB', 'src.col': 'MKB_COL', 'src.punch': 'MKB_PUN', 'src.p0': 'MKB_P0', 'src.p1': 'MKB_P1', 'src.p2': 'MKB_P2',
+    'src.p3': 'MKB_P3', 'src.hit': 'MKB_HIT', 'src.h0': 'MKB_H0', 'src.h1': 'MKB_H1', 'src.h2': 'MKB_H2', 'src.h3': 'MKB_H3',
+    # DIRT: the SUB's effect, the drive, DISTO, SCREAM, PRE EQ, SUB SPLIT, HARMONICS, DRIVE ENV, MID EQ, GLUE, WRECK, TAIL
+    'sub.fx': 'MKD_SFX', 'sub.fa': 'MKD_SFA', 'sub.fb': 'MKD_SFB', 'sub.wet': 'MKD_SWET', 'drive': 'MKD_DRIVE',
+    'disto': 'MKD_DISTO', 't.sub': 'MKD_DSUB', 't.fizz': 'MKD_FIZZ', 't.sus': 'MKD_SUS', 't.drive': 'MKD_DDRV', 't.type': 'MKD_DTYPE',
+    't.screech': 'MKD_SCRCH', 't.tail': 'MKD_DTAIL', 'wv.pos': 'MKD_WPOS', 'wv.table': 'MKD_WTAG', 'wv.scan': 'MKD_WSCAN',
+    'disto2': 'MKD_SCRM', 'src.sc0': 'MKD_SC0', 'src.sc1': 'MKD_SC1', 'src.sc2': 'MKD_SC2',
+    'px.g0': 'MKD_PG0', 'px.g1': 'MKD_PG1', 'px.g2': 'MKD_PG2', 'px.f0': 'MKD_PF0', 'px.f1': 'MKD_PF1', 'px.f2': 'MKD_PF2',
+    'px.q': 'MKD_PQ1', 'px.ql': 'MKD_PQ0', 'px.qh': 'MKD_PQ2', 'px.xo': 'MKD_XO', 'px.sg': 'MKD_XLVL', 'px.sdrv': 'MKD_XDRV',
+    'px.sdec': 'MKD_XDEC', 'ps.h0': 'MKD_H2', 'ps.h1': 'MKD_H3', 'ps.h2': 'MKD_H4', 'ps.h3': 'MKD_H5', 'ps.e0': 'MKD_DE0',
+    'ps.e1': 'MKD_DE1', 'ps.e2': 'MKD_DE2', 'ps.e3': 'MKD_DE3', 'me.g0': 'MKD_MG0', 'me.g1': 'MKD_MG1', 'me.g2': 'MKD_MG2',
+    'me.g3': 'MKD_MG3', 'me.f0': 'MKD_MF0', 'me.f1': 'MKD_MF1', 'me.f2': 'MKD_MF2', 'me.f3': 'MKD_MF3', 'me.q0': 'MKD_MQ0',
+    'me.q1': 'MKD_MQ1', 'me.q2': 'MKD_MQ2', 'me.q3': 'MKD_MQ3', 'me.push': 'MKD_PUSH', 'me.clip': 'MKD_CLIP', 'me.out': 'MKD_OUT',
+    'src.last': 'MKD_LAST', 'wr.type': 'MKD_WT', 'wr.amt': 'MKD_WA', 'wr.tone': 'MKD_WTON', 'wr.mix': 'MKD_WMIX',
+    'lab.mode': 'MKD_TMODE', 'lab.amt': 'MKD_TAMT', 'lab.drive': 'MKD_TDRV', 'src.fix': 'MKD_FIX'}
+
+
+def val(name, v):
+    v = int(round(v))
+    if name == 'wv.table':
+        v = 0xD0 | v
+    assert -128 <= v <= 255, (name, v)
+    return v & 255
+
+
+def half(items, kind):
+    out, at, names = [], [0], []
+    for it in items:
+        assert len(it['name']) <= 8, it['name']
+        names.append(it['name'])
+        for k, v in it['set'].items():
+            f = FIELDS[k]
+            assert f.startswith(kind), (it['name'], k, 'is not in that half')
+            if val(k, v):
+                out.append((f, val(k, v)))
+        at.append(len(out) * 2)
+    return out, at, names
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = json.load(open(os.path.join(here, 'make_kicks.json')))
+    b, bat, bn = half(d['base'], 'MKB_')
+    k, kat, kn = half(d['dirt'], 'MKD_')
+    trim = d.get('trim') or [[0] * len(kn) for _ in bn]
+    assert len(trim) == len(bn) and all(len(r) == len(kn) for r in trim)
+    o = ['/* SPDX-License-Identifier: MPL-2.0 */',
+         '/* MAKE\'s lists: made by tools/make_kicks.py from tools/make_kicks.json, never edited (make2.c includes it) */']
+    for n, names, cells, at in (('BASE', bn, b, bat), ('DIRT', kn, k, kat)):
+        o.append('static const char *const MK_%s_NAME[%d] = {%s};' % (n, len(names), ', '.join('"%s"' % x for x in names)))
+        o.append('static const uint8_t MK_%s[] = {%s};' % (n, ', '.join('%s, %du' % c for c in cells)))
+        o.append('static const uint16_t MK_%s_AT[%d] = {%s};' % (n, len(at), ', '.join('%du' % x for x in at)))
+    o.append('static const int8_t MK_TRIM[%d][%d] = {%s};' % (len(bn), len(kn), ', '.join('{%s}' % ', '.join(map(str, r)) for r in trim)))
+    open(sys.argv[1], 'w').write('\n'.join(o) + '\n')
+
+
+if __name__ == '__main__':
+    main()

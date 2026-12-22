@@ -1,0 +1,77 @@
+# LOAF BREAKER, MOTEUR 2's MAKE (22 Dec 2026, FLEXOR: "vraiment tailler des kicks pour aller dans des sonorités ... diverses
+# et variées"; of the DICE "j'aime pas trop la notion de hasard ... mais implémente le dans la custom"): P's second part, the
+# CUSTOMs': K1 BASE and K2 DIRT, each the kick's OWN half at the left end (byte for byte: khash), K3 DARK / RAW, OFF its
+# middle, K4 DICE: right another kick, left the ones before, each the same again, down to the kick as it came. The MOD and
+# AIR black keys, ROLL SUB with X2 held, the knobs' functions COLOUR, DARK RAW, AIR, ROLL SUB. The CUSTOM's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickmake.txt app/build/scenarios
+wait 4500
+kick_part 51
+wait 400
+khash keep
+expect mkbase 0
+expect mkdirt 0
+shot kq_make.png
+turn K1 1 10
+wait 300
+expect mkbase 1
+expect mkdirt 0
+khash other
+turn K1 1 10
+wait 300
+turn K2 2 10
+wait 300
+expect mkdirt 2
+shot kq_pair.png
+turn K1 -9 10
+wait 300
+expect mkbase 0
+turn K2 -9 10
+wait 300
+expect mkdirt 0
+khash same
+# DICE: 1, 2, 3, back to 2 (the same kick), 0: the kick as it came
+turn K4 2 10
+wait 300
+expect mkdice 2
+khash other
+khash keep
+turn K4 1 10
+wait 300
+turn K4 -1 10
+wait 300
+expect mkdice 2
+khash same
+turn K4 -1 10
+wait 300
+turn K4 1 10
+wait 300
+khash same
+shot kq_dice.png
+turn K4 -5 10
+wait 300
+expect mkdice 0
+expect_msg AS IT CAME
+turn K4 1 10
+wait 300
+turn K4 -1 10
+wait 300
+expect mkdice 0
+# DARK / RAW stops at its middle
+turn K3 5 10
+wait 500
+expect k2dark 10
+shot kq_raw.png
+turn K3 -8 10
+wait 500
+expect k2dark 0
+turn K3 -5 10
+wait 500
+expect k2dark -10
+shot kq_dark.png
+turn K3 5 10
+wait 500
+expect k2dark 0
+# END's left: AIR, never across OFF in one turn
+kick_part 24
+wait 300
+shot kq_end.png

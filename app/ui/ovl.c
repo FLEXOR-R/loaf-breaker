@@ -203,11 +203,15 @@ static const uint8_t BK_GRID[5][10] = {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: the drums back, no KCK) */
     {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
 #elif LB_CUT_DRUMS                          /* (CUSTOM: no snare, hat or clap: their keys out) */
+#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
+    {BKF_KCK, BKF_MOD, BKF_AIR, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
+#else
     {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
+#endif
 #else
     {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, LB_NOBRK ? BKG_NONE : BKF_BMX, BKF_NTE}};
 #endif
-static const char *const BKG_FAM[5] = {"BREAK", "LIVE", "KICK", "SCULPT", "DRUMS"};
+static const char *const BKG_FAM[5] = {"BREAK", "LIVE", "KICK", "SCULPT", LB_KM2 && LB_CUT_DRUMS ? "MORE" : "DRUMS"};
 static const uint16_t BKG_COL[5] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),
                                     RGB(80, 204, 236)};
 static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE from the second row's fourth) */

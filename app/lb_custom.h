@@ -46,6 +46,15 @@
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
                                           * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#if LB_CUSTOM && !LB_NOKICK && !LB_GABBER
+#define LB_KM2 1                         /* (22 Dec 2026, FLEXOR: "différents modes de punch ... différents modes de kick ...
+                                          * pouvoir changer ... comment fonctionne le sub, comment est-ce que c'est généré
+                                          * à la base ... qui gardent aussi les sonorités de base") MOTEUR 2: how the
+                                          * kick's layers are made (dsp kick.h kick_src_t, ui/kick2.c, ui/make2.c): the
+                                          * CUSTOMs' (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#else
+#define LB_KM2 0
+#endif
 #define LB_CPU2K LB_CUT_DRUMS                     /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail dans tes
                                           * CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes the FX
                                           * chain's first pass on the break while the first core makes the kick (app.c

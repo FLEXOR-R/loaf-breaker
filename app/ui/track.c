@@ -348,6 +348,10 @@ static void reset_do(uint32_t w)
         memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));   /* (2 Dec 2026: its WRECK off) */
         memset(kwv_at(set.kslot), 0, sizeof(kick_wv_t));   /* (9 Dec 2026: its WAVE off) */
         memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
+#if LB_KM2
+        memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
+        mk.k = 0u;
+#endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }
@@ -855,7 +859,15 @@ static void track_dropped(void)
 /* LOAF BREAKER (10 Nov 2026, early next gen): 15 PITCH DROP (SYNTH's DROP, its TIME), 16 RUMBLE (its amount, its
  * time), 17 PUNCH (MACRO's), 18 DRUM FLT (the drums' filter, HOME's K3), 19 HOLD (SYNTH's), 20 KICK FX (the
  * kick's two FX slots' mix) */
-#define SK_N 34u                         /* (0.9.62, FLEXOR: 21 SUB DRV, the SUB layer's DRIVE gain; 0.9.85, FLEXOR: "les db+
+#if LB_KM2                                /* (22 Dec 2026, MOTEUR 2: DARK / RAW, the SUB mode's COLOUR, AIR, ROLL SUB, each
+                                          * live: k2_*, kick2.c) */
+#define SK_N 38u
+#define SK_K2 34u
+static uint32_t sk_k2(uint32_t f) { return f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL; }
+#else
+#define SK_N 34u
+#endif
+                                         /* (0.9.62, FLEXOR: 21 SUB DRV, the SUB layer's DRIVE gain; 0.9.85, FLEXOR: "les db+
                                           * et db- des trois fréquences du pre-eq ainsi que les low freq, med freq, high
                                           * freq ... sculpter les kicks en direct ou grâce à une motion": 22-24 PRE LOW, MID,
                                           * HIGH (their gains), 25-27 their frequencies, 28 BRK FLT (the break's DJ filter)) */
@@ -873,23 +885,43 @@ static const char *const SK_NAME[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "DI
                                           "D+ SCREECH", "D+ TAIL", "TUNE", "DECAY", "REV BASS", "GLIDE", "CLEAN SUB",
                                           "MORPH", "PITCH DROP", "RUMBLE", "PUNCH", "DRUM FLT", "HOLD", "KICK FX", "SUB DRIVE",
                                           "PRE LOW", "PRE MID", "PRE HIGH", "PRE LO FREQ", "PRE MID FREQ", "PRE HI FREQ",
-                                          "BRK FLT", "XSUB FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"};
+                                          "BRK FLT", "XSUB FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"
+#if LB_KM2
+                                          , "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+#endif
+                                          };
 static const char *const SK_SHORT[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "D+ DRIVE", "DRIVE", "D+ TYPE", "SCRCH",
                                            "D+ TAIL", "TUNE", "DECAY", "REV B", "GLIDE", "C SUB", "MORPH", "P DROP",
                                            "RUMBLE", "PUNCH", "D FLT", "HOLD", "K FX", "SUB DRV", "P LOW",
                                            "P MID", "P HIGH", "P LO F", "P MID F", "P HI F", "B FLT", "X FREQ", "GATE",
-                                           "P LO Q", "P MID Q", "P HI Q"};
+                                           "P LO Q", "P MID Q", "P HI Q"
+#if LB_KM2
+                                           , "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+#endif
+                                           };
 /* (18 Dec 2026, for room: each name once in SKN_NAME, SK_KNOB's cells a byte each, SKN_*) */
 enum { SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS, SKN_SUB, SKN_SCREAM, SKN_PUSH, SKN_RATIO, SKN_FIZZ,
        SKN_SUSTAIN, SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL, SKN_EMPTY, SKN_SEMITONES, SKN_SUB_DECAY, SKN_START,
        SKN_CURVE, SKN_TIME, SKN_TO_KICK, SKN_FILTER, SKN_HOLD, SKN_FX_1_MIX, SKN_FX_2_MIX, SKN_GAIN, SKN_FREQ,
-       SKN_GATE, SKN_Q, SKN_N };
+       SKN_GATE, SKN_Q,
+#if LB_KM2
+       SKN_HIT, SKN_FADE, SKN_TAME,
+#endif
+       SKN_N };
 static const char *const SKN_NAME[SKN_N] = {"AMOUNT", "ATTACK", "RELEASE", "DUCKS", "SUB", "SCREAM", "PUSH", "RATIO",
                                             "FIZZ", "SUSTAIN", "DRIVE", "TYPE", "SCREECH", "TAIL", "", "SEMITONES",
                                             "SUB DECAY", "START", "CURVE", "TIME", "TO KICK", "FILTER", "HOLD",
-                                            "FX 1 MIX", "FX 2 MIX", "GAIN", "FREQ", "GATE", "Q"};
+                                            "FX 1 MIX", "FX 2 MIX", "GAIN", "FREQ", "GATE", "Q"
+#if LB_KM2
+                                            , "HIT", "FADE", "TAME"
+#endif
+                                            };
 static const uint8_t SK_KNOB[SK_N][4] = {{SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS},
+#if LB_KM2                                /* (22 Dec 2026: SCREAM's HIT, FADE, TAME) */
+                                         {SKN_AMOUNT, SKN_HIT, SKN_FADE, SKN_TAME},
+#else
                                          {SKN_AMOUNT, SKN_SUB, SKN_SCREAM, SKN_PUSH},
+#endif
                                          {SKN_AMOUNT, SKN_RATIO, SKN_ATTACK, SKN_RELEASE},
                                          {SKN_AMOUNT, SKN_SUB, SKN_FIZZ, SKN_SUSTAIN},
                                          {SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL},
@@ -921,12 +953,23 @@ static const uint8_t SK_KNOB[SK_N][4] = {{SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, S
                                          {SKN_GATE, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
-                                         {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}};
+                                         {SKN_Q, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}
+#if LB_KM2
+                                         , {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
+                                         {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY}
+#endif
+                                         };
 /* what a SEL + knob can be given (KNOB, PRESETS), in that order: its code 1..15 is its place + 1 (0: the knob's own) */
-#define SK_CODES 31u                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
+#define SK_CODES (LB_KM2 ? 35u : 31u)                     /* (codes past 15: selk_hi's fifth bit; 0.9.62 SUB DRIVE, 22; 0.9.85 the PRE EQ's
                                           * six and BRK FLT, 23-29: the fifth bit holds them, 31 at most) */
 static const uint8_t SK_CODE[SK_CODES] = {31u, 1u, 32u, 3u, 4u, 6u, 7u, 8u, 5u, 33u, 10u, 11u, 12u, 13u, 14u, 15u, 16u,
-                                          17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 27u, 28u, 29u, 30u};   /* (code 31, the last a knob's five bits hold) */
+                                          17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 27u, 28u, 29u, 30u
+#if LB_KM2
+                                          , 34u, 35u, 36u, 37u
+#endif
+                                          };   /* (code 31, the last a knob's five bits hold) */
 static const uint8_t SK_OWN[4] = {5u, 1u, 7u, 3u};   /* K1 DRIVE, K2 TERROR 2, K3 T+ SCREECH, K4 TERROR (LOAF BREAKER:
                                           * DUCK and COMP no more: the MIXER's MASTER has them) */
 static const char *sk_short(uint32_t f) { return SK_SHORT[f % SK_N]; }
@@ -952,7 +995,7 @@ static uint32_t home_k4(void)
 }
 static void home_k4_set(uint32_t f)
 {
-    kx2.rsv[HK4_RSV] = (uint8_t)(f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
+    kx2.rsv[HK4_RSV] = (uint8_t)(LB_KM2 && f >= 34u ? HK4_TAG | 11u : f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
                                           * firmware's) */
     set2.hk4 = (uint8_t)(f + 1u);
     set_dirty = 1u;
@@ -1022,6 +1065,13 @@ static void selk_value(uint32_t f, int i, char *t)
     uint8_t v;
     int32_t sv;
     t[0] = 0;
+#if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, and SCREAM's HIT, FADE, TAME) */
+    if (f >= SK_K2 || (f == 1u && i)) {
+        if (f == 1u || !i)
+            k2_value(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f), t);
+        return;
+    }
+#endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's gains and frequencies, BRK FLT; 0.9.86 X FREQ) */
         const kick_px_t *x = kpx_at(set.kslot);
         uint32_t b = (f - SK_PRE) % 3u;
@@ -1164,6 +1214,10 @@ static void selk_value(uint32_t f, int i, char *t)
 static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
 {
     uint8_t v;
+#if LB_KM2
+    if (f >= SK_K2 || (f == 1u && i))
+        return f >= SK_K2 && i ? 0.0f : k2_norm(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f));
+#endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's, BRK FLT) */
         const kick_px_t *x = kpx_at(set.kslot);
         uint32_t b = (f - SK_PRE) % 3u;
@@ -1208,9 +1262,19 @@ static void sk_off_v(uint32_t f, int i, char *t) { selk_value(f, i, t); }
 static uint8_t sk_home;                 /* (17 Dec 2026, FLEXOR: SUB DECAY on HOME K4 twice as fast (2.5 until 18 Dec), both ways:
                                          * set by main.c knob_turn round its call) */
 
+#if LB_KM2
+static int32_t sk_top(uint32_t f, int i) { return (f == 1u && !i) || (f == 4u && i == 2) ? 60 : 100; }
+#endif
 static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
+#if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, their own say and safety at OFF) */
+    if (f >= SK_K2 || (f == 1u && i)) {
+        if (f == 1u || !i)
+            k2_turn(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f), d);
+        return;
+    }
+#endif
     if (f != 18u && f != SK_BFLT && !sk_quiet && off_turn(f, f, i, d, sk_off_t, sk_off_v))
         return;                          /* (4 Dec 2026: back from OFF, its value; the filters' OFF is their middle) */
     if (f == 18u) {                      /* LOAF BREAKER: DRUM FLT: HOME K3's own (its say, its change) */
@@ -1322,7 +1386,12 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         else if (f == 2u && i == 1)
             *b = (uint8_t)clamp((int32_t)*b + (d > 0 ? 1 : -1), 0, 7);
         else
+#if LB_KM2                                /* (22 Dec 2026, FLEXOR's: SCREAM stops at 60, SCREECH too; a value saved past it
+                                          * stays, and only comes down) */
+            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, sk_top(f, i) > *b ? sk_top(f, i) : *b);
+#else
             *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+#endif
     }
     if (!sk_quiet) {
         selk_value(f, i, t);
@@ -1359,7 +1428,7 @@ static void selk_assign_k(uint32_t kn, int32_t d)   /* (ENV KNOB's knob, or EDIT
                     break;
                 else if (j != 0u && j != 2u && j != 9u)
                     p++;
-    if (f >= SK_PREQ)
+    if (f >= SK_PREQ && (!LB_KM2 || f < SK_PREQ + 3u))
         p = n_ + (f - SK_PREQ);
     p = (uint32_t)clamp((int32_t)p + (d > 0 ? 1 : -1), 0, (int32_t)SK_CODES - 1);
     if (p >= n_)
@@ -2964,15 +3033,28 @@ static const uint8_t AS_ORD[] = {30u, 28u, 18u};
 static const uint8_t AS_FAM_AT[AS_FAM] = {0u};
 #define AS_N (sizeof AS_ORD / sizeof AS_ORD[0])
 #else
+#if LB_KM2                                /* (22 Dec 2026: MAKE: DARK / RAW, COLOUR, AIR, ROLL SUB) */
+#define AS_FAM 6u
+static const char *const AS_FAM_NAME[AS_FAM] = {"DIST", "SHAPE", "PRE EQ", "XSUB", "HOME", "MAKE"};
+#else
 #define AS_FAM 5u
 static const char *const AS_FAM_NAME[AS_FAM] = {"DIST", "SHAPE", "PRE EQ", "XSUB", "HOME"};
+#endif
 static const uint8_t AS_ORD[] = {3u, 1u, 5u, 21u, 4u, 6u, 7u, 8u,            /* (DIST: DISTO, SCREAM, DRIVE, SUB DRIVE, D+ ..) */
                                  17u, 10u, 15u, 16u, 19u, 13u, 11u, 12u, 14u, 20u,   /* (SHAPE) */
                                  22u, 25u, 31u, 23u, 26u, 32u, 24u, 27u, 33u,   /* (PRE EQ: each band's gain, frequency, Q) */
                                  29u,                                        /* (XSUB) */
-                                 30u, 28u, 18u};                             /* (HOME, its K1-K3: GATE, BRK FLT, DRUM FLT) */
+                                 30u, 28u, 18u                             /* (HOME, its K1-K3: GATE, BRK FLT, DRUM FLT) */
+#if LB_KM2
+                                 , 34u, 35u, 36u, 37u
+#endif
+                                 };
 #define AS_N (sizeof AS_ORD / sizeof AS_ORD[0])
-static const uint8_t AS_FAM_AT[AS_FAM] = {0u, 8u, 18u, 27u, 28u};   /* (each family's first place in AS_ORD) */
+static const uint8_t AS_FAM_AT[AS_FAM] = {0u, 8u, 18u, 27u, 28u
+#if LB_KM2
+                                          , 31u
+#endif
+                                          };   /* (each family's first place in AS_ORD) */
 #endif
 static uint8_t as_foc;                   /* (the knob touched last) */
 static uint8_t as_rec;                   /* (0.9.93: ARP › REC ASN, the same page for REC + K1-K4: ovl.c sets it) */

@@ -9,6 +9,7 @@
  * break engine. Settings from the main loop (kick_set, read once a block); triggers at sample offsets in the render. */
 #pragma once
 #include <stdint.h>
+#include "../lb_custom.h"
 
 enum { KL_SUB, KL_PUNCH, KL_GRIT, KL_CLICK, KICK_LAYERS };
 enum { KFX_OFF, KFX_DRIVE, KFX_CRUNCH, KFX_FILTER, KFX_RING, KICK_FX };
@@ -118,6 +119,35 @@ enum { KTM_CLASSIC, KTM_CLEAN, KTM_SPLIT, KTM_DIRTY, KTM_CHOP, KTM_N };   /* (CH
 float kick_lab_ms(uint32_t what, uint32_t v);   /* KL_END, KL_CROSS, KL_FADE, KL_FTIME as ms; KL_FILT, KL_NOTE as Hz */
 enum { KLM_END, KLM_CROSS, KLM_FADE, KLM_FTIME, KLM_FILT, KLM_NOTE, KLM_SPLIT, KLM_RISE, KLM_CHOP };
 void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
+#if LB_KM2
+/* (22 Dec 2026, MOTEUR 2, FLEXOR: "le punch de la 909 ... on peut avoir différents modes de punch ... pouvoir changer
+ * comment fonctionne le sub, comment est-ce que c'est généré à la base") MODE: how a layer is made at its source. All 0:
+ * as it always was, bit for bit; a mode's settings are its own, so 909 again is the kick as it was.
+ * SUB: the tail's wave (from its third wave on: the hit is PUNCH's). SAW leans (its waves uneven: fat), FIFTH a second
+ * note in the drive (a power chord), REESE two partials drifting, GROWL each wave torn at its start, MOTOR one wave in
+ * two or more torn, GRAVEL each wave torn another way. COLOUR (TONE's knob) how far.
+ * PUNCH: how the note falls on the hit (909: a sine of its own, as ever, lost in a heavy drive). DEPTH, HEIGHT, TIME, and
+ * one of its own. ZAP from very high at once, HOLD held high then down, DOUBLE down two or more times, SCRATCH up and
+ * down, STEPS in steps, SKIN a drum's skin (two partials off the note, dying).
+ * HIT (CLICK's place): a short sound laid over the dirt, not into it */
+enum { KSM_909, KSM_SAW, KSM_FIFTH, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_N };
+enum { KPM_909, KPM_ZAP, KPM_HOLD, KPM_DOUBLE, KPM_SCRATCH, KPM_STEPS, KPM_SKIN, KPM_N };
+enum { KHM_CLICK, KHM_KNOCK, KHM_CRACK, KHM_BKICK, KHM_BSNARE, KHM_N };
+typedef struct {
+    uint8_t sub, punch, hit;             /* KSM_*, KPM_*, KHM_* */
+    uint8_t col;                         /* the SUB mode's COLOUR, 0..100 */
+    uint8_t p[4];                        /* the PUNCH mode's DEPTH, HEIGHT, TIME, own, 0..100 */
+    uint8_t h[4];                        /* the HIT mode's LEVEL, PITCH, LENGTH, own, 0..100 */
+    uint8_t sc[3];                       /* SCREAM's HIT, FADE, TAME, 0..100 (all 0: SCREAM as ever) */
+    uint8_t last;                        /* GLUE's LAST, 0..100 (0 off) */
+    uint8_t roll;                        /* ROLL SUB, 0..100 (0 off) */
+    uint8_t air;                         /* AIR, 0..100 (0 off): the tail's end before the next kick */
+    int8_t dark;                         /* DARK / RAW, -100..100 (0 the kick as it is) */
+    uint8_t fix;                         /* KFX_*: a bit a repaired knob this kick uses (0 as ever) */
+    uint8_t rsv[4];
+} kick_src_t;                            /* 24 bytes; all 0: the kick as it sounded, bit for bit */
+void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
+#endif
 /* LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2: chosen by ear, HARD 909's dry attack and ROLL's chopped tail): TOK, a short
  * pitched attack in front of the layers, into the clip with them (the dirt takes it too); the TAIL GATE, the kick
  * chopped in time from its second 16th on. Each kick its own (the app keeps them apart from kick_lab_t); all 0: as the
@@ -251,7 +281,11 @@ uint32_t kick_cost(uint16_t *w);
  * all than the line: no RUMBLE heard). kick_hear_hit: the next hit (1: a RUMBLE, whose echoes the hits before feed).
  * kick_hear_room: brk_pic_mem past the voice, the caller's while it hears. Main loop */
 #define KICK_HEAR_RUM 0x80000000u
+#if LB_KM2
+#define KICK_HC_BYTES 960u
+#else
 #define KICK_HC_BYTES 720u
+#endif
 typedef union {
     void *p;
     float f;

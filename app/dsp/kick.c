@@ -56,6 +56,12 @@ typedef struct {
     float dm, hen, hdc;                  /* (2 Dec 2026) DRIVE ENV's gain now (-1: taken at the first sample); HARMONICS:
                                           * the level followed, its offset */
     float me[4][2];                      /* (19 Dec 2026) the MID EQ's bells */
+#if LB_KM2
+    float cyc, px, rr, ra, sdc;          /* (22 Dec 2026, MOTEUR 2) the SUB's whole waves since the hit, its last phase,
+                                          * this wave's tear (its ratio, its level), SAW's offset followed */
+    float pz, k1, k2;                    /* PUNCH's fall; SKIN's two partials' levels */
+    uint32_t lf;                         /* GRAVEL's own noise (the same at every hit) */
+#endif
 #if LB_HQ
     float hq_u[2][6], hq_d[2][6];        /* (20 Dec 2026, the CUSTOMs' HQ) the half-bands up and down: each section's last
                                           * input [0] and output [1] */
@@ -111,6 +117,12 @@ typedef struct {
     float xa1, xa2, xa3, xg, xn, xdec;   /* the split's low-pass (LR4: two Butterworths), the lows' drive and their
                                           * make-up, their fall a sample (1: as the kick) */
     float xw;                            /* (0.9.92) the split's weight: 1 on, down to 0 as X FREQ goes OFF (a fade) */
+#if LB_KM2
+    uint8_t sm, pmd;                     /* (22 Dec 2026, MOTEUR 2) the SUB's and PUNCH's modes (kick_src_t) */
+    float s1, s2, s3, s4;                /* the SUB mode's settings (kc_make) */
+    float pd, pH, pT, pk, po, pr2, pk1, pk2;   /* PUNCH's: depth, height (the note's own multiples), time (samples), fall a
+                                          * sample, own, SKIN's partials */
+#endif
     uint8_t me_on;                       /* (19 Dec 2026) the MID EQ: a bit a band not at 0 dB (none: no work) */
     uint8_t gl_clip;                     /* GLUE: KICK_GL_* (0 off) */
     float me_a1[4], me_a2[4], me_a3[4], me_m1[4];   /* the MID EQ's bells (Simper's SVF) */
@@ -130,6 +142,10 @@ typedef struct {
     float hq_trel, hq_tsub, hq_tfz, hq_t2sub, hq_t2scr, hq_sa1, hq_sa2, hq_sa3;   /* their filters at that rate */
 #endif
 } kc_t;
+#if LB_KM2
+static volatile kick_src_t p_src;        /* (22 Dec 2026) kick_set_src */
+BRK_COLD void kick_set_src(const kick_src_t *x) { *(kick_src_t *)&p_src = *x; }
+#endif
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
 static volatile kick_px_t p_px;          /* (0.9.82) kick_set_px */
@@ -142,6 +158,8 @@ BRK_COLD void kick_set_wv(const kick_wv_t *w) { *(kick_wv_t *)&p_wv = *w; }
 #if LB_HQ
 static volatile uint8_t p_hq;            /* (20 Dec 2026, the CUSTOMs) kick_set_hq */
 BRK_COLD void kick_set_hq(uint32_t on) { p_hq = (uint8_t)(on != 0u); }
+#endif
+#if LB_HQ || LB_KM2
 /* a one-pole's step k (y += (x - y) k) at twice the rate, the same time: 1 - (1 - k)^(1/2), as k / (1 + (1 - k)^(1/2))
  * (no cancellation for a small k); the root by three of Newton's steps from the exponent halved (float's precision) */
 BRK_COLD static float hq_sqrt(float x)
@@ -157,6 +175,8 @@ BRK_COLD static float hq_sqrt(float x)
     y = 0.5f * (y + x / y);
     return 0.5f * (y + x / y);
 }
+#endif
+#if LB_HQ
 BRK_COLD static float hq_half(float k) { return k >= 1.0f ? 1.0f : k / (1.0f + hq_sqrt(1.0f - k)); }
 #endif
 #if !LB_CUT_WT
@@ -428,6 +448,87 @@ BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bell
     return db;
 }
 BRK_COLD void kick_set_ps(const kick_ps_t *x) { *(kick_ps_t *)&p_ps = *x; }
+#if LB_KM2
+/* (22 Dec 2026, MOTEUR 2) the kick playing's sources (kick_set_src), after everything else is set */
+BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
+{
+    kick_src_t x = *(const kick_src_t *)&p_src;
+    float a = (float)(x.col > 100u ? 100u : x.col) * 0.01f, f0 = c->f[KL_SUB] * (float)BRK_SR;
+    float dp = (float)(x.p[0] > 100u ? 100u : x.p[0]) * 0.01f, ht = (float)(x.p[1] > 100u ? 100u : x.p[1]) * 0.01f;
+    float tm = (float)(x.p[2] > 100u ? 100u : x.p[2]) * 0.01f, ow = (float)(x.p[3] > 100u ? 100u : x.p[3]) * 0.01f;
+    c->sm = x.sub < KSM_N ? x.sub : 0u;
+    c->pmd = x.punch < KPM_N ? x.punch : 0u;
+    c->s1 = c->s2 = c->s3 = c->s4 = 0.0f;
+    if (c->sm)                           /* (TONE's knob is the mode's COLOUR: SHAPE alone saturates) */
+        c->sub_sat = brk_exp2f_c(brk_clampf((float)syn[KS_SHAPE], -50.0f, 50.0f) * 0.06f);
+    switch (c->sm) {
+    case KSM_SAW:                        /* (s1 its lean, s2 its speed kept) */
+        c->s1 = 0.25f + 0.6f * a;
+        c->s2 = 1.0f / hq_sqrt(1.0f - c->s1 * c->s1);
+        break;
+    case KSM_FIFTH:                      /* (s1, s3 the partials' ratios, s2, s4 their levels) */
+        c->s1 = 1.5f;
+        c->s2 = 0.3f + 0.9f * a;
+        break;
+    case KSM_REESE:
+        c->s1 = 2.05f;
+        c->s2 = 0.4f + 0.8f * a;
+        c->s3 = 3.1f;
+        c->s4 = 0.3f + 0.6f * a;
+        break;
+    case KSM_GROWL:                      /* (s1 the tear's ratio, s2 its level, s3 one wave in n) */
+        c->s1 = 3.0f + 5.0f * a;
+        c->s2 = 2.0f;
+        c->s3 = 1.0f;
+        break;
+    case KSM_MOTOR:
+        c->s1 = 5.0f;
+        c->s2 = 4.0f;
+        c->s3 = (float)(2 + (int32_t)(a * 3.99f));
+        break;
+    case KSM_GRAVEL:
+        c->s1 = 3.0f + 9.0f * a;
+        c->s2 = 3.0f;
+        c->s3 = 1.0f;
+        break;
+    default:
+        break;
+    }
+    if (!c->pmd)
+        return;
+    c->pd = dp;
+    c->pH = 150.0f * brk_exp2f_c(ht * 6.0f) / f0;   /* (150 Hz .. 9.6 kHz above the note) */
+    c->pT = 4.0f * brk_exp2f_c(tm * 5.0f) * 44.1f;   /* (4 .. 128 ms) */
+    c->pk = decay_factor(c->pT * (1.0f / 44.1f));
+    c->po = ow;
+    c->pr2 = c->pk1 = c->pk2 = 0.0f;
+    switch (c->pmd) {
+    case KPM_HOLD:                       /* (its fall: 2 .. 30 ms) */
+        c->pk = decay_factor(2.0f + 28.0f * ow);
+        break;
+    case KPM_DOUBLE:                     /* (how many times again: 1 .. 4) */
+        c->po = (float)(1 + (int32_t)(ow * 3.99f));
+        c->pk = decay_factor(c->pT * (1.6f / 44.1f));
+        break;
+    case KPM_SCRATCH:                    /* (up and down 1 .. 4 times) */
+        c->po = (float)(1 + (int32_t)(ow * 3.99f)) * 0.5f;
+        break;
+    case KPM_STEPS:                      /* (2 .. 8 steps) */
+        c->po = (float)(2 + (int32_t)(ow * 6.99f));
+        break;
+    case KPM_SKIN:                       /* (the partials' ratios, their falls) */
+        c->pH = 1.3f + 1.7f * ht;
+        c->pr2 = c->pH * (1.3f + 0.5f * ow);
+        c->pk1 = decay_factor(c->pT * (2.5f / 44.1f));
+        c->pk2 = decay_factor(c->pT * (1.7f / 44.1f));
+        c->pd = dp * 4.0f;
+        break;
+    default:
+        break;
+    }
+    c->lvl[KL_PUNCH] = 0.0f;             /* (the note's own way down: no sine of PUNCH's own) */
+}
+#endif
 BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *syn, const kick_lab_t *lab, float sb)
 {
     uint32_t i;
@@ -786,6 +887,9 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
                              : 1.0f;
         }
     }
+#if LB_KM2
+    src_make(c, syn);
+#endif
     c->sub_k1 = 1.0f + c->sub_sat;
     c->sg_c = soft(c->g);
     c->wbs = soft(c->wb * c->wg);
@@ -826,6 +930,11 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->wff = 1.0f;
     v->dm = -1.0f;                       /* (2 Dec 2026: DRIVE ENV from the hit; HARMONICS) */
     v->hen = v->hdc = 0.0f;
+#if LB_KM2
+    v->cyc = v->px = v->rr = v->ra = v->sdc = 0.0f;   /* (22 Dec 2026: MOTEUR 2) */
+    v->pz = v->k1 = v->k2 = 1.0f;
+    v->lf = 0x2545F491u;
+#endif
 }
 
 static inline float noise(kv_t *v)
@@ -962,6 +1071,92 @@ BRK_INL float kv_hq(kv_t *v, const kc_t *c, float out, float dirt, float em)
     return 0.5f * (hq_p0(v->hq_d[0], v->hq_d[1], s[1]) + hq_p1(v->hq_d[0], v->hq_d[1], s[0]));   /* (down) */
 }
 #endif
+#if LB_KM2
+/* (22 Dec 2026, MOTEUR 2) the SUB's sample by its mode and PUNCH's: its wave, and how its note falls. ss its sine now, dr
+ * the drop's factor; its phase moved on */
+BRK_INL float kv_src(kv_t *v, const kc_t *c, float ss, float dr)
+{
+    float p = v->ph[KL_SUB], z = ss, ad = 0.0f, inc, t = (float)v->t;
+    if (p < v->px) {                     /* (a wave begins: COLOUR in over the first three, the hit PUNCH's) */
+        float w;
+        v->cyc += 1.0f;
+        w = v->cyc < 3.0f ? v->cyc * (1.0f / 3.0f) : 1.0f;
+        v->rr = c->s1;
+        v->ra = c->s2 * w;
+        if (c->sm == KSM_MOTOR && (uint32_t)v->cyc % (uint32_t)c->s3)
+            v->ra = 0.0f;
+        if (c->sm == KSM_GRAVEL) {
+            v->lf ^= v->lf << 13;
+            v->lf ^= v->lf >> 17;
+            v->lf ^= v->lf << 5;
+            v->rr = 1.5f + (c->s1 - 1.5f) * (float)(v->lf & 1023u) * (1.0f / 1023.0f);
+            v->ra *= 0.3f + 0.7f * (float)(v->lf >> 10 & 1023u) * (1.0f / 1023.0f);
+        }
+    }
+    v->px = p;
+    if (c->sm >= KSM_GROWL) {            /* (the tear: a burst from the wave's start, gone by its end) */
+        float w = 1.0f - p;
+        z += v->ra * w * w * brk_sin_turns(v->rr * p);
+    } else if (c->sm >= KSM_FIFTH) {
+        float P = v->cyc + p, r = P * c->s1;
+        z += v->ra * brk_sin_turns(r - (float)(int32_t)r);
+        if (c->s4 > 0.0f) {
+            r = P * c->s3;
+            z += v->ra * c->s4 * brk_sin_turns(r - (float)(int32_t)r);
+        }
+    }
+    switch (c->pmd) {
+    case KPM_ZAP:
+        ad = v->pz;
+        v->pz *= c->pk;
+        break;
+    case KPM_HOLD:
+        ad = 1.0f;
+        if (t >= c->pT) {
+            ad = v->pz;
+            v->pz *= c->pk;
+        }
+        break;
+    case KPM_DOUBLE: {
+        uint32_t T = (uint32_t)c->pT + 1u;
+        if (v->t && v->t % T == 0u && v->t / T <= (uint32_t)c->po)
+            v->pz = 1.0f;
+        ad = v->pz;
+        v->pz *= c->pk;
+        break;
+    }
+    case KPM_SCRATCH:
+        if (t < c->pT) {
+            float u = brk_sin_turns(t / c->pT * c->po);
+            ad = u * u;
+        }
+        break;
+    case KPM_STEPS:
+        if (t < c->pT)
+            ad = (float)(int32_t)(c->po * (1.0f - t / c->pT) + 0.999f) / c->po;
+        break;
+    case KPM_SKIN: {
+        float P = v->cyc + p, r = P * c->pH;
+        z += c->pd * v->k1 * brk_sin_turns(r - (float)(int32_t)r);
+        r = P * c->pr2;
+        z += 0.7f * c->pd * v->k2 * brk_sin_turns(r - (float)(int32_t)r);
+        v->k1 *= c->pk1;
+        v->k2 *= c->pk2;
+        break;
+    }
+    default:
+        break;
+    }
+    inc = dr;
+    if (c->pmd && c->pmd != KPM_SKIN)
+        inc += ad * c->pd * c->pH;
+    inc *= c->f[KL_SUB] * v->pm;
+    if (c->sm == KSM_SAW && v->cyc >= 2.0f)
+        inc *= (1.0f + c->s1 * ss) * c->s2;
+    v->ph[KL_SUB] += inc < 0.45f ? inc : 0.45f;
+    return soft(z * c->sub_sat) * c->sub_k1 / c->sub_sat;
+}
+#endif
 BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
 {
     float x[KICK_LAYERS], y = 0.0f, d, out, dirt = 1.0f, xlow = 0.0f, em = 1.0f;
@@ -981,9 +1176,16 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
      * its noise still drawn (the other layers' the same as ever) */
 #define KL_ON(i) (c->lvl[i] != 0.0f)   /* (undefined after kv_tick_in) */
     /* SUB: a sine dropping an octave and a half to its pitch, saturated by its tone */
+#if LB_KM2
+    if (c->sm | c->pmd)                  /* (22 Dec 2026: MOTEUR 2's modes) */
+        x[KL_SUB] = kv_src(v, c, ss, 1.0f + c->sdrop * pv);
+    else
+#endif
+    {
     x[KL_SUB] = KL_ON(KL_SUB) ? soft(ss * c->sub_sat) * c->sub_k1 / c->sub_sat
                               : 0.0f;
     v->ph[KL_SUB] += c->f[KL_SUB] * v->pm * (1.0f + c->sdrop * pv);   /* (SYNTH: its DROP) */
+    }
     if (v->hold == 0xFFFFFFFFu)
         v->hold = c->hold_n;
     /* PUNCH: a sine swept down fast from far above */
@@ -1146,6 +1348,12 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c)
         v->dc += (out - v->dc) * 0.0005f;
         out -= v->dc;
     }
+#if LB_KM2
+    if (c->sm == KSM_SAW) {              /* (22 Dec 2026: an uneven wave's offset off) */
+        v->sdc += (out - v->sdc) * 0.002f;
+        out -= v->sdc;
+    }
+#endif
     if (c->me_on)                        /* (19 Dec 2026) the MID EQ: between the drive's clip and DISTO */
         for (i = 0; i < 4u; i++) {
             float *q = v->me[i], v1, v2, v3;

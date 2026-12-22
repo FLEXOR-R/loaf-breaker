@@ -1,0 +1,96 @@
+# LOAF BREAKER, MOTEUR 2 (22 Dec 2026, FLEXOR: "différents modes de punch ... différents modes de kick ... pouvoir changer
+# ... comment fonctionne le sub, comment est-ce que c'est généré à la base ... qui gardent aussi les sonorités de base"):
+# the CUSTOMs' P page (PRESET, SUB, PUNCH, HIT: how each source is made; 909, 909, CLICK at the left end, the kick as it
+# always was, byte for byte: khash), MAKE (BASE, DIRT, DARK / RAW, DICE), a mode's own knobs on its layer's page, the MOD and
+# AIR black keys, the knobs' useful travels, SAVE and a restart. The CUSTOM's CI alone (not GK's: its kick GABBERKIX's).
+#   app/build/host/loaf-breaker_host tests/scenarios/kickmodes.txt app/build/scenarios
+wait 4500
+khash keep
+tap EDIT
+wait 400
+expect k2sub 0
+expect k2punch 0
+expect k2hit 0
+shot km_p.png
+# the SUB's modes: turned past and back, the 909 is the kick again; a mode keeps its COLOUR meanwhile
+turn K2 1 10
+wait 200
+expect k2sub 1
+expect_msg SAW
+khash other
+shot km_saw.png
+turn K2 20 10
+wait 200
+expect k2sub 6
+turn K2 -20 10
+wait 200
+expect k2sub 0
+khash same
+turn K2 -1 10
+wait 200
+expect k2sub 0
+khash same
+# PUNCH's and the HIT's
+turn K3 1 10
+wait 200
+expect k2punch 1
+turn K3 20 10
+wait 200
+expect k2punch 6
+turn K3 -20 10
+wait 200
+khash same
+turn K4 20 10
+wait 200
+expect k2hit 4
+turn K4 -20 10
+wait 200
+khash same
+# a mode's own knobs: on BODY's SUB, ATTACK's PUNCH and CLICK, on MIX
+turn K2 4 10
+turn K3 3 10
+turn K4 1 10
+wait 300
+shot km_three.png
+turn SELECT 1 10
+wait 300
+shot km_hit.png
+turn K1 -2 10
+wait 200
+shot km_hit2.png
+turn ALGO 1 10
+wait 300
+shot km_punch.png
+turn SELECT 1 10
+wait 300
+shot km_mix.png
+turn ALGO 1 10
+wait 300
+turn K4 5 10
+wait 200
+shot km_sub.png
+khash other
+# SAVE, a restart: the kick as it was saved
+khash keep
+tap SAVE
+wait 1200
+reboot
+wait 4500
+khash same
+expect k2sub 4
+expect k2punch 3
+expect k2hit 1
+# the knobs' useful travels: SCREAM ends at 60, the SUB's PITCH at 65 Hz
+kick_part 17
+wait 300
+turn K1 60 10
+wait 200
+expect scream 60
+kset disto2 80
+wait 200
+turn K1 1 10
+wait 200
+expect scream 80
+turn K1 -1 10
+wait 200
+expect scream 78
