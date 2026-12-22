@@ -175,3 +175,31 @@ wait 200
 turn K1 -1 60
 wait 300
 expect k2airk 0
+# DICE left again: the pair chosen before it; K1 turned after a throw: the DIRT its name says, not the throw's (22 Dec 2026)
+kick_part 51
+wait 1500
+turn K1 1 10
+turn K2 2 10
+wait 300
+khash keep
+turn K4 3 10
+wait 300
+expect mkdice 3
+turn K4 -3 10
+wait 300
+expect mkdice 0
+expect mkbase 1
+expect mkdirt 2
+khash same
+turn K1 -1 10
+turn K2 -2 10
+wait 300
+expect mkbase 0
+expect mkdirt 0
+# the Studio turns MAKE's knobs (ED_KNOB, the kick's part 51)
+sysex F0 7D 43 48 08 00 00 33 00 01 F7
+wait 200
+expect mkbase 1
+sysex F0 7D 43 48 08 08 00 33 00 7F F7
+wait 200
+expect mkbase 0

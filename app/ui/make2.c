@@ -19,20 +19,23 @@ enum { MS_KICK, MS_SYN, MS_LAB, MS_X2, MS_PX, MS_WR, MS_PS, MS_WV, MS_ME, MS_SRC
 #define MKO(t, m) (uint8_t)__builtin_offsetof(t, m)
 #define MKL(l, m) {MS_KICK | MK_F, (uint8_t)(sizeof(kick_layer_t) * (l) + __builtin_offsetof(kick_layer_t, m))}
 #define MKB(l, n) {MS_KICK, (uint8_t)(sizeof(kick_layer_t) * (l) + __builtin_offsetof(kick_layer_t, rsv) + (n))}
+#define MKX(l) {MS_KICK | MK_KEEP, (uint8_t)(sizeof(kick_layer_t) * (l) + __builtin_offsetof(kick_layer_t, fx))}
 typedef struct { uint8_t st, off; } mk_f_t;
 enum {
     /* the BASE's */
     MKB_SLVL, MKB_SPIT, MKB_SDEC, MKB_STON, MKB_PLVL, MKB_PPIT, MKB_PDEC, MKB_PTON, MKB_GLVL, MKB_GPIT, MKB_GDEC, MKB_GTON, MKB_CLVL,
     MKB_CPIT, MKB_CDEC, MKB_CTON, MKB_DROP, MKB_TIME, MKB_SHAPE, MKB_HOLD, MKB_ASYM, MKB_CURVE, MKB_TOK, MKB_TOKT, MKB_TOKP, MKB_TOKL,
     MKB_SUB, MKB_COL, MKB_PUN, MKB_P0, MKB_P1, MKB_P2, MKB_P3, MKB_HIT, MKB_H0, MKB_H1, MKB_H2, MKB_H3,
-    MKB_RUM, MKB_RTIME, MKB_STACK, MKB_RBASS, MKB_MORPH, MKB_N,
+    MKB_RUM, MKB_RTIME, MKB_STACK, MKB_RBASS, MKB_RBST, MKB_RBCV, MKB_MORPH, MKB_N,
     /* the DIRT's */
     MKD_SFX = MKB_N, MKD_SFA, MKD_SFB, MKD_SWET, MKD_DRIVE, MKD_DISTO, MKD_DSUB, MKD_FIZZ, MKD_SUS, MKD_DDRV, MKD_DTYPE, MKD_SCRCH,
     MKD_DTAIL, MKD_WPOS, MKD_WTAG, MKD_WSCAN, MKD_SCRM, MKD_SC0, MKD_SC1, MKD_SC2, MKD_PG0, MKD_PG1, MKD_PG2, MKD_PF0, MKD_PF1, MKD_PF2,
     MKD_PQ1, MKD_PQ0, MKD_PQ2, MKD_XO, MKD_XLVL, MKD_XDRV, MKD_XDEC, MKD_H2, MKD_H3, MKD_H4, MKD_H5, MKD_DE0, MKD_DE1, MKD_DE2, MKD_DE3,
     MKD_MG0, MKD_MG1, MKD_MG2, MKD_MG3, MKD_MF0, MKD_MF1, MKD_MF2, MKD_MF3, MKD_MQ0, MKD_MQ1, MKD_MQ2, MKD_MQ3, MKD_PUSH, MKD_CLIP, MKD_OUT,
     MKD_LAST, MKD_WT, MKD_WA, MKD_WTON, MKD_WMIX, MKD_TMODE, MKD_TAMT, MKD_TDRV, MKD_FIX, MKD_FILT, MKD_FTIME,
-    MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1, MK_N
+    MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1,
+    MKD_PFX, MKD_PFA, MKD_PFB, MKD_PWET, MKD_GFX, MKD_GFA, MKD_GFB, MKD_GWET, MKD_CFX, MKD_CFA, MKD_CFB, MKD_CWET, MKD_S2SUB, MKD_S2BRI,
+    MKD_S2PSH, MK_N
 };
 static const mk_f_t MK[MK_N] = {
     MKL(0, level), MKL(0, pitch), MKL(0, decay), MKL(0, tone), MKL(1, level), MKL(1, pitch), MKL(1, decay), MKL(1, tone),
@@ -44,9 +47,9 @@ static const mk_f_t MK[MK_N] = {
     {MS_SRC, MKO(kick_src_t, p[1])}, {MS_SRC, MKO(kick_src_t, p[2])}, {MS_SRC, MKO(kick_src_t, p[3])},
     {MS_SRC | MK_KEEP, MKO(kick_src_t, hit)}, {MS_SRC, MKO(kick_src_t, h[0])}, {MS_SRC, MKO(kick_src_t, h[1])},
     {MS_SRC, MKO(kick_src_t, h[2])}, {MS_SRC, MKO(kick_src_t, h[3])}, {MS_SYN, KS_RUMBLE}, {MS_SYN, KS_RTIME},
-    {MS_LAB | MK_KEEP, MKO(kick_lab_t, src)}, {MS_BASS, 1u}, {MS_MORPH, 0u},
-    {MS_KICK | MK_KEEP, MKO(kick_layer_t, fx)}, MKL(0, fa), MKL(0, fb), MKL(0, wet), {MS_KICK | MK_F, MKO(kick_t, intensity)},
-    MKB(0, 0), MKB(0, 1), MKB(0, 2), MKB(2, 1), MKB(2, 0), MKB(2, 2), MKB(3, 0), MKB(3, 2), {MS_WV, MKO(kick_wv_t, pos)},
+    {MS_LAB | MK_KEEP, MKO(kick_lab_t, src)}, {MS_BASS, 1u}, {MS_BASS, 2u}, {MS_BASS, 3u}, {MS_MORPH, 0u},
+    MKX(0), MKL(0, fa), MKL(0, fb), MKL(0, wet), {MS_KICK | MK_F, MKO(kick_t, intensity)}, MKB(0, 0), MKB(0, 1), MKB(0, 2), MKB(2, 1),
+    MKB(2, 0), {MS_KICK | MK_KEEP, MKO(kick_t, l[2].rsv[2])}, MKB(3, 0), MKB(3, 2), {MS_WV, MKO(kick_wv_t, pos)},
     {MS_WV | MK_KEEP, MKO(kick_wv_t, tag)}, {MS_WV, MKO(kick_wv_t, scan)}, MKB(1, 0), {MS_SRC, MKO(kick_src_t, sc[0])},
     {MS_SRC, MKO(kick_src_t, sc[1])}, {MS_SRC, MKO(kick_src_t, sc[2])}, {MS_PX, MKO(kick_px_t, eq_g[0])},
     {MS_PX, MKO(kick_px_t, eq_g[1])}, {MS_PX, MKO(kick_px_t, eq_g[2])}, {MS_PX, MKO(kick_px_t, eq_f[0])},
@@ -63,7 +66,9 @@ static const mk_f_t MK[MK_N] = {
     {MS_WR, MKO(kick_wr_t, tone)}, {MS_WR, MKO(kick_wr_t, mix)}, {MS_LAB | MK_KEEP, MKO(kick_lab_t, mode)},
     {MS_LAB, MKO(kick_lab_t, amt)}, {MS_LAB, MKO(kick_lab_t, drive)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, fix)},
     {MS_LAB, MKO(kick_lab_t, filt)}, {MS_LAB, MKO(kick_lab_t, ftime)}, {MS_CSUB, 0u}, MKE(0u), MKE(1u), MKE(2u), MKE(3u), MKE(4u),
-    MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}};
+    MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}, MKX(1), MKL(1, fa), MKL(1, fb),
+    MKL(1, wet), MKX(2), MKL(2, fa), MKL(2, fb), MKL(2, wet), MKX(3), MKL(3, fa), MKL(3, fb), MKL(3, wet), MKB(1, 1),
+    MKB(1, 2), MKB(3, 1)};
 /* the stores of the kick playing: where each is, how far apart the kicks' are (0: the one playing's own), its size */
 typedef struct { void *at; uint8_t step, n; } mk_st_t;
 static const mk_st_t MK_ST[MS_N] = {
@@ -190,7 +195,7 @@ static uint32_t mk_rand(uint32_t n)
     return (mk_rng >> 16) % n;
 }
 /* a half put on the kick: h 0 the BASE, 1 the DIRT; its own, or the list's; DICE: its settings moved by up to 15 % of
- * themselves (not a type, a mode, a switch: MK_KEEP) */
+ * themselves (not a type, a mode, a switch: MK_KEEP; a whole number only nearer 0: its knob's end never passed) */
 static void mk_half(mk_t *k, uint32_t h)
 {
     uint32_t f, n = k->half[h];
@@ -210,10 +215,12 @@ static void mk_half(mk_t *k, uint32_t h)
     }
     for (f = at[n - 1u]; f < at[n]; f += 2u) {
         const mk_f_t *m = &MK[t[f]];
-        int32_t v = (int8_t)t[f + 1u], w = (v < 0 ? -v : v) * 15 / 100;
+        int32_t v = (int8_t)t[f + 1u], r = m->st & MK_MID ? v - 50 : v, w = (r < 0 ? -r : r) * 15 / 100;
         uint8_t *d = mk_live(m->st & 15u) + m->off;
-        if (k->dice && !(m->st & MK_KEEP))
-            v = clamp(v + (int32_t)mk_rand((uint32_t)(2 * w + 1)) - w, -100, 100);
+        if (k->dice && !(m->st & MK_KEEP)) {
+            w = (int32_t)mk_rand((uint32_t)(2 * w + 1)) - w;
+            v += !(m->st & MK_F) && (w > 0) == (v > 0) ? -w : w;
+        }
         if (m->st & MK_F)
             *(float *)(void *)d = (float)clamp(v, 0, 100) * 0.01f;
         else
@@ -280,7 +287,10 @@ static void mk_turn(uint32_t id, int32_t d)
         return;                          /* (an end of the list: the kick as it is, what was turned by hand on it too) */
     m = mk_own(h == 1u);
     if (h < 2u) {
-        m->dice = 0u;
+        if (m->dice) {                   /* (a throw left: its other half as the list has it, what its name says) */
+            m->dice = 0u;
+            mk_half(m, h ^ 1u);
+        }
         m->half[h] = (uint8_t)n;
         mk_half(m, h);
     } else {                             /* (throw n: its number its kick; 0: the halves before the first) */
