@@ -238,7 +238,7 @@ static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything
     *kme_at(set.kslot) = *kme_at(n);     /* (19 Dec 2026: its MID EQ, GLUE) */
 #if LB_KM2
     *k2_at(set.kslot) = *k2_at(n);       /* (22 Dec 2026: its modes, MOTEUR 2) */
-    mk_k = 0u;                           /* (MAKE: this one its OWN now) */
+    mk_forget(set.kslot);                /* (MAKE: this one its OWN now) */
 #endif
     set2.kps[set.kslot % KICK_MEMS] = set2.kps[n % KICK_MEMS];   /* (and its POST EQ, MB DRIVE, HARMONICS, DRIVE ENV) */
     changed_kick();
@@ -2186,7 +2186,7 @@ static void kick_knob_turn(int i, int32_t d)
             memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
 #if LB_KM2
             memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
-            mk_k = 0u;                   /* (MAKE: this preset its OWN now) */
+            mk_forget(set.kslot);        /* (MAKE: this preset its OWN now) */
 #endif
             memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
             klab.cur.pre = (uint8_t)(ui.kpreset + 1u);   /* (the PRESET it shows, as its memory's, 0.9.2) */

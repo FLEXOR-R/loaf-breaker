@@ -1423,8 +1423,7 @@ static kick_src_t *k2_at(uint32_t k);   /* (22 Dec 2026: its MOTEUR 2 modes and 
 static uint32_t k2_crk_time(void);
 #endif
 #if LB_KM2
-static uint8_t mk_k;                     /* (MAKE, ui/make2.c: 1 + the kick whose own half or halves it keeps; 0 none: the
-                                          * kick replaced whole, a PRESET, a copy, a reset) */
+static void mk_forget(uint32_t k);       /* (MAKE, ui/make2.c: kick k replaced whole, a PRESET, a copy, a reset: its OWN) */
 #endif
 static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the SEL layer kept) */
 {
@@ -1437,7 +1436,8 @@ static void kx2_defaults(void)           /* (the kicks' TOK and TAIL GATE; the S
 #if LB_KM2
         for (k = 0; k < KICK_MEMS; k++)
             memset(k2_at(k), 0, sizeof(kick_src_t));
-        mk_k = 0u;                       /* (MAKE: no kick's own kept) */
+        for (k = 0; k < KICK_MEMS; k++)
+            mk_forget(k);                /* (MAKE: no kick's own kept) */
 #endif
     }
     memset(set2.kwr, 0, sizeof set2.kwr);   /* (2 Dec 2026: their WRECK off too) */

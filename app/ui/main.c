@@ -5463,6 +5463,12 @@ static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no messa
         ui.kpage = KP_LOUD;
         return 1;
     }
+#if LB_KM2
+    if (p == KP_PART_MAKE) {             /* (22 Dec 2026: MAKE) */
+        ui.kpage = KP_MAKE;
+        return 1;
+    }
+#endif
     if (p == KP_PART_PS + 3u)            /* (MB DRIVE: out on 9 Dec 2026) */
         return 0;
     if (p == KP_PART_WRK || (p >= KP_PART_PS && p < KP_PART_PS + 6u)) {   /* (5 Dec 2026: WRECK, the KICK EQ's LOW MID
@@ -7216,7 +7222,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 kfx_get(k);
                 memcpy(set.keq, q, sizeof q);
             }
-            mk_k = 0u;
+            mk_forget(set.kslot);
             changed_kick();
             changed_fx();
         }
@@ -7233,7 +7239,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             else
                 *d = (uint8_t)v;
         }
-        mk_k = 0u;
+        mk_forget(set.kslot);
         changed_kick();
         changed_fx();
         return 1;
@@ -7297,7 +7303,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         } else if (!strncmp(a, "make.", 5)) {  /* (MAKE's K1, K2, K4 at place N: make.base, make.dirt, make.dice) */
             uint32_t id = a[5] == 'b' ? K2_BASE : a[6] == 'i' && a[7] == 'r' ? K2_DIRT : K2_DICE;
             int32_t g, c;
-            for (g = 0; g < 1000 && (c = !mk_here() ? 0 : (int32_t)(id == K2_DICE ? mk.dice : mk.half[id - K2_BASE])) != n; g++)
+            for (g = 0; g < 1000 && (c = !mk_here() ? 0 : (int32_t)(id == K2_DICE ? mk_here()->dice : mk_here()->half[id - K2_BASE])) != n; g++)
                 mk_turn(id, c < n ? 1 : -1);
 #endif
         } else if (!strncmp(a, "me.", 3) && a[3] && (a[3] == 'p' || a[3] == 'c' || a[3] == 'o' ||
@@ -8006,9 +8012,9 @@ int app_expect(const char *what, int *got)
         v[430] = s->dark;
         v[431] = k2_air;
         v[432] = (kpx_at(set.kslot)->xoff2 & KO2_MOD) != 0u;
-        v[433] = mk_here() ? mk.half[0] : 0;
-        v[434] = mk_here() ? mk.half[1] : 0;
-        v[435] = mk_here() ? mk.dice : 0;
+        v[433] = mk_here() ? mk_here()->half[0] : 0;
+        v[434] = mk_here() ? mk_here()->half[1] : 0;
+        v[435] = mk_here() ? mk_here()->dice : 0;
         v[436] = (int)(host_khash() & 0xFFFFFu);
     }
 #endif
