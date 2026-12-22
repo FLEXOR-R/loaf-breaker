@@ -13,30 +13,29 @@
 enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
        K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
 static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DIRT", "DARK RAW", "DICE", "COLOUR", "DEPTH",
-                                          "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "", "HIT", "FADE", "TAME", "LAST",
+                                          "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "DUCK", "HIT", "FADE", "TAME", "LAST",
                                           "ROLL SUB", "AIR", "END"};
 #define K2_MODES 7u                      /* (the longest of the three lists) */
 static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
 _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
 static const char *const K2_MODE[3][K2_MODES] = {
     {"909", "SAW", "FIFTH", "REESE", "GROWL", "MOTOR", "GRAVEL"},
-    {"909", "ZAP", "HOLD", "DOUBLE", "SCRATCH", "STEPS", "SKIN"},
+    {"909", "808", "WOOD", "WHIP", "STAIRS", "RIP", "DOUBLE"},
     {"CLICK", "KNOCK", "SNAP", "BRK KICK", "BRK SNR"}};
 /* what each does, in the picture's few words (22 letters at most) */
 static const char *const K2_SAY[3][K2_MODES] = {
     {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "A SECOND NOTE IN IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
      "AN ENGINE TURNING", "BROKEN CONCRETE"},
-    {"THE 909'S THUMP", "DROPS FROM VERY HIGH", "HELD HIGH, THEN DROPS", "DROPS TWICE", "UP AND DOWN",
-     "DROPS IN STEPS", "A DRUM'S SKIN"},
+    {"THE 909'S THUMP", "A LONG BEND DOWN", "A BLOCK OF WOOD", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
+     "TORN ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
     {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {50u}, {50u}, {50u}},
-    {{0u, 0u, 0u, 0u}, {60u, 60u, 40u, 0u}, {60u, 40u, 40u, 30u}, {60u, 45u, 50u, 30u}, {50u, 40u, 50u, 40u},
-     {60u, 45u, 50u, 50u}, {60u, 40u, 50u, 50u}},
-    {{0u, 0u, 0u, 0u}, {70u, 40u, 40u, 0u}, {70u, 50u, 40u, 0u}, {70u, 50u, 60u, 0u}, {70u, 50u, 60u, 0u}}};
-static const char *const K2_POWN[KPM_N] = {"", "", "FALL", "TIMES", "TURNS", "STEPS", "SPREAD"};   /* (PUNCH's K4) */
-static const char *const K2_HOWN[KHM_N] = {"", "", "", "", ""};   /* (the HIT's K4) */
+    {{0u, 0u, 0u, 0u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u},
+     {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}},
+    {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
+static const char *const K2_POWN[KPM_N] = {"", "HANG", "FALL", "BODY", "FLOORS", "GRAIN", "BODY"};   /* (PUNCH's K4) */
 
 static kick_src_t *k2_cur(void) { return k2_at(set.kslot); }
 static uint8_t *k2_modep(kick_src_t *s, uint32_t w) { return w == 0u ? &s->sub : w == 1u ? &s->punch : &s->hit; }
@@ -91,11 +90,14 @@ static const char *k2_name(uint32_t id)
         return "HIT";
     if (id == K2_P3)
         return K2_POWN[k2_mode(1u)];
-    if (id == K2_H3)
-        return K2_HOWN[k2_mode(2u)];
     if (id == K2_END && k2_cur()->air)
         return "AIR";
     return K2_NAME[id < K2_N ? id : 0u];
+}
+static float k2_note_hz(void)            /* (the SUB's note: LAB's NOTE or its PITCH, TUNE) */
+{
+    return (klab.cur.note ? kick_lab_ms(KLM_NOTE, klab.cur.note) : kick_pitch_hz(KL_SUB, set.kick.l[KL_SUB].pitch)) *
+           brk_exp2f_c((float)set.ksyn[KS_TUNE] * (1.0f / 12.0f));
 }
 static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
 {
@@ -138,25 +140,34 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     m = k2_mode(1u);
-    if (id == K2_P1 && m != KPM_SKIN) {  /* (HEIGHT: how far over the note it falls from) */
-        hz_text(150.0f * brk_exp2f_c((float)v * 0.06f), t);
+    if (id >= K2_P1 && id <= K2_P3) {    /* (PUNCH's: where the note falls from, how long, its own) */
+        float f = kick_punch_unit(m, id - K2_P0, v);
+        if (id == K2_P1) {
+            hz_text(m == KPM_808 ? k2_note_hz() * (1.0f + f) : f, t);
+            return;
+        }
+        if (id == K2_P2 || m == KPM_808 || m == KPM_WOOD || m == KPM_RIP) {
+            ms_text(f, t);
+            return;
+        }
+        v = (uint32_t)(f + 0.5f);
+    }
+    if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH, DUCK) */
+        int32_t s = (int32_t)(v * 36u + 50u) / 100 - 18;
+        if (s > 0)
+            text_cat(t, "+");
+        int_text(s, t + (s > 0));
+        text_cat(t, " ST");
         return;
     }
-    if (id == K2_P2) {                   /* (TIME) */
-        ms_text(4.0f * brk_exp2f_c((float)v * 0.05f), t);
-        return;
-    }
-    if (id == K2_P3 && m == KPM_HOLD) {
-        ms_text(2.0f + 0.28f * (float)v, t);
-        return;
-    }
-    if (id == K2_P3 && (m == KPM_DOUBLE || m == KPM_SCRATCH || m == KPM_STEPS)) {
-        int_text((int32_t)(m == KPM_STEPS ? 2u + v * 7u / 101u : 1u + v * 4u / 101u), t);
+    if (id == K2_H2 || id == K2_H3) {
+        ms_text(id == K2_H2 ? 8.0f + 0.32f * (float)v : 20.0f + 0.64f * (float)v, t);
         return;
     }
     int_text((int32_t)v, u);
     text_cat(t, u);
-    text_cat(t, "%");
+    if (id != K2_P3 || m != KPM_STAIRS)
+        text_cat(t, "%");
 }
 static float k2_norm(uint32_t id)
 {

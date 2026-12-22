@@ -126,12 +126,14 @@ void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
  * SUB: the tail's wave (from its third wave on: the hit is PUNCH's). SAW leans (its waves uneven: fat), FIFTH a second
  * note in the drive (a power chord), REESE two partials drifting, GROWL each wave torn at its start, MOTOR one wave in
  * two or more torn, GRAVEL each wave torn another way. COLOUR (TONE's knob) how far.
- * PUNCH: how the note falls on the hit (909: a sine of its own, as ever, lost in a heavy drive). DEPTH, HEIGHT, TIME, and
- * one of its own. ZAP from very high at once, HOLD held high then down, DOUBLE down two or more times, SCRATCH up and
- * down, STEPS in steps, SKIN a drum's skin (two partials off the note, dying).
+ * PUNCH: how the note falls on the hit (909: a sine of its own, as ever, lost in a heavy drive). DEPTH (0: the 909's way,
+ * 100: the mode's alone), HEIGHT, TIME, and one of its own: 808 a long slow bend (own HANG: the note held up first),
+ * WOOD a short low tone, then let go (FALL: how softly), WHIP from very high at once, nearly a click (BODY: the SUB's own
+ * fall kept under it), STAIRS down by equal steps (FLOORS: 2..5), RIP torn by chance (GRAIN), DOUBLE down twice, a flam
+ * (BODY too). Good at 100 50 50 50, every one.
  * HIT (CLICK's place): a short sound laid over the dirt, not into it */
 enum { KSM_909, KSM_SAW, KSM_FIFTH, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_N };
-enum { KPM_909, KPM_ZAP, KPM_HOLD, KPM_DOUBLE, KPM_SCRATCH, KPM_STEPS, KPM_SKIN, KPM_N };
+enum { KPM_909, KPM_808, KPM_WOOD, KPM_WHIP, KPM_STAIRS, KPM_RIP, KPM_DOUBLE, KPM_N };
 enum { KHM_CLICK, KHM_KNOCK, KHM_CRACK, KHM_BKICK, KHM_BSNARE, KHM_N };
 typedef struct {
     uint8_t sub, punch, hit;             /* KSM_*, KPM_*, KHM_* */
@@ -147,6 +149,16 @@ typedef struct {
     uint8_t rsv[4];
 } kick_src_t;                            /* 24 bytes; all 0: the kick as it sounded, bit for bit */
 void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
+/* a PUNCH mode's knob k at v, for the screen: 1 HEIGHT in Hz (the 808's: times the note, over it), 2 TIME in ms, 3 its own
+ * (HANG, FALL, GRAIN in ms, STAIRS' FLOORS, BODY 0..100) */
+float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v);
+/* MOTEUR 2: hit */
+#include "brk.h"
+/* HIT's samples, one place for the four modes: KNOCK's and CRACK's worked out, BKICK's and BSNARE's the first
+ * milliseconds of the loudest kick or snare (one alone, if there is) of b, the break playing, by its Slice Map (no roles: CRACK's). Main loop, each
+ * frame (b 0: not now, its samples being written): made again when the kick playing asks for another mode, or again
+ * (another break), never under a hit that sounds; 1: made */
+int kick_hit_load(const brk_break_t *b, int again);
 #endif
 /* LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2: chosen by ear, HARD 909's dry attack and ROLL's chopped tail): TOK, a short
  * pitched attack in front of the layers, into the clip with them (the dirt takes it too); the TAIL GATE, the kick
@@ -324,6 +336,9 @@ void kick_hit(void);                     /* main loop (a MIDI note): a kick at t
  * drive and TERROR. Main loop */
 void kick_set_bass(float glide_ms, float rb_level, float rb_start, float rb_curve);
 void kick_set_beat(float spb);           /* render, each block: samples a beat (the REVERSE BASS's beat) */
+#if LB_KM2
+void kick_beat(uint32_t at);             /* (MOTEUR 2: live) render: a beat falls on the next render's sample at */
+#endif
 /* LOAF BREAKER: CLEAN SUB, 0..1: a pure sine at the SUB's note (its drop, its envelope) laid after all the
  * distortion, the distorted kick's own lows (under ~90 Hz) taken out as much: round bass under the dirt. Main loop */
 void kick_set_clean_sub(float amount);

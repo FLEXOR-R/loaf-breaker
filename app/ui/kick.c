@@ -3308,11 +3308,15 @@ static void kick_picture(int32_t top)
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)top; return;
 #endif
-    const kick_t *k = &set.kick;
     uint32_t i;
     int32_t x, py = 0;
+#if LB_KM2
+    float hz = k2_note_hz();
+#else
+    const kick_t *k = &set.kick;
     float hz = (klab.cur.note ? kick_lab_ms(KLM_NOTE, klab.cur.note) : kick_pitch_hz(KL_SUB, k->l[KL_SUB].pitch)) *
                brk_exp2f_c((float)set.ksyn[KS_TUNE] * (1.0f / 12.0f));   /* (LOAF BREAKER: LAB's NOTE) */
+#endif
     float drop = 2.0f * brk_exp2f_c((float)set.ksyn[KS_DROP] * 0.04f);
     float tms = 120.0f * brk_exp2f_c((float)set.ksyn[KS_TIME] * 0.04f);
     char t[32], u[8];                    /* (t: the part's words, "PRESETS: EARLY NEXT GEN": room to spare) */

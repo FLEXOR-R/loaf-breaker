@@ -726,6 +726,9 @@ static void reset_all(void)
  * break, after a split): the old way, the old break on until just before the loop's end, muted as late as the decode
  * allows (brk_ld_ms, brk_fr_ms: the frame's gap and the decode measured on the machine); stopped or in the GAP, at once */
 static uint16_t brk_ld_ms = 40u, brk_fr_ms = 20u;
+#if LB_KM2
+static uint8_t hit_new;                  /* MOTEUR 2: hit (another break since its samples were taken) */
+#endif
 /* (the new break whole: its roles, then the strip's pictures. 9 Dec 2026, FLEXOR: "quand le break change et que je
  * lance un kick ça loupe l'input": done in the frame it came in, on the loop's first beat, they held the keys' reading;
  * now the roles the frame after, the pictures a few ms a frame: post_poll, from break_poll each frame) */
@@ -742,6 +745,9 @@ static void post_poll(void)
     uint32_t t0;
     if (post_st == 1u) {
         brk_auto_roles((brk_break_t *)post_b);
+#if LB_KM2
+        hit_new = 1u;                    /* MOTEUR 2: hit */
+#endif
         wave_later(post_b);
         post_st = 2u;
         return;
@@ -755,11 +761,26 @@ static void post_poll(void)
     post_st = 0u;
     ui.redraw |= RG_WAVE | RG_BLOCKS;
 }
+#if LB_KM2
+/* MOTEUR 2: hit */
+static void hit_poll(void)               /* (HIT's samples again: another mode, another break) */
+{
+    const brk_break_t *b = gl.stage || post_st == 1u ? 0 : post_b ? post_b : brk_get_break();
+    if (kick_hit_load(b, hit_new)) {
+        hit_new = 0u;
+        kv_sig = 0u;                     /* (the kick's picture again) */
+        ui.redraw |= RG_BLOCKS;
+    }
+}
+#endif
 static void break_poll(void)
 {
     static uint32_t mark, last;
     static uint8_t muting;
     uint32_t now = plat_ms();
+#if LB_KM2
+    hit_poll();                          /* MOTEUR 2: hit (the roles the frame before: post_poll) */
+#endif
     post_poll();
     if (brk_pick >= 0 && (!playing_now() || now - brk_pick_t >= BRK_PICK_MS)) {   /* (the break browsed: asked now) */
         uint32_t i = (uint32_t)brk_pick;

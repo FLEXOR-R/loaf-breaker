@@ -5481,7 +5481,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * a kick there already: that one) */
                     k16_seen = k16_n;
                     if (nk < 8u && !(nk && ka[nk - 1u] == off[k])) {
-                        kpm[nk] = k16_pf;
+                        kpm[nk] = LB_KM2 ? -k16_pf : k16_pf;   /* (MOTEUR 2: live: below 0, by hand) */
                         kkm |= 1u << nk;
                         ka[nk++] = off[k];
                     } else if (nk)
@@ -5641,7 +5641,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     kpm[i] = kpm[i - 1u];
                 }
                 ka[0] = 0u;
-                kpm[0] = k16_pf;
+                kpm[0] = LB_KM2 ? -k16_pf : k16_pf;
                 nk++;
                 k16_seen = k16_n;
             }
@@ -5656,6 +5656,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     kpm[i] *= nte_kf;
             kick_pitches(kpm);
             kick_set_beat((float)BRK_SR * 60.0f / brk_get_tempo());   /* (TEST: the REVERSE BASS's beat) */
+#if LB_KM2
+            for (i = 0; i < ne; i++)     /* (MOTEUR 2: live: the beat in this block, for ROLL SUB and AIR) */
+                if (!(idx[i] & 3u))
+                    kick_beat(off[i]);
+#endif
             if (drum_mute) {             /* (0.9.96: KDR KSN KHH KCP: the drums switched off quiet) */
                 uint32_t a, b = 0u;
                 for (a = 0; a < np; a++) {
