@@ -5,8 +5,9 @@ its DIRT (what is done to it), each a few settings by name, as the simulator's `
 half is 0. And TRIM: each pair's gain, half dBs, so that every pair is as loud (measured by the kick lab's bench, K-weighted).
 
     python3 tools/make_kicks.py app/ui/make2_tab.h      (regenerate it, never edit it)
+    HOST SCENARIO DIR | python3 tools/make_kicks.py --halves   (each `mkdump` of the simulator: that kick's two halves, as JSON)
 """
-import json, os, sys
+import json, os, re, sys
 
 FIELDS = {   # the setting's name: its id in make2.c
     # BASE: the layers (percents), the drop, TOK, the modes
@@ -58,8 +59,31 @@ def half(items, kind):
     return out, at, names
 
 
+def halves(text, here):
+    """the simulator's mkdump (id value lines) as {"base": {..}, "dirt": {..}}, the settings by name"""
+    src = open(os.path.join(here, '..', 'app', 'ui', 'make2.c'), encoding='utf-8').read()
+    ids = [x for x in re.findall(r'MK[BD]_\w+', re.sub(r'/\*.*?\*/', '', src[src.index("enum {\n    /* the BASE's"):src.index('static const mk_f_t MK[')], flags=re.S))]
+    ids = [x for i, x in enumerate(ids) if x != 'MKB_N']   # (MKB_N: the count, MKD_SFX takes its place)
+    name = {v: k for k, v in FIELDS.items()}
+    out, cur = [], {'base': {}, 'dirt': {}}
+    for m in re.finditer(r'^  mk (?:(\d+) (-?\d+)|end)$', text, re.M):
+        if m.group(1) is None:
+            out.append(cur)
+            cur = {'base': {}, 'dirt': {}}
+            continue
+        i = ids[int(m.group(1))]
+        v = int(m.group(2))
+        if i == 'MKD_WTAG':
+            v &= 15
+        cur['base' if i.startswith('MKB_') else 'dirt'][name[i]] = v
+    return out
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
+    if sys.argv[1] == '--halves':
+        print(json.dumps(halves(sys.stdin.read(), here), indent=1))
+        return
     d = json.load(open(os.path.join(here, 'make_kicks.json')))
     b, bat, bn = half(d['base'], 'MKB_')
     k, kat, kn = half(d['dirt'], 'MKD_')

@@ -7175,6 +7175,21 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         fclose(f);
         return 1;
     }
+#if LB_KM2
+    if (!strcmp(cmd, "mkdump")) {        /* mkdump: the kick selected as MAKE's two halves, every setting that is something: its
+                                          * id (make2.c MKB_*, MKD_*) and its value (tools/make_kicks.py --halves reads it) */
+        uint32_t f;
+        for (f = 0; f < MK_N; f++) {
+            uint8_t *d = mk_live(MK[f].st & 15u) + MK[f].off;
+            int32_t v0 = MK[f].st & MK_MID ? 50 : 0, v1 = MK[f].st & MK_F ? (int32_t)(*(float *)(void *)d * 100.0f + 0.5f)
+                       : f == MKD_WTAG ? *d : (int8_t)*d;
+            if (v1 != v0)
+                printf("  mk %u %d\n", (unsigned)f, (int)v1);
+        }
+        printf("  mk end\n");
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "kset")) {          /* kset NAME VALUE: one of the kick's settings exactly as its knob shows it (the
                                           * listening pages of kicks FLEXOR makes presets from): disto, disto2 0..100;
                                           * dtype 0..8 (FOLD ..); sw.dst, sw.drv, sw.xsb, sw.peq 1 heard / 0 off (the black keys' switches); drive, grit, punch, click, sub (levels) %; subdrv %
