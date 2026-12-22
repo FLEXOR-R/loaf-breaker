@@ -215,13 +215,9 @@ static void intro_draw(uint32_t now)
             cv_begin(240, 36, C_BLACK);
             for (x = 0; x < shown * 15u && x < 240u; x++) {
                 const uint8_t *v = PP_WAVE[x];
-                uint32_t m = v[0] > v[1] ? v[0] : v[1], br = 110u + (uint32_t)v[3] * 145u / 255u;
-                int32_t h = (int32_t)((uint32_t)v[3] * 32u / 255u);
-                if (v[2] > m)
-                    m = v[2];
-                if (m && h)
-                    cv_rect((int32_t)x, 36 - (int32_t)band * 36 - h, 1, 2 * h + 1,
-                            RGB(v[0] * 255u / m * br / 255u, v[1] * 255u / m * br / 255u, v[2] * 255u / m * br / 255u));
+                int32_t h = v[2];
+                if (h)
+                    cv_rect((int32_t)x, 36 - (int32_t)band * 36 - h, 1, 2 * h + 1, (uint16_t)(v[0] << 8 | v[1]));
             }
             sfx_splash_d = 255u;         /* (no screen effect on it: its colours clean) */
             cv_blit(0, 38u + band * 36u);

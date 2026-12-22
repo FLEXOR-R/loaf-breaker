@@ -3520,8 +3520,6 @@ static volatile float meter_l, meter_r;  /* the output's peaks as it leaves (aft
                                           * ~20 dB a second: the render writes, the header's meter reads */
 static volatile uint8_t out_sound;       /* LOAF BREAKER: a block was heard (over -60 dB, after MASTER): the render sets
                                           * it, AUTO SAVE clears it (no save while a tail, an echo, still sounds) */
-#define LR_TEST_LEN (4u * BRK_SR)
-static volatile uint32_t lr_test;        /* the left / right test (BT AUDIO K3 while streaming): samples left of it */
 
 /* (9 Dec 2026, FLEXOR: "quand le break change et que je lance un kick ça loupe l'input": the whole of it in the frame
  * the new break came in held the main loop, the keys read late) the strip's pictures worked out a column at a time:
@@ -5868,24 +5866,6 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     crash *= 0.99993f;
                 }
             }
-        }
-        if (lr_test) {                   /* the left / right test: a low beep on the left, then a high one on the
-                                          * right, twice (4 s), over everything else */
-            static float ph;
-            uint32_t left = lr_test;
-            for (i = 0; i < m; i++) {
-                uint32_t t = LR_TEST_LEN - left, seg = t / (LR_TEST_LEN / 4u);   /* 0 L, 1 R, 2 L, 3 R */
-                float on = (t % (LR_TEST_LEN / 4u)) < (LR_TEST_LEN / 4u) * 3u / 4u ? 0.5f : 0.0f;
-                float x = on * brk_sin_turns(ph);
-                ph += (seg & 1u ? 880.0f : 440.0f) / (float)BRK_SR;
-                if (ph >= 1.0f)
-                    ph -= 1.0f;
-                l[i] = seg & 1u ? 0.0f : x;
-                r[i] = seg & 1u ? x : 0.0f;
-                if (left > 1u)
-                    left--;
-            }
-            lr_test = left > 1u ? left : 0u;
         }
         if ((gap_was || ngev) && !b_gapm) {   /* LOAF BREAKER: the GAP, silence (in ~1 ms) till the drop, the crash on it */
             static float gg = 1.0f;
