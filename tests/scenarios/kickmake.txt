@@ -71,10 +71,28 @@ shot kq_dark.png
 turn K3 5 10
 wait 500
 expect k2dark 0
-# END's left: AIR, never across OFF in one turn
-kick_part 24
+# TAIL: END's left: AIR, never across OFF in one turn; an END set before AIR came, from its own knob, still there after
+kick_part 28
 wait 300
+kset lab.end 0
+turn K4 -2 20
+wait 400
+expect k2air 10
 shot kq_end.png
+turn K4 4 20
+wait 400
+expect k2air 0
+expect kl_end 0
+turn K4 3 20
+wait 400
+expect kl_end 3
+kset src.air 20
+turn K4 7 20
+wait 400
+expect k2air 0
+expect kl_end 3
+kset lab.end 0
+wait 100
 # a kick replaced whole (a PRESET, a copy, a reset) is its OWN at once: MAKE's lists back at OWN, nothing of the one before
 kick_part 51
 wait 300

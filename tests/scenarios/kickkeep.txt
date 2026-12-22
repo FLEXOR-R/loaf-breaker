@@ -1,0 +1,177 @@
+# MOTEUR 2: what is kept and what lets go (22 Dec 2026, the reviewers' cases). The CUSTOM's simulator (LB_KM2)
+wait 4500
+expect kslot 3
+# a mode tried out, not saved: another group of patterns brought in stopped (this one written) never saves it
+tap SAVE
+wait 800
+khash keep
+kick_part 32
+wait 100
+turn K2 3 10
+wait 200
+expect k2sub 3
+tap SEQ
+wait 200
+tapkey w3
+wait 200
+turn PRESET 16 10
+wait 800
+expect pattern 16
+reboot
+wait 4500
+expect k2sub 0
+khash same
+# the same while playing: the group parked, written as PLAY stops
+tap PLAY
+wait 400
+kick_part 32
+wait 100
+turn K2 3 10
+wait 200
+tap SEQ
+wait 200
+tapkey w3
+wait 200
+turn PRESET 16 10
+wait 3500
+expect parked 1
+tap PLAY
+wait 1000
+expect parked 0
+reboot
+wait 4500
+expect k2sub 0
+khash same
+# saved, a mode is there after a power-off
+kick_part 32
+wait 100
+turn K2 3 10
+wait 200
+tap SAVE
+wait 800
+reboot
+wait 4500
+expect k2sub 3
+kick_part 32
+wait 100
+turn K2 -3 10
+wait 200
+# MAKE, then a built-in PRESET that leaves the KICK EQ and CLEAN SUB as they are: his own, not a list's
+kset csub 40
+kick_part 51
+wait 100
+turn K2 1 10
+wait 200
+expect mkdirt 1
+kick_part 32
+wait 100
+turn K1 1 10
+turn K1 -1 10
+wait 200
+expect csub 40
+kset csub 0
+# a mode's knobs as they were left come back with it, on this kick; another PRESET: its first ones
+turn K3 1 40
+wait 100
+expect k2punch 1
+kick_part 3
+wait 100
+turn K1 -5 30
+wait 200
+expect k2p0 90
+kick_part 32
+wait 100
+turn K3 -1 40
+wait 100
+turn K3 1 40
+wait 100
+expect k2p0 90
+turn K3 -1 40
+wait 100
+turn K1 1 60
+wait 100
+turn K3 1 40
+wait 100
+expect k2p0 100
+turn K1 -1 60
+wait 100
+expect k2punch 0
+# PUNCH's effect has nothing to work on with a mode: its page gives way to the layer's, wherever the mode came from
+kick_part 4
+wait 100
+kset src.punch 1
+kset src.p0 60
+wait 200
+expect kpage 1
+# MACRO's PUNCH is the mode's DEPTH then
+kick_part 9
+wait 200
+turn K2 10 40
+wait 200
+expect k2p0 80
+kset src.punch 0
+# SEL + K1 COLOUR on the 909: it has none; DARK RAW stored in ASSIGN's PRESET 1 and put back whole, over the safety at OFF
+tap ARP
+wait 300
+turn SELECT 3 10
+wait 300
+expect opage 3
+turn ALGO 6 200
+wait 600
+expect selk1_fn 34
+kset src.dark 40
+tap EDIT
+wait 200
+kick_part 27
+wait 200
+turn PRESET -4 60
+wait 200
+tap SAVE
+wait 400
+expect kpre 1
+kset src.dark -20
+wait 100
+turn PRESET 1 60
+wait 200
+turn PRESET -1 60
+wait 200
+expect k2dark 40
+kset src.dark 0
+tap ARP
+wait 300
+turn SELECT 3 10
+wait 300
+turn K1 1 100
+wait 600
+expect selk1_fn 35
+tap HOME
+wait 200
+press SEL
+turn K1 5 40
+release SEL
+wait 200
+expect_msg COLOUR
+expect k2col 0
+# AIR latched on a black key: gone with the key's function, as X2
+tap ARP
+wait 200
+turn SELECT 1 10
+wait 200
+turn K3 -4 60
+wait 100
+expect bk_fn 52
+tap HOME
+wait 200
+key b0 down
+turn K4 1 40
+wait 100
+key b0 up
+wait 200
+expect k2airk 60
+tap ARP
+wait 200
+turn SELECT 1 10
+wait 200
+turn K1 -1 60
+wait 300
+expect k2airk 0
