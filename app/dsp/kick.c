@@ -625,22 +625,27 @@ BRK_COLD void kick_set_ps(const kick_ps_t *x) { *(kick_ps_t *)&p_ps = *x; }
 static int8_t hit_pcm[HIT_N];
 static volatile float hit_rate, hit_gain;   /* (its samples a sample at PITCH 50, 16.16; its drive at LEVEL 100) */
 static volatile uint8_t hit_of;          /* (the mode they are for, 0 none made yet) */
-static void hit_make(kc_t *c, const kick_src_t *x)   /* (LEVEL, PITCH, LENGTH, DUCK) */
+BRK_COLD static void hit_make(kc_t *c, const kick_src_t *x)   /* (LEVEL, PITCH, LENGTH, DUCK) */
 {
-    float k;
+    float h[4], k;
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        h[i] = (float)(x->h[i] > 100u ? 100u : x->h[i]);
+    c->hm = x->hit && x->hit < KHM_N && x->h[0] && hit_of;   /* (LEVEL 0: none, the kick as it was) */
     c->hg = c->hd = 0.0f;
-    c->hm = x->hit && x->hit < KHM_N && hit_of;
+    c->hk = c->hv = 1.0f;                /* (one sounding meanwhile: over at once) */
     if (!c->hm)
         return;
-    c->lvl[KL_CLICK] = 0.0f;             /* (CLICK's place) */
-    c->hd = (float)x->h[0] * 0.01f;
+    c->lvl[KL_CLICK] *= h[0] < 20.0f ? 1.0f - 0.05f * h[0] : 0.0f;   /* (CLICK's place) */
+    c->hd = h[0] * 0.01f;
     c->hg = c->hd * hit_gain;
-    k = hit_rate * brk_exp2f_c((float)x->h[1] * 0.03f - 1.5f);   /* (18 semitones down .. up) */
+    k = hit_rate * brk_exp2f_c(h[1] * 0.03f - 1.5f);   /* (18 semitones down .. up) */
     c->hf = (uint32_t)k;
     k *= 1.0f / (65536.0f * (float)(HIT_N - 2u));
-    c->hk = 1.0f / (353.0f + 14.1f * (float)x->h[2]);   /* (8 .. 40 ms, never past its samples) */
+    c->hk = 1.0f / (353.0f + 14.1f * h[2]);   /* (8 .. 40 ms, never past its samples) */
     c->hk = c->hk > k ? c->hk : k;
-    c->hv = 1.0f / (882.0f + 28.2f * (float)x->h[3]);   /* (20 .. 84 ms) */
+    c->hv = c->hk * brk_exp2f_c((50.0f - h[3]) * 0.024f);   /* (the kick back as the hit goes, 50; 0 .. 100: in 0.44 ..
+                                          * 2.3 times its LENGTH) */
 }
 BRK_COLD static float hit_take(const int16_t *p, uint32_t m, uint32_t n, float t)   /* (n samples made: from p, from where
                                           * they pass t; or KNOCK's, CRACK's; the sum of their first 25 ms) */
@@ -655,8 +660,8 @@ BRK_COLD static float hit_take(const int16_t *p, uint32_t m, uint32_t n, float t
             g *= 0.9985f;
         } else if (p)
             x = (float)p[i];
-        else                             /* (noise, its highs rounded) */
-            x += ((float)((int32_t)brk_rand(&q) >> 16) - x) * 0.18f;
+        else if (!(i % 5u))              /* (noise in steps, 4.4 kHz: rough, few highs, no snare's) */
+            x = (float)((int32_t)brk_rand(&q) >> 16);
         l += (x - l) * 0.12f;            /* (its lows out: the kick's own there) */
         y = brk_clampf((x - l) * (1.0f / 258.0f), -127.0f, 127.0f);
         if (!j && i < HIT_W && brk_absf(y) < t)
@@ -674,6 +679,7 @@ BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
     float s, t = 0.0f;
     if (!m || m >= KHM_N || !b || kv.hu > 0.0f || (m == hit_of && !again))
         return 0;
+    hit_of = 0u;                         /* (a kick begun while they are made: its CLICK, never half of each) */
     for (k = 0; m >= KHM_BKICK && k < b->nslices; k++)
         if (b->roles[k] >> (m - KHM_BKICK) & 1u && b->slice[k] + HIT_N + HIT_W <= b->len) {   /* (BRK_ROLE_KICK, _SNARE) */
             s = hit_take(b->pcm + b->slice[k], m, HIT_W, 0.0f);
@@ -685,7 +691,7 @@ BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
             }
         }
     s = hit_take(p, m, HIT_N, t * (1.5f / (float)HIT_W));
-    hit_gain = (m == KHM_KNOCK ? 4100.0f : 1400.0f) / s;
+    hit_gain = 1400.0f / (s > 200.0f ? s : 200.0f);   /* (never a silence raised to the sky) */
     hit_rate = p ? (float)b->rate * (65536.0f / 44100.0f) : 32768.0f;
     hit_of = (uint8_t)m;
     return 1;
@@ -708,7 +714,7 @@ BRK_COLD float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v)   /* (kick.h:
         return 0.0f;
     if (k < 3u)
         return punch_at(m - 1u, k - 1u, p);
-    return m == KPM_808 ? 50.0f * p * p : m == KPM_WOOD ? 0.4f + 8.2f * p * p : m == KPM_STAIRS ? (float)(2 + (int32_t)(p * 3.99f))
+    return m == KPM_808 ? 50.0f * p * p : m == KPM_WOOD ? 0.4f + 8.2f * p * p : m == KPM_STAIRS ? 2.0f + 4.0f * p * p
            : m == KPM_RIP ? 0.05f * brk_exp2f_c(p * 4.8f) : p * 100.0f;
 }
 BRK_COLD static void punch_make(kc_t *c, const kick_src_t *x)
@@ -741,8 +747,8 @@ BRK_COLD static void punch_make(kc_t *c, const kick_src_t *x)
     case KPM_WHIP:                       /* (own: how much of the SUB's own fall stays under it) */
         keep = 0.15f + 0.85f * p[3] * p[3];
         break;
-    case KPM_STAIRS: {                   /* (down by equal steps; own: 2 .. 5 of them) */
-        float n = (float)(2 + (int32_t)(p[3] * 3.99f)), r = h / c->f[KL_SUB];
+    case KPM_STAIRS: {                   /* (down by equal steps; own: 2 .. 6 of them, 3 at 50, the last a part of one) */
+        float n = 2.0f + 4.0f * p[3] * p[3], r = h / c->f[KL_SUB];
         c->pT = ms / n;
         c->p0 = 0.0f;
         r = r > 2.0f ? r : 2.0f;
@@ -2203,7 +2209,7 @@ static void (*volatile kv_run_p)(kv_t *, const kc_t *, float *, uint32_t) = kv_r
 BRK_COLD static void hit_over(kv_t *v, const kc_t *c, float *out, uint32_t n)
 {
     float u = v->hu, w = v->hw, q = v->hq, l = v->hl, h = v->hh, x = 0.0f, y = 0.0f;
-    float r = v->hr, hg = c->hg * r, hd = c->hd * r, dk = c->hk / r, dv = c->hv / r;
+    float r = v->hr, hg = c->hg * r, hd = c->hd * r, dk = c->hk / r, dv = c->hv / r, lk = 0.3f * r;
     uint32_t at = v->hp;
     if (!c->hm)                          /* (none, or gone off meanwhile: let go) */
         u = w = 0.0f;
@@ -2212,14 +2218,14 @@ BRK_COLD static void hit_over(kv_t *v, const kc_t *c, float *out, uint32_t n)
     for (; n; n--, out++) {
         float s = 0.0f;
         if (u > 0.0f) {
-            s = (float)hit_pcm[at >> 16] * hg * u * u;
+            s = (float)hit_pcm[at >> 16] * hg * u * (2.0f - u);
             at += c->hf;
             u -= dk;
         }
         x = *out;
         y = brk_fabsf(x);
         h = y > h ? y : h;
-        l += (brk_clampf(s, -1.0f, 1.0f) - l) * 0.38f;
+        l += (brk_clampf(s, -1.0f, 1.0f) - l) * lk;
         q += (w * (2.0f - w) * hd - q) * 0.08f;   /* (a quarter of a millisecond: no click) */
         *out = y = brk_clampf(x - x * q + l * h, -h, h);
         w = w > dv ? w - dv : 0.0f;

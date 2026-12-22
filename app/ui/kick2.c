@@ -103,6 +103,17 @@ static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
 {
     return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_P0;
 }
+static void k2_tenths(uint32_t v, char *t)   /* ("3", "3.4") */
+{
+    char u[12];
+    int_text((int32_t)(v / 10u), u);
+    text_cat(t, u);
+    if (v % 10u) {
+        text_cat(t, ".");
+        int_text((int32_t)(v % 10u), u);
+        text_cat(t, u);
+    }
+}
 static void k2_value(uint32_t id, char *t)
 {
     kick_src_t *s = k2_cur();
@@ -140,17 +151,10 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (MOTOR: one wave of the SUB in 2 .. 4 heard, then it stalls: dsp tn_make) */
-        m = 20u + v * v / 250u;
         text_cat(t, v > 70u ? "STALL " : "1 IN ");
-        int_text((int32_t)(v > 70u ? (v - 70u) * 10u / 3u : m / 10u), u);
-        text_cat(t, u);
+        k2_tenths(v > 70u ? (v - 70u) * 10u / 3u * 10u : 20u + v * v / 250u, t);
         if (v > 70u)
             text_cat(t, "%");
-        else if (m % 10u) {
-            text_cat(t, ".");
-            int_text((int32_t)(m % 10u), u);
-            text_cat(t, u);
-        }
         return;
     }
     m = k2_mode(1u);
@@ -164,6 +168,10 @@ static void k2_value(uint32_t id, char *t)
             ms_text(f, t);
             return;
         }
+        if (m == KPM_STAIRS) {
+            k2_tenths((uint32_t)(f * 10.0f + 0.5f), t);
+            return;
+        }
         v = (uint32_t)(f + 0.5f);
     }
     if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH, DUCK) */
@@ -175,13 +183,12 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     if (id == K2_H2 || id == K2_H3) {
-        ms_text(id == K2_H2 ? 8.0f + 0.32f * (float)v : 20.0f + 0.64f * (float)v, t);
+        ms_text((8.0f + 0.32f * (float)s->h[2]) * (id == K2_H2 ? 1.0f : brk_exp2f_c(((float)v - 50.0f) * 0.024f)), t);
         return;
     }
     int_text((int32_t)v, u);
     text_cat(t, u);
-    if (id != K2_P3 || m != KPM_STAIRS)
-        text_cat(t, "%");
+    text_cat(t, "%");
 }
 static float k2_norm(uint32_t id)
 {
