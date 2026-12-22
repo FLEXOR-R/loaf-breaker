@@ -1218,7 +1218,7 @@ static uint8_t news_drawn;
 static uint32_t pb_paged(void);
 static uint32_t news_up(void)
 {
-    return !LB_NOBRK && !LB_NOKICK && set2.news < NEWS_V && pb_paged() && set.tut != 0xFDu && !ui.intro && !ui.lobo_t &&
+    return !LB_CUSTOM && set2.news < NEWS_V && pb_paged() && set.tut != 0xFDu && !ui.intro && !ui.lobo_t &&
            !ctl_on;                      /* (the editions: their own pages, not the public's news) */
 }
 static void news_done(void)
