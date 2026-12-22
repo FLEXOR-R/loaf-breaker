@@ -1,0 +1,131 @@
+# LOAF BREAKER, MOTEUR 2's black keys and knob functions (22 Dec 2026): MOD, a switch: the kick's modes of SUB, PUNCH and
+# HIT heard, or its 909 back, nothing of them changed (held: K1 SUB, K2 PUNCH, K4 HIT); AIR, held: the tail over before the
+# next kick (K1 how much, K4 LATCH); X2, X4, TRI held: K2 ROLL SUB (FLEXOR: "si c'est configurable et modifiable"); COLOUR,
+# DARK RAW, AIR, ROLL SUB on SEL + a knob. The CUSTOM's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickmod.txt app/build/scenarios
+wait 4500
+kset src.sub 1
+kset src.col 50
+wait 200
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -4 60
+wait 300
+expect bk_fn 51
+shot kd_grid.png
+turn K2 1 60
+wait 300
+turn K3 -4 60
+wait 300
+expect bk_fn 52
+tap HOME
+wait 300
+# MOD: off, on; the kick's settings untouched
+khash keep
+expect kmod 0
+key b0 down
+wait 60
+key b0 up
+wait 200
+expect kmod 1
+expect_msg OFF
+key b0 down
+wait 60
+key b0 up
+wait 200
+expect kmod 0
+expect_msg ON
+khash same
+# MOD held: the modes on the knobs; the switch back on with a mode turned
+key b0 down
+wait 300
+shot kd_mod.png
+turn K1 1 40
+wait 200
+expect k2sub 2
+turn K2 1 40
+wait 200
+expect k2punch 1
+turn K4 2 40
+wait 200
+expect k2hit 2
+key b0 up
+wait 200
+expect kmod 0
+# AIR: while held; LATCH: a press each
+expect k2airk 0
+key b1 down
+wait 200
+expect k2airk 60
+turn K1 2 40
+wait 200
+expect k2airk 70
+shot kd_air.png
+turn K4 1 40
+wait 200
+key b1 up
+wait 200
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2airk 0
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2airk 70
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2airk 0
+expect k2air 0
+# X2 held: K2 ROLL SUB
+key b7 down
+wait 200
+expect k2roll 0
+turn K2 5 40
+wait 200
+expect k2roll 10
+shot kd_roll.png
+key b7 up
+wait 200
+# SEL + K1: DARK RAW, COLOUR, AIR, ROLL SUB (ARP › ASSIGN's last family, MAKE)
+tap ARP
+wait 300
+turn SELECT 3 10
+wait 300
+expect opage 3
+turn ALGO 6 200
+wait 600
+expect selk1_fn 34
+shot kd_assign.png
+tap HOME
+wait 300
+press SEL
+turn K1 3 40
+wait 100
+release SEL
+wait 300
+expect k2dark 6
+tap ARP
+wait 300
+turn SELECT 3 10
+wait 300
+expect opage 3
+turn K1 1 40
+wait 600
+turn K1 1 40
+wait 300
+expect selk1_fn 35
+tap HOME
+wait 300
+press SEL
+turn K1 2 40
+wait 100
+release SEL
+wait 300
+expect k2col 54

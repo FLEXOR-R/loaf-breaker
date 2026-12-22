@@ -655,7 +655,7 @@ static void kick_part_set(uint32_t p)
 #else
 #define CO_K4 ""
 #endif
-static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", "CLICK"},
+static const char *const KN_KICK[KPAGES][4] = {{"SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK"},
                                                {"LEVEL", "PITCH", "DECAY", "TONE"},
                                                {"EFFECT", "", "", "WET"},
                                                {"SUB", "PUNCH", "GRIT", "INTENSITY"},

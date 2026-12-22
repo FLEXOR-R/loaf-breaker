@@ -7,7 +7,8 @@
 #include "brk_math.h"
 #include "kick_wt.h"
 
-const char *const KICK_LAYER_NAME[KICK_LAYERS] = {"SUB", "PUNCH", "GRIT", "CLICK"};
+const char *const KICK_LAYER_NAME[KICK_LAYERS] = {"SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK"};   /* (22 Dec 2026,
+                                          * MOTEUR 2: CLICK is the HIT's first mode) */
 const char *const KICK_FX_NAME[KICK_FX] = {"OFF", "DRIVE", "CRUNCH", "FILTER", "RING MOD"};
 const char *const KICK_PRESET_NAME[KICK_PRESETS] = {"909", "TECHNO", "EARLY HC", "ROTTERDAM", "INDUSTRIAL", "DISTORTO",
                                                      "TERROR", "SPINE", "909 DRIVE", "GABBER", "MILLENNIUM",
