@@ -152,7 +152,7 @@ release SEL
 wait 200
 expect_msg COLOUR
 expect k2col 0
-# AIR latched on a black key: gone with the key's function, as X2
+# AIR latched on a black key: kept with SAVE, a power-off too, as X2; gone with the key's function
 tap ARP
 wait 200
 turn SELECT 1 10
@@ -167,6 +167,11 @@ turn K4 1 40
 wait 100
 key b0 up
 wait 200
+expect k2airk 60
+tap SAVE
+wait 800
+reboot
+wait 4500
 expect k2airk 60
 tap ARP
 wait 200

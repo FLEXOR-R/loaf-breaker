@@ -278,8 +278,6 @@ static int k2_close(void)                /* (a PUNCH or HIT mode's own page, EDI
     return !ez_idx() && ui.kpage == KP_LAYER &&
            ((ui.klayer == KL_PUNCH && k2_mode(1u)) || (ui.klayer == KL_CLICK && k2_mode(2u)));
 }
-static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
-static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 /* (a black key that turns something of the kick on while it is held, or with its LATCH a press each) */
 static void k2_hold(uint32_t kdn, uint32_t keys, uint32_t f, uint8_t *on, uint32_t amt, uint32_t latch, const char *say)
 {

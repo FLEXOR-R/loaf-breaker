@@ -2498,7 +2498,8 @@ typedef struct {
     uint32_t tag;                        /* K2_TAG */
     kick_src_t k[KICK_MEMS];
     uint8_t air, airl;                   /* the AIR key's amount (0: 60) and its LATCH (bit 0 on), every kick's */
-    uint8_t crk, crkt, rsv[12];          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1 */
+    uint8_t crk, crkt, rsv[12];          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1;
+                                          * airl bits 2, 3: AIR, CRACK latched on at the SAVE, as KIL and X2 (sw_put) */
 #endif
 } dx_t;
 static dx_t dx PLAT_POOL;
@@ -2507,6 +2508,8 @@ static dx_t dx PLAT_POOL;
 #define DX_OLD __builtin_offsetof(dx_t, tag)
 _Static_assert(sizeof dx <= PLAT_STORE_MAX, "a store object holds 3840 bytes");
 static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
+static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
+static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
 static void k2_keys_clear(void)          /* (RESET: AIR and CRACK let go, their settings as they come) */
 {
@@ -2944,6 +2947,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     set.bta_on = set2.ltok[0];
     set.mel_vol = set2.ltok[1];
 #if LB_KM2
+    dx.airl = (uint8_t)((dx.airl & 3u) | (k2_air && dx.airl & 1u ? 4u : 0u) | (k2_crk && !(dx.airl & 2u) ? 8u : 0u));
     dx_all = 1u;                         /* (the kicks' modes too: dx_save) */
     r = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
         plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
@@ -4680,6 +4684,8 @@ void app_init(void)
                 dx.tag = K2_TAG;
             }
             memcpy(dx_kept, &dx.tag, DX_TAIL);
+            k2_air = dx.airl & 4u ? (uint8_t)k2_air_key() : 0u;   /* (the AIR, CRACK keys latched as saved) */
+            k2_crk = dx.airl & 8u ? (uint8_t)k2_crk_key() : 0u;
 #endif
             if ((LB_KM2 ? n < (int)DX_OLD : n != (int)DX_OLD) || dx.magic != DX_MAGIC) {
                 memset(&dx, 0, DX_OLD);  /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */

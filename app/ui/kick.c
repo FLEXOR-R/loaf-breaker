@@ -2793,8 +2793,8 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
             return;
         }
     } else if (!shown && !(lu_on & LU_PEND)
-#if LB_KM2                                /* (22 Dec 2026: MAKE shown, the kick its own: how loud it is, for those made) */
-               && !(ui.page == PG_KICK && ui.kpage == KP_MAKE && mk_own_now())
+#if LB_KM2                                /* (22 Dec 2026: P shown, the kick its own: how loud it is, for those MAKE makes) */
+               && !(ui.page == PG_KICK && (ui.kpage == KP_MAKE || ui.kpage == KP_PRESET) && mk_own_now())
 #endif
               ) {   /* (MATCH asked headless, the Studio's: measured all the same) */
         lu_cancel();
