@@ -884,10 +884,10 @@ BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
 /* MOTEUR 2: dirt. SCREAM with HIT, FADE or TAME set: up to 12 as it always was; from there to 60 (its top) what lay between
  * 12 and ~17, spread out: the sub little by little taken off what it folds (a texture, no whistling), what it folds down
  * there out too (it came out against the sub: a hole in the middle of the travel), its top octaves cut.
- * HIT: the attack alone (20 .. 35 ms) nearly all scream, louder, driven further; FADE: the highs whole on the hit, then
- * falling (from 200 ms on, from 80 at 50, 13 at 100; 40 dB down in 6.6 times that), the sub they leave growling; TAME:
- * the highs out at the top of each of the sub's waves, so they scratch behind it. D+ TAIL repaired (KICK_FIX_TAIL): the
- * same FADE, SCREAM as it was */
+ * HIT: the attack alone (20 .. 40 ms) nearly all scream, louder, driven further, its top octave closed; FADE: the highs
+ * whole on the hit, then falling (from 200 ms on, from 80 at 50, 13 at 100; 40 dB down in 6.6 times that), the sub they
+ * leave growling; TAME: the highs out at the top of each of the sub's waves, so they scratch behind it. D+ TAIL repaired
+ * (KICK_FIX_TAIL): the same FADE, SCREAM as it was */
 BRK_COLD static void dirt_make(kc_t *c, const kick_t *k)
 {
     kick_src_t x = *(const kick_src_t *)&p_src;
@@ -1413,9 +1413,10 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->sw = 1.0f;                        /* MOTEUR 2: dirt */
     v->sf = 2.0f;                        /* (whole for its first 6 dB of fall) */
     v->slp = v->sof = 0.0f;
-    if (p_src.sc[0] || p_src.sc[1] || p_src.sc[2] || p_wr.type >= KICK_WR_GAB2)   /* (each kick as the first: DISTO's and
-                                          * SCREAM's sub from the one before would be a step at the hit) */
-        v->tlo = v->tlp = v->tenv = v->t2lo = v->t2lp = v->t2env = 0.0f;
+    if (p_src.sc[0] || p_src.sc[1] || p_src.sc[2] || p_wr.type >= KICK_WR_GAB2 ||
+        ((p_src.fix & KICK_FIX_CSUB) && p_csub > 0.0f))   /* (each kick as the first: the sub of the one before, kept by DISTO,
+                                          * SCREAM and CLEAN SUB, would be a step at the hit) */
+        v->tlo = v->tlp = v->tenv = v->t2lo = v->t2lp = v->t2env = v->clp = 0.0f;
 #endif
 }
 
