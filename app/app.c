@@ -266,7 +266,7 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
        BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_MEQ,
 #if LB_KM2
-       BKF_MOD, BKF_AIR,                 /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held) */
+       BKF_MOD, BKF_AIR, BKF_CRK,        /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK) */
 #endif
        BKF_N };   /* (20 Dec 2026,
                                           * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
@@ -1420,6 +1420,7 @@ static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in
 static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
 #if LB_KM2
 static kick_src_t *k2_at(uint32_t k);   /* (22 Dec 2026: its MOTEUR 2 modes and settings, after dx) */
+static uint32_t k2_crk_time(void);
 #endif
 #if LB_KM2
 static uint8_t mk_k;                     /* (MAKE, ui/make2.c: 1 + the kick whose own half or halves it keeps; 0 none: the
@@ -1609,6 +1610,7 @@ static void klab_defaults(void)
 #define KO2_MOD 32u                      /* (22 Dec 2026: the MOD key, the kick's modes out, its 909 back) */
 #if LB_KM2
 static uint8_t k2_air;                   /* (the AIR key held or latched: 0 no, else the AIR it gives; RAM) */
+static uint8_t k2_crk;                   /* (the CRACK key, the same: its AMOUNT) */
 #endif
 static int ko_off(uint32_t bit, uint32_t f);
 static int ko2_off(uint32_t bit, uint32_t f);
@@ -1690,6 +1692,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
         if (k2_air)
             s.air = k2_air;
         kick_set_src(&s);
+        kick_set_ck(k2_crk, k2_crk_time());
     }
 #endif
     if (!klab.cur.src || co_off(KICK_CO_STACK))
@@ -2493,7 +2496,8 @@ typedef struct {
      * untagged: all 0, every kick as it sounded */
     uint32_t tag;                        /* K2_TAG */
     kick_src_t k[KICK_MEMS];
-    uint8_t air, airl, rsv[14];          /* the AIR key's amount (0: 60) and its LATCH (1 on), every kick's */
+    uint8_t air, airl;                   /* the AIR key's amount (0: 60) and its LATCH (bit 0 on), every kick's */
+    uint8_t crk, crkt, rsv[12];          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1 */
 #endif
 } dx_t;
 static dx_t dx PLAT_POOL;
@@ -2502,6 +2506,7 @@ static dx_t dx PLAT_POOL;
 #define DX_OLD __builtin_offsetof(dx_t, tag)
 _Static_assert(sizeof dx <= PLAT_STORE_MAX, "a store object holds 3840 bytes");
 static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
+static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
 #else
 #define DX_OLD sizeof dx
 #endif
@@ -5051,6 +5056,10 @@ static int soak_report(void)
 #endif
 static volatile uint32_t xb_hits;        /* (5 Dec 2026: the kicks CROSS lowered: the probe xbhits) */
 static volatile uint32_t xb_skips;       /* (the first kick after KIL, left whole: the probe xbskip) */
+#if LB_KM2
+static volatile uint32_t ck_hits;        /* (22 Dec 2026: the kicks that took the break's snare: the probe crhits) */
+static uint8_t ck_was;                   /* (one still rings) */
+#endif
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 static float lw1, lw2;                  /* (20 Dec 2026: D SPARE's LOW: the split's low-pass, its state) */
 static uint8_t lw_on, dsp_blk;          /* (its state live; D SPARE as this block read it) */
@@ -5618,6 +5627,44 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 np = b;
             }
             perc_hit_n += np;
+#if LB_KM2
+            if (k2_crk || ck_was) {      /* (22 Dec 2026, FLEXOR: "oui, a voir a l'application") CRACK: the kicks that fall
+                                          * with a snare slice of the break (CROSS's own test) take that snare into their
+                                          * dirt, the break as it is now, before the DUCK and the FX; never two in a row (a
+                                          * beat and a half after one, the kicks whole) */
+                static int32_t ck_sn = -0x40000000, ck_gap;
+                static uint8_t ck_first;
+                uint16_t ho[8];
+                uint8_t hr[8];
+                uint32_t a, k, nh = brk_hit_events(ho, hr, 8u), mask = 0u;
+                uint32_t heard = set.brk_level && kbrk_g > 0.5f && !gap_now && bmx_gain(1u) > 0.06f;
+                int32_t sn[9], ns = 0, q, near = (int32_t)(BRK_SR / 80);
+                if (ck_sn > -0x40000000)
+                    sn[ns++] = ck_sn;
+                for (a = 0; a < nh && heard; a++)
+                    if (hr[a] >> BRK_ROLE_SNARE & 1u)
+                        sn[ns++] = ck_sn = (int32_t)ho[a];
+                if (kil_k)
+                    ck_first = 1u;       /* (the first kick back from KIL: whole) */
+                for (k = 0; k < nk; k++) {
+                    uint32_t hit = 0u;
+                    for (q = 0; q < ns; q++)
+                        hit |= sn[q] - (int32_t)ka[k] <= near && (int32_t)ka[k] - sn[q] <= near;
+                    if ((int32_t)ka[k] < ck_gap)
+                        hit = 0u;
+                    if (ck_first && !kil_k)
+                        hit = ck_first = 0u;
+                    if (hit) {
+                        mask |= 1u << k;
+                        ck_gap = (int32_t)ka[k] + (int32_t)(1.5f * 600.0f * (float)BRK_SR / (float)set.tempo_x10);
+                        ck_hits++;
+                    }
+                }
+                ck_gap = ck_gap > (int32_t)m ? ck_gap - (int32_t)m : 0;
+                ck_sn = ck_sn > -0x40000000 + (int32_t)m ? ck_sn - (int32_t)m : -0x40000000;
+                ck_was = (uint8_t)kick_crack(mono, kick, m, ka, nk, mask, heard);
+            }
+#endif
             pj.out = perc;               /* (30 Nov 2026: the drums on the second core while this one makes the kick) */
             pj.at = pa;
             pj.who = who;

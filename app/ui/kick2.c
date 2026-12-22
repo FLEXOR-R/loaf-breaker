@@ -21,14 +21,14 @@ _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_
 static const char *const K2_MODE[3][K2_MODES] = {
     {"909", "SAW", "FIFTH", "REESE", "GROWL", "MOTOR", "GRAVEL"},
     {"909", "ZAP", "HOLD", "DOUBLE", "SCRATCH", "STEPS", "SKIN"},
-    {"CLICK", "KNOCK", "CRACK", "BRK KICK", "BRK SNR"}};
+    {"CLICK", "KNOCK", "SNAP", "BRK KICK", "BRK SNR"}};
 /* what each does, in the picture's few words (22 letters at most) */
 static const char *const K2_SAY[3][K2_MODES] = {
     {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "A SECOND NOTE IN IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
      "AN ENGINE TURNING", "BROKEN CONCRETE"},
     {"THE 909'S THUMP", "DROPS FROM VERY HIGH", "HELD HIGH, THEN DROPS", "DROPS TWICE", "UP AND DOWN",
      "DROPS IN STEPS", "A DRUM'S SKIN"},
-    {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY CRACK ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
+    {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
     {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {50u}, {50u}, {50u}},
@@ -245,6 +245,7 @@ static int k2_close(void)                /* (a PUNCH or HIT mode's own page, EDI
            ((ui.klayer == KL_PUNCH && k2_mode(1u)) || (ui.klayer == KL_CLICK && k2_mode(2u)));
 }
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
+static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to work on: PUNCH's, CLICK's, their mode on) */
 {
     return (p == 4u && k2_mode(1u)) || (p == 8u && k2_mode(2u));

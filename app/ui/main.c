@@ -2556,13 +2556,26 @@ static void input(void)
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_AIR)) {        /* (AIR: the kick's tail over before the next one while held; LATCH: a press each) */
-        k2_air = k2_air && dx.airl ? 0u : (uint8_t)k2_air_key();
+        k2_air = k2_air && (dx.airl & 1u) ? 0u : (uint8_t)k2_air_key();
         app_say("AIR", k2_air ? "ON" : "OFF");
         changed_kick();
         ui.redraw |= RG_FOOT;
-    } else if (k2_air && !dx.airl && !(keys & PAD_BIT(BKF_AIR))) {
+    } else if (k2_air && !(dx.airl & 1u) && !(keys & PAD_BIT(BKF_AIR))) {
         k2_air = 0u;
         app_say("AIR", "OFF");
+        changed_kick();
+        ui.redraw |= RG_FOOT;
+    }
+    if (kdn & PAD_BIT(BKF_CRK)) {        /* (22 Dec 2026, FLEXOR: "a voir a l'application et dans l'ergonomie") CRACK: the
+                                          * kick that falls with a snare of the break takes it into its dirt; a press each
+                                          * (LATCH), or while held */
+        k2_crk = k2_crk && !(dx.airl & 2u) ? 0u : (uint8_t)k2_crk_key();
+        app_say("KICK CRACK", k2_crk ? "ON THE BREAK'S SNARES" : "OFF");
+        changed_kick();
+        ui.redraw |= RG_FOOT;
+    } else if (k2_crk && (dx.airl & 2u) && !(keys & PAD_BIT(BKF_CRK))) {
+        k2_crk = 0u;
+        app_say("KICK CRACK", "OFF");
         changed_kick();
         ui.redraw |= RG_FOOT;
     }
@@ -2803,14 +2816,14 @@ static void input(void)
     {                                    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob
                                           * K1 ... où que je sois ... tous les paramètres où c'est pertinent"): the keys a
                                           * press switches, held: their settings on the knobs (bk_more_*) */
-        static const uint8_t HF[21u + 2u * LB_KM2] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
+        static const uint8_t HF[21u + 3u * LB_KM2] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
                                        BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_DEN, BKF_PNC,
                                        BKF_GRT, BKF_CLK, BKF_BMX, BKF_MEQ
 #if LB_KM2
-                                       , BKF_MOD, BKF_AIR
+                                       , BKF_MOD, BKF_AIR, BKF_CRK
 #endif
                                        };
-        for (i = 0; i < 21u + 2u * LB_KM2; i++)
+        for (i = 0; i < 21u + 3u * LB_KM2; i++)
             if (kdn & PAD_BIT(HF[i])) {
                 ui.pad_focus = (int8_t)HF[i];
                 ui.pad_since = now;
@@ -4560,6 +4573,7 @@ static int bk_more(int pad, int k)
 #if LB_KM2
     case BKF_MOD: return k != 2;         /* (22 Dec 2026) */
     case BKF_AIR: return k == 0 || k == 3;
+    case BKF_CRK: return k != 2;
     case BKF_X2: case BKF_X4: case BKF_TRI: return k == 1;
 #endif
     default: return 0;
@@ -4586,11 +4600,25 @@ static void bk_meq(int k, int32_t d, char *t)   /* (20 Dec 2026: MEQ held, K1 BA
 static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR, X2 X4 TRI's ROLL SUB held: d 0 the value
                                           * into t, else a turn; 0 not theirs) */
 {
-    if (pad == BKF_AIR && k == 3) {
+    if ((pad == BKF_AIR || pad == BKF_CRK) && k == 3) {   /* (CRACK's LATCH: its bit OFF, on at first) */
+        uint8_t b = pad == BKF_AIR ? 1u : 2u, on = (uint8_t)(pad == BKF_AIR ? b : 0u);
         if (d)
-            dx.airl = d > 0 ? 1u : 0u;
+            dx.airl = (uint8_t)((dx.airl & ~b) | (d > 0 ? on : on ^ b));
         else
-            text_cat(t, dx.airl ? "ON" : "OFF");
+            text_cat(t, (dx.airl & b) == on ? "ON" : "OFF");
+    } else if (pad == BKF_CRK) {
+        if (d && k == 1)
+            dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
+        else if (d) {
+            dx.crk = (uint8_t)clamp((int32_t)k2_crk_key() + d * 5, 5, 100);
+            if (k2_crk)
+                k2_crk = dx.crk;
+        } else if (k == 1)
+            ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
+        else
+            pct_text((float)k2_crk_key() * 0.01f, t);
+        if (d)
+            changed_kick();
     } else if (pad == BKF_AIR) {
         if (d) {
             dx.air = (uint8_t)clamp((int32_t)k2_air_key() + d * 5, 5, 100);
@@ -4612,7 +4640,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         char v[12];
         v[0] = 0;
         (void)bk_k2(pad, k, 0, v);
-        app_say(k == 3 ? "AIR LATCH" : "AIR", v);
+        app_say(pad == BKF_CRK ? k == 3 ? "CRACK LATCH" : k ? "CRACK LENGTH" : "KICK CRACK" : k == 3 ? "AIR LATCH" : "AIR", v);
         set_dirty = 1u;
     }
     return 1;
@@ -7277,6 +7305,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 kwv_at(set.kslot)->scan = (int8_t)clamp(n, -70, 70);
             }
 #if LB_KM2
+        } else if (!strcmp(a, "crk")) {        /* (22 Dec 2026: the CRACK key as pressed, its AMOUNT; 0 off) */
+            k2_crk = (uint8_t)clamp(n, 0, 100);
+            changed_kick();
         } else if (!strncmp(a, "src.", 4)) {   /* (22 Dec 2026, MOTEUR 2: src.sub|punch|hit N; src.col, src.p0..3, src.h0..3,
                                           * src.sc0..2, src.last|roll|air 0..100; src.dark -100..100; src.fix) */
             kick_src_t *m = k2_at(set.kslot);
@@ -7469,8 +7500,8 @@ int app_expect(const char *what, int *got)
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
                                     "mb_solo", "mb_thr_low", "mb_slot2_thr_low", "trk_on", "trk_pos", "fx_p1", "kfx_fa", "kfx", "knotes", "comp", "knfn", "half_on", "intensity", "kpage", "t_type", "t_screech", "drop_style", "selk1", "selk3_fn", "khits", "trk_cur", "trk_it", "fx_type", "mb_kick", "mb_pre", "fill", "kbass1", "accel", "trk_from", "arp_fx", "arp_amt", "arp_more", "arp_thru", "ovl_rate", "kpreset", "aud_d", "kslot", "dirty", "brk_lvl", "kick_vol", "sfx_on", "sel_lock", "kick_dj", "csub", "kmorph", "kmorph_to", "ktune", "pbig", "playing", "kbar1", "kbar2", "kbar3", "selk1_fn", "selk4_fn", "kdrop", "ter_off", "terror", "mpage", "pgrp", "grp_dirty", "piano", "pcur", "hvn1", "hvn2", "hvn3", "minst", "mel_vol", "einst", "kpre", "kl_mode", "kl_note", "kl_src", "kl_end", "ab", "kview", "ksect", "wstyle", "kfocus", "rst_cool", "tut", "ezoom", "kv_ms", "beat", "lane_mask", "swing", "drop_bars", "ppre", "pfx", "pdirt", "proom", "lane_steps", "fx_scene", "keasy", "subdrv", "seq_brk", "brkview", "bk_pre", "bk_fn", "bk_key", "frz_len", "opage", "auto_save", "bhalf", "wiped", "skin", "bstut", "bgapm", "pads", "padlat", "fthru", "key", "key_n", "klen0", "rdiv0", "n_user", "n_breaks", "brk_dj", "rthru", "drv_off", "sub_off", "tok", "gate", "arp_bits", "bk_arpfx", "kit", "psmp", "kx2on", "selk", "swcat", "swval", "swfx", "building", "wslayer", "klen15", "kdec15", "broll", "stut", "fxwet", "tempo10", "kitsel", "kit0kick", "vthru", "dafter",
                                     "lglow", "lpulse", "lon", "lstyle", "llitk", "lmidk", "ldimk", "llitb", "lmidb", "ldimb", "keqflat", "dsel", "dbars", "tpage", "kbrk", "kbmode", "kbgain", "seqv", "recstep", "recording", "trkwant", "bstep", "trk", "notesin", "duckwhat", "kswitch", "kickhold", "subfa", "dft", "swon", "strip", "kl_amt", "dbrk", "split", "split_at", "half", "half_ask", "layer", "split_b", "kdec0", "bpitch", "chaos", "cmath", "crolls", "cseed", "rkick", "rsnare", "rhat", "chsw", "ctl", "ctln", "ctllast", "ctllitk", "ctlmidk", "ctlmaster", "pxlow", "pxmid", "pxhigh", "pxmidf", "pxq", "pxlof", "xo", "xsg", "xdrv", "xdec", "phits", "kilwhat", "mo", "morec", "mofn0", "mon0", "blkdraws", "xoff", "hgate", "homek4", "mocur", "mused", "moset", "rain", "rainhop", "pxql", "pxqh", "peqoff", "recmode", "reclock", "recb", "reck1", "bkfn0", "rret", "chpg", "chev", "chtg", "chwh", "chco", "chfl", "chsty", "pslices", "dmute", "bft", "freso", "hopen", "ohd", "ohl", "spk", "spkcut", "parked", "ppg", "snl0", "snlclap", "snlgate", "snlstyle", "snlany", "clipk", "hlany", "clany", "hlwave", "hlsweep", "clburst", "clthump", "hlstyle", "clstyle", "esound", "dkick", "dkpick", "dkat", "bs4", "sroll0", "bcsch", "bcmove", "bcmv", "bcoff", "cpu1", "cores", "plrow", "ppat", "plk", "pls", "plh", "ploff", "pll", "plfx", "dppick", "rollv", "shown", "plpick", "fctx", "wrtype", "wramt", "psq0", "psmb2", "psh0", "psde0", "psany", "keqlo", "clkerr", "extrun", "alien", "lgrp", "ltok", "killink", "kilfx", "clkin", "pbp", "hblocks", "sculpt", "sculit", "bcev", "fxtype", "bmkick", "bmsnare", "bmhat", "bclw", "bmact", "octsel", "octrec", "xbamt", "xbhits", "dspare", "xbskip", "rstart", "plv16", "ntcur", "ntkf", "ntbs", "ntfoc", "chrun", "chpos", "bchrun", "bchpos", "plcur", "spd", "sppg", "spgrid", "spmask", "spl", "spc", "spv", "brklen", "spown", "bpick", "wvpos", "wvtab", "notesch", "comask", "cosel", "codisto", "cotot", "chdrop", "chland", "pposn", "subdk", "klu", "klu1", "klutrim", "klutgt", "kluall", "luon", "lubegun", "kabsig", "luclash", "luneed", "lufreed", "kkref", "kkact", "hpos", "kkoff", "k16", "k16dn", "pbs", "news", "kksel", "kkedit", "kkm", "kktri", "kkmode", "kkchain", "kkview", "spheard", "meg0", "meband", "glclip", "glpush", "meqoff", "meqlit", "ducklw", "spvl", "spvj", "hq", "cjpre",
-                                    "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch"};
-    int v[439];
+                                    "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch", "k2crk", "crhits"};
+    int v[441];
     uint32_t i;
     v[0] = ui.page;
     v[1] = ui.gpage;
@@ -8011,6 +8042,12 @@ int app_expect(const char *what, int *got)
 #endif
     v[437] = *sk_byte(1u, 0);
     v[438] = (int)(set.kick.l[KL_SUB].pitch * 100.0f + 0.5f);
+#if LB_KM2
+    v[439] = k2_crk;
+    v[440] = (int)ck_hits;
+#else
+    v[439] = v[440] = 0;
+#endif
     {
         brk_status_t bs;
         brk_status(&bs);

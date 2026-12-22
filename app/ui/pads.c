@@ -314,7 +314,8 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
                                             * page's) */
     {PK_BAND, PK_GAIN, PK__, PK_FREQ}
 #if LB_KM2                                /* (22 Dec 2026: MOD held, how SUB, PUNCH and HIT are made; AIR's amount, LATCH) */
-    , {PK_SUB, PK_PUNCH, PK__, PK_HIT}, {PK_AIR, PK__, PK__, PK_LATCH}
+    , {PK_SUB, PK_PUNCH, PK__, PK_HIT}, {PK_AIR, PK__, PK__, PK_LATCH},
+    {PK_AMOUNT, PK_LENGTH, PK__, PK_LATCH}   /* (CRACK) */
 #endif
     };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
@@ -330,7 +331,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
                                               "GRIT", "CLICK", "BREAK MIX", "NOTE", "MID EQ"
 #if LB_KM2
-                                              , "KICK MODES", "KICK AIR"
+                                              , "KICK MODES", "KICK AIR", "KICK CRACK"
 #endif
                                               };
 static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
@@ -1361,6 +1362,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
     }
     if (f == BKF_AIR)
         return k2_air != 0u;
+    if (f == BKF_CRK)
+        return k2_crk != 0u;
 #endif
     if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
         const kick_px_t *x = kpx_at(set.kslot);

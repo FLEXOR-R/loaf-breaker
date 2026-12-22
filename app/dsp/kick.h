@@ -347,6 +347,13 @@ void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], uint8_t *p
                     uint32_t height);
 int kick_pic_step(uint32_t ticks);
 #if LB_KM2
+/* (22 Dec 2026, MOTEUR 2) CRACK: a kick that falls with a snare of the break takes that snare into its drive: the snare's
+ * ring, held at one level, is distorted with the kick and becomes its tail. AMOUNT 0 (off) .. 100, TIME 0..100, 40 .. 400 ms
+ * (the ring's fall). kick_crack, in the render just before kick_render: brk the break's block, out the block kick_render
+ * will write (the snare waits in it, no buffer of its own), mask a bit a hit of at[] that cracks, heard 0 the break
+ * silent; 1 while one still rings (called again, AMOUNT 0 or not) */
+void kick_set_ck(uint32_t amt, uint32_t time);   /* main loop */
+uint32_t kick_crack(const float *brk, float *out, uint32_t n, const uint16_t *at, uint32_t nat, uint32_t mask, uint32_t heard);
 /* (22 Dec 2026, MOTEUR 2) and the SUB's note as it really falls, PUNCH's modes in it: n bytes, a column each, 30 Hz 0 ..
  * KICK_PIC_OCT octaves over it 255. After kick_pic_start */
 #define KICK_PIC_OCT 7.0f
