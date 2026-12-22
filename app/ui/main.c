@@ -6974,6 +6974,7 @@ int app_host_fails(void) { return host_fails + soak_report(); }
 int app_host_fails(void) { return host_fails; }
 #endif
 #if LB_KM2
+static uint32_t hexv(char c) { return c >= 'a' ? (uint32_t)(c - 'a') + 10u : c >= 'A' ? (uint32_t)(c - 'A') + 10u : (uint32_t)(c - '0') & 15u; }
 static uint32_t host_khash(void)         /* (every byte of the kick playing's settings, store by store: make2.c MK_ST) */
 {
     uint32_t h = 2166136261u, i, j;
@@ -7081,7 +7082,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                           * EDIT from another page then SELECT and ALGORITHM bring it (tools/soak_wide.py:
                                           * from wherever the FM-1 is, the sections a round with no end to count from);
                                           * EXPERT's (BEGINNER's KICK has pages of its own): nothing in BEGINNER */
-        if (!NOVICE) {
+        if (!a[0])                       /* (alone: which part is shown) */
+            printf("  part %u\n", (unsigned)kick_part());
+        else if (!NOVICE) {
             ui.einst = 0u;
             kick_part_set((uint32_t)atoi(a));
             ui.redraw |= RG_FOOT | RG_BLOCKS | RG_WAVE;
@@ -7187,6 +7190,52 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 printf("  mk %u %d\n", (unsigned)f, (int)v1);
         }
         printf("  mk end\n");
+        return 1;
+    }
+    if (!strcmp(cmd, "kbytes")) {        /* kbytes: the kick selected whole, every byte ("kb I AT HEX": store I, 24 bytes a line
+                                          * at the most; its FX section and its switches last); kbytes I AT HEX: put back, heard at once */
+        uint32_t i, j, k = set.kslot % KICK_MEMS, one = a[0] >= '0' && a[0] <= '9';
+        kfx_put(k);
+        for (i = one ? (uint32_t)atoi(a) : 0u; i < (one ? (uint32_t)atoi(a) + 1u : MS_N + 2u) && i < MS_N + 2u; i++) {
+            uint8_t *l = i < MS_N ? mk_live(i) : i == MS_N ? (uint8_t *)&kfxm.k[k] : &set.selk_hi;
+            uint32_t n = i < MS_N ? MK_ST[i].n : i == MS_N ? (uint32_t)sizeof kfxm.k[0] : 1u;
+            if (one)
+                for (j = 0; (uint32_t)atoi(b) + j < n && c[2u * j] && c[2u * j + 1u]; j++)
+                    l[(uint32_t)atoi(b) + j] = (uint8_t)(hexv(c[2u * j]) << 4 | hexv(c[2u * j + 1u]));
+            else
+                for (j = 0; j < n; j++) {
+                    if (j % 24u == 0u)
+                        printf("%s  kb %u %u ", j ? "\n" : "", (unsigned)i, (unsigned)j);
+                    printf("%02x%s", l[j], j + 1u == n ? "\n" : "");
+                }
+        }
+        if (one) {
+            if ((uint32_t)atoi(a) == MS_N) {   /* (its FX; the KICK EQ as its own store has it, not the pack's 16 bits) */
+                float q[8];
+                memcpy(q, set.keq, sizeof q);
+                kfx_get(k);
+                memcpy(set.keq, q, sizeof q);
+            }
+            mk_k = 0u;
+            changed_kick();
+            changed_fx();
+        }
+        return 1;
+    }
+    if (!strcmp(cmd, "mkput")) {         /* mkput ID VALUE: one of mkdump's settings back on the kick selected; mkput none:
+                                          * every one of them at nothing first (a kick given whole: none, then each) */
+        uint32_t f = (uint32_t)atoi(a), i, none = a[0] == 'n';
+        for (i = none ? 0u : f; i < (none ? (uint32_t)MK_N : f + 1u) && i < MK_N; i++) {
+            uint8_t *d = mk_live(MK[i].st & 15u) + MK[i].off;
+            int32_t v = none ? (MK[i].st & MK_MID ? 50 : 0) : atoi(b);
+            if (MK[i].st & MK_F)
+                *(float *)(void *)d = (float)v * 0.01f;
+            else
+                *d = (uint8_t)v;
+        }
+        mk_k = 0u;
+        changed_kick();
+        changed_fx();
         return 1;
     }
 #endif
