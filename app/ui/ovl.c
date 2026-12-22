@@ -111,6 +111,12 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     ui.kil_focus = 0u;
     ui.x2_focus = 0u;
     kick_x2 = 0u;
+#if LB_KM2
+    if (k2_air | k2_crk) {               /* (22 Dec 2026: AIR, CRACK latched) */
+        k2_air = k2_crk = 0u;
+        changed_kick();
+    }
+#endif
 }
 static const char *bk_long(uint32_t j) { return BKF_LONG[bk_fn(j)]; }
 static const char *bk_short(uint32_t j) { return BKF_NAME[bk_fn(j)]; }
@@ -186,7 +192,11 @@ static const uint8_t BK_GRID[5][10] = {
     {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
 #endif
 #if LB_NOBRK                             /* (LOAF KICKER: the break's functions out, ARP and MOTION kept) */
+#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
+    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKF_MOD, BKF_AIR, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
+#else
     {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
+#endif
 #else
     {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (CUSTOM: no MOTION) */
 #endif

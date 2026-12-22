@@ -546,7 +546,11 @@ static void kick_open(void)              /* the KICK menu, at its section's part
         return;
     }
     if (kp_hidden(KSECT[s][ui.kpos[s] % KSECT_N[s]]))
+#if LB_KM2
+        ui.kpos[s]--;                    /* (22 Dec 2026: PUNCH's or HIT's effect, a mode on since: its layer, just before) */
+#else
         ui.kpos[s] = 0u;                 /* (BEGINNER: an advanced part left open: the section's first) */
+#endif
     kick_part_set(KSECT[s][ui.kpos[s] % KSECT_N[s]]);
 }
 static void kick_sect_next(void)         /* EDIT on the KICK menu */
@@ -2013,9 +2017,12 @@ static void kick_knob_turn(int i, int32_t d)
         lu_all_stop();
 #if LB_KM2
     if (k2_id(i)) {                      /* (22 Dec 2026: MOTEUR 2's) */
+        uint32_t id = k2_id(i);
         if (ui.kpage == KP_PRESET)
             tut_kpre++;
-        k2_turn(k2_id(i), d);
+        if (id >= K2_COL && id <= K2_H3)   /* (a mode's own knob on its page: the MOD key's switch back on, as PEQ's) */
+            kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
+        k2_turn(id, d);
         return;
     }
     k2_foc = 0u;                         /* (P: PRESET's own words) */
@@ -2174,6 +2181,9 @@ static void kick_knob_turn(int i, int32_t d)
         ui.kpreset = (uint8_t)kpre_at(pos + (d > 0 ? 1u : KPRE_N - 1u));
         if (ui.kpreset < KICK_PRESETS) {
             uint32_t j;
+#if LB_KM2
+            mk_home();                   /* (22 Dec 2026: MAKE: from its own; this preset its OWN now) */
+#endif
             kick_preset(k, ui.kpreset);
             tut_kpre++;                  /* (the TUTORIAL's count) */
             for (j = 0; j < KS_N; j++)   /* (LOAF BREAKER: its SYNTH back to as it always was too) */
@@ -2186,7 +2196,6 @@ static void kick_knob_turn(int i, int32_t d)
             memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
 #if LB_KM2
             memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
-            mk_forget(set.kslot);        /* (MAKE: this preset its OWN now) */
 #endif
             memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
             klab.cur.pre = (uint8_t)(ui.kpreset + 1u);   /* (the PRESET it shows, as its memory's, 0.9.2) */
@@ -2264,7 +2273,11 @@ static void kick_knob_turn(int i, int32_t d)
             k->volume = knob_f(k->volume, d, 0.02f, 0.0f, 1.0f);
         else if (i <= 2) {               /* LOAF BREAKER: TERROR, TERROR 2, 2 % a detent */
             uint8_t *p = kick_hc(k, i);
+#if LB_KM2                                /* (22 Dec 2026, FLEXOR: SCREAM to 60, as its own page) */
+            *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, i == 2 && *p <= 60u ? 60 : i == 2 ? *p : 100);
+#else
             *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, 100);
+#endif
         } else
             return;
         break;
@@ -3572,6 +3585,9 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
     return;
 #endif
     uint32_t t0 = plat_ms(), i, pk = 0u;
+#if LB_KM2
+    k2_poll();
+#endif
     co_poll();                           /* (10 Dec 2026: the CPU page's reading) */
     lu_poll();                           /* (17 Dec 2026: the LEVEL page's) */
     if (!kv_job)

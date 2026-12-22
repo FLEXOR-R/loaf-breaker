@@ -251,6 +251,9 @@ static void reset_do(uint32_t w)
         kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK: FADE 1/4, no LATCH, REVERB 60 %) */
         set.rsv6[0] = 0u;                /* (0.9.60: its ECHO 3/16) */
         kbrk_hold = 0u;
+#if LB_KM2
+        k2_keys_clear();                 /* (22 Dec 2026: AIR 60 %, CRACK 50 %, their LATCH as it was) */
+#endif
     } else if (w == RST_ARP) {           /* (0.9.52, FLEXOR) ARP: the 16 effects' amounts, each one's THRU, RATE, SWEEP,
                                           * LATCH off, every ARP key one effect again */
         uint32_t k;
@@ -331,6 +334,9 @@ static void reset_do(uint32_t w)
                                           * kept; its memory with it */
         float vol = set.kick.volume;
         uint32_t j;
+#if LB_KM2
+        mk_home();                       /* (22 Dec 2026: MAKE: from its own, its KICK EQ kept) */
+#endif
         kick_defaults(&set.kick);
         set.kick.volume = vol;
         for (j = 0; j < KS_N; j++)
@@ -350,7 +356,6 @@ static void reset_do(uint32_t w)
         memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
 #if LB_KM2
         memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
-        mk_forget(set.kslot);
 #endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
@@ -1267,7 +1272,7 @@ static uint8_t sk_home;                 /* (17 Dec 2026, FLEXOR: SUB DECAY on HO
                                          * set by main.c knob_turn round its call) */
 
 #if LB_KM2
-static int32_t sk_top(uint32_t f, int i) { return (f == 1u && !i) || (f == 4u && i == 2) ? 60 : 100; }
+static int32_t sk_top(uint32_t f, int i) { return !sk_quiet && ((f == 1u && !i) || (f == 4u && i == 2)) ? 60 : 100; }
 #endif
 static void selk_turn(uint32_t f, int i, int32_t d)
 {

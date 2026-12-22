@@ -106,6 +106,7 @@ static void mk_forget(uint32_t k)
     mk_t *m = mk_of(k);
     if (m)
         m->k = 0u;
+    k2_was.k = 0u;                       /* (nor the knobs its modes had: P) */
 }
 static uint8_t *mk_live(uint32_t s) { return (uint8_t *)MK_ST[s].at + MK_ST[s].step * (set.kslot % KICK_MEMS); }
 static int mk_own_now(void)              /* (the kick its own, both halves) */
@@ -219,6 +220,17 @@ static void mk_half(mk_t *k, uint32_t h)
             *d = (uint8_t)v;
     }
 }
+static void mk_home(void)                /* (a built-in PRESET, RESET KICK: from the kick's own, whose KICK EQ and CLEAN SUB
+                                          * they leave as they are, never a list's; then nothing kept) */
+{
+    mk_t *m = mk_here();
+    if (m && (m->half[0] | m->half[1])) {
+        m->half[0] = m->half[1] = 0u;
+        mk_half(m, 0u);
+        mk_half(m, 1u);
+    }
+    mk_forget(set.kslot);
+}
 static void mk_value(uint32_t id, char *t)
 {
     const mk_t *m = mk_here();
@@ -258,7 +270,7 @@ static void mk_turn(uint32_t id, int32_t d)
     uint32_t h = id - K2_BASE, n, j;
     mk_t *m = mk_here();
     if (id == K2_DARK) {
-        if (!off_turn(0x300u + id, id, 0, d, mk_dark_in, k2_val_in))
+        if (sk_quiet || !off_turn(0x300u + id, id, 0, d, mk_dark_in, k2_val_in))
             mk_dark_in(id, 0, d);
         return;
     }

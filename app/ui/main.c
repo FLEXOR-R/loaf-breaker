@@ -680,6 +680,9 @@ static void reset_all(void)
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
     klab_defaults();                     /* (LOAF BREAKER: the KICK LAB off on every kick) */
     kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
+#if LB_KM2
+    k2_keys_clear();
+#endif
     selk_clear();                        /* (0.9.49: no SEL layer) */
     kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
     memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
@@ -4512,6 +4515,15 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
             selk_value(4u, i, t);
         return;
     }
+#if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level, what is heard) */
+    if ((pad == BKF_PNC && k2_mode(1u)) || (pad == BKF_CLK && k2_mode(2u))) {
+        if (d)
+            k2_turn(pad == BKF_PNC ? K2_P0 : K2_H0, d);
+        else
+            k2_value(pad == BKF_PNC ? K2_P0 : K2_H0, t);
+        return;
+    }
+#endif
     if (pad >= (int)BKF_PNC) {
         kick_layer_t *l = &set.kick.l[KL_PUNCH + (pad - (int)BKF_PNC)];
         char v[12];

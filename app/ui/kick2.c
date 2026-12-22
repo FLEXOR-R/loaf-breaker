@@ -50,6 +50,8 @@ static float mk_norm(uint32_t id);
 static void mk_turn(uint32_t id, int32_t d);
 static uint32_t mk_dices(void);
 static void k2_val_in(uint32_t id, int i, char *t);
+static uint8_t k2_offz;                  /* (TAIL's K4: AIR turned down to nothing last) */
+static uint8_t sk_quiet;                 /* (track.c: a preset, a motion putting a knob back: nothing said, no safety) */
 static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
 static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
 {
@@ -63,6 +65,7 @@ static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 
             return k2_mode(1u) ? K2_P0 + (uint32_t)i : K2__;
         return ui.klayer == KL_CLICK && k2_mode(2u) ? K2_H0 + (uint32_t)i : K2__;
     case KP_MIX: return i == 1 && k2_mode(1u) ? K2_P0 : i == 3 && k2_mode(2u) ? K2_H0 : K2__;
+    case KP_MACRO: return i == 1 && k2_mode(1u) ? K2_P0 : K2__;
     case KP_GLUE: return i == 3 ? K2_LAST : K2__;
     case KP_GATE: return i == 3 ? K2_ROLL : K2__;
     case KP_TAIL: return i == 3 ? K2_END : K2__;
@@ -82,7 +85,7 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
 }
 static const char *k2_name(uint32_t id)
 {
-    if (id == K2_P0 && ui.kpage == KP_MIX)
+    if (id == K2_P0 && (ui.kpage == KP_MIX || ui.kpage == KP_MACRO))
         return "PUNCH";
     if (id == K2_H0 && ui.kpage == KP_MIX)
         return "HIT";
@@ -124,8 +127,12 @@ static void k2_value(uint32_t id, char *t)
             text_cat(t, "OFF");
         return;
     }
-    if (!b)
+    if (!b || !k2_name(id)[0])
+        return;                          /* (a knob with nothing to do shows nothing) */
+    if (id == K2_COL && !k2_mode(0u)) {  /* (COLOUR on a knob of its own, the SUB the 909: it has none) */
+        text_cat(t, "909");
         return;
+    }
     if (!v && k2_zero(id)) {
         text_cat(t, "OFF");
         return;
@@ -192,23 +199,34 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     (void)i;
     if (id == K2_END) {
         int32_t p = (s->air ? -(int32_t)((s->air + 4u) / 5u) : (int32_t)klab.cur.end) + d;
-        if ((s->air && p > 0) || (klab.cur.end && p < 0))
-            p = 0;                       /* (never across OFF in one turn) */
-        s->air = (uint8_t)(p < 0 ? clamp(-p, 1, 20) * 5 : 0);
-        klab.cur.end = (uint8_t)(p > 0 ? clamp(p, 0, (int32_t)KICK_END_MAX) : 0);
+        k2_offz = 0u;
+        if (s->air) {                    /* (AIR's side: down to OFF; an END set before AIR came, from its own knob, stays) */
+            s->air = (uint8_t)(clamp(-p, 0, 20) * 5);
+            k2_offz = !s->air;
+        } else if (p < 0 && !klab.cur.end)
+            s->air = (uint8_t)(clamp(-p, 1, 20) * 5);
+        else
+            klab.cur.end = (uint8_t)clamp(p, 0, (int32_t)KICK_END_MAX);   /* (never across OFF in one turn) */
         return;
     }
     if (b)
         *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
 }
-static void k2_val_in(uint32_t id, int i, char *t) { (void)i; k2_value(id, t); }
+static void k2_val_in(uint32_t id, int i, char *t)
+{
+    (void)i;
+    k2_value(id, t);
+    if (id == K2_END && k2_offz)         /* (AIR just down to nothing: the safety at OFF before END's own turns) */
+        t[0] = 0, text_cat(t, "OFF");
+}
 static void k2_turn(uint32_t id, int32_t d)
 {
     char t[16];
     if (id >= K2_BASE && id <= K2_DICE) {
         mk_turn(id, d);
         k2_value(id, t);
-        app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
+        if (!sk_quiet)
+            app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
         int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
@@ -220,10 +238,15 @@ static void k2_turn(uint32_t id, int32_t d)
     } else {
         if (!k2_name(id)[0])
             return;                      /* (a mode with no fourth knob, a function's empty one) */
-        if (!((k2_zero(id) || id == K2_END) && off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in)))
+        if (id == K2_COL && !k2_mode(0u)) {
+            app_say("COLOUR", "PICK A SUB: P, K2");
+            return;
+        }
+        if (sk_quiet || !(k2_zero(id) || id == K2_END) || !off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in))
             k2_turn_in(id, 0, d);
         k2_value(id, t);
-        app_say(k2_name(id), t);
+        if (!sk_quiet)
+            app_say(k2_name(id), t);
     }
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -260,5 +283,12 @@ static void k2_hold(uint32_t kdn, uint32_t keys, uint32_t f, uint8_t *on, uint32
 static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to work on: PUNCH's, CLICK's, their mode on) */
 {
     return (p == 4u && k2_mode(1u)) || (p == 8u && k2_mode(2u));
+}
+static void k2_poll(void)                /* (each frame: that page open as its mode comes, another kick, a black key held,
+                                          * the CPU page's GO TO: the layer's own page instead) */
+{
+    uint32_t p = 2u + 2u * ui.klayer;
+    if (ui.page == PG_KICK && ui.kpage == KP_FX && k2_dead(p))
+        kick_part_set(p - 1u);
 }
 #include "make2.c"

@@ -329,7 +329,7 @@ static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", 
                                               "KILL HAT", "KILL CLAP", "SHRED MOVE",
                                               "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
                                               "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH",
-                                              "GRIT", "CLICK", "BREAK MIX", "NOTE", "MID EQ"
+                                              "GRIT", LB_KM2 ? "HIT" : "CLICK", "BREAK MIX", "NOTE", "MID EQ"
 #if LB_KM2
                                               , "KICK MODES", "KICK AIR", "KICK CRACK"
 #endif
@@ -1352,7 +1352,15 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
         case BKF_MBD: return 0;          /* (MB DRIVE out on 9 Dec 2026: a key still set to it does nothing) */
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
-        default: return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
+        default:
+#if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level) */
+        {
+            const kick_src_t *s = k2_at(set.kslot);
+            if (f != BKF_GRT && !(x->xoff2 & KO2_MOD) && (f == BKF_PNC ? s->punch : s->hit))
+                return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && (f == BKF_PNC ? s->p[0] : s->h[0]);
+        }
+#endif
+            return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && k->l[KL_PUNCH + (f - BKF_PNC)].level > 0.0f;
         }
     }
 #if LB_KM2

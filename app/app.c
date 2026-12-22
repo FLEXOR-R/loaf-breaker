@@ -1611,6 +1611,7 @@ static void klab_defaults(void)
 #if LB_KM2
 static uint8_t k2_air;                   /* (the AIR key held or latched: 0 no, else the AIR it gives; RAM) */
 static uint8_t k2_crk;                   /* (the CRACK key, the same: its AMOUNT) */
+static void k2_keys_clear(void);         /* (below dx: both let go, their settings as they come) */
 #endif
 static int ko_off(uint32_t bit, uint32_t f);
 static int ko2_off(uint32_t bit, uint32_t f);
@@ -2507,8 +2508,38 @@ static dx_t dx PLAT_POOL;
 _Static_assert(sizeof dx <= PLAT_STORE_MAX, "a store object holds 3840 bytes");
 static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
 static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
+static void k2_keys_clear(void)          /* (RESET: AIR and CRACK let go, their settings as they come) */
+{
+    k2_air = k2_crk = dx.air = dx.airl = dx.crk = dx.crkt = 0u;
+}
+/* the kicks' modes as last saved (or read): a group of patterns written on its own, left while stopped or parked then
+ * PLAY stopped, writes this object for its drums' bars 3 and 4, never a mode only tried out: that waits for SAVE, as the
+ * rest of its kick (dx_all, store_all's) */
+#define DX_TAIL (sizeof dx - DX_OLD)
+static uint8_t dx_kept[DX_TAIL], dx_all;
+static void dx_swap(void)
+{
+    uint8_t *t = (uint8_t *)&dx.tag;
+    uint32_t i;
+    for (i = 0; i < DX_TAIL; i++) {
+        uint8_t v = t[i];
+        t[i] = dx_kept[i];
+        dx_kept[i] = v;
+    }
+}
+static int dx_save(void)
+{
+    int r;
+    if (dx_all)
+        memcpy(dx_kept, &dx.tag, DX_TAIL);
+    dx_swap();
+    r = plat_store_save(OBJ_DX, &dx, sizeof dx);
+    dx_swap();
+    return r;
+}
 #else
 #define DX_OLD sizeof dx
+#define dx_save() plat_store_save(OBJ_DX, &dx, sizeof dx)
 #endif
 static uint8_t dx_old;                   /* (a save before it: bits 5-7 of the lengths cleared as a group comes in) */
 static const pat_t *dx_tp;
@@ -2565,7 +2596,7 @@ static int grp_save(void)                /* the group in RAM to its objects: 1 d
              plat_store_save(OBJ_KG0 + g, pats.kn, KH_SIZE) == 0 &&
              plat_store_save(OBJ_SG0 + g, steps.b, sizeof steps.b) == 0 &&   /* (LOAF BREAKER, 0.209: OBJ_NG0 + g, the
                                           * MELODY's notes, no more) */
-             plat_store_save(OBJ_DX, &dx, sizeof dx) == 0;   /* (0.9.30: the drums' bars 3 and 4, every group's) */
+             dx_save() == 0;             /* (0.9.30: the drums' bars 3 and 4, every group's) */
     if (ok) {
         if (set2.lgrp >> g & 1u) {       /* (3 Dec 2026: LOAF BREAKER's now, and set2 says so at once: a group saved
                                           * on its own, leaving it stopped, read back after a power-off) */
@@ -2588,7 +2619,7 @@ static int park_save(void)               /* (0.9.99) the parked group to its obj
         return 0;
     if (plat_store_save(OBJ_PG0 + g, parkd.p, sizeof parkd.p) == 0 &&
         plat_store_save(OBJ_KG0 + g, parkd.kh, KH_SIZE) == 0 &&
-        plat_store_save(OBJ_SG0 + g, parkd.sb, sizeof parkd.sb) == 0 && plat_store_save(OBJ_DX, &dx, sizeof dx) == 0) {
+        plat_store_save(OBJ_SG0 + g, parkd.sb, sizeof parkd.sb) == 0 && dx_save() == 0) {
         park.on = 0u;
         if (set2.lgrp >> g & 1u) {
             set2.lgrp = (uint8_t)(set2.lgrp & ~(1u << g));
@@ -2897,6 +2928,9 @@ static void sw_put(void);              /* (2 Dec 2026: the latched switches into
 static void un_put(void);              /* (4 Dec 2026: the player's breaks' names into set2) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
+#if LB_KM2
+    int r;
+#endif
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
         return 0;
     lu_all_stop();                       /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL going on: stopped, its kick
@@ -2909,8 +2943,16 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     }
     set.bta_on = set2.ltok[0];
     set.mel_vol = set2.ltok[1];
+#if LB_KM2
+    dx_all = 1u;                         /* (the kicks' modes too: dx_save) */
+    r = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
+        plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
+    dx_all = 0u;
+    return r &&
+#else
     return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
+#endif
            (sw_put(), un_put(), klab_save() == 0) &&
            km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
            (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
@@ -4634,9 +4676,10 @@ void app_init(void)
             int n = lbs_load(OBJ_DX, &dx, sizeof dx);
 #if LB_KM2
             if (n < (int)sizeof dx || dx.magic != DX_MAGIC || dx.tag != K2_TAG) {
-                memset(&dx.tag, 0, sizeof dx - DX_OLD);   /* (22 Dec 2026: a save without MOTEUR 2: every kick as it was) */
+                memset(&dx.tag, 0, DX_TAIL);   /* (22 Dec 2026: a save without MOTEUR 2: every kick as it was) */
                 dx.tag = K2_TAG;
             }
+            memcpy(dx_kept, &dx.tag, DX_TAIL);
 #endif
             if ((LB_KM2 ? n < (int)DX_OLD : n != (int)DX_OLD) || dx.magic != DX_MAGIC) {
                 memset(&dx, 0, DX_OLD);  /* (0.9.30: the drums' bars 3 and 4; a save before them: none) */

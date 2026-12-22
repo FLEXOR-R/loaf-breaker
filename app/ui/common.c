@@ -1165,7 +1165,7 @@ static const uint16_t DR_COL[4] = {RGB(255, 88, 72), RGB(255, 180, 56), RGB(80, 
 static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "HLF", "VNL", "GAT", "RND", "FLT", "DUB",
                                             "ARP", "KIL", "DST", "SUB", "DRV", "X2", "X4", "TRI", "SDR", "KBR", "CHS", "SPL",
                                             "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH", "BSQ", "BTM",
-                                            "HRM", "SCR", "SCK", "D+", "WRK", "MBD", "DEN", "PNC", "GRT", "CLK", "BMX", "NTE", "MEQ"
+                                            "HRM", "SCR", "SCK", "D+", "WRK", "MBD", "DEN", "PNC", "GRT", LB_KM2 ? "HIT" : "CLK", "BMX", "NTE", "MEQ"
 #if LB_KM2
                                             , "MOD", "AIR", "CRK"
 #endif
