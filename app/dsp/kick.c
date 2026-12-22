@@ -113,8 +113,8 @@ typedef struct {
     uint32_t ch_n;                       /* (0.9.80) TAIL MODE CHOP: where the tail is chopped (0: no CHOP) */
     float ch_k;                          /* its fall's step a sample */
 #if LB_KM2
-    float am, ah, ak;                    /* MOTEUR 2: live: AIR's gap: its middle, half its length (samples from the hit), its
-                                          * fades' step a sample (0: no AIR) */
+    float am, ah, ak, ae;                /* MOTEUR 2: live: AIR in a roll, samples from ch_n: the hole before its next kick, its
+                                          * middle, half its length, its fades' step a sample (0: no hole), and the kick's end */
 #endif
     float tok_lvl, tok_f1, tok_fd, tok_pdec, tok_edec, tok_k;   /* (0.9.45) TOK: level (0 off), its end frequency and
                                           * the drop above it (cycles a sample), their falls, NOISE's band coefficient */
@@ -471,7 +471,7 @@ BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bell
 static struct {
     uint32_t now, at, was, beat;         /* the render's samples, counted; the last hit's, the gap before it, the last beat's */
     float cap, e;                        /* this hit's: how long its note falls at ROLL SUB 100 (ms; 0: as set), where the next kick is
-                                          * awaited (samples from it; below 0: by hand, none is) */
+                                          * awaited (samples from it; below 0: no roll's) */
     int8_t dk;                           /* and its DARK / RAW, its ROLL SUB, its AIR */
     uint8_t roll, air, any, on;          /* any of the three on; the render at work (else the pictures, LEVEL) */
 } lv;
@@ -491,12 +491,14 @@ BRK_COLD static uint32_t live_hit(uint32_t t, uint32_t hand)
         lv.at = t;
         if (q > b * 0.5f)
             q = brk_absf(b - q);
-        if (!ks_sp && i < b * 0.62f && q > i * 0.5f) {
+        w = brk_absf(i - w) < i * 0.125f && i < b * 4.1f ? i : 0.0f;   /* (an even rhythm: the next as long after; else a beat) */
+        if (i > b * 0.62f) {
+            if (w > 0.0f && brk_absf(i - b * 1.5f) > b * 0.4f)   /* (6 4 6 steps look even too) */
+                lv.e = -w;
+        } else if (q > i * 0.5f && !ks_sp) {
             lv.cap = 0.0102f * i;        /* (down before half the time it has) */
-            lv.e = brk_absf(i - w) < i * 0.125f ? i : b - p;   /* (an even roll: as long again; else the beat) */
-        } else {
-            i = i > w ? i : w;           /* (the longer of the last two gaps, to four beats) */
-            lv.e = i > b && i < b * 4.1f ? i : b;
+            if (w > 0.0f)
+                lv.e = w;
         }
     }
     lv.dk = x.dark;
@@ -559,17 +561,27 @@ BRK_COLD static void live_make(kc_t *c, const volatile int8_t *syn, float sb)
         c->pe_dec = decay_factor(ms);
         c->pl_step = 1.0f / (ms * 0.5f * 44.1f);
     }
-    c->am = c->ah = c->ak = 0.0f;
-    if (air) {                           /* AIR: shut to half a beat before the next kick (in a roll its share of it, squared); when none
-                                          * comes, open again (by hand: shut for good) */
-        float E = brk_absf(e), r = brk_clampf(E * 0.1f, 200.0f, 1200.0f), s;
-        s = E - r - E * (E < sb ? E / sb : 1.0f) * (float)air * 0.005f;
-        s = s > 400.0f ? s : 400.0f;
+    c->ak = 0.0f;
+    if (air) {                           /* AIR: the kick ends before the next one (as CHOP ends it), up to half the time it has. In a
+                                          * roll, a hole before its next kick (its share of a beat, cubed); none comes: the tail is
+                                          * back, and ends a beat later */
+        float g = (float)(air > 100u ? 100u : air) * 0.01f, E = e > 0.0f ? sb : -e, r = brk_clampf(E * 0.1f, 200.0f, 1200.0f), s;
+        s = E - E * g * 0.5f - r + (e > 0.0f ? e : 0.0f);
         if (!c->ch_n || s < (float)c->ch_n) {   /* (CHOP's cut first: CHOP's) */
-            c->ah = e < 0.0f || c->ch_n ? 1e6f : (E + 100.0f - s - r) * 0.5f;
-            c->am = s + r + c->ah;
-            c->ak = 1.0f / r;
             c->ch_n = (uint32_t)s;
+            c->ch_k = 1.0f / r;
+        }
+        if (e > 0.0f) {
+            r = brk_clampf(e * 0.1f, 200.0f, 1200.0f);
+            s = e - r - e * e * e / (sb * sb) * g;
+            s = s > 400.0f ? s : 400.0f;
+            if (s < (float)c->ch_n) {
+                c->ae = (float)c->ch_n - s;
+                c->ch_n = (uint32_t)s;
+                c->ah = (e + 100.0f - s - r) * 0.5f;
+                c->am = r + c->ah;
+                c->ak = 1.0f / r;
+            }
         }
     }
 }
@@ -1799,22 +1811,21 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
     }
     if (c->ch_n && v->t >= c->ch_n) {    /* (0.9.80) TAIL MODE CHOP: (1 - x)^2 over KICK_CHOP_MS, down fast at first
                                           * (the chop heard), its end soft (no click, not END's cut) */
+        float x = (float)(v->t - c->ch_n);
 #if LB_KM2
-        if (c->ak > 0.0f) {              /* (MOTEUR 2: live: AIR: shut before the next kick, open past where it was awaited) */
-            float x = (brk_fabsf((float)v->t - c->am) - c->ah) * c->ak;
-            out *= x <= 0.0f ? 0.0f : x < 1.0f ? x * x : 1.0f;
-        } else {
+        if (c->ak > 0.0f) {              /* (MOTEUR 2: live: AIR in a roll: shut before its next kick, open again when it doesn't come) */
+            float h = (brk_fabsf(x - c->am) - c->ah) * c->ak;
+            out *= h <= 0.0f ? 0.0f : h < 1.0f ? h * h : 1.0f;
+            x = x > c->ae ? x - c->ae : 0.0f;
+        }
 #endif
-        float x = (float)(v->t - c->ch_n) * c->ch_k;
+        x *= c->ch_k;
         if (x >= 1.0f) {
             out = 0.0f;
             for (i = 0; i < KICK_LAYERS; i++)
                 v->env[i] = 0.0f;
         } else
             out *= (1.0f - x) * (1.0f - x);
-#if LB_KM2
-        }
-#endif
     }
     if (c->end_n && v->t >= c->end_n) {  /* LAB: END, the kick cut (in ~5 ms) */
         v->gend *= 0.979f;
