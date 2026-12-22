@@ -1,0 +1,75 @@
+# LOAF BREAKER, MOTEUR 2 (22 Dec 2026, FLEXOR: "oui ... a voir a l'application et dans l'ergonomie"): CRACK, a black key
+# (CRK): a kick that falls with a snare slice of the break takes that snare into its own dirt, never two in a row; a press
+# on, the next off (LATCH), or held; held, K1 AMOUNT, K2 LENGTH, K4 LATCH. Here key 1 made CRK (ARP › BLACK KEYS), the
+# kick on steps 1, 5, 9, 13, the break's snares on 5 and 13. crhits: the kicks that cracked. The CUSTOM's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickcrack.txt app/build/scenarios
+wait 4500
+tap SEQ
+wait 200
+key w0 down
+wait 30
+key w0 up
+key w4 down
+wait 30
+key w4 up
+key w8 down
+wait 30
+key w8 up
+key w12 down
+wait 30
+key w12 up
+tap HOME
+wait 300
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -3 60
+wait 300
+expect bk_fn 53
+tap HOME
+wait 300
+tap PLAY
+wait 3000
+expect crhits 0
+expect k2crk 0
+key b0 down
+wait 60
+key b0 up
+wait 200
+expect k2crk 50
+expect_msg SNARES
+wait 4000
+expect crhits 2
+key b0 down
+wait 200
+shot kc_held.png
+expect k2crk 0
+turn K1 4 40
+turn K2 -4 40
+wait 200
+turn K4 -1 40
+wait 200
+shot kc_held2.png
+key b0 up
+wait 200
+# LATCH OFF: on while held only, at the amount turned
+key b0 down
+wait 200
+expect k2crk 70
+key b0 up
+wait 200
+expect k2crk 0
+tap PLAY
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4500
+expect k2crk 0
+key b0 down
+wait 200
+expect k2crk 70
+key b0 up
+wait 200
+expect k2crk 0

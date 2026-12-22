@@ -246,6 +246,17 @@ static int k2_close(void)                /* (a PUNCH or HIT mode's own page, EDI
 }
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
 static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
+/* (a black key that turns something of the kick on while it is held, or with its LATCH a press each) */
+static void k2_hold(uint32_t kdn, uint32_t keys, uint32_t f, uint8_t *on, uint32_t amt, uint32_t latch, const char *say)
+{
+    uint32_t b = PAD_BIT(f), v = kdn & b ? (*on && latch ? 0u : amt) : *on && !latch && !(keys & b) ? 0u : *on;
+    if (v == *on)
+        return;
+    *on = (uint8_t)v;
+    app_say(BKF_LONG[f], v ? say : "OFF");
+    changed_kick();
+    ui.redraw |= RG_FOOT;
+}
 static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to work on: PUNCH's, CLICK's, their mode on) */
 {
     return (p == 4u && k2_mode(1u)) || (p == 8u && k2_mode(2u));

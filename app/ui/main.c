@@ -2555,30 +2555,11 @@ static void input(void)
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
-    if (kdn & PAD_BIT(BKF_AIR)) {        /* (AIR: the kick's tail over before the next one while held; LATCH: a press each) */
-        k2_air = k2_air && (dx.airl & 1u) ? 0u : (uint8_t)k2_air_key();
-        app_say("AIR", k2_air ? "ON" : "OFF");
-        changed_kick();
-        ui.redraw |= RG_FOOT;
-    } else if (k2_air && !(dx.airl & 1u) && !(keys & PAD_BIT(BKF_AIR))) {
-        k2_air = 0u;
-        app_say("AIR", "OFF");
-        changed_kick();
-        ui.redraw |= RG_FOOT;
-    }
-    if (kdn & PAD_BIT(BKF_CRK)) {        /* (22 Dec 2026, FLEXOR: "a voir a l'application et dans l'ergonomie") CRACK: the
-                                          * kick that falls with a snare of the break takes it into its dirt; a press each
-                                          * (LATCH), or while held */
-        k2_crk = k2_crk && !(dx.airl & 2u) ? 0u : (uint8_t)k2_crk_key();
-        app_say("KICK CRACK", k2_crk ? "ON THE BREAK'S SNARES" : "OFF");
-        changed_kick();
-        ui.redraw |= RG_FOOT;
-    } else if (k2_crk && (dx.airl & 2u) && !(keys & PAD_BIT(BKF_CRK))) {
-        k2_crk = 0u;
-        app_say("KICK CRACK", "OFF");
-        changed_kick();
-        ui.redraw |= RG_FOOT;
-    }
+    /* (AIR: the kick's tail over before the next one while held; LATCH: a press each. CRACK, FLEXOR: "a voir a
+     * l'application et dans l'ergonomie": the kick that falls with a snare of the break takes it into its dirt; a press
+     * each, or LATCH OFF while held) */
+    k2_hold(kdn, keys, BKF_AIR, &k2_air, k2_air_key(), dx.airl & 1u, "ON");
+    k2_hold(kdn, keys, BKF_CRK, &k2_crk, k2_crk_key(), !(dx.airl & 2u), "ON THE BREAK'S SNARES");
 #endif
     {                                    /* (4 Dec 2026, FLEXOR: "des touches noires pour les harmoniques ... le scream et
                                           * le screech ... le disto plus ... sculpter le kick en live en rajoutant des
@@ -4597,50 +4578,41 @@ static void bk_meq(int k, int32_t d, char *t)   /* (20 Dec 2026: MEQ held, K1 BA
     ui.kpage = pg;
 }
 #if LB_KM2
-static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR, X2 X4 TRI's ROLL SUB held: d 0 the value
-                                          * into t, else a turn; 0 not theirs) */
+static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR, CRACK, X2 X4 TRI's ROLL SUB held: d 0
+                                          * the value into t, else a turn; 0 not theirs) */
 {
-    if ((pad == BKF_AIR || pad == BKF_CRK) && k == 3) {   /* (CRACK's LATCH: its bit OFF, on at first) */
-        uint8_t b = pad == BKF_AIR ? 1u : 2u, on = (uint8_t)(pad == BKF_AIR ? b : 0u);
-        if (d)
-            dx.airl = (uint8_t)((dx.airl & ~b) | (d > 0 ? on : on ^ b));
-        else
-            text_cat(t, (dx.airl & b) == on ? "ON" : "OFF");
-    } else if (pad == BKF_CRK) {
-        if (d && k == 1)
-            dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
-        else if (d) {
-            dx.crk = (uint8_t)clamp((int32_t)k2_crk_key() + d * 5, 5, 100);
-            if (k2_crk)
-                k2_crk = dx.crk;
-        } else if (k == 1)
-            ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
-        else
-            pct_text((float)k2_crk_key() * 0.01f, t);
-        if (d)
-            changed_kick();
-    } else if (pad == BKF_AIR) {
-        if (d) {
-            dx.air = (uint8_t)clamp((int32_t)k2_air_key() + d * 5, 5, 100);
-            if (k2_air)
-                k2_air = dx.air;
-            changed_kick();
-        } else
-            pct_text((float)k2_air_key() * 0.01f, t);
-    } else if (pad == BKF_MOD || (pad >= (int)BKF_X2 && pad <= (int)BKF_TRI)) {
+    uint32_t cr = pad == BKF_CRK;
+    char v[12];
+    if (pad == BKF_MOD || (pad >= (int)BKF_X2 && pad <= (int)BKF_TRI)) {
         uint32_t id = pad == BKF_MOD ? K2_MSUB + (uint32_t)(k == 3 ? 2 : k) : K2_ROLL;
         if (d)
             k2_turn(id, d);
         else
             k2_value(id, t);
         return 1;
-    } else
+    }
+    if (pad != BKF_AIR && !cr)
         return 0;
+    if (d && k == 3)                     /* (LATCH: AIR's bit 0 on, CRACK's bit 1 off: on at first) */
+        dx.airl = (uint8_t)((dx.airl & ~(1u << cr)) | ((uint32_t)(d > 0) ^ cr) << cr);
+    else if (d && k == 1)                /* (CRACK's LENGTH) */
+        dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
+    else if (d) {
+        uint8_t *on = cr ? &k2_crk : &k2_air, n = (uint8_t)clamp((int32_t)(cr ? k2_crk_key() : k2_air_key()) + d * 5, 5, 100);
+        *(cr ? &dx.crk : &dx.air) = n;
+        if (*on)
+            *on = n;
+    } else if (k == 3)
+        text_cat(t, (dx.airl >> cr & 1u) ^ cr ? "ON" : "OFF");
+    else if (k == 1)
+        ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
+    else
+        pct_text((float)(cr ? k2_crk_key() : k2_air_key()) * 0.01f, t);
     if (d) {
-        char v[12];
         v[0] = 0;
         (void)bk_k2(pad, k, 0, v);
-        app_say(pad == BKF_CRK ? k == 3 ? "CRACK LATCH" : k ? "CRACK LENGTH" : "KICK CRACK" : k == 3 ? "AIR LATCH" : "AIR", v);
+        app_say(k == 3 ? "LATCH" : k ? "LENGTH" : BKF_LONG[pad], v);
+        changed_kick();
         set_dirty = 1u;
     }
     return 1;
