@@ -863,7 +863,12 @@ static void track_dropped(void)
                                           * live: k2_*, kick2.c) */
 #define SK_N 38u
 #define SK_K2 34u
-static uint32_t sk_k2(uint32_t f) { return f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL; }
+static uint32_t sk_k2(uint32_t f, int i)   /* (knob i of function f, one of MOTEUR 2's: its K2_*; 0 not one: SCREAM's HIT,
+                                          * FADE, TAME; PUNCH its mode's DEPTH while one is on) */
+{
+    return f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
+         : f == 1u && i ? K2_SC0 + (uint32_t)i - 1u : f == 17u && !i && k2_mode(1u) ? K2_P0 : 0u;
+}
 #else
 #define SK_N 34u
 #endif
@@ -1066,9 +1071,8 @@ static void selk_value(uint32_t f, int i, char *t)
     int32_t sv;
     t[0] = 0;
 #if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, and SCREAM's HIT, FADE, TAME) */
-    if (f >= SK_K2 || (f == 1u && i)) {
-        if (f == 1u || !i)
-            k2_value(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f), t);
+    if (sk_k2(f, i)) {
+        k2_value(sk_k2(f, i), t);
         return;
     }
 #endif
@@ -1215,8 +1219,8 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
 {
     uint8_t v;
 #if LB_KM2
-    if (f >= SK_K2 || (f == 1u && i))
-        return f >= SK_K2 && i ? 0.0f : k2_norm(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f));
+    if (sk_k2(f, i))
+        return k2_norm(sk_k2(f, i));
 #endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's, BRK FLT) */
         const kick_px_t *x = kpx_at(set.kslot);
@@ -1269,9 +1273,8 @@ static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
 #if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, their own say and safety at OFF) */
-    if (f >= SK_K2 || (f == 1u && i)) {
-        if (f == 1u || !i)
-            k2_turn(f == 1u ? K2_SC0 + (uint32_t)(i - 1) : sk_k2(f), d);
+    if (sk_k2(f, i)) {
+        k2_turn(sk_k2(f, i), d);
         return;
     }
 #endif

@@ -159,6 +159,8 @@ static float k2_norm(uint32_t id)
         return (float)*b * 0.01f;
     if (id >= K2_MSUB && id <= K2_MHIT)
         return (float)k2_mode(id - K2_MSUB) / (float)(K2_MN[id - K2_MSUB] - 1u);
+    if (id >= K2_N)
+        return 0.0f;                     /* (a function's empty knob) */
     if (id == K2_END)
         return s->air ? (float)s->air * 0.01f : (float)klab.cur.end * (1.0f / (float)KICK_END_MAX);
     return mk_norm(id);
@@ -217,7 +219,7 @@ static void k2_turn(uint32_t id, int32_t d)
         app_say(K2_MODE[w][n], K2_SAY[w][n]);
     } else {
         if (!k2_name(id)[0])
-            return;                      /* (a mode with no fourth knob) */
+            return;                      /* (a mode with no fourth knob, a function's empty one) */
         if (!((k2_zero(id) || id == K2_END) && off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in)))
             k2_turn_in(id, 0, d);
         k2_value(id, t);

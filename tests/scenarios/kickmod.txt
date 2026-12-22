@@ -127,3 +127,32 @@ wait 100
 release SEL
 wait 300
 expect k2col 54
+# the PUNCH function on SEL + K1: MACRO's four layers on the 909, a PUNCH mode's DEPTH while one is on
+kset src.punch 1
+kset src.p0 40
+tap ARP
+wait 300
+turn SELECT 3 10
+wait 300
+expect opage 3
+turn ALGO -4 200
+wait 600
+expect selk1_fn 17
+shot kd_punch.png
+tap HOME
+wait 300
+press SEL
+turn K1 3 40
+wait 100
+release SEL
+wait 300
+expect k2p0 46
+kset src.punch 0
+khash keep
+press SEL
+turn K1 3 40
+wait 100
+release SEL
+wait 300
+khash other
+expect k2p0 46
