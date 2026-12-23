@@ -9,7 +9,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -15 60   # (K3 in the grid's order, left of R8: NTE .. KCK, CLK GRT PNC DEN, MEQ)
+bkto MEQ
 wait 200
 expect bk_fn 50
 shot meqkey_grid.png

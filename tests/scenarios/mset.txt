@@ -80,7 +80,7 @@ expect mused 5
 turn SELECT 2 10
 wait 150
 expect opage 1
-turn K3 18 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
+bkto MOT
 wait 200
 expect bk_fn 28
 tap HOME

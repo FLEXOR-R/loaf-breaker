@@ -568,8 +568,8 @@ REC MODE BLACK KEYS, a **REC function** (pressed with REC: ARP › REC). OCT− 
 
 ### Every function
 
-The functions come in five families, as ARP › BLACK lays them out: **BREAK**, **LIVE**, **KICK**, **SCULPT**,
-**DRUMS**. Held, a key's knobs are the columns K1–K4.
+The functions come in six families, as ARP › BLACK lays them out: **BREAK**, **LIVE**, **KICK**, **SCULPT**,
+**DRUMS**, **KICK +**. Held, a key's knobs are the columns K1–K4.
 
 **BREAK**
 
@@ -605,9 +605,9 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | Key | Does | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
 | KIL | The sequencer's kicks quiet while held (or the drums, or both); a kick roll still plays | LATCH | MUTES: KICKS, DRUMS (snare, hat, clap), ALL | LINK FX: OFF / ON | LINK TO: OFF, FX1–FX4 |
-| X2 | The kicks doubled: a kick on every odd step of a bar with kicks | LATCH (ON to start) | | | |
-| X4 | A kick on every step of a bar with kicks | LATCH | | | |
-| TRI | The kicks in 8th-note triplets from the next beat | LATCH | | | |
+| X2 | The kicks doubled: a kick on every odd step of a bar with kicks | LATCH (ON to start) | ROLL SUB (the kick's, §9) | | |
+| X4 | A kick on every step of a bar with kicks | LATCH | ROLL SUB | | |
+| TRI | The kicks in 8th-note triplets from the next beat | LATCH | ROLL SUB | | |
 
 X2, X4 and TRI latched: one on at a time. Latching one on turns off the other latched one (its LATCH stays as set);
 one held without LATCH plays over the latched one and leaves it on.
@@ -634,7 +634,7 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | WRK | WRECK | TYPE | AMOUNT | | MIX |
 | MEQ | MID EQ: its four bands flat, GLUE untouched; a band turned on its page brings it back | BAND | GAIN (the band's) | | FREQ (the band's) |
 | DEN | DRIVE ENV | MODE | DEPTH | | TIME |
-| PNC · GRT · CLK | The PUNCH, GRIT or CLICK layer | LEVEL | | | |
+| PNC · GRT · HIT | The PUNCH, GRIT or HIT layer | LEVEL | | | |
 
 **DRUMS**
 
@@ -643,6 +643,15 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | KCK · SNR · HAT · CLP | Plays that drum, on any page; with REC on and playing, writes it into its lane: finger-drum a pattern | |
 | KDR · KSN · KHH · KCP | The drums off / on: KDR the snare, hat and clap, the others one each; the pattern untouched | LATCH (OFF: off only while held) |
 | BMX | BREAK MIX off / back on (§11) | KICK · K2 SNARE · K3 HAT · K4 ACTIVE |
+
+**KICK +**: the kick's modes, live (§9).
+
+| Key | Does | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- | --- |
+| MOD | The kick's modes off / on: its plain 909 back, then as you made it | SUB | PUNCH | | HIT |
+| AIR | The tails over before the next kick, while held | AMOUNT | | | LATCH |
+| CRK | CRACK: a kick that falls with a snare of the break takes that snare into its dirt, while held | AMOUNT | LENGTH | | LATCH (ON to start) |
+| RSB | ROLL SUB off / on for every kick | AMOUNT | | | |
 
 **NOTE**: NTE plays another note. Held, the kick (or the break, or both) is pitched by the key's NOTE while you hold
 it; with its LATCH on, a press keeps it there and the same key again brings it back. Put NTE on several keys, each
@@ -1003,8 +1012,9 @@ in at the end of the last loop of the one before; SEL + ENV during a track drops
 
 ## 9. The kick
 
-A synthesised kick made for hardcore: four layers (SUB, PUNCH, GRIT, CLICK) pushed into a drive, then DISTO, SCREAM
-and the other distortions, two EQs, two effects of its own. Every setting has its place on **EDIT**; the most played
+A synthesised kick made for hardcore: four layers (SUB, PUNCH, GRIT, HIT: its click) pushed into a drive, then DISTO, SCREAM
+and the other distortions, three EQs, two effects of its own. Its SUB, its PUNCH and its HIT can each be **made**
+another way (P's K2–K4), and **MAKE** builds a whole kick from two lists. Every setting has its place on **EDIT**; the most played
 ones are on **SEL + K1–K4** on every page.
 
 ### Kick memories and built-in kicks
@@ -1049,14 +1059,74 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 
 | Section | Parts |
 | --- | --- |
-| P | PRESET: K1 a built-in kick |
-| ATTACK | CLICK, CFX, PUNCH, PFX, STACK, TOK |
+| P | PRESET (a built-in kick, and how its SUB, PUNCH and HIT are made), MAKE (a kick from two lists) |
+| ATTACK | HIT (the click, or another attack: see P), HFX, PUNCH, PFX, STACK, TOK |
 | BODY | MIX, SUB, SFX, GRIT, GFX, SYNTH, SYN+, MACRO, OUT |
 | TAIL | TAIL, TAIL+, BASS, MORPH, GATE |
 | DIST | DIST (DISTO), WT (DISTO's wavetable), D+ (DISTO +), SCR (SCREAM), HARM, XSUB (SUB SPLIT), ENV (DRIVE ENV), WRK (WRECK), GLUE |
 | EQ | The three EQs in the order they act: PRE L, PRE M, PRE H (before the drive) · MID EQ (between the drive and DISTO) · EQ L, EQ M, EQ H (the KICK EQ, after it all) |
 | FX1, FX2 | The kick's two effects (ALGORITHM: the effect's parts, PRESETS: the effect, as on the FX page §12) |
 | MORE | KNOBS, ASSIGN, K1, K2, K3, K4 (SET), TOOLS, CPU, LEVEL |
+
+### P: how the kick is made
+
+**P** is where a kick starts. K1 puts a built-in kick; K2, K3 and K4 choose how each of its three sources is made. At
+the left end (909, 909, CLICK) the kick is as it always was, to the last sample: nothing changes on a kick you already
+have until you turn them. Each kick its own, kept with SAVE, copied with SEL + ARP.
+
+| K2 SUB | Its low end is | COLOUR (BODY › SUB K4) |
+| --- | --- | --- |
+| 909 | The round sine | – |
+| SAW | Leaning waves, long and short: fat | How far they lean |
+| DEEP | Another wave one time in two: a second SUB an octave under | How much of it |
+| REESE | Two SUBs a little apart, turning against each other | How far apart |
+| GROWL | Torn at each of its waves: it growls under the kick | How torn |
+| MOTOR | An engine, its pulses in the tempo | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (it slows down and dies) |
+| GRAVEL | Torn another way at each wave: broken concrete | How torn |
+
+| K3 PUNCH | The note falls | Its own knob (ATTACK › PUNCH K4) |
+| --- | --- | --- |
+| 909 | The 909's thump | – |
+| 808 | In a long slow bend | HANG: held up first, 0–50 ms |
+| WOOD | A short low tone, then let go | FALL: how softly |
+| WHIP | From very high, at once | BODY: the SUB's own fall kept under it |
+| STAIRS | Down in steps | FLOORS: how many |
+| RIP | Torn on the hit, the same at every hit | GRAIN |
+| DOUBLE | Twice, like a flam | BODY |
+
+With a PUNCH mode, ATTACK › PUNCH is its page: K1 **DEPTH** (0: the 909's way, 100 %: the mode's alone), K2 **HEIGHT**
+(where it falls from), K3 **TIME**, K4 its own knob. The white line of the picture is the note as it really falls.
+
+| K4 HIT | Is |
+| --- | --- |
+| CLICK | The click, in the dirt, as ever |
+| KNOCK | A knock laid on top of the finished kick |
+| SNAP | A dry snap on top |
+| BRK KICK | The break's own kick on top (the break playing; another break, another hit) |
+| BRK SNR | The break's own snare on top |
+
+With one of those four, ATTACK › HIT is: K1 **LEVEL** (0: the kick without it), K2 **PITCH**, K3
+**LENGTH**, K4 **DUCK** (how far the kick steps back for it). They are laid over the distortion, not into it: heard
+whatever the drive.
+
+![P: SUB GROWL, PUNCH WHIP, HIT KNOCK](img/kick-modes.png "P") ![ATTACK › PUNCH: a mode's own knobs](img/kick-punch.png "PUNCH")
+
+### MAKE: a kick in two lists
+
+**P**'s second part (ALGORITHM). A kick is a **BASE** (what makes the sound) through a **DIRT** (what is done to it):
+any of the twelve bases through any of the twelve dirts, all as loud as the kick you came from.
+
+| Knob | Does |
+| --- | --- |
+| K1 BASE | OWN (this kick's, as it came), then 909, OLDSKOOL, TERROR, GRONDE, BETON, HAMMER, BOMB, DEEP, REESE, MOTOR, GROWL, GRAVEL |
+| K2 DIRT | OWN, then CLEAN, BLAST, GRAS, BETON, HAVEN, SLEDGE, ROAR, BRUT, KICK 12, TERROR, FILTH, SHOT |
+| K3 DARK RAW | Left DARK (its highs closed), right RAW (opened, rougher) |
+| K4 DICE | Right: another kick, a base, a dirt and both moved a little. Left: the one before, down to the kick as it was |
+
+Turn either list back to OWN and that half is yours again. The volume, NOTE, TUNE, END, GATE, FX1, FX2 and the knobs'
+functions are never touched. What MAKE gives is an ordinary kick: every page shows its settings, SAVE keeps it.
+
+![MAKE: OLDSKOOL through BLAST](img/kick-make.png "MAKE")
 
 ### ATTACK and BODY: the layers
 
@@ -1065,13 +1135,13 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 | SUB | The low end: a sine dropping onto its pitch | 30–90 Hz | 60–1500 ms |
 | PUNCH | The hit and the body: a sine swept down fast | 50–200 Hz | 20–400 ms |
 | GRIT | The dirty mids: FM through a drive | 40–400 Hz | 20–800 ms |
-| CLICK | The attack: a click and noise | 1–12 kHz | 1–40 ms |
+| HIT (CLICK) | The attack: a click and noise | 1–12 kHz | 1–40 ms |
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| SUB · PUNCH · GRIT · CLICK | LEVEL | PITCH | DECAY | TONE (SUB: saturation; PUNCH: its sweep; GRIT: more FM and noise; CLICK: click to noise) |
-| SFX · PFX · GFX · CFX | EFFECT: OFF, DRIVE, CRUNCH, FILTER, RING MOD | Its first setting | Its second | WET |
-| MIX | SUB level | PUNCH level | GRIT level | CLICK level |
+| SUB · PUNCH · GRIT · HIT | LEVEL | PITCH | DECAY | TONE (SUB: saturation; PUNCH: its sweep; GRIT: more FM and noise; HIT: click to noise) |
+| SFX · PFX · GFX · HFX | EFFECT: OFF, DRIVE, CRUNCH, FILTER, RING MOD | Its first setting | Its second | WET |
+| MIX | SUB level | PUNCH level | GRIT level | HIT level |
 | SYNTH | DROP: how far above its note the pitch starts | TIME: how long the drop takes, 30–480 ms | SHAPE: the SUB's wave, sine to squared off | HOLD: the SUB held at full before it falls (the long gabber "bwoom") |
 | SYN+ | RUMBLE: the kick into a low feedback line under it | LENGTH: the rumble's echo | ASYM: an uneven drive, warmer | TUNE: the whole kick, ±12 semitones |
 | MACRO | SUB (level, tail, weight) | PUNCH (level, sweep, click) | GRIT (level, dirt, tail) | INTENSITY: the drive into the clipper |
@@ -1086,11 +1156,11 @@ the long distorted gabber kick. **STACK** layers two kicks: the attack of one, t
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| TAIL | MODE: CLASSIC, CLEAN, SPLIT, DIRTY, CHOP | NOTE: FREE, or the tail on a note (A#0 … A2) | CURVE: the pitch drop EXP, LINEAR, SNAP | END: the kick cut at 40 ms … 3 s |
+| TAIL | MODE: CLASSIC, CLEAN, SPLIT, DIRTY, CHOP | NOTE: FREE, or the tail on a note (A#0 … A2) | CURVE: the pitch drop EXP, LINEAR, SNAP | END: the kick cut at 40 ms … 3 s; left of OFF, **AIR**: the tail over before the next kick, whatever the tempo |
 | TAIL+ | FILTER: a low-pass closing as the kick goes | F TIME | DRIVE: the tail pushed harder | SPLIT AT, DIRT RISE or CHOP AT (the mode's own) |
 | BASS | GLIDE: the pitch sliding between the steps' notes | REV BASS: the rawstyle reverse bass between kicks | START: where in the beat | CURVE: SLOW, SOFT, SHARP, SNAP |
 | MORPH | CLEAN SUB: a clean sine under the distortion | MORPH: towards another kick | TO KICK: which one | |
-| GATE | DIVISION: the tail chopped in time, 1/8 … 1/32 | LENGTH: the part of each chop that sounds | FADE IN | |
+| GATE | DIVISION: the tail chopped in time, 1/8 … 1/32 | LENGTH: the part of each chop that sounds | FADE IN | ROLL SUB: in a roll of kicks, each falls faster, so its low end is heard |
 
 The tail modes:
 
@@ -1110,19 +1180,20 @@ The tail modes:
 | DIST (DISTO) | AMOUNT: the fold distortion | SUB: what stays clean under it | FIZZ: its top, darker or brighter | SUSTAIN: dying with the kick, or a wall |
 | WT (wavetable) | POSITION: DISTO's curve, sliding from one to the next | DRIVE: the D+ DRIVE | SCAN: the hit on another curve than the tail | TABLE: CLASSIC, FAT, FOLD, DIGITAL |
 | D+ (DISTO +) | DRIVE: the fold's gain | TYPE: a curve of the wavetable, one a detent (CLASSIC: FOLD, CLIP, CRUSH, RECT, TUBE, HALF, SINE, WRAP, FUZZ) | SCREECH: a resonant whistle, 500 Hz–5 kHz | TAIL: dying fast, or hanging on |
-| SCR (SCREAM) | AMOUNT | SUB: what stays clean under it | SCREAM: the mids it pushes | PUSH: how hard |
+| SCR (SCREAM) | AMOUNT | HIT: the attack alone nearly all scream | FADE: the highs whole on the hit, then falling away | TAME: the highs scratch behind the sub's waves |
 | HARM | 2ND: an octave up | 3RD | 4TH | 5TH (each −100 … +100 %, harmonics added into the drive) |
 | XSUB (SUB SPLIT) | X FREQ: OFF, 40–300 Hz: the lows go round the distortion | SUB LEVEL | SUB DIRT: CLEAN, or its own saturation | SUB DECAY |
 | ENV (DRIVE ENV) | MODE: OFF, ATTACK (a dirty hit, cleaner tail), TAIL (the other way) | DEPTH | TIME: 10 ms–1 s | TARGET: ALL, DRIVE, DISTO |
-| WRK (WRECK) | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE, GABBER | AMOUNT | TONE: each type's colour | MIX |
-| GLUE | CLIP: OFF, HARD, SOFT | PUSH: 0–36 dB into the clip | OUT: −24 … +12 dB after it | |
+| WRK (WRECK) | TYPE: OFF, DECIMATE, BITS, SUB OCT, RING, STAGES, BIAS, TAPE, DIODE, GABBER, DESK | AMOUNT | TONE: each type's colour | MIX |
+| GLUE | CLIP: OFF, HARD, SOFT | PUSH: 0–36 dB into the clip | OUT: −24 … +12 dB after it | LAST: the finished kick, after its KICK EQ, into one last round clip, its sub first |
 
 **The SUB SPLIT** keeps the low end out of the dirt: everything under X FREQ goes round the drive and the DISTOs and
 comes back clean after them. Turned down fast, X FREQ stops at 40 Hz; OFF is one detent more after a short pause. Its
 picture is drawn in frequency: the lows in blue, what goes into the dirt in red.
 
 **WRECK** is a distortion of its own after the DISTOs, heard even with DRIVE and DISTO low. Its **GABBER** type drives
-a soft stage hard, adds an even buzz (TONE) and clips it: the classic gabber kick's grind.
+a soft stage hard, adds an even buzz (TONE) and clips it: the classic gabber kick's grind. **DESK** is a mixing desk
+pushed too far, into its cabinet.
 
 **GLUE** pushes the whole kick, its lows back in, into one clip at the end: the layers pressed into one kick,
 louder and denser; OUT sets its level after.
@@ -1193,7 +1264,8 @@ four. While SEL is held, the cards at the foot show them in amber.
 
 The functions a knob can have: DRIVE, DISTO, SCREAM, SUB DRIVE, DISTO + (D+ DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL),
 DECAY, PITCH DROP, RUMBLE, PUNCH, HOLD, CLEAN SUB, REV BASS, GLIDE, MORPH, KICK FX (FX1 and FX2's mix), the PRE EQ's
-gains, frequencies and Qs, XSUB FREQ, and HOME's GATE, BRK FLT and DRUM FLT. **ARP › ASSIGN** sets them too, with the
+gains, frequencies and Qs, XSUB FREQ, MAKE's DARK RAW, the SUB mode's COLOUR, AIR, ROLL SUB, and HOME's GATE, BRK FLT
+and DRUM FLT. **ARP › ASSIGN** sets them too, with the
 whole list in view (§6); **ARP › MOTION** records them (§6).
 
 ![MORE › KNOBS: what SEL + K1–K4 turn](img/kick-knobs.png "KNOBS") ![MORE › CPU: what each stage costs](img/kick-cpu.png "CPU") ![MORE › LEVEL: the kick's loudness](img/kick-level.png "LEVEL")
@@ -1210,7 +1282,7 @@ Seven pages, **EDIT** going round them (the tabs at the top):
 | TONE | TUNE | PUNCH | RUMBLE | REV BASS |
 | SCULPT | PRE LOW | PRE MID | PRE HIGH | XSUB |
 | EQ | LOW | MID | HIGH | LEVEL |
-| MIX | SUB | PUNCH | GRIT | CLICK |
+| MIX | SUB | PUNCH | GRIT | HIT |
 
 SCULPT and EQ are drawn in frequency, their curves live. SELECT goes round KICK SN HH CP.
 
@@ -1629,6 +1701,9 @@ map as one table, and who owns K1–K4 when something is held.
   would stall the sound).
 - **A saved setting never changes at a restart.** One exception: the break's pitch is back to 0 at every power-on.
 - **Updates keep your saves**; a new setting starts at its default.
+- **Back to an older version.** It reads your saves too, without what it doesn't know: a kick plays without its SUB,
+  PUNCH and HIT modes, DARK RAW, LAST, AIR and ROLL SUB. As long as nothing is saved there (AUTO SAVE off), they are back
+  when you update again; a SAVE there lets go of them.
 - **Another firmware's saves.** If you go back and forth with CHOPPAH (which uses the same places in memory), LOAF
   BREAKER recognises its own saves: another firmware's are not read (the FM-1 starts as new and says ANOTHER
   FIRMWARE'S SAVE), and your next SAVE makes them LOAF BREAKER's again.

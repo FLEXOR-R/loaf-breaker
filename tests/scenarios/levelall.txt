@@ -1,5 +1,5 @@
 # LOAF BREAKER (18 Dec 2026): KICK › MORE › LEVEL's MATCH ALL ends on the kick it began on whatever stops it (the
-# page left, PLAY, SAVE, a kick picked: from the one it began on), TOOLS' A/B as it was (kabsig: what it holds and
+# page left, PLAY, SAVE, a kick picked: from the one it began on), TOOLS' A/B as it was (kab: what it holds and
 # which plays; SAVE takes it again, as ever); MATCH and MATCH ALL say what they did (a silent kick, VOLUME at 0, the
 # TRIM at a limit, how many on the TARGET); the TARGET's name on the screen at both ends of its scale; a press, a turn
 # or a Studio edit during it acting on the player's kick, MATCH ALL stopped first (LEVEL's own knobs wait).
@@ -16,7 +16,7 @@ expect kpage 18
 turn K2 1 10
 wait 200
 expect ab 1
-expect kabsig 413621052
+kab keep
 turn ALGO 2 10
 wait 600
 expect kpage 35
@@ -30,7 +30,7 @@ wait 100
 expect kluall 0
 expect kslot 3
 expect ab 1
-expect kabsig 413621052
+kab same
 expect_msg MATCH ALL STOPPED
 expect_msg OF 20 KICKS DONE
 # PLAY
@@ -45,7 +45,7 @@ wait 60
 expect kluall 0
 expect kslot 3
 expect ab 1
-expect kabsig 413621052
+kab same
 expect playing 1
 expect_msg MATCH ALL STOPPED
 tap PLAY
@@ -59,7 +59,8 @@ wait 300
 expect kluall 0
 expect kslot 3
 expect ab 0
-expect kabsig 413621051
+kab other
+kab keep
 expect_msg SAVE / DONE
 # whole: back on KICK 4, A/B as it was
 turn K3 5 10
@@ -67,7 +68,7 @@ wait 8000
 expect kluall 0
 expect kslot 3
 expect ab 0
-expect kabsig 413621051
+kab same
 expect_msg MATCH ALL / 20 KICKS ON THE TARGET
 # a kick picked: from the one it began on
 turn K3 5 10

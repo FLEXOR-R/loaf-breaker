@@ -306,9 +306,14 @@ static void mk_turn(uint32_t id, int32_t d)
         mk_half(m, 1u);
     }
     memcpy(ps->old, ((kick_ps_t *)(void *)mk_owned(m, MS_PS))->old, 2u);
-    if (m->half[0] && m->half[1]) {      /* (both the lists': the pair's TRIM, as loud as the kick was; else the kick's) */
+    if (m->half[1]) {                    /* (a list's DIRT: the pair's TRIM, as loud as the kick was; through the kick's own
+                                          * BASE (23 Dec 2026: -6 .. +9 LU off till then) that DIRT's mean; else the kick's) */
+        int32_t v = 0;
+        for (j = 0; j < MK_NB(0); j++)
+            v += MK_TRIM[j][m->half[1] - 1u];
+        v = m->half[0] ? MK_TRIM[m->half[0] - 1u][m->half[1] - 1u] : v / (int32_t)MK_NB(0);
         ps->old[0] = LU_TAG;
-        ps->old[1] = (uint8_t)(int8_t)clamp(MK_TRIM[m->half[0] - 1u][m->half[1] - 1u] + m->lu, -48, 24);
+        ps->old[1] = (uint8_t)(int8_t)clamp(v + m->lu, -48, 24);
     }
     k2_was.k = 0u;                       /* (the modes' knobs left on the kick before: not this one's) */
     mut_n = 0u;                          /* (nor MUTATE's undo) */

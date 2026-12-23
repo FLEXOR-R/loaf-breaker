@@ -25,7 +25,7 @@ expect kpage 12
 turn PRESET 40 10
 wait 100
 expect selk1_fn 33
-turn PRESET -3 10   # (0.9.94: the PRE Qs last, after GATE)
+turn PRESET -7 10   # (0.9.94: the PRE Qs last; 22 Dec 2026: DARK RAW, COLOUR, AIR, ROLL SUB before them, after GATE)
 wait 100
 expect selk1_fn 30
 turn PRESET -2 10

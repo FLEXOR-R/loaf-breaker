@@ -24,7 +24,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -4 60
+bkto CRK
 wait 300
 expect bk_fn 53
 tap HOME

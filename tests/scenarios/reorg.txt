@@ -85,7 +85,7 @@ press SEL
 turn K1 10 10
 release SEL
 wait 200
-expect t_screech 80
+expect t_screech 60   # (22 Dec 2026: SCREECH ends at 60)
 shot r_knob_k1.png
 tap PLAY
 wait 2500

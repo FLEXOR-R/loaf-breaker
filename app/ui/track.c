@@ -2779,7 +2779,7 @@ static void mo_frame(const brk_status_t *st)   /* each frame: a new step, the pa
             mo_write(m, k, s);
             continue;
         }
-        if (mo_off() || !f || v == MO_NONE || (mo_hand[k] && now - mo_hand[k] < 400u))
+        if (mo_off() || !f || f > SK_N || v == MO_NONE || (mo_hand[k] && now - mo_hand[k] < 400u))
             continue;
         mo_put(f - 1u, (float)v * (1.0f / 254.0f));
     }

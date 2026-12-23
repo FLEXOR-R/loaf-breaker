@@ -1,12 +1,27 @@
 <!-- What the next release adds, in a few lines for the players: the release workflow (loaf.yml) puts it at the top of
 the release's notes. Emptied (this comment kept) once the release is out. -->
 
+- **A new kick engine.** EDIT opens on P, and a kick's three sources can each be made another way: **SUB** (SAW, DEEP,
+  REESE, GROWL, MOTOR, GRAVEL), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
+  break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
+  left end (909, 909, CLICK) nothing changes.
+- **MAKE** (P's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
+  it), any one through any other, as loud as the kick you were on; **DARK / RAW**; **DICE** (right another kick, left the
+  one before, all the way left the kick as it was).
+- Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; GLUE's **LAST** (the finished kick into one last clip);
+  TAIL's END, left of OFF, **AIR** (the tail over before the next kick); TAIL GATE's **ROLL SUB** (a roll's kicks fall
+  faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
+  saved past there stays until you turn it).
+- Four black-key functions, a new row of the grid (ARP › BLACK, SEL BLACK, REC BLACK): **MOD** (the kick's modes off and
+  on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
+- A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
+  if you want them back.
 - The split is heard as you saved it after a restart: its DISPO, GRID and B LEVEL (it played the plain half and half
   until a split setting was touched).
 - Three new kick stages, ideas from GABBERKIX in LOAF BREAKER's own engine: **MID EQ** (KICK › EQ's MID EQ, between
   PRE H and EQ L: the three EQs in the order they act; four bells between the DRIVE and DISTO, what the distortion
   bites on), in KICK › DIST **GLUE** (the whole kick into a HARD or SOFT clip, PUSH and
-  OUT) and WRECK's tenth type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
+  OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
 - SEQ while playing: once you edit a step or turn a lane's knob, the line you edit stays put until you stop (it went
   on following the bar playing). GROOVE K2 FOLLOW OFF never follows.
 - HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and

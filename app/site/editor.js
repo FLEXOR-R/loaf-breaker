@@ -256,17 +256,20 @@ function iconSvg(v, cls = "") {
   for (let i = 0; i <= 40; i++) { const u = i / 40, y = 20 - clamp(iconAt(v, u) || 0, -1, 1) * 17; d += (i ? "L" : "M") + (u * 100).toFixed(1) + " " + y.toFixed(1); }
   return `<svg class="ico ${cls}" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
 }
+const LAYN = ["SUB", "PUNCH", "GRIT", "CLICK", "TOK"];
 /* the layers' colours, everywhere (Ui.cpp ui::layer) and the parts' few words (ui::subtitle) */
 function layerCol(n) {
   const t = (n || "").toUpperCase();
   if (t.startsWith("SUB")) return "#e5484d";
   if (t.startsWith("PUNCH")) return "#f5a524";
   if (t.startsWith("GRIT")) return "#8fd14f";
-  if (t.startsWith("CLICK")) return "#6cc4ff";
+  if (t.startsWith("CLICK") || t.startsWith("HIT")) return "#6cc4ff";   /* (HIT: MOTEUR 2's name for it) */
   if (t.startsWith("TOK")) return "#c99cff";
   return "";
 }
-const SUBTITLE = { PRESET: "LES KICKS INTÉGRÉS", CLICK: "LE CLAQUEMENT", PUNCH: "LE COUP", STACK: "L'ATTAQUE D'UN AUTRE KICK",
+const SUBTITLE = { PRESET: "LES KICKS INTÉGRÉS, LEURS SOURCES", MAKE: "UN KICK EN DEUX LISTES", CLICK: "LE CLAQUEMENT", HIT: "L'ATTAQUE",
+  "HIT FX": "L'EFFET DE L'ATTAQUE", WAVETABLE: "LA FORME DE DISTO", GLUE: "LE KICK ENTIER ÉCRÊTÉ", "MID EQ": "ENTRE LE DRIVE ET DISTO", CPU: "CE QUE COÛTE LE KICK",
+  LEVEL: "SON VOLUME, MESURÉ", PUNCH: "LE COUP", STACK: "L'ATTAQUE D'UN AUTRE KICK",
   TOK: "UN DEUXIÈME CLIC", MIX: "LES COUCHES", SUB: "LE GRAVE", GRIT: "LE GRAIN", SYNTH: "LA CHUTE DE HAUTEUR",
   "SYNTH +": "GRONDEMENT, ASYMÉTRIE", MACRO: "TOUT D'UN COUP", OUT: "LA SORTIE DU KICK", TAIL: "SON CARACTÈRE, SA NOTE, SA FIN",
   "TAIL +": "FILTRE ET DRIVE DE LA QUEUE", BASS: "GLISSE, BASSE INVERSÉE", "CLEAN MORPH": "VERS UN AUTRE KICK",
@@ -1922,8 +1925,9 @@ defView(kindView({ id: "bkeys", title: "Black keys", kind: 1, rate: 500,
     const q = { layer: d[2], sel: d[3], preset: d[4], recmode: d[5], nf: d[6], fn: [[], [], []], grid: [], arp: [] };
     for (let l = 0; l < 3; l++) for (let j = 0; j < 13; j++) q.fn[l].push(d[7 + 13 * l + j]);
     q.lit = d[46] | d[47] << 8;
-    for (let c = 0; c < 50; c++) q.grid.push(d[48 + c]);
-    for (let j = 0; j < 11; j++) q.arp.push(d[98 + j]);
+    q.rows = (NAMES[6] && NAMES[6].length) || 5;   /* (five rows, six since MOTEUR 2's KICK +) */
+    for (let c = 0; c < 10 * q.rows; c++) q.grid.push(d[48 + c]);
+    for (let j = 0; j < 11; j++) q.arp.push(d[48 + 10 * q.rows + j]);
     return q;
   },
   draw() {
@@ -1943,9 +1947,9 @@ defView(kindView({ id: "bkeys", title: "Black keys", kind: 1, rate: 500,
     $("bkKeys").innerHTML = html;
     const cur = fns[q.sel], used = new Set(fns.filter((f, j) => j !== q.sel && f !== 255));
     $("bkWhat").textContent = `KEY ${q.sel >= 11 ? (q.sel === 11 ? "OCT-" : "OCT+") : q.sel + 1}: ${cur === 255 ? (q.layer ? "ITS OWN" : "—") : nm(1, cur)}`;
-    const FAMC = ["#ffb438", "#b87cff", "#ff5848", "#ff6eaa", "#50ccec"];
+    const FAMC = ["#ffb438", "#b87cff", "#ff5848", "#ff6eaa", "#50ccec", "#ff5848"];
     let gh = "";
-    for (let r = 0; r < 5; r++) {
+    for (let r = 0; r < q.rows; r++) {
       gh += `<div class="fam" style="--fc:${FAMC[r]}">${esc(nm(6, r, ""))}</div>`;
       for (let c = 0; c < 10; c++) {
         const g = q.grid[r * 10 + c];
@@ -2448,8 +2452,7 @@ defView({ id: "kick", title: "Kick", every: 6000,
     $("kHit").onclick = () => act(2, 0);
     $("kSave").onclick = () => act(3, 0);
     $("kCopy").onclick = async () => { await hold(B.SEL, 1); await sleep(40); await tap(B.ARP); await sleep(60); await hold(B.SEL, 0); soon(); };
-    const LAY = ["SUB", "PUNCH", "GRIT", "CLICK", "TOK"];
-    $("kLev").innerHTML = LAY.map((n, i) => `<div class="lv" data-i="${i}" style="--c:${layerCol(n)}"><div class="lt"><i></i></div><span>${n}</span></div>`).join("");
+    $("kLev").innerHTML = LAYN.map((n, i) => `<div class="lv" data-i="${i}" style="--c:${layerCol(n)}"><div class="lt"><i></i></div><span>${n}</span></div>`).join("");
     this.mix = new Panel({ t: "k", snd: 0, part: 0 }, "MIX", { headless: true, okey: (n) => `K|MIX|${n}`, onShow: () => this.levels() });
     this.tok = new Panel({ t: "k", snd: 0, part: 33 }, "TOK", { headless: true, okey: (n) => `K|TOK|${n}`, onShow: () => this.levels() });
     this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; if (this.pic) this.pic.paint(); } });
@@ -2473,7 +2476,9 @@ defView({ id: "kick", title: "Kick", every: 6000,
       if (!K) return;
       const r = p.info(k), f = r.n > 1 ? Panel.frac(r, p.loc[k] !== null ? p.loc[k] : r.cur) : K.bar || 0;
       e.querySelector("i").style.height = clamp(f, 0, 1) * 100 + "%";
-      e.title = `${["SUB", "PUNCH", "GRIT", "CLICK", "TOK"][i]} ${K.text}`;
+      const nm = i < 4 ? K.name || LAYN[i] : LAYN[i], sp = e.querySelector("span");
+      if (sp.textContent !== nm) sp.textContent = nm;   /* (the FM-1's own name: CLICK, HIT with MOTEUR 2) */
+      e.title = `${nm} ${K.text}`;
     });
   },
   cards() {                                 /* the tab's parts, a card each (FX1 / FX2: the effect's page) */
@@ -2481,11 +2486,12 @@ defView({ id: "kick", title: "Kick", every: 6000,
     this.tab = tab;
     view.panels = view.panels.filter((p) => p === this.mix || p === this.tok || p === this.preP);
     this.box.innerHTML = "";
-    this.box.className = "cards" + (tab === "P" ? " one" : "");
+    this.box.className = "cards";
     this.pic.el.querySelector(".dtype").classList.toggle("hidden", tab !== "DIST");
     const onTurn = () => this.pic.later();
     const sect = info && info.sects.find((s) => s.name === tab);
     if (!sect) { this.box.appendChild(h("p", "hint", "—")); return; }
+    if (tab === "P" && sect.parts.length < 2) this.box.className = "cards one";   /* (MOTEUR 2: PRESET, MAKE) */
     if (tab === "FX1" || tab === "FX2") {
       fxGroup(this.box, { t: "k", snd: 0, part: sect.parts[0].p, fxp: 0 }, OPTS.FXK || OPTS.FXL, { live: () => !!M && M.label === "KICK" && M.on >= 0 && M.tabs[M.on] === tab });
       return;
@@ -2697,7 +2703,9 @@ $("connect").onclick = async () => {
   document.querySelectorAll("#pads .hit").forEach((b) => { b.disabled = false; });
   await readBreaks().catch(() => {});
   hasModel = false; M = null;
-  try { const r = await ask1(13, [9, 0], 900); if (r.data[0] === 9) { hasModel = true; M = readModel(r.data); } } catch (e) { /* older: its own views */ }
+  try { const r = await ask(13, [9, 0], 1500); if (r.data[0] === 9) { hasModel = true; M = readModel(r.data); } } catch (e) { /* older: its own views */ }
+                                             /* (23 Dec 2026: in the queue: ready already, the status poll cut a bare ask1 off,
+                                              * and the Studio opened on its older views, one connection in eight to two) */
   if (hasModel) {
     await loadNames();
     buildPadsModel(); drawPadsModel(); drawKbar();

@@ -642,6 +642,15 @@ BRK_COLD void kick_set_ps(const kick_ps_t *x) { *(kick_ps_t *)&p_ps = *x; }
  * more. As loud whichever the mode and the break: the gain by the mean of its first 25 ms */
 #define HIT_N 1700u
 #define HIT_W 551u                       /* (25 ms) */
+#if defined LB_BIG && LB_BIG             /* (23 Dec 2026, the VST: its breaks at 44.1 kHz; the hit taken at 22 as on the FM-1, else
+                                          * half as long, its lows cut an octave higher) */
+static uint32_t hit_sk = 1u;
+#define HIT_SK hit_sk
+#define HIT_AT(p, i) (hit_sk > 1u ? ((float)(p)[2u * (i)] + (float)(p)[2u * (i) + 1u]) * 0.5f : (float)(p)[i])
+#else
+#define HIT_SK 1u
+#define HIT_AT(p, i) (float)(p)[i]
+#endif
 static int8_t hit_pcm[HIT_N];
 static volatile float hit_rate, hit_gain;   /* (its samples a sample at PITCH 50, 16.16; its drive at LEVEL 100) */
 static volatile uint8_t hit_of;          /* (the mode they are for, 0 none made yet) */
@@ -683,7 +692,7 @@ BRK_COLD static float hit_take(const int16_t *p, uint32_t m, uint32_t n, float t
             e *= 0.9702f;
             g *= 0.9985f;
         } else if (p)
-            x = (float)p[i];
+            x = HIT_AT(p, i);
         else if (!(i % 5u))              /* (noise in steps, 4.4 kHz: rough, few highs, no snare's) */
             x = (float)((int32_t)brk_rand(&q) >> 16);
         l += (x - l) * 0.12f;            /* (its lows out: the kick's own there) */
@@ -704,8 +713,11 @@ BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
     if (!m || m >= KHM_N || (m >= KHM_BKICK && !b) || kv.hu > 0.0f || (m == hit_of && !again))
         return 0;
     hit_of = 0u;                         /* (a kick begun while they are made: its CLICK, never half of each) */
+#if defined LB_BIG && LB_BIG
+    hit_sk = b && b->rate > 33000u ? 2u : 1u;
+#endif
     for (k = 0; m >= KHM_BKICK && k < b->nslices; k++)
-        if (b->roles[k] >> (m - KHM_BKICK) & 1u && b->slice[k] + HIT_N + HIT_W <= b->len) {   /* (BRK_ROLE_KICK, _SNARE) */
+        if (b->roles[k] >> (m - KHM_BKICK) & 1u && b->slice[k] + (HIT_N + HIT_W) * HIT_SK <= b->len) {   /* (BRK_ROLE_KICK, _SNARE) */
             s = hit_take(b->pcm + b->slice[k], m, HIT_W, 0.0f);
             if ((b->roles[k] & 3u) == 3u)
                 s *= 0.25f;              /* (a kick and a snare at once: for want of one alone, else both modes are it) */
@@ -716,7 +728,7 @@ BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
         }
     s = hit_take(p, m, HIT_N, t * (1.5f / (float)HIT_W));
     hit_gain = 1400.0f / (s > 200.0f ? s : 200.0f);   /* (never a silence raised to the sky) */
-    hit_rate = p ? (float)b->rate * (65536.0f / 44100.0f) : 32768.0f;
+    hit_rate = p ? (float)(b->rate / HIT_SK) * (65536.0f / 44100.0f) : 32768.0f;
     hit_of = (uint8_t)m;
     return 1;
 }

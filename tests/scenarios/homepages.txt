@@ -16,7 +16,7 @@ shot whatsnew.png
 tap SEQ
 wait 300
 expect news 0   # (any press lets it go, and does nothing else)
-expect_msg HOME HELD: PAGE 2
+expect_msg EDIT: P
 expect hpos 1
 expect pbs 11
 # HOME's page 1, a tab a press: PERFORM KICKS SPLIT GEN BRK SEQ DISPLAY, round

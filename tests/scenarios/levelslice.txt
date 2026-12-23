@@ -6,7 +6,9 @@
 # from another page; an outside clock's wobble measures nothing again (lubegun: the measures begun); a group parked
 # while playing (lb_bu_buf its place) drops a measure there, a short line then in a view, a long one at the stop, the
 # group's patterns intact; never a picture's work and the measure in brk_pic_mem at once (luclash 0); a MATCH waiting
-# for its kick alone (another picked: dropped), the TRIM by hand winning over it.
+# for its kick alone (another picked: dropped), the TRIM by hand winning over it. (22 Dec 2026, MOTEUR 2: two measures
+# begun on P first, its kick's loudness for those MAKE makes; brk_pic_mem longer: the view not shown's needed from 4,039
+# samples, 1,260 with a group parked.)
 #   app/build/host/loaf-breaker_host tests/scenarios/levelslice.txt app/build/scenarios
 lu_step 4
 wait 4200
@@ -17,7 +19,7 @@ wait 300
 turn ALGO 8 10
 wait 30
 expect kpage 35
-expect lubegun 1
+expect lubegun 3
 expect luon 33
 expect klu1 -999
 shot level_measuring.png
@@ -31,7 +33,7 @@ wait 1500
 expect klu1 -55
 expect klutrim -3
 expect_msg MATCHED: TRIM / -1.5 DB
-expect lubegun 1
+expect lubegun 3
 expect luon 0
 turn K4 3 10
 wait 100
@@ -43,12 +45,12 @@ expect playing 1
 turn PRESET 1 10
 wait 1500
 expect kslot 4
-expect lubegun 2
+expect lubegun 4
 expect luon 0
 turn PRESET -1 10
 wait 30
 expect kslot 3
-expect lubegun 3
+expect lubegun 5
 expect luon 33
 turn K2 1 10
 wait 20
@@ -59,7 +61,7 @@ expect playing 1
 expect klu1 -55
 expect klutrim -3
 expect_msg MATCHED: TRIM / -1.5 DB
-expect lubegun 3
+expect lubegun 5
 tap PLAY
 wait 300
 expect playing 0
@@ -69,7 +71,7 @@ expect playing 0
 turn PRESET 7 100
 wait 1500
 expect kslot 10
-expect lubegun 10
+expect lubegun 12
 expect klu1 -58
 expect luneed 2577
 kset tmode 0
@@ -112,7 +114,7 @@ release EDIT
 wait 100
 expect kview 0
 expect luclash 0
-expect lubegun 14
+expect lubegun 16
 # the kick's picture begun (BODY's): the measure dropped there, begun again on LEVEL
 turn SELECT -6 10
 wait 300
@@ -126,8 +128,8 @@ expect luon 0
 kset syn.rtime 48
 wait 30
 expect luneed 3984
-expect luon 39
-expect lubegun 15
+expect luon 35
+expect lubegun 17
 turn SELECT -6 10
 wait 30
 expect kpage 0
@@ -137,8 +139,8 @@ wait 600
 turn SELECT 6 10
 wait 30
 expect kpage 35
-expect luon 39
-expect lubegun 16
+expect luon 35
+expect lubegun 18
 wait 1500
 expect luon 0
 expect klu1 -66
@@ -155,12 +157,12 @@ expect luon 0
 sysex F0 7D 43 48 08 00 00 30 01 01 F7
 wait 20
 expect_msg MATCH / MEASURING ...
-expect luon 55
-expect lubegun 17
+expect luon 51
+expect lubegun 19
 turn K1 1 10
 wait 100
-expect luon 55
-expect lubegun 18
+expect luon 51
+expect lubegun 20
 wait 1500
 expect luon 0
 expect klutrim -1
@@ -183,7 +185,7 @@ wait 300
 expect page 4
 expect kpage 35
 expect luon 0
-expect lubegun 18
+expect lubegun 20
 # an outside clock followed, its fit a tenth or two each way (ext_tempo: as the ticks' fit leaves set.tempo_x10):
 # under a BPM from the tempo measured at, nothing measured again; past it, once
 expect tempo10 1700
@@ -201,23 +203,23 @@ ext_tempo 1691
 wait 200
 expect tempo10 1691
 expect luon 0
-expect lubegun 18
+expect lubegun 20
 ext_tempo 1720
 wait 30
-expect lubegun 19
+expect lubegun 21
 wait 1500
 expect luon 0
 expect klu1 -65
-expect lubegun 19
+expect lubegun 21
 ext_tempo 1719
 wait 200
 ext_tempo 1721
 wait 200
-expect lubegun 19
+expect lubegun 21
 # the clock gone (half a second): the tempo as it is, measured once
 wait 700
 expect tempo10 1721
-expect lubegun 20
+expect lubegun 22
 wait 1500
 expect luon 0
 expect klu1 -65
@@ -264,25 +266,25 @@ expect lufreed 1
 expect luneed 3615
 expect luon 160
 lu_step 4
-kset syn.rtime -40
+kset syn.rtime -35
 wait 30
-expect luneed 1176
+expect luneed 1260
 expect luon 37
 wait 1500
 expect luon 0
-expect klu1 -54
+expect klu1 -50
 press EDIT
 wait 600
 release EDIT
 wait 100
 expect kview 1
-kset syn.rtime -39
+kset syn.rtime -34
 wait 30
-expect luneed 1192
+expect luneed 1278
 expect luon 41
 wait 1500
 expect luon 0
-expect klu1 -53
+expect klu1 -52
 kset syn.rtime 50
 wait 100
 expect luon 160

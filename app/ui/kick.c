@@ -513,7 +513,7 @@ static const uint8_t KE_SK[8][2] = {{1u, 0u}, {4u, 0u}, {4u, 1u}, {0xFFu, 0u}, {
                                           * REV BASS) */
 static int ke_sk(uint32_t e) { return e >= KE_SCREAM && e < KE_N; }
 static const char *const KE_NAME[KE_N] = {"PRESET", "DISTO", "SUB DRIVE", "DRIVE", "P DROP", "DROP TIME", "TAIL",
-                                          "TAIL MODE", "SUB", "PUNCH", "GRIT", "CLICK", "PRE LOW", "PRE MID", "PRE HIGH",
+                                          "TAIL MODE", "SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK", "PRE LOW", "PRE MID", "PRE HIGH",
                                           "XSUB", "EQ LOW", "EQ MID", "EQ HIGH", "EQ LEVEL", "SCREAM", "D+ DRIVE",
                                           "D+ TYPE", "WRECK", "TUNE", "PUNCH", "RUMBLE", "REV BASS"};
 static const char *const KE_PAGE[KE_PAGES] = {"KICK", "DIST", "SHAPE", "TONE", "SCULPT", "EQ", "MIX"};
@@ -1579,12 +1579,12 @@ static void lu_picture(void)
     if (h > -999) {                      /* (none: no line, not an empty one in its box) */
         text_cat(t, "OVER THE BREAKS ");
         lu_tenths(h + 120, "LU", t);
-        text_in(0, 101, 240, 11, t, old ? C_GRAY : C_WHITE, 1, 0);
+        text_in(0, 105, 240, 11, t, old ? C_GRAY : C_WHITE, 1, 0);   /* (clear of TARGET, 92 .. 102) */
     }
     t[0] = 0;
     text_cat(t, "VOLUME + TRIM ");
     lu_tenths(lu_vol(), "DB", t);
-    text_in(0, 113, 240, 10, t, C_GRAY, 0, 0);
+    text_in(0, 117, 240, 10, t, C_GRAY, 0, 0);
 }
 /* (2 Dec 2026, FLEXOR: "let's go pour les 4"; the PRE EQ "game changer": shaping what goes into the distortion and what
  * comes out of it; "crée carrément un onglet EQ ... avec tous les réglages d'une fréquence ensemble") EQ L / M / H, the
@@ -3487,7 +3487,8 @@ static void kick_picture(int32_t top)
         else if (p == KP_PART_PRESET)
             text_cat(t, "THE BUILT-IN KICKS");
         else if (kpx_part(p))            /* (0.9.82) */
-            text_cat(t, p == KP_PART_PREQ + 2u ? "THE LOWS AROUND THE DIRT" : "EQ BEFORE THE DISTO");
+            text_cat(t, p == KP_PART_PREQ + 2u ? "THE LOWS AROUND THE DIRT" : "EQ BEFORE THE DRIVE");   /* (the
+                                          * MID EQ after it, before DISTO) */
         else if (p >= KP_PART_PS && p < KP_PART_PS + 3u)   /* (2 Dec 2026: the KICK EQ's bands) */
             text_cat(t, "EQ AFTER THE DISTO");
         else if (p == KP_PART_PS + 3u || p == KP_PART_PS + 4u || p == KP_PART_PS + 5u)

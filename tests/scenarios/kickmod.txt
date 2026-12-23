@@ -11,13 +11,13 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -6 60
+bkto MOD
 wait 300
 expect bk_fn 51
 shot kd_grid.png
 turn K2 1 60
 wait 300
-turn K3 -6 60
+bkto AIR
 wait 300
 expect bk_fn 52
 tap HOME
@@ -99,7 +99,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 2 60
+bkto RSB
 wait 300
 expect bk_fn 54
 shot kd_rsb.png
@@ -163,7 +163,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -2 60
+bkto AIR
 wait 300
 expect bk_fn 52
 tap HOME

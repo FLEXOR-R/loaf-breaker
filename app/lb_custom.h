@@ -46,7 +46,7 @@
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
                                           * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
-#if LB_CUSTOM && !LB_NOKICK && !LB_GABBER
+#if !LB_NOKICK && !LB_GABBER
 #define LB_KM2 1                         /* (22 Dec 2026, FLEXOR: "différents modes de punch ... différents modes de kick ...
                                           * pouvoir changer ... comment fonctionne le sub, comment est-ce que c'est généré
                                           * à la base ... qui gardent aussi les sonorités de base") MOTEUR 2: how the

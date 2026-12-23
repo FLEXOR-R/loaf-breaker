@@ -105,6 +105,16 @@ await shot(1, 0, "studio_live.png");
 await shot(2, 1, "studio_kick.png");
 const crumb = await page.textContent("#crumb");
 check(/Sounds \/ Kick/i.test(crumb), `where you are: ${crumb}`);
+// MOTEUR 2 (a firmware with P's MAKE; an older one: nothing to check): P's two cards, every knob of theirs with its values
+const pc = await page.$$eval(".cards .vc", (c) => c.map((x) => { const b = x.querySelector(".vch b"); return [b ? b.textContent : "",
+  [...x.querySelectorAll(".vr")].map((r) => [r.className.replace(/^vr /, ""), r.textContent.replace(/\s+/g, " ").trim()])]; }));
+if (pc.some((c) => c[0] === "MAKE")) {
+  check(pc.length === 2 && pc[0][0] === "PRESET", `KICK › P: its two cards (${pc.map((c) => c[0]).join(" ")})`);
+  for (const [n, rows] of pc) {
+    const bare = rows.filter(([k, t]) => (k === "bar" || k === "step") && !/DICE/.test(t));   // (DICE: a throw's number, no list)
+    check(rows.length === 4 && !bare.length, `KICK › P › ${n}: four settings, their values listed (${rows.map((r) => r.join(": ").slice(0, 60)).join(" | ")})`);
+  }
+}
 await page.click('#nav button[data-i="1"]');            // (the KICK menu opens on P: ATTACK, as the VST's)
 await settle(2500);
 const bars = await page.$$eval(".vc .vr .track", (b) => b.length);

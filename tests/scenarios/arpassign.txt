@@ -21,8 +21,8 @@ expect selk1_fn 5
 wait 400
 turn K1 40 10
 wait 150
-expect selk1_fn 18
-turn K1 -12 10   # (0.9.94: the PRE Qs, three more in PRE EQ)
+expect selk1_fn 37
+turn K1 -16 10   # (0.9.94: the PRE Qs, three more in PRE EQ; 22 Dec 2026: MAKE's four last)
 wait 150
 expect selk1_fn 22
 shot arpassign.png

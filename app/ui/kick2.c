@@ -56,6 +56,10 @@ static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 
 {
     switch (ui.kpage) {
     case KP_PRESET: return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
+    case KP_OUT:                         /* (BEGINNER's pages; its MIX's PUNCH and HIT the mode's level while one is on) */
+        if (!kick_easy())
+            return K2__;
+        return ke(i) == KE_LPUNCH && k2_mode(1u) ? K2_P0 : ke(i) == KE_LCLICK && k2_mode(2u) ? K2_H0 : K2__;
     case KP_MAKE: return K2_BASE + (uint32_t)i;
     case KP_LAYER:
         if (ui.klayer == KL_SUB)
@@ -84,9 +88,9 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
 }
 static const char *k2_name(uint32_t id)
 {
-    if (id == K2_P0 && (ui.kpage == KP_MIX || ui.kpage == KP_MACRO))
+    if (id == K2_P0 && (ui.kpage == KP_MIX || ui.kpage == KP_MACRO || ui.kpage == KP_OUT))
         return "PUNCH";
-    if (id == K2_H0 && ui.kpage == KP_MIX)
+    if (id == K2_H0 && (ui.kpage == KP_MIX || ui.kpage == KP_OUT))
         return "HIT";
     if (id == K2_P3)
         return K2_POWN[k2_mode(1u)];

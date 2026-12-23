@@ -1231,46 +1231,33 @@ static void news_done(void)
         set_dirty = 1u;
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = RG_ALL;
-    app_say("PAGES", "HOME HELD: PAGE 2");
+    app_say("THE KICK", "EDIT: P");
 }
-static void news_draw(void)
+static void news_draw(void)              /* (23 Dec 2026: MOTEUR 2, the kick; the second pages' words until 0.9.137) */
 {
-    static const char *const B[7] = {"HOME", "HELD", "SEQ", "ENV", "LFO", "GLO", "ARP"};
-    static const char *const P[7] = {"PERFORM KICKS SPLIT GEN BSQ DISP", "SPL+ CHAOS CHS+ SHRED",
-#if LB_CUSTOM                            /* (no TRACKS, PLAY, MOTION, M SET there) */
-                                     "KICK KEYS: THE KEYS' KICKS", "CHAIN BRK CHAIN", "FILTERS BRK MIX CROSS",
-                                     "DISPLAY SCREEN FX SCREEN SET", "ASSIGN HOME K4"};
-#else
-                                     "KICK KEYS: THE KEYS' KICKS", "TRACKS PLAY CHAIN BRK CHAIN", "FILTERS BRK MIX CROSS",
-                                     "DISPLAY SCREEN FX SCREEN SET", "ASSIGN MOTION M SET HOME K4"};
-#endif
+    static const char *const B[7] = {"SUB", "PUNCH", "HIT", "BASE", "DIRT", "DICE", "KEYS"};
+    static const char *const P[7] = {"SAW DEEP REESE GROWL MOTOR", "808 WOOD WHIP STAIRS RIP", "KNOCK SNAP, OR THE BREAK'S",
+                                     "MAKE: WHAT IT IS MADE OF", "MAKE: WHAT IS DONE TO IT", "MAKE: RIGHT, ANOTHER KICK",
+                                     "ARP, BLACK: MOD AIR CRK RSB"};
+    static const char *const L[6] = {"A NEW KICK ENGINE: EDIT, P", "ALGORITHM: ITS SECOND PART, MAKE",
+                                     "YOUR KICKS SOUND AS THEY DID", "ALL LEFT ON P: THE KICK AS IT WAS",
+                                     "THE MANUAL: THE KICK", "PRESS ANY BUTTON"};
+    static const uint8_t LY[6] = {38, 50, 180, 192, 204, 225};
     uint32_t band, i;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
         cv_begin(240, 60, C_BLACK);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, "WHAT'S NEW")) / 2, 4, &FONT_B, "WHAT'S NEW", C_HI);
-        cv_text((240 - text_w(&FONT_XS, "A PAGE BUTTON PRESSED AGAIN")) / 2, 38, &FONT_XS,
-                "A PAGE BUTTON PRESSED AGAIN", C_WHITE);
-        cv_text((240 - text_w(&FONT_XS, "OPENS ITS SECOND PAGE")) / 2, 50, &FONT_XS, "OPENS ITS SECOND PAGE", C_WHITE);
         cv_rect(20, 64, 200, 1, C_HI);
         for (i = 0; i < 7u; i++) {
             int32_t y = 72 + 15 * (int32_t)i;
             cv_rect(8, y - 2, 44, 13, C_BLOCK);
             text_in(8, y - 2, 44, 13, B[i], C_HI, 0, 0);
-            cv_text(58, y, &FONT_XS, P[i], C_WHITE);
+            cv_text(58, y - 3, &FONT_XS, P[i], C_WHITE);
         }
-        cv_text((240 - text_w(&FONT_XS, "SELECT: THE PAGE'S OWN TABS")) / 2, 178, &FONT_XS,
-                "SELECT: THE PAGE'S OWN TABS", C_AMB);
-#if LB_CUSTOM                            /* (19 Dec 2026: SELECT HOME's tabs too, the tempo SEL + SELECT) */
-        cv_text((240 - text_w(&FONT_XS, "THE TEMPO: SEL + SELECT")) / 2, 189, &FONT_XS, "THE TEMPO: SEL + SELECT", C_AMB);
-#else
-        cv_text((240 - text_w(&FONT_XS, "ON HOME: HOME + SELECT")) / 2, 189, &FONT_XS, "ON HOME: HOME + SELECT", C_AMB);
-#endif
-        cv_text((240 - text_w(&FONT_XS, "1/2 2/2 AT THE TABS' RIGHT: THE PAGE")) / 2, 200, &FONT_XS,
-                "1/2 2/2 AT THE TABS' RIGHT: THE PAGE", C_AMB);
-        cv_text((240 - text_w(&FONT_XS, "THE MANUAL: WHAT MOVED")) / 2, 211, &FONT_XS, "THE MANUAL: WHAT MOVED", C_AMB);
-        cv_text((240 - text_w(&FONT_XS, "PRESS ANY BUTTON")) / 2, 225, &FONT_XS, "PRESS ANY BUTTON", C_DIM);
+        for (i = 0; i < 6u; i++)
+            cv_text((240 - text_w(&FONT_XS, L[i])) / 2, LY[i], &FONT_XS, L[i], i < 2u ? C_WHITE : i < 5u ? C_AMB : C_DIM);
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }
@@ -6481,7 +6468,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
             m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
         o[k++] = (uint8_t)m;
         o[k++] = (uint8_t)(m >> 8);
-        for (j = 0; j < 50u; j++) {
+        for (j = 0; j < BKG_R * 10u; j++) {   /* (its rows: as many as the families' names, table 6) */
             uint8_t g = BK_GRID[j / 10u][j % 10u];
             o[k++] = g == BKG_OWN ? 254u : g == BKG_NONE ? 255u : g;
         }
@@ -6627,7 +6614,7 @@ static uint32_t edx_names(uint32_t tb, uint8_t *o)
 {
     static const struct { const char *const *t; uint8_t n; } EX_TBL[9] = {
         {BKF_NAME, BKF_N}, {BKF_LONG, BKF_N}, {OVL_NAME, OVL_N}, {SK_NAME, SK_N}, {PL_FX_NAME, PL_FXN},
-        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, 5u}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
+        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, BKG_R}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
     uint32_t k = 0u, i, n = tb < 9u ? EX_TBL[tb].n : 0u;
     o[k++] = 11u;
     o[k++] = (uint8_t)tb;
@@ -7090,6 +7077,40 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         n = strstr(m, w) != 0;
         host_fails += n ? 0 : 1;
         printf("%s message \"%s\" (wanted \"%s\")\n", n ? "  ok" : "FAIL", m, w);
+        return 1;
+    }
+    if (!strcmp(cmd, "kab")) {           /* kab keep: what TOOLS' A/B holds and which plays, as now; kab same: it must be
+                                          * that again; kab other: it must not (LEVEL's MATCH ALL leaves it as it was) */
+        static uint32_t kept;
+#if LB_KM2
+        uint32_t h = sig_of(ab_k, sizeof ab_k) * 2u + ab_b;
+#else
+        uint32_t h = (sig_of(&ab_k, sizeof ab_k) ^ sig_of(ab_syn, sizeof ab_syn) * 3u ^ sig_of(&ab_lab, sizeof ab_lab) * 5u) * 2u + ab_b;
+#endif
+        int bad = !strcmp(a, "keep") ? 0 : (h == kept) != !strcmp(a, "same");
+        if (!strcmp(a, "keep"))
+            kept = h;
+        host_fails += bad;
+        printf("%s A/B %s\n", bad ? "FAIL" : "  ok", a);
+        return 1;
+    }
+    if (!strcmp(cmd, "bkto")) {          /* bkto NAME: ARP's BLACK, SEL BLK or REC BLK shown, K3 turned right until the key
+                                          * picked does NAME (its short name, BKF_NAME; "OWN" its own): the scenarios that
+                                          * need a function on a key hold whatever the grid's order; bkto ?: what it does,
+                                          * nothing turned */
+        uint32_t n, f = 0u;
+        int bad = ui.page != PG_OVL || !(ui.opage == 1u || BK_SL_PAGE), q = !strcmp(a, "?");
+        const char *w = "-";
+        for (n = 0; !bad && n < 64u; n++) {
+            f = ui.opage == 2u ? selb_fn(ui.bk_sel) : ui.opage == 7u ? recb_fn(ui.bk_sel) : 1u + bk_fn(ui.bk_sel);
+            w = f ? BKF_NAME[f - 1u] : "OWN";
+            if (q || !strcmp(w, a))
+                break;
+            bk_turn(2, 1);
+        }
+        bad |= n >= 64u;
+        host_fails += bad;
+        printf("%s key %u %s (%u turns)\n", bad ? "FAIL" : "  ok", (unsigned)ui.bk_sel + 1u, w, (unsigned)n);
         return 1;
     }
     if (!strcmp(cmd, "lu_step")) {       /* lu_step N: LEVEL's measure at most N slices of 128 samples a frame, 0 no limit

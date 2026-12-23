@@ -644,7 +644,7 @@ typedef struct {
                                           * set2: shown once in EXPERT, unless the first start's question set it).
                                           * set2's last field: a new one appended after it */
 } set2_t;
-#define NEWS_V 3u                        /* (the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
+#define NEWS_V 4u                        /* (4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
 #define UN_TAG 0xD5u
 _Static_assert(sizeof(((set2_t *)0)->kwr) / sizeof(kick_wr_t) == KICK_MEMS, "a WRECK a kick memory");
@@ -2503,7 +2503,7 @@ typedef struct {
     uint8_t air, airl;                   /* the AIR key's amount (0: 60) and its LATCH (bit 0 on), every kick's */
     uint8_t crk, crkt;          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1;
                                           * airl bits 2, 3: AIR, CRACK latched on at the SAVE, as KIL and X2 (sw_put) */
-    uint8_t rs, rsa, rsv[10];            /* (23 Dec 2026) the RSB key, every kick's: 0 not pressed yet, each kick's ROLL SUB
+    uint8_t rs, rsa, mof[8], mofn, rsv;  /* (23 Dec 2026) the RSB key, every kick's: 0 not pressed yet, each kick's ROLL SUB
                                           * as set; RS_ON heard: a kick's own, or rsa (0: 100) where it has none; RS_OFF none */
 #endif
 } dx_t;
@@ -2554,6 +2554,34 @@ static int dx_save(void)
 #else
 #define DX_OLD sizeof dx
 #define dx_save() plat_store_save(OBJ_DX, &dx, sizeof dx)
+#endif
+#if LB_KM2 && !LB_CUT_MOTION
+/* (23 Dec 2026) a motion's lane of a function a firmware before MOTEUR 2 hasn't (DARK RAW, COLOUR, AIR, ROLL SUB: SK_* 34
+ * .. 37, in mo.fn 35 .. 38): that firmware takes any number and turns the kick's PRE EQ Q and its switches by it. So the
+ * lane is saved empty, its values there, and its function in dx.mof, two bits a lane (mofn 1: they are ours).
+ * op 0: dx.mof from the lanes (before dx_save); 1: those lanes empty; 2: back (an empty lane with values is one) */
+#define MO_FN_OLD 34u
+static void mo_new(uint32_t op)
+{
+    uint8_t *f = &mo.fn[0][0], *q = dx.mof;
+    const uint8_t *v = &mo.v[0][0][0];
+    uint32_t i, s;
+    dx.mofn = 1u;
+    for (i = 0; i < MO_N * MO_LANES; i++, f++, v += MO_STEPS) {
+        uint32_t sh = (i & 3u) * 2u;
+        if (*f > MO_FN_OLD) {
+            if (op == 1u)
+                *f = 0u;
+            else if (!op)
+                q[i >> 2] = (uint8_t)((q[i >> 2] & ~(3u << sh)) | (*f - MO_FN_OLD - 1u) << sh);
+        } else if (!*f && op == 2u) {
+            for (s = 0; s < MO_STEPS && v[s] == MO_NONE; s++)
+                ;
+            if (s < MO_STEPS)
+                *f = (uint8_t)(MO_FN_OLD + 1u + (q[i >> 2] >> sh & 3u));
+        }
+    }
+}
 #endif
 static uint8_t dx_old;                   /* (a save before it: bits 5-7 of the lengths cleared as a group comes in) */
 static const pat_t *dx_tp;
@@ -2931,7 +2959,15 @@ static void kmem_extras(void)            /* (every memory: a new FM-1, RESET ALL
 static uint8_t bu_held;                  /* (a backup streaming over USB: no saving meanwhile, backup.c) */
 static int km2_save(void)                /* (km2, then the motions, one object: kmo as it is) */
 {
+#if LB_KM2 && !LB_CUT_MOTION
+    int r;
+    mo_new(1u);                          /* (its lanes of a new function: saved empty, then back) */
+    r = plat_store_save(OBJ_KMEM2, &kmo, sizeof kmo);
+    mo_new(2u);
+    return r;
+#else
     return plat_store_save(OBJ_KMEM2, &kmo, sizeof kmo);
+#endif
 }
 _Static_assert(sizeof kls <= 3840u, "the KICK LAB and set2 fit one object");
 static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after it, one object: kls as it is) */
@@ -2959,6 +2995,9 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     set.mel_vol = set2.ltok[1];
 #if LB_KM2
     dx.airl = (uint8_t)((dx.airl & 3u) | (k2_air && dx.airl & 1u ? 4u : 0u) | (k2_crk && !(dx.airl & 2u) ? 8u : 0u));
+#if !LB_CUT_MOTION
+    mo_new(0u);
+#endif
     dx_all = 1u;                         /* (the kicks' modes too: dx_save) */
     r = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
         plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
@@ -4695,6 +4734,10 @@ void app_init(void)
                 dx.tag = K2_TAG;
             }
             memcpy(dx_kept, &dx.tag, DX_TAIL);
+#if !LB_CUT_MOTION
+            if (dx.mofn == 1u)           /* (the motions' lanes of the new functions, read above as empty) */
+                mo_new(2u);
+#endif
             k2_air = dx.airl & 4u ? (uint8_t)k2_air_key() : 0u;   /* (the AIR, CRACK keys latched as saved) */
             k2_crk = dx.airl & 8u ? (uint8_t)k2_crk_key() : 0u;
 #endif

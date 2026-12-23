@@ -31,7 +31,7 @@ MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade
     "seq-bar": "sv_bar", "seq-lane": "sv_lane_kick", "seq-full": "q_seq", "seq-step": "h_step",
     "seq-stepbrk": "stepbrk", "song-build": "t_build", "song-atdrop": "dropbreak_hdr", "song-drop": "t_drop",
     "song-drops": "t_drops", "song-tracks": "t_tracks", "song-play": "t_play",
-    "kick-attack": "km_big", "kick-preset": "km_preset", "kick-tail": "kl_tail", "kick-stack": "kl_stack",
+    "kick-attack": "km_big", "kick-preset": "km_preset", "kick-modes": "km_three", "kick-punch": "km_punch", "kick-make": "kq_pair", "kick-tail": "kl_tail", "kick-stack": "kl_stack",
     "kick-harm": "kickpost_harm", "kick-wreck": "wreck", "kick-xsub": "subsplit", "kick-preeq": "kickpost_pre",
     "kick-eq": "kickpost_eq", "kick-knobs": "kn_knobs", "kick-cpu": "kick_cpu", "kick-level": "kick_level_match", "kick-beginner": "nv_kick",
     "drum-snare": "d_big_snare", "drum-preset": "d_big_snare_preset", "drum-make": "snl_make", "drum-hatlab": "hl_metal",

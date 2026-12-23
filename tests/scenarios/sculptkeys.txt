@@ -9,7 +9,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -19 60   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
+bkto SCR
 wait 200
 expect bk_fn 39
 tap HOME
@@ -35,7 +35,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 6 60
+bkto PNC
 wait 200
 expect bk_fn 45
 tap HOME
@@ -58,7 +58,7 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -7 60
+bkto HRM
 wait 200
 expect bk_fn 38
 tap HOME
@@ -90,6 +90,6 @@ wait 300
 shot sculpt_black.png
 turn SELECT 1 10
 wait 300
-turn K3 -5 60    # (key 1 with SEL: ITS OWN round to DUB .. MOT, the grid's order)
+bkto CHS
 wait 300
 shot sculpt_selblk.png

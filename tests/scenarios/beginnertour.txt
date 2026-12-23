@@ -117,6 +117,23 @@ tap EDIT
 wait 300
 expect keasy 6
 shot bt_mix.png
+# (23 Dec 2026, MOTEUR 2) a PUNCH and a HIT mode on: MIX's PUNCH and HIT turn the mode's level (the layer's isn't heard)
+kset src.punch 1
+kset src.p0 60
+kset src.hit 2
+kset src.h0 60
+wait 100
+turn K2 5 60
+wait 200
+expect k2p0 70
+expect_msg PUNCH
+turn K4 -5 60
+wait 200
+expect k2h0 50
+expect_msg HIT
+kset src.punch 0
+kset src.hit 0
+wait 100
 tap EDIT
 wait 300
 expect keasy 0

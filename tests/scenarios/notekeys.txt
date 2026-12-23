@@ -9,12 +9,12 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -1 60
+bkto NTE
 wait 200
 expect bk_fn 49
 turn K2 1 60
 wait 200
-turn K3 -2 60   # (key 2 was R16)
+bkto NTE
 wait 200
 expect bk_fn 49
 shot note_black.png
