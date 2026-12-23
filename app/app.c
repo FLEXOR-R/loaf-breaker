@@ -266,7 +266,8 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_XSB, BKF_MOT, BKF_PEQ, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BRC, BKF_SCH, BKF_PLY, BKF_BTM,
        BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MBD, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK, BKF_BMX, BKF_NTE, BKF_MEQ,
 #if LB_KM2
-       BKF_MOD, BKF_AIR, BKF_CRK,        /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK) */
+       BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB,   /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK; 23 Dec
+                                          * 2026, FLEXOR: "une touche pour activer ou désactiver le roll sub") */
 #endif
        BKF_N };   /* (20 Dec 2026,
                                           * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
@@ -1611,6 +1612,7 @@ static void klab_defaults(void)
 #if LB_KM2
 static uint8_t k2_air;                   /* (the AIR key held or latched: 0 no, else the AIR it gives; RAM) */
 static uint8_t k2_crk;                   /* (the CRACK key, the same: its AMOUNT) */
+static uint32_t k2_roll(void);           /* (below dx: the ROLL SUB heard, the RSB key's word in it) */
 static void k2_keys_clear(void);         /* (below dx: both let go, their settings as they come) */
 #endif
 static int ko_off(uint32_t bit, uint32_t f);
@@ -1692,6 +1694,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             memset(s.sc, 0, sizeof s.sc);
         if (k2_air)
             s.air = k2_air;
+        s.roll = (uint8_t)k2_roll();
         kick_set_src(&s);
         kick_set_ck(k2_crk, k2_crk_time());
     }
@@ -2498,8 +2501,10 @@ typedef struct {
     uint32_t tag;                        /* K2_TAG */
     kick_src_t k[KICK_MEMS];
     uint8_t air, airl;                   /* the AIR key's amount (0: 60) and its LATCH (bit 0 on), every kick's */
-    uint8_t crk, crkt, rsv[12];          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1;
+    uint8_t crk, crkt;          /* the CRACK key's AMOUNT (0: 50), 1 + its LENGTH (0: 60); its LATCH OFF airl bit 1;
                                           * airl bits 2, 3: AIR, CRACK latched on at the SAVE, as KIL and X2 (sw_put) */
+    uint8_t rs, rsa, rsv[10];            /* (23 Dec 2026) the RSB key, every kick's: 0 not pressed yet, each kick's ROLL SUB
+                                          * as set; RS_ON heard: a kick's own, or rsa (0: 100) where it has none; RS_OFF none */
 #endif
 } dx_t;
 static dx_t dx PLAT_POOL;
@@ -2511,9 +2516,15 @@ static kick_src_t *k2_at(uint32_t k) { return &dx.k[k % KICK_MEMS]; }
 static uint32_t k2_air_key(void) { return dx.air && dx.air <= 100u ? dx.air : 60u; }   /* (the AIR key's amount) */
 static uint32_t k2_crk_key(void) { return dx.crk && dx.crk <= 100u ? dx.crk : 50u; }   /* (the CRACK key's) */
 static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_t)dx.crkt - 1u : 60u; }   /* (the CRACK key's LENGTH) */
-static void k2_keys_clear(void)          /* (RESET: AIR and CRACK let go, their settings as they come) */
+enum { RS_OWN, RS_ON, RS_OFF };
+static uint32_t k2_roll(void)
 {
-    k2_air = k2_crk = dx.air = dx.airl = dx.crk = dx.crkt = 0u;
+    uint32_t r = k2_at(set.kslot)->roll, s = bk_has(BKF_RSB) ? dx.rs : RS_OWN;
+    return s == RS_OFF ? 0u : s == RS_ON && !r ? (dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u) : r;
+}
+static void k2_keys_clear(void)          /* (RESET: AIR, CRACK and RSB let go, their settings as they come) */
+{
+    k2_air = k2_crk = dx.air = dx.airl = dx.crk = dx.crkt = dx.rs = dx.rsa = 0u;
 }
 /* the kicks' modes as last saved (or read): a group of patterns written on its own, left while stopped or parked then
  * PLAY stopped, writes this object for its drums' bars 3 and 4, never a mode only tried out: that waits for SAVE, as the

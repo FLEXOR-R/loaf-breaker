@@ -193,7 +193,7 @@ static const uint8_t BK_GRID[5][10] = {
 #endif
 #if LB_NOBRK                             /* (LOAF KICKER: the break's functions out, ARP and MOTION kept) */
 #if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKF_MOD, BKF_AIR, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
+    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKF_MOD, BKF_AIR, BKF_RSB, BKG_NONE, BKF_MOT, BKG_OWN},
 #else
     {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
 #endif
@@ -214,7 +214,7 @@ static const uint8_t BK_GRID[5][10] = {
     {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
 #elif LB_CUT_DRUMS                          /* (CUSTOM: no snare, hat or clap: their keys out) */
 #if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
-    {BKF_KCK, BKF_MOD, BKF_AIR, BKF_CRK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
+    {BKF_KCK, BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
 #else
     {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
 #endif

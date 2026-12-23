@@ -31,7 +31,7 @@ static const char *const K2_SAY[3][K2_MODES] = {
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
-    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {100u}, {50u}},
+    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {35u}, {50u}},
     {{0u, 0u, 0u, 0u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u},
      {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}},
     {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
@@ -104,9 +104,9 @@ static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
     return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_H3 ||
            id == K2_P0;
 }
-/* MOTOR's COLOUR: one wave of the SUB in how many is heard, then an engine that stalls (dsp kick.c tn_make: 0, 25, 60, 85) */
-static const char *const K2_MOTOR[4] = {"1 IN 2", "1 IN 3", "1 IN 4", "STALL"};
-static uint32_t k2_motor(uint32_t v) { return (v >= 25u) + (v >= 60u) + (v >= 85u); }
+/* MOTOR's COLOUR: its pulses in the tempo, then an engine that stalls (23 Dec 2026, FLEXOR; dsp kick.c tn_make) */
+static const char *const K2_MOTOR[6] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "STALL"};
+static const uint8_t K2_MOTC[6] = {0u, 14u, 35u, 70u, 85u, 100u};   /* (their COLOUR: MAKE's MOTOR, 35, a 16th) */
 static void k2_tenths(uint32_t v, char *t)   /* ("3", "3.4") */
 {
     char u[12];
@@ -155,7 +155,7 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {
-        text_cat(t, K2_MOTOR[k2_motor(v)]);
+        text_cat(t, K2_MOTOR[kick_motor_rate(v)]);
         return;
     }
     m = k2_mode(1u);
@@ -236,9 +236,8 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     uint8_t *b = k2_byte(id);
     kick_src_t *s = k2_cur();
     (void)i;
-    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (its four, a detent each) */
-        *b = (uint8_t)(35u * (uint32_t)clamp((int32_t)k2_motor(*b) + (d > 0 ? 1 : -1), 0, 3));
-        *b = *b > 100u ? 100u : *b;
+    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (its six, a detent each) */
+        *b = K2_MOTC[clamp((int32_t)kick_motor_rate(*b) + (d > 0 ? 1 : -1), 0, 5)];
         return;
     }
     if (id == K2_END) {
@@ -253,6 +252,8 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
             klab.cur.end = (uint8_t)clamp(p, 0, (int32_t)KICK_END_MAX);   /* (never across OFF in one turn) */
         return;
     }
+    if (id == K2_ROLL && !sk_quiet)      /* (23 Dec 2026: its own knob turned: the RSB key's word over, the kick's back) */
+        dx.rs = RS_OWN;
     if (b)
         *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
     if (id >= K2_SC0 && id <= K2_SC2)    /* (the three back at 0: no jump to SCREAM as it was) */

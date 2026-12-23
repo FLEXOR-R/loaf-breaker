@@ -153,6 +153,7 @@ void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
 /* a PUNCH mode's knob k at v, for the screen: 1 HEIGHT in Hz (the 808's: times the note, over it), 2 TIME in ms, 3 its own
  * (HANG, FALL, GRAIN in ms, STAIRS' FLOORS, BODY 0..100) */
 float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v);
+uint32_t kick_motor_rate(uint32_t col);  /* MOTOR's COLOUR: 0 1/32, 1/16T, 1/16, 1/8T, 1/8, 5 STALL */
 /* MOTEUR 2: hit */
 #include "brk.h"
 /* HIT's samples, one place for the four modes: KNOCK's and CRACK's worked out, BKICK's and BSNARE's the first

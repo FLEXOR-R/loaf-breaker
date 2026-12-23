@@ -77,8 +77,8 @@ typedef struct {
     /* MOTEUR 2: subtorn */
     float tl, tp, te, tg;                /* GROWL, MOTOR, GRAVEL: the kick's lows, their tops and their bottoms followed, the
                                           * mode's share */
-    float tl2;                           /* GROWL's colour; MOTOR: the SUB's phase before; GRAVEL: tz, its edges eased */
-    float tt, tq, tw;                    /* MOTOR: where its share goes, the waves to the next one open, how many between two */
+    float tl2;                           /* GROWL's colour; MOTOR: samples since its last pulse; GRAVEL: tz, its edges eased */
+    float tt, tq, tw;                    /* GROWL, GRAVEL: their offset; MOTOR: samples from that pulse to the next, where it was */
     float tz;                            /* GRAVEL: this piece's level, the samples left of it */
     int32_t tn;
 #endif
@@ -800,14 +800,18 @@ BRK_COLD static void punch_make(kc_t *c, const kick_src_t *x)
  * t1 the lows' pole, from the SUB's note; t2 the gain they are clipped with, at their own level; t3 the note's share taken
  * off again: what is left is the grain of a torn sub, no louder sub. COLOUR (a, 0 .. 1):
  * GROWL: that grain, darkened (t7), its level t5, with the dirt turned down (t4).
- * MOTOR: what is over the lows let through one wave in t6: 2, 3 from COLOUR 25, 4 from 60 (between two of them only
- * another accident); from 85, t7 more each time: an engine that stalls. t4 a wave open, t5 one shut, t8 the grain's own
- * knock with it on a clean kick.
+ * MOTOR: what is over the lows let through in pulses, a wave of the SUB long (t7; half the way to the next at most), every
+ * t6 samples from the hit: in the tempo (23 Dec 2026, FLEXOR: "les phases du moteur sont pas vraiment dans les temps"; one
+ * wave of the SUB in 2, 3 or 4 before, so as fast as the note, off the beat in a tail alone). COLOUR 1/32, 1/16T, 1/16,
+ * 1/8T, 1/8 (TN_RATE), then an engine that stalls (t6 below 0): 1/32 to an 8th, then twice as slow each time it has gone
+ * twice as far, so each pulse still falls on the beat's grid. t4 a pulse, t5 between two, t8 the grain's own knock with it
+ * on a clean kick.
  * GRAVEL: the grain broken by chance in pieces of about t7 (30 .. 3 ms), in the dirt's place; t5 its level, t4 how uneven.
  * Those two cut at t6 times the lows' own level: no peak for the limiter to turn the kick down for */
 enum { TN_OFF, TN_GROWL, TN_MOTOR, TN_GRAVEL };
 #define TN_POLE(hz) (1.0f - brk_exp2f_c(-9.0647203f * (hz) / (float)BRK_SR))
-BRK_COLD static void tn_make(kc_t *c, uint32_t m)
+uint32_t kick_motor_rate(uint32_t col) { return (col >= 8u) + (col >= 20u) + (col >= 50u) + (col >= 78u) + (col >= 92u); }
+BRK_COLD static void tn_make(kc_t *c, uint32_t m, float sb)   /* (sb: the beat, in samples) */
 {
     float a = (float)(p_src.col > 100u ? 100u : p_src.col) * 0.01f, f0 = c->f[KL_SUB] * (float)BRK_SR;
     float q = brk_clampf(0.098f + 0.05f * c->g + 1.4f * (c->tmix + c->t2mix) +
@@ -831,10 +835,11 @@ BRK_COLD static void tn_make(kc_t *c, uint32_t m)
     } else if (m == TN_MOTOR) {
         c->t4 = 0.3f;
         c->t5 = -1.0f;
-        c->t6 = a < 0.25f ? 2.0f : a < 0.6f ? 3.0f : 4.0f;
-        c->t7 = 0.0f;
-        if (a >= 0.85f)                  /* (1, 2, 3, 4 waves ..) */
-            c->t6 = c->t7 = 1.0f;
+        {
+            static const int8_t TN_RATE[6] = {8, 6, 4, 3, 2, -8};   /* (pulses a beat) */
+            c->t6 = brk_clampf(sb, 2000.0f, 60000.0f) / (float)TN_RATE[kick_motor_rate(p_src.col)];
+        }
+        c->t7 = 1.0f / c->f[KL_SUB];
         c->t8 = (2.0f + 1.667f * a) * (1.0f - q);
         c->t9 = 0.025f;                  /* (~1 ms) */
     } else {
@@ -847,7 +852,7 @@ BRK_COLD static void tn_make(kc_t *c, uint32_t m)
     }
 }
 /* (22 Dec 2026, MOTEUR 2) the kick playing's sources (kick_set_src), after everything else is set */
-BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
+BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn, float sb)
 {
     kick_src_t x = *(const kick_src_t *)&p_src;
     float a = (float)(x.col > 100u ? 100u : x.col) * 0.01f;
@@ -901,7 +906,7 @@ BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
     /* MOTEUR 2: subtorn */
     c->tm = TN_OFF;
     if (c->sm >= KSM_GROWL) {            /* (the SUB itself as at 909, TONE's own saturation too) */
-        tn_make(c, c->sm - KSM_GROWL + TN_GROWL);
+        tn_make(c, c->sm - KSM_GROWL + TN_GROWL, sb);
         c->sm = KSM_909;
     }
     hit_make(c, &x);
@@ -1366,7 +1371,7 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
 #if LB_KM2
     c->ck = 0u;                          /* (kick_render's own voices: ck_live) */
     live_make(c, syn, sb);               /* (MOTEUR 2: live) */
-    src_make(c, syn);
+    src_make(c, syn, sb);
     dirt_make(c, k);
 #endif
     c->sub_k1 = 1.0f + c->sub_sat;
@@ -2108,19 +2113,20 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
             v->tt += (y - v->tt) * 0.0003f;
             out += v->tg * (y - v->tt);
         } else {
-            float ph = v->ph[KL_SUB], g;
-            if (ph < v->tl2 - 0.5f) {    /* (a wave of the SUB begins: shut, or the one in n open) */
-                g = c->t5;
-                v->tq -= 1.0f;
-                if (v->tq <= 0.0f) {
-                    v->tw = v->tw > 0.0f ? v->tw + c->t7 : c->t6;
-                    v->tq += v->tw;
-                    g = c->t4;
+            float g = c->t6;
+            v->tl2 += 1.0f;
+            if (v->tl2 >= v->tq) {       /* (a pulse: the first on the hit; STALL's steps: twice as long, twice as far) */
+                v->tl2 -= v->tq;
+                v->tw += v->tq;
+                if (g < 0.0f) {
+                    g = v->tw < 2.0f ? -g : v->tq;
+                    if (v->tw >= 3.9f * g)
+                        g += g;
                 }
-                v->tt = g * (1.0f - v->pe * v->pe);   /* (more and more as the note falls: the hit is PUNCH's) */
+                v->tq = g;
             }
-            v->tl2 = ph;
-            v->tg = g = v->tg + (v->tt - v->tg) * c->t9;
+            g = v->tl2 < c->t7 && v->tl2 < 0.5f * v->tq ? c->t4 : c->t5;   /* (less on the hit: it is PUNCH's) */
+            v->tg = g = v->tg + (g * (1.0f - v->pe * v->pe) - v->tg) * c->t9;
             out += g * (out - l);
             if (g > 0.0f)
                 out -= g * c->t8 * z;
@@ -2462,14 +2468,34 @@ BRK_COLD static void kr_hit(void)
 /* MOTEUR 2: subtorn: GROWL, MOTOR, GRAVEL turned on, off or changed while the kick plays (a black key): the one heard goes
  * down to nothing first (~20 ms), then the other comes in: no click */
 static uint8_t tn_on;
+static float tn_p;                       /* (MOTOR's t6 as its pulses were last placed) */
+BRK_COLD static void tn_seek(kv_t *v, const kc_t *c)   /* MOTOR let in, or at another speed, in a tail: on the grid from its
+                                          * hit all the same */
+{
+    float t = (float)v->t, w = 0.0f, p = tn_p = c->t6;
+    if (p < 0.0f) {
+        for (p = -p; t - w >= p;) {
+            w += p;
+            if (w >= 3.9f * p)
+                p += p;
+        }
+    } else
+        w = p * (float)(uint32_t)(t / p);
+    v->tl2 = t - w;
+    v->tw = w + 2.0f;
+    v->tq = p;
+}
 BRK_COLD static void tn_run(kv_t *v, kc_t *c)
 {
-    if (c->tm == tn_on)
+    if (c->tm == tn_on) {
+        if (tn_on == TN_MOTOR && brk_absf(c->t6 - tn_p) > 0.01f * brk_absf(tn_p))
+            tn_seek(v, c);
         return;
+    }
     if (tn_on && brk_absf(v->tg) > 0.003f) {
-        tn_make(c, tn_on);
+        tn_make(c, tn_on, p_spb);
         if (tn_on == TN_MOTOR) {
-            c->t4 = c->t5 = v->tt = 0.0f;
+            c->t4 = c->t5 = 0.0f;
         } else {
             c->t8 = 0.0f;
             c->t9 = 0.006f;
@@ -2478,6 +2504,8 @@ BRK_COLD static void tn_run(kv_t *v, kc_t *c)
     }
     tn_on = c->tm;
     tn_clear(v);
+    if (tn_on == TN_MOTOR)
+        tn_seek(v, c);
 }
 static uint8_t ks_fat;                   /* MOTEUR 2: subfat: which of the three played last (another while the kick sounds:
                                           * kick_last fades the jump) */

@@ -1167,7 +1167,7 @@ static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "H
                                             "KCK", "SNR", "HAT", "CLP", "XSB", "MOT", "PEQ", "KDR", "KSN", "KHH", "KCP", "SHR", "SCH", "BSQ", "BTM",
                                             "HRM", "SCR", "SCK", "D+", "WRK", "MBD", "DEN", "PNC", "GRT", LB_KM2 ? "HIT" : "CLK", "BMX", "NTE", "MEQ"
 #if LB_KM2
-                                            , "MOD", "AIR", "CRK"
+                                            , "MOD", "AIR", "CRK", "RSB"
 #endif
                                             };
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
@@ -1180,7 +1180,7 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
                                             "GRIT LAYER", "CLICK LAYER", "BREAK MIX", "NOTE", "MID EQ"
 #if LB_KM2
-                                            , "KICK MODES", "KICK AIR", "KICK CRACK"
+                                            , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
 #endif
                                             };
 static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR LAYOUT", "CUSTOM"};

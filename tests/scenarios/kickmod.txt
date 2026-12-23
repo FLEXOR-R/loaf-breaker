@@ -11,13 +11,13 @@ tap ARP
 wait 300
 turn SELECT 1 10
 wait 300
-turn K3 -5 60
+turn K3 -6 60
 wait 300
 expect bk_fn 51
 shot kd_grid.png
 turn K2 1 60
 wait 300
-turn K3 -5 60
+turn K3 -6 60
 wait 300
 expect bk_fn 52
 tap HOME
@@ -93,6 +93,81 @@ expect k2roll 10
 shot kd_roll.png
 key b7 up
 wait 200
+# RSB (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills"), key 2: a switch for every kick, the kick's
+# own ROLL SUB kept (100 % where it has none); held: K1 how much; its own knob turned: the kick's word again
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 2 60
+wait 300
+expect bk_fn 54
+shot kd_rsb.png
+tap HOME
+wait 300
+expect k2rsb 10
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2rsb 0
+expect k2roll 10
+expect_msg OFF
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2rsb 10
+expect_msg ON
+kset src.roll 0
+wait 200
+expect k2rsb 100
+key b1 down
+wait 60
+key b1 up
+wait 200
+expect k2rsb 0
+key b1 down
+wait 200
+turn K1 -4 40
+wait 200
+expect k2rsb 80
+expect k2roll 0
+shot kd_rsbheld.png
+key b1 up
+wait 200
+expect k2rsb 80
+# (another kick: still on)
+press SEL
+turn PRESET 1 10
+wait 100
+release SEL
+wait 400
+expect k2rsb 80
+press SEL
+turn PRESET -1 10
+wait 100
+release SEL
+wait 400
+# (its own knob, X2 held K2: the kick's word again)
+key b7 down
+wait 200
+turn K2 5 40
+wait 200
+key b7 up
+wait 200
+expect k2roll 10
+expect k2rsb 10
+# (key 2 AIR again, for what follows)
+tap ARP
+wait 300
+turn SELECT 1 10
+wait 300
+turn K3 -2 60
+wait 300
+expect bk_fn 52
+tap HOME
+wait 300
 # SEL + K1: DARK RAW, COLOUR, AIR, ROLL SUB (ARP › ASSIGN's last family, MAKE)
 tap ARP
 wait 300

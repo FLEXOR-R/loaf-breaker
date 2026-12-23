@@ -273,8 +273,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     short: fat), DEEP (another wave one time in two: a second SUB an octave under), REESE (a second SUB 4 to 9 % above the first,
     its 3rd and 5th: they turn against each other), made in the source, before the dirt (kick.c src_make: low partials that move the
     wave's zero crossings); GROWL (the finished kick's lows
-    clipped between their own tops and bottoms, that grain over the dirt turned down), MOTOR (the dirt let through one wave of the
-    SUB in 2, 3, 4, or it stalls: its COLOUR four settings, a detent each, K2_MOTOR), GRAVEL (that grain in pieces, by chance, the same at every hit),
+    clipped between their own tops and bottoms, that grain over the dirt turned down), MOTOR (the dirt let through in pulses in the
+    tempo, from the hit, a SUB's wave long: 23 Dec 2026, FLEXOR: "les phases du moteur sont pas vraiment dans les temps"; one wave of
+    the SUB in 2, 3, 4 before; its COLOUR 1/32 1/16T 1/16 1/8T 1/8 STALL, a detent each, K2_MOTOR, dsp `kick_motor_rate`, `tn_seek` on
+    the grid when turned in a tail; STALL 1/32 for a beat's half, then twice as slow at 2, 4, 8 .. 16ths), GRAVEL (that grain in pieces, by chance, the same at every hit),
     made after the dirt (tn_make, tn_run: torn before it the drive squares the tear away); its COLOUR on BODY › SUB K4. PUNCH: 808 (a long bend),
     WOOD (a short low tone, then let go), WHIP (from very high at once), STAIRS, RIP (torn by chance, the same at every hit),
     DOUBLE (a flam): how the
@@ -305,17 +307,26 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     GLUE and the EQs whole ("all"); a value saved past a limit stays until turned.
   - Black keys: MOD (the kick's modes off and on, xoff2 KO2_MOD; held K1 SUB K2 PUNCH K4 HIT), AIR (held, or LATCH), CRK (CRACK: a kick
     that falls with a snare slice of the break takes that snare into its dirt, dsp `kick_crack`; K1 AMOUNT K2 LENGTH K4 LATCH; dx.crk,
-    crkt, airl), X2 / X4 / TRI held K2 ROLL SUB; knob functions DARK RAW, COLOUR, AIR, ROLL SUB (SK 34-37), PUNCH's (17) a PUNCH mode's
+    crkt, airl), RSB (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills": ROLL SUB on / off for every kick, from
+    the next kick on: a kick's own amount, else 100 %; held K1 the amount; its own knob turned: each kick's word again; dx.rs RS_*, rsa,
+    app.c `k2_roll`, kept with SAVE; probe k2rsb, scenario kickmod), X2 / X4 / TRI held K2 ROLL SUB; knob functions DARK RAW, COLOUR, AIR, ROLL SUB (SK 34-37), PUNCH's (17) a PUNCH mode's
     DEPTH.
   - The picture's white line the SUB's note as it really falls (kick_pic_note, 30 Hz to 7 octaves over); PUNCH's and HIT's own pages
     150 ms of it (`k2_close`, EDIT ZOOM AUTO).
   - Host: `kset src.* | make.* | sw.mod | crk`, kbytes / mkput / mkdump (a kick whole in and out); probes k2sub k2punch k2hit k2col ...;
     scenarios kickmodes kickmake kickmod kickcrack (the CUSTOM's CI). Never to propose again: vowels, FM / metal, room, width, "wah".
-    Image BLACK 579,516 B (2.0 KB left: what comes next needs something out), ORANGE 575,048 B (6.4 KB), GK 577,060 B; SRAM free
+    Image BLACK 580,128 B with RSB and MOTOR in the tempo (1.4 KB left), ORANGE 575,660 B (5.9 KB), GK 577,060 B; SRAM free
     10,048 B (GK 9,740 B); the interrupt's stack 5,104 of 7,936 B at most (4,448 before).
     What a mode costs (host instructions, kick 12's voice against the engine before): nothing on +4 %, a SUB mode +9 to +13 %,
     PUNCH 0 to +2 %, HIT -2 % (CLICK's layer gone), DARK / RAW +9 to +13 %, SCREAM's three +11 %; everything on at once with HQ 2X
     and X4 +6 % at most over that engine's worst.
+  - FLEXOR after his first tests (23 Dec 2026): "on va dans la bonne direction ... tout est plus ou moins à garder"; ROLL SUB
+    "vraiment excellent", kept. Don't propose taking functions or modes out for want of a good first impression ("enlever des
+    fonctions ... c'est pas forcément une bonne idée parce qu'il y a toujours des gens qui trouveront une bonne façon de les
+    utiliser ... si on tweak des paramètres, on peut arriver à des trucs ... très bien"): make their settings reach further
+    instead. His kick 12 of 2 Dec 2026 is no longer his whole reference (he has played a lot since): ask for a fresh backup.
+    What changes his sound most: the clippers and the types of saturation. Ideas not built: LAST with several characters, a
+    clip that evolves along the kick, REESE / GRAVEL / DOUBLE in the tempo.
   - FLEXOR's page to play it (23 Dec 2026): https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5, the CUSTOM BLACK itself in the
     browser (WebAssembly), kick 12 at 230. The kicks he keeps: its store's `kicks/*` (name; kb every byte, as the host's `kbytes`;
     mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
