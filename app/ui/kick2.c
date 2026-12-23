@@ -225,6 +225,12 @@ static void k2_mode_set(uint32_t w, uint32_t m)
     }
     *mode = (uint8_t)m;
 }
+static void k2_scream(void)              /* (SCREAM turned: from 12 or less, on its new travel from then on; a kick saved
+                                          * past it as it was, till it comes down or its HIT, FADE or TAME is turned) */
+{
+    if (KICK_TERROR2(&set.kick) <= 14u)
+        k2_cur()->fix |= KICK_FIX_SCREAM;
+}
 static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; END: AIR 5 % a detent left of OFF) */
 {
     uint8_t *b = k2_byte(id);
@@ -249,6 +255,8 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     }
     if (b)
         *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+    if (id >= K2_SC0 && id <= K2_SC2)    /* (the three back at 0: no jump to SCREAM as it was) */
+        s->fix |= KICK_FIX_SCREAM;
 }
 static void k2_val_in(uint32_t id, int i, char *t)
 {

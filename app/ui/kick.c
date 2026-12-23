@@ -2289,6 +2289,8 @@ static void kick_knob_turn(int i, int32_t d)
             uint8_t *p = kick_hc(k, i);
 #if LB_KM2                                /* (22 Dec 2026, FLEXOR: SCREAM to 60, as its own page) */
             *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, i == 2 && *p <= 60u ? 60 : i == 2 ? *p : 100);
+            if (i == 2)
+                k2_scream();
 #else
             *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, 100);
 #endif
