@@ -346,7 +346,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     about 147 BPM, 123 before): SRAM free 3,236 B. (The drums from flash instead: the DUB whole, 3,108 B free, but their CPU to
     check on the FM-1.) Engine tests pass; 7 public scenarios to redo for it (arpassign skpre xsbkey: the knob lists longer;
     reorg: SCREECH stops at 60; kickglue: WRECK's DESK; levelslice levelall: to look into). Left to do then: BEGINNER, the
-    manual, WHAT'S NEW, the Studio, NEXT.md, the VST's core. FLEXOR to say which break goes, or what else.
+    manual, WHAT'S NEW, the Studio, NEXT.md, the VST's core.
+    Then (23 Dec 2026, FLEXOR: "moins de 5 breaks ce serait vraiment contre-productif ... que les gens installent le firmware
+    et puissent s'amuser dès le début"): never under five built-in breaks in the public firmware. MOTEUR 2 waits there for a
+    big session later, when he says so ("une grosse session en max ultra code"): optimise, and cut functions that hardly
+    serve (proposed to him first, with what each frees): 21.2 KB of flash and ~8.4 KB of SRAM to find (0.6 KB with the drums
+    from flash). Until then the CUSTOMs go their own way, with more options ("de toute façon le custom c'est pour du perso").
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
