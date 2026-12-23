@@ -55,8 +55,10 @@
 #else
 #define LB_KM2 0
 #endif
-#define LB_CPU2K LB_CUT_DRUMS                     /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail dans tes
-                                          * CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes the FX
-                                          * chain's first pass on the break while the first core makes the kick (app.c
-                                          * chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same samples
-                                          * bit for bit */
+#define LB_CPU2K (LB_CUT_DRUMS || (!LB_CUSTOM && !LB_BIG))   /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail
+                                          * dans tes CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes
+                                          * the FX chain's first pass on the break while the first core makes the kick
+                                          * (app.c chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same
+                                          * samples bit for bit. Since 23 Dec 2026 the public firmware's too (never the
+                                          * VST's core, nor KICKER and BREAK): the drums first, then the DUCK, the GAP's
+                                          * break share and the chain's first pass, app.c pub_job */

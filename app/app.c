@@ -2138,7 +2138,12 @@ static void chain_job(uint32_t a)
     (void)a;
     brk_fx_pre(cj.in, cj.echo, cj.verb, cj.l, cj.r, cj.n, cj.pads);
 }
+#if LB_CUT_DRUMS
 #define CPU2_JOB chain_job
+#else
+#define CPU2_JOB pub_job                 /* (23 Dec 2026: the public's, before app_render, the DUCK's own state above it) */
+static void pub_job(uint32_t a);
+#endif
 static float gap_gk = 1.0f;              /* (the GAP's gain, smoothed: app_render's GAP block's gk) */
 /* the CUSTOMs' GAP, app_render's GAP block in two: its gain over the block worked out as there (the same sums), on the
  * break and its throws (a, b, c) before the kick, then on the kick and the drums (a, b; c 0) once it is made, kept
@@ -5166,6 +5171,33 @@ static uint8_t ck_was;                   /* (one still rings) */
 static float duck_pt[APP_BLOCK];        /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 static float lw1, lw2;                  /* (20 Dec 2026: D SPARE's LOW: the split's low-pass, its state) */
 static uint8_t lw_on, dsp_blk;          /* (its state live; D SPARE as this block read it) */
+#if LB_CPU2K && !LB_CUT_DRUMS
+/* (23 Dec 2026, MOTEUR 2 in the public firmware) the second core's whole job there, while this one makes the kick: the
+ * drums, then what follows them on the break: the DUCK (the break, its throws, the drums), a GAP's share of the break,
+ * the FX chain's first pass (the drums around the chain; through it, the chain waits for the kick: all of it after, on
+ * the first core). Each in the order app_render had them, on the same buffers: the same samples bit for bit. Handed
+ * back, or done here, whole, when the second core is off, gave up or dropped it */
+static struct {
+    const uint16_t *ka, *gev_at;
+    const uint8_t *gev_v;
+    uint32_t nk, ngev;
+    uint8_t gap, gap_was, split;
+} pu;
+static void duck_run(float *mono, float *echo, float *verb, float *perc, uint32_t m, const uint16_t *ka, uint32_t nk)
+{
+    uint32_t i;
+#include "render_duck.inc"
+}
+static void pub_job(uint32_t a)
+{
+    perc_job(a);
+    duck_run(cj.in, cj.echo, cj.verb, pj.out, pj.n, pu.ka, pu.nk);
+    if (pu.gap)
+        gap_run(pj.n, pu.gap_was, pu.ngev, pu.gev_at, pu.gev_v, cj.in, cj.echo, cj.verb, 0);
+    if (pu.split)
+        chain_job(a);
+}
+#endif
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (app_spk_cut) {                   /* (0.9.98: the speaker cut, the render at full level for USB: MASTER here) */
@@ -5778,7 +5810,31 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.who = who;
             pj.n = m;
             pj.nat = np;
-#if LB_CPU2K                             /* (21 Dec 2026, the CUSTOMs: the drums' buffer silent, the DUCK, the filters'
+#if LB_CPU2K && !LB_CUT_DRUMS            /* (23 Dec 2026, the public: pub_job, the kinds and the limiter's place before) */
+            brk_fx_drum_type(dft_kind());
+            brk_fx_brk_type(set2.bft < BRK_DFTS ? set2.bft : BRK_DFT_CLASSIC);
+            brk_fx_reso(set2.freso);
+            brk_fx_late_limit((uint32_t)kick_dry);
+            gap_cut = (gap_was || ngev) && b_gapm;
+            cj_split = !set.drums_chain;
+            cj.in = mono;
+            cj.echo = echo;
+            cj.verb = verb;
+            cj.l = l;
+            cj.r = r;
+            cj.n = m;
+            cj.pads = st.pads;
+            pu.ka = ka;
+            pu.nk = nk;
+            pu.gev_at = gev_at;
+            pu.gev_v = gev_v;
+            pu.ngev = ngev;
+            pu.gap_was = gap_was;
+            pu.gap = gap_cut && b_gapm != 1u;
+            pu.split = (uint8_t)cj_split;
+            pj_on = (uint8_t)cpu2_go();
+            cj_pre += pj_on & (uint32_t)cj_split;
+#elif LB_CPU2K                           /* (21 Dec 2026, the CUSTOMs: the drums' buffer silent, the DUCK, the filters'
                                           * kinds, the GAP's break share and the limiter's place now, before the kick: the
                                           * chain's first pass goes to the second core while this one makes the kick,
                                           * the drums (the kick) around the chain; through it, all of it after the kick as
@@ -5928,7 +5984,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_last(kick, m, brk_fx_kick_eq_gain(), ka, nk);   /* (MOTEUR 2: dirt: GLUE's LAST) */
 #endif
             brk_fx_kick(kick, m);        /* and its KICK FX */
-#if LB_CPU2K
+#if LB_CPU2K && !LB_CUT_DRUMS
+            if (!pj_on || !cpu2_done())  /* (its job back, or none handed over or dropped: all of it here) */
+                pub_job(0u);
+#elif LB_CPU2K
             if (cj_split && (!pj_on || !cpu2_done()))   /* (the chain's first pass back, or made here) */
                 chain_job(0u);
 #else
