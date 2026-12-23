@@ -1246,75 +1246,70 @@ static const uint8_t KDR_BIT[3] = {1u << PV_SNARE, 1u << PV_HAT, 1u << PV_CLAP};
                                           * off while held) */
 
 static struct {
-    uint32_t keys, btn;
-    uint8_t page, fx_focus;              /* fx_focus: the FX chain's slot the FX page tunes (0..3) */
-    char msg[2][24];
-    uint32_t msg_until;
-    uint32_t tap_t;                      /* SEL went down then: a tap if it comes up alone */
-    uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
-    uint32_t oct_t, oct_rep;             /* OCT- / OCT+ held: repeats that speed up */
-    int32_t last_step, last_slice;
-    uint32_t last_pads, last_keys, last_hdr;
-    uint32_t kick_t;                     /* LOAF BREAKER TEST: when the kick last hit (the header's flash) */
-    uint32_t kick_seen;
-    uint32_t kscope_drawn;
+    /* (23 Dec 2026, for the code's size: the order of the fields is how short the FM-1's instructions that reach them are:
+     * the most used first (a byte up to 15 and a word up to 60 in 2 bytes), then the bytes (4 bytes up to 255, 8 past
+     * it), the words last. RAM only, never saved: any order does) */
+    uint32_t redraw;                     /* RG_* bits: the regions to draw again */
+    uint8_t page;
+    uint8_t kpage;
+    uint8_t opage;               /* LOAF BREAKER: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
+                                          * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
+    uint8_t seq_lane;
+    uint8_t gpage;                       /* the GLOBAL page's part: 0 MIDI and Bluetooth, 1 pitch, 2 BT audio */
+    uint8_t tpage;                       /* LOAF BREAKER: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
+    uint8_t fx_page;                     /* the focused slot's part: MAIN, MORE, MOD (an MB COMP: MBP_*) */
+    uint8_t bk_sel;
+    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
+    uint8_t pvoice;
+    uint8_t mpage;                       /* the MIXER's half: 0 LEVELS (break, kick, perc, FX), 1 GROOVE */
+    uint8_t einst;                       /* EDIT, the drums' design: DR_*: the kick (PG_KICK), the snare, the hat, the
+                                          * clap (PG_PERC) */
+    uint32_t keys;
+    uint32_t btn;
+    uint32_t panel_drawn;                /* the GLOBAL panel's, the MB COMP meter's last frame */
+    uint32_t pad_since;
     uint32_t aud_t;                      /* LOAF BREAKER: a drum played on its key (the classic view, the drums' pages):
                                           * when, which */
+    uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
+    uint32_t rst_ask;                    /* (LOAF BREAKER, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
+    uint32_t msg_until;
+    uint32_t kick_t;                     /* LOAF BREAKER TEST: when the kick last hit (the header's flash) */
+    uint32_t drop_t;
+    uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
+    uint8_t fx_focus;              /* fx_focus: the FX chain's slot the FX page tunes (0..3) */
+    uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
     uint8_t aud_d;
-    uint8_t chpg;                        /* (0.9.95: HOME's CHAOS page: 0 CHAOS, 1 CHAOS+; 2 SHRED, 3 POLY: PATTERN's BRK SEQ) */
     uint8_t sppg, spgrid, spbar;         /* (8 Dec 2026: HOME's SPLIT: 0 SPLIT, 1 SPLIT+; SPLIT's PRESETS the GRID mode;
                                           * the grid's bar on the keys) */
     uint8_t plane;                       /* (30 Nov 2026: POLY's row ALGORITHM picks: 0 KICK, 1 SNARE, 2 HAT, 3 MIX) */
-    uint8_t opage, bk_sel;               /* LOAF BREAKER: the ARP page's tab (0 ARP EFFECTS, 1 BLACK KEYS, 2 MORE;
-                                          * BEGINNER: the first only), the key BLACK KEYS edits (0..10) */
     uint8_t pad_more;                    /* LOAF BREAKER: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
     uint8_t pbig;                        /* LOAF BREAKER: the drums' page in its big view (SELECT from the KICK menu's big
                                           * view); 0: the classic one (SEL + EDIT) */
-    uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
     uint8_t intro, intro_drawn;          /* showing it; blocks drawn so far */
     uint8_t touched;                     /* a key, button or encoder moved since app_frame last looked */
-    uint32_t panel_drawn;                /* the GLOBAL panel's, the MB COMP meter's last frame */
     int8_t pad_focus;                    /* the pad held last (its animation, K1-K4 tune it); -1 none */
     int8_t key_focus;                    /* the white key held that loops (its view, K1-K4 tune it); -1 none */
     uint8_t key_layer;                   /* K1-K4 on a key held: 0 its loop, 1 its slice's effect (FX flips) */
     uint8_t key_turned;                  /* a knob turned while it is held: its view at once */
-    uint32_t key_since;                  /* when it was pressed */
-    int16_t shown;                       /* the strip shows: -1 the blocks, 0..10 a pad, 100 + k white key k */
-    uint8_t gpage;                       /* the GLOBAL page's part: 0 MIDI and Bluetooth, 1 pitch, 2 BT audio */
-    uint8_t kpage, klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
-    uint8_t mpage;                       /* the MIXER's half: 0 LEVELS (break, kick, perc, FX), 1 GROOVE */
-    uint8_t seq_lane, seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
-    uint8_t pvoice, ppage, ppreset[PERC_VOICES];   /* the SNARE / HAT page: its voice, sub-page, presets */
-    uint8_t einst;                       /* EDIT, the drums' design: DR_*: the kick (PG_KICK), the snare, the hat, the
-                                          * clap (PG_PERC) */
+    uint8_t klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
+    uint8_t seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
     uint8_t rec;                         /* REC: white keys and MIDI notes write into the pattern as it plays */
     uint8_t help;                        /* SEL pressed alone: the SEL combinations on the strip, until the next press */
-    uint32_t help_t;                     /* when the card opened */
-    uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
-    uint32_t lobo_t;                     /* RESET ALL done: the lobotomy screen, since then (0: not showing) */
     uint8_t hkick;                       /* (18 Dec 2026, a TEST: HOME's KICKS tab, PG_HOME) */
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
     uint8_t hdisp;                       /* (18 Dec 2026: PG_HSET, SYSTEM's DISPLAY, as HOME's last tab of page 1) */
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
     uint8_t cdj, cdj_skip, blocks;       /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); this HOME
                                           * press done with it; the slice blocks instead (HOME held: either) */
-    uint32_t home_t;                     /* (when HOME went down) */
     uint8_t fx_hold, fx_turned;          /* FX held on the FX page (up alone: the slot's next part); a knob turned meanwhile */
-    uint8_t fx_page;                     /* the focused slot's part: MAIN, MORE, MOD (an MB COMP: MBP_*) */
-    float mb_hold[3];                    /* its bands' reduction peaks held (dB), and since when */
-    uint32_t mb_hold_t[3];
-    uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
-    uint32_t drop_t, build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
     uint8_t drop_seen;                   /* the drops shown (drop_n's) */
     uint8_t drop_pat;                    /* the pattern the drop moves to (0xFF: none) */
     uint8_t drop_early, drop_asked;      /* (crossbreed) the drop asked early; its break asked for */
     uint8_t note_key, note_turned;
     uint8_t fx_open;
     uint8_t keq_part;                    /* (the KICK EQ page: 0 its bands, 1 their shape) */                     /* (FX pressed off its page: the page at its release, if not held) */       /* (crossbreed) SEQ, a kick lane: the key held + 1 (0 none); K1 turned since */
-    uint8_t tpage;                       /* LOAF BREAKER: ENV's part: 0 TRACKS, 1 PLAY, 2 DROP, 3 KNOB */
-    float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
     uint8_t kil_focus;                   /* LOAF BREAKER: KIL held (its K1: LATCH) */
     uint8_t x2_focus;                    /* (0.9.48: X2 held, its K1: LATCH; 0.9.55: 1 X2, 2 X4, 3 TRI) */
     uint8_t seq_brk;                     /* LOAF BREAKER (0.234): EXPERT's SEQ on its BREAK entry (above the lanes): K4
@@ -1324,20 +1319,13 @@ static struct {
     uint8_t seqv;                        /* (29 Nov 2026, a TEST) SEQ's view: 0 the grid (FULL / DRUMS, set.brkv), 1 BAR,
                                           * 2 LANE (seq.c SV_*); RAM only */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
-    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
     uint8_t kview;                       /* (LOAF BREAKER: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
     uint8_t kclassic, edit_hold;         /* (EDIT held on the KICK menu: the view as it was, the drums' shapes; EDIT
                                           * down: when, and whether it has done its hold) */
-    uint32_t edit_t;              /* LOAF BREAKER: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
     uint8_t env_hold;                    /* LOAF BREAKER: ENV down on TRACKS: 1 waiting (let go: the next part), 2 held
                                           * (a gap made) */
-    uint32_t env_t;
     uint8_t rst_sel;                     /* LOAF BREAKER: ENV's RESET: what it resets (RST_*) */
-    uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
     uint8_t rst_n;                       /* (the clicks so far) */
-    uint32_t rst_ask;                    /* (LOAF BREAKER, 0.239: the clicks done, GLO asked for: since when, |1; 0 none) */
-    uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
-                                          * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint8_t lfo_hold;                    /* LOAF BREAKER: LFO down (1), a level turned with it (2): no page then */
     uint8_t sfx_cur;                     /* LOAF BREAKER: GLO EFFECTS: the effect K1 points at (SFX_CRT..SFX_8BIT) */
     uint8_t sel_lock, sel_raw;           /* LOAF BREAKER: SEL locked down (SEL x2; pressed again: free); SEL's
@@ -1349,16 +1337,39 @@ static struct {
     uint8_t trk_on;                      /* a track playing (2: starting, not yet heard) */
     uint8_t trk_pos, trk_loops, trk_cnt; /* its item, the loops it played, this loop counted */
     uint8_t trk_drop, trk_stop;          /* the item a drop of it goes to (0xFF none); the stop at the loop's end */
-    int16_t trk_prev;                    /* the step seen last (a wrap: a new loop) */
     uint8_t sel_clicks;                  /* SEL's clicks in a row (three: the build) */
-    uint32_t sel_click_t;
     uint8_t reset_n;                     /* GLOUPI BREAKS: its turns so far, each within 3 s of the last (it wants 15) */
-    uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
+    int16_t shown;                       /* the strip shows: -1 the blocks, 0..10 a pad, 100 + k white key k */
+    int16_t trk_prev;                    /* the step seen last (a wrap: a new loop) */
     int16_t meter_x;                     /* the header's level meter: where (0: not shown now, a message is) */
+    uint32_t tap_t;                      /* SEL went down then: a tap if it comes up alone */
+    uint32_t oct_t, oct_rep;             /* OCT- / OCT+ held: repeats that speed up */
+    int32_t last_step, last_slice;
+    uint32_t last_pads, last_keys, last_hdr;
+    uint32_t kick_seen;
+    uint32_t kscope_drawn;
+    uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
+    uint32_t key_since;                  /* when it was pressed */
+    uint32_t help_t;                     /* when the card opened */
+    uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
+    uint32_t home_t;                     /* (when HOME went down) */
+    uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
+    uint32_t build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
+    float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
+    uint32_t edit_t;              /* LOAF BREAKER: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
+    uint32_t env_t;
+    uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
+                                          * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
+    uint32_t sel_click_t;
+    uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
     uint32_t meter_drawn;
-    uint32_t pad_since, fx_drawn;        /* when it was pressed; the animation's last frame */
+    uint32_t fx_drawn;        /* when it was pressed; the animation's last frame */
     float reel;                          /* the tape stop's reels, turns */
-    uint8_t redraw;                      /* RG_* bits: the regions to draw again */
+    char msg[2][24];
+    uint8_t ppage, ppreset[PERC_VOICES];   /* the SNARE / HAT page: its voice, sub-page, presets */
+    float mb_hold[3];                    /* its bands' reduction peaks held (dB), and since when */
+    uint32_t mb_hold_t[3];
+    uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
 } ui;
 #if LB_CUSTOM                            /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
                                           * folded away there) */

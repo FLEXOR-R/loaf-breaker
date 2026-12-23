@@ -66,3 +66,9 @@ case "$1" in
         fi ;;
 esac
 "$PY" base/tools/build.py app "$@"
+# (23 Dec 2026) tools/outline_pass.py keeps the instruction sequences that come back once: each is put back in its place and
+# the image compared, instruction by instruction, with the same code sharing nothing. No package with a difference.
+case "$1" in
+    --host|--web) ;;
+    *) "$PY" tools/outline_check.py app/build || { rm -f app/build/*.fwsc; exit 1; } ;;
+esac
