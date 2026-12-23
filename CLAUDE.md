@@ -150,7 +150,9 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   WPKGthZ9Kxb3MYwaNqCvc4 is the firmware's breaks alone, BLACK and ORANGE side by side (each its strip and gauge, core
   329,060 B + 180 B a break; since the bank is Huffman-coded, 17 Dec 2026, a break takes ~0.92 of its plain bytes and
   the core is about 332,400 B: the CUSTOM BLACK's eight 555,832 B, the gauge on plain bytes showing ~17 KB less room
-  than there is, to set again on the page), each library break a BLACK and an ORANGE button (both allowed, tagged), one save writing
+  than there is, to set again on the page), each library break a BLACK and an ORANGE button (both allowed, tagged), its gauge since 23 Dec 2026
+  the build's own sum: lib.json's `h` each break's 16 nibble counts, the page's `pack` prep_breaks.py's huf_bank to the byte, CORE
+  384,352 B (the image less CH_BANK and 16 B a break: set it again whenever the CUSTOM's code grows), one save writing
   each changed doc by `update` (files, names, bytes, machine, at): its `mem` / `memNames` left as they were. The memory
   breaks are FLEXOR's, step by step on the BREAKS page (BLACK first, then he gives the data, then ORANGE): at a
   "custom", CUSTOM*_MEM.txt from what he gives, not from the store's `mem`.
