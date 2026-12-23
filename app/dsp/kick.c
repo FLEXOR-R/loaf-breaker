@@ -395,6 +395,7 @@ BRK_COLD float kick_lab_ms(uint32_t what, uint32_t v)
         return 440.0f * brk_exp2f_c((f + 22.0f - 69.0f) * (1.0f / 12.0f));
     }
 }
+int16_t kick_rum_line[KICK_RUM_LEN] BRK_SPARE;   /* (23 Dec 2026: app.c's rum_line, in the SRAM's top) the RUMBLE's line, 93 ms */
 static int16_t *rum_buf;                 /* the rumble's line (the app's), its length (where it is: the voice's rpos) */
 static uint32_t rum_cap;
 void kick_set_synth(const int8_t *s)

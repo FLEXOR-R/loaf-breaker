@@ -344,7 +344,9 @@ void kick_set_synth(const int8_t *s);    /* main loop, KS_N of them */
 /* LOAF BREAKER: a hit of k drawn as its wave (the screen's KICK menu): n columns over ms, each the column's sample
  * furthest from 0 (signed, -height .. +height) */
 void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, uint32_t height);
-void kick_rumble_buf(int16_t *buf, uint32_t len);   /* boot: the rumble's line (the app's: in the pool) */
+void kick_rumble_buf(int16_t *buf, uint32_t len);   /* boot: the rumble's line, cleared by the caller */
+#define KICK_RUM_LEN 4096u
+extern int16_t kick_rum_line[KICK_RUM_LEN];   /* (23 Dec 2026: BRK_SPARE, not zeroed at the start) */
 void kick_hit(void);                     /* main loop (a MIDI note): a kick at the next render */
 /* LOAF BREAKER TEST: GLIDE, the kick's pitch sliding from the last hit's note to the next's over glide_ms (0: a jump);
  * the REVERSE BASS, the kick's sub at its note swelling up between two kicks (rawstyle): its level 0..1, where in the

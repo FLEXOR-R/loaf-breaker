@@ -5474,8 +5474,14 @@ static void cu_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
 }
 /* (LOAF BREAKER 0.9.43, the Studio on a real FM-1: its requests in a buffer on the stack, never the canvas, so a read
  * redraws nothing; the screen drawn again only after a change, ed_turned) */
-static uint8_t *ed_o, *ed_f, *ed_ps, ed_turned;
-static void ed_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n) { cu_reply_in(ed_f, cmd, code, d, n); }
+static uint8_t *ed_o, ed_turned;
+/* (23 Dec 2026, the stack: the packed reply and another group's patterns, 2.3 KB, in the canvas: nothing in it lasts from
+ * a frame to the next, MODEL's own draw_foot writes there too; its last blit waited for) */
+static void ed_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
+{
+    lcd_sync();
+    cu_reply_in((uint8_t *)(void *)cv_px, cmd, code, d, n);
+}
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 void app_redraw(void)                    /* (LOAF BREAKER 0.9.43: the mirror lost a part: every row sent again) */
 {
@@ -6113,7 +6119,8 @@ static uint32_t edx_bank(uint32_t g, uint8_t *o)   /* (16 patterns' pictures: th
     uint32_t k = 0u, i, d, b, j;
     g %= NGRP;
     if (g != set.pgrp % NGRP) {
-        ps = (pat_t *)(void *)ed_ps;
+        lcd_sync();                      /* (the canvas: ed_reply) */
+        ps = (pat_t *)(void *)cv_px;
         if (grp_parked(g))               /* (0.9.99: a parked group: from RAM) */
             memcpy(ps, grp_parked(g), sizeof pats.p);
         else if (!grp_has(g) || lbs_load(OBJ_PG0 + g, ps, sizeof pats.p) != (int)sizeof pats.p) {
@@ -6818,6 +6825,67 @@ static int kit_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
     cu_reply(0x20u | cmd, code, 0, 0u);
     return 1;
 }
+/* (23 Dec 2026, the stack: app_sysex's frame held all of these at once, 6.6 KB of the main loop's, under the Studio's deepest calls;
+ * each its own frame now, the Studio's request and answer 4 KB, the rest never beside them) */
+#if !LB_CUT_STUDIO
+static __attribute__((noinline)) int ed_status(const uint8_t *p, uint32_t n)   /* (the editor's STATUS: small, often; the
+                                          * canvas left alone) */
+{
+    uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
+    uint32_t m = unpack7(p + 4, n - 4u, q);
+    if (q[0] != 1u)
+        return 0;
+    ex_t = plat_ms();
+    cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
+    return 1;
+}
+static __attribute__((noinline)) void ed_studio(uint32_t cmd, const uint8_t *p, uint32_t n)   /* (LOAF BREAKER 0.9.43: the
+                                          * Studio, any time; its bytes on the stack: the request 600, the answer 1120) */
+{
+    uint32_t buf[430], len;
+    uint8_t *b = (uint8_t *)buf, *e = b;
+    ed_o = b + 600;
+    len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
+    ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
+                          (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
+                                                      (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
+    if (ed_turned && lu_all && !(cmd == 8u && !(e[0] & 3u) && e[1] == KP_PART_LOUD))
+        lu_all_stop();                   /* (18 Dec 2026: MATCH ALL: an edit stops it first, as a press on the FM-1, back
+                                          * on the player's kick; LEVEL's own knobs wait for its end) */
+    if (cmd <= 10u)
+        (void)ed_sysex(cmd, e, len);
+    else if (cmd == 13u)                 /* (the rest: pages, tracks, the patterns, RGB, transport) */
+        (void)edx_sysex(e, len);
+    else if (cmd == 11u)                 /* (its sequencer) */
+        ed_seq(0u);
+    else if (len >= 5u)
+        ed_seq(ed_step(e) ? 0u : 2u);
+}
+#endif
+static __attribute__((noinline)) void cu_order(uint32_t cmd)   /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n,
+                                          * the break playing, 1 the player's order (0 the FM-1's own), the order (n break
+                                          * numbers), every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
+{
+    uint8_t o[4u + BORD_N + 12u * BORD_N];
+    const uint8_t *bk;
+    uint32_t nb = n_breaks, i;
+    if (nb > BORD_N) {
+        cu_reply(cmd, 2u, 0, 0u);
+        return;
+    }
+    o[0] = 1u;
+    o[1] = (uint8_t)nb;
+    o[2] = (uint8_t)set.brk;
+    o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
+    (void)bord_list(o + 4);
+    for (i = 0; i < nb; i++) {
+        const bank_slot_t *sl = slot_of(i, &bk);
+        uint32_t k;
+        for (k = 0; k < 12u; k++)
+            o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
+    }
+    cu_reply(cmd, 0u, o, 4u + nb + 12u * nb);
+}
 int app_sysex(const uint8_t *p, uint32_t n)
 {
     uint8_t *u = (uint8_t *)(void *)cv_px, a[16];   /* (the canvas, its last blit done: lcd_sync) */
@@ -6835,68 +6903,18 @@ int app_sysex(const uint8_t *p, uint32_t n)
     if (z >= CU_NZ)
         return 0;
 #if !LB_CUT_STUDIO                       /* (CUSTOM without STUDIO: its commands 7-13 answered by nothing) */
-    if (!z && cmd == 13u && n >= 6u && n <= 20u) {   /* (the editor's STATUS: small, often; the canvas left alone) */
-        uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
-        uint32_t m = unpack7(p + 4, n - 4u, q);
-        if (q[0] == 1u) {
-            ex_t = plat_ms();
-            cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
-            return 1;
-        }
-    }
-    if (!z && cmd >= 7u && cmd <= 13u) { /* (LOAF BREAKER 0.9.43: the Studio, any time; its bytes on the stack: the
-                                          * request 600, the answer 1120, then its frame or another group's patterns) */
-        uint32_t buf[1000];
-        uint8_t *b = (uint8_t *)buf, *e = b;
-        ed_o = b + 600;
-        ed_f = ed_ps = b + 1720;
-        len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
-        ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
-                              (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
-                                                          (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
-        if (ed_turned && lu_all && !(cmd == 8u && !(e[0] & 3u) && e[1] == KP_PART_LOUD))
-            lu_all_stop();               /* (18 Dec 2026: MATCH ALL: an edit stops it first, as a press on the FM-1, back
-                                          * on the player's kick; LEVEL's own knobs wait for its end) */
-        if (cmd <= 10u)
-            return ed_sysex(cmd, e, len) || 1;
-        if (cmd == 13u)                  /* (the rest: pages, tracks, the patterns, RGB, transport) */
-            return edx_sysex(e, len) || 1;
-        if (cmd == 11u) {                /* (its sequencer) */
-            ed_seq(0u);
-            return 1;
-        }
-        if (len >= 5u) {
-            int ok = ed_step(e);
-            ed_seq(ok ? 0u : 2u);
-        }
+    if (!z && cmd == 13u && n >= 6u && n <= 20u && ed_status(p, n))
+        return 1;
+    if (!z && cmd >= 7u && cmd <= 13u) {
+        ed_studio(cmd, p, n);
         return 1;
     }
 #endif
     lcd_sync();
     ui.redraw |= RG_ALL;                 /* (the canvas taken: the screen drawn again) */
     len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, u);
-    if (cmd == 14u && !z) {              /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n, the break
-                                          * playing, 1 the player's order (0 the FM-1's own), the order (n break numbers),
-                                          * every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
-        uint8_t o[4u + BORD_N + 12u * BORD_N];
-        const uint8_t *bk;
-        uint32_t nb = n_breaks;
-        if (nb > BORD_N) {
-            cu_reply(p[3], 2u, 0, 0u);
-            return 1;
-        }
-        o[0] = 1u;
-        o[1] = (uint8_t)nb;
-        o[2] = (uint8_t)set.brk;
-        o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
-        (void)bord_list(o + 4);
-        for (i = 0; i < nb; i++) {
-            const bank_slot_t *sl = slot_of(i, &bk);
-            uint32_t k;
-            for (k = 0; k < 12u; k++)
-                o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
-        }
-        cu_reply(p[3], 0u, o, 4u + nb + 12u * nb);
+    if (cmd == 14u && !z) {
+        cu_order(p[3]);
         return 1;
     }
     if (cmd == 1u || cmd == 5u) {        /* INFO, READ: any time */

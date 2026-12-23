@@ -4554,14 +4554,14 @@ static const brk_break_t *break_load(uint32_t i)
     return b;
 }
 
-static int16_t rum_line[4096] PLAT_POOL;   /* LOAF BREAKER: the kick's RUMBLE, its line (93 ms) */
 void app_init(void)
 {
     int fresh = 0;                       /* (0.9.33: no settings saved: a new FM-1) */
     st_alien = 0u;                       /* (3 Dec 2026: the simulator's reboot runs this again, statics kept) */
     set2.ltok[0] = set2.ltok[1] = 0u;
     keq_flat = 0u;                       /* (0.9.57: the KICK EQ on at every start, FLEXOR) */
-    kick_rumble_buf(rum_line, 4096u);
+    memset(kick_rum_line, 0, sizeof kick_rum_line);   /* (23 Dec 2026: in the SRAM's top, not zeroed by the boot) */
+    kick_rumble_buf(kick_rum_line, KICK_RUM_LEN);
     brk_init();
     brk_fx_init();
     brk_fx_delay_buffer(dub_line, CH_DUB_LEN);

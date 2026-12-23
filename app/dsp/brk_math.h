@@ -26,6 +26,16 @@
 #else
 #define BRK_POOL
 #endif
+/* (23 Dec 2026, for the RAM) a big line in the SRAM's top (fm1-base's NOINIT, 0x01C7C000 .. 0x01C7FD50: 15,696 B, of which its
+ * records kept through a reset take the first 496; upstream's PLAT_SPARE is the same place): ordinary SRAM outside the build's
+ * budget, but NOT zeroed at the start: whoever has one clears it in its init, before the audio runs. After the records, never
+ * before (their places must not move from a build to the next: the boot guard is one): only from a dsp/ unit, linked after the
+ * platform's. The linker refuses what doesn't fit; elsewhere nothing */
+#if defined(__PI32V2__)
+#define BRK_SPARE __attribute__((section(".noinit.lb")))
+#else
+#define BRK_SPARE
+#endif
 /* (2 Dec 2026) the kick's and the drums' pictures' work (kick.c kick_pic_*, perc.c perc_pic_*): never at once (one page
  * shows, and the two share the picture's buffers already), so one place for both (kick.c's) */
 #if LB_KM2                                /* (22 Dec 2026, MOTEUR 2: its voice longer) */

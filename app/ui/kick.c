@@ -1425,7 +1425,8 @@ static uint32_t lu_hash(kick_hc_t *hc, uint32_t *rl)   /* (the kick as the engin
             (uint32_t)(uint8_t)p->keq_q[0] * 7u + (uint32_t)(uint8_t)p->keq_q[1] * 11u + keq_flat * 13u) * 5u ^
             n * 17u) | 1u;
 }
-static int lu_now(void)                  /* (the reading whole and this kick's) */
+static __attribute__((noinline)) int lu_now(void)   /* (the reading whole and this kick's; 23 Dec 2026: out of line, its
+                                          * 960 B of kick_hc_t no longer in kick_knob_turn's frame, the stack's deepest) */
 {
     kick_hc_t hc;
     uint32_t rl;
