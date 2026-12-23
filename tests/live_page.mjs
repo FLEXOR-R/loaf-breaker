@@ -53,8 +53,9 @@ await page.addInitScript(() => {                   // Web MIDI: one FM-1, its by
 });
 await cmd("run 4200");                             // (the FM-1 switched on)
 let running = true;
-const loop = (async () => {                        // the cable: the page's bytes in, the FM-1's out, 30 ms at a time
-  while (running) {
+const loop = (async () => {                        // the cable: the page's bytes in, the FM-1's out, 30 ms at a time, never
+  for (let t0 = Date.now(), ran = 0; running; ran += 30) {   // ahead of the clock (the page's keep-alive comes every 2 s: a
+    while (ran > Date.now() - t0) await new Promise((r) => setTimeout(r, 5));   // simulator three times faster lets it go)
     const send = toHost; toHost = [];
     const lines = await (chain = chain.then(() => {   // (no answer to an "sx": its effect comes with the run)
       for (const h of send) host.stdin.write("sx " + h + "\n");
