@@ -3,9 +3,10 @@
 # on his CUSTOM breaks page (store custom/breaks, `mem`). The site's breaks/#custom (the atelier links it) reads this
 # file from dev and makes them the list once the FM-1 is read: Send puts them on it. breaks.txt's paths, one a line.
 # 16 Dec 2026 (store custom/breaks, BLACK): seven.
+# 23 Dec 2026: SATAN 200 built in now, BADMAN 200 (built in until then, his seventh here) back.
 flexor/the_silence_something_hardcore_extended_break_7.wav
 flexor/the_outside_agency_here_be_dragons.wav
 flexor/poley_tight_facecracker.wav
 flexor/the_satan_strangers.wav
-flexor/the_satan_gangzta_cash.wav
+flexor/deathmachine_bad_man_crew.wav
 flexor/the_outside_agency_pass_the_buck.wav

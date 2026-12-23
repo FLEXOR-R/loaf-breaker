@@ -4,10 +4,10 @@
 # breaks differ. The commit on perso/custom-orange: python3 tools/custom_commit.py ORANGE SPLASH SFX VINYL
 # 17 Dec 2026 (store custom/orange, the one-page artifact): eight.
 # 19 Dec 2026, FLEXOR: "enleve faecr": FACECR 170 out for room: seven.
+# 23 Dec 2026 (store custom/orange): BUCKSHT 200 out: six.
 flexor/tripped_krtm_fcking_zutsu.wav
 flexor/dngn_drgns_focuz_dngn_drgns_remix.wav
 flexor/detest_tripped_hardcore_to_the_penis_vocal.wav
 flexor/dj_hidden_the_nightmare_connector_vip.wav
 flexor/the_outside_agency_enlightened_species_break_2.wav
 flexor/dolphin_the_polychronicon_vip_break_2.wav
-flexor/dolphin_buckshot.wav
