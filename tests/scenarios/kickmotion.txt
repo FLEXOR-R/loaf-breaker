@@ -68,3 +68,79 @@ expect mofn0 0
 reboot
 wait 4200
 expect mofn0 0
+# (23 Dec 2026) a motion saved before MOTEUR 2 on one of its two repaired knobs, CLEAN SUB and D+ TAIL: what it writes is
+# no hand's turn, so the kick keeps the sound it was saved with (k2fix: no mark; the motion marked it, and the kick
+# changed at the first PLAY after the update). The mark taken off here is the older save; a hand's turn: the repair.
+tap ARP
+wait 150
+turn SELECT 3 10
+wait 150
+expect opage 3
+turn K1 -60 10
+wait 450
+turn K1 -60 10
+wait 450
+turn K1 13 10
+wait 200
+expect selk1_fn 13
+turn SELECT 2 10
+wait 150
+expect opage 5
+turn K1 -10 10
+turn K1 1 10
+turn K2 1 10
+wait 150
+expect morec 1
+tap PLAY
+wait 300
+press SEL
+turn K1 6 40
+wait 300
+turn K1 9 40
+release SEL
+wait 300
+expect mofn0 14   # (1 + CLEAN SUB)
+expect csub >20
+expect k2fix 2    # (by hand)
+turn K2 -1 10
+wait 100
+kset src.fix 0
+kset csub 0
+wait 7000
+expect csub >20   # (the motion has written it again)
+expect k2fix 0    # (and marked nothing)
+press SEL
+turn K1 -1 10
+release SEL
+wait 50
+expect k2fix 2
+tap PLAY
+wait 300
+kset src.fix 0
+turn SELECT -2 10
+wait 150
+expect opage 3
+turn K1 -6 10
+wait 200
+expect selk1_fn 8
+turn SELECT 2 10
+wait 150
+turn K2 1 10
+wait 100
+tap PLAY
+wait 300
+press SEL
+turn K1 -4 40
+wait 300
+turn K1 -7 40
+release SEL
+wait 300
+expect mofn0 9    # (1 + D+ TAIL)
+expect k2fix 1
+turn K2 -1 10
+wait 100
+kset src.fix 0
+wait 7000
+expect k2fix 0
+tap PLAY
+wait 300
