@@ -68,10 +68,20 @@ esac
 "$PY" base/tools/build.py app "$@"
 # (23 Dec 2026) tools/outline_pass.py keeps the instruction sequences that come back once: each is put back in its place and
 # the image compared, instruction by instruction, with the same code sharing nothing. No package with a difference.
+# (24 Dec 2026) tools/stack_calls.py: the stacks' static worst with every call counted: the build's own check misses those the
+# disassembler doesn't name (about a hundred, the deepest path among them). No package over a stack or short of its margin.
+# (23 Dec 2026) Its update loader, loader/ota.bin, over 20,000 B: every FM-1 out there would refuse the package (felucca-bsp
+# chip/ota.c ota_stage, its error 7: 5 sectors staged, less 512 B) and nothing before it would say so. No package then.
 case "$1" in
     --host|--web) ;;
-    *) "$PY" tools/outline_check.py app/build || { rm -f app/build/*.fwsc; exit 1; }
-       # (24 Dec 2026) the stacks' static worst with every call counted: the build's own check misses those the disassembler
-       # doesn't name (about a hundred, the deepest path among them). No package over a stack or short of its margin.
-       "$PY" tools/stack_calls.py app/build || { rm -f app/build/*.fwsc; exit 1; } ;;
+    *)
+        "$PY" tools/outline_check.py app/build || { rm -f app/build/*.fwsc; exit 1; }
+        "$PY" tools/stack_calls.py app/build || { rm -f app/build/*.fwsc; exit 1; }
+        N=$(wc -c < app/build/loader/ota.bin)
+        if [ "$N" -gt 20000 ]; then
+            rm -f app/build/*.fwsc
+            echo "build.sh: the update loader is $N B (app/loader/, 20,000 at most): the FM-1 would refuse this update; no package"
+            exit 1
+        fi
+        echo "  ok    update loader $N B of 20000" ;;
 esac
