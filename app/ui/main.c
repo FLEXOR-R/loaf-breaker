@@ -4846,6 +4846,16 @@ void app_frame(void)
                 text_cat(v, " FR ");
                 int_text((int32_t)m_frames, n);
                 text_cat(v, n);
+                if ((now / 1000u) & 1u) {    /* (a TEST with fm1.toml crash_history = true: every other second the bytes
+                                              * never used since this start of the main loop's stack, the interrupts' and the
+                                              * second core's; -1 not known) */
+                    v[0] = 'S'; v[1] = 'T'; v[2] = 'K'; v[3] = 0;
+                    for (int k = PLAT_STK_MAIN; k <= PLAT_STK_C1; k++) {
+                        text_cat(v, " ");
+                        int_text(plat_stack_left(k), n);
+                        text_cat(v, n);
+                    }
+                }
                 app_say(a, v);
             }
             m_t = now;

@@ -43,6 +43,7 @@ ir_pass = "../tools/outline_pass.py"   # LOAF BREAKER (23 Dec 2026): tools/size_
                                        # arrays kept out of their callers), then each cold function the smallest of several codes and
                                        # the instruction sequences that come back kept once (-23 KB; OUTLINE=0 off, 1 the usual code
                                        # shared alone); proven by tools/outline_check.py at every build (build.sh)
+crash_history = true           # (evo/a-test alone: the stacks marked at each start: METER shows what they never used)
 boot_pack = true               # the start-up's RAM images stored LZMA-packed: smaller
 # the site (tools/make_site.py)
 title = "LOAF BREAKER"         # the name people see (firmware.json; the site: tools/site_style.py)
