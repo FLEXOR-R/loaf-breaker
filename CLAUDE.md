@@ -338,6 +338,15 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
     them. `labo/readme`, `labo/outils` there: how to rebuild the page, and the checks' tools. Postponed: LEVEL HOLD (LAST does most
     of it), the built-in kicks remade with the modes ("on verra plus tard"), the Studio's MAKE part.
+  - Meant for the public firmware too (23 Dec 2026, FLEXOR: "c'est des trucs qui vont forcément finir dans le public ...
+    quand on aura affiné et décidé, ça ira sur les customs et sur le public de la même façon"): the CUSTOMs and the public
+    go forward alike; not published before his word. Measured on 0b350cd with LB_KM2 1 in the public build (HQ 2X left out):
+    image 602,756 B with five breaks, 21.2 KB over the slot; it fits with one break of 175 out (AMEN14: 571,840 B, ~9.7 KB
+    left) if the RAM follows: the drums still run from RAM, MK_SLOTS 4 (6), CH_DUB_LEN 20256 (24224: the DUB's 3/8 down to
+    about 147 BPM, 123 before): SRAM free 3,236 B. (The drums from flash instead: the DUB whole, 3,108 B free, but their CPU to
+    check on the FM-1.) Engine tests pass; 7 public scenarios to redo for it (arpassign skpre xsbkey: the knob lists longer;
+    reorg: SCREECH stops at 60; kickglue: WRECK's DESK; levelslice levelall: to look into). Left to do then: BEGINNER, the
+    manual, WHAT'S NEW, the Studio, NEXT.md, the VST's core. FLEXOR to say which break goes, or what else.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
