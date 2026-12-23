@@ -133,6 +133,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   (both store docs read, custom_commit.py BLACK / ORANGE SPLASH SFX VINYL STUDIO, force-pushed), without waiting to be asked;
   the reply gives the two CUSTOM links (he tests on them) and the TEST's. A dev push of notes or site files alone: no
   CUSTOM rebuild.
+  ORANGE on hold (23 Dec 2026, FLEXOR: "j'utilise plus trop la custom orange ... je mets la custom black sur les deux ...
+  parce que pour l'instant, trop de complexité ... on se focus sur la custom black"): both his FM-1s run the BLACK. A
+  TEST rebuilds the BLACK (and the GK) alone, and the reply gives the BLACK's link and the TEST's; perso/custom-orange,
+  its lists, its atelier card and its store doc stay as they are until he takes it up again.
   The Studio back in the CUSTOMs (19 Dec 2026, FLEXOR: "remets dans les customs le lien avec le studio et enlève dans le
   studio quand il repère qu'il est connecté à une custom tout ce qui est déjà enlevé dans la custom"): app/lb_custom.h
   `LB_CUSTOM_STUDIO` (1 on perso/custom-*, `LB_CUT_STUDIO` its cut), main.c's SysEx 7-13 back; what the CUSTOM leaves
