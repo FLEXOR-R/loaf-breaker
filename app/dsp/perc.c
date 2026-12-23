@@ -848,7 +848,7 @@ BRK_INL float room_tick(float in)
 BRK_COLD void perc_init(void)
 {
     uint32_t k;
-    int16_t *q = &rm_c[0][0];            /* (BRK_SPARE: whatever the last run or the power-on left) */
+    int16_t *q = &rm_c[0][0];            /* (the simulator's reboot: whatever the last run left) */
     for (k = 0; k < RM_C * 751u; k++)
         q[k] = 0;
     for (k = 0; k < PERC_VOICES; k++) {

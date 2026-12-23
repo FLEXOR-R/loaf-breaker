@@ -4719,7 +4719,7 @@ void app_init(void)
     st_alien = 0u;                       /* (3 Dec 2026: the simulator's reboot runs this again, statics kept) */
     set2.ltok[0] = set2.ltok[1] = 0u;
     keq_flat = 0u;                       /* (0.9.57: the KICK EQ on at every start, FLEXOR) */
-    memset(kick_rum_line, 0, sizeof kick_rum_line);   /* (23 Dec 2026: in the SRAM's top, not zeroed by the boot) */
+    memset(kick_rum_line, 0, sizeof kick_rum_line);   /* (23 Dec 2026: in the SRAM's top; the simulator's reboot zeroes nothing) */
     kick_rumble_buf(kick_rum_line, KICK_RUM_LEN);
     brk_init();
     brk_fx_init();

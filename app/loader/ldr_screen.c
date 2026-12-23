@@ -11,6 +11,7 @@
  * the lines to "USB LOST" / "RECONNECT THE CABLE" (its next frame turns them back); the end, "DONE" / "RESTARTING".
  * Part of loader.c's single unit. */
 #include "../boards/fm1/fm1_lcd_hw.h"
+#include "../boards/fm1/fm1_lcd_init.h"
 #include "ldr_loaf.h"
 
 #define SCR_BG 0x0000u                              /* black */
@@ -26,7 +27,7 @@
 #define SCR_SWEEP_POLLS 200u                        /* the waiting bar a step every 100 ms of polls */
 
 static uint16_t scr_strip[240u * SCR_ROWS];         /* one line of text, byte-swapped (the panel takes MSB first) */
-static uint8_t scr_small[8];
+static uint8_t scr_small[14];                      /* 14: a gamma curve (fm1_lcd_init.h) */
 static uint32_t scr_marks;                          /* the mark's bars lit */
 static uint8_t scr_on, scr_armed;                   /* armed: an install has started */
 static uint8_t scr_state;                           /* 0 updating, 1 USB lost, 2 done */
@@ -134,49 +135,74 @@ static void scr_mark(uint32_t k, int lit)          /* bar k of the mark, written
     scr_fill(8u + k * 14u, y, 12u, h, lit ? (chop ? SCR_AMB : SCR_FG) : SCR_DIM);
 }
 
-/* LOAF BREAKER, centred at the top: ldr_loaf.h's runs (a byte a run: bits 0-3 the grey, 4-7 the length less one),
- * decoded into scr_strip as many rows at a time as it holds, each batch sent as one window */
+/* LOAF BREAKER, centred at the top: ldr_loaf.h's picture, each pixel range coded from its neighbours (tools/make_egg.py
+ * --ac, as the app's splash: ui/common.c ac_grey, screen.c grey_draw; 6,907 B as runs before, too much for the update
+ * area on fm1-base's newer loader: chip/ota.c refuses an update loader over 20,000 B), decoded into scr_strip as many
+ * rows at a time as it holds, each batch sent as one window */
+static uint16_t scr_pr[80u * 16u];                  /* the decoder's probabilities (12 bits, adapting by 1/16) */
+static uint8_t scr_up[LDR_LOAF_W];                  /* the greys of the row above (0 above the first) */
+
 static void scr_loaf(void)
 {
-    uint32_t per = 240u * SCR_ROWS / LDR_LOAF_W, i = 0, x = 0, y = 0, n = 0;
-    uint32_t x0 = (240u - LDR_LOAF_W) / 2u;
-    while (y < LDR_LOAF_H) {
-        uint32_t rows = LDR_LOAF_H - y < per ? LDR_LOAF_H - y : per, row = 0;
-        n = 0;
-        while (row < rows && i < sizeof LDR_LOAF_RLE) {
-            uint32_t b = LDR_LOAF_RLE[i++], k = (b >> 4) + 1u;
-            uint16_t c = scr_swap(LDR_LOAF_PAL[b & 15u]);
-            while (k--) {
-                scr_strip[n++] = c;
-                if (++x == LDR_LOAF_W) {
-                    x = 0;
-                    row++;
+    uint32_t per = 240u * SCR_ROWS / LDR_LOAF_W, x0 = (240u - LDR_LOAF_W) / 2u, i, x, y, n = 0, top = 0;
+    const uint8_t *s = LDR_LOAF_AC + 5, *e = LDR_LOAF_AC + sizeof LDR_LOAF_AC;
+    uint32_t rng = 0xFFFFFFFFu, code = (uint32_t)LDR_LOAF_AC[1] << 24 | (uint32_t)LDR_LOAF_AC[2] << 16 |
+                                       (uint32_t)LDR_LOAF_AC[3] << 8 | LDR_LOAF_AC[4];
+    for (i = 0; i < 80u * 16u; i++)
+        scr_pr[i] = 2048u;
+    for (y = 0; y < LDR_LOAF_H; y++) {
+        uint32_t left = 0;
+        for (x = 0; x < LDR_LOAF_W; x++) {
+            int32_t d = (int32_t)scr_up[x] - (int32_t)left;
+            uint16_t *p = scr_pr + (left * 5u + (uint32_t)((d < -2 ? -2 : d > 2 ? 2 : d) + 2)) * 16u;
+            uint32_t node = 1u;
+            while (node < 16u) {                    /* the grey's 4 bits, the high one first */
+                uint32_t bound = (rng >> 12) * p[node];
+                if (code < bound) {
+                    rng = bound;
+                    p[node] = (uint16_t)(p[node] + ((4096u - p[node]) >> 4));
+                    node = node * 2u;
+                } else {
+                    code -= bound;
+                    rng -= bound;
+                    p[node] = (uint16_t)(p[node] - (p[node] >> 4));
+                    node = node * 2u + 1u;
+                }
+                while (rng < 1u << 24) {
+                    rng <<= 8;
+                    code = code << 8 | (s < e ? *s++ : 0u);
                 }
             }
+            left = node - 16u;
+            scr_up[x] = (uint8_t)left;
+            scr_strip[n++] = scr_swap(LDR_LOAF_PAL[left]);
         }
-        scr_window(x0, SCR_LOAF_Y + y, x0 + LDR_LOAF_W - 1u, SCR_LOAF_Y + y + rows - 1u);
-        scr_data(scr_strip, n * 2u);
-        y += rows;
+        if (y + 1u - top == per || y + 1u == LDR_LOAF_H) {
+            scr_window(x0, SCR_LOAF_Y + top, x0 + LDR_LOAF_W - 1u, SCR_LOAF_Y + y);
+            scr_data(scr_strip, n * 2u);
+            top = y + 1u;
+            n = 0;
+        }
     }
 }
 
 static void ldr_screen_init(void)
 {
-    uint32_t k;
+    uint32_t i, k;
     fm1_lcd_hw_init();                              /* pins, backlight on, SPI1 */
     fm1_delay_ms(20);
-    scr_cmd(0x01);                                  /* SWRESET */
-    fm1_delay_ms(150);
-    scr_cmd(0x11);                                  /* SLPOUT */
-    fm1_delay_ms(120);
-    scr_cmd(0x3A);                                  /* COLMOD: RGB565 */
-    scr_small[0] = 0x55;
-    scr_data(scr_small, 1);
-    scr_cmd(0x36);                                  /* MADCTL: top-left origin, RGB order */
-    scr_small[0] = 0x00;
-    scr_data(scr_small, 1);
-    scr_cmd(0x21);                                  /* INVON: IPS panel */
-    scr_cmd(0x13);                                  /* NORON */
+    for (i = 0; i < sizeof FM1_LCD_INIT; i += 2u + FM1_LCD_INIT[i + 1u]) {   /* the panel's setup (fm1_lcd_init.h) */
+        const uint8_t *c = &FM1_LCD_INIT[i];
+        if (c[0] == FM1_LCD_INIT_WAIT) {
+            fm1_delay_ms(c[2]);
+            continue;
+        }
+        scr_cmd(c[0]);
+        for (k = 0; k < c[1]; k++)                  /* to RAM first: the SPI DMA reads RAM only */
+            scr_small[k] = c[2u + k];
+        if (c[1])
+            scr_data(scr_small, c[1]);
+    }
     scr_fill(0, 0, 240, 240, SCR_BG);
     scr_loaf();
     scr_text(SCR_LINE1, "UPDATING", 3, SCR_FG);

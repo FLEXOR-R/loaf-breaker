@@ -26,13 +26,12 @@
 #else
 #define BRK_POOL
 #endif
-/* (23 Dec 2026, for the RAM) a big line in the SRAM's top (fm1-base's NOINIT, 0x01C7C000 .. 0x01C7FD50: 15,696 B, of which its
- * records kept through a reset take the first 496; upstream's PLAT_SPARE is the same place): ordinary SRAM outside the build's
- * budget, but NOT zeroed at the start: whoever has one clears it in its init, before the audio runs. After the records, never
- * before (their places must not move from a build to the next: the boot guard is one): only from a dsp/ unit, linked after the
- * platform's. The linker refuses what doesn't fit; elsewhere nothing */
+/* (23 Dec 2026, for the RAM) a big line in the SRAM's top, fm1-base's PLAT_SPARE (its plat.h; no platform header in dsp/): the room
+ * left in NOINIT (0x01C7C000 .. 0x01C7FD50, 15,696 B) past the records kept through a reset, ordinary SRAM outside the build's
+ * budget, zeroed at the start as .bss. The linker puts it after the records (their places must not move from a build to the
+ * next) and refuses what doesn't fit. Its two users clear it in their init all the same (the simulator's reboot) */
 #if defined(__PI32V2__)
-#define BRK_SPARE __attribute__((section(".noinit.lb")))
+#define BRK_SPARE __attribute__((section(".spare")))
 #else
 #define BRK_SPARE
 #endif

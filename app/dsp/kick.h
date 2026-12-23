@@ -348,7 +348,7 @@ void kick_set_synth(const int8_t *s);    /* main loop, KS_N of them */
 void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, uint32_t height);
 void kick_rumble_buf(int16_t *buf, uint32_t len);   /* boot: the rumble's line, cleared by the caller */
 #define KICK_RUM_LEN 4096u
-extern int16_t kick_rum_line[KICK_RUM_LEN];   /* (23 Dec 2026: BRK_SPARE, not zeroed at the start) */
+extern int16_t kick_rum_line[KICK_RUM_LEN];   /* (23 Dec 2026: BRK_SPARE, the SRAM's top) */
 void kick_hit(void);                     /* main loop (a MIDI note): a kick at the next render */
 #if LB_AG
 uint32_t kick_hits(void);                /* (23 Dec 2026) how many of those were asked so far */

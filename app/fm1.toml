@@ -15,7 +15,7 @@ ram_layout = "packed"          # LOAF BREAKER (30 Nov 2026, FLEXOR: the kick's v
 main_stack = 10240             # (24 Dec 2026) the main loop's stack (24,320 by default): its static worst 6.1 KB, VINYL BREAK's picture (ui/pads.c
                                # vn_band > face_decode). tools/stack_calls.py counts it (build.sh): the build's own count, printed first, says 4.7,
                                # blind to the hundred calls the disassembler doesn't name (6,656 was set on it: 540 bytes were left)
-irq_stack = 6400               # the interrupts' (7,936 by default): 5.0 KB (both counts agree)
+irq_stack = 7168               # the interrupts' (7,936 by default): 5.6 KB (fm1-base of 23 Dec 2026; 6,400 for 5.0 KB before it; both counts agree)
 stack_check = true             # (keeps the compiled units' IR, that tools/stack_calls.py reads too) over a stack, or under 25 % (1 KB at least)
                                # of margin: tools/stack_calls.py fails the build
 stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "track_turn=2", "track_value=2", "selk_value=2"]   # the functions that call

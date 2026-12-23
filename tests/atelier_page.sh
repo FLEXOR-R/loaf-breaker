@@ -60,7 +60,7 @@ const [S, PKG, O] = process.argv.slice(2).map((p) => path.resolve(p));
     if (dis === go) throw new Error(`${path.basename(f)}: Install ${go ? "disabled" : "enabled"}`);
     console.log(`atelier_page: ${path.basename(f)}: ${await p.$eval("#atstate", (e) => e.textContent)}`);
   };
-  await pick(path.resolve("base/web/m-bootloader/fm1-uboot-1.2.fwsc"), "pas un LOAF BREAKER", false);
+  await pick(path.resolve("base/web/m-bootloader/fm1-uboot-2.4.fwsc"), "pas un LOAF BREAKER", false);
   await pick(PKG, "Prêt", true);
   await pick(O + "/build.zip", "9.9.9-perso", true);
   /* the app page's secret: five taps on its title show the tile */
