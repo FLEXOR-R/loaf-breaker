@@ -701,7 +701,7 @@ BRK_COLD int kick_hit_load(const brk_break_t *b, int again)
     uint32_t m = ((const kick_src_t *)&p_src)->hit, k;
     const int16_t *p = 0;
     float s, t = 0.0f;
-    if (!m || m >= KHM_N || !b || kv.hu > 0.0f || (m == hit_of && !again))
+    if (!m || m >= KHM_N || (m >= KHM_BKICK && !b) || kv.hu > 0.0f || (m == hit_of && !again))
         return 0;
     hit_of = 0u;                         /* (a kick begun while they are made: its CLICK, never half of each) */
     for (k = 0; m >= KHM_BKICK && k < b->nslices; k++)
@@ -850,7 +850,7 @@ BRK_COLD static void tn_make(kc_t *c, uint32_t m)
 BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn)
 {
     kick_src_t x = *(const kick_src_t *)&p_src;
-    float a = (float)(x.col > 100u ? 100u : x.col) * 0.01f, f0 = c->f[KL_SUB] * (float)BRK_SR;
+    float a = (float)(x.col > 100u ? 100u : x.col) * 0.01f;
     c->sm = x.sub < KSM_N ? x.sub : 0u;
     c->s1 = c->s2 = c->s3 = c->s4 = 0.0f;
     c->fat = 0u;                         /* MOTEUR 2: subfat */
@@ -1337,7 +1337,11 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
                                           * into the drive sample by sample) */
         if (x.xo)
             xo_last = x.xo;
+#if LB_KM2
+        else if (lv.on && (kv.xw > 0.002f || kv2.xw > 0.002f))   /* (the render's alone: the pictures, LEVEL: the next kick) */
+#else
         else if (kv.xw > 0.002f || kv2.xw > 0.002f)
+#endif
             x.xo = xo_last;
         c->xo = x.xo && x.xo <= KICK_XO_N;
         if (c->xo) {
@@ -1436,9 +1440,9 @@ BRK_COLD static void kv_hit(kv_t *v)
     /* MOTEUR 2: punch (from its first sample; a hit less than 130 ms after the last, a roll: its times shortened alike, so
      * that the note is left its place) */
     v->pz = 0.0f;
-    v->ri = v->last != 0.0f && t0 < 5733u ? 5733.0f / (float)(t0 > 1433u ? t0 : 1433u) : 1.0f;
+    v->ri = v == &kv2 ? kv.ri : v->hr < 1.0f && t0 < 5733u ? 5733.0f / (float)(t0 > 1433u ? t0 : 1433u) : 1.0f;
     tn_clear(v);                         /* MOTEUR 2: subtorn (GRAVEL's own noise too) */
-    v->sw = 1.0f;                        /* MOTEUR 2: dirt */
+    v->sw = v == &kv2 ? kv.sw : 1.0f;    /* MOTEUR 2: dirt */
     v->sf = 2.0f;                        /* (whole for its first 6 dB of fall) */
     v->slp = v->sof = 0.0f;
     if (scr_new((const kick_t *)&p_k) || p_wr.type >= KICK_WR_GAB2 ||
@@ -2100,7 +2104,9 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
             n *= c->t6;
             y = y < p ? y : p;
             y = y > n ? y : n;
-            out += v->tg * (y - out);
+            y -= out;                    /* (the offset this adds off again) */
+            v->tt += (y - v->tt) * 0.0003f;
+            out += v->tg * (y - v->tt);
         } else {
             float ph = v->ph[KL_SUB], g;
             if (ph < v->tl2 - 0.5f) {    /* (a wave of the SUB begins: shut, or the one in n open) */
@@ -2327,7 +2333,7 @@ __attribute__((noinline)) void kick_last_on(float *x, uint32_t n, float *st, flo
     d *= 0.21f - 0.00075f * d;           /* (dB: 13.5 at 100, as heard about even) */
     s = brk_exp2f_c(d * 0.1661f) - 1.0f;
     k = (d < 3.0f ? d * (1.0f / 3.0f) : 1.0f);
-    vol = vol < 0.1f ? 0.1f : vol;
+    vol = vol < 0.01f ? 0.01f : vol;
     o = brk_exp2f_c((0.4f - 0.12f * d) * 0.1661f * k);
     c = 0.0015f * k;
     k *= 4.0f / 27.0f / (vol * vol);
@@ -2444,10 +2450,10 @@ BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices:
 #endif
 #if LB_KM2
 /* MOTEUR 2: dirt. The render's hit: a kick sooner than ~200 ms after the last tears less (a roll of whole HITs is all highs) */
-static uint32_t kr_age;                  /* (what kv.t doesn't count: the silence after a kick) */
+static uint32_t kr_age;                  /* (what kv.t doesn't count: the silence after a kick, a record stopped) */
 BRK_COLD static void kr_hit(void)
 {
-    uint32_t t = kv.t + kr_age;
+    uint32_t t = kv.t += kr_age;         /* (kv_hit's too: hit, punch) */
     kr_age = 0u;
     kv_hit(&kv);
     if (t && t < 9000u)
@@ -2561,8 +2567,10 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
     const uint8_t ck = ck_live;          /* (CRACK: this block's side, laid in out: this block's alone) */
     lv.now += n;
     ck_live = 0u;
-    if (p_hits != hits_seen)
+    if (p_hits != hits_seen) {
         live_hit(t0, 1u);
+        la_st[1] = 0.0f;                 /* (dirt: LAST's push in after this hit too) */
+    }
 #endif
     st_on = p_aon && lab.src;
     if (p_hits != hits_seen) {           /* a MIDI note: now */
@@ -2584,6 +2592,12 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         for (i = 0; i < n; i++)          /* gone quiet, nothing coming: no work */
             out[i] = 0.0f;
 #if LB_KM2
+        if (p_src.fix && ks_last != 0.0f) {   /* (MOTEUR 2: dirt: the offset HARMONICS' even ones leave under a drive,
+                                          * down over this block: cut, it clicked) */
+            float s = 1.0f, d = 1.0f / (float)n;
+            for (i = 0; i < n; i++, s -= d)
+                out[i] = ks_last * s * s;
+        }
         kr_age += n;                     /* (MOTEUR 2: dirt) */
 #endif
         kv.last = ks_last = 0.0f;
@@ -2638,6 +2652,10 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
         ks_ph = 0.0f;
     }
     ks_on = ks_sp != 0;
+#if LB_KM2
+    if (ks_sp && ks_sp[n - 1u] < 0.5f)
+        kr_age += n;                     /* (MOTEUR 2: dirt: the first kick after a VINYL BREAK is no roll's) */
+#endif
     {
     float gk = p_glide > 0.5f ? 1.0f / (p_glide * 0.001f * (float)BRK_SR) : 1.0f;   /* (TEST) GLIDE's step a sample */
     if (!ks_sp && !st_on && gk >= 1.0f && p_solo != 1u) {   /* (10 Dec 2026) the kick alone, as ever: from hit to hit in

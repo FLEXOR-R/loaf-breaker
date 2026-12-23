@@ -1686,6 +1686,9 @@ static void ps_turn(int i, int32_t d)
         if ((v > 0 && n < 0) || (v < 0 && n > 0))
             n = 0;
         x->hm[i] = (int8_t)clamp(n, -100, 100);
+#if LB_KM2                                /* (22 Dec 2026: repaired, the click at the kick's end: once turned on a kick) */
+        k2_at(set.kslot)->fix |= KICK_FIX_HARM;
+#endif
     }
     else if (i == 0) {
         uint32_t was = x->de[0];

@@ -768,7 +768,7 @@ static void hit_poll(void)               /* (HIT's samples again: another mode, 
     const brk_break_t *b = gl.stage || post_st == 1u ? 0 : post_b ? post_b : brk_get_break();
     if (kick_hit_load(b, hit_new)) {
         hit_new = 0u;
-        kv_sig = 0u;                     /* (the kick's picture again) */
+        kv_sig = kv_job = 0u;            /* (the kick's picture again, one half made with the former ones too) */
         ui.redraw |= RG_BLOCKS;
     }
 }

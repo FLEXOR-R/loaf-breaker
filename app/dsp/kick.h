@@ -162,8 +162,9 @@ float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v);
 int kick_hit_load(const brk_break_t *b, int again);
 /* MOTEUR 2: dirt. fix's bits: D+ TAIL under 0 (the highs of DISTO and SCREAM leave the tail, as FADE), CLEAN SUB (it adds
  * lows, never takes them), SUB SPLIT's SUB LEVEL (-50 none, 0 as it was, +50 +12 dB), SCREAM over 12 with HIT, FADE and
- * TAME at 0 (its spread-out travel all the same) */
-enum { KICK_FIX_TAIL = 1, KICK_FIX_CSUB = 2, KICK_FIX_SUBLVL = 4, KICK_FIX_SCREAM = 8 };
+ * TAME at 0 (its spread-out travel all the same), HARMONICS (any bit: the offset they leave falls at the kick's end, no
+ * step) */
+enum { KICK_FIX_TAIL = 1, KICK_FIX_CSUB = 2, KICK_FIX_SUBLVL = 4, KICK_FIX_SCREAM = 8, KICK_FIX_HARM = 16 };
 void kick_last(float *x, uint32_t n, float eq, const uint16_t *at, uint32_t nat);
 void kick_last_on(float *x, uint32_t n, float *st, float vol, const uint16_t *at, uint32_t nat);
 #endif
