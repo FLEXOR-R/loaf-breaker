@@ -55,3 +55,16 @@ tap PLAY
 wait 4000
 expect k2roll 12
 tap PLAY
+# an older firmware has SAVEd since: the lanes stay empty (its SAVE keeps their values, not whose they were: the next SAVE
+# here made them DARK RAW's)
+wait 300
+old_save
+reboot
+wait 4200
+expect mofn0 0
+tap SAVE
+wait 800
+expect mofn0 0
+reboot
+wait 4200
+expect mofn0 0

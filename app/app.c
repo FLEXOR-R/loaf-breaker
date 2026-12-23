@@ -2564,12 +2564,13 @@ static int dx_save(void)
 /* (23 Dec 2026) a motion's lane of a function a firmware before MOTEUR 2 hasn't (DARK RAW, COLOUR, AIR, ROLL SUB: SK_* 34
  * .. 37, in mo.fn 35 .. 38): that firmware takes any number and turns the kick's PRE EQ Q and its switches by it. So the
  * lane is saved empty, its values there, and its function in dx.mof, two bits a lane (mofn 1: they are ours).
- * op 0: dx.mof from the lanes (before dx_save); 1: those lanes empty; 2: back (an empty lane with values is one) */
+ * op 0: dx.mof from the lanes (before dx_save); 1: those lanes empty; 2: back (an empty lane with values is one); 3: the
+ * empty lanes' values out (that firmware has SAVEd since: it keeps the values, not dx.mof; our next SAVE made them all
+ * DARK RAW's) */
 #define MO_FN_OLD 34u
 static void mo_new(uint32_t op)
 {
-    uint8_t *f = &mo.fn[0][0], *q = dx.mof;
-    const uint8_t *v = &mo.v[0][0][0];
+    uint8_t *f = &mo.fn[0][0], *q = dx.mof, *v = &mo.v[0][0][0];
     uint32_t i, s;
     dx.mofn = 1u;
     for (i = 0; i < MO_N * MO_LANES; i++, f++, v += MO_STEPS) {
@@ -2579,7 +2580,9 @@ static void mo_new(uint32_t op)
                 *f = 0u;
             else if (!op)
                 q[i >> 2] = (uint8_t)((q[i >> 2] & ~(3u << sh)) | (*f - MO_FN_OLD - 1u) << sh);
-        } else if (!*f && op == 2u) {
+        } else if (!*f && op == 3u)
+            memset(v, MO_NONE, MO_STEPS);
+        else if (!*f && op == 2u) {
             for (s = 0; s < MO_STEPS && v[s] == MO_NONE; s++)
                 ;
             if (s < MO_STEPS)
@@ -4740,8 +4743,7 @@ void app_init(void)
             }
             memcpy(dx_kept, &dx.tag, DX_TAIL);
 #if !LB_CUT_MOTION
-            if (dx.mofn == 1u)           /* (the motions' lanes of the new functions, read above as empty) */
-                mo_new(2u);
+            mo_new(dx.mofn == 1u ? 2u : 3u);   /* (the motions' lanes of the new functions, read above as empty) */
 #endif
             k2_air = dx.airl & 4u ? (uint8_t)k2_air_key() : 0u;   /* (the AIR, CRACK keys latched as saved) */
             k2_crk = dx.airl & 8u ? (uint8_t)k2_crk_key() : 0u;

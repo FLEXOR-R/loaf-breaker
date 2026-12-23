@@ -7168,6 +7168,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_store_save(OBJ_SETTINGS, &z, sizeof z);
         return 1;
     }
+#if LB_KM2
+    if (!strcmp(cmd, "old_save")) {      /* old_save: the drums' bars 3-4 as a firmware before MOTEUR 2 SAVEs them (its part
+                                          * of the object alone: the kicks' modes, the motions' new functions gone); then
+                                          * reboot */
+        plat_store_save(OBJ_DX, &dx, DX_OLD);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
