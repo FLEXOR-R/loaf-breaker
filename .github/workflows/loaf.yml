@@ -162,7 +162,7 @@ jobs:
       - name: Size report   # (LOAF BREAKER: what takes the room, tools/size_report.py; its failing stops nothing)
         continue-on-error: true
         run: |
-          ELF="$(find app/build -maxdepth 3 -name '*.elf' ! -path '*host*' | grep -v loader | head -1)"
+          ELF="$(find app/build -maxdepth 3 -name '*.elf' ! -path '*host*' | grep -v -e loader -e outline/ | head -1)"   # (outline/: tools/outline_pass.py's plain one)
           OD="$HOME/.jieli/toolchain/common/bin/objdump"
           echo "elf: $ELF"
           "$OD" -h "$ELF" > app/build/sections.txt
