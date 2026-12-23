@@ -179,7 +179,8 @@ static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, ke
         m->hi = set.selk_hi & 0x70u;
         for (s = 0; s < MS_N; s++)
             memcpy(mk_owned(m, s), mk_live(s), MK_ST[s].n);
-        m->lu = lu_now() && lu_l1 > -999 ? (int8_t)clamp((lu_l1 + lu_trim() * 5 - MK_T0) / 5, -24, 24) : 0;
+        /* (its reading; K1 turned before it is whole, its last one or the kick before's: near it; none yet: a built-in's) */
+        m->lu = (int8_t)clamp(((lu_l1 > -999 ? lu_l1 : -50) + lu_trim() * 5 - MK_T0) / 5, -24, 24);
     } else if (!m->half[h]) {
         mk_copy(m, h, 0);
         mk_sw(m, h, 0u);
