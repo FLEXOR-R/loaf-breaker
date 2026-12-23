@@ -352,6 +352,12 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     big session later, when he says so ("une grosse session en max ultra code"): optimise, and cut functions that hardly
     serve (proposed to him first, with what each frees): 21.2 KB of flash and ~8.4 KB of SRAM to find (0.6 KB with the drums
     from flash). Until then the CUSTOMs go their own way, with more options ("de toute façon le custom c'est pour du perso").
+    The session is on (23 Dec 2026, FLEXOR: "Lance une session ultra code qui peut durer longtemps ... prendre des décisions
+    radicales, à couper des fonctions qui servent pas à grand chose ... toutes les fonctions qu'il n'y a pas sur la custom, c'est
+    des fonctions que moi je n'utilise pas ... quitte à ce que certaines personnes ne soient pas contentes ... orienter certaines
+    personnes ... juste pour le break chopping sur CHOPPAH ... c'est un peu brouillon"): its brief, tools and reports in the
+    scratchpad's evo/ (evo/tools/cut.sh: what a function really takes, its image without it). dev stays publishable (0.9.138)
+    meanwhile: the work goes on a branch of its own, a PERSO draft for him, nothing on loaf before his "publie".
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
