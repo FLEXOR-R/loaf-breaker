@@ -2006,6 +2006,23 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   other worked kicks share the PRE EQ's resonant mid (340-400 Hz) and an XSUB at 40-50 Hz. He plays at 230 BPM with BREAK
   TIME HALF, his BUILD KICK a short, dry copy of it (DST and DRV off) and AFTER DROP KICK the long one. Listening pages:
   start from such a kick (moderate, toggles off, then each and all on) rather than a built-in pushed hard.
+- FLEXOR's CUSTOM BLACK read whole (23 Dec 2026, his backup of that evening; the 2 Dec kicks above are older): his KICK 9 to 16 count
+  (FLEXOR: "le kick 9 ... assez expérimental ... des EQ ... encore un peu brouillon. Mais il y a quelque chose à rechercher"; "le
+  kick 10 ... avec Motor ... des sons un peu style industriel ... un sub qui est grondant ... une attaque assez crunchy et un sub rond";
+  11 to 16 "l'ancien moteur ... les kicks vers lesquels je m'orientais"; "faut pas prendre ça pour vraiment les références ultimes").
+  KICK 9: no DISTO, a PRE EQ of +18 / +10 / +18 dB into DRIVE 100 %, SUB DEEP; KICK 10: SUB MOTOR STALL 35 Hz with ROLL SUB, PUNCH and
+  CLICK driven, TOK, SCREECH, the MID EQ's LOW +15. No effect in any kick's FX1 / FX2, a MAGIC EQ alone in the chain (LOW -4.8 dB), LEVEL never
+  used, DROP 1 alone, BRK CHAIN empty, GENERATOR never set; ten SPLITs, eight BRK SEQ patterns, KICK KEYS' BANK 1, CHAIN C1, both memory banks
+  of breaks full. Black keys: R8 R16 R32 BSQ CHS TRI X4 X2 ARP(LO-FI) SHR KIL; SEL R8 R16 R32 ARP(CHOP) DUB ARP(JET) GAT ARP(DIVE) FLT VNL,
+  OCT SPL BMX; REC TRI X4 X2 AIR RSB PEQ XSB DRV DST KBR, OCT SPL BMX ("le layout de base ... les trucs que j'utilise principalement ... rec ...
+  par rapport au kick ... SEL ... par rapport au break"). Its file and reading: the scratchpad's evo/bak, evo/out/flexor-backup.md.
+- The goal, long term (23 Dec 2026, FLEXOR): LOAF BREAKER "à terme une machine de kick ultime qui va piocher dans tous les styles de hardcore
+  et qui a une versatilité et aussi une facilité relative d'utilisation ... On va faire beaucoup de sessions"; later, perhaps, other
+  machines with other hardware (docs/PORTING.md).
+- Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
+  ce soit pas quelque chose qui au final me dessert"): LEVEL's LUFS before the limiter is not how loud a distorted kick is heard, and the limiter gives
+  its TRIM back; to the ear a plain 909 is ~5 dB under his KICK 9, the two peaking alike. An automatic, partial, cut-only gain after limiter 1 from
+  a measure of the kick's own bus is being built (the scratchpad's evo/out/level-*.md).
 - Built-in kicks remade (14 Nov 2026, 0.9.39, FLEXOR, by ear on https://claude.ai/artifact/GrjudTKC9s5nDRimcGXYEx, store `choix`;
   PRD A-54k): K1's round `KICK_PRESET_ORD` 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM, INDUSTRIAL, TERROR, SPINE, GABBER,
   MILLENNIUM, DOOMCORE; DISTORTO out of it (table index 5 kept, `KICK_PRESET_DISTORTO`: a kick saved from it keeps its name);
