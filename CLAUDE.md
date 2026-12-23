@@ -258,6 +258,61 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
   until he answers: D+ TAIL does nothing, CLEAN SUB takes sub away with the SUB SPLIT on, SCREAM jumps between 16 and 20,
   DISTO past 34 hardly moves, CLICK is swallowed by the distortion, X4 loses 11 dB at 20-60 Hz. In the simulator alone,
   `kset sw.dst` moves DRV's switch (ui/main.c: `a[3] == 's'` must be `a[4]`): with the next firmware push.
+- **MOTEUR 2, the CUSTOMs' kick engine** (22 Dec 2026, FLEXOR, after the kick lab's page: "il ne faudrait pas avoir peur de
+  changer fondamentalement des trucs tant qu'on peut garder des sonorités qui sont similaires ... vraiment tailler des kicks pour
+  aller dans des sonorités ... diverses et variées ... différents modes de punch ... différents modes de kick ... pouvoir changer ...
+  comment fonctionne le sub, comment est-ce que c'est généré à la base ... mais qui gardent aussi les sonorités de base"; "il
+  faudrait que ce soit pas brouillon"): app/lb_custom.h `LB_KM2` (BLACK, ORANGE, KICKER; never GK, BREAK, the public firmware:
+  its build byte for byte the same). Each kick's in `kick_src_t` (kick.h, 24 B: sub punch hit the modes, col, p[4], h[4], sc[3],
+  last, roll, air, dark, fix; all 0 today's kick bit for bit), app.c `dx.k[20]` appended after the drums' bars in OBJ_DX (tag
+  K2_TAG; an older or public firmware reads the first part and ignores it), `k2_at`; COPY, a built-in PRESET, RESET KICK, ALL KICKS
+  as WRECK. Handed to the engine by klab_send (`kick_set_src`).
+  - The menu opens on P: K1 PRESET, K2 SUB, K3 PUNCH, K4 HIT: how each source is made (ui/kick2.c: K2_MODE its names, K2_SAY its few
+    words, K2_ST a mode's knobs as it is first picked, k2_value their units, `k2_was` a mode's knobs kept in RAM when turned past). At
+    the left end 909, 909, CLICK: the kick as it always was. SUB: SAW (waves leaning, long and
+    short: fat), DEEP (another wave one time in two: a second SUB an octave under), REESE (a second SUB 4 to 9 % above the first,
+    its 3rd and 5th: they turn against each other), made in the source, before the dirt (kick.c src_make: low partials that move the
+    wave's zero crossings); GROWL (the finished kick's lows
+    clipped between their own tops and bottoms, that grain over the dirt turned down), MOTOR (the dirt let through one wave of the
+    SUB in 2, 3, 4, or it stalls: its COLOUR four settings, a detent each, K2_MOTOR), GRAVEL (that grain in pieces, by chance, the same at every hit),
+    made after the dirt (tn_make, tn_run: torn before it the drive squares the tear away); its COLOUR on BODY › SUB K4. PUNCH: 808 (a long bend),
+    WOOD (a short low tone, then let go), WHIP (from very high at once), STAIRS, RIP (torn by chance, the same at every hit),
+    DOUBLE (a flam): how the
+    SUB's note falls (kick.c `kv_punch`, the same for every SUB mode), DEPTH HEIGHT TIME and the mode's own on ATTACK › PUNCH. HIT:
+    KNOCK, SNAP, BRK KICK, BRK SNR: laid OVER the finished kick (`hit_over`, after LAST), LEVEL (0 the kick as it was) PITCH LENGTH DUCK (0 the kick doesn't
+    step back) on ATTACK › HIT (CLICK's place, CLICK its first mode); BRK KICK / BRK SNR the break playing's own hits (`kick_hit_load`, from pcm_a by the Slice Map at each break
+    change).
+  - Why these: after DRIVE's near-square clip only the source's zero crossings are left, so a mode must change WHERE the wave crosses
+    zero (kick 12's PUNCH 0 -> 100 moved it by 1 %, CLICK 0.6 %: nothing heard), and an attack that must be heard goes over the
+    finished kick.
+  - P's second part MAKE (ui/make2.c): K1 BASE, K2 DIRT: two lists (tools/make_kicks.json -> make2_tab.h by tools/make_kicks.py),
+    the kick's OWN at the left end, any BASE through any DIRT as loud as the kick it came from (MK_TRIM, measured at 230 BPM; the
+    six kicks made last keep their OWN); BASE 909 OLDSKOOL TERROR GRONDE BETON HAMMER BOMB DEEP REESE MOTOR GROWL GRAVEL, DIRT
+    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT KICK 12 TERROR FILTH SHOT, chosen by measure among 48 and 35 (nobody has
+    listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
+    number: left gives back the one before, 0 the kick as it came; FLEXOR: "j'aime pas trop trop la notion de hasard ... mais
+    implémente le dans la custom").
+  - Freed knobs put to use: DIST › SCREAM K2 HIT, K3 FADE, K4 TAME (its LOW, TONE, FIZZ did nothing); GLUE K4 LAST (the finished
+    kick's clip, after the KICK EQ: `kick_last`); TAIL's END left of OFF: AIR (the tail over before the next kick); TAIL › GATE K4 ROLL
+    SUB (a roll's kicks fall faster); DIST › WRECK's GABBER redone and DESK (KICK_WR_GAB2, KICK_WR_DESK: a kick saved on the old GABBER
+    keeps it); D+ TAIL (it ends at 0: its right half did nothing), CLEAN SUB with the SUB SPLIT, X LEVEL, SCREAM (12 to 60 spread out: even,
+    no whistle, HIT FADE TAME at 0 too), HARMONICS (no click at the kick's end) repaired, each from the moment that knob is
+    turned on a kick (`fix`, KICK_FIX_*, a bit each: a kick saved before keeps its sound).
+  - A key or a knob in the middle of a kick (`kick_last`, `p_new`): the step it makes in the wave fades in 1.5 ms, only on a kick
+    that uses something of MOTEUR 2 (DST DRV PEQ XSB on today's kicks step as ever: the test `(i | la_new) & 1u` out would smooth
+    those too, FLEXOR to say).
+  - Useful travels (FLEXOR: "ça permettra d'être plus précis"): kick2.c's K2_RG, SCREAM and SCREECH stop at 60 (`sk_top`); DISTO, X FREQ,
+    GLUE and the EQs whole ("all"); a value saved past a limit stays until turned.
+  - Black keys: MOD (the kick's modes off and on, xoff2 KO2_MOD; held K1 SUB K2 PUNCH K4 HIT), AIR (held, or LATCH), CRK (CRACK: a kick
+    that falls with a snare slice of the break takes that snare into its dirt, dsp `kick_crack`; K1 AMOUNT K2 LENGTH K4 LATCH; dx.crk,
+    crkt, airl), X2 / X4 / TRI held K2 ROLL SUB; knob functions DARK RAW, COLOUR, AIR, ROLL SUB (SK 34-37), PUNCH's (17) a PUNCH mode's
+    DEPTH.
+  - The picture's white line the SUB's note as it really falls (kick_pic_note, 30 Hz to 7 octaves over); PUNCH's and HIT's own pages
+    150 ms of it (`k2_close`, EDIT ZOOM AUTO).
+  - Host: `kset src.* | make.* | sw.mod | crk`, kbytes / mkput / mkdump (a kick whole in and out); probes k2sub k2punch k2hit k2col ...;
+    scenarios kickmodes kickmake kickmod kickcrack (the CUSTOM's CI). Never to propose again: vowels, FM / metal, room, width, "wah".
+    Image BLACK 579,516 B (2.0 KB left: what comes next needs something out), ORANGE 575,048 B (6.4 KB), GK 577,060 B; SRAM free
+    10,048 B (GK 9,740 B); the interrupt's stack 5,104 of 7,936 B at most (4,448 before).
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
