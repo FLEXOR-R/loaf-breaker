@@ -313,6 +313,14 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     scenarios kickmodes kickmake kickmod kickcrack (the CUSTOM's CI). Never to propose again: vowels, FM / metal, room, width, "wah".
     Image BLACK 579,516 B (2.0 KB left: what comes next needs something out), ORANGE 575,048 B (6.4 KB), GK 577,060 B; SRAM free
     10,048 B (GK 9,740 B); the interrupt's stack 5,104 of 7,936 B at most (4,448 before).
+    What a mode costs (host instructions, kick 12's voice against the engine before): nothing on +4 %, a SUB mode +9 to +13 %,
+    PUNCH 0 to +2 %, HIT -2 % (CLICK's layer gone), DARK / RAW +9 to +13 %, SCREAM's three +11 %; everything on at once with HQ 2X
+    and X4 +6 % at most over that engine's worst.
+  - FLEXOR's page to play it (23 Dec 2026): https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5, the CUSTOM BLACK itself in the
+    browser (WebAssembly), kick 12 at 230. The kicks he keeps: its store's `kicks/*` (name; kb every byte, as the host's `kbytes`;
+    mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
+    them. `labo/readme`, `labo/outils` there: how to rebuild the page, and the checks' tools. Postponed: LEVEL HOLD (LAST does most
+    of it), the built-in kicks remade with the modes ("on verra plus tard"), the Studio's MAKE part.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
