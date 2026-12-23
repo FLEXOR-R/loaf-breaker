@@ -329,6 +329,10 @@ E-*, N-*; milestones M0–M8). Keep the PRD in step when scope changes.
     instead. His kick 12 of 2 Dec 2026 is no longer his whole reference (he has played a lot since): ask for a fresh backup.
     What changes his sound most: the clippers and the types of saturation. Ideas not built: LAST with several characters, a
     clip that evolves along the kick, REESE / GRAVEL / DOUBLE in the tempo.
+    His second tests (23 Dec 2026, on the TEST with MOTOR in the tempo): MOTOR "très bien" as it is now; the SUB modes "font une
+    grosse différence", the way to dig: "trouver vraiment les meilleurs types de subs possibles et qu'on fasse évoluer ça"; MAKE
+    liked ("des sonorités bien plus différentes et assez sympas"); PUNCH and HIT "rajoutent pas énormément de choses": kept,
+    not the priority, to be made to reach further.
   - FLEXOR's page to play it (23 Dec 2026): https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5, the CUSTOM BLACK itself in the
     browser (WebAssembly), kick 12 at 230. The kicks he keeps: its store's `kicks/*` (name; kb every byte, as the host's `kbytes`;
     mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
