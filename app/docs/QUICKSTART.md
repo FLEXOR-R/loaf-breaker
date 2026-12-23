@@ -26,8 +26,8 @@ into an echo. While one is held, K1–K4 tune it.
 
 ## 4. EDIT: the kick
 
-**EDIT** opens the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 its DISTO, K3 its SUB
-DRIVE, K4 its DRIVE; **EDIT** again for the next page (DIST, SHAPE, TONE, SCULPT, EQ, MIX). **PRESETS** picks one of
+**EDIT** opens the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 what it is
+made of (BASE), K3 what is done to it (DIRT), K4 the DICE; **EDIT** again for the next page (SOUND, SHAPE, DIST, EQ, MIX). **PRESETS** picks one of
 the 20 kick memories.
 
 ## 5. Build and drop

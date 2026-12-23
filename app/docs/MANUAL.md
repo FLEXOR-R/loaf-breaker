@@ -31,8 +31,8 @@ go. Play a few in turn: you are chopping.
 **3. Hold a black key.** The black keys are live effects: rolls, reverse, tape stop, filter, echo. They act while held
 and combine. While one is held, K1–K4 tune it.
 
-**4. Press EDIT.** That is the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 its DISTO,
-K3 its SUB DRIVE, K4 its DRIVE; EDIT again for the next page (DIST, SHAPE, TONE, SCULPT, EQ, MIX).
+**4. Press EDIT.** That is the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 what it
+is made of (BASE), K3 what is done to it (DIRT), K4 the DICE; EDIT again for the next page (SOUND, SHAPE, DIST, EQ, MIX).
 
 **5. Drop it.** Hold **SEL** and press **ENV**: the break builds up, falls silent, and drops at the end of its loop.
 
@@ -143,7 +143,7 @@ hides pages.
 **BEGINNER** keeps what you need to play and shape a sound:
 
 - HOME: PERFORM, GENERATOR and BRK SEQ as presets alone.
-- The kick in seven pages, EDIT going round them: KICK, DIST, SHAPE, TONE, SCULPT, EQ, MIX (§9).
+- The kick in six pages, EDIT going round them: KICK, SOUND, SHAPE, DIST, EQ, MIX (§9).
 - The snare, hat and clap: PRESET, FX, LEVEL, DECAY each (SELECT goes round KICK SN HH CP).
 - SEQ: the pattern's lanes (any length), no step settings.
 - The FX chain: two slots, a short list of effects.
@@ -1272,19 +1272,19 @@ whole list in view (§6); **ARP › MOTION** records them (§6).
 
 ### The kick in BEGINNER
 
-Seven pages, **EDIT** going round them (the tabs at the top):
+Six pages, **EDIT** going round them (the tabs at the top). **KICK** alone makes one: a BASE through a DIRT, and the DICE
+when you want a surprise.
 
 | Page | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| KICK | PRESET (the built-in kicks) | DISTO | SUB DRIVE | DRIVE |
-| DIST | SCREAM | D+ DRIVE | D+ TYPE | WRECK |
+| KICK | PRESET (the built-in kicks) | BASE (what the kick is made of) | DIRT (what is done to it) | DICE (another one; left: back) |
+| SOUND | SUB (its low end: 909, SAW, DEEP …) | PUNCH (how it hits: 909, 808, WOOD …) | HIT (what is on top) | DARK RAW |
 | SHAPE | P DROP (pitch drop) | DROP TIME | TAIL | TAIL MODE |
-| TONE | TUNE | PUNCH | RUMBLE | REV BASS |
-| SCULPT | PRE LOW | PRE MID | PRE HIGH | XSUB |
+| DIST | DRIVE | DISTO | SCREAM | WRECK |
 | EQ | LOW | MID | HIGH | LEVEL |
 | MIX | SUB | PUNCH | GRIT | HIT |
 
-SCULPT and EQ are drawn in frequency, their curves live. SELECT goes round KICK SN HH CP.
+EQ is drawn in frequency, its curve live. SELECT goes round KICK SN HH CP.
 
 ![BEGINNER's KICK page](img/kick-beginner.png "KICK in BEGINNER")
 

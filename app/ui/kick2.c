@@ -10,8 +10,7 @@
  * Each knob is an id (K2_*): its name, its value, its bar and its turn are the same wherever it is met (its page, MIX, a
  * black key held, SEL + a knob). Each kick its own (app.c k2_at) */
 
-enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
-       K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
+/* (their ids, K2_*: kick.c, before BEGINNER's pages) */
 static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DIRT", "DARK RAW", "DICE", "COLOUR", "DEPTH",
                                           "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "DUCK", "HIT", "FADE", "TAME", "LAST",
                                           "ROLL SUB", "AIR", "END"};
@@ -59,6 +58,8 @@ static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 
     case KP_OUT:                         /* (BEGINNER's pages; its MIX's PUNCH and HIT the mode's level while one is on) */
         if (!kick_easy())
             return K2__;
+        if (ke(i) & 0x80u)
+            return ke(i) & 0x7Fu;
         return ke(i) == KE_LPUNCH && k2_mode(1u) ? K2_P0 : ke(i) == KE_LCLICK && k2_mode(2u) ? K2_H0 : K2__;
     case KP_MAKE: return K2_BASE + (uint32_t)i;
     case KP_LAYER:
@@ -305,7 +306,7 @@ static void k2_turn(uint32_t id, int32_t d)
 }
 static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
 {
-    if (ui.kpage == KP_PRESET && k2_foc && k2_foc <= 3u)
+    if ((ui.kpage == KP_PRESET || kick_easy()) && k2_foc && k2_foc <= 3u)
         return K2_SAY[k2_foc - 1u][k2_mode(k2_foc - 1u)];
     if (ui.kpage == KP_LAYER && ui.klayer != KL_GRIT) {
         uint32_t w = ui.klayer == KL_SUB ? 0u : ui.klayer == KL_PUNCH ? 1u : 2u;

@@ -1216,10 +1216,12 @@ static void ctl_leds(void)
  * next SAVE / AUTO SAVE); the press does nothing else */
 static uint8_t news_drawn;
 static uint32_t pb_paged(void);
+static uint32_t news_nov(void);
 static uint32_t news_up(void)
 {
-    return !LB_CUSTOM && set2.news < NEWS_V && pb_paged() && set.tut != 0xFDu && !ui.intro && !ui.lobo_t &&
-           !ctl_on;                      /* (the editions: their own pages, not the public's news) */
+    return !LB_CUSTOM && set2.news < NEWS_V && (pb_paged() || news_nov()) &&
+           set.tut != 0xFDu && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages, not the public's
+                                          * news; 23 Dec 2026: BEGINNER too, its KICK pages changed) */
 }
 static void news_done(void)
 {
@@ -1231,18 +1233,24 @@ static void news_done(void)
         set_dirty = 1u;
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = RG_ALL;
-    app_say("THE KICK", "EDIT: P");
+    app_say("THE KICK", "EDIT");
 }
-static void news_draw(void)              /* (23 Dec 2026: MOTEUR 2, the kick; the second pages' words until 0.9.137) */
+static void news_draw(void)              /* (23 Dec 2026: MOTEUR 2, the kick; the second pages' words until 0.9.137). EXPERT's
+                                          * words, then BEGINNER's: seven names, a line each, then six lines */
 {
-    static const char *const B[7] = {"SUB", "PUNCH", "HIT", "BASE", "DIRT", "DICE", "KEYS"};
-    static const char *const P[7] = {"SAW DEEP REESE GROWL MOTOR", "808 WOOD WHIP STAIRS RIP", "KNOCK SNAP, OR THE BREAK'S",
-                                     "MAKE: WHAT IT IS MADE OF", "MAKE: WHAT IS DONE TO IT", "MAKE: RIGHT, ANOTHER KICK",
-                                     "ARP, BLACK: MOD AIR CRK RSB"};
-    static const char *const L[6] = {"A NEW KICK ENGINE: EDIT, P", "ALGORITHM: ITS SECOND PART, MAKE",
-                                     "YOUR KICKS SOUND AS THEY DID", "ALL LEFT ON P: THE KICK AS IT WAS",
-                                     "THE MANUAL: THE KICK", "PRESS ANY BUTTON"};
+    static const char *const X[2][20] = {
+        {"SUB", "PUNCH", "HIT", "BASE", "DIRT", "DICE", "KEYS",
+         "SAW DEEP REESE GROWL MOTOR", "808 WOOD WHIP STAIRS RIP", "KNOCK SNAP, OR THE BREAK'S", "MAKE: WHAT IT IS MADE OF",
+         "MAKE: WHAT IS DONE TO IT", "MAKE: RIGHT, ANOTHER KICK", "ARP, BLACK: MOD AIR CRK RSB",
+         "A NEW KICK ENGINE: EDIT, P", "ALGORITHM: ITS SECOND PART, MAKE", "YOUR KICKS SOUND AS THEY DID",
+         "ALL LEFT ON P: THE KICK AS IT WAS", "THE MANUAL: THE KICK", "PRESS ANY BUTTON"},
+        {"KICK", "BASE", "DIRT", "DICE", "SOUND", "DIST", "MIX",
+         "PRESET, THEN:", "WHAT IT IS MADE OF", "WHAT IS DONE TO IT", "RIGHT, ANOTHER KICK", "SUB PUNCH HIT, DARK OR RAW",
+         "DRIVE DISTO SCREAM WRECK", "ITS FOUR LAYERS",
+         "THE KICK HAS NEW PAGES", "EDIT: KICK SOUND SHAPE DIST EQ MIX", "YOUR KICKS SOUND AS THEY DID",
+         "THE REST IS IN EXPERT: SYSTEM, SETUP", "THE MANUAL: THE KICK", "PRESS ANY BUTTON"}};
     static const uint8_t LY[6] = {38, 50, 180, 192, 204, 225};
+    const char *const *t = X[NOVICE != 0u];
     uint32_t band, i;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
@@ -1253,11 +1261,11 @@ static void news_draw(void)              /* (23 Dec 2026: MOTEUR 2, the kick; th
         for (i = 0; i < 7u; i++) {
             int32_t y = 72 + 15 * (int32_t)i;
             cv_rect(8, y - 2, 44, 13, C_BLOCK);
-            text_in(8, y - 2, 44, 13, B[i], C_HI, 0, 0);
-            cv_text(58, y - 3, &FONT_XS, P[i], C_WHITE);
+            text_in(8, y - 2, 44, 13, t[i], C_HI, 0, 0);
+            cv_text(58, y - 3, &FONT_XS, t[7u + i], C_WHITE);
         }
         for (i = 0; i < 6u; i++)
-            cv_text((240 - text_w(&FONT_XS, L[i])) / 2, LY[i], &FONT_XS, L[i], i < 2u ? C_WHITE : i < 5u ? C_AMB : C_DIM);
+            cv_text((240 - text_w(&FONT_XS, t[14u + i])) / 2, LY[i], &FONT_XS, t[14u + i], i < 2u ? C_WHITE : i < 5u ? C_AMB : C_DIM);
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }
@@ -1352,6 +1360,7 @@ static const char *dom_name(void);
 static uint8_t pb_last[PB_N][2] = {{0u, 0u}, {0u, 3u}, {0u, 10u}, {2u, 0u}, {0u, 4u}, {0u, GLO_HSET}, {0u, 3u}};
 static uint32_t pb_split(void) { return !HM_BIG && !NOVICE && !tut_on(); }   /* (the tabs drawn by page) */
 static uint32_t pb_paged(void) { return pb_split() && !home_flat; }   /* (a button again: its other page) */
+static uint32_t news_nov(void) { return NOVICE && !HM_BIG && !tut_on() && !home_flat; }   /* (BEGINNER, the FM-1) */
 static uint32_t pb_dom(void)
 {
     if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL))

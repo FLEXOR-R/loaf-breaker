@@ -499,6 +499,24 @@ enum { KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE, KE_DROP, KE_DTIME, KE_TAIL, KE_
                                           * EQ") */   /* (KE_LSUB .. KE_LCLICK: the layers' levels, in KL_*
                                           * order; 5 Dec 2026, FLEXOR: "ok pour rajouter plus d'options game changer au
                                           * kick": SCULPT, the PRE EQ's three gains and the SUB SPLIT's X FREQ) */
+#if LB_KM2
+enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
+       K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
+/* (23 Dec 2026, MOTEUR 2 for everyone) BEGINNER's KICK, six pages, each one thing: KICK, a whole kick: K1 the built-in
+ * ones, K2 its BASE, K3 its DIRT (MAKE: any base through any dirt, as loud), K4 DICE; SOUND, how it is made: K1 SUB, K2
+ * PUNCH, K3 HIT, K4 DARK / RAW; SHAPE, as before; DIST, its dirt a knob each: DRIVE, DISTO, SCREAM, WRECK; EQ, MIX, as
+ * before (PUNCH and HIT the mode's own level while one is on). Out, in EXPERT: SUB DRIVE, D+ DRIVE, D+ TYPE, TUNE, PUNCH's
+ * function, RUMBLE, REV BASS, the PRE EQ, XSUB: the BASEs and the DIRTs have them in them */
+#define KE_PAGES 6u
+enum { KEP_KICK, KEP_SOUND, KEP_SHAPE, KEP_DIST, KEP_EQ, KEP_MIX, KEP_TONE = 98, KEP_SCULPT };
+#define KE2(id) (0x80u | (id))           /* (a knob of MOTEUR 2's, by its id) */
+static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE2(K2_BASE), KE2(K2_DIRT), KE2(K2_DICE)},
+                                           {KE2(K2_MSUB), KE2(K2_MPUNCH), KE2(K2_MHIT), KE2(K2_DARK)},
+                                           {KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE},
+                                           {KE_DRIVE, KE_DISTO, KE_SCREAM, KE_WRECK},
+                                           {KE_EQL, KE_EQM, KE_EQH, KE_EQLV},
+                                           {KE_LSUB, KE_LPUNCH, KE_LGRIT, KE_LCLICK}};
+#else
 #define KE_PAGES 7u
 enum { KEP_KICK, KEP_DIST, KEP_SHAPE, KEP_TONE, KEP_SCULPT, KEP_EQ, KEP_MIX };
 static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE},
@@ -507,6 +525,7 @@ static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE_DISTO, KE_SUBDRV, KE_D
                                            {KE_TUNE, KE_PUNCH, KE_RUMBLE, KE_REVB},
                                            {KE_PREL, KE_PREM, KE_PREH, KE_XSUB}, {KE_EQL, KE_EQM, KE_EQH, KE_EQLV},
                                            {KE_LSUB, KE_LPUNCH, KE_LGRIT, KE_LCLICK}};
+#endif
 static const uint8_t KE_SK[8][2] = {{1u, 0u}, {4u, 0u}, {4u, 1u}, {0xFFu, 0u}, {9u, 0u}, {17u, 0u}, {16u, 0u},
                                     {11u, 0u}};   /* (KE_SCREAM ..: the knob function and its knob: SCREAM's AMOUNT,
                                           * DISTO +'s DRIVE and TYPE, WRECK (0xFF: its type, wr_*), TUNE, PUNCH, RUMBLE,
@@ -516,7 +535,11 @@ static const char *const KE_NAME[KE_N] = {"PRESET", "DISTO", "SUB DRIVE", "DRIVE
                                           "TAIL MODE", "SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK", "PRE LOW", "PRE MID", "PRE HIGH",
                                           "XSUB", "EQ LOW", "EQ MID", "EQ HIGH", "EQ LEVEL", "SCREAM", "D+ DRIVE",
                                           "D+ TYPE", "WRECK", "TUNE", "PUNCH", "RUMBLE", "REV BASS"};
+#if LB_KM2
+static const char *const KE_PAGE[KE_PAGES] = {"KICK", "SOUND", "SHAPE", "DIST", "EQ", "MIX"};
+#else
 static const char *const KE_PAGE[KE_PAGES] = {"KICK", "DIST", "SHAPE", "TONE", "SCULPT", "EQ", "MIX"};
+#endif
 static uint8_t keasy_pg;                 /* (the page, KEP_*) */
 static int ke_px(uint32_t e) { return e >= KE_PREL && e <= KE_EQLV; }
 static int ke_fq(void) { return kick_easy() && (keasy_pg == KEP_SCULPT || keasy_pg == KEP_EQ); }   /* (SCULPT the PRE EQ's curve, EQ
@@ -2820,7 +2843,8 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
         }
     } else if (!shown && !(lu_on & LU_PEND)
 #if LB_KM2                                /* (22 Dec 2026: P shown, the kick its own: how loud it is, for those MAKE makes) */
-               && !(ui.page == PG_KICK && (ui.kpage == KP_MAKE || ui.kpage == KP_PRESET) && mk_own_now())
+               && !(ui.page == PG_KICK && (ui.kpage == KP_MAKE || ui.kpage == KP_PRESET ||
+                                           (kick_easy() && keasy_pg <= KEP_SOUND)) && mk_own_now())
 #endif
               ) {   /* (MATCH asked headless, the Studio's: measured all the same) */
         lu_cancel();
@@ -3473,6 +3497,10 @@ static void kick_picture(int32_t top)
             text_cat(t, "PRESETS: ");   /* (0.9.66: PRESETS alone there) */
             text_cat(t, kstyle_name());
         }
+#if LB_KM2
+        else if (kick_easy() && keasy_pg <= KEP_SOUND)   /* (a kick made; a mode's few words) */
+            text_cat(t, keasy_pg == KEP_KICK ? "BASE + DIRT = A KICK" : k2_words() ? k2_words() : "HOW IT IS MADE");
+#endif
         else if (kick_easy())            /* (BEGINNER's pages) */
             text_cat(t, keasy_pg == KEP_MIX ? "THE FOUR LAYERS' LEVELS" : keasy_pg == KEP_EQ ? "EQ AFTER THE DISTO"
                     : keasy_pg == KEP_SCULPT ? "EQ BEFORE THE DISTO" : keasy_pg == KEP_TONE ? "NOTE, PUNCH, RUMBLE"
@@ -3536,9 +3564,9 @@ static void kick_picture(int32_t top)
         int32_t cx = 4, y = KV_BOT + 6;
         if (NOVICE) {                /* (BEGINNER: its pages, KICK, SHAPE, MIX, as tabs; EDIT the next) */
             for (j = 0; j < KE_PAGES; j++) {   /* (seven since 5 Dec 2026: SCULPT, EQ, DIST, TONE) */
-                int32_t x = cx + (int32_t)j * 33;
-                cv_rect(x, y, 32, 15, j == keasy_pg ? C_HI : C_DIM);
-                text_fit(&FONT_T, x, y, 32, 15, KE_PAGE[j], j == keasy_pg ? C_BLACK : C_GRAY, 0);
+                int32_t w = LB_KM2 ? 38 : 32, x = cx + (int32_t)j * (LB_KM2 ? 39 : 33);
+                cv_rect(x, y, w, 15, j == keasy_pg ? C_HI : C_DIM);
+                text_fit(&FONT_T, x, y, w, 15, KE_PAGE[j], j == keasy_pg ? C_BLACK : C_GRAY, 0);
             }
         } else
             ksect_row(y);

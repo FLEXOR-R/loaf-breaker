@@ -1,9 +1,8 @@
-# LOAF BREAKER: SYSTEM › SETUP's MODE (K3). BEGINNER (left): the KICK menu is three pages on OUT's part (0.229, FLEXOR's
-# checklist): KICK (K1 PRESET, K2 DISTO, K3 SUB DRIVE, K4 DRIVE), SHAPE (K1 P DROP, K2 DROP TIME, K3 TAIL, K4 TAIL MODE)
-# , SCULPT (PRE LOW / MID / HIGH, XSUB) and EQ (the KICK EQ: LOW MID HIGH LEVEL; 5 Dec 2026, FLEXOR) and MIX (the
-# layers' levels: SUB, PUNCH, GRIT, CLICK); EDIT again and ALGORITHM go round them; SUB DRIVE OFF at the
-# left; the header KICK SN HH CP, SELECT going round them (0.230); LFO: LEVELS and SENDS only. EXPERT (right): the whole
-# menu again, from OUT.
+# LOAF BREAKER: SYSTEM › SETUP's MODE (K3). BEGINNER (left): the KICK menu is six pages on OUT's part (23 Dec 2026, MOTEUR 2 for
+# everyone; three in 0.229, five then seven on 5 Dec 2026, FLEXOR): KICK (K1 PRESET, K2 BASE, K3 DIRT, K4 DICE: MAKE), SOUND (SUB,
+# PUNCH, HIT, DARK / RAW), SHAPE (K1 P DROP, K2 DROP TIME, K3 TAIL, K4 TAIL MODE), DIST (DRIVE, DISTO, SCREAM, WRECK), EQ (the KICK
+# EQ: LOW MID HIGH LEVEL) and MIX (the layers' levels: SUB, PUNCH, GRIT, HIT); EDIT again and ALGORITHM go round them; the header
+# KICK SN HH CP, SELECT going round them (0.230); LFO: LEVELS and SENDS only. EXPERT (right): the whole menu again, from OUT.
 #   app/build/host/loaf-breaker_host tests/scenarios/novice.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -37,39 +36,41 @@ wait 300
 expect keasy 5
 tap EDIT
 wait 300
-expect keasy 6
-tap EDIT
-wait 300
 expect kpage 4
 expect keasy 0
 turn K1 1 60
 wait 200
 expect kpreset 4
-turn K3 -40 60
+turn K2 1 60
 wait 200
-expect subdrv -1
-turn K3 3 60
+expect mkbase 1
+turn K3 1 60
 wait 200
-expect subdrv 6
-turn K4 -60 60
-wait 200
-expect intensity 0
-turn K4 5 60
-wait 200
-expect intensity 10
+expect mkdirt 1
 wait 1500
 shot nv_kick.png
-turn K3 -3 60
+turn K1 -1 60
 wait 200
-expect subdrv -1
+expect kpreset 3
+expect mkbase 0
+expect mkdirt 0
 tap EDIT
 wait 300
 expect keasy 1
+turn K1 1 60
 wait 1500
-shot nv_dist.png
+expect k2sub 1
+shot nv_sound.png
+turn K1 -1 60
+wait 200
 tap EDIT
 wait 300
 expect keasy 2
+turn K4 -4 60
+wait 200
+expect kl_mode 0
+turn K4 1 60
+wait 200
 expect kl_mode 1
 turn K4 1 60
 wait 200
@@ -82,27 +83,28 @@ wait 200
 expect kl_mode 0
 turn K1 3 60
 wait 200
-expect kdrop 6
+expect_msg PITCH DROP
 wait 1500
 shot nv_shape.png
 tap EDIT
 wait 300
 expect keasy 3
+turn K1 -60 60
+wait 200
+expect intensity 0
+turn K1 5 60
+wait 200
+expect intensity 10
 wait 1500
-shot nv_tone.png
+shot nv_dist.png
 tap EDIT
 wait 300
 expect keasy 4
 wait 1500
-shot nv_sculpt.png
-tap EDIT
-wait 300
-expect keasy 5
-wait 1500
 shot nv_eq.png
 tap EDIT
 wait 300
-expect keasy 6
+expect keasy 5
 wait 1500
 shot nv_mix.png
 turn SELECT 1 80

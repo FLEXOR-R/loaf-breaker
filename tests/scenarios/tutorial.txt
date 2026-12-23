@@ -2,7 +2,7 @@
 # 2026, FLEXOR: "refaire le tuto logiquement en évitant qu'il y ait trop d'étapes"; 29 before), each done as it says,
 # then the next: at once (nothing to hear: HOME, SEQ, EDIT, SELECT, SAVE), or 5 s later. PLAY, four slices, ALGORITHM
 # (another break); a black key; HOME twice (BRK SEQ), K1 (a preset); SEQ, two kicks, ALGORITHM to the snare and one;
-# EDIT, K1 (another kick), K2 (DISTO); SELECT (the SNARE), K1 (another snare); FX, PRESETS (an effect); SEL + ENV (the
+# EDIT, K1 (another kick), K3 (its DIRT); SELECT (the SNARE), K1 (another snare); FX, PRESETS (an effect); SEL + ENV (the
 # drop); SAVE; the last read, then finished (254).
 #   app/build/host/loaf-breaker_host tests/scenarios/tutorial.txt app/build/scenarios
 wait 4200
@@ -80,7 +80,7 @@ expect tut 11
 turn K1 1 80
 wait 5400
 expect tut 12
-turn K2 5 80
+turn K3 1 80
 wait 5400
 expect tut 13
 turn SELECT 1 80
