@@ -113,8 +113,15 @@ press SEL
 turn K1 -1 10
 release SEL
 wait 50
-expect k2fix 2
+expect k2fix 0    # (24 Dec 2026: a hand's on a CLEAN SUB in use: its sound kept, no jump of 3 to 8 dB)
 tap PLAY
+wait 300
+kset csub 0
+press SEL
+turn K1 1 10
+release SEL
+wait 50
+expect k2fix 2    # (from 0: the repaired one)
 wait 300
 kset src.fix 0
 turn SELECT -2 10

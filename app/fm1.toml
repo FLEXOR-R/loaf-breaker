@@ -12,9 +12,12 @@ usb_audio_in = true            # the FM-1 recordable over USB (PRD A-50)
 usb_audio_out = false
 ram_layout = "packed"          # LOAF BREAKER (30 Nov 2026, FLEXOR: the kick's voice in fast RAM): one SRAM budget, the RAM
                                # code, .data/.bss and the pool together (device/app_packed.ld): the 32 KiB of RAM code full
-main_stack = 6656              # (23 Dec 2026) the main loop's stack (24,320 by default): its static worst 4.8 KB (tools/stack_depth.py, checked below)
-irq_stack = 6400               # the interrupts' (7,936 by default): 5.0 KB
-stack_check = true             # both checked at every build: over, it fails; under 25 % (1 KB at least) of margin, it says so
+main_stack = 10240             # (24 Dec 2026) the main loop's stack (24,320 by default): its static worst 6.1 KB, VINYL BREAK's picture (ui/pads.c
+                               # vn_band > face_decode). tools/stack_calls.py counts it (build.sh): the build's own count, printed first, says 4.7,
+                               # blind to the hundred calls the disassembler doesn't name (6,656 was set on it: 540 bytes were left)
+irq_stack = 6400               # the interrupts' (7,936 by default): 5.0 KB (both counts agree)
+stack_check = true             # (keeps the compiled units' IR, that tools/stack_calls.py reads too) over a stack, or under 25 % (1 KB at least)
+                               # of margin: tools/stack_calls.py fails the build
 stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "track_turn=2", "track_value=2", "selk_value=2"]   # the functions that call
                                # themselves, how deep (ui/common.c off_turn's off_busy; f 6..8 -> 4; a value said; DROP BANK's knobs)
 cpu2 = true                    # LOAF BREAKER (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the

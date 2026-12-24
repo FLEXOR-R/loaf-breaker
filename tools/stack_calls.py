@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""The stacks' static worst, every call counted (24 Dec 2026).
+
+fm1-base's own check (fm1.toml stack_check, base/tools/stack_depth.py) reads the calls in the disassembly by the name the
+disassembler writes beside them. Inside a conditional block it writes none ("ifs (r9 > 103) { call 904 }"): about a hundred
+calls were lost, one of them VINYL BREAK's picture's (ui/pads.c vn_band -> face_decode), the deepest path of all: 6.1 KB
+where the build said 4.7. Here each such call is given its name back (the target is the next instruction's address plus the
+number), then the same analysis is run on the same files. Over a stack's size, or under its margin (25 %, 1 KB at least),
+or a call that leads nowhere: the build fails (build.sh).
+
+  tools/stack_calls.py app/build [NAME.elf ...]"""
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE / "base/tools"))
+import stack_depth                                 # noqa: E402
+try:
+    import tomllib
+except ImportError:                                # (Python 3.10 and before)
+    import tomli as tomllib
+
+BARE = re.compile(r"^(call|goto) (-?\d+)\s*$")
+
+
+def named(dis):
+    """the disassembly with every bare call and goto named; -> (text, how many named, those leading nowhere)"""
+    start, name, lines = {}, None, dis.splitlines()
+    for ln in lines:                               # each function's first address
+        m = stack_depth.FN.match(ln)
+        if m:
+            name = m.group(1)
+            continue
+        m = stack_depth.INS.match(ln)
+        if m and name:
+            start[int(m.group(1), 16)] = name
+            name = None
+    ends, out, n, lost, cur = sorted(start), [], 0, [], None
+    import bisect
+    for ln in lines:
+        m = stack_depth.FN.match(ln)
+        if m:
+            cur = m.group(1)
+        m = stack_depth.INS.match(ln)
+        b = BARE.match(m.group(3).strip()) if m else None
+        if b:
+            a = int(m.group(1), 16)
+            t = a + len(m.group(2).split()) + int(b.group(2))
+            if t in start:
+                ln = f"{ln.rstrip()} <{start[t]} : {t:x} >"
+                n += 1
+            else:                                  # (inside a function: a goto of its own; a call there: never)
+                i = bisect.bisect_right(ends, t) - 1
+                own = i >= 0 and start[ends[i]] == cur
+                if b.group(1) == "call" or not own:
+                    lost.append(f"{cur} {a:x} {b.group(0)}")
+        out.append(ln)
+    return "\n".join(out), n, lost
+
+
+def main():
+    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "app/build")
+    conf = tomllib.loads((HERE / "app/fm1.toml").read_text())
+    elf = out / (conf.get("name", "loaf-breaker").lower() + ".elf")
+    dis, n, lost = named(elf.with_suffix(".dis").read_text(errors="replace"))
+    irs = [p.read_text(errors="replace") for p in sorted(out.rglob("*.opt.ll"))]
+    if not irs:
+        raise SystemExit("stack_calls: no optimised IR (app/build/*.opt.ll)")
+    bounds = {k: int(v) for k, v in (b.split("=") for b in conf.get("stack_bounds", []))}
+    r = stack_depth.analyse(dis, stack_depth.elf_words(elf), irs, bounds)
+    bad = [f"a call that leads nowhere: {', '.join(lost[:6])}"] if lost else []
+    bad += [f"{k}: {', '.join(v[:8])}" for k, v in r["notes"].items()
+            if v and k in ("recursion", "var", "indirect, all taken")]
+    for what, d, path, size in (("main", r["main"][0], r["main"][1], conf["main_stack"]),
+                                ("interrupt", r["irq_total"], [p[2][-1] for p in r["irq"] if p[2]], conf["irq_stack"])):
+        need = stack_depth.need(d)
+        line = f"{what} stack {d:,} B at most of {size:,} ({' > '.join(path[-5:])})"
+        print(f"stack_calls: {line}")
+        if need > size:
+            bad.append(f"{line}: {need:,} B wanted (fm1.toml {'main' if what == 'main' else 'irq'}_stack)")
+    c2 = r["depth"]("fm1_cpu1_main")[0] if "fm1_cpu1_main" in r["frames"] else 0
+    print(f"stack_calls: {n} calls in conditional blocks counted; the second core's stack {c2:,} B at most of "
+          f"{conf.get('cpu2_stack', 0) - 256:,}")
+    if c2 > conf.get("cpu2_stack", 1 << 20) - 256:
+        bad.append(f"the second core's stack: {c2:,} B (fm1.toml cpu2_stack, its lowest 256 B the guard)")
+    for b in bad:
+        print(f"stack_calls: ERROR {b}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

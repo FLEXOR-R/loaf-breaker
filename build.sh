@@ -70,5 +70,8 @@ esac
 # the image compared, instruction by instruction, with the same code sharing nothing. No package with a difference.
 case "$1" in
     --host|--web) ;;
-    *) "$PY" tools/outline_check.py app/build || { rm -f app/build/*.fwsc; exit 1; } ;;
+    *) "$PY" tools/outline_check.py app/build || { rm -f app/build/*.fwsc; exit 1; }
+       # (24 Dec 2026) the stacks' static worst with every call counted: the build's own check misses those the disassembler
+       # doesn't name (about a hundred, the deepest path among them). No package over a stack or short of its margin.
+       "$PY" tools/stack_calls.py app/build || { rm -f app/build/*.fwsc; exit 1; } ;;
 esac
