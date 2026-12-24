@@ -1,0 +1,4 @@
+# (24 Dec 2026) several branches add their lines to these at the same time: each side's lines kept
+tests/ci_list.txt merge=union
+tests/ci_custom.txt merge=union
+docs/NEXT.md merge=union

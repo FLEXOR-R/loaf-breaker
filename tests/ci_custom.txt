@@ -1,0 +1,12 @@
+# The CUSTOMs' scenarios (app/lb_custom.h LB_CUSTOM 1: no drums, no TRACKS), as tests/ci_list.txt is the public's. KICKER and BREAK have one
+# each, of their name (tools/ci.py).
+custom
+hq
+kickmodes
+kickmake
+kickmod
+kickcrack
+kickkeep
+kickstudio
+autogain
+kickcpu

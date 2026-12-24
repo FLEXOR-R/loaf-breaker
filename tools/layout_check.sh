@@ -1,21 +1,32 @@
 #!/bin/sh
 # The framing check (15 Dec 2026, FLEXOR: "que ce soit quelque chose que tu vérifies systématiquement pour que tout soit
-# bien cadré"): every scenario of loaf.yml run with LOAF_LAYOUT (app/ui/common.c lc_check), each text looked at in the
-# strip it went out in. Prints what's left once tests/layout_ok.txt's accepted lines are taken out (its lines: KIND
-# "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does on purpose, a label over a picture). SAID: a
-# message longer than the header keeps (24 Dec 2026). Exit 1 if anything's left. ./build.sh --host first.
-# Usage: tools/layout_check.sh [OUTDIR]   (OUTDIR: each scenario's own list; default app/build/layout)
+# bien cadré"): every scenario of the CI's list (tests/ci_list.txt, the CUSTOMs' tests/ci_custom.txt: tools/ci.py) run with LOAF_LAYOUT
+# (app/ui/common.c lc_check), each text looked at in the strip it went out in. Prints what's left once tests/layout_ok.txt's
+# accepted lines are taken out (its lines: KIND "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does
+# on purpose, a label over a picture). SAID: a message longer than the header keeps (24 Dec 2026). Exit 1 if anything's left.
+# (24 Dec 2026) It says what it looked at: the scenarios, the texts, the pages. An empty list (it took the names out of loaf.yml with a sed: the
+# line moved, "0 left" having looked at nothing), a scenario that doesn't end, no text at all: exit 2. ./build.sh --host first.
+# Usage: tools/layout_check.sh [OUTDIR]   (OUTDIR: each scenario's own list; default app/build/layout. JOBS: at a time, 8)
 set -u
 cd "$(dirname "$0")/.."
 H=app/build/host/loaf-breaker_host
 OUT=${1:-app/build/layout}
 rm -rf "$OUT"; mkdir -p "$OUT/shots"
-SC=${LC_SC:-$(sed -n 's/.*for sc in \(.*\); do .*/\1/p' .github/workflows/loaf.yml | head -1)}   # (LC_SC: these scenarios
-                                         # alone, an edition's: LC_SC=kicker)
-SC=$(echo "$SC" | tr " " "\n" | grep -vx "loafrain\|sfxset" | tr "\n" " ")
-run() { LOAF_LAYOUT_CROPS="${CROPS:-}" LOAF_LAYOUT="$OUT/$1.txt" "$H" "tests/scenarios/$1.txt" "$OUT/shots" >/dev/null 2>&1; }
-for sc in $SC; do run "$sc" & while [ "$(jobs -p | wc -l)" -ge "${JOBS:-8}" ]; do sleep 0.2; done; done
+if [ -n "${LC_SC:-}" ]; then SC=$(printf '%s\n' $LC_SC); else SC=$(python3 tools/ci.py list) || exit 2; fi   # (LC_SC: these scenarios alone)
+SC=$(printf '%s\n' "$SC" | grep -vE '^(loafrain|sfxset)( |$)')
+[ -n "$SC" ] || { echo "layout_check: no scenario to look at" >&2; exit 2; }
+run() {                                  # NAME [VAR=VALUE ..]
+    n=$1; shift
+    env "$@" LOAF_LAYOUT_CROPS="${CROPS:-}" LOAF_LAYOUT="$OUT/$n.txt" timeout -k 5 300 "$H" "tests/scenarios/$n.txt" "$OUT/shots" >/dev/null 2>&1
+    r=$?; [ $r -le 1 ] || echo "$n $r" >> "$OUT/_ended"
+}
+N=0
+while read -r sc; do run $sc & N=$((N + 1)); while [ "$(jobs -p | wc -l)" -ge "${JOBS:-8}" ]; do sleep 0.2; done; done <<LIST
+$SC
+LIST
 wait
+rm -rf "$OUT/shots"
+export N
 python3 - "$OUT" <<'PY'
 import sys, os, re, collections, subprocess
 out = sys.argv[1]
@@ -31,10 +42,14 @@ if os.path.exists('tests/layout_ok.txt'):
         m = re.match(r'(\w+)\s+"([^"]*)"\s*(\S+)?', l)
         if m: ok.append((m.group(1), m.group(2), m.group(3), None))
 recs = []
+PAGE = 'HOME GENERATOR FX GLOBAL KICK MIX SEQ DRUMS TRACK ARP KEQ DISPLAY SPLIT CHAOS'.split()   # (common.c PG_*)
+looked, pages, end = 0, 0, 0              # (what was looked at: the last line of each scenario's list)
 for f in sorted(os.listdir(out)):
     if not f.endswith('.txt'): continue
-    for l in open(os.path.join(out, f)):
+    for l in open(os.path.join(out, f), errors='replace'):
         p = l.rstrip('\n').split('\t')
+        if p[0] == 'LOOKED':
+            looked += int(p[1]); pages |= int(p[2], 16); end += 1
         if len(p) < 5: continue
         recs.append((p[0], p[1], p[2], p[3], p[4].strip('"'), p[5] if len(p) > 5 else '', p[6] if len(p) > 6 else '', f[:-4]))
 base = None
@@ -57,6 +72,12 @@ for kind, page, box, dd, text, crop, ra, sc in recs:
     if key not in seen: seen[key] = (page, box, dd, sc, crop, f)
 for (kind, text, xy), (page, box, dd, sc, crop, f) in seen.items():
     print(f'{kind}\t{page}\t{box}\t{dd}\t"{text}"\t{sc}\t{crop}\t{f}')
+n = int(os.environ['N'])
+bad = open(out + '/_ended').read().split('\n')[:-1] if os.path.exists(out + '/_ended') else []
+print(f'{n} scenarios, {looked} texts looked at on: ' + ' '.join(w for i, w in enumerate(PAGE) if pages >> i & 1), file=sys.stderr)
 print(f'{len(seen)} left', file=sys.stderr)
+if bad or end < n or not looked:
+    print(f"layout_check: {n - end} of {n} didn't look to the end" + (': ' + ', '.join(bad) if bad else ''), file=sys.stderr)
+    sys.exit(2)
 sys.exit(1 if seen else 0)
 PY

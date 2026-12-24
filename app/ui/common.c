@@ -237,6 +237,12 @@ static uint32_t lc_n, lc_on = 2u, lc_mute, lc_loose;   /* (lc_loose: a mark in a
 static FILE *lc_f;
 static uint32_t lc_page(void);
 static uint32_t lc_seen[4096];
+static uint32_t lc_tot, lc_pgs;          /* (24 Dec 2026: how much was looked at: the texts, the pages, a bit each) */
+static void lc_bye(void)                 /* (the file's last line: a scenario that doesn't end hasn't got it) */
+{
+    fprintf(lc_f, "LOOKED\t%u\t%x\n", (unsigned)lc_tot, (unsigned)lc_pgs);
+    fclose(lc_f);
+}
 static int lc_enabled(void)
 {
     if (lc_on == 2u) {
@@ -246,6 +252,8 @@ static int lc_enabled(void)
             lc_f = fopen(e, "a");
         if (!lc_f)
             lc_on = 0u;
+        else
+            atexit(lc_bye);
     }
     return (int)lc_on;
 }
@@ -362,6 +370,8 @@ static void lc_check(uint32_t sy)        /* (the strip at screen row sy) */
     uint32_t k;
     if (!lc_on || !lc_n)
         return;
+    lc_tot += lc_n;
+    lc_pgs |= 1u << lc_page();
     for (k = 0; k < lc_n; k++) {
         const lc_rec_t *r = &lc_r[k];
         int32_t x0 = r->x0, y0 = r->y0, x1 = r->x1, y1 = r->y1, x, y, d[4], i;

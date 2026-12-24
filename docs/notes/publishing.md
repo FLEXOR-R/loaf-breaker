@@ -34,6 +34,16 @@
   its script rather than in args (else save its args as JSON beside the script); add each long run to filet.json as
   it starts (and create the task if there is none), mark it `done` once its result is handled; push verified work to
   dev as it lands (a container recycled while waiting loses what isn't pushed).
+- **The CI's lists are files** (24 Dec 2026, the next LOAF BREAKER): `tests/ci_list.txt`, the public firmware's scenarios, a name a line, what its
+  run needs after it (`firstboot LOAF_ASK=1`); `tests/ci_custom.txt`, the CUSTOMs'; `tests/ci_falls.txt`, what falls for now and the step that
+  repairs it (`custom:NAME` on the CUSTOMs' build alone; `layout S1d 42`: 42 texts left at most). `tools/ci.py` reads them for everybody: loaf.yml,
+  `tools/ci_sc.sh . 2` (every scenario), `tools/ci_rest.sh .` (the framing, a break change's holes, the loader's screen, the site's tests),
+  `tools/layout_check.sh`, `tools/san_sc.sh` (the sanitizers), `tools/scen_sound.py OLD NEW OUT` (every scenario's whole sound on two trees).
+  They stood in one line of loaf.yml, taken out with a sed: the line moved, the framing check said "0 left" having looked at nothing. Now an
+  empty list, a name without its file, a scenario that doesn't end are errors, and each tool says how much it looked at. A fall that is in
+  ci_falls is a warning (the TEST still comes out, at the end of the same job), one that isn't is the error, one that is there and passes is
+  said, TAKE ITS LINE OUT; on `loaf` nothing may fall (CI_STRICT). A new scenario: its file and its line at the end of the list (.gitattributes: two
+  branches' lines merge by themselves).
 - The changelog, in French, is FLEXOR's Claude Doc (project 6f32699a-06f8-4eaa-a41a-6f03a8b20dc9, node 1fc2737b-3a82):
   after each release (not a TEST) add a row (everything since the last one) (version, date, what changed) above the top one and put the version in the intro's
   "LOAF BREAKER 0.9.x". Keep its first part current whenever it is relevant: the summary paragraph, "Les grandes

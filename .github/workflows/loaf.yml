@@ -51,7 +51,7 @@ jobs:
           # il faut pas publier pour rien"): files that are not the firmware (the site, the hub's card, the docs, this
           # workflow). On loaf, nothing else changed since the last release: SITE=1, the site goes up under the last
           # release's number, no new release, no tag. On dev, nothing else changed in this push: the TEST draft stays.
-          SITE_ONLY='^(app/site/|app/docs/|docs/|art/|tools/(site_style|break_lib|readme_shots|make_site_logo)\.py$|tools/site_shots\.sh$|tests/[a-z_]*_page\.(sh|mjs)$|fmhub\.json$|README\.md$|CLAUDE\.md$|\.github/workflows/loaf\.yml$|breaks/([^/]*/)*README\.md$)'
+          SITE_ONLY='^(app/site/|app/docs/|docs/|art/|tests/ci_(list|custom|falls)\.txt$|tools/(site_style|break_lib|readme_shots|make_site_logo)\.py$|tools/site_shots\.sh$|tests/[a-z_]*_page\.(sh|mjs)$|fmhub\.json$|README\.md$|CLAUDE\.md$|\.github/workflows/loaf\.yml$|breaks/([^/]*/)*README\.md$)'
           LAST="$(printf '%s\n' "$TAGS" | sed -n 's|.*refs/tags/loaf-v||p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"   # (A.B.C only: 0.267 sorts above 0.9.x)
           # (17 Dec 2026, FLEXOR's BUCK 240 noted BUCK 120): the site's library alone is no firmware either: breaks.txt and
           # the breaks' WAVs when the lines built in (`*`) are the same at both ends (the firmware's bank is made of those
@@ -172,65 +172,35 @@ jobs:
             | tee "app/build/loaf-breaker-size-$VERSION.txt"
           { echo '```'; head -60 "app/build/loaf-breaker-size-$VERSION.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      # (24 Dec 2026) The names stand in files: tests/ci_list.txt, the CUSTOMs' tests/ci_custom.txt; KICKER and BREAK have one
+      # scenario each (tools/ci.py: app/lb_custom.h says which edition this is). While a new version is being built some fall and are
+      # known, each with the step that repairs it: tests/ci_falls.txt. One that falls and is there: a warning, and the TEST's draft, this
+      # job's last step, still comes out. One that falls and isn't: the error. One that is there and passes is said: TAKE ITS
+      # LINE OUT. One that doesn't end: always the error. On loaf nothing may fall (CI_STRICT).
       - name: Screens from the host simulator   # (a scenario failing fails the run: no release of a build that crashes)
         env:
           PYTHON: /usr/bin/python3
         run: |
           ./build.sh --host --release "$PKG"   # (the number on its screens too: LOAF_VERSION's)
           mkdir -p screens
-          H="$(ls app/build/host/*_host | head -1)"
+          [ "$GITHUB_REF_NAME" != loaf ] || export CI_STRICT=1
           bad=""
-          if grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (18 Dec 2026: LOAF KICKER, its own scenario and framing)
-            "$H" tests/scenarios/kicker.txt screens || bad="$bad kicker"
-            LC_SC=kicker tools/layout_check.sh app/build/layout || bad="$bad layout"
-          elif grep -q '^#define LB_BREAK 1' app/lb_custom.h; then   # (LOAF BREAKER BREAK)
-            "$H" tests/scenarios/break.txt screens || bad="$bad break"
-            LC_SC=break tools/layout_check.sh app/build/layout || bad="$bad layout"
-          elif grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (14 Dec 2026: FLEXOR's CUSTOM, no drums, no TRACKS,
-            "$H" tests/scenarios/custom.txt screens || bad="$bad custom"   # no BEGINNER ...: its own scenario)
-            "$H" tests/scenarios/hq.txt screens || bad="$bad hq"   # (20 Dec 2026: its HQ, KICK › MORE › CPU K4)
-            for m2 in kickmodes kickmake kickmod kickcrack kickkeep kickstudio autogain; do   # (22 Dec 2026: MOTEUR 2, app/lb_custom.h LB_KM2: the modes, MAKE, MOD; 23 Dec: LB_AG, AUTO GAIN)
-              "$H" tests/scenarios/$m2.txt screens || bad="$bad $m2"; done
-            LC_SC="custom hq kickmodes kickmake kickmod kickcrack kickkeep kickstudio autogain" tools/layout_check.sh app/build/layout || bad="$bad layout"
-          else
-            for sc in meqkey kickmodes kickmake kickmakelu kickmod kickcrack kickkeep kickstudio kickmotion whatsnew chaincore beginnertour xbreed btmkey hometabs offback sculptkeys polybar bkheld alien clocknostart clockx2 longplay seqbsq kickpost poly patfull octkeys wreck ui kick64 lanes seq pads subdrive skins arp clap terror cross track fxmem kfx knob halflatch cdj maxout reorg drops reset synth kickmenu kroll hits trkgap trkfrom loaftest audition kreset drumbig kpreset autosave effects trkempty lfomix wavezoom sfxset sellock trkflt kill kicktools kickknob kickknobs cleanmorph novice seqtools kickcopy dropkick knobstyle pat64 overlay domains knobpre klab kview kfocus tutorial ezoom fxround magic fxeasy drumview brkview beginner drumfx blackkeys tutaway breaktime selfoot wipe editround kick20 hset trknovice kickend tailmode seldst wkbreak pitchboot chaos dropnext split strip dstkick homekick kfxkick clip selcombo trkdel dropstut gapkeep padlatch bkalgo ovlsync frzlatch keylen arpthru rollrate drum64 seqfollow drvkey brkorder kicklab2 arpkeys kickx2 selkeys midinotes duckpick drumflt vinylkick buildroll dropsame kickx4 lights sdrkey selpad keqflat kiltri droppat killbreak flexlay flexstyle chskey backup splkey taptempo drumkeys ctl prexsub encfast kilmutes breakmix plview hdrbp skpre motion arpassign bkflicker xsbkey homek4 mset loafrain seqfill prereset peqkey reclayer skpreq risereturn chaosplus drumkill filters drum909 hatopen speaker drumlab grppark snarelab dropbreak copyhold hatlab seqview dropkpick dropppat rollview stepbrk brkcore stepnote notekeys brkglide chain splitdispo brkpick wavetable midistart kickcpu x2solo chaindrop brkchaindrop dropstyle resetall resetlatch badslx pbpdrop chainrestart bchrestart drumrec chainclock bchclock subdkhome kickloud levelslice levelall kickkeys homepages kickbank kickscroll splitsave seqstay kickglue ducklow splitblend chainstop chainedge chainmix kicktile brkcopy drumpage assignpre words kicktone presetcopy; do "$H" tests/scenarios/$sc.txt screens || bad="$bad $sc"; done
-            LOAF_ASK=1 "$H" tests/scenarios/firstboot.txt screens || bad="$bad firstboot"   # (the first start's question)
-            LOAF_ASK=1 "$H" tests/scenarios/resetask.txt screens || bad="$bad resetask"   # (RESET ALL: as a first start)
-            # (15 Dec 2026, FLEXOR: "que tout soit bien cadré": every scenario's texts in their boxes, centred, none
-            # touching; what's left once tests/layout_ok.txt is taken out fails the run)
-            tools/layout_check.sh app/build/layout || bad="$bad layout"
-            # (16 Dec 2026: a gapless break change never plays a silence, FILL, CHAOS, BRK SEQ PICK RANDOM on)
-            sh tests/glide_holes.sh || bad="$bad glide_holes"
-          fi
-          # (LOAF BREAKER: the update loader's screen, its drawing on a stand-in panel)
-          cc -std=c99 -Wall -I tests/loader/src tests/loader/src/preview.c -o app/build/ldr_preview \
-            && (cd screens && ../app/build/ldr_preview) \
-            && /usr/bin/python3 -c 'import sys; from PIL import Image; [Image.open(f"screens/{n}.ppm").save(f"screens/{n}.png") for n in ("ldr_wait", "ldr_0", "ldr_50", "ldr_lost", "ldr_100", "ldr_done")]' \
-            && rm -f screens/*.ppm || bad="$bad loader"
+          tools/ci_sc.sh . 2 screens || bad="$bad scenarios"
+          # (15 Dec 2026, FLEXOR: "que tout soit bien cadré": every scenario's texts in their boxes, centred, none touching, what's left once
+          # tests/layout_ok.txt is taken out; 16 Dec 2026: a gapless break change never plays a silence, FILL, CHAOS, BRK SEQ PICK
+          # RANDOM on; the update loader's screen, its drawing on a stand-in panel)
+          tools/ci_rest.sh . sim screens || bad="$bad framing-holes-loader"
           ls screens
           (cd screens && zip -q -r "../app/build/loaf-breaker-screens-$VERSION.zip" .)
-          [ -z "$bad" ] || { echo "::error::scenarios failed:$bad"; exit 1; }
+          [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
 
-      - name: Your break (the custom break over SysEx; the site's page makes it as prep_breaks.py)   # (0.9.32, CHOPPAH 1.4's)
+      # (0.9.32: the custom break over SysEx, CHOPPAH 1.4's; the site's page makes it as prep_breaks.py does; 1 Dec 2026: the breaks'
+      # order, SysEx 0E / 0F; 0.9.45: the drum samples, IMPORT; 0.9.87: the Studio against the simulator; 0.9.71: the LIVE page; the BREAKS page;
+      # 0.9.75: the atelier. Without Playwright the pages' are skipped. An edition runs those that hold for it: tools/ci_rest.sh)
+      - name: Your break, the site's pages (tests/*.sh)
         run: |
-          if ! grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (LOAF KICKER: no bank, the synthesised clock counts as a break)
-            sh tests/custom_break.sh
-            sh tests/break_order.sh    # (1 Dec 2026: the breaks' order, SysEx 0E / 0F, ALGORITHM following it)
-          fi
-          sh tests/page_parity.sh
-          if grep -q '^#define LB_KICKER 1' app/lb_custom.h; then   # (LOAF KICKER: no break built in, none heard)
-            exit 0
-          fi
-          sh tests/lib_same.sh
-          if ! grep -q '^#define LB_CUSTOM 1' app/lb_custom.h; then   # (the CUSTOM: no drum kit; its Studio, STUDIO, hides what it leaves out: these public checks don't hold)
-            sh tests/editor_link.sh
-            sh tests/drum_kit.sh     # (0.9.45: your drum samples, the IMPORT page)
-            sh tests/import_page.sh
-            sh tests/studio_page.sh  # (0.9.87: the Studio, the VST's look, against the simulator; skipped without Playwright)
-          fi
-          sh tests/live_page.sh      # (0.9.71: the app's LIVE page against the simulator; skipped without Playwright)
-          sh tests/order_page.sh     # (1 Dec 2026: the BREAKS page's order, drag and drop; skipped without Playwright)
-          sh tests/atelier_page.sh   # (0.9.75: the secret installer atelier/ and the app's tile; skipped without Playwright)
+          [ "$GITHUB_REF_NAME" != loaf ] || export CI_STRICT=1
+          tools/ci_rest.sh . tests
 
       # LOAF BREAKER's site, as CHOPPAH's: the front page, the web installer, the emulator in the browser and the
       # manual, its screenshots taken from this build (tools/site_shots.sh), in CHOPPAH's look (tools/site_style.py)
