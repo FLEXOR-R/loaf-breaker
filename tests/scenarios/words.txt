@@ -1,41 +1,17 @@
 # LOAF BREAKER (24 Dec 2026): what the pages say is true. "texts", then expect_text / expect_no_text: the words drawn on
-# the screen since. SHRED's schemes are BRK SEQ's presets (on HOME since 4 Dec 2026), the MID EQ sits between the drive
-# and DISTO (the PRE EQ before both), RESET asks five clicks then GLO (15 turns until 0.239), the SEL card (SEL tapped)
-# has SEL + PRESETS and nothing gone, a layer's effect page has nothing on K2-K4 while its EFFECT is OFF (K3 was a
+# the screen since. The MID EQ sits between the drive and DISTO (the PRE EQ before both), RESET asks five clicks then GLO (15
+# turns until 0.239), SEL's and REC's cards (tapped) say what is there and nothing gone, a layer's effect page has nothing on K2-K4 while its EFFECT is OFF (K3 was a
 # PRESET that replaced the whole kick), and a message fits the header.
 #   app/build/host/loaf-breaker_host tests/scenarios/words.txt app/build/scenarios
 wait 4200
 # HOME › KICKS's LATCH, whole
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-wait 200
-texts
-tap HOME
-tap HOME
+go KICKS
 wait 300
-expect hpos 9
 turn K1 1 10
 wait 100
 expect_msg LATCH / ON: A KEY KEEPS PLAYING
 turn K1 -1 10
 wait 100
-# HOME › SHRED
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-texts
-tap HOME
-wait 1500
-expect hpos 7
-expect_text THE SCHEMES: BRK SEQ'S PRESETS
-expect_no_text SEQ > BRK SEQ
 # KICK › EQ: PRE L, then MID EQ
 tap EDIT
 wait 300
@@ -86,14 +62,18 @@ wait 1500
 expect_text TURN K2 x5, THEN GLO
 expect_text AT ONCE
 expect_no_text 15 TURNS
-# the SEL card: there, on the KICK menu, on GROOVE, DROP and DROP BANK
+# SEL's card (24 Dec 2026, the next LOAF BREAKER): what the wheels do with SEL and with REC, then what its page alone copies and clears:
+# here nothing; on the KICK (PRESETS there the pattern, but on its own FX), PATTERN, BRK SEQ, DROP; REC's the same card, its own two lines
 texts
 tap SEL
 wait 900
 expect help 1
-expect_text +PRESETS
-expect_text SEL x2
+expect_text HOLD SEL AND:
 expect_text TEMPO
+expect_text BREAK TIME
+expect_text BRK SEQ
+expect_no_text COPY THIS
+expect_no_text CLEAR THIS
 expect_no_text 15 TURNS
 expect_no_text SETUP: K1
 tap SEL
@@ -104,42 +84,55 @@ wait 300
 texts
 tap SEL
 wait 900
-expect_text PATTERN
-expect_text COPY KICK
-expect_text NEXT SECTION
+expect_text ARP: COPY THIS
+expect_text KICK
+expect_no_text CLEAR THIS
 shot words_sel.png
 tap SEL
 wait 900
-tap SEQ
-wait 200
-press SEL
-tap ARP
-release SEL
-wait 1000
+go PATTERN
+wait 300
 texts
 tap SEL
 wait 900
 expect help 1
+expect_text ARP: COPY THIS
+expect_text BAR
+expect_text REC: CLEAR THIS
+expect_text ROW
 expect_no_text THE FILL
 expect_no_text LATCH
 tap SEL
 wait 900
-tap ENV
-wait 200
-turn SELECT 2 10
-wait 200
-expect tpage 2
+go BRK_SEQ
+wait 300
+texts
+tap SEL
+wait 900
+expect_text ARP: COPY THIS
+expect_text REC: CLEAR THIS
+expect_text ROW
+tap SEL
+wait 900
+go DROP
+wait 300
 texts
 tap SEL
 wait 900
 expect_no_text THE TRACK
-expect_text GROOVE
+expect_text ARP: COPY THIS
+expect_text DROP
+expect_no_text CLEAR THIS
 tap SEL
 wait 900
-turn SELECT 3 10
-wait 200
-expect tpage 7
 texts
-tap SEL
+tap REC
 wait 900
-expect_text COPY DROP
+expect help 2
+expect_text HOLD REC AND:
+expect_text SEL PICKS THE SOUND, REC PICKS THE RHYTHM
+expect_text TO RECORD: SEQ, THEN REC
+expect_no_text COPY THIS
+tap REC
+wait 900
+expect help 0

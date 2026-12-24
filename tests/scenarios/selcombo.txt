@@ -1,6 +1,6 @@
 # LOAF BREAKER 0.9.26 (FLEXOR's choices on the SEL combinations page); 4 Dec 2026, FLEXOR: SEL + ALGORITHM the break on
 # every page (BREAK TIME REC + ALGORITHM's, the BTM key's and SYSTEM › DISPLAY K4's), SEL + PRESETS the kick on every
-# page but the KICK menu (there the pattern). SETUP's PRESETS 2ND CORE; SEQ's ALGORITHM every lane top to bottom, the
+# page but the KICK menu (there the pattern). SEQ's ALGORITHM every lane top to bottom, the
 # kick's four bars then the snare's (0.9.31, FLEXOR; SELECT the views).
 #   app/build/host/loaf-breaker_host tests/scenarios/selcombo.txt app/build/scenarios
 wait 4200
@@ -38,6 +38,10 @@ turn PRESET 1 10
 release SEL
 wait 200
 expect kslot 6
+go K1   # (a kick in P1: the wheel stops on the written patterns and on the first empty one)
+wait 200
+turn K1 4 10
+wait 100
 tap EDIT
 wait 300
 expect page 4
@@ -104,15 +108,10 @@ turn SELECT 1 10
 wait 200
 expect gpage 2
 expect skin 10
-# SETUP's PRESETS: 2ND CORE (30 Nov 2026; the skin until then, K1 still): left OFF at once, right ON again (the
-# simulator's second core runs its jobs in order)
+# (24 Dec 2026) PRESETS does nothing on GLO's pages: 2ND CORE, SETUP's until then, has no knob left and stays on (RESET puts it on again)
 expect cores 2
 turn PRESET -1 10
 wait 200
-expect cpu1 1
-expect cores 1
-shot sc_setup_core.png
-turn PRESET 1 10
-wait 200
 expect cpu1 0
+expect cores 2
 expect skin 10

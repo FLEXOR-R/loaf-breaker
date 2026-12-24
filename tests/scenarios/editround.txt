@@ -1,5 +1,5 @@
-# LOAF BREAKER (0.266, FLEXOR): EXPERT, EDIT goes round the sounds: the KICK, the SNARE, the HAT, the CLAP, the KICK
-# again; SELECT the KICK's sections (the tabs at the top).
+# LOAF BREAKER (0.266, FLEXOR; 24 Dec 2026, the next LOAF BREAKER): EDIT goes round its three pages: the KICK, the DRUMS, the BREAK, the
+# KICK again; SELECT is each page's own tabs (the KICK's sections; SNARE, HAT, CLAP), and each comes back to the tab it was left on.
 #   app/build/host/loaf-breaker_host tests/scenarios/editround.txt app/build/scenarios
 wait 4200
 tap EDIT
@@ -12,13 +12,23 @@ tap EDIT
 wait 300
 expect page 7
 expect einst 1
-tap EDIT
+turn SELECT 1 10
 wait 300
 expect einst 2
-tap EDIT
+turn SELECT 1 10
 wait 300
 expect einst 3
 tap EDIT
 wait 300
+at BREAK
+tap EDIT
+wait 300
 expect page 4
 expect ksect 1
+tap EDIT
+wait 300
+expect page 7
+expect einst 3
+turn SELECT -2 10
+wait 300
+expect einst 1

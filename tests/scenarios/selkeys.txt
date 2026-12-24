@@ -35,9 +35,7 @@ key w12 down
 wait 30
 key w12 up
 expect bar_S2 4369   # (bar 1 written goes on)
-tap ARP
-wait 300
-turn SELECT 2 10
+go SEL_BLACK
 wait 300
 expect opage 2
 key b8 down
@@ -89,9 +87,7 @@ wait 100
 release SEL
 wait 200
 expect kx2on 0
-tap ARP
-wait 200
-turn SELECT 2 10
+go SEL_BLACK
 wait 200
 expect opage 2
 key b8 down

@@ -1,57 +1,70 @@
-# LOAF BREAKER (4 Dec 2026, FLEXOR: "home + select pour naviguer dans les onglets de home"; "sel + select = bpm
-# n'importe où"): HOME held, SELECT goes through HOME's tabs both ways (PERFORM GEN SPLIT CHAOS CHAOS+ SHRED BRK SEQ),
-# its release no next tab and no SLICES view; SELECT alone the tempo there; held from another page: PERFORM at once,
-# then the same. SEL + SELECT the tempo on any page.
+# LOAF BREAKER (24 Dec 2026, the next LOAF BREAKER; FLEXOR, 23 Dec 2026: "plus jamais d'appui long juste des appuis simples"; "SELECT les tabs
+# du haut, ALGORITHM ceux en dessous, partout"): HOME's tabs PERFORM KICKS SPLIT BRK SEQ CHAOS are SELECT's, round, both ways, the
+# tempo as it was; HOME held changes nothing of it and its release does nothing; from another page HOME is PERFORM at once. SEL + SELECT
+# is the tempo, on any page (4 Dec 2026, FLEXOR: "sel + select = bpm n'importe où").
 #   app/build/host/loaf-breaker_host tests/scenarios/hometabs.txt app/build/scenarios
 wait 4200
 expect page 0
 expect tempo10 1700
-press HOME
-wait 100
-turn SELECT -2 10   # (18 Dec 2026: KICKS, a TEST, HOME's last; BRK SEQ before it)
-wait 600
-expect page 13
-expect chpg 3
-go CHAOS
-wait 100
-expect chpg 2
-release HOME
-wait 300
-expect page 13
-expect chpg 2
-expect hblocks 0
-shot hometabs_shred.png
-turn SELECT 2 10
+turn SELECT 1 10
 wait 200
-expect tempo10 1720
-expect chpg 2
+at KICKS
+turn SELECT 1 10
+wait 200
+at SPLIT
+turn SELECT 1 10
+wait 200
+at BRK_SEQ
+turn SELECT 1 10
+wait 200
+at CHAOS
+turn SELECT 1 10
+wait 200
+at PERFORM
+turn SELECT -2 10
+wait 200
+at BRK_SEQ
+expect tempo10 1700
+expect hblocks 0
+# held on its own row (HOME held + PLAY: from bar 1): the wheel is the wheel, the release then nothing; pressed alone, PERFORM
 press HOME
-wait 100
-turn SELECT 3 10   # (SHRED, BRK SEQ, KICKS, PERFORM)
-wait 100
+wait 1200
+at BRK_SEQ
+turn SELECT 3 10
+wait 200
+at KICKS
 release HOME
 wait 300
-expect page 0
+at KICKS
 expect hblocks 0
+tap HOME
+wait 400
+at PERFORM
+# from another page: PERFORM at once
 tap EDIT
-wait 300
+wait 200
 expect page 4
 press HOME
 wait 100
-expect page 0
+at PERFORM
+release HOME
+wait 200
+at PERFORM
+# SEL + SELECT: the tempo, the page as it was
 go SPLIT
-wait 412
-expect page 1
+wait 200
 press SEL
 turn SELECT -5 10
 release SEL
 wait 200
-expect tempo10 1670
+at SPLIT
+expect tempo10 1650
 tap EDIT
-wait 300
+wait 200
 press SEL
 turn SELECT 3 10
 release SEL
 wait 200
 expect page 4
-expect tempo10 1700
+expect ksect 0
+expect tempo10 1680

@@ -12,7 +12,7 @@ expect opage 6
 turn K1 13 10   # (0.9.99: M1>M4 after M1-M8 and the four pairs)
 wait 100
 expect mo 7
-turn SELECT -1 10
+turn ALGO 1 10
 wait 150
 expect opage 5
 turn K2 1 10
@@ -43,7 +43,7 @@ wait 100
 expect mused 15
 wait 5400
 expect mocur 1
-turn SELECT 1 10
+turn ALGO 1 10
 wait 150
 expect opage 6
 shot mset.png
@@ -51,7 +51,7 @@ shot mset.png
 turn K3 1 10
 wait 100
 expect moset 2
-turn SELECT -1 10
+turn ALGO 1 10
 wait 100
 turn K2 -1 10
 wait 100
@@ -68,7 +68,7 @@ expect mon0 >12
 turn K2 -1 10
 wait 100
 # COPY: left the pair (M1 > M2, then M1 > M3), five right copy
-turn SELECT 1 10
+turn ALGO 1 10
 wait 100
 turn K4 -1 10
 wait 100

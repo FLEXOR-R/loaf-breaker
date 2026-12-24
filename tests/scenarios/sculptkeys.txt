@@ -31,9 +31,8 @@ wait 100
 expect sculpt 0
 expect sculit 898
 # PNC: the PUNCH layer off and back, held K1 its LEVEL
-tap ARP
 wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto PNC
 wait 200
@@ -54,9 +53,8 @@ key b0 up
 wait 100
 expect sculpt 0
 # HRM: HARMONICS off and back, held K2 the 3RD
-tap ARP
 wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto HRM
 wait 200
@@ -83,12 +81,11 @@ wait 100
 expect psh0 50
 expect sculpt 0
 # (the black keys' pages: the keys above, every function by family under them; SEL BLK the same with ITS OWN)
-tap ARP
 wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 shot sculpt_black.png
-turn SELECT 1 10
+go SEL_BLACK
 wait 300
 bkto CHS
 wait 300

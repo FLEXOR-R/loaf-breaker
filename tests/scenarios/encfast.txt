@@ -29,4 +29,4 @@ tap LFO
 wait 300
 turn SELECT 3 1
 wait 300
-expect mpage 3
+expect mpage 6   # (LEVELS, BRK MIX, DUCK, CROSS)

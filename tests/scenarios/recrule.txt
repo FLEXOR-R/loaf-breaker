@@ -107,6 +107,58 @@ tap REC
 wait 600
 expect recording 0
 
+# one card's button tapped, then at once the other's: the last one's card, whole, never the first's over it, nor its words left there
+# (24 Dec 2026: SEL's opened under REC's strip; REC's opened under a SEL already held). Held longer than a tap, SEL as REC: no card at the end
+tap HOME
+wait 300
+tap SEL
+wait 600
+expect help 1
+expect_text HOLD SEL AND:
+tap SEL
+wait 200
+texts
+tap REC
+wait 300
+expect help 0
+wait 300
+expect help 2
+expect_text HOLD REC AND:
+expect_no_text HOLD SEL AND:
+tap REC
+wait 200
+press SEL
+wait 700
+expect help 0
+texts
+expect_no_text HOLD REC AND:
+expect_no_text HOLD SEL AND:
+release SEL
+wait 600
+expect help 0
+tap SEL
+wait 100
+press REC
+wait 700
+expect help 0
+release REC
+wait 600
+expect help 0
+# (a card up, the other button tapped: the picture changes with the strip)
+tap SEL
+wait 600
+expect help 1
+texts
+tap REC
+wait 600
+expect help 2
+expect_text HOLD REC AND:
+tap REC
+wait 600
+expect help 0
+tap SEQ
+wait 300
+
 # twice within 400 ms: the layer stays, blinking; the record as it was before the first press: off here
 tap REC
 wait 60

@@ -3,19 +3,7 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/hdrbp.txt app/build/scenarios
 wait 4200
 shot hdrbp_bp1.png
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+go BRK_SEQ
 wait 300
 expect chpg 3
 turn PRESET 17 10

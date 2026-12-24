@@ -1,13 +1,9 @@
-# LOAF BREAKER: the KICK menu's classic view (EDIT held) and the drums' pages: white keys 1-4 play the KICK, SNARE, HAT,
+# LOAF BREAKER: EDIT's KICK and, EDIT again, its DRUMS: stopped, white keys 1-4 play the KICK, SNARE, HAT,
 # CLAP once each, to hear them (stopped too); their cards light as they play.
 #   app/build/host/loaf-breaker_host tests/scenarios/audition.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 200
-press EDIT
-wait 600
-release EDIT
-wait 300
 expect page 4
 peakreset
 wait 100
@@ -20,9 +16,7 @@ key w1 up
 wait 40
 shot a_snare.png
 wait 300
-press SEL
 tap EDIT
-release SEL
 wait 300
 expect page 7
 peakreset

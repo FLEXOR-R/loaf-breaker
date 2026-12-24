@@ -37,9 +37,7 @@ key w12 up
 expect bar_S2 4369   # (bar 1 written goes on)
 tap HOME
 wait 200
-tap LFO
-wait 300
-turn SELECT 6 10
+go CROSS
 wait 300
 expect mpage 6
 expect xbamt 0
@@ -61,14 +59,14 @@ shot cross.png
 turn K4 1 10
 wait 4000
 expect xbhits 16
-turn SELECT -1 10
+go BRK_MIX
 wait 300
 expect mpage 5
 turn K2 4 10
 turn K4 3 10
 wait 200
 expect bmsnare 139
-turn SELECT 1 10
+go CROSS
 wait 4000
 expect xbhits 23
 shot cross_brkmix.png
