@@ -8,11 +8,9 @@ expect hopen 0
 expect ohd 68
 expect ohl 92
 tap SEQ
-tap SEQ
-tap SEQ
 wait 100
 expect seq_lane 2
-turn ALGO 4 10
+go H1
 wait 100
 expect seq_lane 10
 tapkey w2

@@ -5,15 +5,8 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/loafrain.txt app/build/scenarios
 wait 4200
 tap PLAY
-wait 300
-tap GLO
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 300
+go SCREEN_FX
+wait 1010
 expect gpage 3
 expect rain 0
 key w7 down
@@ -41,14 +34,8 @@ expect rainhop >-1
 shot loafrain_3.png
 wait 1500
 expect rain >0
-tap GLO
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 300
+go SCREEN_FX
+wait 710
 key w7 down
 wait 30
 key w7 up

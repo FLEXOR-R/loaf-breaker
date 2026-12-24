@@ -7,10 +7,8 @@ wait 4200
 tap HOME
 wait 200
 expect page 1
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 expect page 11
 tap HOME
 wait 200
@@ -49,12 +47,8 @@ turn ALGO 1 10
 wait 200
 expect kpage 7
 shot r_terror2.png
-tap LFO
-wait 100
-tap LFO
-wait 100
-tap LFO
-wait 300
+go LEVELS
+wait 740
 expect page 5
 turn K1 20 10
 wait 200

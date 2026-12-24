@@ -51,9 +51,8 @@ wait 4000
 expect chdrop 10
 expect bchrun 0
 tap PLAY
-wait 300
-tap ENV
-wait 200
+go DROP
+wait 580
 expect tpage 0
 turn SELECT 7 10
 wait 200

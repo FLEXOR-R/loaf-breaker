@@ -4,6 +4,7 @@
 # ARP TRI X4 X2 SUB DST KIL, scenarios on it: layout_0961.)
 #   app/build/host/loaf-breaker_host tests/scenarios/flexlay.txt app/build/scenarios
 wait 4200
+recmode 0
 tap ARP
 wait 300
 turn SELECT 1 10

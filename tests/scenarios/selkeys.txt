@@ -19,7 +19,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go K2
 wait 100
 key w0 down
 wait 30
@@ -33,7 +33,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S1
 wait 100
 key w0 down
 wait 30
@@ -47,7 +47,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S2
 wait 100
 key w0 down
 wait 30
@@ -127,7 +127,5 @@ wait 200
 turn K3 -2 10   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
 wait 300
 expect selk 0
-turn SELECT 1 10
-wait 200
-tap HOME
-wait 200
+go PERFORM
+wait 490

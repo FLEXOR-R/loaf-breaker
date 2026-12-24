@@ -2,8 +2,6 @@
 # runs this. The start, HOME the KICKS (the white keys the kicks everywhere, never OFF), the break never heard (the kick
 # alone), ALGORITHM the kick memory, EDIT KICK and the drums, SEQ, the black keys' layout; no crash.
 #   app/build/host/loaf-breaker_host tests/scenarios/kicker.txt app/build/scenarios
-home_pages 1
-wait 300
 wait 4200
 expect page 0
 expect kkmode 1

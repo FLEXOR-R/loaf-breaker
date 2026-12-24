@@ -111,10 +111,8 @@ wait 200
 expect k2p0 80
 kset src.punch 0
 # SEL + K1 COLOUR on the 909: it has none; DARK RAW stored in ASSIGN's PRESET 1 and put back whole, over the safety at OFF
-tap ARP
-wait 300
-turn SELECT 3 10
-wait 300
+go ASSIGN
+wait 710
 expect opage 3
 turn ALGO 6 200
 wait 600
@@ -137,10 +135,8 @@ turn PRESET -1 60
 wait 200
 expect k2dark 40
 kset src.dark 0
-tap ARP
-wait 300
-turn SELECT 3 10
-wait 300
+go ASSIGN
+wait 710
 turn K1 1 100
 wait 600
 expect selk1_fn 35

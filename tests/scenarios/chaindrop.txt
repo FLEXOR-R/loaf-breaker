@@ -59,7 +59,7 @@ expect chland 1
 tap PLAY
 wait 300
 # eight patterns: the bands eight, a drop from place 1 lands on place 5
-tap ENV
+go DROP
 wait 200
 expect tpage 0
 turn SELECT 6 10

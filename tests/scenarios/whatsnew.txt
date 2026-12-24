@@ -1,6 +1,6 @@
 # LOAF BREAKER (23 Dec 2026, MOTEUR 2): WHAT'S NEW in BEGINNER too, its KICK pages having changed, in its own words (EXPERT's:
 # homepages.txt): once after the update; any press lets it go and does nothing else; kept by itself while stopped, so not
-# shown again at the next power-on. (home_pages 1: the FM-1's way; the simulator's other scenarios never see it)
+# shown again at the next power-on. (news 0: as an older firmware's save)
 #   app/build/host/loaf-breaker_host tests/scenarios/whatsnew.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -11,10 +11,9 @@ turn K3 -1 10
 wait 200
 tap SAVE
 wait 800
+news 0
 reboot
 wait 4400
-home_pages 1
-wait 200
 expect news 1
 shot new_beginner.png
 tap PLAY
@@ -27,6 +26,4 @@ wait 300
 expect keasy 0
 reboot
 wait 4400
-home_pages 1
-wait 200
 expect news 0   # (kept)

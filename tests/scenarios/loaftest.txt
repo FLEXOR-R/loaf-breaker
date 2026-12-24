@@ -45,11 +45,8 @@ turn PRESET 5 10
 wait 300
 expect dkick 5
 shot x_build.png
-tap GLO
-wait 200
-tap GLO
-wait 300
-wait 400
+go PERFORM
+wait 1060
 shot x_crt.png
 wait 200
 tap PLAY

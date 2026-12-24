@@ -5,15 +5,14 @@
 # at 60 BPM (a 16th 250 ms): the bits as in NORMAL, one after the other.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumrec.txt app/build/scenarios
 wait 4200
+recmode 0   # (REC records)
 tap HOME
 wait 300
 turn SELECT -110 300
 wait 300
 expect tempo10 600
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 turn K4 1 30
 wait 300
@@ -196,10 +195,8 @@ tap PLAY
 wait 300
 # DOUBLE: the hat's notes, the first 16th's second half: on it (bits 1 and 2: 6 before, its second quarter went on
 # to the next)
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 turn K4 2 30
 wait 300

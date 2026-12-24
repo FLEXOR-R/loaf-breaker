@@ -390,6 +390,7 @@ static void reset_all(void)
     mo_defaults();                       /* (0.9.85: no motion) */
     kx2.rsv[HK4_RSV] = 0u;               /* (0.9.86: HOME's K4 SUB DECAY again) */
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
+    set2.news = NEWS_V;                  /* (24 Dec 2026: as a new FM-1: no WHAT'S NEW) */
     klab_defaults();                     /* (LOAF BREAKER: the KICK LAB off on every kick) */
     kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
 #if LB_KM2

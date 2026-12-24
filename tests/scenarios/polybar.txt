@@ -24,14 +24,14 @@ expect tempo10 1700
 turn K1 1 10
 wait 100
 expect plk 64000
-turn SELECT 1 10
+go PERFORM
 wait 100
 expect plrow 1
-turn SELECT 2 10
+go CHAOS
 wait 100
 expect plrow 3
 shot polybar.png
-turn SELECT 1 10
+go BRK_SEQ
 wait 100
 expect plrow 0
 expect tempo10 1700
@@ -39,10 +39,10 @@ expect tempo10 1700
 turn ALGO 1 10
 wait 100
 expect plrow 4
-turn SELECT 1 10
+go KICKS
 wait 100
 expect plrow 5
-turn SELECT 1 10
+go PERFORM
 wait 100
 expect plrow 4
 # the tempo still on SEL + SELECT

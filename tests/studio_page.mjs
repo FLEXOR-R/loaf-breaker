@@ -29,7 +29,7 @@ let said = "";
 host.stdout.on("data", (d) => { said += d; });
 let cyc = 0;
 const logOf = (n) => join(logs, `c${n}.bin`);
-toSim.write(`wait 4200\nhome_pages 1\nwait 100\ntap SAVE\nwait 100\nsysex_log ${logOf(0)}\n`);   // (18 Dec 2026: the page buttons the FM-1's way; WHAT'S NEW let go)
+toSim.write(`wait 4200\nsysex_log ${logOf(0)}\n`);
 let toHost = [];                                   // what the page sent, for the next cycle
 const frames = (b) => { const f = []; let s = -1; for (let i = 0; i < b.length; i++) { if (b[i] === 0xF0) s = i; else if (b[i] === 0xF7 && s >= 0) { f.push(b.subarray(s, i + 1)); s = -1; } } return f; };
 async function cycle(extra = "") {                 // the page's bytes in, 30 ms of the FM-1, what it sent back

@@ -22,6 +22,11 @@ static uint32_t host_khash(void)         /* (every byte of the kick playing's se
     return h;
 }
 #endif
+void app_host_reboot(void)               /* (reboot, power, crash: the simulator restarts with its RAM as it was; the screen's state, page,
+                                          * tabs, row, SEL locked, forgotten here as at a power-on: HOME, 24 Dec 2026) */
+{
+    memset(&ui, 0, sizeof ui);
+}
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)a; (void)b; (void)c; (void)d;
@@ -210,14 +215,54 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         app_splash();
         return 1;
     }
+    if (!strcmp(cmd, "go")) {            /* go TAB: the tab of that name, from anywhere, as SELECT brings it (its spaces _); go K2: SEQ on
+                                          * that row (BRK1 BRK2, K1-K4, S1-S4, H1-H4, C1-C4), as ALGORITHM: for a scenario about
+                                          * what is there, not about the way to it (24 Dec 2026, in place of home_pages: the
+                                          * simulator's buttons and tabs are the FM-1's) */
+        static const struct {
+            const char *w;
+            uint8_t dm, t;
+        } GO[] = {{"PERFORM", PB_HOME, 0u}, {"KICKS", PB_HOME, 8u}, {"SPLIT", PB_HOME, 2u}, {"BRK_SEQ", PB_HOME, 7u}, {"CHAOS", PB_HOME, 4u},
+                  {"PATTERN", PB_SEQ, 5u}, {"BAR", PB_SEQ, 0u}, {"KICK_KEYS", PB_SEQ, 10u},
+                  {"DROP", PB_ENV, 2u}, {"CHAIN", PB_ENV, 8u}, {"BRK_CHAIN", PB_ENV, 9u},
+                  {"LEVELS", PB_LFO, 0u}, {"BRK_MIX", PB_LFO, 5u}, {"DUCK", PB_LFO, 3u}, {"CROSS", PB_LFO, 6u}, {"MASTER", PB_LFO, 2u},
+                  {"MIDI", PB_GLO, 0u}, {"SETUP", PB_GLO, 2u}, {"DISPLAY", PB_GLO, GLO_HSET}, {"SCREEN_FX", PB_GLO, 3u},
+                  {"SCREEN_SET", PB_GLO, 4u}, {"LIGHTS", PB_GLO, GP_LIGHTS}, {"RESET", PB_GLO, 5u},
+                  {"ARP", PB_ARP, 0u}, {"BLACK", PB_ARP, 1u}, {"SEL_BLACK", PB_ARP, 2u}, {"REC_BLK", PB_ARP, 7u}, {"REC_K", PB_ARP, 8u},
+                  {"ASSIGN", PB_ARP, 3u}, {"HOME_K4", PB_ARP, 4u}, {"MOTION", PB_ARP, 5u}, {"M_SET", PB_ARP, 6u}};
+        uint32_t i, sl;
+        for (i = 0; i < sizeof GO / sizeof GO[0] && strcmp(GO[i].w, a); i++)
+            ;
+        for (sl = 0; sl < NSEQL && strcmp(sl > 1u ? SEQL[sl] : sl ? "BRK2" : "BRK1", a); sl++)
+            ;
+        if (i < sizeof GO / sizeof GO[0])
+            pb_go(GO[i].dm, GO[i].t);
+        else if (sl < NSEQL) {
+            pb_go(PB_SEQ, 0u);
+            ui.seq_lane = (uint8_t)sl;
+        } else {
+            host_fails++;
+            printf("FAIL go: no tab %s\n", a);
+        }
+        return 1;
+    }
+    if (!strcmp(cmd, "news")) {          /* news 0: WHAT'S NEW not seen yet, here and in the save, as an older firmware leaves it (a new
+                                          * FM-1 has nothing to be told: NEWS_V from its start) */
+        set2.news = (uint8_t)atoi(a);
+        news_drawn = 0u;
+        (void)klab_save();
+        return 1;
+    }
+    if (!strcmp(cmd, "recmode")) {       /* recmode 0: REC MODE CLASSIC (REC records); 1 BLACK KEYS, as FLEXOR LAYOUT brings it (ARP ›
+                                          * SEL BLACK K4): the simulator began on CLASSIC until 24 Dec 2026 */
+        (void)rl_at(0u);
+        kx2.rsv[RL_RSV] = (uint8_t)((kx2.rsv[RL_RSV] & ~1u) | (atoi(a) ? 1u : 0u));
+        return 1;
+    }
     if (!strcmp(cmd, "steps")) {         /* steps N: playing, the engine's count jumped on to N 16ths since PLAY (as a
                                           * clock far off does, brk_sync), the pattern begun at PLAY: a long set's late
                                           * 16ths in seconds (16 Dec 2026: the 65,536th, its count's 17th bit) */
         brk_sync((uint32_t)atoi(a), 0.0f);
-        return 1;
-    }
-    if (!strcmp(cmd, "home_pages")) {    /* home_pages 1: HOME's two pages as on the FM-1 (its double click); 0 one round */
-        home_flat = (uint8_t)!atoi(a);
         return 1;
     }
     if (!strcmp(cmd, "layout_0961")) {   /* layout_0961: the black keys as FLEXOR LAYOUT was 0.9.61-0.9.77 (R8 R16 R32 ARP
@@ -580,6 +625,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     return 0;
 }
 /* the scenarios' checks of the UI's state (expect WHAT VALUE) */
+#define V_NONE (-2147483647 - 1)
 int app_expect(const char *what, int *got)
 {
 #if LB_AG                                 /* (23 Dec 2026: LEVEL's AUTO GAIN: the kick's reading (half dBs, 81 0 dB; 0 none),
@@ -609,6 +655,9 @@ int app_expect(const char *what, int *got)
                                     "k2sub", "k2punch", "k2hit", "k2col", "k2p0", "k2p1", "k2p2", "k2p3", "k2h0", "k2h1", "k2h2", "k2h3", "k2sc0", "k2sc1", "k2sc2", "k2last", "k2roll", "k2air", "k2dark", "k2airk", "kmod", "mkbase", "mkdirt", "mkdice", "khash", "scream", "kpitch", "k2crk", "crhits", "k2rsb", "k2fix"};
     int v[443];
     uint32_t i;
+    for (i = 0; i < sizeof v / sizeof v[0]; i++)
+        v[i] = V_NONE;                   /* (24 Dec 2026: a probe this build sets nowhere: it said what the stack held, true one run and
+                                          * false the next) */
     v[0] = ui.page;
     v[1] = ui.gpage;
     v[2] = ui.kpage;
@@ -1178,6 +1227,10 @@ int app_expect(const char *what, int *got)
     v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */
     for (i = 0; i < sizeof W / sizeof W[0]; i++)
         if (!strcmp(what, W[i])) {
+            if (v[i] == V_NONE) {
+                host_fails++;
+                printf("FAIL expect %s: nothing sets it in this build\n", what);
+            }
             *got = v[i];
             return 1;
         }

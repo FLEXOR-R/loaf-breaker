@@ -11,10 +11,8 @@ wait 200
 tap PLAY
 wait 1500
 shot strip_rgb.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 turn PRESET 1 10
 wait 200
@@ -23,40 +21,32 @@ shot strip_display.png
 tap HOME
 wait 1500
 shot strip_3band.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 turn PRESET 1 10
 wait 200
 expect strip 2
 tap HOME
 wait 1500
 shot strip_blue.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 turn PRESET 1 10
 wait 200
 expect strip 3
 tap HOME
 wait 1500
 shot strip_serato.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 turn PRESET 1 10
 wait 200
 expect strip 4
 tap HOME
 wait 1500
 shot strip_grey.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 turn PRESET 1 10
 wait 200
 expect strip 0
@@ -66,10 +56,8 @@ expect wstyle 2
 tap HOME
 wait 1500
 shot cdj_3band.png
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 500
 turn K2 1 10
 wait 200
 expect wstyle 3

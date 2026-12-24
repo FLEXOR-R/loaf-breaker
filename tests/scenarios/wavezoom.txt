@@ -3,30 +3,23 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/wavezoom.txt app/build/scenarios
 wait 4200
 tap PLAY
-wait 3000
-tap GLO
-wait 100
-tap GLO
-wait 200
+go PERFORM
+wait 3460
 turn PRESET -3 10
 wait 200
 shot wz_more.png
 tap HOME
 wait 500
 shot wz_half.png
-tap GLO
-wait 100
-tap GLO
-wait 200
+go KICKS
+wait 460
 turn PRESET 3 10
 wait 200
 tap HOME
 wait 500
 shot wz_one.png
-tap GLO
-wait 100
-tap GLO
-wait 200
+go PERFORM
+wait 460
 turn PRESET 3 10
 wait 200
 tap HOME

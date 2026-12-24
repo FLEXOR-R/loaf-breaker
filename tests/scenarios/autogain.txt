@@ -270,6 +270,8 @@ expect agown -2
 expect agread >60
 expect agrest -400
 expect agon 1
+tap EDIT   # (a power-on opens on HOME)
+wait 200
 # MAKE leaves a TRIM on a kick: K3's, while there is one (gone at 0)
 turn PRESET 1 10
 wait 200

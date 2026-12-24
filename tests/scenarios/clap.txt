@@ -9,18 +9,18 @@ tapkey w0
 tapkey w8
 wait 200
 shot c_seq.png
-turn ALGO 6 10
+go C1
 tapkey w4
 tapkey w12
 wait 200
 shot c_clap.png
 turn K4 1 10
-turn ALGO 1 10
+go C2
 tapkey w4
 tapkey w14
 wait 200
 shot c_clap32.png
-turn ALGO -2 10
+go H2
 tapkey w2
 tapkey w6
 tapkey w10
@@ -32,7 +32,7 @@ wait 700
 shot c_play.png
 tap PLAY
 wait 200
-turn ALGO 1 10
+go H2
 tap EDIT
 wait 300
 shot c_edit.png
@@ -45,7 +45,7 @@ wait 200
 shot c_preset.png
 tap SEQ
 wait 300
-turn ALGO -1 10
+go C4
 tapkey w3
 wait 200
 shot c_break.png

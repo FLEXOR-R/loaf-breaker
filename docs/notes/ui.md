@@ -10,6 +10,16 @@
   over SysEx: `cu_*`, `ed_*`, `edx_*`, `kit_*`, `app_sysex`), `host.c` (the simulator's: `app_host_cmd`, `app_expect`). Out of track.c: `reset.c` (`RST_*`, `wipe_*`, `reset_do`, `kick_fresh`,
   `reset_all`, `draw_lobotomy`), `selk.c` (the knob functions: `SK_*`, `sk_*`, `selk_*`, the styles), `motion.c` (`mo_*`, `ms_*`), `assign.c` (`as_*`, `hk_*`, `draw_list`).
   `mix_turn` and `lvl_step` are in mixer.c. A move is proved by `tools/img_same.py OLD NEW`: the FM-1's image the same but for the build's number.
+- **The simulator starts as the FM-1 does** (24 Dec 2026). It walked HOME, SEQ, ENV, GLO and ARP in one round, opened SEQ on a grid no tab
+  has, and had REC MODE CLASSIC: 152 of the 242 scenarios stood on a machine nobody owns. Now its buttons, its tabs, SEQ on BAR and REC MODE
+  BLACK KEYS (FLEXOR LAYOUT's, `flexor_lay_fix`) are the FM-1's, a restart (`reboot`, `power`, `crash`) opens HOME (`app_host_reboot` forgets
+  `ui`; the other statics stay, unlike a real power-on), and a new FM-1 has nothing to be told (`set2.news` NEWS_V in app_init when fresh, and
+  after RESET ALL: without it the first press of every scenario, and of every new owner, went to WHAT'S NEW). What a scenario needs otherwise it
+  asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
+  DUCK CROSS MASTER, MIDI SETUP DISPLAY SCREEN_FX SCREEN_SET LIGHTS RESET, ARP BLACK SEL_BLACK REC_BLK REC_K ASSIGN HOME_K4 MOTION M_SET), `go K2`
+  (SEQ on that row: BRK1 BRK2, K S H C 1-4), `recmode 0` (REC records), `news 0` (WHAT'S NEW unseen, in the save too). `go` is for a scenario about
+  what is on a tab; one about the way there presses the buttons. A probe that nothing sets in the build is now a FAIL that says so (it answered
+  what the stack held).
 - Menus (9 Nov 2026, 0.177): ENV is the song (TRACKS, PLAY, DROP, BUILD); RESET is GLO's sixth part (`RST_ON`, ENV's
   reset code in track.c); the knobs' functions are EDIT KICK › KNOBS only. SYSTEM › SETUP K3 MODE (`set.novice`): BEGINNER keeps
   the essentials, as FLEXOR chose them on a checklist (0.229; https://claude.ai/artifact/75VV4U2fH5iouT8789feZN, its
@@ -60,14 +70,14 @@
   400 the other page (the same day, FLEXOR: "double-cliquer et aller sur la page d'après sans faire exprès, ça se fait
   très facilement ... rester appuyé sur Home pour aller sur la deuxième page"; a double click in test88 only; main.c's
   CDJ block, cdj_skip: not after HOME + SELECT / PLAY; from another page PERFORM, held on page 2; the view HOME held
-  flipped is DISPLAY's K1 there, BEGINNER and the host's home_flat as before), DISPLAY code 9: PG_HSET with `ui.hdisp`
+  flipped is DISPLAY's K1 there, BEGINNER as before), DISPLAY code 9: PG_HSET with `ui.hdisp`
   (home_go; global_part clears it; `home_here`; the LIVE domain, the HOME light, SELECT the tempo, GLO SYSTEM's MIDI),
   SELECT the tempo, BRK SEQ's the bar; the LIVE domain, the HOME light. SEQ P1+BP1 BAR LANE FULL STEP
   GROOVE / KICK KEYS (below); ENV DROP BUILD BUILD BRK DROP BANK / TRACKS PLAY
   CHAIN BRK CHAIN (opens on page 1; CUSTOM's page 2 CHAIN BRK CHAIN); LFO 0-3 / 4-6; GLO MIDI SETUP LIGHTS RESET /
   DISPLAY SCREEN FX SCREEN SET (GLO still confirms RESET); ARP 0 1 2 7 8 / 3 4 5 6 (CUSTOM: ASSIGN HOME K4). FX again
-  HOME, EDIT as before. `pb_split` (not BEGINNER, the TUTORIAL, the VST) draws by page; `pb_paged` (and not the host's
-  `home_flat`) changes the buttons and SELECT: the scenarios keep the one round, `home_pages 1` the FM-1's way. WHAT'S
+  HOME, EDIT as before. `pb_split` (not BEGINNER, the TUTORIAL, the VST) draws by page and changes the buttons and SELECT (in the simulator too
+  since 24 Dec 2026: below). WHAT'S
   NEW (main.c `news_up` / `news_draw` / `news_done`): once in EXPERT after the update, set2.news (appended, NEWS_V 2 since HOME's two pages; a
   first start's mode question sets it, tutor.c ask_pick), any press lets it go (written at once stopped: klab_save).
   Probes pbs (domain x 10 + page), news; scenario homepages. The manual's §3 "What moved". The Studio follows the FM-1

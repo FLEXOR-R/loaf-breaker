@@ -5,10 +5,6 @@
 # key 16 K2 TIMING, K3 REPEAT, K4 PITCH; SEL + ARP copies a bank, on another pastes it. HOME › KICKS plays the bank.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickbank.txt app/build/scenarios
 wait 4200
-home_pages 1
-wait 200
-tap SEQ
-wait 300
 expect news 0
 tap SEQ
 wait 500
@@ -125,4 +121,3 @@ wait 4200
 expect kksel 2
 expect kkm 4375
 expect kkmode 3
-home_pages 0

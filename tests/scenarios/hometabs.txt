@@ -12,7 +12,7 @@ turn SELECT -2 10   # (18 Dec 2026: KICKS, a TEST, HOME's last; BRK SEQ before i
 wait 600
 expect page 13
 expect chpg 3
-turn SELECT -1 10
+go CHAOS
 wait 100
 expect chpg 2
 release HOME
@@ -39,10 +39,8 @@ expect page 4
 press HOME
 wait 100
 expect page 0
-turn SELECT 1 10
-wait 100
-release HOME
-wait 300
+go SPLIT
+wait 412
 expect page 1
 press SEL
 turn SELECT -5 10

@@ -166,13 +166,10 @@ wait 300
 bkto AIR
 wait 300
 expect bk_fn 52
-tap HOME
 wait 300
 # SEL + K1: DARK RAW, COLOUR, AIR, ROLL SUB (ARP › ASSIGN's last family, MAKE)
-tap ARP
-wait 300
-turn SELECT 3 10
-wait 300
+go ASSIGN
+wait 710
 expect opage 3
 turn ALGO 6 200
 wait 600
@@ -186,10 +183,8 @@ wait 100
 release SEL
 wait 300
 expect k2dark 6
-tap ARP
-wait 300
-turn SELECT 3 10
-wait 300
+go ASSIGN
+wait 710
 expect opage 3
 turn K1 1 40
 wait 600
@@ -205,10 +200,8 @@ expect k2col 54
 # the PUNCH function on SEL + K1: MACRO's four layers on the 909, a PUNCH mode's DEPTH while one is on
 kset src.punch 1
 kset src.p0 40
-tap ARP
-wait 300
-turn SELECT 3 10
-wait 300
+go ASSIGN
+wait 710
 expect opage 3
 turn ALGO -4 200
 wait 600

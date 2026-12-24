@@ -3,11 +3,8 @@
 # KNOBS. A stored one is written over on KICK › MORE › ASSIGN alone, which names it: elsewhere another kick may play since
 # PRESETS turned, and SAVE is the kicks'. kpre: how many are stored.
 #   app/build/host/loaf-breaker_host tests/scenarios/assignpre.txt app/build/scenarios
-wait 4200
-tap ARP
-wait 150
-turn SELECT 3 10
-wait 150
+go ASSIGN
+wait 4610
 expect opage 3
 expect kpre 0
 # K1 on another function, the list's first (DISTO, whatever functions come after), PRESETS past the nine styles: PRESET 1,

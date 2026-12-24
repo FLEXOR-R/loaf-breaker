@@ -5,10 +5,6 @@
 # bottom left with its rhythm's name. kkview 0 TILES, 1 TOP, 2 SCROLL.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickscroll.txt app/build/scenarios
 wait 4200
-home_pages 1
-wait 200
-tap SEQ
-wait 300
 expect hpos 1
 tap HOME
 wait 300

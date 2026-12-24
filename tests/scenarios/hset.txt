@@ -5,10 +5,8 @@ wait 4200
 tap HOME
 wait 300
 expect page 1
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 shot hset.png
 turn K1 1 10

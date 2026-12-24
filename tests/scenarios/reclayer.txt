@@ -5,6 +5,7 @@
 # REC held or locked (REC x2) a second SEL: the black keys' REC functions, REC + K1-K4's; REC alone nothing.
 #   app/build/host/loaf-breaker_host tests/scenarios/reclayer.txt app/build/scenarios
 wait 4200
+recmode 0
 tap ARP
 wait 300
 turn SELECT 2 10
@@ -31,7 +32,7 @@ expect reck1 4
 shot reclayer_recasn.png
 turn SELECT 1 10
 wait 300
-expect opage 3
+expect opage 0   # (the page round; ASSIGN on ARP's other page)
 tap HOME
 wait 300
 # REC + K1, REC held: its REC function, DISTO, turned (4 detents, 2 a detent)
@@ -277,7 +278,7 @@ wait 200
 expect recmode 0
 turn SELECT 1 10
 wait 300
-expect opage 3
+expect opage 0   # (round: no REC BLK, no REC K)
 tap HOME
 wait 300
 press REC
@@ -297,7 +298,7 @@ expect seq_lane 2
 turn K1 4 10
 wait 100
 expect lane_kick 4369
-tap SEQ
+tap HOME
 wait 300
 expect page 0
 expect recording 1

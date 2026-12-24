@@ -15,7 +15,7 @@ key w10 up
 wait 200
 expect knotes 1
 shot x_kick.png
-turn ALGO 4 10
+go H1
 turn K3 4 10
 wait 200
 shot x_snare.png
@@ -86,7 +86,7 @@ wait 200
 shot x_keq_shape.png
 tap SEQ
 wait 300
-turn ALGO 7 10
+go C2
 turn K3 1 10
 wait 100
 key w4 down

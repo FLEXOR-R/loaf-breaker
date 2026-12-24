@@ -4,12 +4,12 @@
 # opens its other page, on the tab it was left on; SELECT the page's own tabs. HOME: PERFORM KICKS SPLIT GEN BRK SEQ /
 # SPL+ CHAOS CHS+ SHRED; then (FLEXOR: "rester appuyé sur Home pour aller sur la deuxième page") HOME held the other
 # page, DISPLAY page 1's last; HOME alone the page's next tab, HOME + SELECT the page's tabs (SELECT alone the tempo,
-# BRK SEQ's bar). SEQ page 2 KICK KEYS. ENV, LFO, GLO, ARP two pages each. (The
-# simulator's other scenarios keep the one round: home_pages 1 here.) pbs: the domain x 10 + its page (1x HOME, 2x SEQ,
+# BRK SEQ's bar). SEQ page 2 KICK KEYS. ENV, LFO, GLO, ARP two pages each. (news 0: as
+# an older firmware's save, WHAT'S NEW not seen.) pbs: the domain x 10 + its page (1x HOME, 2x SEQ,
 # 3x ENV, 4x LFO, 5x GLO, 6x ARP).
 #   app/build/host/loaf-breaker_host tests/scenarios/homepages.txt app/build/scenarios
 wait 4200
-home_pages 1
+news 0
 wait 200
 expect news 1   # (WHAT'S NEW: once, after the update, EXPERT)
 shot whatsnew.png
@@ -219,4 +219,3 @@ wait 400
 tap FX
 wait 600
 expect hpos 1
-home_pages 0

@@ -102,11 +102,8 @@ wait 6500
 expect brk 0
 expect spv 0
 expect spd 10
-press HOME
-wait 100
-turn SELECT -1 10
-release HOME
-wait 300
+go BRK_SEQ
+wait 414
 expect sppg 0
 turn K4 1 10
 wait 3500

@@ -93,17 +93,15 @@ wait 100
 turn SELECT 1 10
 wait 100
 turn K4 13 10
-turn SELECT 2 10
+go SCREEN_FX
 wait 200
 key w1 down
 wait 30
 key w1 up
 wait 100
 expect sfx_on 2
-turn SELECT 1 10
-wait 150
-turn SELECT 2 10   # (0.9.57: past LIGHTS)
-wait 300
+go RESET
+wait 480
 expect gpage 5
 turn K4 16 10   # (0.9.71: WHITE LENGTH before SEL KEYS; 0.9.72: SPLITS too; 2 Dec 2026: BREAK PATTERNS)
 wait 200

@@ -40,6 +40,7 @@ kickbank S1c its function has moved
 longplay S1c its walk
 seqbsq S1c its walk
 seqfollow S1c its walk
+seqtools S1c ALGORITHM's order of SEQ's rows
 seqview S1c its walk
 stepbrk S1c its function has moved
 
@@ -156,8 +157,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S1d 42 texts too near something, or off their box's middle
-glide_holes S1d its generated walk
+layout S1d 57 texts too near something, or off their box's middle (15 of them on SEQ's break row, S1c's, first looked at once the simulator opened BAR)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio

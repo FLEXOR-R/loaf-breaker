@@ -3,11 +3,8 @@
 # family (DIST, SHAPE, PRE EQ, XSUB, HOME: GATE, BRK FLT, DRUM FLT); K1-K4 that knob a function on, ALGORITHM a family on, PRESETS the styles;
 # SEL + K1 then turns the function picked here (KICK › MORE › K1-K4 SET kept as it is).
 #   app/build/host/loaf-breaker_host tests/scenarios/arpassign.txt app/build/scenarios
-wait 4200
-tap ARP
-wait 150
-turn SELECT 3 10
-wait 150
+go ASSIGN
+wait 4610
 expect opage 3
 expect selk1_fn 5
 # (0.9.86, FLEXOR) a knob not lit: its first turn only lights it, nothing assigned; 400 ms after, its turns assign
@@ -46,6 +43,6 @@ expect selk1_fn 17
 turn PRESET 1 10
 wait 150
 expect selk1_fn 15
-turn SELECT 2 10
+go ARP
 wait 150
 expect opage 5

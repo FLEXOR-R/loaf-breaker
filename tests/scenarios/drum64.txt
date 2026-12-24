@@ -7,7 +7,7 @@ tap SEQ
 wait 200
 expect page 6
 expect seq_lane 2
-turn ALGO 2 80
+go S1
 wait 150
 expect seq_lane 6
 turn K4 -3 10
@@ -19,7 +19,7 @@ expect lane_steps 32
 turn K4 1 10
 wait 150
 expect lane_steps 64
-turn ALGO 2 80
+go S3
 wait 150
 expect seq_lane 8
 key w0 down
@@ -39,10 +39,8 @@ expect lane_steps 64
 tap SAVE
 wait 600
 reboot
-wait 4200
-tap SEQ
-wait 200
-# (the simulator keeps SEQ's lane over a reboot: S3)
+go S3
+wait 4480
 expect seq_lane 8
 expect lane_steps 64
 expect lane_mask 257

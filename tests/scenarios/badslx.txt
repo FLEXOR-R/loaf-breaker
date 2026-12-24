@@ -8,11 +8,8 @@ bad_slx 255
 reboot
 wait 4200
 tap HOME
-wait 300
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 900
 expect page 11
 turn K1 1 10
 wait 200

@@ -9,10 +9,8 @@ tap HOME
 wait 300
 expect lglow 6
 expect lpulse 0
-tap GLO
-wait 200
-turn SELECT 5 10
-wait 300
+go LIGHTS
+wait 630
 expect page 3
 expect gpage 7
 expect ldimk 25

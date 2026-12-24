@@ -138,6 +138,8 @@ void app_redraw(void);
 int app_sysex(const uint8_t *p, uint32_t n);
 
 /* the host simulator's own commands (app_host_cmd in app.c) */
+#define APP_HOST_REBOOT 1
+void app_host_reboot(void);
 #define APP_HOST_CMD
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d);
 #define APP_HOST_FAILS                   /* expect_bpm's failures, counted into the run's */

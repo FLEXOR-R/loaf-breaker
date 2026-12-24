@@ -19,7 +19,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go K2
 wait 100
 key w0 down
 wait 30
@@ -33,7 +33,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S1
 wait 100
 key w0 down
 wait 30
@@ -47,7 +47,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S2
 wait 100
 key w0 down
 wait 30
@@ -61,14 +61,8 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-tap HOME
-wait 300
-press HOME
-wait 100
-turn SELECT -1 10
-wait 300
-release HOME
-wait 300
+go KICKS
+wait 1094
 expect page 0
 expect kkmode 1   # (FLEXOR: REPLACE to start, or the one saved)
 turn K2 -1 10
@@ -167,14 +161,8 @@ expect khits 4   # (STOP ended it: the pattern's)
 tap PLAY
 # (18 Dec 2026, FLEXOR: "la touche 16 ... toujours une touche pour jouer le kick ... quand je reste appuyé dessus ...
 # un menu contextuel ... le fameux on grid"): key 16 held, K1 TIMING, K2 REPEAT, K4 PITCH; K3 the page's.
-tap HOME
-wait 300
-press HOME
-wait 100
-turn SELECT -1 10
-wait 300
-release HOME
-wait 300
+go KICKS
+wait 1094
 turn K1 -1 10
 wait 200
 expect_msg LATCH

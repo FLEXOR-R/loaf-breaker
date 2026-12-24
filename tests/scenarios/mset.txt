@@ -77,7 +77,7 @@ turn K4 5 10
 wait 100
 expect mused 5
 # MOT, the last black-key function (ARP › BLK K3, left of R8): a press, the motions off; again, on
-turn SELECT 2 10
+go ASSIGN
 wait 150
 expect opage 1
 bkto MOT

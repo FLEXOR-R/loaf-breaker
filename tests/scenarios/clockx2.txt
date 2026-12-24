@@ -539,11 +539,8 @@ shot clockx2.png
 tap PLAY
 wait 100
 expect playing 0
-wait 800
-tap HOME
-wait 300
-turn SELECT -84 10
-wait 300
+go SPLIT
+wait 2320
 expect tempo10 860
 tap GLO
 wait 300

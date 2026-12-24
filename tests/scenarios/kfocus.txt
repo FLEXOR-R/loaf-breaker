@@ -3,13 +3,8 @@
 # SUB: the SUB alone; ATTACK's CLICK: the CLICK alone over 50 ms, PUNCH alone over 150; TAIL: the whole tail over a
 # second. K3 back: WHOLE.
 #   app/build/host/loaf-breaker_host tests/scenarios/kfocus.txt app/build/scenarios
-wait 4200
-tap HOME
-wait 200
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 4980
 expect page 11
 turn K2 1 60
 wait 200
@@ -58,14 +53,8 @@ turn K3 -1 60
 wait 200
 expect kfocus 0
 expect wstyle 1
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 200
+go DISPLAY
+wait 1060
 expect page 11
 turn K2 -1 60
 wait 200

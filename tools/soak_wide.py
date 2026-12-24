@@ -301,8 +301,7 @@ def main():
                 out += ["press REC", f"spin ALGO {sgn() * r.randint(5, 60)}", "release REC"]
             t += 400
         elif x < 0.675:                                  # a chain of 4 or 8 on SONG › CHAIN (or BRK CHAIN), then its C
-            out += ["tap HOME", "tap ENV", "wait 100", "turn SELECT -20 1", "wait 50",
-                    f"turn SELECT {r.choice([8, 9])} 10", "wait 100"]
+            out += [f"go {r.choice(['CHAIN', 'BRK_CHAIN'])}", "wait 100"]
             n = r.choice([3, 4, 4, 8, 8, 5])
             for i in range(n):
                 out += [f"turn K2 {'-20' if i == 0 else '1'} 10", f"turn K3 {r.randint(1, 30)} 10", "wait 30"]

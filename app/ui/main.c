@@ -721,11 +721,11 @@ static void ctl_leds(void)
  * after the update (set2.news under NEWS_V); any button or key lets it go, written at once while stopped (else with the
  * next SAVE / AUTO SAVE); the press does nothing else */
 static uint8_t news_drawn;
-static uint32_t pb_paged(void);
+static uint32_t pb_split(void);
 static uint32_t news_nov(void);
 static uint32_t news_up(void)
 {
-    return !LB_CUSTOM && set2.news < NEWS_V && (pb_paged() || news_nov()) &&
+    return !LB_CUSTOM && set2.news < NEWS_V && (pb_split() || news_nov()) &&
            set.tut != 0xFDu && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages, not the public's
                                           * news; 23 Dec 2026: BEGINNER too, its KICK pages changed) */
 }
@@ -804,17 +804,16 @@ static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turne
 #define HOME_N 9u                        /* (18 Dec 2026, a TEST: 8 KICKS, PG_HOME with ui.hkick) */
 /* HOME's tabs on the FM-1 (18 Dec 2026): EXPERT, PERFORM and KICKS (0, 8); GENERATOR .. BRK SEQ (1..7) SEQ's second
  * page (pb_*, below). HOME twice (the other page) a TEST of the same day, gone. BEGINNER, the TUTORIAL and the VST one
- * round as before; the host simulator too (home_flat: its scenarios, the host command home_pages 1 the FM-1's way). */
+ * round as before (the simulator as the FM-1 since 24 Dec 2026). */
 #if LB_BIG
 #define HM_BIG 1u
 #else
 #define HM_BIG 0u
 #endif
-static uint8_t home_flat;
 #define HM_HOLD_MS 400u                  /* (HOME held: the other page, EXPERT on the FM-1) */
 static uint32_t home_pg(uint32_t p) { (void)p; return 0u; }   /* (HOME's second page: SPLIT+ CHAOS CHAOS+
                                           * SHRED) */
-static uint32_t home_paged(void) { return !HM_BIG && !NOVICE && !tut_on() && !home_flat; }
+static uint32_t home_paged(void) { return !HM_BIG && !NOVICE && !tut_on(); }
 static uint32_t home_in;                 /* (HOME reached from another page, its ms) */
 static uint32_t home_here(void)          /* (HOME's tabs: its pages, and DISPLAY reached from HOME) */
 {
@@ -861,13 +860,11 @@ static uint32_t home_next(uint32_t p, int32_t d)
  * GROOVE, SEQ again HOME); ENV: DROP BUILD
  * BUILD BRK DROP BANK / TRACKS PLAY CHAIN BRK CHAIN; LFO: LEVELS ROUTING MASTER DYNAMICS / FILTERS BRK MIX CROSS; GLO:
  * MIDI SETUP LIGHTS RESET / DISPLAY SCREEN FX SCREEN SET; ARP: ARP BLACK SEL BLK REC BLK REC K / ASSIGN HOME K4 MOTION
- * M SET. FX and EDIT as before (FX again HOME). BEGINNER, the TUTORIAL, the VST one page as before; the host simulator
- * too (home_flat: its scenarios; home_pages 1 the FM-1's way), its tabs drawn by page all the same. */
+ * M SET. FX and EDIT as before (FX again HOME). BEGINNER, the TUTORIAL, the VST one page as before. */
 static const char *dom_name(void);
 static uint8_t pb_last[PB_N][2] = {{0u, 0u}, {0u, 3u}, {0u, 10u}, {2u, 0u}, {0u, 4u}, {0u, GLO_HSET}, {0u, 3u}};
 static uint32_t pb_split(void) { return !HM_BIG && !NOVICE && !tut_on(); }   /* (the tabs drawn by page) */
-static uint32_t pb_paged(void) { return pb_split() && !home_flat; }   /* (a button again: its other page) */
-static uint32_t news_nov(void) { return NOVICE && !HM_BIG && !tut_on() && !home_flat; }   /* (BEGINNER, the FM-1) */
+static uint32_t news_nov(void) { return NOVICE && !HM_BIG && !tut_on(); }   /* (BEGINNER, the FM-1) */
 static uint32_t pb_dom(void)
 {
     if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL))
@@ -3997,11 +3994,6 @@ static void draw_foot(const brk_status_t *st)
 
 void app_ui_init(void)
 {
-#if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG
-    if (!rl_ok())                        /* (0.9.93: the simulator's scenarios, on FLEXOR LAYOUT, written with REC
-                                          * recording: REC MODE CLASSIC there unless one sets it) */
-        (void)rl_at(0u);
-#endif
 #if LB_HANDS
     pfull_boot();                        /* (hands: the patterns written) */
 #endif
@@ -4016,11 +4008,7 @@ void app_ui_init(void)
     ui.ksect = 0u;                       /* (LOAF BREAKER, 0.253, FLEXOR: the KICK menu opens on ATTACK's PRESET, the
                                           * built-in kicks first; 0.205-0.252 on BODY, its MIX) */
     ui.ppage = PP_PRESET_PAGE;           /* (29 Nov 2026, FLEXOR: the drums open on their PRESET tab, as the kick on P) */
-#if !(defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG)
-    ui.seqv = SV_BAR;                    /* (29 Nov 2026, a TEST: SEQ opens on BAR; the simulator's scenarios on the grid) */
-#else
-    home_flat = 1u;                      /* (18 Dec 2026: the simulator's scenarios, written on HOME's one round) */
-#endif
+    ui.seqv = SV_BAR;                    /* (29 Nov 2026, a TEST: SEQ opens on BAR) */
 #if CH_LOGO
     if (splash_t <= 1u)                  /* LOAF BREAKER: the splash stays (no clock when it was drawn: from now) */
         splash_t = plat_ms() | 1u;

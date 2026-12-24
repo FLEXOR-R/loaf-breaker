@@ -75,10 +75,10 @@ wait 300
 tap ARP
 wait 300
 expect opage 0
-turn SELECT -1 10
+go HOME_K4
 wait 200
 expect opage 6
-turn SELECT 1 10
+go ARP
 wait 200
 expect opage 0
 tap HOME

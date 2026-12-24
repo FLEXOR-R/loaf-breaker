@@ -3,6 +3,7 @@
 # plays the drum, on any page; with REC on and playing it is written into its lane, as MIDI notes 36 38 42 39.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumkeys.txt app/build/scenarios
 wait 4200
+recmode 0   # (REC records)
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
 tap ARP
 wait 300

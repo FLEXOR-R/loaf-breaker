@@ -3,13 +3,8 @@
 # FLEXOR: BRK SEQ in the tempo's 16ths, as before 0.9.110); DOUBLE (13 Dec 2026, FLEXOR: the break at twice the
 # tempo, two of its steps a 16th), the last to the right; NORMAL again.
 #   app/build/host/loaf-breaker_host tests/scenarios/breaktime.txt app/build/scenarios
-wait 4200
-tap HOME
-wait 300
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 5180
 expect page 11
 expect bhalf 0
 turn K4 1 10

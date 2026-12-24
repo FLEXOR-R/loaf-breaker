@@ -4968,8 +4968,10 @@ void app_init(void)
                 memset(kfxm.kme, 0, sizeof kfxm.kme);
 #endif
         }
-        if (fresh)
+        if (fresh) {
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
+            set2.news = NEWS_V;          /* (24 Dec 2026: nothing moved for a new owner: no WHAT'S NEW) */
+        }
 #if MS_FACT
         if (fresh && fact_new)
             scene_factory();

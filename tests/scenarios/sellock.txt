@@ -17,7 +17,7 @@ shot sel_locked.png
 tap SEL
 wait 600
 expect sel_lock 0
-turn SELECT 1 10
+go SPLIT
 wait 100
 expect tempo10 1700
 tap SEL

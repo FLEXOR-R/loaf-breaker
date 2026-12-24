@@ -18,7 +18,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go K2
 wait 100
 key w0 down
 wait 30
@@ -32,7 +32,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S1
 wait 100
 key w0 down
 wait 30
@@ -46,7 +46,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go S2
 wait 100
 key w0 down
 wait 30
@@ -60,7 +60,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go H1
 wait 100
 key w4 down
 wait 30
@@ -68,7 +68,7 @@ key w4 up
 key w12 down
 wait 30
 key w12 up
-turn ALGO 1 10
+go H2
 wait 100
 key w4 down
 wait 30

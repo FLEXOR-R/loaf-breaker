@@ -28,17 +28,8 @@ wait 400
 expect page 0
 shot tu_blocked.png
 press SEL
-tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
-wait 150
-tap GLO
+go PERFORM
+wait 1230
 release SEL
 wait 300
 expect tut 8
@@ -70,9 +61,8 @@ shot tu_lost_b.png
 tap GLO
 wait 200
 expect_msg QUIT THE TUTORIAL?
-wait 3500
-tap GLO
-wait 200
+go PERFORM
+wait 3780
 expect tut 8
 expect_msg QUIT THE TUTORIAL?
 tap GLO

@@ -3,11 +3,8 @@
 # the same list as ASSIGN (its family HOME: GATE, BRK FLT, DRUM FLT); HOME's K4 then turns the function picked (SUB DECAY
 # as before until one is); GATE a knob function of its own (SEL + K1-K4, MOTION).
 #   app/build/host/loaf-breaker_host tests/scenarios/homek4.txt app/build/scenarios
-wait 4200
-tap ARP
-wait 150
-turn SELECT 4 10
-wait 150
+go HOME_K4
+wait 4620
 expect opage 4
 shot homek4.png
 # ALGORITHM: three families on, from SHAPE (SUB DECAY) to HOME: its first, GATE
@@ -21,10 +18,8 @@ expect homek4 30
 expect hgate 80
 shot homek4_home.png
 # back: one place on, BRK FLT; HOME's K4 the break's filter
-tap ARP
-wait 150
-turn SELECT 4 10
-wait 150
+go HOME_K4
+wait 420
 turn K1 1 10
 wait 150
 expect homek4 28
@@ -34,10 +29,8 @@ turn K4 3 10
 wait 100
 expect brk_dj >0
 # GATE as SEL + K1 (ARP › ASSIGN's HOME family)
-tap ARP
-wait 150
-turn SELECT 3 10
-wait 150
+go ASSIGN
+wait 410
 turn ALGO 4 10
 wait 150
 expect selk1_fn 30

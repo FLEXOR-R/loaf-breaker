@@ -4,10 +4,8 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/plview.txt app/build/scenarios
 wait 4200
 expect plv16 0
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 press SEL
 wait 50
@@ -44,10 +42,8 @@ turn ALGO -5 10
 wait 200
 expect plrow 0
 # back to 32: the left bar's five rows, then the right bar's
-tap GLO
-wait 200
-turn SELECT 2 10
-wait 300
+go DISPLAY
+wait 600
 expect page 11
 press SEL
 wait 50
