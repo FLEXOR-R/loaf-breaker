@@ -216,6 +216,13 @@
     one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
   - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
   - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.
+  - A chain whose patterns have breaks of their own plays them with their kicks (24 Dec 2026, TEST 1 played as a stranger: C1 of a new FM-1, P2 P3 P2 P4,
+    had P4's AMEN19 a pattern late, over P2 and P3). Three causes, all in the asking: the change that ended put `set.brk` back over the one asked
+    meanwhile, so that pattern asked for its own twice and the next one's came too late (main.c break_poll: `set.brk` stays the one asked); a chain's drop
+    asked, every break waited for it, up to a round (scene.c `brk_held`: they wait in the build itself, and before it only where a hand picked one;
+    FLEXOR's rule of 29 Nov on a break during a build is as it was: the last pattern before the drop keeps the break playing); a pattern of four bars
+    after another had the next one's break from its third bar (scene_poll looked at its place before the pattern had begun). Probe `bheard`: the break
+    really playing, 1 + its number, by its name (`brk` is the one asked for). Scenarios scenechain, scenedrop.
   - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
     seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
     after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.
