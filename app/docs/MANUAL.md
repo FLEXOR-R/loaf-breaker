@@ -351,7 +351,6 @@ While the key is held, **K1–K4 set its loop**. They belong to that key **and t
 its own white keys, so you can chop each one its own way. A key with a loop of its own has a dot on its block.
 
 ![Key 6 held: its loop zoomed in](img/key-held.png "A key held")
-![Key 5 held: its slice effect, a low-pass](img/key-fx.png "A slice effect")
 
 | Knob | Sets |
 | --- | --- |
@@ -364,24 +363,16 @@ its own white keys, so you can chop each one its own way. A key with a loop of i
 one pressed loops; let it go and the lowest still held takes over. The black keys still work on top (REV turns the
 loop round, a roll takes it over).
 
-**Slice effects.** Hold a key and press **FX**: K1–K4 turn to that slice's own effect, heard whenever the slice plays
-(the loop, its key, a roll). FX again goes back to the loop.
-
-| Knob | Sets |
-| --- | --- |
-| K1 EFFECT | OFF, LO-PASS, HI-PASS, CRUNCH, DRIVE, RING MOD, ECHO (the slice thrown into the delay), VERB (into the reverb) |
-| K2 AMOUNT | How much: darker, thinner, crunchier, the ring's pitch, the throw's level |
-| K3 TONE | The filters' resonance, RING MOD's mix |
-| K4 LEVEL | The slice's own level: accents, ghost notes |
-
-A block whose slice has an effect shows its tag (LP, HP, CR, DR, RM, EC, VB, LV). ECHO and VERB throw only that slice:
-put a DELAY or a REVERB in the FX chain with LFO › ROUTING's FX low, and only the slices you marked ring out, the dub
-throw.
+**Slice effects.** Until 0.9.138 a key held + FX gave a slice an effect or a level of its own. No page sets one any more: the
+black keys and ARP do it by hand (§5, §6). Those you saved **play on**, their tag on the block (LP, HP, CR, DR, RM, EC, VB,
+LV); a RESET of the white keys (GLO › RESET) takes them off.
 
 ### KICKS
 
 From a player's idea: the white keys play the kick. HOME's second tab; its sixteen tiles are the keys, each with its
 rhythm in sixteen dots, a row a beat.
+
+![KICKS: key 3 held, its sixteenths playing in place of the pattern's kicks](img/home-kicks.png "KICKS")
 
 **Hold a key, 1–15**: its rhythm, from the next 16th, for as long as you hold it. 1 4/4, 2 1/8, 3 1/16, 4 1/8T, 5 HALF,
 6 1 7, 7 1 7 11, 8 1 3 7 11, 9 1 7 11 15, 10 1 11, 11 1 4 7 10 13, 12 1 4 7 9 12 15, 13 OFFBEAT, 14 1 2 5 9 13, 15 4/4 +
@@ -1683,7 +1674,6 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | HOME + PLAY | Back to bar 1 |
 | LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |
 | FX held + ALGORITHM | Move the slot along the chain |
-| A white key held + FX | Its slice effect |
 | Several steps held on SEQ + K1–K4 | Their note, ROLL, CHANCE, NUDGE, all at once |
 | OCT− + OCT+ | The break's pitch back to 0 |
 | Keys 1–4 on EDIT | Stopped: hear the kick, snare, hat, clap |

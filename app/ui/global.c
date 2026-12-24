@@ -2075,13 +2075,6 @@ static void chaos_style(uint32_t n)      /* (a style: both parts' settings at on
 static void chaos_preset_turn(int32_t d)
 {
     uint32_t n = set2.ch[5] && set2.ch[5] <= CH_STYLES ? set2.ch[5] - 1u : (d > 0 ? CH_STYLES - 1u : 0u);
-    if (ui.chpg == 3u) {
-        if (NOVICE)
-            pe_turn(0, d);
-        else
-            poly_preset_turn(d);
-        return;
-    }
     chaos_style((n + (d > 0 ? 1u : CH_STYLES - 1u)) % CH_STYLES);
 }
 /* the loop's 32 16ths as CHAOS plays them: each its role's letter and colour, full when it is another slice than the

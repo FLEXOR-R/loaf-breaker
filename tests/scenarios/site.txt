@@ -1,15 +1,26 @@
 # LOAF BREAKER: the site's screenshots the other scenarios don't give (tools/site_shots.sh copies them into
-# app/docs/img): playing (the CDJ view), HOME held (the slices), the SEL card, a key held, RESET ALL's screen.
+# app/docs/img): playing (the CDJ view), SEL + HOME (the slices), the SEL card, a key held, RESET ALL's screen.
 #   app/build/host/loaf-breaker_host tests/scenarios/site.txt app/build/scenarios
 wait 4200
 tap PLAY
 wait 1800
 shot site_cdj.png
-press HOME
-wait 700
+press SEL
+wait 40
+tap HOME
+wait 40
+release SEL
+wait 2000
+at PERFORM
+expect hblocks 1
 shot site_slices.png
-release HOME
+press SEL
+wait 40
+tap HOME
+wait 40
+release SEL
 wait 400
+expect hblocks 0
 tap SEL
 wait 900
 expect help 1

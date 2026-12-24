@@ -25,9 +25,9 @@ from PIL import Image
 out, img, ldr = map(Path, sys.argv[1:4])
 MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade, its pictures named by section)
     "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "site_selhelp",
-    "home-perform": "site_cdj", "home-slices": "home_slices", "home-split": "split_page", "home-chaos": "chaos_page",
+    "home-perform": "site_cdj", "home-slices": "site_slices", "home-kicks": "kickkeys", "home-split": "split_page", "home-chaos": "chaos_page",
     "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
-    "key-held": "site_held", "key-fx": "x_key_fx",
+    "key-held": "site_held",
     "blackkeys": "a_blackkeys", "pad-roll": "p_roll8", "pad-vinyl": "p_stop", "selblack": "sk_page",
     "recblack": "reclayer_recblk", "arp": "a_thru_split", "assign": "arpassign", "motion": "motion", "mset": "mset",
     "seq-bar": "sv_bar", "seq-prow": "scene_set", "seq-step": "stepsheld", "seq-stepbrk": "stepheir_332", "seq-kickkeys": "kkb_edit",
