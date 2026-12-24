@@ -189,11 +189,16 @@ static int pg_there(uint32_t r)          /* (a line with a part in the row) */
  * of the line shown, a chip each, one drawing for every page, in the rows where the kick's have always been: 174..188, over the black
  * keys' names. A line with one part in the row has none; the KICK's and DROP's pages of before draw their own until their doors are filled */
 #define CHIP_Y 174u
+static int pg_row_has(uint32_t r, uint32_t p)   /* (in the row; the one shown stays there until it is left, though it has gone) */
+{
+    uint32_t q;
+    return pg_here(r, p) || (pg_at(&q) == r && q == p);
+}
 static uint32_t pg_parts(uint32_t r)     /* (how many of a line's parts are in the row) */
 {
     uint32_t i, n = 0u;
     for (i = 0; i < ROW[r].n; i++)
-        n += pg_here(r, ROW[r].first + i) != 0;
+        n += pg_row_has(r, ROW[r].first + i) != 0;
     return n;
 }
 static int pg_low(void)
@@ -244,7 +249,7 @@ static const char *pg_sent(uint32_t r, uint32_t p)
 static const char *pg_chip(uint32_t r, uint32_t p)
 {
     const char *const *w = pg_door(r)->part ? pg_door(r)->part : PG_W[ROW[r].door].part;
-    return r == R_KP + 4u && p == ROW[r].first + 7u && pg_here(r, p + 1u) ? KP_WT : w ? w[p] : "";   /* (DIST with WAVE and DRIVE ENV: nine
+    return r == R_KP + 4u && p == ROW[r].first + 7u && pg_row_has(r, p + 1u) ? KP_WT : w ? w[p] : "";   /* (DIST with WAVE and DRIVE ENV: nine
                                           * names, WAVE's reads WT) */
 }
 /* (20 Dec 2026, FLEXOR of DIST's ten: "c'est pas très lisible": the biggest letters that fit with none squeezed: the small ones (XS) with
@@ -261,7 +266,7 @@ static void pg_chips(void)
     for (t = 0;; t++) {
         f = TRY[t][0] ? &FONT_XS : &FONT_T;
         for (w = TRY[t][2] * (n - 1u), i = 0; i < ROW[r].n; i++)
-            if (pg_here(r, ROW[r].first + i))
+            if (pg_row_has(r, ROW[r].first + i))
                 w += (uint32_t)text_w(f, pg_chip(r, ROW[r].first + i)) + TRY[t][1];
         if (w <= 232u || t == 6u)
             break;
@@ -271,7 +276,7 @@ static void pg_chips(void)
     for (i = 0; i < ROW[r].n; i++) {
         const char *c = pg_chip(r, ROW[r].first + i);
         int on = ROW[r].first + i == p;
-        if (!pg_here(r, ROW[r].first + i))
+        if (!pg_row_has(r, ROW[r].first + i))
             continue;
         q = (uint32_t)text_w(f, c) + TRY[t][1] + w / n + (k++ < w % n);
         cv_rect(x, 0, (int32_t)q, 15, on ? C_HI : C_BLOCK);
