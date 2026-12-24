@@ -383,6 +383,10 @@
   and CLEAN SUB's only as the knob leaves 0. A kick that used CLEAN SUB already got 3 to 8 dB louder at the knob's
   first detent, and turning back didn't undo it; a motion or a PRESET 1-4 saved before marked the kick at its first
   PLAY. Scenario kickkeep, probe k2fix (public: kickmotion, on evo/a).
+- **After forty minutes on the FM-1** (FLEXOR, the evening of 24 Dec 2026): "c'est très bien en terme de diversité de kick y'a encore des choses a creuser mais
+  on va dans la bonne direction". The range is right, more of the same direction wanted. In reserve, each to be heard before it goes in, one or two a TEST
+  (evo/design/SPEC.md 11.8, S7): SWELL (the dirt goes, and comes back up before the next kick), CLOSE (left, the dirt closes sooner and leaves the SUB),
+  REV BASS under CHOP, two more amps.
 - **A kick is judged twice: bare, and with its stages on** (FLEXOR, 24 Dec 2026, hearing the twelve new kicks again): "il y a un truc que j'avais pas
   considéré, c'est que j'avais pas enlevé le drive, la disto et tout ce genre de paramètres. Mais effectivement, en les enlevant et en les remettant, par
   exemple, à nu, il y a des kicks qui sont très bien. Donc en fait, ça remet peut-être en question ce que j'ai répondu sur l'ancien. [...] les deux premiers
