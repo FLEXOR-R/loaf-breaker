@@ -18,10 +18,11 @@ static int fails, checks;
 #else
 #define FXKICK brk_fx_kick
 #endif
-#define SEC (44100u * 6u)
+#define SEC (44100u * 8u)
 static float out[SEC + BLOCK];
 /* a whole kick: every setting that the main loop hands to the engine */
 typedef struct {
+    int stack;                           /* (STACK: its attack this same kick with a 909) */
     kick_t k;
     int8_t syn[KS_N];
     kick_lab_t lab;
@@ -72,7 +73,10 @@ static void put(const kit_t *z)
     kick_set_wv(&z->wv);
     kick_set_me(&z->me);
     kick_set_src(&z->src);
-    kick_set_stack(0, 0, 0);
+    if (z->stack)
+        kick_set_stack(&z->k, z->syn, &z->lab);
+    else
+        kick_set_stack(0, 0, 0);
     kick_set_solo(0);
 }
 /* n samples of the kick alone, struck at hit[] (samples from here, in order), the beat spb samples; at block kb (0: never) the kick
@@ -302,7 +306,116 @@ static void test_tremolo(void)
     brk_fx_set_kick_slot(0, &off);
 }
 
-int main(void)
+/* the lows' level (under ~300 Hz), 30 ms at a time every 10 */
+#define WINS 480u
+static float lv_a[WINS], lv_b[WINS];
+static void levels(float *lv, uint32_t from)
+{
+    static float q[(WINS + 4u) * 441u];
+    float z0 = 0.0f, z1 = 0.0f;
+    uint32_t i, w;
+    for (i = 0; i < sizeof q / sizeof *q; i++) {
+        z0 += (out[from + i] - z0) * 0.042f;
+        z1 += (z0 - z1) * 0.042f;
+        q[i] = z1;
+    }
+    for (w = 0; w < WINS; w++)
+        lv[w] = (float)rms(q + w * 441u, 1323u);
+}
+/* the five SUBs of 24 Dec 2026 where nobody had tried them: from a low note to a high one, at 100 to 280 BPM and on a clock that
+ * follows, two hits a 32nd apart, X4 and TRI, with STACK, on a clean kick and a driven one, at every COLOUR. Beside a 909 in their
+ * place: the SUB is never gone (STACK: the note moving off the attack's took 15 dB of it), no peak for the limiter to turn the kick
+ * down for (PITCH UP's: twice a 909's), no tick, and it dies when the 909 does */
+enum { BEATS, PAIRS, X4, TRI, CLOCK, WAYS };
+static const char *const WAY[WAYS] = {"beats", "32nds", "X4", "TRI", "a clock"}, *const KIT[] = {"clean", "driven", "STACK"};
+static const uint8_t COL[] = {0, 14, 35, 64, 85, 100};
+static const float TB[] = {100.0f, 160.0f, 280.0f};
+static const int8_t NOTE[] = {-6, 1, 8};
+static void new_sub(uint32_t d, uint32_t w, uint32_t b, uint32_t n, uint32_t t, uint32_t c, float low)
+{
+    static uint32_t was = 99999u, end_a;
+    static float ref;
+    uint32_t hit[20], nh = 0u, i, h, x, p, k, j, len, end = 0u, now = d * 1000u + w * 100u + b * 10u + n;
+    uint32_t m = w == X4 ? 4u : w == TRI ? 3u : w == PAIRS ? 2u : 1u;
+    float spb = 44100.0f * 60.0f / TB[b], worst = 1.0f, pk = 0.0f, tick = 0.0f;
+    kit_t z;
+    plain(&z);
+    if (!d) {
+        z.k.l[KL_SUB].fx = KFX_OFF;
+        z.k.intensity = 0.0f;
+    }
+    z.stack = d == 2u;
+    z.lab.src = 1u;
+    z.lab.cross = 60u;
+    z.lab.fade = 100u;
+    z.syn[KS_TUNE] = NOTE[n];
+    z.src.col = COL[c];
+    for (i = 0; i < 4u; i++)
+        for (h = 0; h < m; h++)
+            hit[nh++] = LEAD + (uint32_t)(((float)i + (float)h / (w == PAIRS ? 8.0f : (float)m)) * spb);
+    len = hit[nh - 1u] + 44100u * 3u;
+    for (i = now == was ? 1u : 0u; i < 2u; i++) {   /* (the 909 first, once for all that stand in its place) */
+        z.src.sub = i ? (uint8_t)t : KSM_909;
+        kick_init();
+        put(&z);
+        for (p = k = j = 0; p < len; p += BLOCK, j++) {   /* (the clock: the beat's length another at every block, as one that follows gives it) */
+            uint16_t at[4];
+            uint32_t nat = 0u;
+            for (; k < nh && hit[k] < p + BLOCK; k++) {
+                if (k % m == 0u)
+                    kick_beat(hit[k] - p);
+                at[nat++] = (uint16_t)(hit[k] - p);
+            }
+            kick_set_beat(w == CLOCK ? spb * (1.0f + 0.004f * sinf((float)j * 1.7f) + 0.03f * sinf((float)j * 0.02f)) : spb);
+            kick_pitches(0);
+            kick_render(out + p, BLOCK, at, nat);
+        }
+        levels(i ? lv_b : lv_a, LEAD);
+        for (pk = 0.0f, x = LEAD; x < len - BLOCK; x++) {
+            pk = fabsf(out[x]) > pk ? fabsf(out[x]) : pk;
+            end = fabsf(out[x]) > 1e-4f ? x : end;
+        }
+        if (!i) {
+            was = now;
+            ref = pk;
+            end_a = end;
+        }
+    }
+    for (i = 0; i < nh; i++) {           /* (from 60 ms after a hit to the next) */
+        uint32_t a = hit[i] - LEAD + 2646u, e = (i + 1u < nh ? hit[i + 1u] : hit[i] + (uint32_t)spb) - LEAD;
+        for (x = a / 441u + 1u; x * 441u + 1764u < e && x < WINS; x++)
+            if (lv_a[x] > 0.02f * ref && lv_b[x] / lv_a[x] < worst)
+                worst = lv_b[x] / lv_a[x];
+        for (x = a; x + 3u < e; x++) {   /* (a step from one sample to the next that the ones beside it do not share: a driven wave has its own) */
+            const float *q = out + LEAD + x;
+            float s0 = fabsf(q[1] - q[0]), s1 = fabsf(q[2] - q[1]), s2 = fabsf(q[3] - q[2]);
+            s1 -= s0 > s2 ? s0 : s2;
+            tick = s1 > tick ? s1 : tick;
+        }
+    }
+#define CASE "SUB %u, COLOUR %u, %s at %g BPM, note %+d, %s: "
+#define CASE_A (unsigned)t, (unsigned)COL[c], WAY[w], (double)TB[b], (int)NOTE[n], KIT[d]
+    CHECK(worst > low, CASE "the lows fall %.1f dB under a 909's", CASE_A, 20.0 * log10((double)worst));
+    CHECK(pk < ref * (d ? 1.75f : 1.4f), CASE "a peak %.1f dB over a 909's", CASE_A, 20.0 * log10((double)(pk / ref)));
+    CHECK(d || tick < 0.03f * ref, CASE "a tick, %.0f dB", CASE_A, 20.0 * log10((double)(tick / ref) + 1e-9));
+    CHECK(end < end_a + 13230u, CASE "still sounding %.2f s after a 909 has died", CASE_A, (double)((float)end - (float)end_a) / 44100.0);
+}
+static void test_new_subs(int all)       /* (all: 4050 cases, two minutes; else 90 that go round them) */
+{
+    uint32_t d, i, t, c;
+    for (d = 0; d < 3u; d++)             /* (MOTOR's STALL too: its long last step was said to lose the SUB; it holds it) */
+        for (i = 0; i < 3u; i++)
+            new_sub(d, i == 1u ? CLOCK : BEATS, (d + i) % 3u, i, KSM_MOTOR, sizeof COL - 1u, 0.7f);
+    for (d = 0; d < 3u; d++)
+        for (i = 0; i < (all ? WAYS * 9u : 1u); i++)
+            for (t = KSM_PITCHDN; t < KSM_N; t++)
+                for (c = 0; c < sizeof COL; c++) {
+                    uint32_t k = all ? i : d * 17u + (t - KSM_PITCHDN) * 7u + c * 11u;
+                    new_sub(d, k % WAYS, k / WAYS % 3u, k / (WAYS * 3u) % 3u, t, c, 0.32f);
+                }
+}
+
+int main(int argc, char **argv)
 {
     brk_fx_init();
     kick_init();
@@ -311,6 +424,7 @@ int main(void)
     test_leftovers();
     test_split_key();
     test_tremolo();
+    test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

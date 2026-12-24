@@ -508,6 +508,11 @@ static volatile int8_t p_asyn[KS_N];
 static volatile kick_lab_t p_alab;
 static volatile uint8_t p_aon, p_solo;
 static kv_t kv2;                         /* the attack's voice */
+#if CUT_STACK
+#define st_on 0
+#else
+static uint8_t st_on;
+#endif
 BRK_COLD void kick_set_lab(const kick_lab_t *l) { *(kick_lab_t *)&p_lab = *l; }
 BRK_COLD void kick_set_stack(const kick_t *k, const int8_t *syn, const kick_lab_t *l)
 {
@@ -2480,10 +2485,18 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
         z = z < p ? z : p;
         z = (z > n ? z : n) - l * c->t3;
         if (TN_TP(c->tm)) {              /* (PITCH DN, PITCH UP, MOTOR UP: the gain on its way: tp_seg) */
-            float g = v->tg += v->tw;
+            float y = out, g = v->tg += v->tw;
             out += g * (out - l);
-            if (g > 0.0f)
+            if (g > 0.0f) {              /* (its dirt takes it no higher than it was, or than the lows' tops and a third: PITCH UP's peaks,
+                                          * twice a 909's, had the limiter turn the kick down) */
                 out -= g * c->t8 * z;
+                p *= 1.3f;
+                n *= 1.3f;
+                p = p > y ? p : y;
+                n = n < y ? n : y;
+                out = out < p ? out : p;
+                out = out > n ? out : n;
+            }
         } else if (c->tm != TN_MOTOR) {
             float y;
             v->tg += (c->t8 - v->tg) * c->t9;
@@ -2697,9 +2710,17 @@ BRK_COLD static void hit_over(kv_t *v, const kc_t *c, float *out, uint32_t n)
  * every hit. The voice goes there in a straight line, an addition a sample: no jump, so no click.
  * tl2 tt the note's share and its step a sample, tg tw the dirt's, tz how much of the type there is: none for 30 ms after the hit
  * (it is PUNCH's), all of it at 60; let in in a tail, 30 ms; let out (t9 below 0), 30 ms down from where the two were */
+BRK_COLD static float tp_in(const kc_t *c, uint32_t t)   /* (tz t samples after the hit, 0 at the most. With STACK all of it only when
+                                          * the attack's voice has gone: a note beside one that moves off it made a hole, 15 dB of the
+                                          * SUB on KICK 20) */
+{
+    float h = st_on ? (float)c->x1 * (1.0f / 1323.0f) - 1.0f : 1.0f;
+    h = (float)t * (1.0f / 1323.0f) - (h > 1.0f ? h : 1.0f);
+    return h < 0.0f ? h : 0.0f;
+}
 BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
 {
-    float z = v->t ? v->tz : -1.0f, h = z + c->t9, r = 0.0f, g = 0.0f;
+    float z = v->t ? v->tz : tp_in(c, 0u), h = z + c->t9, r = 0.0f, g = 0.0f;
     h = h < 1.0f ? h : 1.0f;
     if (c->t9 < 0.0f) {
         h = h > 0.0f ? h : 0.0f;
@@ -2885,11 +2906,6 @@ void kick_pitches(const float *pm) { ks_pm = pm; }
 
 /* LOAF BREAKER LAB: STACK, the attack's voice over the kick's own until the hand-over, then the kick alone (SOLO:
  * either alone) */
-#if CUT_STACK
-#define st_on 0
-#else
-static uint8_t st_on;
-#endif
 static inline float kk_tick(const kc_t *c, const kc_t *c2 KK_PAR)
 {
     uint32_t t = kv.t;
@@ -2969,7 +2985,7 @@ BRK_COLD static void tn_run(kv_t *v, kc_t *c)
     if (tn_on == TN_MOTOR)
         tn_seek(v, c);
     else if (TN_TP(tn_on))               /* (tp_seg: in from here, never in the hit's own 30 ms) */
-        v->tz = brk_clampf((float)v->t * (1.0f / 1323.0f) - 1.0f, -1.0f, 0.0f);
+        v->tz = tp_in(c, v->t);
 }
 static uint8_t ks_fat;                   /* MOTEUR 2: subfat: which of the three played last (another while the kick sounds:
                                           * kick_last fades the jump) */
