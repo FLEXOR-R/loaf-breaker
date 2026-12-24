@@ -215,10 +215,10 @@ SEL + SEQ), SEL + SAVE (undo) and SEL + REC (clear). Locked, they say HOLD SEL a
 | PRESETS | The kick (KICK 1–20), on any page; in the KICK menu, where PRESETS alone is the kick: the pattern |
 | ENV | A build, then the drop (§8) |
 | EDIT | The next source: KICK, DRUMS, BREAK |
-| ARP | GROOVE (§7); on a kick, a drum or a drop: copy it, then paste it on another |
+| ARP | What the page shows (a kick, a drum, a drop, a break pattern, a bar of SEQ, a KICK KEYS bank): copy it, then paste it on another |
 | SEQ | Copy the pattern; on another, paste it |
 | SAVE | Undo (again: redo) |
-| REC | On SEQ: clear the lane shown |
+| REC | Clear what the page shows: the row on SEQ and BRK SEQ, the key on KICK KEYS, the effect on EFFECTS |
 | A black key | Its SEL function (ARP › SEL BLACK, §5) |
 
 **REC as a second SEL.** In REC MODE BLACK KEYS (ARP › SEL BLACK K4), REC works like SEL: held or locked (twice), the
