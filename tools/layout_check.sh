@@ -5,7 +5,9 @@
 # accepted lines are taken out (its lines: KIND "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does
 # on purpose, a label over a picture). SAID: a message longer than the header keeps (24 Dec 2026). Exit 1 if anything's left.
 # (24 Dec 2026) It says what it looked at: the scenarios, the texts, the pages. An empty list (it took the names out of loaf.yml with a sed: the
-# line moved, "0 left" having looked at nothing), a scenario that doesn't end, no text at all: exit 2. ./build.sh --host first.
+# line moved, "0 left" having looked at nothing), a scenario that doesn't end, no text at all: exit 2. And the tabs (ui/page.c ROW[]) and
+# their parts that no scenario opened: exit 1 too, a text nobody saw isn't framed (not with LC_SC, nor on the CUSTOMs, whose list is ten).
+# ./build.sh --host first.
 # Usage: tools/layout_check.sh [OUTDIR]   (OUTDIR: each scenario's own list; default app/build/layout. JOBS: at a time, 8)
 set -u
 cd "$(dirname "$0")/.."
@@ -28,7 +30,8 @@ $SC
 LIST
 wait
 rm -rf "$OUT/shots"
-export N
+[ "$(python3 tools/ci.py edition)" = public ] && [ -z "${LC_SC:-}" ] && ALL=1 || ALL=
+export N ALL
 python3 - "$OUT" <<'PY'
 import sys, os, re, collections, subprocess
 out = sys.argv[1]
@@ -45,11 +48,17 @@ if os.path.exists('tests/layout_ok.txt'):
         if m: ok.append((m.group(1), m.group(2), m.group(3), None))
 recs = []
 PAGE = 'HOME GENERATOR FX GLOBAL KICK MIX SEQ DRUMS TRACK ARP KEQ DISPLAY SPLIT CHAOS'.split()   # (common.c PG_*)
-looked, pages, end = 0, 0, 0              # (what was looked at: the last line of each scenario's list)
+looked, pages, end = 0, 0, 0              # (what was looked at: the last lines of each scenario's list)
+rows = []                                # (the tabs: button, word, there in one scenario at least, parts, a bit a part seen)
 for f in sorted(os.listdir(out)):
     if not f.endswith('.txt'): continue
+    row = 0
     for l in open(os.path.join(out, f), errors='replace'):
         p = l.rstrip('\n').split('\t')
+        if p[0] == 'ROW':
+            if row == len(rows): rows.append([p[1], p[2], 0, int(p[4]), 0])
+            rows[row][2] |= int(p[3]); rows[row][4] |= int(p[5], 16); row += 1
+            continue
         if p[0] == 'LOOKED':
             looked += int(p[1]); pages |= int(p[2], 16); end += 1
         if len(p) < 5: continue
@@ -78,10 +87,16 @@ n = int(os.environ['N'])
 bad = open(out + '/_ended').read().split('\n')[:-1] if os.path.exists(out + '/_ended') else []
 print(f'{n} scenarios, {looked} texts looked at on: ' + ' '.join(w for i, w in enumerate(PAGE) if pages >> i & 1), file=sys.stderr)
 print(f'{len(seen)} left', file=sys.stderr)
+there = [r for r in rows if r[2]]
+shut = [f'{b} › {w}' for b, w, _, n, m in there if not m]
+part = [f'{w} {i + 1}/{n}' for _, w, _, n, m in there if m for i in range(n) if not m >> i & 1]
+print(f'{len(there) - len(shut)} of the {len(there)} tabs opened' + (', not ' + ', '.join(shut) if shut else '')
+      + ('; parts not opened: ' + ', '.join(part) if part else ''), file=sys.stderr)
+if not os.environ['ALL']: shut = part = []
 if bad or end < n or not looked:
     print(f"layout_check: {n - end} of {n} didn't look to the end" + (': ' + ', '.join(bad) if bad else ''), file=sys.stderr)
     sys.exit(2)
-sys.exit(1 if seen else 0)
+sys.exit(1 if seen or shut or part else 0)
 PY
 L=$?; [ $L -eq 0 ] && L=$WORDS
 exit $L

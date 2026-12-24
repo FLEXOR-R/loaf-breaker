@@ -486,6 +486,7 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         tr.mode = (uint8_t)atoi(a);
         tr.gone = 99u;
         pg_trial = tr.mode ? &TR_DOOR : 0;
+        lc_trial = tr.mode;              /* (the framing check: a page of its own is still to be looked at) */
         ui.pgr = 0u;
         ui.redraw = RG_ALL;
         return 1;

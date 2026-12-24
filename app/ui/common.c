@@ -240,8 +240,12 @@ static FILE *lc_f;
 static uint32_t lc_page(void);
 static uint32_t lc_seen[4096];
 static uint32_t lc_tot, lc_pgs;          /* (24 Dec 2026: how much was looked at: the texts, the pages, a bit each) */
+static uint16_t lc_row[ROWS];            /* (and the tabs, page.c's lines, a bit a part; not those a stand-in fills, `trial`) */
+static uint8_t lc_trial;
 static void lc_bye(void)                 /* (the file's last line: a scenario that doesn't end hasn't got it) */
 {
+    for (uint32_t r = 0; r < ROWS; r++)
+        fprintf(lc_f, "ROW\t%s\t%s\t%d\t%u\t%x\n", pg_btn(r), ROW[r].tab ? ROW[r].tab : "SLOT", pg_there(r), ROW[r].n, lc_row[r]);
     fprintf(lc_f, "LOOKED\t%u\t%x\n", (unsigned)lc_tot, (unsigned)lc_pgs);
     fclose(lc_f);
 }
@@ -374,6 +378,8 @@ static void lc_check(uint32_t sy)        /* (the strip at screen row sy) */
         return;
     lc_tot += lc_n;
     lc_pgs |= 1u << lc_page();
+    if (!lc_trial && (k = pg_row()) < ROWS)
+        lc_row[k] |= (uint16_t)(1u << (pg_part() - ROW[k].first));
     for (k = 0; k < lc_n; k++) {
         const lc_rec_t *r = &lc_r[k];
         int32_t x0 = r->x0, y0 = r->y0, x1 = r->x1, y1 = r->y1, x, y, d[4], i;

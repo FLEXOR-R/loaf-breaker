@@ -44,6 +44,8 @@
   ci_falls is a warning (the TEST still comes out, at the end of the same job), one that isn't is the error, one that is there and passes is
   said, TAKE ITS LINE OUT; on `loaf` nothing may fall (CI_STRICT). A new scenario: its file and its line at the end of the list (.gitattributes: two
   branches' lines merge by themselves).
+  `tools/layout_check.sh` also says which tabs of ui/page.c's `ROW[]`, and which of their parts, no scenario opened, and on the public list that is a
+  fall too (a stand-in's page, `trial`, doesn't count): a text nobody saw isn't framed.
 - The changelog, in French, is FLEXOR's Claude Doc (project 6f32699a-06f8-4eaa-a41a-6f03a8b20dc9, node 1fc2737b-3a82):
   after each release (not a TEST) add a row (everything since the last one) (version, date, what changed) above the top one and put the version in the intro's
   "LOAF BREAKER 0.9.x". Keep its first part current whenever it is relevant: the summary paragraph, "Les grandes
