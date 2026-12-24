@@ -462,15 +462,15 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                     chain_name(nm, 1, (uint32_t)((!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0) ? bch_pend : bch_run));
                     text_cat(nm, " ");
                 }
-                pl_name(pl_next < PL_WHEEL ? pl_next : set2.pl_cur, nm + text_n(nm));
-                if (pl_next < PL_WHEEL)
+                pl_name(pl_next != PL_SAME ? pl_next : pl_in(), nm + text_n(nm));
+                if (pl_next != PL_SAME)
                     text_cat(nm, ">");
                 for (n = 0u; nm[n]; n++)
                     ;
                 while (n > 2u && text_w(&FONT_T, nm) > room)
                     nm[--n] = 0;
                 if (n && text_w(&FONT_T, nm) <= room)
-                    x = cv_text(x + 5, 10, &FONT_T, nm, pl_next < PL_WHEEL ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
+                    x = cv_text(x + 5, 10, &FONT_T, nm, pl_next != PL_SAME ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
             }
             if (!LB_CUSTOM && !MS_NOTRK && ui.trk_on) {   /* LOAF BREAKER: a track playing: "T1" */
                 t[0] = 'T';

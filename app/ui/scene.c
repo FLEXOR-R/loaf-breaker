@@ -124,11 +124,10 @@ static void drop_ppick_in(void)          /* (the pattern picked, in now) */
 {
     bch_run = bch_pend = -1;             /* (24 Dec 2026: by hand: it ends a BRK CHAIN, as poly_preset_turn's; the chain
                                           * took its place back at once, or its next place's a bar or four later) */
-    pl_next = 0xFFu;
-    set2.pl_cur = (uint8_t)(drop_ppick - 1u);
+    pl_next = PL_SAME;
+    pl_set(drop_ppick - 1u);
     pl_assign();
     pbp_drop = playing_now() ? 1u : 0u;
-    poly_push();
     set_dirty = 1u;
     drop_ppick = 0u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -160,11 +159,12 @@ static void pbp_poll(void)
     b = pl_own_get(p);
     if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0))   /* (8 Dec 2026: a BRK CHAIN playing or asked wins over the pattern's own) */
         return;
-    if (b >= PL_WHEEL || b == set2.pl_cur % PL_WHEEL)   /* (PL_THEBREAK: S1b's) */
+    if (b == pl_in() && pl_bare == 3u)   /* (by its name the one the BSQ key had over THE BREAK: it is in) */
+        pl_bare = 0u;
+    if (b == PL_SAME || b == pl_in())    /* (SAME: what plays goes on, the bare break too: only a name wakes BRK SEQ) */
         return;
-    pl_next = 0xFFu;
-    set2.pl_cur = (uint8_t)b;
-    poly_push();
+    pl_next = PL_SAME;
+    pl_set(b);
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
 }
 static int poly_pick_at_drop(int32_t d)
@@ -172,9 +172,9 @@ static int poly_pick_at_drop(int32_t d)
     uint32_t f;
     if (!build_on() || !playing_now())
         return 0;
-    f = drop_ppick ? drop_ppick - 1u : pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL;
+    f = drop_ppick ? drop_ppick - 1u : pl_next != PL_SAME ? pl_next : pl_in();
     drop_ppick = (uint8_t)(pl_turn(f, d) + 1u);
-    pl_next = 0xFFu;                     /* (no bar's-end change in the build: the drop's) */
+    pl_next = PL_SAME;                   /* (no bar's-end change in the build: the drop's) */
     drop_last = 3u;
     drop_ppick_say();
     ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
