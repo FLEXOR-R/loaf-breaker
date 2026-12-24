@@ -251,6 +251,12 @@
   - In a backup, a kick memory's bytes lie in seven objects (0, 4, 17 to 21), some steps sharing a byte with another setting: never whole objects,
     always by the list of its bytes (the page's memoires.json, from the simulator's own structures). Checked: 13 of 20 objects the same, the
     others changed in the twelve memories alone; KICK 9 to 16 and a live on them the same samples, AUTO GAIN and THIS KICK kept.
+  - What FLEXOR answered (24 Dec 2026, on the page and in words): OUI to KICK 1 BULLDOZER, 2, 3, 4 (the three MOTORs), 7 RAW GROWL; none to the seven
+    others. "S'il n'y a pas de sub et si ça gronde pas derrière, si c'est juste une espèce d'attaque et que c'est court, ça a pas trop d'intérêt.
+    Alors qu'il y a des kicks un petit peu ronds, comme tu as fait la moteur"; "il y a de l'idée, mais ça part pas dans des sonorités trop
+    exotiques non plus". **So a kick for them: a round low SUB (31 to 44 Hz) that growls behind the hit up to the next kick; never short, never an
+    attack alone, no 909 fall; stranger by its movement and its grain, not by harshness.** A second series is being made (KICK 5, 6, 8, 17 to 20),
+    and new SUB types in the engine (branch evo/sub), to be heard on a page first.
   - Faults seen, not repaired: XSB switched off as a kick sounds can tick (KICK 12); two labels touch on EDIT › BODY's picture ("49 HZ", "750 MS");
     HARMONICS show numbers while its stage is off on CPU (KICK 16).
 - Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
