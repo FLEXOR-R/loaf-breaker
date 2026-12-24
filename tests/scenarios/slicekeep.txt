@@ -1,0 +1,54 @@
+# LOAF BREAKER (24 Dec 2026, the next one; MFX_NOSLXUI): a slice's own effect, saved by the firmware before, plays on and
+# shows its tag on PERFORM's slices, though no page sets one any more: FX with the key held is EFFECTS, as without it, and
+# the knobs stay that key's loop.
+#   app/build/host/loaf-breaker_host tests/scenarios/slicekeep.txt app/build/scenarios
+wait 4200
+expect page 0
+# the slices; key 10 held, as the break was recorded
+press SEL
+wait 40
+tap HOME
+wait 40
+release SEL
+wait 300
+expect hblocks 1
+key w9 down
+wait 300
+peakreset
+wait 1500
+expect peak_db_min -19.5
+key w9 up
+wait 200
+# every slice saved with a LO-PASS of its own (type 1), as a hand could until 0.9.138
+bad_slx 1
+reboot
+wait 4800
+tap HOME
+wait 300
+at PERFORM
+expect hblocks 1
+texts
+tap HOME
+wait 300
+tap HOME
+wait 600
+at PERFORM
+shot slicekeep.png
+expect_text LP
+key w9 down
+wait 300
+peakreset
+wait 1500
+expect peak_db_max -20.5
+# the key held + FX: EFFECTS' page, and K1 the key's LENGTH
+tap FX
+wait 300
+expect page 2
+texts
+turn K1 1 10
+wait 300
+expect_text LENGTH
+expect_text 3/16
+shot slicekeep_fx.png
+key w9 up
+wait 300

@@ -185,6 +185,7 @@ dropstyle
 resetall
 resetlatch
 badslx
+slicekeep
 pbpdrop
 chainrestart
 bchrestart
