@@ -15,7 +15,7 @@ turn K2 60 10
 wait 450
 turn K2 -3 10
 motab 1          # (24 Dec 2026: MOTION's tab with none recorded yet, to record a first one)
-turn SELECT 2 10
+go MOTION
 wait 150
 expect opage 5
 tap PLAY
@@ -78,7 +78,7 @@ turn K1 13 10
 wait 200
 expect selk1_fn 13
 motab 1
-turn SELECT 2 10
+go MOTION
 wait 150
 expect opage 5
 turn K1 -10 10
@@ -119,13 +119,13 @@ wait 50
 expect k2fix 2    # (from 0: the repaired one)
 wait 300
 kset src.fix 0
-turn SELECT -2 10
+go ASSIGN
 wait 150
 expect opage 3
 turn K1 -6 10
 wait 200
 expect selk1_fn 8
-turn SELECT 2 10
+go MOTION
 wait 150
 turn K2 1 10
 wait 100

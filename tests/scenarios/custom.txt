@@ -1,6 +1,7 @@
 # LOAF BREAKER CUSTOM (14 Dec 2026, FLEXOR's own build, app/lb_custom.h LB_CUSTOM 1): its CI runs this instead of the
-# public scenarios. The start (CUSTOM over LOAF BREAKER), PLAY heard, EDIT the kick alone (SEL + EDIT the break), SEQ
-# the break's rows and the kick's lanes, SONG from DROP (no TRACKS, no PLAY), ARP's black keys, SYSTEM; no crash.
+# public scenarios. The start (CUSTOM over LOAF BREAKER), PLAY heard, EDIT the kick, then the break, SEQ
+# the break's rows and the kick's lanes, ENV's DROP and CHAIN, ARP's black keys, GLO; no crash. REC alone never records there,
+# on SEQ either (their choice, REC MODE BLACK KEYS until 24 Dec 2026): its card.
 #   app/build/host/loaf-breaker_host tests/scenarios/custom.txt app/build/scenarios
 wait 300
 shot custom_start.png
@@ -22,13 +23,22 @@ expect einst 0
 shot custom_kick.png
 tap EDIT
 wait 400
+at BREAK
+shot custom_break.png
+tap EDIT
+wait 400
 expect page 4
+# (24 Dec 2026, the next LOAF BREAKER) SEL + EDIT: the BREAK at once, and back
 press SEL
 tap EDIT
 release SEL
 wait 300
-expect page 3
-shot custom_break.png
+at BREAK
+press SEL
+tap EDIT
+release SEL
+wait 300
+expect page 4
 tap SEQ
 wait 300
 expect page 6
@@ -42,7 +52,7 @@ expect tpage 2
 shot custom_song.png
 turn SELECT 1 10
 wait 200
-expect tpage 4
+expect tpage 8
 tap ARP
 wait 300
 turn SELECT 1 10
@@ -124,15 +134,7 @@ key b10 up
 tap PLAY
 wait 300
 # (21 Dec 2026, FLEXOR: "sur home dans les custom rec et select me font me déplacer dans les onglets mais il faut que ça
-# fasse break time"): REC + SELECT (REC MODE BLACK KEYS) BREAK TIME on HOME's tabs too, the tab kept; SELECT alone the tabs
-tap ARP
-wait 300
-turn SELECT 2 10
-wait 300
-expect opage 2
-turn K4 1 60
-wait 200
-expect recmode 1
+# fasse break time"): REC + SELECT BREAK TIME on HOME's tabs too, the tab kept; SELECT alone the tabs
 tap HOME
 wait 300
 expect hpos 1
@@ -157,3 +159,17 @@ release REC
 wait 300
 expect bhalf 1
 expect hpos 9
+# (24 Dec 2026) REC alone on SEQ: its card, nothing recorded, without the line that says how to record
+tap SEQ
+wait 300
+texts
+tap REC
+wait 900
+expect recording 0
+expect help 2
+expect_text HOLD REC AND:
+expect_no_text TO RECORD: SEQ, THEN REC
+tap REC
+wait 900
+expect help 0
+expect recording 0

@@ -1,6 +1,7 @@
-# LOAF BREAKER (0.9.86, FLEXOR: "dans le menu des kicks ... utiliser des touches noires par dessus la waveform, les eq,
-# ou le xsub fait un flickering bizarre"): a black key held shows its picture; the page's own (the kick's picture, made
-# again as the kick changes; its live scope while playing) no longer draws over it until the key is let go.
+# LOAF BREAKER (0.9.86, FLEXOR: "dans le menu des kicks ... utiliser des touches noires par dessus la waveform, les eq, ou le xsub fait
+# un flickering bizarre"): one drawer at a time in the picture's place. 24 Dec 2026, the next LOAF BREAKER: a black key held draws no
+# picture of its own, the page's goes on (the kick's, made again as it changes; its live scope while playing); VINYL alone has its
+# platter: the page draws nothing over it until the key is let go.
 #   app/build/host/loaf-breaker_host tests/scenarios/bkflicker.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -21,15 +22,37 @@ tap EDIT
 wait 300
 tap PLAY
 wait 800
+# R8: the page goes on
 key b0 down
-wait 100
+wait 600
+expect shown -1
 expect blkdraws >-1
 press SEL
 turn K1 6 10
 release SEL
-wait 1500
-expect blkdraws 0
+wait 1000
+expect shown -1
+expect blkdraws >0
 shot bkflicker.png
 key b0 up
-wait 200
+wait 300
+# VINYL: its platter, alone
+bkput 1 VNL
+wait 100
+expect blkdraws >-1
+key b0 down
+wait 600
+expect shown 6
+expect blkdraws >-1
+press SEL
+turn K1 6 10
+release SEL
+wait 1000
+expect blkdraws 0
+shot bkflicker_vinyl.png
+key b0 up
+wait 1000
+expect shown -1
 expect blkdraws >0
+tap PLAY
+wait 300

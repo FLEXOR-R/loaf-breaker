@@ -10,7 +10,7 @@ turn K1 21 30
 wait 200
 expect selk1_fn 32
 shot skpreq_assign.png
-turn SELECT 1 10
+go HOME_K4
 wait 300
 expect opage 4
 expect homek4 10

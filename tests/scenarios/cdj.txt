@@ -1,6 +1,6 @@
-# LOAF BREAKER: PERFORM and GENERATOR show the mix scrolling past the playhead (right edge) as on a CDJ, rekordbox's RGB
-# colours (a 4X4 kick in: its lows red). HOME held: the slice blocks instead, still PERFORM (not GENERATOR); held
-# again: the waveform. HOME pressed: GENERATOR, the waveform there too.
+# LOAF BREAKER: PERFORM shows the mix scrolling past the playhead (right edge) as on a CDJ, rekordbox's RGB colours (a 4X4 kick in: its
+# lows red). SEL + HOME (HOME held until 24 Dec 2026): the slices instead, still PERFORM; again: the waveform. HOME alone: KICKS, the
+# waveform there too.
 #   app/build/host/loaf-breaker_host tests/scenarios/cdj.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -12,20 +12,22 @@ wait 300
 tap PLAY
 wait 3000
 shot c_cdj.png
-press HOME
-wait 600
-release HOME
-wait 300
-expect page 0
-shot c_back.png
-press HOME
-wait 600
-release HOME
-wait 300
-expect page 0
-shot c_still.png
+press SEL
 tap HOME
-wait 1000
-expect page 1
+release SEL
+wait 300
+expect page 0
+expect hblocks 1
+shot cdj_slices.png
+press SEL
+tap HOME
+release SEL
+wait 300
+expect page 0
+expect hblocks 0
+shot cdj_wave.png
+tap HOME
+wait 400
+at KICKS
 shot c_cdj_gen.png
 tap PLAY

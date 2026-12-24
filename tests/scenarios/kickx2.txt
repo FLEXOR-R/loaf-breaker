@@ -34,9 +34,7 @@ key w12 down
 wait 30
 key w12 up
 expect bar_S2 4369   # (bar 1 written goes on)
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 key b0 down
 wait 100
@@ -105,9 +103,7 @@ wait 50
 key b0 up
 wait 100
 expect kx2on 0
-tap ARP
-wait 200
-turn SELECT 1 10
+go BLACK
 wait 200
 turn K1 -1 10
 wait 200

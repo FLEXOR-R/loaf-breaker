@@ -14,13 +14,13 @@ wait 30
 key w7 up
 wait 200
 expect sfx_on 128
-turn SELECT 1 10
+go SCREEN_SET
 wait 200
 expect gpage 4
 turn K1 10 10
 turn K2 10 10
 wait 200
-turn SELECT -1 10
+go SCREEN_FX
 wait 400
 shot loafrain_page.png
 tap HOME

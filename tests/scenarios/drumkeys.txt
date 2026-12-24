@@ -1,13 +1,11 @@
 # LOAF BREAKER (0.9.81, FLEXOR, from a player's request: "map them to the Kick, Snare, Hi-Hat, and Clap ... to
 # finger-drum and live-record"): KCK SNR HAT CLP, four black-key functions (ARP › BLACK K3, the last four): a press
-# plays the drum, on any page; with REC on and playing it is written into its lane, as MIDI notes 36 38 42 39.
+# plays the drum, on any page; while it records (SEQ, REC; then HOME, REC goes on there) it is written into its lane, as
+# MIDI notes 36 38 42 39.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumkeys.txt app/build/scenarios
 wait 4200
-recmode 0   # (REC records)
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto KCK
 wait 200
@@ -56,13 +54,19 @@ wait 800
 expect dirty 0
 tap PLAY
 wait 600
-tap REC
+tap SEQ
 wait 200
+tap REC
+wait 600
+tap HOME
+wait 300
+expect recording 1
 expect dirty 0
 key b1 down
 key b1 up
 wait 200
 expect dirty 1
 tap REC
-wait 100
+wait 600
+expect recording 0
 tap PLAY

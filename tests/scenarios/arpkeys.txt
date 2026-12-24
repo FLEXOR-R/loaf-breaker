@@ -4,9 +4,7 @@
 wait 4200
 layout_0953   # (0.9.58: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 expect bk_pre 2   # (0.9.58: the layout before, as CUSTOM)
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 expect opage 1
 key b0 down
@@ -71,9 +69,7 @@ key b0 up
 wait 300
 expect arp_bits 0
 # back to FLEXOR LAYOUT
-tap ARP
-wait 200
-turn SELECT 1 10
+go BLACK
 wait 200
 turn K1 -1 10
 wait 200
