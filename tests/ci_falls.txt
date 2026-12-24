@@ -55,7 +55,7 @@ resetask S6 hints takes its place
 
 # the framing, the site's tests
 stagekick S2 the KICK's own chips and sentences, once its door is filled
-layout S1b 10 texts, none of SEQ's any more: PERFORM's slices' numbers (accepted before under another name, tests/layout_ok.txt) and OFF BY THE BSQ KEY: S1b's next commit has them. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2), FX 2/2 (S4)
+layout S2 0 texts: none is left. The parts no scenario opens yet: PRESET's LEVEL (S2), CHAOS's last three (S5)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
