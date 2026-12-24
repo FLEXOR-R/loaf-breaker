@@ -1528,7 +1528,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
 }
 static void input(void)
 {
-    uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms(), i, sel_now = btn >> B_SEL & 1u;
+    uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms() | 1u, i, sel_now = btn >> B_SEL & 1u;   /* (odd: app_frame) */
     uint32_t raw;                        /* (0.9.50: the keys as pressed; keys without SEL WHITE's held) */
     uint32_t kdn, kup, bdn, lus = 0u;    /* (lus: KICK › MORE › LEVEL's MATCH ALL stopped by this pass, its kick + 1) */
     bkm_seq++;                           /* (9 Dec 2026: the keys' functions afresh this frame: bkf_mask) */
@@ -4073,13 +4073,16 @@ void app_frame(void)
 {
     brk_status_t st;
     const brk_break_t *b;
-    uint32_t now = plat_ms(), hdr, rain_m;
+    uint32_t now, hdr, rain_m;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
         (void)park_save();
     bw_before();
     input();
     bw_after();
+    now = plat_ms() | 1u;                /* (24 Dec 2026: read once the input is done, and odd, as every time kept `| 1u`, 0 none: read before it,
+                                          * on an even millisecond, what had just begun was "long ago": no strobe at a drop, RESET's clicks
+                                          * back to 0, the first hint at each touch; the simulator's frames all fall on odd ones) */
     pg_seen();                           /* (a door's page come in: told, before it is drawn) */
     kil_link_poll();
     scene_poll();
@@ -4305,7 +4308,7 @@ void app_frame(void)
         }
     }
     if (ui.touched)
-        hn.t = now | 1u;                 /* (the hints: the quiet starts again) */
+        hn.t = now;                      /* (the hints: the quiet starts again) */
     ui.touched = 0u;
     brk_status(&st);
     b = brk_get_break();

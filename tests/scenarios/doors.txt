@@ -794,6 +794,52 @@ expect tload 21
 trial 0
 wait 100
 
+# WHAT IS TURNED IS HEARD, on EDIT's kick and drums: stopped, once, 140 ms after the last detent, whatever their number; not for a knob that
+# waits, a tab walked, another page's knob, nor once the page is left; playing, never
+trial 1
+pg PRESET
+wait 300
+expect heard 1   # (the turns above)
+turn K1 1 10
+wait 60
+turn K1 3 10
+wait 90
+expect heard 0
+wait 80
+expect heard 1
+wait 400
+expect heard 0
+turn K3 1
+wait 300
+expect heard 0
+turn SELECT 1
+wait 300
+expect heard 0
+pg SNARE
+wait 100
+turn K2 -1
+wait 300
+expect heard 1
+turn K2 -1 10
+wait 40
+pg DROP
+wait 300
+expect heard 0
+turn K1 1
+wait 300
+expect heard 0
+pg PRESET
+tap PLAY
+wait 200
+turn K1 1
+wait 400
+expect heard 0
+tap PLAY
+wait 300
+expect heard 0
+trial 0
+wait 100
+
 # THE REAL ONE: EDIT's BREAK. Its grain waits while the pitch is the speed; ALGORITHM the break, PRESETS the pattern; the slices on the keys
 turn K1 1
 wait 300

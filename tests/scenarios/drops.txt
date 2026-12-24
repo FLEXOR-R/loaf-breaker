@@ -50,3 +50,20 @@ shot d_stutter.png
 wait 2500
 wavstop
 tap PLAY
+wait 300
+# the drop's strobe, 0.9 s on every light, whatever the millisecond it lands on (tools/san_sc.sh's frames fall on the even ones, where it was
+# over before it began)
+reboot
+wait 4200
+tap PLAY
+wait 1500
+press SEL
+tap ENV
+release SEL
+wait 5500
+expect strobe 0
+wait 1700
+expect strobe 1
+wait 1300
+expect strobe 0
+tap PLAY

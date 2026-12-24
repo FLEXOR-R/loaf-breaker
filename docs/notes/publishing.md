@@ -46,6 +46,11 @@
   branches' lines merge by themselves).
   `tools/layout_check.sh` also says which tabs of ui/page.c's `ROW[]`, and which of their parts, no scenario opened, and on the public list that is a
   fall too (a stand-in's page, `trial`, doesn't count): a text nobody saw isn't framed.
+  **Trap, the simulator's millisecond**: it draws every 16 ms from its first one on, so always on an odd one. A time kept as `t = now | 1u` (0: none)
+  and compared with `now` in the same pass is -1 on an even one, so "long ago": on the FM-1 one touch in two had the next hint said at once, and no
+  scenario could show it; older than that, a drop landing there had no strobe, RESET's clicks went back to 0. Since then the clock of a pass is read
+  odd, and after the input (main.c `app_frame`, `input`): a function that reads its own and compares it with a time kept `| 1u` reads it `| 1u` too.
+  `tools/san_sc.sh`'s simulator draws on the even ones, and its falls are judged as the plain one's: run both.
 - The changelog, in French, is FLEXOR's Claude Doc (project 6f32699a-06f8-4eaa-a41a-6f03a8b20dc9, node 1fc2737b-3a82):
   after each release (not a TEST) add a row (everything since the last one) (version, date, what changed) above the top one and put the version in the intro's
   "LOAF BREAKER 0.9.x". Keep its first part current whenever it is relevant: the summary paragraph, "Les grandes

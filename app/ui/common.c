@@ -562,7 +562,7 @@ static void rows_send(uint32_t x, uint32_t y)
 static void crt_blit(uint32_t x, uint32_t y)   /* (the effects on, in this order: LOAF RAIN, 8-BIT, GRAIN, CRT, RGB, VHS, SHAKE,
                                           * STROBE) */
 {
-    uint32_t amt = set.scrfx > 100u ? 100u : set.scrfx, now = plat_ms(), r, i;
+    uint32_t amt = set.scrfx > 100u ? 100u : set.scrfx, now = plat_ms() | 1u, r, i;
     uint32_t sinc_kick = sfx_kick_t ? now - sfx_kick_t : 99999u, sinc_drop = sfx_drop_t ? now - sfx_drop_t : 99999u;
     uint32_t ks = set.sfx_kick > 100u ? 100u : set.sfx_kick, ds = set.sfx_drop > 100u ? 100u : set.sfx_drop;
     int km = ks && sinc_kick < sfx_win(100u), dm = ds && sinc_drop < sfx_win(300u);
@@ -1588,6 +1588,9 @@ static __attribute__((unused)) uint32_t wheel_step(uint32_t v, int32_t d, const 
  * REC writes: put aside for that hit */
 static uint32_t hear_t;
 static uint8_t hear_pg;
+#ifdef PLAT_HOST
+static int hear_n;                      /* (how many times since the last look: `expect heard`; khits counts none while stopped) */
+#endif
 static void hear_ask(void)
 {
     if (!LAY_HEAR || playing_now())
@@ -1598,7 +1601,7 @@ static void hear_ask(void)
 static void hear_poll(uint32_t now)
 {
     uint8_t r = ui.rec;
-    if (!LAY_HEAR || !hear_t || now - hear_t < 140u)
+    if (!LAY_HEAR || !hear_t || (int32_t)(now - hear_t) < 140)   /* (signed: `now` is the pass's, a tick older than hear_t at times) */
         return;
     hear_t = 0u;
     if (playing_now() || ui.page != hear_pg)
@@ -1606,6 +1609,9 @@ static void hear_poll(uint32_t now)
     ui.rec = 0u;
     midi_drum(IS_PERC ? ui.einst : DR_KICK);
     ui.rec = r;
+#ifdef PLAT_HOST
+    hear_n++;
+#endif
 }
 
 static void say_int(const char *what, int32_t v, const char *unit)

@@ -52,4 +52,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › ASSIGN's PRESET
   1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
   built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
-  every page.
+  every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts.

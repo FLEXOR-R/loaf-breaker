@@ -29,7 +29,7 @@ static void hint_frame(uint32_t now)     /* each frame: what has been done, the 
     uint32_t dn = ui.keys & ~hn.keys, b = 0u, i;
     if (!hn.on) {
         hn.on = 1u;
-        hn.t = now | 1u;
+        hn.t = now;
         hn.pat = (uint8_t)pat_cur();
         hn.drop = drop_n;
     }
@@ -63,7 +63,7 @@ static void hint_frame(uint32_t now)     /* each frame: what has been done, the 
             ;
         hn.at = (uint8_t)i;
         head_say(HINT[i].a, HINT[i].b, HINT_MS);
-        hn.t = now | 1u;
+        hn.t = now;
     }
 }
 static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)

@@ -419,7 +419,7 @@ static uint32_t mt_t16, mt_last16 = 99u;    /* (when the bar's 16th last moved, 
 static void draw_midi(const brk_status_t *st)
 {
     static const char *const PORT_NAME[NPORTS] = {"USB", "BT", "TRS"};
-    uint32_t now = plat_ms(), i, x10 = ext_active() ? (uint32_t)(ext.bpm * 10.0f + 0.5f) : set.tempo_x10;
+    uint32_t now = plat_ms() | 1u, i, x10 = ext_active() ? (uint32_t)(ext.bpm * 10.0f + 0.5f) : set.tempo_x10;
     float bpm = (float)(x10 ? x10 : 1200u) * 0.1f, beats;
     int tapping = tap_last && now - tap_last < 2000u, hit = tap_last && now - tap_last < 130u;
     int32_t cx = 196, py = 39, tx, ty, w;

@@ -2,10 +2,12 @@
 # After 7 s without a touch the first one not yet done is said in the header's two lines, 3.5 s; each gone for good once the thing has been
 # done, before it was said too; nothing is held back. All done: 254, as HINTS OFF (SETUP K3), none said any more, a restart included.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/hints.txt app/build/scenarios
+texts
 wait 4200
 expect tut 128
-texts
-wait 8000
+wait 2000
+expect_no_text HOLD A BLACK KEY
+wait 6000
 expect_text HOLD A BLACK KEY
 expect_text THE LAST ONE KILLS THE KICK
 shot hint1.png
@@ -18,7 +20,13 @@ wait 500
 key b3 up
 wait 100
 expect tut 129
+# each touch starts the quiet again: nothing said at once, whatever the millisecond (tools/san_sc.sh's frames fall on the even ones)
 texts
+tapkey b0
+wait 107
+tapkey b0
+wait 211
+tapkey b0
 wait 5000
 expect_no_text PLAY THE WHITE KEYS
 wait 2300

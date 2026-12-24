@@ -98,7 +98,7 @@ static void as_value(int i, char *t)
 static uint32_t as_lock_t;
 static void as_turn(int i, int32_t d)    /* K1-K4: that knob a function on (or back) through the list, stopping at its ends */
 {
-    uint32_t now = plat_ms();
+    uint32_t now = plat_ms() | 1u;       /* (odd, as as_lock_t: main.c app_frame) */
     if ((uint32_t)(i & 3) != as_foc) {   /* (another knob: lit, nothing changed) */
         char n[12];
         n[0] = 0;

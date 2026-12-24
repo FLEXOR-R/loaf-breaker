@@ -522,13 +522,15 @@ static int pg_probe(const char *name, int *v)
     for (i = 0; i < 14u; i++)
         if (!strcmp(name, N[i]))
             return *v = tr.v[i], 1;
+    if (!strcmp(name, "heard"))
+        return *v = hear_n, hear_n = 0, 1;
     {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the
-                                          * picture's first row, the one after its last) */
-        static const char *const M[6] = {"footsay", "title", "prow", "ppart", "ptop", "pend"};
+                                          * picture's first row, the one after its last; a drop's strobe on the lights) */
+        static const char *const M[7] = {"footsay", "title", "prow", "ppart", "ptop", "pend", "strobe"};
         uint32_t p, r = pg_at(&p);
-        const int a[6] = {foot_l != 0, head_ttl && plat_ms() < head_until, (int)r, (int)(r < ROWS ? p - ROW[r].first : 0u), (int)pg_top(),
-                          (int)pg_end()};
-        for (i = 0; i < 6u; i++)
+        const int a[7] = {foot_l != 0, head_ttl && plat_ms() < head_until, (int)r, (int)(r < ROWS ? p - ROW[r].first : 0u), (int)pg_top(),
+                          (int)pg_end(), ui.drop_t != 0u};
+        for (i = 0; i < 7u; i++)
             if (!strcmp(name, M[i]))
                 return *v = a[i], 1;
     }

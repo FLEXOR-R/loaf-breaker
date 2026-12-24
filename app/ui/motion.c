@@ -144,7 +144,7 @@ static void mo_rec(uint32_t kn)          /* SEL + K(kn + 1) turned: written, REC
 }
 static void mo_frame(const brk_status_t *st)   /* each frame: a new step, the pattern's motion played there */
 {
-    uint32_t k, now = plat_ms(), m, s;
+    uint32_t k, now = plat_ms() | 1u, m, s;   /* (odd, as mo_hand: main.c app_frame) */
     int32_t p = mo_pos(st);
     if (!mo_arm || !st->playing)
         mo_latched = 0u;                 /* (LATCH: until REC goes off or PLAY stops) */
