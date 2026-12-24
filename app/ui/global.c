@@ -48,6 +48,9 @@ static void hint_put(int on);
 static const char *const LP_NAME[LP_N] = {"OFF", "KICK", "1/8", "1/4", "1/2", "BAR"};
 static const char *const LO_NAME[LO_N] = {"BUTTONS", "WHITE KEYS", "BLACK KEYS", "ALL KEYS", "EVERYTHING"};
 static const char *const LS_NAME[LS_N] = {"FLASH", "FADE", "BREATHE", "BLINK", "CHASE"};
+#ifdef PLAT_HOST
+static uint32_t lt_was, lt_chg[NB];      /* (the scenarios' ln_NAME: how many times that button's light has changed) */
+#endif
 static uint32_t lt_lb, lt_lk, lt_mb, lt_mk, lt_db, lt_dk;   /* (the lights as main.c's leds() last set them: lit,
                                           * mid, glowing; buttons B_*, keys; the page's picture) */
 static void lights_value(int i, char *t)
@@ -748,12 +751,7 @@ static void draw_global(const brk_status_t *st)
             continue;
         int in = plat_midi_ago((int)p, 0) < 300u, out = p != PORT_TRS && plat_midi_ago((int)p, 1) < 300u;
         cv_rect(x, 28, 44, 18, C_BLOCK);
-        if (LB_CUT_METRO)                /* (the CUSTOM's page: framed, text_in, its letters 5 px from the box's
-                                          * top and bottom; cv_text 4 and 6 before. The public firmware draws
-                                          * draw_midi: this branch never runs there, its code as it was) */
-            text_in(x + 2, 28, 31, 18, PORT_NAME[p], in || out ? C_WHITE : C_DIM, 0, 1);
-        else
-            cv_text(x + 4, 30, &FONT_T, PORT_NAME[p], in || out ? C_WHITE : C_DIM);
+        text_in(x + 2, 28, 31, 18, PORT_NAME[p], in || out ? C_WHITE : C_DIM, 0, 1);
         cv_rect(x + 34, 31, 4, 4, in ? C_HI : C_LINE);       /* in */
         cv_rect(x + 34, 38, 4, 4, out ? C_HI : C_LINE);      /* out */
     }
@@ -949,8 +947,8 @@ static void draw_split(void)
     for (r = 0; r < 2u; r++) {
         cv_begin(240, 52, C_BLACK);
         if (!r) {
-            cv_text(4, 1, &FONT_XS, break_name(set.brk), C_GRAY);
-            cv_text(124, 1, &FONT_XS, on ? break_name(split_b_of(set.brk)) : "K2: A BREAK B", on ? C_AMB : C_DIM);
+            cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
+            cv_text(124, 0, &FONT_XS, on ? break_name(split_b_of(set.brk)) : "K2: A BREAK B", on ? C_AMB : C_DIM);
         }
         for (i = 0; i < 16u; i++) {      /* (a row a bar of the loop; GRID: one row, the bar shown) */
             uint32_t s = (g ? ui.spbar : r) * 16u + i, b = m >> s & 1u;
@@ -2008,8 +2006,11 @@ static void draw_chaos(void)
             t[0] = 0;
             text_cat(t, "PRESETS: ");
             text_cat(t, set2.ch[5] && set2.ch[5] <= CH_STYLES ? CH_STYLE_NAME[set2.ch[5] - 1u] : "A STYLE");
-            cv_text(4, 1, &FONT_XS, t, C_GRAY);
-            cv_text(168, 1, &FONT_XS, on ? "ON" : chaos_off ? "OFF: CHS" : "OFF", on ? C_AMB : C_DIM);
+            cv_text(4, 0, &FONT_XS, t, C_GRAY);
+            {
+                const char *w = on ? "ON" : chaos_off ? OFF_CHS : "OFF";
+                cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : C_DIM);
+            }
         }
         for (i = 0; i < 16u; i++) {
             brk_step_t s, o;

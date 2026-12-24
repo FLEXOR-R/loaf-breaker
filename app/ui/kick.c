@@ -3355,7 +3355,9 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
         cv_rect(mx - 2, by - 2, 5, 5, sel ? C_WHITE : g ? C_GRAY : C_DIM);
         if (!g)
             cv_rect(mx - 1, by - 1, 3, 3, C_BLACK);
-        cv_text(mx - 2, by < 40 ? by + 4 : by - 11, &FONT_XS, b, sel ? C_WHITE : C_GRAY);
+        LC_LOOSE(1);                     /* (its number over the curve, on purpose, as the PRE EQ's letters) */
+        cv_text(mx - 2, by < 40 ? by + 4 : by - 15, &FONT_XS, b, sel ? C_WHITE : C_GRAY);
+        LC_LOOSE(0);
     }
     cv_text(6, 18, &FONT_XS, "MID EQ", MB_COL[0]);
     cv_text(234 - text_w(&FONT_XS, "DRIVE > EQ > DISTO"), 18, &FONT_XS, "DRIVE > EQ > DISTO", MB_COL[0]);

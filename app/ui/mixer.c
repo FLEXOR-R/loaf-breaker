@@ -63,7 +63,10 @@ static void mix_value(uint32_t h, int i, char *t)
         return;
     }
     if (h == 0u && i == 3) {
-        pct_text(set.fx.wet, t);
+        if (fx_mute)
+            text_cat(t, FX_MUTED);
+        else
+            pct_text(set.fx.wet, t);
         return;
     }
 #endif
@@ -179,6 +182,7 @@ static void mix_turn(int i, int32_t d)   /* the page's knob i turned: LEVELS: br
         }
         set_dirty = 1u;
     } else if (!ui.mpage && k == EN_K4) {
+        fx_mute = 0u;                    /* (SEL + FX's silence ends, at the fader's end too) */
         f->wet = knob_f(f->wet, d, lvl_step(d), 0.0f, 1.0f);
         say_int("FX", (int32_t)(f->wet * 100.0f + 0.5f), "%");
     }
@@ -550,7 +554,7 @@ static void mix_picture(int32_t top)
     mix_fader(130, set.perc.volume, set.perc.volume > 0.0f);
     mix_meter(150, meter_perc);
 #if MFX_LAY
-    mix_fader(190, set.fx.wet, set.fx.wet > 0.005f);
+    mix_fader(190, set.fx.wet, set.fx.wet > 0.005f && !fx_mute);
     for (c = 0; c < fx_nslots(); c++) {
         const brk_fxslot_t *sl = &set.fx.slot[c];
         cv_rect(210, MX_Y + (int32_t)c * 21, 6, 17, sl->on && sl->type != FXT_EMPTY ? C_BLOCK_HI : C_BLOCK);
