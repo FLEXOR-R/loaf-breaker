@@ -2,6 +2,67 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The KICK's pages, all of them** (24 Dec 2026, the next LOAF BREAKER's S2, branch `next-s2a`; the plan's 2.2; FLEXOR: "Select pour les
+  onglets du haut, Algorithme pour les onglets du bas ... un truc logique et uniforme partout"). **Where an entry below names a page, a tab or a
+  part, it is of the menu before**: what it says of the engine, of what is saved, of a knob's steps holds; its KSECT, P, SOUND / DIRT / OUT rows, KNOBS,
+  MORE's tabs, BEGINNER's pages, EDIT VIEW don't.
+  - *The map*: seven tabs (SELECT), twenty-five parts (ALGORITHM, both round, each tab as it was left), PRESETS the kick (on FX1, FX2 the effect; SEL +
+    PRESETS the kick there). PRESET: SOUND MAKE LEVEL MORE. ATTACK: HIT PUNCH. BODY: SUB PITCH SHAPE BASS. TAIL: TAIL END GATE. DIST: DRIVE DISTO SCREAM
+    HARM WRECK XSUB LAST. EQ: PRE EQ, MID EQ, KICK EQ. FX: FX1 FX2. And five stages at their row's end while the kick uses them: TOK, GRIT, STACK, WAVE,
+    DRIVE ENV (its chip says ENV, as on 0.9.138: DIST's eight then stand in the larger letters, FLEXOR of that row on 20 Dec: "c'est pas très lisible"; WAVE's
+    says WT with both there). White keys, stopped: 1 the kick, 2 3 4 the drums (kkeys.c `drum_hear`); playing, the slices. SEL + ARP copies the kick; SEL + REC, below.
+  - *How it is written*: ui/kickpage.c (included at the end of ui/kick.c), the door `KP_DOOR` (ui/page.h says what each of its functions is for;
+    never `page_turn` nor `pg_go` from a door). Nothing of a sound is kept or worked out there. **A card is an address**, {old part, its knob}
+    (`K_(p, k)`): the number the Studio, the VST, the scenarios and these notes know a setting by; it never moves. `KN[]` is the whole menu, a line a
+    part, four addresses; `kp_addr` follows a BAND, a PUNCH mode's fourth knob, MORE. `ka_name ka_value ka_norm ka_turn` ask the old part (`pos_get`,
+    `kp_by_number`, `pos_put`): so a value reads and turns as in 0.9.138, whose functions these are. Words that weren't plain have ours (`KW_A`, `KW`);
+    the Studio keeps the old ones (KN_KICK). Tabs, parts, sentences: ui/words.c (`KP_TAB KP_PART KP_SAY MR_NAME MR_SAY K_*`), ROW[] in ui/page.c. `kp_where`,
+    `kp_go`: ui.ksect the tab, ui.kpos[] each one's part. `kick_part N` (scenarios, Studio): the page whose four knobs are that old part's, else the old part
+    by its number, its cards as before.
+  - *The picture* (`kick_picture`, `kv_poll`): one view, the kick in time and in colour, **as the engine gets it** (app.c `kick_now`: its keys, its modes, its
+    KICK EQ and FX aside), the SUB's note over it, END and STACK's marks, its note at the right; EQ, XSUB and WAVE have their own. The note's line is the one
+    the voice made (`kv_hz`, dsp `kick_pic_note`) on every kick, 30 Hz at the bottom, 4 kHz at the top, a black edge to it: the guessed one of before (909 SUBs) went
+    unseen over a white and yellow kick (FLEXOR's KICK 1 6 8 20) and was 320 B more. The WAVE view's words are out too (464 B of SRAM). Worked out a slice a
+    frame, drawn again as soon as a knob or a key changes the kick, playing too. A save's length of picture (`ezoom`, 750 MS on FLEXOR's) is kept and said at
+    the bottom right, never over the Hz again; the "part edited" view (kfocus) isn't read. The knob in hand is said by the header alone.
+  - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
+    turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6: none that waits is heard). SCREAM's HIT FADE TAME and D+ TAIL are
+    heard with SCREAM or DISTO at OFF: they never wait. GLIDE waits for a NOTE on a kick's step. Two cards show what is heard, not their knob, and turn
+    nothing (`kp_heard`): the SUB's PITCH once a NOTE is set, the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (an octave over the SUB); lit, no bar.
+  - *What is off* (`OF[]`: its key's function and bit, its bit on 0.9.138's CPU page, the cards it takes out; FLEXOR plays a kick by taking its stages off and
+    putting them back, "à nu, il y a des kicks qui sont très bien"): beside KICK n, on every part, `OFF: DRV DST PEQ`, nothing when nothing is; on the stage's
+    own page `OFF BY THE DST KEY`, or `SWITCHED OFF: TURN A KNOB` for the CPU page's, its cards dim with what comes back; any knob of that page puts it back
+    (`of_on`; the Studio's turns let go of the CPU page's alone, `co_touch`). A key's bit counts only where a key of the layout does that function
+    (`bk_has`, as in the engine), PEQ's and XSB's always. MOD takes the SUB's, PUNCH's and HIT's modes away: their own knobs dim wherever they stand.
+  - *The EQs*: K1 DB, K2 FREQ, K3 Q of the band K4 has in hand (`kq_b`, me_band; not saved; the one in hand white on the curve); KICK EQ's ALL: its LEVEL alone. SEL + REC: the band
+    in hand flat, its FREQ and Q kept, again within 4 s: back (FX1, FX2: the effect as it came). A whole kick has no such clear: no undo covers it.
+  - *LAST* {50.4 50.1 50.2 50.3}: LAST, the clip of the end; CLIP (GLUE's), before the KICK EQ; its PUSH, its OUT, which wait for it.
+  - *A layer's DRIVE* on a card (SUB DRIVE on DRIVE, DRIVE on PUNCH: the layer's effect when that effect is DRIVE, `ld_at ld_on ld_turn`): WET at 0 reads OFF;
+    turned from OFF it comes back as it was left; another effect in its place is named, MORE has it.
+  - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), lit, the others dim (they turn); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
+    there while they are used), SUB FX, GRIT FX, HIT FX, PUNCH FX, SUSTAIN, PITCH (CURVE GLIDE), REV BASS, PUNCH, CLEAN, SCREAM, SUB (the makers', below). A
+    stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; REC and SEL alone aren't leaving). The GRIT that
+    909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`); nor is a layer's effect or TONE
+    whose layer is at LEVEL 0 (the PUNCH on FLEXOR's KICK 16 and 20);
+    ROTTERDAM's is.
+  - *The CUSTOMs' SYSTEM* (MORE's last but one, `LAY_CPU`): HQ 2X, ON / OFF (right: ON; it was left), STAGE, over the CPU's picture; then METER (METER, 2ND CORE). GO TO went:
+    a stage's page is two turns away. In the public build the picture and the readings are out of the image; part 47's knobs still answer the Studio.
+    WAVE's TABLE has no card there: they have CLASSIC alone.
+  - *A bar from the middle* for what goes both ways: DROP SHAPE HOLD TUNE TONE, HARM's four, the EQs' DB, WAVE's scan: at rest nothing is lit (main.c, common.c
+    `card_bar`; `kp_norm`'s MID[]).
+  - *Out of the source*: BEGINNER's KICK (KEASY, KE_*, KEP_*, ke_*, `keasy_pg`), KP_ADV, the STYLE part's cards. TOOLS' A/B keeps no copy of the kick any more
+    while its page is out (`ab_take`: 300 B of SRAM). The Studio's picture of the kick is the page's, worked out whole (studio.c `edx_rgb`: `kick_pic_*`, no `kick_rgb`:
+    the same bytes), and the page's own begins again after it. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).
+    Kept for the last commit of S6, marked: KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name kick_easy.
+  - *Found on the way and repaired*: DISTO's TYPE wiped the kick's own table of WAVE (selk.c); HZ and MS written over one another; the simulator's `waits` leaves
+    the knob it asks a detent away. After `restore` the simulator is
+    silent until PLAY (app_panic's `muted`, which its restart doesn't forget; an FM-1's does): to hear a key stopped on a save, `flash_dump`, then a new run that begins with
+    `flash_load`, `reboot`.
+  - *Proof*: scenarios kickpages (each part's knobs turn the very bytes the old part's did, both ways), kickwait, eqband, kickmore, kickreach (every setting of
+    a kick that isn't at its start is on a page or in MORE: 42 kicks), stageoff, stagekick, site_kick (the manual's chapter 9 in its order), hq and kickcpu on the CUSTOMs. Commands
+    of the simulator (kickpage.c `kp_cmd`): `card K2 NAME=VALUE`, `waits K2 WORDS`, `kpsame DIST.0.2 16.2`, `more NAME`, `use A,B`, `offs DST,PEQ`, `coff DISTO 1`,
+    `pic keep|same|other`, `kpkick N`, `kpreach`; probes mrat kdim kmid0-3 kqb0-1 kfxt kfxp lfx lfa. No sound changed: FLEXOR's twenty and the twelve of 24
+    December, sample for sample.
 - **Kick pictures in colour** (20 Dec 2026, FLEXOR: "toutes les waveforms par défaut de tous les firmware ... sur les
   kicks, quand j'arrive sur un nouveau truc comme GaberKick ... soient les waveforms en couleur. RGB Record Box"): every
   firmware, edition and CUSTOM opens its kick's (and drums') picture in colour, WAVE TYPE's style, RGB to start (LOAF's
@@ -19,6 +80,30 @@
   built-in's name. From a built-in to the next, the player's own FX section stays, as ever. Scenario presetcopy.
 - RESET › KICK TONE (24 Dec 2026): the GAINs of the kick's three EQs (PRE EQ, MID EQ, KICK EQ) at 0, their FREQ and Q,
   the SUB SPLIT and GLUE kept, FX1 and FX2 empty (only the KICK EQ went flat). Scenario kicktone.
+- SOUND's PRESET, MAKE's BASE, DIRT, DICE start from OWN (24 Dec 2026, the next LOAF BREAKER's S2, SPEC 2.2): each wheel's left end is the
+  kick as it was before THAT wheel was turned. PRESET: OWN, then the eleven built-in ones (KICK_PRESET_ORD), an end each side; COPY K1-K20, past
+  them till then, went (SEL + ARP copies). ui/make2.c `kpre_turn kpre_text kpre_norm`; the kick is kept whole in MAKE's place (`mk_t`: its fourteen
+  stores and its switches, `mk_whole`; `pre` the built-in over it; the six kicks touched last, RAM only: a power-off, a copy, RESET KICK: its own),
+  so one place serves both: a BASE turned over a built-in makes that one its OWN, a PRESET over a kick made keeps the kick made. A built-in is
+  itself on whatever kick it is put: every store it doesn't set at rest, the KICK EQ's LEVEL and FREQ, CLEAN SUB, BASS, MORPH with them (they
+  stayed under its name while there was no way back); kept: the volume, the steps, FX1, FX2, the knobs' functions. The card says OWN until the
+  wheel is turned: the built-in a kick came from (0.9.2, `kick_lab_t.pre`) is no longer on the page, `kpre_mem` still knows it (S6: is that
+  memory still as built?). TONE is DARK / RAW's name on the screen (the Studio still reads DARK RAW, `K2_NAME`), its middle 0, where it stops a
+  moment as at an OFF. Its first bar was the VOLUME's. Scenarios kickown, presetcopy, kick20, kickkeep; probe mkpre, commands kfn, mkmake, memhash.
+- The names of the sounds (24 Dec 2026, FLEXOR: "On va quand même trouver des noms un petit peu moins bizarres"): plain words, SUB, PUNCH, HIT and the few words each
+  says, a list a line in ui/kick2.c (`K2_MODE K2_SAY K2_MOTOR`); BASE, DIRT the first two lines of tools/make_kicks.json (then `python3 tools/make_kicks.py
+  app/ui/make2_tab.h`: 8 letters, none twice). Working names until FLEXOR says; what is saved is a place in the list, never moved. BASE 909 OLDSKOOL
+  TERROR LOW GRIT KNOCK 808 DEEP REESE MOTOR GROWL GRAVEL (were GRONDE BETON HAMMER BOMB), DIRT CLEAN BLAST FAT SOLID HAVEN HEAVY ROAR ROUGH LIVE HARD
+  FILTH SHORT (were GRAS BETON SLEDGE BRUT KICK 12 TERROR SHOT); COLOUR's STALL is SLOWING.
+- MORE's SCREAM and SUB (24 Dec 2026, S2): what MOTEUR 2's knobs took the cards of. SCREAM's HIT, FADE and TAME stand where LOW, TONE and FIZZ
+  did (`sk_byte(1, 1..3)`), and COLOUR where the SUB's TONE did, on the types that have one; the old values still sound: read byte by byte, on
+  FLEXOR's twenty (KICK 10 14 15 16 19) and on the twelve and the second series made for them (K02 K04 K07 L01 S01 S02), SCREAM's three move the
+  kick by up to 20 to 25 dB in a third of an octave with SCREAM turned up, 0.9 at most with it at 0; the SUB's TONE up to 10 dB, bare, on GROWL to
+  GRIND (SAW, DEEP and REESE don't read it). So nobody could turn them any more: MORE has them, SCREAM: KEEP SUB (Hz kept out of it), FROM (Hz), PUSH,
+  waiting while SCREAM is at 0; SUB: TONE, on a type that has COLOUR on its card. ui/kickpage.c `K_O` (four addresses that aren't a part's:
+  17.2-17.4 and 1.4 as they were before MOTEUR 2), `ka_in ka_out`, kick2.c `k2_old`. Left hidden, as decided: a layer effect's second setting (the
+  Studio has it; 0.9 dB at most on the one kick that uses it). Proof: `kreach` (host.c) walks every card and every row of MORE and says each setting
+  of the kick in hand that nothing moves; scenarios kickreach (on both lists), kickmore.
 - A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
   un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
   first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section
@@ -140,13 +225,13 @@
   c10bf64 (+2,896 B: lu_run 902, lu_done 376, lu_line 210, kick_hear 200, input() 188 ...), 559,240 B with the
   Huffman-coded bank (merged 18 Dec 2026), SRAM free 3,284 B (the CUSTOM BLACK SPLASH SFX VINYL 578,748 B, 558,668 B
   merged). Not in VST-X (its own engine).
-- AUTO GAIN, KICK › MORE › LEVEL in the CUSTOMs (24 Dec 2026, FLEXOR: "il y a des kicks que je tords beaucoup et donc qui
+- AUTO GAIN, PRESET › LEVEL (24 Dec 2026, KICK › MORE › LEVEL in the CUSTOMs first; every firmware with LOAF's kick since the next
+  LOAF BREAKER's S2, OFF until it is turned; FLEXOR: "il y a des kicks que je tords beaucoup et donc qui
   ont des différences de volume qui sont assez élevées. J'ai eu du mal pour l'instant à utiliser le système de LUF"; "si
   je passe d'un kick de 909 basique ... à un kick sur lequel j'ai mis des EQ de fou ... je veux garder les sonorités de
   l'un et de l'autre ... un système pour que les niveaux soient automatiquement un peu plus égaux ... pas quelque chose
   qui au final me dessert"): one setting in place of TARGET, MATCH, MATCH ALL and the LUFS. app/lb_custom.h `LB_AG`: 1
-  on the CUSTOMs with LOAF's kick (BLACK, ORANGE, KICKER), 0 on dev / loaf (no SRAM for it there yet: LEVEL as in the
-  entry above, byte for byte), the GK and BREAK. Why LUFS failed: a twisted kick is heard 6 to 15 dB over the plain 909
+  on every firmware with LOAF's kick, 0 on the GK and BREAK (LEVEL as in the entry above; dev / loaf had it until 0.9.138). Why LUFS failed: a twisted kick is heard 6 to 15 dB over the plain 909
   (their twenty, over the beat; 3 to 14 by its loudest moment) while the meter, after the limiter, says about the same.
   - The page (ui/autogain.c, included by ui/kick.c): the twenty as bars, as loud as each comes out to an ear, the plain
     909's line, a tick over a bar without AUTO GAIN; K1 ALL KICKS (VOLUME), K2 AUTO GAIN OFF / A BIT / HALF / MOST (a
@@ -185,6 +270,6 @@
     over the break and the 909 gains 6 dB of it. What stays: a kick turned quieter than the 909 is not raised (THIS KICK,
     up to +6 dB); the black keys are never made up for (FLEXOR's choice); MIX › ROUTING K2 to THRU while it plays jumps
     by 5 dB. The before and after on FLEXOR's own kicks: a private artifact, "Volumes avant après" (BgqFYriMhvMzYiuNxzngpq).
-  - The public firmware the day it has the room (on evo/a: 577,564 B, 25,292 B of SRAM free with it): the scratchpad's
-    evo/out/level/evo-a.patch, then public.patch (the switch, loaf.yml, the manual, NEXT.md, site_shots.sh). Not in the
-    VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).
+  - A new FM-1's twenty have their readings before they have played (24 Dec 2026, S2): KICK 1-11 `ag_made`'s table, KICK
+    12-20 `fact_kick`'s FR (ui/factory.c): LEVEL's twenty bars are there, and AUTO GAIN is right from the first hit.
+  - Not in the VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).

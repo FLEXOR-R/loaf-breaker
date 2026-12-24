@@ -3326,7 +3326,7 @@ BRK_COLD void kick_wave(const kick_t *k, int8_t *px, uint32_t n, uint32_t ms, ui
  * qui changent des settings ou les onglets"): the KICK menu's picture, ~22,000 ticks of the kick (17 M instructions on
  * a computer: on the FM-1 a whole frame lost to it at each change), worked out a slice at a time between the main
  * loop's frames. kick_pic_start takes the kick as it is (its settings now), kick_pic_step goes on for so many ticks:
- * the RGB view's columns (kick_rgb's), or the WAVE view's peak and wave (kick_shape's and kick_wave's in one pass) */
+ * kick_rgb's columns, and the note its voice made (kick_pic_note) */
 /* (10 Dec 2026) KICK › MORE › CPU (kick.h kick_cost): each stage as kv_tick_in takes it, its weight a sample from the
  * voice measured with every stage on, each taken out in turn (host instructions, 10 Dec 2026): DISTO 167 and SCAN 24
  * on it, SCREAM 87, SCREECH 33, a PRE EQ band 28, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN
@@ -3579,33 +3579,22 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
         kp.ph = kp.v.ph[KL_SUB];
         kp.hzs += brk_absf(dp > 0.5f ? dp - 1.0f : dp < -0.5f ? dp + 1.0f : dp);
 #endif
-        if (kp.rgb) {                    /* (kick_rgb's bands, each followed ~15 ms down) */
-            float b[4];
-            kp.l1 += (x - kp.l1) * 0.0285f;
-            kp.l2 += (x - kp.l2) * 0.356f;
-            b[0] = brk_absf(kp.l1);
-            b[1] = brk_absf(kp.l2 - kp.l1);
-            b[2] = brk_absf(x - kp.l2);
-            b[3] = brk_absf(x);
-            for (j = 0; j < 4u; j++) {
-                kp.e[j] = b[j] > kp.e[j] ? b[j] : kp.e[j] * 0.9985f;
-                kp.pk[j] = kp.e[j] > kp.pk[j] ? kp.e[j] : kp.pk[j];
-            }
-        } else {                         /* (kick_shape's peak, kick_wave's farthest sample) */
-            float a = brk_absf(x);
-            kp.pk[0] = a > kp.pk[0] ? a : kp.pk[0];
-            if (a > brk_absf(kp.pk[1]))
-                kp.pk[1] = x;
+        float b[4];                      /* (kick_rgb's bands, each followed ~15 ms down; 24 Dec 2026: the one view, the
+                                          * level and wave's, which rgb 0 asked for, out of the FM-1 with its page) */
+        kp.l1 += (x - kp.l1) * 0.0285f;
+        kp.l2 += (x - kp.l2) * 0.356f;
+        b[0] = brk_absf(kp.l1);
+        b[1] = brk_absf(kp.l2 - kp.l1);
+        b[2] = brk_absf(x - kp.l2);
+        b[3] = brk_absf(x);
+        for (j = 0; j < 4u; j++) {
+            kp.e[j] = b[j] > kp.e[j] ? b[j] : kp.e[j] * 0.9985f;
+            kp.pk[j] = kp.e[j] > kp.pk[j] ? kp.e[j] : kp.pk[j];
         }
         if (++kp.s < kp.per)
             continue;
-        if (kp.rgb)
-            for (j = 0; j < 4u; j++)
-                kp.col[kp.i][j] = (uint8_t)brk_clampf(kp.pk[j] * G[j], 0.0f, 255.0f);
-        else {
-            kp.px[kp.i] = (uint8_t)(brk_clampf(kp.pk[0], 0.0f, 1.0f) * kp.h + 0.5f);
-            kp.wv[kp.i] = (int8_t)(brk_clampf(kp.pk[1], -1.0f, 1.0f) * kp.h);
-        }
+        for (j = 0; j < 4u; j++)
+            kp.col[kp.i][j] = (uint8_t)brk_clampf(kp.pk[j] * G[j], 0.0f, 255.0f);
 #if LB_KM2
         if (kp.hz)                       /* (30 Hz 0 .. 30 x 2^KICK_PIC_OCT Hz 255) */
             kp.hz[kp.i] = (uint8_t)(brk_clampf(brk_log2f_c(kp.hzs * ((float)BRK_SR / 30.0f) / (float)kp.per + 1e-6f) *

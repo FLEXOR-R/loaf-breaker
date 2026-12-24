@@ -43,7 +43,7 @@ wait 200
 expect drv_off 1
 tap EDIT
 wait 300
-turn K1 4 10
+turn K1 9 10
 wait 300
 expect kpreset 9
 expect drv_off 0

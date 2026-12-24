@@ -6,10 +6,28 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
   left end (909, 909, CLICK) nothing changes.
 - **MAKE** (PRESET's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
-  it), any one through any other, as loud as the kick you were on; **DARK / RAW**; **DICE** (right another kick, left the
+  it), any one through any other, as loud as the kick you were on; **TONE** (DARK or RAW); **DICE** (right another kick, left the
   one before, all the way left the kick as it was).
-- Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; GLUE's **LAST** (the finished kick into one last clip);
-  TAIL's END, left of OFF, **AIR** (the tail over before the next kick); TAIL GATE's **ROLL SUB** (a roll's kicks fall
+- **OWN**, at the left end of PRESET, BASE, DIRT and DICE: the kick as it was before you turned the wheel, down to the last setting. Go through the
+  built-in kicks on a kick of yours and come back. A built-in kick is itself, whatever kick you put it on. COPY K1-K20 has left PRESET: SEL + ARP
+  copies a kick, and pastes it on another.
+- A new FM-1 (and yours after GLO › RESET, EVERYTHING) has twenty different kicks: KICK 1-11 the built-in ones, KICK 12-20 nine made with MAKE, a round SUB under
+  each that lasts until the next kick, with or without DRV, DST, PEQ, XSB. Your own twenty stay as they are.
+- **The kick's pages, sorted.** EDIT, the KICK: seven tabs on SELECT, **PRESET ATTACK BODY TAIL DIST EQ FX**, their parts on ALGORITHM, four knobs a part,
+  every setting where the sound goes through it. What you turned is all there, at its value; the manual's last table of the chapter says where each old page went.
+- **What is off is seen at once.** A stage that a black key holds off (DRV, DST, PEQ, XSB ..) is named beside KICK 4 on every part of the kick: **OFF: DST PEQ**.
+  On its own page: **OFF BY THE DST KEY**, and any knob of it puts it back on.
+- **A dim card waits for another knob**, and says which: DISTO FIRST. Two cards show what you hear while something else decides it: the SUB's PITCH with a
+  NOTE, the PUNCH's in CLEAN.
+- **EQ**: PRE EQ, MID EQ, KICK EQ, a page each: DB, FREQ, Q and the **BAND** in hand, white on the curve. SEL + REC: that band flat; again within 4 seconds: back.
+- **MORE** (PRESET's fourth part) has the rest, a setting at a time, those your kick uses first: GRIT, STACK, DRIVE ENV, TOK, WAVE (their own page while the
+  kick uses them), the layers' effects, SUSTAIN, GLIDE, CLEAN SUB and MORPH, and the three knobs SCREAM had until now (KEEP SUB, FROM, PUSH).
+- **LEVEL** (PRESET's third part): the twenty kicks as bars, as loud as each comes out to an ear, the plain 909 a line across. **AUTO GAIN** (OFF until you turn it: A BIT,
+  HALF, MOST) brings the twisted ones nearer to it, their sound untouched, and the breaks a little down with them: MASTER up. THIS KICK is your own say on each. TARGET, MATCH and
+  MATCH ALL are gone; a TRIM they left still plays, with its knob.
+- The kick's picture is the kick as you hear it, redrawn as a knob or a black key changes it, while it plays too.
+- Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; DIST's **LAST** (the finished kick into one last clip);
+  TAIL's END, left of OFF, **AIR** (the tail over before the next kick); GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
   saved past there stays until you turn it).
 - Four black-key functions, a new row of the grid (ARP › KEYS): **MOD** (the kick's modes off and
@@ -18,10 +36,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   if you want them back.
 - The split is heard as you saved it after a restart: its DISPO, GRID and B LEVEL (it played the plain half and half
   until a split setting was touched).
-- Three new kick stages, ideas from GABBERKIX in LOAF BREAKER's own engine: **MID EQ** (KICK › EQ's MID EQ, between
-  PRE H and EQ L: the three EQs in the order they act; four bells between the DRIVE and DISTO, what the distortion
-  bites on), in KICK › DIST **GLUE** (the whole kick into a HARD or SOFT clip, PUSH and
-  OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
+- Three new kick stages, ideas from GABBERKIX in LOAF BREAKER's own engine: EQ's **MID EQ** (four bells between DRIVE and DISTO, what the
+  distortion bites on), DIST's LAST, its **CLIP** (the whole kick into a HARD or SOFT clip before the KICK EQ, with PUSH and OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
 - **One LOAF BREAKER for everybody.** BEGINNER, EXPERT, the question of the first start and the TUTORIAL are gone. A new
   FM-1 gives six hints in their place, on its own screen: after a few seconds without a touch the header says one thing
   to try and its button or keys blink; done once, it never comes back. GLO › SETUP's HINTS turns them off, or back
@@ -31,8 +47,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   following the bar playing).
 - HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
   **8TH SN B** (BBBB BAAA), **16TH SN A** (BBAA ABAA) and **16TH SN B** (AABB BABB).
-- KICK › DIST's and EQ's tabs at the foot easier to read: never squeezed letters any more (DRIVE ENV's tab is ENV,
-  the MID EQ's MID EQ).
 - HOME, KICKS: K2 has one more choice, after REPLACE: **R KILL**. A held key's rhythm replaces the pattern's kicks, and the
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
@@ -49,8 +63,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › KNOBS' PRESET
-  1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
-  built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
+  1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
   longer pushes the pattern's number, or REC, under the level meter.
 - **One way to go around, the same on every page.** SELECT turns the tabs on top, ALGORITHM the row under them (the kick's parts, SEQ's rows, a

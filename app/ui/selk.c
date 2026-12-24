@@ -17,7 +17,7 @@
 static uint32_t sk_k2(uint32_t f, int i)   /* (knob i of function f, one of MOTEUR 2's: its K2_*; 0 not one: SCREAM's HIT,
                                           * FADE, TAME; PUNCH its mode's DEPTH while one is on) */
 {
-    return f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
+    return k2_old ? 0u : f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
          : f == 1u && i ? K2_SC0 + (uint32_t)i - 1u : f == 17u && !i && k2_mode(1u) ? K2_P0 : 0u;
 }
 #else
@@ -531,9 +531,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
                                           * POSITION goes between them) */
             int32_t p = (int32_t)dt_pos();
             p = d > 0 ? (p / 10 + 1) * 10 : (p + 9) / 10 * 10 - 10;
-            if (dt_table())              /* (fewer: a kick saved on another table: TYPE turned, D+'s nearest of the nine) */
-                p = (int32_t)KICK_T_TYPE(&set.kick) * 10;
-            dt_set(0u, (uint32_t)clamp(p, 0, (int32_t)KICK_WV_POS));
+            dt_set(dt_table(), (uint32_t)clamp(p, 0, (int32_t)KICK_WV_POS));
         }
         else if (f == 0u && i == 3) {    /* (0.9.64, FLEXOR: BREAK, PERC, BOTH; stored 0, 2, 1: an older save's 1
                                           * stays BOTH) */

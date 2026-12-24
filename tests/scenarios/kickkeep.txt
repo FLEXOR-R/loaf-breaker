@@ -56,7 +56,8 @@ kick_part 32
 wait 100
 turn K2 -3 10
 wait 200
-# MAKE, then a built-in PRESET that leaves the KICK EQ and CLEAN SUB as they are: his own, not a list's
+# MAKE, then a built-in PRESET: nothing of the list's under it (24 Dec 2026: nor of the kick's own, KICK EQ and CLEAN SUB with the rest: a
+# built-in is itself); OWN: the kick made, and MAKE's OWN is no longer there
 kset csub 40
 kick_part 51
 wait 100
@@ -65,10 +66,16 @@ wait 200
 expect mkdirt 1
 kick_part 32
 wait 100
+khash keep
 turn K1 1 10
+wait 200
+expect csub 0
+expect mkdirt 0
 turn K1 -1 10
 wait 200
-expect csub 40
+khash same
+turn K1 1 10
+wait 200
 kset csub 0
 # a mode's knobs as they were left come back with it, on this kick; another PRESET: its first ones
 turn K3 1 40
@@ -103,59 +110,36 @@ kset src.punch 1
 kset src.p0 60
 wait 200
 expect kpage 1
-# MACRO's PUNCH is the mode's DEPTH then
-kick_part 9
-wait 200
-turn K2 10 40
+# SEL + a knob's PUNCH is the mode's DEPTH then
+kfn 1 17
+press SEL
+turn K1 10 40
+release SEL
 wait 200
 expect k2p0 80
 kset src.punch 0
-# SEL + K1 COLOUR on the 909: it has none; DARK RAW stored in ASSIGN's PRESET 1 and put back whole, over the safety at OFF
-go ASSIGN
-wait 710
-expect opage 3
-turn ALGO 6 200
-wait 600
-expect selk1_fn 34
-kset src.dark 40
-tap EDIT
-wait 200
-kick_part 27
-wait 200
-turn PRESET -4 60
-wait 200
-tap SAVE
-wait 400
-expect kpre 1
-kset src.dark -20
-wait 100
-turn PRESET 1 60
-wait 200
-turn PRESET -1 60
-wait 200
-expect k2dark 40
-kset src.dark 0
-go ASSIGN
-wait 710
-turn K1 1 100
-wait 600
-expect selk1_fn 35
-tap HOME
-wait 200
+# SEL + K1 COLOUR on the 909: it has none; TONE there stops at its middle a moment, then goes on
+kfn 1 35
 press SEL
 turn K1 5 40
 release SEL
 wait 200
 expect_msg COLOUR
 expect k2col 0
-# AIR latched on a black key: kept with SAVE, a power-off too, as X2; gone with the key's function
-tap ARP
+kfn 1 34
+kset src.dark 4
+press SEL
+turn K1 -5 20
+wait 60
+expect k2dark 0
+wait 400
+turn K1 -2 20
+release SEL
 wait 200
-turn SELECT 1 10
-wait 200
-bkto AIR
-wait 100
-expect bk_fn 52
+expect k2dark -4
+kset src.dark 0
+# AIR latched on a black key: kept with SAVE, a power-off too, as X2; gone with the key's function (the keys' LAYOUT, by the Studio's number)
+bkput 1 AIR
 tap HOME
 wait 200
 key b0 down
@@ -169,11 +153,7 @@ wait 800
 reboot
 wait 4500
 expect k2airk 60
-tap ARP
-wait 200
-turn SELECT 1 10
-wait 200
-turn K1 -1 60
+sysex F0 7D 43 48 0D 20 02 09 01 00 00 7F F7
 wait 300
 expect k2airk 0
 # DICE left again: the pair chosen before it; K1 turned after a throw: the DIRT its name says, not the throw's (22 Dec 2026)

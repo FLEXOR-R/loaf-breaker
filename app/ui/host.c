@@ -45,6 +45,10 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* ENV, what every page has */
     env_cmd,
     /* EDIT: the KICK */
+    kp_cmd,
+#if LB_KM2
+    mk_cmd,
+#endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
@@ -59,11 +63,31 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* ENV, what every page has */
     env_probe,
     /* EDIT: the KICK */
+    kp_probe,
+#if LB_KM2
+    mk_probe,
+#endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */
 };
+static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of store s, MK[f]: nothing reads it as the kick is now, or it is a mark
+                                          * (24 Dec 2026: 97 of them in 42 kicks turned far away, the samples the same to the bit) */
+{
+    const kick_layer_t *l = set.kick.l;
+    const kick_lab_t *b = &klab.cur;
+    uint32_t y = j / sizeof *l, k = set.kslot;
+    if (s == MS_KICK && y < KICK_LAYERS) /* (a layer at 0, or whose place a mode has; SAW DEEP REESE without the SUB's TONE; its effect OFF) */
+        return l[y].level < 0.005f || (y == KL_PUNCH && k2_mode(1u)) || (y == KL_CLICK && k2_mode(2u)) ||
+               (f == 3u && k2_mode(0u) && k2_mode(0u) < KSM_GROWL) || (y == KL_GRIT && f == 9u && b->mode == KTM_CLEAN) ||
+               (j % sizeof *l > 16u && !l[y].fx) || j % sizeof *l == 24u;   /* (its effect's second knob: hidden, kpreach says it) */
+    return (s == MS_LAB && j == MKO(kick_lab_t, pre)) || (s == MS_SRC && j == MKO(kick_src_t, fix)) || (s == MS_PS && f >= MK_N) ||
+           (s == MS_WV && (j == MKO(kick_wv_t, rsv) || (j == MKO(kick_wv_t, tag) && !(kwv_at(k)->tag & 15u)))) ||   /* (CLASSIC: no table) */
+           (f - 23u < 3u && !kx2_at(k)->tok) || (f == 27u && !k2_mode(0u)) ||
+           (f - 29u < 4u && !k2_mode(1u)) || (f - 34u < 4u && !k2_mode(2u)) || (f - 83u < 3u && !set2.kps[k % KICK_MEMS].de[0]) ||
+           (f - 103u < 3u && !set2.kwr[k % KICK_MEMS].type) || (f == 107u && b->mode < KTM_SPLIT) || (f - 135u < 3u && !KICK_TERROR2(&set.kick));
+}
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)a; (void)b; (void)c; (void)d;
@@ -541,6 +565,58 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         return 1;
     }
+    if (!strcmp(cmd, "kreach")) {        /* kreach [ALL]: every byte of the kick in hand that isn't at its nothing (mkput none's) is moved by a card of its
+                                          * pages or of MORE, turned a detent one way or the other, or is one nothing reads as the kick is now (kr_mute).
+                                          * Any other: FAIL, said by its store (make2.c MK_ST), its place there and its number (MK[]); ALL: the others too */
+        static __typeof__(ui) u;
+        static uint8_t kp[MS_N][160], mv[MS_N][160];
+        uint32_t s, j, i, b, k, n, bad = 0u, tot = 0u, w[3] = {kq_b[0], kq_b[1], me_band}, mr = mr_at;
+        int32_t d;
+        u = ui;
+        memset(mv, 0, sizeof mv);
+        for (s = 0; s < MS_N; s++)
+            memcpy(kp[s], mk_live(s), MK_ST[s].n);
+        for (i = 0; i < KD_N; i++)
+            for (b = 0; b < (i == KD_PRE ? 3u : i == KD_MID || i == KD_EQ ? 4u : i == KD_MORE ? (uint32_t)MR_N : 1u); b++)
+                for (k = 0; k < 4u && kp_here(i); k++)
+                    for (d = -1; d <= 1; d += 2) {
+                        kq_b[0] = kq_b[1] = me_band = (uint8_t)b;
+                        mr_at = i == KD_MORE ? (uint8_t)b : mr_at;
+                        if ((i == KD_MORE && (!k || mr_dead(b))) || i == KD_MAKE || (i == KD_SOUND && !k) || !kp_name(i, k))
+                            continue;    /* (PRESET, MAKE: wheels over the whole kick) */
+                        kp_turn(i, k, d);
+                        for (s = 0; s < MS_N; s++) {
+                            for (j = 0; j < MK_ST[s].n; j++)
+                                mv[s][j] |= mk_live(s)[j] != kp[s][j];
+                            memcpy(mk_live(s), kp[s], MK_ST[s].n);
+                        }
+                    }
+        for (s = 0; s < MS_N; s++)
+            for (j = 0; j < MK_ST[s].n; j += n) {
+                uint32_t f, m = 0u, any = 0u;
+                float v;
+                n = s == MS_KEQ || (s == MS_KICK && !(j < sizeof(kick_layer_t) * KICK_LAYERS && j % sizeof(kick_layer_t) - 16u < 4u)) ? 4u : 1u;
+                for (f = 0; f < MK_N && !((MK[f].st & 15u) == s && MK[f].off == j); f++)
+                    ;
+                for (i = 0; i < n; i++)
+                    any |= kp[s][j + i], m |= mv[s][j + i];
+                v = n == 4u ? *(float *)(void *)(kp[s] + j) : (float)(int8_t)kp[s][j];
+                if (f < MK_N && (MK[f].st & MK_MID))
+                    any = v != (n == 4u ? 0.5f : 50.0f);
+                if (!any || (!m && kr_mute(s, j, f)))
+                    continue;
+                tot++;
+                bad += !m;
+                if (!m || a[0] == 'A')
+                    printf("  kr %u.%u mk %d = %.3f%s\n", (unsigned)s, (unsigned)j, f < MK_N ? (int)f : -1, (double)v, m ? "" : "  NO CARD");
+            }
+        kq_b[0] = (uint8_t)w[0], kq_b[1] = (uint8_t)w[1], me_band = (uint8_t)w[2], mr_at = (uint8_t)mr;
+        ui = u;
+        changed_kick();
+        printf("%s kreach: KICK %u, %u settings%s\n", bad ? "FAIL" : "  ok", (unsigned)(set.kslot % KICK_MEMS + 1u), (unsigned)tot, bad ? ", some no card moves" : "");
+        host_fails += (int)bad;
+        return 1;
+    }
     if (!strcmp(cmd, "mkput")) {         /* mkput ID VALUE: one of mkdump's settings back on the kick selected; mkput none:
                                           * every one of them at nothing first (a kick given whole: none, then each) */
         uint32_t f = (uint32_t)atoi(a), i, none = a[0] == 'n';
@@ -953,7 +1029,7 @@ int app_expect(const char *what, int *got)
     v[109] = perc_x(ui.pvoice)[PX_ROOM];
     v[110] = (int)(16u * sl_bars(&pats.p[set.pattern % NPAT], ui.seq_lane));
     v[111] = 0;                          /* ("fx_scene": the scenes, gone in 0.229) */
-    v[112] = keasy_pg;
+    v[112] = 0;                          /* ("keasy": BEGINNER's KICK pages, gone) */
     v[113] = set.kick.l[KL_SUB].fx == KFX_DRIVE ? (int)(set.kick.l[KL_SUB].fa * 100.0f + 0.5f) : -1;
     v[114] = SEQ_BRK ? 1 : 0;
     v[115] = MS_NOSEQBRK ? 0 : (int)brk_view();

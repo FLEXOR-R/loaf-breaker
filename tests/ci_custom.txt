@@ -14,3 +14,11 @@ scenerow
 chainwheel
 homeflip
 kickspause
+mkmake
+kickown
+factkicks LOAF_FRESH=1
+kickpages
+kickwait
+stageoff
+eqband
+kickreach                # (as the public list)

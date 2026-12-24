@@ -1,0 +1,230 @@
+# KICK, PRESET, MORE (24 Dec 2026, evo SPEC 2.2, S2): what a kick can use and has no page of its own. K1 walks it, what the kick uses first and lit,
+# the others dim, and writes nothing; K2 K3 K4 are that setting's knobs. The five stages with four knobs (GRIT STACK DRIVE ENV TOK WAVE) have a page
+# at their row's end while the kick uses them: off, the page stays under the hand and goes at the next press or tab
+wait 4200
+tap EDIT
+turn PRESET -3
+wait 100
+expect kslot 0
+pg PRESET 3
+wait 100
+expect chips 4
+use PUNCH
+card K1 SETTING=PUNCH
+expect kdim 0
+card K2 TONE=55%
+card K3 -
+card K4 -
+# K1 from one end to the other and back: nothing written
+sum keep
+texts
+turn K1 1
+wait 60
+expect_text A DIRTY LAYER OVER THE SUB
+expect kdim 1
+card K2 LEVEL=0%
+card K3 DECAY=90_MS
+card K4 TONE=30%
+waits K3 LEVEL_FIRST
+texts
+turn K1 60 5
+wait 100
+card K1 SETTING=SCREAM
+expect_text WHAT IT LEAVES, WHAT IT PUSHES
+turn K1 -1
+wait 60
+card K1 SETTING=CLEAN
+expect_text A CLEAN SUB, A KICK BLENDED IN
+turn K1 -60 5
+wait 100
+card K1 SETTING=PUNCH
+sum same K1
+# on from here: lit where it stands, and a page at the end of BODY; what it holds
+more GRIT
+expect kdim 1
+turn K2 10
+wait 60
+expect_msg GRIT / LEVEL 20%
+expect kdim 0
+use GRIT,PUNCH
+waits K3 -
+pg BODY 0
+wait 60
+expect chips 5
+pg BODY 4
+wait 60
+expect ppart 4
+expect chip 4
+card K1 LEVEL=20%
+card K2 PITCH=104HZ
+card K3 DECAY=90_MS
+card K4 TONE=30%
+shot kickmore_grit.png
+# turned off under the hand: the page stays, its chip too, until a press
+waits K2 CLEAN_SETS_IT:_TAIL
+turn K1 -12
+wait 300
+expect ppart 4
+expect chips 5
+expect chip 4
+card K1 LEVEL=0%
+waits K2 LEVEL_FIRST
+turn K1 3
+wait 60
+card K1 LEVEL=6%
+turn K1 -4
+wait 1200
+expect ppart 4
+shot kickmore_grit_off.png
+tapkey w0
+wait 60
+expect ppart 0
+expect chips 4
+# .. or a tab
+more TOK
+turn K2 8
+turn K3 3
+wait 60
+use TOK,PUNCH
+pg ATTACK 2
+wait 60
+expect chips 3
+expect ppart 2
+turn K1 -10
+wait 60
+expect ppart 2
+turn SELECT 1
+turn SELECT -1
+wait 60
+expect chips 2
+expect ppart 0
+# STACK: another kick's ATTACK, at the end of TAIL
+more STACK
+card K2 ATTACK=OFF
+waits K3 ATTACK_FIRST
+waits K4 ATTACK_FIRST
+turn K2 3
+wait 60
+card K2 ATTACK=KICK_3
+pg TAIL 3
+wait 60
+expect chips 4
+expect ppart 3
+card K1 ATTACK=KICK_3
+turn K1 -5
+wait 60
+expect ppart 3
+tapkey w0
+wait 60
+expect chips 3
+# DRIVE ENV and WAVE: at the end of DIST, in that order: WT, DENV
+more DRIVE_ENV
+turn K2 1
+turn K3 5
+wait 60
+pg DIST 8
+wait 60
+expect ppart 8
+expect chips 8
+more WAVE
+waits K4 DISTO_FIRST
+pg DIST 0
+turn K4 5
+more WAVE
+turn K4 1
+wait 60
+use DRIVE_ENV,WAVE,PUNCH
+pg DIST 7
+wait 60
+expect ppart 7
+expect chips 9
+shot kickmore_nine.png
+more WAVE
+turn K4 -1
+more DRIVE_ENV
+turn K2 -5
+wait 60
+use PUNCH
+pg DIST 0
+wait 60
+expect chips 7
+# the six GRITs a ready kick brings and nobody hears (0.1 to 0.2 dB): no page for them, until one of their four knobs moves
+pg PRESET 0
+turn PRESET 1
+wait 100
+expect kslot 1
+turn K1 9
+wait 100
+expect_text 909 DRIVE
+use PUNCH
+turn K1 -7
+wait 100
+expect_text TECHNO
+use PUNCH
+turn K1 1
+wait 100
+expect_text EARLY HC
+use PUNCH
+turn K1 7
+wait 100
+expect_text GABBER
+use PUNCH
+turn K1 1
+wait 100
+expect_text MILLENNIUM
+use -
+turn K1 1
+wait 100
+expect_text DOOMCORE
+use -
+pg BODY 0
+wait 60
+expect chips 4
+more GRIT
+card K2 LEVEL=20%
+expect kdim 1
+turn K4 1
+wait 60
+use GRIT
+expect kdim 0
+pg BODY 4
+wait 60
+expect ppart 4
+# another kick by PRESETS with the hand on the page: it stays until a press
+turn PRESET 1
+wait 100
+expect ppart 4
+card K1 LEVEL=15%
+tapkey w0
+wait 60
+expect ppart 0
+# MORE left on a setting: each kick opens it on the first one it uses
+more CLEAN
+turn PRESET -1
+wait 100
+pg BODY 0
+pg PRESET 3
+wait 60
+card K1 SETTING=GRIT
+# what has no page: lit in MORE alone
+more SUB_FX
+card K2 EFFECT=OFF
+expect kdim 1
+turn K2 2
+wait 60
+expect kdim 0
+use GRIT,SUB_FX
+more REV_BASS
+waits K2 REV_BASS_FIRST
+more PITCH
+turn K2 1
+wait 60
+expect_msg CURVE / LINEAR
+use GRIT,SUB_FX,PITCH
+more CLEAN
+waits K4 MORPH_FIRST
+turn K3 5
+wait 60
+waits K4 -
+use GRIT,SUB_FX,PITCH,CLEAN
+shot kickmore_clean.png

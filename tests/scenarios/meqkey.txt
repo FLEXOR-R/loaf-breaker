@@ -53,10 +53,10 @@ wait 300
 turn SELECT 5 10
 wait 300
 expect ksect 5
-turn ALGO 3 10
+turn ALGO 1 10
 wait 300
-expect kpage 36
-turn K2 1 10
+at EQ 1
+turn K1 1 10
 wait 200
 expect meqoff 0
 expect meg0 9
