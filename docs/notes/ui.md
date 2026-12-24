@@ -17,7 +17,8 @@
   - *The cards*: `foot_card` and, on EDIT, `page_cards` (`big_card`). An empty name draws nothing and its knob turns nothing. `page_wait(i)` (a door's `wait`): the card dimmed (`fc_dim`),
     turned, nothing moves and `foot_say` says for 1.5 s what comes first.
   - *A black key held*: the page and its wave stay, its settings on the cards (`foot_pad_hidden()`: every key but VINYL BREAK, which keeps its record). The other keys' pictures are
-    no longer drawn (`blkdraws` counts them); ROLL VIEW (GLO SCREEN K3) does nothing any more and goes with S5's SCREEN.
+    no longer drawn (`blkdraws` counts them); ROLL VIEW (GLO SCREEN K3) had nothing left to do: no card (LAY_NO_HPIC; `set2.rollv` kept as read). So had SYNC's METER and SETUP's KICK EQ,
+    whose assignments the merge had cut: every card of the fifty-three pages and parts was turned both ways to find them. A card that turns nothing is a lie (rule 1): look for it when a page changes.
   - *SEL's card, REC's* (`draw_help`, `ui.help` 1, 2): a tap, up in 400 ms alone, opens it once no second tap can come; the same button closes it, anything else closes it and does its
     job. Pressing one lets go of the other's card to come (`sel_card`, `rm_card`: 24 Dec 2026, SEL's opened over REC's strip). A hand that holds one plays: no card. Held longer, no card at the end.
     Its page's own two lines: `sel_own()`. THE BREAK, THE KICK beside KEYS stand while the layout is FLEXOR's, until S5's LAYOUT reads LOAF.

@@ -2328,9 +2328,9 @@ static const char *knob_name(int i)
     static const char *const KN_GROOVE[4][4] = {{"FX", "DRUMS", "DUCKS", "ROLL"}, {"COMP", "RATIO", "DUCK", "MAX OUT"},
                                                 {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
                                                 {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
-    static const char *const KN_MORE[3][4] = {{"SKIN", "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
+    static const char *const KN_MORE[3][4] = {{"SKIN", LAY_NO_METRO ? "" : "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
                                       * SETTINGS, 0.9.2) */
-                                              {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
+                                              {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", LAY_NO_HPIC ? "" : "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
                                           * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
                                               {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
     static const char *const KN_TRK[8][4] = {{"TRACK", "FROM", "END", ""}, {"", "", "", ""},
@@ -2386,8 +2386,6 @@ static const char *knob_name(int i)
         name = perc_kname(ui.pvoice, perc_pg(), (int)i);
     else if (ui.page == PG_KEQ)
         name = KEQ_NAME[ui.keq_part & 1u][i];
-    if (ui.page == PG_GLOBAL && !ui.gpage && i == 2 && !NOVICE)
-        name = "METER";              /* (LOAF BREAKER, 0.213: SYSTEM › MIDI K3, EXPERT only) */
     return name ? name : "";
 }
 /* the foot: the pads, then the page and its knobs with their values */

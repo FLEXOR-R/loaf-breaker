@@ -22,3 +22,12 @@ expect shown -1
 expect rollv 0
 tap PLAY
 wait 300
+# its card is out of GLO, SCREEN; what is saved stays
+texts
+pg SCREEN
+wait 400
+expect_text ON / OFF
+expect_no_text ROLL VIEW
+turn K3 2 60
+wait 100
+expect rollv 0

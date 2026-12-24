@@ -1219,8 +1219,7 @@ the kick's bark); its picture is drawn in frequency, K1's band in white. **The K
 | MID EQ | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
 | EQ L · EQ M · EQ H | DB: −12 … +12 | FREQ (LOW 40–400 Hz, MID 200 Hz–5 kHz, HIGH 2–16 kHz) | Q | LEVEL: the KICK EQ's output |
 
-GLO › SETUP K2 KICK EQ OFF leaves the KICK EQ out for every kick, to compare. The PEQ black key switches the PRE EQ
-flat and back, the MEQ key the MID EQ.
+The PEQ black key switches the PRE EQ flat and back, the MEQ key the MID EQ.
 
 ![PRE EQ into the distortion](img/kick-preeq.png "PRE EQ") ![KICK EQ after it](img/kick-eq.png "KICK EQ")
 
@@ -1484,7 +1483,6 @@ The kick has two slots of its own, KICK › FX1 and FX2 (§9).
 | --- | --- |
 | K1 CLOCK IN | OFF, FOLLOW (an outside MIDI clock sets the tempo and holds the loop to its beats), FOLLOW X2 (twice the clock's tempo: a clock at 85, the FM-1 at 170), FOLLOW /2 (half) |
 | K2 CLOCK OUT | Sends the FM-1's tempo as MIDI clock |
-| K3 METER | The CPU, picture and frame meter on the screen (EXPERT) |
 | K4 BPM FINE | The tempo by 0.1 BPM |
 | PRESETS | NOTES IN: ALL, DRUMS (the drum notes alone), OFF |
 | ALGORITHM | The notes' channel: ANY, or 1–16 (an outside keyboard on its own channel) |
@@ -1507,10 +1505,8 @@ kept at the power-on too: slaved to a master, the whole set starts with it.
 | Knob | Does |
 | --- | --- |
 | K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE); RED to start |
-| K2 KICK EQ | OFF leaves every kick's KICK EQ out, to compare (ON again at every start; EXPERT) |
 | K3 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
 | K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
-| PRESETS | 2ND CORE: the drums made on the FM-1's second processor core (ON: more room before the effects overload). Left OFF at once; right ON from the next power-on. The page says 2 CORES or 1 CORE and why |
 
 ![SETUP: the skins](img/sys-setup.png "SETUP")
 
@@ -1529,9 +1525,7 @@ kept at the power-on too: slaved to a master, the whole set starts with it.
 ### SCREEN FX and SCREEN SET
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off: **CRT, VHS, GRAIN, RGB, SHAKE,
-STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same;
-**K3 ROLL VIEW** sets what a roll key held shows: ROLL (the caught slice in grey), COLOR (in WAVE TYPE's colours), WAVE
-(nothing: the page stays).
+STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same.
 
 **SCREEN SET**: K1 AMOUNT, K2 KICK (an effect on each kick), K3 DROP (a burst at the drop), K4 LENGTH.
 
@@ -1719,8 +1713,7 @@ map as one table, and who owns K1–K4 when something is held.
 - **A pattern doesn't change.** It waits for the one playing to finish its longest lane ("P2>" in the header); while a
   drop builds, for the drop.
 - **SAVE OR STOP.** You have unsaved changes in two groups of patterns: save, or stop and go on.
-- **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off, or
-  check GLO › SETUP's 2ND CORE is ON.
+- **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off.
 - **The tempo drifts with a clock.** GLO › SYNC's CLOCK IN card shows SYNC; start the clock from the app or DAW
   (its Start), or turn CLOCK IN off and on.
 - **A crash screen.** Press a key to restart. Two failed starts in a row start safe mode, which the installer can still

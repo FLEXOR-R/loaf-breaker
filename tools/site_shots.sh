@@ -24,7 +24,7 @@ from pathlib import Path
 from PIL import Image
 out, img, ldr = map(Path, sys.argv[1:4])
 MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade, its pictures named by section)
-    "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "site_selhelp",
+    "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "recrule_sel",
     "home-perform": "site_cdj", "home-slices": "site_slices", "home-kicks": "kickkeys", "home-split": "split_page", "home-chaos": "chaos_page",
     "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
     "key-held": "site_held",

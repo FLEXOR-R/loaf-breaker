@@ -58,7 +58,7 @@
   `kv_tick` macro: kk_tick and the pictures). app.c `pj` / `perc_job` / `cpu2_go` / `cpu2_done` / `cpu2_state`
   (`CPU2_ON`: FM1B_CPU2, off in the VST's core): app_render hands perc_render to the second core before kick_render
   (the drums' hits filtered first), waits after it, or renders it there (off, given up, dropped); app_init
-  plat_cpu2_set(1) unless set2.cpu1 (SYSTEM › SETUP PRESETS 2ND CORE: left off at once, plat_cpu2_set(0); right on from
+  plat_cpu2_set(1) unless set2.cpu1 (SYSTEM › SETUP PRESETS 2ND CORE, no knob since 24 Dec 2026 but the CUSTOMs' to come, S2: left off at once, plat_cpu2_set(0); right on from
   the next power-on; the page's PRESETS CORE line says 2 CORES / 1 CORE and why; the skin on PRESETS until then); the
   METER's "2C" / "1C". The simulator runs a job at once (plat_host.c). Probes cpu1 cores; scenario selcombo. Image
   579,512 B (577,304 with the kick in RAM alone), SRAM free 7,496 B.
