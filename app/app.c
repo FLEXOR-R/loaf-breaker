@@ -1184,7 +1184,10 @@ static uint32_t pl_turn(uint32_t c, int32_t d)   /* (the code d places on round 
 static int8_t ch_run = -1, ch_pend = -1, ch_pos, ch_nrow = -1;
 static int32_t ch_seen = -1, ch_next = -1;
 static uint8_t ch_adv;                   /* (the pattern switch brought the chain's own next) */
-static uint16_t ch_at = 0xFFFFu;         /* (the step it was asked on: once a pattern's end) */
+static uint32_t ch_at = 0xFFFFFFFFu;     /* (the step it was asked on: once a pattern's end) */
+#define CH_STEP(s) ((s).play_pos | (uint32_t)(s).resets << 16)   /* (24 Dec 2026: a step and its run, a PLAY, HOME + PLAY
+                                          * or a MIDI Start since the last: a chain left on its place 2 then played
+                                          * its first place twice, the change asked on the same step the run before) */
 static int8_t bch_run = -1, bch_pend = -1, bch_pos, bch_nrow = -1;
 static uint8_t bch_bars, bch_arm;
 static uint16_t bch_at = 0xFFFFu;

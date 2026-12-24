@@ -5113,9 +5113,9 @@ void app_frame(void)
     chain_stop_poll(st.playing);         /* (stopped mid-chain: back to its first place) */
     chain_poll();                        /* (8 Dec 2026: SONG › CHAIN, its next pattern at the end of this one: once a
                                           * step, the pattern just come in still on that last step) */
-    if (pat_next < 0 && ch_next >= 0 && st.playing && st.bar64 >= 0 && st.play_pos != ch_at &&
+    if (pat_next < 0 && ch_next >= 0 && st.playing && st.bar64 >= 0 && CH_STEP(st) != ch_at &&
         ((uint32_t)st.pat_pos + 1u) % pat_full16() == 0u && !grp_blocked((uint32_t)ch_next)) {
-        ch_at = st.play_pos;
+        ch_at = CH_STEP(st);
         pat_next = (int8_t)ch_next;
         pat_next_full = 1u;
         ch_adv = 2u;                     /* (asked by the chain: its place moves on as it comes in, the same pattern too) */

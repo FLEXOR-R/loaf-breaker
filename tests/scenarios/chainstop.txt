@@ -1,0 +1,74 @@
+# LOAF BREAKER (24 Dec 2026): a pattern chain C1 = P1-P4 left on its place 2, then PLAY again: place 1 its own length
+# once, then place 2, 3 (it played place 1 twice: the change asked on the same step of the run before, app.c ch_at /
+# CH_STEP). The same for the two restarts that never stop: HOME + PLAY and a MIDI Start (CLOCK IN on) in place 2: P2 again
+# from its first step, once, then place 3.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainstop.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 300
+turn K1 1 10
+wait 200
+expect clkin 1
+tap ENV
+wait 200
+turn SELECT 6 10
+wait 200
+expect tpage 8
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn PRESET -8 10
+wait 200
+expect chrun 0
+tap HOME
+wait 300
+tap PLAY
+wait 3300
+expect chpos 1
+tap PLAY
+wait 400
+expect chpos 0
+expect pattern 0
+tap PLAY
+wait 3300
+expect chrun 0
+expect chpos 1
+expect pattern 1
+wait 2824
+expect chpos 2
+expect pattern 2
+tap PLAY
+wait 400
+expect chpos 0
+tap PLAY
+wait 4000
+expect chpos 1
+press HOME
+tap PLAY
+release HOME
+wait 200
+expect chpos 1
+wait 3100
+expect chpos 2
+tap PLAY
+wait 400
+tap PLAY
+wait 4000
+expect chpos 1
+midi USB FA 00 00
+wait 200
+expect playing 1
+expect chpos 1
+wait 3100
+expect chpos 2
+expect chrun 0
+tap PLAY
+wait 300
