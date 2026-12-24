@@ -206,6 +206,11 @@ static const char *ka_name(uint32_t a)
 static void ka_value(uint32_t a, char *t)
 {
     pos_t w;
+    if (a == K_(37, 1) && kpx_at(set.kslot)->xo) {   /* (X FREQ held off by its key: what comes back, as every other card) */
+        t[0] = 0;
+        hz_text(35.0f + 5.0f * (float)kpx_at(set.kslot)->xo, t);
+        return;
+    }
     pos_get(&w);
     (void)kp_by_number(a >> 2);
     if (IS_KFX())
@@ -323,6 +328,60 @@ static const char *kp_heard(uint32_t a)
            klab.cur.mode == KTM_CLEAN && ((a == K_(3, 2) && !k2_mode(1u)) || a == K_(5, 2)) ? K_CLEAN : 0;
 }
 static float kp_sub_hz(void) { return klab.cur.note ? k2_note_hz() : kick_pitch_hz(KL_SUB, set.kick.l[KL_SUB].pitch); }
+/* WHAT IS OFF (24 Dec 2026, evo SPEC 2.2). FLEXOR plays a kick bare and dressed, its stages taken off and put back on black keys: which are off is
+ * part of the kick, and nothing said it. A line a stage: its key's function and that key's bit (set.selk_hi's 0x0n, kx2.px's xoff 0x1n, xoff2
+ * 0x2n: heard only where a key of the layout does it, but PEQ's and XSB's), its bit on 0.9.138's CPU page (KICK_CO_*, 0: none), the cards it
+ * takes out: from here, so many, twice. Its own page says it and dims them, any of them turned puts it back; the others name it (kp_over) */
+static const uint8_t OF[][7] = {
+    {BKF_DRV, 0x05, 0, K_(9, 4), 1, 0, 0}, {BKF_DST, 0x04, KICK_CO_DISTO, K_(15, 1), 7, K_(46, 1), 4},
+    {BKF_PEQ, 0x11, KICK_CO_PREEQ, K_(35, 1), 8, K_(38, 1), 4}, {BKF_XSB, 0x10, KICK_CO_XSUB, K_(37, 1), 4, 0, 0},
+    {BKF_MEQ, 0x24, 0, K_(49, 2), 3, 0, 0}, {BKF_DPL, 0x15, 0, K_(16, 1), 4, K_(46, 1), 4},
+    {BKF_SCK, 0x14, KICK_CO_SCREECH, K_(16, 3), 1, 0, 0}, {BKF_SCR, 0x13, KICK_CO_SCREAM, K_(17, 1), 4, 0, 0},
+    {BKF_HRM, 0x12, KICK_CO_HARM, K_(44, 1), 4, 0, 0}, {BKF_WRK, 0x16, KICK_CO_WRECK, K_(39, 1), 4, 0, 0},
+    {BKF_DEN, 0x20, KICK_CO_DENV, K_(45, 1), 4, 0, 0}, {BKF_SUB, 0x06, 0, K_(2, 1), 4, 0, 0},
+    {BKF_PNC, 0x21, 0, K_(3, 1), 8, K_(32, 3), 1}, {BKF_GRT, 0x22, 0, K_(5, 1), 8, 0, 0},
+    {BKF_CLK, 0x23, 0, K_(7, 1), 8, K_(32, 4), 1}, {BKF_MOD, 0x25, 0, K_(32, 2), 3, 0, 0},
+    {0, 0, KICK_CO_RUMBLE, K_(19, 1), 2, 0, 0}, {0, 0, KICK_CO_ASYM, K_(19, 3), 1, 0, 0}, {0, 0, KICK_CO_TFILT, K_(29, 1), 2, 0, 0},
+    {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, 0, 0}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
+    {0, 0, KICK_CO_LFX, K_(2, 1), 4, K_(4, 1), 4}, {0, 0, KICK_CO_LFX, K_(6, 1), 4, K_(8, 1), 4}};
+#define OF_N (sizeof OF / sizeof OF[0])
+static uint8_t *of_at(uint32_t i)
+{
+    kick_px_t *x = kpx_at(set.kslot);
+    return OF[i][1] < 0x10u ? &set.selk_hi : OF[i][1] < 0x20u ? &x->xoff : &x->xoff2;
+}
+static uint32_t of_by(uint32_t i)        /* 0: it plays; 1 a key holds it off, 2 the CPU page */
+{
+    const uint8_t *o = OF[i];
+    if (o[1] && *of_at(i) >> (o[1] & 7u) & 1u && (o[1] >> 1 == 8u || bk_has(o[0])))
+        return 1u;
+    return o[2] && co_off(o[2]) && (o[2] != KICK_CO_SPLIT || klab.cur.mode == KTM_SPLIT) ? 2u : 0u;
+}
+static int of_has(uint32_t i, uint32_t a)   /* (MOD: a mode's own knobs, wherever they are) */
+{
+    const uint8_t *o = OF[i];
+    return a - o[3] < o[4] || a - o[5] < o[6] ||
+           (o[0] == BKF_MOD && ((a == K_(1, 4) && k2_mode(0u)) || (a - K_(3, 1) < 4u && k2_mode(1u)) || (a - K_(7, 1) < 4u && k2_mode(2u))));
+}
+static uint32_t of_a(uint32_t a)         /* what holds that card off: its line of OF[], + 1; 0 nothing */
+{
+    uint32_t i;
+    for (i = 0; i < OF_N && !(of_has(i, a) && of_by(i)); i++)
+        ;
+    return i < OF_N ? i + 1u : 0u;
+}
+static void of_on(uint32_t a, int key)   /* that card turned: what holds it off lets go (key 0: the CPU page's alone, the Studio's turns) */
+{
+    uint32_t i;
+    for (i = 0; i < OF_N; i++)
+        if (of_has(i, a)) {
+            if (OF[i][2] && co_off(OF[i][2]))
+                co_put(co_mask() & ~(1u << (OF[i][2] - 1u)));
+            if (key && OF[i][1])
+                *of_at(i) &= (uint8_t)~(1u << (OF[i][1] & 7u));
+        }
+}
+static void of_say(uint32_t i, char *t) { text_cat(t, OF[i][1] ? BKF_NAME[OF[i][0]] : CO_NAME[OF[i][2]]); }   /* (its key's name, by whichever hand) */
 /* THE CARDS THAT WAIT: {from this address, so many, for this one}. While that one is at 0 or OFF nothing they do is heard (each turned both
  * ways and its samples compared, 24 Dec 2026): dimmed, turned they move nothing, the foot names the one that comes first. SCREAM's HIT,
  * FADE and TAME, and D+ TAIL, are heard with SCREAM and DISTO at OFF: never here */
@@ -356,7 +415,7 @@ static const char *kp_wait(uint32_t p, uint32_t k)
     for (i = 0; i < sizeof KF / sizeof KF[0]; i++)
         if (a - KF[i][0] < KF[i][1]) {
             ka_value(KF[i][2], t);
-            if (!off_is(t) && strcmp(t, "0%") && strcmp(t, "0 DB"))
+            if (!off_is(t) && !(t[0] == '0' && (t[1] == '%' || t[1] == ' ')))   /* (OFF, 0%, 0 DB) */
                 continue;
             t[0] = 0;
             a = KF[i][2];                /* (in MORE a layer's LEVEL is not always in sight: the layer's name, then) */
@@ -404,6 +463,11 @@ static float kp_norm(uint32_t p, uint32_t k)
         foot_bip = 4u;                   /* (to be read: not dimmed) */
     if (a == K_SET && !mr_on(mr_at))
         foot_bip = 2u;                   /* (MORE's settings the kick doesn't use: dim, and they turn) */
+    if (of_a(a)) {                       /* (held off: dim, and it turns: back on) */
+        float v = l && !ld_on(l) ? 0.0f : kp_heard(a) ? -1.0f : ka_norm(a);
+        foot_bip = (uint8_t)((foot_bip & 1u) | 2u);
+        return v;
+    }
     if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip)
         return -1.0f;
     if (a == K_BAND)
@@ -437,12 +501,7 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
         uint8_t *b = &kq_b[p == KD_EQ];
         *b = (uint8_t)clamp((int32_t)*b + d, 0, p == KD_EQ ? 3 : 2);
         kp_go(R_KFX - 1u - R_KP, p - KD_PRE);   /* (the picture's band) */
-    } else if (l || a == K_(39, 1)) {
-        pos_t w;
-        pos_get(&w);
-        (void)kp_by_number(a >> 2);
-        co_touch((int)(a & 3u));
-        pos_put(&w);
+    } else if (of_on(a, 1), l || a == K_(39, 1)) {
         if (l)
             ld_turn(l, d);
         else
@@ -546,6 +605,50 @@ static const char *kp_words(void)        /* beside KICK n on the picture: FX1's 
 #endif
     return w ? w : "";
 }
+static void kp_over(void)                /* over the picture: what is off, one short line beside KICK n (under it where words stand there): OFF: DRV DST
+                                          * PEQ; on a page whose card it takes out, in the middle, by which hand */
+{
+    char t[64];
+    const felucca_font_t *f = &FONT_XS;
+    uint32_t i, k, by, own = 0u, p = pg_part();
+    int32_t x = 12 + text_w(&FONT_B, "KICK 10"), y = kp_words()[0] ? 17 : 0, w = y ? 228 : 190 - x;
+    t[0] = 0;
+    for (k = 4u; k--; )
+        if ((by = of_a(pg_row() < ROWS ? kp_addr(p, k) : kick_part() * 4u + k)))
+            own = by;
+    if (own) {
+        by = of_by(own - 1u);
+        text_cat(t, by == 1u ? "OFF BY THE " : K_OFF);
+        if (by == 1u) {
+            of_say(own - 1u, t);
+            text_cat(t, " KEY");
+        }
+        i = (uint32_t)text_w(&FONT_B, t) + 12u;
+        i = i > 232u ? 232u : i;
+        cv_rect(120 - (int32_t)i / 2, 78, (int32_t)i, 20, C_BLACK);
+        text_in(120 - (int32_t)i / 2, 78, (int32_t)i, 20, t, C_WHITE, 2, 0);
+        t[0] = 0;
+    }
+    for (i = k = 0u; i < OF_N; i++) {
+        uint32_t n = text_n(t);
+        if (!(by = of_by(i)) || (i == OF_N - 1u && by == 2u))   /* (LAYER FX has two lines) */
+            continue;
+        text_cat(t, k++ ? " " : "OFF: ");
+        of_say(i, t);
+        if (text_w(&FONT_T, t) > w - 12) {   /* (no room for one more) */
+            t[n] = 0;
+            text_cat(t, "..");
+            break;
+        }
+    }
+    if (!k)
+        return;
+    if (text_w(f, t) > w)
+        f = &FONT_T;
+    if (y)
+        cv_rect(4, y, text_w(f, t) + 4, 12, C_BLACK);
+    cv_text(y ? 6 : x, y ? y : 4, f, t, C_AMB);
+}
 static void kp_draw(const brk_status_t *st, uint32_t now)
 {
     (void)now;
@@ -648,6 +751,46 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             enc_one(EN_K1, 1, 0u);
         host_fails += i == MR_N;
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
+        return 1;
+    }
+    if (!strcmp(cmd, "offs")) {          /* offs DST,PEQ 13 (or - -): what is off, as the line over the picture names it; the cards of the page
+                                          * shown that it takes out: dim, and they don't wait */
+        char t[160] = "", d[5] = "";
+        int bad;
+        for (i = 0; i < OF_N; i++)
+            if (of_by(i)) {
+                if (t[0])
+                    text_cat(t, ",");
+                of_say(i, t);
+            }
+        for (i = 0; t[i]; i++)
+            t[i] = t[i] == ' ' ? '_' : t[i];
+        for (i = 0; i < 4u; i++) {
+            foot_bip = 0u;
+            if (kp_name(pg_part(), i) && !kp_wait(pg_part(), i) && (kp_norm(pg_part(), i), foot_bip & 2u))
+                d[strlen(d)] = (char)('1' + i);
+        }
+        foot_bip = 0u;
+        bad = strcmp(t[0] ? t : "-", a) != 0 || (b[0] && strcmp(d[0] ? d : "-", b));
+        host_fails += bad;
+        printf("%s offs %s %s%s%s%s%s\n", bad ? "FAIL" : "  ok", t[0] ? t : "-", d[0] ? d : "-", bad ? ", expected " : "", bad ? a : "",
+               bad ? " " : "", bad ? b : "");
+        return 1;
+    }
+    if (!strcmp(cmd, "coff")) {          /* coff HARMONICS 1: 0.9.138's CPU page switches that stage off (0: on), as a save has it */
+        char t[16] = "";
+        for (i = 1; i < KICK_CO_N; i++) {
+            snprintf(t, sizeof t, "%s", CO_NAME[i]);
+            for (j = 0; t[j]; j++)
+                t[j] = t[j] == ' ' ? '_' : t[j];
+            if (!strcmp(t, a))
+                break;
+        }
+        host_fails += i == KICK_CO_N;
+        if (i < KICK_CO_N)
+            co_put(b[0] == '1' ? co_mask() | 1u << (i - 1u) : co_mask() & ~(1u << (i - 1u)));
+        changed_kick();
+        ui.redraw |= RG_ALL;
         return 1;
     }
     if (!strcmp(cmd, "use")) {

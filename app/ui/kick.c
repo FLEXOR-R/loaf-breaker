@@ -1196,33 +1196,10 @@ static void co_turn(int i, int32_t d)
     app_say(i == 0 ? "STAGE" : CO_NAME[s], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void co_touch(int i)              /* (a stage's own page turned: on again, as the PEQ / XSB keys' X FREQ) */
+static void of_on(uint32_t a, int key);  /* (kickpage.c) */
+static void co_touch(int i)              /* (a stage's own page turned: on again, as the PEQ / XSB keys' X FREQ; the Studio's OUT too) */
 {
-    uint32_t m = co_mask(), b = 0u;
-    if (!m)
-        return;
-    switch (ui.kpage) {
-    case KP_TERROR: if (KCUT(KP_TERROR)) break; case KP_WAVE: if (KCUT(KP_WAVE)) break; b = KICK_CO_DISTO; break;
-    case KP_TMORE: if (KCUT(KP_TMORE)) break; b = i == 2 ? KICK_CO_SCREECH : KICK_CO_DISTO; break;
-    case KP_TERROR2: if (KCUT(KP_TERROR2)) break; b = KICK_CO_SCREAM; break;
-    case KP_OUT: if (KCUT(KP_OUT)) break; b = i == 1 ? KICK_CO_DISTO : i == 2 ? KICK_CO_SCREAM : 0u; break;
-    case KP_PREQ: if (KCUT(KP_PREQ)) break; case KP_PREQ2: if (KCUT(KP_PREQ2)) break; case KP_PREQ3: if (KCUT(KP_PREQ3)) break; b = KICK_CO_PREEQ; break;
-    case KP_XSUB: if (KCUT(KP_XSUB)) break; b = KICK_CO_XSUB; break;
-    case KP_HARM: if (KCUT(KP_HARM)) break; b = KICK_CO_HARM; break;
-    case KP_WRECK: if (KCUT(KP_WRECK)) break; b = KICK_CO_WRECK; break;
-    case KP_DENV: if (KCUT(KP_DENV)) break; b = KICK_CO_DENV; break;
-    case KP_FX: if (KCUT(KP_FX)) break; b = KICK_CO_LFX; break;
-    case KP_SYN2: if (KCUT(KP_SYN2)) break; b = i == 2 ? KICK_CO_ASYM : i < 2 ? KICK_CO_RUMBLE : 0u; break;
-    case KP_CMORPH: if (KCUT(KP_CMORPH)) break; b = i == 0 ? KICK_CO_CSUB : 0u; break;
-    case KP_TAIL: if (KCUT(KP_TAIL)) break; b = i == 0 ? KICK_CO_SPLIT : 0u; break;
-    case KP_TAIL2: if (KCUT(KP_TAIL2)) break; b = i < 2 ? KICK_CO_TFILT : 0u; break;
-    case KP_STACK: if (KCUT(KP_STACK)) break; b = KICK_CO_STACK; break;
-    default: break;
-    }
-    if (b && (m >> (b - 1u) & 1u)) {
-        co_put(m & ~(1u << (b - 1u)));
-        app_say(CO_NAME[b], "ON AGAIN (CPU)");
-    }
+    of_on(kick_part() * 4u + (uint32_t)i + (!KPQ(KP_OUT) ? 0u : i == 1 ? 19u : i == 2 ? 26u : 0u), 0);
 }
 #if LB_AG                                 /* (23 Dec 2026: MORE's LEVEL, AUTO GAIN and the twenty kicks' bars) */
 static uint32_t sig_of(const void *p, uint32_t n);
@@ -2711,6 +2688,7 @@ static void fq_dot(float f, float db, char b, int sel)
     cv_text(x - 2, y < 40 ? y + 4 : y - 15, &FONT_XS, t, sel ? C_WHITE : C_GRAY);
     LC_LOOSE(0);
 }
+static uint32_t of_a(uint32_t a);        /* (kickpage.c: the card of an old part, 4 a part, held off by a key or the CPU page) */
 static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026: post, the KICK EQ's) */
 {
     int32_t i, mx, py = 0;
@@ -2759,7 +2737,8 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
     if (!x->xo) {                        /* SUB SPLIT off: the whole kick into the dirt */
         for (i = 0; i < (int32_t)KV_W; i++)
             cv_rect(4 + i, 40 + ((i * 7) % 5), 1, 48 - ((i * 7) % 5), MB_DIM[0]);
-        cv_text(10, 58, &FONT_XS, "OFF: ALL OF THE KICK INTO THE DIRT", C_GRAY);
+        if (!of_a(37u * 4u))
+            cv_text(10, 58, &FONT_XS, "OFF: ALL OF THE KICK INTO THE DIRT", C_GRAY);
         cv_oy -= 14;
         return;
     }
@@ -2796,8 +2775,12 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
             cv_text(6, 32, &FONT_XS, t, MB_COL[2]);
         }
         cv_text(234 - text_w(&FONT_XS, "> DRIVE + DISTO"), 22, &FONT_XS, "> DRIVE + DISTO", MB_COL[0]);
-        mx = kpx_x(fc);                  /* where it crosses: a white line, its Hz in a box beside it */
+        mx = kpx_x(fc);                  /* where it crosses: a white line, its Hz in a box beside it (held off: kp_over's words there) */
         cv_rect(mx, 16, 2, 74, C_WHITE);
+        if (of_a(37u * 4u)) {
+            cv_oy -= 14;
+            return;
+        }
         t[0] = 0;
         text_cat(t, "X ");
         u[0] = 0;
@@ -2849,9 +2832,12 @@ static void wv_picture(void)
     if (sc) {
         float pa = brk_clampf(pos + (float)sc * 0.1f, 0.0f, 8.0f);
         wv_curve(8, 20, 100, 100, tb, pa, g, C_GRAY);
-        cv_text(12, 22, &FONT_XS, "ATTACK", C_GRAY);
     }
     wv_curve(8, 20, 100, 100, tb, pos, g, on ? C_WHITE : C_GRAY);
+    if (sc) {                            /* (24 Dec 2026: its name on black, over the white curve) */
+        cv_rect(10, 22, text_w(&FONT_XS, "ATTACK") + 3, 12, C_BLACK);
+        cv_text(12, 22, &FONT_XS, "ATTACK", C_GRAY);
+    }
     if (!on)
         cv_text(12, 110, &FONT_XS, "DISTO OFF", C_GRAY);
     for (j = 0; j < (int32_t)KICK_WT_CURVES; j++) {   /* the table: 3 x 3, 30 x 22 each */
@@ -2957,6 +2943,7 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
     cv_oy -= 14;
 }
 static const char *kp_words(void);       /* (kickpage.c: the few words beside KICK n, "" none) */
+static void kp_over(void);               /* (.. what is switched off, over the picture) */
 static void kick_picture(int32_t top)
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
@@ -3097,6 +3084,7 @@ static void kick_picture(int32_t top)
         cv_rect(232 - x, KV_BOT - 8, x + 4, 11, C_BLACK);
         cv_text(234 - x, KV_BOT - 9, &FONT_XS, t, C_AMB);
     }
+    kp_over();
     cv_oy = 0;
 }
 static void kick_cards(void)             /* the part's four knobs: its name, its value large, its bar (0.9.82: the foot,
