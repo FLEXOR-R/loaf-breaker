@@ -109,7 +109,7 @@
   step, the writing starts from the step in hand, not from step 1; the P row has no copy of its own (the screen says SEL + SEQ). A name for a pattern
   (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings. On the CUSTOMs, where the kick is the one drum, PATTERN shows its four
   bars, a line each, in the three other drums' place.
-  On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.
+  On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step couldn't be reached there: since TEST 2 REC does it on a break's row, stopped.
 - **ENV on its doors, and what a pattern, a drop, a chain bring** (24 Dec 2026, step S1e, branch `next-s1e`): DROP in three parts, CHAIN with C1-C8 then B1-B8 (ui/track.c);
   a drop that lands on something, a pattern picked in a build, a hand's pick that stays (ui/scene.c, seq-song.md); the chain picked kept by SAVE; the sixth break's
   number (`un_fix`, midi-saves.md); a new FM-1's P1 with KICK 1 (KICK 14 since S2) on every beat of its two bars and that kick its own (ui/factory.c `fact_scenes`: the stand-in for S6's
@@ -151,7 +151,7 @@
   - *Crossings to play again after a merge*, where two parts meet: a chain kept by SAVE whose first pattern has its own kick, break and THE BREAK, at the power-on; the kick, the break, the BRK SEQ and the pattern all picked in one build; a pattern
     copied whole onto another group, undone, redone, SAVEd. All three hold.
   - *Asked of FLEXOR with TEST 1*, one at a time, when they have it in hand: the drums' LABs and ROOM (no switch brings them back: before S3 is merged); MOTION shown only where one is; TRACKS gone into chains; and on the BLACK, where REC tapped never
-    records ("REC alone nothing", 27 Nov), the break written a step at a time with the white keys, today's SEQ › STEP, which has no way in there (some 50 B: REC on a break's row, stopped, or a black key).
+    records ("REC alone nothing", 27 Nov), the break written a step at a time with the white keys, today's SEQ › STEP, which had no way in there (since TEST 2: REC on a break's row, stopped).
   - *Not finished, on purpose*: some of the older pages have no way in, what was saved there playing: the kick's LEVEL (AUTO GAIN, THIS KICK) and, on the CUSTOMs, CPU (HQ 2X), METER, 2ND CORE until S2; LFO's ROUTING and FILTERS until S4; CHAOS+, SHRED's (the
     SHR key held has its knobs), the GENERATOR's, SPLIT+, DISPLAY, LIGHTS, SCREEN SET until S5; WHAT'S NEW says the older version's news, MOTEUR 2's, with the tabs' new names (S6: its words are ready, words.c NEWS_NEXT); RESET's list still draws TRACK, which its wheel jumps over (S5: eight lines); a new FM-1's PERFORM is black until PLAY (S6); SPEAKER's knob is still on LFO, MASTER, and the header sends there (words.c `MU_SPK`; S5
     takes both to GLO, SETUP); some pictures of the kick's section of the manual are the older pages' (S2); the site's README and

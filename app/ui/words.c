@@ -163,6 +163,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define SQ_COPY "SEL + SEQ COPIES A PATTERN"
 #define SQ_REST "LAST BLACK KEY: A REST"
 #define SQ_STOP "STOP TO WRITE STEP BY STEP"
+#define SQ_STEP "REC: STEP BY STEP"      /* (the CUSTOMs) */
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define KQ_TRI "1/8T: A ROLL, NO STEPS"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"

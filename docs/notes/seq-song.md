@@ -27,6 +27,11 @@
     black key a REST; OCT+ OCT- a step on, back (`rec_move`: NEXT STEP, STEP BACK); a white key still held: the four cards its step's (`step_tgt`, `brk_at`).
     A slice written is plain: the PITCH, ROLL and REVERSE of what was there go. ALGORITHM, from any row, and a step picked while it plays move the writing there.
     The foot says once a record what STEP's page said: LAST BLACK KEY: A REST; playing, STOP TO WRITE STEP BY STEP (`sq_lit`).
+    The CUSTOMs too since TEST 2 (24 Dec 2026; TEST 1 had left them no way in, REC tapped doing nothing there by FLEXOR's own wish of 27 Nov): `step_row` (a row of
+    the BREAK in hand, stopped) is the one place where REC tapped records there, `step_entry` = REC on and `step_row`. The foot says REC: STEP BY STEP once as such a
+    row comes in hand, or as it stops with it in hand. PLAY, another row, another page end it for good (main.c input, a line under THE ONE RULE), so nothing
+    is ever recorded elsewhere. On both builds: two taps lock REC's layer and leave the writing as it was, at its step; with SEL or REC held the last black key
+    does that layer's function when it has one, a REST else (it wrote a REST under the strip's other name). Scenarios steprec (both lists), reccustom (theirs).
   - SEL + ARP: `bar_copy_paste`, `clip_bar` (the bar itself, 16 steps with their ROLL CHANCE NUDGE and note; a run-time clip): onto a bar of the same kind of any
     pattern; a kick's onto a key of KICK KEYS (`kq_copy`); one clip with the bank's: the last copied. On P: SEL + SEQ COPIES A PATTERN. SEL + SEQ `pat_copy_paste`
     takes the scene with it, `undo_mark` / `undo_pattern` hold it too (a pattern whole: `pat_whole_t`, `pat_take`, `pat_give`; before, a paste forgot the kick

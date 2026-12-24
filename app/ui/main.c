@@ -883,6 +883,10 @@ static void input(void)
         /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
          * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
+        if (!LAY_REC_TAP && ui.rec && !step_row()) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
+            ui.rec = 0u;
+            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+        }
         if (btn >> B_REC & 1u) {
             if (!rk_held) {
                 rk_held = 1u;
@@ -899,8 +903,9 @@ static void input(void)
                     rm_free = rm_combo = 0u;
                     rm_t = now;
                     rm_card = 1u;        /* (its card, unless a key or a button comes before it opens: cleared below) */
-                    rm_sel = (uint8_t)(ui.sel_lock | (LAY_REC_TAP && pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ ? 2u : 0u));   /* (a tap means
-                                          * what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't) */
+                    rm_sel = (uint8_t)(ui.sel_lock | ((LAY_REC_TAP ? pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
+                                         /* (a tap means what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't.
+                                          * The CUSTOMs: the break step by step alone) */
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
                                           * a locked SEL, and is REC from there) */
                         ui.sel_lock = 0u;
@@ -1117,8 +1122,8 @@ static void input(void)
                     ui.key_since = now;
                 }
     }
-    if (kdn >> BK[10] & 1u && step_entry()) {   /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a
-                                          * REST, nothing else) */
+    if (kdn >> BK[10] & 1u && step_entry() && !((btn >> B_SEL & 1u && selb_fn(10u)) || (rec_mod() && recb_fn(10u)))) {
+                                         /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a REST; SEL's or REC's under them) */
         step_write(0u, -1);
         kdn &= ~(1u << BK[10]);
     }

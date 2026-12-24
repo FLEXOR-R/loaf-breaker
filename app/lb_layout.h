@@ -50,7 +50,7 @@
 #define LAY_NO_PG2 1      /* the second pages, 1/2, HOME held, a page's button as a flip, FOLLOW's knob (S1d; HOME held: evo/b0) */
 #define LAY_SEL_TABS 1    /* SELECT walks the tabs on HOME too, SEL + SELECT the tempo (S1d) */
 #define LAY_REC1 1        /* REC's one rule, REC MODE and its two modes out (S1d; kx2.rsv[RL_RSV]) */
-#define LAY_REC_TAP (!LB_CUSTOM)   /* a tap of REC on SEQ records; 0: it never does, its card (the CUSTOMs, S1d) */
+#define LAY_REC_TAP (!LB_CUSTOM)   /* a tap of REC on SEQ records; 0: only the break step by step, its row in hand, stopped; else its card (the CUSTOMs, S1d) */
 #define LAY_NO_HOLD 1     /* SEQ, REC, FX, EDIT, ENV held: what a long press did (S1d, S1c; LFO held + K1-K4 stays) */
 #define LAY_HEAR (!LB_CUSTOM)      /* stopped, what EDIT's knobs turn is heard as they rest (page.c hear_ask) */
 #define LAY_MO_TAB 1      /* MOTION's tab only where one is recorded, no MOT on the keys' grid (S1d, S5) */

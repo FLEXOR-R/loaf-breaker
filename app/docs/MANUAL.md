@@ -242,7 +242,7 @@ does nothing.
 
 **To record**: SEQ, then REC. It is lit steady and the header says REC until you press REC again, on whatever page you are: SEQ, REC,
 HOME, and what you play goes on being written. A tap of REC on another page writes nothing: it opens its card, whose last line says
-so. (On a CUSTOM build of LOAF BREAKER, REC never records.)
+so. (On a CUSTOM build of LOAF BREAKER, REC records one thing: the break, step by step, on SEQ, §7.)
 
 ### A safety detent at OFF
 
@@ -864,7 +864,9 @@ REST, a slice, REST, REST, a slice, REST.
 - **the white key you just pressed, still held**: K1–K4 are the step it wrote, K3 its ROLL (it rolls on through the RESTs
   after it); let go, they are the next step's;
 - it starts from the step in hand: a white key picks it, with REC off or while the break plays (there the keys only pick:
-  STOP TO WRITE STEP BY STEP, says the foot).
+  STOP TO WRITE STEP BY STEP, says the foot);
+- **on the CUSTOMs** too: as one of the break's rows comes in hand, stopped, the foot says REC: STEP BY STEP. REC again ends it,
+  and there PLAY, another row or another page end it as well.
 
 On the row a slice is its number, its RESTs the line it rings on through (a slice and two RESTs read as one block), LOOP a
 dot. A step with a ROLL has a white line over it, one with a PITCH or REVERSE an amber line under it. With HOME's GATE down,
@@ -906,7 +908,7 @@ HOME › KICKS.
 - **REC, pressed on SEQ**, playing: on any other page (HOME, say) every white key you press is written into the break's
   steps where it lands, and MIDI notes too (48–63 slices, 36 / 38 / 42 / 39 the drums). On a drum's row any white key writes
   that drum at the nearest 16th: tap the rhythm in. The KCK · SNR · HAT · CLP black keys write their drum from any page. REC
-  again, on any page, ends it. On the CUSTOMs REC never records: its card.
+  again, on any page, ends it. On the CUSTOMs REC records nothing while it plays: its card.
 - **SEL + REC**: the row in hand cleared, going on as any bar does; on the P row, its kick, its break and its BRK SEQ back to
   SAME. Nothing that isn't on the page.
 - **SEL + ARP**: the bar in hand copied, its steps' ROLL, CHANCE, NUDGE and notes with it; on another bar, of any pattern,

@@ -11,6 +11,8 @@ kickstudio
 autogain
 kickcpu
 scenerow
+steprec
+reccustom
 chainwheel
 homeflip
 kickspause
