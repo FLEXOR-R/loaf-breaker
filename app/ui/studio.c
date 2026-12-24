@@ -800,7 +800,7 @@ static uint32_t edx_model(uint8_t *o)
         o[k++] = (uint8_t)f;
         lit |= (uint32_t)(f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, &st)) << i;
     }
-    lit |= (uint32_t)(rec_bk() ? rec_mod() != 0u : ui.rec != 0u) << 11;
+    lit |= (uint32_t)(ui.rec || (rec_bk() && rec_mod())) << 11;   /* (its light: recording, or its layer) */
     o[k++] = (uint8_t)lit;
     o[k++] = (uint8_t)(lit >> 8);
     o[k++] = ui.seq_lane;

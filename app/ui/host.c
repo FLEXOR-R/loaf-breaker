@@ -172,6 +172,24 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("TW %d %d %d %s\n", (int)text_w(&FONT_XS, w), (int)text_w(&FONT_T, w), (int)text_w(&FONT_B, w), w);
         return 1;
     }
+    if (!strcmp(cmd, "pix")) {           /* pix keep: the picture between the tabs and what is under it (pg_top .. pg_end) as the screen
+                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not */
+        static uint16_t was[240 * 240];
+        static uint32_t y0, y1;
+        char m[16] = "", w[40] = "";
+        uint32_t i, n = 0u;
+        sscanf(plat_host_line, " %*s %15s %39s", m, w);
+        if (!strcmp(m, "keep")) {
+            memcpy(was, lc_fb, sizeof was);
+            y0 = pg_top(), y1 = pg_end();
+            return 1;
+        }
+        for (i = y0 * 240u; i < y1 * 240u; i++)
+            n += was[i] != lc_fb[i];
+        host_fails += (n != 0u) != (m[0] == 'o');
+        printf("%s pix %s %s: %u pixels of %u apart\n", (n != 0u) != (m[0] == 'o') ? "FAIL" : "  ok", m, w, n, (y1 - y0) * 240u);
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */
@@ -224,6 +242,16 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
 #endif
+    if (!strcmp(cmd, "save_base")) {     /* save_base N: the kept set2 as a firmware whose own breaks begin at N would have saved it (the
+                                          * CUSTOMs' 7 and 6, BREAK's 8); then reboot (24 Dec 2026) */
+        const uint8_t tag = set2.un_tag, base = set2.un_base;
+        set2.un_tag = (uint8_t)UN_TAG;
+        set2.un_base = (uint8_t)atoi(a);
+        host_fails += klab_save() != 0;
+        set2.un_tag = tag;
+        set2.un_base = base;
+        return 1;
+    }
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
@@ -718,6 +746,23 @@ int app_expect(const char *what, int *got)
             }
     }
 #endif
+    if (what[0] == 'l' && what[1] && what[2] == '_') {   /* (lb_REC: that button's light on now, 0 or 1; ln_REC: how many times it has
+                                          * changed since the last look; a button by its name) */
+        static const char *const BN[NB] = {[B_FX] = "FX", [B_SEL] = "SEL", [B_ENV] = "ENV", [B_LFO] = "LFO", [B_EDIT] = "EDIT",
+                                           [B_GLO] = "GLO", [B_HOME] = "HOME", [B_SAVE] = "SAVE", [B_ARP] = "ARP", [B_SEQ] = "SEQ",
+                                           [B_PLAY] = "PLAY", [B_REC] = "REC", [B_OCTDN] = "OCT-", [B_OCTUP] = "OCT+"};
+        static uint32_t seen[NB];
+        uint32_t b;
+        for (b = 0; b < NB; b++)
+            if (!strcmp(what + 3, BN[b])) {
+                *got = what[1] == 'b' ? (int)(lt_lb >> b & 1u) : (int)(lt_chg[b] - seen[b]);
+                seen[b] = what[1] == 'b' ? seen[b] : lt_chg[b];
+                return 1;
+            }
+        return 0;
+    }
+    if (!strcmp(what, "fxmute"))
+        return *got = fx_mute, 1;
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",

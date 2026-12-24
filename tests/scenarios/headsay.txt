@@ -1,0 +1,150 @@
+# WHAT THE HEADER SAYS BY ITSELF (24 Dec 2026, SPEC 2.0, 5): a PLAY that gives no sound says why, once a PLAY: SPEAKER IS OFF: GLO, SETUP
+# (shut, no headphones, no computer to record it) . MASTER IS AT ZERO (the pot under 2 %) . BREAK AND KICK ARE AT 0: LFO; one that is
+# heard says nothing, nor does a STOP. And a save another version made (its own breaks begin at another number): ANOTHER VERSION'S SAVE,
+# ITS BREAKS HAVE OTHER NUMBERS, once a power-on, nothing renumbered
+#   app/build/host/loaf-breaker_host tests/scenarios/headsay.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 300
+texts
+tap PLAY
+wait 600
+expect playing 1
+expect_no_text NO SOUND
+tap PLAY
+wait 300
+
+# the pot at 1 %
+master 40
+texts
+tap PLAY
+wait 300
+expect_text NO SOUND
+expect_text MASTER IS AT ZERO
+shot headsay_master.png
+# 3.5 s, then the live header; the STOP says nothing; the pot back: nothing to say
+texts
+wait 4000
+expect_text BPM
+texts
+tap PLAY
+wait 300
+expect playing 0
+expect_no_text NO SOUND
+master 200
+texts
+tap PLAY
+wait 300
+expect_no_text NO SOUND
+tap PLAY
+wait 300
+
+# the first key or knob gives the live header back at once
+master 40
+tap PLAY
+wait 300
+texts
+turn K1 -1
+wait 200
+expect_no_text MASTER IS AT ZERO
+tap PLAY
+wait 300
+master 3000
+
+# the break at 0 alone: the kick is heard. Both at 0: said
+pg LEVELS
+wait 200
+turn K1 -60 10
+wait 200
+expect brk_lvl 0
+texts
+tap PLAY
+wait 300
+expect_no_text NO SOUND
+tap PLAY
+wait 300
+turn K2 -60 10
+wait 200
+expect kick_vol 0
+texts
+tap PLAY
+wait 300
+expect_text BREAK AND KICK ARE AT 0: LFO
+shot headsay_mix.png
+tap PLAY
+wait 300
+turn K1 60 10
+turn K2 60 10
+wait 200
+
+# the speaker shut: MASTER's K4. With a computer on USB, or the headphones in, it is heard: nothing said
+pg MASTER
+wait 200
+turn K4 2 60
+wait 300
+expect spk 2
+expect spkcut 1
+texts
+tap PLAY
+wait 300
+expect_no_text NO SOUND
+tap PLAY
+wait 300
+usb unplug
+wait 300
+texts
+tap PLAY
+wait 300
+expect_text SPEAKER IS OFF: GLO, SETUP
+tap PLAY
+wait 300
+jack in
+wait 300
+expect spkcut 0
+texts
+tap PLAY
+wait 300
+expect_no_text NO SOUND
+tap PLAY
+wait 300
+jack out
+turn K4 -2 60
+wait 300
+expect spk 0
+
+# another version's save. Ours first: nothing said at a power-on
+turn ALGO 2 60
+wait 1500
+expect brk 2
+tap SAVE
+wait 3000
+reboot
+texts
+wait 4200
+expect_no_text ANOTHER VERSION
+expect brk 2
+# the BLACK's: its own breaks begin at 7. Said once, over any page; not a number moved
+save_base 7
+reboot
+texts
+wait 4200
+expect_text ANOTHER VERSION'S SAVE
+expect_text ITS BREAKS HAVE OTHER NUMBERS
+shot headsay_alien.png
+expect brk 2
+wait 6000
+texts
+tap EDIT
+wait 300
+tap HOME
+wait 4000
+expect_no_text ANOTHER VERSION
+# (saved here, it is this version's again)
+turn K1 1
+tap SAVE
+wait 3000
+reboot
+texts
+wait 4200
+expect_no_text ANOTHER VERSION
+expect brk 2

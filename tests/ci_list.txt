@@ -247,3 +247,6 @@ rstclick
 thebreak                 # (HOME, BRK SEQ: THE BREAK, a BP kept, copied, a row emptied and back)
 homeflip                 # (HOME: PERFORM, KICKS and back, SEL + HOME, PERFORM's knobs and wheels)
 kickspause               # (HOME, KICKS: KICK KEYS OFF a pause, R KILL, SEL + a white key)
+recrule
+headsay
+fxmute
