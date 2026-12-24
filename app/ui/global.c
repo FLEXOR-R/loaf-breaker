@@ -253,7 +253,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                         text_cat(t, " MS");
                     }
                 } else if (j == 1u)
-                    text_cat(t, !set.clk_out ? "OFF" : st->playing ? "TO USB" : "TO USB, PLAYING");
+                    text_cat(t, !set.clk_out ? "OFF" : st->playing ? "TO USB" : "TO USB, WHILE PLAYING");
                 cv_text(70, y, &FONT_XS, t, !j && ex ? C_AMB : j && set.clk_out && st->playing ? C_HI : C_WHITE);
             }
             for (j = 0; j < 3u; j++) {   /* (what has just gone through each way: USB in, USB out, TRS in) */

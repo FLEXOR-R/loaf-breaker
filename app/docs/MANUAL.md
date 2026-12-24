@@ -35,7 +35,7 @@ distortion, its EQ; the four knobs are the four cards at the foot. EDIT again: t
 
 **5. Drop it.** Hold **SEL** and press **ENV**: the break builds up, falls silent, and drops at the end of its loop.
 
-Then save: **SAVE** keeps everything (or turn on AUTO SAVE, GLO › SETUP K4).
+Then save: **SAVE** keeps everything (or turn on AUTO SAVE, GLO › SETUP K3).
 
 Three things worth knowing from the start:
 
@@ -151,7 +151,7 @@ next LOAF BREAKER; until then, where it says EXPERT read every FM-1, and pass ov
 **A new FM-1 gives six hints**, one at a time: seven seconds without a touch, and the header's two small lines say one
 thing to try for three seconds and a half, while its button or its keys blink. Hold a black key; play four white keys;
 play a rhythm on KICKS; go to another pattern; turn a knob of the kick; land a drop. Do it, asked or not, and that hint
-is gone for good. **GLO › SETUP K3 HINTS** turns them off, or on again from the first. An FM-1 that already played
+is gone for good. **GLO › SETUP K4 HINTS** turns them off, or on again from the first. An FM-1 that already played
 LOAF BREAKER has none until you turn them on.
 
 ---
@@ -192,6 +192,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
+| GLO's MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS | SYNC, SETUP, SCREEN (§13). NOTES IN and its channel are one knob, on SYNC; SPEAKER is on SETUP; the view is SEL + HOME, BREAK TIME REC + SELECT |
 
 ### The same gestures everywhere
 
@@ -205,7 +206,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
   SYNC (where they tap the tempo). **On EDIT, stopped**, the first four play the kick, the snare, the hat and the clap.
 - **What you turn you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never: nothing
   sounds on a stage that your hand didn't play.
-- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: LFO, MASTER; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
+- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: GLO, SETUP; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
   LFO.
 
 ### SEL and REC
@@ -289,7 +290,7 @@ are counted top left.
 **SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
 what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
 waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
-CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
+CROSS all use it. GLO › SCREEN K2 and K3 set the waveform's colours and its zoom.
 
 | Knob | Does |
 | --- | --- |
@@ -1473,73 +1474,70 @@ The kick has two slots of its own, KICK › FX1 and FX2 (§9).
 ## 13. GLO: the machine
 
 **GLO**: **SELECT**, or GLO again, goes through **SYNC, SETUP, SCREEN, RESET** (on RESET, with a reset asked, GLO confirms it).
+Nothing here touches the music: PRESETS and ALGORITHM change nothing on the first three and say where the knobs are; SEL + PRESETS
+is the kick and SEL + ALGORITHM the break, as everywhere.
 
 ### SYNC
+
+In time with other machines.
 
 | Knob | Does |
 | --- | --- |
 | K1 CLOCK IN | OFF, FOLLOW (an outside MIDI clock sets the tempo and holds the loop to its beats), FOLLOW X2 (twice the clock's tempo: a clock at 85, the FM-1 at 170), FOLLOW /2 (half) |
-| K2 CLOCK OUT | Sends the FM-1's tempo as MIDI clock |
-| K4 BPM FINE | The tempo by 0.1 BPM |
-| PRESETS | NOTES IN: ALL, DRUMS (the drum notes alone), OFF |
-| ALGORITHM | The notes' channel: ANY, or 1–16 (an outside keyboard on its own channel) |
+| K2 CLOCK OUT | OFF, ON: sends the FM-1's tempo as MIDI clock over USB, while it plays |
+| K3 NOTES IN | The notes that play the FM-1: OFF, ALL, DRUMS (the drum notes alone), CH 1–16 (every note, of that channel alone: an outside keyboard on its own) |
+| K4 BPM | The tempo by 0.1 BPM. While a clock comes in the card is dimmed: the clock sets it |
 
 **Every white key is a tap** here: from the second tap the tempo follows (the mean of the last four taps); two seconds
-without a tap start a new count. The page writes the notes' source, the clock, the tempo, and the two jacks as they
-receive. Following a clock, the CLOCK IN card shows **SYNC**: how far the loop is from the clock, in ms (a few at
+without a tap start a new count. The page shows the tempo, the beat (stopped, too), where the clock comes from and where it
+goes, and what goes through USB and the TRS jack. Following a clock, it says how far the loop is from it, in ms (a few at
 most, steady). Best started from the app or DAW's own Start; started from the FM-1's PLAY or plugged in while playing,
 it keeps to the clock from where the loop is.
 
-**MIDI notes in**, on any channel or the one ALGORITHM picked: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
+**MIDI notes in**: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
 and 44 the hat, 46 the open hat.
 
 **A MIDI Start** (CLOCK IN on) plays, as PLAY does: the pattern, or the chain picked from its first step (§8), the one SAVE
 kept at the power-on too: slaved to a master, the whole set starts with it.
 
-![SYNC: the notes, the clock, the tempo](img/sys-midi.png "SYNC")
+![SYNC: the tempo, the beat, the clocks](img/sys-midi.png "SYNC")
 
 ### SETUP
 
-| Knob | Does |
-| --- | --- |
-| K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE); RED to start |
-| K3 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
-| K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
-
-![SETUP: the skins](img/sys-setup.png "SETUP")
-
-### DISPLAY
+The machine itself: its picture, the lights as they are at this moment, and under it the firmware's version and the breaks it
+has, yours with them.
 
 | Knob | Does |
 | --- | --- |
-| K1 VIEW | WAVEFORM or SLICES, on PERFORM (SEL + HOME there does the same) |
-| K2 WAVE TYPE | The waveforms' colours: RGB, SERATO, 3 BAND, BLUE (the CDJ view, the kick's and drums' pictures) |
-| K3 WAVE ZOOM | How much of the past the CDJ view holds |
-| K4 BREAK TIME | NORMAL, HALF, HALF FAST, DOUBLE (§4) |
-| ALGORITHM | HOME › KICKS's view: TILES, TOP or SCROLL (§4) |
-| SEL + ALGORITHM | BRK SEQ's view: 32 STEPS (two bars) or 16 STEPS (one bar across the screen) |
-| PRESETS | The strip's colours: RGB, 3 BAND, BLUE, SERATO, GREY |
+| K1 LIGHTS | OFF, GLOW 1–7 (how bright the buttons and keys are at rest; 6 to start), PULSE (every key flashes on each kick) |
+| K2 SPEAKER | ON, USB OFF (silent while a computer is connected: record over USB without the speaker playing), OFF. Headphones always play |
+| K3 AUTO SAVE | OFF, ON: saves for you once PLAY has been stopped 20 seconds; never while playing |
+| K4 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
 
-### SCREEN FX and SCREEN SET
+The lights have four levels, each with a meaning: off, the **glow** (at rest: it does something), **mid** (assigned, or where the
+sequencer is) and **lit** (on, playing).
 
-**SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off: **CRT, VHS, GRAIN, RGB, SHAKE,
-STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same.
+![SETUP: the FM-1 and its lights](img/sys-setup.png "SETUP")
 
-**SCREEN SET**: K1 AMOUNT, K2 KICK (an effect on each kick), K3 DROP (a burst at the drop), K4 LENGTH.
+### SCREEN
 
-![SCREEN FX: eight effects as cards](img/sys-screenfx.png "SCREEN FX")
-
-### LIGHTS
-
-The FM-1's lights have four levels, each with a meaning: off, the **glow** (at rest: it does something), **mid**
-(assigned, or where the sequencer is) and **lit** (on, playing).
+How it looks.
 
 | Knob | Does |
 | --- | --- |
-| K1 GLOW | The lights at rest: OFF, 1–7 (6 to start) |
-| K2 PULSE | The lights pulsing with the music while playing: OFF, KICK, 1/8, 1/4, 1/2, BAR |
-| K3 PULSE ON | BUTTONS, WHITE KEYS, BLACK KEYS, ALL KEYS, EVERYTHING |
-| K4 STYLE | FLASH, FADE, BREATHE, BLINK, CHASE |
+| K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE), round; RED to start |
+| K2 WAVES | The colours of the waves, the strip under the tabs with them: RGB, SERATO, 3 BAND, BLUE |
+| K3 ZOOM | How much of the past the scrolling waves hold: 1/2 a bar to 2 bars |
+| K4 EFFECT | The screen's effects, one at a time: OFF, CRT, VHS, GRAIN, RGB, SHAKE, STROBE, 8-BIT, LOAF LORD (pixel LOAF LORDS raining down, bouncing once) |
+
+**White keys 1–8** turn each effect on or off, several at once; the card then says YOURS.
+
+**What you saved before stays.** The lights' four settings (GLOW, PULSE, PULSE ON, STYLE), the effects' four (AMOUNT, KICK, DROP,
+LENGTH) and a strip in other colours than the waves have no page of their own any more. If you had set them they play as you left
+them: LIGHTS says YOURS, WAVES has a + after its name. Turn the knob and you are back in its list; turn on, past its end, and
+yours is there again. RESET › KEYS AND KNOBS puts them all back as they came.
+
+![SCREEN: the waves' colours and the eight effects](img/sys-screenfx.png "SCREEN")
 
 ### RESET
 
@@ -1683,7 +1681,7 @@ map as one table, and who owns K1–K4 when something is held.
 
 - **SAVE** keeps everything: the kicks, the drums, the patterns (the group of 16 in memory; the others were saved
   when you left them), the chains and the one picked, the mixer, the effects, every setting. SAVE is lit when something changed.
-- **AUTO SAVE** (GLO › SETUP K4) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
+- **AUTO SAVE** (GLO › SETUP K3) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
   would stall the sound).
 - **A saved setting never changes at a restart.** One exception: the break's pitch is back to 0 at every power-on.
 - **Updates keep your saves**; a new setting starts at its default.
@@ -1701,7 +1699,7 @@ map as one table, and who owns K1–K4 when something is held.
 ## 18. Troubleshooting
 
 - **No sound.** Press PLAY: if nothing can be heard, the header says why (SPEAKER IS OFF, MASTER IS AT ZERO, BREAK AND KICK
-  ARE AT 0) and where to go. SPEAKER on USB OFF mutes the FM-1's speaker while a computer is connected; headphones always play.
+  ARE AT 0) and where to go. SPEAKER (GLO › SETUP K2) on USB OFF mutes the FM-1's speaker while a computer is connected; headphones always play.
 - **FX blinks.** The whole effects chain is silent: SEL + FX, on any page but FX's, brings it back.
 - **The kick or the drums are gone.** A black key may hold them off: KIL, KDR, KSN, KHH, KCP (their light shows it).
   On the KICK, the DST, DRV, SUB, PEQ, XSB and sculpt keys switch parts of it off.

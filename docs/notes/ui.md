@@ -334,3 +334,11 @@
 - A page cut from `KCM0` / `KCM1` (lb_layout.h) keeps its chip in the lower row, its knobs falling through to another part's (24 Dec 2026, TEST 1 played as a
   stranger): BODY's MACRO had four empty cards and dead knobs; DIST's WT showed the wavetable's names over the kick's volume, DISTO's and SCREAM's amounts and
   nothing. Both pages are in again (S2a's own change, aa0f968b). To cut one: its part out of the row too. Scenario editparts (`cards` on each of EDIT KICK's parts).
+- **GLO, three pages** (24 Dec 2026, SPEC 2.8, S5b; ui/global.c `GL_DOOR`): SYNC, SETUP, SCREEN, twelve knobs in one table (`GLK_*`, `GLK_NAME`, `GLK_TOP`): `glk_get(i)`
+  the knob's place in its list, `glk_put(i, v)` what that place saves, `gl_value` its words. **Two or more saved settings on one knob**: NOTES IN (`notes_in`, `notes_ch`),
+  LIGHTS (`led_cfg` 0 to 3), WAVES (`wstyle`, the strip's `bta_codec`), EFFECT (`sfx_on`'s eight bits): a mix the list hasn't gets a place of its own after the list's end
+  (`v >= GLK_TOP[i]`, made of the settings themselves, so `glk_put` writes it back whole), shown DRUMS CH10, YOURS, SERATO+; common.c's `wheel_step` finds it again past
+  either end. PULSE is GLOW 6, KICK, ALL KEYS, FLASH. The old numbers of `gpage` left are 0, 1 (GP_BREAK), 2, 3, 5; the Studio's 7 (LIGHTS) and page 11 (DISPLAY) answer
+  with SETUP's and SCREEN's cards (studio.c EDX_DOOR). BREAK TIME: `hset_value(3, t)`, `hset_turn(3, d)`. No knob any more, still played as saved: the effects'
+  AMOUNT, KICK, DROP, LENGTH (`scrfx`, `sfx_kick`, `sfx_drop`, `sfx_len`), the strip's GREY. SETUP's picture is the FM-1 at a quarter of its size (its buttons in B_*'s
+  order, `WK`, `BK` the keys) from `lt_lb` .. `lt_dk`, what main.c's leds() last lit. The simulator: `glo N PLACE` puts knob N at that place, or at a save's mix.
