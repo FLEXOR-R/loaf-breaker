@@ -301,7 +301,7 @@ static void fuzz_kick(void)
             kick_pitches(pm);
         }
         kick_render(out, BLK, at, n);
-        if (check(W_KICK, out, BLK, 8.0f, b))
+        if (check(W_KICK, out, BLK, 12.0f, b))   /* (GLUE's OUT at +12 dB and a HIT laid over it: 8.9 at most in 2,500 seeds, no runaway) */
             return;
     }
 }
