@@ -428,13 +428,16 @@ def build_bank(slots, pcm16=False):
     table = bytearray()
     data = bytearray()
     off = 16 + 168 * len(slots)
+    first = {}                               # (24 Dec 2026: the same samples twice are kept once: custom_commit.py OUT=IN)
     for s in slots:
-        pad = (-len(data)) % 4
-        data += b"\0" * pad
+        at = first.get(s["data"])
+        if at is None:
+            data += b"\0" * ((-len(data)) % 4)
+            at = first[s["data"]] = off + len(data)
+            data += s["data"]
         sl = s["slices"] + [s["len"]] * (BANK_SLICES + 1 - len(s["slices"]))
         table += struct.pack(SLOT_FMT, s["name"].encode("ascii", "replace"), int(round(s["bpm"] * 100)), s["rate"],
-                             s["len"], off + len(data), len(s["data"]), s["bars"], s["nslices"], 1 if pcm16 else 0, *sl)
-        data += s["data"]
+                             s["len"], at, len(s["data"]), s["bars"], s["nslices"], 1 if pcm16 else 0, *sl)
     body = bytes(table + data)
     return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, len(slots), len(body), zlib.crc32(body)) + body
 
@@ -544,6 +547,8 @@ def huf_bank(bank):
     for k, s in enumerate(slots):
         if not s[8] & 1:                 # (16-bit PCM: none)
             nibs[k] = nibbles(bank[s[4]:s[4] + s[5]], s[3])
+            if any(o[4] == s[4] for o in slots[:k]):
+                continue                 # (counted already: the same samples)
             for v in nibs[k]:
                 counts[v] += 1
     lens = huf_lengths(counts)
@@ -551,8 +556,14 @@ def huf_bank(bank):
     t = huf_table(lens, codes)
     table, data, mids = bytearray(), bytearray(), []
     off = 16 + 168 * nsl
+    first = {}                           # (a slot whose samples are another's: that one's coded bytes, its second bar's too)
     for k, s in enumerate(slots):
         d = bank[s[4]:s[4] + s[5]]
+        if s[4] in first:
+            s[4], s[5], s[8] = first[s[4]]
+            table += struct.pack(SLOT_FMT, *s)
+            continue
+        was = s[4]
         if k in nibs:
             enc = huf_encode(nibs[k], lens, codes)
             if len(enc) < len(d):
@@ -561,6 +572,7 @@ def huf_bank(bank):
                 s[8] |= 2                # (BANK_HUF)
         data += b"\0" * ((-len(data)) % 4)
         s[4], s[5] = off + len(data), len(d)
+        first[was] = s[4], s[5], s[8]
         table += struct.pack(SLOT_FMT, *s)
         data += d
         at = (s[3] // s[6]) & ~1 if k in nibs and s[6] >= 2 else 0

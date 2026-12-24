@@ -58,3 +58,7 @@
   125 pass, 117 are known to change with the pages, none is a new failure; FM-1 551,024 B, SRAM 34,960 B free. Nothing sounds otherwise.
 - What FLEXOR found by hearing the kicks bare (kick-sound.md, "judged twice") goes into the kick's pages (S2) and the keys (S5): the stages off and on under the
   hand, all at once too; the new FM-1's kicks chosen bare and dressed.
+- FLEXOR on how it goes from here (24 Dec 2026, 16:46 UTC): "Le but, ça va être de plus trop prompter et d'attendre que tu aies un résultat, de faire des tests
+  et avant que j'ai un truc sous la main et que je puisse essayer, on va pas forcément pousser plus de trucs. [...] Le but, ça va être d'aller vers les tests
+  machines le plus relativement rapidement possible. Et ensuite, on verra pour les étapes d'après". So: nothing new is started or pushed meanwhile but
+  what brings a version to install; questions wait for the version that lets them be tried.

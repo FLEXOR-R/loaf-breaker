@@ -238,3 +238,10 @@
   and a fifth atelier card) taken out whole the same day (FLEXOR: "on est complètement à côté de la plaque. C'est pas du
   tout ce que je recherche ... tu peux tout supprimer"): its code, switch, CI, atelier card, branches and draft gone;
   its commit 1a45871 in the history. Don't bring it back unless he asks.
+- **The BLACK of 24 Dec 2026 (a test: the five new SUBs, kick-sound.md)**: FLEXOR: "pour la black, si jamais tu veux pousser des fonctions de test et qu'il
+  n'y a pas assez de place, pour le coup, sur la black, on peut enlever un, même deux breaks sans aucun problème, le temps que qu'on teste des fonctions".
+  `python3 tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO TOASPC=TOASLEEP175`: OUT=IN leaves OUT's samples out of the image and keeps its number, which
+  plays IN's (the same tempo) under the name "=TOASLEEP" (prep_breaks.py keeps the same samples once). Nothing is renumbered: the player's own breaks come
+  after the built-in ones, and patterns, splits, drops and keys are saved by number; a built-in one simply taken out would move the seven of their memory by
+  one. TOASPC 175 because FLEXOR's splits use it least (B of POLYCHR's alone; TOASLEEP is B of three). To put it back: the same line without the last word.
+  GK keeps the seven (gk.sh, no OUT=IN: its kick engine isn't ours, the SUBs aren't there).
