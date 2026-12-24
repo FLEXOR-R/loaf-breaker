@@ -8,6 +8,11 @@ wait 4500
 expect kslot 13
 expect lane_kick 4369
 expect lane_kick2 4369
+# none has played: LEVEL's twenty bars are there (each one's reading its table's), as loud as one another
+expect mem1.read 63
+expect mem12.read 82
+expect mem20.read 85
+expect levapart <16
 # KICK 1 909
 expect mem1.sub 0
 expect mem1.trim 0
