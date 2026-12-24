@@ -397,20 +397,6 @@
   - The page "Nouveaux kicks" (artifact 462502f6, its third version, 24 Dec 16:16 UTC): "À nu" (one press for the five, kept from a kick to another), the yes keeps
     the state (`avis/<id>`.sans), the first series' seven without a yes are back, the backup it writes carries each kick's state (xoff, xoff2, selk_hi; MID EQ, on
     no key of theirs, written at 0). Asked, no answer yet: a black key that cuts the five and puts them back (their 11th with REC is free).
-- **Five new SUBs** (24 Dec 2026, all five kept by FLEXOR, heard on the private page "Nouveaux SUB", artifact 55eb5e72; in the next LOAF BREAKER for
-  everybody): PITCH DN 7 (at each step of the tempo the note falls onto itself again), PITCH UP 8 (it climbs and gets dirty, then starts over), MOTOR UP 9 (the
-  strokes get closer up to the next kick, the note climbs), CRACKLE 10 (a round SUB with dull knocks sown on it, off the tempo), GRIND 11 (two dirts by turns in
-  each step). COLOUR is the step (1/32 to STALL), CRACKLE's how many. NOISE was tried and refused. They came of FLEXOR's "si ça gronde pas derrière [...] ça a
-  pas trop d'intérêt". Measured (simulator): PITCH DN stands apart, the four others are fair, MOTOR UP near PITCH UP; as even in loudness bare as with the stages
-  on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR. SPLIT repaired with it (fix bit 32). Repaired on 24 Dec: PITCH DN at
-  STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
-  - **Tried where nobody had** (S7, the evening): from A#0 to A2, 100 to 280 BPM and a clock that follows, two hits a 32nd apart, X2 X4 TRI, a MELODY, each COLOUR,
-    bare, driven, with STACK, each beside a 909 in the same place: never silent, never stuck, no tick, a hit's first 25 ms the 909's. Two falls, mended (no kick
-    saved then had these types, so no bit of `fix`): with STACK (KICK 7, 20) PITCH DN, PITCH UP and MOTOR UP made a hole of 9 to 16 dB for 40 ms, their note moving
-    off the attack's while the attack's voice was still handing over: their travels come in when it has gone (`tp_in`; without STACK, 30 ms after the hit as before);
-    PITCH UP's peaks were up to twice a 909's, so the limiter turned the whole kick down (1.4 dB on KICK 8): its dirt takes the wave no higher than it was, or than
-    its lows' tops and a third (kv_tick_in, the TN_TP branch). Left as it is: under RUMBLE (SCHRANZ) a note that moves meets its own echoes, dips of 9 to 12 dB for
-    30 ms. HOME K1's GATE is the break's alone: the kick is the same samples at 100 and at 25; the kick's own is TAIL's GATE.
 - **Every hit is the first one** (24 Dec 2026, S7, the next LOAF BREAKER, for every kick saved or not; found by FLEXOR's kicks' makers: "one hit in five" of
   BULLDOZER and RAW GROWL at 160 another in its first 50 ms, with a 909 too). `kv_hit` kept what the tail before had left in the voice's followers: SCREECH's band
   (sc1, sc2), the offsets an uneven DISTO (rdc) and ASYM (dc) follow, the subs that DISTO, SCREAM and CLEAN SUB keep (tlo, t2lo, clp ..), HQ's half-bands. A beat
@@ -430,7 +416,23 @@
     `brk_fx_kick(x, n, hit)`, hit the place of the last kick that begins in the block, + 1 (app.c). The chain's TREMOLO as before.
   - Tests: tests/engine/test_hits.c, in run.sh (798 checks, 11 s: a run's hits against the first; the key in a tail; the TREMOLO; the new SUBs, MOTOR's STALL
     with them); `test_hits all` the SUBs' whole grid (4,050 cases, 2 min). tests/engine/fuzz_engine.c (by hand) builds again and plays MOTEUR 2's sources.
-  - Proved to the sample: today's BLACK with these two repairs alone in its kick.c plays FLEXOR's whole save (twenty kicks, 22 live acts, 6 mixes) and the backup with
-    the twelve as this tree does; 0.9.138 with the hit's alone (its drums' LABs and ROOM silent), 13 random evenings of 0.9.137 and 0.9.138: nothing else moved.
+  - Proved to the sample: today's BLACK with the hit's repair and the split's alone in its kick.c plays FLEXOR's whole save (twenty kicks, 22 live acts, 6
+    mixes) and the backup with the twelve as this tree does; 0.9.138 with the hit's alone (its drums' LABs and ROOM silent), 13 random evenings of 0.9.137 and
+    0.9.138: nothing else moved.
   - Cost: the voice's instructions the same on FLEXOR's twenty; PITCH DN +1 a sample, PITCH UP +5, MOTOR UP +6 (of 1,290 on KICK 20). FM-1, public: +180 B of
     flash, -96 B of SRAM; BLACK +144, -112.
+- **The five new SUBs (the bullet after this one) tried where nobody had** (24 Dec 2026, S7): from A#0 to A2, 100 to 280 BPM and a clock that follows, two hits
+  a 32nd apart, X2 X4 TRI, a MELODY, each COLOUR, bare, driven, with STACK, each beside a 909 in the same place: never silent, never stuck, no tick, a hit's
+  first 25 ms the 909's. Two falls, mended (no kick saved then had these types, so no bit of `fix`): with STACK (KICK 7, 20) PITCH DN, PITCH UP and MOTOR UP
+  made a hole of 9 to 16 dB for 40 ms, their note moving off the attack's while the attack's voice was still handing over: their travels come in when it has
+  gone (`tp_in`; without STACK, 30 ms after the hit as before); PITCH UP's peaks were up to twice a 909's, so the limiter turned the whole kick down (1.4 dB on
+  KICK 8): its dirt takes the wave no higher than it was, or than its lows' tops and a third (kv_tick_in, the TN_TP branch). Left as it is: under RUMBLE
+  (SCHRANZ) a note that moves meets its own echoes, dips of 9 to 12 dB for 30 ms. HOME K1's GATE is the break's alone: the kick is the same samples at 100 and
+  at 25; the kick's own is TAIL's GATE.
+- **Five new SUBs** (24 Dec 2026, all five kept by FLEXOR, heard on the private page "Nouveaux SUB", artifact 55eb5e72; in the next LOAF BREAKER for
+  everybody): PITCH DN 7 (at each step of the tempo the note falls onto itself again), PITCH UP 8 (it climbs and gets dirty, then starts over), MOTOR UP 9 (the
+  strokes get closer up to the next kick, the note climbs), CRACKLE 10 (a round SUB with dull knocks sown on it, off the tempo), GRIND 11 (two dirts by turns in
+  each step). COLOUR is the step (1/32 to STALL), CRACKLE's how many. NOISE was tried and refused. They came of FLEXOR's "si ça gronde pas derrière [...] ça a
+  pas trop d'intérêt". Measured (simulator): PITCH DN stands apart, the four others are fair, MOTOR UP near PITCH UP; as even in loudness bare as with the stages
+  on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR; the BLACK on the new base 567,892 B with them. SPLIT repaired with it (fix
+  bit 32). Repaired on 24 Dec: PITCH DN at STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
