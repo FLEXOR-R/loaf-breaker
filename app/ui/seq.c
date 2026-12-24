@@ -1312,8 +1312,6 @@ static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on 
     uint32_t m = 0u, i;
     if (ui.page == PG_SPLIT)             /* (8 Dec 2026: the split's GRID, its B 16ths) */
         return split_keys_lit(st, &lit_head);
-    if (ui.page == PG_CHAOS)             /* (1 Dec 2026: HOME › POLY, the row's steps) */
-        return poly_keys_lit(st, &lit_head);
     if (ui.page == PG_SEQ && ui.seqv == SV_KK)   /* (18 Dec 2026: KICK KEYS, the key edited's steps) */
         return ui.kk_edit < 15u ? kr_mask(ui.kk_edit) : 0u;
     if (ui.seq_lane >= SL_KICK) {

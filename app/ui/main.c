@@ -1086,12 +1086,6 @@ static void input(void)
                 split_key(i);
             continue;
         }
-        if (ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE) {   /* (1 Dec 2026: HOME › POLY, the row's steps on /
-                                          * off; BEGINNER: the slices) */
-            if (kdn >> WK[i] & 1u)
-                poly_key(i);
-            continue;
-        }
         if (!LB_CUT_METRO && ui.page == PG_GLOBAL && !ui.gpage) {   /* (0.9.81, FLEXOR: SYSTEM › MIDI: any white key a
                                           * tap; the CUSTOM: the slices) */
             if (kdn >> WK[i] & 1u)
@@ -1609,6 +1603,7 @@ static void input(void)
     held_press(kdn, now);                /* (the keys a press switches, held: their settings on the knobs, held.c) */
     if (ui.pad_focus >= 0 && !((keys & PAD_BIT(ui.pad_focus)))) {   /* let go: another pad still held, or none */
         ui.pad_focus = -1;
+        ui.redraw |= RG_FOOT;            /* (24 Dec 2026: the page's own cards again; a switch's, BSQ SPL CHS, stayed under a page that never went) */
         for (i = 0; i < BKF_N; i++)      /* (3 Dec 2026: any key with knobs, not the first twelve alone) */
             if ((keys & PAD_BIT(i)) && (i <= BKF_ARP || pad_knob_name((int)i, 0) || pad_knob_name((int)i, 1)))
                 ui.pad_focus = (int8_t)i;
@@ -2309,11 +2304,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
     if (!LAY_NO_GEN && ui.page == PG_GEN)
         return i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
-    if (ui.page == PG_CHAOS && ui.chpg == 3u && NOVICE && (i == 1 || i == 2)) {   /* (BEGINNER's BRK SEQ: HOME's
-                                          * two filters) */
-        foot_bip = 1u;
-        return sk_norm(i == 1 ? SK_BFLT : 18u, 0);
-    }
     if (ui.page == PG_CHAOS && ui.chpg)  /* (0.9.95: CHAOS+'s four lists, no fader) */
         return -1.0f;
     if (ui.page == PG_CHAOS)
@@ -2421,7 +2411,7 @@ static const char *knob_name(int i)
     if (ui.page == PG_SPLIT)
         name = SPLIT_NAME[i & 3];  /* (8 Dec 2026: SPLIT, SPLIT+) */
     if (ui.page == PG_CHAOS)
-        name = ui.chpg == 3u ? pl_kname(i) : CH_NAME[i & 3];   /* (0.9.95: CHAOS+; BRKCORE) */
+        name = CH_NAME[i & 3];           /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
@@ -3041,10 +3031,6 @@ void app_frame(void)
                                           * is asked by a page's name below: LFO's meters had theirs drawn at every pass) */
     if (dr && now - ui.panel_drawn >= ROW[pg_row()].ms)
         ui.redraw |= RG_BLOCKS;
-    if (!dr && ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
-        ui.redraw |= RG_BLOCKS;
-        ui.panel_drawn = now;
-    }
     if (!dr && ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
         now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five
                                           * times a second (LIGHTS, MIDI's metronome: twenty, 0.9.83). RESET (draw_track,

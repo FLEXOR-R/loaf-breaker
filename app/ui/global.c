@@ -2094,10 +2094,6 @@ static void draw_chaos(void)
     const brk_break_t *b = brk_get_break();
     uint32_t r, i, on = (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]) && !chaos_off;
     char t[40];
-    if (ui.chpg == 3u) {
-        draw_poly();
-        return;
-    }
     for (r = 0; r < 2u; r++) {
         cv_begin(240, 52, C_BLACK);
         if (!r) {

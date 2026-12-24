@@ -408,7 +408,6 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_PL: poly_row_turn(d); break;  /* (KICK SNARE HAT LOOP FX MIX) */
     case D_SQ:                           /* (the rows; not following the bar playing from here, until stopped) */
         ui.seq_manual = 1u;
         seq_lane_step(d);
