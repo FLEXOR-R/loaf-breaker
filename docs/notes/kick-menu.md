@@ -28,7 +28,8 @@
   - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
     turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6: none that waits is heard). SCREAM's HIT FADE TAME and D+ TAIL are
     heard with SCREAM or DISTO at OFF: they never wait. GLIDE waits for a NOTE on a kick's step. Two cards show what is heard, not their knob, and turn
-    nothing (`kp_heard`): the SUB's PITCH once a NOTE is set, the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (an octave over the SUB); lit, no bar.
+    nothing (`kp_heard`): the SUB's PITCH once a NOTE is set, the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (an octave over the SUB); lit, no bar. The PUNCH's DRIVE waits for its LEVEL alone (in MODE CLEAN
+    it said CLEAN SETS IT too, and is heard: mended as TEST 2 was put together, FLEXOR's KICK 12).
   - *What is off* (`OF[]`: its key's function and bit, its bit on 0.9.138's CPU page, the cards it takes out; FLEXOR plays a kick by taking its stages off and
     putting them back, "à nu, il y a des kicks qui sont très bien"): beside KICK n, on every part, `OFF: DRV DST PEQ`, nothing when nothing is; on the stage's
     own page `OFF BY THE DST KEY`, or `SWITCHED OFF: TURN A KNOB` for the CPU page's, its cards dim with what comes back; any knob of that page puts it back

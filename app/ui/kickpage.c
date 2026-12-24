@@ -417,7 +417,7 @@ static const uint8_t KF[][3] = {
 static const char *kp_wait(uint32_t p, uint32_t k)
 {
     static char t[24];
-    uint32_t a = kp_addr(p, k), i;
+    uint32_t a = kp_addr(p, k), own = a, i;
     if (a >= K_CORE2)
         return 0;
     if (a == K_(20, 1)) {                /* (GLIDE: from a step's note to the next one's) */
@@ -443,7 +443,7 @@ static const char *kp_wait(uint32_t p, uint32_t k)
             text_cat(t, K_FIRST);
             return t;
         }
-    return kp_heard(a);
+    return kp_heard(own);                /* (not of the PUNCH's DRIVE, which CLEAN leaves) */
 }
 static void kp_value(uint32_t p, uint32_t k, char *t)
 {

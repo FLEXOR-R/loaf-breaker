@@ -230,6 +230,8 @@ wait 600
 card K2 PITCH=117HZ
 waits K2 CLEAN_SETS_IT:_TAIL
 shot kickwait_clean.png
+# (its DRIVE is heard as in any MODE: 24 Dec 2026)
+waits K4 -
 pg BODY 4
 card K2 PITCH=117HZ
 waits K2 CLEAN_SETS_IT:_TAIL
