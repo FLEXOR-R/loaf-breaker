@@ -30,21 +30,20 @@ go. Play a few in turn: you are chopping.
 **3. Hold a black key.** The black keys are live effects: rolls, reverse, tape stop, filter, echo. They act while held
 and combine. While one is held, K1–K4 tune it.
 
-**4. Press EDIT.** That is the kick, drawn large. In BEGINNER: K1 a built-in kick (909 to DOOMCORE), K2 what it
-is made of (BASE), K3 what is done to it (DIRT), K4 the DICE; EDIT again for the next page (SOUND, SHAPE, DIST, EQ, MIX).
+**4. Press EDIT.** That is the kick, drawn large. **PRESETS** turns the kicks, **SELECT** goes from its hit to its tail, its
+distortion, its EQ; the four knobs are the four cards at the foot. EDIT again: the snare, the hat, the clap; again, the break.
 
 **5. Drop it.** Hold **SEL** and press **ENV**: the break builds up, falls silent, and drops at the end of its loop.
 
-Then save: **SAVE** keeps everything (or turn on AUTO SAVE, SYSTEM › SETUP K4).
+Then save: **SAVE** keeps everything (or turn on AUTO SAVE, GLO › SETUP K4).
 
 Three things worth knowing from the start:
 
-- **Tap SEL alone** and the screen lists every shortcut that works where you are.
-- **A page's button pressed again** opens its second page (EXPERT; 1/2 or 2/2 at the tabs' right): ENV again, for
-  example, is TRACKS, PLAY and the chains. **HOME held** opens HOME's second page: SPLIT+, CHAOS, CHAOS+, SHRED. FX
-  again goes back to HOME. In BEGINNER every page's button does.
-- **Hold SEL and turn K1–K4, on any page**: the kick changes while it plays (DRIVE, SCREAM, D+ SCREECH, DISTO to start).
-  Press SEL twice quickly and it stays held (it blinks), so both hands are free.
+- **SELECT turns what is on top, ALGORITHM what is under it**, the same on every page: the tabs, then the parts or the rows of
+  the tab. HOME always brings you back to where you play.
+- **Tap SEL alone** and the screen says what SEL does with each wheel, knob and key, and on this page; **tap REC**, the same for REC.
+- **Hold SEL and turn K1–K4, on any page**: the kick changes while it plays. Press SEL twice quickly and it stays held (it
+  blinks), so both hands are free.
 
 ![A hint in the header, its button blinking](img/hint.png "A hint")
 
@@ -62,9 +61,9 @@ Three things worth knowing from the start:
 8. ENV: drops and chains
 9. The kick
 10. The snare, the hat and the clap
-11. MIX
-12. EFFECTS: the FX chain
-13. SYSTEM
+11. LFO: the mixer
+12. FX: the effects
+13. GLO: the machine
 14. With a computer or a phone
 15. Every shortcut
 16. The control map
@@ -89,7 +88,7 @@ tracks, settings, your breaks and drum samples. A new setting starts at its defa
 **From a phone.** The site installs as an app on Android (§14): its **Update** tile is the same installer.
 
 **Going back.** M-VAVE's workbench (*Restore original*) puts M-VAVE's own firmware back. Before installing another
-firmware over LOAF BREAKER, SYSTEM › RESET › WIPE MEMORY (§13) leaves the FM-1's memory blank for it.
+firmware over LOAF BREAKER, GLO › RESET › WIPE MEMORY (§13) leaves the FM-1's memory blank for it.
 
 ![Updating: LOAF BREAKER's picture, UPDATING, DO NOT UNPLUG, the bar half written](img/screen-updating.png "UPDATING")
 
@@ -104,12 +103,14 @@ firmware over LOAF BREAKER, SYSTEM › RESET › WIPE MEMORY (§13) leaves the F
 | 16 white keys | The break's 16 slices (on most pages); the steps on SEQ; the effects on ARP |
 | 11 black keys | Live effects and switches, one function each (§5) |
 | PLAY | Play / stop |
-| REC | Records the keys into the pattern; in REC MODE BLACK KEYS, a second SEL (§5) |
-| SEL | The shift key: SEL + a button or a knob does that button's second job |
+| SEL | Held, a second job for every wheel, knob, button and black key; tapped, a card that lists them (§3) |
+| REC | On SEQ: record on, record off. Held, on any page, a second SEL with jobs of its own; tapped on another page, its card (§3) |
 | SAVE | Saves everything |
-| Page buttons | HOME, EDIT, SEQ, ENV, LFO, FX, ARP, GLO: the pages (§3) |
+| Page buttons | HOME, EDIT, SEQ, ENV, FX, LFO, ARP, GLO: the pages (§3). The one you are on is lit |
 | OCT− / OCT+ | The break's pitch in semitones (both together: back to 0) |
-| Top encoders | SELECT, ALGORITHM, PRESETS: the tabs, what you edit, what goes in (§3) |
+| SELECT | The tabs at the top of the screen, on every page |
+| ALGORITHM | The row under the tabs: the page's parts, rows or lines. A page that has none: the break |
+| PRESETS | A ready one of what the page shows (a kick, a drum, a drop, an effect); elsewhere the pattern |
 | K1–K4 | The page's four settings, shown at the foot of the screen |
 | MASTER | The volume |
 
@@ -122,18 +123,25 @@ through the buttons. Any key, or two seconds, opens the main view (PLAY there al
 
 Top to bottom:
 
-- **The header.** Play or stop, the break's name, the pattern (P1–P64; "P2>" while P2 waits its turn), in EXPERT the
-  break pattern beside it (BP1, or a preset's name), REC while recording, a level meter, and the tempo, lit on each
-  beat. During a build it shows the build's progress, or what waits for the drop.
-- **The tabs.** The page's name (LIVE, SOUNDS, PATTERN, SONG, MIX, EFFECTS, SYSTEM) or its sections, the one you are
-  on lit. Turning to another tab says its name in the header for a moment.
-- **The strip.** The waveform of what plays, the slice playing lit.
-- **The page.** What the page is about: the break, the kick drawn large, the sequencer, a mixer.
-- **The black keys' row.** The eleven black keys' functions, lit while on (not on pages that need the room: the KICK
-  menu, the drums, SEQ, BRK SEQ).
-- **The cards.** The four knobs K1–K4: each its name, its value and, where the setting has a travel, a fader.
-  A card with a frame belongs to something held (a black key: white; SEL: the skin's second colour; REC: its bright
-  one); a plain card is the page's own.
+- **The header.** As a page or a tab opens, its name and one sentence that says what it is for (EDIT DIST, DIRT ON THE WHOLE
+  KICK) for three and a half seconds, or until you touch anything: then what is playing. Play or stop, the break's name,
+  the pattern (P1–P64; "P2>" while P2 waits its turn) and its break pattern (BP1, or a ready one's name), REC while it
+  records, a level meter, and the tempo, lit on each beat. During a build it shows the build's progress, or what waits for
+  the drop.
+- **The tabs.** One row, the button's own pages in whole words, the one you are on lit. SELECT turns them, round.
+- **The picture.** What the page is about, moving with the music: the mix scrolling past, the kick drawn as it sounds, the
+  pattern's rows, a mixer.
+- **The parts.** Where a tab has several (the kick's, the drums', a drop's), they stand in a row under the picture, the one
+  shown lit. ALGORITHM turns them, round.
+- **The black keys' row.** The eleven black keys' functions, lit while on (not on pages that need the room: EDIT, SEQ, BRK
+  SEQ).
+- **The cards.** The four knobs K1–K4: each its name, its value and, where the setting has a travel, a fader. A knob with
+  nothing to do has no card, and does nothing. **A dimmed card waits for something**: turn it and nothing moves, the
+  screen says which knob comes first (DISTO FIRST). A card with a frame belongs to something held (a black key: white; SEL: the
+  skin's second colour; REC: its bright one); a plain card is the page's own.
+
+**Hold a black key** and the cards are its own settings until you let go, on any page; the page stays, its picture running.
+VINYL BREAK alone draws its record over it.
 
 ### One firmware, six hints
 
@@ -143,7 +151,7 @@ next LOAF BREAKER; until then, where it says EXPERT read every FM-1, and pass ov
 **A new FM-1 gives six hints**, one at a time: seven seconds without a touch, and the header's two small lines say one
 thing to try for three seconds and a half, while its button or its keys blink. Hold a black key; play four white keys;
 play a rhythm on KICKS; go to another pattern; turn a knob of the kick; land a drop. Do it, asked or not, and that hint
-is gone for good. **SYSTEM › SETUP K3 HINTS** turns them off, or on again from the first. An FM-1 that already played
+is gone for good. **GLO › SETUP K3 HINTS** turns them off, or on again from the first. An FM-1 that already played
 LOAF BREAKER has none until you turn them on.
 
 ---
@@ -152,78 +160,88 @@ LOAF BREAKER has none until you turn them on.
 
 ### The pages
 
-Each page button is a **domain**, named on the screen:
+Eight buttons, one row of tabs each. There is no second page and nothing behind a long press.
 
-| Button | Page | Its tabs (SELECT) |
-| --- | --- | --- |
-| HOME | **LIVE**, the main page | Page 1: PERFORM, KICKS, SPLIT, GEN (GENERATOR), BRK SEQ (BSQ), DISPLAY (DISP); HOME held, page 2: SPLIT+ (SPL+), CHAOS, CHAOS+ (CHS+), SHRED. BEGINNER: PERFORM, GENERATOR, BRK SEQ, KICKS (§4) |
-| EDIT | **SOUNDS** | The kick's sections: P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE (§9); EDIT again: the snare, the hat, the clap, the kick (§10) |
-| SEQ | **SEQ** | PATTERN (a whole pattern on one page), KICK KEYS (the rhythms of HOME › KICKS); SEQ again: the other one (§7) |
-| ENV | **SONG** | Page 1: DROP, BUILD, BUILD BRK, DROP BANK; ENV again, page 2: TRACKS, PLAY, CHAIN, BRK CHAIN (§8) |
-| LFO | **MIX** | Page 1: LEVELS, ROUTING, MASTER, DYNAMICS; LFO again, page 2: FILTERS, BRK MIX, CROSS (§11) |
-| FX | **EFFECTS** | The four slots of the FX chain (§12); FX again goes back to HOME |
-| ARP | **ARP** | Page 1: ARP, BLACK, SEL BLACK, (REC, REC K); ARP again, page 2: ASSIGN, HOME K4, MOTION, M SET (§6) |
-| GLO | **SYSTEM** | Page 1: MIDI, SETUP, LIGHTS, RESET; GLO again, page 2: DISPLAY, SCREEN FX, SCREEN SET (§13) |
+| Button | Its tabs (SELECT) |
+| --- | --- |
+| HOME | PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS (§4) |
+| EDIT | The kick: PRESET, ATTACK, BODY, TAIL, DIST, EQ, FX (§9). EDIT again, the drums: SNARE, HAT, CLAP (§10); again, the BREAK; again, the kick |
+| SEQ | PATTERN, a whole pattern on one page; KICK KEYS, the rhythms of HOME › KICKS (§7) |
+| ENV | DROP, CHAIN (§8) |
+| FX | The four slots of the FX chain, each with its effect's name; SPACE (§12) |
+| LFO | LEVELS, BRK MIX, DUCK, CROSS, MASTER (§11) |
+| ARP | EFFECTS, KEYS, KNOBS (§6); MOTION, once something is recorded there |
+| GLO | SYNC, SETUP, SCREEN, RESET (§13) |
 
-When there is not room for a tab's whole name, the screen shortens it (GEN, ROUTE, DYN, BLK…); the header gives it in
-full.
+**A button pressed again** goes to its next tab, round. Two of them do more: **HOME** goes to PERFORM from anywhere, and
+from PERFORM to KICKS and back; **EDIT** goes round the kick, the drums and the break, each on the tab you left it on.
 
-### What moved (18 Dec 2026)
+### What moved
 
-If you played LOAF BREAKER before, the pages' buttons work differently in EXPERT (BEGINNER is as it was). The FM-1
-shows a WHAT'S NEW screen once after the update; any button lets it go.
+If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, and most of it is one press nearer.
 
 | Before | Now |
 | --- | --- |
-| A page's button again: back to HOME | Its second page; again, the first (FX still goes back to HOME) |
-| HOME: PERFORM, GENERATOR, SPLIT, SPLIT+, CHAOS, CHAOS+, SHRED, BRK SEQ, KICKS in one round | Page 1: PERFORM, KICKS, SPLIT, GEN, BRK SEQ, DISPLAY; **HOME held**, page 2: SPLIT+, CHAOS, CHAOS+, SHRED. HOME alone, HOME held + SELECT: the page's next tab |
-| HOME held on PERFORM: waveform / slices | DISPLAY's K1 VIEW (HOME's last tab of page 1, the same page as SYSTEM › DISPLAY); BEGINNER as before |
-| ENV: TRACKS first | ENV: DROP first; ENV again: TRACKS, PLAY, CHAIN, BRK CHAIN |
-| LFO, GLO, ARP: every tab in one row | Two pages each (the table above) |
-| SEQ again: back to HOME | SEQ's page 2, KICK KEYS: the rhythms HOME › KICKS plays, BASE and four banks of your own |
+| A second page of tabs (HOME held; ENV, LFO, GLO, ARP pressed again; 1/2, 2/2) | One row of tabs a button, all there |
+| SELECT the tempo on HOME, HOME's tabs with HOME held | SELECT is the tabs on every page; the tempo is SEL + SELECT on every page |
+| PRESETS or SELECT for a page's parts, here and there | ALGORITHM, always the row under the tabs |
+| HOME held: the slices | SEL + HOME: the page's other view |
+| EDIT held: the kick's picture | One picture, in colour |
+| SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, and again within four seconds, back |
+| FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
+| REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
+| A black key held: its picture over the page | The page goes on, the key's settings on the cards |
 
 ### The same gestures everywhere
 
-- **SELECT** turns the tabs at the top, the page's own (on BRK SEQ the bar, then past the last bar the next tab). On HOME
-  it is the tempo (HOME held + SELECT turns HOME's tabs).
-- **ALGORITHM** picks what you edit on the page: a part of the kick, a lane of the sequencer, a row of BRK SEQ, an FX
-  slot's part. Where there is nothing to pick (HOME, MIX), it is the break.
-- **PRESETS** picks what goes in: a kick, a drum sound, an effect. Elsewhere it is the pattern, P1–P64.
-- **K1–K4** are the page's four settings, named on the cards.
-- **A page's button pressed again opens its other page** (ENV, LFO, GLO, ARP; EXPERT), on the tab you left it on;
-  **1/2** or **2/2** at the tabs' right says which. HOME again goes to the page's next tab, **HOME held** to HOME's
-  other page; FX again goes back to HOME; EDIT again to the next sound. In BEGINNER every page is one page and its button again goes back to HOME.
-- **The white keys play slices** everywhere but on SEQ, BRK SEQ, ARP's effects and SYSTEM › MIDI (where they tap the
-  tempo). On the SONG pages they still play slices: the knobs pick there.
+- **SELECT** turns what is at the top, the tabs; **ALGORITHM** what is under it: the kick's parts, the rows of SEQ and BRK
+  SEQ, a drop's three parts, the layers of the black keys, the lines of RESET. Both go round, both ways, a detent a step.
+  Where there is nothing under the tabs (PERFORM, KICKS, SPLIT, MIX), ALGORITHM is the break.
+- **PRESETS** picks a ready one of what the page shows: a kick, a drum, an effect, a drop. Elsewhere it is the pattern: the
+  ones you have written, one empty after them, then the chains.
+- **K1–K4** are the four cards at the foot.
+- **The white keys play slices** everywhere but on a row of steps (SEQ, BRK SEQ), KICKS, ARP's EFFECTS, KICK KEYS and GLO ›
+  SYNC (where they tap the tempo). **On EDIT, stopped**, the first four play the kick, the snare, the hat and the clap.
+- **What you turn you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never: nothing
+  sounds on a stage that your hand didn't play.
+- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: GLO, SETUP; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
+  LFO.
 
-### SEL, the shift key
+### SEL and REC
 
-**Tap SEL alone**: a card lists the SEL combinations that work everywhere, then the page's own shortcuts (or, where it
-has none, what SEL + K1–K4 turn). SEL again, or anything else, closes it.
+Two shift keys. **Tap one**: a card says what it does with each wheel, its two OCT keys, its four knobs and eleven black keys,
+and what it does on this page alone. The same button, or anything else, closes it. Then **hold it** and play: the page stays.
 
-![SEL pressed: its combinations and what SEL + K1–K4 turn](img/selhelp.png "SEL pressed")
+![SEL tapped: what the wheels do with SEL and with REC, what this page copies and clears](img/selhelp.png "SEL tapped")
 
-**SEL twice quickly locks it**: SEL blinks and counts as held, for one-handed shortcuts. SEL once more frees it. A few
-things want SEL really held, never locked, so nothing is copied, undone or cleared by mistake: the copies (SEL + ARP,
-SEL + SEQ), SEL + SAVE (undo) and SEL + REC (clear). Locked, they say HOLD SEL and do nothing.
+| | alone | SEL + | REC + |
+| --- | --- | --- | --- |
+| SELECT | The page's tabs | The tempo | BREAK TIME |
+| ALGORITHM | The row under them, or the break | The break | The BRK SEQ pattern |
+| PRESETS | A ready one, or the pattern | The kick (on EDIT's KICK, where PRESETS is the kick: the pattern) | The pattern |
+| K1–K4 | The four cards | Four settings of the kick, your choice | Four more, your choice |
+| A black key | Its function | Its SEL function | Its REC function |
+
+**SEL picks the sound, REC picks the rhythm.** What the knobs and the black keys do with each is yours to choose (ARP, §5, §6).
 
 | SEL + | Does |
 | --- | --- |
-| K1–K4 | The live knobs: the kick's DRIVE, SCREAM, D+ SCREECH, DISTO to start, on any page (§9) |
-| SELECT | The tempo, on any page |
-| ALGORITHM | The break, on any page |
-| PRESETS | The kick (KICK 1–20), on any page; in the KICK menu, where PRESETS alone is the kick: the pattern |
-| ENV | A build, then the drop (§8) |
-| EDIT | The next source: KICK, DRUMS, BREAK |
-| ARP | GROOVE (§7); on a kick, a drum or a drop: copy it, then paste it on another |
+| HOME | The page's other view: PERFORM, KICKS, BRK SEQ (§4) |
+| EDIT | The BREAK's page at once; again, back |
 | SEQ | Copy the pattern; on another, paste it |
-| SAVE | Undo (again: redo) |
-| REC | On SEQ: clear the lane shown |
-| A black key | Its SEL function (ARP › SEL BLACK, §5) |
+| ENV | A build, then the drop (§8) |
+| FX | On FX: this effect off or on. On any other page: the whole FX chain silent, the button blinking; again, back as it was. Never kept, never on at a power-on |
+| ARP | Copy what the page shows (a kick, a drum, a drop, a bar, a break pattern, a bank); on another one, paste |
+| REC | Clear the one thing the page has in hand (a row of SEQ or BRK SEQ, a rhythm of KICK KEYS, an effect); again within four seconds, it is back |
+| SAVE | Undo; again, redo |
 
-**REC as a second SEL.** In REC MODE BLACK KEYS (ARP › SEL BLACK K4), REC works like SEL: held or locked (twice), the
-black keys play their REC functions and K1–K4 their REC functions. **REC + ALGORITHM** picks the BRK SEQ pattern and
-**REC + SELECT** BREAK TIME from any page (§5).
+**Twice quickly locks it**: SEL, or REC, blinks and counts as held, for one-handed playing. Once more frees it. One at a time: a
+press of the other takes its place. What copies, clears or undoes wants SEL under a finger, never locked: locked, it says HOLD SEL and
+does nothing.
+
+**To record**: SEQ, then REC. It is lit steady and the header says REC until you press REC again, on whatever page you are: SEQ, REC,
+HOME, and what you play goes on being written. A tap of REC on another page writes nothing: it opens its card, whose last line says
+so. (On a CUSTOM build of LOAF BREAKER, REC never records.)
 
 ### A safety detent at OFF
 
@@ -269,14 +287,14 @@ are counted top left.
 **SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
 what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
 waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
-CROSS all use it. SYSTEM › DISPLAY sets the waveform's colours and its zoom.
+CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
 
 | Knob | Does |
 | --- | --- |
 | K1 GATE | Cuts every slice short: 50 % sounds half of each slice, down to 5 % for staccato chops; at the top, OFF |
 | K2 BRK FLT | The break's DJ filter: left a low-pass, right a high-pass, OFF in the middle. The drums stay full on top |
 | K3 DRUM FLT | The same filter on the kick, snare, hat and clap |
-| K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › HOME K4 (§6). KICKS has the same K3 and K4 |
+| K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › KNOBS (§6). KICKS has the same K3 and K4 |
 
 **PRESETS** picks the pattern: the ones you have written, one empty after them, then the chains C1–C8. A pattern counts as
 written as soon as it has a step, or a kick, a break or a break pattern of its own.
@@ -300,7 +318,7 @@ be set there too, by dragging the breaks.
 **The pitch.** OCT− and OCT+ pitch the break in semitones (held, faster; both: back to 0). It starts at 0 at every
 power-on.
 
-**The break's sound** is **SOUNDS › BREAK** (SEL + EDIT goes KICK, DRUMS, BREAK):
+**The break's sound** is **EDIT › BREAK** (SEL + EDIT, from any page; again, back):
 
 | Knob | Does |
 | --- | --- |
@@ -309,19 +327,19 @@ power-on.
 | K3 SNAP | When a white key's slice starts while playing: OFF (at once), or on the next 1/8, 1/4, 1/2, 1, 2 or 4 slices |
 | K4 LEVEL | The break's level (the MIX's BREAK fader) |
 
-**The tempo.** SELECT on HOME (or SEL + SELECT anywhere): 1 BPM a detent, 40–300. On SYSTEM › MIDI, K4 fine-tunes it
+**The tempo.** SEL + SELECT, on any page: 1 BPM a detent, 40–300. On GLO › SYNC, K4 fine-tunes it
 by 0.1 BPM and every white key is a tap tempo. While CLOCK IN follows a MIDI clock, the clock has the tempo (§13).
 
 **BREAK TIME** plays the break at half the tempo while the kick and drums stay at the tempo: a 115 break under a
 230 kick. **NORMAL**, **HALF** (the break and BRK SEQ in the break's own 16ths), **HALF FAST** (the break at half, BRK
 SEQ and its rolls at the tempo's 16ths: twice as busy), **DOUBLE** (the break at twice the tempo, two of its steps
-in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on SYSTEM › DISPLAY K4, **REC + SELECT** on any page, and
+in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on HOME › SPLIT K1, **REC + SELECT** on any page, and
 the **BTM** black key. Coming down from HALF FAST, a quick detent left stays on HALF: juggle the two without falling to
 NORMAL; pause 0.4 s, then one detent left, for NORMAL.
 
 ### The white keys
 
-The 16 white keys are the break's 16 slices. Playing, a key starts its slice on the next snap point (SOUNDS › BREAK
+The 16 white keys are the break's 16 slices. Playing, a key starts its slice on the next snap point (EDIT › BREAK
 K3); stopped, at once.
 
 **Hold a key and it loops**: a window from its slice, again and again in time, until you let go. Playing, the break
@@ -355,7 +373,7 @@ loop round, a roll takes it over).
 | K4 LEVEL | The slice's own level: accents, ghost notes |
 
 A block whose slice has an effect shows its tag (LP, HP, CR, DR, RM, EC, VB, LV). ECHO and VERB throw only that slice:
-put a DELAY or a REVERB in the FX chain with MIX › ROUTING's FX low, and only the slices you marked ring out, the dub
+put a DELAY or a REVERB in the FX chain with LFO › ROUTING's FX low, and only the slices you marked ring out, the dub
 throw.
 
 ### KICKS
@@ -442,7 +460,7 @@ bar on the keys; the DISPO is GRID from then on, starting from the one you had. 
 
 Keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
 its own split** (with its B, bars, DISPO, grid, B's pitch and level, and its white keys): go to another break and there
-is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. SYSTEM › RESET ›
+is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. GLO › RESET ›
 SPLITS turns them all off.
 
 ![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
@@ -564,29 +582,29 @@ the page wherever it can be (on HOME it stays DRUM FLT).
 
 ### Layouts
 
-Which key does what is a **layout**, picked on **ARP › BLACK** (§6), keys 1–11 left to right:
+Which key does what is a **layout**, picked on **ARP › KEYS** (§6), keys 1–11 left to right:
 
 - **CHOPPAH** (a new FM-1's): R8 R16 R32 REV FRZ HLF VNL GAT RND FLT DUB.
 - **FLEXOR LAYOUT**: R8 R16 R32 DUB ARP(RISE) TRI X4 X2 ARP(CHOP) CHS KIL. It has two more layers: with **SEL**, key 4
   ARP, 5 REV, 6 FLT, 7 FLT, 8 RND, 9 GAT, 10 VNL (chopping the break); with **REC**, key 4 SPL, 5 CHS, 6 PEQ, 7 XSB,
-  8 DRV, 9 DST, 10 KBR (the kick's switches while you shape it). Picking it sets REC MODE to BLACK KEYS.
+  8 DRV, 9 DST, 10 KBR (the kick's switches while you shape it).
 - **CUSTOM**: any function on any key. Edit a preset and it becomes a CUSTOM.
 
-On top of the layout, every key can have a **SEL function** (pressed with SEL held or locked: ARP › SEL BLACK) and, in
-REC MODE BLACK KEYS, a **REC function** (pressed with REC: ARP › REC). OCT− and OCT+ can have SEL and REC functions too.
+On top of the layout, every key can have a **SEL function** and a **REC function**, played with that button held or locked
+(ARP › KEYS, its parts SEL + and REC +). OCT− and OCT+ can have them too.
 
-![ARP › BLACK: the keys, then every function in a grid by family](img/blackkeys.png "BLACK")
+![ARP › KEYS: the keys, then every function in a grid by family](img/blackkeys.png "KEYS")
 
 ### Every function
 
-The functions come in six families, as ARP › BLACK lays them out: **BREAK**, **LIVE**, **KICK**, **SCULPT**,
+The functions come in six families, as ARP › KEYS lays them out: **BREAK**, **LIVE**, **KICK**, **SCULPT**,
 **DRUMS**, **KICK +**. Held, a key's knobs are the columns K1–K4.
 
 **BREAK**
 
 | Key | Does | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
-| R8 · R16 · R32 | Roll the break on the grid (a quick tap still plays one roll). What rolls, BREAK, KICK or BOTH, is MIX › ROUTING K4 | RATE: 3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, triplets | START: NOW, NEXT GRID (the next 16th: the start), NEXT 1/8, NEXT BEAT | (DRUM FLT) | DECAY: DOWN (each repeat quieter) or UP (a swell) |
+| R8 · R16 · R32 | Roll the break on the grid (a quick tap still plays one roll). What rolls, BREAK, KICK or BOTH, is LFO › ROUTING K4 | RATE: 3/8, 1/4, 3/16, 1/8, 3/32, 1/16, 1/32, 1/64, triplets | START: NOW, NEXT GRID (the next 16th: the start), NEXT 1/8, NEXT BEAT | (DRUM FLT) | DECAY: DOWN (each repeat quieter) or UP (a swell) |
 | REV | Reverse | Speed | | | LATCH |
 | FRZ | Freeze: the slice playing loops | LENGTH: the slice, 1/2, 1/4, 1/8 | PITCH ±12 | | LATCH |
 | HLF | Half speed: the break crawls on from where it is, back on the beat when let go | Speed | MASTER TEMPO: pitch kept or dropped | | LATCH |
@@ -631,7 +649,7 @@ one held without LATCH plays over the latched one and leaves it on.
 
 **KIL's LINK TO** bypasses one effect of the chain while the kicks are out (LINK FX OFF), or plays it only then (ON):
 an EQ thinning the break's lows on FX2, linked, gives the break its bass back when you kill the kick. When the kicks
-come back, the drums' filter goes back to OFF unless you turned it while they were out (MIX › FILTERS' KICK SW).
+come back, the drums' filter goes back to OFF unless you turned it while they were out (LFO › FILTERS' KICK SW).
 
 **SCULPT**: the kick built up or stripped down live. A press switches off what the key names for the kick playing,
 every setting kept; the next brings it back. Held, its settings from any page.
@@ -667,7 +685,7 @@ every setting kept; the next brings it back. Held, its settings from any page.
 **NOTE**: NTE plays another note. Held, the kick (or the break, or both) is pitched by the key's NOTE while you hold
 it; with its LATCH on, a press keeps it there and the same key again brings it back. Put NTE on several keys, each
 with its own NOTE, TARGET and LATCH, as you can several ARP keys: the key pressed last sounds (a key held over a
-latched one, then the latched one again when you let go). It is the grid's last function (ARP › BLACK, K3 left of R8).
+latched one, then the latched one again when you let go). It is the grid's last function (ARP › KEYS, K3 left of R8).
 
 | Key | Does | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- | --- |
@@ -684,24 +702,15 @@ drums switched off.
 
 ### SEL and REC layers
 
-**ARP › SEL BLACK** gives each black key a second function, played with SEL held or locked: K2 KEY (or ALGORITHM, or
-press the key: it picks itself), K3 **SEL +** the function, ITS OWN for none. Left of key 1, **O−** and **O+**: SEL +
+**ARP › KEYS**, its second part (ALGORITHM), **SEL +**, gives each black key a second function, played with SEL held or
+locked: K2 KEY (or press the key: it picks itself), K3 the function, ITS OWN for none. Left of key 1, **O−** and **O+**: SEL +
 OCT− / OCT+ can play a function too. While SEL is held, the strip and the lights show the SEL functions; a key pressed
 with SEL keeps it until let go; a black key held with its knobs wins over SEL + K1–K4.
 
-**ARP › SEL BLACK K4 REC MODE**: **CLASSIC** (REC records) or **BLACK KEYS**: REC then works exactly as SEL (held, or
-twice to lock), with its own layer:
+**REC's layer** is the third part, **REC +**: each key's function with REC held, or locked (REC twice). What **SEL + K1–K4** and
+**REC + K1–K4** turn is on **ARP › KNOBS**, REC's the same for every kick. GLO › RESET › SEL KEYS clears both layers.
 
-- **ARP › REC**: each key's REC function, as SEL BLACK.
-- **ARP › REC K**: what **REC + K1–K4** turn (NONE: the page's own), the same for every kick.
-- **REC + ALGORITHM**: the BRK SEQ pattern, from any page.
-- **REC + SELECT**: BREAK TIME, from any page.
-- **REC + PRESETS**: the pattern, from any page.
-
-SEL and REC never cross: one locked at a time, and a press of one frees the other. To record in BLACK KEYS mode, set
-REC MODE back to CLASSIC. SYSTEM › RESET › SEL KEYS clears both layers.
-
-![ARP › SEL BLACK: key 9 with SEL plays KICKS X2](img/selblack.png "SEL BLACK") ![ARP › REC: key 1 with REC plays KICKS OFF](img/recblack.png "REC BLACK")
+![ARP › KEYS, SEL +: key 9 with SEL plays KICKS X2](img/selblack.png "SEL +") ![ARP › KEYS, REC +: key 1 with REC plays KICKS OFF](img/recblack.png "REC +")
 
 ---
 
@@ -720,24 +729,23 @@ DIVE, RISE, RADIO, CRUSH, LO-FI, DIST, RING, CHOP, GATE, DUCK, PAN, BOOM, JET, a
 | K3 RATE / SWEEP | CHOP, GATE, PAN: their rate; DIVE, RISE: their sweep |
 | K4 LATCH | On: a key switches its effect on and off. RISE never latches: its K4 is **RETURN**, how it sweeps back down once let go (CUT, 1/16, 1/8, 1/4 BAR … 2 BARS) |
 
-**ALGORITHM** goes through the sixteen without playing them. The ARP page and the ARP black key share their effect:
+**ALGORITHM** goes through the sixteen without playing them. The page and the ARP black key share their effect:
 touch an effect here and the ARP key plays it.
 
 ![ARP: the sixteen effects, RING on the break, JET on the kick](img/arp.png "ARP")
 
-### ARP's other tabs (EXPERT)
+### ARP's other tabs
 
-**SELECT** goes through the page's own; **ARP again** opens the other page (page 1: ARP, BLACK, SEL BLACK, REC, REC K;
-page 2: ASSIGN, HOME K4, MOTION, M SET). Their full names show in the header: **BLACK** (the black keys' layout, §5), **SEL
-BLACK**, **REC** and **REC K** (REC MODE BLACK KEYS only), **ASSIGN** (KNOB ASSIGN), **K4** (HOME K4), **MOTION**,
-**M SET** (MOTION SETTINGS).
+**SELECT** goes through them, **ALGORITHM** through the parts of the one shown: **EFFECTS** (above); **KEYS** (PLAIN, the black keys'
+layout; SEL +; REC +: §5); **KNOBS** (SEL +; REC +; HOME K4); and **MOTION** (MOTION, SETTINGS), there once something is
+recorded or its REC is on.
 
-**BLACK**: K1 the layout (CHOPPAH, FLEXOR LAYOUT, CUSTOM), K2 the key (or press it), K3 its function (walking the grid,
+**KEYS, PLAIN**: K1 the layout (CHOPPAH, FLEXOR LAYOUT, CUSTOM), K2 the key (or press it), K3 its function (walking the grid,
 row by row), K4 on an ARP key its effect.
 
-### KNOB ASSIGN
+### KNOBS: SEL +, REC +
 
-What **SEL + K1–K4** turn. On the left the four knobs, the one touched last lit; on the right every function by family:
+What **SEL + K1–K4** turn (and, on the second part, **REC + K1–K4**). On the left the four knobs, the one touched last lit; on the right every function by family:
 
 - **DIST**: DISTO, SCREAM, DRIVE, SUB DRIVE, DISTO +, D+ TYPE, D+ SCREECH, D+ TAIL;
 - **SHAPE**: PUNCH, DECAY, PITCH DROP, RUMBLE, HOLD, CLEAN SUB, REV BASS, GLIDE, MORPH, KICK FX;
@@ -745,11 +753,10 @@ What **SEL + K1–K4** turn. On the left the four knobs, the one touched last li
 - **XSUB**: XSUB FREQ;
 - **HOME**: GATE, BRK FLT, DRUM FLT.
 
-Turn K1–K4 to give that knob a function (a knob not lit first lights up, then moves 0.4 s later); ALGORITHM jumps a
-family; PRESETS sets all four at once from a style, or from PRESET 1–4, yours: SAVE there stores an empty one (§9,
+Turn K1–K4 to give that knob a function (a knob not lit first lights up, then moves 0.4 s later); PRESETS sets all four at once from a style, or from PRESET 1–4, yours: SAVE there stores an empty one (§9,
 MORE). Each kick keeps its own four.
 
-![KNOB ASSIGN: SEL + K1 on PRE LOW](img/assign.png "KNOB ASSIGN")
+![ARP › KNOBS: SEL + K1 on PRE LOW](img/assign.png "KNOBS")
 
 ### HOME K4
 
@@ -759,17 +766,17 @@ What HOME's K4 turns: any knob function, from the same list (SUB DECAY to start)
 
 **Records your knob moves and plays them back with the pattern.** Turn K2 REC on, press PLAY, turn SEL + K1–K4: each
 move is written at the step playing over the pattern's 64 steps (four bars), and comes back every loop. Between two
-written steps the value holds; while you turn a knob, its lane waits for your hand. Its two tabs are in ARP's row on an
-FM-1 that has a motion recorded, or REC on.
+written steps the value holds; while you turn a knob, its lane waits for your hand. The tab is in ARP's row on an FM-1 that has a
+motion recorded, or REC on.
 
 | Knob | Does |
 | --- | --- |
 | K1 MOTION | The pattern's motion: OFF, M1–M8 (each pattern picks one) |
 | K2 REC | OFF / ON (off at every power-on) |
-| K3 LANE | K1–K4 or ALL (ALGORITHM too) |
+| K3 LANE | K1–K4 or ALL |
 | K4 CLEAR | Five detents right within 2 s: that lane (or ALL) emptied |
 
-**M SET** (MOTION SETTINGS):
+Its second part, **SETTINGS**:
 
 | Knob | Does |
 | --- | --- |
@@ -1215,7 +1222,7 @@ the kick's bark); its picture is drawn in frequency, K1's band in white. **The K
 | MID EQ | BAND: LOW, LOW MID, HIGH MID, HIGH | GAIN: −24 … +24 dB | FREQ: around 100 Hz, 300 Hz, 1 kHz, 3 kHz (20 Hz–16 kHz) | Q: 0.2–12.7 |
 | EQ L · EQ M · EQ H | DB: −12 … +12 | FREQ (LOW 40–400 Hz, MID 200 Hz–5 kHz, HIGH 2–16 kHz) | Q | LEVEL: the KICK EQ's output |
 
-SYSTEM › SETUP K2 KICK EQ OFF leaves the KICK EQ out for every kick, to compare. The PEQ black key switches the PRE EQ
+GLO › SETUP K2 KICK EQ OFF leaves the KICK EQ out for every kick, to compare. The PEQ black key switches the PRE EQ
 flat and back, the MEQ key the MID EQ.
 
 ![PRE EQ into the distortion](img/kick-preeq.png "PRE EQ") ![KICK EQ after it](img/kick-eq.png "KICK EQ")
@@ -1229,7 +1236,7 @@ four. While SEL is held, the cards at the foot show them in amber.
 - **ASSIGN**: K1–K4 give each knob its function; **PRESETS** a style, the four at once: TERROR (DRIVE, SCREAM, D+
   SCREECH, DISTO), EARLY NEXT GEN, HARDCORE, NEW SCHOOL, RAWSTYLE, INDUSTRIAL, FRENCHCORE, LIVE BUILD, FLEXOR (DRIVE,
   D+ TYPE, SUB DRIVE, DISTO), then **PRESET 1–4**: yours, the functions and their values (SAVE there stores the one
-  picked; on KNOBS and ARP › ASSIGN, an empty one only).
+  picked; on KNOBS and ARP › KNOBS, an empty one only).
 - **K1 … K4 (SET)**: one knob's function with all its settings; PRESETS gives it another function.
 - **TOOLS**: K1 **MUTATE** (right: the kick a little elsewhere at random; left: back), K2 **A/B** (the kick against
   itself as last saved), K3 **EDIT VIEW** (the whole kick, or the part edited), K4 **DRUM ZOOM** (how much time the
@@ -1261,13 +1268,13 @@ four. While SEL is held, the cards at the foot show them in amber.
 
   Two FM-1s alike (the same kicks, settings, TARGET, VOLUME and MASTER, the mixer's channels at the same level): their
   kicks come out alike. Very loud kicks reach the limiter, which flattens them; a TARGET around -9 or lower keeps them
-  under it (all within about half an LU at -12). To make the kick lead, lower the breaks (MIX › LEVELS K1 BREAK) rather
+  under it (all within about half an LU at -12). To make the kick lead, lower the breaks (LFO › LEVELS K1 BREAK) rather
   than push the TARGET up.
 
 The functions a knob can have: DRIVE, DISTO, SCREAM, SUB DRIVE, DISTO + (D+ DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL),
 DECAY, PITCH DROP, RUMBLE, PUNCH, HOLD, CLEAN SUB, REV BASS, GLIDE, MORPH, KICK FX (FX1 and FX2's mix), the PRE EQ's
 gains, frequencies and Qs, XSUB FREQ, MAKE's DARK RAW, the SUB mode's COLOUR, AIR, ROLL SUB, and HOME's GATE, BRK FLT
-and DRUM FLT. **ARP › ASSIGN** sets them too, with the
+and DRUM FLT. **ARP › KNOBS** sets them too, with the
 whole list in view (§6); **ARP › MOTION** records them (§6).
 
 ![MORE › KNOBS: what SEL + K1–K4 turn](img/kick-knobs.png "KNOBS") ![MORE › CPU: what each stage costs](img/kick-cpu.png "CPU") ![MORE › LEVEL: the kick's loudness](img/kick-level.png "LEVEL")
@@ -1294,10 +1301,9 @@ EQ is drawn in frequency, its curve live. SELECT goes round KICK SN HH CP.
 
 ## 10. The snare, the hat and the clap
 
-Three synthesised drums play under the break with the kick, on the pattern's lanes. **EDIT** (EXPERT) goes from the
-kick to the **SNARE**, the **HAT**, the **CLAP**; **SEL + EDIT** opens the DRUMS. Each drum's page is built like the
-kick's: its hit drawn large, its sections as tabs (**SELECT**), its parts (**ALGORITHM**), **PRESETS** its memories
-(10 each). Stopped, keys 1–4 still play the four drums.
+Three synthesised drums play under the break with the kick, on the pattern's rows. **EDIT** pressed again on the kick
+opens them: **SNARE, HAT, CLAP** are the tabs (**SELECT**), each drum's parts are under its picture (**ALGORITHM**), **PRESETS** its
+memories (10 each). Stopped, keys 1–4 still play the four drums.
 
 | Drum | Sections (SELECT) |
 | --- | --- |
@@ -1379,10 +1385,10 @@ memory) keeps the ones you like.
 
 ---
 
-## 11. MIX
+## 11. LFO: the mixer
 
-**LFO** opens the mixer on its page 1: **SELECT** goes through LEVELS, ROUTING, MASTER, DYNAMICS. **LFO again**: page
-2, FILTERS, BRK MIX, CROSS; again, page 1 (BEGINNER: LEVELS, ROUTING, LFO again HOME).
+**LFO** opens the mixer: **SELECT**, or LFO again, goes through **LEVELS, BRK MIX, DUCK, CROSS, MASTER**. There is no row under
+the tabs: ALGORITHM is the break, PRESETS the pattern.
 
 **From any page: LFO held + K1–K4** moves the break's, the kick's and the drums' levels and (K4) the FX fader, the page
 staying where it is.
@@ -1434,17 +1440,16 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 
 ---
 
-## 12. EFFECTS: the FX chain
+## 12. FX: the effects
 
-**FX** opens a chain of **four slots** over the break (and over the drums when MIX › ROUTING says THRU).
+**FX** opens a chain of **four slots** over the break (and over the drums when LFO › ROUTING says THRU).
 
-- **SELECT**: the slot (1–4).
+- **SELECT**: the slot, named by its effect; the fifth tab, **SPACE**, is the echo and the reverb. FX again: the next one.
 - **PRESETS**: the effect in the slot.
 - **ALGORITHM**: the slot's part: **MAIN**, **MORE**, **MOD** (an LFO: RATE, DEPTH, SHAPE, TARGET).
 - **K1–K3**: the effect's settings; **K4**: its MIX.
-- **SEL + FX**: the slot bypassed. **FX held + ALGORITHM**: the slot moved along the chain. **SEL + REC**: the
-  effect reset. **FX held** (0.7 s): every effect's level to 0 % or back to 100 %.
-- **FX** again goes back to HOME.
+- **SEL + FX**: this effect off or on; a knob turned puts it on. **SEL + REC**: the effect as it came, again: back.
+- **SEL + FX from any other page**: the whole chain silent, FX blinking; again, as it was.
 
 | Effect | MAIN K1 · K2 · K3 (K4) | MORE |
 | --- | --- | --- |
@@ -1463,7 +1468,7 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 | CLIP | DRIVE · KNEE · CEILING | BIAS, OUTPUT |
 
 A **DELAY** slot catches the slices' ECHO throws and gives the DUB key its settings; a **REVERB** slot catches the VERB
-throws and KILL BREAK's BAR END. How much of the chain you hear is MIX › ROUTING's FX (or LFO held + K4). **In
+throws and KILL BREAK's BAR END. How much of the chain you hear is LFO › ROUTING's FX (or LFO held + K4). **In
 BEGINNER**: two slots, MAIN only, a short list of effects (then MAGIC EQ, MAGIC MBC).
 
 The kick has two slots of its own, KICK › FX1 and FX2 (§9).
@@ -1472,11 +1477,9 @@ The kick has two slots of its own, KICK › FX1 and FX2 (§9).
 
 ---
 
-## 13. SYSTEM
+## 13. GLO: the machine
 
-**GLO** opens SYSTEM on its page 1: **SELECT** goes through MIDI, SETUP, LIGHTS, RESET. **GLO again**: page 2,
-DISPLAY, SCREEN FX, SCREEN SET; again, page 1 (on RESET, GLO still confirms the reset; BEGINNER: one page, GLO again
-HOME).
+**GLO**: **SELECT**, or GLO again, goes through **SYNC, SETUP, SCREEN, RESET** (on RESET, with a reset asked, GLO confirms it).
 
 ### MIDI
 
@@ -1647,34 +1650,34 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 
 | Shortcut | Does |
 | --- | --- |
-| SEL (tapped) | The shortcuts card |
-| SEL × 2 | SEL locked (blinks); SEL again frees it |
+| SEL, REC (tapped) | Its card: what the wheels, the knobs and the black keys do with it held |
+| SEL × 2, REC × 2 | Locked (it blinks); once more frees it |
 | SEL + K1–K4 | The kick's live knobs, any page |
 | SEL + SELECT | The tempo, any page |
 | SEL + ALGORITHM | The break, any page |
 | SEL + PRESETS | The kick (KICK 1–20); in the KICK menu, the pattern |
 | SEL + ENV | Build and drop |
-| SEL + EDIT | The next source: KICK, DRUMS, BREAK |
+| EDIT again | The drums, then the break, then the kick |
+| SEL + EDIT | The BREAK's page at once; again, back |
 | SEL + ARP | On a kick, a drum, a drop, a break pattern (BP), a bar of SEQ or a KICK KEYS bank: copy, then paste |
 | SEL + SEQ | Copy the pattern, then paste |
 | SEL + SAVE | Undo / redo |
 | SEL + REC | On SEQ: clear the row; on KICK KEYS: the key; on BRK SEQ: the row's sixteen steps, again within 4 s: back |
-| SEL + FX | On EFFECTS: bypass the slot |
+| SEL + FX | On FX: this effect off or on; on any other page the whole chain silent, again back |
 | SEL + a white key held | Its loop back to one slice |
-| REC + K1–K4 | Their REC functions (REC MODE BLACK KEYS) |
+| SEQ, then REC | Record; REC again, on any page: stop recording |
+| REC + K1–K4 | Their REC functions |
 | REC + a black key | Its REC function |
 | REC + ALGORITHM | The BRK SEQ pattern, any page |
 | REC + PRESETS | The pattern, any page |
 | REC + SELECT | BREAK TIME, any page |
 | HOME, on PERFORM | KICKS; again, PERFORM |
 | SEL + HOME | The page's other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's 32 or 16 steps |
-| ENV, LFO, GLO, ARP again | Its other page, 1/2 or 2/2 (EXPERT) |
+| SEQ, ENV, FX, LFO, ARP, GLO again | Its next tab |
 | HOME + PLAY | Back to bar 1 |
 | LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |
-| FX held | Every effect to 0 % or back to 100 % |
 | FX held + ALGORITHM | Move the slot along the chain |
 | A white key held + FX | Its slice effect |
-| EDIT held | The kick's and drums' picture: RGB, WAVE, CLASSIC |
 | Several steps held on SEQ + K1–K4 | Their note, ROLL, CHANCE, NUDGE, all at once |
 | OCT− + OCT+ | The break's pitch back to 0 |
 | Keys 1–4 on EDIT | Stopped: hear the kick, snare, hat, clap |
@@ -1693,7 +1696,7 @@ map as one table, and who owns K1–K4 when something is held.
 
 - **SAVE** keeps everything: the kicks, the drums, the patterns (the group of 16 in memory; the others were saved
   when you left them), the chains and the one picked, the mixer, the effects, every setting. SAVE is lit when something changed.
-- **AUTO SAVE** (SYSTEM › SETUP K4) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
+- **AUTO SAVE** (GLO › SETUP K4) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
   would stall the sound).
 - **A saved setting never changes at a restart.** One exception: the break's pitch is back to 0 at every power-on.
 - **Updates keep your saves**; a new setting starts at its default.
@@ -1703,15 +1706,16 @@ map as one table, and who owns K1–K4 when something is held.
 - **Another firmware's saves.** If you go back and forth with CHOPPAH (which uses the same places in memory), LOAF
   BREAKER recognises its own saves: another firmware's are not read (the FM-1 starts as new and says ANOTHER
   FIRMWARE'S SAVE), and your next SAVE makes them LOAF BREAKER's again.
-- **RESET ALL** (SYSTEM › RESET › EVERYTHING) starts over on purpose; **WIPE MEMORY** erases it all before another
+- **RESET ALL** (GLO › RESET › EVERYTHING) starts over on purpose; **WIPE MEMORY** erases it all before another
   firmware.
 
 ---
 
 ## 18. Troubleshooting
 
-- **No sound.** Turn MASTER up and press PLAY. Check MIX › LEVELS (BREAK, KICK, PERC) and K4 SPEAKER (USB OFF mutes
-  the speaker while a computer is connected; headphones always play).
+- **No sound.** Press PLAY: if nothing can be heard, the header says why (SPEAKER IS OFF, MASTER IS AT ZERO, BREAK AND KICK
+  ARE AT 0) and where to go. SPEAKER on USB OFF mutes the FM-1's speaker while a computer is connected; headphones always play.
+- **FX blinks.** The whole effects chain is silent: SEL + FX, on any page but FX's, brings it back.
 - **The kick or the drums are gone.** A black key may hold them off: KIL, KDR, KSN, KHH, KCP (their light shows it).
   On the KICK, the DST, DRV, SUB, PEQ, XSB and sculpt keys switch parts of it off.
 - **The break doesn't change.** Playing, a new break comes in at the end of the loop playing (up to two bars later); during a build, at the drop (AT THE
@@ -1720,8 +1724,8 @@ map as one table, and who owns K1–K4 when something is held.
   drop builds, for the drop.
 - **SAVE OR STOP.** You have unsaved changes in two groups of patterns: save, or stop and go on.
 - **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off, or
-  check SYSTEM › SETUP's 2ND CORE is ON.
-- **The tempo drifts with a clock.** SYSTEM › MIDI's CLOCK IN card shows SYNC; start the clock from the app or DAW
+  check GLO › SETUP's 2ND CORE is ON.
+- **The tempo drifts with a clock.** GLO › SYNC's CLOCK IN card shows SYNC; start the clock from the app or DAW
   (its Start), or turn CLOCK IN off and on.
 - **A crash screen.** Press a key to restart. Two failed starts in a row start safe mode, which the installer can still
   reach.
