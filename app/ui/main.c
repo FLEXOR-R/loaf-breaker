@@ -1359,13 +1359,11 @@ static void input(void)
             }
     }
     if (kdn & PAD_BIT(BKF_BRC)) {        /* (29 Nov 2026: BRC, HOME › BRKCORE's MOVE at this bar's end, or the next's) */
-        if (set2.bc[2] == BC_EV_OFF)     /* (5 Dec 2026, FLEXOR: EVERY OFF, the key its settings alone, no move) */
-            app_say("SHRED", "EVERY OFF");
-        else if (set2.bc[1] && set2.bc[1] <= BRK_BC_MOVES) {
+        if (set2.bc[2] != BC_EV_OFF && set2.bc[1] && set2.bc[1] <= BC_MAX[1]) {   /* (5 Dec 2026, FLEXOR: EVERY OFF,
+                                          * the key its settings alone, no move; what it then says: held.c pad_mute_why) */
             brk_bcore_fire();
-            app_say("MOVE", BC_MOVE_NAME[set2.bc[1]]);
-        } else
-            app_say("NO MOVE", "HOME > SHRED: K2");
+            app_say(CH_NAME[2], BC_MOVE_NAME[set2.bc[1]]);
+        }
         ui.redraw |= RG_FOOT;
     }
     if (kdn & (PAD_BIT(BKF_PLY) | PAD_BIT(BKF_SCH))) {   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY

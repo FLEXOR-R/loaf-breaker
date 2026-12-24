@@ -264,7 +264,7 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "TIME", "FEEDBACK", "TONE", "MIX", "EFFECT", "MUTES", "LINK FX", "LINK TO",
                                           "DISTO", "DRIVE", "SUB DRIVE", "MODE", "REVERB", "SEED", "CHAOS", "ROLLS",
                                           "BREAK B", "BAR OF A", "BAR OF B", "X FREQ", "PRE LOW", "PRE MID",
-                                          "PRE HIGH", "MOVE", "EVERY", "WHERE", "PATTERN", "PICK", "VARY", "GAPS",
+                                          "PRE HIGH", "FILL", "EVERY", "LANDS", "PATTERN", "PICK", "VARY", "GAPS",
                                           "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
                                           "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
                                           "ACTIVE", "NOTE", "BAND", "GAIN", "FREQ"

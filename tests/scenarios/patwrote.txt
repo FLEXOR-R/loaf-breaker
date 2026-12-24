@@ -1,0 +1,165 @@
+# LOAF BREAKER (24 Dec 2026, an owner's evening of 0.9.137 played on the next one): off SEQ, PRESETS stops at every pattern that holds
+# something of its own. Its look at a pattern (pat_scan, pat_wrote) missed the clap, the second bar of the snare and of the hat, the kick's
+# bars 3 and 4, the drums' bars 3 and 4, a ROLL on a step that follows the loop, and a MOTION: a pattern with only that was jumped over, and
+# from a P1 with a motion alone the wheel turned in place. Here each of them alone in a pattern, in the group in RAM, then in another group and
+# after a power cut (pfull_boot); what plays nothing (a drum's LENGTH) keeps a pattern out of the wheel.
+#   app/build/host/loaf-breaker_host tests/scenarios/patwrote.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+expect pattern 0
+# P3: a clap alone
+turn PRESET 2 15
+wait 300
+go C1
+wait 200
+tapkey w4
+wait 100
+# P4: a drum's LENGTH alone (nothing plays)
+turn PRESET 1 15
+wait 300
+turn K4 -1 10
+wait 200
+# P5: a ROLL alone, on a step that follows the loop
+turn PRESET 1 15
+wait 300
+go BRK1
+wait 200
+key w12 down
+wait 300
+turn K3 3 10
+wait 200
+key w12 up
+wait 200
+shot patwrote_roll.png
+# P6: a REVERSE alone, on a step that follows the loop
+turn PRESET 1 15
+wait 300
+key w14 down
+wait 300
+turn K4 1 10
+wait 200
+key w14 up
+wait 200
+# P7: the kick's bar 3 alone
+turn PRESET 1 15
+wait 300
+go K1
+wait 200
+turn K4 4 10
+wait 200
+go K3
+wait 200
+tapkey w0
+wait 100
+# P9: the snare's bar 2 alone
+turn PRESET 2 15
+wait 300
+go S2
+wait 200
+tapkey w0
+wait 100
+# P11: the hat's bar 2 alone
+turn PRESET 2 15
+wait 300
+go H2
+wait 200
+tapkey w0
+wait 100
+# P13: a clap in bar 4 alone
+turn PRESET 2 15
+wait 300
+go C1
+wait 200
+turn K4 4 10
+wait 200
+go C4
+wait 200
+tapkey w12
+wait 100
+# P15: a MOTION alone
+turn PRESET 2 15
+wait 300
+motab 1
+go MOTION
+wait 300
+turn K1 1 10
+wait 200
+expect mo 1
+# off SEQ, from P15 round by the first empty one (P1) to each of them
+tap HOME
+wait 300
+at PERFORM
+turn PRESET 1 15
+wait 300
+expect pattern 0
+turn PRESET 1 15
+wait 300
+expect pattern 2
+turn PRESET 1 15
+wait 300
+expect pattern 4
+turn PRESET 1 15
+wait 300
+expect pattern 5
+turn PRESET 1 15
+wait 300
+expect pattern 6
+turn PRESET 1 15
+wait 300
+expect pattern 8
+turn PRESET 1 15
+wait 300
+expect pattern 10
+turn PRESET 1 15
+wait 300
+expect pattern 12
+turn PRESET 1 15
+wait 300
+expect pattern 14
+turn PRESET 1 15
+wait 300
+expect pattern 0
+# another group, its patterns read at power-on: P36 a clap alone, P38 a ROLL alone
+tap SEQ
+wait 300
+turn PRESET 35 15
+wait 400
+expect pattern 35
+go C2
+wait 200
+tapkey w4
+wait 100
+turn PRESET 2 15
+wait 300
+go BRK1
+wait 200
+key w12 down
+wait 300
+turn K3 3 10
+wait 200
+key w12 up
+wait 200
+tap HOME
+wait 300
+turn PRESET 2 15
+wait 400
+expect pattern 2
+tap SAVE
+wait 1500
+power
+wait 4500
+at PERFORM
+expect pattern 2
+turn PRESET 7 15
+wait 400
+expect pattern 14
+turn PRESET 1 15
+wait 400
+expect pattern 35
+turn PRESET 1 15
+wait 400
+expect pattern 37
+turn PRESET 1 15
+wait 400
+expect pattern 0

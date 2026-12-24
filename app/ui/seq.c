@@ -981,31 +981,47 @@ static void chain_pick(uint32_t c)
  * first empty one, the chains filled (P8 to C1: 2 detents, 57 before); on SEQ all of them. A bit a pattern: the group in RAM
  * looked at as it is turned, the three others read once at power-on (pfull_boot). HOME again and REC + PRESETS: main.c */
 #if LB_HANDS
-static uint16_t pat_scan(const pat_t *ps)
+static uint16_t pat_scan(const pat_t *ps)   /* (sb: the same patterns' steps' own bytes, right after them in pfull_boot's) */
 {
+    const uint8_t *sb = ps == pats.p ? steps.b[0] : (const uint8_t *)(ps + NPAT);
     uint32_t i, j, d, m = 0u, v;
-    for (i = 0; i < NPAT; i++) {
+    for (i = 0; i < NPAT; i++, sb += STEPB_N) {
         v = ps[i].kick2;
         for (d = 0; d < sizeof ps[i].lane / sizeof ps[i].lane[0]; d++)
             v |= ps[i].lane[d];
-        for (j = 0; j < PAT_STEPS; j++)  /* (a blank step follows the loop: 1) */
-            v |= ps[i].st[j][0] ^ 1u;
+        for (j = 0; j < PAT_STEPS; j++) {   /* (a blank step follows the loop, 1, as it plays; the spare bytes of steps 1-13: the drums'
+                                          * other bars, the clap's two among them, and their lengths, which play nothing alone) */
+            const uint8_t *b = ps[i].st[j];
+            v |= (b[0] ^ 1u) | b[1] | (b[2] & 7u) | (j < 13u && j != 6u ? b[3] : 0u);
+        }
+        for (j = 2; j < 18u && sb[SR_AT] == 'R' && sb[SR_AT + 1u] == 'L'; j++)
+            v |= sb[SR_AT + j];          /* (a ROLL on a step that follows the loop) */
         m |= (v ? 1u : 0u) << i;
     }
     return (uint16_t)m;
 }
 static void pfull_boot(void)
 {
+    pat_t *q = (pat_t *)(void *)cv_px;
     uint32_t g;
     lcd_sync();
     for (g = 0; g < NGRP; g++)
-        if (g != set.pgrp % NGRP && grp_has(g) && lbs_load(OBJ_PG0 + g, cv_px, sizeof pats.p) == (int)sizeof pats.p)
-            pfull[g] = pat_scan((const pat_t *)(const void *)cv_px);
+        if (g != set.pgrp % NGRP && grp_has(g) && lbs_load(OBJ_PG0 + g, q, sizeof pats.p) == (int)sizeof pats.p) {
+            if (lbs_load(OBJ_SG0 + g, q + NPAT, sizeof steps.b) != (int)sizeof steps.b)
+                memset(q + NPAT, 0, sizeof steps.b);
+            pfull[g] = pat_scan(q);
+        }
 }
-static int pat_wrote(uint32_t g)         /* pattern g (0..63) has something: a step, or a kick, a break, a BRK SEQ pattern of its own (the group
-                                          * in RAM looked at just before: pfull) */
+static int pat_wrote(uint32_t g)         /* pattern g (0..63) has something: a step, a drum's bar 3 or 4 (dx), a kick, a break, a BRK SEQ pattern or
+                                          * a MOTION of its own (the group in RAM looked at just before: pfull) */
 {
-    return (pfull[g / NPAT] >> (g % NPAT) & 1u) || kfxm.sck[g] || kfxm.scb[g] || pl_own_get(g) != PL_SAME;
+    const uint16_t *x = dx.b[g / NPAT][g % NPAT];
+#if !LB_CUT_MOTION
+    if (mo.pat[g])
+        return 1;
+#endif
+    return (pfull[g / NPAT] >> (g % NPAT) & 1u) || kfxm.sck[g] || kfxm.scb[g] || pl_own_get(g) != PL_SAME ||
+           (x[0] | x[1] | x[2] | x[3] | x[4] | x[5]);
 }
 static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) */
 {

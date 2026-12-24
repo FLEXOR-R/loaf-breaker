@@ -188,6 +188,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | HOME held: the slices | SEL + HOME: the page's other view |
 | EDIT held: the kick's picture | One picture, in colour |
 | SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, which you can take back |
+| SEQ held + white key 1–4: the bar copied there; SEQ held + K1: the row a step later | SEL + ARP on the bar, again on another; ROTATE, K2 on a drum's row |
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
@@ -298,7 +299,7 @@ CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
 | K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › KNOBS (§6). KICKS has the same K3 and K4 |
 
 **PRESETS** picks the pattern: the ones you have written, one empty after them, then the chains C1–C8. A pattern counts as
-written as soon as it has a step, or a kick, a break or a break pattern of its own.
+written as soon as it has a step, a roll on one, or a kick, a break, a break pattern or a motion of its own.
 
 ### The breaks
 
@@ -502,7 +503,8 @@ A breakcore **move** at the end of a bar, played with the break's own kicks, sna
 | K3 LENGTH | AUTO (the move as it is), 1/4 BAR, 1/2 BAR, 1 BAR |
 | K4 WHERE | BAR END, BAR START (from the next bar's start), NEXT BEAT |
 
-The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 MOVE, K2 EVERY, K4 WHERE, so
+The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 FILL (the
+move; SHUFFLE, a bar of the break's own hits in another order, comes with the key too), K2 EVERY, K4 LANDS (WHERE), so
 EVERY OFF lets you change the move without firing it. A move wins over BRK SEQ for its bar.
 
 ![SHRED: DRILL BURST every bar](img/home-shred.png "SHRED")
@@ -620,7 +622,7 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | ARP | One of ARP's effects while held (§6); several ARP keys, each its own effect | EFFECT | AMOUNT | RATE / SWEEP | LATCH (RISE: RETURN) |
 | CHS | CHAOS off / on (§4) | LATCH | SEED | CHAOS | ROLLS |
 | SPL | The break's SPLIT on / off (§4) | BREAK B | BAR OF A | | BAR OF B |
-| SHR | Fires SHRED's move (§4) | MOVE | EVERY | | WHERE |
+| SHR | Fires SHRED's move (§4) | FILL (the move) | EVERY | | LANDS (WHERE) |
 | BSQ | BRK SEQ off / on (§4) | PATTERN | PICK | VARY | GAPS |
 | MOT | The knob motions off / on (§6) | | | | |
 

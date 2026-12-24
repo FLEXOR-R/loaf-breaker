@@ -15,7 +15,7 @@ static struct {
     uint8_t did, at;                     /* (done, not yet in set.tut, a bit each; the one shown) */
     uint8_t on, wk, pat, drop;           /* (begun; white keys on PERFORM; the pattern and the drops there were) */
 } hn;
-static int hint_on(void) { return (set.tut & 0xC0u) == 0x80u || set.tut == 0xFDu; }
+static int hint_on(void) { return (set.tut >= 0x80u && set.tut < 0xBFu) || set.tut == 0xFDu; }   /* (0xBF, the six done, is written 0xFE: no 7th) */
 static void hint_put(int on)             /* (SETUP's HINTS, a new FM-1: the six again from the first; or none) */
 {
     set.tut = on ? 0x80u : 0xFEu;

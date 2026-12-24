@@ -230,3 +230,9 @@
   - B1 is nine to the left of BP1 since THE BREAK is on the wheel (eight before): the walks of the scenarios.
   - Scenarios thebreak (the BSQ key over it, SAME and a name, a build, SAVE and a restart, CLEAR, SEL + ARP, SEL + REC), poly, brkcopy, plview, polybar,
     bchclock, bchrestart, pbpdrop, brkview. Probes ppat (254 THE BREAK), pbp (255).
+- **The SHR key held** (24 Dec 2026, TEST 1 played as an owner of 0.9.137): its K4 said WHERE and turned EVERY, since SHRED's page had left the start tree: a
+  WHERE saved on 0.9.137 played, but was neither read nor turned. Now FILL, EVERY, LANDS (SPEC 3.3's words; `chaos_value` / `chaos_turn` 5, `BC_WH_NAME`,
+  `bc_wh`: evo/b0's `bc_lw(3)`), and pressed with nothing to play it says so in the foot, once a press (held.c `pad_mute_why`: NO FILL PICKED: K1 / EVERY
+  IS OFF: K2), in place of NO MOVE, HOME > SHRED: K2, a page that is no more. SHUFFLE, the first fill of the list, comes with the key as the others do (it
+  took it for no move at all). SHRED as saved on 0.9.137, every move with seven settings of EVERY, LENGTH and WHERE, the key pressed once: 63 of 63 the same
+  samples. LENGTH's knob is S5's (CHAOS, part FILL). Scenario shrheld.

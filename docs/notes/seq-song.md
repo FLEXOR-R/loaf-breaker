@@ -203,6 +203,12 @@
     Only where steps.dm[][11] bit 2 (`DM_NEXT`) is: a new FM-1's eight, RESET › DROP, a drop whose PATTERN a hand turns to NEXT; a saved drop keeps today's.
     0.9.138 ignores the bit. Every reader of GAP KEEPS masks & 3. The card says NEXT: P4. Scenario dropnextempty.
   - **Written** (`pat_wrote`, seq.c): a step, or a kick, a break or a BRK SEQ pattern of its own: for NEXT and for the wheel off SEQ.
+  - **What makes a pattern written** for PRESETS' short wheel (`pat_scan`, `pat_wrote`; 24 Dec 2026, TEST 1 played as an owner of 0.9.137): a break step
+    that isn't LOOP, or one with a PITCH, a REVERSE, a ROLL (`steps.b`'s nibbles: `pfull_boot` reads the group's OBJ_SG0 after its OBJ_PG0); any bar of any
+    drum, the clap and the bars 2 to 4 with them (the spare bytes of steps 1-13 but the 7th's, the lengths, and `dx.b`); a KICK, a BREAK, a BRK SEQ pattern or a
+    MOTION of its own. It looked at the break's steps and the first bar of kick, snare, hat alone (the kick's second too): right on a CUSTOM without drums,
+    where it was made; on the public one, a pattern of claps, of rolls or of a motion was jumped over, and with a motion on P1 alone the wheel turned in
+    place. A drum's LENGTH plays nothing and isn't counted (an older save's empty patterns have others). Scenario patwrote (13 falls before).
   - **Who has a say at the drop**: a hand's pick in the build, then AFTER, then the pattern's own, then what was there. scene.c `drop_word(0)` as the build
     begins, `(1)` as the drop comes: `drop_left` tells `scene_poll` which of the pattern's own (1 kick, 2 break) to leave alone, that once: before, the
     pattern's own went over the hand's right after the drop. `drop_k0`, `drop_b0`: the kick and the break of before the build.

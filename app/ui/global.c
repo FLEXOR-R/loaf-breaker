@@ -1044,6 +1044,8 @@ static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BAR
                                           * reads 7 as BY KEY) */
 static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES + 1u, 7u};   /* (set2.bc[1] MOVE, bc[2] EVERY) */
 #define BC_EV_OFF 7u
+static const char *const BC_WH_NAME[3] = {"BAR END", "BAR START", "NEXT BEAT"};   /* (LANDS, WHERE until 24 Dec 2026: the SHR key held, K4) */
+static uint32_t bc_wh(void) { return (set2.bc[3] >> 4 & 3u) % 3u; }
 static uint32_t bc_ev_pos(uint32_t v) { return v == BC_EV_OFF ? 0u : v + 1u; }   /* (EVERY in turning order: OFF first) */
 /* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab's name his,
  * POLY; 1 Dec 2026: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ et me laisser placer chaque drum de
@@ -2009,10 +2011,10 @@ static int pl_copy(void)
     pl_changed();
     return 1;
 }
-static const char *const CH_NAME[5] = {"CHAOS", "ROLLS", "FILL", "SEED", "EVERY"};
+static const char *const CH_NAME[6] = {"CHAOS", "ROLLS", "FILL", "SEED", "EVERY", "LANDS"};
 static uint32_t ch_ev(void) { return set2.ch[0] <= CH2_MAX[0] ? set2.ch[0] : 0u; }
 static void chaos_value(int i, char *t)  /* K1 CHAOS, K2 ROLLS, K3 FILL (SHRED's move), K4 SEED (left of 0: NEW each 1 ..
-                                          * 8 loops); 4 EVERY (the SHR key held) */
+                                          * 8 loops); 4 EVERY, 5 LANDS (the SHR key held) */
 {
     if (ui.chpg == 3u) {
         poly_value(i, t);
@@ -2023,6 +2025,8 @@ static void chaos_value(int i, char *t)  /* K1 CHAOS, K2 ROLLS, K3 FILL (SHRED's
         text_cat(t, BC_MOVE_NAME[set2.bc[1] <= BC_MAX[1] ? set2.bc[1] : 0u]);
     else if (i == 4)
         text_cat(t, BC_EVERY_NAME[set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u]);
+    else if (i == 5)
+        text_cat(t, BC_WH_NAME[bc_wh()]);
     else if (i == 3 && ch_ev()) {
         text_cat(t, "NEW ");
         text_cat(t, CH_EVOLVE[ch_ev()]);
@@ -2061,6 +2065,9 @@ static void chaos_turn(int i, int32_t d)
     } else if (i == 4) {
         int32_t q = clamp((int32_t)bc_ev_pos(set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u) + (d > 0 ? 1 : -1), 0, 7);
         set2.bc[2] = (uint8_t)(q ? q - 1 : (int32_t)BC_EV_OFF);
+    } else if (i == 5) {
+        int32_t q = clamp((int32_t)bc_wh() + (d > 0 ? 1 : -1), 0, 2);
+        set2.bc[3] = (uint8_t)((set2.bc[3] & ~0x30u) | (uint32_t)q << 4);
     } else if (i == 3) {
         int32_t v = clamp((ch_ev() ? -(int32_t)ch_ev() : (int32_t)kx2.chaos[3]) + d, -4, 99);
         set2.ch[0] = (uint8_t)(v < 0 ? -v : 0);
