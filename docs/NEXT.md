@@ -11,6 +11,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **OWN**, at the left end of PRESET, BASE, DIRT and DICE: the kick as it was before you turned the wheel, down to the last setting. Go through the
   built-in kicks on a kick of yours and come back. A built-in kick is itself, whatever kick you put it on. COPY K1-K20 has left PRESET: SEL + ARP
   copies a kick, and pastes it on another.
+- **LEVEL** (PRESET's third part): the twenty kicks side by side, each as loud as it comes out to an ear. **AUTO GAIN**, OFF until you turn it (A BIT,
+  HALF, MOST), brings the twisted ones nearer to a plain 909, their sound untouched, and the breaks down with them: MASTER up. **THIS KICK** is your own
+  say on each. The TARGET and the MATCH in LUFS have gone; a kick they had set keeps its level, on TRIM.
 - A new FM-1 (and yours after GLO › RESET, EVERYTHING) has twenty different kicks: KICK 1-11 the built-in ones, KICK 12-20 nine made with MAKE, a round SUB under
   each that lasts until the next kick, with or without DRV, DST, PEQ, XSB. Your own twenty stay as they are.
 - Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; GLUE's **LAST** (the finished kick into one last clip);
