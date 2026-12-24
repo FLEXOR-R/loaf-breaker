@@ -2,7 +2,8 @@
 /* page.h (24 Dec 2026): THE DOORS. The screen shows a line of ROW[] (ui/page.c: its button, its tab, its heights) and one part of it. The
  * line's DOOR is the table of functions below, written in the file of whoever owns the page; ui/page.c alone asks it, for the knobs, the
  * cards, the tabs, the keys, the lights, the picture, the Studio. A door without a `name` is empty: the code of before answers (main.c's
- * branches by ui.page). So a page changes hands by filling its door, and nothing else in the machine moves.
+ * branches by ui.page). So a page changes hands by filling its door, and nothing else in the machine moves. FILL IT WHOLE: from its `name` on,
+ * SELECT, PRESETS, ALGORITHM, the sixteen, SEL's four are the door's too, by the lines below, and no more what the code of before made of them.
  * A DOOR OWES name, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below. p is the part as
  *   the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1. `turn` writes and
  *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). `wait` comes first: a knob that would change nothing one can hear

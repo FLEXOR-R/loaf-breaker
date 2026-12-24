@@ -261,7 +261,8 @@
   there and how many, the heights (`LY_*`), how often its picture is drawn again. `DOOR[]`, 21 tables of functions (`page_t`; the head of ui/page.h says
   what a door owes, what it may call, with an example), each in the file of whoever owns the page (`static const page_t XX_DOOR`: grep _DOOR): `name`
   `value` `turn` `norm`, and where the page has them `say` `part` `here` `in` `wait` `presets` `algo` `white` `lit` `black` `clear` `copy` `onoff` `view` `load`
-  `draw`. A door without a `name` is empty and changes nothing: the code of before answers (main.c's branches by `ui.page`). ui/page.c alone asks them
+  `draw`. A door without a `name` is empty and changes nothing: the code of before answers (main.c's branches by `ui.page`). Filled, SELECT, PRESETS,
+  ALGORITHM, the sixteen and SEL's four are the door's at once: a door is filled whole (with `name` `value` `turn` alone, 62 scenarios more fell in a trial). ui/page.c alone asks them
   (`pg_*`, `page_turn`, `page_wait`), for the knobs, the cards, the tabs, the keys, the lights, the picture and the Studio: main.c, common.c, app.c and
   screen.c aren't opened to change a page. EDIT's BREAK (ui/brkpage.c: PITCH, GRAIN, SNAP, LEVEL) is the first one filled; no button reaches it yet.
   Scenario doors: `trial 1` fills all 21 with a stand-in, `pg LINE [PART]` shows a line, `at LINE [PART]` checks it, `gone P` takes a part out.
