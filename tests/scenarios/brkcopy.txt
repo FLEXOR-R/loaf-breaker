@@ -89,3 +89,58 @@ wait 100
 expect_msg KICK HITS
 wait 1600
 expect_msg PRESET EDITS NOT SAVED
+# afresh, edited, another page at once, then BEGINNER, whose BRK SEQ (the presets alone) has no MIX row: not said there;
+# EXPERT again, on the page: said
+turn PRESET 1 10
+wait 200
+turn PRESET -1 10
+wait 200
+expect ppat 16
+turn K2 1 10
+wait 100
+expect_msg KICK HITS
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K3 -1 10
+wait 300
+expect_msg MODE
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+expect ppat 16
+wait 3000
+expect_msg BRK SEQ
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K3 1 10
+wait 300
+expect_msg MODE
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+wait 2500
+expect_msg PRESET EDITS NOT SAVED

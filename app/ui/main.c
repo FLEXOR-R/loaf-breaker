@@ -5174,8 +5174,9 @@ void app_frame(void)
     if (ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
-        if ((pl_scr_at ^ set2.pl_cur) == 128u && !ui.msg_until) {   /* (24 Dec 2026: the built-in preset playing
-                                          * changed by hand: that isn't saved, said once, the edit's own words gone) */
+        if ((pl_scr_at ^ set2.pl_cur) == 128u && !ui.msg_until && !NOVICE) {   /* (24 Dec 2026: the built-in preset
+                                          * playing changed by hand: that isn't saved, said once, the edit's own words
+                                          * gone; BEGINNER, the presets alone, has no MIX row) */
             pl_scr_at |= 64u;
             app_say("PRESET EDITS NOT SAVED", "KEEP THEM: MIX, K4 COPY");
             ui.msg_until += 1700u;       /* (3 s) */
