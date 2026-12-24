@@ -2330,7 +2330,7 @@ static const char *knob_name(int i)
                                                 {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
     static const char *const KN_MORE[3][4] = {{"SKIN", "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
                                       * SETTINGS, 0.9.2) */
-                                              {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
+                                              {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", LAY_NO_HPIC ? "" : "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
                                           * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
                                               {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
     static const char *const KN_TRK[8][4] = {{"TRACK", "FROM", "END", ""}, {"", "", "", ""},

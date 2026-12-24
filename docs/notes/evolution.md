@@ -125,8 +125,8 @@
   Found by the old walks and by looking, repaired: FX2 of the KICK out of ALGORITHM's reach, SEL + PRESETS there the pattern where it is the kick, SEL + REC there a layer's effect instead of the
   slot's; SEL's card opened over REC's; an empty frame where a knob has nothing to do.
   Decided where the plan was silent, to be told to FLEXOR if they meet it: on SYNC, ALGORITHM and PRESETS keep turning the notes' channel and NOTES IN until S5 gives them K3; PRESETS does nothing on SETUP, so 2ND CORE
-  has no knob any more (it goes with KEYS AND KNOBS in RESET); a knob without a card turns nothing on today's pages too; a second in hand under 0.3 s on HOME lands on PERFORM; SEL and REC held
-  longer than a tap open no card.
+  has no knob any more nor its line there (on the CUSTOMs MORE's SYSTEM takes it, S2; in the public RESET's KEYS AND KNOBS puts it back on, S5: until then a save that has it off keeps it off); ROLL VIEW's card
+  is out of SCREEN; a knob without a card turns nothing on today's pages too; SEL and REC held longer than a tap open no card.
   Thirty-two scenarios of functions that are gone went with them (what they checked of a save is in `oldsave`), forty-four were walked again, seven are new.
-  Left for the pages to come: the KICK's own chips and SEL + REC's sentence on its parts (S2), LAYOUT reading LOAF so that KEYS: THE BREAK / THE KICK say so (S5), SCREEN without its ROLL VIEW, KEYS without
+  Left for the pages to come: the KICK's own chips and SEL + REC's sentence on its parts (S2), LAYOUT reading LOAF so that KEYS: THE BREAK / THE KICK say so (S5), KEYS without
   its two accepted texts (S5); `as_fam_turn`, `hk_fam_turn` (assign.c) are no longer called; LB_BORROW's code waits for S8.

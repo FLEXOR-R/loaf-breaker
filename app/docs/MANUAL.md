@@ -1510,7 +1510,6 @@ kept at the power-on too: slaved to a master, the whole set starts with it.
 | K2 KICK EQ | OFF leaves every kick's KICK EQ out, to compare (ON again at every start; EXPERT) |
 | K3 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
 | K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
-| PRESETS | 2ND CORE: the drums made on the FM-1's second processor core (ON: more room before the effects overload). Left OFF at once; right ON from the next power-on. The page says 2 CORES or 1 CORE and why |
 
 ![SETUP: the skins](img/sys-setup.png "SETUP")
 
@@ -1529,9 +1528,7 @@ kept at the power-on too: slaved to a master, the whole set starts with it.
 ### SCREEN FX and SCREEN SET
 
 **SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off: **CRT, VHS, GRAIN, RGB, SHAKE,
-STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same;
-**K3 ROLL VIEW** sets what a roll key held shows: ROLL (the caught slice in grey), COLOR (in WAVE TYPE's colours), WAVE
-(nothing: the page stays).
+STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same.
 
 **SCREEN SET**: K1 AMOUNT, K2 KICK (an effect on each kick), K3 DROP (a burst at the drop), K4 LENGTH.
 
@@ -1719,8 +1716,7 @@ map as one table, and who owns K1–K4 when something is held.
 - **A pattern doesn't change.** It waits for the one playing to finish its longest lane ("P2>" in the header); while a
   drop builds, for the drop.
 - **SAVE OR STOP.** You have unsaved changes in two groups of patterns: save, or stop and go on.
-- **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off, or
-  check GLO › SETUP's 2ND CORE is ON.
+- **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off.
 - **The tempo drifts with a clock.** GLO › SYNC's CLOCK IN card shows SYNC; start the clock from the app or DAW
   (its Start), or turn CLOCK IN off and on.
 - **A crash screen.** Press a key to restart. Two failed starts in a row start safe mode, which the installer can still

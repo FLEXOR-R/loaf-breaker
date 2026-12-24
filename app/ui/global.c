@@ -77,7 +77,7 @@ static void lights_turn(int i, int32_t d)
     app_say(LN[i], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* (30 Nov 2026) SYSTEM › SETUP PRESETS: 2ND CORE, right ON (from the next power-on), left OFF (at once) */
+/* (30 Nov 2026) 2ND CORE, right ON (from the next power-on), left OFF (at once): SETUP's PRESETS until 24 Dec 2026; the CUSTOMs' SYSTEM (S2) */
 static void cpu2_turn(int32_t d)
 {
     set2.cpu1 = d > 0 ? 0u : 1u;
@@ -685,8 +685,6 @@ static void draw_global(const brk_status_t *st)
         cv_text(96, 2, &FONT_T, set.auto_save ? "ON" : "OFF", set.auto_save ? C_HI : C_DIM);
         cv_text(96, 16, &FONT_XS, "A MINUTE AFTER A CHANGE,", C_DIM);
         cv_text(96, 28, &FONT_XS, "ONCE STOPPED 20 S", C_DIM);
-        cv_text(6, 40, &FONT_T, "PRESETS 2ND CORE", C_GRAY);   /* (30 Nov 2026: 2ND CORE, and what runs) */
-        cv_text(96, 40, &FONT_T, cpu2_state(), set2.cpu1 ? C_DIM : CPU2_ON && plat_cpu2_on() ? C_HI : C_AMB);
         cv_blit(0, 140);
         return;
     }
