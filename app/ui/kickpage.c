@@ -43,11 +43,12 @@ static const uint8_t KN[KD_N][4] = {
     {K_(49, 2), K_(49, 3), K_(49, 4), K_(49, 1)},   /* MID EQ */
     {K_(40, 1), K_(40, 2), K_(40, 3), K_BAND},      /* KICK EQ: LOW's; MID 41, HIGH 42; ALL: its LEVEL, 40.4 */
     {K_(13, 1), K_(13, 2), K_(13, 3), K_(13, 4)}, {K_(14, 1), K_(14, 2), K_(14, 3), K_(14, 4)}};   /* FX1, FX2 */
-/* the words that weren't plain, by their address; every other card keeps its own (KN_KICK, which the Studio and the VST read too) */
+/* the words that weren't plain, by their address, and what the header says of those cards; every other keeps its own (KN_KICK, which the
+ * Studio and the VST read too) */
 static const uint8_t KW_A[] = {K_(51, 3), K_(34, 1), K_(9, 4), K_(15, 1), K_(15, 2), K_(16, 1), K_(46, 2), K_(16, 4), K_(37, 2),
-                               K_(37, 3), K_(37, 4), K_(47, 4)};
+                               K_(37, 3), K_(37, 4), K_(47, 4), K_(16, 2), K_(16, 3)};
 static const char *const KW[] = {"TONE", "GATE", "DRIVE", "DISTO", "KEEP SUB", "GAIN", "GAIN", "D+ TAIL", "LEVEL", "DIRT", "DECAY",
-                                 "HQ 2X"};
+                                 "HQ 2X", "TYPE", "SCREECH"};
 _Static_assert(sizeof KW / sizeof KW[0] == sizeof KW_A, "KW: a word an address");
 static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"}, *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
                                          /* (kq_b, kick.c: the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3; MID EQ's is me_band) */
@@ -452,7 +453,13 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
             return;                      /* (said, by its own word) */
     }
     kp_value(p, k, t);
-    app_say(kp_name(p, k), t);
+    if (p == KD_MID && k < 3u) {         /* ("BAND 3 FREQ", as "LOW FREQ" of the two others) */
+        char n[16] = "BAND 1 ";
+        n[5] = (char)('1' + (me_band & 3u));
+        text_cat(n, KQ_NAME[k]);
+        app_say(n, t);
+    } else
+        app_say(kp_name(p, k), t);
 }
 static int kp_new(void) { return !k2_mode(0u) && !k2_mode(1u) && !k2_mode(2u); }   /* (909, 909, CLICK: every kick of an older save) */
 static int kp_presets(int32_t d)         /* PRESETS: the kick; on FX1 and FX2 the effect (SEL + PRESETS the kick there: main.c enc_one) */
@@ -495,11 +502,12 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
     } else if (p >= KD_PRE) {
         int8_t *g = p == KD_PRE ? &kpx_at(set.kslot)->eq_g[b] : p == KD_MID ? &kme_at(set.kslot)->g[me_band & 3u] : 0;
         float *f = &set.keq[kq_b[1] < 3u ? KEQ_G[kq_b[1]] : 7u];
-        int back = u.t && u.k == set.kslot + 1u && u.a == a + (p == KD_MID ? 128u + me_band : 0u) && plat_ms() - u.t < 4000u;
+        uint8_t id = (uint8_t)(p == KD_MID ? me_band : a);   /* (which band of which EQ) */
+        int back = u.t && u.k == set.kslot + 1u && u.a == id && plat_ms() - u.t < 4000u;
         char t[16];
         if (!back) {
             u.k = (uint8_t)(set.kslot + 1u);
-            u.a = (uint8_t)(a + (p == KD_MID ? 128u + me_band : 0u));
+            u.a = id;
             u.v = g ? *g : 0;
             u.f = *f;
         }

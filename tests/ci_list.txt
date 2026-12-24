@@ -235,6 +235,7 @@ stage
 stagekick
 kickpages                # (KICK's thirty parts: each card turns the very setting its old part did, by its number; the wheels, FX1 and FX2)
 kickwait                 # (KICK: every card that waits, the foot that says for which; it works once that one is on; what NOTE and CLEAN set)
+eqband                   # (EQ: three pages, BAND on K4; SEL + REC flat and back; KICK EQ's ALL; LAST and its clip)
 oldsave
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
