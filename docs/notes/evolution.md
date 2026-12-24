@@ -19,11 +19,16 @@
   code sharing nothing); **tools/stack_calls.py** the stacks' static worst with every call counted (fm1-base's own check misses about a hundred calls,
   those inside a conditional block: VINYL BREAK's picture was 140 B from the end of a 6,656 B stack while the build said 1,500): any of the two not
   passing, no package. The same sound as dev: 232 scenarios, FLEXOR's twenty kicks and four minutes of their set sample for sample.
-- `evo/a-test`: evo/a + SYSTEM › MIDI's METER says "STK a b c" one second in two (bytes the main, interrupt and second-core stacks never used since the
-  power-on; on paper never under 3,700 / 3,000 / 1,000) and `crash_history`. For the first plays on an FM-1. `evo/b0`: evo/a on the newer fm1-base
-  (866a900 of 23 Dec 2026, felucca-bsp c29b169; irq_stack 7168; an update loader over 20,000 B refused), 580,028 B: a second step, after evo/a has
-  lived on an FM-1. The CUSTOM BLACK built on evo/a-test: 565,084 B, 16,480 B left (704 on dev): the one to try on FLEXOR's machines (seven breaks:
-  over a BLACK, the public build's five put splits, white keys and the break picked on other breaks). GK needs patches of its own there (kept with
+- **Where the three branches stand** (24 Dec 2026, 06:00 UTC, all on dev 90cfe36: the repairs of 23-24 Dec and AUTO GAIN in): `evo/a` 580,212 B with the
+  meter below (1,352 left), 25,388 B of SRAM free, 243 scenarios of 243. LB_AG is 0 in its public build: AUTO GAIN goes on there with the next pages
+  (kick-menu.md; the room comes from what the design folds). `evo/a-test`: evo/a + SYSTEM › MIDI's METER says "STK a b c" one second in two (bytes the
+  main, interrupt and second-core stacks never used since the power-on; on paper never under 3,700 / 3,000 / 1,000) and `crash_history`. For the first
+  plays on an FM-1. `evo/b0`: evo/a on the newer fm1-base (866a900 of 23 Dec 2026, felucca-bsp c29b169; irq_stack 7168; an update loader over 20,000 B
+  refused), 580,128 B: a second step, after evo/a has lived on an FM-1; the next public firmware is built from it.
+- **The CUSTOM BLACK on the new base**: branch perso/evo-black (evo/a-test + the BLACK's switches and seven breaks), the draft LOAF BREAKER PERSO
+  evo-black: 564,784 B, 16,780 B left (1,076 on dev), 35,136 B of SRAM free (9,904). FLEXOR's backup of 23 Dec on it and on dev's BLACK: the same samples,
+  the twenty kicks and 238 s of a set (every black key of the three layers, patterns, breaks, chain). The one to try on FLEXOR's machines first (over a
+  BLACK, the public build's five breaks put splits, white keys and the break picked on other breaks). GK needs patches of its own there (kept with
   perso/custom-gabberkix: GPL).
 - The knobs MOTEUR 2 repairs mark the kick from a hand's turn (`kick_src_t.fix`): CLEAN SUB from the moment it leaves 0 alone (24 Dec 2026: a kick that
   used it already jumped 3 to 8 dB at the first detent, and turning back didn't undo it). An older firmware's SAVE keeps everything but the new part.
