@@ -6,6 +6,8 @@ static void page_say(void);
 static void held_press(uint32_t kdn, uint32_t now);   /* (held.c: a key held: pressed, its knobs turned, shown) */
 static int held_turn(int k, int32_t d);
 static int held_foot(uint32_t i, char *t);
+static int held_key(int foot);
+static int held_knob(uint32_t k, int foot);
 /* LOAF BREAKER (4 Dec 2026, FLEXOR: the site's Studio "afin de contrôler la machine", as the VST's hands on the core):
  * the Studio's hands (edx_sysex 12 INPUT), held with the panel's (OR), its turns added to the encoders'; let go 2 s
  * after the Studio last asked anything (unplugged, the page closed) */
@@ -3957,7 +3959,7 @@ static void draw_foot(const brk_status_t *st)
         cv_blit(0, 240u - h);
         return;
     }
-    if (ed && !ui.sel_foot && ui.shown < 0 && foot_pad() < 0 && !ui.x2_focus && !ui.kil_focus) {
+    if (ed && !ui.sel_foot && held_key(1) < 0) {
         if (pg_on())
             page_cards();
         else if (ui.page == PG_KICK)     /* (the part's knobs: its cards, as large as they were) */
@@ -3991,9 +3993,7 @@ static void draw_foot(const brk_status_t *st)
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
-                           (ui.shown >= 100 && !NOVICE) || (ui.x2_focus && i <= (LB_KM2 ? 1u : 0u)) || ui.kil_focus ||
-                           (k16_down && i != 2u) ||
-                           (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) ? 1u : 0u);
+                           held_knob(i, 1) >= 0 ? 1u : 0u);
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
             int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) :
                          ui.shown < 100 ? pad_sk(foot_pad(), i) : -1;

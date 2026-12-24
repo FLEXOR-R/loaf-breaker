@@ -1,0 +1,59 @@
+# A KEY HELD IS A PAGE TOO (24 Dec 2026, ui/held.c HELD[]): the card shown is the knob turned; what the key leaves is the page's; two keys
+# held, each has the knobs the one before leaves (X2 X4 TRI, KIL, a white key, the black key pressed last). FLEXOR LAYOUT's keys.
+# fctx: the cards framed, a bit each
+wait 4200
+expect page 0
+expect fctx 0
+# X2: LATCH, ROLL SUB; K4 is HOME's
+key b7 down
+wait 100
+expect fctx 3
+turn K1 1
+expect_msg X2 LATCH
+turn K2 1
+expect_msg ROLL SUB
+turn K4 1
+expect_msg DECAY
+# R8 with it: X2 keeps its two, R8 has K4 (its K3 is DRUM FLT, the page's own: no frame)
+key b0 down
+wait 100
+expect fctx 11
+turn K1 1
+expect_msg X2 LATCH
+turn K2 1
+expect_msg ROLL SUB
+turn K4 1
+expect_msg DECAY
+key b0 up
+turn K1 -1
+key b7 up
+wait 100
+expect fctx 0
+# KIL: its four
+key b10 down
+wait 100
+expect fctx 15
+turn K1 -1
+expect_msg KIL LATCH
+key b10 up
+wait 100
+expect fctx 0
+# a white key: its slice's four, once held a moment; a tap leaves the page's cards
+key w3 down
+wait 60
+expect fctx 0
+wait 300
+expect fctx 15
+turn K1 -1
+expect_msg LENGTH
+turn K2 1
+expect_msg PITCH
+key w3 up
+wait 300
+expect fctx 0
+# SEL pressed while it is held: that slice's four as they came
+key w3 down
+wait 300
+tap SEL
+expect_msg KEY / RESET
+key w3 up
