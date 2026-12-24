@@ -174,6 +174,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_FIRST " FIRST"                 /* (after the name of the knob a card waits for: DISTO FIRST) */
 #define K_NOTE "NOTE SETS IT: BODY, PITCH"
 #define K_CLEAN "CLEAN SETS IT: TAIL"
+#define K_GLIDE "A STEP'S NOTE FIRST: SEQ, HOLD + K1"
 #define K_OFF "SWITCHED OFF: TURN A KNOB"
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 

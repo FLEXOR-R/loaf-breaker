@@ -156,8 +156,9 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_DENV: return set2.kps[set.kslot % KICK_MEMS].de[0] != 0u;
     case MR_TOK: return kx2_at(set.kslot)->tok != 0u;
     case MR_WAVE: return dt_table() || dt_pos() % 10u || (KICK_WV_ON(w) && w->scan);   /* (a table, or between two of TYPE's curves) */
-    case MR_SFX: case MR_PFX: return l->fx != KFX_OFF && l->fx != KFX_DRIVE;   /* (their DRIVE has its card: DRIVE, PUNCH) */
-    case MR_GFX: case MR_HFX: return l->fx != KFX_OFF;
+    case MR_SFX: case MR_PFX: if (l->fx == KFX_DRIVE) return 0;   /* (their DRIVE has its card: DRIVE, PUNCH) */
+    /* fall through */
+    case MR_GFX: case MR_HFX: return l->fx != KFX_OFF && l->wet >= 0.005f;
     case MR_SUS: return KICK_T_SUS(k) || KICK_T_TAIL(k);
     case MR_PITCH: return klab.cur.curve || set.kbass[0];
     case MR_REV: return set.kbass[1] && set.kbass[3] != 50u;
@@ -287,9 +288,17 @@ static void kp_in(uint32_t p)            /* (MORE on another kick: on the first 
     mr_at = o[0];
     kp_go(0u, KD_MORE);
 }
+static const char *kw_name(uint32_t a)   /* an address's word: ours, or its own */
+{
+    uint32_t i;
+    for (i = 0; i < sizeof KW_A; i++)
+        if (KW_A[i] == a)
+            return KW[i];
+    return ka_name(a);
+}
 static const char *kp_name(uint32_t p, uint32_t k)
 {
-    uint32_t a = kp_addr(p, k), i;
+    uint32_t a = kp_addr(p, k);
     if (a == K_NO)
         return 0;
     if (a == K_SET)
@@ -302,10 +311,58 @@ static const char *kp_name(uint32_t p, uint32_t k)
         return a == K_(40, 4) ? "LEVEL" : KQ_NAME[k];
     if (ld_at(p, a))
         return p == KD_DRIVE ? "SUB DRIVE" : "DRIVE";
-    for (i = 0; i < sizeof KW_A; i++)
-        if (KW_A[i] == a)
-            return KW[i];
-    return ka_name(a);
+    return kw_name(a);
+}
+/* two cards show what is heard, not their knob, which does nothing then: the SUB's PITCH once a NOTE is set; the 909 PUNCH's and the GRIT's in
+ * MODE CLEAN, which puts them an octave over the SUB (dsp/kick.c kc_make). The text for the foot, 0 the knob's own */
+static const char *kp_heard(uint32_t a)
+{
+    return a == K_(1, 2) && klab.cur.note ? K_NOTE :
+           klab.cur.mode == KTM_CLEAN && ((a == K_(3, 2) && !k2_mode(1u)) || a == K_(5, 2)) ? K_CLEAN : 0;
+}
+static float kp_sub_hz(void) { return klab.cur.note ? k2_note_hz() : kick_pitch_hz(KL_SUB, set.kick.l[KL_SUB].pitch); }
+/* THE CARDS THAT WAIT: {from this address, so many, for this one}. While that one is at 0 or OFF nothing they do is heard (each turned both
+ * ways and its samples compared, 24 Dec 2026): dimmed, turned they move nothing, the foot names the one that comes first. SCREAM's HIT,
+ * FADE and TAME, and D+ TAIL, are heard with SCREAM and DISTO at OFF: never here */
+static const uint8_t KF[][3] = {
+    {K_(7, 2), 3, K_(7, 1)}, {K_(3, 2), 3, K_(3, 1)}, {K_(5, 2), 3, K_(5, 1)}, {K_(33, 2), 3, K_(33, 1)},   /* HIT PUNCH GRIT TOK */
+    {K_(37, 2), 3, K_(37, 1)}, {K_(39, 2), 3, K_(39, 1)}, {K_(39, 2), 2, K_(39, 4)}, {K_(34, 2), 2, K_(34, 1)},   /* XSUB WRECK GATE */
+    {K_(15, 2), 3, K_(15, 1)}, {K_(16, 1), 3, K_(15, 1)}, {K_(46, 1), 4, K_(15, 1)},   /* KEEP SUB FIZZ SUSTAIN, GAIN TYPE SCREECH, WAVE */
+    {K_(19, 2), 1, K_(19, 1)}, {K_(20, 3), 2, K_(20, 2)}, {K_(29, 2), 1, K_(29, 1)}, {K_(50, 2), 2, K_(50, 1)},   /* BASS, END, LAST */
+    {K_(30, 2), 3, K_(30, 1)}, {K_(45, 2), 3, K_(45, 1)}, {K_(26, 3), 1, K_(26, 2)},   /* STACK, DRIVE ENV, TO KICK */
+    {K_(2, 2), 3, K_(2, 1)}, {K_(4, 2), 3, K_(4, 1)}, {K_(6, 2), 3, K_(6, 1)}, {K_(8, 2), 3, K_(8, 1)},   /* a layer's effect */
+    {K_(35, 2), 2, K_(35, 1)}, {K_(36, 2), 2, K_(36, 1)}, {K_(38, 2), 2, K_(38, 1)}, {K_(49, 3), 2, K_(49, 2)},   /* the EQs */
+    {K_(40, 2), 2, K_(40, 1)}, {K_(41, 2), 2, K_(41, 1)}, {K_(42, 2), 2, K_(42, 1)}};
+static const char *kp_wait(uint32_t p, uint32_t k)
+{
+    static char t[24];
+    uint32_t a = kp_addr(p, k), i;
+    if (a >= K_CORE2)
+        return 0;
+    if (kp_heard(a))
+        return kp_heard(a);
+    if (a == K_(20, 1)) {                /* (GLIDE: from a step's note to the next one's) */
+        for (i = 0; i < 64u; i++)
+            if (kick_note(pat_now(), i))
+                return 0;
+        return K_GLIDE;
+    }
+    if (ld_at(p, a)) {
+        if (p == KD_DRIVE)
+            return 0;
+        a = K_(3, 2);
+    }
+    for (i = 0; i < sizeof KF / sizeof KF[0]; i++)
+        if (a - KF[i][0] < KF[i][1]) {
+            ka_value(KF[i][2], t);
+            if (!off_is(t) && strcmp(t, "0%") && strcmp(t, "0 DB"))
+                continue;
+            t[0] = 0;
+            text_cat(t, p >= KD_PRE ? KQ_NAME[0] : p == KD_MORE && a == K_(3, 4) ? KP_PART[KD_PUNCH] : kw_name(KF[i][2]));
+            text_cat(t, K_FIRST);
+            return t;
+        }
+    return 0;
 }
 static void kp_value(uint32_t p, uint32_t k, char *t)
 {
@@ -326,6 +383,13 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
         text_cat(t, KICK_FX_NAME[l->fx % KICK_FX]);   /* (another effect is in its place: MORE has it) */
     else if (l ? !ld_on(l) : a == K_(9, 4) && set.kick.intensity < 0.005f)
         text_cat(t, "OFF");
+    else if (a == K_(1, 2)) {            /* (its Hz, and their note) */
+        float f = kp_sub_hz();
+        hz_text(f, t);
+        text_cat(t, " ");
+        note_name((int32_t)(12.0f * brk_log2f_c(f * (1.0f / 130.8128f)) + 60.5f) - 60, t + text_n(t));
+    } else if (kp_heard(a))
+        hz_text(2.0f * kp_sub_hz(), t);
     else
         ka_value(a, t);
 }
@@ -333,7 +397,9 @@ static float kp_norm(uint32_t p, uint32_t k)
 {
     uint32_t a = kp_addr(p, k);
     const kick_layer_t *l = ld_at(p, a);
-    if (a == K_SET || a == K_METER || a == K_CORE2)
+    if (kp_heard(a))
+        foot_bip = 4u;                   /* (to be read: not dimmed) */
+    if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip)
         return -1.0f;
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
@@ -474,28 +540,37 @@ static void kp_draw(const brk_status_t *st, uint32_t now)
     draw_kick(st);
 }
 
-static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .turn = kp_turn,
+static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .wait = kp_wait, .turn = kp_turn,
     .presets = kp_presets, .white = kp_white, .clear = kp_clear, .copy = kp_copy, .draw = kp_draw};
 
 #ifdef PLAT_HOST
 /* (ui/host.c CMD[], PROBE[]) `kpall`: a kick with every stage on, each setting off its ends, so that no card waits; `more NAME`: MORE's
  * K1 on that setting (its spaces _); `kpsame LINE.PART.KNOB PART.KNOB`: that card turned one detent each way, against that knob of that old
  * part shown by its number (the ones the Studio turns): from the same settings, every byte of what is saved the same, and moved; `card K2
- * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves;
- * `pic keep|same|other`: the kick's picture, in time, as it was drawn last */
+ * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves
+ * (-: it works, and what is saved moves); `pic keep|same|other`: the kick's picture, in time, as it was drawn last */
 static int host_fails;                   /* (host.c's) */
 static void enc_one(int k, int32_t d, uint32_t btn);
 static void pg_go(uint32_t r, uint32_t p);
 static uint32_t pg_find(const char *w);
 static const char *knob_name(int k);
 static void knob_value(int k, char *t);
-static int sum_same(int keep, const char *what);
+static uint32_t kp_sum(void)             /* (what is saved, but AUTO GAIN's readings) */
+{
+    static __typeof__(kls) k;
+    uint32_t i;
+    k = kls;
+    for (i = 0; i < KICK_MEMS; i++)
+        memset(k.s.kps[i].old + 3, 0, 3u);
+    return sig_of(&set, sizeof set) * 3u ^ sig_of(&k, sizeof k) * 5u ^ sig_of(&kx2, sizeof kx2) * 7u ^ sig_of(&kfxm, sizeof kfxm) * 11u ^
+           sig_of(&dx, sizeof dx) * 13u ^ sig_of(&kmo, sizeof kmo) * 17u;
+}
 static int kp_cmd(const char *cmd, const char *a, const char *b)
 {
     static const struct { const char *n; void *p; uint32_t len; } S[8] = {
         {"set", &set, sizeof set}, {"kls", &kls, sizeof kls}, {"kx2", &kx2, sizeof kx2}, {"pats", &pats, sizeof pats},
         {"steps", &steps, sizeof steps}, {"kmo", &kmo, sizeof kmo}, {"dx", &dx, sizeof dx}, {"kfxm", &kfxm, sizeof kfxm}};
-    static uint8_t was[8][65536], now[8][65536];
+    static uint8_t was[8][65536], now[8][65536], kept[8][65536];
     uint32_t i, j;
     if (!strcmp(cmd, "kpall")) {
         kick_ps_t *h = &set2.kps[set.kslot % KICK_MEMS];
@@ -542,6 +617,7 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
 #endif
         for (i = 0; i < 8u; i++)
             set.keq[i] = 0.6f;
+        kick_note_set(pat_now(), 1u, 3);   /* (GLIDE waits for one) */
         kick_send();
         ui.redraw = RG_ALL;
         return 1;
@@ -558,6 +634,24 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             enc_one(EN_K1, 1, 0u);
         host_fails += i == MR_N;
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
+        return 1;
+    }
+    if (!strcmp(cmd, "kpkick")) {        /* (a kick by its number; all that is saved put aside, and back: out/next/s2a waits.py) */
+        kick_mem_go((uint32_t)atoi(a) - 1u);
+        return 1;
+    }
+    if (!strcmp(cmd, "kpkeep") || !strcmp(cmd, "kpback")) {
+        for (i = 0; i < 8u; i++)
+            memcpy(cmd[2] == 'k' ? kept[i] : S[i].p, cmd[2] == 'k' ? S[i].p : kept[i], S[i].len);
+        changed();
+        kick_send();
+        return 1;
+    }
+    if (!strcmp(cmd, "kpraw")) {         /* kpraw K2 N: that card's knob turned though it waits (to hear that it does nothing) */
+        const char *w = page_wait((uint32_t)(a[1] - '1'));
+        printf("RAW %u %s=%s\n", pg_part(), kp_name(pg_part(), (uint32_t)(a[1] - '1')) ? kp_name(pg_part(), (uint32_t)(a[1] - '1')) : "-", w ? w : "-");
+        if (kp_name(pg_part(), (uint32_t)(a[1] - '1')))
+            kp_turn(pg_part(), (uint32_t)(a[1] - '1'), atoi(b));
         return 1;
     }
     if (!strcmp(cmd, "pic")) {
@@ -577,12 +671,13 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         int bad = !n;
         if (n && cmd[0] == 'w') {
             const char *w = page_wait((int)k);
-            snprintf(t, sizeof t, "%s", w ? w : "nothing");
-            sum_same(1, "");
-            enc_one(EN_K1 + (int)k, 1, 0u);
-            enc_one(EN_K1 + (int)k, -1, 0u);
-            enc_one(EN_K1 + (int)k, -1, 0u);
-            bad |= sum_same(0, "WAITS");
+            uint32_t h = kp_sum(), m = 0u;
+            snprintf(t, sizeof t, "%s", w ? w : "-");
+            for (i = 0; i < 3u; i++) {   /* (both ways) */
+                enc_one(EN_K1 + (int)k, i ? -1 : 1, 0u);
+                m |= h ^ kp_sum();
+            }
+            bad |= (w != 0) == (m != 0u);
         } else if (n && n[0]) {
             knob_value((int)k, v);
             snprintf(t, sizeof t, "%s=%s", n, v);
