@@ -207,15 +207,11 @@ static void reset_do(uint32_t w)
         set.comp_rel = 55u;
         set.duck_att = 19u;
         set.duck_rel = 36u;
-    } else if (w == RST_FX) {            /* FX CHAIN: its slots as they came (the MIXER's FX level kept) */
+    } else if (w == RST_FX) {            /* FX CHAIN: its slots as they came, a new FM-1's (the MIXER's FX level kept) */
         float wet = set.fx.wet;
-        uint32_t k;
         brk_fx_defaults(&set.fx);
         set.fx.wet = wet;
-        for (k = 0; k < BRK_FX_SLOTS; k++) {
-            brk_mbc_defaults(&set.mbc[k]);
-            brk_fxx_defaults(&set.fxx[k], set.fx.slot[k].type);
-        }
+        fact_mix();
         pats.mem.fx_ok = 0u;
     } else if (w == RST_STEPS) {         /* STEPS: this pattern's drum steps plain (the steps themselves kept) */
         uint32_t k;
@@ -375,6 +371,7 @@ static void reset_all(void)
                                           * it over a power-off) */
     drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
+    fact_set();                          /* (a new FM-1's settings over them: factory.c) */
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
     memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */

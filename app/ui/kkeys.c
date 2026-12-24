@@ -169,9 +169,5 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     r = kr_key >= 0 ? kr_key : kr_lat;
     kick_rhy = (uint16_t)(r < 0 ? 0u : kr_mask((uint32_t)r));
     kick_rtri = (uint8_t)(r >= 0 && kr_tri((uint32_t)r));
-#if LB_CUSTOM
-    kick_rmode = (uint8_t)(on || kr_lat >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (R KILL: 3) */
-#else
-    kick_rmode = (uint8_t)(on || kr_lat >= 0 ? kk_mode - 1u : 0u);   /* (a latched rhythm on every page) */
-#endif
+    kick_rmode = (uint8_t)(on || kr_lat >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (a latched rhythm on every page; R KILL: 3) */
 }

@@ -59,7 +59,6 @@ chainedge S1d its walk
 chainmix S1d its walk
 chainrestart S1d its walk
 chainstop S1d its walk
-dropbreak S1d its walk
 dropkick S1d its function has moved
 dropkpick S1d its function has moved
 dropnext S1d its function has moved
@@ -133,7 +132,6 @@ ducklow S4 its function has moved
 duckpick S4 its function has moved
 filters S4 its function has moved
 fxeasy S4 its function has moved
-fxmem S4 its function has moved
 magic S4 its function has moved
 
 # S5

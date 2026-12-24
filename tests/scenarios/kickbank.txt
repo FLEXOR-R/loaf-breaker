@@ -110,8 +110,8 @@ wait 300
 expect hpos 9
 expect kkmode 1   # (REPLACE to start)
 shot kkb_kicks.png
-turn K2 1 10   # (ADD, kept with SAVE)
-wait 200
+turn K2 2 10   # (ADD, after R KILL; kept with SAVE)
+wait 190
 expect kkmode 3
 # SAVE, a restart: the banks and KICK KEYS kept
 tap SAVE

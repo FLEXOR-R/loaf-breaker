@@ -587,7 +587,8 @@ BRK_COLD int perc_pic_step(uint32_t ticks)
     return !pp.on;
 }
 
-/* the built-in sounds: level, tune, decay, tone, snap (the hat's cut, the clap's spread), drive, in hundredths */
+/* the built-in sounds: level, tune, decay, tone, snap (the hat's cut, the clap's spread), drive, in hundredths (divided, not times 0.01:
+ * 0.9.138's values to the last bit, which the saves and the defaults hold) */
 static const uint8_t PRESET[PV_STAB][PERC_PRESETS][6] = {
     {{80, 36, 50, 60, 60, 10}, {75, 65, 20, 70, 70, 20}, {85, 25, 65, 35, 45, 30}, {85, 55, 45, 60, 75, 85}},
     {{60, 65, 25, 60, 70, 0}, {60, 35, 18, 20, 45, 10}, {55, 65, 68, 60, 70, 0}, {65, 80, 15, 85, 70, 80}},
@@ -596,7 +597,7 @@ BRK_COLD void perc_preset(perc_voice_t *v, uint32_t voice, uint32_t i)
 {
     uint32_t j;
     for (j = 0; j < 6u; j++)
-        ((float *)(void *)v)[j] = voice < PV_STAB ? (float)PRESET[voice][i % PERC_PRESETS][j] * 0.01f : 0.0f;
+        ((float *)(void *)v)[j] = voice < PV_STAB ? (float)PRESET[voice][i % PERC_PRESETS][j] / 100.0f : 0.0f;
 }
 const uint8_t PERC_DEF[PERC_VOICES] = {0u, 0u, 1u, 0u};
 BRK_COLD void perc_defaults(perc_t *p)

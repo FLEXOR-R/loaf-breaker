@@ -20,6 +20,16 @@
   (SEQ on that row: BRK1 BRK2, K S H C 1-4), `recmode 0` (REC records), `news 0` (WHAT'S NEW unseen, in the save too). `go` is for a scenario about
   what is on a tab; one about the way there presses the buttons. A probe that nothing sets in the build is now a FAIL that says so (it answered
   what the stack held).
+- **What a new FM-1 has in it is ui/factory.c's; the defaults are 0.9.138's and never change again** (24 Dec 2026). `settings_defaults`,
+  `bk_defaults`, `set2_defaults`, `kx2_defaults`, `brk_fx_defaults` and the drums' first four presets are what a shorter, older save is completed
+  with, and what the simulator starts from: a new function's default for a new owner is never written there, or somebody's old save plays
+  otherwise. Over them, on a new FM-1 (neither settings nor patterns ever saved: `fact_new`) and after RESET, EVERYTHING, `fact_set()` writes the settings':
+  `fact_drums` (KIT 1-10), `fact_mix` (DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC in the four slots, all off; RESET's FX CHAIN calls it too), `fact_keys` (FLEXOR
+  LAYOUT), `fact_rest` (no mode, the hints from the first one: `set.tut` 0x80); `scene_factory` (app.c) the ready patterns and the two chains. The simulator
+  has it with the environment's LOAF_FRESH=1 alone (`FACT_RUN`), and after RESET, EVERYTHING always: the scenarios stand on 0.9.138's defaults, and what a new
+  owner finds can change without moving one of them. Proved on the first SAVE of a new simulator: byte for byte 0.9.138's, but the save's own mark, REC
+  MODE BLACK KEYS (the FM-1's own start) and WHAT'S NEW seen. The drums' presets are hundredths divided by 100, not times 0.01, for that reason: the last bit.
+  Scenario fresh (LOAF_FRESH=1: a power-on, then a RESET).
 - Menus (9 Nov 2026, 0.177): ENV is the song (TRACKS, PLAY, DROP, BUILD); RESET is GLO's sixth part (`RST_ON`, ENV's
   reset code in track.c); the knobs' functions are EDIT KICK › KNOBS only. SYSTEM › SETUP K3 MODE (`set.novice`): BEGINNER keeps
   the essentials, as FLEXOR chose them on a checklist (0.229; https://claude.ai/artifact/75VV4U2fH5iouT8789feZN, its

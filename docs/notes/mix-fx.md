@@ -104,3 +104,7 @@
 - VINYL BREAK and the drums (17 Nov 2026, 0.9.67, FLEXOR: "le vinyl stop coupe le kick"): held with THRU BOTH or KICK,
   the drums' steps come from the render's record clock (app.c `v_pos`, from the pattern's last step `v_idx` + `v_since`,
   advancing by the tape's speed `spd`): kicks and drums further apart down to the stop, slowed by kick_speed/perc_speed.
+- The FX page's row (24 Dec 2026, the next LOAF BREAKER): five tabs, the chain's four slots by the name of what is in them (an empty one
+  `-`, MB COMP as COMP), then SPACE (`draw_tabs`, `tabs_row`: they share the row). The names were drawn one after the other: the four an FM-1 in use has
+  had since 0.9.138 and before, CRUNCH FILTER FLANGER RING MOD, pushed SPACE's tab off the screen; nobody saw it while the simulator started with
+  a new owner's DRIVE CRUNCH EQ COMP (tools/layout_check.sh says it as CLIP now that it doesn't).

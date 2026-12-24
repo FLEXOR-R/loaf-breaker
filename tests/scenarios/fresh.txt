@@ -1,0 +1,78 @@
+# LOAF BREAKER (24 Dec 2026): what a new FM-1 has in it, and one after RESET ALL (ui/factory.c). The simulator starts from
+# 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's: the four effects
+# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, FLEXOR LAYOUT, the hints from the first one, the ready patterns.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/fresh.txt app/build/scenarios
+wait 4200
+expect bk_pre 1
+expect tut 128
+expect pattern 0
+expect lane_kick 0
+tap FX
+wait 300
+expect page 2
+expect fx_focus 0
+expect fx_type 3   # (DRIVE)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 1
+expect fx_type 2   # (CRUNCH)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 2
+expect fx_type 10   # (EQ)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 3
+expect fx_type 12   # (MB COMP)
+expect mb_pre 3   # (MAGIC MBC)
+expect fx_on 0
+tap HOME
+wait 300
+turn PRESET 1 10
+wait 300
+expect pattern 1
+expect lane_kick 4369
+# slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new FM-1 again (in the simulator without LOAF_FRESH too)
+tap FX
+wait 200
+turn SELECT -3 10
+wait 100
+turn PRESET 2 10
+wait 200
+expect fx_focus 0
+expect fx_type 5   # (FLANGER)
+go BLACK
+wait 100
+turn K1 -1 10
+wait 200
+expect bk_pre 0
+go RESET
+wait 200
+turn K4 20 10
+turn K2 5 10
+wait 200
+tap GLO
+wait 400
+expect lobo 1
+wait 7500
+expect lobo 0
+expect bk_pre 1
+expect tut 128
+expect pattern 0
+tap FX
+wait 300
+expect fx_focus 0
+expect fx_type 3
+turn SELECT 3 10
+wait 100
+expect mb_pre 3
+expect fx_on 0
+tap HOME
+wait 300
+turn PRESET 1 10
+wait 300
+expect pattern 1
+expect lane_kick 4369

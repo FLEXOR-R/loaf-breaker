@@ -244,3 +244,4 @@ kicktone
 presetcopy
 firstboot LOAF_ASK=1    # (the first start's question)
 resetask LOAF_ASK=1     # (RESET ALL: as a first start)
+fresh LOAF_FRESH=1      # (what a new FM-1 has in it, ui/factory.c)

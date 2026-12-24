@@ -68,7 +68,9 @@
   custom.txt checks it); K2's R KILL after REPLACE (app.c `kk_rkil`, `KK_ORD6`, code 5: kk_mode
   and the public firmware read it as REPLACE), kick_rmode 3: the held or latched key's rhythm as REPLACE's but no kkm
   bit, so KIL quiets it (its 1/8T too), and it plays as KIL is let go; key 16 and its REPEAT through KIL as ever.
-  Scenario custom.txt (custom_rkill.png). The public build byte for byte the same.
+  Scenario custom.txt (custom_rkill.png). The public build byte for byte the same. **R KILL is everybody's since 24 Dec 2026** (the next
+  LOAF BREAKER): no LB_CUSTOM around it any more, `KK_ORD` has the six in FLEXOR's order (OFF, REPLACE, R KILL, ADD, KEYS ONLY, CHAIN), so ADD is
+  two detents after REPLACE; scenario kickkeys has its check.
   Keys 1-15's own sequences, if built (18 Dec 2026, FLEXOR: "les séquences interchangeables des 15 white keys plus de
   la white key qui sert au play, ça on le mettra dans le mode expert"): EXPERT only; KICKS itself BEGINNER too.
   Image 561,404 B (+2,164 B). FLEXOR's mock-up page: https://claude.ai/artifact/8btW4XXJXNLGerpYw2eQAK

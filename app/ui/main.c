@@ -3501,9 +3501,21 @@ static void draw_tabs(void)
             }
         }
     } else if (ui.page == PG_FX && !IS_KFX()) {
+#if MFX_LAY                               /* (24 Dec 2026: the slots by the name of what is in them, then SPACE, sharing the row: the four of an
+                                          * FM-1 in use since before, CRUNCH FILTER FLANGER RING MOD, pushed SPACE off the screen) */
+        const char *sn[BRK_FX_SLOTS + 1u];
+        for (i = 0; i < BRK_FX_SLOTS; i++) {
+            uint32_t ft = set.fx.slot[i].type % BRK_NFXT;
+            sn[i] = !ft ? "-" : ft == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[ft];
+        }
+        sn[BRK_FX_SLOTS] = "SPACE";
+        tabs_row(x, sn, 0, BRK_FX_SLOTS + 1u, sp_tab ? (int32_t)BRK_FX_SLOTS : (int32_t)fx_foc());
+        x = 240;                         /* (the row is full: no part after it, the header has it) */
+#else
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
-            x = tab(x, MFX_LAY ? (set.fx.slot[i].type ? (set.fx.slot[i].type == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[set.fx.slot[i].type % BRK_NFXT]) : "-") : SLOT_NUM[i], !sp_tab && i == fx_foc());
+            x = tab(x, SLOT_NUM[i], !sp_tab && i == fx_foc());
         x = tab(x, "SPACE", sp_tab);
+#endif
         if (!MFX_LAY) {                                /* (0.9.50, FLEXOR: the FX fader, MIX › SENDS K1 / LFO + K4, beside the slots) */
             char m[16] = "FX MIX ";
             pct_text(set.fx.wet, m + 7);

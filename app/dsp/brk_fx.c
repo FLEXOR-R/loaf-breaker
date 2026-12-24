@@ -564,7 +564,7 @@ BRK_COLD void brk_fx_slot_defaults(brk_fxslot_t *s, int type)
 
 BRK_COLD void brk_fx_defaults(brk_fx_t *p)
 {
-    static const uint8_t CHAIN[BRK_FX_SLOTS] = {MFX_LAY ? FXT_DRIVE : FXT_CRUNCH, MFX_LAY ? FXT_CRUNCH : FXT_FILTER, MFX_LAY ? FXT_EQ : FXT_FLANGER, MFX_LAY ? FXT_MBCOMP : FXT_RING};   /* all bypassed */
+    static const uint8_t CHAIN[BRK_FX_SLOTS] = {FXT_CRUNCH, FXT_FILTER, FXT_FLANGER, FXT_RING};   /* all bypassed */
     uint32_t i;
     for (i = 0; i < BRK_FX_SLOTS; i++)
         brk_fx_slot_defaults(&p->slot[i], CHAIN[i]);

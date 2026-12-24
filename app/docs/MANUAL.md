@@ -521,9 +521,10 @@ From a player's idea: the white keys play the kicks. HOME's second tab in EXPERT
 PERFORM), its last in BEGINNER. Its sixteen tiles are the keys, each with its rhythm in sixteen dots.
 
 - **K2 KICK KEYS**: **OFF** (the keys play the slices, as PERFORM), **REPLACE** (a key held: its rhythm instead of the
-  pattern's kicks, from the next 16th; let go, the pattern's again), **ADD** (the keys' kicks on top of the pattern's),
-  **KEYS ONLY** (on this tab the pattern's kicks are out: only the keys'), **CHAIN** (below). REPLACE to start; kept
-  with SAVE.
+  pattern's kicks, from the next 16th; let go, the pattern's again), **R KILL** (as REPLACE, but the KIL key quiets the
+  keys' rhythm too; let KIL go with the key still held and it plays; key 16 plays through KIL), **ADD** (the keys' kicks
+  on top of the pattern's), **KEYS ONLY** (on this tab the pattern's kicks are out: only the keys'), **CHAIN** (below).
+  REPLACE to start; kept with SAVE.
 - **CHAIN**: press keys 1–15 one after the other (four at most): playing, each one's rhythm plays a bar, in the order
   pressed, then round again, in place of the pattern's kicks and on every page. Each tile in the chain shows its place
   (1–4); the one playing blinks, on its tile and its key. A key in the chain pressed again leaves it. Stopped, the

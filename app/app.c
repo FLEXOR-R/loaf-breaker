@@ -452,7 +452,7 @@ static void bk_defaults(void)
 {
     uint32_t j;
     set.bkeys.bk[0] = BK_TAG;
-#if MFX_LAY || (defined(PLAT_HOST) && !defined(PLAT_WEB))
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
     set.bkeys.bk[1] = BKP_FLEXOR;        /* (TEST: the simulator's scenarios, EXPERT, as written for it) */
 #else
     set.bkeys.bk[1] = BKP_CHOPPAH;       /* (a new FM-1, RESET ALL: CHOPPAH) */
@@ -2050,11 +2050,8 @@ static void kick_send(void)
  * EARLY HC KICK 5; KICK 7 TERROR, KICK 8 SPINE as FLEXOR wanted them, 0.9.33) */
 static const uint8_t KMEM_ORD[KICK_PRESETS_ON] = {0u, 8u, 1u, 3u, 2u, 4u, 6u, 7u, 9u, 10u, 11u};
 static uint32_t kmem_pre(uint32_t k) { return KMEM_ORD[k % KICK_PRESETS_ON]; }
-#if MFX_LAY
-static void eq_magic_preset(brk_fxslot_t *sl, brk_fxx_t *x);
-static void mb_magic_preset(brk_fxslot_t *sl, brk_mbc_t *m);
-#endif
-static void drum_kits(void);              /* (ui/perc.c: the ten kits) */
+/* (24 Dec 2026) 0.9.138's, never changed: what a shorter, older save is completed with, and what the simulator starts from. What a new
+ * FM-1 has instead is the factory's (ui/factory.c), over it; the same for bk_defaults, set2_defaults, kx2_defaults */
 static void settings_defaults(void)
 {
     uint32_t k;
@@ -2076,7 +2073,9 @@ static void settings_defaults(void)
     if (getenv("LOAF_ASK"))              /* (LOAF BREAKER, 0.229: the first start's question, for its scenario) */
         set.tut = 0xFDu;
 #else
-    set.novice = 0u;                     /* (one firmware, no mode, no question) */
+    set.novice = 1u;                     /* (TEST: BEGINNER to start, on the FM-1 and the web emulator) */
+    set.tut = 0xFDu;                     /* (LOAF BREAKER, 0.229: the mode asked first, tutor.c TUT_ASK; 0.211-0.228 the
+                                          * TUTORIAL straight away) */
 #endif
     set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;   /* (TEST: REV BASS from 3/8 of the beat, a curve between) */
     set.tempo_x10 = 1700u;               /* jungle tempo */
@@ -2113,10 +2112,13 @@ static void settings_defaults(void)
         set.perc.v[1] = d.v[1];
         set.perc.volume = d.volume;
         set.pmore[0] = d.v[PV_CLAP];
-
+        for (k = 0; k < PERC_VOICES * PERC_MEMS; k++)   /* (the memories begin as the presets, again and again) */
+            perc_preset(perc_mem(k / PERC_MEMS, k % PERC_MEMS), k / PERC_MEMS,
+                        (k % PERC_MEMS + PERC_DEF[k / PERC_MEMS]) % PERC_PRESETS);   /* (0.9.97: the first the 909) */
     }
     memset(set.smem, 0, sizeof set.smem);   /* (LOAF BREAKER: the drums' extras: none, as they always sounded) */
-    drum_kits();
+    for (k = 0; k < 3u * PERC_MEMS; k++)   /* (0.9.97: each memory's PRESET named as it is, the first the 909) */
+        perc_xm(k / PERC_MEMS, k % PERC_MEMS)[PX_PRE] = (uint8_t)((k % PERC_MEMS + PERC_DEF[k / PERC_MEMS]) % PERC_PRESETS);
     set.pxv = PX_OK;
     set.brkv = BRKV_TAG | 2u;            /* (LOAF BREAKER: the break's 32 steps on SEQ's grid) */
     for (k = 0; k < 16u; k++)            /* the overlays: full, the sweeps and the dirt a little less */
@@ -2127,10 +2129,6 @@ static void settings_defaults(void)
         brk_mbc_defaults(&set.mbc[k]);
         brk_fxx_defaults(&set.fxx[k], set.fx.slot[k].type);
     }
-#if MFX_LAY
-    eq_magic_preset(&set.fx.slot[2], &set.fxx[2]);
-    mb_magic_preset(&set.fx.slot[3], &set.mbc[3]);
-#endif
     set.duck_att = 19u;                  /* (LOAF BREAKER: DUCK ~0.3 ms in, ~75 ms back; COMP 4:1, ~3 ms, ~150 ms) */
     set.duck_rel = 36u;
     set.comp_ratio = 3u;
@@ -3388,8 +3386,8 @@ static volatile uint16_t kick_rhy;       /* (18 Dec 2026, a TEST, issue #10, FLE
                                           * a bit a 16th of the bar (main.c's KR_MASK); 0 none */
 static volatile uint8_t kick_rtri;       /* (the same, its 8th-note triplets: TRI's roll) */
 static volatile uint8_t kick_rmode;      /* (the same: 0 a held key's rhythm replaces the pattern's kicks, 1 the pattern's
-                                          * kicks out while HOME › KICKS is shown (KEYS ONLY), 2 added to them; the
-                                          * CUSTOMs' 3 as 0, KIL quieting it: R KILL) */
+                                          * kicks out while HOME › KICKS is shown (KEYS ONLY), 2 added to them; 3 as
+                                          * 0, KIL quieting it: R KILL) */
 /* (18 Dec 2026, FLEXOR: "avec K2 ... activer ou non la fonction"; then "par défaut kick keys soit sur replace, ou sur
  * le paramètre sauvegardé"): HOME › KICKS's K2, 0 OFF (the keys the slices), 1 REPLACE, 2 KEYS ONLY, 3 ADD; saved in
  * kx2.kkb_rsv[0] (KKM_TAG | it; untagged, a new FM-1, an older save, RESET ALL: REPLACE) */
@@ -3406,17 +3404,14 @@ static uint32_t kk_mode_of(void)
 }
 #define kk_mode kk_mode_of()
 static const char *const KK_NAME[5] = {"OFF", "REPLACE", "KEYS ONLY", "ADD", "CHAIN"};
-static const uint8_t KK_ORD[5] = {0u, 1u, 3u, 2u, 4u};   /* (18 Dec 2026, FLEXOR: K2's order OFF, REPLACE, ADD, KEYS ONLY,
-                                          * CHAIN) */
-#if LB_CUSTOM
-/* (19 Dec 2026, FLEXOR, the CUSTOMs: "mets Replace et R KILL ... Replace de base ... ne sera pas affecté par les kills
- * ... R kill sera affecté par le kill ... à part sur le play qui est sur la 16e touche blanche ... dès que j'enlève le
- * kill kick, ça commence à jouer selon les mesures de la white keys"): K2's R KILL, code 5 (kk_mode, and an older or the
- * public firmware, read it as REPLACE): a held key's rhythm replaces the pattern's kicks as REPLACE's does, but KIL
- * quiets it, its 1/8T too; key 16 and its REPEAT never */
+static const uint8_t KK_ORD[6] = {0u, 1u, 5u, 3u, 2u, 4u};   /* (18 Dec 2026, FLEXOR: K2's order OFF, REPLACE, (R KILL,) ADD,
+                                          * KEYS ONLY, CHAIN) */
+/* (19 Dec 2026, FLEXOR: "mets Replace et R KILL ... Replace de base ... ne sera pas affecté par les kills ... R kill sera
+ * affecté par le kill ... à part sur le play qui est sur la 16e touche blanche ... dès que j'enlève le kill kick, ça commence
+ * à jouer selon les mesures de la white keys"; the CUSTOMs' until 24 Dec 2026): K2's R KILL, code 5 (kk_mode, and an older
+ * firmware, read it as REPLACE): a held key's rhythm replaces the pattern's kicks as REPLACE's does, but KIL quiets it, its
+ * 1/8T too; key 16 and its REPEAT never */
 static uint32_t kk_rkil(void) { return kx2.kkb_rsv[0] == (KKM_TAG | 5u); }
-static const uint8_t KK_ORD6[6] = {0u, 1u, 5u, 3u, 2u, 4u};   /* (OFF, REPLACE, R KILL, ADD, KEYS ONLY, CHAIN) */
-#endif
 /* (18 Dec 2026, FLEXOR: "une fonction qui permette ... de chain les patterns ... si j'appuie sur 1, 3, 5, 7 ... ces
  * patterns à la suite ... le premier qui joue, ou le carré ... clignote, et ensuite les autres ... dans l'ordre dans
  * lequel je les ai appuyés ... que 4 en même temps"): K2 CHAIN, keys 1-15 pressed join the chain (up to KK_CN 4, a key
@@ -4764,8 +4759,17 @@ static const brk_break_t *break_load(uint32_t i)
     return b;
 }
 
+/* a new FM-1's settings, over the defaults (ui/factory.c); in the simulator with LOAF_FRESH=1 alone (its scenarios start from
+ * 0.9.138's defaults), and on RESET ALL */
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+#define FACT_RUN (getenv("LOAF_FRESH") != 0)
+#else
+#define FACT_RUN 1
+#endif
+static uint8_t fact_new;                 /* (no patterns saved, nor settings: a new FM-1) */
+static void fact_set(void);
+static void fact_mix(void);
 #if MS_FACT
-static uint8_t fact_new;                 /* (no patterns saved: a new FM-1) */
 static void scene_factory(void)          /* PROTOTYPE: a new FM-1's (and RESET ALL's) ready scenes, P2-P8, two chains */
 {
     /* the kick's rhythm in bars 1 and 2 (KR_MASK's 15), the kick, the break, the BRK SEQ pattern (1 + its code; 0 none) */
@@ -4852,6 +4856,7 @@ void app_init(void)
     set.pitch = 0;                       /* (0.9.73, FLEXOR: "a chaque démarrage, remettre le pitch de tous les breaks a
                                           * zero": the breaks' PITCH (SOUNDS › BREAK K1, OCT- / OCT+) 0 at every start,
                                           * the one saved setting a start puts back, his rule's exception) */
+    fact_new = 0u;
     trk_defaults();
     pats.mem.fx_ok = pats.mem.kfx_ok = pats.kfm_ok = 0u;   /* (an older save: no effect remembered) */
     {
@@ -4863,10 +4868,10 @@ void app_init(void)
     }
     if (pats.magic != PAT_MAGIC && pats.magic != PAT2_MAGIC && pats.magic != PAT1_MAGIC) {
         pat_defaults();
-#if MS_FACT
-        fact_new = 1u;
-#endif
+        fact_new = fresh && FACT_RUN;
     }
+    if (fact_new)
+        fact_set();
     {                                    /* (0.9.95: the KICK LAB, set2 after it) */
         int n = lbs_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
         set2_defaults();
@@ -4973,7 +4978,7 @@ void app_init(void)
             set2.news = NEWS_V;          /* (24 Dec 2026: nothing moved for a new owner: no WHAT'S NEW) */
         }
 #if MS_FACT
-        if (fresh && fact_new)
+        if (fact_new)
             scene_factory();
 #endif
         dx_old = 0u;
@@ -5820,9 +5825,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (krm && kmo != 2u) {  /* (18 Dec 2026, issue #10: the held key's rhythm, the last kick's note) */
                     if (krm >> s & 1u && !krp && nk < 8u) {
                         kpm[nk] = x2_pm;
-#if LB_CUSTOM
                         if (kmo != 3u)   /* (R KILL: KIL quiets it) */
-#endif
                         kkm |= 1u << nk;
                         ka[nk++] = off[k];
                     }
@@ -5946,11 +5949,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
                 if (kr_next >= (int32_t)m)
                     kr_next -= (int32_t)m;
-                if (kil_k && krp >= 4u && (kroll || kxm & 4u || !kick_rtri
-#if LB_CUSTOM
-                                           || kmo == 3u   /* (R KILL: its 1/8T too) */
-#endif
-                                          ))
+                if (kil_k && krp >= 4u && (kroll || kxm & 4u || !kick_rtri || kmo == 3u))   /* (R KILL: its 1/8T too) */
                     nk = 0u;             /* (18 Dec 2026: KICK KEYS' 1/8T, a white key's, plays on) */             /* (0.9.57, FLEXOR: KIL quiets the triplets too, the ARP's KICK TRI as well;
                                           * a roll pad's KICK ROLL still plays) */
             }
@@ -6658,6 +6657,7 @@ void app_panic(void)
 #include "ui/perc.c"
 #include "ui/mixer.c"
 #include "ui/track.c"                 /* (LOAF BREAKER: ENV's TRACKS, PLAY, DROP) */
+#include "ui/factory.c"               /* (24 Dec 2026: what a new FM-1 has in it) */
 #include "ui/tutor.c"                 /* (LOAF BREAKER: the TUTORIAL) */
 #include "ui/screen.c"
 #include "ui/cdj.c"                   /* (LOAF BREAKER: HOME held: the break scrolling, as on a CDJ) */
