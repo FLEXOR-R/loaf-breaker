@@ -1708,14 +1708,12 @@ static void big_card(int32_t x, int32_t h, const char *name, const char *val, fl
                                           * drums' larger cards: outlined, the name in a band, the value large and
                                           * centred, the bar at the foot) */
 {
-    const felucca_font_t *vf;
+    if (!name[0])                        /* (24 Dec 2026: a knob with nothing to do has no card, not an empty frame) */
+        return;
     cv_rect(x, 0, 56, h, C_LINE);        /* (the band 15 rows, the name's 9 rows of ink 3 from its top: centred; the
                                           * value's ink centred between the band and the bar: FONT_B's 11 rows 2 under
                                           * its y, FONT_XS's 9 rows 3 under) */
     cv_rect(x + 1, 15, 54, h - 16, C_BLACK);
-    if (!name[0])
-        return;
-    (void)vf;
     text_in(x + 1, 0, 54, 15, name, fc_dim ? C_GRAY : C_WHITE, 1, 0);   /* (15 Dec 2026: centred on their own letters, text_in) */
     text_in(x + 1, 15, 54, h - 7 - 15, val, fc_dim ? C_DIM : C_WHITE, 2, 0);
     cv_rect(x + 5, h - 7, 46, 3, C_BLOCK);

@@ -881,7 +881,7 @@ static void input(void)
                 head_off();
                 rk_mod = (uint8_t)!sel_now;
                 help_was = ui.help;
-                ui.help = 0u;
+                ui.help = sel_card = 0u;   /* (SEL tapped just before: its card doesn't open over REC's, nor the other way round below) */
                 if (rk_mod && rm_lock) {
                     rm_lock = 0u;
                     rm_free = 1u;        /* (that press frees it, no click) */
@@ -1737,7 +1737,7 @@ static void input(void)
         ui.tap_t = now;
         ui.tap_combo = (uint8_t)((btn & ~(1u << B_SEL)) != 0u);   /* (another button already held: a combination) */
         help_was = ui.help;
-        ui.help = 0u;
+        ui.help = rm_card = 0u;
     }
     if (ui.tap_pend && (btn & 1u << B_SEL) && (bdn & ~(1u << B_SEL)))
         ui.tap_combo = 1u;               /* another button with SEL held */
@@ -1747,7 +1747,7 @@ static void input(void)
                                           * still locks) */
     if (ui.tap_pend && !(btn & 1u << B_SEL)) {   /* SEL up alone: counted */
         ui.tap_pend = 0u;
-        if (!ui.tap_combo) {
+        if (!ui.tap_combo && now - ui.tap_t < 400u) {   /* (24 Dec 2026: as REC; held longer, to look at its layer, no card at the end) */
             ui.sel_clicks = (uint8_t)(now - ui.sel_click_t < 400u && ui.sel_clicks ? 2u : 1u);
             ui.sel_click_t = now;
             sel_card = 1u;
@@ -2433,12 +2433,13 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1;
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
     cap_card(i, name, v, norm, bip, fc_ctx);
+    if (!name[0])                        /* (24 Dec 2026: a knob with nothing to do has no card, not an empty frame) */
+        return;
     cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
                                           * value's ink (FONT_XS 9 rows 3 under its y) centred above the fader) */
     cv_rect(x + t, 27, 56 - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
-    if (name[0])                         /* (15 Dec 2026: each centred on its own letters in its room, text_in: the
-                                          * name in the band, the value above the fader or, none, in the whole body) */
-        text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);
+    text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);   /* (15 Dec 2026:
+                                          * each centred on its own letters: the name in the band, the value above the fader or, none, in the whole body) */
     if (v[0])
         text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
     if (norm >= 0.0f) {
@@ -3021,8 +3022,8 @@ void app_frame(void)
     {                                    /* the strip: a held key's loop, a held pad's animation, or the blocks */
         int16_t want = -1;
         int kt = key_tuned();
-        if (ui.help)                     /* SEL held: its combinations */
-            want = -2;
+        if (ui.help)                     /* a card up: SEL's -2, REC's -3 */
+            want = (int16_t)(-1 - (int)ui.help);
         else if (kt >= 0 && (ui.key_turned || now - ui.key_since >= KEY_SHOW_MS))
             want = (int16_t)(100 + kt);
         else if (ui.pad_focus >= 0 && !foot_pad_hidden())   /* (2 Dec 2026: ROLL VIEW WAVE, a roll's no picture) */
