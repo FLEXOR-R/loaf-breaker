@@ -1204,7 +1204,8 @@ static int32_t chain_after(const uint8_t (*t)[8], uint32_t c, uint32_t r)   /* c
 static void chain_name(char *t, int brk, uint32_t c) { t[0] = brk ? 'B' : 'C'; t[1] = (char)('1' + (c & 7u)); t[2] = 0; }
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
 static plx_t plx_scr;
-static uint8_t pl_scr_at = 0xFFu;
+static uint8_t pl_scr_at = 0xFFu;        /* (the preset it is; bit 7 changed by hand since, bit 6 and told so: main.c) */
+_Static_assert(PL_WHEEL < 64u, "pl_scr_at's preset, under its two bits");
 static void pl_bit(uint8_t *b, uint32_t s) { b[s >> 3 & 7u] |= (uint8_t)(1u << (s & 7u)); }
 static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
 {
@@ -1259,7 +1260,7 @@ static pl_pat_t *pl_now(void)
     uint32_t c = set2.pl_cur % PL_WHEEL;
     if (c < PL_PATS)
         return &set2.pl[c];
-    if (pl_scr_at != c) {
+    if ((pl_scr_at & 63u) != c) {
         pl_pre_load(&pl_scr, &plx_scr, c - PL_PATS);
         pl_scr_at = (uint8_t)c;
     }

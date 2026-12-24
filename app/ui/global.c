@@ -1219,6 +1219,9 @@ static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's 
 static void pl_changed(void)             /* (an edit: heard at once, POLY on again as a CHAOS knob turns CHAOS on) */
 {
     set2.pl_off &= (uint8_t)~1u;
+    if (pl_is_pre)                       /* (24 Dec 2026: heard until another preset is loaded, never saved: main.c says
+                                          * it once; CLEAR's 0xFF: loaded again below) */
+        pl_scr_at |= 128u;
     poly_push();
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1426,7 +1429,10 @@ static void poly_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
+    s = pl_scr_at;
     pl_changed();
+    if (r >= PL_MIX && i == 2)           /* (PICK: saved, with the presets' or the pattern's) */
+        pl_scr_at = (uint8_t)s;
 }
 static void pl_row_say(void)
 {
