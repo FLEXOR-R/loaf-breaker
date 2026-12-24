@@ -54,6 +54,11 @@ static void drop_word(int come)
     drop_tpick = drop_bpick = drop_b0 = 0u;
     drop_k0 = (uint8_t)(set.kslot % KICK_MEMS + 1u);
 }
+static int brk_held(void)                /* (24 Dec 2026: the break asked waits for the drop: all through the build; before it, where a hand picked one.
+                                          * While a chain's drop waits for its bar, up to a round, its patterns bring theirs as ever) */
+{
+    return build_p >= 0.0f || (build_wait && (!ch_dm || drop_bpick));
+}
 #if MS_SCENE
 static int32_t sc_asked = -1;            /* PROTOTYPE: the pattern to come whose break is asked for */
 static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits for the drop, as a hand's, and is no hand's) */
@@ -93,18 +98,20 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
                 msg_keep = 0u;
             }
         }
-        if (seen >= 0 && !(drop_left & 2u))   /* (asked too late, or stopped: now) */
-            scene_brk(kfxm.scb[p]);
+        if (seen >= 0 && !(drop_left & 2u) && !(playing_now() && build_on() && (drop_bpick || (build_p >= 0.0f && trk_drop_brk()))))
+            scene_brk(kfxm.scb[p]);      /* (asked too late, or stopped: now; for the drop a hand's pick stays, then the drop's own) */
         seen = (int32_t)p;
         sc_asked = -1;
     }
     drop_left = 0u;                      /* (this time alone) */
-    if (nx >= 0 && nx != sc_asked && playing_now() && !build_on()) {
+    if (nx >= 0 && nx != sc_asked && playing_now() && !brk_held()) {
         brk_status_t bs;
-        uint32_t f = pat_full16();
+        uint32_t f = pat_full16(), at;
         brk_status(&bs);
+        at = (uint32_t)bs.pat_pos % f;   /* (its last 16th is where a pattern comes in, the one before's still: not yet, or a pattern of four
+                                          * bars had the next one's break from its third, a build the one it was not to bring) */
         k = kfxm.scb[(uint32_t)nx % NPAT_ALL];
-        if (k && k - 1u != set.brk && brk_next < 0 && f - (uint32_t)bs.pat_pos % f <= loop_len16()) {
+        if (k && k - 1u != set.brk && brk_next < 0 && at + 1u < f && f - at <= loop_len16()) {
             sc_asked = nx;
             scene_brk(k);
         }
@@ -342,6 +349,14 @@ static int env_probe(const char *name, int *v)
     const int a[7] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp & 15,
                       pats.p[pat_cur() % NPAT].kick2};
     uint32_t i;
+    if (!strcmp(name, "bheard")) {       /* (the break playing, 1 + its number, by its name: brk is the one asked for; 0 none) */
+        const brk_break_t *b = brk_get_break();
+        const uint8_t *bk;
+        for (i = 0u, *v = 0; b && i < n_breaks && !*v; i++)
+            if (slot_of(i, &bk) && !strncmp(slot_of(i, &bk)->name, b->name, 12u))
+                *v = (int)i + 1;
+        return 1;
+    }
     if (!strncmp(name, "p_brk", 5u))     /* (p_brk5: P5's own break, 1 + its number) */
         return *v = kfxm.scb[((uint32_t)atoi(name + 5) - 1u) % NPAT_ALL], 1;
     if (!strncmp(name, "d_brk", 5u))     /* (d_brk2: DROP 2's) */

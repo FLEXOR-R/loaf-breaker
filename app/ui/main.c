@@ -401,6 +401,9 @@ static void break_poll(void)
             set.brk = (uint8_t)gl.brk;
             break_after(gl.d);
             split_push();
+            if (brk_next >= 0)           /* (24 Dec 2026: another asked meanwhile, a chain's next pattern's at this pattern's first step:
+                                          * the one asked again, or that pattern would ask for it twice and its next one's come late) */
+                set.brk = (uint8_t)brk_next;
         }
         return;                          /* (another asked meanwhile: after it) */
     }
@@ -432,7 +435,7 @@ static void break_poll(void)
             } else
                 return;
         }
-        if (st.playing && build_on() && !gap && !build_last_bar())
+        if (st.playing && brk_held() && !gap && !build_last_bar())
             return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
         if (st.playing && !gap && st.step >= 0) {
             float step = 15000.0f / brk_get_tempo() * ((set.bkeys.bk[BK_BHALF] & 1u) ? 2.0f : bt_mode() == 3u ? 0.5f : 1.0f);   /* (the
