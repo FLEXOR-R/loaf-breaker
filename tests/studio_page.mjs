@@ -54,6 +54,7 @@ const port = srv.address().port;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+await page.route((u) => /^https?:$/.test(u.protocol) && u.hostname !== "localhost", (r) => r.abort());   // (the site's visit counter: not from a test)
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("  console: " + m.text()); });
 page.on("pageerror", (e) => console.log("  pageerror: " + e.message));
 await page.exposeFunction("__toHost", (hex) => { toHost.push(hex); });
