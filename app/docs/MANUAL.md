@@ -1477,7 +1477,7 @@ The kick has two slots of its own, KICK › FX1 and FX2 (§9).
 
 **GLO**: **SELECT**, or GLO again, goes through **SYNC, SETUP, SCREEN, RESET** (on RESET, with a reset asked, GLO confirms it).
 
-### MIDI
+### SYNC
 
 | Knob | Does |
 | --- | --- |
@@ -1488,9 +1488,10 @@ The kick has two slots of its own, KICK › FX1 and FX2 (§9).
 | ALGORITHM | The notes' channel: ANY, or 1–16 (an outside keyboard on its own channel) |
 
 **Every white key is a tap** here: from the second tap the tempo follows (the mean of the last four taps); two seconds
-without a tap start a new count. The page draws the tempo large with a metronome. Following a clock, the CLOCK IN card
-shows **SYNC**: how far the loop is from the clock, in ms (a few at most, steady). Best started from the app or DAW's
-own Start; started from the FM-1's PLAY or plugged in while playing, it keeps to the clock from where the loop is.
+without a tap start a new count. The page writes the notes' source, the clock, the tempo, and the two jacks as they
+receive. Following a clock, the CLOCK IN card shows **SYNC**: how far the loop is from the clock, in ms (a few at
+most, steady). Best started from the app or DAW's own Start; started from the FM-1's PLAY or plugged in while playing,
+it keeps to the clock from where the loop is.
 
 **MIDI notes in**, on any channel or the one ALGORITHM picked: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
 and 44 the hat, 46 the open hat.
@@ -1498,7 +1499,7 @@ and 44 the hat, 46 the open hat.
 **A MIDI Start** (CLOCK IN on) plays, as PLAY does: the pattern, or the chain picked from its first step (§8), the one SAVE
 kept at the power-on too: slaved to a master, the whole set starts with it.
 
-![MIDI: the tempo, the TAP card, the clock](img/sys-midi.png "MIDI")
+![SYNC: the notes, the clock, the tempo](img/sys-midi.png "SYNC")
 
 ### SETUP
 
