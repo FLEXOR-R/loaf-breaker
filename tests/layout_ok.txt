@@ -39,3 +39,5 @@ TOUCH @draw_global          # the MIDI page's help line over the TAP card
 HCENTER @draw_foot          # a held key's value beside its name
 TOUCH "PEQ"                 # KEYS' map, six rows of 10 px cells over the lower row: Q's tail; five rows of the 44 at S5, then these two go
 TOUCH "MEQ"
+TOUCH "ATTACK" 12,69        # DIST, WT: the attack's curve named in the curves' box, as 0.9.138 (@draw_kick then); S2's page takes it out of there
+HCENTER "ATTACK" 12,69
