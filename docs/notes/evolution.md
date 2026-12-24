@@ -36,3 +36,14 @@
   BEGINNER, EXPERT, the first question or the TUTORIAL, a few hints that erase themselves; one row of tabs a button, SELECT the tabs, SEL + SELECT the
   tempo; four effects and SPACE; one DROP page, one CHAIN; TRACKS and PLAY out; fewer kick parts (what a save uses stays in sight); nothing renumbered,
   every save still played; about 25 KB kept free; a sixth break. Not decided: FLEXOR chooses, on at most eight questions.
+- **The specification is written** (24 Dec 2026, 11:20 UTC): one design made of the three (the scratchpad's evo/design/SPEC.md, judged from three seats, attacked
+  twice, repaired; to be put into docs/ with the first step that goes to dev). One LOAF BREAKER for everybody: no BEGINNER, EXPERT, question or TUTORIAL,
+  six hints that erase themselves; eight buttons, each ONE row of tabs that SELECT walks (37 tabs and 62 pages against EXPERT's 83 and 148); the kick's
+  seven tabs kept, its 49 pages made 25, what a kick doesn't use waits in PRESET, MORE; a pattern brings its kick, break and BRK SEQ; chains with THEN in
+  the place of TRACKS; the first PLAY of a new FM-1 is music with a kick; no saved field moves. Three things sound otherwise and are said by name: a drum
+  built in a LAB, a drum with ROOM, a written TRACK. Room at the end: about 26,000 B free (25,600 the aim, 22,500 the floor once the new SUBs are in).
+  Two sentences settle what it doesn't: what a finger plays does not move, what a save sounds like does not move; everything else may.
+- **Built by steps, each a version FLEXOR can play** (local branch `next` from evo/b0 73f8236 + the start tree; drafts perso/next and perso/next-black, the
+  second their BLACK with the new pages): TEST 1 = S1 (the ground, HOME, SEQ, ENV, header, tabs, cards), TEST 2 = S2 (the kick) with the repaired SPLIT
+  and the SUBs they keep, TEST 3 = S3 S4 S5 (drums and BREAK, mix, keys), TEST 4 = S6 (a new FM-1), then the site and "publie", or not. Eight questions at
+  most, each asked with the TEST where it can be tried, each with a default already built; the drums' LABs and ROOM with TEST 1 (no switch brings them back).
