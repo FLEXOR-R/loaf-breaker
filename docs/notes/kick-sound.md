@@ -255,8 +255,18 @@
     others. "S'il n'y a pas de sub et si ça gronde pas derrière, si c'est juste une espèce d'attaque et que c'est court, ça a pas trop d'intérêt.
     Alors qu'il y a des kicks un petit peu ronds, comme tu as fait la moteur"; "il y a de l'idée, mais ça part pas dans des sonorités trop
     exotiques non plus". **So a kick for them: a round low SUB (31 to 44 Hz) that growls behind the hit up to the next kick; never short, never an
-    attack alone, no 909 fall; stranger by its movement and its grain, not by harshness.** A second series is being made (KICK 5, 6, 8, 17 to 20),
-    and new SUB types in the engine (branch evo/sub), to be heard on a page first.
+    attack alone, no 909 fall; stranger by its movement and its grain, not by harshness.** A second series was made (below),
+    and new SUB types in the engine are being tried (branch evo/sub), to be heard on a page first.
+  - The second series (24 Dec 2026, 15:00 UTC; made by three, chosen out of 27 by a fourth, tried again by a fifth with measures that tell FLEXOR's
+    five OUI from the seven passed over: the SUB held to the next kick, how much each of its waves pushes through the growl, no quiet moment, no
+    held drone). KICK 5 MOTOR TRI (F#1, two more blows before the next kick), 6 FULL GROWL (GRAVEL, F1), 8 LOW REESE (B0 31 Hz), 17 RAW PULSE (REESE,
+    C#1, a push every 40 ms), 18 RAW GRAVEL (D#1), 19 HARD PULSE (DEEP, B1 62 Hz, dry strokes), 20 DEEP GRIND (GRAVEL, F#1). Spares: MOTOR SKIP, DARK
+    PULSE, DEEP PULSE. 8, 18, 20 and 6 are cousins. Refused by the last one: MOTOR 16T, a hollow hum between its strokes. On the same page (title
+    Nouveaux kicks; answers `avis/L01..L07`, sources `labo/serie2`); the page leaves alone a memory that FLEXOR changed since. Nobody has heard them yet.
+  - Found in the engine while making them, to repair with the next change of sound: SCREECH's filter (`sc1`, `sc2`) isn't cleared at a hit, so with
+    WRECK SUB OCT two hits in a row can be two different kicks (at 7 tempos of 14 on one of them; SCREECH 0 cures it); the kick FX TREMOLO's phase
+    doesn't start again at the hit, so a kick changes from one PLAY to the next; MOTOR's STALL loses its SUB while it hangs (kept apart, it would be
+    the strangest of the family). FLEXOR's own SEL + K3 is SUB DRIVE on KICK 6 and 8, SUB DECAY elsewhere.
   - Faults seen, not repaired: XSB switched off as a kick sounds can tick (KICK 12); two labels touch on EDIT › BODY's picture ("49 HZ", "750 MS");
     HARMONICS show numbers while its stage is off on CPU (KICK 16).
 - Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
