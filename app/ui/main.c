@@ -1266,12 +1266,12 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     if (k == EN_SELECT && ui.page == PG_FX && !IS_KFX()) {   /* LOAF BREAKER (0.9.2, FLEXOR): EFFECTS, SELECT the
                                       * slots (the tabs at the top), ALGORITHM their parts (MAIN, MORE, MOD) */
-        if (sp_tab || (d > 0 ? fx_foc() + 1u >= fx_nslots() : !fx_foc())) {   /* (PROTOTYPE: SPACE after the last
+        if (ui.sp_tab || (d > 0 ? fx_foc() + 1u >= fx_nslots() : !fx_foc())) {   /* (PROTOTYPE: SPACE after the last
                                       * slot, before the first: round) */
-            if (sp_tab)
+            if (ui.sp_tab)
                 ui.fx_focus = (uint8_t)(d > 0 ? 0u : fx_nslots() - 1u);
-            sp_tab = !sp_tab;
-            if (sp_tab)
+            ui.sp_tab = !ui.sp_tab;
+            if (ui.sp_tab)
                 app_say("EFFECTS", "SPACE");
             else
                 page_say();
@@ -1388,8 +1388,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             bk_turn(1, d);           /* (0.9.26, FLEXOR: ARP › BLACK KEYS, ALGORITHM the key, as K2) */
         else if (ui.page == PG_TRACK && ui.tpage == 2u) {   /* PROTOTYPE: DROP's parts */
             static const char *const PN[3] = {"BUILD", "AFTER", "SOUND"};
-            dp_part = (uint8_t)((dp_part + (d > 0 ? 1u : 2u)) % 3u);
-            app_say("DROP", PN[dp_part]);
+            ui.dp_part = (uint8_t)((ui.dp_part + (d > 0 ? 1u : 2u)) % 3u);
+            app_say("DROP", PN[ui.dp_part]);
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (!MS_NOCHAIN && ui.page == PG_TRACK && ui.tpage >= 8u)
             chain_algo(d);           /* (8 Dec 2026: CHAIN, BRK CHAIN, the places in turn) */
@@ -2785,26 +2785,21 @@ static void input(void)
 /* (fewer, a prototype) PRESS TO GO, HOLD TO BORROW: a page button held while a knob is turned (not SELECT: the tabs) or a
  * key is played shows its page only for that: let go, the page of before is back as it was */
 #define BW_BTNS (!LB_BORROW ? 1u << B_LFO : 1u << B_HOME | 1u << B_SEQ | 1u << B_EDIT | 1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_ARP | 1u << B_GLO)
-static uint8_t *const BWF[] = {&ui.page, &ui.kpage, &ui.opage, &ui.gpage, &ui.tpage, &ui.fx_page, &ui.chpg, &ui.mpage, &ui.einst,
-                               &ui.fx_focus, &ui.sppg, &ui.pbig, &ui.hkick, &ui.seqv, &ui.ppage, &ui.pvoice, &ui.ksect, &ui.hdisp,
-                               &ui.seq_lane};
-#define BW_N (sizeof BWF / sizeof BWF[0])
-static uint8_t bw_was[BW_N];             /* (the page of before; 1 + the button held; a knob or a key since) */
+static pos_t bw_was;                     /* (the page of before; 1 + the button held; a knob or a key since: bw_b, bw_used) */
 static void bw_before(void)
 {
-    uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS, i;
+    uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
     if (!dn || bw_b || btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)
         return;
     while (!(dn >> bw_b & 1u))
         bw_b++;
     bw_b++;
     bw_used = 0u;
-    for (i = 0; i < BW_N; i++)
-        bw_was[i] = *BWF[i];
+    pos_get(&bw_was);
 }
 static void bw_after(void)
 {
-    uint32_t i, moved = 0u;
+    int moved;
     if (!bw_b)
         return;
     if (LB_BORROW)
@@ -2812,11 +2807,9 @@ static void bw_after(void)
     if (plat_buttons() >> (bw_b - 1u) & 1u)
         return;
     bw_b = 0u;
-    for (i = 0; bw_used && i < BW_N; i++) {
-        moved |= *BWF[i] != bw_was[i];
-        *BWF[i] = bw_was[i];
-    }
+    moved = bw_used && memcmp(bw_was.b, ui.pos, POS_N);
     if (moved) {
+        pos_put(&bw_was);
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
         page_say();
     }
@@ -3435,12 +3428,12 @@ static void draw_tabs(void)
             sn[i] = !ft ? "-" : ft == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[ft];
         }
         sn[BRK_FX_SLOTS] = "SPACE";
-        tabs_row(x, sn, 0, BRK_FX_SLOTS + 1u, sp_tab ? (int32_t)BRK_FX_SLOTS : (int32_t)fx_foc());
+        tabs_row(x, sn, 0, BRK_FX_SLOTS + 1u, ui.sp_tab ? (int32_t)BRK_FX_SLOTS : (int32_t)fx_foc());
         x = 240;                         /* (the row is full: no part after it, the header has it) */
 #else
         for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
-            x = tab(x, SLOT_NUM[i], !sp_tab && i == fx_foc());
-        x = tab(x, "SPACE", sp_tab);
+            x = tab(x, SLOT_NUM[i], !ui.sp_tab && i == fx_foc());
+        x = tab(x, "SPACE", ui.sp_tab);
 #endif
         if (!MFX_LAY) {                                /* (0.9.50, FLEXOR: the FX fader, MIX › SENDS K1 / LFO + K4, beside the slots) */
             char m[16] = "FX MIX ";
@@ -3655,7 +3648,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     if (ui.page == PG_FX && !mb_detail(fx_foc()) && !x_detail(fx_foc())) {
         const brk_fxslot_t *sl = fx_sl(fx_foc());
 #if MFX_LAY
-        if (sp_tab && !IS_KFX())
+        if (ui.sp_tab && !IS_KFX())
             return i == 1 ? -1.0f : sp_v[i & 3];
         if (sl->type == FXT_DRIVE && (i == 1 || i == 2))
             return i == 1 ? -1.0f : sl->p[1];
@@ -3722,7 +3715,7 @@ static const char *knob_name(int i)
     const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
                        ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
-                       ui.tpage ? ui.tpage == 2u ? DP_NAME[dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
+                       ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
                        ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
                        ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
@@ -3919,7 +3912,7 @@ static void draw_foot(const brk_status_t *st)
         knob_value((int)i, t);
         {
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
-            foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && sp_tab && !IS_KFX()) ? C_HI : C_DIM)
+            foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
                                : C_GRAY, t, nv, foot_bip);
         }
     }

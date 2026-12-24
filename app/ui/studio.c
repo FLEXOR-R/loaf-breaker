@@ -77,7 +77,6 @@ void app_redraw(void)                    /* (LOAF BREAKER 0.9.43: the mirror los
  * name 8} (FX1/FX2's knob 4: PRESETS, the effect; 5: on (delta > 0) / off); 9 ED_ACT {1 KICK n, 2 hit (sound),
  * 3 SAVE, 4 PLAY / STOP} -> ED_INFO's head; 10 ED_WAVE {ms u16} ->
  * 240 columns of the kick's hit, -60..60 */
-typedef struct { uint8_t page, kpage, klayer, kks, keq, novice, pvoice, ppage, ksect, kpos, fxf, fxp, fxm; } ed_ctx_t;
 static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE MOD or an MB COMP's) */
 static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no message; 0: a part not here, FX1 / FX2) */
 {
@@ -157,13 +156,9 @@ static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no messa
     }
     return 1;
 }
-static int ed_enter(ed_ctx_t *c, uint32_t snd, uint32_t part)
+static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown moves there unseen; ed_leave puts it back */
 {
-    c->page = ui.page; c->kpage = ui.kpage; c->klayer = ui.klayer; c->kks = ui.kks; c->keq = ui.keq_part;
-    c->novice = NOVICE; c->pvoice = ui.pvoice; c->ppage = ui.ppage; c->ksect = ui.ksect;
-    c->kpos = ui.kpos[ui.ksect % KSECTS];
-    c->fxf = ui.fx_focus; c->fxp = ui.fx_page; c->fxm = ui.fx_main;
-    set.novice = 0u;
+    pos_get(c);
     if (snd) {
 #if LB_CUT_DRUMS                         /* (the CUSTOM: no drums, the Studio's asks for them refused) */
         return 0;
@@ -176,12 +171,9 @@ static int ed_enter(ed_ctx_t *c, uint32_t snd, uint32_t part)
     ui.page = PG_KICK;
     return ed_kpart(part);
 }
-static void ed_leave(const ed_ctx_t *c)
+static void ed_leave(const pos_t *c)
 {
-    ui.page = c->page; ui.kpage = c->kpage; ui.klayer = c->klayer; ui.kks = c->kks; ui.keq_part = c->keq;
-    set.novice = c->novice; ui.pvoice = c->pvoice; ui.ppage = c->ppage; ui.ksect = c->ksect;
-    ui.kpos[ui.ksect % KSECTS] = c->kpos;
-    ui.fx_focus = c->fxf; ui.fx_page = c->fxp; ui.fx_main = c->fxm;
+    pos_put(c);
     if (ed_turned)
         ui.redraw |= RG_ALL;
 }
@@ -280,7 +272,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
             o[k++] = KSECT_N[s];
             for (j = 0; j < KSECT_N[s]; j++) {
                 uint32_t p = KSECT[s][j];
-                ed_ctx_t x;
+                pos_t x;
                 int ok = ed_enter(&x, 0u, p);
                 t[0] = 0;
                 kick_part_name(p, t);
@@ -301,7 +293,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         return 1;
     }
     if (cmd == 8u && len >= 4u) {        /* ED_KNOB */
-        ed_ctx_t x;
+        pos_t x;
         uint32_t snd = u[0] % 4u;
         int ok;
         ed_fxpage = len >= 5u ? u[4] : 0u;
@@ -542,15 +534,13 @@ static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
     }
     return k;
 }
-typedef struct { uint8_t page, mpage, tpage, gpage, opage, bk, fxf, fxp, fxm, trk, novice, chpg, sppg, spgrid; } edx_ctx_t;
 static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
 {
-    edx_ctx_t c = {ui.page, ui.mpage, ui.tpage, ui.gpage, ui.opage, ui.bk_sel, ui.fx_focus, ui.fx_page, ui.fx_main,
-                   ui.trk_cur, NOVICE, ui.chpg, ui.sppg, ui.spgrid};
+    pos_t c;
     uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i;
     int32_t d = len >= 6u ? (int8_t)u[5] : 0;
     int ok = 1;
-    set.novice = 0u;
+    pos_get(&c);
     ui.page = (uint8_t)pg;
     if (pg == PG_MIX)
         ui.mpage = (uint8_t)(a % 7u);
@@ -629,9 +619,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
         for (m = 0; m < np; m++)
             k += ed_str(o + k, fx_sl(fx_foc())->type == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
     }
-    ui.page = c.page; ui.mpage = c.mpage; ui.tpage = c.tpage; ui.gpage = c.gpage; ui.opage = c.opage; ui.bk_sel = c.bk;
-    ui.fx_focus = c.fxf; ui.fx_page = c.fxp; ui.fx_main = c.fxm; ui.trk_cur = c.trk; set.novice = c.novice;
-    ui.chpg = c.chpg; ui.sppg = c.sppg; ui.spgrid = c.spgrid;
+    pos_put(&c);
     if (ed_turned)
         ui.redraw |= RG_ALL;
     *n = k;
@@ -972,12 +960,12 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
     } else if (kind == 5u && op == 1u && a < 4u)   /* SPLIT: knob a turned c */
         split_turn((int)a, c);
     else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */
-        uint8_t was = dp_part;
+        uint8_t was = ui.dp_part;
         ui.page = PG_TRACK;
         ui.tpage = 2u;
-        dp_part = (uint8_t)(a % 3u);
+        ui.dp_part = (uint8_t)(a % 3u);
         knob_turn(EN_K1 + (int)b, c);
-        dp_part = was;
+        ui.dp_part = was;
     } else if (kind == 6u && op == 2u)
         build_click();
     else if (kind == 7u) {               /* STEP: 1 the step a, 2 step a written b (0 REST, 1 LOOP, 2 + a slice; stopped),
@@ -1168,11 +1156,11 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         k += ed_str(o + k, break_name(split_b_of(set.brk)), 12u);
     } else if (kind == 6u) {             /* DROP, BUILD, BUILD BRK: each knob {12, 12}; CRASH 8, BUILD KICK 12, state (2 a
                                           * build, 1 waiting), its progress 0..200, playing */
-        uint8_t pg = ui.page, tp = ui.tpage, was = dp_part;
+        uint8_t pg = ui.page, tp = ui.tpage, was = ui.dp_part;
         for (i = 0; i < 3u; i++) {
             ui.page = PG_TRACK;
             ui.tpage = 2u;
-            dp_part = (uint8_t)i;
+            ui.dp_part = (uint8_t)i;
             for (j = 0; j < 4u; j++) {
                 t[0] = 0;
                 knob_value((int)j, t);
@@ -1182,7 +1170,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         }
         ui.page = pg;
         ui.tpage = tp;
-        dp_part = was;
+        ui.dp_part = was;
         t[0] = 0;
         if (set.drop_crash) {
             int_text(set.drop_crash, t);

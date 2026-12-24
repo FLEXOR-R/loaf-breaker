@@ -343,7 +343,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         if (kpx_at(set.kslot)->xo)
             fprintf(f, "   X FREQ kept: %u HZ\n", 40u + 5u * (kpx_at(set.kslot)->xo - 1u));
         for (p = 0; p < KPARTS; p++) {
-            ed_ctx_t c;
+            pos_t c;
             uint8_t o[32];
             int i;
             if (!ed_enter(&c, 0u, p)) {

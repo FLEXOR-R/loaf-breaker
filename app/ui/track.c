@@ -584,7 +584,6 @@ static void trk_item_text(const track_t *t, uint32_t i, char *s, char *r)   /* "
  * kfxm.bchn), or none. A chain plays when picked on its wheel (PRESETS: P1-P64 then C1-C8; BRK SEQ's PRESETS: its
  * patterns and presets then B1-B8): each place to its own end, then the next, round; a pattern picked by hand ends it.
  * K1 the chain, K2 the place, K3 what is there; ALGORITHM the places in turn (app.c ch_* / bch_*) ---- */
-static uint8_t chn_c, chn_r;             /* the place edited (both tabs) */
 #define CHN_BRK ((!MS_NOCHAIN && !MS_NOBCH && ui.tpage == 9u))
 static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
@@ -701,12 +700,12 @@ static void chain_stop_poll(int playing)
 }
 static void chain_value(int i, char *t)
 {
-    uint32_t v = (CHN_BRK ? kfxm.bchn : set2.chn)[chn_c & 7u][chn_r & 7u];
+    uint32_t v = (CHN_BRK ? kfxm.bchn : set2.chn)[ui.chn_c & 7u][ui.chn_r & 7u];
     t[0] = 0;
     if (i == 0)
-        chain_name(t, CHN_BRK, chn_c);
+        chain_name(t, CHN_BRK, ui.chn_c);
     else if (i == 1)
-        int_text((int32_t)chn_r + 1, t);
+        int_text((int32_t)ui.chn_r + 1, t);
     else if (i == 2) {
         if (!v)
             text_cat(t, "-");
@@ -717,46 +716,46 @@ static void chain_value(int i, char *t)
             int_text((int32_t)v, t + 1);
         }
     } else if (MS_THEN && i == 3 && !CHN_BRK)
-        text_cat(t, TH_NAME[ch_then(chn_c)]);
+        text_cat(t, TH_NAME[ch_then(ui.chn_c)]);
 }
 static void chain_turn(int i, int32_t d)
 {
     int dir = d > 0 ? 1 : -1;
     if (i == 0)
-        chn_c = (uint8_t)((chn_c + 8 + dir) & 7);
+        ui.chn_c = (uint8_t)((ui.chn_c + 8 + dir) & 7);
     else if (i == 1)
-        chn_r = (uint8_t)((chn_r + 8 + dir) & 7);
+        ui.chn_r = (uint8_t)((ui.chn_r + 8 + dir) & 7);
     else if (MS_THEN && i == 3 && !CHN_BRK) {
-        kfxm.cth[chn_c & 7u] = (uint8_t)clamp((int32_t)ch_then(chn_c) + dir, 0, (int32_t)TH_N - 1);
+        kfxm.cth[ui.chn_c & 7u] = (uint8_t)clamp((int32_t)ch_then(ui.chn_c) + dir, 0, (int32_t)TH_N - 1);
         set_dirty = 1u;
     } else if (i == 2 && CHN_BRK) {        /* (in BRK SEQ's wheel order, - first) */
-        uint8_t *c = &kfxm.bchn[chn_c & 7u][chn_r & 7u];
+        uint8_t *c = &kfxm.bchn[ui.chn_c & 7u][ui.chn_r & 7u];
         int32_t w = *c ? (int32_t)pl_pos(*c - 1u) + 1 : 0;
         w += dir;
         w = w < 0 ? 0 : w > (int32_t)PL_WHEEL ? (int32_t)PL_WHEEL : w;
         *c = (uint8_t)(w ? pl_ord((uint32_t)w - 1u) + 1u : 0u);
         set_dirty = 1u;
     } else if (i == 2) {
-        int32_t v = (int32_t)set2.chn[chn_c & 7u][chn_r & 7u] + d;
-        uint32_t was = chain_count(chn_c);
+        int32_t v = (int32_t)set2.chn[ui.chn_c & 7u][ui.chn_r & 7u] + d;
+        uint32_t was = chain_count(ui.chn_c);
         char t[24], n[8];
-        set2.chn[chn_c & 7u][chn_r & 7u] = (uint8_t)(v < 0 ? 0 : v > (int32_t)NPAT_ALL ? (int32_t)NPAT_ALL : v);
+        set2.chn[ui.chn_c & 7u][ui.chn_r & 7u] = (uint8_t)(v < 0 ? 0 : v > (int32_t)NPAT_ALL ? (int32_t)NPAT_ALL : v);
         set_dirty = 1u;
-        if (chain_count(chn_c) != was) { /* (15 Dec 2026: 4 or 8 patterns to play) */
-            chain_name(t, 0, chn_c);
+        if (chain_count(ui.chn_c) != was) { /* (15 Dec 2026: 4 or 8 patterns to play) */
+            chain_name(t, 0, ui.chn_c);
             text_cat(t, " ");
-            int_text((int32_t)chain_count(chn_c), n);
+            int_text((int32_t)chain_count(ui.chn_c), n);
             text_cat(t, n);
             text_cat(t, " PATTERNS");
-            app_say(t, chain_ok(chn_c) ? "READY TO PLAY" : "PLAYS WITH 4 OR 8");
+            app_say(t, chain_ok(ui.chn_c) ? "READY TO PLAY" : "PLAYS WITH 4 OR 8");
         }
     }
 }
 static void chain_algo(int32_t d)        /* (ALGORITHM: the places in turn, a chain after the other) */
 {
-    uint32_t k = (uint32_t)(chn_c * 8u + chn_r) + (d > 0 ? 1u : 63u);
-    chn_c = (uint8_t)((k >> 3) & 7u);
-    chn_r = (uint8_t)(k & 7u);
+    uint32_t k = (uint32_t)(ui.chn_c * 8u + ui.chn_r) + (d > 0 ? 1u : 63u);
+    ui.chn_c = (uint8_t)((k >> 3) & 7u);
+    ui.chn_r = (uint8_t)(k & 7u);
     app_say(CHN_BRK ? "BRK CHAIN" : "CHAIN", "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -782,7 +781,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 cv_rect(x, y, 28, ch, bg);
             else
                 cv_rect(x + 10, y + ch / 2, 8, 1, C_LINE);
-            if (c == chn_c && r == chn_r) {
+            if (c == ui.chn_c && r == ui.chn_r) {
                 cv_frame(x - 1, y - 1, 30, ch + 2, C_WHITE);
             }
             if (v) {
@@ -809,7 +808,6 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
     }
 }
 /* PROTOTYPE (map:seq-song): the one DROP page */
-static uint8_t dp_part;                  /* 0 BUILD, 1 AFTER, 2 SOUND (ALGORITHM) */
 static const uint8_t DP_PG[3][4] = {{3u, 4u, 10u, 4u}, {3u, 3u, 3u, 11u}, {4u, 4u, 6u, 12u}};
 static const uint8_t DP_KN[3][4] = {{0u, 0u, 0u, 3u}, {1u, 2u, 3u, 0u}, {1u, 2u, 2u, 0u}};
 static const char *const DP_NAME[3][4] = {{"BARS", "ROLL", "BREAK", "GAP"}, {"PATTERN", "KICK", "BREAK", "CRASH"},
@@ -819,7 +817,7 @@ static uint32_t dp_broll(void) { uint32_t v = bk_broll(); return v & 1u ? 1u + (
 static void track_value(int i, char *t);
 static void dp_value(int i, char *t)
 {
-    uint32_t pg = DP_PG[dp_part % 3u][i & 3], kn = DP_KN[dp_part % 3u][i & 3];
+    uint32_t pg = DP_PG[ui.dp_part % 3u][i & 3], kn = DP_KN[ui.dp_part % 3u][i & 3];
     t[0] = 0;
     if (pg == 10u)
         text_cat(t, DP_ROLL[dp_broll()]);
@@ -968,7 +966,7 @@ static void track_say(int i)             /* the knob turned, on the strip */
         return;
     track_value(i, t);
     int drp = !MS_NOTRK && !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
-    app_say((!MS_NODROPPG && ui.tpage == 2u) ? DP_NAME[dp_part % 3u][i & 3] : drp && i == 2 ? "STUTTER" : drp && i == 3 ? "GAP KEEPS" : N[ui.tpage % NTPART][i & 3], t);
+    app_say((!MS_NODROPPG && ui.tpage == 2u) ? DP_NAME[ui.dp_part % 3u][i & 3] : drp && i == 2 ? "STUTTER" : drp && i == 3 ? "GAP KEEPS" : N[ui.tpage % NTPART][i & 3], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's SONG keeps each part's essentials: TRACKS the item's pattern (K2)
@@ -1023,7 +1021,7 @@ static void track_turn(int i, int32_t d)
         return;
     }
     if ((!MS_NODROPPG && ui.tpage == 2u)) {                /* PROTOTYPE: the one DROP page's part */
-        uint32_t pg = DP_PG[dp_part % 3u][i & 3];
+        uint32_t pg = DP_PG[ui.dp_part % 3u][i & 3];
         if (pg == 10u) {
             uint32_t v = (uint32_t)clamp((int32_t)dp_broll() + dir, 0, 3);
             set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u | (v ? 1u | (v - 1u) << 2 : 0u));
@@ -1033,7 +1031,7 @@ static void track_turn(int i, int32_t d)
             set.drop_kick = (uint8_t)clamp((int32_t)set.drop_kick + dir, 0, (int32_t)KICK_MEMS);
         else {
             ui.tpage = (uint8_t)pg;
-            track_turn((int)DP_KN[dp_part % 3u][i & 3], d);
+            track_turn((int)DP_KN[ui.dp_part % 3u][i & 3], d);
             ui.tpage = 2u;
         }
         changed();
@@ -1374,7 +1372,7 @@ static void drop_picture(void)
     }
     for (i = 0; i < 4u; i++) {
         y = 24 + (int32_t)i * 22;
-        cv_text(6, y + 3, &FONT_XS, ROW[i], dp_part == (i < 2u ? 0u : 2u) ? C_WHITE : C_DIM);
+        cv_text(6, y + 3, &FONT_XS, ROW[i], ui.dp_part == (i < 2u ? 0u : 2u) ? C_WHITE : C_DIM);
         if (!bars)
             continue;
         for (k = 0; k < bars; k++)
@@ -1405,18 +1403,18 @@ static void drop_picture(void)
         cv_text(x0, 60, &FONT_T, "NO BUILD: DROP AT THE LOOP'S END", C_GRAY);
     cv_rect(x1 + 1, 22, 2, 90, C_HI);    /* the drop */
     for (i = 0; i < 4u; i++) {           /* (what comes after) */
-        uint8_t was = dp_part;
+        uint8_t was = ui.dp_part;
         y = 24 + (int32_t)i * 22;
-        dp_part = 1u;
+        ui.dp_part = 1u;
         dp_value((int)i, s);
-        dp_part = was;
-        cv_text(x1 + 8, y - 1, &FONT_T, DP_NAME[1][i], dp_part == 1u ? C_WHITE : C_DIM);
-        cv_text(x1 + 8, y + 9, &FONT_XS, s, dp_part == 1u ? C_HI : C_GRAY);
+        ui.dp_part = was;
+        cv_text(x1 + 8, y - 1, &FONT_T, DP_NAME[1][i], ui.dp_part == 1u ? C_WHITE : C_DIM);
+        cv_text(x1 + 8, y + 9, &FONT_XS, s, ui.dp_part == 1u ? C_HI : C_GRAY);
     }
     for (i = 0; i < 3u; i++) {           /* (ALGORITHM) */
         x = 4 + (int32_t)i * 78;
-        cv_rect(x, 118, 76, 17, i == dp_part ? C_HI : C_BLOCK);
-        cv_text(x + (76 - text_w(&FONT_T, PART[i])) / 2, 120, &FONT_T, PART[i], i == dp_part ? C_BLACK : C_GRAY);
+        cv_rect(x, 118, 76, 17, i == ui.dp_part ? C_HI : C_BLOCK);
+        cv_text(x + (76 - text_w(&FONT_T, PART[i])) / 2, 120, &FONT_T, PART[i], i == ui.dp_part ? C_BLACK : C_GRAY);
     }
 }
 static void track_picture(int32_t top)

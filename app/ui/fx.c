@@ -474,7 +474,6 @@ static void fx_part_turn(int32_t d)      /* (LOAF BREAKER, 0.9.2, FLEXOR: ALGORI
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 
-static uint8_t sp_tab;                   /* PROTOTYPE: SPACE, EFFECTS' fifth tab */
 static float sp_v[4] = {0.0f, 0.5f, 0.0f, 0.6f};   /* ECHO, TIME, REVERB, SIZE (a real one: saved) */
 static const char *const SP_NAME[4] = {"ECHO", "TIME", "REVERB", "SIZE"};
 #if MFX_TAKES
@@ -575,7 +574,7 @@ static void draw_space(void)             /* the echoes falling away, the reverb'
 #endif
 static const char *fx_param_name(uint32_t slot, int i)
 {
-    if (sp_tab && slot < BRK_FX_SLOTS)
+    if (ui.sp_tab && slot < BRK_FX_SLOTS)
         return SP_NAME[i & 3];
     if (mb_detail(slot))
         return mb_knob_name(i);
@@ -596,7 +595,7 @@ static void fx_value(uint32_t slot, int i, char *t)
     const brk_fxslot_t *sl = fx_sl(slot);
     float v = i == 3 ? sl->mix : sl->p[i & 3];
     t[0] = 0;
-    if (sp_tab && slot < BRK_FX_SLOTS) {
+    if (ui.sp_tab && slot < BRK_FX_SLOTS) {
         sp_value(i, t);
         return;
     }
@@ -739,7 +738,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     brk_fxslot_t *sl = fx_sl(slot);
     char t[16];
     float step = 0.02f;
-    if (i >= 0 && i <= 3 && sp_tab && slot < BRK_FX_SLOTS) {
+    if (i >= 0 && i <= 3 && ui.sp_tab && slot < BRK_FX_SLOTS) {
         sp_turn(i, d);
         return;
     }
@@ -875,7 +874,7 @@ static void eq_magic_preset(brk_fxslot_t *sl, brk_fxx_t *x)
 static void fx_type_turn(int32_t d)
 {
 #if MFX_TAKES
-    if (sp_tab && fx_foc() < BRK_FX_SLOTS) {
+    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS) {
         sp_takes_turn(d);
         return;
     }
@@ -1443,12 +1442,12 @@ static void draw_xone(uint32_t now)      /* one page an effect: its picture the 
 static void draw_chain(void)
 {
 #if MFX_LAY
-    if (sp_tab && fx_foc() < BRK_FX_SLOTS)
+    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS)
         draw_space();
     else
         draw_xone(plat_ms());
 #else
-    if (sp_tab && fx_foc() < BRK_FX_SLOTS)
+    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS)
         draw_space();
     else if (fx_sl(fx_foc())->type == FXT_MBCOMP)
         draw_mbcomp(plat_ms());
