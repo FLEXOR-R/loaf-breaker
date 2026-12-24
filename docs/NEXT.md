@@ -64,6 +64,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   stays, five detents left.
 - **KICKS: KICK KEYS OFF is a pause.** A rhythm you latched waits while the keys are slices, and plays again when KICK
   KEYS comes back on. SEL held, the white keys go on playing the rhythms: SEL's knobs and black keys under the other hand.
+- **FX with a white key held** is EFFECTS, as without it: the page that gave one slice an effect of its own is gone. Those you
+  saved play on, with their tag on PERFORM's slices.
 - **SEQ, a whole pattern on one page.** ALGORITHM walks its rows: the pattern's own (P), the break's, the kick's bars, the
   snare's, the hat's, the clap's; the map on top shows the four bars. The same four knobs on every drum: HITS, ROTATE, BEAT
   (4X4 on the kick, 5+13 on the snare and the clap, OFFBEAT on the hat), LENGTH. BAR, LANE, FULL, GROOVE and STEP are gone
