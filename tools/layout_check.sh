@@ -2,8 +2,8 @@
 # The framing check (15 Dec 2026, FLEXOR: "que ce soit quelque chose que tu vérifies systématiquement pour que tout soit
 # bien cadré"): every scenario of loaf.yml run with LOAF_LAYOUT (app/ui/common.c lc_check), each text looked at in the
 # strip it went out in. Prints what's left once tests/layout_ok.txt's accepted lines are taken out (its lines: KIND
-# "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does on purpose, a label over a picture). Exit 1
-# if anything's left. ./build.sh --host first.
+# "TEXT", KIND "TEXT" x,y, or KIND @function: what a drawing function does on purpose, a label over a picture). SAID: a
+# message longer than the header keeps (24 Dec 2026). Exit 1 if anything's left. ./build.sh --host first.
 # Usage: tools/layout_check.sh [OUTDIR]   (OUTDIR: each scenario's own list; default app/build/layout)
 set -u
 cd "$(dirname "$0")/.."

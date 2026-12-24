@@ -59,7 +59,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
 #endif
                                           "SKIN RED, SCREEN FX OFF AND 50%, WAVE ZOOM 1 BAR, DRUM ZOOM AUTO, LIGHTS",
                                           "ALL LOAF BREAKER SAVES ERASED, FOR ANOTHER FIRMWARE: INSTALL IT NEXT",
-                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE: 15 TURNS"};
+                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE"};
 /* LOAF BREAKER (0.263, FLEXOR): WIPE MEMORY, before installing another firmware: every sector LOAF BREAKER saves in
  * (its objects: 0xB6000..0xDBFFF, 0xDE000..0xDFFFF; the panel's calibration, 0xDC000, every fm1-base firmware's, kept)
  * erased, one a frame (wipe_step, main.c), the settings left unreadable (a first start's, if it comes back); then no
@@ -96,7 +96,7 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
     }
     wipe_at = 0u;
     wiped = 1u;
-    app_say("MEMORY WIPED", "INSTALL THE OTHER FIRMWARE");
+    app_say("MEMORY WIPED", "NOW THE OTHER FIRMWARE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 #define RST_TURNS 5u                     /* LOAF BREAKER: the clicks that reset (K2, K3 or K4), each within 2 s of the last */

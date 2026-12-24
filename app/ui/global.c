@@ -2125,7 +2125,7 @@ static void chaos_print(void)            /* (CHAOS+'s PRINT: this loop's chaos i
     kx2.ch_sw = (uint8_t)(CH_SW | 1u);   /* (CHAOS off: the pattern plays it as written; CHS or a knob: on again) */
     chaos_push();
     set_dirty = 1u;
-    app_say("CHAOS", "PRINTED: SEL + SAVE UNDOES");
+    app_say("CHAOS", "PRINTED, SEL+SAVE: UNDO");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the styles; CHAOS+ PRINT */
@@ -2197,7 +2197,7 @@ static void draw_chaos(void)
         cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] == BC_EV_OFF ? "OFF: THE SHR KEY, ITS KNOBS ALONE" :
                 set2.bc[2] ? "THE MOVE COMES BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, K3 ITS LENGTH, K4 WHERE", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
-        cv_text(6, 36, &FONT_XS, "THE SCHEMES: SEQ > BRK SEQ, PRESETS", C_DIM);
+        cv_text(6, 36, &FONT_XS, "THE SCHEMES: BRK SEQ'S PRESETS", C_DIM);
     } else if (ui.chpg) {
         t[0] = 0;
         if (ch_prn) {

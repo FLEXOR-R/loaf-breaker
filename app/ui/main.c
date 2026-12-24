@@ -330,8 +330,8 @@ static void knob_turn(int k, int32_t d)
                 say_int("RESO", set2.freso, "%");
             } else {
                 ksw_put((uint32_t)clamp((int32_t)ksw_mode() + (d > 0 ? 1 : -1), 0, KSW_N - 1));
-                app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: FILTER SET DURING KIL STAYS"
-                        : ksw_mode() == KSW_OFF ? "FILTER OFF AT KICKS BACK" : "FILTER ALWAYS KEPT");
+                app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: SET IN KIL STAYS"
+                        : ksw_mode() == KSW_OFF ? "KICKS BACK: FILTER OFF" : "FILTER ALWAYS KEPT");
             }
             set_dirty = 1u;
         } else if (ui.mpage == 3u) {     /* DYNAMICS: COMP's attack and release, DUCK's release, D SPARE */
@@ -394,7 +394,7 @@ static void knob_turn(int k, int32_t d)
     } else if (ui.page == PG_HOME) {
         if (k == EN_K1 && ui.hkick) {    /* (18 Dec 2026, FLEXOR: KICKS's K1 LATCH, the white keys' rhythms kept) */
             kk_lat = (uint8_t)(d > 0);
-            app_say("LATCH", kk_lat ? "ON: A KEY KEEPS ITS KICKS" : "OFF: WHILE HELD");
+            app_say("LATCH", kk_lat ? "ON: A KEY KEEPS PLAYING" : "OFF: WHILE HELD");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (k == EN_K1)           /* the gate: how much of every slice sounds (complexity: GENERATOR); the knob
                                           * function's own code (4 Dec 2026: back from OFF, its value) */
@@ -417,7 +417,7 @@ static void knob_turn(int k, int32_t d)
                     kk_rkil() ? "R KILL: KIL MUTES KEYS" :
 #endif
                     kk_mode == 1u ? "REPLACE WHILE HELD" : kk_mode == 2u ? "KEYS ONLY, NO SEQ" :
-                    kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: UP TO 4 KEYS, A BAR EACH" :
+                    kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: 4 KEYS, BAR EACH" :
                     "OFF: THE SLICES");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (k == EN_K2)           /* the break's DJ filter (LOAF BREAKER: a low-pass alone) */
@@ -4087,20 +4087,21 @@ static void page_say(void)
     app_say(dom_name(), t);
 }
 
-/* SEL held alone: its combinations, on the strip (FX page: its own two) */
+/* SEL held alone: its combinations, on the strip */
 static void draw_help(void)
 {
     /* LOAF BREAKER TEST: above, SEL's combinations on any page; below, this page's own ("+": with SEL; on HOME and the
-     * pages with no shortcuts of their own: SEL + K1..K4, the functions EDIT KICK's KNOBS gave them) */
-    static const char *const G[8][2] = {{"+EDIT", "NEXT SOURCE"}, {"+SEQ", "COPY / PASTE"}, {"+ENV", "BUILD / DROP"},
-                                        {"+ARP", "GROOVE"}, {"+REC", "CLEAR"}, {"+SAVE", "UNDO"}, {"+ALGO", "BREAK"},
-                                        {"+SELECT", "TEMPO"}};   /* (LOAF BREAKER 0.201: SEL + a button, one
+     * pages with no shortcuts of their own: SEL + K1..K4, the functions EDIT KICK's KNOBS gave them). (24 Dec 2026: SEL +
+     * PRESETS and SEL x2 with the others; GROOVE's, SYSTEM's and the TRACK's lines no longer true out) */
+    static const char *const G[10][2] = {{"+EDIT", "NEXT SOURCE"}, {"+SEQ", "COPY / PASTE"}, {"+ENV", "BUILD / DROP"},
+                                         {"+ARP", "GROOVE"}, {"+REC", "ON SEQ ONLY"}, {"+SAVE", "UNDO"},
+                                         {"+ALGO", "BREAK"}, {"+PRESETS", "KICK"}, {"+SELECT", "TEMPO"},
+                                         {"SEL x2", "LOCKED"}};   /* (LOAF BREAKER 0.201: SEL + a button, one
                                           * table: its domain's second function) */
-    static const char *const P[10][4][2] = {
+    static const char *const P[7][4][2] = {
         {{"EDIT HELD", "BIG / CLASSIC VIEW"}, {"EDIT", "NEXT SOUND"}, {"PRESETS", "KICK 1-20"},
-         {"SELECT", "NEXT SECTION"}},   /* (0.9.2: EDIT round the sounds (0.266), SELECT the sections (0.264)) */
-        {{"EDIT HELD", "BIG / CLASSIC VIEW"}, {"EDIT", "NEXT SOUND"}, {"PRESETS", "MEMORY / INSTRUMENT"},
-         {"SELECT", "NEXT DRUM"}},
+         {"SELECT", "NEXT SECTION"}},   /* (0.9.2: EDIT round the sounds (0.266), SELECT the sections (0.264); the
+                                          * drums' alike since 29 Nov 2026) */
         {{"SEQ + KEY 1-4", "COPY THE BAR THERE"}, {"SEQ + K1", "SHIFT THE LANE"}, {"SEQ + REC", "CLEAR THE DRUMS"},
          {"+ SAVE", "UNDO"}},
         {{"+ FX", "BYPASS SLOT"}, {"FX + ALGO", "MOVE SLOT"}, {"+ REC", "RESET EFFECT"}, {"PRESETS", "EFFECT TYPE"}},
@@ -4108,44 +4109,44 @@ static void draw_help(void)
         {{"", ""}, {"", ""}, {"", ""}, {"", ""}},
 #else
         {{"+ PLAY", "START ITEM (TRACKS)"}, {"PLAY", "PLAY THE TRACK"}, {"PRESETS", "THE TRACK"},
-         {"WHITE KEYS", "PATTERNS / TRACKS"}},
+         {"ENV HELD", "ITEM IN / OUT (TRACKS)"}},
 #endif
         {{"LFO + K1", "BREAK LEVEL"}, {"LFO + K2", "KICK LEVEL"}, {"LFO + K3", "DRUMS LEVEL"}, {"LFO + K", "LEVELS ANYWHERE"}},
-        {{"SETUP: K1", "BEGINNER / EXPERT"}, {"RESET", "ONE PART AT A TIME"}, {"RESET: ALL", "EVERYTHING, 15 TURNS"},
-         {"SEL x2", "SEL LOCKED, LIT"}},
-        {{"+ K1", ""}, {"+ K2", ""}, {"+ K3", ""}, {"+ K4", ""}},
         {{"ALGO", "THE BREAK"}, {"K1 - K3", "PITCH, GRAIN, SNAP"}, {"K4", "ITS LEVEL"}, {"+ EDIT", "THE KICK"}},
-        {{"ARP", "FILL (LATCH: ON / OFF)"}, {"ALGO", "SEQ'S LANES"}, {"K1", "SWING"}, {"K2 - K4", "THE FILL"}}};
-    uint32_t i, w = ui.page == PG_KICK ? 0u : IS_PERC ? 1u : ui.page == PG_SEQ ? 2u : ui.page == PG_FX ? 3u
-                    : ui.page == PG_TRACK ? 4u : ui.page == PG_MIX ? 5u : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK
-                    ? 8u : ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? 9u : ui.page == PG_GLOBAL ? 6u : 7u;
-    cv_begin(240, 52, C_BLACK);
-    for (i = 0; i < 4u; i++) {           /* (SEL + a button: two columns) */
-        cv_text(6, (int32_t)i * 13, &FONT_XS, G[i][0], C_HI);
-        cv_text(46, (int32_t)i * 13, &FONT_XS, i != 3u ? G[i][1] : IS_PERC ? "COPY DRUM"
-                : ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "COPY KICK" : G[i][1], C_WHITE);
-        cv_text(124, (int32_t)i * 13, &FONT_XS, G[i + 4u][0], C_HI);
-        cv_text(170, (int32_t)i * 13, &FONT_XS, i == 0u
-                ? (ui.page == PG_SEQ ? "CLEAR LANE" : ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX)
-                ? "RESET EFFECT"
-                : "ON SEQ ONLY") : G[i + 4u][1], C_WHITE);
+        {{"+ K1", ""}, {"+ K2", ""}, {"+ K3", ""}, {"+ K4", ""}}};
+    int kick = ui.page == PG_KICK || KEQ_PG || IS_KFX();
+    uint32_t i, w = ui.page == PG_KICK || IS_PERC ? 0u : ui.page == PG_SEQ && ui.seqv < SV_STEP ? 1u : ui.page == PG_FX ? 2u
+                    : !LB_CUSTOM && ui.page == PG_TRACK && ui.tpage < 2u ? 3u : ui.page == PG_MIX ? 4u
+                    : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? 5u : 6u;
+    cv_begin(240, 55, C_BLACK);
+    for (i = 0; i < 10u; i++) {          /* (SEL + a button: two columns) */
+        int32_t x = i < 5u ? 6 : 124, y = (int32_t)(i % 5u) * 11 - 2;   /* (its letters 3 rows under y, 9 high) */
+        const char *b = i == 3u && IS_PERC ? "COPY DRUM" : i == 3u && kick ? "COPY KICK"
+                      : i == 3u && ui.page == PG_TRACK && ui.tpage == 7u ? "COPY DROP"
+                      : i == 3u && ui.page == PG_SEQ && ui.seqv == SV_KK ? "COPY BANK"
+                      : i == 4u && ui.page == PG_SEQ ? "CLEAR LANE"
+                      : i == 4u && (ui.page == PG_FX || (ui.page == PG_KICK && ui.kpage == KP_FX)) ? "RESET EFFECT"
+                      : i == 6u && ui.page == PG_HSET ? "VIEW 16/32"   /* (DISPLAY: BRK SEQ's) */
+                      : i == 7u && ui.page == PG_KICK && !kp_knobs() && ui.kpage != KP_STYLE ? "PATTERN" : G[i][1];
+        cv_text(x, y, &FONT_XS, G[i][0], C_HI);
+        cv_text(i < 5u ? 46 : 182, y, &FONT_XS, b, C_WHITE);
     }
     cv_blit(0, 88u);
-    cv_begin(240, 52, C_BLACK);
-    cv_rect(10, 0, 220, 1, C_LINE);      /* (this page's, under a line) */
+    cv_begin(240, 49, C_BLACK);
+    cv_rect(10, 1, 220, 1, C_LINE);      /* (this page's, under a line) */
     for (i = 0; i < 4u; i++) {
         const char *b = P[w][i][1];
-        if (w == 7u)                     /* (the knobs: what KNOBS gave them) */
+        if (w == 6u)                     /* (the knobs: what KNOBS gave them) */
             b = SK_NAME[selk_fn(i)];
-        if (w == 0u && i == 3u && ui.kpage == KP_FX) {
-            cv_text(10, 3 + (int32_t)i * 12, &FONT_XS, "+ REC", C_HI);
-            cv_text(104, 3 + (int32_t)i * 12, &FONT_XS, "RESET EFFECT", C_WHITE);
-            continue;
-        }
-        cv_text(10, 3 + (int32_t)i * 12, &FONT_XS, P[w][i][0], C_HI);
-        cv_text(104, 3 + (int32_t)i * 12, &FONT_XS, b, C_WHITE);
+        else if (!w && i == 2u && IS_PERC)
+            b = "MEMORY 1-10";
+        else if (!w && i & 1u && (NOVICE || LB_CUT_DRUMS))   /* (BEGINNER: EDIT the KICK's pages, SELECT the sounds; the
+                                          * CUSTOM: one sound) */
+            b = i == 1u && NOT_PERC ? "NEXT SECTION" : P[0][LB_CUT_DRUMS ? 3 : 1][1];
+        cv_text(10, 3 + (int32_t)i * 11, &FONT_XS, P[w][i][0], C_HI);
+        cv_text(104, 3 + (int32_t)i * 11, &FONT_XS, b, C_WHITE);
     }
-    cv_blit(0, 140u);
+    cv_blit(0, 143u);
 }
 
 /* (the knobs' arc, LOAF BREAKER TEST .. 0.9.81: the foot's cards' faders since, foot_card) */
@@ -7100,6 +7101,24 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
+    if (!strcmp(cmd, "texts")) {         /* texts: from here on, the words drawn, for expect_text and expect_no_text */
+        lc_txt[lc_tn = 0u] = 0;
+        return 1;
+    }
+    if (!strcmp(cmd, "expect_text") || !strcmp(cmd, "expect_no_text")) {   /* expect_text TEXT: a text drawn on the screen
+                                          * since "texts" has TEXT in it; expect_no_text TEXT: none has (24 Dec 2026) */
+        char w[64];
+        const char *t = strstr(plat_host_line, cmd) + strlen(cmd);
+        int no = cmd[7] == 'n', hit;
+        while (*t == ' ')
+            t++;
+        snprintf(w, sizeof w, "%s", t);
+        w[strcspn(w, "\r\n")] = 0;
+        hit = (strstr(lc_txt, w) != 0) != no;
+        host_fails += hit ? 0 : 1;
+        printf("%s text \"%s\"%s\n", hit ? "  ok" : "FAIL", w, no ? " (none wanted)" : "");
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */

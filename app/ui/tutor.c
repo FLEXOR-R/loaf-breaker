@@ -114,7 +114,7 @@ static void tut_start(void)              /* SETUP K3 left of BEGINNER: from wher
 {
     set.auto_save = 0u;                  /* (0.250: off while it runs; on again at its end, or quit) */
     tut_go(set.tut >= 1u && set.tut <= TUT_N ? set.tut : 1u);
-    app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
+    app_say("TUTORIAL", "GLO: QUIT, SEL+GLO SKIP");
 }
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a new FM-1 (or RESET ALL) asks first: TUTORIAL, BEGINNER or EXPERT. set.tut
  * TUT_ASK while it asks (after the start screen); a knob or ALGORITHM moves the choice, PLAY (or white key 1-3) takes
@@ -140,7 +140,7 @@ static void ask_pick(uint32_t c)
         set.auto_save = 0u;
         set.tut = 0u;
         tut_go(1u);
-        app_say("TUTORIAL", "GLO: QUIT, SEL+GLO: SKIP");
+        app_say("TUTORIAL", "GLO: QUIT, SEL+GLO SKIP");
     } else
         app_say("MODE", ASK_NAME[c % 3u]);
     set_dirty = 1u;

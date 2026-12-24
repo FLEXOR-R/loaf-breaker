@@ -42,7 +42,8 @@ Three things worth knowing from the start:
 
 - **Tap SEL alone** and the screen lists every shortcut that works where you are.
 - **A page's button pressed again** opens its second page (EXPERT; 1/2 or 2/2 at the tabs' right): ENV again, for
-  example, is TRACKS, PLAY and the chains. **HOME held** opens HOME's second page: SPLIT+, CHAOS, CHAOS+, SHRED. FX and SEQ go back to HOME. In BEGINNER it takes you back to HOME.
+  example, is TRACKS, PLAY and the chains. **HOME held** opens HOME's second page: SPLIT+, CHAOS, CHAOS+, SHRED. FX
+  again goes back to HOME. In BEGINNER every page's button does.
 - **Hold SEL and turn K1–K4, on any page**: the kick changes while it plays (DRIVE, SCREAM, D+ SCREECH, DISTO to start).
   Press SEL twice quickly and it stays held (it blinks), so both hands are free.
 
@@ -216,8 +217,8 @@ shows a WHAT'S NEW screen once after the update; any button lets it go.
 
 ### SEL, the shift key
 
-**Tap SEL alone**: a card lists the SEL combinations that work everywhere, then the page's own. SEL again, or anything
-else, closes it.
+**Tap SEL alone**: a card lists the SEL combinations that work everywhere, then the page's own shortcuts (or, where it
+has none, what SEL + K1–K4 turn). SEL again, or anything else, closes it.
 
 ![SEL pressed: its combinations and what SEL + K1–K4 turn](img/selhelp.png "SEL pressed")
 
@@ -287,10 +288,11 @@ the highs blue (a kick reads red to orange, a snare green, the hats blue). Four 
 are counted top left. During a track, a line along the top shows how far along it is and "DROP IN 4" counts the bars
 to its next drop.
 
-**Hold HOME** (a third of a second) for the **slices** instead: sixteen blocks, one per white key, each with its
-slice's shape and, top left, what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit. LOAF BREAKER
-hears this from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and CROSS all use it. Hold
-HOME again for the waveform. SYSTEM › DISPLAY sets the view, its colours and its zoom.
+**DISPLAY** (HOME's last tab, SYSTEM › DISPLAY the same page), **K1 VIEW**, shows the **slices** instead: sixteen
+blocks, one per white key, each with its slice's shape and, top left, what it holds: **K** a kick, **S** a snare, **H**
+a hat, **P** another hit. LOAF BREAKER hears this from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ,
+BREAK MIX and CROSS all use it. DISPLAY sets the waveform's colours and its zoom too. In BEGINNER, hold HOME (a third of
+a second) for the slices, again for the waveform.
 
 | Knob | Does |
 | --- | --- |
@@ -1596,9 +1598,8 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | REC + ALGORITHM | The BRK SEQ pattern, any page |
 | REC + SELECT | BREAK TIME, any page |
 | REC + PRESETS | On BRK SEQ: a preset loaded into the BP pattern |
-| HOME held | EXPERT: HOME's other page; BEGINNER: PERFORM's view, waveform / slices |
+| HOME held | EXPERT: HOME's other page: SPLIT+, CHAOS, CHAOS+, SHRED; BEGINNER: PERFORM's view, waveform / slices |
 | HOME held + SELECT | HOME's tabs (the page's) |
-| HOME held (EXPERT) | HOME's other page: SPLIT+, CHAOS, CHAOS+, SHRED |
 | ENV, LFO, GLO, ARP again | Its other page, 1/2 or 2/2 (EXPERT) |
 | HOME + PLAY | Back to bar 1 |
 | LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |

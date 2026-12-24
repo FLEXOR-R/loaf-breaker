@@ -714,7 +714,7 @@ static void seq_copy_bar(uint32_t to)
     uint32_t sl = ui.seq_lane % NSEQL, from = SL_BAR[sl], s, d = sl_drum(sl);
     char t[24] = "BAR ", n[4];
     if (to * 16u >= lane_len(p, sl)) {
-        app_say("COPY", "THE LANE HAS NO SUCH BAR");
+        app_say("COPY", "NO SUCH BAR IN THE LANE");
         return;
     }
     if (to == from)
@@ -800,7 +800,7 @@ static void seq_clear_drums(void)
             drum_bar_set(p, d, b, 0u);
     pat_lanes_out();
     set_dirty = 1u;
-    app_say("DRUMS", "CLEARED (THE BREAK KEPT)");
+    app_say("DRUMS", "CLEARED, THE BREAK KEPT");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit, or a drum step on and off */

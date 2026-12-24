@@ -1322,7 +1322,7 @@ static void co_turn(int i, int32_t d)
         return;
     } else if (i == 1) {
         if (s == KICK_CO_VOICE) {
-            app_say("VOICE", "ALWAYS ON: THE KICK ITSELF");
+            app_say("VOICE", "ALWAYS ON: THE KICK");
             return;
         }
         m = d > 0 ? m | 1u << (s - 1u) : m & ~(1u << (s - 1u));
@@ -1751,11 +1751,12 @@ static float kick_macro_value(int m)
 #if LB_KM2
 #include "kick2.c"                       /* (22 Dec 2026, MOTEUR 2: the modes, MAKE) */
 #endif
-/* LOAF BREAKER: a layer's FX page, K3 empty (no effect, or RING's one setting): PRESET, the kick back to a built-in
- * one (KICK_PRESET_ORD's round, its volume kept) */
+/* LOAF BREAKER: PRESET, the kick back to a built-in one (KICK_PRESET_ORD's round, its volume kept): its own page, OUT's
+ * K4, BEGINNER's K1 (24 Dec 2026: no longer a layer's effect page's K3 when it had nothing of its own: a hand there
+ * replaced the whole kick) */
 static int kick_preset_knob(int i)
 {
-    return (ui.kpage == KP_PRESET && i == 0) || (ui.kpage == KP_FX && i == 2 && !KFX_PARAM[set.kick.l[ui.klayer % KICK_LAYERS].fx % KICK_FX][1][0]) ||
+    return (ui.kpage == KP_PRESET && i == 0) ||
            (ui.kpage == KP_OUT && (kick_easy() ? ke(i) == KE_PRESET : i == 3));   /* (LOAF BREAKER: OUT's K4;
                                           * BEGINNER: KICK's K1) */
 }
@@ -1788,8 +1789,11 @@ static const char *kick_knob_name(int i)
         return sk_short(kn_fn(i));
     if (ui.kpage == KP_KSET)
         return sk_kname(kn_fn(i), i);
-    if (ui.kpage == KP_FX && (i == 1 || i == 2))
-        return KFX_PARAM[set.kick.l[ui.klayer % KICK_LAYERS].fx % KICK_FX][i - 1];
+    if (ui.kpage == KP_FX && i) {        /* (EFFECT OFF: nothing on K2-K4, 24 Dec 2026) */
+        uint32_t f = set.kick.l[ui.klayer % KICK_LAYERS].fx % KICK_FX;
+        if (i < 3 || !f)
+            return KFX_PARAM[f][(i - 1) & 1];
+    }
     if (ui.kpage == KP_TAIL2 && i == 3)   /* (0.9.71: TAIL MODE's own setting, SPLIT's or DIRTY's) */
         return klab.cur.mode == KTM_SPLIT ? "SPLIT AT" : klab.cur.mode == KTM_DIRTY ? "DIRT RISE"
              : klab.cur.mode == KTM_CHOP ? "CHOP AT" : "";
@@ -1938,14 +1942,12 @@ static void kick_value(int i, char *t)
             pct_text(i == 0 ? l->level : l->tone, t);
         break;
     case KP_FX:
-        if (kick_preset_knob(i))
-            kpre_text(t);
-        else if (i == 0)
+        if (i == 0)
             text_cat(t, KICK_FX_NAME[l->fx % KICK_FX]);
-        else if (i == 3)
-            pct_text(l->wet, t);
         else if (!kick_knob_name(i)[0])
             ;
+        else if (i == 3)
+            pct_text(l->wet, t);
         else if (l->fx == KFX_CRUNCH && i == 1) {
             int_text((int32_t)kick_fx_bits(l->fa), t);
             text_cat(t, " BIT");
@@ -2269,12 +2271,11 @@ static void kick_knob_turn(int i, int32_t d)
                 l->fa = l->fb = 0.5f;    /* (kick_preset's) */
                 l->wet = 1.0f;
             }
-        } else if (i == 3)
-            l->wet = knob_f(l->wet, d, 0.02f, 0.0f, 1.0f);
-        else if (kick_knob_name(i)[0]) {
-            float *p = i == 1 ? &l->fa : &l->fb;
+        } else if (kick_knob_name(i)[0]) {
+            float *p = i == 1 ? &l->fa : i == 2 ? &l->fb : &l->wet;
             *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
-        }
+        } else
+            return;                      /* (an empty knob) */
         break;
     case KP_MACRO:
         if (i == 3)
@@ -3500,7 +3501,7 @@ static void kick_picture(int32_t top)
         else if (p == KP_PART_LOUD)      /* (17 Dec 2026) */
             text_cat(t, "THE KICK'S LOUDNESS");
         else if (p == KP_PART_MEQ || p == KP_PART_GLUE)   /* (19 Dec 2026) */
-            text_cat(t, p == KP_PART_MEQ ? "EQ BEFORE THE DISTO" : "THE WHOLE KICK CLIPPED");
+            text_cat(t, p == KP_PART_MEQ ? "BETWEEN DRIVE AND DISTO" : "THE WHOLE KICK CLIPPED");
         else if (p < 32u)
             text_cat(t, D[p]);
         cv_text(12 + text_w(&FONT_B, "KICK 10"), 4, &FONT_XS, t, kp_knobs() || ui.kpage == KP_STYLE ? C_HI : C_GRAY);
@@ -4059,7 +4060,7 @@ static void klab_turn(int i, int32_t d)
     case KP_TOOLS * 4 + 3:               /* DRUM VIEW ZOOM: the time EDIT's pictures show (the kick, the drums) */
         set.ezoom = (uint8_t)(EZ_TAG | (uint32_t)clamp((int32_t)ez_idx() + (d > 0 ? 1 : -1), 0, EZ_N - 1));
         changed();
-        app_say("DRUM VIEW ZOOM", ez_idx() ? EZ_NAME[ez_idx()] : "AUTO (EACH PART ITS OWN)");
+        app_say("DRUM VIEW ZOOM", ez_idx() ? EZ_NAME[ez_idx()] : "AUTO: EACH PART ITS OWN");
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     default:
