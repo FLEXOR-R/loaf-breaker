@@ -901,6 +901,8 @@ static const char *grp_name(uint32_t g)  /* LOAF BREAKER: a group of 16 as the s
     static const char *const N[NGRP] = {"P1-16", "P17-32", "P33-48", "P49-64"};
     return N[g % NGRP];
 }
+static uint16_t pfull[NGRP];             /* (a bit a pattern written: pat_scan, below) */
+static uint16_t pat_scan(const pat_t *ps);
 static int grp_blocked(uint32_t g)       /* LOAF BREAKER: pattern g (0..63) can't come in now: another group, this
                                           * one's changes not saved, playing (said); 0.9.99: only when another changed
                                           * group is parked already (park in app.c) */
@@ -920,6 +922,7 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
         int chg;
         if (grp_blocked(g))
             return 0;
+        pfull[was] = pat_scan(pats.p);   /* (24 Dec 2026: left by a chain or a drop too) */
         chg = grp_changed();
         if (chg && !playing_now() && !grp_save()) {
             app_say("SAVE", "FAILED");
@@ -1021,7 +1024,6 @@ static void chain_pick(uint32_t c)
  * first empty one, the chains filled (P8 to C1: 2 detents, 57 before); on SEQ all of them. A bit a pattern: the group in RAM
  * looked at as it is turned, the three others read once at power-on (pfull_boot). HOME again and REC + PRESETS: main.c */
 #if LB_HANDS
-static uint16_t pfull[NGRP];
 static uint16_t pat_scan(const pat_t *ps)
 {
     uint32_t i, j, d, m = 0u, v;
@@ -1043,18 +1045,19 @@ static void pfull_boot(void)
         if (g != set.pgrp % NGRP && grp_has(g) && lbs_load(OBJ_PG0 + g, cv_px, sizeof pats.p) == (int)sizeof pats.p)
             pfull[g] = pat_scan((const pat_t *)(const void *)cv_px);
 }
-static int pat_full(uint32_t p)          /* written: steps, or (24 Dec 2026) a KICK, a BREAK, a BRK SEQ of its own, jumped over before */
+static int pat_wrote(uint32_t g)         /* pattern g (0..63) has something: a step, or a kick, a break, a BRK SEQ pattern of its own (the group
+                                          * in RAM looked at just before: pfull) */
 {
-    return (pfull[p / NPAT] >> (p % NPAT) & 1u) || kfxm.sck[p] || kfxm.scb[p] || pl_own_get(p) != PL_SAME;
+    return (pfull[g / NPAT] >> (g % NPAT) & 1u) || kfxm.sck[g] || kfxm.scb[g] || pl_own_get(g) != PL_SAME;
 }
 static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) */
 {
     uint32_t i;
     if (w >= (int32_t)NPAT_ALL)
         return chain_count((uint32_t)w - NPAT_ALL) != 0u;
-    if (pat_full((uint32_t)w))
+    if (pat_wrote((uint32_t)w))
         return 1;
-    for (i = 0; i < NPAT_ALL && pat_full(i); i++)
+    for (i = 0; i < NPAT_ALL && pat_wrote(i); i++)
         ;
     return (uint32_t)w == i;             /* (the first empty one: a new pattern) */
 }
