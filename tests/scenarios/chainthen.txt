@@ -236,3 +236,15 @@ expect kslot 6
 expect chrun 1
 tap PLAY
 wait 500
+# a drop has landed since the power-on: what SAVE wrote is there at the next one (the simulator started it on P1)
+turn PRESET 3 10
+wait 300
+expect pattern 1
+tap SAVE
+wait 800
+power
+wait 4500
+expect pattern 1
+expect kslot 4
+expect chrun -1
+expect dirty 0
