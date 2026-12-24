@@ -1645,7 +1645,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         if (pre)
             xx = cv_text(xx, 63, &FONT_XS, "PRESET", C_AMB) + 4;
         xx = cv_text(xx, 63, &FONT_XS, nm, C_WHITE) + 6;
-        xx = cv_text(xx, 63 + 2 * (sf == &FONT_T), sf, st_, poly_off || ow ? C_GRAY : C_HI) + 6;
+        xx = cv_text(xx, 63 + (sf == &FONT_T), sf, st_, poly_off || ow ? C_GRAY : C_HI) + 6;   /* (OFF BY THE BSQ KEY: its Q clear of the frame) */
         if (nx[0] && xx + text_w(&FONT_XS, ">") + 4 + text_w(&FONT_XS, nx) <= bx - 4) {
             xx = cv_text(xx, 63, &FONT_XS, xx + nxw > bx - 4 ? ">" : "NEXT", C_DIM) + 4;
             cv_text(xx, 63, &FONT_XS, nx, C_AMB);
