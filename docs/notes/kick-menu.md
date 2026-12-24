@@ -34,6 +34,15 @@
   app/ui/make2_tab.h`: 8 letters, none twice). Working names until FLEXOR says; what is saved is a place in the list, never moved. BASE 909 OLDSKOOL
   TERROR LOW GRIT KNOCK 808 DEEP REESE MOTOR GROWL GRAVEL (were GRONDE BETON HAMMER BOMB), DIRT CLEAN BLAST FAT SOLID HAVEN HEAVY ROAR ROUGH LIVE HARD
   FILTH SHORT (were GRAS BETON SLEDGE BRUT KICK 12 TERROR SHOT); COLOUR's STALL is SLOWING.
+- MORE's SCREAM and SUB (24 Dec 2026, S2): what MOTEUR 2's knobs took the cards of. SCREAM's HIT, FADE and TAME stand where LOW, TONE and FIZZ
+  did (`sk_byte(1, 1..3)`), and COLOUR where the SUB's TONE did, on the types that have one; the old values still sound: read byte by byte, on
+  FLEXOR's twenty (KICK 10 14 15 16 19) and on the twelve and the second series made for them (K02 K04 K07 L01 S01 S02), SCREAM's three move the
+  kick by up to 20 to 25 dB in a third of an octave with SCREAM turned up, 0.9 at most with it at 0; the SUB's TONE up to 10 dB, bare, on GROWL to
+  GRIND (SAW, DEEP and REESE don't read it). So nobody could turn them any more: MORE has them, SCREAM: KEEP SUB (Hz kept out of it), FROM (Hz), PUSH,
+  waiting while SCREAM is at 0; SUB: TONE, on a type that has COLOUR on its card. ui/kickpage.c `K_O` (four addresses that aren't a part's:
+  17.2-17.4 and 1.4 as they were before MOTEUR 2), `ka_in ka_out`, kick2.c `k2_old`. Left hidden, as decided: a layer effect's second setting (the
+  Studio has it; 0.9 dB at most on the one kick that uses it). Proof: `kreach` (host.c) walks every card and every row of MORE and says each setting
+  of the kick in hand that nothing moves; scenarios kickreach (on both lists), kickmore.
 - A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
   un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
   first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section
@@ -155,13 +164,13 @@
   c10bf64 (+2,896 B: lu_run 902, lu_done 376, lu_line 210, kick_hear 200, input() 188 ...), 559,240 B with the
   Huffman-coded bank (merged 18 Dec 2026), SRAM free 3,284 B (the CUSTOM BLACK SPLASH SFX VINYL 578,748 B, 558,668 B
   merged). Not in VST-X (its own engine).
-- AUTO GAIN, KICK › MORE › LEVEL in the CUSTOMs (24 Dec 2026, FLEXOR: "il y a des kicks que je tords beaucoup et donc qui
+- AUTO GAIN, PRESET › LEVEL (24 Dec 2026, KICK › MORE › LEVEL in the CUSTOMs first; every firmware with LOAF's kick since the next
+  LOAF BREAKER's S2, OFF until it is turned; FLEXOR: "il y a des kicks que je tords beaucoup et donc qui
   ont des différences de volume qui sont assez élevées. J'ai eu du mal pour l'instant à utiliser le système de LUF"; "si
   je passe d'un kick de 909 basique ... à un kick sur lequel j'ai mis des EQ de fou ... je veux garder les sonorités de
   l'un et de l'autre ... un système pour que les niveaux soient automatiquement un peu plus égaux ... pas quelque chose
   qui au final me dessert"): one setting in place of TARGET, MATCH, MATCH ALL and the LUFS. app/lb_custom.h `LB_AG`: 1
-  on the CUSTOMs with LOAF's kick (BLACK, ORANGE, KICKER), 0 on dev / loaf (no SRAM for it there yet: LEVEL as in the
-  entry above, byte for byte), the GK and BREAK. Why LUFS failed: a twisted kick is heard 6 to 15 dB over the plain 909
+  on every firmware with LOAF's kick, 0 on the GK and BREAK (LEVEL as in the entry above; dev / loaf had it until 0.9.138). Why LUFS failed: a twisted kick is heard 6 to 15 dB over the plain 909
   (their twenty, over the beat; 3 to 14 by its loudest moment) while the meter, after the limiter, says about the same.
   - The page (ui/autogain.c, included by ui/kick.c): the twenty as bars, as loud as each comes out to an ear, the plain
     909's line, a tick over a bar without AUTO GAIN; K1 ALL KICKS (VOLUME), K2 AUTO GAIN OFF / A BIT / HALF / MOST (a
@@ -200,6 +209,6 @@
     over the break and the 909 gains 6 dB of it. What stays: a kick turned quieter than the 909 is not raised (THIS KICK,
     up to +6 dB); the black keys are never made up for (FLEXOR's choice); MIX › ROUTING K2 to THRU while it plays jumps
     by 5 dB. The before and after on FLEXOR's own kicks: a private artifact, "Volumes avant après" (BgqFYriMhvMzYiuNxzngpq).
-  - The public firmware the day it has the room (on evo/a: 577,564 B, 25,292 B of SRAM free with it): the scratchpad's
-    evo/out/level/evo-a.patch, then public.patch (the switch, loaf.yml, the manual, NEXT.md, site_shots.sh). Not in the
-    VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).
+  - A new FM-1's twenty have their readings before they have played (24 Dec 2026, S2): KICK 1-11 `ag_made`'s table, KICK
+    12-20 `fact_kick`'s FR (ui/factory.c): LEVEL's twenty bars are there, and AUTO GAIN is right from the first hit.
+  - Not in the VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).
