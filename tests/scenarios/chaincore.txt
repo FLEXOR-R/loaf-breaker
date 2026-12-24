@@ -1,7 +1,7 @@
 # 23 Dec 2026, MOTEUR 2 in the public firmware: while the first core makes the kick, the second makes the drums, then the
 # DUCK, a GAP's share of the break and the FX chain's first pass (app.c pub_job; the CUSTOMs' chain_job): two cores, and
 # blocks handed over as it plays (cjpre). It plays on with the drums THRU FX (the chain waits for the kick then: all of
-# it on the first core) and with 2ND CORE off (SYSTEM > SETUP).
+# it on the first core) and with 2ND CORE off: what a save can hold, set by the simulator (24 Dec 2026: no page turns them).
 #   app/build/host/loaf-breaker_host tests/scenarios/chaincore.txt app/build/scenarios
 wait 4200
 expect drums_chain 0
@@ -13,35 +13,25 @@ expect playing 1
 expect cores 2
 expect cjpre >0
 expect peak_db_min -30
-# MIX > ROUTING K2 left: the drums through the chain
-tap LFO
-wait 200
-turn SELECT 1 10
-wait 200
-expect mpage 1
-turn K2 -1 10
+# the drums through the chain
+thrufx 1
 wait 200
 expect drums_chain 1
 peakreset
 wait 600
 expect peak_db_min -30
-turn K2 1 10
+thrufx 0
 wait 200
 expect drums_chain 0
-# SYSTEM > SETUP PRESETS left: one core, at once
-tap GLO
-wait 200
-turn SELECT 1 10
-wait 200
-expect gpage 2
-turn PRESET -1 10
+# 2ND CORE off: one core, at once
+core2 0
 wait 200
 expect cores 1
 peakreset
 wait 600
 expect playing 1
 expect peak_db_min -30
-turn PRESET 1 10
+core2 1
 wait 200
 expect cpu1 0
 tap PLAY

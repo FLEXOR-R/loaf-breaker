@@ -88,6 +88,7 @@ wkbreak
 pitchboot
 chaos
 dropnext
+dropnextempty
 split
 strip
 dstkick
@@ -162,6 +163,7 @@ copyhold
 seqview
 dropkpick
 dropppat
+droppick
 rollview
 stepbrk
 brkcore
@@ -169,6 +171,9 @@ stepnote
 notekeys
 brkglide
 chain
+chainwheel
+chainboot
+unfix
 splitdispo
 brkpick
 wavetable

@@ -6,7 +6,14 @@ wait 4200
 expect bk_pre 1
 expect tut 128
 expect pattern 0
-expect lane_kick 0
+expect lane_kick 4369   # (P1 plays at once: KICK 1 on every beat of its two bars)
+expect lane_kick2 4369
+expect kslot 0
+tap PLAY
+wait 1200
+expect peak_db_min -20
+tap PLAY
+wait 200
 tap FX
 wait 300
 expect page 2
@@ -88,6 +95,8 @@ wait 6500
 expect bk_pre 1
 expect tut 128
 expect pattern 0
+expect lane_kick 4369
+expect kslot 0
 tap FX
 wait 300
 expect fx_focus 0

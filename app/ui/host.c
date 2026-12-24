@@ -26,6 +26,8 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
                                           * tabs, row, SEL locked, forgotten here as at a power-on: HOME, 24 Dec 2026) */
 {
     memset(&ui, 0, sizeof ui);
+    ch_run = ch_pend = bch_run = bch_pend = -1;   /* (the chains: picked again from what is saved) */
+    ch_seen = -1;
 #if !LB_CUT_MOTION
     mo_show = 0u;
 #endif
@@ -40,6 +42,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* SEQ */
     sq_cmd,
     /* ENV, what every page has */
+    env_cmd,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -53,6 +56,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* SEQ */
     sq_probe,
     /* ENV, what every page has */
+    env_probe,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -378,12 +382,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         for (sl = 0; sl < NSEQL && strcmp(sl > 1u ? SEQL[sl] : sl ? "BRK2" : "BRK1", a); sl++)
             ;
         if (i < sizeof GO / sizeof GO[0]) {
+            if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
+                ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
             pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
             if (GO[i].x && !pg_on()) {
                 if (GO[i].x == 1u)
                     ui.seqv = (uint8_t)SV_SCENE;
-                else if (GO[i].x == 2u)
-                    ui.tpage = 9u;
                 else if (GO[i].x == 3u)
                     ui.page = PG_HSET;
                 else

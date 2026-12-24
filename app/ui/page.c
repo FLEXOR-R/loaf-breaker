@@ -415,7 +415,6 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_CN: chain_algo(d); break;     /* (its places) */
     case D_KP: kick_sect_step(d); break; /* (the section's parts) */
     case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
@@ -444,14 +443,6 @@ static int pg_presets0(uint32_t r, int32_t d)
 #endif
     case D_CH: chaos_preset_turn(d); break;
     case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
-    case D_DP: {
-        char t[4];
-        drop_go((drop_sel() + (d > 0 ? 1u : NDROPS - 1u)) % NDROPS);
-        set_dirty = 1u;
-        int_text((int32_t)drop_sel() + 1, t);
-        app_say("DROP", t);
-        break;
-    }
     case D_FX: case D_SP: fx_type_turn(d); break;
     case D_GL: case D_RS:
         if (r == R_SY && !ui.rst_ask)

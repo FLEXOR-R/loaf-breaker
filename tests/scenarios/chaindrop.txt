@@ -1,6 +1,6 @@
 # LOAF BREAKER (15 Dec 2026, FLEXOR: "si je fais une chaîne de 8 patterns ... juste en dessous des onglets du haut dans
 # le menu Home ... des carrés ... qui suivent le nombre de patterns sur lesquels je suis ... quand je lance un drop ... ça
-# arrive forcément donc sur le premier pattern ou sur le 5e pattern ... à la moitié et dans les temps"): SONG › CHAIN,
+# arrive forcément donc sur le premier pattern ou sur le 5e pattern ... à la moitié et dans les temps"): ENV › CHAIN,
 # C1 = P1 P2 P3 P4, DROP's BUILD 1 bar; C1 playing, SEL + ENV in place 1: the drop lands on place 1 again, the chain's
 # end (15 Dec 2026, FLEXOR: "à la fin de la chaîne ou tous les 4 patterns"; on place 3, its half, before), the chain on
 # from there. HOME's bands under the tabs, a place each. Then P5-P8 in: eight places, a drop from place 1 on place 5.
@@ -8,9 +8,9 @@
 wait 4200
 tap ENV
 wait 200
-turn SELECT 6 10
-wait 200
-expect tpage 8
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -22,11 +22,12 @@ wait 100
 turn K2 1 10
 turn K3 4 10
 wait 200
-turn PRESET -8 10
+turn PRESET -1 10
 wait 200
 expect chrun 0
-turn SELECT -4 10
-wait 200
+turn SELECT -1 10
+wait 300
+at DROP 0
 turn K1 -2 10
 wait 200
 tap HOME
@@ -59,12 +60,12 @@ expect chland 1
 tap PLAY
 wait 300
 # eight patterns: the bands eight, a drop from place 1 lands on place 5
-go DROP
-wait 200
-expect tpage 0
-turn SELECT 6 10
-wait 200
-expect tpage 8
+tap ENV
+wait 300
+at DROP 0
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K2 1 10
 turn K3 5 10
 turn K2 1 10

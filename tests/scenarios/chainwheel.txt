@@ -1,0 +1,151 @@
+# LOAF BREAKER (24 Dec 2026): ENV › CHAIN, one page for the sixteen: K1 C1 to C8, the chains of patterns, then B1 to B8, those
+# of BRK SEQ patterns, round; K2 the step, 1-8, round; K3 what is there; K4 THEN, C1-C8's alone (no card on B, and nothing
+# it would turn); it waits while the chain can't play (4 or 8 patterns), and says so. ALGORITHM walks the steps, a chain after the
+# other. The count said as it changes: C1 3 PATTERNS / PLAYS WITH 4 OR 8.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainwheel.txt app/build/scenarios
+wait 4200
+tap ENV
+wait 300
+turn SELECT 1 10
+wait 300
+at CHAIN
+expect chc 0
+expect chr 0
+turn K1 7 10
+wait 100
+expect chc 7
+expect_msg C8 STEP 1 / EMPTY
+texts
+turn K1 1 10
+wait 200
+expect chc 8
+expect_msg B1 STEP 1 / EMPTY
+expect_text B8
+expect_no_text THEN
+shot chainwheel_b.png
+turn K1 7 10
+wait 100
+expect chc 15
+expect_msg B8 STEP 1 / EMPTY
+turn K1 1 10
+wait 100
+expect chc 0
+turn K1 -1 10
+wait 100
+expect chc 15
+texts
+turn K1 1 10
+wait 200
+expect_text THEN
+# the step, round
+turn K2 -1 10
+wait 100
+expect chr 7
+turn K2 1 10
+wait 100
+expect chr 0
+# THEN waits: no pattern in C1 (the picture: how many of how many, at its foot)
+turn K4 1 10
+wait 100
+expect footsay 1
+shot chainwheel_wait.png
+turn K3 1 10
+wait 100
+expect_msg C1 1 PATTERNS / PLAYS WITH 4 OR 8
+shot chainwheel_1.png
+turn K2 1 10
+turn K3 2 10
+turn K2 1 10
+texts
+turn K3 1 10
+wait 100
+expect_msg C1 3 PATTERNS / PLAYS WITH 4 OR 8
+wait 200
+expect_text 3/4
+turn K3 2 10
+wait 100
+# (another pattern at a step filled: the count is the same, the step is said)
+turn K3 1 10
+wait 100
+expect_msg C1 STEP 3 / P4
+turn K2 1 10
+turn K3 1 10
+wait 100
+expect_msg C1 4 PATTERNS / READY TO PLAY
+turn K4 6 10
+wait 200
+expect footsay 0
+expect_msg C1 THEN / X2 DROP
+shot chainwheel_c.png
+# B1: a BRK SEQ pattern; its K4 turns nothing
+turn K1 8 10
+wait 100
+expect chc 8
+expect chr 3
+turn K3 2 10
+wait 100
+turn K4 1 10
+wait 100
+expect_msg B1 STEP 4 / BP2
+turn K1 -8 10
+wait 100
+texts
+wait 300
+expect_text X2 >
+# ALGORITHM: the steps, on to the next chain, round
+turn ALGO 4 10
+wait 100
+expect chc 0
+expect chr 7
+turn ALGO 1 10
+wait 100
+expect chc 1
+expect chr 0
+turn ALGO -9 10
+wait 100
+expect chc 15
+expect chr 7
+turn ALGO 1 10
+wait 100
+expect chc 0
+expect chr 0
+# back on the page: where it was left
+turn K1 9 10
+turn SELECT -1 10
+wait 300
+at DROP 0
+turn SELECT 1 10
+wait 300
+at CHAIN
+expect chc 9
+# a save with a song of its own from a firmware with TRACKS: said once, as CHAIN opens; never again, a power-on after SAVE neither
+expect_no_text YOUR TRACKS WERE SONGS
+song
+turn SELECT -1 10
+wait 300
+texts
+turn SELECT 1 10
+wait 300
+expect_text YOUR TRACKS WERE SONGS
+expect_text CHAIN PLAYS PATTERNS IN ORDER
+shot chainwheel_song.png
+wait 4000
+turn SELECT -1 10
+wait 300
+texts
+turn SELECT 1 10
+wait 300
+expect_no_text YOUR TRACKS WERE SONGS
+expect_text CHAIN
+tap HOME
+wait 200
+tap SAVE
+wait 800
+reboot
+wait 4500
+pg CHAIN
+wait 300
+texts
+turn K1 1 10
+wait 300
+expect_no_text YOUR TRACKS WERE SONGS

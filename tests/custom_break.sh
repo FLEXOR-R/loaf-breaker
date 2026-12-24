@@ -33,6 +33,7 @@ cat <<'S'
 wait 4200
 expect n_user 0
 expect n_breaks 5
+#six scene 5 0 6
 sysex_out
 sysex F0 7D 43 48 01 F7
 wait 50
@@ -50,12 +51,14 @@ cat <<'S'
 expect n_user 2
 expect n_breaks 7
 expect brk 5
+#six expect p_brk5 8
 S
 python3 tools/cu_frames.py --zone 1 "$W3" 99.81 "DRUMMER" | tail -n +2
 cat <<'S'
 expect n_user 3
 expect n_breaks 8
 expect brk 7
+#six expect p_brk5 9
 shot cu_loaded.png
 tap PLAY
 wait 1500
@@ -85,10 +88,12 @@ wait 100
 sysex_log off
 expect n_user 2
 expect n_breaks 7
+#six scene 5 0 9
 sysex F0 7D 43 48 06 F7
 wait 300
 expect n_user 0
 expect n_breaks 5
+#six expect p_brk5 6
 S
 echo "data $PWD/$O/bank.bin 0x97000"
 cat <<'S'
@@ -188,6 +193,7 @@ python3 - "$O/custom.txt" "$B" "$(grep -q '^#define LB_CUSTOM 1' app/lb_custom.h
 import re, sys
 p, b, f = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 s = re.sub(r"^expect (n_breaks|brk) (\d+)$", lambda m: "expect %s %d" % (m.group(1), int(m.group(2)) - 5 + (b if m.group(1) == "n_breaks" else min(b, f))), open(p).read(), flags=re.M)
+s = re.sub(r"^#six ", "" if b > f else "# (no sixth break here) ", s, flags=re.M)   # (P5 on the bank's sixth: its number follows theirs, app.c un_fix)
 open(p, "w").write(s)
 P2
 sed -i "1,/^sysex_out\$/s|^sysex_out\$|sysex_log $PWD/$O/out.syx\nsysex_out|" "$O/custom.txt"   # (the first one: the others only empty the script's frames)
