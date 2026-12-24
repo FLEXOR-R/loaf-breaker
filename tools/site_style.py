@@ -238,6 +238,14 @@ def fm1_page(site, name, current, h1, lede):
 ATELIER_HTML = """<h1>Atelier</h1>
   <p class="atlead">Installe n'importe quel LOAF BREAKER : la TEST du moment, une ancienne version, un firmware fait sur une
   branche. Page secrète : dans aucun menu, ni dans les moteurs de recherche.</p>
+  <div class="atcustom atc-next">
+    <p><strong><span class="atdot" style="background:#3fd6a4"></span>Le nouveau LOAF BREAKER</strong> (en essai, fait pour
+      ta FM-1 : tes sept breaks, et ta sauvegarde y joue) : <span id="atcinfo-next">recherche…</span></p>
+    <p><button type="button" id="atcload-next" disabled>Charger pour installer</button>
+      <button type="button" id="atcdown-next" disabled>Télécharger le .fwsc</button></p>
+    <p>Mets-le sur une seule de tes deux FM-1, après un <a href="../backup/">backup</a>. Pour revenir en arrière : ta
+      CUSTOM BLACK, juste en dessous.</p>
+  </div>
   <div class="atcustom atc-black">
     <p><strong><span class="atdot" style="background:#000"></span>Ta CUSTOM BLACK</strong> (la FM-1 noire) :
       <span id="atcinfo-black">recherche…</span></p>
@@ -287,7 +295,9 @@ ATELIER_HTML = """<h1>Atelier</h1>
     <li><strong>Une branche à toi</strong> : pousse-la en <code>perso/un-nom</code> (ou Actions › LOAF BREAKER › Run
       workflow sur ta branche) : un brouillon « LOAF BREAKER PERSO un-nom » arrive dans
       <a data-at="/releases" target="_blank" rel="noopener">Releases</a>.</li>
-    <li><strong>Tes CUSTOM</strong> : les deux cadres ci-dessus (les dernières builds de <code>perso/custom-black</code> et
+    <li><strong>Le nouveau LOAF BREAKER</strong> : le premier cadre (<code>perso/next-black</code>), ou le brouillon
+      « LOAF BREAKER PERSO next-black » ; la version de tout le monde : le brouillon « LOAF BREAKER PERSO next ».</li>
+    <li><strong>Tes CUSTOM</strong> : leurs deux cadres ci-dessus (les dernières builds de <code>perso/custom-black</code> et
       <code>perso/custom-orange</code>), ou <a data-at="/releases" target="_blank" rel="noopener">Releases</a>, les
       brouillons « LOAF BREAKER PERSO custom-black » et « custom-orange » (connecté à GitHub).</li>
     <li><strong>LOAF KICKER et LOAF BREAKER BREAK</strong> : leurs cadres ci-dessus (<code>perso/kicker</code>,
@@ -310,6 +320,7 @@ ATELIER_CSS = """<style>
 .atcustom button { margin: 4px 8px 4px 0; }
 .atc-orange { border-color: #ff8a1f; }
 .atc-gk { border-color: #b46cff; }
+.atc-next { border-color: #3fd6a4; }
 .atdot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px;
   border: 1px solid #5a5550; }
 </style>
