@@ -11,8 +11,10 @@ enum { KD_SOUND, KD_MAKE, KD_LEVEL, KD_MORE, KD_HIT, KD_PUNCH, KD_TOK, KD_SUB, K
        KD_GATE, KD_STACK, KD_DRIVE, KD_DISTO, KD_SCREAM, KD_HARM, KD_WRECK, KD_XSUB, KD_LAST, KD_WAVE, KD_DENV, KD_PRE, KD_MID, KD_EQ,
        KD_FX1, KD_FX2, KD_N };
 #define K_(p, k) (uint8_t)((p) * 4u + (k) - 1u)   /* the old part p's knob k, 1..4 */
-enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0xFBu };   /* no card; the band an EQ's page has in hand;
-                                          * MORE's setting; the CUSTOMs' METER and 2ND CORE, which are no part's */
+enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0xFBu, K_O = 0xF7u };
+                                         /* no card; the band an EQ's page has in hand; MORE's setting; the CUSTOMs' METER and 2ND CORE, which are
+                                          * no part's; from K_O the four knobs MOTEUR 2 took, still heard: SCREAM's three of before HIT, FADE and
+                                          * TAME (17.2 .. 17.4), the SUB's TONE where a type has COLOUR (1.4) */
 static const uint8_t KN[KD_N][4] = {
     {K_(32, 1), K_(32, 2), K_(32, 3), K_(32, 4)},   /* SOUND */
     {K_(51, 1), K_(51, 2), K_(51, 3), K_(51, 4)},   /* MAKE */
@@ -46,15 +48,15 @@ static const uint8_t KN[KD_N][4] = {
 /* the words that weren't plain, by their address, and what the header says of those cards; every other keeps its own (KN_KICK, which the
  * Studio and the VST read too) */
 static const uint8_t KW_A[] = {K_(51, 3), K_(34, 1), K_(9, 4), K_(15, 1), K_(15, 2), K_(16, 1), K_(46, 2), K_(16, 4), K_(37, 2),
-                               K_(37, 3), K_(37, 4), K_(47, 4), K_(16, 2), K_(16, 3)};
+                               K_(37, 3), K_(37, 4), K_(47, 4), K_(16, 2), K_(16, 3), K_O, K_O + 1u, K_O + 2u, K_O + 3u};
 static const char *const KW[] = {"TONE", "GATE", "DRIVE", "DISTO", "KEEP SUB", "GAIN", "GAIN", "D+ TAIL", "LEVEL", "DIRT", "DECAY",
-                                 "HQ 2X", "TYPE", "SCREECH"};
+                                 "HQ 2X", "TYPE", "SCREECH", "KEEP SUB", "FROM", "PUSH", "TONE"};
 _Static_assert(sizeof KW / sizeof KW[0] == sizeof KW_A, "KW: a word an address");
 static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"}, *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
                                          /* (kq_b, kick.c: the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3; MID EQ's is me_band) */
 
 /* MORE: the settings with no page of their own, in this order; those the kick uses come first */
-enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_PFX, MR_SUS, MR_PITCH, MR_REV, MR_PUNCH, MR_CLEAN,
+enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_PFX, MR_SUS, MR_PITCH, MR_REV, MR_PUNCH, MR_CLEAN, MR_SCR, MR_SUB,
 #if LAY_CPU
        MR_SYS, MR_METER,                 /* (the CUSTOMs') */
 #endif
@@ -64,7 +66,7 @@ static const uint8_t MR_K[MR_N][4] = {   /* its knobs; its own page while it is 
     {K_(33, 1), K_(33, 3), K_(33, 4), KD_TOK}, {K_(46, 1), K_(46, 3), K_(46, 4), KD_WAVE}, {K_(2, 1), K_(2, 2), K_(2, 4), 0u},
     {K_(6, 1), K_(6, 2), K_(6, 4), 0u}, {K_(8, 1), K_(8, 2), K_(8, 4), 0u}, {K_(4, 1), K_(4, 2), K_(4, 4), 0u},
     {K_(15, 4), K_(16, 4), K_NO, 0u}, {K_(28, 3), K_(20, 1), K_NO, 0u}, {K_(20, 4), K_NO, K_NO, 0u}, {K_(3, 4), K_NO, K_NO, 0u},
-    {K_(26, 1), K_(26, 2), K_(26, 3), 0u},
+    {K_(26, 1), K_(26, 2), K_(26, 3), 0u}, {K_O, K_O + 1u, K_O + 2u, 0u}, {K_O + 3u, K_NO, K_NO, 0u},
 #if LAY_CPU
     {K_(47, 4), K_(47, 2), K_(47, 1), 0u}, {K_METER, K_CORE2, K_NO, 0u},
 #endif
@@ -98,7 +100,7 @@ static void kp_go(uint32_t s, uint32_t q)   /* (the bytes alone, nothing said) *
     uint32_t p = ROW[R_KP + s].first + q, a = kp_addr(p, 0u);
     /* the old part whose bytes the picture, AUTO GAIN, the CPU page's co_touch read: K1's; but DISTO + and FX1, FX2, whose pages draw
      * something else than the kick, and MORE. (XSUB keeps its own: where it crosses, FLEXOR's ask of 0.9.82) */
-    (void)kp_by_number(p == KD_MORE ? (LAY_CPU && mr_at > MR_CLEAN ? KP_PART_CPU : KP_PART_PRESET) : p == KD_DISTO ? 15u :
+    (void)kp_by_number(p == KD_MORE ? (LAY_CPU && mr_at > MR_SUB ? KP_PART_CPU : KP_PART_PRESET) : p == KD_DISTO ? 15u :
                        p >= KD_FX1 ? 44u : a >> 2);
     ui.page = PG_KICK;
     ui.ksect = (uint8_t)s;
@@ -125,9 +127,10 @@ static void kick_part_set(uint32_t p)    /* the screen on old part p: the page t
     page_say();
 }
 
-static int mr_dead(uint32_t i)           /* (a layer's effect, the 909 PUNCH's TONE: nothing to work on while a mode has the layer) */
+static int mr_dead(uint32_t i)           /* (a layer's effect, the 909 PUNCH's TONE: nothing to work on while a mode has the layer; the SUB's
+                                          * TONE: the 909 has it on its page, SAW DEEP and REESE don't read it) */
 {
-    return (i == MR_HFX && k2_mode(2u)) || ((i == MR_PFX || i == MR_PUNCH) && k2_mode(1u));
+    return (i == MR_HFX && k2_mode(2u)) || ((i == MR_PFX || i == MR_PUNCH) && k2_mode(1u)) || (i == MR_SUB && k2_mode(0u) < KSM_GROWL);
 }
 static int mr_grit(void)                 /* the GRIT, but for the one a ready kick brings and nobody hears, its four values as they came */
 {
@@ -168,6 +171,8 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_REV: return set.kbass[1] && set.kbass[3] != 50u;
     case MR_PUNCH: return brk_fabsf(k->l[KL_PUNCH].tone - 0.5f) > 0.005f;
     case MR_CLEAN: return set.csub || set.kmorph;
+    case MR_SCR: return KICK_TERROR2(k) && (KICK_T2_SUB(k) || KICK_T2_SCREAM(k) || KICK_T2_PUSH(k));
+    case MR_SUB: return brk_fabsf(k->l[KL_SUB].tone - 0.5f) > 0.005f;
 #if LAY_CPU
     case MR_SYS: return co_mask() || hq_on();
     case MR_METER: return ui.meter_on;
@@ -196,60 +201,67 @@ static void mr_walk(int32_t d)           /* K1: the next one, its name and its s
 }
 
 /* an address asked, as its old part answers: the screen's bytes on it, then back */
+static int ka_in(pos_t *w, uint32_t a)   /* (.. its knob, 0..3; ka_out after) */
+{
+    pos_get(w);
+    k2_old = (uint8_t)(a - K_O < 4u);    /* (one that MOTEUR 2 took: as if it had not) */
+    a = !k2_old ? a : a == K_O + 3u ? K_(1, 4) : a - K_O + K_(17, 2);
+    (void)kp_by_number(a >> 2);
+    return (int)(a & 3u);
+}
+static void ka_out(const pos_t *w)
+{
+    k2_old = 0u;
+    pos_put(w);
+}
 static const char *ka_name(uint32_t a)
 {
     pos_t w;
-    const char *n;
-    pos_get(&w);
-    (void)kp_by_number(a >> 2);
-    n = IS_KFX() ? fx_param_name(fx_foc(), (int)(a & 3u)) : kick_knob_name((int)(a & 3u));
-    pos_put(&w);
+    int i = ka_in(&w, a);
+    const char *n = IS_KFX() ? fx_param_name(fx_foc(), i) : kick_knob_name(i);
+    ka_out(&w);
     return n && n[0] ? n : 0;
 }
 static void ka_value(uint32_t a, char *t)
 {
     pos_t w;
+    int i;
     if (a == K_(37, 1) && kpx_at(set.kslot)->xo) {   /* (X FREQ held off by its key: what comes back, as every other card) */
         t[0] = 0;
         hz_text(35.0f + 5.0f * (float)kpx_at(set.kslot)->xo, t);
         return;
     }
-    pos_get(&w);
-    (void)kp_by_number(a >> 2);
+    i = ka_in(&w, a);
     if (IS_KFX())
-        fx_value(fx_foc(), (int)(a & 3u), t);
+        fx_value(fx_foc(), i, t);
     else
-        kick_value((int)(a & 3u), t);
-    pos_put(&w);
+        kick_value(i, t);
+    ka_out(&w);
 }
 static float ka_norm(uint32_t a)
 {
-    const brk_fxslot_t *s;
     pos_t w;
-    int i = (int)(a & 3u);
+    int i = ka_in(&w, a);
+    const brk_fxslot_t *s = fx_sl(fx_foc());
     float v;
-    pos_get(&w);
-    (void)kp_by_number(a >> 2);
-    s = fx_sl(fx_foc());
     if (!IS_KFX())
         v = kick_knob_f(i);
     else if (!s->type || (s->type == FXT_DRIVE && i == 1))
         v = -1.0f;
     else
         v = i == 3 ? s->mix : s->p[s->type == FXT_DRIVE && i == 2 ? 1 : i];   /* (as main.c foot_norm: DRIVE's three as LFO's) */
-    pos_put(&w);
+    ka_out(&w);
     return v;
 }
 static void ka_turn(uint32_t a, int32_t d)
 {
     pos_t w;
-    pos_get(&w);
-    (void)kp_by_number(a >> 2);
+    int i = ka_in(&w, a);
     if (IS_KFX())
-        fx_knob_turn(fx_foc(), (int)(a & 3u), d);
+        fx_knob_turn(fx_foc(), i, d);
     else
-        kick_knob_turn((int)(a & 3u), d);
-    pos_put(&w);
+        kick_knob_turn(i, d);
+    ka_out(&w);
 }
 
 /* a layer's own effect as a DRIVE on a card of its own: SUB DRIVE (DRIVE), the PUNCH's (PUNCH). Its EFFECT and its WET stand in MORE */
@@ -339,7 +351,7 @@ static const uint8_t OF[][7] = {
     {BKF_DRV, 0x05, 0, K_(9, 4), 1, 0, 0}, {BKF_DST, 0x04, KICK_CO_DISTO, K_(15, 1), 7, K_(46, 1), 4},
     {BKF_PEQ, 0x11, KICK_CO_PREEQ, K_(35, 1), 8, K_(38, 1), 4}, {BKF_XSB, 0x10, KICK_CO_XSUB, K_(37, 1), 4, 0, 0},
     {BKF_MEQ, 0x24, 0, K_(49, 2), 3, 0, 0}, {BKF_DPL, 0x15, 0, K_(16, 1), 4, K_(46, 1), 4},
-    {BKF_SCK, 0x14, KICK_CO_SCREECH, K_(16, 3), 1, 0, 0}, {BKF_SCR, 0x13, KICK_CO_SCREAM, K_(17, 1), 4, 0, 0},
+    {BKF_SCK, 0x14, KICK_CO_SCREECH, K_(16, 3), 1, 0, 0}, {BKF_SCR, 0x13, KICK_CO_SCREAM, K_(17, 1), 4, K_O, 3},
     {BKF_HRM, 0x12, KICK_CO_HARM, K_(44, 1), 4, 0, 0}, {BKF_WRK, 0x16, KICK_CO_WRECK, K_(39, 1), 4, 0, 0},
     {BKF_DEN, 0x20, KICK_CO_DENV, K_(45, 1), 4, 0, 0}, {BKF_SUB, 0x06, 0, K_(2, 1), 4, 0, 0},
     {BKF_PNC, 0x21, 0, K_(3, 1), 8, K_(32, 3), 1}, {BKF_GRT, 0x22, 0, K_(5, 1), 8, 0, 0},
@@ -396,6 +408,7 @@ static const uint8_t KF[][3] = {
     {K_(30, 2), 3, K_(30, 1)}, {K_(45, 2), 3, K_(45, 1)}, {K_(26, 3), 1, K_(26, 2)},   /* STACK, DRIVE ENV, TO KICK */
     {K_(2, 1), 4, K_(1, 1)}, {K_(4, 1), 4, K_(3, 1)}, {K_(6, 1), 4, K_(5, 1)}, {K_(8, 1), 4, K_(7, 1)},   /* a layer's effect: its layer, */
     {K_(2, 2), 3, K_(2, 1)}, {K_(4, 2), 3, K_(4, 1)}, {K_(6, 2), 3, K_(6, 1)}, {K_(8, 2), 3, K_(8, 1)},   /* .. then its EFFECT */
+    {K_O, 3, K_(17, 1)},                 /* SCREAM's three of before: its AMOUNT */
     {K_(35, 2), 2, K_(35, 1)}, {K_(36, 2), 2, K_(36, 1)}, {K_(38, 2), 2, K_(38, 1)}, {K_(49, 3), 2, K_(49, 2)},   /* the EQs */
     {K_(40, 2), 2, K_(40, 1)}, {K_(41, 2), 2, K_(41, 1)}, {K_(42, 2), 2, K_(42, 1)}};
 static const char *kp_wait(uint32_t p, uint32_t k)
@@ -423,7 +436,7 @@ static const char *kp_wait(uint32_t p, uint32_t k)
             t[0] = 0;
             a = KF[i][2];                /* (in MORE a layer's LEVEL is not always in sight: the layer's name, then) */
             text_cat(t, p >= KD_PRE ? KQ_NAME[0] : p == KD_MORE && a < K_(8, 1) && (a & 7u) == 4u && a != MR_K[mr_at][0] ?
-                        KICK_LAYER_NAME[a >> 3] : kw_name(a));
+                        KICK_LAYER_NAME[a >> 3] : a == K_(17, 1) ? KP_PART[KD_SCREAM] : kw_name(a));
             text_cat(t, K_FIRST);
             return t;
         }
@@ -866,8 +879,14 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
                 (k2_mode(1u) && p == 4u) || (k2_mode(2u) && p == 8u) || (p == 5u && !mr_grit()))
                 continue;
             ka_value(i, w);
-            if (!strcmp(w, v0[0][i]) || !strcmp(w, v0[1][i]) || (p < 9u && p && !(p & 1u) && (i & 3u) == 2u && !strcmp(w, "50%")))
-                continue;                /* (.. and a layer's DRIVE's TONE, as DRIVE comes) */
+            if (!strcmp(w, v0[0][i]) || !strcmp(w, v0[1][i]))
+                continue;
+            if (p < 9u && p && !(p & 1u) && (i & 3u) == 2u) {   /* (.. a layer's effect's second knob: hidden by the plan, evo SPEC 5, the
+                                          * Studio turns it; said when it isn't as the effect comes) */
+                if (strcmp(w, "50%"))
+                    printf("  .. kpreach: KICK %u, old part %u.3 %s %s: hidden, the Studio has it\n", set.kslot + 1u, p, ka_name(i), w);
+                continue;
+            }
             for (j = 0; j < sizeof KF / sizeof KF[0]; j++)
                 if (i - KF[j][0] < KF[j][1]) {
                     ka_value(KF[j][2], x);

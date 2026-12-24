@@ -77,7 +77,7 @@ static const char *const KP_PART[30] = {
 #define KP_NEW "K2 K3 K4: NEW SUBS, PUNCHES, HITS"   /* (SOUND's sentence on a 909, 909, CLICK) */
 /* MORE's settings (ui/kickpage.c MR_*); the sentence of those with no page of their own, from SUB FX on: a page's is KP_SAY's */
 static const char *const MR_NAME[] = {"GRIT", "STACK", "DRIVE ENV", "TOK", "WAVE", "SUB FX", "GRIT FX", "HIT FX", "PUNCH FX", "SUSTAIN", "PITCH",
-    "REV BASS", "PUNCH", "CLEAN",
+    "REV BASS", "PUNCH", "CLEAN", "SCREAM", "SUB",
 #if LAY_CPU
     "SYSTEM", "METER",
 #endif
@@ -85,7 +85,7 @@ static const char *const MR_NAME[] = {"GRIT", "STACK", "DRIVE ENV", "TOK", "WAVE
 static const char *const MR_SAY[] = {
     "AN EFFECT ON THE SUB ALONE", "AN EFFECT ON THE GRIT ALONE", "AN EFFECT ON THE HIT ALONE", "AN EFFECT ON THE PUNCH ALONE",
     "THE DIRT HELD UP AS IT RINGS", "HOW IT FALLS, HOW NOTES SLIDE", "HOW THE REVERSE BASS RISES", "THE 909 PUNCH, DARK TO BRIGHT",
-    "A CLEAN SUB, A KICK BLENDED IN",
+    "A CLEAN SUB, A KICK BLENDED IN", "WHAT IT LEAVES, WHAT IT PUSHES", "THE SUB, ROUND TO GROWLING",
 #if LAY_CPU
     "WHAT EACH STAGE COSTS THE CPU", "THE CPU IN THE HEADER, 2ND CORE",
 #endif

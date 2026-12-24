@@ -54,8 +54,12 @@ static void k2_val_in(uint32_t id, uint8_t i, char *t);
 static uint8_t k2_offz;                  /* (TAIL's K4: AIR turned down to nothing last) */
 static uint8_t sk_quiet;                 /* (selk.c: a preset, a motion putting a knob back: nothing said, no safety) */
 static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
+static uint8_t k2_old;                   /* (24 Dec 2026: the knob asked for is the one MOTEUR 2's took the place of: MORE's
+                                          * SCREAM and SUB, kickpage.c ka_in) */
 static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
 {
+    if (k2_old)
+        return K2__;
     switch (ui.kpage) {
     case KP_PRESET: if (KCUT(KP_PRESET)) break; return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
     case KP_MAKE: if (KCUT(KP_MAKE)) break; return K2_BASE + (uint32_t)i;
