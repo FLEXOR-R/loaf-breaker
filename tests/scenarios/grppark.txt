@@ -47,10 +47,9 @@ wait 4200
 expect pgrp 0
 expect lane_kick 1
 # eight motions: ARP › MOTION K1 to M5 (OFF M1 M2 M3 M4 M5)
-tap ARP
-wait 150
-turn SELECT 5 10
-wait 150
+motab 1
+go MOTION
+wait 320
 expect opage 5
 turn K1 5 10
 wait 100

@@ -66,6 +66,24 @@ static int mo_used(uint32_t m)
             return 1;
     return 0;
 }
+#ifdef PLAT_HOST
+static uint8_t mo_show;                  /* (the simulator's motab 1: the tabs there with none recorded, to record a first one) */
+#else
+#define mo_show 0u
+#endif
+static int mo_here(void)                 /* (24 Dec 2026, LAY_MO_TAB) MOTION's tab is in ARP's row while a motion holds a lane or REC is on:
+                                          * whoever has recorded one has its page, nobody else a page that does nothing for them */
+{
+    uint32_t m;
+    if (LB_CUT_MOTION)
+        return 0;
+    if (!LAY_MO_TAB || mo_show || mo_arm)
+        return 1;
+    for (m = 0; m < MO_N; m++)
+        if (mo_used(m))
+            return 1;
+    return 0;
+}
 static void mo_clear(uint32_t m, uint32_t k)   /* (a lane, or MO_LANES: all four) */
 {
     uint32_t j;
@@ -405,3 +423,22 @@ static void draw_mset(void)
         cv_blit(0, 88u + band * 52u);
     }
 }
+#ifdef PLAT_HOST                         /* (a scenario's: motab 1: MOTION's tabs in ARP's row with none recorded, 0: as they are; expect
+                                          * motab: they are there) */
+static int mo_cmd(const char *cmd, const char *a, const char *b)
+{
+    (void)b;
+    if (strcmp(cmd, "motab"))
+        return 0;
+    mo_show = (uint8_t)(atoi(a) != 0);
+    ui.redraw |= RG_HEAD;
+    return 1;
+}
+static int mo_probe(const char *name, int *v)
+{
+    if (strcmp(name, "motab"))
+        return 0;
+    *v = mo_here();
+    return 1;
+}
+#endif

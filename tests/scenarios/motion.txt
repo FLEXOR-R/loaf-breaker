@@ -3,10 +3,10 @@
 # away, the motion puts it back as the loop comes round; K1 OFF: no more; K4 CLEAR (five detents right) empties the lane.
 #   app/build/host/loaf-breaker_host tests/scenarios/motion.txt app/build/scenarios
 wait 4200
-tap ARP
-wait 150
-turn SELECT 5 10
-wait 150
+expect motab 0   # (24 Dec 2026: MOTION's tab is in ARP's row where a motion is recorded, or its REC on: none here yet)
+motab 1          # (there to record a first one)
+go MOTION
+wait 320
 expect opage 5
 expect mo 0
 turn K2 1 10
@@ -28,6 +28,8 @@ wait 100
 expect mo 1
 expect selk1_fn 5
 expect mofn0 6
+motab 0
+expect motab 1   # (one is recorded: its tab there by itself)
 expect mon0 >3
 shot motion.png
 # REC off: DRIVE turned down by hand; the motion brings it back up as the loop comes round (64 steps, 5.6 s at 170)
@@ -67,3 +69,12 @@ turn K4 5 10
 wait 100
 expect mon0 0
 expect mofn0 0
+# none left, REC off: the tab goes, but never under the hand: the page stays until the next press or tab
+expect motab 0
+expect opage 5
+turn SELECT 1 10
+wait 100
+expect opage <5
+turn SELECT 12 10
+wait 100
+expect opage <5

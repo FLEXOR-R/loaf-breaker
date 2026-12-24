@@ -5,10 +5,9 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/mset.txt app/build/scenarios
 wait 4200
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
-tap ARP
-wait 150
-turn SELECT 6 10
-wait 150
+motab 1       # (its tabs, while none is recorded: 24 Dec 2026)
+go M_SET
+wait 320
 expect opage 6
 turn K1 13 10   # (0.9.99: M1>M4 after M1-M8 and the four pairs)
 wait 100
@@ -76,12 +75,12 @@ wait 100
 turn K4 5 10
 wait 100
 expect mused 5
-# MOT, the last black-key function (ARP › BLK K3, left of R8): a press, the motions off; again, on
-go ASSIGN
+# MOT, a black-key function no longer offered (24 Dec 2026) and still played by a key that has it: a press, the motions
+# off; again, on
+bkput 1 MOT
+go BLACK
 wait 150
 expect opage 1
-bkto MOT
-wait 200
 expect bk_fn 28
 tap HOME
 wait 200

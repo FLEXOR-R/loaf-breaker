@@ -63,3 +63,7 @@
 - PRESET 1-4 stored where PRESETS says SAVE STORES (24 Dec 2026; track.c `kpre_store`): KICK › MORE › ASSIGN writes
   over the one it names, as ever; ARP › ASSIGN (its SAVE said DONE and stored nothing) and KICK › MORE › KNOBS store
   an empty one only: a stored one is never written over from a page that doesn't name it. Scenario assignpre.
+- MOTION in the next LOAF BREAKER (24 Dec 2026, branch next): its engine back (app.c `kmo.m`, saved with km2; the prototype that had cut it lost the
+  motions at SAVE), whole and as 0.9.138 plays it. Its tabs (MOTION, M SET) are in ARP's row where a motion holds a lane or REC is on (`mo_here`,
+  LAY_MO_TAB): whoever has recorded one has them, nobody else. The MOT key is off the grid; a key that has it plays it. A scenario that records a first
+  one: `motab 1`; `bkput K NAME` puts any function on black key K. The CUSTOMs without it, as before.

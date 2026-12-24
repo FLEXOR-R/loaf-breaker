@@ -26,10 +26,20 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
                                           * tabs, row, SEL locked, forgotten here as at a power-on: HOME, 24 Dec 2026) */
 {
     memset(&ui, 0, sizeof ui);
+#if !LB_CUT_MOTION
+    mo_show = 0u;
+#endif
 }
+/* a scenario's commands and what it can expect, a function a file, beside the code it reads (page.h says how); the names below, older,
+ * are asked last: a new one never goes into their table, where two branches' lines would read each other's value */
+static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {mo_cmd};
+static int (*const PROBE[])(const char *name, int *v) = {mo_probe};
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {
     (void)a; (void)b; (void)c; (void)d;
+    for (uint32_t q = 0; q < sizeof CMD / sizeof CMD[0]; q++)   /* (each file's own first, page.h) */
+        if (CMD[q](cmd, a, b))
+            return 1;
 #if LB_KM2
     if (!strcmp(cmd, "khash")) {         /* khash keep: the kick playing as it is now, every byte of its settings; khash same:
                                           * it must be that kick again; khash other: it must not (22 Dec 2026, MOTEUR 2) */
@@ -96,6 +106,21 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         bad |= n >= 64u;
         host_fails += bad;
         printf("%s key %u %s (%u turns)\n", bad ? "FAIL" : "  ok", (unsigned)ui.bk_sel + 1u, w, (unsigned)n);
+        return 1;
+    }
+    if (!strcmp(cmd, "bkput")) {         /* bkput K NAME: black key K (1..11) does NAME (BKF_NAME), as a save has it, off the grid or
+                                          * not; the layout CUSTOM (24 Dec 2026: MOT and the others no longer offered, still played) */
+        uint32_t f, k = (uint32_t)atoi(a) - 1u;
+        for (f = 0; f < BKF_N && strcmp(BKF_NAME[f], b); f++)
+            ;
+        if (k > 10u || f >= BKF_N) {
+            host_fails++;
+            printf("FAIL bkput %s %s\n", a, b);
+            return 1;
+        }
+        bk_custom_of();
+        set.bkeys.bk[2u + k] = (uint8_t)f;
+        set_dirty = 1u;
         return 1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
@@ -628,6 +653,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 #define V_NONE (-2147483647 - 1)
 int app_expect(const char *what, int *got)
 {
+    for (uint32_t q = 0; q < sizeof PROBE / sizeof PROBE[0]; q++)   /* (each file's own first, page.h; the table below last) */
+        if (PROBE[q](what, got))
+            return 1;
 #if LB_AG                                 /* (23 Dec 2026: LEVEL's AUTO GAIN: the kick's reading (half dBs, 81 0 dB; 0 none),
                                           * to be heard as it plays, heard in silence, THIS KICK, its TRIM; AUTO GAIN; the
                                           * kick heard in silence + 1; the gains as posted (hundredths of dB); the next kick

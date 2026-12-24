@@ -14,8 +14,9 @@ wait 450
 turn K2 60 10
 wait 450
 turn K2 -3 10
-go ARP
-wait 320
+motab 1          # (24 Dec 2026: MOTION's tab with none recorded yet, to record a first one)
+turn SELECT 2 10
+wait 150
 expect opage 5
 tap PLAY
 wait 300
@@ -40,7 +41,8 @@ expect mofn0 38
 reboot
 wait 4200
 expect mofn0 38
-go PERFORM
+expect motab 1   # (the tab there by itself: one is recorded)
+go MOTION
 wait 480
 expect opage 5
 shot kickmotion_b.png
@@ -75,7 +77,8 @@ wait 450
 turn K1 13 10
 wait 200
 expect selk1_fn 13
-go ARP
+motab 1
+turn SELECT 2 10
 wait 150
 expect opage 5
 turn K1 -10 10
@@ -116,13 +119,13 @@ wait 50
 expect k2fix 2    # (from 0: the repaired one)
 wait 300
 kset src.fix 0
-go ASSIGN
+turn SELECT -2 10
 wait 150
 expect opage 3
 turn K1 -6 10
 wait 200
 expect selk1_fn 8
-go ARP
+turn SELECT 2 10
 wait 150
 turn K2 1 10
 wait 100

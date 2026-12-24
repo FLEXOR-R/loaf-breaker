@@ -208,7 +208,8 @@ static const uint8_t BK_GRID[BKG_R][10] = {
     {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
 #endif
 #else
-    {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (CUSTOM: no MOTION) */
+    {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION || LAY_MO_TAB ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (MOT: a key that has it
+                                          * keeps it; CUSTOM: no MOTION) */
 #endif
 #if LB_NOKICK                            /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève tout ce qui sert au kick":
                                           * no KICK row, no SCULPT) */

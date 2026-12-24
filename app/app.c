@@ -2615,9 +2615,17 @@ _Static_assert(sizeof(km2_t) + sizeof(motion_t) <= 3840u, "km2 and the motions s
 static struct {                         /* (5 Dec 2026: km2 and the motions one after the other, as in OBJ_KMEM2: km2_save
                                           * writes them as they are, no copy; the pool's) */
     km2_t k;
+#if !LB_CUT_MOTION
+    motion_t m;
+#endif
 } kmo PLAT_POOL;
 #define km2 kmo.k
+#if LB_CUT_MOTION                        /* (no motion in RAM: nothing reads mo there; the object's bytes kept, km2_save) */
 #define mo (*(motion_t *)(void *)lb_bu_buf)
+#else
+#define mo kmo.m
+_Static_assert(offsetof(__typeof__(kmo), m) == sizeof(km2_t), "the motions right after km2, as saved");
+#endif
 
 extern uint8_t lb_bu_buf[];
 static void mo_defaults(void)
@@ -3151,6 +3159,17 @@ static int km2_save(void)                /* (KICK 11-20; the motions behind them
                                           * read back and written again as they were, for 0.9.138; the parked group is
                                           * saved first, store_all: lb_bu_buf is free) */
 {
+#if !LB_CUT_MOTION                       /* (km2, then the motions, one object: kmo as it is) */
+    int r;
+#if LB_KM2
+    mo_new(1u);                          /* (its lanes of a new function: saved empty, then back) */
+#endif
+    r = plat_store_save(OBJ_KMEM2, &kmo, sizeof kmo);
+#if LB_KM2
+    mo_new(2u);
+#endif
+    return r;
+#else
     int n;
     lu_free_bu();
     n = lbs_load(OBJ_KMEM2, lb_bu_buf, 3840u);
@@ -3158,6 +3177,7 @@ static int km2_save(void)                /* (KICK 11-20; the motions behind them
         n = (int)sizeof km2;
     memcpy(lb_bu_buf, &km2, sizeof km2);
     return plat_store_save(OBJ_KMEM2, lb_bu_buf, (uint32_t)n);
+#endif
 }
 _Static_assert(sizeof kls <= 3840u, "the KICK LAB and set2 fit one object");
 static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after it, one object: kls as it is) */
@@ -4952,6 +4972,18 @@ void app_init(void)
                                           * KICK LAB's line above may have cleared their LAB: theirs read after) */
         km2_lab_clear();
         int kn = lbs_load(OBJ_KMEM2, lb_bu_buf, sizeof lb_bu_buf);
+#if !LB_CUT_MOTION
+        mo_defaults();                   /* (0.9.85: the motions; a save before them: none) */
+        if (kn == (int)(sizeof km2 + sizeof mo) && lb_bu_buf[sizeof km2] == MO_TAG)
+            memcpy(&mo, lb_bu_buf + sizeof km2, sizeof mo);
+        else if (kn == (int)(sizeof km2 + MO_OLD_SIZE) && lb_bu_buf[sizeof km2] == MO_TAG) {
+            const uint8_t *o = lb_bu_buf + sizeof km2;   /* (0.9.85-0.9.98: four motions; M1-M4 kept, M5-M8 empty) */
+            memcpy(&mo, o, 4u);
+            memcpy(mo.fn, o + 4u, MO_N_OLD * MO_LANES);
+            memcpy(mo.pat, o + 4u + MO_N_OLD * MO_LANES, sizeof mo.pat);
+            memcpy(mo.v, o + 4u + MO_N_OLD * MO_LANES + sizeof mo.pat, MO_N_OLD * MO_LANES * MO_STEPS);
+        }
+#endif
         if (kn >= (int)sizeof km2)       /* (fewer: MOTION out: its bytes stay in the object, km2_save) */
             memcpy(&km2, lb_bu_buf, sizeof km2);
         if (kn < (int)sizeof km2 || km2.magic != KM2_MAGIC)

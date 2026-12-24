@@ -6,9 +6,6 @@
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
 # S1a
-kickmotion S1a MOTION's engine back
-motion S1a MOTION's engine back
-mset S1a MOTION's engine back
 beginner S1a to drop: its function is gone; what it says of saves goes into oldsave
 beginnertour S1a to drop: its function is gone; what it says of saves goes into oldsave
 novice S1a to drop: its function is gone; what it says of saves goes into oldsave
@@ -35,7 +32,6 @@ splitblend S1b its walk
 alien S1c its walk
 brkview S1c its walk
 drumrec S1c its walk
-grppark S1c its function has moved
 kickbank S1c its function has moved
 longplay S1c its walk
 seqbsq S1c its walk

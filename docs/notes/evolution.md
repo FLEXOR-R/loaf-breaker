@@ -35,7 +35,7 @@
   commit is their merge: one row of tabs a button, four effects and SPACE, one DROP page, the drums' LABs and ROOM out, the sixth break (SATAN 200, its
   number after the player's own breaks: nobody's move). Then, before any page moves: the CI's lists as files (publishing.md), main.c and track.c cut
   into files, the simulator starting as the FM-1 does, the defaults 0.9.138's again with a new FM-1's written over them, R KILL for everybody (ui.md,
-  kick-keys.md). Half built: a saved MOTION is kept in the save but not played until its engine is back.
+  kick-keys.md). app/lb_layout.h: what left the pages, a switch a line.
 - What an owner of 0.9.137 or 0.9.138 gets on it, measured in the simulator (24 Dec 2026): random evenings SAVEd there, opened and SAVEd here, hold the
   same bytes but PITCH (0 at every start), the save's mark, WHAT'S NEW seen and AUTO GAIN's tag; ten seconds of PLAY are the same samples, but for a drum
   made in a LAB or with ROOM (0.9.138 with those two silenced plays it sample for sample as here); the player's own breaks keep their numbers.

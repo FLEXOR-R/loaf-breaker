@@ -35,7 +35,7 @@
 #define LB_CUT_DRUMS (LB_CUSTOM && !LB_KICKER && !LB_BREAK)   /* (the snare, hat, clap: the CUSTOM's out, KICKER's and
                                           * BREAK's kept: BREAK v2, 19 Dec 2026, FLEXOR: "remettre les drums") */
 #define LB_CUT_WT (LB_CUSTOM && !LB_KICKER)   /* (the public firmware keeps the tables a saved kick may be on, no page) */
-#define LB_CUT_MOTION 1  /* (MOTION, M SET, the MOT key) */
+#define LB_CUT_MOTION (LB_CUSTOM && !LB_KICKER)  /* (MOTION, M SET, the MOT key) */
 #define LB_NOBRK (LB_CUSTOM && LB_KICKER)        /* (KICKER: no break heard, nor its pages) */
 #define LB_NOKICK (LB_CUSTOM && LB_BREAK)        /* (BREAK: no kick heard, nor its pages) */
 #define LB_CUT_SFX (LB_CUSTOM && !LB_CUSTOM_SFX)       /* (what the CUSTOM leaves out, each switch put back on its own) */

@@ -40,13 +40,9 @@ static uint32_t rm_t, rm_click_t;
 static uint32_t rec_mod(void) { return rec_bk() && (rm_hold || rm_lock); }
 static const uint8_t OP_ORD[9] = {0u, 1u, 2u, 7u, 8u, 3u, 4u, 5u, 6u};   /* (ARP's tabs in order: REC BLK and REC ASN
                                           * after SEL BLK, shown in REC MODE BLACK KEYS only) */
-#if LB_CUT_MOTION                            /* (CUSTOM: no MOTION, nor M SET: their tabs 5 and 6, the last two) */
-#define OP_N(r) ((r) ? 7u : 5u)
-#else
-#define OP_N(r) ((r) ? 9u : 7u)
-#endif
-static uint32_t op_n(void) { return OP_N(rec_bk()); }
-static uint32_t op_at(uint32_t i) { return rec_bk() ? OP_ORD[i % OP_N(1)] : i % OP_N(0); }   /* (the i-th tab's page) */
+static uint32_t op_n(void) { return (rec_bk() ? 7u : 5u) + (mo_here() ? 2u : 0u); }   /* (MOTION and M SET, 5 and 6, the last two:
+                                          * where a motion is recorded, never in the CUSTOM) */
+static uint32_t op_at(uint32_t i) { return rec_bk() ? OP_ORD[i % op_n()] : i % op_n(); }   /* (the i-th tab's page) */
 static void home_back(void)              /* (LOAF BREAKER, 0.9.2, FLEXOR: a page's button again, where SELECT and
                                           * ALGORITHM move in it: back to HOME, the main page) */
 {
