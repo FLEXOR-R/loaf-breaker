@@ -58,7 +58,25 @@ static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE
     mb_magic_preset(&set.fx.slot[3], &set.mbc[3]);
 #endif
 }
-static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black keys: FLEXOR LAYOUT */
+static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a kick's own four; RESET, THIS KICK) */
+{
+    set.selk_asg = set.selk_asg2 = 0u;
+    set.selk_hi &= 112u;                 /* (bits 4-6 the kick's TER, DRV, SUB off) */
+    memset(set2.skx, 0, 4u);
+}
+static void fact_keys(void)              /* the black keys: FLEXOR LAYOUT; SEL + K1-K4 on the twenty kicks (S5a: SPEC 3.1) */
+{
+    uint32_t k;
+    set.bkeys.bk[1] = BKP_FLEXOR;
+    fact_knobs();
+    for (k = 0; k < KICK_MEMS; k++) {
+        kx_at(k)[0] = set.selk_asg;
+        kx_at(k)[1] = set.selk_asg2;
+        *kxh_at(k) = (uint8_t)((*kxh_at(k) & 112u) | (set.selk_hi & 143u));
+        memcpy(set2.skxm[k], set2.skx, 4u);
+    }
+}
+static void fact_look(void) { def_look(); }   /* the screen and the lights (S6: LIGHTS GLOW 7; RESET, KEYS AND KNOBS has them from here) */
 /* P1-P8; only_empty: over a player's own save, the first eight patterns with nothing in them (READY SCENES, S6) */
 static void fact_scenes(int only_empty)
 {
@@ -112,6 +130,7 @@ static void fact_all(void)
     fact_drums();
     fact_mix();
     fact_keys();
+    fact_look();
     fact_scenes(0);
     fact_drops();
     fact_chains(0);
