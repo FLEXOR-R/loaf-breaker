@@ -41,7 +41,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S5 0 texts: none is left. The parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
+layout S5 0 texts: none is left. The parts no scenario opens yet: CHAOS's last three (S5)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio

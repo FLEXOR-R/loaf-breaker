@@ -9,7 +9,8 @@
   - *The map*: seven tabs (SELECT), twenty-five parts (ALGORITHM, both round, each tab as it was left), PRESETS the kick (on FX1, FX2 the effect; SEL +
     PRESETS the kick there). PRESET: SOUND MAKE LEVEL MORE. ATTACK: HIT PUNCH. BODY: SUB PITCH SHAPE BASS. TAIL: TAIL END GATE. DIST: DRIVE DISTO SCREAM
     HARM WRECK XSUB LAST. EQ: PRE EQ, MID EQ, KICK EQ. FX: FX1 FX2. And five stages at their row's end while the kick uses them: TOK, GRIT, STACK, WAVE,
-    DRIVE ENV. White keys, stopped: 1 the kick, 2 3 4 the drums (kkeys.c `drum_hear`); playing, the slices. SEL + ARP copies the kick; SEL + REC, below.
+    DRIVE ENV (its chip says ENV, as on 0.9.138: DIST's eight then stand in the larger letters, FLEXOR of that row on 20 Dec: "c'est pas très lisible"; WAVE's
+    says WT with both there). White keys, stopped: 1 the kick, 2 3 4 the drums (kkeys.c `drum_hear`); playing, the slices. SEL + ARP copies the kick; SEL + REC, below.
   - *How it is written*: ui/kickpage.c (included at the end of ui/kick.c), the door `KP_DOOR` (ui/page.h says what each of its functions is for;
     never `page_turn` nor `pg_go` from a door). Nothing of a sound is kept or worked out there. **A card is an address**, {old part, its knob}
     (`K_(p, k)`): the number the Studio, the VST, the scenarios and these notes know a setting by; it never moves. `KN[]` is the whole menu, a line a
@@ -19,7 +20,7 @@
     `kp_go`: ui.ksect the tab, ui.kpos[] each one's part. `kick_part N` (scenarios, Studio): the page whose four knobs are that old part's, else the old part
     by its number, its cards as before.
   - *The picture* (`kick_picture`, `kv_poll`): one view, the kick in time and in colour, **as the engine gets it** (app.c `kick_now`: its keys, its modes, its
-    KICK EQ and FX aside), the SUB's note over it, END and STACK's marks, its note at the right; EQ, XSUB, DISTO and WAVE have their own. The note's line is the one
+    KICK EQ and FX aside), the SUB's note over it, END and STACK's marks, its note at the right; EQ, XSUB and WAVE have their own. The note's line is the one
     the voice made (`kv_hz`, dsp `kick_pic_note`) on every kick, 30 Hz at the bottom, 4 kHz at the top, a black edge to it: the guessed one of before (909 SUBs) went
     unseen over a white and yellow kick (FLEXOR's KICK 1 6 8 20) and was 320 B more. The WAVE view's words are out too (464 B of SRAM). Worked out a slice a
     frame, drawn again as soon as a knob or a key changes the kick, playing too. A save's length of picture (`ezoom`, 750 MS on FLEXOR's) is kept and said at

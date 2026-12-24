@@ -72,8 +72,8 @@ static const char *const KP_SAY[30] = {
     "AN EFFECT ON THIS KICK ALONE", "A SECOND ONE, AFTER FX1"};
 static const char *const KP_PART[30] = {
     "SOUND", "MAKE", "LEVEL", "MORE", "HIT", "PUNCH", "TOK", "SUB", "PITCH", "SHAPE", "BASS", "GRIT", "TAIL", "END", "GATE", "STACK",
-    "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "DRIVE ENV", "PRE EQ", "MID EQ", "KICK EQ", "FX1", "FX2"};
-#define KP_WT "WT"                       /* (WAVE's chip while DRIVE ENV is there too: nine names) */
+    "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "ENV", "PRE EQ", "MID EQ", "KICK EQ", "FX1", "FX2"};
+#define KP_WT "WT"                       /* (WAVE's chip while DRIVE ENV is there too: nine names; ENV, DRIVE ENV's, as 0.9.138's row says it) */
 #define KP_NEW "K2 K3 K4: NEW SUBS, PUNCHES, HITS"   /* (SOUND's sentence on a 909, 909, CLICK) */
 /* MORE's settings (ui/kickpage.c MR_*); the sentence of those with no page of their own, from SUB FX on: a page's is KP_SAY's */
 static const char *const MR_NAME[] = {"GRIT", "STACK", "DRIVE ENV", "TOK", "WAVE", "SUB FX", "GRIT FX", "HIT FX", "PUNCH FX", "SUSTAIN", "PITCH",
