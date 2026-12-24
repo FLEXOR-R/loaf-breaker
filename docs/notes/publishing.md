@@ -58,6 +58,11 @@
   reste en 0.9 dans tous les cas"): 0.9.100, 0.9.101 ... (the package A+2 . B + C/100 . C%100: 0.9.100 is 2.10.0, up to
   0.9.999); never a 0.10.x, it would sort under them. Don't tag by hand. (`scripts/next_version.sh` and
   `VERSION` are CHOPPAH's main branch's.)
+- **The 1.0** (FLEXOR, the night of 24 to 25 Dec 2026, after forty minutes on the next LOAF BREAKER and the pictures of its kick menu: "Ok c'est super
+  on continue comme ça et la 1.0 sortira bien assez tôt"): it is where this work goes, and nothing hurries it. The number stays 0.9.x until they say
+  otherwise (28 Nov 2026: "on reste en 0.9 dans tous les cas"). When the next LOAF BREAKER is whole and they are ready for "publie", ask once: 1.0.0
+  (written in `./LOAF_FROM`, the package 3.0.0) or the next 0.9.x. What the PRD still wants before it (M8): installs over M-VAVE's own firmware and
+  over another one, another firmware put back over it, an hour's play, the breaks' rights.
 - **Always push to GitHub after changes** (Laurens' standing rule, 4 Nov 2026): commit and push as soon as a change is
   done, before moving on: to `dev` (a TEST build for FLEXOR), never straight to `loaf` (FLEXOR, 12 Nov 2026); `loaf`
   takes dev when FLEXOR asks for a release. Work that doesn't build or fit yet goes to a branch of its own.
