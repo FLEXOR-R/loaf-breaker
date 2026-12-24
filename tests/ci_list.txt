@@ -239,3 +239,4 @@ scenechain
 scenedrop
 chainsave
 homewhole
+editparts

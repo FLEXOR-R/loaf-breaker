@@ -1,0 +1,168 @@
+# EDIT, KICK: EVERY PART OF THE SEVEN TABS, ITS CARDS (24 Dec 2026, TEST 1 played as a stranger): each knob named has its value drawn, a knob without a name moves
+# nothing (`cards`). BODY's MACRO had four empty cards and dead knobs, DIST's WT the names of the wavetable over the kick's level, DISTO's and SCREAM's amounts and
+# nothing: their pages were out, their chips still in the row. And WT's four turn the wavetable: the table named, the curve named.
+#   app/build/host/loaf-breaker_host tests/scenarios/editparts.txt app/build/scenarios
+wait 4200
+expect news 0
+tap EDIT
+wait 300
+# PRESET
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# ATTACK
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# BODY
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# TAIL
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# DIST
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# EQ
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+cards
+turn ALGO 1
+wait 100
+turn SELECT 1
+wait 200
+# DIST, WT: the four are the wavetable's own, the kick's level isn't among them
+expect kick_vol 80
+pg DIST 1
+wait 700
+turn K4 1
+wait 100
+expect_msg TABLE / FAT
+turn K1 10 10
+wait 100
+expect_msg POSITION / TAPE
+turn K3 10 10
+wait 100
+expect_msg SCAN / +
+turn K2 3 10
+wait 100
+expect_msg DRIVE / +
+expect kick_vol 80
+# BODY, MACRO: SUB, PUNCH, GRIT, INTENSITY
+pg BODY
+wait 200
+turn ALGO 7 20
+wait 300
+turn K4 -10 10
+wait 100
+expect_msg INTENSITY / 6
+turn K1 -10 10
+wait 100
+expect_msg SUB / 
