@@ -42,7 +42,7 @@ wait 300
 texts
 turn SELECT 5 10
 wait 300
-expect_text EQ BEFORE THE DISTO
+expect_text EQ BEFORE THE D
 turn ALGO 3 10
 wait 100
 texts
@@ -50,7 +50,7 @@ wait 100
 turn K1 1 10
 wait 300
 expect_text BETWEEN DRIVE AND DISTO
-expect_no_text EQ BEFORE THE DISTO
+expect_no_text EQ BEFORE THE D
 shot words_meq.png
 # ATTACK › CFX, the CLICK's effect: OFF, K2-K4 empty; a hand on K3 and K4 changes nothing
 turn SELECT -4 10

@@ -9,16 +9,17 @@ turn SELECT 3 10
 wait 150
 expect opage 3
 expect kpre 0
-# K1 on another function, PRESETS past the nine styles: PRESET 1, empty, the knobs kept
-turn K1 1 10
+# K1 on another function, the list's first (DISTO, whatever functions come after), PRESETS past the nine styles: PRESET 1,
+# empty, the knobs kept
+turn K1 -1 10
 wait 500
-turn K1 40 10
+turn K1 -40 10
 wait 150
-expect selk1_fn 18
+expect selk1_fn 3
 turn PRESET 9 60
 wait 200
 expect_msg PRESET 1 / EMPTY: SAVE STORES
-expect selk1_fn 18
+expect selk1_fn 3
 tap SAVE
 wait 300
 expect_msg PRESET 1 / STORED, SAVED
@@ -30,7 +31,7 @@ expect selk1_fn 5
 turn PRESET 9 60
 wait 200
 expect_msg STYLE / PRESET 1
-expect selk1_fn 18
+expect selk1_fn 3
 shot assignpre.png
 # SAVE on another page: the kicks alone, nothing stored
 turn PRESET 1 60
