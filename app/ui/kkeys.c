@@ -98,29 +98,6 @@ static void k16_value(uint32_t n, char *t)
         int_text(p, t + (p > 0));
     }
 }
-static void kk_take(uint32_t k)          /* SEL + key k on KICKS: the pattern's first kick bar its rhythm; again (or no kick
-                                          * there): as built in. Kept in the bank played, BANK 1 from BASE */
-{
-    uint32_t m = drum_now[DR_KICK][0];
-    kk_bank_t *b;
-    char t[8] = "KEY ";
-    kkb_fix();
-    if (!kkb_sel())
-        kx2.kkb_sel = 1u;
-    b = &kx2.kkb[kkb_sel() - 1u];
-    if (!m || (b->m[k] == m && !kr_tri(k))) {
-        b->m[k] = KR_MASK[k];
-        b->tri = (uint16_t)((b->tri & ~(1u << k)) | (k == 3u) << 3);
-        m = 0u;
-    } else {
-        b->m[k] = (uint16_t)m;
-        b->tri &= (uint16_t)~(1u << k);
-    }
-    int_text((int32_t)k + 1, t + 4);
-    app_say(t, m ? "THE PATTERN'S KICKS" : "AS BUILT IN");
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS;
-}
 static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys: the rhythm held, or none) */
 {
     uint32_t i, pl = playing_now(), on = kick_keys_page() && pl;
@@ -133,7 +110,8 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
         }
         k16_push();
     }
-    if (kr_lat >= 0 && (!pl || !kk_mode || !kk_lat)) {   /* (LATCH: stopped, K2 OFF or LATCH OFF end it) */
+    if (kr_lat >= 0 && (!pl || !kk_lat)) {   /* (LATCH: STOP or LATCH OFF end it; KICK KEYS OFF: it waits, back on it plays again,
+                                          * 24 Dec 2026) */
         kr_lat = -1;
         ui.redraw |= RG_BLOCKS;
     }
@@ -166,11 +144,156 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     }
     kick_rcn = 0u;
     kk_cn = 0u;                          /* (K2 off CHAIN: the chain gone) */
-    r = kr_key >= 0 ? kr_key : kr_lat;
+    r = !kk_mode ? -1 : kr_key >= 0 ? kr_key : kr_lat;
     kick_rhy = (uint16_t)(r < 0 ? 0u : kr_mask((uint32_t)r));
     kick_rtri = (uint8_t)(r >= 0 && kr_tri((uint32_t)r));
-    kick_rmode = (uint8_t)(on || kr_lat >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (a latched rhythm on every page; R KILL: 3) */
+    kick_rmode = (uint8_t)(on || r >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (a latched rhythm on every page; R KILL: 3) */
 }
 
-/* its door (ui/page.h), empty: today's code answers. S1b's to fill */
-static const page_t KK_DOOR = {0};
+static void kk_press(uint32_t i)         /* white key i pressed, KICK KEYS on: 1-15 a rhythm (playing: while held, or latched, or in the
+                                          * chain; stopped: one kick), 16 the kick once */
+{
+    if (i == 15u && !(ui.rec && playing_now())) {   /* (key 16: the kick once, on its TIMING, its PITCH; REC playing: written into the lane as
+                                          * ever) */
+        uint32_t q = k16_cfg() & 3u;
+        k16_n++;
+        app_say("KICK", !playing_now() || !q ? "ONE SHOT" : q == 1u ? "ONE SHOT ON 1/16" : q == 2u ? "ONE SHOT ON 1/8" : "ONE SHOT ON THE BEAT");
+        ui.aud_t = plat_ms();
+        ui.aud_d = 0u;
+    } else if (kk_mode == 4u && i < 15u) {   /* (18 Dec 2026, CHAIN: the key joins the chain, or leaves it) */
+        uint32_t j, f = KK_CN;
+        for (j = 0; j < kk_cn; j++)
+            if (kk_chn[j] == (int8_t)i)
+                f = j;
+        if (f < KK_CN) {
+            for (j = f; j + 1u < kk_cn; j++)
+                kk_chn[j] = kk_chn[j + 1u];
+            kk_cn--;
+            app_say("CHAIN", kk_cn ? "KEY OUT" : "EMPTY");
+        } else if (kk_cn < KK_CN) {
+            kk_chn[kk_cn++] = (int8_t)i;
+            app_say(kk_cn == 1u ? "CHAIN FROM" : "CHAIN THEN", kr_name_s(i));
+        } else
+            app_say("CHAIN", "FULL: 4 KEYS");
+    } else if (i == 15u || !playing_now()) {
+        midi_drum(DR_KICK);
+        app_say("KICK", i == 15u ? "ONE SHOT" : kr_name_s(i));
+        ui.aud_t = plat_ms();            /* (its card lit, as the keys stopped) */
+        ui.aud_d = 0u;
+    } else if (kk_lat) {                 /* (18 Dec 2026, LATCH: the key latches, the same again unlatches) */
+        kr_lat = (int8_t)(kr_lat == (int8_t)i ? -1 : (int8_t)i);
+        app_say(kr_lat < 0 ? "KICKS" : "KICKS LATCHED", kr_lat < 0 ? "UNLATCHED" : kr_name_s(i));
+    } else {
+        kr_key = (int8_t)i;
+        app_say("KICKS", kr_name_s(i));
+    }
+    ui.redraw |= RG_BLOCKS;
+}
+static uint32_t kk_lights(void)          /* the sixteen's lights, KICK KEYS on (page.h `lit`): REPLACE and R KILL 1 3 5 .. 15 lit as marks to find
+                                          * a key by, 2 4 .. 16 off, the glow and all (18 Dec 2026, FLEXOR: "un effet 1-2, 1-2"); CHAIN its
+                                          * keys; the key playing (held, latched, the chain's) lit, blinking where others are lit too */
+{
+    uint32_t i, m = 0u;
+    int32_t a = kr_key >= 0 ? kr_key : kr_lat;
+    if (kk_mode == 4u) {
+        for (i = 0; i < kk_cn; i++)
+            m |= 1u << kk_chn[i];
+        a = kick_rcn ? kk_chn[kick_rci % kick_rcn] : -1;
+    } else if (kk_mode == 1u) {
+        kk_ref = 0x5555u;
+        m = 0xAAAAFFFFu;
+    }
+    if (a >= 0 && a < 16) {
+        kk_act = (int8_t)a;
+        m &= ~(0x10001u << a);
+        m |= (kk_mode == 1u || kk_mode == 4u) && !(plat_ms() / 125u & 1u) ? 0x10001u << a : 1u << a;
+    }
+    return m;
+}
+
+/* KICKS' door (ui/page.h): K1 LATCH, K2 KICK KEYS, K3 and K4 PERFORM's; the white keys the rhythms, OFF the slices; SEL + HOME its three views */
+static const char *kd_name(uint32_t p, uint32_t k) { (void)p; return k > 1u ? home_name(k) : k ? "KICK KEYS" : "LATCH"; }
+static void kd_value(uint32_t p, uint32_t k, char *t)
+{
+    (void)p;
+    if (k > 1u)
+        home_value(k, t);
+    else
+        text_cat(t, !k ? (kk_lat ? "ON" : "OFF") : kk_rkil() ? "R KILL" : KK_NAME[kk_mode % 5u]);
+}
+static float kd_norm(uint32_t p, uint32_t k) { (void)p; return k > 1u ? home_norm(k) : -1.0f; }
+static const char *kd_wait(uint32_t p, uint32_t k)   /* (LATCH: OFF, the keys are slices; CHAIN, a key stays in by itself) */
+{
+    (void)p;
+    return k || (kk_mode && kk_mode != 4u) ? 0 : kk_mode ? KK_KEEPS : KK_FIRST;
+}
+static void kd_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    (void)p;
+    if (k > 1u)
+        home_turn(k, d);
+    else if (!k) {                       /* (18 Dec 2026, FLEXOR: the white keys' rhythms kept; not saved) */
+        kk_lat = (uint8_t)(d > 0);
+        app_say("LATCH", kk_lat ? "ON: A KEY KEEPS PLAYING" : "OFF: WHILE HELD");
+    } else {                             /* (FLEXOR: OFF, REPLACE, R KILL, ADD, KEYS ONLY, CHAIN) */
+        int32_t at = 0;
+        uint32_t c = kk_rkil() ? 5u : kk_mode;
+        while (at < 5 && KK_ORD[at] != c)
+            at++;
+        kx2.kkb_rsv[0] = (uint8_t)(KKM_TAG | KK_ORD[clamp(at + d, LB_NOBRK ? 1 : 0, 5)]);
+        app_say("KICK KEYS",
+                kk_rkil() ? "R KILL: KIL MUTES KEYS" : kk_mode == 1u ? "REPLACE WHILE HELD" : kk_mode == 2u ? "KEYS ONLY, NO SEQ" :
+                kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: 4 KEYS, BAR EACH" : "OFF: THE SLICES");
+        changed();
+    }
+}
+static int kd_white(uint32_t i, uint32_t down)
+{
+    if (!kick_keys_page())
+        return 0;
+    if (down && i < 16u)                 /* (SEL held too: 24 Dec 2026) */
+        kk_press(i);
+    return 1;
+}
+static uint32_t kd_lit(const brk_status_t *st)
+{
+    return kick_keys_page() ? kk_lights() : st->slice >= 0 && st->slice < 16 ? 1u << st->slice : 0u;
+}
+static int kd_view(void)
+{
+    kkv_put(pl_v16(), (kkv_view() + 1u) % KKV_N);
+    app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
+    set_dirty = 1u;
+    return 1;
+}
+static void kd_draw(const brk_status_t *st, uint32_t now)
+{
+    (void)now;
+#ifdef PLAT_HOST
+    home_n++;
+#endif
+    if (kkv_view())
+        draw_kkscroll(st, ui.keys);
+    else
+        draw_kkeys(st, ui.keys);
+}
+static const page_t KK_DOOR = {.say = KK_SAY, .name = kd_name, .value = kd_value, .norm = kd_norm, .wait = kd_wait, .turn = kd_turn,
+    .white = kd_white, .lit = kd_lit, .view = kd_view, .draw = kd_draw};
+#ifdef PLAT_HOST
+static int home_probe(const char *name, int *v)   /* (host.c PROBE[]) klatch the key latched, 1-15; krhy, krmode the rhythm the render has, how it
+                                          * goes with the pattern's kicks (0 in their place, 1 alone, 2 added, 3 R KILL); hdraw
+                                          * the times HOME's picture was drawn since asked last, in tens, hdraw0 0: counted from here */
+{
+    if (!strcmp(name, "klatch"))
+        *v = kr_lat + 1;
+    else if (!strcmp(name, "krhy"))
+        *v = kick_rhy;
+    else if (!strcmp(name, "krmode"))
+        *v = kick_rmode;
+    else if (!strcmp(name, "hdraw") || !strcmp(name, "hdraw0"))
+        *v = name[5] ? 0 : home_n / 10, home_n = 0;
+    else
+        return 0;
+    return 1;
+}
+#endif

@@ -10,3 +10,5 @@ kickkeep
 kickstudio
 autogain
 kickcpu
+homeflip
+kickspause

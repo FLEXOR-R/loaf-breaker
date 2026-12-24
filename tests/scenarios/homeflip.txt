@@ -1,0 +1,232 @@
+# HOME (24 Dec 2026, SPEC 2.1): alone, PERFORM, from another button's page and from its row's other tabs; on PERFORM, KICKS; on KICKS, PERFORM.
+# A second press less than 300 ms after the one that came changes nothing: two in a hurry land on PERFORM. SEL + HOME the page's other
+# view, kept with SAVE. PERFORM's four knobs, its wheels, its slices. PRESETS' short wheel: a pattern whose own KICK, BREAK or BRK SEQ is
+# all it has is a stop.
+#   app/build/host/loaf-breaker_host tests/scenarios/homeflip.txt app/build/scenarios
+wait 4200
+bkput 1 BSQ
+texts
+at PERFORM
+tap HOME
+wait 400
+at KICKS
+tap HOME
+wait 400
+at PERFORM
+expect_text PERFORM
+expect_text WHITE KEYS SLICES, BLACK KEYS EFFECTS
+expect_text HOLD A KEY: KICKS IN A RHYTHM
+
+# from another button's page: PERFORM, and a second press in a hurry changes nothing; one after 300 ms does
+tap SEQ
+wait 400
+at PATTERN
+tap HOME
+wait 100
+at PERFORM
+tap HOME
+wait 100
+at PERFORM
+tap HOME
+wait 400
+at KICKS
+tap SEQ
+wait 400
+tap HOME
+wait 400
+at PERFORM
+tap HOME
+wait 400
+at KICKS
+tap HOME
+wait 400
+at PERFORM
+
+# from this row's other tabs
+turn SELECT 3 30
+wait 100
+at BRK_SEQ
+tap HOME
+wait 100
+at PERFORM
+tap HOME
+wait 100
+at PERFORM
+turn SELECT -1 30
+wait 100
+at CHAOS
+tap HOME
+wait 400
+at PERFORM
+
+# SEL + HOME: the slices or one long wave, drawn as it scrolls; KICKS' three; BRK SEQ's 16 or 32 steps; the page stays
+go PERFORM
+wait 400
+expect hblocks 0
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 1000
+at PERFORM
+expect hblocks 1
+expect hdraw0 0
+wait 1000
+expect hdraw 0
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+at PERFORM
+expect hblocks 0
+expect_msg PERFORM VIEW / WAVEFORM
+expect dirty 1
+expect hdraw0 0
+wait 1000
+expect hdraw 2
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+expect hblocks 1
+expect_msg PERFORM VIEW / SLICES
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 400
+tap HOME
+wait 400
+at KICKS
+expect kkview 0
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+expect kkview 1
+expect_msg KICKS VIEW / TOP
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+expect kkview 2
+at KICKS
+turn SELECT 2 30
+wait 100
+at BRK_SEQ
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+expect plv16 1
+expect kkview 2
+at BRK_SEQ
+tap SAVE
+wait 1500
+expect dirty 0
+reboot
+wait 4200
+at PERFORM
+expect hblocks 0
+expect kkview 2
+expect plv16 1
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 100
+expect hblocks 1
+
+# PERFORM's knobs: GATE, BRK FLT, DRUM FLT, the player's own (SUB DECAY)
+expect_text GATE
+expect_text BRK FLT
+expect_text DRUM FLT
+expect_text SUB DECAY
+turn K1 -1 10
+wait 60
+expect_msg GATE / 95%
+turn K1 1 10
+wait 60
+expect_msg GATE / OFF
+turn K2 -3 10
+wait 60
+expect_msg DJ FILTER / LP
+turn K2 3 10
+turn K3 -4 10
+wait 60
+expect_msg DRUM FILTER / LP
+turn K3 4 10
+wait 60
+expect kick_dj 0
+turn K4 1 10
+wait 60
+expect_msg DECAY / 
+
+# ALGORITHM the break, PRESETS the pattern, the white keys the slices; stopped, the pattern shown at once
+expect brk 0
+turn ALGO 1 10
+wait 300
+expect brk 1
+turn ALGO -1 10
+wait 300
+expect brk 0
+
+# PRESETS: P1, written; the first empty one, the chains, round. P5 given a BREAK of its own, P9 a BRK SEQ, P12 a KICK: three stops more
+expect pattern 0
+tap SEQ
+wait 300
+tapkey w2
+wait 100
+tap HOME
+wait 400
+at PERFORM
+turn PRESET 1 10
+wait 100
+expect pattern 1
+turn PRESET 1 10
+wait 100
+expect pattern 0
+turn PRESET -1 10
+wait 100
+expect pattern 1
+tap SEQ
+wait 300
+turn PRESET 7 10
+wait 300
+expect pattern 8
+go BRK_SEQ
+wait 100
+turn PRESET 2 10
+wait 100
+expect pbp 3
+tap SEQ
+wait 300
+turn PRESET -8 10
+wait 300
+expect pattern 0
+tap HOME
+wait 400
+at PERFORM
+turn PRESET 1 10
+wait 100
+expect pattern 1
+turn PRESET 1 10
+wait 100
+expect pattern 8
+expect ppat 2
+turn PRESET 1 10
+wait 100
+expect pattern 0

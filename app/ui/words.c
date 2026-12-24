@@ -47,6 +47,8 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
+#define KK_FIRST "KICK KEYS FIRST"        /* (LATCH, KICK KEYS OFF) */
+#define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
 static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
 static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};
 static const char *const KQ_SAY[1] = {"WRITE THE RHYTHMS OF HOME, KICKS"};

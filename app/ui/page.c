@@ -5,8 +5,8 @@
 /* the row of tabs of each button, left to right: SELECT goes round the lines of one button (EDIT: of one group). lay and ms are their
  * owner's to change, a word each; the rest is the SPEC's section 2 */
 static const row_t ROW[ROWS] = {
-    [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 33},
-    [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 33},
+    [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 200},   /* (the views that scroll: 33 ms, home.c home_frame) */
+    [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 200},
     [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
     [R_PL] = {T_BRKSEQ, B_HOME, 0, D_PL, 0, 1, LY_LIST, 50},
     [R_CH] = {T_CHAOS, B_HOME, 0, D_CH, 0, 4, LY_WAVE, 200},   /* HOW MUCH, WHERE, FILL, GENERATOR */

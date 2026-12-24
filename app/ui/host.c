@@ -47,6 +47,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
 static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
     /* HOME: PERFORM, KICKS, BRK SEQ */
+    home_probe,
     /* SEQ */
     /* ENV, what every page has */
     /* EDIT: the KICK */

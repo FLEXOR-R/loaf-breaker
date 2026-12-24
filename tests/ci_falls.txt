@@ -9,6 +9,7 @@
 
 # S1b
 backup S1b its walk
+homeflip S1b merge1: HOME's 300 ms after a tab of its own row (S1d's, ui/main.c); PRESETS on a pattern with only a BREAK or a BRK SEQ of its own (S1e's, seq.c pat_wrote)
 brkcopy S1b its function has moved
 cdj S1b its walk
 dropppat S1b its walk

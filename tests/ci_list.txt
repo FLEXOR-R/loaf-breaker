@@ -245,3 +245,5 @@ held                     # (a key held is a page too, ui/held.c HELD[]; two at o
 edxall                   # (every number of a page or a part the Studio and the VST ask: ui/studio.c EDX_DOOR[], tests/edxall.lst)
 rstclick
 thebreak                 # (HOME, BRK SEQ: THE BREAK, a BP kept, copied, a row emptied and back)
+homeflip                 # (HOME: PERFORM, KICKS and back, SEL + HOME, PERFORM's knobs and wheels)
+kickspause               # (HOME, KICKS: KICK KEYS OFF a pause, R KILL, SEL + a white key)
