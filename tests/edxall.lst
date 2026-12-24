@@ -1,0 +1,318 @@
+# What every number of a page, of a KICK's part and of a drum's answers to the Studio and the VST, as 0.9.137 gave them (ui/studio.c
+# EDX_DOOR[], ui/kick.c KP_NUM and KP_LIST; scenario edxall). `page A B C`: PG_*, its part, FX's part or the black key; a card a knob,
+# NAME=what it says~its bar 0..200 (none: no bar), - no card; "nothing": answered by nothing, and said (code 2). None is ever given to
+# another function. A step that moves a function, or fills a door, looks at each line that changes, then keeps the list again:
+#   printf 'wait 4200\nedxall\n' > /tmp/e.txt; app/build/host/loaf-breaker_host /tmp/e.txt /tmp | grep -v '^host:'
+# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; kick 9 (INTENSITY) and 46 (POSITION) with S2; the drums'
+# numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
+# 27, 31, 43 and 47.
+page 0 0 0: GATE=OFF~200 | BRK FLT=OFF~100 | DRUM FLT=OFF~100 | SUB DECAY=578 MS~120
+page 0 1 0: nothing
+page 0 2 0: nothing
+page 0 3 0: nothing
+page 0 4 0: nothing
+page 0 5 0: nothing
+page 0 6 0: nothing
+page 0 7 0: nothing
+page 0 8 0: nothing
+page 0 9 0: nothing
+page 1 0 0: nothing
+page 1 1 0: nothing
+page 1 2 0: nothing
+page 1 3 0: nothing
+page 1 4 0: nothing
+page 1 5 0: nothing
+page 1 6 0: nothing
+page 1 7 0: nothing
+page 1 8 0: nothing
+page 1 9 0: nothing
+page 2 0 0: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
+page 2 0 1: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
+page 2 0 2: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
+page 2 1 0: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
+page 2 1 1: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
+page 2 1 2: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
+page 2 2 0: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
+page 2 2 1: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
+page 2 2 2: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
+page 2 3 0: FREQ=100HZ~70 | SPREAD=0%~0 | - | MIX=50%~100 + RING MOD, part 1 of 1
+page 2 3 1: FREQ=100HZ~70 | SPREAD=0%~0 | - | MIX=50%~100 + RING MOD, part 1 of 1
+page 2 3 2: FREQ=100HZ~70 | SPREAD=0%~0 | - | MIX=50%~100 + RING MOD, part 1 of 1
+page 2 4 0: - | - | - | - + EMPTY, part 1 of 1
+page 2 4 1: - | - | - | - + EMPTY, part 1 of 1
+page 2 4 2: - | - | - | - + EMPTY, part 1 of 1
+page 2 5 0: - | - | - | - + EMPTY, part 1 of 1
+page 2 5 1: - | - | - | - + EMPTY, part 1 of 1
+page 2 5 2: - | - | - | - + EMPTY, part 1 of 1
+page 2 6 0: nothing
+page 2 7 0: nothing
+page 2 8 0: nothing
+page 2 9 0: nothing
+page 3 0 0: CLOCK IN=OFF | CLOCK OUT=OFF | METER=OFF | BPM FINE=170.0
+page 3 1 0: PITCH=KEEP LEN | GRAIN=30 MS~57 | SNAP=1 SL | LEVEL=100%~200
+page 3 2 0: SKIN=RED | KICK EQ=ON | HINTS=OFF | AUTO SAVE=OFF
+page 3 3 0: EFFECT=CRT | ON / OFF=OFF | ROLL VIEW=ROLL | -
+page 3 4 0: nothing
+page 3 5 0: nothing
+page 3 6 0: nothing
+page 3 7 0: GLOW=6 | PULSE=OFF | PULSE ON=ALL KEYS | STYLE=FLASH
+page 3 8 0: nothing
+page 3 9 0: nothing
+page 4 0 0: nothing
+page 4 1 0: nothing
+page 4 2 0: nothing
+page 4 3 0: nothing
+page 4 4 0: nothing
+page 4 5 0: nothing
+page 4 6 0: nothing
+page 4 7 0: nothing
+page 4 8 0: nothing
+page 4 9 0: nothing
+page 5 0 0: BREAK=100%~200 | KICK=80%~160 | DRUMS=80%~160 | FX=100%~200
+page 5 1 0: BREAK=100%~200 | KICK=80%~160 | DRUMS=80%~160 | FX=100%~200
+page 5 2 0: COMP=OFF~0 | MAX OUT=-3 DB | FILTERS=CLASSIC | SPEAKER=ON
+page 5 3 0: DUCK=OFF~0 | RELEASE=75MS | TAKES=BREAK | -
+page 5 4 0: COMP=OFF~0 | MAX OUT=-3 DB | FILTERS=CLASSIC | SPEAKER=ON
+page 5 5 0: KICK=0.0 DB~100 | SNARE=0.0 DB~100 | HAT=0.0 DB~100 | WHEN=OFF~0
+page 5 6 0: AMOUNT=OFF~0 | LENGTH=30 MS~86 | RETURN=20 MS~57 | ON=SNARE
+page 5 7 0: nothing
+page 5 8 0: nothing
+page 5 9 0: nothing
+page 6 0 0: nothing
+page 6 1 0: nothing
+page 6 2 0: nothing
+page 6 3 0: nothing
+page 6 4 0: nothing
+page 6 5 0: nothing
+page 6 6 0: nothing
+page 6 7 0: nothing
+page 6 8 0: nothing
+page 6 9 0: nothing
+page 7 0 0: nothing
+page 7 1 0: nothing
+page 7 2 0: nothing
+page 7 3 0: nothing
+page 7 4 0: nothing
+page 7 5 0: nothing
+page 7 6 0: nothing
+page 7 7 0: nothing
+page 7 8 0: nothing
+page 7 9 0: nothing
+page 8 0 0: nothing
+page 8 1 0: nothing
+page 8 2 0: PATTERN=NEXT | KICK=SAME | BREAK=SAME | CRASH=100%
+page 8 3 0: nothing
+page 8 4 0: BARS=4 BARS | ROLL=SNARE ROLL | BREAK=PLAYS ON | GAP=NONE
+page 8 5 0: nothing
+page 8 6 0: SWEEP=HIGH-PASS | RISER=100% | GAP KEEPS=NOTHING | BUILD KICK=SAME
+page 8 7 0: nothing
+page 8 8 0: nothing
+page 8 9 0: nothing
+page 9 0 0: AMOUNT=70 %~140 | THRU=THRU | SWEEP=1 BAR | LATCH=OFF
+page 9 1 0: PRESET=FLEXOR | KEY=1 | EFFECT=ROLL 1/8 | -
+page 9 1 1: PRESET=FLEXOR | KEY=2 | EFFECT=ROLL 1/16 | -
+page 9 1 2: PRESET=FLEXOR | KEY=3 | EFFECT=ROLL 1/32 | -
+page 9 1 3: PRESET=FLEXOR | KEY=4 | EFFECT=DUB | -
+page 9 1 4: PRESET=FLEXOR | KEY=5 | EFFECT=ARP (OVERLAY) | ARP FX=RISE
+page 9 1 5: PRESET=FLEXOR | KEY=6 | EFFECT=KICK TRIPLETS | -
+page 9 1 6: PRESET=FLEXOR | KEY=7 | EFFECT=KICKS X4 | -
+page 9 1 7: PRESET=FLEXOR | KEY=8 | EFFECT=KICKS X2 | -
+page 9 1 8: PRESET=FLEXOR | KEY=9 | EFFECT=ARP (OVERLAY) | ARP FX=CHOP
+page 9 1 9: PRESET=FLEXOR | KEY=10 | EFFECT=CHAOS | -
+page 9 1 10: PRESET=FLEXOR | KEY=11 | EFFECT=KICKS OFF | -
+page 9 2 0: - | KEY=1 | SEL +=ITS OWN | REC MODE=BLACK KEYS
+page 9 2 1: - | KEY=2 | SEL +=ITS OWN | REC MODE=BLACK KEYS
+page 9 2 2: - | KEY=3 | SEL +=ITS OWN | REC MODE=BLACK KEYS
+page 9 2 3: - | KEY=4 | SEL +=ARP (OVERLAY) | REC MODE=BLACK KEYS
+page 9 2 4: - | KEY=5 | SEL +=REVERSE | REC MODE=BLACK KEYS
+page 9 2 5: - | KEY=6 | SEL +=FILTER | REC MODE=BLACK KEYS
+page 9 2 6: - | KEY=7 | SEL +=FILTER | REC MODE=BLACK KEYS
+page 9 2 7: - | KEY=8 | SEL +=RANDOM | REC MODE=BLACK KEYS
+page 9 2 8: - | KEY=9 | SEL +=GATE | REC MODE=BLACK KEYS
+page 9 2 9: - | KEY=10 | SEL +=VINYL BREAK | REC MODE=BLACK KEYS
+page 9 2 10: - | KEY=11 | SEL +=ITS OWN | REC MODE=BLACK KEYS
+page 9 3 0: nothing
+page 9 4 0: nothing
+page 9 5 0: nothing
+page 9 6 0: nothing
+page 9 7 0: nothing
+page 9 8 0: nothing
+page 9 9 0: nothing
+page 10 0 0: nothing
+page 10 1 0: nothing
+page 10 2 0: nothing
+page 10 3 0: nothing
+page 10 4 0: nothing
+page 10 5 0: nothing
+page 10 6 0: nothing
+page 10 7 0: nothing
+page 10 8 0: nothing
+page 10 9 0: nothing
+page 11 0 0: VIEW=WAVEFORM | WAVE TYPE=RGB | WAVE ZOOM=1 BAR | BREAK TIME=NORMAL
+page 11 1 0: nothing
+page 11 2 0: nothing
+page 11 3 0: nothing
+page 11 4 0: nothing
+page 11 5 0: nothing
+page 11 6 0: nothing
+page 11 7 0: nothing
+page 11 8 0: nothing
+page 11 9 0: nothing
+page 12 0 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
+page 12 1 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
+page 12 2 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
+page 12 3 0: nothing
+page 12 4 0: nothing
+page 12 5 0: nothing
+page 12 6 0: nothing
+page 12 7 0: nothing
+page 12 8 0: nothing
+page 12 9 0: nothing
+page 13 0 0: CHAOS=OFF~0 | ROLLS=OFF~0 | FILL=OFF | SEED=0
+page 13 1 0: CHAOS=OFF~0 | ROLLS=OFF~0 | FILL=OFF | SEED=0
+page 13 2 0: nothing
+page 13 3 0: nothing
+page 13 4 0: nothing
+page 13 5 0: nothing
+page 13 6 0: nothing
+page 13 7 0: nothing
+page 13 8 0: nothing
+page 13 9 0: nothing
+page 14 0 0: nothing
+page 14 1 0: nothing
+page 14 2 0: nothing
+page 14 3 0: nothing
+page 14 4 0: nothing
+page 14 5 0: nothing
+page 14 6 0: nothing
+page 14 7 0: nothing
+page 14 8 0: nothing
+page 14 9 0: nothing
+page 15 0 0: nothing
+page 15 1 0: nothing
+page 15 2 0: nothing
+page 15 3 0: nothing
+page 15 4 0: nothing
+page 15 5 0: nothing
+page 15 6 0: nothing
+page 15 7 0: nothing
+page 15 8 0: nothing
+page 15 9 0: nothing
+kick 0: SUB=90%~180 | PUNCH=70%~140 | GRIT=55%~110 | HIT=35%~70
+kick 1: LEVEL=90%~180 | PITCH=42HZ~86 | DECAY=578 MS~120 | TONE=60%~120
+kick 2: EFFECT=OFF~0 | - | - | -
+kick 3: LEVEL=70%~140 | PITCH=93HZ~90 | DECAY=97 MS~63 | TONE=70%~140
+kick 4: EFFECT=OFF~0 | - | - | -
+kick 5: LEVEL=55%~110 | PITCH=80HZ~60 | DECAY=256 MS~91 | TONE=70%~140
+kick 6: EFFECT=OFF~0 | - | - | -
+kick 7: LEVEL=35%~70 | PITCH=4.4KHZ~120 | DECAY=3 MS~40 | TONE=50%~100
+kick 8: EFFECT=OFF~0 | - | - | -
+kick 9: nothing
+kick 10: VOLUME=80%~160 | DISTO=OFF~0 | SCREAM=OFF~0 | PRESET=ROTTERDAM~27
+kick 11: LOW=0 DB~100 | MID=0 DB~100 | HIGH=0 DB~100 | MID FREQ=999HZ~100
+kick 12: LO FREQ=126HZ~100 | MID Q=1.10~100 | HI FREQ=5.7KHZ~100 | LEVEL=0 DB~100
+kick 13: - | - | - | -
+kick 13 more: - | - | - | -
+kick 13 mod: - | - | - | -
+kick 14: - | - | - | -
+kick 14 more: - | - | - | -
+kick 14 mod: - | - | - | -
+kick 15: AMOUNT=OFF~0 | SUB=110 HZ~100 | FIZZ=0~100 | SUSTAIN=0~100
+kick 16: DRIVE=0~100 | TYPE=FOLD~0 | SCREECH=OFF~0 | TAIL=0~100
+kick 17: AMOUNT=OFF~0 | HIT=OFF~0 | FADE=OFF~0 | TAME=OFF~0
+kick 18: DROP=0~100 | TIME=120 MS~133 | SHAPE=0~100 | HOLD=OFF~100
+kick 19: RUMBLE=OFF~0 | LENGTH=46 MS~100 | ASYM=OFF~0 | TUNE=0 ST~100
+kick 20: GLIDE=OFF~0 | REV BASS=OFF~0 | START=37% BEAT~100 | CURVE=SHARP~100
+kick 21: nothing
+kick 22: nothing
+kick 23: nothing
+kick 24: nothing
+kick 25: nothing
+kick 26: CLEAN SUB=0%~0 | MORPH=0%~0 | TO KICK=KICK 1~0 | -
+kick 27: nothing
+kick 28: MODE=CLASSIC~0 | NOTE=FREE~0 | CURVE=EXP~0 | END=OFF~0
+kick 29: FILTER=OFF~0 | F TIME=20MS~0 | DRIVE=OFF~0 | -
+kick 30: ATTACK=OFF~0 | CROSS=10MS~0 | FADE=2.0MS~0 | SOLO=BOTH~0
+kick 31: nothing
+kick 32: PRESET=ROTTERDAM~160 | SUB=909~0 | PUNCH=909~0 | HIT=CLICK~0
+kick 33: LEVEL=OFF~0 | TYPE=SQUARE~0 | PITCH=400HZ~0 | LENGTH=2 MS~0
+kick 34: DIVISION=OFF~0 | LENGTH=10%~0 | FADE IN=OFF~0 | ROLL SUB=OFF~0
+kick 35: LOW DB=0 DB~100 | LOW FREQ=80HZ~44 | LOW Q=0.80~80 | RESET=TURN 5X >~0
+kick 36: MID DB=0 DB~100 | MID FREQ=600HZ~107 | MID Q=1.00~80 | RESET=TURN 5X >~0
+kick 37: X FREQ=OFF~0 | SUB LEVEL=100%~100 | SUB DIRT=CLEAN~0 | SUB DECAY=OPEN~0
+kick 38: HIGH DB=0 DB~100 | HIGH FREQ=3.0KHZ~157 | HIGH Q=0.80~80 | RESET=TURN 5X >~0
+kick 39: TYPE=OFF~0 | AMOUNT=-~0 | TONE=-~0 | MIX=-~0
+kick 40: LOW DB=0 DB~100 | LOW FREQ=126HZ~100 | LOW Q=0.71~80 | LEVEL=0 DB~100
+kick 41: MID DB=0 DB~100 | MID FREQ=999HZ~100 | MID Q=1.10~100 | LEVEL=0 DB~100
+kick 42: HIGH DB=0 DB~100 | HIGH FREQ=5.7KHZ~100 | HIGH Q=0.71~80 | LEVEL=0 DB~100
+kick 43: nothing
+kick 44: 2ND=OFF~100 | 3RD=OFF~100 | 4TH=OFF~100 | 5TH=OFF~100
+kick 45: MODE=OFF~0 | DEPTH=-~0 | TIME=-~0 | TARGET=-~0
+kick 46: nothing
+kick 47: nothing
+kick 48: ALL KICKS=80%~160 | AUTO GAIN=OFF~0 | - | THIS KICK=0 DB~133
+kick 49: BAND=LOW~0 | GAIN=0 DB~100 | FREQ=100 HZ~100 | Q=0.8~67
+kick 50: CLIP=OFF~0 | PUSH=-~0 | OUT=-~0 | LAST=OFF~0
+kick 51: BASE=OWN~0 | DIRT=OWN~0 | DARK RAW=OFF~100 | DICE=NEW >~0
+kick 52: nothing
+kick 53: nothing
+kick 54: nothing
+kick 55: nothing
+kick 56: nothing
+kick 57: nothing
+kick 58: nothing
+kick 59: nothing
+SNARE 0: SOUND=909~35 | DRIVE=10%~20 | DECAY=220 MS~100 | LEVEL=80%~160
+SNARE 1: TUNE=185HZ~72 | TONE=60%~120 | SNAP=60%~120 | DIRT=SOFT~0
+SNARE 2: nothing
+SNARE 3: nothing
+SNARE 4: nothing
+SNARE 5: nothing
+SNARE 6: nothing
+SNARE 7: nothing
+SNARE 8: nothing
+SNARE 9: nothing
+SNARE 10: nothing
+SNARE 11: nothing
+HAT 0: SOUND=909 CH~80 | DRIVE=0%~0 | DECAY=70 MS~50 | LEVEL=60%~120
+HAT 1: TUNE=386HZ~130 | NOISE=60%~120 | CUT=70%~140 | OH DECAY=424 MS~136
+HAT 2: nothing
+HAT 3: nothing
+HAT 4: nothing
+HAT 5: nothing
+HAT 6: nothing
+HAT 7: nothing
+HAT 8: nothing
+HAT 9: nothing
+HAT 10: nothing
+HAT 11: nothing
+CLAP 0: SOUND=909~91 | DRIVE=10%~20 | DECAY=254 MS~96 | LEVEL=75%~150
+CLAP 1: TUNE=1.1KHZ~72 | TONE=50%~100 | SPREAD=43%~86 | DIRT=SOFT~0
+CLAP 2: nothing
+CLAP 3: nothing
+CLAP 4: nothing
+CLAP 5: nothing
+CLAP 6: nothing
+CLAP 7: nothing
+CLAP 8: nothing
+CLAP 9: nothing
+CLAP 10: nothing
+CLAP 11: nothing
+list P: 32 PRESET, 51 MAKE,
+list ATTACK: 7 HIT, 8 HIT FX, 3 PUNCH, 4 PUNCH FX, 30 STACK, 33 TOK,
+list BODY: 0 MIX, 1 SUB, 2 SUB FX, 5 GRIT, 6 GRIT FX, 18 SYNTH, 19 SYNTH +, 10 OUT,
+list TAIL: 28 TAIL, 29 TAIL +, 20 BASS, 26 CLEAN MORPH, 34 TAIL GATE,
+list DIST: 15 DISTO, 16 DISTO +, 17 SCREAM, 44 HARMONICS, 37 SUB SPLIT, 45 DRIVE ENV, 39 WRECK, 50 GLUE,
+list EQ: 35 PRE LOW, 36 PRE MID, 38 PRE HIGH, 49 MID EQ, 40 LOW, 41 MID, 42 HIGH,
+list FX1: 13 FX 1,
+list FX2: 14 FX 2,
+list MORE: 48 LEVEL,
+names 0, 55: R8, R16, R32, REV, FRZ, HLF, VNL, GAT, RND, FLT, DUB, ARP, KIL, DST, SUB, DRV, X2, X4, TRI, SDR, KBR, CHS, SPL, KCK, SNR, HAT, CLP, XSB, MOT, PEQ, KDR, KSN, KHH, KCP, SHR, SCH, BSQ, BTM, HRM, SCR, SCK, D+, WRK, MBD, DEN, PNC, GRT, HIT, BMX, NTE, MEQ, MOD, AIR, CRK, RSB,
+names 1, 55: ROLL 1/8, ROLL 1/16, ROLL 1/32, REVERSE, FREEZE, HALF SPEED, VINYL BREAK, GATE, RANDOM, FILTER, DUB, ARP (OVERLAY), KICKS OFF, DISTO, SUB FX, DRIVE, KICKS X2, KICKS X4, KICK TRIPLETS, SUB DRIVE, KILL BREAK, CHAOS, SPLIT, KICK, SNARE, HAT, CLAP, SUB SPLIT, MOTION, PRE EQ, KILL DRUMS, KILL SNARE, KILL HAT, KILL CLAP, SHRED MOVE, SHRED SCHEME, BRK SEQ, BREAK TIME, HARMONICS, SCREAM, SCREECH, DISTO +, WRECK, MB DRIVE, DRIVE ENV, PUNCH LAYER, GRIT LAYER, HIT LAYER, BREAK MIX, NOTE, MID EQ, KICK MODES, KICK AIR, KICK CRACK, ROLL SUB,
+names 2, 16: DIVE, RISE, RADIO, CRUSH, LO-FI, DIST, RING, CHOP, GATE, DUCK, PAN, BOOM, JET, KICK X2, KICK X4, KICK TRI,
+names 3, 38: DUCK, SCREAM, COMP, DISTO, DISTO +, DRIVE, D+ TYPE, D+ SCREECH, D+ TAIL, TUNE, DECAY, REV BASS, GLIDE, CLEAN SUB, MORPH, PITCH DROP, RUMBLE, PUNCH, DRUM FLT, HOLD, KICK FX, SUB DRIVE, PRE LOW, PRE MID, PRE HIGH, PRE LO FREQ, PRE MID FREQ, PRE HI FREQ, BRK FLT, XSUB FREQ, GATE, PRE LOW Q, PRE MID Q, PRE HIGH Q, DARK RAW, COLOUR, AIR, ROLL SUB,
+names 4, 18: REVERSE, ROLL 1/4, ROLL 3/16, ROLL 1/8, ROLL 3/32, ROLL 1/8T, ROLL 1/16, ROLL 1/16T, ROLL 1/32, ROLL 1/64, RISE, RUSH, DIVE, OCT DOWN, OCT UP, CUT, REST, STOP,
+names 5, 10: OFF, 1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64,
+names 6, 6: BREAK, LIVE, KICK, SCULPT, DRUMS, KICK +,
+names 7, 3: CHOPPAH, FLEXOR LAYOUT, CUSTOM,
+names 8, 15: OFF, M1, M2, M3, M4, M1+M2, M3+M4, M1>M4, M5, M6, M7, M8, M5+M6, M7+M8, M5>M8,

@@ -32,7 +32,7 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
 }
 /* a scenario's commands and what it can expect, a function a file, beside the code it reads (page.h says how); the names below, older,
  * are asked last: a new one never goes into their table, where two branches' lines would read each other's value */
-static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {mo_cmd, pg_cmd};
+static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {mo_cmd, pg_cmd, ed_cmd};
 static int (*const PROBE[])(const char *name, int *v) = {mo_probe, pg_probe};
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)
 {

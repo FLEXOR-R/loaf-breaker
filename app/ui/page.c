@@ -230,16 +230,11 @@ static void pg_seen(void)
     if (x && x->in)
         x->in(p);
 }
-static void pg_go(uint32_t r, uint32_t p)
+static void pg_put(uint32_t r, uint32_t p)
 {
-    uint32_t i, f = ROW[r].first;
-    if (p == PG_LEFT)
-        p = f + ui.pgl[r];
-    if (!pg_here(r, p))
-        p = pg_next(r, p, 1);
-    ui.hdisp = 0u;
+    uint32_t i;
     if (ROW[r].door == D_KP)
-        kp_go(r - R_KP, p - f);
+        kp_go(r - R_KP, p - ROW[r].first);
     else
         for (i = 0; i < AT_N; i++)
             if (AT[i].row == r && AT[i].part == p) {
@@ -254,6 +249,15 @@ static void pg_go(uint32_t r, uint32_t p)
         ui.pvoice = (uint8_t)(ui.einst - 1u);
         ui.pbig = 1u;
     }
+}
+static void pg_go(uint32_t r, uint32_t p)
+{
+    if (p == PG_LEFT)
+        p = ROW[r].first + ui.pgl[r];
+    if (!pg_here(r, p))
+        p = pg_next(r, p, 1);
+    ui.hdisp = 0u;
+    pg_put(r, p);
     ui.redraw |= RG_ALL;
     pg_seen();
     page_say();
@@ -289,18 +293,18 @@ static const char *page_wait(uint32_t k)
 static int page_turn(uint32_t k, int32_t d)
 {
     const page_t *x = pg_on();
-    const char *w;
+    const char *w = 0;
     uint32_t p = pg_part();
     if (!x)
         return 0;
     if (!x->name(p, k))
         return 1;                        /* (no card: nothing) */
-    w = page_wait(k);
+    for (; d && !(w = page_wait(k)); d -= d > 0 ? 1 : -1)
+        x->turn(p, k, d > 0 ? 1 : -1);   /* (one detent each: the Studio sends several at once) */
     if (w) {
         foot_say(w);
         return 1;
     }
-    x->turn(p, k, d);
     if (ROW[pg_row()].lay & LY_HEAR)
         hear_ask();
     ui.redraw |= RG_FOOT | RG_BLOCKS;

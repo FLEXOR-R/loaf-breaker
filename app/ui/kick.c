@@ -323,46 +323,72 @@ static int kfq_page(void) { return me_page() || kpx_page() || po_page() || ke_fq
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
                                             "SYNTH", "SYNTH +", "BASS", "KNOBS"};   /* (then K1 SET .. K4 SET: "K1 C SUB") */   /* (SYNTH, SYNTH +: ALGORITHM left from MIX) */
-static uint32_t kick_part(void)
+/* THE KICK'S PARTS BY THEIR NUMBER. The Studio, the VST and what is saved outside know a part by it: a number is never moved nor given
+ * to another part (the next one is KPARTS). Each one's page KP_*, in order; a layer's two, the four K SETs the same one four times */
+#define KP_NEQ (KPAGES + 0u)             /* (11, 12: the KICK EQ's bands, its shape: PG_KEQ) */
+#define KP_NFX (KPAGES + 1u)             /* (13, 14: FX1, FX2: the FX page on the kick's slots) */
+static const uint8_t KP_NUM[KPARTS] = {
+    KP_MIX, KP_LAYER, KP_FX, KP_LAYER, KP_FX, KP_LAYER, KP_FX, KP_LAYER, KP_FX, KP_MACRO, KP_OUT, KP_NEQ, KP_NEQ, KP_NFX, KP_NFX,
+    KP_TERROR, KP_TMORE, KP_TERROR2, KP_SYN1, KP_SYN2, KP_BASS, KP_KNOBS, KP_KSET, KP_KSET, KP_KSET, KP_KSET, KP_CMORPH, KP_STYLE,
+    KP_TAIL, KP_TAIL2, KP_STACK, KP_TOOLS, KP_PRESET, KP_TOK, KP_GATE, KP_PREQ, KP_PREQ2, KP_XSUB, KP_PREQ3, KP_WRECK, KP_EQL, KP_EQM,
+    KP_EQH, KP_MBD, KP_HARM, KP_DENV, KP_WAVE, KP_CPU, KP_LOUD, KP_MEQ, KP_GLUE,
+#if LB_KM2
+    KP_MAKE,
+#endif
+};
+_Static_assert(KICK_LAYERS == 4 && KP_BASE + 10u == 21u && KP_PART_GLUE == 50u, "KP_NUM: the parts' numbers");
+/* the parts the Studio lists (ED_INFO), under the nine names it knows (KSECT_NAME), whatever the KICK's tabs are now: a number,
+ * + KP_HEAD the first of a section, + KP_NOT its page is out (KCUT) */
+#define KP_HEAD 0x80u
+#define KP_NOT 0x40u
+#define KP_END 0xFFu
+static const uint8_t KP_LIST[] = {KP_HEAD | 32u,
+#if LB_KM2
+                                  51u,
+#endif
+                                  KP_HEAD | 7u, 8u, 3u, 4u, 30u, 33u, KP_HEAD | 0u, 1u, 2u, 5u, 6u, 18u, 19u, 9u, 10u,
+                                  KP_HEAD | 28u, 29u, 20u, 26u, 34u, KP_HEAD | 15u, 46u, 16u, 17u, 44u, 37u, 45u, 39u, 50u,
+                                  KP_HEAD | 35u, 36u, 38u, 49u, 40u, 41u, 42u, KP_HEAD | 13u, KP_HEAD | 14u, KP_HEAD | 48u, 47u};
+static uint32_t kp_list(uint32_t i)      /* the i-th of them, KP_END past the last */
 {
+    return i >= sizeof KP_LIST ? KP_END : KP_LIST[i] | (KCUT(KP_NUM[KP_LIST[i] & 63u]) ? KP_NOT : 0u);
+}
+static int kp_by_number(uint32_t p)      /* the screen's bytes, that part's: nothing said, nothing drawn. 0: no such part, or its page out */
+{
+    uint32_t c = p < KPARTS ? KP_NUM[p] : KP_MBD;
+    ui.page = PG_KICK;
+    if (c == KP_NEQ) {
+        ui.page = PG_KEQ;
+        ui.keq_part = (uint8_t)(p - KP_BASE);
+        return 1;
+    }
+    if (c == KP_NFX) {
+        ui.page = PG_FX;
+        if (ui.fx_focus < BRK_FX_SLOTS)
+            ui.fx_main = ui.fx_focus;
+        ui.fx_focus = (uint8_t)(BRK_FX_SLOTS + p - KP_BASE - 2u);
+        ui.fx_page = 0u;
+        return 1;
+    }
+    if (c == KP_MBD)                     /* (MB DRIVE: out on 9 Dec 2026) */
+        return 0;
+    ui.kpage = (uint8_t)c;
+    if (c == KP_LAYER || c == KP_FX)
+        ui.klayer = (uint8_t)((p - 1u) / 2u);
+    if (c == KP_KSET)
+        ui.kks = (uint8_t)((p - KP_BASE - 11u) & 3u);
+    return !KCUT(c);
+}
+static uint32_t kick_part(void)          /* the number of the part on the screen */
+{
+    uint32_t p = 0u;
     if (ui.page == PG_KEQ)
         return KP_BASE + (ui.keq_part & 1u);
-    if (ui.page == PG_KICK && KPQ(KP_PRESET))
-        return KP_PART_PRESET;
-    if (ui.page == PG_KICK && (KPQ(KP_TOK) || KPQ(KP_GATE)))
-        return KPQ(KP_TOK) ? KP_PART_TOK : KP_PART_GATE;
-    if (ui.page == PG_KICK && kpx_page())
-        return KP_PART_PREQ + (uint32_t)(ui.kpage - KP_PREQ);
-    if (ui.page == PG_KICK && wr_page())
-        return KP_PART_WRK;
-    if (ui.page == PG_KICK && wv_page())
-        return KP_PART_WV;
-    if (ui.page == PG_KICK && co_page())
-        return KP_PART_CPU;
-    if (ui.page == PG_KICK && lu_page())
-        return KP_PART_LOUD;
-    if (ui.page == PG_KICK && (me_page() || gl_page()))
-        return me_page() ? KP_PART_MEQ : KP_PART_GLUE;
-#if LB_KM2
-    if (ui.page == PG_KICK && KPQ(KP_MAKE))
-        return KP_PART_MAKE;
-#endif
-    if (ui.page == PG_KICK && ps_page())
-        return KP_PART_PS + (uint32_t)(ui.kpage - KP_EQL);
     if (ui.page == PG_FX)
         return KP_BASE + 2u + (uint32_t)(ui.fx_focus - BRK_FX_SLOTS) % 2u;
-    if (KPQ(KP_CMORPH))
-        return KP_BASE + 15u;
-    if (KPQ(KP_STYLE))
-        return KP_BASE + 16u;
-    if (klab_page())
-        return KP_BASE + 17u + (uint32_t)(ui.kpage - KP_TAIL);
-    if (kp_knobs())
-        return KP_BASE + 10u + (KPQ(KP_KSET) ? 1u + (ui.kks & 3u) : 0u);
-    if (ui.kpage >= KP_TERROR)
-        return KP_BASE + 4u + (uint32_t)(ui.kpage - KP_TERROR);
-    return KPQ(KP_MIX) ? 0u : KPQ(KP_MACRO) ? KP_BASE - 2u : KPQ(KP_OUT) ? KP_BASE - 1u
-           : 1u + ui.klayer * 2u + (KPQ(KP_FX) ? 1u : 0u);
+    while (p < KPARTS - 1u && KP_NUM[p] != ui.kpage)
+        p++;
+    return p + (ui.kpage == KP_LAYER || ui.kpage == KP_FX ? ui.klayer * 2u : ui.kpage == KP_KSET ? ui.kks & 3u : 0u);
 }
 static void kick_part_name(uint32_t p, char *t)
 {
@@ -636,61 +662,7 @@ static void kick_part_set(uint32_t p)
     (void)p; return;
 #endif
     ksect_find(p);
-    ui.page = PG_KICK;
-    if (p == KP_PART_PRESET)             /* (LOAF BREAKER, 0.253: ATTACK's PRESET, the built-in kicks on K1) */
-        ui.kpage = KP_PRESET;
-    else if (p == KP_PART_TOK || p == KP_PART_GATE)   /* (0.9.45: ATTACK's TOK, TAIL's GATE) */
-        ui.kpage = p == KP_PART_TOK ? KP_TOK : KP_GATE;
-    else if (kpx_part(p))                /* (0.9.82: DIRT's PRE EQ, PRE EQ +, SUB SPLIT) */
-        ui.kpage = (uint8_t)(KP_PREQ + p - KP_PART_PREQ);
-    else if (p == KP_PART_WRK)           /* (2 Dec 2026: WRECK) */
-        ui.kpage = KP_WRECK;
-    else if (p == KP_PART_WV)            /* (9 Dec 2026: WAVE) */
-        ui.kpage = KP_WAVE;
-    else if (p == KP_PART_CPU)           /* (10 Dec 2026: CPU) */
-        ui.kpage = KP_CPU;
-    else if (p == KP_PART_LOUD)          /* (17 Dec 2026: LEVEL) */
-        ui.kpage = KP_LOUD;
-    else if (p == KP_PART_MEQ || p == KP_PART_GLUE)   /* (19 Dec 2026: MID EQ, GLUE) */
-        ui.kpage = p == KP_PART_MEQ ? KP_MEQ : KP_GLUE;
-#if LB_KM2
-    else if (p == KP_PART_MAKE)          /* (22 Dec 2026) */
-        ui.kpage = KP_MAKE;
-#endif
-    else if (p >= KP_PART_PS && p < KP_PART_PS + 6u)   /* (POST L M H, MB DRIVE, HARMONICS, DRIVE ENV) */
-        ui.kpage = (uint8_t)(KP_EQL + p - KP_PART_PS);
-    else if (p >= KP_BASE) {                  /* (TEST) the KICK EQ, the kick's FX slots, its TERRORs */
-        uint32_t q = (p - KP_BASE) % 21u;
-        if (q >= 17u)                    /* (LOAF BREAKER: the LAB) */
-            ui.kpage = (uint8_t)(KP_TAIL + q - 17u);
-        else if (q < 2u) {
-            ui.page = PG_KEQ;
-            ui.keq_part = (uint8_t)q;
-        } else if (q < 4u) {
-            if (ui.fx_focus < BRK_FX_SLOTS)
-                ui.fx_main = ui.fx_focus;
-            ui.fx_focus = (uint8_t)(BRK_FX_SLOTS + q - 2u);
-            ui.fx_page = 0u;
-            ui.page = PG_FX;
-        } else if (q == 15u)
-            ui.kpage = KP_CMORPH;
-        else if (q == 16u)
-            ui.kpage = KP_STYLE;
-        else if (q >= 10u) {             /* (KNOBS, K1 SET .. K4 SET) */
-            ui.kpage = q == 10u ? KP_KNOBS : KP_KSET;
-            ui.kks = (uint8_t)((q - 11u) & 3u);
-        } else
-            ui.kpage = (uint8_t)(KP_TERROR + q - 4u);
-    } else if (p == 0u)
-        ui.kpage = KP_MIX;
-    else if (p == KP_BASE - 2u)
-        ui.kpage = KP_MACRO;
-    else if (p == KP_BASE - 1u)
-        ui.kpage = KP_OUT;
-    else {
-        ui.kpage = (p - 1u) & 1u ? KP_FX : KP_LAYER;
-        ui.klayer = (uint8_t)((p - 1u) / 2u);
-    }
+    (void)kp_by_number(p);
     page_say();
 }
 /* where the KICK's screen is, for ui/page.c, and to go there: its tab of the seven (R_KP + s) and the part in it. The seven tabs' own
@@ -710,7 +682,7 @@ static uint32_t kp_where(uint32_t *q)
         *q = ROW[R_KP + s].n - 1u;
     return s;
 }
-static void kp_go(uint32_t s, uint32_t q)
+static void kp_go(uint32_t s, uint32_t q)   /* (the bytes alone, nothing said) */
 {
     if (pg_door(R_KP)->name) {
         ui.page = PG_KICK;
@@ -722,7 +694,9 @@ static void kp_go(uint32_t s, uint32_t q)
         s = s ? s + q : 8u;
         q = 0u;
     }
-    kick_part_set(KSECT[s][q < KSECT_N[s] ? q : 0u]);
+    q = KSECT[s][q < KSECT_N[s] ? q : 0u];
+    ksect_find(q);
+    (void)kp_by_number(q);
 }
 #if LB_HQ
 #define CO_K4 "HQ"                       /* (20 Dec 2026: the CPU page's K4, the CUSTOMs' HQ) */

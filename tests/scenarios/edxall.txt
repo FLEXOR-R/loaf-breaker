@@ -1,0 +1,105 @@
+# THE NUMBERS GIVEN OUTSIDE (24 Dec 2026): the Studio and the VST know a page, a KICK's part, a drum's by its number, as 0.9.137 gave
+# them; ui/studio.c's EDX_DOOR[] says where each function is now. Every number asked, and its answer held against tests/edxall.lst, blanks
+# as blanks; the screen and every setting as they were after. Then the way through a door, with the stand-in of ui/page.c behind them all
+# (scenario doors): a turn sent by a number reaches the line and the part the table says (tat: the part x 10 + the knob), wherever the
+# screen is, and leaves it there.
+wait 4200
+edxall tests/edxall.lst
+# the same from another page, on another kick part
+pg MASTER
+wait 60
+edxall tests/edxall.lst
+at MASTER
+# two turns by the numbers of before: MIX 5 (BRK MIX), K2 the snare 3 down, K4 WHEN one up, it plays so; the page shown doesn't move
+sysex F0 7D 43 48 0D 20 02 05 05 00 01 7D F7
+wait 60
+expect bmsnare 100
+sysex F0 7D 43 48 0D 00 02 05 05 00 03 01 F7
+wait 60
+at MASTER
+expect bmsnare 85
+# a door behind every line: its numbers reach it. HOME, GENERATOR, FX's third slot, the KICK's FX1
+trial 1
+sysex F0 7D 43 48 0D 00 02 00 00 00 01 01 F7
+wait 20
+expect tat 1
+expect tn 1
+sysex F0 7D 43 48 0D 00 02 01 00 00 00 01 F7
+wait 20
+expect tat 30
+expect tn 2
+sysex F0 7D 43 48 0D 00 02 02 02 00 01 01 F7
+wait 20
+expect tat 21
+expect tn 3
+sysex F0 7D 43 48 0D 00 02 02 04 00 01 01 F7
+wait 20
+expect tat 281
+expect tn 4
+# GLO: BREAK's page (EDIT's now), SCREEN; MIX: LEVELS for ROUTING's, DUCK, CROSS
+sysex F0 7D 43 48 0D 00 02 03 01 00 01 01 F7
+wait 20
+expect tat 1
+expect tn 5
+sysex F0 7D 43 48 0D 00 02 03 03 00 00 01 F7
+wait 20
+expect tat 20
+expect tn 6
+sysex F0 7D 43 48 0D 00 02 05 01 00 01 01 F7
+wait 20
+expect tat 1
+expect tn 7
+sysex F0 7D 43 48 0D 00 02 05 03 00 01 01 F7
+wait 20
+expect tat 21
+expect tn 8
+sysex F0 7D 43 48 0D 00 02 05 06 00 00 01 F7
+wait 20
+expect tat 30
+expect tn 9
+# ENV: DROP is its part AFTER, BUILD its first, BUILD BRK its SOUND; ARP's keys; SPLIT+ is SPLIT; SHRED
+sysex F0 7D 43 48 0D 00 02 08 02 00 00 01 F7
+wait 20
+expect tat 10
+expect tn 10
+sysex F0 7D 43 48 0D 00 02 08 04 00 01 01 F7
+wait 20
+expect tat 1
+expect tn 11
+sysex F0 7D 43 48 0D 00 02 08 06 00 01 01 F7
+wait 20
+expect tat 21
+expect tn 12
+sysex F0 7D 43 48 0D 00 02 09 02 05 01 01 F7
+wait 20
+expect tat 11
+expect tn 13
+sysex F0 7D 43 48 0D 00 02 0C 02 00 01 01 F7
+wait 20
+expect tat 1
+expect tn 14
+sysex F0 7D 43 48 0D 00 02 0D 03 00 00 01 F7
+wait 20
+expect tat 20
+expect tn 15
+# the hat's SHAPE, by ED_KNOB; then numbers nobody has any more: nothing turns
+sysex F0 7D 43 48 08 00 02 01 01 01 00 F7
+wait 20
+expect tat 31
+expect tn 16
+sysex F0 7D 43 48 08 00 02 05 01 01 00 F7
+sysex F0 7D 43 48 0D 00 02 03 04 00 01 01 F7
+sysex F0 7D 43 48 08 00 00 2B 01 01 00 F7
+wait 20
+expect tat 31
+expect tn 16
+# several detents in one ask: a door has them one by one
+sysex F0 7D 43 48 0D 20 02 05 03 00 01 7D F7
+wait 20
+expect tat 21
+expect tn 19
+expect td 13
+at MASTER
+trial 0
+wait 60
+at MASTER

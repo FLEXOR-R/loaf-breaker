@@ -3,20 +3,21 @@
  * line's DOOR is the table of functions below, written in the file of whoever owns the page; ui/page.c alone asks it, for the knobs, the
  * cards, the tabs, the keys, the lights, the picture, the Studio. A door without a `name` is empty: the code of before answers (main.c's
  * branches by ui.page). So a page changes hands by filling its door, and nothing else in the machine moves.
- * A DOOR OWES name, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below.
- * p is the part as the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1.
+ * A DOOR OWES name, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below. p is the part as
+ *   the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1. `turn` writes and
+ *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). `wait` comes first: a knob that would change nothing one can hear
+ *   says what it waits for and writes nothing (DISTO FIRST). A text returned or said is a constant's or static: it is read again later.
+ *   A part whose `here` goes to 0 leaves at the next press or tab, never under the hand: page.c sees to it.
  * IT MAY CALL whatever owns the settings (kick_knob_turn, drop_go, seq_rotate ..), changed() once what it wrote is saved, app_say, head_say,
- *   foot_say, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: a door that comes back here is a
- *   recursion, and the FM-1's build stops on it (stack_depth.py follows each pointer by its field).
- * `wait` comes before `turn`: a knob that would change nothing one can hear says what it waits for and writes nothing (DISTO FIRST).
- * `turn` writes and no more: page_turn draws the cards and the picture again, and has EDIT's sound heard (LY_HEAR).
- * A text returned or said is a constant's, or static: it is read again later. value writes 15 letters at most (a card holds 50 px).
- * A part whose `here` goes to 0 leaves at the next press or tab, never under the hand: page.c sees to it.
+ *   foot_say, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: that is a recursion, and the FM-1's
+ *   build stops on it; nor hand a function with a door's types to another as a parameter: it is taken for one (tools/stack_loops.py).
+ * The Studio asks name, value, norm and turn of any part, on the screen or not, by its old number, without `in`: a function that moves
+ *   changes its line in ui/studio.c's EDX_DOOR[], and the lines of tests/edxall.lst that say what it answers.
  * AN EXAMPLE, whole: ui/brkpage.c, EDIT's BREAK. The least there is:
  *     static const char *xx_name(uint32_t p, uint32_t k) { (void)p; return XX_KNOB[k]; }
  *     static const page_t XX_DOOR = {.say = XX_SAY, .name = xx_name, .value = xx_value, .turn = xx_turn};
- * TO TRY IT, scenario commands: `pg LINE [PART]` shows a line whatever its door, `trial 1` fills every door with a stand-in (scenario
- *   doors). A file's own commands and probes are one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
+ * TO TRY IT, in a scenario: `pg LINE [PART]` shows a line whatever its door, `trial 1` fills every door with a stand-in (scenario doors).
+ *   A file's own commands and probes: one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
 
 /* the lines of ROW[], in the buttons' order: 37 tabs and MOTION's */
 enum { R_PF, R_KK, R_ST, R_PL, R_CH,                             /* HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS */
@@ -59,7 +60,7 @@ typedef struct page {
     int (*here)(uint32_t p);                     /* 0: always in the row (else: a stage in use, MOTION, GENERATOR) */
     void (*in)(uint32_t p);                      /* it comes on the screen, or this part does: before it is drawn */
     const char *(*name)(uint32_t p, uint32_t k); /* a card's word; 0 returned: no card, the knob does nothing */
-    void (*value)(uint32_t p, uint32_t k, char *t);
+    void (*value)(uint32_t p, uint32_t k, char *t);   /* 15 letters at most: a card holds 50 px */
     float (*norm)(uint32_t p, uint32_t k);       /* the card's fader 0..1 (foot_bip = 1: from its middle, both ways); -1: none */
     const char *(*wait)(uint32_t p, uint32_t k); /* 0: it works; else what comes first, the card dimmed */
     void (*turn)(uint32_t p, uint32_t k, int32_t d);
@@ -91,6 +92,7 @@ static int pg_here(uint32_t r, uint32_t p);         /* this part of that line is
 static int pg_there(uint32_t r);
 static uint32_t pg_lay(void);            /* the heights of the page shown, whatever its door */
 static void pg_go(uint32_t r, uint32_t p);          /* that line on the screen, on that part (PG_LEFT) */
+static void pg_put(uint32_t r, uint32_t p);         /* its bytes alone (ui.pos): asked unseen, the place put back after (the Studio) */
 static uint32_t pg_left(uint32_t btn, uint32_t grp);   /* the line that button was left on */
 static void pg_tab(int32_t d);           /* SELECT: the next line of the same button and group, round */
 static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS on a door */
