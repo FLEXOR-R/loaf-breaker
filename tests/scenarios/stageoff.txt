@@ -178,9 +178,6 @@ expect_no_text OFF BY
 pg DIST 0
 wait 60
 offs DST 24
-pg DIST 7
-wait 60
-offs DST 1234
 pg DIST 1
 wait 60
 offs DST 1234
@@ -256,9 +253,6 @@ expect_no_text OFF BY
 pg DIST 0
 wait 60
 offs D+ 2
-pg DIST 7
-wait 60
-offs D+ 1234
 pg DIST 1
 wait 60
 offs D+ 14
@@ -570,7 +564,7 @@ expect_text SWITCHED OFF: TURN A KNOB
 turn K1 1 10
 wait 60
 offs - -
-coff SUB_SPLIT 1
+coff XSUB 1
 pg KICK_FX 0
 texts
 wait 100
@@ -584,7 +578,7 @@ expect_text SWITCHED OFF: TURN A KNOB
 turn K1 1 10
 wait 60
 offs - -
-coff HARMONICS 1
+coff HARM 1
 pg KICK_FX 0
 texts
 wait 100

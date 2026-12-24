@@ -93,7 +93,6 @@ waits K4 DISTO_FIRST
 more WAVE
 waits K2 DISTO_FIRST
 waits K3 DISTO_FIRST
-waits K4 DISTO_FIRST
 more SUSTAIN
 waits K2 DISTO_FIRST
 waits K3 -

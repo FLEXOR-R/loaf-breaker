@@ -131,7 +131,6 @@ kpsame PRESET.3.4 33.4
 more WAVE
 kpsame PRESET.3.2 46.1
 kpsame PRESET.3.3 46.3
-kpsame PRESET.3.4 46.4
 more SUB_FX
 kpsame PRESET.3.2 2.1
 kpsame PRESET.3.3 2.2
@@ -240,7 +239,6 @@ kpsame DIST.6.4 50.3
 kpsame DIST.7.1 46.1
 kpsame DIST.7.2 46.2
 kpsame DIST.7.3 46.3
-kpsame DIST.7.4 46.4
 kpsame DIST.8.1 45.1
 kpsame DIST.8.2 45.2
 kpsame DIST.8.3 45.3

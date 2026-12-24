@@ -793,7 +793,7 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
                bad ? " " : "", bad ? b : "");
         return 1;
     }
-    if (!strcmp(cmd, "coff")) {          /* coff HARMONICS 1: 0.9.138's CPU page switches that stage off (0: on), as a save has it */
+    if (!strcmp(cmd, "coff")) {          /* coff HARM 1: 0.9.138's CPU page switches that stage off (0: on), as a save has it */
         char t[16] = "";
         for (i = 1; i < KICK_CO_N; i++) {
             snprintf(t, sizeof t, "%s", CO_NAME[i]);

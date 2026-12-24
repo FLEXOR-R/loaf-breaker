@@ -1013,8 +1013,8 @@ static const uint8_t CO_ORD[KICK_CO_N] = {KICK_CO_VOICE, KICK_CO_DISTO, KICK_CO_
                                           KICK_CO_XSUB, KICK_CO_LFX, KICK_CO_WRECK, KICK_CO_HARM, KICK_CO_SPLIT,
                                           KICK_CO_SCREECH, KICK_CO_TFILT, KICK_CO_CSUB, KICK_CO_ASYM, KICK_CO_DENV,
                                           KICK_CO_STACK};
-static const char *const CO_NAME[KICK_CO_N] = {"VOICE", "DISTO", "SCREAM", "SCREECH", "PRE EQ", "SUB SPLIT",
-                                               "HARMONICS", "WRECK", "DRIVE ENV", "RUMBLE", "CLEAN SUB", "TAIL SPLIT",
+static const char *const CO_NAME[KICK_CO_N] = {"VOICE", "DISTO", "SCREAM", "SCREECH", "PRE EQ", "XSUB",
+                                               "HARM", "WRECK", "DRIVE ENV", "RUMBLE", "CLEAN SUB", "TAIL SPLIT",
                                                "LAYER FX", "TAIL FILTER", "ASYM", "STACK"};
 static uint8_t co_sel;                   /* (K1: a place in CO_ORD) */
 static uint16_t co_now, co_pk;           /* the kick's render, tenths of % of the block: its mean over the last second,
