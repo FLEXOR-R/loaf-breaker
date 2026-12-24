@@ -234,3 +234,4 @@ heard
 stage
 stagekick
 oldsave
+shrheld                  # (the SHR key held: FILL, EVERY, LANDS, each its own; what it says with nothing to play)

@@ -1,0 +1,72 @@
+# THE SHR KEY HELD (24 Dec 2026, TEST 1 played as an owner of 0.9.137): K1 FILL, K2 EVERY, K4 LANDS, each its own setting (K4 said WHERE
+# and turned EVERY since SHRED's page is gone); pressed with nothing to play it says which knob, and names no page that isn't there;
+# SHUFFLE, the first fill of the list, comes with the key as the others do
+#   app/build/host/loaf-breaker_host tests/scenarios/shrheld.txt app/build/scenarios
+# bcmove: set2.bc[1]; bcev: EVERY, 0 BY KEY, 7 OFF; bclw: LENGTH | LANDS << 2
+wait 4200
+turn K1 1
+wait 300
+bkput 1 SHR
+wait 60
+# no fill picked: the foot says K1
+texts
+key b0 down
+wait 200
+expect_text NO FILL PICKED: K1
+expect_no_text SHRED
+wait 1600
+expect fctx 11
+texts
+turn K1 1
+wait 100
+expect_msg FILL / SHUFFLE
+expect_text FILL
+expect_text LANDS
+expect_no_text WHERE
+expect bcmove 9
+# K4 is LANDS: EVERY stays as it was
+expect bcev 0
+expect bclw 0
+turn K4 1
+expect_msg LANDS / BAR START
+expect bclw 4
+turn K4 3
+expect_msg LANDS / NEXT BEAT
+expect bclw 8
+expect bcev 0
+turn K4 -5
+expect_msg LANDS / BAR END
+expect bclw 0
+expect bcev 0
+# and K2 is EVERY: LANDS stays
+turn K4 1
+turn K2 2
+expect_msg EVERY / 2 BARS
+expect bcev 2
+expect bclw 4
+turn K2 -2
+expect bcev 0
+key b0 up
+wait 200
+# the key plays the fill picked: SHUFFLE too
+key b0 down
+wait 60
+expect_msg FILL / SHUFFLE
+turn K1 1
+expect_msg FILL / SNARE RUSH
+key b0 up
+wait 200
+key b0 down
+wait 60
+expect_msg FILL / SNARE RUSH
+# EVERY OFF: the key is its settings alone, and says so
+turn K2 -1
+expect_msg EVERY / OFF
+key b0 up
+wait 200
+texts
+key b0 down
+wait 200
+expect_text EVERY IS OFF: K2
+expect_no_text SHRED
+key b0 up

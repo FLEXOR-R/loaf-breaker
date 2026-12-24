@@ -502,7 +502,8 @@ A breakcore **move** at the end of a bar, played with the break's own kicks, sna
 | K3 LENGTH | AUTO (the move as it is), 1/4 BAR, 1/2 BAR, 1 BAR |
 | K4 WHERE | BAR END, BAR START (from the next bar's start), NEXT BEAT |
 
-The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 MOVE, K2 EVERY, K4 WHERE, so
+The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 FILL (the
+move; SHUFFLE, a bar of the break's own hits in another order, comes with the key too), K2 EVERY, K4 LANDS (WHERE), so
 EVERY OFF lets you change the move without firing it. A move wins over BRK SEQ for its bar.
 
 ![SHRED: DRILL BURST every bar](img/home-shred.png "SHRED")
@@ -620,7 +621,7 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | ARP | One of ARP's effects while held (§6); several ARP keys, each its own effect | EFFECT | AMOUNT | RATE / SWEEP | LATCH (RISE: RETURN) |
 | CHS | CHAOS off / on (§4) | LATCH | SEED | CHAOS | ROLLS |
 | SPL | The break's SPLIT on / off (§4) | BREAK B | BAR OF A | | BAR OF B |
-| SHR | Fires SHRED's move (§4) | MOVE | EVERY | | WHERE |
+| SHR | Fires SHRED's move (§4) | FILL (the move) | EVERY | | LANDS (WHERE) |
 | BSQ | BRK SEQ off / on (§4) | PATTERN | PICK | VARY | GAPS |
 | MOT | The knob motions off / on (§6) | | | | |
 

@@ -67,7 +67,7 @@ static int bk_more(int pad, int k)
     case BKF_DST: case BKF_DRV: case BKF_SDR: case BKF_XSB: return k == 0;
     case BKF_PEQ: case BKF_SPL: case BKF_MEQ: return k != 2;   /* (3 Dec 2026, FLEXOR: K3 left to the page, HOME's DRUM FLT) */
     case BKF_CHS: return k >= 2;
-    case BKF_BRC: return k != 2;         /* (5 Dec 2026: K4 WHERE; K3 the page's, HOME's DRUM FLT) */
+    case BKF_BRC: return k != 2;         /* (5 Dec 2026: K4 LANDS; K3 the page's, HOME's DRUM FLT) */
     case BKF_SCH: case BKF_PLY: return 1;
     case BKF_BTM: return k == 0;
     case BKF_HRM: case BKF_BMX: return 1;
@@ -193,7 +193,7 @@ static void bk_more_value(int pad, int k, char *t)
         chaos_value(k == 2 ? 0 : 1, t);
     } else if (pad == BKF_BRC) {
         ui.chpg = 0u;
-        chaos_value(k == 0 ? 2 : 4, t);
+        chaos_value(k == 0 ? 2 : k == 1 ? 4 : 5, t);
     } else if (k == 0)
         pl_name(pl_in(), t);
     else {
@@ -242,7 +242,7 @@ static void bk_more_turn(int pad, int k, int32_t d)
         chaos_turn(k == 2 ? 0 : 1, d);
     } else if (pad == BKF_BRC) {
         ui.chpg = 0u;
-        chaos_turn(k == 0 ? 2 : 4, d);
+        chaos_turn(k == 0 ? 2 : k == 1 ? 4 : 5, d);
     } else if (k == 0)
         poly_preset_turn(d > 0 ? 1 : -1);
     else {
@@ -332,7 +332,10 @@ static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on
     app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
     ui.redraw |= RG_FOOT;
 }
-static const char *pad_mute_why(int f) { (void)f; return 0; }   /* (S5's to write, SPEC 3.4, from what each key's own code tests) */
+static const char *pad_mute_why(int f)   /* (S5's to write but for SHR, SPEC 3.4, from what each key's own code tests) */
+{
+    return f != BKF_BRC ? 0 : set2.bc[2] == BC_EV_OFF ? WY_SHR2 : !set2.bc[1] || set2.bc[1] > BC_MAX[1] ? WY_SHR : 0;
+}
 static const held_t HELD[] = {
     {HK_SLICE, hk_slice_name, hk_slice_value, hk_slice_turn, 0},
     {HK_16, hk_16_name, hk_16_value, hk_16_turn, 0},

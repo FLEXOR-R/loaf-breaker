@@ -92,7 +92,7 @@
   menu arp à partir de la touche noire, tous les paramètres où c'est pertinent"): pads.c PAD_KNOB DST DISTO, DRV DRIVE,
   SDR SUB DRIVE, XSB X FREQ, PEQ K1 K2 K4 PRE LOW / MID / HIGH (the knob functions SK 3, 5, 21, SK_XO, SK_PRE + b through
   selk_turn / selk_value), SPL K1 BREAK B, K2 BAR OF A, K4 BAR OF B (global.c split_*), CHS K3 CHAOS / K4 ROLLS
-  (chaos_* with ui.chpg 0), SHR (BKF_BRC) MOVE / EVERY (chpg 2), SCH and BSQ PATTERN (poly_preset_turn) / PICK / VARY /
+  (chaos_* with ui.chpg 0), SHR (BKF_BRC) FILL / EVERY / LANDS (chaos_* 2, 4, 5), SCH and BSQ PATTERN (poly_preset_turn) / PICK / VARY /
   GAPS (poly_* with chpg 3 and ui.plane PL_MIX, put back after); main.c `bk_more` / `bk_more_sk` / `bk_more_value` /
   `bk_more_turn` (after every page; pads.c's pad_knob_value / turn hand them over), `HF[]` the keys whose press sets
   ui.pad_focus, the let-go loop over every key with knobs (not the first twelve alone). Scenario bkheld.
