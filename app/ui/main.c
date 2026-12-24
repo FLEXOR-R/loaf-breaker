@@ -2,8 +2,6 @@
 /* CHOPPAH: the controls (knobs, keys, buttons), the lights, the foot and the frame. (Part of app.c's unity:
  * included there in order.) */
 
-/* LOAF BREAKER: KICK FX: the FX page on the kick's slots (4, 5); (TEST) EDIT KICK's FX 1, FX 2 parts */
-#define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)
 static void page_say(void);
 static void held_press(uint32_t kdn, uint32_t now);   /* (held.c: a key held: pressed, its knobs turned, shown) */
 static int held_turn(int k, int32_t d);
@@ -272,6 +270,8 @@ static void knob_turn(int k, int32_t d)
     if (nk_cut(k - EN_K1))
         return;
 #endif
+    if (page_turn((uint32_t)(k - EN_K1), d))
+        return;                          /* (the line's door, ui/page.c; empty: as below) */
     if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page back on ARP) */
         ovl_turn(k - EN_K1, d);
         return;
@@ -1001,6 +1001,10 @@ static uint32_t pb_first(uint32_t dm, uint32_t s, uint32_t want)   /* (want if i
 }
 static void pb_turn(int32_t d)           /* SELECT: the page's own tabs, round */
 {
+    if (pg_on()) {
+        pg_tab(d);
+        return;
+    }
     uint8_t o[16];
     uint32_t dm = pb_dom(), n = pb_list(dm, o), t = pb_tab(dm), s = pb_side(dm, t), i, k;
     for (i = 0; i < n && o[i] != t; i++)
@@ -1024,6 +1028,10 @@ static uint32_t pb_has(uint32_t dm, uint32_t s)   /* (a tab on page s: an editio
 static void pb_flip(void)                /* a page's button again: its other page, on the tab it was left on */
 {
     uint32_t dm = pb_dom(), s;
+    if (pg_on()) {
+        pg_tab(1);
+        return;
+    }
     pb_note();
     s = pb_side(dm, pb_tab(dm)) ^ 1u;
     if ((LB_NOBRK || LB_NOKICK) && !pb_has(dm, s))   /* (an edition's page left empty: none to flip to) */
@@ -1084,6 +1092,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     bkm_seq++;                           /* (a detent may change a key's function: bkf_mask afresh) */
     ui.touched = 1u;
     foot_off();
+    head_off();
     if (bw_b && (LB_BORROW ? k != EN_SELECT : k >= EN_K1 && k <= EN_K4))
         bw_used = 1u;
     if (ui.page == PG_KICK && k >= EN_K1 && k <= EN_K4 && !(btn & 1u << B_SEL))
@@ -1098,6 +1107,10 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
                                       * FLEXOR: "sel + select = bpm n'importe où"; the drums' filter until then, HOME's
                                       * K3 and a knob function still) */
         tempo_turn(d);
+        return;
+    }
+    if (k == EN_SELECT && !rec_mod() && pg_on()) {   /* (a door's line: the tabs of its button) */
+        pg_tab(d);
         return;
     }
     if (k == EN_SELECT && btn & 1u << B_HOME && home_here()) {   /* (4 Dec 2026, FLEXOR: "home + select pour
@@ -1359,7 +1372,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     if (k == EN_SELECT) {            /* tempo: 1 BPM a detent (SEL + SELECT: the same, any page, above) */
         tempo_turn(d);
     } else if (k == EN_ALGO) {       /* what the page edits; on HOME, ARP, MIXER (and SEL held: anywhere) the break */
-        if (ui.page == PG_FX && btn & 1u << B_FX)
+        if (!(btn & 1u << B_SEL) && pg_on())
+            pg_algo(d);              /* (a door's: its rows, its parts, or the break) */
+        else if (ui.page == PG_FX && btn & 1u << B_FX)
             fx_algo(d, 1u);          /* FX held: the slot moves along the chain */
         else if (btn & 1u << B_SEL && ui.page == PG_HSET) {   /* (19 Dec 2026: SYSTEM › DISPLAY, BRK SEQ's 16 / 32,
                                       * its ALGORITHM's until then: ALGORITHM is HOME › KICKS's view) */
@@ -1438,7 +1453,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         else {                     /* the next or previous break */
             break_turn(d);
         }
-    } else if (k == EN_PRESET && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
+    } else if (k == EN_PRESET && !(btn & 1u << B_SEL) && pg_on())
+        pg_presets(d);
+    else if (k == EN_PRESET && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
         if (IS_KFX() && !(btn & 1u << B_SEL))   /* (0.9.29, FLEXOR: FX1, FX2, PRESETS the effects alone; SEL +
                                       * PRESETS the kick there) */
             fx_type_turn(d);
@@ -1536,6 +1553,8 @@ static void input(void)
         if (btn >> B_REC & 1u) {
             if (!rk_held) {
                 rk_held = 1u;
+                foot_off();              /* (a page's title or line: gone at any press, below, REC as a layer too) */
+                head_off();
                 rk_mod = (uint8_t)(rec_bk() && !sel_now);   /* (0.9.94: SEL locked, not held: REC still as
                                           * SEL, so REC x2 there locks REC and frees SEL) */   /* (0.9.93: REC MODE BLACK KEYS, REC
                                           * as SEL; SEL + REC as ever: the clear, an effect back to its start) */
@@ -1586,12 +1605,18 @@ static void input(void)
                                           * there (ARP › SEL BLK / REC BLK, left of key 1): a black key, 11 / 12, among the
                                           * keys at OCT_KBIT, held until let go; the pitch untouched. Nothing given: as
                                           * ever) */
-        static uint8_t oct_prev, oct_v;
+        static uint8_t oct_prev, oct_v, oct_pg;
         uint32_t o, raw_o = 0u;
         for (o = 0; o < 2u; o++) {
             uint32_t b = o ? B_OCTUP : B_OCTDN, h = btn >> b & 1u;
             raw_o |= h << o;
-            if (ui.page == PG_OVL && BK_SL_PAGE) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
+            if (!h || !(oct_prev >> o & 1u))   /* (a door's, from the press to the release) */
+                oct_pg = (uint8_t)((oct_pg & ~(1u << o)) | (uint32_t)(h && pg_black(11u + o)) << o);
+            if (oct_pg >> o & 1u) {
+                btn &= ~(1u << b);
+                continue;
+            }
+            if (!pg_on() && ui.page == PG_OVL && BK_SL_PAGE) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
                                           * sur sel black et rec"): on ARP › SEL BLK / REC BLK, OCT- / OCT+ pick themselves,
                                           * as a black key there does; the pitch and their functions untouched */
                 if (h && !(oct_prev >> o & 1u)) {
@@ -1631,8 +1656,11 @@ static void input(void)
     kdn = keys & ~ui.keys;
     kup = ui.keys & ~keys;
     bdn = btn & ~ui.btn;
-    if (kdn | bdn)
+    if (kdn | bdn) {
         foot_off();
+        head_off();
+        pg_press();                      /* (a part that has gone leaves the screen) */
+    }
     hear_poll(now);
 #if LB_AG
     if (kdn | bdn)
@@ -1677,6 +1705,10 @@ static void input(void)
             ui.tap_combo = 1u;
     ovl_keys(keys, kdn);                 /* the OVERLAY page's white keys (and the latched ones, any page) */
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
+        if (((kdn >> WK[i] & 1u) && pg_white(i, 1u)) || ((kup >> WK[i] & 1u) && pg_white(i, 0u)))
+            continue;                    /* (a door's; what it leaves are the slices) */
+        if (pg_on())
+            goto slice;
         if (ui.page == PG_OVL)
             continue;
         if (kick_keys_page()) {          /* (18 Dec 2026, issue #10: HOME › KICKS's keys) */
@@ -1802,6 +1834,7 @@ static void input(void)
                 seq_key(i);
             continue;
         }
+    slice:
         if (kdn >> WK[i] & 1u) {
             if (step_entry() && i < n_slices())
                 step_write(i + 2u, (int)i);   /* (29 Nov 2026: SEQ's STEP, stopped: on the step, then the next) */
@@ -1830,7 +1863,10 @@ static void input(void)
         step_write(0u, -1);
         kdn &= ~(1u << BK[10]);
     }
-    if (ui.page == PG_OVL && ((ui.opage >= 1u && ui.opage <= 2u) || ui.opage == 7u)) {   /* (0.9.93: REC BLK too) LOAF BREAKER: ARP › BLACK KEYS (0.9.49: and SEL KEYS): a black key
+    for (i = 0; i < 11u; i++)
+        if (kdn >> BK[i] & 1u && pg_black(i))
+            kdn &= ~(1u << BK[i]);       /* (a door's: the key does no more) */
+    if (!pg_on() && ui.page == PG_OVL && ((ui.opage >= 1u && ui.opage <= 2u) || ui.opage == 7u)) {   /* (0.9.93: REC BLK too) LOAF BREAKER: ARP › BLACK KEYS (0.9.49: and SEL KEYS): a black key
                                           * picks itself (what was held lets go as ever; nothing new starts) */
         for (i = 0; i < 11u; i++)
             if (kdn >> BK[i] & 1u)
@@ -2307,7 +2343,9 @@ static void input(void)
     }
     if (bdn & 1u << B_HOME)
         ui.home_t = now;                 /* (LOAF BREAKER: held 0.35 s on PERFORM / GENERATOR: the CDJ view) */
-    if (bdn & 1u << B_HOME) {            /* HOME: PERFORM; again (let go alone), its next tab (18 Dec 2026: HOME twice,
+    if (bdn & 1u << B_HOME && btn & 1u << B_SEL && pg_ask(PA_VIEW))
+        ui.tap_combo = 1u;               /* (SEL + HOME: the page's other view) */
+    else if (bdn & 1u << B_HOME) {       /* HOME: PERFORM; again (let go alone), its next tab (18 Dec 2026: HOME twice,
                                           * the other page, gone with it: GENERATOR .. BRK SEQ SEQ's second page) */
         if (home_here()) {   /* (TEST: HOME is PERFORM and GENERATOR; SETTINGS 0.9.2-0.9.55,
                                           * SYSTEM's since; SPLIT, EXPERT, 0.9.71) */
@@ -2554,6 +2592,12 @@ static void input(void)
         seq_clear_drums();
         seq_wait = 0u;
         clr_arm = 0u;
+    } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && pg_on()) {   /* (SEL + REC, a door's: what it has in hand cleared; SEL
+                                          * under a finger, never locked) */
+        if (sel_now)
+            (void)pg_ask(PA_CLEAR);
+        else
+            app_say("REC", "HOLD SEL");
     } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && !sel_now &&
                (ui.page == PG_FX || (ui.page == PG_KICK && KPQ(KP_FX)) || ui.page == PG_SEQ))
         app_say("REC", "HOLD SEL");      /* (29 Nov 2026, FLEXOR: SEL + REC's resets and clear with SEL held only, never
@@ -2584,7 +2628,12 @@ static void input(void)
             seq_clear(2);
         }
     }
-    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
+    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && pg_on()) {   /* (SEL + ARP, a door's: copied, or pasted) */
+        if (sel_now)
+            (void)pg_ask(PA_COPY);
+        else
+            app_say("COPY", "HOLD SEL");
+    } else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
         (ui.page == PG_TRACK && ui.tpage == 2u) || IS_PERC || (ui.page == PG_SEQ && ui.seqv == SV_KK)))
         app_say("COPY", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: the copies with SEL held only, never SEL locked) */
     else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && (ui.page == PG_KICK || KEQ_PG || IS_KFX()))
@@ -2626,7 +2675,9 @@ static void input(void)
         ui.key_turned = 1u;
         app_say("KEY", KEYL ? "SLICE FX" : "LOOP");
         foot_dirty = 1u;
-    } else if (bdn & 1u << B_FX && btn & 1u << B_SEL && ui.page == PG_FX) {   /* SEL + FX: the slot bypassed */
+    } else if (bdn & 1u << B_FX && btn & 1u << B_SEL && pg_ask(PA_ONOFF))
+        ui.tap_combo = 1u;               /* (SEL + FX, a door's: on, off) */
+    else if (bdn & 1u << B_FX && btn & 1u << B_SEL && ui.page == PG_FX) {   /* SEL + FX: the slot bypassed */
         brk_fxslot_t *sl = fx_sl(fx_foc());
         if (sl->type == FXT_EMPTY)
             app_say("EMPTY", "PRESETS");
@@ -2844,7 +2895,7 @@ static void leds(void)
         b |= 1u << B_PLAY;
     static const uint8_t PAGE_BTN[NPAGES] = {B_HOME, B_HOME, B_FX, B_GLO, B_EDIT, B_LFO, B_SEQ, B_EDIT, B_ENV, B_ARP,
                                              B_EDIT, B_GLO, B_HOME, B_HOME};   /* (TEST: KICK EQ under EDIT; 0.9.56 SETTINGS under GLO) */
-    b |= 1u << (IS_KFX() ? B_EDIT : ui.page == PG_GLOBAL &&
+    b |= 1u << (pg_on() ? ROW[pg_row()].btn : IS_KFX() ? B_EDIT : ui.page == PG_GLOBAL &&
                 ui.gpage == GP_FILL ? B_SEQ : ui.page == PG_HSET && ui.hdisp ? B_HOME : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
     if (rec_bk() ? (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold) != 0u   /* (0.9.93: REC as SEL: lit held, blinking
                                           * locked) */
@@ -2858,7 +2909,13 @@ static void leds(void)
     for (i = 0; i < 11u; i++)
         bkm |= 1u << BK[i];
     kk_ref = 0u, kk_act = -1, kk_off = 0u;
-    if (kick_keys_page()) {              /* (18 Dec 2026, FLEXOR: HOME › KICKS with KICK KEYS on: REPLACE keys 1 3 5 .. 15
+    if (pg_on() && pg_on()->lit) {       /* (a door's: lit, half lit, or both: dark, the GLOW too) */
+        uint32_t m = pg_on()->lit(&st);
+        for (i = 0; i < 16u; i++) {
+            uint32_t two = (m >> i & 1u) | (m >> (15u + i) & 2u);
+            *(two == 1u ? &k : two == 2u ? &mk : &kk_off) |= (uint32_t)(two != 0u) << WK[i];
+        }
+    } else if (!pg_on() && kick_keys_page()) {              /* (18 Dec 2026, FLEXOR: HOME › KICKS with KICK KEYS on: REPLACE keys 1 3 5 .. 15
                                           * lit as marks to find a key by, 2 4 .. 16 off, glow and all (FLEXOR: "moins
                                           * allumer les touches ... plus allumer les autres ... un effet 1-2, 1-2"); the
                                           * key playing (held or latched) lit in KEYS ONLY and ADD, blinking in REPLACE
@@ -3023,9 +3080,15 @@ static void leds(void)
 /* ------------------------------------------------------------ slicer view --- */
 static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown under its name */
 {
+    const page_t *x = pg_on();
     t[0] = 0;
     if (nk_cut(i))
         return;
+    if (x) {
+        if (x->name(pg_part(), (uint32_t)i))
+            x->value(pg_part(), (uint32_t)i, t);
+        return;
+    }
     if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page) */
         ovl_value(i, t);
         return;
@@ -3291,6 +3354,28 @@ static void draw_tabs(void)
     int sel_hint = 0;                    /* (LOAF BREAKER, 0.230: BEGINNER, "SELECT: ..." at the right) */
     part[0] = 0;
     cv_begin(240, 14, C_BLACK);
+    if (pg_on()) {                       /* (24 Dec 2026: a door's line: its button's tabs, those in use, in whole words; its part) */
+        const char *nm[8];
+        uint32_t r = pg_row(), n = 0u;
+        int32_t on = 0;
+        for (i = 0; i < ROWS; i++)
+            if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && pg_there(i) && n < 8u) {
+                on = i == r ? (int32_t)n : on;
+                nm[n++] = pg_word(i);
+            }
+        if (ROW[r].n > 1u && pg_on()->part) {
+            text_cat(part, "< ");
+            text_cat(part, pg_on()->part[pg_part()]);
+            text_cat(part, " >");
+            tabs_r = 230 - text_w(&FONT_T, part);
+        }
+        tabs_row(2, nm, 0, n, on);
+        tabs_r = 238;
+        cv_text(236 - text_w(&FONT_T, part), 1, &FONT_T, part, C_HI);
+        cap_part(pg_btn(r), part);
+        cv_blit(0, 30);
+        return;
+    }
     {                                    /* (LOAF BREAKER: the domain; SOUNDS: the source, KICK, DRUMS, BREAK) */
         const char *lab = ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC
                           ? "DRUMS" : 0
@@ -3427,10 +3512,8 @@ static void draw_tabs(void)
 #if MFX_LAY                               /* (24 Dec 2026: the slots by the name of what is in them, then SPACE, sharing the row: the four of an
                                           * FM-1 in use since before, CRUNCH FILTER FLANGER RING MOD, pushed SPACE off the screen) */
         const char *sn[BRK_FX_SLOTS + 1u];
-        for (i = 0; i < BRK_FX_SLOTS; i++) {
-            uint32_t ft = set.fx.slot[i].type % BRK_NFXT;
-            sn[i] = !ft ? "-" : ft == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[ft];
-        }
+        for (i = 0; i < BRK_FX_SLOTS; i++)
+            sn[i] = fx_tab(i);
         sn[BRK_FX_SLOTS] = "SPACE";
         tabs_row(x, sn, 0, BRK_FX_SLOTS + 1u, ui.sp_tab ? (int32_t)BRK_FX_SLOTS : (int32_t)fx_foc());
         x = 240;                         /* (the row is full: no part after it, the header has it) */
@@ -3503,6 +3586,10 @@ static void draw_tabs(void)
 static void page_say(void)
 {
     char t[48];                          /* (0.9.78: "KICK FX 1 MAGIC MBC X-OVER" is 26: 24 overflowed; app_say keeps 23) */
+    if (pg_on()) {
+        pg_say();
+        return;
+    }
     t[0] = 0;
     switch (ui.page) {
     case PG_HOME: text_cat(t, ui.hkick ? "KICKS" : "PERFORM"); break;
@@ -3606,11 +3693,12 @@ static void draw_help(void)
 }
 
 /* (the knobs' arc, LOAF BREAKER TEST .. 0.9.81: the foot's cards' faders since, foot_card) */
-static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle:
-                                          * the DJ filters) */
 static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no gauge) */
 {
+    const page_t *x = pg_on();
     foot_bip = 0u;
+    if (x)
+        return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
     if (ui.page == PG_HOME) {            /* (0.9.82, FLEXOR: the foot's cards a fader where it means something) */
         if (i <= 1 && ui.hkick)
             return -1.0f;                /* (KICKS's K1 LATCH, K2: choices) */
@@ -3716,6 +3804,11 @@ static const char *knob_name(int i)
     static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
     static const char *const KN_RB[4] = {"", "KEY", "REC +", ""};   /* (0.9.93: REC BLK) */
     static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
+    const page_t *x = pg_on();
+    if (x) {
+        const char *n = x->name(pg_part(), (uint32_t)i);
+        return n ? n : "";
+    }
     const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
                        ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
@@ -3790,7 +3883,7 @@ static const char *knob_name(int i)
 static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and the drums' big view: no black keys' row;
                                           * the foot their cards, unless a key or SEL is held: their knobs then) */
 {
-    return (ui.page == PG_KICK && !KCLS_R) || (IS_PERC && PBIG_R);
+    return (pg_lay() & LY_BARE) != 0u;
 }
 /* LOAF BREAKER (0.9.82, FLEXOR: "ces fameux carrés ... sur les autres pages si ils prennent pas plus de place ... un
  * fader sur l'avancée de certains paramètres quand c'est pertinent, et quand ça ne l'est pas, garder le carré sans la
@@ -3833,12 +3926,12 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     cv_rect(x + t, 27, 56 - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
     if (name[0])                         /* (15 Dec 2026: each centred on its own letters in its room, text_in: the
                                           * name in the band, the value above the fader or, none, in the whole body) */
-        text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);
+        text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);
     if (v[0])
-        text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, C_WHITE, 1, 0);
+        text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
     if (norm >= 0.0f) {
         int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
-        uint16_t on = fc_ctx ? cc : C_HI;
+        uint16_t on = fc_ctx ? cc : fc_dim ? C_DIM : C_HI;
         cv_rect(x + 5, 42, 46, 2, C_BLOCK);
         if (bip) {                       /* (both ways: from the middle, its notch) */
             cv_rect(x + 5 + (w < 23 ? w : 23), 42, w < 23 ? 23 - w : w - 23, 2, on);
@@ -3847,9 +3940,25 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
             cv_rect(x + 5, 42, w, 2, on);
     }
 }
-static void draw_foot(const brk_status_t *st)
+static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
     uint32_t i;
+    char t[16];
+    cv_begin(240, KV_CARDS, C_BLACK);
+    for (i = 0; i < 4u; i++) {
+        const char *n = knob_name((int)i);
+        float v = n[0] ? foot_norm((int)i) : 0.0f;
+        knob_value((int)i, t);
+        fc_dim = page_wait(i) != 0;
+        cap_card(i, n, t, v, foot_bip, 0);
+        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v);
+    }
+    fc_dim = 0u;
+    cv_blit(0, 44u + KV_PH);
+}
+static void draw_foot(const brk_status_t *st)
+{
+    uint32_t i, lay = pg_lay();
     char t[16];
     int ed = edit_page();
     draw_tabs();
@@ -3862,7 +3971,9 @@ static void draw_foot(const brk_status_t *st)
         return;
     }
     if (ed && !ui.sel_foot && ui.shown < 0 && foot_pad() < 0 && !ui.x2_focus && !ui.kil_focus) {
-        if (ui.page == PG_KICK)          /* (the part's knobs: its cards, as large as they were) */
+        if (pg_on())
+            page_cards();
+        else if (ui.page == PG_KICK)     /* (the part's knobs: its cards, as large as they were) */
             kick_cards();
         else if (!LB_CUT_DRUMS)
             perc_cards();
@@ -3870,10 +3981,10 @@ static void draw_foot(const brk_status_t *st)
     }
     {                                    /* (0.9.86, FLEXOR: SEQ, no black keys' row: its cards alone, 34 rows from y 206,
                                           * the grid down to 205) */
-        int sq = ui.page == PG_SEQ || TALL_PAGE || BMX_PAGE;   /* (6 Dec 2026: BRK MIX too; 1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir"; 4 Dec 2026 the
+        int sq = (lay & LY_CARDS) != 0u; /* (page.h LY_*) */   /* (6 Dec 2026: BRK MIX too; 1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir"; 4 Dec 2026 the
                                           * black keys' pages, their keys drawn above) */
         cv_begin(240, sq ? 34u : 48u, C_BLACK);
-        if (TALL_PAGE)
+        if (lay & LY_W20)
             cv_oy = -14;                 /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
                                           * a black row over them) */
         else if (sq)
@@ -3924,13 +4035,15 @@ static void draw_foot(const brk_status_t *st)
         knob_value((int)i, t);
         {
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
+            fc_dim = page_wait(i) != 0;
             foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
                                : C_GRAY, t, nv, foot_bip);
+            fc_dim = 0u;
         }
     }
     cv_oy = 0;
     fc_ctx = 0;
-    cv_blit(0, ui.page == PG_SEQ || TALL_PAGE || BMX_PAGE ? 206u : 192u);
+    cv_blit(0, lay & LY_CARDS ? 206u : 192u);
 }
 
 void app_ui_init(void)
@@ -3980,6 +4093,7 @@ void app_frame(void)
     bw_before();
     input();
     bw_after();
+    pg_seen();                           /* (a door's page come in: told, before it is drawn) */
     kil_link_poll();
     scene_poll();
     pbp_poll();                          /* (3 Dec 2026: the pattern come in, its BRK SEQ pattern) */
@@ -4351,6 +4465,8 @@ void app_frame(void)
             ui.msg_until += 1700u;       /* (3 s) */
         }
     }
+    if (pg_on() && now - ui.panel_drawn >= ROW[pg_row()].ms)
+        ui.redraw |= RG_BLOCKS;          /* (a door's picture: as often as its line says) */
     if (ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
         now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five
                                           * times a second (LIGHTS, MIDI's metronome: twenty, 0.9.83). RESET (draw_track,
@@ -4534,6 +4650,13 @@ void app_frame(void)
             ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
         last_pl = tp;
     }
+    {                                    /* (24 Dec 2026: a door's page in or out, its heights its own: all again) */
+        static uint8_t last_lay;
+        uint8_t l = (uint8_t)(pg_on() ? 128u | pg_lay() : 0u);
+        if (l != last_lay)
+            ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
+        last_lay = l;
+    }
     {                                    /* LOAF BREAKER: the screen's rows known (rows_send) forgotten on a whole redraw
                                           * and every 2 s, whatever else drew on it then shown right again */
         static uint32_t forget_t;
@@ -4552,10 +4675,8 @@ void app_frame(void)
         ui.redraw &= ~(uint8_t)RG_BLOCKS;
     if (!ui.redraw)
         return;
-    if (ui.redraw & RG_WAVE && ui.page != PG_TRACK && ui.page != PG_SEQ && ui.page != PG_GLOBAL &&
-        ui.shown != PAD_TAPESTOP &&      /* (0.9.30: VINYL BREAK's platter over it) */
-        (ui.page != PG_KICK || KCLS_R) &&
-        (NOT_PERC || !PBIG_R))   /* (LOAF BREAKER: SEQ is a grid there) */
+    if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
+        ui.shown != PAD_TAPESTOP)        /* (0.9.30: VINYL BREAK's platter over it) */
         draw_wave(&st, b);
     if (ui.redraw & RG_FX) {
         if (ui.shown >= 100)
@@ -4568,7 +4689,10 @@ void app_frame(void)
     }
     if (ui.redraw & RG_BLOCKS) {
         blk_draws++;
-        if (ui.page == PG_OVL)
+        if (pg_on() && pg_on()->draw) {
+            pg_on()->draw(&st, now);
+            ui.panel_drawn = now;
+        } else if (ui.page == PG_OVL)
             draw_ovl();
         else if (ui.page == PG_TRACK || RST_ON)
             draw_track();

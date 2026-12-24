@@ -673,3 +673,7 @@ static void draw_ovl(void)
         cv_blit(0, 88u + band * 52u);
     }
 }
+
+/* its doors (ui/page.h), empty: today's code answers. S5's to fill */
+static const page_t OV_DOOR = {0};
+static const page_t KY_DOOR = {0};

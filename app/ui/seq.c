@@ -1988,3 +1988,7 @@ static void draw_seq(const brk_status_t *st)
         cv_blit(0, (uint32_t)(44 + top));
     }
 }
+
+/* its doors (ui/page.h), empty: today's code answers. S1c's to fill */
+static const page_t SQ_DOOR = {0};
+static const page_t KQ_DOOR = {0};

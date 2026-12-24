@@ -1194,6 +1194,7 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 #define BK_PAGE (ui.page == PG_OVL && (ui.opage == 1u || ui.opage == 2u || ui.opage == 7u) && !NOVICE)   /* (4 Dec 2026,
                                          * FLEXOR: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
                                          * keys and every function at once) */
+#define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)   /* (KICK FX: the FX page on the kick's slots, 4 and 5) */
 #define TALL_PAGE (PL_PAGE || BK_PAGE)
 #define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026, FLEXOR: MIX › BRK MIX "parfaitement cadré ...
                                           * la ligne en bas qui montre les touches noires pour l'enlever": its picture
@@ -1359,6 +1360,9 @@ static struct {
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
     uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
+    uint8_t pgr, pgp;                    /* (ui/page.c: the line shown + 1 and its part, as its door was last told) */
+    uint8_t pgl[ROWS], pgb[10], pgw[16]; /* (the part each line was left on; the line + 1 each button was, EDIT's groups apart; the line
+                                          * + 1 whose door took each white key down) */
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
     uint8_t cdj, cdj_skip, blocks;       /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); this HOME
                                           * press done with it; the slice blocks instead (HOME held: either) */
@@ -1453,7 +1457,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL &&
+static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL &&
                                          !(ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE) &&
                                          !(ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) &&   /* (8 Dec 2026: the GRID) */   /* (1 Dec 2026: POLY, its
                                           * steps; BEGINNER's presets: the slices) */
@@ -1509,13 +1513,20 @@ void app_say(const char *a, const char *b)
     ui.redraw |= 1u;               /* RG_HEAD: the message */
 }
 static const char *head_l[2];            /* (24 Dec 2026) the header's two small lines, a sentence that needs them: a hint, why PLAY is */
+static uint8_t head_ttl;                 /* (it is a page's title: the next press or turn ends it, pg_say) */
 static uint32_t head_until;              /* silent, whose save this is; under a message; 0 none */
 static void head_say(const char *a, const char *b, uint32_t ms)   /* (the two pointers kept: never a text on the stack) */
 {
     head_l[0] = a;
     head_l[1] = b;
     head_until = plat_ms() + ms;
+    head_ttl = 0u;
     ui.redraw |= 1u;               /* RG_HEAD */
+}
+static void head_off(void)               /* (the first press or turn on a page: its title gone, the live header back) */
+{
+    if (head_ttl)
+        head_until = head_ttl = 0u, ui.redraw |= 1u;
 }
 /* THE FOOT'S LINE (24 Dec 2026): one line in the four cards' place for 1.5 s, or until the next press or turn: what a knob
  * waits for (DISTO FIRST), why a key does nothing. The pointer kept: a constant's (ui/words.c), or a static text's.
@@ -1671,6 +1682,8 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
+static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that waits for something, page_wait: dimmed) */
+static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle: the DJ filters) */
 static void big_card(int32_t x, int32_t h, const char *name, const char *val, float norm)   /* (2 Dec 2026, FLEXOR:
                                           * the foot's cards' look, "bandeau et contour", on the KICK menu's and the
                                           * drums' larger cards: outlined, the name in a band, the value large and
@@ -1684,10 +1697,10 @@ static void big_card(int32_t x, int32_t h, const char *name, const char *val, fl
     if (!name[0])
         return;
     (void)vf;
-    text_in(x + 1, 0, 54, 15, name, C_WHITE, 1, 0);   /* (15 Dec 2026: centred on their own letters, text_in) */
-    text_in(x + 1, 15, 54, h - 7 - 15, val, C_WHITE, 2, 0);
+    text_in(x + 1, 0, 54, 15, name, fc_dim ? C_GRAY : C_WHITE, 1, 0);   /* (15 Dec 2026: centred on their own letters, text_in) */
+    text_in(x + 1, 15, 54, h - 7 - 15, val, fc_dim ? C_DIM : C_WHITE, 2, 0);
     cv_rect(x + 5, h - 7, 46, 3, C_BLOCK);
-    cv_rect(x + 5, h - 7, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, C_HI);
+    cv_rect(x + 5, h - 7, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, fc_dim ? C_DIM : C_HI);
 }
 static int32_t cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {

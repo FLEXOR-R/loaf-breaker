@@ -442,3 +442,7 @@ static int mo_probe(const char *name, int *v)
     return 1;
 }
 #endif
+
+/* its door (ui/page.h), empty: today's code answers; its tab is there while a pattern has a motion. S5's to fill */
+static int mo_door_here(uint32_t p) { (void)p; return mo_here(); }
+static const page_t MO_DOOR = {.here = mo_door_here};

@@ -732,6 +732,11 @@ static void fx_value(uint32_t slot, int i, char *t)
         return;
     }
 }
+static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it) */
+{
+    uint32_t t = set.fx.slot[i % BRK_FX_SLOTS].type % BRK_NFXT;
+    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[t];
+}
 
 static void fx_knob_turn(uint32_t slot, int i, int32_t d)
 {
@@ -1455,3 +1460,7 @@ static void draw_chain(void)
         draw_xview(plat_ms());
 #endif
 }
+
+/* its doors (ui/page.h), empty: today's code answers. S4's to fill */
+static const page_t FX_DOOR = {0};
+static const page_t SP_DOOR = {0};

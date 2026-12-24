@@ -109,6 +109,7 @@ static int rst_confirm(void)             /* (LOAF BREAKER, 0.239: GLO on RESET a
     ui.rst_done = plat_ms() | 1u;
     if (ui.rst_sel % NRST == RST_ALL) {  /* (RESET ALL: its own screen says so) */
         reset_all();
+        pg_load();                       /* (every page told: the settings are others) */
         return 1;
     }
     if (ui.rst_sel % NRST == RST_WIPE) { /* (0.263: WIPE MEMORY, a sector a frame) */
@@ -118,6 +119,7 @@ static int rst_confirm(void)             /* (LOAF BREAKER, 0.239: GLO on RESET a
         return 1;
     }
     reset_do(ui.rst_sel % NRST);
+    pg_load();
     app_say(RST_NAME[ui.rst_sel % NRST], "RESET: DONE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     return 1;
@@ -434,3 +436,6 @@ static void reset_all(void)
     ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
     draw_lobotomy();
 }
+
+/* its door (ui/page.h), empty: today's code answers. S5's to fill */
+static const page_t RS_DOOR = {0};

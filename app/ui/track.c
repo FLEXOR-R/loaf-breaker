@@ -1635,3 +1635,7 @@ static void track_open(void)
 #include "motion.c"                      /* (MOTION, M SET) */
 
 #include "assign.c"                      /* (ASSIGN, REC ASN, HOME K4) */
+
+/* the doors of ENV's DROP and CHAIN (ui/page.h), empty: today's code answers. S1d's to fill */
+static const page_t DP_DOOR = {0};
+static const page_t CN_DOOR = {0};

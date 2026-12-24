@@ -578,3 +578,6 @@ static void draw_mixer(void)
         cv_blit(0, 88u + (uint32_t)top);
     }
 }
+
+/* its door (ui/page.h), empty: today's code answers. S4's to fill */
+static const page_t MIX_DOOR = {0};

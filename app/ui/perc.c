@@ -365,3 +365,6 @@ static void draw_perc(const brk_status_t *st)
         cv_blit(0, 44u + top);
     }
 }
+
+/* its door (ui/page.h), empty: today's code answers. S3's to fill */
+static const page_t DR_DOOR = {0};

@@ -2088,3 +2088,9 @@ static void draw_hset(void)
     cv_text(6, 38, &FONT_XS, t, C_DIM);
     cv_blit(0, 140);
 }
+
+/* the doors of SPLIT, BRK SEQ, CHAOS and of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill, PL S1b's */
+static const page_t ST_DOOR = {0};
+static const page_t PL_DOOR = {0};
+static const page_t CH_DOOR = {0};
+static const page_t GL_DOOR = {0};

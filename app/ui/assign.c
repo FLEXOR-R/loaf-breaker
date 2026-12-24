@@ -205,3 +205,6 @@ static void draw_list(int hk)
         cv_blit(0, 88u + band * 52u);
     }
 }
+
+/* its door (ui/page.h), empty: today's code answers. S5's to fill */
+static const page_t KN_DOOR = {0};

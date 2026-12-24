@@ -2157,6 +2157,7 @@ static const char *const SNAP_SHORT[SNAPS] = {"OFF", "1/8 SL", "1/4 SL", "1/2 SL
 static uint32_t snap_index(void) { return set.snap && set.snap <= SNAPS ? set.snap - 1u : 4u; }
 
 static void skin_apply(uint32_t s);    /* (ui/common.c) */
+static void pg_load(void);              /* (ui/page.c: the settings read again: each page told) */
 static uint32_t skin_old(uint32_t s); /* (ui/common.c: an older save's skin, 0..17, to the 1.0's) */
 /* LOAF BREAKER: the FX chain's part of settings_apply (its four slots and the kick's two, their extras), and the
  * kick's (its layers, SYNTH, MORPH, CLEAN SUB, BASS, EQ, the ARP's REESE in its key): a knob of theirs applies them
@@ -5081,6 +5082,7 @@ void app_init(void)
                                           * played HALF until a split setting was touched */
     settings_apply();
     pat_apply();
+    pg_load();                           /* (ui/page.h: each page's own, the saves read) */
 #if CPU2_ON
     if (!set2.cpu1)                      /* (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
                                           * second core, here only (before the audio); fm1.toml cpu2_fallback: a failed
@@ -6677,6 +6679,7 @@ void app_panic(void)
 }
 
 /* ----------------------------------------------------------------------- UI --- */
+#include "ui/page.h"                   /* (24 Dec 2026: the lines of the tabs, their doors; ui/page.c, last) */
 #include "ui/words.c"                  /* (24 Dec 2026: the sentences, tables only) */
 #include "ui/common.c"
 #include "ui/fx.c"
@@ -6687,11 +6690,13 @@ void app_panic(void)
 #include "ui/seq.c"
 #include "ui/kick.c"
 #include "ui/perc.c"
+#include "ui/brkpage.c"                /* (24 Dec 2026: EDIT's BREAK) */
 #include "ui/mixer.c"
 #include "ui/track.c"                 /* (LOAF BREAKER: ENV's TRACKS, PLAY, DROP) */
 #include "ui/factory.c"               /* (24 Dec 2026: what a new FM-1 has in it) */
 #include "ui/screen.c"
 #include "ui/cdj.c"                   /* (LOAF BREAKER: HOME held: the break scrolling, as on a CDJ) */
 #include "ui/main.c"
+#include "ui/page.c"
 #undef C_WHITE                           /* (gfx.c's white again after the UI: skins, common.c) */
 #define C_WHITE 0xFFFFu

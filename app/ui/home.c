@@ -59,3 +59,6 @@ static void home_value(int i, char *t)   /* knob i (0..3), as shown under its na
     else if (!LB_NOKICK || sk_brk(home_k4()))   /* GLOUPI BREAKS: the kick's SUB decay; 0.9.86 ARP › HOME K4's function */
         selk_value(home_k4(), 0, t);
 }
+
+/* its door (ui/page.h), empty: today's code answers. S1b's to fill */
+static const page_t PF_DOOR = {0};

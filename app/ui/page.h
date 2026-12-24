@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* page.h (24 Dec 2026): THE DOORS. The screen shows a line of ROW[] (ui/page.c: its button, its tab, its heights) and one part of it. The
+ * line's DOOR is the table of functions below, written in the file of whoever owns the page; ui/page.c alone asks it, for the knobs, the
+ * cards, the tabs, the keys, the lights, the picture, the Studio. A door without a `name` is empty: the code of before answers (main.c's
+ * branches by ui.page). So a page changes hands by filling its door, and nothing else in the machine moves.
+ * A DOOR OWES name, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below.
+ * p is the part as the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1.
+ * IT MAY CALL whatever owns the settings (kick_knob_turn, drop_go, seq_rotate ..), changed() once what it wrote is saved, app_say, head_say,
+ *   foot_say, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: a door that comes back here is a
+ *   recursion, and the FM-1's build stops on it (stack_depth.py follows each pointer by its field).
+ * `wait` comes before `turn`: a knob that would change nothing one can hear says what it waits for and writes nothing (DISTO FIRST).
+ * `turn` writes and no more: page_turn draws the cards and the picture again, and has EDIT's sound heard (LY_HEAR).
+ * A text returned or said is a constant's, or static: it is read again later. value writes 15 letters at most (a card holds 50 px).
+ * A part whose `here` goes to 0 leaves at the next press or tab, never under the hand: page.c sees to it.
+ * AN EXAMPLE, whole: ui/brkpage.c, EDIT's BREAK. The least there is:
+ *     static const char *xx_name(uint32_t p, uint32_t k) { (void)p; return XX_KNOB[k]; }
+ *     static const page_t XX_DOOR = {.say = XX_SAY, .name = xx_name, .value = xx_value, .turn = xx_turn};
+ * TO TRY IT, scenario commands: `pg LINE [PART]` shows a line whatever its door, `trial 1` fills every door with a stand-in (scenario
+ *   doors). A file's own commands and probes are one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
+
+/* the lines of ROW[], in the buttons' order: 37 tabs and MOTION's */
+enum { R_PF, R_KK, R_ST, R_PL, R_CH,                             /* HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS */
+       R_KP, R_KFX = R_KP + 6, R_SN, R_HH, R_CP, R_BP,           /* EDIT: PRESET ATTACK BODY TAIL DIST EQ FX; SNARE HAT CLAP; BREAK */
+       R_SQ, R_KQ, R_DP, R_CN,                                   /* SEQ: PATTERN KICK KEYS; ENV: DROP CHAIN */
+       R_FX, R_SP = R_FX + 4,                                    /* FX: the four slots, SPACE */
+       R_LV, R_BX, R_DK, R_CR, R_MA,                             /* LFO: LEVELS BRK MIX DUCK CROSS MASTER */
+       R_OV, R_KY, R_KN, R_MO,                                   /* ARP: EFFECTS KEYS KNOBS MOTION */
+       R_SY, R_SU, R_SC, R_RS, ROWS };                           /* GLO: SYNC SETUP SCREEN RESET */
+/* the twenty-one doors, by who fills them (SPEC 11.4) */
+enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN */
+       D_KP, D_DR, D_BP,                                         /* S2 the KICK; S3 SNARE HAT CLAP, BREAK */
+       D_FX, D_SP, D_MIX,                                        /* S4: the four slots, SPACE, LFO's five */
+       D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS, DOORS };  /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
+
+/* a line's heights: the header 0..29, the tabs 30..43, then the break's wave (or none), the picture, the four cards. The picture is
+ * the door's to draw: from pg_top() to pg_end(), in strips of 60 rows at most */
+#define LY_W44 1u                        /* the wave's strip, 44 rows, 44..87: the picture from 88 */
+#define LY_W20 2u                        /* the wave in 20 rows, 44..63: the picture from 64 */
+#define LY_CARDS 4u                      /* the cards alone from 206, no names of the black keys: the picture to 205 (else to 191) */
+#define LY_BARE 8u                       /* the cards in the 48 rows from 192, no names of the black keys over them (EDIT) */
+#define LY_HEAR 16u                      /* a knob or PRESETS turned while stopped: the sound plays once it rests (hear_ask) */
+#define LY_WAVE LY_W44                   /* PERFORM, FX .. : the wave, a picture of 104 rows */
+#define LY_TALL 0u                       /* DROP, GLO .. : a picture of 148 rows */
+#define LY_GRID LY_CARDS                 /* PATTERN: 162 rows */
+#define LY_LIST (LY_W20 | LY_CARDS)      /* BRK SEQ, KEYS: the short wave, 142 rows */
+#define LY_FADE (LY_W44 | LY_CARDS)      /* BRK MIX: the wave, 118 rows */
+#define LY_EDIT (LY_BARE | LY_HEAR)      /* the KICK, the drums: 148 rows */
+
+typedef struct {                         /* a line of ROW[] */
+    const char *tab;                     /* its word (ui/words.c T_*); 0: FX's slots, what is in them (pg_word) */
+    uint8_t btn, grp;                    /* its button B_*; EDIT's three groups, 0 KICK 1 DRUMS 2 BREAK: SELECT goes round the lines of
+                                          * one button and one group */
+    uint8_t door, first, n;              /* its door D_*, its first part there, how many */
+    uint8_t lay, ms;                     /* LY_*; its picture drawn again every so many ms (and as the playhead moves, a key plays) */
+} row_t;
+
+typedef struct page {
+    const char *const *say, *const *part;        /* a part's sentence (the header, 3.5 s), its chip under the tabs: by p; 0: none */
+    int (*here)(uint32_t p);                     /* 0: always in the row (else: a stage in use, MOTION, GENERATOR) */
+    void (*in)(uint32_t p);                      /* it comes on the screen, or this part does: before it is drawn */
+    const char *(*name)(uint32_t p, uint32_t k); /* a card's word; 0 returned: no card, the knob does nothing */
+    void (*value)(uint32_t p, uint32_t k, char *t);
+    float (*norm)(uint32_t p, uint32_t k);       /* the card's fader 0..1 (foot_bip = 1: from its middle, both ways); -1: none */
+    const char *(*wait)(uint32_t p, uint32_t k); /* 0: it works; else what comes first, the card dimmed */
+    void (*turn)(uint32_t p, uint32_t k, int32_t d);
+    int (*presets)(int32_t d);                   /* PRESETS. 0, or 0 returned: the pattern */
+    int (*algo)(int32_t d);                      /* ALGORITHM. 0, or 0 returned: the next part; a line of one part: the break */
+    int (*white)(uint32_t i, uint32_t down);     /* a white key 0..15, down or up. 0, or 0 returned: the break's slice. i = PG_ASK, nothing
+                                                  * played: are the sixteen the page's (1), or slices but for those it takes (0)? */
+    uint32_t (*lit)(const brk_status_t *st);     /* their lights: bit i lit, bit 16 + i half, both: dark, GLOW or not. 0: the slice playing */
+    int (*black)(uint32_t i);                    /* a black key 0..10, OCT- 11, OCT+ 12, pressed. 0 returned: it goes on to its job */
+    int (*clear)(void), (*copy)(void), (*onoff)(void), (*view)(void);   /* SEL + REC, ARP, FX, HOME, SEL under a finger: 1 done. 0:
+                                                  * nothing for the first two; the whole chain; HOME alone */
+    void (*load)(void);                          /* power-on, a restore, RESET, on the screen or not: no saved value changes there */
+    void (*draw)(const brk_status_t *st, uint32_t now);   /* 0: the picture of before, by today's bytes */
+} page_t;
+
+#define PG_NONE 0xFFu                    /* pg_row(): no line (the start screen, WHAT'S NEW aside: a page of before with no tab here) */
+#define PG_LEFT 0xFFu                    /* pg_go's part: the one that line was left on */
+#define PG_ASK 16u                       /* white(PG_ASK, 0) */
+
+/* ui/page.c's, for the files before it */
+static const row_t ROW[ROWS];
+static uint32_t pg_row(void);            /* the line on the screen, or PG_NONE */
+static uint32_t pg_part(void);           /* its part, as its door counts */
+static const char *pg_word(uint32_t r);  /* that line's tab, in words; its button's */
+static const char *pg_btn(uint32_t r);
+static const page_t *pg_on(void);        /* its door, 0 while it is empty: the code of before then */
+static const page_t *pg_door(uint32_t r);
+static int pg_here(uint32_t r, uint32_t p);         /* this part of that line is in the row now; the line has one that is */
+static int pg_there(uint32_t r);
+static uint32_t pg_lay(void);            /* the heights of the page shown, whatever its door */
+static void pg_go(uint32_t r, uint32_t p);          /* that line on the screen, on that part (PG_LEFT) */
+static uint32_t pg_left(uint32_t btn, uint32_t grp);   /* the line that button was left on */
+static void pg_tab(int32_t d);           /* SELECT: the next line of the same button and group, round */
+static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS on a door */
+static void pg_presets(int32_t d);
+static int page_turn(uint32_t k, int32_t d);        /* K1-K4: 1 done, 0 no door */
+static const char *page_wait(uint32_t k);           /* 0, or what that knob waits for */
+static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a slice */
+static int pg_black(uint32_t i);         /* 1: the door has it, 0: it does its job */
+static int pg_slices(void);              /* a door's white keys are the break's slices */
+enum { PA_CLEAR, PA_COPY, PA_ONOFF, PA_VIEW };
+static int pg_ask(uint32_t what);        /* SEL + REC, ARP, FX, HOME: 1 done */
+static void pg_say(void);                /* the header: the button and the tab, the part's sentence */
+static void pg_seen(void);               /* once a pass, after the input: `in` */
+static void pg_press(void);              /* a new press: a part that has gone leaves */
+static void pg_load(void);               /* every door's `load` */
+static uint32_t pg_top(void), pg_end(void);         /* the picture's first row, the one after its last */
+#ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */
+static int pg_cmd(const char *cmd, const char *a, const char *b);
+static int pg_probe(const char *name, int *v);
+#endif
+
+static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
+    ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR;   /* (each written where its page is: grep _DOOR) */

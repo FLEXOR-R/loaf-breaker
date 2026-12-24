@@ -693,6 +693,37 @@ static void kick_part_set(uint32_t p)
     }
     page_say();
 }
+/* where the KICK's screen is, for ui/page.c, and to go there: its tab of the seven (R_KP + s) and the part in it. The seven tabs' own
+ * bytes, ui.ksect and ui.kpos[], once KP_DOOR is filled; until then today's nine sections stand for them, FX1 and FX2 the parts of FX,
+ * MORE the fourth of PRESET, a section's parts past its tab's own its last */
+static uint32_t kp_where(uint32_t *q)
+{
+    uint32_t s = ui.ksect;
+    if (IS_KFX() && !pg_door(R_KP)->name)
+        s = 6u + ui.fx_focus - BRK_FX_SLOTS;
+    *q = ui.kpos[s % KSECTS];
+    if (!pg_door(R_KP)->name && s >= 6u) {
+        *q = s == 8u ? 3u : s - 6u;
+        s = s == 8u ? 0u : 6u;
+    }
+    if (*q >= ROW[R_KP + s].n)
+        *q = ROW[R_KP + s].n - 1u;
+    return s;
+}
+static void kp_go(uint32_t s, uint32_t q)
+{
+    if (pg_door(R_KP)->name) {
+        ui.page = PG_KICK;
+        ui.ksect = (uint8_t)s;
+        ui.kpos[s] = (uint8_t)q;
+        return;
+    }
+    if (s == 6u || (!s && q == 3u)) {
+        s = s ? s + q : 8u;
+        q = 0u;
+    }
+    kick_part_set(KSECT[s][q < KSECT_N[s] ? q : 0u]);
+}
 #if LB_HQ
 #define CO_K4 "HQ"                       /* (20 Dec 2026: the CPU page's K4, the CUSTOMs' HQ) */
 #else
@@ -4110,3 +4141,6 @@ static void klab_turn(int i, int32_t d)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_kick();
 }
+
+/* its door (ui/page.h), empty: today's code answers. S2's to fill */
+static const page_t KP_DOOR = {0};

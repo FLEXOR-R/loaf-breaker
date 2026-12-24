@@ -171,3 +171,6 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     kick_rtri = (uint8_t)(r >= 0 && kr_tri((uint32_t)r));
     kick_rmode = (uint8_t)(on || kr_lat >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (a latched rhythm on every page; R KILL: 3) */
 }
+
+/* its door (ui/page.h), empty: today's code answers. S1b's to fill */
+static const page_t KK_DOOR = {0};

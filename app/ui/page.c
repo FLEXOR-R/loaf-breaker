@@ -1,0 +1,519 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER: page.c: the lines of the screen's rows, their doors, and the one place where they are asked (page.h says how a door is
+ * written). Nobody's page is here. (Part of app.c's unity: included last, 24 Dec 2026.) */
+
+/* the row of tabs of each button, left to right: SELECT goes round the lines of one button (EDIT: of one group). lay and ms are their
+ * owner's to change, a word each; the rest is the SPEC's section 2 */
+static const row_t ROW[ROWS] = {
+    [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 33},
+    [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 33},
+    [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
+    [R_PL] = {T_BRKSEQ, B_HOME, 0, D_PL, 0, 1, LY_LIST, 50},
+    [R_CH] = {T_CHAOS, B_HOME, 0, D_CH, 0, 4, LY_WAVE, 200},   /* HOW MUCH, WHERE, FILL, GENERATOR */
+    [R_KP] = {T_PRESET, B_EDIT, 0, D_KP, 0, 4, LY_EDIT, 200},  /* SOUND MAKE LEVEL MORE */
+    [R_KP + 1] = {T_ATTACK, B_EDIT, 0, D_KP, 4, 3, LY_EDIT, 200},   /* HIT PUNCH TOK */
+    [R_KP + 2] = {T_BODY, B_EDIT, 0, D_KP, 7, 5, LY_EDIT, 200},     /* SUB PITCH SHAPE BASS GRIT */
+    [R_KP + 3] = {T_TAIL, B_EDIT, 0, D_KP, 12, 4, LY_EDIT, 200},    /* TAIL END GATE STACK */
+    [R_KP + 4] = {T_DIST, B_EDIT, 0, D_KP, 16, 9, LY_EDIT, 200},    /* DRIVE DISTO SCREAM HARM WRECK XSUB LAST WAVE ENV */
+    [R_KP + 5] = {T_EQ, B_EDIT, 0, D_KP, 25, 3, LY_EDIT, 200},      /* PRE EQ, MID EQ, KICK EQ */
+    [R_KFX] = {T_FX, B_EDIT, 0, D_KP, 28, 2, LY_EDIT, 200},         /* FX1 FX2 */
+    [R_SN] = {T_SNARE, B_EDIT, 1, D_DR, 0, 2, LY_EDIT, 200},   /* SOUND, SHAPE */
+    [R_HH] = {T_HAT, B_EDIT, 1, D_DR, 2, 2, LY_EDIT, 200},
+    [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 4, 2, LY_EDIT, 200},
+    [R_BP] = {T_BREAK, B_EDIT, 2, D_BP, 0, 1, LY_TALL, 200},
+    [R_SQ] = {T_PATTERN, B_SEQ, 0, D_SQ, 0, 1, LY_GRID, 200},
+    [R_KQ] = {T_KICKKEYS, B_SEQ, 0, D_KQ, 0, 1, LY_GRID, 200},
+    [R_DP] = {T_DROP, B_ENV, 0, D_DP, 0, 3, LY_TALL, 200},     /* BUILD AFTER SOUND */
+    [R_CN] = {T_CHAIN, B_ENV, 0, D_CN, 0, 1, LY_TALL, 200},
+    [R_FX] = {0, B_FX, 0, D_FX, 0, 1, LY_WAVE, 66},            /* (the four slots: the name of what is in each, pg_word) */
+    [R_FX + 1] = {0, B_FX, 0, D_FX, 1, 1, LY_WAVE, 66},
+    [R_FX + 2] = {0, B_FX, 0, D_FX, 2, 1, LY_WAVE, 66},
+    [R_FX + 3] = {0, B_FX, 0, D_FX, 3, 1, LY_WAVE, 66},
+    [R_SP] = {T_SPACE, B_FX, 0, D_SP, 0, 1, LY_WAVE, 66},
+    [R_LV] = {T_LEVELS, B_LFO, 0, D_MIX, 0, 1, LY_WAVE, 50},
+    [R_BX] = {T_BRKMIX, B_LFO, 0, D_MIX, 1, 1, LY_FADE, 50},
+    [R_DK] = {T_DUCK, B_LFO, 0, D_MIX, 2, 1, LY_WAVE, 50},
+    [R_CR] = {T_CROSS, B_LFO, 0, D_MIX, 3, 1, LY_WAVE, 50},
+    [R_MA] = {T_MASTER, B_LFO, 0, D_MIX, 4, 1, LY_WAVE, 50},
+    [R_OV] = {T_EFFECTS, B_ARP, 0, D_OV, 0, 1, LY_WAVE, 200},
+    [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_LIST, 200},     /* PLAIN, SEL +, REC + */
+    [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_WAVE, 200},    /* SEL +, REC +, HOME K4 */
+    [R_MO] = {T_MOTION, B_ARP, 0, D_MO, 0, 2, LY_WAVE, 200},   /* MOTION, SETTINGS */
+    [R_SY] = {T_SYNC, B_GLO, 0, D_GL, 0, 1, LY_TALL, 50},
+    [R_SU] = {T_SETUP, B_GLO, 0, D_GL, 1, 1, LY_TALL, 200},
+    [R_SC] = {T_SCREEN, B_GLO, 0, D_GL, 2, 1, LY_TALL, 200},
+    [R_RS] = {T_RESET, B_GLO, 0, D_RS, 0, 1, LY_TALL, 200},
+};
+
+static const page_t *const DOOR[DOORS] = {
+    [D_PF] = &PF_DOOR, [D_KK] = &KK_DOOR, [D_PL] = &PL_DOOR, [D_SQ] = &SQ_DOOR, [D_KQ] = &KQ_DOOR, [D_DP] = &DP_DOOR, [D_CN] = &CN_DOOR,
+    [D_KP] = &KP_DOOR, [D_DR] = &DR_DOOR, [D_BP] = &BP_DOOR,
+    [D_FX] = &FX_DOOR, [D_SP] = &SP_DOOR, [D_MIX] = &MIX_DOOR,
+    [D_ST] = &ST_DOOR, [D_CH] = &CH_DOOR, [D_OV] = &OV_DOOR, [D_KY] = &KY_DOOR, [D_KN] = &KN_DOOR, [D_MO] = &MO_DOOR, [D_GL] = &GL_DOOR,
+    [D_RS] = &RS_DOOR,
+};
+
+/* WHERE THE SCREEN IS. One truth, the bytes of `ui.pos` as they always were (ui.page and each page's own), read here as a line and its
+ * part, and written back from them: the first entry that fits is the one pg_go writes, the others are pages of before that the line has
+ * taken in. The KICK has its own two functions, kick.c kp_where and kp_go */
+#define AT_(f) (uint8_t)(__builtin_offsetof(__typeof__(ui), f) - __builtin_offsetof(__typeof__(ui), pos))
+#define AT_NO 0xFFu
+static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
+    {R_PF, 0, PG_HOME, AT_(hkick), 0, AT_NO, 0},
+    {R_KK, 0, PG_HOME, AT_(hkick), 1, AT_NO, 0},
+    {R_ST, 0, PG_SPLIT, AT_NO, 0, AT_NO, 0},
+    {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT_NO, 0},
+    {R_CH, 1, PG_CHAOS, AT_(chpg), 1, AT_NO, 0},
+    {R_CH, 2, PG_CHAOS, AT_(chpg), 2, AT_NO, 0},
+    {R_CH, 0, PG_CHAOS, AT_(chpg), 0, AT_NO, 0},
+    {R_CH, 3, PG_GEN, AT_NO, 0, AT_NO, 0},
+    {R_SN, 0, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 0},
+    {R_SN, 1, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 1},
+    {R_HH, 2, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 0},
+    {R_HH, 3, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 1},
+    {R_CP, 4, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 0},
+    {R_CP, 5, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 1},
+    {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT_NO, 0},
+    {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT_NO, 0},           /* (SV_KK) */
+    {R_SQ, 0, PG_SEQ, AT_(seqv), SV_BAR, AT_NO, 0},
+    {R_SQ, 0, PG_SEQ, AT_NO, 0, AT_NO, 0},               /* (SCENE, LANE, FULL, STEP) */
+    {R_DP, 0, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 0},
+    {R_DP, 1, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 1},
+    {R_DP, 2, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 2},
+    {R_DP, 0, PG_TRACK, AT_(tpage), 4, AT_NO, 0},        /* (BUILD, BUILD BRK, DROP BANK) */
+    {R_DP, 0, PG_TRACK, AT_(tpage), 6, AT_NO, 0},
+    {R_DP, 0, PG_TRACK, AT_(tpage), 7, AT_NO, 0},
+    {R_CN, 0, PG_TRACK, AT_(tpage), 8, AT_NO, 0},
+    {R_CN, 0, PG_TRACK, AT_(tpage), 9, AT_NO, 0},        /* (BRK CHAIN: B1-B8 after C1-C8) */
+    {R_SP, 0, PG_FX, AT_(sp_tab), 1, AT_NO, 0},
+    {R_FX, 0, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 0},
+    {R_FX + 1, 1, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 1},
+    {R_FX + 2, 2, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 2},
+    {R_FX + 3, 3, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 3},
+    {R_LV, 0, PG_MIX, AT_(mpage), 0, AT_NO, 0},
+    {R_BX, 1, PG_MIX, AT_(mpage), 5, AT_NO, 0},
+    {R_DK, 2, PG_MIX, AT_(mpage), 3, AT_NO, 0},
+    {R_CR, 3, PG_MIX, AT_(mpage), 6, AT_NO, 0},
+    {R_MA, 4, PG_MIX, AT_(mpage), 2, AT_NO, 0},
+    {R_MA, 4, PG_MIX, AT_(mpage), 4, AT_NO, 0},          /* (FILTERS; ROUTING with LEVELS) */
+    {R_LV, 0, PG_MIX, AT_(mpage), 1, AT_NO, 0},
+    {R_OV, 0, PG_OVL, AT_(opage), 0, AT_NO, 0},
+    {R_KY, 0, PG_OVL, AT_(opage), 1, AT_NO, 0},
+    {R_KY, 1, PG_OVL, AT_(opage), 2, AT_NO, 0},
+    {R_KY, 2, PG_OVL, AT_(opage), 7, AT_NO, 0},
+    {R_KN, 0, PG_OVL, AT_(opage), 3, AT_NO, 0},
+    {R_KN, 1, PG_OVL, AT_(opage), 8, AT_NO, 0},
+    {R_KN, 2, PG_OVL, AT_(opage), 4, AT_NO, 0},
+    {R_MO, 0, PG_OVL, AT_(opage), 5, AT_NO, 0},
+    {R_MO, 1, PG_OVL, AT_(opage), 6, AT_NO, 0},
+    {R_SY, 0, PG_GLOBAL, AT_(gpage), 0, AT_NO, 0},
+    {R_SU, 1, PG_GLOBAL, AT_(gpage), 2, AT_NO, 0},
+    {R_SU, 1, PG_GLOBAL, AT_(gpage), GP_LIGHTS, AT_NO, 0},
+    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},       /* (SCREEN FX, SCREEN SET, DISPLAY) */
+    {R_SC, 2, PG_GLOBAL, AT_(gpage), 4, AT_NO, 0},
+    {R_SC, 2, PG_HSET, AT_NO, 0, AT_NO, 0},
+    {R_RS, 0, PG_GLOBAL, AT_(gpage), 5, AT_NO, 0},
+};
+#define AT_N (sizeof AT / sizeof AT[0])
+static uint32_t pg_at(uint32_t *part)
+{
+    uint32_t i;
+    if (ui.page == PG_KICK || KEQ_PG || IS_KFX()) {
+        i = R_KP + kp_where(part);
+        *part += ROW[i].first;
+        return i;
+    }
+    for (i = 0; i < AT_N; i++)
+        if (AT[i].page == ui.page && (AT[i].b1 == AT_NO || ui.pos[AT[i].b1] == AT[i].v1) &&
+            (AT[i].b2 == AT_NO || ui.pos[AT[i].b2] == AT[i].v2)) {
+            *part = AT[i].part;
+            return AT[i].row;
+        }
+    *part = 0u;
+    return PG_NONE;
+}
+static const char *pg_word(uint32_t r) { return ROW[r].tab ? ROW[r].tab : fx_tab(r - R_FX); }
+static uint32_t pg_row(void) { uint32_t p; return pg_at(&p); }
+static uint32_t pg_part(void) { uint32_t p; (void)pg_at(&p); return p; }
+
+#ifdef PLAT_HOST
+static const page_t *pg_trial;           /* (`trial 1`: every door filled with a stand-in, below) */
+#endif
+static const page_t *pg_door(uint32_t r)
+{
+#ifdef PLAT_HOST
+    if (pg_trial)
+        return pg_trial;
+#endif
+    return DOOR[ROW[r].door];
+}
+static const page_t *pg_on(void)
+{
+    uint32_t r = pg_row();
+    const page_t *x = r < ROWS ? pg_door(r) : 0;
+    return x && x->name ? x : 0;
+}
+static int pg_here(uint32_t r, uint32_t p)
+{
+    const page_t *x = pg_door(r);
+    if (LB_CUT_DRUMS && ROW[r].door == D_DR)   /* (the CUSTOMs without drums: EDIT is KICK, BREAK) */
+        return 0;
+    return !x->here || x->here(p);
+}
+static uint32_t pg_next(uint32_t r, uint32_t p, int32_t d)   /* the part after p on its line, round, of those in the row; none other: p */
+{
+    uint32_t f = ROW[r].first, n = ROW[r].n, i;
+    for (i = 0; i < n; i++) {
+        p = f + (p - f + (d > 0 ? 1u : n - 1u)) % n;
+        if (pg_here(r, p))
+            break;
+    }
+    return p;
+}
+static int pg_there(uint32_t r)          /* (a line with a part in the row) */
+{
+    return pg_here(r, pg_next(r, ROW[r].first, 1));
+}
+
+/* the heights: a door's from its line, a page of before by its name */
+static uint32_t pg_lay(void)
+{
+    if (pg_on())
+        return ROW[pg_row()].lay;
+    if (ui.page == PG_SEQ)
+        return LY_GRID;
+    if (PL_PAGE || BK_PAGE)
+        return LY_LIST;
+    if (BMX_PAGE)
+        return LY_FADE;
+    if ((ui.page == PG_KICK && !KCLS_R) || (IS_PERC && PBIG_R))
+        return LY_BARE;
+    return ui.page == PG_TRACK || ui.page == PG_GLOBAL ? LY_TALL : LY_WAVE;
+}
+static uint32_t pg_top(void) { uint32_t l = pg_lay(); return l & LY_W44 ? 88u : l & LY_W20 ? 64u : 44u; }
+static uint32_t pg_end(void) { return pg_lay() & LY_CARDS ? 206u : 192u; }
+
+/* the line each button was left on (EDIT's three groups apart), the part each line was left on */
+static uint32_t pg_slot(uint32_t btn, uint32_t grp)
+{
+    static const uint8_t B[8] = {B_HOME, B_EDIT, B_SEQ, B_ENV, B_FX, B_LFO, B_ARP, B_GLO};
+    uint32_t i;
+    for (i = 0; i < 7u && B[i] != btn; i++)
+        ;
+    return grp ? 7u + grp : i;
+}
+static const char *pg_btn(uint32_t r) { return BTN_NAME[pg_slot(ROW[r].btn, 0u)]; }
+static uint32_t pg_left(uint32_t btn, uint32_t grp)
+{
+    uint32_t r = ui.pgb[pg_slot(btn, grp)], i;
+    if (r && pg_there(r - 1u))
+        return r - 1u;
+    for (i = 0, r = ROWS; i < ROWS; i++)   /* (the first one there; none there: the first) */
+        if (ROW[i].btn == btn && ROW[i].grp == grp) {
+            if (pg_there(i))
+                return i;
+            r = r == ROWS ? i : r;
+        }
+    return r;
+}
+static void pg_seen(void)
+{
+    uint32_t p, r = pg_at(&p);
+    const page_t *x;
+    if (r == PG_NONE || (ui.pgr == r + 1u && ui.pgp == p))
+        return;
+    ui.pgr = (uint8_t)(r + 1u);
+    ui.pgp = (uint8_t)p;
+    ui.pgl[r] = (uint8_t)(p - ROW[r].first);
+    ui.pgb[pg_slot(ROW[r].btn, ROW[r].grp)] = (uint8_t)(r + 1u);
+    x = pg_on();
+    if (x && x->in)
+        x->in(p);
+}
+static void pg_go(uint32_t r, uint32_t p)
+{
+    uint32_t i, f = ROW[r].first;
+    if (p == PG_LEFT)
+        p = f + ui.pgl[r];
+    if (!pg_here(r, p))
+        p = pg_next(r, p, 1);
+    ui.hdisp = 0u;
+    if (ROW[r].door == D_KP)
+        kp_go(r - R_KP, p - f);
+    else
+        for (i = 0; i < AT_N; i++)
+            if (AT[i].row == r && AT[i].part == p) {
+                ui.page = AT[i].page;
+                if (AT[i].b1 != AT_NO)
+                    ui.pos[AT[i].b1] = AT[i].v1;
+                if (AT[i].b2 != AT_NO)
+                    ui.pos[AT[i].b2] = AT[i].v2;
+                break;
+            }
+    if (IS_PERC) {
+        ui.pvoice = (uint8_t)(ui.einst - 1u);
+        ui.pbig = 1u;
+    }
+    ui.redraw |= RG_ALL;
+    pg_seen();
+    page_say();
+}
+static void pg_tab(int32_t d)
+{
+    uint32_t r = pg_row(), i = r;
+    if (r == PG_NONE)
+        return;
+    do
+        i = (i + (d > 0 ? 1u : ROWS - 1u)) % ROWS;
+    while (i != r && (ROW[i].btn != ROW[r].btn || ROW[i].grp != ROW[r].grp || !pg_there(i)));
+    if (i != r)
+        pg_go(i, PG_LEFT);
+}
+static void pg_press(void)
+{
+    uint32_t p, r = pg_at(&p);
+    if (!pg_on() || pg_here(r, p))
+        return;
+    if (pg_there(r))
+        pg_go(r, pg_next(r, p, 1));
+    else
+        pg_go(pg_left(ROW[r].btn, ROW[r].grp), PG_LEFT);
+}
+
+/* the dispatch: the line shown and its door, asked in one place */
+static const char *page_wait(uint32_t k)
+{
+    const page_t *x = pg_on();
+    return x && x->wait ? x->wait(pg_part(), k) : 0;
+}
+static int page_turn(uint32_t k, int32_t d)
+{
+    const page_t *x = pg_on();
+    const char *w;
+    uint32_t p = pg_part();
+    if (!x)
+        return 0;
+    if (!x->name(p, k))
+        return 1;                        /* (no card: nothing) */
+    w = page_wait(k);
+    if (w) {
+        foot_say(w);
+        return 1;
+    }
+    x->turn(p, k, d);
+    if (ROW[pg_row()].lay & LY_HEAR)
+        hear_ask();
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    return 1;
+}
+static void pg_algo(int32_t d)
+{
+    uint32_t p, r = pg_at(&p);
+    const page_t *x = pg_on();
+    if (!x)
+        return;
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    if (x->algo && x->algo(d))
+        return;
+    if (ROW[r].n > 1u)
+        pg_go(r, pg_next(r, p, d));
+    else
+        break_turn(d);
+}
+static void pg_presets(int32_t d)
+{
+    const page_t *x = pg_on();
+    if (!x)
+        return;
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    if (!x->presets || !x->presets(d))
+        pattern_pick(d);
+    else if (ROW[pg_row()].lay & LY_HEAR)
+        hear_ask();
+}
+static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went down, its release is that door's, wherever the screen is) */
+{
+    const page_t *x;
+    uint32_t r;
+    if (!down) {
+        r = ui.pgw[i];
+        ui.pgw[i] = 0u;
+        if (r && pg_door(r - 1u)->white)
+            (void)pg_door(r - 1u)->white(i, 0u);
+        return r != 0u;
+    }
+    x = pg_on();
+    if (!x || !x->white || !x->white(i, 1u))
+        return 0;
+    ui.pgw[i] = (uint8_t)(pg_row() + 1u);
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    return 1;
+}
+static int pg_black(uint32_t i)
+{
+    const page_t *x = pg_on();
+    if (!x || !x->black)
+        return 0;
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    return x->black(i);
+}
+static int pg_slices(void)
+{
+    const page_t *x = pg_on();
+    return x && !(x->white && x->white(PG_ASK, 0u));
+}
+static int pg_ask(uint32_t what)
+{
+    const page_t *x = pg_on();
+    int (*f)(void) = !x ? 0 : what == PA_CLEAR ? x->clear : what == PA_COPY ? x->copy : what == PA_ONOFF ? x->onoff : x->view;
+    if (!f || !f())
+        return 0;
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    return 1;
+}
+static void pg_load(void)
+{
+    uint32_t i;
+    for (i = 0; i < DOORS; i++) {
+        const page_t *x = DOOR[i];
+#ifdef PLAT_HOST
+        x = pg_trial ? pg_trial : x;
+#endif
+        if (x->load)
+            x->load();
+    }
+}
+static void pg_say(void)
+{
+    static char t[24];                   /* (head_say keeps its address) */
+    uint32_t p, r = pg_at(&p);
+    const page_t *x = pg_on();
+    if (!x)
+        return;
+    t[0] = 0;
+    text_cat(t, pg_btn(r));
+    text_cat(t, "  ");
+    text_cat(t, pg_word(r));
+    ui.msg_until = 0u;                   /* (what the page before was saying: over) */
+    head_say(t, x->say ? x->say[p] : "", 3500u);
+    head_ttl = 1u;
+}
+
+#ifdef PLAT_HOST
+/* a scenario's: `pg LINE [PART]` shows a line whatever its door, `at LINE [PART]` checks which is shown; the lines by their words, a space
+ * as _ (BRK_SEQ), the kick's FX KICK_FX, the slots FX1 .. FX4. `trial 1`: every door filled with a stand-in that counts what it is asked
+ * (its K1 and K2 turn, K3 waits, K4 has no card); `trial 2`: it takes PRESETS, ALGORITHM and the keys too; `trial 0`: the real ones;
+ * `gone P`: the stand-in's part P is out of the row (99: none) */
+static struct { uint8_t mode, gone; int v[14]; } tr;
+enum { TR_N, TR_AT, TR_D, TR_IN, TR_LOAD, TR_DRAW, TR_WD, TR_WU, TR_BLACK, TR_CLEAR, TR_COPY, TR_ONOFF, TR_VIEW, TR_PA };
+static int tr_here(uint32_t p) { return p != tr.gone; }
+static void tr_in(uint32_t p) { tr.v[TR_IN] = tr.v[TR_IN] / 100 * 100 + 100 + (int)p; }   /* (how many times, then the part) */
+static const char *tr_name(uint32_t p, uint32_t k) { static const char *const N[4] = {"ONE", "TWO", "WAITS", 0}; (void)p; return N[k]; }
+static void tr_value(uint32_t p, uint32_t k, char *t) { int_text((int32_t)(p * 10u + k), t); }
+static float tr_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : 0.5f; }
+static const char *tr_wait(uint32_t p, uint32_t k) { (void)p; return k == 2u ? "TRIAL FIRST" : 0; }
+static void tr_turn(uint32_t p, uint32_t k, int32_t d) { tr.v[TR_N]++; tr.v[TR_AT] = (int)(p * 10u + k); tr.v[TR_D] += d; }
+static int tr_presets(int32_t d) { tr.v[TR_PA] += d; return tr.mode == 2u; }
+static int tr_algo(int32_t d) { tr.v[TR_PA] += 100 * d; return tr.mode == 2u; }
+static int tr_white(uint32_t i, uint32_t down)
+{
+    if (tr.mode != 2u || i == PG_ASK)
+        return tr.mode == 2u;
+    tr.v[down ? TR_WD : TR_WU] |= 1 << i;
+    return 1;
+}
+static uint32_t tr_lit(const brk_status_t *st) { (void)st; return 1u | 2u << 16 | 4u | 4u << 16; }
+static int tr_black(uint32_t i) { tr.v[TR_BLACK] = (int)i + 1; return tr.mode == 2u; }
+static int tr_clear(void) { return ++tr.v[TR_CLEAR]; }
+static int tr_copy(void) { return ++tr.v[TR_COPY]; }
+static int tr_onoff(void) { return ++tr.v[TR_ONOFF]; }
+static int tr_view(void) { return ++tr.v[TR_VIEW]; }
+static void tr_load(void) { tr.v[TR_LOAD]++; }
+static void tr_draw(const brk_status_t *st, uint32_t now)
+{
+    uint32_t y, n;
+    (void)st, (void)now;
+    for (y = pg_top(); y < pg_end(); y += n) {
+        n = pg_end() - y < 60u ? pg_end() - y : 60u;
+        cv_begin(240, n, C_BLOCK);
+        cv_blit(0, y);
+    }
+    tr.v[TR_DRAW]++;
+}
+static const page_t TR_DOOR = {.here = tr_here, .in = tr_in, .name = tr_name, .value = tr_value, .norm = tr_norm, .wait = tr_wait,
+    .turn = tr_turn, .presets = tr_presets, .algo = tr_algo, .white = tr_white, .lit = tr_lit, .black = tr_black, .clear = tr_clear,
+    .copy = tr_copy, .onoff = tr_onoff, .view = tr_view, .load = tr_load, .draw = tr_draw};
+static uint32_t pg_find(const char *w)   /* (the line a scenario names, PG_NONE: none) */
+{
+    uint32_t r;
+    char t[16];
+    for (r = 0; r < ROWS; r++) {
+        uint32_t i;
+        t[0] = 0;
+        if (r >= R_FX && r < R_FX + 4u)
+            snprintf(t, sizeof t, "FX%u", r - R_FX + 1u);
+        else
+            text_cat(t, r == R_KFX ? "KICK_FX" : ROW[r].tab);
+        for (i = 0; t[i]; i++)
+            t[i] = t[i] == ' ' ? '_' : t[i];
+        if (!strcmp(t, w))
+            return r;
+    }
+    return PG_NONE;
+}
+static int pg_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t r, p;
+    if (!strcmp(cmd, "trial")) {
+        memset(&tr, 0, sizeof tr);
+        tr.mode = (uint8_t)atoi(a);
+        tr.gone = 99u;
+        pg_trial = tr.mode ? &TR_DOOR : 0;
+        ui.pgr = 0u;
+        ui.redraw = RG_ALL;
+        return 1;
+    }
+    if (!strcmp(cmd, "gone")) {
+        tr.gone = (uint8_t)atoi(a);
+        return 1;
+    }
+    if (strcmp(cmd, "pg") && strcmp(cmd, "at"))
+        return 0;
+    r = pg_find(a);
+    if (r == PG_NONE) {
+        printf("FAIL %s: no line %s\n", cmd, a);
+        host_fails++;
+        return 1;
+    }
+    p = b[0] ? ROW[r].first + (uint32_t)atoi(b) : PG_LEFT;
+    if (cmd[0] == 'p')
+        pg_go(r, p);
+    else {
+        uint32_t q, s = pg_at(&q);
+        int bad = s != r || (p != PG_LEFT && q != p);
+        host_fails += bad;
+        printf("%s at %s %s: line %u, part %u\n", bad ? "FAIL" : "  ok", a, b, s, s < ROWS ? q - ROW[s].first : 0u);
+    }
+    return 1;
+}
+static int pg_probe(const char *name, int *v)
+{
+    static const char *const N[14] = {"tn", "tat", "td", "tin", "tload", "tdraw", "twd", "twu", "tblack", "tclear", "tcopy", "tonoff",
+                                      "tview", "tpa"};
+    uint32_t i;
+    for (i = 0; i < 14u; i++)
+        if (!strcmp(name, N[i]))
+            return *v = tr.v[i], 1;
+    {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the
+                                          * picture's first row, the one after its last) */
+        static const char *const M[6] = {"footsay", "title", "prow", "ppart", "ptop", "pend"};
+        uint32_t p, r = pg_at(&p);
+        const int a[6] = {foot_l != 0, head_ttl && plat_ms() < head_until, (int)r, (int)(r < ROWS ? p - ROW[r].first : 0u), (int)pg_top(),
+                          (int)pg_end()};
+        for (i = 0; i < 6u; i++)
+            if (!strcmp(name, M[i]))
+                return *v = a[i], 1;
+    }
+    return 0;
+}
+#endif

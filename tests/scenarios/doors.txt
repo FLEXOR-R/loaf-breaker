@@ -1,0 +1,832 @@
+# THE DOORS (24 Dec 2026, ui/page.h, ui/page.c): every line of the screen's rows, its parts, and each question asked of its door, with
+# a stand-in behind all of them (`trial 1`: it counts what it is asked and leaves PRESETS, ALGORITHM and the keys to the machine;
+# `trial 2`: it takes them); then the one door filled from the start, EDIT's BREAK (ui/brkpage.c). `pg LINE [PART]` goes, `at LINE
+# [PART]` checks. tn tat td: how many turns, the last one's part x 10 + knob, their sum; tin: how often a page came in x 100 + its part
+wait 4200
+turn K1 1
+wait 300
+tap HOME
+wait 1500
+trial 1
+
+# SELECT goes round the tabs of a button, EDIT's three groups apart, both ways, a detent a tab; each line with its heights
+# HOME
+pg PERFORM
+wait 40
+at PERFORM
+turn SELECT 1
+wait 40
+at KICKS
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at SPLIT
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at BRK_SEQ
+expect ptop 64
+expect pend 206
+turn SELECT 1
+wait 40
+at CHAOS
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at PERFORM
+expect ptop 88
+expect pend 192
+turn SELECT -1
+wait 40
+at CHAOS
+turn SELECT -1
+wait 40
+at BRK_SEQ
+turn SELECT -1
+wait 40
+at SPLIT
+turn SELECT -1
+wait 40
+at KICKS
+turn SELECT -1
+wait 40
+at PERFORM
+# EDIT, the KICK
+pg PRESET
+wait 40
+at PRESET
+turn SELECT 1
+wait 40
+at ATTACK
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at BODY
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at TAIL
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at DIST
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at EQ
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at KICK_FX
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at PRESET
+expect ptop 44
+expect pend 192
+turn SELECT -1
+wait 40
+at KICK_FX
+turn SELECT -1
+wait 40
+at EQ
+turn SELECT -1
+wait 40
+at DIST
+turn SELECT -1
+wait 40
+at TAIL
+turn SELECT -1
+wait 40
+at BODY
+turn SELECT -1
+wait 40
+at ATTACK
+turn SELECT -1
+wait 40
+at PRESET
+# EDIT, the drums
+pg SNARE
+wait 40
+at SNARE
+turn SELECT 1
+wait 40
+at HAT
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at CLAP
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at SNARE
+expect ptop 44
+expect pend 192
+turn SELECT -1
+wait 40
+at CLAP
+turn SELECT -1
+wait 40
+at HAT
+turn SELECT -1
+wait 40
+at SNARE
+# EDIT, the BREAK alone
+pg BREAK
+wait 40
+at BREAK
+turn SELECT 1
+wait 40
+at BREAK
+expect ptop 44
+expect pend 192
+turn SELECT -1
+wait 40
+at BREAK
+# SEQ
+pg PATTERN
+wait 40
+at PATTERN
+turn SELECT 1
+wait 40
+at KICK_KEYS
+expect ptop 44
+expect pend 206
+turn SELECT 1
+wait 40
+at PATTERN
+expect ptop 44
+expect pend 206
+turn SELECT -1
+wait 40
+at KICK_KEYS
+turn SELECT -1
+wait 40
+at PATTERN
+# ENV
+pg DROP
+wait 40
+at DROP
+turn SELECT 1
+wait 40
+at CHAIN
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at DROP
+expect ptop 44
+expect pend 192
+turn SELECT -1
+wait 40
+at CHAIN
+turn SELECT -1
+wait 40
+at DROP
+# FX
+pg FX1
+wait 40
+at FX1
+turn SELECT 1
+wait 40
+at FX2
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at FX3
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at FX4
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at SPACE
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at FX1
+expect ptop 88
+expect pend 192
+turn SELECT -1
+wait 40
+at SPACE
+turn SELECT -1
+wait 40
+at FX4
+turn SELECT -1
+wait 40
+at FX3
+turn SELECT -1
+wait 40
+at FX2
+turn SELECT -1
+wait 40
+at FX1
+# LFO
+pg LEVELS
+wait 40
+at LEVELS
+turn SELECT 1
+wait 40
+at BRK_MIX
+expect ptop 88
+expect pend 206
+turn SELECT 1
+wait 40
+at DUCK
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at CROSS
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at MASTER
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at LEVELS
+expect ptop 88
+expect pend 192
+turn SELECT -1
+wait 40
+at MASTER
+turn SELECT -1
+wait 40
+at CROSS
+turn SELECT -1
+wait 40
+at DUCK
+turn SELECT -1
+wait 40
+at BRK_MIX
+turn SELECT -1
+wait 40
+at LEVELS
+# ARP
+pg EFFECTS
+wait 40
+at EFFECTS
+turn SELECT 1
+wait 40
+at KEYS
+expect ptop 64
+expect pend 206
+turn SELECT 1
+wait 40
+at KNOBS
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at MOTION
+expect ptop 88
+expect pend 192
+turn SELECT 1
+wait 40
+at EFFECTS
+expect ptop 88
+expect pend 192
+turn SELECT -1
+wait 40
+at MOTION
+turn SELECT -1
+wait 40
+at KNOBS
+turn SELECT -1
+wait 40
+at KEYS
+turn SELECT -1
+wait 40
+at EFFECTS
+# GLO
+pg SYNC
+wait 40
+at SYNC
+turn SELECT 1
+wait 40
+at SETUP
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at SCREEN
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at RESET
+expect ptop 44
+expect pend 192
+turn SELECT 1
+wait 40
+at SYNC
+expect ptop 44
+expect pend 192
+turn SELECT -1
+wait 40
+at RESET
+turn SELECT -1
+wait 40
+at SCREEN
+turn SELECT -1
+wait 40
+at SETUP
+turn SELECT -1
+wait 40
+at SYNC
+# several detents at once: none lost
+pg PRESET
+turn SELECT 4
+wait 40
+at DIST
+turn SELECT -5
+wait 40
+at KICK_FX
+# ALGORITHM goes round the parts of a tab, both ways, and never off it
+pg CHAOS 0
+wait 40
+turn ALGO 3
+wait 40
+at CHAOS 3
+turn ALGO 1
+wait 40
+at CHAOS 0
+turn ALGO -1
+wait 40
+at CHAOS 3
+pg PRESET 0
+wait 40
+turn ALGO 3
+wait 40
+at PRESET 3
+turn ALGO 1
+wait 40
+at PRESET 0
+turn ALGO -1
+wait 40
+at PRESET 3
+pg ATTACK 0
+wait 40
+turn ALGO 2
+wait 40
+at ATTACK 2
+turn ALGO 1
+wait 40
+at ATTACK 0
+turn ALGO -1
+wait 40
+at ATTACK 2
+pg BODY 0
+wait 40
+turn ALGO 4
+wait 40
+at BODY 4
+turn ALGO 1
+wait 40
+at BODY 0
+turn ALGO -1
+wait 40
+at BODY 4
+pg TAIL 0
+wait 40
+turn ALGO 3
+wait 40
+at TAIL 3
+turn ALGO 1
+wait 40
+at TAIL 0
+turn ALGO -1
+wait 40
+at TAIL 3
+pg DIST 0
+wait 40
+turn ALGO 8
+wait 40
+at DIST 8
+turn ALGO 1
+wait 40
+at DIST 0
+turn ALGO -1
+wait 40
+at DIST 8
+pg EQ 0
+wait 40
+turn ALGO 2
+wait 40
+at EQ 2
+turn ALGO 1
+wait 40
+at EQ 0
+turn ALGO -1
+wait 40
+at EQ 2
+pg KICK_FX 0
+wait 40
+turn ALGO 1
+wait 40
+at KICK_FX 1
+turn ALGO 1
+wait 40
+at KICK_FX 0
+turn ALGO -1
+wait 40
+at KICK_FX 1
+pg SNARE 0
+wait 40
+turn ALGO 1
+wait 40
+at SNARE 1
+turn ALGO 1
+wait 40
+at SNARE 0
+turn ALGO -1
+wait 40
+at SNARE 1
+pg HAT 0
+wait 40
+turn ALGO 1
+wait 40
+at HAT 1
+turn ALGO 1
+wait 40
+at HAT 0
+turn ALGO -1
+wait 40
+at HAT 1
+pg CLAP 0
+wait 40
+turn ALGO 1
+wait 40
+at CLAP 1
+turn ALGO 1
+wait 40
+at CLAP 0
+turn ALGO -1
+wait 40
+at CLAP 1
+pg DROP 0
+wait 40
+turn ALGO 2
+wait 40
+at DROP 2
+turn ALGO 1
+wait 40
+at DROP 0
+turn ALGO -1
+wait 40
+at DROP 2
+pg KEYS 0
+wait 40
+turn ALGO 2
+wait 40
+at KEYS 2
+turn ALGO 1
+wait 40
+at KEYS 0
+turn ALGO -1
+wait 40
+at KEYS 2
+pg KNOBS 0
+wait 40
+turn ALGO 2
+wait 40
+at KNOBS 2
+turn ALGO 1
+wait 40
+at KNOBS 0
+turn ALGO -1
+wait 40
+at KNOBS 2
+pg MOTION 0
+wait 40
+turn ALGO 1
+wait 40
+at MOTION 1
+turn ALGO 1
+wait 40
+at MOTION 0
+turn ALGO -1
+wait 40
+at MOTION 1
+# a tab keeps the part it was left on
+pg DIST 3
+turn SELECT 1
+wait 40
+at EQ
+turn SELECT -1
+wait 40
+at DIST 3
+# K1-K4: a detent each; a knob that waits says so in the cards' place and turns nothing; one without a card does nothing
+trial 1
+pg DIST 3
+wait 40
+turn K1 3
+wait 40
+expect tn 3
+expect td 3
+expect tat 190
+turn K2 -1
+wait 40
+expect tn 4
+expect td 2
+expect tat 191
+expect footsay 0
+turn K3 1
+wait 40
+expect tn 4
+expect footsay 1
+expect_text TRIAL FIRST
+turn K4 1
+wait 40
+expect tn 4
+expect footsay 0
+turn K3 1
+wait 40
+expect footsay 1
+wait 1600
+expect footsay 0
+# LFO held: LEVELS' knobs from any page, which stays
+press LFO
+wait 100
+turn K2 1
+wait 40
+expect tat 1
+release LFO
+wait 100
+at DIST 3
+# the title, until the first key or turn; a message of the page before gives way
+pg SPLIT
+wait 40
+expect title 1
+expect_text HOME  SPLIT
+tapkey w0
+wait 40
+expect title 0
+pg SPLIT
+wait 40
+expect title 1
+turn K1 1
+wait 40
+expect title 0
+pg KICKS
+wait 3600
+expect title 0
+# in: told once each time a page or a part comes in, never for one that stays
+trial 1
+pg CHAOS 0
+wait 40
+expect tin 100
+turn ALGO 1
+wait 300
+expect tin 201
+turn K1 1
+tapkey w2
+wait 300
+expect tin 201
+turn SELECT 1
+wait 40
+expect tin 300
+# PRESETS and ALGORITHM: asked first; left, the pattern (on SEQ the empty ones too) and, on a tab of one part, the break
+trial 1
+pg PATTERN
+wait 40
+expect pattern 0
+expect brk 0
+turn PRESET 1
+wait 100
+expect tpa 1
+expect pattern 1
+turn PRESET -1
+wait 100
+expect pattern 0
+turn ALGO 1
+wait 1200
+expect tpa 100
+expect brk 1
+turn ALGO -1
+wait 1200
+expect brk 0
+trial 2
+wait 40
+turn PRESET 2
+turn ALGO 1
+wait 300
+expect tpa 102
+expect pattern 0
+expect brk 0
+pg DIST 3
+turn ALGO 1
+wait 40
+at DIST 3
+# with SEL they are the layer's, whatever the page
+press SEL
+wait 40
+turn ALGO 1
+wait 1200
+expect brk 1
+turn ALGO -1
+wait 1200
+expect brk 0
+release SEL
+wait 500
+expect tpa 202
+# the white keys: the door's, down and up, up wherever the screen is by then; or the break's slices
+trial 2
+pg KEYS
+wait 40
+key w3 down
+wait 100
+expect twd 8
+expect twu 0
+expect key -1
+turn SELECT 1
+wait 40
+at KNOBS
+key w3 up
+wait 40
+expect twu 8
+trial 1
+wait 40
+key w3 down
+wait 100
+expect twd 0
+expect key 3
+key w3 up
+wait 100
+expect key -1
+# the black ones: asked first, then their job; or the door's alone. OCT- and OCT+ too
+trial 1
+pg KEYS 1
+wait 40
+key b0 down
+wait 40
+expect tblack 1
+expect pads 1
+key b0 up
+wait 40
+expect pads 0
+expect bpitch 0
+tap OCT+
+wait 40
+expect tblack 13
+expect bpitch 1
+tap OCT-
+wait 40
+expect tblack 12
+expect bpitch 0
+trial 2
+wait 40
+key b0 down
+wait 40
+expect tblack 1
+expect pads 0
+key b0 up
+tap OCT+
+wait 40
+expect tblack 13
+expect bpitch 0
+# SEL under a finger: REC clears, ARP copies, FX is on and off, HOME the other view; SEL locked: nothing cleared nor copied, said
+trial 1
+pg PATTERN
+wait 40
+press SEL
+wait 40
+tap REC
+wait 40
+expect tclear 1
+tap ARP
+wait 40
+expect tcopy 1
+tap FX
+wait 40
+expect tonoff 1
+tap HOME
+wait 40
+expect tview 1
+release SEL
+wait 600
+at PATTERN
+expect recording 0
+recmode 0
+tap SEL
+wait 60
+tap SEL
+wait 60
+expect sel_lock 1
+tap REC
+wait 40
+expect_msg HOLD SEL
+tap ARP
+wait 40
+expect_msg HOLD SEL
+expect tclear 1
+expect tcopy 1
+tap SEL
+wait 100
+expect sel_lock 0
+at PATTERN
+recmode 1
+# a part that goes while it is shown stays until the next press or tab, then the next one there; ALGORITHM passes over it
+trial 1
+pg DIST 3
+wait 40
+gone 19
+wait 500
+at DIST 3
+tapkey w0
+wait 40
+at DIST 4
+turn ALGO -1
+wait 40
+at DIST 2
+turn ALGO 1
+wait 40
+at DIST 4
+# a line whose one part goes: its button's first tab
+pg KICKS
+wait 40
+gone 0
+wait 40
+tapkey w0
+wait 40
+at CHAOS 1
+# the lights: a key lit, one half lit, one dark whatever GLOW, the others at rest; the page's button
+gone 99
+pg SPLIT
+wait 100
+expect llitk 1
+expect lmidk 1
+expect ldimk 24
+# drawn again as often as its line says: a still page five times a second, HOME about thirty
+trial 1
+wait 1000
+expect tdraw 5
+pg PERFORM
+trial 1
+wait 1000
+expect tdraw 21
+# each door told once the settings are read: the power-on
+trial 1
+expect tload 0
+reboot
+wait 4200
+expect tload 21
+trial 0
+wait 100
+
+# THE REAL ONE: EDIT's BREAK. Its grain waits while the pitch is the speed; ALGORITHM the break, PRESETS the pattern; the slices on the keys
+turn K1 1
+wait 300
+pg BREAK
+wait 200
+at BREAK
+expect title 1
+expect_text EDIT  BREAK
+expect_text KEEP LENGTH
+expect_text 30 MS
+turn K1 -1
+wait 40
+expect_text SPEED
+turn K2 1
+wait 40
+expect footsay 1
+expect_text KEEP LENGTH FIRST
+turn K1 1
+turn K2 2
+wait 40
+expect footsay 0
+expect_text 40 MS
+turn SELECT 1
+wait 40
+at BREAK
+turn ALGO 1
+wait 1200
+expect brk 1
+expect tpa 0
+key w5 down
+wait 40
+expect key 5
+key w5 up
+tap HOME
+wait 100
+expect page 0
