@@ -7,9 +7,9 @@
 wait 4200
 tap ENV
 wait 200
-turn SELECT 6 10
-wait 200
-expect tpage 8
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -21,9 +21,9 @@ wait 100
 turn K2 1 10
 turn K3 4 10
 wait 200
-turn SELECT 1 10
+turn K1 8 10
 wait 200
-expect tpage 9
+expect chc 8
 turn K2 -3 10
 wait 100
 turn K3 1 10
@@ -37,13 +37,16 @@ wait 100
 turn K2 1 10
 turn K3 4 10
 wait 200
-turn SELECT -5 10
-wait 200
+turn SELECT -1 10
+wait 300
+at DROP 0
 turn K1 -2 10
 wait 200
 tap HOME
 wait 300
-# C1 picked while P64 plays: P1 its whole length, then P2
+# C1 picked while P64 plays: P1 its whole length, then P2 (24 Dec 2026: on SEQ, whose wheel has all 64)
+tap SEQ
+wait 200
 turn PRESET -9 10
 wait 200
 expect pattern 63
@@ -86,14 +89,7 @@ expect chrun 0
 tap PLAY
 wait 300
 # B1 picked while BP2 plays: BP1's two bars, then BP2
-tap HOME
-wait 150
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+pg BRK_SEQ
 wait 300
 expect chpg 3
 turn PRESET 1 10
@@ -101,7 +97,7 @@ wait 200
 expect plcur 1
 tap PLAY
 wait 900
-turn PRESET -9 10
+turn PRESET -10 10
 wait 200
 expect bchrun -1
 wait 500

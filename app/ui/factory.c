@@ -33,6 +33,13 @@ static void fact_scenes(int only_empty)
     static const uint8_t F[7][5] = {{0u, 0u, 1u, 1u, 0u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
                                     {10u, 11u, 8u, 5u, 0u}, {1u, 14u, 4u, 2u, 21u}, {4u, 5u, 9u, 3u, 18u}};
     uint32_t i;
+    pats.p[0].lane[LANE_KICK] = pats.p[0].kick2 = KR_MASK[0];   /* (P1 plays at once: KICK 1 on every beat, until S6's own) */
+    kfxm.sck[0] = 1u;
+    if (!only_empty && set.kslot) {      /* (and its kick is in, whole: set.kslot alone changes no sound) */
+        uint8_t d = set_dirty;
+        kick_mem_go(0u);
+        set_dirty = d;
+    }
     for (i = 0u; i < 7u; i++) {
         pat_t *p = &pats.p[1u + i];
         p->lane[LANE_KICK] = KR_MASK[F[i][0]];
@@ -44,7 +51,12 @@ static void fact_scenes(int only_empty)
 #endif
     (void)only_empty;
 }
-static void fact_drops(void) {}          /* DROP 1-8 (S6) */
+static void fact_drops(void)             /* DROP 1-8 (S6); their NEXT sure to land on something (drop_lands) */
+{
+    uint32_t n;
+    for (n = 0; n < NDROPS; n++)
+        steps.dm[n][11] |= DM_NEXT;
+}
 static void fact_chains(int only_empty)  /* C1, C2; only_empty: the first two with nothing in them */
 {
 #if MS_FACT

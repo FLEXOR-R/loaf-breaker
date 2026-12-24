@@ -26,6 +26,8 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
                                           * tabs, row, SEL locked, forgotten here as at a power-on: HOME, 24 Dec 2026) */
 {
     memset(&ui, 0, sizeof ui);
+    ch_run = ch_pend = bch_run = bch_pend = -1;   /* (the chains: picked again from what is saved) */
+    ch_seen = -1;
 #if !LB_CUT_MOTION
     mo_show = 0u;
 #endif
@@ -40,6 +42,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* SEQ */
     sq_cmd,
     /* ENV, what every page has */
+    env_cmd,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -53,6 +56,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* SEQ */
     sq_probe,
     /* ENV, what every page has */
+    env_probe,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -175,7 +179,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
     if (!strcmp(cmd, "pix")) {           /* pix keep: the picture between the tabs and what is under it (pg_top .. pg_end) as the screen
-                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not */
+                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not; pix lit WHAT: 200 not black */
         static uint16_t was[240 * 240];
         static uint32_t y0, y1;
         char m[16] = "", w[40] = "";
@@ -184,6 +188,13 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         if (!strcmp(m, "keep")) {
             memcpy(was, lc_fb, sizeof was);
             y0 = pg_top(), y1 = pg_end();
+            return 1;
+        }
+        if (!strcmp(m, "lit")) {         /* pix lit WHAT: the picture shown isn't empty */
+            for (i = pg_top() * 240u; i < pg_end() * 240u; i++)
+                n += lc_fb[i] != 0u;
+            host_fails += n < 200u;
+            printf("%s pix lit %s: %u pixels\n", n < 200u ? "FAIL" : "  ok", w, n);
             return 1;
         }
         for (i = y0 * 240u; i < y1 * 240u; i++)
@@ -254,6 +265,55 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         set2.un_base = base;
         return 1;
     }
+    if (!strcmp(cmd, "obj")) {           /* obj N+AT HEX: these bytes in the kept object N (OBJ_*) from its byte AT, as another firmware's
+                                          * SAVE left them; obj N=LEN: its first LEN bytes alone, an older firmware's; then reboot
+                                          * (24 Dec 2026, oldsave) */
+        static uint8_t z[PLAT_STORE_MAX];
+        uint32_t o = (uint32_t)atoi(a), at = strchr(a, '+') ? (uint32_t)atoi(strchr(a, '+') + 1) : PLAT_STORE_MAX, i;
+        int n = o < OBJ_NOBJ ? plat_store_load(o, z, sizeof z) : -1;
+        unsigned v;
+        if (strchr(a, '=') && n >= atoi(strchr(a, '=') + 1)) {
+            host_fails += plat_store_save(o, z, (uint32_t)atoi(strchr(a, '=') + 1)) != 0;
+            return 1;
+        }
+        for (i = 0; n > 0 && at + i < (uint32_t)n && b[2u * i] && sscanf(b + 2u * i, "%2x", &v) == 1; i++)
+            z[at + i] = (uint8_t)v;
+        if (n <= 0 || !i || b[2u * i] || plat_store_save(o, z, (uint32_t)n)) {
+            host_fails++;
+            printf("FAIL obj %s\n", a);
+        }
+        return 1;
+    }
+    if (!strcmp(cmd, "objs")) {          /* objs keep: every kept object as it is now; objs same WHAT: not a byte of any has moved since, in
+                                          * what both have, but PITCH (0 at every start), a SAVE's mark, WHAT'S NEW seen, AUTO GAIN's tag */
+        static uint8_t was[OBJ_NOBJ][PLAT_STORE_MAX], z[PLAT_STORE_MAX];
+        static int len[OBJ_NOBJ];
+        static const uint16_t OWN[7][2] = {{OBJ_SETTINGS, 6}, {OBJ_SETTINGS, 156}, {OBJ_SETTINGS, 3833}, {OBJ_KLAB, 3551}, {OBJ_KLAB, 3552},
+                                           {OBJ_KLAB, 3797}, {OBJ_KLAB, 3798}};
+        uint32_t o, i, k, bad = 0u, seen = 0u;
+        for (o = 0; o < OBJ_NOBJ; o++) {
+            int n = plat_store_load(o, z, sizeof z);
+            if (!strcmp(a, "keep")) {
+                len[o] = n;
+                memcpy(was[o], z, sizeof z);
+                continue;
+            }
+            if (len[o] > 0 && n < len[o])
+                bad++, printf("FAIL object %u: %d B, now %d\n", o, len[o], n);
+            for (i = 0; n > 0 && i < (uint32_t)n && (int)i < len[o]; i++) {
+                seen++;
+                for (k = 0; k < 7u && (OWN[k][0] != o || OWN[k][1] != i); k++)
+                    ;
+                if (z[i] != was[o][i] && k == 7u && bad++ < 12u)
+                    printf("FAIL object %u byte %u: %02x, now %02x\n", o, i, was[o][i], z[i]);
+            }
+        }
+        if (strcmp(a, "keep")) {
+            host_fails += (int)(bad || seen < 8000u);
+            printf("%s objs same %s: %u bytes looked at, %u moved\n", bad || seen < 8000u ? "FAIL" : "  ok", b, seen, bad);
+        }
+        return 1;
+    }
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
@@ -322,12 +382,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         for (sl = 0; sl < NSEQL && strcmp(sl > 1u ? SEQL[sl] : sl ? "BRK2" : "BRK1", a); sl++)
             ;
         if (i < sizeof GO / sizeof GO[0]) {
+            if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
+                ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
             pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
             if (GO[i].x && !pg_on()) {
                 if (GO[i].x == 1u)
                     ui.seqv = (uint8_t)SV_SCENE;
-                else if (GO[i].x == 2u)
-                    ui.tpage = 9u;
                 else if (GO[i].x == 3u)
                     ui.page = PG_HSET;
                 else

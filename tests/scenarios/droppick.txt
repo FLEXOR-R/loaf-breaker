@@ -1,0 +1,185 @@
+# LOAF BREAKER (24 Dec 2026, the players' review): what is said of a drop, in order: a hand's pick in the build, DROP's AFTER,
+# the landing pattern's own kick and break, what was there. P3 picked in a build whose drop was P2's (NEXT): P3 lands, with
+# its own (it came in after the drop, which had P2). A kick and a break picked in a build, or DROP's AFTER, over a pattern
+# that has its own: they stay (the pattern's came over them a moment after the drop). That pattern again by hand: its own.
+#   app/build/host/loaf-breaker_host tests/scenarios/droppick.txt app/build/scenarios
+wait 4200
+# P1-P4 written, P1 KICK 4 and break 1 of its own, P2 KICK 5 and break 2, P3 KICK 6 and break 3, P4 none
+tap SEQ
+wait 300
+tapkey w0
+turn PRESET 1 10
+wait 100
+tapkey w1
+turn PRESET 1 10
+wait 100
+tapkey w2
+turn PRESET 1 10
+wait 100
+tapkey w3
+turn PRESET -3 10
+wait 200
+expect pattern 0
+scene 1 4 1
+scene 2 5 2
+scene 3 6 3
+expect kslot 3
+expect brk 0
+tap HOME
+wait 200
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+turn PRESET 1 10
+wait 200
+expect_msg AT THE DROP / P3
+expect pattern 0
+wait 1000
+expect_msg AT THE DROP / P3
+shot droppick_p.png
+wait 6000
+expect building 0
+expect pattern 2
+expect kslot 5
+expect brk 2
+tap PLAY
+wait 300
+# P2's drop, KICK 8 and break 4 picked in the build: they stay; P2 again by hand: KICK 5, break 2
+turn PRESET -2 10
+wait 300
+expect pattern 0
+expect kslot 3
+expect brk 0
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+press SEL
+turn PRESET 4 10
+wait 60
+turn ALGO 3 10
+release SEL
+wait 900
+expect dkpick 8
+expect brk_next 3
+wait 5700
+expect building 0
+expect pattern 1
+expect kslot 7
+expect brk 3
+wait 1500
+expect kslot 7
+expect brk 3
+tap PLAY
+wait 300
+turn PRESET -1 10
+wait 200
+turn PRESET 1 10
+wait 400
+expect pattern 1
+expect kslot 4
+expect brk 1
+# DROP's AFTER over P3's own: KICK 9, break 5; P3 again by hand: its own
+tap ENV
+wait 300
+turn ALGO 1 10
+wait 200
+at DROP 1
+turn K1 3 10
+turn K2 9 10
+turn K3 6 10
+wait 200
+expect dafter 3
+expect dakick 9
+expect dbrk 5
+tap HOME
+wait 200
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 9000
+expect building 0
+expect pattern 2
+expect kslot 8
+expect brk 4
+wait 1500
+expect kslot 8
+expect brk 4
+tap PLAY
+wait 300
+turn PRESET -1 10
+wait 200
+turn PRESET 1 10
+wait 400
+expect pattern 2
+expect kslot 5
+expect brk 2
+# in the GAP, P2's kick and break already in ahead, P4 picked, which has none: the ones from before the build
+tap ENV
+wait 300
+turn K2 -9 10
+turn K3 -6 10
+turn K1 -1 10
+turn ALGO -1 10
+wait 200
+at DROP 0
+turn K4 5 10
+wait 200
+expect dafter 2
+tap HOME
+wait 200
+turn PRESET -2 10
+wait 300
+expect pattern 0
+expect kslot 3
+expect brk 0
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 7600
+expect building 1
+expect kslot 4
+expect brk 1
+turn PRESET 2 10
+wait 300
+expect_msg AT THE DROP / P4
+expect kslot 3
+expect brk 0
+wait 500
+expect building 0
+expect pattern 3
+expect kslot 3
+expect brk 0
+wait 1000
+expect kslot 3
+expect brk 0
+# stopped before the drop: the pattern picked, now, the kick picked over its own
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+turn PRESET 1 10
+wait 100
+expect_msg AT THE DROP / P3
+press SEL
+turn PRESET 1 10
+release SEL
+wait 100
+expect dkpick 5
+tap PLAY
+wait 300
+expect playing 0
+expect pattern 2
+expect kslot 4
+expect brk 2

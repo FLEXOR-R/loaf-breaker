@@ -823,6 +823,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         break;
     }
     if (!held_turn(k, d)) {              /* (a key held: its knobs, held.c) */
+        if (kn && !pg_on() && !knob_name((int)i)[0])
+            return;                      /* (rule 1: no card, nothing turned; a door's: page_turn) */
         knob_turn(k, d);
         if (!pg_on() && pg_row() < ROWS && ROW[pg_row()].lay & LY_HEAR)
             hear_ask();                  /* (EDIT's pages of before; a door's: page_turn) */
@@ -2724,7 +2726,9 @@ void app_frame(void)
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);
         text_cat(t, "%");
-        if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
+        if (drop_tpick && drop_last == 4u)
+            drop_tpick_say();            /* (24 Dec 2026: the pattern it lands on, turned last) */
+        else if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
             drop_ppick_say();            /* (1 Dec 2026: the BRK SEQ pattern for the drop, turned last) */
         else if (drop_kpick && (drop_last == 2u || brk_next < 0))
             drop_kpick_say();            /* (the kick for the drop, turned after the break) */

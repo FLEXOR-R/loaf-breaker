@@ -1,5 +1,5 @@
 # LOAF BREAKER: SEL + SELECT, on any page, turns the tempo (4 Dec 2026, FLEXOR; the drums' filter until then): here on
-# SONG, whose SELECT alone is its tabs; the kick and the filter untouched.
+# ENV, whose SELECT alone is its tabs; the kick and the filter untouched.
 #   app/build/host/loaf-breaker_host tests/scenarios/trkflt.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -13,10 +13,11 @@ expect kslot 3
 expect kick_dj 0
 expect tempo10 1640
 expect page 8
+at DROP 0
 shot sel_flt.png
 tap PLAY
 wait 400
-expect trk_on 1
+expect playing 1
 tap HOME
 wait 300
 expect pattern 0

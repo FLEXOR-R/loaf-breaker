@@ -1,0 +1,128 @@
+# LOAF BREAKER (24 Dec 2026, the players' review: "le morceau revient en un seul pattern"): the chain picked is what SAVE
+# keeps. C1 = P2 P1 P3 P4, picked, SAVE, power-on: it is there, stopped, on its first pattern, that pattern's own kick and
+# break with it, nothing to save again; PLAY (or a MIDI Start) plays it. A pattern picked after it marks the save as changed:
+# SAVE, power-on: the pattern. A chain that can't play any more (3 patterns): the FM-1 opens on the pattern, and says nothing.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainboot.txt app/build/scenarios
+wait 4200
+scene 2 9 3
+scene 3 7 5
+tap ENV
+wait 300
+turn SELECT 1 10
+wait 300
+at CHAIN
+expect chp 0
+turn K3 2 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 3 10
+turn K2 1 10
+turn K3 4 10
+wait 200
+tap HOME
+wait 200
+tap SAVE
+wait 800
+expect dirty 0
+turn PRESET -1 10
+wait 300
+expect chrun 0
+expect chp 1
+expect dirty 1
+expect pattern 1
+expect kslot 8
+expect brk 2
+# left on its third place, SAVE while it plays, power off
+tap PLAY
+wait 6500
+expect chpos 2
+expect pattern 2
+expect kslot 6
+tap SAVE
+wait 800
+reboot
+wait 4500
+shot chainboot.png
+expect playing 0
+expect chrun 0
+expect chpos 0
+expect pattern 1
+expect kslot 8
+expect brk 2
+expect dirty 0
+wait 1000
+expect dirty 0
+tap HOME
+wait 200
+tap PLAY
+wait 3300
+expect chrun 0
+expect chpos 1
+expect pattern 0
+tap PLAY
+wait 300
+expect chpos 0
+# a MIDI Start plays it too (CLOCK IN on)
+clock 100 1
+tap GLO
+wait 300
+turn K1 1 10
+wait 200
+expect clkin 1
+tap HOME
+wait 200
+midi USB FA 00 00
+wait 300
+expect playing 1
+expect chrun 0
+midi USB FC 00 00
+wait 300
+# a pattern by hand after it: that is what is saved
+tap SAVE
+wait 800
+expect dirty 0
+turn PRESET 1 10
+wait 300
+expect chrun -1
+expect chp 0
+expect dirty 1
+expect pattern 0
+tap SAVE
+wait 800
+reboot
+wait 4500
+expect chrun -1
+expect pattern 0
+expect dirty 0
+# picked again, one of its patterns taken out, SAVE: it can't play any more, the FM-1 opens on the pattern
+tap HOME
+wait 200
+turn PRESET -1 10
+wait 300
+expect chrun 0
+expect chp 1
+pg CHAIN
+wait 300
+turn K2 3 10
+turn K3 -4 10
+wait 200
+tap HOME
+wait 200
+tap SAVE
+wait 800
+reboot
+wait 4500
+expect chrun -1
+expect pattern 1
+expect dirty 0
+wait 1000
+expect dirty 0
+# (its byte stays as saved, and goes as another pattern is chosen)
+expect chp 1
+tap HOME
+wait 200
+turn PRESET 1 10
+wait 300
+expect chp 0
+expect dirty 1

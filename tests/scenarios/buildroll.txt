@@ -1,15 +1,17 @@
-# LOAF BREAKER (0.9.50, FLEXOR): SONG's fifth tab, BREAK: the break in the build, STILL (it plays on) or ROLL (it rolls
-# on shorter and shorter, R8, R16, R32, to the drop), over any BUILD STYLE; ROLL FROM: the build's start, half way, or
-# its last quarter. Here ROLL from HALF WAY, a 4-bar build (SEL + ENV): still, then rolled, let go at the drop.
+# LOAF BREAKER (0.9.50, FLEXOR): the break in the build, PLAYS ON (as before) or ROLLS (it rolls on shorter and shorter,
+# R8, R16, R32, to the drop), over any ROLL of the drums; from the build's start, half way (ROLLS 1/2) or its last quarter.
+# ENV › DROP, BUILD K3 BREAK (24 Dec 2026; SONG's BREAK tab, K1 and K2, until then). Here ROLLS 1/2, a 4-bar build (SEL +
+# ENV): still, then rolled, let go at the drop.
 #   app/build/host/loaf-breaker_host tests/scenarios/buildroll.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300
-turn SELECT 4 10
-wait 300
+at DROP 0
 expect broll 0
-turn K1 1 10
-turn K2 1 10
+turn K3 1 10
+wait 200
+expect broll 1
+turn K3 1 10
 wait 200
 expect broll 5
 shot t_break.png
@@ -34,10 +36,13 @@ expect building 0
 expect stut -1
 tap PLAY
 wait 200
-turn K1 -1 10
+turn K3 1 10
 wait 100
-expect broll 4
-turn SELECT 1 10
+expect broll 9
+turn K3 -3 10
+wait 100
+expect broll 0
+turn ALGO 1 10
 wait 200
 tap HOME
 wait 200

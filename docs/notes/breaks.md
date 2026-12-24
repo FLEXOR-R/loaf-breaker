@@ -224,3 +224,6 @@
 - BREAK TIME (11 Nov 2026, 0.256, FLEXOR): HOME › SETTINGS K4 (SYSTEM › MIDI K4 until 0.9.1) NORMAL / HALF, `set.bkeys.bk[BK_BHALF]` (the STAB's old
   bytes again: bk[14] BK_VIEW since 0.9.2, bk[15], bk[16] the latches and FILTER's THRU (0.9.26), bk[17..23] still free); brk.c `p_bhalf` (`brk_half_time`): the break a step every other 16th at half
   ratio, the drums' step events, the swing and the clock at the tempo (they count `steps_total - pat_org`, not `step`).
+- **The sixth break and the player's own** (24 Dec 2026, the next LOAF BREAKER): the numbers are the bank's first five (`BK_FIRST`), the player's own, then SATAN 200:
+  its number moves when they add or take out one, and everything saved on it follows (`un_fix`, midi-saves.md). ALGORITHM's order (app.c `bk_nth`, `bord_list`) is the ear's,
+  not the numbers': AMEN14, SATAN, then the player's own (it went AMEN14, theirs, SATAN).

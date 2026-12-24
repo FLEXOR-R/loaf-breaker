@@ -1,20 +1,19 @@
-# LOAF BREAKER: a drop's own kick for its build (its kick roll), the one before back at the drop. ENV DROP: BUILD 1 bar
-# (K1), PRESETS BUILD KICK 7; playing, SEL + ENV: KICK 7 through the build, KICK 4 again after. Then a track's DROP
-# item its kick (TRACKS, track 2: P1, a DROP with K1 KICK 5, P2): KICK 5 through its build, KICK 4 at the drop.
+# LOAF BREAKER: a drop's own kick for its build (its kick roll), the one before back at the drop. ENV › DROP: BUILD
+# K1 BARS 1, SOUND K4 BUILD KICK 7; playing, SEL + ENV: KICK 7 through the build, KICK 4 again after. Then a chain's
+# own drop (24 Dec 2026: CHAIN's THEN is what a track's DROP item was): C1 THEN X1 DROP into C2, KICK 7 through its
+# build again, KICK 4 at the drop.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropkick.txt app/build/scenarios
 wait 4200
 tap ENV
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
 wait 300
 turn K1 -2 10
-# (29 Nov 2026, FLEXOR: BUILD KICK on BUILD's PRESETS, DROP's the CRASH)
-turn SELECT 1 10
+expect dbars 1
+turn ALGO 2 10
 wait 200
-turn PRESET 7 10
+at DROP 2
+turn K4 7 10
 wait 200
+expect dkick 7
 shot dk_drop.png
 tap PLAY
 wait 500
@@ -29,23 +28,46 @@ wait 2100
 expect kslot 3
 tap PLAY
 wait 300
-turn PRESET -7 10
-turn SELECT 5 10   # (0.9.58: past DROPS; 8 Dec 2026: and CHAIN, BRK CHAIN)
+# C1: P1 P1 P1 P1, THEN DROP; C2: P2 four times
+turn SELECT 1 10
 wait 300
-expect page 8
-turn PRESET 1 10
+at CHAIN
+turn K3 1 10
 turn K2 1 10
-turn ALGO 1 10
+turn K3 1 10
 turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K4 5 10
+turn K1 1 10
+turn K3 2 10
 turn K2 -1 10
-turn K1 5 10
-turn ALGO 1 10
-turn K2 2 10
-turn ALGO 1 10
+turn K3 2 10
+turn K2 -1 10
+turn K3 2 10
+turn K2 -1 10
+turn K3 2 10
 wait 200
-shot dk_track.png
+expect chr 0
+expect pattern 1
+turn PRESET -3 10
+wait 200
+expect chrun 0
+shot dk_chain.png
+tap HOME
+wait 200
 tap PLAY
-wait 4800
-expect kslot 4
-wait 2100
+wait 9300
+expect chpos 3
 expect kslot 3
+wait 1200
+expect building 1
+expect kslot 6
+wait 1200
+expect building 0
+expect chrun 1
+expect pattern 1
+expect kslot 3
+tap PLAY
+wait 200

@@ -1,0 +1,90 @@
+# LOAF BREAKER (24 Dec 2026, the players' review: "0 kicks after the drop"): a drop's NEXT is sure to land on something: the
+# pattern after the one playing, or, nobody having written it, the one playing again. Only where a hand turned PATTERN to
+# NEXT on ENV › DROP (or a new FM-1's drops, or a RESET's): the drop of an older save keeps what it did, its card too.
+#   app/build/host/loaf-breaker_host tests/scenarios/dropnextempty.txt app/build/scenarios
+wait 4200
+# P1: a kick on its first step; P2 empty
+tap SEQ
+wait 300
+tapkey w0
+wait 100
+expect lane_kick 1
+# an older save's NEXT: P2, though empty
+tap ENV
+wait 300
+turn K1 -4 10
+turn ALGO 1 10
+wait 200
+at DROP 1
+expect dafter 0
+expect dnext 0
+expect dland 2
+texts
+wait 400
+expect_text NEXT: P2
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 3000
+expect pattern 1
+tap PLAY
+wait 200
+turn PRESET 1 10
+turn PRESET -1 10
+# NEXT turned to by a hand, on P1: P2 is empty, P1 again
+tap HOME
+wait 200
+turn PRESET -1 10
+wait 200
+expect pattern 0
+tap ENV
+wait 300
+at DROP 1
+turn K1 1 10
+turn K1 -1 10
+wait 100
+expect dnext 1
+expect dland 1
+texts
+wait 400
+expect_text NEXT: P1
+shot t_nextempty.png
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 3000
+expect pattern 0
+tap PLAY
+wait 200
+# P2 written (a step): NEXT is P2
+tap SEQ
+wait 300
+turn PRESET 1 10
+wait 200
+expect pattern 1
+tapkey w4
+wait 100
+turn PRESET -1 10
+wait 200
+expect pattern 0
+tap ENV
+wait 300
+expect dland 2
+texts
+wait 400
+expect_text NEXT: P2
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 3000
+expect pattern 1
+tap PLAY
+wait 200
+# from P2: P3 is empty, P2 again; and P3 with a kick of its own alone (no step): P3
+expect dland 2

@@ -183,3 +183,27 @@
   play_pos, once a bar's last 16th (two of the tempo's in HALF: its bars were counted twice) and reset at a stop (a stale
   one skipped the first bar). Probes chdrop / chland 9-16 for BRK CHAIN's places. Scenarios chaindrop (four: place 1 to
   1; eight: 1 to 5), brkchaindrop (three: the loop's end; eight: 1 to 5).
+- **ENV, two pages: DROP and CHAIN** (24 Dec 2026, the next LOAF BREAKER, step S1e, branch `next-s1e`; SPEC 2.4). It takes the place of the seven of
+  before: DROP, BUILD, BUILD BRK, DROP BANK are DROP's three parts (ALGORITHM; `ui.dp_part`), CHAIN and BRK CHAIN one page (K1 C1-C8 then B1-B8,
+  `ui.chn_c` 0..15, `CHN_BRK` from 8), TRACKS and PLAY gone. track.c `DP_DOOR` (`dp_*`; `DP_V[]` each card's byte, `dp_get` its place on its wheel) and
+  `CN_DOOR` (`cn_*`), both drawn by `env_draw`. Nothing renumbered: set.drop_bars, drop_style, bk[BK_BROLL], drop_gap; drop_after, drop_accel (its tag),
+  drop_brk, drop_crash; drop_sweep, drop_riser, steps.dm[][11] bits 0-1, drop_kick.
+  - A card with nothing to work on waits, and says why (`dp_wait`, `cn_wait`): BARS NONE: ROLL, BREAK, GAP and all of SOUND (BARS FIRST: BUILD, K1); GAP KEEPS
+    without a GAP; BREAK under STUTTER, which rolls it already; THEN on a chain without 4 or 8 steps. The chain's foot then says 3/4, 5/8.
+  - **NEXT lands on something** (`drop_lands`): the pattern after the one playing, or the one playing again if nobody wrote it: a drop never lands in silence.
+    Only where steps.dm[][11] bit 2 (`DM_NEXT`) is: a new FM-1's eight, RESET › DROP, a drop whose PATTERN a hand turns to NEXT; a saved drop keeps today's.
+    0.9.138 ignores the bit. Every reader of GAP KEEPS masks & 3. The card says NEXT: P4. Scenario dropnextempty.
+  - **Written** (`pat_wrote`, seq.c): a step, or a kick, a break or a BRK SEQ pattern of its own: for NEXT and for the wheel off SEQ.
+  - **Who has a say at the drop**: a hand's pick in the build, then AFTER, then the pattern's own, then what was there. scene.c `drop_word(0)` as the build
+    begins, `(1)` as the drop comes: `drop_left` tells `scene_poll` which of the pattern's own (1 kick, 2 break) to leave alone, that once: before, the
+    pattern's own went over the hand's right after the drop. `drop_k0`, `drop_b0`: the kick and the break of before the build.
+  - **PRESETS in a build** (any page but DROP; `pat_pick_at_drop`, `drop_aim(to)`): the pattern the drop lands on; AT THE DROP, P3. Another picked: its own kick
+    and break take the place of the first one's, or those from before the build come back. It walks the patterns alone, no chain; never for a chain's own drop
+    (`ch_dm`). Stopped before the drop: it comes in at once, the other picks over its own. Scenario droppick; probe dakick.
+  - **CHAIN: the one picked is kept by SAVE** (`set2.chp` bits 0-3, 1 + C; `chain_keep`, `cn_load`): picked again at the power-on, stopped on its first step, with
+    that pattern's own kick and break: PLAY or a MIDI Start plays the set from its beginning. Picking one, or a pattern after it, marks the save as changed.
+    One that can't play any more is not picked; its byte stays until something else is. A B chain isn't kept. Scenarios chainwheel, chainboot; probe chp.
+  - A save with a written TRACK: CHAIN's first opening says YOUR TRACKS WERE SONGS, once for ever (chp bit 7, kept at the next SAVE; `trk_wrote`: another
+    one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
+  - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
+  - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.

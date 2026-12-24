@@ -649,13 +649,16 @@ typedef struct {
                                           * not ours yet (ag_fix) */
     uint8_t space[4];                    /* (24 Dec 2026, the new layout) FX › SPACE as saved: ECHO, REVERB, SIZE, TAKES, each 1 +
                                           * its value; 0 an older save's: OFF, its start (S4 writes and reads them) */
-    uint8_t chp;                         /* (24 Dec 2026) the chain picked on PRESETS' wheel, 1 + C (0..7), so that it is there after
-                                          * a power-on; 0 none: the pattern (S1d) */
+    uint8_t chp;                         /* (24 Dec 2026) bits 0-3 the chain picked on PRESETS' wheel, 1 + C (0..7), so that it is there
+                                          * after a power-on, 0 none: the pattern; bit 6 (UN_SIX) saved by a firmware whose sixth
+                                          * break stands after the player's own (un_fix); bit 7 who had a TRACK has been told of
+                                          * CHAIN (ui/track.c) */
 } set2_t;                                /* (3,804 of the object's 3,840 bytes with the KICK LAB: the next new setting goes into an
                                           * object of its own, set3) */
 #define NEWS_V 4u                        /* (4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
 #define UN_TAG 0xD5u
+#define UN_SIX 0x40u                     /* (in chp) */
 #define AG_SET 0x80u
 #if LB_AG
 static uint8_t ag_came;                  /* (AUTO GAIN: the kick playing made another now: a PRESET, a copy, a RESET, a save read) */
@@ -3196,6 +3199,7 @@ static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after
 }
 static void sw_put(void);              /* (2 Dec 2026: the latched switches into set2.sw) */
 static void un_put(void);              /* (4 Dec 2026: the player's breaks' names into set2) */
+static void un_fix(void);              /* (24 Dec 2026: the sixth break's number, after the player's own) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
 #if LB_KM2
@@ -3205,6 +3209,7 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
         return 0;
     lu_all_stop();                       /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL going on: stopped, its kick
                                           * back, the one saved) */
+    un_fix();                            /* (a bank of the player's half written: the numbers saved are this one's) */
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
     if (set2.ltok[0] < 0x10u) {          /* (3 Dec 2026, issue #6: LOAF BREAKER's mark, made once, then the same) */
         uint32_t r = (plat_ticks24() ^ plat_ms() * 2654435761u) >> 7;
@@ -4185,10 +4190,62 @@ static void un_put(void)
     set2.un_tag = (uint8_t)UN_TAG;
     set2.un_base = (uint8_t)b;
     set2.un_n = (uint8_t)(n_user < 8u ? n_user : 8u);
+    if (BK_FIRST < 255u)
+        set2.chp |= UN_SIX;
     for (i = 0; i < set2.un_n; i++) {
         const bank_slot_t *sl = slot_of(b + i, &bk);
         for (k = 0; sl && k < 12u; k++)
             set2.uname[i][k] = sl->name[k];
+    }
+}
+
+/* (24 Dec 2026) the bank's sixth stands after the player's own: its number moves the day they add one or take one out. Every number
+ * saved as the sixth's becomes the new one (the break playing, a pattern's, a drop's, a split's B), with that break's own keys, split
+ * and GRID; whoever had the new number has the old: a break taken out reads SAME, as ever, and is back where it was the day it is
+ * put back. Only in a save made by a firmware with the sixth (UN_SIX): in 0.9.138's, every number past the fifth is the player's.
+ * In RAM, kept at the next SAVE */
+static uint8_t un_at;                    /* (how many of the player's stand before the sixth in the numbers in RAM) */
+static uint8_t un_no(uint32_t v, uint32_t a, uint32_t b) { return (uint8_t)(v == a ? b : v == b ? a : v); }
+static void un_two(void *v, uint32_t size, uint32_t a, uint32_t b)   /* (rows a and b of a table, one for the other) */
+{
+    uint8_t *p = (uint8_t *)v + a * size, *q = (uint8_t *)v + b * size;
+    while (size--) {
+        uint8_t t = *p;
+        *p++ = *q;
+        *q++ = t;
+    }
+}
+static void un_fix(void)
+{
+    uint32_t a = BK_FIRST + un_at, b = BK_FIRST + n_user, i;
+    un_at = (uint8_t)n_user;
+    if (BK_FIRST == 255u || a == b || n_bank <= BK_FIRST)   /* (255: a CUSTOM, the VST: their whole bank first) */
+        return;
+    wk_store();
+    set.brk = un_no(set.brk, a, b);
+    set.drop_brk = un_no(set.drop_brk, a + 1u, b + 1u);
+    for (i = 0; i < NPAT_ALL; i++)
+        kfxm.scb[i] = un_no(kfxm.scb[i], a + 1u, b + 1u);
+    for (i = 0; i < NDROPS; i++)
+        steps.dm[i][2] = un_no(steps.dm[i][2], a + 1u, b + 1u);
+    for (i = 0; i < WK_NB; i++)
+        kx2.sp[i] = (sp_t)((kx2.sp[i] & ~SP_BMASK) | un_no(kx2.sp[i] & SP_BMASK, a + 1u, b + 1u));
+    un_two(kx2.sp, sizeof kx2.sp[0], a, b);
+    un_two(kx2.wk, sizeof kx2.wk[0], a, b);
+    un_two(kx2.wks, sizeof kx2.wks[0], a, b);
+    un_two(kfxm.spg, sizeof kfxm.spg[0], a, b);
+    un_two(kfxm.spd, 1u, a, b);
+    un_two(kfxm.spl, 1u, a, b);
+    wk_brk = (wkrow_t)wk_idx();
+}
+static void un_load(void)                /* (a power-on, a restore: what the save read says of its numbers) */
+{
+    int tag = set2.un_tag == UN_TAG, own = set2.un_base == own_at();
+    un_at = (uint8_t)(tag && own && set2.chp & UN_SIX && set2.un_n <= CU_NZ * CU_MAX ? set2.un_n : n_user);
+    un_fix();
+    if (set.brk >= n_breaks) {           /* (the break it was on gone: the first, with its own keys) */
+        set.brk = 0u;
+        wk_follow();
     }
 }
 
@@ -4225,13 +4282,18 @@ static int brk_named(uint32_t i, const char *nm)
             break;
     return 1;
 }
+static uint32_t bk_nth(uint32_t i)       /* (24 Dec 2026) the FM-1's own order: the bank's, the sixth after its fifth, then the player's */
+{
+    uint32_t f = own_at(), six = n_breaks - n_user - f;
+    return i < f ? i : i < f + six ? i + n_user : i - six;
+}
 static uint32_t bord_list(uint8_t *o)    /* o[n_breaks] the play order (BORD_N at most): its length */
 {
     uint32_t n = n_breaks, k = 0u, i, b;
     uint32_t used = 0u;
     if (n > BORD_N || set2.bord_tag != BORD_TAG) {
         for (i = 0; i < n && i < BORD_N; i++)
-            o[i] = (uint8_t)i;
+            o[i] = (uint8_t)bk_nth(i);
         return n < BORD_N ? n : BORD_N;
     }
     for (i = 0; i < set2.bord_n && i < BORD_N; i++)
@@ -4241,8 +4303,8 @@ static uint32_t bord_list(uint8_t *o)    /* o[n_breaks] the play order (BORD_N a
                 o[k++] = (uint8_t)b;
                 break;
             }
-    for (b = 0; b < n; b++)
-        if (!(used >> b & 1u))
+    for (i = 0; i < n; i++)
+        if (!(used >> (b = bk_nth(i)) & 1u))
             o[k++] = (uint8_t)b;
     return k;
 }
@@ -4250,7 +4312,7 @@ static uint32_t bord_step(uint32_t cur, int32_t d)   /* the break d (±1) after 
 {
     uint8_t o[BORD_N];
     uint32_t n, i;
-    if (n_breaks > BORD_N || set2.bord_tag != BORD_TAG)
+    if (n_breaks > BORD_N || (set2.bord_tag != BORD_TAG && own_at() + n_user == n_breaks))
         return n_breaks ? (cur + (d > 0 ? 1u : n_breaks - 1u)) % n_breaks : 0u;
     n = bord_list(o);
     for (i = 0; i < n && o[i] != cur; i++)
@@ -4853,8 +4915,6 @@ void app_init(void)
         if (n_bank)
             set.brk = (uint8_t)n_synth;  /* the bank's first break */
     }
-    if (set.brk >= n_breaks)
-        set.brk = 0u;
     set.pitch = 0;                       /* (0.9.73, FLEXOR: "a chaque démarrage, remettre le pitch de tous les breaks a
                                           * zero": the breaks' PITCH (SOUNDS › BREAK K1, OCT- / OCT+) 0 at every start,
                                           * the one saved setting a start puts back, his rule's exception) */
@@ -5055,6 +5115,7 @@ void app_init(void)
     if (fact_new)                        /* (24 Dec 2026: after the last loader: those that follow OBJ_KMEM2's wiped half of it; and
                                           * after grp_sum: P1-16 then differ from what is saved, and are kept when they are left) */
         fact_all();
+    un_load();                           /* (24 Dec 2026: every number read: the sixth break's, after the player's own) */
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
     split_push();                        /* (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que
                                           * j'éteins"): the break's saved DISPO, GRID and B LEVEL to the engine too; it

@@ -1,0 +1,2168 @@
+# A BLACK KEY HELD LEAVES THE PAGE WHERE IT IS (24 Dec 2026, SPEC 2.0, 3.2, 3.3): the forty-four functions of the grid, each held on key 1
+# on PERFORM, PATTERN, DIST, DROP and LEVELS: the picture has the same pixels with the finger down as with it up (in 0.9.138 it went
+# black for the key's own); VNL alone keeps its record and its face. A switch (DRV, DST ..) stays as the key left it: looked at held,
+# then let go; one that plays (KCK SNR HAT CLP), once its sound and LEVELS' meters are over
+#   app/build/host/loaf-breaker_host tests/scenarios/heldpage.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 1500
+# PERFORM
+pg PERFORM
+wait 4000
+bkput 1 R8
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R8
+bkput 1 R16
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R16
+bkput 1 R32
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R32
+bkput 1 REV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same REV
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FRZ
+bkput 1 HLF
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same HLF
+bkput 1 VNL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix other VNL
+bkput 1 GAT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same GAT
+bkput 1 RND
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RND
+bkput 1 FLT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FLT
+bkput 1 DUB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DUB
+bkput 1 KBR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KBR
+bkput 1 CHS
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same CHS
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SPL
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same SHR
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BSQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BTM
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BMX
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 ARP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same ARP
+bkput 1 NTE
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same NTE
+bkput 1 KIL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KIL
+bkput 1 X2
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X2
+bkput 1 X4
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X4
+bkput 1 TRI
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same TRI
+bkput 1 AIR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same AIR
+bkput 1 CRK
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same CRK
+bkput 1 RSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MOD
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DRV
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DST
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SCR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same WRK
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same PEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same XSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same KCK
+bkput 1 SNR
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same SNR
+bkput 1 HAT
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same HAT
+bkput 1 CLP
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same CLP
+bkput 1 KDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KSN
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KHH
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KCP
+key b0 down
+wait 60
+key b0 up
+wait 60
+at PERFORM
+# PATTERN
+pg PATTERN
+wait 4000
+bkput 1 R8
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R8
+bkput 1 R16
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R16
+bkput 1 R32
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R32
+bkput 1 REV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same REV
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FRZ
+bkput 1 HLF
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same HLF
+bkput 1 VNL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix other VNL
+bkput 1 GAT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same GAT
+bkput 1 RND
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RND
+bkput 1 FLT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FLT
+bkput 1 DUB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DUB
+bkput 1 KBR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KBR
+bkput 1 CHS
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same CHS
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SPL
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same SHR
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BSQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BTM
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BMX
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 ARP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same ARP
+bkput 1 NTE
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same NTE
+bkput 1 KIL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KIL
+bkput 1 X2
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X2
+bkput 1 X4
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X4
+bkput 1 TRI
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same TRI
+bkput 1 AIR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same AIR
+bkput 1 CRK
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same CRK
+bkput 1 RSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MOD
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DRV
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DST
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SCR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same WRK
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same PEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same XSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same KCK
+bkput 1 SNR
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same SNR
+bkput 1 HAT
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same HAT
+bkput 1 CLP
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same CLP
+bkput 1 KDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KSN
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KHH
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KCP
+key b0 down
+wait 60
+key b0 up
+wait 60
+at PATTERN
+# DIST
+pg DIST
+wait 4000
+bkput 1 R8
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R8
+bkput 1 R16
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R16
+bkput 1 R32
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R32
+bkput 1 REV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same REV
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FRZ
+bkput 1 HLF
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same HLF
+bkput 1 VNL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix other VNL
+bkput 1 GAT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same GAT
+bkput 1 RND
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RND
+bkput 1 FLT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FLT
+bkput 1 DUB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DUB
+bkput 1 KBR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KBR
+bkput 1 CHS
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same CHS
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SPL
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same SHR
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BSQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BTM
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BMX
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 ARP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same ARP
+bkput 1 NTE
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same NTE
+bkput 1 KIL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KIL
+bkput 1 X2
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X2
+bkput 1 X4
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X4
+bkput 1 TRI
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same TRI
+bkput 1 AIR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same AIR
+bkput 1 CRK
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same CRK
+bkput 1 RSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MOD
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DRV
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DST
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SCR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same WRK
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same PEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same XSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same KCK
+bkput 1 SNR
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same SNR
+bkput 1 HAT
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same HAT
+bkput 1 CLP
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same CLP
+bkput 1 KDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KSN
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KHH
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KCP
+key b0 down
+wait 60
+key b0 up
+wait 60
+at DIST
+# DROP
+pg DROP
+wait 4000
+bkput 1 R8
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R8
+bkput 1 R16
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R16
+bkput 1 R32
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R32
+bkput 1 REV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same REV
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FRZ
+bkput 1 HLF
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same HLF
+bkput 1 VNL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix other VNL
+bkput 1 GAT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same GAT
+bkput 1 RND
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RND
+bkput 1 FLT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FLT
+bkput 1 DUB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DUB
+bkput 1 KBR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KBR
+bkput 1 CHS
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same CHS
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SPL
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same SHR
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BSQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BTM
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BMX
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 ARP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same ARP
+bkput 1 NTE
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same NTE
+bkput 1 KIL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KIL
+bkput 1 X2
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X2
+bkput 1 X4
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X4
+bkput 1 TRI
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same TRI
+bkput 1 AIR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same AIR
+bkput 1 CRK
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same CRK
+bkput 1 RSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MOD
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DRV
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DST
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SCR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same WRK
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same PEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same XSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same KCK
+bkput 1 SNR
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same SNR
+bkput 1 HAT
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same HAT
+bkput 1 CLP
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same CLP
+bkput 1 KDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KSN
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KHH
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KCP
+key b0 down
+wait 60
+key b0 up
+wait 60
+at DROP
+# LEVELS
+pg LEVELS
+wait 4000
+bkput 1 R8
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R8
+bkput 1 R16
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R16
+bkput 1 R32
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same R32
+bkput 1 REV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same REV
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FRZ
+bkput 1 HLF
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same HLF
+bkput 1 VNL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix other VNL
+bkput 1 GAT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same GAT
+bkput 1 RND
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RND
+bkput 1 FLT
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same FLT
+bkput 1 DUB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DUB
+bkput 1 KBR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KBR
+bkput 1 CHS
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same CHS
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SPL
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same SHR
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BSQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BTM
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same BMX
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 ARP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same ARP
+bkput 1 NTE
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same NTE
+bkput 1 KIL
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KIL
+bkput 1 X2
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X2
+bkput 1 X4
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same X4
+bkput 1 TRI
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same TRI
+bkput 1 AIR
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same AIR
+bkput 1 CRK
+wait 60
+key b0 down
+wait 1800
+pix keep
+key b0 up
+wait 1800
+pix same CRK
+bkput 1 RSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same RSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MOD
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DRV
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same DST
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same SCR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same WRK
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same PEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same MEQ
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same XSB
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same KCK
+bkput 1 SNR
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same SNR
+bkput 1 HAT
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same HAT
+bkput 1 CLP
+wait 60
+key b0 down
+wait 5000
+pix keep
+key b0 up
+wait 5000
+pix same CLP
+bkput 1 KDR
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KDR
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KSN
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KHH
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+wait 60
+key b0 down
+wait 500
+pix keep
+key b0 up
+wait 500
+pix same KCP
+key b0 down
+wait 60
+key b0 up
+wait 60
+at LEVELS

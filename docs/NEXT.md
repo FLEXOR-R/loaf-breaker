@@ -2,7 +2,7 @@
 the release's notes. Emptied (this comment kept) once the release is out. -->
 
 - **A new kick engine.** EDIT opens on P, and a kick's three sources can each be made another way: **SUB** (SAW, DEEP,
-  REESE, GROWL, MOTOR, GRAVEL), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
+  REESE, GROWL, MOTOR, GRAVEL, PITCH DN, PITCH UP, MOTOR UP, CRACKLE, GRIND), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
   break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
   left end (909, 909, CLICK) nothing changes.
 - **MAKE** (P's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
@@ -79,3 +79,15 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   the white keys write one step after the other; the last black key a REST, OCT+ and OCT- a step on or back, K3 the ROLL of
   the key still held.
 - **KICK KEYS** is SEQ again: ALGORITHM the key. SEL + REC empties it, and SEL + SAVE takes back a paste or a clear there too.
+- **ENV, two pages.** **DROP** has eight drops on PRESETS, each in three parts on ALGORITHM: BUILD (how long, what rolls, the
+  gap), AFTER (the pattern, the kick, the break, the crash it brings), SOUND (the sweep, the riser, what plays in the gap, the
+  build's own kick). SEL + ARP copies one. A card with nothing to work on is dim and says what comes first.
+- **A drop lands where you want it.** PRESETS turned while it builds picks the pattern it lands on, as SEL + PRESETS picks its
+  kick and SEL + ALGORITHM its break; what your hand picked stays once the drop is in. NEXT says which pattern it is, and with
+  nobody having written that one the drop brings the one playing again: no more drop into silence.
+- **CHAIN plays your set.** C1–C8, four or eight patterns one after another, and under each what comes next: round again, the next
+  chain, a build and a drop into it, stop. **SAVE keeps the chain you picked**: after a power-on, PLAY or a MIDI Start plays it
+  from its beginning. Every pattern brings its own kick, break and BRK SEQ pattern. K1 past C8 has B1–B8, the BRK SEQ chains.
+- **TRACKS and PLAY are gone**: a song written there no longer plays, its patterns do, each by itself. P1 four times, P2 four
+  times, a drop, P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.
+- A new FM-1 plays at the first press of PLAY: its P1 has the kick on every beat.

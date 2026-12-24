@@ -131,7 +131,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define OFF_BSQ "OFF BY THE BSQ KEY"
 #define FX_MUTED "MUTED"                 /* (LEVELS' FX card while SEL + FX has it silent) */
 
-/* HOME, BRK SEQ (S1b); KICK KEYS, PATTERN (S1c); CHAIN (S1d) */
+/* HOME, BRK SEQ (S1b); KICK KEYS, PATTERN (S1c); CHAIN, DROP (S1d) */
 #define PL_NAME0 "THE BREAK"             /* (its wheel's first: no BRK SEQ in this pattern) */
 #define PL_KEPT "KEPT AS BP"             /* (then its number) */
 #define PL_FULL "NOT KEPT"
@@ -149,6 +149,9 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define KQ_TRI "1/8T: A ROLL, NO STEPS"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"
+#define DP_WBARS "BARS FIRST: BUILD, K1"
+#define DP_WGAP "GAP FIRST: BUILD, K4"
+#define DP_WSTUT "STUTTER ROLLS IT: ROLL, K2"
 
 /* the kick (S2) */
 #define K_FIRST " FIRST"                 /* (after the name of the knob a card waits for: DISTO FIRST) */
