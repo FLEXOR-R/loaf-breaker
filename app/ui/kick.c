@@ -3620,8 +3620,10 @@ static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick, i
 #if LB_KM2
             (sig_of(k2_at(set.kslot), sizeof(kick_src_t)) + (kpx_at(set.kslot)->xoff2 & KO2_MOD)) * 41u ^
 #endif
-            sig_of(kme_at(set.kslot), sizeof(kick_me_t)) * 37u) * 17u;   /* (2 Dec 2026: WRECK, the POST
-                                          * stages: the picture redrawn as they turn) */
+            (sig_of(kme_at(set.kslot), sizeof(kick_me_t)) +
+             ((uint32_t)set.csub | (uint32_t)set.kmorph << 8 | (uint32_t)set.kmorph_to << 16)) * 37u) * 17u;
+                                         /* (2 Dec 2026: WRECK, the POST stages: the picture redrawn as they turn; 24 Dec 2026:
+                                          * CLEAN SUB and MORPH too, on which it stood still) */
 }
 static void kv_poll(void)                /* (each frame: the picture a slice further, at most KV_BUDGET_MS; whole, shown) */
 {

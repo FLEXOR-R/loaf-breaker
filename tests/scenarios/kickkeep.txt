@@ -208,3 +208,21 @@ expect mkbase 1
 sysex F0 7D 43 48 08 08 00 33 00 7F F7
 wait 200
 expect mkbase 0
+# CLEAN SUB (24 Dec 2026): its repair marks a kick only as the knob leaves 0. Turned on a kick that uses it already, that kick
+# keeps its sound: its first detent made it 3 to 8 dB louder, and turning back didn't undo it
+kset src.fix 0
+kset csub 40
+kick_part 26
+wait 200
+turn K1 1 20
+wait 100
+expect csub 42
+expect k2fix 0
+turn K1 -21 20
+wait 100
+expect csub 0
+expect k2fix 0
+turn K1 1 20
+wait 100
+expect csub 2
+expect k2fix 2

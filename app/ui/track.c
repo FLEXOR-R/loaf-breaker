@@ -1287,6 +1287,9 @@ static int32_t sk_top(uint32_t f, int i) { return !sk_quiet && ((f == 1u && !i) 
 static void selk_turn(uint32_t f, int i, int32_t d)
 {
     char t[16], n[20];
+#if LB_KM2
+    uint32_t cs0 = set.csub;             /* (CLEAN SUB before this turn: its repair below) */
+#endif
 #if LB_KM2                                /* (22 Dec 2026: MOTEUR 2's, their own say and safety at OFF) */
     if (sk_k2(f, i)) {
         k2_turn(sk_k2(f, i), d);
@@ -1413,14 +1416,20 @@ static void selk_turn(uint32_t f, int i, int32_t d)
     }
 #if LB_KM2                                /* (22 Dec 2026: two knobs repaired, D+ TAIL that did nothing and CLEAN SUB that took the
                                           * sub away under a SUB SPLIT: once turned on a kick; until then as it was saved) */
-    if (f == 4u && i == 3) {
+    if (sk_quiet)                        /* (a hand's turn alone: a motion, a preset saved before as they were; 23 Dec 2026,
+                                          * D+ TAIL and CLEAN SUB too: such a motion changed the kick at its first PLAY) */
+        ;
+    else if (f == 4u && i == 3) {
         uint8_t *b = sk_byte(f, i);
         if ((int8_t)*b > 0)              /* (over 0 it does nothing: D+ TAIL ends there) */
             *b = 0u;
         k2_cur()->fix |= KICK_FIX_TAIL;
-    } else if (f == 13u)
-        k2_cur()->fix |= KICK_FIX_CSUB;
-    else if (f == 1u && !i && !sk_quiet) /* (a hand's: a motion, a preset saved before as they were) */
+    } else if (f == 13u) {               /* (24 Dec 2026: as it leaves 0 alone, as SCREAM: a kick that uses it already keeps
+                                          * its sound; its first detent made it 3 to 8 dB louder, and turning back didn't
+                                          * undo it) */
+        if (!cs0 && set.csub)
+            k2_cur()->fix |= KICK_FIX_CSUB;
+    } else if (f == 1u && !i)
         k2_scream();
 #endif
     if (!sk_quiet) {
