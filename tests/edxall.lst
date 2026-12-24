@@ -157,9 +157,9 @@ page 11 6 0: nothing
 page 11 7 0: nothing
 page 11 8 0: nothing
 page 11 9 0: nothing
-page 12 0 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
-page 12 1 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
-page 12 2 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
+page 12 0 0: SPLIT=OFF | BREAK B=UPDOWN 165 | A / B=HALF | B PITCH=LOCKED
+page 12 1 0: SPLIT=OFF | BREAK B=UPDOWN 165 | A / B=HALF | B PITCH=LOCKED
+page 12 2 0: SPLIT=OFF | BREAK B=UPDOWN 165 | A / B=HALF | B PITCH=LOCKED
 page 12 3 0: nothing
 page 12 4 0: nothing
 page 12 5 0: nothing
@@ -167,8 +167,8 @@ page 12 6 0: nothing
 page 12 7 0: nothing
 page 12 8 0: nothing
 page 12 9 0: nothing
-page 13 0 0: CHAOS=OFF~0 | ROLLS=OFF~0 | FILL=OFF | SEED=0
-page 13 1 0: CHAOS=OFF~0 | ROLLS=OFF~0 | FILL=OFF | SEED=0
+page 13 0 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
+page 13 1 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
 page 13 2 0: nothing
 page 13 3 0: nothing
 page 13 4 0: nothing

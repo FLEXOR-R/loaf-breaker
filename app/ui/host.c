@@ -52,6 +52,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
+    st_cmd,
     /* a new FM-1 */
 };
 static int (*const PROBE[])(const char *name, int *v) = {

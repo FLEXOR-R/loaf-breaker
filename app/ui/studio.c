@@ -921,11 +921,11 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
     else if (kind == 3u && op == 1u && a < 4u)   /* MOTION: knob a turned c (MOTION, REC, LANE, CLEAR) */
         mo_turn((int)a, c);
 #endif
-    else if (kind == 4u && op == 1u && a < 4u && b < 4u) {   /* CHAOS: part b's knob a turned c */
+    else if (kind == 4u && op == 1u && a < 4u && b < 3u) {   /* CHAOS: part b's knob a turned c */
         ui.page = PG_CHAOS;
         ui.chpg = (uint8_t)b;
-        chaos_turn((int)a, c);
-    } else if (kind == 5u && op == 1u && a < 4u)   /* SPLIT: knob a turned c */
+        chaos_turn((int)(b * 4u + a), c);
+    } else if (kind == 5u && op == 1u && a < SPT_CHANGE)   /* SPLIT: SPT_* a turned c */
         split_turn((int)a, c);
     else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */
         uint8_t was = ui.dp_part;
@@ -1074,7 +1074,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
     } else if (kind == 4u) {             /* CHAOS: part, on, slices, the step, the loop's slices 32 as written and as heard
                                           * (255 none), reversed u32, ratchets 32, the part's knobs 4 x {8, 12}, roles */
         uint32_t ns = bb ? (bb->nslices < 64u ? bb->nslices : 64u) : 0u, rv = 0u;
-        o[k++] = ui.page == PG_CHAOS ? ui.chpg : 0u;
+        o[k++] = ui.page == PG_CHAOS && ui.chpg < 3u ? ui.chpg : 0u;
         o[k++] = (uint8_t)(!chaos_off && kx2.ch_tag == CH_TAG && (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]));
         o[k++] = (uint8_t)ns;
         o[k++] = (uint8_t)(st.playing ? st.step % 32 : 255);
@@ -1103,16 +1103,11 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         o[k + 66u] = (uint8_t)(rv >> 16);
         o[k + 67u] = (uint8_t)(rv >> 24);
         k += 100u;
-        m = ui.chpg;
-        ui.chpg = (uint8_t)(o[2] < 3u ? o[2] : 0u);
-        for (i = 0; i < 4u; i++) {
-            static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
-            t[0] = 0;
+        for (i = o[2] * 4u, m = i + 4u; i < m; i++) {
             chaos_value((int)i, t);
-            k += ed_str(o + k, CH_NAME[i], 8u);
+            k += ed_str(o + k, CH_NAME[i] ? CH_NAME[i] : "", 8u);
             k += ed_str(o + k, t, 12u);
         }
-        ui.chpg = (uint8_t)m;
         for (i = 0; i < ns; i++)
             o[k++] = bb->roles[i];
     } else if (kind == 5u) {             /* SPLIT: on this break, on, A's bar, B's bar, A 12, B 12 */

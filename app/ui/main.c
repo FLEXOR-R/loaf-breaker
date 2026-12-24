@@ -271,9 +271,9 @@ static void knob_turn(int k, int32_t d)
         hset_turn(k - EN_K1, d);
         return;
     } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
-        split_turn(k - EN_K1, d);
+        split_turn(k - EN_K1 + (k >= EN_K3) * 2, d);
     } else if (ui.page == PG_CHAOS) {    /* (0.9.75: HOME's CHAOS) */
-        chaos_turn(k - EN_K1, d);
+        chaos_turn((int)ui.chpg * 4 + k - EN_K1, d);
         return;
     } else if (!LAY_NO_GEN && ui.page == PG_GEN) {
         float *p = k == EN_K1 ? &set.gen.complexity : k == EN_K2 ? &set.gen.anchor : k == EN_K3 ? &set.gen.roll
@@ -1361,7 +1361,7 @@ static void input(void)
         if (set2.bc[2] != BC_EV_OFF && set2.bc[1] && set2.bc[1] <= BC_MAX[1]) {   /* (5 Dec 2026, FLEXOR: EVERY OFF,
                                           * the key its settings alone, no move; what it then says: held.c pad_mute_why) */
             brk_bcore_fire();
-            app_say(CH_NAME[2], BC_MOVE_NAME[set2.bc[1]]);
+            app_say(CH_NAME[CHK_FILL], BC_MOVE_NAME[set2.bc[1]]);
         }
         ui.redraw |= RG_FOOT;
     }
@@ -2121,9 +2121,9 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
     else if (ui.page == PG_HSET)
         hset_value(i, t);
     else if (ui.page == PG_SPLIT)
-        split_value(i, t);
+        split_value(i + (i > 1) * 2, t);
     else if (ui.page == PG_CHAOS)
-        chaos_value(i, t);
+        chaos_value((int)ui.chpg * 4 + i, t);
     else if (!LAY_NO_GEN && ui.page == PG_GEN) {
         float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
         int_text((int32_t)(v * 100.0f), t);
@@ -2274,7 +2274,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     if (ui.page == PG_CHAOS && ui.chpg)  /* (0.9.95: CHAOS+'s four lists, no fader) */
         return -1.0f;
     if (ui.page == PG_CHAOS)
-        return i < 2 ? (float)kx2.chaos[i * 2] * 0.01f : -1.0f;
+        return i == 0 || i == 2 ? (float)kx2.chaos[i] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
@@ -2376,9 +2376,9 @@ static const char *knob_name(int i)
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_SPLIT)
-        name = SPLIT_NAME[i & 3];  /* (8 Dec 2026: SPLIT, SPLIT+) */
+        name = SPLIT_NAME[i + (i > 1) * 2];  /* (8 Dec 2026: SPLIT, SPLIT+) */
     if (ui.page == PG_CHAOS)
-        name = CH_NAME[i & 3];           /* (0.9.95: CHAOS+; BRKCORE) */
+        name = CH_NAME[ui.chpg * 4u + (uint32_t)i];           /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
