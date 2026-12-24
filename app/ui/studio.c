@@ -123,8 +123,10 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
         return 0;
 #endif
         part = part < 16u ? edx_at(PG_PERC, ED_DRUM((snd - 1u) % 3u, part)) : 0u;
+        if (part && EDX_DOOR[part - 1u].part & ED_WAIT && !pg_door(EDX_DOOR[part - 1u].row)->name)
+            part = 0u;
         if (part)
-            pg_put(EDX_DOOR[part - 1u].row, EDX_DOOR[part - 1u].part);
+            pg_put(EDX_DOOR[part - 1u].row, EDX_DOOR[part - 1u].part & 0x3Fu);
         return part != 0u;
     }
     if (!kp_by_number(part))
