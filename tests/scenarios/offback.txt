@@ -18,13 +18,7 @@ wait 400
 turn K1 -1 10
 wait 100
 expect hgate 95
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+go CHAOS
 wait 300
 expect page 13
 turn K1 20 10

@@ -1,4 +1,4 @@
-# LOAF BREAKER (20 Dec 2026, FLEXOR: "un changement progressif ... oui a mettre quelque part"): HOME › SPLIT+ K4 CHANGE
+# LOAF BREAKER (20 Dec 2026, FLEXOR: "un changement progressif ... oui a mettre quelque part"): HOME › SPLIT K4 CHANGE (SPLIT+'s until 24 Dec 2026)
 # goes on past BY SPLIT: BLEND 2, BLEND 4, BLEND 8. A break asked while playing then comes in over that many loops:
 # the loops before it play the old break's bar with the new one's last 16ths of each bar, a larger share each loop
 # (BLEND 4: its last beat, two beats, three beats, then the new break alone; BLEND 8 by eighths), with the split's
@@ -6,14 +6,9 @@
 # new break at once. split_blend4.wav: AMEN10 into UPDOWN over four loops.
 #   app/build/host/loaf-breaker_host tests/scenarios/splitblend.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
+go SPLIT
 wait 300
 expect page 12
-tap HOME
-wait 300
-expect sppg 1
 expect spc 0
 turn K4 3 10
 wait 300
