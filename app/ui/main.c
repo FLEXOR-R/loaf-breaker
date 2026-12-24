@@ -265,8 +265,6 @@ static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026,
                                           * THRU: the break's alone) */
     if (ui.page == PG_GLOBAL && ui.gpage == 2u)   /* (SETUP's KICK EQ) */
         return i == 1;
-    if (0)
-        return i == 2;
 #endif
     (void)i;
     return 0;
@@ -322,7 +320,7 @@ static void knob_turn(int k, int32_t d)
     } else if (ui.page == PG_CHAOS) {    /* (0.9.75: HOME's CHAOS) */
         chaos_turn(k - EN_K1, d);
         return;
-    } else if (0) {
+    } else if (!LAY_NO_GEN && ui.page == PG_GEN) {
         float *p = k == EN_K1 ? &set.gen.complexity : k == EN_K2 ? &set.gen.anchor : k == EN_K3 ? &set.gen.roll
                  : &set.gen.fill;
         static const char *const N[4] = {"COMPLEXITY", "ANCHOR", "ROLL", "FILL"};
@@ -821,12 +819,12 @@ static uint32_t home_here(void)          /* (HOME's tabs: its pages, and DISPLAY
 }
 static uint32_t home_pos(void)
 {
-    return ui.page == PG_HSET ? 9u : ui.page == PG_HOME ? (ui.hkick ? 8u : 0u) : 0 ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
+    return ui.page == PG_HSET ? 9u : ui.page == PG_HOME ? (ui.hkick ? 8u : 0u) : !LAY_NO_GEN && ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
            ui.chpg == 3u ? 7u : 4u + ui.chpg % 3u;
 }
 static void home_go(uint32_t p)
 {
-    ui.page = (uint8_t)(p == 9u ? PG_HSET : p == 0u || p == 8u ? PG_HOME : p == 1u ? PG_HOME : p <= 3u ? PG_SPLIT : PG_CHAOS);
+    ui.page = (uint8_t)(p == 9u ? PG_HSET : p == 0u || p == 8u ? PG_HOME : p == 1u ? (LAY_NO_GEN ? PG_HOME : PG_GEN) : p <= 3u ? PG_SPLIT : PG_CHAOS);
     ui.hdisp = (uint8_t)(p == 9u);       /* (9, DISPLAY: SYSTEM's page, HOME's last tab of page 1; EXPERT paged only) */
     ui.hkick = (uint8_t)(p == 8u);
     ui.sppg = (uint8_t)(p == 3u);
@@ -1089,9 +1087,6 @@ static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent (SELECT on
  * key is held gave its page back as it was let go (with a roll or a loop under the other hand no page could be reached), and a
  * knob turned before the button was quite up (120 ms) did the same. It needs a key pressed AFTER the button, and the button
  * down for 350 ms at least before the knob or the key */
-#ifndef LB_BORROW
-#define LB_BORROW 0
-#endif
 static uint8_t bw_b, bw_used;            /* (fewer: hold to borrow, below) */
 static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (input's: SELECT, ALGORITHM, PRESETS a
                                           * detent at a time, 0.9.83) */
@@ -1416,8 +1411,6 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         else if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && ui.tpage == 0u)
             track_turn(-1, d);       /* LOAF BREAKER: ENV's TRACKS: the item (the break: SEL + ALGORITHM; K1 the
                                       * item's kick) */
-        else if (0)   /* LOAF BREAKER: SOUNDS' BREAK: the break */
-            break_turn(d);
         else if (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* PATTERN's GROOVE: back to SEQ's lanes (left:
                                       * the last) */
             ui.page = PG_SEQ;
@@ -1695,7 +1688,7 @@ static void input(void)
         ui.btn = btn;
         return;
     }
-    if (0 && set.tut == TUT_ASK) {            /* LOAF BREAKER (0.229): the mode asked first (tutor.c): nothing else meanwhile */
+    if (!LAY_NO_MODES && set.tut == TUT_ASK) {            /* LOAF BREAKER (0.229): the mode asked first (tutor.c): nothing else meanwhile */
         int32_t d = 0;
         for (k = 0; k < NE; k++)
             d += plat_enc(k);
@@ -2440,16 +2433,11 @@ static void input(void)
                 kick_open();
             } else if (IS_PERC)
                 { ui.einst = 0u; kick_open(); }
-            else if (0) {
-                ui.einst = 0u;
-                kick_open();
-            } else {
+            else {
                 ui.einst = (uint8_t)(ui.einst >= DR_SNARE && ui.einst < NDRUMS ? ui.einst : DR_SNARE);
                 edit_open();
             }
-        } else if (0)
-            app_say("BREAK", "ONE PART");    /* (the break's page: one part; SEL + EDIT the kick) */
-        else if (kickp || IS_PERC) {
+        } else if (kickp || IS_PERC) {
             ui.edit_hold = 1u;           /* (at its release: the next section, the next drum; held: the other view) */
             ui.edit_t = now;
         } else if (ui.page == PG_SEQ && ui.seq_lane >= SL_KICK && sl_drum(ui.seq_lane) &&
@@ -2687,7 +2675,7 @@ static void input(void)
         foot_dirty = 1u;
     } else if (bdn & 1u << B_FX && key_tuned() >= 0 && !NOVICE) {   /* FX with a key held: its knobs, loop <->
                                           * slice effect (LOAF BREAKER: EXPERT's) */
-        if (!(MFX_NOSLX & 1))
+        if (!(MFX_NOSLX & 1) && !MFX_NOSLXUI)
             ui.key_layer_ ^= 1u;
         ui.key_turned = 1u;
         app_say("KEY", KEYL ? "SLICE FX" : "LOOP");
@@ -2918,7 +2906,7 @@ static void leds(void)
         b |= 1u << B_PLAY;
     static const uint8_t PAGE_BTN[NPAGES] = {B_HOME, B_HOME, B_FX, B_GLO, B_EDIT, B_LFO, B_SEQ, B_EDIT, B_ENV, B_ARP,
                                              B_EDIT, B_GLO, B_HOME, B_HOME};   /* (TEST: KICK EQ under EDIT; 0.9.56 SETTINGS under GLO) */
-    b |= 1u << (IS_KFX() || (0) ? B_EDIT : ui.page == PG_GLOBAL &&
+    b |= 1u << (IS_KFX() ? B_EDIT : ui.page == PG_GLOBAL &&
                 ui.gpage == GP_FILL ? B_SEQ : ui.page == PG_HSET && ui.hdisp ? B_HOME : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
     if (rec_bk() ? (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold) != 0u   /* (0.9.93: REC as SEL: lit held, blinking
                                           * locked) */
@@ -3139,7 +3127,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         split_value(i, t);
     else if (ui.page == PG_CHAOS)
         chaos_value(i, t);
-    else if (0) {
+    else if (!LAY_NO_GEN && ui.page == PG_GEN) {
         float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
         int_text((int32_t)(v * 100.0f), t);
         text_cat(t, "%");
@@ -3348,7 +3336,7 @@ static const char *const DOM[NPAGES] = {"LIVE", "LIVE", "EFFECTS", "SYSTEM", "SO
                                         "ARP", "SOUNDS", "SYSTEM", "LIVE", "LIVE"};
 static const char *dom_name(void)
 {
-    if (IS_KFX() || (0))
+    if (IS_KFX())
         return "SOUNDS";
     if (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)
         return "PATTERN";
@@ -3420,8 +3408,6 @@ static void draw_tabs(void)
         }
         pb_tabs(x, PB_ENV, TORDER, nm, 0, NTORD, on);
     }
-    else if (0)   /* (SOUNDS' BREAK: the break playing) */
-        tab(x, break_name(set.brk), 1);
     else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
         glo_tabs(x, ui.gpage);
     else if (ui.page == PG_MIX) {
@@ -3563,7 +3549,7 @@ static void draw_tabs(void)
 #endif
     }
     cap_part(ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC ? "DRUMS"
-             : 0 ? "BREAK" : dom_name(), part);
+             : dom_name(), part);
     if (sel_hint)                        /* (LOAF BREAKER, 0.230: BEGINNER's sounds, SELECT goes round them) */
         cv_text(236 - text_w(&FONT_T, "SELECT: KICK SN HH CP"), 1, &FONT_T, "SELECT: KICK SN HH CP", C_DIM);
     if (part[0]) {                       /* "< PART >": ALGORITHM turns it */
@@ -3703,7 +3689,7 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         foot_bip = 1u;                   /* (the break's and the drums' filters: LP left, HP right) */
         return 0.5f + 0.5f * brk_clampf(i == 1 ? set.fx.dj : (float)set.kick_dj * 0.01f, -1.0f, 1.0f);
     }
-    if (0)
+    if (!LAY_NO_GEN && ui.page == PG_GEN)
         return i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
     if (ui.page == PG_CHAOS && ui.chpg == 3u && NOVICE && (i == 1 || i == 2)) {   /* (BEGINNER's BRK SEQ: HOME's
                                           * two filters) */
@@ -4081,7 +4067,7 @@ void app_frame(void)
         m_n++;
         m_pk = c > m_pk ? c : m_pk;
         if (now - m_t >= 1000u) {
-            if (0) {
+            if (LAY_CPU && ui.meter_on) {
                 char a[24] = "CPU ", v[24] = "IMG ", n[8];
                 int_text((int32_t)(m_sum / m_n), n);
                 text_cat(a, n);
@@ -4126,7 +4112,7 @@ void app_frame(void)
             return;
         }
     }
-    if (0 && set.tut == TUT_ASK && !ui.lobo_t) {   /* LOAF BREAKER (0.229): the mode asked, after the start screen (0.236:
+    if (!LAY_NO_MODES && set.tut == TUT_ASK && !ui.lobo_t) {   /* LOAF BREAKER (0.229): the mode asked, after the start screen (0.236:
                                           * and after RESET ALL's own screen) */
         ask_draw();
         return;
@@ -4269,7 +4255,7 @@ void app_frame(void)
             ui.lobo_t = 0u;
             lcd_fill(0, 0, 240, 240, C_BLACK);
             ui.redraw = RG_ALL;
-            if (0 && set.tut == TUT_ASK) {    /* (LOAF BREAKER, 0.236, FLEXOR: RESET ALL as a first start: the screen state as
+            if (!LAY_NO_MODES && set.tut == TUT_ASK) {    /* (LOAF BREAKER, 0.236, FLEXOR: RESET ALL as a first start: the screen state as
                                           * at power-on, the start screen, then the mode asked) */
                 memset(&ui, 0, sizeof ui);
                 keasy_pg = 0u;
@@ -4340,7 +4326,7 @@ void app_frame(void)
     {                                    /* LOAF BREAKER: PERFORM and GENERATOR show the CDJ view (the default);
                                           * HOME held 0.35 s there: the slice blocks instead, held again: the CDJ
                                           * view (HOME's next part not taken); ~30 times a second (0.254) */
-        int home = ui.page == PG_HOME || 0;
+        int home = ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN);
         if (!(ui.btn & 1u << B_HOME))
             ui.cdj_skip = 0u;
         ui.cdj = (uint8_t)(home && ui.page != PG_HSET && (ui.page == PG_HOME && ui.hkick ? kkv_view() != 0u : !ui.blocks));   /* (19 Dec
@@ -4410,7 +4396,7 @@ void app_frame(void)
         }
     }
 #endif
-    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || 0 || ui.page == PG_KICK ||
+    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
     if (pl_next < PL_WHEEL || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */

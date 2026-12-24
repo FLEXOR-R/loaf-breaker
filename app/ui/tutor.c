@@ -56,7 +56,7 @@ static const struct {
 #define TUT_DONE 0xFEu
 #define TUT_WAIT 5000u                   /* (FLEXOR: a step done with a result to hear, 5 s before the next) */
 static uint32_t tut_ok;                  /* (a step done: when, |1; 0: none) */
-static int tut_on(void) { return 0 && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM: none) */
+static int tut_on(void) { return !LAY_NO_MODES && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM: none) */
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
 static struct {
     uint32_t wk, padm, padn, kturn, sk4, lane, saves, home, kpre, t, fx, ovlk;
@@ -285,7 +285,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
  * button); NULL: on the way */
 static const char *tut_away(uint32_t c, uint16_t *btn)
 {
-    int home = ui.page == PG_HOME || 0, kick = ui.page == PG_KICK;
+    int home = ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN), kick = ui.page == PG_KICK;
     *btn = 0u;
     switch (c) {
     case TC_HVIEW:                       /* (0.9.56: off PERFORM) */

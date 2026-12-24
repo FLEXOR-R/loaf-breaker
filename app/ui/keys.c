@@ -3,7 +3,7 @@
  * app.c's unity: included there in order.) */
 
 /* ------------------------------------------------- the white keys' own loops --- */
-#define KEYL (!(MFX_NOSLX & 1) && ui.key_layer_)
+#define KEYL (!(MFX_NOSLX & 1) && !MFX_NOSLXUI && ui.key_layer_)
 static const char *const KEY_KNOB[4] = {"LENGTH", "PITCH", "MODE", "DECAY"};   /* (0.9.50, FLEXOR: DECAY for START, K3 MODE) */
 static const char *const SLX_KNOB[4] = {"EFFECT", "AMOUNT", "TONE", "LEVEL"};
 static const char *const SLX_TAG[BRK_SLX] = {"", "LP", "HP", "CR", "DR", "RM", "EC", "VB"};

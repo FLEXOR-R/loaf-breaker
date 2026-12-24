@@ -9,11 +9,7 @@
 #include "brk_fx.h"
 
 #include "lb_custom.h"                 /* (LB_CUSTOM: 1 on the branch perso/custom alone) */
-#if LB_CUSTOM                            /* (CUSTOM: no BEGINNER mode, no TUTORIAL: every read of the mode EXPERT's) */
-#define NOVICE 0u
-#else
-#define NOVICE 0u
-#endif
+#define NOVICE ((uint32_t)(!LAY_NO_MODES && set.novice))   /* (BEGINNER: one mode for everybody, every read of it EXPERT's) */
 #define APP_NAME "LOAF BREAKER"     /* LOAF BREAKER (was GLOUPI BREAKS): the name on the platform's screens */
 #define APP_TAGLINE "AMEN CHOPPER"
 #define APP_SPLASH_RGB RGB(255, 132, 112)   /* GLOUPI BREAKS red (gfx.c RED's brightest) */

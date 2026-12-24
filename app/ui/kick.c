@@ -15,13 +15,6 @@ enum { KP_MIX, KP_LAYER, KP_FX, KP_MACRO, KP_OUT, KP_TERROR, KP_TMORE, KP_TERROR
 /* LOAF BREAKER: the KICK LAB, the menu's LAB section (klab in app.c, kick.h kick_lab_t): TAIL (K1 MODE, K2 NOTE, K3
  * CURVE, K4 END), TAIL + (K1 FILTER, K2 F TIME, K3 DRIVE), STACK (K1 ATTACK, K2 CROSS, K3 FADE, K4 SOLO), TOOLS (K1
  * MUTATE, K2 A/B) */
-#include "uicuts.h"
-#ifndef KCM0
-#define KCM0 0u
-#endif
-#ifndef KCM1
-#define KCM1 0u
-#endif
 #define KCUT(p) ((((p) < 32 ? KCM0 >> ((uint32_t)(p) & 31u) : KCM1 >> ((uint32_t)(p) & 31u))) & 1u)
 #define KPQ(p) (!KCUT(p) && ui.kpage == (p))
 #define KPN(p) (KCUT(p) || ui.kpage != (p))

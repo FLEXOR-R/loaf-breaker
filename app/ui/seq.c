@@ -1236,9 +1236,6 @@ static void chain_pick(uint32_t c)
 /* (24 Dec 2026, evo/design/hands.md) LB_HANDS: PRESETS off SEQ walks what is written: the patterns with something in them, the
  * first empty one, the chains filled (P8 to C1: 2 detents, 57 before); on SEQ all of them. A bit a pattern: the group in RAM
  * looked at as it is turned, the three others read once at power-on (pfull_boot). HOME again and REC + PRESETS: main.c */
-#ifndef LB_HANDS
-#define LB_HANDS 1
-#endif
 #if LB_HANDS
 static uint16_t pfull[NGRP];
 static uint16_t pat_scan(const pat_t *ps)

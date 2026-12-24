@@ -7,7 +7,6 @@
  * tempo and tap tempo, pitch on OCT-/OCT+, the generator, the four FX and the DJ filter, settings kept by SAVE.
  * Breaks: the bank built into the image (app/bank_data.h, which ./build.sh generates from breaks/breaks.txt), chosen
  * on ALGORITHM; a build with no bank falls back to one synthesised break. */
-#include "ms_scene.h"
 #include <stddef.h>
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
 #include <stdlib.h>                  /* (getenv: LOAF_ASK, the first start's question) */
@@ -645,9 +644,13 @@ typedef struct {
                                           * set2: shown once in EXPERT, unless the first start's question set it) */
     uint8_t agm;                         /* (23 Dec 2026) KICK › MORE › LEVEL's AUTO GAIN (LB_AG; unread without): AG_SET
                                           * | 0 OFF, 1 A BIT, 2 HALF, 3 MOST; no AG_SET an older save's, kps' old[3..5]
-                                          * not ours yet (ag_fix). set2's last field: a new one appended after it (one byte
-                                          * of padding left, then the object grows) */
-} set2_t;
+                                          * not ours yet (ag_fix) */
+    uint8_t space[4];                    /* (24 Dec 2026, the new layout) FX › SPACE as saved: ECHO, REVERB, SIZE, TAKES, each 1 +
+                                          * its value; 0 an older save's: OFF, its start (S4 writes and reads them) */
+    uint8_t chp;                         /* (24 Dec 2026) the chain picked on PRESETS' wheel, 1 + C (0..7), so that it is there after
+                                          * a power-on; 0 none: the pattern (S1d) */
+} set2_t;                                /* (3,804 of the object's 3,840 bytes with the KICK LAB: the next new setting goes into an
+                                          * object of its own, set3) */
 #define NEWS_V 4u                        /* (4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
                                           * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
 #define UN_TAG 0xD5u

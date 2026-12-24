@@ -103,7 +103,7 @@ static void global_value(int i, char *t)
         lights_value(i, t);
         return;
     }
-    if (0) {
+    if (!LAY_NO_DISP && ui.gpage == 4u) {   /* (SCREEN SET: each 0..100 %) */
         pct_text((float)*sfx_knob(i) * 0.01f, t);
         return;
     }
@@ -257,7 +257,7 @@ static void global_turn(int i, int32_t d)
         lights_turn(i, d);
         return;
     }
-    if (0) {
+    if (!LAY_NO_DISP && ui.gpage == 4u) {
         static const char *const SN[4] = {"EFFECT AMOUNT", "ON A KICK", "AT THE DROP", "MOMENTS' LENGTH"};
         uint8_t *p = sfx_knob(i);
         *p = (uint8_t)clamp((int32_t)*p + d * 5, 0, 100);
@@ -650,7 +650,7 @@ static void draw_global(const brk_status_t *st)
         }
         return;
     }
-    if (0) {
+    if (!LAY_NO_DISP && ui.gpage == 4u) {
         static const char *const L[4] = {"AMOUNT", "ON A KICK", "AT THE DROP", "LENGTH"};
         uint32_t k;
         cv_text(6, 1, &FONT_T, "EFFECTS SET", C_GRAY);
@@ -712,7 +712,7 @@ static void draw_global(const brk_status_t *st)
         cv_blit(0, 140);
         return;
     }
-    if (0) {    /* (0.9.83: SYSTEM › MIDI, the tempo and TAP first; the CUSTOM: the page
+    if (!LAY_NO_METRO && !LB_CUT_METRO && !ui.gpage) {    /* (0.9.83: SYSTEM › MIDI, the tempo and TAP first; the CUSTOM: the page
                                           * before it, below, FLEXOR, 14 Dec 2026: "le métronome ... le tap bpm etc") */
         draw_midi(st);
         return;

@@ -1415,10 +1415,6 @@ static struct {
     uint32_t mb_hold_t[3];
     uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
 } ui;
-#include "uicuts.h"
-#ifndef CUT_VIEWS
-#define CUT_VIEWS 0
-#endif
 #define KVIEW_R (CUT_VIEWS ? 0u : (uint32_t)ui.kview)
 #define KCLS_R (CUT_VIEWS ? 0u : (uint32_t)ui.kclassic)
 #define PBIG_R (CUT_VIEWS ? 1u : (uint32_t)ui.pbig)

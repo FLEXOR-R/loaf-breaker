@@ -2,7 +2,6 @@
 /* CHOPPAH's kick (kick.h). */
 #define BRK_ENGINE 1                     /* (LOAF BREAKER, 0.226: the maths inlined into the per-sample code, as
                                           * brk_fx.c's: kv_tick called brk_sin_turns up to eight times a sample) */
-#include "cuts.h"
 #ifndef CUT_CURVE
 #define CUT_CURVE 0
 #endif

@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER: the layout's switches (24 Dec 2026): what left the pages, a line each. Included by lb_custom.h, so by every
+ * file, the engine's too. A line put back to 0 (a mask to the value said) and a build bring its pages back, the saved bytes
+ * never went; "evo/b0": its code is no longer here, it comes back from that branch by hand. The code behind a switch is
+ * deleted once FLEXOR has played the version two weeks. A name is never changed by a search: ui/make2.c has an enum of its
+ * own whose names begin with MS_ too. "S1d", "S5" ..: the step that writes what the switch leaves out (docs/notes/evolution.md) */
+#pragma once
+
+/* ---- SEQ and ENV */
+#define MS_NOTRK 1        /* TRACKS and PLAY: chains with THEN instead; pats.trk, steps.tb, steps.tk unread */
+#define MS_NOLANE 1       /* SEQ's LANE */
+#define MS_NOFULL 1       /* SEQ's FULL */
+#define MS_NOSTEP 1       /* SEQ's STEP (its heir: REC on, stopped, on the BRK row, S1c) */
+#define MS_NOGRV 1        /* SEQ's GROOVE (SWING: the P row) */
+#define MS_NOSEQBRK 1     /* SEQ's BREAK entry above the lanes */
+#define MS_NOGRIDBRK 1    /* the grid's own break rows */
+#define MS_NEW 1          /* ENV's tabs DROP, CHAIN: BUILD, BUILD BRK, DROP BANK, BRK CHAIN in DROP's three parts and CHAIN's K1
+                           * (track.c TORDER; their pages as they were: evo/b0's track_value, track_turn, track_picture) */
+#define MS_THEN 1         /* CHAIN's K4 THEN */
+#define MS_SCENE 1        /* a pattern brings its KICK, its BREAK, its BRK SEQ */
+#define MS_FACT 1         /* a new FM-1's scenes and drops (ui/factory.c) */
+
+/* ---- FX and LFO */
+#define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: DRIVE CRUNCH EQ COMP SPACE */
+#define MFX_HID 0x2BF2u   /* the effects off PRESETS' wheel, a bit a FXT_*, a saved one plays: FILTER PUNCH FLANGER RING TREMOLO REVERB
+                           * DELAY TAPE CLIP; 0: all on it (S4 reads it) */
+#define MFX_NOMORE 1      /* an effect's MORE page (set.fxx, set.mbc read) */
+#define MFX_NOMOD 1       /* an effect's MOD page */
+#define MFX_NOSLXUI 1     /* FX on a white key held: its slice's own effect (set.slx plays) */
+#define MFX_MIXOFF 0x1Eu  /* the pictures of ROUTING, MASTER, DYNAMICS, FILTERS, a bit a ui.mpage; 0: all */
+#define MFX_TAKES 1       /* SPACE's TAKES: ALL SNARE KICK HAT */
+#define LAY_FX_ORDER 1    /* FX held + ALGORITHM, an effect along the chain (S5) */
+
+/* ---- the kick */
+#define KCM0 0x00045808u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: MACRO (S2 gives it back: 0x00045800u), KNOBS and its
+                           * four PRESETs (steps.kpre), K1-K4 SET, STYLE, TOOLS; 0: all in */
+#define KCM1 0x00000006u  /* 32..: WAVE (S2 gives it back: 0x00000004u), CPU (0 on the CUSTOMs, S2); 0: all in */
+#define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
+#define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
+#define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
+
+/* ---- HOME, ARP, GLO, what every page has */
+#define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL (ui/tutor.c):
+                           * git show 5aa3121:app/ui/tutor.c */
+#define LAY_NO_GEN 1      /* the GENERATOR's page on HOME (set.gen plays): CHAOS's last part while a save has it (S5) */
+#define LAY_NO_CHP 1      /* CHAOS+ (S5; evo/b0: chaos_value, chaos_turn, its picture, chaos_print) */
+#define LAY_NO_SHP 1      /* SHRED's tab, CHAOS's part FILL (S5; evo/b0: the same functions, bc_lw) */
+#define LAY_NO_SP2 1      /* SPLIT+, SPLIT's PRESETS its bars (S5; evo/b0: split_value, split_turn, split_mode, split_at) */
+#define LAY_NO_LOAD 1     /* BRK SEQ's BEGINNER page, LOAD, COPY's knob (S1b; evo/b0: pl_load_turn, pl_load_name) */
+#define LAY_NO_PG2 1      /* the second pages, 1/2, HOME held, a page's button as a flip, FOLLOW's knob (S1d; HOME held: evo/b0) */
+#define LAY_SEL_TABS 1    /* SELECT walks the tabs on HOME too, SEL + SELECT the tempo (S1d) */
+#define LAY_REC1 1        /* REC's one rule, REC MODE and its two modes out (S1d; kx2.rsv[RL_RSV]) */
+#define LAY_REC_TAP (!LB_CUSTOM)   /* a tap of REC on SEQ records; 0: it never does, its card (the CUSTOMs, S1d) */
+#define LAY_NO_HOLD 1     /* SEQ, REC, FX, EDIT, ENV held: what a long press did (S1d, S1c; LFO held + K1-K4 stays) */
+#define LAY_HEAR (!LB_CUSTOM)      /* stopped, what EDIT's knobs turn is heard as they rest (page.c hear_ask) */
+#define LAY_MO_TAB 1      /* MOTION's tab only where one is recorded, no MOT on the keys' grid (S1d, S5) */
+#define LAY_ARP3 1        /* ARP: EFFECTS KEYS KNOBS for its six assign pages (S5; kx2.selrec) */
+#define LAY_NO_PADMORE 1  /* FX with a black key held: the ARP key's MORE (S5; set.ovl_pad) */
+#define LAY_NO_HPIC 1     /* the pictures of a black key held, but VINYL's, and ROLL VIEW (S5; set2.rollv) */
+#define LAY_NO_DISP 1     /* DISPLAY, SCREEN SET, LIGHTS: in SCREEN and SETUP (S5; set.sfx_*, set.leds read) */
+#define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c draw_midi), SETUP's KICK EQ (S5) */
+#define LAY_RST8 1        /* RESET's eight for its twenty-one (S5) */
+
+#define LB_HANDS 1        /* the hands' gestures (24 Dec 2026): PRESETS off SEQ walks the patterns written, REC + PRESETS the pattern; 0: as on 0.9.138 */
+#define LB_BORROW 0       /* a page borrowed while its button is held, then a knob or a key (S8); 0: LFO held + K1-K4 alone */
+
+/* ---- what was weighed and stays: a 1 (a bit of a mask) takes the part out, a build says its size; never in a firmware */
+#define MS_NOPLAY 0
+#define MS_NOBBRK 0
+#define MS_NOCHAIN 0
+#define MS_NOBCH 0
+#define MS_NOCOND 0
+#define MS_NONUDGE 0
+#define MS_NOHITS 0
+#define MS_NOKKPAGE 0
+#define MS_NOSTYLES 0
+#define MS_NORISER 0
+#define MS_NOSWEEP 0
+#define MS_NOGAP 0
+#define MS_NOGAPM 0
+#define MS_NOCRASH 0
+#define MS_NOBROLL 0
+#define MS_NOBUILDPG 0
+#define MS_NODROPPG 0
+#define MS_NOFILL 0
+#define MS_NOCLR 0
+#define MS_NOSOUND 0
+#define MS_NOLEN 0
+#define MS_NOLAND 0
+#define MS_NOBANDS 0
+#define MS_GRP1 0
+#define MS_UINOCOND 0
+#define MS_UINONUDGE 0
+#define MS_UINOHITS 0
+#define MS_UINONOTE 0
+#define MFX_OFF 0u        /* (an effect's code, a bit a FXT_*) */
+#define MFX_NOFL ((MFX_OFF >> 5 & 1) && (MFX_OFF >> 11 & 1))
+#define MFX_PADOFF 0u     /* (a black key's effect, a bit a PAD_*) */
+#define MFX_OVOFF 0u      /* (an ARP effect, a bit an OV_*) */
+#define MFX_FLT float
+#define MFX_NOMODE 0      /* (the MOD's engine: never, a saved chain's movement is its sound) */
+#define MFX_NOCROSS 0
+#define MFX_NOBMX 0
+#define MFX_NOSPARE 0
+#define MFX_NOLOW 0
+#define MFX_NOCOMP 0
+#define MFX_NOLAL 0
+#define MFX_NOCHLIM 0
+#define MFX_NOTHRU 0
+#define MFX_NOKBR 0
+#define MFX_KBR1 0
+#define MFX_NOSPK 0
+#define MFX_NODRCH 0
+#define MFX_FLT1 0
+#define MFX_FLT2 0
+#define MFX_NOKLINK 0
+#define MFX_NOKFX 0
+#define MFX_NOSLX 0
+#define MFX_ONELINE 0
+#define MFX_NOROLLTHRU 0
+#define MFX_NOKSW 0
+#define MFX_NOKILW 0
+#define MFX_NORSTART 0
+#define MFX_NOFTHRU 0
+#define MFX_DUBLEN 0
+#define MFX_DUB11 0
+#define MFX_DUBMONO 0
