@@ -51,3 +51,10 @@
   Algorithme pour les onglets du bas, c'est un truc que j'aime bien, donc si on pouvait garder ce genre de navigation et un truc logique et uniforme partout, ce
   serait bien". The plan's rule 8: SELECT what is on top, ALGORITHM what is under it, one drawing of the lower row for every page that has parts; the break only
   where there is no lower row.
+- **Faster** (24 Dec 2026, FLEXOR: "En échange de plus de tokens serait il possible d'accélérer le processus ?"): since 16:18 UTC the ground's check, HOME, SEQ, what
+  every page has and ENV are built at once, each in its own tree (tag `next-ground`, 931ca9c, is where all of them start), then merged, attacked, played by three
+  strangers: TEST 1. The kick (S2) starts as soon as those five are done, without waiting for TEST 1.
+- **S1a, the ground, is done** (931ca9c): the shared tables of pages, doors and probes (ui/page.h, page.c), words.c, factory.c, brkpage.c, lb_layout.h; 242 scenarios:
+  125 pass, 117 are known to change with the pages, none is a new failure; FM-1 551,024 B, SRAM 34,960 B free. Nothing sounds otherwise.
+- What FLEXOR found by hearing the kicks bare (kick-sound.md, "judged twice") goes into the kick's pages (S2) and the keys (S5): the stages off and on under the
+  hand, all at once too; the new FM-1's kicks chosen bare and dressed.

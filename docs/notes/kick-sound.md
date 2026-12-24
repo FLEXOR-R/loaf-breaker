@@ -345,3 +345,26 @@
   and CLEAN SUB's only as the knob leaves 0. A kick that used CLEAN SUB already got 3 to 8 dB louder at the knob's
   first detent, and turning back didn't undo it; a motion or a PRESET 1-4 saved before marked the kick at its first
   PLAY. Scenario kickkeep, probe k2fix (public: kickmotion, on evo/a).
+- **A kick is judged twice: bare, and with its stages on** (FLEXOR, 24 Dec 2026, hearing the twelve new kicks again): "il y a un truc que j'avais pas
+  considéré, c'est que j'avais pas enlevé le drive, la disto et tout ce genre de paramètres. Mais effectivement, en les enlevant et en les remettant, par
+  exemple, à nu, il y a des kicks qui sont très bien. Donc en fait, ça remet peut-être en question ce que j'ai répondu sur l'ancien. [...] les deux premiers
+  là, quand j'enlève tout, bah c'est vrai qu'ils ont déjà une sonorité très intéressante." Then, of the second series: "il y a pas mal de kicks qui, si jamais
+  ils sonnent pas bien avec tout activé, avec moins de trucs ou avec rien d'activé, il y a des sonorités intéressantes. Donc en fait, ils sont tous plus ou
+  moins validés dans certaines conditions, quoi." What follows from it:
+  - they play a kick's stages live, on the REC layer (PEQ, XSB, DRV, DST): a kick is a base and what is thrown on it. Every kick made for them (a listening
+    page, a preset, the kicks of a new FM-1) must hold bare (DRV, DST, PEQ, XSB, MEQ off: its SUB, PUNCH, TAIL alone) and with everything on; a page lets them
+    cut the stages, and their yes keeps the state it was given in;
+  - MOD (MOTEUR 2's modes) is not one of them: it makes the SUB a 909 again, so the growl goes. "À nu" leaves it alone. They asked what it was (16:20 UTC): it is
+    on no key of their three layers. It changes nothing on KICK 11 to 16 (909, CLICK), much on 9 (DEEP), 10 (MOTOR) and on what was made for them.
+  - Bare, in the simulator (nobody's ear): the second series all hold their SUB to the next kick (-1.3 to +7.8 dB); of the first one TWO BURSTS and CROSSBREED
+    hold too, OLD GABBER at 230 only, SCHRANZ holds with little movement, CRUNCH SUB loses its SUB, TERRORCORE and FRENCHCORE stay short.
+  - The page "Nouveaux kicks" (artifact 462502f6, its third version, 24 Dec 16:16 UTC): "À nu" (one press for the five, kept from a kick to another), the yes keeps
+    the state (`avis/<id>`.sans), the first series' seven without a yes are back, the backup it writes carries each kick's state (xoff, xoff2, selk_hi; MID EQ, on
+    no key of theirs, written at 0). Asked, no answer yet: a black key that cuts the five and puts them back (their 11th with REC is free).
+- **Five new SUBs** (24 Dec 2026, branch evo/sub 697ca20, never pushed, in no firmware FLEXOR has; to be heard first on the private page "Nouveaux SUB", artifact
+  55eb5e72): PITCH DN 7 (at each step of the tempo the note falls onto itself again), PITCH UP 8 (it climbs and gets dirty, then starts over), MOTOR UP 9 (the
+  strokes get closer up to the next kick, the note climbs), CRACKLE 10 (a round SUB with dull knocks sown on it, off the tempo), GRIND 11 (two dirts by turns in
+  each step). COLOUR is the step (1/32 to STALL), CRACKLE's how many. NOISE was tried and refused. They came of FLEXOR's "si ça gronde pas derrière [...] ça a
+  pas trop d'intérêt". Measured (simulator): PITCH DN stands apart, the four others are fair, MOTOR UP near PITCH UP; as even in loudness bare as with the stages
+  on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR; the BLACK on the new base 567,892 B with them. SPLIT repaired with it (fix
+  bit 32). Repaired on 24 Dec: PITCH DN at STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
