@@ -1,0 +1,126 @@
+# LOAF BREAKER (24 Dec 2026, the next one, SPEC 2.2): the manual's chapter 9 walked in its order, for its pictures (tools/site_shots.sh copies
+# them into app/docs/img): what each shows is asked first, so the manual can't say one thing and its picture another.
+#   app/build/host/loaf-breaker_host tests/scenarios/site_kick.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+at PRESET 0
+# PRESET, SOUND: how its three sources are made
+turn K2 -20 10
+turn K2 4 20
+turn K3 -10 10
+turn K3 3 20
+turn K4 -5 10
+turn K4 1 20
+wait 200
+card K2 SUB=GROWL
+card K3 PUNCH=WHIP
+card K4 HIT=KNOCK
+wait 4000
+shot site_kick_sound.png
+# ATTACK, PUNCH: another way than the 909's has its own four knobs
+pg ATTACK 1
+wait 4500
+card K1 DEPTH=100%
+card K4 BODY=50%
+shot site_kick_punch.png
+# BODY, PITCH: the note, which sets the SUB's PITCH
+pg BODY 1
+wait 100
+turn K1 14 20
+turn K3 -20 10
+turn K3 8 20
+wait 100
+card K3 NOTE=F#1
+pg BODY 0
+wait 4500
+card K2 PITCH=46HZ_F#1
+waits K2 NOTE_SETS_IT:_BODY,_PITCH
+shot site_kick_sub.png
+# TAIL: its modes, then another kick's attack on this one
+pg TAIL 0
+wait 100
+turn K1 -10 10
+turn K1 2 20
+turn K2 9 20
+wait 4500
+card K1 MODE=SPLIT
+shot site_kick_tail.png
+# PRESET, MAKE: a base through a dirt
+pg PRESET 1
+wait 100
+turn K1 2 20
+turn K2 2 20
+wait 4500
+card K1 BASE=OLDSKOOL
+card K2 DIRT=BLAST
+shot site_kick_make.png
+# DIST, DRIVE: the four that do most
+pg DIST 0
+wait 100
+turn K4 20 20
+turn K2 3 20
+wait 4500
+shot site_kick_drive.png
+# .. DISTO held off by its black key: said on its page, by name on the others
+bkput 5 DST
+tapkey b4
+wait 500
+offs DST 24
+shot site_kick_off.png
+turn K4 1 20
+wait 300
+offs - -
+# DIST, XSUB: in frequency
+pg DIST 5
+wait 100
+turn K1 17 60
+turn K3 20 60
+wait 4500
+card K1 X_FREQ=125HZ
+shot site_kick_xsub.png
+# EQ: before the dirt, between DRIVE and DISTO, after the dirt; the band in hand lit
+pg EQ 0
+wait 100
+turn K1 9 20
+turn K4 1 20
+turn K1 -6 20
+turn K2 -8 20
+wait 4500
+shot site_kick_preeq.png
+pg EQ 2
+wait 100
+turn K1 6 20
+turn K4 2 20
+turn K1 8 20
+wait 4500
+shot site_kick_eq.png
+# PRESET, MORE: another kick's attack on this one; its page is then at the end of TAIL's row
+more STACK
+wait 100
+turn K2 1 20
+wait 4500
+card K1 SETTING=STACK
+card K2 ATTACK=KICK_1
+expect chips 4
+shot site_kick_more.png
+pg TAIL 3
+wait 100
+expect chip 3
+card K4 SOLO=BOTH
+turn K1 -1 20
+wait 100
+# PRESET, LEVEL: the twenty kicks heard in silence, then brought nearer
+pg PRESET 2
+wait 45000
+card K2 AUTO_GAIN=OFF
+turn K2 2 20
+wait 4500
+card K2 AUTO_GAIN=HALF
+shot site_kick_level.png
+# FX1
+pg KICK_FX 0
+wait 100
+turn PRESET 2 20
+wait 4500
+shot site_kick_fx.png

@@ -241,6 +241,7 @@ kickmore                 # (PRESET, MORE: in use first, a page while in use, gon
 kickreach                # (every setting of 32 kicks is on a page or in MORE)
 stageoff                 # (what is off, on every part: a black key's switch, 0.9.138's CPU page; its own page dims, says it, a knob puts it back)
 oldsave
+site_kick                # (the manual's chapter 9 walked in its order: what each of its pictures shows)
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
 autogain
