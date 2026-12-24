@@ -233,7 +233,7 @@ static const char *pg_sent(uint32_t r, uint32_t p)
     if (x->say)
         return x->say[p];
     if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
-        return FX_SAY[fx_sl(p)->type];
+        return FX_SAY[fx_sl(p)->type % BRK_NFXT];   /* (another version's effect, a number this one hasn't) */
     if (ROW[r].door == D_KP && !x->name) {   /* (the KICK's parts of before: today's word, theirs aren't the seven tabs' yet) */
         t[0] = 0;
         kick_part_name(kick_part(), t);

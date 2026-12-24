@@ -68,3 +68,18 @@ tap SEQ
 wait 300
 expect pattern 0
 expect lane_kick 4
+# an effect this version hasn't (another version's save, 24 Dec 2026): the slot's page reads nothing past its tables
+obj 0+68 49
+reboot
+wait 4200
+texts
+tap FX
+wait 300
+turn SELECT 2 10
+wait 300
+shot fx3.png
+expect_text PUSHED AND CLIPPED
+texts
+turn SELECT 1 10
+wait 300
+expect_no_text PUSHED AND CLIPPED
