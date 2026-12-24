@@ -33,6 +33,37 @@ seqview S1c its walk
 stepbrk S1c its function has moved
 
 # S1d
+arpkeys S1d its walk: the tabs and the lower row (rule 8)
+audition S1d its walk: the tabs and the lower row (rule 8)
+bkalgo S1d its walk: the tabs and the lower row (rule 8)
+bkflicker S1d its walk: the tabs and the lower row (rule 8)
+clip S1d its walk: the tabs and the lower row (rule 8)
+drum909 S1d its walk: the tabs and the lower row (rule 8)
+drumkeys S1d its walk: the tabs and the lower row (rule 8)
+drumkill S1d its walk: the tabs and the lower row (rule 8)
+drumrec S1d its walk: the tabs and the lower row (rule 8)
+editround S1d its walk: the tabs and the lower row (rule 8)
+flexlay S1d its walk: the tabs and the lower row (rule 8)
+fxmem S1d its walk: the tabs and the lower row (rule 8)
+homek4 S1d its walk: the tabs and the lower row (rule 8)
+kfx S1d its walk: the tabs and the lower row (rule 8)
+kfxkick S1d its walk: the tabs and the lower row (rule 8)
+kickmod S1d its walk: the tabs and the lower row (rule 8)
+kickmotion S1d its walk: the tabs and the lower row (rule 8)
+kickx2 S1d its walk: the tabs and the lower row (rule 8)
+kickx4 S1d its walk: the tabs and the lower row (rule 8)
+kpreset S1d its walk: the tabs and the lower row (rule 8)
+loafrain S1d its walk: the tabs and the lower row (rule 8)
+mset S1d its walk: the tabs and the lower row (rule 8)
+octkeys S1d its walk: the tabs and the lower row (rule 8)
+presetcopy S1d its walk: the tabs and the lower row (rule 8)
+rollview S1d its walk: the tabs and the lower row (rule 8)
+sculptkeys S1d its walk: the tabs and the lower row (rule 8)
+sdrkey S1d its walk: the tabs and the lower row (rule 8)
+seldst S1d its walk: the tabs and the lower row (rule 8)
+selkeys S1d its walk: the tabs and the lower row (rule 8)
+skpreq S1d its walk: the tabs and the lower row (rule 8)
+strip S1d its walk: the tabs and the lower row (rule 8)
 bchclock S1d its walk
 bchrestart S1d its walk
 blackkeys S1d its walk

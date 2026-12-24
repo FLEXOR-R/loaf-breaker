@@ -2,7 +2,6 @@
 /* CHOPPAH: the controls (knobs, keys, buttons), the lights, the foot and the frame. (Part of app.c's unity:
  * included there in order.) */
 
-static void page_say(void);
 static void held_press(uint32_t kdn, uint32_t now);   /* (held.c: a key held: pressed, its knobs turned, shown) */
 static int held_turn(int k, int32_t d);
 static int held_foot(uint32_t i, char *t);
@@ -35,21 +34,11 @@ static int32_t ex_plat_enc(int k)
 #define plat_enc ex_plat_enc
 /* LOAF BREAKER (0.9.93, FLEXOR): REC MODE BLACK KEYS: REC as SEL, held (rm_hold) or locked (REC x2, rm_lock: pressed
  * again, free); a black key or a knob with it: its REC function (app.c recb_fn, reck_fn); REC alone nothing */
-static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks;
-static uint32_t rm_t, rm_click_t;
-static uint32_t rec_mod(void) { return rec_bk() && (rm_hold || rm_lock); }
-static const uint8_t OP_ORD[9] = {0u, 1u, 2u, 7u, 8u, 3u, 4u, 5u, 6u};   /* (ARP's tabs in order: REC BLK and REC ASN
-                                          * after SEL BLK, shown in REC MODE BLACK KEYS only) */
-static uint32_t op_n(void) { return (rec_bk() ? 7u : 5u) + (mo_here() ? 2u : 0u); }   /* (MOTION and M SET, 5 and 6, the last two:
-                                          * where a motion is recorded, never in the CUSTOM) */
-static uint32_t op_at(uint32_t i) { return rec_bk() ? OP_ORD[i % op_n()] : i % op_n(); }   /* (the i-th tab's page) */
-static void home_back(void)              /* (LOAF BREAKER, 0.9.2, FLEXOR: a page's button again, where SELECT and
-                                          * ALGORITHM move in it: back to HOME, the main page) */
-{
-    ui.page = PG_HOME;
-    ui.redraw |= RG_FOOT | RG_BLOCKS;
-    page_say();
-}
+static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks, rm_was, rm_card, rm_sel, help_was;   /* (rm_was: the record before the click;
+                                          * rm_card: that click opens REC's card; rm_sel: that press freed a locked SEL; help_was: the card up as
+                                          * SEL or REC went down) */
+static uint32_t rm_t, rm_click_t, rm_step;
+static uint32_t rec_mod(void) { return rm_hold || rm_lock; }
 /* LOAF BREAKER (0.9.26, FLEXOR): SEL + ARP in the KICK LAB and on the drums: copy, then on another one paste (as SEL +
  * SEQ the pattern). The kick: all of it from its memory (sound, SYNTH, knobs, FX section, KICK LAB), the volume kept;
  * a drum: its sound and extras, onto another memory of the same drum */
@@ -331,20 +320,6 @@ static void knob_turn(int k, int32_t d)
     changed();
 }
 
-/* EDIT: the drum ui.einst's sound (the kick's page, or the snare's or the hat's) */
-static void edit_open(void)
-{
-    if (LB_CUT_DRUMS)                       /* (the CUSTOM: no drums, the kick alone) */
-        ui.einst = 0u;
-    ui.page = ui.einst ? PG_PERC : PG_KICK;
-    ui.redraw |= RG_FOOT | RG_BLOCKS;
-    if (ui.einst) {
-        ui.pvoice = (uint8_t)(ui.einst - 1u);
-        ui.pbig = 1u;                    /* (from SEQ's lane too: the same page as by EDIT) */
-    }
-    page_say();
-}
-
 /* a break change (ALGORITHM): its name at once, the break itself at the next bar. Playing, break_poll waits for
  * the bar's last 16th, mutes the break (it runs on, the clock and the drums too), decodes the new one over pcm_a
  * once the fade is done, and the render swaps it in on the next step: the bar's first. Stopped: at once */
@@ -547,25 +522,6 @@ static void break_poll(void)
     ui.redraw |= RG_ALL;
 }
 
-/* white keys held into a page where they don't play slices: let the engine's loops go */
-static void slices_let_go(uint32_t keys)
-{
-    uint32_t i;
-    if (!slices_page())
-        return;
-    for (i = 0; i < 16u; i++)
-        if (keys >> WK[i] & 1u)
-            brk_key((int)i, 0);
-}
-
-static uint32_t seq_t;                   /* LOAF BREAKER: SEQ pressed: when, and waiting (1, 3: and the next lane)
-                                          * for its release */
-static uint8_t seq_wait;
-static uint32_t fxl_t;                   /* LOAF BREAKER: FX pressed: when (held 0.7 s: the FX fader) */
-static uint32_t clr_t;                   /* LOAF BREAKER: SEQ held: the clear asked, waiting for SEQ again (3 s) */
-static uint8_t clr_arm;
-static uint32_t rec_t;                   /* LOAF BREAKER: REC pressed on SEQ: when, and waiting for its release */
-static uint8_t rec_wait;
 static void rec_toggle(void)
 {
     ui.rec ^= 1u;
@@ -612,7 +568,7 @@ static void ctl_enter(void)
     ctl.msent = 0xFFFFu;                 /* (MASTER sent at once) */
     ctl.seen = plat_ms();
     ctl.dirty = 1u;
-    ui.home_hold = ui.fx_hold = ui.tap_pend = ui.env_hold = ui.lfo_hold = 0u;
+    ui.home_hold = ui.tap_pend = ui.lfo_hold = 0u;
     ctl_on = 1u;
 }
 static void ctl_leave(void)
@@ -718,11 +674,10 @@ static void ctl_leds(void)
  * after the update (set2.news under NEWS_V); any button or key lets it go, written at once while stopped (else with the
  * next SAVE / AUTO SAVE); the press does nothing else */
 static uint8_t news_drawn;
-static uint32_t pb_split(void);
 static uint32_t news_up(void)
 {
-    return !LB_CUSTOM && set2.news < NEWS_V && pb_split() && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their
-                                          * own pages, not the public's news) */
+    return !LB_CUSTOM && set2.news < NEWS_V && !LB_NOBRK && !LB_NOKICK && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions:
+                                          * their own pages, not the public's news) */
 }
 static void news_done(void)
 {
@@ -793,285 +748,19 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
 static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turned on the FM-1 itself, as its CONTROLLER:
                                           * lbcore's lb_turn_hw) */
 #endif
-/* HOME's tabs in order: 0 PERFORM, 1 GENERATOR, 2 SPLIT, 3 SPLIT+ (EXPERT; ui.sppg, 8 Dec 2026), 4 CHAOS, 5 CHAOS+, 6
- * SHRED (PG_CHAOS, ui.chpg 0..2), 7 BRK SEQ (chpg 3, EXPERT; 4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin";
- * after SPLIT 1-2 Dec, PATTERN's tab 3 Dec); HOME and SELECT (the VST) go round them */
-#define HOME_N 9u                        /* (18 Dec 2026, a TEST: 8 KICKS, PG_HOME with ui.hkick) */
-/* HOME's tabs on the FM-1 (18 Dec 2026): EXPERT, PERFORM and KICKS (0, 8); GENERATOR .. BRK SEQ (1..7) SEQ's second
- * page (pb_*, below). HOME twice (the other page) a TEST of the same day, gone. The VST one round as before
- * (the simulator as the FM-1 since 24 Dec 2026). */
-#if LB_BIG
-#define HM_BIG 1u
-#else
-#define HM_BIG 0u
-#endif
-#define HM_HOLD_MS 400u                  /* (HOME held: the other page, EXPERT on the FM-1) */
-static uint32_t home_pg(uint32_t p) { (void)p; return 0u; }   /* (HOME's second page: SPLIT+ CHAOS CHAOS+
-                                          * SHRED) */
-static uint32_t home_paged(void) { return !HM_BIG; }
-static uint32_t home_in;                 /* (HOME reached from another page, its ms) */
-static uint32_t home_here(void)          /* (HOME's tabs: its pages, and DISPLAY reached from HOME) */
+/* what SEL + ARP copies on the page shown (i 0), what SEL + REC clears there (1), in a word: a door's own, or the pages' of before; 0: nothing */
+static const char *sel_own(uint32_t i)
 {
-    return HOME_PG(ui.page) || (ui.page == PG_HSET && ui.hdisp);
+    static const uint8_t W[DOORS][2] = {[D_KP] = {CT_KICK, 0}, [D_DR] = {CT_DRUM, 0}, [D_DP] = {CT_DROP, 0}, [D_SQ] = {CT_BAR, CT_ROW},
+        [D_KQ] = {CT_BANK, CT_KEY}, [D_PL] = {CT_BP, CT_ROW}, [D_FX] = {0, CT_EFFECT}, [D_SP] = {0, CT_EFFECT}};
+    const page_t *x = pg_on();
+    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u;
+    if (r >= ROWS || (x ? !(i ? x->clear : x->copy) : i ? d != D_SQ && d != D_FX && r != R_KFX : d == D_SQ || d == D_PL))
+        return 0;
+    return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
-static uint32_t home_pos(void)
-{
-    return ui.page == PG_HSET ? 9u : ui.page == PG_HOME ? (ui.hkick ? 8u : 0u) : !LAY_NO_GEN && ui.page == PG_GEN ? 1u : ui.page == PG_SPLIT ? 2u + (ui.sppg & 1u) :
-           ui.chpg == 3u ? 7u : 4u + ui.chpg % 3u;
-}
-static void home_go(uint32_t p)
-{
-    ui.page = (uint8_t)(p == 9u ? PG_HSET : p == 0u || p == 8u ? PG_HOME : p == 1u ? (LAY_NO_GEN ? PG_HOME : PG_GEN) : p <= 3u ? PG_SPLIT : PG_CHAOS);
-    ui.hdisp = (uint8_t)(p == 9u);       /* (9, DISPLAY: SYSTEM's page, HOME's last tab of page 1; EXPERT paged only) */
-    ui.hkick = (uint8_t)(p == 8u);
-    ui.sppg = (uint8_t)(p == 3u);
-    ui.chpg = (uint8_t)(p == 7u ? 3u : p >= 4u && p <= 6u ? p - 4u : 0u);   /* (8, KICKS: PG_HOME) */
-}
-enum { PB_NONE, PB_HOME, PB_SEQ, PB_ENV, PB_LFO, PB_GLO, PB_ARP, PB_N };
-static int ed_out(uint32_t dm, uint32_t t);
-static uint32_t home_next(uint32_t p, int32_t d)
-{
-    uint32_t k;
-    for (k = 0; k < HOME_N; k++) {
-        p = (p + (d > 0 ? 1u : HOME_N - 1u)) % HOME_N;
-        if (p != 1u && p != 3u && p != 5u && p != 6u)
-            break;
-    }
-    return p;
-}
-/* The page buttons' two pages (18 Dec 2026, FLEXOR: "quand je reclique dessus, ça va pas m'envoyer sur Home, ça va
- * m'envoyer sur le deuxième onglet ... Et quand je réappuierai, ça me renverrait sur le premier ... la deuxième page du
- * séquenceur, ce sera la page avec split plus, chaos"): EXPERT, a page's button pressed again on it opens its other
- * page, on the tab it was left on (pb_last); SELECT goes round the page's own tabs; the tabs drawn by page with 1/2 or
- * 2/2 at the right. HOME (18 Dec 2026, FLEXOR: "dans home en mode expert, laisser le split, Gen et le BRK SEQ après
- * perform et Kick, et ensuite avec un double clic avoir derrière Split+, Chaos+, et SHRED"; GEN .. BRK SEQ were SEQ's
- * second page for a TEST): PERFORM KICKS SPLIT GEN BRK SEQ DISPLAY / SPL+ CHAOS CHS+ SHRED, HOME held HM_HOLD_MS the
- * other page (FLEXOR, the same day: "double-cliquer et aller sur la page d'après sans faire exprès, ça se fait très
- * facilement ... rester appuyé sur Home pour aller sur la deuxième page"; a press alone the page's next tab, at its
- * release; DISPLAY, SYSTEM's, "des paramètres pour les waveforms et l'affichage", the view HOME held flipped before); SEQ one page again (P1+BP1 BAR LANE FULL STEP
- * GROOVE, SEQ again HOME); ENV: DROP BUILD
- * BUILD BRK DROP BANK / TRACKS PLAY CHAIN BRK CHAIN; LFO: LEVELS ROUTING MASTER DYNAMICS / FILTERS BRK MIX CROSS; GLO:
- * MIDI SETUP LIGHTS RESET / DISPLAY SCREEN FX SCREEN SET; ARP: ARP BLACK SEL BLK REC BLK REC K / ASSIGN HOME K4 MOTION
- * M SET. FX and EDIT as before (FX again HOME). The VST one page as before. */
-static const char *dom_name(void);
-static uint8_t pb_last[PB_N][2] = {{0u, 0u}, {0u, 3u}, {0u, 10u}, {2u, 0u}, {0u, 4u}, {0u, GLO_HSET}, {0u, 3u}};
-static uint32_t pb_split(void) { return !HM_BIG; }   /* (the tabs drawn by page) */
-static uint32_t pb_dom(void)
-{
-    if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL))
-        return PB_SEQ;
-    if (HOME_PG(ui.page) || (ui.page == PG_HSET && ui.hdisp))
-        return PB_HOME;
-    if (ui.page == PG_TRACK)
-        return PB_ENV;
-    if (ui.page == PG_MIX)
-        return PB_LFO;
-    if (ui.page == PG_HSET || (ui.page == PG_GLOBAL))
-        return PB_GLO;
-    if (ui.page == PG_OVL && !NOVICE)
-        return PB_ARP;
-    return PB_NONE;
-}
-static uint32_t pb_tab(uint32_t dm)      /* (the tab shown, as pb_list's codes) */
-{
-    switch (dm) {
-    case PB_HOME: return home_pos();
-    case PB_SEQ: return pat_tab_pos();
-    case PB_ENV: return ui.tpage;
-    case PB_LFO: return ui.mpage;
-    case PB_GLO: return ui.page == PG_HSET ? GLO_HSET : ui.gpage;
-    case PB_ARP: return ui.opage;
-    }
-    return 0u;
-}
-static uint32_t pb_side(uint32_t dm, uint32_t t)   /* (0 the first page, 1 the second) */
-{
-    switch (dm) {
-    case PB_HOME: return home_pg(t);
-    case PB_SEQ: return !MS_NEW && t >= 10u;        /* (18 Dec 2026: KICK KEYS, page 2) */
-    case PB_ENV: return !MS_NEW && (t <= 1u || t >= 8u);
-    case PB_LFO: return !MFX_LAY && t >= 4u;
-    case PB_GLO: return t == GLO_HSET || t == 3u || t == 4u;
-    case PB_ARP: return t >= 3u && t <= 6u;
-    }
-    return 0u;
-}
-static int ed_out(uint32_t dm, uint32_t t)   /* (18 Dec 2026: a tab the edition leaves out) */
-{
-#if LB_NOBRK                             /* (LOAF KICKER: HOME the KICKS and DISPLAY; no STEP, BUILD BRK, BRK CHAIN, BRK
-                                          * MIX, CROSS) */
-    return (dm == PB_HOME && t != 8u && t != 9u) || (dm == PB_SEQ && t == 3u) || (dm == PB_ENV && (t == 6u || t == 9u)) ||
-           (dm == PB_LFO && t >= 5u);
-#elif LB_NOKICK                          /* (LOAF BREAKER BREAK: no KICKS, KICK KEYS, CROSS) */
-    return (dm == PB_HOME && t == 8u) || (dm == PB_SEQ && t == 10u) || (dm == PB_LFO && t == 6u);
-#else
-    (void)dm;
-    (void)t;
-    return 0;
-#endif
-}
-static uint32_t pb_list(uint32_t dm, uint8_t *o)   /* (the domain's tabs in order, both pages) */
-{
-    uint32_t n = 0u, i;
-    switch (dm) {
-    case PB_HOME: {
-        static const uint8_t HO[5] = {0u, 8u, 2u, 7u, 4u};   /* (PERFORM KICKS SPLIT GEN BRK SEQ
-                                          * DISPLAY / SPL+ CHAOS CHS+ SHRED) */
-        for (i = 0; i < 5u; i++)
-            o[n++] = HO[i];
-        break;
-    }
-    case PB_SEQ:
-        if (MS_SCENE)
-            o[n++] = 5u;
-        for (i = 0; i < PAT_TABS; i++)
-            o[n++] = PT_ORD[i];
-        o[n++] = 10u;                    /* (KICK KEYS) */
-        break;
-    case PB_ENV:
-        for (i = 0; i < NTORD; i++)
-            o[n++] = TORDER[i];
-        break;
-#if MFX_LAY
-    case PB_LFO:
-        for (i = 0; i < MIX_N; i++)
-            o[n++] = MIX_ORD[i];
-        break;
-#else
-    case PB_LFO:
-        for (i = 0; i < 7u; i++)
-            o[n++] = (uint8_t)i;
-        break;
-#endif
-    case PB_GLO:
-        for (i = 0; i < NGLO; i++)
-            o[n++] = GLO_ORD[i];
-        break;
-    case PB_ARP:
-        for (i = 0; i < op_n(); i++)
-            o[n++] = (uint8_t)op_at(i);
-        break;
-    }
-#if LB_NOBRK || LB_NOKICK
-    {
-        uint32_t m = 0u;
-        for (i = 0; i < n; i++)
-            if (!ed_out(dm, o[i]))
-                o[m++] = o[i];
-        n = m;
-    }
-#endif
-    return n;
-}
-static void pb_go(uint32_t dm, uint32_t t)
-{
-    switch (dm) {
-    case PB_HOME: home_go(t); break;
-    case PB_SEQ: pat_tab_go(t); break;
-    case PB_ENV: ui.page = PG_TRACK; ui.tpage = (uint8_t)t; break;
-    case PB_LFO: ui.page = PG_MIX; ui.mpage = (uint8_t)t; break;
-    case PB_GLO: global_part(t); break;
-    case PB_ARP: ui.page = PG_OVL; ui.opage = (uint8_t)t; break;
-    }
-    ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
-    page_say();
-}
-static void pb_note(void)                /* (each frame: the tab shown, its page's place to come back to) */
-{
-#if LB_NOBRK                             /* (LOAF KICKER: HOME is KICKS, however it was reached) */
-    if (ui.page == PG_HOME && !ui.hkick) {
-        ui.hkick = 1u;
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT | RG_WAVE;
-    }
-#endif
-    uint32_t dm = pb_dom(), t;
-    if (dm >= PB_HOME && pb_split()) {
-        t = pb_tab(dm);
-        pb_last[dm][pb_side(dm, t)] = (uint8_t)t;
-    }
-}
-static uint32_t pb_first(uint32_t dm, uint32_t s, uint32_t want)   /* (want if it is a tab of page s, else its first) */
-{
-    uint8_t o[16];
-    uint32_t n = pb_list(dm, o), i;
-    for (i = 0; i < n; i++)
-        if (o[i] == want && pb_side(dm, want) == s)
-            return want;
-    for (i = 0; i < n; i++)
-        if (pb_side(dm, o[i]) == s)
-            return o[i];
-    return o[0];
-}
-static void pb_turn(int32_t d)           /* SELECT: the page's own tabs, round */
-{
-    if (pg_on()) {
-        pg_tab(d);
-        return;
-    }
-    uint8_t o[16];
-    uint32_t dm = pb_dom(), n = pb_list(dm, o), t = pb_tab(dm), s = pb_side(dm, t), i, k;
-    for (i = 0; i < n && o[i] != t; i++)
-        ;
-    for (k = 0; k < n; k++) {
-        i = (i + (d > 0 ? 1u : n - 1u)) % n;
-        if (pb_side(dm, o[i]) == s)
-            break;
-    }
-    pb_go(dm, o[i % n]);
-}
-static uint32_t pb_has(uint32_t dm, uint32_t s)   /* (a tab on page s: an edition may leave one page empty) */
-{
-    uint8_t o[16];
-    uint32_t n = pb_list(dm, o), i;
-    for (i = 0; i < n; i++)
-        if (pb_side(dm, o[i]) == s)
-            return 1u;
-    return 0u;
-}
-static void pb_flip(void)                /* a page's button again: its other page, on the tab it was left on */
-{
-    uint32_t dm = pb_dom(), s;
-    if (pg_on()) {
-        pg_tab(1);
-        return;
-    }
-    pb_note();
-    s = pb_side(dm, pb_tab(dm)) ^ 1u;
-    if ((LB_NOBRK || LB_NOKICK) && !pb_has(dm, s))   /* (an edition's page left empty: none to flip to) */
-        return;
-    pb_go(dm, pb_first(dm, s, pb_last[dm][s]));
-    app_say(dom_name(), s ? "PAGE 2/2" : "PAGE 1/2");
-}
-static void pb_open(uint32_t dm, uint32_t s)   /* (from another domain: page s, on its tab of before) */
-{
-    pb_go(dm, pb_first(dm, s, pb_last[dm][s]));
-}
-static void glo_algo(int32_t d)         /* (4 Dec 2026, FLEXOR) ALGORITHM on SYSTEM: the page's element: RESET what (K4),
-                                          * SCREEN SET the effect set (SCREEN FX's K1), the others their K1 */
-{
-    if (ui.page == PG_HSET) {            /* (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY": its
-                                          * ALGORITHM, K1 VIEW's twin until then) */
-        kkv_put(pl_v16(), (uint32_t)clamp((int32_t)kkv_view() + (d > 0 ? 1 : -1), 0, (int32_t)KKV_N - 1));   /* (19 Dec
-                                          * 2026, FLEXOR: HOME › KICKS's view; BRK SEQ's 16 / 32 SEL + ALGORITHM there) */
-        set_dirty = 1u;
-        app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-    } else if (RST_ON)
-        track_turn(3, d);
-    else if (ui.gpage == 4u) {
-        ui.gpage = 3u;
-        global_turn(0, d);
-        ui.gpage = 4u;
-        ui.redraw = RG_ALL;
-    } else if (ui.gpage == GP_LIGHTS)
-        lights_turn(0, d);
-    else if (ui.gpage == 0u)             /* (10 Dec 2026, issue #9: MIDI's ALGORITHM the notes' channel; CLOCK IN K1's
-                                          * twin until then) */
-        notes_ch_turn(d);
-    else
-        global_turn(0, d);
-}
-static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent (SELECT on HOME, SEL + SELECT anywhere) */
+static uint32_t home_in;                 /* (when HOME last changed the page, ms: two presses in a hurry land where the first did) */
+static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent: SEL + SELECT, any page */
 {
     char t[16];
     if (ext_active()) {
@@ -1092,448 +781,92 @@ static uint8_t bw_b, bw_used;            /* (fewer: hold to borrow, below) */
 static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (input's: SELECT, ALGORITHM, PRESETS a
                                           * detent at a time, 0.9.83) */
 {
+    int kn = k >= EN_K1 && k <= EN_K4, sel = (btn >> B_SEL & 1u) != 0u, rec = rec_mod() && !sel, own = bk_knobs_held();
+    uint32_t i = (uint32_t)(k - EN_K1);
     bkm_seq++;                           /* (a detent may change a key's function: bkf_mask afresh) */
     ui.touched = 1u;
     foot_off();
     head_off();
-    if (bw_b && (LB_BORROW ? k != EN_SELECT : k >= EN_K1 && k <= EN_K4))
+    if (bw_b && (LB_BORROW ? k != EN_SELECT : kn))
         bw_used = 1u;
-    if (ui.page == PG_KICK && k >= EN_K1 && k <= EN_K4 && !(btn & 1u << B_SEL))
+    if (ui.page == PG_KICK && kn && !sel)
         hint_done(4u);                   /* (the hints: a knob of the kick's turned) */
-    if (btn & 1u << B_SEL)
-        ui.tap_combo = 1u;           /* (SEL + a knob is no tap) */
-    if (ui.fx_hold)
-        ui.fx_turned = 1u;           /* (FX + a knob: not the next part) */
-    if (!(btn & 1u << B_SEL))
-        ui.help = 0u;                /* (a knob closes the card) */
-    if (k == EN_SELECT && btn & 1u << B_SEL) {   /* LOAF BREAKER: SEL + SELECT, on any page: the tempo (4 Dec 2026,
-                                      * FLEXOR: "sel + select = bpm n'importe où"; the drums' filter until then, HOME's
-                                      * K3 and a knob function still) */
-        tempo_turn(d);
-        return;
-    }
-    if (k == EN_SELECT && !rec_mod() && pg_on()) {   /* (a door's line: the tabs of its button) */
-        pg_tab(d);
-        return;
-    }
-    if (k == EN_SELECT && btn & 1u << B_HOME && home_here()) {   /* (4 Dec 2026, FLEXOR: "home + select pour
-                                      * naviguer dans les onglets de home"): HOME held, SELECT HOME's tabs both ways
-                                      * (SELECT alone the tempo there); its release then no next tab, no SLICES view */
-        if (home_paged())
-            pb_turn(d);                  /* (18 Dec 2026: the page's own tabs) */
-        else
-            home_go(home_next(home_pos(), d));
-        ui.home_combo = 1u;
-        ui.cdj_skip = 1u;
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
-        page_say();
-        return;
-    }
-#if !LB_BIG
-    if (k == EN_SELECT && home_here() && !rec_mod()) {   /* (19 Dec 2026, FLEXOR, the CUSTOMs: "pour changer le BPM,
-                                      * ce soit SEL + Select ... la molette select va être libérée dans Home et va servir
-                                      * ... à naviguer dans les différents onglets comme sur les autres"): SELECT on every
-                                      * HOME tab (BRK SEQ too: its bar by ALGORITHM) HOME's tabs, as HOME held + SELECT;
-                                      * the tempo SEL + SELECT, above; REC + SELECT BREAK TIME, below, as on every page
-                                      * (21 Dec 2026, FLEXOR: "sur home dans les custom rec et select me font me déplacer
-                                      * dans les onglets mais il faut que ça fasse break time") */
-        if (home_paged())
-            pb_turn(d);
-        else
-            home_go(home_next(home_pos(), d));
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
-        page_say();
-        return;
-    }
-#endif
-    if (k >= EN_K1 && k <= EN_K4 && btn & 1u << B_LFO) {   /* LOAF BREAKER: LFO + K1 the break's level, K2 the
-                                      * kick's, K3 the drums', K4 (0.9.50, FLEXOR) the FX fader, on any page (the MIXER's LEVELS: the page
-                                      * stays), 5 % a detent */
-        uint8_t pg = ui.page, mp = ui.mpage;
-        ui.page = PG_MIX;
-#if MFX_LAY
-        ui.mpage = 0u;
+    ui.help = 0u;                        /* (SEL's or REC's card: a turn closes it, and does what it does without it) */
+    if (sel)
+        ui.tap_combo = 1u;               /* (SEL + a knob is no tap) */
+    if (rec)
+        rm_combo = 1u;                   /* (nor REC + one) */
+    if (kn && btn & 1u << B_LFO) {       /* LOAF BREAKER: LFO held + K1 the break's level, K2 the kick's, K3 the drums', K4 the FX fader,
+                                          * on any page, 5 % a detent: LEVELS shown meanwhile, the page of before back as LFO is let go
+                                          * (bw_after) */
+        if (pg_row() != R_LV)
+            pg_go(R_LV, PG_LEFT);
         lvl_fast = 1u;
         knob_turn(k, d);
-#else
-        ui.mpage = k == EN_K4 ? 1u : 0u;   /* (0.9.50, FLEXOR: K4 the FX fader, SENDS' K1) */
-        lvl_fast = 1u;
-        knob_turn(k == EN_K4 ? EN_K1 : k, d);
-#endif
         lvl_fast = 0u;
-        ui.page = pg;
-        ui.mpage = mp;
         ui.lfo_hold = 2u;
         ui.redraw |= RG_FOOT | RG_BLOCKS | RG_HEAD;
         return;
     }
-    if (k == EN_K1 && ui.page == PG_SEQ && btn & 1u << B_SEQ) {   /* LOAF BREAKER: SEQ held + K1: the lane a
-                                      * step later or earlier, round */
-        seq_rotate(d);
-        seq_wait = 0u;
-        clr_arm = 0u;
+    if (kn && rec && !own && reck_fn(i)) {   /* (0.9.93: REC + K1-K4, REC held or locked: its REC function; none: the knob as it is) */
+        selk_turn(reck_fn(i) - 1u, 0, d);
+        ui.redraw |= RG_FOOT;
         return;
     }
-    if (k >= EN_K1 && k <= EN_K4 && rec_mod() && !(btn & 1u << B_SEL) && !bk_knobs_held()) {
-        rm_combo = 1u;                   /* (0.9.93: REC + K1-K4, REC held or locked: its REC function; none, the knob
-                                          * as without REC) */
-        if (reck_fn((uint32_t)(k - EN_K1))) {
-            selk_turn(reck_fn((uint32_t)(k - EN_K1)) - 1u, 0, d);
-            ui.redraw |= RG_FOOT;
-            return;
-        }
-    }
-    if ((k == EN_SELECT || k == EN_ALGO || k == EN_PRESET) && rec_mod() && !(btn & 1u << B_SEL)) {
-        rm_combo = 1u;                   /* (1 Dec 2026: REC + SELECT / ALGORITHM / PRESETS a combo, its release no click) */
-        if (k == EN_ALGO) {              /* (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme"; BREAK TIME there on 4 Dec
-                                          * only, then back, FLEXOR: "plus de raccourci qui me permet de changer de break
-                                          * pattern en live"): REC + ALGORITHM, on any page, BRK SEQ's pattern, BP1-BP16
-                                          * then its presets, round, at the bar's end while playing (as BRK SEQ's
-                                          * PRESETS; in a build, at the drop) */
-            poly_preset_turn(d);
-            return;
-        }
-        if (LB_HANDS && k == EN_PRESET) {   /* (24 Dec 2026, evo/design/hands.md: SEL picks the sound, REC the rhythm: REC +
-                                          * PRESETS, on any page, the pattern) */
-            pattern_pick(d);
-            return;
-        }
-        if (k == EN_SELECT) {            /* (4 Dec 2026, FLEXOR: REC + SELECT, on any page, BREAK TIME, right HALF then
-                                          * HALF FAST, left NORMAL; REC + ALGORITHM's for a day) */
-            hset_turn(3, d);
-            return;
-        }
-    }
-    if (k >= EN_K1 && k <= EN_K4 && btn & 1u << B_SEL && !bk_knobs_held()) {   /* LOAF BREAKER: SEL + K1 DUCK, K2 TERROR 2, K3 COMP
-                                      * (was LIMIT), K4 TERROR, on any page: its amount (its settings: ENV's KNOB) */
-        selk_turn(selk_fn((uint32_t)(k - EN_K1)), 0, d);
+    if (kn && sel && !own) {             /* LOAF BREAKER: SEL + K1-K4, on any page: the kick's four live functions */
+        selk_turn(selk_fn(i), 0, d);
         if (!LB_CUT_MOTION)
-            mo_rec((uint32_t)(k - EN_K1));   /* (0.9.85: MOTION's REC on, playing: written into the pattern's motion) */
-        ui.redraw |= RG_FOOT;        /* (the foot shows them: SEL held or locked) */
+            mo_rec(i);                   /* (0.9.85: MOTION's REC on, playing: written into the pattern's motion) */
+        ui.redraw |= RG_FOOT;
         return;
     }
-    if (k == EN_SELECT && !NOVICE && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
-        if (!LB_CUT_DRUMS && ((d > 0 && ui.ksect % KSECTS == KSECTS - 1u) || (d < 0 && ui.ksect % KSECTS == 0u))) {
-            ui.einst = d > 0 ? DR_SNARE : DR_CLAP;   /* (29 Nov 2026, FLEXOR: "quand je vais tout à droite et que je
-                                      * passe du dernier un cran vers la droite, ça aille en fait sur le snare ... ensuite
-                                      * le hi-hat et le clap de la même façon": past the KICK's last tab, the SNARE's
-                                      * first; before its first, the CLAP's last) */
-            ui.pvoice = (uint8_t)(ui.einst - 1u);
-            perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
-            edit_open();
-            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-            return;
+    switch (k) {                         /* THE ONE TABLE (SPEC 1.1), the same on every page; the page's own rows and its ready ones by its
+                                          * line, ui/page.c */
+    case EN_SELECT:
+        if (sel)
+            tempo_turn(d);
+        else if (rec)
+            hset_turn(3, d);             /* (4 Dec 2026, FLEXOR: BREAK TIME, right HALF then HALF FAST, left NORMAL) */
+        else {
+            pg_tab(d);
+            ui.home_combo = 1u;          /* (HOME held: its release no page) */
         }
-        kick_sect_turn(d);           /* LOAF BREAKER (0.264, FLEXOR): EXPERT's KICK menu, SELECT the tabs at the top
-                                      * (its sections), ALGORITHM those at the bottom (its parts); the drums: SEL +
-                                      * EDIT */
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
-    }
-    if (k == EN_SELECT && !NOVICE && IS_PERC) {   /* (29 Nov 2026, FLEXOR: EXPERT's drums as the KICK
-                                      * menu, SELECT their sections; EDIT the next drum) */
-        uint32_t sc = psect_cur();
-        if ((d > 0 && sc == psects() - 1u) || (d < 0 && sc == 0u)) {   /* (past a drum's last tab, the next sound's
-                                      * first: SNARE HAT CLAP KICK round; before its first, the one before's last) */
-            uint32_t e = ui.einst >= DR_SNARE && ui.einst < NDRUMS ? ui.einst : DR_SNARE;
-            e = d > 0 ? (e + 1u) % NDRUMS : e - 1u;
-            if (!e) {
-                ui.einst = 0u;
-                ui.ksect = (uint8_t)(d > 0 ? 0u : KSECTS - 1u);
-                kick_open();
-                page_say();
-            } else {
-                ui.einst = (uint8_t)e;
-                ui.pvoice = (uint8_t)(e - 1u);
-                perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
-                edit_open();
-            }
-            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-            return;
-        }
-        perc_sect_turn(d);
-        return;
-    }
-    if (k == EN_SELECT && (ui.page == PG_KICK || IS_PERC) &&
-        (NOVICE || (ui.page == PG_KICK && !KCLS_R) || (IS_PERC && PBIG_R))) {   /* (BEGINNER:
-                                      * either view, 0.230) */
-        if (!NOVICE && IS_PERC)   /* (0.264, FLEXOR: EXPERT's drums, SELECT their tabs at the top,
-                                      * SNARE, HAT, CLAP round; the KICK: SEL + EDIT) */
-            ui.einst = (uint8_t)(1u + (ui.einst + (d > 0 ? 0u : 1u)) % (NDRUMS - 1u));
-        else
-        ui.einst = (uint8_t)((ui.einst + (d > 0 ? 1u : NDRUMS - 1u)) % NDRUMS);   /* LOAF BREAKER: the big view:
-                                      * SELECT goes from drum to drum (the KICK, SNARE, HAT, CLAP), each in
-                                      * it (not the tempo here) */
-        if (ui.einst)
-            edit_open();
-        else
-            kick_open();
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (!MS_NEW && k == EN_SELECT && ui.page == PG_SEQ && ui.seqv == SV_KK) {   /* (18 Dec 2026: KICK KEYS, page 2's one tab:
-                                      * the key edited, as ALGORITHM) */
-        kk_key_turn(d);
-        return;
-    }
-    if (k == EN_SELECT && home_paged() && pb_dom() > PB_HOME) {   /* (18 Dec 2026: the page's own tabs, round; HOME's
-                                      * SELECT the tempo, BRK SEQ's the bar, as ever) */
-        pb_turn(d);
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_FX && !IS_KFX()) {   /* LOAF BREAKER (0.9.2, FLEXOR): EFFECTS, SELECT the
-                                      * slots (the tabs at the top), ALGORITHM their parts (MAIN, MORE, MOD) */
-        if (ui.sp_tab || (d > 0 ? fx_foc() + 1u >= fx_nslots() : !fx_foc())) {   /* (PROTOTYPE: SPACE after the last
-                                      * slot, before the first: round) */
-            if (ui.sp_tab)
-                ui.fx_focus = (uint8_t)(d > 0 ? 0u : fx_nslots() - 1u);
-            ui.sp_tab = !ui.sp_tab;
-            if (ui.sp_tab)
-                app_say("EFFECTS", "SPACE");
-            else
-                page_say();
-            ui.redraw = RG_ALL;
-            return;
-        }
-        fx_algo(d, 0u);
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_TRACK) {   /* (0.9.2, FLEXOR: SONG, SELECT its tabs; the tempo: HOME) */
-        track_tab_turn(d);
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_SEQ) {   /* (0.9.31, FLEXOR: PATTERN, SELECT its views: FULL, DRUMS,
-                                      * SETTINGS; ALGORITHM the lanes) */
-        seq_view_turn(d);
-        page_say();
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* (GROOVE: PATTERN's tabs, 3 Dec 2026) */
-        seq_view_turn(d);
-        page_say();
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_MIX) {   /* (0.9.2, FLEXOR: MIX, SELECT its tabs: LEVELS, SENDS, MASTER,
-                                      * DYNAMICS; BEGINNER the first two) */
-#if MFX_LAY
-        uint32_t n = NOVICE ? 2u : MIX_N;
-        ui.mpage = MIX_ORD[(mix_pos() % n + (d > 0 ? 1u : n - 1u)) % n];
-#else
-        uint32_t n = NOVICE ? 2u : 7u;   /* (0.9.97: FILTERS, the fifth; 5 Dec 2026: BRK MIX, the sixth, CROSS) */
-        ui.mpage = (uint8_t)((ui.mpage % n + (d > 0 ? 1u : n - 1u)) % n);
-#endif
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
-        page_say();
-        return;
-    }
-    if (k == EN_SELECT && ((ui.page == PG_GLOBAL && ui.gpage != GP_FILL) ||
-                           (ui.page == PG_HSET && !ui.hdisp))) {   /* (HOME's DISPLAY: the tempo, as HOME) */   /* (0.9.2,
-                                      * FLEXOR: SYSTEM, SELECT its parts: MIDI, SETUP, EFFECTS, FX SET, RESET) */
-        global_part(glo_next(d));
-        return;
-    }
-    if (k == EN_SELECT && ui.page == PG_OVL && !NOVICE) {   /* (0.9.2, FLEXOR: OVERLAY, SELECT its tabs) */
-        uint32_t n = op_n(), o;
-        for (o = 0; o < n && op_at(o) != ui.opage; o++)
-            ;
-        ui.opage = (uint8_t)op_at((o + (d > 0 ? 1u : n - 1u)) % n);   /* (0.9.93: REC BLK and REC ASN after SEL BLK, REC MODE
-                                          * BLACK KEYS only) */   /* (0.9.86: M SET, the seventh) */   /* (0.9.85: ASSIGN, then MOTION; 0.9.86 HOME K4 between) */   /* (0.9.52, FLEXOR: both ways; 0.9.71 SEL WHITE
-                                      * and KITS gone: ARP, BLACK, SEL BLACK) */
-        page_say();
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (k == EN_SELECT && PL_PAGE && !NOVICE
-#if LB_BIG
-        && lb_hw_sel                     /* (the VST: its own SELECT is HOME's tabs; the FM-1's in controller mode the bar) */
-#endif
-       ) {                               /* (4 Dec 2026, FLEXOR's pick: SELECT on BRK SEQ, the bar, the lane kept; the
-                                          * tempo is SEL + SELECT there as on every page) */
-        poly_bar_turn(d);
-        return;
-    }
-#if LB_BIG
-    if (k == EN_SELECT && lb_hw_sel)   /* (0.9.79, FLEXOR: "SELECT change le tempo en mode contrôleur": the FM-1's
-                                      * own SELECT, the VST played from it: as on the FM-1, the tempo; let go by input's
-                                      * loop once all its detents are in, 0.9.83) */
-        ;
-    else {
-    if (k == EN_SELECT && HOME_PG(ui.page)) {   /* (the VST, 24 Nov 2026, FLEXOR: "certaines commandes ... montent
-                                      * le BPM": its tabs and arrows turn SELECT; HOME's tabs then, never the tempo,
-                                      * which has its own control in the VST's header: lb_tempo) */
-        home_go(home_next(home_pos(), d));   /* (HOME's tabs in their order, home_pos) */
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
-        page_say();
-        return;
-    }
-    if (k == EN_SELECT)              /* (anywhere else: nothing; the tempo is the header's) */
-        return;
-    }
-#endif
-    if (k == EN_SELECT) {            /* tempo: 1 BPM a detent (SEL + SELECT: the same, any page, above) */
-        tempo_turn(d);
-    } else if (k == EN_ALGO) {       /* what the page edits; on HOME, ARP, MIXER (and SEL held: anywhere) the break */
-        if (!(btn & 1u << B_SEL) && pg_on())
-            pg_algo(d);              /* (a door's: its rows, its parts, or the break) */
-        else if (ui.page == PG_FX && btn & 1u << B_FX)
-            fx_algo(d, 1u);          /* FX held: the slot moves along the chain */
-        else if (btn & 1u << B_SEL && ui.page == PG_HSET) {   /* (19 Dec 2026: SYSTEM › DISPLAY, BRK SEQ's 16 / 32,
-                                      * its ALGORITHM's until then: ALGORITHM is HOME › KICKS's view) */
-            kkv_put(d > 0, kkv_view());
-            set_dirty = 1u;
-            app_say("BRK SEQ VIEW", pl_v16() ? "16 STEPS" : "32 STEPS");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (btn & 1u << B_SEL)
-            break_turn(d);           /* (4 Dec 2026, FLEXOR: SEL + ALGORITHM the break on every page; BREAK TIME, there
-                                      * where ALGORITHM alone was the break since 0.9.26, REC + ALGORITHM's now) */
-        else if (ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE)
-            poly_row_turn(d);        /* (30 Nov 2026: POLY, ALGORITHM the row, KICK SNARE HAT MIX) */
-        else if (ui.page == PG_OVL && !ui.opage)
-            ovl_step(d);             /* (0.9.52, FLEXOR: ARP, ALGORITHM the 16 effects in order; SEL + ALGORITHM
-                                      * the break there) */
-        else if (ui.page == PG_OVL && ui.opage == 6u)
-            ;                        /* (0.9.86: M SET, nothing) */
-        else if (!LB_CUT_MOTION && ui.page == PG_OVL && ui.opage == 5u)
-            mo_turn(2, d);
-        else if (ui.page == PG_OVL && ui.opage == 4u)
-            hk_fam_turn(d);          /* (0.9.86: HOME K4, ALGORITHM a family on) */
-        else if (ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u)) {
-            as_rec = ui.opage == 8u;     /* (0.9.93: REC ASN alike) */
-            as_fam_turn(d);
-        }          /* (0.9.86: ASSIGN, ALGORITHM the knob touched last a family on) */           /* (0.9.85: MOTION, ALGORITHM the lane, as K3) */
-        else if (ui.page == PG_OVL && ui.opage >= 1u)
-            bk_turn(1, d);           /* (0.9.26, FLEXOR: ARP › BLACK KEYS, ALGORITHM the key, as K2) */
-        else if (ui.page == PG_TRACK && ui.tpage == 2u) {   /* PROTOTYPE: DROP's parts */
-            static const char *const PN[3] = {"BUILD", "AFTER", "SOUND"};
-            ui.dp_part = (uint8_t)((ui.dp_part + (d > 0 ? 1u : 2u)) % 3u);
-            app_say("DROP", PN[ui.dp_part]);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (!MS_NOCHAIN && ui.page == PG_TRACK && ui.tpage >= 8u)
-            chain_algo(d);           /* (8 Dec 2026: CHAIN, BRK CHAIN, the places in turn) */
-        else if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && ui.tpage == 0u)
-            track_turn(-1, d);       /* LOAF BREAKER: ENV's TRACKS: the item (the break: SEL + ALGORITHM; K1 the
-                                      * item's kick) */
-        else if (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) {   /* PATTERN's GROOVE: back to SEQ's lanes (left:
-                                      * the last) */
-            ui.page = PG_SEQ;
-            ui.seq_manual = 1u;
-            ui.seq_lane = (uint8_t)(d > 0 ? SL_BREAK1 : seq_last_lane());
-            ui.seq_brk = 0u;
-            if (!lane_ok(ui.seq_lane))
-                seq_lane_step(1);
-            page_say();
-            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        } else if (ui.page == PG_GLOBAL || ui.page == PG_HSET)   /* SYSTEM (4 Dec 2026, FLEXOR: "l'élément de la page";
-                                      * its parts before, as SELECT): RESET what (K4), SCREEN SET the effect set, the
-                                      * others their K1 (MIDI the notes' channel since 10 Dec 2026, SETUP SKIN, DISPLAY VIEW, SCREEN FX the effect,
-                                      * LIGHTS GLOW) */
-            glo_algo(d);
-        else if (ui.page == PG_KICK) {    /* LOAF BREAKER: the KICK menu: the next part of its section */
-            kick_sect_step(d);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (ui.page == PG_SEQ && ui.seqv == SV_KK)   /* (18 Dec 2026: KICK KEYS, the key edited) */
-            kk_key_turn(d);
-        else if (ui.page == PG_SEQ && ui.seqv == SV_STEP)   /* (STEP: the step written next) */
-            step_turn(0, d);
-        else if (ui.page == PG_SEQ) {   /* SEQ: the lane its keys edit */
-            ui.seq_manual = 1u;      /* (LOAF BREAKER: picked: not following the bar playing, until stopped) */
-            seq_lane_step(d);        /* (0.9.31, FLEXOR: every lane, top to bottom, round) */
-            page_say();
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (KEQ_PG) {   /* (the KICK menu's EQ: MORE's next part; FX1, FX2: their own parts, as the
-                                      * FX page's, below; 0.9.29, FLEXOR) */
-            kick_sect_step(d);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (IS_PERC) {   /* the snare or the hat: SOUND or SHAPE (LOAF BREAKER: MORE; BEGINNER:
-                                      * its one page) */
-            perc_algo(d);            /* (every part in turn: PRESET (EXPERT), SOUND, SHAPE, SPACE, the snare's LAB) */
-            page_say();
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (ui.page == PG_FX)
-            fx_part_turn(d);         /* (0.9.2: the slot's parts; SELECT the slots) */
-        else {                     /* the next or previous break */
+    case EN_ALGO:
+        if (sel)
             break_turn(d);
-        }
-    } else if (k == EN_PRESET && !(btn & 1u << B_SEL) && pg_on())
-        pg_presets(d);
-    else if (k == EN_PRESET && (ui.page == PG_KICK || KEQ_PG || IS_KFX())) {
-        if (IS_KFX() && !(btn & 1u << B_SEL))   /* (0.9.29, FLEXOR: FX1, FX2, PRESETS the effects alone; SEL +
-                                      * PRESETS the kick there) */
-            fx_type_turn(d);
-        else if (IS_KFX() || (KEQ_PG && btn & 1u << B_SEL))
-            kick_mem_turn(d);
-        else if (KEQ_PG)
-            ;                        /* (0.9.29, FLEXOR: EQ B, EQ S, PRESETS nothing, SEL + PRESETS the kick) */
-        else if (ui.page == PG_KICK && (KPQ(KP_KNOBS) || KPQ(KP_STYLE) || KPQ(KP_KSET))) {
-            if (btn & 1u << B_SEL)   /* (0.9.66, FLEXOR: "dans KNOBS, PRESETS sert à défiler les presets de knobs":
-                                      * KNOBS and ASSIGN, PRESETS the knobs' styles and PRESET 1-4, K1-K4 SET that
-                                      * knob's function; SEL + PRESETS the kick there, as FX1 and FX2) */
-                kick_mem_turn(d);
-            else if (KPQ(KP_KSET))
-                selk_assign_k(ui.kks, d);
-            else
-                kstyle_turn(d);
-        } else if (!(btn & 1u << B_SEL))   /* (LOAF BREAKER, 0.9.26, FLEXOR: in the KICK menu, PRESETS the kick on every
-                                      * other page) */
-            kick_mem_turn(d);
+        else if (rec)                    /* (1 Dec 2026, FLEXOR: "changer de break pattern en live") */
+            poly_preset_turn(d);
         else
+            pg_algo(d);
+        return;
+    case EN_PRESET:
+        if (rec || (sel && pg_row() < ROWS && ROW[pg_row()].door == D_KP))   /* (REC: the pattern, everywhere; on the KICK's page PRESETS
+                                          * alone is the kick: SEL + PRESETS the pattern) */
             pattern_pick(d);
-        ui.redraw |= RG_FOOT;
-    } else if (k == EN_PRESET && btn & 1u << B_SEL) {
-        kick_mem_turn(d);            /* (4 Dec 2026, FLEXOR: SEL + PRESETS the kick, KICK 1-20, on every page but the
-                                      * KICK menu, where PRESETS alone is the kick and SEL + PRESETS the pattern, above;
-                                      * the pattern on the drums, EFFECTS, SONG, SETUP and SCREEN FX until then) */
-        ui.redraw |= RG_FOOT;
-    }
-    else if (k == EN_PRESET && ui.page == PG_CHAOS)   /* (0.9.95: CHAOS's styles; CHAOS+'s PRINT) */
-        chaos_preset_turn(d);
-    else if (k == EN_PRESET && ui.page == PG_SPLIT)   /* (8 Dec 2026: DISPO or the GRID on the keys) */
-        ui.spbar ^= 1u;
-    else if (k == EN_PRESET && ui.page == PG_FX)
-        fx_type_turn(d);   /* the focused slot's effect (LOAF
-                                      * BREAKER: BEGINNER, a whole scene) */
-    else if (k == EN_PRESET && ui.page == PG_OVL && ui.opage == 3u) {
-        kstyle_turn(d);              /* (0.9.85: ARP › ASSIGN, PRESETS the styles and PRESET 1-4, as KICK › MORE › ASSIGN) */
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-    }
-    else if (k == EN_PRESET && IS_PERC)   /* LOAF BREAKER: the snare's, hat's or clap's memories */
-        perc_kit_turn(d);
-    else if (k == EN_PRESET && ui.page == PG_KICK) {   /* LOAF BREAKER: the kick memories; on KNOBS' K1 SET ..
-                                      * K4 SET: that knob's function (as ENV KNOB's PRESETS) */
-        if (KPQ(KP_KSET))
-            selk_assign_k(ui.kks, d);
-        else if (KPQ(KP_STYLE))
-            kstyle_turn(d);          /* (KNOBS' STYLE: a style, the four knobs at once) */
-        else
+        else if (sel)
             kick_mem_turn(d);
-    } else if (k == EN_PRESET && ui.page == PG_TRACK && ui.tpage == 2u) {   /* PROTOTYPE: the drop, 1-8 */
-        char t[4];
-        drop_go((drop_sel() + (d > 0 ? 1u : NDROPS - 1u)) % NDROPS);
-        set_dirty = 1u;
-        int_text((int32_t)drop_sel() + 1, t);
-        app_say("DROP", t);
-    } else if (!LB_CUSTOM && !MS_NOTRK && k == EN_PRESET && ui.page == PG_TRACK && ui.tpage < 2u)
-        track_pick(d);               /* LOAF BREAKER: ENV: the track */
-    else if (k == EN_PRESET && ui.page == PG_HSET)
-        strip_turn(d);               /* (0.9.70, FLEXOR: SYSTEM › DISPLAY, the strip's style) */
-    else if (k == EN_PRESET && ui.page == PG_GLOBAL && ui.gpage == 2u)
-        ;                /* (30 Nov 2026: SETUP PRESETS 2ND CORE; the skin, as K1, until then) */
-    else if (k == EN_PRESET && ui.page == PG_GLOBAL && ui.gpage == 0u && !ui.rst_ask)
-        notes_in_turn(d);            /* (0.9.64, FLEXOR: SYSTEM › MIDI, NOTES IN) */           /* (SETUP: PRESETS the skin, as K1; 0.9.26, FLEXOR: WAVE ZOOM before) */
-    else if (k == EN_PRESET)
-        pattern_pick(d);             /* elsewhere: the pattern */
-    else if (!held_turn(k, d))           /* (a key held: its knobs, held.c) */
+        else
+            pg_presets(d);
+        ui.redraw |= RG_FOOT;
+        return;
+    default:
+        break;
+    }
+    if (!held_turn(k, d)) {              /* (a key held: its knobs, held.c) */
         knob_turn(k, d);
+        if (!pg_on() && pg_row() < ROWS && ROW[pg_row()].lay & LY_HEAR)
+            hear_ask();                  /* (EDIT's pages of before; a door's: page_turn) */
+    }
 }
 static void input(void)
 {
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms() | 1u, i, sel_now = btn >> B_SEL & 1u;   /* (odd: app_frame) */
     uint32_t raw;                        /* (0.9.50: the keys as pressed; keys without SEL WHITE's held) */
     uint32_t kdn, kup, bdn, lus = 0u;    /* (lus: KICK › MORE › LEVEL's MATCH ALL stopped by this pass, its kick + 1) */
+    uint32_t row, on;                    /* (the line on the screen, the button it is under) */
+    int sp;
     bkm_seq++;                           /* (9 Dec 2026: the keys' functions afresh this frame: bkf_mask) */
-    pb_note();                           /* (18 Dec 2026: the tab shown, its page's place) */
     if (ctl_on) {                        /* (0.9.79: CONTROLLER: the keys go to the VST) */
         ctl_input();
         return;
@@ -1548,19 +881,18 @@ static void input(void)
         } else
             btn |= 1u << B_SEL;
     }
-    {                                    /* (0.9.58, FLEXOR: REC as a black key: its bit among the keys, no REC press;
-                                          * 0.9.70, FLEXOR: when it has a function on BLACK, or a SEL function and SEL is
-                                          * held or locked as it goes down, or on ARP's BLACK tabs to pick it; else it
-                                          * records; decided as it goes down, kept until it is let go) */
+    {
+        /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
+         * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
         if (btn >> B_REC & 1u) {
             if (!rk_held) {
                 rk_held = 1u;
                 foot_off();              /* (a page's title or line: gone at any press, below, REC as a layer too) */
                 head_off();
-                rk_mod = (uint8_t)(rec_bk() && !sel_now);   /* (0.9.94: SEL locked, not held: REC still as
-                                          * SEL, so REC x2 there locks REC and frees SEL) */   /* (0.9.93: REC MODE BLACK KEYS, REC
-                                          * as SEL; SEL + REC as ever: the clear, an effect back to its start) */
+                rk_mod = (uint8_t)!sel_now;
+                help_was = ui.help;
+                ui.help = 0u;
                 if (rk_mod && rm_lock) {
                     rm_lock = 0u;
                     rm_free = 1u;        /* (that press frees it, no click) */
@@ -1568,6 +900,7 @@ static void input(void)
                 } else if (rk_mod) {
                     rm_free = rm_combo = 0u;
                     rm_t = now;
+                    rm_sel = ui.sel_lock;
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
                                           * a locked SEL, and is REC from there) */
                         ui.sel_lock = 0u;
@@ -1579,25 +912,40 @@ static void input(void)
                 rm_hold = rk_mod;
             }
             if (rk_mod)
-                btn &= ~(1u << B_REC);   /* (it records no more: REC alone nothing, FLEXOR) */
+                btn &= ~(1u << B_REC);
         } else {
-            if (rk_mod && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone, a click: two within 400 ms,
-                                          * locked) */
-                rm_clicks = (uint8_t)(now - rm_click_t < 400u && rm_clicks ? rm_clicks + 1u : 1u);
+            if (rk_mod && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone: a click) */
+                rm_clicks = (uint8_t)(now - rm_click_t < 400u && rm_clicks ? 2u : 1u);
                 rm_click_t = now;
-                if (rm_clicks >= 2u) {
+                if (rm_clicks == 2u) {   /* (the second: the layer, locked, and the record as it was before the first) */
                     rm_clicks = 0u;
                     rm_lock = 1u;
                     ui.sel_lock = 0u;    /* (0.9.94: SEL freed, one locked at a time) */
+                    if (ui.rec != rm_was)
+                        rec_toggle();
+                    rec_step = rm_step;
                     app_say("REC", "LOCKED: PRESS TO FREE");
+                } else {
+                    rm_was = ui.rec;
+                    rm_step = rec_step;
+                    rm_card = 0u;
+                    if (rm_sel)          /* (SEL was locked: a clear wants it under a finger; nothing recorded either) */
+                        app_say("REC", HD_SEL);
+                    else if (ui.rec || (LAY_REC_TAP && pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ))
+                        rec_toggle();
+                    else
+                        rm_card = 1u;    /* (its card, once no second press can come) */
                 }
             }
             rk_held = rk_mod = rm_hold = 0u;
         }
-        if (!rec_bk())
-            rm_lock = 0u;
-        else if (sel_now && !ui.sel_raw && (rm_lock || rm_hold)) {   /* (0.9.94, FLEXOR: SEL pressed frees REC,
-                                          * locked or held: SEL from there; REC still held does nothing, no click) */
+        if (rm_clicks && now - rm_click_t >= 400u) {
+            rm_clicks = 0u;
+            if (rm_card)
+                ui.help = help_was == 2u ? 0u : 2u;
+        }
+        if (sel_now && !ui.sel_raw && (rm_lock || rm_hold)) {   /* (0.9.94, FLEXOR: SEL pressed frees REC, locked or held: SEL
+                                          * from there; REC still held does nothing, no click) */
             rm_lock = rm_hold = 0u;
             rm_free = 1u;
             app_say("REC", "FREE");
@@ -1687,7 +1035,7 @@ static void input(void)
         for (k = 0; k < NE; k++)
             if (plat_enc(k))
                 ui.touched = 1u;
-        ui.home_hold = ui.fx_hold = ui.tap_pend = ui.env_hold = ui.lfo_hold = 0u;
+        ui.home_hold = ui.tap_pend = ui.lfo_hold = 0u;
         ui.keys = keys;
         ui.btn = btn;
         return;
@@ -1702,6 +1050,7 @@ static void input(void)
         return;
     }
     raw = keys;
+    sp = slices_page();
     for (i = 0; i < 16u; i++)            /* (0.9.56, FLEXOR: SEL + a white key: the key as without SEL, and SEL let go
                                           * after it no click, no card; SEL WHITE's shortcuts gone in 0.9.71, FLEXOR) */
         if (kdn & 1u << WK[i] && btn & 1u << B_SEL && !drum_hear_key(i))
@@ -1802,15 +1151,6 @@ static void input(void)
         }
         if (ui.page == PG_SEQ && !SEQ_BRK && LB_SEQ_KEYS && ui.seqv != SV_STEP && ui.seqv != SV_SCENE) {   /* the SEQ page: a break step to edit, or a drum lane's steps (LOAF
                                           * BREAKER, 0.234: on its BREAK entry, the slices) */
-            if (btn & 1u << B_SEQ) {     /* LOAF BREAKER: SEQ held + white key 1..4: the bar shown copied there */
-                if (kdn >> WK[i] & 1u) {
-                    if (i < 4u)
-                        seq_copy_bar(i);
-                    seq_wait = 0u;       /* (no next lane at SEQ's release, no CLEAR armed) */
-                    clr_arm = 0u;
-                }
-                continue;
-            }
             if (ui.rec && sl_notes(ui.seq_lane) && playing_now()) {   /* LOAF BREAKER: REC, playing, a drum lane:
                                           * any white key plays its drum and writes it at the nearest 16th */
                 if (kdn >> WK[i] & 1u)
@@ -2329,406 +1669,181 @@ static void input(void)
     if (bdn & 1u << B_PLAY) {
         brk_status_t st;
         brk_status(&st);
-        if (btn & 1u << B_HOME) {        /* HOME + PLAY: back to bar 1 */
+        if (btn & 1u << B_HOME) {        /* HOME held + PLAY: from bar 1 */
             transport(st.playing, 1);
             app_say("RESET", "");
-            ui.home_combo = 1u;          /* (not HOME's next part) */
-            ui.cdj_skip = 1u;            /* (nor its other page) */
-        } else if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && ui.tpage == 0u && btn & 1u << B_SEL) {
-            track_from_here();           /* LOAF BREAKER: TRACKS, SEL + PLAY: PLAY starts the track there */
-            ui.tap_combo = 1u;           /* (no SEL click) */
-        } else if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && ui.tpage <= 1u && !(st.playing && ui.trk_on))
-            track_play(ui.tpage == 1u);  /* LOAF BREAKER: ENV's TRACKS or PLAY: the track from its first item (PLAY:
-                                          * then HOME; TRACKS: it stays) */
-        else
+            ui.home_combo = 1u;          /* (HOME's release no page) */
+        } else
             transport(!st.playing, 0);
         muted = 0u;
     }
-    if (bdn & 1u << B_HOME)
-        ui.home_t = now;                 /* (LOAF BREAKER: held 0.35 s on PERFORM / GENERATOR: the CDJ view) */
+    /* THE BUTTONS (SPEC 1.1). A page's button shows its line where it was left; again, the next tab: each as it goes down, but HOME and
+     * LFO, which wait for their release where the hand may be holding them for something else. SEL with one: its second function */
     if (btn & 1u << B_SEL)               /* (SEL + REC, ARP, FX, HOME: a door's cleared, copied, on or off, its other view) */
-        bdn &= ~pg_sel(bdn, sel_now);
-    if (bdn & 1u << B_HOME) {       /* HOME: PERFORM; again (let go alone), its next tab (18 Dec 2026: HOME twice,
-                                          * the other page, gone with it: GENERATOR .. BRK SEQ SEQ's second page) */
-        if (home_here()) {   /* (TEST: HOME is PERFORM and GENERATOR; SETTINGS 0.9.2-0.9.55,
-                                          * SYSTEM's since; SPLIT, EXPERT, 0.9.71) */
+        bdn &= ~pg_sel(bdn, (int)sel_now);
+    row = pg_row();
+    on = row < ROWS ? ROW[row].btn : NB;
+    if (bdn & 1u << B_HOME) {            /* HOME: PERFORM; on PERFORM, KICKS, and back. SEL + HOME: the page's other view */
+        if (on != B_HOME) {
+            home_in = now;
+            pg_go(pg_there(R_PF) ? R_PF : R_KK, PG_LEFT);
+        } else if (btn & 1u << B_SEL && row <= R_PL && row != R_ST && !pg_on()) {   /* (PERFORM, KICKS, BRK SEQ of before) */
+            if (row == R_PL) {
+                kkv_put(!pl_v16(), kkv_view());
+                app_say("BRK SEQ VIEW", pl_v16() ? "16 STEPS" : "32 STEPS");
+            } else if (row == R_KK) {
+                kkv_put(pl_v16(), (kkv_view() + 1u) % KKV_N);
+                app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
+            } else {
+                ui.blocks ^= 1u;
+                set.bkeys.bk[BK_VIEW] = ui.blocks;
+                app_say("PERFORM VIEW", ui.blocks ? "SLICES" : "WAVEFORM");
+            }
+            set_dirty = 1u;
+            ui.panel_drawn = 0u;
+            ui.redraw |= RG_FOOT | RG_BLOCKS;
+        } else {
             ui.home_hold = 1u;
             ui.home_combo = 0u;
-        } else {
-            ui.cdj_skip = 0u;            /* (from another page: PERFORM; held on, the second page) */
-            home_in = now;
-            ui.page = PG_HOME;
-            ui.hkick = 0u;
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-            page_say();
         }
     }
     if (ui.home_hold && !(btn & 1u << B_HOME)) {
         ui.home_hold = 0u;
-        if (!ui.home_combo && home_here()) {   /* (the next tab, home_next: PERFORM, GENERATOR, SPLIT (EXPERT), BRK
-                                          * SEQ, CHAOS, CHAOS+, SHRED, round; the TUTORIAL the first three; EXPERT on
-                                          * the FM-1 the page's own, pb_turn) */
-            if (!LB_HANDS)
-                pb_turn(1);              /* (fewer: a page button again: the next tab, HOME as every other) */
-            else if (btn & 1u << B_SEL) {   /* (hands: SEL + HOME, the page's other view) */
-                ui.tap_combo = 1u;       /* (no SEL click) */
-                if (ui.page == PG_CHAOS && ui.chpg == 3u) {
-                    kkv_put(!pl_v16(), kkv_view());
-                    app_say("BRK SEQ VIEW", pl_v16() ? "16 STEPS" : "32 STEPS");
-                } else if (ui.page == PG_HOME && ui.hkick) {
-                    kkv_put(pl_v16(), (kkv_view() + 1u) % KKV_N);
-                    app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
-                } else if (ui.page == PG_HOME) {
-                    ui.blocks ^= 1u;
-                    set.bkeys.bk[BK_VIEW] = ui.blocks;
-                    app_say("PERFORM VIEW", ui.blocks ? "SLICES" : "WAVEFORM");
-                }
-                set_dirty = 1u;
-            } else if (now - home_in >= 300u || ui.page != PG_HOME || ui.hkick) {   /* (hands: HOME alone, PERFORM; on
-                                          * PERFORM the KICKS, but not as part of the press that came here) */
-                ui.hkick = ui.page == PG_HOME && !ui.hkick;
-                ui.page = PG_HOME;
-                page_say();
-            }
-            ui.panel_drawn = 0u;
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
+        if (!ui.home_combo && now - home_in >= 300u) {   /* (two presses in a hurry: one) */
+            home_in = now;
+            pg_go((pg_row() == R_PF && pg_there(R_KK)) || !pg_there(R_PF) ? R_KK : R_PF, PG_LEFT);
         }
     }
-    if (bdn & 1u << B_GLO && rst_confirm())
-        ;
-    else if (bdn & 1u << B_GLO && ui.page == PG_HSET && ui.hdisp)
-        global_part(GLO_ORD[0]);         /* (HOME's DISPLAY: GLO, SYSTEM as from any page) */                                /* (LOAF BREAKER, 0.239: RESET's five clicks done: GLO resets) */
-    else if (bdn & 1u << B_GLO && ((ui.page == PG_GLOBAL && ui.gpage != GP_FILL) ||
-                                   ui.page == PG_HSET)) {
-        if (home_paged())
-            pb_flip();                   /* (18 Dec 2026: SYSTEM's other page) */
+    if (bdn & 1u << B_GLO && !rst_confirm()) {   /* (LOAF BREAKER, 0.239: RESET's five clicks done: GLO resets) */
+        if (on == B_GLO)
+            pg_tab(1);
         else
-            home_back();                 /* (LOAF BREAKER, 0.9.2, FLEXOR: SYSTEM, GLO again: HOME; SELECT its parts) */
+            pg_go(R_SY, PG_LEFT);
     }
-    else if (bdn & 1u << B_GLO)          /* GLOBAL: MIDI clock and Bluetooth; again, the pitch; again, BT audio */
-        global_part(glo_next(1));        /* (LOAF BREAKER: SYSTEM's parts: MIDI, SETUP, EFFECTS, FX SET, RESET) */
-    if (bdn & 1u << B_EDIT) {            /* LOAF BREAKER: EDIT: SOUNDS, the KICK menu; again, its next section (SOUND
-                                          * ...). SEL + EDIT: the next source: KICK, DRUMS, BREAK (0.201; the MELODY
-                                          * out in 0.209) */
-        int kickp = ui.page == PG_KICK || KEQ_PG || IS_KFX();
-        if (btn & 1u << B_SEL) {         /* (LOAF BREAKER BREAK v2: the drums and the BREAK round, kick_open the SNARE) */
-            if (kickp && LB_CUT_DRUMS)     /* (the CUSTOM: KICK, BREAK) */
-                { ui.einst = 0u; kick_open(); }
-            else if (kickp) {
-                ui.einst = DR_SNARE;
-                edit_open();
-            } else if (IS_PERC && LB_NOBRK) {   /* (LOAF KICKER: KICK, DRUMS round, no break) */
-                ui.einst = 0u;
-                kick_open();
-            } else if (IS_PERC)
-                { ui.einst = 0u; kick_open(); }
-            else {
-                ui.einst = (uint8_t)(ui.einst >= DR_SNARE && ui.einst < NDRUMS ? ui.einst : DR_SNARE);
-                edit_open();
-            }
-        } else if (kickp || IS_PERC) {
-            ui.edit_hold = 1u;           /* (at its release: the next section, the next drum; held: the other view) */
-            ui.edit_t = now;
-        } else if (ui.page == PG_SEQ && ui.seq_lane >= SL_KICK && sl_drum(ui.seq_lane)) {
-            ui.einst = (uint8_t)sl_drum(ui.seq_lane);   /* (from SEQ, the drum of the lane shown) */
-            edit_open();
-        } else {
-            ui.einst = 0u;
-            kick_open();
-        }
-        ui.redraw |= RG_FOOT | RG_BLOCKS | RG_WAVE;
+    if (bdn & 1u << B_EDIT) {            /* EDIT: the KICK, where it was left; again, the drums, then the BREAK, round. From a drum's row on
+                                          * SEQ, that drum. SEL + EDIT: the BREAK at once; again, back where it was */
+        static uint8_t ed_r, ed_p;       /* (where SEL + EDIT came from: its line + 1, its part) */
+        uint32_t g = row < ROWS ? ROW[row].grp : 0u, r = R_BP, p = PG_LEFT, k;
+        if (btn & 1u << B_SEL && row == R_BP) {
+            r = ed_r ? ed_r - 1u : pg_left(B_EDIT, 0u);
+            p = ed_r ? ed_p : PG_LEFT;
+            ed_r = 0u;
+        } else if (btn & 1u << B_SEL) {
+            ed_r = (uint8_t)(row < ROWS ? row + 1u : 0u);
+            ed_p = (uint8_t)pg_part();
+        } else if (on == B_EDIT) {
+            ed_r = 0u;
+            for (k = 0; k < 3u; k++)
+                if (pg_there(r = pg_left(B_EDIT, g = (g + 1u) % 3u)))
+                    break;
+        } else
+            r = row == R_SQ && ui.seq_lane >= SL_KICK && sl_drum(ui.seq_lane) && pg_there(R_SN) ? R_SN + sl_drum(ui.seq_lane) - 1u
+                                                                                                : pg_left(B_EDIT, 0u);
+        pg_go(r, p);
     }
-    if (ui.edit_hold && btn & 1u << B_EDIT && now - ui.edit_t >= 450u && ui.edit_hold == 1u) {   /* LOAF BREAKER: EDIT
-                                          * held on the KICK menu: the view as it was (the drums' shapes), or back */
-        ui.edit_hold = 2u;
-        if (((ui.page == PG_KICK && !KCLS_R) || (IS_PERC && PBIG_R)) && KVIEW_R == 0u) {   /* (LOAF
-                                          * BREAKER: the views in turn, the KICK's and the drums' together (0.231,
-                                          * FLEXOR): RGB (REKORDBOX's or SERATO's colours: GLO EFFECTS K3), WAVE,
-                                          * CLASSIC) */
-            ui.kview = 1u;
-            kv_sig = 0u;
-            pw_sig = 1u;
-        } else {
-            ui.kclassic ^= 1u;           /* (LOAF BREAKER: on the drums' pages too: one view for them all) */
-            if (IS_PERC)
-                ui.kclassic = PBIG_R;
-            ui.pbig = 1u;
-            if (!KCLS_R) {
-                ui.kview = 0u;
-                kv_sig = 0u;
-                pw_sig = 1u;
-            }
-        }
-        app_say(IS_PERC ? PERC_VOICE_NAME[ui.pvoice % PERC_VOICES] : "KICK",
-                KCLS_R ? "CLASSIC VIEW" : KVIEW_R ? "WAVE VIEW" :
-                ws_style() == WS_SERATO ? "RGB VIEW (SERATO)" : ws_style() == WS_3BAND ? "RGB VIEW (3 BAND)" :
-                ws_style() == WS_BLUE ? "RGB VIEW (BLUE)" : "RGB VIEW (RGB)");
-        ui.redraw |= RG_BLOCKS | RG_WAVE | RG_FOOT;
-        if (!KCLS_R)
-            lcd_fill(0, 44, 240, 44, C_BLACK);
-    }
-    if (ui.edit_hold && !(btn & 1u << B_EDIT)) {
-        if (ui.edit_hold == 1u && !NOVICE && ui.einst >= DR_CLAP && IS_PERC)
-            kick_open();                 /* (LOAF BREAKER, 0.266, FLEXOR: EXPERT, EDIT goes round the sounds, KICK SNARE
-                                          * HAT CLAP; SELECT the KICK's sections. After the CLAP, the KICK) */
-        else if (!LB_CUT_DRUMS && ui.edit_hold == 1u && (IS_PERC || !NOVICE)) {   /* (a drum: the next one; EXPERT's
-                                          * KICK: the SNARE; BEGINNER, SNARE HAT CLAP round, FLEXOR 0.227) */
-            ui.einst = (uint8_t)(NOT_PERC ? DR_SNARE : ui.einst >= DR_CLAP ? DR_SNARE : ui.einst + 1u);
-            edit_open();
-        } else if (ui.edit_hold == 1u)
-            kick_sect_next();            /* (BEGINNER's KICK: KICK, SHAPE, MIX) */
-        ui.edit_hold = 0u;
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
-    }
-    if (bdn & 1u << B_LFO)               /* LOAF BREAKER: LFO acts as it comes up, unless K1-K4 turned meanwhile (LFO +
-                                          * K1-K4: the four levels, on any page) */
-    {
+    if (bdn & 1u << B_LFO) {             /* LFO: LEVELS .. MASTER, where they were left; again, as it comes up, the next tab, unless K1-K4
+                                          * turned meanwhile (LFO held + K1-K4: the four levels, on any page: enc_one) */
         ui.lfo_hold = 1u;
-        if (ui.page != PG_MIX && !(btn & 1u << B_SEL)) {
+        if (on != B_LFO) {
             ui.lfo_hold = 2u;
-            ui.mpage = 0u;
-            ui.page = PG_MIX;
-            ui.redraw |= RG_FOOT | RG_BLOCKS | RG_WAVE;
-            page_say();
+            pg_button(B_LFO);
         }
     }
-    if (ui.lfo_hold && !(btn & 1u << B_LFO)) {   /* LFO: the MIXER (the break, the kick, FX main, FX overlay); again,
-                                          * groove */
-        if (ui.lfo_hold == 1u && ui.page == PG_MIX && home_paged())
-            pb_flip();                   /* (18 Dec 2026: MIX's other page) */
-        else if (ui.lfo_hold == 1u && ui.page == PG_MIX)
-            home_back();                 /* (0.9.2, FLEXOR: MIX, LFO again: HOME; SELECT its tabs) */
-        else if (ui.lfo_hold == 1u) {
-            ui.mpage = 0u;               /* (LEVELS, SENDS, MASTER, DYNAMICS; BEGINNER LEVELS and SENDS alone) */
-            ui.page = PG_MIX;
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-            page_say();
-        }
+    if (ui.lfo_hold && !(btn & 1u << B_LFO)) {
+        if (ui.lfo_hold == 1u)
+            pg_tab(1);
         ui.lfo_hold = 0u;
     }
-    if (bdn & 1u << B_ENV && btn & 1u << B_SEL) {   /* LOAF BREAKER: SEL + ENV: the drop (its build from the next
-                                          * bar; was SEL x3); the page stays */
-        build_click();
-        ui.tap_combo = 1u;               /* (no SEL click) */
-    } else if (bdn & 1u << B_ENV) {      /* LOAF BREAKER: ENV: TRACKS; again, PLAY, DROP (TAP TEMPO gone). On TRACKS:
-                                          * at its release; held 0.45 s, a gap after the item edited */
-        if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && ui.tpage == 0u) {
-            ui.env_hold = 1u;
-            ui.env_t = now;
-        } else if (ui.page == PG_TRACK && home_paged())
-            pb_flip();                   /* (18 Dec 2026: SONG's other page) */
-        else if (ui.page == PG_TRACK)
-            home_back();                 /* (0.9.2, FLEXOR: SONG, ENV again: HOME; SELECT its tabs) */
-        else if (home_paged()) {
-            slices_let_go(keys);
-            pb_open(PB_ENV, 0u);         /* (18 Dec 2026: the first page, DROP BUILD BUILD BRK DROP BANK, on its tab of
-                                          * before) */
-        } else {
-            slices_let_go(keys);
-            track_open();
-        }
-    }
-    if (ui.env_hold == 1u && btn & 1u << B_ENV && now - ui.env_t >= 450u) {
-        ui.env_hold = 2u;
-        track_gap();
-    }
-    if (ui.env_hold && !(btn & 1u << B_ENV)) {
-        if (ui.env_hold == 1u && home_paged())
-            pb_flip();                   /* (18 Dec 2026: TRACKS, ENV again: SONG's first page) */
-        else if (ui.env_hold == 1u)
-            home_back();                 /* (0.9.2: TRACKS, ENV again (not held for a gap): HOME) */
-        ui.env_hold = 0u;
-    }
-    if (clr_arm && (now - clr_t >= 3000u || bdn & ~(1u << B_SEQ) || kdn)) {   /* LOAF BREAKER: not confirmed */
-        clr_arm = 0u;
-        app_say("CLEAR", "CANCELLED");
-    }
-    if (bdn & 1u << B_SEQ && clr_arm) {  /* LOAF BREAKER: SEQ again: the clear confirmed (SEL + SAVE takes it back) */
-        clr_arm = 0u;
-        seq_clear(0);
-    } else if (bdn & 1u << B_SEQ && btn & 1u << B_SEL) {   /* LOAF BREAKER: SEL + SEQ: copy the pattern; on another:
-                                          * paste (29 Nov 2026, FLEXOR: "il faut que SEL soit appuyé et non pas latché
-                                          * ... ça évitera les fausses copies": SEL held, not locked) */
-        if (sel_now)
-            pat_copy_paste();
+    if (bdn & 1u << B_ENV) {
+        if (btn & 1u << B_SEL)           /* LOAF BREAKER: SEL + ENV: a build, then the drop; the page stays */
+            build_click();
         else
-            app_say("COPY", "HOLD SEL");
+            pg_button(B_ENV);
     }
-    else if (bdn & 1u << B_SEQ) {        /* SEQ: the pattern's steps and lanes; again, the next lane (LOAF BREAKER:
-                                          * at its release; held 0.7 s, anywhere: the whole pattern cleared) */
-        uint32_t on = pb_dom() == PB_SEQ;   /* (SEQ or GROOVE: its other page at its release, EXPERT; else HOME) */
-        seq_t = now;
-        seq_wait = (uint8_t)(on ? 3u : 1u);
-        if (!on && home_paged()) {
-            slices_let_go(keys);
-            ui.seq_lane = SL_FIRST;
-            ui.seq_brk = 0u;
-            pb_open(PB_SEQ, 0u);         /* (the first page, on its tab of before) */
-        } else if (!on) {
-            slices_let_go(keys);
-            ui.seq_lane = SL_FIRST;       /* LOAF BREAKER: back on SEQ from another page, always K1 */
-            ui.seq_brk = 0u;
-            ui.page = PG_SEQ;
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-            page_say();
+    if (bdn & 1u << B_SEQ) {
+        if (btn & 1u << B_SEL && sel_now)
+            pat_copy_paste();            /* LOAF BREAKER: SEL + SEQ: copy the pattern; on another: paste (29 Nov 2026, FLEXOR: "il faut que
+                                          * SEL soit appuyé et non pas latché ... ça évitera les fausses copies") */
+        else if (btn & 1u << B_SEL)
+            app_say("COPY", HD_SEL);
+        else {
+            if (on != B_SEQ) {           /* (from another page, always on the first row) */
+                ui.seq_lane = SL_FIRST;
+                ui.seq_brk = 0u;
+            }
+            pg_button(B_SEQ);
         }
     }
-    if (seq_wait) {
-        if (!(btn & 1u << B_SEQ)) {      /* let go: on SEQ already, HOME (0.9.2, FLEXOR: SELECT the lanes) */
-            if (seq_wait & 2u && home_paged())
-                pb_flip();               /* (18 Dec 2026: SEQ's page 2, KICK KEYS) */
-            else if (seq_wait & 2u)
-                home_back();
-            seq_wait = 0u;
-        } else if (now - seq_t >= 700u) {   /* held: the pattern playing, all of it, once SEQ is pressed again */
-            char t[12] = "CLEAR P";
-            seq_wait = 0u;
-            clr_arm = 1u;
-            clr_t = now;
-            int_text((int32_t)pat_cur() + 1, t + 7);
-            text_cat(t, "?");
-            app_say(t, "SEQ AGAIN");
-        }
-    }
-    if (bdn & 1u << B_REC && btn & 1u << B_SEQ && ui.page == PG_SEQ) {   /* LOAF BREAKER: SEQ held + REC: every drum
-                                          * lane cleared, the break kept */
-        seq_clear_drums();
-        seq_wait = 0u;
-        clr_arm = 0u;
-    } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && !sel_now &&
-               (ui.page == PG_FX || (ui.page == PG_KICK && KPQ(KP_FX)) || ui.page == PG_SEQ))
-        app_say("REC", "HOLD SEL");      /* (29 Nov 2026, FLEXOR: SEL + REC's resets and clear with SEL held only, never
-                                          * SEL locked: nothing then, not even REC) */
-    else if (bdn & 1u << B_REC && btn & 1u << B_SEL && ui.page == PG_FX)
-        fx_reset();                      /* LOAF BREAKER: SEL + REC on FX: the slot's effect reset (again: undone; was
-                                          * SEL x2) */
-    else if (bdn & 1u << B_REC && btn & 1u << B_SEL && ui.page == PG_KICK && KPQ(KP_FX))
-        kfx_reset();                     /* (EDIT KICK's FX: the layer's effect) */
-    else if (bdn & 1u << B_REC && btn & 1u << B_SEL) {   /* SEL + REC: on SEQ the lane shown cleared; elsewhere
-                                          * nothing (0.9.94, FLEXOR: "sur le séquenceur, pas sur le reste": it wiped the
-                                          * pattern from any page) */
-        if (ui.page == PG_SEQ)
+    if (bdn & 1u << B_REC && !pg_on()) { /* (REC here only under SEL: the clear) SEL + REC on the pages of before: a slot's effect as it came
+                                          * (again: back), the lane shown; elsewhere nothing (0.9.94, FLEXOR: "sur le séquenceur, pas sur le
+                                          * reste") */
+        if (row >= R_FX && row < R_SP)
+            fx_reset();
+        else if (row == R_KFX)
+            kfx_reset();
+        else if (row == R_SQ)
             seq_clear(1);
-    } else if (bdn & 1u << B_REC) {      /* REC: record the keys and MIDI notes into the pattern while playing */
-        rec_t = now;                     /* (LOAF BREAKER: on SEQ, at its release: held, it clears the break) */
-        rec_wait = ui.page == PG_SEQ;
-        if (!rec_wait)
-            rec_toggle();
     }
-    if (rec_wait) {                      /* LOAF BREAKER: REC on SEQ: let go, REC on or off; held, the break's steps
-                                          * cleared (both halves; SEL + SAVE takes it back) */
-        if (!(btn & 1u << B_REC)) {
-            rec_wait = 0u;
-            rec_toggle();
-        } else if (now - rec_t >= 700u) {
-            rec_wait = 0u;
-            seq_clear(2);
+    if (bdn & 1u << B_ARP) {
+        if (!(btn & 1u << B_SEL))
+            pg_button(B_ARP);
+        else if (!pg_on() && sel_own(0u)) {   /* SEL + ARP: what the page shows copied; on another one, pasted. SEL under a finger, never
+                                          * locked (29 Nov 2026, FLEXOR) */
+            if (!sel_now)
+                app_say("COPY", HD_SEL);
+            else if (IS_PERC)
+                perc_clip();
+            else if (ui.page == PG_TRACK)
+                drop_clip();
+            else if (ui.page == PG_SEQ)
+                kk_clip();
+            else
+                kick_clip();
         }
     }
-    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
-        (ui.page == PG_TRACK && ui.tpage == 2u) || IS_PERC || (ui.page == PG_SEQ && ui.seqv == SV_KK)))
-        app_say("COPY", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: the copies with SEL held only, never SEL locked) */
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && (ui.page == PG_KICK || KEQ_PG || IS_KFX()))
-        kick_clip();                     /* (LOAF BREAKER, 0.9.26, FLEXOR: in the KICK LAB, SEL + ARP copies the kick, on
-                                          * another kick pastes it) */
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && ui.page == PG_TRACK && ui.tpage == 2u)
-        drop_clip();                     /* (0.9.58: DROPS: copy the drop selected, then pick another: paste) */
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && IS_PERC)
-        perc_clip();
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && ui.page == PG_SEQ && ui.seqv == SV_KK)
-        kk_clip();                       /* (18 Dec 2026: KICK KEYS, a bank copied, then on another pasted) */                     /* (the drums: the drum's sound, onto another memory of it) */
-    else if (bdn & 1u << B_ARP && btn & 1u << B_SEL) {
-        if (!MS_NOGRV) global_part(GP_FILL);
-    } else if (bdn & 1u << B_ARP) {      /* ARP: the OVERLAY page (LOAF BREAKER, 0.244, FLEXOR: back, FILL gone); on it
-                                          * again, EXPERT: its next tab (ARP EFFECTS, BLACK KEYS, MORE) */
-        if (ui.page == PG_OVL && home_paged())
-            pb_flip();                   /* (18 Dec 2026: ARP's other page) */
-        else if (ui.page == PG_OVL)
-            home_back();                 /* (0.9.2, FLEXOR: OVERLAY, ARP again: HOME; SELECT its tabs) */
-        else {
-            slices_let_go(keys);
-            ui.opage = 0u;
-            ui.page = PG_OVL;
-            ui.redraw |= RG_HEAD;
+    if (bdn & 1u << B_FX) {
+        if (ui.pad_focus == BKF_ARP) {   /* LOAF BREAKER: FX with the ARP key held: its knobs, MAIN <-> MORE */
+            ui.pad_more ^= 1u;
+            app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+        } else if (sel_now && on == B_FX && row != R_SP) {   /* SEL + FX: this effect off or on */
+            brk_fxslot_t *sl = fx_sl(fx_foc());
+            if (sl->type == FXT_EMPTY)
+                app_say("EMPTY", "PRESETS");
+            else {
+                sl->on ^= 1u;
+                app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
+                changed();
+            }
             ui.redraw |= RG_FOOT | RG_BLOCKS;
-            page_say();
-        }
-    }
-    if (bdn & 1u << B_FX && ui.pad_focus == BKF_ARP) {   /* LOAF BREAKER: FX with the ARP key held: its knobs, MAIN
-                                          * <-> MORE */
-        ui.pad_more ^= 1u;
-        app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
-        ui.redraw |= RG_BLOCKS;
-        foot_dirty = 1u;
-    } else if (bdn & 1u << B_FX && key_tuned() >= 0 && !NOVICE) {   /* FX with a key held: its knobs, loop <->
-                                          * slice effect (LOAF BREAKER: EXPERT's) */
-        if (!(MFX_NOSLX & 1) && !MFX_NOSLXUI)
-            ui.key_layer_ ^= 1u;
-        ui.key_turned = 1u;
-        app_say("KEY", KEYL ? "SLICE FX" : "LOOP");
-        foot_dirty = 1u;
-    } else if (bdn & 1u << B_FX && btn & 1u << B_SEL && ui.page == PG_FX) {   /* SEL + FX: the slot bypassed */
-        brk_fxslot_t *sl = fx_sl(fx_foc());
-        if (sl->type == FXT_EMPTY)
-            app_say("EMPTY", "PRESETS");
-        else {
-            sl->on ^= 1u;
-            app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
+        } else if (sel_now) {            /* off its page: the whole chain silent, again, back (fx_mute, never the fader: AUTO SAVE would keep it
+                                          * at 0). SEL locked: a layer to play with one hand never mutes the set, FX opens its page */
+            fx_mute ^= 1u;
+            app_say("EFFECTS", fx_mute ? FX_MUTED : "BACK");
             changed();
-        }
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
-    } else if (bdn & 1u << B_FX) {       /* FX: the chain's page; again (let go alone): the slot's next part (LOAF BREAKER:
-                                          * both at its release; held 0.7 s, the MIXER's FX fader 0 % or 100 %) */
-        ui.fx_hold = 1u;
-        ui.fx_turned = 0u;
-        ui.fx_open = (uint8_t)(ui.page != PG_FX);   /* (KICK FX too: FX again, its next part) */
-        fxl_t = now;
-    }
-    if (ui.fx_hold && !ui.fx_turned && btn & 1u << B_FX && now - fxl_t >= 700u) {   /* LOAF BREAKER: FX held: the
-                                          * effects' fader all off, or all on */
-        set.fx.wet = set.fx.wet > 0.001f ? 0.0f : 1.0f;
-        changed();
-        app_say("FX FADER", set.fx.wet > 0.0f ? "100%" : "0%");
-        ui.fx_turned = 1u;               /* (no slot, no page at its release) */
-        ui.redraw |= RG_BLOCKS | RG_FOOT | RG_HEAD;
-    }
-    if (ui.fx_hold && !(btn & 1u << B_FX)) {   /* FX let go: alone, the page or the slot's next part; with ALGORITHM turned, a
-                                          * move */
-        ui.fx_hold = 0u;
-        if (!ui.fx_turned) {
-            if (ui.fx_open) {
-                kfx_open(0);
-                ui.page = PG_FX;
-                page_say();
-                ui.redraw |= RG_FOOT | RG_BLOCKS;
-            } else if (ui.page == PG_FX && IS_KFX())
-                fx_next_part();          /* (KICK FX: the slot's next part, round: MAIN, MORE, MOD) */
-            else if (ui.page == PG_FX)
-                home_back();             /* (0.9.2, FLEXOR: EFFECTS, FX again: HOME; SELECT and ALGORITHM move in it) */
-        }
+        } else
+            pg_button(B_FX);
     }
     if (bdn & 1u << B_SEL && key_tuned() >= 0) {   /* SEL while a key is held: its loop back to the defaults */
-        if (KEYL)
-            brk_slicefx_defaults(&set.slx[key_tuned()]);
-        else
-            brk_keyset_defaults(&set.keys[key_tuned()]);
+        brk_keyset_defaults(&set.keys[key_tuned()]);
         ui.key_turned = 1u;
         changed();
-        app_say(KEYL ? "SLICE FX" : "KEY", "RESET");
+        app_say("KEY", "RESET");
     } else if (bdn & 1u << B_SEL) {      /* a press, if it comes up alone (below) */
         ui.tap_pend = 1u;
         ui.tap_t = now;
         ui.tap_combo = (uint8_t)((btn & ~(1u << B_SEL)) != 0u);   /* (another button already held: a combination) */
+        help_was = ui.help;
+        ui.help = 0u;
     }
     if (ui.tap_pend && (btn & 1u << B_SEL) && (bdn & ~(1u << B_SEL)))
         ui.tap_combo = 1u;               /* another button with SEL held */
     if (ui.help && ((bdn & ~(1u << B_SEL)) || kdn))
-        ui.help = 0u;                    /* the card open: any other button or key closes it */
-    if (ui.tap_pend && !(btn & 1u << B_SEL)) {   /* SEL up alone: counted (LOAF BREAKER: three or more, nothing;
-                                          * the drop is SEL + ENV) */
+        ui.help = 0u;                    /* the card open: any other button or key closes it, and does what it does */
+    if (ui.tap_pend && !(btn & 1u << B_SEL)) {   /* SEL up alone: counted */
         ui.tap_pend = 0u;
         if (!ui.tap_combo) {
-            ui.sel_clicks = (uint8_t)(now - ui.sel_click_t < 400u && ui.sel_clicks < 9u ? ui.sel_clicks + 1u : 1u);
+            ui.sel_clicks = (uint8_t)(now - ui.sel_click_t < 400u && ui.sel_clicks ? 2u : 1u);
             ui.sel_click_t = now;
             if (ui.sel_clicks == 2u) {   /* LOAF BREAKER: SEL x2: locked down, lit, until pressed again */
                 ui.sel_clicks = 0u;
@@ -2739,30 +1854,24 @@ static void input(void)
         } else
             ui.sel_clicks = 0u;
     }
-    if (ui.sel_clicks && now - ui.sel_click_t >= 400u) {   /* one click alone: the combinations card, open or
-                                          * closed */
-        if (ui.sel_clicks == 1u) {
-            ui.help ^= 1u;
-            ui.help_t = now;
-            if (ui.help)
-                app_say("SEL", "COMBINATIONS");
-        }                                /* (LOAF BREAKER: two: SEL locked, above) */
+    if (ui.sel_clicks && now - ui.sel_click_t >= 400u) {   /* one click alone: its card, open or closed */
+        ui.help = help_was == 1u ? 0u : 1u;
         ui.sel_clicks = 0u;
     }
-    if (bdn & 1u << B_SAVE && btn & 1u << B_SEL && !sel_now)
-        app_say("SAVE", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: SEL + SAVE's undo with SEL held only; SEL locked, SAVE
-                                          * neither undoes nor saves: SEL to free it, then SAVE) */
-    else if (bdn & 1u << B_SAVE && btn & 1u << B_SEL)   /* SEL + SAVE: undo (again: redo) */
-        undo_swap();
-    else if (bdn & 1u << B_SAVE) {
-        int pre = kpre_store();          /* (LOAF BREAKER: on STYLE, PRESET n picked: the knobs into it first) */
-        int ok = store_all();
-        if (ok)
-            ab_take();                   /* (TOOLS' A/B: B is the kick as now saved) */
-        app_say(pre ? KPRE_NAME[kstyle_at - KSTYLES] : "SAVE", ok ? (pre ? "STORED, SAVED" : "DONE")
-                : wiped ? "OFF: MEMORY WIPED" : "FAILED");   /* (0.263: wiped, nothing saved until a restart) */
-        set_dirty = 0u;
-        ui.redraw |= RG_BLOCKS;
+    if (bdn & 1u << B_SAVE) {
+        if (btn & 1u << B_SEL && !sel_now)
+            app_say("UNDO", HD_SEL);     /* (29 Nov 2026, FLEXOR: SEL + SAVE's undo with SEL held only; SEL locked, SAVE neither undoes nor
+                                          * saves: SEL to free it, then SAVE) */
+        else if (btn & 1u << B_SEL)      /* SEL + SAVE: undo (again: redo) */
+            undo_swap();
+        else {
+            int ok = store_all();
+            if (ok)
+                ab_take();               /* (TOOLS' A/B: B is the kick as now saved) */
+            app_say("SAVE", ok ? "DONE" : wiped ? "OFF: MEMORY WIPED" : "FAILED");   /* (0.263: wiped, nothing saved until a restart) */
+            set_dirty = 0u;
+            ui.redraw |= RG_BLOCKS;
+        }
     }
     /* OCT- / OCT+: pitch in semitones, repeating faster while held; both: back to 0. LOAF BREAKER: REC stopped (step by
      * step), OCT+ a REST (the step kept, the next one), OCT- a step back */
@@ -2822,6 +1931,9 @@ static void input(void)
     if (lus && !(ui.page == PG_KICK && lu_page()))
         lu_stop_say(lus - 1u);           /* (MATCH ALL stopped by a press or a turn that left LEVEL: said last, over the
                                           * page's name, as when the page is left otherwise: lu_run) */
+    for (i = 0; sp && !slices_page() && i < 16u; i++)   /* (white keys held into a page where they play no slices: the engine's loops go) */
+        if (keys >> WK[i] & 1u)
+            brk_key((int)i, 0);
     ui.keys = raw;                       /* (0.9.50: as pressed: SEL WHITE's keys not pressed again next pass) */
     ui.btn = btn;
     apply_flush();                       /* (TEST: the pass's changes, applied once) */
@@ -2830,6 +1942,7 @@ static void input(void)
 /* (fewer, a prototype) PRESS TO GO, HOLD TO BORROW: a page button held while a knob is turned (not SELECT: the tabs) or a
  * key is played shows its page only for that: let go, the page of before is back as it was */
 #define BW_BTNS (!LB_BORROW ? 1u << B_LFO : 1u << B_HOME | 1u << B_SEQ | 1u << B_EDIT | 1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_ARP | 1u << B_GLO)
+static uint8_t bw_pgb[sizeof ui.pgb];    /* (.. and the tab each button was left on) */
 static pos_t bw_was;                     /* (the page of before; 1 + the button held; a knob or a key since: bw_b, bw_used) */
 static void bw_before(void)
 {
@@ -2841,6 +1954,7 @@ static void bw_before(void)
     bw_b++;
     bw_used = 0u;
     pos_get(&bw_was);
+    memcpy(bw_pgb, ui.pgb, sizeof bw_pgb);
 }
 static void bw_after(void)
 {
@@ -2855,8 +1969,9 @@ static void bw_after(void)
     moved = bw_used && memcmp(bw_was.b, ui.pos, POS_N);
     if (moved) {
         pos_put(&bw_was);
+        pg_seen();
+        memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
         ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
-        page_say();
     }
 }
 void app_input_only(void) { bw_before(); input(); bw_after(); }
@@ -2890,14 +2005,15 @@ static void leds(void)
         b |= 1u << B_SEL;
     if (st.playing && plat_ms() - ui.kick_t >= 70u)   /* (LOAF BREAKER TEST: PLAY blinks off on each kick) */
         b |= 1u << B_PLAY;
-    static const uint8_t PAGE_BTN[NPAGES] = {B_HOME, B_HOME, B_FX, B_GLO, B_EDIT, B_LFO, B_SEQ, B_EDIT, B_ENV, B_ARP,
-                                             B_EDIT, B_GLO, B_HOME, B_HOME};   /* (TEST: KICK EQ under EDIT; 0.9.56 SETTINGS under GLO) */
-    b |= 1u << (pg_on() ? ROW[pg_row()].btn : IS_KFX() ? B_EDIT : ui.page == PG_GLOBAL &&
-                ui.gpage == GP_FILL ? B_SEQ : ui.page == PG_HSET && ui.hdisp ? B_HOME : PAGE_BTN[ui.page]);   /* (LOAF BREAKER: SOUNDS' BREAK, PATTERN's GROOVE) */
-    if (rec_bk() ? (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold) != 0u   /* (0.9.93: REC as SEL: lit held, blinking
-                                          * locked) */
-        : ui.rec != 0u)
+    i = pg_row();
+    if (i < ROWS)
+        b |= 1u << ROW[i].btn;           /* (the page's button) */
+    if (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold || ui.rec)   /* (REC: lit while it records or is held, blinking while its layer is locked) */
         b |= 1u << B_REC;
+    if (fx_mute)                         /* (SEL + FX: the effects silent) */
+        b = (plat_ms() / 250u) & 1u ? b | 1u << B_FX : b & ~(1u << B_FX);
+    if (ui.help == 2u && LAY_REC_TAP)    /* (REC's card: TO RECORD: SEQ, THEN REC) */
+        b = (plat_ms() / 250u) & 1u ? b | 1u << B_SEQ : b & ~(1u << B_SEQ);
     if (set_dirty)
         b |= 1u << B_SAVE;
     uint32_t wk = 0u, bkm = 0u, mb = 0u, mk = 0u, sel = ui.sel_raw || ui.sel_lock, glow = led_cfg(0u);
@@ -2957,9 +2073,10 @@ static void leds(void)
     }
     if (step_entry())                    /* (SEQ's STEP, stopped: key 11 the REST, lit) */
         k |= 1u << BK[10];
-    if (sel) {                           /* (0.9.57: the buttons with a SEL combination, mid) */
-        mb |= 1u << B_EDIT | 1u << B_SEQ | 1u << B_ENV | 1u << B_ARP | 1u << B_REC | 1u << B_SAVE;
-    }
+    if (sel)                             /* (0.9.57: the buttons with a SEL combination, mid; those that copy, clear or take back while SEL is under
+                                          * a finger) */
+        mb |= 1u << B_EDIT | 1u << B_ENV | (!ui.sel_raw ? 0u : 1u << B_SEQ | 1u << B_FX | 1u << B_SAVE | (uint32_t)(sel_own(0u) != 0) << B_ARP |
+                                            (uint32_t)(sel_own(1u) != 0) << B_REC);
     if (st.playing && led_cfg(1u) != LP_OFF && build_p < 0.0f && !ui.drop_t) {   /* (0.9.57, FLEXOR: the PULSE, on the
                                           * tempo: the lights it takes raised, the lit ones staying lit) */
         static const uint8_t PER[LP_N] = {0u, 0u, 2u, 4u, 8u, 16u};   /* (its period in 16ths) */
@@ -3189,497 +2306,70 @@ static void cap_card(uint32_t i, const char *name, const char *v, float norm, in
     o[29] = (uint8_t)(bip != 0);
     o[30] = (uint8_t)ctx;
 }
-static int32_t tab_pad(int32_t x, const char *s, int on, int32_t pad, int32_t gap)
+static const char *dom_name(void)        /* (the button the page is under, as printed) */
 {
-    cap_tab(s, on);
-    int32_t w = text_w(&FONT_T, s) + 2 * pad;
-    cv_rect(x, 0, w, 13, on ? C_HI : C_BLOCK);
-    text_in(x, 0, w, 13, s, on ? C_BLACK : C_GRAY, 0, 0);   /* (15 Dec 2026: on its ink) */
-    return x + w + gap;
-}
-static int32_t tab(int32_t x, const char *s, int on) { return tab_pad(x, s, on, 4, 3); }
-/* (29 Nov 2026, FLEXOR: "ajuster les onglets en haut pour qu'ils prennent toute la place de gauche à droite de l'écran
- * (hors edit) et peut-être optimiser certains noms"): a row of n tabs from x to the screen's right edge, the room left
- * shared out as their padding (gap 2, or 1 when tight); the longer names `lng` when they fit with 2 px a side, else
- * `nm`; `on` the one lit (-1 none) */
-static int32_t tabs_r = 238;         /* (18 Dec 2026: 238 less the page's mark, 1/2) */
-#define TABS_R tabs_r
-static void tabs_row(int32_t x, const char *const *nm, const char *const *lng, uint32_t n, int32_t on)
-{
-    int32_t tw = 0, gap = 2, room, i, x0 = x;
-    const char *const *s = nm;
-    if (!n)
-        return;
-    if (lng) {
-        for (i = 0; i < (int32_t)n; i++)
-            tw += text_w(&FONT_T, lng[i]);
-        if (TABS_R - x - ((int32_t)n - 1) - tw >= 4 * (int32_t)n)
-            s = lng;
-    }
-    for (tw = 0, i = 0; i < (int32_t)n; i++)
-        tw += text_w(&FONT_T, s[i]);
-    room = TABS_R - x - gap * ((int32_t)n - 1) - tw;
-    if (room < 4 * (int32_t)n) {         /* (tight: the gaps a pixel) */
-        gap = 1;
-        room = TABS_R - x - ((int32_t)n - 1) - tw;
-    }
-    for (i = 0; i < (int32_t)n; i++) {   /* (15 Dec 2026: never past the screen; too many, each its share of the row and
-                                          * its letters tightened, text_in) */
-        int32_t t = text_w(&FONT_T, s[i]), w;
-        if (room >= 0)
-            w = t + room * (i + 1) / (int32_t)n - room * i / (int32_t)n;
-        else {
-            int32_t av = TABS_R - x0 - gap * ((int32_t)n - 1), a0 = 0, a1 = 0, k;
-            for (k = 0; k < i; k++)
-                a0 += text_w(&FONT_T, s[k]);
-            a1 = a0 + t;
-            w = av * a1 / tw - av * a0 / tw;   /* (32 bits: no 64-bit division on the FM-1) */
-        }
-        cap_tab(s[i], i == on);
-        cv_rect(x, 0, w, 13, i == on ? C_HI : C_BLOCK);
-        text_in(x, 0, w, 13, s[i], i == on ? C_BLACK : C_GRAY, 0, 0);
-        x += w + gap;
-    }
-}
-#define PB_MX 216                        /* (the mark's box, to the screen's right) */
-static void pb_mark(uint32_t s)          /* (18 Dec 2026: the page shown, 1/2 or 2/2, at the tabs' right) */
-{
-    cv_rect(PB_MX - 2, 0, 240 - PB_MX + 2, 13, C_BLACK);   /* (18 Dec 2026, FLEXOR: "on ne voit pas bien le 1/2 ou
-                                          * 2/2": a white box, black letters, wider) */
-    cv_rect(PB_MX, 0, 240 - PB_MX, 13, C_WHITE);
-    text_in(PB_MX, 0, 240 - PB_MX, 13, s ? "2/2" : "1/2", C_BLACK, 0, 0);
-}
-static void pb_tabs(int32_t x, uint32_t dm, const uint8_t *code, const char *const *nm, const char *const *lg,
-                    uint32_t n, int32_t on)   /* (a domain's tabs: those of the page shown, its mark) */
-{
-    const char *a[16], *b[16];
-    uint32_t i, m = 0u, s;
-    int32_t o = -1;
-    if (!pb_split() || on < 0 || n > 16u) {
-        tabs_row(x, nm, lg, n, on);
-        return;
-    }
-    s = pb_side(dm, code[on]);
-#if LB_NOBRK || LB_NOKICK
-    if (!pb_has(dm, s ^ 1u)) {           /* (an edition: one page, no mark) */
-        for (i = 0; i < n; i++)
-            if (!ed_out(dm, code[i])) {
-                if ((int32_t)i == on)
-                    o = (int32_t)m;
-                a[m] = nm[i];
-                b[m++] = lg ? lg[i] : 0;
-            }
-        tabs_row(x, a, lg ? b : 0, m, o);
-        return;
-    }
-#endif
-    for (i = 0; i < n; i++)
-        if (pb_side(dm, code[i]) == s && !ed_out(dm, code[i])) {
-            if ((int32_t)i == on)
-                o = (int32_t)m;
-            a[m] = nm[i];
-            b[m++] = lg ? lg[i] : 0;
-        }
-    tabs_r = PB_MX - 3;
-    tabs_row(x, a, lg ? b : 0, m, o);
-    tabs_r = 238;
-    pb_mark(s);
-}
-static int32_t tab_next(int32_t x, int on)   /* (29 Nov 2026, FLEXOR: "des petits > après le dernier onglet pour inciter a
-                                          * passer sur la fenêtre d'après"): a small arrow after a sound's last tab,
-                                          * SELECT on to the next sound; lit while on that last tab */
-{
-    int32_t k;
-    for (k = 0; k < 4; k++)
-        cv_rect(x + k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
-    return x + 6;
-}
-static int32_t tab_prev(int32_t x, int on)   /* (FLEXOR, the same day: "des flèches des deux côtés"): before a sound's
-                                          * first tab, SELECT back to the sound before; lit on that first tab */
-{
-    int32_t k;
-    for (k = 0; k < 4; k++)
-        cv_rect(x + 3 - k, 3 + k, 1, 7 - 2 * k, on ? C_HI : C_GRAY);
-    return x + 6;
-}
-/* the pages' buttons as printed, GLOBAL's parts, SEQ's lanes: for the tabs and the header (page_say) */
-static const char *const BTN[NPAGES] = {"HOME", "HOME", "FX", "GLO", "EDIT", "LFO", "SEQ", "EDIT", "ENV", "ARP",
-                                        "EDIT", "GLO", "HOME", "HOME"};   /* (0.9.56: SETTINGS, SYSTEM's) */
-static const char *const GPART[NGPART] = {"MIDI", "PITCH", "SETUP", "SCREEN FX", "SCREEN SET", "RESET",
-                                                   "GROOVE", "LIGHTS"};   /* (6: GP_FILL; 7 GP_LIGHTS, 0.9.57) */
-static void glo_tabs(int32_t x, uint32_t lit)   /* (0.9.57: SYSTEM's seven; 0.9.68, FLEXOR's names: SCREEN FX, SCREEN
-                                          * SET, DISPLAY; 29 Nov 2026 the row the screen's width) */
-{
-    const char *nm[NGLO];
-    uint32_t i;
-    int32_t on = -1;
-    for (i = 0; i < NGLO; i++) {
-        nm[i] = GLO_ORD[i] == GLO_HSET ? "DISPLAY" : GPART[GLO_ORD[i] % NGPART];
-        if (GLO_ORD[i] == lit)
-            on = (int32_t)i;
-    }
-    pb_tabs(x, PB_GLO, GLO_ORD, nm, 0, NGLO, on);
-}
-/* LOAF BREAKER (0.201): each button a domain, its name on the screen (the button keeps its print): LIVE (HOME), SOUNDS
- * (EDIT: the kick, the drums, the melody, the break), PATTERN (SEQ), SONG (ENV), MIX (LFO), EFFECTS (FX), SYSTEM (GLO) */
-static const char *const DOM[NPAGES] = {"LIVE", "LIVE", "EFFECTS", "SYSTEM", "SOUNDS", "MIX", "PATTERN", "SOUNDS", "SONG",
-                                        "ARP", "SOUNDS", "SYSTEM", "LIVE", "LIVE"};
-static const char *dom_name(void)
-{
-    if (IS_KFX())
-        return "SOUNDS";
-    if (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)
-        return "PATTERN";
-    if (ui.page == PG_HSET && ui.hdisp)
-        return "LIVE";                   /* (HOME's DISPLAY) */
-    return DOM[ui.page % NPAGES];
+    uint32_t r = pg_row();
+    return r < ROWS ? pg_btn(r) : "";
 }
 static const char *const SEQL[NSEQL] = {"1-16", "17-32", "K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "H1", "H2", "H3", "H4", "C1", "C2", "C3", "C4",
 };
-static void draw_tabs(void)
+static void draw_tabs(void)              /* THE TABS, right under the header, every page: its button's (EDIT: of the KICK, the drums, the BREAK apart),
+                                          * those in use, in whole words, the screen's width shared out: SELECT walks them, round. No label: the
+                                          * header has said the button. Its parts are the lower row's (page.c pg_chips) */
 {
-    uint32_t i;
-    int32_t x;
-    char part[20];
-    int sel_hint = 0;                    /* (LOAF BREAKER, 0.230: BEGINNER, "SELECT: ..." at the right) */
-    part[0] = 0;
+    const char *nm[8];
+    uint32_t r = pg_row(), n = 0u, i;
+    int32_t on = 0, tw = 0, gap, room, x = 2;
     cv_begin(240, 14, C_BLACK);
-    if (pg_on()) {                       /* (24 Dec 2026: a door's line: its button's tabs, those in use, in whole words; its part) */
-        const char *nm[8];
-        uint32_t r = pg_row(), n = 0u;
-        int32_t on = 0;
-        for (i = 0; i < ROWS; i++)
-            if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && pg_there(i) && n < 8u) {
-                on = i == r ? (int32_t)n : on;
-                nm[n++] = pg_word(i);
-            }
-        if (ROW[r].n > 1u && pg_on()->part) {
-            text_cat(part, "< ");
-            text_cat(part, pg_on()->part[pg_part()]);
-            text_cat(part, " >");
-            tabs_r = 230 - text_w(&FONT_T, part);
+    for (i = 0; r < ROWS && i < ROWS && n < 8u; i++)
+        if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
+            on = i == r ? (int32_t)n : on;
+            nm[n++] = pg_word(i);
+            tw += text_w(&FONT_T, nm[n - 1u]);
         }
-        tabs_row(2, nm, 0, n, on);
-        tabs_r = 238;
-        cv_text(236 - text_w(&FONT_T, part), 1, &FONT_T, part, C_HI);
-        cap_part(pg_btn(r), part);
-        cv_blit(0, 30);
-        return;
+    gap = 238 - tw - 6 * (int32_t)n < 0 ? 1 : 2;   /* (tight: a pixel between them) */
+    room = 236 - gap * ((int32_t)n - 1) - tw;
+    for (i = 0; i < n; i++) {            /* (15 Dec 2026: never past the screen: past it, each its share of the row, its letters tightened) */
+        int32_t w = text_w(&FONT_T, nm[i]) + room * (int32_t)(i + 1u) / (int32_t)n - room * (int32_t)i / (int32_t)n;
+        cap_tab(nm[i], (int32_t)i == on);
+        cv_rect(x, 0, w, 13, (int32_t)i == on ? C_HI : C_BLOCK);
+        text_in(x, 0, w, 13, nm[i], (int32_t)i == on ? C_BLACK : C_GRAY, 0, 0);
+        x += w + gap;
     }
-    {                                    /* (LOAF BREAKER: the domain; SOUNDS: the source, KICK, DRUMS, BREAK) */
-        const char *lab = ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC
-                          ? "DRUMS" : 0
-                          ? "BREAK" : dom_name();
-        x = ui.page == PG_TRACK || ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
-            (ui.page == PG_OVL && !NOVICE) || ui.page == PG_HSET || (IS_PERC && !NOVICE) ||
-            (ui.page == PG_GLOBAL && ui.gpage != GP_FILL) || HOME_PG(ui.page) ||
-            ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL) ? 2   /* (3 Dec 2026: PATTERN's
-                                          * tabs, no label) */   /* (0.9.50:
-                                          * ARP's four tabs want the room too; 30 Nov 2026, FLEXOR: HOME without LIVE,
-                                          * its seven tabs) */   /* (LOAF BREAKER: the
-                                          * KICK menu's six sections want the room; its picture says KICK n) */
-            : cv_text(4, 1, &FONT_T, lab, C_WHITE) + 6;
-    }
-    if (home_here()) {                   /* HOME: PERFORM, GENERATOR (0.9.56, FLEXOR: SETTINGS in SYSTEM); SPLIT (0.9.71,
-                                          * EXPERT) */
-        static const char *const HE[5] = {"PERFORM", "KICKS", "SPLIT", "BRK SEQ", "CHAOS"};
-        static const char *const HB[4] = {"PERFORM", "KICKS", "BRK SEQ", "CHAOS"};
-        uint32_t hp = home_pos();
-        int32_t at = hp == 0u ? 0 : hp == 8u ? 1 : hp <= 3u ? 2 : hp == 7u ? 3 : 4;
-        tabs_row(x, NOVICE ? HB : HE, 0, NOVICE ? 4u : 5u, NOVICE && at > 1 ? at - 1 : at);
-    }
-    else if (ui.page == PG_HSET)         /* (0.9.56: SYSTEM's tabs, SETTINGS lit) */
-        glo_tabs(x, GLO_HSET);
-    else if (ui.page == PG_OVL) {        /* (LOAF BREAKER: EXPERT, its three tabs; BEGINNER, ARP EFFECTS alone: no tab) */
-        if (!NOVICE) {               /* (0.259, FLEXOR: MORE gone for now; 0.9.49 SEL KEYS; SEL WHITE and KITS
-                                          * 0.9.50-0.9.70; 0.9.93 REC BLK, REC ASN; the names in full when they fit) */
-            static const char *const OPAGE_LONG[9] = {"ARP", "BLACK", "SEL BLACK", "ASSIGN", "HOME K4", "MOTION",
-                                                      "M SET", "REC BLK", "REC K"};
-            const char *nm[9], *lg[9];
-            uint8_t cd[9];
-            int32_t on = -1;
-            for (i = 0; i < op_n(); i++) {
-                cd[i] = (uint8_t)op_at(i);
-                nm[i] = OPAGE_NAME[op_at(i)];
-                lg[i] = OPAGE_LONG[op_at(i)];
-                if (op_at(i) == ui.opage)
-                    on = (int32_t)i;
-            }
-            pb_tabs(x, PB_ARP, cd, nm, lg, op_n(), on);
-        }
-    }
-    else if (ui.page == PG_TRACK)        /* LOAF BREAKER: ENV: TRACKS, PLAY, DROP */
-    {                                    /* (TRACKS, PLAY, DROP, BUILD: no "ENV" before them, for the room; 0.9.69:
-                                          * BUILD BRK and DROP BANK in full) */
-        const char *nm[NTORD];
-        int32_t on = -1;
-        for (i = 0; i < NTORD; i++) {
-            nm[i] = TPART[TORDER[i]];
-            if (TORDER[i] == ui.tpage)
-                on = (int32_t)i;
-        }
-        pb_tabs(x, PB_ENV, TORDER, nm, 0, NTORD, on);
-    }
-    else if (ui.page == PG_GLOBAL && ui.gpage != GP_FILL)   /* (SEQ's SETTINGS: SEQ's tabs, below) */
-        glo_tabs(x, ui.gpage);
-    else if (ui.page == PG_MIX) {
-        static const char *const MP[7] = {"LEVELS", "ROUTING", "MASTER", "DYNAMICS", "FILTERS", "BRK MIX", "CROSS"};   /* (DYNAMICS:
-                                          * COMP's and DUCK's timing, what DUCK ducks; 0.9.97 FILTERS) */
-        static const char *const MS[7] = {"LEVEL", "ROUTE", "MASTER", "DYN", "FILTER", "BRK MIX", "CROSS"};   /* (5 Dec
-                                          * 2026: seven, the short names unless the long ones fit) */
-        static const uint8_t MC[7] = {0u, 1u, 2u, 3u, 4u, 5u, 6u};
-#if MFX_LAY
-        static const char *const MIXT[MIX_N] = {"LEVELS", "BRK MIX", "DUCK", "CROSS", "MASTER"};
-        (void)MC, (void)MS, (void)MP;
-        tabs_row(x, MIXT, MIXT, NOVICE ? 2u : MIX_N, (int32_t)mix_pos());
-#else
-        pb_tabs(x, PB_LFO, MC, MS, MP, NOVICE ? 2u : 7u, (int32_t)ui.mpage);
-#endif
-    } else if (ui.page == PG_SEQ || (ui.page == PG_GLOBAL && ui.gpage == GP_FILL)) {
-        char pn[24] = "P", ps[16] = "P", bp[24];   /* LOAF BREAKER: the pattern and (3 Dec 2026, FLEXOR: "P0 + BP0") its
-                                          * BRK SEQ pattern, then SELECT's tabs (seq.c pat_tab_pos) */
-        int_text((int32_t)pat_cur() + 1, pn + 1);
-        if (pat_next >= 0)
-            text_cat(pn, ">");
-        text_cat(ps, pn + 1);
-        pl_name(set2.pl_cur % PL_WHEEL, bp);
-        if (!NOVICE && !LB_NOBRK) {  /* (BEGINNER: no BRK SEQ, the pattern alone; LOAF KICKER none) */
-            text_cat(pn, "+");
-            text_cat(pn, bp);
-            text_cat(ps, set2.pl_cur % PL_WHEEL < PL_PATS ? "+" : "+PRE");   /* (no room: a preset's name left out) */
-            if (set2.pl_cur % PL_WHEEL < PL_PATS)
-                text_cat(ps, bp);
-        }
-        {
-            const char *nm[6], *lg[6];
-            nm[0] = ps;
-            lg[0] = pn;
-            nm[1] = lg[1] = "BAR";
-            nm[2] = lg[2] = "LANE";
-            nm[3] = lg[3] = "FULL";
-            nm[4] = lg[4] = "STEP";
-            nm[5] = "GRV";
-            lg[5] = "GROOVE";
-            uint32_t nt = 6u;
-            int32_t on = MS_SCENE && pat_tab_pos() == 5u ? 0 : (int32_t)pat_tab_pos() + 1;
-            if (MS_NEW) {
-                nm[2] = lg[2] = "KICK KEYS";
-                nt = NOVICE ? 2u : 3u;
-                on = on > 2 ? 2 : on;
-            }
-#if LB_NOBRK                             /* (LOAF KICKER: no STEP, the break's step entry) */
-            nm[4] = nm[5];
-            lg[4] = lg[5];
-            nt = 5u;
-            on = on == 5 ? 4 : on;
-#endif
-            {                            /* (all in full when they fit; else the pattern's in full, the rest short) */
-                int32_t w = 0;
-                for (i = 0; i < nt; i++)
-                    w += text_w(&FONT_T, i ? lg[i] : pn);
-                if (TABS_R - x - 7 - w < 32) {
-                    w = text_w(&FONT_T, pn) - text_w(&FONT_T, ps);
-                    for (i = 0; i < nt; i++)
-                        w += text_w(&FONT_T, nm[i]);
-                    if (TABS_R - x - 7 - w >= 16)
-                        nm[0] = pn;
-                }
-            }
-            if (!MS_NEW && pb_split() && !LB_NOKICK)   /* (LOAF BREAKER BREAK: no KICK KEYS page, no mark) */
-                tabs_r = PB_MX - 3;
-            if (!MS_NEW && ui.seqv == SV_KK) {      /* (18 Dec 2026: page 2, KICK KEYS) */
-                static const char *const KK1[1] = {"KICK KEYS"};
-                tabs_row(x, KK1, KK1, 1u, 0);
-            } else
-                tabs_row(x, nm, lg, nt, on);   /* (P1+BP1 BAR LANE FULL STEP GROOVE; BEGINNER
-                                          * P1 alone first) */
-            if (!MS_NEW && pb_split() && !LB_NOKICK) {
-                tabs_r = 238;
-                pb_mark(ui.seqv == SV_KK);
-            }
-        }
-    } else if (ui.page == PG_FX && !IS_KFX()) {
-#if MFX_LAY                               /* (24 Dec 2026: the slots by the name of what is in them, then SPACE, sharing the row: the four of an
-                                          * FM-1 in use since before, CRUNCH FILTER FLANGER RING MOD, pushed SPACE off the screen) */
-        const char *sn[BRK_FX_SLOTS + 1u];
-        for (i = 0; i < BRK_FX_SLOTS; i++)
-            sn[i] = fx_tab(i);
-        sn[BRK_FX_SLOTS] = "SPACE";
-        tabs_row(x, sn, 0, BRK_FX_SLOTS + 1u, ui.sp_tab ? (int32_t)BRK_FX_SLOTS : (int32_t)fx_foc());
-        x = 240;                         /* (the row is full: no part after it, the header has it) */
-#else
-        for (i = 0; i < fx_nslots(); i++)   /* (LOAF BREAKER: BEGINNER's two) */
-            x = tab(x, SLOT_NUM[i], !ui.sp_tab && i == fx_foc());
-        x = tab(x, "SPACE", ui.sp_tab);
-#endif
-        if (!MFX_LAY) {                                /* (0.9.50, FLEXOR: the FX fader, MIX › SENDS K1 / LFO + K4, beside the slots) */
-            char m[16] = "FX MIX ";
-            pct_text(set.fx.wet, m + 7);
-            x = cv_text(x + 2, 1, &FONT_T, m, set.fx.wet > 0.005f ? C_WHITE : C_AMB) + 6;
-        }
-        text_cat(part, fx_name(fx_foc()));
-        if (ui.fx_page) {                /* "< MB COMP X-OVER >", "< FILTER MOD >" */
-            text_cat(part, " ");
-            text_cat(part, fx_part_name());
-        }
-        if (x + text_w(&FONT_T, part) + 16 > 236)
-            part[0] = 0;
-    } else if (ui.page == PG_KICK || KEQ_PG || IS_KFX()) {   /* LOAF BREAKER: the KICK menu: its sections,
-                                          * the part (if it fits) */
-        if (kick_easy()) {               /* (LOAF BREAKER: BEGINNER's KICK: the sounds, SELECT going round them; its
-                                          * pages are the foot's tabs, 0.230, FLEXOR) */
-            for (i = 0; i < NDRUMS; i++)
-                x = tab(x, DRUM_TAG[i], i == 0u);
-            sel_hint = 1;
-        } else {
-            x = tab_prev(x, ui.ksect % KSECTS == 0u);
-            for (i = 0; i < KSECTS; i++)
-                x = tab_pad(x, KSECT_NAME[i], i == ui.ksect % KSECTS, 3, 2);   /* (the arrow after them: narrower) */
-            x = tab_next(x, ui.ksect % KSECTS == KSECTS - 1u);
-            kick_part_name(kick_part(), part);
-        }
-        if (x + text_w(&FONT_T, part) + 16 > 236)
-            part[0] = 0;
-    } else if (NOVICE) {             /* SOUNDS: the drum (BEGINNER: KICK first, SELECT round them) */
-        for (i = 0; i < NDRUMS; i++)
-            x = tab(x, DRUM_TAG[i], i == ui.einst);
-        sel_hint = 1;
-    } else {                             /* (29 Nov 2026, FLEXOR: EXPERT, the drum's sections, as the KICK menu's; the
-                                          * part when it fits) */
-#if !LB_CUT_DRUMS                        /* (the CUSTOM: no drums' pages) */
-        x = tab_prev(x, psect_cur() == 0u);
-        for (i = 0; i < psects(); i++)
-            x = tab_pad(x, PSECT_NAME[i], i == psect_cur(), 2, 2);   /* (the
-                                          * snare's eight narrower, so MAKE fits) */
-        x = tab_next(x, psect_cur() == psects() - 1u);
-        if (PSECT_NP[psect_cur()] > 1u)
-            text_cat(part, ppage_name(ui.pvoice, perc_pg()));
-        if (x + text_w(&FONT_T, part) + 16 > 236)
-            part[0] = 0;
-#endif
-    }
-    cap_part(ui.page == PG_KICK || KEQ_PG || IS_KFX() ? "KICK" : IS_PERC ? "DRUMS"
-             : dom_name(), part);
-    if (sel_hint)                        /* (LOAF BREAKER, 0.230: BEGINNER's sounds, SELECT goes round them) */
-        cv_text(236 - text_w(&FONT_T, "SELECT: KICK SN HH CP"), 1, &FONT_T, "SELECT: KICK SN HH CP", C_DIM);
-    if (part[0]) {                       /* "< PART >": ALGORITHM turns it */
-        char t[24] = "< ";
-        text_cat(t, part);
-        text_cat(t, " >");
-        cv_text(236 - text_w(&FONT_T, t), 1, &FONT_T, t, C_HI);
-    }
-    cv_blit(0, 30);                      /* (right under the header, on every page) */
+    cap_part(dom_name(), r < ROWS && pg_parts(r) > 1u ? pg_chip(r, pg_part()) : "");
+    cv_blit(0, 30);
 }
 
-/* the header, when a page opens or turns to another part: the button as printed and the part as its tab shows it
- * ("GLO PITCH", "EDIT KICK SUB FX", "FX SLOT 2 TREMOLO", "SEQ HAT", "ENV TAP TEMPO") */
-static void page_say(void)
-{
-    char t[48];                          /* (0.9.78: "KICK FX 1 MAGIC MBC X-OVER" is 26: 24 overflowed; app_say keeps 23) */
-    if (pg_on()) {
-        pg_say();
-        return;
-    }
-    t[0] = 0;
-    switch (ui.page) {
-    case PG_HOME: text_cat(t, ui.hkick ? "KICKS" : "PERFORM"); break;
-    case PG_SPLIT: text_cat(t, "SPLIT"); break;
-    case PG_CHAOS: text_cat(t, ui.chpg == 3u ? "BRK SEQ" : ui.chpg == 2u ? "SHRED" : ui.chpg ? "CHAOS+" : "CHAOS"); break;
-    case PG_HSET: text_cat(t, "DISPLAY"); break;
-    case PG_KEQ: text_cat(t, ui.keq_part ? "KICK EQ SHAPE" : "KICK EQ BANDS"); break;
-    case PG_GLOBAL: text_cat(t, ui.gpage == GP_FILL ? "GROOVE" : ui.gpage == GP_BREAK ? "BREAK" : GPART[ui.gpage % NGPART]); break;
-    case PG_MIX: text_cat(t, ui.mpage == 6u ? "CROSS" : ui.mpage == 5u ? "BREAK MIX" : ui.mpage == 4u ? "FILTERS" : ui.mpage == 3u ? (MFX_LAY ? "DUCK" : "DYNAMICS") : ui.mpage == 2u ? "MASTER" : ui.mpage ? "ROUTING" : "LEVELS"); break;
-    case PG_SEQ: text_cat(t, ui.seqv == SV_SCENE ? "SCENE" : ui.seqv == SV_KK ? "KICK KEYS" : SEQ_BRK ? "BREAK" : SEQ_LANE_NAME[ui.seq_lane % NSEQL] ? SEQ_LANE_NAME[ui.seq_lane % NSEQL] : ""); break;
-    case PG_TRACK: text_cat(t, TPART[ui.tpage % NTPART]); break;
-    case PG_OVL: text_cat(t, ui.opage == 8u ? "REC KNOB ASSIGN" : ui.opage == 7u ? "REC BLACK" : ui.opage == 6u ? "MOTION SETTINGS" : ui.opage == 4u ? "HOME K4" : ui.opage == 3u ? "KNOB ASSIGN" : ui.opage == 2u ? "SEL BLACK" : ui.opage == 1u ? "BLACK" : ui.opage % 9u ? OPAGE_NAME[ui.opage % 9u] : "EFFECTS"); break;   /* (LOAF BREAKER: its tabs;
-                                          * 0.9.69: its first EFFECTS, not "ARP ARP") */
-    case PG_FX:
-        text_cat(t, IS_KFX() ? "KICK FX " : "SLOT ");
-        int_text((int32_t)(fx_foc() % BRK_FX_SLOTS) + 1, t + (IS_KFX() ? 8 : 5));
-        text_cat(t, " ");
-        text_cat(t, fx_name(fx_foc()));
-        if (ui.fx_page) {
-            text_cat(t, " ");
-            text_cat(t, fx_part_name());
-        }
-        break;
-    case PG_KICK:
-        text_cat(t, "KICK ");
-        text_cat(t, KSECT_NAME[ui.ksect % KSECTS]);
-        text_cat(t, " ");
-        kick_part_name(kick_part(), t);
-        break;
-#if !LB_CUT_DRUMS
-    default:
-        text_cat(t, PERC_VOICE_NAME[ui.pvoice % PERC_VOICES]);
-        text_cat(t, perc_pg() >= 4u ? " LAB " : " ");
-        text_cat(t, ppage_name(ui.pvoice, perc_pg()));
-        break;
-#endif
-    }
-    app_say(dom_name(), t);
-}
-
-/* SEL held alone: its combinations, on the strip */
+/* SEL's card, REC's: a tap of the button. In the picture's place, nine lines of 11 rows: what the three wheels do with it on every page, its
+ * thirteen keys (the eleven on the strip under it, with its four knobs: draw_foot), then this page's own */
 static void draw_help(void)
 {
-    /* LOAF BREAKER TEST: above, SEL's combinations on any page; below, this page's own ("+": with SEL; on HOME and the
-     * pages with no shortcuts of their own: SEL + K1..K4, the functions EDIT KICK's KNOBS gave them). (24 Dec 2026: SEL +
-     * PRESETS and SEL x2 with the others; GROOVE's, SYSTEM's and the TRACK's lines no longer true out) */
-    static const char *const G[10][2] = {{"+EDIT", "NEXT SOURCE"}, {"+SEQ", "COPY / PASTE"}, {"+ENV", "BUILD / DROP"},
-                                         {"+ARP", "GROOVE"}, {"+REC", "ON SEQ ONLY"}, {"+SAVE", "UNDO"},
-                                         {"+ALGO", "BREAK"}, {"+PRESETS", "KICK"}, {"+SELECT", "TEMPO"},
-                                         {"SEL x2", "LOCKED"}};   /* (LOAF BREAKER 0.201: SEL + a button, one
-                                          * table: its domain's second function) */
-    static const char *const P[7][4][2] = {
-        {{"EDIT HELD", "BIG / CLASSIC VIEW"}, {"EDIT", "NEXT SOUND"}, {"PRESETS", "KICK 1-20"},
-         {"SELECT", "NEXT SECTION"}},   /* (0.9.2: EDIT round the sounds (0.266), SELECT the sections (0.264); the
-                                          * drums' alike since 29 Nov 2026) */
-        {{"SEQ + KEY 1-4", "COPY THE BAR THERE"}, {"SEQ + K1", "SHIFT THE LANE"}, {"SEQ + REC", "CLEAR THE DRUMS"},
-         {"+ SAVE", "UNDO"}},
-        {{"+ FX", "BYPASS SLOT"}, {"FX + ALGO", "MOVE SLOT"}, {"+ REC", "RESET EFFECT"}, {"PRESETS", "EFFECT TYPE"}},
-#if LB_CUSTOM                            /* (the CUSTOM: no TRACKS, no PLAY) */
-        {{"", ""}, {"", ""}, {"", ""}, {"", ""}},
-#else
-        {{"+ PLAY", "START ITEM (TRACKS)"}, {"PLAY", "PLAY THE TRACK"}, {"PRESETS", "THE TRACK"},
-         {"ENV HELD", "ITEM IN / OUT (TRACKS)"}},
-#endif
-        {{"LFO + K1", "BREAK LEVEL"}, {"LFO + K2", "KICK LEVEL"}, {"LFO + K3", "DRUMS LEVEL"}, {"LFO + K", "LEVELS ANYWHERE"}},
-        {{"ALGO", "THE BREAK"}, {"K1 - K3", "PITCH, GRAIN, SNAP"}, {"K4", "ITS LEVEL"}, {"+ EDIT", "THE KICK"}},
-        {{"+ K1", ""}, {"+ K2", ""}, {"+ K3", ""}, {"+ K4", ""}}};
-    int kick = ui.page == PG_KICK || KEQ_PG || IS_KFX();
-    uint32_t i, w = ui.page == PG_KICK || IS_PERC ? 0u : ui.page == PG_SEQ && ui.seqv < SV_STEP ? 1u : ui.page == PG_FX ? 2u
-                    : !LB_CUSTOM && ui.page == PG_TRACK && ui.tpage < 2u ? 3u : ui.page == PG_MIX ? 4u
-                    : ui.page == PG_GLOBAL && ui.gpage == GP_BREAK ? 5u : 6u;
-    cv_begin(240, 55, C_BLACK);
-    for (i = 0; i < 10u; i++) {          /* (SEL + a button: two columns) */
-        int32_t x = i < 5u ? 6 : 124, y = (int32_t)(i % 5u) * 11 - 2;   /* (its letters 3 rows under y, 9 high) */
-        const char *b = i == 3u && IS_PERC ? "COPY DRUM" : i == 3u && kick ? "COPY KICK"
-                      : i == 3u && ui.page == PG_TRACK && ui.tpage == 7u ? "COPY DROP"
-                      : i == 3u && ui.page == PG_SEQ && ui.seqv == SV_KK ? "COPY BANK"
-                      : i == 4u && ui.page == PG_SEQ ? "CLEAR LANE"
-                      : i == 4u && (ui.page == PG_FX || (ui.page == PG_KICK && KPQ(KP_FX))) ? "RESET EFFECT"
-                      : i == 6u && ui.page == PG_HSET ? "VIEW 16/32"   /* (DISPLAY: BRK SEQ's) */
-                      : i == 7u && ui.page == PG_KICK && !kp_knobs() && ui.kpage != KP_STYLE ? "PATTERN" : G[i][1];
-        cv_text(x, y, &FONT_XS, G[i][0], C_HI);
-        cv_text(i < 5u ? 46 : 182, y, &FONT_XS, b, C_WHITE);
+    uint32_t rec = ui.help == 2u, r = pg_row(), top = pg_top(), i, j, b, f;
+    uint16_t c = rec ? C_HI : C_AMB;     /* (as its cards) */
+    int32_t x;
+    for (b = 0; b < 2u; b++) {
+        cv_begin(240, 52, C_BLACK);
+        cv_oy = -(int32_t)b * 52;
+        cv_text(10, 0, &FONT_XS, CARD_TOP[rec], c);
+        for (i = 0; i < 3u; i++)
+            for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
+                cv_text(10 + 74 * (int32_t)j, 11 + 11 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && r < ROWS && ROW[r].door == D_KP ? 2u : j],
+                        !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
+        x = bk_preset() == BKP_FLEXOR ? cv_text(10, 55, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        for (i = 0; i < 2u; i++)
+            if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
+                x = cv_text(cv_text(x, 55, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 55, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
+        for (i = 0, j = 77u; i < 2u; i++) {
+            const char *o = rec ? i ? LAY_REC_TAP ? CARD_REC : 0 : CARD_RULE : sel_own(i);
+            if (!o)
+                continue;
+            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[i], C_GRAY) + 3;
+            cv_text(x, (int32_t)j, &FONT_XS, o, C_WHITE);
+            j += 11u;
+        }
+        cv_oy = 0;
+        cv_blit(0, top + (93u - top) / 2u + b * 52u);
     }
-    cv_blit(0, 88u);
-    cv_begin(240, 49, C_BLACK);
-    cv_rect(10, 1, 220, 1, C_LINE);      /* (this page's, under a line) */
-    for (i = 0; i < 4u; i++) {
-        const char *b = P[w][i][1];
-        if (w == 6u)                     /* (the knobs: what KNOBS gave them) */
-            b = SK_NAME[selk_fn(i)];
-        else if (!w && i == 2u && IS_PERC)
-            b = "MEMORY 1-10";
-        else if (!w && i & 1u && (NOVICE || LB_CUT_DRUMS))   /* (BEGINNER: EDIT the KICK's pages, SELECT the sounds; the
-                                          * CUSTOM: one sound) */
-            b = i == 1u && NOT_PERC ? "NEXT SECTION" : P[0][LB_CUT_DRUMS ? 3 : 1][1];
-        cv_text(10, 3 + (int32_t)i * 11, &FONT_XS, P[w][i][0], C_HI);
-        cv_text(104, 3 + (int32_t)i * 11, &FONT_XS, b, C_WHITE);
-    }
-    cv_blit(0, 143u);
 }
 
 /* (the knobs' arc, LOAF BREAKER TEST .. 0.9.81: the foot's cards' faders since, foot_card) */
@@ -3897,7 +2587,8 @@ static int32_t pad_sk(int32_t pad, uint32_t i)   /* (a held key's knob that is H
 {
     return pad < 0 || pad > PAD_ROLL32 ? -1 : i == 2u ? 18 : -1;   /* (K2 START since 6 Dec 2026) */
 }
-static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus <= PAD_ROLL32 && rv_mode() == RV_WAVE; }
+static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus != PAD_TAPESTOP; }   /* (24 Dec 2026: any key's: the page stays,
+                                          * its picture running; VINYL BREAK alone has its record) */
 static int32_t foot_pad(void) { return ui.shown >= 0 ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
 static uint8_t fc_mask;                  /* (the cards framed at the last draw, a bit each: the probe fctx) */
 static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
@@ -3948,10 +2639,12 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
 }
 static void draw_foot(const brk_status_t *st)
 {
-    uint32_t i, lay = pg_lay();
+    uint32_t i, lay = ui.help ? 0u : pg_lay();   /* (SEL's card or REC's: the layer's keys and knobs, whole, on every page) */
     char t[16];
-    int ed = edit_page();
+    int ed = !ui.help && edit_page();
     draw_tabs();
+    if (ui.shown == -1 && pg_low())
+        pg_chips();
     if (foot_l) {                        /* (foot_say's line, in the cards' place) */
         uint32_t h = ed ? 48u : 34u;
         cv_begin(240, h, C_BLACK);
@@ -3974,18 +2667,16 @@ static void draw_foot(const brk_status_t *st)
         int sq = (lay & LY_CARDS) != 0u; /* (page.h LY_*) */   /* (6 Dec 2026: BRK MIX too; 1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir"; 4 Dec 2026 the
                                           * black keys' pages, their keys drawn above) */
         cv_begin(240, sq ? 34u : 48u, C_BLACK);
-        if (lay & LY_W20)
-            cv_oy = -14;                 /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
+        if (sq)
+            cv_oy = lay & LY_W20 ? -14 : -15;   /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
                                           * a black row over them) */
-        else if (sq)
-            cv_oy = -15;
         else if (ed)
             cv_oy = -8;                  /* (a key or SEL held: its knobs, no keys' row) */
         if (sq)
             ed = 1;                      /* (no keys' row below) */
     }
     for (i = 0; !ed && i < 11u; i++) {   /* (LOAF BREAKER: each key's function, the layout's) */
-        uint32_t f = bk_fn_shown(i);
+        uint32_t lf = ui.help == 1u ? selb_fn(i) : ui.help ? recb_fn(i) : 0u, f = lf ? lf - 1u : bk_fn_shown(i);   /* (a card up: its layer) */
         int on = f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
@@ -4514,7 +3205,9 @@ void app_frame(void)
         else if (ui.pad_focus >= 0 && !foot_pad_hidden())   /* (2 Dec 2026: ROLL VIEW WAVE, a roll's no picture) */
             want = ui.pad_focus;
         if (want != ui.shown) {
-            if ((want >= 0) != (ui.shown >= 0) || want < -1 || ui.shown < -1)
+            if (want < -1 || ui.shown < -1)
+                lcd_fill(0, pg_top(), 240, 192u - pg_top(), C_BLACK);
+            else if ((want >= 0) != (ui.shown >= 0))
                 lcd_fill(0, 86, 240, 106, C_BLACK);
             if (ui.shown == PAD_TAPESTOP)
                 ui.redraw |= RG_WAVE;    /* (the platter gone: the wave back) */
@@ -4532,9 +3225,11 @@ void app_frame(void)
     {                                    /* LOAF BREAKER (0.258): SEL held a moment (not a click) or locked: the foot
                                           * shows SEL + K1-K4; let go, the page's again */
         uint8_t sf = (uint8_t)((ui.sel_lock || (ui.sel_raw && now - ui.sel_t >= 300u)) && !bk_knobs_held());
-        if (!sf && (rm_lock || (rm_hold && now - rm_t >= 300u)) && rec_bk() && !bk_knobs_held())
+        if (!sf && (rm_lock || (rm_hold && now - rm_t >= 300u)) && !bk_knobs_held())
             sf = 2u;                     /* (0.9.93: REC held a moment or locked: the foot shows REC + K1-K4) */   /* (0.9.57,
                                           * FLEXOR: a black key held with SEL: its own knobs shown and turned) */
+        if (ui.help)
+            sf = ui.help;                /* (its card up: its layer under it) */
         if (sf != ui.sel_foot) {
             ui.sel_foot = sf;
             ui.redraw |= RG_FOOT;

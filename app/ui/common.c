@@ -876,10 +876,10 @@ static uint32_t key_tok(const char *q)   /* its length, 0: not one */
 {
     /* PRESETS and (19 Dec 2026, FLEXOR: "que l'algorithme soit surligné en blanc comme preset, vu que c'est un
      * knob") ALGORITHM, before a space, : or the end */
-    static const char KT_W[] = "PRESETS\0ALGORITHM";
+    static const char KT_W[3][10] = {"PRESETS", "ALGORITHM", "SELECT"};   /* (24 Dec 2026: SELECT too, SEL's and REC's cards) */
     uint32_t n;
-    for (n = 0; n < 2u; n++) {
-        const char *w = n ? KT_W + 8 : KT_W;
+    for (n = 0; n < 3u; n++) {
+        const char *w = KT_W[n];
         uint32_t i = 0;
         while (w[i] && q[i] == w[i])
             i++;
