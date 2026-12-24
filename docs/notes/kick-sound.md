@@ -305,3 +305,7 @@
   (part 33, KP_TOK) and TAIL's GATE (part 34, KP_GATE), each last in its section (the parts before kept where they were), kick.h `kick_x2_t` / `kick_set_x2` (kc_make reads p_x2; STACK's
   attack voice has none), each kick's in `kx2` (pool, OBJ_KX2 = OBJ_NG0 + 3, its own object so the KICK LAB's sizes and
   every save stay; a built-in PRESET, RESET KICK, ALL KICKS, RESET ALL clear it; COPY copies it); scenario kicklab2.
+- CLEAN SUB's and D+ TAIL's repairs (KICK_FIX_CSUB, KICK_FIX_TAIL; 24 Dec 2026, track.c selk_turn): by a hand alone,
+  and CLEAN SUB's only as the knob leaves 0. A kick that used CLEAN SUB already got 3 to 8 dB louder at the knob's
+  first detent, and turning back didn't undo it; a motion or a PRESET 1-4 saved before marked the kick at its first
+  PLAY. Scenario kickkeep, probe k2fix (public: kickmotion, on evo/a).

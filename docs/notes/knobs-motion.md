@@ -60,3 +60,6 @@
   saved after km2 in OBJ_KMEM2 through lb_bu_buf (`km2_save`; read back the same way; an object of km2 alone: no motion);
   RESET ALL mo_defaults. K1 MOTION, K2 REC, K3 LANE (ALGORITHM too) K1-K4 / ALL, K4 CLEAR (five detents right within 2 s of each other, FLEXOR: `MO_CLR_N`, `mo_clr_n`). Probes mo morec mofn0
   mon0; scenario motion (blackkeys: four ARP tabs now). Image 574,188 B (~7.4 KB left), RAM 96,060 of 98,304.
+- PRESET 1-4 stored where PRESETS says SAVE STORES (24 Dec 2026; track.c `kpre_store`): KICK › MORE › ASSIGN writes
+  over the one it names, as ever; ARP › ASSIGN (its SAVE said DONE and stored nothing) and KICK › MORE › KNOBS store
+  an empty one only: a stored one is never written over from a page that doesn't name it. Scenario assignpre.

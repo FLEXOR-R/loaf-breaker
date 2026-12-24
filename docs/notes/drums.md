@@ -85,3 +85,6 @@
   `pp_nb` / `pp_n`, `perc_smp`); SysEx zone 2 (`kit_sysex`: 1 INFO, 2 BEGIN, 3 DATA, 4 COMMIT, 5 READ, 6 DELETE);
   app/site/import.html (site_style.py `imp`, the nav's Import), tools/kit_frames.py the same kit in Python; tests
   drum_kit.sh, import_page.sh. WIPE MEMORY erases it (the store map's), RESET ALL keeps it.
+- A drum's page opened from anywhere (24 Dec 2026): edit_open alone sets its view (`ui.pbig`; from SEQ's snare lane it
+  opened the CLASSIC one), the CLASSIC view asked by hand (EDIT held) kept; main.c redraws the strip on leaving
+  PG_PERC too (its picture stayed on HOME, MIX, EFFECTS and ARP). Scenario drumpage.

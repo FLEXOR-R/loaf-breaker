@@ -48,6 +48,8 @@
 - Testing (27 Nov 2026, FLEXOR: "la machine est testée quotidiennement et pendant les sessions de clauding"): FLEXOR
   plays every TEST on his FM-1 daily and during the sessions; no separate stabilisation phase or hand testing to
   propose, the CI's scenarios and engine tests besides.
+- tools/soak.py ends with the headphones in (24 Dec 2026): a seed whose hands turned MIX › LEVELS K4 SPEAKER to OFF
+  ended "silent", which is that setting, not a fault.
 - Releases are automatic: every push to `loaf` is a release. Numbers A.B.C since 12 Nov 2026 (FLEXOR: "on passe en
   0.9.1"): the last `loaf-vA.B.C` tag's patch + 1 (`scripts/loaf_version.sh next`), or `./LOAF_FROM` if higher
   (0.9.21 now, FLEXOR: "on va dire 0.9.21"; then 0.9.22 ...; write 0.10.0 or 1.0.0 there for a new minor or major). Before: X.YY, 0.02 to 0.267. The package's own

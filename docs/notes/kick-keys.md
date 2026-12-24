@@ -89,3 +89,8 @@
   (the key's steps large, kk_tile's sixteen keys). SEL + ARP main.c `kk_clip` (`clip_kkb`: copy, paste on another bank;
   BASE pastes kkb_base). WHAT'S NEW NEWS_V 3 (its SEQ row). Probes kksel kkedit kkm kktri; scenario kickbank (SAVE,
   reboot), homepages. Image 571,768 B, SRAM free 4,108 B.
+- The tile held, latched or playing (24 Dec 2026): seq.c `kr_dots` draws its rhythm, on HOME › KICKS (hk_tile: TILES,
+  TOP, SCROLL, the chain's) and SEQ › KICK KEYS (kk_tile): on a bright tile the 16ths without a kick are 3/4 of the
+  skin's bright, the kicks black, the 16th playing white in a black ring. Before, C_LINE on the bright tile: 14 to 32
+  of 255 apart, the rhythm gone while held. Scenario kicktile (four skins; the host's `expect_lum X Y X2 Y2 MIN`: two
+  pixels at least MIN apart in brightness).

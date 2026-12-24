@@ -7,12 +7,18 @@
   firmware, edition and CUSTOM opens its kick's (and drums') picture in colour, WAVE TYPE's style, RGB to start (LOAF's
   ui.kview 0, the GK's gku_strip); a new kick engine or edition draws its kick the same way (lows, mids, highs: kick_rgb's
   bands, wave_col).
+- The kick's picture follows CLEAN SUB and MORPH (24 Dec 2026, `kv_sig_now`): it stood still while they turned.
 - X FREQ's floor (27 Nov 2026, 0.9.95, FLEXOR: "descendre sur 40hz rapidement sans couper"): ui/kick.c `xo_turn`
   (the page's X FREQ and SK_XO alike): down, it stops at 40 Hz; OFF only a detent XO_GUARD_MS 300 after the one
   before. Scenarios prexsub, xsbkey.
 - COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
   reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
   kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
+- PRESET turned from a COPY K n to a built-in kick (24 Dec 2026): ui/track.c `kick_fresh` first (RST_KTONE, RST_KICK):
+  the copied kick's KICK EQ (its LEVEL, frequencies), FX1, FX2, CLEAN SUB, BASS, MORPH and switches stayed under the
+  built-in's name. From a built-in to the next, the player's own FX section stays, as ever. Scenario presetcopy.
+- RESET › KICK TONE (24 Dec 2026): the GAINs of the kick's three EQs (PRE EQ, MID EQ, KICK EQ) at 0, their FREQ and Q,
+  the SUB SPLIT and GLUE kept, FX1 and FX2 empty (only the KICK EQ went flat). Scenario kicktone.
 - A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
   un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
   first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section

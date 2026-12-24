@@ -213,3 +213,9 @@
   redraw taken out must stay while set.sfx_on, as RESET's. Proof each time: every CI scenario's screen hashed at every
   frame (the host's clock shimmed), shots, wavs, logs the same (the blit counts apart). Device: image +1,488 B, SRAM
   free 3,284 -> 4,100 B, RAM code the same.
+- The SEL card and the words (24 Dec 2026; main.c draw_help): ten combinations true on every page above, the page's
+  own under them, SEL + K1-K4 where it has none (it said SETUP: K1, RESET: 15 TURNS, WHITE KEYS: PATTERNS and more
+  that were wrong). A header's message holds 23 characters: the layout check's SAID kind lists any longer (eleven were
+  cut). A layer's effect page (SFX PFX GFX CFX) with EFFECT OFF: K2-K4 empty and dead (K3 was PRESET there: a hand on
+  it replaced the whole kick). Host checks: `texts`, then `expect_text T` / `expect_no_text T` (a text drawn since).
+  Scenario words.

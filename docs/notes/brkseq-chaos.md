@@ -200,3 +200,8 @@
   débutant"): screen.c draw_head after P1, EXPERT only, pl_name of pl_next (amber, ">") or set2.pl_cur (grey heard, dim
   off or empty), cut to the room left of the level meter (3 px clear); main.c redraws RG_HEAD when pl_cur / pl_next /
   poly_heard change (by pbp_poll). Scenario hdrbp.
+- A preset copied, a preset changed by hand (24 Dec 2026): MIX K4 COPY of a BRK SEQ preset keeps the PICK it is heard
+  with (a preset's PICK is set2.plpk, one for them all; ui/global.c poly_turn reads it before and writes it into the
+  copy: AMEN heard on FOLLOW was copied as FIRST). What a hand changes on a preset isn't saved: said once, after the
+  first edit, the header free (PRESET EDITS NOT SAVED / KEEP THEM: MIX, K4 COPY, 3 s), again after a preset loaded
+  afresh; not for PICK (saved), CLEAR, nor in BEGINNER (no such row there). Scenario brkcopy.

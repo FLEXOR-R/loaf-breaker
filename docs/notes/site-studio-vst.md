@@ -43,6 +43,10 @@
   lb_ctl_keys while the FM-1 plays the VST). PRD A-76; probes ctl ctln ctllast ctllitk ctlmidk ctlmaster; scenario ctl. Image 561,688 B, RAM
   94,764.
 - ATELIER (24 Nov 2026, 0.9.75, FLEXOR: "un onglet secret sur le site pour ... installer les firmware de test ou les firmwares perso du git"): the site's atelier/ (in no menu, noindex; the app page shows its tile after five taps on its title, kept in localStorage `loaf-atelier`): tools/site_style.py `atelier` copies the restyled install/ and puts app/site/atelier.js in its module: a .fwsc or a zip holding one (an Actions artifact) dropped or chosen, LOAF BREAKER's identity only (meta.product), then fm1-base's own install. PERSO builds: loaf.yml on any branch but loaf / dev (pushed as `perso/NAME`, or Run workflow on it; before, a hand run on another branch made a loaf-v release): a draft "LOAF BREAKER PERSO NAME" (tag loaf-perso-NAME), its splash "A.B.C PERSO". Test tests/atelier_page.sh.
+- BREAKS page, a tile dragged (24 Dec 2026): app/site/breaks.html place() measures the tiles at rest (offsetLeft,
+  offsetTop), the dashed one among them, one move while the pointer rests (under 6 px): measured in the middle of
+  their slide, the tile landed a place off on a busy computer, and between two rows 15 % of the resting places never
+  settled. tests/order_page.mjs makes the slides 20 times longer.
 - The VST's host tempo (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas
   correctement avec la vst ... pour tous les supports imaginables"): the core fitted the tempo from the host clock's
   ticks stamped by the PC's wall clock (plat_ticks24 on the host): stopped it kept its own tempo, at a start it played
