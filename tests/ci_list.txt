@@ -200,6 +200,7 @@ brkglide
 chain
 chainwheel
 chainboot
+unfix
 splitdispo
 brkpick
 wavetable

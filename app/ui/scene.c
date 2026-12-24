@@ -64,6 +64,7 @@ static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits
         brk_by_drop = 0u;
     }
 }
+static uint32_t news_up(void);           /* (main.c) */
 static void scene_poll(void)             /* the pattern come in: its kick; the one to come: its break, in its last loop */
 {
     static int32_t seen = -1;
@@ -78,6 +79,13 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         drop_tpick = drop_bpick = 0u;
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
+#if !LB_BIG
+    if (un_alien && !splash_t && !ui.intro && !ui.lobo_t && !news_up()) {   /* (24 Dec 2026: a CUSTOM's save, or one from before
+                                          * 8 Dec: said once a power-on, the start screens gone; SAVE makes it this one's) */
+        un_alien = 0u;
+        head_say(HD_ALIEN, 5000u);
+    }
+#endif
     p = pat_cur() % NPAT_ALL;
     nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {
@@ -290,6 +298,35 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
         sscanf(plat_host_line, " %*s %u %u %u", &w[0], &w[1], &w[2]);
         kfxm.sck[p] = (uint8_t)w[1];
         kfxm.scb[p] = (uint8_t)w[2];
+    } else if (!strcmp(cmd, "splitb"))   /* (splitb A B: break A's split, its B the break B, from 0) */
+        sp_put((uint32_t)atoi(a), SP_ON | ((uint32_t)atoi(b) + 1u));
+    else if (!strcmp(cmd, "own")) {      /* (own N: N breaks of the player's, silent, as the site writes them; read at the next reboot) */
+        static uint8_t im[4096u * 32u];
+        const uint32_t n = (uint32_t)atoi(a) % (CU_MAX + 1u), len = 60000u, at = 16u + 168u * CU_MAX;
+        bank_header_t *h = (bank_header_t *)im;
+        uint32_t i, k;
+        memset(im, 0, sizeof im);
+        *h = (bank_header_t){BANK_MAGIC, BANK_VERSION, (uint16_t)n, at - 16u + n * len / 2u, 0u};
+        for (i = 0; i < n; i++) {
+            bank_slot_t *s = (bank_slot_t *)(im + 16u + 168u * i);
+            memcpy(s->name, "OWN 1", 5u);
+            s->name[4] = (char)('1' + i);
+            s->bpm_x100 = 17600u, s->rate = 22000u, s->len = len, s->data_off = at + i * len / 2u, s->data_len = len / 2u;
+            s->bars = 2u, s->nslices = 16u;
+            for (k = 0; k <= 16u; k++)
+                s->slice[k] = k * len / 16u;
+        }
+        h->crc32 = crc32_of(im + 16, h->data_size);
+        for (i = 0; i < 32u; i++) {
+            plat_data_erase(CU_ZB[0] + i * 4096u);
+            if (n)
+                plat_data_write(CU_ZB[0] + i * 4096u, im + i * 4096u, 4096u);
+        }
+    } else if (!strcmp(cmd, "wrote")) {  /* (wrote BASE SIX: the save's own breaks begin at BASE, a CUSTOM's 7; SIX 0: by a firmware of
+                                          * five breaks) */
+        set2.un_base = (uint8_t)atoi(a);
+        set2.chp = (uint8_t)((set2.chp & ~UN_SIX) | (atoi(b) ? UN_SIX : 0u));
+        (void)klab_save();
     } else if (!strcmp(cmd, "song")) {   /* (a track written on an older firmware: P1, P2) */
         pats.trk[1].it[0] = 1u;
         pats.trk[1].it[1] = 2u;
@@ -306,8 +343,16 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
 static int env_probe(const char *name, int *v)
 {
     static const char *const N[6] = {"dland", "dnext", "dakick", "chc", "chr", "chp"};
-    const int a[6] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp};
+    const int a[6] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp & 15};
     uint32_t i;
+    if (!strncmp(name, "p_brk", 5u))     /* (p_brk5: P5's own break, 1 + its number) */
+        return *v = kfxm.scb[((uint32_t)atoi(name + 5) - 1u) % NPAT_ALL], 1;
+    if (!strncmp(name, "d_brk", 5u))     /* (d_brk2: DROP 2's) */
+        return *v = steps.dm[((uint32_t)atoi(name + 5) - 1u) % NDROPS][2], 1;
+    if (!strncmp(name, "b_split", 7u))   /* (b_split0: break 0's B, 1 + its number) */
+        return *v = (int)(kx2.sp[(uint32_t)atoi(name + 7) % WK_NB] & SP_BMASK), 1;
+    if (!strncmp(name, "b_len", 5u))     /* (b_len6: break 6's first white key's LENGTH, as SAVE would write it) */
+        return wk_store(), *v = kx2.wk[(uint32_t)atoi(name + 5) % WK_NB][0] & 15, 1;
     for (i = 0u; i < 6u; i++)
         if (!strcmp(name, N[i]))
             return *v = a[i], 1;
