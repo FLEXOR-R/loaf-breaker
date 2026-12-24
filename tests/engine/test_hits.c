@@ -13,6 +13,11 @@ static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (getenv("V")) { printf("  "); printf(__VA_ARGS__); printf("\n"); } if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); \
     printf(__VA_ARGS__); printf("\n"); } } while (0)
 #define BLOCK 256u
+#ifdef HITS_OLD                          /* (against an engine before TREMOLO was told of the hits) */
+#define FXKICK(x, n, h) brk_fx_kick(x, n)
+#else
+#define FXKICK brk_fx_kick
+#endif
 #define SEC (44100u * 6u)
 static float out[SEC + BLOCK];
 /* a whole kick: every setting that the main loop hands to the engine */
@@ -88,7 +93,7 @@ static void run(uint32_t n, const uint32_t *hit, uint32_t nh, float spb, uint32_
         kick_pitches(0);
         kick_render(out + p, BLOCK, at, nat);
         if (fx)
-            brk_fx_kick(out + p, BLOCK);
+            FXKICK(out + p, BLOCK, nat ? at[nat - 1u] + 1u : 0u);
     }
 }
 static double rms(const float *x, uint32_t n)
@@ -262,6 +267,41 @@ static void test_split_key(void)
                 }
 }
 
+/* the kick's own FX: TREMOLO starts again at the hit, from its open side: each kick the same and its attack whole. Its cycle ran on
+ * whatever the kick did: two kicks in turn at 1/2 a bar, others at a rate that isn't a whole number of them, another at each PLAY */
+static void test_tremolo(void)
+{
+    static float bare[2000];
+    uint32_t i, r, sh, sm;
+    kit_t z;
+    brk_fxslot_t f = {FXT_TREMOLO, 1, {0, 0}, {0.0f, 1.0f, 0.0f}, 1.0f}, off = {FXT_EMPTY, 0, {0, 0}, {0.0f, 0.0f, 0.0f}, 0.0f};
+    plain(&z);
+    brk_fx_tempo(160.0f);
+    unlike(&z, 160.0f, 0);
+    memcpy(bare, out + LEAD, sizeof bare);
+    for (sh = 0; sh < 4u; sh++)
+        for (sm = 0; sm < 2u; sm++)
+            for (r = 0; r < BRK_TREM_DIVS; r++) {
+                brk_fxx_t xx;
+                double u, e = 0.0;
+                brk_fxx_defaults(&xx, FXT_TREMOLO);
+                xx.x[0] = (float)sh / 3.0f;
+                xx.x[1] = sm ? 0.5f : 0.0f;
+                f.p[0] = (float)r / (float)(BRK_TREM_DIVS - 1u);
+                brk_fx_set_kick_slot(0, &off);   /* (its cycle from the start again) */
+                FXKICK(bare + 1000, BLOCK, 0u);
+                brk_fx_set_fxx(BRK_FX_SLOTS, &xx);
+                brk_fx_set_kick_slot(0, &f);
+                u = unlike(&z, 160.0f, 1);
+                CHECK(u < -60.0, "TREMOLO %s, shape %u, smooth %g: a hit is %.0f dB from the first one", BRK_TREM_DIV_NAME[r], (unsigned)sh, (double)xx.x[1], u);
+                for (i = 0; i < 180u; i++)
+                    e += fabs((double)(out[LEAD + i] - bare[i]));
+                CHECK(e < 0.25 * 180.0 * rms(bare, 180u), "TREMOLO %s, shape %u, smooth %g: the attack isn't whole (%.2f)", BRK_TREM_DIV_NAME[r], (unsigned)sh,
+                      (double)xx.x[1], e / 180.0 / rms(bare, 180u));
+            }
+    brk_fx_set_kick_slot(0, &off);
+}
+
 int main(void)
 {
     brk_fx_init();
@@ -270,6 +310,7 @@ int main(void)
     test_screech();
     test_leftovers();
     test_split_key();
+    test_tremolo();
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

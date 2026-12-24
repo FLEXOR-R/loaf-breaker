@@ -300,7 +300,7 @@ static void fuzz_hear(void)
             x[i] = 0.0f;
         at[0] = (uint16_t)(at[0] % n);
         kick_render(x, n, at, chance(4));
-        brk_fx_kick(x, n);
+        brk_fx_kick(x, n, 0u);
         e = brk_ear(x, n, rf(0.8f, 80.0f));
         if (!isfinite(e) || e < 0.0f)
             printf("FAIL ear: seed %d block %u\n", cur_seed, (unsigned)b), fails++;
@@ -661,7 +661,7 @@ static void fuzz_fx(void)
         brk_fx_kick_eq(kick, BLK);       /* (the render's order, app.c: the KICK EQ, the kick's slots, then HOME's
                                           * DRUM FLT on the kick and the drums: brk_fx_kick_dj here too ran dj_k twice a
                                           * block, the EQ's gain fed back through its state, a runaway of the fuzzer's) */
-        brk_fx_kick(kick, BLK);
+        brk_fx_kick(kick, BLK, 0u);
         if (check(W_KFX, kick, BLK, KFX_BOUND, b))   /* (a runaway's bound: the KICK EQ's three bands and LEVEL
                                                       * +12 dB each, the shelves' Q up to 5.7, the slots) */
             return;

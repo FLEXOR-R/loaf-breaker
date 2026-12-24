@@ -5585,10 +5585,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         for (i = 0; i < m && lb_at + i < APP_BLOCK; i++)
             lb_stem[0][lb_at + i] = lb_stem[1][lb_at + i] = lb_stem[2][lb_at + i] = 0.0f;
 #endif
+        uint32_t ahit = 0u;              /* (a kick begins in this block, the sequencer's or by hand) */
 #if LB_AG
         int ev = 0;                      /* (AUTO GAIN heard: the limiter then after the chain, as for the ARP's THRU, the
                                           * kick told apart there: brk_fx_even_out) */
-        uint32_t ahit = 0u;              /* (a kick begins in this block, the sequencer's or by hand) */
         float agr = set.drums_chain ? 1.0f : ag_rest;   /* (the rest's gain; the drums THRU the chain: no telling the
                                           * kick there, no gain at all) */
 #endif
@@ -6351,7 +6351,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_last(kick, m, brk_fx_kick_eq_gain(), ka, nk);   /* (MOTEUR 2: dirt: GLUE's LAST) */
 #endif
 #if !MFX_NOKFX
-            brk_fx_kick(kick, m);        /* and its KICK FX */
+            brk_fx_kick(kick, m, nk ? ka[nk - 1u] + 1u : ahit != 0u);   /* and its KICK FX */
 #endif
 #if LB_CPU2K && !LB_CUT_DRUMS
             if (!pj_on || !cpu2_done())  /* (its job back, or none handed over or dropped: all of it here) */
