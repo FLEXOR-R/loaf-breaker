@@ -4,9 +4,7 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/sdrkey.txt app/build/scenarios
 wait 4200
 layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 expect opage 1
 key b8 down
@@ -36,9 +34,7 @@ key b8 up
 wait 200
 expect subdrv -1
 # the SUB FX switch off (SUB, key 9 turned to SUB): SDR on turns it on again
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 expect opage 1
 key b9 down

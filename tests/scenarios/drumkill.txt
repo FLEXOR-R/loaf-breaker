@@ -44,24 +44,22 @@ wait 30
 key w12 up
 expect bar_H2 4112   # (bar 1 written goes on)
 layout_0961   # (written as CUSTOM on the 0.9.61-0.9.77 layout)
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto KDR
 wait 200
 expect bk_fn 30
-turn ALGO 1 10
+turn K2 1 10
 wait 200
 bkto KSN
 wait 200
 expect bk_fn 31
-turn ALGO 1 10
+turn K2 1 10
 wait 200
 bkto KHH
 wait 200
 expect bk_fn 32
-turn ALGO 1 10
+turn K2 1 10
 wait 200
 bkto KCP
 wait 200

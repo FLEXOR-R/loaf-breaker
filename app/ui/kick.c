@@ -2050,37 +2050,6 @@ static int kfx_mem_get(uint32_t layer, kick_layer_t *l)
     l->wet = fxm_f(m[2]);
     return 1;
 }
-/* SEL clicked twice on EDIT KICK's FX part: the layer's effect back to its start (twice again within 4 s: undone) */
-static struct { float fa, fb, wet; uint32_t t; uint8_t layer, fx; } kfx_undo;
-static void kfx_reset(void)
-{
-    uint32_t ly = ui.klayer % KICK_LAYERS, now = plat_ms();
-    kick_layer_t *l = &set.kick.l[ly];
-    if (kfx_undo.t && now - kfx_undo.t < 4000u && kfx_undo.layer == ly && kfx_undo.fx == l->fx) {
-        l->fa = kfx_undo.fa;
-        l->fb = kfx_undo.fb;
-        l->wet = kfx_undo.wet;
-        kfx_undo.t = 0u;
-        app_say(KICK_FX_NAME[l->fx % KICK_FX], "RESET UNDONE");
-    } else {
-        if (!l->fx) {
-            app_say("KICK FX", "OFF");
-            return;
-        }
-        kfx_undo.fa = l->fa;
-        kfx_undo.fb = l->fb;
-        kfx_undo.wet = l->wet;
-        kfx_undo.layer = (uint8_t)ly;
-        kfx_undo.fx = l->fx;
-        kfx_undo.t = now | 1u;
-        l->fa = l->fb = 0.5f;
-        l->wet = 1.0f;
-        pats.mem.kfx_ok &= (uint16_t)~(1u << (ly * 4u + l->fx - 1u));
-        app_say(KICK_FX_NAME[l->fx % KICK_FX], "RESET (SEL+REC: UNDO)");
-    }
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
-}
 static void kick_knob_turn(int i, int32_t d)
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */

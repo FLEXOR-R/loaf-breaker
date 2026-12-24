@@ -3,17 +3,12 @@
 # the loops before it play the old break's bar with the new one's last 16ths of each bar, a larger share each loop
 # (BLEND 4: its last beat, two beats, three beats, then the new break alone; BLEND 8 by eighths), with the split's
 # own mechanics, no gap. Another break asked meanwhile: the loop playing is the blend's last, then that break; STOP: the
-# new break at once. split_blend4.wav: AMEN10 into UPDOWN over four loops.
+# new break at once. split_blend4.wav: AMEN10 into UPDOWN over four loops. (24 Dec 2026: SPLIT's
+# K4, SPLIT+ gone; the break there SEL + ALGORITHM.)
 #   app/build/host/loaf-breaker_host tests/scenarios/splitblend.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
+go SPLIT
 wait 300
-expect page 12
-tap HOME
-wait 300
-expect sppg 1
 expect spc 0
 turn K4 3 10
 wait 300
@@ -24,7 +19,9 @@ shot split_blend.png
 wav split_blend4.wav
 tap PLAY
 wait 500
+press SEL
 turn ALGO 1 10
+release SEL
 wait 3720
 expect spv 1
 expect spvl 4
@@ -55,7 +52,9 @@ expect spc 4
 expect_msg CHANGE / BLEND 8
 tap PLAY
 wait 500
+press SEL
 turn ALGO 1 10
+release SEL
 wait 3720
 expect spvl 8
 expect spvj 1
@@ -63,7 +62,9 @@ expect spheard -1073692672
 wait 2820
 expect spvj 2
 expect spheard -268374016
+press SEL
 turn ALGO 1 10
+release SEL
 wait 1000
 expect spvl 0
 wait 1850
@@ -79,7 +80,9 @@ expect spc 2
 expect_msg CHANGE / BLEND 2
 tap PLAY
 wait 500
+press SEL
 turn ALGO -1 10
+release SEL
 wait 3720
 expect spvl 2
 expect spvj 1
@@ -95,7 +98,9 @@ wait 300
 expect spc 3
 tap PLAY
 wait 500
+press SEL
 turn ALGO 1 10
+release SEL
 wait 3720
 expect spvl 4
 expect spvj 1

@@ -95,9 +95,8 @@ key b7 up
 wait 200
 # RSB (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills"), key 2: a switch for every kick, the kick's
 # own ROLL SUB kept (100 % where it has none); held: K1 how much; its own knob turned: the kick's word again
-tap ARP
 wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto RSB
 wait 300
@@ -159,9 +158,8 @@ wait 200
 expect k2roll 10
 expect k2rsb 10
 # (key 2 AIR again, for what follows)
-tap ARP
 wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto AIR
 wait 300
@@ -171,7 +169,8 @@ wait 300
 go ASSIGN
 wait 710
 expect opage 3
-turn ALGO 6 200
+turn K1 29 10
+wait 200
 wait 600
 expect selk1_fn 34
 shot kd_assign.png
@@ -203,7 +202,8 @@ kset src.p0 40
 go ASSIGN
 wait 710
 expect opage 3
-turn ALGO -4 200
+turn K1 -24 10
+wait 200
 wait 600
 expect selk1_fn 17
 shot kd_punch.png

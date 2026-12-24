@@ -260,7 +260,8 @@ everywhere.
 
 ### PERFORM
 
-![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM") ![SEL + HOME: the slices, each with its role, K S H P](img/home-slices.png "The slices")
+![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM")
+![SEL + HOME: the slices, each with its role, K S H P](img/home-slices.png "The slices")
 
 The page shows **what leaves the mix** scrolling in from the right, as a track on a CDJ: the lows red, the mids green,
 the highs blue (a kick reads red to orange, a snare green, the hats blue). Four beats fill the screen, the bar and beat
@@ -269,7 +270,7 @@ are counted top left.
 **SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
 what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
 waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
-CROSS all use it. SYSTEM › DISPLAY sets the waveform's colours and its zoom.
+CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
 
 | Knob | Does |
 | --- | --- |
@@ -300,7 +301,7 @@ be set there too, by dragging the breaks.
 **The pitch.** OCT− and OCT+ pitch the break in semitones (held, faster; both: back to 0). It starts at 0 at every
 power-on.
 
-**The break's sound** is **SOUNDS › BREAK** (SEL + EDIT goes KICK, DRUMS, BREAK):
+**The break's sound** is **EDIT › BREAK** (SEL + EDIT, from any page):
 
 | Knob | Does |
 | --- | --- |
@@ -309,19 +310,19 @@ power-on.
 | K3 SNAP | When a white key's slice starts while playing: OFF (at once), or on the next 1/8, 1/4, 1/2, 1, 2 or 4 slices |
 | K4 LEVEL | The break's level (the MIX's BREAK fader) |
 
-**The tempo.** SELECT on HOME (or SEL + SELECT anywhere): 1 BPM a detent, 40–300. On SYSTEM › MIDI, K4 fine-tunes it
-by 0.1 BPM and every white key is a tap tempo. While CLOCK IN follows a MIDI clock, the clock has the tempo (§13).
+**The tempo** is **SEL + SELECT**, on every page: 1 BPM a detent, 40–300. On GLO › SYNC, K4 fine-tunes it by 0.1 BPM
+and every white key is a tap tempo. While CLOCK IN follows a MIDI clock, the clock has the tempo (§13).
 
 **BREAK TIME** plays the break at half the tempo while the kick and drums stay at the tempo: a 115 break under a
 230 kick. **NORMAL**, **HALF** (the break and BRK SEQ in the break's own 16ths), **HALF FAST** (the break at half, BRK
 SEQ and its rolls at the tempo's 16ths: twice as busy), **DOUBLE** (the break at twice the tempo, two of its steps
-in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on SYSTEM › DISPLAY K4, **REC + SELECT** on any page, and
-the **BTM** black key. Coming down from HALF FAST, a quick detent left stays on HALF: juggle the two without falling to
-NORMAL; pause 0.4 s, then one detent left, for NORMAL.
+in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is **REC + SELECT** on any page,
+GLO › SCREEN K4, and the **BTM** black key. Coming down from HALF FAST, a quick detent left stays on HALF: juggle the
+two without falling to NORMAL; pause 0.4 s, then one detent left, for NORMAL.
 
 ### The white keys
 
-The 16 white keys are the break's 16 slices. Playing, a key starts its slice on the next snap point (SOUNDS › BREAK
+The 16 white keys are the break's 16 slices. Playing, a key starts its slice on the next snap point (EDIT › BREAK
 K3); stopped, at once.
 
 **Hold a key and it loops**: a window from its slice, again and again in time, until you let go. Playing, the break
@@ -331,7 +332,8 @@ in, the part played lit, a dot for each repeat.
 While the key is held, **K1–K4 set its loop**. They belong to that key **and to the break playing**: each break keeps
 its own white keys, so you can chop each one its own way. A key with a loop of its own has a dot on its block.
 
-![Key 6 held: its loop zoomed in](img/key-held.png "A key held") ![Key 5 held: its slice effect, a low-pass](img/key-fx.png "A slice effect")
+![Key 6 held: its loop zoomed in](img/key-held.png "A key held")
+![Key 5 held: its slice effect, a low-pass](img/key-fx.png "A slice effect")
 
 | Knob | Sets |
 | --- | --- |
@@ -442,7 +444,7 @@ bar on the keys; the DISPO is GRID from then on, starting from the one you had. 
 
 Keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
 its own split** (with its B, bars, DISPO, grid, B's pitch and level, and its white keys): go to another break and there
-is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. SYSTEM › RESET ›
+is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. GLO › RESET ›
 SPLITS turns them all off.
 
 ![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
@@ -507,7 +509,8 @@ as it was recorded, you place its kick, its snare and its hat yourself, step by 
 
 When two rows hit on the same step, the snare wins, then the kick, the hat, the loop.
 
-![BRK SEQ: two bars of the five lanes, MIX below](img/brkseq.png "BRK SEQ") ![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
+![BRK SEQ: two bars of the five lanes, MIX below](img/brkseq.png "BRK SEQ")
+![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
 
 **Start here.** An empty BP shows, dim, what the break itself plays. Press a white key: the row's step goes on or off, and
 all the break's own hits are written with it: you change the break, you don't start from nothing.

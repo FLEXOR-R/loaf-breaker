@@ -6,9 +6,7 @@
 # BMX key: a press OFF or back, held its four.
 #   app/build/host/loaf-breaker_host tests/scenarios/breakmix.txt app/build/scenarios
 wait 4200
-tap LFO
-wait 300
-turn SELECT 5 10
+go BRK_MIX
 wait 300
 expect mpage 5
 expect bmkick 100
@@ -90,9 +88,7 @@ tap PLAY
 wait 300
 # the BMX key (ARP › BLACK K3, the DRUMS row's last): a press OFF, the next back to ALWAYS; held, K1-K4 its four
 layout_0961
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto BMX
 wait 200
@@ -122,9 +118,7 @@ wait 100
 expect bmsnare 100
 # (FLEXOR: "le même principe que les filtres ... par rapport au cran de sûreté"): back at 0 dB a fader holds there while
 # turned on the same way, until the knob rests half a second; the other way at once
-tap LFO
-wait 300
-turn SELECT 5 10
+go BRK_MIX
 wait 300
 expect mpage 5
 turn K4 3 10

@@ -11,7 +11,7 @@ wait 300
 turn K1 -2 60
 wait 300
 expect bk_pre 0
-turn SELECT 1 10
+go SEL_BLACK
 wait 300
 expect opage 2
 bkto DST

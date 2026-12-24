@@ -28,10 +28,8 @@ key w1 up
 wait 100
 shot kp_aud.png
 wait 200
-# (0.264: SELECT on the KICK menu is its sections; the drums: SEL + EDIT)
-press SEL
+# (0.264: SELECT on the KICK menu is its sections; the drums: EDIT again)
 tap EDIT
-release SEL
 wait 300
 expect page 7
 key w2 down

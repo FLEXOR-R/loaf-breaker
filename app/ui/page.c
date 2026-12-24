@@ -415,7 +415,11 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_KP: kick_sect_step(d); break; /* (the section's parts) */
+    case D_KP:
+        if (r == R_KFX)                  /* (FX1, FX2: the table's two) */
+            return 0;
+        kick_sect_step(d);               /* (the section's parts) */
+        break;
     case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
     case D_GL:                           /* (SYNC's notes' channel, until its card has it) */

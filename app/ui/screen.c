@@ -430,10 +430,13 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 cv_rect(8 + r, 8 + r, 1, 13 - 2 * r, C_HI);
         } else
             cv_rect(8, 9, 10, 10, C_DIM);
-        {                                /* the break, the pattern (> one queued), REC */
-            int32_t x = cv_text(24, 6, &FONT_B, LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) :
-                                hdr_brk_name(), brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
-                                          * still to come; grey: browsed, 9 Dec 2026) */
+        char tp[12];
+        tenths_text(set.tempo_x10, tp);
+        ui.meter_x = (int16_t)(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12);   /* the level meter, left of BPM */
+        {                                /* the break, the pattern (> one queued), BRK SEQ's, T1, REC: all left of the meter, 3 px clear of it */
+            const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name();
+            int32_t x, g, end = ui.meter_x - 3 - (ui.rec ? 5 + text_w(&FONT_T, "REC") : 0) -
+                             (!LB_CUSTOM && !MS_NOTRK && ui.trk_on ? 5 + text_w(&FONT_T, "T8") : 0);
             t[0] = 0;
             if ((!MS_NOCHAIN && ch_run >= 0) || (!MS_NOCHAIN && ch_pend >= 0)) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
                 chain_name(t, 0, (uint32_t)((!MS_NOCHAIN && ch_pend >= 0) ? ch_pend : ch_run));
@@ -446,36 +449,38 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 if (pat_next >= 0)
                     text_cat(t, ">");
             }
-            x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
+            g = 24 + text_w(&FONT_B, bn) + 6 + text_w(&FONT_T, t) <= end ? 6 : 4;   /* (24 Dec 2026: a long name in FONT_XS, the number and REC whole:
+                                          * they went under the meter, "P" for P1 beside TOAFIRE+BANGPHS) */
+            x = cv_text(24, g == 6 ? 6 : 7, g == 6 ? &FONT_B : &FONT_XS, bn, brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
+                                          * still to come; grey: browsed, 9 Dec 2026) */
+            x = cv_text(x + g, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
             if (!NOVICE && !LB_NOBRK) {           /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
-                                          * room left of the tempo) */
-                char nm[24], tp[12];
-                int32_t room;
-                tenths_text(set.tempo_x10, tp);
-                room = 218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12 - 3 - (x + 5);   /* (to the level meter,
-                                          * 3 px clear of it) */
-                uint32_t n;
+                                          * room left: a ready one's letters; BPn whole or not at all, "BP1" isn't BP12; THE BREAK says BREAK) */
+                char nm[24];
+                int32_t room = end - (x + g - 1);
+                uint32_t n, c = pl_next != PL_SAME ? pl_next : pl_in();
                 nm[0] = 0;
                 if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0)) {   /* (8 Dec 2026: the BRK CHAIN: "B1 BP3") */
                     chain_name(nm, 1, (uint32_t)((!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0) ? bch_pend : bch_run));
                     text_cat(nm, " ");
                 }
                 n = text_n(nm);
-                pl_name(pl_next != PL_SAME ? pl_next : pl_in(), nm + n);
-                if ((pl_next != PL_SAME ? pl_next : pl_in()) == PL_THEBREAK && text_w(&FONT_T, nm) + 6 > room) {
-                    nm[n] = 0;           /* (24 Dec 2026: no room for THE BREAK: BREAK, never "THE BR") */
-                    text_cat(nm, "BREAK");
-                }
+                pl_name(c, nm + n);
                 if (pl_next != PL_SAME)
                     text_cat(nm, ">");
+                if (text_w(&FONT_T, nm) > room && (c == PL_THEBREAK || c % PL_WHEEL < PL_PATS)) {
+                    nm[n] = 0;
+                    if (c == PL_THEBREAK && text_w(&FONT_T, "BREAK>") <= room)
+                        text_cat(nm, pl_next != PL_SAME ? "BREAK>" : "BREAK");
+                }
                 for (n = 0u; nm[n]; n++)
                     ;
                 while (n > 2u && text_w(&FONT_T, nm) > room)
                     nm[--n] = 0;
                 if (n && text_w(&FONT_T, nm) <= room)
-                    x = cv_text(x + 5, 10, &FONT_T, nm, pl_next != PL_SAME ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
+                    x = cv_text(x + g - 1, 10, &FONT_T, nm, pl_next != PL_SAME ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
             }
             if (!LB_CUSTOM && !MS_NOTRK && ui.trk_on) {   /* LOAF BREAKER: a track playing: "T1" */
                 t[0] = 'T';
@@ -485,12 +490,10 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
             if (ui.rec)
                 cv_text(x + 5, 10, &FONT_T, "REC", C_AMB);
         }
-        tenths_text(set.tempo_x10, t);
-        cv_text(222 - text_w(&FONT_B, t), 6, &FONT_B, t,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
+        cv_text(222 - text_w(&FONT_B, tp), 6, &FONT_B, tp,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
                                           * on each beat) */
                 st->playing && st->bar16 >= 0 && !(st->bar16 & 3) ? C_WHITE : C_HI);
-        ui.meter_x = (int16_t)(218 - text_w(&FONT_B, t) - text_w(&FONT_T, "BPM") - 12);   /* left of BPM */
-        cv_text(218 - text_w(&FONT_B, t) - text_w(&FONT_T, ext_active() ? "EXT" : "BPM"), 10, &FONT_T,
+        cv_text(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, ext_active() ? "EXT" : "BPM"), 10, &FONT_T,
                 ext_active() ? "EXT" : "BPM", ext_active() ? C_AMB : C_GRAY);
     }
     draw_batt(229, plat_battery());      /* LOAF BREAKER: the battery (CHOPPAH 1.0's), always at the right end */
