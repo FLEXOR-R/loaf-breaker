@@ -1,0 +1,485 @@
+# HOME, BRK SEQ (24 Dec 2026, SPEC 2.1): THE BREAK, first on PRESETS' wheel: the break as it was recorded while the pattern that has it is
+# in. ppat 254, pbp 255. Its first step is kept as the first empty BP; SAME keeps it; a BP by name and the BSQ key wake BRK SEQ; REC +
+# ALGORITHM never lands on it; CLEAR alone on MIX's K4; SEL + ARP copies a BP, SEL + REC empties the row in hand, again puts it back.
+#   app/build/host/loaf-breaker_host tests/scenarios/thebreak.txt app/build/scenarios
+wait 4200
+bkput 1 BSQ
+turn K1 1
+wait 300
+go BRK_SEQ
+wait 400
+texts
+wait 100
+expect ppat 0
+expect_text EMPTY
+expect ploff 0
+
+# STOPPED: left of BP1, THE BREAK, at once; the pattern has it; its knobs wait for a step; round the other way the chains, the schemes
+turn PRESET -1 10
+wait 200
+expect ppat 254
+expect pbp 255
+expect_msg BRK SEQ / THE BREAK
+expect_text AS RECORDED
+turn K1 1 10
+wait 60
+expect_text WRITE A STEP FIRST
+turn K2 1 10
+turn K3 1 10
+turn K4 1 10
+wait 200
+expect plk 32000
+expect pls 32000
+expect plh 32000
+expect pll 32000
+expect ppat 254
+turn PRESET 1 10
+wait 200
+expect ppat 0
+expect pbp 1
+turn PRESET -1 10
+wait 200
+expect ppat 254
+
+# the FX row: the effect the keys put may be picked, its LENGTH waits
+turn ALGO 4 10
+wait 100
+turn K2 1 10
+wait 100
+expect_msg FX EFFECT
+turn K1 -1 10
+wait 60
+expect plfx 32000
+turn ALGO -4 10
+wait 100
+
+# its first step: the break's hits and that step, kept as the first empty BP, the pattern's
+key w4 down
+wait 60
+key w4 up
+wait 100
+expect ppat 0
+expect pbp 1
+expect_msg KEPT AS BP1 / THE BREAK
+expect plk 32005
+expect pls 32005
+expect plh 32005
+expect pll 32002
+
+# ROTATE and back; SEL + REC: the row's sixteen steps go, again: back; once it was written on, no longer
+turn K3 1 10
+wait 60
+expect plk 32005
+turn K3 -1 10
+wait 60
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect plk 32001
+expect pls 32005
+expect_msg KICK / SEL + REC: BACK
+expect recording 0
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect plk 32005
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+key w1 down
+wait 40
+key w1 up
+wait 60
+expect plk 32002
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect plk 32001
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect plk 32002
+# (4 s after, it is another row emptied)
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 4200
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect plk 32001
+
+# SEL + ARP: this BP copied, on another pasted with its PICK; on MIX, K4 left: CLEAR, five detents; to the right, nothing
+turn ALGO -1 10
+wait 60
+expect plrow 20
+turn K3 1 10
+wait 60
+expect plpick 2
+press SEL
+wait 40
+tap ARP
+wait 60
+release SEL
+wait 60
+expect_msg BP1
+turn PRESET 2 10
+wait 200
+expect ppat 2
+expect pls 32000
+expect plpick 1
+press SEL
+wait 40
+tap ARP
+wait 60
+release SEL
+wait 60
+expect ppat 2
+expect pls 32005
+expect plh 32005
+expect plpick 2
+turn K4 5 10
+wait 60
+expect pls 32005
+expect ppat 2
+turn K4 -4 10
+wait 60
+expect_msg 1 MORE
+expect pls 32005
+turn K4 -1 10
+wait 60
+expect_msg BRK SEQ CLEAR / BP3
+expect pls 32000
+expect ppat 2
+turn ALGO 1 10
+wait 60
+expect plrow 0
+
+# THE BSQ KEY over it: the BP of before heard, again THE BREAK, the pattern's own all the while; on a BP it is a switch, as ever
+turn PRESET -2 10
+wait 200
+expect ppat 0
+texts
+key b0 down
+wait 40
+key b0 up
+wait 100
+expect ploff 1
+expect_msg BRK SEQ OFF / BP1
+expect_text OFF BY THE BSQ KEY
+turn PRESET -1 10
+wait 200
+expect ppat 254
+key b0 down
+wait 40
+key b0 up
+wait 60
+expect ppat 0
+expect ploff 0
+expect pbp 255
+expect_msg BRK SEQ / BP1
+key b0 down
+wait 40
+key b0 up
+wait 60
+expect ppat 254
+expect ploff 0
+expect pbp 255
+expect_msg BRK SEQ OFF / THE BREAK
+
+# PATTERNS: P1 has it, P2 SAME: it goes on; P3 a BP by name: BRK SEQ wakes; back on P1: THE BREAK
+tap SEQ
+wait 400
+turn PRESET 1 10
+wait 400
+expect pattern 1
+expect pbp 0
+expect ppat 254
+turn PRESET 1 10
+wait 400
+expect pattern 2
+go BRK_SEQ
+wait 200
+turn PRESET 1 10
+wait 200
+expect ppat 0
+expect pbp 1
+tap SEQ
+wait 400
+turn PRESET -1 10
+wait 400
+expect pattern 1
+expect ppat 0
+turn PRESET -1 10
+wait 400
+expect pattern 0
+expect ppat 254
+turn PRESET 1 10
+wait 400
+expect pattern 1
+expect ppat 254
+turn PRESET 1 10
+wait 400
+expect pattern 2
+expect ppat 0
+turn PRESET -2 10
+wait 400
+expect pattern 0
+expect ppat 254
+
+# SAVED (before any drop: the simulator's restart takes the last one for a new one): P1 comes back with it, P2 keeps it, P3 wakes BRK SEQ
+expect dirty 1
+tap SAVE
+wait 1500
+expect dirty 0
+turn PRESET 2 10
+wait 400
+expect pattern 2
+expect ppat 0
+reboot
+wait 4200
+expect pattern 0
+expect ppat 254
+expect pbp 255
+tap SEQ
+wait 400
+turn PRESET 1 10
+wait 400
+expect pattern 1
+expect ppat 254
+turn PRESET 1 10
+wait 400
+expect pattern 2
+expect ppat 0
+turn PRESET -2 10
+wait 400
+expect ppat 254
+
+# REC + ALGORITHM on another page: right BP1, left the wheel's end; round it, never on THE BREAK
+press REC
+wait 60
+turn ALGO 1 10
+wait 100
+expect ppat 0
+turn ALGO -1 10
+wait 100
+expect_msg B8 / EMPTY
+expect ppat 0
+turn ALGO 1 10
+wait 100
+release REC
+wait 200
+expect ppat 0
+expect pbp 1
+expect recording 0
+
+# PLAYING: at the bar's end
+go BRK_SEQ
+wait 200
+tap PLAY
+wait 600
+turn PRESET -1 10
+wait 40
+expect ppat 0
+expect_msg BRK SEQ NEXT / THE BREAK
+wait 1600
+expect ppat 254
+expect pbp 255
+
+# A BUILD: picked for the drop, over THE BREAK too; the drop brings it, the pattern has it
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+turn PRESET 1 10
+wait 200
+expect dppick 1
+turn PRESET -1 10
+wait 200
+expect ppat 254
+expect dppick 255
+turn PRESET 2 10
+wait 200
+expect ppat 254
+expect dppick 2
+wait 6000
+expect building 0
+expect ppat 1
+expect dppick 0
+expect pbp 2
+press SEL
+tap ENV
+release SEL
+wait 1500
+turn PRESET -2 10
+wait 200
+expect dppick 255
+expect_msg THE BREAK
+wait 6000
+expect building 0
+expect ppat 254
+expect pbp 255
+tap PLAY
+wait 400
+
+# NONE EMPTY: BP1 is written; the fifteen others too: the first step says so and nothing changes; on a ready one it is heard, not kept
+turn PRESET 1 10
+wait 100
+turn PRESET 1 10
+wait 60
+expect ppat 1
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 2
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 3
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 4
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 5
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 6
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 7
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 8
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 9
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 10
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 11
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 12
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 13
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 14
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET 1 10
+wait 60
+expect ppat 15
+key w0 down
+wait 30
+key w0 up
+wait 40
+turn PRESET -16 10
+wait 200
+expect ppat 254
+key w4 down
+wait 40
+key w4 up
+wait 100
+expect ppat 254
+expect_msg NOT KEPT / CLEAR A BP FIRST
+expect plk 32000
+texts
+wait 200
+expect_text AS RECORDED
+turn PRESET 17 10
+wait 200
+expect ppat 16
+key w4 down
+wait 40
+key w4 up
+wait 100
+expect ppat 16
+expect_msg NOT KEPT / CLEAR A BP FIRST
+# (CLEAR on a ready one: as it comes)
+turn ALGO -1 10
+wait 60
+expect plrow 20
+turn K4 -5 10
+wait 60
+expect_msg PRESET BACK / 
+turn PRESET -17 10
+wait 200
+expect ppat 254
