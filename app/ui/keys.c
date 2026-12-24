@@ -48,18 +48,14 @@ static void slx_knob_turn(int key, int k, int32_t d)
 }
 #define KEY_SHOW_MS 160u                 /* a key held this long (or a knob turned) takes the strip: taps don't */
 
+static int step_entry(void);             /* (seq.c) */
 /* the key K1-K4 tune: the white key held, unless a pad was pressed after it */
 static int key_tuned(void)
 {
     if (ui.key_focus < 0 || !slices_page())
         return -1;
-    if (ui.page == PG_SEQ && ui.seqv == SV_STEP) {   /* (SEQ's STEP, stopped: the knobs the step's, the key's own
-                                          * settings left alone) */
-        brk_status_t st;
-        brk_status(&st);
-        if (!st.playing)
-            return -1;
-    }
+    if (step_entry())                    /* (PATTERN's BRK rows, REC on, stopped: the knobs the step's, the key's own settings left alone) */
+        return -1;
     return ui.pad_focus >= 0 && ui.pad_since > ui.key_since ? -1 : ui.key_focus;
 }
 
