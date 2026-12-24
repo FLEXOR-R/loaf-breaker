@@ -267,11 +267,39 @@ turn PRESET 1 10
 wait 400
 expect pattern 1
 expect ppat 254
+# SAVED there, on P2, which says SAME: the power-on plays the bare break it was saved with; P3's BP1 still wakes BRK SEQ
+tap SAVE
+wait 1500
+expect dirty 0
 turn PRESET 1 10
 wait 400
 expect pattern 2
 expect ppat 0
-turn PRESET -2 10
+reboot
+wait 4200
+expect pattern 1
+expect pbp 0
+expect ppat 254
+tap SEQ
+wait 400
+turn PRESET 1 10
+wait 400
+expect pattern 2
+expect ppat 0
+# .. and saved with BP1 in, on P2 again: BP1
+turn PRESET -1 10
+wait 400
+expect pattern 1
+expect ppat 0
+tap SAVE
+wait 1500
+reboot
+wait 4200
+expect pattern 1
+expect ppat 0
+tap SEQ
+wait 400
+turn PRESET -1 10
 wait 400
 expect ppat 254
 

@@ -2207,9 +2207,10 @@ static int pl_view(void)                 /* SEL + HOME: 32 steps, the two bars, 
     app_say("BRK SEQ VIEW", pl_v16() ? "16 STEPS" : "32 STEPS");
     return 1;
 }
-static void pl_load(void)                /* (power-on, a restore, RESET: the pattern in is what the saved bytes say) */
+static void pl_load(void)                /* (power-on, a restore, RESET: what is in is what the saved bytes say; on SAME, as SAVE left it) */
 {
-    pl_bare = pl_own_get(pat_cur()) == PL_THEBREAK;
+    uint32_t b = pl_own_get(pat_cur());
+    pl_bare = b == PL_THEBREAK || (b == PL_SAME && set2.pl_off & 2u);
     clip_bp = -1;
     poly_push();
 }
