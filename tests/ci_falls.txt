@@ -101,7 +101,7 @@ resetask S6 hints takes its place
 
 # the framing, the site's tests
 stagekick S2 the KICK's own chips and sentences, once its door is filled
-layout S1c 27 texts, all SEQ's own (draw_seq: its break row, +1 +2 +3); the other pages' are done. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
+layout S1b 10 texts, none of SEQ's any more: PERFORM's slices' numbers (accepted before under another name, tests/layout_ok.txt) and OFF BY THE BSQ KEY: S1b's next commit has them. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2), FX 2/2 (S4)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
@@ -112,4 +112,4 @@ custom:hq S2 its way in is MORE's SYSTEM
 custom:kickcpu S2 its way in is MORE's SYSTEM
 custom:kickkeep S2 its function has moved
 custom:autogain S2 its page on LEVEL
-custom:layout S2 5 texts: one on SEQ (S1c's); the tiles' four empty names and the split's K2 come back as soon as a scenario of theirs walks there again (custom, S1d)
+custom:layout S2 5 texts, PERFORM's slices' numbers (S1b's next commit has them), none of SEQ's; the tiles' four empty names and the split's K2 come back as soon as a scenario of theirs walks there again (custom, S1d)
