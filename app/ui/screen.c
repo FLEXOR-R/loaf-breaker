@@ -573,20 +573,8 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
             int32_t h = (int32_t)(30u - j * 30u / 24u);
             cv_rect(x + 3 + (int32_t)j, 18 - h / 2, 1, h, !kk_mode ? C_LINE : on ? C_BLACK : C_HI);
         }
-    } else {
-        uint32_t tri = kr_tri(k), n = tri ? 12u : 16u, m = kr_mask(k);   /* (18 Dec 2026: the bank played, SEQ › KICK
-                                          * KEYS) */
-        for (j = 0; j < n; j++) {
-            uint32_t s16 = tri ? j * 4u / 3u : j, lit = tri || (m >> j & 1u);
-            uint16_t c = !kk_mode ? (lit ? C_GRAY : C_LINE) : !lit ? C_LINE :
-                         on && (int32_t)s16 == now ? C_WHITE : on ? C_BLACK : C_HI;
-            if (tri)                     /* (18 Dec 2026, FLEXOR: the triplets seen as such: three a beat, a row a beat,
-                                          * spread over the row's width) */
-                cv_rect(x + 3 + (int32_t)(j % 3u) * 9, 4 + (int32_t)(j / 3u) * 7, 4, 4, c);
-            else
-                cv_rect(x + 3 + (int32_t)(j % 4u) * 6, 4 + (int32_t)(j / 4u) * 7, 4, 4, c);
-        }
-    }
+    } else                               /* (18 Dec 2026: the bank played, SEQ › KICK KEYS) */
+        kr_dots(x + 3, 4, 7, k, on, on ? now : -1, kk_mode ? C_HI : C_GRAY);
     int_text((int32_t)k + 1, t);
     text_in(x + 2, 31, co ? 13 : 24, 16, t, on ? C_BLACK : kk_mode ? C_AMB : C_LINE, 0, 1);
     if (co) {                            /* (its place in the chain, boxed at the right) */

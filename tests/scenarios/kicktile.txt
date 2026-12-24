@@ -1,0 +1,99 @@
+# LOAF BREAKER (24 Dec 2026): HOME › KICKS, the key held (or latched, or playing in the chain) shows its own rhythm: on
+# its bright tile the kicks black and the other 16ths a shade of its ground, told apart at a glance in every skin (the
+# others were near black until then, as the kicks: the rhythm hidden just as it played); the 16th playing white in a
+# black ring, for the skins whose bright is near white. The same dots on SEQ › KICK KEYS' tiles. expect_lum: two pixels
+# of the screen that far apart in brightness (0..255). Key 9: 1 7 11 15. Skins RED, OUTRUN, BREADCRUMBZ, MAXENCE.
+#   app/build/host/loaf-breaker_host tests/scenarios/kicktile.txt app/build/scenarios
+wait 4200
+home_pages 1
+wait 200
+tap SEQ
+wait 300
+tap HOME
+wait 400
+expect hpos 9   # (KICKS)
+tap PLAY
+wait 1500
+expect skin 10  # (RED)
+key w8 down
+wait 1200
+shot kicktile_red.png
+expect_lum 5 145 11 145 60    # (the kick on 1 against the 16th after it)
+expect_lum 11 145 9 145 20    # (that 16th against the tile)
+expect_lum 17 152 23 152 60   # (the kick on 7 against the 8th)
+key w8 up
+wait 300
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K1 -5 10
+wait 200
+expect skin 5  # (OUTRUN)
+tap HOME
+wait 300
+tap HOME
+wait 400
+expect hpos 9
+key w8 down
+wait 1200
+shot kicktile_outrun.png
+expect_lum 5 145 11 145 60
+expect_lum 11 145 9 145 20
+expect_lum 17 152 23 152 60
+key w8 up
+wait 300
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K1 15 10
+wait 200
+expect skin 20  # (BREADCRUMBZ, its bright near white)
+tap HOME
+wait 300
+tap HOME
+wait 400
+expect hpos 9
+key w8 down
+wait 1200
+shot kicktile_breadcrumbz.png
+expect_lum 5 145 11 145 60
+expect_lum 11 145 9 145 20
+expect_lum 17 152 23 152 60
+key w8 up
+wait 300
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K1 3 10
+wait 200
+expect skin 23  # (MAXENCE)
+tap HOME
+wait 300
+tap HOME
+wait 400
+expect hpos 9
+# latched: the same tile, no key down
+turn K1 1 10
+wait 100
+expect_msg LATCH / ON
+tapkey w8
+wait 1200
+shot kicktile_latch.png
+expect_lum 5 145 11 145 60
+expect_lum 11 145 9 145 20
+expect_lum 17 152 23 152 60
+tapkey w8
+wait 300
+# SEQ › KICK KEYS: the key edited (key 1, 4/4), its tile the same
+tap SEQ
+wait 300
+tap SEQ
+wait 400
+expect kkedit 1  # (key 1)
+wait 300
+shot kicktile_seq.png
+expect_lum 5 118 11 118 60
+expect_lum 11 118 9 118 20

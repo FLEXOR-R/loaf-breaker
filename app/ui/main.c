@@ -7094,6 +7094,23 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("%s message \"%s\" (wanted \"%s\")\n", n ? "  ok" : "FAIL", m, w);
         return 1;
     }
+#if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
+    if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
+                                          * brightness (0..255), so that one is told from the other at a glance (24 Dec
+                                          * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */
+        int xy[5] = { 0, 0, 0, 0, 0 }, i, l[2];
+        sscanf(plat_host_line, " %*s %d %d %d %d %d", &xy[0], &xy[1], &xy[2], &xy[3], &xy[4]);
+        for (i = 0; i < 2; i++) {
+            uint32_t q = swap16(lc_fb[(xy[2 * i + 1] % 240) * 240 + xy[2 * i] % 240]);
+            l[i] = (int)(((q >> 11) * 8u * 77u + (q >> 5 & 63u) * 4u * 150u + (q & 31u) * 8u * 29u) >> 8);
+        }
+        i = (l[0] > l[1] ? l[0] - l[1] : l[1] - l[0]) >= xy[4];
+        host_fails += i ? 0 : 1;
+        printf("%s brightness at %d,%d and %d,%d: %d and %d, wanted %d apart\n", i ? "  ok" : "FAIL", xy[0], xy[1], xy[2],
+               xy[3], l[0], l[1], xy[4]);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "lu_step")) {       /* lu_step N: LEVEL's measure at most N slices of 128 samples a frame, 0 no limit
                                           * (the host's plat_ms stands still in a frame: else whole in one) */
         lu_hstep = (uint32_t)atoi(a);

@@ -445,6 +445,14 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_NOINLINE __attribute__((noinline))
 #define LC_CHECK(sy) lc_check(sy)
 #define LC_DROP() (lc_n = 0u)
+static uint16_t lc_fb[240 * 240];        /* (24 Dec 2026: the strips as the screen got them: the host's expect_lum) */
+static void lc_keep(uint32_t x, uint32_t y)
+{
+    uint32_t r;
+    for (r = 0; r < cv_h && y + r < 240u; r++)
+        memcpy(lc_fb + (y + r) * 240u + x, cv_px + r * cv_w, (x + cv_w > 240u ? 240u - x : cv_w) * 2u);
+}
+#define LC_KEEP(x, y) lc_keep(x, y)
 #else
 #define LC_NOTE(x, y, f, s, n) ((void)0)
 #define LC_BOX(x0, y0, x1, y1, s, l) ((void)0)
@@ -454,6 +462,7 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_NOINLINE
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
+#define LC_KEEP(x, y) ((void)0)
 #endif
 #if defined(__GNUC__)                    /* (the canvas's pixels two at a time: the fills below, rows_send's sums) */
 typedef uint32_t lb_px2 __attribute__((__may_alias__));
@@ -473,6 +482,7 @@ static void rows_send(uint32_t x, uint32_t y)
 {
     uint32_t r, r0 = cv_h, r1 = 0u, i;
     LC_CHECK(y);
+    LC_KEEP(x, y);
     if (x || cv_w != 240u) {             /* (a narrow one: sent, its rows no longer known) */
         rows_forget(y, cv_h);
         ui_blits++;
