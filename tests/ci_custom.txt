@@ -17,3 +17,4 @@ kickspause
 mkmake
 kickown
 factkicks LOAF_FRESH=1
+kickreach                # (as the public list)
