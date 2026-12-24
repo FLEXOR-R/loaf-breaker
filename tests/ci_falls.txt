@@ -47,6 +47,4 @@ editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build
-custom:hq S2 its way in is MORE's SYSTEM
-custom:kickcpu S2 its way in is MORE's SYSTEM
 custom:layout S5 5 texts, none today: the tiles' four empty names and the split's K2 come back as soon as a scenario of theirs walks there again (custom, S1d)

@@ -1,15 +1,11 @@
 # LOAF BREAKER (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage ... pour
 # pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la place sur le
-# CPU"): KICK › MORE › CPU, the kick's stages and their weight; K1 STAGE, K2 ON / OFF (the stage out, its settings
-# kept, each kick its own, saved), K3 GO TO its page (turned there: on again); K4 nothing.
+# CPU"): the kick's stages and what each costs the CPU, one switched off, its settings kept (each kick its own, saved), back by itself as a
+# knob of its own page is turned. Since 24 Dec 2026 (evo SPEC 2.2, S2) on PRESET › MORE › SYSTEM, the CUSTOMs' alone: K4 STAGE, K3 ON / OFF (ON
+# to the right), the list and the figures in the picture; METER, 2ND CORE are MORE's next setting.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickcpu.txt app/build/scenarios
 wait 4200
 tap EDIT
-wait 300
-turn SELECT 8 10
-wait 300
-expect ksect 8
-turn ALGO 7 10
 wait 300
 kset disto 40
 kset px.low 6
@@ -20,39 +16,78 @@ kset wr.amt 60
 kset wr.mix 100
 kset syn.rumble 30
 wait 300
+texts
+more SYSTEM
+wait 600
 expect comask 0
 expect codisto 167
-wait 1200
+offs - -
+card K4 STAGE=VOICE
+card K3 ON_/_OFF=ALWAYS
+expect_text PLAY TO MEASURE THE KICK
+expect_text % OF THE KICK
+wait 600
 shot kick_cpu.png
+texts
 tap PLAY
 wait 2500
+expect_text % OF THE CPU
 shot kick_cpu_live.png
-turn K1 1 10
+turn K4 1 10
 wait 200
 expect cosel 1
-turn K2 1 10
+card K4 STAGE=DISTO
+turn K3 -1 10
 wait 300
 expect comask 1
 expect codisto 0
 expect terror 40
+card K3 ON_/_OFF=OFF
+expect_msg DISTO / OFF
+offs DST -
 shot kick_cpu_off.png
-turn K1 2 10
+turn K4 2 10
 wait 200
 expect cosel 9
-turn K2 1 10
+turn K3 -1 10
 wait 300
 expect comask 257
-turn K2 -1 10
-wait 300
-expect comask 1
-turn K1 -2 10
-wait 200
 turn K3 1 10
 wait 300
-expect kpage 5
+expect comask 1
+card K3 ON_/_OFF=ON
+# (its own page says it; any knob of it: on again)
+texts
+pg DIST 1
+wait 300
+offs DST 1234
+expect_text SWITCHED OFF: TURN A KNOB
 turn K1 1 10
 wait 300
+offs - -
 expect comask 0
 expect codisto 167
+# METER: the CPU, the kick's peak, the image and the frame's time in the header; 2ND CORE beside it
+pg PRESET 3
+more METER
+wait 100
+card K2 METER=OFF
+card K3 2ND_CORE=ON
+use GRIT,PUNCH
+texts
+turn K2 1 10
+wait 1500
+card K2 METER=ON
+expect_text CPU
+use GRIT,PUNCH,METER
+turn K3 -1 10
+wait 100
+card K3 2ND_CORE=OFF
+turn K3 1 10
+wait 100
+card K3 2ND_CORE=ON
+turn K2 -1 10
+wait 100
+card K2 METER=OFF
 tap SAVE
 wait 300

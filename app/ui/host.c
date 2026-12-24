@@ -1028,7 +1028,7 @@ int app_expect(const char *what, int *got)
     v[109] = perc_x(ui.pvoice)[PX_ROOM];
     v[110] = (int)(16u * sl_bars(&pats.p[set.pattern % NPAT], ui.seq_lane));
     v[111] = 0;                          /* ("fx_scene": the scenes, gone in 0.229) */
-    v[112] = keasy_pg;
+    v[112] = 0;                          /* ("keasy": BEGINNER's KICK pages, gone) */
     v[113] = set.kick.l[KL_SUB].fx == KFX_DRIVE ? (int)(set.kick.l[KL_SUB].fa * 100.0f + 0.5f) : -1;
     v[114] = SEQ_BRK ? 1 : 0;
     v[115] = MS_NOSEQBRK ? 0 : (int)brk_view();
