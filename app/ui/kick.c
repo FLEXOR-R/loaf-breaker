@@ -269,6 +269,7 @@ static int wv_page(void) { return KPQ(KP_WAVE); }   /* (D+, KP_TMORE, draws it t
 #define KP_PART_CPU (KP_BASE + 36u)      /* (10 Dec 2026, FLEXOR: "une page pour avoir des données sur le pourcentage et
                                           * sur ce qui pèse vraiment sur le CPU") MORE's CPU, last */
 static int co_page(void) { return KPQ(KP_CPU); }
+#define CO_PIC (LAY_CPU && co_page())    /* (24 Dec 2026: its page is the CUSTOMs', MORE's SYSTEM; elsewhere its knobs answer the Studio alone) */
 #define KP_PART_LOUD (KP_BASE + 37u)     /* (17 Dec 2026, FLEXOR: "un procédé fiable pour avoir un volume similaire sur mes
                                           * kicks") MORE's LEVEL, last */
 static int lu_page(void) { return KPQ(KP_LOUD); }
@@ -287,7 +288,7 @@ static int gl_page(void) { return KPQ(KP_GLUE); }
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
 static int wv_page(void);
-static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || co_page() || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
+static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
                                           * 2026: WAVE, its curves, not the kick in time) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
@@ -1018,9 +1019,8 @@ static uint16_t co_now, co_pk;           /* the kick's render, tenths of % of th
 static uint32_t co_t;
 static void co_poll(void)                /* (each frame, kv_poll: a second's reading) */
 {
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
-    return;
-#endif
+    if (!LAY_CPU)
+        return;
     uint32_t now = plat_ms(), nb, t, pk;
     uint16_t a = co_now, b = co_pk;
     float blk = (float)APP_BLOCK * (float)PLAT_TICKS_PER_US * (1000000.0f / (float)BRK_SR);
@@ -1043,7 +1043,7 @@ static void co_poll(void)                /* (each frame, kv_poll: a second's rea
         if (!st.playing)
             co_now = co_pk = 0u;
     }
-    if (ui.page == PG_KICK && co_page()) {   /* (a new reading, or the kick changed elsewhere: drawn again) */
+    if (ui.page == PG_KICK && CO_PIC) {  /* (a new reading, or the kick changed elsewhere: drawn again) */
         static uint32_t ct;
         uint16_t w[KICK_CO_N];
         uint32_t c = kick_cost(w) ^ co_mask() << 16;
@@ -2747,7 +2747,7 @@ static void kick_picture(int32_t top)
         kpx_picture(hz, kpx_at(set.kslot), 1);
     else if (wv_page() || KPQ(KP_TMORE))   /* (9 Dec 2026: WT, and D+ whose TYPE is its place) */
         wv_picture();
-    else if (co_page())                  /* (10 Dec 2026: CPU) */
+    else if (CO_PIC)                     /* (10 Dec 2026: CPU) */
         co_picture();
     else if (lu_page())                  /* (17 Dec 2026: LEVEL) */
         lu_picture();
@@ -2874,20 +2874,11 @@ static void kick_cards(void)             /* the part's four knobs: its name, its
     char t[16];
     cv_begin(240, KV_CARDS, C_BLACK);
     for (i = 0; i < 4u; i++) {
-        int32_t x = 2 + (int32_t)i * 60;
         const char *n = kick_knob_name((int)i);
         t[0] = 0;
         if (n[0])
             kick_value((int)i, t);
-        big_card(x, (int32_t)KV_CARDS - 2, n, t, n[0] ? kick_knob_f((int)i) : 0.0f);
-        if (n[0] && KPQ(KP_STYLE)) {   /* (LOAF BREAKER: STYLE: the function's value too, by its knob's name, in
-                                          * the band; too long for both, the value alone) */
-            selk_value(selk_fn(i), 0, t);
-            cv_rect(x + 1, 0, 54, 15, C_LINE);
-            if (text_w(&FONT_XS, t) <= 34)
-                cv_text(x + 3, 0, &FONT_XS, n, C_GRAY);
-            cv_text(x + 53 - text_w(&FONT_XS, t), 0, &FONT_XS, t, C_WHITE);
-        }
+        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, n[0] ? kick_knob_f((int)i) : 0.0f);
     }
     cv_blit(0, 44u + KV_PH);
 }
