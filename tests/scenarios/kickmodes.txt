@@ -21,7 +21,7 @@ khash other
 shot km_saw.png
 turn K2 20 10
 wait 200
-expect k2sub 6
+expect k2sub 11
 turn K2 -20 10
 wait 200
 expect k2sub 0
@@ -94,3 +94,149 @@ expect scream 80
 turn K1 -1 10
 wait 200
 expect scream 78
+# the five SUBs after GRAVEL (24 Dec 2026, FLEXOR: a round SUB that growls behind the hit until the next kick, "plus étrange"):
+# as first picked, their words, their pictures; COLOUR on BODY's SUB: PITCH DN's, PITCH UP's, MOTOR UP's and GRIND's six places
+# in the tempo, a detent each, as MOTOR's; CRACKLE's knocks a second; its ends the ends; back at the 909: the kick again
+kick_part 32
+wait 300
+turn K2 -20 10
+wait 200
+expect k2sub 0
+khash keep
+turn K2 7 10
+wait 900
+expect k2sub 7
+expect k2col 35
+expect_msg FALLS AT EACH STEP
+khash other
+shot km_pdn.png
+kick_part 1
+wait 300
+turn K4 1 10
+wait 300
+expect k2col 70
+expect_msg 1/8T
+turn K4 9 10
+wait 900
+expect k2col 100
+expect_msg STALL
+shot km_pdn6.png
+turn K4 -9 10
+wait 300
+expect k2col 0
+expect_msg 1/32
+kick_part 32
+wait 300
+turn K2 1 10
+wait 900
+expect k2sub 8
+expect k2col 35
+expect_msg CLIMBS AT EACH STEP
+shot km_pup.png
+kick_part 1
+wait 300
+turn K4 9 10
+wait 900
+expect k2col 100
+expect_msg RUSH
+shot km_pup6.png
+kick_part 32
+wait 300
+turn K2 1 10
+wait 900
+expect k2sub 9
+expect k2col 14
+expect_msg STROKES CLOSING IN
+shot km_up.png
+kick_part 1
+wait 300
+turn K4 1 10
+wait 300
+expect k2col 35
+expect_msg 6
+turn K4 9 10
+wait 900
+expect k2col 100
+expect_msg 2+2+2
+shot km_up6.png
+kick_part 32
+wait 300
+turn K2 1 10
+wait 900
+expect k2sub 10
+expect k2col 46
+expect_msg SCATTERED KNOCKS
+shot km_crackle.png
+kick_part 1
+wait 300
+turn K4 -100 5
+wait 300
+expect k2col 0
+expect_msg 22/S
+turn K4 100 5
+wait 900
+expect k2col 100
+expect_msg 15.6/S
+shot km_crackle100.png
+kick_part 32
+wait 300
+turn K2 1 10
+wait 900
+expect k2sub 11
+expect k2col 35
+expect_msg TWO DIRTS, BY TURNS
+shot km_grind.png
+# (the list's end; a mode turned past and back keeps its COLOUR)
+turn K2 3 10
+wait 200
+expect k2sub 11
+turn K2 -1 10
+wait 200
+expect k2sub 10
+expect k2col 100
+turn K2 1 10
+wait 200
+expect k2sub 11
+kick_part 1
+wait 300
+turn K4 9 10
+wait 900
+expect k2col 100
+expect_msg 3+3+2
+shot km_grind6.png
+# SAVE, a restart: as it was; played, and a number no mode has (another firmware's save): the 909, the bytes left alone
+khash keep
+tap SAVE
+wait 1200
+reboot
+wait 4500
+khash same
+expect k2sub 11
+expect k2col 100
+kset src.sub 12
+wait 200
+expect k2sub 12
+tap PLAY
+wait 900
+tap PLAY
+wait 300
+kset src.sub 11
+wait 200
+khash same
+# SPLIT: repaired (its sine under the SUB's growl: src.fix's 32) once a hand picks it on TAIL's MODE, never on a kick that has
+# it already: its AT turned there, as it was
+kset src.fix 0
+kick_part 28
+wait 300
+turn K1 1 10
+wait 200
+expect k2fix 0
+turn K1 1 10
+wait 200
+expect k2fix 32
+kset src.fix 0
+kick_part 29
+wait 300
+turn K4 3 10
+wait 200
+expect k2fix 0
