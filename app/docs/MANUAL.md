@@ -188,6 +188,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | HOME held: the slices | SEL + HOME: the page's other view |
 | EDIT held: the kick's picture | One picture, in colour |
 | SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, which you can take back |
+| SEQ held + white key 1–4: the bar copied there; SEQ held + K1: the row a step later | SEL + ARP on the bar, again on another; ROTATE, K2 on a drum's row |
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
