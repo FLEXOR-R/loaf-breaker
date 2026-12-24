@@ -290,3 +290,7 @@
 - **No function with a door's types is given to another as a parameter** (24 Dec 2026): the FM-1's stack check takes a pointer received that way for any
   function of those types whose address is taken, and a build stops, or not, on a recursion that isn't there, by the order Python's sets gave.
   `tools/stack_loops.py`, after a device build, names every loop of calls that fm1.toml's `stack_bounds` doesn't bound, whatever the order.
+- **The live header's places** (24 Dec 2026, `draw_head`): the break, the pattern, BRK SEQ's name, T1, REC, all left of the level meter, 3 px clear of it. The
+  pattern's number and REC are always whole: a break's name too long beside them goes to FONT_XS (on FLEXOR's save TOAFIRE+BANGPHS hid the 1 of P1 under the
+  meter, on every page; REC lost its C on AMEN10 135). What room is left is BRK SEQ's: BPn whole or not at all ("BP1" cut out of BP12 was another one),
+  THE BREAK as BREAK, a ready one's name by its first letters, as FLEXOR asked on 7 Dec.
