@@ -1,0 +1,164 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER (24 Dec 2026, the faults that the kicks' makers found): the kick from hit to hit. Every hit is the first one after a
+ * silence: what the kick before left in a filter, a follower, never changes the next */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "brk.h"
+#include "brk_fx.h"
+#include "kick.h"
+
+static int fails, checks;
+#define CHECK(c, ...) do { checks++; if (getenv("V")) { printf("  "); printf(__VA_ARGS__); printf("\n"); } if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); \
+    printf(__VA_ARGS__); printf("\n"); } } while (0)
+#define BLOCK 256u
+#define SEC (44100u * 6u)
+static float out[SEC + BLOCK];
+/* a whole kick: every setting that the main loop hands to the engine */
+typedef struct {
+    kick_t k;
+    int8_t syn[KS_N];
+    kick_lab_t lab;
+    kick_x2_t x2;
+    kick_px_t px;
+    kick_wr_t wr;
+    kick_ps_t ps;
+    kick_wv_t wv;
+    kick_me_t me;
+    kick_src_t src;
+    float csub;
+} kit_t;
+static void layer(kit_t *z, uint32_t i, float level, float pitch, float decay, float tone, uint32_t fx, float fa, float wet)
+{
+    kick_layer_t *l = &z->k.l[i];
+    l->level = level;
+    l->pitch = pitch;
+    l->decay = decay;
+    l->tone = tone;
+    l->fx = (uint8_t)fx;
+    l->fa = fa;
+    l->fb = 0.5f;
+    l->wet = wet;
+}
+/* a round SUB that lasts to the next kick, a PUNCH, a drive: what the others are made from */
+static void plain(kit_t *z)
+{
+    memset(z, 0, sizeof *z);
+    layer(z, KL_SUB, 1.0f, 0.25f, 0.9f, 1.0f, KFX_DRIVE, 0.4f, 1.0f);
+    layer(z, KL_PUNCH, 0.9f, 0.45f, 0.45f, 1.0f, KFX_OFF, 0.0f, 0.0f);
+    layer(z, KL_GRIT, 0.0f, 0.3f, 0.5f, 0.7f, KFX_OFF, 0.0f, 0.0f);
+    layer(z, KL_CLICK, 0.0f, 0.6f, 0.2f, 0.5f, KFX_OFF, 0.0f, 0.0f);
+    z->k.intensity = 0.3f;
+    z->k.volume = 0.8f;
+    z->syn[KS_DROP] = 29;
+    z->syn[KS_TIME] = -16;
+}
+static void put(const kit_t *z)
+{
+    kick_set(&z->k);
+    kick_set_synth(z->syn);
+    kick_set_clean_sub(z->csub);
+    kick_set_lab(&z->lab);
+    kick_set_x2(&z->x2);
+    kick_set_px(&z->px);
+    kick_set_wr(&z->wr);
+    kick_set_ps(&z->ps);
+    kick_set_wv(&z->wv);
+    kick_set_me(&z->me);
+    kick_set_src(&z->src);
+    kick_set_stack(0, 0, 0);
+    kick_set_solo(0);
+}
+/* n samples of the kick alone, struck at hit[] (samples from here, in order), the beat spb samples; at block kb (0: never) the kick
+ * becomes to; fx: its KICK FX after it */
+static void run(uint32_t n, const uint32_t *hit, uint32_t nh, float spb, uint32_t kb, const kit_t *to, int fx)
+{
+    uint32_t p, h = 0u, b = 0u;
+    for (p = 0; p < n; p += BLOCK, b++) {
+        uint16_t at[8];
+        uint32_t nat = 0u;
+        if (kb && b == kb)
+            put(to);
+        for (; h < nh && hit[h] < p + BLOCK; h++) {
+            kick_beat(hit[h] - p);
+            at[nat++] = (uint16_t)(hit[h] - p);
+        }
+        kick_set_beat(spb);
+        kick_pitches(0);
+        kick_render(out + p, BLOCK, at, nat);
+        if (fx)
+            brk_fx_kick(out + p, BLOCK);
+    }
+}
+static double rms(const float *x, uint32_t n)
+{
+    double s = 0.0;
+    uint32_t i;
+    for (i = 0; i < n; i++)
+        s += (double)x[i] * x[i];
+    return sqrt(s / n) + 1e-12;
+}
+#define LEAD (BLOCK * 64u + 50u)         /* (a silence first: a hit less than 9000 samples after another is a roll's) */
+static uint32_t beats(uint32_t *hit, uint32_t n, float spb)
+{
+    uint32_t i;
+    for (i = 0; i < n; i++)
+        hit[i] = LEAD + (uint32_t)((float)i * spb);
+    return n;
+}
+/* the most that one of nine hits differs from the first, from 9 ms on (the old kick has faded out under it), dB of the kick */
+static double unlike(const kit_t *z, float bpm, int fx)
+{
+    uint32_t hit[10], i, j, L;
+    float spb = 44100.0f * 60.0f / bpm;
+    double w = 0.0, r;
+    static float d[44100];
+    kick_init();
+    put(z);
+    beats(hit, 10u, spb);
+    L = (uint32_t)spb - 401u;
+    run(hit[9] + (uint32_t)spb, hit, 10u, spb, 0u, 0, fx);
+    r = rms(out + hit[0] + 400u, L);
+    for (i = 1; i < 10u; i++) {
+        double e;
+        for (j = 0; j < L; j++)
+            d[j] = out[hit[i] + 400u + j] - out[hit[0] + 400u + j];
+        e = rms(d, L);
+        w = e > w ? e : w;
+    }
+    return 20.0 * log10(w / r + 1e-12);
+}
+static const float BPM[] = {130, 140, 150, 155, 160, 165, 170, 175, 180, 190, 200, 215, 230, 240};
+
+/* SCREECH (its resonant band) with WRECK's SUB OCT (a flip-flop on the wave's rising zeros): its last ringing, kept, turned the octave
+ * over at some hits, two kicks in turn */
+static void test_screech(void)
+{
+    kit_t z;
+    uint32_t i, s;
+    plain(&z);
+    z.k.l[KL_SUB].rsv[0] = 35u;          /* (DISTO) */
+    z.src.sc[1] = 60u;                   /* (SCREAM's FADE: the DISTO's own followers from nothing already) */
+    z.wr.type = KICK_WR_SUBOCT;
+    z.wr.amt = 62u;
+    z.wr.tone = 36u;
+    z.wr.mix = 100u;
+    for (s = 30u; s <= 100u; s += 35u)
+        for (i = 0; i < sizeof BPM / sizeof *BPM; i++) {
+            double u;
+            z.k.l[KL_CLICK].rsv[0] = (uint8_t)s;
+            u = unlike(&z, BPM[i], 0);
+            CHECK(u < -60.0, "SCREECH %u, WRECK SUB OCT, %g BPM: a hit is %.0f dB from the first one", (unsigned)s, (double)BPM[i], u);
+        }
+}
+
+int main(void)
+{
+    brk_fx_init();
+    kick_init();
+    kick_rumble_buf(kick_rum_line, KICK_RUM_LEN);
+    test_screech();
+    printf("test_hits: %d checks, %d failed\n", checks, fails);
+    return fails != 0;
+}

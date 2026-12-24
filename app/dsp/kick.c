@@ -1675,6 +1675,8 @@ BRK_COLD static void kv_hit(kv_t *v)
     v->xe = 1.0f;
     v->xw = -1.0f;
     v->sp_env = v->sp_g = 0.0f;          /* (0.9.71: SPLIT from this hit) */
+    v->sc1 = v->sc2 = 0.0f;              /* (24 Dec 2026: SCREECH's band: its last ringing turned WRECK SUB OCT over at some
+                                          * hits: another kick) */
 #if LB_KM2
     v->sa = v->sb = 0.0f;
 #endif
