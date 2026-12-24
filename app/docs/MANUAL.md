@@ -498,9 +498,9 @@ side by side (SYSTEM › DISPLAY's SEL + ALGORITHM: 16 STEPS for one bar across 
 GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE;
 END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP, DIVE OUT, STUTTER END), then the four-bar **schemes**
 (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
-SNARE SPRAY), round. Playing, the change comes at the bar's end. A preset plays as it is; edit it and COPY (MIX K4)
-keeps it in your first empty pattern. **REC + PRESETS** on this page loads a preset straight into the BP pattern you
-are on.
+SNARE SPRAY), round. Playing, the change comes at the bar's end. What you change on a preset is heard but not saved
+(the screen says so, once): COPY (MIX K4) keeps it, its PICK too, in your first empty pattern. **REC + PRESETS** on this
+page loads a preset straight into the BP pattern you are on.
 
 **Each pattern its own break pattern.** Pick a BRK SEQ pattern while P1 plays and it is P1's: come back to P1 and it
 comes back. The header shows it next to the pattern: P1 BP3, P2 AMEN. **REC + ALGORITHM** picks it from any page.
