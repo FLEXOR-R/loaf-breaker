@@ -1024,7 +1024,10 @@ ones are on **SEL + K1–K4** on every page.
 The FM-1 holds **20 kicks**, KICK 1–20, each with everything below. **PRESETS** in the KICK menu (or **SEL + PRESETS**
 on any other page) picks the one playing. A new FM-1 starts with the built-in kicks in them, KICK 1 playing.
 
-**The built-in kicks**, put on the kick selected by the **P** tab's K1 (its volume and steps kept):
+**The built-in kicks**, put on the kick selected by SOUND's K1, **PRESET** (EDIT; its volume, steps, FX1, FX2 kept). The
+wheel starts at **OWN**, its left end: the kick as it is. Turn right for a built-in one, left as far as it goes for OWN
+again: your kick, down to the last setting, switches too, however many you went through, and after a visit to other kicks.
+A built-in one is itself, whatever kick you put it on:
 
 | Kick | Is |
 | --- | --- |
@@ -1041,7 +1044,7 @@ on any other page) picks the one playing. A new FM-1 starts with the built-in ki
 | DOOMCORE | 34 Hz, a very long dark tail |
 
 **Copy a kick**: SEL + ARP in the KICK menu copies it (COPIED KICK n), PRESETS to another, SEL + ARP again pastes it
-there: the whole kick, its volume kept. BODY › OUT K4 has the same as COPY K1 … COPY K20.
+there: the whole kick, its volume kept.
 
 ### The KICK menu (EXPERT)
 
@@ -1072,8 +1075,8 @@ white. Under it, the section's parts; at the foot, the part's four knobs as larg
 
 ### P: how the kick is made
 
-**P** is where a kick starts. K1 puts a built-in kick; K2, K3 and K4 choose how each of its three sources is made. At
-the left end (909, 909, CLICK) the kick is as it always was, to the last sample: nothing changes on a kick you already
+**P** is where a kick starts. K1 puts a built-in kick (OWN, at the left end, the kick as it was); K2, K3 and K4 choose how
+each of its three sources is made. At the left end (909, 909, CLICK) the kick is as it always was, to the last sample: nothing changes on a kick you already
 have until you turn them. Each kick its own, kept with SAVE, copied with SEL + ARP.
 
 | K2 SUB | Its low end is | COLOUR (BODY › SUB K4) |
@@ -1127,10 +1130,11 @@ any of the twelve bases through any of the twelve dirts, all as loud as the kick
 | --- | --- |
 | K1 BASE | OWN (this kick's, as it came), then 909, OLDSKOOL, TERROR, LOW, GRIT, KNOCK, 808, DEEP, REESE, MOTOR, GROWL, GRAVEL: each called by the part that makes it |
 | K2 DIRT | OWN, then CLEAN, BLAST, FAT, SOLID, HAVEN, HEAVY, ROAR, ROUGH, LIVE, HARD, FILTH, SHORT: each called by how it sounds |
-| K3 DARK RAW | Left DARK (its highs closed), right RAW (opened, rougher) |
+| K3 TONE | Left DARK (its highs closed), right RAW (opened, rougher), 0 between |
 | K4 DICE | Right: another kick, a base, a dirt and both moved a little. Left: the one before, down to the kick as it was |
 
-Turn either list back to OWN and that half is yours again. The volume, NOTE, TUNE, END, GATE, FX1, FX2 and the knobs'
+Turn either list back to OWN and that half is yours again. Each wheel's OWN is the kick as it was before you turned that
+wheel: a BASE over a built-in kick has that one for its OWN, a PRESET over a kick you made keeps the one you made. The volume, NOTE, TUNE, END, GATE, FX1, FX2 and the knobs'
 functions are never touched. What MAKE gives is an ordinary kick: every page shows its settings, SAVE keeps it.
 
 ![MAKE: OLDSKOOL through BLAST](img/kick-make.png "MAKE")
@@ -1152,7 +1156,7 @@ functions are never touched. What MAKE gives is an ordinary kick: every page sho
 | SYNTH | DROP: how far above its note the pitch starts | TIME: how long the drop takes, 30–480 ms | SHAPE: the SUB's wave, sine to squared off | HOLD: the SUB held at full before it falls (the long gabber "bwoom") |
 | SYN+ | RUMBLE: the kick into a low feedback line under it | LENGTH: the rumble's echo | ASYM: an uneven drive, warmer | TUNE: the whole kick, ±12 semitones |
 | MACRO | SUB (level, tail, weight) | PUNCH (level, sweep, click) | GRIT (level, dirt, tail) | INTENSITY: the drive into the clipper |
-| OUT | VOLUME | DISTO | SCREAM | PRESET: a built-in kick, then COPY K1–K20 |
+| OUT | VOLUME | DISTO | SCREAM | PRESET: OWN, a built-in kick |
 | STACK | ATTACK: OFF, or the hit of another kick (KICK 1–20) | CROSS: where it hands over, 10–300 ms | FADE: how long, 2–150 ms | SOLO: BOTH, ATTACK, TAIL |
 | TOK | LEVEL: a short pitched tok in front of the kick | TYPE: SQUARE, NOISE, SINE | PITCH: 400 Hz–4 kHz | LENGTH: 2–30 ms |
 

@@ -1,4 +1,4 @@
-# LOAF BREAKER's CUSTOMs (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux
+# LOAF BREAKER, every firmware with its kick (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux
 # et que ce soit pertinent"): KICK › MORE › LEVEL's AUTO GAIN (app/lb_custom.h LB_AG; ui/autogain.c, app.c ag_*, dsp
 # brk_ear, brk_fx_even_out). K1 ALL KICKS, K2 OFF / A BIT / HALF / MOST, K3 a TRIM left on the kick, K4 THIS KICK. The
 # probes: agread a kick's reading (half dBs from -40), agold to be heard as it plays, agsil heard in silence, agown THIS
@@ -174,25 +174,15 @@ expect arp_thru 1
 expect agon 1
 key w8 up
 wait 300
-# the drums THRU the chain: no telling the kick there, no gain at all; AROUND it: back
-tap LFO
-wait 300
-turn SELECT 1 10
-wait 300
-expect mpage 1
-turn K2 -1 10
+# the drums THRU the chain (MIX's ROUTING, S4's page): no telling the kick there, no gain at all; AROUND it: back
+thrufx 1
 wait 1500
 expect drums_chain 1
 expect agon 0
 kick_part 48
 wait 200
 shot autogain_thru.png
-tap LFO
-wait 300
-turn SELECT 1 10
-wait 300
-expect mpage 1
-turn K2 1 10
+thrufx 0
 wait 1500
 expect drums_chain 0
 expect agon 1

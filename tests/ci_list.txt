@@ -235,3 +235,5 @@ stage
 stagekick
 oldsave
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
+kickown
+autogain

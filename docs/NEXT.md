@@ -6,8 +6,11 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
   left end (909, 909, CLICK) nothing changes.
 - **MAKE** (PRESET's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
-  it), any one through any other, as loud as the kick you were on; **DARK / RAW**; **DICE** (right another kick, left the
+  it), any one through any other, as loud as the kick you were on; **TONE** (DARK or RAW); **DICE** (right another kick, left the
   one before, all the way left the kick as it was).
+- **OWN**, at the left end of PRESET, BASE, DIRT and DICE: the kick as it was before you turned the wheel, down to the last setting. Go through the
+  built-in kicks on a kick of yours and come back. A built-in kick is itself, whatever kick you put it on. COPY K1-K20 has left PRESET: SEL + ARP
+  copies a kick, and pastes it on another.
 - Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; GLUE's **LAST** (the finished kick into one last clip);
   TAIL's END, left of OFF, **AIR** (the tail over before the next kick); TAIL GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
@@ -49,8 +52,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › KNOBS' PRESET
-  1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
-  built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
+  1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
   longer pushes the pattern's number, or REC, under the level meter.
 - **One way to go around, the same on every page.** SELECT turns the tabs on top, ALGORITHM the row under them (the kick's parts, SEQ's rows, a

@@ -287,7 +287,8 @@ static void k2_val_in(uint32_t id, uint8_t i, char *t)
 {
     (void)i;
     k2_value(id, t);
-    if (id == K2_END && k2_offz)         /* (AIR just down to nothing: the safety at OFF before END's own turns) */
+    if (id == K2_DARK ? !k2_cur()->dark : id == K2_END && k2_offz)   /* (its middle, 0; AIR just down to nothing: the safety at OFF
+                                          * before END's own turns) */
         t[0] = 0, text_cat(t, "OFF");
 }
 static void k2_turn(uint32_t id, int32_t d)
@@ -297,7 +298,7 @@ static void k2_turn(uint32_t id, int32_t d)
         mk_turn(id, d);
         k2_value(id, t);
         if (!sk_quiet)
-            app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
+            app_say(id == K2_DARK ? "TONE" : K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
         int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
@@ -310,7 +311,7 @@ static void k2_turn(uint32_t id, int32_t d)
         if (!k2_name(id)[0])
             return;                      /* (a mode with no fourth knob, a function's empty one) */
         if (id == K2_COL && !k2_mode(0u)) {
-            app_say("COLOUR", "PICK A SUB: P, K2");
+            app_say("COLOUR", "PICK A SUB: SOUND, K2");
             return;
         }
         if (sk_quiet || !(k2_zero(id) || id == K2_END) || !off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in))

@@ -343,11 +343,6 @@ static void reset_do(uint32_t w)
     }
     changed();
 }
-static void kick_fresh(void)
-{
-    reset_do(RST_KTONE);
-    reset_do(RST_KICK);
-}
 /* RESET ALL's screen: plain words, in four strips of 60 rows (a brain and an ice pick, LOBOTOMIZED, until 4 Dec 2026:
  * FLEXOR, "quelque chose de plus simple, comme du texte") */
 static void draw_lobotomy(void)
