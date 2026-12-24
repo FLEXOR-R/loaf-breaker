@@ -34,6 +34,7 @@ tap PLAY
 wait 200
 # stopped, played again: it follows
 go K1
+wait 60
 tap PLAY
 wait 3500
 expect seq_lane >2
@@ -41,6 +42,7 @@ tap PLAY
 wait 200
 # a step held: the row waits for the hand
 go K1
+wait 60
 tap PLAY
 key w3 down
 wait 3500

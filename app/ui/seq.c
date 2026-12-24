@@ -1514,9 +1514,10 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
         uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
         for (j = 1; !MS_UINOHITS && j < hn; j++)         /* ROLL X2-X4: the step split (its NOTE's number under it) */
             cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, C_BLACK);
-        if (!MS_UINOCOND && cd && cd < 6u)               /* COND: its lower part dark, as much as it is left out */
-            cv_rect(x + 1, y + ch - (ch - 2) * (int32_t)(cd < 4u ? cd : 2u) / 4 - 1, w - 2,
-                    (ch - 2) * (int32_t)(cd < 4u ? cd : 2u) / 4, sv_dim(col));
+        if (!MS_UINOCOND && cd && cd < 6u) {             /* CHANCE: its lower part dark, as much as it is left out; under a NOTE's number, a line as long */
+            int32_t out = cd < 4u ? (int32_t)cd : 2, h = nt ? 2 : (ch - 2) * out / 4;
+            cv_rect(x + 1, y + ch - 1 - h, nt ? (w - 2) * out / 4 : w - 2, h, sv_dim(col));
+        }
         if (!MS_UINONUDGE && sb >> 5)                     /* NUDGE: a white mark, as late as it is */
             cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, C_WHITE);
         if (d == DR_HAT && hat_open(pi, ks))   /* OH: hollow */
@@ -1541,7 +1542,7 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
         char t[4];
         t[0] = nt > 0 ? '+' : '-';
         int_text(nt > 0 ? nt : -nt, t + 1);
-        text_fit(&FONT_T, x - 1, y + ch - 13, w + 2, 11, t, on ? C_BLACK : col, 0);
+        text_fit(&FONT_T, x - 1, y + ch - 14, w + 2, 11, t, on ? C_BLACK : col, 0);
     }
     if (now) {                           /* the step playing: a white frame */
         cv_rect(x - 1, y - 1, w + 2, 1, C_WHITE);
@@ -1563,19 +1564,19 @@ static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t
     for (i = 0; i < 16u; i++) {
         uint32_t k = half * 16u + i, v = p->st[k][0];
         int now = st->playing && st->step == (int32_t)k, sel = edit && k == ui.seq_step;
-        int32_t x = sv_x(i), w = sv_w(i);
-        cv_rect(x, y, w, ch, sel ? C_WHITE : now ? C_BLOCK_HI : (i & 3u) ? C_BLOCK : C_LINE);
-        if (sel)
-            cv_rect(x + 1, y + 1, w - 2, ch - 2, now ? C_BLOCK_HI : C_BLOCK);
+        int32_t x = sv_x(i), w = sv_w(i), up = sroll_of(set.pattern, k) ? 2 : 0, dn = p->st[k][1] || p->st[k][2] & 7u ? 2 : 0;
+        cv_rect(x - sel, y, w + 2 * sel, ch, sel ? C_WHITE : now ? C_BLOCK_HI : (i & 3u) ? C_BLOCK : C_LINE);
+        if (sel)                         /* (in hand: a frame round the cell, two digits have its whole width) */
+            cv_rect(x, y + 1, w, ch - 2, now ? C_BLOCK_HI : C_BLOCK);
         t[0] = 0;
         if (v >= 2u)
             int_text((int32_t)v - 1, t);
         else
             text_cat(t, v ? "." : "-");
-        text_fit(&FONT_T, x, y, w + 1, ch, t, now ? C_BLACK : v >= 2u ? C_HI : C_GRAY, 0);
-        if (p->st[k][1] || p->st[k][2] & 7u)   /* (its own PITCH, REVERSE, HITS: a line at its foot; a ROLL: over it) */
+        text_fit(&FONT_T, x, y + up, w + 1, ch - up - dn, t, now ? C_BLACK : v >= 2u ? C_HI : C_GRAY, 0);
+        if (dn)                          /* (its own PITCH, REVERSE, HITS: a line at its foot; a ROLL: over it) */
             cv_rect(x + 2, y + ch - 2, w - 4, 1, now ? C_BLACK : C_AMB);
-        if (sroll_of(set.pattern, k))
+        if (up)
             cv_rect(x + 2, y + 1, w - 4, 1, now ? C_BLACK : C_WHITE);
     }
 }
@@ -1588,15 +1589,16 @@ static void sv_scene_line(void)          /* THE P ROW: the pattern, its KICK, it
     int_text((int32_t)pat_cur() + 1, t + 1);
     cv_rect(0, 0, 28, 13, on ? C_HI : C_BLOCK);
     text_in(0, 0, 28, 13, t, on ? C_BLACK : C_HI, 0, 0);
+    if (!s[0] && !s[1] && s[2] == PL_SAME) {
+        cv_rect(SQ_X, 0, 208, 13, C_BLOCK);
+        text_in(SQ_X, 0, 208, 13, SQ_SAME, on ? C_WHITE : C_GRAY, 0, 0);
+        return;
+    }
     for (i = 0; i < 3u; i++) {
         int32_t x = SQ_X + (int32_t)i * 70;
         scene_value((int)i, t);
         cv_rect(x, 0, 68, 13, C_BLOCK);
         text_in(x, 0, 68, 13, t, (i == 2u ? s[2] == PL_SAME : !s[i]) ? C_DIM : on ? C_WHITE : C_GRAY, 0, 0);
-    }
-    if (!s[0] && !s[1] && s[2] == PL_SAME) {
-        cv_rect(SQ_X, 0, 208, 13, C_BLOCK);
-        text_in(SQ_X, 0, 208, 13, SQ_SAME, on ? C_WHITE : C_GRAY, 0, 0);
     }
 }
 static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: what it brings, its four bars' map, one bar of every row, large */
@@ -1892,8 +1894,7 @@ static int sq_algo(int32_t d)
         sl = (sl + (d > 0 ? 1u : NSEQL)) % (NSEQL + 1u);
     while (sl < NSEQL && ((LB_NOBRK && sl < SL_KICK) || !sl_active(pat_now(), sl)));
     ui.seqv = sl == NSEQL ? SV_SCENE : SV_BAR;
-    if (sl < NSEQL)
-        ui.seq_lane = (uint8_t)sl;
+    ui.seq_lane = (uint8_t)(sl < NSEQL ? sl : SL_FIRST);   /* (P: EDIT opens the kick's sound, as anywhere) */
     if (step && sl < SL_KICK)            /* (writing step by step: from there on) */
         rec_step = (uint8_t)(sl * 16u + rec_step % 16u);
     ui.seq_manual = 1u;
@@ -1937,8 +1938,10 @@ static uint32_t sq_lit(const brk_status_t *st)
     static uint8_t rec, at;
     uint32_t m;
     if (step_entry()) {
-        if (!rec)                        /* (REC on: written from the step in hand) */
+        if (!rec) {                      /* (REC on: written from the step in hand) */
             rec_step = ui.seq_step;
+            step_say("REC");
+        }
         if (at != brk_at()) {            /* (a key let go: the next step is in hand) */
             at = ui.seq_step;
             ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -2001,8 +2004,8 @@ static int sq_cmd(const char *cmd, const char *a, const char *b)
     pg_go(R_SQ, 0u);
     pg_seen();                           /* (sq_in: the first drum's bar 1) */
     ui.seqv = sl == NSEQL ? SV_SCENE : SV_BAR;
-    if (sl < NSEQL)
-        ui.seq_lane = (uint8_t)sl;
+    ui.seq_lane = (uint8_t)(sl < NSEQL ? sl : SL_FIRST);
+    ui.seq_manual = 1u;                  /* (as ALGORITHM's hand: playing, the row stays) */
     ui.redraw |= RG_ALL;
     return 1;
 }
