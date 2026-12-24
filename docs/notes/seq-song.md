@@ -28,6 +28,7 @@
     pattern; a kick's onto a key of KICK KEYS (`kq_copy`); one clip with the bank's: the last copied. On P: SEL + SEQ COPIES A PATTERN. SEL + SEQ `pat_copy_paste`
     takes the scene with it, `undo_mark` / `undo_pattern` hold it too (a pattern whole: `pat_whole_t`, `pat_take`, `pat_give`; before, a paste forgot the kick
     and the break). Both make heard only what they change on the P row (`scene_put`): a kick taken by hand since stays when a bar's HITS are undone.
+    A paste has its own mark (UNDO_PASTE; it shared the clear's: SEL + REC within 1.5 s of it was one change with it, SEL + SAVE took both back).
   - PRESETS stops on a pattern that has only a KICK, a BREAK or a BRK SEQ of its own (`pat_wrote`). FOLLOW has no knob left: ON, a save that holds it OFF is
     respected (bk[BK_SEQ] bit 0; `follow 0` in a scenario).
   - Repaired on the way: SEQ held + K1 on a break's row turned the fourth byte of its steps, the drums' lengths and bars 3-4 (0.9.138 has it still); a step

@@ -199,6 +199,43 @@ wait 100
 expect bar_K1 4369
 expect skick 6
 expect kslot 5
+# SEL + REC right after a paste is taken back alone: the pattern pasted stays
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect skick 2
+turn PRESET -1 10
+wait 200
+press SEL
+wait 40
+tap SEQ
+wait 40
+release SEL
+wait 100
+expect_msg COPIED
+turn PRESET 1 10
+wait 200
+expect pattern 1
+press SEL
+wait 40
+tap SEQ
+wait 200
+expect skick 6
+tap REC
+wait 200
+expect skick 0
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect skick 6
+expect sbrk 2
+expect pbp 255
+expect bar_K1 4369
+expect kslot 5
 # KICK KEYS and back: PATTERN on KICK's bar 1 again
 tap SEQ
 wait 200
