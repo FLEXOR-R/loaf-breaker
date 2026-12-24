@@ -1017,6 +1017,27 @@ static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) 
     return (uint32_t)w == i;             /* (the first empty one: a new pattern) */
 }
 #endif
+static void pat_said(uint32_t p)         /* (the pattern picked, and the kick and the break it brings: "P2  KICK 7, UPDOWN", SPEC 2.0) */
+{
+    uint32_t k = LB_NOKICK || kfxm.sck[p] > KICK_MEMS ? 0u : kfxm.sck[p], b = kfxm.scb[p] > n_breaks ? 0u : kfxm.scb[p];
+    char n[12], t[24] = "KICK ";
+    if (!k && !b) {
+        say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)p + 1, "");
+        return;
+    }
+    n[0] = 0;
+    text_cat(n, playing_now() ? "NEXT P" : "P");
+    int_text((int32_t)p + 1, n + text_n(n));
+    if (k)
+        int_text((int32_t)k, t + 5);
+    else
+        t[0] = 0;
+    if (b) {
+        text_cat(t, k ? ", " : "");
+        text_cat(t, break_name(b - 1u));
+    }
+    app_say(n, t);
+}
 static int pat_pick_at_drop(int32_t d);  /* (scene.c) */
 static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the end of the one
                                           * playing, its longest lane); past P64 the chains C1-C8, then P1 again */
@@ -1048,7 +1069,7 @@ static void pattern_pick(int32_t d)      /* PRESETS: the next or previous patter
         pat_apply();
         set_dirty = 1u;
     }
-    say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", want + 1, "");
+    pat_said((uint32_t)want);
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
 }
 static int8_t lit_head = -1;             /* (0.9.57: the step playing on a lane's page, 0..15, -1 none: leds() shows it

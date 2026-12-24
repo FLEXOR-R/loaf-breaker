@@ -416,7 +416,7 @@ static int ed_step(const uint8_t *u)
             set_dirty = 1u;
         }
         if (ok)
-            say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)want + 1, "");
+            pat_said(want);
     } else if (op == 6u) {
         ok = undo_idx < NPAT;
         undo_pattern();                  /* (the pattern's, whatever page the FM-1 shows) */

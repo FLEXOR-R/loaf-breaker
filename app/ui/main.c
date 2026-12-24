@@ -380,8 +380,10 @@ static void break_poll(void)
         uint32_t i = (uint32_t)brk_pick;
         brk_pick = -1;
         ui.redraw |= RG_HEAD;
+        msg_keep = (uint8_t)!playing_now();   /* (stopped: brought by a pattern pasted, cleared, its P row turned: that was said) */
         if (i != set.brk)
             break_ask(i);
+        msg_keep = 0u;
     }
     {                                    /* (the main loop's frames, how far apart: the slowest lately) */
         uint32_t dt = now - last;

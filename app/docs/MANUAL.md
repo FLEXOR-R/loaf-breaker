@@ -830,7 +830,8 @@ break's steps are written where they are and nowhere else.
 
 **The P row: a pattern that brings its sound.** Turn KICK or BREAK there and you hear it at once, and each time the pattern
 comes in it brings it back. All the way left is SAME: nothing is brought, the sound you have stays. BRK SEQ's THE BREAK is
-the break as it was recorded, while this pattern plays.
+the break as it was recorded, while this pattern plays. As you pick a pattern, the header says what comes with it:
+P2 KICK 7, UPDOWN 165.
 
 ### A step held
 

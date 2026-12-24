@@ -274,3 +274,57 @@ expect skick 7
 expect sbrk 3
 expect pbp 1
 expect swing 54
+# what a pattern brings is said once, with its number (SPEC 2.0), stopped and playing: its kick's and its break's names went over it each in
+# turn, and over PASTED, UNDO; nothing of its own: the number alone
+go P
+wait 100
+turn K1 2 10
+wait 200
+expect skick 9
+turn PRESET -1 10
+wait 300
+expect_msg P1 / KICK 6, 
+expect kslot 5
+expect brk 1
+turn PRESET 1 10
+wait 300
+expect_msg P2 / KICK 9, 
+expect kslot 8
+expect brk 2
+press SEL
+wait 40
+tap SEQ
+wait 40
+release SEL
+wait 100
+turn PRESET 1 10
+wait 300
+expect_msg PATTERN / 3
+press SEL
+wait 40
+turn ALGO 1 10
+wait 40
+release SEL
+wait 300
+expect brk 3
+press SEL
+wait 40
+tap SEQ
+wait 40
+release SEL
+wait 300
+expect_msg PASTED / P2 > P3
+expect brk 2
+turn PRESET -2 10
+wait 1500
+expect brk 1
+tap PLAY
+wait 300
+turn PRESET 1 10
+wait 700
+expect_msg NEXT P2 / KICK 9, 
+wait 5000
+expect pattern 1
+expect kslot 8
+expect brk 2
+tap PLAY

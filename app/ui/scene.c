@@ -60,8 +60,9 @@ static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits
 {
     if (k && k <= n_breaks && k - 1u != set.brk) {
         brk_by_drop = 2u;
+        msg_keep = 1u;
         break_ask(k - 1u);
-        brk_by_drop = 0u;
+        msg_keep = brk_by_drop = 0u;
     }
 }
 static void scene_poll(void)             /* the pattern come in: its kick; the one to come: its break, in its last loop */
@@ -86,8 +87,11 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
             drop_k0 = (uint8_t)k;
             if (drop_kick_back)          /* (come in during a build that has a kick of its own: at the drop) */
                 drop_kick_back = (uint8_t)k;
-            else if (k - 1u != set.kslot)
+            else if (k - 1u != set.kslot) {
+                msg_keep = (uint8_t)!playing_now();
                 kick_mem_go(k - 1u);
+                msg_keep = 0u;
+            }
         }
         if (seen >= 0 && !(drop_left & 2u))   /* (asked too late, or stopped: now) */
             scene_brk(kfxm.scb[p]);

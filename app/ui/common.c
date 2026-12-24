@@ -1502,9 +1502,12 @@ static void tenths_text(int32_t v, char *b)   /* 1700 -> "170.0" */
     text_cat(b, t);
 }
 
+static uint8_t msg_keep;                 /* (the message up stays: what a pattern brings with it is said with its number, pat_said) */
 void app_say(const char *a, const char *b)
 {
     uint32_t i;
+    if (msg_keep)
+        return;
     LC_SAID(a);
     LC_SAID(b);
     for (i = 0; i < 23u && a && a[i]; i++)
