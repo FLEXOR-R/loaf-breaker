@@ -2227,7 +2227,7 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
  * thirteen keys (the eleven on the strip under it, with its four knobs: draw_foot), then this page's own */
 static void draw_help(void)
 {
-    uint32_t rec = ui.help == 2u, r = pg_row(), top = pg_top(), i, j, b, f;
+    uint32_t rec = ui.help == 2u, top = pg_top(), i, j, b, f;
     uint16_t c = rec ? C_HI : C_AMB;     /* (as its cards) */
     int32_t x;
     for (b = 0; b < 2u; b++) {

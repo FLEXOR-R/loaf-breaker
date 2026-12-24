@@ -107,7 +107,8 @@
   Decided where the plan was silent, to be told to FLEXOR if they meet it: a held step's settings and a paste write their own bar, only steps go on to the
   next bars; a pattern that has only a kick or a break of its own counts as written on PRESETS' wheel; RESET on KICK KEYS can be taken back too; step by
   step, the writing starts from the step in hand, not from step 1; the P row has no copy of its own (the screen says SEL + SEQ). A name for a pattern
-  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings.
+  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings. On the CUSTOMs, where the kick is the one drum, PATTERN shows its four
+  bars, a line each, in the three other drums' place.
   On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.
 - **ENV on its doors, and what a pattern, a drop, a chain bring** (24 Dec 2026, step S1e, branch `next-s1e`): DROP in three parts, CHAIN with C1-C8 then B1-B8 (ui/track.c);
   a drop that lands on something, a pattern picked in a build, a hand's pick that stays (ui/scene.c, seq-song.md); the chain picked kept by SAVE; the sixth break's
@@ -117,3 +118,15 @@
   Decided where the plan was silent, to be told to FLEXOR if they meet it: with BARS NONE the four of SOUND wait too, the RISER and the SWEEP having no build to
   rise in; a pattern counts as written with a kick, a break or a BRK SEQ pattern of its own, without a step; a chain kept that can't play any more is forgotten only
   when another is picked; YOUR TRACKS WERE SONGS is said once for ever, not at each power-on.
+- **What every page has** (24 Dec 2026, step S1d, branch `next-s1d`): the frame the pages stand in. The tabs, the lower row (one drawing for the machine), the four cards and those that wait, the header's
+  name and sentence, SEL's and REC's cards and their one rule, a button pressed again, SEL + FX, a key held over a page that goes on, a PLAY that says why, what is turned is heard, another
+  version's save said. All of it is in ui.md's first entry, keys.md's and midi-saves.md's. FLEXOR's rule of 24 Dec (SELECT on top, ALGORITHM under it) is proved on the thirty-eight tabs by
+  the scenario `stage`: what ALGORITHM moved is what the lower row, the row or the line lit says.
+  Found by the old walks and by looking, repaired: FX2 of the KICK out of ALGORITHM's reach, SEL + PRESETS there the pattern where it is the kick, SEL + REC there a layer's effect instead of the
+  slot's; SEL's card opened over REC's; an empty frame where a knob has nothing to do.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: on SYNC, ALGORITHM and PRESETS keep turning the notes' channel and NOTES IN until S5 gives them K3; PRESETS does nothing on SETUP, so 2ND CORE
+  has no knob any more (it goes with KEYS AND KNOBS in RESET); a knob without a card turns nothing on today's pages too; a second in hand under 0.3 s on HOME lands on PERFORM; SEL and REC held
+  longer than a tap open no card.
+  Thirty-two scenarios of functions that are gone went with them (what they checked of a save is in `oldsave`), forty-four were walked again, seven are new.
+  Left for the pages to come: the KICK's own chips and SEL + REC's sentence on its parts (S2), LAYOUT reading LOAF so that KEYS: THE BREAK / THE KICK say so (S5), SCREEN without its ROLL VIEW, KEYS without
+  its two accepted texts (S5); `as_fam_turn`, `hk_fam_turn` (assign.c) are no longer called; LB_BORROW's code waits for S8.
