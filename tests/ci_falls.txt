@@ -8,9 +8,6 @@
 # S2
 kickcopy S2 its function has moved
 kickkeep S2 its function has moved
-klab S2 its function has moved
-kreset S2 its function has moved
-wavetable S2 its function has moved
 
 # S3
 drumfx S3 its function has moved
@@ -46,7 +43,6 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-stagekick S2 the KICK's own chips and sentences, once its door is filled
 layout S5 0 texts: none is left. The parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio

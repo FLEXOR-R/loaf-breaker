@@ -233,4 +233,5 @@ heldpage
 heard
 stage
 stagekick
+kickpages                # (KICK's thirty parts: each card turns the very setting its old part did, by its number; the wheels, FX1 and FX2)
 oldsave

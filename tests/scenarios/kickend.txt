@@ -4,24 +4,24 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
+turn SELECT 3 10
 wait 300
-expect kpage 15
-turn K4 49 60
+turn ALGO 1 10
+wait 300
+at TAIL 1
+turn K1 49 60
 wait 200
 expect kl_end 49
-turn K4 1 60
+turn K1 1 60
 wait 200
 expect kl_end 50
-turn K4 39 60
+turn K1 39 60
 wait 200
 expect kl_end 89
-turn K4 5 60
+turn K1 5 60
 wait 1500
 expect kl_end 89
 shot kickend.png
-turn K4 -40 60
+turn K1 -40 60
 wait 200
 expect kl_end 49

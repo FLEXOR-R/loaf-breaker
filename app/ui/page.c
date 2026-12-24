@@ -120,6 +120,10 @@ static uint32_t pg_at(uint32_t *part)
     uint32_t i;
     if (ui.page == PG_KICK || KEQ_PG || IS_KFX()) {
         i = R_KP + kp_where(part);
+        if (i > R_KFX) {                 /* (an old part, by its number: no tab) */
+            *part = 0u;
+            return PG_NONE;
+        }
         *part += ROW[i].first;
         return i;
     }
@@ -195,7 +199,7 @@ static uint32_t pg_parts(uint32_t r)     /* (how many of a line's parts are in t
 static int pg_low(void)
 {
     uint32_t r = pg_row();
-    return r < ROWS && (pg_on() || (ROW[r].door != D_KP && ROW[r].door != D_DP)) && pg_parts(r) > 1u;
+    return r < ROWS && (pg_on() || ROW[r].door != D_DP) && pg_parts(r) > 1u;
 }
 
 /* the heights: a door's from its line, a page of before by its name */
@@ -228,17 +232,13 @@ static const struct { const char *const *say, *const *part; } PG_W[DOORS] = {
 };
 static const char *pg_sent(uint32_t r, uint32_t p)
 {
-    static char t[20];
     const page_t *x = pg_door(r);
     if (x->say)
         return x->say[p];
+    if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
+        return KP_NEW;
     if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
         return FX_SAY[fx_sl(p)->type];
-    if (ROW[r].door == D_KP && !x->name) {   /* (the KICK's parts of before: today's word, theirs aren't the seven tabs' yet) */
-        t[0] = 0;
-        kick_part_name(kick_part(), t);
-        return t;
-    }
     return PG_W[ROW[r].door].say ? PG_W[ROW[r].door].say[p] : "";
 }
 static const char *pg_chip(uint32_t r, uint32_t p)
@@ -415,11 +415,6 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_KP:
-        if (r == R_KFX)                  /* (FX1, FX2: the table's two) */
-            return 0;
-        kick_sect_step(d);               /* (the section's parts) */
-        break;
     case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
     case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
@@ -436,12 +431,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 static int pg_presets0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_KP:
-        if (IS_KFX())                    /* (FX1, FX2: the effect, no knob has it there) */
-            fx_type_turn(d);
-        else
-            kick_mem_turn(d);
-        break;
 #if !LB_CUT_DRUMS
     case D_DR: perc_kit_turn(d); break;
 #endif

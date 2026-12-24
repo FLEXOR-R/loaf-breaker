@@ -10,10 +10,10 @@ wait 300
 turn SELECT 4 10
 wait 300
 expect ksect 4
-turn ALGO 7 10
+turn ALGO 4 10
 wait 300
-expect kpage 26
-turn K1 9 10
+at DIST 4
+turn K1 1 10
 wait 200
 expect wrtype 10
 expect wramt 50
@@ -21,34 +21,34 @@ shot kickglue_gabber.png
 turn SELECT 1 10
 wait 300
 expect ksect 5
-turn ALGO 3 10
+turn ALGO 1 10
 wait 300
-expect kpage 36
+at EQ 1
 expect meg0 0
-turn K2 6 10
+turn K1 6 10
 wait 200
 expect meg0 6
-turn K1 2 10
+turn K4 2 10
 wait 200
 expect meband 2
-turn K2 -8 10
+turn K1 -8 10
 wait 200
-turn K3 5 10
+turn K2 5 10
 wait 200
-turn K4 6 10
+turn K3 6 10
 wait 200
 shot kickglue_meq.png
 turn SELECT -1 10
 wait 300
-turn ALGO 1 10
+turn ALGO 2 10
 wait 300
-expect kpage 37
+at DIST 6
 expect glclip 0
-turn K1 2 10
+turn K2 2 10
 wait 200
 expect glclip 2
 expect glpush 9
-turn K2 6 10
+turn K3 6 10
 wait 200
 expect glpush 15
 shot kickglue_glue.png

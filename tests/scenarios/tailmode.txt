@@ -6,12 +6,11 @@
 wait 4200
 tap EDIT
 wait 300
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
+turn SELECT 3 10
 wait 300
-expect kpage 15
+at TAIL 0
 expect kl_mode 0
+card K2 -
 turn K1 1 60
 wait 200
 expect kl_mode 1
@@ -35,19 +34,13 @@ expect kl_mode 4
 turn K1 -1 60
 wait 200
 expect kl_mode 3
-turn ALGO 1 10
-wait 300
-expect kpage 16
-turn K4 10 60
+turn K2 10 60
 wait 200
 expect kl_amt 70
 shot taildirty.png
-turn K4 -40 60
+turn K2 -40 60
 wait 200
 expect kl_amt 0
-turn ALGO -1 10
-wait 300
-expect kpage 15
 turn K1 -1 60
 wait 200
 expect kl_mode 2
@@ -55,8 +48,6 @@ expect kl_amt 50
 turn K1 -2 60
 wait 200
 expect kl_mode 0
-turn ALGO 1 10
-wait 300
-turn K4 5 60
+turn K2 5 60
 wait 200
 expect kl_amt 50
