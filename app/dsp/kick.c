@@ -3423,11 +3423,9 @@ BRK_COLD uint32_t kick_cost(uint16_t *w)
 typedef struct {
     kc_t c;
     kv_t v;
-    uint32_t n, per, i, s, rgb, on;
-    float l1, l2, e[4], pk[4], h;
+    uint32_t n, per, i, s, on;
+    float l1, l2, e[4], pk[4];
     uint8_t (*col)[4];
-    uint8_t *px;
-    int8_t *wv;
 #if LB_KM2
     uint8_t *hz;                         /* (22 Dec 2026, MOTEUR 2) the SUB's note as it falls (kick_pic_note), its phase last
                                           * seen, a column's turns */
@@ -3437,8 +3435,7 @@ typedef struct {
 float brk_pic_mem[BRK_PIC_WORDS] BRK_POOL __attribute__((aligned(8)));   /* (2 Dec 2026: kp here, perc.c's pp too) */
 _Static_assert(sizeof(kp_t) <= sizeof brk_pic_mem, "the kick's picture's work fits brk_pic_mem");
 #define kp (*(kp_t *)brk_pic_mem)
-BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], uint8_t *px, int8_t *wv, uint32_t n,
-                             uint32_t ms, uint32_t height)
+BRK_COLD void kick_pic_start(const kick_t *k, uint8_t (*col)[4], uint32_t n, uint32_t ms)
 {
     kick_lab_t lab = *(const kick_lab_t *)&p_lab;
     uint32_t j;
@@ -3449,11 +3446,7 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
     kp.n = n;
     kp.per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
     kp.i = kp.s = 0u;
-    kp.rgb = rgb;
     kp.col = col;
-    kp.px = px;
-    kp.wv = wv;
-    kp.h = (float)height;
     kp.l1 = kp.l2 = 0.0f;
     for (j = 0; j < 4u; j++)
         kp.e[j] = kp.pk[j] = 0.0f;
@@ -3563,7 +3556,7 @@ BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
         kp.hzs += brk_absf(dp > 0.5f ? dp - 1.0f : dp < -0.5f ? dp + 1.0f : dp);
 #endif
         float b[4];                      /* (kick_rgb's bands, each followed ~15 ms down; 24 Dec 2026: the one view, the
-                                          * level and wave's, which rgb 0 asked for, out of the FM-1 with its page) */
+                                          * level and wave's out of the FM-1 with its page) */
         kp.l1 += (x - kp.l1) * 0.0285f;
         kp.l2 += (x - kp.l2) * 0.356f;
         b[0] = brk_absf(kp.l1);

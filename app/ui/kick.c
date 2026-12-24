@@ -2947,7 +2947,7 @@ static void draw_kick(const brk_status_t *st)
         kv_kick(&kk, sy);
         lu_cancel();                     /* (18 Dec 2026: LEVEL's measure out of the pictures' words, its own begun again
                                           * when its page is back) */
-        kick_pic_start(&kk, 1u, kv_rgb_n, 0, 0, KV_W, KV_MS, (uint32_t)KV_AMP);
+        kick_pic_start(&kk, kv_rgb_n, KV_W, KV_MS);
 #if LB_KM2
         kick_pic_note(kv_hz_n);
 #endif

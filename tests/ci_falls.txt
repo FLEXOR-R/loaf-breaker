@@ -5,8 +5,6 @@
 #   custom:NAME STEP [words]     the same on the CUSTOMs' build alone (tests/ci_custom.txt)
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
-# S2
-
 # S3
 drumfx S3 its function has moved
 drumpage S3 its function has moved

@@ -705,7 +705,7 @@ static uint32_t edx_rgb(const uint8_t *u, uint8_t *o)
         kv_job = pw_job = 0u;
         ui.redraw |= RG_BLOCKS;
         if (what == 0u) {
-            kick_pic_start(&set.kick, 1u, col, 0, 0, 240u, ms, 0u);
+            kick_pic_start(&set.kick, col, 240u, ms);
             while (!kick_pic_step(4096u))
                 ;
         }

@@ -3175,7 +3175,7 @@ static void test_kick(void)
         for (pass = 0; pass < 2u; pass++) {
             for (w = 0; w < BRK_PIC_WORDS; w++)
                 brk_pic_mem[w] = pass ? 3.0e4f : 0.0f;
-            kick_pic_start(&r, 1u, pass ? cb : ca, 0, 0, 60u, 500u, 40u);
+            kick_pic_start(&r, pass ? cb : ca, 60u, 500u);
             while (!kick_pic_step(4096u))
                 ;
         }
