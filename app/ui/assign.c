@@ -151,58 +151,58 @@ static void draw_list(int hk)
     int32_t cur = hk ? (int32_t)as_at(home_k4()) : as_cur(as_foc);
     uint32_t band, k, r, top;
     char t[16];
-    top = cur < 3 ? 0u : (uint32_t)cur - 3u;   /* (the list's eight rows, the knob's own the fourth when it can) */
-    if (top > AS_N - 8u)
-        top = AS_N - 8u;
+    top = cur < 2 ? 0u : (uint32_t)cur - 2u;   /* (the list's six rows, the knob's own the third when it can: over the lower row) */
+    if (top > AS_N - 6u)
+        top = AS_N - 6u;
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_begin(240, 43, C_BLACK);
         if (hk) {                        /* (left: HOME's K4, one card the height of the list) */
             uint32_t f = home_k4();
-            int32_t y = -(int32_t)band * 52;
-            cv_rect(0, y, 92, 103, C_BLOCK_HI);
+            int32_t y = -(int32_t)band * 43;
+            cv_rect(0, y, 92, 84, C_BLOCK_HI);
             cv_text(3, y + 3, &FONT_T, "HOME", C_BLACK);
             cv_text(3, y + 14, &FONT_XS, "K4", C_BLACK);
-            cv_text(3, y + 40, &FONT_XS, f == 10u ? "SUB DECAY" : sk_short(f), C_BLACK);
+            cv_text(3, y + 32, &FONT_XS, f == 10u ? "SUB DECAY" : sk_short(f), C_BLACK);
             selk_value(f, 0, t);
-            cv_text(3, y + 58, &FONT_XS, t, C_WHITE);
-            cv_rect(3, y + 92, 86, 4, C_BLACK);
-            cv_rect(3, y + 92, (int32_t)(sk_norm(f, 0) * 86.0f + 0.5f), 4, C_WHITE);
+            cv_text(3, y + 50, &FONT_XS, t, C_WHITE);
+            cv_rect(3, y + 74, 86, 4, C_BLACK);
+            cv_rect(3, y + 74, (int32_t)(sk_norm(f, 0) * 86.0f + 0.5f), 4, C_WHITE);
         }
         for (k = band * 2u; !hk && k < band * 2u + 2u; k++) {   /* (left: the four knobs) */
-            int32_t y = (int32_t)(k % 2u) * 26;
+            int32_t y = (int32_t)(k % 2u) * 21;
             int on = k == as_foc;
             uint32_t f = as_kf(k);
-            cv_rect(0, y, 92, 25, on ? C_BLOCK_HI : C_BLOCK);
+            cv_rect(0, y, 92, 20, on ? C_BLOCK_HI : C_BLOCK);
             t[0] = 0;
             text_cat(t, as_kname(k));
             int_text((int32_t)k + 1, t + 7);
-            text_in(1, y, 88, 10, t, on ? C_BLACK : C_DIM, 0, 1);   /* (15 Dec 2026: each line in its band, on its ink) */
-            text_in(1, y + 10, 88, 11, f == AS_NONE ? "-" : sk_short(f), on ? C_BLACK : C_WHITE, 1, 1);
-            cv_rect(60, y + 21, 29, 2, on ? C_BLACK : C_LINE);   /* (its value's bar) */
+            text_in(1, y, 58, 9, t, on ? C_BLACK : C_DIM, 0, 1);   /* (15 Dec 2026: each line in its band, on its ink) */
+            text_in(1, y + 9, 88, 11, f == AS_NONE ? "-" : sk_short(f), on ? C_BLACK : C_WHITE, 1, 1);
+            cv_rect(60, y + 4, 29, 2, on ? C_BLACK : C_LINE);   /* (its value's bar) */
             if (f != AS_NONE)
-                cv_rect(60, y + 21, (int32_t)(sk_norm(f, 0) * 29.0f + 0.5f), 2, on ? C_WHITE : C_HI);
+                cv_rect(60, y + 4, (int32_t)(sk_norm(f, 0) * 29.0f + 0.5f), 2, on ? C_WHITE : C_HI);
         }
-        for (r = band * 4u; r < band * 4u + 4u; r++) {   /* (right: the list, 13 rows each) */
+        for (r = band * 3u; r < band * 3u + 3u; r++) {   /* (right: the list, 14 rows each) */
             uint32_t at = top + r, f = AS_ORD[at], g = as_fam(at), j;
-            int32_t y = (int32_t)(r % 4u) * 13;
+            int32_t y = (int32_t)(r % 3u) * 14;
             int on = (int32_t)at == cur;
             uint16_t fc = (g & 1u) ? C_WHITE : C_AMB;   /* (0.9.86, FLEXOR: "des délimitations pleines pour toutes les
                                           * tuiles", the families' names alternating in colour: every row a full tile,
                                           * a stripe of its family's colour on its left) */
-            cv_rect(95, y, 145, 12, on ? C_HI : C_BLOCK);
-            cv_rect(95, y, 2, 12, on ? C_BLACK : fc);
+            cv_rect(95, y, 145, 13, on ? C_HI : C_BLOCK);
+            cv_rect(95, y, 2, 13, on ? C_BLACK : fc);
             if (at == AS_FAM_AT[g] || r == 0u)   /* (a family's first, and the list's top row: its name) */
-                text_in(97, y, 36, 12, AS_FAM_NAME[g], on ? C_BLACK : fc, 0, 1);
-            text_in(132, y, 88, 12, SK_NAME[f % SK_N], on ? C_BLACK : C_WHITE, 1, 1);
+                text_in(97, y, 36, 13, AS_FAM_NAME[g], on ? C_BLACK : fc, 0, 1);
+            text_in(132, y, 88, 13, SK_NAME[f % SK_N], on ? C_BLACK : C_WHITE, 1, 1);
             for (j = 0; j < 4u; j++)     /* (the other knobs that have it) */
                 if ((hk || j != as_foc) && as_kf(j) == f) {
                     t[0] = 'K';
                     t[1] = (char)('1' + j);
                     t[2] = 0;
-                    text_in(222, y, 16, 12, t, on ? C_BLACK : C_HI, 0, 0);
+                    text_in(222, y, 16, 13, t, on ? C_BLACK : C_HI, 0, 0);
                 }
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_blit(0, 88u + band * 43u);
     }
 }
 
