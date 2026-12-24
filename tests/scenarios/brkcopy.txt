@@ -1,0 +1,48 @@
+# LOAF BREAKER (24 Dec 2026): BRK SEQ, MIX's K4 COPY of a built-in preset keeps the PICK it plays with (the presets' one,
+# not the preset's own bytes: the copy played other slices than the preset, FIRST or FOLLOW whatever was set). ppat
+# plpick plk (LENGTH * 1000 + steps on).
+#   app/build/host/loaf-breaker_host tests/scenarios/brkcopy.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+# AMEN, the first preset (code 16), with the PICK the presets begin with, FOLLOW
+turn PRESET 16 10
+wait 200
+expect ppat 16
+expect plpick 1
+# its MIX row (ALGORITHM one left from the kick's bar 1: round), COPY: into BP1, the first empty, FOLLOW too
+turn ALGO -1 10
+wait 100
+expect plrow 20
+turn K4 5 30
+wait 200
+expect ppat 0
+expect_msg BRK SEQ COPY TO
+expect plpick 1
+# the presets' PICK RANDOM, a scheme copied: BP2, RANDOM
+turn PRESET -14 10
+wait 200
+expect ppat 36
+turn K3 2 10
+wait 200
+expect plpick 3
+expect_msg PICK / RANDOM
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plpick 3
+expect_msg BRK SEQ COPY TO / BP2

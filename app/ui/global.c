@@ -1392,9 +1392,11 @@ static void poly_turn(int i, int32_t d)
                         return;
                     }
                 }
+                s = pl_pick();           /* (24 Dec 2026: a preset's PICK, the presets' one, isn't in *p) */
                 set2.pl[to] = *p;
                 set2.plx[to] = *x;
                 set2.pl_cur = (uint8_t)to;
+                pl_pick_put(s);
                 pl_assign();
                 pl_name(to, t);
                 app_say("BRK SEQ COPY TO", t);
