@@ -22,7 +22,7 @@ expect shown -1
 expect rollv 0
 tap PLAY
 wait 300
-# nothing on GLO names a knob or a wheel that has nothing to turn: SCREEN has no ROLL VIEW, SETUP no PRESETS (2ND CORE's, until 24 Dec 2026)
+# its card is out of GLO, SCREEN; what is saved stays
 texts
 pg SCREEN
 wait 400
@@ -31,10 +31,3 @@ expect_no_text ROLL VIEW
 turn K3 2 60
 wait 100
 expect rollv 0
-cards
-texts
-pg SETUP
-wait 400
-expect_text AUTO SAVE
-expect_no_text PRESETS
-expect_no_text 2ND CORE

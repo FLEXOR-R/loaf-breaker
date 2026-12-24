@@ -2333,3 +2333,20 @@ at RESET
 tap GLO
 wait 60
 at SYNC
+
+# a card, or a word of the picture, only for a knob or a wheel that turns something (rule 1; 24 Dec 2026: METER, KICK EQ, ROLL VIEW and SETUP's
+# PRESETS 2ND CORE had lost what they turned and were still there)
+texts
+pg SYNC
+wait 400
+expect_text CLOCK OUT
+expect_no_text METER
+cards
+texts
+pg SETUP
+wait 400
+expect_text AUTO SAVE
+expect_no_text KICK EQ
+expect_no_text PRESETS
+expect_no_text 2ND CORE
+cards
