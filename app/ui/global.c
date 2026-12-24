@@ -117,7 +117,7 @@ static void global_value(int i, char *t)
             text_cat(t, SFX_NAME[e]);
         else if (i == 1)
             text_cat(t, SFX_ON(e) ? "ON" : "OFF");
-        else if (i == 2)                 /* (2 Dec 2026, FLEXOR: ROLL VIEW, a roll key held) */
+        else if (i == 2 && !LAY_NO_HPIC) /* (2 Dec 2026, FLEXOR: ROLL VIEW, a roll key held) */
             text_cat(t, RV_NAME[rv_mode()]);
         return;                          /* (K3 DRUM FILTER and K4 KICK SWITCH until 0.9.96: MIX › FILTERS since) */                          /* (K4 EDIT VIEW and PRESETS DRUM VIEW ZOOM until 0.9.28: KICK › KNOBS › TOOLS) */
     }
@@ -244,7 +244,7 @@ static void global_turn(int i, int32_t d)
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else if (i == 1)
             sfx_toggle(e, d > 0);
-        else if (i == 2) {               /* (2 Dec 2026, FLEXOR: ROLL VIEW ROLL, COLOR, WAVE) */
+        else if (i == 2 && !LAY_NO_HPIC) {   /* (2 Dec 2026, FLEXOR: ROLL VIEW ROLL, COLOR, WAVE; no picture of a held key, no card) */
             set2.rollv = (uint8_t)clamp((int32_t)rv_mode() + (d > 0 ? 1 : -1), 0, RV_N - 1);
             set_dirty = 1u;
             app_say("ROLL VIEW", RV_NAME[rv_mode()]);
@@ -277,8 +277,9 @@ static void global_turn(int i, int32_t d)
             ui.redraw = RG_ALL;
         } else if (i == 1) {             /* (0.9.57, FLEXOR: K2 KICK EQ, every kick's EQ on (right) or left out, flat
                                           * (left); the EQs untouched, nothing saved: ON at every start. K2 WAVE ZOOM
-                                          * until 0.9.1: HOME's SETTINGS) */
-            ;
+                                          * until 0.9.1: HOME's SETTINGS; 24 Dec 2026: no card, the EQ is always heard) */
+            if (LAY_NO_METRO)
+                return;
             kick_apply();
             app_say("KICK EQ", keq_flat ? "OFF (FLAT, ALL KICKS)" : "ON");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -312,8 +313,9 @@ static void global_turn(int i, int32_t d)
     } else if (i == 1)
         set.clk_out = d > 0;
     else if (i == 2 && !NOVICE) {    /* LOAF BREAKER: K3 the METER, EXPERT only (0.213; SETUP's before): right on,
-                                          * left off (not saved): CPU, IMG, FR in the header */
-        
+                                          * left off (not saved): CPU, IMG, FR in the header; the CUSTOMs' SYSTEM (S2) */
+        if (!LAY_CPU)
+            return;
         app_say("METER", ui.meter_on ? "ON: CPU, IMG, FR" : "OFF");
         ui.redraw |= RG_HEAD | RG_FOOT;
         return;
@@ -619,9 +621,11 @@ static void draw_global(const brk_status_t *st)
 #if LB_CUT_SFX                           /* (CUSTOM: ROLL VIEW alone) */
         (void)TOP; (void)HT; (void)b;
         cv_begin(240, 60, C_BLACK);
-        cv_text(6, 4, &FONT_T, "ROLL VIEW (K3)", C_GRAY);
-        cv_text(6, 22, &FONT_B, RV_NAME[rv_mode()], C_WHITE);
-        cv_text(6, 44, &FONT_XS, "A ROLL KEY HELD: THE PICTURE SHOWN", C_DIM);
+        if (!LAY_NO_HPIC) {              /* (no card either: S5 gives the page its WAVES and ZOOM) */
+            cv_text(6, 4, &FONT_T, "ROLL VIEW (K3)", C_GRAY);
+            cv_text(6, 22, &FONT_B, RV_NAME[rv_mode()], C_WHITE);
+            cv_text(6, 44, &FONT_XS, "A ROLL KEY HELD: THE PICTURE SHOWN", C_DIM);
+        }
         cv_blit(0, 44);
         return;
 #endif
