@@ -639,7 +639,7 @@ one held without LATCH plays over the latched one and leaves it on.
 | DRV | The kick's DRIVE off / on | DRIVE | | | |
 | SUB | The SUB layer's effect off / on | | | | |
 | SDR | SUB DRIVE: the SUB layer through its DRIVE, or off | SUB DRIVE | | | |
-| XSB | The kick's SUB SPLIT muted / back (§9) | X FREQ: down to OFF after a pause at 40 Hz; OFF, the key does nothing until K1 is back up | | | |
+| XSB | The kick's SUB SPLIT muted / back, from the next kick (§9) | X FREQ: down to OFF after a pause at 40 Hz; OFF, the key does nothing until K1 is back up | | | |
 | PEQ | The kick's PRE EQ flat / back, its bands kept | PRE LOW | PRE MID | | PRE HIGH |
 
 **KIL's LINK TO** bypasses one effect of the chain while the kicks are out (LINK FX OFF), or plays it only then (ON):
@@ -1195,8 +1195,8 @@ The tail modes:
 | GLUE | CLIP: OFF, HARD, SOFT | PUSH: 0–36 dB into the clip | OUT: −24 … +12 dB after it | LAST: the finished kick, after its KICK EQ, into one last round clip, its sub first |
 
 **The SUB SPLIT** keeps the low end out of the dirt: everything under X FREQ goes round the drive and the DISTOs and
-comes back clean after them. Turned down fast, X FREQ stops at 40 Hz; OFF is one detent more after a short pause. Its
-picture is drawn in frequency: the lows in blue, what goes into the dirt in red.
+comes back clean after them. Turned down fast, X FREQ stops at 40 Hz; OFF is one detent more after a short pause; off
+or on again, it is heard from the next kick. Its picture is drawn in frequency: the lows in blue, what goes into the dirt in red.
 
 **WRECK** is a distortion of its own after the DISTOs, heard even with DRIVE and DISTO low. Its **GABBER** type drives
 a soft stage hard, adds an even buzz (TONE) and clips it: the classic gabber kick's grind. **DESK** is a mixing desk
@@ -1457,7 +1457,7 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 | PUNCH | AMOUNT · ATTACK · RELEASE | RATIO, MAKE-UP, SC HPF |
 | FLANGER | RATE · DEPTH · FEEDBK | DELAY, SPREAD, SYNC |
 | RING MOD | FREQ · SPREAD | WAVE, MODE |
-| TREMOLO | RATE · DEPTH · PAN | SHAPE, SMOOTH |
+| TREMOLO | RATE · DEPTH · PAN (on the kick, it starts again at each kick) | SHAPE, SMOOTH |
 | REVERB | SIZE · TONE · PRE | WIDTH, LOW CUT, MOD, DIFFUSE |
 | DELAY | TIME · FEEDBK · TONE (K4 SEND) | WIDTH, LOW CUT, DUCK |
 | EQ | LOW · MID · HIGH (K4 MID FREQ) | LOW F, MID Q, HIGH F, LEVEL |

@@ -301,12 +301,10 @@
     C#1, a push every 40 ms), 18 RAW GRAVEL (D#1), 19 HARD PULSE (DEEP, B1 62 Hz, dry strokes), 20 DEEP GRIND (GRAVEL, F#1). Spares: MOTOR SKIP, DARK
     PULSE, DEEP PULSE. 8, 18, 20 and 6 are cousins. Refused by the last one: MOTOR 16T, a hollow hum between its strokes. On the same page (title
     Nouveaux kicks; answers `avis/L01..L07`, sources `labo/serie2`); the page leaves alone a memory that FLEXOR changed since. Nobody has heard them yet.
-  - Found in the engine while making them, to repair with the next change of sound: SCREECH's filter (`sc1`, `sc2`) isn't cleared at a hit, so with
-    WRECK SUB OCT two hits in a row can be two different kicks (at 7 tempos of 14 on one of them; SCREECH 0 cures it); the kick FX TREMOLO's phase
-    doesn't start again at the hit, so a kick changes from one PLAY to the next; MOTOR's STALL loses its SUB while it hangs (kept apart, it would be
-    the strangest of the family). FLEXOR's own SEL + K3 is SUB DRIVE on KICK 6 and 8, SUB DECAY elsewhere.
-  - Faults seen, not repaired: XSB switched off as a kick sounds can tick (KICK 12); two labels touch on EDIT › BODY's picture ("49 HZ", "750 MS");
-    HARMONICS show numbers while its stage is off on CPU (KICK 16).
+  - Found in the engine while making them, all repaired the same day (below, "Every hit is the first one"): SCREECH's filter not cleared at a hit, the
+    kick FX TREMOLO's phase, X FREQ's key that ticked (KICK 12). MOTOR's STALL that "loses its SUB while it hangs" was not the engine's: that kick (M02) has
+    its own TAIL GATE at 1/8, shut while the stroke hangs. FLEXOR's own SEL + K3 is SUB DRIVE on KICK 6 and 8, SUB DECAY elsewhere.
+  - Faults seen, not repaired: two labels touch on EDIT › BODY's picture ("49 HZ", "750 MS"); HARMONICS show numbers while its stage is off on CPU (KICK 16).
 - Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
   ce soit pas quelque chose qui au final me dessert"): LEVEL's LUFS before the limiter is not how loud a distorted kick is heard, and the limiter gives
   its TRIM back; to the ear a plain 909 is ~5 dB under his KICK 9, the two peaking alike. An automatic, partial, cut-only gain after limiter 1 from
@@ -399,10 +397,37 @@
   - The page "Nouveaux kicks" (artifact 462502f6, its third version, 24 Dec 16:16 UTC): "À nu" (one press for the five, kept from a kick to another), the yes keeps
     the state (`avis/<id>`.sans), the first series' seven without a yes are back, the backup it writes carries each kick's state (xoff, xoff2, selk_hi; MID EQ, on
     no key of theirs, written at 0). Asked, no answer yet: a black key that cuts the five and puts them back (their 11th with REC is free).
-- **Five new SUBs** (24 Dec 2026, branch evo/sub 697ca20, never pushed, in no firmware FLEXOR has; to be heard first on the private page "Nouveaux SUB", artifact
-  55eb5e72): PITCH DN 7 (at each step of the tempo the note falls onto itself again), PITCH UP 8 (it climbs and gets dirty, then starts over), MOTOR UP 9 (the
+- **Five new SUBs** (24 Dec 2026, all five kept by FLEXOR, heard on the private page "Nouveaux SUB", artifact 55eb5e72; in the next LOAF BREAKER for
+  everybody): PITCH DN 7 (at each step of the tempo the note falls onto itself again), PITCH UP 8 (it climbs and gets dirty, then starts over), MOTOR UP 9 (the
   strokes get closer up to the next kick, the note climbs), CRACKLE 10 (a round SUB with dull knocks sown on it, off the tempo), GRIND 11 (two dirts by turns in
   each step). COLOUR is the step (1/32 to STALL), CRACKLE's how many. NOISE was tried and refused. They came of FLEXOR's "si ça gronde pas derrière [...] ça a
   pas trop d'intérêt". Measured (simulator): PITCH DN stands apart, the four others are fair, MOTOR UP near PITCH UP; as even in loudness bare as with the stages
-  on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR; the BLACK on the new base 567,892 B with them. SPLIT repaired with it (fix
-  bit 32). Repaired on 24 Dec: PITCH DN at STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
+  on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR. SPLIT repaired with it (fix bit 32). Repaired on 24 Dec: PITCH DN at
+  STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
+  - **Tried where nobody had** (S7, the evening): from A#0 to A2, 100 to 280 BPM and a clock that follows, two hits a 32nd apart, X2 X4 TRI, a MELODY, each COLOUR,
+    bare, driven, with STACK, each beside a 909 in the same place: never silent, never stuck, no tick, a hit's first 25 ms the 909's. Two falls, mended (no kick
+    saved then had these types, so no bit of `fix`): with STACK (KICK 7, 20) PITCH DN, PITCH UP and MOTOR UP made a hole of 9 to 16 dB for 40 ms, their note moving
+    off the attack's while the attack's voice was still handing over: their travels come in when it has gone (`tp_in`; without STACK, 30 ms after the hit as before);
+    PITCH UP's peaks were up to twice a 909's, so the limiter turned the whole kick down (1.4 dB on KICK 8): its dirt takes the wave no higher than it was, or than
+    its lows' tops and a third (kv_tick_in, the TN_TP branch). Left as it is: under RUMBLE (SCHRANZ) a note that moves meets its own echoes, dips of 9 to 12 dB for
+    30 ms. HOME K1's GATE is the break's alone: the kick is the same samples at 100 and at 25; the kick's own is TAIL's GATE.
+- **Every hit is the first one** (24 Dec 2026, S7, the next LOAF BREAKER, for every kick saved or not; found by FLEXOR's kicks' makers: "one hit in five" of
+  BULLDOZER and RAW GROWL at 160 another in its first 50 ms, with a 909 too). `kv_hit` kept what the tail before had left in the voice's followers: SCREECH's band
+  (sc1, sc2), the offsets an uneven DISTO (rdc) and ASYM (dc) follow, the subs that DISTO, SCREAM and CLEAN SUB keep (tlo, t2lo, clp ..), HQ's half-bands. A beat
+  is 16,537 samples and a half at 160: AIR cuts the tail a sample sooner or later against its wave, another leftover each time, and WRECK's SUB OCT (a flip-flop
+  on the wave's rising zeros) could turn its octave over. All cleared at the hit now: a run's hits are what the first after a silence always was (the same samples
+  as before for that one, 588 kicks and states). **A new state of kv_t that follows the wave: clear it in kv_hit too**; RUMBLE's echoes alone go on, as meant.
+  - What it changes on a run at 160, finished kick (heard as a change of volume of so many dB): FLEXOR's KICK 19 0.68, 15 0.59, 16 0.46, 9 0.21, 12 0.17, 5 0.13,
+    2 0.10, the others 0 to 0.08; the twelve: MOTOR 16 0.69, MOTOR 8 0.53, RAW GROWL and FRENCHCORE 0.40, BULLDOZER 0.27, the others 0 to 0.18; the second series:
+    **LOW REESE (KICK 8) 2.51 and RAW PULSE (KICK 17) 1.12**, HARD PULSE 0.35, RAW GRAVEL 0.22: those two, heard on the page before, are to be heard again. Levels
+    within 0.11 dB. The same samples: KICK 1, 17, 18, TERRORCORE.
+  - **SUB SPLIT comes and leaves at a hit** (X FREQ's OFF, the XSB key): its two sides summed are the kick turned round X FREQ, turned over for a SUB on it, so
+    leaving it in a tail stepped (14 dB of highs over KICK 12's own, 44 on a clean kick), and a crossfade between the two bursts (13 to 16 dB: tried, left). Off: the
+    lows go into the drive over 15 ms as they did ("que ce soit pas brutal"), the summed split stays to the kick's end, the next kick is the plain one; on: from the
+    next kick (`lv.xo`, live_hit). X FREQ's travel between 40 and 300 Hz as before, at once.
+  - The kick's TREMOLO (KICK FX) starts again at each kick from its open side (SINE, SAW 3/4, TRI 0, SQUARE 1/2), its smoothing there at once: brk_fx.c
+    `brk_fx_kick(x, n, hit)`, hit the place of the last kick that begins in the block, + 1 (app.c). The chain's TREMOLO as before.
+  - Tests: tests/engine/test_hits.c, in run.sh (798 checks, 11 s: a run's hits against the first; the key in a tail; the TREMOLO; the new SUBs, MOTOR's STALL
+    with them); `test_hits all` the SUBs' whole grid (4,050 cases, 2 min). tests/engine/fuzz_engine.c (by hand) builds again and plays MOTEUR 2's sources.
+  - Cost: the voice's instructions the same on FLEXOR's twenty; PITCH DN +1 a sample, PITCH UP +5, MOTOR UP +6 (of 1,290 on KICK 20). FM-1, public: +180 B of
+    flash, -96 B of SRAM; BLACK +144, -112.
