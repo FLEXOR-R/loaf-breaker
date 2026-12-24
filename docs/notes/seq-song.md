@@ -216,3 +216,6 @@
     one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
   - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
   - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.
+  - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
+    seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
+    after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.

@@ -940,6 +940,8 @@ static void chain_pick(uint32_t c)
     int32_t r = chain_after(set2.chn, c, 7u), p;
     char t[4];
     chain_name(t, 0, c);
+    if (!playing_now() && ch_run < 0)    /* (24 Dec 2026: the pattern turned past in this same frame is seen: chain_poll took it for one come in */
+        ch_seen = (int32_t)pat_cur();    /* after the pick and let the wheel's place go, a detent lost between P1 and C8) */
     ch_pend = (int8_t)c;
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     if (r < 0) {
