@@ -1,0 +1,167 @@
+# REC ON THE CUSTOMs (24 Dec 2026, TEST 2; FLEXOR, 27 Nov: REC alone does nothing there, and 29 Nov: the break written step by step with the white
+# keys): tapped, REC records nowhere but on PATTERN, a row of the BREAK in hand, stopped, where it starts and ends that writing; its foot says so once as the
+# row comes in hand. PLAY, another row, another page end it for good. Everywhere else, and while it plays: its card, nothing written. What it does alike on
+# every build: steprec.
+#   app/build/host/loaf-breaker_host tests/scenarios/reccustom.txt app/build/scenarios
+wait 4200
+# the kick's row: the card; not a word of writing
+tap SEQ
+wait 1800
+expect row 4
+expect footsay 0
+sum keep
+texts
+tap REC
+wait 600
+expect recording 0
+expect help 2
+expect_text HOLD REC AND:
+expect_no_text TO RECORD: SEQ, THEN REC
+tap REC
+wait 600
+expect help 0
+sum same REC_ON_A_KICK_S_ROW_WRITES_NOTHING
+
+# the break's row in hand: its foot, once, until the next press; its other half says nothing more
+texts
+turn ALGO -1 10
+wait 300
+expect row 3
+expect footsay 1
+expect_text REC: STEP BY STEP
+shot reccustom_foot.png
+turn ALGO -1 10
+wait 300
+expect row 2
+expect footsay 0
+wait 1500
+expect footsay 0
+# a tap: it writes; the last black key is said
+texts
+tap REC
+wait 300
+expect recording 1
+expect help 0
+expect footsay 1
+expect_text LAST BLACK KEY: A REST
+tapkey w2
+wait 60
+tapkey w6
+wait 100
+expect slice_1 4
+expect slice_2 8
+expect recstep 2
+expect lb_REC 1
+
+# PLAY ends it: nothing written while it plays, by a white key, a note or REC, which opens its card
+tap PLAY
+wait 600
+expect recording 0
+expect lb_REC 0
+sum keep
+tapkey w9
+wait 60
+midi USB 90 34 64
+wait 60
+midi USB 80 34 00
+wait 100
+sum same PLAYING_NOTHING_IS_WRITTEN
+expect slice_1 4
+expect slice_2 8
+tap REC
+wait 600
+expect recording 0
+expect help 2
+tap REC
+wait 600
+expect help 0
+tap PLAY
+wait 300
+expect recording 0
+# (said already: not again at each stop)
+expect footsay 0
+
+# another row, another page: ended
+tap REC
+wait 600
+expect recording 1
+turn ALGO 2 10
+wait 100
+expect row 4
+expect recording 0
+turn ALGO -1 10
+wait 300
+expect row 3
+expect recording 0
+expect footsay 1
+tap REC
+wait 600
+expect recording 1
+expect recstep 25
+tap HOME
+wait 300
+expect recording 0
+expect lb_REC 0
+sum keep
+tapkey w4
+wait 60
+midi USB 90 35 64
+wait 60
+midi USB 80 35 00
+wait 100
+sum same HOME_WRITES_NOTHING
+tap REC
+wait 600
+expect recording 0
+expect help 2
+tap REC
+wait 600
+expect help 0
+# SEQ again: KICK KEYS, and back
+tap SEQ
+wait 200
+turn ALGO -1 10
+wait 200
+expect row 3
+tap REC
+wait 600
+expect recording 1
+tap SEQ
+wait 200
+expect recording 0
+tap SEQ
+wait 200
+at PATTERN
+expect recording 0
+
+# the row taken while it plays: said once it stops; SEL locked, REC says HOLD SEL and writes nothing
+tap PLAY
+wait 400
+turn ALGO -1 10
+wait 300
+expect footsay 0
+tap PLAY
+wait 300
+expect footsay 1
+wait 1600
+tap SEL
+wait 60
+tap SEL
+wait 200
+expect sel_lock 1
+tap REC
+wait 60
+expect_msg HOLD SEL
+wait 600
+expect sel_lock 0
+expect recording 0
+expect help 0
+# SEL held + REC: the row cleared, nothing recorded
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 600
+expect recording 0
+expect help 0

@@ -1,7 +1,10 @@
 {
+ "names": {
+  "base": ["909", "OLDSKOOL", "TERROR", "LOW", "GRIT", "KNOCK", "808", "DEEP", "REESE", "MOTOR", "GROWL", "GRAVEL"],
+  "dirt": ["CLEAN", "BLAST", "FAT", "SOLID", "HAVEN", "HEAVY", "ROAR", "ROUGH", "LIVE", "HARD", "FILTH", "SHORT"]
+ },
  "base": [
   {
-   "name": "909",
    "set": {
     "sub.level": 85,
     "sub.pitch": 50,
@@ -20,7 +23,6 @@
    }
   },
   {
-   "name": "OLDSKOOL",
    "set": {
     "sub.level": 90,
     "sub.pitch": 63,
@@ -35,7 +37,6 @@
    }
   },
   {
-   "name": "TERROR",
    "set": {
     "sub.level": 90,
     "sub.pitch": 30,
@@ -55,7 +56,6 @@
    }
   },
   {
-   "name": "GRONDE",
    "set": {
     "sub.level": 57,
     "sub.pitch": 10,
@@ -72,7 +72,6 @@
    }
   },
   {
-   "name": "BETON",
    "set": {
     "sub.level": 85,
     "sub.pitch": 20,
@@ -88,7 +87,6 @@
    }
   },
   {
-   "name": "HAMMER",
    "set": {
     "sub.level": 90,
     "sub.pitch": 38,
@@ -107,7 +105,6 @@
    }
   },
   {
-   "name": "BOMB",
    "set": {
     "sub.level": 92,
     "sub.pitch": 8,
@@ -127,7 +124,6 @@
    }
   },
   {
-   "name": "DEEP",
    "set": {
     "sub.level": 92,
     "sub.pitch": 48,
@@ -144,7 +140,6 @@
    }
   },
   {
-   "name": "REESE",
    "set": {
     "sub.level": 92,
     "sub.pitch": 46,
@@ -164,7 +159,6 @@
    }
   },
   {
-   "name": "MOTOR",
    "set": {
     "sub.level": 92,
     "sub.pitch": 38,
@@ -181,7 +175,6 @@
    }
   },
   {
-   "name": "GROWL",
    "set": {
     "sub.level": 92,
     "sub.pitch": 28,
@@ -197,7 +190,6 @@
    }
   },
   {
-   "name": "GRAVEL",
    "set": {
     "sub.level": 92,
     "sub.pitch": 28,
@@ -220,7 +212,6 @@
  ],
  "dirt": [
   {
-   "name": "CLEAN",
    "set": {
     "drive": 20,
     "lab.mode": 1,
@@ -228,7 +219,6 @@
    }
   },
   {
-   "name": "BLAST",
    "set": {
     "drive": 90,
     "disto": 30,
@@ -244,7 +234,6 @@
    }
   },
   {
-   "name": "GRAS",
    "set": {
     "drive": 25,
     "disto": 16,
@@ -266,7 +255,6 @@
    }
   },
   {
-   "name": "BETON",
    "set": {
     "sub.fx": 1,
     "sub.fb": 50,
@@ -295,7 +283,6 @@
    }
   },
   {
-   "name": "HAVEN",
    "set": {
     "sub.fx": 1,
     "sub.fb": 50,
@@ -326,7 +313,6 @@
    }
   },
   {
-   "name": "SLEDGE",
    "set": {
     "drive": 26,
     "disto": 27,
@@ -352,7 +338,6 @@
    }
   },
   {
-   "name": "ROAR",
    "set": {
     "drive": 40,
     "disto": 45,
@@ -372,7 +357,6 @@
    }
   },
   {
-   "name": "BRUT",
    "set": {
     "sub.fx": 1,
     "sub.fa": 50,
@@ -403,7 +387,6 @@
    }
   },
   {
-   "name": "KICK 12",
    "set": {
     "sub.fx": 1,
     "sub.fa": 50,
@@ -430,7 +413,6 @@
    }
   },
   {
-   "name": "TERROR",
    "set": {
     "sub.fx": 1,
     "sub.fa": 50,
@@ -446,7 +428,6 @@
    }
   },
   {
-   "name": "FILTH",
    "set": {
     "sub.fx": 1,
     "sub.fa": 50,
@@ -478,7 +459,6 @@
    }
   },
   {
-   "name": "SHOT",
    "set": {
     "sub.fx": 1,
     "sub.fa": 50,

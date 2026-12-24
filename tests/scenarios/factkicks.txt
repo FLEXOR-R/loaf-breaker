@@ -1,0 +1,221 @@
+# KICK 1-20 of a new FM-1 (24 Dec 2026, S2; ui/factory.c fact_kicks): 1-11 the built-in ones, 12-20 nine that MAKE makes, whose SUB is there up to
+# the next kick, stages on or off; each with its own THIS KICK, set by hand: read back once the power-on is over (a loader after the function wiped
+# half of them, 24 Dec), after a SAVE and a power-off, and as loud as one another to AUTO GAIN's ear, played at the FM-1's own 170 BPM.
+# KICK 14 is the one playing, on every beat of P1. memN: KICK N's modes (SUB, PUNCH, HIT, COLOUR), TRIM (half dBs), THIS KICK (dB); levapart: the
+# loudest of the twenty over the quietest, tenths of dB, as LEVEL's bars show them (999: one not heard)
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factkicks.txt app/build/scenarios
+wait 4500
+expect kslot 13
+expect lane_kick 4369
+expect lane_kick2 4369
+# none has played: LEVEL's twenty bars are there (each one's reading its table's), as loud as one another
+expect mem1.read 63
+expect mem12.read 82
+expect mem20.read 85
+expect levapart <16
+# KICK 1 909
+expect mem1.sub 0
+expect mem1.trim 0
+expect mem1.own 6
+# KICK 2 909 DRIVE
+expect mem2.sub 0
+expect mem2.trim 0
+expect mem2.own -5
+# KICK 3 TECHNO
+expect mem3.sub 0
+expect mem3.trim 0
+expect mem3.own 5
+# KICK 4 ROTTERDAM
+expect mem4.sub 0
+expect mem4.trim 0
+expect mem4.own -4
+# KICK 5 EARLY HC
+expect mem5.sub 0
+expect mem5.trim 0
+expect mem5.own -4
+# KICK 6 INDUSTRIAL
+expect mem6.sub 0
+expect mem6.trim 0
+expect mem6.own 1
+# KICK 7 TERROR
+expect mem7.sub 0
+expect mem7.trim 0
+expect mem7.own -4
+# KICK 8 SPINE
+expect mem8.sub 0
+expect mem8.trim 0
+expect mem8.own 1
+# KICK 9 GABBER
+expect mem9.sub 0
+expect mem9.trim 0
+expect mem9.own -4
+# KICK 10 MILLENNIUM
+expect mem10.sub 0
+expect mem10.trim 0
+expect mem10.own -4
+# KICK 11 DOOMCORE
+expect mem11.sub 0
+expect mem11.trim 0
+expect mem11.own 1
+# KICK 12 LOW + HARD
+expect mem12.sub 0
+expect mem12.punch 0
+expect mem12.hit 0
+expect mem12.col 0
+expect mem12.trim 10
+expect mem12.own -4
+# KICK 13 808 + FILTH
+expect mem13.sub 0
+expect mem13.punch 1
+expect mem13.hit 3
+expect mem13.col 0
+expect mem13.trim 2
+expect mem13.own -6
+# KICK 14 TERROR + LIVE
+expect mem14.sub 0
+expect mem14.punch 0
+expect mem14.hit 0
+expect mem14.col 0
+expect mem14.trim 2
+expect mem14.own -3
+# KICK 15 GRIT + LIVE
+expect mem15.sub 0
+expect mem15.punch 0
+expect mem15.hit 0
+expect mem15.col 0
+expect mem15.trim 5
+expect mem15.own -5
+# KICK 16 REESE + HARD
+expect mem16.sub 3
+expect mem16.punch 2
+expect mem16.hit 2
+expect mem16.col 60
+expect mem16.trim 6
+expect mem16.own -6
+# KICK 17 MOTOR + HAVEN
+expect mem17.sub 5
+expect mem17.punch 3
+expect mem17.hit 0
+expect mem17.col 35
+expect mem17.trim 9
+expect mem17.own -3
+# KICK 18 GROWL + HARD
+expect mem18.sub 4
+expect mem18.punch 5
+expect mem18.hit 0
+expect mem18.col 10
+expect mem18.trim 11
+expect mem18.own -1
+# KICK 19 GRAVEL + SOLID
+expect mem19.sub 6
+expect mem19.punch 6
+expect mem19.hit 4
+expect mem19.col 50
+expect mem19.trim 15
+expect mem19.own -6
+# KICK 20 DEEP + HARD
+expect mem20.sub 2
+expect mem20.punch 0
+expect mem20.hit 0
+expect mem20.col 100
+expect mem20.trim 13
+expect mem20.own -5
+# saved, off and on again: every byte the same
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+tap SAVE
+wait 600
+reboot
+wait 4500
+expect kslot 13
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+# played one after the other, PRESETS on MAKE's page (it listens to the kick): within 1.5 dB
+kick_part 51
+wait 200
+tap PLAY
+wait 2400
+expect mem14.read >70
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+turn PRESET 1 10
+wait 2300
+expect kslot 12
+expect levapart <16
+expect peak_db_min -20
+shot factkicks_make.png
+tap PLAY
+wait 300
+kick_part 48
+wait 400
+shot factkicks_level.png

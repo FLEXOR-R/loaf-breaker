@@ -1,6 +1,6 @@
 # LOAF BREAKER (0.9.82, FLEXOR: "l'eq avant la disto (fonction très importante pour la variété des kicks) et le sub
-# séparé"): KICK › EQ's first three parts and DIST's SUB SPLIT (DIST's last four until 2 Dec 2026): PRL, PRM, PRH (0.9.87, FLEXOR: each band its own part, K1 DB, K2 FREQ, K3 Q;
-# PRE EQ / PRE EQ + before), three bells before the drive and the DISTOs; SUB SPLIT (K1 X FREQ OFF, 40 .. 300 Hz,
+# séparé"): KICK › EQ's PRE EQ (K1 DB, K2 FREQ, K3 Q, K4 BAND LOW, MID, HIGH since 24 Dec 2026), three bells
+# before the drive and the DISTOs; DIST's XSUB (K1 X FREQ OFF, 40 .. 300 Hz,
 # K2 SUB LEVEL, K3 SUB DIRT, K4 SUB DECAY), the lows around the dirt. Each kick its own; a built-in PRESET clears them.
 #   app/build/host/loaf-breaker_host tests/scenarios/prexsub.txt app/build/scenarios
 wait 4200
@@ -12,10 +12,10 @@ turn SELECT 1 10
 wait 150
 turn SELECT 1 10
 wait 150
-turn SELECT 1 10   # (2 Dec 2026: PRE L M H the EQ section's first three)
+turn SELECT 1 10
 wait 300
 expect ksect 5
-expect kpage 22
+at EQ 0
 expect pxlow 0
 turn K1 6 60
 wait 200
@@ -27,9 +27,9 @@ turn K3 2 60
 wait 200
 expect pxql 2
 shot preeq.png
-turn ALGO 1 10
+turn K4 1 10   # (BAND: MID)
 wait 300
-expect kpage 23
+expect kqb0 1
 turn K1 12 60
 wait 200
 expect pxmid 12
@@ -40,9 +40,9 @@ turn K3 3 60
 wait 200
 expect pxq 3
 shot preeq2.png
-turn ALGO 1 10
+turn K4 1 10
 wait 300
-expect kpage 25
+expect kqb0 2
 turn K1 -30 60
 wait 200
 expect pxhigh -18
@@ -50,11 +50,11 @@ turn K3 -2 60
 wait 200
 expect pxqh -2
 shot preeq3.png
-turn SELECT -1 10   # (XSUB in DIST: DISTO D+ SCREAM HARMONICS XSUB, since 2 Dec 2026)
+turn SELECT -1 10
 wait 300
 turn ALGO 5 10
 wait 300
-expect kpage 24
+at DIST 5
 expect xo 0
 turn K1 17 60
 wait 200
@@ -92,9 +92,9 @@ wait 100
 expect xo 1
 turn K2 60 60
 wait 200
-turn ALGO 4 10   # (XSUB, then DRIVE ENV, WRECK, GLUE (19 Dec 2026; the MID EQ in EQ since 20 Dec 2026), round to DISTO; WT after DISTO since 9 Dec 2026; MB DRIVE out the same day)
+turn ALGO 2 10   # (XSUB, LAST, round to DRIVE)
 wait 300
-expect kpage 5
+at DIST 0
 # KICK 5: none of it (each kick its own), KICK 4 again: its own back
 turn PRESET 1 10
 wait 200
@@ -110,7 +110,7 @@ expect pxlow 6
 turn SELECT -4 10
 wait 300
 expect ksect 0
-expect kpage 19
+at PRESET 0
 turn K1 1 10
 wait 300
 expect xo 0

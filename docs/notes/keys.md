@@ -5,11 +5,11 @@
 - **REC MODE is gone, REC has one rule; a key held keeps its page** (24 Dec 2026, the next LOAF BREAKER, SPEC 1.1, 2.0, 2.3). main.c `input()`: held, REC is its layer (K1-K4, the three wheels,
   the eleven keys, OCT- and OCT+) on every page; twice within 400 ms, it stays, blinking, until pressed again; tapped on SEQ, the record goes on or off and it goes on over the other
   pages (SEQ, REC, HOME), lit steady, the header saying REC; tapped elsewhere, it stops a record or opens its card and writes nothing; SEL held + REC is the clear. A tap under a locked
-  SEL frees SEL and says HOLD SEL. The CUSTOMs: `LAY_REC_TAP` 0, REC tapped never records (FLEXOR has had REC MODE BLACK KEYS since November). The saved bit (kx2.rsv) is left as it is and read by nobody.
+  SEL frees SEL and says HOLD SEL. The CUSTOMs: `LAY_REC_TAP` 0, REC tapped opens its card everywhere (FLEXOR has had REC MODE BLACK KEYS since November) but on PATTERN with a row of the BREAK in hand, stopped: there it starts and ends the break step by step (TEST 2, seq-song.md; `rm_sel`'s bit 1 is `step_row()` there). The saved bit (kx2.rsv) is left as it is and read by nobody.
   A tap means what it means on the page where the finger went down (`rm_sel`'s bit 1), whatever comes before it is up: REC, HOME in one roll on SEQ records, REC, SEQ from another page
   doesn't; a slice played while REC goes down on SEQ doesn't take the record away; and REC's card, as SEL's, never opens over a hand that has gone on (a key or a button meanwhile). Scenario recrule.
   One locked at a time, SEL or REC; a press of one lets go of the other. FLEXOR's older words below on REC MODE say how it came: the gesture they asked for is now everybody's.
-  A key held, any page: its picture no longer comes over the page (VINYL BREAK's record excepted), its settings are the cards. Scenarios recrule, reclayer, recsel, heldpage (the
+  A key held, any page: its picture no longer comes over the page (VINYL BREAK's record excepted), its settings are the cards. Scenarios recrule, reclayer, heldpage (the
   forty-four functions on five pages: the same pixels with the finger down).
 - **A slice's own effect has no page any more** (24 Dec 2026, the next LOAF BREAKER, the plan's 5.3; lb_layout.h
   `MFX_NOSLXUI` 1, back with 0: 840 B): a white key held + FX opens EFFECTS and K1-K4 stay that key's loop (until 0.9.138: EFFECT,

@@ -348,10 +348,11 @@ static const char *const SROLL_NAME[BRK_SROLL_N] = {"OFF", "1/4", "3/16", "1/8",
                                                      "1/32", "1/64"};
 static int8_t step_hk = -1;              /* (the white key that wrote last, while held: its step) */
 static uint8_t step_hs;
-static int step_entry(void)
+static int step_row(void)                /* (where it can be: one of those rows in hand, stopped) */
 {
-    return ui.page == PG_SEQ && ui.seqv == SV_BAR && ui.seq_lane < SL_KICK && ui.rec && !playing_now();
+    return ui.page == PG_SEQ && ui.seqv == SV_BAR && ui.seq_lane < SL_KICK && !playing_now();
 }
+static int step_entry(void) { return ui.rec && step_row(); }
 #define UNDO_STEP 12u
 static void step_say(const char *what)
 {
@@ -1935,8 +1936,16 @@ static int sq_white(uint32_t i, uint32_t down)   /* a drum's step acts as it com
 }
 static uint32_t sq_lit(const brk_status_t *st)
 {
-    static uint8_t rec, said, at;
+    static uint8_t rec, said, at, told;
     uint32_t m;
+    if (!LAY_REC_TAP) {                  /* (the CUSTOMs, where REC writes nowhere else: said once as those rows come in hand, stopped) */
+        if (ui.seqv != SV_BAR || ui.seq_lane >= SL_KICK)
+            told = 0u;
+        else if (!told && !st->playing) {
+            told = 1u;
+            foot_say(SQ_STEP);
+        }
+    }
     if (ui.rec && !said && ui.seqv == SV_BAR && ui.seq_lane < SL_KICK) {   /* (what STEP's page said: once a record, on the break's rows) */
         foot_say(st->playing ? SQ_STOP : SQ_REST);
         said = 1u;

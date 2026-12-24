@@ -9,21 +9,21 @@ wait 300
 turn SELECT 4 10
 wait 300
 expect ksect 4
-turn ALGO 7 10
+turn ALGO 4 10
 wait 300
-expect kpage 26
+at DIST 4
 expect wrtype 0
 turn K1 1 10
 wait 200
-expect wrtype 1
+expect wrtype 10
 expect wramt 50
 turn K2 5 10
 wait 200
 expect wramt 60
 shot wreck.png
-turn K1 3 10
+turn K1 4 10
 wait 200
-expect wrtype 4
+expect wrtype 1
 shot wreck_ring.png
 expect kslot 3
 turn PRESET 1 10
@@ -33,11 +33,11 @@ expect wrtype 0
 turn PRESET -1 10
 wait 300
 expect kslot 3
-expect wrtype 4
+expect wrtype 1
 expect wramt 60
 tap SAVE
 wait 800
 reboot
 wait 4200
-expect wrtype 4
+expect wrtype 1
 expect wramt 60

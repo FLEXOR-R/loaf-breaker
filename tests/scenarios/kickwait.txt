@@ -1,0 +1,254 @@
+# KICK, the cards that wait (24 Dec 2026, evo SPEC 2.0, 2.2, S2): a card whose knob would change nothing one can hear is dim, turned it moves
+# nothing of what is saved, and the foot names the one that comes first; that one above 0, it works. `waits K2 WORDS`: turned both ways, what is
+# saved compared (- : it works, and moves). SCREAM's HIT FADE TAME and D+ TAIL never wait: heard with SCREAM, with DISTO at OFF. Two cards show
+# what is heard and not their knob: the SUB's PITCH once a NOTE is set, the PUNCH's (and the GRIT's) in MODE CLEAN
+wait 4200
+pg ATTACK 0
+turn K1 -60
+wait 100
+card K1 LEVEL=0%
+waits K2 LEVEL_FIRST
+waits K3 LEVEL_FIRST
+waits K4 LEVEL_FIRST
+texts
+turn K2 1
+wait 60
+expect_text LEVEL FIRST
+turn K1 10
+waits K2 -
+waits K3 -
+waits K4 -
+pg ATTACK 1
+turn K1 -60
+wait 100
+waits K2 LEVEL_FIRST
+waits K3 LEVEL_FIRST
+waits K4 LEVEL_FIRST
+turn K1 10
+waits K2 -
+waits K3 -
+turn K4 10
+waits K4 -
+# a mode of the PUNCH: its own four, its DEPTH first
+pg PRESET 0
+turn K3 1
+pg ATTACK 1
+wait 100
+card K1 DEPTH=100%
+turn K1 -120
+wait 100
+waits K2 DEPTH_FIRST
+waits K4 DEPTH_FIRST
+turn K1 10
+waits K2 -
+waits K4 -
+pg PRESET 0
+turn K3 -1
+# XSUB, WRECK (its TYPE, then its MIX), GATE (ROLL SUB is its own)
+pg DIST 5
+turn K1 -100
+wait 100
+waits K2 X_FREQ_FIRST
+waits K3 X_FREQ_FIRST
+waits K4 X_FREQ_FIRST
+turn K1 10
+waits K2 -
+waits K3 -
+turn K4 -4
+waits K4 -
+turn K1 -100
+pg DIST 4
+card K1 TYPE=OFF
+waits K2 TYPE_FIRST
+waits K3 TYPE_FIRST
+waits K4 TYPE_FIRST
+turn K1 1
+wait 100
+waits K2 -
+waits K3 -
+turn K4 -120
+wait 100
+card K4 MIX=0%
+waits K2 MIX_FIRST
+waits K3 MIX_FIRST
+waits K4 -
+pg TAIL 2
+card K1 GATE=OFF
+waits K2 GATE_FIRST
+waits K3 GATE_FIRST
+turn K4 3
+waits K4 -
+turn K1 1
+waits K2 -
+waits K3 -
+# DISTO: DRIVE's TYPE, the shape's four, WAVE's, SUSTAIN; D+ TAIL never waits, nor SCREAM's three
+pg DIST 0
+card K4 DISTO=OFF
+waits K2 DISTO_FIRST
+pg DIST 1
+waits K1 DISTO_FIRST
+waits K2 DISTO_FIRST
+waits K3 DISTO_FIRST
+waits K4 DISTO_FIRST
+more WAVE
+waits K2 DISTO_FIRST
+waits K3 DISTO_FIRST
+more SUSTAIN
+waits K2 DISTO_FIRST
+waits K3 -
+pg DIST 2
+card K1 AMOUNT=OFF
+waits K2 -
+waits K3 -
+waits K4 -
+pg DIST 0
+turn K4 20
+waits K2 -
+pg DIST 1
+waits K1 -
+waits K2 -
+waits K3 -
+waits K4 -
+more SUSTAIN
+waits K2 -
+# BASS, END, LAST
+pg BODY 3
+turn K1 -120
+turn K3 -120
+wait 100
+waits K2 RUMBLE_FIRST
+waits K4 REV_BASS_FIRST
+more REV_BASS
+waits K2 REV_BASS_FIRST
+pg BODY 3
+turn K1 5
+turn K3 5
+waits K2 -
+waits K4 -
+more REV_BASS
+waits K2 -
+pg TAIL 1
+card K2 FILTER=OFF
+waits K3 FILTER_FIRST
+turn K2 3
+waits K3 -
+pg DIST 6
+card K2 CLIP=OFF
+waits K3 CLIP_FIRST
+waits K4 CLIP_FIRST
+turn K2 1
+waits K3 -
+waits K4 -
+# the EQs: a band's FREQ and Q, its DB; BAND never
+pg EQ 0
+turn K4 1
+wait 100
+waits K2 DB_FIRST
+waits K3 DB_FIRST
+waits K1 -
+turn K1 6
+waits K2 -
+waits K3 -
+pg EQ 1
+waits K2 DB_FIRST
+waits K3 DB_FIRST
+turn K1 6
+waits K2 -
+waits K3 -
+pg EQ 2
+waits K2 DB_FIRST
+waits K3 DB_FIRST
+turn K1 6
+waits K2 -
+waits K3 -
+# MORE: what each setting's first knob holds back
+more STACK
+waits K3 ATTACK_FIRST
+waits K4 ATTACK_FIRST
+more TOK
+waits K3 LEVEL_FIRST
+waits K4 LEVEL_FIRST
+turn K2 10
+waits K3 -
+waits K4 -
+turn K2 -60
+more DRIVE_ENV
+waits K3 MODE_FIRST
+waits K4 MODE_FIRST
+more CLEAN
+waits K4 MORPH_FIRST
+more SUB_FX
+waits K3 EFFECT_FIRST
+waits K4 EFFECT_FIRST
+turn K2 1
+waits K3 -
+waits K4 -
+more PUNCH
+waits K2 -
+pg ATTACK 1
+turn K1 -60
+more PUNCH
+waits K2 PUNCH_FIRST
+pg ATTACK 1
+turn K1 20
+# GLIDE: a step with a note of its own first
+more PITCH
+waits K3 A_STEP'S_NOTE_FIRST:_SEQ,_HOLD_+_K1
+# what is heard: a NOTE set, the SUB's PITCH is that note, TUNE with it; MODE CLEAN, the PUNCH an octave over it
+pg BODY 0
+card K2 PITCH=42HZ_E1
+waits K2 -
+pg BODY 1
+turn K3 10
+wait 100
+card K3 NOTE=G#1
+pg BODY 0
+card K2 PITCH=52HZ_G#1
+waits K2 NOTE_SETS_IT:_BODY,_PITCH
+texts
+turn K2 1
+wait 60
+expect_text NOTE SETS IT: BODY, PITCH
+pg BODY 1
+turn K4 2
+pg BODY 0
+wait 600
+card K2 PITCH=58HZ_A#1
+shot kickwait_note.png
+pg ATTACK 1
+card K2 PITCH=92HZ
+waits K2 -
+pg BODY 4
+waits K2 -
+pg TAIL 0
+turn K1 1
+wait 100
+card K1 MODE=CLEAN
+card K2 -
+pg ATTACK 1
+wait 600
+card K2 PITCH=117HZ
+waits K2 CLEAN_SETS_IT:_TAIL
+shot kickwait_clean.png
+# (its DRIVE is heard as in any MODE: 24 Dec 2026)
+waits K4 -
+pg BODY 4
+card K2 PITCH=117HZ
+waits K2 CLEAN_SETS_IT:_TAIL
+# a layer's DRIVE whose WET is 0, as FLEXOR's KICK 8 has it: silent, so it reads OFF; turned right it starts from 0 and is heard
+more SUB_FX
+turn K2 -8
+turn K2 1
+turn K3 60
+turn K4 -60
+wait 100
+card K2 EFFECT=DRIVE
+card K3 GAIN=100%
+card K4 WET=0%
+pg DIST 0
+card K3 SUB_DRIVE=OFF
+turn K3 1
+wait 100
+card K3 SUB_DRIVE=2%
+more SUB_FX
+card K4 WET=100%

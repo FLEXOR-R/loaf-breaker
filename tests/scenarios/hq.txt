@@ -1,26 +1,37 @@
 # LOAF BREAKER (20 Dec 2026, FLEXOR after the HQ listening page: "pousse dans les customs pour l'instant avec un
-# interrupteur"): the CUSTOMs' HQ, KICK › MORE › CPU K4 OFF / 2X: DISTO (its SCREECH too) and SCREAM worked out at twice
-# the rate, each kick's, saved with it; OFF the kick as ever. The CUSTOM's CI alone (not GK's: its kick GABBERKIX's).
+# interrupteur"): the CUSTOMs' HQ 2X, a kick's, saved with it: DISTO (its SCREECH too) and SCREAM worked out at twice the rate; OFF the kick
+# as ever. Since 24 Dec 2026 (evo SPEC 2.2, S2) on PRESET › MORE › SYSTEM, K2; the CUSTOMs' list alone (not GK's: its kick is GABBERKIX's).
 #   app/build/host/loaf-breaker_host tests/scenarios/hq.txt app/build/scenarios
 wait 4200
-kick_part 47
+tap EDIT
 wait 300
-expect kpage 34
+more SYSTEM
+wait 300
+card K2 HQ_2X=OFF
+expect hq 0
+use GRIT,PUNCH
+expect kdim 1
 kset disto 70
 kset disto2 40
 kset t.screech 40
 wait 300
-expect hq 0
 wav hq_off.wav
 tap PLAY
 wait 2400
 tap PLAY
 wait 600
 wavstop
-turn K4 1 10
+turn K2 1 10
 wait 300
 expect hq 1
-expect_msg 2X
+expect_msg HQ 2X / ON
+card K2 HQ_2X=ON
+expect kdim 0
+use GRIT,PUNCH,SYSTEM
+texts
+wait 300
+expect_text DISTO 2X
+expect_text SCREAM 2X
 shot hq_cpu.png
 wav hq_on.wav
 tap PLAY
@@ -33,15 +44,25 @@ wait 800
 reboot
 wait 4200
 expect hq 1
-kick_part 47
+tap EDIT
 wait 300
-turn K4 -1 10
+more SYSTEM
+wait 100
+card K2 HQ_2X=ON
+turn K2 -1 10
 wait 300
 expect hq 0
-expect_msg OFF
-turn K4 1 10
+expect_msg HQ 2X / OFF
+turn K2 1 10
 wait 300
 expect hq 1
-kick_part 15
+# (another kick has its own)
+turn PRESET 1 10
+wait 400
+expect hq 0
+turn PRESET -1 10
+wait 400
+expect hq 1
+pg DIST 1
 wait 1500
 shot hq_disto.png

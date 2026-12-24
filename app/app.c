@@ -1988,24 +1988,17 @@ static void kick_syn_sw(int8_t *sy)      /* (10 Dec 2026: the CPU page's RUMBLE 
     if (co_off(KICK_CO_ASYM))
         sy[KS_ASYM] = 0;
 }
-static void kick_send(void)
+static void kick_now(kick_t *k, int8_t *sy)   /* (24 Dec 2026) the kick as the engine gets it: MORPH's, less what is switched off. Its
+                                          * picture (ui/kick.c) draws this one */
 {
     uint32_t m = set.kmorph > 100u ? 100u : set.kmorph, i, j;
-    if (!m) {
-        kick_t k = set.kick;
-        int8_t sy[KS_N];
-        memcpy(sy, set.ksyn, sizeof sy);
-        kick_sw(&k);
-        kick_set(&k);
-        kick_syn_sw(sy);
-        kick_set_synth(sy);
-    } else {
-        kick_t k = set.kick;
+    *k = set.kick;
+    memcpy(sy, set.ksyn, KS_N);
+    if (m) {
         const kick_t *b = kmem_at(set.kmorph_to % KICK_MEMS);
-        int8_t sy[KS_N];
         float t = (float)m * 0.01f;
         for (i = 0; i < KICK_LAYERS; i++) {
-            kick_layer_t *l = &k.l[i];
+            kick_layer_t *l = &k->l[i];
             const kick_layer_t *o = &b->l[i];
             l->level += (o->level - l->level) * t;
             l->pitch += (o->pitch - l->pitch) * t;
@@ -2031,14 +2024,20 @@ static void kick_send(void)
                     l->rsv[j] = (uint8_t)(int8_t)morph_i((int8_t)l->rsv[j], (int8_t)o->rsv[j], m);
             }
         }
-        k.intensity += (b->intensity - k.intensity) * t;
+        k->intensity += (b->intensity - k->intensity) * t;
         for (j = 0; j < KS_N; j++)
             sy[j] = (int8_t)morph_i(set.ksyn[j], ksmem_at(set.kmorph_to % KICK_MEMS)[j], m);
-        kick_sw(&k);
-        kick_set(&k);
-        kick_syn_sw(sy);
-        kick_set_synth(sy);
     }
+    kick_sw(k);
+    kick_syn_sw(sy);
+}
+static void kick_send(void)
+{
+    kick_t k;
+    int8_t sy[KS_N];
+    kick_now(&k, sy);
+    kick_set(&k);
+    kick_set_synth(sy);
     kick_set_clean_sub(co_off(KICK_CO_CSUB) ? 0.0f : (float)(set.csub > 100u ? 100u : set.csub) * 0.01f);
     klab_send();
 #if LB_AG
@@ -4850,6 +4849,9 @@ static const brk_break_t *break_load(uint32_t i)
 #endif
 static uint8_t fact_new;                 /* (no patterns saved, nor settings: a new FM-1) */
 static void fact_kicks(void);            /* (RESET's items call them one by one: ui/reset.c) */
+#if LB_KM2 && LB_AG
+static void fact_kick(uint32_t k);       /* (KICK 1 + k alone, then in hand; its volume, FX1, FX2 and knobs' functions kept) */
+#endif
 static void fact_drums(void);
 static void fact_mix(void);
 static void fact_keys(void);
@@ -5585,10 +5587,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         for (i = 0; i < m && lb_at + i < APP_BLOCK; i++)
             lb_stem[0][lb_at + i] = lb_stem[1][lb_at + i] = lb_stem[2][lb_at + i] = 0.0f;
 #endif
+        uint32_t ahit = 0u;              /* (a kick begins in this block, the sequencer's or by hand) */
 #if LB_AG
         int ev = 0;                      /* (AUTO GAIN heard: the limiter then after the chain, as for the ARP's THRU, the
                                           * kick told apart there: brk_fx_even_out) */
-        uint32_t ahit = 0u;              /* (a kick begins in this block, the sequencer's or by hand) */
         float agr = set.drums_chain ? 1.0f : ag_rest;   /* (the rest's gain; the drums THRU the chain: no telling the
                                           * kick there, no gain at all) */
 #endif
@@ -6351,7 +6353,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_last(kick, m, brk_fx_kick_eq_gain(), ka, nk);   /* (MOTEUR 2: dirt: GLUE's LAST) */
 #endif
 #if !MFX_NOKFX
-            brk_fx_kick(kick, m);        /* and its KICK FX */
+            brk_fx_kick(kick, m, nk ? ka[nk - 1u] + 1u : ahit != 0u);   /* and its KICK FX */
 #endif
 #if LB_CPU2K && !LB_CUT_DRUMS
             if (!pj_on || !cpu2_done())  /* (its job back, or none handed over or dropped: all of it here) */

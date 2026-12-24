@@ -1,5 +1,6 @@
 # THE STAGE, EDIT'S KICK: its seven tabs and the parts of each (24 Dec 2026, SPEC 1.2 rule 8, 2.0, 2.2), checked as stage.txt does the
-# other pages. The five stages out of use (GRIT, HARM, WRECK, WAVE, DRIVE ENV) are out of their rows here
+# other pages. The stages the kick doesn't use (TOK, STACK, WAVE, DRIVE ENV; ROTTERDAM has its GRIT) are out of their rows; at the
+# end, on a kick that uses them, each at its row's end. (Written by a script: a tab, its sentences, its chips.)
 #   app/build/host/loaf-breaker_host tests/scenarios/stagekick.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -38,7 +39,7 @@ wait 200
 at PRESET 0
 expect title 1
 expect_text EDIT  PRESET
-expect_text THREE CHOICES MAKE THE KICK
+expect_text NEW SUBS, PUNCHES, HITS
 wait 1200
 cards
 pix lit PRESET
@@ -78,7 +79,7 @@ wait 200
 at PRESET 0
 expect chip 0
 expect chips 4
-expect_text THREE CHOICES MAKE THE KICK
+expect_text NEW SUBS, PUNCHES, HITS
 texts
 turn ALGO -1
 wait 200
@@ -160,7 +161,7 @@ turn ALGO 1
 wait 200
 at ATTACK 1
 expect chip 1
-expect chips 3
+expect chips 2
 expect_text THE THUMP ON TOP OF THE SUB
 wait 1200
 cards
@@ -168,38 +169,22 @@ pix lit ATTACK_1
 texts
 turn ALGO 1
 wait 200
-at ATTACK 2
-expect chip 2
-expect chips 3
-expect_text A SHORT KNOCK BESIDE THE HIT
-wait 1200
-cards
-pix lit ATTACK_2
-texts
-turn ALGO 1
-wait 200
 at ATTACK 0
 expect chip 0
-expect chips 3
+expect chips 2
 expect_text THE FIRST MOMENT, LAID ON TOP
-texts
-turn ALGO -1
-wait 200
-at ATTACK 2
-expect chip 2
-expect chips 3
 texts
 turn ALGO -1
 wait 200
 at ATTACK 1
 expect chip 1
-expect chips 3
+expect chips 2
 texts
 turn ALGO -1
 wait 200
 at ATTACK 0
 expect chip 0
-expect chips 3
+expect chips 2
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -257,7 +242,7 @@ turn ALGO 1
 wait 200
 at BODY 1
 expect chip 1
-expect chips 4
+expect chips 5
 expect_text FROM HOW HIGH IT FALLS, AND WHERE TO
 wait 1200
 cards
@@ -267,7 +252,7 @@ turn ALGO 1
 wait 200
 at BODY 2
 expect chip 2
-expect chips 4
+expect chips 5
 expect_text ROUND OR SQUARE, HELD, UNEVEN
 wait 1200
 cards
@@ -277,7 +262,7 @@ turn ALGO 1
 wait 200
 at BODY 3
 expect chip 3
-expect chips 4
+expect chips 5
 expect_text A BASS BETWEEN THE KICKS
 wait 1200
 cards
@@ -285,34 +270,50 @@ pix lit BODY_3
 texts
 turn ALGO 1
 wait 200
+at BODY 4
+expect chip 4
+expect chips 5
+expect_text A DIRTY LAYER OVER THE SUB
+wait 1200
+cards
+pix lit BODY_4
+texts
+turn ALGO 1
+wait 200
 at BODY 0
 expect chip 0
-expect chips 4
+expect chips 5
 expect_text THE LOW WAVE THAT CARRIES IT
+texts
+turn ALGO -1
+wait 200
+at BODY 4
+expect chip 4
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at BODY 3
 expect chip 3
-expect chips 4
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at BODY 2
 expect chip 2
-expect chips 4
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at BODY 1
 expect chip 1
-expect chips 4
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at BODY 0
 expect chip 0
-expect chips 4
+expect chips 5
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -370,7 +371,7 @@ turn ALGO 1
 wait 200
 at TAIL 1
 expect chip 1
-expect chips 4
+expect chips 3
 expect_text WHERE THE KICK STOPS
 wait 1200
 cards
@@ -380,7 +381,7 @@ turn ALGO 1
 wait 200
 at TAIL 2
 expect chip 2
-expect chips 4
+expect chips 3
 expect_text CHOPPED, AND THE ROLLS' SUB
 wait 1200
 cards
@@ -388,44 +389,28 @@ pix lit TAIL_2
 texts
 turn ALGO 1
 wait 200
-at TAIL 3
-expect chip 3
-expect chips 4
-expect_text ANOTHER KICK'S ATTACK ON THIS ONE
-wait 1200
-cards
-pix lit TAIL_3
-texts
-turn ALGO 1
-wait 200
 at TAIL 0
 expect chip 0
-expect chips 4
+expect chips 3
 expect_text WHAT RINGS AFTER THE HIT
-texts
-turn ALGO -1
-wait 200
-at TAIL 3
-expect chip 3
-expect chips 4
 texts
 turn ALGO -1
 wait 200
 at TAIL 2
 expect chip 2
-expect chips 4
+expect chips 3
 texts
 turn ALGO -1
 wait 200
 at TAIL 1
 expect chip 1
-expect chips 4
+expect chips 3
 texts
 turn ALGO -1
 wait 200
 at TAIL 0
 expect chip 0
-expect chips 4
+expect chips 3
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -483,7 +468,7 @@ turn ALGO 1
 wait 200
 at DIST 1
 expect chip 1
-expect chips 5
+expect chips 7
 expect_text THE SHAPE, FINER
 wait 1200
 cards
@@ -493,7 +478,7 @@ turn ALGO 1
 wait 200
 at DIST 2
 expect chip 2
-expect chips 5
+expect chips 7
 expect_text A SECOND ONE, FOR THE HIGHS
 wait 1200
 cards
@@ -503,8 +488,8 @@ turn ALGO 1
 wait 200
 at DIST 3
 expect chip 3
-expect chips 5
-expect_text THE LOWS KEPT OUT OF THE DIRT
+expect chips 7
+expect_text OVERTONES ADDED BEFORE THE DIRT
 wait 1200
 cards
 pix lit DIST_3
@@ -513,48 +498,80 @@ turn ALGO 1
 wait 200
 at DIST 4
 expect chip 4
-expect chips 5
-expect_text THE FINAL CLIP
+expect chips 7
+expect_text AN AMP WITH ITS OWN CHARACTER
 wait 1200
 cards
 pix lit DIST_4
 texts
 turn ALGO 1
 wait 200
+at DIST 5
+expect chip 5
+expect chips 7
+expect_text THE LOWS KEPT OUT OF THE DIRT
+wait 1200
+cards
+pix lit DIST_5
+texts
+turn ALGO 1
+wait 200
+at DIST 6
+expect chip 6
+expect chips 7
+expect_text THE FINAL CLIP
+wait 1200
+cards
+pix lit DIST_6
+texts
+turn ALGO 1
+wait 200
 at DIST 0
 expect chip 0
-expect chips 5
+expect chips 7
 expect_text THE WHOLE KICK PUSHED HARD
+texts
+turn ALGO -1
+wait 200
+at DIST 6
+expect chip 6
+expect chips 7
+texts
+turn ALGO -1
+wait 200
+at DIST 5
+expect chip 5
+expect chips 7
 texts
 turn ALGO -1
 wait 200
 at DIST 4
 expect chip 4
-expect chips 5
+expect chips 7
 texts
 turn ALGO -1
 wait 200
 at DIST 3
 expect chip 3
-expect chips 5
+expect chips 7
 texts
 turn ALGO -1
 wait 200
 at DIST 2
 expect chip 2
-expect chips 5
+expect chips 7
 texts
 turn ALGO -1
 wait 200
 at DIST 1
 expect chip 1
-expect chips 5
+expect chips 7
 texts
 turn ALGO -1
 wait 200
 at DIST 0
 expect chip 0
-expect chips 5
+expect chips 7
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -741,7 +758,8 @@ release SEL
 wait 160
 expect tempo10 1770
 expect brk 1
-expect pattern 1
+expect kslot 4
+expect pattern 0
 press SEL
 turn SELECT -7
 turn ALGO -1
@@ -806,3 +824,283 @@ at ATTACK
 turn SELECT -15 4
 wait 60
 at PRESET
+# the same on a kick that uses them all (kpall): TOK, STACK, WAVE and DRIVE ENV each have their page then, at their row's end
+kpall
+wait 200
+texts
+turn SELECT 1
+wait 200
+at ATTACK 0
+expect title 1
+expect_text EDIT  ATTACK
+expect_text THE FIRST MOMENT, LAID ON TOP
+wait 1200
+cards
+pix lit ATTACK
+texts
+turn ALGO 1
+wait 200
+at ATTACK 1
+expect chip 1
+expect chips 3
+expect_text THE THUMP ON TOP OF THE SUB
+wait 1200
+cards
+pix lit ATTACK_1
+texts
+turn ALGO 1
+wait 200
+at ATTACK 2
+expect chip 2
+expect chips 3
+expect_text A SHORT KNOCK BESIDE THE HIT
+wait 1200
+cards
+pix lit ATTACK_2
+texts
+turn ALGO 1
+wait 200
+at ATTACK 0
+expect chip 0
+expect chips 3
+expect_text THE FIRST MOMENT, LAID ON TOP
+texts
+turn ALGO -1
+wait 200
+at ATTACK 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at ATTACK 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at ATTACK 0
+expect chip 0
+expect chips 3
+texts
+turn SELECT 2
+wait 200
+at TAIL 0
+expect title 1
+expect_text EDIT  TAIL
+expect_text WHAT RINGS AFTER THE HIT
+wait 1200
+cards
+pix lit TAIL
+texts
+turn ALGO 1
+wait 200
+at TAIL 1
+expect chip 1
+expect chips 4
+expect_text WHERE THE KICK STOPS
+wait 1200
+cards
+pix lit TAIL_1
+texts
+turn ALGO 1
+wait 200
+at TAIL 2
+expect chip 2
+expect chips 4
+expect_text CHOPPED, AND THE ROLLS' SUB
+wait 1200
+cards
+pix lit TAIL_2
+texts
+turn ALGO 1
+wait 200
+at TAIL 3
+expect chip 3
+expect chips 4
+expect_text ANOTHER KICK'S ATTACK ON THIS ONE
+wait 1200
+cards
+pix lit TAIL_3
+texts
+turn ALGO 1
+wait 200
+at TAIL 0
+expect chip 0
+expect chips 4
+expect_text WHAT RINGS AFTER THE HIT
+texts
+turn ALGO -1
+wait 200
+at TAIL 3
+expect chip 3
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 2
+expect chip 2
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 1
+expect chip 1
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 0
+expect chip 0
+expect chips 4
+texts
+turn SELECT 1
+wait 200
+at DIST 0
+expect title 1
+expect_text EDIT  DIST
+expect_text THE WHOLE KICK PUSHED HARD
+wait 1200
+cards
+pix lit DIST
+texts
+turn ALGO 1
+wait 200
+at DIST 1
+expect chip 1
+expect chips 9
+expect_text THE SHAPE, FINER
+wait 1200
+cards
+pix lit DIST_1
+texts
+turn ALGO 1
+wait 200
+at DIST 2
+expect chip 2
+expect chips 9
+expect_text A SECOND ONE, FOR THE HIGHS
+wait 1200
+cards
+pix lit DIST_2
+texts
+turn ALGO 1
+wait 200
+at DIST 3
+expect chip 3
+expect chips 9
+expect_text OVERTONES ADDED BEFORE THE DIRT
+wait 1200
+cards
+pix lit DIST_3
+texts
+turn ALGO 1
+wait 200
+at DIST 4
+expect chip 4
+expect chips 9
+expect_text AN AMP WITH ITS OWN CHARACTER
+wait 1200
+cards
+pix lit DIST_4
+texts
+turn ALGO 1
+wait 200
+at DIST 5
+expect chip 5
+expect chips 9
+expect_text THE LOWS KEPT OUT OF THE DIRT
+wait 1200
+cards
+pix lit DIST_5
+texts
+turn ALGO 1
+wait 200
+at DIST 6
+expect chip 6
+expect chips 9
+expect_text THE FINAL CLIP
+wait 1200
+cards
+pix lit DIST_6
+texts
+turn ALGO 1
+wait 200
+at DIST 7
+expect chip 7
+expect chips 9
+expect_text THE DIRT'S OWN WAVE, AND WHERE IN IT
+wait 1200
+cards
+pix lit DIST_7
+texts
+turn ALGO 1
+wait 200
+at DIST 8
+expect chip 8
+expect chips 9
+expect_text THE DRIVE MOVES WHILE IT RINGS
+wait 1200
+cards
+pix lit DIST_8
+texts
+turn ALGO 1
+wait 200
+at DIST 0
+expect chip 0
+expect chips 9
+expect_text THE WHOLE KICK PUSHED HARD
+texts
+turn ALGO -1
+wait 200
+at DIST 8
+expect chip 8
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 7
+expect chip 7
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 6
+expect chip 6
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 5
+expect chip 5
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 4
+expect chip 4
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 3
+expect chip 3
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 2
+expect chip 2
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 1
+expect chip 1
+expect chips 9
+texts
+turn ALGO -1
+wait 200
+at DIST 0
+expect chip 0
+expect chips 9

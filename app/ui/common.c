@@ -1694,7 +1694,16 @@ static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
 static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that waits for something, page_wait: dimmed) */
 static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle: the DJ filters) */
-static void big_card(int32_t x, int32_t h, const char *name, const char *val, float norm)   /* (2 Dec 2026, FLEXOR:
+static void card_bar(int32_t x, int32_t y, int32_t h, float norm, int bip, uint16_t on)   /* (a card's fader, its left end at x, h rows from y) */
+{
+    int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), m = bip ? 23 : 0;
+    cv_rect(x, y, 46, h, C_BLOCK);
+    cv_rect(x + (w < m ? w : m), y, w < m ? m - w : w - m, h, on);
+    if (bip)                             /* (both ways: from the middle, its notch) */
+        cv_rect(x + 22, y - 1, 2, h + 2, C_GRAY);
+}
+#define big_card(x, h, n, v, f) big_card2(x, h, n, v, f, 0)
+static void big_card2(int32_t x, int32_t h, const char *name, const char *val, float norm, int bip)   /* (2 Dec 2026, FLEXOR:
                                           * the foot's cards' look, "bandeau et contour", on the KICK menu's and the
                                           * drums' larger cards: outlined, the name in a band, the value large and
                                           * centred, the bar at the foot) */
@@ -1707,8 +1716,7 @@ static void big_card(int32_t x, int32_t h, const char *name, const char *val, fl
     cv_rect(x + 1, 15, 54, h - 16, C_BLACK);
     text_in(x + 1, 0, 54, 15, name, fc_dim ? C_GRAY : C_WHITE, 1, 0);   /* (15 Dec 2026: centred on their own letters, text_in) */
     text_in(x + 1, 15, 54, h - 7 - 15, val, fc_dim ? C_DIM : C_WHITE, 2, 0);
-    cv_rect(x + 5, h - 7, 46, 3, C_BLOCK);
-    cv_rect(x + 5, h - 7, (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), 3, fc_dim ? C_DIM : C_HI);
+    card_bar(x + 5, h - 7, 3, norm, bip, fc_dim ? C_DIM : C_HI);
 }
 static int32_t cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {

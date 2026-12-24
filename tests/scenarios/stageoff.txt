@@ -1,0 +1,737 @@
+# KICK: what is off is seen at once (24 Dec 2026, evo SPEC 2.2, S2; FLEXOR plays a kick bare and dressed: its stages taken off and put back on
+# black keys). `offs NAMES KNOBS`: what is off, as the line over the picture names it, and which cards of the page shown it takes out (dim; they
+# turn). A stage's own page says by which hand it is off, any other part names it, nothing is said when nothing is off; a knob of its own page
+# puts it back on. `kpall`: a kick with every stage on, so that no card waits. `coff NAME 1`: off on 0.9.138's CPU page, as a save has it.
+#   app/build/host/loaf-breaker_host tests/scenarios/stageoff.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+# 1. a new FM-1: nothing is off, nothing is said, on any part
+texts
+pg PRESET 0
+wait 60
+offs - -
+pg PRESET 1
+wait 60
+offs - -
+pg PRESET 2
+wait 60
+offs - -
+pg PRESET 3
+wait 60
+offs - -
+pg ATTACK 0
+wait 60
+offs - -
+pg ATTACK 1
+wait 60
+offs - -
+pg BODY 0
+wait 60
+offs - -
+pg BODY 1
+wait 60
+offs - -
+pg BODY 2
+wait 60
+offs - -
+pg BODY 3
+wait 60
+offs - -
+pg TAIL 0
+wait 60
+offs - -
+pg TAIL 1
+wait 60
+offs - -
+pg TAIL 2
+wait 60
+offs - -
+pg DIST 0
+wait 60
+offs - -
+pg DIST 1
+wait 60
+offs - -
+pg DIST 2
+wait 60
+offs - -
+pg DIST 3
+wait 60
+offs - -
+pg DIST 4
+wait 60
+offs - -
+expect_no_text OFF:
+pg DIST 5
+wait 60
+offs - -
+pg DIST 6
+wait 60
+offs - -
+pg EQ 0
+wait 60
+offs - -
+pg EQ 1
+wait 60
+offs - -
+pg EQ 2
+wait 60
+offs - -
+pg KICK_FX 0
+wait 60
+offs - -
+pg KICK_FX 1
+wait 60
+offs - -
+expect_no_text OFF BY
+expect_no_text SWITCHED
+# 2. DST, on black key 5: off with the hand on the page, said there and everywhere; the FM-1 stopped, then playing
+kpall
+wait 600
+bkput 5 DST
+wait 100
+pg DIST 1
+offs - -
+card K1 GAIN=0
+texts
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs DST 1234
+expect_text OFF BY THE DST KEY
+expect_text OFF: DST
+shot stageoff_own.png
+pg BODY 0
+texts
+wait 100
+offs DST -
+expect_text OFF: DST
+expect_no_text OFF BY
+shot stageoff_other.png
+# (on DRIVE its two cards, TYPE and DISTO)
+pg DIST 0
+wait 60
+offs DST 24
+# (the same key again: back, and nothing said)
+texts
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs - -
+expect_no_text OFF
+tap PLAY
+wait 400
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs DST 24
+expect_text OFF BY THE DST KEY
+# (a knob of its own page: on again, from the value it had)
+pg DIST 1
+texts
+turn K1 1 10
+wait 100
+offs - -
+expect_no_text OFF BY
+card K1 GAIN=+2
+tap PLAY
+wait 300
+# 3. each stage a black key does: its page, the cards it takes out, back by the first of them; and on another part
+kpall
+# (a mode of its own on the SUB, for MOD)
+pg PRESET 0
+turn K2 1 10
+wait 200
+bkput 5 DRV
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs DRV -
+expect_text OFF: DRV
+expect_no_text OFF BY
+pg DIST 0
+wait 60
+offs DRV 1
+expect_text OFF BY THE DRV KEY
+turn K1 1 10
+wait 60
+offs - -
+bkput 5 DST
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs DST -
+expect_text OFF: DST
+expect_no_text OFF BY
+pg DIST 0
+wait 60
+offs DST 24
+pg DIST 1
+wait 60
+offs DST 1234
+expect_text OFF BY THE DST KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 PEQ
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs PEQ -
+expect_text OFF: PEQ
+expect_no_text OFF BY
+pg EQ 0
+wait 60
+offs PEQ 123
+expect_text OFF BY THE PEQ KEY
+turn K3 1 10
+wait 60
+offs - -
+bkput 5 XSB
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs XSB -
+expect_text OFF: XSB
+expect_no_text OFF BY
+pg DIST 5
+wait 60
+offs XSB 1234
+expect_text OFF BY THE XSB KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 MEQ
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs MEQ -
+expect_text OFF: MEQ
+expect_no_text OFF BY
+pg EQ 1
+wait 60
+offs MEQ 123
+expect_text OFF BY THE MEQ KEY
+turn K3 1 10
+wait 60
+offs - -
+bkput 5 D+
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs D+ -
+expect_text OFF: D+
+expect_no_text OFF BY
+pg DIST 0
+wait 60
+offs D+ 2
+pg DIST 1
+wait 60
+offs D+ 14
+expect_text OFF BY THE D+ KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 SCK
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs SCK -
+expect_text OFF: SCK
+expect_no_text OFF BY
+pg DIST 1
+wait 60
+offs SCK 4
+expect_text OFF BY THE SCK KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 SCR
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs SCR -
+expect_text OFF: SCR
+expect_no_text OFF BY
+pg DIST 2
+wait 60
+offs SCR 1234
+expect_text OFF BY THE SCR KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 HRM
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs HRM -
+expect_text OFF: HRM
+expect_no_text OFF BY
+pg DIST 3
+wait 60
+offs HRM 1234
+expect_text OFF BY THE HRM KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 WRK
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs WRK -
+expect_text OFF: WRK
+expect_no_text OFF BY
+pg DIST 4
+wait 60
+offs WRK 1234
+expect_text OFF BY THE WRK KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 DEN
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs DEN -
+expect_text OFF: DEN
+expect_no_text OFF BY
+pg DIST 8
+wait 60
+offs DEN 1234
+expect_text OFF BY THE DEN KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 SUB
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs SUB -
+expect_text OFF: SUB
+expect_no_text OFF BY
+pg DIST 0
+wait 60
+offs SUB 3
+expect_text OFF BY THE SUB KEY
+turn K3 1 10
+wait 60
+offs - -
+bkput 5 PNC
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs PNC -
+expect_text OFF: PNC
+expect_no_text OFF BY
+pg PRESET 0
+wait 60
+offs PNC 3
+pg ATTACK 1
+wait 60
+offs PNC 1234
+expect_text OFF BY THE PNC KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 GRT
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs GRT -
+expect_text OFF: GRT
+expect_no_text OFF BY
+pg BODY 4
+wait 60
+offs GRT 1234
+expect_text OFF BY THE GRT KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 HIT
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs HIT -
+expect_text OFF: HIT
+expect_no_text OFF BY
+pg PRESET 0
+wait 60
+offs HIT 4
+pg ATTACK 0
+wait 60
+offs HIT 1234
+expect_text OFF BY THE HIT KEY
+turn K4 1 10
+wait 60
+offs - -
+bkput 5 MOD
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg TAIL 0
+texts
+wait 100
+offs MOD -
+expect_text OFF: MOD
+expect_no_text OFF BY
+pg PRESET 0
+wait 60
+offs MOD 234
+expect_text OFF BY THE MOD KEY
+turn K4 1 10
+wait 60
+offs - -
+# 4. a key's switch is heard only where the layout has the key (PEQ's and XSB's always are): then it is what is said
+bkput 5 HRM
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs HRM -
+bkput 5 KIL
+wait 60
+offs - -
+bkput 5 HRM
+wait 60
+offs HRM -
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs - -
+bkput 5 XSB
+key b4 down
+wait 60
+key b4 up
+bkput 5 KIL
+wait 60
+offs XSB -
+kset sw.xsb 1
+# 5. several: named in one order, as many as there is room for
+kset sw.dst 0
+kset sw.drv 0
+kset sw.peq 0
+kset sw.xsb 0
+kset sw.meq 0
+bkput 5 DST
+bkput 6 DRV
+bkput 7 MEQ
+pg BODY 1
+texts
+wait 100
+offs DRV,DST,PEQ,XSB,MEQ -
+expect_text OFF: DRV DST PEQ XSB MEQ
+kset sw.d+ 0
+bkput 8 D+
+kset sw.hrm 0
+bkput 9 HRM
+pg BODY 2
+texts
+wait 100
+offs DRV,DST,PEQ,XSB,MEQ,D+,HRM -
+expect_text OFF: DRV DST PEQ XSB MEQ D+..
+shot stageoff_many.png
+kset sw.dst 1
+kset sw.drv 1
+kset sw.peq 1
+kset sw.xsb 1
+kset sw.meq 1
+kset sw.d+ 1
+kset sw.hrm 1
+wait 60
+offs - -
+# 6. 0.9.138's CPU page: SWITCHED OFF: TURN A KNOB, and that is all it takes
+kpall
+wait 60
+coff DISTO 1
+pg KICK_FX 0
+texts
+wait 100
+offs DST -
+expect_text OFF: DST
+expect_no_text SWITCHED
+pg DIST 1
+wait 60
+offs DST 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff SCREAM 1
+pg KICK_FX 0
+texts
+wait 100
+offs SCR -
+expect_text OFF: SCR
+expect_no_text SWITCHED
+pg DIST 2
+wait 60
+offs SCR 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff SCREECH 1
+pg KICK_FX 0
+texts
+wait 100
+offs SCK -
+expect_text OFF: SCK
+expect_no_text SWITCHED
+pg DIST 1
+wait 60
+offs SCK 4
+expect_text SWITCHED OFF: TURN A KNOB
+turn K4 1 10
+wait 60
+offs - -
+coff PRE_EQ 1
+pg KICK_FX 0
+texts
+wait 100
+offs PEQ -
+expect_text OFF: PEQ
+expect_no_text SWITCHED
+pg EQ 0
+wait 60
+offs PEQ 123
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff XSUB 1
+pg KICK_FX 0
+texts
+wait 100
+offs XSB -
+expect_text OFF: XSB
+expect_no_text SWITCHED
+pg DIST 5
+wait 60
+offs XSB 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff HARM 1
+pg KICK_FX 0
+texts
+wait 100
+offs HRM -
+expect_text OFF: HRM
+expect_no_text SWITCHED
+pg DIST 3
+wait 60
+offs HRM 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff WRECK 1
+pg KICK_FX 0
+texts
+wait 100
+offs WRK -
+expect_text OFF: WRK
+expect_no_text SWITCHED
+pg DIST 4
+wait 60
+offs WRK 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff DRIVE_ENV 1
+pg KICK_FX 0
+texts
+wait 100
+offs DEN -
+expect_text OFF: DEN
+expect_no_text SWITCHED
+pg DIST 8
+wait 60
+offs DEN 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff RUMBLE 1
+pg KICK_FX 0
+texts
+wait 100
+offs RUMBLE -
+expect_text OFF: RUMBLE
+expect_no_text SWITCHED
+pg BODY 3
+wait 60
+offs RUMBLE 12
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff TAIL_SPLIT 1
+pg KICK_FX 0
+texts
+wait 100
+offs TAIL_SPLIT -
+expect_text OFF: TAIL SPLIT
+expect_no_text SWITCHED
+pg TAIL 0
+wait 60
+offs TAIL_SPLIT 1
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+coff TAIL_FILTER 1
+pg KICK_FX 0
+texts
+wait 100
+offs TAIL_FILTER -
+expect_text OFF: TAIL FILTER
+expect_no_text SWITCHED
+pg TAIL 1
+wait 60
+offs TAIL_FILTER 23
+expect_text SWITCHED OFF: TURN A KNOB
+turn K2 1 10
+wait 60
+offs - -
+coff ASYM 1
+pg KICK_FX 0
+texts
+wait 100
+offs ASYM -
+expect_text OFF: ASYM
+expect_no_text SWITCHED
+pg BODY 2
+wait 60
+offs ASYM 3
+expect_text SWITCHED OFF: TURN A KNOB
+turn K3 1 10
+wait 60
+offs - -
+coff STACK 1
+pg KICK_FX 0
+texts
+wait 100
+offs STACK -
+expect_text OFF: STACK
+expect_no_text SWITCHED
+pg TAIL 3
+wait 60
+offs STACK 1234
+expect_text SWITCHED OFF: TURN A KNOB
+turn K1 1 10
+wait 60
+offs - -
+# (the layers' effects, one stage: PUNCH's DRIVE, the SUB's on DRIVE, GRIT's in MORE; CLEAN SUB is MORE's)
+coff LAYER_FX 1
+pg DIST 0
+wait 60
+offs LAYER_FX,LAYER_FX 3
+pg PRESET 3
+more GRIT_FX
+wait 60
+offs LAYER_FX,LAYER_FX 234
+pg ATTACK 1
+wait 60
+offs LAYER_FX,LAYER_FX 4
+texts
+wait 100
+turn K4 1 10
+wait 60
+offs - -
+coff CLEAN_SUB 1
+pg PRESET 3
+more CLEAN
+wait 60
+offs CLEAN_SUB 2
+turn K2 1 10
+wait 60
+offs - -
+# (TAIL's SPLIT: only while the MODE is SPLIT; its MODE turned lets it go)
+kset tmode 2
+coff TAIL_SPLIT 1
+offs TAIL_SPLIT -
+kset tmode 0
+offs - -
+pg TAIL 0
+turn K1 2 10
+wait 60
+offs - -
+# 7. by both hands: a knob lets both go
+coff DISTO 1
+kset sw.dst 0
+pg DIST 1
+wait 60
+offs DST 1234
+expect_text OFF BY THE DST KEY
+turn K2 1 10
+wait 60
+offs - -

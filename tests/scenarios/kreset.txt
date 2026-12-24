@@ -1,18 +1,15 @@
 # LOAF BREAKER: GLO RESET (LOAF BREAKER TEST: ENV's no more), KICK: the kick selected (its memory) back to its start (ROTTERDAM, SYNTH and BASS at 0, its
-# volume kept). The kick's BASS part (EDIT, EDIT: SYNTH; ALGORITHM twice): REV BASS to 50 %, then RESET KICK: off.
+# volume kept). The kick's BASS (BODY, ALGORITHM three times): K3 REV BASS to 50 %, then RESET KICK: off.
 #   app/build/host/loaf-breaker_host tests/scenarios/kreset.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300
-# (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
 turn SELECT 2 10
-wait 150
-turn SELECT 1 10
 wait 200
-turn ALGO 2 10
+turn ALGO 3 10
 wait 300
-expect kpage 10
-turn K2 25 10
+at BODY 3
+turn K3 25 10
 wait 200
 expect kbass1 50
 tap GLO
@@ -31,12 +28,8 @@ wait 200
 tap GLO
 wait 3100
 expect kbass1 0
-# MIX: COMP on (LFO MASTER K1), then RESET MIX: off again
-tap LFO
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
+# MIX: COMP on (MASTER, K1), then RESET MIX: off again
+pg MASTER 0
 wait 200
 turn K1 10 10
 wait 200

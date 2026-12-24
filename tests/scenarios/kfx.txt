@@ -14,18 +14,19 @@ turn SELECT 1 10
 wait 150
 turn SELECT 2 10
 wait 300
-expect page 2
-expect fx_focus 4
+at KICK_FX 0
 turn PRESET 3 10
 turn K1 10 10
 wait 300
-expect fx_on 1
+expect kfxt0 3
+expect kfxp0 55
 shot k_fx1.png
 turn ALGO 1 10
 wait 200
-expect fx_focus 5
+at KICK_FX 1
 turn PRESET 8 10
 wait 300
+expect kfxt1 10
 shot k_fx2.png
 tap HOME
 wait 300

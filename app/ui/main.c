@@ -859,6 +859,10 @@ static void input(void)
         /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
          * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
+        if (!LAY_REC_TAP && ui.rec && !step_row()) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
+            ui.rec = 0u;
+            ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+        }
         if (btn >> B_REC & 1u) {
             if (!rk_held) {
                 rk_held = 1u;
@@ -875,8 +879,9 @@ static void input(void)
                     rm_free = rm_combo = 0u;
                     rm_t = now;
                     rm_card = 1u;        /* (its card, unless a key or a button comes before it opens: cleared below) */
-                    rm_sel = (uint8_t)(ui.sel_lock | (LAY_REC_TAP && pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ ? 2u : 0u));   /* (a tap means
-                                          * what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't) */
+                    rm_sel = (uint8_t)(ui.sel_lock | ((LAY_REC_TAP ? pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
+                                         /* (a tap means what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't.
+                                          * The CUSTOMs: the break step by step alone) */
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
                                           * a locked SEL, and is REC from there) */
                         ui.sel_lock = 0u;
@@ -1049,14 +1054,8 @@ static void input(void)
         if (drum_hear_key(i)) {          /* LOAF BREAKER: the KICK menu (big or classic, its EQ and FX parts too) and the
                                           * drums' pages (big or classic), stopped: keys 1-5 play the KICK, SNARE, HAT,
                                           * CLAP once each (to hear them); playing, they play slices as ever */
-            if (kdn >> WK[i] & 1u) {
-                midi_drum(i);
-                if (!(ui.page == PG_KICK && KCLS_R))   /* (where no card lights: its name on the strip) */
-                    app_say("PLAY", DRUM_NAME[i]);
-                ui.aud_t = now;
-                ui.aud_d = (uint8_t)i;
-                ui.redraw |= RG_BLOCKS;
-            }
+            if (kdn >> WK[i] & 1u)
+                drum_hear(i);
             continue;
         }
     slice:
@@ -1083,8 +1082,8 @@ static void input(void)
                     ui.key_since = now;
                 }
     }
-    if (kdn >> BK[10] & 1u && step_entry()) {   /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a
-                                          * REST, nothing else) */
+    if (kdn >> BK[10] & 1u && step_entry() && !((btn >> B_SEL & 1u && selb_fn(10u)) || (rec_mod() && recb_fn(10u)))) {
+                                         /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a REST; SEL's or REC's under them) */
         step_write(0u, -1);
         kdn &= ~(1u << BK[10]);
     }
@@ -2373,16 +2372,8 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * each centred on its own letters: the name in the band, the value above the fader or, none, in the whole body) */
     if (v[0])
         text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
-    if (norm >= 0.0f) {
-        int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
-        uint16_t on = fc_ctx ? cc : fc_dim ? C_DIM : C_HI;
-        cv_rect(x + 5, 42, 46, 2, C_BLOCK);
-        if (bip) {                       /* (both ways: from the middle, its notch) */
-            cv_rect(x + 5 + (w < 23 ? w : 23), 42, w < 23 ? 23 - w : w - 23, 2, on);
-            cv_rect(x + 27, 41, 2, 4, C_GRAY);
-        } else
-            cv_rect(x + 5, 42, w, 2, on);
-    }
+    if (norm >= 0.0f)
+        card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
@@ -2393,9 +2384,10 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = page_wait(i) != 0;
-        cap_card(i, n, t, v, foot_bip, 0);
-        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v);
+        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
+                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
+        cap_card(i, n, t, v, foot_bip & 1u, 0);
+        big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
     fc_dim = 0u;
     cv_blit(0, 44u + KV_PH);
@@ -2778,7 +2770,6 @@ void app_frame(void)
                                           * and does nothing more: PLAY would have started) */
             ui.keys = hk;
             ui.btn = hb;
-            keasy_pg = 0u;
             app_ui_init();
             return;
         } else {

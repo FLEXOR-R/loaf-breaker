@@ -71,16 +71,18 @@ wait 300
 # (0.253: the KICK menu opens on ATTACK's PRESET; 2 Dec 2026: the KICK EQ in EQ's EQ L M H, after PRE L M H)
 turn SELECT 5 10
 wait 200
-turn ALGO 4 10   # (20 Dec 2026: past the MID EQ)
+turn ALGO 2 10
 wait 300
 expect page 4
-expect kpage 27
+at EQ 2
 turn K1 8 10
 turn K2 -6 10
-turn K4 -10 10
+turn K4 3 10   # (BAND: ALL, its LEVEL)
+turn K1 -10 10
+turn K4 -3 10
 wait 200
 shot x_keq.png
-turn ALGO 1 10
+turn K4 1 10
 turn K1 -10 10
 wait 200
 shot x_keq_shape.png

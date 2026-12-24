@@ -1,0 +1,153 @@
+# REC AND THE BREAK STEP BY STEP, on every build, the CUSTOMs too (24 Dec 2026, TEST 2; FLEXOR, 29 Nov: "une fonction pour jouer, quand le break est
+# sur pause, une séquence de break avec les touches blanches en mode step by step"): PATTERN, a row of the BREAK in hand, stopped: a tap of REC starts it, a
+# tap ends it, no card; two taps lock the layer and leave it as it was, on or off; REC held is the layer, the last black key its REC function if it has one,
+# else a REST. What the hands do more: stepheir, stepbrk (the public's); what the CUSTOMs' REC does elsewhere: reccustom.
+#   app/build/host/loaf-breaker_host tests/scenarios/steprec.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+at PATTERN
+turn ALGO -2 10
+wait 200
+expect row 2
+sum keep
+texts
+tap REC
+wait 600
+expect recording 1
+expect help 0
+expect lb_REC 1
+expect recstep 0
+wait 1200
+expect_text REC
+tapkey w3
+wait 100
+tapkey b10
+wait 100
+tapkey w8
+wait 200
+expect slice_1 5
+expect slice_2 0
+expect slice_3 10
+expect recstep 3
+shot steprec.png
+# a tap: off; the white keys pick the steps again, the last black key its own
+tap REC
+wait 600
+expect recording 0
+expect help 0
+expect lb_REC 0
+tapkey w1
+wait 60
+tapkey b10
+wait 100
+expect slice_2 0
+expect slice_1 5
+# (the step picked is where the next writing begins)
+expect recstep 1
+expect row 2
+
+# two taps: the layer, locked, the writing as it was: off
+tap REC
+wait 60
+tap REC
+wait 200
+expect reclock 1
+expect recording 0
+wait 600
+expect ln_REC >0
+tap REC
+wait 600
+expect reclock 0
+expect recording 0
+expect help 0
+# on, at the step it was on
+tap REC
+wait 600
+expect recording 1
+tapkey w4
+wait 60
+tapkey w5
+wait 200
+expect recstep 3
+expect slice_2 6
+expect slice_3 7
+tap REC
+wait 60
+tap REC
+wait 200
+expect reclock 1
+expect recording 1
+expect recstep 3
+tap REC
+wait 600
+expect reclock 0
+expect recording 1
+expect recstep 3
+# held: the layer, no click; the last black key has no REC function on this layout: a REST
+press REC
+wait 600
+expect lb_REC 1
+tapkey b10
+wait 60
+release REC
+wait 600
+expect recording 1
+expect recstep 4
+expect slice_4 0
+expect help 0
+tap REC
+wait 600
+expect recording 0
+
+# given one (ARP › KEYS, REC +: KIL): under REC held it does that, and writes nothing
+go REC_BLK
+wait 200
+turn K2 10 10
+wait 100
+bkto KIL
+wait 200
+expect recb 13
+tap SEQ
+wait 300
+turn ALGO -2 10
+wait 200
+expect row 2
+tap REC
+wait 600
+expect recording 1
+# (from the step in hand, 5)
+expect recstep 4
+press REC
+wait 500
+key b10 down
+wait 100
+expect kickhold 1
+key b10 up
+wait 60
+release REC
+wait 600
+expect recording 1
+expect recstep 4
+expect slice_5 1
+tapkey b10
+wait 100
+expect recstep 5
+expect slice_5 0
+expect recording 1
+
+# PLAY: the white keys write nothing step by step any more, nor the last black key a REST
+tap PLAY
+wait 600
+tapkey w9
+wait 60
+tapkey b10
+wait 200
+expect slice_1 5
+expect slice_2 6
+expect slice_3 7
+expect slice_4 0
+expect slice_5 0
+expect slice_6 1
+tap PLAY
+wait 300

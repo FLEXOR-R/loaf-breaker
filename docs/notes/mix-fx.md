@@ -108,3 +108,6 @@
   `-`, MB COMP as COMP), then SPACE (`draw_tabs`, `tabs_row`: they share the row). The names were drawn one after the other: the four an FM-1 in use has
   had since 0.9.138 and before, CRUNCH FILTER FLANGER RING MOD, pushed SPACE's tab off the screen; nobody saw it while the simulator started with
   a new owner's DRIVE CRUNCH EQ COMP (tools/layout_check.sh says it as CLIP now that it doesn't).
+- The kick's TREMOLO (24 Dec 2026, S7, the next LOAF BREAKER): `brk_fx_kick(x, n, hit)` is told where the last kick of the block begins (+ 1; 0 none), so its cycle
+  starts again there, from the shape's open side: each kick the same, its attack whole. The chain's TREMOLO runs on as before. (And a SUB SPLIT
+  switched off or on as a kick sounds leaves, or comes, at the next one, no longer after 95 ms: kick-sound.md; tests/engine/test_hits.c)

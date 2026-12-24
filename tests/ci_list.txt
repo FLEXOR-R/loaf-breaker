@@ -219,6 +219,7 @@ presetcopy
 firstboot LOAF_ASK=1    # (the first start's question)
 resetask LOAF_ASK=1     # (RESET ALL: as a first start)
 fresh LOAF_FRESH=1      # (what a new FM-1 has in it, ui/factory.c)
+factkicks LOAF_FRESH=1  # (its twenty kicks, their modes and levels, read back after the power-on)
 hints LOAF_FRESH=1      # (its six hints, ui/screen.c hint_frame)
 doors                    # (every line of the rows, its parts, each question asked of its door, ui/page.h; EDIT's BREAK)
 held                     # (a key held is a page too, ui/held.c HELD[]; two at once)
@@ -229,6 +230,7 @@ bargoes                  # (a bar written goes on)
 stepsheld                # (several steps held, one turn)
 barcopy                  # (SEL + ARP: a bar, a bank, a KICK's bar onto KICK KEYS)
 stepheir                 # (REC on, stopped, a BRK row: step after step, the last black key a REST)
+steprec                  # (REC tapped, held, twice on that row; the CUSTOMs' list too)
 thebreak                 # (HOME, BRK SEQ: THE BREAK, a BP kept, copied, a row emptied and back)
 homeflip                 # (HOME: PERFORM, KICKS and back, SEL + HOME, PERFORM's knobs and wheels)
 kickspause               # (HOME, KICKS: KICK KEYS OFF a pause, R KILL, SEL + a white key)
@@ -239,12 +241,21 @@ heldpage
 heard
 stage
 stagekick
+kickpages                # (KICK's thirty parts: each card turns the very setting its old part did, by its number; the wheels, FX1 and FX2)
+kickwait                 # (KICK: every card that waits, the foot that says for which; it works once that one is on; what NOTE and CLEAN set)
+eqband                   # (EQ: three pages, BAND on K4; SEL + REC flat and back; KICK EQ's ALL; LAST and its clip)
+kickmore                 # (PRESET, MORE: in use first, a page while in use, gone at the next press; K1 writes nothing; the six ready GRITs)
+kickreach                # (every setting of 42 kicks is on a page or in MORE, asked from the knobs and from the bytes)
+stageoff                 # (what is off, on every part: a black key's switch, 0.9.138's CPU page; its own page dims, says it, a knob puts it back)
 oldsave
 wheelfast
 scenechain
 scenedrop
 chainsave
 homewhole
-editparts
 shrheld                  # (the SHR key held: FILL, EVERY, LANDS, each its own; what it says with nothing to play)
 patwrote                 # (what makes a pattern written: PRESETS off SEQ stops at a clap, a roll, a motion alone)
+site_kick                # (the manual's chapter 9 walked in its order: what each of its pictures shows)
+mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
+kickown
+autogain

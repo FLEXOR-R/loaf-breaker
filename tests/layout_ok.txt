@@ -30,6 +30,7 @@ HCENTER @big_card
 TOUCH "K2"                  # (the same in the CUSTOMs, where big_card is part of draw_foot)
 TOUCH "K3"
 TOUCH "K4"
+TOUCH "K2 K3 K4: NEW SUBS, PUNCHES"   # SOUND's sentence on a kick of before MOTEUR 2: its K2 K3 K4 drawn as keys, black on white (key_tok)
 TOUCH @app_frame            # a big say over the page (the knob's value turned)
 TOUCH @draw_kick            # a part's name over the kick's picture
 HCENTER @draw_kick
