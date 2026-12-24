@@ -8,12 +8,16 @@ static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE
 {
 #if MFX_LAY
     static const uint8_t CH[BRK_FX_SLOTS] = {FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP};
+#else                                    /* (0.9.138's) */
+    static const uint8_t CH[BRK_FX_SLOTS] = {FXT_CRUNCH, FXT_FILTER, FXT_FLANGER, FXT_RING};
+#endif
     uint32_t k;
     for (k = 0; k < BRK_FX_SLOTS; k++) {
         brk_fx_slot_defaults(&set.fx.slot[k], CH[k]);
         brk_mbc_defaults(&set.mbc[k]);
         brk_fxx_defaults(&set.fxx[k], CH[k]);
     }
+#if MFX_LAY
     eq_magic_preset(&set.fx.slot[2], &set.fxx[2]);
     mb_magic_preset(&set.fx.slot[3], &set.mbc[3]);
 #endif
