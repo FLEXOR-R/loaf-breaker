@@ -3155,7 +3155,8 @@ void app_frame(void)
     }
     if (ui.redraw & RG_HEAD)
         draw_head(&st, b, now);
-    if (ui.meter_x > 0 && now - ui.meter_drawn >= 33u) {   /* the level meter, about 30 times a second */
+    if (ui.meter_x > 0 && (ui.redraw & RG_HEAD || now - ui.meter_drawn >= 33u)) {   /* the level meter, about 30 times a second; and with
+                                          * the header, which wipes it (24 Dec 2026: gone a frame or two, twice a beat) */
         draw_meter();
         ui.meter_drawn = now;
     }
