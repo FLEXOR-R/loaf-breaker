@@ -337,10 +337,8 @@ static void pat_copy_paste(void)
     for (k = 0; k < 6u; k++)
         dx.b[set.pgrp % NGRP][cur][k] = clip_dx[k];
     pl_own_put(all, clip_pbp);
-    if (clip_pbp < PL_WHEEL && clip_pbp != set2.pl_cur % PL_WHEEL) {
-        set2.pl_cur = clip_pbp;
-        poly_push();
-    }
+    if (clip_pbp != PL_SAME)
+        pl_set(clip_pbp);
     pat_apply();
     set_dirty = 1u;
     {

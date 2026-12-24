@@ -873,11 +873,9 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
             ui.plane = (uint8_t)a;
             poly_turn((int)b, c);
             ui.plane = pl;
-        } else if (op == 5u) {
-            set2.pl_off ^= 1u;
-            poly_push();
-            set_dirty = 1u;
-        } else if (op == 6u)
+        } else if (op == 5u)
+            pl_key();
+        else if (op == 6u)
             poly_bar_turn(c);
         else if (op == 7u && a <= PL_MIX)
             ui.plane = (uint8_t)a;
@@ -968,10 +966,10 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
     if (kind == 8u) {                    /* BRK SEQ: off, pattern, row, name 12, the FX row's effect, effects, each lane
                                           * {steps, playing}, the K S H L lanes' 64 bits, the FX row's 64, their letters,
                                           * MIX's four {name 8, text 12}, the bar shown */
-        o[k++] = (uint8_t)poly_off;
-        o[k++] = set2.pl_cur;
+        o[k++] = (uint8_t)(poly_off || pl_in() == PL_THEBREAK);
+        o[k++] = (uint8_t)pl_in();
         o[k++] = (uint8_t)pl_row();
-        pl_name(set2.pl_cur, t);
+        pl_name(pl_in(), t);
         k += ed_str(o + k, t, 12u);
         o[k++] = (uint8_t)(pl_fxsel % PL_FXN);
         o[k++] = (uint8_t)PL_FXN;
@@ -999,7 +997,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
             t[0] = 0;
             if (i < 3u)
                 poly_value((int)i, t);
-            else if (pl_next < PL_WHEEL)
+            else if (pl_next != PL_SAME)
                 pl_name(pl_next, t);
             k += ed_str(o + k, i < 3u ? pl_kname((int)i) : "NEXT", 8u);
             k += ed_str(o + k, t, 12u);

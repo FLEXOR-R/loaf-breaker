@@ -2113,13 +2113,7 @@ static void input(void)
     if (kdn & (PAD_BIT(BKF_PLY) | PAD_BIT(BKF_SCH))) {   /* (1 Dec 2026, FLEXOR: "une touche noire pour désactiver POLY
                                           * comme le chaos"): PLY, a switch: HOME › POLY heard or not, its patterns kept;
                                           * SCH (the SHRED scheme's switch) the same since the schemes are POLY's presets */
-        char t[12];
-        set2.pl_off ^= 1u;
-        poly_push();
-        set_dirty = 1u;
-        pl_name(set2.pl_cur, t);
-        app_say(poly_off ? "BRK SEQ OFF" : pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        pl_key();                        /* (global.c; THE BREAK in: the pattern of before it, then THE BREAK again) */
     }
     if (kdn & PAD_BIT(BKF_BMX)) {        /* (5 Dec 2026, FLEXOR: "une touche noire pour régler le FX break mix"): BMX, BREAK
                                           * MIX OFF or back to its ACTIVE before (KICK PLAYS to start); held, its four */
@@ -4095,7 +4089,7 @@ void app_frame(void)
     pbp_poll();                          /* (3 Dec 2026: the pattern come in, its BRK SEQ pattern) */
     {                                    /* (7 Dec 2026: the header's BRK SEQ pattern, redrawn when it changes) */
         static uint32_t hsig = 0xFFFFFFFFu;
-        uint32_t s = set2.pl_cur | (uint32_t)pl_next << 8 | (uint32_t)poly_heard() << 16 | (uint32_t)NOVICE << 17 |
+        uint32_t s = pl_in() | (uint32_t)pl_next << 8 | (uint32_t)poly_heard() << 16 | (uint32_t)NOVICE << 17 |
                      (uint32_t)(ch_run + 1) << 18 | (uint32_t)(ch_pend + 1) << 22 | (uint32_t)(bch_run + 1) << 26 | (uint32_t)(bch_pend + 1) << 29;
         if (s != hsig) {
             hsig = s;
@@ -4445,7 +4439,7 @@ void app_frame(void)
     scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
-    if (pl_next < PL_WHEEL || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
+    if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
         brk_status_t ps;
         brk_status(&ps);
         poly_frame(&ps);
@@ -4457,13 +4451,6 @@ void app_frame(void)
     if (!dr && ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
-        if ((pl_scr_at ^ set2.pl_cur) == 128u && !ui.msg_until && !NOVICE) {   /* (24 Dec 2026: the built-in preset
-                                          * playing changed by hand: that isn't saved, said once, the edit's own words
-                                          * gone; BEGINNER, the presets alone, has no MIX row) */
-            pl_scr_at |= 64u;
-            app_say("PRESET EDITS NOT SAVED", "KEEP THEM: MIX, K4 COPY");
-            ui.msg_until += 1700u;       /* (3 s) */
-        }
     }
     if (!dr && ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
         now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five

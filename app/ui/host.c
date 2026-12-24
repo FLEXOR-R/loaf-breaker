@@ -1079,7 +1079,7 @@ int app_expect(const char *what, int *got)
 #endif
     v[296] = (int)pl_row();              /* (1 Dec 2026: POLY's row, its pattern, each lane's LENGTH * 1000 + its steps on,
                                           * POLY off) */
-    v[297] = set2.pl_cur;
+    v[297] = (int)pl_in();               /* (254 THE BREAK) */
     for (i = 0; i < 3u; i++)
         v[298 + i] = (int)(pl_n(i) * 1000u + pl_hits(i));
     v[301] = (int)poly_off;
@@ -1146,7 +1146,7 @@ int app_expect(const char *what, int *got)
     v[349] = ch_pos;
     v[350] = bch_run;
     v[351] = bch_pos;
-    v[352] = (int)(set2.pl_cur % PL_WHEEL);
+    v[352] = (int)pl_in();
     v[353] = (int)spd_of(set.brk);       /* (8 Dec 2026: the split redone) */
     v[354] = ui.sppg;
     v[355] = ui.spgrid;
