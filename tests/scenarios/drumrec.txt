@@ -2,10 +2,10 @@
 # lane's white keys): written on the nearest of the tempo's 16ths in every BREAK TIME. The break's step's phase was
 # read with the tempo's 16th (bar64): in HALF (and HALF FAST) every hit went to an even 16th (an odd one's hits a 16th
 # late, a late hit in an even one never on to the next), in DOUBLE a quarter of a 16th early or late. Notes every 20 ms
-# at 60 BPM (a 16th 250 ms): the bits as in NORMAL, one after the other.
+# at 60 BPM (a 16th 250 ms): the bits as in NORMAL, one after the other. (24 Dec 2026: REC pressed on SEQ, then HOME: it goes on there; BREAK TIME
+# by REC + SELECT; and the row's own white keys, REC on, playing.)
 #   app/build/host/loaf-breaker_host tests/scenarios/drumrec.txt app/build/scenarios
 wait 4200
-recmode 0   # (REC records)
 tap HOME
 wait 300
 press SEL
@@ -13,18 +13,21 @@ turn SELECT -110 300   # (the tempo)
 release SEL
 wait 300
 expect tempo10 600
-go DISPLAY
-wait 600
-expect page 11
-turn K4 1 30
+press REC
+wait 60
+turn SELECT 1 30
+release REC
 wait 300
 expect bhalf 1
+tap SEQ
+wait 300
+tap REC
+wait 500
 tap HOME
 wait 300
+at PERFORM
 tap PLAY
-wait 30
-tap REC
-wait 30
+wait 60
 midi USB 99 24 7F
 midi USB 89 24 00
 wait 16
@@ -197,18 +200,20 @@ tap PLAY
 wait 300
 # DOUBLE: the hat's notes, the first 16th's second half: on it (bits 1 and 2: 6 before, its second quarter went on
 # to the next)
-go DISPLAY
-wait 600
-expect page 11
-turn K4 2 30
+press REC
+wait 60
+turn SELECT 2 30
+release REC
 wait 300
 expect bhalf 2
+tap SEQ
+wait 300
+tap REC
+wait 500
 tap HOME
 wait 300
 tap PLAY
-wait 30
-tap REC
-wait 30
+wait 60
 midi USB 99 2A 7F
 midi USB 89 2A 00
 wait 16
@@ -238,3 +243,23 @@ tap REC
 wait 30
 tap PLAY
 wait 300
+# SEQ, the snare's row: its white keys write where they fall too, in the bar playing
+turn PRESET 1 10
+wait 100
+expect pattern 1
+go S1
+wait 100
+tap REC
+wait 500
+tap PLAY
+wait 420
+key w9 down
+wait 30
+key w9 up
+wait 300
+expect bar_S1 4
+expect bar_S2 0
+tap PLAY
+wait 300
+tap REC
+wait 500

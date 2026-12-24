@@ -96,3 +96,17 @@
   skin's bright, the kicks black, the 16th playing white in a black ring. Before, C_LINE on the bright tile: 14 to 32
   of 255 apart, the rhythm gone while held. Scenario kicktile (four skins; the host's `expect_lum X Y X2 Y2 MIN`: two
   pixels at least MIN apart in brightness).
+- **PERFORM and KICKS, each its door** (24 Dec 2026, branch `next`; ui/home.c `PF_DOOR`, ui/kkeys.c `KK_DOOR`, page.h's head for what a door is):
+  main.c's branches for them are out. HOME from anywhere: PERFORM; there KICKS; there PERFORM (FLEXOR, 19 Dec: "aller dans Perform et dans Kicks à
+  droite et à gauche"); a press less than 300 ms after the one that came changes nothing (main.c `home_in`): two in a hurry land on PERFORM. K1 K2 are
+  each page's, K3 DRUM FLT and K4 (`home_k4`) both's: home.c `pf_*`, asked by KICKS too. SEL + HOME the page's other view, saved: PERFORM the wave or the
+  slices (`bk[BK_VIEW]`), KICKS TILES TOP SCROLL (`kkv_put`, set2.ptest[6]). home.c `home_probe`: `hdraw` how often HOME's picture is drawn (tens).
+  The views that scroll are drawn every 33 ms (`home_frame`), the still ones every 200 ms and at each step or key: ROW[]'s `ms`.
+- **KICK KEYS OFF is a pause** (24 Dec 2026, from the players' repairs `PF_KK`): the keys are the slices again and a latched rhythm waits, its tile still
+  framed white, the others dim; K2 on again, it plays again from the next 16th. Until then OFF forgot it. STOP, LATCH OFF, the key again end it, as ever;
+  leaving CHAIN empties the chain, as ever. **LATCH waits** (the card dim, nothing turns, the foot says why) while KICK KEYS is OFF (KICK KEYS FIRST) and on
+  CHAIN, which keeps its keys by itself (CHAIN KEEPS ITS KEYS). LATCH isn't saved: turning it no longer lights SAVE. Scenario kickspause (public and CUSTOM).
+- **SEL + a white key plays that key** (24 Dec 2026): a rhythm under one hand, the SEL layer under the other. An older prototype wrote the pattern's kicks
+  over the key there (`kk_take`): gone; that is SEQ › KICK KEYS' now.
+- The rolls' THRU (`set.pads.rsv[0]`: BREAK, KICK, BOTH) has no page any more; a save that has it plays it. The simulator sets it by `rollthru 0|1|2`:
+  scenario kroll.

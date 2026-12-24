@@ -67,7 +67,8 @@ wait 300
 # SEL held: the buttons with a SEL combination mid
 press SEL
 wait 400
-expect lmidb 4
+# (24 Dec 2026: five on SEQ, SEL + ARP copies a bar there)
+expect lmidb 5
 shot lights_sel.png
 release SEL
 wait 300

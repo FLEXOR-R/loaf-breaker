@@ -27,7 +27,7 @@ MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade
     "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "site_selhelp",
     "home-perform": "site_cdj", "home-slices": "home_slices", "home-split": "split_page", "home-chaos": "chaos_page",
     "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
-    "brkseq-beginner": "home_beginner", "key-held": "site_held", "key-fx": "x_key_fx",
+    "key-held": "site_held", "key-fx": "x_key_fx",
     "blackkeys": "a_blackkeys", "pad-roll": "p_roll8", "pad-vinyl": "p_stop", "selblack": "sk_page",
     "recblack": "reclayer_recblk", "arp": "a_thru_split", "assign": "arpassign", "motion": "motion", "mset": "mset",
     "seq-bar": "sv_bar", "seq-lane": "sv_lane_kick", "seq-full": "q_seq", "seq-step": "h_step",

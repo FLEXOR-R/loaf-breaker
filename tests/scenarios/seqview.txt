@@ -1,20 +1,19 @@
-# LOAF BREAKER (29 Nov 2026, a TEST, FLEXOR: "Montre moi avec des captures d'écran ce que donnerai le séquenceur comme
-# tu l'imagine"): SEQ's views BAR (one bar of everything, large: the break's half, KICK, SN, HH, CP in their colours,
-# the four bars' map over it, the white keys' numbers under it; ALGORITHM bar by bar, each drum in it) and LANE (one
-# drum's four bars, its steps' HITS, COND, NUDGE and the kick's NOTE / the hat's OH under them). SELECT: BAR, LANE,
-# FULL, DRUMS, GROOVE (the FM-1 opens on BAR; the simulator on the grid, its scenarios).
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "Montre moi avec des captures d'écran ce que donnerai le séquenceur comme tu l'imagine"): SEQ's PATTERN, one bar of
+# everything, large: the break's half, KICK, SN, HH, CP in their colours, the four bars' map over it, the white keys' numbers under it; its steps'
+# ROLL, CHANCE, NUDGE, the kick's NOTE and the hat's OPEN drawn in them. ALGORITHM a row at a time, round (24 Dec 2026: P, the break's two
+# halves, the kick's bars, the snare's, the hat's, the clap's; bar by bar before, and a LANE view of one drum).
 #   app/build/host/loaf-breaker_host tests/scenarios/seqview.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300
+expect seqv 1
 expect seq_lane 2
-turn SELECT -2 10
-wait 300
 # the KICK: four on the floor, 64 steps, one more on 11, a NOTE +3 on 5 (the keys w0..w15)
 turn K1 4 60
 turn K4 2 60
 wait 100
 expect lane_steps 64
+expect bar_K1 4369
 tapkey w10
 key w4 down
 wait 100
@@ -22,8 +21,10 @@ turn K1 3 10
 wait 100
 key w4 up
 wait 100
-# ALGORITHM: the SNARE (BAR: bar by bar, each drum): 5 and 13, 13 two HITS, 16 a 50 % ghost
-turn ALGO 1 60
+expect bar_K1 5393
+expect note_5 3
+# ALGORITHM: past the kick's four bars, the SNARE: 5 and 13, 13 X2, 16 a 50 % ghost
+turn ALGO 4 60
 wait 100
 expect seq_lane 6
 tapkey w4
@@ -39,8 +40,12 @@ wait 100
 turn K3 2 10
 wait 100
 key w15 up
-# the HAT: eight, 3 and 11 open (OH), 15 late (NUDGE)
-turn ALGO 1 60
+wait 60
+expect bar_S1 36880
+expect roll_S13 1
+expect chance_S16 2
+# the HAT, past the snare's two: eight, 3 and 11 open (OH), 15 late (NUDGE)
+turn ALGO 2 60
 wait 100
 expect seq_lane 10
 turn K1 8 60
@@ -59,39 +64,40 @@ wait 100
 turn K4 3 10
 wait 100
 key w14 up
+wait 60
+expect open_3 1
+expect open_11 1
+expect nudge_H15 3
 # the CLAP: 13
-turn ALGO 1 60
+turn ALGO 2 60
 wait 100
 expect seq_lane 14
 tapkey w12
 wait 200
+expect bar_C1 4096
+expect bar_C2 4096
 shot sv_bar.png
-# bar 2 (ALGORITHM on: its break half, then its KICK): the kick's own
+# round: the clap's second bar, P, the break's halves, then the kick's bars again; its bar 2 its own
+turn ALGO 1 60
+wait 60
+expect seq_lane 15
+turn ALGO 1 60
+wait 100
+expect row 1
+turn ALGO 1 60
+wait 60
+expect row 2
+turn ALGO 1 60
+wait 60
+expect row 3
 turn ALGO 2 60
 wait 100
 expect seq_lane 3
 turn K1 6 60
 wait 200
 shot sv_bar2.png
-# LANE: the kick's four bars, its steps' settings under them (its NOTE)
-turn ALGO -5 60
-wait 100
-expect seq_lane 2
-turn SELECT 1 10
-wait 300
-shot sv_lane_kick.png
-# the hat's (ALGORITHM: drum by drum, bar by bar)
-turn ALGO 6 60
-wait 200
-expect seq_lane 10
-shot sv_lane_hat.png
-turn ALGO -2 60
-wait 200
-expect seq_lane 6
-shot sv_lane_sn.png
-# BAR playing: the step playing framed white, the bar playing under the map
-turn SELECT -1 10
-wait 200
+expect seqv 1
+# playing: the step playing framed white, the bar playing under the map
 tap PLAY
 wait 700
 shot sv_bar_play.png
