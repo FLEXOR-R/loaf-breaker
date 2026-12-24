@@ -727,6 +727,11 @@ static const char *sel_own(uint32_t i)
         return 0;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
+static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
+{
+    uint32_t r = pg_row();
+    return r < ROWS && ROW[r].door == D_KP && r != R_KFX;
+}
 static uint32_t home_in;                 /* (when HOME last changed the page, ms: two presses in a hurry land where the first did) */
 static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent: SEL + SELECT, any page */
 {
@@ -810,8 +815,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             pg_algo(d);
         return;
     case EN_PRESET:
-        if (rec || (sel && pg_row() < ROWS && ROW[pg_row()].door == D_KP))   /* (REC: the pattern, everywhere; on the KICK's page PRESETS
-                                          * alone is the kick: SEL + PRESETS the pattern) */
+        if (rec || (sel && kick_wheel()))   /* (REC: the pattern, everywhere; where PRESETS alone is the kick, SEL + PRESETS too) */
             pattern_pick(d);
         else if (sel)
             kick_mem_turn(d);
@@ -1682,10 +1686,8 @@ static void input(void)
     if (bdn & 1u << B_REC && !pg_on()) { /* (REC here only under SEL: the clear) SEL + REC on the pages of before: a slot's effect as it came
                                           * (again: back), the lane shown; elsewhere nothing (0.9.94, FLEXOR: "sur le séquenceur, pas sur le
                                           * reste") */
-        if (row >= R_FX && row < R_SP)
+        if ((row >= R_FX && row < R_SP) || row == R_KFX)   /* (FX's four, the kick's own two) */
             fx_reset();
-        else if (row == R_KFX)
-            kfx_reset();
     }
     if (bdn & 1u << B_ARP) {
         if (!(btn & 1u << B_SEL))
@@ -2234,7 +2236,7 @@ static void draw_help(void)
         cv_text(10, 0, &FONT_XS, CARD_TOP[rec], c);
         for (i = 0; i < 3u; i++)
             for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
-                cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && r < ROWS && ROW[r].door == D_KP ? 2u : j],
+                cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
         x = bk_preset() == BKP_FLEXOR ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
