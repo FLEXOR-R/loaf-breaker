@@ -328,3 +328,4 @@
   pattern's number and REC are always whole: a break's name too long beside them goes to FONT_XS (on FLEXOR's save TOAFIRE+BANGPHS hid the 1 of P1 under the
   meter, on every page; REC lost its C on AMEN10 135). What room is left is BRK SEQ's: BPn whole or not at all ("BP1" cut out of BP12 was another one),
   THE BREAK as BREAK, a ready one's name by its first letters, as FLEXOR asked on 7 Dec.
+- Under a white key held on PERFORM, the sixteen squares of its repeats begin at x 130 (24 Dec 2026): the last one had 2 px past the screen's edge. Scenario homewhole.
