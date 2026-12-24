@@ -462,7 +462,12 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                     chain_name(nm, 1, (uint32_t)((!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0) ? bch_pend : bch_run));
                     text_cat(nm, " ");
                 }
-                pl_name(pl_next != PL_SAME ? pl_next : pl_in(), nm + text_n(nm));
+                n = text_n(nm);
+                pl_name(pl_next != PL_SAME ? pl_next : pl_in(), nm + n);
+                if ((pl_next != PL_SAME ? pl_next : pl_in()) == PL_THEBREAK && text_w(&FONT_T, nm) + 6 > room) {
+                    nm[n] = 0;           /* (24 Dec 2026: no room for THE BREAK: BREAK, never "THE BR") */
+                    text_cat(nm, "BREAK");
+                }
                 if (pl_next != PL_SAME)
                     text_cat(nm, ">");
                 for (n = 0u; nm[n]; n++)
