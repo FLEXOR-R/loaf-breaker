@@ -1,29 +1,41 @@
-# LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break):
-# HOME › CHAOS, HOME's last tab (EXPERT: PERFORM, GENERATOR, SPLIT, CHAOS). The Slice Map heard on the break playing
-# (kicks, snares, hats), then K1 CHAOS, K2 MATH (OFF 3 5 7 11 13), K3 ROLLS, K4 SEED; SAVE keeps them through a
-# restart; BEGINNER: PERFORM, GENERATOR, CHAOS.
+# LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break): HOME › CHAOS, HOW MUCH.
+# The Slice Map heard on the break playing (kicks, snares, hats), then K1 CHAOS, K2 TWIST, K3 ROLLS, K4 SEED; SAVE keeps them through
+# a restart. (24 Dec 2026) MATH has no knob: a style brings it (PRESETS), CHAOS turned to OFF takes it out; TWIST and SEED wait
+# while nothing plays that they could change, and say so.
 #   app/build/host/loaf-breaker_host tests/scenarios/chaos.txt app/build/scenarios
 wait 4200
 expect rkick >0
 expect rsnare >0
 expect rhat >0
 expect chaos 0
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 300
+# the walk: HOME's last tab, one left of the first
+turn SELECT -1 40
+wait 200
+at CHAOS 0
 expect page 13
+expect chpg 0
 shot chaos_off.png
+# nothing plays yet: TWIST, SEED say what comes first and move nothing
+sum keep
+texts
+turn K2 1 10
+wait 60
+expect footsay 1
+expect_text CHAOS FIRST
+turn K4 5 10
+wait 60
+sum same K2 K4 WAITING
 turn K1 20 10
 wait 200
 expect chaos 40
-turn K2 2 10
-wait 200
-expect cmath 5
+turn K2 3 10
+wait 60
+expect_msg TWIST / BOTH
+expect chco 3
+turn K2 -3 10
+wait 60
+expect_msg TWIST / OFF
+expect chco 0
 turn K3 15 10
 wait 200
 expect crolls 30
@@ -37,15 +49,38 @@ peakreset
 wait 2000
 expect peak_db_min -40
 shot chaos_page.png
-# MATH all the way, then off again
-turn K2 9 10
-wait 200
-expect cmath 7   # (0.9.95: past 13, SHIFT 3 5 7)
-turn K2 -9 10
-wait 200
+# PRESETS: LIGHT, then ODD METER: five against the bar, sliding (MATH 5, SHIFT)
+turn PRESET 1 10
+wait 100
+expect chsty 1
 expect cmath 0
-turn K2 2 10
-wait 200
+turn PRESET 1 10
+wait 100
+expect chsty 2
+expect chaos 20
+expect cmath 5
+expect chfl 2
+wait 1500
+# CHAOS down to OFF: MATH goes with it; what waits then: TWIST, and SEED (ROLLS is at 0 too)
+turn K1 -10 10
+wait 100
+expect chaos 0
+expect cmath 0
+expect chfl 0
+texts
+turn K4 1 10
+wait 60
+expect_text CHAOS FIRST
+wait 400
+turn K1 20 10
+wait 100
+expect chaos 40
+turn K3 15 10
+turn K4 -4 10
+wait 100
+expect crolls 30
+expect cseed 7
+expect cmath 0
 # SAVE, a restart: as it was
 tap PLAY
 wait 300
@@ -54,7 +89,7 @@ wait 600
 reboot
 wait 4200
 expect chaos 40
-expect cmath 5
+expect cmath 0
 expect crolls 30
 expect cseed 7
 # another break: its own Slice Map
@@ -62,42 +97,28 @@ turn ALGO 1 10
 wait 600
 expect rkick >0
 expect rsnare >0
-# back on CHAOS after the restart; HOME: CHAOS+, SHRED, BRK SEQ, KICKS (18 Dec 2026: HOME's last), PERFORM, then GENERATOR,
-# SPLIT, CHAOS
-expect page 13
-expect chpg 0
+# the tabs of HOME from CHAOS, SELECT round: PERFORM KICKS SPLIT BRK SEQ CHAOS; HOME pressed on HOME is the same step
+go CHAOS
+wait 200
+at CHAOS 0
+turn SELECT 1 40
+wait 100
+at PERFORM
+turn SELECT 1 40
+wait 100
+at KICKS
+turn SELECT 1 40
+wait 100
+at SPLIT
+turn SELECT 1 40
+wait 100
+at BRK_SEQ
+turn SELECT 1 40
+wait 100
+at CHAOS 0
 tap HOME
 wait 150
-expect page 13
-expect chpg 1   # (0.9.95: CHAOS+ after CHAOS)
-tap HOME
-wait 150
-expect chpg 2   # (29 Nov 2026: BRKCORE after CHAOS+)
-tap HOME
-wait 150
-expect chpg 3   # (BRK SEQ)
-tap HOME
-wait 150
-expect page 0   # (18 Dec 2026, a TEST: KICKS, HOME's last, PG_HOME)
-tap HOME
-wait 150
-expect page 0
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-expect page 13
-expect chpg 0
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-expect page 0
+at PERFORM
+turn SELECT -1 40
+wait 100
+at CHAOS 0

@@ -15,7 +15,7 @@ page 0 6 0: nothing
 page 0 7 0: nothing
 page 0 8 0: nothing
 page 0 9 0: nothing
-page 1 0 0: nothing
+page 1 0 0: CMPLX=0%~0 | ANCHOR=70%~140 | ROLL=30%~60 | FILL=50%~100
 page 1 1 0: nothing
 page 1 2 0: nothing
 page 1 3 0: nothing
@@ -169,8 +169,8 @@ page 12 8 0: nothing
 page 12 9 0: nothing
 page 13 0 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
 page 13 1 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
-page 13 2 0: nothing
-page 13 3 0: nothing
+page 13 2 0: EVOLVE=OFF | TARGET=ALL | WHERE=ALL | -
+page 13 3 0: FILL=OFF | EVERY=BY KEY | LENGTH=AUTO | LANDS=BAR END
 page 13 4 0: nothing
 page 13 5 0: nothing
 page 13 6 0: nothing

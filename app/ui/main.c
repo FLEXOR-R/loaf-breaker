@@ -272,15 +272,6 @@ static void knob_turn(int k, int32_t d)
         return;
     } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
         split_turn(k - EN_K1 + (k >= EN_K3) * 2, d);
-    } else if (ui.page == PG_CHAOS) {    /* (0.9.75: HOME's CHAOS) */
-        chaos_turn((int)ui.chpg * 4 + k - EN_K1, d);
-        return;
-    } else if (!LAY_NO_GEN && ui.page == PG_GEN) {
-        float *p = k == EN_K1 ? &set.gen.complexity : k == EN_K2 ? &set.gen.anchor : k == EN_K3 ? &set.gen.roll
-                 : &set.gen.fill;
-        static const char *const N[4] = {"COMPLEXITY", "ANCHOR", "ROLL", "FILL"};
-        *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
-        say_int(N[k - EN_K1], (int32_t)(*p * 100.0f), "%");
     } else {                             /* FX: the focused slot's three settings and its mix */
         fx_knob_turn(ui.fx_focus, k - EN_K1, d);
         return;
@@ -2123,13 +2114,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         hset_value(i, t);
     else if (ui.page == PG_SPLIT)
         split_value(i + (i > 1) * 2, t);
-    else if (ui.page == PG_CHAOS)
-        chaos_value((int)ui.chpg * 4 + i, t);
-    else if (!LAY_NO_GEN && ui.page == PG_GEN) {
-        float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
-        int_text((int32_t)(v * 100.0f), t);
-        text_cat(t, "%");
-    } else
+    else
         fx_value(ui.fx_focus, i, t);
 }
 
@@ -2270,12 +2255,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     foot_bip = 0u;
     if (x)
         return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
-    if (!LAY_NO_GEN && ui.page == PG_GEN)
-        return i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
-    if (ui.page == PG_CHAOS && ui.chpg)  /* (0.9.95: CHAOS+'s four lists, no fader) */
-        return -1.0f;
-    if (ui.page == PG_CHAOS)
-        return i == 0 || i == 2 ? (float)kx2.chaos[i] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
@@ -2378,8 +2357,6 @@ static const char *knob_name(int i)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_SPLIT)
         name = SPLIT_NAME[i + (i > 1) * 2];  /* (8 Dec 2026: SPLIT, SPLIT+) */
-    if (ui.page == PG_CHAOS)
-        name = CH_NAME[ui.chpg * 4u + (uint32_t)i];           /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
@@ -2978,7 +2955,7 @@ void app_frame(void)
         }
     }
 #endif
-    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
+    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || ui.page == PG_KICK ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
@@ -3245,8 +3222,6 @@ void app_frame(void)
             draw_hset();                 /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         else if (ui.page == PG_SPLIT)
             draw_split();                /* (0.9.71: HOME's SPLIT) */
-        else if (ui.page == PG_CHAOS)
-            draw_chaos();                /* (0.9.75: HOME's CHAOS) */
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);

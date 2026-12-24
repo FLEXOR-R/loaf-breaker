@@ -1,20 +1,12 @@
-# LOAF BREAKER (0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore ... ok pour la page CHAOS +
-# ... ok pour le comportement de la touche noire quand elle est maintenue"): HOME › CHAOS's PRESETS the styles; K2 MATH
-# on past 13 to SHIFT 3 5 7; HOME again CHAOS+ (K1 EVOLVE, K2 TARGET, K3 WHERE, K4 COLOR; PRESETS five detents right:
-# PRINT, the chaos written into the pattern's break steps, CHAOS off); the CHS key held: K1 LATCH (OFF: CHAOS while
-# held), K2 SEED, over SEL + K1-K4. SAVE keeps CHAOS+ through a restart (set2).
+# LOAF BREAKER (0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore ... ok pour la page CHAOS + ... ok pour le
+# comportement de la touche noire quand elle est maintenue"): HOME › CHAOS's PRESETS the styles, on every part, MATH and SHIFT with them;
+# ALGORITHM: WHERE (CHAOS+ until 24 Dec 2026): K1 EVOLVE, K2 TARGET, K3 WHERE, no K4; TWIST (COLOR there) is HOW MUCH's K2. The CHS key
+# held: K1 LATCH (OFF: CHAOS while held), K2 SEED, over SEL + K1-K4. SAVE keeps them through a restart (set2). PRINT is out.
 #   app/build/host/loaf-breaker_host tests/scenarios/chaosplus.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-expect page 13
-expect chpg 0
+go CHAOS
+wait 200
+at CHAOS 0
 turn PRESET 1 10
 wait 200
 expect chsty 1
@@ -25,44 +17,92 @@ wait 200
 expect chsty 2
 expect cmath 5
 expect chfl 2
+expect_msg CHAOS STYLE / ODD METER
 shot chaos_style.png
-turn K2 -1 60
-wait 100
-expect cmath 3
-expect chfl 2
-turn K2 -1 60
-wait 100
-expect cmath 13
-expect chfl 0
-# CHAOS+
-tap HOME
+# WHERE: the next part
+turn ALGO 1 40
 wait 200
-expect page 13
+at CHAOS 1
 expect chpg 1
 turn K1 2 60
 wait 100
 expect chev 2
 turn K2 1 60
 turn K3 2 60
-turn K4 3 60
 wait 200
 expect chtg 1
 expect chwh 2
-expect chco 3
+# no fourth knob there: nothing moves
+sum keep
+turn K4 3 60
+wait 100
+sum same WHERE K4
+expect chco 0
 shot chaosplus.png
-# PRINT: playing, five detents right
+# the wheels' ends, back, and the names
+turn K1 9 20
+wait 60
+expect_msg EVOLVE / 8 LOOPS
+expect chev 4
+turn K1 -2 20
+wait 60
+expect_msg EVOLVE / 2 LOOPS
+turn K2 9 20
+wait 60
+expect_msg TARGET / HATS
+turn K2 -2 20
+wait 60
+expect_msg TARGET / NO KICK
+turn K3 9 20
+wait 60
+expect_msg WHERE / 1 LOOP/2
+turn K3 -1 20
+wait 60
+expect_msg WHERE / BAR 2
+# TWIST, on HOW MUCH, where the hand is after one part back
+turn ALGO -1 40
+wait 100
+at CHAOS 0
+turn K2 3 60
+wait 100
+expect chco 3
+# PRESETS on WHERE: the styles too, both parts at once
+turn ALGO 1 40
+wait 100
+turn PRESET 1 40
+wait 100
+expect chsty 3
+expect chaos 70
+expect chev 2
+expect chtg 0
+expect chwh 0
+expect chco 1
+turn PRESET -1 40
+wait 100
+expect chsty 2
+expect chev 0
+turn K1 2 60
+turn K2 1 60
+turn K3 2 60
+turn ALGO -1 40
+wait 100
+turn K2 3 60
+wait 100
+expect chev 2
+expect chco 3
+# playing: heard, and no step written by any of it
 tap PLAY
 wait 1500
 expect pslices 0
-expect chpg 1
-turn PRESET 4 60
-wait 100
-expect pslices 0
-turn PRESET 1 60
-wait 300
-expect pslices >0
+expect chsw 1
+# the CHS key (FLEXOR LAYOUT's key 10): pressed, CHAOS off; held, K1 LATCH OFF, K2 SEED; SEL pressed while it is held: its knobs still
+texts
+key b9 down
+wait 60
+key b9 up
+wait 400
 expect chsw 0
-# the CHS key (FLEXOR LAYOUT's key 10): held, K1 LATCH OFF, K2 SEED; SEL pressed while it is held: its knobs still
+expect_text OFF BY THE CHS KEY
 key b9 down
 wait 100
 expect chsw 1
@@ -74,7 +114,7 @@ wait 100
 release SEL
 key b9 up
 wait 200
-expect chfl 1
+expect chfl 3
 expect cseed 14
 expect selk1_fn 5
 expect chsw 0   # (LATCH OFF now: let go, CHAOS off)
@@ -91,7 +131,7 @@ expect chsw 1
 key b9 up
 wait 100
 expect chsw 0
-# SAVE, a restart: CHAOS+ kept (set2)
+# SAVE, a restart: all kept (set2)
 tap PLAY
 wait 300
 tap SAVE
@@ -101,4 +141,5 @@ wait 4200
 expect chev 2
 expect chco 3
 expect chsty 2
-expect chfl 1
+expect chfl 3
+expect chsw 0

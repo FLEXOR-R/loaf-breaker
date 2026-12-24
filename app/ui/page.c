@@ -163,8 +163,6 @@ static int pg_here(uint32_t r, uint32_t p)
     if (LB_NOBRK && (ROW[r].door == D_PF || r == R_ST || r == R_PL || r == R_CH || r == R_BP || r == R_BX || r == R_CR))   /* .. KICKER
                                           * without breaks) */
         return 0;
-    if (!x->name && ROW[r].door == D_CH)  /* (CHAOS of before: one part; WHERE, FILL and GENERATOR come with its door) */
-        return p == 0u;
     return !x->here || x->here(p);
 }
 static uint32_t pg_next(uint32_t r, uint32_t p, int32_t d)   /* the part after p on its line, round, of those in the row; none other: p */
@@ -445,7 +443,6 @@ static int pg_presets0(uint32_t r, int32_t d)
 #if !LB_CUT_DRUMS
     case D_DR: perc_kit_turn(d); break;
 #endif
-    case D_CH: chaos_preset_turn(d); break;
     case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
     case D_FX: case D_SP: fx_type_turn(d); break;
     case D_GL: case D_RS:

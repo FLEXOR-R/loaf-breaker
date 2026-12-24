@@ -28,9 +28,6 @@ magic S4 its function has moved
 # S5
 arpassign S5 its function has moved
 bkheld S5 its function has moved
-brkcore S5 its function has moved
-chaos S5 its function has moved
-chaosplus S5 its function has moved
 chskey S5 its function has moved
 kill S5 its function has moved
 reset S5 its function has moved

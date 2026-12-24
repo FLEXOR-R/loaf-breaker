@@ -63,6 +63,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
+    st_probe,
     /* a new FM-1 */
 };
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d)

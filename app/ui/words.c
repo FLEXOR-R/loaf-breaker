@@ -181,6 +181,8 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define CH_KEY "COMES: THE SHR KEY"
 #define CH_COMES "COMES: EVERY "         /* (then 4 BARS) */
 #define CH_NEVER "NEVER: K2"
+#define CH_SHUF "SHUFFLE: ALWAYS A WHOLE BAR"
+#define CH_GENL "ONE LOOP IN FOUR BREAKS THE RULES"
 #define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
 #define KN_ALL "ALL KICKS"
 #define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */

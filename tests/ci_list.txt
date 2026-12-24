@@ -153,6 +153,8 @@ reclayer
 skpreq
 risereturn
 chaosplus
+chaoswhere
+genpart
 drumkill
 filters
 drum909

@@ -2101,25 +2101,69 @@ static void chaos_preset_turn(int32_t d)
     uint32_t n = set2.ch[5] && set2.ch[5] <= CH_STYLES ? set2.ch[5] - 1u : (d > 0 ? CH_STYLES - 1u : 0u);
     chaos_style((n + (d > 0 ? 1u : CH_STYLES - 1u)) % CH_STYLES);
 }
+/* when FILL's move comes: by the SHR key (no black key has it: never), every so many bars, never */
+static void ch_comes(char *t)
+{
+    uint32_t e = chk_get(CHK_EVERY), j;
+    if (!e) {
+        for (j = 0; j < 11u && bk_fn(j) != BKF_BRC && selb_fn(j) != BKF_BRC + 1u && recb_fn(j) != BKF_BRC + 1u; j++)
+            ;
+        e = j < 11u ? 0u : BC_EV_OFF;
+    }
+    t[0] = 0;
+    text_cat(t, !e ? CH_KEY : e == BC_EV_OFF ? CH_NEVER : CH_COMES);
+    if (e && e != BC_EV_OFF) {
+        if (e == 6u)
+            t[7] = 0;                    /* (COMES: RANDOM) */
+        text_cat(t, BC_EVERY_NAME[e]);
+    }
+}
+/* CHAOS's door (ui/page.h, 24 Dec 2026) */
+static int ch_here(uint32_t p) { return p < 3u || set.gen.complexity > 0.0f || set.gen.fill > 0.0f; }   /* (the GENERATOR: a save's) */
+static const char *ch_name(uint32_t p, uint32_t k) { return CH_NAME[p * 4u + k]; }
+static void ch_value(uint32_t p, uint32_t k, char *t) { chaos_value((int)(p * 4u + k), t); }
+static float ch_norm(uint32_t p, uint32_t k)
+{
+    uint32_t i = p * 4u + k;
+    return i >= CHK_GEN ? (&set.gen.complexity)[k] : i == CHK_CHAOS || i == CHK_ROLLS ? (float)chk_get(i) * 0.01f : -1.0f;
+}
+static const char *ch_wait(uint32_t p, uint32_t k)   /* (as brk.c ch_apply reads them; a SHUFFLE throws CHAOS's dice, CHAOS at 0 too) */
+{
+    uint32_t i = p * 4u + k, shuf = chk_get(CHK_FILL) == BC_SHUF;
+    if (i > CHK_FILL && i < CHK_GEN)
+        return !chk_get(CHK_FILL) ? CH_FILL : shuf && i >= CHK_LENGTH ? CH_SHUF : 0;
+    if (i >= CHK_FILL || i == CHK_CHAOS || i == CHK_ROLLS || kx2.chaos[0] || (i == CHK_WHERE ? kx2.chaos[1] != 0u : shuf) ||
+        (i != CHK_TWIST && kx2.chaos[2]))
+        return 0;
+    return CH_FIRST;
+}
+static void ch_turn(uint32_t p, uint32_t k, int32_t d) { chaos_turn((int)(p * 4u + k), d); }
+static int ch_presets(int32_t d) { chaos_preset_turn(d); return 1; }
 /* the loop's 32 16ths as CHAOS plays them: each its role's letter and colour, full when it is another slice than the
- * break's own there, an arrow when backwards, cut in as many when rolled */
-static void draw_chaos(void)
+ * break's own there, an arrow when backwards, cut in as many when rolled; over them the style and whether it plays, FILL's: when it comes */
+static void ch_draw(const brk_status_t *st, uint32_t now)
 {
     static const char RL[5][2] = {"K", "S", "H", "P", ""};
     const brk_break_t *b = brk_get_break();
-    uint32_t r, i, on = (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]) && !chaos_off;
-    char t[40];
+    uint32_t r, i, p = pg_part(), on = (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]) && !chaos_off;
+    const char *w = on ? "ON" : chaos_off ? OFF_CHS : "OFF";
+    char t[40] = "PRESETS: ";
+    (void)st, (void)now;
+    if (p == 2u && chk_get(CHK_FILL)) {
+        ch_comes(t);
+        w = chk_get(CHK_FILL) == BC_SHUF ? "A WHOLE BAR" : "";
+    } else if (p == 3u) {
+        t[0] = 0;
+        w = "";
+    }
+    text_cat(t, p == 3u ? CH_GENL : p == 2u && chk_get(CHK_FILL) ? "" : set2.ch[5] && set2.ch[5] <= CH_STYLES ? CH_STYLE_NAME[set2.ch[5] - 1u] :
+                "A STYLE");
     for (r = 0; r < 2u; r++) {
-        cv_begin(240, 52, C_BLACK);
+        int32_t y = r ? 0 : 14;
+        cv_begin(240, y + 36, C_BLACK);
         if (!r) {
-            t[0] = 0;
-            text_cat(t, "PRESETS: ");
-            text_cat(t, set2.ch[5] && set2.ch[5] <= CH_STYLES ? CH_STYLE_NAME[set2.ch[5] - 1u] : "A STYLE");
             cv_text(4, 0, &FONT_XS, t, C_GRAY);
-            {
-                const char *w = on ? "ON" : chaos_off ? OFF_CHS : "OFF";
-                cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : C_DIM);
-            }
+            cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : C_DIM);
         }
         for (i = 0; i < 16u; i++) {
             brk_step_t s, o;
@@ -2140,15 +2184,17 @@ static void draw_chaos(void)
             c = rl < 4u ? DR_COL[rl] : C_LINE;
             n = on && s.ratchet > 1u ? s.ratchet : 1u;
             for (k = 0; k < n; k++)
-                cv_rect(x + (int32_t)(12u * k / n), 14, (int32_t)(12u / n) - (n > 1u), 22,
+                cv_rect(x + (int32_t)(12u * k / n), y, (int32_t)(12u / n) - (n > 1u), 22,
                         on && (s.slice != o.slice || n > 1u) ? c : C_BLOCK);
-            text_in(x, 14, 12, 22, RL[rl], on && (s.slice != o.slice || n > 1u) ? C_BLACK : c, 1, 0);
+            text_in(x, y, 12, 22, RL[rl], on && (s.slice != o.slice || n > 1u) ? C_BLACK : c, 1, 0);
             if (on && (s.flags & STEP_REVERSE))
-                cv_text(x + 2, 37, &FONT_XS, "<", C_WHITE);
+                cv_text(x + 2, y + 23, &FONT_XS, "<", C_WHITE);
         }
-        cv_blit(0, 88 + 52 * (int32_t)r);
+        cv_blit(0, r ? 138 : 88);
     }
 }
+static const page_t CH_DOOR = {.say = CH_SAY, .part = CH_PART, .here = ch_here, .name = ch_name, .value = ch_value, .norm = ch_norm,
+    .wait = ch_wait, .turn = ch_turn, .presets = ch_presets, .draw = ch_draw};
 static void draw_hset(void)
 {
     uint32_t i;
@@ -2236,9 +2282,8 @@ static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now;
 static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dvalue, .wait = pl_dwait, .turn = pl_dturn, .presets = pl_presets,
     .algo = pl_algo, .white = pl_white, .lit = pl_lit, .clear = pl_clear, .copy = pl_copy, .view = pl_view, .load = pl_load, .draw = pl_draw};
 
-/* the doors of SPLIT, CHAOS and of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill */
+/* the doors of SPLIT and of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill */
 static const page_t ST_DOOR = {0};
-static const page_t CH_DOOR = {0};
 static const page_t GL_DOOR = {0};
 #ifdef PLAT_HOST
 static int st_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) spt N D: SPLIT's setting SPT_* N turned D detents, as the
@@ -2249,6 +2294,31 @@ static int st_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CM
         return 0;
     for (; d; d += d > 0 ? -1 : 1)
         split_turn(atoi(a) % SPT_N, d > 0 ? 1 : -1);
+    return 1;
+}
+static int st_probe(const char *name, int *v)   /* (host.c PROBE[]) the loop's 32 16ths as CHAOS plays them in this loop, against the break:
+                                          * chmv how many are another hit, rolled or backwards, chmv1 those of its first bar, chmvk its kicks'; chsum
+                                          * a number of the whole: another loop, another number; gen0 to gen3 the GENERATOR's four, in % */
+{
+    const brk_break_t *b = brk_get_break();
+    uint32_t i, n = 0u, n1 = 0u, nk = 0u, h = 2166136261u;
+    if (!strncmp(name, "gen", 3) && name[3] >= '0' && name[3] < '4' && !name[4])
+        return *v = (int)((&set.gen.complexity)[name[3] - '0'] * 100.0f + 0.5f), 1;
+    if (strncmp(name, "chmv", 4) && strcmp(name, "chsum"))
+        return 0;
+    for (i = 0; b && i < 32u; i++) {
+        brk_step_t s, o;
+        brk_step_get(i, &s);
+        o = s;
+        if (o.slice < 0)
+            o.slice = (int8_t)brk_slice_at(i);
+        brk_chaos_peek(i, &s);
+        h = ((((h ^ (uint8_t)s.slice) * 16777619u) ^ s.flags) * 16777619u ^ s.ratchet) * 16777619u;
+        if (s.slice < 0 || (s.slice == o.slice && s.ratchet <= 1u && !(s.flags & STEP_REVERSE)))
+            continue;
+        n++, n1 += i < 16u, nk += o.slice >= 0 && b->roles[o.slice] & 1u;
+    }
+    *v = name[2] == 's' ? (int)(h & 0xFFFFu) : (int)(!name[4] ? n : name[4] == '1' ? n1 : nk);
     return 1;
 }
 #endif
