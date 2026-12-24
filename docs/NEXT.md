@@ -110,3 +110,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - A new FM-1 plays at the first press of PLAY: its P1 has the kick on every beat.
 - Repairs, too: PRESETS turned fast past P1 or P64 no longer loses a detent. SAVE's light stays out while a chain plays by itself. In a build, the breaks'
   names stay in the header while you turn through them. SEL + SAVE pressed a second time says REDO.
+- **HOME › SPLIT, one page**: SPLIT, BREAK B, **A / B** (its last choice is GRID: each white key a sixteenth of A or B), B PITCH, and **PRESETS** the bar each
+  break gives, A1+B1 to A2+B2. Get it all ready while it is OFF: the picture shows where B would play.
+- **HOME › CHAOS, three parts on ALGORITHM**: HOW MUCH (CHAOS, TWIST, ROLLS, SEED), WHERE (EVOLVE, TARGET, WHERE) and FILL (the breakcore moves of SHRED:
+  FILL, EVERY, LENGTH, LANDS). The screen says when the fill comes. PRESETS has twelve styles, everything at once. PRINT is gone: a SEED plays the same chaos every loop.

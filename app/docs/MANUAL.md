@@ -254,7 +254,7 @@ did, and BREAK MIX's faders hold at 0 dB the same way (half a second).
 ### Undo
 
 **SEL + SAVE** takes back the last thing done to a pattern: a row cleared (SEL + REC), HITS, ROTATE or BEAT, a bar or a
-pattern pasted, a CHAOS PRINT, steps written with REC; on SEQ › KICK KEYS, a bank pasted, a key emptied. Again: redo.
+pattern pasted, steps written with REC; on SEQ › KICK KEYS, a bank pasted, a key emptied. Again: redo.
 
 ---
 
@@ -418,96 +418,83 @@ blinks there, and is lit in the others.
 **The rhythms are yours to write** on SEQ › KICK KEYS (§7): BASE is the ones above, BANK 1–4 your own; the bank picked
 there is the one played here.
 
-### GENERATOR
+### SPLIT
 
-The generator rearranges the break as it plays, the same view as PERFORM.
+**Two breaks in one loop**: break A (the break playing) and break B share the loop's 32 sixteenths, B played in A's tempo.
 
 | Knob | Does |
 | --- | --- |
-| K1 CMPLX | How often it jumps to another slice |
-| K2 ANCHOR | How firmly the kicks and snares stay on the beats |
-| K3 ROLL | How often it repeats a slice or takes the one next to it |
-| K4 FILL | How much it breaks the rules in a phrase's last bar |
+| K1 SPLIT | OFF / ON: from the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
+| K2 BREAK B | Every other break, built-in or yours, the one after A first |
+| K3 A / B | Whose turn it is, round: HALF (A's bar, then B's), QUARTER (8 sixteenths each), 8TH (4 each), 8TH SN A (AAAA ABBB: the 8TH with A's snares on 5 and 13), 8TH SN B (BBBB BAAA, B's snares), 16TH (2 each), 16TH SN A (BBAA ABAA, A's snares), 16TH SN B (AABB BABB, B's snares), B THEN A, LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other sixteenth B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
+| K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's sixteenths |
+| PRESETS | The bar each of them gives: A1+B1, A1+B2, A2+B1, A2+B2 |
 
-### SPLIT and SPLIT+ (EXPERT)
+The picture is the loop, two bars of sixteen boxes: the wave that plays in each, framed grey for A and red for B, the two breaks' names over them in the same
+colours. While SPLIT is OFF, B's places are dim: get everything ready, then turn K1.
 
-**Two breaks in one loop**: break A (the break playing) and break B share the loop's 32 16ths, B repitched to A's bar so
-the two stay in time. Which 16th is A's and which is B's is the **DISPO**. SPLIT and SPLIT+ are two tabs: HOME again
-goes from one to the other.
+**GRID**, the last of A / B, is yours to write: the white keys are the sixteenths of one bar (lit: B), a key turns its sixteenth from A to B or
+back, PRESETS the bar on the keys (the mark at its left). A new GRID starts as the arrangement you left for it; once written, it is there each
+time you come back to it.
 
-| SPLIT | Sets |
-| --- | --- |
-| K1 SPLIT | OFF / ON: at the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
-| K2 BREAK B | Any break, built-in or yours |
-| K3 DISPO | HALF (A's bar, then B's), QUARTER (8 16ths each, round), 8TH (4 each), 8TH SN A (AAAA ABBB: the 8TH with A's snares on 5 and 13), 8TH SN B (BBBB BAAA, B's snares), 16TH (2 each), 16TH SN A (BBAA ABAA, A's snares), 16TH SN B (AABB BABB, B's snares), B \| A (B first), LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other 16th B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
-| K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's 16ths |
+Else keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
+its own split** (its B, bars, A / B, GRID, B's pitch, its white keys): go to another break and there is none until you set
+one; come back and it is there. The **SPL** black key turns it on and off live.
 
-| SPLIT+ | Sets |
-| --- | --- |
-| K1 BAR OF A | Which of A's bars plays: BAR 1, BAR 2 |
-| K2 BAR OF B | Which of B's bars plays |
-| K3 B LEVEL | B's slices, 0–100 % |
-| K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone. BLEND 2, BLEND 4, BLEND 8: the new break comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two, then three, then all of it); another break asked meanwhile ends the blend at the loop's end, STOP brings the new one at once (every break's) |
-
-**PRESETS on SPLIT: the GRID.** Under the tabs, the loop's two bars, a box a 16th: the wave that plays there, framed grey for A and red for B (the two breaks named above in the same colours). PRESETS turns
-the GRID on: the white keys are the 16ths of one bar (lit: B), a key turns its 16th from A to B or back, K3 picks the
-bar on the keys; the DISPO is GRID from then on, starting from the one you had. PRESETS again, back to the list.
-
-Keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
-its own split** (with its B, bars, DISPO, grid, B's pitch and level, and its white keys): go to another break and there
-is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. GLO › RESET ›
-SPLITS turns them all off.
+How a new break comes in while playing is EDIT › BREAK's **CHANGE**. CUT: alone, at the loop's end. BY SPLIT: a loop of the old break as A and the
+new one as B first, then the new one alone. BLEND 2, BLEND 4, BLEND 8: over that many loops, its share of each bar growing loop by loop (BLEND 4: the
+last beat, then two, then three, then all of it); another break asked meanwhile ends the blend at the loop's end, STOP brings the new one at once.
 
 ![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
 
-### CHAOS and CHAOS+ (EXPERT)
+### CHAOS
 
 **CHAOS varies the break by role**: a kick is swapped for another kick of the break, a snare for another snare, some
-played backwards or rolled. The **same seed gives the same chaos every loop**, so it grooves.
+played backwards or rolled. The **same seed gives the same chaos every loop**, so it grooves. It works on whatever the break plays: its loop,
+the pattern's steps, BRK SEQ. The kick and the drums are never touched.
 
-| CHAOS | Does |
+The picture is the loop: each sixteenth its slice's letter (K kick, S snare, H hat, P the rest), full where CHAOS plays another slice than the break's
+own, cut in as many as it is rolled, an arrow under it when it plays backwards.
+
+**ALGORITHM** goes through its parts, one page each:
+
+| HOW MUCH | Does |
 | --- | --- |
-| K1 CHAOS | OFF … 100: how many hits are swapped for another of their role; from 50, some backwards too |
-| K2 MATH | OFF, 3, 5, 7, 11, 13: each bar's first N 16ths go round against the bar (an odd meter); then SHIFT 3, 5, 7: they go on round across the bars, the loop sliding against the beat |
-| K3 ROLLS | OFF … 100: snares rolled in three, hats in two; past 50, rolls of 4 and 6 too, pitched up or down |
-| K4 SEED | 0 … 99: which variation |
+| K1 CHAOS | OFF … 100 %: how many hits are swapped for another of their role; from 50, some backwards too |
+| K2 TWIST | What else happens to them: OFF, PITCH (some at −12, −7, +7, +12), CUT (some cut short), BOTH |
+| K3 ROLLS | OFF … 100 %: snares rolled in three, hats in two; past 50, rolls of 4 and 6 too, pitched up or down |
+| K4 SEED | 0 … 99: another throw of the dice |
 
-**PRESETS** on CHAOS picks a style, every CHAOS and CHAOS+ setting at once: LIGHT, ODD METER, BREAKCORE, STUTTER,
-GLITCH, FILLS. Then tune it.
-
-**HOME again: CHAOS+**, who, where and how:
-
-| CHAOS+ | Does |
+| WHERE | Does |
 | --- | --- |
-| K1 EVOLVE | OFF, or a new variation every 1, 2, 4 or 8 loops (the same each time you play) |
-| K2 TARGET | ALL, NO KICK (the kicks stay put: the groove holds), SNARES, HATS |
-| K3 WHERE | ALL, BAR END (each bar's last beat), BAR 2, 1 LOOP/2 (every other loop) |
-| K4 COLOR | OFF, PITCH (some hits −12, −7, +7, +12), CUT (some cut short), BOTH |
+| K1 EVOLVE | OFF, or a new throw every 1, 2, 4 or 8 loops (the same ones each time you play) |
+| K2 TARGET | Which hits: ALL, NO KICK (the kicks stay put: the groove holds), SNARES, HATS |
+| K3 WHERE | Which sixteenths: ALL, BAR END (each bar's last beat), BAR 2, 1 LOOP/2 (every other loop) |
 
-**PRESETS on CHAOS+: PRINT.** Five detents right within 2 s write this loop's chaos into the pattern's break steps
-(on SEQ, the break's rows), and CHAOS turns off so you hear it as written. SEL + SAVE takes it back.
+**FILL** is one breakcore move at a bar's end, played with the break's own kicks, snares and hats:
 
-CHAOS works on whatever the break plays: its loop, the generator, the pattern's steps, BRK SEQ. The kick and drums are
-never touched. The **CHS** black key turns it off and on (on with nothing set: CHAOS 40).
-
-![CHAOS: each slice's role under the waveform](img/home-chaos.png "CHAOS") ![CHAOS+: EVOLVE, TARGET, WHERE, COLOR](img/home-chaosplus.png "CHAOS+")
-
-### SHRED (EXPERT)
-
-A breakcore **move** at the end of a bar, played with the break's own kicks, snares and hats.
-
-| Knob | Does |
+| FILL | Does |
 | --- | --- |
-| K1 MOVE | OFF, SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP |
-| K2 EVERY | When it comes: OFF (never, not even from its key), BY KEY (only from the SHR black key), every 1, 2, 4, 8 or 16 bars, RANDOM |
+| K1 FILL | OFF, SHUFFLE (a whole bar of the break's own hits in another order, SEED's), SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP. Picked while playing, it comes once at this bar's end |
+| K2 EVERY | When it comes by itself: OFF (never, not even from its key), BY KEY (the SHR black key alone), every 1, 2, 4, 8 or 16 bars, RANDOM |
 | K3 LENGTH | AUTO (the move as it is), 1/4 BAR, 1/2 BAR, 1 BAR |
-| K4 WHERE | BAR END, BAR START (from the next bar's start), NEXT BEAT |
+| K4 LANDS | BAR END, BAR START (from the next bar's start), NEXT BEAT |
 
-The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 FILL (the
-move; SHUFFLE, a bar of the break's own hits in another order, comes with the key too), K2 EVERY, K4 LANDS (WHERE), so
-EVERY OFF lets you change the move without firing it. A move wins over BRK SEQ for its bar.
+The line under the tabs says when the fill comes (COMES: EVERY 4 BARS, COMES: THE SHR KEY). A fill wins over BRK SEQ for its bar.
 
-![SHRED: DRILL BURST every bar](img/home-shred.png "SHRED")
+**PRESETS** picks a style, everything of HOW MUCH and WHERE at once: LIGHT, ODD METER, BREAKCORE, STUTTER, GLITCH, FILLS, ODD 7, ODD 3, SNARES ONLY,
+NO KICK, EVERY 2ND, GHOSTS. Then tune it. ODD METER, GLITCH, FILLS, ODD 7 and ODD 3 have an odd bar in them (five, seven or three sixteenths going round against
+the four), which only a style brings; CHAOS turned to OFF puts it out too.
+
+The **CHS** black key turns CHAOS off and on (on with nothing set: CHAOS 40); the page says so (OFF BY THE CHS KEY). The **SHR** black key fires the fill, at this bar's
+end or the next.
+
+**GENERATOR**, a fourth part, is there while a save has it on: it rearranges the break as it plays. K1 CMPLX: how often it jumps to another slice. K2 ANCHOR: how
+firmly the kicks and snares stay on the beats. K3 ROLL: how often it repeats a slice or takes the one next to it. K4 FILL: how much it breaks the rules, one
+loop in four. CMPLX and FILL at 0, it is gone from the page once you leave it.
+
+![CHAOS: the loop's hits, the odd ones full](img/home-chaos.png "CHAOS") ![WHERE: EVOLVE, TARGET, WHERE](img/home-chaosplus.png "WHERE")
+![FILL: DRILL BURST](img/home-shred.png "FILL")
 
 ### BRK SEQ: the break sequencer
 

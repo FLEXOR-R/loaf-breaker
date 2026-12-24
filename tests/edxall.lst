@@ -3,7 +3,7 @@
 # NAME=what it says~its bar 0..200 (none: no bar), - no card; "nothing": answered by nothing, and said (code 2). None is ever given to
 # another function. A step that moves a function, or fills a door, looks at each line that changes, then keeps the list again:
 #   printf 'wait 4200\nedxall\n' > /tmp/e.txt; app/build/host/loaf-breaker_host /tmp/e.txt /tmp | grep -v '^host:'
-# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
+# To come back: the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
 # 27, 31, 43 and 47; the knobs that turned nothing any more: 3 0's METER (the CUSTOMs' with S2), 3 2's KICK EQ, 3 3's ROLL VIEW.
 page 0 0 0: GATE=OFF~200 | BRK FLT=OFF~100 | DRUM FLT=OFF~100 | SUB DECAY=578 MS~120
 page 0 1 0: nothing

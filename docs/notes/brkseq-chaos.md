@@ -236,3 +236,16 @@
   IS OFF: K2), in place of NO MOVE, HOME > SHRED: K2, a page that is no more. SHUFFLE, the first fill of the list, comes with the key as the others do (it
   took it for no move at all). SHRED as saved on 0.9.137, every move with seven settings of EVERY, LENGTH and WHERE, the key pressed once: 63 of 63 the same
   samples. LENGTH's knob is S5's (CHAOS, part FILL). Scenario shrheld.
+- **HOME, CHAOS, one tab in three parts** (24 Dec 2026, the next LOAF BREAKER, S5; SPEC 2.1), CHAOS, CHAOS+ and SHRED in one: ALGORITHM goes HOW MUCH (CHAOS, TWIST, ROLLS, SEED),
+  WHERE (EVOLVE, TARGET, WHERE), FILL (FILL, EVERY, LENGTH, LANDS); a fourth, GENERATOR, only while a save has it (`ch_here`: CMPLX or FILL above 0; both at 0 it
+  leaves at the next part, never under the hand). The door `CH_DOOR`, the settings by name (`CHK_*`, one table each: `CH_NAME`, `CH_LIST`, `CH_TOP`, `chk_at`), ui/global.c.
+  - TWIST is CHAOS+'s COLOR, FILL is SHRED's MOVE, LANDS its WHERE. TEST 1 had CHAOS ROLLS FILL SEED on one page.
+  - **What waits** (`ch_wait`, read out of brk.c `ch_apply`): TWIST needs CHAOS above 0; SEED, EVOLVE, TARGET need CHAOS or ROLLS, or SHUFFLE as the fill (its order is SEED's);
+    WHERE those, or a style's MATH; EVERY, LENGTH, LANDS a FILL; and SHUFFLE waits for nobody: it is always a whole bar, at the bar (LENGTH and LANDS unread).
+  - **SHUFFLE is the same every loop**, not a surprise: the same throw of the dice as CHAOS, so SEED changes it (heard: bar k against bar k + 2 as alike as the bare loop's).
+  - MATH and SHIFT have no knob: the styles ODD METER, GLITCH, FILLS, ODD 7, ODD 3 bring them. CHAOS turned to OFF puts them out too, or an odd meter would have been left
+    playing with everything at OFF. PRINT is gone.
+  - The line under the tabs: PRESETS: the style picked last, ON / OFF / OFF BY THE CHS KEY; on FILL when it comes: COMES: EVERY 4 BARS, COMES: THE SHR KEY, or NEVER: K2, where EVERY is OFF, or
+    BY KEY with SHR on no black key (the three layers looked at).
+  - The GENERATOR breaks its rules one loop in four, not one bar (brk.c's `bar` counts loops): every FM-1 plays it so since the first day, FILL 50 as it came.
+  - Scenarios chaos, chaosplus, brkcore (rewritten), chaoswhere, genpart (new). Host probes chmv chmv1 chmvk chsum (what CHAOS changes of the loop), gen0 .. gen3.

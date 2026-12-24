@@ -2230,9 +2230,9 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
                         rl = k;
             c = rl < 4u ? DR_COL[rl] : C_LINE;
             n = on && s.ratchet > 1u ? s.ratchet : 1u;
-            for (k = 0; k < n; k++)
-                cv_rect(x + (int32_t)(12u * k / n), y, (int32_t)(12u / n) - (n > 1u), 22,
-                        on && (s.slice != o.slice || n > 1u) ? c : C_BLOCK);
+            cv_rect(x, y, 12, 22, on && (s.slice != o.slice || n > 1u) ? c : C_BLOCK);
+            for (k = 2u; k < 2u * n; k++)   /* (the roll's cuts, above and under the letter) */
+                cv_rect(x + (int32_t)(12u * (k / 2u) / n) - 1, y + (k & 1u ? 17 : 0), 1, 5, C_BLACK);
             text_in(x, y, 12, 22, RL[rl], on && (s.slice != o.slice || n > 1u) ? C_BLACK : c, 1, 0);
             if (on && (s.flags & STEP_REVERSE))
                 cv_text(x + 2, y + 23, &FONT_XS, "<", C_WHITE);
