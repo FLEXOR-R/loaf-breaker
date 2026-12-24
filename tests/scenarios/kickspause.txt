@@ -1,0 +1,138 @@
+# HOME, KICKS (24 Dec 2026, SPEC 2.1): K2 KICK KEYS OFF is a pause: the white keys are the slices again, the pattern's kicks play, and a
+# rhythm latched waits: back on, it plays again (until then OFF forgot it). STOP and LATCH OFF end it. LATCH waits while KICK KEYS is OFF
+# and on CHAIN. R KILL for everybody: a key's rhythm, KIL mutes it. SEL + a white key plays that key, as without SEL. klatch the key
+# latched, krhy the rhythm the render plays (a bit a 16th), krmode 0 in the pattern's place, 1 alone, 2 added, 3 R KILL.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickspause.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 400
+at KICKS
+expect kkmode 1
+tap SAVE
+wait 1500
+expect dirty 0
+tap PLAY
+wait 600
+
+# held: while the finger is there; latched: it stays, on every page
+key w4 down
+wait 100
+expect krhy 257
+expect krmode 0
+key w4 up
+wait 100
+expect krhy 0
+turn K1 1 10
+wait 60
+expect_msg LATCH / ON
+expect dirty 0
+tapkey w8
+wait 100
+expect klatch 9
+expect krhy 17473
+tap SEQ
+wait 400
+expect krhy 17473
+tap HOME
+wait 400
+tap HOME
+wait 400
+at KICKS
+
+# OFF: it waits, unheard; the keys are slices, LATCH waits too; back on: it plays again, as it was
+turn K2 -1 10
+wait 100
+expect kkmode 0
+expect_msg KICK KEYS / OFF: THE SLICES
+expect klatch 9
+expect krhy 0
+expect krmode 0
+expect kkref 0
+expect footsay 0
+turn K1 -1 10
+wait 60
+expect footsay 1
+wait 2000
+expect klatch 9
+tapkey w2
+wait 200
+expect klatch 9
+expect krhy 0
+turn K2 1 10
+wait 100
+expect kkmode 1
+expect klatch 9
+expect krhy 17473
+expect kkref 21845
+
+# R KILL, for everybody: KIL mutes the key's rhythm; ADD, KEYS ONLY, CHAIN after it
+turn K2 1 10
+wait 100
+expect_msg KICK KEYS / R KILL
+expect krmode 3
+expect klatch 9
+turn K2 1 10
+wait 100
+expect_msg KICK KEYS / ADDED
+expect krmode 2
+turn K2 1 10
+wait 100
+expect_msg KICK KEYS / KEYS ONLY
+expect krmode 1
+turn K2 1 10
+wait 100
+expect_msg KICK KEYS / CHAIN
+expect klatch 0
+turn K1 -1 10
+wait 60
+expect footsay 1
+wait 2000
+turn K2 -4 10
+wait 100
+expect kkmode 1
+
+# LATCH OFF ends it, STOP too, paused or not
+tapkey w8
+wait 100
+expect klatch 9
+turn K1 -1 10
+wait 100
+expect klatch 0
+expect krhy 0
+turn K1 1 10
+wait 60
+tapkey w8
+wait 100
+turn K2 -1 10
+wait 100
+expect klatch 9
+tap PLAY
+wait 400
+expect klatch 0
+turn K2 1 10
+wait 60
+tap PLAY
+wait 600
+expect krhy 0
+
+# SEL + a white key: that key, as without SEL, no key written over; SEL let go: no card
+turn K1 -1 10
+wait 60
+press SEL
+wait 60
+key w4 down
+wait 100
+expect krhy 257
+expect_msg KICKS / HALF
+key w4 up
+wait 100
+expect krhy 0
+release SEL
+wait 100
+expect help 0
+key w4 down
+wait 100
+expect krhy 257
+key w4 up
+wait 100
+tap PLAY

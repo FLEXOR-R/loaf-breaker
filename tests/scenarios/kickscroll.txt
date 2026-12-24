@@ -1,78 +1,64 @@
 # LOAF BREAKER (19 Dec 2026, FLEXOR: "sur l'onglet Kicks, je puisse avoir la waveform défilante ... un mode où ... en
 # haut, la waveform statique devient la waveform défilante. Et ... un mode où j'ai juste la waveform défilante"):
-# SYSTEM › DISPLAY's ALGORITHM KICKS VIEW TILES / TOP / SCROLL (BRK SEQ's 16 / 32 SEL + ALGORITHM there). TOP: the
+# HOME, KICKS, SEL + HOME (24 Dec 2026; SYSTEM's DISPLAY before): TILES / TOP / SCROLL, round (BRK SEQ's 16 / 32 the same press on BRK SEQ). TOP: the
 # scrolling wave on top, larger, the keys' tiles smaller under it; SCROLL: the wave alone, the key playing's tile at its
 # bottom left with its rhythm's name. kkview 0 TILES, 1 TOP, 2 SCROLL.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickscroll.txt app/build/scenarios
 wait 4200
-expect hpos 1
-tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 300
+at PERFORM
 tap HOME
 wait 500
-expect hpos 10  # (DISPLAY)
+at KICKS
 expect kkview 0
 expect plv16 0
-turn ALGO 1 10
-wait 300
-expect kkview 1
-expect_msg KICKS VIEW
-shot kickscroll_disp.png
 press SEL
 wait 50
-turn ALGO 1 10
+tap HOME
 wait 50
 release SEL
 wait 300
-expect plv16 1  # (SEL + ALGORITHM: BRK SEQ's 16, the KICKS view kept)
+at KICKS
+expect kkview 1
+expect_msg KICKS VIEW / TOP
+expect plv16 0
+# BRK SEQ's 16 steps: the KICKS view kept
+go BRK_SEQ
+wait 300
+press SEL
+wait 50
+tap HOME
+wait 50
+release SEL
+wait 300
+expect plv16 1
 expect kkview 1
 press SEL
 wait 50
-turn ALGO -1 10
+tap HOME
 wait 50
 release SEL
 wait 300
 expect plv16 0
 expect kkview 1
-tap HOME
+go KICKS
 wait 500
-expect hpos 1   # (PERFORM)
-tap HOME
-wait 500
-expect hpos 9   # (KICKS)
+at KICKS
 tap PLAY
 wait 1500
 key w2 down
 wait 1200
 shot kickscroll_top.png
+expect kkact 3
 key w2 up
 wait 300
+press SEL
+wait 50
 tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 500
-expect hpos 10
-turn ALGO 1 10
+wait 50
+release SEL
 wait 300
 expect kkview 2
-turn ALGO 1 10
-wait 300
-expect kkview 2  # (SCROLL the last)
-tap HOME
-wait 500
-tap HOME
-wait 500
-expect hpos 9
+expect_msg KICKS VIEW / SCROLL
 key w2 down
 wait 1200
 shot kickscroll_scroll.png
@@ -83,24 +69,16 @@ wait 1000
 shot kickscroll_tri.png
 key w3 up
 wait 300
+# SCROLL the last: TILES again, as before
+press SEL
+wait 50
 tap HOME
+wait 50
+release SEL
 wait 300
-tap HOME
-wait 300
-tap HOME
-wait 300
-tap HOME
-wait 500
-expect hpos 10
-turn ALGO -1 10
-wait 300
-turn ALGO -1 10
-wait 300
-expect kkview 0  # (TILES again: as before)
-tap HOME
-wait 500
-tap HOME
-wait 500
+expect kkview 0
+expect_msg KICKS VIEW / TILES
+at KICKS
 shot kickscroll_tiles.png
 tap PLAY
 wait 300

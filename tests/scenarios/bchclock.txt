@@ -10,13 +10,9 @@ wait 300
 turn K1 2 10
 wait 200
 expect clkin 2
-tap HOME
-wait 300
-tap ENV
+go BRK_CHAIN
 wait 200
-turn SELECT 7 10
-wait 200
-expect tpage 9
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -36,24 +32,15 @@ turn K3 7 10
 turn K2 1 10
 turn K3 8 10
 wait 200
-turn SELECT -5 10
+go DROP
 wait 200
-expect tpage 2
+at DROP
 turn K1 -2 10
 wait 200
-tap HOME
-wait 150
-tap HOME
-wait 200
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+go BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -8 10
+turn PRESET -9 10   # (THE BREAK, B8 .. B1)
 wait 200
 expect bchrun 0
 midi USB F8 00 00

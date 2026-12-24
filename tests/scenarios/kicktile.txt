@@ -1,4 +1,4 @@
-# LOAF BREAKER (24 Dec 2026): HOME › KICKS, the key held (or latched, or playing in the chain) shows its own rhythm: on
+# LOAF BREAKER (24 Dec 2026): HOME, KICKS, the key held (or latched, or playing in the chain) shows its own rhythm: on
 # its bright tile the kicks black and the other 16ths a shade of its ground, told apart at a glance in every skin (the
 # others were near black until then, as the kicks: the rhythm hidden just as it played); the 16th playing white in a
 # black ring, for the skins whose bright is near white. The same dots on SEQ › KICK KEYS' tiles. expect_lum: two pixels
@@ -84,9 +84,7 @@ expect_lum 17 152 23 152 60
 tapkey w8
 wait 300
 # SEQ › KICK KEYS: the key edited (key 1, 4/4), its tile the same
-tap SEQ
-wait 300
-tap SEQ
+go KICK_KEYS
 wait 400
 expect kkedit 1  # (key 1)
 wait 300
