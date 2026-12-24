@@ -1,6 +1,7 @@
 # LOAF BREAKER: SEL x2 (two quick clicks) locks it down (lit; it counts as held): SEL + SELECT then turns the tempo
 # (any page, 4 Dec 2026, FLEXOR: "sel + select = bpm n'importe où"; the drums' filter until then) without holding SEL;
-# pressed again it is free (that press no click: no combinations card), SELECT alone the tempo on HOME as ever.
+# pressed again it is free (that press no click: no combinations card): SELECT alone walks the tabs, on HOME too, and the
+# tempo stays.
 #   app/build/host/loaf-breaker_host tests/scenarios/sellock.txt app/build/scenarios
 wait 4200
 expect tempo10 1700
@@ -17,9 +18,17 @@ shot sel_locked.png
 tap SEL
 wait 600
 expect sel_lock 0
-go SPLIT
+expect page 0
+turn SELECT 1 10
+wait 100
+expect tempo10 1690
+expect hpos 9   # (the next tab, KICKS)
+press SEL
+turn SELECT 1 10
+release SEL
 wait 100
 expect tempo10 1700
+expect hpos 9
 tap SEL
 wait 600
 expect sel_lock 0

@@ -12,21 +12,19 @@ backup S1b its walk
 brkcopy S1b its function has moved
 cdj S1b its walk
 dropppat S1b its walk
-homekick S1b its walk
+homekick S1b its walk: PRESETS stops on the patterns written alone
 hset S1b its walk
 kickscroll S1b its walk
-kicktile S1b its walk
+kicktile S1b its walk: SEQ again was KICK KEYS
 offback S1b its walk
 plview S1b its walk
 poly S1b its function has moved
-polybar S1b its walk
+polybar S1b its walk (its `go` lines were SELECT's bars: git show 73f8236:tests/scenarios/polybar.txt)
 splitblend S1b its walk
 
 # S1c
-alien S1c its walk
 brkview S1c its walk
-drumrec S1c its walk
-kickbank S1c its function has moved
+kickbank S1c its walk: SEQ again was KICK KEYS
 longplay S1c its walk
 seqbsq S1c its walk
 seqfollow S1c its walk
@@ -59,15 +57,14 @@ dropstyle S1d its walk
 encfast S1d its walk
 gapkeep S1d its function has moved
 hdrbp S1d its walk
-hometabs S1d its function has moved
+hometabs S1d its function has moved (its `go` lines were SELECT's: git show 73f8236:tests/scenarios/hometabs.txt)
 kroll S1d its function has moved
 loaftest S1d its function has moved
 maxout S1d its walk
 midistart S1d its function has moved
 pbpdrop S1d its function has moved
 reclayer S1d its function has moved
-selcombo S1d its function has moved
-sellock S1d its function has moved
+selcombo S1d its walk: PRESETS stops on the patterns written alone
 trkflt S1d its function has moved
 words S1d its function has moved
 xbreed S1d its walk
@@ -131,7 +128,6 @@ brkcore S5 its function has moved
 chaos S5 its function has moved
 chaosplus S5 its function has moved
 chskey S5 its function has moved
-clockx2 S5 its function has moved
 kill S5 its function has moved
 reset S5 its function has moved
 resetall S5 its function has moved
@@ -145,7 +141,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S1d 57 texts too near something, or off their box's middle (15 of them on SEQ's break row, S1c's, first looked at once the simulator opened BAR)
+layout S1d 57 texts too near something, or off their box's middle: 15 of them on SEQ's break row (S1c's), 42 the other pages' (SPEC 11.6)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
@@ -156,4 +152,4 @@ custom:hq S2 its way in is MORE's SYSTEM
 custom:kickcpu S2 its way in is MORE's SYSTEM
 custom:kickkeep S2 its function has moved
 custom:autogain S2 its page on LEVEL
-custom:layout S2 5 texts (four tiles' names empty, the split's K2)
+custom:layout S2 5 texts: one on SEQ (S1c's); the tiles' four empty names and the split's K2 come back as soon as a scenario of theirs walks there again (custom, S1d)

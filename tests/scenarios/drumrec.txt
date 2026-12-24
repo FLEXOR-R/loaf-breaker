@@ -8,7 +8,9 @@ wait 4200
 recmode 0   # (REC records)
 tap HOME
 wait 300
-turn SELECT -110 300
+press SEL
+turn SELECT -110 300   # (the tempo)
+release SEL
 wait 300
 expect tempo10 600
 go DISPLAY
