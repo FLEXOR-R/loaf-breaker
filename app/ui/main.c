@@ -577,6 +577,8 @@ static uint8_t pbp_drop;                 /* (the BRK SEQ pattern picked for the 
                                           * next pbp_poll, the same pattern's already its own) */
 static void drop_ppick_in(void)          /* (the pattern picked, in now) */
 {
+    bch_run = bch_pend = -1;             /* (24 Dec 2026: by hand: it ends a BRK CHAIN, as poly_preset_turn's; the chain
+                                          * took its place back at once, or its next place's a bar or four later) */
     pl_next = 0xFFu;
     set2.pl_cur = (uint8_t)(drop_ppick - 1u);
     pl_assign();

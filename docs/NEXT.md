@@ -24,7 +24,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - RESET › EVERYTHING also lets go of what the black keys had latched: X2, X4 or TRI left on kept the kicks doubled
   afterwards, on a layout without their key.
 - Repairs: a pattern chain stopped on its second place starts again in time (it played its first place twice), and a
-  drop asked at the very end of a place lands where the chain says. HOME › KICKS shows the rhythm of the key held or
+  drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
+  pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or
   latched. BRK SEQ: COPY of a preset plays the same slices (its PICK kept), and a preset you change says once that K4
   COPY keeps it. A drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP ›
   ASSIGN's PRESET 1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a

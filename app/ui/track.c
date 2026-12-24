@@ -515,18 +515,31 @@ static void drop_start(uint32_t to) { drop_start_k(to, -1); }
  * le premier pattern ou sur le 5e pattern ... à la moitié et dans les temps"): a drop by hand while a chain plays lands
  * on one of its places every four (chain_landing: 1 and 5 of eight, 1 of four), the first such boundary its build has
  * the room for; the chain plays on from there (DROP's AFTER no matter then). BRK CHAIN's too, with 4 or 8 places */
-static uint32_t chain_len16(uint32_t pi) /* (a chain place's pattern: its length in 16ths, as pat_full16; another group's:
-                                          * the loop's) */
+static const pat_t *pat_of(uint32_t pi)  /* (24 Dec 2026) pattern pi (0..63) of any group: in RAM, its own or the parked
+                                          * one (0.9.99), else read from its object, the canvas for room (it is drawn again
+                                          * before it is shown); none saved: an empty one, as grp_blank's */
+{
+    uint32_t g = pi / NPAT % NGRP, sl = pi % NPAT, n = (sl + 1u) * (uint32_t)sizeof(pat_t);
+    const pat_t *p = g == set.pgrp ? pats.p : grp_parked(g);
+    pat_t *tp = (pat_t *)(void *)cv_px;
+    if (p)
+        return &p[sl];
+    lcd_sync();
+    if (!st_skip(OBJ_PG0 + g) && plat_store_head(OBJ_PG0 + g, tp, n) == (int)n)
+        return &tp[sl];
+    memset(tp, 0, sizeof(pat_t));
+    PAT_LEN(tp) = PAT_ALL32;
+    return tp;
+}
+static uint32_t chain_len16(uint32_t pi) /* (a chain place's pattern: its length in 16ths, as pat_full16 once it plays) */
 {
     uint32_t l = loop_len16(), d;
-    if (pi == pat_cur())
-        return pat_full16();
-    if (pi / NPAT % NGRP == set.pgrp)
-        for (d = DR_UI0; d < NDR_UI; d++) {   /* (as pat_full16: the CUSTOM, the kick's lane alone) */
-            uint32_t b = drum_bars(&pats.p[pi % NPAT], d) * BRK_STEPS_PER_BAR;
-            if (b > l)
-                l = b;
-        }
+    const pat_t *p = pat_of(pi);
+    for (d = DR_UI0; d < NDR_UI; d++) {  /* (as pat_full16: the CUSTOM, the kick's lane alone) */
+        uint32_t b = drum_bars(p, d) * BRK_STEPS_PER_BAR;
+        if (b > l)
+            l = b;
+    }
     return l;
 }
 static uint32_t chain_rows(uint8_t *rows, int32_t *at)   /* the chain playing's places with something, in order (the
@@ -574,7 +587,10 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     uint32_t n, k, b, full;
     int brk = chain_brk();
     brk_status(&bs);
-    if (TRK_ON || ch_pend >= 0 || bch_pend >= 0 || bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
+    if (TRK_ON || (ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to play, the
+                                          * wheel's place alone, no matter; nor a BRK CHAIN asked beside the patterns') */
+        (brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) ||
+        bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
         o < 0 || (brk && n != 4u && n != 8u))   /* (BRK CHAIN any length: a drop on its places with 4 or 8 only) */
         return -1;
     if (brk) {                           /* (its place's bars, in the tempo's 16ths: BREAK TIME's bar) */
@@ -628,24 +644,11 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         b_gapm = (uint8_t)(item >= 0 ? *trk_brk((uint32_t)item) >> 1 & 3u : 0u);
         if (!b_gapm)                     /* (0.9.58: the item's GAP KEEPS NOTHING, or a drop by hand: the drop's own) */
             b_gapm = (uint8_t)(steps.dm[drop_sel()][11] & 3u);
-        p = &pats.p[set.pattern % NPAT];
-        if (drop_to < NPAT)
-            p = &pats.p[drop_to];
-        else if (ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's: its drums read from its objects, the
-                                          * canvas for room: it is drawn again before it is shown) */
-            uint32_t sl = ui.drop_pat % NPAT, n = (sl + 1u) * (uint32_t)sizeof(pat_t);
-            pat_t *tp = (pat_t *)(void *)cv_px;
-            if (grp_parked(ui.drop_pat / NPAT))   /* (0.9.99: a parked group: from RAM) */
-                p = (pat_t *)(void *)&grp_parked(ui.drop_pat / NPAT)[sl];
-            else if (plat_store_head(OBJ_PG0 + ui.drop_pat / NPAT % NGRP, tp, n) == (int)n)
-                p = &tp[sl];
-            else {
-                memset(&tp[0], 0, sizeof(pat_t));   /* (none saved: an empty pattern) */
-                p = &tp[0];
-            }
-            dx_tp = p;                   /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
+        p = &pats.p[drop_to < NPAT ? drop_to : set.pattern % NPAT];
+        if (drop_to >= NPAT && ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's) */
+            dx_tp = p = pat_of(ui.drop_pat);   /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
             dx_tg = (uint8_t)(ui.drop_pat / NPAT);
-            dx_ts = (uint8_t)sl;
+            dx_ts = (uint8_t)(ui.drop_pat % NPAT);
         }
         for (d = 0; d < NDRUMS; d++)
             for (b = 0; b < 4u; b++)
