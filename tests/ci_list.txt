@@ -204,6 +204,7 @@ splitblend
 chainstop
 chainthen
 chainedge
+chainhand
 chainmix
 kicktile
 brkcopy

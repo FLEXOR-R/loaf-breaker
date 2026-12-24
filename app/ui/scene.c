@@ -59,6 +59,9 @@ static int brk_held(void)                /* (24 Dec 2026: the break asked waits 
 {
     return build_p >= 0.0f || (build_wait && (!ch_dm || drop_bpick));
 }
+static uint8_t sc_hand;                  /* (24 Dec 2026: the break asked last is a hand's, not heard yet when a pattern comes in with it: it stays
+                                          * for that one, the next brings its own again; asked at sc_hat, a play_pos) */
+static uint16_t sc_hat;
 #if MS_SCENE
 static int32_t sc_asked = -1;            /* PROTOTYPE: the pattern to come whose break is asked for */
 static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits for the drop, as a hand's, and is no hand's) */
@@ -98,6 +101,14 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
                 msg_keep = 0u;
             }
         }
+        if (sc_hand && playing_now()) {
+            brk_status_t bs;
+            brk_status(&bs);
+            if (brk_next >= 0 || gl.stage || (uint16_t)(bs.play_pos - sc_hat) <= loop_len16())
+                drop_left |= 2u;
+        }
+        if (!gl.stage || brk_next < 0)   /* (else asked as this pattern's was already being written: in after it) */
+            sc_hand = 0u;
         if (seen >= 0 && !(drop_left & 2u) && !(playing_now() && build_on() && (drop_bpick || (build_p >= 0.0f && trk_drop_brk()))))
             scene_brk(kfxm.scb[p]);      /* (asked too late, or stopped: now; for the drop a hand's pick stays, then the drop's own) */
         seen = (int32_t)p;
@@ -111,7 +122,8 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         at = (uint32_t)bs.pat_pos % f;   /* (its last 16th is where a pattern comes in, the one before's still: not yet, or a pattern of four
                                           * bars had the next one's break from its third, a build the one it was not to bring) */
         k = kfxm.scb[(uint32_t)nx % NPAT_ALL];
-        if (k && k - 1u != set.brk && brk_next < 0 && at + 1u < f && f - at <= loop_len16()) {
+        if (k && k - 1u != set.brk && at + 1u < f && f - at <= loop_len16() &&
+            (pat_next >= 0 || (brk_next < 0 && !(sc_hand && gl.stage)))) {   /* (a pattern picked by a hand after a break: its own) */
             sc_asked = nx;
             scene_brk(k);
         }
@@ -267,6 +279,12 @@ static int pat_pick_at_drop(int32_t d)
 static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
+    sc_hand = (uint8_t)(!brk_by_drop && playing_now() && !held);
+    if (sc_hand) {
+        brk_status_t bs;
+        brk_status(&bs);
+        sc_hat = bs.play_pos;
+    }
     if (brk_by_drop == 1u && build_on() && !drop_b0)
         drop_b0 = (uint8_t)(set.brk + 1u);
     if (held) {                          /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se

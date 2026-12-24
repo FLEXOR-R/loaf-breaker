@@ -233,3 +233,7 @@
     by hand at the end of a chain THEN NEXT brought that chain's first pattern in the next one's first place, with that one's kick: `chain_land` goes along
     the places as they will come, THEN's chain after the last round (`chain_goes`). A chain no longer than its build (8 bars) never had its drop: it goes
     round once more, the build in it. And a drop by hand on its way when STOP comes: it lands, the chain plays on, STOP at its next end. Scenario chainthen.
+  - One break turned by hand on a chain whose patterns have their own put every pattern's break a place late, for as long as the chain played: it came in with
+    the next pattern, whose own was then asked again, too late, and so on. A hand's break not heard yet stays for the pattern it comes in with (scene.c
+    `sc_hand`), the next one brings its own; asked too late for its loop, for the pattern after. Without a chain, a break then a pattern in the same loop: the
+    pattern's own; a pattern then a break: that break. The SPEC said nothing of it. Scenario chainhand.
