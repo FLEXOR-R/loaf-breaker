@@ -1,0 +1,89 @@
+# LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays): HOME, SPLIT under the fingers that know it. K1 is SPLIT, OFF or ON, as
+# since 8 Dec 2026: on TEST 1 it was BREAK TIME, so the turn that takes B out did nothing, and the one that puts it in played the
+# break at half its speed. K2 goes through every other break, round, both ways: OFF stood at the break's own name there and gave
+# the same B back, so that a turn right never reached the breaks after it. Off, K2 gets B ready and nothing is heard.
+#   app/build/host/loaf-breaker_host tests/scenarios/splitknobs.txt app/build/scenarios
+wait 4200
+press SEL
+turn SELECT -20 5
+release SEL
+expect tempo10 1500
+turn SELECT 2 20
+wait 300
+expect page 12
+expect split 0
+expect bhalf 0
+# off: K2 through the five others and round, never the break itself (1), nothing put in
+turn K2 1 10
+wait 60
+expect split_b 3
+expect_msg BREAK B / AMEN19 172
+turn K2 1 10
+wait 60
+expect split_b 4
+turn K2 1 10
+wait 60
+expect split_b 5
+turn K2 1 10
+wait 60
+expect split_b 6
+turn K2 1 10
+wait 60
+expect split_b 2
+turn K2 1 10
+wait 60
+expect split_b 3
+turn K2 -2 10
+wait 60
+expect split_b 6
+turn K2 3 10
+wait 60
+expect split_b 4
+expect split 0
+shot splitknobs_off.png
+# playing: K1 right, B in at the loop's end, the break at its own speed; K2 another B; K1 left, the break alone
+press PLAY
+wait 40
+release PLAY
+wait 960
+expect bheard 1
+turn K1 1 10
+wait 100
+expect_msg SPLIT / ON
+expect split 1
+expect bhalf 0
+expect bheard 1
+wait 3200
+expect bheard 0
+shot splitknobs_on.png
+turn K2 1 10
+wait 100
+expect split_b 5
+expect split 1
+turn K1 1 10
+wait 100
+expect split 1
+expect bhalf 0
+wait 3200
+expect bheard 0
+turn K1 -1 10
+wait 100
+expect_msg SPLIT / OFF
+expect split 0
+expect split_b 5
+wait 3200
+expect bheard 1
+turn K1 -1 10
+wait 100
+expect split 0
+expect bhalf 0
+tap PLAY
+wait 300
+# BREAK TIME stays where every page has it: REC + SELECT
+press REC
+turn SELECT 1 40
+release REC
+wait 100
+expect_msg BREAK TIME / HALF
+expect bhalf 1
+expect split 0

@@ -227,3 +227,8 @@
 - **The sixth break and the player's own** (24 Dec 2026, the next LOAF BREAKER): the numbers are the bank's first five (`BK_FIRST`), the player's own, then SATAN 200:
   its number moves when they add or take out one, and everything saved on it follows (`un_fix`, midi-saves.md). ALGORITHM's order (app.c `bk_nth`, `bord_list`) is the ear's,
   not the numbers': AMEN14, SATAN, then the player's own (it went AMEN14, theirs, SATAN).
+- HOME, SPLIT on the next LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays, their hands on 0.9.138's page): K1 is SPLIT, OFF / ON, again. The page of
+  TEST 1 had BREAK TIME there (the plan gives it back at S5): the turn that takes B out did nothing, the one that puts it in halved the break. OFF was on
+  K2's round, at the break's own name, and turned right gave the same B back: the breaks after it were never reached. K2 is every other break now, both
+  ways, and only gets B ready while the split is off. BREAK TIME: REC + SELECT, the BTM key. Left to S5: B PITCH on K4 (CHANGE is there until EDIT, BREAK
+  has it), the bars on PRESETS, the line under the picture. Scenario splitknobs.
