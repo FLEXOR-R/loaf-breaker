@@ -238,6 +238,57 @@ release REC
 wait 600
 expect recording 0
 expect help 0
+# in a hurry, the next press before REC is up: a tap means what it means where the finger went down, and no card comes over a hand that has gone on.
+# Elsewhere than SEQ: a slice, a button: nothing opens, nothing records
+pg PERFORM
+wait 60
+press REC
+wait 60
+key w1 down
+wait 60
+key w1 up
+wait 20
+release REC
+wait 600
+expect recording 0
+expect help 0
+pg DROP
+wait 60
+press REC
+wait 60
+tap SEQ
+wait 60
+release REC
+wait 600
+at PATTERN
+expect recording 0
+expect help 0
+# on SEQ: a slice played as it goes down doesn't take the record away; REC, HOME in one roll records too
+press REC
+wait 60
+key w1 down
+wait 60
+key w1 up
+wait 20
+release REC
+wait 600
+expect recording 1
+tap REC
+wait 600
+expect recording 0
+press REC
+wait 60
+tap HOME
+wait 60
+release REC
+wait 600
+at PERFORM
+expect recording 1
+expect help 0
+tap REC
+wait 600
+expect recording 0
+expect help 0
 
 # one layer at a time: SEL locked, REC frees it, says HOLD SEL, records nothing, opens nothing
 tap SEL

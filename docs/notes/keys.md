@@ -6,6 +6,8 @@
   the eleven keys, OCT- and OCT+) on every page; twice within 400 ms, it stays, blinking, until pressed again; tapped on SEQ, the record goes on or off and it goes on over the other
   pages (SEQ, REC, HOME), lit steady, the header saying REC; tapped elsewhere, it stops a record or opens its card and writes nothing; SEL held + REC is the clear. A tap under a locked
   SEL frees SEL and says HOLD SEL. The CUSTOMs: `LAY_REC_TAP` 0, REC tapped never records (FLEXOR has had REC MODE BLACK KEYS since November). The saved bit (kx2.rsv) is left as it is and read by nobody.
+  A tap means what it means on the page where the finger went down (`rm_sel`'s bit 1), whatever comes before it is up: REC, HOME in one roll on SEQ records, REC, SEQ from another page
+  doesn't; a slice played while REC goes down on SEQ doesn't take the record away; and REC's card, as SEL's, never opens over a hand that has gone on (a key or a button meanwhile). Scenario recrule.
   One locked at a time, SEL or REC; a press of one lets go of the other. FLEXOR's older words below on REC MODE say how it came: the gesture they asked for is now everybody's.
   A key held, any page: its picture no longer comes over the page (VINYL BREAK's record excepted), its settings are the cards. Scenarios recrule, reclayer, recsel, heldpage (the
   forty-four functions on five pages: the same pixels with the finger down).

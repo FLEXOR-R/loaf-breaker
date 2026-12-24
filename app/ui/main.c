@@ -889,7 +889,9 @@ static void input(void)
                 } else if (rk_mod) {
                     rm_free = rm_combo = 0u;
                     rm_t = now;
-                    rm_sel = ui.sel_lock;
+                    rm_card = 1u;        /* (its card, unless a key or a button comes before it opens: cleared below) */
+                    rm_sel = (uint8_t)(ui.sel_lock | (LAY_REC_TAP && pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ ? 2u : 0u));   /* (a tap means
+                                          * what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't) */
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
                                           * a locked SEL, and is REC from there) */
                         ui.sel_lock = 0u;
@@ -917,13 +919,12 @@ static void input(void)
                 } else {
                     rm_was = ui.rec;
                     rm_step = rec_step;
-                    rm_card = 0u;
-                    if (rm_sel)          /* (SEL was locked: a clear wants it under a finger; nothing recorded either) */
+                    if (rm_sel | rm_was)
+                        rm_card = 0u;
+                    if (rm_sel & 1u)     /* (SEL was locked: a clear wants it under a finger; nothing recorded either) */
                         app_say("REC", HD_SEL);
-                    else if (ui.rec || (LAY_REC_TAP && pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ))
+                    else if (rm_sel | rm_was)
                         rec_toggle();
-                    else
-                        rm_card = 1u;    /* (its card, once no second press can come) */
                 }
             }
             rk_held = rk_mod = rm_hold = 0u;
