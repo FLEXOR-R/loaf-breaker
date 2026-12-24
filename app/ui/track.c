@@ -287,6 +287,34 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     }
     return -1;
 }
+/* (24 Dec 2026, evo/design/players.md) the pattern the drop brings, to (0..63), its drums ready for the drop's step: as the build begins, or
+ * picked in it (scene.c pat_pick_at_drop); refused by grp_blocked: the one playing goes on */
+static void drop_aim(uint32_t to)
+{
+    uint16_t nx[NDRUMS][4];
+    const pat_t *p;
+    uint32_t d, b;
+    ui.drop_pat = (uint8_t)(to % NPAT_ALL);   /* (LOAF BREAKER: 0..63; another group's: in at the drop) */
+    drop_to = to / NPAT % NGRP == set.pgrp ? (uint8_t)(to % NPAT) : 0xFFu;
+    if (drop_to == 0xFFu && grp_blocked(ui.drop_pat))
+        ui.drop_pat = 0xFFu;
+    p = &pats.p[drop_to < NPAT ? drop_to : set.pattern % NPAT];
+    if (drop_to >= NPAT && ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's) */
+        dx_tp = p = pat_of(ui.drop_pat);  /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
+        dx_tg = (uint8_t)(ui.drop_pat / NPAT);
+        dx_ts = (uint8_t)(ui.drop_pat % NPAT);
+    }
+    for (d = 0; d < NDRUMS; d++)
+        for (b = 0; b < 4u; b++)
+            nx[d][b] = (uint16_t)drum_bar(p, d, b % drum_bars(p, d));
+    dx_tp = 0;
+    drum_next_ok = 0u;                   /* (picked in the build: the drop may come at any time) */
+    for (d = 0; d < NDRUMS; d++)
+        for (b = 0; b < 4u; b++)
+            drum_next[d][b] = nx[d][b];
+    drum_next_ok = 1u;
+}
+static void drop_word(int come);         /* (scene.c: what a hand picks in a build, what a drop brings) */
 static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (its kick), -1 none (DROP's PRESETS) */
 {
     if (!playing_now()) {
@@ -294,8 +322,6 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         return;
     }
     if (build_p < 0.0f && !build_wait) {
-        const pat_t *p;
-        uint32_t d, b;
         char t[16] = "> P";
         uint16_t cat = 0u;
         int cr = -1;
@@ -312,26 +338,13 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         if (item >= 0 && trk_dropn_of(set.trk, (uint32_t)item))   /* (0.9.58: a DROP item's own drop, selected as it
                                           * builds, as an item's kick) */
             drop_go(trk_dropn_of(set.trk, (uint32_t)item) - 1u);
-        ui.drop_pat = (uint8_t)(to % NPAT_ALL);   /* (LOAF BREAKER: 0..63; another group's: in at the drop) */
-        drop_to = to / NPAT % NGRP == set.pgrp ? (uint8_t)(to % NPAT) : 0xFFu;
-        if (drop_to == 0xFFu && grp_blocked(ui.drop_pat))
-            ui.drop_pat = 0xFFu;
+        drop_aim(to);
+        drop_word(0);
         drop_kick_want = item >= 0 ? *trk_kick((uint32_t)item) : set.drop_kick;   /* (the build's kick) */
         b_stut = (uint8_t)(item >= 0 && *trk_brk((uint32_t)item) & 1u);
         b_gapm = (uint8_t)(item >= 0 ? *trk_brk((uint32_t)item) >> 1 & 3u : 0u);
         if (!b_gapm)                     /* (0.9.58: the item's GAP KEEPS NOTHING, or a drop by hand: the drop's own) */
             b_gapm = (uint8_t)(steps.dm[drop_sel()][11] & 3u);
-        p = &pats.p[drop_to < NPAT ? drop_to : set.pattern % NPAT];
-        if (drop_to >= NPAT && ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's) */
-            dx_tp = p = pat_of(ui.drop_pat);   /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
-            dx_tg = (uint8_t)(ui.drop_pat / NPAT);
-            dx_ts = (uint8_t)(ui.drop_pat % NPAT);
-        }
-        for (d = 0; d < NDRUMS; d++)
-            for (b = 0; b < 4u; b++)
-                drum_next[d][b] = (uint16_t)drum_bar(p, d, b % drum_bars(p, d));
-        dx_tp = 0;
-        drum_next_ok = 1u;
         build_bars = DROP_BARS[set.drop_bars % 5u];
         drop_gain = (float)set.drop_crash * 0.01f;
         b_style = (uint8_t)(set.drop_style < DS_RANDOM ? set.drop_style : drop_rand(DS_RANDOM));   /* (BUILD) */
@@ -546,8 +559,9 @@ static uint32_t trk_drop_brk(void)
     return b;
 }
 /* the drop came (the main loop, drop_n): a track's on from the pattern it went to */
-static void track_dropped(void)
+static void track_dropped(void)          /* (the drop has come, its pattern in) */
 {
+    drop_word(1);
     if (LB_CUSTOM || MS_NOTRK || ui.trk_drop == 0xFFu)
         return;
     ui.trk_pos = ui.trk_drop;

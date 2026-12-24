@@ -2,7 +2,7 @@
 /* LOAF BREAKER: what a pattern and a drop bring: the build on its way, the pattern's own kick and break, what a hand picks in a build (AT THE
  * DROP), the break asked for (break_ask). (Part of app.c's unity: included by main.c, where this code was until 24 Dec 2026.) */
 
-static uint8_t brk_by_drop;              /* (the drop's own DROP BRK asking: not the player's) */
+static uint8_t brk_by_drop;              /* (who asks for a break, not the player: 1 the drop, its AFTER; 2 a pattern, its own) */
 static int build_on(void) { return build_p >= 0.0f || build_wait; }   /* (a build on its way to the drop) */
 static int build_last_bar(void)          /* (the bar that ends in the drop, or the drop asked early) */
 {
@@ -41,31 +41,68 @@ static uint8_t drop_kpick;               /* (the kick for the drop, + 1; 0 none)
 static uint8_t drop_kat;                 /* (the kick playing as the last drop came, + 1: probe dkat) */
 static uint8_t drop_chp;                 /* (the chain's place as the last drop came, + 1: probe chdrop) */
 static uint8_t drop_kearly;              /* (the drop's kick put in ahead, + 1: in the GAP or the build's last 16th) */
+/* (24 Dec 2026) What several say of a drop, in order: a hand's pick in the build, DROP's AFTER, the pattern's own (sck, scb), what was there.
+ * What the first two brought stays over the pattern's own as it comes in (scene_poll); the pattern coming in another time brings its own */
+static uint8_t drop_last;                /* (what the header names in the build: 1 the break, 2 the kick, 3 the BRK SEQ pattern, 4 the pattern) */
+static uint8_t drop_tpick;               /* (the pattern picked in the build, + 1; 0 none) */
+static uint8_t drop_bpick;               /* (the break of this drop picked by a hand) */
+static uint8_t drop_k0, drop_b0;         /* (+ 1: the kick before the build; the break before the drop asked its own, 0 not yet) */
+static uint8_t drop_left;                /* (brought by the drop come, for scene_poll to leave: 1 a kick, 2 a break) */
+static void drop_word(int come)
+{
+    drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || dp_get(6u) ? 2u : 0u)) : 0u;
+    drop_tpick = drop_bpick = drop_b0 = 0u;
+    drop_k0 = (uint8_t)(set.kslot % KICK_MEMS + 1u);
+}
 #if MS_SCENE
 static int32_t sc_asked = -1;            /* PROTOTYPE: the pattern to come whose break is asked for */
+static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits for the drop, as a hand's, and is no hand's) */
+{
+    if (k && k <= n_breaks && k - 1u != set.brk) {
+        brk_by_drop = 2u;
+        break_ask(k - 1u);
+        brk_by_drop = 0u;
+    }
+}
 static void scene_poll(void)             /* the pattern come in: its kick; the one to come: its break, in its last loop */
 {
     static int32_t seen = -1;
-    uint32_t p = pat_cur() % NPAT_ALL, k;
-    int32_t nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
+    uint32_t p, k;
+    int32_t nx;
+    if (drop_tpick && !playing_now()) {  /* (stopped before the drop: the pattern picked, now, what else was picked over its own) */
+        drop_left = (uint8_t)((drop_kpick ? 1u : 0u) | (drop_bpick ? 2u : 0u));
+        if (pat_go(drop_tpick - 1u))
+            pat_apply();
+        pat_next = -1;
+        set_dirty = 1u;
+        drop_tpick = drop_bpick = 0u;
+        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
+    }
+    p = pat_cur() % NPAT_ALL;
+    nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {
         k = kfxm.sck[p];
-        if (seen >= 0 && k && k <= KICK_MEMS && k - 1u != set.kslot)
-            kick_mem_go(k - 1u);
-        k = kfxm.scb[p];                 /* (asked too late, or stopped: now) */
-        if (seen >= 0 && k && k <= n_breaks && k - 1u != set.brk)
-            break_ask(k - 1u);
+        if (seen >= 0 && k && k <= KICK_MEMS && !(drop_left & 1u)) {
+            drop_k0 = (uint8_t)k;
+            if (drop_kick_back)          /* (come in during a build that has a kick of its own: at the drop) */
+                drop_kick_back = (uint8_t)k;
+            else if (k - 1u != set.kslot)
+                kick_mem_go(k - 1u);
+        }
+        if (seen >= 0 && !(drop_left & 2u))   /* (asked too late, or stopped: now) */
+            scene_brk(kfxm.scb[p]);
         seen = (int32_t)p;
         sc_asked = -1;
     }
+    drop_left = 0u;                      /* (this time alone) */
     if (nx >= 0 && nx != sc_asked && playing_now() && !build_on()) {
         brk_status_t bs;
         uint32_t f = pat_full16();
         brk_status(&bs);
         k = kfxm.scb[(uint32_t)nx % NPAT_ALL];
-        if (k && k <= n_breaks && k - 1u != set.brk && brk_next < 0 && f - (uint32_t)bs.pat_pos % f <= loop_len16()) {
+        if (k && k - 1u != set.brk && brk_next < 0 && f - (uint32_t)bs.pat_pos % f <= loop_len16()) {
             sc_asked = nx;
-            break_ask(k - 1u);
+            scene_brk(k);
         }
     }
 }
@@ -85,7 +122,6 @@ static uint32_t drop_kick_target(void)   /* (the kick the drop brings, + 1: the 
 #endif
     return drop_kick_back;
 }
-static uint8_t drop_last;                /* (what the header names in the build: 1 the break, 2 the kick) */
 static void drop_kpick_say(void)
 {
     char t[10] = "KICK ";
@@ -180,15 +216,54 @@ static int poly_pick_at_drop(int32_t d)
     ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS;
     return 1;
 }
+/* (24 Dec 2026, the players' review: P3 picked in a build, the pattern came in after the drop, which had P2) PRESETS in a build: the pattern
+ * the drop lands on, never a chain's own drop's; P1-P64, the chains are asked for with no build */
+static void drop_tpick_say(void)
+{
+    char t[4] = "P";
+    int_text((int32_t)drop_tpick, t + 1);
+    app_say("AT THE DROP", t);
+}
+static int pat_pick_at_drop(int32_t d)
+{
+    uint32_t p0 = ui.drop_pat < NPAT_ALL ? ui.drop_pat : pat_cur(), w = p0;
+    if (!build_on() || !playing_now() || ch_dm)
+        return 0;
+    pfull[set.pgrp % NGRP] = pat_scan(pats.p);
+    do
+        w = (w + (d > 0 ? 1u : NPAT_ALL - 1u)) % NPAT_ALL;
+    while (ui.page != PG_SEQ && w != p0 && !pat_stop((int32_t)w));
+    if (grp_blocked(w))
+        return 1;
+    drop_aim(w);
+    if (drop_kearly) {                   /* (the kick of the one before in ahead already: this one's, or the one from before the build) */
+        drop_kearly = 0u;
+        drop_kick_back = drop_k0;
+    }
+    if (ui.drop_asked && !drop_bpick) {  /* (its break asked: this one's, or the one playing) */
+        if (drop_b0) {
+            brk_by_drop = 1u;
+            break_ask(drop_b0 - 1u);
+        }
+        brk_by_drop = drop_b0 = ui.drop_asked = 0u;
+    }
+    drop_tpick = (uint8_t)(w + 1u);
+    drop_last = 4u;
+    drop_tpick_say();
+    ui.redraw |= RG_HEAD | RG_FOOT;
+    return 1;
+}
 static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
+    if (brk_by_drop == 1u && build_on() && !drop_b0)
+        drop_b0 = (uint8_t)(set.brk + 1u);
     if (held) {                          /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se
                                           * mette, mais une fois que le drop est parti": the player's break waits for
                                           * the GAP's silence, or the drop itself, never in the build; and the drop's
                                           * DROP BRK no longer overrides it) */
         ui.drop_asked = 1u;
-        drop_last = 1u;
+        drop_last = drop_bpick = 1u;
     }
     if (kfxm.spc && i != set.brk && set.brk >= n_synth && brk_next < 0 && !spv_on && playing_now() && !held && !gl.stage)
         spv_a = (uint8_t)(set.brk + 1u);   /* (8 Dec 2026, SPLIT+ CHANGE BY SPLIT: a loop of the old as A, the new as B) */
@@ -204,12 +279,18 @@ static void break_ask(uint32_t i)
 }
 #ifdef PLAT_HOST
 /* a scenario's: what a save can hold and no page turns (24 Dec 2026): core2 0, 1: 2ND CORE off (at once), on (from the next power-on);
- * thrufx 0, 1: the drums around the FX chain, through it. ENV's probes: the pattern a drop by hand brings (1..64), this drop's NEXT sure
+ * thrufx 0, 1: the drums around the FX chain, through it. scene P K B: pattern P (1..64) has KICK K and break B (from 1) of its own, 0 none.
+ * ENV's probes: the pattern a drop by hand brings (1..64), this drop's NEXT sure
  * to land, its KICK (0 SAME); CHAIN's K1 (0 C1 .. 15 B8), its step; the chain SAVE keeps (0 none) */
 static int env_cmd(const char *cmd, const char *a, const char *b)
 {
-    (void)b;
-    if (!strcmp(cmd, "thrufx"))
+    if (!strcmp(cmd, "scene")) {
+        uint32_t p = ((uint32_t)atoi(a) - 1u) % NPAT_ALL, w[3] = {0u, 0u, 0u};
+        (void)b;
+        sscanf(plat_host_line, " %*s %u %u %u", &w[0], &w[1], &w[2]);
+        kfxm.sck[p] = (uint8_t)w[1];
+        kfxm.scb[p] = (uint8_t)w[2];
+    } else if (!strcmp(cmd, "thrufx"))
         set.drums_chain = a[0] == '1';
     else if (!strcmp(cmd, "core2")) {
         set2.cpu1 = a[0] != '1';
