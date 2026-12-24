@@ -69,6 +69,9 @@ static const uint8_t MR_K[MR_N][4] = {   /* its knobs; its own page while it is 
     {K_(47, 4), K_(47, 2), K_(47, 1), 0u}, {K_METER, K_CORE2, K_NO, 0u},
 #endif
 };
+#if LAY_CPU && !LB_HQ
+#define hq_on() 0                        /* (LOAF BREAKER GK: its kick is GABBERKIX's) */
+#endif
 static uint8_t mr_at, mr_k;              /* the one in hand; the kick it was picked on, + 1 */
 static uint32_t kp_addr(uint32_t p, uint32_t k)
 {
@@ -438,8 +441,8 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
     else if (a == K_(49, 1))
         int_text(me_band + 1, t);
 #if LAY_CPU
-    else if (a == K_METER || a == K_CORE2)
-        text_cat(t, (a == K_METER ? ui.meter_on : !set2.cpu1) ? "ON" : "OFF");
+    else if (a == K_METER || a == K_CORE2 || a == K_(47, 4))
+        text_cat(t, (a == K_METER ? ui.meter_on : a == K_CORE2 ? !set2.cpu1 : hq_on()) ? "ON" : "OFF");
 #endif
     else if (l && l->fx != KFX_OFF && l->fx != KFX_DRIVE)
         text_cat(t, KICK_FX_NAME[l->fx % KICK_FX]);   /* (another effect is in its place: MORE has it) */
@@ -767,7 +770,7 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             t[i] = t[i] == ' ' ? '_' : t[i];
         for (i = 0; i < 4u; i++) {
             foot_bip = 0u;
-            if (kp_name(pg_part(), i) && !kp_wait(pg_part(), i) && (kp_norm(pg_part(), i), foot_bip & 2u))
+            if (kp_name(pg_part(), i) && of_a(kp_addr(pg_part(), i)) && !kp_wait(pg_part(), i) && (kp_norm(pg_part(), i), foot_bip & 2u))
                 d[strlen(d)] = (char)('1' + i);
         }
         foot_bip = 0u;
