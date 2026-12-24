@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same output for a seed).
+"""LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same play for a seed).
 MINUTES of random play for a SEED, the same for a SEED: every page and its tabs, the knobs (fast spins too), white keys
 alone, held and several at once, the black keys held with their knobs, SEL / REC / HOME / LFO held with the knobs and
 buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts (ARP › BLACK's K1, its grid on
