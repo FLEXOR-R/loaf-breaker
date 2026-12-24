@@ -107,7 +107,8 @@
   Decided where the plan was silent, to be told to FLEXOR if they meet it: a held step's settings and a paste write their own bar, only steps go on to the
   next bars; a pattern that has only a kick or a break of its own counts as written on PRESETS' wheel; RESET on KICK KEYS can be taken back too; step by
   step, the writing starts from the step in hand, not from step 1; the P row has no copy of its own (the screen says SEL + SEQ). A name for a pattern
-  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings.
+  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings. On the CUSTOMs, where the kick is the one drum, PATTERN shows its four
+  bars, a line each, in the three other drums' place.
   On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.
 - **ENV on its doors, and what a pattern, a drop, a chain bring** (24 Dec 2026, step S1e, branch `next-s1e`): DROP in three parts, CHAIN with C1-C8 then B1-B8 (ui/track.c);
   a drop that lands on something, a pattern picked in a build, a hand's pick that stays (ui/scene.c, seq-song.md); the chain picked kept by SAVE; the sixth break's

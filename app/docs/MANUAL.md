@@ -278,7 +278,8 @@ everywhere.
 
 ### PERFORM
 
-![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM") ![SEL + HOME: the slices, each with its role, K S H P](img/home-slices.png "The slices")
+![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM")
+![SEL + HOME: the slices, each with its role, K S H P](img/home-slices.png "The slices")
 
 The page shows **what leaves the mix** scrolling in from the right, as a track on a CDJ: the lows red, the mids green,
 the highs blue (a kick reads red to orange, a snare green, the hats blue). Four beats fill the screen, the bar and beat
@@ -349,7 +350,8 @@ in, the part played lit, a dot for each repeat.
 While the key is held, **K1–K4 set its loop**. They belong to that key **and to the break playing**: each break keeps
 its own white keys, so you can chop each one its own way. A key with a loop of its own has a dot on its block.
 
-![Key 6 held: its loop zoomed in](img/key-held.png "A key held") ![Key 5 held: its slice effect, a low-pass](img/key-fx.png "A slice effect")
+![Key 6 held: its loop zoomed in](img/key-held.png "A key held")
+![Key 5 held: its slice effect, a low-pass](img/key-fx.png "A slice effect")
 
 | Knob | Sets |
 | --- | --- |
@@ -525,7 +527,8 @@ as it was recorded, you place its kick, its snare and its hat yourself, step by 
 
 When two rows hit on the same step, the snare wins, then the kick, the hat, the loop.
 
-![BRK SEQ: two bars of the five lanes, MIX below](img/brkseq.png "BRK SEQ") ![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
+![BRK SEQ: two bars of the five lanes, MIX below](img/brkseq.png "BRK SEQ")
+![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
 
 **Start here.** An empty BP shows, dim, what the break itself plays. Press a white key: the row's step goes on or off, and
 all the break's own hits are written with it: you change the break, you don't start from nothing.
@@ -814,7 +817,8 @@ you have changes again, the FM-1 stays put and says **SAVE OR STOP**.
 with it (P1, its kick, its break, its break pattern); the map of its four bars, every drum a line of dots, the bar shown
 framed; then the rows of that bar, large: the break's steps, the kick, the snare, the hat, the clap.
 
-![PATTERN: one bar of everything](img/seq-bar.png "PATTERN") ![The P row: the pattern brings its own kick, break and break pattern](img/seq-prow.png "The P row")
+![PATTERN: one bar of everything](img/seq-bar.png "PATTERN")
+![The P row: the pattern brings its own kick, break and break pattern](img/seq-prow.png "The P row")
 
 **ALGORITHM** walks the rows, round: P, BRK 1–16, BRK 17–32, the kick's bars, the snare's, the hat's, the clap's. K1–K4 are
 the row's:
@@ -863,10 +867,12 @@ REST, a slice, REST, REST, a slice, REST.
 - **OCT+** goes on a step without writing, **OCT−** goes back one;
 - **the white key you just pressed, still held**: K1–K4 are the step it wrote, K3 its ROLL (it rolls on through the RESTs
   after it); let go, they are the next step's;
-- it starts from the step in hand: a white key picks it, REC off.
+- it starts from the step in hand: a white key picks it, with REC off or while the break plays (there the keys only pick:
+  STOP TO WRITE STEP BY STEP, says the foot).
 
-A step with a ROLL has a white line over it, one with a PITCH or REVERSE an amber line under it. With HOME's GATE down, a
-slice stops at its gate and a REST is silence.
+On the row a slice is its number, its RESTs the line it rings on through (a slice and two RESTs read as one block), LOOP a
+dot. A step with a ROLL has a white line over it, one with a PITCH or REVERSE an amber line under it. With HOME's GATE down,
+a slice stops at its gate and a REST is silence, an empty step.
 
 ![REC on, stopped: the slices written one after the other](img/seq-stepbrk.png "Step by step")
 
@@ -904,7 +910,7 @@ HOME › KICKS.
 - **REC, pressed on SEQ**, playing: on any other page (HOME, say) every white key you press is written into the break's
   steps where it lands, and MIDI notes too (48–63 slices, 36 / 38 / 42 / 39 the drums). On a drum's row any white key writes
   that drum at the nearest 16th: tap the rhythm in. The KCK · SNR · HAT · CLP black keys write their drum from any page. REC
-  again, on any page, ends it.
+  again, on any page, ends it. On the CUSTOMs REC never records: its card.
 - **SEL + REC**: the row in hand cleared, going on as any bar does; on the P row, its kick, its break and its BRK SEQ back to
   SAME. Nothing that isn't on the page.
 - **SEL + ARP**: the bar in hand copied, its steps' ROLL, CHANCE, NUDGE and notes with it; on another bar, of any pattern,

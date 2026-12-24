@@ -20,6 +20,9 @@ wait 60
 tap REC
 wait 60
 expect recstep 2
+# (the foot, once a record: LAST BLACK KEY: A REST; playing: STOP TO WRITE STEP BY STEP)
+expect footsay 1
+shot stepheir_rec.png
 tapkey w2
 wait 60
 expect_msg SLICE 3 / STEP 4 / 32
@@ -157,9 +160,17 @@ tapkey b10
 wait 60
 expect slice_17 1
 expect slice_18 1
-expect recstep 16
+# (the step picked is where the writing goes on once stopped; the row had followed the bar playing, ALGORITHM keeps it)
+expect row 2
+expect recstep 1
+turn ALGO 1 10
+wait 60
+expect row 3
+expect recstep 17
 tap PLAY
 wait 300
+expect row 3
+expect recstep 17
 # REC off: the keys the steps, K1 the one picked
 tap REC
 wait 60
@@ -209,3 +220,95 @@ wait 60
 tapkey w3
 wait 60
 expect slice_2 1
+# 3 + 3 + 2, the manual's: a slice, REST, REST, a slice, REST, REST, a slice, REST: on the row each slice's line goes on through its RESTs
+tap SEQ
+wait 200
+go BRK1
+tapkey w0
+wait 60
+tap REC
+wait 60
+tapkey w2
+wait 60
+tapkey b10
+wait 60
+tapkey b10
+wait 60
+tapkey w9
+wait 60
+tapkey b10
+wait 60
+tapkey b10
+wait 60
+tapkey w5
+wait 60
+tapkey b10
+wait 60
+expect_msg REST / STEP 9 / 32
+# (a new hit is as it was heard: step 6's PITCH, ROLL and REVERSE of before are gone)
+expect pitch_6 0
+expect sroll_6 0
+expect rev_6 0
+expect slice_1 4
+expect slice_2 0
+expect slice_3 0
+expect slice_4 11
+expect slice_6 0
+expect slice_7 7
+expect slice_8 0
+expect recstep 8
+shot stepheir_332.png
+# from the kick's row, REC on already, ALGORITHM left: the break's other half, and what is written goes there (it fell back on BRK 1-16)
+go K1
+wait 60
+turn ALGO -1 10
+wait 200
+expect row 3
+expect recstep 24
+tapkey w4
+wait 60
+expect slice_25 6
+expect row 3
+turn ALGO -1 10
+wait 60
+expect row 2
+expect recstep 9
+# played and stopped, REC still on: the step picked meanwhile is the one written next, not where the writing was
+tap PLAY
+wait 200
+turn ALGO 1 10
+wait 60
+expect row 3
+tapkey w12
+wait 60
+tap PLAY
+wait 200
+expect row 3
+expect recstep 28
+tapkey w1
+wait 60
+expect slice_29 3
+expect recstep 29
+# written, listened to, gone on with: the rows follow the bars, the writing's place is kept
+tap PLAY
+wait 900
+expect row 2
+tap PLAY
+wait 200
+expect row 3
+expect recstep 29
+tap REC
+wait 60
+tap PLAY
+wait 1700
+expect footsay 0
+go BRK1
+tap REC
+wait 60
+expect footsay 1
+shot stepheir_stop.png
+wait 1700
+expect footsay 0
+tap REC
+tap PLAY
+wait 60

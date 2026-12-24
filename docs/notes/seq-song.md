@@ -7,7 +7,9 @@
   LANE, FULL, GROOVE, STEP, of SEQ held + a key, K1, REC is what was before.
   PATTERN: ui.seqv SV_SCENE (5) the P row in hand, else SV_BAR (1) and ui.seq_lane the row (SL_*); it opens on the first drum's bar 1 (`sq_in`). ALGORITHM
   (`sq_algo`) P, BRK 1-16, 17-32, each drum's bars, round. The picture `sv_bar_picture`: `sv_scene_line` (the P row in words; all on SAME: "SAME: THE SOUND YOU
-  HAVE STAYS"), the four bars' map, `sv_brk_row`, the drums (`sv_cell`). LANE's and FULL's pictures stay in the source, compiled out (MS_NOLANE, MS_NOFULL).
+  HAVE STAYS"), the four bars' map, `sv_brk_row` (a slice its number, a REST the line of the slice that rings on through it, empty without one or with GATE
+  down, LOOP a dot: STEP's picture kept, a REST and a LOOP looked the same), the drums (`sv_cell`); on the CUSTOMs, whose one drum is the kick, its four bars
+  instead (1-16 .. 49-64, those a shorter LENGTH plays again dim): what LANE gave them. LANE's and FULL's pictures stay in the source, compiled out (MS_NOLANE, MS_NOFULL).
   - THE P ROW, what a pattern brings with it: `scene_get` / `scene_in` / `scene_put` on kfxm.sck (0 SAME, 1-20), kfxm.scb (0, 1 + the break's saved number),
     the pattern's BRK SEQ (`pl_own_get` / `pl_set`, set2.pbp; PL_SAME, PL_THEBREAK); K4 SWING, one for all ("ALL"). A knob's left end is SAME; the breaks in
     the player's order; a break is asked as ALGORITHM asks it (at rest, playing: the loop's end), a BRK SEQ pattern comes at the bar's end and ends a BRK CHAIN.
@@ -20,9 +22,12 @@
     pressed, its values on the cards; `step_knob` moves its value and gives it to all; as they come up they toggle unless a knob was turned meanwhile.
   - REC, stopped, on a break's row: STEP's heir. `step_entry`; `step_write` at `rec_step` (from the step in hand), then the next, the row following; the last
     black key a REST; OCT+ OCT- a step on, back (`rec_move`: NEXT STEP, STEP BACK); a white key still held: the four cards its step's (`step_tgt`, `brk_at`).
+    A slice written is plain: the PITCH, ROLL and REVERSE of what was there go. ALGORITHM, from any row, and a step picked while it plays move the writing there.
+    The foot says once a record what STEP's page said: LAST BLACK KEY: A REST; playing, STOP TO WRITE STEP BY STEP (`sq_lit`).
   - SEL + ARP: `bar_copy_paste`, `clip_bar` (the bar itself, 16 steps with their ROLL CHANCE NUDGE and note; a run-time clip): onto a bar of the same kind of any
     pattern; a kick's onto a key of KICK KEYS (`kq_copy`); one clip with the bank's: the last copied. On P: SEL + SEQ COPIES A PATTERN. SEL + SEQ `pat_copy_paste`
-    takes the scene with it, `undo_mark` / `undo_pattern` hold it too (`undo_sc`: sck, scb, pbp; before, a paste forgot the kick and the break).
+    takes the scene with it, `undo_mark` / `undo_pattern` hold it too (a pattern whole: `pat_whole_t`, `pat_take`, `pat_give`; before, a paste forgot the kick
+    and the break). Both make heard only what they change on the P row (`scene_put`): a kick taken by hand since stays when a bar's HITS are undone.
   - PRESETS stops on a pattern that has only a KICK, a BREAK or a BRK SEQ of its own (`pat_wrote`). FOLLOW has no knob left: ON, a save that holds it OFF is
     respected (bk[BK_SEQ] bit 0; `follow 0` in a scenario).
   - Repaired on the way: SEQ held + K1 on a break's row turned the fourth byte of its steps, the drums' lengths and bars 3-4 (0.9.138 has it still); a step

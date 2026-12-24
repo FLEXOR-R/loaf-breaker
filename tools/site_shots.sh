@@ -30,7 +30,7 @@ MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade
     "key-held": "site_held", "key-fx": "x_key_fx",
     "blackkeys": "a_blackkeys", "pad-roll": "p_roll8", "pad-vinyl": "p_stop", "selblack": "sk_page",
     "recblack": "reclayer_recblk", "arp": "a_thru_split", "assign": "arpassign", "motion": "motion", "mset": "mset",
-    "seq-bar": "sv_bar", "seq-prow": "scene_set", "seq-step": "stepsheld", "seq-stepbrk": "stepheir_held", "seq-kickkeys": "kkb_edit",
+    "seq-bar": "sv_bar", "seq-prow": "scene_set", "seq-step": "stepsheld", "seq-stepbrk": "stepheir_332", "seq-kickkeys": "kkb_edit",
     "env-build": "t_break_roll", "env-atdrop": "droppick_p", "env-after": "dropkpick_page", "env-chain": "dk_chain",
     "kick-attack": "km_big", "kick-preset": "km_preset", "kick-modes": "km_three", "kick-punch": "km_punch", "kick-make": "kq_pair", "kick-tail": "kl_tail", "kick-stack": "kl_stack",
     "kick-harm": "kickpost_harm", "kick-wreck": "wreck", "kick-xsub": "subsplit", "kick-preeq": "kickpost_pre",
