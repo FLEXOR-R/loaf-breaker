@@ -366,6 +366,11 @@ static void reset_do(uint32_t w)
     }
     changed();
 }
+static void kick_fresh(void)
+{
+    reset_do(RST_KTONE);
+    reset_do(RST_KICK);
+}
 static const char *const DS_NAME[DS_N] = {"SNARE ROLL", "KICK ROLL", "KICK+SNARE", "STUTTER", "SWEEP ONLY", "RANDOM"};
 static const char *const SWEEP_NAME[4] = {"HIGH-PASS", "LOW-PASS", "NONE", "RANDOM"};
 static uint32_t drop_rng = 0x2545F491u;

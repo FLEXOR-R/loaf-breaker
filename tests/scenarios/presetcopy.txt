@@ -1,0 +1,78 @@
+# LOAF BREAKER (24 Dec 2026): KICK › P › PRESET's round goes through the built-in kicks, then COPY K1..K20, each the whole kick
+# of that memory. Turned on (or back) from a COPY to a built-in, the copied kick's KICK EQ (its LEVEL and frequencies), FX1,
+# FX2, CLEAN SUB, BASS, MORPH and switches stayed under the built-in's name: a "909" that wasn't one. KICK 1 gets some of
+# each; KICK 5 turns to COPY K1, then one back to the last built-in: as it starts.
+#   app/build/host/loaf-breaker_host tests/scenarios/presetcopy.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+turn PRESET -3 10
+wait 200
+expect kslot 0
+# KICK 1: CLEAN SUB, the PRE EQ, the KICK EQ's LOW and LEVEL, FX1
+turn SELECT 2 10
+wait 200
+turn SELECT 1 10
+wait 200
+turn ALGO 3 10
+wait 200
+expect kpage 13
+turn K1 20 10
+wait 100
+kset px.low 5
+turn SELECT 2 10
+wait 200
+turn ALGO 4 10
+wait 200
+turn K1 3 10
+turn K4 5 10
+wait 200
+texts
+expect keqlo >50
+expect csub 40
+turn SELECT -5 10
+wait 200
+# KICK 5: PRESET on to COPY K1 (EARLY HC, KICK 5's own, is the round's third: nine on)
+turn PRESET 4 10
+wait 200
+expect kslot 4
+expect csub 0
+expect keqlo 50
+turn SELECT 2 10
+wait 200
+turn ALGO 8 10
+wait 200
+expect kpage 4
+turn K4 8 10
+wait 300
+expect kpreset 12
+expect csub 40
+expect keqlo >50
+expect pxlow 5
+# one back: the last built-in kick: nothing of KICK 1's left
+turn K4 -1 10
+wait 300
+expect kpreset <12
+expect csub 0
+expect keqlo 50
+expect pxlow 0
+# its LEVEL too, on the KICK EQ's page (EQ L, where the EQ section was left)
+texts
+turn SELECT 3 10
+wait 300
+expect_text LEVEL
+expect_no_text 2.4DB
+shot presetcopy_eq.png
+# a built-in from a built-in: the player's own KICK EQ LEVEL and FREQ stay, as ever
+turn K4 3 10
+wait 200
+turn SELECT -3 10
+wait 200
+expect kpage 4
+turn K4 -1 10
+wait 200
+expect kpreset <12
+texts
+turn SELECT 3 10
+wait 300
+shot presetcopy_eq2.png

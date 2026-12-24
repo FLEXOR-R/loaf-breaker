@@ -187,6 +187,7 @@ static void kpre_extra(uint32_t p)
     if (kt_extra(p, set.ksyn, &klab.cur, set.keq))
         changed_fx();
 }
+static void kick_fresh(void);            /* (track.c: the kick selected as it starts, its EQs and FX slots with it) */
 /* LOAF BREAKER: OUT's K4 PRESET: the built-in kicks (KICK_PRESET_ORD's round, 0.9.39), then COPY KICK 1..20: that
  * memory's kick, its SYNTH and its knobs (KNOBS, CLEAN SUB, BASS, MORPH) onto the kick selected, its volume kept.
  * ui.kpreset: a built-in's table index (< KICK_PRESETS: what kick_lab_t.pre stores, + 1), or KICK_PRESETS + n, COPY K n */
@@ -2195,11 +2196,17 @@ static void kick_knob_turn(int i, int32_t d)
     if (kick_preset_knob(i)) {           /* the whole kick: every layer, its effects, INTENSITY (the kick selected,
                                           * KICK 1-10: its memory takes it); the volume and the steps kept */
         uint32_t pos = kpre_pos(ui.kpreset);
+        int cp = ui.kpreset >= KICK_PRESETS;
         if (ui.kpreset == KICK_PRESET_DISTORTO && d < 0)   /* (a kick saved from DISTORTO: back to INDUSTRIAL) */
             pos++;
         ui.kpreset = (uint8_t)kpre_at(pos + (d > 0 ? 1u : KPRE_N - 1u));
         if (ui.kpreset < KICK_PRESETS) {
             uint32_t j;
+            if (cp) {                    /* (24 Dec 2026: from a COPY K n: the kick as it starts first; that kick's KICK EQ
+                                          * (its LEVEL, frequencies), FX1, FX2, CLEAN SUB, BASS, MORPH and switches stayed
+                                          * under the built-in's name) */
+                kick_fresh();
+            }
 #if LB_KM2
             mk_home();                   /* (22 Dec 2026: MAKE: from its own; this preset its OWN now) */
 #endif

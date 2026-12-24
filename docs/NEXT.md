@@ -27,5 +27,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drop asked at the very end of a place lands where the chain says. HOME › KICKS shows the rhythm of the key held or
   latched. BRK SEQ: COPY of a preset plays the same slices (its PICK kept), and a preset you change says once that K4
   COPY keeps it. A drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP ›
-  ASSIGN's PRESET 1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. SEL tapped alone lists the
-  right shortcuts on every page.
+  ASSIGN's PRESET 1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a
+  COPY K to a built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right
+  shortcuts on every page.
