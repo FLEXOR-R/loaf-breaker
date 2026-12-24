@@ -17,7 +17,7 @@
 static uint32_t sk_k2(uint32_t f, int i)   /* (knob i of function f, one of MOTEUR 2's: its K2_*; 0 not one: SCREAM's HIT,
                                           * FADE, TAME; PUNCH its mode's DEPTH while one is on) */
 {
-    return f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
+    return k2_old ? 0u : f >= SK_K2 ? (i ? K2_N : f == SK_K2 ? K2_DARK : f == SK_K2 + 1u ? K2_COL : f == SK_K2 + 2u ? K2_AIR : K2_ROLL)
          : f == 1u && i ? K2_SC0 + (uint32_t)i - 1u : f == 17u && !i && k2_mode(1u) ? K2_P0 : 0u;
 }
 #else
