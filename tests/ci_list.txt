@@ -239,6 +239,7 @@ kickwait                 # (KICK: every card that waits, the foot that says for 
 eqband                   # (EQ: three pages, BAND on K4; SEL + REC flat and back; KICK EQ's ALL; LAST and its clip)
 kickmore                 # (PRESET, MORE: in use first, a page while in use, gone at the next press; K1 writes nothing; the six ready GRITs)
 kickreach                # (every setting of 32 kicks is on a page or in MORE)
+stageoff                 # (what is off, on every part: a black key's switch, 0.9.138's CPU page; its own page dims, says it, a knob puts it back)
 oldsave
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
