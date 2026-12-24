@@ -335,7 +335,7 @@ by 0.1 BPM and every white key is a tap tempo. While CLOCK IN follows a MIDI clo
 **BREAK TIME** plays the break at half the tempo while the kick and drums stay at the tempo: a 115 break under a
 230 kick. **NORMAL**, **HALF** (the break and BRK SEQ in the break's own 16ths), **HALF FAST** (the break at half, BRK
 SEQ and its rolls at the tempo's 16ths: twice as busy), **DOUBLE** (the break at twice the tempo, two of its steps
-in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on HOME › SPLIT K1, **REC + SELECT** on any page, and
+in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on **REC + SELECT** on any page, and on
 the **BTM** black key. Coming down from HALF FAST, a quick detent left stays on HALF: juggle the two without falling to
 NORMAL; pause 0.4 s, then one detent left, for NORMAL.
 
