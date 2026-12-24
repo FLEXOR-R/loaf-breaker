@@ -419,8 +419,9 @@
   as before for that one, 588 kicks and states). **A new state of kv_t that follows the wave: clear it in kv_hit too**; RUMBLE's echoes alone go on, as meant.
   - What it changes on a run at 160, finished kick (heard as a change of volume of so many dB): FLEXOR's KICK 19 0.68, 15 0.59, 16 0.46, 9 0.21, 12 0.17, 5 0.13,
     2 0.10, the others 0 to 0.08; the twelve: MOTOR 16 0.69, MOTOR 8 0.53, RAW GROWL and FRENCHCORE 0.40, BULLDOZER 0.27, the others 0 to 0.18; the second series:
-    **LOW REESE (KICK 8) 2.51 and RAW PULSE (KICK 17) 1.12**, HARD PULSE 0.35, RAW GRAVEL 0.22: those two, heard on the page before, are to be heard again. Levels
-    within 0.11 dB. The same samples: KICK 1, 17, 18, TERRORCORE.
+    **LOW REESE (KICK 8) 2.51 and RAW PULSE (KICK 17) 1.12**, HARD PULSE 0.35, RAW GRAVEL 0.22. Those two were heard on the page as they were before: LOW REESE now has
+    1 to 2 dB less under 90 Hz and 1 to 3 more over it (what its first kick alone was), RAW PULSE the same balance: to be heard again. Levels within 0.11 dB. The same
+    samples: KICK 1, 17, 18 of FLEXOR's save, TERRORCORE.
   - **SUB SPLIT comes and leaves at a hit** (X FREQ's OFF, the XSB key): its two sides summed are the kick turned round X FREQ, turned over for a SUB on it, so
     leaving it in a tail stepped (14 dB of highs over KICK 12's own, 44 on a clean kick), and a crossfade between the two bursts (13 to 16 dB: tried, left). Off: the
     lows go into the drive over 15 ms as they did ("que ce soit pas brutal"), the summed split stays to the kick's end, the next kick is the plain one; on: from the
@@ -429,5 +430,7 @@
     `brk_fx_kick(x, n, hit)`, hit the place of the last kick that begins in the block, + 1 (app.c). The chain's TREMOLO as before.
   - Tests: tests/engine/test_hits.c, in run.sh (798 checks, 11 s: a run's hits against the first; the key in a tail; the TREMOLO; the new SUBs, MOTOR's STALL
     with them); `test_hits all` the SUBs' whole grid (4,050 cases, 2 min). tests/engine/fuzz_engine.c (by hand) builds again and plays MOTEUR 2's sources.
+  - Proved to the sample: today's BLACK with these two repairs alone in its kick.c plays FLEXOR's whole save (twenty kicks, 22 live acts, 6 mixes) and the backup with
+    the twelve as this tree does; 0.9.138 with the hit's alone (its drums' LABs and ROOM silent), 13 random evenings of 0.9.137 and 0.9.138: nothing else moved.
   - Cost: the voice's instructions the same on FLEXOR's twenty; PITCH DN +1 a sample, PITCH UP +5, MOTOR UP +6 (of 1,290 on KICK 20). FM-1, public: +180 B of
     flash, -96 B of SRAM; BLACK +144, -112.
