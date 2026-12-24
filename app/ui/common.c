@@ -1556,32 +1556,41 @@ static void foot_off(void)
 /* A SHORT LIST ON A KNOB (rule 6: a wheel never loses what a save holds): the value after v, d detents on, in list[0..n-1].
  * A v that isn't in the list (saved by another version, made by the Studio) is shown by the page under its own name; turned,
  * it leaves for the list's first (right) or last (left), and past either end it is found again, until another page, part,
- * kick or pattern. The list's address tells one wheel from another: a table of its own a wheel */
-static struct { const uint8_t *l; uint32_t at, v; } wheel_own;   /* (that value: its list, where it was met) */
+ * kick, pattern or effect. The list's address tells one wheel from another: a table of its own a wheel. Four are remembered,
+ * the knobs of a page: turning one forgets nothing of the others */
+static struct { const uint8_t *l; uint32_t at, v; } wheel_own[4];   /* (such a value: its list, where it was met) */
 static __attribute__((unused)) uint32_t wheel_step(uint32_t v, int32_t d, const uint8_t *list, uint32_t n)
 {
-    uint32_t at = 2166136261u, i, m;
+    static uint8_t next;
+    uint32_t at = 2166136261u, i, m, o;
     for (i = 0; i < POS_N; i++)
         at = (at ^ ui.pos[i]) * 16777619u;
+    for (i = 0; i < BRK_FX_ALL; i++)
+        at = (at ^ (i < BRK_FX_SLOTS ? set.fx.slot[i].type : set.kfx[i - BRK_FX_SLOTS].type)) * 16777619u;
     if (ui.page == PG_KICK || KEQ_PG || ui.page == PG_FX)
         at += set.kslot;
     if (ui.page == PG_SEQ || ui.page == PG_CHAOS)
         at += pat_cur() << 8;
+    for (o = 0; o < 4u && wheel_own[o].l != list; o++)
+        ;
     for (i = 0; i < n && list[i] != v; i++)
         ;
     if (i == n) {
-        wheel_own.l = list;
-        wheel_own.at = at;
-        wheel_own.v = v;
-    } else if (wheel_own.l != list || wheel_own.at != at)
-        wheel_own.l = 0;
-    m = n + (wheel_own.l != 0);          /* (its place: n, between the last and the first) */
+        o = o < 4u ? o : next++ & 3u;    /* (a fifth wheel: the oldest forgotten) */
+        wheel_own[o].l = list;
+        wheel_own[o].at = at;
+        wheel_own[o].v = v;
+    } else if (o < 4u && wheel_own[o].at != at) {
+        wheel_own[o].l = 0;
+        o = 4u;
+    }
+    m = n + (o < 4u);                    /* (its place: n, between the last and the first) */
     for (; d; d += d > 0 ? -1 : 1) {
         if (m == n && i == (d > 0 ? n - 1u : 0u))
             break;                       /* (none: the wheel stops at its ends) */
         i = (i + (d > 0 ? 1u : m - 1u)) % m;
     }
-    return i == n ? wheel_own.v : list[i];
+    return i == n ? wheel_own[o].v : list[i];
 }
 /* WHAT IS TURNED IS HEARD (the players' review, 23 Dec 2026): stopped, EDIT's sound plays once, 140 ms after its knob or its
  * PRESETS rests; playing, never: no hit on a stage that a hand didn't play. page.c asks (LY_HEAR), input polls. Not while

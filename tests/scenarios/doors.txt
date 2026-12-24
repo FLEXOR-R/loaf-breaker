@@ -840,6 +840,51 @@ expect heard 0
 trial 0
 wait 100
 
+# A SHORT LIST ON A KNOB (common.c wheel_step; here 1 3 5, and 2 4): it stops at its ends; a value it doesn't hold, a save's, is shown until the
+# knob is turned, then found again past either end, whatever is turned meanwhile, until another page, kick, pattern or effect
+pg PRESET
+whset 0 1
+whturn 0 -1
+expect wh0 1
+whturn 0 1
+expect wh0 3
+whturn 0 4
+expect wh0 5
+whset 0 7
+whturn 0 1
+expect wh0 1
+whturn 0 -1
+expect wh0 7
+whturn 0 -1
+expect wh0 5
+whturn 0 1
+expect wh0 7
+whturn 0 -2
+expect wh0 3
+whset 1 9
+whturn 1 -1
+expect wh1 4
+whturn 0 2
+expect wh0 7
+whturn 0 1
+expect wh0 1
+whturn 1 1
+expect wh1 9
+whturn 1 1
+expect wh1 2
+# another page and back: the list alone
+pg DROP
+whturn 0 -1
+expect wh0 1
+whturn 0 9
+expect wh0 5
+pg PRESET
+whturn 0 1
+expect wh0 5
+# its other wheel, not turned elsewhere: still there
+whturn 1 -1
+expect wh1 9
+
 # THE REAL ONE: EDIT's BREAK. Its grain waits while the pitch is the speed; ALGORITHM the break, PRESETS the pattern; the slices on the keys
 turn K1 1
 wait 300

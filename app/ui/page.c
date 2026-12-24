@@ -420,8 +420,10 @@ static void pg_say(void)
 /* a scenario's: `pg LINE [PART]` shows a line whatever its door, `at LINE [PART]` checks which is shown; the lines by their words, a space
  * as _ (BRK_SEQ), the kick's FX KICK_FX, the slots FX1 .. FX4. `trial 1`: every door filled with a stand-in that counts what it is asked
  * (its K1 and K2 turn, K3 waits, K4 has no card); `trial 2`: it takes PRESETS, ALGORITHM and the keys too; `trial 0`: the real ones;
- * `gone P`: the stand-in's part P is out of the row (99: none) */
+ * `gone P`: the stand-in's part P is out of the row (99: none). `whset W V`, `whturn W D`: two short lists on a knob, 1 3 5 and 2 4, for
+ * wheel_step (common.c); wh0, wh1 what they hold */
 static struct { uint8_t mode, gone; int v[14]; } tr;
+static uint32_t tr_wh[2] = {1u, 2u};
 enum { TR_N, TR_AT, TR_D, TR_IN, TR_LOAD, TR_DRAW, TR_WD, TR_WU, TR_BLACK, TR_CLEAR, TR_COPY, TR_ONOFF, TR_VIEW, TR_PA };
 static int tr_here(uint32_t p) { return p != tr.gone; }
 static void tr_in(uint32_t p) { tr.v[TR_IN] = tr.v[TR_IN] / 100 * 100 + 100 + (int)p; }   /* (how many times, then the part) */
@@ -491,6 +493,12 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         ui.redraw = RG_ALL;
         return 1;
     }
+    if (!strcmp(cmd, "whset") || !strcmp(cmd, "whturn")) {
+        static const uint8_t WL[2][3] = {{1, 3, 5}, {2, 4}};
+        uint32_t w = (uint32_t)atoi(a) & 1u;
+        tr_wh[w] = cmd[2] == 's' ? (uint32_t)atoi(b) : wheel_step(tr_wh[w], atoi(b), WL[w], 3u - w);
+        return 1;
+    }
     if (!strcmp(cmd, "gone")) {
         tr.gone = (uint8_t)atoi(a);
         return 1;
@@ -522,6 +530,8 @@ static int pg_probe(const char *name, int *v)
     for (i = 0; i < 14u; i++)
         if (!strcmp(name, N[i]))
             return *v = tr.v[i], 1;
+    if (!strcmp(name, "wh0") || !strcmp(name, "wh1"))
+        return *v = (int)tr_wh[name[2] - '0'], 1;
     if (!strcmp(name, "heard"))
         return *v = hear_n, hear_n = 0, 1;
     {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the

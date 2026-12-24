@@ -272,7 +272,7 @@
   those bytes as a line and a part, and writes them back; the KICK's are kick.c's `kp_where` and `kp_go`.
 - **Written once for every page** (24 Dec 2026, common.c): `head_say(a, b, ms)` the header's two small lines for a time; `foot_say(s)` a line in the cards'
   place, 1.5 s; `wheel_step(v, d, list, n)` the next value of a short list, a saved one that isn't in it shown and kept until a hand turns, then found again
-  past the end (a list of its own a wheel: it knows the wheel by it); `hear_ask()` EDIT's sound once, stopped, 140 ms after its knob rests, never written by
+  past the end (a list of its own a wheel: it knows the wheel by it; four wheels at a time, a page's knobs); `hear_ask()` EDIT's sound once, stopped, 140 ms after its knob rests, never written by
   REC (page_turn asks it, on a filled door's lines that have LY_HEAR); app.c `pl_own_get(p)`, `pl_own_put(p, w)` the only ones to read and write a
   pattern's own BRK SEQ (`PL_SAME`, `PL_THEBREAK`).
 - **Every text of the new screen is in ui/words.c** (24 Dec 2026), by a name, grouped by the step that shows it: the pages' sentences (`XX_SAY`), their
