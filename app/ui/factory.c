@@ -44,7 +44,12 @@ static void fact_scenes(int only_empty)
 #endif
     (void)only_empty;
 }
-static void fact_drops(void) {}          /* DROP 1-8 (S6) */
+static void fact_drops(void)             /* DROP 1-8 (S6); their NEXT sure to land on something (drop_lands) */
+{
+    uint32_t n;
+    for (n = 0; n < NDROPS; n++)
+        steps.dm[n][11] |= DM_NEXT;
+}
 static void fact_chains(int only_empty)  /* C1, C2; only_empty: the first two with nothing in them */
 {
 #if MS_FACT

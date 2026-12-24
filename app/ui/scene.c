@@ -202,3 +202,31 @@ static void break_ask(uint32_t i)
     app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
     ui.redraw |= RG_HEAD;
 }
+#ifdef PLAT_HOST
+/* a scenario's: what a save can hold and no page turns (24 Dec 2026): core2 0, 1: 2ND CORE off (at once), on (from the next power-on);
+ * thrufx 0, 1: the drums around the FX chain, through it. ENV's probes: the pattern a drop by hand brings (1..64), this drop's NEXT sure
+ * to land, its KICK (0 SAME); CHAIN's K1 (0 C1 .. 15 B8), its step; the chain SAVE keeps (0 none) */
+static int env_cmd(const char *cmd, const char *a, const char *b)
+{
+    (void)b;
+    if (!strcmp(cmd, "thrufx"))
+        set.drums_chain = a[0] == '1';
+    else if (!strcmp(cmd, "core2")) {
+        set2.cpu1 = a[0] != '1';
+        if (set2.cpu1 && plat_cpu2_on())
+            (void)plat_cpu2_set(0);
+    } else
+        return 0;
+    return 1;
+}
+static int env_probe(const char *name, int *v)
+{
+    static const char *const N[6] = {"dland", "dnext", "dakick", "chc", "chr", "chp"};
+    const int a[6] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp};
+    uint32_t i;
+    for (i = 0u; i < 6u; i++)
+        if (!strcmp(name, N[i]))
+            return *v = a[i], 1;
+    return 0;
+}
+#endif

@@ -1,33 +1,35 @@
-# LOAF BREAKER 0.9.26 (FLEXOR): SONG › TRACKS, a DROP item's K3 its STUTTER (OFF / ON): its build rolls the break
-# (8ths, 16ths, 32nds) over the BUILD's style (SNARE ROLL here); the item drawn "DRP S". Track 1 as it starts: P1 x4,
-# P2 x4, DROP, P3; played from P2 (SEL + PLAY on it, then PLAY's PLAY).
+# LOAF BREAKER 0.9.26 (FLEXOR): a build whose ROLL is STUTTER rolls the break (8ths, 16ths, 32nds) to the drop, and lets it
+# go there. ENV › DROP, BUILD K2 ROLL (24 Dec 2026; a track's DROP item's K3 until then). It rolls the whole build: BREAK
+# (PLAYS ON, ROLLS ..) says so and doesn't move.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropstut.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300
-turn ALGO 2 10
+at DROP 0
+turn K2 3 10
 wait 200
-expect trk_it 254
+expect drop_style 3
 turn K3 1 10
-wait 300
+wait 200
+expect footsay 1
+expect broll 0
 shot t_dropstut.png
-turn ALGO -1 10
-wait 200
-expect trk_it 2
+tap PLAY
+wait 300
+expect stut -1
 press SEL
-tap PLAY
+tap ENV
 release SEL
-wait 200
-expect trk_from 1
-turn SELECT 1 10
-wait 300
-tap PLAY
-wait 300
-expect trk_on 1
-expect bstut 0
-wait 11500
-expect bstut 1
+wait 2500
+expect building 1
+expect stut 0
+wait 2800
+expect stut 1
 shot t_dropstut_build.png
-wait 6500
-expect bstut 0
-expect trk_pos 3
+wait 2200
+expect stut 2
+wait 700
+expect building 0
+expect stut -1
+tap PLAY
+wait 200

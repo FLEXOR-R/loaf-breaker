@@ -1,16 +1,17 @@
 # LOAF BREAKER (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... 8 colonnes de 8 comme dans track"; then "de
 # 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça recommencera à 1 ... une grande roue ... des
-# chains de break pattern ... B1 jusqu'à B8"): SONG › CHAIN, C1 = P1 P2 P3 (not played: 15 Dec
-# 2026, a chain is 4 or 8 patterns), then P4; PRESETS left of P1 goes to C8 .. C1 (the wheel); C1 picked: P1, then P2,
-# P3, P4, P1 each at the other's end; PRESETS left of C1, P64: by hand, the chain ends.
-# SONG › BRK CHAIN, B1 = BP1 BP2; on BRK SEQ, PRESETS left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
+# chains de break pattern ... B1 jusqu'à B8"): ENV › CHAIN, C1 = P1 P2 P3 (not played: 15 Dec
+# 2026, a chain is 4 or 8 patterns), then P4; PRESETS left of P1 goes to C1 (24 Dec 2026: off SEQ the wheel stops on what
+# is written; C8 .. C1 on SEQ, scenario chainmix); C1 picked: P1, then P2, P3, P4, P1 each at the other's end; PRESETS left
+# of C1 on SEQ, P64: by hand, the chain ends.
+# CHAIN's K1 past C8, B1 = BP1 BP2; on BRK SEQ, PRESETS left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
 #   app/build/host/loaf-breaker_host tests/scenarios/chain.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 200
-turn SELECT 6 10
-wait 200
-expect tpage 8
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -20,8 +21,9 @@ turn K2 1 10
 turn K3 3 10
 wait 200
 expect chrun -1
-turn PRESET -8 10
+turn PRESET -1 10
 wait 200
+expect_msg C1 / 4 OR 8 PATTERNS
 expect chrun -1
 turn K2 1 10
 turn K3 4 10
@@ -53,6 +55,8 @@ wait 300
 wait 2800
 expect pattern 1
 expect chpos 1
+tap SEQ
+wait 200
 turn PRESET -1 10
 wait 200
 expect chrun -1
@@ -61,9 +65,12 @@ expect pattern 63
 expect chrun -1
 tap PLAY
 wait 300
-turn SELECT 1 10
+tap ENV
+wait 300
+at CHAIN
+turn K1 8 10
 wait 200
-expect tpage 9
+expect chc 8
 turn K2 -3 10
 turn K3 1 10
 wait 100
@@ -71,16 +78,7 @@ turn K2 1 10
 turn K3 2 10
 wait 200
 shot chain_brk.png
-tap HOME
-wait 150
-tap HOME
-wait 200
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+pg BRK_SEQ
 wait 300
 expect chpg 3
 expect plcur 0

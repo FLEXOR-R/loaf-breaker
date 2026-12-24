@@ -1,16 +1,18 @@
 # LOAF BREAKER (15 Dec 2026, FLEXOR: "laisser breakchain libre en termes de combien de patterns ... faire en sorte que
 # quand une chaîne est sur 4 ou sur 8, un drop arrive forcément au bon moment, donc à la fin de la chaîne ou tous les 4
-# patterns"): SONG › BRK CHAIN, B1 = BP1 BP2 BP3 (any count: it plays), DROP's BUILD 1 bar; B1 playing, SEL + ENV: three
+# patterns"): ENV › CHAIN, K1 past C8, B1 = BP1 BP2 BP3 (any count: it plays), DROP's BUILD 1 bar; B1 playing, SEL + ENV: three
 # places, the drop at the loop's end as ever. Then BP4-BP8 in: eight places, a drop from place 1 lands on place 5 (its
 # BRK SEQ pattern in on the drop, the chain on from there).
 #   app/build/host/loaf-breaker_host tests/scenarios/brkchaindrop.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 200
-expect tpage 0
-turn SELECT 7 10
+turn SELECT 1 10
+wait 300
+at CHAIN
+turn K1 8 10
 wait 200
-expect tpage 9
+expect chc 8
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -19,21 +21,12 @@ wait 100
 turn K2 1 10
 turn K3 3 10
 wait 200
-turn SELECT -5 10
-wait 200
-expect tpage 2
+turn SELECT -1 10
+wait 300
+at DROP 0
 turn K1 -2 10
 wait 200
-tap HOME
-wait 150
-tap HOME
-wait 200
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+pg BRK_SEQ
 wait 300
 expect chpg 3
 turn PRESET -8 10
@@ -51,12 +44,15 @@ wait 4000
 expect chdrop 10
 expect bchrun 0
 tap PLAY
-go DROP
-wait 580
-expect tpage 0
-turn SELECT 7 10
 wait 200
-expect tpage 9
+tap ENV
+wait 300
+at DROP 0
+turn SELECT 1 10
+wait 300
+at CHAIN
+expect chc 8
+expect chr 2
 turn K2 1 10
 turn K3 4 10
 turn K2 1 10

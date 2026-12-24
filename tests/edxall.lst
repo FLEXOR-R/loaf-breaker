@@ -100,11 +100,11 @@ page 7 8 0: nothing
 page 7 9 0: nothing
 page 8 0 0: nothing
 page 8 1 0: nothing
-page 8 2 0: PATTERN=NEXT | KICK=SAME | BREAK=SAME | CRASH=100%
+page 8 2 0: PATTERN=NEXT: P2 | KICK=SAME | BREAK=SAME | CRASH=100%~200
 page 8 3 0: nothing
-page 8 4 0: BARS=4 BARS | ROLL=SNARE ROLL | BREAK=PLAYS ON | GAP=NONE
+page 8 4 0: BARS=4 | ROLL=SNARE ROLL | BREAK=PLAYS ON | GAP=NONE
 page 8 5 0: nothing
-page 8 6 0: SWEEP=HIGH-PASS | RISER=100% | GAP KEEPS=NOTHING | BUILD KICK=SAME
+page 8 6 0: SWEEP=HIGH-PASS | RISER=100%~100 | GAP KEEPS=NOTHING | BUILD KICK=SAME
 page 8 7 0: nothing
 page 8 8 0: nothing
 page 8 9 0: nothing

@@ -1,24 +1,22 @@
-# LOAF BREAKER (15 Dec 2026, the saves' sweep): SONG › BUILD K1 STYLE reaches its sixth, RANDOM (DS_RANDOM). D SPARE's
-# count (MIX › DYNAMICS K4, 5 Dec 2026) was a macro DS_N 5 over the drop styles' enum DS_N 6: K1 stopped at SWEEP ONLY,
-# a saved RANDOM played RANDOM but showed SNARE ROLL. D SPARE's own count is DSP_N.
+# LOAF BREAKER (15 Dec 2026, the saves' sweep): the build's ROLL reaches its sixth, RANDOM (DS_RANDOM). D SPARE's
+# count (MIX › DYNAMICS K4, 5 Dec 2026) was a macro DS_N 5 over the drop styles' enum DS_N 6: the knob stopped at SWEEP
+# ONLY, a saved RANDOM played RANDOM but showed SNARE ROLL. D SPARE's own count is DSP_N. (24 Dec 2026: ENV › DROP, BUILD
+# K2 ROLL; SONG › BUILD K1 STYLE until then)
 #   app/build/host/loaf-breaker_host tests/scenarios/dropstyle.txt app/build/scenarios
 wait 4200
 tap ENV
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
 wait 300
-expect tpage 4
-turn K1 10 10
+at DROP 0
+turn K2 10 10
 wait 200
 expect drop_style 5
+texts
+turn K2 1 10
+wait 200
+expect drop_style 5
+expect_text RANDOM
 shot dropstyle.png
-turn K1 1 10
-wait 200
-expect drop_style 5
-turn K1 -1 10
+turn K2 -1 10
 wait 200
 expect drop_style 4
+expect_text SWEEP ONLY

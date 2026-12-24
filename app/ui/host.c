@@ -38,6 +38,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* HOME: PERFORM, KICKS, BRK SEQ */
     /* SEQ */
     /* ENV, what every page has */
+    env_cmd,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -49,6 +50,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* HOME: PERFORM, KICKS, BRK SEQ */
     /* SEQ */
     /* ENV, what every page has */
+    env_probe,
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
@@ -288,9 +290,11 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             ;
         for (sl = 0; sl < NSEQL && strcmp(sl > 1u ? SEQL[sl] : sl ? "BRK2" : "BRK1", a); sl++)
             ;
-        if (i < sizeof GO / sizeof GO[0])
+        if (i < sizeof GO / sizeof GO[0]) {
             pb_go(GO[i].dm, GO[i].t);
-        else if (sl < NSEQL) {
+            if (GO[i].dm == PB_ENV && GO[i].t >= 8u)   /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
+                ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].t == 9u ? 8u : 0u));
+        } else if (sl < NSEQL) {
             pb_go(PB_SEQ, 0u);
             ui.seq_lane = (uint8_t)sl;
         } else {

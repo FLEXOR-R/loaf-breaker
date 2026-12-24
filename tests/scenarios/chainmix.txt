@@ -29,9 +29,9 @@ expect pattern 0
 # C1 = P1 P17 P2 P18
 tap ENV
 wait 200
-turn SELECT 6 10
-wait 200
-expect tpage 8
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -44,9 +44,9 @@ turn K2 1 10
 turn K3 18 10
 wait 200
 # B1 = BP1-BP4; DROP's BUILD 1 bar
-turn SELECT 1 10
+turn K1 8 10
 wait 200
-expect tpage 9
+expect chc 8
 turn K2 -3 10
 wait 100
 turn K3 1 10
@@ -60,14 +60,14 @@ wait 100
 turn K2 1 10
 turn K3 4 10
 wait 200
-turn SELECT -5 10
-wait 200
-expect tpage 2
+turn SELECT -1 10
+wait 300
+at DROP 0
 turn K1 -2 10
 wait 200
 tap HOME
 wait 300
-turn PRESET -8 10
+turn PRESET -1 10
 wait 200
 expect chrun 0
 # (1) the drop asked on place 1: after P18's 64 steps
@@ -92,14 +92,7 @@ expect pattern 0
 tap PLAY
 wait 300
 # (2) BRK SEQ's wheel on B8, with nothing in it, beside C1
-tap HOME
-wait 150
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+pg BRK_SEQ
 wait 300
 expect chpg 3
 turn PRESET -1 10
@@ -119,9 +112,8 @@ wait 300
 # and no chain any more
 turn PRESET 1 10
 wait 100
-tap HOME
+tap SEQ
 wait 200
-expect page 0
 turn PRESET 8 10
 wait 200
 expect chrun -1
@@ -129,15 +121,7 @@ expect pattern 0
 turn PRESET -1 10
 wait 100
 expect_msg C8 / EMPTY
-tap HOME
-wait 150
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
-tap HOME
+pg BRK_SEQ
 wait 300
 expect chpg 3
 turn PRESET -8 10
