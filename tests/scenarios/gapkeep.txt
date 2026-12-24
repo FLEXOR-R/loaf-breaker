@@ -1,37 +1,68 @@
-# LOAF BREAKER 0.9.26 (FLEXOR): SONG › TRACKS, a DROP item's K4 what its GAP keeps (BUILD's K4 GAP: its length):
-# NOTHING (the silence, as before), BREAK (the break plays on, the kick and the drums quiet), DRUMS, ECHOES (the
-# sources quiet, the FX's reverb and delay ringing on). Here BUILD's GAP a beat, the DROP item BREAK, drawn "DRP B".
-# Track 1 as it starts: P1 x4, P2 x4, DROP, P3; played from P2.
+# LOAF BREAKER 0.9.26 (FLEXOR): what a drop's GAP keeps (BUILD's K4 GAP: its length): NOTHING (the silence, as before),
+# BREAK (the break plays on, the kick and the drums quiet), DRUMS, ECHOES (the sources quiet, the FX's reverb and delay
+# ringing on). ENV › DROP, SOUND K3 GAP KEEPS (24 Dec 2026; a track's DROP item's K4 until then): it waits for a GAP. Here a
+# beat, BREAK: kept in the gap alone. DROP 2 keeps its own, and its NEXT (the same byte) isn't touched by the turn.
 #   app/build/host/loaf-breaker_host tests/scenarios/gapkeep.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300
-turn SELECT 3 10
-wait 300
-expect page 8
-turn K4 3 10
-wait 200
-turn SELECT -3 10
-wait 300
+at DROP 0
 turn ALGO 2 10
 wait 200
-expect trk_it 254
-turn K4 1 10
-wait 300
-shot t_gapkeep.png
+at DROP 2
+turn K3 1 10
+wait 200
+expect footsay 1
+expect bgapm 0
+turn ALGO 1 10
+wait 200
+turn K4 3 10
+wait 200
 turn ALGO -1 10
 wait 200
+turn K3 1 10
+wait 300
+expect footsay 0
+expect_msg GAP KEEPS / BREAK
+shot t_gapkeep.png
+tap PLAY
+wait 300
+expect bgapm 0
 press SEL
-tap PLAY
+tap ENV
 release SEL
-wait 200
-turn SELECT 1 10
-wait 300
-tap PLAY
-wait 300
-expect trk_on 1
-expect bgapm 0
-wait 11500
+wait 2600
+expect building 1
 expect bgapm 1
-wait 6500
+wait 6000
+expect building 0
 expect bgapm 0
+tap PLAY
+wait 200
+# NEXT by a hand (AFTER K1), then GAP KEEPS turned on: NEXT stays
+turn ALGO -1 10
+wait 200
+expect dnext 0
+turn K1 1 10
+turn K1 -1 10
+wait 100
+expect dnext 1
+turn ALGO 1 10
+wait 200
+turn K3 2 10
+wait 200
+expect_msg GAP KEEPS / ECHOES
+expect dnext 1
+# DROP 2: its own GAP KEEPS
+turn PRESET 1 10
+wait 200
+expect dsel 1
+turn ALGO 1 10
+wait 200
+turn K4 3 10
+wait 200
+texts
+turn ALGO -1 10
+wait 200
+expect_text NOTHING
+expect dnext 0

@@ -419,7 +419,7 @@ static int ed_step(const uint8_t *u)
             say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)want + 1, "");
     } else if (op == 6u) {
         ok = undo_idx < NPAT;
-        undo_swap();
+        undo_pattern();                  /* (the pattern's, whatever page the FM-1 shows) */
     }
     ui.seq_lane = lane;
     ui.seq_step = step;
@@ -1657,6 +1657,8 @@ int app_sysex(const uint8_t *p, uint32_t n)
         if (set.brk >= first && set.brk < n_breaks)   /* (it was one of them, or after: the bank's first) */
             break_ask(n_synth);
         breaks_count();
+        if (cmd == 6u)
+            un_fix();                    /* (24 Dec 2026: the sixth break's number, after the player's own; BEGIN: at COMMIT) */
         if (cmd == 2u && !code)
             app_say("RECEIVING", "A BREAK");
     } else if (cmd == 3u) {              /* DATA: after the header, into what BEGIN erased, a sector at a time (a
@@ -1685,6 +1687,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
             code = 3u;
         cu_z = 0xFFu;
         breaks_count();
+        un_fix();
         if (!code && !n_uz[z])
             code = 4u;
         break_ask(n_uz[z] ? own_at() + (z ? n_uz[0] : 0u) : n_synth);   /* (LOAF BREAKER: the zone's first; or

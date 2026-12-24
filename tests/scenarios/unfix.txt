@@ -1,0 +1,174 @@
+# LOAF BREAKER (24 Dec 2026, SPEC 4.5): the bank's sixth break, SATAN 200, is numbered after the player's own: its number
+# moves when they add one or take one out. Every number saved as the sixth's follows at the next power-on (un_fix): P5's
+# break, a drop's, a split's B, the break playing, that break's own white keys; the player's own numbers never move, and one
+# taken out reads SAME, then is back where it was the day it is put back. Nothing in 0.9.138's saves, which had five breaks;
+# another version's save (a CUSTOM's, its own from another number): nothing renumbered, the header says so once.
+#   app/build/host/loaf-breaker_host tests/scenarios/unfix.txt app/build/scenarios
+wait 4200
+expect n_user 0
+expect n_breaks 6
+# SATAN is number 5 (p_brk and the others say 1 + it): P5's, DROP 1's, the split of the first break
+scene 5 0 6
+splitb 0 5
+pg DROP 1
+wait 200
+turn K3 7 10
+wait 100
+expect dbrk 6
+tap HOME
+wait 200
+turn ALGO -1 10
+wait 500
+expect brk 5
+# its first white key, two lengths longer
+key w0 down
+wait 200
+turn K1 2 10
+wait 200
+key w0 up
+wait 200
+expect b_len5 4
+tap SAVE
+wait 800
+expect dirty 0
+# one of the player's own: SATAN is 6, everything with it; nothing to save again by that
+own 1
+reboot
+wait 4500
+expect n_user 1
+expect n_breaks 7
+expect brk 6
+expect p_brk5 7
+expect dbrk 7
+expect d_brk1 7
+expect b_split0 7
+expect b_len6 4
+expect b_len5 3
+expect klen0 4
+expect dirty 0
+texts
+pg DROP 1
+wait 300
+expect_text SATAN 200
+shot unfix_satan.png
+tap HOME
+wait 200
+shot unfix_home.png
+# ALGORITHM: SATAN at its tempo's place, after AMEN14, then the player's own, then the first
+turn ALGO -1 10
+wait 400
+expect brk 4
+turn ALGO 1 10
+wait 400
+expect brk 6
+turn ALGO 1 10
+wait 400
+expect brk 5
+turn ALGO 1 10
+wait 400
+expect brk 0
+turn ALGO -2 10
+wait 500
+expect brk 6
+expect klen0 4
+# SAVE there, P6 on the player's own (5), then two more: SATAN 8, P6's stays
+scene 6 0 6
+tap SAVE
+wait 800
+own 3
+reboot
+wait 4500
+expect n_user 3
+expect brk 8
+expect p_brk5 9
+expect p_brk6 6
+expect dbrk 9
+expect b_split0 9
+expect b_len8 4
+expect b_len6 3
+# P7 on the third of them (7), SAVE, two taken out: SATAN 6 again; P7's gone: SAME, not SATAN
+scene 7 0 8
+scene 8 0 7
+tap SAVE
+wait 800
+own 1
+reboot
+wait 4500
+expect n_user 1
+expect brk 6
+expect p_brk5 7
+expect p_brk6 6
+expect p_brk7 8
+expect p_brk8 9
+expect b_len6 4
+# none left; the three back: each pattern its own again
+tap SAVE
+wait 800
+own 0
+reboot
+wait 4500
+expect n_user 0
+expect p_brk5 6
+expect brk 5
+tap SAVE
+wait 800
+own 1
+reboot
+wait 4500
+expect p_brk5 7
+expect p_brk6 6
+expect p_brk7 8
+expect p_brk8 9
+tap SAVE
+wait 800
+own 3
+reboot
+wait 4500
+expect p_brk5 9
+expect p_brk6 6
+expect p_brk7 8
+expect p_brk8 7
+expect brk 8
+expect dirty 0
+# a save of a firmware with five breaks (0.9.138): its numbers past the fifth are the player's, all of them
+tap SAVE
+wait 800
+wrote 5 0
+own 2
+reboot
+wait 4500
+expect n_user 2
+expect p_brk5 9
+expect p_brk6 6
+expect p_brk7 8
+expect p_brk8 7
+# another version's save: nothing renumbered, said at each power-on until a SAVE
+own 3
+wrote 7 1
+texts
+reboot
+wait 4500
+expect_text ANOTHER VERSION'S SAVE
+expect_text ITS BREAKS HAVE OTHER NUMBERS
+shot unfix_alien.png
+expect p_brk5 9
+expect p_brk6 6
+expect dirty 0
+wait 5000
+texts
+tap HOME
+wait 300
+expect_no_text ANOTHER VERSION'S SAVE
+texts
+reboot
+wait 4500
+expect_text ANOTHER VERSION'S SAVE
+tap HOME
+wait 200
+tap SAVE
+wait 800
+texts
+reboot
+wait 4500
+expect_no_text ANOTHER VERSION'S SAVE
+expect p_brk5 9

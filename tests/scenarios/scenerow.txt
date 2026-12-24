@@ -1,0 +1,239 @@
+# THE P ROW (24 Dec 2026, SPEC 2.3): what a pattern brings with it, its KICK, its BREAK, its BRK SEQ, SAME or its own, in words on PATTERN's first line; one page with
+# its bars, where SCENE and BAR were two tabs. SEQ opens PATTERN on the first drum's bar 1; ALGORITHM up from there: BRK 17-32, BRK 1-16, P. On P: K1 KICK, K2 BREAK
+# (the player's order), K3 BRK SEQ (THE BREAK, then its own wheel), SAME their left end; a KICK or a BREAK turned is heard at once; K4 SWING, every
+# pattern's; the white keys the slices. SEL + REC: all three SAME, no step touched; SEL + SAVE takes it back. SEL + SEQ copies the pattern with
+# all three; pasted on the pattern in hand, they come in as if turned there; SEL + SAVE takes that back too.
+#   app/build/host/loaf-breaker_host tests/scenarios/scenerow.txt app/build/scenarios
+wait 4200
+expect news 0
+tap SEQ
+wait 300
+at PATTERN
+expect row 4     # (KICK's bar 1)
+turn K3 1 10     # (four on the floor, on both its bars)
+wait 100
+expect bar_K1 4369
+turn ALGO -1 10
+expect row 3
+turn ALGO -1 10
+expect row 2
+texts
+turn ALGO -1 10
+wait 250
+expect row 1
+expect_text SAME: THE SOUND YOU HAVE STAYS
+expect_text SWING
+expect_text 50% ALL
+shot scene_same.png
+# K1 KICK 6, heard at once; its left end SAME: the kick you have stays
+turn K1 6 10
+wait 60
+expect skick 6
+expect kslot 5
+turn K1 -9 10
+wait 60
+expect skick 0
+expect kslot 0   # (by KICK 1, its last stop)
+turn K1 6 10
+wait 60
+expect skick 6
+# K2 BREAK: the second of the order, in at once (stopped)
+expect brk 0
+turn K2 2 10
+wait 400
+expect sbrk 2
+expect brk 1
+# K3 BRK SEQ: THE BREAK, BP1, BP2 ..; left again
+expect pbp 0
+turn K3 1 10
+wait 60
+expect pbp 255
+expect_msg THE BREAK
+turn K3 2 10
+wait 60
+expect pbp 2
+expect_msg BP2
+expect plcur 1
+turn K3 -1 10
+wait 60
+expect pbp 1
+turn K3 -9 10
+wait 60
+expect pbp 0
+expect_msg SAME
+turn K3 1 10
+wait 60
+expect pbp 255
+# K4 SWING: every pattern's
+texts
+turn K4 4 10
+wait 250
+expect swing 54
+expect_text KICK 6
+expect_text THE BREAK
+expect_text 54% ALL
+expect_no_text SAME: THE SOUND YOU HAVE STAYS
+shot scene_set.png
+# the white keys: the slices, no step
+key w4 down
+wait 40
+key w4 up
+wait 60
+expect held 0
+expect bar_K1 4369
+# P2 brings nothing: what plays stays; its own KICK 2; P1 again brings KICK 6
+turn PRESET 1 10
+wait 200
+expect pattern 1
+expect row 1
+expect skick 0
+expect sbrk 0
+expect pbp 0
+expect kslot 5
+expect brk 1
+expect swing 54
+turn K1 2 10
+wait 60
+expect kslot 1
+turn PRESET -1 10
+wait 200
+expect pattern 0
+expect kslot 5
+# a kick taken by hand, then a bar's HITS undone: the P row hasn't changed, the kick stays the hand's
+press SEL
+wait 40
+turn PRESET 1 10
+wait 40
+release SEL
+wait 100
+expect kslot 6
+expect skick 6
+go K1
+turn K1 1 10
+wait 60
+expect bar_K1 9361   # (HITS 5: 1 5 8 11 14)
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect_msg UNDO
+expect bar_K1 4369
+expect kslot 6
+expect skick 6
+press SEL
+wait 40
+turn PRESET -1 10
+wait 40
+release SEL
+wait 100
+expect kslot 5
+go P
+wait 60
+# SEL + REC: its three SAME, its steps kept; SEL + SAVE: back
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
+wait 100
+expect_msg CLEARED
+expect skick 0
+expect sbrk 0
+expect pbp 0
+expect bar_K1 4369
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect_msg UNDO
+expect skick 6
+expect sbrk 2
+expect pbp 255
+# SEL + SEQ: copied; on P2 pasted: its steps, its KICK, its BREAK, its BRK SEQ, heard as if turned there
+press SEL
+wait 40
+tap SEQ
+wait 40
+release SEL
+wait 100
+expect_msg COPIED
+turn PRESET 1 10
+wait 200
+expect pattern 1
+expect kslot 1
+expect bar_K1 0
+press SEL
+wait 40
+tap SEQ
+wait 40
+release SEL
+wait 100
+expect_msg PASTED
+expect bar_K1 4369
+expect skick 6
+expect sbrk 2
+expect pbp 255
+expect kslot 5
+# SEL + SAVE: all of it back, KICK 2 with it; again: the paste again
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect bar_K1 0
+expect skick 2
+expect sbrk 0
+expect pbp 0
+expect kslot 1
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect bar_K1 4369
+expect skick 6
+expect kslot 5
+# KICK KEYS and back: PATTERN on KICK's bar 1 again
+tap SEQ
+wait 200
+at KICK_KEYS
+tap SEQ
+wait 200
+at PATTERN
+expect row 4
+# playing: KICK at once, BREAK once the knob rests, in at the loop's end, BRK SEQ at the bar's
+go P
+wait 100
+expect row 1
+tap PLAY
+wait 500
+turn K1 1 10
+wait 60
+expect kslot 6
+turn K2 1 10
+turn K3 1 10
+wait 60
+expect pbp 1
+expect sbrk 3
+wait 4500
+expect brk 2
+expect plcur 0
+expect pbp 1
+tap PLAY
+wait 200
+# kept with SAVE
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect pattern 1
+expect skick 7
+expect sbrk 3
+expect pbp 1
+expect swing 54

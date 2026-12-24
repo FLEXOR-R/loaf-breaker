@@ -40,7 +40,9 @@ wait 200
 expect k2crk 50
 expect_msg SNARES
 wait 4000
-expect crhits 2
+# (24 Dec 2026: bar 1 written goes on, the kick on every bar, some twelve of them: 4 cracked on the public bank's first break, 3 on the CUSTOM's; 2 before)
+expect crhits >2
+expect crhits <6
 key b0 down
 wait 200
 shot kc_held.png

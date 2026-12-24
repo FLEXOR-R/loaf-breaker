@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **SEQ › KICK KEYS, their editor, on its door** (24 Dec 2026, step S1c: seq.c KQ_DOOR; it was SEQ's page 2): ALGORITHM the key (SELECT is the tabs), the white
+  keys its steps, K1 BANK, K2 GRID, K3 ROTATE (SHIFT until then), K4 RESET; key 16's knobs are HOME › KICKS's: K1 TIMING, K2 REPEAT, K4 PITCH (one knob
+  to the right until then). On BASE a step, ROTATE, GRID, RESET, SEL + REC say BASE STAYS: K1, A BANK (`kk_wait`), nothing written. SEL + REC empties the key in
+  hand; SEL + ARP copies the bank, on another pastes it, or puts a KICK's bar copied on PATTERN onto the key in hand, 1-15 (`kq_copy`, `clip_bar`,
+  `clip_bank`: what was copied last). SEL + SAVE takes a paste, an emptied key and RESET back, again: redo (`kk_mark`, `kk_undo`: a bank, or a key's steps and
+  its GRID); it never touches a pattern from there. Scenarios kickbank, barcopy.
 - KICK KEYS **CHAIN** (18 Dec 2026, FLEXOR: "une fonction qui permette ... de chain les patterns ... si j'appuie sur
   1, 3, 5, 7 ... ces patterns à la suite ... que 4 en même temps"): HOME › KICKS K2's fifth (KK_ORD OFF REPLACE ADD
   KEYS ONLY CHAIN; kx2.kkb_rsv[0] bit 2, tag mask 0xF8: an older firmware reads REPLACE), public and editions: keys

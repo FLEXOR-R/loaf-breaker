@@ -1,0 +1,176 @@
+# SEVERAL STEPS HELD, ONE TURN (24 Dec 2026, SPEC 2.3): on a drum's row of PATTERN a white key held gives the four knobs its step's own, NOTE (the kick; the hat's CLOSED or
+# OPEN), ROLL, CHANCE, NUDGE; several held, a turn moves the value of the last one pressed and every step held takes it, an empty one coming on. As
+# long as one is down the knobs are the steps', never the row's. A step goes on or off as it is let go, only if nothing was turned since the
+# first went down. Another row or another pattern meanwhile: they are let go for nothing.
+#   app/build/host/loaf-breaker_host tests/scenarios/stepsheld.txt app/build/scenarios
+wait 4200
+expect news 0
+tap SEQ
+wait 300
+turn K3 1 10
+wait 60
+expect bar_K1 4369
+# steps 1, 3 and 7: ROLL X2 on the three, 3 and 7 come on; NOTE +3 on the three; bar 2, the same until now, as it was
+key w0 down
+wait 30
+key w2 down
+wait 30
+key w6 down
+wait 60
+expect held 69
+expect bar_K1 4369
+turn K2 1 10
+wait 60
+expect_msg ROLL 7 / X2
+expect roll_K1 1
+expect roll_K3 1
+expect roll_K7 1
+expect roll_K5 0
+expect bar_K1 4437
+expect bar_K2 4369
+turn K1 3 10
+wait 60
+expect_msg NOTE 7 / +3 ST
+expect note_1 3
+expect note_3 3
+expect note_7 3
+expect note_5 0
+wait 200
+shot stepsheld.png
+# one let go: nothing toggled, the two others' knobs still, by the first of them
+key w6 up
+wait 60
+expect held 5
+expect bar_K1 4437
+turn K3 2 10
+wait 60
+expect_msg CHANCE 1 / 50%
+turn K4 1 10
+wait 60
+expect chance_K1 2
+expect chance_K3 2
+expect chance_K7 0
+expect nudge_K1 1
+expect nudge_K3 1
+expect nudge_K7 0
+key w0 up
+key w2 up
+wait 60
+expect held 0
+expect bar_K1 4437
+# the row's knobs again: HITS
+turn K1 1 10
+wait 60
+expect_msg HITS / 7
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect bar_K1 4437
+# step 1 (+3) then 5 (0), one detent: the last pressed's 0 to 1, on both
+key w0 down
+wait 30
+key w4 down
+wait 30
+turn K1 1 10
+wait 60
+expect_msg NOTE 5 / +1 ST
+expect note_1 1
+expect note_5 1
+expect note_3 3
+key w4 up
+key w0 up
+wait 60
+expect bar_K1 4437
+# no turn: each goes on or off as it is let go
+key w1 down
+wait 30
+key w3 down
+wait 60
+key w1 up
+wait 60
+expect bar_K1 4439
+key w3 up
+wait 60
+expect bar_K1 4447
+# ALGORITHM with a step held: the row's, and nothing toggled as it comes up; PRESETS the same
+key w1 down
+wait 60
+turn ALGO 2 10
+wait 60
+expect row 8
+expect held 0
+key w1 up
+wait 60
+expect bar_K1 4447
+expect bar_S1 0
+key w1 down
+wait 60
+turn PRESET 1 10
+wait 200
+expect pattern 1
+turn K2 1 10
+key w1 up
+wait 60
+expect bar_S1 0
+expect roll_S2 0
+turn PRESET -1 10
+wait 200
+expect pattern 0
+expect bar_S1 0
+# the snare: no card on K1, the three others
+key w4 down
+wait 40
+key w12 down
+texts
+wait 60
+turn K1 2 10
+wait 60
+expect_no_text NOTE
+expect bar_S1 0
+turn K4 3 10
+wait 60
+expect_msg NUDGE 13 / +3/16
+expect nudge_S5 3
+expect nudge_S13 3
+key w4 up
+key w12 up
+wait 60
+expect bar_S1 4112
+# the hat: open on the two held, then closed again
+turn ALGO 2 10
+wait 60
+expect row 12
+turn K3 1 10
+wait 60
+key w2 down
+wait 30
+key w6 down
+wait 30
+turn K1 1 10
+wait 60
+expect_msg HAT 7 / OPEN
+expect open_3 1
+expect open_7 1
+expect open_11 0
+turn K1 -1 10
+wait 60
+expect_msg HAT 7 / CLOSED
+expect open_3 0
+expect open_7 0
+key w2 up
+key w6 up
+wait 60
+expect bar_H1 17476
+# HOME with a step held: let go there, nothing toggled
+key w0 down
+wait 60
+tap HOME
+wait 100
+key w0 up
+wait 100
+at PERFORM
+expect held 0
+expect bar_H1 17476

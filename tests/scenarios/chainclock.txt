@@ -15,9 +15,9 @@ tap HOME
 wait 300
 tap ENV
 wait 200
-turn SELECT 6 10
-wait 200
-expect tpage 8
+turn SELECT 1 10
+wait 300
+at CHAIN
 turn K3 1 10
 wait 100
 turn K2 1 10
@@ -29,10 +29,11 @@ wait 100
 turn K2 1 10
 turn K3 4 10
 wait 200
-turn PRESET -8 10
+turn PRESET -1 10
 wait 200
-turn SELECT -4 10
-wait 200
+turn SELECT -1 10
+wait 300
+at DROP 0
 turn K1 -2 10
 wait 200
 tap HOME

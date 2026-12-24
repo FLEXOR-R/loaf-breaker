@@ -92,3 +92,15 @@
 - Screen mirror (0.9.43, FLEXOR: a computer interface, then a bigger sequencer and kick editor on it later): fm1-base's
   `mirror = true` (fm1.toml; its web page at the site's mirror/, tools/fm1_mirror.py), `APP_REDRAW` (main.c app_redraw);
   for the RAM: app.h MR_SEGW 240 (whole rows), MRQ 2048 (4096 again since 0.9.74, FLEXOR: artefacts on the mirror; RAM 90,060), the CDJ `scope` in the pool: RAM 97,116 of 98,304, pool 340,712 (fm1.toml `pool_spare` 3072: the 8 KB margin spent on it, 3,352 B left; more in the pool frees room first). Image 566,192 B with the Studio: ~15.4 KB left.
+- **What ENV's step keeps** (24 Dec 2026, the next LOAF BREAKER, step S1e; no field moved, 0.9.138 reads all of it as before and ignores the rest): `set2.chp`,
+  one byte: bits 0-3 the chain picked, 1 + C, 0 none (seq-song.md); bit 6 `UN_SIX`, saved by a firmware whose sixth break stands after the player's own; bit 7,
+  who had a TRACK has been told of CHAIN. `steps.dm[n][11]` bit 2, `DM_NEXT`: that drop's NEXT never lands on a pattern nobody wrote (bits 0-1 GAP KEEPS, as before).
+- **The sixth break's number follows the player's own breaks** (24 Dec 2026, SPEC 4.5; app.c `un_fix`): SATAN 200 is number 5 + how many the player has, so that
+  nobody's own break changed its number; the day they add one or take one out, SATAN's number moves, and every number saved as SATAN's with it: set.brk,
+  set.drop_brk, steps.dm[][2], kfxm.scb[64] (a pattern's own), the B of kx2.sp[], and the rows kept a break (kx2.sp wk wks, kfxm.spg spd spl: its split, its white
+  keys). The two numbers are exchanged, SATAN's old one and its new one: a break of theirs taken out then reads SAME, and is back the day it is put back.
+  When: at a power-on and a restore (`un_load`, after OBJ_KLAB is read, before the patterns: how many there were is set2.un_n), before a SAVE (`store_all`), and
+  after the site's BREAKS page has written or taken out a bank (studio.c, its COMMIT and DELETE). Only in a save marked `UN_SIX` whose un_base is this firmware's:
+  0.9.138 had five breaks, every number past the fifth there is one of the player's, and a CUSTOM's save (another base) is left as it is, the header saying ANOTHER
+  VERSION'S SAVE (S1d). A break played that is gone: the first one, with its own white keys. Scenario unfix; tests/custom_break.sh (P5 on SATAN through writes,
+  a delete and a restart). VST and CUSTOM: BK_FIRST 255, nothing moves.

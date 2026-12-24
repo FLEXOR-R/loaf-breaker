@@ -1,0 +1,2335 @@
+# THE STAGE: WHAT EVERY PAGE HAS (24 Dec 2026, SPEC 1.1, 1.2, 2.0). Every button, every tab both ways: the title (button, tab), its
+# sentence, a picture that isn't black, four cards that are drawn with their values, a knob without a card moving nothing (`cards`).
+# ALGORITHM on each: the parts of the lower row both ways, the one lit (`chip`) the one shown (`ppart`); on a list its rows, the one in
+# hand drawn elsewhere (`pix other`), back where it was (`pix same`); on a page that has neither, the break; on FX's and GLO's, nothing.
+# With SEL and with REC the wheels are the same on every page: tempo, break, kick; BREAK TIME, BRK SEQ, pattern; and the page stays
+#   app/build/host/loaf-breaker_host tests/scenarios/stage.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 300
+# two patterns with something in them, so that PRESETS has where to go; a MOTION, so that its tab is there; nothing is switched off
+pg PATTERN
+wait 100
+turn PRESET 1
+wait 200
+expect pattern 1
+tap REC
+wait 600
+tap HOME
+wait 100
+tap PLAY
+wait 600
+key w5 down
+wait 200
+key w5 up
+wait 200
+tap PLAY
+wait 200
+tap REC
+wait 600
+expect recording 0
+pg PATTERN
+turn PRESET -1
+wait 200
+expect pattern 0
+motab 1
+
+# HOME: PERFORM KICKS SPLIT BRK_SEQ CHAOS
+texts
+tap HOME
+wait 200
+at PERFORM 0
+expect title 1
+expect_text HOME  PERFORM
+expect_text WHITE KEYS SLICES, BLACK KEYS EFFECTS
+wait 1200
+cards
+pix lit PERFORM
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at PERFORM
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at PERFORM
+texts
+turn SELECT 1
+wait 200
+at KICKS 0
+expect title 1
+expect_text HOME  KICKS
+expect_text HOLD A KEY: KICKS IN A RHYTHM
+wait 1200
+cards
+pix lit KICKS
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at KICKS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at KICKS
+texts
+turn SELECT 1
+wait 200
+at SPLIT 0
+expect title 1
+expect_text HOME  SPLIT
+expect_text TWO BREAKS TAKE TURNS IN THE LOOP
+wait 1200
+cards
+pix lit SPLIT
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at SPLIT
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SPLIT
+texts
+turn SELECT 1
+wait 200
+at BRK_SEQ 0
+expect title 1
+expect_text HOME  BRK SEQ
+expect_text WRITE THE BREAK'S KICK, SNARE, HAT
+wait 1200
+cards
+pix lit BRK_SEQ
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other BRK_SEQ
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other BRK_SEQ
+at BRK_SEQ
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at BRK_SEQ
+texts
+turn SELECT 1
+wait 200
+at CHAOS 0
+expect title 1
+expect_text HOME  CHAOS
+expect_text ODD SLICES, THE SAME EVERY LOOP
+wait 1200
+cards
+pix lit CHAOS
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at CHAOS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at CHAOS
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at PERFORM
+turn SELECT -1
+wait 40
+at CHAOS
+turn SELECT -1
+wait 40
+at BRK_SEQ
+turn SELECT -1
+wait 40
+at SPLIT
+turn SELECT -1
+wait 40
+at KICKS
+turn SELECT -1
+wait 40
+at PERFORM
+turn SELECT 16 4
+wait 60
+at KICKS
+turn SELECT -11 4
+wait 60
+at PERFORM
+
+# EDIT: SNARE HAT CLAP
+texts
+pg SNARE
+wait 200
+at SNARE 0
+expect title 1
+expect_text EDIT  SNARE
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit SNARE
+texts
+turn ALGO 1
+wait 200
+at SNARE 1
+expect chip 1
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit SNARE_1
+texts
+turn ALGO 1
+wait 200
+at SNARE 0
+expect chip 0
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at SNARE 1
+expect chip 1
+expect chips 2
+texts
+turn ALGO -1
+wait 200
+at SNARE 0
+expect chip 0
+expect chips 2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SNARE
+texts
+turn SELECT 1
+wait 200
+at HAT 0
+expect title 1
+expect_text EDIT  HAT
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit HAT
+texts
+turn ALGO 1
+wait 200
+at HAT 1
+expect chip 1
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit HAT_1
+texts
+turn ALGO 1
+wait 200
+at HAT 0
+expect chip 0
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at HAT 1
+expect chip 1
+expect chips 2
+texts
+turn ALGO -1
+wait 200
+at HAT 0
+expect chip 0
+expect chips 2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at HAT
+texts
+turn SELECT 1
+wait 200
+at CLAP 0
+expect title 1
+expect_text EDIT  CLAP
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit CLAP
+texts
+turn ALGO 1
+wait 200
+at CLAP 1
+expect chip 1
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit CLAP_1
+texts
+turn ALGO 1
+wait 200
+at CLAP 0
+expect chip 0
+expect chips 2
+expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at CLAP 1
+expect chip 1
+expect chips 2
+texts
+turn ALGO -1
+wait 200
+at CLAP 0
+expect chip 0
+expect chips 2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at CLAP
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at SNARE
+turn SELECT -1
+wait 40
+at CLAP
+turn SELECT -1
+wait 40
+at HAT
+turn SELECT -1
+wait 40
+at SNARE
+turn SELECT 10 4
+wait 60
+at HAT
+turn SELECT -7 4
+wait 60
+at SNARE
+
+# EDIT: BREAK
+texts
+pg BREAK
+wait 200
+at BREAK 0
+expect title 1
+expect_text EDIT  BREAK
+expect_text HOW THE BREAK STRETCHES AND CHANGES
+wait 1200
+cards
+pix lit BREAK
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at BREAK
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at BREAK
+
+# SEQ: PATTERN KICK_KEYS
+texts
+tap SEQ
+wait 200
+at PATTERN 0
+expect title 1
+expect_text SEQ  PATTERN
+expect_text WRITE THE PATTERN, A BAR AT A TIME
+wait 1200
+cards
+pix lit PATTERN
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other PATTERN
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other PATTERN
+at PATTERN
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at PATTERN
+texts
+turn SELECT 1
+wait 200
+at KICK_KEYS 0
+expect title 1
+expect_text SEQ  KICK KEYS
+expect_text WRITE THE RHYTHMS OF HOME, KICKS
+wait 1200
+cards
+pix lit KICK_KEYS
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other KICK_KEYS
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other KICK_KEYS
+at KICK_KEYS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at KICK_KEYS
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at PATTERN
+turn SELECT -1
+wait 40
+at KICK_KEYS
+turn SELECT -1
+wait 40
+at PATTERN
+turn SELECT 7 4
+wait 60
+at KICK_KEYS
+turn SELECT -5 4
+wait 60
+at PATTERN
+# the button again: the next tab
+tap SEQ
+wait 60
+at KICK_KEYS
+tap SEQ
+wait 60
+at PATTERN
+
+# ENV: DROP CHAIN
+texts
+tap ENV
+wait 200
+at DROP 0
+expect title 1
+expect_text ENV  DROP
+expect_text SEL + ENV: A BUILD, THEN THE DROP
+wait 1200
+cards
+pix lit DROP
+texts
+turn ALGO 1
+wait 200
+at DROP 1
+expect chip 1
+expect chips 3
+expect_text SEL + ENV: A BUILD, THEN THE DROP
+wait 1200
+cards
+pix lit DROP_1
+texts
+turn ALGO 1
+wait 200
+at DROP 2
+expect chip 2
+expect chips 3
+expect_text SEL + ENV: A BUILD, THEN THE DROP
+wait 1200
+cards
+pix lit DROP_2
+texts
+turn ALGO 1
+wait 200
+at DROP 0
+expect chip 0
+expect chips 3
+expect_text SEL + ENV: A BUILD, THEN THE DROP
+texts
+turn ALGO -1
+wait 200
+at DROP 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at DROP 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at DROP 0
+expect chip 0
+expect chips 3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at DROP
+texts
+turn SELECT 1
+wait 200
+at CHAIN 0
+expect title 1
+expect_text ENV  CHAIN
+expect_text PATTERNS ONE AFTER ANOTHER
+wait 1200
+cards
+pix lit CHAIN
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other CHAIN
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other CHAIN
+at CHAIN
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at CHAIN
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at DROP
+turn SELECT -1
+wait 40
+at CHAIN
+turn SELECT -1
+wait 40
+at DROP
+turn SELECT 7 4
+wait 60
+at CHAIN
+turn SELECT -5 4
+wait 60
+at DROP
+# the button again: the next tab
+tap ENV
+wait 60
+at CHAIN
+tap ENV
+wait 60
+at DROP
+
+# FX: FX1 FX2 FX3 FX4 SPACE
+texts
+tap FX
+wait 200
+at FX1 0
+expect title 1
+wait 1200
+cards
+pix lit FX1
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same FX1
+at FX1
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at FX1
+texts
+turn SELECT 1
+wait 200
+at FX2 0
+expect title 1
+wait 1200
+cards
+pix lit FX2
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same FX2
+at FX2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at FX2
+texts
+turn SELECT 1
+wait 200
+at FX3 0
+expect title 1
+wait 1200
+cards
+pix lit FX3
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same FX3
+at FX3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at FX3
+texts
+turn SELECT 1
+wait 200
+at FX4 0
+expect title 1
+wait 1200
+cards
+pix lit FX4
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same FX4
+at FX4
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at FX4
+texts
+turn SELECT 1
+wait 200
+at SPACE 0
+expect title 1
+expect_text FX  SPACE
+expect_text ECHO AND REVERB ON THE BREAK
+wait 1200
+cards
+pix lit SPACE
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at SPACE
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SPACE
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at FX1
+turn SELECT -1
+wait 40
+at SPACE
+turn SELECT -1
+wait 40
+at FX4
+turn SELECT -1
+wait 40
+at FX3
+turn SELECT -1
+wait 40
+at FX2
+turn SELECT -1
+wait 40
+at FX1
+turn SELECT 16 4
+wait 60
+at FX2
+turn SELECT -11 4
+wait 60
+at FX1
+# the button again: the next tab
+tap FX
+wait 60
+at FX2
+tap FX
+wait 60
+at FX3
+tap FX
+wait 60
+at FX4
+tap FX
+wait 60
+at SPACE
+tap FX
+wait 60
+at FX1
+
+# LFO: LEVELS BRK_MIX DUCK CROSS MASTER
+texts
+tap LFO
+wait 200
+at LEVELS 0
+expect title 1
+expect_text LFO  LEVELS
+expect_text HOW LOUD EACH SOUND IS
+wait 1200
+cards
+pix lit LEVELS
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at LEVELS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at LEVELS
+texts
+turn SELECT 1
+wait 200
+at BRK_MIX 0
+expect title 1
+expect_text LFO  BRK MIX
+expect_text THE BREAK'S KICK, SNARE, HAT
+wait 1200
+cards
+pix lit BRK_MIX
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at BRK_MIX
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at BRK_MIX
+texts
+turn SELECT 1
+wait 200
+at DUCK 0
+expect title 1
+expect_text LFO  DUCK
+expect_text THE BREAK STEPS BACK FOR THE KICK
+wait 1200
+cards
+pix lit DUCK
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at DUCK
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at DUCK
+texts
+turn SELECT 1
+wait 200
+at CROSS 0
+expect title 1
+expect_text LFO  CROSS
+expect_text THE SNARE TAKES THE KICK'S ATTACK
+wait 1200
+cards
+pix lit CROSS
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at CROSS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at CROSS
+texts
+turn SELECT 1
+wait 200
+at MASTER 0
+expect title 1
+expect_text LFO  MASTER
+expect_text THE LAST THING BEFORE THE OUTPUT
+wait 1200
+cards
+pix lit MASTER
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at MASTER
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at MASTER
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at LEVELS
+turn SELECT -1
+wait 40
+at MASTER
+turn SELECT -1
+wait 40
+at CROSS
+turn SELECT -1
+wait 40
+at DUCK
+turn SELECT -1
+wait 40
+at BRK_MIX
+turn SELECT -1
+wait 40
+at LEVELS
+turn SELECT 16 4
+wait 60
+at BRK_MIX
+turn SELECT -11 4
+wait 60
+at LEVELS
+# the button again: the next tab
+tap LFO
+wait 60
+at BRK_MIX
+tap LFO
+wait 60
+at DUCK
+tap LFO
+wait 60
+at CROSS
+tap LFO
+wait 60
+at MASTER
+tap LFO
+wait 60
+at LEVELS
+
+# ARP: EFFECTS KEYS KNOBS MOTION
+texts
+tap ARP
+wait 200
+at EFFECTS 0
+expect title 1
+expect_text ARP  EFFECTS
+expect_text HOLD A WHITE KEY: AN EFFECT ON TOP
+wait 1200
+cards
+pix lit EFFECTS
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other EFFECTS
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other EFFECTS
+at EFFECTS
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at EFFECTS
+texts
+turn SELECT 1
+wait 200
+at KEYS 0
+expect title 1
+expect_text ARP  KEYS
+expect_text WHAT EACH BLACK KEY DOES
+wait 1200
+cards
+pix lit KEYS
+texts
+turn ALGO 1
+wait 200
+at KEYS 1
+expect chip 1
+expect chips 3
+expect_text WHAT EACH BLACK KEY DOES
+wait 1200
+cards
+pix lit KEYS_1
+texts
+turn ALGO 1
+wait 200
+at KEYS 2
+expect chip 2
+expect chips 3
+expect_text WHAT EACH BLACK KEY DOES
+wait 1200
+cards
+pix lit KEYS_2
+texts
+turn ALGO 1
+wait 200
+at KEYS 0
+expect chip 0
+expect chips 3
+expect_text WHAT EACH BLACK KEY DOES
+texts
+turn ALGO -1
+wait 200
+at KEYS 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at KEYS 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at KEYS 0
+expect chip 0
+expect chips 3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at KEYS
+texts
+turn SELECT 1
+wait 200
+at KNOBS 0
+expect title 1
+expect_text ARP  KNOBS
+expect_text WHAT K1-K4 TURN WITH SEL OR REC
+wait 1200
+cards
+pix lit KNOBS
+texts
+turn ALGO 1
+wait 200
+at KNOBS 1
+expect chip 1
+expect chips 3
+expect_text WHAT K1-K4 TURN WITH SEL OR REC
+wait 1200
+cards
+pix lit KNOBS_1
+texts
+turn ALGO 1
+wait 200
+at KNOBS 2
+expect chip 2
+expect chips 3
+expect_text WHAT K1-K4 TURN WITH SEL OR REC
+wait 1200
+cards
+pix lit KNOBS_2
+texts
+turn ALGO 1
+wait 200
+at KNOBS 0
+expect chip 0
+expect chips 3
+expect_text WHAT K1-K4 TURN WITH SEL OR REC
+texts
+turn ALGO -1
+wait 200
+at KNOBS 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at KNOBS 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at KNOBS 0
+expect chip 0
+expect chips 3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at KNOBS
+texts
+turn SELECT 1
+wait 200
+at MOTION 0
+expect title 1
+expect_text ARP  MOTION
+expect_text KNOB TURNS RECORDED IN THE PATTERN
+wait 1200
+cards
+pix lit MOTION
+texts
+turn ALGO 1
+wait 200
+at MOTION 1
+expect chip 1
+expect chips 2
+expect_text HOW LONG IT RUNS, HOW IT RECORDS
+wait 1200
+cards
+pix lit MOTION_1
+texts
+turn ALGO 1
+wait 200
+at MOTION 0
+expect chip 0
+expect chips 2
+expect_text KNOB TURNS RECORDED IN THE PATTERN
+texts
+turn ALGO -1
+wait 200
+at MOTION 1
+expect chip 1
+expect chips 2
+texts
+turn ALGO -1
+wait 200
+at MOTION 0
+expect chip 0
+expect chips 2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at MOTION
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at EFFECTS
+turn SELECT -1
+wait 40
+at MOTION
+turn SELECT -1
+wait 40
+at KNOBS
+turn SELECT -1
+wait 40
+at KEYS
+turn SELECT -1
+wait 40
+at EFFECTS
+turn SELECT 13 4
+wait 60
+at KEYS
+turn SELECT -9 4
+wait 60
+at EFFECTS
+# the button again: the next tab
+tap ARP
+wait 60
+at KEYS
+tap ARP
+wait 60
+at KNOBS
+tap ARP
+wait 60
+at MOTION
+tap ARP
+wait 60
+at EFFECTS
+
+# GLO: SYNC SETUP SCREEN RESET
+texts
+tap GLO
+wait 200
+at SYNC 0
+expect title 1
+expect_text GLO  SYNC
+expect_text IN TIME WITH OTHER MACHINES
+wait 1200
+cards
+pix lit SYNC
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SYNC
+texts
+turn SELECT 1
+wait 200
+at SETUP 0
+expect title 1
+expect_text GLO  SETUP
+expect_text THE MACHINE ITSELF
+wait 1200
+cards
+pix lit SETUP
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same SETUP
+at SETUP
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SETUP
+texts
+turn SELECT 1
+wait 200
+at SCREEN 0
+expect title 1
+expect_text GLO  SCREEN
+expect_text HOW IT LOOKS
+wait 1200
+cards
+# (its picture is black while no effect is on, until S5 draws a page there)
+sum keep
+turn ALGO 1
+turn ALGO -1
+turn ALGO 1
+wait 100
+sum same SCREEN
+at SCREEN
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at SCREEN
+texts
+turn SELECT 1
+wait 200
+at RESET 0
+expect title 1
+expect_text GLO  RESET
+expect_text ONE THING BACK AS IT CAME
+wait 1200
+cards
+pix lit RESET
+pix keep
+texts
+turn ALGO 1
+wait 700
+pix other RESET
+cards
+pix keep
+turn ALGO -1
+wait 700
+pix other RESET
+at RESET
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at RESET
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at SYNC
+turn SELECT -1
+wait 40
+at RESET
+turn SELECT -1
+wait 40
+at SCREEN
+turn SELECT -1
+wait 40
+at SETUP
+turn SELECT -1
+wait 40
+at SYNC
+turn SELECT 13 4
+wait 60
+at SETUP
+turn SELECT -9 4
+wait 60
+at SYNC
+# the button again: the next tab
+tap GLO
+wait 60
+at SETUP
+tap GLO
+wait 60
+at SCREEN
+tap GLO
+wait 60
+at RESET
+tap GLO
+wait 60
+at SYNC

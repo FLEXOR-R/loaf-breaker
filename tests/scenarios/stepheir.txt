@@ -1,0 +1,249 @@
+# STEP'S HEIR (24 Dec 2026, SPEC 2.3; the tab STEP, 29 Nov 2026, FLEXOR: "une fonction pour jouer, quand le break est sur pause, une séquence de break avec les
+# touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST uniquement dans ce mode"; "un roll 3/16
+# assigné à un step"): PATTERN on a BRK row, REC on, stopped: a white key plays its slice and writes it on the step in hand, then on to the next;
+# the last black key a REST; OCT+ on without writing, OCT- back; ALGORITHM the other half; the row shown is the step's. The key still held: K1-K4 are its step's
+# SLICE, PITCH, ROLL, REVERSE. SEL + SAVE takes all that was written back. REC off, or playing, or a drum's row: the keys are the steps again, the black
+# key its own function. On any other page REC writes step after step too, the black key its own there.
+#   app/build/host/loaf-breaker_host tests/scenarios/stepheir.txt app/build/scenarios
+wait 4200
+expect news 0
+recmode 0   # (REC records)
+tap SEQ
+wait 300
+turn ALGO -2 10
+wait 60
+expect row 2
+expect bs4 33825
+# from the step in hand: step 3
+tapkey w2
+wait 60
+tap REC
+wait 60
+expect recstep 2
+tapkey w2
+wait 60
+expect_msg SLICE 3 / STEP 4 / 32
+expect slice_3 4
+expect recstep 3
+# the last black key: a REST, the step after it the next
+tapkey b10
+wait 60
+expect_msg REST / STEP 5 / 32
+expect slice_4 0
+# OCT-: back on it; a slice there; OCT+ twice: 5 as it was
+tap OCT-
+wait 60
+expect_msg STEP BACK / 4 / 32
+tapkey w9
+wait 60
+expect slice_4 11
+tap OCT+
+wait 60
+expect_msg NEXT STEP / 6 / 32
+expect slice_5 1
+# held, its knobs: K3 ROLL 3/16, K2 PITCH, K4 REVERSE, K1 SLICE, all on the step it wrote
+key w4 down
+wait 60
+expect slice_6 6
+turn K3 2 10
+wait 60
+expect_msg ROLL 6 / 3/16
+turn K2 3 10
+turn K4 1 10
+turn K1 1 10
+wait 60
+expect sroll_6 2
+expect pitch_6 3
+expect rev_6 1
+expect slice_6 7
+expect recstep 6
+wait 200
+shot stepheir_held.png
+key w4 up
+wait 60
+# none held: the knobs are the outlined step's, 7
+turn K3 1 10
+wait 60
+expect sroll_7 1
+expect sroll_6 2
+expect recstep 6
+turn K3 -1 10
+wait 60
+expect sroll_7 0
+# ALGORITHM: the other half; from 32 on to 1, from 16 to 17: the row follows
+turn ALGO 1 10
+wait 60
+expect row 3
+expect recstep 22
+turn ALGO -1 10
+wait 60
+expect row 2
+expect recstep 6
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+wait 60
+expect recstep 31
+expect row 3
+tapkey b10
+wait 60
+expect slice_32 0
+expect recstep 0
+expect row 2
+turn ALGO 1 10
+wait 60
+expect recstep 16
+tap OCT-
+wait 60
+expect recstep 15
+expect row 2
+key w7 down
+wait 100
+texts
+key w7 up
+wait 60
+expect slice_16 9
+expect recstep 16
+expect row 3
+wait 200
+# (the key let go: the cards are the next step's)
+expect_text LOOP
+shot stepheir_row.png
+# SEL + SAVE: all of it, as it was before the first key
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect slice_3 1
+expect slice_4 1
+expect slice_6 1
+expect sroll_6 0
+expect slice_16 1
+expect slice_32 1
+expect bs4 33825
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect slice_16 9
+expect sroll_6 2
+# a drum's row: its steps, REC on or not; the black key its own function
+turn ALGO 1 10
+wait 60
+expect row 4
+tapkey w0
+wait 60
+expect bar_K1 1
+tapkey b10
+wait 60
+expect slice_17 1
+expect recstep 16
+# back on BRK; playing: the keys pick the steps, nothing written, b10 its own
+turn ALGO -1 10
+wait 60
+expect row 3
+tap PLAY
+wait 400
+tapkey w1
+tapkey b10
+wait 60
+expect slice_17 1
+expect slice_18 1
+expect recstep 16
+tap PLAY
+wait 300
+# REC off: the keys the steps, K1 the one picked
+tap REC
+wait 60
+tapkey w5
+wait 60
+expect slice_22 1
+turn K1 1 10
+wait 60
+expect_msg STEP 22 / 1
+expect slice_22 2
+tapkey b10
+wait 60
+expect slice_22 2
+expect slice_17 1
+# SEL + REC: the row in hand, its slices and its ROLLs, the other row's kept
+turn K3 4 10
+wait 60
+expect sroll_22 4
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
+wait 60
+expect slice_22 1
+expect sroll_22 0
+expect slice_16 9
+expect sroll_6 2
+# REC on, then HOME, stopped: step after step there too; the last black key its own function; REC there: off
+turn ALGO 1 10
+wait 60
+tap REC
+wait 60
+tap HOME
+wait 200
+at PERFORM
+tapkey w3
+wait 60
+expect_msg REC STEP / 2 / 32
+expect slice_1 5
+tapkey b10
+wait 60
+expect recstep 1
+expect slice_2 1
+tap REC
+wait 60
+tapkey w3
+wait 60
+expect slice_2 1
+# 3 + 3 + 2, the manual's: a slice, REST, REST, a slice, REST, REST, a slice, REST: on the row each slice's line goes on through its RESTs
+tap SEQ
+wait 200
+go BRK1
+tapkey w0
+wait 60
+tap REC
+wait 60
+tapkey w2
+wait 60
+tapkey b10
+wait 60
+tapkey b10
+wait 60
+tapkey w9
+wait 60
+tapkey b10
+wait 60
+tapkey b10
+wait 60
+tapkey w5
+wait 60
+tapkey b10
+wait 60
+expect_msg REST / STEP 9 / 32
+# (a new hit is as it was heard: step 6's PITCH, ROLL and REVERSE of before are gone)
+expect pitch_6 0
+expect sroll_6 0
+expect rev_6 0
+expect slice_1 4
+expect slice_2 0
+expect slice_3 0
+expect slice_4 11
+expect slice_6 0
+expect slice_7 7
+expect slice_8 0
+expect recstep 8
+shot stepheir_332.png

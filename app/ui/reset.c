@@ -133,13 +133,14 @@ static void reset_do(uint32_t w)
         set.drop_crash = 100u;
         set.drop_kick = 0u;
         set.drop_accel = 0u;             /* (AFTER DROP KICK SAME; TEMPO RISE's byte) */
+        steps.dm[drop_sel()][11] |= DM_NEXT;   /* (24 Dec 2026: NEXT sure to land on something, as a new FM-1's) */
     } else if (w == RST_BUILD) {
         set.drop_style = DS_SNARE;
         set.drop_sweep = 0u;
         set.drop_riser = 50u;
         set.drop_gap = 0u;
         set.bkeys.bk[BK_BROLL] = 0xE0u;  /* (0.9.50: the break STILL) */
-        steps.dm[drop_sel()][11] = 0u;   /* (0.9.58: its GAP keeping nothing) */
+        steps.dm[drop_sel()][11] &= DM_NEXT;   /* (0.9.58: its GAP keeping nothing) */
     } else if (w == RST_KNOB) {          /* KNOB: the knobs' functions */
         set.selk_asg = set.selk_asg2 = 0u;
         memset(set2.skx, 0, 4u);

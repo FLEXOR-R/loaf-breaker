@@ -18,20 +18,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-go K2
-wait 100
-key w0 down
-wait 30
-key w0 up
-key w4 down
-wait 30
-key w4 up
-key w8 down
-wait 30
-key w8 up
-key w12 down
-wait 30
-key w12 up
+expect bar_K2 4369   # (bar 1 written goes on)
 go S1
 wait 100
 key w0 down
@@ -46,20 +33,7 @@ key w8 up
 key w12 down
 wait 30
 key w12 up
-go S2
-wait 100
-key w0 down
-wait 30
-key w0 up
-key w4 down
-wait 30
-key w4 up
-key w8 down
-wait 30
-key w8 up
-key w12 down
-wait 30
-key w12 up
+expect bar_S2 4369   # (bar 1 written goes on)
 tap ARP
 wait 300
 turn SELECT 1 10

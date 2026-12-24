@@ -21,7 +21,7 @@ key w1 down
 wait 40
 key w1 up
 wait 100
-expect_msg BASE: BUILT IN
+expect footsay 1  # (BASE STAYS: K1, A BANK)
 expect kkm 4369   # (BASE: read only)
 turn K1 1 10
 wait 200
@@ -54,7 +54,7 @@ wait 100
 expect kkm 257    # (1 and 9)
 turn K3 1 10
 wait 200
-expect kkm 514    # (SHIFT: one step on)
+expect kkm 514    # (ROTATE: one step on)
 shot kkb_edit.png
 turn K4 1 10
 wait 60
