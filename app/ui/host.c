@@ -174,6 +174,24 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("TW %d %d %d %s\n", (int)text_w(&FONT_XS, w), (int)text_w(&FONT_T, w), (int)text_w(&FONT_B, w), w);
         return 1;
     }
+    if (!strcmp(cmd, "pix")) {           /* pix keep: the picture between the tabs and what is under it (pg_top .. pg_end) as the screen
+                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not */
+        static uint16_t was[240 * 240];
+        static uint32_t y0, y1;
+        char m[16] = "", w[40] = "";
+        uint32_t i, n = 0u;
+        sscanf(plat_host_line, " %*s %15s %39s", m, w);
+        if (!strcmp(m, "keep")) {
+            memcpy(was, lc_fb, sizeof was);
+            y0 = pg_top(), y1 = pg_end();
+            return 1;
+        }
+        for (i = y0 * 240u; i < y1 * 240u; i++)
+            n += was[i] != lc_fb[i];
+        host_fails += (n != 0u) != (m[0] == 'o');
+        printf("%s pix %s %s: %u pixels of %u apart\n", (n != 0u) != (m[0] == 'o') ? "FAIL" : "  ok", m, w, n, (y1 - y0) * 240u);
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */
@@ -226,6 +244,16 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
 #endif
+    if (!strcmp(cmd, "save_base")) {     /* save_base N: the kept set2 as a firmware whose own breaks begin at N would have saved it (the
+                                          * CUSTOMs' 7 and 6, BREAK's 8); then reboot (24 Dec 2026) */
+        const uint8_t tag = set2.un_tag, base = set2.un_base;
+        set2.un_tag = (uint8_t)UN_TAG;
+        set2.un_base = (uint8_t)atoi(a);
+        host_fails += klab_save() != 0;
+        set2.un_tag = tag;
+        set2.un_base = base;
+        return 1;
+    }
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
@@ -278,26 +306,37 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                           * simulator's buttons and tabs are the FM-1's) */
         static const struct {
             const char *w;
-            uint8_t dm, t;
-        } GO[] = {{"PERFORM", PB_HOME, 0u}, {"KICKS", PB_HOME, 8u}, {"SPLIT", PB_HOME, 2u}, {"BRK_SEQ", PB_HOME, 7u}, {"CHAOS", PB_HOME, 4u},
-                  {"PATTERN", PB_SEQ, 5u}, {"BAR", PB_SEQ, 0u}, {"KICK_KEYS", PB_SEQ, 10u},
-                  {"DROP", PB_ENV, 2u}, {"CHAIN", PB_ENV, 8u}, {"BRK_CHAIN", PB_ENV, 9u},
-                  {"LEVELS", PB_LFO, 0u}, {"BRK_MIX", PB_LFO, 5u}, {"DUCK", PB_LFO, 3u}, {"CROSS", PB_LFO, 6u}, {"MASTER", PB_LFO, 2u},
-                  {"MIDI", PB_GLO, 0u}, {"SETUP", PB_GLO, 2u}, {"DISPLAY", PB_GLO, GLO_HSET}, {"SCREEN_FX", PB_GLO, 3u},
-                  {"SCREEN_SET", PB_GLO, 4u}, {"LIGHTS", PB_GLO, GP_LIGHTS}, {"RESET", PB_GLO, 5u},
-                  {"ARP", PB_ARP, 0u}, {"BLACK", PB_ARP, 1u}, {"SEL_BLACK", PB_ARP, 2u}, {"REC_BLK", PB_ARP, 7u}, {"REC_K", PB_ARP, 8u},
-                  {"ASSIGN", PB_ARP, 3u}, {"HOME_K4", PB_ARP, 4u}, {"MOTION", PB_ARP, 5u}, {"M_SET", PB_ARP, 6u}};
+            uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN, 3 DISPLAY,
+                                          * 8 + GLO's old numbers) */
+        } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0}, {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
+                  {"PATTERN", R_SQ, 0, 1}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
+                  {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
+                  {"LEVELS", R_LV, 0, 0}, {"BRK_MIX", R_BX, 0, 0}, {"DUCK", R_DK, 0, 0}, {"CROSS", R_CR, 0, 0}, {"MASTER", R_MA, 0, 0},
+                  {"MIDI", R_SY, 0, 0}, {"SETUP", R_SU, 0, 0}, {"DISPLAY", R_SC, 0, 3}, {"SCREEN_FX", R_SC, 0, 0},
+                  {"SCREEN_SET", R_SC, 0, 12}, {"LIGHTS", R_SU, 0, 8 + GP_LIGHTS}, {"RESET", R_RS, 0, 0},
+                  {"ARP", R_OV, 0, 0}, {"BLACK", R_KY, 0, 0}, {"SEL_BLACK", R_KY, 1, 0}, {"REC_BLK", R_KY, 2, 0}, {"REC_K", R_KN, 1, 0},
+                  {"ASSIGN", R_KN, 0, 0}, {"HOME_K4", R_KN, 2, 0}, {"MOTION", R_MO, 0, 0}, {"M_SET", R_MO, 1, 0}};
         uint32_t i, sl;
         for (i = 0; i < sizeof GO / sizeof GO[0] && strcmp(GO[i].w, a); i++)
             ;
         for (sl = 0; sl < NSEQL && strcmp(sl > 1u ? SEQL[sl] : sl ? "BRK2" : "BRK1", a); sl++)
             ;
         if (i < sizeof GO / sizeof GO[0]) {
-            pb_go(GO[i].dm, GO[i].t);
-            if (GO[i].dm == PB_ENV && GO[i].t >= 8u)   /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
-                ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].t == 9u ? 8u : 0u));
+            if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
+                ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
+            pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
+            if (GO[i].x && !pg_on()) {
+                if (GO[i].x == 1u)
+                    ui.seqv = (uint8_t)SV_SCENE;
+                else if (GO[i].x == 3u)
+                    ui.page = PG_HSET;
+                else
+                    ui.gpage = (uint8_t)(GO[i].x - 8u);
+                page_say();
+            }
         } else if (sl < NSEQL) {
-            pb_go(PB_SEQ, 0u);
+            pg_go(R_SQ, 0u);
+            ui.seq_brk = 0u;
             ui.seq_lane = (uint8_t)sl;
         } else {
             host_fails++;
@@ -709,6 +748,23 @@ int app_expect(const char *what, int *got)
             }
     }
 #endif
+    if (what[0] == 'l' && what[1] && what[2] == '_') {   /* (lb_REC: that button's light on now, 0 or 1; ln_REC: how many times it has
+                                          * changed since the last look; a button by its name) */
+        static const char *const BN[NB] = {[B_FX] = "FX", [B_SEL] = "SEL", [B_ENV] = "ENV", [B_LFO] = "LFO", [B_EDIT] = "EDIT",
+                                           [B_GLO] = "GLO", [B_HOME] = "HOME", [B_SAVE] = "SAVE", [B_ARP] = "ARP", [B_SEQ] = "SEQ",
+                                           [B_PLAY] = "PLAY", [B_REC] = "REC", [B_OCTDN] = "OCT-", [B_OCTUP] = "OCT+"};
+        static uint32_t seen[NB];
+        uint32_t b;
+        for (b = 0; b < NB; b++)
+            if (!strcmp(what + 3, BN[b])) {
+                *got = what[1] == 'b' ? (int)(lt_lb >> b & 1u) : (int)(lt_chg[b] - seen[b]);
+                seen[b] = what[1] == 'b' ? seen[b] : lt_chg[b];
+                return 1;
+            }
+        return 0;
+    }
+    if (!strcmp(what, "fxmute"))
+        return *got = fx_mute, 1;
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
@@ -1203,13 +1259,19 @@ int app_expect(const char *what, int *got)
 #endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
-    v[387] = home_here() ? (int)home_pos() + 1 : 0;   /* (HOME's tab, 1 PERFORM .. 9 KICKS, 10 DISPLAY; 0 not HOME) */
+    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS; 0 not HOME; the
+                                          * button of the page x 10 + 1: 1 HOME, 2 SEQ, 3 ENV, 4 LFO, 5 GLO, 6 ARP; 0 EDIT, FX) */
+        static const uint8_t HT[5] = {1u, 9u, 3u, 8u, 5u}, DM[6] = {B_HOME, B_SEQ, B_ENV, B_LFO, B_GLO, B_ARP};
+        uint32_t r = pg_row();
+        v[387] = r <= R_CH ? HT[r] : 0;
+        for (v[391] = 0, i = 0; r < ROWS && i < 6u; i++)
+            if (DM[i] == ROW[r].btn)
+                v[391] = (int)i * 10 + 11;
+    }
     for (v[388] = 0, i = 0; i < 32u; i++)      /* (HOME › KICKS REPLACE: the white keys kept off, glow and all) */
         v[388] += (int)(kk_off >> i & 1u);
     v[389] = (int)(k16_cfg() | (uint32_t)(k16_pitch() + 12) << 4);   /* (KICKS's key 16: TIMING | REPEAT << 2 | PITCH + 12 << 4) */
     v[390] = k16_down;
-    v[391] = (int)(pb_dom() * 10u + (pb_dom() >= PB_HOME ? pb_side(pb_dom(), pb_tab(pb_dom())) + 1u : 0u));   /* (18 Dec
-                                          * 2026: the page buttons' domain x 10 + its page, 1 or 2) */
     v[392] = (int)news_up();             /* (18 Dec 2026: WHAT'S NEW shown) */
     v[393] = (int)kkb_sel();             /* (KICK KEYS: the bank played, 0 BASE) */
     v[394] = (int)ui.kk_edit + 1;        /* (the key edited, 1..16) */

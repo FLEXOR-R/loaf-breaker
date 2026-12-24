@@ -1,0 +1,245 @@
+# REC, ONE RULE (24 Dec 2026, the next LOAF BREAKER, SPEC 1.1, 1.2 rule 4, 2.3). On SEQ: record on, record off. Elsewhere: off if it
+# records; if not its card, nothing written, its last line TO RECORD: SEQ, THEN REC, SEQ's button blinking. Held: the REC layer. Twice
+# within 400 ms: the layer stays, the record as it was before the first press. Its light has three states: dark; steady, while it records
+# or is held; blinking, its layer locked. lb_REC: its light now; ln_REC: how many times it changed since the last look
+#   app/build/host/loaf-breaker_host tests/scenarios/recrule.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 300
+
+# SEQ, REC, HOME: it records, steady, and the header says it on every page
+pg PATTERN
+wait 500
+expect recording 0
+expect lb_REC 0
+tap REC
+wait 600
+expect recording 1
+expect help 0
+expect lb_REC 1
+expect ln_REC <3
+wait 1300
+expect lb_REC 1
+expect ln_REC 0
+tap HOME
+wait 200
+at PERFORM
+expect recording 1
+texts
+wait 4000
+expect_text REC
+expect lb_REC 1
+expect ln_REC 0
+shot recrule_home.png
+# played there, a white key is written
+tap SAVE
+wait 3000
+expect dirty 0
+expect recording 1
+tap PLAY
+wait 600
+key w5 down
+wait 200
+key w5 up
+wait 200
+expect dirty 1
+tap PLAY
+wait 300
+# the next page, the next: still, until REC is tapped there: off, no card
+tap EDIT
+wait 200
+expect recording 1
+expect lb_REC 1
+tap REC
+wait 600
+expect recording 0
+expect help 0
+expect lb_REC 0
+texts
+wait 4000
+expect_no_text REC
+# not recording, off SEQ: its card, and nothing written, whatever is played with it up
+tap HOME
+wait 300
+sum keep
+texts
+tap REC
+wait 600
+expect help 2
+expect recording 0
+expect_text HOLD REC AND:
+expect_text TO RECORD: SEQ, THEN REC
+expect_text SEL PICKS THE SOUND, REC PICKS THE RHYTHM
+expect ln_SEQ >0
+wait 1000
+expect ln_SEQ >2
+expect lb_REC 0
+shot recrule_card.png
+# again: closed; a third time, a key closes it and plays its slice; none of it written
+tap REC
+wait 600
+expect help 0
+expect ln_SEQ >-1
+wait 1000
+expect ln_SEQ 0
+tap REC
+wait 600
+expect help 2
+key w3 down
+wait 100
+expect help 0
+expect key 3
+key w3 up
+wait 100
+sum same REC_S_CARD_WRITES_NOTHING
+# the card's own sentence, done: SEQ closes it and opens SEQ, REC records
+tap REC
+wait 600
+expect help 2
+tap SEQ
+wait 200
+expect help 0
+at PATTERN
+tap REC
+wait 600
+expect recording 1
+tap REC
+wait 600
+expect recording 0
+
+# twice within 400 ms: the layer stays, blinking; the record as it was before the first press: off here
+tap REC
+wait 60
+tap REC
+wait 200
+expect reclock 1
+expect recording 0
+expect ln_REC >0
+wait 1000
+expect ln_REC >2
+# (a last press frees it, no click: neither record nor card)
+tap REC
+wait 600
+expect reclock 0
+expect recording 0
+expect help 0
+expect ln_REC >-1
+wait 600
+expect ln_REC 0
+expect lb_REC 0
+# on here: still on, the layer over it, it blinks and the header still says REC
+tap REC
+wait 600
+expect recording 1
+tap REC
+wait 60
+tap REC
+wait 200
+expect reclock 1
+expect recording 1
+expect ln_REC >0
+wait 1000
+expect ln_REC >2
+texts
+wait 3000
+turn K1 1 10
+wait 1600
+expect_text REC
+tap REC
+wait 600
+expect reclock 0
+expect recording 1
+tap REC
+wait 600
+expect recording 0
+
+# held: the layer, lit, steady; let go after a while: no click, nothing recorded, no card
+expect ln_REC >-1
+press REC
+wait 600
+expect lb_REC 1
+expect ln_REC <3
+wait 800
+expect ln_REC 0
+release REC
+wait 600
+expect lb_REC 0
+expect recording 0
+expect help 0
+# a key pressed with it: its REC function, no click either
+press REC
+wait 100
+key b0 down
+wait 60
+key b0 up
+release REC
+wait 600
+expect recording 0
+expect help 0
+
+# one layer at a time: SEL locked, REC frees it, says HOLD SEL, records nothing, opens nothing
+tap SEL
+wait 60
+tap SEL
+wait 200
+expect sel_lock 1
+tap REC
+wait 60
+expect_msg HOLD SEL
+wait 600
+expect sel_lock 0
+expect recording 0
+expect help 0
+# REC locked, SEL frees it
+tap REC
+wait 60
+tap REC
+wait 200
+expect reclock 1
+press SEL
+wait 100
+expect reclock 0
+release SEL
+wait 600
+# with SEL under a finger REC is the clear, never a record nor a layer
+press SEL
+wait 100
+press REC
+wait 100
+expect recording 0
+release REC
+release SEL
+wait 600
+expect recording 0
+expect reclock 0
+expect help 0
+
+# a click's card doesn't open over a hand that has gone on (a key, a knob within its 400 ms); SEL's either
+tap HOME
+wait 300
+tap REC
+wait 100
+key w2 down
+wait 60
+key w2 up
+wait 600
+expect help 0
+tap SEL
+wait 100
+turn K1 1 10
+wait 600
+expect help 0
+# and two presses with a key between them still lock
+tap SEL
+wait 60
+key w2 down
+wait 60
+key w2 up
+wait 20
+tap SEL
+wait 200
+expect sel_lock 1
+tap SEL
+wait 600
+expect sel_lock 0
+expect help 0

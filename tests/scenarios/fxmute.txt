@@ -1,0 +1,140 @@
+# SEL + FX OFF FX'S PAGE: the whole chain silent, again, back (24 Dec 2026, SPEC 1.1, 2.0): `fx_mute`, a byte in RAM where the wet is
+# sent, never LEVELS' FX fader (set.fx.wet), which AUTO SAVE would keep at 0. FX's light blinks while it is on, LEVELS' FX card reads
+# MUTED; the fader turned ends it, at its end too; never on at a power-on. On an FX page it is that effect off or on, as it was. SEL
+# locked: FX opens its page, a layer locked never mutes the set
+#   app/build/host/loaf-breaker_host tests/scenarios/fxmute.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 300
+pg LEVELS
+wait 4000
+expect fxwet 100
+expect fxmute 0
+texts
+turn K4 -1 60
+wait 200
+turn K4 1 60
+wait 200
+expect_text 100%
+expect ln_FX >-1
+wait 1000
+expect ln_FX 0
+
+# on LEVELS: silent, the card says so, the fader hasn't moved
+sum keep
+texts
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 1200
+expect fxmute 1
+expect fxwet 100
+expect_text MUTED
+expect ln_FX >2
+at LEVELS
+sum same SEL_FX_WRITES_NOTHING
+shot fxmute_levels.png
+# on every page alike, the page stays; again: back as it was
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 600
+expect fxmute 0
+expect fxwet 100
+expect ln_FX >-1
+wait 1000
+expect ln_FX 0
+pg DIST
+wait 200
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+at DIST
+expect fxmute 1
+
+# kept, off and on: the fader where it was, nothing muted
+turn K1 1 60
+tap SAVE
+wait 3000
+reboot
+wait 4200
+turn SELECT 1
+wait 300
+expect fxmute 0
+expect fxwet 100
+pg LEVELS
+wait 200
+
+# the fader ends it: a detent down, and at its end, where the turn moves nothing
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fxmute 1
+turn K4 1 60
+wait 100
+expect fxmute 0
+expect fxwet 100
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fxmute 1
+turn K4 -1 60
+wait 100
+expect fxmute 0
+expect fxwet <100
+turn K4 1 60
+wait 100
+expect fxwet 100
+
+# FX's own page: the effect in hand off, on; the chain never
+pg FX1
+wait 200
+expect fx_on 0
+turn PRESET 2 60
+wait 200
+expect fx_on 1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fxmute 0
+expect fx_on 0
+at FX1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 1
+
+# SEL locked, from another page: FX's page
+tap HOME
+wait 300
+tap SEL
+wait 60
+tap SEL
+wait 200
+expect sel_lock 1
+tap FX
+wait 200
+expect fxmute 0
+at FX1
+tap SEL
+wait 600
+expect sel_lock 0

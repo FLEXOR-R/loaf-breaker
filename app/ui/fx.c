@@ -1437,7 +1437,7 @@ static void draw_xone(uint32_t now)      /* one page an effect: its picture the 
             cv_rect(226 + (int32_t)i * 7, 102 - h, 5, h, i ? col : C_GRAY);
         }
         if (t != FXT_EMPTY && !sl->on)
-            cv_text(4, 90, &FONT_XS, "OFF: TURN A KNOB, OR SEL + FX", C_HI);
+            cv_text(4, 91, &FONT_XS, "OFF: TURN A KNOB, OR SEL + FX", C_HI);
         cv_oy = 0;
         cv_blit(0, 88u + (uint32_t)top);
     }

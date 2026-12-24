@@ -64,7 +64,6 @@ static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits
         brk_by_drop = 0u;
     }
 }
-static uint32_t news_up(void);           /* (main.c) */
 static void scene_poll(void)             /* the pattern come in: its kick; the one to come: its break, in its last loop */
 {
     static int32_t seen = -1;
@@ -79,13 +78,6 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         drop_tpick = drop_bpick = 0u;
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
-#if !LB_BIG
-    if (un_alien && !splash_t && !ui.intro && !ui.lobo_t && !news_up()) {   /* (24 Dec 2026: a CUSTOM's save, or one from before
-                                          * 8 Dec: said once a power-on, the start screens gone; SAVE makes it this one's) */
-        un_alien = 0u;
-        head_say(HD_ALIEN, 5000u);
-    }
-#endif
     p = pat_cur() % NPAT_ALL;
     nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {

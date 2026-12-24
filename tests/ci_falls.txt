@@ -31,6 +31,37 @@ seqview S1c its walk
 stepbrk S1c its function has moved
 
 # S1d
+arpkeys S1d its walk: the tabs and the lower row (rule 8)
+audition S1d its walk: the tabs and the lower row (rule 8)
+bkalgo S1d its walk: the tabs and the lower row (rule 8)
+bkflicker S1d its walk: the tabs and the lower row (rule 8)
+clip S1d its walk: the tabs and the lower row (rule 8)
+drum909 S1d its walk: the tabs and the lower row (rule 8)
+drumkeys S1d its walk: the tabs and the lower row (rule 8)
+drumkill S1d its walk: the tabs and the lower row (rule 8)
+drumrec S1d its walk: the tabs and the lower row (rule 8)
+editround S1d its walk: the tabs and the lower row (rule 8)
+flexlay S1d its walk: the tabs and the lower row (rule 8)
+fxmem S1d its walk: the tabs and the lower row (rule 8)
+homek4 S1d its walk: the tabs and the lower row (rule 8)
+kfx S1d its walk: the tabs and the lower row (rule 8)
+kfxkick S1d its walk: the tabs and the lower row (rule 8)
+kickmod S1d its walk: the tabs and the lower row (rule 8)
+kickmotion S1d its walk: the tabs and the lower row (rule 8)
+kickx2 S1d its walk: the tabs and the lower row (rule 8)
+kickx4 S1d its walk: the tabs and the lower row (rule 8)
+kpreset S1d its walk: the tabs and the lower row (rule 8)
+loafrain S1d its walk: the tabs and the lower row (rule 8)
+mset S1d its walk: the tabs and the lower row (rule 8)
+octkeys S1d its walk: the tabs and the lower row (rule 8)
+presetcopy S1d its walk: the tabs and the lower row (rule 8)
+rollview S1d its walk: the tabs and the lower row (rule 8)
+sculptkeys S1d its walk: the tabs and the lower row (rule 8)
+sdrkey S1d its walk: the tabs and the lower row (rule 8)
+seldst S1d its walk: the tabs and the lower row (rule 8)
+selkeys S1d its walk: the tabs and the lower row (rule 8)
+skpreq S1d its walk: the tabs and the lower row (rule 8)
+strip S1d its walk: the tabs and the lower row (rule 8)
 bchclock S1d its walk
 bchrestart S1d its walk
 blackkeys S1d its walk
@@ -120,7 +151,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S1d 57 texts too near something, or off their box's middle: 15 of them on SEQ's break row (S1c's), 42 the other pages' (SPEC 11.6); then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
+layout S1c 27 texts, all SEQ's own (draw_seq: its break row, +1 +2 +3); the other pages' are done. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio

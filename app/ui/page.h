@@ -96,7 +96,7 @@ static void pg_go(uint32_t r, uint32_t p);          /* that line on the screen, 
 static void pg_put(uint32_t r, uint32_t p);         /* its bytes alone (ui.pos): asked unseen, the place put back after (the Studio) */
 static uint32_t pg_left(uint32_t btn, uint32_t grp);   /* the line that button was left on */
 static void pg_tab(int32_t d);           /* SELECT: the next line of the same button and group, round */
-static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS on a door */
+static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS alone, any page */
 static void pg_presets(int32_t d);
 static int page_turn(uint32_t k, int32_t d);        /* K1-K4: 1 done, 0 no door */
 static const char *page_wait(uint32_t k);           /* 0, or what that knob waits for */
@@ -104,7 +104,11 @@ static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a 
 static int pg_black(uint32_t i);         /* 1: the door has it, 0: it does its job */
 static int pg_slices(void);              /* a door's white keys are the break's slices */
 static uint32_t pg_sel(uint32_t bdn, int held);   /* SEL + REC, ARP, FX, HOME among the buttons pressed: those a door took */
-static void pg_say(void);                /* the header: the button and the tab, the part's sentence */
+static void pg_button(uint32_t b);       /* a page's button pressed: its line where it was left, or, on it, the next tab */
+static uint32_t pg_parts(uint32_t r);    /* how many of a line's parts are in the row now; the line shown has a lower row, two or more: */
+static int pg_low(void);                 /* its chips drawn by pg_chips, never by a page, the picture ending over them (pg_end) */
+static void pg_chips(void);
+static const char *pg_chip(uint32_t r, uint32_t p);   /* that part's chip, in words */
 static void pg_seen(void);               /* once a pass, after the input: `in` */
 static void pg_press(void);              /* a new press: a part that has gone leaves */
 static void pg_load(void);               /* every door's `load` */

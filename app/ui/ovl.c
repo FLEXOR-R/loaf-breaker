@@ -187,12 +187,12 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
 /* (MOTEUR 2 with the drums: a sixth row, KICK +: the kick's MODES, AIR, CRACK, ROLL SUB; the rows closer) */
 #if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
 #define BKG_R 6u
-#define BKG_DY 13                        /* (a row's pitch; its cells one less) */
-#define BKG_Y0 64
+#define BKG_DY 11                        /* (a row's pitch; its cells one less) */
+#define BKG_Y0 44
 #else
 #define BKG_R 5u
-#define BKG_DY 16
-#define BKG_Y0 62
+#define BKG_DY 13
+#define BKG_Y0 44
 #endif
 static const uint8_t BK_GRID[BKG_R][10] = {
 #if LB_NOBRK                             /* (LOAF KICKER: no slice to throw) */
@@ -309,7 +309,7 @@ static void bk_value(int i, char *t)
             int_text((int32_t)ui.bk_sel % 11 + 1, t);
         else if (i == 2)
             text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
-        else if (i == 3 && ui.opage == 2u)
+        else if (i == 3 && ui.opage == 2u && !LAY_REC1)
             text_cat(t, rec_bk() ? "BLACK KEYS" : "CLASSIC");
         return;
     }
@@ -327,8 +327,10 @@ static void bk_turn(int i, int32_t d)
     int dir = d > 0 ? 1 : -1;
     if (NOVICE)
         return;
-    if (ui.opage == 2u && i == 3) {      /* (0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
+    if (ui.opage == 2u && i == 3) {      /* (LAY_REC1 0; 0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
                                           * as SEL, its tabs REC BLK and REC ASN in ARP) */
+        if (LAY_REC1)
+            return;
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] = (uint8_t)(RL_TAG | (d > 0 ? 1u : 0u));
         bk_release_all();
@@ -413,7 +415,7 @@ static void bk_turn(int i, int32_t d)
 }
 /* the BLACK KEYS tab: the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), each with its function, the one edited
  * lit; under them that key and its effect, then (4 Dec 2026) every function by family, the key's lit, those on another
- * key of the layer white, the others grey: 64..205 (the wave 20 rows above, the cards alone below, as BRK SEQ's) */
+ * key of the layer white, the others grey: 64..173 (the wave 20 rows above, the lower row under it: PLAIN SEL + REC +) */
 static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = screen row 64; the band set by cv_oy) */
 {
     static const uint8_t GRP[11] = {0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
@@ -446,26 +448,29 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
     bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full under them, 4 px apart) */
     if (sl)
         text_cat(t, rl ? " + REC" : " + SEL");
-    cv_text(6, 30, &FONT_XS, t, C_GRAY);
-    if (cc >= 0) {
-        uint32_t fm = bkg_fam((uint32_t)cc);
-        cv_text(6 + text_w(&FONT_XS, t) + 6, 30, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]);
-    }
-    if (sl) {
+    {
+        int32_t x = cv_text(6, 29, &FONT_XS, t, C_GRAY) + 6;
+        if (cc >= 0) {
+            uint32_t fm = bkg_fam((uint32_t)cc);
+            x = cv_text(x, 29, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]) + 6;
+        }
         t[0] = 0;
-        text_cat(t, "WITHOUT: ");
-        text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "PITCH DOWN" : "PITCH UP") : bk_short(ui.bk_sel));
-    } else {
+        if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
+            text_cat(t, "ARP ");
+            text_cat(t, OVL_NAME[arpk_fx(ui.bk_sel)]);
+        } else
+            text_cat(t, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur]);
+        x = cv_text(x, 29, &FONT_XS, t, C_HI) + 6;
         t[0] = 0;
-        text_cat(t, BKP_NAME[p]);
+        if (sl) {
+            text_cat(t, "WITHOUT: ");
+            text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "PITCH DOWN" : "PITCH UP") : bk_short(ui.bk_sel));
+        } else
+            text_cat(t, BKP_NAME[p]);
+        if (x + text_w(&FONT_XS, t) <= 234)   /* (where there is room) */
+            cv_text(234 - text_w(&FONT_XS, t), 29, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
     }
-    cv_text(234 - text_w(&FONT_XS, t), 30, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
-    if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
-        cv_text(6, 44, &FONT_B, "ARP", C_HI);
-        cv_text(6 + text_w(&FONT_B, "ARP "), 44, &FONT_B, OVL_NAME[arpk_fx(ui.bk_sel)], C_WHITE);
-    } else
-        cv_text(6, 44, &FONT_B, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur], C_HI);
-    for (c = 0; c < BKG_R * 10u; c++) {  /* (the grid: 5 rows of 10, 23 x 15 a cell, from row 62; 6 rows: 23 x 12) */
+    for (c = 0; c < BKG_R * 10u; c++) {  /* (the grid: 5 rows of 10, 22 x 12 a cell, from row 44; 6 rows: 22 x 10) */
         uint8_t g = BK_GRID[c / 10u][c % 10u];
         uint32_t fm = bkg_fam(c);
         int32_t x = 2 + (int32_t)(c % 10u) * 23 + (c / 10u == 1u && c % 10u >= 3u ? 1 : 0), y = BKG_Y0 + (int32_t)(c / 10u) * BKG_DY;
@@ -489,9 +494,8 @@ static void draw_bk(void)
 {
     uint32_t band;
     bk_sel_fix();
-    for (band = 0; band < 3u; band++) {  /* (64..123, 124..183, 184..205) */
-        uint32_t h = band < 2u ? 60u : 22u;
-        cv_begin(240, h, C_BLACK);
+    for (band = 0; band < 2u; band++) {  /* (64..123, 124..173) */
+        cv_begin(240, band ? 50u : 60u, C_BLACK);
         cv_oy = -(int32_t)band * 60;
         bk_draw_at(0);
         cv_oy = 0;

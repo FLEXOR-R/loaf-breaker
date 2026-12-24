@@ -33,7 +33,7 @@ turn SELECT 1
 wait 40
 at CHAOS
 expect ptop 88
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at PERFORM
@@ -62,37 +62,37 @@ turn SELECT 1
 wait 40
 at ATTACK
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at BODY
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at TAIL
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at DIST
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at EQ
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at KICK_FX
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at PRESET
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT -1
 wait 40
 at KICK_FX
@@ -122,17 +122,17 @@ turn SELECT 1
 wait 40
 at HAT
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at CLAP
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at SNARE
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT -1
 wait 40
 at CLAP
@@ -187,7 +187,7 @@ turn SELECT 1
 wait 40
 at DROP
 expect ptop 44
-expect pend 192
+expect pend 174
 turn SELECT -1
 wait 40
 at CHAIN
@@ -290,17 +290,17 @@ turn SELECT 1
 wait 40
 at KEYS
 expect ptop 64
-expect pend 206
+expect pend 174
 turn SELECT 1
 wait 40
 at KNOBS
 expect ptop 88
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at MOTION
 expect ptop 88
-expect pend 192
+expect pend 174
 turn SELECT 1
 wait 40
 at EFFECTS
@@ -741,7 +741,6 @@ release SEL
 wait 600
 at PATTERN
 expect recording 0
-recmode 0
 tap SEL
 wait 60
 tap SEL
@@ -750,6 +749,16 @@ expect sel_lock 1
 tap REC
 wait 40
 expect_msg HOLD SEL
+# (one layer at a time: REC frees a locked SEL; nothing recorded, no card)
+expect sel_lock 0
+expect recording 0
+wait 600
+expect help 0
+tap SEL
+wait 60
+tap SEL
+wait 60
+expect sel_lock 1
 tap ARP
 wait 40
 expect_msg HOLD SEL
@@ -759,7 +768,6 @@ tap SEL
 wait 100
 expect sel_lock 0
 at PATTERN
-recmode 1
 # a part that goes while it is shown stays until the next press or tab, then the next one there; ALGORITHM passes over it
 trial 1
 pg DIST 3
@@ -911,6 +919,7 @@ expect wh1 9
 # THE REAL ONE: EDIT's BREAK. Its grain waits while the pitch is the speed; ALGORITHM the break, PRESETS the pattern; the slices on the keys
 turn K1 1
 wait 300
+texts
 pg BREAK
 wait 200
 at BREAK

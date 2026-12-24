@@ -36,7 +36,7 @@ static const row_t ROW[ROWS] = {
     [R_CR] = {T_CROSS, B_LFO, 0, D_MIX, 3, 1, LY_WAVE, 50},
     [R_MA] = {T_MASTER, B_LFO, 0, D_MIX, 4, 1, LY_WAVE, 50},
     [R_OV] = {T_EFFECTS, B_ARP, 0, D_OV, 0, 1, LY_WAVE, 200},
-    [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_LIST, 200},     /* PLAIN, SEL +, REC + */
+    [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_W20, 200},      /* PLAIN, SEL +, REC + */
     [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_WAVE, 200},    /* SEL +, REC +, HOME K4 */
     [R_MO] = {T_MOTION, B_ARP, 0, D_MO, 0, 2, LY_WAVE, 200},   /* MOTION, SETTINGS */
     [R_SY] = {T_SYNC, B_GLO, 0, D_GL, 0, 1, LY_TALL, 50},
@@ -158,6 +158,13 @@ static int pg_here(uint32_t r, uint32_t p)
     const page_t *x = pg_door(r);
     if (LB_CUT_DRUMS && ROW[r].door == D_DR)   /* (the CUSTOMs without drums: EDIT is KICK, BREAK) */
         return 0;
+    if (LB_NOKICK && (ROW[r].door == D_KP || r == R_KK || r == R_KQ || r == R_CR))   /* (the editions: BREAK without a kick .. */
+        return 0;
+    if (LB_NOBRK && (ROW[r].door == D_PF || r == R_ST || r == R_PL || r == R_CH || r == R_BP || r == R_BX || r == R_CR))   /* .. KICKER
+                                          * without breaks) */
+        return 0;
+    if (!x->name && ROW[r].door == D_CH)  /* (CHAOS of before: one part; WHERE, FILL and GENERATOR come with its door) */
+        return p == 0u;
     return !x->here || x->here(p);
 }
 static uint32_t pg_next(uint32_t r, uint32_t p, int32_t d)   /* the part after p on its line, round, of those in the row; none other: p */
@@ -174,6 +181,22 @@ static int pg_there(uint32_t r)          /* (a line with a part in the row) */
 {
     return pg_here(r, pg_next(r, ROW[r].first, 1));
 }
+/* THE LOWER ROW (SPEC 1.2, rule 8; FLEXOR, 24 Dec 2026: "Select pour les onglets du haut, Algorithme pour les onglets du bas"): the parts
+ * of the line shown, a chip each, one drawing for every page, in the rows where the kick's have always been: 174..188, over the black
+ * keys' names. A line with one part in the row has none; the KICK's and DROP's pages of before draw their own until their doors are filled */
+#define CHIP_Y 174u
+static uint32_t pg_parts(uint32_t r)     /* (how many of a line's parts are in the row) */
+{
+    uint32_t i, n = 0u;
+    for (i = 0; i < ROW[r].n; i++)
+        n += pg_here(r, ROW[r].first + i) != 0;
+    return n;
+}
+static int pg_low(void)
+{
+    uint32_t r = pg_row();
+    return r < ROWS && (pg_on() || (ROW[r].door != D_KP && ROW[r].door != D_DP)) && pg_parts(r) > 1u;
+}
 
 /* the heights: a door's from its line, a page of before by its name */
 static uint32_t pg_lay(void)
@@ -182,7 +205,9 @@ static uint32_t pg_lay(void)
         return ROW[pg_row()].lay;
     if (ui.page == PG_SEQ)
         return LY_GRID;
-    if (PL_PAGE || BK_PAGE)
+    if (BK_PAGE)
+        return LY_W20;
+    if (PL_PAGE)
         return LY_LIST;
     if (BMX_PAGE)
         return LY_FADE;
@@ -191,7 +216,74 @@ static uint32_t pg_lay(void)
     return ui.page == PG_TRACK || ui.page == PG_GLOBAL ? LY_TALL : LY_WAVE;
 }
 static uint32_t pg_top(void) { uint32_t l = pg_lay(); return l & LY_W44 ? 88u : l & LY_W20 ? 64u : 44u; }
-static uint32_t pg_end(void) { return pg_lay() & LY_CARDS ? 206u : 192u; }
+static uint32_t pg_end(void) { return pg_low() ? CHIP_Y : pg_lay() & LY_CARDS ? 206u : 192u; }
+
+/* a part's sentence and its chip: its door's; an empty door's, or one that leaves them out, from here: no page's header and no lower row
+ * waits for its door */
+static const struct { const char *const *say, *const *part; } PG_W[DOORS] = {
+    [D_PF] = {PF_SAY, 0}, [D_KK] = {KK_SAY, 0}, [D_PL] = {PL_SAY, 0}, [D_SQ] = {SQ_SAY, 0}, [D_KQ] = {KQ_SAY, 0}, [D_DP] = {DP_SAY, DP_PART},
+    [D_CN] = {CN_SAY, 0}, [D_KP] = {KP_SAY, KP_PART}, [D_DR] = {DR_SAY, DR_PART}, [D_SP] = {SP_SAY, 0}, [D_MIX] = {MIX_SAY, 0},
+    [D_ST] = {ST_SAY, 0}, [D_CH] = {CH_SAY, CH_PART}, [D_OV] = {OV_SAY, 0}, [D_KY] = {KY_SAY, KY_PART}, [D_KN] = {KN_SAY, KN_PART},
+    [D_MO] = {MO_SAY, MO_PART}, [D_GL] = {GL_SAY, 0}, [D_RS] = {RS_SAY, 0},
+};
+static const char *pg_sent(uint32_t r, uint32_t p)
+{
+    static char t[20];
+    const page_t *x = pg_door(r);
+    if (x->say)
+        return x->say[p];
+    if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
+        return FX_SAY[fx_sl(p)->type];
+    if (ROW[r].door == D_KP && !x->name) {   /* (the KICK's parts of before: today's word, theirs aren't the seven tabs' yet) */
+        t[0] = 0;
+        kick_part_name(kick_part(), t);
+        return t;
+    }
+    return PG_W[ROW[r].door].say ? PG_W[ROW[r].door].say[p] : "";
+}
+static const char *pg_chip(uint32_t r, uint32_t p)
+{
+    const char *const *w = pg_door(r)->part ? pg_door(r)->part : PG_W[ROW[r].door].part;
+    return r == R_KP + 4u && p == ROW[r].first + 7u && pg_here(r, p + 1u) ? KP_WT : w ? w[p] : "";   /* (DIST with WAVE and DRIVE ENV: nine
+                                          * names, WAVE's reads WT) */
+}
+/* (20 Dec 2026, FLEXOR of DIST's ten: "c'est pas très lisible": the biggest letters that fit with none squeezed: the small ones (XS) with
+ * room, a pixel between the chips, then the tabs' (T); only past all that the margins taken in) */
+#ifdef PLAT_HOST
+static int pg_lit = -1, pg_litn;         /* (the scenarios' `chip`, `chips`: the one drawn lit, how many were drawn) */
+#endif
+static void pg_chips(void)
+{
+    static const uint8_t TRY[7][3] = {{1u, 8u, 2u}, {1u, 4u, 2u}, {1u, 4u, 1u}, {1u, 3u, 1u}, {0u, 4u, 2u}, {0u, 3u, 1u}, {0u, 0u, 1u}};
+    uint32_t p, r = pg_at(&p), n = pg_parts(r), t, i, w, q, k = 0u;
+    const felucca_font_t *f;
+    int32_t x = 4;
+    for (t = 0;; t++) {
+        f = TRY[t][0] ? &FONT_XS : &FONT_T;
+        for (w = TRY[t][2] * (n - 1u), i = 0; i < ROW[r].n; i++)
+            if (pg_here(r, ROW[r].first + i))
+                w += (uint32_t)text_w(f, pg_chip(r, ROW[r].first + i)) + TRY[t][1];
+        if (w <= 232u || t == 6u)
+            break;
+    }
+    w = w < 232u ? 232u - w : 0u;        /* (the room left, shared) */
+    cv_begin(240, 18, C_BLACK);
+    for (i = 0; i < ROW[r].n; i++) {
+        const char *c = pg_chip(r, ROW[r].first + i);
+        int on = ROW[r].first + i == p;
+        if (!pg_here(r, ROW[r].first + i))
+            continue;
+        q = (uint32_t)text_w(f, c) + TRY[t][1] + w / n + (k++ < w % n);
+        cv_rect(x, 0, (int32_t)q, 15, on ? C_HI : C_BLOCK);
+        text_fit(f, x, 0, (int32_t)q, 15, c, on ? C_BLACK : C_GRAY, 0);
+        x += (int32_t)(q + TRY[t][2]);
+#ifdef PLAT_HOST
+        pg_lit = on ? (int)i : pg_lit;
+        pg_litn = (int)k;
+#endif
+    }
+    cv_blit(0, CHIP_Y);
+}
 
 /* the line each button was left on (EDIT's three groups apart), the part each line was left on */
 static uint32_t pg_slot(uint32_t btn, uint32_t grp)
@@ -273,10 +365,18 @@ static void pg_tab(int32_t d)
     if (i != r)
         pg_go(i, PG_LEFT);
 }
+static void pg_button(uint32_t b)        /* a page's button: its line where it was left; pressed again on it, the next tab */
+{
+    uint32_t r = pg_row();
+    if (r < ROWS && ROW[r].btn == b)
+        pg_tab(1);
+    else
+        pg_go(pg_left(b, 0u), PG_LEFT);
+}
 static void pg_press(void)
 {
     uint32_t p, r = pg_at(&p);
-    if (!pg_on() || pg_here(r, p))
+    if (r == PG_NONE || pg_here(r, p))
         return;
     if (pg_there(r))
         pg_go(r, pg_next(r, p, 1));
@@ -310,16 +410,66 @@ static int page_turn(uint32_t k, int32_t d)
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return 1;
 }
+/* an empty door's ALGORITHM and PRESETS: the rows, the lists and the ready ones of the pages of before, by their own functions. A line a
+ * door, out as it is filled */
+static int pg_algo0(uint32_t r, int32_t d)
+{
+    switch (ROW[r].door) {
+    case D_PL: poly_row_turn(d); break;  /* (KICK SNARE HAT LOOP FX MIX) */
+    case D_SQ:                           /* (the rows; not following the bar playing from here, until stopped) */
+        ui.seq_manual = 1u;
+        seq_lane_step(d);
+        break;
+    case D_KQ: kk_key_turn(d); break;
+    case D_KP: kick_sect_step(d); break; /* (the section's parts) */
+    case D_FX: foot_say(FX_MORE); break;
+    case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
+    case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
+        if (r == R_SY)
+            notes_ch_turn(d);
+        else
+            foot_say(GL_KNOBS);
+        break;
+    case D_RS: track_turn(3, d); break;  /* (what it resets) */
+    default: return 0;
+    }
+    return 1;
+}
+static int pg_presets0(uint32_t r, int32_t d)
+{
+    switch (ROW[r].door) {
+    case D_KP:
+        if (IS_KFX())                    /* (FX1, FX2: the effect, no knob has it there) */
+            fx_type_turn(d);
+        else
+            kick_mem_turn(d);
+        break;
+#if !LB_CUT_DRUMS
+    case D_DR: perc_kit_turn(d); break;
+#endif
+    case D_CH: chaos_preset_turn(d); break;
+    case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
+    case D_FX: case D_SP: fx_type_turn(d); break;
+    case D_GL: case D_RS:
+        if (r == R_SY && !ui.rst_ask)
+            notes_in_turn(d);
+        else
+            foot_say(GL_KNOBS);
+        break;
+    default: return 0;
+    }
+    return 1;
+}
 static void pg_algo(int32_t d)
 {
     uint32_t p, r = pg_at(&p);
     const page_t *x = pg_on();
-    if (!x)
+    if (r == PG_NONE)
         return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
-    if (x->algo && x->algo(d))
+    if (x ? x->algo && x->algo(d) : pg_algo0(r, d))
         return;
-    if (ROW[r].n > 1u)
+    if (pg_parts(r) > 1u)
         pg_go(r, pg_next(r, p, d));
     else
         break_turn(d);
@@ -327,12 +477,13 @@ static void pg_algo(int32_t d)
 static void pg_presets(int32_t d)
 {
     const page_t *x = pg_on();
-    if (!x)
+    uint32_t r = pg_row();
+    if (r == PG_NONE)
         return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
-    if (!x->presets || !x->presets(d))
+    if (!(x ? x->presets && x->presets(d) : pg_presets0(r, d)))
         pattern_pick(d);
-    else if (ROW[pg_row()].lay & LY_HEAR)
+    else if (ROW[r].lay & LY_HEAR)
         hear_ask();
 }
 static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went down, its release is that door's, wherever the screen is) */
@@ -376,7 +527,7 @@ static uint32_t pg_sel(uint32_t bdn, int held)
         if (!(bdn >> B[i] & 1u))
             continue;
         if (i < 2u && !held)
-            app_say(i ? "COPY" : "REC", "HOLD SEL");   /* (FLEXOR, 29 Nov 2026: SEL under a finger, never locked) */
+            app_say(i ? "COPY" : "REC", HD_SEL);   /* (FLEXOR, 29 Nov 2026: SEL under a finger, never locked) */
         else if (!(f && f()) && i >= 2u)
             continue;                    /* (no such thing here: FX and HOME do what they do elsewhere) */
         m |= 1u << B[i];
@@ -400,19 +551,18 @@ static void pg_load(void)
             x->load();
     }
 }
-static void pg_say(void)
+static void page_say(void)               /* the header, 3.5 s or until a key, a button or a knob: the button and the tab, the part's sentence */
 {
     static char t[24];                   /* (head_say keeps its address) */
     uint32_t p, r = pg_at(&p);
-    const page_t *x = pg_on();
-    if (!x)
+    if (r == PG_NONE)
         return;
     t[0] = 0;
     text_cat(t, pg_btn(r));
     text_cat(t, "  ");
     text_cat(t, pg_word(r));
     ui.msg_until = 0u;                   /* (what the page before was saying: over) */
-    head_say(t, x->say ? x->say[p] : "", 3500u);
+    head_say(t, pg_sent(r, p), 3500u);
     head_ttl = 1u;
 }
 
@@ -568,6 +718,8 @@ static int pg_probe(const char *name, int *v)
             return *v = tr.v[i], 1;
     if (!strcmp(name, "wh0") || !strcmp(name, "wh1"))
         return *v = (int)tr_wh[name[2] - '0'], 1;
+    if (!strcmp(name, "chip") || !strcmp(name, "chips"))   /* (the lower row as it was last drawn, looked at once) */
+        return *v = name[4] ? pg_litn : pg_lit, name[4] ? (pg_litn = 0) : (pg_lit = -1), 1;
     if (!strcmp(name, "heard"))
         return *v = hear_n, hear_n = 0, 1;
     {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the

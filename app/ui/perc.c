@@ -293,7 +293,7 @@ static void pw_poll(void)
     kv_sig = 0u;
     ui.redraw |= RG_BLOCKS;
 }
-static void perc_picture(const brk_status_t *st, int32_t top)
+static void perc_picture(int32_t top)
 {
     uint32_t v = ui.pvoice % 3u, i, pk = 1u;
     float dms = perc_dms(v, perc_voice(v)->decay);
@@ -320,16 +320,6 @@ static void perc_picture(const brk_status_t *st, int32_t top)
     t[0] = 0;
     text_cat(t, pp_name(v, pp_at(v)));
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
-    for (i = 0; i < NDRUMS; i++) {
-        int32_t x = 4 + (int32_t)i * 59;
-        int sel = i == ui.einst, hit = ui.aud_d == i && plat_ms() - ui.aud_t < 150u;
-        cv_rect(x, PW_MID + PW_AMP + 7, 55, 12, hit ? C_HI : sel ? C_BLOCK_HI : C_BLOCK);
-        cv_text(x + 3, PW_MID + PW_AMP + 7, &FONT_T, DRUM_NAME[i], hit ? C_BLACK : sel ? C_WHITE : C_GRAY);
-        if (!st->playing) {
-            char kn[2] = {(char)('1' + i), 0};
-            cv_text(x + 52 - text_w(&FONT_T, kn), PW_MID + PW_AMP + 7, &FONT_T, kn, hit ? C_BLACK : C_DIM);
-        }
-    }
     cv_oy = 0;
 }
 static void perc_cards(void)
@@ -345,7 +335,7 @@ static void perc_cards(void)
 }
 static void draw_perc(const brk_status_t *st)
 {
-    uint32_t v = ui.pvoice % 3u, top;
+    uint32_t v = ui.pvoice % 3u, top, end = pg_end() - 44u;
     uint32_t sig = sig_of(perc_voice(v), sizeof(perc_voice_t)) ^ (v * 2654435761u) ^ ez_idx() * 40503u ^
                    (uint32_t)set.brk * 7919u ^ kit_has * 131u ^ sig_of(perc_x(v), PX_N) * 31u;
     if (kv_sig)
@@ -358,10 +348,10 @@ static void draw_perc(const brk_status_t *st)
         perc_pic_start(v, perc_voice(v), kv_rgb_n, PW_W, pw_job_ms);
         pw_poll();
     }
-    for (top = 0; top < KV_PH; top += 60u) {
-        uint32_t h = KV_PH - top < 60u ? KV_PH - top : 60u;
-        cv_begin(240, h, C_BLACK);
-        perc_picture(st, (int32_t)top);
+    (void)st;
+    for (top = 0; top < end; top += 60u) {   /* (over the lower row, SOUND and SHAPE) */
+        cv_begin(240, end - top < 60u ? end - top : 60u, C_BLACK);
+        perc_picture((int32_t)top);
         cv_blit(0, 44u + top);
     }
 }
