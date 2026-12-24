@@ -421,7 +421,8 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         }
     } else if (now < head_until) {       /* (head_say: two small lines) */
         text_in(6, 0, 214, 13, head_l[0], C_AMB, 1, 1);
-        text_in(6, 12, 214, 14, head_l[1], C_WHITE, 1, 1);
+        if (head_l[1][0])
+            text_in(6, 12, 214, 14, head_l[1], C_WHITE, 1, 1);
     } else {
         if (st->playing) {               /* a play triangle, or a stop square */
             int32_t r;
