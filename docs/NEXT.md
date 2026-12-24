@@ -27,8 +27,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   to try and its button or keys blink; done once, it never comes back. SYSTEM › SETUP's HINTS turns them off, or back
   on from the first. Yours has none, unless you turn them on.
 - MOTION's two tabs are in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show them.
-- SEQ while playing: once you edit a step or turn a lane's knob, the line you edit stays put until you stop (it went
-  on following the bar playing). GROOVE K2 FOLLOW OFF never follows.
+- SEQ while playing: once you edit a step or turn a row's knob, the row you edit stays put until you stop (it went on
+  following the bar playing).
 - HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
   **8TH SN B** (BBBB BAAA), **16TH SN A** (BBAA ABAA) and **16TH SN B** (AABB BABB).
 - KICK › DIST's and EQ's tabs at the foot easier to read: never squeezed letters any more (DRIVE ENV's tab is ENV,
@@ -63,3 +63,19 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   stays, five detents left.
 - **KICKS: KICK KEYS OFF is a pause.** A rhythm you latched waits while the keys are slices, and plays again when KICK
   KEYS comes back on. SEL held, the white keys go on playing the rhythms: SEL's knobs and black keys under the other hand.
+- **SEQ, a whole pattern on one page.** ALGORITHM walks its rows: the pattern's own (P), the break's, the kick's bars, the
+  snare's, the hat's, the clap's; the map on top shows the four bars. The same four knobs on every drum: HITS, ROTATE, BEAT
+  (4X4 on the kick, 5+13 on the snare and the clap, OFFBEAT on the hat), LENGTH. BAR, LANE, FULL, GROOVE and STEP are gone
+  into it; EDIT on a drum's row opens that drum.
+- **A pattern brings its kick, its break and its BRK SEQ pattern**: SEQ's P row. SAME: the one you have stays. SWING is
+  there too, one for every pattern.
+- **A bar written goes on**: four kicks on bar 1 are on every bar. The bars after the one you write follow it while they are
+  the same as it was: to change bar 3 alone, write bar 3, then put bar 4 back. Patterns you saved with equal bars too.
+- **Hold several steps, turn once**: NOTE, ROLL (HITS until now), CHANCE, NUDGE, on all of them.
+- **SEL + ARP copies the bar in hand** and pastes it on another, its steps' settings with it; a kick's bar onto a key of KICK
+  KEYS too. SEL + SEQ copies the pattern with its kick and its break. SEQ held with a key, K1 or REC is gone: SEL + ARP,
+  ROTATE and SEL + REC do it.
+- **The break step by step, where the break is**: STEP's page is gone, what it did is on the break's rows: stop, REC on SEQ, and
+  the white keys write one step after the other; the last black key a REST, OCT+ and OCT- a step on or back, K3 the ROLL of
+  the key still held.
+- **KICK KEYS** is SEQ again: ALGORITHM the key. SEL + REC empties it, and SEL + SAVE takes back a paste or a clear there too.

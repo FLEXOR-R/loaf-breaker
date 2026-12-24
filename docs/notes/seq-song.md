@@ -2,6 +2,37 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **SEQ is one page, PATTERN, and KICK KEYS beside it** (24 Dec 2026, the next LOAF BREAKER, step S1c, branch `next`; FLEXOR, 19 Dec: "Algorithme pour les
+  onglets du bas"; "rester sur une seule ligne"). seq.c's SQ_DOOR and KQ_DOOR (ui/page.h's doors): SELECT, or SEQ again, the two tabs. What is said below of BAR,
+  LANE, FULL, GROOVE, STEP, of SEQ held + a key, K1, REC is what was before.
+  PATTERN: ui.seqv SV_SCENE (5) the P row in hand, else SV_BAR (1) and ui.seq_lane the row (SL_*); it opens on the first drum's bar 1 (`sq_in`). ALGORITHM
+  (`sq_algo`) P, BRK 1-16, 17-32, each drum's bars, round. The picture `sv_bar_picture`: `sv_scene_line` (the P row in words; all on SAME: "SAME: THE SOUND YOU
+  HAVE STAYS"), the four bars' map, `sv_brk_row`, the drums (`sv_cell`). LANE's and FULL's pictures stay in the source, compiled out (MS_NOLANE, MS_NOFULL).
+  - THE P ROW, what a pattern brings with it: `scene_get` / `scene_in` / `scene_put` on kfxm.sck (0 SAME, 1-20), kfxm.scb (0, 1 + the break's saved number),
+    the pattern's BRK SEQ (`pl_own_get` / `pl_set`, set2.pbp; PL_SAME, PL_THEBREAK); K4 SWING, one for all ("ALL"). A knob's left end is SAME; the breaks in
+    the player's order; a break is asked as ALGORITHM asks it (at rest, playing: the loop's end), a BRK SEQ pattern comes at the bar's end and ends a BRK CHAIN.
+  - The rows' knobs, the same on every drum: HITS, ROTATE (`seq_rotate`, the row's every bar, its steps' settings with it), BEAT (`LANE_BEAT`: 4X4, 5+13,
+    OFFBEAT; left CLEAR), LENGTH. The drum's SOUND left the row: EDIT opens the drum, the kick is P's K1. The break's rows: SLICE (REST LOOP 1-16) PITCH ROLL
+    REVERSE; a step's HITS X2-X4 of before still play, shown left of OFF until turned.
+  - A BAR WRITTEN GOES ON (`sl_put_on`): HITS, BEAT, a step pressed, SEL + REC write the bar and those after it for as long as they are the same as it was;
+    the map frames the bars just written, white, 0.7 s (`put_bars`). Never `sl_set`: the Studio, the live record. A held step's settings, a paste: their bar alone.
+  - SEVERAL STEPS HELD: `note_keys` (16 bits, `note_at` the pattern and the row they are of: `sq_held` empties them when either changes), ui.note_key the last
+    pressed, its values on the cards; `step_knob` moves its value and gives it to all; as they come up they toggle unless a knob was turned meanwhile.
+  - REC, stopped, on a break's row: STEP's heir. `step_entry`; `step_write` at `rec_step` (from the step in hand), then the next, the row following; the last
+    black key a REST; OCT+ OCT- a step on, back (`rec_move`: NEXT STEP, STEP BACK); a white key still held: the four cards its step's (`step_tgt`, `brk_at`).
+  - SEL + ARP: `bar_copy_paste`, `clip_bar` (the bar itself, 16 steps with their ROLL CHANCE NUDGE and note; a run-time clip): onto a bar of the same kind of any
+    pattern; a kick's onto a key of KICK KEYS (`kq_copy`); one clip with the bank's: the last copied. On P: SEL + SEQ COPIES A PATTERN. SEL + SEQ `pat_copy_paste`
+    takes the scene with it, `undo_mark` / `undo_pattern` hold it too (`undo_sc`: sck, scb, pbp; before, a paste forgot the kick and the break).
+  - PRESETS stops on a pattern that has only a KICK, a BREAK or a BRK SEQ of its own (`pat_wrote`). FOLLOW has no knob left: ON, a save that holds it OFF is
+    respected (bk[BK_SEQ] bit 0; `follow 0` in a scenario).
+  - Repaired on the way: SEQ held + K1 on a break's row turned the fourth byte of its steps, the drums' lengths and bars 3-4 (0.9.138 has it still); a step
+    of the break written with REC took the key's own settings' knobs first (keys.c `key_tuned`); the Studio's UNDO undid the page the FM-1 showed, a pattern
+    now whatever it shows (studio.c op 6, `undo_pattern`).
+  - In the scenarios: `go P`, `go BRK1`, `go K2` .., `expect row, held, put, skick, sbrk, bar_K1, note_5, open_5, roll_K5, chance_K5, nudge_K5, slice_5, pitch_5,
+    sroll_5, rev_5` (`sq_cmd`, `sq_probe`). scenerow, bargoes, stepsheld, barcopy, stepheir; seqview, seqbsq, seqfollow, seqtools, stepbrk, drumrec, seq,
+    lanes, kick64 walked again.
+  - Left as it is: a snare's, a hat's, a clap's steps 33-64 share the ROLL CHANCE NUDGE of 1-32 (no room in the saves): a bar pasted on bar 3 gives them to bar 1
+    too. LENGTH 32 to 64 shows bars 3-4 as they were, not a copy of 1-2.
 - Patterns (10 Nov 2026, 0.197): 64, four groups of 16 (`NGRP`, `NPAT_ALL`); the group in RAM is pats.p/kn/hits and
   steps.b (`set.pgrp`; `set.pattern` its slot; `pat_cur()` 0..63; `pat_go()` brings one in). Each group has its own
   objects (OBJ_PG0/KG0/SG0 + g; NG0's first is KICK 11-20 since 0.9.2, the others unused); SAVE (`store_all`) writes 11 (with OBJ_KLAB, OBJ_KMEM2, OBJ_KFXM, OBJ_DX, OBJ_KX2 since 0.9.45). Every drum 16, 32 or 64 steps (0.9.30, FLEXOR): the snare's, hat's, clap's bars 3-4 of all four groups in `dx` (OBJ_DX = OBJ_NG0 + 2, read through `dx_of`; `dx_tp` for a drop's pattern from another group), 64 = PAT_LEN bits 5-7 (`LEN64`), SEQ lanes S3 S4 H3 H4 C3 C4; their steps 33-64 share 1-32's stepb. Leaving a group with unsaved changes while playing is

@@ -71,3 +71,10 @@
   0.9.138 opens a save with THE BREAK as SAME, a SAVE there keeps the byte, and here it is THE BREAK again (measured both ways).
   Seen and left: with the FM-1 stopped a new FM-1's PERFORM is black until something plays (WAVEFORM, `bk[BK_VIEW]` 0), where the slices would show
   what the page is for: S6's factory to say; KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.
+- **SEQ on its doors** (24 Dec 2026, step S1c, branch `next-s1c`): PATTERN, a whole pattern on one page with what it brings (its kick, its break, its BRK SEQ),
+  and KICK KEYS. All of it is in seq-song.md's first entry and kick-keys.md's; the plan's 2.3 word for word but for what follows.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: a held step's settings and a paste write their own bar, only steps go on to the
+  next bars; a pattern that has only a kick or a break of its own counts as written on PRESETS' wheel; RESET on KICK KEYS can be taken back too; step by
+  step, the writing starts from the step in hand, not from step 1; the P row has no copy of its own (the screen says SEL + SEQ). A name for a pattern
+  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings.
+  On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.

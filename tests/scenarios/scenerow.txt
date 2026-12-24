@@ -99,6 +99,38 @@ turn PRESET -1 10
 wait 200
 expect pattern 0
 expect kslot 5
+# a kick taken by hand, then a bar's HITS undone: the P row hasn't changed, the kick stays the hand's
+press SEL
+wait 40
+turn PRESET 1 10
+wait 40
+release SEL
+wait 100
+expect kslot 6
+expect skick 6
+go K1
+turn K1 1 10
+wait 60
+expect bar_K1 9361   # (HITS 5: 1 5 8 11 14)
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 100
+expect_msg UNDO
+expect bar_K1 4369
+expect kslot 6
+expect skick 6
+press SEL
+wait 40
+turn PRESET -1 10
+wait 40
+release SEL
+wait 100
+expect kslot 5
+go P
+wait 60
 # SEL + REC: its three SAME, its steps kept; SEL + SAVE: back
 press SEL
 wait 40
