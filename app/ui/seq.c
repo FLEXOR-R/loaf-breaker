@@ -322,7 +322,7 @@ static void pat_copy_paste(void)
             clip_steps[k] = steps.b[cur][k];
         for (k = 0; k < 6u; k++)
             clip_dx[k] = dx.b[set.pgrp % NGRP][cur][k];
-        clip_pbp = set2.pbp[all % 64u];  /* (3 Dec 2026: its BRK SEQ pattern too) */
+        clip_pbp = (uint8_t)pl_own_get(all);   /* (3 Dec 2026: its BRK SEQ pattern too) */
         clip_from = (int8_t)all;
         int_text((int32_t)all + 1, t + 1);
         app_say("COPIED", t);
@@ -336,9 +336,9 @@ static void pat_copy_paste(void)
         steps.b[cur][k] = clip_steps[k];
     for (k = 0; k < 6u; k++)
         dx.b[set.pgrp % NGRP][cur][k] = clip_dx[k];
-    set2.pbp[all % 64u] = clip_pbp;
-    if (clip_pbp && clip_pbp - 1u < PL_WHEEL && clip_pbp - 1u != set2.pl_cur % PL_WHEEL) {
-        set2.pl_cur = (uint8_t)(clip_pbp - 1u);
+    pl_own_put(all, clip_pbp);
+    if (clip_pbp < PL_WHEEL && clip_pbp != set2.pl_cur % PL_WHEEL) {
+        set2.pl_cur = clip_pbp;
         poly_push();
     }
     pat_apply();

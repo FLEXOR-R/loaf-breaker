@@ -1083,6 +1083,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
 {
     bkm_seq++;                           /* (a detent may change a key's function: bkf_mask afresh) */
     ui.touched = 1u;
+    foot_off();
     if (bw_b && (LB_BORROW ? k != EN_SELECT : k >= EN_K1 && k <= EN_K4))
         bw_used = 1u;
     if (ui.page == PG_KICK && k >= EN_K1 && k <= EN_K4 && !(btn & 1u << B_SEL))
@@ -1630,6 +1631,9 @@ static void input(void)
     kdn = keys & ~ui.keys;
     kup = ui.keys & ~keys;
     bdn = btn & ~ui.btn;
+    if (kdn | bdn)
+        foot_off();
+    hear_poll(now);
 #if LB_AG
     if (kdn | bdn)
         ag.t = now;                      /* (23 Dec 2026: LEVEL hears the kicks in silence once nothing is touched) */
@@ -3849,6 +3853,14 @@ static void draw_foot(const brk_status_t *st)
     char t[16];
     int ed = edit_page();
     draw_tabs();
+    if (foot_l) {                        /* (foot_say's line, in the cards' place) */
+        uint32_t h = ed ? 48u : 34u;
+        cv_begin(240, h, C_BLACK);
+        cv_rect(2, (int32_t)h - 30, 236, 24, C_BLOCK);
+        text_in(2, (int32_t)h - 30, 236, 24, foot_l, C_WHITE, 1, 0);
+        cv_blit(0, 240u - h);
+        return;
+    }
     if (ed && !ui.sel_foot && ui.shown < 0 && foot_pad() < 0 && !ui.x2_focus && !ui.kil_focus) {
         if (ui.page == PG_KICK)          /* (the part's knobs: its cards, as large as they were) */
             kick_cards();
@@ -4430,6 +4442,8 @@ void app_frame(void)
         head_until = 0u;
         ui.redraw |= RG_HEAD;
     }
+    if (now >= foot_until)
+        foot_off();
     /* the header's own state: playing, the tempo, the break */
     if (!st.playing)
         ui.seq_manual = 0u;

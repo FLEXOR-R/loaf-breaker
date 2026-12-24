@@ -157,13 +157,13 @@ static void pbp_poll(void)
         return;
     }
     seen = (int32_t)p;
-    b = set2.pbp[p];
+    b = pl_own_get(p);
     if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0))   /* (8 Dec 2026: a BRK CHAIN playing or asked wins over the pattern's own) */
         return;
-    if (!b || b - 1u >= PL_WHEEL || b - 1u == set2.pl_cur % PL_WHEEL)
+    if (b >= PL_WHEEL || b == set2.pl_cur % PL_WHEEL)   /* (PL_THEBREAK: S1b's) */
         return;
     pl_next = 0xFFu;
-    set2.pl_cur = (uint8_t)(b - 1u);
+    set2.pl_cur = (uint8_t)b;
     poly_push();
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
 }

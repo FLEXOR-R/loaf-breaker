@@ -2777,8 +2777,22 @@ _Static_assert(offsetof(pats_t, hits) == offsetof(pats_t, kn) + sizeof(((pats_t 
 static uint32_t grp_sum;                 /* the group's hash as it came in or was saved */
 static uint8_t grp_new;                  /* the group has none of its own objects yet (an older save's P1-16) */
 static uint32_t pat_cur(void) { return set.pgrp % NGRP * NPAT + set.pattern % NPAT; }   /* 0..63 */
-static void pl_assign(void) { set2.pbp[pat_cur() % 64u] = (uint8_t)(set2.pl_cur % PL_WHEEL + 1u); }   /* (the BRK SEQ
-                                          * pattern playing now the pattern's own, set2.pbp) */
+/* a pattern's own BRK SEQ pattern, set2.pbp[p] (0 none, 1 + its code, 0xFF THE BREAK): read and written here only (24 Dec
+ * 2026). w: a code of the wheel, 0..PL_WHEEL - 1; PL_THEBREAK, the break as it was recorded (0.9.138 reads it as none);
+ * PL_SAME, none: what plays goes on (0xFF, as pl_next's and drop_ppick's "none asked") */
+#define PL_THEBREAK 0xFEu
+#define PL_SAME 0xFFu
+static uint32_t pl_own_get(uint32_t p)
+{
+    uint32_t b = set2.pbp[p % 64u];
+    return b == 0xFFu ? PL_THEBREAK : b && b <= PL_WHEEL ? b - 1u : PL_SAME;
+}
+static void pl_own_put(uint32_t p, uint32_t w)
+{
+    set2.pbp[p % 64u] = (uint8_t)(w == PL_THEBREAK ? 0xFFu : w < PL_WHEEL ? w + 1u : 0u);
+}
+static void pl_assign(void) { pl_own_put(pat_cur(), set2.pl_cur % PL_WHEEL); }   /* (the BRK SEQ pattern playing now the
+                                          * pattern's own) */
 static uint32_t grp_hash(void)
 {
     const uint8_t *r[4] = {(const uint8_t *)pats.p, pats.kn[0], steps.b[0], (const uint8_t *)dx.b[set.pgrp % NGRP]};
@@ -4790,7 +4804,7 @@ static void scene_factory(void)          /* PROTOTYPE: a new FM-1's (and RESET A
         p->kick2 = KR_MASK[F[i][1]];
         kfxm.sck[1u + i] = F[i][2];
         kfxm.scb[1u + i] = F[i][3];
-        set2.pbp[1u + i] = F[i][4];
+        pl_own_put(1u + i, F[i][4] - 1u);
     }
     for (i = 0u; i < 2u; i++) {
         for (k = 0u; k < 4u; k++)

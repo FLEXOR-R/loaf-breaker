@@ -1517,6 +1517,77 @@ static void head_say(const char *a, const char *b, uint32_t ms)   /* (the two po
     head_until = plat_ms() + ms;
     ui.redraw |= 1u;               /* RG_HEAD */
 }
+/* THE FOOT'S LINE (24 Dec 2026): one line in the four cards' place for 1.5 s, or until the next press or turn: what a knob
+ * waits for (DISTO FIRST), why a key does nothing. The pointer kept: a constant's (ui/words.c), or a static text's.
+ * Drawn by draw_foot */
+static const char *foot_l;
+static uint32_t foot_until;
+static void foot_say(const char *s)
+{
+    foot_l = s;
+    foot_until = plat_ms() + 1500u;
+    ui.redraw |= RG_FOOT;
+}
+static void foot_off(void)
+{
+    if (foot_l)
+        ui.redraw |= RG_FOOT;
+    foot_l = 0;
+}
+/* A SHORT LIST ON A KNOB (rule 6: a wheel never loses what a save holds): the value after v, d detents on, in list[0..n-1].
+ * A v that isn't in the list (saved by another version, made by the Studio) is shown by the page under its own name; turned,
+ * it leaves for the list's first (right) or last (left), and past either end it is found again, until another page, part,
+ * kick or pattern. The list's address tells one wheel from another: a table of its own a wheel */
+static struct { const uint8_t *l; uint32_t at, v; } wheel_own;   /* (that value: its list, where it was met) */
+static __attribute__((unused)) uint32_t wheel_step(uint32_t v, int32_t d, const uint8_t *list, uint32_t n)
+{
+    uint32_t at = 2166136261u, i, m;
+    for (i = 0; i < POS_N; i++)
+        at = (at ^ ui.pos[i]) * 16777619u;
+    if (ui.page == PG_KICK || KEQ_PG || ui.page == PG_FX)
+        at += set.kslot;
+    if (ui.page == PG_SEQ || ui.page == PG_CHAOS)
+        at += pat_cur() << 8;
+    for (i = 0; i < n && list[i] != v; i++)
+        ;
+    if (i == n) {
+        wheel_own.l = list;
+        wheel_own.at = at;
+        wheel_own.v = v;
+    } else if (wheel_own.l != list || wheel_own.at != at)
+        wheel_own.l = 0;
+    m = n + (wheel_own.l != 0);          /* (its place: n, between the last and the first) */
+    for (; d; d += d > 0 ? -1 : 1) {
+        if (m == n && i == (d > 0 ? n - 1u : 0u))
+            break;                       /* (none: the wheel stops at its ends) */
+        i = (i + (d > 0 ? 1u : m - 1u)) % m;
+    }
+    return i == n ? wheel_own.v : list[i];
+}
+/* WHAT IS TURNED IS HEARD (the players' review, 23 Dec 2026): stopped, EDIT's sound plays once, 140 ms after its knob or its
+ * PRESETS rests; playing, never: no hit on a stage that a hand didn't play. page.c asks (LY_HEAR), input polls. Not while
+ * REC writes: put aside for that hit */
+static uint32_t hear_t;
+static uint8_t hear_pg;
+static void hear_ask(void)
+{
+    if (!LAY_HEAR || playing_now())
+        return;
+    hear_t = plat_ms() | 1u;
+    hear_pg = ui.page;
+}
+static void hear_poll(uint32_t now)
+{
+    uint8_t r = ui.rec;
+    if (!LAY_HEAR || !hear_t || now - hear_t < 140u)
+        return;
+    hear_t = 0u;
+    if (playing_now() || ui.page != hear_pg)
+        return;
+    ui.rec = 0u;
+    midi_drum(IS_PERC ? ui.einst : DR_KICK);
+    ui.rec = r;
+}
 
 static void say_int(const char *what, int32_t v, const char *unit)
 {
