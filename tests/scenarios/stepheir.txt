@@ -188,12 +188,14 @@ expect slice_22 1
 expect sroll_22 0
 expect slice_16 9
 expect sroll_6 2
-# HOME, REC on, stopped: step after step there too; the last black key its own function
+# REC on, then HOME, stopped: step after step there too; the last black key its own function; REC there: off
+turn ALGO 1 10
+wait 60
+tap REC
+wait 60
 tap HOME
 wait 200
 at PERFORM
-tap REC
-wait 60
 tapkey w3
 wait 60
 expect_msg REC STEP / 2 / 32
@@ -204,3 +206,6 @@ expect recstep 1
 expect slice_2 1
 tap REC
 wait 60
+tapkey w3
+wait 60
+expect slice_2 1
