@@ -37,7 +37,7 @@ MODS = ["SEL", "REC", "HOME", "LFO", "EDIT", "FX", "ENV", "ARP", "SEQ", "GLO"]
 KEEP = {"wait", "press", "release", "tap", "key", "tapkey", "strum", "turn", "spin", "master", "midi", "clock", "jack",
         "sysex", "kset", "layout_0953", "layout_0961", "ensure_play", "ensure_stop", "usb", "splash"}
 REBOOTS = {"reboot", "power"}
-# kset's names (ui/main.c), their ranges as the knobs give them
+# kset's names (ui/host.c), their ranges as the knobs give them
 KSET = [("disto", 0, 100), ("disto2", 0, 100), ("drive", 0, 100), ("sub", 0, 100), ("punch", 0, 100), ("grit", 0, 100),
         ("click", 0, 100), ("subdrv", 0, 100), ("tdrive", 0, 100), ("tmode", 0, 4), ("tamt", 0, 100),
         ("eqlow", -12, 12), ("eqmid", -12, 12), ("eqhigh", -12, 12), ("drop", -50, 50), ("dshape", -50, 50),

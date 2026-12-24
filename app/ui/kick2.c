@@ -49,7 +49,7 @@ static void mk_turn(uint32_t id, int32_t d);
 static uint32_t mk_dices(void);
 static void k2_val_in(uint32_t id, int i, char *t);
 static uint8_t k2_offz;                  /* (TAIL's K4: AIR turned down to nothing last) */
-static uint8_t sk_quiet;                 /* (track.c: a preset, a motion putting a knob back: nothing said, no safety) */
+static uint8_t sk_quiet;                 /* (selk.c: a preset, a motion putting a knob back: nothing said, no safety) */
 static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
 static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
 {

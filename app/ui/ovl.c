@@ -513,17 +513,17 @@ static void ovl_step(int32_t d)          /* (0.9.52, FLEXOR: ALGORITHM, the effe
     app_say(OVL_NAME[e], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void mo_value(int i, char *t);   /* (0.9.85: ARP › MOTION, track.c) */
+static void mo_value(int i, char *t);   /* (0.9.85: ARP › MOTION, motion.c) */
 static void mo_turn(int i, int32_t d);
 static void draw_motion(void);
-static void as_value(int i, char *t);   /* (0.9.85: ARP › ASSIGN, track.c) */
-static uint8_t as_rec;                   /* (0.9.93: REC ASN: track.c's ASSIGN page for REC + K1-K4) */
+static void as_value(int i, char *t);   /* (0.9.85: ARP › ASSIGN, assign.c) */
+static uint8_t as_rec;                   /* (0.9.93: REC ASN: assign.c's ASSIGN page for REC + K1-K4) */
 static void as_turn(int i, int32_t d);
 static void draw_assign(void);
-static void hk_value(int i, char *t);   /* (0.9.86: ARP › HOME K4, track.c) */
+static void hk_value(int i, char *t);   /* (0.9.86: ARP › HOME K4, assign.c) */
 static void hk_turn(int i, int32_t d);
 static void draw_hk4(void);
-static void ms_value(int i, char *t);   /* (0.9.86: ARP › M SET, track.c) */
+static void ms_value(int i, char *t);   /* (0.9.86: ARP › M SET, motion.c) */
 static void ms_turn(int i, int32_t d);
 static void draw_mset(void);
 static void ovl_value(int i, char *t)

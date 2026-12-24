@@ -205,7 +205,7 @@ static void kpre_extra(uint32_t p)
     if (kt_extra(p, set.ksyn, &klab.cur, set.keq))
         changed_fx();
 }
-static void kick_fresh(void);            /* (track.c: the kick selected as it starts, its EQs and FX slots with it) */
+static void kick_fresh(void);            /* (reset.c: the kick selected as it starts, its EQs and FX slots with it) */
 /* LOAF BREAKER: OUT's K4 PRESET: the built-in kicks (KICK_PRESET_ORD's round, 0.9.39), then COPY KICK 1..20: that
  * memory's kick, its SYNTH and its knobs (KNOBS, CLEAN SUB, BASS, MORPH) onto the kick selected, its volume kept.
  * ui.kpreset: a built-in's table index (< KICK_PRESETS: what kick_lab_t.pre stores, + 1), or KICK_PRESETS + n, COPY K n */
@@ -266,7 +266,7 @@ static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything
     changed_kick();
     changed_fx();
 }
-static int kick_pick_at_drop(int32_t d);   /* (main.c: a build running, the kick picked for the drop) */
+static int kick_pick_at_drop(int32_t d);   /* (scene.c: a build running, the kick picked for the drop) */
 static void lu_all_stop(void);           /* (below: MATCH ALL stopped, back on the kick it began on) */
 static void kick_mem_turn(int32_t d)
 {
@@ -2498,7 +2498,7 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
  * whose ends do nothing, or only spoil the kick, stops where it still serves (measured on his kick 12 and the built-ins,
  * KICK LAB's audit): lo .. hi in hundredths of its whole travel. A turn that would go past does nothing; a value saved
  * past it stays, and comes back in; its bar is that travel, its value as ever. DISTO, X FREQ, GLUE and the EQs keep
- * theirs whole (his answers); SCREAM ends at 60 (his too), SCREECH too (track.c selk_turn, wherever they are turned) */
+ * theirs whole (his answers); SCREAM ends at 60 (his too), SCREECH too (selk.c selk_turn, wherever they are turned) */
 typedef struct { uint8_t pg, i, lo, hi; } k2_rg_t;
 #define K2_LAYER(l) (0x80u | (l))        /* (the page of layer l) */
 static const k2_rg_t K2_RG[] = {

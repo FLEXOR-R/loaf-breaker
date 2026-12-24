@@ -3,7 +3,7 @@
 """The player's drum samples (LOAF BREAKER 0.9.45, FLEXOR: the site's IMPORT page) as the page makes them: a snare,
 a hat and a clap from any WAVs, each trimmed (the silence before it, the tail once quiet), at most a second, its peak
 at -0.3 dBFS, faded out, at the highest rate that lets the three fit (22050, then 16000, then 11025 Hz: the kit is
-8 KB of flash, app.c KIT_AT), IMA ADPCM as the breaks; then the SysEx frames that write it (zone 2, ui/main.c
+8 KB of flash, app.c KIT_AT), IMA ADPCM as the breaks; then the SysEx frames that write it (zone 2, ui/studio.c
 kit_sysex). For the tests:
     python3 tools/kit_frames.py SN=FILE.wav:NAME HH=FILE.wav:NAME CP=FILE.wav:NAME > build/kit.txt   a host scenario
     python3 tools/kit_frames.py --kit SN=... OUT.bin                                                  the image"""

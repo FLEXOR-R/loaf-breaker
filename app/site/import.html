@@ -4,7 +4,7 @@
      and clap on the FM-1. Each sample is trimmed (the silence before it, its tail once quiet, a second at most), its
      peak at -0.3 dBFS, faded out, then all three at the highest rate that fits the FM-1's 8 KB for them (22.05, 16 or
      11.025 kHz; shortened if they still don't), IMA ADPCM as the breaks (tools/kit_frames.py makes the same kit), and
-     written over Web MIDI SysEx (ui/main.c kit_sysex, zone 2: F0 7D 43 48 0x2N 7-bit-packed DATA F7). The preview plays
+     written over Web MIDI SysEx (ui/studio.c kit_sysex, zone 2: F0 7D 43 48 0x2N 7-bit-packed DATA F7). The preview plays
      the ADPCM decoded again: what the FM-1 will play. On the FM-1 each drum's PRESET has one more, the last: the
      sample. tools/site_style.py puts it at import/ on the site, with the site's style and header. -->
 <html lang="en">

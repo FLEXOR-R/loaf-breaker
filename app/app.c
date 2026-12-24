@@ -186,7 +186,7 @@ typedef struct {
     uint8_t max_out;                     /* LOAF BREAKER: GLOBAL MORE's MAX OUT, the output's most at MASTER full: 0
                                           * the default (-3 dB), else 1 + its dB under full scale (0..12) */
     uint8_t selk_asg;                    /* SEL + K2's function (bits 0-3), SEL + K4's (4-7): 0 their own (TERROR 2,
-                                          * TERROR), else ENV KNOB's choice (track.c's SK_CODE) */
+                                          * TERROR), else ENV KNOB's choice (selk.c's SK_CODE) */
     /* (appended: LOAF BREAKER's SEL + K1 and K3 assignable too; an older save's: DUCK, COMP) */
     uint8_t selk_asg2;                   /* SEL + K1's (bits 0-3), SEL + K3's (4-7), as selk_asg */
     /* (appended: LOAF BREAKER's BUILD part of ENV, drops unlike each other; an older save's: as they were) */
@@ -623,7 +623,7 @@ typedef struct {
     uint8_t pbp[64];                     /* (3 Dec 2026, FLEXOR: "un systeme de break patterns assignables a chaque pattern
                                           * classique") each pattern's BRK SEQ pattern, 1 + its code (BP1-BP16, a preset, a
                                           * scheme); 0 none: the BRK SEQ pattern playing stays. Set as one is picked on it
-                                          * (pl_assign), put back as the pattern comes in (main.c pbp_poll) */
+                                          * (pl_assign), put back as the pattern comes in (scene.c pbp_poll) */
     uint8_t un_tag, un_base, un_n;       /* (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer
                                           * absolument tous mes paramètres") the player's own breaks named in the save, so a
                                           * backup read elsewhere (the VST) finds them by name: UN_TAG, the number of the
@@ -2604,7 +2604,7 @@ typedef struct {
     uint8_t tag, rsv[3];
     uint8_t fn[MO_N][MO_LANES];          /* (each lane's function, 1 + SK_*; 0 empty) */
     uint8_t pat[64];                     /* (each pattern (NPAT_ALL, asserted below)'s motion: 0 OFF, a code of
-                                          * track.c's MO_KIND_NAME: 1..4 M1-M4, 8..11 M5-M8, the others chains) */
+                                          * motion.c's MO_KIND_NAME: 1..4 M1-M4, 8..11 M5-M8, the others chains) */
     uint8_t v[MO_N][MO_LANES][MO_STEPS];
 } motion_t;
 _Static_assert(sizeof(km2_t) + sizeof(motion_t) <= 3840u, "km2 and the motions share a store object");
@@ -2810,7 +2810,7 @@ static void lu_all_stop(void);           /* (ui/kick.c: LEVEL's MATCH ALL stoppe
 static uint8_t grp_unsaved;              /* (the group in RAM came back from park: changed whatever its hash) */
 static int grp_changed(void) { return grp_new || grp_unsaved || grp_hash() != grp_sum; }
 static uint8_t wiped;                    /* LOAF BREAKER (0.263): SYSTEM › RESET WIPE MEMORY done: nothing saved until a
-                                          * restart (track.c wipe_step) */
+                                          * restart (reset.c wipe_step) */
 static int klab_save(void);
 static int grp_save(void)                /* the group in RAM to its objects: 1 done */
 {
@@ -3441,7 +3441,7 @@ static uint8_t kk_lat;                   /* (18 Dec 2026, FLEXOR: "une fonction 
                                           * rhythm once let go (on every page, as a latched X2), the same key again or
                                           * another key that one instead; LATCH OFF, K2 OFF or STOP end it */
 static int8_t kr_lat = -1;               /* (the latched key 0..14, -1 none) */
-static int8_t kr_key = -1;               /* (the key 0..14 held on HOME › KICKS, -1 none; main.c) */
+static int8_t kr_key = -1;               /* (the key 0..14 held on HOME › KICKS, -1 none; kkeys.c) */
 /* (18 Dec 2026, a TEST, issue #10) the white keys' kick rhythms, a bit a 16th of the bar; 0: TRI's triplets */
 static const uint16_t KR_MASK[15] = {0x1111u, 0x5555u, 0xFFFFu, 0u, 0x0101u, 0x0041u, 0x0441u, 0x0445u, 0x4441u,
                                      0x0401u, 0x1249u, 0x4949u, 0x4444u, 0x1113u, 0xD111u};
@@ -3990,7 +3990,7 @@ static const bank_slot_t *bank_check(const uint8_t *bank, uint32_t size, uint32_
 
 /* LOAF BREAKER (0.9.32, from CHOPPAH 1.4, FLEXOR: the site's BREAKS page): the player's own breaks, in two banks
  * (zones) of up to CU_MAX each, outside the store's objects, written whole over USB from the site's break manager
- * (app_sysex, ui/main.c). Present, they come after the bank's, zone 0's then zone 1's (the breaks saved by number
+ * (app_sysex, ui/studio.c). Present, they come after the bank's, zone 0's then zone 1's (the breaks saved by number
  * keep theirs); a RESET ALL and WIPE MEMORY leave them (not in the store map).
  * Zone 0: PLAT_XDATA0 (16 KB) and the data area's start up to the KICK LAB's object (0xB6000), one run of 140 KB;
  * zone 1: PLAT_XDATA1 (92 KB, up to the settings). In the two XDATA windows the update loader takes a sector whose
@@ -4064,7 +4064,7 @@ static int cu_at_ok(uint32_t at, uint32_t n)
 }
 /* LOAF BREAKER (0.9.45, FLEXOR: the site's IMPORT page): the player's drum samples, a kit of three (the snare, the hat,
  * the clap), IMA ADPCM, in the two sectors of OBJ_BLE (0xDE000, 8 KB: no Bluetooth in LOAF BREAKER, nothing else
- * writes there), written whole over USB SysEx (zone 2, ui/main.c kit_sysex) and read where they lie as they play
+ * writes there), written whole over USB SysEx (zone 2, ui/studio.c kit_sysex) and read where they lie as they play
  * (perc_set_sample). A 16-byte header {KIT_MAGIC, the crc32 of what follows it, its size, 0}, then for each drum
  * {offset from the kit's start, its samples, its rate, its name (12)}, 24 bytes, then the data. WIPE MEMORY erases it
  * (the store map's), RESET ALL leaves it */

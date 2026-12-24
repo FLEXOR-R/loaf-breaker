@@ -1415,7 +1415,7 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint8_t pl_next = 0xFFu;          /* (PRESETS playing: the pattern asked, in at the bar's end) */
-static int poly_pick_at_drop(int32_t d);   /* (main.c: a build running, the BRK SEQ pattern picked for the drop) */
+static int poly_pick_at_drop(int32_t d);   /* (scene.c: a build running, the BRK SEQ pattern picked for the drop) */
 /* (8 Dec 2026, FLEXOR: "des chains de break pattern pour chaîner des patterns de break ... B1 jusqu'à B8") chain c of
  * BRK SEQ patterns picked on BRK SEQ's wheel (after its patterns and presets): its first in at the bar's end (stopped,
  * or already playing: at once), each place then played for its own bars (its longest lane), round */
@@ -1548,7 +1548,7 @@ static void poly_key(uint32_t i)         /* a white key: the row's step on or of
     if (r < PL_MIX)
         pl_toggle(r / 4u, (r % 4u) * 16u + (i & 15u));
 }
-static void pl_toggle(uint32_t l, uint32_t s)   /* (lane l's step s; the Studio's grid too, main.c edx_view) */
+static void pl_toggle(uint32_t l, uint32_t s)   /* (lane l's step s; the Studio's grid too, studio.c edx_view) */
 {
     if (l >= 5u || s >= pl_n(l))         /* (a lane under 16 steps: its keys 1 .. n) */
         return;

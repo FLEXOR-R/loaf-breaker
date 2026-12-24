@@ -1,0 +1,1638 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER: the site's pages over USB SysEx: the breaks (cu_*), the Studio (ed_*, edx_*), the drum samples; app_sysex. (Part of app.c's
+ * unity: included by main.c, where this code was until 24 Dec 2026.) */
+
+/* the break manager (the site's breaks/ page; LOAF BREAKER 0.9.32, CHOPPAH 1.4's, PRD A-54h): the player's breaks over
+ * USB SysEx, F0 7D 43 48 CMD DATA F7 (7D: non-commercial; "CH"), DATA 7-bit packed (each 7 bytes after a byte of their
+ * top bits); CMD's bits 4-6 the zone (app.c CU_ZB: 0, 1), bits 0-3 the command. Answers: F0 7D 43 48 0x40|CMD CODE DATA
+ * F7, CODE 0 done, 1 playing (stop first), 2 too big or out of place, 3 flash, 4 the bank as written doesn't check.
+ * Commands: 1 INFO -> {version 2 u8, playing u8, the player's breaks u8, zones u8, then each zone {its breaks u8,
+ * sectors u8, 0 u16, capacity u32, size u32}}; 2 BEGIN {size u32}: the zone's sectors erased, its breaks gone; 3 DATA
+ * {offset u32 (16 on: the header comes last), bytes}; 4 COMMIT {the 16-byte header}: written last, the bank checked;
+ * 5 READ {offset u32, count u32 (256 at most)} -> {offset u32, bytes}; 6 DELETE. Writes only while stopped (they stall
+ * the sound). The scratch is the canvas (LOAF BREAKER: no demo) */
+static uint32_t cu_size, cu_z = 0xFFu;   /* the bytes BEGIN made room for, in which zone */
+static uint32_t pack7(const uint8_t *s, uint32_t n, uint8_t *d)
+{
+    uint32_t i, k = 0, j;
+    for (i = 0; i < n; i += 7u) {
+        uint32_t hi = k++;
+        d[hi] = 0;
+        for (j = 0; j < 7u && i + j < n; j++) {
+            d[hi] |= (uint8_t)((s[i + j] >> 7) << j);
+            d[k++] = s[i + j] & 0x7Fu;
+        }
+    }
+    return k;
+}
+static uint32_t unpack7(const uint8_t *s, uint32_t n, uint8_t *d)
+{
+    uint32_t i, k = 0, j;
+    for (i = 0; i < n; i += 8u)
+        for (j = 1; j < 8u && i + j < n; j++)
+            d[k++] = (uint8_t)(s[i + j] | ((s[i] >> (j - 1u)) & 1u) << 7);
+    return k;
+}
+static void cu_reply_in(uint8_t *f, uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
+{
+    uint32_t k;
+    f[0] = 0xF0;
+    f[1] = 0x7D;
+    f[2] = 0x43;
+    f[3] = 0x48;
+    f[4] = (uint8_t)(0x40u | cmd);
+    f[5] = (uint8_t)code;
+    k = 6u + pack7(d, n, f + 6);
+    f[k++] = 0xF7;
+    (void)plat_sysex_send(f, k);
+}
+static void cu_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
+{
+    lcd_sync();                          /* (LOAF BREAKER: no demo: the canvas, a frame drawn again after) */
+    cu_reply_in((uint8_t *)(void *)cv_px, cmd, code, d, n);
+}
+/* (LOAF BREAKER 0.9.43, the Studio on a real FM-1: its requests in a buffer on the stack, never the canvas, so a read
+ * redraws nothing; the screen drawn again only after a change, ed_turned) */
+static uint8_t *ed_o, ed_turned;
+/* (23 Dec 2026, the stack: the packed reply and another group's patterns, 2.3 KB, in the canvas: nothing in it lasts from
+ * a frame to the next, MODEL's own draw_foot writes there too; its last blit waited for) */
+static void ed_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
+{
+    lcd_sync();
+    cu_reply_in((uint8_t *)(void *)cv_px, cmd, code, d, n);
+}
+static uint32_t lb_rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+void app_redraw(void)                    /* (LOAF BREAKER 0.9.43: the mirror lost a part: every row sent again) */
+{
+    rows_forget(0, 240u);
+    ui.redraw |= RG_ALL;
+}
+/* LOAF BREAKER (0.9.43, FLEXOR: "une interface efficace et complète, beaucoup plus de paramètres en même temps"): the
+ * sound editor (the site's editor/ page) over the same SysEx: every part of the KICK menu (but FX1, FX2: the FX page's)
+ * and of the drums' pages, knob by knob, headless: the screen's place kept, EXPERT's knobs, the FM-1's own names, texts
+ * and turns (kick_knob_turn, perc_turn, keq_turn: the same clamps and steps). Commands (zone 0): 7 ED_INFO -> {1, kick
+ * slot, playing, sections, each {name 8, parts, each {part, name 12, 1 editable}}}; 8 ED_KNOB {sound 0 kick / 1..3
+ * SN HH CP, part (the drums: perc_pg 0..10, the labs too), knob, delta int8 (0: read), FX1/FX2's part (MAIN MORE MOD, an MB
+ * COMP's)} -> {sound, part, 4 x {name 12, text 16, bar 0..200}; FX1/FX2: then its effect 12, on, part, parts, each
+ * name 8} (FX1/FX2's knob 4: PRESETS, the effect; 5: on (delta > 0) / off); 9 ED_ACT {1 KICK n, 2 hit (sound),
+ * 3 SAVE, 4 PLAY / STOP} -> ED_INFO's head; 10 ED_WAVE {ms u16} ->
+ * 240 columns of the kick's hit, -60..60 */
+typedef struct { uint8_t page, kpage, klayer, kks, keq, novice, pvoice, ppage, ksect, kpos, fxf, fxp, fxm; } ed_ctx_t;
+static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE MOD or an MB COMP's) */
+static int ed_kpart(uint32_t p)          /* (kick_part_set's KICK menu, no message; 0: a part not here, FX1 / FX2) */
+{
+    if (p == KP_PART_PRESET) {
+        ui.kpage = KP_PRESET;
+        return 1;
+    }
+    if (p == KP_PART_TOK || p == KP_PART_GATE) {   /* (0.9.45: TOK, TAIL GATE) */
+        ui.kpage = p == KP_PART_TOK ? KP_TOK : KP_GATE;
+        return 1;
+    }
+    if (kpx_part(p)) {                   /* (0.9.82: PRE EQ, PRE EQ +, SUB SPLIT) */
+        ui.kpage = (uint8_t)(KP_PREQ + p - KP_PART_PREQ);
+        return 1;
+    }
+    if (p == KP_PART_WV) {               /* (9 Dec 2026: WAVE) */
+        ui.kpage = KP_WAVE;
+        return 1;
+    }
+    if (p == KP_PART_CPU) {              /* (10 Dec 2026: CPU) */
+        ui.kpage = KP_CPU;
+        return 1;
+    }
+    if (p == KP_PART_MEQ || p == KP_PART_GLUE) {   /* (19 Dec 2026: MID EQ, GLUE) */
+        ui.kpage = p == KP_PART_MEQ ? KP_MEQ : KP_GLUE;
+        return 1;
+    }
+    if (p == KP_PART_LOUD) {             /* (17 Dec 2026: LEVEL) */
+        ui.kpage = KP_LOUD;
+        return 1;
+    }
+#if LB_KM2
+    if (p == KP_PART_MAKE) {             /* (22 Dec 2026: MAKE) */
+        ui.kpage = KP_MAKE;
+        return 1;
+    }
+#endif
+    if (p == KP_PART_PS + 3u)            /* (MB DRIVE: out on 9 Dec 2026) */
+        return 0;
+    if (p == KP_PART_WRK || (p >= KP_PART_PS && p < KP_PART_PS + 6u)) {   /* (5 Dec 2026: WRECK, the KICK EQ's LOW MID
+                                          * HIGH, MB DRIVE, HARMONICS, DRIVE ENV: TERRORs' places read before) */
+        ui.kpage = (uint8_t)(p == KP_PART_WRK ? KP_WRECK : KP_EQL + p - KP_PART_PS);
+        return 1;
+    }
+    if (p >= KP_BASE) {
+        uint32_t q = (p - KP_BASE) % 21u;
+        if (q < 2u) {
+            ui.page = PG_KEQ;
+            ui.keq_part = (uint8_t)q;
+        } else if (q < 4u) {             /* (FX1, FX2: the kick's slots on the FX page, its part) */
+            uint32_t n;
+            ui.page = PG_FX;
+            ui.fx_focus = (uint8_t)(BRK_FX_SLOTS + q - 2u);
+            n = fx_npages(fx_sl(fx_foc())->type);
+            ui.fx_page = (uint8_t)(ed_fxpage < n ? ed_fxpage : 0u);
+        }
+        else if (q >= 17u)
+            ui.kpage = (uint8_t)(KP_TAIL + q - 17u);
+        else if (q == 15u)
+            ui.kpage = KP_CMORPH;
+        else if (q == 16u)
+            ui.kpage = KP_STYLE;
+        else if (q >= 10u) {
+            ui.kpage = q == 10u ? KP_KNOBS : KP_KSET;
+            ui.kks = (uint8_t)((q - 11u) & 3u);
+        } else
+            ui.kpage = (uint8_t)(KP_TERROR + q - 4u);
+    } else if (p == 0u)
+        ui.kpage = KP_MIX;
+    else if (p == KP_BASE - 2u)
+        ui.kpage = KP_MACRO;
+    else if (p == KP_BASE - 1u)
+        ui.kpage = KP_OUT;
+    else {
+        ui.kpage = (p - 1u) & 1u ? KP_FX : KP_LAYER;
+        ui.klayer = (uint8_t)((p - 1u) / 2u);
+    }
+    return 1;
+}
+static int ed_enter(ed_ctx_t *c, uint32_t snd, uint32_t part)
+{
+    c->page = ui.page; c->kpage = ui.kpage; c->klayer = ui.klayer; c->kks = ui.kks; c->keq = ui.keq_part;
+    c->novice = NOVICE; c->pvoice = ui.pvoice; c->ppage = ui.ppage; c->ksect = ui.ksect;
+    c->kpos = ui.kpos[ui.ksect % KSECTS];
+    c->fxf = ui.fx_focus; c->fxp = ui.fx_page; c->fxm = ui.fx_main;
+    set.novice = 0u;
+    if (snd) {
+#if LB_CUT_DRUMS                         /* (the CUSTOM: no drums, the Studio's asks for them refused) */
+        return 0;
+#endif
+        ui.page = PG_PERC;
+        ui.pvoice = (uint8_t)((snd - 1u) % 3u);
+        perc_pg_set(part % 11u);         /* (5 Dec 2026: every part, the labs too, as perc_pg's) */
+        return 1;
+    }
+    ui.page = PG_KICK;
+    return ed_kpart(part);
+}
+static void ed_leave(const ed_ctx_t *c)
+{
+    ui.page = c->page; ui.kpage = c->kpage; ui.klayer = c->klayer; ui.kks = c->kks; ui.keq_part = c->keq;
+    set.novice = c->novice; ui.pvoice = c->pvoice; ui.ppage = c->ppage; ui.ksect = c->ksect;
+    ui.kpos[ui.ksect % KSECTS] = c->kpos;
+    ui.fx_focus = c->fxf; ui.fx_page = c->fxp; ui.fx_main = c->fxm;
+    if (ed_turned)
+        ui.redraw |= RG_ALL;
+}
+static uint32_t ed_str(uint8_t *o, const char *t, uint32_t n)   /* t in n bytes, 0-padded (no libc on the FM-1) */
+{
+    uint32_t j, e = 0;
+    for (j = 0; j < n; j++) {
+        if (!e && (!t || !t[j])) e = 1;
+        o[j] = e ? 0u : (uint8_t)t[j];
+    }
+    return n;
+}
+
+static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar 0..200} */
+{
+    char t[24];
+    const char *nm;
+    float f;
+    uint32_t j;
+    t[0] = 0;
+#if LB_CUT_DRUMS                         /* (the CUSTOM: never a drum here, ed_enter refused it) */
+    (void)snd;
+    if (0) {
+#else
+    if (snd) {
+        nm = perc_kname(ui.pvoice, perc_pg(), i);
+        perc_value(i, t);
+        f = perc_knob_f(i);
+#endif
+    } else if (ui.page == PG_KEQ) {
+        nm = KEQ_NAME[ui.keq_part & 1u][i & 3];
+        keq_value(i, t);
+        f = set.keq[(ui.keq_part & 1u) * 4u + (uint32_t)(i & 3)];
+    } else if (ui.page == PG_FX) {      /* (FX1, FX2: the FX page's own names, texts, amounts) */
+        uint32_t sl = fx_foc();
+        const brk_fxslot_t *x = fx_sl(sl);
+        nm = fx_param_name(sl, i);
+        if (nm && nm[0])
+            fx_value(sl, i, t);
+        if (mb_detail(sl))
+            f = ui.fx_page == MBP_GAIN && (i & 3) == 3 ? (float)mbc_at(sl)->solo / (float)MB_BANDS
+                                                       : *mb_knob_val(mbc_at(sl), i);
+        else if (x_detail(sl))
+            f = fxx_of(sl)->x[(uint32_t)(i & 3) + (ui.fx_page == XP_MOD ? 4u : 0u)];
+        else
+            f = (i & 3) == 3 ? x->mix : x->p[i & 3];
+    } else {
+        nm = kick_knob_name(i);
+        kick_value(i, t);
+        f = kick_knob_f(i);
+    }
+    for (j = 0; j < 12u && nm && nm[j]; j++)
+        o[j] = (uint8_t)nm[j];
+    for (; j < 12u; j++)
+        o[j] = 0u;
+    for (j = 0; j < 16u && t[j]; j++)
+        o[12u + j] = (uint8_t)t[j];
+    for (; j < 16u; j++)
+        o[12u + j] = 0u;
+    o[28] = (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+}
+static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
+{
+    uint8_t *o = ed_o;
+    uint32_t k = 0u, s, j;
+    char t[24];
+    if (cmd == 9u && len >= 2u) {        /* ED_ACT */
+        if (u[0] == 1u) {
+            lu_all_stop();               /* (18 Dec 2026: LEVEL's MATCH ALL going on: stopped first, then this kick) */
+            kick_mem_go(u[1] % KICK_MEMS);
+        } else if (u[0] == 2u) {
+#if LB_CUT_DRUMS
+            if (!u[1])
+                kick_hit();
+#else
+            u[1] ? perc_hit((u[1] - 1u) % 3u) : kick_hit();
+#endif
+        }
+        else if (u[0] == 3u) {
+            int ok = store_all();
+            set_dirty = 0u;
+            app_say("SAVE", ok ? "DONE" : "FAILED");
+        } else if (u[0] == 4u) {
+            transport(!playing_now(), 0);   /* (as PLAY) */
+            muted = 0u;
+        }
+        cmd = 7u;
+    }
+    if (cmd == 7u) {                     /* ED_INFO */
+        o[k++] = 1u;
+        o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+        o[k++] = (uint8_t)playing_now();
+        o[k++] = (uint8_t)KSECTS;
+        for (s = 0; s < KSECTS; s++) {
+            k += ed_str(o + k, KSECT_NAME[s], 8u);
+            o[k++] = KSECT_N[s];
+            for (j = 0; j < KSECT_N[s]; j++) {
+                uint32_t p = KSECT[s][j];
+                ed_ctx_t x;
+                int ok = ed_enter(&x, 0u, p);
+                t[0] = 0;
+                kick_part_name(p, t);
+                ed_leave(&x);
+                o[k++] = (uint8_t)p;
+                k += ed_str(o + k, t, 12u);
+                o[k++] = (uint8_t)ok;
+            }
+        }
+#if LB_CUSTOM                            /* (19 Dec 2026: a CUSTOM says so after the sections, {0xC5, what it leaves out: 1
+                                          * the drums, 2 DISTO's FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS and PLAY, 16 SCREEN FX,
+                                          * 32 the metronome and TAP, 64 BEGINNER and the TUTORIAL}: the Studio hides them) */
+        o[k++] = 0xC5u;
+        o[k++] = (uint8_t)((LB_CUT_DRUMS ? 1u : 0u) | (LB_CUT_WT ? 2u : 0u) | (LB_CUT_MOTION ? 4u : 0u) | 8u |
+                           (LB_CUT_SFX ? 16u : 0u) | (LB_CUT_METRO ? 32u : 0u) | 64u);
+#endif
+        ed_reply(7u, 0u, o, k);
+        return 1;
+    }
+    if (cmd == 8u && len >= 4u) {        /* ED_KNOB */
+        ed_ctx_t x;
+        uint32_t snd = u[0] % 4u;
+        int ok;
+        ed_fxpage = len >= 5u ? u[4] : 0u;
+        ok = ed_enter(&x, snd, u[1]);
+        if (ok && u[3]) {
+            int32_t d = (int8_t)u[3];
+#if LB_CUT_DRUMS
+            if (0)
+                ;
+#else
+            if (snd)
+                perc_turn(u[2] & 3, d);
+#endif
+            else if (ui.page == PG_FX) {
+                if (u[2] == 4u) {        /* (K5: PRESETS, the effect) */
+                    fx_type_turn(d);
+                    ui.fx_page = 0u;
+                } else if (u[2] == 5u) { /* (K6: on / off, as SEL + FX) */
+                    brk_fxslot_t *sl = fx_sl(fx_foc());
+                    if (sl->type != FXT_EMPTY && sl->on != (d > 0)) {
+                        sl->on = (uint8_t)(d > 0);
+                        app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
+                        changed();
+                    }
+                } else
+                    fx_knob_turn(fx_foc(), u[2] & 3, d);
+            } else if (ui.page == PG_KEQ)
+                keq_turn(u[2] & 3, d);
+            else
+                kick_knob_turn(u[2] & 3, d);
+        }
+        o[k++] = (uint8_t)snd;
+        o[k++] = u[1];
+        for (j = 0; j < 4u; j++, k += 29u)
+            if (ok)
+                ed_knob(snd, (int)j, o + k);
+            else
+                memset(o + k, 0, 29u);
+        if (ok && ui.page == PG_FX) {    /* (FX1, FX2: the effect, on, its part, its parts' names) */
+            uint32_t n = fx_npages(fx_sl(fx_foc())->type), m;
+            k += ed_str(o + k, fx_name(fx_foc()), 12u);
+            o[k++] = (uint8_t)fx_sl(fx_foc())->on;
+            o[k++] = ui.fx_page;
+            o[k++] = (uint8_t)n;
+            for (m = 0; m < n; m++)
+                k += ed_str(o + k, fx_sl(fx_foc())->type == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
+        }
+        ed_leave(&x);
+        ed_reply(8u, ok ? 0u : 2u, o, k);
+        return 1;
+    }
+    if (cmd == 10u && len >= 2u) {       /* ED_WAVE */
+        uint32_t ms = (uint32_t)u[0] | (uint32_t)u[1] << 8;
+#if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick: a flat line) */
+        (void)ms;
+        memset(o, 0, 240u);
+#else
+        kick_wave(&set.kick, (int8_t *)o, 240u, ms < 50u ? 50u : ms > 2000u ? 2000u : ms, 60u);
+#endif
+        ed_reply(10u, 0u, o, 240u);
+        return 1;
+    }
+    return 0;
+}
+/* LOAF BREAKER (0.9.43, FLEXOR: "un séquenceur plus digeste"): the editor's sequencer, the pattern in RAM whole, edited
+ * through SEQ's own code (lane_toggle, lane_knob, seq_turn: the same steps, clamps and undo). 11 ED_SEQ {} -> {1,
+ * pattern 0..63, playing, bar64 (0xFF none), break step (0xFF none), slices, break steps, bars of KICK SN HH CP, the
+ * kick's memory, the drums', novice, group changed, the next pattern (0xFF none), the bars' masks [4][4] u16, stepb (kick 64, the others 32 each:
+ * HITS bits 0-1, COND 2-4, NUDGE 5-7), the kick's notes 64 int8, the break's steps 32 x {slice, pitch, flags}};
+ * 12 ED_STEP {op, a, b, c, delta int8}: 1 a drum's step on / off (a drum, b its step 0..63), 2 a step's knob (c: K1
+ * NOTE, K2 HITS, K3 COND, K4 NUDGE), 3 a lane's knob (b its bar; c: FILL, SOUND, CLR / 4X4, LENGTH), 4 a break step's
+ * knob (b 0..31; c: SLICE, PITCH, REPEAT, REVERSE), 5 the pattern a (0..63), 6 SEL + SAVE's undo -> ED_SEQ (code 2:
+ * refused) */
+static void ed_seq(uint32_t code)
+{
+    uint8_t *o = ed_o;
+    const pat_t *p = pat_now();
+    brk_status_t st;
+    uint32_t k = 0u, d, b, i;
+    brk_status(&st);
+    o[k++] = 1u;
+    o[k++] = (uint8_t)pat_cur();
+    o[k++] = (uint8_t)playing_now();
+    o[k++] = (uint8_t)(st.playing && st.bar64 >= 0 ? st.bar64 : 0xFF);
+    o[k++] = (uint8_t)(st.playing && st.step >= 0 ? st.step % (int32_t)PAT_STEPS : 0xFF);
+    o[k++] = (uint8_t)n_slices();
+    o[k++] = (uint8_t)pat_len();
+    for (d = 0; d < NDRUMS; d++)
+        o[k++] = (uint8_t)drum_bars(p, d);
+    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    for (d = 0; d < 3u; d++)
+        o[k++] = LB_CUT_DRUMS ? 0u : (uint8_t)*perc_slot(d);
+    o[k++] = (uint8_t)NOVICE;
+    o[k++] = (uint8_t)grp_changed();
+    o[k++] = (uint8_t)(pat_next >= 0 ? pat_next : 0xFF);
+    for (d = 0; d < NDRUMS; d++)
+        for (b = 0; b < 4u; b++) {
+            uint32_t m = drum_bar(p, d, b);
+            o[k++] = (uint8_t)m;
+            o[k++] = (uint8_t)(m >> 8);
+        }
+    for (d = 0; d < NDRUMS; d++)
+        for (i = 0; i < (d == DR_KICK ? 64u : 32u); i++)
+            o[k++] = *stepb(set.pattern, d, i);
+    for (i = 0; i < 64u; i++)
+        o[k++] = (uint8_t)kick_note(p, i);
+    for (i = 0; i < PAT_STEPS; i++) {
+        o[k++] = p->st[i][0];
+        o[k++] = p->st[i][1];
+        o[k++] = p->st[i][2];
+    }
+    ed_reply(11u, code, o, k);
+}
+static int ed_step(const uint8_t *u)
+{
+    uint8_t lane = ui.seq_lane, step = ui.seq_step, nk = ui.note_key, nt = ui.note_turned, sb = ui.seq_brk;
+    uint8_t nov = NOVICE;
+    uint32_t op = u[0], dr = u[1] % NDRUMS, at = u[2], kn = u[3] & 3u;
+    int32_t d = (int8_t)u[4];
+    int ok = 1;
+    set.novice = 0u;
+    ui.seq_brk = 0u;
+    ui.note_key = 0u;
+#if LB_CUT_DRUMS                         /* (the CUSTOM: the kick's lanes alone) */
+    if (dr && op <= 3u)
+        ok = 0;
+    else
+#endif
+    if (op == 1u || op == 2u) {          /* a drum's step: its lane (its drum's bar), its place in it */
+        ui.seq_lane = (uint8_t)(SL_KICK + dr * 4u + (at & 63u) / 16u);
+        if (op == 1u)
+            lane_toggle(ui.seq_lane, at & 15u);
+        else if (d) {
+            ui.note_key = (uint8_t)((at & 15u) + 1u);
+            lane_knob((int)kn, d);
+        }
+    } else if (op == 3u && d) {
+        ui.seq_lane = (uint8_t)(SL_KICK + dr * 4u + (at & 3u));
+        lane_knob((int)kn, d);
+    } else if (op == 4u && d) {
+        ui.seq_lane = (uint8_t)((at % PAT_STEPS) / 16u);
+        ui.seq_step = (uint8_t)(at % PAT_STEPS);
+        seq_turn((int)kn, d);
+    } else if (op == 5u) {                 /* (as PRESETS: playing, at the loop's end) */
+        uint32_t want = u[1] % NPAT_ALL;
+        if (grp_blocked(want))
+            ok = 0;
+        else if (playing_now())
+            pat_next = (int8_t)want, pat_next_full = 1u;
+        else if ((ok = pat_go(want)) != 0) {
+            pat_apply();
+            set_dirty = 1u;
+        }
+        if (ok)
+            say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)want + 1, "");
+    } else if (op == 6u) {
+        ok = undo_idx < NPAT;
+        undo_swap();
+    }
+    ui.seq_lane = lane;
+    ui.seq_step = step;
+    ui.note_key = nk;
+    ui.note_turned = nt;
+    ui.seq_brk = sb;
+    set.novice = nov;
+    seq_lane_fix();
+    ui.redraw |= RG_ALL;                 /* (a step: always a change) */
+    return ok;
+}
+/* LOAF BREAKER (0.9.43, FLEXOR: "gérer séquenceur, banque de patterns et tracks ... comme si j'utilisais un DAW"): the
+ * editor's rest, cmd 13 (ED_X), its first byte what: 1 STATUS {1, scope wanted, since u32} -> {1, 1, playing, tempo x10
+ * u16, ext clock, break, breaks, break step, bar64, pattern, next, track, track on, its item, bars done u16, of u16,
+ * drop in int8, kick, novice, unsaved (bit 0 settings, bit 1 patterns), BREAK TIME half, WAVE TYPE, scope_w u32, bar
+ * u16, columns, each {lows, mids, highs, peak}} (no canvas: the screen left alone, so it may come often); 2 PAGE {2,
+ * page, a, b, knob, delta} any page's knobs as the foot shows them (MIX a its part; SONG a its part, b the item; SYSTEM a
+ * its part, never RESET; ARP a its tab, b the black key; FX a the slot, b its part; HOME, GENERATOR, SETTINGS), turned
+ * by knob_turn (FX: knob 4 the effect, 5 on / off) -> {2, page, a, b, 4 x {name 12, text 16, bar 0..200 or 255}, FX: its
+ * effect 12, on, part, parts, each 8}; 3 TRACK {3, track} -> {3, track, the track picked, on, its item, end, from, it
+ * 32, rep 32, break 32, kick 32}; 4 TRACK WRITE {4, track, end, from, it, rep, break, kick} -> as 3; 5 TRACK PLAY {5, 1
+ * play / 2 stop / 3 pick, track}; 6 BANK {6, group} -> {6, group, 16 x {bars 4, masks 4 x 4 u16, break steps u32}};
+ * 7 RGB {7, what (0 the kick, 1..3 SN HH CP, 4 the break), ms u16} -> {7, what, 240 x {lows, mids, highs, peak}; the
+ * break: bars, slices, each its column, name 12}; 8 TRANSPORT {8, op, value u16}: 1 tempo (x10), 2 the break, 3 PLAY
+ * / STOP, 4 the breaks' names -> STATUS, the names {8, n, each 12} */
+static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
+{
+    brk_status_t st;
+    uint32_t k = 0u, w = scope_w, from, done = 0u, total = 0u, c;
+    int32_t din = -1;
+    brk_status(&st);
+    o[k++] = 1u;
+    o[k++] = 1u;
+    o[k++] = (uint8_t)playing_now();
+    o[k++] = (uint8_t)set.tempo_x10;
+    o[k++] = (uint8_t)(set.tempo_x10 >> 8);
+    o[k++] = (uint8_t)ext_active();
+    o[k++] = set.brk;
+    o[k++] = (uint8_t)n_breaks;
+    o[k++] = (uint8_t)(st.playing && st.step >= 0 ? st.step % (int32_t)PAT_STEPS : 0xFF);
+    o[k++] = (uint8_t)(st.playing && st.bar64 >= 0 ? st.bar64 : 0xFF);
+    o[k++] = (uint8_t)pat_cur();
+    o[k++] = (uint8_t)(pat_next >= 0 ? pat_next : 0xFF);
+    o[k++] = set.trk;
+#if !LB_CUSTOM && !MS_NOTRK
+    (void)trk_where(&st, &done, &total, &din);
+#endif
+    o[k++] = ui.trk_on;
+    o[k++] = ui.trk_pos;
+    o[k++] = (uint8_t)done;
+    o[k++] = (uint8_t)(done >> 8);
+    o[k++] = (uint8_t)total;
+    o[k++] = (uint8_t)(total >> 8);
+    o[k++] = (uint8_t)(int8_t)(din > 127 ? 127 : din);
+    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = NOVICE;
+    o[k++] = (uint8_t)((set_dirty ? 1u : 0u) | (grp_changed() ? 2u : 0u));
+    o[k++] = (uint8_t)(set.bkeys.bk[BK_BHALF] & 1u);
+    o[k++] = set.wstyle;
+    o[k++] = (uint8_t)w;
+    o[k++] = (uint8_t)(w >> 8);
+    o[k++] = (uint8_t)(w >> 16);
+    o[k++] = (uint8_t)(w >> 24);
+    o[k++] = (uint8_t)st.bar;
+    o[k++] = (uint8_t)(st.bar >> 8);
+    from = w;
+    if (len >= 6u && u[1]) {             /* (the LIVE view: the columns since the last asked, 240 at most: a second and
+                                          * more, the page's hiccups bridged) */
+        uint32_t since = lb_rd32(u + 2);
+        ed_live_t = plat_ms() | 1u;
+        from = w - since <= 240u ? since : w - 240u;
+    }
+    o[k++] = (uint8_t)(w - from);
+    for (c = from; c != w; c++) {
+        const uint8_t *v = scope[c % SCOPE_N];
+        o[k++] = v[0];
+        o[k++] = v[1];
+        o[k++] = v[2];
+        o[k++] = v[3];
+    }
+    return k;
+}
+typedef struct { uint8_t page, mpage, tpage, gpage, opage, bk, fxf, fxp, fxm, trk, novice, chpg, sppg, spgrid; } edx_ctx_t;
+static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
+{
+    edx_ctx_t c = {ui.page, ui.mpage, ui.tpage, ui.gpage, ui.opage, ui.bk_sel, ui.fx_focus, ui.fx_page, ui.fx_main,
+                   ui.trk_cur, NOVICE, ui.chpg, ui.sppg, ui.spgrid};
+    uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i;
+    int32_t d = len >= 6u ? (int8_t)u[5] : 0;
+    int ok = 1;
+    set.novice = 0u;
+    ui.page = (uint8_t)pg;
+    if (pg == PG_MIX)
+        ui.mpage = (uint8_t)(a % 7u);
+    else if (pg == PG_TRACK) {
+        ui.tpage = (uint8_t)(a == 6u ? 6u : a % 5u);   /* (0.9.50: 6 BREAK) */
+        ui.trk_cur = (uint8_t)(b % TRK_ITEMS);
+    } else if (pg == PG_GLOBAL)
+        ok = a < 8u && a != 5u ? (ui.gpage = (uint8_t)a, 1) : 0;   /* (never RESET; 7 LIGHTS, 0.9.57) */
+    else if (pg == PG_OVL) {
+        ui.opage = (uint8_t)(a % 3u);
+        ui.bk_sel = (uint8_t)(b % 11u);
+    } else if (pg == PG_FX) {
+        if (a < BRK_FX_ALL) {
+            uint32_t np;
+            ui.fx_focus = (uint8_t)a;
+            np = fx_npages(fx_sl(fx_foc())->type);
+            ui.fx_page = (uint8_t)(b < np ? b : 0u);
+        } else
+            ok = 0;
+    } else if (pg == PG_CHAOS) {
+        if (a)                           /* (9 Dec 2026, the Studio X: 1 + the part, CHAOS CHAOS+ SHRED; 0 the one shown) */
+            ui.chpg = 0u;
+    } else if (pg == PG_SPLIT) {
+        if (a) {                         /* (1 + SPLIT / SPLIT+; 0 the one shown) */
+            ui.sppg = (uint8_t)((a - 1u) & 1u);
+            ui.spgrid = 0u;
+        }
+    } else if (pg != PG_HOME && 1 && pg != PG_HSET)
+        ok = 0;                          /* (the kick, the drums, SEQ: their own commands) */
+    if (ok && d) {
+        if (pg == PG_FX && u[4] == 4u) {
+            fx_type_turn(d);
+            ui.fx_page = 0u;
+        } else if (pg == PG_FX && u[4] == 5u) {
+            brk_fxslot_t *sl = fx_sl(fx_foc());
+            if (sl->type != FXT_EMPTY && sl->on != (d > 0)) {
+                sl->on = (uint8_t)(d > 0);
+                app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
+                changed();
+            }
+        } else if (u[4] < 4u)
+            knob_turn(EN_K1 + (int)u[4], d);
+    }
+    o[k++] = 2u;
+    o[k++] = (uint8_t)pg;
+    o[k++] = ui.page == PG_MIX ? ui.mpage : ui.page == PG_TRACK ? ui.tpage : ui.page == PG_GLOBAL ? ui.gpage :
+             ui.page == PG_OVL ? ui.opage : ui.page == PG_FX ? ui.fx_focus : ui.page == PG_CHAOS ? 1u + ui.chpg :
+             ui.page == PG_SPLIT ? 1u + ui.sppg : 0u;
+    o[k++] = ui.page == PG_TRACK ? ui.trk_cur : ui.page == PG_OVL ? ui.bk_sel : ui.page == PG_FX ? ui.fx_page : 0u;
+    for (i = 0; i < 4u; i++, k += 29u) {
+        char t[24];
+        float f;
+        if (!ok) {
+            memset(o + k, 0, 29u);
+            continue;
+        }
+        t[0] = 0;
+        knob_value((int)i, t);
+        ed_str(o + k, knob_name((int)i), 12u);
+        ed_str(o + k + 12u, t, 16u);
+        if (pg == PG_FX && mb_detail(fx_foc()))
+            f = ui.fx_page == MBP_GAIN && i == 3u ? (float)mbc_at(fx_foc())->solo / (float)MB_BANDS
+                                                  : *mb_knob_val(mbc_at(fx_foc()), (int)i);
+        else if (pg == PG_FX && x_detail(fx_foc()))
+            f = fxx_of(fx_foc())->x[i + (ui.fx_page == XP_MOD ? 4u : 0u)];
+        else
+            f = foot_norm((int)i);
+        o[k + 28u] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+    }
+    if (ok && pg == PG_FX) {
+        uint32_t np = fx_npages(fx_sl(fx_foc())->type), m;
+        k += ed_str(o + k, fx_name(fx_foc()), 12u);
+        o[k++] = (uint8_t)fx_sl(fx_foc())->on;
+        o[k++] = ui.fx_page;
+        o[k++] = (uint8_t)np;
+        for (m = 0; m < np; m++)
+            k += ed_str(o + k, fx_sl(fx_foc())->type == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
+    }
+    ui.page = c.page; ui.mpage = c.mpage; ui.tpage = c.tpage; ui.gpage = c.gpage; ui.opage = c.opage; ui.bk_sel = c.bk;
+    ui.fx_focus = c.fxf; ui.fx_page = c.fxp; ui.fx_main = c.fxm; ui.trk_cur = c.trk; set.novice = c.novice;
+    ui.chpg = c.chpg; ui.sppg = c.sppg; ui.spgrid = c.spgrid;
+    if (ed_turned)
+        ui.redraw |= RG_ALL;
+    *n = k;
+    return ok;
+}
+#if !LB_CUSTOM && !MS_NOTRK
+static uint32_t edx_track(uint32_t tn, uint8_t *o)
+{
+    const track_t *t = &pats.trk[tn % NTRACKS];
+    uint32_t k = 0u, i;
+    o[k++] = 3u;
+    o[k++] = (uint8_t)(tn % NTRACKS);
+    o[k++] = set.trk;
+    o[k++] = ui.trk_on;
+    o[k++] = ui.trk_pos;
+    o[k++] = t->end;
+    o[k++] = t->rsv[0];
+    for (i = 0; i < TRK_ITEMS; i++)
+        o[k + i] = t->it[i];
+    k += TRK_ITEMS;
+    for (i = 0; i < TRK_ITEMS; i++)
+        o[k + i] = t->rep[i];
+    k += TRK_ITEMS;
+    for (i = 0; i < TRK_ITEMS; i++)
+        o[k + i] = steps.tb[tn % NTRACKS][i];
+    k += TRK_ITEMS;
+    for (i = 0; i < TRK_ITEMS; i++)
+        o[k + i] = steps.tk[tn % NTRACKS][i];
+    k += TRK_ITEMS;
+    o[k++] = (uint8_t)(pat_len() / 16u);      /* (a pattern's loop, in bars; a drop's build: DROP's BUILD) */
+    o[k++] = DROP_BARS[set.drop_bars % 5u];
+    return k;
+}
+static void edx_track_write(const uint8_t *u, uint32_t len)   /* (the page's whole track, each item checked) */
+{
+    track_t *t = &pats.trk[u[1] % NTRACKS];
+    uint32_t i, n = 0u, tn = u[1] % NTRACKS;
+    const uint8_t *it = u + 4, *rp = it + TRK_ITEMS, *tb = rp + TRK_ITEMS, *tk = tb + TRK_ITEMS;
+    if (len < 4u + 4u * TRK_ITEMS)
+        return;
+    for (i = 0; i < TRK_ITEMS; i++) {
+        uint8_t v = it[i];
+        int pat = v >= 1u && v <= NPAT_ALL;
+        if (n < i || !(pat || v == TI_DROP || v == TI_GAP))
+            v = TI_END;                  /* (nothing after an END) */
+        else
+            n = i + 1u;
+        t->it[i] = v;
+        t->rep[i] = (uint8_t)(rp[i] >= 1u && rp[i] <= 16u ? rp[i] : 1u);
+        steps.tb[tn][i] = v == TI_DROP ? (uint8_t)(tb[i] & ((tb[i] >> 3 & 15u) <= NDROPS ? 0x7Fu : 7u)) :   /* (0.9.58: its drop too) */ pat && tb[i] <= n_breaks ? tb[i] : 0u;
+        steps.tk[tn][i] = pat || v == TI_DROP ? (uint8_t)(tk[i] <= KICK_MEMS ? tk[i] : 0u) : 0u;
+    }
+    t->end = (uint8_t)(u[2] <= 2u ? u[2] : 0u);
+    t->rsv[0] = (uint8_t)(u[3] < n ? u[3] : 0u);
+    if (ui.trk_on && tn == set.trk % NTRACKS && ui.trk_pos >= n)
+        track_stop("CHANGED");
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+#endif
+static uint32_t edx_bank(uint32_t g, uint8_t *o)   /* (16 patterns' pictures: the group in RAM, or another read in) */
+{
+    pat_t *ps = pats.p;
+    uint32_t k = 0u, i, d, b, j;
+    g %= NGRP;
+    if (g != set.pgrp % NGRP) {
+        lcd_sync();                      /* (the canvas: ed_reply) */
+        ps = (pat_t *)(void *)cv_px;
+        if (grp_parked(g))               /* (0.9.99: a parked group: from RAM) */
+            memcpy(ps, grp_parked(g), sizeof pats.p);
+        else if (!grp_has(g) || lbs_load(OBJ_PG0 + g, ps, sizeof pats.p) != (int)sizeof pats.p) {
+            o[k++] = 6u;
+            o[k++] = (uint8_t)g;
+            memset(o + k, 0, 16u * 40u);   /* (none saved: empty) */
+            return k + 16u * 40u;
+        }
+    }
+    o[k++] = 6u;
+    o[k++] = (uint8_t)g;
+    for (i = 0; i < NPAT; i++) {
+        const pat_t *p = &ps[i];
+        uint32_t bm = 0u;
+        if (ps != pats.p) {              /* (another group's: its drums' bars 3, 4 found as a drop's) */
+            dx_tp = p;
+            dx_tg = (uint8_t)g;
+            dx_ts = (uint8_t)i;
+        }
+        for (d = 0; d < NDRUMS; d++)
+            o[k++] = (uint8_t)drum_bars(p, d);
+        for (d = 0; d < NDRUMS; d++)
+            for (b = 0; b < 4u; b++) {
+                uint32_t m = drum_bar(p, d, b);
+                o[k++] = (uint8_t)m;
+                o[k++] = (uint8_t)(m >> 8);
+            }
+        for (j = 0; j < PAT_STEPS; j++)
+            if (p->st[j][0])
+                bm |= 1u << j;
+        o[k++] = (uint8_t)bm;
+        o[k++] = (uint8_t)(bm >> 8);
+        o[k++] = (uint8_t)(bm >> 16);
+        o[k++] = (uint8_t)(bm >> 24);
+    }
+    dx_tp = 0;
+    return k;
+}
+static uint32_t edx_rgb(const uint8_t *u, uint8_t *o)
+{
+    uint32_t what = u[1], ms = (uint32_t)u[2] | (uint32_t)u[3] << 8, k = 0u, i;
+    uint8_t (*col)[4] = (uint8_t (*)[4])(void *)(o + 2);
+    ms = ms < 50u ? 50u : ms > 2000u ? 2000u : ms;
+    o[k++] = 7u;
+    o[k++] = (uint8_t)what;
+    if (what == 0u && LB_NOKICK)         /* (LOAF BREAKER BREAK: no kick: dark) */
+        memset(col, 0, 240u * 4u);
+    else if (what == 0u)
+        kick_rgb(&set.kick, col, 240u, ms);
+#if !LB_CUT_DRUMS
+    else if (what <= 3u)
+        {
+            lu_cancel();
+            kv_job = pw_job = 0u;
+            perc_pic_start(what - 1u, perc_voice(what - 1u), col, 240u, ms);
+            while (!perc_pic_step(4096u))
+                ;
+        }
+#endif
+    else {                               /* the break playing, whole, its bands as the CDJ view's (app.c's scope) */
+        const brk_break_t *bb = brk_get_break();
+        memset(col, 0, 240u * 4u);
+        if (bb && bb->len) {
+            float l1 = 0.0f, l2 = 0.0f, a1 = 0.0285f * 44100.0f / (float)bb->rate,
+                  a2 = brk_clampf(0.356f * 44100.0f / (float)bb->rate, 0.0f, 1.0f), pk[4] = {0};
+            static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
+            uint32_t c = 0u, j;
+            for (i = 0; i < bb->len; i++) {
+                float x = (float)bb->pcm[i] * (1.0f / 32768.0f), v[4];
+                l1 += (x - l1) * a1;
+                l2 += (x - l2) * a2;
+                v[0] = brk_absf(l1);
+                v[1] = brk_absf(l2 - l1);
+                v[2] = brk_absf(x - l2);
+                v[3] = brk_absf(x);
+                for (j = 0; j < 4u; j++)
+                    if (v[j] > pk[j])
+                        pk[j] = v[j];
+                if ((i + 1u) * 240u / bb->len != c || i + 1u == bb->len) {
+                    for (j = 0; j < 4u; j++) {
+                        col[c % 240u][j] = (uint8_t)brk_clampf(pk[j] * G[j], 0.0f, 255.0f);
+                        pk[j] = 0.0f;
+                    }
+                    c = (i + 1u) * 240u / bb->len;
+                }
+            }
+        }
+        k += 240u * 4u;
+        o[k++] = (uint8_t)(bb ? bb->bars : 0u);
+        o[k++] = (uint8_t)(bb ? bb->nslices : 0u);
+        for (i = 0; bb && i < bb->nslices && i < BRK_MAX_SLICES; i++)
+            o[k++] = (uint8_t)(bb->slice[i] * 240u / bb->len);
+        k += ed_str(o + k, bb ? break_name(set.brk) : "", 12u);
+        return k;
+    }
+    return k + 240u * 4u;
+}
+/* LOAF BREAKER (4 Dec 2026, FLEXOR: "mettre à jour le studio ... afin de contrôler la machine avec plus de visuel ... le
+ * calquer sur la VST le plus possible ... les patterns de break et tout"): what the VST's core reads (lbcore.c lb_model,
+ * lb_view, lb_bseq), for the site's Studio, whose hands are the mirror's remote (fm1-base mirror.c cmd 0x54).
+ * 9 MODEL {9} -> the page as the FM-1 shows it: {9, page, novice, domain 8, label 8, part 16, tabs n, the lit one (255
+ * none), tabs 16 x 10, the foot's four cards {name 12, text 16, bar 0..200 / 255, from the middle, context 0 the page's
+ * 1 a key held 2 SEL 3 REC} at 197, locks (1 SEL locked, 2 REC held, 4 REC locked, 8 REC MODE BLACK KEYS, 16 SEL held),
+ * the message 2 x 16 and its time u16, the black keys' functions 11, lit u16 (bit 11 REC), then where the hands are: SEQ's
+ * lane, its view, BRK SEQ's row, MOTION's lane, chpg, opage, bk_sel, tpage, mpage, gpage, einst, kick, STEP's step,
+ * BRK SEQ's bar shown, playing};
+ * 10 VIEW {10, kind, op, a, b, c (int8)}: op a change first (edx_vedit), then the view {10, kind, ...} (edx_view);
+ * 11 NAMES {11, table} -> {11, table, n, each 16}: the FM-1's own names (EX_TBL) */
+static uint32_t edx_model(uint8_t *o)
+{
+    brk_status_t st;
+    uint32_t i, k, lit = 0u;
+    char t[24];
+    memset(o, 0, 400u);
+    brk_status(&st);
+    o[0] = 9u;
+    o[1] = ui.page;
+    o[2] = NOVICE;
+    ed_str(o + 3, dom_name(), 8u);
+    o[EXM_NT + 1u] = 255u;
+    for (i = 0; i < 4u; i++) {           /* (the KICK and drums' own cards: the page's knobs) */
+        uint8_t *c = o + EXM_CARDS + EXM_CARD * i;
+        float f = foot_norm((int)i);
+        t[0] = 0;
+        knob_value((int)i, t);
+        ed_str(c, knob_name((int)i), 12u);
+        ed_str(c + 12, t, 16u);
+        c[28] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+    }
+    ex_cap = o;
+    draw_foot(&st);                      /* (its tabs, part and cards noted; the same pixels) */
+    ex_cap = 0;
+    k = EXM_CARDS + 4u * EXM_CARD;
+    o[k++] = (uint8_t)((ui.sel_lock ? 1u : 0u) | (rm_hold ? 2u : 0u) | (rm_lock ? 4u : 0u) | (rec_bk() ? 8u : 0u) |
+                       (ui.sel_raw ? 16u : 0u));
+    if (plat_ms() < ui.msg_until) {
+        ed_str(o + k, ui.msg[0], 16u);
+        ed_str(o + k + 16, ui.msg[1], 16u);
+    }
+    k += 32u;
+    o[k++] = (uint8_t)ui.msg_until;
+    o[k++] = (uint8_t)(ui.msg_until >> 8);
+    for (i = 0; i < 11u; i++) {
+        uint32_t f = bk_fn_shown(i);
+        o[k++] = (uint8_t)f;
+        lit |= (uint32_t)(f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, &st)) << i;
+    }
+    lit |= (uint32_t)(rec_bk() ? rec_mod() != 0u : ui.rec != 0u) << 11;
+    o[k++] = (uint8_t)lit;
+    o[k++] = (uint8_t)(lit >> 8);
+    o[k++] = ui.seq_lane;
+    o[k++] = ui.seqv;
+    o[k++] = (uint8_t)pl_row();
+    o[k++] = mo_lane;
+    o[k++] = ui.chpg;
+    o[k++] = ui.opage;
+    o[k++] = ui.bk_sel;
+    o[k++] = ui.tpage;
+    o[k++] = ui.mpage;
+    o[k++] = ui.gpage;
+    o[k++] = ui.einst;
+    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = rec_step;
+    o[k++] = pl_dbar;
+    o[k++] = (uint8_t)playing_now();
+    return k;
+}
+/* (9 Dec 2026, the Studio X; the VST's lb_clip, FLEXOR: "quand il y a un bouton copier coller il faut un bouton copier et
+ * un bouton coller") SEL + ARP's copy / paste (kick_clip, perc_clip, drop_clip) as two: 1 copies, 2 pastes only what was
+ * copied onto another place. what 0 the kick, 1..3 SN HH CP, 4 SONG's drop */
+static int ed_clip(uint32_t op, uint32_t what)
+{
+    if (what == 0u) {
+        const int cur = (int)(set.kslot % KICK_MEMS);
+        if (op == 1u) { clip_kick = -1; kick_clip(); return 1; }
+        if (clip_kick >= 0 && clip_kick != cur) { kick_clip(); return 1; }
+        app_say("PASTE", clip_kick < 0 ? "COPY A KICK FIRST" : "PICK ANOTHER KICK");
+        return 0;
+    }
+#if LB_CUT_DRUMS
+    if (what <= 3u)
+        return 0;
+#else
+    if (what <= 3u) {
+        const uint8_t was = ui.pvoice;
+        const uint32_t v = what - 1u, sl = *perc_slot(v) % PERC_MEMS;
+        int r = 0;
+        ui.pvoice = (uint8_t)v;
+        if (op == 1u) { clip_pv = -1; perc_clip(); r = 1; }
+        else if (clip_pv == (int8_t)v && (uint32_t)clip_ps != sl) { perc_clip(); r = 1; }
+        else app_say("PASTE", clip_pv != (int8_t)v ? "COPY THIS DRUM FIRST" : "PICK ANOTHER MEMORY");
+        ui.pvoice = was;
+        return r;
+    }
+#endif
+    {
+        const int cur = (int)drop_sel();
+        if (op == 1u) { clip_drop = -1; drop_clip(); return 1; }
+        if (clip_drop >= 0 && clip_drop != cur) { drop_clip(); return 1; }
+        app_say("PASTE", clip_drop < 0 ? "COPY A DROP FIRST" : "PICK ANOTHER DROP");
+    }
+    return 0;
+}
+static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t c)
+{
+    uint8_t pg = ui.page, tp = ui.tpage, ch = ui.chpg, pl = ui.plane;
+    if (kind == 9u)                      /* (9 Dec 2026: COPY 1 / PASTE 2 of a: 0 the kick, 1..3 a drum, 4 the drop) */
+        return (op == 1u || op == 2u) && a <= 4u ? ed_clip(op, a) : 0;
+    if (kind == 8u) {                    /* BRK SEQ: 1 a step (lane a, step b), 2 PRESETS c, 3 the FX row's effect a,
+                                          * 4 row a's knob b turned c, 5 on / off, 6 the bar c (SELECT's), 7 the row a */
+        if (op == 1u)
+            pl_toggle(a, b);
+        else if (op == 2u)
+            poly_preset_turn(c);
+        else if (op == 3u && a < PL_FXN)
+            pl_fxsel = (uint8_t)a;
+        else if (op == 4u && a <= PL_MIX && b < 4u) {
+            ui.plane = (uint8_t)a;
+            poly_turn((int)b, c);
+            ui.plane = pl;
+        } else if (op == 5u) {
+            set2.pl_off ^= 1u;
+            poly_push();
+            set_dirty = 1u;
+        } else if (op == 6u)
+            poly_bar_turn(c);
+        else if (op == 7u && a <= PL_MIX)
+            ui.plane = (uint8_t)a;
+        else
+            return 0;
+        if (op == 1u)
+            pl_changed();
+    } else if (kind == 1u) {             /* the black keys: 1 the key a, 2 key a of layer b given c (-2 its own, -1 none),
+                                          * 3 the layout turned c */
+        if (op == 1u && a < 13u) {
+            ui.bk_sel = (uint8_t)a;
+            bk_sel_fix();
+        } else if (op == 2u && a < 13u && b < 3u && c >= -2 && c < (int32_t)BKF_N && !(b == 0u && (a >= 11u || c < 0))) {
+            uint8_t *v;
+            bk_release_all();
+            if (b == 0u) {
+                bk_custom_of();
+                set.bkeys.bk[2u + a] = (uint8_t)c;
+            } else {
+                if (a < 11u && bk_preset() == BKP_FLEXOR)
+                    bk_custom_of();
+                v = a >= 11u ? &set2.oct[(b == 2u ? 2u : 0u) + a - 11u] : b == 1u ? &kx2.selk[a] : rl_at(a);
+                *v = (uint8_t)(c < 0 ? 0 : c + 1);
+            }
+            ui.bk_sel = (uint8_t)a;
+            set_dirty = 1u;
+            changed_kick();
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+        } else if (op == 3u) {
+            uint8_t op_was = ui.opage;
+            ui.opage = 1u;
+            bk_turn(0, c);
+            ui.opage = op_was;
+        } else
+            return 0;
+    }
+#if !LB_CUT_MOTION
+    else if (kind == 3u && op == 1u && a < 4u)   /* MOTION: knob a turned c (MOTION, REC, LANE, CLEAR) */
+        mo_turn((int)a, c);
+#endif
+    else if (kind == 4u && op == 1u && a < 4u && b < 4u) {   /* CHAOS: part b's knob a turned c */
+        ui.page = PG_CHAOS;
+        ui.chpg = (uint8_t)b;
+        chaos_turn((int)a, c);
+    } else if (kind == 5u && op == 1u && a < 4u)   /* SPLIT: knob a turned c */
+        split_turn((int)a, c);
+    else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */
+        uint8_t was = dp_part;
+        ui.page = PG_TRACK;
+        ui.tpage = 2u;
+        dp_part = (uint8_t)(a % 3u);
+        knob_turn(EN_K1 + (int)b, c);
+        dp_part = was;
+    } else if (kind == 6u && op == 2u)
+        build_click();
+    else if (kind == 7u) {               /* STEP: 1 the step a, 2 step a written b (0 REST, 1 LOOP, 2 + a slice; stopped),
+                                          * 3 its ROLL turned c */
+        if (op == 1u && a < pat_len())
+            rec_step = (uint8_t)a;
+        else if (op == 2u && a < pat_len()) {
+            if (playing_now()) {
+                app_say("STEP", "STOP TO WRITE");
+                return 0;
+            }
+            rec_step = (uint8_t)a;
+            step_write(b, -1);
+        } else if (op == 3u)
+            step_turn(2, c);
+        else
+            return 0;
+    } else
+        return 0;
+    ui.page = pg;
+    ui.tpage = tp;
+    ui.chpg = ch;
+    ui.redraw |= RG_ALL;
+    return 1;
+}
+static uint32_t edx_view(uint32_t kind, uint8_t *o)
+{
+    brk_status_t st;
+    const brk_break_t *bb = brk_get_break();
+    uint32_t k = 2u, i, j, m;
+    char t[24];
+    brk_status(&st);
+    o[0] = 10u;
+    o[1] = (uint8_t)kind;
+    if (kind == 8u) {                    /* BRK SEQ: off, pattern, row, name 12, the FX row's effect, effects, each lane
+                                          * {steps, playing}, the K S H L lanes' 64 bits, the FX row's 64, their letters,
+                                          * MIX's four {name 8, text 12}, the bar shown */
+        o[k++] = (uint8_t)poly_off;
+        o[k++] = set2.pl_cur;
+        o[k++] = (uint8_t)pl_row();
+        pl_name(set2.pl_cur, t);
+        k += ed_str(o + k, t, 12u);
+        o[k++] = (uint8_t)(pl_fxsel % PL_FXN);
+        o[k++] = (uint8_t)PL_FXN;
+        for (i = 0; i < 5u; i++) {
+            int32_t h = pl_step_now(&st, i);
+            o[k++] = (uint8_t)pl_n(i);
+            o[k++] = (uint8_t)(h < 0 ? 255 : h);
+        }
+        for (i = 0; i < 4u; i++)
+            for (j = 0; j < 64u; j += 8u) {
+                for (m = 0; m < 8u; m++)
+                    o[k] = (uint8_t)(o[k] >> 1 | (j + m < pl_n(i) && pl_get(i, j + m) ? 0x80u : 0u));
+                k++;
+            }
+        for (i = 0; i < 64u; i++) {
+            uint8_t f = polyx_now->fx[i];
+            o[k] = f;
+            o[k + 64u] = f ? (uint8_t)pl_fx_mark(f)[0] : 0u;
+            k++;
+        }
+        k += 64u;
+        m = ui.plane;
+        ui.plane = PL_MIX;
+        for (i = 0; i < 4u; i++) {
+            t[0] = 0;
+            if (i < 3u)
+                poly_value((int)i, t);
+            else if (pl_next < PL_WHEEL)
+                pl_name(pl_next, t);
+            k += ed_str(o + k, i < 3u ? pl_kname((int)i) : "NEXT", 8u);
+            k += ed_str(o + k, t, 12u);
+        }
+        ui.plane = (uint8_t)m;
+        o[k++] = pl_dbar;
+    } else if (kind == 1u) {             /* the black keys: layer, key, layout, REC MODE, functions, each layer's 13 (255
+                                          * none), lit u16, the grid 50 (254 its own, 255 none), the ARP keys' effects 11 */
+        o[k++] = (uint8_t)(ui.opage == 2u ? 1u : ui.opage == 7u ? 2u : 0u);
+        o[k++] = ui.bk_sel;
+        o[k++] = (uint8_t)bk_preset();
+        o[k++] = (uint8_t)rec_bk();
+        o[k++] = (uint8_t)BKF_N;
+        for (j = 0; j < 13u; j++) {
+            uint32_t sf = selb_fn(j), rf = recb_fn(j);
+            o[k + j] = j < 11u ? (uint8_t)bk_fn(j) : 255u;
+            o[k + 13u + j] = sf ? (uint8_t)(sf - 1u) : 255u;
+            o[k + 26u + j] = rf ? (uint8_t)(rf - 1u) : 255u;
+        }
+        k += 39u;
+        for (m = 0, j = 0; j < 11u; j++)
+            m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
+        o[k++] = (uint8_t)m;
+        o[k++] = (uint8_t)(m >> 8);
+        for (j = 0; j < BKG_R * 10u; j++) {   /* (its rows: as many as the families' names, table 6) */
+            uint8_t g = BK_GRID[j / 10u][j % 10u];
+            o[k++] = g == BKG_OWN ? 254u : g == BKG_NONE ? 255u : g;
+        }
+        for (j = 0; j < 11u; j++)
+            o[k++] = (uint8_t)arpk_fx(j);
+    } else if (kind == 2u) {             /* ARP: on u16, latched u16, the last, LATCH, the amounts 16, the routes 16 */
+        m = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
+        o[k++] = (uint8_t)m;
+        o[k++] = (uint8_t)(m >> 8);
+        o[k++] = (uint8_t)ovl_latched;
+        o[k++] = (uint8_t)(ovl_latched >> 8);
+        o[k++] = (uint8_t)ovl_last;
+        o[k++] = (uint8_t)(set.ovl_latch != 0u);
+        for (i = 0; i < 16u; i++) {
+            o[k + i] = set.ovl_amt[i];
+            o[k + 16u + i] = (uint8_t)arp_route(i);
+        }
+        k += 32u;
+#if !LB_CUT_MOTION
+    } else if (kind == 3u) {             /* MOTION: kind, the one playing, REC, place i16, length u16, MOT off, lane, the
+                                          * kind's name 8, the lanes' functions 4 x 12, their values 4 x 64 (255 none) */
+        uint32_t mc = mo_cur(), kd = mo_of();
+        int32_t p = mo_pos(&st);
+        o[k++] = (uint8_t)kd;
+        o[k++] = (uint8_t)mc;
+        o[k++] = mo_arm;
+        o[k++] = (uint8_t)p;
+        o[k++] = (uint8_t)((uint32_t)p >> 8);
+        o[k++] = (uint8_t)(kd ? mo_len(kd) : 0u);
+        o[k++] = (uint8_t)((kd ? mo_len(kd) : 0u) >> 8);
+        o[k++] = (uint8_t)mo_off();
+        o[k++] = mo_lane;
+        k += ed_str(o + k, MO_KIND_NAME[kd % MO_KINDS], 8u);
+        if (!mc && kd)
+            mc = mo_base(kd) + 1u;
+        for (i = 0; i < MO_LANES; i++) {
+            uint32_t f = mc ? mo.fn[mc - 1u][i] : 0u;
+            ed_str(o + k + 12u * i, f && f <= SK_N ? SK_NAME[f - 1u] : "", 12u);
+            for (j = 0; j < MO_STEPS; j++)
+                o[k + 48u + 64u * i + j] = f ? mo.v[mc - 1u][i][j] : MO_NONE;
+        }
+        k += 48u + 64u * MO_LANES;
+#endif
+    } else if (kind == 4u) {             /* CHAOS: part, on, slices, the step, the loop's slices 32 as written and as heard
+                                          * (255 none), reversed u32, ratchets 32, the part's knobs 4 x {8, 12}, roles */
+        uint32_t ns = bb ? (bb->nslices < 64u ? bb->nslices : 64u) : 0u, rv = 0u;
+        o[k++] = ui.page == PG_CHAOS ? ui.chpg : 0u;
+        o[k++] = (uint8_t)(!chaos_off && kx2.ch_tag == CH_TAG && (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]));
+        o[k++] = (uint8_t)ns;
+        o[k++] = (uint8_t)(st.playing ? st.step % 32 : 255);
+        for (i = 0; i < 32u; i++) {
+            brk_step_t s;
+            uint8_t pl0 = 255u;
+            brk_step_get(i, &s);
+            if (s.on && s.slice >= 0)
+                pl0 = (uint8_t)s.slice;
+            else if (s.on && bb && bb->len) {   /* (the loop's own: the slice starting within this step, as heard) */
+                uint32_t a = bb->len / 32u * i, z = a + bb->len / 32u;
+                for (j = 0; j < ns; j++)
+                    if (bb->slice[j] >= a && bb->slice[j] < z) {
+                        pl0 = (uint8_t)j;
+                        break;
+                    }
+            }
+            o[k + i] = pl0;
+            brk_chaos_peek(i, &s);
+            o[k + 32u + i] = s.on && s.slice >= 0 ? (uint8_t)s.slice : 255u;
+            rv |= (uint32_t)((s.flags & STEP_REVERSE) != 0) << i;
+            o[k + 68u + i] = s.ratchet;
+        }
+        o[k + 64u] = (uint8_t)rv;
+        o[k + 65u] = (uint8_t)(rv >> 8);
+        o[k + 66u] = (uint8_t)(rv >> 16);
+        o[k + 67u] = (uint8_t)(rv >> 24);
+        k += 100u;
+        m = ui.chpg;
+        ui.chpg = (uint8_t)(o[2] < 3u ? o[2] : 0u);
+        for (i = 0; i < 4u; i++) {
+            static const char *const CN[4] = {"CHAOS", "MATH", "ROLLS", "SEED"};
+            t[0] = 0;
+            chaos_value((int)i, t);
+            k += ed_str(o + k, CH_NAME[i], 8u);
+            k += ed_str(o + k, t, 12u);
+        }
+        ui.chpg = (uint8_t)m;
+        for (i = 0; i < ns; i++)
+            o[k++] = bb->roles[i];
+    } else if (kind == 5u) {             /* SPLIT: on this break, on, A's bar, B's bar, A 12, B 12 */
+        o[k++] = (uint8_t)(set.brk < WK_NB);
+        o[k++] = (uint8_t)split_on();
+        o[k++] = (uint8_t)(split_bars_of(set.brk) & 1u);
+        o[k++] = (uint8_t)(split_bars_of(set.brk) >> 1 & 1u);
+        k += ed_str(o + k, break_name(set.brk), 12u);
+        k += ed_str(o + k, break_name(split_b_of(set.brk)), 12u);
+    } else if (kind == 6u) {             /* DROP, BUILD, BUILD BRK: each knob {12, 12}; CRASH 8, BUILD KICK 12, state (2 a
+                                          * build, 1 waiting), its progress 0..200, playing */
+        uint8_t pg = ui.page, tp = ui.tpage, was = dp_part;
+        for (i = 0; i < 3u; i++) {
+            ui.page = PG_TRACK;
+            ui.tpage = 2u;
+            dp_part = (uint8_t)i;
+            for (j = 0; j < 4u; j++) {
+                t[0] = 0;
+                knob_value((int)j, t);
+                k += ed_str(o + k, knob_name((int)j), 12u);
+                k += ed_str(o + k, t, 12u);
+            }
+        }
+        ui.page = pg;
+        ui.tpage = tp;
+        dp_part = was;
+        t[0] = 0;
+        if (set.drop_crash) {
+            int_text(set.drop_crash, t);
+            text_cat(t, "%");
+        } else
+            text_cat(t, "OFF");
+        k += ed_str(o + k, t, 8u);
+        t[0] = 0;
+        drop_kick_text(t);
+        k += ed_str(o + k, t, 12u);
+        o[k++] = (uint8_t)(build_p >= 0.0f ? 2u : build_wait ? 1u : 0u);
+        o[k++] = (uint8_t)(build_p >= 0.0f ? brk_clampf(build_p, 0.0f, 1.0f) * 200.0f : 0.0f);
+        o[k++] = (uint8_t)(st.playing != 0);
+    } else if (kind == 7u) {             /* STEP: steps, the one written next, playing, the step playing (255), slices,
+                                          * each step's st[k][0] 64, ROLL 64, the slices' roles 64 */
+        uint32_t n = pat_len(), ns = bb ? (bb->nslices < 64u ? bb->nslices : 64u) : 0u;
+        n = n < 64u ? n : 64u;
+        o[k++] = (uint8_t)n;
+        o[k++] = (uint8_t)(rec_step % pat_len());
+        o[k++] = (uint8_t)(st.playing != 0);
+        o[k++] = (uint8_t)(st.playing ? (uint32_t)st.step % pat_len() : 255u);
+        o[k++] = (uint8_t)ns;
+        for (i = 0; i < 64u; i++) {
+            o[k + i] = i < n ? pat_now()->st[i][0] : 0u;
+            o[k + 64u + i] = i < n ? (uint8_t)sroll_of(set.pattern, i) : 0u;
+            o[k + 128u + i] = i < ns ? bb->roles[i] : 0u;
+        }
+        k += 192u;
+    }
+    return k;
+}
+static uint32_t edx_names(uint32_t tb, uint8_t *o)
+{
+    static const struct { const char *const *t; uint8_t n; } EX_TBL[9] = {
+        {BKF_NAME, BKF_N}, {BKF_LONG, BKF_N}, {OVL_NAME, OVL_N}, {SK_NAME, SK_N}, {PL_FX_NAME, PL_FXN},
+        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, BKG_R}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
+    uint32_t k = 0u, i, n = tb < 9u ? EX_TBL[tb].n : 0u;
+    o[k++] = 11u;
+    o[k++] = (uint8_t)tb;
+    o[k++] = (uint8_t)n;
+    for (i = 0; i < n && i < 64u; i++)
+        k += ed_str(o + k, EX_TBL[tb].t[i], 16u);
+    return k;
+}
+static int edx_sysex(const uint8_t *u, uint32_t len)
+{
+    uint8_t *o = ed_o;
+    uint32_t n = 0u;
+    int ok = 1;
+    if (len < 2u)
+        return 0;
+    ex_t = plat_ms();
+#if LB_CUSTOM                            /* (19 Dec 2026, the CUSTOM's Studio: what it leaves out refused, code 2: a track
+                                          * read, written or played, a drum's RGB, the MOTION view) */
+    if ((u[0] >= 3u && u[0] <= 5u) || (LB_CUT_DRUMS && u[0] == 7u && u[1] >= 1u && u[1] <= 3u) ||
+        (LB_CUT_MOTION && u[0] == 10u && u[1] == 3u)) {
+        o[n++] = u[0];
+        ed_reply(13u, 2u, o, n);
+        return 1;
+    }
+#endif
+    if (u[0] == 2u && len >= 5u)
+        ok = edx_page(u, len, o, &n);
+#if !LB_CUSTOM && !MS_NOTRK
+    else if (u[0] == 3u)
+        n = edx_track(u[1], o);
+    else if (u[0] == 4u) {
+        edx_track_write(u, len);
+        n = edx_track(u[1], o);
+    } else if (u[0] == 5u) {             /* (16 Dec 2026: PLAY and PICK carry the track: without it, nothing; u[2] was
+                                          * the stack's leftover, another message's byte) */
+        if (u[1] == 1u && len >= 3u) {
+            set.trk = (uint8_t)(u[2] % NTRACKS);
+            track_play(0);
+        } else if (u[1] == 2u && ui.trk_on)
+            track_stop("STOPPED");
+        else if (u[1] == 3u && len >= 3u) {
+            set.trk = (uint8_t)(u[2] % NTRACKS);
+            ui.trk_cur = 0u;
+            changed();
+        }
+        n = edx_track(set.trk, o);
+    }
+#endif
+    else if (u[0] == 6u)
+        n = edx_bank(u[1], o);
+    else if (u[0] == 9u)
+        n = edx_model(o);
+    else if (u[0] == 10u && len >= 6u) {
+        if (u[2])
+            ok = edx_vedit(u[1], u[2], u[3], u[4], (int8_t)u[5]);
+        n = edx_view(u[1], o);
+    } else if (u[0] == 11u)
+        n = edx_names(u[1], o);
+    else if (u[0] == 12u && len >= 4u) { /* INPUT {12, op, a, b}: 1 button a (B_*) down b, 2 key a (0..26) down b, 3
+                                          * encoder a (EN_*) turned b (int8), 0 everything let go -> {12, op} */
+        if (u[1] == 1u && u[2] < 16u)
+            ex_btn = (uint16_t)(u[3] ? ex_btn | 1u << u[2] : ex_btn & ~(1u << u[2]));
+        else if (u[1] == 2u && u[2] < 27u)
+            ex_keys = u[3] ? ex_keys | 1u << u[2] : ex_keys & ~(1u << u[2]);
+        else if (u[1] == 3u && u[2] < 7u)
+            ex_enc[u[2]] = (int8_t)clamp(ex_enc[u[2]] + (int8_t)u[3], -100, 100);
+        else if (u[1] == 0u)
+            ex_keys = ex_btn = 0u;
+        else
+            ok = 0;
+        o[n++] = 12u;
+        o[n++] = u[1];
+    }
+    else if (u[0] == 7u && len >= 4u)
+        n = edx_rgb(u, o);
+    else if (u[0] == 8u && len >= 4u) {
+        uint32_t v = (uint32_t)u[2] | (uint32_t)u[3] << 8;
+        if (u[1] == 4u) {                /* the breaks' names */
+            uint32_t i;
+            o[n++] = 8u;
+            o[n++] = (uint8_t)n_breaks;
+            for (i = 0; i < n_breaks && i < 40u; i++)
+                n += ed_str(o + n, break_name(i), 12u);
+        } else {
+            if (u[1] == 1u && !ext_active()) {
+                set.tempo_x10 = (uint16_t)clamp((int32_t)v, 400, 3000);
+                changed();
+            } else if (u[1] == 2u && v < n_breaks)
+                break_ask(v);
+            else if (u[1] == 3u) {       /* (as PLAY) */
+                transport(!playing_now(), 0);
+                muted = 0u;
+            }
+            n = edx_status(o, u, 0u);
+        }
+    } else
+        return 0;
+    ed_reply(13u, ok ? 0u : 2u, o, n);
+    return 1;
+}
+/* LOAF BREAKER (0.9.45, FLEXOR: the site's IMPORT page): the drum kit (app.c KIT_AT), zone 2 of the break manager's
+ * commands: 1 INFO -> {capacity u32, size u32 (0: none), then each drum {samples u32, rate u32, name 12}}; 2 BEGIN
+ * {size u32}: its sectors erased, the samples silent; 3 DATA {offset u32 (16 on), bytes}; 4 COMMIT {the 16-byte
+ * header}: written last, the kit checked; 5 READ {offset u32, count u32 (256 at most)} -> {offset u32, bytes}; 6 DELETE.
+ * The same answers (CODE 1 playing, 2 size, 3 flash, 4 doesn't
+ * check); writes only while stopped */
+static uint32_t kit_size;
+static int kit_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
+{
+    uint32_t code = 0u, i;
+    if (cmd == 1u) {
+        uint8_t r[8u + 3u * 20u];
+        const uint32_t *h = (const uint32_t *)(const void *)plat_data(KIT_AT);
+        uint32_t v, w[2];
+        w[0] = KIT_CAP;
+        w[1] = kit_has ? 16u + h[2] : 0u;
+        memcpy(r, w, 8u);
+        for (v = 0; v < 3u; v++) {
+            const kit_ent_t *e = kit_ent(v);
+            uint32_t q[2];
+            char t[13];
+            q[0] = e ? e->len : 0u;
+            q[1] = e ? e->rate : 0u;
+            kit_name(v, t);
+            memcpy(r + 8u + v * 20u, q, 8u);
+            memcpy(r + 16u + v * 20u, t, 12u);
+        }
+        cu_reply(0x21u, 0u, r, sizeof r);
+        return 1;
+    }
+    if (cmd == 5u) {                     /* READ {offset u32, count u32 (256 at most)} -> {offset u32, bytes}: any time */
+        uint8_t r[4u + 256u];
+        uint32_t off = lb_rd32(u), k = lb_rd32(u + 4);
+        if (len < 8u || k > 256u || off > KIT_CAP || k > KIT_CAP - off) {
+            cu_reply(0x25u, 2u, 0, 0u);
+            return 1;
+        }
+        memcpy(r, u, 4u);
+        memcpy(r + 4, plat_data(KIT_AT + off), k);
+        cu_reply(0x25u, 0u, r, 4u + k);
+        return 1;
+    }
+    if (playing_now()) {
+        app_say("STOP FIRST", "TO LOAD SAMPLES");
+        cu_reply(0x20u | cmd, 1u, 0, 0u);
+        return 1;
+    }
+    if (cmd == 2u || cmd == 6u) {        /* BEGIN, DELETE: the samples silent first (the render reads them) */
+        for (i = 0; i < 3u; i++)
+            perc_set_sample(i, 0, 0u, 0u);
+        kit_has = 0u;
+        kit_size = cmd == 2u ? lb_rd32(u) : 1u;
+        if (cmd == 2u && (kit_size < KIT_HEAD || kit_size > KIT_CAP))
+            code = 2u;
+        for (i = 0; !code && i < (kit_size + 4095u) / 4096u; i++)
+            if (plat_data_erase(KIT_AT + i * 4096u))
+                code = 3u;
+        if (cmd == 6u)
+            kit_scan();
+        if (cmd == 2u && !code)
+            app_say("RECEIVING", "DRUM SAMPLES");
+        if (code)
+            kit_size = 0u;
+    } else if (cmd == 3u) {              /* DATA: after the header, into what BEGIN erased */
+        uint32_t off = lb_rd32(u), at, k;
+        len -= 4u;
+        if (!kit_size || len > 600u || off < 16u || off > kit_size || len > kit_size - off)
+            code = 2u;
+        for (i = 0; !code && i < len; i += k) {
+            at = KIT_AT + off + i;
+            k = 4096u - (at & 0xFFFu);
+            k = k < len - i ? k : len - i;
+            if (plat_data_write(at, u + 4 + i, k))
+                code = 3u;
+        }
+        if (code)
+            kit_size = 0u;
+    } else if (cmd == 4u) {              /* COMMIT: the header last, then the whole checked */
+        if (!kit_size || len < 16u || plat_data_write(KIT_AT, u, 16u))
+            code = 3u;
+        kit_size = 0u;
+        kit_scan();
+        if (!code && !kit_has)
+            code = 4u;
+        if (!code)
+            app_say("DRUM SAMPLES", "LOADED: PRESETS");
+        changed();
+    } else
+        return 0;
+    if (code > 1u)
+        app_say("SAMPLES NOT LOADED", code == 4u ? "THEY DON'T CHECK" : "FLASH OR SIZE");
+    cu_reply(0x20u | cmd, code, 0, 0u);
+    return 1;
+}
+/* (23 Dec 2026, the stack: app_sysex's frame held all of these at once, 6.6 KB of the main loop's, under the Studio's deepest calls;
+ * each its own frame now, the Studio's request and answer 4 KB, the rest never beside them) */
+#if !LB_CUT_STUDIO
+static __attribute__((noinline)) int ed_status(const uint8_t *p, uint32_t n)   /* (the editor's STATUS: small, often; the
+                                          * canvas left alone) */
+{
+    uint8_t q[16], o[32u + 240u * 4u], f[8u + (32u + 240u * 4u) * 8u / 7u + 8u];
+    uint32_t m = unpack7(p + 4, n - 4u, q);
+    if (q[0] != 1u)
+        return 0;
+    ex_t = plat_ms();
+    cu_reply_in(f, 13u, 0u, o, edx_status(o, q, m));
+    return 1;
+}
+static __attribute__((noinline)) void ed_studio(uint32_t cmd, const uint8_t *p, uint32_t n)   /* (LOAF BREAKER 0.9.43: the
+                                          * Studio, any time; its bytes on the stack: the request 600, the answer 1120) */
+{
+    uint32_t buf[430], len;
+    uint8_t *b = (uint8_t *)buf, *e = b;
+    ed_o = b + 600;
+    len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, e);
+    ed_turned = (uint8_t)(cmd == 9u || cmd == 12u || (cmd == 8u && len >= 4u && e[3]) ||
+                          (cmd == 13u && len >= 2u && (e[0] == 4u || e[0] == 5u || (e[0] == 8u && e[1] != 4u) ||
+                                                      (e[0] == 2u && len >= 6u && e[5]) || (e[0] == 10u && len >= 3u && e[2]))));
+    if (ed_turned && lu_all && !(cmd == 8u && !(e[0] & 3u) && e[1] == KP_PART_LOUD))
+        lu_all_stop();                   /* (18 Dec 2026: MATCH ALL: an edit stops it first, as a press on the FM-1, back
+                                          * on the player's kick; LEVEL's own knobs wait for its end) */
+    if (cmd <= 10u)
+        (void)ed_sysex(cmd, e, len);
+    else if (cmd == 13u)                 /* (the rest: pages, tracks, the patterns, RGB, transport) */
+        (void)edx_sysex(e, len);
+    else if (cmd == 11u)                 /* (its sequencer) */
+        ed_seq(0u);
+    else if (len >= 5u)
+        ed_seq(ed_step(e) ? 0u : 2u);
+}
+#endif
+static __attribute__((noinline)) void cu_order(uint32_t cmd)   /* (1 Dec 2026) ORDER: the breaks as ALGORITHM plays them -> {1, n,
+                                          * the break playing, 1 the player's order (0 the FM-1's own), the order (n break
+                                          * numbers), every break's name (12 bytes each, by number)}; more than BORD_N: code 2 */
+{
+    uint8_t o[4u + BORD_N + 12u * BORD_N];
+    const uint8_t *bk;
+    uint32_t nb = n_breaks, i;
+    if (nb > BORD_N) {
+        cu_reply(cmd, 2u, 0, 0u);
+        return;
+    }
+    o[0] = 1u;
+    o[1] = (uint8_t)nb;
+    o[2] = (uint8_t)set.brk;
+    o[3] = (uint8_t)(set2.bord_tag == BORD_TAG);
+    (void)bord_list(o + 4);
+    for (i = 0; i < nb; i++) {
+        const bank_slot_t *sl = slot_of(i, &bk);
+        uint32_t k;
+        for (k = 0; k < 12u; k++)
+            o[4u + nb + 12u * i + k] = sl ? (uint8_t)sl->name[k] : (uint8_t)(k < 4u ? "AMEN"[k] : 0);
+    }
+    cu_reply(cmd, 0u, o, 4u + nb + 12u * nb);
+}
+int app_sysex(const uint8_t *p, uint32_t n)
+{
+    uint8_t *u = (uint8_t *)(void *)cv_px, a[16];   /* (the canvas, its last blit done: lcd_sync) */
+    uint32_t cmd, len, off, i, z, code = 0u;
+    if (n < 4u || p[0] != 0x7Du || p[1] != 0x43u || p[2] != 0x48u)
+        return 0;
+    cmd = p[3] & 15u;
+    z = p[3] >> 4 & 7u;
+    if (z == 2u && cmd <= 6u) {          /* (0.9.45: the drum kit, IMPORT) */
+        lcd_sync();
+        ui.redraw |= RG_ALL;
+        len = unpack7(p + 4, n - 4u > 700u ? 700u : n - 4u, u);
+        return LB_CUT_DRUMS ? 0 : kit_sysex(cmd, u, len);   /* (the CUSTOM: no drums, no kit) */
+    }
+    if (z >= CU_NZ)
+        return 0;
+#if !LB_CUT_STUDIO                       /* (CUSTOM without STUDIO: its commands 7-13 answered by nothing) */
+    if (!z && cmd == 13u && n >= 6u && n <= 20u && ed_status(p, n))
+        return 1;
+    if (!z && cmd >= 7u && cmd <= 13u) {
+        ed_studio(cmd, p, n);
+        return 1;
+    }
+#endif
+    lcd_sync();
+    ui.redraw |= RG_ALL;                 /* (the canvas taken: the screen drawn again) */
+    len = unpack7(p + 4, n - 4u > 600u ? 600u : n - 4u, u);
+    if (cmd == 14u && !z) {
+        cu_order(p[3]);
+        return 1;
+    }
+    if (cmd == 1u || cmd == 5u) {        /* INFO, READ: any time */
+        if (cmd == 1u) {
+            uint32_t v[1u + 3u * CU_NZ], y;
+            v[0] = 2u | (uint32_t)playing_now() << 8 | n_user << 16 | CU_NZ << 24;
+            for (y = 0; y < CU_NZ; y++) {
+                const bank_header_t *h = (const bank_header_t *)plat_data(cu_at[y]);
+                v[1u + 3u * y] = n_uz[y] | CU_ZS[y] << 8;
+                v[2u + 3u * y] = CU_CAP(y);
+                v[3u + 3u * y] = n_uz[y] ? 16u + h->data_size : 0u;
+            }
+            cu_reply(p[3], 0u, (const uint8_t *)v, sizeof v);
+            return 1;
+        }
+        off = len >= 8u ? lb_rd32(u) : 0xFFFFFFFFu;   /* (16 Dec 2026: a body too short for both: refused, not the
+                                          * canvas's leftovers read as the count; the drum kit's READ the same) */
+        len = lb_rd32(u + 4);
+        if (len > 256u || off > cu_cap[z] || len > cu_cap[z] - off) {
+            cu_reply(p[3], 2u, 0, 0u);
+            return 1;
+        }
+        for (i = 0; i < 4u; i++)
+            a[i] = u[i];
+        {                                /* {offset, bytes}: packed straight from the flash (a, then the bytes) */
+            const uint8_t *src = plat_data(cu_at[z] + off);
+            uint8_t *f = u;
+            uint32_t k;
+            f[0] = 0xF0; f[1] = 0x7D; f[2] = 0x43; f[3] = 0x48; f[4] = (uint8_t)(0x40u | p[3]); f[5] = 0u;
+            k = 6u;
+            for (i = 0; i < 4u + len; i += 7u) {   /* (the groups of 7 cross from the offset into the bytes) */
+                uint8_t g[7];
+                uint32_t j;
+                for (j = 0; j < 7u; j++)
+                    g[j] = i + j < 4u ? a[i + j] : i + j < 4u + len ? src[i + j - 4u] : 0u;
+                k += pack7(g, 4u + len - i < 7u ? 4u + len - i : 7u, f + k);
+            }
+            f[k++] = 0xF7;
+            (void)plat_sysex_send(f, k);
+        }
+        return 1;
+    }
+    if (playing_now()) {                 /* the writes stall the sound: stopped only */
+        app_say("STOP FIRST", "TO LOAD A BREAK");
+        cu_reply(p[3], 1u, 0, 0u);
+        return 1;
+    }
+    if (cmd == 15u && !z) {              /* (1 Dec 2026) ORDER written: {n, n break numbers} (n 0: the FM-1's own order
+                                          * again), kept by name in set2, saved at once */
+        uint32_t nb = len ? u[0] : 0u, seen = 0u;
+        if (nb && (nb != n_breaks || nb > BORD_N || len < 1u + nb))
+            code = 2u;
+        for (i = 0; !code && i < nb; i++)
+            if (u[1u + i] >= n_breaks || seen >> u[1u + i] & 1u)
+                code = 2u;
+            else
+                seen |= 1u << u[1u + i];
+        if (!code) {
+            memset(set2.bord, 0, sizeof set2.bord);
+            for (i = 0; i < nb; i++) {
+                const uint8_t *bk;
+                const bank_slot_t *sl = slot_of(u[1u + i], &bk);
+                uint32_t k;
+                for (k = 0; k < 12u; k++)
+                    set2.bord[i][k] = sl ? sl->name[k] : 0;
+            }
+            set2.bord_n = (uint8_t)nb;
+            set2.bord_tag = nb ? (uint8_t)BORD_TAG : 0u;
+            if (klab_save())
+                code = 3u;
+            else
+                app_say("BREAK ORDER", nb ? "SAVED" : "AS BUILT");
+        }
+        cu_reply(p[3], code, 0, 0u);
+        return 1;
+    }
+    if (cmd == 2u || cmd == 6u) {        /* BEGIN, DELETE: room made, the zone's breaks gone */
+        uint32_t first = own_at() + (z ? n_uz[0] : 0u);   /* (the zone's first break, and those after it) */
+        cu_size = cmd == 2u ? (len >= 4u ? lb_rd32(u) : 0u) : 1u;
+        cu_z = z;
+        if (cmd == 2u && (cu_size < 16u + 168u || cu_size > CU_CAP(z)))   /* (refused before a sector is erased: past
+                                          * the zone, the size rounded up wrapped round 2^32, nothing erased, and DATA
+                                          * then wrote anywhere in the data area, the saved objects too) */
+            code = 2u;
+        for (i = 0; !code && i < (cu_size + 4095u) / 4096u; i++)
+            if (i >= CU_ZS[z] || plat_data_erase(CU_ZB[z] + i * 4096u))
+                code = i >= CU_ZS[z] ? 2u : 3u;
+        if (!code && !z && cu_at[0] == CU_OLD && plat_data_erase(CU_OLD))   /* (a 0.9.32 TEST's gone too) */
+            code = 3u;
+        if (code)
+            cu_z = 0xFFu;
+        if (set.brk >= first && set.brk < n_breaks)   /* (it was one of them, or after: the bank's first) */
+            break_ask(n_synth);
+        breaks_count();
+        if (cmd == 2u && !code)
+            app_say("RECEIVING", "A BREAK");
+    } else if (cmd == 3u) {              /* DATA: after the header, into what BEGIN erased, a sector at a time (a
+                                          * write stays in one window) */
+        uint32_t at, k;
+        off = lb_rd32(u);
+        len -= 4u;
+        if (z != cu_z || len > 600u || off < 16u || off > cu_size || len > cu_size - off)
+            code = 2u;
+        for (i = 0; !code && i < len; i += k) {
+            at = CU_ZB[z] + off + i;
+            k = 4096u - (at & 0xFFFu);
+            k = k < len - i ? k : len - i;
+            if (plat_data_write(at, u + 4 + i, k))
+                code = 3u;
+        }
+        if (!code && !cu_at_ok(CU_ZB[z] + off, len)) {   /* (an update record's mark: undone, refused) */
+            plat_data_erase((CU_ZB[z] + off) & ~0xFFFu);
+            plat_data_erase((CU_ZB[z] + off + len - 1u) & ~0xFFFu);
+            code = 2u;
+        }
+        if (code)
+            cu_z = 0xFFu;
+    } else if (cmd == 4u) {              /* COMMIT: the header last, then the whole checked */
+        if (z != cu_z || len < 16u || plat_data_write(CU_ZB[z], u, 16u))
+            code = 3u;
+        cu_z = 0xFFu;
+        breaks_count();
+        if (!code && !n_uz[z])
+            code = 4u;
+        break_ask(n_uz[z] ? own_at() + (z ? n_uz[0] : 0u) : n_synth);   /* (LOAF BREAKER: the zone's first; or
+                                          * the bank's first) */
+    } else
+        return 0;
+    if (code > 1u)
+        app_say("BREAK NOT LOADED", code == 4u ? "IT DOESN'T CHECK" : "FLASH OR SIZE");
+    cu_reply(p[3], code, 0, 0u);
+    return 1;
+}

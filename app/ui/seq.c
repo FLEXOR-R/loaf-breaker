@@ -1470,7 +1470,7 @@ static void sv_numbers(int32_t y, const brk_status_t *st, int32_t at)   /* the k
  * ALGORITHM or SELECT the key edited (ui.kk_edit, 1-15 and 16 the kick once), the white keys its 16 steps (a bank's;
  * BASE is the built-in one, read only), K1 BANK (the one HOME › KICKS plays: BASE, BANK 1-4; kx2.kkb_sel), keys 1-15:
  * K2 GRID (1/16, or 1/8T: TRI's roll), K3 SHIFT (the steps round), K4 RESET (five detents right within 2 s: as BASE's;
- * five left: none); key 16: K2 TIMING, K3 REPEAT, K4 PITCH (main.c k16_*, BASE's those of HOME › KICKS's key 16 held).
+ * five left: none); key 16: K2 TIMING, K3 REPEAT, K4 PITCH (kkeys.c k16_*, BASE's those of HOME › KICKS's key 16 held).
  * SEL + ARP copies the bank shown, on another pastes it (main.c kk_clip). */
 static void k16_turn(uint32_t n, int32_t d);
 static void k16_value(uint32_t n, char *t);

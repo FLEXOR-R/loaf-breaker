@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // The BREAKS page's order on ALGORITHM (1 Dec 2026, FLEXOR: "glisser, déposer et ranger l'ordre ... je prends une
-// tuile, je la mets entre deux, ça les écarte"), in Chromium, its Web MIDI an FM-1 stand-in answering as ui/main.c's
+// tuile, je la mets entre deux, ça les écarte"), in Chromium, its Web MIDI an FM-1 stand-in answering as ui/studio.c's
 // app_sysex does (INFO, ORDER 0E, ORDER written 0F): connect, a tile dragged with the mouse between two others, saved
 // (the numbers the FM-1 gets), BY TEMPO, AS BUILT. tests/order_page.sh runs it on the site built bare.
 //   node tests/order_page.mjs SITE OUTDIR

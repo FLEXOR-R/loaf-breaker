@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LOAF BREAKER Studio's script (app/site/editor.html; tools/site_style.py inlines it at SCRIPT). The FM-1 over Web MIDI
- * SysEx, one request at a time; every knob turned by the FM-1's own code (ui/main.c ed_sysex, ed_seq, ed_step,
+ * SysEx, one request at a time; every knob turned by the FM-1's own code (ui/studio.c ed_sysex, ed_seq, ed_step,
  * edx_sysex). */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

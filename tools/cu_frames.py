@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """The player's breaks (LOAF BREAKER 0.9.32, CHOPPAH 1.4's custom break, PRD A-54h) as the BREAKS page sends them:
 WAVs made into a bank exactly as the built-in breaks are (tools/prep_breaks.py), and the SysEx frames that write it
-into a zone (ui/main.c app_sysex; app.c CU_ZB). For the tests:
+into a zone (ui/studio.c app_sysex; app.c CU_ZB). For the tests:
     python3 tools/cu_frames.py [--zone Z] FILE.wav BPM NAME [...] > build/custom.txt   a host scenario that uploads it
     python3 tools/cu_frames.py --bank [--zone Z] FILE.wav BPM NAME [...] OUT.bin       just the bank image"""
 import argparse

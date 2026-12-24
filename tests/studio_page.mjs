@@ -260,7 +260,7 @@ await page.click('.xview [data-xwin="CHAOS"]');
 await settle(3500);
 const chs = await page.$$eval(".xwin .xg", (g) => g.map((e) => (e.classList.contains("xnone") ? "-" : "") + (e.querySelector(".xk:not(.xoff) .xn") || { textContent: "" }).textContent));
 /* (the firmware's parts by number came with the Studio X: a site pushed before them shows "UPDATE THE FM-1" instead) */
-const fwX = /ui\.chpg = \(uint8_t\)\(\(a - 1u\)/.test(readFileSync("app/ui/main.c", "utf8"));
+const fwX = /ui\.chpg = \(uint8_t\)\(\(a - 1u\)/.test(readFileSync("app/ui/studio.c", "utf8"));
 if (fwX) check(chs.length === 3 && chs.every((t) => !t.startsWith("-")), `STUDIO X: CHAOS, CHAOS+ and SHRED each its own knobs (${chs.join(" / ")})`);
 else check(chs.length === 3 && chs.every((t) => t.startsWith("-")), "STUDIO X: CHAOS on an older firmware: UPDATE THE FM-1");
 await page.screenshot({ path: join(out, "studiox_chaos.png") });

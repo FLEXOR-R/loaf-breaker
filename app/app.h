@@ -123,7 +123,7 @@ void app_frame(void);                    /* the UI: input and a redraw, about 60
 void app_input_only(void);               /* between frames: input only */
 void app_say(const char *a, const char *b);   /* a short message on the screen */
 
-/* the break manager's SysEx (ui/main.c app_sysex: the custom break; LOAF BREAKER 0.9.32, CHOPPAH 1.4's) */
+/* the break manager's SysEx (ui/studio.c app_sysex: the custom break; LOAF BREAKER 0.9.32, CHOPPAH 1.4's) */
 #define APP_REDRAW                       /* LOAF BREAKER (0.9.43, FLEXOR): the screen mirror (fm1.toml mirror): what a
                                          * slow link dropped, the whole screen drawn again (ui/main.c app_redraw) */
 void app_redraw(void);
