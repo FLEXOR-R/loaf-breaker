@@ -190,6 +190,7 @@ hatlab
 seqview
 dropkpick
 dropppat
+droppick
 rollview
 stepbrk
 brkcore

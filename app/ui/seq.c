@@ -1276,6 +1276,7 @@ static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) 
     return (uint32_t)w == i;             /* (the first empty one: a new pattern) */
 }
 #endif
+static int pat_pick_at_drop(int32_t d);  /* (scene.c) */
 static void pattern_pick(int32_t d)      /* PRESETS: the next or previous pattern (playing: at the end of the one
                                           * playing, its longest lane); past P64 the chains C1-C8, then P1 again */
 {
@@ -1283,6 +1284,8 @@ static void pattern_pick(int32_t d)      /* PRESETS: the next or previous patter
     int32_t cur = (!MS_NOCHAIN && ch_pend >= 0) ? (int32_t)NPAT_ALL + ch_pend : pat_next >= 0 ? pat_next
                   : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)NPAT_ALL + ch_run : (int32_t)pat_cur();
     int32_t want = (cur + (d > 0 ? 1 : w - 1)) % w;
+    if (pat_pick_at_drop(d))             /* (24 Dec 2026: in a build, the pattern the drop lands on) */
+        return;
 #if LB_HANDS
     pfull[set.pgrp % NGRP] = pat_scan(pats.p);
     while (ui.page != PG_SEQ && want != cur && !pat_stop(want))
