@@ -417,7 +417,6 @@ static int pg_algo0(uint32_t r, int32_t d)
     switch (ROW[r].door) {
     case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
-    case D_RS: track_turn(3, d); break;  /* (what it resets) */
     default: return 0;
     }
     return 1;
@@ -429,7 +428,6 @@ static int pg_presets0(uint32_t r, int32_t d)
     case D_DR: perc_kit_turn(d); break;
 #endif
     case D_FX: case D_SP: fx_type_turn(d); break;
-    case D_RS: foot_say(GL_KNOBS); break;
     default: return 0;
     }
     return 1;

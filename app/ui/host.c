@@ -53,6 +53,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_cmd,
+    rs_cmd,
     /* a new FM-1 */
 };
 static int (*const PROBE[])(const char *name, int *v) = {
@@ -72,6 +73,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_probe,
+    rs_probe,
     /* a new FM-1 */
 };
 static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of store s, MK[f]: nothing reads it as the kick is now, or it is a mark

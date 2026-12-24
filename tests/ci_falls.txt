@@ -23,8 +23,6 @@ arpassign S5 its function has moved
 bkheld S5 its function has moved
 chskey S5 its function has moved
 kill S5 its function has moved
-reset S5 its function has moved
-resetall S5 its function has moved
 
 # S6
 firstboot S6 firstplay takes its place

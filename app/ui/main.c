@@ -241,7 +241,7 @@ static void knob_turn(int k, int32_t d)
         ovl_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_TRACK || RST_ON) {   /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD; GLO's RESET */
+    if (ui.page == PG_TRACK) {           /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD */
         track_turn(k - EN_K1, d);
         return;
     }
@@ -1545,7 +1545,7 @@ static void input(void)
         brk_status(&st);
         if (btn & 1u << B_HOME) {        /* HOME held + PLAY: from bar 1 */
             transport(st.playing, 1);
-            app_say("RESET", "");
+            app_say("FROM BAR 1", "");
             ui.home_combo = 1u;          /* (HOME's release no page) */
         } else
             transport(!st.playing, 0);
@@ -2056,7 +2056,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         ovl_value(i, t);
         return;
     }
-    if (ui.page == PG_TRACK || RST_ON) {
+    if (ui.page == PG_TRACK) {
         track_value(i, t);
         return;
     }
@@ -2275,7 +2275,7 @@ static const char *knob_name(int i)
                                                 {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
                                                 {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
     static const char *const KN_TRK[8][4] = {{"TRACK", "FROM", "END", ""}, {"", "", "", ""},
-                                             {"", "", "", ""}, {"", "RESET", "", "WHAT"},
+                                             {"", "", "", ""}, {"", "", "", ""},
                                              {"", "", "", ""},
                                              {"", "", "", ""},
                                              {"CHAIN", "STEP", "PATTERN", MS_THEN ? "THEN" : ""},   /* (8 Dec 2026: CHAIN) */
@@ -2292,7 +2292,7 @@ static const char *knob_name(int i)
         return n ? n : "";
     }
     const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
-                       RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
+                       ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_MIX && ui.mpage
                        ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
                        : KN[ui.page][i];
@@ -2308,7 +2308,7 @@ static const char *knob_name(int i)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
-    if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
+    if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
     if (ui.page == PG_FX)            /* the focused slot's effect: its settings, then MIX */
         name = fx_param_name(ui.fx_focus, (int)i);
@@ -2360,18 +2360,20 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * the card outlined, its name in a band on top, the value centred under it, the
                                           * fader at its foot; a context's card: a 2 px frame and the band in the
                                           * context's colour, the name black on it) */
-    int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1;
+    int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1, w = 56;
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
     cap_card(i, name, v, norm, bip, fc_ctx);
     if (!name[0])                        /* (24 Dec 2026: a knob with nothing to do has no card, not an empty frame) */
         return;
-    cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
+    if (RST_ON && !i && !fc_ctx)         /* (RESET's WHAT: KEYS AND KNOBS is too long for a card, and K2 does nothing) */
+        w = 116;
+    cv_rect(x, 15, w, 33, fr);           /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
                                           * value's ink (FONT_XS 9 rows 3 under its y) centred above the fader) */
-    cv_rect(x + t, 27, 56 - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
-    text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);   /* (15 Dec 2026:
+    cv_rect(x + t, 27, w - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
+    text_in(x + t, 15, w - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);   /* (15 Dec 2026:
                                           * each centred on its own letters: the name in the band, the value above the fader or, none, in the whole body) */
     if (v[0])
-        text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
+        text_in(x + t, 27, w - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
@@ -2557,7 +2559,7 @@ void app_frame(void)
         }
         return;
     }
-    wipe_step();                         /* (LOAF BREAKER, 0.263: WIPE MEMORY, a sector a frame) */
+    rst_poll();                          /* (RESET's waits; WIPE MEMORY, a sector a frame) */
     {                                    /* LOAF BREAKER TEST: GLO MORE's METER: the audio's load (average and peak, % of
                                           * its block), the strips sent to the screen and the passes, a second's worth */
         static uint32_t m_t, m_frames, m_blits, m_sum, m_n, m_pk;
@@ -2906,9 +2908,6 @@ void app_frame(void)
                                           * is asked by a page's name below: LFO's meters had theirs drawn at every pass) */
     if (dr && now - ui.panel_drawn >= ROW[pg_row()].ms)
         ui.redraw |= RG_BLOCKS;
-    if (!dr && RST_ON && !LB_CUT_SFX && set.sfx_on && now - ui.panel_drawn >= 200u)   /* (RESET, with a SCREEN FX on, which moves as it is
-                                          * drawn again; else its picture changes only as its clicks, GLO asked, DONE and the wipe ask for it) */
-        ui.redraw |= RG_BLOCKS;
     if (!LB_CUSTOM && !MS_NOTRK && !MS_NOPLAY && !dr && ui.page == PG_TRACK && ui.tpage == 1u) {   /* LOAF BREAKER: PLAY's radio: the needle glides, PRESS PLAY blinks */
         float want = (float)(set.trk % NTRACKS), d = want - ui.radio;
         if (d > 0.01f || d < -0.01f || now - ui.panel_drawn >= 100u) {
@@ -3016,11 +3015,6 @@ void app_frame(void)
         }
     }
     hint_frame(now);
-    if (ui.rst_done && !rst_cool()) {    /* LOAF BREAKER: RESET's 3 s at rest over: its picture as it was */
-        ui.rst_done = 0u;
-        if (RST_ON)
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-    }
     if (!LB_CUT_MOTION)
         mo_frame(&st);                   /* (0.9.85: the pattern's MOTION, a step at a time) */
     kv_poll();                           /* (0.9.83: the kick's and the drums' pictures, a slice further a frame) */
@@ -3029,16 +3023,6 @@ void app_frame(void)
     if (!dr && ui.page == PG_KICK && !KCLS_R && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
         ui.kscope_drawn = now;           /* (TEST: the KICK menu's live kick, redrawn as it sounds) */
         ui.redraw |= RG_BLOCKS;
-    }
-    if (ui.rst_n && now - ui.rst_arm >= 2000u) {   /* (LOAF BREAKER: RESET's clicks let go: counted from 0 again) */
-        ui.rst_n = 0u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-    }
-    if (ui.rst_ask && (now - ui.rst_ask >= RST_ASK_MS || !RST_ON)) {   /* (0.239: GLO not pressed in time, or the page
-                                          * left: nothing reset) */
-        ui.rst_ask = 0u;
-        app_say("RESET", "CANCELLED");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
     }
     {                                    /* (LOAF BREAKER: a screen effect's moment on a kick or the drop: the whole
                                           * screen redrawn as it starts and as it ends) */
@@ -3134,7 +3118,7 @@ void app_frame(void)
             ui.panel_drawn = now;
         } else if (ui.page == PG_OVL)
             draw_ovl();
-        else if (ui.page == PG_TRACK || RST_ON)
+        else if (ui.page == PG_TRACK)
             draw_track();
         else if (IS_PERC)
             draw_perc(&st);
