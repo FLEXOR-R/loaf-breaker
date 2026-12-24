@@ -96,6 +96,10 @@ jobs:
               custom-gabberkix) SHOW="${SHOW% PERSO} GK" ;;   # (20 Dec 2026, FLEXOR: LOAF BREAKER GK, GABBERKIX's kick)
               kicker) SHOW="${SHOW% PERSO} KICKER" ;;   # (18 Dec 2026, FLEXOR's two live editions: LOAF KICKER)
               break) SHOW="${SHOW% PERSO} BREAK" ;;     # (and LOAF BREAKER BREAK)
+              next|next-black)   # (24 Dec 2026: the next LOAF BREAKER's TESTs by the number FLEXOR is told, docs/TEST_NO (1, 1B, 2):
+                # on the splash, in the file's name, on the atelier's card)
+                T="$(tr -dc 'A-Za-z0-9' < docs/TEST_NO)"
+                SHOW="${SHOW% PERSO} NEW $T"; V="${V%-$B}-new$(printf '%s' "$T" | tr 'A-Z' 'a-z')${B#next}" ;;
             esac
             echo "TEST=1" >> "$GITHUB_ENV"
             echo "PERSO=$B" >> "$GITHUB_ENV"
