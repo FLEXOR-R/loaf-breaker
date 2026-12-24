@@ -90,8 +90,8 @@
   - P's second part MAKE (ui/make2.c): K1 BASE, K2 DIRT: two lists (tools/make_kicks.json -> make2_tab.h by tools/make_kicks.py),
     the kick's OWN at the left end, any BASE through any DIRT as loud as the kick it came from (MK_TRIM, measured at 230 BPM; the
     six kicks made last keep their OWN); BASE 909 OLDSKOOL TERROR GRONDE BETON HAMMER BOMB DEEP REESE MOTOR GROWL GRAVEL, DIRT
-    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT KICK 12 TERROR FILTH SHOT, chosen by measure among 48 and 35 (nobody has
-    listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
+    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT KICK 12 TERROR FILTH SHOT, chosen by measure among 48 and 35 (plain words
+    since 24 Dec: LOW GRIT KNOCK 808, FAT SOLID HEAVY ROUGH LIVE HARD SHORT, kick-menu.md; nobody has listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
     number: left gives back the one before, 0 the kick as it came; FLEXOR: "j'aime pas trop trop la notion de hasard ... mais
     implémente le dans la custom").
   - Freed knobs put to use: DIST › SCREAM K2 HIT, K3 FADE, K4 TAME (its LOW, TONE, FIZZ did nothing); GLUE K4 LAST (the finished
@@ -406,3 +406,19 @@
   pas trop d'intérêt". Measured (simulator): PITCH DN stands apart, the four others are fair, MOTOR UP near PITCH UP; as even in loudness bare as with the stages
   on (-1.7 to +5.5 dB of the kick as it is, page levels); CPU +1.4 to +4.1 % over MOTOR; the BLACK on the new base 567,892 B with them. SPLIT repaired with it (fix
   bit 32). Repaired on 24 Dec: PITCH DN at STALL went silent for good a few seconds after a stop (`tp_seg`, the exponent under -127); dev and the CUSTOMs never had it.
+- **The twenty kicks of a new FM-1** (24 Dec 2026, S2, ui/factory.c `fact_kicks`; a new FM-1 and RESET, EVERYTHING alone: nobody's saved kick moves). KICK 1-11 the
+  built-in ones, KICK 12-20 nine that MAKE makes (`mk_make`), KICK 14 playing (P1's). FLEXOR, the same day: "s'il n'y a pas de sub et si ça gronde pas derrière
+  [...] ça a pas trop d'intérêt", then the stages taken off (above). So each of the nine had to pass both ways, DRV DST PEQ XSB MEQ on and off, at 160 and at 230
+  BPM, in the simulator (nobody's ear): its SUB's weakest wave, from 100 ms after the hit to 40 ms before the next kick, no more than 6.5 dB under the SUB of its
+  first 60 ms; the hit within 20 dB of the tail; a tail that moves; no two within 30 % of one another by their pictures (the built-in TERROR and TERROR + HARD:
+  8 %, out for it). FLEXOR's kept and own kicks, measured the same way, stay over -1.3 and 16.7 dB, their second series over -4.8.
+  - 12 LOW + HARD (34 Hz), 13 808 + FILTH (33), 14 TERROR + LIVE (42), 15 GRIT + LIVE (38), 16 REESE + HARD (50), 17 MOTOR + HAVEN (45), 18 GROWL + HARD (41),
+    19 GRAVEL + SOLID (41), 20 DEEP + HARD (76 and 38). The SPEC's list had 12 LOW + LIVE (bare at 160 its SUB falls 7 dB), 14 TERROR + ROAR and 15 GRIT + ROAR
+    (bare, nothing behind the hit: 22 to 29 dB under it), 20 TERROR + LIVE (KICK 14 now). The weakest that stay: 18 and 20 bare at 160 (-5.4, -5.0 dB).
+  - Each has 6 dB more TRIM than MAKE gives it, taken back by THIS KICK: pushed into the first limiter the hit is held and the SUB behind it comes nearer (at
+    THIS KICK -4 alone the hit stood 3 dB higher over it: the mix's last limiter no longer pressed on it).
+  - `FL`, THIS KICK by hand: by AUTO GAIN's ear (LEVEL's bars) the twenty are 13 dB apart without it, 1 dB with it at 170 BPM, a new FM-1's tempo, 1.5 to 3 at
+    135 to 230 (S7's mended engine; it moved seven of them by 0.5 to 1 dB: after a change of dsp/kick.c, factkicks again). At the FM-1's output, each kick alone, two models of the ear (Zwicker, Moore-Glasberg): eighteen of them 5 to 6.4 dB apart (7.5 to 8.3 without);
+    the plain 909 and TECHNO stay 3 to 9 dB under the others whatever THIS KICK says: a round wave has its peak at the last limiter long before it is loud.
+    Going further would put every other kick 9 dB down, behind the break.
+  - Scenario factkicks (LOAF_FRESH=1); probes memN.sub .punch .hit .col .trim .own .read .lev, levapart; `solo BPM HHHH` plays the kicks alone on those steps.

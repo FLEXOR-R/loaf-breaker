@@ -112,7 +112,7 @@
   On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.
 - **ENV on its doors, and what a pattern, a drop, a chain bring** (24 Dec 2026, step S1e, branch `next-s1e`): DROP in three parts, CHAIN with C1-C8 then B1-B8 (ui/track.c);
   a drop that lands on something, a pattern picked in a build, a hand's pick that stays (ui/scene.c, seq-song.md); the chain picked kept by SAVE; the sixth break's
-  number (`un_fix`, midi-saves.md); a new FM-1's P1 with KICK 1 on every beat of its two bars and KICK 1 its own (ui/factory.c `fact_scenes`: the stand-in for S6's
+  number (`un_fix`, midi-saves.md); a new FM-1's P1 with KICK 1 (KICK 14 since S2) on every beat of its two bars and that kick its own (ui/factory.c `fact_scenes`: the stand-in for S6's
   eight tracks; PLAY is heard from the first press). Every value has the byte it had; what a hand finds elsewhere: BUILD BRK's two knobs are BUILD's K3 in one (PLAYS ON,
   ROLLS, ROLLS 1/2, ROLLS 1/4), PRESETS is DROP 1-8 (CRASH and BUILD KICK are cards), DROP BANK's K2-K4 are the parts' own.
   Decided where the plan was silent, to be told to FLEXOR if they meet it: with BARS NONE the four of SOUND wait too, the RISER and the SWEEP having no build to

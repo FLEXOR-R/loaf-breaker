@@ -1022,7 +1022,21 @@ ones are on **SEL + K1–K4** on every page.
 ### Kick memories and built-in kicks
 
 The FM-1 holds **20 kicks**, KICK 1–20, each with everything below. **PRESETS** in the KICK menu (or **SEL + PRESETS**
-on any other page) picks the one playing. A new FM-1 starts with the built-in kicks in them, KICK 1 playing.
+on any other page) picks the one playing. On a new FM-1, KICK 1–11 are the built-in kicks and KICK 12–20 nine more
+made with **MAKE** (below), KICK 14 playing; each has its own level (LEVEL's **THIS KICK**), so that no one jumps out of
+the twenty.
+
+| KICK | Made of | Its SUB, there until the next kick |
+| --- | --- | --- |
+| 12 | LOW through HARD | Round, very low: 34 Hz |
+| 13 | 808 through FILTH | Falls in a long bend onto 33 Hz |
+| 14 | TERROR through LIVE | 42 Hz, long, its dirt with it |
+| 15 | GRIT through LIVE | 38 Hz, rough mids over it |
+| 16 | REESE through HARD | Two of them turning against each other, 50 Hz |
+| 17 | MOTOR through HAVEN | In pulses, in the tempo, 45 Hz |
+| 18 | GROWL through HARD | Torn at each of its waves, 41 Hz |
+| 19 | GRAVEL through SOLID | Torn another way at each wave, 41 Hz |
+| 20 | DEEP through HARD | Two an octave apart, 76 and 38 Hz |
 
 **The built-in kicks**, put on the kick selected by SOUND's K1, **PRESET** (EDIT; its volume, steps, FX1, FX2 kept). The
 wheel starts at **OWN**, its left end: the kick as it is. Turn right for a built-in one, left as far as it goes for OWN

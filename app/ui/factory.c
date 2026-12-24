@@ -4,7 +4,38 @@
  * filled by the step that knows it (SPEC 4.1); RESET's items call the ones they name. They write what is saved, nothing else: whoever
  * calls them applies it (settings_apply, pat_apply, split_push, break_ask). (Part of app.c's unity.) */
 
-static void fact_kicks(void) {}          /* KICK 12-20 and the kick playing (S2) */
+/* KICK 1-20 (24 Dec 2026): 1-11 the built-in ones; 12-20 nine that MAKE makes, FK their BASE << 4 | DIRT, 1 + their places in its lists
+ * (tools/make_kicks.json). FLEXOR, 24 Dec: "s'il n'y a pas de sub et si ça gronde pas derrière [...] ça a pas trop d'intérêt": each one's
+ * SUB is there up to the next kick and moves, at 160 and at 230 BPM, whole and with DRV DST PEQ XSB MEQ off; no two the same kick.
+ * FL, by hand, is THIS KICK in dB: as loud as one another to AUTO GAIN's ear (LEVEL's bars: 1 dB apart at 170 BPM, 13 without it;
+ * 1.5 to 3 at other tempos: TECHNO's and DOOMCORE's tails move with it) */
+#define FACT_KM2 (LB_KM2 && LB_AG)
+#if FACT_KM2
+static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its volume, FX1, FX2 and knobs' functions kept (RESET, THIS KICK) */
+{
+    static const uint8_t FK[9] = {0x4Au, 0x7Bu, 0x39u, 0x59u, 0x9Au, 0xA5u, 0xBAu, 0xC4u, 0x8Au};
+    static const int8_t FL[KICK_MEMS] = {6, -5, 5, -4, -4, 1, -4, 1, -4, -4, 1, -4, -6, -3, -5, -6, -3, -1, -6, -5};
+    kick_mem_go(k);
+    kpre_is(kmem_pre(k));
+    if (k > 10u) {
+        ag_ps(k)->old[3] = 0u;           /* (its TRIM the pair's own, whatever was heard there) */
+        mk_make(k, FK[k - 11u] >> 4, FK[k - 11u] & 15u);
+        ag_ps(k)->old[1] += 12u;         /* (6 dB more into the first limiter, taken back below: the hit held, the SUB behind it nearer) */
+    }
+    ag_ps(k)->old[4] = (uint8_t)FL[k];
+}
+#endif
+static void fact_kicks(void)             /* (and the kick playing: KICK 14, P1's) */
+{
+#if FACT_KM2
+    uint8_t d = set_dirty;
+    uint32_t k;
+    for (k = 0; k < KICK_MEMS; k++)
+        fact_kick(k);
+    kick_mem_go(13u);
+    set_dirty = d;
+#endif
+}
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
 static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them */
 {
@@ -33,13 +64,9 @@ static void fact_scenes(int only_empty)
     static const uint8_t F[7][5] = {{0u, 0u, 1u, 1u, 0u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
                                     {10u, 11u, 8u, 5u, 0u}, {1u, 14u, 4u, 2u, 21u}, {4u, 5u, 9u, 3u, 18u}};
     uint32_t i;
-    pats.p[0].lane[LANE_KICK] = pats.p[0].kick2 = KR_MASK[0];   /* (P1 plays at once: KICK 1 on every beat, until S6's own) */
-    kfxm.sck[0] = 1u;
-    if (!only_empty && set.kslot) {      /* (and its kick is in, whole: set.kslot alone changes no sound) */
-        uint8_t d = set_dirty;
-        kick_mem_go(0u);
-        set_dirty = d;
-    }
+    pats.p[0].lane[LANE_KICK] = pats.p[0].kick2 = KR_MASK[0];   /* (P1 plays at once: KICK 14, the one fact_kicks leaves in hand, on every
+                                          * beat, until S6's own) */
+    kfxm.sck[0] = 14u;
     for (i = 0u; i < 7u; i++) {
         pat_t *p = &pats.p[1u + i];
         p->lane[LANE_KICK] = KR_MASK[F[i][0]];

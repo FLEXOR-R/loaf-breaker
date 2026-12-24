@@ -359,10 +359,26 @@ static void mk_turn(uint32_t id, int32_t d)
 static uint32_t kpre_n(void) { return mk_here() ? mk_here()->pre : 0u; }
 static void kpre_text(char *t) { text_cat(t, kpre_n() ? KICK_PRESET_NAME[KICK_PRESET_ORD[kpre_n() - 1u]] : "OWN"); }
 static float kpre_norm(void) { return (float)kpre_n() / (float)KICK_PRESETS_ON; }
+static void kpre_is(uint32_t p)          /* (the kick playing the built-in one p, KICK_PRESET's number: itself, as above) */
+{
+    uint32_t s;
+    kick_preset(&set.kick, p);
+    for (s = MS_SYN; s < MS_N; s++)
+        memset(mk_live(s), 0, MK_ST[s].n);
+    for (s = 0; s < 8u; s++)
+        set.keq[s] = 0.5f;
+    set.kbass[2] = set.kbass[3] = 50u;
+#if LB_AG
+    ag_made(p);
+#endif
+    klab.cur.pre = (uint8_t)(p + 1u);    /* (the built-in it is, saved with it: 0.9.2) */
+    kpre_extra(p);
+    set.selk_hi &= 0x8Fu;                /* (0.9.40, FLEXOR: a preset made with its DISTO sounds with it: DST, DRV, SUB on again) */
+}
 static void kpre_turn(int32_t d)
 {
     mk_t *m = mk_here();
-    uint32_t j = kpre_n(), n = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, (int32_t)KICK_PRESETS_ON), p, s;
+    uint32_t j = kpre_n(), n = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, (int32_t)KICK_PRESETS_ON);
     char t[16];
     if (n != j) {
         if (!j) {
@@ -373,21 +389,8 @@ static void kpre_turn(int32_t d)
         m->pre = (uint8_t)n;
         if (!n)
             mk_whole(m, 1);
-        else {
-            p = KICK_PRESET_ORD[n - 1u];
-            kick_preset(&set.kick, p);
-            for (s = MS_SYN; s < MS_N; s++)
-                memset(mk_live(s), 0, MK_ST[s].n);
-            for (s = 0; s < 8u; s++)
-                set.keq[s] = 0.5f;
-            set.kbass[2] = set.kbass[3] = 50u;
-#if LB_AG
-            ag_made(p);
-#endif
-            klab.cur.pre = (uint8_t)(p + 1u);   /* (the built-in it is, saved with it: 0.9.2) */
-            kpre_extra(p);
-            set.selk_hi &= 0x8Fu;        /* (0.9.40, FLEXOR: a preset made with its DISTO sounds with it: DST, DRV, SUB on again) */
-        }
+        else
+            kpre_is(KICK_PRESET_ORD[n - 1u]);
         ui.kpreset = (uint8_t)kpre_mem(set.kslot);
         k2_was.k = 0u;                   /* (the modes' knobs left on the kick before, MUTATE's undo: not this one's) */
         mut_n = 0u;
@@ -447,6 +450,7 @@ static uint32_t mem_hash(uint32_t k)
             h = (h ^ ((const uint8_t *)at[i])[j]) * 16777619u;
     return h;
 }
+static pat_t *pat_now(void);
 static int mk_cmd(const char *cmd, const char *a, const char *b)
 {
     static uint32_t kept[KICK_MEMS];
@@ -461,6 +465,15 @@ static int mk_cmd(const char *cmd, const char *a, const char *b)
         }
         mk_make((uint32_t)atoi(a) - 1u, base, dirt);
         changed_fx();
+        return 1;
+    }
+    if (!strcmp(cmd, "solo")) {          /* solo BPM HHHH: the kicks alone at that tempo, on these steps of every bar (bit 0 step 1) */
+        set.tempo_x10 = (uint16_t)(atoi(a) * 10);
+        set.brk_level = 0u;
+        for (k = 0; k < 4u; k++)
+            kick_bar_set(pat_now(), k, (uint32_t)strtoul(b, 0, 16));
+        pat_lanes_out();
+        settings_apply();
         return 1;
     }
     if (!strcmp(cmd, "kfn")) {
@@ -483,7 +496,8 @@ static int mk_cmd(const char *cmd, const char *a, const char *b)
     return 1;
 }
 /* mem12.sub, .punch, .hit, .col, .trim, .own, .read: KICK 12's, whichever is playing: MOTEUR 2's modes, COLOUR, its TRIM (half dBs), THIS
- * KICK (dB), its reading by AUTO GAIN's ear (half dBs, 0 none). mkpre: SOUND's PRESET, 0 OWN, 1 + its place */
+ * KICK (dB), its reading by AUTO GAIN's ear (half dBs, 0 none), .lev how loud it comes out, LEVEL's bar (tenths of dB). levapart: the loudest
+ * of the twenty over the quietest, by those bars (999 one of them not heard yet). mkpre: SOUND's PRESET, 0 OWN, 1 + its place */
 static int mk_probe(const char *name, int *v)
 {
     static const char *const N[] = {"sub", "punch", "hit", "col", "trim", "own", "read"};
@@ -494,8 +508,28 @@ static int mk_probe(const char *name, int *v)
         *v = (int)kpre_n();
         return 1;
     }
+#if LB_AG
+    if (!strcmp(name, "levapart")) {
+        int32_t lo = 0, hi = 0, l;
+        for (*v = 999, i = 0; i < KICK_MEMS; i++) {
+            if (!ag_code(i))
+                return 1;
+            l = ag_lev(i, 1);
+            lo = !i || l < lo ? l : lo;
+            hi = !i || l > hi ? l : hi;
+        }
+        *v = hi - lo;
+        return 1;
+    }
+#endif
     if (sscanf(name, "mem%u.%7s", &k, f) != 2 || k - 1u >= KICK_MEMS)
         return 0;
+#if LB_AG
+    if (!strcmp(f, "lev")) {
+        *v = ag_lev(k - 1u, 1);
+        return 1;
+    }
+#endif
     {
         const kick_src_t *s = k2_at(k - 1u);
         const kick_ps_t *p = &set2.kps[k - 1u];

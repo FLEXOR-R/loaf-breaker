@@ -4849,6 +4849,9 @@ static const brk_break_t *break_load(uint32_t i)
 #endif
 static uint8_t fact_new;                 /* (no patterns saved, nor settings: a new FM-1) */
 static void fact_kicks(void);            /* (RESET's items call them one by one: ui/reset.c) */
+#if LB_KM2 && LB_AG
+static void fact_kick(uint32_t k);       /* (KICK 1 + k alone, then in hand; its volume, FX1, FX2 and knobs' functions kept) */
+#endif
 static void fact_drums(void);
 static void fact_mix(void);
 static void fact_keys(void);

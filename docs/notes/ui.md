@@ -56,7 +56,7 @@
   otherwise. Over them, on a new FM-1 (neither settings nor patterns ever saved: `fact_new`) and after RESET, EVERYTHING, `fact_all()` writes a new owner's:
   `fact_drums` (KIT 1-10), `fact_mix` (DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC in the four slots, all off; RESET's FX CHAIN calls it too), `fact_keys` (FLEXOR
   LAYOUT), `fact_scenes` and `fact_chains` (the ready patterns, the two chains; an argument for "the empty ones only"), `fact_rest` (no mode, the hints from
-  the first one: `set.tut` 0x80), and two empty for now, `fact_kicks`, `fact_drops`. They write what is saved and apply nothing: `app_init` calls them after
+  the first one: `set.tut` 0x80), `fact_kicks` (KICK 1-20 and the one playing, a kick each by `fact_kick`: kick-sound.md's last lines), and one empty for now, `fact_drops`. They write what is saved and apply nothing: `app_init` calls them after
   the last loader (before, P2-P8 were gone the first time another group was opened), `reset_all` after the four groups are saved empty. The simulator
   has it with the environment's LOAF_FRESH=1 alone (`FACT_RUN`), and after RESET, EVERYTHING always: the scenarios stand on 0.9.138's defaults, and what a new
   owner finds can change without moving one of them. Proved on the first SAVE of a new simulator: byte for byte 0.9.138's, but the save's own mark, REC
