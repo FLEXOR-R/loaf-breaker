@@ -603,8 +603,9 @@ static void ctl_enter(void)
     brk_status(&st);
     if (st.playing)                      /* (stopped: the render will compute nothing) */
         brk_play(0);
-    for (i = 0; i < 16u; i++)            /* nothing left held */
-        brk_key((int)i, 0);
+    for (i = 0; i < 16u; i++)            /* nothing left held (a door's key told to its door) */
+        if (!pg_white(i, 0u))
+            brk_key((int)i, 0);
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);
     memset(&ctl, 0, sizeof ctl);
@@ -1678,7 +1679,7 @@ static void input(void)
         ui.touched = 1u;                 /* (read here too between frames: app_input_only) */
     if (ui.lobo_t) {                     /* RESET ALL's screen up: a press only ends it (app_frame) */
         for (i = 0; i < 16u; i++)        /* (but what is let go is let go: no key loop or pad left on) */
-            if (kup >> WK[i] & 1u)
+            if (kup >> WK[i] & 1u && !pg_white(i, 0u))
                 brk_key((int)i, 0);
         for (i = 0; i < BRK_NPADS; i++)
             if ((kup & PAD_BIT(i)))

@@ -665,6 +665,20 @@ at KNOBS
 key w3 up
 wait 40
 expect twu 8
+# (the VST's CONTROLLER taking the screen meanwhile: up too)
+key w2 down
+wait 100
+expect twd 12
+midi BF 7F 01
+wait 50
+expect ctl 1
+expect twu 12
+midi BF 7F 00
+wait 50
+expect ctl 0
+key w2 up
+wait 50
+expect twu 12
 trial 1
 wait 40
 key w3 down
