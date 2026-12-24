@@ -135,6 +135,10 @@ static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};  
 #define PL_FULL2 "CLEAR A BP FIRST"
 #define PL_BACK "PRESET BACK"
 #define PL_CLEAR "THIS BP: K4, LEFT"
+#define PL_STEP "WRITE A STEP FIRST"      /* (a knob with no step to change: on THE BREAK every one) */
+#define PL_RAW "AS RECORDED"             /* (the picture's line: THE BREAK; a BP with nothing in it) */
+#define PL_EMPTY "EMPTY"
+#define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
 #define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"

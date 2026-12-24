@@ -1173,6 +1173,13 @@ static const struct {
      {{25, 28, 1, 6u << 3}, {29, 32, 1, 9u << 3}}},
 };
 #define PL_WHEEL (PL_PATS + PL_NPRE + PL_NSCH + PL_NNEW)   /* (every code: P1-P16, the presets, the schemes, the new) */
+/* (24 Dec 2026) THE BREAK, first on that wheel: the break as it was recorded, no BRK SEQ, while the pattern that has it is in. A code of its own:
+ * PL_THEBREAK in RAM, 0xFF in a pattern's byte (pl_own_put). pl_bare: 1 it is in; 3 it is, and the BSQ key has the BRK SEQ pattern of before it
+ * heard over it, until pressed again (pl_key); 0 set2.pl_cur plays. Never saved, and never the BSQ key's switch, pl_off, which is */
+#define PL_THEBREAK 0xFEu
+#define PL_SAME 0xFFu                    /* (none: what plays goes on; none asked, in pl_next and drop_ppick) */
+static uint8_t pl_bare;
+static uint32_t pl_in(void) { return pl_bare == 1u ? PL_THEBREAK : set2.pl_cur % PL_WHEEL; }   /* (the one in now) */
 /* the wheel's place p (PRESETS' round: P1-P16, the first presets, the new ones, then the schemes) as a code, and back */
 static uint32_t pl_ord(uint32_t p)
 {
@@ -1191,10 +1198,6 @@ static uint32_t pl_pos(uint32_t c)
     if (c < PL_PATS + PL_NPRE + PL_NSCH)
         return c + PL_NNEW;
     return c - PL_NSCH;
-}
-static uint32_t pl_turn(uint32_t c, int32_t d)   /* (the code d places on round the wheel) */
-{
-    return pl_ord(pl_pos(c) + (d > 0 ? 1u : PL_WHEEL - 1u));
 }
 /* (8 Dec 2026, FLEXOR: "dans les patterns sélectionnables, ça va aller de 1 jusqu'à 64 ... et après, il y aura les C1,
  * C2 jusqu'à C8 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"): the chains SONG › CHAIN and BRK
@@ -1227,8 +1230,7 @@ static int32_t chain_after(const uint8_t (*t)[8], uint32_t c, uint32_t r)   /* c
 static void chain_name(char *t, int brk, uint32_t c) { t[0] = brk ? 'B' : 'C'; t[1] = (char)('1' + (c & 7u)); t[2] = 0; }
 static pl_pat_t pl_scr;                  /* (the preset playing, as edited) */
 static plx_t plx_scr;
-static uint8_t pl_scr_at = 0xFFu;        /* (the preset it is; bit 7 changed by hand since, bit 6 and told so: main.c) */
-_Static_assert(PL_WHEEL < 64u, "pl_scr_at's preset, under its two bits");
+static uint8_t pl_scr_at = 0xFFu;        /* (the preset it is, 0xFF none: loaded again) */
 static void pl_bit(uint8_t *b, uint32_t s) { b[s >> 3 & 7u] |= (uint8_t)(1u << (s & 7u)); }
 static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
 {
@@ -1278,12 +1280,12 @@ static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
     p->vary = PL_PRE[i].vary;
     p->gaps = PL_PRE[i].gaps;
 }
-static pl_pat_t *pl_now(void)
+static pl_pat_t *pl_now(void)            /* (what is in; THE BREAK: past the last preset, an empty one, on FOLLOW) */
 {
-    uint32_t c = set2.pl_cur % PL_WHEEL;
+    uint32_t c = pl_in();
     if (c < PL_PATS)
         return &set2.pl[c];
-    if ((pl_scr_at & 63u) != c) {
+    if (pl_scr_at != c) {
         pl_pre_load(&pl_scr, &plx_scr, c - PL_PATS);
         pl_scr_at = (uint8_t)c;
     }
@@ -1291,7 +1293,7 @@ static pl_pat_t *pl_now(void)
 }
 static plx_t *plx_now(void)
 {
-    uint32_t c = set2.pl_cur % PL_WHEEL;
+    uint32_t c = pl_in();
     if (c < PL_PATS)
         return &set2.plx[c];
     pl_now();
@@ -1299,30 +1301,7 @@ static plx_t *plx_now(void)
 }
 #define poly_now (pl_now())
 #define polyx_now (plx_now())
-#define pl_is_pre (set2.pl_cur % PL_WHEEL >= PL_PATS)
-static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, or the preset's name) */
-{
-    c %= PL_WHEEL;
-    if (c >= PL_PATS) {
-        uint32_t i = 0u;
-        const char *n = c < PL_PATS + PL_NPRE ? PL_PRE[c - PL_PATS].name
-                        : c < PL_PATS + PL_NPRE + PL_NSCH ? PL_SCH_NAME[c - PL_PATS - PL_NPRE]
-                                                          : PL_NEW[c - PL_PATS - PL_NPRE - PL_NSCH].name;
-        while (n[i] && i < 11u) {
-            t[i] = n[i];
-            i++;
-        }
-        t[i] = 0;
-        return;
-    }
-    t[0] = 'B';                          /* (1 Dec 2026, FLEXOR: BP1-BP16, "pour break pattern": never SEQ's P1-P64) */
-    t[1] = 'P';
-    c++;
-    if (c >= 10u)
-        t[2] = (char)('0' + c / 10u), t[3] = (char)('0' + c % 10u), t[4] = 0;
-    else
-        t[2] = (char)('0' + c), t[3] = 0;
-}
+#define pl_is_pre (pl_in() - PL_PATS < PL_WHEEL - PL_PATS)   /* (a ready one: THE BREAK isn't) */
 static int poly_heard(void) { return !poly_off && !pl_empty(poly_now, polyx_now); }
 static uint32_t pl_pick(void)            /* (2 Dec 2026) BRK SEQ's PICK: a preset's the presets' one, BP1-BP16 each its own */
 {
@@ -1355,6 +1334,13 @@ static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern 
                        (uint32_t)x->fx[4u * l + 3u] << 24);
     brk_poly_mix((uint32_t)!poly_off | (uint32_t)(p->gaps & 1u) << 1 | pl_pick() << 2 |
                  (uint32_t)(p->vary > 20u ? 100u : p->vary * 5u) << 8);
+}
+static void pl_set(uint32_t c)           /* (BRK SEQ's pattern c in, a code of the wheel, or THE BREAK) */
+{
+    pl_bare = c == PL_THEBREAK;
+    if (!pl_bare)
+        set2.pl_cur = (uint8_t)c;
+    poly_push();
 }
 static void bc_to_poly(void)             /* (1 Dec 2026: a SHRED scheme saved on, playing: POLY's preset of it, once) */
 {
@@ -2779,10 +2765,7 @@ static uint32_t grp_sum;                 /* the group's hash as it came in or wa
 static uint8_t grp_new;                  /* the group has none of its own objects yet (an older save's P1-16) */
 static uint32_t pat_cur(void) { return set.pgrp % NGRP * NPAT + set.pattern % NPAT; }   /* 0..63 */
 /* a pattern's own BRK SEQ pattern, set2.pbp[p] (0 none, 1 + its code, 0xFF THE BREAK): read and written here only (24 Dec
- * 2026). w: a code of the wheel, 0..PL_WHEEL - 1; PL_THEBREAK, the break as it was recorded (0.9.138 reads it as none);
- * PL_SAME, none: what plays goes on (0xFF, as pl_next's and drop_ppick's "none asked") */
-#define PL_THEBREAK 0xFEu
-#define PL_SAME 0xFFu
+ * 2026). w: a code of the wheel, 0..PL_WHEEL - 1; PL_THEBREAK (0.9.138 reads it as none); PL_SAME, none */
 static uint32_t pl_own_get(uint32_t p)
 {
     uint32_t b = set2.pbp[p % 64u];
@@ -2792,7 +2775,7 @@ static void pl_own_put(uint32_t p, uint32_t w)
 {
     set2.pbp[p % 64u] = (uint8_t)(w == PL_THEBREAK ? 0xFFu : w < PL_WHEEL ? w + 1u : 0u);
 }
-static void pl_assign(void) { pl_own_put(pat_cur(), set2.pl_cur % PL_WHEEL); }   /* (the BRK SEQ pattern playing now the
+static void pl_assign(void) { pl_own_put(pat_cur(), pl_in()); }   /* (the BRK SEQ pattern playing now the
                                           * pattern's own) */
 static uint32_t grp_hash(void)
 {
