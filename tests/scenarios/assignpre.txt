@@ -1,6 +1,7 @@
 # LOAF BREAKER (24 Dec 2026): PRESET 1-4, the player's own sets of four knobs, stored by SAVE wherever PRESETS says
-# EMPTY: SAVE STORES: ARP › ASSIGN as KICK › MORE › ASSIGN (nothing was stored there), and KICK › MORE › KNOBS, there an
-# empty one only: its K1-K4 play the kick and SAVE is the kick's, a stored set stays as it is. kpre: how many are stored.
+# EMPTY: SAVE STORES: KICK › MORE › ASSIGN, and an empty one on ARP › ASSIGN (nothing was stored there) and on KICK › MORE ›
+# KNOBS. A stored one is written over on KICK › MORE › ASSIGN alone, which names it: elsewhere another kick may play since
+# PRESETS turned, and SAVE is the kicks'. kpre: how many are stored.
 #   app/build/host/loaf-breaker_host tests/scenarios/assignpre.txt app/build/scenarios
 wait 4200
 tap ARP
@@ -33,6 +34,21 @@ wait 200
 expect_msg STYLE / PRESET 1
 expect selk1_fn 3
 shot assignpre.png
+# another kick (SEL + PRESETS), its K1 its own, SAVE: the kicks', PRESET 1 as it was stored
+press SEL
+turn PRESET 1 60
+release SEL
+wait 300
+expect selk1_fn 5
+tap SAVE
+wait 300
+expect_msg SAVE / DONE
+turn PRESET -1 60
+wait 200
+turn PRESET 1 60
+wait 200
+expect_msg STYLE / PRESET 1
+expect selk1_fn 3
 # SAVE on another page: the kicks alone, nothing stored
 turn PRESET 1 60
 wait 200
@@ -62,3 +78,21 @@ tap SAVE
 wait 300
 expect_msg SAVE / DONE
 expect kpre 2
+# KICK › MORE › ASSIGN: PRESET 3 picked, K1 on another function, SAVE: written over, as ever
+turn ALGO 1 10
+wait 200
+expect kpage 14
+turn K1 1 10
+wait 200
+expect selk1_fn 10
+tap SAVE
+wait 300
+expect_msg PRESET 3 / STORED, SAVED
+expect kpre 2
+turn PRESET -1 60
+wait 200
+expect_msg PRESET 2 / EMPTY: SAVE STORES
+turn PRESET 1 60
+wait 200
+expect_msg STYLE / PRESET 3
+expect selk1_fn 10
