@@ -342,8 +342,9 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
 }
 static int env_probe(const char *name, int *v)
 {
-    static const char *const N[6] = {"dland", "dnext", "dakick", "chc", "chr", "chp"};
-    const int a[6] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp & 15};
+    static const char *const N[7] = {"dland", "dnext", "dakick", "chc", "chr", "chp", "lane_kick2"};
+    const int a[7] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp & 15,
+                      pats.p[pat_cur() % NPAT].kick2};
     uint32_t i;
     if (!strncmp(name, "p_brk", 5u))     /* (p_brk5: P5's own break, 1 + its number) */
         return *v = kfxm.scb[((uint32_t)atoi(name + 5) - 1u) % NPAT_ALL], 1;
@@ -353,7 +354,7 @@ static int env_probe(const char *name, int *v)
         return *v = (int)(kx2.sp[(uint32_t)atoi(name + 7) % WK_NB] & SP_BMASK), 1;
     if (!strncmp(name, "b_len", 5u))     /* (b_len6: break 6's first white key's LENGTH, as SAVE would write it) */
         return wk_store(), *v = kx2.wk[(uint32_t)atoi(name + 5) % WK_NB][0] & 15, 1;
-    for (i = 0u; i < 6u; i++)
+    for (i = 0u; i < 7u; i++)
         if (!strcmp(name, N[i]))
             return *v = a[i], 1;
     return 0;
