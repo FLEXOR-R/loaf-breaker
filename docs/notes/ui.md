@@ -2,6 +2,35 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **What every page has** (24 Dec 2026, the next LOAF BREAKER, step S1d; FLEXOR: "Select pour les onglets du haut, Algorithme pour les onglets du bas, c'est un
+  truc que j'aime bien, donc si on pouvait garder ce genre de navigation et un truc logique et uniforme partout, ce serait bien"). One row of tabs a button, no second page,
+  nothing behind a long press (LFO held with K1-K4 stays: LEVELS from anywhere).
+  - *The three wheels* are one table, main.c `enc_one`, and nothing else reads them: SELECT the tabs (SEL the tempo, `tempo_turn`; REC BREAK TIME); ALGORITHM the row under
+    them, page.c `pg_algo` (SEL the break; REC the BRK SEQ pattern); PRESETS a ready one or the pattern, `pg_presets` (SEL the kick, REC the pattern; on EDIT's KICK but its FX,
+    where PRESETS alone is the kick, `kick_wheel`: the other way round). A detent a step, round, both ways, none lost.
+  - *The lower row* is one drawing, `pg_chips()` (y 174..188), for every line of ROW[] with two parts or more (`pg_parts`, `pg_low`); a page never draws it, its picture ends at
+    `pg_end()`. Where a line has none, ALGORITHM is the break; on FX's four effects, SETUP and SCREEN, nothing. Until its door is filled a line walks today's
+    parts through `pg_algo0`, `pg_presets0` (page.c, the pages of before in one place each): they go when the last door is in.
+  - *A page's button again*: `pg_button()`, its next tab; HOME PERFORM and KICKS (300 ms guard, home.c); EDIT the round KICK, drums, BREAK, each on its tab; SEL + EDIT the BREAK and back.
+  - *The header*: `page_say()` gives it, 3.5 s, the printed name and the tab, then the part's sentence (ui/words.c), by `head_say(a, b, ms)`: two texts of the flash, nothing
+    copied. Any key, button or knob gives the live header back (`head_off`); a build's progress stays.
+  - *The cards*: `foot_card` and, on EDIT, `page_cards` (`big_card`). An empty name draws nothing and its knob turns nothing. `page_wait(i)` (a door's `wait`): the card dimmed (`fc_dim`),
+    turned, nothing moves and `foot_say` says for 1.5 s what comes first.
+  - *A black key held*: the page and its wave stay, its settings on the cards (`foot_pad_hidden()`: every key but VINYL BREAK, which keeps its record). The other keys' pictures are
+    no longer drawn (`blkdraws` counts them); ROLL VIEW (GLO SCREEN K3) does nothing any more and goes with S5's SCREEN.
+  - *SEL's card, REC's* (`draw_help`, `ui.help` 1, 2): a tap, up in 400 ms alone, opens it once no second tap can come; the same button closes it, anything else closes it and does its
+    job. Pressing one lets go of the other's card to come (`sel_card`, `rm_card`: 24 Dec 2026, SEL's opened over REC's strip). A hand that holds one plays: no card. Held longer, no card at the end.
+    Its page's own two lines: `sel_own()`. THE BREAK, THE KICK beside KEYS stand while the layout is FLEXOR's, until S5's LAYOUT reads LOAF.
+  - *REC* is one rule for everybody (REC MODE is gone, `rec_bk()` always 1, the bit saved is left as it is): keys.md.
+  - *SEL + FX off FX's page*: `fx_mute`, a byte in RAM, in app.c `fx_apply` where the wet goes to the chain, never `set.fx.wet`, which AUTO SAVE would keep at 0; FX blinks; the fader
+    turned ends it; never on at a power-on. SEL locked, FX opens its page: a layer locked to play with one hand never mutes the set.
+  - *A PLAY without a sound* says why, once a PLAY: `play_why()` (SPEAKER IS OFF: GLO, SETUP, only when nothing else can be heard; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0: LFO).
+  - *What is turned is heard* (public alone, `LAY_HEAR`): stopped, on EDIT's KICK or a drum, 140 ms after a knob rests, once; the level's knobs too; never while playing, never from the Studio's hand.
+  - Switches in app/lb_layout.h: LAY_NO_PG2, LAY_SEL_TABS, LAY_REC1, LAY_REC_TAP (0 on the CUSTOMs), LAY_NO_HOLD, LAY_HEAR (0 there), LAY_MO_TAB.
+  - Scenarios: **stage** (rule 8 on the thirty-eight tabs: what ALGORITHM moved is what the lower row, the row or the line lit says; round, both ways, ten detents), stagekick (the same, the KICK's
+    seventeen parts: waits for S2), recrule, headsay, fxmute, heldpage, heard, homeflip, editround, oldsave (midi-saves.md). Probes `chip` `chips` (the lower row as last drawn), `prow` `ppart` `prows`,
+    `title` `footsay` `ptop` `pend`, `fxmute`, `heard`, `blkdraws`, `shown`, `lb_NAME` (a button's light) and `ln_NAME` (how often it changed since asked: a blink); commands `pg TAB [part]`, `at TAB [part]`, `cards` (each knob
+    without a card turns nothing), `texts` then `expect_text` / `expect_no_text`, `sum keep` / `sum same WHAT` (not a byte of what is saved moved), `pix keep` / `pix same` / `pix other` / `pix lit`.
 - **Where the code is** (24 Dec 2026, the next LOAF BREAKER: ui/main.c, 8,480 lines, and ui/track.c, 3,316, cut into files a hand can hold;
   the older notes say main.c or track.c of what is now elsewhere). Each file is included at the place its code left, so it sees what is above
   it there. Out of main.c: `home.c` (HOME's four knobs: `home_turn`, `home_value`), `scene.c` (what a pattern and a drop bring: `build_on` ..

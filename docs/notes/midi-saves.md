@@ -92,6 +92,13 @@
 - Screen mirror (0.9.43, FLEXOR: a computer interface, then a bigger sequencer and kick editor on it later): fm1-base's
   `mirror = true` (fm1.toml; its web page at the site's mirror/, tools/fm1_mirror.py), `APP_REDRAW` (main.c app_redraw);
   for the RAM: app.h MR_SEGW 240 (whole rows), MRQ 2048 (4096 again since 0.9.74, FLEXOR: artefacts on the mirror; RAM 90,060), the CDJ `scope` in the pool: RAM 97,116 of 98,304, pool 340,712 (fm1.toml `pool_spare` 3072: the 8 KB margin spent on it, 3,352 B left; more in the pool frees room first). Image 566,192 B with the Studio: ~15.4 KB left.
+- **ANOTHER VERSION'S SAVE** (24 Dec 2026, the next LOAF BREAKER, step S1d; SPEC 4.5, 7). Breaks are saved by their number, and each firmware has its own number of built-in ones: a save whose
+  `set2.un_base` isn't this firmware's (`own_at()`: 5 here; 7 on the BLACK and the GK, 6 on the ORANGE and on a public firmware of 4 to 8 Dec 2026, 8 on BREAK) has patterns and splits that call other
+  breaks here. Nothing is renumbered (one SAVE would lose them on the way back): the header says it, once a power-on, ANOTHER VERSION'S SAVE / ITS BREAKS HAVE OTHER NUMBERS (main.c `alien_due`, `HD_ALIEN`), and back
+  on that firmware all is as it was. A save without the tag (before 4 Dec) says nothing. Scenario headsay (`save_base N`, host.c: the kept set2 as such a firmware writes it).
+  Scenario **oldsave**: a save of 0.9.138 made by hand with what this firmware no longer shows (the SNARE's and the HAT's LAB with ROOM, a TRACK, a MOTION, the GENERATOR, effects off the
+  wheel with their MORE and MOD, KNOBS' PRESET 1-4, the pairs one card can't say), opened, every page and every part looked at, SAVEd, played, SAVEd again: not a byte of it has moved. It
+  holds what the thirty-two scenarios dropped the same day checked of a save. `obj N+AT HEX` puts bytes in an object of the store, `objs keep` / `objs same WHAT` holds every object to its bytes.
 - **What ENV's step keeps** (24 Dec 2026, the next LOAF BREAKER, step S1e; no field moved, 0.9.138 reads all of it as before and ignores the rest): `set2.chp`,
   one byte: bits 0-3 the chain picked, 1 + C, 0 none (seq-song.md); bit 6 `UN_SIX`, saved by a firmware whose sixth break stands after the player's own; bit 7,
   who had a TRACK has been told of CHAIN. `steps.dm[n][11]` bit 2, `DM_NEXT`: that drop's NEXT never lands on a pattern nobody wrote (bits 0-1 GAP KEEPS, as before).

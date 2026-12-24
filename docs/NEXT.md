@@ -12,7 +12,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   TAIL's END, left of OFF, **AIR** (the tail over before the next kick); TAIL GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
   saved past there stays until you turn it).
-- Four black-key functions, a new row of the grid (ARP › BLACK, SEL BLACK, REC BLACK): **MOD** (the kick's modes off and
+- Four black-key functions, a new row of the grid (ARP › KEYS): **MOD** (the kick's modes off and
   on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
 - A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
   if you want them back.
@@ -24,9 +24,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
 - **One LOAF BREAKER for everybody.** BEGINNER, EXPERT, the question of the first start and the TUTORIAL are gone. A new
   FM-1 gives six hints in their place, on its own screen: after a few seconds without a touch the header says one thing
-  to try and its button or keys blink; done once, it never comes back. SYSTEM › SETUP's HINTS turns them off, or back
+  to try and its button or keys blink; done once, it never comes back. GLO › SETUP's HINTS turns them off, or back
   on from the first. Yours has none, unless you turn them on.
-- MOTION's two tabs are in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show them.
+- MOTION is in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show it.
 - SEQ while playing: once you edit a step or turn a row's knob, the row you edit stays put until you stop (it went on
   following the bar playing).
 - HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
@@ -36,11 +36,11 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - HOME, KICKS: K2 has one more choice, after REPLACE: **R KILL**. A held key's rhythm replaces the pattern's kicks, and the
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
-  K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › BLACK, SEL BLACK, REC BLACK).
+  K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › KEYS).
 - MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
   break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
   RAISED as before.
-- HOME › SPLIT+ K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
+- HOME › SPLIT K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.
 - RESET › EVERYTHING also lets go of what the black keys had latched: X2, X4 or TRI left on kept the kicks doubled
@@ -48,11 +48,24 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - Repairs: a pattern chain stopped on its second place starts again in time (it played its first place twice), and a
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
-  drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › ASSIGN's PRESET
+  drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › KNOBS' PRESET
   1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
   built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
   longer pushes the pattern's number, or REC, under the level meter.
+- **One way to go around, the same on every page.** SELECT turns the tabs on top, ALGORITHM the row under them (the kick's parts, SEQ's rows, a
+  drop's three parts), PRESETS a ready one of what the page shows, or the pattern. Each button has one row of tabs, all in sight: no second page, nothing
+  behind a long press. The button again: its next tab. EDIT again: the kick, the drums, the break, each where you left it; SEL + EDIT the break and back.
+- **The screen says where you are**: a page that opens gives its name and one sentence for what it is for, then the music again, at once if you touch anything.
+- **Four cards that tell the truth**: a knob with nothing to do has no card; one that waits is dim, and turned it says what comes first (DISTO FIRST).
+- **SEL and REC, one for each hand.** Tap one and its card says what it does with the wheels, the knobs, the black keys, and on this page. Held, or locked by two quick
+  taps: SEL picks the sound (SELECT the tempo, ALGORITHM the break, PRESETS the kick), REC picks the rhythm (BREAK TIME, the BRK SEQ pattern, the pattern), each with
+  its own four knobs and eleven keys. REC MODE is gone: REC records when you press it on SEQ, and goes on over the other pages until you press it again.
+- **A black key held no longer hides the page**: the picture goes on, the key's settings are on the cards (VINYL BREAK keeps its record).
+- **SEL + FX, from any page**: the whole effects chain silent, FX blinking; again, back as it was. Your fader never moves, and a restart never finds it silent.
+- **SEL + REC** clears the one thing in hand (a row, a rhythm, an effect); pressed again within four seconds, it is back.
+- **What you turn you hear**: stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never.
+- **PLAY with no sound says why**: the speaker is off, MASTER is at zero, or the break and the kick are at 0, and where to go.
 - **HOME, two pages to play from, one press apart**: PERFORM, and HOME again KICKS; again, PERFORM. SELECT turns HOME's five
   tabs, PERFORM KICKS SPLIT BRK SEQ CHAOS (the tempo is SEL + SELECT, here as everywhere). **SEL + HOME** is the page's
   other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's two bars or one.

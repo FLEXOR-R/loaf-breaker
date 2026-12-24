@@ -158,6 +158,16 @@ wait 600
 expect help 0
 tap SEQ
 wait 300
+# (SEL's card on SEQ: its two lines for this page, what ARP copies and what REC clears; the manual's picture)
+texts
+tap SEL
+wait 600
+expect help 1
+expect_text HOLD SEL AND:
+shot recrule_sel.png
+tap SEL
+wait 600
+expect help 0
 
 # twice within 400 ms: the layer stays, blinking; the record as it was before the first press: off here
 tap REC
