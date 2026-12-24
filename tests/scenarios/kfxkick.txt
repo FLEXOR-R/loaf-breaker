@@ -6,34 +6,31 @@ tap EDIT
 wait 300
 turn SELECT 6 10
 wait 300
-expect page 2
-expect fx_focus 4
+at KICK_FX 0
 expect kslot 3
 turn PRESET 3 10
 wait 300
-expect fx_on 1
-expect fx_type 3
+expect kfxt0 3
 shot kk_drive.png
 press SEL
 turn PRESET 1 10
 release SEL
 wait 300
 expect kslot 4
-expect page 2
-expect fx_type 0
+at KICK_FX 0
+expect kfxt0 0
 shot kk_k5.png
 press SEL
 turn PRESET -1 10
 release SEL
 wait 300
 expect kslot 3
-expect fx_type 3
+expect kfxt0 3
 turn SELECT -1 10
 wait 300
-turn ALGO 4 10   # (20 Dec 2026: past the MID EQ)
+turn ALGO 2 10
 wait 300
-expect page 4
-expect kpage 27
+at EQ 2
 turn PRESET 2 10
 wait 200
 expect kslot 5

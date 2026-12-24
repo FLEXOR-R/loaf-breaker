@@ -18,10 +18,11 @@ turn K2 25 10
 wait 100
 expect kbass1 50
 texts
-kick_part 40
+pg EQ 2
 wait 200
 turn K1 3 10
-turn K4 5 10
+turn K4 3 10
+turn K1 5 10
 wait 300
 expect keqlo >50
 expect_text 2.4DB
@@ -58,13 +59,13 @@ expect kbass1 0
 expect keqlo 50
 expect pxlow 0
 texts
-kick_part 40
+pg EQ 2
 wait 300
 expect_text LEVEL
 expect_no_text 2.4DB
 shot presetcopy_eq.png
 # the KICK EQ of a built-in turned by hand, another built-in: itself too
-turn K4 3 10
+turn K1 3 10
 wait 200
 kick_part 32
 wait 200
@@ -72,7 +73,7 @@ turn K1 -1 10
 wait 200
 expect kpreset 10
 texts
-kick_part 40
+pg EQ 2
 wait 300
 expect_no_text 1.4DB
 expect_no_text 1.5DB

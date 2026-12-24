@@ -1,79 +1,54 @@
-# LOAF BREAKER: the KICK LAB (0.205: in the anatomy's sections). EDIT twice: TAIL: K1 CLEAN, K2 the note (D#1), K3 the
-# drop LINEAR, K4 END at 200 ms; ALGORITHM: TAIL +, K1 the TAIL FILTER, K3 DRIVE; EDIT four times, ATTACK, ALGORITHM
-# twice: STACK: K1 the attack from KICK 1, K4 SOLO ATTACK and back; EDIT five times, KNOBS, ALGORITHM back: TOOLS: K1
-# MUTATE three times, left: undone; K2 A/B: B (as saved) and back to A. PRESETS:
-# KICK 5, its own LAB (EARLY HC's, 0.9.39: CLEAN, no STACK); back to KICK 4: CLEAN and its STACK again. SAVE.
+# LOAF BREAKER: the KICK LAB (0.205), on the pages of 24 Dec 2026 (the KICK LAB's parts are the KICK's own since: TAIL, END, STACK, BODY's
+# PITCH, MORE). TAIL: K1 MODE CLEAN, K3 DRIVE; END: K1 END at 200 ms, K2 the FILTER; PITCH: K3 the NOTE (D#1); MORE: PITCH, K2 the drop
+# LINEAR; STACK, K2 the attack from KICK 1: it has its page then, K4 SOLO ATTACK and back. PRESETS: KICK 5, its own LAB (EARLY HC's, 0.9.39:
+# CLEAN, no STACK); back to KICK 4: CLEAN and its STACK again. SAVE. (Its last part, TOOLS, MUTATE and A/B, went with its page: 23 Dec.)
 #   app/build/host/loaf-breaker_host tests/scenarios/klab.txt app/build/scenarios
 wait 4200
-tap EDIT
+pg TAIL 0
 wait 300
-# (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
-wait 300
-expect kpage 15
 expect kl_mode 0
 turn K1 1 60
-turn K2 5 60
-turn K3 1 60
-turn K4 9 60
 wait 200
 expect kl_mode 1
-expect kl_note 5
-expect kl_end 9
+turn K3 10 40
+wait 200
+card K3 DRIVE=20%
 shot kl_tail.png
 turn ALGO 1 60
 wait 200
-expect kpage 16
-turn K1 20 40
-turn K3 10 40
+at TAIL 1
+turn K1 9 60
+turn K2 20 40
 wait 200
+expect kl_end 9
+card K1 END=200MS
+card K2 FILTER=2.3KHZ
 shot kl_tail2.png
-turn SELECT -2 10
-wait 300
-expect ksect 1
-# (0.253: ATTACK's PRESET first; 29 Nov 2026: PRESET in P, ATTACK from CLICK: four parts to STACK)
-turn ALGO 4 60
+pg BODY 1
 wait 200
-expect kpage 17
-turn K1 1 60
+turn K3 5 60
+wait 200
+expect kl_note 5
+more PITCH
+turn K2 1 60
+wait 200
+card K2 CURVE=LINEAR
+more STACK
+turn K2 1 60
 wait 200
 expect kl_src 1
+turn SELECT 3 10
+wait 200
+turn ALGO 2 60
+wait 200
+at TAIL 3
 turn K4 1 60
 wait 100
+card K4 SOLO=ATTACK
 turn K4 -1 60
 wait 200
+card K4 SOLO=BOTH
 shot kl_stack.png
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 300
-expect kpage 11
-turn ALGO -3 60   # (TOOLS before CPU and LEVEL, MORE's last since 17 Dec 2026)
-wait 200
-expect kpage 18
-turn K1 3 80
-wait 200
-turn K1 -1 80
-wait 200
-turn K2 1 80
-wait 200
-expect ab 1
-expect kl_mode 0
-turn K2 -1 80
-wait 200
-expect ab 0
-expect kl_mode 1
-shot kl_tools.png
 turn PRESET 1 80
 wait 200
 expect kslot 4

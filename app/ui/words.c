@@ -75,6 +75,21 @@ static const char *const KP_PART[30] = {
     "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "DRIVE ENV", "PRE EQ", "MID EQ", "KICK EQ", "FX1", "FX2"};
 #define KP_WT "WT"                       /* (WAVE's chip while DRIVE ENV is there too: nine names) */
 #define KP_NEW "K2 K3 K4: NEW SUBS, PUNCHES, HITS"   /* (SOUND's sentence on a 909, 909, CLICK) */
+/* MORE's settings (ui/kickpage.c MR_*); the sentence of those with no page of their own, from SUB FX on: a page's is KP_SAY's */
+static const char *const MR_NAME[] = {"GRIT", "STACK", "DRIVE ENV", "TOK", "WAVE", "SUB FX", "GRIT FX", "HIT FX", "PUNCH FX", "SUSTAIN", "PITCH",
+    "REV BASS", "PUNCH", "CLEAN",
+#if LAY_CPU
+    "SYSTEM", "METER",
+#endif
+};
+static const char *const MR_SAY[] = {
+    "AN EFFECT ON THE SUB ALONE", "AN EFFECT ON THE GRIT ALONE", "AN EFFECT ON THE HIT ALONE", "AN EFFECT ON THE PUNCH ALONE",
+    "THE DIRT HELD UP AS IT RINGS", "HOW IT FALLS, HOW NOTES SLIDE", "HOW THE REVERSE BASS RISES", "THE 909 PUNCH, DARK TO BRIGHT",
+    "A CLEAN SUB, A KICK BLENDED IN",
+#if LAY_CPU
+    "WHAT EACH STAGE COSTS THE CPU", "THE CPU IN THE HEADER, 2ND CORE",
+#endif
+};
 
 /* EDIT, the drums and the break (S3) */
 #define DR_LINE "THE SNARE, THE HAT, THE CLAP"
@@ -159,6 +174,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_FIRST " FIRST"                 /* (after the name of the knob a card waits for: DISTO FIRST) */
 #define K_NOTE "NOTE SETS IT: BODY, PITCH"
 #define K_CLEAN "CLEAN SETS IT: TAIL"
+#define K_GLIDE "A STEP'S NOTE FIRST: SEQ, HOLD + K1"
 #define K_OFF "SWITCHED OFF: TURN A KNOB"
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 

@@ -1,20 +1,14 @@
-# LOAF BREAKER: a kick copied onto another. KICK 4 gets a CLEAN SUB (TAIL, CLEAN
-# MORPH); KICK 5 (PRESETS) takes it all from KICK 4: SEL + ARP, there and here (its PRE EQ
+# LOAF BREAKER: a kick copied onto another. KICK 4 gets a CLEAN SUB (MORE, CLEAN:
+# K2); KICK 5 (PRESETS) takes it all from KICK 4: SEL + ARP, there and here (its PRE EQ
 # and SUB SPLIT too since 29 Nov 2026, FLEXOR). PRESET is OWN on it: its own now.
 # (TRACKS, whose items had each their kick, went on 24 Dec 2026: a pattern brings its kick, scenario scene.)
 #   app/build/host/loaf-breaker_host tests/scenarios/kickcopy.txt app/build/scenarios
 wait 4200
 tap EDIT
 wait 300
-# (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
-turn SELECT 2 10
+more CLEAN
 wait 200
-turn SELECT 1 10
-wait 200
-turn ALGO 3 10
-wait 200
-expect kpage 13
-turn K1 20 10
+turn K2 20 10
 wait 100
 expect csub 40
 expect kslot 3
@@ -28,7 +22,7 @@ wait 50
 tap ARP
 release SEL
 wait 200
-turn SELECT -1 10
+turn SELECT 1 10
 wait 200
 turn PRESET 1 10
 wait 200

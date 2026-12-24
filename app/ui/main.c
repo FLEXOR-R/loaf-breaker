@@ -1066,14 +1066,8 @@ static void input(void)
         if (drum_hear_key(i)) {          /* LOAF BREAKER: the KICK menu (big or classic, its EQ and FX parts too) and the
                                           * drums' pages (big or classic), stopped: keys 1-5 play the KICK, SNARE, HAT,
                                           * CLAP once each (to hear them); playing, they play slices as ever */
-            if (kdn >> WK[i] & 1u) {
-                midi_drum(i);
-                if (!(ui.page == PG_KICK && KCLS_R))   /* (where no card lights: its name on the strip) */
-                    app_say("PLAY", DRUM_NAME[i]);
-                ui.aud_t = now;
-                ui.aud_d = (uint8_t)i;
-                ui.redraw |= RG_BLOCKS;
-            }
+            if (kdn >> WK[i] & 1u)
+                drum_hear(i);
             continue;
         }
         if (ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) {   /* (8 Dec 2026: the split's GRID, a 16th A or B) */
@@ -2463,8 +2457,9 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = page_wait(i) != 0;
-        cap_card(i, n, t, v, foot_bip, 0);
+        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
+                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
+        cap_card(i, n, t, v, foot_bip & 1u, 0);
         big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v);
     }
     fc_dim = 0u;

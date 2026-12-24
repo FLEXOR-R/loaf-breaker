@@ -44,6 +44,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* ENV, what every page has */
     env_cmd,
     /* EDIT: the KICK */
+    kp_cmd,
 #if LB_KM2
     mk_cmd,
 #endif
@@ -61,6 +62,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* ENV, what every page has */
     env_probe,
     /* EDIT: the KICK */
+    kp_probe,
 #if LB_KM2
     mk_probe,
 #endif

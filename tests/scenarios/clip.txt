@@ -8,10 +8,10 @@ turn SELECT 6 10
 wait 300
 turn ALGO 2 10
 wait 300
-expect fx_focus 4
+at KICK_FX 0
 turn PRESET 3 10
 wait 300
-expect fx_type 3
+expect kfxt0 3
 press SEL
 tap ARP
 release SEL
@@ -22,13 +22,13 @@ turn PRESET 1 10
 release SEL
 wait 300
 expect kslot 4
-expect fx_type 0
+expect kfxt0 0
 press SEL
 tap ARP
 release SEL
 wait 300
 expect kslot 4
-expect fx_type 3
+expect kfxt0 3
 shot cl_pasted.png
 tap EDIT
 wait 300

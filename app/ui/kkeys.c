@@ -7,6 +7,14 @@ static int drum_hear_key(uint32_t i)    /* (white key i plays a drum to hear it:
     return i >= DR_UI0 && i < NDR_UI && (ui.page == PG_KICK || KEQ_PG || IS_KFX() || IS_PERC) && !playing_now();   /* (NDR_UI: the
                                           * CUSTOM has no snare, hat or clap: its keys 2-4 play slices) */
 }
+static void drum_hear(uint32_t i)        /* (it does: the drum once, its name said) */
+{
+    midi_drum(i);
+    app_say("PLAY", DRUM_NAME[i]);
+    ui.aud_t = plat_ms();
+    ui.aud_d = (uint8_t)i;
+    ui.redraw |= RG_BLOCKS;
+}
 /* (18 Dec 2026, a TEST, issue #10, a player: "make the kick page like the home page but ... the kicks play when a key
  * is held down"; FLEXOR: "avec K2 ... quand on est sur Kick dans Home, activer ou non la fonction pour remplacer le
  * séquenceur"): HOME's last tab KICKS, K2 KICK KEYS (kk_mode) on: playing, white keys 1-15 held play the kicks in a
