@@ -59,7 +59,7 @@ Three things worth knowing from the start:
 5. The black keys
 6. ARP: effects, knobs and motion
 7. Patterns and the sequencer
-8. SONG: tracks, builds and drops
+8. ENV: drops and chains
 9. The kick
 10. The snare, the hat and the clap
 11. MIX
@@ -158,7 +158,7 @@ Each page button is a **domain**, named on the screen:
 | --- | --- | --- |
 | HOME | **LIVE**, the main page | Page 1: PERFORM, KICKS, SPLIT, GEN (GENERATOR), BRK SEQ (BSQ), DISPLAY (DISP); HOME held, page 2: SPLIT+ (SPL+), CHAOS, CHAOS+ (CHS+), SHRED. BEGINNER: PERFORM, GENERATOR, BRK SEQ, KICKS (§4) |
 | EDIT | **SOUNDS** | The kick's sections: P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE (§9); EDIT again: the snare, the hat, the clap, the kick (§10) |
-| SEQ | **PATTERN** (the row starts with the pattern's name, P1+BP1) | Page 1: BAR, LANE, FULL, STEP, GROOVE; SEQ again, page 2: KICK KEYS (the white keys' kick rhythms, §7) |
+| SEQ | **SEQ** | PATTERN (a whole pattern on one page), KICK KEYS (the rhythms of HOME › KICKS); SEQ again: the other one (§7) |
 | ENV | **SONG** | Page 1: DROP, BUILD, BUILD BRK, DROP BANK; ENV again, page 2: TRACKS, PLAY, CHAIN, BRK CHAIN (§8) |
 | LFO | **MIX** | Page 1: LEVELS, ROUTING, MASTER, DYNAMICS; LFO again, page 2: FILTERS, BRK MIX, CROSS (§11) |
 | FX | **EFFECTS** | The four slots of the FX chain (§12); FX again goes back to HOME |
@@ -234,8 +234,8 @@ did, and BREAK MIX's faders hold at 0 dB the same way (half a second).
 
 ### Undo
 
-**SEL + SAVE** undoes the last wipe of a pattern: a lane cleared (SEL + REC), a FILL, a CLR / 4X4, a copy, a CHAOS
-PRINT, a step written on STEP. Again: redo.
+**SEL + SAVE** takes back the last thing done to a pattern: a row cleared (SEL + REC), HITS, ROTATE or BEAT, a bar or a
+pattern pasted, a CHAOS PRINT, steps written with REC; on SEQ › KICK KEYS, a bank pasted, a key emptied. Again: redo.
 
 ---
 
@@ -472,7 +472,7 @@ GLITCH, FILLS. Then tune it.
 | K4 COLOR | OFF, PITCH (some hits −12, −7, +7, +12), CUT (some cut short), BOTH |
 
 **PRESETS on CHAOS+: PRINT.** Five detents right within 2 s write this loop's chaos into the pattern's break steps
-(SEQ › STEP shows them), and CHAOS turns off so you hear it as written. SEL + SAVE takes it back.
+(on SEQ, the break's rows), and CHAOS turns off so you hear it as written. SEL + SAVE takes it back.
 
 CHAOS works on whatever the break plays: its loop, the generator, the pattern's steps, BRK SEQ. The kick and drums are
 never touched. The **CHS** black key turns it off and on (on with nothing set: CHAOS 40).
@@ -534,7 +534,7 @@ STEP FIRST).
   ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE; END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED,
   OCT JUMP, DIVE OUT, STUTTER END), then the four-bar **schemes** (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER
   2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH, SNARE SPRAY);
-- **B1–B8**, the chains of them you made (§8, BRK CHAIN).
+- **B1–B8**, the chains of them you made (§8).
 
 Stopped, it is in at once; playing, at the bar's end; while a drop builds, at the drop.
 
@@ -789,8 +789,9 @@ The **MOT** black key turns the motions off and on.
 LOAF BREAKER holds **64 patterns**, P1–P64. A pattern is:
 
 - **the break's steps**: 32 steps (two bars), each playing the loop's own slice (LOOP), a slice of its own, or nothing;
-- **four drum lanes**: KICK, SNARE, HAT and CLAP, each 16, 32 or 64 steps long (32 to start);
-- its **break pattern** (BRK SEQ, §4) and its **kick** (KICK 1–20, the kick lane's K2).
+- **four drum rows**: KICK, SNARE, HAT and CLAP, each 16, 32 or 64 steps long (32 to start);
+- **what it brings with it**: a kick, a break and a break pattern (BRK SEQ, §4) of its own, each one SAME to start: the one
+  you have stays.
 
 **PRESETS** picks the pattern on most pages. Playing, the new one starts once the one playing has played all its
 steps (its longest lane; the header shows "P2>" meanwhile).
@@ -800,226 +801,208 @@ group reads it in without a gap in the sound. If the group you leave has unsaved
 keeps them aside and writes them when you stop (or SAVE). Only one group can wait like that: if one already waits and
 you have changes again, the FM-1 stays put and says **SAVE OR STOP**.
 
-### SEQ's tabs
+### PATTERN
 
-**SEQ** opens the sequencer. The tab row starts with the pattern and its break pattern (**P1+BP1**), then **SELECT**
-picks the view:
+**SEQ** opens PATTERN on the kick's first bar: a whole pattern on one page. From the top: the pattern and what it brings
+with it (P1, its kick, its break, its break pattern); the map of its four bars, every drum a line of dots, the bar shown
+framed; then the rows of that bar, large: the break's steps, the kick, the snare, the hat, the clap.
 
-| Tab | Shows | ALGORITHM picks |
-| --- | --- | --- |
-| BAR | One bar of everything, large: the break's steps on top, the kick, snare, hat and clap under it, each step's hits, conditions and nudges drawn in it | The row, bar by bar |
-| LANE | One drum's four bars, and the picked bar's step settings as rows | The drum |
-| FULL | Every bar of the four drums, in their colours (kick red, snare amber, hat cyan, clap violet) | Every lane, top to bottom |
-| STEP | The break written step by step, the break stopped (below) | The step |
-| GROOVE | K1 SWING (the odd 16ths later), K2 FOLLOW (the keys follow the bar playing) | |
+![PATTERN: one bar of everything](img/seq-bar.png "PATTERN") ![The P row: the pattern brings its own kick, break and break pattern](img/seq-prow.png "The P row")
 
-**The white keys** set the 16 steps of the row or lane picked (on, off as the key comes up). **SEQ again** opens
-page 2, KICK KEYS (EXPERT; in BEGINNER SEQ again goes back to HOME).
+**ALGORITHM** walks the rows, round: P, BRK 1–16, BRK 17–32, the kick's bars, the snare's, the hat's, the clap's. K1–K4 are
+the row's:
 
-![SEQ › BAR: one bar of everything](img/seq-bar.png "BAR") ![SEQ › LANE: the kick's four bars and its steps' settings](img/seq-lane.png "LANE") ![SEQ › FULL: every bar of the four drums](img/seq-full.png "FULL")
+| Row | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| **P** | KICK: SAME, KICK 1–20 | BREAK: SAME, any break | BRK SEQ: SAME, THE BREAK, BP1–BP16, a ready one | SWING: 50–75 %, the odd 16ths later; one for every pattern (the card says ALL) |
+| **BRK** | SLICE: REST, LOOP, 1–16 | PITCH: −12 … +12 | ROLL: OFF, 1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64 | REVERSE: OFF, ON |
+| **KICK, SN, HH, CP** | HITS: 0–16 in the bar, spread evenly | ROTATE: the whole row, all its bars, a step later or earlier, round | BEAT: left, CLEAR; right, the drum's own beat: 4X4 (kick), 5+13 (snare, clap), OFFBEAT (hat) | LENGTH: 16, 32 or 64 steps |
 
-### KICK KEYS (SEQ's page 2, a TEST)
+**The white keys** are the row's 16 steps: a drum's go on or off as the key comes up; on the break's rows a key picks the
+step K1–K4 set (framed). On the P row they play the slices.
 
-The rhythms the white keys play on HOME › KICKS (§4), to write yourself. **BASE** is the built-in set (1 4/4, 2 1/8 …
-15 4/4 + FILL) and can't be changed; **BANK 1–4** start as a copy of it and are yours. The bank picked here is the one
-HOME › KICKS plays, and it is kept with SAVE.
+**A bar written goes on.** Put four kicks on bar 1 and they are on every bar: the bars after the one you write follow it for
+as long as they are the same as it was. The map lights the bars just written, white. To change bar 3 alone, write bar 3, then
+put bar 4 back. HITS, BEAT, a step pressed and SEL + REC go on like this; a step's own settings, a bar pasted and the
+break's steps are written where they are and nowhere else.
 
-On top, the bank and the key edited with its rhythm's name; under it, that key's 16 steps large; at the foot, the
-sixteen keys as tiles, the one edited framed, the one playing blinking its step.
+**The P row: a pattern that brings its sound.** Turn KICK or BREAK there and you hear it at once, and each time the pattern
+comes in it brings it back. All the way left is SAME: nothing is brought, the sound you have stays. BRK SEQ's THE BREAK is
+the break as it was recorded, while this pattern plays.
+
+### A step held
+
+**Hold a drum's step** and K1–K4 are that step's own; **hold several** and one turn sets them all:
+
+| Knob | Sets |
+| --- | --- |
+| K1 | On the KICK, NOTE: −8 … +7 semitones. On the HAT: CLOSED or OPEN (an open step is drawn hollow) |
+| K2 ROLL | OFF, X2, X3, X4: the step taps that many times in its 16th |
+| K3 CHANCE | ALWAYS, 75 %, 50 %, 25 % (it plays that often), 1:2 (the first loop of two), 2:2 (the second) |
+| K4 NUDGE | ON TIME … +7/16 of a step late |
+
+The cards show the last step you pressed. An empty step held comes on as soon as you turn one of its settings: let go, it
+stays. A step that is off keeps its settings, drawn dimmed.
+
+![Three kicks held, one turn for the three](img/seq-step.png "Steps held")
+
+### The break, step by step
+
+Stop the break, press **REC** on SEQ, and take one of the break's rows (ALGORITHM). Each white key plays its slice and writes
+it on the framed step, then moves on; the row shown follows. **The last black key is a REST** there (and only there): no new
+hit, so the slice before rings on. A slice and two RESTs is a 3/16; a slice and one REST a 1/8: 3 + 3 + 2 is a slice, REST,
+REST, a slice, REST, REST, a slice, REST.
+
+- **OCT+** goes on a step without writing, **OCT−** goes back one;
+- **the white key you just pressed, still held**: K1–K4 are the step it wrote, K3 its ROLL (it rolls on through the RESTs
+  after it); let go, they are the next step's;
+- it starts from the step in hand: a white key picks it, REC off.
+
+A step with a ROLL has a white line over it, one with a PITCH or REVERSE an amber line under it. With HOME's GATE down, a
+slice stops at its gate and a REST is silence.
+
+![REC on, stopped: the slices written one after the other](img/seq-stepbrk.png "Step by step")
+
+### KICK KEYS
+
+**SEQ again** (or SELECT) opens KICK KEYS: the rhythms the white keys play on HOME › KICKS (§4), to write yourself.
+**BASE** is the built-in set (1 4/4, 2 1/8 … 15 4/4 + FILL) and can't be changed; **BANK 1–4** start as a copy of it and are
+yours. The bank picked here is the one HOME › KICKS plays, and it is kept with SAVE.
+
+On top, the bank and the key in hand with its rhythm's name; under it, that key's 16 steps large; at the foot, the sixteen
+keys as tiles, the one in hand framed, the one playing blinking its step.
+
+![KICK KEYS: key 4 of BANK 1](img/seq-kickkeys.png "KICK KEYS")
 
 | Control | Does |
 | --- | --- |
-| ALGORITHM, SELECT | The key edited, 1–16 |
-| White keys | The key's 16 steps on or off (a bank, not BASE) |
-| K1 BANK | BASE, BANK 1–4: the one edited and played |
-| K2 GRID | 1/16 (the steps) or 1/8T (TRI's roll, three a beat: no steps) |
-| K3 SHIFT | The key's steps a 16th later or earlier, round |
-| K4 RESET | Five detents right within 2 s: the key as BASE; five left: no kick |
-| SEL + ARP | Copy the bank; on another bank, paste (BASE pastes the built-in set) |
+| ALGORITHM | The key in hand, 1–16 |
+| White keys | Its 16 steps on or off (a bank; on BASE the screen says BASE STAYS: K1, A BANK) |
+| K1 BANK | BASE, BANK 1–4: the one in hand and played |
+| K2 GRID | 1/16 (the steps) or 1/8T (a roll, three a beat: no steps) |
+| K3 ROTATE | The key's steps a 16th later or earlier, round |
+| K4 RESET | Five detents right: the key as BASE; five left: no kick |
+| SEL + ARP | Copy the bank; on another, paste (BASE pastes the built-in set) |
+| SEL + REC | The key in hand emptied |
+| SEL + SAVE | A bank pasted, a key emptied: taken back |
 
-**Key 16** (the kick once, never a rhythm) has its own settings in each bank: K2 TIMING, K3 REPEAT, K4 PITCH, as when
-held on HOME › KICKS.
+**A bar of kicks from PATTERN, on a key.** On a kick's bar, SEL + ARP copies it; on KICK KEYS, SEL + ARP puts its steps on the
+key in hand (1–15). What you copied last is what is pasted.
 
-### A drum lane
-
-| Knob | Does |
-| --- | --- |
-| K1 FILL | 0–16 hits spread evenly over the bar (a Euclidean rhythm) |
-| K2 KICK / SOUND | The kick lane: which kick the pattern plays (KICK 1–20); a drum lane: the drum's memory |
-| K3 CLR / 4X4 | Left: the bar cleared; right: four on the floor |
-| K4 LENGTH | 16, 32 or 64 steps |
-
-**Hold a drum step** (EXPERT): K1–K4 are that step's own:
-
-| Knob | Sets |
-| --- | --- |
-| K1 NOTE | −8 … +7 semitones (the kick's note); on the HAT, **HH / OH**: closed or open (an open step is drawn hollow) |
-| K2 HITS | 1–4: the step taps that many times in its 16th |
-| K3 COND | ALWAYS, 75 %, 50 %, 25 % (it plays that often), 1:2 (the first loop of two), 2:2 (the second) |
-| K4 NUDGE | On time … 7/16 of a step late |
-
-An empty step held comes on as soon as you turn one of its settings (its NOTE, HH / OH, HITS, COND or NUDGE), as if
-you had put it: let go, it stays on. A step that is off keeps its settings and BAR and LANE still show them,
-dimmed.
-
-![A kick step held: NOTE, HITS, COND, NUDGE](img/seq-step.png "A step held")
-
-### The break's steps
-
-On the break's row (BAR's top row): the white keys pick a step (outlined), then K1 **SLICE** (OFF, LOOP, 1–16), K2
-**PITCH** (−12 … +12), K3 **HITS** (×1–×4, a ratchet), K4 **REVERSE**.
-
-### STEP: the break, step by step
-
-**STEP** writes the break's sequence with the break stopped. Each white key plays its slice and writes it on the
-outlined step, then moves on. **Black key 11 is a REST** there (and only there): no new hit, so the slice before rings
-on. A slice and two RESTs is a 3/16; a slice and one REST a 1/8: 3 + 3 + 2 is a slice, REST, REST, a slice, REST,
-REST, a slice, REST.
-
-| Knob | Does |
-| --- | --- |
-| K1 STEP | Moves the outline (ALGORITHM too) |
-| K2 SLICE | The outlined step: REST, LOOP, 1–16 |
-| K3 ROLL | A roll on the step: OFF, 1/4, 3/16, 1/8, 3/32, 1/8T, 1/16, 1/16T, 1/32, 1/64; it rolls on through the RESTs after it |
-| K4 CLEAR | Five detents right: every step back to the loop, no rolls |
-
-Hold the white key you just pressed and K2 / K3 change the step it wrote. A step with a ROLL shows a white dot. With
-HOME's GATE down, a slice stops at its gate and a REST is silence. While the break plays, the keys play slices again.
-
-![STEP: the break's 32 steps, the next one outlined](img/seq-stepbrk.png "STEP")
+**Key 16** (the kick once, never a rhythm) has its own settings in each bank: K1 TIMING, K2 REPEAT, K4 PITCH, as when held on
+HOME › KICKS.
 
 ### Recording, copying, clearing
 
-- **REC** (REC MODE CLASSIC): while lit and playing, every white key you press is written into the pattern at the
-  step it lands on, and MIDI notes too (48–63 slices, 36 / 38 / 42 / 39 the drums). On a drum lane, REC on, any white
-  key writes that drum at the nearest 16th: tap the rhythm in. The KCK · SNR · HAT · CLP black keys write their drum
-  from any page.
-- **SEL + REC** (on SEQ only): the lane shown cleared. **SEQ held + REC**: every drum lane of the pattern cleared.
-- **SEQ held + white key 1–4**: the bar shown copied onto bar 1–4 of the same lane.
-- **SEQ held + K1**: the whole lane a step later or earlier, round.
-- **SEL + SEQ**: copy the pattern (and its break pattern); on another, SEL + SEQ pastes it.
+- **REC, pressed on SEQ**, playing: on any other page (HOME, say) every white key you press is written into the break's
+  steps where it lands, and MIDI notes too (48–63 slices, 36 / 38 / 42 / 39 the drums). On a drum's row any white key writes
+  that drum at the nearest 16th: tap the rhythm in. The KCK · SNR · HAT · CLP black keys write their drum from any page. REC
+  again, on any page, ends it.
+- **SEL + REC**: the row in hand cleared, going on as any bar does; on the P row, its kick, its break and its BRK SEQ back to
+  SAME. Nothing that isn't on the page.
+- **SEL + ARP**: the bar in hand copied, its steps' ROLL, CHANCE, NUDGE and notes with it; on another bar, of any pattern,
+  pasted. A drum's bar goes onto a drum's, the break's onto the break's.
+- **SEL + SEQ**: the pattern copied, with its kick, its break and its break pattern; on another, pasted.
 - **SEL + SAVE**: undo; again, redo.
+- **EDIT**, on a drum's row, opens that drum.
 
-**Playing, the keys follow the bar playing** on a lane longer than 16 (GROOVE K2 FOLLOW): you write where you hear.
-Picking a lane with ALGORITHM, editing a step (a white key) or turning a lane's knob stops the following: the line
-you edit stays put until you stop. GROOVE K2 FOLLOW OFF: the keys never follow.
+**Playing, the rows follow the bar playing** on a drum longer than 16 steps: you write where you hear. Pick a row with
+ALGORITHM, press a step or turn a knob and the row in hand stays put until you stop.
 
 ---
 
-## 8. SONG: tracks, builds and drops
+## 8. ENV: drops and chains
 
-**ENV** opens SONG on its page 1: **SELECT** goes through DROP, BUILD, BUILD BRK, DROP BANK. **ENV again**: page 2,
-TRACKS, PLAY, CHAIN, BRK CHAIN; again, page 1 (BEGINNER: one page from TRACKS, ENV again HOME). The white keys keep
-playing slices here: the knobs pick.
+**ENV** has two tabs: **DROP**, what SEL + ENV builds up and lands on, and **CHAIN**, patterns one after another. ENV
+again, or SELECT, is the other one. The white keys go on playing slices on both: the knobs pick.
 
 ### The drop: SEL + ENV
 
-**SEL + ENV**, playing: a **build** (the drums rolling faster, a filter sweeping, a riser), a **GAP** of silence, then
-the **drop** into the next pattern. The drop always lands at the end of the break's loop (after its 32nd step): the
-build starts at the bar that makes it end there. SEL + ENV again during a build drops at the end of the loop playing.
+On any page, playing, **SEL + ENV** starts a **build** (the drums rolling faster, a filter sweeping, a riser), then, if you
+set one, a **GAP** of silence, then the **drop** into the next pattern, a crash on it. The drop always lands at the end of the
+break's loop, after its 32nd step: the build starts at the bar that makes it end there. SEL + ENV again while it builds: the
+drop comes at the end of the loop playing.
 
-While a drop builds, **a break, a kick or a BRK SEQ pattern you pick waits for the drop**: the header says **AT THE
-DROP** and its name, and it comes in in the GAP or on the drop's first step, never during the build. The header names
-whichever you turned last. The drop's kick is put in on the build's last beat, so its very first hit is the drop's.
+**What you pick while it builds waits for the drop.** The header says **AT THE DROP** and the last thing you turned, and
+nothing of it is heard before:
 
-![A build on its way to the drop](img/song-build.png "BUILD") ![A break picked during the build: AT THE DROP](img/song-atdrop.png "AT THE DROP")
+| While a drop builds | Picks |
+| --- | --- |
+| PRESETS | The pattern it lands on |
+| SEL + PRESETS | The kick it brings: the drop's very first hit is already that one |
+| ALGORITHM on HOME, SEL + ALGORITHM anywhere | The break it brings |
+| REC + ALGORITHM | The BRK SEQ pattern it brings |
+
+When several things have a say, your hand comes first, then what the drop itself brings (AFTER, below), then what the
+pattern has of its own (its kick, its break, §7), then what was playing. What you picked stays once the drop is in; the
+pattern brings its own again the next time it comes in. Stopped before the drop, the pattern you picked comes in at once,
+the rest with it.
+
+![A build on its way to the drop, the break rolling from half way](img/env-build.png "DROP, BUILD")
+![A pattern picked during the build](img/env-atdrop.png "AT THE DROP")
 
 ### DROP
 
-| Knob | Sets |
+**DROP 1–8** are eight whole drops. **PRESETS** picks one: SEL + ENV plays the one shown, on every page. **ALGORITHM** goes
+through its three parts, BUILD, AFTER and SOUND. **SEL + ARP** copies it; on another drop, SEL + ARP pastes it. The picture
+is the build on a line of time, bar by bar; the drop is the line at its end, what comes after it at the right.
+
+| Knob | BUILD | AFTER: what the drop brings | SOUND |
+| --- | --- | --- | --- |
+| K1 | **BARS**: 1, 2, 4 or 8; NONE, the loop plays out, then the drop | **PATTERN**: SAME (the one playing, from its start), NEXT, P1–P64 | **SWEEP**, the filter: HIGH-PASS, LOW-PASS, NONE, RANDOM |
+| K2 | **ROLL**: SNARE ROLL, KICK ROLL, KICK+SNARE, STUTTER (the break itself rolled), SWEEP ONLY (the filter and the noise alone), RANDOM | **KICK**: SAME (the one from before the build), KICK 1–20 | **RISER**, the rising noise: OFF to 200 % |
+| K3 | **BREAK**: PLAYS ON, or rolled shorter and shorter up to the drop: ROLLS from the start, ROLLS 1/2 from half way, ROLLS 1/4 the last quarter | **BREAK**: SAME, NEXT (the one after, at each drop), or any break | **GAP KEEPS**, what plays in the GAP: NOTHING, BREAK, DRUMS (the kick and the drums), ECHOES (the reverb and the delay ringing) |
+| K4 | **GAP**, the silence before the drop: NONE, 1/16, 1/8, 1 BEAT, 1/2 BAR, 1 BAR | **CRASH**: OFF to 100 % | **BUILD KICK**, the kick the build plays: SAME, KICK 1–20 (a short, dry one for its roll) |
+
+**NEXT** is the pattern after the one playing, and its card says which: NEXT: P4. When nobody wrote that one, the drop
+brings the one playing again: it doesn't land in silence. (A drop saved by an older version keeps its own NEXT, an empty
+pattern included, until you turn PATTERN to NEXT again.)
+
+A card with nothing to work on yet is dim; turned, nothing moves and the screen says what comes first. With BARS NONE there
+is no build: ROLL, BREAK, GAP and all of SOUND wait. GAP KEEPS waits for a GAP. ROLL on STUTTER rolls the break already: its
+own card waits.
+
+![DROP, AFTER: the next pattern on KICK 3](img/env-after.png "DROP, AFTER")
+
+### CHAIN
+
+**Eight chains, C1–C8, of eight steps**, each step a pattern or nothing, and under each chain what comes after it. The way to
+play a whole set without touching the pattern.
+
+| Knob | Does |
 | --- | --- |
-| K1 BUILD | NONE (the loop plays out, then the drop), 1, 2, 4 or 8 bars |
-| K2 AFTER PAT | The pattern the drop brings: NEXT, SAME (the one playing, from its start), P1–P64 |
-| K3 AFTER KICK | The kick it brings: SAME (the kick from before the build) or KICK 1–20 |
-| K4 AFTER BRK | The break it brings: SAME, NEXT (the next one each drop), or any break |
-| PRESETS | CRASH: the crash's level |
+| K1 CHAIN | The chain you write, C1–C8; past C8, **B1–B8**, the same with BRK SEQ's patterns |
+| K2 STEP | Its step, 1–8. ALGORITHM goes through the steps too, one chain after the other |
+| K3 PATTERN | What the step plays: EMPTY (passed over), P1–P64; on B1–B8, BP1–BP16 or a ready one |
+| K4 THEN | What comes after the chain's last step: LOOP (round again), NEXT (the next chain to the right that can play), DROP (a build, and that next chain on the drop), X2 X4 X8 NEXT and X2 X4 X8 DROP (after that many times round), STOP (the FM-1 stops there). B1–B8 have none: they go round |
 
-### BUILD
+**A chain plays when you pick it**: PRESETS, to the left of P1, goes through the chains you wrote, the last one first (on BRK
+SEQ, to the left of THE BREAK, B8 to B1). Its first pattern comes in at the end of what plays, at once when stopped; each
+plays to its own end, its longest lane, then the next comes in. Stopped, the chain goes back to its first step, and PLAY starts it from there. The header shows where it is: **C1 P3**,
+**B2 BP4**. Picking a pattern leaves the chain.
 
-| Knob | Sets |
-| --- | --- |
-| K1 STYLE | SNARE ROLL, KICK ROLL, KICK+SNARE, STUTTER (the break itself rolled), SWEEP ONLY (only the filter and the noise build), RANDOM |
-| K2 SWEEP | HIGH-PASS, LOW-PASS, NONE, RANDOM |
-| K3 RISER | The rising noise, OFF to 200 % |
-| K4 GAP | The silence before the drop: none, a 16th, an 8th, a beat, half a bar, a bar |
-| PRESETS | BUILD KICK: the kick the build plays (SAME, or KICK 1–20: a short, dry one for its roll) |
+**A chain of patterns plays with 4 or 8 steps filled**, so that a drop always falls right. With another count its foot says
+how far it is (3/4, 5/8), its name is dim and THEN waits: PLAYS WITH 4 OR 8. B1–B8 play with any number.
 
-### BUILD BRK
+**Every pattern brings its own**: its kick, its break, its BRK SEQ pattern (§7). A song P1 four times, P2 four times, a drop,
+P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.
 
-What the break does in the build, over any style:
+**SAVE keeps the chain picked.** At the next power-on it is there again, stopped on its first step: PLAY, or a MIDI Start from
+a master clock, plays the set from its beginning. (B1–B8 are kept as you wrote them, not the one picked.)
 
-| Knob | Sets |
-| --- | --- |
-| K1 BREAK | STILL (it plays on) or ROLL (rolled shorter and shorter, R8, R16 then R32, let go at the drop) |
-| K2 ROLL FROM | START, HALF WAY or LAST QUARTER |
-| K3 GAP KEEPS | What plays in the GAP: NOTHING, BREAK, DRUMS (the kick and drums), ECHOES (the FX's reverb and delay ringing) |
+The grid shows the step playing in the highlight colour, the next one in amber; under a chain, **X4 >** is NEXT after four
+times round, the same on amber a DROP. On **HOME**, a chain playing is a thin line under the tabs, a piece a step: the one
+playing lit, the ones a drop can land on brighter.
 
-### DROP BANK
+**A drop in a chain** (SEL + ENV) lands on step 1 or 5, never in between: on the first of them its build has the time for,
+and the chain goes on from there. The header says which, **CHAIN DROP, STEP 5 > P5**, and that piece of the line blinks
+until then. Its pattern is the chain's; the KICK, the BREAK and the CRASH of AFTER come as ever. Asked again while it builds,
+it stays on that step. B1–B8, with 4 or 8 steps, do the same; with another count the drop comes at the loop's end.
 
-**DROP 1–8**, each a whole drop: everything DROP, BUILD and BUILD BRK set. The page shows the eight as cards, the one
-selected lit. **K1** picks it (the one SEL + ENV plays and DROP, BUILD and BUILD BRK edit); **K2–K4** set its BUILD,
-STYLE and AFTER PAT at once. **SEL + ARP** copies a drop; on another, pastes it.
+![CHAIN: C1, four times P1, then a drop into C2](img/env-chain.png "CHAIN")
 
-![DROP: what the drop brings](img/song-drop.png "DROP") ![DROP BANK: eight drops](img/song-drops.png "DROP BANK")
-
-### CHAIN and BRK CHAIN: patterns that play together
-
-**CHAIN**: eight chains (the columns **C1–C8**) of eight places (the rows), each place a pattern or nothing.
-**BRK CHAIN**: the same for BRK SEQ's patterns (**B1–B8**: BP1–BP16 or its presets).
-
-A chain plays when you pick it on its **wheel**: **PRESETS** goes P1 … P64, then **C1 … C8**, then P1 again; on BRK
-SEQ, **PRESETS** goes through its patterns and presets, then **B1 … B8**. The chain's first place comes in at the end of
-what plays (stopped: at once), then each place plays to its own end (a pattern its longest lane, a BRK SEQ pattern its
-bars) and the next comes in, round to the first. With 64-step patterns that is up to 512 steps. Picking a pattern on
-the wheel ends the chain at the end of the one playing; a chain with nothing in it says EMPTY. **A pattern chain plays
-with exactly 4 or 8 patterns**: with another count it says **4 OR 8 PATTERNS** and doesn't start, and its name on the
-CHAIN tab is dim until it has 4 or 8 (K3 says READY TO PLAY when it has). Stopped while a chain
-plays, it goes back to its first place, so PLAY starts it again from there. The header shows it: **C1 P3**, **B2 BP4**.
-
-The grid shows the chain playing lit, its place playing in the highlight colour, the next one in amber.
-**ALGORITHM** moves along the places, a chain after the other.
-
-On **HOME**, a chain playing draws a thin band per place between the tabs and the waveform (a pattern chain's, else
-BRK CHAIN's): the one playing in the highlight colour, the places a drop lands on (1 and 5) brighter. (The small ticks
-under the header are the bar's four beats, not the chain.) BRK CHAIN takes any number of BRK SEQ patterns.
-
-**A drop in a chain** (SEL + ENV while a chain plays) always lands **every four places**: on place 1 or 5 of eight, on
-place 1 of four (the chain's end). The same for **BRK CHAIN** when it has 4 or 8 places (with another count, and with no
-chain, the drop comes at the loop's end as ever); there DROP's AFTER pattern still comes in, and BRK CHAIN plays on from
-its place. It takes the first of them its BUILD has the
-time for, plays the build so that it ends right there, and the chain carries on from that place (DROP's AFTER is not
-used then). The header says **CHAIN DROP, PLACE 5 > P5** (BRK CHAIN: **PLACE 5 BP5**); the band it lands on blinks until then. Asked again during
-the build, it changes nothing: the drop stays on that place.
-
-| Knob | CHAIN | BRK CHAIN |
-|---|---|---|
-| K1 CHAIN | The chain edited, C1–C8 | B1–B8 |
-| K2 STEP | Its place, 1–8 | Its place, 1–8 |
-| K3 PATTERN | P1–P64, or - (none: skipped) | BP1–BP16 or a preset, or - |
-
-### TRACKS: songs of patterns and drops
-
-Eight tracks (**PRESETS** picks one), each up to 32 items. An item is a pattern played for a number of loops, a
-**DROP** (its build, then the drop into the item after it), or the track's END. **ALGORITHM** moves along the items.
-
-| Knob | On a pattern item | On a DROP item |
-| --- | --- | --- |
-| K1 KICK | SAME, or KICK 1–20 from that item on | The kick its build plays |
-| K2 PUT | What the item is: END, EMPTY, DROP 1–8, DROP (the one selected), P1–P64. Left past EMPTY: the item deleted | |
-| K3 LOOPS | ×1–×16 | STUTTER: OFF / ON (its build rolls the break) |
-| K4 BREAK | SAME, or a break, in with the item | GAP KEEPS: NOTHING, BREAK, DRUMS, ECHOES |
-
-**ENV held** opens an empty item after the one edited (K2 fills it); ENV held on an empty item takes it out. **SEL +
-PLAY** makes the item edited the one the track starts from. **PLAY** on TRACKS plays the track from there; so does a
-MIDI Start from a master clock (SYSTEM › MIDI's CLOCK IN on), on TRACKS or PLAY only (anywhere else, the pattern).
-
-### PLAY: the radio
-
-**K1** tunes the track (1–8: the needle glides to it), **K2** the item it starts from, **K3** what it does at its
-end: LOOP, STOP, HOLD. **PLAY** plays it from bar 1 and goes back to HOME; the header shows T1 … T8. Each pattern comes
-in at the end of the last loop of the one before; SEL + ENV during a track drops into its next pattern.
-
-![TRACKS: P1 ×4, P2 ×4, a DROP, P3 ×8](img/song-tracks.png "TRACKS") ![PLAY: the radio, track 2 tuned in](img/song-play.png "PLAY")
+**You had TRACKS?** TRACKS and PLAY are gone: a song you wrote there doesn't play any more, its patterns do. The first time you
+open CHAIN on such a save, the screen says so once.
 
 ---
 
@@ -1514,8 +1497,8 @@ own Start; started from the FM-1's PLAY or plugged in while playing, it keeps to
 **MIDI notes in**, on any channel or the one ALGORITHM picked: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
 and 44 the hat, 46 the open hat.
 
-**A MIDI Start** (CLOCK IN on) plays the pattern, as PLAY does; on SONG › TRACKS or PLAY it plays the track picked
-there, from its first item (§8): slaved to a master, the song starts with it.
+**A MIDI Start** (CLOCK IN on) plays, as PLAY does: the pattern, or the chain picked from its first step (§8), the one SAVE
+kept at the power-on too: slaved to a master, the whole set starts with it.
 
 ![MIDI: the tempo, the TAP card, the clock](img/sys-midi.png "MIDI")
 
@@ -1574,7 +1557,7 @@ knobs rest for 3 seconds.
 
 | Item | Puts back |
 | --- | --- |
-| DROP, BUILD | The drop's and the build's settings (BUILD BRK too) |
+| DROP, BUILD | The drop picked on ENV › DROP: what it brings; its build |
 | KNOB | The kick playing's SEL + K1–K4 functions |
 | KICK | The kick selected: ROTTERDAM, its volume kept |
 | KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; SUB SPLIT and GLUE kept |
@@ -1672,12 +1655,11 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | SEL + PRESETS | The kick (KICK 1–20); in the KICK menu, the pattern |
 | SEL + ENV | Build and drop |
 | SEL + EDIT | The next source: KICK, DRUMS, BREAK |
-| SEL + ARP | GROOVE; on a kick, a drum, a drop, a break pattern (BP) or a KICK KEYS bank: copy, then paste |
+| SEL + ARP | On a kick, a drum, a drop, a break pattern (BP), a bar of SEQ or a KICK KEYS bank: copy, then paste |
 | SEL + SEQ | Copy the pattern, then paste |
 | SEL + SAVE | Undo / redo |
-| SEL + REC | On SEQ: clear the lane; on BRK SEQ: the row's sixteen steps, again within 4 s: back |
+| SEL + REC | On SEQ: clear the row; on KICK KEYS: the key; on BRK SEQ: the row's sixteen steps, again within 4 s: back |
 | SEL + FX | On EFFECTS: bypass the slot |
-| SEL + PLAY | On TRACKS: start the track from this item |
 | SEL + a white key held | Its loop back to one slice |
 | REC + K1–K4 | Their REC functions (REC MODE BLACK KEYS) |
 | REC + a black key | Its REC function |
@@ -1693,10 +1675,7 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | FX held + ALGORITHM | Move the slot along the chain |
 | A white key held + FX | Its slice effect |
 | EDIT held | The kick's and drums' picture: RGB, WAVE, CLASSIC |
-| ENV held | On TRACKS: open or close an item |
-| SEQ held + white key 1–4 | Copy the bar shown onto bar 1–4 |
-| SEQ held + K1 | The lane a step later or earlier |
-| SEQ held + REC | Every drum lane cleared |
+| Several steps held on SEQ + K1–K4 | Their note, ROLL, CHANCE, NUDGE, all at once |
 | OCT− + OCT+ | The break's pitch back to 0 |
 | Keys 1–4 on EDIT | Stopped: hear the kick, snare, hat, clap |
 
@@ -1713,7 +1692,7 @@ map as one table, and who owns K1–K4 when something is held.
 ## 17. Saving and memory
 
 - **SAVE** keeps everything: the kicks, the drums, the patterns (the group of 16 in memory; the others were saved
-  when you left them), the tracks, the mixer, the effects, every setting. SAVE is lit when something changed.
+  when you left them), the chains and the one picked, the mixer, the effects, every setting. SAVE is lit when something changed.
 - **AUTO SAVE** (SYSTEM › SETUP K4) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
   would stall the sound).
 - **A saved setting never changes at a restart.** One exception: the break's pitch is back to 0 at every power-on.
@@ -1737,7 +1716,8 @@ map as one table, and who owns K1–K4 when something is held.
   On the KICK, the DST, DRV, SUB, PEQ, XSB and sculpt keys switch parts of it off.
 - **The break doesn't change.** Playing, a new break comes in at the end of the loop playing (up to two bars later); during a build, at the drop (AT THE
   DROP in the header).
-- **A pattern doesn't change.** It waits for the one playing to finish its longest lane ("P2>" in the header).
+- **A pattern doesn't change.** It waits for the one playing to finish its longest lane ("P2>" in the header); while a
+  drop builds, for the drop.
 - **SAVE OR STOP.** You have unsaved changes in two groups of patterns: save, or stop and go on.
 - **FX BYPASSED.** Too much at once for the FM-1: an effect slot is skipped to keep the sound. Turn something off, or
   check SYSTEM › SETUP's 2ND CORE is ON.

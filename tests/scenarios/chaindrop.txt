@@ -41,6 +41,7 @@ tap ENV
 release SEL
 wait 300
 expect chland 1
+expect_msg BUILD, CHAIN DROP / STEP 1 > P1
 shot chaindrop_wait.png
 wait 5500
 expect pattern 2
@@ -86,8 +87,16 @@ tap ENV
 release SEL
 wait 300
 expect chland 5
+expect_msg BUILD, CHAIN DROP / STEP 5 > P5
 shot chaindrop8.png
-wait 10900
+# asked again: it stays on that step
+press SEL
+tap ENV
+release SEL
+wait 100
+expect_msg DROP / ON STEP 5
+expect chland 5
+wait 10700
 expect pattern 4
 expect chpos 4
 expect chdrop 5

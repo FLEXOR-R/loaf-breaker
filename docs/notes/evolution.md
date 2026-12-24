@@ -102,3 +102,18 @@
   0.9.138 opens a save with THE BREAK as SAME, a SAVE there keeps the byte, and here it is THE BREAK again (measured both ways).
   Seen and left: with the FM-1 stopped a new FM-1's PERFORM is black until something plays (WAVEFORM, `bk[BK_VIEW]` 0), where the slices would show
   what the page is for: S6's factory to say; KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.
+- **SEQ on its doors** (24 Dec 2026, step S1c, branch `next-s1c`): PATTERN, a whole pattern on one page with what it brings (its kick, its break, its BRK SEQ),
+  and KICK KEYS. All of it is in seq-song.md's first entry and kick-keys.md's; the plan's 2.3 word for word but for what follows.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: a held step's settings and a paste write their own bar, only steps go on to the
+  next bars; a pattern that has only a kick or a break of its own counts as written on PRESETS' wheel; RESET on KICK KEYS can be taken back too; step by
+  step, the writing starts from the step in hand, not from step 1; the P row has no copy of its own (the screen says SEL + SEQ). A name for a pattern
+  (the plan's "P3 ROTTERDAM") is kept nowhere yet: the P row says P3 and what it brings.
+  On the CUSTOM BLACK, REC tapped never records (their REC MODE), so the break step by step can't be reached there: to be asked, or OCT / a black key for it.
+- **ENV on its doors, and what a pattern, a drop, a chain bring** (24 Dec 2026, step S1e, branch `next-s1e`): DROP in three parts, CHAIN with C1-C8 then B1-B8 (ui/track.c);
+  a drop that lands on something, a pattern picked in a build, a hand's pick that stays (ui/scene.c, seq-song.md); the chain picked kept by SAVE; the sixth break's
+  number (`un_fix`, midi-saves.md); a new FM-1's P1 with KICK 1 on every beat of its two bars and KICK 1 its own (ui/factory.c `fact_scenes`: the stand-in for S6's
+  eight tracks; PLAY is heard from the first press). Every value has the byte it had; what a hand finds elsewhere: BUILD BRK's two knobs are BUILD's K3 in one (PLAYS ON,
+  ROLLS, ROLLS 1/2, ROLLS 1/4), PRESETS is DROP 1-8 (CRASH and BUILD KICK are cards), DROP BANK's K2-K4 are the parts' own.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: with BARS NONE the four of SOUND wait too, the RISER and the SWEEP having no build to
+  rise in; a pattern counts as written with a kick, a break or a BRK SEQ pattern of its own, without a step; a chain kept that can't play any more is forgotten only
+  when another is picked; YOUR TRACKS WERE SONGS is said once for ever, not at each power-on.

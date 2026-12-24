@@ -193,32 +193,27 @@
               ["SEL + EDIT", "The next source: KICK, DRUMS, BREAK"], ["SEL + ARP", "Copy the kick (or the drum); PRESETS to another; SEL + ARP again: pasted there, its FX too"], ["Keys 1–4, stopped", "Play KICK SNARE HAT CLAP (big and classic views, the drums)"],
               ["SHAPE (drums)", "SNAP / CUT / SPREAD / BEND · DRIVE · PRESET"], ["SEL + REC on a layer's FX", "That effect back to its start"],
               ["MIDI 36 · 38 · 39 · 42", "Kick · snare · clap · hat"]] },
-    { id: "seq", btn: "SEQ", name: "PATTERN", sub: "64 patterns, every step, the groove", again: "back to HOME (SELECT or ALGORITHM: the lane)", subs: [
-      { n: "FULL", k: ["FILL", "KICK / SOUND", "CLR / 4X4", "LENGTH"], strip: "EVERY BAR OF THE FOUR DRUMS IN THEIR COLOURS, TWO LINES BETWEEN TWO DRUMS", note: "the drums alone (DRUMS until 3 Dec 2026; the break's steps: BAR and STEP); KICK red, SNARE amber, HAT cyan, CLAP violet" },
-      { n: "KICK 1-64", k: ["FILL", "KICK", "CLR / 4X4", "LENGTH"], strip: "THE KEYS: THIS BAR'S 16 STEPS · ALL THE LANES", note: "four lanes: 1-16 … 49-64; LENGTH 16, 32 or 64 (32 to start, every drum, whatever the mode; BEGINNER: the only LENGTH it changes)" },
-      { n: "SNARE · HAT · CLAP", k: ["FILL", "SOUND", "CLR / 4X4", "LENGTH"], strip: "THE KEYS: THIS BAR'S 16 STEPS · ALL THE LANES", note: "up to four lanes each: 1-16 … 49-64, LENGTH 16, 32 or 64 (BEGINNER: 16, LONGER in EXPERT); steps 33-64 share 1-32's HITS, CHANCE, NUDGE" },
-      { n: "A STEP HELD", k: ["NOTE", "HITS", "COND", "NUDGE"], strip: "THAT STEP'S OWN (THE FOOT NAMES THEM)", note: "COND: ALWAYS 75% 50% 25% 1:2 2:2; on the HAT, K1 HH / OH (0.9.97): the step closed or open, an open one drawn hollow (its tail: the hat's SPACE, OH DECAY, OH LEVEL)" },
-      { n: "GROOVE", k: ["SWING", "FOLLOW", "", ""], strip: "THE TWO, LARGE · THE BAR'S 16THS, SWUNG", note: "SELECT's last tab; also SEL + ARP; FOLLOW: the grid on the bar playing (K3 until 3 Dec 2026, BREAK ROWS gone with FULL's break)" },
-      { n: "STEP", k: ["STEP", "SLICE", "ROLL", "CLEAR"], strip: "THE BREAK'S 32 STEPS, LARGE · THE NEXT ONE OUTLINED", note: "SELECT's after FULL (29 Nov 2026): the break stopped, a white key writes its slice on the outlined step and moves on, black key 11 a REST (only here: the slice before rings on, a slice + 2 RESTs = 3/16); ROLL: 1/4 .. 1/64, the slice again through the RESTs after it (3/16: steps 1, 4, 7); a white key held: K2 / K3 its step; ALGORITHM: the step; CLEAR: five detents right, every step the loop again; playing, the keys play as on HOME" } ],
-      algo: "Every lane, top to bottom, round", presets: "Pattern P1–P64 (SEL + PRESETS: the kick)", keys: "steps", sel: "The tab: BAR, LANE, FULL, STEP, GROOVE (SEL: the tempo; REC: BREAK TIME)",
-      notes: [["REC", "Record the keys and MIDI notes into the pattern"], ["SEL + REC", "Clear the lane shown (on SEQ only)"],
-              ["SEQ held, then SEQ", "Clear the whole pattern (SEL + SAVE undoes)"], ["SEL + SEQ", "Copy the pattern; on another: paste"],
-              ["EDIT (a drum lane)", "That drum's sound"], ["SEQ held + white key 1–4", "The bar shown copied onto that bar"],
-              ["SEQ held + K1", "The whole lane a step later / earlier, round"], ["SEQ held + REC", "Every drum lane cleared, the break kept"],
-              ["REC, playing, a drum lane", "Any white key writes the drum where it lands"], ["Playing", "The keys follow the bar playing (ALGORITHM: not, until stopped)"]] },
-    { id: "env", btn: "ENV", name: "SONG", sub: "Tracks, drops, builds", again: "back to HOME (SELECT: the tabs)", subs: [
-      { n: "TRACKS", k: ["KICK", "PUT", "LOOPS", "BREAK"], strip: "THE TRACK'S 32 ITEMS: PATTERNS, DROPS, SPACES", note: "ALGO the item; K1 its kick (SAME, KICK 1–20); K2 PUT its pattern (or a DROP); K2 left of P1: EMPTY, ENV held: gone; on a DROP: K1 its build's kick, K3 STUTTER (the break rolled in its build), K4 GAP KEEPS (NOTHING, BREAK, DRUMS, ECHOES: what plays in BUILD's GAP)" },
-      { n: "PLAY", k: ["TRACK", "FROM", "END", ""], strip: "A RADIO: THE TRACKS ON A DIAL", note: "PLAY: the track, then HOME" },
-      { n: "DROP", k: ["BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"], strip: "THE DROP'S SETTINGS", note: "AFTER DROP PATTERN: SAME (0.9.55), NEXT or P1–P64; AFTER DROP KICK: SAME or KICK 1–20 (a kick turned in the build wins); AFTER DROP BREAK: SAME, NEXT (0.9.71: the one after, round) or any break; SEL + ENV: the build from the next bar; PRESETS: CRASH, its level" },
-      { n: "BUILD", k: ["STYLE", "SWEEP", "RISER", "GAP"], strip: "THE BUILD BEFORE A DROP", note: "PRESETS: BUILD KICK, the kick the build plays (back at the drop); GAP: none, 1/16, 1/8, 1 BEAT, 1/2 BAR, 1 BAR (29 Nov 2026)" },
-      { n: "BUILD BRK", k: ["BREAK", "ROLL FROM", "GAP KEEPS", ""], strip: "THE BREAK IN THE BUILD", note: "0.9.50: STILL, or ROLL (shorter and shorter, R8 R16 R32, to the drop) over any build style; ROLL FROM the build's start, half way, its last quarter; K3 GAP KEEPS (0.9.58): what plays in the GAP" },
-      { n: "DROP BANK", k: ["DROP", "BUILD", "STYLE", "AFTER"], strip: "DROP 1-8 AS CARDS, THE ONE SELECTED LIT", note: "0.9.58: each a whole drop (DROP, BUILD, BREAK); K1 picks the one SEL + ENV plays and the pages edit; SEL + ARP copy, then paste; TRACKS K2 gives a DROP item its own" },
-      { n: "CHAIN", k: ["CHAIN", "STEP", "PATTERN", ""], strip: "C1-C8: 8 CHAINS OF 8 PATTERNS, THE ONE PLAYING LIT", note: "picked on PRESETS' wheel after P64 (C1-C8): each pattern to its own end, round; stopped: back to its first; ALGORITHM the places" },
-      { n: "BRK CHAIN", k: ["CHAIN", "STEP", "BRK PAT", ""], strip: "B1-B8: 8 CHAINS OF 8 BRK SEQ PATTERNS", note: "picked on BRK SEQ's PRESETS wheel after its presets (B1-B8): each BRK SEQ pattern its bars, round" } ],
-      algo: "TRACKS: the item · CHAIN, BRK CHAIN: the places · else the break (next bar; SEL: the break; REC: the BRK SEQ pattern)", brk: true, presets: "TRACKS, PLAY: track 1–8 · DROP: CRASH · BUILD: BUILD KICK · else the pattern (SEL: the kick)", keys: "patterns / tracks", sel: "The tabs: TRACKS, PLAY, DROP, BUILD, BUILD BRK, DROP BANK, CHAIN, BRK CHAIN (SEL: the tempo; REC: BREAK TIME)",
-      notes: [["White key (TRACKS)", "Its pattern at the item"], ["ALGORITHM (TRACKS)", "Move along the items (SEL + ALGO: the break)"],
-              ["ENV held (TRACKS)", "A space after the item; on a space: it goes"], ["SEL + PLAY (TRACKS)", "The track starts here"],
-              ["PLAY (TRACKS)", "The track from its start item, on TRACKS"], ["White keys 1–8 (PLAY)", "That track played"]] },
+    { id: "seq", btn: "SEQ", name: "SEQ", sub: "64 patterns: a whole pattern on one page; the rhythms of HOME › KICKS", again: "KICK KEYS; again: PATTERN", subs: [
+      { n: "PATTERN: P", k: ["KICK", "BREAK", "BRK SEQ", "SWING"], strip: "THE PATTERN AND WHAT IT BRINGS · THE MAP OF ITS 4 BARS · ONE BAR OF EVERY ROW, LARGE", note: "WRITE THE PATTERN, A BAR AT A TIME. The P row: the pattern's own KICK (SAME, KICK 1–20), BREAK (SAME, any), BRK SEQ (SAME, THE BREAK, BP1–BP16, the ready ones), heard at once and each time the pattern comes in; SAME: the sound you have stays. SWING 50–75 %, one for every pattern (ALL)" },
+      { n: "BRK 1-32", k: ["SLICE", "PITCH", "ROLL", "REVERSE"], strip: "THE BREAK'S ROW IN HAND, ITS STEP FRAMED", note: "a white key picks the step: SLICE REST, LOOP, 1–16; PITCH −12..+12; ROLL OFF, 1/4 .. 1/64; REVERSE. REC on, the break stopped: a white key writes its slice and moves on, the last black key a REST, OCT± a step on or back, the key still held: K1–K4 its step" },
+      { n: "KICK 1-64", k: ["HITS", "ROTATE", "BEAT", "LENGTH"], strip: "THE KEYS: THIS BAR'S 16 STEPS · THE BARS JUST WRITTEN WHITE ON THE MAP", note: "HITS 0–16 spread evenly; ROTATE the whole row, all its bars; BEAT CLEAR or 4X4; LENGTH 16, 32, 64 (32 to start). A bar written goes on: the bars after it follow while they are the same as it was. EDIT: the kick" },
+      { n: "SNARE · HAT · CLAP", k: ["HITS", "ROTATE", "BEAT", "LENGTH"], strip: "THE KEYS: THIS BAR'S 16 STEPS", note: "as the kick's; BEAT: CLEAR or 5+13 (the snare, the clap), OFFBEAT (the hat); steps 33-64 share 1-32's ROLL, CHANCE, NUDGE. EDIT: that drum" },
+      { n: "STEPS HELD", k: ["NOTE / HAT", "ROLL", "CHANCE", "NUDGE"], strip: "THE STEPS HELD FRAMED · THE CARDS: THE LAST ONE PRESSED", note: "one or several, one turn sets them all: NOTE −8..+7 (the kick), CLOSED / OPEN (the hat), ROLL OFF X2 X3 X4, CHANCE ALWAYS 75% 50% 25% 1:2 2:2, NUDGE ON TIME .. +7/16; a step goes on or off as its key comes up, unless a knob was turned" },
+      { n: "KICK KEYS", k: ["BANK", "GRID", "ROTATE", "RESET"], strip: "THE KEY IN HAND, ITS 16 STEPS LARGE · THE 16 KEYS", note: "WRITE THE RHYTHMS OF HOME, KICKS. ALGORITHM the key, the white keys its steps; BANK BASE (as built in, never changed) or BANK 1–4; GRID 1/16 or 1/8T (a roll); RESET five detents right as BASE, left empty; key 16: TIMING, REPEAT, PITCH" } ],
+      algo: "PATTERN: the rows, round: P, BRK, the kick's bars, the snare's, the hat's, the clap's · KICK KEYS: the key", presets: "Pattern P1–P64, C1–C8 (SEL: the kick)", keys: "steps", sel: "The tabs: PATTERN, KICK KEYS (SEL: the tempo; REC: BREAK TIME)",
+      notes: [["REC", "Record on, off: it stays on over the other pages; playing, the white keys and MIDI notes written where they land; stopped, step after step"], ["SEL + REC", "PATTERN: the row in hand cleared (P: back to SAME) · KICK KEYS: the key in hand"],
+              ["SEL + ARP", "The bar in hand copied, on another pasted; a kick's bar on KICK KEYS too, onto the key in hand · KICK KEYS: the bank"], ["SEL + SEQ", "The pattern copied with its kick, break and BRK SEQ; on another: paste"],
+              ["SEL + SAVE", "Undo, again: redo (KICK KEYS: the bank pasted, the key emptied)"], ["EDIT (a drum's row)", "That drum's sound"],
+              ["REC, playing, a drum's row", "Any white key writes the drum where it lands"], ["Playing", "The rows follow the bar playing (ALGORITHM, a step, a knob: not, until stopped)"]] },
+    { id: "env", btn: "ENV", name: "ENV", sub: "The drop; patterns one after another", again: "the other tab", subs: [
+      { n: "DROP · BUILD", k: ["BARS", "ROLL", "BREAK", "GAP"], strip: "THE BUILD ON A LINE OF TIME, WHAT THE DROP BRINGS AT ITS RIGHT", note: "SEL + ENV: A BUILD, THEN THE DROP, at the end of the break's loop. BREAK ROLLS 1/2: from half way. A card with nothing to work on is dim and says what comes first" },
+      { n: "AFTER", k: ["PATTERN", "KICK", "BREAK", "CRASH"], strip: "THE SAME LINE, WHAT THE DROP BRINGS LIT", note: "PATTERN NEXT: its card says which, NEXT: P4; nobody wrote that one: the one playing again. BREAK NEXT: another one at each drop" },
+      { n: "SOUND", k: ["SWEEP", "RISER", "GAP KEEPS", "BUILD KICK"], strip: "THE SAME LINE, SWEEP AND RISER LIT", note: "GAP KEEPS, what plays in the silence before the drop: NOTHING, BREAK, DRUMS, ECHOES. BUILD KICK: the kick of the build's roll, the one before back at the drop" },
+      { n: "CHAIN", k: ["CHAIN", "STEP", "PATTERN", "THEN"], strip: "8 CHAINS OF 8 STEPS, THE ONE PLAYING LIT, THEN AT EACH FOOT", note: "PATTERNS ONE AFTER ANOTHER: picked with PRESETS left of P1, played with 4 or 8 steps. K1 past C8: B1–B8, BRK SEQ's patterns" } ],
+      algo: "DROP: BUILD, AFTER, SOUND · CHAIN: the step (SEL: the break; REC: the BRK SEQ pattern)", presets: "DROP: DROP 1–8 · CHAIN: the pattern, the chains left of P1 (SEL: the kick)", keys: "slices", sel: "The tab: DROP, CHAIN (SEL: the tempo; REC: BREAK TIME)",
+      notes: [["SEL + ENV", "The build, then the drop, any page; again while it builds: at the end of the loop playing"], ["While it builds", "PRESETS the pattern it lands on, SEL + PRESETS its kick, SEL + ALGO its break, REC + ALGO its BRK SEQ pattern: AT THE DROP"],
+              ["SEL + ARP (DROP)", "Copy the drop; on another: paste"], ["THEN (CHAIN)", "What comes after a chain's last step: LOOP, NEXT, X2 X4 X8 NEXT, DROP, X2 X4 X8 DROP, STOP"],
+              ["SEL + ENV, a chain playing", "The drop on step 1 or 5 of the chain, never between"], ["SAVE", "Keeps the chain picked: PLAY or a MIDI Start plays it after a power-on"]] },
     { id: "lfo", btn: "LFO", name: "MIX", sub: "Levels, sends, master, dynamics, filters, break mix", again: "back to HOME (SELECT: the tabs)", subs: [
       { n: "LEVELS", k: ["BREAK", "KICK", "PERC", "SPEAKER"], strip: "3 FADERS, 3 METERS, SPEAKER", note: "the snare, the hat and the clap together on PERC; SPEAKER ON / USB OFF (silent while a computer is connected) / OFF, the headphones always play" },
       { n: "ROUTING", k: ["FX", "DRUMS", "DUCKS", "ROLL"], strip: "THE FX FADER AND ITS 4 SLOTS · THE DRUMS AROUND THE FX OR THROUGH · DUCKS · ROLL", note: "DUCKS (0.9.64): what MASTER's DUCK pushes down at each kick, BREAK, PERC (the snare, hats, clap alone) or BOTH; DRUMS: AROUND by default, THRU when turned (saved: kept); the ARP's THRU: each effect's, on the ARP page (0.9.50); ROLL: what the three roll keys roll, BREAK, KICK, BOTH; SWING: PATTERN › GROOVE" },
@@ -278,7 +273,7 @@
   $("subs").addEventListener("click", e => { const b = e.target.closest(".sub"); if (b) { sub = +b.dataset.i; render(); } });
 
   function render() {
-    const p = PAGES[cur], s = p.subs[sub], steps = p.keys === "steps" || p.keys === "taps" || p.keys === "overlays";
+    const p = PAGES[cur], s = p.subs[sub], steps = (p.keys === "steps" && sub > 0) || p.keys === "taps" || p.keys === "overlays";
     root.querySelectorAll(".pbtn").forEach((b, i) => b.setAttribute("aria-pressed", String(i === cur)));
     $("subs").innerHTML = p.subs.map((x, i) => '<button type="button" class="sub" data-i="' + i + '" aria-pressed="' + (i === sub) + '">' + x.n + "</button>").join("");
     const tabs = p.id === "edit" ? (sub < 4 ? ["SOUND", "SYNTH", "DIRT", "FX"] : ["SN", "HH", "CP", "HV"]) : p.id === "fx" ? ["1", "2", "3", "4"] : p.subs.length > 1 ? p.subs.map(x => x.n.replace("SLOT ", "")) : [p.name];
@@ -287,7 +282,7 @@
       (p.part ? "<em>&lt; " + (p.id === "edit" ? (sub < 4 ? "KICK" : "SNARE") : "TREMOLO" + (sub ? " " + s.n : "")) + " &gt;</em>" : "");
     $("strip").innerHTML = s.strip + (s.note ? "<em>" + s.note + "</em>" : "");
     $("knobs").innerHTML = s.k.map((k, i) => k ? "<div>" + k + "<b>·····</b></div>" : '<div class="empty">K' + (i + 1) + "<b>&nbsp;</b></div>").join("");
-    $("zones").innerHTML = [["HEADER", "Break, pattern, track, REC, tempo lit on the beat, meter, the line lit on each kick", 1], ["TABS", p.btn + " › " + tabs.join(" · "), 0], ["WAVEFORM", "The break, the slice lit, the playhead", 1],
+    $("zones").innerHTML = [["HEADER", "Break, pattern, chain, REC, tempo lit on the beat, meter, the line lit on each kick", 1], ["TABS", p.btn + " › " + tabs.join(" · "), 0], ["WAVEFORM", "The break, the slice lit, the playhead", 1],
       ["STRIP", s.strip.toLowerCase(), 0], ["PADS", "11 black keys, lit while on", 1], ["KNOBS", s.k.map(k => k || "—").join(" · "), 0]]
       .map(([a, b, same]) => "<div><dt>" + a + '</dt><dd class="' + (same ? "same" : "") + '">' + b + "</dd></div>").join("");
     const encs = [["SELECT", p.sel || "Tempo", "on"], ["ALGORITHM", p.algo, "on"], ["PRESETS", p.presets, "on"]]
@@ -300,7 +295,7 @@
     }
     [0, 1, 3, 4, 5, 7, 8, 10, 11, 12, 14].forEach((g, j) => { h += '<div class="bk" style="left:calc(' + (g + 1) + ' * 100% / 16 - 100% / 16 * .31)">' + PADS[j] + "</div>"; });
     $("kbd").innerHTML = h;
-    $("keyrole").innerHTML = "<span>White keys: <b>" + (p.keys === "patterns / tracks" ? "TRACKS: A PATTERN AT THE ITEM · PLAY: TRACKS 1–8" : steps ? (sub < 2 ? "PICK THE STEP TO EDIT" : "THIS LANE'S 16 STEPS (HOLD ONE: ITS OWN)") : p.id === "edit" ? "SLICES 1–16 · STOPPED: 1–5 PLAY THE DRUMS" : "SLICES 1–16 (hold to loop)") +
+    $("keyrole").innerHTML = "<span>White keys: <b>" + (steps ? (sub < 2 ? "PICK THE STEP TO EDIT" : "THIS ROW'S 16 STEPS (HOLD SOME: THEIR OWN)") : p.id === "edit" ? "SLICES 1–16 · STOPPED: 1–5 PLAY THE DRUMS" : "SLICES 1–16 (hold to loop)") +
       "</b></span><span>Black keys: <b>PADS (momentary, any page)</b></span>";
     $("notes").innerHTML = p.notes.map(([a, b]) => '<div class="note"><span>' + a + "</span>" + b + "</div>").join("") ||
       '<div class="note"><span>No combinations</span>Only the controls every page shares.</div>';
@@ -309,8 +304,8 @@
   $("nav").innerHTML = PAGES.map(p => '<div class="navrow"><span class="cap">' + p.btn + '</span><div class="chain">' +
     p.subs.map((s, i) => '<span class="chip' + (i ? "" : " first") + '">' + s.n + "</span>").join('<span class="arr">→</span>') +
     (p.subs.length > 1 ? '<span class="arr">↺</span>' : "") + '</div><span class="again' + (p.again === "nothing" ? " none" : "") + '">again: ' + p.again + "</span></div>").join("") +
-    '<div class="navrow"><span class="cap">REC</span><div class="chain"><span class="chip">record on / off</span></div><span class="again">SEL + REC on SEQ: clear the lane</span></div>' +
-    '<div class="navrow"><span class="cap">SAVE</span><div class="chain"><span class="chip">settings, the patterns, the tracks, the steps</span></div><span class="again">SEL + SAVE: undo</span></div>' +
+    '<div class="navrow"><span class="cap">REC</span><div class="chain"><span class="chip">record on / off</span></div><span class="again">SEL + REC on SEQ: clear the row</span></div>' +
+    '<div class="navrow"><span class="cap">SAVE</span><div class="chain"><span class="chip">settings, the patterns, the chains, the steps</span></div><span class="again">SEL + SAVE: undo</span></div>' +
     '<div class="navrow"><span class="cap">OCT ±</span><div class="chain"><span class="chip">pitch in semitones</span></div><span class="again">both: back to 0</span></div>';
 
   let m = "<thead><tr><th>Page</th><th>Part</th><th>White keys</th><th>ALGORITHM</th><th>PRESETS</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody>";

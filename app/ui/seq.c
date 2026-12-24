@@ -134,14 +134,17 @@ static void scene_in(uint32_t i, uint32_t v)   /* (its i-th heard, as a turn on 
     } else if (v && v - 1u != set.kslot)
         kick_mem_go(v - 1u);
 }
-static void scene_put(uint32_t p, const uint8_t *s)   /* (the pattern in hand's: heard) */
+static void scene_put(uint32_t p, const uint8_t *s)   /* (the pattern in hand's: what changes is heard, a kick taken by hand since stays) */
 {
+    uint8_t o[3];
     uint32_t i;
+    scene_get(p, o);
     kfxm.sck[p] = s[0];
     kfxm.scb[p] = s[1];
     pl_own_put(p, s[2]);
     for (i = 0; p == pat_cur() && i < 3u; i++)
-        scene_in(i, s[i]);
+        if (s[i] != o[i])
+            scene_in(i, s[i]);
 }
 /* undo: a copy of the pattern taken before a change that wipes (SEL + ARP, SEL + REC, the drum lanes' FILL, CLEAR /
  * 4X4, COPY); a burst of the same change within 1.5 s is one. SEL + SAVE swaps it back in, and again swaps it out (redo) */
@@ -702,36 +705,23 @@ static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit
     say_int("STEP", (int32_t)ui.seq_step + 1, "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* 0 the whole pattern (SEQ x2's clear; SEL + REC elsewhere until 0.9.94), 1 SEL + REC on SEQ the lane shown;
- * LOAF BREAKER: 2 REC held on SEQ, the break's steps, both halves (1-16, 17-32), the drums kept */
-static void seq_clear(int mode)
+static void seq_clear(void)              /* SEL + REC: the row in hand: a drum's bar, going on (sl_put_on), or the break's 16 steps, the loop again */
 {
     pat_t *p = pat_now();
-    uint32_t k;
+    uint32_t k, at = ui.seq_lane * 16u;
     undo_mark(UNDO_CLEAR);
-    if (mode != 1 || ui.seq_lane < SL_KICK)
-        for (k = 0; k < PAT_STEPS; k++)
-            if (mode != 1 || k / 16u == ui.seq_lane) {
-                p->st[k][0] = 1u;
-                p->st[k][1] = 0u;
-                p->st[k][2] &= 0xF8u;    /* (bits 3-7: the MELODY's, 0.200-0.208) */
-                sroll_set(set.pattern, k, 0u);
-            }
-    if (!mode) {
-        for (k = SL_KICK; k < NSEQL; k++)
-            sl_set(p, k, 0u);
-        for (k = 0; k < PAT_STEPS; k++)  /* (LOAF BREAKER: the old MELODY's bits too, and the kick's notes) */
-            p->st[k][2] &= 0x07u;
-        for (k = 0; k < 64u; k++)
-            kick_note_set(p, k, 0);
-        for (k = 0; k < STEPB_N; k++)    /* (and every drum step's own settings) */
-            steps.b[set.pattern % NPAT][k] = 0u;
-    }
-    else if (mode == 1 && ui.seq_lane >= SL_KICK)
+    if (ui.seq_lane >= SL_KICK)
         sl_put_on(ui.seq_lane, 0u);
+    else
+        for (k = at; k < at + 16u; k++) {
+            p->st[k][0] = 1u;
+            p->st[k][1] = 0u;
+            p->st[k][2] &= 0xF8u;        /* (bits 3-7: the MELODY's, 0.200-0.208) */
+            sroll_set(set.pattern, k, 0u);
+        }
     pat_apply();
     set_dirty = 1u;
-    app_say("CLEARED", mode == 1 ? SEQ_LANE_NAME[ui.seq_lane] : mode ? "BREAK 1-32" : "PATTERN");
+    app_say("CLEARED", SEQ_LANE_NAME[ui.seq_lane]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* a note's name: "C3", "F#4" (0: C3; kick.c's KICK LAB NOTE) */
@@ -1966,7 +1956,7 @@ static int sq_clear(void)                /* SEL + REC: the row in hand, nothing 
         app_say("CLEARED", SQ_CLEAR);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
     } else
-        seq_clear(1);
+        seq_clear();
     return 1;
 }
 static int sq_copy(void)

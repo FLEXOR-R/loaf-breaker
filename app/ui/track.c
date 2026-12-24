@@ -354,9 +354,9 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         ui.build_said = plat_ms();
         ui.drop_early = ui.drop_asked = 0u;
         int_text((int32_t)ui.drop_pat + 1, t + 3);
-        if (!MS_NOLAND && !MS_NOCHAIN && cr >= 0) {                   /* (the chain's: its place, "PLACE 5 > P12") */
-            char c[24] = "PLACE ";
-            int_text((cr & 7) + 1, c + 6);
+        if (!MS_NOLAND && !MS_NOCHAIN && cr >= 0) {                   /* (the chain's: its step, as CHAIN's K2 names it, "STEP 5 > P12") */
+            char c[24] = "STEP ";
+            int_text((cr & 7) + 1, c + 5);
             if (cr >= 8)                 /* (BRK CHAIN's place: its BRK SEQ pattern) */
                 pl_name((uint32_t)kfxm.bchn[bch_run][cr & 7] - 1u, t);
             text_cat(c, " ");
@@ -368,8 +368,8 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         } else
             app_say(build_bars ? "BUILD, DROP AT LOOP END" : "DROP AT LOOP END", t);
     } else if (!MS_NOCHAIN && !MS_NOLAND && ch_dm && ch_drow >= 0) {  /* (a chain's drop: always on its place, never sooner) */
-        char c[16] = "ON PLACE ";
-        int_text((ch_drow & 7) + 1, c + 9);
+        char c[16] = "ON STEP ";
+        int_text((ch_drow & 7) + 1, c + 8);
         app_say("DROP", c);
         return;
     } else if (build_p >= 0.0f) {
