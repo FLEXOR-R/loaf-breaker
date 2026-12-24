@@ -51,7 +51,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › ASSIGN's PRESET
   1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
   built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
-  every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts.
+  every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
+  longer pushes the pattern's number, or REC, under the level meter.
 - **HOME, two pages to play from, one press apart**: PERFORM, and HOME again KICKS; again, PERFORM. SELECT turns HOME's five
   tabs, PERFORM KICKS SPLIT BRK SEQ CHAOS (the tempo is SEL + SELECT, here as everywhere). **SEL + HOME** is the page's
   other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's two bars or one.
