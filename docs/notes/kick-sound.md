@@ -233,6 +233,26 @@
   of breaks full. Black keys: R8 R16 R32 BSQ CHS TRI X4 X2 ARP(LO-FI) SHR KIL; SEL R8 R16 R32 ARP(CHOP) DUB ARP(JET) GAT ARP(DIVE) FLT VNL,
   OCT SPL BMX; REC TRI X4 X2 AIR RSB PEQ XSB DRV DST KBR, OCT SPL BMX ("le layout de base ... les trucs que j'utilise principalement ... rec ...
   par rapport au kick ... SEL ... par rapport au break"). Its file and reading: the scratchpad's evo/bak, evo/out/flexor-backup.md.
+- KICK 9 to 16 taken apart, twelve new kicks made from them (24 Dec 2026; FLEXOR: "si je pouvais avoir plus de choix, plus de versatilité";
+  "Oui prends 1-8 et 17-20": the new ones in KICK 1 to 8 and 17 to 20, 9 to 16 untouched). In the simulator only, heard by nobody yet.
+  - KICK 9: SUB DEEP driven to a square, a growl at 33 Hz. What makes it "brouillon", measured: no hit, its note lands 120 ms late, 71 dB of
+    boosts in six bands, its tail cut by the next kick. DST and XSB do nothing on it (DISTO, X FREQ OFF). KICK 10: SCREAM and DISTO make the hit, a
+    driven 70 Hz PUNCH the round SUB, MOTOR's STALL the pulses. 12, 13, 14, 16 are one family, 11 and 15 apart. By the study's distance, under
+    ~30 % is the same kick turned, over ~40 % another kick.
+  - Knobs that do nothing though shown live: PUNCH PITCH and GRIT PITCH in TAIL MODE CLEAN, CLICK on all eight. ASYM 100 doubles DRIVE's dB;
+    the limiter gives KICK EQ's LEVEL back; DRIVE is the loudness of KICK 11 (its keys off, up to 9.7 dB quieter).
+  - The twelve: 1 BULLDOZER (KICK 9's weight and growl, then a short clean gap), 2 MOTOR 16, 3 MOTOR 32 (31 Hz), 4 MOTOR 8 (the roundest SUB),
+    5 OLD GABBER, 6 TWO BURSTS, 7 RAW GROWL, 8 SCHRANZ, 17 CRUNCH SUB, 18 CROSSBREED (the break's own kick over a grinding SUB), 19 TERRORCORE,
+    20 FRENCHCORE (no tail in the last two). -3.2 to +0.9 dB of KICK 9 to the ear, no heavier for the core than theirs. The FM-1 keeps no names. For a
+    BLACK alone: they are MOTEUR 2's, and a SAVE on the public firmware loses its settings.
+  - The page https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5 (private: their whole backup and breaks are in it): the BLACK in the browser, OUI / NON
+    kept in `avis/K01..K12`, the kicks they keep in `kicks/*`, and "Sur ta FM-1": a fresh backup opened there comes back with the kicks chosen
+    in it (.zip, a page may not save a .bak). Its sources and the backup tools (bk.py, cmpf.py, graft.py) are in its store, `labo/douze`.
+  - In a backup, a kick memory's bytes lie in seven objects (0, 4, 17 to 21), some steps sharing a byte with another setting: never whole objects,
+    always by the list of its bytes (the page's memoires.json, from the simulator's own structures). Checked: 13 of 20 objects the same, the
+    others changed in the twelve memories alone; KICK 9 to 16 and a live on them the same samples, AUTO GAIN and THIS KICK kept.
+  - Faults seen, not repaired: XSB switched off as a kick sounds can tick (KICK 12); two labels touch on EDIT › BODY's picture ("49 HZ", "750 MS");
+    HARMONICS show numbers while its stage is off on CPU (KICK 16).
 - Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
   ce soit pas quelque chose qui au final me dessert"): LEVEL's LUFS before the limiter is not how loud a distorted kick is heard, and the limiter gives
   its TRIM back; to the ear a plain 909 is ~5 dB under his KICK 9, the two peaking alike. An automatic, partial, cut-only gain after limiter 1 from
