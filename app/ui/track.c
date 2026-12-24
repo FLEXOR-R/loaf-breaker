@@ -369,15 +369,10 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
 /* NEXT, sure to land on something (24 Dec 2026, the players' review: a drop into a pattern nobody wrote plays no kick): the pattern after
  * the one playing; nobody having written it, the one playing again. A saved drop keeps what it did: only where DM_NEXT is (a new FM-1's
  * eight, a RESET's, a drop whose PATTERN a hand turned to NEXT on ENV's DROP) */
-static int pat_wrote(uint32_t g)         /* pattern g (0..63) has something: a step, or a kick, a break, a BRK SEQ pattern of its own (in RAM
-                                          * alone: a card asks it while it is drawn) */
-{
-    const pat_t *p = g / NPAT == set.pgrp ? pats.p : grp_parked(g / NPAT);
-    return ((p ? pat_scan(p) : pfull[g / NPAT]) >> (g % NPAT) & 1u) || kfxm.sck[g] || kfxm.scb[g] || pl_own_get(g) != PL_SAME;
-}
-static uint32_t drop_lands(void)         /* (the pattern a drop by hand brings: DROP's PATTERN) */
+static uint32_t drop_lands(void)         /* (the pattern a drop by hand brings: DROP's PATTERN; from RAM alone, a card asks it as it is drawn) */
 {
     uint32_t a = set.drop_after, p = pat_cur(), n = (p + 1u) % NPAT_ALL;
+    pfull[set.pgrp % NGRP] = pat_scan(pats.p);
     return a == DROP_SAME || (!a && steps.dm[drop_sel()][11] & DM_NEXT && !pat_wrote(n)) ? p : a ? (a - 1u) % NPAT_ALL : n;
 }
 /* SEL + ENV: the drop, into DROP's PATTERN (a track playing: its next pattern, the track on from it) */
