@@ -146,73 +146,61 @@ static void scene_put(uint32_t p, const uint8_t *s)   /* (the pattern in hand's:
         if (s[i] != o[i])
             scene_in(i, s[i]);
 }
+/* a pattern whole, out of its places and back (24 Dec 2026): its steps, its kick notes (pats.kn), its steps' settings, its drums' bars 3 and 4, its scene;
+ * k its slot in the group in hand. Given back to the pattern in hand, it is heard, and its scene as scene_put says */
+typedef struct {
+    pat_t p;
+    uint16_t dx[6];
+    uint8_t kn[13], sc[3], b[STEPB_N];
+} pat_whole_t;
+static void pat_take(pat_whole_t *a, uint32_t k)
+{
+    a->p = pats.p[k];
+    memcpy(a->kn, pats.kn[k], sizeof a->kn);
+    memcpy(a->b, steps.b[k], sizeof a->b);
+    memcpy(a->dx, dx.b[set.pgrp % NGRP][k], sizeof a->dx);
+    scene_get(set.pgrp % NGRP * NPAT + k, a->sc);
+}
+static void pat_give(const pat_whole_t *a, uint32_t k)
+{
+    pats.p[k] = a->p;
+    memcpy(pats.kn[k], a->kn, sizeof a->kn);
+    memcpy(steps.b[k], a->b, sizeof a->b);
+    memcpy(dx.b[set.pgrp % NGRP][k], a->dx, sizeof a->dx);
+    if (k == set.pattern % NPAT)
+        pat_apply();
+    scene_put(set.pgrp % NGRP * NPAT + k, a->sc);
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
 /* undo: a copy of the pattern taken before a change that wipes (SEL + ARP, SEL + REC, the drum lanes' FILL, CLEAR /
  * 4X4, COPY); a burst of the same change within 1.5 s is one. SEL + SAVE swaps it back in, and again swaps it out (redo) */
-static pat_t undo_pat;
-static uint8_t undo_kn[13];              /* (LOAF BREAKER: its kick notes kept apart, pats.kn; its drums' HITS) */
-static uint8_t undo_steps[STEPB_N];
-static uint16_t undo_dx[6];              /* (0.9.30: its drums' bars 3 and 4) */
-static uint8_t undo_sc[3];               /* (24 Dec 2026: its scene) */
+static pat_whole_t undo_pat;
 static uint8_t undo_idx = 0xFFu, undo_what;
 static uint32_t undo_t;
 static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst of the same one is one */
 {
-    uint32_t now = plat_ms(), k;
+    uint32_t now = plat_ms();
     if (undo_idx != set.pattern % NPAT || what != undo_what || now - undo_t > 1500u) {
         undo_what = (uint8_t)what;
-        undo_pat = *pat_now();
         undo_idx = (uint8_t)(set.pattern % NPAT);
-        for (k = 0; k < 13u; k++)
-            undo_kn[k] = pats.kn[undo_idx][k];
-        for (k = 0; k < STEPB_N; k++)
-            undo_steps[k] = steps.b[undo_idx][k];
-        for (k = 0; k < 6u; k++)
-            undo_dx[k] = dx.b[set.pgrp % NGRP][undo_idx][k];
-        scene_get(pat_cur(), undo_sc);
+        pat_take(&undo_pat, undo_idx);
     }
     undo_t = now;
 }
 static void undo_pattern(void)
 {
-    pat_t t;
+    pat_whole_t t = undo_pat;
     char n[6] = "P";
-    uint8_t sc[3];
-    uint32_t p = set.pgrp % NGRP * NPAT + undo_idx;
     if (undo_idx >= NPAT) {
         app_say("UNDO", "NOTHING YET");
         return;
     }
-    t = pats.p[undo_idx];
-    pats.p[undo_idx] = undo_pat;
-    undo_pat = t;
-    {
-        uint32_t k;
-        for (k = 0; k < 13u; k++) {
-            uint8_t b = pats.kn[undo_idx][k];
-            pats.kn[undo_idx][k] = undo_kn[k];
-            undo_kn[k] = b;
-        }
-        for (k = 0; k < STEPB_N; k++) {
-            uint8_t b = steps.b[undo_idx][k];
-            steps.b[undo_idx][k] = undo_steps[k];
-            undo_steps[k] = b;
-        }
-        for (k = 0; k < 6u; k++) {
-            uint16_t b = dx.b[set.pgrp % NGRP][undo_idx][k];
-            dx.b[set.pgrp % NGRP][undo_idx][k] = undo_dx[k];
-            undo_dx[k] = b;
-        }
-    }
+    pat_take(&undo_pat, undo_idx);
+    pat_give(&t, undo_idx);
     undo_t = 0u;                         /* (the next change takes a fresh copy) */
-    if (undo_idx == set.pattern % NPAT)
-        pat_apply();
-    scene_get(p, sc);
-    scene_put(p, undo_sc);
-    memcpy(undo_sc, sc, 3u);
-    set_dirty = 1u;
-    int_text((int32_t)p + 1, n + 1);
+    int_text((int32_t)(set.pgrp % NGRP * NPAT + undo_idx) + 1, n + 1);
     app_say("UNDO", n);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void kk_undo(void);
 static void undo_swap(void)              /* SEL + SAVE: what the page shows, a pattern; KICK KEYS: its own (24 Dec 2026) */
@@ -224,50 +212,27 @@ static void undo_swap(void)              /* SEL + SAVE: what the page shows, a p
 }
 /* LOAF BREAKER: SEL + SEQ copies the pattern playing; SEL + SEQ on another pattern pastes it there (all of it: the
  * break's steps, every drum and its length), once (SEL + SAVE takes it back) */
-static pat_t clip_pat;
-static uint8_t clip_kn[13], clip_steps[STEPB_N];
-static uint16_t clip_dx[6];
+static pat_whole_t clip_pat;
 static int8_t clip_from = -1;            /* the pattern copied, -1 none */
-static uint8_t clip_sc[3];               /* (its scene: 3 Dec 2026 its BRK SEQ alone; 24 Dec, its KICK and its BREAK too) */
 static void pat_copy_paste(void)
 {
-    char t[16] = "P";
-    uint32_t cur = set.pattern % NPAT, all = pat_cur(), k;   /* (its slot in the group; its number in all 64) */
+    char t[16] = "P", u[4];
+    uint32_t cur = set.pattern % NPAT, all = pat_cur();   /* (its slot in the group; its number in all 64) */
     if (clip_from < 0 || (uint32_t)clip_from == all) {
-        clip_pat = pats.p[cur];
-        for (k = 0; k < 13u; k++)
-            clip_kn[k] = pats.kn[cur][k];
-        for (k = 0; k < STEPB_N; k++)
-            clip_steps[k] = steps.b[cur][k];
-        for (k = 0; k < 6u; k++)
-            clip_dx[k] = dx.b[set.pgrp % NGRP][cur][k];
-        scene_get(all, clip_sc);
+        pat_take(&clip_pat, cur);
         clip_from = (int8_t)all;
         int_text((int32_t)all + 1, t + 1);
         app_say("COPIED", t);
         return;
     }
     undo_mark(UNDO_CLEAR);
-    pats.p[cur] = clip_pat;
-    for (k = 0; k < 13u; k++)
-        pats.kn[cur][k] = clip_kn[k];
-    for (k = 0; k < STEPB_N; k++)
-        steps.b[cur][k] = clip_steps[k];
-    for (k = 0; k < 6u; k++)
-        dx.b[set.pgrp % NGRP][cur][k] = clip_dx[k];
-    pat_apply();
-    scene_put(all, clip_sc);
-    set_dirty = 1u;
-    {
-        char u[4];
-        int_text(clip_from + 1, t + 1);
-        int_text((int32_t)all + 1, u);
-        text_cat(t, " > P");
-        text_cat(t, u);
-    }
+    pat_give(&clip_pat, cur);
+    int_text(clip_from + 1, t + 1);
+    int_text((int32_t)all + 1, u);
+    text_cat(t, " > P");
+    text_cat(t, u);
     clip_from = -1;
     app_say("PASTED", t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint32_t pat_len(void)            /* the steps the engine plays of a pattern: the break's (2 bars: 32) */
 {
@@ -333,6 +298,20 @@ static int playing_now(void)
     brk_status(&st);
     return st.playing;
 }
+static void rec_at_text(char *t)         /* ("7 / 32", after what t says: the step REC writes next) */
+{
+    uint32_t n = pat_len();
+    int_text((int32_t)(rec_step % n) + 1, t + text_n(t));
+    text_cat(t, " / ");
+    int_text((int32_t)n, t + text_n(t));
+}
+static void rec_say(const char *what)
+{
+    char t[12] = "";
+    rec_at_text(t);
+    app_say(what, t);
+    ui.redraw |= RG_BLOCKS;
+}
 static void rec_slice(uint32_t s)
 {
     int live = playing_now();
@@ -341,28 +320,16 @@ static void rec_slice(uint32_t s)
     pat_step_out(k);
     set_dirty = 1u;
     if (!live) {
-        char t[12], u[4];
         rec_step = (uint8_t)((k + 1u) % n);
-        int_text((int32_t)rec_step + 1, t);
-        int_text((int32_t)n, u);
-        text_cat(t, " / ");
-        text_cat(t, u);
-        app_say("REC STEP", t);
-        ui.redraw |= RG_BLOCKS;
+        rec_say("REC STEP");
     }
 }
 /* LOAF BREAKER: REC stopped, step by step: OCT+ on to the next (the step left as it is), OCT- a step back */
 static void rec_move(int32_t d)
 {
-    char t[12], u[4];
     uint32_t n = pat_len();
     rec_step = (uint8_t)((rec_step % n + (d > 0 ? 1u : n - 1u)) % n);
-    int_text((int32_t)rec_step + 1, t);
-    int_text((int32_t)n, u);
-    text_cat(t, " / ");
-    text_cat(t, u);
-    app_say(d > 0 ? "NEXT STEP" : "STEP BACK", t);
-    ui.redraw |= RG_BLOCKS;
+    rec_say(d > 0 ? "NEXT STEP" : "STEP BACK");
 }
 /* STEP BY STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une séquence
  * de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST
@@ -382,17 +349,12 @@ static int step_entry(void)
 #define UNDO_STEP 12u
 static void step_say(const char *what)
 {
-    char t[40], u[4];
-    uint32_t n = pat_len();
-    t[0] = 0;
-    text_cat(t, "STEP ");
-    int_text((int32_t)(rec_step % n) + 1, t + 5);
-    text_cat(t, " / ");
-    int_text((int32_t)n, u);
-    text_cat(t, u);
-    if (!playing_now() && sroll_of(set.pattern, rec_step % n)) {   /* (on a step with a ROLL: its rate) */
+    char t[40] = "STEP ";
+    uint32_t r = sroll_of(set.pattern, rec_step % pat_len());
+    rec_at_text(t);
+    if (r) {                             /* (on a step with a ROLL: its rate) */
         text_cat(t, "  ROLL ");
-        text_cat(t, SROLL_NAME[sroll_of(set.pattern, rec_step % n)]);
+        text_cat(t, SROLL_NAME[r]);
     }
     app_say(what, playing_now() ? "STOP TO WRITE" : t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -416,13 +378,16 @@ static uint32_t brk_at(void)             /* the break's step in hand on PATTERN'
 static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a slice; key the white key, -1 none) */
 {
     uint32_t n = pat_len(), k = rec_step % n;
+    uint8_t *b = pat_now()->st[k];
     char t[16];                          /* (3 Dec 2026, FLEXOR: "la touche 10 fait planter la machine dans l'onglet
                                           * STEP": t[8] took "SLICE 9" and its end, "SLICE 10" ran past it on the stack) */
     undo_mark(UNDO_STEP);
     step_hk = (int8_t)key;
     step_hs = (uint8_t)k;
-    pat_now()->st[k][0] = (uint8_t)v;
-    sroll_set(set.pattern, k, 0u);       /* (a new hit: no roll till K3 gives it one) */
+    b[0] = (uint8_t)v;                   /* (a new hit, as it was heard: no PITCH, ROLL, REVERSE of the step before it) */
+    b[1] = 0u;
+    b[2] &= 0xF8u;
+    sroll_set(set.pattern, k, 0u);
     pat_step_out(k);
     set_dirty = 1u;
     rec_step = (uint8_t)((k + 1u) % n);
@@ -1503,32 +1468,21 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
     uint16_t col = dim ? sv_dim(DR_COL[d % NDRUMS]) : DR_COL[d % NDRUMS];
     int32_t nt = !MS_UINONOTE && d == DR_KICK && ch >= 14 ? kick_note(&pats.p[pi % NPAT], ks) : 0;
     cv_rect(x, y, w, ch, on ? col : (ks & 3u) ? C_BLOCK : C_LINE);
-    if (on && !dim) {
+    if (!dim) {                          /* (8 Dec 2026, FLEXOR: a step off shows what it holds, dimmed: its NOTE's number, ROLL, CHANCE, NUDGE, OH) */
         uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
+        uint16_t dc = sv_dim(col), c = on ? C_BLACK : dc;
         for (j = 1; !MS_UINOHITS && j < hn; j++)         /* ROLL X2-X4: the step split (its NOTE's number under it) */
-            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, C_BLACK);
-        if (!MS_UINOCOND && cd && cd < 6u) {             /* CHANCE: its lower part dark, as much as it is left out; under a NOTE's number, a line as long */
-            int32_t out = cd < 4u ? (int32_t)cd : 2, h = nt ? 2 : (ch - 2) * out / 4;
-            cv_rect(x + 1, y + ch - 1 - h, nt ? (w - 2) * out / 4 : w - 2, h, sv_dim(col));
+            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, c);
+        if (!MS_UINOCOND && cd && cd < 6u) {             /* CHANCE: its lower part dark, as much as it is left out; under a NOTE's number, or off, a line as long */
+            int32_t out = cd < 4u ? (int32_t)cd : 2, line = nt || !on, h = line ? 2 : (ch - 2) * out / 4;
+            cv_rect(x + 1, y + ch - 1 - h, line ? (w - 2) * out / 4 : w - 2, h, dc);
         }
         if (!MS_UINONUDGE && sb >> 5)                     /* NUDGE: a white mark, as late as it is */
-            cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, C_WHITE);
-        if (d == DR_HAT && hat_open(pi, ks))   /* OH: hollow */
-            cv_rect(x + 2, y + 2, w - 4, ch / 2 - 2, C_BLACK);
-    }
-    if (!on && !dim) {                   /* (8 Dec 2026, FLEXOR: a step off shows what it holds, dimmed: its NOTE's
-                                          * number, its HITS, COND, NUDGE, OH, where they differ from the start) */
-        uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
-        uint16_t dc = sv_dim(col);
-        for (j = 1; !MS_UINOHITS && j < hn; j++)
-            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, dc);
-        if (!MS_UINOCOND && cd && cd < 6u)
-            cv_rect(x + 1, y + ch - 3, w - 2, 2, dc);
-        if (!MS_UINONUDGE && sb >> 5)
-            cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, C_GRAY);
-        if (d == DR_HAT && hat_open(pi, ks)) {
-            cv_rect(x + 2, y + 2, w - 4, 1, dc);
-            cv_rect(x + 2, y + ch / 2 - 1, w - 4, 1, dc);
+            cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, on ? C_WHITE : C_GRAY);
+        if (d == DR_HAT && hat_open(pi, ks)) {           /* OH: hollow; off, its two edges */
+            cv_rect(x + 2, y + 2, w - 4, on ? ch / 2 - 2 : 1, c);
+            if (!on)
+                cv_rect(x + 2, y + ch / 2 - 1, w - 4, 1, c);
         }
     }
     if (nt && !dim) {                    /* a kick's NOTE: its number, on a step off too */
@@ -1552,21 +1506,23 @@ static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t
 {
     const pat_t *p = pat_now();
     uint32_t i;
-    char t[4];
-    cv_text(SQ_X - 3 - text_w(&FONT_XS, "BRK"), y + (ch - 8) / 2, &FONT_XS, "BRK", edit ? C_HI : C_GRAY);
+    text_fit(&FONT_XS, 2, y, SQ_X - 2, ch, "BRK", edit ? C_HI : C_GRAY, 0);
     for (i = 0; i < 16u; i++) {
-        uint32_t k = half * 16u + i, v = p->st[k][0];
+        uint32_t k = half * 16u + i, v = p->st[k][0], j;
+        char t[4] = ".";
         int now = st->playing && st->step == (int32_t)k, sel = edit && k == ui.seq_step;
-        int32_t x = sv_x(i), w = sv_w(i), up = sroll_of(set.pattern, k) ? 2 : 0, dn = p->st[k][1] || p->st[k][2] & 7u ? 2 : 0;
+        int32_t x = sv_x(i), w = sv_w(i), up = v && sroll_of(set.pattern, k) ? 2 : 0, dn = v && (p->st[k][1] || p->st[k][2] & 7u) ? 2 : 0;
         cv_rect(x - sel, y, w + 2 * sel, ch, sel ? C_WHITE : now ? C_BLOCK_HI : (i & 3u) ? C_BLOCK : C_LINE);
         if (sel)                         /* (in hand: a frame round the cell, two digits have its whole width) */
             cv_rect(x, y + 1, w, ch - 2, now ? C_BLOCK_HI : C_BLOCK);
-        t[0] = 0;
-        if (v >= 2u)
-            int_text((int32_t)v - 1, t);
-        else
-            text_cat(t, v ? "." : "-");
-        text_fit(&FONT_T, x, y + up, w + 1, ch - up - dn, t, now ? C_BLACK : v >= 2u ? C_HI : C_GRAY, 0);
+        for (j = k; j && !p->st[j - 1u][0]; j--)
+            ;
+        if (v) {                         /* a slice's number; LOOP, a dot */
+            if (v >= 2u)
+                int_text((int32_t)v - 1, t);
+            text_fit(&FONT_T, x, y + up, w + 1, ch - up - dn, t, now ? C_BLACK : v >= 2u ? C_HI : C_GRAY, 0);
+        } else if (j && p->st[j - 1u][0] >= 2u && set.gate >= 100u)   /* a REST: empty, or the tail of the slice that rings on through it: 3/16 reads as one block */
+            cv_rect(i && !sel ? x - 2 : x, y + 7, i && !sel ? w + 2 : w, 2, now ? C_BLACK : C_HI);
         if (dn)                          /* (its own PITCH, REVERSE, HITS: a line at its foot; a ROLL: over it) */
             cv_rect(x + 2, y + ch - 2, w - 4, 1, now ? C_BLACK : C_AMB);
         if (up)
@@ -1627,8 +1583,7 @@ static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: wh
         int picked = !sc && ui.seq_lane == sl, rep = b >= nb;
         int32_t at = st->playing && st->bar64 >= 0 && (uint32_t)(st->bar64 >> 4) % nb == db ? st->bar64 & 15 : -1;
         cv_rect(0, y, 2, ch, rep ? sv_dim(DR_COL[d]) : DR_COL[d]);
-        cv_text(SQ_X - 3 - text_w(&FONT_XS, DRUM_TAG[d]), y + (ch - 8) / 2, &FONT_XS, DRUM_TAG[d],
-                picked ? DR_COL[d] : rep ? C_DIM : C_GRAY);
+        text_fit(&FONT_XS, 2, y, SQ_X - 2, ch, DRUM_TAG[d], picked ? DR_COL[d] : rep ? C_DIM : C_GRAY, 0);
         for (i = 0; i < 16u; i++)
             sv_cell(d, set.pattern, db * 16u + i, sv_x(i), y, sv_w(i), ch, (int)(m >> i & 1u), at == (int32_t)i, rep,
                     picked && note_keys >> i & 1u);
