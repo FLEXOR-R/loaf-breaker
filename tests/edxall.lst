@@ -47,14 +47,14 @@ page 2 6 0: nothing
 page 2 7 0: nothing
 page 2 8 0: nothing
 page 2 9 0: nothing
-page 3 0 0: CLOCK IN=OFF | CLOCK OUT=OFF | - | BPM FINE=170.0
+page 3 0 0: CLOCK IN=OFF | CLOCK OUT=OFF | NOTES IN=ALL | BPM=170.0
 page 3 1 0: PITCH=KEEP LEN | GRAIN=30 MS~57 | SNAP=1 SL | LEVEL=100%~200
-page 3 2 0: SKIN=RED | - | HINTS=OFF | AUTO SAVE=OFF
-page 3 3 0: EFFECT=CRT | ON / OFF=OFF | - | -
+page 3 2 0: LIGHTS=GLOW 6 | SPEAKER=ON | AUTO SAVE=OFF | HINTS=OFF
+page 3 3 0: SKIN=RED | WAVES=RGB | ZOOM=1 BAR | EFFECT=OFF
 page 3 4 0: nothing
 page 3 5 0: nothing
 page 3 6 0: nothing
-page 3 7 0: GLOW=6 | PULSE=OFF | PULSE ON=ALL KEYS | STYLE=FLASH
+page 3 7 0: LIGHTS=GLOW 6 | SPEAKER=ON | AUTO SAVE=OFF | HINTS=OFF
 page 3 8 0: nothing
 page 3 9 0: nothing
 page 4 0 0: nothing
@@ -147,7 +147,7 @@ page 10 6 0: nothing
 page 10 7 0: nothing
 page 10 8 0: nothing
 page 10 9 0: nothing
-page 11 0 0: VIEW=WAVEFORM | WAVE TYPE=RGB | WAVE ZOOM=1 BAR | BREAK TIME=NORMAL
+page 11 0 0: SKIN=RED | WAVES=RGB | ZOOM=1 BAR | EFFECT=OFF
 page 11 1 0: nothing
 page 11 2 0: nothing
 page 11 3 0: nothing

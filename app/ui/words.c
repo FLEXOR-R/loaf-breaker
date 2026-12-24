@@ -122,7 +122,7 @@ enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT
 static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND"};
 #define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
 #define CARD_REC "TO RECORD: SEQ, THEN REC"
-#define MU_SPK "SPEAKER IS OFF: LFO, MASTER"   /* (where the knob is: MASTER's K4; GLO, SETUP with S5, which moves it there) */
+#define MU_SPK "SPEAKER IS OFF: GLO, SETUP"
 #define MU_MASTER "MASTER IS AT ZERO"
 #define MU_MIX "BREAK AND KICK ARE AT 0: LFO"
 
@@ -188,6 +188,10 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
+#define GL_EXT "THE CLOCK COMING IN SETS IT"
+#define GL_TAP "WHITE KEYS: TAP THE TEMPO"
+#define GL_NOCLK "ON, NO CLOCK YET"
+#define GL_VER "VERSION "
 static const char *const RS_WHAT[8] = {"THIS KICK", "ALL KICKS", "THE DRUMS", "FX AND MIX", "KEYS AND KNOBS", "READY SCENES", "WIPE MEMORY",
     "EVERYTHING"};
 #define RS_WIPE "EVERY SETTING AND SAMPLE. YOUR BREAKS STAY"

@@ -1,82 +1,26 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* CHOPPAH: the GLOBAL page: MIDI clock, Bluetooth MIDI, pitch, snap, RESET ALL. (Part of app.c's unity: included
- * there in order.) */
+/* GLO: SYNC, SETUP, SCREEN (its door GL_DOOR), then HOME's SPLIT, BRK SEQ, CHAOS. (Part of app.c's unity: included there in order.) */
 
 static void reset_all(void);             /* (reset.c) */
 static void bk_release_all(void);        /* (ovl.c: whatever a black key had on lets go) */
-/* the GLOBAL page's knobs: clock in, clock out, Bluetooth, where MIDI goes */
-static uint8_t *sfx_knob(int i)          /* LOAF BREAKER: GLO EFFECTS' K1-K4: AMOUNT, on a KICK, at the DROP, LENGTH */
-{
-    return i == 0 ? &set.scrfx : i == 1 ? &set.sfx_kick : i == 2 ? &set.sfx_drop : &set.sfx_len;
-}
-static void sfx_toggle(uint32_t e, int on)   /* LOAF BREAKER: GLO EFFECTS: effect e (SFX_*) on (1), off (0), or turned
-                                          * over (-1) */
+#define GP_BREAK 1u                      /* (the Studio's numbers for two pages of before: EDIT's BREAK, SETUP's LIGHTS) */
+#define GP_LIGHTS 7u
+static int hint_on(void);                /* (the first steps' hints, screen.c) */
+static void hint_put(int on);
+static void version_text(char *t);
+static void sfx_toggle(uint32_t e)       /* SCREEN's white keys 1-8: that effect on, or off */
 {
     uint8_t b = (uint8_t)(1u << (e - 1u));
-    set.sfx_on = (uint8_t)(on < 0 ? set.sfx_on ^ b : on ? set.sfx_on | b : set.sfx_on & ~b);
-    ui.sfx_cur = (uint8_t)e;
+    set.sfx_on ^= b;
     changed();
     app_say(SFX_NAME[e], set.sfx_on & b ? "ON" : "OFF");
     ui.redraw = RG_ALL;
 }
-/* LOAF BREAKER (0.201, the pages by domain): two parts of this page's code are shown elsewhere: GP_BREAK, the break's
- * PITCH, GRAIN, SNAP and LEVEL, is SOUNDS' BREAK (SEL + EDIT); GP_FILL, SWING and FILL, is PATTERN's GROOVE (SEQ's
- * ALGORITHM past KEYS, SEL + ARP). SYSTEM (GLO) itself: MIDI, SETUP, EFFECTS, FX SET, RESET */
-#define GP_BREAK 1u
-#define GP_FILL (MS_NOGRV ? 0xFFFFu : 6u)
-#define GP_LIGHTS 7u                     /* (0.9.57, FLEXOR: the LEDs: GLOW and the PULSE) */
-#define GLO_HSET 0xF0u                   /* (0.9.56, FLEXOR: HOME's SETTINGS, its page PG_HSET, now SYSTEM's, after SETUP) */
-#if LB_CUT_SFX                           /* (CUSTOM: no SCREEN FX: its page ROLL VIEW alone, SCREEN SET gone) */
-#define NGLO 6u
-static const uint8_t GLO_ORD[NGLO] = {0u, 2u, GLO_HSET, 3u, GP_LIGHTS, 5u};
-#else
-#define NGLO 7u
-static const uint8_t GLO_ORD[NGLO] = {0u, 2u, GLO_HSET, 3u, 4u, GP_LIGHTS, 5u};
-#endif
-static uint32_t glo_next(int32_t d)      /* SYSTEM's next or previous part (from the break's or GROOVE: MIDI) */
-{
-    uint32_t i, cur = ui.page == PG_HSET ? GLO_HSET : ui.gpage;
-    for (i = 0; i < NGLO; i++)
-        if (GLO_ORD[i] == cur && (ui.page == PG_GLOBAL || ui.page == PG_HSET))
-            return GLO_ORD[(i + (d > 0 ? 1u : NGLO - 1u)) % NGLO];
-    return 0u;
-}
-static int hint_on(void);                /* (the first steps' hints, screen.c) */
-static void hint_put(int on);
-/* LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › LIGHTS: K1 GLOW (the lights at rest), K2 PULSE (on the tempo while PLAY
- * runs: OFF, each KICK, 1/8, 1/4, 1/2, a BAR), K3 PULSE ON (which lights), K4 STYLE; set.leds, app.c led_cfg */
-static const char *const LP_NAME[LP_N] = {"OFF", "KICK", "1/8", "1/4", "1/2", "BAR"};
-static const char *const LO_NAME[LO_N] = {"BUTTONS", "WHITE KEYS", "BLACK KEYS", "ALL KEYS", "EVERYTHING"};
-static const char *const LS_NAME[LS_N] = {"FLASH", "FADE", "BREATHE", "BLINK", "CHASE"};
 #ifdef PLAT_HOST
 static uint32_t lt_was, lt_chg[NB];      /* (the scenarios' ln_NAME: how many times that button's light has changed) */
 #endif
 static uint32_t lt_lb, lt_lk, lt_mb, lt_mk, lt_db, lt_dk;   /* (the lights as main.c's leds() last set them: lit,
-                                          * mid, glowing; buttons B_*, keys; the page's picture) */
-static void lights_value(int i, char *t)
-{
-    uint32_t v = led_cfg((uint32_t)i);
-    t[0] = 0;
-    if (i == 0) {
-        if (v)
-            int_text((int32_t)v, t);
-        else
-            text_cat(t, "OFF");
-    } else
-        text_cat(t, i == 1 ? LP_NAME[v % LP_N] : i == 2 ? LO_NAME[v % LO_N] : LS_NAME[v % LS_N]);
-}
-static void lights_turn(int i, int32_t d)
-{
-    static const char *const LN[4] = {"GLOW", "PULSE", "PULSE ON", "PULSE STYLE"};
-    static const uint8_t N[4] = {LED_GLOWS, LP_N, LO_N, LS_N};
-    char t[16];
-    i &= 3;
-    led_put((uint32_t)i, (uint32_t)clamp((int32_t)led_cfg((uint32_t)i) + (d > 0 ? 1 : -1), 0, (int32_t)N[i] - 1));
-    set_dirty = 1u;
-    lights_value(i, t);
-    app_say(LN[i], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
+                                          * mid, glowing; buttons B_*, keys; SETUP's picture) */
 /* (30 Nov 2026) 2ND CORE, right ON (from the next power-on), left OFF (at once): SETUP's PRESETS until 24 Dec 2026; the CUSTOMs' SYSTEM (S2) */
 static void cpu2_turn(int32_t d)
 {
@@ -89,88 +33,7 @@ static void cpu2_turn(int32_t d)
     app_say("2ND CORE", set2.cpu1 ? "OFF: ONE CORE" : CPU2_ON && plat_cpu2_on() ? "ON: 2 CORES" : "ON AT THE NEXT POWER-ON");
     ui.redraw |= RG_BLOCKS;
 }
-static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW /2"};   /* (issue #7: app.c clk_mul) */
-static void global_value(int i, char *t)
-{
-    t[0] = 0;
-    if (ui.gpage == GP_FILL) {           /* (SEQ's SETTINGS: SWING; 0.9.31, FLEXOR: BREAK ROWS, FOLLOW) */
-        if (i == 0) {
-            int_text(set.swing, t);
-            text_cat(t, "%");
-        } else if (i == 1)               /* (3 Dec 2026: K2 FOLLOW, BREAK ROWS gone with FULL's break) */
-            text_cat(t, bk_seq() & 1u ? "OFF" : "ON");
-        return;
-    }
-    if (ui.gpage == GP_LIGHTS) {         /* (0.9.57: LIGHTS) */
-        lights_value(i, t);
-        return;
-    }
-    if (!LAY_NO_DISP && ui.gpage == 4u) {   /* (SCREEN SET: each 0..100 %) */
-        pct_text((float)*sfx_knob(i) * 0.01f, t);
-        return;
-    }
-    if (ui.gpage == 3u) {                /* (EFFECTS: K1 the one pointed at, K2 it on or off) */
-        uint32_t e = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
-        if (LB_CUT_SFX && i < 2)         /* (CUSTOM: no SCREEN FX, ROLL VIEW alone) */
-            return;
-        if (i == 0)
-            text_cat(t, SFX_NAME[e]);
-        else if (i == 1)
-            text_cat(t, SFX_ON(e) ? "ON" : "OFF");
-        else if (i == 2 && !LAY_NO_HPIC) /* (2 Dec 2026, FLEXOR: ROLL VIEW, a roll key held) */
-            text_cat(t, RV_NAME[rv_mode()]);
-        return;                          /* (K3 DRUM FILTER and K4 KICK SWITCH until 0.9.96: MIX › FILTERS since) */                          /* (K4 EDIT VIEW and PRESETS DRUM VIEW ZOOM until 0.9.28: KICK › KNOBS › TOOLS) */
-    }
-    if (ui.gpage == 2u) {                /* SETUP (FLEXOR, 0.213: the knobs in the screen's order, top to bottom): K1 SKIN,
-                                          * K2 KICK EQ, K3 HINTS (24 Dec 2026: BEGINNER, EXPERT and the TUTORIAL until then), K4 AUTO SAVE */
-        if (i == 0)                      /* (LOAF BREAKER, 0.237: the names nine letters at most, to fit its column) */
-            text_cat(t, SKIN_NAME[skin_idx()]);
-        else if (i == 1)                 /* (0.9.57, FLEXOR: KICK EQ, EXPERT's; WAVE ZOOM until 0.9.1) */
-            text_cat(t, keq_flat ? "OFF (FLAT)" : "ON");
-        else if (i == 2)
-            text_cat(t, hint_on() ? "ON" : "OFF");
-        else
-            text_cat(t, set.auto_save ? "ON" : "OFF");
-        return;
-    }
-    if (i == 3 && LB_CUT_METRO)          /* (the CUSTOM: no BPM FINE TUNE) */
-        return;
-    if (i == 3) {                        /* (0.9.81, FLEXOR: K4 BPM FINE TUNE, 0.1 BPM a detent) */
-        if (ext_active())
-            text_cat(t, "EXT CLOCK");
-        else
-            tenths_text(set.tempo_x10, t);
-        return;
-    }
-    text_cat(t, i == 0 ? CLK_IN_NAME[set.clk_in & 3u] : i == 1 ? (set.clk_out ? "ON" : "OFF")
-                : i == 2 && !NOVICE ? (ui.meter_on ? "ON" : "OFF")
-                : "");                   /* (LOAF BREAKER: K3 the METER, EXPERT only; K4 BREAK TIME 0.256-0.9.1: HOME's
-                                          * SETTINGS now) */
-}
-
-/* (0.9.64, FLEXOR: a TR-8S's notes cutting the break) SYSTEM › MIDI's PRESETS: NOTES IN, ALL (the slices 48-63 and
- * the drums 36-46, as before), DRUMS (the drums alone), OFF (no notes: the clock, start, stop alone) */
-static void notes_in_turn(int32_t d)
-{
-    notes_in_put((uint32_t)clamp((int32_t)notes_in() + (d > 0 ? 1 : -1), 0, NI_N - 1));
-    set_dirty = 1u;
-    app_say("NOTES IN", notes_in() == NI_ALL ? "ALL: SLICES AND DRUMS" : notes_in() == NI_DRUMS
-            ? "DRUMS ONLY: 36-46" : "OFF: CLOCK ALONE");
-    ui.redraw |= RG_BLOCKS;
-}
-/* (10 Dec 2026, issue #9) SYSTEM › MIDI's ALGORITHM: the notes' channel, ANY or 1-16 (app.c notes_ch) */
-static void notes_ch_turn(int32_t d)
-{
-    char t[24] = "CHANNEL ";
-    uint32_t c = (uint32_t)clamp((int32_t)notes_ch() + (d > 0 ? 1 : -1), 0, 16);
-    set2.ptest[7] = c ? (uint8_t)(NCH_TAG | c) : 0u;
-    set_dirty = 1u;
-    if (c)
-        int_text((int32_t)c, t + 8);
-    app_say("NOTES IN", c ? t : "ANY CHANNEL");
-    ui.redraw |= RG_BLOCKS;
-}
-/* (0.9.81, FLEXOR, from CHOPPAH's: "tap it in and roll out") SYSTEM › MIDI: any white key a tap. From the second, the
+/* (0.9.81, FLEXOR, from CHOPPAH's: "tap it in and roll out") SYNC: any white key a tap. From the second, the
  * tempo the mean of the last four gaps, to 0.1 BPM, 40-300; 2 s without one: a new count. Not while CLOCK IN follows */
 static uint32_t tap_t[5], tap_last;
 static uint8_t tap_n;
@@ -204,592 +67,259 @@ static void tap_tempo(void)
     app_say("TAP", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's BREAK its LEVEL alone (K4; the pitch: OCT), GROOVE its SWING alone */
-static int glo_knob_ok(int i)
-{
-    return !NOVICE || ui.page != PG_GLOBAL || (ui.gpage == GP_FILL ? i < 3 : ui.gpage == GP_BREAK ? i == 0 || i == 3 : ui.gpage == 2u ? i != 1 : 1);
-}
-static void global_turn(int i, int32_t d)
-{
-    static const char *const NAME[4] = {"CLOCK IN", "CLOCK OUT", "BLUETOOTH", "BREAK TIME"};
-    char t[16];
-    if (!glo_knob_ok(i)) {
-        easy_no(knob_name(i));
-        return;
-    }
-    if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: SEQ's SETTINGS (GROOVE until 0.9.30): K1 SWING; 0.9.31, FLEXOR:
-                                          * K2 BREAK ROWS, the FULL view's (right 32), K3 FOLLOW, the grid's bar the one
-                                          * playing (right ON) */
-        static const char *const SN[2] = {"SWING", "FOLLOW"};   /* (3 Dec 2026: BREAK ROWS gone, FULL without the
-                                          * break; FOLLOW on K2) */
-        if (i == 0)
-            set.swing = (uint8_t)clamp((int32_t)set.swing + d, 50, 75);
-        else if (i == 1)
-            set.bkeys.bk[BK_SEQ] = (uint8_t)(0xD0u | (d > 0 ? bk_seq() & ~1u : bk_seq() | 1u));
-        else
-            return;
-        set_dirty = 1u;
-        global_value(i, t);
-        app_say(SN[i], t);
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (ui.gpage == 3u) {                /* LOAF BREAKER: EFFECTS: K1 the effect, K2 it on (right) or off (left) */
-        uint32_t e = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
-        if (LB_CUT_SFX && i < 2)
-            return;
-        if (i == 0) {
-            ui.sfx_cur = (uint8_t)clamp((int32_t)e + (d > 0 ? 1 : -1), SFX_CRT, SFX_N - 1);
-            app_say("EFFECT", SFX_NAME[ui.sfx_cur]);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (i == 1)
-            sfx_toggle(e, d > 0);
-        else if (i == 2 && !LAY_NO_HPIC) {   /* (2 Dec 2026, FLEXOR: ROLL VIEW ROLL, COLOR, WAVE; no picture of a held key, no card) */
-            set2.rollv = (uint8_t)clamp((int32_t)rv_mode() + (d > 0 ? 1 : -1), 0, RV_N - 1);
-            set_dirty = 1u;
-            app_say("ROLL VIEW", RV_NAME[rv_mode()]);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        }
-                                         /* (K3 DRUM FILTER, K4 KICK SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR) */
-                                         /* (K3 WAVE until 0.9.24: HOME's SETTINGS K2 alone; K4 EDIT VIEW until 0.9.28:
-                                          * KICK › MORE › TOOLS, FLEXOR; neither named here since 0.9.30) */
-        return;
-    }
-    if (ui.gpage == GP_LIGHTS) {         /* (0.9.57: LIGHTS) */
-        lights_turn(i, d);
-        return;
-    }
-    if (!LAY_NO_DISP && ui.gpage == 4u) {
-        static const char *const SN[4] = {"EFFECT AMOUNT", "ON A KICK", "AT THE DROP", "MOMENTS' LENGTH"};
-        uint8_t *p = sfx_knob(i);
-        *p = (uint8_t)clamp((int32_t)*p + d * 5, 0, 100);
-        changed();
-        global_value(i, t);
-        app_say(SN[i & 3], t);
-        ui.redraw = RG_ALL;
-        return;
-    }
-    if (ui.gpage == 2u) {                /* SETUP: K1 the skin, the whole screen in its colours at once */
-        if (i == 0) {
-            set.skin = (uint8_t)(SKIN_NEW | (skin_idx() + (d > 0 ? 1u : NSKINS - 1u)) % NSKINS);
-            changed();                   /* (settings_apply: skin_apply) */
-            app_say("SKIN", SKIN_NAME[skin_idx()]);
-            ui.redraw = RG_ALL;
-        } else if (i == 1) {             /* (0.9.57, FLEXOR: K2 KICK EQ, every kick's EQ on (right) or left out, flat
-                                          * (left); the EQs untouched, nothing saved: ON at every start. K2 WAVE ZOOM
-                                          * until 0.9.1: HOME's SETTINGS; 24 Dec 2026: no card, the EQ is always heard) */
-            if (LAY_NO_METRO)
-                return;
-            kick_apply();
-            app_say("KICK EQ", keq_flat ? "OFF (FLAT, ALL KICKS)" : "ON");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-            return;
-        } else if (i == 2) {             /* K3 HINTS: right on, the six from the first; left off */
-            if (d < 0 || !hint_on())     /* (on already: where they are) */
-                hint_put(d > 0);
-            changed();
-            app_say("HINTS", hint_on() ? "ON" : "OFF");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else {                         /* K4 AUTO SAVE: right on, left off */
-            set.auto_save = d > 0 ? 1u : 0u;
-            changed();
-            app_say("AUTO SAVE", set.auto_save ? "ON" : "OFF");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        }
-        return;
-    }
-    if (i == 0) {
-        uint32_t was = set.clk_in & 3u;
-        set.clk_in = (uint8_t)clamp((int32_t)was + (d > 0 ? 1 : -1), 0, 3);   /* (OFF, FOLLOW, FOLLOW X2, FOLLOW /2) */
-        if (set.clk_in != was && set.clk_in) {   /* (another ratio: its ticks counted afresh, the tempo fitted again) */
-            ext.run = 0u;
-            ext.bpm = ext.used = 0.0f;
-        }
-        if (!set.clk_in) {               /* the tempo is the knob's again */
-            ext.i = ext.n = 0u;
-            ext.run = 0u;
-            ext.bpm = ext.used = 0.0f;
-        }
-    } else if (i == 1)
-        set.clk_out = d > 0;
-    else if (i == 2 && !NOVICE) {    /* LOAF BREAKER: K3 the METER, EXPERT only (0.213; SETUP's before): right on,
-                                          * left off (not saved): CPU, IMG, FR in the header; the CUSTOMs' SYSTEM (S2) */
-        if (!LAY_CPU)
-            return;
-        app_say("METER", ui.meter_on ? "ON: CPU, IMG, FR" : "OFF");
-        ui.redraw |= RG_HEAD | RG_FOOT;
-        return;
-    } else {                             /* (K4 REC KEY 0.9.58-0.9.69: gone, FLEXOR: REC set on ARP › BLACK alone;
-                                          * 0.9.81, FLEXOR: K4 BPM FINE TUNE, 0.1 BPM a detent, SELECT's 1 BPM kept) */
-        if (LB_CUT_METRO)                /* (the CUSTOM: none) */
-            return;
-        if (ext_active()) {
-            app_say("BPM FINE TUNE", "EXT CLOCK");
-            return;
-        }
-        set.tempo_x10 = (uint16_t)clamp((int32_t)set.tempo_x10 + d, 400, 3000);
-        changed();
-        tenths_text(set.tempo_x10, t);
-        text_cat(t, " BPM");
-        app_say("BPM FINE TUNE", t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    global_value(i, t);
-    app_say(NAME[i], t);
-    changed();
-}
 
-/* the GLOBAL page's panel: Bluetooth, the clock coming in, the clock going out, MIDI through each port */
-/* LOAF BREAKER (0.9.30, FLEXOR): GLO EFFECTS' cards, two rows of four on rows 46-189, drawn into the strip from screen
- * row top: each effect's card a small picture (a block, a zigzag, a floor) with that effect done to it, its key and
- * name below, lit when on; the eighth what the keys do */
-static void sfx_cards(int32_t top)
-{
-    uint32_t f, cur = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
-    cv_oy = -top;
-    for (f = SFX_CRT; f < SFX_N; f++) {   /* (0.9.87: LOAF RAIN the eighth card, where what the keys do was) */
-        int32_t x = 4 + (int32_t)((f - 1u) % 4u) * 59, y = 46 + (int32_t)((f - 1u) / 4u) * 74, i, yy;
-        char n[12] = {(char)('0' + f), ' ', 0};
-        if (f == cur)
-            cv_rect(x - 2, y - 2, 59, 74, C_WHITE);
-        cv_rect(x, y, 55, 70, C_BLACK);
-        cv_rect(x + 1, y + 1, 53, 50, C_LINE);       /* the picture: a sky, a floor, a block, a zigzag */
-        cv_rect(x + 1, y + 38, 53, 13, C_DIM);
-        cv_rect(x + 8, y + 12, 14, 14, C_HI);
-        for (i = 0; i < 53; i++) {
-            yy = (i * 3) % 24;
-            cv_rect(x + 1 + i, y + 20 + (yy < 12 ? yy : 24 - yy), 1, 2, C_WHITE);
-        }
-        for (yy = y + 1; yy < y + 51; yy++) {   /* (the effect, on this strip's rows of it: each effect its own loop,
-                                          * the row's pixels in place, right to left where a pixel takes one left of it,
-                                          * not yet done; the same pixels as one loop over every effect into a copy, 18
-                                          * Dec 2026, the page's first frame 45 % that loop) */
-            int32_t r = yy - top;
-            uint16_t *p, tmp[53];
-            if (r < 0 || r >= (int32_t)cv_h)
-                continue;
-            p = cv_px + (uint32_t)r * cv_w + (uint32_t)(x + 1);
-            if (f == SFX_CRT) {
-                if (yy & 1)
-                    for (i = 0; i < 53; i++)
-                        p[i] = swap16((swap16(p[i]) >> 2) & 0x39E7u);
-            } else if (f == SFX_GRAIN) {
-                for (i = 0; i < 53; i++) {
-                    uint32_t c, h = ((uint32_t)i * 2654435761u) ^ ((uint32_t)yy * 40503u);
-                    h ^= h >> 13;
-                    if ((h & 6u) == 0u) {
-                        c = swap16(p[i]);
-                        p[i] = swap16(h & 1u ? (c >> 1) & 0x7BEFu : c | 0x39E7u);
-                    }
-                }
-            } else if (f == SFX_RGB) {
-                for (i = 52; i >= 0; i--)
-                    p[i] = swap16((swap16(p[i]) & 0x07FFu) | (i >= 3 ? swap16(p[i - 3]) & 0xF800u : 0u));
-            } else if (f == SFX_SHAKE) {
-                for (i = 52; i >= 5; i--)
-                    p[i] = swap16(((swap16(p[i]) >> 1) & 0x7BEFu) + ((swap16(p[i - 5]) >> 1) & 0x7BEFu));
-            } else if (f == SFX_STROBE) {
-                for (i = 0; i < 53; i++)
-                    p[i] = (uint16_t)~p[i];
-            } else if (f == SFX_8BIT) {
-                if ((yy - y - 1) % 3 && r > 0)
-                    for (i = 0; i < 53; i++)
-                        p[i] = p[i - (int32_t)cv_w];   /* (3 x 3 blocks, the row above's) */
-                else
-                    for (i = 52; i >= 0; i--)
-                        p[i] = swap16(swap16(p[i - i % 3]) & 0xC618u);
-            } else if (f == SFX_VHS && ((yy - y) / 5) % 3 == 1) {   /* (a band in three slipped aside) */
-                int32_t d = ((yy - y) / 15) & 1 ? 5 : -5;
-                for (i = 0; i < 53; i++)
-                    tmp[i] = p[i];
-                for (i = 0; i < 53; i++)
-                    p[i] = tmp[(i - d + 53) % 53];
-            }
-        }
-        if (f == SFX_RAIN)               /* (a LOAF LORD over the picture) */
-            rain_put(x + 11, y + 10, 0, top);
-        cv_rect(x, y + 53, 55, 17, SFX_ON(f) ? C_HI : C_BLOCK);
-        text_cat(n, SFX_NAME[f]);
-        cv_text(x + 3, y + 55, text_w(&FONT_T, n) <= 50 ? &FONT_T : &FONT_XS, n, SFX_ON(f) ? C_BLACK : C_GRAY);
-    }
-    cv_oy = 0;
-}
-/* LOAF BREAKER (0.9.83, FLEXOR: "la page MIDI ... pas très jolie, redesigne-la et affiche un petit métronome, mets
- * l'accent sur la fonction tap, fais-en quelque chose de joli et de digeste"): SYSTEM › MIDI. On top the tempo large
- * and a metronome beating it (its pendulum at an end on each beat; playing, on the bar's beats; stopped, at the tempo
- * all the same), the bar's four beats under the tempo; then TAP: any white key, the taps of the count so far (four
- * gaps make the tempo), K4 the 0.1 BPM; then the MIDI: CLOCK IN, CLOCK OUT, NOTES IN, USB and TRS in and out */
-static uint32_t mt_t16, mt_last16 = 99u;    /* (when the bar's 16th last moved, which one) */
-static void draw_midi(const brk_status_t *st)
-{
-    static const char *const PORT_NAME[NPORTS] = {"USB", "BT", "TRS"};
-    uint32_t now = plat_ms() | 1u, i, x10 = ext_active() ? (uint32_t)(ext.bpm * 10.0f + 0.5f) : set.tempo_x10;
-    float bpm = (float)(x10 ? x10 : 1200u) * 0.1f, beats;
-    int tapping = tap_last && now - tap_last < 2000u, hit = tap_last && now - tap_last < 130u;
-    int32_t cx = 196, py = 39, tx, ty, w;
-    char t[24], v[16];
-    uint16_t acc = ext_active() ? C_AMB : C_HI;
-    if (st->playing && st->bar16 >= 0) {    /* (playing: the bar's beats, the 16th's way through by the clock) */
-        uint32_t b16 = (uint32_t)st->bar16;
-        float ms16 = 15000.0f / bpm, f;
-        if (b16 != mt_last16) {
-            mt_last16 = b16;
-            mt_t16 = now;
-        }
-        f = (float)(now - mt_t16) / ms16;
-        beats = ((float)b16 + (f < 1.0f ? f : 1.0f)) * 0.25f;
-    } else {                             /* (stopped: at the tempo all the same) */
-        mt_last16 = 99u;
-        beats = (float)(now % 600000u) * bpm * (1.0f / 60000.0f);
-    }
-    /* the tempo, large, and the metronome (y 44 .. 87) */
-    tenths_text((int32_t)x10, t);
-    w = cv_text2(6, 4, &FONT_B, t, hit ? C_WHITE : acc);
-    cv_text(w + 4, 20, &FONT_T, "BPM", C_GRAY);
-    if (ext_active())
-        cv_text(w + 4, 8, &FONT_XS, "CLOCK IN", C_AMB);
-    for (i = 0; i < 4u; i++) {           /* (the bar's four beats, the one now lit, the first whiter) */
-        uint32_t on = ((uint32_t)beats & 3u) == i;
-        cv_rect(6 + (int32_t)i * 16, 38, 12, 4, on ? (i ? acc : C_WHITE) : C_LINE);
-    }
-    for (i = 0; i < 30u; i++) {          /* (its body: a pyramid, narrower up) */
-        int32_t hw = 7 + (int32_t)i * 13 / 30;
-        cv_rect(cx - hw, 12 + (int32_t)i, 2 * hw, 1, i == 29u ? C_GRAY : C_BLOCK);
-    }
-    cv_rect(cx - 2, 3, 4, 9, C_BLOCK);
-    {                                    /* (the pendulum: an end at each beat) */
-        float o = brk_sin_turns(beats * 0.5f + 0.25f);
-        tx = cx + (int32_t)(o * 22.0f);
-        ty = py - 30 + (int32_t)(brk_absf(o) * 6.0f);
-        cv_line(cx, py, tx, ty, acc);
-        cv_line(cx + 1, py, tx + 1, ty, acc);
-        cv_rect(cx + (tx - cx) * 6 / 10 - 3, py + (ty - py) * 6 / 10 - 2, 7, 5, C_WHITE);   /* (its weight) */
-        cv_rect(cx - 2, py - 1, 5, 3, C_GRAY);   /* (its pivot) */
-    }
-    cv_blit(0, 44);
-    /* TAP (y 88 .. 139) */
-    cv_begin(240, 52, C_BLACK);
-    cv_rect(4, 2, 232, 46, hit ? C_BLOCK_HI : C_BLOCK);
-    cv_text2(12, 8, &FONT_B, "TAP", hit ? C_WHITE : C_HI);
-    for (i = 0; i < 5u; i++) {           /* (this count's taps: four gaps make the tempo) */
-        int lit = tapping && i < tap_n;
-        cv_rect(84 + (int32_t)i * 15, 10, 11, 11, lit ? (i + 1u == tap_n && hit ? C_WHITE : C_HI) : C_LINE);
-    }
-    cv_text(162, 9, &FONT_T, tapping ? (tap_n < 2u ? "AGAIN" : "TAPPING") : "", C_WHITE);
-    cv_text(84, 25, &FONT_T, ext_active() ? "THE CLOCK IN HAS IT" : "ANY WHITE KEY, IN TIME", ext_active() ? C_GRAY : C_WHITE);
-    cv_text(84, 36, &FONT_XS, "K4: 0.1 BPM   PAUSE: RESTART", hit ? C_WHITE : C_GRAY);
-    cv_blit(0, 88);
-    /* the MIDI (y 140 .. 191) */
-    cv_begin(240, 52, C_BLACK);
-    {
-        static const char *const CN[3] = {"CLOCK IN", "CLOCK OUT", "NOTES IN"};
-        for (i = 0; i < 3u; i++) {
-            int32_t x = 4 + (int32_t)i * 78;
-            uint16_t c = C_WHITE;
-            t[0] = 0;
-            if (i == 0u) {
-                if (!set.clk_in)
-                    text_cat(t, "OFF"), c = C_GRAY;
-                else if (!ext_active())
-                    text_cat(t, "WAITING"), c = C_GRAY;
-                else {
-                    tenths_text((int32_t)(ext.bpm * 10.0f + 0.5f), v);
-                    text_cat(t, v);
-                    text_cat(t, ext.run ? " ON" : " STOP");
-                    c = C_AMB;
-                }
-            } else if (i == 1u) {
-                if (!set.clk_out)
-                    text_cat(t, "OFF"), c = C_GRAY;
-                else
-                    text_cat(t, st->playing ? "SENDING" : "USB"), c = st->playing ? C_HI : C_WHITE;
-            } else {
-                text_cat(t, notes_in() == NI_ALL ? "ALL" : notes_in() == NI_DRUMS ? "DRUMS" : "OFF");
-                c = notes_in() == NI_ALL && !notes_ch() ? C_WHITE : C_HI;
-                if (notes_ch() && notes_in() != NI_OFF) {   /* (issue #9: the channel, ALGORITHM) */
-                    text_cat(t, " CH");
-                    int_text((int32_t)notes_ch(), v);
-                    text_cat(t, v);
-                }
-            }
-            cv_rect(x, 0, 74, 34, C_BLOCK);    /* (15 Dec 2026: three bands, each line on its ink in its own) */
-            text_in(x + 2, 1, 70, 11, CN[i], C_GRAY, 0, 1);
-            text_in(x + 2, 12, 70, 11, t, c, 0, 1);
-            if (i == 0u && ext_active() && ext.run && st->playing) {   /* (3 Dec 2026, issue #6: how far the loop is
-                                          * from the clock, in ms, > 0 ahead: a few at most, steady) */
-                int32_t ms = (int32_t)(brk_sync_err() * 15000.0f / (ext.bpm > 1.0f ? ext.bpm : 1.0f) +
-                                       (brk_sync_err() < 0.0f ? -0.5f : 0.5f));
-                t[0] = 0;
-                text_cat(t, ms < 0 ? "SYNC -" : "SYNC +");
-                int_text(ms < 0 ? -ms : ms, v);
-                text_cat(t, v);
-                text_cat(t, " MS");
-                text_in(x + 2, 23, 70, 10, t, ms > 5 || ms < -5 ? C_HI : C_GRAY, 0, 1);
-            }
-        }
-        cv_text(6, 38, &FONT_XS, "IN / OUT", C_DIM);
-        for (i = 0; i < NPORTS; i++) {   /* (USB and TRS: lit in the last 0.3 s; no Bluetooth) */
-            int32_t x = 64 + (i == PORT_TRS ? 1 : 0) * 70;
-            int in, out;
-            if (i != PORT_TRS && i != 0u)
-                continue;
-            in = plat_midi_ago((int)i, 0) < 300u;
-            out = i != PORT_TRS && plat_midi_ago((int)i, 1) < 300u;
-            cv_text(x, 37, &FONT_T, PORT_NAME[i], in || out ? C_WHITE : C_GRAY);
-            cv_rect(x + 30, 42, 8, 6, in ? C_HI : C_LINE);
-            if (i != PORT_TRS)
-                cv_rect(x + 42, 42, 8, 6, out ? C_HI : C_LINE);
-        }
-    }
-    cv_blit(0, 140);
-}
-static void draw_global(const brk_status_t *st)
-{
-    static const char *const PORT_NAME[NPORTS] = {"USB", "BT", "TRS"};
-    char t[32], v[16];
-    uint32_t p;
-    int bs = plat_ble_state();
-    cv_begin(240, 44, C_BLACK);          /* LOAF BREAKER: no waveform on GLOBAL: its place the skins' on MORE, black
-                                          * on the others */
-    if (ui.gpage == GP_FILL) {           /* LOAF BREAKER: GROOVE: the swing (0.244: FILL gone), and the bar's 16ths
-                                          * as it lays them out */
-        static const char *const SN[2] = {"SWING", "FOLLOW"};
-        uint32_t s;
-        char v[12];
-        cv_text(6, 1, &FONT_T, "GROOVE", C_GRAY);   /* (0.9.31-0.9.67 SEQ SETTINGS; 0.9.68, FLEXOR: GROOVE, its tab's name) */
-        cv_text(6, 16, &FONT_XS, "K1 SWING: THE ODD 16THS LATER", C_DIM);
-        cv_text(6, 28, &FONT_XS, "K2 FOLLOW: THE GRID ON THE BAR PLAYING", C_DIM);
-        cv_blit(0, 44);
-        cv_begin(240, 52, C_BLACK);
-        for (s = 0; s < 2u; s++) {       /* (each setting's box, its value large) */
-            global_value((int)s, v);
-            cv_rect(4 + (int32_t)s * 78, 4, 74, 42, C_BLOCK);
-            cv_text(8 + (int32_t)s * 78, 6, &FONT_XS, SN[s], C_GRAY);
-            cv_text(8 + (int32_t)s * 78, 24, text_w(&FONT_B, v) <= 66 ? &FONT_B : &FONT_T, v, C_WHITE);
-        }
-        cv_blit(0, 88);
-        cv_begin(240, 52, C_BLACK);
-        cv_text(6, 2, &FONT_XS, "THE BAR'S 16THS, SWUNG", C_DIM);
-        for (s = 0; s < 16u; s++) {      /* (the odd 16ths pushed later as the swing grows) */
-            int32_t x = 6 + (int32_t)s * 14 + ((s & 1u) ? (int32_t)(set.swing - 50u) * 6 / 25 : 0);
-            cv_rect(x, 18, 10, 22, (s & 3u) ? C_BLOCK : C_HI);
-        }
-        cv_blit(0, 140);
-        return;
-    }
-    if (ui.gpage == GP_LIGHTS) {         /* (0.9.57: LIGHTS: what they do, the FM-1's lights as they are now, the four
-                                          * settings) */
-        static const uint8_t BK_AFTER[11] = {0u, 1u, 2u, 4u, 5u, 7u, 8u, 9u, 11u, 12u, 14u};   /* (F3 up: the black keys
-                                          * between the white ones) */
-        static const char *const LN[4] = {"GLOW", "PULSE", "ON", "STYLE"};
-        uint32_t j;
-        char v[16];
-        cv_text(6, 1, &FONT_T, "LIGHTS", C_GRAY);
-        cv_text(6, 16, &FONT_XS, "K1 GLOW: THE LIGHTS AT REST (LIT: FULL)", C_DIM);
-        cv_text(6, 28, &FONT_XS, "K2-K4: THE PULSE, ON THE TEMPO, PLAYING", C_DIM);
-        cv_blit(0, 44);
-        cv_begin(240, 52, C_BLACK);
-        for (j = 0; j < NB; j++) {       /* (the buttons, then the keys: lit, mid, glowing, off) */
-            uint32_t m = 1u << j;
-            cv_rect(8 + (int32_t)j * 16, 2, 12, 6, lt_lb & m ? C_HI : lt_mb & m ? C_GRAY : lt_db & m ? C_DIM : C_LINE);
-        }
-        for (j = 0; j < 16u; j++) {
-            uint32_t m = 1u << WK[j];
-            cv_rect(8 + (int32_t)j * 14, 30, 12, 18, lt_lk & m ? C_HI : lt_mk & m ? C_GRAY : lt_dk & m ? C_DIM : C_LINE);
-        }
-        for (j = 0; j < 11u; j++) {
-            uint32_t m = 1u << BK[j];
-            cv_rect(15 + (int32_t)BK_AFTER[j] * 14, 12, 12, 14, lt_lk & m ? C_HI : lt_mk & m ? C_GRAY : lt_dk & m ? C_DIM : C_LINE);
-        }
-        cv_blit(0, 88);
-        cv_begin(240, 52, C_BLACK);
-        for (j = 0; j < 4u; j++) {       /* (each setting's box, its value large) */
-            lights_value((int)j, v);
-            cv_rect(4 + (int32_t)j * 59, 4, 55, 42, C_BLOCK);
-            cv_text(8 + (int32_t)j * 59, 6, &FONT_XS, LN[j], C_GRAY);
-            cv_text(8 + (int32_t)j * 59, 24, text_w(&FONT_B, v) <= 48 ? &FONT_B : &FONT_T, v,
-                    j && !led_cfg(1u) ? C_DIM : C_WHITE);
-        }
-        cv_blit(0, 140);
-        return;
-    }
-    if (ui.gpage == 3u) {                /* LOAF BREAKER: EFFECTS: the eight, lit when on (keys 1-8), K1's outlined;
-                                          * 0.9.30, FLEXOR: bigger, each one's picture with its effect on it */
-        static const uint8_t TOP[3] = {44u, 92u, 140u}, HT[3] = {48u, 48u, 52u};
-        uint32_t b;
-#if LB_CUT_SFX                           /* (CUSTOM: ROLL VIEW alone) */
-        (void)TOP; (void)HT; (void)b;
-        cv_begin(240, 60, C_BLACK);
-        if (!LAY_NO_HPIC) {              /* (no card either: S5 gives the page its WAVES and ZOOM) */
-            cv_text(6, 4, &FONT_T, "ROLL VIEW (K3)", C_GRAY);
-            cv_text(6, 22, &FONT_B, RV_NAME[rv_mode()], C_WHITE);
-            cv_text(6, 44, &FONT_XS, "A ROLL KEY HELD: THE PICTURE SHOWN", C_DIM);
-        }
-        cv_blit(0, 44);
-        return;
+/* ---- GLO's twelve knobs (24 Dec 2026, SPEC 2.8), each a list of its own but BPM: a value's place in it, 0 the first. NOTES IN, LIGHTS, WAVES
+ * and EFFECT hold two or more saved settings in one list: a save where they make a mix the list hasn't has a place after its end, shown as it is
+ * (DRUMS CH10, YOURS, SERATO+), kept until the knob is turned, and found again past either end (common.c wheel_step) ---- */
+enum { GLK_IN, GLK_OUT, GLK_NOTES, GLK_BPM, GLK_LIGHTS, GLK_SPK, GLK_SAVE, GLK_HINTS, GLK_SKIN, GLK_WAVES, GLK_ZOOM, GLK_FX, GLK_N };
+#if LB_BIG || MFX_NOSPK                  /* (the VST has no speaker) */
+#define GL_SPK 0
+#else
+#define GL_SPK "SPEAKER"
 #endif
-        for (b = 0; b < 3u; b++) {       /* (the eight by name, their number the key's; no picture of each since the next one) */
-            uint32_t f, cur = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
-            cv_begin(240, HT[b], C_BLACK);
-            cv_oy = -(int32_t)TOP[b];
-            for (f = SFX_CRT; f < SFX_N; f++) {
-                int32_t x = 4 + (int32_t)((f - 1u) % 4u) * 59, y = 46 + (int32_t)((f - 1u) / 4u) * 74;
-                char t[2] = {(char)('0' + f), 0};
-                if (f == cur)
-                    cv_rect(x - 2, y - 2, 59, 74, C_WHITE);
-                cv_rect(x, y, 55, 70, SFX_ON(f) ? C_HI : C_BLOCK);
-                text_in(x, y + 8, 55, 24, t, SFX_ON(f) ? C_BLACK : C_DIM, 2, 0);
-                text_in(x, y + 36, 55, 20, SFX_NAME[f], SFX_ON(f) ? C_BLACK : C_GRAY, 1, 0);
-            }
-            cv_blit(0, TOP[b]);
-        }
-        return;
-    }
-    if (!LAY_NO_DISP && ui.gpage == 4u) {
-        static const char *const L[4] = {"AMOUNT", "ON A KICK", "AT THE DROP", "LENGTH"};
-        uint32_t k;
-        cv_text(6, 1, &FONT_T, "EFFECTS SET", C_GRAY);
-        cv_text(96, 16, &FONT_XS, "FOR ALL THE EFFECTS ON", C_DIM);
-        cv_text(96, 28, &FONT_XS, "KICK, DROP: 0 = NONE", C_DIM);
-        cv_blit(0, 44);
-        for (k = 0; k < 2u; k++) {
-            uint32_t j;
-            cv_begin(240, 52, C_BLACK);
-            for (j = 0; j < 2u; j++) {
-                uint32_t n = k * 2u + j, v = *sfx_knob((int)n);
-                char a[8];
-                int32_t y = (int32_t)j * 26;
-                cv_text(6, y + 2, &FONT_T, L[n], C_GRAY);
-                pct_text((float)v * 0.01f, a);
-                cv_text(196, y + 2, &FONT_T, a, C_WHITE);
-                cv_rect(96, y + 7, 94, 5, C_LINE);
-                cv_rect(96, y + 7, (int32_t)(v * 94u / 100u), 5, C_HI);
-            }
-            cv_blit(0, 88u + k * 52u);
-        }
-        return;
-    }
-    if (ui.gpage == 2u) {                /* MORE: the skin, and every skin's colours to pick from (K4) */
-        uint32_t s;
-        cv_text(6, 1, &FONT_T, "K1 SKIN", C_GRAY);
-        cv_text(96, 1, &FONT_T, SKIN_NAME[skin_idx()], C_HI);
-        for (s = 0; s < NSKINS; s++) {   /* a swatch each: its value colour on its ground, the one on outlined */
-            int32_t x = 6 + (int32_t)(s % 12u) * 19, y = 18 + (int32_t)(s / 12u) * 13;   /* (LOAF BREAKER, 0.237:
-                                          * two rows of twelve, FLEXOR's) */
-            const uint8_t (*c)[3] = SKIN_RGB[s];
-            if (s == skin_idx())
-                cv_rect(x - 2, y - 2, 21, 15, C_WHITE);
-            cv_rect(x, y, 17, 11, skin_rgb(c[5], 100u));
-            cv_rect(x + 2, y + 2, 13, 4, skin_rgb(c[4], 100u));
-            cv_rect(x + 2, y + 7, 13, 2, skin_rgb(c[3], 100u));
-        }
-        cv_blit(0, 44);
-        cv_begin(240, 52, C_BLACK);
-        if (!LB_NOKICK && !LAY_NO_METRO) {   /* (LOAF BREAKER BREAK: no kick) */
-            cv_text(6, 2, &FONT_T, "K2 KICK EQ", C_GRAY);   /* (0.9.57, FLEXOR: every kick's EQ, or none) */
-            cv_text(96, 2, &FONT_T, keq_flat ? "OFF (FLAT)" : "ON", keq_flat ? C_AMB : C_HI);
-            cv_text(96, 14, &FONT_XS, "ALL KICKS, ON AT START", C_DIM);
-        }
-        cv_text(6, 37, &FONT_T, "K3 HINTS", C_GRAY);
-        cv_text(96, 37, &FONT_T, hint_on() ? "ON" : "OFF", hint_on() ? C_HI : C_DIM);
-        cv_blit(0, 88);
-        cv_begin(240, 52, C_BLACK);
-        cv_text(6, 2, &FONT_T, "K4 AUTO SAVE", C_GRAY);
-        cv_text(96, 2, &FONT_T, set.auto_save ? "ON" : "OFF", set.auto_save ? C_HI : C_DIM);
-        cv_text(96, 16, &FONT_XS, "A MINUTE AFTER A CHANGE,", C_DIM);
-        cv_text(96, 28, &FONT_XS, "ONCE STOPPED 20 S", C_DIM);
-        cv_blit(0, 140);
-        return;
-    }
-    if (!LAY_NO_METRO && !LB_CUT_METRO && !ui.gpage) {    /* (0.9.83: SYSTEM › MIDI, the tempo and TAP first; the CUSTOM: the page
-                                          * before it, below, FLEXOR, 14 Dec 2026: "le métronome ... le tap bpm etc") */
-        draw_midi(st);
-        return;
-    }
-    cv_blit(0, 44);
-    if (ui.gpage) {     /* the pitch: what the mode does, the pitch now (!LB_CUT_METRO: the public
-                                          * firmware never gets past it, draw_midi drew gpage 0 above; said so, the
-                                          * compiler drops the CUSTOM's text MIDI page below from it) */
-        return;
-    }
-    cv_begin(240, 52, C_BLACK);          /* where MIDI goes (LOAF BREAKER: no Bluetooth), and the clock in */
-    (void)bs;
-    cv_text(6, 2, &FONT_T, "MIDI", C_GRAY);
-    cv_text(96, 2, &FONT_T, "USB AND THE TRS JACK", C_WHITE);
-    cv_text(6, 16, &FONT_T, "NOTES IN", C_GRAY);   /* (0.9.64, FLEXOR: PRESETS, ALL / DRUMS / OFF) */
-    cv_text(96, 16, &FONT_T, notes_in() == NI_ALL ? "ALL  (PRESETS)" : notes_in() == NI_DRUMS ? "DRUMS ONLY  (PRESETS)"
-            : "OFF  (PRESETS)", notes_in() == NI_ALL ? C_WHITE : C_HI);
-                                         /* (BREAK TIME gone, 0.9.25, FLEXOR: HOME's SETTINGS K4 alone) */
-    cv_text(6, 30, &FONT_T, "CLOCK IN", C_GRAY);
-    t[0] = 0;
-    if (!set.clk_in)
-        text_cat(t, "OFF");
-    else if (!ext_active())
-        text_cat(t, "WAITING FOR CLOCK");
-    else {
-        tenths_text((int32_t)(ext.bpm * 10.0f + 0.5f), v);
-        text_cat(t, v);
-        text_cat(t, set.clk_in == 2u ? " BPM X2 " : set.clk_in == 3u ? " BPM /2 " : " BPM ");   /* (the FM-1's tempo) */
-        text_cat(t, PORT_NAME[ext.port % NPORTS]);
-        text_cat(t, ext.run ? "  RUNNING" : "  STOPPED");
-    }
-    cv_text(96, 30, &FONT_T, t, ext_active() ? C_HI : set.clk_in ? C_WHITE : C_DIM);
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);          /* the clock out, and MIDI through each port (lit: in the last 0.3 s) */
-    cv_text(6, 2, &FONT_T, "CLOCK OUT", C_GRAY);
-    cv_text(6, 16, &FONT_T, "TEMPO", C_GRAY);   /* (0.9.81: K4 0.1 BPM, the white keys a tap) */
-    t[0] = 0;
-    if (ext_active())
-        text_cat(t, "EXT CLOCK");
-    else {
-        tenths_text(set.tempo_x10, t);
-        if (!LB_CUT_METRO)
-            text_cat(t, plat_ms() - tap_last < 2000u && tap_last ? "  TAPPING" : "  K4 FINE, KEYS TAP");
-    }
-    cv_text(96, 16, &FONT_T, t, ext_active() ? C_DIM : C_WHITE);
-    t[0] = 0;
-    if (!set.clk_out)
-        text_cat(t, "OFF");
-    else {
-        text_cat(t, "TO USB");           /* (LOAF BREAKER, 0.259: no Bluetooth: USB, whatever MIDI TO says) */
-        text_cat(t, st->playing ? "  SENDING" : "  (WHILE PLAYING)");
-    }
-    cv_text(96, 2, &FONT_T, t, set.clk_out && st->playing ? C_HI : set.clk_out ? C_WHITE : C_DIM);
-    cv_text(6, 30, &FONT_T, "MIDI", C_GRAY);
-    for (p = 0; p < NPORTS; p++) {       /* (LOAF BREAKER, 0.259: USB and TRS; no Bluetooth, no BT box) */
-        int32_t x = 96 + (p == PORT_TRS ? 1 : 0) * 48;
-        if (p != PORT_TRS && p != 0u)
-            continue;
-        int in = plat_midi_ago((int)p, 0) < 300u, out = p != PORT_TRS && plat_midi_ago((int)p, 1) < 300u;
-        cv_rect(x, 28, 44, 18, C_BLOCK);
-        text_in(x + 2, 28, 31, 18, PORT_NAME[p], in || out ? C_WHITE : C_DIM, 0, 1);
-        cv_rect(x + 34, 31, 4, 4, in ? C_HI : C_LINE);       /* in */
-        cv_rect(x + 34, 38, 4, 4, out ? C_HI : C_LINE);      /* out */
-    }
-    cv_blit(0, 140);
-}
-
-static void global_part(uint32_t g)      /* GLO (again: the next part) and ALGORITHM on GLOBAL (LOAF BREAKER: and the
-                                          * break's page, GROOVE) */
+static const char *const GLK_NAME[GLK_N] = {"CLOCK IN", "CLOCK OUT", "NOTES IN", LB_CUT_METRO ? 0 : "BPM", "LIGHTS", GL_SPK, "AUTO SAVE", "HINTS",
+    "SKIN", "WAVES", "ZOOM", LB_CUT_SFX ? 0 : "EFFECT"};
+static const uint8_t GLK_TOP[GLK_N] = {4u, 2u, 19u, 0u, 9u, SPK_MODES, 2u, 2u, 0u, WS_N, CDJ_ZN, SFX_N};   /* (how long each list is; SKIN's goes round) */
+static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW /2"};   /* (issue #7: app.c clk_mul) */
+static const uint8_t WS_SS[WS_N] = {SS_RGB, SS_SERATO, SS_3BAND, SS_BLUE};   /* (the strip in the wave's own colours) */
+#define LP_MIX (LP_KICK + LP_N * LO_KEYS)   /* (LIGHTS' PULSE: a flash of every key on each kick, the glow as it came) */
+static uint32_t glk_get(uint32_t i)
 {
-    ui.hdisp = 0u;                       /* (SYSTEM's DISPLAY, not HOME's) */
-    if (g == GLO_HSET) {                 /* (0.9.56: SYSTEM's SETTINGS, HOME's before) */
-        ui.page = PG_HSET;
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
-        page_say();
+    uint32_t a = notes_in(), b = notes_ch();
+    switch (i) {
+    case GLK_IN: return set.clk_in & 3u;
+    case GLK_OUT: return set.clk_out != 0u;
+    case GLK_NOTES: return a == NI_OFF ? 0u : b ? b + (a == NI_ALL ? 2u : 18u) : a == NI_ALL ? 1u : 2u;
+    case GLK_LIGHTS:
+        a = led_cfg(0u);
+        b = led_cfg(1u) + LP_N * (led_cfg(2u) + LO_N * led_cfg(3u));
+        return led_cfg(1u) == LP_OFF ? a : a == LED_DEF[0] && b == LP_MIX ? 8u : 9u + a + 8u * b;
+    case GLK_SPK: return set2.spk % SPK_MODES;
+    case GLK_SAVE: return set.auto_save != 0u;
+    case GLK_HINTS: return (uint32_t)hint_on();
+    case GLK_SKIN: return skin_idx();
+    case GLK_WAVES: return strip_style() == WS_SS[ws_style()] ? ws_style() : WS_N + ws_style() + WS_N * strip_style();
+    case GLK_ZOOM: return set.wzoom % CDJ_ZN;
+    }
+    for (a = 0u, b = set.sfx_on; b; b >>= 1)
+        a++;
+    return set.sfx_on & (set.sfx_on - 1u) ? 9u + set.sfx_on : a;   /* (EFFECT: one of the eight; several, by the keys) */
+}
+static void glk_put(uint32_t i, uint32_t v)
+{
+    uint32_t j;
+    switch (i) {
+    case GLK_IN:                         /* (another ratio: its ticks counted afresh, the tempo fitted again; OFF: the tempo is the knob's again) */
+        set.clk_in = (uint8_t)v;
+        ext.run = 0u;
+        ext.bpm = ext.used = 0.0f;
+        if (!v)
+            ext.i = ext.n = 0u;
+        break;
+    case GLK_OUT: set.clk_out = (uint8_t)v; break;
+    case GLK_NOTES:                      /* (0.9.64, FLEXOR: a TR-8S's notes cutting the break; issue #9: one channel) */
+        notes_in_put(!v ? NI_OFF : v == 2u || v > 18u ? NI_DRUMS : NI_ALL);
+        set2.ptest[7] = v > 2u ? (uint8_t)(NCH_TAG | (v - (v > 18u ? 18u : 2u))) : 0u;
+        break;
+    case GLK_LIGHTS:
+        led_put(0u, v < 8u ? v : v == 8u ? LED_DEF[0] : (v - 9u) & 7u);
+        v = v < 8u ? LP_OFF + LP_N * (led_cfg(2u) + LO_N * led_cfg(3u)) : v == 8u ? LP_MIX : (v - 9u) >> 3;
+        for (j = 1u; j < 4u; j++, v /= j == 2u ? LP_N : LO_N)
+            led_put(j, v % (j == 1u ? LP_N : LO_N));
+        break;
+    case GLK_SPK: set2.spk = (uint8_t)v; spk_poll(); break;
+    case GLK_SAVE: set.auto_save = (uint8_t)v; break;
+    case GLK_HINTS: hint_put((int)v); break;   /* (ON: the six again, from the first) */
+    case GLK_SKIN: set.skin = (uint8_t)(SKIN_NEW | v); break;
+    case GLK_WAVES:
+        set.wstyle = (uint8_t)(v % WS_N);
+        strip_put(v < WS_N ? WS_SS[v] : v / WS_N - 1u);
+        break;
+    case GLK_ZOOM: set.wzoom = (uint8_t)v; break;
+    default: set.sfx_on = (uint8_t)(v > 8u ? v - 9u : v ? 1u << (v - 1u) : 0u);
+    }
+}
+static const char *gl_name(uint32_t p, uint32_t k) { return GLK_NAME[p * 4u + k]; }
+static void num_cat(int32_t v, char *t)  /* (text_cat's, of a number) */
+{
+    while (*t)
+        t++;
+    int_text(v, t);
+}
+static void gl_value(uint32_t p, uint32_t k, char *t)
+{
+    uint32_t i = p * 4u + k, v = i == GLK_BPM ? 0u : glk_get(i);
+    const char *s = i == GLK_IN ? CLK_IN_NAME[v] : i == GLK_NOTES ? !v ? "OFF" : v == 1u ? "ALL" : v == 2u ? "DRUMS" : v > 18u ? "DRUMS CH" : "CH " :
+        i == GLK_LIGHTS ? !v ? "OFF" : v < 8u ? "GLOW " : v == 8u ? "PULSE" : "YOURS" : i == GLK_SPK ? SPK_NAME[v] :
+        i == GLK_SKIN ? SKIN_NAME[v] : i == GLK_WAVES ? WS_NAME[v % WS_N] : i == GLK_ZOOM ? CDJ_ZNAME[v] :
+        i == GLK_FX ? v < SFX_N ? SFX_NAME[v] : "YOURS" : v ? "ON" : "OFF";
+    t[0] = 0;
+    if (i == GLK_BPM) {
+        tenths_text(set.tempo_x10, t);   /* (a clock coming in: its own, app.c's ext) */
         return;
     }
-    ui.gpage = (uint8_t)g;
-    ui.page = PG_GLOBAL;
-    ui.redraw |= RG_FOOT | RG_BLOCKS;
-    page_say();
+    text_cat(t, s);
+    if (i == GLK_NOTES && v > 2u)
+        num_cat((int32_t)(v > 18u ? v - 18u : v - 2u), t);
+    if (i == GLK_LIGHTS && v && v < 8u)
+        num_cat((int32_t)v, t);
+    if (i == GLK_WAVES && v >= WS_N)
+        text_cat(t, "+");
 }
+static const char *gl_wait(uint32_t p, uint32_t k) { return p * 4u + k == GLK_BPM && ext_active() ? GL_EXT : 0; }
+static void gl_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    static const uint8_t PL[21] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 12u, 13u, 14u, 15u, 16u, 17u, 18u, 19u, 20u};   /* (the
+                                          * places: each knob's list begins at its own number, by which wheel_step tells the wheels apart) */
+    uint32_t i = p * 4u + k, v, n;
+    char t[16];
+    if (i == GLK_BPM)                    /* (0.9.81, FLEXOR: 0.1 BPM a detent, SEL + SELECT's 1 BPM kept) */
+        set.tempo_x10 = (uint16_t)clamp((int32_t)set.tempo_x10 + d, 400, 3000);
+    else {
+        v = glk_get(i);
+        n = i == GLK_SKIN ? (v + (d > 0 ? 1u : NSKINS - 1u)) % NSKINS : wheel_step(v + i, d, PL + i, GLK_TOP[i]) - i;
+        if (n != v)
+            glk_put(i, n);
+    }
+    changed();
+    gl_value(p, k, t);
+    app_say(GLK_NAME[i], t);
+    ui.redraw = p == 2u ? RG_ALL : ui.redraw | RG_BLOCKS | RG_FOOT;
+}
+static int gl_presets(int32_t d) { (void)d; foot_say(pg_part() ? GL_KNOBS : GL_NOTES); return 1; }   /* (GLO never touches the music) */
+static int gl_white(uint32_t i, uint32_t down)
+{
+    uint32_t p = pg_part();
+    if (p == 1u || (p ? LB_CUT_SFX : LB_CUT_METRO))
+        return 0;                        /* (the break's slices) */
+    if (down && i < PG_ASK) {
+        if (!p)
+            tap_tempo();
+        else if (i < SFX_N - 1u)
+            sfx_toggle(i + 1u);
+    }
+    return 1;
+}
+static uint32_t gl_beat(const brk_status_t *st)   /* (the bar's beat; stopped, at the tempo all the same) */
+{
+    return (st->playing && st->bar16 >= 0 ? (uint32_t)st->bar16 / 4u : plat_ms() % 600000u * set.tempo_x10 / 600000u) & 3u;
+}
+static uint32_t gl_lit(const brk_status_t *st)
+{
+    uint32_t p = pg_part();
+    if (p == 1u || (p ? LB_CUT_SFX : LB_CUT_METRO))
+        return st->slice >= 0 && st->slice < 16 ? 1u << st->slice : 0u;
+    if (p)
+        return set.sfx_on | 0xFF00FF00u;   /* (9 to 16 do nothing) */
+    return (tap_last && plat_ms() - tap_last < 90u) || (st->playing && st->step >= 0 && !(st->step & 3)) ? 0xFFFFu : 0u;
+}
+static void gl_light(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t m, uint32_t lit, uint32_t mid, uint32_t glow)
+{
+    cv_rect(x, y, w, h, m & lit ? C_HI : m & mid ? C_GRAY : m & glow ? C_DIM : C_LINE);
+}
+/* SYNC: the tempo, the beat, where the time comes from and goes to; SETUP: the FM-1 with its lights as they are, what is in it; SCREEN: the
+ * strip and the wave in their colours, the eight effects on their keys */
+static void gl_draw(const brk_status_t *st, uint32_t now)
+{
+    static const uint8_t BK_AFTER[11] = {0u, 1u, 2u, 4u, 5u, 7u, 8u, 9u, 11u, 12u, 14u};   /* (F3 up: the black keys between the white) */
+    uint32_t p = pg_part(), s, j, ex = (uint32_t)ext_active();
+    int32_t x, y;
+    char t[40];
+    for (s = 0; s < 3u; s++) {
+        cv_begin(240, s < 2u ? 60u : 28u, C_BLACK);
+        cv_oy = -(int32_t)s * 60;
+        if (!p) {
+            tenths_text(set.tempo_x10, t);
+            x = cv_text2(6, 4, &FONT_B, t, ex ? C_AMB : tap_last && now - tap_last < 130u ? C_WHITE : C_HI);
+            cv_text(x + 4, 20, &FONT_T, "BPM", C_GRAY);
+            for (j = 0; j < 4u && !LB_CUT_METRO; j++)
+                cv_rect(4 + (int32_t)j * 59, 42, 55, 12, gl_beat(st) == j ? j ? C_HI : C_WHITE : C_BLOCK);
+            if (!LB_CUT_METRO && !ex)
+                cv_text(4, 62, &FONT_XS, GL_TAP, C_GRAY);
+            for (j = 0; j < 3u; j++) {
+                static const char *const L[3] = {"CLOCK IN", "CLOCK OUT", "MIDI"};
+                y = 80 + (int32_t)j * 22;
+                cv_text(4, y, &FONT_XS, L[j], C_GRAY);
+                t[0] = 0;
+                if (!j && !ex)
+                    text_cat(t, set.clk_in ? GL_NOCLK : "OFF");
+                else if (!j) {
+                    text_cat(t, ext.port == PORT_TRS ? "FROM TRS" : "FROM USB");
+                    text_cat(t, ext.run ? ", RUNNING" : ", STOPPED");
+                    if (ext.run && st->playing) {   /* (issue #6: how far the loop is from the clock, in ms, + ahead: a few at most, steady) */
+                        x = (int32_t)(brk_sync_err() * 15000.0f / (ext.bpm > 1.0f ? ext.bpm : 1.0f) + (brk_sync_err() < 0.0f ? -0.5f : 0.5f));
+                        text_cat(t, x < 0 ? " -" : " +");
+                        num_cat(x < 0 ? -x : x, t);
+                        text_cat(t, " MS");
+                    }
+                } else if (j == 1u)
+                    text_cat(t, !set.clk_out ? "OFF" : st->playing ? "TO USB" : "TO USB, PLAYING");
+                cv_text(70, y, &FONT_XS, t, !j && ex ? C_AMB : j && set.clk_out && st->playing ? C_HI : C_WHITE);
+            }
+            for (j = 0; j < 3u; j++) {   /* (what has just gone through each way: USB in, USB out, TRS in) */
+                static const char *const L[3] = {"USB IN", "USB OUT", "TRS IN"};
+                x = 70 + (int32_t)j * 56;
+                cv_text(x + 10, 124, &FONT_XS, L[j], C_GRAY);
+                cv_rect(x, 125, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
+            }
+        } else if (p == 1u) {
+            cv_frame(2, 2, 236, 118, C_GRAY);
+            cv_rect(73, 9, 55, 46, C_BLOCK);
+            for (j = 0; j < 8u; j++)     /* (SELECT, PRESETS .. at its left, K1 to K4) */
+                cv_rect(j < 4u ? 24 + (int32_t)(j & 1u) * 25 : 145 + (int32_t)(j - 4u) * 24, j < 4u ? 13 + (int32_t)(j >> 1) * 21 : 13, 10, 10, C_GRAY);
+            for (j = 0; j < NB; j++)     /* (its buttons, in the two rows they are in, and OCT-, OCT+) */
+                gl_light(j < 12u ? 142 + (int32_t)(j % 6u) * 15 : 20 + (int32_t)(j - 12u) * 24, j < 12u ? 33 + (int32_t)(j / 6u) * 13 : 54,
+                         j < 12u ? 12 : 18, j < 12u ? 9 : 7, 1u << j, lt_lb, lt_mb, lt_db);
+            for (j = 0; j < 16u; j++)
+                gl_light(9 + (int32_t)j * 14, 90, 11, 24, 1u << WK[j], lt_lk, lt_mk, lt_dk);
+            for (j = 0; j < 11u; j++)
+                gl_light(16 + (int32_t)BK_AFTER[j] * 14, 68, 11, 18, 1u << BK[j], lt_lk, lt_mk, lt_dk);
+            t[0] = 0;
+            text_cat(t, GL_VER);
+            version_text(t + sizeof GL_VER - 1u);
+            text_cat(t, ": ");
+            num_cat((int32_t)n_bank, t);
+            text_cat(t, " BREAKS");
+            if (n_user) {
+                text_cat(t, " AND ");
+                num_cat((int32_t)n_user, t);
+                text_cat(t, " OF YOURS");
+            }
+            cv_text(4, 128, &FONT_XS, t, C_GRAY);
+        } else {
+            cv_rect(2, 0, 236, 16, C_BLOCK);
+            text_in(2, 0, 236, 16, break_name(set.brk), C_WHITE, 0, 1);
+            for (j = 0; j < 236u; j++) {
+                const uint8_t *w = wave_b[j * 240u / 236u];
+                wave_col(2 + (int32_t)j, 24, w[0] * 7 / 44, w[1], w[2], w[3], 255u, SS_WS[strip_style()], 0);
+                wave_col(2 + (int32_t)j, 56, clamp(w[0], 0, 22), w[1], w[2], w[3], 255u, ws_style(), 0);
+            }
+            if (glk_get(GLK_WAVES) >= WS_N) {
+                t[0] = 0;
+                text_cat(t, "THE STRIP: ");
+                text_cat(t, SS_NAME[strip_style()]);
+                cv_text(4, 82, &FONT_XS, t, C_GRAY);
+            }
+            for (j = 0; j < SFX_N - 1u && !LB_CUT_SFX; j++) {
+                uint32_t on = set.sfx_on >> j & 1u;
+                x = 3 + (int32_t)(j % 4u) * 59;
+                y = 96 + (int32_t)(j / 4u) * 25;
+                t[0] = (char)('1' + j);
+                t[1] = ' ';
+                t[2] = 0;
+                text_cat(t, SFX_NAME[j + 1u]);
+                cv_rect(x, y, 57, 22, on ? C_HI : C_BLOCK);
+                text_in(x, y, 57, 22, t, on ? C_BLACK : C_GRAY, 0, 0);
+            }
+        }
+        cv_oy = 0;
+        cv_blit(0, 44u + s * 60u);
+    }
+}
+static const page_t GL_DOOR = {.say = GL_SAY, .name = gl_name, .value = gl_value, .wait = gl_wait, .turn = gl_turn, .presets = gl_presets,
+    .algo = gl_presets, .white = gl_white, .lit = gl_lit, .draw = gl_draw};
 
-/* LOAF BREAKER (0.9.2, FLEXOR): HOME's SETTINGS, the waveform's settings where it is played: K1 VIEW (the waveform or
- * the slices; HOME held still flips it), K2 WAVE TYPE (REKORDBOX, SERATO; SYSTEM EFFECTS' K3 until 0.9.24), K3 WAVE ZOOM (SYSTEM
- * SETUP's K2 until 0.9.1), K4 BREAK TIME (SYSTEM MIDI's K4 until 0.9.1). VIEW saved in bkeys.bk[BK_VIEW] */
-static const char *const HSET_NAME[4] = {"VIEW", "WAVE TYPE", "WAVE ZOOM", "BREAK TIME"};
+/* BREAK TIME: REC + SELECT, any page, and the BTM key (main.c, held.c) */
 static const char *const BT_NAME[4] = {"NORMAL", "HALF", "HALF FAST", "DOUBLE"};
 static const uint8_t BT_B[4] = {0u, 1u, 3u, 2u};   /* (bk[BK_BHALF] of each: DOUBLE 2, which an older firmware reads
                                           * as NORMAL) */
@@ -808,47 +338,30 @@ static uint32_t bt_bpos(uint32_t p)       /* (BRK SEQ in the break's own 16ths: 
     uint32_t m = bt_mode();
     return m == 1u ? p >> 1 : m == 3u ? 2u * p + 1u : p;
 }
-static void hset_value(int i, char *t)
+static void hset_value(int i, char *t)   /* (i: 3, of DISPLAY's four until 24 Dec 2026: VIEW is SEL + HOME, the wave's two are SCREEN's) */
 {
+    (void)i;
     t[0] = 0;
-    text_cat(t, i == 0 ? (ui.blocks ? "SLICES" : "WAVEFORM") : i == 1 ? WS_NAME[ws_style()]   /* (0.9.70: 3 BAND, BLUE) */
-                : i == 2 ? CDJ_ZNAME[set.wzoom % CDJ_ZN] : BT_NAME[bt_mode()]);
+    text_cat(t, BT_NAME[bt_mode()]);
 }
 static void hset_turn(int i, int32_t d)
 {
-    char t[16];
-    if (i == 0) {
-        ui.blocks = d > 0 ? 1u : 0u;     /* (right the slices, left the waveform) */
-        set.bkeys.bk[BK_VIEW] = ui.blocks;
-    } else if (i == 1)                   /* (0.9.70, FLEXOR: RGB, SERATO, 3 BAND, BLUE) */
-        set.wstyle = (uint8_t)clamp((int32_t)ws_style() + (d > 0 ? 1 : d < -1 ? (int32_t)d : -1), 0, WS_N - 1);   /* (the Studio: -3 back to RGB) */
-    else if (i == 2)
-        set.wzoom = (uint8_t)clamp((int32_t)(set.wzoom % CDJ_ZN) + (d > 0 ? 1 : -1), 0, CDJ_ZN - 1);
-    else {
-        static uint32_t bt_gt;           /* (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur
+    static uint32_t bt_gt;               /* (5 Dec 2026, FLEXOR: "jongler entre le half et le half fast sans retomber sur
                                           * le normal ... une petite sécurité ... mais il faut que je puisse y retourner
                                           * rapidement quand même"): come down from HALF FAST, HALF holds while the turn
                                           * goes on; a pause of BT_GUARD_MS, then a detent left, NORMAL */
-        uint32_t m = bt_mode();
-        if (d < 0 && m == 1u && bt_gt && !off_hold && plat_ms() - bt_gt < BT_GUARD_MS) {   /* (off_hold: the VST looking ahead) */
-            bt_gt = plat_ms();
-            return;
-        }
-        bt_gt = d < 0 && m == 2u ? plat_ms() : 0u;
-        set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)m + (d > 0 ? 1 : -1), 0, 3)];   /* (13 Dec 2026: DOUBLE last) */   /* (right HALF: a 115
-                                          * break under a 230 kick at its own speed; then HALF FAST) */
+    uint32_t m = bt_mode();
+    (void)i;
+    if (d < 0 && m == 1u && bt_gt && !off_hold && plat_ms() - bt_gt < BT_GUARD_MS) {   /* (off_hold: the VST looking ahead) */
+        bt_gt = plat_ms();
+        return;
     }
+    bt_gt = d < 0 && m == 2u ? plat_ms() : 0u;
+    set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)m + (d > 0 ? 1 : -1), 0, 3)];   /* (13 Dec 2026: DOUBLE last) */   /* (right HALF: a 115
+                                          * break under a 230 kick at its own speed; then HALF FAST) */
     changed();
-    hset_value(i, t);
-    app_say(HSET_NAME[i & 3], t);
+    app_say("BREAK TIME", BT_NAME[bt_mode()]);
     ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-}
-static void strip_turn(int32_t d)        /* (0.9.70, FLEXOR) SYSTEM › DISPLAY's PRESETS: the strip's style, round */
-{
-    strip_put((strip_style() + (d > 0 ? 1u : SS_N - 1u)) % SS_N);
-    set_dirty = 1u;
-    app_say("STRIP", SS_NAME[strip_style()]);
-    ui.redraw |= RG_ALL;
 }
 static void break_ask(uint32_t i);
 /* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME › SPLIT; redone 8 Dec 2026 (FLEXOR: "la
@@ -2242,55 +1755,6 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
 }
 static const page_t CH_DOOR = {.say = CH_SAY, .part = CH_PART, .here = ch_here, .name = ch_name, .value = ch_value, .norm = ch_norm,
     .wait = ch_wait, .turn = ch_turn, .presets = ch_presets, .draw = ch_draw};
-static void draw_hset(void)
-{
-    uint32_t i;
-    char t[48], v[16];
-    cv_begin(240, 52, C_BLACK);          /* the four, as cards: the name, the value large (K1-K4 left to right) */
-    for (i = 0; i < 4u; i++) {
-        int32_t x = 2 + (int32_t)i * 60;
-        cv_rect(x, 0, 56, 50, C_BLOCK);
-        {                                /* (the name a word a line: the card's width) */
-            const char *n = HSET_NAME[i];
-            uint32_t j = 0u;
-            while (n[j] && n[j] != ' ')
-                j++;
-            t[0] = 0;
-            text_cat(t, n);
-            t[j] = 0;
-            cv_text(x + 4, 3, &FONT_XS, t, C_GRAY);
-            if (n[j])
-                cv_text(x + 4, 13, &FONT_XS, n + j + 1, C_GRAY);
-        }
-        hset_value((int)i, t);
-        text_in(x, 24, 56, 26, t, C_HI, 1, 0);   /* (15 Dec 2026: centred in its card) */
-    }
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);          /* what they do */
-    t[0] = 0;
-    text_cat(t, set.bkeys.bk[BK_BHALF] & 1u ? "THE BREAK AT HALF: " : bt_mode() == 3u ? "THE BREAK AT DOUBLE: "
-                : "THE BREAK AT THE TEMPO: ");
-    tenths_text((int32_t)set.tempo_x10 * (bt_mode() == 3u ? 2 : 1) / ((set.bkeys.bk[BK_BHALF] & 1u) ? 2 : 1), v);
-    text_cat(t, v);
-    text_cat(t, " BPM");
-    {                                    /* (0.9.70, FLEXOR: PRESETS, the strip's style) */
-        char sv[32] = "PRESETS: THE STRIP ";
-        text_cat(sv, SS_NAME[strip_style()]);
-        cv_text(6, 2, &FONT_XS, sv, C_HI);
-    }
-    {                                    /* (19 Dec 2026, FLEXOR: HOME › KICKS's view, the scrolling wave; BRK SEQ's 16 /
-                                          * 32, 6 Dec 2026, its ALGORITHM's before, SEL + ALGORITHM's) */
-        char sv[40] = "ALGORITHM: KICKS VIEW ";
-        text_cat(sv, KKV_NAME[kkv_view()]);
-        cv_text(6, 14, &FONT_XS, sv, C_HI);
-        sv[0] = 0;
-        text_cat(sv, "SEL + ALGORITHM: BRK SEQ ");
-        text_cat(sv, pl_v16() ? "16 STEPS" : "32 STEPS");
-        cv_text(6, 26, &FONT_XS, sv, C_HI);
-    }
-    cv_text(6, 38, &FONT_XS, t, C_DIM);
-    cv_blit(0, 140);
-}
 
 /* BRK SEQ's door (ui/page.h, 24 Dec 2026): the row in hand is ui.plane, no part of its own */
 static const char *pl_dname(uint32_t p, uint32_t k) { (void)p; return pl_kname((int)k); }
@@ -2329,17 +1793,26 @@ static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now;
 static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dvalue, .wait = pl_dwait, .turn = pl_dturn, .presets = pl_presets,
     .algo = pl_algo, .white = pl_white, .lit = pl_lit, .clear = pl_clear, .copy = pl_copy, .view = pl_view, .load = pl_load, .draw = pl_draw};
 
-/* the door of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill */
-static const page_t GL_DOOR = {0};
 #ifdef PLAT_HOST
 static int st_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) spt N D: SPLIT's setting SPT_* N turned D detents, as the
-                                          * page that has it does, the SPL key held, the Studio */
+                                          * page that has it does, the SPL key held, the Studio; glo N PLACE: GLO's knob GLK_* N at that place of
+                                          * its list, or past its end, the mix a save may have; 12 to 15: the screen effects' four that have no
+                                          * page any more (AMOUNT, on a KICK, at a DROP, LENGTH), as a save holds them */
 {
-    int d = atoi(b);
+    int d = atoi(b), n = atoi(a);
+    uint8_t *const M[4] = {&set.scrfx, &set.sfx_kick, &set.sfx_drop, &set.sfx_len};
+    if (!strcmp(cmd, "glo")) {
+        if (n < GLK_N)
+            glk_put((uint32_t)n, (uint32_t)d);
+        else
+            *M[(n - GLK_N) & 3] = (uint8_t)d;
+        changed();
+        return 1;
+    }
     if (strcmp(cmd, "spt"))
         return 0;
     for (; d; d += d > 0 ? -1 : 1)
-        split_turn(atoi(a) % SPT_N, d > 0 ? 1 : -1);
+        split_turn(n % SPT_N, d > 0 ? 1 : -1);
     return 1;
 }
 static int st_probe(const char *name, int *v)   /* (host.c PROBE[]) the loop's 32 16ths as CHAOS plays them in this loop, against the break:
@@ -2350,6 +1823,8 @@ static int st_probe(const char *name, int *v)   /* (host.c PROBE[]) the loop's 3
     uint32_t i, n = 0u, n1 = 0u, nk = 0u, h = 2166136261u;
     if (!strncmp(name, "gen", 3) && name[3] >= '0' && name[3] < '4' && !name[4])
         return *v = (int)((&set.gen.complexity)[name[3] - '0'] * 100.0f + 0.5f), 1;
+    if (!strncmp(name, "sfxs", 4) && name[4] >= '0' && name[4] < '4' && !name[5])   /* (sfxs0 to 3: the effects' AMOUNT, KICK, DROP, LENGTH) */
+        return *v = name[4] == '0' ? set.scrfx : name[4] == '1' ? set.sfx_kick : name[4] == '2' ? set.sfx_drop : set.sfx_len, 1;
     if (strncmp(name, "chmv", 4) && strcmp(name, "chsum"))
         return 0;
     for (i = 0; b && i < 32u; i++) {

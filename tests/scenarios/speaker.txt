@@ -1,5 +1,5 @@
 # LOAF BREAKER (28 Nov 2026, 0.9.98, a player's ask, FLEXOR: "une petite fonction pour aider ce monsieur": recording
-# the FM-1 on a laptop over USB, its speaker played too): MIX › LEVELS K4 SPEAKER, ON / USB OFF / OFF. USB OFF cuts the
+# the FM-1 on a laptop over USB, its speaker played too): SPEAKER, ON / USB OFF / OFF (GLO, SETUP K2; LFO's until 24 Dec 2026). USB OFF cuts the
 # speaker while a computer is connected (the simulator: its "usb plug" / "usb unplug"), OFF always; the headphones
 # always play (the jack in: never cut). Cut, the USB audio is taken at full level and MASTER put on it by the app, so
 # the recording's level never moves; the speaker's gain is 0.
@@ -8,12 +8,13 @@ wait 4200
 expect spk 0
 expect spkcut 0
 expect usb_audio_full 0
-tap LFO
+go SETUP
+texts
 wait 200
-expect page 5
-expect mpage 0
-turn K4 1 10
+expect_text SPEAKER
+turn K2 1 10
 wait 200
+expect_text USB OFF
 expect spk 1
 # a computer is connected (the simulator's session): the speaker cut, the USB audio full
 expect spkcut 1
@@ -42,14 +43,14 @@ jack out
 wait 100
 expect spkcut 1
 # OFF: cut without a computer too
-turn K4 1 10
+turn K2 1 10
 wait 200
 expect spk 2
 usb unplug
 wait 100
 expect spkcut 1
 # ON: never
-turn K4 -5 10
+turn K2 -5 10
 wait 200
 expect spk 0
 expect spkcut 0

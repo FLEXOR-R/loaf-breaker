@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › LIGHTS. K1 GLOW (the lights at rest, every button and key; OFF .. 7, 6 as
-# before), K2 PULSE (on the tempo while PLAY runs: OFF, KICK, 1/8, 1/4, 1/2, BAR), K3 PULSE ON (BUTTONS, WHITE KEYS,
-# BLACK KEYS, ALL KEYS, EVERYTHING), K4 STYLE (FLASH, FADE, BREATHE, BLINK, CHASE). The step playing on SEQ at the
-# middle level, the SEL functions mid while SEL is held.
+# LIGHTS (0.9.57, FLEXOR), one knob since 24 Dec 2026 (SPEC 2.8): GLO, SETUP K1: OFF, GLOW 1 to 7 (the lights at rest, every button and key; 6 as before),
+# PULSE (every key a flash on each kick, the glow as it came). The four settings of the page of before, GLOW, PULSE (KICK, 1/8, 1/4, 1/2, BAR), PULSE ON
+# (BUTTONS, WHITE KEYS, BLACK KEYS, ALL KEYS, EVERYTHING) and STYLE (FLASH, FADE, BREATHE, BLINK, CHASE), play as a save has them, the card says YOURS until
+# it is turned, and past the list's end they are found again. The step playing on SEQ at the middle level, the SEL functions mid while SEL is held.
 #   app/build/host/loaf-breaker_host tests/scenarios/lights.txt app/build/scenarios
 wait 4200
 layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
@@ -9,50 +9,90 @@ tap HOME
 wait 300
 expect lglow 6
 expect lpulse 0
-go LIGHTS
+go SETUP
+texts
 wait 630
 expect page 3
-expect gpage 7
+expect gpage 2
+expect_text THE MACHINE ITSELF
+expect_text GLOW 6
+expect_text VERSION DEV: 6 BREAKS
 expect ldimk 25
 expect llitk 2
 shot lights_page.png
 # GLOW: down to OFF, nothing at rest; back to 6
+texts
 turn K1 -6 10
 wait 300
 expect lglow 0
 expect ldimk 0
 expect ldimb 0
+expect_text OFF
+turn K1 -1 10
+wait 200
+expect lglow 0
 turn K1 6 10
 wait 300
 expect lglow 6
-# the PULSE: 1/4 on every key, FADE
-turn K2 3 10
-turn K4 1 10
-wait 200
-expect lpulse 3
+expect lpulse 0
+# PULSE, after GLOW 7, the list's last: on the kick, every key, a flash; the glow as it came
+turn K1 2 10
+wait 300
+expect lglow 6
+expect lpulse 1
 expect lon 3
-expect lstyle 1
+expect lstyle 0
+expect_text PULSE
 tap PLAY
 wait 1500
 shot lights_pulse.png
-# at a beat: every key lit (FADE's first fifth), then mid, then at rest: one of them shows within a beat
+# a save's own mix: 1/4 on every key, FADE; YOURS. At a beat: every key lit (FADE's first fifth), then mid, then at rest: one of them shows within a beat
+glo 4 423
+wait 200
+expect lglow 6
+expect lpulse 3
+expect lon 3
+expect lstyle 1
+expect_text YOURS
 wait 30
 shot lights_pulse2.png
 # CHASE: one key running, the one before it mid
-turn K4 3 10
+glo 4 1143
 wait 400
 expect lstyle 4
 expect llitk <5
 expect lmidk >0
 shot lights_chase.png
 # EVERYTHING
-turn K3 1 10
+glo 4 1191
 wait 300
 expect lon 4
 shot lights_all.png
-turn K2 -3 10
+# turned, it leaves for the list's end, and one more finds it again; the same on the left
+turn K1 -1 10
+wait 200
+expect lpulse 1
+expect lon 3
+expect lstyle 0
+turn K1 1 10
+wait 200
+expect lglow 6
+expect lpulse 3
+expect lon 4
+expect lstyle 4
+turn K1 1 10
+wait 200
+expect lglow 0
+expect lpulse 0
+turn K1 -1 10
+wait 200
+expect lon 4
+expect lpulse 3
+turn K1 1 10
+turn K1 6 10
 wait 300
 expect lpulse 0
+expect lglow 6
 tap PLAY
 wait 300
 # SEQ: the step playing at the middle level (a lane's page)
@@ -73,11 +113,18 @@ shot lights_sel.png
 release SEL
 wait 300
 expect lmidb 0
-# saved, kept at a restart
+# saved, kept at a restart: a mix is a save's as well as a place of the list
+glo 4 1191
+wait 200
 tap SAVE
 wait 600
 reboot
 wait 4200
 expect lglow 6
+expect lpulse 3
 expect lon 4
 expect lstyle 4
+texts
+go SETUP
+wait 300
+expect_text YOURS

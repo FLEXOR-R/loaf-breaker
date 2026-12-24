@@ -32,8 +32,6 @@ chskey S5 its function has moved
 kill S5 its function has moved
 reset S5 its function has moved
 resetall S5 its function has moved
-speaker S5 its function has moved
-strip S5 its colours come with SCREEN's K2 WAVES (2.8): no wheel turns them until then
 
 # S6
 firstboot S6 firstplay takes its place

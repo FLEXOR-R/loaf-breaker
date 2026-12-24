@@ -108,10 +108,7 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_MO, 1, PG_OVL, AT_(opage), 6, AT_NO, 0},
     {R_SY, 0, PG_GLOBAL, AT_(gpage), 0, AT_NO, 0},
     {R_SU, 1, PG_GLOBAL, AT_(gpage), 2, AT_NO, 0},
-    {R_SU, 1, PG_GLOBAL, AT_(gpage), GP_LIGHTS, AT_NO, 0},
-    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},       /* (SCREEN FX, SCREEN SET, DISPLAY) */
-    {R_SC, 2, PG_GLOBAL, AT_(gpage), 4, AT_NO, 0},
-    {R_SC, 2, PG_HSET, AT_NO, 0, AT_NO, 0},
+    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},
     {R_RS, 0, PG_GLOBAL, AT_(gpage), 5, AT_NO, 0},
 };
 #define AT_N (sizeof AT / sizeof AT[0])
@@ -420,12 +417,6 @@ static int pg_algo0(uint32_t r, int32_t d)
         break;
     case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
-    case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
-        if (r == R_SY)
-            notes_ch_turn(d);
-        else
-            foot_say(GL_KNOBS);
-        break;
     case D_RS: track_turn(3, d); break;  /* (what it resets) */
     default: return 0;
     }
@@ -444,12 +435,7 @@ static int pg_presets0(uint32_t r, int32_t d)
     case D_DR: perc_kit_turn(d); break;
 #endif
     case D_FX: case D_SP: fx_type_turn(d); break;
-    case D_GL: case D_RS:
-        if (r == R_SY && !ui.rst_ask)
-            notes_in_turn(d);
-        else
-            foot_say(GL_KNOBS);
-        break;
+    case D_RS: foot_say(GL_KNOBS); break;
     default: return 0;
     }
     return 1;
