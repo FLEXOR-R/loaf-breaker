@@ -2465,7 +2465,7 @@ static void test_overload_kick(void)
     mb_fresh();
     brk_fx_set(&p);
     brk_fx_set_kick_slot(0u, &ks);
-#define OVK_BLOCK() do { for (i = 0; i < BLOCK; i++) kx[i] = buf[i]; brk_fx_kick(kx, BLOCK); \
+#define OVK_BLOCK() do { for (i = 0; i < BLOCK; i++) kx[i] = buf[i]; brk_fx_kick(kx, BLOCK, 0u); \
                          brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u); } while (0)
     for (b = 0; b < 400u; b++)
         OVK_BLOCK();
@@ -3570,7 +3570,7 @@ static void test_kick_fx(void)
         for (b = 0; b < 8u; b++) {
             for (i = 0; i < BLOCK; i++)
                 x[i] = y[i] = 0.5f * sinf(6.2831853f * 60.0f * (float)(b * BLOCK + i) / (float)BRK_SR);
-            brk_fx_kick(x, BLOCK);
+            brk_fx_kick(x, BLOCK, 0u);
             for (i = 0; i < BLOCK; i++)
                 df[m] += fabsf(x[i] - y[i]);
         }

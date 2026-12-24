@@ -42,6 +42,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   FM-1 gives six hints in their place, on its own screen: after a few seconds without a touch the header says one thing
   to try and its button or keys blink; done once, it never comes back. GLO › SETUP's HINTS turns them off, or back
   on from the first. Yours has none, unless you turn them on.
+- **Every kick of a run is now the same one.** With some distortions (DISTO, ASYM, SCREECH, WRECK's SUB OCT) one kick in two, or one in five, didn't start
+  like the others. The kick's own TREMOLO starts again at each kick. XSB, and X FREQ to OFF and back, act from the next kick: no tick any more.
 - MOTION is in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show it.
 - SEQ while playing: once you edit a step or turn a row's knob, the row you edit stays put until you stop (it went on
   following the bar playing).

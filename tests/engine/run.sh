@@ -22,6 +22,9 @@ done
 # a gapless break change never plays a silence (16 Dec 2026): whatever calls the new break's second bar while written
 "$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_glide.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o -lm -o "$OUT/test_glide"
 "$OUT/test_glide"
+# the kick from hit to hit (24 Dec 2026): every hit the first one, whatever the kick before left; a key as it sounds, no tick
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_hits.c "$OUT"/brk_fx.o "$OUT"/kick.o "$OUT"/brk_math.o -lm -o "$OUT/test_hits"
+"$OUT/test_hits"
 # KICK › MORE › LEVEL's AUTO GAIN (23 Dec 2026), built in whatever the edition (app/lb_custom.h LB_AG)
 for f in brk_fx kick brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_AG=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/ag_$f.o"

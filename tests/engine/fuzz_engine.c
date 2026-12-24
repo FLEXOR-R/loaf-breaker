@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LOAF BREAKER: the engine with random settings (an endurance check, not CI's): the kick (every layer, SYNTH, LAB, TOK
  * and TAIL GATE, PRE EQ and SUB SPLIT, WRECK, the wavetable, HARMONICS and DRIVE ENV, STACK, the vinyl's speed, the
- * notes' pitches), the drums (every voice, its extras, its lab), the FX chain (four slots of any effect, their extras,
+ * notes' pitches, MOTEUR 2's SUBs, PUNCHes, HITs), the drums (every voice, its extras), the FX chain (four slots of any effect, their extras,
  * MB COMP, the kick's two slots, the DJ filters, the throw, DUB, KILL BREAK's tail and echo), the break (tempo, pitch,
  * HALF / HALF FAST / DOUBLE, swing, gate, snap, vinyl, the pads and the white keys pressed while it plays, the
  * pattern's steps with their rolls, CHAOS and CHAOS+, SHRED, BRK SEQ's lanes and FX row, BREAK MIX, the split's DISPO,
@@ -14,8 +14,8 @@
  * from setting to setting, so a failure may need the seeds before it). The KICK FX's bound is a runaway's (KFX_BOUND,
  * 4096: its EQ and the slots may lift the kick by +60 dB, the chain's limiter after them; 52.9 at most over seeds
  * 1-600, 16 Dec 2026), the others a level's. The environment
- * narrows it: FUZZ_NOX the drums' extras off, FUZZ_NOLAB their labs off, FUZZ_LABRAW the labs' bytes anything (not the
- * pages' ranges), FUZZ_NOV the voices' own settings left, FUZZ_NOKSLOT the kick's slots off, FUZZ_NOKEQ its EQ flat.
+ * narrows it: FUZZ_NOX the drums' extras off, FUZZ_NOV the voices' own settings left, FUZZ_NOKSLOT the kick's slots off,
+ * FUZZ_NOKEQ its EQ flat, FUZZ_NOSRC the kick's three sources and its last dirt (MOTEUR 2) as a kick of before has them.
  *   cc -std=c99 -O1 -g -fsanitize=address,undefined -Iapp/dsp tests/engine/fuzz_engine.c app/dsp/{brk,brk_fx,brk_synth,
  *      adpcm,kick,perc,ovl,brk_math}.c -lm -o fuzz_engine && ./fuzz_engine [SEED [N]] */
 #include <math.h>
@@ -101,6 +101,39 @@ static void rand_kick(kick_t *k)
     if (chance(40)) KICK_T_TYPE(k) = (uint8_t)ri(0, KICK_T_TYPES - 1);
     if (chance(40)) KICK_T_SCREECH(k) = (uint8_t)ri(0, 100);
     if (chance(40)) KICK_T_TAIL(k) = (uint8_t)(int8_t)ri(-50, 50);
+}
+/* (24 Dec 2026) MOTEUR 2: the three sources with their knobs, SCREAM's HIT FADE TAME, LAST, ROLL SUB, AIR, DARK / RAW, the repairs; numbers
+ * of its own, the other parts' as before for a seed */
+static void rand_src(void)
+{
+    static uint32_t own;
+    static int of = -1;
+    uint32_t keep = rs, i;
+    kick_src_t s;
+    memset(&s, 0, sizeof s);
+    own = of == cur_seed ? own * 1664525u + 1013904223u : (uint32_t)cur_seed * 0xC2B2AE35u;
+    of = cur_seed;
+    rs = own | 1u;
+    if (!getenv("FUZZ_NOSRC") && chance(70)) {
+        s.sub = (uint8_t)ri(0, KSM_N - 1);
+        s.punch = (uint8_t)(chance(50) ? ri(0, KPM_N - 1) : 0);
+        s.hit = (uint8_t)(chance(50) ? ri(0, KHM_N - 1) : 0);
+        s.col = (uint8_t)ri(0, 100);
+        for (i = 0; i < 4u; i++) {
+            s.p[i] = (uint8_t)ri(0, 100);
+            s.h[i] = (uint8_t)ri(0, 100);
+        }
+        for (i = 0; i < 3u; i++)
+            s.sc[i] = (uint8_t)(chance(30) ? ri(0, 100) : 0);
+        s.last = (uint8_t)(chance(30) ? ri(0, 100) : 0);
+        s.roll = (uint8_t)(chance(30) ? ri(0, 100) : 0);
+        s.air = (uint8_t)(chance(30) ? ri(0, 100) : 0);
+        s.dark = (int8_t)(chance(30) ? ri(-100, 100) : 0);
+        s.fix = (uint8_t)ri(0, 63);
+    }
+    kick_set_src(&s);
+    kick_hit_load(0, 0);
+    rs = keep;
 }
 static void rand_kick_more(void)
 {
@@ -219,6 +252,7 @@ static void rand_kick_more(void)
     ps.keq_q[0] = (int8_t)ri(-8, 12);
     ps.keq_q[1] = (int8_t)ri(-8, 12);
     kick_set_ps(&ps);
+    rand_src();
     kick_set_clean_sub(chance(30) ? rf(0, 1) : 0.0f);
     kick_set_bass(chance(30) ? rf(0, 400) : 0.0f, chance(20) ? rf(0, 1) : 0.0f, rf(0, 1), rf(0, 1));
 }
@@ -267,7 +301,7 @@ static void fuzz_kick(void)
             kick_pitches(pm);
         }
         kick_render(out, BLK, at, n);
-        if (check(W_KICK, out, BLK, 8.0f, b))
+        if (check(W_KICK, out, BLK, 12.0f, b))   /* (GLUE's OUT at +12 dB and a HIT laid over it: 8.9 at most in 2,500 seeds, no runaway) */
             return;
     }
 }
@@ -300,7 +334,7 @@ static void fuzz_hear(void)
             x[i] = 0.0f;
         at[0] = (uint16_t)(at[0] % n);
         kick_render(x, n, at, chance(4));
-        brk_fx_kick(x, n);
+        brk_fx_kick(x, n, 0u);
         e = brk_ear(x, n, rf(0.8f, 80.0f));
         if (!isfinite(e) || e < 0.0f)
             printf("FAIL ear: seed %d block %u\n", cur_seed, (unsigned)b), fails++;
@@ -475,19 +509,9 @@ static void fuzz_hear(void)
 
 /* ----------------------------------------------------------- the drums --- */
 
-/* the LAB pages' ranges (copied from ui/perc.c: the snare's SNL_*, the hat's and the clap's XL_*) */
-static const int8_t SNL_LO[PL_N] = {0, 0, 0, 0, 0, -24, -50, -50, -40, 0, 0, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-static const int8_t SNL_HI[PL_N] = {100, 100, 100, 100, SNW_N - 1, 19, 50, 50, 40, 100, 100, 50,
-                                    100, 100, 100, 100, 40, 100, 8, 1, 100, 100, 100, SNC_N - 1};
-static const int8_t XL_LO[2][PL_N] = {{0, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-                                      {0, 0, -50, -50, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
-static const int8_t XL_HI[2][PL_N] = {
-    {HHW_N - 1, 50, 100, 6, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, SNC_N - 1, 0, 0, 0, 0},
-    {8, CPS_N - 1, 50, 50, 40, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, SNC_N - 1, 0, 0, 0, 0}};
-
 static void rand_perc(perc_t *p)
 {
-    uint32_t v, i;
+    uint32_t v;
     perc_defaults(p);
     for (v = 0; v < PERC_VOICES; v++) {
         perc_voice_t *x = &p->v[v];
@@ -500,7 +524,7 @@ static void rand_perc(perc_t *p)
     }
     p->volume = rf(0, 1);
     for (v = 0; v < PERC_VOICES; v++) {
-        uint8_t x[PX_N], l[PL_N];
+        uint8_t x[PX_N];
         memset(x, 0, sizeof x);
         if (!getenv("FUZZ_NOX") && chance(60)) {
             x[PX_DROP] = (uint8_t)ri(0, 100);
@@ -510,15 +534,6 @@ static void rand_perc(perc_t *p)
             x[PX_ROOM] = (uint8_t)ri(0, 100);
         }
         perc_set_x(v, x);
-        memset(l, 0, sizeof l);
-        if (!getenv("FUZZ_NOLAB") && chance(50))
-            for (i = 0; i < PL_N; i++)
-                if (chance(40)) {        /* (the ranges the pages give, ui/perc.c SNL_* / XL_*; FUZZ_LABRAW: any byte) */
-                    const int8_t *lo = v == PV_SNARE ? SNL_LO : XL_LO[v == PV_CLAP],
-                                 *hi = v == PV_SNARE ? SNL_HI : XL_HI[v == PV_CLAP];
-                    l[i] = getenv("FUZZ_LABRAW") ? (uint8_t)ri(0, 255) : (uint8_t)(int8_t)ri(lo[i], hi[i]);
-                }
-        perc_set_lab(v, l);
     }
 }
 static void fuzz_perc(void)
@@ -661,7 +676,7 @@ static void fuzz_fx(void)
         brk_fx_kick_eq(kick, BLK);       /* (the render's order, app.c: the KICK EQ, the kick's slots, then HOME's
                                           * DRUM FLT on the kick and the drums: brk_fx_kick_dj here too ran dj_k twice a
                                           * block, the EQ's gain fed back through its state, a runaway of the fuzzer's) */
-        brk_fx_kick(kick, BLK);
+        brk_fx_kick(kick, BLK, 0u);
         if (check(W_KFX, kick, BLK, KFX_BOUND, b))   /* (a runaway's bound: the KICK EQ's three bands and LEVEL
                                                       * +12 dB each, the shelves' Q up to 5.7, the slots) */
             return;

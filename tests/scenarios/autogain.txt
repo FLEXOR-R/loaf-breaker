@@ -132,19 +132,20 @@ expect agrest -400
 expect agon 1
 shot autogain_play.png
 # twisted while it plays: the reading follows, its gain held until it comes in again
+# (-495: -470 until every kick of a run is the first one, 24 Dec 2026: 909 DRIVE reads a half dB more)
 turn PRESET 1 10
 wait 2500
 expect kslot 1
 expect agold 0
-expect aggain -470
+expect aggain -495
 kset disto 80
 wait 100
 expect agold 1
-expect aggain -470
+expect aggain -495
 wait 2500
 expect agold 0
 expect agread <80
-expect aggain -470
+expect aggain -495
 turn PRESET -1 10
 wait 700
 expect aggain 0

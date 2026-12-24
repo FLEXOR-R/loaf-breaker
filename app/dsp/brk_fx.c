@@ -1500,11 +1500,17 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
     case FXT_TREMOLO: {                  /* its shape on the tempo: both sides together, or across (pan), the edges
                                           * smoothed */
         static const uint8_t SH[4] = {MOD_SINE, MOD_TRI, MOD_SQUARE, MOD_SAW};
-        float m = 0.5f + 0.5f * brk_mod_wave(SH[c->qi & 3u], s->ph), gl, gr;
+        float q = c->q[0], m, gl, gr;
+        if (s->w && !--s->w) {           /* (24 Dec 2026: in the kick's FX, a hit: the cycle from its open side, each kick the same;
+                                          * it ran on: two kicks in turn at 1/2, another at each PLAY) */
+            s->ph = 0.25f * (float)(0xE3u >> 2u * c->qi & 3u);   /* (SINE 3/4, TRI 0, SQUARE 1/2, SAW 3/4) */
+            q = 1.0f;
+        }
+        m = 0.5f + 0.5f * brk_mod_wave(SH[c->qi & 3u], s->ph);
         gl = 1.0f - c->b * m;
         gr = 1.0f - c->b * (c->g * (1.0f - m) + (1.0f - c->g) * m);
-        s->lp[0] += (gl - s->lp[0]) * c->q[0];
-        s->lp[1] += (gr - s->lp[1]) * c->q[0];
+        s->lp[0] += (gl - s->lp[0]) * q;
+        s->lp[1] += (gr - s->lp[1]) * q;
         yl *= s->lp[0];
         yr *= s->lp[1];
         s->ph += c->a;
@@ -1885,7 +1891,7 @@ void brk_fx_post(const float *in, const float *echo, const float *verb, const fl
 /* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
  * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
  * chain is off */
-void brk_fx_kick(float *x, uint32_t n)
+void brk_fx_kick(float *x, uint32_t n, uint32_t hit)
 {
     uint32_t k, any = 0u, sk = shed_k;
     for (k = 0; k < BRK_KFX_SLOTS; k++)
@@ -1895,6 +1901,8 @@ void brk_fx_kick(float *x, uint32_t n)
         fxx_get(k, fslot(k)->type < BRK_NFXT ? fslot(k)->type : FXT_EMPTY, &xx);
         mod_block(k, n, xx.x);
         slot_block(k, xx.x);
+        if (sc[k].type == FXT_TREMOLO)
+            st[k].w = hit;
     }
     for (k = BRK_FX_ALL; k-- > BRK_FX_SLOTS;) {
         if (sk && sc[k].on) {
