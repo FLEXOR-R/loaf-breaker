@@ -198,6 +198,8 @@ stepnote
 notekeys
 brkglide
 chain
+chainwheel
+chainboot
 splitdispo
 brkpick
 wavetable

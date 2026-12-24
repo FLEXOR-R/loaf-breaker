@@ -603,9 +603,73 @@ static void trk_item_text(const track_t *t, uint32_t i, char *s, char *r)   /* "
  * patterns and presets then B1-B8): each place to its own end, then the next, round; a pattern picked by hand ends it
  * (app.c ch_* / bch_*). 24 Dec 2026: one page, K1 the sixteen, C1-C8 then B1-B8 (ui.chn_c 0..15) ---- */
 #define CHN_BRK (ui.chn_c > 7u)
+/* (24 Dec 2026, the players' review: a chain on a MIDI clock came back as one pattern after a power-off) The chain picked is what SAVE keeps:
+ * set2.chp 1 + C, 0 none (a B chain: none), its bit 7 the line below said. A chain that can't play any more stays written there until
+ * another pattern or chain comes: the FM-1 opens on the pattern, nothing saved is changed by a power-on */
+static uint8_t ch_kept;                  /* (what is picked, as last looked at) */
+static uint8_t ch_song;                  /* (CHAIN opened for the first time on a save with a song of its own: said a frame later, over the
+                                          * page's title) */
+static void chain_keep(int moved)
+{
+    uint8_t v = (uint8_t)((ch_pend >= 0 && chain_ok((uint32_t)ch_pend) ? ch_pend : ch_run >= 0 ? (int32_t)ch_home : -1) + 1);
+    if (v != ch_kept || (moved && v != (set2.chp & 15u))) {
+        ch_kept = v;
+        set2.chp = (uint8_t)((set2.chp & 0x80u) | v);
+        set_dirty = 1u;
+    }
+    if (ch_song) {
+        ch_song = 0u;
+        set2.chp |= 0x80u;               /* (kept at the next SAVE) */
+        head_say(HD_TRACKS, 3500u);
+    }
+}
+static int trk_wrote(void)               /* (a track somebody wrote: not the one every FM-1 started with, trk_defaults', nor one emptied) */
+{
+    static const uint8_t T1[2][5] = {{1u, 2u, TI_DROP, 3u, TI_END}, {4u, 4u, 1u, 8u, 1u}};
+    const track_t *k = pats.trk;
+    uint32_t t;
+    int n = k->it[0] != TI_END && (memcmp(k->it, T1[0], 5u) || memcmp(k->rep, T1[1], 5u));
+    for (t = 1; t < NTRACKS; t++)
+        n |= k[t].it[0] != TI_END;
+    return n;
+}
+static void cn_in(uint32_t p) { (void)p; ch_song = !(set2.chp & 0x80u) && trk_wrote(); }
+static void cn_load(void)                /* a power-on: the chain kept, picked as the wheel picks it, stopped, from its first step, with that
+                                          * pattern's own kick and break */
+{
+    uint32_t c = (set2.chp & 15u) - 1u, p = pat_cur(), was = p;
+    uint8_t d = set_dirty;
+    int on = ch_seen >= 0;               /* (a RESET: on already, the chain it plays is what it was) */
+    ch_kept = (uint8_t)(on && ch_run >= 0 ? ch_home + 1u : 0u);
+    if (on)
+        return;
+    if (c < 8u && chain_ok(c)) {
+        int32_t r = chain_after(set2.chn, c, 7u);
+        if (pat_go(set2.chn[c][r] - 1u)) {
+            pat_apply();
+            ch_run = (int8_t)c;
+            ch_home = (uint8_t)c;
+            ch_rnd = 0u;
+            ch_pos = (int8_t)r;
+            ch_kept = (uint8_t)(c + 1u);
+            p = pat_cur();
+        }
+    }
+    ch_seen = (int32_t)p;
+    if (p != was && kfxm.sck[p] && kfxm.sck[p] <= KICK_MEMS)
+        kick_mem_go(kfxm.sck[p] - 1u);
+    if (p != was && kfxm.scb[p] && kfxm.scb[p] <= n_breaks) {
+        set.brk = (uint8_t)(kfxm.scb[p] - 1u);
+        wk_follow();
+        brk_set_break(break_load(set.brk));   /* (the audio isn't running yet) */
+        split_push();
+    }
+    set_dirty = d;
+}
 static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
     int32_t p = (int32_t)pat_cur(), r;
+    int moved = p != ch_seen;
     if (TRK_ON) {
         ch_run = ch_pend = -1;
         ch_next = -1;
@@ -679,6 +743,7 @@ static void chain_poll(void)             /* each frame: the patterns' chain play
         }
     }
 #endif
+    chain_keep(moved);
 }
 /* (8 Dec 2026, FLEXOR: "quand je mets sur pause, si je suis en train d'utiliser une chaîne ... il faudra revenir sur le
  * premier pattern. Comme ça, quand je relance, ça relance la chaîne"): stopped while a chain still plays (the one picked,
@@ -832,11 +897,17 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 text_in(x, y, 28, ch, t, now || nxt ? C_BLACK : C_WHITE, 0, 0);
             }
         }
-        if (MS_THEN && !brk && chain_count(c)) {   /* (THEN: LOOP, x2 > the next chain, amber with a drop, STOP) */
+        if (MS_THEN && !brk && chain_count(c)) {   /* (THEN: LOOP, x2 > the next chain, amber with a drop, STOP; one that
+                                          * can't play: how many patterns of how many, 3/4) */
             static const char *const TS[TH_N] = {"LOOP", "X1 >", "X2 >", "X4 >", "X8 >", "X1 >", "X2 >", "X4 >", "X8 >", "STOP"};
-            uint32_t v = ch_then(c);
-            cv_rect(x, 129, 28, 14, v > 4u && v < TH_STOP ? C_AMB : C_BLOCK);
-            text_in(x, 129, 28, 14, TS[v], v > 4u && v < TH_STOP ? C_BLACK : v ? C_WHITE : C_GRAY, 0, 0);
+            uint32_t v = ch_then(c), n = chain_count(c);
+            int ok = chain_ok(c), dr = ok && v > 4u && v < TH_STOP;
+            t[0] = (char)('0' + n);
+            t[1] = '/';
+            t[2] = n < 4u ? '4' : '8';
+            t[3] = 0;
+            cv_rect(x, 129, 28, 14, dr ? C_AMB : C_BLOCK);
+            text_in(x, 129, 28, 14, ok ? TS[v] : t, dr ? C_BLACK : v && ok ? C_WHITE : C_GRAY, 0, 0);
         }
     }
 }
@@ -1601,5 +1672,5 @@ static void drop_clip(void);             /* (main.c) */
 static int dp_copy(void) { drop_clip(); return 1; }
 static const page_t DP_DOOR = {.say = DP_SAY, .part = DP_PART, .name = dp_name, .value = dp_value, .norm = dp_norm, .wait = dp_wait,
     .turn = dp_turn, .presets = dp_presets, .copy = dp_copy, .draw = env_draw};
-static const page_t CN_DOOR = {.say = CN_SAY, .name = cn_name, .value = cn_value, .wait = cn_wait, .turn = cn_turn, .algo = chain_algo,
+static const page_t CN_DOOR = {.say = CN_SAY, .in = cn_in, .load = cn_load, .name = cn_name, .value = cn_value, .wait = cn_wait, .turn = cn_turn, .algo = chain_algo,
     .draw = env_draw};

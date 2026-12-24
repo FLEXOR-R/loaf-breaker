@@ -290,6 +290,9 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
         sscanf(plat_host_line, " %*s %u %u %u", &w[0], &w[1], &w[2]);
         kfxm.sck[p] = (uint8_t)w[1];
         kfxm.scb[p] = (uint8_t)w[2];
+    } else if (!strcmp(cmd, "song")) {   /* (a track written on an older firmware: P1, P2) */
+        pats.trk[1].it[0] = 1u;
+        pats.trk[1].it[1] = 2u;
     } else if (!strcmp(cmd, "thrufx"))
         set.drums_chain = a[0] == '1';
     else if (!strcmp(cmd, "core2")) {

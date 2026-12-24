@@ -10,3 +10,4 @@ kickkeep
 kickstudio
 autogain
 kickcpu
+chainwheel
