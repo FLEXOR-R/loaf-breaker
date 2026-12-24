@@ -100,7 +100,7 @@ static int lane_ok(uint32_t sl)          /* (a lane ALGORITHM stops on: the patt
 static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
 static void step_say(const char *what);
 static void seq_value(int i, char *t);
-enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
+enum { UNDO_PASTE = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
 static void undo_mark(uint32_t what);
 static uint32_t n_slices(void)
 {
@@ -225,7 +225,7 @@ static void pat_copy_paste(void)
         app_say("COPIED", t);
         return;
     }
-    undo_mark(UNDO_CLEAR);
+    undo_mark(UNDO_PASTE);
     pat_give(&clip_pat, cur);
     int_text(clip_from + 1, t + 1);
     int_text((int32_t)all + 1, u);
