@@ -1988,24 +1988,17 @@ static void kick_syn_sw(int8_t *sy)      /* (10 Dec 2026: the CPU page's RUMBLE 
     if (co_off(KICK_CO_ASYM))
         sy[KS_ASYM] = 0;
 }
-static void kick_send(void)
+static void kick_now(kick_t *k, int8_t *sy)   /* (24 Dec 2026) the kick as the engine gets it: MORPH's, less what is switched off. Its
+                                          * picture (ui/kick.c) draws this one */
 {
     uint32_t m = set.kmorph > 100u ? 100u : set.kmorph, i, j;
-    if (!m) {
-        kick_t k = set.kick;
-        int8_t sy[KS_N];
-        memcpy(sy, set.ksyn, sizeof sy);
-        kick_sw(&k);
-        kick_set(&k);
-        kick_syn_sw(sy);
-        kick_set_synth(sy);
-    } else {
-        kick_t k = set.kick;
+    *k = set.kick;
+    memcpy(sy, set.ksyn, KS_N);
+    if (m) {
         const kick_t *b = kmem_at(set.kmorph_to % KICK_MEMS);
-        int8_t sy[KS_N];
         float t = (float)m * 0.01f;
         for (i = 0; i < KICK_LAYERS; i++) {
-            kick_layer_t *l = &k.l[i];
+            kick_layer_t *l = &k->l[i];
             const kick_layer_t *o = &b->l[i];
             l->level += (o->level - l->level) * t;
             l->pitch += (o->pitch - l->pitch) * t;
@@ -2031,14 +2024,20 @@ static void kick_send(void)
                     l->rsv[j] = (uint8_t)(int8_t)morph_i((int8_t)l->rsv[j], (int8_t)o->rsv[j], m);
             }
         }
-        k.intensity += (b->intensity - k.intensity) * t;
+        k->intensity += (b->intensity - k->intensity) * t;
         for (j = 0; j < KS_N; j++)
             sy[j] = (int8_t)morph_i(set.ksyn[j], ksmem_at(set.kmorph_to % KICK_MEMS)[j], m);
-        kick_sw(&k);
-        kick_set(&k);
-        kick_syn_sw(sy);
-        kick_set_synth(sy);
     }
+    kick_sw(k);
+    kick_syn_sw(sy);
+}
+static void kick_send(void)
+{
+    kick_t k;
+    int8_t sy[KS_N];
+    kick_now(&k, sy);
+    kick_set(&k);
+    kick_set_synth(sy);
     kick_set_clean_sub(co_off(KICK_CO_CSUB) ? 0.0f : (float)(set.csub > 100u ? 100u : set.csub) * 0.01f);
     klab_send();
 #if LB_AG
