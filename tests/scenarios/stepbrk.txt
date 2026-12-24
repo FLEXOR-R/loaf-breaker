@@ -53,6 +53,11 @@ tap PLAY
 wait 600
 tapkey w9
 wait 200
+expect recstep 9
+expect bs4 229540
+# (PATTERN, 24 Dec 2026: a step picked while it plays is where the writing goes on: back to 3)
+tapkey w2
+wait 200
 expect recstep 2
 expect bs4 229540
 shot stepbrk_play.png

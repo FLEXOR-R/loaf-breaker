@@ -857,7 +857,8 @@ REST, a slice, REST, REST, a slice, REST.
 - **OCT+** goes on a step without writing, **OCT−** goes back one;
 - **the white key you just pressed, still held**: K1–K4 are the step it wrote, K3 its ROLL (it rolls on through the RESTs
   after it); let go, they are the next step's;
-- it starts from the step in hand: a white key picks it, REC off.
+- it starts from the step in hand: a white key picks it, with REC off or while the break plays (there the keys only pick:
+  STOP TO WRITE STEP BY STEP, says the foot).
 
 On the row a slice is its number, its RESTs the line it rings on through (a slice and two RESTs read as one block), LOOP a
 dot. A step with a ROLL has a white line over it, one with a PITCH or REVERSE an amber line under it. With HOME's GATE down,

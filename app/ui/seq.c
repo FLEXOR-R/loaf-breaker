@@ -356,7 +356,7 @@ static void step_say(const char *what)
         text_cat(t, "  ROLL ");
         text_cat(t, SROLL_NAME[r]);
     }
-    app_say(what, playing_now() ? "STOP TO WRITE" : t);
+    app_say(what, t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint32_t step_tgt(void)           /* (the step K1-K4 edit: a held key's, else the outlined one) */
@@ -665,7 +665,7 @@ static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit
         lane_say(ui.seq_lane, i);
         return;
     }
-    ui.seq_step = (uint8_t)(ui.seq_lane * 16u + i);
+    rec_step = ui.seq_step = (uint8_t)(ui.seq_lane * 16u + i);   /* (REC on, playing: where the writing goes on once stopped) */
     seq_value(0, t);
     say_int("STEP", (int32_t)ui.seq_step + 1, "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1842,13 +1842,12 @@ static void sq_turn(uint32_t p, uint32_t k, int32_t d)
 static int sq_algo(int32_t d)
 {
     uint32_t sl = ui.seqv == SV_SCENE ? NSEQL : ui.seq_lane;   /* (NSEQL: P, between the last row and the first) */
-    int step = step_entry();
     do
         sl = (sl + (d > 0 ? 1u : NSEQL)) % (NSEQL + 1u);
     while (sl < NSEQL && ((LB_NOBRK && sl < SL_KICK) || !sl_active(pat_now(), sl)));
     ui.seqv = sl == NSEQL ? SV_SCENE : SV_BAR;
     ui.seq_lane = (uint8_t)(sl < NSEQL ? sl : SL_FIRST);   /* (P: EDIT opens the kick's sound, as anywhere) */
-    if (step && sl < SL_KICK)            /* (writing step by step: from there on) */
+    if (ui.rec && sl < SL_KICK)          /* (written step by step, now or once stopped: from there on, wherever the hand comes from) */
         rec_step = (uint8_t)(sl * 16u + rec_step % 16u);
     ui.seq_manual = 1u;
     (void)sq_held();
@@ -1888,8 +1887,13 @@ static int sq_white(uint32_t i, uint32_t down)   /* a drum's step acts as it com
 }
 static uint32_t sq_lit(const brk_status_t *st)
 {
-    static uint8_t rec, at;
+    static uint8_t rec, said, at;
     uint32_t m;
+    if (ui.rec && !said && ui.seqv == SV_BAR && ui.seq_lane < SL_KICK) {   /* (what STEP's page said: once a record, on the break's rows) */
+        foot_say(st->playing ? SQ_STOP : SQ_REST);
+        said = 1u;
+    }
+    said &= ui.rec;
     if (step_entry()) {
         if (!rec) {                      /* (REC on: written from the step in hand) */
             rec_step = ui.seq_step;
