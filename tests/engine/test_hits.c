@@ -153,12 +153,43 @@ static void test_screech(void)
         }
 }
 
+/* What the tail before leaves in what is followed: the offsets (an uneven DISTO's, ASYM's), the subs that DISTO, SCREAM and CLEAN
+ * SUB keep. At 160 BPM a beat is 16537 samples and a half: the tail is cut (AIR here) a sample sooner or later against its
+ * wave, so one hit in five was another in its first 50 ms, whatever the SUB, 909 too */
+static void test_leftovers(void)
+{
+    static const uint8_t SUB[] = {KSM_909, KSM_DEEP, KSM_GROWL, KSM_MOTOR, KSM_PITCHDN, KSM_GRIND};
+    static const uint8_t DIRT[][3] = {{35, 0, 0}, {0, 40, 0}, {35, 0, 59}, {28, 0, 34}, {20, 30, 72}};   /* (DISTO, SCREAM, POSITION) */
+    kit_t z;
+    uint32_t i, m, d;
+    for (d = 0; d < sizeof DIRT / sizeof *DIRT; d++)
+        for (m = 0; m < sizeof SUB; m++)
+            for (i = 0; i < 4u; i++) {
+                static const float B[4] = {160.0f, 175.0f, 200.0f, 230.0f};
+                double u;
+                plain(&z);
+                z.k.l[KL_SUB].rsv[0] = DIRT[d][0];
+                z.k.l[KL_PUNCH].rsv[0] = DIRT[d][1];
+                z.wv.pos = DIRT[d][2];
+                z.wv.tag = KICK_WV_TAG;
+                z.syn[KS_ASYM] = m & 1u ? 50 : 0;
+                z.csub = m & 2u ? 0.2f : 0.0f;
+                z.src.sub = SUB[m];
+                z.src.col = 54u;
+                z.src.air = i & 1u ? 0u : 7u;
+                u = unlike(&z, B[i], 0);
+                CHECK(u < -60.0, "SUB %u, DISTO %u SCREAM %u POSITION %u, ASYM %d, AIR %u, %g BPM: a hit is %.0f dB from the first one", (unsigned)SUB[m],
+                      (unsigned)DIRT[d][0], (unsigned)DIRT[d][1], (unsigned)DIRT[d][2], z.syn[KS_ASYM], (unsigned)z.src.air, (double)B[i], u);
+            }
+}
+
 int main(void)
 {
     brk_fx_init();
     kick_init();
     kick_rumble_buf(kick_rum_line, KICK_RUM_LEN);
     test_screech();
+    test_leftovers();
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
