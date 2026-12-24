@@ -2437,16 +2437,8 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * each centred on its own letters: the name in the band, the value above the fader or, none, in the whole body) */
     if (v[0])
         text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
-    if (norm >= 0.0f) {
-        int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f);
-        uint16_t on = fc_ctx ? cc : fc_dim ? C_DIM : C_HI;
-        cv_rect(x + 5, 42, 46, 2, C_BLOCK);
-        if (bip) {                       /* (both ways: from the middle, its notch) */
-            cv_rect(x + 5 + (w < 23 ? w : 23), 42, w < 23 ? 23 - w : w - 23, 2, on);
-            cv_rect(x + 27, 41, 2, 4, C_GRAY);
-        } else
-            cv_rect(x + 5, 42, w, 2, on);
-    }
+    if (norm >= 0.0f)
+        card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
@@ -2460,7 +2452,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
                                           * or switched off; + 4, lit though it doesn't, what it shows is heard) */
         cap_card(i, n, t, v, foot_bip & 1u, 0);
-        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v);
+        big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
     fc_dim = 0u;
     cv_blit(0, 44u + KV_PH);
