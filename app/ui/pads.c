@@ -284,10 +284,10 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_EFFECT, PK_AMOUNT, PK_TIME, PK_LATCH},   /* (the ARP key's; FX while held: MORE, pad_knob_name; K2 what goes
                                                 * through the ARP effects: the kick, the break, or both) */
     /* (KIL: K2 MUTES KICKS / DRUMS / ALL, 0.9.85; 0.9.80, FLEXOR: "le kill n'a pas de latch": its K1 LATCH named, shown
-     * and turned as the other keys', main.c's kil_focus the same) */
+     * and turned as the other keys', held.c's kil_focus the same) */
     {PK_LATCH, PK_MUTES, PK_LINK_FX, PK_LINK_TO},
     /* (DST, SUB, DRV: a press each; 3 Dec 2026, FLEXOR: held, the setting they switch on K1: DISTO, DRIVE; bk_more_*,
-     * main.c) */
+     * held.c) */
     {PK_DISTO, PK__, PK__, PK__}, {PK__, PK__, PK__, PK__}, {PK_DRIVE, PK__, PK__, PK__},
 #if LB_KM2                                /* (22 Dec 2026, FLEXOR: "si c'est configurable et modifiable": K2 ROLL SUB, the
                                           * low end kept while the kicks run) */
@@ -333,7 +333,7 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
- * 2026, FLEXOR: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, main.c; DST, SUB, DRV: a press each) */
+ * 2026, FLEXOR: K1 LATCH, OFF: off while held) (KIL, X2: their LATCH, held.c; DST, SUB, DRV: a press each) */
 static const char *const PAD_TITLE[BKF_N] = {"ROLL", "ROLL", "ROLL", "REVERSE", "FREEZE", "HALF SPEED",
                                               "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "OVERLAY", "KICKS OFF",
                                               "DISTO", "SUB FX", "DRIVE", "KICKS X2", "KICKS X4", "KICK TRIPLETS",
@@ -904,7 +904,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         ui.redraw |= RG_FOOT;
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
-                                          * main.c's kil_focus) */
+                                          * held.c's kil_focus) */
         if (k == 2) {                    /* (5 Dec 2026: K3 LINK FX) */
             { if (!MFX_NOKLINK) kil_lfx_turn(d); }
             break;
@@ -946,7 +946,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         set_dirty = 1u;
         ui.redraw |= RG_FOOT | RG_BLOCKS;
         break;
-    case BKF_X2: case BKF_X4: case BKF_TRI: {   /* (K1 LATCH, right on, left off; as main.c's x2_focus) */
+    case BKF_X2: case BKF_X4: case BKF_TRI: {   /* (K1 LATCH, right on, left off; as held.c's x2_focus) */
         uint8_t lb = (uint8_t)(8u << (pad - BKF_X2));
         set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
         if (d > 0 && ui.x2_focus == (uint8_t)(pad - BKF_X2 + 1))

@@ -2,6 +2,14 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **Where the code is** (24 Dec 2026, the next LOAF BREAKER: ui/main.c, 8,480 lines, and ui/track.c, 3,316, cut into files a hand can hold;
+  the older notes say main.c or track.c of what is now elsewhere). Each file is included at the place its code left, so it sees what is above
+  it there. Out of main.c: `home.c` (HOME's four knobs: `home_turn`, `home_value`), `scene.c` (what a pattern and a drop bring: `build_on` ..
+  `scene_poll`, `drop_kick_target`, `kick_pick_at_drop`, `drop_ppick*`, `pbp_poll`, `break_ask`), `kkeys.c` (HOME's KICKS: `drum_hear_key`, `k16_*`, `kk_take`,
+  `kick_keys_poll`), `held.c` (a key held: `held_press`, `held_turn`, `held_foot`, `bk_more*`, `bk_kick_knob`, `bk_k2`, `kil_link_poll`), `studio.c` (the site's pages
+  over SysEx: `cu_*`, `ed_*`, `edx_*`, `kit_*`, `app_sysex`), `host.c` (the simulator's: `app_host_cmd`, `app_expect`). Out of track.c: `reset.c` (`RST_*`, `wipe_*`, `reset_do`, `kick_fresh`,
+  `reset_all`, `draw_lobotomy`), `selk.c` (the knob functions: `SK_*`, `sk_*`, `selk_*`, the styles), `motion.c` (`mo_*`, `ms_*`), `assign.c` (`as_*`, `hk_*`, `draw_list`).
+  `mix_turn` and `lvl_step` are in mixer.c. A move is proved by `tools/img_same.py OLD NEW`: the FM-1's image the same but for the build's number.
 - Menus (9 Nov 2026, 0.177): ENV is the song (TRACKS, PLAY, DROP, BUILD); RESET is GLO's sixth part (`RST_ON`, ENV's
   reset code in track.c); the knobs' functions are EDIT KICK › KNOBS only. SYSTEM › SETUP K3 MODE (`set.novice`): BEGINNER keeps
   the essentials, as FLEXOR chose them on a checklist (0.229; https://claude.ai/artifact/75VV4U2fH5iouT8789feZN, its

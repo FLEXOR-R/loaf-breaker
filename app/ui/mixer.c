@@ -4,6 +4,7 @@
 
 /* the MIXER's knob i on half h, as the foot and the strip show it */
 static void selk_value(uint32_t f, int i, char *t);
+static void selk_turn(uint32_t f, int i, int32_t d);
 #if MFX_LAY
 /* MIX laid out again: LEVELS (K4 the FX fader), BRK MIX, DUCK, CROSS, MASTER */
 #define MIX_N 5u
@@ -137,6 +138,146 @@ static void mix_value(uint32_t h, int i, char *t)
     else
         text_cat(t, SPK_NAME[set2.spk % SPK_MODES]);   /* (0.9.98: SPEAKER) */
 #endif
+}
+static uint8_t lvl_fast;                /* LOAF BREAKER: LFO + K1-K4: the levels by 5 % a detent (the MIXER's own
+                                          * page: 2 %) */
+static float lvl_step(int32_t d) { (void)d; return lvl_fast ? 0.05f : 0.02f; }
+static void mix_turn(int i, int32_t d)   /* the page's knob i turned: LEVELS: break, kick, the drums; SENDS: FX, the
+                                          * drums' route (LOAF BREAKER 0.201) (knob_turn's in main.c until 24 Dec 2026) */
+{
+    int k = EN_K1 + i;
+    brk_fx_t *f = &set.fx;
+    char t[16];
+    if (0)
+        ;
+#if MFX_LAY
+    else if (ui.mpage == 3u) {       /* DUCK: DUCK, RELEASE, TAKES */
+        if (k == EN_K1 || k == EN_K2)
+            selk_turn(0u, k == EN_K1 ? 0 : 2, d);
+        else if (k == EN_K3) {
+            tk_put((uint32_t)clamp((int32_t)tk_at() + (d > 0 ? 1 : -1), 0, (int32_t)TK_N - 1));
+            app_say("DUCK TAKES", tk_at() == 0u ? "THE BREAK AND THE DRUMS" : tk_at() == 1u ? "THE BREAK" : tk_at() == 2u ? "ALL BUT ITS SNARES" : tk_name());
+        }
+    } else if (ui.mpage == 2u) {     /* MASTER: COMP, MAX OUT, FILTERS (both), SPEAKER */
+        if (k == EN_K1)
+            selk_turn(2u, 0, d);
+        else if (k == EN_K2)
+            set.max_out = (uint8_t)(clamp((int32_t)max_out_db() - (d > 0 ? 1 : -1), 0, 12) + 1);
+        else if (k == EN_K3) {
+            set2.bft = (uint8_t)(d > 0 ? BRK_DFT_SMOOTH : BRK_DFT_CLASSIC);
+            set.click_gone = (uint8_t)(0x60u | set2.bft);
+        }
+#if !LB_BIG
+        else {
+            set2.spk = (uint8_t)clamp((int32_t)(set2.spk % SPK_MODES) + (d > 0 ? 1 : -1), 0, SPK_MODES - 1);
+            spk_poll();
+        }
+#endif
+        if (k != EN_K1) {
+            mix_value(2u, k - EN_K1, t);
+            app_say(k == EN_K2 ? "MAX OUT" : k == EN_K3 ? "FILTERS" : "SPEAKER", t);
+        }
+        set_dirty = 1u;
+    } else if (!ui.mpage && k == EN_K4) {
+        f->wet = knob_f(f->wet, d, lvl_step(d), 0.0f, 1.0f);
+        say_int("FX", (int32_t)(f->wet * 100.0f + 0.5f), "%");
+    }
+#endif
+#if !(MFX_MIXOFF >> 6 & 1)
+    else if (ui.mpage == 6u)
+        xb_turn(k - EN_K1, d);
+#endif
+#if !(MFX_MIXOFF >> 5 & 1)
+    else if (ui.mpage == 5u)         /* (5 Dec 2026, FLEXOR) BRK MIX: K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE */
+        bmx_turn(k - EN_K1, d);
+#endif
+#if !(MFX_MIXOFF >> 4 & 1)
+    else if (ui.mpage == 4u) {       /* FILTERS (0.9.97, FLEXOR): K1 the break filter's kind, K2 the drums', K3 RESO,
+                                      * K4 KICK SWITCH (K2 and K4 SYSTEM › SCREEN FX's until 0.9.96) */
+        if (k == EN_K1) {
+            set2.bft = (uint8_t)clamp((int32_t)(set2.bft % BRK_DFTS) + (d > 0 ? 1 : -1), 0, BRK_DFTS - 1);
+            app_say("BREAK FILTER", set2.bft == BRK_DFT_SOFT ? "SOFT (6 DB)" : DFT_NAME[set2.bft]);
+        } else if (k == EN_K2) {
+            set.click_gone = (uint8_t)(0x60u | (uint32_t)clamp((int32_t)dft_kind() + (d > 0 ? 1 : -1), 0, BRK_DFTS - 1));
+            app_say("DRUM FILTER", dft_kind() == BRK_DFT_SOFT ? "SOFT (6 DB)" : DFT_NAME[dft_kind()]);
+        } else if (k == EN_K3) {
+            set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
+            say_int("RESO", set2.freso, "%");
+        } else {
+            ksw_put((uint32_t)clamp((int32_t)ksw_mode() + (d > 0 ? 1 : -1), 0, KSW_N - 1));
+            app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: SET IN KIL STAYS"
+                    : ksw_mode() == KSW_OFF ? "KICKS BACK: FILTER OFF" : "FILTER ALWAYS KEPT");
+        }
+        set_dirty = 1u;
+    }
+#endif
+#if !(MFX_MIXOFF >> 3 & 1)
+    else if (ui.mpage == 3u) {     /* DYNAMICS: COMP's attack and release, DUCK's release, D SPARE */
+        if (k == EN_K1 || k == EN_K2)
+            selk_turn(2u, k == EN_K1 ? 2 : 3, d);
+        else if (k == EN_K3)
+            selk_turn(0u, 2, d);
+        else {                       /* (5 Dec 2026, FLEXOR: what the DUCK leaves out of the break, a choice) */
+            set2.ptest[5] = (uint8_t)(DS_TAG | (uint32_t)clamp((int32_t)dspare() + (d > 0 ? 1 : -1), 0, DSP_N - 1));
+            set_dirty = 1u;
+            if (dspare() >= DSP_LOW)  /* (20 Dec 2026: LOW n, the break's lows alone ducked) */
+                say_int("DUCK LOWS UNDER", (int32_t)DSP_HZ[dspare() - DSP_LOW], " HZ");
+            else
+                app_say("DUCK SPARE", dspare() == 4u ? "RAISED IN BRK MIX" : dspare() ? DSP_NAME[dspare()] : "OFF: ALL DUCKED");
+        }
+    }
+#endif
+#if !(MFX_MIXOFF >> 2 & 1)
+    else if (ui.mpage == 2u) {     /* MASTER: COMP, its RATIO, DUCK, MAX OUT */
+        if (k == EN_K1 || k == EN_K2)
+            selk_turn(2u, k - EN_K1, d);
+        else if (k == EN_K3)
+            selk_turn(0u, 0, d);
+        else {
+            set.max_out = (uint8_t)(clamp((int32_t)max_out_db() - (d > 0 ? 1 : -1), 0, 12) + 1);
+            mix_value(2u, 3, t);
+            app_say("MAX OUT", t);
+        }
+    }
+#endif
+#if !(MFX_MIXOFF >> 1 & 1)
+    else if (ui.mpage) {           /* LOAF BREAKER: SENDS: K1 FX (the chain against the dry), K2 the drums' route
+                                      * (SWING: PATTERN's GROOVE) */
+        if (k == EN_K1) {
+            f->wet = knob_f(f->wet, d, lvl_step(d), 0.0f, 1.0f);
+            say_int("FX", (int32_t)(f->wet * 100.0f + 0.5f), "%");
+        } else if (k == EN_K2) {
+            set.drums_chain = d > 0 ? 0u : 1u;   /* right: around the chain, left: through it */
+            app_say("DRUMS", set.drums_chain ? "THRU FX" : "AROUND FX");
+        } else if (k == EN_K3)
+            selk_turn(0u, 3, d);     /* (0.9.64, FLEXOR: DUCKS, BREAK / PERC / BOTH, as DYNAMICS' K4; nothing in
+                                      * 0.9.51-0.9.63) */
+        else
+            roll_thru_turn(d);
+    }
+#endif
+    else if (k == EN_K1) {
+        set.brk_level = (uint8_t)clamp((int32_t)set.brk_level + d * (int32_t)(lvl_step(d) * 100.0f + 0.5f), 0, 100);
+        say_int("BREAK", set.brk_level, "%");
+    } else if (k == EN_K2) {
+        set.kick.volume = knob_f(set.kick.volume, d, lvl_step(d), 0.0f, 1.0f);
+        pct_text(set.kick.volume, t);
+        app_say("KICK", t);
+    } else if (k == EN_K3) {         /* PERC: the snare and the hat */
+        set.perc.volume = knob_f(set.perc.volume, d, lvl_step(d), 0.0f, 1.0f);
+        say_int("PERC", (int32_t)(set.perc.volume * 100.0f + 0.5f), "%");
+    }
+#if !LB_BIG && !MFX_NOSPK && !MFX_LAY
+    else {                           /* (0.9.98, a player's ask: K4 SPEAKER, ON / USB OFF / OFF; the MELODY's fader
+                                      * 0.200-0.208, the ARP's route 0.9.29-0.9.30, nothing since) */
+        set2.spk = (uint8_t)clamp((int32_t)(set2.spk % SPK_MODES) + (d > 0 ? 1 : -1), 0, SPK_MODES - 1);
+        app_say("SPEAKER", set2.spk == 1u ? "OFF ON USB" : set2.spk ? "OFF" : "ON");
+        set_dirty = 1u;
+        spk_poll();
+    }
+#endif
+    ui.redraw |= RG_BLOCKS;
+    changed();
 }
 
 /* the MIXER's strip: four channels side by side (a fader, its value; BREAK and KICK with their level meters, FX with

@@ -2,7 +2,7 @@
 /* CHOPPAH: the GLOBAL page: MIDI clock, Bluetooth MIDI, pitch, snap, RESET ALL. (Part of app.c's unity: included
  * there in order.) */
 
-static void reset_all(void);             /* (below, with the break's change) */
+static void reset_all(void);             /* (reset.c) */
 static void bk_release_all(void);        /* (ovl.c: whatever a black key had on lets go) */
 /* the GLOBAL page's knobs: clock in, clock out, Bluetooth, where MIDI goes */
 static uint8_t *sfx_knob(int i)          /* LOAF BREAKER: GLO EFFECTS' K1-K4: AMOUNT, on a KICK, at the DROP, LENGTH */

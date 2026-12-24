@@ -5,6 +5,9 @@
 /* LOAF BREAKER: KICK FX: the FX page on the kick's slots (4, 5); (TEST) EDIT KICK's FX 1, FX 2 parts */
 #define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)
 static void page_say(void);
+static void held_press(uint32_t kdn, uint32_t now);   /* (held.c: a key held: pressed, its knobs turned, shown) */
+static int held_turn(int k, int32_t d);
+static int held_foot(uint32_t i, char *t);
 /* LOAF BREAKER (4 Dec 2026, FLEXOR: the site's Studio "afin de contrôler la machine", as the VST's hands on the core):
  * the Studio's hands (edx_sysex 12 INPUT), held with the panel's (OR), its turns added to the encoders'; let go 2 s
  * after the Studio last asked anything (unplugged, the page closed) */
@@ -251,9 +254,6 @@ static void kfx_open(int on)             /* to KICK FX (on), or the FX page back
     }
 }
 static uint32_t ed_live_t;              /* (LOAF BREAKER 0.9.43: the editor's LIVE view last asked: the scope kept on) */
-static uint8_t lvl_fast;                /* LOAF BREAKER: LFO + K1-K4: the levels by 5 % a detent (the MIXER's own
-                                          * page: 2 %) */
-static float lvl_step(int32_t d) { (void)d; return lvl_fast ? 0.05f : 0.02f; }
 static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève tout ce qui sert au kick":
                                           * a page's knob that only acts on the kick: blank, turning it nothing) */
 {
@@ -271,9 +271,9 @@ static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026,
     (void)i;
     return 0;
 }
+#include "home.c"                        /* (HOME's four knobs) */
 static void knob_turn(int k, int32_t d)
 {
-    brk_fx_t *f = &set.fx;
 #if LB_NOKICK
     if (nk_cut(k - EN_K1))
         return;
@@ -306,180 +306,15 @@ static void knob_turn(int k, int32_t d)
         keq_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_MIX) {             /* LEVELS: break, kick, the drums; SENDS: FX, the drums' route (LOAF BREAKER 0.201) */
-        char t[16];
-        if (0)
-            ;
-#if MFX_LAY
-        else if (ui.mpage == 3u) {       /* DUCK: DUCK, RELEASE, TAKES */
-            if (k == EN_K1 || k == EN_K2)
-                selk_turn(0u, k == EN_K1 ? 0 : 2, d);
-            else if (k == EN_K3) {
-                tk_put((uint32_t)clamp((int32_t)tk_at() + (d > 0 ? 1 : -1), 0, (int32_t)TK_N - 1));
-                app_say("DUCK TAKES", tk_at() == 0u ? "THE BREAK AND THE DRUMS" : tk_at() == 1u ? "THE BREAK" : tk_at() == 2u ? "ALL BUT ITS SNARES" : tk_name());
-            }
-        } else if (ui.mpage == 2u) {     /* MASTER: COMP, MAX OUT, FILTERS (both), SPEAKER */
-            if (k == EN_K1)
-                selk_turn(2u, 0, d);
-            else if (k == EN_K2)
-                set.max_out = (uint8_t)(clamp((int32_t)max_out_db() - (d > 0 ? 1 : -1), 0, 12) + 1);
-            else if (k == EN_K3) {
-                set2.bft = (uint8_t)(d > 0 ? BRK_DFT_SMOOTH : BRK_DFT_CLASSIC);
-                set.click_gone = (uint8_t)(0x60u | set2.bft);
-            }
-#if !LB_BIG
-            else {
-                set2.spk = (uint8_t)clamp((int32_t)(set2.spk % SPK_MODES) + (d > 0 ? 1 : -1), 0, SPK_MODES - 1);
-                spk_poll();
-            }
-#endif
-            if (k != EN_K1) {
-                mix_value(2u, k - EN_K1, t);
-                app_say(k == EN_K2 ? "MAX OUT" : k == EN_K3 ? "FILTERS" : "SPEAKER", t);
-            }
-            set_dirty = 1u;
-        } else if (!ui.mpage && k == EN_K4) {
-            f->wet = knob_f(f->wet, d, lvl_step(d), 0.0f, 1.0f);
-            say_int("FX", (int32_t)(f->wet * 100.0f + 0.5f), "%");
-        }
-#endif
-#if !(MFX_MIXOFF >> 6 & 1)
-        else if (ui.mpage == 6u)
-            xb_turn(k - EN_K1, d);
-#endif
-#if !(MFX_MIXOFF >> 5 & 1)
-        else if (ui.mpage == 5u)         /* (5 Dec 2026, FLEXOR) BRK MIX: K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE */
-            bmx_turn(k - EN_K1, d);
-#endif
-#if !(MFX_MIXOFF >> 4 & 1)
-        else if (ui.mpage == 4u) {       /* FILTERS (0.9.97, FLEXOR): K1 the break filter's kind, K2 the drums', K3 RESO,
-                                          * K4 KICK SWITCH (K2 and K4 SYSTEM › SCREEN FX's until 0.9.96) */
-            if (k == EN_K1) {
-                set2.bft = (uint8_t)clamp((int32_t)(set2.bft % BRK_DFTS) + (d > 0 ? 1 : -1), 0, BRK_DFTS - 1);
-                app_say("BREAK FILTER", set2.bft == BRK_DFT_SOFT ? "SOFT (6 DB)" : DFT_NAME[set2.bft]);
-            } else if (k == EN_K2) {
-                set.click_gone = (uint8_t)(0x60u | (uint32_t)clamp((int32_t)dft_kind() + (d > 0 ? 1 : -1), 0, BRK_DFTS - 1));
-                app_say("DRUM FILTER", dft_kind() == BRK_DFT_SOFT ? "SOFT (6 DB)" : DFT_NAME[dft_kind()]);
-            } else if (k == EN_K3) {
-                set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
-                say_int("RESO", set2.freso, "%");
-            } else {
-                ksw_put((uint32_t)clamp((int32_t)ksw_mode() + (d > 0 ? 1 : -1), 0, KSW_N - 1));
-                app_say("KICK SWITCH", ksw_mode() == KSW_SMART ? "SMART: SET IN KIL STAYS"
-                        : ksw_mode() == KSW_OFF ? "KICKS BACK: FILTER OFF" : "FILTER ALWAYS KEPT");
-            }
-            set_dirty = 1u;
-        }
-#endif
-#if !(MFX_MIXOFF >> 3 & 1)
-        else if (ui.mpage == 3u) {     /* DYNAMICS: COMP's attack and release, DUCK's release, D SPARE */
-            if (k == EN_K1 || k == EN_K2)
-                selk_turn(2u, k == EN_K1 ? 2 : 3, d);
-            else if (k == EN_K3)
-                selk_turn(0u, 2, d);
-            else {                       /* (5 Dec 2026, FLEXOR: what the DUCK leaves out of the break, a choice) */
-                set2.ptest[5] = (uint8_t)(DS_TAG | (uint32_t)clamp((int32_t)dspare() + (d > 0 ? 1 : -1), 0, DSP_N - 1));
-                set_dirty = 1u;
-                if (dspare() >= DSP_LOW)  /* (20 Dec 2026: LOW n, the break's lows alone ducked) */
-                    say_int("DUCK LOWS UNDER", (int32_t)DSP_HZ[dspare() - DSP_LOW], " HZ");
-                else
-                    app_say("DUCK SPARE", dspare() == 4u ? "RAISED IN BRK MIX" : dspare() ? DSP_NAME[dspare()] : "OFF: ALL DUCKED");
-            }
-        }
-#endif
-#if !(MFX_MIXOFF >> 2 & 1)
-        else if (ui.mpage == 2u) {     /* MASTER: COMP, its RATIO, DUCK, MAX OUT */
-            if (k == EN_K1 || k == EN_K2)
-                selk_turn(2u, k - EN_K1, d);
-            else if (k == EN_K3)
-                selk_turn(0u, 0, d);
-            else {
-                set.max_out = (uint8_t)(clamp((int32_t)max_out_db() - (d > 0 ? 1 : -1), 0, 12) + 1);
-                mix_value(2u, 3, t);
-                app_say("MAX OUT", t);
-            }
-        }
-#endif
-#if !(MFX_MIXOFF >> 1 & 1)
-        else if (ui.mpage) {           /* LOAF BREAKER: SENDS: K1 FX (the chain against the dry), K2 the drums' route
-                                          * (SWING: PATTERN's GROOVE) */
-            if (k == EN_K1) {
-                f->wet = knob_f(f->wet, d, lvl_step(d), 0.0f, 1.0f);
-                say_int("FX", (int32_t)(f->wet * 100.0f + 0.5f), "%");
-            } else if (k == EN_K2) {
-                set.drums_chain = d > 0 ? 0u : 1u;   /* right: around the chain, left: through it */
-                app_say("DRUMS", set.drums_chain ? "THRU FX" : "AROUND FX");
-            } else if (k == EN_K3)
-                selk_turn(0u, 3, d);     /* (0.9.64, FLEXOR: DUCKS, BREAK / PERC / BOTH, as DYNAMICS' K4; nothing in
-                                          * 0.9.51-0.9.63) */
-            else
-                roll_thru_turn(d);
-        }
-#endif
-        else if (k == EN_K1) {
-            set.brk_level = (uint8_t)clamp((int32_t)set.brk_level + d * (int32_t)(lvl_step(d) * 100.0f + 0.5f), 0, 100);
-            say_int("BREAK", set.brk_level, "%");
-        } else if (k == EN_K2) {
-            set.kick.volume = knob_f(set.kick.volume, d, lvl_step(d), 0.0f, 1.0f);
-            pct_text(set.kick.volume, t);
-            app_say("KICK", t);
-        } else if (k == EN_K3) {         /* PERC: the snare and the hat */
-            set.perc.volume = knob_f(set.perc.volume, d, lvl_step(d), 0.0f, 1.0f);
-            say_int("PERC", (int32_t)(set.perc.volume * 100.0f + 0.5f), "%");
-        }
-#if !LB_BIG && !MFX_NOSPK && !MFX_LAY
-        else {                           /* (0.9.98, a player's ask: K4 SPEAKER, ON / USB OFF / OFF; the MELODY's fader
-                                          * 0.200-0.208, the ARP's route 0.9.29-0.9.30, nothing since) */
-            set2.spk = (uint8_t)clamp((int32_t)(set2.spk % SPK_MODES) + (d > 0 ? 1 : -1), 0, SPK_MODES - 1);
-            app_say("SPEAKER", set2.spk == 1u ? "OFF ON USB" : set2.spk ? "OFF" : "ON");
-            set_dirty = 1u;
-            spk_poll();
-        }
-#endif
-        ui.redraw |= RG_BLOCKS;
-    } else if (ui.page == PG_HOME) {
-        if (k == EN_K1 && ui.hkick) {    /* (18 Dec 2026, FLEXOR: KICKS's K1 LATCH, the white keys' rhythms kept) */
-            kk_lat = (uint8_t)(d > 0);
-            app_say("LATCH", kk_lat ? "ON: A KEY KEEPS PLAYING" : "OFF: WHILE HELD");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (k == EN_K1)           /* the gate: how much of every slice sounds (complexity: GENERATOR); the knob
-                                          * function's own code (4 Dec 2026: back from OFF, its value) */
-            selk_turn(SK_GATE, 0, d);
-        else if (k == EN_K2 && ui.hkick) {   /* (18 Dec 2026, a TEST: KICKS, the keys' kicks on or off) */
-            int32_t p = 0;
-#if LB_CUSTOM                            /* (19 Dec 2026, FLEXOR: R KILL after REPLACE) */
-            uint32_t c = kk_rkil() ? 5u : kk_mode;
-            while (p < 5 && KK_ORD6[p] != c)
-                p++;
-            kx2.kkb_rsv[0] = (uint8_t)(KKM_TAG | KK_ORD6[clamp(p + (d > 0 ? 1 : -1), LB_NOBRK ? 1 : 0, 5)]);
-#else
-            while (p < 4 && KK_ORD[p] != kk_mode)   /* (FLEXOR: OFF, REPLACE, ADD, KEYS ONLY, CHAIN) */
-                p++;
-            kx2.kkb_rsv[0] = (uint8_t)(KKM_TAG | KK_ORD[clamp(p + (d > 0 ? 1 : -1), LB_NOBRK ? 1 : 0, 4)]);
-#endif
-            set_dirty = 1u;
-            app_say("KICK KEYS",
-#if LB_CUSTOM
-                    kk_rkil() ? "R KILL: KIL MUTES KEYS" :
-#endif
-                    kk_mode == 1u ? "REPLACE WHILE HELD" : kk_mode == 2u ? "KEYS ONLY, NO SEQ" :
-                    kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: 4 KEYS, BAR EACH" :
-                    "OFF: THE SLICES");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (k == EN_K2)           /* the break's DJ filter (LOAF BREAKER: a low-pass alone) */
-            brk_flt_turn(d);             /* (LOAF BREAKER: a low-pass alone, pads.c) */
-        else if (k == EN_K3)             /* GLOUPI BREAKS: the kick's own DJ filter (CHOPPAH: FX) */
-            kick_flt_turn(d);            /* (LOAF BREAKER: SEQ's K2 the same) */
-        else                             /* GLOUPI BREAKS: the kick's SUB decay (EDIT's; CHOPPAH: COMPLEXITY, on
-                                          * GENERATOR alone now); 0.9.86: the knob function ARP › HOME K4 gives it */
-        {
-            if (LB_NOKICK && !sk_brk(home_k4()))   /* (LOAF BREAKER BREAK: none of the kick's) */
-                return;
-            sk_home = 1u;                /* (17 Dec 2026, FLEXOR: SUB DECAY there twice as fast, 4 % a detent (18 Dec: 2.5, 5 %, before)) */
-            selk_turn(home_k4(), 0, d);
-            sk_home = 0u;
-        }
-    } else if (ui.page == PG_HSET) {     /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
+    if (ui.page == PG_MIX) {
+        mix_turn(k - EN_K1, d);
+        return;
+    }
+    if (ui.page == PG_HOME) {
+        home_turn(k - EN_K1, d);
+        return;
+    }
+    if (ui.page == PG_HSET) {            /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         hset_turn(k - EN_K1, d);
         return;
     } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
@@ -540,76 +375,6 @@ static void break_turn(int32_t d)
 }
 #include "scene.c"                       /* (what a pattern and a drop bring; break_ask) */
 
-/* GLOBAL's RESET ALL: every setting and pattern to the start, saved (the Bluetooth pairings stay: OBJ_BLE) */
-static void reset_all(void)
-{
-    uint8_t ble_was_off = set.ble_off;
-    bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
-                                          * key gone with the layout, kept the kicks doubled, and the save made here keeps
-                                          * it over a power-off) */
-    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
-    settings_defaults();
-    wk_fill();                           /* (0.9.71: every break's white keys as they start) */
-    memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
-    memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
-    memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
-    memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
-                                          * an older kfxm reads; they outlived RESET ALL with the split off) */
-    ch_run = ch_pend = bch_run = bch_pend = -1;
-    kx2.ch_sw = CH_SW;                   /* (0.9.76: the CHS key's switch on) */
-    kx2.ch_tag = CH_TAG;
-    chaos_push();
-    kx2.sp_tag = SP_TAG2;
-    drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
-    mo_defaults();                       /* (0.9.85: no motion) */
-    kx2.rsv[HK4_RSV] = 0u;               /* (0.9.86: HOME's K4 SUB DECAY again) */
-    set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
-    klab_defaults();                     /* (LOAF BREAKER: the KICK LAB off on every kick) */
-    kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
-#if LB_KM2
-    k2_keys_clear();
-#endif
-    selk_clear();                        /* (0.9.49: no SEL layer) */
-    kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
-    memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
-    kbrk_hold = 0u;
-    kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
-    kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
-    kx_all();                            /* (every kick's knobs as they start) */
-    if (n_bank)
-        set.brk = (uint8_t)n_synth;      /* the bank's first break */
-    pat_defaults();
-    memset(dx.b, 0, sizeof dx.b);       /* (15 Dec 2026: every group's drums' bars 3-4, not the group in RAM's alone:
-                                          * the loop below saves dx with each group) */
-    memset(steps.b, 0, sizeof steps.b); /* (the steps' own settings: HITS, COND, NUDGE, NOTE, HH / OH, a break step's
-                                          * ROLL; the loop below saves them into every group) */
-    memset(steps.tb, 0, sizeof steps.tb);   /* (each track item's break and kick: SAME, as trk_defaults' items) */
-    memset(steps.tk, 0, sizeof steps.tk);
-    if (ble_was_off)
-        plat_ble_enable(1);              /* (Bluetooth MIDI on again, as at the start) */
-    break_ask(set.brk);
-    settings_apply();
-    pat_apply();
-    pat_next = -1;
-    {                                    /* (LOAF BREAKER: the four groups of patterns empty, P1-16 in) */
-        uint32_t g;
-        park.on = 0u;                    /* (0.9.99: a parked group forgotten: cleared with the rest) */
-        grp_unsaved = 0u;
-        for (g = NGRP; g-- > 0u;) {
-            set.pgrp = (uint8_t)g;
-#if MS_FACT
-            if (!g)
-                scene_factory();
-#endif
-            (void)grp_save();
-        }
-    }
-    (void)store_all();
-    set_dirty = 0u;
-    app_say("ALL CLEARED", "");
-    ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
-    draw_lobotomy();
-}
 /* (29 Nov 2026, then 8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... que tous les
  * changements de break soient très fluides"): playing, the next break comes in at the loop's end (the break's own 32
  * steps), written beside the old one (app.c glide_*: no mute, the voices carried over). Otherwise (a split, a one-bar
@@ -1763,45 +1528,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         notes_in_turn(d);            /* (0.9.64, FLEXOR: SYSTEM › MIDI, NOTES IN) */           /* (SETUP: PRESETS the skin, as K1; 0.9.26, FLEXOR: WAVE ZOOM before) */
     else if (k == EN_PRESET)
         pattern_pick(d);             /* elsewhere: the pattern */
-    else if (ui.x2_focus && k == EN_K1) {   /* (0.9.48: X2 held, K1: its LATCH, right on, left off; 0.9.55 X4, TRI) */
-        uint8_t lb = (uint8_t)(8u << ((ui.x2_focus - 1u) % 3u));
-        set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
-        if (d > 0) {
-            kick_x2 = (uint8_t)(kick_x2 | 1u << ((ui.x2_focus - 1u) % 3u));
-            x2_solo((ui.x2_focus - 1u) % 3u);
-        }
-        set_dirty = 1u;
-        app_say(ui.x2_focus == 1u ? "X2 LATCH" : ui.x2_focus == 2u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
-        ui.redraw |= RG_FOOT;
-#if LB_KM2
-    } else if (ui.x2_focus && k == EN_K2) {   /* (22 Dec 2026: X2, X4 or TRI held, K2: ROLL SUB) */
-        k2_turn(K2_ROLL, d);
-#endif
-    } else if (ui.kil_focus && k == EN_K1) {   /* LOAF BREAKER: KIL held, K1: its LATCH, right on (held now: it
-                                      * stays quiet), left off */
-        set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);
-        if (d > 0)
-            kick_hold = 1u;
-        set_dirty = 1u;
-        app_say("KIL LATCH", d > 0 ? "ON" : "OFF");
-        ui.redraw |= RG_FOOT;
-    } else if (ui.kil_focus && k == EN_K2) {   /* (0.9.85: KIL held, K2: what it quiets, KICKS / DRUMS / ALL) */
-        if (!MFX_NOKILW) kil_what_turn(d);
-    } else if (ui.kil_focus && k == EN_K3) {   /* (5 Dec 2026, FLEXOR: KIL held, K3 LINK FX OFF / ON) */
-        if (!MFX_NOKLINK) kil_lfx_turn(d);
-    } else if (ui.kil_focus && k == EN_K4) {   /* (3 Dec 2026: KIL held, K4: LINK TO OFF / FX1-FX4; K3 the page's,
-                                      * FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus souvent possible") */
-        if (!MFX_NOKLINK) kil_link_turn(d);
-    } else if (k16_down && k != EN_K3) { /* (18 Dec 2026: HOME › KICKS's key 16 held: TIMING, REPEAT, PITCH) */
-        k16_turn((uint32_t)(k - EN_K1), d);
-    } else if (key_tuned() >= 0 && !NOVICE) {   /* a white key held: K1-K4 tune its loop (5 Dec 2026: BEGINNER,
-                                      * the page's knobs as if no key were held, never a blank) */
-        key_knob_turn(key_tuned(), k - EN_K1, d);
-    } else if (ui.pad_focus >= 0 && pad_knob_name(ui.pad_focus, k - EN_K1))   /* a pad held: K1-K4 tune it (LOAF
-                                      * BREAKER, 0.232: BEGINNER too); (1 Dec 2026, FLEXOR: "plutôt que mettre une case
-                                      * vide") a knob it leaves empty stays the page's, below */
-        pad_knob_turn(ui.pad_focus, k - EN_K1, d);
-    else
+    else if (!held_turn(k, d))           /* (a key held: its knobs, held.c) */
         knob_turn(k, d);
 }
 static void input(void)
@@ -2595,23 +2322,7 @@ static void input(void)
             ui.redraw |= RG_FOOT;
         }
     }
-    {                                    /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob
-                                          * K1 ... où que je sois ... tous les paramètres où c'est pertinent"): the keys a
-                                          * press switches, held: their settings on the knobs (bk_more_*) */
-        static const uint8_t HF[21u + 4u * LB_KM2] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
-                                       BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_DEN, BKF_PNC,
-                                       BKF_GRT, BKF_CLK, BKF_BMX, BKF_MEQ
-#if LB_KM2
-                                       , BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB
-#endif
-                                       };
-        for (i = 0; i < 21u + 4u * LB_KM2; i++)
-            if (kdn & PAD_BIT(HF[i])) {
-                ui.pad_focus = (int8_t)HF[i];
-                ui.pad_since = now;
-                ui.redraw |= RG_FOOT;
-            }
-    }
+    held_press(kdn, now);                /* (the keys a press switches, held: their settings on the knobs, held.c) */
     if (ui.pad_focus >= 0 && !((keys & PAD_BIT(ui.pad_focus)))) {   /* let go: another pad still held, or none */
         ui.pad_focus = -1;
         for (i = 0; i < BKF_N; i++)      /* (3 Dec 2026: any key with knobs, not the first twelve alone) */
@@ -3421,29 +3132,9 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         mix_value(ui.mpage, i, t);
         return;
     }
-    if (ui.page == PG_HOME) {
-        if (i == 0 && ui.hkick)          /* (18 Dec 2026: KICKS's K1) */
-            text_cat(t, kk_lat ? "ON" : "OFF");
-        else if (i == 0) {
-            if (!set.gate || set.gate >= 100u)
-                text_cat(t, "OFF");
-            else {
-                int_text(set.gate, t);
-                text_cat(t, "%");
-            }
-        } else if (i == 2)               /* GLOUPI BREAKS: the kick's filter (SEQ's K2 the same) */
-            kick_flt_text(t);
-        else if (i == 1 && ui.hkick)     /* (18 Dec 2026: KICKS's K2) */
-#if LB_CUSTOM
-            text_cat(t, kk_rkil() ? "R KILL" : KK_NAME[kk_mode % 5u]);
-#else
-            text_cat(t, KK_NAME[kk_mode % 5u]);
-#endif
-        else if (i == 1)                 /* the break's DJ filter (LOAF BREAKER: a low-pass) */
-            brk_flt_text(t);
-        else if (!LB_NOKICK || sk_brk(home_k4()))   /* GLOUPI BREAKS: the kick's SUB decay; 0.9.86 ARP › HOME K4's function */
-            selk_value(home_k4(), 0, t);
-    } else if (ui.page == PG_KEQ)
+    if (ui.page == PG_HOME)
+        home_value(i, t);
+    else if (ui.page == PG_KEQ)
         keq_value(i, t);
     else if (ui.page == PG_HSET)
         hset_value(i, t);
@@ -4286,45 +3977,8 @@ static void draw_foot(const brk_status_t *st)
             foot_card(i, SK_NAME[selk_fn(i)], C_AMB, t, sk_norm(selk_fn(i), 0), 0);
             continue;
         }
-        if (ui.shown >= 100 && !NOVICE) {   /* (5 Dec 2026: BEGINNER, a key held: the page's knobs, not blanks) */           /* a white key held: its loop, or its slice's effect */
-            if (KEYL)
-                slx_knob_value(ui.shown - 100, (int)i, t);
-            else
-                key_knob_value(ui.shown - 100, (int)i, t);
-            foot_card(i, KEYL ? SLX_KNOB[i] : KEY_KNOB[i], C_HI, t, -1.0f, 0);
+        if (held_foot(i, t))             /* (a key held: its knobs, held.c) */
             continue;
-        }
-        if (k16_down && i != 2u) {       /* (18 Dec 2026: HOME › KICKS's key 16 held: its own, K3 the page's) */
-            k16_value(i, t);
-            foot_card(i, K16_KNOB[i], C_HI, t, -1.0f, 0);
-            continue;
-        }
-        if (ui.x2_focus && i == 0u && ui.shown < 100) {   /* (0.9.48: X2 held: K1 its LATCH) */
-            foot_card(0u, "LATCH", C_HI, set.half_mt_off & (8u << ((ui.x2_focus - 1u) % 3u)) ? "OFF" : "ON", -1.0f, 0);
-            continue;
-        }
-#if LB_KM2
-        if (ui.x2_focus && i == 1u && ui.shown < 100) {   /* (22 Dec 2026: and K2 ROLL SUB) */
-            k2_value(K2_ROLL, t);
-            foot_card(1u, "ROLL SUB", C_HI, t, -1.0f, 0);
-            continue;
-        }
-#endif
-        if (ui.kil_focus && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4 LINK TO
-                                          * (3 Dec 2026), K3 LINK FX (5 Dec 2026) */
-            t[0] = 0;
-            pad_knob_value(BKF_KIL, (int)i, t);
-            foot_card(i, i == 3u ? "LINK TO" : i == 2u ? "LINK FX" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
-            continue;
-        }
-        if (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
-                                          * a knob it leaves empty shows the page's, below, as it turns) */
-            name = pad_knob_name(foot_pad(), (int)i);
-            t[0] = 0;
-            pad_knob_value(foot_pad(), (int)i, t);
-            foot_card(i, name, C_HI, t, -1.0f, 0);
-            continue;
-        }
         if (!trk_knob_ok((int)i) || !glo_knob_ok((int)i) || nk_cut((int)i)) {   /* (LOAF BREAKER: BEGINNER, a knob it leaves out: blank) */
             foot_card(i, "", C_GRAY, "", -1.0f, 0);
             continue;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: RESET (GLO's tab, drawn and turned by track.c): what each line puts back (reset_do), WIPE MEMORY. (Part of app.c's unity: included
- * by track.c, where this code was until 24 Dec 2026.) */
+/* LOAF BREAKER: RESET (GLO's tab, drawn and turned by track.c): what each line puts back (reset_do), WIPE MEMORY, RESET ALL (reset_all) and
+ * its screen. (Part of app.c's unity: included by track.c, where most of it was until 24 Dec 2026.) */
 
 /* RESET (ENV's last part): K1 what (a list: more to come), K4 turned right twice within 3 s: back to the start */
 enum { RST_DROP, RST_BUILD, RST_KNOB, RST_KICK, RST_KTONE, RST_KICKS, RST_DRUMS, RST_MIX, RST_FX, RST_STEPS, RST_PADS,
@@ -350,4 +350,89 @@ static void kick_fresh(void)
 {
     reset_do(RST_KTONE);
     reset_do(RST_KICK);
+}
+/* RESET ALL's screen: plain words, in four strips of 60 rows (a brain and an ice pick, LOBOTOMIZED, until 4 Dec 2026:
+ * FLEXOR, "quelque chose de plus simple, comme du texte") */
+static void draw_lobotomy(void)
+{
+    uint32_t band;
+    for (band = 0; band < 4u; band++) {
+        int32_t top = (int32_t)band * 60;
+        cv_begin(240, 60, C_BLACK);
+        cv_oy = -top;
+        cv_text2((240 - text2_w(&FONT_B, "RESET ALL")) / 2, 96, &FONT_B, "RESET ALL", C_HI);
+        cv_text((240 - text_w(&FONT_XS, "ALL SETTINGS CLEARED")) / 2, 132, &FONT_XS, "ALL SETTINGS CLEARED", C_GRAY);
+        cv_oy = 0;
+        cv_blit(0, (uint32_t)top);
+    }
+}
+/* GLOBAL's RESET ALL: every setting and pattern to the start, saved (the Bluetooth pairings stay: OBJ_BLE) */
+static void reset_all(void)
+{
+    uint8_t ble_was_off = set.ble_off;
+    bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
+                                          * key gone with the layout, kept the kicks doubled, and the save made here keeps
+                                          * it over a power-off) */
+    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
+    settings_defaults();
+    wk_fill();                           /* (0.9.71: every break's white keys as they start) */
+    memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
+    memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
+    memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
+    memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
+                                          * an older kfxm reads; they outlived RESET ALL with the split off) */
+    ch_run = ch_pend = bch_run = bch_pend = -1;
+    kx2.ch_sw = CH_SW;                   /* (0.9.76: the CHS key's switch on) */
+    kx2.ch_tag = CH_TAG;
+    chaos_push();
+    kx2.sp_tag = SP_TAG2;
+    drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
+    mo_defaults();                       /* (0.9.85: no motion) */
+    kx2.rsv[HK4_RSV] = 0u;               /* (0.9.86: HOME's K4 SUB DECAY again) */
+    set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
+    klab_defaults();                     /* (LOAF BREAKER: the KICK LAB off on every kick) */
+    kx2_defaults();                      /* (0.9.45: TOK and the TAIL GATE off on every kick) */
+#if LB_KM2
+    k2_keys_clear();
+#endif
+    selk_clear();                        /* (0.9.49: no SEL layer) */
+    kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
+    memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
+    kbrk_hold = 0u;
+    kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
+    kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
+    kx_all();                            /* (every kick's knobs as they start) */
+    if (n_bank)
+        set.brk = (uint8_t)n_synth;      /* the bank's first break */
+    pat_defaults();
+    memset(dx.b, 0, sizeof dx.b);       /* (15 Dec 2026: every group's drums' bars 3-4, not the group in RAM's alone:
+                                          * the loop below saves dx with each group) */
+    memset(steps.b, 0, sizeof steps.b); /* (the steps' own settings: HITS, COND, NUDGE, NOTE, HH / OH, a break step's
+                                          * ROLL; the loop below saves them into every group) */
+    memset(steps.tb, 0, sizeof steps.tb);   /* (each track item's break and kick: SAME, as trk_defaults' items) */
+    memset(steps.tk, 0, sizeof steps.tk);
+    if (ble_was_off)
+        plat_ble_enable(1);              /* (Bluetooth MIDI on again, as at the start) */
+    break_ask(set.brk);
+    settings_apply();
+    pat_apply();
+    pat_next = -1;
+    {                                    /* (LOAF BREAKER: the four groups of patterns empty, P1-16 in) */
+        uint32_t g;
+        park.on = 0u;                    /* (0.9.99: a parked group forgotten: cleared with the rest) */
+        grp_unsaved = 0u;
+        for (g = NGRP; g-- > 0u;) {
+            set.pgrp = (uint8_t)g;
+#if MS_FACT
+            if (!g)
+                scene_factory();
+#endif
+            (void)grp_save();
+        }
+    }
+    (void)store_all();
+    set_dirty = 0u;
+    app_say("ALL CLEARED", "");
+    ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
+    draw_lobotomy();
 }

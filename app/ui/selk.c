@@ -138,8 +138,6 @@ static int sk_brk(uint32_t f)            /* (a knob function the edition has: LO
 {
     return !LB_NOKICK || f == SK_GATE || f == SK_BFLT || f == 18u;
 }
-#define HK4_RSV 0u
-#define HK4_TAG 0xA0u
 static uint32_t home_k4(void)
 {
     uint32_t v = kx2.rsv[HK4_RSV];
@@ -415,7 +413,7 @@ static uint8_t sk_quiet;                 /* (LOAF BREAKER: a preset putting valu
 static void sk_off_t(uint32_t f, int i, int32_t d) { selk_turn(f, i, d); }
 static void sk_off_v(uint32_t f, int i, char *t) { selk_value(f, i, t); }
 static uint8_t sk_home;                 /* (17 Dec 2026, FLEXOR: SUB DECAY on HOME K4 twice as fast (2.5 until 18 Dec), both ways:
-                                         * set by main.c knob_turn round its call) */
+                                         * set by home.c round its call) */
 
 #if LB_KM2
 static int32_t sk_top(uint32_t f, int i) { return !sk_quiet && ((f == 1u && !i) || (f == 4u && i == 2)) ? 60 : 100; }

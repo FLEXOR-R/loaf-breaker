@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: a black key held: the settings of what it switches, on its knobs, from any page (bk_more_*). (Part of app.c's unity: included by
- * main.c, where this code was until 24 Dec 2026.) */
+/* LOAF BREAKER: a key held: the settings of what a black key switches, on its knobs, from any page (bk_more_*); a key pressed
+ * (held_press), a knob turned (held_turn), the foot's cards (held_foot), white keys, key 16 of KICKS, KIL, X2 X4 TRI and the pads with
+ * them. (Part of app.c's unity: included by main.c, where this code was until 24 Dec 2026.) */
 
 /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ... utiliser le knob K1 ... où que je sois
  * ... comme par exemple je peux naviguer dans le menu arp à partir de la touche noire, tous les paramètres où c'est
@@ -262,4 +263,111 @@ static void kil_link_poll(void)
         apply_fx = 1u;
         foot_dirty = 1u;
     }
+}
+/* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire ... utiliser le knob K1 ... où que je sois ... tous les paramètres où c'est
+ * pertinent"): the keys a press switches, held: their settings on the knobs (bk_more_*) */
+static void held_press(uint32_t kdn, uint32_t now)   /* (the keys just pressed: input's in main.c until 24 Dec 2026) */
+{
+    static const uint8_t HF[21u + 4u * LB_KM2] = {BKF_DST, BKF_DRV, BKF_SDR, BKF_XSB, BKF_PEQ, BKF_SPL, BKF_BRC, BKF_SCH, BKF_PLY,
+                                   BKF_BTM, BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_DEN, BKF_PNC,
+                                   BKF_GRT, BKF_CLK, BKF_BMX, BKF_MEQ
+#if LB_KM2
+                                   , BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB
+#endif
+                                   };
+    uint32_t i;
+    for (i = 0; i < 21u + 4u * LB_KM2; i++)
+        if (kdn & PAD_BIT(HF[i])) {
+            ui.pad_focus = (int8_t)HF[i];
+            ui.pad_since = now;
+            ui.redraw |= RG_FOOT;
+        }
+}
+static int held_turn(int k, int32_t d)   /* (a key held, knob k turned: 1 one of its own, done; 0 the page's: enc_one's in
+                                          * main.c until 24 Dec 2026) */
+{
+    if (ui.x2_focus && k == EN_K1) {   /* (0.9.48: X2 held, K1: its LATCH, right on, left off; 0.9.55 X4, TRI) */
+        uint8_t lb = (uint8_t)(8u << ((ui.x2_focus - 1u) % 3u));
+        set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
+        if (d > 0) {
+            kick_x2 = (uint8_t)(kick_x2 | 1u << ((ui.x2_focus - 1u) % 3u));
+            x2_solo((ui.x2_focus - 1u) % 3u);
+        }
+        set_dirty = 1u;
+        app_say(ui.x2_focus == 1u ? "X2 LATCH" : ui.x2_focus == 2u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
+        ui.redraw |= RG_FOOT;
+#if LB_KM2
+    } else if (ui.x2_focus && k == EN_K2) {   /* (22 Dec 2026: X2, X4 or TRI held, K2: ROLL SUB) */
+        k2_turn(K2_ROLL, d);
+#endif
+    } else if (ui.kil_focus && k == EN_K1) {   /* LOAF BREAKER: KIL held, K1: its LATCH, right on (held now: it
+                                      * stays quiet), left off */
+        set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);
+        if (d > 0)
+            kick_hold = 1u;
+        set_dirty = 1u;
+        app_say("KIL LATCH", d > 0 ? "ON" : "OFF");
+        ui.redraw |= RG_FOOT;
+    } else if (ui.kil_focus && k == EN_K2) {   /* (0.9.85: KIL held, K2: what it quiets, KICKS / DRUMS / ALL) */
+        if (!MFX_NOKILW) kil_what_turn(d);
+    } else if (ui.kil_focus && k == EN_K3) {   /* (5 Dec 2026, FLEXOR: KIL held, K3 LINK FX OFF / ON) */
+        if (!MFX_NOKLINK) kil_lfx_turn(d);
+    } else if (ui.kil_focus && k == EN_K4) {   /* (3 Dec 2026: KIL held, K4: LINK TO OFF / FX1-FX4; K3 the page's,
+                                      * FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus souvent possible") */
+        if (!MFX_NOKLINK) kil_link_turn(d);
+    } else if (k16_down && k != EN_K3) { /* (18 Dec 2026: HOME › KICKS's key 16 held: TIMING, REPEAT, PITCH) */
+        k16_turn((uint32_t)(k - EN_K1), d);
+    } else if (key_tuned() >= 0 && !NOVICE) {   /* a white key held: K1-K4 tune its loop (5 Dec 2026: BEGINNER,
+                                      * the page's knobs as if no key were held, never a blank) */
+        key_knob_turn(key_tuned(), k - EN_K1, d);
+    } else if (ui.pad_focus >= 0 && pad_knob_name(ui.pad_focus, k - EN_K1))   /* a pad held: K1-K4 tune it (LOAF
+                                      * BREAKER, 0.232: BEGINNER too); (1 Dec 2026, FLEXOR: "plutôt que mettre une case
+                                      * vide") a knob it leaves empty stays the page's, below */
+        pad_knob_turn(ui.pad_focus, k - EN_K1, d);
+    else
+        return 0;
+    return 1;
+}
+static int held_foot(uint32_t i, char *t)   /* (a key held, the foot's card i: 1 one of its own, drawn; 0 the page's: draw_foot's
+                                          * in main.c until 24 Dec 2026; t: room for a card's value) */
+{
+    if (ui.shown >= 100 && !NOVICE) {   /* (5 Dec 2026: BEGINNER, a key held: the page's knobs, not blanks) */           /* a white key held: its loop, or its slice's effect */
+        if (KEYL)
+            slx_knob_value(ui.shown - 100, (int)i, t);
+        else
+            key_knob_value(ui.shown - 100, (int)i, t);
+        foot_card(i, KEYL ? SLX_KNOB[i] : KEY_KNOB[i], C_HI, t, -1.0f, 0);
+        return 1;
+    }
+    if (k16_down && i != 2u) {       /* (18 Dec 2026: HOME › KICKS's key 16 held: its own, K3 the page's) */
+        k16_value(i, t);
+        foot_card(i, K16_KNOB[i], C_HI, t, -1.0f, 0);
+        return 1;
+    }
+    if (ui.x2_focus && i == 0u && ui.shown < 100) {   /* (0.9.48: X2 held: K1 its LATCH) */
+        foot_card(0u, "LATCH", C_HI, set.half_mt_off & (8u << ((ui.x2_focus - 1u) % 3u)) ? "OFF" : "ON", -1.0f, 0);
+        return 1;
+    }
+#if LB_KM2
+    if (ui.x2_focus && i == 1u && ui.shown < 100) {   /* (22 Dec 2026: and K2 ROLL SUB) */
+        k2_value(K2_ROLL, t);
+        foot_card(1u, "ROLL SUB", C_HI, t, -1.0f, 0);
+        return 1;
+    }
+#endif
+    if (ui.kil_focus && ui.shown < 100) {   /* LOAF BREAKER: KIL held: K1 its LATCH, K2 MUTES (0.9.85), K4 LINK TO
+                                      * (3 Dec 2026), K3 LINK FX (5 Dec 2026) */
+        t[0] = 0;
+        pad_knob_value(BKF_KIL, (int)i, t);
+        foot_card(i, i == 3u ? "LINK TO" : i == 2u ? "LINK FX" : i ? "MUTES" : "LATCH", C_HI, t, -1.0f, 0);
+        return 1;
+    }
+    if (foot_pad() >= 0 && pad_knob_name(foot_pad(), (int)i)) {   /* a pad held: its own settings (1 Dec 2026, FLEXOR:
+                                      * a knob it leaves empty shows the page's, below, as it turns) */
+        t[0] = 0;
+        pad_knob_value(foot_pad(), (int)i, t);
+        foot_card(i, pad_knob_name(foot_pad(), (int)i), C_HI, t, -1.0f, 0);
+        return 1;
+    }
+    return 0;
 }

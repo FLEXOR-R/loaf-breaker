@@ -249,22 +249,6 @@ static void intro_draw(uint32_t now)
     }
 }
 
-/* RESET ALL's screen: plain words, in four strips of 60 rows (a brain and an ice pick, LOBOTOMIZED, until 4 Dec 2026:
- * FLEXOR, "quelque chose de plus simple, comme du texte") */
-static void draw_lobotomy(void)
-{
-    uint32_t band;
-    for (band = 0; band < 4u; band++) {
-        int32_t top = (int32_t)band * 60;
-        cv_begin(240, 60, C_BLACK);
-        cv_oy = -top;
-        cv_text2((240 - text2_w(&FONT_B, "RESET ALL")) / 2, 96, &FONT_B, "RESET ALL", C_HI);
-        cv_text((240 - text_w(&FONT_XS, "ALL SETTINGS CLEARED")) / 2, 132, &FONT_XS, "ALL SETTINGS CLEARED", C_GRAY);
-        cv_oy = 0;
-        cv_blit(0, (uint32_t)top);
-    }
-}
-
 /* the start screen's lights: a comet runs through the buttons as the break drops in (OCT- and OCT+, the top row left
  * to right, the bottom row back), a tail of mid-lit buttons behind it and the ones it passed glowing; then all flash
  * as the mark completes, and PLAY blinks green with PRESS PLAY. Returns 0 once the start screen is over */

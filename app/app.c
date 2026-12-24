@@ -987,6 +987,8 @@ typedef struct {
 } kx2_t;
 #define PX_TAG 0x82u
 #define KIT_BPM0 32u                     /* (rsv[32..47]: the kits' tempo; rsv[0..31] SEL WHITE's) */
+#define HK4_RSV 0u                       /* (rsv[0]: HOME's K4, HK4_TAG | its function: ui/selk.c home_k4) */
+#define HK4_TAG 0xA0u
 #define K16_RSV 29u                      /* (rsv[29..31]: HOME › KICKS's key 16, 18 Dec 2026; below its comment) */
 #define K16_TAG 0xB6u
 static kx2_t kx2 PLAT_POOL;
