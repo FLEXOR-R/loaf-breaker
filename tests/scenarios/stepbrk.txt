@@ -1,15 +1,17 @@
 # LOAF BREAKER (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une
 # séquence de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une
-# fonction REST uniquement dans ce mode"): SEQ's STEP, after GROOVE. Stopped: a white key writes its slice on the step
-# and goes to the next, black key 11 (b10) a REST; K1 / ALGORITHM the step; K4 CLEAR five detents right. Playing: the
-# keys play the slices, nothing written. bs4: steps 1-4, 5 bits each (0 REST, 1 LOOP, 2 + the slice).
+# fonction REST uniquement dans ce mode"): SEQ's STEP; since 24 Dec 2026 PATTERN's BRK row with REC on. Stopped: a white key writes its slice on
+# the step and goes to the next, black key 11 (b10) a REST; OCT+ / OCT- the step; SEL + REC clears the row. Playing: nothing written by them.
+# bs4: steps 1-4, 5 bits each (0 REST, 1 LOOP, 2 + the slice). What its hands do more: stepheir.
 #   app/build/host/loaf-breaker_host tests/scenarios/stepbrk.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300
-turn SELECT 1 10   # (3 Dec 2026: FULL, then STEP)
+go BRK1
 wait 200
-expect seqv 3
+expect seqv 1
+tap REC
+wait 500
 expect recstep 0
 shot stepbrk_empty.png
 # 3, 1, REST, 6 on steps 1-4 (slices + 1: 4 2 0 7)
@@ -25,12 +27,20 @@ tapkey w5
 wait 100
 expect recstep 4
 expect bs4 229444
-# 13 and 2 further on, then back to step 2 (K1) and 4 there (5)
+# 13 and 2 further on, then back to step 2 (OCT-) and 4 there (5)
 tapkey w12
 wait 100
 tapkey w1
 wait 100
-turn K1 -5 10
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
 wait 200
 expect recstep 1
 tapkey w3
@@ -38,7 +48,7 @@ wait 100
 expect bs4 229540
 expect recstep 2
 shot stepbrk.png
-# playing: the keys play, nothing written; b10 its own function
+# playing: nothing written; b10 its own function
 tap PLAY
 wait 600
 tapkey w9
@@ -48,13 +58,21 @@ expect bs4 229540
 shot stepbrk_play.png
 tap PLAY
 wait 300
-# CLEAR: five detents right, the loop again
-turn K4 5 30
+# SEL + REC: the row empty, the loop again
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
 wait 200
 expect bs4 33825
-expect recstep 0
 # ROLL (FLEXOR: "un roll 3/16 assigné à un step"): key 1 held, K3 two right: 3/16 on the step it wrote; then three
 # RESTs and key 6: the roll heard on steps 1 and 4 (and 7 of the next... the next hit ends it)
+tap OCT-
+wait 60
+tap OCT-
+wait 100
+expect recstep 0
 key w0 down
 wait 100
 turn K3 2 10
@@ -79,20 +97,35 @@ wait 60
 tapkey w5
 wait 200
 shot stepbrk_roll.png
-# a dot on a step with a ROLL; the outline on it: its rate in the header and on K3 (FLEXOR: "pour vérifier, passer dessus")
-turn K1 -6 10
+# a dot on a step with a ROLL; the outline on it: its rate on K3 (FLEXOR: "pour vérifier, passer dessus")
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+texts
+tap OCT-
 wait 200
 expect recstep 0
+expect_text 3/16
 shot stepbrk_rollhere.png
-# CLEAR five right: the steps and the rolls, all of it
-turn K4 5 30
+# SEL + REC: the steps and the rolls, all of the row
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
 wait 200
 expect sroll0 0
 expect bs4 33825
-# SELECT on: GROOVE; left: STEP again
-turn SELECT 1 10
-wait 200
-expect page 3
-turn SELECT -1 10
-wait 200
-expect seqv 3
+# REC off: the white keys pick the step again, nothing written
+tap REC
+wait 500
+tapkey w3
+wait 100
+expect bs4 33825

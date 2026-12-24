@@ -409,11 +409,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
     case D_PL: poly_row_turn(d); break;  /* (KICK SNARE HAT LOOP FX MIX) */
-    case D_SQ:                           /* (the rows; not following the bar playing from here, until stopped) */
-        ui.seq_manual = 1u;
-        seq_lane_step(d);
-        break;
-    case D_KQ: kk_key_turn(d); break;
     case D_CN: chain_algo(d); break;     /* (its places) */
     case D_KP: kick_sect_step(d); break; /* (the section's parts) */
     case D_FX: foot_say(FX_MORE); break;

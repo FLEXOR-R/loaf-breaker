@@ -26,11 +26,6 @@ splitblend S1b its walk
 brkview S1c its walk
 kickbank S1c its walk: SEQ again was KICK KEYS
 longplay S1c its walk
-seqbsq S1c its walk
-seqfollow S1c its walk
-seqtools S1c ALGORITHM's order of SEQ's rows
-seqview S1c its walk
-stepbrk S1c its function has moved
 
 # S1d
 arpkeys S1d its walk: the tabs and the lower row (rule 8)
@@ -41,7 +36,6 @@ clip S1d its walk: the tabs and the lower row (rule 8)
 drum909 S1d its walk: the tabs and the lower row (rule 8)
 drumkeys S1d its walk: the tabs and the lower row (rule 8)
 drumkill S1d its walk: the tabs and the lower row (rule 8)
-drumrec S1d its walk: the tabs and the lower row (rule 8)
 editround S1d its walk: the tabs and the lower row (rule 8)
 flexlay S1d its walk: the tabs and the lower row (rule 8)
 fxmem S1d its walk: the tabs and the lower row (rule 8)

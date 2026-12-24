@@ -77,13 +77,6 @@ static void seq_lane_fix(void)           /* a lane the pattern hasn't (a length 
     if (LB_NOKICK && sl_kick(ui.seq_lane))   /* (LOAF BREAKER BREAK v2: no kick lane: the SNARE's) */
         ui.seq_lane = SL_SNARE;
 }
-static uint32_t seq_last_lane(void)      /* the pattern's last lane (its clap's, or the one before) */
-{
-    uint32_t sl = NSEQL - 1u;
-    while (sl > SL_BREAK1 && !sl_active(&pats.p[set.pattern % NPAT], sl))
-        sl--;
-    return sl;
-}
 static int brk_shown(uint32_t sl)         /* (a break row on the grid: SELECT's FULL view, BREAK ROWS 16 or 32; 0.9.31,
                                           * FLEXOR: BEGINNER too) */
 {
@@ -104,134 +97,8 @@ static int lane_ok(uint32_t sl)          /* (a lane ALGORITHM stops on: the patt
         return 0;
     return sl >= SL_KICK ? sl_active(&pats.p[set.pattern % NPAT], sl) : brk_shown(sl);
 }
-static uint32_t sv_bar_order(uint8_t *o) /* BAR's ALGORITHM: bar by bar, its break half, KICK, SNARE, HAT, CLAP */
-{
-    uint32_t b, d, n = 0u;
-    for (b = 0; b < 4u; b++) {
-        if (b < 2u && !LB_NOBRK)
-            o[n++] = (uint8_t)(SL_BREAK1 + b);
-        for (d = DR_UI0; d < NDR_UI; d++)
-            if (sl_active(&pats.p[set.pattern % NPAT], SL_KICK + d * 4u + b))
-                o[n++] = (uint8_t)(SL_KICK + d * 4u + b);
-    }
-    return n;
-}
-static void seq_lane_step(int32_t d)     /* ALGORITHM (and SEQ again): the next lane the pattern has, top to bottom, round
-                                          * (0.9.31, FLEXOR: the whole sequencer, the break's rows shown and every bar
-                                          * of every drum) */
-{
-    int32_t sl = SEQ_BRK ? (d > 0 ? -1 : (int32_t)NSEQL) : (int32_t)ui.seq_lane, n;
-    ui.seq_brk = 0u;
-    if (ui.seqv == SV_BAR) {             /* (BAR: bar by bar, each drum in it) */
-        uint8_t o[NSEQL];
-        uint32_t k, at = 0u, m = sv_bar_order(o);
-        for (k = 0; k < m; k++)
-            if (o[k] == ui.seq_lane)
-                at = k;
-        ui.seq_lane = o[(at + (d > 0 ? 1u : m - 1u)) % m];
-        return;
-    }
-    for (n = 0; n < (int32_t)NSEQL; n++) {
-        sl = (sl + (d > 0 ? 1 : -1) + (int32_t)NSEQL) % (int32_t)NSEQL;
-        if (lane_ok((uint32_t)sl)) {
-            ui.seq_lane = (uint8_t)sl;
-            return;
-        }
-    }
-}
-static void seq_view_set(uint32_t v)     /* SEQ's view (0.9.31, FLEXOR, SELECT): 0 FULL, the break's rows (SETTINGS' BREAK
-                                          * ROWS: 16 or 32) and the drums; 1 DRUMS, the drums alone */
-{
-    ui.seqv = SV_GRID;
-    set.brkv = (uint8_t)(BRKV_TAG | (v ? 0u : bk_seq() & 2u ? 1u : 2u));
-    set_dirty = 1u;
-    ui.seq_brk = 0u;
-    if (!lane_ok(ui.seq_lane))
-        seq_lane_step(1);
-}
-static void sv_set(uint32_t v)           /* (BAR or LANE: the lane kept if it has a place there) */
-{
-    ui.seqv = (uint8_t)v;
-    ui.seq_brk = 0u;
-    if (!lane_ok(ui.seq_lane))
-        ui.seq_lane = SL_FIRST;
-}
 static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
 static void step_say(const char *what);
-/* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
- * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
- * the break's rows gone from the tabs), 3 STEP, 4 GROOVE (GP_FILL); SELECT round them from any. (KICK+BRK, the
- * pattern's kick lane over BRK SEQ, a tab in 0.9.117-0.9.118, and BRK SEQ itself, back on HOME's last tab: FLEXOR,
- * 4 Dec 2026) */
-#define PAT_TABS (5u - MS_NOLANE - MS_NOFULL - MS_NOSTEP - MS_NOGRV)
-static const uint8_t PT_ORD[] = {0u,
-#if !MS_NOLANE
-1u,
-#endif
-#if !MS_NOFULL
-2u,
-#endif
-#if !MS_NOSTEP
-3u,
-#endif
-#if !MS_NOGRV
-4u,
-#endif
-};
-static uint32_t pat_tab_pos(void)
-{
-    if (ui.page == PG_GLOBAL)
-        return 4u;
-    if (ui.seqv == SV_SCENE)
-        return 5u;
-    if (ui.seqv == SV_KK)
-        return 10u;                      /* (18 Dec 2026: page 2, KICK KEYS) */
-    return ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 3u : 2u;
-}
-static void pat_tab_go(uint32_t v)
-{
-    if (!MS_NOGRV && v == 4u) {
-        global_part(GP_FILL);
-        return;
-    }
-    ui.page = PG_SEQ;
-    if (v >= 10u) {                      /* (18 Dec 2026: KICK KEYS) */
-        ui.seqv = SV_KK;
-        ui.seq_brk = 0u;
-        return;
-    }
-    if (MS_SCENE && v == 5u) {
-        ui.seqv = (uint8_t)SV_SCENE;
-        ui.seq_brk = 0u;
-        return;
-    }
-    if (!MS_NOSTEP && v == 3u) {
-        sv_set(SV_STEP);
-        step_say("STEP");
-    } else if (v < 2u || MS_NOFULL)
-        sv_set(v && !MS_NOLANE ? SV_LANE : SV_BAR);
-    else if (!MS_NOFULL)
-        seq_view_set(1u);
-}
-static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
-{
-#if MS_NEW
-    static const uint8_t O[3] = {5u, 0u, 10u};
-    uint32_t k = pat_tab_pos() == 5u ? 0u : pat_tab_pos() == 10u ? 2u : 1u;
-    pat_tab_go(O[(k + (d > 0 ? 1u : 2u)) % 3u]);
-#elif MS_SCENE
-    pat_tab_go(ui.seqv == SV_KK ? 0u : (pat_tab_pos() + (d > 0 ? 1u : PAT_TABS)) % (PAT_TABS + 1u));
-#else
-#if MS_NOLANE || MS_NOFULL || MS_NOSTEP || MS_NOGRV
-    uint32_t k = 0u, p = pat_tab_pos();
-    while (k + 1u < PAT_TABS && PT_ORD[k] != p)
-        k++;
-    pat_tab_go(ui.seqv == SV_KK ? 0u : PT_ORD[(k + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS]);
-#else
-    pat_tab_go(ui.seqv == SV_KK ? 0u : (pat_tab_pos() + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS);
-#endif
-#endif
-}
 static void seq_value(int i, char *t);
 enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
 static void undo_mark(uint32_t what);
@@ -764,7 +631,6 @@ static void seq_rotate(int32_t d)
     app_say("ROTATE", d > 0 ? "A STEP LATER" : "A STEP EARLIER");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-__attribute__((unused)) static void seq_copy_bar(uint32_t to) { (void)to; }   /* (main.c's SEQ held + a white key, gone with S1d's: this line too) */
 /* SEL + ARP on PATTERN (24 Dec 2026, SPEC 2.3; SEQ held + a white key 1-4 before): the bar in hand copied, its steps' settings and notes with it; on another
  * one, of any pattern, pasted: a drum's onto a drum's, the break's onto the break's, a kick's onto a key of KICK KEYS too (kq_copy). A copy of the
  * bar itself, so its pattern may have changed or left since; emptied by its paste, and by a bank's copy: what was copied last is what is pasted */
@@ -817,19 +683,6 @@ static void bar_copy_paste(void)
         clip_bank = -1;
     }
     app_say(paste ? "PASTED" : "COPIED", SEQ_LANE_NAME[sl]);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
-static void seq_clear_drums(void)
-{
-    pat_t *p = pat_now();
-    uint32_t d, b;
-    undo_mark(UNDO_LANE + 6u);
-    for (d = 0; d < NDRUMS; d++)
-        for (b = 0; b < 4u; b++)
-            drum_bar_set(p, d, b, 0u);
-    pat_lanes_out();
-    set_dirty = 1u;
-    app_say("DRUMS", "CLEARED, THE BREAK KEPT");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit, or a drum step on and off */

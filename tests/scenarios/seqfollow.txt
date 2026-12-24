@@ -1,5 +1,6 @@
-# LOAF BREAKER (0.9.31, FLEXOR): SEQ › GROOVE K2 FOLLOW (K3 until 3 Dec 2026). OFF: the grid stays on the kick's first bar while it plays;
-# ON (as to start): it goes with the bar playing (the kick 64 steps: K2, K3, K4).
+# LOAF BREAKER (0.9.31, FLEXOR): the grid FOLLOWs the bar playing, ON as to start: it goes with it (the kick 64 steps: K2, K3, K4). A save of
+# before 24 Dec 2026 may hold it OFF (GROOVE K2, its page gone; `follow 0` here): the grid stays on the kick's first bar while it plays. A row
+# picked by hand, or a step written, stays until stopped too (19 Dec 2026, FLEXOR: "rester sur une seule ligne").
 #   app/build/host/loaf-breaker_host tests/scenarios/seqfollow.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -9,29 +10,55 @@ expect seq_lane 2
 turn K4 1 10
 wait 150
 expect lane_steps 64
-turn SELECT 2 80   # (3 Dec 2026: GROOVE the last tab)
-wait 300
-expect page 3
-turn K2 -1 80
-wait 200
-shot sf_settings.png
-turn SELECT -2 80
-wait 300
-expect page 6
+follow 0
 expect seq_lane 2
 tap PLAY
 wait 3500
 expect seq_lane 2
 tap PLAY
 wait 300
-turn SELECT 2 80
-wait 300
-turn K2 1 80
-wait 200
-turn SELECT -2 80
-wait 300
+follow 1
 tap PLAY
 wait 3500
 expect seq_lane >2
+# ALGORITHM: the row by hand; it stays there
+turn ALGO 1 10
+wait 60
+go K1
+turn ALGO 1 10
+wait 60
+expect seq_lane 3
+wait 3000
+expect seq_lane 3
+tap PLAY
+wait 200
+# stopped, played again: it follows
+go K1
+tap PLAY
+wait 3500
+expect seq_lane >2
+tap PLAY
+wait 200
+# a step held: the row waits for the hand
+go K1
+tap PLAY
+key w3 down
+wait 3500
+expect seq_lane 2
+key w3 up
+tap PLAY
+wait 200
+# saved OFF, kept
+follow 0
+tap SAVE
+wait 800
+reboot
+wait 4200
+tap SEQ
+wait 300
+expect lane_steps 64
+tap PLAY
+wait 3500
+expect seq_lane 2
 tap PLAY
 wait 200
