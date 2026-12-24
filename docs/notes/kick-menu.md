@@ -140,3 +140,51 @@
   c10bf64 (+2,896 B: lu_run 902, lu_done 376, lu_line 210, kick_hear 200, input() 188 ...), 559,240 B with the
   Huffman-coded bank (merged 18 Dec 2026), SRAM free 3,284 B (the CUSTOM BLACK SPLASH SFX VINYL 578,748 B, 558,668 B
   merged). Not in VST-X (its own engine).
+- AUTO GAIN, KICK › MORE › LEVEL in the CUSTOMs (24 Dec 2026, FLEXOR: "il y a des kicks que je tords beaucoup et donc qui
+  ont des différences de volume qui sont assez élevées. J'ai eu du mal pour l'instant à utiliser le système de LUF"; "si
+  je passe d'un kick de 909 basique ... à un kick sur lequel j'ai mis des EQ de fou ... je veux garder les sonorités de
+  l'un et de l'autre ... un système pour que les niveaux soient automatiquement un peu plus égaux ... pas quelque chose
+  qui au final me dessert"): one setting in place of TARGET, MATCH, MATCH ALL and the LUFS. app/lb_custom.h `LB_AG`: 1
+  on the CUSTOMs with LOAF's kick (BLACK, ORANGE, KICKER), 0 on dev / loaf (no SRAM for it there yet: LEVEL as in the
+  entry above, byte for byte), the GK and BREAK. Why LUFS failed: a twisted kick is heard 6 to 15 dB over the plain 909
+  (their twenty, over the beat; 3 to 14 by its loudest moment) while the meter, after the limiter, says about the same.
+  - The page (ui/autogain.c, included by ui/kick.c): the twenty as bars, as loud as each comes out to an ear, the plain
+    909's line, a tick over a bar without AUTO GAIN; K1 ALL KICKS (VOLUME), K2 AUTO GAIN OFF / A BIT / HALF / MOST (a
+    third, half, two thirds of what a kick has over the plain 909 taken off it; HALF the one to try first; OFF to start
+    and after an update, bit for bit as before), K3 TRIM only on a kick that has one (a MATCH of before, MAKE), K4 THIS
+    KICK -12..+6 dB, the player's own say, whatever K2 is on. Page shown and stopped, the kicks not heard yet are heard
+    one after the other in silence (`lu_poll`, `ag_go`: the twenty in 12 s at 230, 17 s at 160); anything done stops it
+    (`lu_all_stop`, where MATCH ALL's was; `lu_all` is `ag.roll`).
+  - The ear: dsp `brk_ear`, on the kick's bus after its FX1 / FX2 (app.c `ag_hear`), one sample in four: a limiter of
+    its own, two splits (300 Hz, 3 kHz), (0.304 lows^(1/8) + 0.654 mids^(1/8) + highs^(1/8))^8; a beat from each hit,
+    the first let go, four averaged, then no work until the kick changes. About 1 dB (sd) from three models of the ear,
+    K-weighting 3 dB. Not counted: a beat cut short (a roll, X2 ..), the vinyl, a note of its own over two semitones,
+    CROSS, CRACK, an effect shed, KICK EQ OFF.
+  - The gains: dsp `brk_fx_even`, `brk_fx_even_out`, after limiter 1 (before it a twisted kick, far over it, hardly
+    moved): the kick's (`ag_db`, over `AG_REF` -8.4 dB, downwards only) in ~2 ms; the rest's (break, drums, throws,
+    echoes, crash, COMP's threshold: `AG_REST` -8 dB x the same share, constant: the kick keeps its place over the
+    break) in ~70 ms. Taken as another kick comes in, held while it stays: no knob, no black key moves it. A kick never
+    heard: the rest's gain. Drums THRU the chain: no gain at all (NOT WITH DRUMS THRU FX), the kick not told apart
+    there. The public's snare, hat and clap share its bus: `less` tells them apart.
+  - Saved: set2.agm 0x80 | 0..3 (in set2's padding: the object still 3,800 of 3,840 B; untagged, `ag_fix` clears the
+    three below once); kps[].old[3] (1 + half dBs from -40, bit 7 to hear again), old[4] THIS KICK, old[5] heard in
+    silence (a save from before 18 Dec 2026 starts with none known: app_init): COPY copies them, a built-in PRESET
+    takes its table's (`ag_made`), RESET KICK clears them; a reading alone is never a change to save. An older firmware
+    carries them all unread; the TARGET (set2.chn_off) stays, unread. MAKE sets its TRIM by this ear (make2.c MK_EAR
+    70: over its pairs, a kick made within 2 dB of its own 60-66 % of the time, 57-59 % by the LUFS; ~2.5 dB lower than
+    before from their kicks); a TRIM already saved does what it did.
+  - The Studio's card: editor.js (its lists, SUBTITLE). Probes agread agold agsil agown klutrim agm agroll aggain agrest
+    agnext aghush agon; scenario autogain (the CUSTOMs' CI; kickloud levelslice levelall the public's), test_autogain.c,
+    fuzz_engine.c, soak_wide.py --autogain. BLACK 580,504 B (1,060 left, 704 before), SRAM free 9,904 B (10,112); KICK 9's
+    block +0.5 % on OFF, +3.6 % on (host). On, the whole is 3 to 5 dB quieter: MASTER up, or MAX OUT (-3 to 0: 3.0 dB
+    back); two FM-1s, the same K2 on both.
+  - Checked by a second pair of eyes (24 Dec 2026, the simulator only): on OFF the sound is the same to the sample, on
+    FLEXOR's whole set and on every scenario, but for the TRIM that MAKE gives a kick made from now on. FLEXOR's twenty,
+    from the quietest to the loudest: 6 dB today at 230, 4 on A BIT, 3 on HALF, 2 on MOST. 59 other twisted kicks, five
+    models of the ear: the plain 909 under the middle one 8 to 12 dB today, 3 to 7 on HALF. The kicks keep their place
+    over the break and the 909 gains 6 dB of it. What stays: a kick turned quieter than the 909 is not raised (THIS KICK,
+    up to +6 dB); the black keys are never made up for (FLEXOR's choice); MIX › ROUTING K2 to THRU while it plays jumps
+    by 5 dB. The before and after on FLEXOR's own kicks: a private artifact, "Volumes avant après" (BgqFYriMhvMzYiuNxzngpq).
+  - The public firmware the day it has the room (on evo/a: 577,564 B, 25,292 B of SRAM free with it): the scratchpad's
+    evo/out/level/evo-a.patch, then public.patch (the switch, loaf.yml, the manual, NEXT.md, site_shots.sh). Not in the
+    VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).

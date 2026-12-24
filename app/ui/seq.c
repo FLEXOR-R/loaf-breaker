@@ -520,9 +520,12 @@ static void midi_slice(int s, int on)    /* a note 48..63: as the white key, rec
 }
 static void midi_drum(uint32_t d)        /* a drum note (DR_*): the hit now, and with REC into its lane */
 {
-    if (d == DR_KICK)
+    if (d == DR_KICK) {
+#if LB_AG
+        lu_all_stop();                   /* (23 Dec 2026: LEVEL hearing the kicks in silence: the player's back first) */
+#endif
         kick_hit();
-    else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
+    } else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
         return;
     else
         perc_hit(d - 1u);

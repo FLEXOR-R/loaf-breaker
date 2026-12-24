@@ -198,6 +198,9 @@ static void reset_do(uint32_t w)
         kx_all();
         klab_defaults();                 /* (LOAF BREAKER: their KICK LAB off) */
         kx2_defaults();                  /* (0.9.45: their TOK and TAIL GATE off) */
+#if LB_AG
+        ag_came = 1u;                    /* (23 Dec 2026: none heard yet) */
+#endif
         kmem_extras();                   /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole; the one selected's EQ too) */
         kfx_get(set.kslot);
         changed_fx();
@@ -362,6 +365,9 @@ static void reset_do(uint32_t w)
         memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
 #endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
+#if LB_AG
+        ag_made(0u);
+#endif
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }
     changed();

@@ -2167,6 +2167,10 @@ static void input(void)
     kdn = keys & ~ui.keys;
     kup = ui.keys & ~keys;
     bdn = btn & ~ui.btn;
+#if LB_AG
+    if (kdn | bdn)
+        ag.t = now;                      /* (23 Dec 2026: LEVEL hears the kicks in silence once nothing is touched) */
+#endif
     if (lu_all && (kdn || bdn)) {        /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL on a kick of its own: a press
                                           * stops it first, back on the player's kick, which the press then acts on) */
         lus = lu_all;
@@ -3319,7 +3323,11 @@ static void input(void)
         int32_t d = plat_enc(k);
         if (!d)
             continue;
-        if (lu_all && !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && ui.page == PG_KICK && lu_page())) {
+#if LB_AG
+        ag.t = now;
+#endif
+        if (lu_all && (LB_AG ||
+                       !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && ui.page == PG_KICK && lu_page()))) {
             lus = lu_all;                /* (18 Dec 2026: MATCH ALL: LEVEL's own K1-K4 alone wait for its end, lu_turn;
                                           * any other turn stops it first, as a press) */
             lu_all_stop();
@@ -7584,6 +7592,25 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 /* the scenarios' checks of the UI's state (expect WHAT VALUE) */
 int app_expect(const char *what, int *got)
 {
+#if LB_AG                                 /* (23 Dec 2026: LEVEL's AUTO GAIN: the kick's reading (half dBs, 81 0 dB; 0 none),
+                                          * to be heard as it plays, heard in silence, THIS KICK, its TRIM; AUTO GAIN; the
+                                          * kick heard in silence + 1; the gains as posted (hundredths of dB); the next kick
+                                          * to hear (20 none); the kick's bus silent; the gains at work in the render) */
+    {
+        static const char *const A[] = {"agread", "agold", "agsil", "agown", "klutrim", "agm", "agroll", "aggain", "agrest",
+                                        "agnext", "aghush", "agon"};
+        const kick_ps_t *ps = ag_ps(set.kslot);
+        const int v[] = {ps->old[3] & 127, ps->old[3] >> 7, ps->old[5], (int)ag_own(), (int)lu_trim(), (int)ag_mode(), ag.roll,
+                         (int)floorf(602.06f * brk_log2f_c(ag_kick) + 0.5f),
+                         (int)floorf(602.06f * brk_log2f_c(ag_rest) + 0.5f), (int)ag_next(), ag_hush, (int)brk_fx_even_on()};
+        uint32_t i;
+        for (i = 0; i < sizeof v / sizeof v[0]; i++)
+            if (!strcmp(what, A[i])) {
+                *got = v[i];
+                return 1;
+            }
+    }
+#endif
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
@@ -8050,6 +8077,7 @@ int app_expect(const char *what, int *got)
     v[371] = ch_drow + 1;                /* (the place a chain's drop is on its way to, + 1) */
     v[372] = (int)brk_play_n();          /* (16 Dec 2026: the 16ths since PLAY, all 32 bits; -1 none yet) */
     v[373] = (int)(set.kick.l[KL_SUB].decay * 1000.0f + 0.5f);   /* (17 Dec 2026: SUB DECAY, thousandths) */
+#if !LB_AG
     v[374] = (int)lu_heard();            /* (17 Dec 2026: KICK › MORE › LEVEL: the kick as heard, at VOLUME 1, tenths of
                                           * LUFS; its TRIM in half dBs; the TARGET; MATCH ALL running) */
     v[375] = lu_l1;
@@ -8060,15 +8088,18 @@ int app_expect(const char *what, int *got)
                                           * 16 MATCH asked, 32 the reading not this kick's, 64 MATCH ALL asked, 128
                                           * waiting for room) */
     v[380] = (int)lu_begun;              /* (the measures begun since the start) */
+#endif
 #if LB_KM2
     v[381] = (int)(sig_of(ab_k, sizeof ab_k) >> 2) + ab_b;
 #else
     v[381] = (int)((sig_of(&ab_k, sizeof ab_k) ^ sig_of(ab_syn, sizeof ab_syn) * 3u ^ sig_of(&ab_lab, sizeof ab_lab) * 5u) >>
                    2) + ab_b;            /* (TOOLS' A/B: what it holds, hashed, and which plays) */
 #endif
+#if !LB_AG
     v[382] = (int)lu_clash;              /* (a picture's work and LEVEL's measure in brk_pic_mem at once: 0) */
     v[383] = (int)lu_need;               /* (its RUMBLE's line last asked for, samples; 0 none) */
     v[384] = (int)lu_freed;              /* (the measures dropped as lb_bu_buf was wanted: a group parked, a restore) */
+#endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
     v[387] = home_here() ? (int)home_pos() + 1 : 0;   /* (HOME's tab, 1 PERFORM .. 9 KICKS, 10 DISPLAY; 0 not HOME) */

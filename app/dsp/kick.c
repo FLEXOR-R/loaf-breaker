@@ -2417,6 +2417,9 @@ BRK_COLD void kick_set(const kick_t *k)
 #endif
 }
 void kick_hit(void) { p_hits++; }
+#if LB_AG
+uint32_t kick_hits(void) { return p_hits; }
+#endif
 void kick_speed(const float *sp) { ks_sp = sp; }
 static const float *ks_pm;               /* (crossbreed) the next render's hits' pitches (kick_pitches), 0 none */
 void kick_pitches(const float *pm) { ks_pm = pm; }
@@ -3028,6 +3031,7 @@ BRK_COLD void kick_pic_start(const kick_t *k, uint32_t rgb, uint8_t (*col)[4], u
 #if LB_KM2
 BRK_COLD void kick_pic_note(uint8_t *hz) { kp.hz = hz; }
 #endif
+#if !LB_AG
 /* (17 Dec 2026, FLEXOR: "un procédé fiable pour avoir un volume similaire sur mes kicks") KICK › MORE › LEVEL: the kick
  * heard a slice at a time from the main loop (18 Dec 2026), as the engine has it now (its switches, LAB, SYNTH, its
  * RUMBLE, TOK, PRE EQ, WRECK ...; not STACK's attack voice) at VOLUME 1, one hit. Its kc_t made again for each slice
@@ -3114,6 +3118,7 @@ BRK_COLD void *kick_hear_room(uint32_t *bytes)
     *bytes = (uint32_t)sizeof brk_pic_mem - o;
     return (uint8_t *)brk_pic_mem + o;
 }
+#endif
 BRK_COLD int kick_pic_step(uint32_t ticks)   /* 1: done (or nothing begun) */
 {
     static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};

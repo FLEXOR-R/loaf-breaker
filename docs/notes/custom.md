@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- What the CUSTOMs have that the public build doesn't yet (24 Dec 2026), each a switch of app/lb_custom.h: MOTEUR 2
+  (`LB_KM2`, kick-sound.md), HQ 2X (`LB_HQ`, kick-sound.md), AUTO GAIN on KICK › MORE › LEVEL (`LB_AG`, kick-menu.md),
+  the FX chain's first pass on the second core (`LB_CPU2K`, room-cores.md); each with its own scenarios (loaf.yml's
+  CUSTOM branch: custom hq kickmodes kickmake kickmod kickcrack kickkeep kickstudio autogain).
 - **CUSTOM** (14 Dec 2026, FLEXOR: "si je te dis publie tout et fais-moi une custom ... tu me sors un fichier que
   j'installerai sur ma machine avec des breaks personnalisés ... si je te redis custom et que je te dis pas que j'ai
   envie de changer les breaks, eh ben tu remets les mêmes breaks que sur le custom d'avant"): on "custom", after the

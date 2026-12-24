@@ -1307,7 +1307,7 @@ static void pw_poll(void)
         pw_job = 0u;
         return;
     }
-#ifdef PLAT_HOST
+#if defined(PLAT_HOST) && !LB_AG
     lu_clash += (lu_on & LU_ON) != 0u;   /* (kick.c: LEVEL's measure in brk_pic_mem meanwhile: never) */
 #endif
     while (!perc_pic_step(256u))

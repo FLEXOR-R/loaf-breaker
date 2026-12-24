@@ -190,6 +190,9 @@ async function knobReq(a, knob, d) {
  * a drag follows the hand; the FM-1 is turned by the difference, its own answer shown once the hand is still. The mouse
  * wheel never changes a value (FLEXOR: "la molette de la souris ne change pas de paramètres ... ça évite les misclics"):
  * it scrolls the page, as in the VST. */
+for (const [k, v] of Object.entries({ "K|LEVEL|AUTO GAIN": ["OFF", "A BIT", "HALF", "MOST"],   /* (23 Dec 2026: the CUSTOMs' LEVEL, app/lb_custom.h LB_AG: the VST's
+                                             * core hasn't it, so the dump neither) */
+  "K|LEVEL|THIS KICK": Array.from({ length: 19 }, (_, i) => (i > 12 ? "+" : "") + (i - 12) + " DB") })) OPTS.K[k] = [OPTS.L.push(v) - 1, 0];
 const optFor = (key) => { const e = key && OPTS.K[key]; return e ? { v: OPTS.L[e[0]], wrap: !!e[1] } : null; };
 const optNumeric = (s) => { let t = s.trimStart(); if (/^[+\-X]/.test(t)) t = t.slice(1); return /^\d/.test(t); };
 const optDigit = (s) => /\d/.test(s);
@@ -275,7 +278,7 @@ const SUBTITLE = { PRESET: "LES KICKS INTÉGRÉS", CLICK: "LE CLAQUEMENT", PUNCH
   KNOBS: "K1-K4 DU FM-1", ASSIGN: "CE QUE TOURNENT K1-K4", TOOLS: "MUTER, COMPARER, VOIR", "EQ BANDS": "L'EQ DU KICK",
   "EQ SHAPE": "SES FRÉQUENCES", LOW: "L'EQ DU KICK, APRÈS LA DISTO", MID: "L'EQ DU KICK, APRÈS LA DISTO",
   HIGH: "L'EQ DU KICK, APRÈS LA DISTO", "PRE LOW": "AVANT LA DISTO", "PRE MID": "AVANT LA DISTO", "PRE HIGH": "AVANT LA DISTO",
-  HARMONICS: "DES HARMONIQUES DANS LE DRIVE", "DRIVE ENV": "LE DRIVE DANS LE TEMPS", WRECK: "UNE AUTRE DISTORSION",
+  LEVEL: "CHAQUE KICK, SA FORCE", HARMONICS: "DES HARMONIQUES DANS LE DRIVE", "DRIVE ENV": "LE DRIVE DANS LE TEMPS", WRECK: "UNE AUTRE DISTORSION",
   "MB DRIVE": "CHAQUE BANDE SATURÉE", "SUB SPLIT": "LE GRAVE À PART", SOUND: "LE CORPS", SHAPE: "L'ATTAQUE, LA SALETÉ",
   SPACE: "CHUTE, MONTÉE, PIÈCE" };
 const OFFS = ["OFF", "CLEAN", "OPEN"];
@@ -517,7 +520,8 @@ class Panel {
     if ((this.tries = (this.tries || 0) + 1) > 4) { this.want[i] = null; return; }
     let dd = w - r.cur;
     if (r.wrap && Math.abs(dd) > r.n / 2) dd -= Math.sign(dd) * r.n;
-    const wait = OFFS.includes(k.text.trim()) ? OFF_GUARD + 20 : 0;   /* (held at OFF a moment: the FM-1's safety detent) */
+    const wait = OFFS.includes(k.text.trim()) || (k.name === "THIS KICK" && k.text === "0 DB") ? OFF_GUARD + 20 : 0;   /* (held at OFF a
+                                             * moment, LEVEL's THIS KICK at 0: the FM-1's safety detent) */
     setTimeout(() => { if (this.want[i] === w) { const q = pending.get(this) || [0, 0, 0, 0, 0, 0]; q[i] += dd; pending.set(this, q); this.held[i] = performance.now(); flush(); } }, wait);
   }
 }

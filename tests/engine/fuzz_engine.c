@@ -7,7 +7,8 @@
  * pattern's steps with their rolls, CHAOS and CHAOS+, SHRED, BRK SEQ's lanes and FX row, BREAK MIX, the split's DISPO,
  * a break swapped at the loop), the overlays (ARP's 16 effects) and KICK › MORE › LEVEL's hearing (kick_hear_*: the
  * kick's voice in brk_pic_mem, its RUMBLE's line in pieces; the KICK EQ on a state of its own, the K weighting; with
- * random numbers of its own, the other parts' as before for a seed). Settings in the ranges the FM-1's knobs give,
+ * random numbers of its own, the other parts' as before for a seed; built with -DLB_AG=1 its AUTO GAIN: brk_ear and the
+ * two gains, brk_fx_even_out). Settings in the ranges the FM-1's knobs give,
  * changed while it plays; every block checked: a sample not finite, or past its stage's bound, is a failure (its
  * seed printed: fuzz_engine SEED 1 runs that one alone; the engines' state goes on from seed to seed, as on the FM-1
  * from setting to setting, so a failure may need the seeds before it). The KICK FX's bound is a runaway's (KFX_BOUND,
@@ -272,6 +273,71 @@ static void fuzz_kick(void)
 }
 
 /* ------------------------------------------------- KICK › MORE › LEVEL --- */
+#if LB_AG
+/* (23 Dec 2026) AUTO GAIN: a random kick through the ear (its FX before it, at any VOLUME) and, with a break and drums as
+ * the FM-1's chain gives them, some far too loud, through the limiter and the two gains, turned at random: finite, never
+ * over full scale by more than the kick's own gain; on only while a gain is on */
+static uint32_t hn[4];                   /* kicks heard, blocks, with drums told apart, gains turned */
+static void fuzz_hear(void)
+{
+    static float x[BLK], l[BLK], r[BLK], p[BLK];
+    uint32_t keep = rs, b, i, nb;
+    kick_t k;
+    float gk = 1.0f, gr = 1.0f, top = 1.0f, e;
+    rs = 0x85EBCA6Bu ^ (uint32_t)cur_seed * 0xC2B2AE35u;   /* (its own: the other parts' numbers as before) */
+    if (!rs)
+        rs = 1u;
+    rand_kick(&k);
+    kick_set(&k);
+    rand_kick_more();
+    nb = (uint32_t)ri(40, 200);
+    hn[0]++;
+    for (b = 0; b < nb; b++) {
+        uint16_t at[1] = {(uint16_t)ri(0, BLK - 1)};
+        uint32_t n = (uint32_t)(chance(90) ? BLK : ri(1, BLK)), dr = chance(50);
+        float a = chance(5) ? 100.0f : 1.5f;
+        for (i = 0; i < BLK; i++)
+            x[i] = 0.0f;
+        at[0] = (uint16_t)(at[0] % n);
+        kick_render(x, n, at, chance(4));
+        brk_fx_kick(x, n);
+        e = brk_ear(x, n, rf(0.8f, 80.0f));
+        if (!isfinite(e) || e < 0.0f)
+            printf("FAIL ear: seed %d block %u\n", cur_seed, (unsigned)b), fails++;
+        if (chance(3)) {                 /* (AUTO GAIN's and THIS KICK's range: -24 .. +12 dB, the rest -5.4 .. 0) */
+            gk = chance(30) ? 1.0f : powf(10.0f, rf(-1.2f, 0.6f));
+            gr = chance(30) ? 1.0f : powf(10.0f, rf(-0.27f, 0.0f));
+            brk_fx_even(gk, gr, 0u);
+            hn[3]++;
+        }
+        if ((gk != 1.0f || gr != 1.0f) && !brk_fx_even_on())
+            printf("FAIL even_on: seed %d\n", cur_seed), fails++;
+        for (i = 0; i < n; i++) {
+            p[i] = dr ? rf(-0.8f, 0.8f) : 0.0f;
+            x[i] += p[i];
+            l[i] = x[i] + rf(-a, a);
+            r[i] = x[i] + rf(-a, a);
+        }
+        top = top * 0.98f + 0.02f * (gk > gr ? gk : gr);
+        top = top > gk ? top : gk;       /* (the gains glide: 2 ms the kick's, 70 the rest's) */
+        top = top > gr ? top : gr;
+        brk_fx_even_out(l, r, x, x, dr ? p : 0, n);
+        hn[1]++;
+        hn[2] += dr;
+        if (check(W_HEAR, l, n, 2.0f * top + 0.5f, b) || check(W_HEAR, r, n, 2.0f * top + 0.5f, b))
+            break;
+    }
+    brk_fx_even(1.0f, 1.0f, 0u);
+    for (b = 0; b < 200u; b++) {         /* (off: there in a second, then nothing on) */
+        for (i = 0; i < BLK; i++)
+            l[i] = r[i] = x[i] = 0.0f;
+        brk_fx_even_out(l, r, x, x, 0, BLK);
+    }
+    if (brk_fx_even_on())
+        printf("FAIL even_on after OFF: seed %d\n", cur_seed), fails++;
+    rs = keep;
+}
+#else
 /* (18 Dec 2026) the kick as LEVEL hears it (ui/kick.c lu_run): a random kick and beat (150 .. 600 ms), heard twice:
  * its RUMBLE's line in one piece, 128 samples a slice, its kick_hc_t made once; then the line in up to KICK_LN_N
  * pieces of any length (none too), anywhere in any order with other samples between them, slices of any length, the
@@ -405,6 +471,7 @@ static void fuzz_hear(void)
         (void)hear_fail("the engine's own RUMBLE line written");
     rs = keep;
 }
+#endif
 
 /* ----------------------------------------------------------- the drums --- */
 
@@ -811,7 +878,8 @@ int main(int argc, char **argv)
     }
     for (w = 0; w < W_N; w++)
         printf("%-9s max %.3f\n", WN[w], (double)worst[w]);
-    printf("level: %u kicks heard, %u with a RUMBLE (%u in 2+ pieces, %u a sample short)\n", (unsigned)hn[0],
+    printf(LB_AG ? "AUTO GAIN: %u kicks heard, %u blocks, %u with drums told apart, the gains turned %u times\n"
+                 : "level: %u kicks heard, %u with a RUMBLE (%u in 2+ pieces, %u a sample short)\n", (unsigned)hn[0],
            (unsigned)hn[1], (unsigned)hn[2], (unsigned)hn[3]);
     printf("%d seeds from %d: %d failures\n", n, s0, fails);
     return fails != 0;

@@ -16,7 +16,7 @@ FLEXOR's words quoted; the newest fact wins), and here only a rule for everybody
 | publishing.md | a push, a TEST, a release, a version number, the changelog, the players' notes, an ultracode run |
 | custom.md | the CUSTOMs BLACK and ORANGE, LOAF BREAKER GK, the editions KICKER and BREAK, app/lb_custom.h |
 | kick-sound.md | dsp/kick.c, kick_wt.h: a stage, MOTEUR 2, the wavetable, the built-in kicks; FLEXOR's kicks and taste |
-| kick-menu.md | ui/kick.c, kick2.c, make2.c: the pages, the twenty memories, COPY, the pictures, CPU, LEVEL |
+| kick-menu.md | ui/kick.c, kick2.c, make2.c, autogain.c: the pages, the twenty memories, COPY, the pictures, CPU, LEVEL, AUTO GAIN |
 | kick-keys.md | HOME › KICKS, KICK KEYS, their banks and CHAIN, the scrolling wave |
 | breaks.md | dsp/brk.c's playing, the bank, prep_breaks.py, break changes, SPLIT, the rolls, BREAK TIME |
 | brkseq-chaos.md | BRK SEQ (poly_, pl_), CHAOS, CHAOS+, SHRED (bc_, brkcore) |
