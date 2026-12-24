@@ -1,0 +1,166 @@
+# LOAF BREAKER (24 Dec 2026): a chain's drop lands on its place 1 (or 5), in time, in three more cases. (1) A chain through
+# two groups of patterns: another group's was counted as long as the break's loop whatever its lanes, so with 64 steps the
+# drop came inside a place, the last one never played (track.c chain_len16). (2) BRK SEQ's wheel left on a chain with
+# nothing in it (B8, one left of BP1) beside the patterns' chain, or the patterns' wheel on C8 beside a BRK CHAIN: every
+# drop went to the loop's end, out of the chain. (3) A BRK SEQ pattern picked for the drop while a BRK CHAIN plays ends the
+# chain, as one picked by hand: the chain took its place back. C1 = P1 P17 P2 P18, the kick 64 steps on P17 and P18; B1 =
+# BP1-BP4.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainmix.txt app/build/scenarios
+wait 4200
+# P17 and P18: the kick's lane 64 steps
+tap SEQ
+wait 200
+turn PRESET 16 10
+wait 200
+expect pattern 16
+expect seq_lane 2
+turn K4 4 10
+wait 150
+expect lane_steps 64
+turn PRESET 1 10
+wait 200
+expect pattern 17
+turn K4 4 10
+wait 150
+expect lane_steps 64
+turn PRESET -17 10
+wait 200
+expect pattern 0
+# C1 = P1 P17 P2 P18
+tap ENV
+wait 200
+turn SELECT 6 10
+wait 200
+expect tpage 8
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 17 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 18 10
+wait 200
+# B1 = BP1-BP4; DROP's BUILD 1 bar
+turn SELECT 1 10
+wait 200
+expect tpage 9
+turn K2 -3 10
+wait 100
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn SELECT -5 10
+wait 200
+expect tpage 2
+turn K1 -2 10
+wait 200
+tap HOME
+wait 300
+turn PRESET -8 10
+wait 200
+expect chrun 0
+# (1) the drop asked on place 1: after P18's 64 steps
+tap PLAY
+wait 1000
+press SEL
+tap ENV
+release SEL
+wait 200
+expect chland 1
+wait 11300
+expect chpos 3
+expect pattern 17
+expect chdrop 0
+expect chland 1
+wait 4700
+expect chdrop 1
+expect chland 0
+expect chrun 0
+expect chpos 0
+expect pattern 0
+tap PLAY
+wait 300
+# (2) BRK SEQ's wheel on B8, with nothing in it, beside C1
+tap HOME
+wait 150
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect chpg 3
+turn PRESET -1 10
+wait 100
+expect_msg B8 / EMPTY
+tap PLAY
+wait 1000
+expect chrun 0
+press SEL
+tap ENV
+release SEL
+wait 200
+expect chland 1
+tap PLAY
+wait 300
+# B1 beside P1, the patterns' wheel left on C8, with nothing in it: its drop on place 1; (3) BP5 picked in the build: it,
+# and no chain any more
+turn PRESET 1 10
+wait 100
+tap HOME
+wait 200
+expect page 0
+turn PRESET 8 10
+wait 200
+expect chrun -1
+expect pattern 0
+turn PRESET -1 10
+wait 100
+expect_msg C8 / EMPTY
+tap HOME
+wait 150
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect chpg 3
+turn PRESET -8 10
+wait 200
+expect bchrun 0
+tap PLAY
+wait 600
+press SEL
+tap ENV
+release SEL
+wait 200
+expect chland 9
+wait 9400
+expect building 1
+expect plcur 3
+turn PRESET 1 10
+wait 100
+expect dppick 5
+wait 2000
+expect building 0
+expect plcur 4
+expect bchrun -1
+wait 3500
+expect plcur 4
+tap PLAY
+wait 300

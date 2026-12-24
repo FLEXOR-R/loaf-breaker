@@ -1219,6 +1219,9 @@ static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's 
 static void pl_changed(void)             /* (an edit: heard at once, POLY on again as a CHAOS knob turns CHAOS on) */
 {
     set2.pl_off &= (uint8_t)~1u;
+    if (pl_is_pre)                       /* (24 Dec 2026: heard until another preset is loaded, never saved: main.c says
+                                          * it once; CLEAR's 0xFF: loaded again below) */
+        pl_scr_at |= 128u;
     poly_push();
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1392,9 +1395,11 @@ static void poly_turn(int i, int32_t d)
                         return;
                     }
                 }
+                s = pl_pick();           /* (24 Dec 2026: a preset's PICK, the presets' one, isn't in *p) */
                 set2.pl[to] = *p;
                 set2.plx[to] = *x;
                 set2.pl_cur = (uint8_t)to;
+                pl_pick_put(s);
                 pl_assign();
                 pl_name(to, t);
                 app_say("BRK SEQ COPY TO", t);
@@ -1424,7 +1429,10 @@ static void poly_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
+    s = pl_scr_at;
     pl_changed();
+    if (r >= PL_MIX && i == 2)           /* (PICK: saved, with the presets' or the pattern's) */
+        pl_scr_at = (uint8_t)s;
 }
 static void pl_row_say(void)
 {
@@ -1597,6 +1605,8 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
         bch_run = bch_pend;              /* (the chain picked: its first in) */
         bch_pos = (int8_t)chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u);
         bch_bars = 0u;
+        bch_at = st->play_pos;           /* (24 Dec 2026: from the next bar: this one's end, counted for it, cut its
+                                          * first place a bar short) */
         bch_pend = -1;
     } else
         bch_run = bch_pend = -1;
@@ -2115,7 +2125,7 @@ static void chaos_print(void)            /* (CHAOS+'s PRINT: this loop's chaos i
     kx2.ch_sw = (uint8_t)(CH_SW | 1u);   /* (CHAOS off: the pattern plays it as written; CHS or a knob: on again) */
     chaos_push();
     set_dirty = 1u;
-    app_say("CHAOS", "PRINTED: SEL + SAVE UNDOES");
+    app_say("CHAOS", "PRINTED, SEL+SAVE: UNDO");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_preset_turn(int32_t d) /* PRESETS on the page: CHAOS the styles; CHAOS+ PRINT */
@@ -2187,7 +2197,7 @@ static void draw_chaos(void)
         cv_text(6, 24, &FONT_XS, set2.bc[1] ? (set2.bc[2] == BC_EV_OFF ? "OFF: THE SHR KEY, ITS KNOBS ALONE" :
                 set2.bc[2] ? "THE MOVE COMES BY ITSELF" : "THE SHR BLACK KEY FIRES THE MOVE") : "K1: A MOVE, K3 ITS LENGTH, K4 WHERE", set2.bc[1] || brk_bcore_moving() ?
                 C_AMB : C_DIM);
-        cv_text(6, 36, &FONT_XS, "THE SCHEMES: SEQ > BRK SEQ, PRESETS", C_DIM);
+        cv_text(6, 36, &FONT_XS, "THE SCHEMES: BRK SEQ'S PRESETS", C_DIM);
     } else if (ui.chpg) {
         t[0] = 0;
         if (ch_prn) {

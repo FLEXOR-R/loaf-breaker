@@ -84,6 +84,8 @@ static const mk_st_t MK_ST[MS_N] = {
 #include "make2_tab.h"                   /* (MK_BASE, MK_DIRT: their names, their settings; MK_TRIM; tools/make_kicks.py) */
 #define MK_NB(h) ((h) ? sizeof MK_DIRT_AT / sizeof MK_DIRT_AT[0] - 1u : sizeof MK_BASE_AT / sizeof MK_BASE_AT[0] - 1u)
 #define MK_T0 (-90)                      /* (the loudness MK_TRIM brings every pair to at VOLUME 100 %: tenths of LUFS) */
+#define MK_EAR 70                        /* (the same as AUTO GAIN hears it, kps.old[3]'s half dBs, LB_AG: a kick made comes
+                                          * out as loud as its own, 160 and 230 BPM, over the pairs: median -0.3, +0.5 dB) */
 typedef struct {                         /* a kick made, in RAM: the MK_SLOTS made last (a kick left for another and come
                                           * back to: its own half still there) */
     uint8_t k;                           /* which, 1 + it (0 none) */
@@ -180,7 +182,11 @@ static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, ke
         for (s = 0; s < MS_N; s++)
             memcpy(mk_owned(m, s), mk_live(s), MK_ST[s].n);
         /* (its reading; K1 turned before it is whole, its last one or the kick before's: near it; none yet: a built-in's) */
+#if LB_AG
+        m->lu = (int8_t)clamp(ag_code(set.kslot) ? ag_code(set.kslot) - MK_EAR : 8 + lu_trim(), -24, 24);
+#else
         m->lu = (int8_t)clamp(((lu_l1 > -999 ? lu_l1 : -50) + lu_trim() * 5 - MK_T0) / 5, -24, 24);
+#endif
     } else if (!m->half[h]) {
         mk_copy(m, h, 0);
         mk_sw(m, h, 0u);

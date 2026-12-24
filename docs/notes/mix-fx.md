@@ -1,0 +1,106 @@
+# MIX and effects: FILTERS, BREAK MIX, DUCK, CROSS, the reverb, SPEAKER, VINYL BREAK
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- MIX › FILTERS (28 Nov 2026, 0.9.97, FLEXOR: "go pour la page filter dans LFO", the page stored on the menus page,
+  `choix/menus` filters): MIX's fifth tab (ui.mpage 4, EXPERT; the tabs tab_pad 2/2 so five fit): K1 BREAK FLT, HOME's
+  break filter's kind (set2.bft, BRK_DFT_*: CLASSIC as it always was, SMOOTH a Butterworth with a mixer's taper, SOFT one
+  pole (fx_samples' dj_b1..dj_d1, q.soft / q.g1), RESO a peak; brk_fx.c `brk_fx_brk_type`, `brk_fx_brk_hz` (pads.c
+  dj_text's Hz too); the FILTER pad's throw stays CLASSIC with its own RESO), K2 DRUM FLT (dft_kind, SCREEN FX's K3
+  until 0.9.96), K3 RESO (set2.freso 0..100, 2 % a detent, `brk_fx_reso`: `res_of` adds it to both filters' 12 dB
+  kinds, 0 bit for bit as before, 100 k 0.2), K4 KICK SWITCH (SCREEN FX's K4 until 0.9.96); SCREEN FX's K3 and K4
+  empty. Probes bft freso; scenario filters (drumflt, kill moved there); engine test (each kind at the cutoff).
+- BREAK MIX (5 Dec 2026, FLEXOR: "rajoute un FX ... mixer le break ... le kick, le snare, le hi-hat plus fort ou moins
+  fort ... un fader qui commence à 0"; then, the same day, "break mix tu peux mettre dans LFO (un onglet brk mix avec
+  exactement le même truc) ... une touche noire pour régler le FX break mix ... rajoute une option OFF parmi les options
+  de k4 ... tu peux enlever le break mix des FX"; "le même principe que les filtres ... par rapport au cran de sûreté ...
+  1,5x plus vite"): MIX's sixth tab BRK MIX (ui.mpage 5, EXPERT; mixer.c its faders from 0 dB in DR_COL and ACTIVE's
+  four) and the black key `BKF_BMX`, last in BKF_* (BKF_N 49; the grid's DRUMS row after KCP; the K3 left-of-R8
+  scenarios one more): a press OFF / back to its ACTIVE before (`bmx_last`), held K1-K4 its four (bk_more), lit while
+  on. K1 KICK, K2 SNARE, K3 HAT 0..100 (50 0 dB, 0 OFF, below 0 dB x 0.48, above x 0.24: -24 .. +12 dB; 3 a detent),
+  back at 0 dB held there while turned the same way until the knob rests 500 ms (HOME's filters' flt_turn; `BMX_LK`,
+  `BMX_LT`); K4 ACTIVE OFF (the start) / WITH KICK / NO KICK / ALWAYS (named KICK PLAYS / KICK KILLED since 15 Dec 2026, FLEXOR: "si on ne lit pas le manuel, on ne sait pas la différence" with ON KICK; `bmx_heard`: KIL holding the kicks, app.c
+  `bmix_kq`; main.c kil_link_poll applies the chain again when it changes). Stored in set2.ptest's unread bytes (30 Nov
+  TEST's; no room in SRAM for set2 to grow by 4: the merged globals' padding took 32): [8..10] the hold (RAM in effect),
+  [11] bmx_last, [12] BMX_TAG 0xB7, [13..16] `bmx_b` (1 + level, ACTIVE); untagged all 0 (`bmx_tag`, set2_defaults and
+  load). fx.c `bmx_value` / `bmx_turn` / `bmx_norm`, `BMX_KNOB`, `BMX_ACT_NAME`. app.c fx_apply hands `bmx_gain(j)` to dsp
+  brk.c `brk_role_gain` (each slice by its Slice Map role, a snare's first, then a kick's, then a hat's; `role_gains`
+  once a block, ~80 ms glide; 1, 1, 1 bit for bit). 0.9.123 had it as an effect of the chain (brk_fx.h `FXT_BMIX` 16,
+  kept for this): app.c `bmx_from_fx` at power-on moves a saved one here (when ACTIVE is still OFF), its slot EMPTY.
+  Probes mpage bmkick bmsnare bmhat (the gains as heard, x 100); scenario breakmix; engine test test_break_mix.
+  The DUCK spares a raised role (5 Dec 2026, FLEXOR's go for option 1 of four: "le duck suit BREAK MIX
+  automatiquement"): dsp brk.c `rg_pr` (each slice's share, its role's dB / 12, 0 .. 1, only with `kk`), voice_tick's
+  fourth sum `pa`, `brk_duck_part(p)` the render's `duck_pt[APP_BLOCK]` (set while DUCK is on and takes the break), the
+  BREAK fader's and KILL BREAK's gains on it as on mono; the DUCK then mono * g + depth * de * duck_pt (all 0 at 0 dB:
+  bit for bit as before). Engine test test_duck_part (none, +12 all, +6 half, a kick slice none). SRAM free 5,740 B.
+  A choice since (5 Dec 2026, FLEXOR: "que le snare soit affecté ou non par le duck par un paramètre ... par une
+  sélection plutôt que d'office"): MIX › DYNAMICS K4 D SPARE (DUCKS there before; ROUTING's K3 and the knob function
+  DUCK's K4 still DUCKS): OFF (the start: nothing spared), SNARE, HAT, SN+HAT (those slices whole, the role as BREAK MIX
+  takes it, a snare's first), RAISED (the dB share above); set2.ptest[5] app.c `DS_TAG` 0xD0 | it, `dspare`, `DSP_NAME`,
+  brk_duck_part(p, mode) (dsp brk.c `ds_mode`; RAISED with `kk`, the others not); RESET MIX OFF. Probe dspare; scenario
+  duckpick; engine test (OFF, SNARE at 0 dB whole, SN+HAT a kick slice none). LOW (20 Dec 2026, FLEXOR: "DUCK sur
+  les basses seulement ... oui si c'est paramètrable"): past RAISED, LOW 63 80 100 125 160 200 250 315 400 (DS_TAG |
+  5..13, app.c `DSP_LOW`, `DSP_HZ`, `DSP_LG`; an older firmware reads them OFF): the render's DUCK block splits the
+  break (a Simper state-variable low-pass, Q 0.707, file-scope `lw1` / `lw2` / `lw_on`, from nothing when DUCK was off)
+  and takes (1 - g) x (LP + 0.414 BP) off it: its lows ducked, the knee never over +0.8 dB (1 - LP alone was +1.8),
+  g 1 the break exactly; the throws and the drums as ever, brk_duck_part none (`dsp_blk`, D SPARE read once a block);
+  OFF .. RAISED the old loop, bit for bit (every CI scenario's shots, wavs, logs). Probe ducklw; scenario ducklow.
+  Image +604 B, SRAM -16 B.
+  ACTIVE's sixth, ON 5+13 (6 Dec 2026, FLEXOR: "les active snare soient juste effectifs sur le step 5 et 13 pour avoir cet
+  effet snare sur la moitié de la mesure"): bmx_b[3] 5 (an older firmware reads OFF), brk_role_onkick(2, ..): dsp brk.c
+  `rg_bb`, a voice's kk on the break's own 16ths 4 and 12 of a bar ((steps_total - pat_org) >> p_bslow: BRK SEQ's),
+  `rg_slx` / `rg_prx` the gains of a voice begun elsewhere (every role's but the snare's); engine test bb_run; scenario
+  breakmix (breakmix_on513.png). Heard only while the kicks play (7 Dec 2026, FLEXOR: "que le réglage 5 plus 13
+  dépende des kicks ... ça monte pas le volume quand les kicks sont tués"): app.c bmx_heard ON 5+13 as WITH KICK.
+  The page laid out (6 Dec 2026, FLEXOR: "le texte sort des cases ... que tout soit parfaitement cadré ... la ligne en
+  bas qui montre les touches noires pour l'enlever"): common.c `BMX_PAGE`, mixer.c draw_mixer 118 rows (88..205) there,
+  main.c draw_foot its cards alone from 206 (as SEQ); ACTIVE's six boxes 55 x 16, 17 apart from y 15, their names
+  centred (FONT_T only past 51 px); the faders 100 rows from 15. Scenario breakmix.
+  ACTIVE's fifth, ON KICK (5 Dec 2026, FLEXOR: "seuls les snares qui se joueront sur des kicks qui sont placés dans les
+  steps du séquenceur seront plus forts ... un effet un peu crossbreed"): bmx_b[3] 4; the render hands dsp brk.c
+  `brk_role_onkick` the pattern's kick steps each block (drum_now[DR_KICK]'s four bars, X2 / X4 as they add; KIL holding
+  the kicks: none), `rg_km[2]` (all ones but in ON KICK, brk_init too); a voice begun keeps `kk` (its step's bit,
+  voice_start_in), voice_tick takes the gains only with it. Probe bmact; engine test (no kick step, every step, every
+  other).
+- CROSS (5 Dec 2026, named XBREED in its first TEST, FLEXOR: "une fonction qui remplace ou invisibilise plus ou moins l'attaque du kick par un snare
+  quand c'en est un, pour faire comme du crossbreed et garder bien la tail du kick"): MIX's seventh tab (ui.mpage 6,
+  EXPERT; the tabs short LEVEL ROUTE MASTER DYN FILTER BRK MIX CROSS unless the long ones fit; the header CROSS):
+  K1 AMOUNT OFF / 5-100 % (off_turn's safety detent), K2 LENGTH, K3 RETURN (XB_MS 2 .. 200 ms), K4 ON SNARE / SN+GHOST
+  (the PERC role too) / ANY HIT / BRK MIX (same day, FLEXOR: "que le cross fonctionne avec le break mix ... sur les
+  snares concernés par le break mix": a snare slice while bmx_gain(1) > 1, BREAK MIX heard and its SNARE above 0 dB;
+  ON KICK's snares fall on the kick's steps anyway). dsp brk.c `brk_hit_events` (each step's slice begun by on_step, its offset and roles:
+  voice_start_in's `hs_new` on the main voice); app.c after kick_render: a kick hit within XB_NEAR (12.5 ms) of such a
+  slice (this block's or the last one's, `xb_sn`) lowers the kick buffer 1 - AMOUNT (1 ms in), held LENGTH, back over
+  RETURN (smoothstep), the rest untouched (OFF: no work); not when the role is silent (bmx_gain < 0.06), the break's
+  fader at 0, KILL BREAK or the GAP. A snare starting in the next block after a kick (a NUDGE earlier) is missed.
+  The first kick back after KIL never lowered (5 Dec 2026, FLEXOR: "à la première activation et au premier kick, le kick
+  passe avant le snare et même l'attaque"): the render's `xb_first` (set while kil_k, cleared by the next kick, CROSS
+  OFF clears it), `xb_skips`; probe xbskip; scenario xbreed (KIL held and let go twice, ANY HIT).
+  Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
+  set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
+  scenario xbreed.
+- The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
+  his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,
+  RV_EXC 6), `rv_step` (the input through a one-pole at ~7 kHz, summed over four, the outputs between two ticks
+  interpolated; damping's pole squared, the low cut and the wobble at RV_SR): the REVERB slot and KILL BREAK's tail
+  alike. rv_mem 18,048 B (36,034 before): RAM 78,608 of 98,304. The tail's decay as before to 0.1 dB, 2-5 kHz ~3.7 dB
+  under. The engine test's second-slot check allows 3 % (an impulse's place among the four samples).
+- SPEAKER (28 Nov 2026, 0.9.98, a player's ask through FLEXOR, "une petite fonction pour aider ce monsieur": recording
+  on a laptop over USB, the speaker played too): MIX › LEVELS K4 ON / USB OFF / OFF (set2.spk, `SPK_NAME`); app.c
+  `spk_poll` (each frame): cut when OFF, or USB OFF and a computer connected (`usb_pc`: plat_battery 4 on the device,
+  plat_usb_session on the host), never with headphones in (fm1.toml `headphones = true`, plat_headphones 1). Cut:
+  `app_spk_cut` (app.h APP_GAIN 0) then plat_usb_audio_full(1); app_render puts MASTER's gain on itself, so the USB
+  recording's level never moves; the speaker silent. LB_BIG: never. Probes spk spkcut; scenario speaker (its wavs: the
+  speaker 0, the USB as ON).
+- Smoother for live (27 Nov 2026, 0.9.92, FLEXOR: "le changement se fait trop brut ... des settings adaptés au live ...
+  plus doux"; for every player, no option for now): brk_fx.c HOME's DJ filter (`dj_s`) and the drums' (`djk_s`) 0.07 a
+  block (~80 ms, 0.3 before); each slot's p[0..2] and MIX (p[3]: mix follows p[] in brk_fxslot_t, `pm`) glide in
+  mod_block (`ps_s`, 0.15 a block, `glide()` lands exactly within 1e-3), before its MOD (a LFO as fast as ever); a new
+  effect, or brk_fx_init (`ps_t` 0xFF), takes them as set. kick.c: the PRE EQ runs its bells by band (a band at 0 dB is
+  no bell, bit for bit; one switched no longer shifts the others' state); the SUB SPLIT going OFF (X FREQ or XSB) keeps
+  its last X FREQ (`xo_last`, kc_make) while a voice's weight (`kv_t.xw`, kv_tick, ~15 ms a sample at a time) sends
+  its lows back into the drive. Engine tests: HOME's filter glides; X FREQ OFF mid-kick no step (1.04 a sample without
+  the fade). The FX amount (MIX's FX) and the kick's other settings still step (flash: 581,468 B locally, ~96 B left).
+- VINYL BREAK and the drums (17 Nov 2026, 0.9.67, FLEXOR: "le vinyl stop coupe le kick"): held with THRU BOTH or KICK,
+  the drums' steps come from the render's record clock (app.c `v_pos`, from the pattern's last step `v_idx` + `v_since`,
+  advancing by the tape's speed `spd`): kicks and drums further apart down to the stop, slowed by kick_speed/perc_speed.

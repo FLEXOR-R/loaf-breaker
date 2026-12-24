@@ -43,6 +43,7 @@ const port = srv.address().port;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+await page.route((u) => /^https?:$/.test(u.protocol) && u.hostname !== "localhost", (r) => r.abort());   // (the site's visit counter: not from a test)
 await page.exposeFunction("__toHost", (hex) => { toHost.push(hex); });
 await page.addInitScript(() => {                   // Web MIDI: one FM-1, its bytes to and from the simulator
   const input = { id: "i", name: "LOAF BREAKER", state: "connected", onmidimessage: null };

@@ -1,0 +1,311 @@
+# The kick's sound: the engine stage by stage, MOTEUR 2, the built-in kicks, FLEXOR's own kicks and taste
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- **MID EQ, GLUE, GABBER** (19 Dec 2026, a TEST, FLEXOR: "mélanger un petit peu les bonnes idées des deux [LOAF et
+  GABBERKIX] afin d'arriver à des meilleurs résultats ... le moteur de kick ultime avec de la variation"; "oui pousse ça
+  dans le test"): GABBERKIX's ideas rewritten in our own code (its code GPL: never copied into dev), the first three of
+  six proposed (next, FLEXOR to say: auto PUNCH, DICE with level matching, PERF peaks). MEQ in KICK › EQ between PRE H
+  and EQ L since 20 Dec 2026 (FLEXOR: "que les 3 EQ soient dans l'ordre du premier au dernier à avoir effet": PRE EQ,
+  MID EQ, KICK EQ, a rule each side, KS_EQ_SPLIT / KS_EQ_SPLIT2; its chip MID EQ, FLEXOR: "pour un souci de
+  cohérence"; the MEQ black key, 20 Dec 2026, FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer", for his
+  REC BLACK KEYS kick layer: BKF_MEQ last in BKF_* (BKF_N 51), as PEQ, kx2.px xoff2 bit 4 KO2_MEQ (klab_send hands
+  kick_set_me the bands' GAIN 0; GLUE kept), lit while a band's GAIN is set and on, its MID EQ page's K2-K4 turn it on
+  again (kick_knob_turn), held K1 BAND K2 GAIN K4 FREQ (main.c bk_meq), BK_GRID's SCULPT row in MBD's place (the K3
+  grid counts past it one more: peqkey xsbkey sculptkeys breakmix); host `kset sw.meq`, probes meqoff meqlit, scenario
+  meqkey), GLUE DIST's last after WRECK (KSECT_N
+  {.., 9, 7, ..}). The parts' row at the picture's foot (ui/kick.c ksect_row; FLEXOR: "c'est pas très lisible": DIST's
+  ten went to no margin and text_fit squeezed the letters) takes the biggest that fits with no letter squeezed (XS
+  with room, a pixel between tabs, then FONT_T: its TRY list); DRIVE ENV's chip ENV. MEQ (KP_MEQ, KP_PART_MEQ
+  KP_BASE + 38), four Simper bells on `out` after the drive's clip and its DC, before DISTO (TERROR), K1 BAND (ui/kick.c
+  `me_band`, RAM), K2 GAIN -24..24 dB, K3 FREQ semitones from 100 / 300 / 1000 / 3000 Hz (-36..36, 20 Hz-16 kHz), K4 Q
+  (0.8 x 2^(q / 4), -8..16); its output clamped to +-4 (stacked bells with nothing after them to clip: the fuzz's bound);
+  drawn in frequency (`me_picture`, dsp `kick_me_db`); GLUE (KP_GLUE, KP_BASE + 39) before TAIL SPLIT: the whole kick
+  (the SUB SPLIT's lows back in) x PUSH (0..36 dB) into a HARD or SOFT clip, x OUT (-24..12 dB), K1 CLIP OFF / HARD /
+  SOFT (from OFF PUSH 9, OUT -3). kick.h `kick_me_t` (16 B), `kick_set_me` (app.c klab_send), kc_t me_* / gl_*,
+  KICK_HC_BYTES 720. WRECK's tenth type KICK_WR_GABBER: soft(x 4 (1 + 7 AMOUNT)), + 0.9 TONE x its square less its mean
+  (the even buzz), x 1.2 clipped. Each kick's in kfxm.kme[20] (appended after kwv: an older object none, `KFXM_ME`;
+  `kme_at`; COPY, a built-in PRESET, RESET KICK, ALL KICKS as WRECK); all 0 bit for bit (engine test). Not in KICK ›
+  MORE › CPU (its 16 places full). Host `kset me.gN|fN|qN|push|clip|out`; probes meg0 meband glclip glpush; scenario
+  kickglue (prexsub's DIST round one more: ALGO 5); engine test; fuzz_engine. Image 576,844 B (+3.6 KB), SRAM free
+  3,212 B. Not yet in the VST nor VST-X (ask FLEXOR).
+- **HQ 2X, the CUSTOMs'** (20 Dec 2026, FLEXOR after the HQ listening page https://claude.ai/artifact/WwY2YiMJ7oXfDovWomSrkc,
+  store `choix/hq`, his kick 12 heard "peu": "pousse dans les customs pour l'instant avec un interrupteur"): KICK › MORE ›
+  CPU K4 HQ OFF / 2X, each kick's (set2.kps' unread old[2]: app.c HQ_TAG 0xB5, `hq_on` / `hq_put`; COPY copies it, a
+  built-in PRESET and RESET KICK clear it as kps), klab_send `kick_set_hq`. dsp/kick.c `kv_hq`: DISTO (TERROR, its
+  SCREECH) and SCREAM (TERROR 2) at 88.2 kHz, the kick up through a half-band (two paths of first-order all-passes, three
+  sections each, `hq_p0` / `hq_p1`: transition 0.05, flat to 19.8 kHz, -80 dB from 24.3 kHz), `kv_hq2` on each of its two
+  samples, down through the same; kv_hq2 is kv_tick_in's two stages copied with their filters' steps for that rate (kc_make's
+  `hq_*` by `hq_half`, 1 - (1 - k)^(1/2); SCREECH's g / (1 + (1 + g^2)^(1/2)); the attacks, the offset's and SCREAM's
+  release as constants): a change to DISTO or SCREAM goes in both copies. kv_t `hq_u` / `hq_d`, cleared once as HQ goes
+  off (kick_render's `hq_fresh`) and on every voice set field by field, the pictures' (`hq_clear`: a new kv_t field must
+  be set there too, or it holds what the stack or brk_pic_mem held). app/lb_custom.h `LB_HQ` (LB_CUSTOM && !LB_NOKICK && !LB_GABBER: the CUSTOMs, KICKER; not
+  GK, not BREAK): the public build byte for byte the same, the CUSTOM with HQ off bit for bit (custom.txt's every output);
+  the engine as the page's prototype within -86 .. -145 dB. The CPU page: K4 HQ, the rows DISTO 2X, SCREAM 2X, SCREECH 2X,
+  their weight twice + KICK_CO_HQ 110 (host: DISTO alone +214 instructions a sample, SCREAM alone +188, both +290). Probe
+  hq; scenario hq (the CUSTOM's CI, not GK's). CUSTOM BLACK image 558,900 -> 560,444 B, SRAM free 21,352 -> 19,016 B (RAM
+  code +2,148 B). Not in the public firmware, the VST nor VST-X (FLEXOR to say).
+- **Kick engine lab** (22 Dec 2026, FLEXOR: "on peut faire quoi pour améliorer le moteur de kick ou pour trouver de
+  nouvelles idées"): fifteen ideas prototyped in the real engine, measured, attacked, repaired; nothing in the firmware
+  before his answers on the listening page https://claude.ai/artifact/VRvxx2GDqx2xZaRKFSSidj (store `choix/kicklab`:
+  picks in words, raw, notes, note, fini). The same store's `labo/*` (owner only) keeps the work: `labo/readme` first
+  (each idea, its kset names, its cost, how to rebuild it from the patches on dev d22757b), `labo/notes` (the diagnosis:
+  what his kick 12 lacks, his taste in figures), `labo/audit` (105 knobs of the KICK menu: verdict, useful range,
+  proposal), `labo/patches1|2`, `labo/ultime-lean4` (the four that go best together), `labo/bench`, `labo/page`. Read
+  both when he says he has answered. Order proposed: ROLL SUB (the only one that fits the public firmware, with four
+  kicks of today's knobs and the knobs' ranges), LAST, DARK / RAW, SCREAM 2, the repairs; the four together 6.5 KB
+  without their pages, +12 % of kick 12's cost while it sounds. Found in today's firmware, measured twice, left as it is
+  until he answers: D+ TAIL does nothing, CLEAN SUB takes sub away with the SUB SPLIT on, SCREAM jumps between 16 and 20,
+  DISTO past 34 hardly moves, CLICK is swallowed by the distortion, X4 loses 11 dB at 20-60 Hz. In the simulator alone,
+  `kset sw.dst` moves DRV's switch (ui/main.c: `a[3] == 's'` must be `a[4]`): with the next firmware push.
+- **MOTEUR 2, the CUSTOMs' kick engine** (22 Dec 2026, FLEXOR, after the kick lab's page: "il ne faudrait pas avoir peur de
+  changer fondamentalement des trucs tant qu'on peut garder des sonorités qui sont similaires ... vraiment tailler des kicks pour
+  aller dans des sonorités ... diverses et variées ... différents modes de punch ... différents modes de kick ... pouvoir changer ...
+  comment fonctionne le sub, comment est-ce que c'est généré à la base ... mais qui gardent aussi les sonorités de base"; "il
+  faudrait que ce soit pas brouillon"): app/lb_custom.h `LB_KM2` (BLACK, ORANGE, KICKER; never GK, BREAK, the public firmware:
+  its build byte for byte the same). Each kick's in `kick_src_t` (kick.h, 24 B: sub punch hit the modes, col, p[4], h[4], sc[3],
+  last, roll, air, dark, fix; all 0 today's kick bit for bit), app.c `dx.k[20]` appended after the drums' bars in OBJ_DX (tag
+  K2_TAG; an older or public firmware reads the first part and ignores it), `k2_at`; COPY, a built-in PRESET, RESET KICK, ALL KICKS
+  as WRECK. Handed to the engine by klab_send (`kick_set_src`).
+  - The menu opens on P: K1 PRESET, K2 SUB, K3 PUNCH, K4 HIT: how each source is made (ui/kick2.c: K2_MODE its names, K2_SAY its few
+    words, K2_ST a mode's knobs as it is first picked, k2_value their units, `k2_was` a mode's knobs kept in RAM when turned past). At
+    the left end 909, 909, CLICK: the kick as it always was. SUB: SAW (waves leaning, long and
+    short: fat), DEEP (another wave one time in two: a second SUB an octave under), REESE (a second SUB 4 to 9 % above the first,
+    its 3rd and 5th: they turn against each other), made in the source, before the dirt (kick.c src_make: low partials that move the
+    wave's zero crossings); GROWL (the finished kick's lows
+    clipped between their own tops and bottoms, that grain over the dirt turned down), MOTOR (the dirt let through in pulses in the
+    tempo, from the hit, a SUB's wave long: 23 Dec 2026, FLEXOR: "les phases du moteur sont pas vraiment dans les temps"; one wave of
+    the SUB in 2, 3, 4 before; its COLOUR 1/32 1/16T 1/16 1/8T 1/8 STALL, a detent each, K2_MOTOR, dsp `kick_motor_rate`, `tn_seek` on
+    the grid when turned in a tail; STALL 1/32 for a beat's half, then twice as slow at 2, 4, 8 .. 16ths), GRAVEL (that grain in pieces, by chance, the same at every hit),
+    made after the dirt (tn_make, tn_run: torn before it the drive squares the tear away); its COLOUR on BODY › SUB K4. PUNCH: 808 (a long bend),
+    WOOD (a short low tone, then let go), WHIP (from very high at once), STAIRS, RIP (torn by chance, the same at every hit),
+    DOUBLE (a flam): how the
+    SUB's note falls (kick.c `kv_punch`, the same for every SUB mode), DEPTH HEIGHT TIME and the mode's own on ATTACK › PUNCH. HIT:
+    KNOCK, SNAP, BRK KICK, BRK SNR: laid OVER the finished kick (`hit_over`, after LAST), LEVEL (0 the kick as it was) PITCH LENGTH DUCK (0 the kick doesn't
+    step back) on ATTACK › HIT (CLICK's place, CLICK its first mode); BRK KICK / BRK SNR the break playing's own hits (`kick_hit_load`, from pcm_a by the Slice Map at each break
+    change).
+  - Why these: after DRIVE's near-square clip only the source's zero crossings are left, so a mode must change WHERE the wave crosses
+    zero (kick 12's PUNCH 0 -> 100 moved it by 1 %, CLICK 0.6 %: nothing heard), and an attack that must be heard goes over the
+    finished kick.
+  - P's second part MAKE (ui/make2.c): K1 BASE, K2 DIRT: two lists (tools/make_kicks.json -> make2_tab.h by tools/make_kicks.py),
+    the kick's OWN at the left end, any BASE through any DIRT as loud as the kick it came from (MK_TRIM, measured at 230 BPM; the
+    six kicks made last keep their OWN); BASE 909 OLDSKOOL TERROR GRONDE BETON HAMMER BOMB DEEP REESE MOTOR GROWL GRAVEL, DIRT
+    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT KICK 12 TERROR FILTH SHOT, chosen by measure among 48 and 35 (nobody has
+    listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
+    number: left gives back the one before, 0 the kick as it came; FLEXOR: "j'aime pas trop trop la notion de hasard ... mais
+    implémente le dans la custom").
+  - Freed knobs put to use: DIST › SCREAM K2 HIT, K3 FADE, K4 TAME (its LOW, TONE, FIZZ did nothing); GLUE K4 LAST (the finished
+    kick's clip, after the KICK EQ: `kick_last`); TAIL's END left of OFF: AIR (the tail over before the next kick); TAIL › GATE K4 ROLL
+    SUB (a roll's kicks fall faster); DIST › WRECK's GABBER redone and DESK (KICK_WR_GAB2, KICK_WR_DESK: a kick saved on the old GABBER
+    keeps it); D+ TAIL (it ends at 0: its right half did nothing), CLEAN SUB with the SUB SPLIT, X LEVEL, SCREAM (12 to 60 spread out: even,
+    no whistle, HIT FADE TAME at 0 too), HARMONICS (no click at the kick's end) repaired, each from the moment that knob is
+    turned on a kick (`fix`, KICK_FIX_*, a bit each: a kick saved before keeps its sound).
+  - A key or a knob in the middle of a kick (`kick_last`, `p_new`): the step it makes in the wave fades in 1.5 ms, only on a kick
+    that uses something of MOTEUR 2 (DST DRV PEQ XSB on today's kicks step as ever: the test `(i | la_new) & 1u` out would smooth
+    those too, FLEXOR to say).
+  - Useful travels (FLEXOR: "ça permettra d'être plus précis"): kick2.c's K2_RG, SCREAM and SCREECH stop at 60 (`sk_top`); DISTO, X FREQ,
+    GLUE and the EQs whole ("all"); a value saved past a limit stays until turned.
+  - Black keys: MOD (the kick's modes off and on, xoff2 KO2_MOD; held K1 SUB K2 PUNCH K4 HIT), AIR (held, or LATCH), CRK (CRACK: a kick
+    that falls with a snare slice of the break takes that snare into its dirt, dsp `kick_crack`; K1 AMOUNT K2 LENGTH K4 LATCH; dx.crk,
+    crkt, airl), RSB (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills": ROLL SUB on / off for every kick, from
+    the next kick on: a kick's own amount, else 100 %; held K1 the amount; its own knob turned: each kick's word again; dx.rs RS_*, rsa,
+    app.c `k2_roll`, kept with SAVE; probe k2rsb, scenario kickmod), X2 / X4 / TRI held K2 ROLL SUB; knob functions DARK RAW, COLOUR, AIR, ROLL SUB (SK 34-37), PUNCH's (17) a PUNCH mode's
+    DEPTH.
+  - The picture's white line the SUB's note as it really falls (kick_pic_note, 30 Hz to 7 octaves over); PUNCH's and HIT's own pages
+    150 ms of it (`k2_close`, EDIT ZOOM AUTO).
+  - Host: `kset src.* | make.* | sw.mod | crk`, kbytes / mkput / mkdump (a kick whole in and out); probes k2sub k2punch k2hit k2col ...;
+    scenarios kickmodes kickmake kickmod kickcrack (the CUSTOM's CI). Never to propose again: vowels, FM / metal, room, width, "wah".
+    Image BLACK 580,128 B with RSB and MOTOR in the tempo (1.4 KB left), ORANGE 575,660 B (5.9 KB), GK 577,060 B; SRAM free
+    10,048 B (GK 9,740 B); the interrupt's stack 5,104 of 7,936 B at most (4,448 before).
+    What a mode costs (host instructions, kick 12's voice against the engine before): nothing on +4 %, a SUB mode +9 to +13 %,
+    PUNCH 0 to +2 %, HIT -2 % (CLICK's layer gone), DARK / RAW +9 to +13 %, SCREAM's three +11 %; everything on at once with HQ 2X
+    and X4 +6 % at most over that engine's worst.
+  - FLEXOR after his first tests (23 Dec 2026): "on va dans la bonne direction ... tout est plus ou moins à garder"; ROLL SUB
+    "vraiment excellent", kept. Don't propose taking functions or modes out for want of a good first impression ("enlever des
+    fonctions ... c'est pas forcément une bonne idée parce qu'il y a toujours des gens qui trouveront une bonne façon de les
+    utiliser ... si on tweak des paramètres, on peut arriver à des trucs ... très bien"): make their settings reach further
+    instead. His kick 12 of 2 Dec 2026 is no longer his whole reference (he has played a lot since): ask for a fresh backup.
+    What changes his sound most: the clippers and the types of saturation. Ideas not built: LAST with several characters, a
+    clip that evolves along the kick, REESE / GRAVEL / DOUBLE in the tempo.
+    His second tests (23 Dec 2026, on the TEST with MOTOR in the tempo): MOTOR "très bien" as it is now; the SUB modes "font une
+    grosse différence", the way to dig: "trouver vraiment les meilleurs types de subs possibles et qu'on fasse évoluer ça"; MAKE
+    liked ("des sonorités bien plus différentes et assez sympas"); PUNCH and HIT "rajoutent pas énormément de choses": kept,
+    not the priority, to be made to reach further.
+  - FLEXOR's page to play it (23 Dec 2026): https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5, the CUSTOM BLACK itself in the
+    browser (WebAssembly), kick 12 at 230. The kicks he keeps: its store's `kicks/*` (name; kb every byte, as the host's `kbytes`;
+    mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
+    them. `labo/readme`, `labo/outils` there: how to rebuild the page, and the checks' tools. Postponed: LEVEL HOLD (LAST does most
+    of it), the built-in kicks remade with the modes ("on verra plus tard"), the Studio's MAKE part.
+  - Meant for the public firmware too (23 Dec 2026, FLEXOR: "c'est des trucs qui vont forcément finir dans le public ...
+    quand on aura affiné et décidé, ça ira sur les customs et sur le public de la même façon"): the CUSTOMs and the public
+    go forward alike; not published before his word. Measured on 0b350cd with LB_KM2 1 in the public build (HQ 2X left out):
+    image 602,756 B with five breaks, 21.2 KB over the slot; it fits with one break of 175 out (AMEN14: 571,840 B, ~9.7 KB
+    left) if the RAM follows: the drums still run from RAM, MK_SLOTS 4 (6), CH_DUB_LEN 20256 (24224: the DUB's 3/8 down to
+    about 147 BPM, 123 before): SRAM free 3,236 B. (The drums from flash instead: the DUB whole, 3,108 B free, but their CPU to
+    check on the FM-1.) Engine tests pass; 7 public scenarios to redo for it (arpassign skpre xsbkey: the knob lists longer;
+    reorg: SCREECH stops at 60; kickglue: WRECK's DESK; levelslice levelall: to look into). Left to do then: BEGINNER, the
+    manual, WHAT'S NEW, the Studio, NEXT.md, the VST's core.
+    Then (23 Dec 2026, FLEXOR: "moins de 5 breaks ce serait vraiment contre-productif ... que les gens installent le firmware
+    et puissent s'amuser dès le début"): never under five built-in breaks in the public firmware. MOTEUR 2 waits there for a
+    big session later, when he says so ("une grosse session en max ultra code"): optimise, and cut functions that hardly
+    serve (proposed to him first, with what each frees): 21.2 KB of flash and ~8.4 KB of SRAM to find (0.6 KB with the drums
+    from flash). Until then the CUSTOMs go their own way, with more options ("de toute façon le custom c'est pour du perso").
+    The session is on (23 Dec 2026, FLEXOR: "Lance une session ultra code qui peut durer longtemps ... prendre des décisions
+    radicales, à couper des fonctions qui servent pas à grand chose ... toutes les fonctions qu'il n'y a pas sur la custom, c'est
+    des fonctions que moi je n'utilise pas ... quitte à ce que certaines personnes ne soient pas contentes ... orienter certaines
+    personnes ... juste pour le break chopping sur CHOPPAH ... c'est un peu brouillon"): its brief, tools and reports in the
+    scratchpad's evo/ (evo/tools/cut.sh: what a function really takes, its image without it). dev stays publishable (0.9.138)
+    meanwhile: the work goes on a branch of its own, a PERSO draft for him, nothing on loaf before his "publie".
+- Names (10 Nov 2026, 0.191): what the code calls TERROR, TERROR 2, TERROR + the screen and the docs call DISTO,
+  SCREAM, DISTO + (D+ TYPE: FOLD CLIP CRUSH RECT TUBE, 0.255 HALF SINE WRAP FUZZ, `KICK_T_TYPES`; FILTER MORPH PUNCH FEEDBACK GRIT SLEW STARVE were in 0.9.108 only, 2 Dec 2026, FLEXOR: "toujours aucune différence": at DISTO 16 % and D+ DRIVE -50 every type sounds alike, a new one must change the kick at the levels he plays (his kick 12) to be worth it; a kick saved on one reads as FOLD; D+ SCREECH ..); the black key DST. Keep newcomers' names on the screen; TERROR stays the
+  genre (README's tagline: HARDCORE - GABBER - BREAKCORE - TERROR - SPEEDCORE, FLEXOR 11 Nov 2026) and a STYLE.
+- KICK LAB (10 Nov 2026, 0.204): the KICK menu's sixth section LAB (TAIL, TAIL +, STACK, TOOLS; kick.c klab_*),
+  `kick_lab_t` (kick.h) per kick in its own object `klab` (OBJ_KLAB 0xB6000: cur + mem[10], swapped with the kick in
+  kick_mem_go, copied with COPY K n, off with a built-in PRESET / RESET); engine `kick_set_lab`, `kick_set_stack`
+  (a second kick voice, kv2, until STACK's hand-over), `kick_set_solo`. All 0 renders bit for bit as 0.203: keep it so.
+  The tabs drop the "KICK" label on the KICK menu (six sections).
+- END (19 Nov 2026, 0.9.70, FLEXOR: "1000 ms ne suffit pas"): KICK › TAIL K4, kick_lab_t.end 1..49 40 .. 1000 ms by 20 (as saved before), 50..KICK_END_MAX (89) on to 3 s by 50 (kick.c kick_lab_ms KLM_END); scenario kickend.
+- WRECK (2 Dec 2026, FLEXOR: "ok pour les distos envoie dans le test et fais une page d'écoute après. N'y a il pas
+  d'autres types de drive"; the D+ TYPEs of 0.9.108 changed nothing at his kick 12's levels, D+ DRIVE at its bottom):
+  KICK › DIST (KP_WRECK, part KP_PART_WRK = KP_BASE + 28, the chip WRECK; after D ENV since the same day), a stage of its own after TERROR 2, before the SUB SPLIT's lows come back: kick.h `kick_wr_t`
+  {type, amt, tone, mix}, `KICK_WR_*` OFF DECIMATE BITS SUB OCT RING STAGES BIAS TAPE DIODE, `kick_set_wr` (app.c
+  klab_send); kick.c kc_t wtype / wa / wmix / wg / wk / wk2 / wb / wlev, kv_t w* (kv_hit clears them), if / else (no
+  switch: .ram_text); OFF or MIX 0 bit for bit. Each kick memory's in set2.kwr[20] (`KICK_MEMS`; kick_copy_from copies,
+  a built-in PRESET, RESET KICK clear, kx2_defaults (ALL KICKS, RESET ALL) clears all); ui/kick.c `wr_value` /
+  `wr_norm` / `wr_turn` (`WR_NAME`; from OFF: AMOUNT 50, TONE 50, MIX 100). Host `kset wr.type|wr.amt|wr.tone|wr.mix`;
+  probes wrtype wramt; scenario wreck (prexsub's ALGORITHM count); engine test (MIX 0 bit for bit, each type another
+  kick). In the VST's .lbkick blobs (sy_kick_t wr). Image 563,824 B, RAM code 35,584 B.
+- MB DRIVE out (9 Dec 2026, FLEXOR: "enlève le mb drive"): no DIST part (KSECT's DIST row eight: DIST WT D+ SCR HARM
+  XSUB D ENV WRECK), no engine (kick.c kpost gone), set2.kps mb[4] unread; KP_MBD and its part (KP_PART_PS + 3, ed_kpart
+  refuses it) kept as numbers; BKF_MBD kept as a code (saved keys): out of BK_GRID (an empty cell), a key still set to it
+  does nothing, unlit. Scenarios sculptkeys xsbkey peqkey breakmix (K3 one fewer), kickpost, prexsub recounted. Out of the
+  VST (its 0.9.129); VST-X keeps its own (FLEXOR to say).
+- HARMONICS, DRIVE ENV, MB DRIVE; KICK › EQ (2 Dec 2026, FLEXOR: "let's go pour les 4", after "les pre eq ... ça a été
+  game changer": shape what goes into the distortion and what comes out; then "crée carrément un onglet EQ ... avec le pre
+  eq et l'eq basique, en les séparant bien ... tous les réglages d'une fréquence ensemble"): DIST DISTO D+ SCR HARM XSUB
+  D ENV WRECK MB DRV. HARMONICS (KP_HARM, part KP_PART_PS + 4: 2ND 3RD 4TH 5TH -100..100, Chebyshev of the input at its
+  level followed, kv_tick after the PRE EQ, before the SUB SPLIT; `hen` / `hdc`); DRIVE ENV (KP_DENV, + 5: MODE OFF /
+  ATTACK / TAIL, DEPTH, TIME 10 ms .. 1 s, TARGET ALL / DRIVE / DISTO: the drive's factor 1 + 4a down to its inverse or
+  back, `dm`, de_d / de_x); MB DRIVE (KP_MBD, + 3: LOW MID HIGH drives, SPLIT 60 .. 600 Hz, MID to 5 x it; kick.c `kpost`,
+  after the voices from flash: kick_render and the four pictures, not kv_tick's RAM). The section EQ (KS_EQ 5, KSECTS 9:
+  P ATTACK BODY TAIL DIST EQ FX1 FX2 MORE; ui.kpos[9]): PRE L M H, a rule (ksect_row's `gap`, KS_EQ_SPLIT), then the KICK
+  EQ (set.keq, brk_fx.c brk_fx_kick_eq) as EQ L / M / H (KP_EQL.., parts KP_PART_PS + 0..2, their names LOW MID HIGH:
+  the header KICK EQ LOW): K1 DB (keq 0..2), K2 FREQ (keq 4 3 6), K3 Q (the MID's keq[5]; the shelves' set2.kps
+  keq_q[2], 0.707 x 2^(q / 4), `brk_fx_set_kick_eq_q` from kick_apply, 0 as ever), K4 LEVEL (keq[7]); kpx_picture(post)
+  their curve (shelves and bell, KICK EQ blue, PRE EQ orange). EQ B / EQ S out of MORE (PG_KEQ kept for the Studio's
+  parts 11 / 12). A POST EQ (three bells in kpost) was in the first TEST only (FLEXOR: "si ils eq tous les deux après la
+  disto c'est la même chose non ?"): kick_ps_t's `old[9]` its bytes, unread. Each kick's in set2.kps[20] (kick.h kick_ps_t;
+  kick_set_ps from klab_send; COPY, a built-in PRESET, RESET KICK, ALL KICKS as WRECK); all 0 bit for bit. The picture's
+  sig takes set2.kwr and kps (WRECK did not redraw it before). Host `kset ps.qN|mN|hN|eN`; probes psq0 psmb2 psh0 psde0
+  psany keqlo; scenario kickpost (cross reorg kfxkick prereset peqkey prexsub kickknobs klab encfast wreck recounted).
+  SRAM: kick.c's kp and perc.c's pp in one `brk_pic_mem` (never at once), OVL_LINE 256 -> 212 (JET reads 209 back):
+  free 3,412 B (3,072 spare); image 567,512 B. Untested on the FM-1's CPU: MB DRIVE three soft clips a sample,
+  HARMONICS one division.
+- TAIL MODE SPLIT, DIRTY (20 Nov 2026, 0.9.71, FLEXOR: "rajoute les deux"; the Disto Lab's five waveshapers, https://claude.ai/artifact/8JWJMGtWgdtF8HrVJj854a, "rien ne rajoute réellement quelque chose": none added): KICK › TAIL K1 CLASSIC, CLEAN, SPLIT, DIRTY (kick.h `KTM_*`, ui/kick.c `ktm_turn`, `KTM_NAME`); SPLIT the body as CLASSIC then a clean sine on the SUB's phase (kick.c kv_tick: `sp_n`, `sp_env`, `sp_g`), DIRTY the drive 0.35x on the hit rising to 3x (`dr_k`, `dirt`, DISTO's `h` too); their setting TAIL + K4 SPLIT AT / DIRT RISE (`kick_lab_t.amt`, its old `rsv`; KLM_SPLIT, KLM_RISE; 50 when picked); host `kset tmode 0..4`, `kset tamt`; probe kl_amt; scenario tailmode. CHOP (25 Nov 2026, 0.9.80, FLEXOR: "un fondu assez brut pour couper le kick plus rapidement sans que ce soit comme s'il était juste coupé"): KTM_CHOP, after DIRTY: as CLASSIC, then from CHOP AT (KLM_CHOP 50 .. 800 ms, TAIL + K4) (1 - x)^2 over KICK_CHOP_MS 35 (kc_t `ch_n`, `ch_k`; END's cut ~10 ms); engine test, the scenario's tailchop.png.
+- TERROR and SPINE, the seventh and eighth built-in kicks (0.9.32, FLEXOR, chosen by ear: PRD A-54i; SPINE TERROR with DRIVE 50,
+  D+ TYPE RECT, SUB 766 ms): `KICK_PRESET_TERROR`, `KICK_PRESET_SPINE`, their kick_t part in
+  kick.c PRESET / kick_preset, the rest (SYNTH, TAIL + DRIVE, KICK EQ LOW; TERROR's TAIL MODE CLEAN, 0.9.35) in app.c `kt_extra` (ui/kick.c `kpre_extra`); the kick memories
+  begin as the eight in order, round (0.9.33, FLEXOR: KICK 7 TERROR, KICK 8 SPINE; 0.9.39: the eleven, `KMEM_ORD`; `kmem_extra` / `kmem_extras` their rest and
+  their PRESET stored, on a new FM-1, RESET ALL, ALL KICKS; a saved memory never changed: a PRESET never stored is read as
+  the first six, round, `KICK_PRESETS_MEM`). Kick listening pages: the host's
+  `kset NAME VALUE` (ui/main.c) sets a kick exactly as its knobs show it (`kset sw.dst|sw.drv|sw.peq|sw.xsb 1|0` the
+  black keys' switches, 2 Dec 2026). After a `restore` the simulator stays muted until PLAY (app_panic's `muted`): tap
+  PLAY twice before recording.
+- FLEXOR's kicks as he plays them (2 Dec 2026, his backup of the FM-1 he plays daily, read in the simulator: `restore
+  FILE`, then the host's `kdump FILE` a kick at a time; FLEXOR: "le kick 12 est parfait, en live j'active progressivement
+  et dans des ordres différents le drive, la distortion, le pre eq et le xsub split et il sonne bien à tous les niveaux,
+  il faut que tu te serves de ça ... souvent les kicks dans les tests d'écoute sont complètement à côté de la plaque"):
+  his reference is a TERROR-based kick with everything moderate so that DRV, DST, PEQ and XSB stack in any order: a 42 Hz
+  SUB with a long CLEAN tail (~1.3 s, SUB layer DRIVE 50 %), PUNCH ~93 Hz short, no GRIT layer, a short CLICK; DRIVE
+  (INTENSITY) low (~25 %), DISTO ~16 %, SCREAM ~12 %, D+ TYPE RECT with its DRIVE at the bottom and FIZZ below 0; a
+  pitch DROP of ~20 over ~170 ms; the PRE EQ a wide low boost (+6 dB, Q 0.2) and a narrow resonant mid (+5 dB at ~340 Hz,
+  Q 8) into the distortion; the SUB SPLIT at 40 Hz, clean; the KICK EQ lifting low, mid ~1.7 kHz and high a few dB. His
+  other worked kicks share the PRE EQ's resonant mid (340-400 Hz) and an XSUB at 40-50 Hz. He plays at 230 BPM with BREAK
+  TIME HALF, his BUILD KICK a short, dry copy of it (DST and DRV off) and AFTER DROP KICK the long one. Listening pages:
+  start from such a kick (moderate, toggles off, then each and all on) rather than a built-in pushed hard.
+- FLEXOR's CUSTOM BLACK read whole (23 Dec 2026, his backup of that evening; the 2 Dec kicks above are older): his KICK 9 to 16 count
+  (FLEXOR: "le kick 9 ... assez expérimental ... des EQ ... encore un peu brouillon. Mais il y a quelque chose à rechercher"; "le
+  kick 10 ... avec Motor ... des sons un peu style industriel ... un sub qui est grondant ... une attaque assez crunchy et un sub rond";
+  11 to 16 "l'ancien moteur ... les kicks vers lesquels je m'orientais"; "faut pas prendre ça pour vraiment les références ultimes").
+  KICK 9: no DISTO, a PRE EQ of +18 / +10 / +18 dB into DRIVE 100 %, SUB DEEP; KICK 10: SUB MOTOR STALL 35 Hz with ROLL SUB, PUNCH and
+  CLICK driven, TOK, SCREECH, the MID EQ's LOW +15. No effect in any kick's FX1 / FX2, a MAGIC EQ alone in the chain (LOW -4.8 dB), LEVEL never
+  used, DROP 1 alone, BRK CHAIN empty, GENERATOR never set; ten SPLITs, eight BRK SEQ patterns, KICK KEYS' BANK 1, CHAIN C1, both memory banks
+  of breaks full. Black keys: R8 R16 R32 BSQ CHS TRI X4 X2 ARP(LO-FI) SHR KIL; SEL R8 R16 R32 ARP(CHOP) DUB ARP(JET) GAT ARP(DIVE) FLT VNL,
+  OCT SPL BMX; REC TRI X4 X2 AIR RSB PEQ XSB DRV DST KBR, OCT SPL BMX ("le layout de base ... les trucs que j'utilise principalement ... rec ...
+  par rapport au kick ... SEL ... par rapport au break"). Its file and reading: the scratchpad's evo/bak, evo/out/flexor-backup.md.
+- Kicks' levels (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un peu plus égaux et que ce soit pertinent, que
+  ce soit pas quelque chose qui au final me dessert"): LEVEL's LUFS before the limiter is not how loud a distorted kick is heard, and the limiter gives
+  its TRIM back; to the ear a plain 909 is ~5 dB under his KICK 9, the two peaking alike. An automatic, partial, cut-only gain after limiter 1 from
+  a measure of the kick's own bus is being built (the scratchpad's evo/out/level-*.md).
+- Built-in kicks remade (14 Nov 2026, 0.9.39, FLEXOR, by ear on https://claude.ai/artifact/GrjudTKC9s5nDRimcGXYEx, store `choix`;
+  PRD A-54k): K1's round `KICK_PRESET_ORD` 909, 909 DRIVE, TECHNO, EARLY HC, ROTTERDAM, INDUSTRIAL, TERROR, SPINE, GABBER,
+  MILLENNIUM, DOOMCORE; DISTORTO out of it (table index 5 kept, `KICK_PRESET_DISTORTO`: a kick saved from it keeps its name);
+  the table's indices never move (`kick_lab_t.pre` stores them): append new kicks at the end. Each preset: kick.c PRESET +
+  PRESET_X, app.c `KT_X` (SYNTH, LAB, KICK EQ: flat since 0.9.47 but TERROR's and SPINE's LOW +5 dB, FLEXOR: never a band above +5 dB on a built-in, now or later, `KT_EQ_MAX`; `on` 0: ROTTERDAM, DISTORTO, the EQ left as it was). The memories `KMEM_ORD`
+  (ROTTERDAM KICK 4, the start's `kslot` 3; EARLY HC KICK 5). His taste for new ones: drive and distortion, SUB and tails
+  medium to long, TAIL MODE CLEAN, tails not shrill (a page measures above 3 kHz in the tail: TERROR's -40 dB the mark).
+  A built-in picked (K1 / OUT K4) turns DST back on when it has DISTO (selk_hi bit 4, 0.9.40, FLEXOR), DRV with a DRIVE,
+  SUB with a SUB FX (bit 6, 0.9.43); SUB DRIVE is the SUB layer's effect, so the preset's own.
+  The host's `kset LAYER.level|pitch|decay|tone|fx|fa|fb|wet`, `syn.*`, `lab.*`, `t.*`, `t2.*`, `csub` set any of a kick raw.
+- WT, DISTO's wavetable (9 Dec 2026, a TEST, FLEXOR: "une wavetable de distorsion ... changerait radicalement la façon
+  dont je peux faire des kicks", after his Sub Lab https://claude.ai/artifact/3N7zfUqCkXvr9oENW8YSJS, store
+  `sublab/choix`; then "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer
+  complètement cet endroit par la table d'onde"; "plusieurs [tables] sélectionnables qui soient pertinentes"; "mets
+  l'onglet wavetable après disto et avant disto +"): DISTO's shaper (TERROR, kick.c's per-sample type branches gone) is
+  a wavetable: four tables of nine curves, CLASSIC (D+'s nine types in their order: FOLD CLIP CRUSH RECT TUBE HALF SINE
+  WRAP FUZZ), FAT (SOFT TAPE WARM THICK DIODE HARD BUZZ GRIND SQUARE), FOLD (SINE ROUND FOLD 2 FOLD 3 TWIN SHARP FOLD 5
+  RIPPLE FOLD 7), DIGITAL (STEPS BITS CRUSH 8 CRUSH 2 OCTAVE GATE SPIKE GLITCH PULSE); app/dsp/kick_wt.h made by
+  tools/make_wavetable.py (27 x 129 int16, FAT FOLD DIGITAL: CLASSIC never read from it, kick.c wt_cls, 16 Dec 2026; periodic curves read over a period of h, the others over h / (1 + |h|);
+  KICK_WT_DCB the curves DISTO takes the offset off; KICK_WT_LEGS each curve's nearest D+ TYPE; KICK_WT_NAMES_ONLY the
+  names and counts alone, the UI's and the tests'; regenerate it, never edit it), kick.c `wt_one` / `wt_at` (two curves
+  blended), `kick_wt_at` (the pictures). D+ TYPE is the place: kfxm.kwv[20] (kick.h kick_wv_t {pos 0..80, tag 0xD0 |
+  table, scan}; app.c `kwv_at`, `dt_table` / `dt_pos` / `dt_set`: dt_set tags it and writes KICK_T_TYPE the nearest old
+  type, for an older firmware and the VST); untagged (an older save, a built-in PRESET, RESET KICK, COPY of one) reads
+  D+ TYPE n as CLASSIC n x 10, as it sounded (CLASSIC worked out by D+'s own formulas, kick.c `wt_cls`, not read from the table: bit for bit as before, every TYPE, checked on 81 kicks against 7b3facc's engine, FLEXOR: "si ... je peux toujours avoir les exacts mêmes résultats publie tout"; the table's 129 points had smoothed CRUSH's steps and WRAP's jump, heard; its RAM: the dub line 32 samples shorter). The DPL key off sends it untagged (D+ TYPE 0: FOLD), as before. KICK › DIST's second part WT (KP_WAVE,
+  part KP_PART_WV KP_BASE + 35; DIST WT D+ SCR HARM XSUB D ENV WRECK MB DRV), the header DISTORTION WAVETABLE: K1
+  POSITION (ten detents a curve), K2 DRIVE (D+ DRIVE, selk 4 0), K3 SCAN -70..70 (the position at the hit, back as the
+  pitch envelope falls; off_turn's safety), K4 TABLE (the same place in another table); DISTO's AMOUNT is how much is
+  heard. D+'s K2 TYPE (selk 4 1: the D+ page, the knob functions, BEGINNER's DIST K3, motions) a curve a detent, its
+  table kept. ui/kick.c wv_*, `wv_picture` (the curve at DISTO's real drive, the table 3 x 3 (a waterfall, a perspective and curves stacked as on a photo were tried on 9 Dec 2026, FLEXOR: "revient à la wavetable avec les cases comme avant, rien ne me plaît"), the table's name; DISTO
+  OFF grey), drawn on WT and D+ (kfq_page). Host `kset wv.pos|table|scan` (dtype: untagged); probes wvpos wvtab;
+  scenario wavetable (kickpost wreck reorg prexsub encfast recounted); engine test. The first TEST's WAVE stage (its
+  own DRIVE and MIX, after the DISTOs) gone; a kick saved from it reads untagged. The PRE EQ's bells skip a flat band
+  (kc_t `pq_on`; bit for bit). Image 564,216 B. The VST (LB_BIG, 128 breaks, 192 since 15 Dec 2026: the library past 128; its saves of 128 remapped by app.c kx2_load / kfxm_load, lb_old): kfxm past PLAT_STORE_MAX, its rest in OBJ_KFXMB (app.c
+  kfxm_save / kfxm_load; the FM-1 one object as ever); the VST's fm1sync translates kfxm's splits and kwv to the FM-1's
+  24 breaks and back, its .lbkick carry kwv. Not in VST-X yet. Its curves kept whole (17 Dec 2026): half of each
+  symmetric one stored (the same values read, -2.6 KB of flash) was tried and left out: on the FM-1 a curve's read
+  goes from 28 instructions to 42-52 in every form tried (a sample reads two: +4-7 % of a WT kick's voice, where the
+  overload sheds the FX) and kv_run_ram (.ram_text, SRAM) 120 to 418 B longer, with 212 B of SRAM over the spare;
+  on the host +0.2 %. FLEXOR to
+  say: keep, the curves by ear, and the Sub Lab's GROWL / HIGH TAME and the kick menu audit (the same page).
+- The overload and the kick (9 Dec 2026, FLEXOR: "souvent en overload, donc FX bypassed ... beaucoup d'effets sur le
+  kick ... le cœur de ce que j'utilise ... ce qui consomme le plus"): measured on the host (callgrind, a kick as his:
+  TERROR, PRE EQ, XSUB, HARMONICS, MB DRIVE, WRECK) the kick's voice is ~46 % of the render, the break ~22 %, the FX
+  chain ~15 %; a kick FX slot is 2-8 % of the voice. brk_fx.c's shedding (shed_lv up to BRK_FX_ALL) bypasses the chain's
+  slots first and the kick's (FX2, then FX1) only once the chain has none left on (`shed_k`, brk_fx_shed_kick; it shed
+  the kick's first before); the screen says KICK FX BYPASSED then; engine test test_overload_kick. kick.c: a layer at
+  level 0 (KL_ON) computes nothing (its noise still drawn: bit for bit), the SUB SPLIT two SVFs (hi = the all-pass the
+  LR4 sums to, y - 2 sqrt2 bp1, less lo; identical to the rounding): -16 % on such a kick's voice. Tried and left: a
+  layer faded under -120 dB skipped (they live the whole beat at 230 BPM, and DRIVE's smoothing rings on: no gain).
+  The kick's hits come from the break's steps (after brk_render), so it can't go to the second core ahead of the break.
+  Then (10 Dec 2026, FLEXOR: "un moteur de kick qui peut difficilement monter et overload le CPU"), bit for bit (200 random
+  kicks and 30 with everything on, rendered before and after, identical): kick_render hands the voice the block from hit
+  to hit (kick.c `kv_run_ram`, the loop in RAM: one call from the flash a hit, not one a sample; `kv_tick` the pictures',
+  STACK's and the vinyl's single sample through it), the SUB's sine once for the SUB and CLEAN SUB (`ss`), the wavetable's
+  saturation once for its two curves (`wt_idx`), CLASSIC's fold only for FOLD and CRUSH, block constants in kc_make
+  (`sub_k1`, CLEAN's `sg_c`, BIAS's `wbs`: three divisions a sample fewer): the voice -8 % with everything on, -10 % on
+  random kicks (host instructions). The stages' cost with everything on (host, instructions a sample, 1,426 in all, a
+  default kick ~546): DISTO 200, TERROR 2 87, the layers' effects 85, PRE EQ 85, SUB SPLIT 81, RUMBLE 62, HARMONICS 61,
+  WRECK 58, TAIL MODE SPLIT 56, CLEAN SUB 45, SCAN 35, SCREECH 28. Not done (they'd change the sound or need FLEXOR's
+  word): divisions by block constants as products (SUB's / sat, CLEAN's), a stage-at-a-time render over the block.
+- Kick Lab 2 (14 Nov 2026, 0.9.45, FLEXOR: "une refonte ou des additions ... qui changent vraiment la donne", by ear on
+  https://claude.ai/artifact/DZpTr7uf1rQ1DB1kyH4Dww, store `lab2k/choix`: 11 ideas and 8 whole kicks prototyped in numpy
+  over the built-in kicks recorded from the host; he liked HARD 909's dry attack and ROLL's chopped tail, turned down
+  vowels, FM, metal, room, width, ZAAG "too acid"; the inventory (keep / merge / remove) not answered yet): ATTACK's TOK
+  (part 33, KP_TOK) and TAIL's GATE (part 34, KP_GATE), each last in its section (the parts before kept where they were), kick.h `kick_x2_t` / `kick_set_x2` (kc_make reads p_x2; STACK's
+  attack voice has none), each kick's in `kx2` (pool, OBJ_KX2 = OBJ_NG0 + 3, its own object so the KICK LAB's sizes and
+  every save stay; a built-in PRESET, RESET KICK, ALL KICKS, RESET ALL clear it; COPY copies it); scenario kicklab2.
+- CLEAN SUB's and D+ TAIL's repairs (KICK_FIX_CSUB, KICK_FIX_TAIL; 24 Dec 2026, track.c selk_turn): by a hand alone,
+  and CLEAN SUB's only as the knob leaves 0. A kick that used CLEAN SUB already got 3 to 8 dB louder at the knob's
+  first detent, and turning back didn't undo it; a motion or a PRESET 1-4 saved before marked the kick at its first
+  PLAY. Scenario kickkeep, probe k2fix (public: kickmotion, on evo/a).

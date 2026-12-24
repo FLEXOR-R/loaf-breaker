@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-# The CUSTOM's one commit on perso/custom (CLAUDE.md, CUSTOM): lb_custom.h's LB_CUSTOM 1 and the switches named (the
+# The CUSTOM's one commit on perso/custom (docs/notes/custom.md): lb_custom.h's LB_CUSTOM 1 and the switches named (the
 # functions FLEXOR put back, e.g. SPLASH SFX), breaks/breaks.txt's * marks to breaks/CUSTOM.txt's list. Never on dev.
 #   python3 tools/custom_commit.py SPLASH SFX
 # (16 Dec 2026, FLEXOR: two FM-1s, two CUSTOMs, their breaks alone differ): BLACK (the default, breaks/CUSTOM.txt, on

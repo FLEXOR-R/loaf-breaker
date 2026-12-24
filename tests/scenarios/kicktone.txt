@@ -1,0 +1,57 @@
+# LOAF BREAKER (24 Dec 2026): SYSTEM › RESET › KICK TONE, "its EQ flat, its two FX slots empty": the KICK › EQ page has
+# three EQs, the PRE EQ (before the drive), the MID EQ (between it and DISTO) and the KICK EQ (after them), and only the
+# last went flat. All three: their GAINs at 0, their FREQ and Q as they were; the SUB SPLIT and GLUE kept.
+#   app/build/host/loaf-breaker_host tests/scenarios/kicktone.txt app/build/scenarios
+wait 4200
+kset px.low 6
+kset px.lof 5
+kset px.mid -4
+kset px.high 9
+kset px.xo 5
+kset me.g0 8
+kset me.g3 -6
+kset me.clip 1
+kset me.push 9
+# the KICK EQ's LOW, by hand
+tap EDIT
+wait 300
+turn SELECT 5 10
+wait 200
+turn ALGO 4 10
+wait 200
+turn K1 6 10
+wait 300
+expect keqlo >50
+expect pxlow 6
+expect pxmid -4
+expect pxhigh 9
+expect meg0 8
+shot kicktone_on.png
+# KICK TONE: K4 four on, K2 five clicks, GLO
+tap GLO
+wait 200
+turn SELECT -1 10
+wait 200
+texts
+turn K4 4 10
+wait 300
+expect_text PRE EQ, MID EQ,
+turn K2 5 10
+wait 200
+tap GLO
+wait 300
+expect_msg KICK TONE / RESET: DONE
+expect keqlo 50
+expect pxlow 0
+expect pxmid 0
+expect pxhigh 0
+expect meg0 0
+# kept: where each band sits, the SUB SPLIT, GLUE
+expect pxlof 5
+expect xo 5
+expect glclip 1
+expect glpush 9
+wait 3100
+tap EDIT
+wait 1500
+shot kicktone_off.png

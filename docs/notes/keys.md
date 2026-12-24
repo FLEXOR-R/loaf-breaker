@@ -1,0 +1,186 @@
+# The black keys: functions, layers (SEL, REC, OCT), layouts, switches, what a held key's knobs do; the white keys' own settings
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- SPL (25 Nov 2026, 0.9.78, FLEXOR: "rajoute une touche noire split on / off"): `BKF_SPL`, last in BKF_* (after CHS): a press, the break playing's split (HOME › SPLIT K1, kx2.sp SP_ON) on or off, its B and bars kept (no B yet: the next break, as SPLIT shows it), the break again at the next bar (break_ask); lit while on (`split_on`); a break past WK_NB: NOT ON THIS BREAK. CUSTOM / SEL BLACK / REC; scenario splkey (and the scenarios turning K3 left of R8, or REC's list, one more). FLEXOR LAYOUT remade (0.9.78, FLEXOR, on https://claude.ai/artifact/DVMkj5gTUY7xE9uHSZwkiV, store `layout/flexor`: keys[12], sel[12], arp[12], note): R8 R16 R32 DUB ARP(RISE) TRI X4 X2 ARP(CHOP) CHS KIL, REC VNL; its own SEL layer, key 4 ARP, 5 GAT, 6 FLT, 7 RND, 8 FRZ, 9 SUB, 10 DST, REC KBR: app.c `FLX_SEL` / `FLX_REC`, read by selb_fn / rec_fn / rec_key_on while FLEXOR LAYOUT is in use (nothing of the player's overwritten: his SEL BLACK and REC stay for the other layouts; K1 passing over FLEXOR LAYOUT changes nothing); edited there (SEL BLACK, the REC key, K3), ovl.c `bk_custom_of` makes a CUSTOM of all of it first; flexor_lay_fix sets keys 5 and 9's ARP effects once (FLAY_TAG 0x5C) and when picked. Scenarios on the 0.9.61-0.9.77 layout start with the host's `layout_0961`; flexlay checks the new one. On FLEXOR LAYOUT REC plays VINYL BREAK: it no longer records (his choice).
+- KCK SNR HAT CLP (26 Nov 2026, 0.9.81, FLEXOR, from issue #4: "map them to the Kick, Snare, Hi-Hat, and Clap ... to finger-drum and live-record"; his choice: four assignable black-key functions, "il pourra le configurer lui-même"): `BKF_KCK`..`BKF_CLP`, last in BKF_* (after SPL; KCK + d = DR_*); main.c a press each `midi_drum(d)` (REC playing: written into the lane), bkf_lit while held; CUSTOM / SEL BLACK / REC; in no preset layout. Scenario drumkeys; the scenarios turning K3 left of R8 (or REC's list) four more.
+- KIL MUTES (26 Nov 2026, 0.9.85, FLEXOR, from issue #5 (a player: a toggle kill, "mute the entire drum section"; the
+  toggle was there already, KIL's K1 LATCH and KBR's K4): KIL's K2 MUTES KICKS (as before) / DRUMS (snare, hat, clap) /
+  ALL, `kil_what()` (set.half_mt_off bits 6-7, 3 read as KICKS), `KIL_NAME`; the render's `kil_k` / `kil_d` (np = 0: every
+  drum hit, the black keys' KCK..CLP too while it holds); pads.c `kil_what_turn`; main.c kil_focus K2 and its foot card.
+  Probes phits (the drums' hits since the last look, `perc_hit_n`) kilwhat; scenario kilmutes. K3 LINK TO (3 Dec 2026,
+  FLEXOR: "quand je coupe le kick ... ça coupe l'égaliseur qui était sur le break ... avoir des basses sur les breaks"):
+  OFF / FX1-FX4, set2.kil_link (appended after lgrp), pads.c `kil_link_turn` (PAD_KNOB, pad_knob_value / turn, main.c's
+  kil_focus K4 and its card; K3 until the same day, then FLEXOR: "garder le filtre dj de k3 sur les touches noires le plus
+  souvent possible en utilisant k4 à la place": HLF's LATCH, KIL's LINK TO, SPL's BAR OF B, PEQ's PRE HIGH on K4, K3
+  the page's, HOME's DRUM FLT; a new key's settings leave K3 free when they can); app.c fx_apply bypasses that slot of the chain (a copy of set.fx, `kil_linked`) while
+  kick_hold, main.c `kil_link_poll` each frame applies the chain again when it changes (no set_dirty: a bypass, not a
+  setting). Probes killink kilfx; scenario kilmutes (kil_link.png). K3 LINK FX (5 Dec 2026, FLEXOR: "sur K3 ... link effect ...
+  éteindre, allumer"; K3 no longer HOME's DRUM FLT while KIL is held: its LATCH on, KIL let go, HOME's K3 turns it):
+  OFF as before (the linked slot bypassed while the kicks are out), ON the slot on while they are out and bypassed while
+  they play; set2.kil_link bit 7 (app.c `KIL_LON`, `kil_link_n`, `kil_link_now`: kil_linked 1 + slot, | 0x10 forced on;
+  an older firmware reads it as OFF); pads.c `kil_lfx_turn`. Scenarios kilmutes (kil_linkfx.png), kill (LATCH).
+  Bluetooth (the same issue):
+  still FLEXOR's no, but he gave the player his blessing to add it in his own fork or custom build (26 Nov 2026).
+- XSB (26 Nov 2026, 0.9.86, FLEXOR: "une touche noire assignable pour le ON/OFF xsub freq afin de jouer en live"):
+  `BKF_XSB`, last in BKF_* (after CLP): a press, the kick's SUB SPLIT muted or back (kick_px_t `xoff` toggled, its old
+  rsv[0]; app.c klab_send hands kick_set_px xo 0 then; FLEXOR: "comme un mute", X FREQ never touched); lit while heard; X FREQ turned on its page (kpx_turn) clears xoff; the knob
+  function SK_XO (29 Nov 2026, FLEXOR: "il fonctionne dépendamment du mute ou du unmute") the frequency alone, 1..KICK_XO_N
+  (40-300 Hz, never OFF), xoff untouched, its value "M " before the Hz while muted; the XSB key held, its K1 (9 Dec
+  2026, FLEXOR: "mettre à 0 (off) le xsub sur la touche noire") goes on to OFF after X FREQ's 300 ms pause at 40 Hz
+  (track.c `xo_key`, set by main.c bk_more_turn: xo_turn), OFF mutes it too (xoff bit 0), and while X FREQ is OFF a
+  press switches nothing (X FREQ OFF: K1 UP); K1 up from OFF 40 Hz, still muted, the next press brings it back; each kick's (kx2.px), COPY copies it, a built-in PRESET clears it. CUSTOM / SEL BLACK / REC; probe
+  xoff; scenario xsbkey; the scenarios turning K3 left of R8 one more (recsel kickx2 kickx4 kiltri killbreak reckey chskey
+  splkey drumkeys).
+- RISE's RETURN (27 Nov 2026, 0.9.95, FLEXOR: "un fondu paramétrable sur le retour, enlève le latch de rise et
+  remplace le par un sweep dans l'autre sens"): set.ovl_sweep bits 4-6 (0 CUT: older saves; 1..4 1/4 BAR .. 2 BARS; 5 1/16, 6 1/8 since 1 Dec 2026, FLEXOR: "un cut possible plus
+  bas, style 1/8 ou 1/16", turned in pads.c RET_ORD's order CUT 1/16 1/8 1/4 BAR ..;
+  defaults 1/4 BAR), pads.c `rise_ret` / `rise_ret_turn` / `sweep_turn` (SWEEP's writes keep those bits); RISE never
+  latches (`arpk_latch` 0, the ARP page's keys held); K4 RETURN on the ARP page and an ARP key on RISE; dsp/ovl.c
+  `p_ret`, `rise_tr`: let go, RISE stays on while rise_tr comes down to 0 over RETURN, then its 5 ms fade. Probe rret,
+  scenario risereturn, engine test.
+- PEQ (27 Nov 2026, 0.9.93, FLEXOR: "un setting touche noire on / off pour la totalité des eq pré disto (qui ne modifie
+  rien a l'allumage comme le setting touche noir xsub)"): `BKF_PEQ`, last in BKF_* (after MOT): a press, the kick's PRE
+  EQ (PRE L / M / H) flat or back, `xoff` bit 1 (XSB's bit 0; X FREQ turned clears bit 0 alone), klab_send hands
+  kick_set_px eq_g 0 then, the bands' DB / FREQ / Q never touched; lit while heard (a band's DB set, bit 1 clear); a band
+  edited on its page (kpx_turn) clears bit 1, the knob functions (SK_PRE.., motions) don't. Probe peqoff; scenario
+  peqkey; the scenarios turning K3 left of R8 one more (and mset's R8 to MOT, -2).
+- NTE (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
+  donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes
+  différentes. Tout comme je peux mettre plusieurs harpes"): `BKF_NTE` last in BKF_* (BKF_N 50; BK_GRID's last cell,
+  DRUMS row after BMX; the K3 left-of-R8 scenarios one more: sculptkeys octkeys drumkeys xsbkey peqkey drumkill). Each
+  key its own, as the ARP keys: set2.nte[14] (appended after uname; [0] NTE_TAG 0xE7, [1 + j] NOTE + 24 in bits 0-5,
+  TARGET bits 6-7 NT_KICK / NT_BREAK / NT_BOTH, [12..13] LATCH a bit a key; untagged +12 KICK no LATCH): app.c
+  `ntk_note` / `ntk_tgt` / `ntk_latch` / `ntk_set` / `ntk_set_latch`. pads.c `nte_held` / `nte_lat` (one latched at a
+  time) / `nte_ord` (the last pressed held sounds, else the latched one), `ntk_key`, `nte_poll` each frame (main.c's
+  key loop): `nte_cur`, app.c `nte_kf` (the render multiplies every kick hit's kpm by it before kick_pitches) and
+  `nte_bs` (brk_pitch(set.pitch + nte_bs), settings_apply too); `ntk_is` (any layer: a key no longer NTE drops its
+  latch). Held: K1 NOTE, K2 TARGET, K4 LATCH (K3 the page's); lit by key (`ntk_on`, the four lit loops). Probes ntcur
+  ntkf ntbs ntfoc; scenario notekeys. In the VST (lbcore lb_key_knobs: the key's NOTE, TARGET, LATCH); not yet in
+  VST-X.
+- SEL / REC + OCT- / OCT+ (2 Dec 2026, FLEXOR: "pour sel + octaves et rec + octaves tu peux les rajouter a gauche dans
+  SEL black et SEL rec"): set2.oct[4] (SEL OCT-, SEL OCT+, REC OCT-, REC OCT+; 1 + BKF_*, 0 none), app.c selb_fn /
+  recb_fn / bk_fn's keys 11 and 12, common.c `OCT_KBIT` 27 (bkf_mask over 13), main.c input(): OCT- / OCT+ pressed with
+  SEL (or REC as SEL) and a function there: bit 27 / 28 among the keys and bk_sel_dn / bk_rec_dn's 11 / 12 until let go,
+  the OCT button stripped (no pitch); ovl.c SEL BLK / REC BLK: O- O+ left of key 1 (BK_SL_PAGE, bk_slpos / bk_slsel: K2's
+  order OCT- OCT+ 1..11; bk_sel_fix), every layout's own (no CUSTOM copy); RESET's SEL KEYS clears them. On SEL BLK
+  and REC BLK (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon sur sel black et rec"), OCT- / OCT+
+  pressed pick themselves (ui.bk_sel 11 / 12, main.c's OCT block), as a black key there does: no pitch, no function.
+  Scenario octkeys.
+- ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
+  même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
+  `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
+  slice's span, WAVE TYPE's style, the hit playing a white mark under it), WAVE main.c `foot_pad_hidden` (a roll held
+  sets no ui.shown: the page and its strip stay) and `foot_pad` (the foot, fc_ctx and draw_foot's EDIT branch read the
+  hidden roll's knobs). Probes rollv shown; scenario rollview.
+- The black keys held, their settings (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
+  utiliser le knob K1 ... où que je sois pour changer les moves de shred ... comme par exemple je peux naviguer dans le
+  menu arp à partir de la touche noire, tous les paramètres où c'est pertinent"): pads.c PAD_KNOB DST DISTO, DRV DRIVE,
+  SDR SUB DRIVE, XSB X FREQ, PEQ K1 K2 K4 PRE LOW / MID / HIGH (the knob functions SK 3, 5, 21, SK_XO, SK_PRE + b through
+  selk_turn / selk_value), SPL K1 BREAK B, K2 BAR OF A, K4 BAR OF B (global.c split_*), CHS K3 CHAOS / K4 ROLLS
+  (chaos_* with ui.chpg 0), SHR (BKF_BRC) MOVE / EVERY (chpg 2), SCH and BSQ PATTERN (poly_preset_turn) / PICK / VARY /
+  GAPS (poly_* with chpg 3 and ui.plane PL_MIX, put back after); main.c `bk_more` / `bk_more_sk` / `bk_more_value` /
+  `bk_more_turn` (after every page; pads.c's pad_knob_value / turn hand them over), `HF[]` the keys whose press sets
+  ui.pad_focus, the let-go loop over every key with knobs (not the first twelve alone). Scenario bkheld.
+- The kick sculpted by black keys (4 Dec 2026, FLEXOR: "des touches noires pour les harmoniques ... le scream et le
+  screech ... le disto plus ... sculpter le kick en live en rajoutant des layers, d'effets"): `BKF_HRM` SCR SCK DPL (D+)
+  WRK MBD DEN PNC GRT `BKF_CLK` last in BKF_* (BKF_N 48; the K3 left-of-R8 scenarios ten more): switches of the kick
+  playing, each kick its own in kx2.px: xoff bits 2-7 (app.c KO_HRM .. KO_MBD), xoff2 (the old rsv[0]: KO2_DEN, PNC, GRT,
+  CLK), heard only with a key of the layout (or SEL / REC layer) doing it (`ko_off` / `ko2_off`, bk_has as DST's);
+  applied on copies: kick_send's `kick_sw` (SCREAM, SCREECH, D+ DRIVE / TYPE / SCREECH / TAIL plain, the layers' level
+  0, with DST DRV SUB), klab_send (WRECK's type, MB DRIVE's and HARMONICS' bytes, DRIVE ENV's MODE). Lit while heard
+  (pads.c bkf_lit). Held (main.c HF, bk_more, `bk_kick_knob`: the pages' ps_* / wr_* with ui.kpage put back, selk 4 for
+  D+, a layer's LEVEL): HRM 2ND-5TH, SCR SCREAM, SCK SCREECH, D+ DRIVE TYPE · TAIL, WRK TYPE AMOUNT · MIX, MBD LOW MID ·
+  HIGH, DEN MODE DEPTH · TIME (K3 the page's), PNC GRT CLK LEVEL. Host `kset sw.hrm|scr|sck|d+|wrk|mbd|den|pnc|grt|clk`;
+  probes sculpt (xoff | xoff2 << 8), sculit (lit, a bit each from HRM); scenario sculptkeys.
+- The black keys' pages as a grid (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une
+  vue globale ... comme une liste déroulante, mais ... garder les touches noires en visuel"): ARP › BLACK, SEL BLK, REC
+  BLK (common.c `BK_PAGE`, `TALL_PAGE` with BRK SEQ's PL_PAGE: the wave 20 rows, the page 64..205, the cards alone from
+  206); ovl.c `bk_draw_at`: the keys (28 rows), the key, its family and its function, then `BK_GRID` 5 x 10 (BREAK, LIVE
+  from the second row's fourth, KICK, SCULPT, DRUMS; `BKG_OWN` ITS OWN on SEL / REC BLK, `BKG_FAM`, `BKG_COL`), the
+  key's lit, those on another key of the layer white. K3 walks the grid (`bkg_step`; SCH not in it), so the scenarios'
+  K3 counts follow the grid (recounted from a log of the old order's starts and ends). Scenario sculptkeys
+  (sculpt_black.png, sculpt_selblk.png).
+- A safety detent at OFF (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je
+  puisse retourner à off rapidement"; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"; it
+  replaced the same day's back-from-OFF recall, his choice on https://claude.ai/artifact/QqsnQVPqKBTPwEUtjMnJeG, which
+  jumped to the value before OFF, often the top): common.c `off_turn` (a setting whose text is OFF or CLEAN): turned
+  onto OFF, it stays OFF `OFF_GUARD_MS` 300 whatever comes (off_gk / off_gt: the setting and when), then a detent at a
+  time. Hooked in track.c selk_turn (every knob function, SEL / REC + K, the held keys', HOME's GATE, HOME K4; not DRUM
+  FLT / BRK FLT, whose OFF is their middle swept live, nor `sk_quiet`), kick.c ps_turn (HARMONICS, MB DRIVE; HARMONICS
+  -100..100 stops at OFF turned across it), kpx_turn (X FREQ, SUB DIRT), global.c chaos_turn (CHAOS, ROLLS). `off_hold`
+  (the VST's lb_scan / lb_options / lb_set) skips it. Scenarios offback, kickpost (HARMONICS), prexsub (X FREQ).
+- KDR KSN KHH KCP (27 Nov 2026, 0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare, kill clap, kill hh
+  pour pouvoir les activer ou désactiver"): `BKF_KDR`..`BKF_KCP`, last in BKF_* (after PEQ; BKF_N 34: PAD_BIT is a
+  mask of keys, not of functions, so BKF_N may pass 32; a function a byte, 1 + BKF_*, up to 254): switches, app.c
+  `drum_mute` (kept with SAVE since 2 Dec 2026, set2.sw below; a bit a drum, 1u << PV_SNARE / PV_HAT / PV_CLAP, common.c
+  `KDR_BIT`, `KDR_ALL`), the render's hits filtered before perc_render (the sequencer's, MIDI's, KCK..CLP's); KDR any
+  on: all off, else all on; lit while off. CUSTOM / SEL BLACK / REC; probe dmute; scenario drumkill; the scenarios
+  turning K3 left of R8 four more. Held, K1 LATCH (1 Dec 2026, FLEXOR: "un latch contextuel"): OFF the drum off only while
+  held (set2.ch[4] bits 2-5 LATCH OFF, KDR KSN KHH KCP; common.c `KDR_LAT_OFF`; main.c ui.pad_focus, kup clears it).
+  A held key's empty knobs (1 Dec 2026, FLEXOR: "plutôt que mettre une case vide"): every pad, a knob pad_knob_name
+  leaves 0 stays the page's (main.c draw_foot's pad branch and enc_one's pad_knob_turn only for a named knob; drumkill
+  K3 DRUM FLT with KSN held). Their cards framed (1 Dec 2026, FLEXOR: "ok pour le cadre", of four mock-ups): main.c `fc_ctx` (1 a
+  key held, black or white but BEGINNER's blank, 2 SEL, 3 REC) set in draw_foot's loop, foot_card a 1 px frame in the
+  skin's C_WHITE / C_AMB / C_HI; the page's cards none. The cards' look (2 Dec 2026, FLEXOR, on his Knob Cards Lab https://claude.ai/artifact/898f4vJ3wqqEf6VtXhsD4n, store
+  `cartes/choix`: "un mix de bandeau et contour"): main.c foot_card every card outlined (C_LINE), its name centred in a
+  band on top, the value centred under it, the fader at its foot; a context's card a 2 px frame and its band in the
+  context's colour, the name black; common.c `big_card` the same for kick_cards / perc_cards (the band holds STYLE's
+  value too). Not framed when the context's knob is the page's own in that place (2 Dec 2026, FLEXOR: "si ça
+  fait doublon superposé ... pour l'utilisateur il n'a pas bougé. Fais ça pour tous les cas de figure similaire"):
+  main.c `page_sk` (HOME's four as SK_*: GATE, BRK FLT, DRUM FLT, home_k4()) against SEL + K's / REC + K's function or a
+  held key's (`pad_sk`: the rolls' BRK FLT, DRUM FLT only, a roll's DECAY is not the SUB's); probe fctx (the cards framed),
+  scenario rollview. HOME's K2 named BRK FLT (FILTER until then).
+- REC MODE, REC as a second SEL (27 Nov 2026, 0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la
+  touche REC qui fonctionnera comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique
+  ... rec + K1 jusqu'à K4 avec une page d'assignation ... les onglets relatifs à rec dans Arp s'afficheront seulement si
+  le mode rec est sur black keys"; his choices: REC MODE on SEL BLK's K4, REC alone nothing, AMEN06 169 out for the
+  room): app.c `rec_bk`, `rl_ok`, `rl_at`, `recb_fn` (1 + BKF_*), `reck_fn` (1 + SK_*), kx2.rsv[32] RL_TAG 0xB0 | bit 0
+  BLACK KEYS (the KITS' old tempo bytes: untagged CLASSIC, cleared when tagged), rsv[33..43] the keys', rsv[44..47] the
+  knobs'; `bk_rec_dn` (bk_fn after SEL's); main.c `rm_hold` / `rm_lock` / `rec_mod()` (the REC button stripped from
+  btn, two clicks within 400 ms lock, a press frees, a key or knob with it no click), REC + K1-K4 before SEL's (none:
+  the page's knob), ui.sel_foot 2 the REC foot, the REC LED lit held / blinking locked; ARP's tabs `OP_ORD` / `op_at`
+  / `op_n` (7 REC BLK "REC", 8 REC ASN "REC K", after SEL BLK, BLACK KEYS only, pad 1 to fit nine), ovl.c's SEL BLK
+  code for 7, track.c's ASSIGN for 8 (`as_rec`, `as_kf`, `AS_NONE`, -1 the NONE place). RESET's SEL KEYS clears the
+  layer (mode kept), RESET ALL all. REC is no longer a black key (FLEXOR, the same day: "enlever la touche REC qui
+  fonctionne comme une touche noire ... rec sera utilisé comme SEL"): app.c `rec_key_on` always 0, `nbk` 11, selb_fn
+  no key 11 (kx2.rsv[50..51], kx2.selrec, FLX_REC, FLX_SEL[11] kept, unread; the REC_KEY code paths unreached), main.c's
+  rk_key never; SEL + REC as ever (the clear, an effect back), REC not the modifier then; scenarios reckey and recsel
+  gone, flexlay without its REC. REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un
+  kick"; kx2.rsv, not kx_put's per-kick selk_asg as SEL + K1-K4's): reclayer checks it across a kick change. One
+  locked at a time (0.9.94, FLEXOR: "les deux ne pourront pas clignoter comme si elles étaient activées en même temps"):
+  SEL x2 frees REC's lock, REC x2 frees SEL's; then (FLEXOR: "les deux ne peuvent pas se croiser") a
+  single press of one frees the other, locked or held (REC held: no longer the modifier, its release no click); REC is the modifier unless SEL is physically held (`sel_now`), so REC x2
+  works with SEL locked. REC + ALGORITHM (1 Dec 2026, FLEXOR: "ok pour rec plus algorithme"; REC + SELECT and PRESETS left free for
+  him to fill): BRK SEQ's pattern from any page (main.c enc_one, poly_preset_turn; SELECT / ALGORITHM / PRESETS with
+  REC a combo, rm_combo, no click); scenario reclayer. REC + PRESETS (3 Dec 2026, FLEXOR: "sur mon pattern 1 le pattern
+  de break jungle ... avec une combinaison"; "uniquement sur le BRK SEQ"): on BRK SEQ (PL_PAGE) only, the FX row's LOAD
+  (global.c pl_load_turn), a preset or scheme into the BP pattern picked, OWN at the left end; on a preset played: LOAD ON
+  BP1-BP16; elsewhere PRESETS as without REC. REC + SELECT BREAK TIME (4 Dec 2026). SEL + REC clears on SEQ only (the lane shown; 0.9.94, FLEXOR: "sur le séquenceur, pas sur
+  le reste": elsewhere nothing, the pattern never wiped; the FX pages' effect reset kept). Probes recmode reclock recb
+  reck1 bkfn0; scenario reclayer. Image 550,488 B
+  (AMEN06 169 out, seven breaks: ~31 KB left; Break Lab 4's eight then: 573,380 B, ~8 KB left).
+- FLEXOR LAYOUT's three layers (27 Nov 2026, 0.9.94, FLEXOR, on https://claude.ai/artifact/DXWx8YDeebqUcxRAc3PwRG, store
+  `preset/flexor`: "le premier ... le live de base ... le deuxième ... chop le break à la CHOPPAH ... le dernier ... quand
+  je sculpte des kicks"): alone as 0.9.78; app.c `FLX_SEL` key 4 ARP, 5 REV, 6 FLT, 7 FLT, 8 RND, 9 GAT, 10 VNL; `FLX_RL`
+  (recb_fn while FLEXOR LAYOUT is in use) key 4 SPL, 5 CHS, 6 PEQ, 7 XSB, 8 DRV, 9 DST, 10 KBR; REC + K1-K4 the
+  player's own (FLEXOR: "tout à assigner soi-même"). ovl.c flexor_lay_fix: the preset picked (force), or an FM-1 on it
+  whose REC MODE was never set (untagged), REC MODE BLACK KEYS; bk_custom_of copies FLX_RL into the REC layer; REC BLK
+  edited on FLEXOR LAYOUT makes a CUSTOM first. The host simulator tags REC MODE CLASSIC at app_ui_init (its scenarios
+  record with REC); flexlay picks the preset again for the REC layer. Image 573,492 B.
+- Black keys over the pictures (26 Nov 2026, 0.9.86, FLEXOR: "utiliser des touches noires par dessus la waveform, les eq,
+  ou le xsub fait un flickering bizarre"): a held key's picture (ui.shown != -1) holds the strip; main.c drops RG_BLOCKS
+  again right before drawing (kv_poll and the kick's live scope set it after the frame's first clear: the page drew over
+  the key's picture a frame in two). Probe blkdraws (`blk_draws`), scenario bkflicker (8 draws in 1.5 s before, 0 now).
+- White keys per break; SEL WHITE and KITS gone (20 Nov 2026, 0.9.71, FLEXOR: "assigner des réglages de length de white key pour chaque break afin de mieux chopper ... tu peux supprimer la fonction d'assignation des white keys"; KITS too, his choice): set.keys is the break playing's, every break's in kx2.wk (24 x 16, packed 2 bytes: LENGTH, DECAY, MODE, PITCH, bit 15 set; appended to OBJ_KX2 after `selrec`), app.c `wk_follow` (break_ask), `wk_store` (store_all), `wk_fill` (an older save, RESET WHITE KEYS, RESET ALL); slice effects (set.slx) still shared. ARP's tabs ARP, BLACK, SEL BLACK (`ui.opage` 0..2); SETUP's PRESETS the skin again; RESET's KITS gone; kx2.kit and kx2.rsv[0..47] unused now (kept for the layout), set.rsv6[2] bit 3 free; the notes on SEL WHITE, KITS and the TRACK shortcut below are history. Scenario wkbreak.
+- BLACK KEYS (11 Nov 2026, 0.244, FLEXOR): each black key a function (app.c `BKF_*`: PAD_* 0-10, FREEZE and DUB
+  back from CHOPPAH, then BKF_ARP, KIL (0.9.50, FLEXOR: the kicks back, the drums' filter `kick_dj` OFF at once, `kil_back_flt`; 0.9.64, FLEXOR: SYSTEM › EFFECTS K4 KICK SWITCH, app.c `ksw_mode` in set.rsv 0x50 | it: SMART (the start) keeps it when turned while the kicks were quiet, pads.c `kdj_quiet`; FLT OFF always; FLT KEEP never), DST, SUB (0.9.43, FLEXOR: a switch, the kick's SUB FX off / on whichever effect, selk_hi bit 6, `subfx_off`, its name SUB FX; never SUB DRIVE itself any more), DRV: 0.9.43, FLEXOR, the kick's DRIVE switch, selk_hi bit 5, `drive_off`, as DST; X2: 0.9.48, FLEXOR, the kicks doubled, a kick on every odd step of a bar with kicks, `kick_x2` bit 0, its LATCH on K1, on at first, half_mt_off bit 3 = LATCH OFF; X4 and TRI: 0.9.55, FLEXOR, a kick on every step (bit 1, LATCH OFF bit 4) and the kicks in 8th-note triplets from the next beat (bit 2, the render's KICK ROLL with krp 4 at 4/3 of a 16th, the pattern's kicks out; LATCH OFF bit 5; 0.9.57-0.9.66 KIL turned TRI off and refused it; 0.9.67, FLEXOR: TRI exactly as X2 and X4, KIL only quiets its roll in the render while held), main.c's loop over the three; 14 Dec 2026, FLEXOR ("il peut y en avoir qu'un seul latché à la fois"): one of the three latched on at a time (app.c `x2_solo`: latching one on, by a press or K1, turns off the other latched ones, their LATCH kept; one held without LATCH leaves them; scenario x2solo); 0.9.80, FLEXOR ("le kill n'a pas de
+  latch"): KIL, X2, X4, TRI's K1 LATCH in pads.c's PAD_KNOB / pad_knob_value / pad_knob_turn like the others' (main.c's
+  kil_focus / x2_focus branches kept, the same bits); REC KEY: 0.9.58, FLEXOR, the REC button a twelfth black key (`REC_KEY`, bit 27 among the keys, injected in input(); `bk_fn(11)` = `rec_fn`, kx2.rsv[50] 0x80 | fn (untagged KILL BREAK), rsv[51] 0xA0 | assigned (`rec_key_on`); any function but ARP; ARP › BLACK its last key, right, `nbk()` 12 always); 0.9.70, FLEXOR: no SYSTEM › MIDI K4 REC KEY any more: NONE on BLACK (the start) REC records, a function there REC is that key whatever the layout (no CUSTOM copy); a SEL function alone (`kx2.selrec`), SEL + REC plays it, routed as REC goes down (main.c `rk_key`), REC alone records; KBR: 0.9.58, FLEXOR, KILL BREAK, the break out while held (LATCH: a press each), K1 MODE FADE (K2 TIME) / CUT / END FADE (0.9.60, FLEXOR: to the break's loop end, st.step % 32 round, then the fade, `kend`) / BAR END (its last 8th into the reverb, K3 REVERB, and (0.9.60, FLEXOR) into an echo, K2 ECHO OFF / 1/8 / 3/16 / 1/4 / 3/8 in set.rsv6 (0xE5 tag, `kb_echo`), the dub delay set by `brk_fx_kill_echo` while it rings; no REVERB in the chain: brk_fx.c's plate alone, `brk_fx_tail`, q.tail, 8 s), the render's gain `kbrk_g`, kx2.rsv[48..49] (`KB_TAG`, `kb_*`); SDR: 0.9.57, FLEXOR, SUB DRIVE on / off again as before 0.9.43, the SUB layer's effect DRIVE (its mix up from nothing, the SUB FX switch on) then OFF, `BKF_SDR`, last in BKF_*; DRV, SDR, KBR in no preset layout, CUSTOM only (X2, X4, TRI on FLEXOR LAYOUT since 0.9.58)); `bk_fn(j)`, `bkf_mask(f)` (= `PAD_BIT`) follow the layout in use:
+  presets CHOPPAH (a new FM-1's and RESET ALL's; BEGINNER keeps the layout in use since 0.9.23, FLEXOR: `bk_preset` no longer forces it; DST's
+  switch (`terror_off`: selk_hi bit 4 and a DST key in the layout, `bk_has`; 0.9.71, FLEXOR: a SEL BLACK function or the REC key's counts too, DRV and SUB alike, scenario seldst) and SUB's are each kick's own, FLEXOR 0.9.24), FLEXOR LAYOUT (FLEXOR's, 0.9.26:
+  R8 R16 R32 DUB ARP TRI X4 X2 ARP CHS KIL since 0.9.78 (with its SEL layer and REC VNL: see SPL above; R8 R16 R32 ARP ARP TRI X4 X2 SUB DST KIL in 0.9.61-0.9.77, FLEXOR: KIL and SUB swapped; 0.9.58-0.9.60 KIL DST SUB) (FLEXOR: key 5's ARP effect RISE, ovl.c `flexor_lay_fix`, once (kx2.rsv[52] FLAY_TAG) and whenever the preset is picked; REC KILL BREAK; scenarios written on the one before start with the host's `layout_0953`; VNL GAT FLT ARP ARP from key 4 in 0.9.53-0.9.57, FLEXOR's page https://claude.ai/artifact/7m1HPizdCWv5PoPb7JjbgR, store `layout/choix`; RND HLF FLT ARP VNL from key 4 in 0.9.26-0.9.52); keep it exactly; on BLACK KEYS ALGORITHM moves along the keys as K2), CUSTOM (0.9.45, FLEXOR: several ARP keys, each its own effect and LATCH, together: pads.c `arpk_*` in settings' `rsv2`, tagged 0xA7; BLACK KEYS K4 ARP FX; the knobs and the OVERLAY page the one pressed last, `arpk_focus`); stored in `set.bkeys.bk` (the STAB's old 24 bytes: BK_TAG, preset, eleven functions; bk[15]
+  BK_PLAT 0xA0 | the K4 LATCH bits of REVERSE, FREEZE, GATE, RANDOM, bk[16] BK_FTHRU 0xC0 | FILTER's K4 THRU BREAK / DRUMS /
+  BOTH, 0.9.26, FLEXOR: no LATCH on FILTER; bk[18] BK_BROLL 0xE0 (0.9.50), bk[19..23] the ARP effects' THRU (0.9.51), none free now: older saves hold the STAB's leftovers there). ARP's
+  tabs in EXPERT (`ui.opage`, ovl.c; SELECT both ways, 0.9.52): ARP EFFECTS (ALGORITHM the 16 effects in order, `ovl_step`, 0.9.52, FLEXOR; SEL + ALGORITHM the break there), BLACK KEYS (bk_turn, draw_bk), SEL BLK (0.9.49, FLEXOR, SEL KEYS at first: each black key a second function pressed with SEL held or locked, `kx2.selk` (1 + BKF_*, 0 its own) appended to OBJ_KX2; 0.9.70, FLEXOR: the REC key's too, `kx2.selrec` appended after `kit`, any function but ARP, bk_sel_dn bit 11), SEL WHITE (0.9.50, FLEXOR: each white key a shortcut with SEL, any kind on any key: NONE, KICK, PATTERN, BREAK, EFFECT, DROP, KIT, TRACK (0.9.63, FLEXOR: the whole track, stopped at once, playing at the break's loop end: main.c `trk_want`, track.c `trk_seam`, no restart; on the KICK and drum pages, stopped, keys 1-4 hear the drums first, SEL or not: `drum_hear_key`) and its value, `kx2.rsv` two bytes a key, ovl.c `sw_*`, main.c `sw_do` / `sw_held`; the tabs' names short, FLEXOR: ARP, BLK, SEL BLK, SEL WHITE (BLACK and SEL BLACK in full since 0.9.53, FLEXOR: there is room), KITS (0.9.54, FLEXOR: sixteen kits, a kick, a break, a tempo, a pattern each, 0 KEEP, `kx2.kit[16]` (kick, break, pattern) appended to OBJ_KX2 and their tempo in `kx2.rsv[32..47]` (`kit_bpm`: BPM - 49; for the pool, whose margin is then 3,076 B of the 3,072 the build wants; a shorter save: all KEEP), ovl.c `kit_*` / `draw_kits`, main.c `kit_apply`; SEL WHITE's kind SW_KIT loads one; RESET's KITS) (a fifth, SETTINGS, every white key at once, 0.9.50-0.9.51: gone, FLEXOR: the white keys set held, as ever, RESET's WHITE KEYS for all), no OVERLAY label; a white key held: K1 LENGTH, K2 PITCH, K3 MODE, K4 DECAY (0.9.50, FLEXOR: START gone, brk_keyset_t.start bits 4-7, each repeat fading, `brk_key_decay_ms`); 0.9.56, FLEXOR: SEL + a key with nothing assigned (white or black) plays as without SEL, SEL let go after it no tap; SEL + a roll no longer the kick alone; `bk_sel_dn` holds a key's SEL function until let go, app.c `bk_fn`; `bk_fn_shown` for the lights and the strip; 0.9.57, FLEXOR: SEL held or locked and a black key with knobs held, its knobs win over SEL + K1-K4, foot and knobs, main.c `bk_knobs_held`); MORE gone for now (0.259, FLEXOR; its idea: new black-key
+  settings, e.g. the ARP effects one a key). SYSTEM › MIDI shows USB and TRS only (no BT box, 0.259). The simulator starts on FLEXOR LAYOUT (its scenarios).

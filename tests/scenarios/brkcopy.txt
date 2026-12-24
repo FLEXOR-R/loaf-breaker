@@ -1,0 +1,146 @@
+# LOAF BREAKER (24 Dec 2026): BRK SEQ, MIX's K4 COPY of a built-in preset keeps the PICK it plays with (the presets' one,
+# not the preset's own bytes: the copy played other slices than the preset, FIRST or FOLLOW whatever was set). And what a
+# hand changes on a built-in preset, heard but never saved, is said, once: when the header is free after the edit, not
+# at the next ones, not for PICK (saved), nor after CLEAR (the preset back). ppat plpick plk (LENGTH * 1000 + steps on).
+#   app/build/host/loaf-breaker_host tests/scenarios/brkcopy.txt app/build/scenarios
+wait 4200
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+# AMEN, the first preset (code 16), with the PICK the presets begin with, FOLLOW
+turn PRESET 16 10
+wait 200
+expect ppat 16
+expect plpick 1
+# its MIX row (ALGORITHM one left from the kick's bar 1: round), COPY: into BP1, the first empty, FOLLOW too
+turn ALGO -1 10
+wait 100
+expect plrow 20
+turn K4 5 30
+wait 200
+expect ppat 0
+expect_msg BRK SEQ COPY TO
+expect plpick 1
+# the presets' PICK RANDOM, a scheme copied: BP2, RANDOM
+turn PRESET -14 10
+wait 200
+expect ppat 36
+turn K3 2 10
+wait 200
+expect plpick 3
+expect_msg PICK / RANDOM
+# (PICK is saved, with the presets': nothing to say)
+wait 2500
+expect_msg PICK / RANDOM
+turn K4 5 30
+wait 200
+expect ppat 1
+expect plpick 3
+expect_msg BRK SEQ COPY TO / BP2
+# back on the preset, a step by hand: said at once (the header free), for 3 s
+turn PRESET 15 10
+wait 1600
+expect ppat 16
+turn ALGO 1 10
+wait 1600
+expect plrow 0
+expect plk 32007
+key w1 down
+wait 40
+key w1 up
+wait 100
+expect_msg PRESET EDITS NOT SAVED / KEEP THEM: MIX, K4 COPY
+shot brkcopy_say.png
+wait 3200
+# the next edits: their own words alone
+turn K2 -1 10
+wait 100
+expect_msg KICK HITS
+wait 3200
+expect_msg KICK HITS
+# CLEAR (MIX, K4 five detents left): the preset back as it comes, its PICK the presets'
+turn ALGO -1 10
+wait 100
+turn K4 -5 30
+wait 200
+expect_msg PRESET BACK
+expect plk 32007
+wait 3200
+expect_msg PRESET BACK
+expect plpick 3
+# edited again by a knob: its own words first, then said
+turn ALGO 1 10
+wait 100
+turn K2 3 10
+wait 100
+expect_msg KICK HITS
+wait 1600
+expect_msg PRESET EDITS NOT SAVED
+# afresh, edited, another page at once, then BEGINNER, whose BRK SEQ (the presets alone) has no MIX row: not said there;
+# EXPERT again, on the page: said
+turn PRESET 1 10
+wait 200
+turn PRESET -1 10
+wait 200
+expect ppat 16
+turn K2 1 10
+wait 100
+expect_msg KICK HITS
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K3 -1 10
+wait 300
+expect_msg MODE
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+expect ppat 16
+wait 3000
+expect_msg BRK SEQ
+tap GLO
+wait 200
+turn SELECT 1 10
+wait 200
+turn K3 1 10
+wait 300
+expect_msg MODE
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 150
+tap HOME
+wait 300
+expect page 13
+expect chpg 3
+wait 2500
+expect_msg PRESET EDITS NOT SAVED

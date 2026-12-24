@@ -47,7 +47,9 @@ const path = require("path");
 const [S, PKG, O] = process.argv.slice(2).map((p) => path.resolve(p));
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage();
+  const c = await b.newContext();
+  await c.route((u) => /^https?:$/.test(u.protocol), (r) => r.abort());   /* (the site's visit counter: not from a test) */
+  const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
   await p.goto("file://" + S + "/atelier/index.html");
@@ -62,7 +64,7 @@ const [S, PKG, O] = process.argv.slice(2).map((p) => path.resolve(p));
   await pick(PKG, "Prêt", true);
   await pick(O + "/build.zip", "9.9.9-perso", true);
   /* the app page's secret: five taps on its title show the tile */
-  const a = await b.newPage();
+  const a = await c.newPage();
   await a.goto("file://" + S + "/app/index.html");
   if (await a.$eval("#atelier", (e) => !e.hidden)) throw new Error("app: the atelier's tile shown at first");
   for (let i = 0; i < 5; i++) await a.click(".ap h1");

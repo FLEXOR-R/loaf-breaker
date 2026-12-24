@@ -1,0 +1,221 @@
+# Screens and controls: tabs and pages, BEGINNER, the TUTORIAL, SETUP, LIGHTS, RESET, skins, framing, fonts, the frame's cost
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- Menus (9 Nov 2026, 0.177): ENV is the song (TRACKS, PLAY, DROP, BUILD); RESET is GLO's sixth part (`RST_ON`, ENV's
+  reset code in track.c); the knobs' functions are EDIT KICK › KNOBS only. SYSTEM › SETUP K3 MODE (`set.novice`): BEGINNER keeps
+  the essentials, as FLEXOR chose them on a checklist (0.229; https://claude.ai/artifact/75VV4U2fH5iouT8789feZN, its
+  store `choix/beginner`): the KICK three pages on OUT's part (`kick_easy`, `KEASY[]`, `keasy_pg`: KICK, SHAPE, MIX; the foot's tabs, the
+  header's KICK SN HH CP with SELECT round them, 0.230), the
+  drums PRESET / FX / LEVEL / DECAY, SEQ as EXPERT's but the break's two halves always on top (0.233), no step menu, no GROOVE in its lanes' round (0.231) and K4 LENGTH the kick's alone (16/32/64, a drum
+  lane 16; BEGINNER turned on sets every drum 32 (0.9.32, FLEXOR; the kicks 16 in 0.246-0.9.31), `novice_lengths`; a new pattern's every drum 32 too, whatever the mode, `PAT_ALL32`), the FX chain two slots (`fx_nslots`, the others
+  muted in `fx_apply`) and a short list (`FX_EASY`) then MAGIC EQ, MAGIC MBC; SONG whole since 0.9.22 (FLEXOR; `trk_knob_ok` always 1), `glo_knob_ok`, the
+  held white keys (no knobs), the black keys' knobs as EXPERT's (0.232); blank knobs say EXPERT MODE (`easy_no`; the DST and SUB keys' restriction gone in 0.244); `KP_ADV` no
+  longer reached. Gone in 0.229: the FX scenes, SEQ's BEAT presets, MB KICK and MB OTT. A new FM-1 asks its mode
+  (tutor.c `TUT_ASK`, set.tut 0xFD; the simulator with LOAF_ASK=1), and so does RESET ALL, as a first start (0.236:
+  after its screen, `ui` cleared and `app_ui_init`: the start screen, then the question). The host simulator starts EXPERT (scenarios, the
+  manual's screens), the FM-1 and the web emulator BEGINNER. The manual opens with "Start in five minutes" (the hub card's `cheat` link).
+- Screen and knobs (0.178): the screen's rows are remembered as hashes (`rows_send` in common.c): a full-width strip
+  sends only its changed rows. Anything drawing on the screen other than through `cv_blit` must forget its rows
+  (`rows_forget`; `lcd_fill` is wrapped). `changed()` applies once a pass (`apply_flush`); a kick-only or FX-only change
+  uses `changed_kick()` / `changed_fx()`. Every encoder detent is its own step (0.9.83, FLEXOR: "tous les inputs des potards ne
+  sont pas pris"): input()'s loop calls main.c `enc_one(k, ±1)` once a detent (the FM-1's counts are raw, no speed in
+  them), so a handler using the turn's sign alone (the tabs, parts, lists) loses none that came in while a page drew;
+  write new handlers for d = ±1 or linear in d. Scenario encfast. The KICK menu's and the drums' pictures (0.9.83, FLEXOR: "optimiser tout ça à
+  tout prix"; callgrind: kick_rgb was 79 % of the KICK page's frames, ~17 M instructions a change) are worked out a
+  slice at a time: dsp kick_pic_start / kick_pic_step, perc_pic_*, ui kv_poll / pw_poll each frame (KV_BUDGET_MS 3),
+  into kv_rgb_n / kv_px_n / kv_wave_n (pool), copied over the picture shown when whole; one at a time, the next begun
+  when the kick changed meanwhile; none while not shown (PRE EQ, SUB SPLIT: in frequency). On the host plat_ms stands
+  still in a frame: a picture is whole in one, as before. Never put a whole render back in a frame. SYSTEM › MIDI K3 METER (EXPERT only, 0.213) shows CPU / IMG / FR on the device. CI's 30-minute
+  random soak (`tools/soak.py`, seed = run number) at every release is off since 16 Nov 2026 (FLEXOR: "pas besoin des soak test, juste publie"; loaf.yml `if: false`).
+- **Framing, every time** (15 Dec 2026, FLEXOR: "que tout soit bien cadré ... une erreur qui ne se reproduise pas ...
+  que tu vérifies systématiquement ... ça fait partie de l'esthétique du firmware"): a text in a box is drawn with
+  common.c `text_in(x, y, w, h, s, colour, big, left)` (the font by tier: big 2 FONT_B, then XS, then T, up to 2 px
+  tighter a letter; centred on its own letters, `text_ink`, or 2 px in with left) or `text_fit(font, ...)` (the font
+  given), never cv_text at a guessed offset. tools/layout_check.sh (CI, after the scenarios; ./build.sh --host first):
+  the host's checker (common.c lc_*, LOAF_LAYOUT=file, LOAF_LAYOUT_CROPS=dir for crops) looks at every text of every
+  scenario in the strip it goes out in: TOUCH (a side at 0 px from an edge), VCENTER (2 px or more off), HCENTER (3 px
+  or more, not for text_in's left), CLIP; tests/layout_ok.txt the cases on purpose (labels over pictures: KIND
+  @function, KIND "TEXT"), LC_LOOSE round a mark in a cell too small to frame (BRK SEQ's FX letters). Run it after any
+  change to a page; fix what it prints, never add a box's text to layout_ok.txt. Shots for FLEXOR: look at them too.
+- **The page buttons' two pages** (18 Dec 2026, FLEXOR: "quand je reclique dessus, ça va pas m'envoyer sur Home, ça va
+  m'envoyer sur le deuxième onglet ... la deuxième page du séquenceur, ce sera la page avec split plus, chaos ... pour
+  les gens qui utilisaient déjà le firmware avant, comment faire pour qu'ils comprennent"; "Construis les pages"):
+  EXPERT, SEQ / ENV / LFO / GLO / ARP pressed again on their domain open its other page, on the tab it was left on
+  (main.c `pb_*`: PB_HOME .. PB_ARP, `pb_dom`, `pb_tab` (SEQ's codes: pat_tab_pos 0..4, 10 + home_pos), `pb_side`,
+  `pb_list`, `pb_go`, `pb_note` each frame into `pb_last`, `pb_flip`, `pb_open` from another domain, page 1); SELECT the
+  page's own tabs (`pb_turn`); tabs drawn by page (`pb_tabs`, `tabs_r` 222) with `pb_mark` 1/2 or 2/2 at the right.
+  The mark a white box, black letters, PB_MX 216 to the right (FLEXOR, the same day: "on ne voit pas bien le 1/2 ou 2/2"). HOME (the same day, FLEXOR: "dans home en mode expert, laisser le split, Gen et le BRK SEQ après perform et Kick, et
+  ensuite avec un double clic avoir derrière Split+, Chaos+, et SHRED"; GEN .. BRK SEQ were SEQ's page 2 in test88
+  only): PERFORM KICKS SPLIT GEN BRK SEQ DISPLAY / SPL+ CHAOS CHS+ SHRED (PB_HOME, pb_list's HO[] codes 0 8 2 1 7 9 / 3 4
+  5 6, `home_pg` the second page), HOME alone or HOME held + SELECT the page's next tab (pb_turn), HOME held `HM_HOLD_MS`
+  400 the other page (the same day, FLEXOR: "double-cliquer et aller sur la page d'après sans faire exprès, ça se fait
+  très facilement ... rester appuyé sur Home pour aller sur la deuxième page"; a double click in test88 only; main.c's
+  CDJ block, cdj_skip: not after HOME + SELECT / PLAY; from another page PERFORM, held on page 2; the view HOME held
+  flipped is DISPLAY's K1 there, BEGINNER and the host's home_flat as before), DISPLAY code 9: PG_HSET with `ui.hdisp`
+  (home_go; global_part clears it; `home_here`; the LIVE domain, the HOME light, SELECT the tempo, GLO SYSTEM's MIDI),
+  SELECT the tempo, BRK SEQ's the bar; the LIVE domain, the HOME light. SEQ P1+BP1 BAR LANE FULL STEP
+  GROOVE / KICK KEYS (below); ENV DROP BUILD BUILD BRK DROP BANK / TRACKS PLAY
+  CHAIN BRK CHAIN (opens on page 1; CUSTOM's page 2 CHAIN BRK CHAIN); LFO 0-3 / 4-6; GLO MIDI SETUP LIGHTS RESET /
+  DISPLAY SCREEN FX SCREEN SET (GLO still confirms RESET); ARP 0 1 2 7 8 / 3 4 5 6 (CUSTOM: ASSIGN HOME K4). FX again
+  HOME, EDIT as before. `pb_split` (not BEGINNER, the TUTORIAL, the VST) draws by page; `pb_paged` (and not the host's
+  `home_flat`) changes the buttons and SELECT: the scenarios keep the one round, `home_pages 1` the FM-1's way. WHAT'S
+  NEW (main.c `news_up` / `news_draw` / `news_done`): once in EXPERT after the update, set2.news (appended, NEWS_V 2 since HOME's two pages; a
+  first start's mode question sets it, tutor.c ask_pick), any press lets it go (written at once stopped: klab_save).
+  Probes pbs (domain x 10 + page), news; scenario homepages. The manual's §3 "What moved". The Studio follows the FM-1
+  by its page buttons and SELECT: a tab on the other page may not be reached from it yet (to check). Image 566,712 B.
+- Domains (10 Nov 2026, 0.201; 0.200 is the layout before, FLEXOR may want it back): the header and the tabs name the
+  domain (`DOM[]`, `dom_name()` in main.c): LIVE, SOUNDS, PATTERN, SONG, MIX, EFFECTS, SYSTEM. SOUNDS' sources: KICK,
+  DRUMS (einst 1-3), BREAK (PG_GLOBAL `GP_BREAK`, GLO's old PITCH code, K4 LEVEL); SEL + EDIT the
+  next; EDIT again: the KICK's sections only (0.227, FLEXOR: the 0.226 round to the drums taken back), a drum's the next drum. PATTERN's GROOVE is PG_GLOBAL `GP_FILL` (SWING alone since 0.244: FILL gone), reached from SEQ's ALGORITHM and SEL + ARP;
+  ARP itself is the OVERLAY page again (0.244, FLEXOR: ovl.c, PG_OVL; its 16 effects since 0.9.55, FLEXOR: DIVE RISE RADIO CRUSH LO-FI DIST RING CHOP GATE DUCK PAN BOOM JET, then KICK X2 X4 TRI (OV_KX2..: the render's `kick_ovl`, as the black keys; no sound in dsp/ovl.c), WAH WOBBLE REESE gone; an older save remapped by app.c `ovl_order_fix` (bk[23] ARPR_TAG 0x7D, 0x7C the order before); 0.9.27: its effect touched last is the ARP key's, `ovl_last` = set.ovl_pad & 15, and its keys of the effects on lit);
+  LEDs light EDIT / SEQ for those two. EXPERT's SEQ (0.234): BREAK above the first lane (`ui.seq_brk`, `SEQ_BRK`), K4
+  the break's rows shown (`brk_view()`, settings' `brkv`: the old mel_ver byte, tagged 0xB0, since settings_t is at
+  3840 bytes: no field can be appended any more without a new magic or freeing one; `rsv2`'s 8 bytes hold the ARP keys since 0.9.45). SYSTEM's parts `GLO_ORD` (MIDI, SETUP, SETTINGS, EFFECTS, FX SET, LIGHTS, RESET; their tabs narrower, `tab_glo`, so the seven fit); RESET ALL is
+  RESET's last item, EVERYTHING. RESET (0.239, FLEXOR): K4 picks, K2 five clicks, then GLO within 5 s (`ui.rst_ask`,
+  `rst_confirm`); ALGORITHM (and SELECT, 0.9.2) there goes to SYSTEM's parts. MIX's second part is SENDS (FX, DRUMS, K3 DUCKS since 0.9.64 (FLEXOR: BREAK / PERC / BOTH, `set.duck_what` 0 / 2 / 1, DYNAMICS' K4 and the knob function DUCK's K4 the same; PERC the drums alone, the break untouched); nothing in 0.9.51-0.9.63 (VINYL BREAK's THRU there in a 0.9.54 TEST: FLEXOR took it back; VINYL's THRU stays its K1 held) (0.9.29-0.9.50 the ARP's THRU for all; now each ARP effect its own, the OVERLAY page's K2: app.c `arp_route` / `arp_route_set`, bk[19..22] two bits an effect, bk[23] ARPR_TAG, untagged the old ovl_pad bits 6-7 for all; the render's `ovl_process(..., mask)` three passes: the break's, the kick's, the whole mix's),  K4 ROLL, the three rolls' THRU BREAK KICK BOTH, `roll_thru_turn`, set.pads.rsv[0], 0.9.40, FLEXOR: the rolls' K2 is HOME's break filter, to roll and filter at once; LEVELS' K4 too until 0.9.30. Its BREAK / KICK route the kick around the chain: the limiter then after it joins, `brk_fx_late_limit` + `brk_fx_add_dry`, 0.9.31, FLEXOR: it sounded fatter, unlimited).
+- Tab names (18 Nov 2026, 0.9.68, FLEXOR, on https://claude.ai/artifact/PDp6N5gHaMuANxmqZaihad, store `choix/menus`; "on touche pas au menu des kicks": the KICK menu's names stay): what these notes (and the code) call OVERLAY, SEQ's SETTINGS, SONG's BREAK and DROPS, MIX's SENDS and DYN, SYSTEM's SETTINGS (GLO_HSET), EFFECTS and FX SET, a drum's MORE, the screen and the docs call ARP, GROOVE, BUILD BRK, DROP BANK, ROUTING, DYNAMICS, DISPLAY, SCREEN FX, SCREEN SET, SPACE (main.c DOM, GPART, tab_glo (pad 1 now, the seven fit), draw_tabs (SONG's tabs pad 3 gap 2 since 0.9.69, DROP BANK in full), page_say (ARP's first tab: EFFECTS in the header, 0.9.69); track.c TPART; perc.c PPAGE_NAME). FLEXOR wants other pages' tabs reorganized later; the FILTERS page (MIX: break and drum filter kinds, resonance, KICK SWITCH) stored on that page, not confirmed yet.
+- The tabs the screen's width (29 Nov 2026, FLEXOR: "ajuster les onglets en haut pour qu'ils prennent toute la place de
+  gauche a droite de l'écran (hors edit) et peut-être optimiser certains noms d'onglets"): main.c `tabs_row` (the row
+  from x to TABS_R 238, the room shared out as the tabs' padding, gap 2 or 1; the longer names when they fit with 2 px a
+  side) on LIVE, SYSTEM (`glo_tabs`), ARP (`OPAGE_LONG`: BLACK, SEL BLACK, HOME K4 in full without the REC tabs), SONG,
+  MIX and PATTERN; the KICK and drums' tabs (EDIT) and the FX page's slots as before.
+- PRESETS as a key (30 Nov 2026, FLEXOR: "j'aimerais que PRESETS soit en blanc ou plus visible car là on dirait juste
+  qu'il est marqué presets core"; "fais pareil pour les K1 K2 K3 etc"): common.c `cv_text_pr` (`#define cv_text
+  cv_text_pr` for the UI after it), `key_tok`: in any text the words PRESETS (before a space, : or the end) and K1-K4
+  (before a space or :), at its start or after a space, ( or , are drawn black on white within their own letters'
+  room (FLEXOR: "priorité à ce que le reste ne soit pas dénaturé ou tronqué": the words keep their places as plain
+  text, nothing over their neighbours) and as high as their lit rows a pixel round them (the font's FONT_TRIM boxes: gd[1] top, gd[2]
+  rows; FLEXOR: "toutes les directions et surtout le bas et le haut"), never past the line ("HOME K4", a tab, and "K1-K4", a range, stay plain). New page words: write "K2 ..." or
+  "PRESETS: ..." and the key comes with it. ALGORITHM the same since 19 Dec 2026 (FLEXOR: "que l'algorithme soit
+  surligné en blanc comme preset, vu que c'est un knob"; common.c key_tok's KT_W, before a space, : or the end; +28 B: image 573,224 B, the
+  CUSTOM BLACK 581,532 B, 32 B under the slot).
+- HOME + SELECT, SEL + SELECT (4 Dec 2026, FLEXOR: "home + select pour naviguer dans les onglets de home. remplace sel +
+  select (drum filter) par sel + select = bpm n'importe où"; HOME's SELECT stays the tempo, "le BPM c'est important"):
+  main.c enc_one, HOME held + SELECT HOME's tabs both ways (home_next; ui.home_combo and cdj_skip: its release no next
+  tab, no SLICES view; held from another page, PERFORM at once then the same), SEL + SELECT `tempo_turn` on any page
+  (SELECT on HOME the same function); DRUM FLT HOME's K3 and a knob function. Probe hblocks; scenarios hometabs,
+  sellock, trkflt (kill, drumflt by K3).
+- The ergonomics' seven points (4 Dec 2026, FLEXOR, on his page https://claude.ai/artifact/21jTtfdQRRJueiD5rUtauQ and
+  its questions): SEL + PRESETS the kick on every page but the KICK menu (PRESETS the kick there, SEL + PRESETS the
+  pattern; KNOBS / ASSIGN / K SET / FX1 / FX2 the kick as before); SEL + ALGORITHM the break everywhere (main.c's
+  sel_bt_page gone); REC + SELECT BREAK TIME from any page (hset_turn(3); REC + ALGORITHM's on 4 Dec only, then back to BRK SEQ's
+  pattern, FLEXOR: "plus de raccourci qui me permet de changer de break pattern en live"); `BKF_BTM` last in BKF_* (a press NORMAL / the last other, `bt_last`; held K1 the
+  three, bk_more; lit while not NORMAL; the K3 left-of-R8 scenarios one more); SYSTEM's ALGORITHM main.c `glo_algo`
+  (MIDI CLOCK IN, SETUP SKIN, DISPLAY VIEW, SCREEN FX / SET the effect, LIGHTS GLOW, RESET what: K4); SHRED's PRESETS
+  the MOVE (chaos_preset_turn); GROOVE's ALGORITHM and the page buttons pressed again kept, REC + PRESETS left free. Scenario btmkey; selcombo, reclayer, brkcore rewritten.
+- BEGINNER reworked, the TUTORIAL shorter, BRK SEQ's grid in 32 (5 Dec 2026, FLEXOR: "enlève chaos+ et shred et rajoute
+  break seq en mode presets ... plus d'options game changer au kick ... prends le temps de tester plus souvent le mode
+  débutant"; then "enlève chaos en mode débutant", "mettre quand même sur le kick les EQ", "le graphique des eq pour la
+  page eq et pour le pre eq", "refaire le tuto logiquement en évitant qu'il y ait trop d'étapes"): BEGINNER's HOME
+  PERFORM GENERATOR BRK SEQ (main.c home_next skips 2-5 in BEGINNER and the TUTORIAL; HB[3]); BRK SEQ in BEGINNER its
+  presets alone (global.c `pe_*`, `draw_pe`, PE_NAME: K1 / PRESETS OFF then the built-ins in the wheel's order, `pe_pos`,
+  from OFF at once, playing at the bar's end through pl_next; K2 BRK FLT, K3 DRUM FLT, K4 PICK; the name large, K S H L
+  drawn as they play; ALGORITHM the break, the white keys the slices: common.c slices_page, main.c); poly_value /
+  poly_turn / pl_kname / chaos_preset_turn / draw_poly hand over in BEGINNER. The KICK's five pages (ui/kick.c KEASY,
+  KE_PAGES 5): KICK SHAPE SCULPT (KE_PREL..KE_XSUB: kpx_value / kpx_turn / kpx_norm with ui.kpage set to KP_PREQ.. for
+  the call, `ke_kpage`) EQ (KE_EQL..KE_EQLV: ps_* on KP_EQL.., `ke_ki`) MIX; `ke_fq`: SCULPT and EQ drawn in frequency
+  (kpx_picture 0 / 1). Blank knobs: a white key held in BEGINNER leaves the knobs to the page (no blank cards); BREAK's
+  PITCH (glo_knob_ok); the drums' lanes any LENGTH; common.c `easy_no(name)`: the knob's name, IN EXPERT: SETUP K3.
+  Seven KICK pages since (5 Dec 2026, FLEXOR: "plus d'options pour le kick dans le mode débutant ... que ça reste
+  relativement facile (drive, etc)"): KICK DIST SHAPE TONE SCULPT EQ MIX (`KEP_*`), DIST K1 SCREAM K2 D+ DRIVE K3 D+ TYPE
+  K4 WRECK (its type; from OFF AMOUNT 50, MIX 100), TONE K1 TUNE K2 PUNCH K3 RUMBLE K4 REV BASS: `KE_SK` the knob
+  function and its knob (selk_value / selk_turn / sk_norm: the EXPERT knob functions' own, their says and OFF's safety;
+  WRECK wr_*); the tabs 33 px. Scenarios beginnertour (bt_dist, bt_tone: wrtype), novice (nv_dist, nv_tone).
+  TUTORIAL 18 steps (tutor.c TUT[]: PLAY, slices, ALGORITHM, a black key, HOME twice to BRK SEQ (TC_BSQPG), K1 a preset
+  (TC_BSQ), SEQ, two kicks, a snare, EDIT, K1, K2 DISTO, SELECT the SNARE, K1, FX + PRESETS (one step), SEL + ENV, SAVE,
+  the end; playing all along: the kick and snare steps heard while playing, no key 1 / key 2; TC_PLAY's way back HOME;
+  lesson BRK SEQ). BRK SEQ's grid (EXPERT, global.c poly_strip): two bars side by side (HX 19 / 131, 6 px a step, the beats
+  2 apart), the window pl_dbar / 2 (bars 1-2, 3-4), the bar edited framed over the five lanes, the row underlined under
+  it, a lane's bar past its own bars dim; poly_row_turn: the left bar's rows, the right's, MIX, the next window. Scenario
+  beginnertour (every BEGINNER page, in CI); novice, beginner, seqbsq, poly, tutorial, tutaway updated.
+- LOAF RAIN, named LOAF LORD on the screen and in the docs (26 Nov 2026, 0.9.87, FLEXOR: "une pluie de loaf lord pixélisés ... rebondir ... tomberont en bas de l'écran
+  après leur premier rebond"): SYSTEM › SCREEN FX's eighth (`SFX_RAIN`, set.sfx_on bit 7: the byte is full, a ninth
+  effect needs another byte; white key 8; the cards' help card gone for its card). common.c `LOAF_PX` (FLEXOR's choice C
+  of five, "moins pixélisées": the VST's loaflord_face.png, its shadows lifted, the whole face to the chin (FLEXOR: "il manque un bout du bas de son visage"), its outline the photo's own, the dome over the slice (FLEXOR: "moins droits, comme sur le dessin original"; under the crust the right side the left's mirror, the dip under the cheek too, "exactement comme le coté gauche", "mirror aussi le renfoncement", a pixel lower: "un tout petit peu plus bas"), 32 x 32 at the screen's pixels, 4 bits a
+  pixel: 0 none, 1..15 `LOAF_PAL` near black to bone; 512 B; 12 x 12 doubled in the first TEST), `rain[RAIN_N 8]` (RAM),
+  `rain_put` in crt_blit before the other effects; main.c `rain_frame` (33 ms at most): AMOUNT / 25 a second, ON A KICK its chance a kick, AT THE DROP 1 +
+  DROP / 20; 700 px/s², one bounce (0.6), then through the bottom; it returns the RG_* the loaves were and are in
+  (`rain_mask`): RG_HEAD before draw_head, the rest after the rows' forgetting (never a whole resend). Probes rain
+  rainhop; scenario loafrain. Image 580,720 B (844 B left), RAM 96,284.
+- HOME (0.9.2, FLEXOR: the main page): PERFORM, GENERATOR (SETTINGS its third tab until 0.9.55; 0.9.56, FLEXOR: SYSTEM's part after SETUP, global.c `GLO_HSET` in GLO_ORD, PG_HSET still its page, SYSTEM's tabs drawn on it, no SYSTEM label so the six fit; the TUTORIAL's HOME lesson GENERATOR, PERFORM, HOME held twice: 30 steps) (PG_HSET, global.c hset_*: K1 VIEW `ui.blocks` kept in
+  `bkeys.bk[BK_VIEW]`, K2 WAVE TYPE `wstyle`, K3 WAVE ZOOM `wzoom` (SETUP's K2 before), K4 BREAK TIME (MIDI's K4 before)).
+  Navigation (0.9.2): on pages with tabs SELECT the top ones, ALGORITHM those below (EFFECTS: the slot / MAIN MORE MOD;
+  SONG, MIX, SYSTEM, OVERLAY: their tabs; PATTERN: SELECT the lanes as ALGORITHM, 0.9.3); where those two move everywhere,
+  the page's button again goes HOME (FX, ENV, LFO, GLO, ARP, SEQ (held: the clear, as before); not EDIT, not the kick's FX; GLO still confirms RESET and quits the TUTORIAL). The drums go AROUND the
+  FX by default (`drums_chain` 0 in the defaults; a saved THRU stays). On HOME, SEL + PRESETS the kick (0.9.26, FLEXOR;
+  elsewhere the pattern).
+- TUTORIAL (0.211, FLEXOR: "a sober name"): ui/tutor.c (included before screen.c), TUT[] steps (lesson, condition TC_*,
+  keys and buttons to blink, text), `set.tut` (appended: 0 off, 1..TUT_N the step, 0xFE done, 0xFD the mode asked (0.229); a new FM-1 asks,
+  an older save not), the counters tut_* in common.c; the header draws the step (screen.c); SETUP K3 left of
+  BEGINNER; GLO quits, SEL + GLO skips. 0.212 (FLEXOR): HOME first (on PERFORM already, HOME stays: tut_home_stay),
+  OUT's K4 the built-in kicks (0.223: BEGINNER's KICK page, K1). 0.235: 23 steps in eight lessons (0.244: 25, the OVERLAY page; 0.246: 24, the ARP key's step gone, FLEXOR: not relevant; 0.252: 26, THE PATTERN before THE KICK, then the kick and the snare heard stopped on keys 1-4: `tut_heard`, a key after the last knob turn; 0.9.3: 31, lesson HOME after the break's: GENERATOR, SETTINGS, KNOB 1 the slices, PERFORM, HOME held, TC_HGEN..TC_HHOLD), BEGINNER as FLEXOR
+  chose it (ALGORITHM a break, ARP + K1, K2 DISTO, EDIT to SHAPE and K3 TAIL, SELECT to the SNARE and its PRESET / FX,
+  the FX page's PRESETS). 0.213: a step done waits 5 s (`TUT_WAIT`, the header counting) only where there is
+  something to hear (TUT[].wait: slices, effects, kicks, DISTO, steps, the drop); a button step goes on at once. Off a step's page the header says the way back (0.248, `tut_away`); the page buttons a step doesn't ask for are held back (0.249, `tut_btn_ok`); the steps say KNOB 1, not K1. AUTO SAVE (0.250, FLEXOR): off while the tutorial runs, on at its end or quit; the first start's BEGINNER turns it on. Keep
+  its steps true when a control they teach moves.
+  The way out (18 Dec 2026, FLEXOR: "un moyen d'annuler le tutoriel ... un petit prompt qui apparaît au bon moment pour
+  quitter le tutoriel et aller sur le mode débutant simple"): GLO asks (tutor.c `tut_glo`, QUIT THE TUTORIAL? GLO AGAIN:
+  YES, TUT_GLO_MS 3 s, any other button lets it go), again: tut_quit (set.novice 1, BEGINNER MODE / TUTORIAL: SETUP K3)
+  on PERFORM (home_back); a held-back button counts (`tut_stray`: FOLLOW THE STEP, from the second OR GLO: QUIT
+  TUTORIAL); `tut_lost` (three held back, `tut_off_t` 8 s off the step's page, 90 s on one step): the header's second
+  line LOST? GLO: QUIT THE TUTORIAL every other 2 s (`tut_lost_now`), GLO blinking. Scenario tutaway (tu_lost_a/b.png).
+- Skins (0.237, FLEXOR's for 1.0): 24 in common.c (SKIN_NAME, SKIN_RGB; picked and named on the artifacts
+  https://claude.ai/artifact/QpXSifxqofMdzMw1AM23yr, .../KuYXSJbwFsLJJUTTZRCUU6, .../PZo1tMVjmi2HcoLLJtY3tV), RED
+  (SKIN_DEFAULT 10; CHOPPAH 0.237-0.239) to start; names in full (0.239: a foot value wider than 54 px is drawn in FONT_T, 2 px left;
+  BREADCRUMBZ, 11 letters, is the widest that fits); set.skin
+  carries SKIN_NEW (bit 7), an older save's 0..17 mapped by SKIN_OLD; read it with `skin_idx()`. SETUP shows two rows
+  of twelve swatches.
+- SETUP (0.213, FLEXOR): the knobs in the screen's order, K1 SKIN, K2 KICK EQ (0.9.57, FLEXOR, EXPERT: OFF leaves every kick's EQ out, flat, the EQs untouched; app.c `keq_flat`, never saved, ON at every start: app_init; WAVE ZOOM until 0.9.1: HOME SETTINGS), K3 MODE, K4 AUTO SAVE
+  (0.9.26, FLEXOR, asked several times: never while PLAY runs, once PLAY has been stopped 20 s, `AS_REST`; touching the
+  FM-1 stopped holds nothing, his choice; never make it sooner);
+  the METER moved to MIDI's K3, EXPERT only (BEGINNER turns it off).
+- LIGHTS (16 Nov 2026, 0.9.57, FLEXOR: brightness, levels with a meaning, "pour les pulsations il faut que ce soit
+  réglable"): SYSTEM › LIGHTS (`GP_LIGHTS` 7, global.c `lights_*`), main.c `leds()`: four levels, off, the glow (every
+  button and key at rest; K1 GLOW OFF / 1-7, `plat_dim_ns` with app.h `APP_DIM_LEVELS`, 6 = 3,200 ns, plat_leds' glow
+  before), mid (`plat_lights_mid`: the step playing on a lane's page, seq.c `lit_head`; the SEL functions while SEL is
+  held or locked), lit (the FM-1 has no other strength for lit LEDs). K2 PULSE (LP_*: OFF, KICK, 1/8, 1/4, 1/2, BAR,
+  while playing, not in a build or a drop), K3 PULSE ON (LO_*), K4 STYLE (LS_*: FLASH FADE BREATHE BLINK CHASE). Stored
+  in `set.leds[4]` (the STAB's sslot and rsv8: LED_TAG 0xD0 | GLOW, untagged the defaults; app.c `led_cfg` / `led_put`);
+  RESET SCREEN puts them back. PLAY lights green through plat_lights (LED_PLAY_GREEN), as plat_leds did. The page draws
+  the lights live (`lt_*`, 20 a second). Probes lglow lpulse lon lstyle llitk lmidk ldimk llitb lmidb ldimb; scenario
+  lights.
+- RESET (0.209; its list since 0.9.52, FLEXOR: DROP, BUILD (with SONG › BREAK), KNOB, KICK, KICK TONE, ALL KICKS, DRUMS, MIX, FX CHAIN, STEPS, BLACK KEYS (was PADS: padset, latches, VINYL and FILTER THRU; the layout kept), ARP (amounts, each effect's THRU, RATE, SWEEP, LATCH, the ARP keys' effects), WHITE KEYS (was KEYS), WHITE LENGTH (0.9.71, FLEXOR: the break playing's keys one slice each, the rest kept), SPLITS (0.9.73, FLEXOR: every break's split OFF, B and bars kept; `RST_SPLITS`), SEL KEYS (`selk_clear`: SEL BLK and SEL WHITE), KITS (0.9.54, `kits_clear`), TRACK, SCREEN, WIPE MEMORY, EVERYTHING: track.c RST_*; add an item when a new setting is worth putting back): after a reset its page's knobs do nothing for 3 s (`RST_COOL`, `ui.rst_done`, rst_cool()), DONE shown.
+  RESET ALL's screen (screen.c draw_lobotomy, ui.lobo_t: the names kept) plain words since 4 Dec 2026 (FLEXOR: "quelque
+  chose de plus simple, comme du texte"): RESET ALL, ALL SETTINGS CLEARED; the brain and ice pick, LOBOTOMIZED, before
+  (656 B of flash). Scenario site's site_reset.png (the manual's screen-reset-all).
+  WIPE MEMORY (0.263, FLEXOR: V15 odd after LOAF BREAKER): RESET's item before EVERYTHING, erases every sector of the
+  store map but the panel's (track.c `wipe_step`, a sector a frame, plat_data_erase), settings unreadable, `wiped`
+  blocks saves until a restart; on the host the store is kept apart, so only the FM-1 really erases.
+- Fonts: `font_trim` is on (fm1.toml, 9 Nov 2026); `font_pack` too since 9 Dec 2026 (FLEXOR: "ok pour A2", for room:
+  each glyph's alphas Huffman-coded, -1,196 B), read by tables since 17 Dec 2026 (ui/common.c `gt_text` / `gt_decode`:
+  each alpha and its code's length at once from `gt_tab`, 64 entries a code for T XS B, 576 B of RAM, made at a face's
+  first glyph by `gt_long`, font_alpha's own walk; a code longer than 6 bits walked as before): app.h's APP_FONT_CACHE
+  (the glyphs drawn lately kept decoded, 9-17 Dec 2026, 1,412 B of RAM) and gfx.c's cv_text / font_cached no longer
+  built; the same pixels (200,000 random strings against gfx.c's, every scenario's shots). Any code reading a glyph's
+  rows itself goes through `gt_decode` (or gfx.c's `font_alpha`) under FONT_PACK (common.c cv_textn, the big text: it
+  read the rows as nibbles, noise from 9 Dec to 14 Dec 2026, FLEXOR: "un espèce d'artefact bizarre ... pas le chiffre");
+  the box's three header bytes (left, top, rows) stay plain. LOAF BREAKER draws in FONT_T, FONT_XS and FONT_B only
+  (cv_text2 for bigger: those doubled). fm1-base still generates S, M (~5 KB trimmed) and L (~9 KB trimmed, 31 px), left
+  out of the image as never read. FLEXOR asked to be reminded of them whenever bigger or other text would help (a big
+  tempo, a title): say what one would cost then.
+- The main loop's frame (17 Dec 2026, the ui track: the keys' and knobs' latency, the main loop's time the gapless
+  glide and the drop's kick need; nothing seen changed): measured on the host with callgrind, a tour of every page and
+  tab playing (10,312 frames), clang -Oz the FM-1's stand-in: from c10bf64 a steady frame 233 k -> 119 k instructions
+  (-49 %), a page's first frame 2.18 M -> 1.29 M (-41 %), a frame after a knob or key 2.61 M -> 1.97 M (-24 %: the
+  kick's pictures whole in it on the host). How: the text by tables (Fonts); the canvas filled two pixels a word
+  (common.c lb_begin, lb_rect) and rows_send's row hash a word at a time (`LB_ROWW`, little-endian), both through
+  `lb_px2` (may_alias) between `LB_FENCE()`s: the empty compiler barrier spelt `__asm__ volatile("" ::: "memory")`,
+  the one inline asm base/tools/build.py's checks let through (`__volatile__` fails the device build); SCREEN FX's
+  cards an effect a loop (global.c sfx_cards); pl_empty a byte at a time; PLAY's radio discs the strip's rows alone;
+  SYSTEM › RESET drawn again only as it changes (it never set panel_drawn: every frame before). SCREEN FX moves only as
+  strips are sent again (GRAIN, VHS draw sfx_rand; RGB, SHAKE, STROBE follow the kicks and drops): a page's periodic
+  redraw taken out must stay while set.sfx_on, as RESET's. Proof each time: every CI scenario's screen hashed at every
+  frame (the host's clock shimmed), shots, wavs, logs the same (the blit counts apart). Device: image +1,488 B, SRAM
+  free 3,284 -> 4,100 B, RAM code the same.
+- The SEL card and the words (24 Dec 2026; main.c draw_help): ten combinations true on every page above, the page's
+  own under them, SEL + K1-K4 where it has none (it said SETUP: K1, RESET: 15 TURNS, WHITE KEYS: PATTERNS and more
+  that were wrong). A header's message holds 23 characters: the layout check's SAID kind lists any longer (eleven were
+  cut). A layer's effect page (SFX PFX GFX CFX) with EFFECT OFF: K2-K4 empty and dead (K3 was PRESET there: a hand on
+  it replaced the whole kick). Host checks: `texts`, then `expect_text T` / `expect_no_text T` (a text drawn since).
+  Scenario words.

@@ -1,0 +1,26 @@
+# LOAF BREAKER, MOTEUR 2's MAKE and the old LEVEL's meter in LUFS (klu): the builds without AUTO GAIN (app/lb_custom.h
+# LB_AG 0; with it, the end of autogain.txt)
+wait 4200
+kick_part 32
+wait 300
+turn K1 1 10
+wait 400
+# (23 Dec 2026) a DIRT alone, over the kick's own BASE: as loud as the kick was, on LEVEL's meter (up to 9 LU off before)
+kick_part 48
+wait 900
+expect klu -80
+kset make.dirt 1
+wait 700
+expect klu >-100
+expect klu <-60
+kset make.dirt 7
+wait 700
+expect klu >-100
+expect klu <-60
+kset make.dirt 12
+wait 700
+expect klu >-100
+expect klu <-60
+kset make.dirt 0
+wait 700
+expect klu -80

@@ -1,0 +1,98 @@
+# LOAF BREAKER (24 Dec 2026): PRESET 1-4, the player's own sets of four knobs, stored by SAVE wherever PRESETS says
+# EMPTY: SAVE STORES: KICK › MORE › ASSIGN, and an empty one on ARP › ASSIGN (nothing was stored there) and on KICK › MORE ›
+# KNOBS. A stored one is written over on KICK › MORE › ASSIGN alone, which names it: elsewhere another kick may play since
+# PRESETS turned, and SAVE is the kicks'. kpre: how many are stored.
+#   app/build/host/loaf-breaker_host tests/scenarios/assignpre.txt app/build/scenarios
+wait 4200
+tap ARP
+wait 150
+turn SELECT 3 10
+wait 150
+expect opage 3
+expect kpre 0
+# K1 on another function, the list's first (DISTO, whatever functions come after), PRESETS past the nine styles: PRESET 1,
+# empty, the knobs kept
+turn K1 -1 10
+wait 500
+turn K1 -40 10
+wait 150
+expect selk1_fn 3
+turn PRESET 9 60
+wait 200
+expect_msg PRESET 1 / EMPTY: SAVE STORES
+expect selk1_fn 3
+tap SAVE
+wait 300
+expect_msg PRESET 1 / STORED, SAVED
+expect kpre 1
+# a style, then PRESET 1 again: K1 on that function
+turn PRESET -9 60
+wait 200
+expect selk1_fn 5
+turn PRESET 9 60
+wait 200
+expect_msg STYLE / PRESET 1
+expect selk1_fn 3
+shot assignpre.png
+# another kick (SEL + PRESETS), its K1 its own, SAVE: the kicks', PRESET 1 as it was stored
+press SEL
+turn PRESET 1 60
+release SEL
+wait 300
+expect selk1_fn 5
+tap SAVE
+wait 300
+expect_msg SAVE / DONE
+turn PRESET -1 60
+wait 200
+turn PRESET 1 60
+wait 200
+expect_msg STYLE / PRESET 1
+expect selk1_fn 3
+# SAVE on another page: the kicks alone, nothing stored
+turn PRESET 1 60
+wait 200
+expect_msg PRESET 2 / EMPTY: SAVE STORES
+tap HOME
+wait 300
+tap SAVE
+wait 300
+expect_msg SAVE / DONE
+expect kpre 1
+# KICK › MORE › KNOBS: PRESET 3, empty: stored; then a knob turned, SAVE: the kick saved, PRESET 3 as it was
+tap EDIT
+wait 300
+turn SELECT 8 10
+wait 200
+expect kpage 11
+turn PRESET 1 60
+wait 200
+expect_msg PRESET 3 / EMPTY: SAVE STORES
+tap SAVE
+wait 300
+expect_msg PRESET 3 / STORED, SAVED
+expect kpre 2
+turn K2 3 10
+wait 200
+tap SAVE
+wait 300
+expect_msg SAVE / DONE
+expect kpre 2
+# KICK › MORE › ASSIGN: PRESET 3 picked, K1 on another function, SAVE: written over, as ever
+turn ALGO 1 10
+wait 200
+expect kpage 14
+turn K1 1 10
+wait 200
+expect selk1_fn 10
+tap SAVE
+wait 300
+expect_msg PRESET 3 / STORED, SAVED
+expect kpre 2
+turn PRESET -1 60
+wait 200
+expect_msg PRESET 2 / EMPTY: SAVE STORES
+turn PRESET 1 60
+wait 200
+expect_msg STYLE / PRESET 3
+expect selk1_fn 10

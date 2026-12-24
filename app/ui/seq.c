@@ -520,9 +520,12 @@ static void midi_slice(int s, int on)    /* a note 48..63: as the white key, rec
 }
 static void midi_drum(uint32_t d)        /* a drum note (DR_*): the hit now, and with REC into its lane */
 {
-    if (d == DR_KICK)
+    if (d == DR_KICK) {
+#if LB_AG
+        lu_all_stop();                   /* (23 Dec 2026: LEVEL hearing the kicks in silence: the player's back first) */
+#endif
         kick_hit();
-    else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
+    } else if (LB_CUT_DRUMS)                  /* (the CUSTOM: no drums) */
         return;
     else
         perc_hit(d - 1u);
@@ -714,7 +717,7 @@ static void seq_copy_bar(uint32_t to)
     uint32_t sl = ui.seq_lane % NSEQL, from = SL_BAR[sl], s, d = sl_drum(sl);
     char t[24] = "BAR ", n[4];
     if (to * 16u >= lane_len(p, sl)) {
-        app_say("COPY", "THE LANE HAS NO SUCH BAR");
+        app_say("COPY", "NO SUCH BAR IN THE LANE");
         return;
     }
     if (to == from)
@@ -800,7 +803,7 @@ static void seq_clear_drums(void)
             drum_bar_set(p, d, b, 0u);
     pat_lanes_out();
     set_dirty = 1u;
-    app_say("DRUMS", "CLEARED (THE BREAK KEPT)");
+    app_say("DRUMS", "CLEARED, THE BREAK KEPT");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit, or a drum step on and off */
@@ -1448,9 +1451,26 @@ static void kk_turn(int i, int32_t d)
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+/* a key's rhythm in its tile, here and on HOME › KICKS: a dot a 16th, a row a beat, dy apart (18 Dec 2026, FLEXOR: the
+ * triplets seen as such: three a beat, spread over the row's width), now the one playing (-1 none). hot (24 Dec 2026):
+ * the tile bright, the key held, latched, playing or edited: the kicks black, the other 16ths a shade of its ground, the
+ * one playing white in a black ring, for the skins whose bright is near white (all of them near black before: the key
+ * held hid its own rhythm); else the kicks c, the others dark */
+static void kr_dots(int32_t x, int32_t y, int32_t dy, uint32_t k, int hot, int32_t now, uint16_t c)
+{
+    uint32_t j, tri = kr_tri(k), w = tri ? 3u : 4u, m = kr_mask(k);
+    for (j = 0; j < 4u * w; j++) {
+        int32_t px = x + (int32_t)(j % w) * (tri ? 9 : 6), py = y + (int32_t)(j / w) * dy;
+        int lit = tri || m >> j & 1u, pl = lit && (int32_t)(tri ? j * 4u / 3u : j) == now;
+        if (hot && pl)
+            cv_rect(px - 1, py - 1, 6, 6, C_BLACK);
+        cv_rect(px, py, 4, 4, pl ? C_WHITE : lit ? (hot ? C_BLACK : c) :
+                              hot ? skin_rgb(SKIN_RGB[skin_idx()][4], 75u) : C_LINE);
+    }
+}
 static void kk_tile(int32_t x, int32_t y, uint32_t k, int edit, int now16)   /* (a key's tile, 28 x 44) */
 {
-    uint32_t j, m = k < 15u ? kr_mask(k) : 0u, tri = k < 15u && kr_tri(k);
+    uint32_t j;
     char t[4];
     cv_rect(x, y, 28, 44, edit ? C_WHITE : C_BLOCK);
     if (edit)
@@ -1461,14 +1481,7 @@ static void kk_tile(int32_t x, int32_t y, uint32_t k, int edit, int now16)   /* 
             cv_rect(x + 4 + (int32_t)j, y + 15 - h / 2, 1, h, edit ? C_BLACK : C_HI);
         }
     } else
-        for (j = 0; j < (tri ? 12u : 16u); j++) {
-            uint32_t s16 = tri ? j * 4u / 3u : j, lit = tri || (m >> j & 1u);
-            uint16_t c = !lit ? (edit ? C_GRAY : C_LINE) : (int32_t)s16 == now16 ? C_WHITE : edit ? C_BLACK : C_HI;
-            if (tri)
-                cv_rect(x + 3 + (int32_t)(j % 3u) * 9, y + 4 + (int32_t)(j / 3u) * 6, 4, 4, c);
-            else
-                cv_rect(x + 3 + (int32_t)(j % 4u) * 6, y + 4 + (int32_t)(j / 4u) * 6, 4, 4, c);
-        }
+        kr_dots(x + 3, y + 4, 6, k, edit, now16, C_HI);
     int_text((int32_t)k + 1, t);
     text_in(x + 2, y + 26, 24, edit ? 16 : 18, t, edit ? C_BLACK : C_AMB, 0, 0);
 }

@@ -42,6 +42,16 @@
 #define LB_CUT_VINYL (LB_CUSTOM && !LB_CUSTOM_VINYL)
 #define LB_CUT_METRO (LB_CUSTOM && !LB_CUSTOM_METRO)
 #define LB_CUT_STUDIO (LB_CUSTOM && !LB_CUSTOM_STUDIO)
+#ifndef LB_AG
+#if LB_CUSTOM && !LB_NOKICK && !LB_GABBER
+#define LB_AG 1                          /* (23 Dec 2026, FLEXOR: "un système pour que les niveaux soient automatiquement un
+                                          * peu plus égaux ... pas quelque chose qui au final me dessert") KICK › MORE ›
+                                          * LEVEL's AUTO GAIN (app.c ag_*, ui/autogain.c, dsp brk_ear, brk_fx_even) in place
+                                          * of its TARGET and MATCH in LUFS: the CUSTOMs with LOAF's kick */
+#else
+#define LB_AG 0                          /* (dev, loaf: no SRAM for it there yet; GK, BREAK): LEVEL as it was, byte for byte */
+#endif
+#endif
 #define LB_HQ (LB_CUSTOM && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026, FLEXOR, after the HQ listening page: "pousse
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'

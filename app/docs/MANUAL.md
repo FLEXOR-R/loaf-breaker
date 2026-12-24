@@ -42,7 +42,8 @@ Three things worth knowing from the start:
 
 - **Tap SEL alone** and the screen lists every shortcut that works where you are.
 - **A page's button pressed again** opens its second page (EXPERT; 1/2 or 2/2 at the tabs' right): ENV again, for
-  example, is TRACKS, PLAY and the chains. **HOME held** opens HOME's second page: SPLIT+, CHAOS, CHAOS+, SHRED. FX and SEQ go back to HOME. In BEGINNER it takes you back to HOME.
+  example, is TRACKS, PLAY and the chains. **HOME held** opens HOME's second page: SPLIT+, CHAOS, CHAOS+, SHRED. FX
+  again goes back to HOME. In BEGINNER every page's button does.
 - **Hold SEL and turn K1–K4, on any page**: the kick changes while it plays (DRIVE, SCREAM, D+ SCREECH, DISTO to start).
   Press SEL twice quickly and it stays held (it blinks), so both hands are free.
 
@@ -216,8 +217,8 @@ shows a WHAT'S NEW screen once after the update; any button lets it go.
 
 ### SEL, the shift key
 
-**Tap SEL alone**: a card lists the SEL combinations that work everywhere, then the page's own. SEL again, or anything
-else, closes it.
+**Tap SEL alone**: a card lists the SEL combinations that work everywhere, then the page's own shortcuts (or, where it
+has none, what SEL + K1–K4 turn). SEL again, or anything else, closes it.
 
 ![SEL pressed: its combinations and what SEL + K1–K4 turn](img/selhelp.png "SEL pressed")
 
@@ -287,10 +288,11 @@ the highs blue (a kick reads red to orange, a snare green, the hats blue). Four 
 are counted top left. During a track, a line along the top shows how far along it is and "DROP IN 4" counts the bars
 to its next drop.
 
-**Hold HOME** (a third of a second) for the **slices** instead: sixteen blocks, one per white key, each with its
-slice's shape and, top left, what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit. LOAF BREAKER
-hears this from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and CROSS all use it. Hold
-HOME again for the waveform. SYSTEM › DISPLAY sets the view, its colours and its zoom.
+**DISPLAY** (HOME's last tab, SYSTEM › DISPLAY the same page), **K1 VIEW**, shows the **slices** instead: sixteen
+blocks, one per white key, each with its slice's shape and, top left, what it holds: **K** a kick, **S** a snare, **H**
+a hat, **P** another hit. LOAF BREAKER hears this from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ,
+BREAK MIX and CROSS all use it. DISPLAY sets the waveform's colours and its zoom too. In BEGINNER, hold HOME (a third of
+a second) for the slices, again for the waveform.
 
 | Knob | Does |
 | --- | --- |
@@ -496,9 +498,9 @@ side by side (SYSTEM › DISPLAY's SEL + ALGORITHM: 16 STEPS for one bar across 
 GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE;
 END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP, DIVE OUT, STUTTER END), then the four-bar **schemes**
 (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
-SNARE SPRAY), round. Playing, the change comes at the bar's end. A preset plays as it is; edit it and COPY (MIX K4)
-keeps it in your first empty pattern. **REC + PRESETS** on this page loads a preset straight into the BP pattern you
-are on.
+SNARE SPRAY), round. Playing, the change comes at the bar's end. What you change on a preset is heard but not saved
+(the screen says so, once): COPY (MIX K4) keeps it, its PICK too, in your first empty pattern. **REC + PRESETS** on this
+page loads a preset straight into the BP pattern you are on.
 
 **Each pattern its own break pattern.** Pick a BRK SEQ pattern while P1 plays and it is P1's: come back to P1 and it
 comes back. The header shows it next to the pattern: P1 BP3, P2 AMEN. **REC + ALGORITHM** picks it from any page.
@@ -735,7 +737,8 @@ What **SEL + K1–K4** turn. On the left the four knobs, the one touched last li
 - **HOME**: GATE, BRK FLT, DRUM FLT.
 
 Turn K1–K4 to give that knob a function (a knob not lit first lights up, then moves 0.4 s later); ALGORITHM jumps a
-family; PRESETS sets all four at once from a style (below). Each kick keeps its own four (§9).
+family; PRESETS sets all four at once from a style, or from PRESET 1–4, yours: SAVE there stores an empty one (§9,
+MORE). Each kick keeps its own four.
 
 ![KNOB ASSIGN: SEL + K1 on PRE LOW](img/assign.png "KNOB ASSIGN")
 
@@ -1227,7 +1230,8 @@ four. While SEL is held, the cards at the foot show them in amber.
 - **KNOBS**: K1–K4 turn what SEL + K1–K4 turn, here, large.
 - **ASSIGN**: K1–K4 give each knob its function; **PRESETS** a style, the four at once: TERROR (DRIVE, SCREAM, D+
   SCREECH, DISTO), EARLY NEXT GEN, HARDCORE, NEW SCHOOL, RAWSTYLE, INDUSTRIAL, FRENCHCORE, LIVE BUILD, FLEXOR (DRIVE,
-  D+ TYPE, SUB DRIVE, DISTO), then **PRESET 1–4**: yours, the functions and their values (SAVE there stores one).
+  D+ TYPE, SUB DRIVE, DISTO), then **PRESET 1–4**: yours, the functions and their values (SAVE there stores the one
+  picked; on KNOBS and ARP › ASSIGN, an empty one only).
 - **K1 … K4 (SET)**: one knob's function with all its settings; PRESETS gives it another function.
 - **TOOLS**: K1 **MUTATE** (right: the kick a little elsewhere at random; left: back), K2 **A/B** (the kick against
   itself as last saved), K3 **EDIT VIEW** (the whole kick, or the part edited), K4 **DRUM ZOOM** (how much time the
@@ -1558,7 +1562,7 @@ knobs rest for 3 seconds.
 | DROP, BUILD | The drop's and the build's settings (BUILD BRK too) |
 | KNOB | The kick playing's SEL + K1–K4 functions |
 | KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its EQ flat, its two FX slots empty |
+| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; SUB SPLIT and GLUE kept |
 | ALL KICKS | KICK 1–20 as they came |
 | DRUMS | The snare's, hat's and clap's memory playing |
 | MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |
@@ -1666,9 +1670,8 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | REC + ALGORITHM | The BRK SEQ pattern, any page |
 | REC + SELECT | BREAK TIME, any page |
 | REC + PRESETS | On BRK SEQ: a preset loaded into the BP pattern |
-| HOME held | EXPERT: HOME's other page; BEGINNER: PERFORM's view, waveform / slices |
+| HOME held | EXPERT: HOME's other page: SPLIT+, CHAOS, CHAOS+, SHRED; BEGINNER: PERFORM's view, waveform / slices |
 | HOME held + SELECT | HOME's tabs (the page's) |
-| HOME held (EXPERT) | HOME's other page: SPLIT+, CHAOS, CHAOS+, SHRED |
 | ENV, LFO, GLO, ARP again | Its other page, 1/2 or 2/2 (EXPERT) |
 | HOME + PLAY | Back to bar 1 |
 | LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |

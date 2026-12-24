@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same output for a seed).
+"""LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same play for a seed).
 MINUTES of random play for a SEED, the same for a SEED: every page and its tabs, the knobs (fast spins too), white keys
 alone, held and several at once, the black keys held with their knobs, SEL / REC / HOME / LFO held with the knobs and
 buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts (ARP › BLACK's K1, its grid on
@@ -15,13 +15,15 @@ Studio, the kit) with random packed bytes. KICK › MORE › LEVEL (18 Dec 2026)
 its own (the other actions the same lines for a SEED, the time they fill as before; --no-level leaves it out): its page
 (the host's kick_part 48, then its measure sliced as on the FM-1 or not, the host's lu_step), TARGET, TRIM, MATCH, MATCH
 ALL stopped and what stops it (PLAY, another page, another kick, SAVE) or none, or from any page the Studio's knobs
-(ED_KNOB on its part: TARGET, MATCH, TRIM; MATCH ALL there refused). Every few minutes the peak is checked (no sample past full scale); at the end
+(ED_KNOB on its part: TARGET, MATCH, TRIM; MATCH ALL there refused). --autogain: that page as the CUSTOMs have it (23 Dec
+2026, app/lb_custom.h LB_AG): AUTO GAIN, THIS KICK, ALL KICKS, a TRIM; stopped on it the kicks heard in silence, and what
+stops them. Every few minutes the peak is checked (no sample past full scale); at the end
 the headphones in, MASTER up, RESET › EVERYTHING (SEL or REC freed first; a KIL, KILL BREAK or a drum's kill latched,
 SPEAKER OFF, the faders down are no failure), then as soak.py: HOME, the levels up, playing, it must sound. The host
 prints FAIL for an expectation; a sanitizer build stops at the first error. A host built with -DLB_SOAK_CHECK (app.c)
 also checks every stage of the render a block at a time (SOAKCHK: a sample not finite or past 1000) and prints each
 stage's largest sample at the end (SOAKSTAT).
-    python3 tools/soak_wide.py --minutes 30 --seed 7 [--upload cu0.txt] [--sysex-fuzz] [--no-level] > soak.txt
+    python3 tools/soak_wide.py --minutes 30 --seed 7 [--upload cu0.txt] [--sysex-fuzz] [--no-level | --autogain] > soak.txt
     app/build/host/loaf-breaker_host soak.txt outdir"""
 import argparse
 import glob
@@ -108,6 +110,7 @@ def main():
     ap.add_argument("--no-splice", action="store_true", help="no stretches of the CI scenarios")
     ap.add_argument("--check-every", type=float, default=3.0, help="minutes between two peak checks")
     ap.add_argument("--no-level", action="store_true", help="no KICK › MORE › LEVEL (the script as before 18 Dec 2026)")
+    ap.add_argument("--autogain", action="store_true", help="LEVEL as the CUSTOMs have it: its AUTO GAIN (LB_AG)")
     ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     a = ap.parse_args()
     r = random.Random(a.seed)
@@ -130,7 +133,40 @@ def main():
 
     rl = random.Random(f"level {a.seed}")                # (LEVEL's own numbers: the other actions as before for a seed)
 
+    def level_ag():                                      # LEVEL's AUTO GAIN (--autogain)
+        if rl.random() < 0.3:                            # from any page, the Studio's knobs on its part
+            for _ in range(rl.randint(1, 3)):
+                out.extend([frame(8, [0, 48, rl.choice([0, 1, 1, 2, 3, 3]), rl.choice([-6, -1, -1, 1, 1, 4]) & 0xFF]),
+                            f"wait {rl.choice([1, 30, 200, 900])}"])
+            return
+        if not a.no_stop and rl.random() < 0.6:          # (stopped: the kicks not known heard in silence, 0.7 s on)
+            out.append("ensure_stop")
+        out.extend(["kick_part 48", f"wait {rl.choice([50, 400, 1200, 3000, 9000])}"])
+        for _ in range(rl.randint(1, 5)):
+            z = rl.random()
+            if z < 0.3:
+                out.append(f"turn K2 {rl.choice([-3, -1, 1, 1, 3])} {rl.choice([1, 10])}")
+            elif z < 0.45:
+                out.append(f"turn K4 {rl.choice([-1, 1]) * rl.randint(1, 18)} {rl.choice([1, 10])}")
+            elif z < 0.55:
+                out.append(f"turn K{rl.choice([1, 3])} {rl.choice([-1, 1]) * rl.randint(1, 5)} 10")
+            elif z < 0.7:
+                out.append(f"turn PRESET {rl.choice([-1, 1]) * rl.randint(1, 4)} 10")   # (another kick)
+            elif z < 0.78:
+                out.append("tap SAVE")
+            elif z < 0.86:
+                out.append(f"tapkey w{rl.randint(0, 15)}")
+            elif z < 0.92:
+                out.extend(["midi USB 90 24 64", "wait 30", "midi USB 80 24 00"])   # (the kick from outside)
+            elif not a.no_stop:
+                out.append("tap PLAY")
+            out.append(f"wait {rl.choice([30, 150, 900, 2500])}")
+        if not a.no_stop and rl.random() < 0.8:          # (playing again, as the soak mostly is)
+            out.append("ensure_play")
+
     def level():                                         # KICK › MORE › LEVEL (its time not counted: the rest as before)
+        if a.autogain:
+            return level_ag()
         y = rl.random()
         if y < 0.3:                                      # from any page, the Studio's knobs on its part (ED_KNOB, 48):
             for _ in range(rl.randint(1, 3)):            # TARGET, MATCH, TRIM (K3 MATCH ALL: refused there)

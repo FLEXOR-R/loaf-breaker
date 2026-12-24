@@ -225,7 +225,8 @@ static uint32_t ui_blits;                /* LOAF BREAKER: the strips sent to the
  * bien cadré"): with LOAF_LAYOUT=FILE, every text drawn is noted (its lit box, from the glyphs' own boxes) and, as its
  * strip goes out, looked at in the pixels: the colour round it (its ground), then how far each side's first other pixel
  * is. TOUCH: something drawn against the letters (0 px). VCENTER: a box above and below within 8 px, 2 px or more
- * further one way than the other. CLIP: the letters past the strip or the screen. tools/layout_check.sh runs every
+ * further one way than the other. CLIP: the letters past the strip or the screen. SAID (24 Dec 2026): a message longer
+ * than the 23 characters app_say keeps of a line, its end never shown. tools/layout_check.sh runs every
  * scenario with it; a line of tests/layout_ok.txt accepts one (a picture under a label, a scale's figures). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -248,11 +249,24 @@ static int lc_enabled(void)
     }
     return (int)lc_on;
 }
+static char lc_txt[32768];               /* (24 Dec 2026: each text drawn since the scenario's "texts", a line each:
+                                          * its expect_text, expect_no_text) */
+static uint32_t lc_tn;
+static void lc_words(const char *s)
+{
+    uint32_t n = (uint32_t)strlen(s);
+    if (lc_tn + n + 2u < sizeof lc_txt) {
+        memcpy(lc_txt + lc_tn, s, n);
+        lc_txt[lc_tn += n] = '\n';
+        lc_txt[++lc_tn] = 0;
+    }
+}
 static void lc_note(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint32_t n, void *ra)
 {
     int32_t x0 = 99999, y0 = 99999, x1 = -99999, y1 = -99999;
     const char *q;
     lc_rec_t *r;
+    lc_words(s);
     if (lc_mute || lc_loose || !lc_enabled() || lc_n >= 160u || !*s)
         return;
     for (q = s; *q; q++) {
@@ -445,6 +459,23 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_NOINLINE __attribute__((noinline))
 #define LC_CHECK(sy) lc_check(sy)
 #define LC_DROP() (lc_n = 0u)
+static uint16_t lc_fb[240 * 240];        /* (24 Dec 2026: the strips as the screen got them: the host's expect_lum) */
+static void lc_keep(uint32_t x, uint32_t y)
+{
+    uint32_t r;
+    for (r = 0; r < cv_h && y + r < 240u; r++)
+        memcpy(lc_fb + (y + r) * 240u + x, cv_px + r * cv_w, (x + cv_w > 240u ? 240u - x : cv_w) * 2u);
+}
+#define LC_KEEP(x, y) lc_keep(x, y)
+static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
+{
+    if (s && strlen(s) > 23u && lc_enabled()) {
+        fprintf(lc_f, "SAID\tpage %u\t0,0 0x0\t%d 23\t\"%s\"\t0\t%ld\n", (unsigned)lc_page(), (int)strlen(s), s,
+                (long)((char *)ra - (char *)lc_note));
+        fflush(lc_f);
+    }
+}
+#define LC_SAID(s) lc_said(s, __builtin_return_address(0))
 #else
 #define LC_NOTE(x, y, f, s, n) ((void)0)
 #define LC_BOX(x0, y0, x1, y1, s, l) ((void)0)
@@ -454,6 +485,8 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_NOINLINE
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
+#define LC_KEEP(x, y) ((void)0)
+#define LC_SAID(s) ((void)0)
 #endif
 #if defined(__GNUC__)                    /* (the canvas's pixels two at a time: the fills below, rows_send's sums) */
 typedef uint32_t lb_px2 __attribute__((__may_alias__));
@@ -473,6 +506,7 @@ static void rows_send(uint32_t x, uint32_t y)
 {
     uint32_t r, r0 = cv_h, r1 = 0u, i;
     LC_CHECK(y);
+    LC_KEEP(x, y);
     if (x || cv_w != 240u) {             /* (a narrow one: sent, its rows no longer known) */
         rows_forget(y, cv_h);
         ui_blits++;
@@ -1437,6 +1471,8 @@ static void tenths_text(int32_t v, char *b)   /* 1700 -> "170.0" */
 void app_say(const char *a, const char *b)
 {
     uint32_t i;
+    LC_SAID(a);
+    LC_SAID(b);
     for (i = 0; i < 23u && a && a[i]; i++)
         ui.msg[0][i] = a[i];
     ui.msg[0][i] = 0;

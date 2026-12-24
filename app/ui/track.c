@@ -35,7 +35,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
                                           "SNARE ROLL, HIGH-PASS, RISER 100%, NO GAP, THE BREAK STILL, THE GAP KEEPS NOTHING",
                                           "THIS KICK'S: K1 DRIVE, K2 SCREAM, K3 D+ SCREECH, K4 DISTO",
                                           "THE KICK SELECTED (ITS MEMORY): ROTTERDAM, SYNTH, BASS, C SUB, MORPH AT 0, VOLUME KEPT",
-                                          "THE KICK'S EQ FLAT, ITS TWO FX SLOTS EMPTY",
+                                          "PRE EQ, MID EQ, KICK EQ FLAT, TWO FX SLOTS EMPTY",
                                           "KICK 1-20 AS THEY CAME (909 .. SPINE), SYNTH AT 0, THEIR KNOBS AS THEY START",
 #if LB_CUT_DRUMS                         /* (the CUSTOM: not in its list, reset_pick) */
                                           "",
@@ -59,7 +59,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
 #endif
                                           "SKIN RED, SCREEN FX OFF AND 50%, WAVE ZOOM 1 BAR, DRUM ZOOM AUTO, LIGHTS",
                                           "ALL LOAF BREAKER SAVES ERASED, FOR ANOTHER FIRMWARE: INSTALL IT NEXT",
-                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE: 15 TURNS"};
+                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE"};
 /* LOAF BREAKER (0.263, FLEXOR): WIPE MEMORY, before installing another firmware: every sector LOAF BREAKER saves in
  * (its objects: 0xB6000..0xDBFFF, 0xDE000..0xDFFFF; the panel's calibration, 0xDC000, every fm1-base firmware's, kept)
  * erased, one a frame (wipe_step, main.c), the settings left unreadable (a first start's, if it comes back); then no
@@ -96,7 +96,7 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
     }
     wipe_at = 0u;
     wiped = 1u;
-    app_say("MEMORY WIPED", "INSTALL THE OTHER FIRMWARE");
+    app_say("MEMORY WIPED", "NOW THE OTHER FIRMWARE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 #define RST_TURNS 5u                     /* LOAF BREAKER: the clicks that reset (K2, K3 or K4), each within 2 s of the last */
@@ -164,8 +164,12 @@ static void reset_do(uint32_t w)
         set.selk_asg = set.selk_asg2 = 0u;
         memset(set2.skx, 0, 4u);
         set.selk_hi &= 112u;             /* (the knobs alone: TER's, DRV's and SUB's state kept) */
-    } else if (w == RST_KTONE) {           /* KICK TONE: its EQ flat, its FX slots empty, their memory forgotten */
+    } else if (w == RST_KTONE) {           /* KICK TONE: its EQs flat, its FX slots empty, their memory forgotten (24 Dec
+                                          * 2026: the PRE EQ's and the MID EQ's GAINs too, on the same page as the KICK EQ;
+                                          * where their bands sit, the SUB SPLIT and GLUE kept) */
         uint32_t k;
+        memset(kpx_at(set.kslot)->eq_g, 0, 3u);
+        memset(kme_at(set.kslot)->g, 0, 4u);
         for (k = 0; k < 8u; k++)
             set.keq[k] = 0.5f;
         for (k = 0; k < BRK_KFX_SLOTS; k++) {
@@ -194,6 +198,9 @@ static void reset_do(uint32_t w)
         kx_all();
         klab_defaults();                 /* (LOAF BREAKER: their KICK LAB off) */
         kx2_defaults();                  /* (0.9.45: their TOK and TAIL GATE off) */
+#if LB_AG
+        ag_came = 1u;                    /* (23 Dec 2026: none heard yet) */
+#endif
         kmem_extras();                   /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole; the one selected's EQ too) */
         kfx_get(set.kslot);
         changed_fx();
@@ -358,9 +365,17 @@ static void reset_do(uint32_t w)
         memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
 #endif
         memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
+#if LB_AG
+        ag_made(0u);
+#endif
         (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }
     changed();
+}
+static void kick_fresh(void)
+{
+    reset_do(RST_KTONE);
+    reset_do(RST_KICK);
 }
 static const char *const DS_NAME[DS_N] = {"SNARE ROLL", "KICK ROLL", "KICK+SNARE", "STUTTER", "SWEEP ONLY", "RANDOM"};
 static const char *const SWEEP_NAME[4] = {"HIGH-PASS", "LOW-PASS", "NONE", "RANDOM"};
@@ -506,18 +521,31 @@ static void drop_start(uint32_t to) { drop_start_k(to, -1); }
  * le premier pattern ou sur le 5e pattern ... à la moitié et dans les temps"): a drop by hand while a chain plays lands
  * on one of its places every four (chain_landing: 1 and 5 of eight, 1 of four), the first such boundary its build has
  * the room for; the chain plays on from there (DROP's AFTER no matter then). BRK CHAIN's too, with 4 or 8 places */
-static uint32_t chain_len16(uint32_t pi) /* (a chain place's pattern: its length in 16ths, as pat_full16; another group's:
-                                          * the loop's) */
+static const pat_t *pat_of(uint32_t pi)  /* (24 Dec 2026) pattern pi (0..63) of any group: in RAM, its own or the parked
+                                          * one (0.9.99), else read from its object, the canvas for room (it is drawn again
+                                          * before it is shown); none saved: an empty one, as grp_blank's */
+{
+    uint32_t g = pi / NPAT % NGRP, sl = pi % NPAT, n = (sl + 1u) * (uint32_t)sizeof(pat_t);
+    const pat_t *p = g == set.pgrp ? pats.p : grp_parked(g);
+    pat_t *tp = (pat_t *)(void *)cv_px;
+    if (p)
+        return &p[sl];
+    lcd_sync();
+    if (!st_skip(OBJ_PG0 + g) && plat_store_head(OBJ_PG0 + g, tp, n) == (int)n)
+        return &tp[sl];
+    memset(tp, 0, sizeof(pat_t));
+    PAT_LEN(tp) = PAT_ALL32;
+    return tp;
+}
+static uint32_t chain_len16(uint32_t pi) /* (a chain place's pattern: its length in 16ths, as pat_full16 once it plays) */
 {
     uint32_t l = loop_len16(), d;
-    if (pi == pat_cur())
-        return pat_full16();
-    if (pi / NPAT % NGRP == set.pgrp)
-        for (d = DR_UI0; d < NDR_UI; d++) {   /* (as pat_full16: the CUSTOM, the kick's lane alone) */
-            uint32_t b = drum_bars(&pats.p[pi % NPAT], d) * BRK_STEPS_PER_BAR;
-            if (b > l)
-                l = b;
-        }
+    const pat_t *p = pat_of(pi);
+    for (d = DR_UI0; d < NDR_UI; d++) {  /* (as pat_full16: the CUSTOM, the kick's lane alone) */
+        uint32_t b = drum_bars(p, d) * BRK_STEPS_PER_BAR;
+        if (b > l)
+            l = b;
+    }
     return l;
 }
 static uint32_t chain_rows(uint8_t *rows, int32_t *at)   /* the chain playing's places with something, in order (the
@@ -565,7 +593,10 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     uint32_t n, k, b, full;
     int brk = chain_brk();
     brk_status(&bs);
-    if (TRK_ON || ch_pend >= 0 || bch_pend >= 0 || bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
+    if (TRK_ON || (ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to play, the
+                                          * wheel's place alone, no matter; nor a BRK CHAIN asked beside the patterns') */
+        (brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) ||
+        bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
         o < 0 || (brk && n != 4u && n != 8u))   /* (BRK CHAIN any length: a drop on its places with 4 or 8 only) */
         return -1;
     if (brk) {                           /* (its place's bars, in the tempo's 16ths: BREAK TIME's bar) */
@@ -575,7 +606,8 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
         b = ((uint32_t)bs.pat_pos / bar + 1u) * bar + (len > kd ? (len - kd) * bar : 0u);
     } else {
         full = pat_full16();
-        b = ((uint32_t)bs.pat_pos / full + 1u) * full;   /* (the end of the one playing: its first step's distance) */
+        b = CH_STEP(bs) == ch_at ? bs.pat_pos + 1u + full   /* (24 Dec 2026: the place just come in, still to begin) */
+            : ((uint32_t)bs.pat_pos / full + 1u) * full;   /* (the end of the one playing: its first step's distance) */
     }
     for (k = 0; k < 4u * n + 4u; k++) {
         o = (int32_t)(((uint32_t)o + 1u) % n);
@@ -618,24 +650,11 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         b_gapm = (uint8_t)(item >= 0 ? *trk_brk((uint32_t)item) >> 1 & 3u : 0u);
         if (!b_gapm)                     /* (0.9.58: the item's GAP KEEPS NOTHING, or a drop by hand: the drop's own) */
             b_gapm = (uint8_t)(steps.dm[drop_sel()][11] & 3u);
-        p = &pats.p[set.pattern % NPAT];
-        if (drop_to < NPAT)
-            p = &pats.p[drop_to];
-        else if (ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's: its drums read from its objects, the
-                                          * canvas for room: it is drawn again before it is shown) */
-            uint32_t sl = ui.drop_pat % NPAT, n = (sl + 1u) * (uint32_t)sizeof(pat_t);
-            pat_t *tp = (pat_t *)(void *)cv_px;
-            if (grp_parked(ui.drop_pat / NPAT))   /* (0.9.99: a parked group: from RAM) */
-                p = (pat_t *)(void *)&grp_parked(ui.drop_pat / NPAT)[sl];
-            else if (plat_store_head(OBJ_PG0 + ui.drop_pat / NPAT % NGRP, tp, n) == (int)n)
-                p = &tp[sl];
-            else {
-                memset(&tp[0], 0, sizeof(pat_t));   /* (none saved: an empty pattern) */
-                p = &tp[0];
-            }
-            dx_tp = p;                   /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
+        p = &pats.p[drop_to < NPAT ? drop_to : set.pattern % NPAT];
+        if (drop_to >= NPAT && ui.drop_pat < NPAT_ALL) {   /* (LOAF BREAKER: another group's) */
+            dx_tp = p = pat_of(ui.drop_pat);   /* (0.9.30: its drums' bars 3 and 4, OBJ_DX's) */
             dx_tg = (uint8_t)(ui.drop_pat / NPAT);
-            dx_ts = (uint8_t)sl;
+            dx_ts = (uint8_t)(ui.drop_pat % NPAT);
         }
         for (d = 0; d < NDRUMS; d++)
             for (b = 0; b < 4u; b++)
@@ -1574,9 +1593,14 @@ static void kstyle_turn(int32_t d)
 }
 static int kpre_store(void)              /* LOAF BREAKER: SAVE on STYLE, PRESET n picked: the four knobs into it; 0 not */
 {
-    if (ui.page != PG_KICK || ui.kpage != KP_STYLE || kstyle_at < KSTYLES)
+    uint8_t *p = steps.kpre[(uint32_t)(kstyle_at - KSTYLES) % KPRESETS];
+    int kp = ui.page == PG_KICK ? ui.kpage : ui.page == PG_OVL && ui.opage == 3u ? KP_KNOBS : 0;   /* (24 Dec 2026: an
+                                          * empty one wherever PRESETS says EMPTY: SAVE STORES, KNOBS and ARP › ASSIGN
+                                          * too; a stored one written over on STYLE alone, which names it: the kick may
+                                          * have changed since PRESETS turned, and SAVE is every page's) */
+    if (kstyle_at < KSTYLES || (kp != KP_STYLE && (kp != KP_KNOBS || p[8])))
         return 0;
-    kpre_take(steps.kpre[kstyle_at - KSTYLES]);
+    kpre_take(p);
     return 1;
 }
 

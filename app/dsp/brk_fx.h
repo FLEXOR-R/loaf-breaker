@@ -223,6 +223,18 @@ void brk_fx_tempo(float bpm);
 float brk_fx_dj_now(void);               /* where the DJ filter is right now, -1..1 (for the screen) */
 void brk_fx_add_dry(float *l, float *r, const float *xl, const float *xr, uint32_t n);   /* LOAF BREAKER: xl, xr
                                           * into l and r after it all, then the limiter (brk_fx_late_limit's) */
+#if LB_AG
+/* (23 Dec 2026) AUTO GAIN, the render's, before brk_fx_pre / _process: the kick's gain and the rest's, after that
+ * limiter (1 and 1: none); apart: the kick joins around the chain, brk_fx_add_dry not there; 1: one of them at work, the
+ * limiter left to brk_fx_even_out, to be called then; brk_fx_even_on: one of them not 1, or still on its way there;
+ * brk_fx_even_out: the limiter and the gains with the kick already in l and r (xl, xr: what joined; less: the snare, hat
+ * and clap in it, the rest's, or 0) */
+uint32_t brk_fx_even(float kick, float rest, uint32_t apart);
+uint32_t brk_fx_even_on(void);
+void brk_fx_even_out(float *l, float *r, const float *xl, const float *xr, const float *less, uint32_t n);
+float brk_ear(const float *x, uint32_t n, float g);   /* how loud a block of the kick's bus is to an ear, x g: summed over
+                                          * a beat, over its samples, 3.01 log2 of it is dB */
+#endif
 void brk_fx_kill_echo(uint32_t t);       /* LOAF BREAKER (0.9.60): KILL BREAK's echo: 0 off, 1 + its time (DUB's divisions) */
 void brk_fx_tail(uint32_t on);           /* LOAF BREAKER (0.9.58): 1: KILL BREAK's reverb tail rings (the plate alone, no REVERB in the chain) */
 void brk_fx_late_limit(uint32_t on);     /* LOAF BREAKER (0.9.31): 1: brk_fx_process leaves its limiter to brk_fx_add_dry */

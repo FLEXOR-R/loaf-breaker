@@ -49,8 +49,9 @@ def main():
         w = r.choice([40, 80, 150, 300, 600, 1200])
         out.append(f"wait {w}")
         t += w + 30
-    # the end: back to HOME, the levels up, playing; it must sound
-    out += ["tap HOME", "wait 300", "ensure_play"]
+    # the end: back to HOME, the levels up, playing; it must sound (the headphones in: MIX › LEVELS K4 left on SPEAKER OFF
+    # by the hands is no failure: --minutes 8 --seed 5)
+    out += ["jack in", "tap HOME", "wait 300", "ensure_play"]
     for k in ("K1", "K2", "K3", "K4"):
         out += ["press LFO", f"turn {k} 40 10", "release LFO"]
     out += ["wait 300", "peakreset", "wait 3000", "expect playing 1", "expect peak_db_min -60"]

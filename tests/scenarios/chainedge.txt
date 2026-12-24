@@ -1,0 +1,115 @@
+# LOAF BREAKER (24 Dec 2026): a chain's change of place, asked in the last 16th of the pattern before it. SEL + ENV pressed
+# on that 16th (88 ms at 170, one press in 32): the drop came a pattern early and the chain never played its last place
+# (track.c chain_land counted the place just asked as begun). And a chain picked while another pattern plays: C1's first
+# place was asked and its second on the same 16th, the first never heard; B1's first place a bar short (its count
+# began with the bar before it). C1 = P1-P4, B1 = BP1-BP4.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainedge.txt app/build/scenarios
+wait 4200
+tap ENV
+wait 200
+turn SELECT 6 10
+wait 200
+expect tpage 8
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn SELECT 1 10
+wait 200
+expect tpage 9
+turn K2 -3 10
+wait 100
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn SELECT -5 10
+wait 200
+turn K1 -2 10
+wait 200
+tap HOME
+wait 300
+# C1 picked while P64 plays: P1 its whole length, then P2
+turn PRESET -9 10
+wait 200
+expect pattern 63
+tap PLAY
+wait 1000
+turn PRESET 1 10
+wait 200
+expect chrun -1
+wait 1900
+expect chrun 0
+expect chpos 0
+expect pattern 0
+wait 2500
+expect chpos 1
+expect pattern 1
+tap PLAY
+wait 400
+expect chpos 0
+# the drop asked on place 1's last 16th, P2 just asked: after P2, P3 and P4, on place 1
+tap PLAY
+wait 2700
+press SEL
+tap ENV
+release SEL
+wait 200
+expect chpos 1
+expect chland 1
+wait 5700
+expect chpos 3
+expect pattern 3
+expect chdrop 0
+wait 2400
+expect chpos 3
+expect chdrop 0
+wait 500
+expect chdrop 1
+expect chpos 0
+expect pattern 0
+expect chrun 0
+tap PLAY
+wait 300
+# B1 picked while BP2 plays: BP1's two bars, then BP2
+tap HOME
+wait 150
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect chpg 3
+turn PRESET 1 10
+wait 200
+expect plcur 1
+tap PLAY
+wait 900
+turn PRESET -9 10
+wait 200
+expect bchrun -1
+wait 500
+expect bchrun 0
+expect bchpos 0
+wait 2150
+expect bchpos 0
+wait 800
+expect bchpos 1
+tap PLAY
+wait 300

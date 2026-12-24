@@ -1,0 +1,77 @@
+# LOAF BREAKER (24 Dec 2026): a drum's page, whichever way it is opened, is the one EDIT's own round gives (its big
+# picture; from SEQ, EDIT on a drum's lane opened the CLASSIC one until EDIT had gone round once since power-on), and
+# left while stopped it takes its picture with it (the next page's strip kept the drum's until PLAY). pbig 1 the big
+# view, einst the drum; expect_lum: two pixels of the strip, the break's wave there again (x 200: the snare's picture is
+# black by then).
+#   app/build/host/loaf-breaker_host tests/scenarios/drumpage.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 300
+turn ALGO 2 10
+wait 200
+expect seq_lane 6
+tap EDIT
+wait 500
+expect page 7
+expect einst 1
+expect pbig 1   # (dev: 0, the CLASSIC page)
+shot drumpage_snare.png
+# stopped, on to HOME, MIX, EFFECTS, ARP: the strip is the break's wave again (EDIT, EDIT: the KICK, then the SNARE)
+tap HOME
+wait 300
+tap EDIT
+wait 200
+tap EDIT
+wait 500
+expect page 7
+expect pbig 1
+tap HOME
+wait 400
+shot drumpage_home.png
+expect_lum 200 66 200 46 40
+tap EDIT
+wait 200
+tap EDIT
+wait 500
+expect page 7
+expect pbig 1
+tap LFO
+wait 400
+expect_lum 200 66 200 46 40
+tap EDIT
+wait 200
+tap EDIT
+wait 500
+expect page 7
+expect pbig 1
+tap FX
+wait 400
+expect_lum 200 66 200 46 40
+tap EDIT
+wait 200
+tap EDIT
+wait 500
+expect page 7
+expect pbig 1
+tap ARP
+wait 400
+expect_lum 200 66 200 46 40
+# EDIT held: the CLASSIC view for all the sounds, asked by hand; a drum from SEQ's lane then in it too
+tap SEQ
+wait 200
+tap EDIT
+wait 300
+press EDIT
+wait 600
+release EDIT
+wait 200
+press EDIT
+wait 600
+release EDIT
+wait 200
+expect pbig 0
+tap SEQ
+wait 200
+tap EDIT
+wait 300
+expect pbig 0

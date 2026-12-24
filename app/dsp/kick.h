@@ -299,6 +299,7 @@ enum { KICK_CO_VOICE, KICK_CO_DISTO, KICK_CO_SCREAM, KICK_CO_SCREECH, KICK_CO_PR
        KICK_CO_WRECK, KICK_CO_DENV, KICK_CO_RUMBLE, KICK_CO_CSUB, KICK_CO_SPLIT, KICK_CO_LFX, KICK_CO_TFILT,
        KICK_CO_ASYM, KICK_CO_STACK, KICK_CO_N };
 uint32_t kick_cost(uint16_t *w);
+#if !LB_AG
 /* (17 Dec 2026) KICK › MORE › LEVEL: the kick as the engine has it (its RUMBLE too; not STACK's attack voice), at
  * VOLUME 1, heard a slice at a time by the main loop (18 Dec 2026). kick_hear_make: the kick as it is now into the
  * caller's room (a kick_hc_t on its stack, made again for each slice: the same bytes while the kick and spb, the beat
@@ -330,6 +331,7 @@ void kick_hear_start(uint32_t rlen);
 void kick_hear(kick_hc_t *hc, float *out, uint32_t n, const kick_line_t *ln);
 int kick_hear_hit(void);
 void *kick_hear_room(uint32_t *bytes);
+#endif
 
 void kick_init(void);
 void kick_set(const kick_t *k);          /* main loop: read at the next render */
@@ -348,6 +350,9 @@ void kick_rumble_buf(int16_t *buf, uint32_t len);   /* boot: the rumble's line, 
 #define KICK_RUM_LEN 4096u
 extern int16_t kick_rum_line[KICK_RUM_LEN];   /* (23 Dec 2026: BRK_SPARE, not zeroed at the start) */
 void kick_hit(void);                     /* main loop (a MIDI note): a kick at the next render */
+#if LB_AG
+uint32_t kick_hits(void);                /* (23 Dec 2026) how many of those were asked so far */
+#endif
 /* LOAF BREAKER TEST: GLIDE, the kick's pitch sliding from the last hit's note to the next's over glide_ms (0: a jump);
  * the REVERSE BASS, the kick's sub at its note swelling up between two kicks (rawstyle): its level 0..1, where in the
  * beat it starts (0..1: 1/8 .. 5/8 of a beat), its curve (0 slow .. 1 sharp, at the end); it goes through the kick's

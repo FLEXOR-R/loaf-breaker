@@ -1,0 +1,109 @@
+# Room in flash and SRAM, what was tried to gain some, the two cores
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- **Long-term goal: room** (9 Dec 2026, FLEXOR: "le but, à inscrire sur les buts à long terme, c'est d'optimiser sans
+  avoir peur de revenir sur des trucs, afin d'essayer d'espacer et de pouvoir rajouter des fonctions, et aussi
+  probablement de rajouter au moins un break pour revenir jusqu'à 6"): keep looking for flash to free, simplifications
+  and roll-backs included (proposed to him first, what each frees), so new functions fit; and get back to six built-in
+  breaks (five since DETEST went), maybe faster ones (FLEXOR to pick, from 9 Dec 2026; 17 Dec 2026, the bank
+  Huffman-coded: ~25.2 KB left, a sixth break of 205-220 BPM fits with more than 1 KB to spare, 195-200 with less,
+  one of 175 needs 2.5-3.4 KB more; 18 Dec 2026, the LEVEL fix (+2.9 KB): ~22.3 KB left (~19.6 KB with KICK KEYS' TEST), the one-bar ones with 1 KB
+  to spare, the 220s with 60-332 B, the 175s 4.9-6.3 KB over; his choosing page, 18 Dec 2026:
+  https://claude.ai/artifact/RxwMjUNN5LpJy95Ji7ERc6,
+  store `choix/sixieme`: pick, name, keep, keepNames, room, at; its data.json from the measured choice.json, `room`
+  to set again when the room changes; nothing added before he picks). Not to propose
+  again (FLEXOR, 9 Dec 2026: "non pour tes pistes"): the Studio's SysEx, the splash, FONT_B, MOTION.
+- Room, FLEXOR's standing go (9 Dec 2026: "ok pour que tu me demande pour des trucs similaires, pourquoi pas retourner
+  en arrière sur certaines choses si ça nous fait gagner de la place"): when room runs short, propose (and ask before
+  doing) simpler views, features rolled back or taken out, with what each frees. Done: DETEST 175 out of the bank
+  (551,116 B); the MB COMP's page simpler (fx.c draw_mbcomp: the bands as blocks at their splits dipping by their
+  reduction, each band's level / reduction bars and ratio, threshold, gain; the spectrum's response curve, mb_resp_db,
+  and each band's in / out curve gone): 550,028 B, ~31.5 KB left; the fonts packed (A2): 548,832 B. Candidates he turned down: the Studio's SysEx, the
+  splash, FONT_B, MOTION.
+- Room (29 Nov 2026, FLEXOR: "comment gagner de la place"): the start screen's lettering is the splash's own last rows
+  (screen.c grey_draw's r0, SPLASH_LOGO_ROW 164): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
+  The splash range coded (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place", "grapiller un peu de mémoire
+  partout ... sans enlever les fonctionnalités"): each pixel's grey (4 bits, MSB first, a 16-node tree) by LZMA's binary
+  range coder, 12-bit probabilities adapting by 1/16, in 80 contexts: the grey on the left x 5 + the step to the grey
+  above clamped to -2..+2 (0 outside the picture). app/splash_data.h SPLASH_AC (5,223 B; Huffman runs 8,717, RLE
+  12,695), screen.c `ac_bit` / grey_draw: decoded once a drawing (the strips go on from the same decoder), its
+  probabilities and two rows on the stack (2.9 KB; the main stack is 24 KB), the same pixels (ui.txt's shots
+  identical). tools/make_egg.py `--ac` (`--huff` kept), `--from-header RLE.h OUT --ac` re-codes an RLE header (the
+  RLE one is in git before 5 Dec 2026). Image 577,396 -> 573,928 B (581,112 before both).
+  The same day, the rest without taking anything out: VINYL BREAK's face range coded too (app/face_data.h FACE_AC,
+  783 B; 2,048 before; tools/make_face.py, `--from-header`), common.c `ac_open` / `ac_grey` / `ac_bit` shared with the
+  splash, pads.c `face_decode` into vn_band's own 2 KB (both noinline: inlined into app_frame, their arrays made all of
+  app_frame's code longer, +1.3 KB); the engine's event-rate functions BRK_COLD (brk.c bc_at bc_role brk_sync ch_apply
+  key_begin key_press pl_tok trigger voice_start_in, brk_fx.c rv_clear, kick.c kv_hit: a step's or a hit's work in the
+  audio interrupt, never per sample: -1 KB); fm1.toml `ir_pass = "../tools/size_pass.py"`: the UI's functions with 16 B
+  or more of local arrays noinline (114; never on the audio path: what app_render, the interrupts, the second core's
+  job, the RAM code and any function whose address is taken reach), app_frame's frame smaller: -2.3 KB. Image 569,624 B
+  (~11.9 KB left), SRAM free 3,076 B; the stacks (stack_check, with the pass: main 8,236 of 24,320 B, interrupt 3,468
+  of 7,936; its recursion check fails on off_turn / selk_turn, as before, so it stays off). Tried and left: font_pack
+  without a cache (-1.3 KB, text 3x the work), every UI function noinline (+284 B), the name tables as fixed-width
+  arrays (~1 KB at best).
+  The RAM the same day (FLEXOR: "go pour ta recommandation", point 2): SRAM free 3,076 -> 6,908 B, nothing taken out.
+  The KICK LAB and set2 one struct in RAM (app.c `kls`, `#define klab kls.k`, `#define set2 kls.s`, asserted
+  contiguous) and km2 and the motions one in the pool (`kmo`, `km2` / `mo` the same way; pads.c's local `mo` renamed):
+  klab_save / km2_save write them as they are, no copy. `lb_bu_buf` (APP_BACKUP_BUF) is the parked group's place now:
+  `park_d_t` (its patterns, notes, step bytes) in lb_bu_buf, `parkd` reads it, `park` keeps only on / g; the power-on
+  reads go through it (no group parked then) and a USB restore (backup.c's bu_buf): app_backup_playing writes a parked
+  group first (park_save). Never use lb_bu_buf while park.on. The VST's core builds and passes as before.
+- Two cores, the kick from RAM, the packed SRAM (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours,
+  et pour la voix du kick en ram rapide"): fm1.toml `ram_layout = "packed"` (device/app_packed.ld: RAM code, .data/.bss
+  and the pool one SRAM budget, 3,072 B kept spare; the 32 KiB of .ram_text was full), `cpu2 = true`,
+  `cpu2_fallback = true` (a misread, a fault, a late job, a failed start: one core until power-off, never a restart),
+  `cpu2_stack = 4096`. kick.c `kv_tick_in` (BRK_INL) in `kv_tick_ram` (BRK_RAM), reached through `kv_tick_p` (the
+  `kv_tick` macro: kk_tick and the pictures). app.c `pj` / `perc_job` / `cpu2_go` / `cpu2_done` / `cpu2_state`
+  (`CPU2_ON`: FM1B_CPU2, off in the VST's core): app_render hands perc_render to the second core before kick_render
+  (the drums' hits filtered first), waits after it, or renders it there (off, given up, dropped); app_init
+  plat_cpu2_set(1) unless set2.cpu1 (SYSTEM › SETUP PRESETS 2ND CORE: left off at once, plat_cpu2_set(0); right on from
+  the next power-on; the page's PRESETS CORE line says 2 CORES / 1 CORE and why; the skin on PRESETS until then); the
+  METER's "2C" / "1C". The simulator runs a job at once (plat_host.c). Probes cpu1 cores; scenario selcombo. Image
+  579,512 B (577,304 with the kick in RAM alone), SRAM free 7,496 B.
+- The drums from RAM (30 Nov 2026, FLEXOR: "avec le snare, le hh et le clap, j'atteins plus facilement le fx bypassed
+  due to overload"): dsp/perc.c perc_render a voice at a time over the block (`voice_loop`: its hits, the vinyl's
+  steps `tk`, its declick and room send; the same sums in the same order; a quiet voice with no hit costs nothing),
+  the synthesis in `voice_run_ram` (BRK_RAM, .ram_text, everything BRK_INL, reached through `voice_run_p`, as
+  fx_samples) and a sample voice in `voice_run_smp` (flash: adpcm_at); the pictures through the same (`pic_run`,
+  `PIC_EACH`, `pic_c`: SOFT, no LIFT), no voice_tick any more; the settings (`pc_c`, RAM) worked out only when a setter
+  moved `p_gen`, not each block; the HAT LAB's oscillators by wave, its sweep's exp2 only while it moves. Host:
+  258k -> 222k instructions a block with the three labs; .ram_text 20,480 -> 28,300 of 32,768 (packed: the image
+  580,264 -> 580,008 B), RAM 96,860 of 98,304. The noise's order changes (a voice at a time): the same sound, another
+  draw.
+- Dead code out (29 Nov 2026, FLEXOR: "Enlève le code des fonctions retirées"): the REC key as a black key (rec_key_on,
+  rec_fn, REC_KEY; kx2.selrec and rsv[50..51] stay in the layout, unread), ui/bta.c and ui/demo.c, screen.c mark / title,
+  pads.c fx_ring / fx_line (-248 B). The compiler already drops unreferenced statics: what saves flash is code still
+  reachable; a coverage build of the host over every scenario (gcov) lists what never runs (most of it the SysEx paths
+  the page tests drive, the first start's question, RESET ALL).
+- The RAM put to use (28 Nov 2026, 0.9.99, FLEXOR: "ok pour 1 ... ok pour + de motion. ok pour le dub delay plus long"):
+  (1) a changed group left while playing is parked: app.c `park` (on, g, its pats.p / kn+hits / steps.b), seq.c
+  pat_go (playing and changed: copied there, the other group read in; back to it: `park_swap`, `grp_unsaved` keeps it
+  changed), `park_save` once stopped (main.c app_frame) and in store_all; `grp_parked(g)` for the readers of another
+  group (track.c's drop pattern, the Studio's edx_bank); one at a time: grp_blocked refuses past it (SAVE OR STOP, the
+  parked one named); RESET ALL forgets it. Probe parked; scenarios grppark, pat64. (2) Eight motions: MO_N 8, motion_t
+  fn[8][4], v[8][4][64] (km2 + mo 3,812 of 3,840 B); track.c's kinds are codes as saved (0-7 as before, 8-11 M5-M8, 12
+  M5+M6, 13 M7+M8, 14 M5>M8), turned in `MO_ORD`'s order, `mo_code`, `mo_chain`; an older save's four read through
+  MO_OLD_SIZE; COPY's pairs 56; M SET's eight blocks. (3) The DUB line CH_DUB_LEN 28666, 0.65 s (3/8 down to 104 BPM):
+  perc.c's room combs `rm_c` and `kfxm` back in RAM, their pool to it. Taken back (30 Nov 2026, FLEXOR: "repasse-la comme avant"): 0.55 s, `rm_c`
+  and `kfxm` in the pool again, RAM 87,868 of 98,304 with the drums from RAM. RAM 94,160 of 98,304 (4,144 B free), pool
+  340,216 of 344,064.
+- Flash: the app slot is 581,564 B (`APP_SLOT` 0x8DFBC in base/tools/fm1pkg_make.py: not 581 KiB); 577,288 B used at
+  0.192 with a 357 KB bank; 561,424 B at 0.220 (9 breaks); 568,492 B at 0.225 (the drums' extras): **~13 KB left**. **580,660 B at 0.9.26 (the latches and FILTER's THRU): ~0.9 KB left; 581,312 B at 0.9.30 (GLO EFFECTS' cards): 252 B left; then AMEN15 174 out (FLEXOR): 554,144 B with the drums' 64 steps and VINYL BREAK's platter (its face 2 KB, app/face_data.h from tools/make_face.py): ~27 KB left; RAM 96,396 of 98,304; .ram_text 17,200 of 32,768. 556,928 B at 0.9.32 (the player's breaks in two zones, TERROR and SPINE): ~24.6 KB left; 557,160 B with KICK 7-8 TERROR, SPINE; 540,896 B at 0.9.34 with FLEXOR's five breaks (9, 282.3 KB): ~40 KB left; 573,120 B with his sixth, OBEDIENC165 (10, 313.8 KB): ~8.2 KB left; 560,368 B at 0.9.37 with THINK at 16 kHz (breaks.txt NAME `16000Hz`, a line's own rate; FLEXOR): ~20.7 KB left; 556,144 B at 0.9.38 with SHUFFLE 190 for OBEDIENC165: ~24.8 KB left; RAM 96,508; .ram_text 17,400. 557,312 B at 0.9.39 (the eleven built-in kicks): ~24.2 KB left; 529,044 B at 0.9.40 with AKIRA 190 out (9 breaks, 269.8 KB): ~51.3 KB left; 555,956 B at 0.9.43 (10 breaks, 296.1 KB: THINK out, FOCUZ and TIMES in): ~25.6 KB left; 573,148 B at 0.9.45 (TOK, TAIL GATE, the ARP keys, the drum samples): ~8.4 KB left; RAM 97,372 of 98,304; 573,832 B at 0.9.48 (X2): ~7.7 KB left; 574,520 B at 0.9.49 (SEL KEYS): ~7 KB left; 576,524 B at 0.9.50 (SEL WHITE): ~5 KB left; 578,052 B with ARP › SETTINGS and the keys' DECAY: ~3.5 KB left; RAM 97,436; 578,736 B with SONG › BREAK: ~2.8 KB left; 552,240 B with DETEST and TIMES out, BANGPHS 155 in (9 breaks): ~28.6 KB left. LFO held + K4: the FX fader (0.9.50, FLEXOR), the FX page's tabs FX MIX nn%.**
+  RAM .data+.bss 93,292 of 98,304 B at 0.225 (the drums' room, 5.8 KB of 16-bit lines, is in RAM): ~5 KB left; the
+  pool has ~10.8 KB (it could take the room's lines). The break bank (`CH_BANK`) is most of it (Huffman-coded since
+  17 Dec 2026: 149,493 B for the five; image 556,344 B, ~25.2 KB left; 559,240 B with the LEVEL fix of 18 Dec 2026,
+  ~22.3 KB left; 561,924 B on dev dc5200f, 18 Dec 2026, with HOME › KICKS' TEST and the optimisations merged: ~19.6
+  KB left; SRAM free 4,356 B of the 3,072 kept spare).
+  New features are welcome before 1.0 (FLEXOR, 11 Nov 2026: "not that close to 1.0, I want to perfect the firmware");
+  anything big needs something taken out first (ask FLEXOR what).
+  Block-rate engine code is `BRK_COLD` (built for size) and calls the shared maths (`brk_exp2f_c` and the like,
+  brk_math.c; the UI too) instead of an inline copy; the FX chain's per-sample loop (`fx_samples`) is `BRK_RAM`:
+  .ram_text on the FM-1 (fast, packed in flash), so nothing it reaches may be a call (`BRK_INL` in brk_fx.c forces
+  inlining; the build fails on "ram_text contains calls"; flash code reaches it through a pointer). CPU: the render
+  must stay under its 5.8 ms block, or audio glitches and the watchdog resets the FM-1 (0.9.26: brk_fx.c's slot_run works out
+  one side while the two are the same, `mono`; an effect that makes them differ must be in `FX_STEREO`); `APP_OVERLOAD` sheds FX slots
+  as a last resort (PRD E-7). Compare an engine change's cost on the host against the last release before shipping (`APP_SYS_TEXT` in app.h draws the platform's screens in CHOPPAH's faces,
+  saving fm1-base's fonts): check `./build.sh`'s image line;
+  the canvas is 240×60 (`APP_CANVAS_PX`), so draw in strips of ≤ 60 rows (draw_fx / draw_key draw two bands).
