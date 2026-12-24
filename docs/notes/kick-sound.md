@@ -407,7 +407,8 @@
     2 0.10, the others 0 to 0.08; the twelve: MOTOR 16 0.69, MOTOR 8 0.53, RAW GROWL and FRENCHCORE 0.40, BULLDOZER 0.27, the others 0 to 0.18; the second series:
     **LOW REESE (KICK 8) 2.51 and RAW PULSE (KICK 17) 1.12**, HARD PULSE 0.35, RAW GRAVEL 0.22. Those two were heard on the page as they were before: LOW REESE now has
     1 to 2 dB less under 90 Hz and 1 to 3 more over it (what its first kick alone was), RAW PULSE the same balance: to be heard again. Levels within 0.11 dB. The same
-    samples: KICK 1, 17, 18 of FLEXOR's save, TERRORCORE.
+    samples: KICK 1, 17, 18 of FLEXOR's save, TERRORCORE. The built-in ones as a new FM-1's KICK 1-11 (0.9.138 with and without the repair, 3 s of kicks):
+    1, 3, 4 the same samples, the others 0.07 to 0.44, 0.37 dB louder at most (KICK 10); so AUTO GAIN reads 909 DRIVE a half dB higher (scenario autogain).
   - **SUB SPLIT comes and leaves at a hit** (X FREQ's OFF, the XSB key): its two sides summed are the kick turned round X FREQ, turned over for a SUB on it, so
     leaving it in a tail stepped (14 dB of highs over KICK 12's own, 44 on a clean kick), and a crossfade between the two bursts (13 to 16 dB: tried, left). Off: the
     lows go into the drive over 15 ms as they did ("que ce soit pas brutal"), the summed split stays to the kick's end, the next kick is the plain one; on: from the
