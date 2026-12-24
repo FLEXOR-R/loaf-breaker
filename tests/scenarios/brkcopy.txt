@@ -116,7 +116,7 @@ expect page 13
 expect chpg 3
 expect ppat 3
 wait 3500
-expect_msg SYSTEM
+expect_msg KICK HITS / 11
 # every BP written (AMEN into BP5 .. BP16): a preset touched is heard so, kept nowhere, and that is said; picked again, as it comes
 turn PRESET 13 10
 wait 200

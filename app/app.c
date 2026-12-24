@@ -1526,7 +1526,12 @@ static uint32_t nbk(void) { return 11u; }   /* (0.9.93: the eleven, REC no longe
 #define RL_RSV 32u
 #define RL_TAG 0xB0u
 static uint32_t rl_ok(void) { return (kx2.rsv[RL_RSV] & 0xF0u) == RL_TAG; }
+#if LAY_REC1
+static uint32_t rec_bk(void) { return 1u; }   /* (24 Dec 2026: one rule for everybody, main.c input: tapped it records, held or twice it is the
+                                          * layer. REC MODE's bit stays in the save as it was, unread) */
+#else
 static uint32_t rec_bk(void) { return !NOVICE && rl_ok() && (kx2.rsv[RL_RSV] & 1u); }
+#endif
 static uint8_t *rl_at(uint32_t i)        /* (i 0..14: the keys', then the knobs'; tagged first) */
 {
     if (!rl_ok()) {
@@ -2204,10 +2209,18 @@ static uint8_t kil_link_now(void)        /* (the state fx_apply gives the linked
         return (uint8_t)(kick_hold ? n | 0x10u : n);
     return (uint8_t)(kick_hold ? n : 0u);
 }
+static uint8_t fx_mute;                  /* (24 Dec 2026: SEL + FX off FX's page: the whole chain silent, where its fader is sent, never the
+                                          * fader itself, which AUTO SAVE would keep at 0; the gesture again or the fader turned ends it) */
 static void fx_apply(void)
 {
+    static float wet;
     uint32_t k;
     brk_fx_t f = set.fx;
+    if (f.wet != wet)
+        fx_mute = 0u;
+    wet = f.wet;
+    if (fx_mute)
+        f.wet = 0.0f;
     if (!LB_CUSTOM && set.novice)    /* (a save of BEGINNER's, 0.229: its effects 3 and 4 stay quiet, as there, until one
                                       * is touched, ui/fx.c fx_wake) */
         for (k = 2u; k < BRK_FX_SLOTS; k++)

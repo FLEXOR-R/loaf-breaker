@@ -73,8 +73,18 @@ wait 200
 tap GLO
 wait 400
 expect lobo 1
-wait 7500
+# a press ends the reset's screen and does nothing else, still held on the start screen
+wait 600
+press PLAY
+wait 100
 expect lobo 0
+wait 300
+expect playing 0
+release PLAY
+wait 300
+expect playing 0
+expect page 0
+wait 6500
 expect bk_pre 1
 expect tut 128
 expect pattern 0

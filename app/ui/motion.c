@@ -237,7 +237,7 @@ static void mo_turn(int i, int32_t d)
     app_say(i == 0 ? "PATTERN'S MOTION" : i == 1 ? "MOTION REC" : "LANE", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* the page: its four lanes, 26 rows each (the foot says the motion and REC): each lane's knob and function on the
+/* the page: its four lanes, 21 rows each (the foot says the motion and REC): each lane's knob and function on the
  * left (the lane K3 picks lit), its 64 steps (a bar where one is written, the value held faint after it), the step
  * playing */
 static void draw_motion(void)
@@ -249,9 +249,9 @@ static void draw_motion(void)
     brk_status(&st);
     p = mo_pos(&st);
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_begin(240, 43, C_BLACK);
         for (k = band * 2u; k < band * 2u + 2u; k++) {
-            int32_t y = (int32_t)(k % 2u) * 26, h = 25;
+            int32_t y = (int32_t)(k % 2u) * 21, h = 20;
             uint32_t f = m ? mo.fn[m - 1u][k] : 0u, held = MO_NONE;
             int on = mo_lane >= MO_LANES || mo_lane == k;
             cv_rect(0, y, 240, h, C_BLOCK);
@@ -259,14 +259,14 @@ static void draw_motion(void)
             t[0] = 0;
             text_cat(t, "K");
             int_text((int32_t)k + 1, t + 1);
-            cv_text(3, y + 2, &FONT_T, t, on ? C_BLACK : C_DIM);
+            cv_text(3, y - 1, &FONT_T, t, on ? C_BLACK : C_DIM);
             if (k == 0u && m && mo_chain(mo_of())) {   /* (a chain: which of it) */
                 t[0] = 'M';
                 t[1] = (char)('0' + m);
                 t[2] = 0;
-                cv_text(24, y + 2, &FONT_T, t, on ? C_BLACK : C_HI);
+                cv_text(24, y - 1, &FONT_T, t, on ? C_BLACK : C_HI);
             }
-            cv_text(3, y + 13, &FONT_T, sk_short(f ? f - 1u : selk_fn(k)), on ? C_BLACK : f ? C_HI : C_DIM);
+            cv_text(3, y + 9, &FONT_T, sk_short(f ? f - 1u : selk_fn(k)), on ? C_BLACK : f ? C_HI : C_DIM);
             for (s = 0; s < MO_STEPS; s++) {
                 uint32_t v = f ? mo.v[m - 1u][k][s] : MO_NONE;
                 int32_t x = 46 + (int32_t)s * 3, bh;
@@ -282,7 +282,7 @@ static void draw_motion(void)
             if (p >= 0)
                 cv_rect(46 + p % (int32_t)MO_STEPS * 3, y, 1, h, C_WHITE);
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_blit(0, 88u + band * 43u);
     }
 }
 /* ---- ARP › M SET, MOTION SETTINGS (0.9.86, FLEXOR, on the mock-up shown: "implémente"): above, the length and the
@@ -373,7 +373,7 @@ static void draw_mset(void)
     brk_status(&st);
     p = mo_pos(&st);
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_begin(240, 43, C_BLACK);
         if (band == 0u) {
             t[0] = 0;
             if (!k)
@@ -395,32 +395,32 @@ static void draw_mset(void)
             for (m = 0; m < MO_N; m++) {     /* (0.9.99: eight, 29 px each; a recorded one its bar under the name) */
                 int32_t x = 2 + (int32_t)m * 29;
                 int in = k && m >= lo && m < lo + n, now = in && p >= 0 && m == lo + (uint32_t)p / MO_STEPS;
-                cv_rect(x, 13, 27, 25, now ? C_WHITE : in ? C_BLOCK_HI : C_BLOCK);
+                cv_rect(x, 12, 27, 20, now ? C_WHITE : in ? C_BLOCK_HI : C_BLOCK);
                 t[0] = 'M';
                 t[1] = (char)('1' + m);
                 t[2] = 0;
-                cv_text(x + 4, 15, &FONT_XS, t, in ? C_BLACK : C_DIM);
+                cv_text(x + 4, 11, &FONT_XS, t, in ? C_BLACK : C_DIM);
                 if (mo_used(m))
-                    cv_rect(x + 4, 32, 19, 3, in ? C_BLACK : C_HI);
+                    cv_rect(x + 4, 26, 19, 3, in ? C_BLACK : C_HI);
                 else
-                    cv_rect(x + 4, 33, 19, 1, in ? C_BLACK : C_LINE);
+                    cv_rect(x + 4, 27, 19, 1, in ? C_BLACK : C_LINE);
             }
-            cv_rect(2, 42, 236, 4, C_BLOCK);
+            cv_rect(2, 35, 236, 4, C_BLOCK);
             if (p >= 0)
-                cv_rect(2, 42, (int32_t)((uint32_t)(p + 1) * 236u / mo_len(k)), 4, C_WHITE);
+                cv_rect(2, 35, (int32_t)((uint32_t)(p + 1) * 236u / mo_len(k)), 4, C_WHITE);
         } else {
             static const char *const N[3] = {"RESTART", "REC MODE", "COPY"};
             for (m = 0; m < 3u; m++) {
                 int32_t x = 1 + (int32_t)m * 80;
-                cv_rect(x, 3, 78, 47, C_BLOCK);
-                cv_text(x + 4, 5, &FONT_T, N[m], C_GRAY);
+                cv_rect(x, 1, 78, 40, C_BLOCK);
+                cv_text(x + 4, 1, &FONT_T, N[m], C_GRAY);
                 ms_value((int)m + 1, t);
-                cv_text(x + 4, 16, &FONT_XS, t, C_HI);
-                cv_text(x + 4, 37, &FONT_T, m == 0u ? (mo_set() & 1u ? "AT PLAY ONLY" : "PLAY + PATTERN") :
+                cv_text(x + 4, 11, &FONT_XS, t, C_HI);
+                cv_text(x + 4, 28, &FONT_T, m == 0u ? (mo_set() & 1u ? "AT PLAY ONLY" : "PLAY + PATTERN") :
                                             m == 1u ? (mo_set() & 2u ? "EVERY STEP" : "STEPS TURNED") : "< PICK  5X >", C_DIM);
             }
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_blit(0, 88u + band * 43u);
     }
 }
 #ifdef PLAT_HOST                         /* (a scenario's: motab 1: MOTION's tabs in ARP's row with none recorded, 0: as they are; expect
