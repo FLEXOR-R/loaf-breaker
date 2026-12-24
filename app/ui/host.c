@@ -82,7 +82,8 @@ static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of 
                (f == 3u && k2_mode(0u) && k2_mode(0u) < KSM_GROWL) || (y == KL_GRIT && f == 9u && b->mode == KTM_CLEAN) ||
                (j % sizeof *l > 16u && !l[y].fx) || j % sizeof *l == 24u;   /* (its effect's second knob: hidden, kpreach says it) */
     return (s == MS_LAB && j == MKO(kick_lab_t, pre)) || (s == MS_SRC && j == MKO(kick_src_t, fix)) || (s == MS_PS && f >= MK_N) ||
-           (s == MS_WV && j == MKO(kick_wv_t, rsv)) || (f - 23u < 3u && !kx2_at(k)->tok) || (f == 27u && !k2_mode(0u)) ||
+           (s == MS_WV && (j == MKO(kick_wv_t, rsv) || (j == MKO(kick_wv_t, tag) && !(kwv_at(k)->tag & 15u)))) ||   /* (CLASSIC: no table) */
+           (f - 23u < 3u && !kx2_at(k)->tok) || (f == 27u && !k2_mode(0u)) ||
            (f - 29u < 4u && !k2_mode(1u)) || (f - 34u < 4u && !k2_mode(2u)) || (f - 83u < 3u && !set2.kps[k % KICK_MEMS].de[0]) ||
            (f - 103u < 3u && !set2.kwr[k % KICK_MEMS].type) || (f == 107u && b->mode < KTM_SPLIT) || (f - 135u < 3u && !KICK_TERROR2(&set.kick));
 }

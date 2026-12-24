@@ -14,6 +14,8 @@
 static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its volume, FX1, FX2 and knobs' functions kept (RESET, THIS KICK) */
 {
     static const uint8_t FK[9] = {0x4Au, 0x7Bu, 0x39u, 0x59u, 0x9Au, 0xA5u, 0xBAu, 0xC4u, 0x8Au};
+    static const uint8_t FR[9] = {82, 87, 80, 83, 86, 81, 76, 86, 85};   /* how loud AUTO GAIN hears them (170 and 230 BPM; ag_made's, as good
+                                          * as heard until each has played: LEVEL's twenty bars there, AUTO GAIN right at once) */
     static const int8_t FL[KICK_MEMS] = {6, -5, 5, -4, -4, 1, -4, 1, -4, -4, 1, -4, -6, -3, -5, -6, -3, -1, -6, -5};
     kick_mem_go(k);
     kpre_is(kmem_pre(k));
@@ -21,6 +23,7 @@ static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its 
         ag_ps(k)->old[3] = 0u;           /* (its TRIM the pair's own, whatever was heard there) */
         mk_make(k, FK[k - 11u] >> 4, FK[k - 11u] & 15u);
         ag_ps(k)->old[1] += 12u;         /* (6 dB more into the first limiter, taken back below: the hit held, the SUB behind it nearer) */
+        ag_ps(k)->old[3] = (uint8_t)(128u | FR[k - 11u]);
     }
     ag_ps(k)->old[4] = (uint8_t)FL[k];
 }
