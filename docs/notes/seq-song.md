@@ -8,7 +8,8 @@
   PATTERN: ui.seqv SV_SCENE (5) the P row in hand, else SV_BAR (1) and ui.seq_lane the row (SL_*); it opens on the first drum's bar 1 (`sq_in`). ALGORITHM
   (`sq_algo`) P, BRK 1-16, 17-32, each drum's bars, round. The picture `sv_bar_picture`: `sv_scene_line` (the P row in words; all on SAME: "SAME: THE SOUND YOU
   HAVE STAYS"), the four bars' map, `sv_brk_row` (a slice its number, a REST the line of the slice that rings on through it, empty without one or with GATE
-  down, LOOP a dot: STEP's picture kept, a REST and a LOOP looked the same), the drums (`sv_cell`). LANE's and FULL's pictures stay in the source, compiled out (MS_NOLANE, MS_NOFULL).
+  down, LOOP a dot: STEP's picture kept, a REST and a LOOP looked the same), the drums (`sv_cell`); on the CUSTOMs, whose one drum is the kick, its four bars
+  instead (1-16 .. 49-64, those a shorter LENGTH plays again dim): what LANE gave them. LANE's and FULL's pictures stay in the source, compiled out (MS_NOLANE, MS_NOFULL).
   - THE P ROW, what a pattern brings with it: `scene_get` / `scene_in` / `scene_put` on kfxm.sck (0 SAME, 1-20), kfxm.scb (0, 1 + the break's saved number),
     the pattern's BRK SEQ (`pl_own_get` / `pl_set`, set2.pbp; PL_SAME, PL_THEBREAK); K4 SWING, one for all ("ALL"). A knob's left end is SAME; the breaks in
     the player's order; a break is asked as ALGORITHM asks it (at rest, playing: the loop's end), a BRK SEQ pattern comes at the bar's end and ends a BRK CHAIN.

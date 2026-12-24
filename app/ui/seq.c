@@ -1553,7 +1553,7 @@ static void sv_scene_line(void)          /* THE P ROW: the pattern, its KICK, it
 static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: what it brings, its four bars' map, one bar of every row, large */
 {
     const pat_t *p = pat_now();
-    uint32_t b = sv_shown(), d, i, pb = st->playing && st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) & 3u : 9u, sc = ui.seqv == SV_SCENE;
+    uint32_t b = sv_shown(), d, r, i, pb = st->playing && st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) & 3u : 9u, sc = ui.seqv == SV_SCENE;
     cv_oy = -top;
     sv_scene_line();
     for (i = 0; i < 4u; i++) {           /* the map: the four bars, each drum a line of 16, the one shown framed; those just written, white */
@@ -1577,13 +1577,18 @@ static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: wh
         if (hand)
             cv_rect(SQ_X, 53, 240 - SQ_X - 2, 1, C_HI);
     }
-    for (d = DR_UI0; d < NDR_UI; d++) {  /* the drums: this bar, large */
-        int32_t y = 55 + (int32_t)(d - DR_UI0) * 24, ch = 21;
-        uint32_t nb = drum_bars(p, d), db = b % nb, sl = SL_KICK + d * 4u + db, m = drum_bar(p, d, db);
-        int picked = !sc && ui.seq_lane == sl, rep = b >= nb;
-        int32_t at = st->playing && st->bar64 >= 0 && (uint32_t)(st->bar64 >> 4) % nb == db ? st->bar64 & 15 : -1;
+    for (r = 0; r < (LB_CUT_DRUMS ? 4u : NDR_UI - DR_UI0); r++) {   /* the drums: this bar, large; the CUSTOM, its one drum: the kick's four bars */
+        static const char *const BN[4] = {"1-16", "17-32", "33-48", "49-64"};
+        int32_t y = 55 + (int32_t)r * 24, ch = 21;
+        uint32_t nb, db, m, bb = LB_CUT_DRUMS ? r : b;
+        int picked, rep;
+        int32_t at;
+        d = LB_CUT_DRUMS ? DR_KICK : DR_UI0 + r;
+        nb = drum_bars(p, d), db = bb % nb, m = drum_bar(p, d, db), rep = bb >= nb;
+        picked = !sc && ui.seq_lane == SL_KICK + d * 4u + db && (!LB_CUT_DRUMS || !rep);
+        at = st->playing && st->bar64 >= 0 && (LB_CUT_DRUMS ? pb == r : (uint32_t)(st->bar64 >> 4) % nb == db) ? st->bar64 & 15 : -1;
         cv_rect(0, y, 2, ch, rep ? sv_dim(DR_COL[d]) : DR_COL[d]);
-        text_fit(&FONT_XS, 2, y, SQ_X - 2, ch, DRUM_TAG[d], picked ? DR_COL[d] : rep ? C_DIM : C_GRAY, 0);
+        text_fit(LB_CUT_DRUMS ? &FONT_T : &FONT_XS, 2, y, SQ_X - 2, ch, LB_CUT_DRUMS ? BN[r] : DRUM_TAG[d], picked ? DR_COL[d] : rep ? C_DIM : C_GRAY, 0);
         for (i = 0; i < 16u; i++)
             sv_cell(d, set.pattern, db * 16u + i, sv_x(i), y, sv_w(i), ch, (int)(m >> i & 1u), at == (int32_t)i, rep,
                     picked && note_keys >> i & 1u);
