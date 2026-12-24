@@ -17,6 +17,7 @@ TOUCH @sv_step_picture
 HCENTER @sv_lane_picture
 VCENTER @draw_blocks        # the slices' numbers over their picture
 VCENTER @pf_draw            # (the same: PERFORM's door, where the compiler puts draw_blocks)
+HCENTER @pf_draw            # a slice's letter at the left of its block, a saved effect's tag at the right (slicekeep)
 VCENTER @draw_drums         # each drum's name and key over its hit's picture
 HCENTER @draw_drums
 TOUCH @draw_drums
