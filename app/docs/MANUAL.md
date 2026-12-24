@@ -656,7 +656,7 @@ every setting kept; the next brings it back. Held, its settings from any page.
 | SCK | SCREECH | SCREECH | | | |
 | D+ | DISTO + (heard as plain DISTO) | D+ DRIVE | D+ TYPE | | D+ TAIL |
 | WRK | WRECK | TYPE | AMOUNT | | MIX |
-| MEQ | MID EQ: its four bands flat, GLUE untouched; a band turned on its page brings it back | BAND | GAIN (the band's) | | FREQ (the band's) |
+| MEQ | MID EQ: its four bands flat, DIST › LAST's CLIP untouched; a band turned on its page brings it back | BAND | GAIN (the band's) | | FREQ (the band's) |
 | DEN | DRIVE ENV | MODE | DEPTH | | TIME |
 | PNC · GRT · HIT | The PUNCH, GRIT or HIT layer | LEVEL | | | |
 
@@ -1499,7 +1499,7 @@ A **DELAY** slot catches the slices' ECHO throws and gives the DUB key its setti
 throws and KILL BREAK's BAR END. How much of the chain you hear is LFO › ROUTING's FX (or LFO held + K4). **In
 BEGINNER**: two slots, MAIN only, a short list of effects (then MAGIC EQ, MAGIC MBC).
 
-The kick has two slots of its own, KICK › FX1 and FX2 (§9).
+The kick has two slots of its own, FX1 and FX2, on its tab FX (§9).
 
 ![EFFECTS: slot 1, CRUNCH](img/fx-chain.png "EFFECTS") ![An MB COMP's bands](img/fx-mbcomp.png "MB COMP")
 
@@ -1587,7 +1587,7 @@ knobs rest for 3 seconds.
 | DROP, BUILD | The drop picked on ENV › DROP: what it brings; its build |
 | KNOB | The kick playing's SEL + K1–K4 functions |
 | KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; SUB SPLIT and GLUE kept |
+| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; XSUB and LAST kept |
 | ALL KICKS | KICK 1–20 as they came |
 | DRUMS | The snare's, hat's and clap's memory playing |
 | MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |

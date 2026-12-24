@@ -158,3 +158,11 @@
     Studio speak of the older map (S9a); LANE's and FULL's pictures, `as_fam_turn`, `hk_fam_turn`, LB_BORROW's code wait for the last commit of S6, or S8; `sfx_cards` (global.c), which nothing calls since the start tree, goes with S5's SCREEN.
   - *Before this goes to dev*: the plan (SPEC.md) and the checkers that live beside the repository only (the acceptance in one command, FLEXOR's backup there and back, the five owners, the random tests of SEQ against small models, every card turned both
     ways) go in with it; CLAUDE.md's line on scenarios should name tests/ci_list.txt, no longer loaf.yml's list.
+- **The KICK on its door** (24 Dec 2026, step S2a, branch `next-s2a`, the makers' `next-s2b` merged in): the whole of kick-menu.md's first entry; the makers' (OWN, MAKE, LEVEL, the twenty kicks of
+  a new FM-1) in the next ones and in kick-sound.md.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: an EQ's SEL + REC flattens the band's DB and keeps its FREQ and Q; a layer's effect waits for its layer; a stage turned off
+  keeps its chip until one leaves the page; a stage held off by a key comes back by any knob of its own page, from the value it had, and until then its cards show what comes back; the short name of
+  its key says it whichever hand did it; the length of picture somebody has set (their 750 MS) stays, "the part edited" doesn't; a TYPE the wheel no longer offers (WRECK's SUB OCT, RING, BIAS, the
+  first GABBER) is shown by its name and found again past the wheel's end; SYSTEM's ON is to the right; the CPU page's GO TO is gone, METER and 2ND CORE are a setting of MORE after SYSTEM (CUSTOMs).
+  Left, on purpose: the README and the site's start page still tell the menu of before (S9a); the knobs' functions (selk.c SK_NAME, SK_SHORT, SKN_NAME, pads.c PK_NAME) still say D+ DRIVE,
+  D+ TYPE, D+ SCRCH, GLUE where the kick's cards say GAIN, TYPE, SCREECH, LAST (words.c `WORD_NEW` is the memo: S5a); main.c's branches of the old KICK menu, never reached now, wait for the last commit of S6.
