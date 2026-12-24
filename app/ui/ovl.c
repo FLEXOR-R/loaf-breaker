@@ -69,7 +69,7 @@ static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black 
 static void ovl_keys(uint32_t keys, uint32_t kdn)   /* every input: the white keys on the page, then the engine */
 {
     uint32_t i, held = 0u;
-    if (ui.page == PG_OVL && ui.opage == 0u)   /* (ARP EFFECTS: the keys; BLACK KEYS, MORE: none) */
+    if (ui.page == PG_OVL && ui.opage == 0u && !pg_on())   /* (ARP EFFECTS: the keys; BLACK KEYS, MORE: none; a door there: by its `white`) */
         for (i = 0; i < 16u; i++) {
             if (kdn >> WK[i] & 1u && ovl_ok(i)) {
                 arpk_set_fx(arpk_focus(), i);   /* (0.9.45: the ARP key touched last plays it) */

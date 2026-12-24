@@ -573,7 +573,7 @@ static void page_say(void)               /* the header, 3.5 s or until a key, a 
  * as _ (BRK_SEQ), the kick's FX KICK_FX, the slots FX1 .. FX4. `trial 1`: every door filled with a stand-in that counts what it is asked
  * (its K1 and K2 turn, K3 waits, K4 has no card); `trial 2`: it takes PRESETS, ALGORITHM and the keys too; `trial 0`: the real ones;
  * `gone P`: the stand-in's part P is out of the row (99: none). `whset W V`, `whturn W D`: two short lists on a knob, 1 3 5 and 2 4, for
- * wheel_step (common.c); wh0, wh1 what they hold */
+ * wheel_step (common.c); wh0, wh1 what they hold. A line by its number too, 0 .. `prows` - 1 */
 static struct { uint8_t mode, gone; int v[14]; } tr;
 static uint32_t tr_wh[2] = {1u, 2u};
 enum { TR_N, TR_AT, TR_D, TR_IN, TR_LOAD, TR_DRAW, TR_WD, TR_WU, TR_BLACK, TR_CLEAR, TR_COPY, TR_ONOFF, TR_VIEW, TR_PA };
@@ -618,6 +618,8 @@ static uint32_t pg_find(const char *w)   /* (the line a scenario names, PG_NONE:
 {
     uint32_t r;
     char t[16];
+    if (w[0] >= '0' && w[0] <= '9')
+        return (uint32_t)atoi(w) < ROWS ? (uint32_t)atoi(w) : PG_NONE;
     for (r = 0; r < ROWS; r++) {
         uint32_t i;
         t[0] = 0;
@@ -631,6 +633,36 @@ static uint32_t pg_find(const char *w)   /* (the line a scenario names, PG_NONE:
             return r;
     }
     return PG_NONE;
+}
+/* `sum keep`, then `sum same WHAT`: not a byte of what is saved has moved since (the settings, the patterns, their steps, the kicks, the
+ * drops, the MOTIONs, the kicks' FX); the first that has, printed. The kicks' loudness as AUTO GAIN hears it by itself, in silence
+ * (kps old[3..5]), left out. tests/doors_alone.sh's */
+static int sum_same(int keep, const char *what)
+{
+    static __typeof__(kls) k;
+    static const struct { const char *n; const void *p; uint32_t len; } S[8] = {
+        {"set", &set, sizeof set}, {"kls", &k, sizeof k}, {"kx2", &kx2, sizeof kx2}, {"pats", &pats, sizeof pats},
+        {"steps", &steps, sizeof steps}, {"kmo", &kmo, sizeof kmo}, {"dx", &dx, sizeof dx}, {"kfxm", &kfxm, sizeof kfxm}};
+    static uint8_t was[8][32768];
+    uint32_t i, j;
+    int bad = 0;
+    k = kls;
+    for (i = 0; i < KICK_MEMS; i++)
+        memset(k.s.kps[i].old + 3, 0, 3u);
+    for (i = 0; i < 8u; i++) {
+        const uint8_t *v = S[i].p;
+        uint32_t n = S[i].len < sizeof was[0] ? S[i].len : sizeof was[0];
+        for (j = 0; !keep && j < n && v[j] == was[i][j]; j++)
+            ;
+        if (!keep && j < n) {
+            printf("FAIL sum same %s: %s byte %u, %u then %u\n", what, S[i].n, j, was[i][j], v[j]);
+            bad = 1;
+        }
+        memcpy(was[i], v, n);
+    }
+    if (!keep && !bad)
+        printf("  ok sum same %s\n", what);
+    return bad;
 }
 static int pg_cmd(const char *cmd, const char *a, const char *b)
 {
@@ -649,6 +681,10 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         static const uint8_t WL[2][3] = {{1, 3, 5}, {2, 4}};
         uint32_t w = (uint32_t)atoi(a) & 1u;
         tr_wh[w] = cmd[2] == 's' ? (uint32_t)atoi(b) : wheel_step(tr_wh[w], atoi(b), WL[w], 3u - w);
+        return 1;
+    }
+    if (!strcmp(cmd, "sum")) {
+        host_fails += sum_same(!strcmp(a, "keep"), b);
         return 1;
     }
     if (!strcmp(cmd, "gone")) {
@@ -688,11 +724,11 @@ static int pg_probe(const char *name, int *v)
         return *v = hear_n, hear_n = 0, 1;
     {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the
                                           * picture's first row, the one after its last; a drop's strobe on the lights) */
-        static const char *const M[7] = {"footsay", "title", "prow", "ppart", "ptop", "pend", "strobe"};
+        static const char *const M[8] = {"footsay", "title", "prow", "ppart", "ptop", "pend", "strobe", "prows"};
         uint32_t p, r = pg_at(&p);
-        const int a[7] = {foot_l != 0, head_ttl && plat_ms() < head_until, (int)r, (int)(r < ROWS ? p - ROW[r].first : 0u), (int)pg_top(),
-                          (int)pg_end(), ui.drop_t != 0u};
-        for (i = 0; i < 7u; i++)
+        const int a[8] = {foot_l != 0, head_ttl && plat_ms() < head_until, (int)r, (int)(r < ROWS ? p - ROW[r].first : 0u), (int)pg_top(),
+                          (int)pg_end(), ui.drop_t != 0u, (int)ROWS};
+        for (i = 0; i < 8u; i++)
             if (!strcmp(name, M[i]))
                 return *v = a[i], 1;
     }
