@@ -99,38 +99,6 @@ selcombo S1d its walk: PRESETS stops on the patterns written alone
 trkflt S1d its function has moved
 words S1d its function has moved
 xbreed S1d its walk
-assignpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-domains S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumbig S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumlab S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumview S1d to drop: its function is gone; what it says of saves goes into oldsave
-ezoom S1d to drop: its function is gone; what it says of saves goes into oldsave
-flexstyle S1d to drop: its function is gone; what it says of saves goes into oldsave
-hatlab S1d to drop: its function is gone; what it says of saves goes into oldsave
-homepages S1d to drop: its function is gone; what it says of saves goes into oldsave
-keqflat S1d to drop: its function is gone; what it says of saves goes into oldsave
-kfocus S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickknob S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickknobs S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickloud S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickmakelu S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickmenu S1d to drop: its function is gone; what it says of saves goes into oldsave
-kicktools S1d to drop: its function is gone; what it says of saves goes into oldsave
-knob S1d to drop: its function is gone; what it says of saves goes into oldsave
-knobpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-knobstyle S1d to drop: its function is gone; what it says of saves goes into oldsave
-kview S1d to drop: its function is gone; what it says of saves goes into oldsave
-levelall S1d to drop: its function is gone; what it says of saves goes into oldsave
-levelslice S1d to drop: its function is gone; what it says of saves goes into oldsave
-reorg S1d to drop: its function is gone; what it says of saves goes into oldsave
-seqfill S1d to drop: its function is gone; what it says of saves goes into oldsave
-skpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-snarelab S1d to drop: its function is gone; what it says of saves goes into oldsave
-track S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkdel S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkempty S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkfrom S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkgap S1d to drop: its function is gone; what it says of saves goes into oldsave
 
 # S2
 kickcopy S2 its function has moved
