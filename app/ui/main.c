@@ -2457,7 +2457,8 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = page_wait(i) != 0 || foot_bip > 1u;   /* (a card that works, of something not in use or switched off: + 2) */
+        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
+                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
         cap_card(i, n, t, v, foot_bip & 1u, 0);
         big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v);
     }
