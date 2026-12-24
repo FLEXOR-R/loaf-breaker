@@ -100,8 +100,7 @@ static const char *page_wait(uint32_t k);           /* 0, or what that knob wait
 static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a slice */
 static int pg_black(uint32_t i);         /* 1: the door has it, 0: it does its job */
 static int pg_slices(void);              /* a door's white keys are the break's slices */
-enum { PA_CLEAR, PA_COPY, PA_ONOFF, PA_VIEW };
-static int pg_ask(uint32_t what);        /* SEL + REC, ARP, FX, HOME: 1 done */
+static uint32_t pg_sel(uint32_t bdn, int held);   /* SEL + REC, ARP, FX, HOME among the buttons pressed: those a door took */
 static void pg_say(void);                /* the header: the button and the tab, the part's sentence */
 static void pg_seen(void);               /* once a pass, after the input: `in` */
 static void pg_press(void);              /* a new press: a part that has gone leaves */

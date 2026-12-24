@@ -2343,9 +2343,9 @@ static void input(void)
     }
     if (bdn & 1u << B_HOME)
         ui.home_t = now;                 /* (LOAF BREAKER: held 0.35 s on PERFORM / GENERATOR: the CDJ view) */
-    if (bdn & 1u << B_HOME && btn & 1u << B_SEL && pg_ask(PA_VIEW))
-        ui.tap_combo = 1u;               /* (SEL + HOME: the page's other view) */
-    else if (bdn & 1u << B_HOME) {       /* HOME: PERFORM; again (let go alone), its next tab (18 Dec 2026: HOME twice,
+    if (btn & 1u << B_SEL)               /* (SEL + REC, ARP, FX, HOME: a door's cleared, copied, on or off, its other view) */
+        bdn &= ~pg_sel(bdn, sel_now);
+    if (bdn & 1u << B_HOME) {       /* HOME: PERFORM; again (let go alone), its next tab (18 Dec 2026: HOME twice,
                                           * the other page, gone with it: GENERATOR .. BRK SEQ SEQ's second page) */
         if (home_here()) {   /* (TEST: HOME is PERFORM and GENERATOR; SETTINGS 0.9.2-0.9.55,
                                           * SYSTEM's since; SPLIT, EXPERT, 0.9.71) */
@@ -2592,12 +2592,6 @@ static void input(void)
         seq_clear_drums();
         seq_wait = 0u;
         clr_arm = 0u;
-    } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && pg_on()) {   /* (SEL + REC, a door's: what it has in hand cleared; SEL
-                                          * under a finger, never locked) */
-        if (sel_now)
-            (void)pg_ask(PA_CLEAR);
-        else
-            app_say("REC", "HOLD SEL");
     } else if (bdn & 1u << B_REC && btn & 1u << B_SEL && !sel_now &&
                (ui.page == PG_FX || (ui.page == PG_KICK && KPQ(KP_FX)) || ui.page == PG_SEQ))
         app_say("REC", "HOLD SEL");      /* (29 Nov 2026, FLEXOR: SEL + REC's resets and clear with SEL held only, never
@@ -2628,12 +2622,7 @@ static void input(void)
             seq_clear(2);
         }
     }
-    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && pg_on()) {   /* (SEL + ARP, a door's: copied, or pasted) */
-        if (sel_now)
-            (void)pg_ask(PA_COPY);
-        else
-            app_say("COPY", "HOLD SEL");
-    } else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
+    if (bdn & 1u << B_ARP && btn & 1u << B_SEL && !sel_now && (ui.page == PG_KICK || KEQ_PG || IS_KFX() ||
         (ui.page == PG_TRACK && ui.tpage == 2u) || IS_PERC || (ui.page == PG_SEQ && ui.seqv == SV_KK)))
         app_say("COPY", "HOLD SEL");     /* (29 Nov 2026, FLEXOR: the copies with SEL held only, never SEL locked) */
     else if (bdn & 1u << B_ARP && btn & 1u << B_SEL && (ui.page == PG_KICK || KEQ_PG || IS_KFX()))
@@ -2675,9 +2664,7 @@ static void input(void)
         ui.key_turned = 1u;
         app_say("KEY", KEYL ? "SLICE FX" : "LOOP");
         foot_dirty = 1u;
-    } else if (bdn & 1u << B_FX && btn & 1u << B_SEL && pg_ask(PA_ONOFF))
-        ui.tap_combo = 1u;               /* (SEL + FX, a door's: on, off) */
-    else if (bdn & 1u << B_FX && btn & 1u << B_SEL && ui.page == PG_FX) {   /* SEL + FX: the slot bypassed */
+    } else if (bdn & 1u << B_FX && btn & 1u << B_SEL && ui.page == PG_FX) {   /* SEL + FX: the slot bypassed */
         brk_fxslot_t *sl = fx_sl(fx_foc());
         if (sl->type == FXT_EMPTY)
             app_say("EMPTY", "PRESETS");
@@ -2871,6 +2858,13 @@ static void bw_after(void)
 }
 void app_input_only(void) { bw_before(); input(); bw_after(); }
 
+static uint32_t wk_bits(uint32_t m)      /* (sixteen bits, a white key each: theirs among the keys') */
+{
+    uint32_t i, k = 0u;
+    for (i = 0; i < 16u; i++)
+        k |= (m >> i & 1u) << WK[i];
+    return k;
+}
 static void leds(void)
 {
     static uint8_t after_intro;
@@ -2904,17 +2898,15 @@ static void leds(void)
     if (set_dirty)
         b |= 1u << B_SAVE;
     uint32_t wk = 0u, bkm = 0u, mb = 0u, mk = 0u, sel = ui.sel_raw || ui.sel_lock, glow = led_cfg(0u);
-    for (i = 0; i < 16u; i++)
-        wk |= 1u << WK[i];
+    wk = wk_bits(0xFFFFu);
     for (i = 0; i < 11u; i++)
         bkm |= 1u << BK[i];
     kk_ref = 0u, kk_act = -1, kk_off = 0u;
     if (pg_on() && pg_on()->lit) {       /* (a door's: lit, half lit, or both: dark, the GLOW too) */
         uint32_t m = pg_on()->lit(&st);
-        for (i = 0; i < 16u; i++) {
-            uint32_t two = (m >> i & 1u) | (m >> (15u + i) & 2u);
-            *(two == 1u ? &k : two == 2u ? &mk : &kk_off) |= (uint32_t)(two != 0u) << WK[i];
-        }
+        kk_off = wk_bits(m & m >> 16);
+        k |= wk_bits(m) & ~kk_off;
+        mk |= wk_bits(m >> 16) & ~kk_off;
     } else if (!pg_on() && kick_keys_page()) {              /* (18 Dec 2026, FLEXOR: HOME › KICKS with KICK KEYS on: REPLACE keys 1 3 5 .. 15
                                           * lit as marks to find a key by, 2 4 .. 16 off, glow and all (FLEXOR: "moins
                                           * allumer les touches ... plus allumer les autres ... un effet 1-2, 1-2"); the
@@ -2929,11 +2921,9 @@ static void leds(void)
         if (kk_mode == 1u)
             for (i = 0; i < 16u; i += 2u)
                 kk_ref |= 1u << i;
-        for (i = 0; i < 16u; i++) {
-            if (kk_ref >> i & 1u)
-                k |= 1u << WK[i];
-            else if (kk_mode == 1u)
-                kk_off |= 1u << WK[i];
+        if (kk_ref) {
+            k |= wk_bits(kk_ref);
+            kk_off = wk_bits(~kk_ref);
         }
         if (a >= 0 && a < 16) {
             uint32_t bit = 1u << WK[a];
@@ -2946,10 +2936,7 @@ static void leds(void)
         }
     } else if (!slices_page()) {         /* a lane's page: its steps lit, the step playing at the middle level (0.9.57;
                                           * it was turned over) */
-        uint32_t m = keys_lit(&st);
-        for (i = 0; i < 16u; i++)
-            if (m >> i & 1u)
-                k |= 1u << WK[i];
+        k |= wk_bits(keys_lit(&st));
         if (lit_head >= 0) {
             k &= ~(1u << WK[lit_head]);
             mk |= 1u << WK[lit_head];

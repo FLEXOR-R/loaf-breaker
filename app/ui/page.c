@@ -362,14 +362,27 @@ static int pg_slices(void)
     const page_t *x = pg_on();
     return x && !(x->white && x->white(PG_ASK, 0u));
 }
-static int pg_ask(uint32_t what)
+static uint32_t pg_sel(uint32_t bdn, int held)
 {
+    static const uint8_t B[4] = {B_REC, B_ARP, B_FX, B_HOME};
     const page_t *x = pg_on();
-    int (*f)(void) = !x ? 0 : what == PA_CLEAR ? x->clear : what == PA_COPY ? x->copy : what == PA_ONOFF ? x->onoff : x->view;
-    if (!f || !f())
-        return 0;
-    ui.redraw |= RG_FOOT | RG_BLOCKS;
-    return 1;
+    uint32_t i, m = 0u;
+    for (i = 0; x && i < 4u; i++) {
+        int (*f)(void) = i == 0u ? x->clear : i == 1u ? x->copy : i == 2u ? x->onoff : x->view;
+        if (!(bdn >> B[i] & 1u))
+            continue;
+        if (i < 2u && !held)
+            app_say(i ? "COPY" : "REC", "HOLD SEL");   /* (FLEXOR, 29 Nov 2026: SEL under a finger, never locked) */
+        else if (!(f && f()) && i >= 2u)
+            continue;                    /* (no such thing here: FX and HOME do what they do elsewhere) */
+        m |= 1u << B[i];
+    }
+    if (m) {
+        ui.tap_combo = 1u;               /* (a press with SEL: no click of its own, the card of combinations closed) */
+        ui.help = 0u;
+        ui.redraw |= RG_FOOT | RG_BLOCKS;
+    }
+    return m;
 }
 static void pg_load(void)
 {
