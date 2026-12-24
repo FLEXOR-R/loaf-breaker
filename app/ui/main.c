@@ -463,6 +463,8 @@ static void edit_open(void)
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     if (ui.einst)
         ui.pvoice = (uint8_t)(ui.einst - 1u);
+    ui.pbig = (uint8_t)!ui.kclassic;     /* (0.231: in the view the kick has; 24 Dec 2026: here, whichever way it is
+                                          * opened: from SEQ's lane of a drum it was the CLASSIC one) */
     page_say();
 }
 
@@ -1700,7 +1702,6 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
                                       * le hi-hat et le clap de la même façon": past the KICK's last tab, the SNARE's
                                       * first; before its first, the CLAP's last) */
             ui.pvoice = (uint8_t)(ui.einst - 1u);
-            ui.pbig = (uint8_t)!ui.kclassic;
             perc_pg_set(PSECT_PG0[d > 0 ? 0u : psects() - 1u]);
             edit_open();
             ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
@@ -1746,10 +1747,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.einst = (uint8_t)((ui.einst + (d > 0 ? 1u : NDRUMS - 1u)) % NDRUMS);   /* LOAF BREAKER: the big view:
                                       * SELECT goes from drum to drum (the KICK, SNARE, HAT, CLAP), each in
                                       * it (not the tempo here) */
-        if (ui.einst) {
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (0.231: the view the kick has) */
+        if (ui.einst)
             edit_open();
-        } else
+        else
             kick_open();
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
@@ -2934,7 +2934,6 @@ static void input(void)
                                           * out in 0.209) */
         int kickp = ui.page == PG_KICK || KEQ_PG || IS_KFX();
         if (btn & 1u << B_SEL) {         /* (LOAF BREAKER BREAK v2: the drums and the BREAK round, kick_open the SNARE) */
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (the drums in the view the kick has) */
             if (kickp && LB_CUT_DRUMS)     /* (the CUSTOM: KICK, BREAK) */
                 global_part(GP_BREAK);
             else if (kickp) {
@@ -3004,7 +3003,6 @@ static void input(void)
         else if (!LB_CUT_DRUMS && ui.edit_hold == 1u && (IS_PERC || !NOVICE)) {   /* (a drum: the next one; EXPERT's
                                           * KICK: the SNARE; BEGINNER, SNARE HAT CLAP round, FLEXOR 0.227) */
             ui.einst = (uint8_t)(NOT_PERC ? DR_SNARE : ui.einst >= DR_CLAP ? DR_SNARE : ui.einst + 1u);
-            ui.pbig = (uint8_t)!ui.kclassic;   /* (in the view the kick has) */
             edit_open();
         } else if (ui.edit_hold == 1u)
             kick_sect_next();            /* (BEGINNER's KICK: KICK, SHAPE, MIX) */
@@ -5346,8 +5344,9 @@ void app_frame(void)
     }
     {                                    /* LOAF BREAKER: SEQ left, its grid's top goes: the waveform back */
         static uint8_t last_page;
-        if (ui.page != last_page && (last_page == PG_SEQ || last_page == PG_KICK || last_page == PG_GLOBAL))
-                                         /* (and the KICK menu's picture, GLOBAL's top) */
+        if (ui.page != last_page && (last_page == PG_SEQ || last_page == PG_KICK || last_page == PG_PERC ||
+                                     last_page == PG_GLOBAL))   /* (and the KICK menu's picture, the drums' (24 Dec
+                                          * 2026: theirs stayed on the next page until PLAY), GLOBAL's top) */
             ui.redraw |= RG_WAVE;
         last_page = ui.page;
     }
