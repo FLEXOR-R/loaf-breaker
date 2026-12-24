@@ -10,6 +10,7 @@ kickkeep
 kickstudio
 autogain
 kickcpu
+scenerow
 chainwheel
 homeflip
 kickspause

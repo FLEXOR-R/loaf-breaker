@@ -64,30 +64,6 @@ static void kick_clip(void)
     clip_kick = -1;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static int8_t clip_kkb = -1;             /* (18 Dec 2026: SEL + ARP on SEQ › KICK KEYS: the bank copied, -1 none) */
-static void kk_clip(void)
-{
-    uint32_t cur;
-    kkb_fix();
-    cur = kkb_sel();
-    if (clip_kkb < 0 || (uint32_t)clip_kkb == cur) {
-        clip_kkb = (int8_t)cur;
-        app_say("COPIED", KKB_NAME[cur]);
-        return;
-    }
-    if (!cur) {
-        app_say("BASE: BUILT IN", "PASTE ON A BANK");
-        return;
-    }
-    if (clip_kkb)
-        kx2.kkb[cur - 1u] = kx2.kkb[clip_kkb - 1];
-    else
-        kkb_base(&kx2.kkb[cur - 1u]);    /* (BASE: as built in, its key 16 HOME › KICKS's) */
-    app_say("PASTED", KKB_NAME[cur]);
-    clip_kkb = -1;
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
 static int8_t clip_drop = -1;            /* (0.9.58: SEL + ARP on SONG › DROPS: the drop copied, -1 none) */
 static void drop_clip(void)
 {
@@ -277,10 +253,6 @@ static void knob_turn(int k, int32_t d)
     }
     if (ui.page == PG_KICK) {
         kick_knob_turn(k - EN_K1, d);
-        return;
-    }
-    if (ui.page == PG_SEQ) {
-        seq_turn(k - EN_K1, d);
         return;
     }
     if (IS_PERC) {
@@ -851,6 +823,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         break;
     }
     if (!held_turn(k, d)) {              /* (a key held: its knobs, held.c) */
+        if (kn && !pg_on() && !knob_name((int)i)[0])
+            return;                      /* (rule 1: no card, nothing turned; a door's: page_turn) */
         knob_turn(k, d);
         if (!pg_on() && pg_row() < ROWS && ROW[pg_row()].lay & LY_HEAR)
             hear_ask();                  /* (EDIT's pages of before; a door's: page_turn) */
@@ -1109,39 +1083,6 @@ static void input(void)
         if (ui.page == PG_GLOBAL && ui.gpage == 3u) {   /* LOAF BREAKER: GLO EFFECTS: keys 1-8 each an effect on or off */
             if (!LB_CUT_SFX && i < SFX_N - 1u && kdn >> WK[i] & 1u)
                 sfx_toggle(i + 1u, -1);
-            continue;
-        }
-        if (ui.page == PG_SEQ && ui.seqv == SV_KK) {   /* (18 Dec 2026: KICK KEYS, the key edited's steps) */
-            if (kdn >> WK[i] & 1u)
-                kk_step(i);
-            continue;
-        }
-        if (ui.page == PG_SEQ && !SEQ_BRK && LB_SEQ_KEYS && ui.seqv != SV_STEP && ui.seqv != SV_SCENE) {   /* the SEQ page: a break step to edit, or a drum lane's steps (LOAF
-                                          * BREAKER, 0.234: on its BREAK entry, the slices) */
-            if (ui.rec && sl_notes(ui.seq_lane) && playing_now()) {   /* LOAF BREAKER: REC, playing, a drum lane:
-                                          * any white key plays its drum and writes it at the nearest 16th */
-                if (kdn >> WK[i] & 1u)
-                    midi_drum(sl_drum(ui.seq_lane));
-                continue;
-            }
-            if (sl_notes(ui.seq_lane)) { /* LOAF BREAKER: a drum lane's key acts as it comes up, unless a knob
-                                          * turned meanwhile (then that step's own: NOTE, HITS, CHANCE, NUDGE; the foot
-                                          * names them while it is held) */
-                if (kdn >> WK[i] & 1u) {
-                    ui.note_key = (uint8_t)(i + 1u);
-                    ui.note_turned = 0u;
-                    ui.redraw |= RG_FOOT;
-                }
-                if (kup >> WK[i] & 1u && ui.note_key == i + 1u) {
-                    if (!ui.note_turned)
-                        seq_key(i);
-                    ui.note_key = 0u;
-                    ui.redraw |= RG_FOOT;
-                }
-                continue;
-            }
-            if (kdn >> WK[i] & 1u)
-                seq_key(i);
             continue;
         }
     slice:
@@ -1745,8 +1686,6 @@ static void input(void)
             fx_reset();
         else if (row == R_KFX)
             kfx_reset();
-        else if (row == R_SQ)
-            seq_clear(1);
     }
     if (bdn & 1u << B_ARP) {
         if (!(btn & 1u << B_SEL))
@@ -1759,8 +1698,6 @@ static void input(void)
                 perc_clip();
             else if (ui.page == PG_TRACK)
                 drop_clip();
-            else if (ui.page == PG_SEQ)
-                kk_clip();
             else
                 kick_clip();
         }
@@ -2162,10 +2099,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         kick_value(i, t);
         return;
     }
-    if (ui.page == PG_SEQ) {
-        seq_value(i, t);
-        return;
-    }
     if (IS_PERC) {
         perc_value(i, t);
         return;
@@ -2451,32 +2384,6 @@ static const char *knob_name(int i)
         name = perc_kname(ui.pvoice, perc_pg(), (int)i);
     else if (ui.page == PG_KEQ)
         name = KEQ_NAME[ui.keq_part & 1u][i];
-#if MS_SCENE
-    else if (ui.page == PG_SEQ && ui.seqv == SV_SCENE)
-        name = SCENE_NAME[i & 3];
-#endif
-    else if (ui.page == PG_SEQ && ui.seqv == SV_STEP) {
-        static const char *const KN_STEP[4] = {"STEP", "SLICE", "ROLL", "CLEAR"};
-        name = KN_STEP[i & 3];
-    } else if (ui.page == PG_SEQ && ui.seqv == SV_KK) {
-        static const char *const KN_KK[2][4] = {{"BANK", "GRID", "SHIFT", "RESET"}, {"BANK", "TIMING", "REPEAT", "PITCH"}};
-        name = KN_KK[ui.kk_edit >= 15u][i & 3];
-    } else if (ui.page == PG_SEQ && SEQ_BRK)
-        name = i == 3 ? "STEPS" : "";   /* (LOAF BREAKER, 0.234: BREAK, K4 its rows shown) */
-    else if (ui.page == PG_SEQ && ui.seq_lane >= SL_KICK) {
-        static const char *const KN_LANE[2][4] = {{"FILL", "SOUND", "CLR / 4X4", "LENGTH"},
-                                                  {"NOTE", "HITS", "COND", "NUDGE"}};   /* (LOAF BREAKER: a
-                                      * step held, its own; K2 what the lane plays: KICK, the drum's SOUND) */
-        name = KN_LANE[ui.note_key != 0u][i];
-        if (ui.note_key && i == 0 && sl_drum(ui.seq_lane) == DR_HAT)
-            name = "HH / OH";            /* (0.9.97: the hat's step closed or open) */
-        if (!ui.note_key && i == 1)
-            name = sl_kick(ui.seq_lane) ? "KICK" : "SOUND";
-        if (NOVICE)              /* (LOAF BREAKER: BEGINNER, no step menu) */
-            name = KN_LANE[0][i];
-        if (NOVICE && i == 1)
-            name = sl_kick(ui.seq_lane) ? "KICK" : "SOUND";
-    }
     if (ui.page == PG_GLOBAL && !ui.gpage && i == 2 && !NOVICE)
         name = "METER";              /* (LOAF BREAKER, 0.213: SYSTEM › MIDI K3, EXPERT only) */
     return name ? name : "";
@@ -3299,8 +3206,6 @@ void app_frame(void)
             draw_ovl();
         else if (ui.page == PG_TRACK || RST_ON)
             draw_track();
-        else if (ui.page == PG_SEQ)
-            draw_seq(&st);
         else if (IS_PERC)
             draw_perc(&st);
 #if LB_BIG

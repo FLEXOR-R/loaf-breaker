@@ -1,0 +1,279 @@
+# A SAVE OF 0.9.138 THAT HOLDS WHAT THIS FIRMWARE NO LONGER SHOWS (24 Dec 2026, SPEC 5, 11.6): the SNARE's and the HAT's LAB with ROOM, a
+# TRACK, a MOTION, the GENERATOR, effects off the wheel with their MORE and MOD, KNOBS' PRESET 1-4, the pairs one card can't say. Its
+# bytes: made by hand on 0.9.138's own simulator, SAVEd there, and what was apart from a new FM-1's save written here, object by object.
+# Opened, every page looked at, SAVEd: not a byte of it has moved. Played, SAVEd again: the same
+#   app/build/host/loaf-breaker_host tests/scenarios/oldsave.txt app/build/scenarios
+wait 4200
+turn K1 1
+turn K1 -1
+wait 100
+tap SAVE
+wait 3000
+obj 18=3576
+obj 21=3800
+obj 0+8 0100003f   # the GENERATOR: CMPLX 50 %, FILL 53 %
+obj 0+20 703d0a
+obj 0+28 030100003333b33e9a99193f3333333f   # FX: slot 1 DRIVE, slot 4 on: RING MOD
+obj 0+89 010000d9a3f0
+obj 0+151 5f
+obj 0+156 fc
+obj 0+336 9a99593f0000803e3333333fcdcc0c3f0019   # the kick playing: PRESET 1's, KICK 6
+obj 0+368 7a142e3f0000003f3333b33ee07a14
+obj 0+404 6666e6
+obj 0+412 cdcc0c3f040000043333b33e
+obj 0+430 003f91c2f53e6666e63e0000803e333333
+obj 0+464 000040
+obj 0+876 cccccc3d   # DRIVE's MORE (FOLD, BIAS) and MOD (SAW on GAIN)
+obj 0+890 003f6066663fabaaaa3e
+obj 0+904 03   # RING MOD's MORE (SQUARE, AM)
+obj 0+982 803f0000803f
+obj 0+1022 05
+obj 0+1560 999919   # a kick's memory
+obj 0+3135 a28000003f8000003f8000003f8000003f8000003f8000003f8000003f80   # NOTES IN DRUMS and the drums
+obj 0+3279 14   # a clap's ROOM
+obj 0+3436 00046401   # a DROP's bars, the build
+obj 0+3496 8000803e80   # a kick's FX
+obj 0+3532 8000803e80
+obj 0+3552 c000c03ec000c03ec000c03ea592243fa592243fa592243fabac2a3f91eb103f
+obj 0+3584 de0ede3e9679163f8000003fc72ac73e8000003f8000003f8000003f8a85093f
+obj 0+3616 bdb8
+obj 0+3624 80
+obj 0+3632 c000c03ec000c03ec000c03ea592243fa592243fa592243fabac2a3f91eb103f
+obj 0+3664 de0ede3e9679163f8000003fc72ac73e8000003f8000003f8000003f8a85093f
+obj 0+3696 bdb8
+obj 0+3704 80
+obj 0+3714 01   # DUCK: DRUMS ONLY
+obj 0+3719 3120
+obj 0+3725 0a
+obj 0+3757 0a
+obj 0+3830 0f00007cb202   # the strip RGB, the wave 3 BAND
+obj 3+2248 01fe02   # a TRACK: P1 X4 .. DROP
+obj 3+2772 eb9166663333ffffffff   # an FX memory
+obj 3+2789 400080
+obj 3+3156 04
+obj 4+3359 3120   # SEL's knobs
+obj 4+3681 0f
+obj 4+3688 101112137800756401   # KNOBS' PRESET 1
+obj 4+3724 0004   # a drum's own memory
+obj 17+1668 06   # a MOTION on DRIVE
+obj 17+1700 01
+obj 17+1771 c9a07245170000ffff0a33ffffff5166ffff7098
+obj 21+4 01000000233c   # the KICK LAB
+obj 21+14 05
+obj 21+52 01050109283214013228
+obj 21+226 02   # the drums' LABs, FILTERS, CHAOS +
+obj 21+233 0314656500283228
+obj 21+250 3c242b30003200001e06
+obj 21+479 03
+obj 21+493 2814
+obj 21+971 d700aa
+obj 21+3551 fc7c
+obj 21+3797 04
+objs keep
+reboot
+wait 4200
+pg PERFORM
+wait 300
+# what it holds is there
+expect notesin 2
+expect notesch 10
+expect duckwhat 1
+expect dspare 7
+expect bft 3
+expect freso 20
+expect wstyle 2
+expect mo 1
+expect kpre 1
+expect motab 1
+expect kslot 5
+expect dirty 0
+# every page, every part: nothing written
+pg PERFORM
+wait 300
+pg KICKS
+wait 300
+pg SPLIT
+wait 300
+pg BRK_SEQ
+wait 300
+pg PRESET
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg ATTACK
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg BODY
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg TAIL
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg DIST
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg EQ
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg KICK_FX
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg SNARE
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg HAT
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg CLAP
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg BREAK
+wait 300
+pg PATTERN
+wait 300
+pg KICK_KEYS
+wait 300
+pg DROP
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg CHAIN
+wait 300
+pg FX1
+wait 300
+pg FX2
+wait 300
+pg FX3
+wait 300
+pg FX4
+wait 300
+pg SPACE
+wait 300
+pg LEVELS
+wait 300
+pg BRK_MIX
+wait 300
+pg DUCK
+wait 300
+pg CROSS
+wait 300
+pg MASTER
+wait 300
+pg EFFECTS
+wait 300
+pg KEYS
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg KNOBS
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg MOTION
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+pg SYNC
+wait 300
+pg SETUP
+wait 300
+pg SCREEN
+wait 300
+pg RESET
+wait 300
+expect dirty 0
+pg CHAOS
+wait 300
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO -2 60
+wait 200
+turn SELECT 1
+turn SELECT -1
+tap SAVE
+wait 3000
+objs same LOOKED_AT
+# played: its MOTION turns the kick's DRIVE, which stays where the last step left it, as on 0.9.138 (its simulator writes these same three
+# bytes after the same six seconds); stopped, SAVEd: nothing else
+obj 0+464 999919
+objs keep
+tap PLAY
+wait 6000
+tap PLAY
+wait 600
+tap SAVE
+wait 3000
+objs same PLAYED
+reboot
+wait 4200
+tap HOME
+wait 300
+expect mo 1
+expect notesin 2

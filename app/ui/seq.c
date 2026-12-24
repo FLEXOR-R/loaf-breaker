@@ -5,7 +5,7 @@
 enum { SL_BREAK1, SL_BREAK2, SL_KICK, SL_KICK2, SL_KICK3, SL_KICK4, SL_SNARE, SL_SNARE2, SL_SNARE3, SL_SNARE4, SL_HAT,
        SL_HAT2, SL_HAT3, SL_HAT4, SL_CLAP, SL_CLAP2, SL_CLAP3, SL_CLAP4, NSEQL };   /* (0.9.30, FLEXOR: every drum four bars) */   /* (LOAF BREAKER, 0.209: the MELODY's two gone) */                /* GLOUPI BREAKS: the kick's four bars and the snare's two, a lane each;
                                           * LOAF BREAKER: the hat's two, the clap's two */
-static const char *const SEQ_LANE_NAME[NSEQL] = {"STEPS 1-16", "STEPS 17-32", "KICK 1-16", "KICK 17-32", "KICK 33-48",
+static const char *const SEQ_LANE_NAME[NSEQL] = {"BRK 1-16", "BRK 17-32", "KICK 1-16", "KICK 17-32", "KICK 33-48",
                                                  "KICK 49-64",
 #if !LB_CUT_DRUMS                        /* (the CUSTOM: the kick's lanes alone, the drums' names never shown) */
                                                  "SNARE 1-16", "SNARE 17-32", "SNARE 33-48", "SNARE 49-64",
@@ -77,13 +77,6 @@ static void seq_lane_fix(void)           /* a lane the pattern hasn't (a length 
     if (LB_NOKICK && sl_kick(ui.seq_lane))   /* (LOAF BREAKER BREAK v2: no kick lane: the SNARE's) */
         ui.seq_lane = SL_SNARE;
 }
-static uint32_t seq_last_lane(void)      /* the pattern's last lane (its clap's, or the one before) */
-{
-    uint32_t sl = NSEQL - 1u;
-    while (sl > SL_BREAK1 && !sl_active(&pats.p[set.pattern % NPAT], sl))
-        sl--;
-    return sl;
-}
 static int brk_shown(uint32_t sl)         /* (a break row on the grid: SELECT's FULL view, BREAK ROWS 16 or 32; 0.9.31,
                                           * FLEXOR: BEGINNER too) */
 {
@@ -104,134 +97,8 @@ static int lane_ok(uint32_t sl)          /* (a lane ALGORITHM stops on: the patt
         return 0;
     return sl >= SL_KICK ? sl_active(&pats.p[set.pattern % NPAT], sl) : brk_shown(sl);
 }
-static uint32_t sv_bar_order(uint8_t *o) /* BAR's ALGORITHM: bar by bar, its break half, KICK, SNARE, HAT, CLAP */
-{
-    uint32_t b, d, n = 0u;
-    for (b = 0; b < 4u; b++) {
-        if (b < 2u && !LB_NOBRK)
-            o[n++] = (uint8_t)(SL_BREAK1 + b);
-        for (d = DR_UI0; d < NDR_UI; d++)
-            if (sl_active(&pats.p[set.pattern % NPAT], SL_KICK + d * 4u + b))
-                o[n++] = (uint8_t)(SL_KICK + d * 4u + b);
-    }
-    return n;
-}
-static void seq_lane_step(int32_t d)     /* ALGORITHM (and SEQ again): the next lane the pattern has, top to bottom, round
-                                          * (0.9.31, FLEXOR: the whole sequencer, the break's rows shown and every bar
-                                          * of every drum) */
-{
-    int32_t sl = SEQ_BRK ? (d > 0 ? -1 : (int32_t)NSEQL) : (int32_t)ui.seq_lane, n;
-    ui.seq_brk = 0u;
-    if (ui.seqv == SV_BAR) {             /* (BAR: bar by bar, each drum in it) */
-        uint8_t o[NSEQL];
-        uint32_t k, at = 0u, m = sv_bar_order(o);
-        for (k = 0; k < m; k++)
-            if (o[k] == ui.seq_lane)
-                at = k;
-        ui.seq_lane = o[(at + (d > 0 ? 1u : m - 1u)) % m];
-        return;
-    }
-    for (n = 0; n < (int32_t)NSEQL; n++) {
-        sl = (sl + (d > 0 ? 1 : -1) + (int32_t)NSEQL) % (int32_t)NSEQL;
-        if (lane_ok((uint32_t)sl)) {
-            ui.seq_lane = (uint8_t)sl;
-            return;
-        }
-    }
-}
-static void seq_view_set(uint32_t v)     /* SEQ's view (0.9.31, FLEXOR, SELECT): 0 FULL, the break's rows (SETTINGS' BREAK
-                                          * ROWS: 16 or 32) and the drums; 1 DRUMS, the drums alone */
-{
-    ui.seqv = SV_GRID;
-    set.brkv = (uint8_t)(BRKV_TAG | (v ? 0u : bk_seq() & 2u ? 1u : 2u));
-    set_dirty = 1u;
-    ui.seq_brk = 0u;
-    if (!lane_ok(ui.seq_lane))
-        seq_lane_step(1);
-}
-static void sv_set(uint32_t v)           /* (BAR or LANE: the lane kept if it has a place there) */
-{
-    ui.seqv = (uint8_t)v;
-    ui.seq_brk = 0u;
-    if (!lane_ok(ui.seq_lane))
-        ui.seq_lane = SL_FIRST;
-}
 static uint8_t rec_step;                 /* LOAF BREAKER: REC stopped, step by step (and STEP): the step the next key writes */
 static void step_say(const char *what);
-/* PATTERN's tabs (3 Dec 2026, FLEXOR: "SEQ + BRK SEQ seulement mais tu supprime full et tu le remplace par drum que tu
- * nommera full ... et tu met groove tout a la fin des onglets"): 0 BAR, 1 LANE, 2 FULL (the drums alone: the grid with
- * the break's rows gone from the tabs), 3 STEP, 4 GROOVE (GP_FILL); SELECT round them from any. (KICK+BRK, the
- * pattern's kick lane over BRK SEQ, a tab in 0.9.117-0.9.118, and BRK SEQ itself, back on HOME's last tab: FLEXOR,
- * 4 Dec 2026) */
-#define PAT_TABS (5u - MS_NOLANE - MS_NOFULL - MS_NOSTEP - MS_NOGRV)
-static const uint8_t PT_ORD[] = {0u,
-#if !MS_NOLANE
-1u,
-#endif
-#if !MS_NOFULL
-2u,
-#endif
-#if !MS_NOSTEP
-3u,
-#endif
-#if !MS_NOGRV
-4u,
-#endif
-};
-static uint32_t pat_tab_pos(void)
-{
-    if (ui.page == PG_GLOBAL)
-        return 4u;
-    if (ui.seqv == SV_SCENE)
-        return 5u;
-    if (ui.seqv == SV_KK)
-        return 10u;                      /* (18 Dec 2026: page 2, KICK KEYS) */
-    return ui.seqv == SV_BAR ? 0u : ui.seqv == SV_LANE ? 1u : ui.seqv == SV_STEP ? 3u : 2u;
-}
-static void pat_tab_go(uint32_t v)
-{
-    if (!MS_NOGRV && v == 4u) {
-        global_part(GP_FILL);
-        return;
-    }
-    ui.page = PG_SEQ;
-    if (v >= 10u) {                      /* (18 Dec 2026: KICK KEYS) */
-        ui.seqv = SV_KK;
-        ui.seq_brk = 0u;
-        return;
-    }
-    if (MS_SCENE && v == 5u) {
-        ui.seqv = (uint8_t)SV_SCENE;
-        ui.seq_brk = 0u;
-        return;
-    }
-    if (!MS_NOSTEP && v == 3u) {
-        sv_set(SV_STEP);
-        step_say("STEP");
-    } else if (v < 2u || MS_NOFULL)
-        sv_set(v && !MS_NOLANE ? SV_LANE : SV_BAR);
-    else if (!MS_NOFULL)
-        seq_view_set(1u);
-}
-static void seq_view_turn(int32_t d)     /* SELECT on PATTERN's tabs, round */
-{
-#if MS_NEW
-    static const uint8_t O[3] = {5u, 0u, 10u};
-    uint32_t k = pat_tab_pos() == 5u ? 0u : pat_tab_pos() == 10u ? 2u : 1u;
-    pat_tab_go(O[(k + (d > 0 ? 1u : 2u)) % 3u]);
-#elif MS_SCENE
-    pat_tab_go(ui.seqv == SV_KK ? 0u : (pat_tab_pos() + (d > 0 ? 1u : PAT_TABS)) % (PAT_TABS + 1u));
-#else
-#if MS_NOLANE || MS_NOFULL || MS_NOSTEP || MS_NOGRV
-    uint32_t k = 0u, p = pat_tab_pos();
-    while (k + 1u < PAT_TABS && PT_ORD[k] != p)
-        k++;
-    pat_tab_go(ui.seqv == SV_KK ? 0u : PT_ORD[(k + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS]);
-#else
-    pat_tab_go(ui.seqv == SV_KK ? 0u : (pat_tab_pos() + (d > 0 ? 1u : PAT_TABS - 1u)) % PAT_TABS);
-#endif
-#endif
-}
 static void seq_value(int i, char *t);
 enum { UNDO_RANDOM = 1, UNDO_CLEAR, UNDO_LANE };   /* (UNDO_LANE + the knob) */
 static void undo_mark(uint32_t what);
@@ -242,12 +109,47 @@ static uint32_t n_slices(void)
 }
 static pat_t *pat_now(void) { return &pats.p[set.pattern % NPAT]; }
 
+/* a pattern's scene (24 Dec 2026, SPEC 2.3), three bytes: its KICK and its BREAK (0 SAME, else 1 + the number), its BRK SEQ (pl_own_get's) */
+static void kick_mem_go(uint32_t n);     /* (kick.c) */
+static void scene_get(uint32_t p, uint8_t *s)
+{
+    s[0] = kfxm.sck[p];
+    s[1] = kfxm.scb[p];
+    s[2] = (uint8_t)pl_own_get(p);
+}
+static void scene_in(uint32_t i, uint32_t v)   /* (its i-th heard, as a turn on the P row brings it; SAME: what plays goes on) */
+{
+    if (i == 2u) {                       /* (by hand: it ends a BRK CHAIN; playing, in at the bar's end, as on BRK SEQ's page) */
+        pl_next = PL_SAME;
+        if (v == PL_SAME || v == pl_in())
+            return;
+        bch_run = bch_pend = -1;
+        if (playing_now())
+            pl_next = (uint8_t)v;
+        else
+            pl_set(v);
+    } else if (i) {                      /* (asked once the knob rests, as ALGORITHM's: break_poll; stopped, at once) */
+        brk_pick = (int16_t)(v && v <= n_breaks ? (int32_t)v - 1 : -1);
+        brk_pick_t = plat_ms();
+    } else if (v && v - 1u != set.kslot)
+        kick_mem_go(v - 1u);
+}
+static void scene_put(uint32_t p, const uint8_t *s)   /* (the pattern in hand's: heard) */
+{
+    uint32_t i;
+    kfxm.sck[p] = s[0];
+    kfxm.scb[p] = s[1];
+    pl_own_put(p, s[2]);
+    for (i = 0; p == pat_cur() && i < 3u; i++)
+        scene_in(i, s[i]);
+}
 /* undo: a copy of the pattern taken before a change that wipes (SEL + ARP, SEL + REC, the drum lanes' FILL, CLEAR /
  * 4X4, COPY); a burst of the same change within 1.5 s is one. SEL + SAVE swaps it back in, and again swaps it out (redo) */
 static pat_t undo_pat;
 static uint8_t undo_kn[13];              /* (LOAF BREAKER: its kick notes kept apart, pats.kn; its drums' HITS) */
 static uint8_t undo_steps[STEPB_N];
 static uint16_t undo_dx[6];              /* (0.9.30: its drums' bars 3 and 4) */
+static uint8_t undo_sc[3];               /* (24 Dec 2026: its scene) */
 static uint8_t undo_idx = 0xFFu, undo_what;
 static uint32_t undo_t;
 static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst of the same one is one */
@@ -263,13 +165,16 @@ static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst
             undo_steps[k] = steps.b[undo_idx][k];
         for (k = 0; k < 6u; k++)
             undo_dx[k] = dx.b[set.pgrp % NGRP][undo_idx][k];
+        scene_get(pat_cur(), undo_sc);
     }
     undo_t = now;
 }
-static void undo_swap(void)
+static void undo_pattern(void)
 {
     pat_t t;
     char n[6] = "P";
+    uint8_t sc[3];
+    uint32_t p = set.pgrp % NGRP * NPAT + undo_idx;
     if (undo_idx >= NPAT) {
         app_say("UNDO", "NOTHING YET");
         return;
@@ -298,10 +203,21 @@ static void undo_swap(void)
     undo_t = 0u;                         /* (the next change takes a fresh copy) */
     if (undo_idx == set.pattern % NPAT)
         pat_apply();
+    scene_get(p, sc);
+    scene_put(p, undo_sc);
+    memcpy(undo_sc, sc, 3u);
     set_dirty = 1u;
-    int_text((int32_t)(set.pgrp % NGRP * NPAT + undo_idx) + 1, n + 1);
+    int_text((int32_t)p + 1, n + 1);
     app_say("UNDO", n);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void kk_undo(void);
+static void undo_swap(void)              /* SEL + SAVE: what the page shows, a pattern; KICK KEYS: its own (24 Dec 2026) */
+{
+    if (ui.page == PG_SEQ && ui.seqv == SV_KK)
+        kk_undo();
+    else
+        undo_pattern();
 }
 /* LOAF BREAKER: SEL + SEQ copies the pattern playing; SEL + SEQ on another pattern pastes it there (all of it: the
  * break's steps, every drum and its length), once (SEL + SAVE takes it back) */
@@ -309,7 +225,7 @@ static pat_t clip_pat;
 static uint8_t clip_kn[13], clip_steps[STEPB_N];
 static uint16_t clip_dx[6];
 static int8_t clip_from = -1;            /* the pattern copied, -1 none */
-static uint8_t clip_pbp;                 /* (the copied pattern's BRK SEQ pattern, set2.pbp) */
+static uint8_t clip_sc[3];               /* (its scene: 3 Dec 2026 its BRK SEQ alone; 24 Dec, its KICK and its BREAK too) */
 static void pat_copy_paste(void)
 {
     char t[16] = "P";
@@ -322,7 +238,7 @@ static void pat_copy_paste(void)
             clip_steps[k] = steps.b[cur][k];
         for (k = 0; k < 6u; k++)
             clip_dx[k] = dx.b[set.pgrp % NGRP][cur][k];
-        clip_pbp = (uint8_t)pl_own_get(all);   /* (3 Dec 2026: its BRK SEQ pattern too) */
+        scene_get(all, clip_sc);
         clip_from = (int8_t)all;
         int_text((int32_t)all + 1, t + 1);
         app_say("COPIED", t);
@@ -336,10 +252,8 @@ static void pat_copy_paste(void)
         steps.b[cur][k] = clip_steps[k];
     for (k = 0; k < 6u; k++)
         dx.b[set.pgrp % NGRP][cur][k] = clip_dx[k];
-    pl_own_put(all, clip_pbp);
-    if (clip_pbp != PL_SAME)
-        pl_set(clip_pbp);
     pat_apply();
+    scene_put(all, clip_sc);
     set_dirty = 1u;
     {
         char u[4];
@@ -358,12 +272,44 @@ static uint32_t pat_len(void)            /* the steps the engine plays of a patt
     uint32_t n = (b ? b->bars : 2u) * BRK_STEPS_PER_BAR;
     return n < PAT_STEPS ? n : PAT_STEPS;
 }
-static void lane_toggle(uint32_t sl, uint32_t i)   /* sl: SL_KICK.. */
+/* A BAR WRITTEN GOES ON (24 Dec 2026, SPEC 2.3): sl's bar, then those after it for as long as they are what this one was: four on the floor on bar 1
+ * is four on the floor, not every other bar; bar 3 alone: write 3, then 4. The page's own hand alone (HITS, BEAT, a step pressed, SEL + REC):
+ * never sl_set, which the Studio, the live record and a whole pattern's clear use. put_bars: those written, framed on the map for PUT_MS */
+#define PUT_MS 700u
+static uint8_t put_bars;
+static uint32_t put_t;
+static void sl_put_on(uint32_t sl, uint32_t m)
 {
-    uint32_t m = sl_get(pat_now(), sl) ^ 1u << i;
-    sl_set(pat_now(), sl, m);
+    pat_t *p = pat_now();
+    uint32_t d = sl_drum(sl), b = SL_BAR[sl % NSEQL], n = drum_bars(p, d), o = drum_bar(p, d, b);
+    put_bars = 0u;
+    do {
+        drum_bar_set(p, d, b, m);
+        put_bars |= (uint8_t)(1u << b);
+    } while (++b < n && drum_bar(p, d, b) == o);
+    put_t = plat_ms();
     pat_lanes_out();
-    say_int(m >> i & 1u ? DRUM_NAME[sl_drum(sl)] : "OFF", (int32_t)i + 1 + 16 * (int32_t)SL_BAR[sl % NSEQL], "");
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void step_say_n(const char *what, uint32_t n, const char *v)   /* ("ROLL 7", "X2": step n's) */
+{
+    char t[16];
+    t[0] = 0;
+    text_cat(t, what);
+    text_cat(t, " ");
+    int_text((int32_t)n, t + text_n(t));
+    app_say(t, v);
+}
+static void lane_say(uint32_t sl, uint32_t i)   /* ("KICK 5", "OFF 5") */
+{
+    say_int(sl_get(pat_now(), sl) >> i & 1u ? DRUM_NAME[sl_drum(sl)] : "OFF", (int32_t)i + 1 + 16 * (int32_t)SL_BAR[sl % NSEQL], "");
+}
+static void lane_toggle(uint32_t sl, uint32_t i)   /* sl: SL_KICK.. (the Studio's: that step alone) */
+{
+    sl_set(pat_now(), sl, sl_get(pat_now(), sl) ^ 1u << i);
+    pat_lanes_out();
+    lane_say(sl, i);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     set_dirty = 1u;
 }
@@ -402,7 +348,7 @@ static void rec_slice(uint32_t s)
         ui.redraw |= RG_BLOCKS;
     }
 }
-/* LOAF BREAKER: REC stopped, step by step: OCT+ a REST (the step left as it is, on to the next), OCT- a step back */
+/* LOAF BREAKER: REC stopped, step by step: OCT+ on to the next (the step left as it is), OCT- a step back */
 static void rec_move(int32_t d)
 {
     char t[12], u[4];
@@ -412,22 +358,24 @@ static void rec_move(int32_t d)
     int_text((int32_t)n, u);
     text_cat(t, " / ");
     text_cat(t, u);
-    app_say(d > 0 ? "REST" : "BACK", t);
+    app_say(d > 0 ? "NEXT STEP" : "STEP BACK", t);
     ui.redraw |= RG_BLOCKS;
 }
-/* STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une séquence
+/* STEP BY STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une séquence
  * de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une fonction REST
- * uniquement dans ce mode"): SEQ's last view, after GROOVE. Stopped, a white key plays its slice and writes it on the
- * step rec_step, then on to the next; the last black key (11) a REST: the step off (no slice starts there), on to the
- * next. ALGORITHM and K1 the step, K2 its slice, K3 its ROLL (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step":
- * the slice again every 1/4 .. 1/64, through the RESTs after it, app.c sroll_*, brk.c sr_*), K4 CLEAR (five detents
- * right: every step back to the loop, no roll). A white key still held: K2 and K3 that key's step, the one it wrote.
- * Playing, the keys play as on HOME (REC writes them live, as ever); key 11 its own function */
+ * uniquement dans ce mode"): SEQ's tab STEP then; since 24 Dec 2026 (SPEC 2.3) PATTERN's BRK rows with REC on, stopped. A white key plays its slice
+ * and writes it on the step rec_step, then on to the next; the last black key (11) a REST: the step off (no slice starts there), on to
+ * the next. OCT+ on without writing, OCT- back; ALGORITHM the other row. K1-K4 the step's, the one a white key still held wrote, else the next:
+ * K3 its ROLL (29 Nov 2026, FLEXOR: "un roll 3/16 assigné à un step": the slice again every 1/4 .. 1/64, through the RESTs after it, app.c
+ * sroll_*, brk.c sr_*). The row shown is that step's (brk_at) */
 static const char *const SROLL_NAME[BRK_SROLL_N] = {"OFF", "1/4", "3/16", "1/8", "3/32", "1/8T", "1/16", "1/16T",
                                                      "1/32", "1/64"};
 static int8_t step_hk = -1;              /* (the white key that wrote last, while held: its step) */
 static uint8_t step_hs;
-static int step_entry(void) { return ui.page == PG_SEQ && ui.seqv == SV_STEP && !playing_now(); }
+static int step_entry(void)
+{
+    return ui.page == PG_SEQ && ui.seqv == SV_BAR && ui.seq_lane < SL_KICK && ui.rec && !playing_now();
+}
 #define UNDO_STEP 12u
 static void step_say(const char *what)
 {
@@ -446,12 +394,21 @@ static void step_say(const char *what)
     app_say(what, playing_now() ? "STOP TO WRITE" : t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static uint32_t step_tgt(void)           /* (the step K2 / K3 edit: a held key's, else the outlined one) */
+static uint32_t step_tgt(void)           /* (the step K1-K4 edit: a held key's, else the outlined one) */
 {
     if (step_hk >= 0 && ui.keys >> WK[step_hk] & 1u)
         return step_hs;
     step_hk = -1;
     return rec_step % pat_len();
+}
+static uint32_t brk_at(void)             /* the break's step in hand on PATTERN's BRK rows: the one picked; written step by step, step_tgt's, its row */
+{
+    if (step_entry()) {
+        ui.seq_step = (uint8_t)step_tgt();
+        ui.seq_lane = (uint8_t)(ui.seq_step / 16u);
+    } else
+        ui.seq_step = (uint8_t)(ui.seq_lane % 2u * 16u + ui.seq_step % 16u);
+    return ui.seq_step;
 }
 static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a slice; key the white key, -1 none) */
 {
@@ -473,77 +430,26 @@ static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a s
     }
     step_say(v >= 2u ? t : "REST");
 }
-static uint8_t step_clr_n;
-static uint32_t step_clr_t;
-static void step_value(int i, char *t)
+/* a break's step's ROLL (24 Dec 2026, PATTERN's K3 on its BRK rows): OFF, 1/4 .. 1/64. A step saved with HITS X2-X4 (st[k][2] bits 1-2, the grid's K3
+ * until then) still plays them: they are left of OFF until turned */
+static void step_roll(uint32_t k, int32_t d)
 {
-    uint32_t n = pat_len(), k = i == 1 || i == 2 ? step_tgt() : rec_step % n, v = pat_now()->st[k][0];
-    t[0] = 0;
-    if (i == 0) {
-        char u[4];
-        int_text((int32_t)k + 1, t);
-        text_cat(t, " / ");
-        int_text((int32_t)n, u);
-        text_cat(t, u);
-    } else if (i == 1) {
-        if (v >= 2u)
-            int_text((int32_t)v - 1, t);
-        else
-            text_cat(t, v ? "LOOP" : "REST");
-    } else if (i == 2)
-        text_cat(t, SROLL_NAME[sroll_of(set.pattern, k)]);
-    else if (step_clr_n && plat_ms() - step_clr_t < 2000u) {
-        int_text(5 - (int32_t)step_clr_n, t);
-        text_cat(t, " MORE >");
-    } else
-        text_cat(t, "TURN 5X >");
-}
-static void step_turn(int i, int32_t d)
-{
-    uint32_t n = pat_len(), k = rec_step % n;
     uint8_t *b = pat_now()->st[k];
-    char t[16];
-    if (i == 0) {
-        rec_step = (uint8_t)((k + (d > 0 ? 1u : n - 1u)) % n);
-        step_say("STEP");
+    uint32_t r = sroll_of(set.pattern, k);
+    if (!r && b[2] & 6u && d < 0)
         return;
-    }
-    if (i == 3) {                        /* CLEAR: five detents right within 2 s of each other; left starts again */
-        uint32_t now = plat_ms(), s;
-        if (d < 0 || now - step_clr_t > 2000u)
-            step_clr_n = 0u;
-        step_clr_t = now;
-        if (d > 0 && ++step_clr_n >= 5u) {
-            step_clr_n = 0u;
-            undo_mark(UNDO_CLEAR);
-            for (s = 0; s < PAT_STEPS; s++) {
-                pat_now()->st[s][0] = 1u;
-                sroll_set(set.pattern, s, 0u);
-                pat_step_out(s);
-            }
-            rec_step = 0u;
-            set_dirty = 1u;
-            app_say("STEP", "CLEARED: THE LOOP AGAIN");
-        } else {
-            step_value(3, t);
-            app_say("CLEAR", d > 0 ? t : "TURN 5X RIGHT");
-        }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    k = step_tgt();
-    b = pat_now()->st[k];
-    undo_mark(UNDO_STEP);
-    if (i == 1)                          /* REST, LOOP, slices 1.. */
-        b[0] = (uint8_t)clamp((int32_t)b[0] + (d > 0 ? 1 : -1), 0, (int32_t)(n_slices() + 1u));
-    else                                 /* ROLL: OFF, 1/4 .. 1/64 */
-        sroll_set(set.pattern, k, (uint32_t)clamp((int32_t)sroll_of(set.pattern, k) + (d > 0 ? 1 : -1), 0,
-                                                  (int32_t)BRK_SROLL_N - 1));
+    r = !r && b[2] & 6u ? 0u : (uint32_t)clamp((int32_t)r + (d > 0 ? 1 : -1), 0, (int32_t)BRK_SROLL_N - 1);
+    b[2] = (uint8_t)(b[2] & ~6u);
+    sroll_set(set.pattern, k, r);
     pat_step_out(k);
     set_dirty = 1u;
-    step_value(i, t);
-    app_say(i == 1 ? "SLICE" : "ROLL", t);
+    step_say_n("ROLL", k + 1u, SROLL_NAME[r]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void step_turn(int i, int32_t d)  /* (the Studio's: the ROLL alone) */
+{
+    (void)i;
+    step_roll(step_tgt(), d);
 }
 static void midi_slice(int s, int on)    /* a note 48..63: as the white key, recorded with REC */
 {
@@ -592,13 +498,11 @@ static void midi_ohat(void)             /* (0.9.97: MIDI 46, the hat open: the h
         set_dirty = 1u;
     }
 }
-/* K1-K4 on a drum lane (SEQ): FILL n hits spread evenly (Euclidean, from the downbeat), KICK FLT (LOAF BREAKER, in
- * place of ROTATE: the kick's DJ filter, HOME's K3's),
- * CLEAR (left) or four on the floor (right), LENGTH (GLOUPI BREAKS, in place of COPY: the kick 16, 32 or 64 steps, the
- * snare 16 or 32) */
+/* K1-K4 on a drum's row: HITS n spread evenly (Euclidean, from the downbeat; FILL until 24 Dec 2026), ROTATE its steps (seq_rotate), BEAT CLEAR (left) or
+ * the drum's own (right), LENGTH 16, 32 or 64 steps. The Studio's K2 is what the drum plays (lane_sound_turn) */
 static void kick_mem_turn(int32_t d);    /* (kick.c, perc.c: further on) */
 static void perc_mem_turn(uint32_t v, int32_t d);
-static void lane_sound_turn(int32_t d)   /* LOAF BREAKER: SEQ K2 on a drum lane: what it plays */
+static void lane_sound_turn(int32_t d)   /* LOAF BREAKER: what a drum lane plays (the Studio's; EDIT's, and the P row's KICK) */
 {
     uint32_t dr = sl_drum(ui.seq_lane);
     if (dr == DR_KICK)
@@ -609,197 +513,100 @@ static void lane_sound_turn(int32_t d)   /* LOAF BREAKER: SEQ K2 on a drum lane:
 /* K3 right: the lane's own classic, the kick four on the floor, the snare and the clap on 5 and 13, the hat off the beat */
 static const uint16_t LANE_BEAT[4] = {0x1111u, 0x1010u, 0x4444u, 0x1010u};
 static const char *const LANE_BEAT_NAME[4] = {"4X4", "5+13", "OFFBEAT", "5+13"};
-static void lane_sound_text(char *t)
+static const char *const LANE_NAME[4] = {"HITS", "ROTATE", "BEAT", "LENGTH"};
+static const char *const HELD_NAME[2][4] = {{"NOTE", "ROLL", "CHANCE", "NUDGE"}, {"HAT", "ROLL", "CHANCE", "NUDGE"}};
+static uint16_t note_keys;               /* (PATTERN: the steps held, a bit each; ui.note_key the last one pressed, + 1) */
+static uint16_t note_at;                 /* (their pattern << 8 | their row) */
+/* A STEP HELD (24 Dec 2026, SPEC 2.3: several, one turn): its own settings, every step of `on` (a bit each, the row's bar) at once. The value moves from step
+ * `at`'s, the last one pressed, and all take it. i: 0 the kick's NOTE (-8 .. +7 semitones), the hat closed or open (0.9.97), 1 ROLL (OFF, X2-X4), 2 CHANCE,
+ * 3 NUDGE (later alone). An empty one comes on with it (8 Dec 2026, FLEXOR: "poser une note, ça compte comme si j'avais posé une step ... sinon on
+ * a l'impression qu'on change rien") */
+static void step_knob(uint32_t on, uint32_t at, int i, int32_t d)
 {
-    uint32_t dr = sl_drum(ui.seq_lane);
-    t[0] = 0;
-    text_cat(t, dr == DR_KICK ? "KICK " : DRUM_NAME[dr]);
-    if (dr != DR_KICK)
-        text_cat(t, " ");
-    int_text((int32_t)(dr == DR_KICK ? set.kslot % KICK_MEMS : *perc_slot(dr - 1u)) + 1, t + text_n(t));
-}
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's drum lanes as EXPERT's (0.229: K1 FILL again, the BEAT presets of
- * 0.224-0.228 gone, FLEXOR: "a sequencer without them"), but no step menu (a step held: nothing) and K4 LENGTH the
- * kick's alone (0.227: 16, 32, 64; a drum lane says EXPERT) */
-/* (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de tuile posée dessus ... poser une note,
- * ça compte comme si j'avais posé une step ... sinon on a l'impression qu'on change rien") a held step's setting turned
- * (its NOTE, HH / OH, HITS, COND, NUDGE): an empty step comes on with it, as if its key had put it */
-static void held_step_on(void)
-{
-    uint32_t s = ui.note_key - 1u, m = sl_get(pat_now(), ui.seq_lane);
-    if (!ui.note_key || m >> s & 1u)
-        return;
-    sl_set(pat_now(), ui.seq_lane, m | 1u << s);
-    pat_lanes_out();
-    ui.redraw |= RG_BLOCKS;
+    static const uint8_t SH[4] = {0u, 0u, 2u, 5u}, TOP[4] = {0u, 3u, 5u, 7u};
+    uint32_t sl = ui.seq_lane, dr = sl_drum(sl), b = SL_BAR[sl % NSEQL] * 16u, s, m = sl_get(pat_now(), sl),
+             bits = (i == 1 ? 3u : 7u) << SH[i & 3];
+    int32_t v;
+    char t[16];
+    if (!i && dr != DR_KICK && dr != DR_HAT)
+        return;                          /* (the snare, the clap: no note) */
+    v = i ? clamp((int32_t)((*stepb(set.pattern, dr, b + at) & bits) >> SH[i & 3]) + (d > 0 ? 1 : -1), 0, TOP[i & 3])
+        : dr == DR_KICK ? kick_note(pat_now(), b + at) + (d > 0 ? 1 : -1) : d > 0;
+    for (s = 0; s < 16u; s++)
+        if (on >> s & 1u) {
+            uint8_t *x = stepb(set.pattern, dr, b + s);
+            if (i)
+                *x = (uint8_t)((*x & ~bits) | (uint32_t)v << SH[i & 3]);
+            else if (dr == DR_KICK)
+                kick_note_set(pat_now(), b + s, v);
+            else
+                hat_open_set(set.pattern, b + s, v);
+        }
+    if ((m | on) != m) {
+        sl_set(pat_now(), sl, m | on);
+        pat_lanes_out();
+    }
+    ui.note_turned = 1u;
+    set_dirty = 1u;
+    seq_value(i, t);
+    step_say_n(HELD_NAME[dr == DR_HAT][i & 3], b + at + 1u, t);
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void lane_knob(int i, int32_t d)
 {
-    static const char *const NAME[4] = {"FILL", "SOUND", "LANE", "LENGTH"};
-    uint32_t m = sl_get(pat_now(), ui.seq_lane), n = 0u, k;
+    uint32_t sl = ui.seq_lane, dr = sl_drum(sl), m = sl_get(pat_now(), sl), n = 0u, k;
     char t[16];
-    if (NOVICE && ui.note_key) {
-        easy_no("STEP SETTINGS");        /* (BEGINNER: no step menu) */
-        return;
-    }                                    /* (5 Dec 2026: BEGINNER's drum lanes their LENGTH too, 16 / 32 / 64: 0.227's
-                                          * "16 STEPS" was out of date since every drum starts 32) */
-    if ((MS_UINOHITS && ui.note_key && i == 1) || (MS_UINOCOND && ui.note_key && i == 2) || (MS_UINONUDGE && ui.note_key && i == 3))
-        return;
-    if (ui.note_key && sl_notes(ui.seq_lane) && (i || !sl_tuned(ui.seq_lane))) {   /* LOAF BREAKER: a step held, K2
-                                          * its HITS (1..4 in its step), K3 its CHANCE, K4 its NUDGE (later) */
-        uint32_t s = ui.note_key - 1u, dr = sl_drum(ui.seq_lane), ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;
-        uint8_t *b = stepb(set.pattern, dr, ks);
-        static const char *const W[4] = {"", "HITS", "COND", "NUDGE"};
-        if (!i && dr == DR_HAT) {        /* (0.9.97, FLEXOR: K1 on a hat step, HH (closed) or OH (open): right open) */
-            hat_open_set(set.pattern, ks, d > 0);
-            held_step_on();
-            ui.note_turned = 1u;
-            set_dirty = 1u;
-            say_int("HAT", (int32_t)ks + 1, "");
-            app_say(ui.msg[0], d > 0 ? "OH: OPEN" : "HH: CLOSED");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-            return;
-        }
-        if (!i)
-            return;                      /* (K1: the snare and the clap have no note) */
-        if (i == 1)
-            *b = (uint8_t)((*b & ~3u) | (uint32_t)clamp((int32_t)(*b & 3u) + (d > 0 ? 1 : -1), 0, 3));
-        else if (!MS_UINOCOND && i == 2)                 /* (LOAF BREAKER TEST: ALWAYS, 75 %, 50 %, 25 %, 1:2, 2:2, FILL, NOT FILL) */
-            *b = (uint8_t)((*b & ~0x1Cu) | (uint32_t)clamp((int32_t)(*b >> 2 & 7u) + (d > 0 ? 1 : -1), 0, 5) << 2);   /* (0.244: FILL, NOT
-                                          * FILL gone with the FILL) */
-        else
-            *b = (uint8_t)((*b & 0x1Fu) | (uint32_t)clamp((int32_t)(*b >> 5) + (d > 0 ? 1 : -1), 0, 7) << 5);
-        held_step_on();
-        ui.note_turned = 1u;
-        set_dirty = 1u;
-        seq_value(i, t);
-        say_int(W[i & 3], (int32_t)ks + 1, "");   /* ("HITS 5": the step) */
-        app_say(ui.msg[0], t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    if (ui.note_key) {
+        step_knob(1u << (ui.note_key - 1u), ui.note_key - 1u, i, d);
         return;
     }
-    if (!MS_UINONOTE && i == 0 && ui.note_key && sl_tuned(ui.seq_lane)) {   /* LOAF BREAKER: a kick step held, K1: its note, -8 .. +7
-                                          * semitones (that step of the lane's bar: K1..K4) */
-        uint32_t s = ui.note_key - 1u, ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + s;
-        int32_t v = kick_note(pat_now(), ks) + (d > 0 ? 1 : -1);
-        kick_note_set(pat_now(), ks, v);
-        held_step_on();
-        ui.note_turned = 1u;
-        set_dirty = 1u;
-        t[0] = 0;
-        v = kick_note(pat_now(), ks);
-        if (v > 0)
-            text_cat(t, "+");
-        int_text(v, t + (v > 0 ? 1 : 0));
-        text_cat(t, " ST");
-        say_int("KICK NOTE", (int32_t)ks + 1, "");
-        app_say(ui.msg[0], t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (8 Dec 2026, FLEXOR: the foot's NOTE card at each detent, as the header) */
-        return;
-    }
-    if ((MS_NOSOUND && i == 1) || (MS_NOFILL && i == 0) || (MS_NOCLR && i == 2) || (MS_NOLEN && i == 3))
-        return;
-    if (i == 1) {                        /* LOAF BREAKER: K2 what this lane plays (the drums' filter: HOME's K3 alone):
-                                          * the kick's lanes KICK 1-10, the snare's, the hat's, the clap's their
-                                          * memories, the MELODY's the pattern's instrument (a step held: its HITS) */
+    if (i == 1) {
         lane_sound_turn(d);
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (i == 3) {                        /* GLOUPI BREAKS: LENGTH, the kick 16, 32 or 64 steps, the snare 16 or 32 */
+    if (i == 3) {                        /* LENGTH: 16, 32 or 64 steps, right longer (the kick's bits say 16 and 32, the others' 32 and 64) */
         uint8_t *len = &PAT_LEN(pat_now());
-        if (sl_kick(ui.seq_lane)) {      /* the kick: 16, 32 or 64 steps, right longer */
-            uint32_t at = kick_bars(pat_now()) == 1u ? 0u : kick_bars(pat_now()) == 2u ? 1u : 2u;
-            at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), 0, 2);
+        uint32_t at = (uint32_t)clamp((int32_t)(drum_bars(pat_now(), dr) / 2u) + (d > 0 ? 1 : -1), 0, 2);
+        if (dr == DR_KICK)
             *len = (uint8_t)((*len & ~(PAT_KICK16 | PAT_KICK32)) | (at == 0u ? PAT_KICK16 : at == 1u ? PAT_KICK32 : 0u));
-        } else {                         /* the snare, the hat, the clap: 16, 32 or 64 (0.9.30), right longer */
-            uint32_t dr = sl_drum(ui.seq_lane), at = drum_bars(pat_now(), dr) / 2u;   /* (0, 1, 2) */
-            at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), 0, 2);
+        else
             *len = (uint8_t)((*len & ~(LEN_BIT[dr] | LEN64[dr])) | (at == 1u ? LEN_BIT[dr] : at == 2u ? LEN64[dr] : 0u));
-        }
         pat_lanes_out();
         seq_lane_fix();
         set_dirty = 1u;
-        seq_value(i, t);
-        app_say(NAME[i], t);
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
+    } else {
+        undo_mark(UNDO_LANE + (uint32_t)i);
+        if (i == 0) {
+            for (k = m; k; k >>= 1)
+                n += k & 1u;
+            n = (uint32_t)clamp((int32_t)n + (d > 0 ? 1 : -1), 0, 16);
+            for (m = 0u, k = 0u; k < 16u; k++)
+                if (k * n % 16u < n)
+                    m |= 1u << k;
+        } else                           /* (LOAF BREAKER: no more 8X8, 16X16, 2-STEP, HALF-TIME after it) */
+            m = d > 0 ? LANE_BEAT[dr & 3u] : 0u;
+        sl_put_on(sl, m);
     }
-    undo_mark(UNDO_LANE + (uint32_t)i);
-    if (i == 0) {
-        for (k = m; k; k >>= 1)
-            n += k & 1u;
-        n = (uint32_t)clamp((int32_t)n + (d > 0 ? 1 : -1), 0, 16);
-        for (m = 0u, k = 0u; k < 16u; k++)
-            if (k * n % 16u < n)
-                m |= 1u << k;
-    } else                               /* CLR / 4X4: left the lane's bar cleared, right four on the floor (LOAF
-                                          * BREAKER: no more 8X8, 16X16, 2-STEP, HALF-TIME after it) */
-        m = d > 0 ? LANE_BEAT[ui.seq_lane >= SL_KICK ? sl_drum(ui.seq_lane) & 3u : 0u] : 0u;
-    sl_set(pat_now(), ui.seq_lane, m);
-    pat_lanes_out();
-    set_dirty = 1u;
     seq_value(i, t);
-    app_say(NAME[i], i == 2 ? (m ? LANE_BEAT_NAME[ui.seq_lane >= SL_KICK ? sl_drum(ui.seq_lane) & 3u : 0u] : "CLEARED") : t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    app_say(LANE_NAME[i & 3], t);
 }
-/* LOAF BREAKER: SEQ held, the lane shown: + a white key 1..4, its bar copied onto that one (its steps' HITS, COND,
- * NUDGE and notes with it); + K1, the whole lane (every bar of its drum, or the break's 32 steps) a step later or
- * earlier, round; + REC, every drum lane of the pattern cleared, the break kept. SEL + SAVE undoes each */
-static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' */
+/* a drum's whole row, every bar it plays, a step later or earlier, round, its steps' own settings with it: K2 */
+static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' (FOLLOW, main.c) */
 {
     return sl < SL_KICK ? PAT_STEPS : 16u * sl_bars(p, sl);
-}
-static void seq_copy_bar(uint32_t to)
-{
-    pat_t *p = pat_now();
-    uint32_t sl = ui.seq_lane % NSEQL, from = SL_BAR[sl], s, d = sl_drum(sl);
-    char t[24] = "BAR ", n[4];
-    if (to * 16u >= lane_len(p, sl)) {
-        app_say("COPY", "NO SUCH BAR IN THE LANE");
-        return;
-    }
-    if (to == from)
-        return;
-    undo_mark(UNDO_LANE + 4u);
-    for (s = 0; s < 16u; s++) {
-        uint32_t a = from * 16u + s, b = to * 16u + s, k;
-        if (sl < SL_KICK) {
-            for (k = 0; k < 4u; k++)
-                p->st[b][k] = p->st[a][k];
-            pat_step_out(b);
-            continue;
-        }
-        *stepb(set.pattern, d, b) = *stepb(set.pattern, d, a);
-        if (d == DR_KICK)
-            kick_note_set(p, b, kick_note(p, a));
-    }
-    if (sl >= SL_KICK) {
-        drum_bar_set(p, d, to, drum_bar(p, d, from));
-        pat_lanes_out();
-    }
-    set_dirty = 1u;
-    int_text((int32_t)from + 1, n);
-    text_cat(t, n);
-    text_cat(t, " > BAR ");
-    int_text((int32_t)to + 1, n);
-    text_cat(t, n);
-    app_say("COPY", t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_rotate(int32_t d)
 {
     pat_t *p = pat_now();
     uint32_t sl = ui.seq_lane % NSEQL, n = lane_len(p, sl), dr = sl_drum(sl), s, k;
-    uint8_t on[64], sb[64], br[PAT_STEPS][4];
+    uint8_t on[64], sb[64];
     int8_t nt[64];
-    undo_mark(UNDO_LANE + 5u);
+    if (sl < SL_KICK)                    /* (the break's 32 steps: their fourth byte is the drums' lengths and bars, never to be moved) */
+        return;
+    undo_mark(UNDO_LANE + 1u);
     for (s = 0; s < n; s++) {            /* (the lane as it is) */
-        if (sl < SL_KICK) {
-            for (k = 0; k < 4u; k++)
-                br[s][k] = p->st[s][k];
-            continue;
-        }
         on[s] = (uint8_t)(drum_bar(p, dr, s >> 4) >> (s & 15u) & 1u);
         sb[s] = *stepb(set.pattern, dr, s);
         nt[s] = (int8_t)(dr == DR_KICK ? kick_note(p, s) : dr == DR_HAT ? hat_open(set.pattern, s) : 0);   /* (0.9.97:
@@ -807,42 +614,75 @@ static void seq_rotate(int32_t d)
     }
     for (s = 0; s < n; s++) {            /* (each step takes the one before it, or after it) */
         uint32_t f = (s + (d > 0 ? n - 1u : 1u)) % n;
-        if (sl < SL_KICK) {
-            for (k = 0; k < 4u; k++)
-                p->st[s][k] = br[f][k];
-            pat_step_out(s);
-            continue;
-        }
         *stepb(set.pattern, dr, s) = sb[f];
         if (dr == DR_KICK)
             kick_note_set(p, s, nt[f]);
         else if (dr == DR_HAT)
             hat_open_set(set.pattern, s, nt[f] != 0);
     }
-    if (sl >= SL_KICK) {
-        for (k = 0; k < n / 16u; k++) {
-            uint32_t m = 0u;
-            for (s = 0; s < 16u; s++)
-                m |= (uint32_t)on[(k * 16u + s + (d > 0 ? n - 1u : 1u)) % n] << s;
-            drum_bar_set(p, dr, k, m);
-        }
-        pat_lanes_out();
+    for (k = 0; k < n / 16u; k++) {
+        uint32_t m = 0u;
+        for (s = 0; s < 16u; s++)
+            m |= (uint32_t)on[(k * 16u + s + (d > 0 ? n - 1u : 1u)) % n] << s;
+        drum_bar_set(p, dr, k, m);
     }
-    set_dirty = 1u;
-    app_say("SHIFT", d > 0 ? "A STEP LATER" : "A STEP EARLIER");
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
-static void seq_clear_drums(void)
-{
-    pat_t *p = pat_now();
-    uint32_t d, b;
-    undo_mark(UNDO_LANE + 6u);
-    for (d = 0; d < NDRUMS; d++)
-        for (b = 0; b < 4u; b++)
-            drum_bar_set(p, d, b, 0u);
     pat_lanes_out();
     set_dirty = 1u;
-    app_say("DRUMS", "CLEARED, THE BREAK KEPT");
+    app_say("ROTATE", d > 0 ? "A STEP LATER" : "A STEP EARLIER");
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+/* SEL + ARP on PATTERN (24 Dec 2026, SPEC 2.3; SEQ held + a white key 1-4 before): the bar in hand copied, its steps' settings and notes with it; on another
+ * one, of any pattern, pasted: a drum's onto a drum's, the break's onto the break's, a kick's onto a key of KICK KEYS too (kq_copy). A copy of the
+ * bar itself, so its pattern may have changed or left since; emptied by its paste, and by a bank's copy: what was copied last is what is pasted */
+static struct {
+    uint8_t on, sl, pat;                 /* 1 a drum's, 2 the break's; its row, its pattern */
+    uint16_t m;                          /* a drum's steps */
+    uint8_t b[16][4];                    /* a step: a drum's, its setting, its note + 8 or its open hat; the break's, its three bytes, its ROLL */
+} clip_bar;
+static int8_t clip_bank = -1;            /* (KICK KEYS: the bank copied, -1 none) */
+static void bar_copy_paste(void)
+{
+    pat_t *p = pat_now();
+    uint32_t sl = ui.seq_lane % NSEQL, dr = sl_drum(sl), at = SL_BAR[sl] * 16u, s, k, kind = sl < SL_KICK ? 2u : 1u;
+    uint32_t paste = clip_bar.on == kind && (clip_bar.sl != sl || clip_bar.pat != pat_cur()), from = sl_drum(clip_bar.sl);
+    if (paste)
+        undo_mark(UNDO_LANE + 4u);
+    for (s = 0; s < 16u; s++) {
+        uint8_t *c = clip_bar.b[s], *b = kind == 2u ? p->st[at + s] : stepb(set.pattern, dr, at + s);
+        if (!paste) {
+            for (k = 0; k < (kind == 2u ? 3u : 1u); k++)
+                c[k] = b[k];
+            if (kind == 2u)
+                c[3] = (uint8_t)sroll_of(set.pattern, at + s);
+            else
+                c[1] = (uint8_t)(dr == DR_KICK ? kick_note(p, at + s) + 8 : hat_open(set.pattern, at + s));
+            continue;
+        }
+        for (k = 0; k < (kind == 2u ? 3u : 1u); k++)
+            b[k] = c[k];
+        if (kind == 2u) {
+            sroll_set(set.pattern, at + s, c[3]);
+            pat_step_out(at + s);
+        } else if (dr == DR_KICK)        /* (a bar with no notes: none) */
+            kick_note_set(p, at + s, from == DR_KICK ? (int32_t)c[1] - 8 : 0);
+        else if (dr == DR_HAT)
+            hat_open_set(set.pattern, at + s, from == DR_HAT && c[1]);
+    }
+    if (paste) {
+        if (kind == 1u) {
+            sl_set(p, sl, clip_bar.m);
+            pat_lanes_out();
+        }
+        clip_bar.on = 0u;
+        set_dirty = 1u;
+    } else {
+        clip_bar.on = (uint8_t)kind;
+        clip_bar.sl = (uint8_t)sl;
+        clip_bar.pat = (uint8_t)pat_cur();
+        clip_bar.m = (uint16_t)(kind == 1u ? sl_get(p, sl) : 0u);
+        clip_bank = -1;
+    }
+    app_say(paste ? "PASTED" : "COPIED", SEQ_LANE_NAME[sl]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit, or a drum step on and off */
@@ -853,7 +693,8 @@ static void seq_key(uint32_t i)          /* a white key on SEQ: the step to edit
                                           * qui joue ... rester sur une seule ligne"): a step edited, the line stays
                                           * where it is, no longer the bar playing, until stopped (as ALGORITHM) */
     if (ui.seq_lane >= SL_KICK) {
-        lane_toggle(ui.seq_lane, i);
+        sl_put_on(ui.seq_lane, sl_get(pat_now(), ui.seq_lane) ^ 1u << i);
+        lane_say(ui.seq_lane, i);
         return;
     }
     ui.seq_step = (uint8_t)(ui.seq_lane * 16u + i);
@@ -874,6 +715,7 @@ static void seq_clear(int mode)
                 p->st[k][0] = 1u;
                 p->st[k][1] = 0u;
                 p->st[k][2] &= 0xF8u;    /* (bits 3-7: the MELODY's, 0.200-0.208) */
+                sroll_set(set.pattern, k, 0u);
             }
     if (!mode) {
         for (k = SL_KICK; k < NSEQL; k++)
@@ -886,7 +728,7 @@ static void seq_clear(int mode)
             steps.b[set.pattern % NPAT][k] = 0u;
     }
     else if (mode == 1 && ui.seq_lane >= SL_KICK)
-        sl_set(p, ui.seq_lane, 0u);
+        sl_put_on(ui.seq_lane, 0u);
     pat_apply();
     set_dirty = 1u;
     app_say("CLEARED", mode == 1 ? SEQ_LANE_NAME[ui.seq_lane] : mode ? "BREAK 1-32" : "PATTERN");
@@ -903,21 +745,39 @@ static void note_name(int32_t n, char *t)   /* "C3", "F#4" (0: C3) */
 }
 static void kk_value(int i, char *t);
 static void kk_turn(int i, int32_t d);
-/* PROTOTYPE: SCENE, the pattern playing's own: K1 KICK, K2 BREAK (SAME, or its own), K3 BRK SEQ, K4 SWING */
-#if MS_SCENE
-static void poly_preset_turn(int32_t d);
-static void kick_mem_go(uint32_t n);
-static void break_ask(uint32_t i);
+/* THE P ROW, what the pattern brings with it (24 Dec 2026, SPEC 2.3; a tab, SCENE, before): K1 KICK, K2 BREAK, K3 BRK SEQ, SAME or its own, K4 SWING, one for
+ * every pattern. SAME is the knobs' left end; BREAK in the player's order, BRK SEQ in its own wheel's, THE BREAK first */
+static const char *const SCENE_NAME[4] = {"KICK", "BREAK", "BRK SEQ", "SWING"};
+static uint32_t scene_place(uint32_t i, uint32_t v, uint8_t *o, uint32_t *n)   /* scene byte v's place on its knob, 0 SAME; *n the last, o the breaks' order */
+{
+    uint32_t k;
+    if (i == 2u) {
+        *n = 1u + PL_WHEEL;
+        return v == PL_SAME ? 0u : 1u + pl_place(v);
+    }
+    if (!i) {
+        *n = KICK_MEMS;
+        return v;
+    }
+    *n = bord_list(o);
+    for (k = *n; k && o[k - 1u] + 1u != v; k--)
+        ;
+    return k;
+}
 static void scene_value(int i, char *t)
 {
-    uint32_t p = pat_cur() % NPAT_ALL, v = i ? kfxm.scb[p] : kfxm.sck[p];
+    uint8_t s[3];
+    uint32_t v;
+    scene_get(pat_cur(), s);
+    v = i == 3 ? 0u : s[i];
+    t[0] = 0;
     if (i == 3) {
         int_text(set.swing, t);
-        text_cat(t, "%");
-    } else if (i == 2)
-        pl_name(set2.pl_cur % PL_WHEEL, t);
-    else if (!v || (i && v > n_breaks))
+        text_cat(t, "% ALL");
+    } else if (i == 2 ? v == PL_SAME : !v || (i && v > n_breaks))
         text_cat(t, "SAME");
+    else if (i == 2)
+        pl_name(v, t);
     else if (i)
         text_cat(t, break_name(v - 1u));
     else {
@@ -925,64 +785,38 @@ static void scene_value(int i, char *t)
         int_text((int32_t)v, t + 5);
     }
 }
-static const char *const SCENE_NAME[4] = {"KICK", "BREAK", "BRK SEQ", "SWING"};
 static void scene_turn(int i, int32_t d)
 {
-    uint32_t p = pat_cur() % NPAT_ALL;
-    char t[16] = "";
-    if (i == 2) {
-        poly_preset_turn(d);
-        return;
-    }
+    uint8_t s[3], o[BORD_N];
+    uint32_t n, at;
+    char t[16];
     if (i == 3) {
         set.swing = (uint8_t)clamp((int32_t)set.swing + d, 50, 75);
         changed();
-    } else if (i == 1) {
-        kfxm.scb[p] = (uint8_t)clamp((int32_t)kfxm.scb[p] + (d > 0 ? 1 : -1), 0, (int32_t)n_breaks);
-        if (kfxm.scb[p] && kfxm.scb[p] - 1u != set.brk)
-            break_ask(kfxm.scb[p] - 1u);
     } else {
-        kfxm.sck[p] = (uint8_t)clamp((int32_t)kfxm.sck[p] + (d > 0 ? 1 : -1), 0, (int32_t)KICK_MEMS);
-        if (kfxm.sck[p] && kfxm.sck[p] - 1u != set.kslot)
-            kick_mem_go(kfxm.sck[p] - 1u);
+        scene_get(pat_cur(), s);
+        at = scene_place((uint32_t)i, s[i], o, &n);
+        at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), 0, (int32_t)n);
+        s[i] = (uint8_t)(i == 2 ? (at ? pl_at(at - 1u) : PL_SAME) : i && at ? o[at - 1u] + 1u : at);
+        if (i == 2)
+            pl_own_put(pat_cur(), s[2]);
+        else
+            *(i ? &kfxm.scb[pat_cur()] : &kfxm.sck[pat_cur()]) = s[i];
+        scene_in((uint32_t)i, s[i]);
     }
     set_dirty = 1u;
     scene_value(i, t);
     app_say(SCENE_NAME[i & 3], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void sv_scene_picture(const brk_status_t *st, int32_t top)
+static void seq_value(int i, char *t)    /* the card of the row in hand: P, a break's step, a drum's bar, a step held; KICK KEYS */
 {
-    char t[20] = "P";
-    uint32_t i;
-    (void)st;
-    cv_oy = -top;
-    int_text((int32_t)pat_cur() + 1, t + 1);
-    cv_text2(8, 6, &FONT_B, t, C_HI);
-    for (i = 0; i < 4u; i++) {
-        int32_t x = 4 + (int32_t)(i & 1u) * 118, y = 52 + (int32_t)(i >> 1) * 48;
-        cv_rect(x, y, 114, 44, C_BLOCK);
-        cv_text(x + 6, y + 4, &FONT_XS, SCENE_NAME[i], C_GRAY);
-        t[0] = 0;
-        scene_value((int)i, t);
-        cv_text(x + 6, y + 19, &FONT_B, t, i < 2u && t[0] == 'S' && t[1] == 'A' ? C_DIM : C_WHITE);
-    }
-    cv_oy = 0;
-}
-#else
-static void scene_value(int i, char *t) { (void)i; (void)t; }
-static void scene_turn(int i, int32_t d) { (void)i; (void)d; }
-static void sv_scene_picture(const brk_status_t *st, int32_t top) { (void)st; (void)top; }
-#endif
-static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS, REVERSE */
-{
-    const uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
+    static const char *const C[6] = {"ALWAYS", "75%", "50%", "25%", "1:2", "2:2"};
+    uint32_t sl = ui.seq_lane, dr = sl_drum(sl), v, n = 0u;
+    int32_t sg = 0;                      /* (1: a signed number of semitones, w) */
+    int32_t w = 0;
     t[0] = 0;
-    if (ui.seqv == SV_STEP) {            /* (STEP: its own) */
-        step_value(i, t);
-        return;
-    }
-    if (ui.seqv == SV_KK) {              /* (18 Dec 2026: KICK KEYS, its own) */
+    if (ui.seqv == SV_KK) {
         kk_value(i, t);
         return;
     }
@@ -990,110 +824,65 @@ static void seq_value(int i, char *t)    /* the step edited: SLICE, PITCH, HITS,
         scene_value(i, t);
         return;
     }
-    if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK, K4 its rows shown) */
-        if (i == 3)
-            text_cat(t, brk_view() == 0u ? "HIDDEN" : brk_view() == 1u ? "16 STEPS" : "32 STEPS");
-        return;
-    }
-    if (ui.seq_lane >= SL_KICK && ui.note_key) {   /* LOAF BREAKER: a step held: its NOTE, HITS, CHANCE, NUDGE */
-        uint32_t ks = SL_BAR[ui.seq_lane % NSEQL] * 16u + ui.note_key - 1u, dr = sl_drum(ui.seq_lane);
-        uint32_t sb = *stepb(set.pattern, dr, ks);
+    if (sl < SL_KICK) {
+        const uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
+        v = sroll_of(set.pattern, ui.seq_step);
         if (i == 0) {
-            if (dr == DR_HAT)            /* (0.9.97: the hat's step closed or open) */
-                text_cat(t, hat_open(set.pattern, ks) ? "OH" : "HH");
-            else if (!sl_tuned(ui.seq_lane))
-                text_cat(t, "-");
-            else {
-                int32_t v = kick_note(pat_now(), ks);
-                if (v > 0)
-                    text_cat(t, "+");
-                int_text(v, t + (v > 0 ? 1 : 0));
-                text_cat(t, " ST");
-            }
-        } else if (i == 1) {
-            int_text((int32_t)(sb & 3u) + 1, t);
-            text_cat(t, (sb & 3u) ? " HITS" : " HIT");
-        } else if ((MS_UINOCOND && i == 2) || (MS_UINONUDGE && i == 3) || (MS_UINOHITS && i == 1))
-            text_cat(t, "-");
+            if (b[0] < 2u)
+                text_cat(t, b[0] ? "LOOP" : "REST");
+            else
+                int_text(b[0] - 1, t);
+        } else if (i == 1)
+            w = (int8_t)b[1], sg = 1;
         else if (i == 2) {
-            static const char *const C[8] = {"ALWAYS", "75%", "50%", "25%", "1:2", "2:2", "FILL", "NOT FILL"};
+            text_cat(t, !v && b[2] & 6u ? "X" : SROLL_NAME[v]);
+            if (!v && b[2] & 6u)
+                int_text((b[2] >> 1 & 3) + 1, t + 1);
+        } else
+            text_cat(t, b[2] & 1u ? "ON" : "OFF");
+    } else if (ui.note_key) {            /* a step held */
+        uint32_t ks = SL_BAR[sl % NSEQL] * 16u + ui.note_key - 1u, sb = *stepb(set.pattern, dr, ks);
+        if (i == 0 && dr == DR_HAT)
+            text_cat(t, hat_open(set.pattern, ks) ? "OPEN" : "CLOSED");
+        else if (i == 0)
+            w = kick_note(pat_now(), ks), sg = 1;
+        else if (i == 1) {
+            text_cat(t, sb & 3u ? "X" : "OFF");
+            if (sb & 3u)
+                int_text((int32_t)(sb & 3u) + 1, t + 1);
+        } else if (i == 2)
             text_cat(t, C[(sb >> 2 & 7u) >= 6u ? 0u : sb >> 2 & 7u]);   /* (0.244: FILL's two, ALWAYS now) */
-        } else if (!(sb >> 5))
+        else if (!(sb >> 5))
             text_cat(t, "ON TIME");
         else {
             text_cat(t, "+");
             int_text((int32_t)(sb >> 5), t + 1);
             text_cat(t, "/16");
         }
-        return;
-    }
-    if (ui.seq_lane >= SL_KICK) {        /* a drum lane: FILL (its hits), KICK FLT, CLEAR / 4X4, LENGTH */
-        uint32_t m = sl_get(pat_now(), ui.seq_lane), n = 0u;
-        while (m) {
-            n += m & 1u;
-            m >>= 1;
-        }
-        if (i == 0) {
+    } else {                             /* a drum's bar */
+        uint32_t m = sl_get(pat_now(), sl);
+        for (v = m; v; v >>= 1)
+            n += v & 1u;
+        if (i == 0)
             int_text((int32_t)n, t);
-            text_cat(t, " HITS");
-        } else if (i == 1)
-            lane_sound_text(t);          /* (LOAF BREAKER: what the lane plays) */
-        else if (i == 2)
-            text_cat(t, LANE_BEAT_NAME[sl_drum(ui.seq_lane) & 3u]);   /* (right; left: cleared) */
-        else {
-            int_text((int32_t)(16u * sl_bars(pat_now(), ui.seq_lane)), t);
+        else if (i == 3) {
+            int_text((int32_t)(16u * sl_bars(pat_now(), sl)), t);
             text_cat(t, " STEPS");
-        }
-        return;
+        } else
+            text_cat(t, i == 1 || (m && m != LANE_BEAT[dr & 3u]) ? "< >" : m ? LANE_BEAT_NAME[dr & 3u] : "CLEAR");
     }
-    if (i == 0) {
-        if (b[0] < 2u)
-            text_cat(t, b[0] ? "LOOP" : "OFF");
-        else
-            int_text(b[0] - 1, t);
-    } else if (i == 1) {
-        int_text((int8_t)b[1], t);
+    if (sg) {
+        if (w > 0)
+            text_cat(t, "+");
+        int_text(w, t + text_n(t));
         text_cat(t, " ST");
-    } else if (i == 2) {
-        text_cat(t, "X");
-        int_text(((b[2] >> 1) & 3u) + 1, t + 1);
-    } else
-        text_cat(t, b[2] & 1u ? "REVERSE" : "FORWARD");
+    }
 }
-static void seq_turn(int i, int32_t d)
+static void seq_turn(int i, int32_t d)   /* (a break's step: K1 SLICE, K2 PITCH, K4 REVERSE; the Studio's K3 its HITS, the page's its ROLL) */
 {
     uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
-    char t[12];
-    if (ui.seqv == SV_STEP) {            /* (STEP: its own) */
-        step_turn(i, d);
-        return;
-    }
-    if (ui.seqv == SV_KK) {
-        kk_turn(i, d);
-        return;
-    }
-    if (ui.seqv == SV_SCENE) {
-        scene_turn(i, d);
-        return;
-    }
-    seq_lane_fix();
-    ui.seq_manual = 1u;                  /* (19 Dec 2026: a lane's knob turned, the same) */
-    if (SEQ_BRK) {                       /* (LOAF BREAKER, 0.234: BREAK: K4 the break's rows shown, HIDDEN, 16, 32) */
-        if (i == 3) {
-            set.brkv = (uint8_t)(BRKV_TAG | (uint32_t)clamp((int32_t)brk_view() + (d > 0 ? 1 : -1), 0, 2));
-            set_dirty = 1u;
-            seq_value(i, t);
-            app_say("BREAK STEPS", t);
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else
-            app_say("BREAK", "K4: ITS STEPS SHOWN");
-        return;
-    }
-    if (ui.seq_lane >= SL_KICK) {
-        lane_knob(i, d);
-        return;
-    }
-    if (i == 0)                          /* OFF, LOOP (follow the break), slices 1.. */
+    char t[16];
+    if (i == 0)                          /* REST, LOOP (follow the break), slices 1.. */
         b[0] = (uint8_t)clamp((int32_t)b[0] + d, 0, (int32_t)(n_slices() + 1u));
     else if (i == 1)
         b[1] = (uint8_t)(int8_t)clamp((int8_t)b[1] + d, -12, 12);
@@ -1104,8 +893,7 @@ static void seq_turn(int i, int32_t d)
     pat_step_out(ui.seq_step % PAT_STEPS);
     set_dirty = 1u;
     seq_value(i, t);
-    say_int("STEP", (int32_t)ui.seq_step + 1, "");
-    app_say(ui.msg[0], t);
+    step_say_n("STEP", ui.seq_step + 1u, t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;    /* (the knobs' values too: they show the step) */
 }
 static const char *grp_name(uint32_t g)  /* LOAF BREAKER: a group of 16 as the screen says it */
@@ -1461,18 +1249,17 @@ static void sv_numbers(int32_t y, const brk_status_t *st, int32_t at)   /* the k
         int_text((int32_t)i + 1, t);
         cv_text(sv_x(i) + (sv_w(i) - text_w(&FONT_T, t)) / 2, y, &FONT_T, t,
                 at == (int32_t)i ? C_WHITE : (i & 3u) ? C_DIM : C_GRAY);
-        if (ui.note_key == i + 1u)       /* (the key held) */
+        if (note_keys >> i & 1u)         /* (the keys held) */
             cv_rect(sv_x(i), y + 11, sv_w(i), 1, C_HI);
     }
 }
 /* (18 Dec 2026, FLEXOR: "un onglet pour créer les patterns des kick white keys, ça sera la deuxième page d'onglets de
  * SEQ ... modifier les patterns des 15 white keys + le play kick et choisir parmi 4 banques modifiables + celle de
- * base"; the keys' own rhythms EXPERT only): SEQ's page 2, KICK KEYS (ui.seqv SV_KK; SEQ again on SEQ, EXPERT).
- * ALGORITHM or SELECT the key edited (ui.kk_edit, 1-15 and 16 the kick once), the white keys its 16 steps (a bank's;
- * BASE is the built-in one, read only), K1 BANK (the one HOME › KICKS plays: BASE, BANK 1-4; kx2.kkb_sel), keys 1-15:
- * K2 GRID (1/16, or 1/8T: TRI's roll), K3 SHIFT (the steps round), K4 RESET (five detents right within 2 s: as BASE's;
- * five left: none); key 16: K2 TIMING, K3 REPEAT, K4 PITCH (kkeys.c k16_*, BASE's those of HOME › KICKS's key 16 held).
- * SEL + ARP copies the bank shown, on another pastes it (main.c kk_clip). */
+ * base"): SEQ's second tab, KICK KEYS (ui.seqv SV_KK). ALGORITHM the key edited (ui.kk_edit, 1-15 and 16 the kick once), the white keys its
+ * 16 steps (a bank's; BASE is the built-in one, read only), K1 BANK (the one HOME's KICKS plays: BASE, BANK 1-4; kx2.kkb_sel), K2 GRID (1/16, or
+ * 1/8T: TRI's roll), K3 ROTATE, K4 RESET (five detents right within 2 s: as BASE's; five left: none); key 16: K1 TIMING, K2 REPEAT, K4 PITCH, as
+ * HOME's key 16 held (kkeys.c k16_*). SEL + ARP copies the bank shown, on another pastes it; a KICK's bar copied on PATTERN is pasted on the key in
+ * hand. SEL + REC empties that key. SEL + SAVE takes a paste, a clear or a RESET back (24 Dec 2026, SPEC 2.3) */
 static void k16_turn(uint32_t n, int32_t d);
 static void k16_value(uint32_t n, char *t);
 static void kr_name(uint32_t k, char *t)     /* (key k's rhythm in words: the built-in name, or its steps) */
@@ -1517,12 +1304,44 @@ static void kk_say_key(void)
     int_text((int32_t)ui.kk_edit + 1, t + 4);
     app_say(t, ui.kk_edit >= 15u ? "THE KICK, ONCE" : kr_name_s(ui.kk_edit));
 }
-static int kk_base_say(void)             /* (BASE: read only) */
+/* what SEL + SAVE takes back here (24 Dec 2026): a key's rhythm as it was before a clear, a paste, a RESET; or, a bank pasted, the bank that was there */
+static kk_bank_t undo_bank;
+static uint8_t undo_bn, undo_bk;         /* (its number 1-4, 0 nothing; the key, 15: the whole bank) */
+static void kk_mark(uint32_t k)
 {
-    if (kkb_sel())
-        return 0;
-    app_say("BASE: BUILT IN", "K1: A BANK TO EDIT");
-    return 1;
+    undo_bank = *kk_bank();
+    undo_bn = (uint8_t)kkb_sel();
+    undo_bk = (uint8_t)k;
+}
+static void kk_undo(void)
+{
+    kk_bank_t t, *b = &kx2.kkb[(undo_bn - 1u) & 3u];
+    uint32_t k = undo_bk;
+    if (!undo_bn) {
+        app_say("UNDO", "NOTHING YET");
+        return;
+    }
+    t = *b;
+    if (k >= 15u)
+        *b = undo_bank;
+    else {
+        b->m[k] = undo_bank.m[k];
+        b->tri = (uint16_t)((b->tri & ~(1u << k)) | (undo_bank.tri & 1u << k));
+    }
+    undo_bank = t;
+    app_say("UNDO", KKB_NAME[undo_bn]);
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void kk_put(uint32_t k, uint32_t m)   /* (key k's rhythm, on the 16ths) */
+{
+    kk_bank_t *b = kk_bank();
+    kk_mark(k);
+    b->m[k] = (uint16_t)m;
+    b->tri = (uint16_t)(b->tri & ~(1u << k));
+    kk_rn = 0;
+    set_dirty = 1u;
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void kk_key_turn(int32_t d)       /* (ALGORITHM, SELECT: the key edited) */
 {
@@ -1531,22 +1350,21 @@ static void kk_key_turn(int32_t d)       /* (ALGORITHM, SELECT: the key edited) 
     kk_say_key();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static const char *kk_wait(uint32_t k)   /* (what knob k, or a step (4), waits for on the key in hand) */
+{
+    return ui.kk_edit >= 15u || !k ? 0 : !kkb_sel() ? KQ_BASE : kr_tri(ui.kk_edit) && !(k & 1u) ? KQ_TRI : 0;
+}
 static void kk_step(uint32_t j)          /* (white key j: step j of the key edited) */
 {
-    kk_bank_t *b = kk_bank();
-    uint32_t k = ui.kk_edit;
-    if (k >= 15u) {
-        app_say("KEY 16", "K2 K3 K4: ITS SETTINGS");
+    const char *w = kk_wait(4u);
+    if (w) {
+        foot_say(w);
         return;
     }
-    if (kk_base_say())
-        return;
-    if (b->tri >> k & 1u) {
-        app_say("1/8T: A ROLL", "K2 1/16 TO WRITE STEPS");
-        return;
+    if (ui.kk_edit < 15u) {
+        kk_bank()->m[ui.kk_edit] ^= (uint16_t)(1u << (j & 15u));
+        set_dirty = 1u;
     }
-    b->m[k] = (uint16_t)(b->m[k] ^ 1u << (j & 15u));
-    set_dirty = 1u;
     kk_say_key();
     ui.redraw |= RG_BLOCKS;
 }
@@ -1554,14 +1372,14 @@ static void kk_value(int i, char *t)
 {
     uint32_t k = ui.kk_edit;
     t[0] = 0;
-    if (i == 0)
+    if (k >= 15u)
+        k16_value(i == 3 ? 2u : (uint32_t)i, t);
+    else if (i == 0)
         text_cat(t, KKB_NAME[kkb_sel()]);
-    else if (k >= 15u)
-        k16_value(i == 1 ? 0u : i == 2 ? 1u : 2u, t);
     else if (i == 1)
         text_cat(t, kr_tri(k) ? "1/8T" : "1/16");
     else if (i == 2)
-        text_cat(t, kr_tri(k) ? "-" : "< >");
+        text_cat(t, "< >");
     else if (kk_rn) {
         int_text(5 - (kk_rn < 0 ? -kk_rn : kk_rn), t);
         text_cat(t, kk_rn > 0 ? " MORE >" : " MORE <");
@@ -1572,59 +1390,45 @@ static void kk_turn(int i, int32_t d)
 {
     kk_bank_t *b;
     uint32_t k = ui.kk_edit;
-    kkb_fix();
-    if (i == 0) {                        /* K1 BANK: the one HOME › KICKS plays */
+    if (k >= 15u) {                      /* key 16: TIMING, REPEAT, PITCH (BASE's too: HOME's KICKS, key 16 held) */
+        k16_turn(i == 3 ? 2u : (uint32_t)i, d);
+        return;
+    }
+    set_dirty = 1u;
+    if (i == 0) {                        /* K1 BANK: the one HOME's KICKS plays */
         kx2.kkb_sel = (uint8_t)clamp((int32_t)kkb_sel() + (d > 0 ? 1 : -1), 0, (int32_t)KKB_N);
         kk_rn = 0;
-        set_dirty = 1u;
         app_say("KICK KEYS", KKB_NAME[kkb_sel()]);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
-    if (k >= 15u) {                      /* key 16: TIMING, REPEAT, PITCH (BASE's too: HOME › KICKS's key 16 held) */
-        k16_turn(i == 1 ? 0u : i == 2 ? 1u : 2u, d);
-        ui.redraw |= RG_BLOCKS;
-        return;
-    }
-    if (kk_base_say())
+    if (kk_wait((uint32_t)i))
         return;
     b = kk_bank();
     if (i == 1) {                        /* K2 GRID */
-        if (d > 0)
-            b->tri = (uint16_t)(b->tri | 1u << k);
-        else
-            b->tri = (uint16_t)(b->tri & ~(1u << k));
+        b->tri = (uint16_t)(d > 0 ? b->tri | 1u << k : b->tri & ~(1u << k));
         app_say("GRID", kr_tri(k) ? "1/8T: TRI'S ROLL" : "1/16: THE STEPS");
-    } else if (i == 2) {                 /* K3 SHIFT: the steps round */
+    } else if (i == 2) {                 /* K3 ROTATE: the steps round */
         uint32_t m = b->m[k];
-        if (kr_tri(k)) {
-            app_say("1/8T", "NO STEPS TO SHIFT");
-            return;
-        }
-        m = d > 0 ? (m << 1 | m >> 15) & 0xFFFFu : (m >> 1 | m << 15) & 0xFFFFu;
-        b->m[k] = (uint16_t)m;
+        b->m[k] = (uint16_t)(d > 0 ? m << 1 | m >> 15 : m >> 1 | m << 15);
         kk_say_key();
     } else {                             /* K4 RESET: five detents one way within 2 s */
         uint32_t now = plat_ms();
-        if (!kk_rn || (kk_rn > 0) != (d > 0) || now - kk_rt > 2000u)
+        if ((kk_rn > 0) != (d > 0) || now - kk_rt > 2000u)
             kk_rn = 0;
         kk_rn = (int8_t)(kk_rn + (d > 0 ? 1 : -1));
         kk_rt = now;
         if (kk_rn >= 5 || kk_rn <= -5) {
-            b->m[k] = kk_rn > 0 ? KR_MASK[k] : 0u;
-            b->tri = (uint16_t)(kk_rn > 0 && k == 3u ? b->tri | 1u << k : b->tri & ~(1u << k));
-            app_say(kk_rn > 0 ? "AS BASE" : "NO KICK", kr_name_s(k));
-            kk_rn = 0;
+            int as = kk_rn > 0;
+            kk_put(k, as ? KR_MASK[k] : 0u);
+            if (as && k == 3u)
+                b->tri |= 1u << 3;
+            app_say(as ? "AS BASE" : "NO KICK", kr_name_s(k));
         } else {
             char t[16];
             kk_value(3, t);
             app_say(d > 0 ? "RESET TO BASE" : "CLEAR THE KEY", t);
-            ui.redraw |= RG_FOOT;
-            return;
         }
     }
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* a key's rhythm in its tile, here and on HOME › KICKS: a dot a 16th, a row a beat, dy apart (18 Dec 2026, FLEXOR: the
  * triplets seen as such: three a beat, spread over the row's width), now the one playing (-1 none). hot (24 Dec 2026):
@@ -1707,34 +1511,27 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
                     int dim, int held)   /* a drum's step: on in its colour, its HITS, COND, NUDGE, NOTE, OH in it */
 {
     uint16_t col = dim ? sv_dim(DR_COL[d % NDRUMS]) : DR_COL[d % NDRUMS];
+    int32_t nt = !MS_UINONOTE && d == DR_KICK && ch >= 14 ? kick_note(&pats.p[pi % NPAT], ks) : 0;
     cv_rect(x, y, w, ch, on ? col : (ks & 3u) ? C_BLOCK : C_LINE);
     if (on && !dim) {
         uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
-        for (j = 1; !MS_UINOHITS && j < hn; j++)         /* HITS: the step split */
-            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, ch - 4, C_BLACK);
-        if (!MS_UINOCOND && cd && cd < 6u)               /* COND: its lower part dark, as much as it is left out */
-            cv_rect(x + 1, y + ch - (ch - 2) * (int32_t)(cd < 4u ? cd : 2u) / 4 - 1, w - 2,
-                    (ch - 2) * (int32_t)(cd < 4u ? cd : 2u) / 4, sv_dim(col));
+        for (j = 1; !MS_UINOHITS && j < hn; j++)         /* ROLL X2-X4: the step split (its NOTE's number under it) */
+            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, C_BLACK);
+        if (!MS_UINOCOND && cd && cd < 6u) {             /* CHANCE: its lower part dark, as much as it is left out; under a NOTE's number, a line as long */
+            int32_t out = cd < 4u ? (int32_t)cd : 2, h = nt ? 2 : (ch - 2) * out / 4;
+            cv_rect(x + 1, y + ch - 1 - h, nt ? (w - 2) * out / 4 : w - 2, h, sv_dim(col));
+        }
         if (!MS_UINONUDGE && sb >> 5)                     /* NUDGE: a white mark, as late as it is */
             cv_rect(x + (w - 3) * (int32_t)(sb >> 5) / 7, y + ch - 3, 3, 3, C_WHITE);
         if (d == DR_HAT && hat_open(pi, ks))   /* OH: hollow */
             cv_rect(x + 2, y + 2, w - 4, ch / 2 - 2, C_BLACK);
-        if (!MS_UINONOTE && d == DR_KICK && ch >= 14) {  /* a kick's NOTE: its number */
-            int32_t v = kick_note(&pats.p[pi % NPAT], ks);
-            if (v) {
-                char t[4];
-                t[0] = v > 0 ? '+' : '-';
-                int_text(v > 0 ? v : -v, t + 1);
-                cv_text(x + (w - text_w(&FONT_T, t)) / 2, y + (ch - 11) / 2, &FONT_T, t, C_BLACK);
-            }
-        }
     }
     if (!on && !dim) {                   /* (8 Dec 2026, FLEXOR: a step off shows what it holds, dimmed: its NOTE's
                                           * number, its HITS, COND, NUDGE, OH, where they differ from the start) */
         uint32_t sb = *stepb(pi, d, ks), hn = (sb & 3u) + 1u, cd = sb >> 2 & 7u, j;
         uint16_t dc = sv_dim(col);
         for (j = 1; !MS_UINOHITS && j < hn; j++)
-            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, ch - 4, dc);
+            cv_rect(x + w * (int32_t)j / (int32_t)hn, y + 2, 1, nt ? 6 : ch - 4, dc);
         if (!MS_UINOCOND && cd && cd < 6u)
             cv_rect(x + 1, y + ch - 3, w - 2, 2, dc);
         if (!MS_UINONUDGE && sb >> 5)
@@ -1743,15 +1540,12 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
             cv_rect(x + 2, y + 2, w - 4, 1, dc);
             cv_rect(x + 2, y + ch / 2 - 1, w - 4, 1, dc);
         }
-        if (!MS_UINONOTE && d == DR_KICK && ch >= 14) {
-            int32_t v = kick_note(&pats.p[pi % NPAT], ks);
-            if (v) {
-                char t[4];
-                t[0] = v > 0 ? '+' : '-';
-                int_text(v > 0 ? v : -v, t + 1);
-                cv_text(x + (w - text_w(&FONT_T, t)) / 2, y + (ch - 11) / 2, &FONT_T, t, col);
-            }
-        }
+    }
+    if (nt && !dim) {                    /* a kick's NOTE: its number, on a step off too */
+        char t[4];
+        t[0] = nt > 0 ? '+' : '-';
+        int_text(nt > 0 ? nt : -nt, t + 1);
+        text_fit(&FONT_T, x - 1, y + ch - 14, w + 2, 11, t, on ? C_BLACK : col, 0);
     }
     if (now) {                           /* the step playing: a white frame */
         cv_rect(x - 1, y - 1, w + 2, 1, C_WHITE);
@@ -1764,67 +1558,90 @@ static void sv_cell(uint32_t d, uint32_t pi, uint32_t ks, int32_t x, int32_t y, 
         cv_rect(x, y + ch - 2, w, 2, C_WHITE);
     }
 }
-static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t ch, int edit)
+static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t ch, int edit)   /* (edit: in hand) */
 {
     const pat_t *p = pat_now();
     uint32_t i;
     char t[4];
-    cv_text(SQ_X - 3 - text_w(&FONT_XS, "BRK"), y + (ch - 8) / 2, &FONT_XS, "BRK", edit && ui.seq_lane < SL_KICK ? C_HI : C_GRAY);
+    cv_text(SQ_X - 3 - text_w(&FONT_XS, "BRK"), y + (ch - 8) / 2, &FONT_XS, "BRK", edit ? C_HI : C_GRAY);
     for (i = 0; i < 16u; i++) {
         uint32_t k = half * 16u + i, v = p->st[k][0];
-        int now = st->playing && st->step == (int32_t)k, sel = edit && ui.seq_lane < SL_KICK && k == ui.seq_step;
-        int32_t x = sv_x(i), w = sv_w(i);
-        cv_rect(x, y, w, ch, sel ? C_WHITE : now ? C_BLOCK_HI : (i & 3u) ? C_BLOCK : C_LINE);
-        if (sel)
-            cv_rect(x + 1, y + 1, w - 2, ch - 2, now ? C_BLOCK_HI : C_BLOCK);
+        int now = st->playing && st->step == (int32_t)k, sel = edit && k == ui.seq_step;
+        int32_t x = sv_x(i), w = sv_w(i), up = sroll_of(set.pattern, k) ? 2 : 0, dn = p->st[k][1] || p->st[k][2] & 7u ? 2 : 0;
+        cv_rect(x - sel, y, w + 2 * sel, ch, sel ? C_WHITE : now ? C_BLOCK_HI : (i & 3u) ? C_BLOCK : C_LINE);
+        if (sel)                         /* (in hand: a frame round the cell, two digits have its whole width) */
+            cv_rect(x, y + 1, w, ch - 2, now ? C_BLOCK_HI : C_BLOCK);
         t[0] = 0;
         if (v >= 2u)
             int_text((int32_t)v - 1, t);
         else
             text_cat(t, v ? "." : "-");
-        cv_text(x + (w - text_w(&FONT_XS, t)) / 2, y + (ch - 10) / 2, &FONT_XS, t,
-                now ? C_BLACK : !edit ? C_DIM : v >= 2u ? C_HI : C_GRAY);
-        if (p->st[k][2] & 7u)
+        text_fit(&FONT_T, x, y + up, w + 1, ch - up - dn, t, now ? C_BLACK : v >= 2u ? C_HI : C_GRAY, 0);
+        if (dn)                          /* (its own PITCH, REVERSE, HITS: a line at its foot; a ROLL: over it) */
             cv_rect(x + 2, y + ch - 2, w - 4, 1, now ? C_BLACK : C_AMB);
+        if (up)
+            cv_rect(x + 2, y + 1, w - 4, 1, now ? C_BLACK : C_WHITE);
     }
 }
-static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* BAR: one bar of everything, large */
+static void sv_scene_line(void)          /* THE P ROW: the pattern, its KICK, its BREAK, its BRK SEQ, in words */
+{
+    char t[16] = "P";
+    uint8_t s[3];
+    uint32_t i, on = ui.seqv == SV_SCENE;
+    scene_get(pat_cur(), s);
+    int_text((int32_t)pat_cur() + 1, t + 1);
+    cv_rect(0, 0, 28, 13, on ? C_HI : C_BLOCK);
+    text_in(0, 0, 28, 13, t, on ? C_BLACK : C_HI, 0, 0);
+    if (!s[0] && !s[1] && s[2] == PL_SAME) {
+        cv_rect(SQ_X, 0, 208, 13, C_BLOCK);
+        text_in(SQ_X, 0, 208, 13, SQ_SAME, on ? C_WHITE : C_GRAY, 0, 0);
+        return;
+    }
+    for (i = 0; i < 3u; i++) {
+        int32_t x = SQ_X + (int32_t)i * 70;
+        scene_value((int)i, t);
+        cv_rect(x, 0, 68, 13, C_BLOCK);
+        text_in(x, 0, 68, 13, t, (i == 2u ? s[2] == PL_SAME : !s[i]) ? C_DIM : on ? C_WHITE : C_GRAY, 0, 0);
+    }
+}
+static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: what it brings, its four bars' map, one bar of every row, large */
 {
     const pat_t *p = pat_now();
-    uint32_t b = sv_shown(), d, i, pb = st->playing && st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) & 3u : 9u;
+    uint32_t b = sv_shown(), d, i, pb = st->playing && st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) & 3u : 9u, sc = ui.seqv == SV_SCENE;
     cv_oy = -top;
-    for (i = 0; i < 4u; i++) {           /* the map: the four bars, each drum a line of 16, the one shown framed */
+    sv_scene_line();
+    for (i = 0; i < 4u; i++) {           /* the map: the four bars, each drum a line of 16, the one shown framed; those just written, white */
         int32_t bx = 2 + (int32_t)i * 60;
-        cv_rect(bx, 0, 56, 18, C_BLOCK);
-        if (i == b) {
-            cv_rect(bx, 0, 56, 1, C_HI);
-            cv_rect(bx, 17, 56, 1, C_HI);
-            cv_rect(bx, 0, 1, 18, C_HI);
-            cv_rect(bx + 55, 0, 1, 18, C_HI);
-        }
+        int put = put_bars >> i & 1u && plat_ms() - put_t < PUT_MS;
+        cv_rect(bx, 15, 56, 18, put ? C_WHITE : i == b ? C_HI : C_BLOCK);
+        cv_rect(bx + 1, 16, 54, 16, C_BLOCK);
         for (d = DR_UI0; d < NDR_UI; d++) {
             uint32_t nb = drum_bars(p, d), m = drum_bar(p, d, i % nb), s;
             for (s = 0; s < 16u; s++)
                 if (m >> s & 1u)
-                    cv_rect(bx + 3 + (int32_t)(s * 3u + s / 4u), 2 + (int32_t)(d - DR_UI0) * 4, 2, 3,
+                    cv_rect(bx + 3 + (int32_t)(s * 3u + s / 4u), 17 + (int32_t)(d - DR_UI0) * 4, 2, 3,
                             i < nb ? DR_COL[d] : sv_dim(DR_COL[d]));
         }
         if (i == pb)                     /* (the bar playing: a white line under it) */
-            cv_rect(bx + 3, 19, 50, 2, C_WHITE);
+            cv_rect(bx + 3, 34, 50, 1, C_WHITE);
     }
-    if (!LB_NOBRK)                       /* (LOAF KICKER: no break row) */
-        sv_brk_row(st, b & 1u, 23, 16, b < 2u);
-    for (d = DR_UI0; d < NDR_UI; d++) {       /* the drums: this bar, large */
-        int32_t y = 43 + (int32_t)(d - DR_UI0) * 26, ch = 23;
+    if (!LB_NOBRK) {                     /* (LOAF KICKER: no break row) */
+        int hand = !sc && ui.seq_lane < SL_KICK;
+        sv_brk_row(st, b & 1u, 36, 16, hand);
+        if (hand)
+            cv_rect(SQ_X, 53, 240 - SQ_X - 2, 1, C_HI);
+    }
+    for (d = DR_UI0; d < NDR_UI; d++) {  /* the drums: this bar, large */
+        int32_t y = 55 + (int32_t)(d - DR_UI0) * 24, ch = 21;
         uint32_t nb = drum_bars(p, d), db = b % nb, sl = SL_KICK + d * 4u + db, m = drum_bar(p, d, db);
-        int picked = ui.seq_lane == sl, rep = b >= nb;
+        int picked = !sc && ui.seq_lane == sl, rep = b >= nb;
         int32_t at = st->playing && st->bar64 >= 0 && (uint32_t)(st->bar64 >> 4) % nb == db ? st->bar64 & 15 : -1;
         cv_rect(0, y, 2, ch, rep ? sv_dim(DR_COL[d]) : DR_COL[d]);
         cv_text(SQ_X - 3 - text_w(&FONT_XS, DRUM_TAG[d]), y + (ch - 8) / 2, &FONT_XS, DRUM_TAG[d],
                 picked ? DR_COL[d] : rep ? C_DIM : C_GRAY);
         for (i = 0; i < 16u; i++)
             sv_cell(d, set.pattern, db * 16u + i, sv_x(i), y, sv_w(i), ch, (int)(m >> i & 1u), at == (int32_t)i, rep,
-                    picked && ui.note_key == i + 1u);
+                    picked && note_keys >> i & 1u);
         if (picked)                      /* the lane the keys edit: a line under it */
             cv_rect(SQ_X, y + ch + 1, 240 - SQ_X - 2, 1, DR_COL[d]);
     }
@@ -1901,77 +1718,6 @@ static void sv_lane_picture(const brk_status_t *st, int32_t top)   /* LANE: one 
     sv_numbers(150, st, -1);
     cv_oy = 0;
 }
-static void sv_step_picture(const brk_status_t *st, int32_t top)   /* STEP: the break's steps large, the one written next */
-{
-    const pat_t *p = pat_now();
-    uint32_t n = pat_len(), cur = rec_step % n, h, i;
-    int stopped = !st->playing;
-    char t[24];
-    cv_oy = -top;
-    for (h = 0; h < 2u; h++) {           /* its two bars, 16 steps each */
-        int32_t y = 4 + (int32_t)h * 50, ch = 40;
-        cv_text(SQ_X - 3 - text_w(&FONT_T, h ? "17" : "1"), y + 14, &FONT_T, h ? "17" : "1", C_GRAY);
-        for (i = 0; i < 16u; i++) {
-            uint32_t k = h * 16u + i, v = p->st[k][0];
-            int32_t x = sv_x(i), w = sv_w(i), c;
-            int now = st->playing && st->step == (int32_t)k, here = stopped && k == cur, out = k >= n;
-            cv_rect(x, y, w, ch, out ? C_BLACK : now ? C_BLOCK_HI : v ? C_BLOCK : (i & 3u) ? C_LINE : C_LINE);
-            if (out)
-                continue;
-            if (v >= 2u && v - 2u < blk_n) {   /* a slice: its shape, its number over it */
-                for (c = 0; c < w; c++) {
-                    int32_t a = blk_px[v - 2u][(uint32_t)c * BLK_W / (uint32_t)w] * 3 / 4;
-                    cv_rect(x + c, y + 26 - a / 2, 1, a + 1, now ? C_BLACK : C_BLOCK_HI);
-                }
-            } else if (!v && set.gate >= 100u) {   /* a REST: no new hit, the slice before rings on through it (no
-                                          * GATE): drawn as its tail, joined to it, so 3/16 reads as one block */
-                uint32_t j = k;
-                while (j > 0u && !p->st[j - 1u][0])
-                    j--;
-                if (j > 0u && p->st[j - 1u][0] >= 2u)
-                    cv_rect(i ? x - 2 : x, y + 22, i ? w + 2 : w, 9, now ? C_BLACK : C_BLOCK_HI);
-            }
-            t[0] = 0;
-            if (v >= 2u)
-                int_text((int32_t)v - 1, t);
-            else
-                text_cat(t, v ? "." : "-");
-            cv_text(x + (w - text_w(&FONT_T, t)) / 2, y + 2, &FONT_T, t,
-                    now ? C_BLACK : v >= 2u ? C_WHITE : C_DIM);
-            if ((int8_t)p->st[k][1])     /* (a pitch: an amber line) */
-                cv_rect(x + 2, y + ch - 3, w - 4, 2, C_AMB);
-            if (here) {                  /* the step the next key writes: a thick white frame */
-                cv_rect(x - 1, y - 2, w + 2, 2, C_WHITE);
-                cv_rect(x - 1, y + ch, w + 2, 2, C_WHITE);
-                cv_rect(x - 1, y, 2, ch, C_WHITE);
-                cv_rect(x + w - 1, y, 2, ch, C_WHITE);
-            }
-        }
-        for (i = 0; i < 16u; i++) {      /* (a step with a ROLL: a dot at its foot; its rate: the outline on it, K3,
-                                          * FLEXOR: "un petit point visible ... pour vérifier, passer dessus") */
-            uint32_t k = h * 16u + i;
-            int now = st->playing && st->step == (int32_t)k;
-            if (k < n && p->st[k][0] >= 2u && sroll_of(set.pattern, k)) {
-                int32_t x = sv_x(i) + (sv_w(i) - 6) / 2;
-                cv_rect(x - 1, y + ch - 10, 8, 8, now ? C_WHITE : C_BLACK);
-                cv_rect(x, y + ch - 9, 6, 6, now ? C_BLACK : C_WHITE);
-            }
-        }
-    }
-    t[0] = 0;
-    if (stopped) {
-        text_cat(t, "STEP ");
-        int_text((int32_t)cur + 1, t + 5);
-        cv_text(6, 106, &FONT_B, t, C_HI);
-        cv_text(6 + text_w(&FONT_B, "STEP 00") + 10, 104, &FONT_XS, "WHITE KEYS: A SLICE, THEN NEXT", C_GRAY);
-        cv_text(6 + text_w(&FONT_B, "STEP 00") + 10, 116, &FONT_XS, "BLACK KEY 11: A REST", C_GRAY);
-    } else {
-        cv_text(6, 106, &FONT_B, "PLAYING", C_AMB);
-        cv_text(6 + text_w(&FONT_B, "PLAYING") + 8, 110, &FONT_XS, "STOP TO WRITE STEP BY STEP", C_GRAY);
-    }
-    sv_numbers(150, st, -1);
-    cv_oy = 0;
-}
 static void draw_seq(const brk_status_t *st)
 {
     int32_t top;
@@ -1979,15 +1725,11 @@ static void draw_seq(const brk_status_t *st)
     for (top = 0; top < SQ_H; top += 60) {   /* (the canvas holds 60 rows) */
         int32_t h = SQ_H - top < 60 ? SQ_H - top : 60;
         cv_begin(240, (uint32_t)h, C_BLACK);
-        if (ui.seqv == SV_SCENE)
-            sv_scene_picture(st, top);
-        else if (ui.seqv == SV_KK)
+        if (ui.seqv == SV_KK)
             sv_kk_picture(st, top);
-        else if (!MS_NOSTEP && ui.seqv == SV_STEP)
-            sv_step_picture(st, top);
-        else if ((ui.seqv == SV_BAR && !SEQ_BRK) || (MS_NOFULL && ui.seqv != SV_LANE))
+        else if (MS_NOFULL || ui.seqv == SV_BAR || ui.seqv == SV_SCENE)
             sv_bar_picture(st, top);
-        else if (ui.seqv == SV_LANE && !SEQ_BRK)
+        else if (ui.seqv == SV_LANE)
             sv_lane_picture(st, top);
         else
             seq_picture(st, top);
@@ -1995,6 +1737,331 @@ static void draw_seq(const brk_status_t *st)
     }
 }
 
-/* its doors (ui/page.h), empty: today's code answers. S1c's to fill */
-static const page_t SQ_DOOR = {0};
-static const page_t KQ_DOOR = {0};
+/* ---- KICK KEYS: its door (ui/page.h) */
+static void kq_in(uint32_t p) { (void)p; kkb_fix(); kk_rn = 0; }
+static const char *kq_name(uint32_t p, uint32_t k)
+{
+    static const char *const N[2][4] = {{"BANK", "GRID", "ROTATE", "RESET"}, {"TIMING", "REPEAT", 0, "PITCH"}};
+    (void)p;
+    return N[ui.kk_edit >= 15u][k];
+}
+static void kq_value(uint32_t p, uint32_t k, char *t) { (void)p; kk_value((int)k, t); }
+static const char *kq_wait(uint32_t p, uint32_t k) { (void)p; return kk_wait(k); }
+static void kq_turn(uint32_t p, uint32_t k, int32_t d) { (void)p; kk_turn((int)k, d); }
+static int kq_algo(int32_t d) { kk_key_turn(d); return 1; }
+static int kq_white(uint32_t i, uint32_t down)
+{
+    if (down)
+        kk_step(i);
+    return 1;
+}
+static uint32_t kq_lit(const brk_status_t *st) { return keys_lit(st); }
+static int kq_clear(void)                /* SEL + REC: the key in hand, no kick */
+{
+    char t[8] = "KEY ";
+    if (ui.kk_edit >= 15u)
+        kk_say_key();
+    else if (!kkb_sel())
+        foot_say(KQ_BASE);
+    else {
+        kk_put(ui.kk_edit, 0u);
+        int_text((int32_t)ui.kk_edit + 1, t + 4);
+        app_say("CLEARED", t);
+    }
+    return 1;
+}
+static int kq_copy(void)                 /* SEL + ARP: a KICK's bar copied on PATTERN onto the key in hand; else the bank copied, pasted on another */
+{
+    uint32_t cur = kkb_sel(), bar = clip_bar.on == 1u && sl_kick(clip_bar.sl), paste = bar || (clip_bank >= 0 && (uint32_t)clip_bank != cur);
+    char t[8] = "KEY ";
+    if (paste && !cur) {
+        foot_say(KQ_BASE);
+        return 1;
+    }
+    if (bar && ui.kk_edit >= 15u) {
+        kk_say_key();
+        return 1;
+    }
+    if (bar) {
+        kk_put(ui.kk_edit, clip_bar.m);
+        int_text((int32_t)ui.kk_edit + 1, t + 4);
+    } else if (paste) {
+        kk_mark(15u);
+        if (clip_bank)
+            *kk_bank() = kx2.kkb[clip_bank - 1];
+        else
+            kkb_base(kk_bank());         /* (BASE: as built in, its key 16 HOME's KICKS's) */
+        set_dirty = 1u;
+    }
+    clip_bar.on = 0u;                    /* (what was copied last is what is pasted, once) */
+    clip_bank = paste ? -1 : (int8_t)cur;
+    app_say(paste ? "PASTED" : "COPIED", bar ? t : KKB_NAME[cur]);
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 1;
+}
+static void sq_draw(const brk_status_t *st, uint32_t now);
+static const page_t KQ_DOOR = {.say = KQ_SAY, .in = kq_in, .name = kq_name, .value = kq_value, .wait = kq_wait, .turn = kq_turn, .algo = kq_algo,
+                               .white = kq_white, .lit = kq_lit, .clear = kq_clear, .copy = kq_copy, .draw = sq_draw};
+
+/* ---- PATTERN (24 Dec 2026, SPEC 2.3): its door (ui/page.h). The rows by ALGORITHM, round: P (ui.seqv SV_SCENE), BRK 1-16, 17-32, each drum's bars
+ * (SV_BAR and ui.seq_lane); it always opens on the first drum's bar 1 */
+static uint32_t sq_held(void)            /* the steps held, none once the row, the pattern or the page is another */
+{
+    if (note_keys && (ui.page != PG_SEQ || ui.seqv != SV_BAR || note_at != (pat_cur() << 8 | ui.seq_lane)))
+        note_keys = 0u;
+    if (!note_keys)
+        ui.note_key = 0u;
+    return note_keys;
+}
+static void sq_in(uint32_t p)
+{
+    (void)p;
+    ui.seqv = SV_BAR;
+    ui.seq_lane = SL_FIRST;
+    (void)sq_held();
+}
+static const char *sq_name(uint32_t p, uint32_t k)
+{
+    static const char *const BRK_NAME[4] = {"SLICE", "PITCH", "ROLL", "REVERSE"};
+    uint32_t dr = sl_drum(ui.seq_lane);
+    (void)p;
+    if (ui.seqv == SV_SCENE)
+        return (LB_NOKICK && !k) || (LB_NOBRK && (k == 1u || k == 2u)) ? 0 : SCENE_NAME[k];
+    return ui.seq_lane < SL_KICK ? BRK_NAME[k] : !sq_held() ? LANE_NAME[k] : k || dr == DR_KICK || dr == DR_HAT ? HELD_NAME[dr == DR_HAT][k] : 0;
+}
+static void sq_value(uint32_t p, uint32_t k, char *t)
+{
+    (void)p;
+    if (ui.seqv == SV_BAR && ui.seq_lane < SL_KICK)
+        (void)brk_at();
+    seq_value((int)k, t);
+}
+static float sq_norm(uint32_t p, uint32_t k)
+{
+    uint32_t sl = ui.seq_lane, dr = sl_drum(sl), m;
+    int32_t v = -1, n = 1;
+    (void)p;
+    if (ui.seqv == SV_SCENE) {
+        if (k == 3u)
+            v = set.swing - 50, n = 25;
+    } else if (sl < SL_KICK) {
+        uint32_t at = brk_at();
+        foot_bip = k == 1u;
+        if (k == 1u)
+            v = (int8_t)pat_now()->st[at][1] + 12, n = 24;
+        else if (k == 2u)
+            v = (int32_t)sroll_of(set.pattern, at), n = BRK_SROLL_N - 1;
+    } else if (sq_held()) {
+        uint32_t ks = SL_BAR[sl % NSEQL] * 16u + ui.note_key - 1u, sb = *stepb(set.pattern, dr, ks);
+        foot_bip = !k && dr == DR_KICK;
+        if (foot_bip)
+            v = kick_note(pat_now(), ks) + 8, n = 16;
+        else if (k == 1u)
+            v = (int32_t)(sb & 3u), n = 3;
+        else if (k == 3u)
+            v = (int32_t)(sb >> 5), n = 7;
+    } else if (!k) {
+        for (v = 0, n = 16, m = sl_get(pat_now(), sl); m; m >>= 1)
+            v += (int32_t)(m & 1u);
+    } else if (k == 3u)
+        v = (int32_t)sl_bars(pat_now(), sl), n = 4;
+    return v < 0 ? -1.0f : (float)v / (float)n;
+}
+static void sq_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    uint32_t held = sq_held();
+    (void)p;
+    if (ui.seqv == SV_SCENE) {
+        scene_turn((int)k, d);
+        return;
+    }
+    ui.seq_manual = 1u;                  /* (19 Dec 2026, FLEXOR: "rester sur une seule ligne": until stopped, the row stays, FOLLOW or not) */
+    if (ui.seq_lane < SL_KICK) {
+        (void)brk_at();
+        if (k == 2u)
+            step_roll(ui.seq_step, d);
+        else
+            seq_turn((int)k, d);
+    } else if (held)
+        step_knob(held, ui.note_key - 1u, (int)k, d);
+    else if (k == 1u)
+        seq_rotate(d);
+    else
+        lane_knob((int)k, d);
+}
+static int sq_algo(int32_t d)
+{
+    uint32_t sl = ui.seqv == SV_SCENE ? NSEQL : ui.seq_lane;   /* (NSEQL: P, between the last row and the first) */
+    int step = step_entry();
+    do
+        sl = (sl + (d > 0 ? 1u : NSEQL)) % (NSEQL + 1u);
+    while (sl < NSEQL && ((LB_NOBRK && sl < SL_KICK) || !sl_active(pat_now(), sl)));
+    ui.seqv = sl == NSEQL ? SV_SCENE : SV_BAR;
+    ui.seq_lane = (uint8_t)(sl < NSEQL ? sl : SL_FIRST);   /* (P: EDIT opens the kick's sound, as anywhere) */
+    if (step && sl < SL_KICK)            /* (writing step by step: from there on) */
+        rec_step = (uint8_t)(sl * 16u + rec_step % 16u);
+    ui.seq_manual = 1u;
+    (void)sq_held();
+    app_say(sl == NSEQL ? "PATTERN" : SEQ_LANE_NAME[sl], sl == NSEQL ? SQ_BRINGS : "");
+    return 1;
+}
+static int sq_white(uint32_t i, uint32_t down)   /* a drum's step acts as it comes up, unless a knob turned meanwhile: then that was its own */
+{
+    int slice = ui.seqv != SV_BAR || !LB_SEQ_KEYS || step_entry();   /* (P, a break written step by step: the slices) */
+    if (i == PG_ASK)
+        return !slice;
+    if (down) {
+        if (slice)
+            return 0;
+        if (ui.seq_lane < SL_KICK)
+            seq_key(i);
+        else if (ui.rec && playing_now())   /* (REC playing: the row's drum, written at the nearest 16th) */
+            midi_drum(sl_drum(ui.seq_lane));
+        else {
+            if (!sq_held())
+                ui.note_turned = 0u;
+            note_at = (uint16_t)(pat_cur() << 8 | ui.seq_lane);
+            note_keys |= (uint16_t)(1u << i);
+            ui.note_key = (uint8_t)(i + 1u);
+        }
+    } else if (sq_held() >> i & 1u) {
+        note_keys &= (uint16_t)~(1u << i);
+        if (!ui.note_turned)
+            seq_key(i);
+        for (i = 0; !(note_keys >> (ui.note_key - 1u) & 1u) && i < 16u; i++)   /* (the cards: another one still held, or the row's) */
+            if (note_keys >> i & 1u)
+                ui.note_key = (uint8_t)(i + 1u);
+        (void)sq_held();
+    }
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 1;
+}
+static uint32_t sq_lit(const brk_status_t *st)
+{
+    static uint8_t rec, at;
+    uint32_t m;
+    if (step_entry()) {
+        if (!rec) {                      /* (REC on: written from the step in hand) */
+            rec_step = ui.seq_step;
+            step_say("REC");
+        }
+        if (at != brk_at()) {            /* (a key let go: the next step is in hand) */
+            at = ui.seq_step;
+            ui.redraw |= RG_BLOCKS | RG_FOOT;
+        }
+    }
+    rec = ui.rec;
+    if (!sq_white(PG_ASK, 0u))
+        return st->slice >= 0 && st->slice < 16 ? 1u << st->slice : 0u;
+    m = keys_lit(st);
+    return lit_head >= 0 ? (m & ~(1u << lit_head)) | 1u << (16 + lit_head) : m;
+}
+static int sq_clear(void)                /* SEL + REC: the row in hand, nothing that isn't on the page (SEL + SAVE takes it back) */
+{
+    static const uint8_t SAME[3] = {0u, 0u, PL_SAME};
+    if (ui.seqv == SV_SCENE) {
+        undo_mark(UNDO_CLEAR);
+        scene_put(pat_cur(), SAME);
+        set_dirty = 1u;
+        app_say("CLEARED", SQ_CLEAR);
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    } else
+        seq_clear(1);
+    return 1;
+}
+static int sq_copy(void)
+{
+    if (ui.seqv == SV_SCENE)
+        foot_say(SQ_COPY);
+    else
+        bar_copy_paste();
+    return 1;
+}
+static void sq_draw(const brk_status_t *st, uint32_t now)
+{
+    (void)now;
+    if (ui.seqv == SV_BAR && ui.seq_lane < SL_KICK)
+        (void)brk_at();
+    draw_seq(st);
+}
+static const page_t SQ_DOOR = {.say = SQ_SAY, .in = sq_in, .name = sq_name, .value = sq_value, .norm = sq_norm, .turn = sq_turn, .algo = sq_algo,
+                               .white = sq_white, .lit = sq_lit, .clear = sq_clear, .copy = sq_copy, .draw = sq_draw};
+
+#ifdef PLAT_HOST
+/* a scenario's: `go P`, `go K2`: PATTERN on that row (BRK1 BRK2, K1-K4, S1-S4, H1-H4, C1-C4), as ALGORITHM brings it (host.c's `go` has the tabs);
+ * `follow 0`: FOLLOW off, as a save of before may hold it (its knob is gone) */
+static const char *const SQ_ROW[NSEQL + 1u] = {"BRK1", "BRK2", "K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "H1", "H2", "H3", "H4", "C1", "C2", "C3",
+                                               "C4", "P"};
+static int sq_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t sl;
+    (void)b;
+    if (!strcmp(cmd, "follow")) {
+        set.bkeys.bk[BK_SEQ] = (uint8_t)(0xD0u | (atoi(a) ? bk_seq() & ~1u : bk_seq() | 1u));
+        return 1;
+    }
+    for (sl = 0; sl <= NSEQL && strcmp(SQ_ROW[sl], a); sl++)
+        ;
+    if (strcmp(cmd, "go") || sl > NSEQL)
+        return 0;
+    pg_go(R_SQ, 0u);
+    pg_seen();                           /* (sq_in: the first drum's bar 1) */
+    ui.seqv = sl == NSEQL ? SV_SCENE : SV_BAR;
+    ui.seq_lane = (uint8_t)(sl < NSEQL ? sl : SL_FIRST);
+    ui.seq_manual = 1u;                  /* (as ALGORITHM's hand: playing, the row stays) */
+    ui.redraw |= RG_ALL;
+    return 1;
+}
+/* and what it can expect, of the pattern in hand: `row` the row (1 P, 2 3 BRK, 4 K1 ..), `held` the steps held; `skick` `sbrk` its KICK, its BREAK (0 SAME;
+ * its BRK SEQ: `pbp`); `bar_K2` a bar's steps, a bit each; `put` the bars just written; a drum's step 1-64: `note_5` the kick's, `open_5` the hat's,
+ * `roll_K5` `chance_K5` `nudge_K5` (K S H C); the break's step 1-32: `slice_5` (0 REST, 1 LOOP, 2 + its number), `pitch_5`, `sroll_5`, `rev_5`, `hits_5` */
+static int sq_probe(const char *name, int *v)
+{
+    const pat_t *p = pat_now();
+    const char *u = strchr(name, '_');
+    uint32_t i, n, d;
+    if (!strcmp(name, "row"))
+        return *v = pg_row() != R_SQ ? 0 : ui.seqv == SV_SCENE ? 1 : ui.seq_lane + 2, 1;
+    if (!strcmp(name, "held"))
+        return *v = note_keys, 1;
+    if (!strcmp(name, "put"))
+        return *v = put_bars, 1;
+    if (!strcmp(name, "skick"))
+        return *v = kfxm.sck[pat_cur()], 1;
+    if (!strcmp(name, "sbrk"))
+        return *v = kfxm.scb[pat_cur()], 1;
+    if (!u)
+        return 0;
+    if (!strncmp(name, "bar_", 4)) {
+        for (i = SL_KICK; i < NSEQL; i++)
+            if (!strcmp(u + 1, SQ_ROW[i]))
+                return *v = (int)sl_get(p, i), 1;
+        return 0;
+    }
+    n = (uint32_t)atoi(u + 1) - 1u;
+    if (n < 64u) {
+        static const char *const N[7] = {"note", "open", "slice", "pitch", "sroll", "rev", "hits"};
+        for (i = 0; i < 7u; i++)
+            if (strlen(N[i]) == (size_t)(u - name) && !strncmp(name, N[i], (size_t)(u - name))) {
+                const uint8_t *b = p->st[n % PAT_STEPS];
+                const int a[7] = {(int)kick_note(p, n), hat_open(set.pattern, n), b[0], (int8_t)b[1], (int)sroll_of(set.pattern, n), b[2] & 1,
+                                  (b[2] >> 1 & 3) + 1};
+                return *v = a[i], 1;
+            }
+        return 0;
+    }
+    for (d = 0; d < NDRUMS && "KSHC"[d] != u[1]; d++)
+        ;
+    n = d < NDRUMS && u[1] ? (uint32_t)atoi(u + 2) - 1u : 64u;
+    if (n >= 64u)
+        return 0;
+    i = *stepb(set.pattern, d, n);
+    if (!strncmp(name, "roll_", 5))
+        return *v = (int)(i & 3u), 1;
+    if (!strncmp(name, "chance_", 7))
+        return *v = (int)(i >> 2 & 7u), 1;
+    if (!strncmp(name, "nudge_", 6))
+        return *v = (int)(i >> 5), 1;
+    return 0;
+}
+#endif

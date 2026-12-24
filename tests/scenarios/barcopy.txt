@@ -1,0 +1,283 @@
+# A BAR COPIED (24 Dec 2026, SPEC 2.3): SEL + ARP on PATTERN copies the bar in hand; on another one, of any pattern, it pastes it, its steps' ROLL, CHANCE, NUDGE and notes
+# with it, once: a drum's onto a drum's, the break's onto the break's (SEQ held + a white key before, in the pattern alone). A KICK's bar is pasted on
+# KICK KEYS too, on the key in hand. What was copied last is what is pasted. SEL + SAVE takes a paste back, on KICK KEYS too, and SEL + REC's clear of a
+# key there; BASE stays as built in.
+#   app/build/host/loaf-breaker_host tests/scenarios/barcopy.txt app/build/scenarios
+wait 4200
+expect news 0
+tap SEQ
+wait 300
+turn K4 1 10
+turn K3 1 10
+wait 60
+key w2 down
+wait 30
+turn K1 5 10
+turn K2 2 10
+turn K3 1 10
+turn K4 2 10
+wait 60
+key w2 up
+wait 60
+expect bar_K1 4373
+expect bar_K3 4369
+# bar 1 onto bar 3
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / KICK 1-16
+release SEL
+turn ALGO 2 10
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / KICK 33-48
+release SEL
+wait 60
+expect bar_K3 4373
+expect bar_K4 4369
+expect note_35 5
+expect roll_K35 2
+expect chance_K35 1
+expect nudge_K35 2
+# SEL + SAVE takes it back; once pasted there is nothing left: the next is a copy
+press SEL
+wait 40
+tap SAVE
+wait 60
+release SEL
+wait 60
+expect bar_K3 4369
+expect note_35 0
+expect roll_K35 0
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / KICK 33-48
+release SEL
+# KICK 1-16 again: another pattern's bar
+turn ALGO -2 10
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / KICK 1-16
+release SEL
+expect bar_K1 4369
+press SEL
+wait 40
+tap SAVE
+wait 60
+tap ARP
+wait 60
+expect_msg COPIED / KICK 1-16
+release SEL
+turn PRESET 1 10
+wait 200
+expect pattern 1
+expect bar_K1 0
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED
+release SEL
+expect bar_K1 4373
+expect note_3 5
+expect nudge_K3 2
+# a drum's onto another drum's: its steps and their settings, no note
+press SEL
+wait 40
+tap ARP
+wait 60
+release SEL
+turn ALGO 3 10
+wait 60
+expect row 9
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / SNARE 17-32
+release SEL
+expect bar_S2 4373
+expect roll_S19 2
+expect nudge_S19 2
+# the break's: a step's SLICE, PITCH, ROLL, REVERSE, from 1-16 onto 17-32; a drum's bar copied is not for it: a copy anew
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / SNARE 17-32
+release SEL
+go BRK1
+wait 60
+key w2 down
+wait 30
+key w2 up
+turn K1 4 10
+turn K2 -3 10
+turn K3 3 10
+turn K4 1 10
+wait 60
+expect slice_3 5
+expect pitch_3 -3
+expect sroll_3 3
+expect rev_3 1
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / BRK 1-16
+release SEL
+turn ALGO 1 10
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / BRK 17-32
+release SEL
+expect slice_19 5
+expect pitch_19 -3
+expect sroll_19 3
+expect rev_19 1
+expect lane_steps 32
+expect bar_K1 4373
+expect bar_S2 4373
+# P's row: nothing to copy there, SEL + SEQ is said
+go P
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect footsay 1
+release SEL
+# a KICK's bar onto KICK KEYS: BASE stays; BANK 1, key 3; its GRID 1/16
+go K1
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / KICK 1-16
+release SEL
+tap SEQ
+wait 200
+at KICK_KEYS
+expect kksel 0
+expect kkedit 1
+press SEL
+wait 40
+tap ARP
+wait 60
+expect footsay 1
+release SEL
+expect kkm 4369
+turn K1 1 10
+turn ALGO 3 10
+wait 60
+expect kkedit 4
+expect kktri 1
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / KEY 4
+release SEL
+expect kktri 0
+expect kkm 4373
+wait 200
+shot barcopy_kk.png
+press SEL
+wait 40
+tap SAVE
+wait 60
+expect_msg UNDO / BANK 1
+release SEL
+expect kktri 1
+expect kkm 0
+press SEL
+wait 40
+tap SAVE
+wait 60
+release SEL
+expect kktri 0
+expect kkm 4373
+# another key written since: the undo is of the key it was, alone
+turn ALGO 1 10
+wait 60
+key w1 down
+wait 30
+key w1 up
+wait 60
+expect kkm 259
+press SEL
+wait 40
+tap SAVE
+wait 60
+release SEL
+expect kkm 259
+turn ALGO -1 10
+wait 60
+expect kktri 1
+# the bank, on BANK 2; SEL + SAVE: the bank that was there
+turn ALGO 1 10
+wait 60
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg COPIED / BANK 1
+release SEL
+turn K1 1 10
+wait 60
+expect kkm 257
+press SEL
+wait 40
+tap ARP
+wait 60
+expect_msg PASTED / BANK 2
+release SEL
+expect kkm 259
+press SEL
+wait 40
+tap SAVE
+wait 60
+release SEL
+expect kkm 257
+# SEL + REC: the key empty; SEL + SAVE: back; on BASE it stays
+press SEL
+wait 40
+tap REC
+wait 60
+expect_msg CLEARED / KEY 5
+release SEL
+expect kkm 0
+press SEL
+wait 40
+tap SAVE
+wait 60
+release SEL
+expect kkm 257
+turn K1 -2 10
+wait 60
+expect kksel 0
+press SEL
+wait 40
+tap REC
+wait 60
+expect footsay 1
+release SEL
+expect kkm 257
+key w1 down
+wait 60
+expect footsay 1
+key w1 up
+expect kkm 257

@@ -9,18 +9,12 @@
 
 # S1b
 backup S1b its walk
-brkview S1b merge1: walked on S1c's PATTERN (its rows, SWING on the pattern's), passes on their simulator of 16:52
 cdj S1b its walk
 hset S1b its walk
 offback S1b its walk
 splitblend S1b its walk
 
 # S1c
-seqbsq S1c its walk
-seqfollow S1c its walk
-seqtools S1c ALGORITHM's order of SEQ's rows
-seqview S1c its walk
-stepbrk S1c its function has moved
 
 # S1d
 arpkeys S1d its walk: the tabs and the lower row (rule 8)
@@ -31,7 +25,6 @@ clip S1d its walk: the tabs and the lower row (rule 8)
 drum909 S1d its walk: the tabs and the lower row (rule 8)
 drumkeys S1d its walk: the tabs and the lower row (rule 8)
 drumkill S1d its walk: the tabs and the lower row (rule 8)
-drumrec S1d its walk: the tabs and the lower row (rule 8)
 editround S1d its walk: the tabs and the lower row (rule 8)
 flexlay S1d its walk: the tabs and the lower row (rule 8)
 fxmem S1d its walk: the tabs and the lower row (rule 8)
@@ -66,38 +59,6 @@ reclayer S1d its function has moved
 selcombo S1d its walk: PRESETS stops on the patterns written alone
 words S1d its function has moved
 xbreed S1d its walk
-assignpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-domains S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumbig S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumlab S1d to drop: its function is gone; what it says of saves goes into oldsave
-drumview S1d to drop: its function is gone; what it says of saves goes into oldsave
-ezoom S1d to drop: its function is gone; what it says of saves goes into oldsave
-flexstyle S1d to drop: its function is gone; what it says of saves goes into oldsave
-hatlab S1d to drop: its function is gone; what it says of saves goes into oldsave
-homepages S1d to drop: its function is gone; what it says of saves goes into oldsave
-keqflat S1d to drop: its function is gone; what it says of saves goes into oldsave
-kfocus S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickknob S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickknobs S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickloud S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickmakelu S1d to drop: its function is gone; what it says of saves goes into oldsave
-kickmenu S1d to drop: its function is gone; what it says of saves goes into oldsave
-kicktools S1d to drop: its function is gone; what it says of saves goes into oldsave
-knob S1d to drop: its function is gone; what it says of saves goes into oldsave
-knobpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-knobstyle S1d to drop: its function is gone; what it says of saves goes into oldsave
-kview S1d to drop: its function is gone; what it says of saves goes into oldsave
-levelall S1d to drop: its function is gone; what it says of saves goes into oldsave
-levelslice S1d to drop: its function is gone; what it says of saves goes into oldsave
-reorg S1d to drop: its function is gone; what it says of saves goes into oldsave
-seqfill S1d to drop: its function is gone; what it says of saves goes into oldsave
-skpre S1d to drop: its function is gone; what it says of saves goes into oldsave
-snarelab S1d to drop: its function is gone; what it says of saves goes into oldsave
-track S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkdel S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkempty S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkfrom S1d to drop: its function is gone; what it says of saves goes into oldsave
-trkgap S1d to drop: its function is gone; what it says of saves goes into oldsave
 
 # S2
 kickcopy S2 its function has moved
@@ -139,6 +100,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
+stagekick S2 the KICK's own chips and sentences, once its door is filled
 layout S1c 27 texts, all SEQ's own (draw_seq: its break row, +1 +2 +3); the other pages' are done. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio

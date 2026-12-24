@@ -143,7 +143,11 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_EMPTY "EMPTY"
 #define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
 #define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
+#define SQ_BRINGS "WHAT IT BRINGS WITH IT"
+#define SQ_CLEAR "KICK BREAK BRK SEQ SAME"
+#define SQ_COPY "SEL + SEQ COPIES A PATTERN"
 #define KQ_BASE "BASE STAYS: K1, A BANK"
+#define KQ_TRI "1/8T: A ROLL, NO STEPS"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"
 #define DP_WBARS "BARS FIRST: BUILD, K1"
 #define DP_WGAP "GAP FIRST: BUILD, K4"

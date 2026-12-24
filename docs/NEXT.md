@@ -2,7 +2,7 @@
 the release's notes. Emptied (this comment kept) once the release is out. -->
 
 - **A new kick engine.** EDIT opens on P, and a kick's three sources can each be made another way: **SUB** (SAW, DEEP,
-  REESE, GROWL, MOTOR, GRAVEL), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
+  REESE, GROWL, MOTOR, GRAVEL, PITCH DN, PITCH UP, MOTOR UP, CRACKLE, GRIND), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
   break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
   left end (909, 909, CLICK) nothing changes.
 - **MAKE** (P's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to

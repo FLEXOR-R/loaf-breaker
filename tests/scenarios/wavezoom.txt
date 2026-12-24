@@ -1,27 +1,112 @@
-# LOAF BREAKER: GLO MORE, PRESETS: WAVE ZOOM, how much of the past HOME's scrolling wave (PERFORM's CDJ view)
-# holds: 1/2, 2/3, 5/6, 1 (as it was), 1 1/4, 1 1/2, 2 bars. Playing, HOME's CDJ view (its default): the wave at 1/2, 1 and 2.
+# WAVE ZOOM (SYSTEM, SCREEN's DISPLAY, K3): how much of the past HOME's scrolling wave holds, 1/2, 2/3, 5/6, 1 (as it was), 1 1/4, 1 1/2, 2
+# bars, on PERFORM's wave and on KICKS' (TOP, SCROLL). Stopped, the wave's ruler says it: a beat every 60 pixels from the right at 1 bar, every
+# 120 at 1/2, every 30 at 2. Kept by SAVE; playing at each of the three, a picture.
 #   app/build/host/loaf-breaker_host tests/scenarios/wavezoom.txt app/build/scenarios
 wait 4200
+texts
+go DISPLAY
+wait 300
+expect_text WAVE ZOOM
+expect_text 1 BAR
+go PERFORM
+wait 2500
+expect_lum 179 89 170 89 60
+expect_lum 119 89 110 89 60
+expect_lum 59 89 50 89 60
+pix keep
+
+# 1/2 BAR, and no further
+go DISPLAY
+texts
+turn K3 -3 10
+wait 200
+expect_text 1/2 BAR
+turn K3 -1 10
+wait 200
+expect_text 1/2 BAR
+go PERFORM
+wait 2500
+pix other THE RULER AT 1 BAR
+expect_lum 119 89 179 89 60
+expect_lum 119 89 59 89 60
 tap PLAY
-go PERFORM
 wait 3460
-turn PRESET -3 10
-wait 200
-shot wz_more.png
-tap HOME
-wait 500
 shot wz_half.png
-go KICKS
-wait 460
-turn PRESET 3 10
+tap PLAY
+wait 300
+
+# 2 BARS, and no further
+go DISPLAY
+texts
+turn K3 6 10
 wait 200
-tap HOME
-wait 500
-shot wz_one.png
+expect_text 2 BARS
+turn K3 1 10
+wait 200
+expect_text 2 BARS
 go PERFORM
-wait 460
-turn PRESET 3 10
-wait 200
-tap HOME
-wait 500
+wait 2500
+expect_lum 209 89 200 89 60
+expect_lum 149 89 140 89 60
+expect_lum 29 89 20 89 60
+tap PLAY
+wait 3460
 shot wz_two.png
+tap PLAY
+wait 300
+
+# SAVE keeps it
+tap SAVE
+wait 1500
+reboot
+wait 4200
+go PERFORM
+wait 2500
+expect_lum 209 89 200 89 60
+expect_lum 149 89 140 89 60
+expect_lum 29 89 20 89 60
+
+# back to a bar: the ruler of the start
+go DISPLAY
+texts
+turn K3 -3 10
+wait 200
+expect_text 1 BAR
+go PERFORM
+wait 2500
+pix same THE RULER AT 1 BAR
+tap PLAY
+wait 3460
+shot wz_one.png
+tap PLAY
+wait 300
+
+# KICKS' SCROLL (SEL + HOME twice) has the same zoom
+go KICKS
+wait 200
+press SEL
+wait 40
+tap HOME
+wait 40
+tap HOME
+wait 40
+release SEL
+wait 200
+expect kkview 2
+wait 2500
+pix keep
+expect_lum 179 46 170 46 60
+expect_lum 119 46 110 46 60
+expect_lum 59 46 50 46 60
+go DISPLAY
+turn K3 -3 10
+wait 200
+go KICKS
+wait 2500
+pix other SCROLL AT 1 BAR
+expect_lum 119 46 179 46 60
+expect_lum 119 46 59 46 60
+tap PLAY
+wait 3460
+shot wz_kicks.png
+tap PLAY

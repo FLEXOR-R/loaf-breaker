@@ -45,7 +45,7 @@ expect khits >0
 press SEL
 key b1 down
 wait 1412
-expect khits <3
+expect khits <6   # (the pattern's four a bar, on each bar since 24 Dec 2026; rolled, 16)
 key b1 up
 release SEL
 wait 600

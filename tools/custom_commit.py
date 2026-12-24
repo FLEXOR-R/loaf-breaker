@@ -11,8 +11,14 @@ import re, sys
 # built in, perso/kicker); BREAK: LOAF BREAKER BREAK (LB_BREAK 1, CUSTOM BLACK's breaks, perso/break).
 #   python3 tools/custom_commit.py KICKER SPLASH SFX
 #   python3 tools/custom_commit.py BREAK SPLASH SFX VINYL
+# (24 Dec 2026, FLEXOR: "sur la black, on peut enlever un, même deux breaks sans aucun problème, le temps qu'on teste des
+# fonctions") OUT=IN, two built-in breaks' names (breaks.txt's, before the space): OUT's samples left out of the image, its
+# number kept, playing IN's under the name "=IN" (the same BPM, on the same grid): the breaks after it, the player's own, keep
+# the numbers their patterns, splits and keys are saved by.
+#   python3 tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO TOASPC=TOASLEEP175
 ED = ('BLACK', 'ORANGE', 'KICKER', 'BREAK')
-keep = [a for a in sys.argv[1:] if a not in ED]   # e.g. SPLASH SFX
+keep = [a for a in sys.argv[1:] if a not in ED and '=' not in a]   # e.g. SPLASH SFX
+swap = dict(a.split('=') for a in sys.argv[1:] if '=' in a)
 LIST = 'breaks/CUSTOM_ORANGE.txt' if 'ORANGE' in sys.argv[1:] else 'breaks/CUSTOM.txt'
 KICKER = 'KICKER' in sys.argv[1:]
 s = open('app/lb_custom.h').read()
@@ -35,4 +41,12 @@ for l in open('breaks/breaks.txt'):
         l = ('*' if on else '-') + l[1:]
     out.append(l)
 assert (want or KICKER) and seen == set(want), set(want) - seen
+IN = re.compile(r'^(\*=?\s+)(\S+)(\s+)(\S+)(\s+\d+\s+\d+\s+)(.*\S)\s*$')
+for a, b in swap.items():
+    at = {m.group(6).split()[0]: (i, m) for i, m in ((i, IN.match(l)) for i, l in enumerate(out)) if m}
+    (i, x), (_, y) = at[a], at[b]
+    assert x.group(4) == y.group(4), (a, b, 'not the same BPM')
+    name = '=' + y.group(6)
+    name = name if len(name) < 12 else name.rstrip('0123456789 ')   # (11 characters at most: its tempo left out)
+    out[i] = x.group(1) + y.group(2) + x.group(3) + x.group(4) + x.group(5) + name + '\n'
 open('breaks/breaks.txt', 'w').write(''.join(out))

@@ -1,0 +1,808 @@
+# THE STAGE, EDIT'S KICK: its seven tabs and the parts of each (24 Dec 2026, SPEC 1.2 rule 8, 2.0, 2.2), checked as stage.txt does the
+# other pages. The five stages out of use (GRIT, HARM, WRECK, WAVE, DRIVE ENV) are out of their rows here
+#   app/build/host/loaf-breaker_host tests/scenarios/stagekick.txt app/build/scenarios
+wait 4200
+turn K1 1
+wait 300
+# two patterns with something in them, so that PRESETS has where to go; a MOTION, so that its tab is there; nothing is switched off
+pg PATTERN
+wait 100
+turn PRESET 1
+wait 200
+expect pattern 1
+tap REC
+wait 600
+tap HOME
+wait 100
+tap PLAY
+wait 600
+key w5 down
+wait 200
+key w5 up
+wait 200
+tap PLAY
+wait 200
+tap REC
+wait 600
+expect recording 0
+pg PATTERN
+turn PRESET -1
+wait 200
+expect pattern 0
+motab 1
+
+# EDIT: PRESET ATTACK BODY TAIL DIST EQ KICK_FX
+texts
+tap EDIT
+wait 200
+at PRESET 0
+expect title 1
+expect_text EDIT  PRESET
+expect_text THREE CHOICES MAKE THE KICK
+wait 1200
+cards
+pix lit PRESET
+texts
+turn ALGO 1
+wait 200
+at PRESET 1
+expect chip 1
+expect chips 4
+expect_text A BASE PUSHED THROUGH A DIRT
+wait 1200
+cards
+pix lit PRESET_1
+texts
+turn ALGO 1
+wait 200
+at PRESET 2
+expect chip 2
+expect chips 4
+expect_text EVEN THE TWENTY, OR JUST THIS ONE
+wait 1200
+cards
+pix lit PRESET_2
+texts
+turn ALGO 1
+wait 200
+at PRESET 3
+expect chip 3
+expect chips 4
+expect_text THE REST OF WHAT A KICK CAN USE
+wait 1200
+cards
+pix lit PRESET_3
+texts
+turn ALGO 1
+wait 200
+at PRESET 0
+expect chip 0
+expect chips 4
+expect_text THREE CHOICES MAKE THE KICK
+texts
+turn ALGO -1
+wait 200
+at PRESET 3
+expect chip 3
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at PRESET 2
+expect chip 2
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at PRESET 1
+expect chip 1
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at PRESET 0
+expect chip 0
+expect chips 4
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at PRESET
+texts
+turn SELECT 1
+wait 200
+at ATTACK 0
+expect title 1
+expect_text EDIT  ATTACK
+expect_text THE FIRST MOMENT, LAID ON TOP
+wait 1200
+cards
+pix lit ATTACK
+texts
+turn ALGO 1
+wait 200
+at ATTACK 1
+expect chip 1
+expect chips 3
+expect_text THE THUMP ON TOP OF THE SUB
+wait 1200
+cards
+pix lit ATTACK_1
+texts
+turn ALGO 1
+wait 200
+at ATTACK 2
+expect chip 2
+expect chips 3
+expect_text A SHORT KNOCK BESIDE THE HIT
+wait 1200
+cards
+pix lit ATTACK_2
+texts
+turn ALGO 1
+wait 200
+at ATTACK 0
+expect chip 0
+expect chips 3
+expect_text THE FIRST MOMENT, LAID ON TOP
+texts
+turn ALGO -1
+wait 200
+at ATTACK 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at ATTACK 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at ATTACK 0
+expect chip 0
+expect chips 3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at ATTACK
+texts
+turn SELECT 1
+wait 200
+at BODY 0
+expect title 1
+expect_text EDIT  BODY
+expect_text THE LOW WAVE THAT CARRIES IT
+wait 1200
+cards
+pix lit BODY
+texts
+turn ALGO 1
+wait 200
+at BODY 1
+expect chip 1
+expect chips 4
+expect_text FROM HOW HIGH IT FALLS, AND WHERE TO
+wait 1200
+cards
+pix lit BODY_1
+texts
+turn ALGO 1
+wait 200
+at BODY 2
+expect chip 2
+expect chips 4
+expect_text ROUND OR SQUARE, HELD, UNEVEN
+wait 1200
+cards
+pix lit BODY_2
+texts
+turn ALGO 1
+wait 200
+at BODY 3
+expect chip 3
+expect chips 4
+expect_text A BASS BETWEEN THE KICKS
+wait 1200
+cards
+pix lit BODY_3
+texts
+turn ALGO 1
+wait 200
+at BODY 0
+expect chip 0
+expect chips 4
+expect_text THE LOW WAVE THAT CARRIES IT
+texts
+turn ALGO -1
+wait 200
+at BODY 3
+expect chip 3
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at BODY 2
+expect chip 2
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at BODY 1
+expect chip 1
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at BODY 0
+expect chip 0
+expect chips 4
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at BODY
+texts
+turn SELECT 1
+wait 200
+at TAIL 0
+expect title 1
+expect_text EDIT  TAIL
+expect_text WHAT RINGS AFTER THE HIT
+wait 1200
+cards
+pix lit TAIL
+texts
+turn ALGO 1
+wait 200
+at TAIL 1
+expect chip 1
+expect chips 4
+expect_text WHERE THE KICK STOPS
+wait 1200
+cards
+pix lit TAIL_1
+texts
+turn ALGO 1
+wait 200
+at TAIL 2
+expect chip 2
+expect chips 4
+expect_text CHOPPED, AND THE ROLLS' SUB
+wait 1200
+cards
+pix lit TAIL_2
+texts
+turn ALGO 1
+wait 200
+at TAIL 3
+expect chip 3
+expect chips 4
+expect_text ANOTHER KICK'S ATTACK ON THIS ONE
+wait 1200
+cards
+pix lit TAIL_3
+texts
+turn ALGO 1
+wait 200
+at TAIL 0
+expect chip 0
+expect chips 4
+expect_text WHAT RINGS AFTER THE HIT
+texts
+turn ALGO -1
+wait 200
+at TAIL 3
+expect chip 3
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 2
+expect chip 2
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 1
+expect chip 1
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at TAIL 0
+expect chip 0
+expect chips 4
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at TAIL
+texts
+turn SELECT 1
+wait 200
+at DIST 0
+expect title 1
+expect_text EDIT  DIST
+expect_text THE WHOLE KICK PUSHED HARD
+wait 1200
+cards
+pix lit DIST
+texts
+turn ALGO 1
+wait 200
+at DIST 1
+expect chip 1
+expect chips 5
+expect_text THE SHAPE, FINER
+wait 1200
+cards
+pix lit DIST_1
+texts
+turn ALGO 1
+wait 200
+at DIST 2
+expect chip 2
+expect chips 5
+expect_text A SECOND ONE, FOR THE HIGHS
+wait 1200
+cards
+pix lit DIST_2
+texts
+turn ALGO 1
+wait 200
+at DIST 3
+expect chip 3
+expect chips 5
+expect_text THE LOWS KEPT OUT OF THE DIRT
+wait 1200
+cards
+pix lit DIST_3
+texts
+turn ALGO 1
+wait 200
+at DIST 4
+expect chip 4
+expect chips 5
+expect_text THE FINAL CLIP
+wait 1200
+cards
+pix lit DIST_4
+texts
+turn ALGO 1
+wait 200
+at DIST 0
+expect chip 0
+expect chips 5
+expect_text THE WHOLE KICK PUSHED HARD
+texts
+turn ALGO -1
+wait 200
+at DIST 4
+expect chip 4
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at DIST 3
+expect chip 3
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at DIST 2
+expect chip 2
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at DIST 1
+expect chip 1
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at DIST 0
+expect chip 0
+expect chips 5
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at DIST
+texts
+turn SELECT 1
+wait 200
+at EQ 0
+expect title 1
+expect_text EDIT  EQ
+expect_text BEFORE THE DIRT: IT SHAPES IT
+wait 1200
+cards
+pix lit EQ
+texts
+turn ALGO 1
+wait 200
+at EQ 1
+expect chip 1
+expect chips 3
+expect_text BETWEEN DRIVE AND DISTO
+wait 1200
+cards
+pix lit EQ_1
+texts
+turn ALGO 1
+wait 200
+at EQ 2
+expect chip 2
+expect chips 3
+expect_text AFTER THE DIRT
+wait 1200
+cards
+pix lit EQ_2
+texts
+turn ALGO 1
+wait 200
+at EQ 0
+expect chip 0
+expect chips 3
+expect_text BEFORE THE DIRT: IT SHAPES IT
+texts
+turn ALGO -1
+wait 200
+at EQ 2
+expect chip 2
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at EQ 1
+expect chip 1
+expect chips 3
+texts
+turn ALGO -1
+wait 200
+at EQ 0
+expect chip 0
+expect chips 3
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at EQ
+texts
+turn SELECT 1
+wait 200
+at KICK_FX 0
+expect title 1
+expect_text EDIT  FX
+expect_text AN EFFECT ON THIS KICK ALONE
+wait 1200
+cards
+pix lit KICK_FX
+texts
+turn ALGO 1
+wait 200
+at KICK_FX 1
+expect chip 1
+expect chips 2
+expect_text A SECOND ONE, AFTER FX1
+wait 1200
+cards
+pix lit KICK_FX_1
+texts
+turn ALGO 1
+wait 200
+at KICK_FX 0
+expect chip 0
+expect chips 2
+expect_text AN EFFECT ON THIS KICK ALONE
+texts
+turn ALGO -1
+wait 200
+at KICK_FX 1
+expect chip 1
+expect chips 2
+texts
+turn ALGO -1
+wait 200
+at KICK_FX 0
+expect chip 0
+expect chips 2
+press SEL
+turn SELECT 7
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect pattern 1
+press SEL
+turn SELECT -7
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at KICK_FX
+# round, and back, a detent a tab, none lost
+turn SELECT 1
+wait 40
+at PRESET
+turn SELECT -1
+wait 40
+at KICK_FX
+turn SELECT -1
+wait 40
+at EQ
+turn SELECT -1
+wait 40
+at DIST
+turn SELECT -1
+wait 40
+at TAIL
+turn SELECT -1
+wait 40
+at BODY
+turn SELECT -1
+wait 40
+at ATTACK
+turn SELECT -1
+wait 40
+at PRESET
+turn SELECT 22 4
+wait 60
+at ATTACK
+turn SELECT -15 4
+wait 60
+at PRESET

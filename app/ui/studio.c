@@ -419,7 +419,7 @@ static int ed_step(const uint8_t *u)
             say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)want + 1, "");
     } else if (op == 6u) {
         ok = undo_idx < NPAT;
-        undo_swap();
+        undo_pattern();                  /* (the pattern's, whatever page the FM-1 shows) */
     }
     ui.seq_lane = lane;
     ui.seq_step = step;

@@ -1074,6 +1074,11 @@ have until you turn them. Each kick its own, kept with SAVE, copied with SEL + A
 | GROWL | Torn at each of its waves: it growls under the kick | How torn |
 | MOTOR | An engine, its pulses in the tempo | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (it slows down and dies) |
 | GRAVEL | Torn another way at each wave: broken concrete | How torn |
+| PITCH DN | It falls onto the note again at each step, a lump of the kick's dirt with it: small kicks rolling behind the kick | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (each step twice as long as the last) |
+| PITCH UP | The note and the dirt climb together over each step, then start again from the bottom | 1/32, 1/16T, 1/16, 1/8T, 1/8, RUSH (three climbs, each shorter) |
+| MOTOR UP | An engine pulling away: its strokes closer and closer until the next kick, the note climbing with them | 3, 4 or 6 strokes a beat; 2+2, 3+3, 2+2+2: the run two or three times a beat |
+| CRACKLE | Something loose that the SUB throws about: it knocks, never twice alike, the same at every kick | How often and how bright: 22 to 16 knocks a second, their note climbing |
+| GRIND | Two dirts by turns: half of each step in the kick's own dirt, half in a low growl | 1/32, 1/16T, 1/16, 1/8T, 1/8, 3+3+2 |
 
 | K3 PUNCH | The note falls | Its own knob (ATTACK › PUNCH K4) |
 | --- | --- | --- |
@@ -1158,7 +1163,7 @@ The tail modes:
 - **CLASSIC**: the kick fades before its distortion, so the distortion changes colour as it falls (the tail "talks").
 - **CLEAN**: the distortion works on a steady sound and the fade comes after it: one note from the hit to the end,
   no "goofy" tail. TERROR's mode.
-- **SPLIT**: the dirty body, then at SPLIT AT a clean sine on the SUB's note: a hard hit and a round sub after it.
+- **SPLIT**: the dirty body, then at SPLIT AT a clean sine on the SUB's note: a hard hit and a round sub after it. One of P's SUBs goes on growling over it.
 - **DIRTY**: the other way: a tight hit, the drive rising over DIRT RISE, the tail dirtier as it falls.
 - **CHOP**: as CLASSIC, then at CHOP AT the tail falls away fast on a curve: shorter and tighter, never just cut.
 
