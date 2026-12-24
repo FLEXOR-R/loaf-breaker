@@ -223,6 +223,9 @@
     FLEXOR's rule of 29 Nov on a break during a build is as it was: the last pattern before the drop keeps the break playing); a pattern of four bars
     after another had the next one's break from its third bar (scene_poll looked at its place before the pattern had begun). Probe `bheard`: the break
     really playing, 1 + its number, by its name (`brk` is the one asked for). Scenarios scenechain, scenedrop.
+  - A new FM-1's P2 is the SPEC's JUNGLE (KICK 2 on 1 and 11, AMEN10, BRK SEQ JUNGLE; 24 Dec 2026): it was P1 over again, KICK 1 on every beat, so the
+    hint TURN PRESETS, ANOTHER TRACK, changed nothing at its first detent, and C1 (P2 P3 P2 P4) played it half of the time. The seven others wait for S6's
+    table. Levels of the eight in the simulator, 6 s each: P1 -24.8 dB, the others -22.3 to -19.2 (S6: P1's own KICK 14). Scenario fresh.
   - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
     seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
     after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.
