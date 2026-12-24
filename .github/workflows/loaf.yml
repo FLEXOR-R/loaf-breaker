@@ -14,7 +14,7 @@ name: LOAF BREAKER
 on:
   push:
     branches: [loaf, dev, "perso/**"]   # (perso/NAME: a PERSO draft of its own, FLEXOR 0.9.75; the site's atelier/ installs it)
-    paths-ignore: ["breaks/tests/**", ".github/workflows/tests.yml", "CLAUDE.md"]   # (the break tests' own: tests.yml)
+    paths-ignore: ["breaks/tests/**", ".github/workflows/tests.yml", "CLAUDE.md", "docs/notes/**"]   # (the break tests' own: tests.yml)
   workflow_dispatch:
 
 permissions:

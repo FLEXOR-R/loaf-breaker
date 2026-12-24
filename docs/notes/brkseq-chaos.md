@@ -1,0 +1,202 @@
+# BRK SEQ (POLY), CHAOS, CHAOS+, SHRED
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- CHAOS (24 Nov 2026, 0.9.75, FLEXOR: "un mathcore lite ... pour rajouter du chaos", the break, not the drums): HOME's last tab (PG_CHAOS, after SPLIT; BEGINNER too; HOME passes over it while the TUTORIAL runs: `tut_on`), global.c `chaos_value` / `chaos_turn` / `draw_chaos`; brk.c `brk_auto_roles` (CHOPPAH's MATHCORE Slice Map, `mc_auto_roles`, MPL: credited) into brk_break_t.roles at every break_load (the split's too), `brk_chaos` (packed: amount, MATH N, rolls, seed) applied in on_step after the generator: `ch_swap` (another slice of the same role), reverse from 50, ratchet ×3 snares / ×2 hats, MATH's q (each bar's first N 16ths), seeded by the loop step (`ch_hash`: the same chaos every loop); kx2.ch_tag / chaos[4] (CH_TAG 0xC4, in rsv4), `chaos_push`; RESET ALL off. Probes chaos cmath crolls cseed rkick rsnare rhat; test_chaos; scenario chaos. Image 555,440 B, RAM 90,172.
+- CHS (24 Nov 2026, 0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec un on / off pour le chaos"): `BKF_CHS`, last in BKF_* (a press: HOME › CHAOS off, its settings kept, then on; on with nothing set, CHAOS 40; lit while CHAOS is heard), CUSTOM / SEL BLACK / REC only; kx2.ch_sw (CH_SW 0xE0 | 1 off, rsv4's first byte; anything else on), app.c `chaos_off` in chaos_push; a CHAOS knob turned turns it on; RESET ALL on. Probe chsw; scenario chskey (and the scenarios turning K3 left of R8 one more). Image 555,856 B.
+- CHAOS+ (27 Nov 2026, 0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore en gardant l'idée";
+  "ok pour la page CHAOS +"; "ok pour le comportement de la touche noire quand elle est maintenue"): HOME › CHAOS's
+  second part (`ui.chpg` 1, not a page of its own: HOME on CHAOS goes to CHAOS+, then PERFORM; the tabs narrower in
+  EXPERT, pad 2 gap 2, so the five fit), global.c `CH2_NAME`, `CH_EVOLVE` .. `CH_COLOR`, `chaos_turn` both parts,
+  `chaos_style` / `CH_STYLE` (PRESETS on CHAOS: LIGHT, ODD METER, BREAKCORE, STUTTER, GLITCH, FILLS; no "mathcore" on
+  the screen, FLEXOR), `chaos_preset_turn` (CHAOS+'s PRESETS: PRINT, five detents right within 2 s, `chaos_print`:
+  brk_chaos_peek over every step, pat_read_back, undo_mark(UNDO_RANDOM), CHAOS off; CUT isn't kept: st[k][2]'s bits
+  3-7 may hold 0.200-0.208's melody). Stored in set2.ch: [0] EVOLVE 0-4, [1] TARGET, [2] WHERE, [3] COLOR, [4] bit 0
+  CHS LATCH OFF, bit 1 MATH SHIFT, [5] the style picked last (1 + n). dsp brk.c `brk_chaos2` (packed, brk.h),
+  `ch_where`, `ch_mathq`, `ch_apply` (on_step's and `brk_chaos_peek`'s), the big rolls' `rat_dp`, CUT the slice's
+  gate a quarter. The CHS key: K1 LATCH, K2 SEED (pads.c), `ui.pad_focus` while held (its knobs win over SEL / REC +
+  K, as every held key's with knobs). Probes chpg chev chtg chwh chco chfl chsty pslices; scenario chaosplus; engine
+  test (TARGET NO KICK, WHERE BAR 2, EVOLVE). Image 551,412 B.
+- BRKCORE, named SHRED on the screen and in the docs (29 Nov 2026, FLEXOR: "trouver un autre nom"; the black keys SHR, the
+  move, and SCH, the scheme on / off, POLY's switch since 1 Dec 2026) (29 Nov 2026, a TEST, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; after his
+  BREAKCORE LAB https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store `bclab/choix`, "sans énormément de
+  convictions": DRILL BURST and REVERSE kept, SNARE RUSH no; then "envoie un test comme si j'avais dit oui à tout"):
+  HOME's tab after CHAOS+, the CHAOS page's third part (ui.chpg 2; HOME: CHAOS, CHAOS+, BRKCORE, PERFORM; the tabs
+  PERFORM GEN SPLIT CHAOS CHAOS+ BRKCORE, GENERATOR in full where it fits), global.c `BC_*`, chaos_value / chaos_turn /
+  draw_chaos / `bc_print` for chpg 2. dsp brk.c `brk_bcore` (scheme | move << 8 | every << 16, app.c chaos_push from
+  set2.bc[4]), `BC_SEG` / `BC_SCH` / `BC_MOVE` (a byte a 16th: kind bits 0-2 hold K S H G L silence stop, code 3-6 a
+  BRK_SROLL_* roll or 10 rise, 11 rush, 12 dive, 13 / 14 octave, 15 cut, bit 7 reversed; made by the session's gen.py
+  from the lab's patterns; every scheme a whole number of bars: VENETIAN 7 two 7/4 phrases and an 8-step fill, ODD 5/8
+  three bars and a 5/8 bar with its fill, 64 steps each, FLEXOR: "les schemes font se décaler le break par rapport au
+  kick"), `bc_at` (a move over the bar's last 16ths when fired by `brk_bcore_fire` or EVERY; the
+  scheme otherwise, from the pattern's start), `bc_step` (the roles by the Slice Map, `bc_role`), the rolls' `sr_dp` /
+  `sr_acc`, the tape stop's `bc_tape` / `bc_tdec` (back to 1 at the pattern's own 16th: a TAPE STOP move
+  with the scheme off left the break stopped until the TEST after 0.9.103-test21, FLEXOR: "le son ne suit pas"); `brk_bcore_peek` for PRINT. `BKF_BRC` (SHR) then `BKF_SCH` last in BKF_* (the K3
+  left-of-R8 scenarios one more each, and chaos's HOME count). Six schemes (FLEXOR: DRILL, VENETIAN 7, TAPE STOP, EVENT
+  128 out): AMEN CUT RUSH ODD 5/8 REVERSE HALF DOUBLE STUTTER, BC_SCH four bars each, every bar 16 16ths (gen.py asserts it: AMEN CUT's last bar was 17 until
+  the TEST after 0.9.103-test20, FLEXOR: "le amen cut décalait"); set2.bc[3] `BC_TAG` 0x80 | bit 0
+  `bc_off` (SCH: the scheme off, kept; K1 turned or PRINT on again); untagged (a TEST's ten) remapped by app.c `bc_fix`
+  at load. Probe bcoff. Image 580,216 B (~1.3 KB left). Probes bcsch bcmove bcmv; engine test test_bcore;
+  scenario brkcore. Image 579,936 B (~1.6 KB left). FLEXOR to say what stays.
+  Eight more schemes (30 Nov 2026, FLEXOR: "des presets un peu comme amen cut ... un style de break un peu agressif
+  qui fait vraiment varier le break de base"), on the loop's own slices (gen.py's L): HARD CUT SKIPPY FLIP STABS DOUBLE
+  PITCH JUMP KICK PUSH SNARE SPRAY (BRK_BC_SCHEMES 14; BC_SCH uint16_t, BC_SEG past 255).
+  The schemes POLY's presets (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt
+  qu'il y ait deux schemes ... dans l'onglet shred, il n'y ait pas de double"): SHRED K1 MOVE (set2.bc[1]), K2 EVERY
+  (bc[2]), PRESETS nothing (PRINT, bc_print, gone); app.c chaos_push sends no scheme (set2.bc[0] kept, unread; a saved
+  scheme on became its POLY preset once: `bc_to_poly`, bc[3] bit 1); the engine's scheme code and tables stay (POLY's
+  presets read them, `brk_bcore_scheme`). The SCH key POLY off / on as PLY (main.c, pads.c bkf_lit), passed over in
+  ovl.c's three pickers (a key set to it keeps working); the K3 left-of-R8 scenarios one fewer.
+- POLY (30 Nov 2026, a TEST, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos ... enleve le "live"
+  ... dans HOME"; POLY his pick; AMEN20 164 out for the room, his pick: six breaks; the euclidean lanes of that day
+  replaced 1 Dec 2026, FLEXOR: "on va aller dans une direction différente de mathcore, dans l'onglet poly tu va mettre
+  un séquenceur comme dans SEQ et me laisser placer chaque drum de break sur 16 pas ... longueurs réglables de 16, 32
+  et 64 seulement ... une touche noire pour désactiver POLY comme le chaos ... un system de 16 patterns indépendants des
+  patterns de SEQ"): the CHAOS page's fourth part (ui.chpg 3, after SHRED; HOME's tabs PERFORM GEN SPLIT CHAOS CHAOS+
+  SHRED POLY, no LIVE label: main.c's tab row from x 2 on HOME_PG). Three lanes of steps of the Slice Map's roles, K S
+  H (dsp brk.c `brk_poly` length code 0..2 | RATE << 2, `brk_poly_steps` a lane's 64 bits in two words, `brk_poly_mix`
+  ON | GAPS << 1 | VARY << 8, `pl_step` in on_step after SHRED's scheme, a SHRED move winning; the snare first, then
+  the kick, then the hat; GAPS HOLD a step with on 0, BREAK the pattern's). app.c `pl_pat_t` (32 B: st[3][8], len, rate,
+  vary, gaps), set2.pl[PL_PATS 16] / pl_cur / pl_off (bit 0, the PLY key), `poly_now`, `poly_heard`, `pl_empty`,
+  `poly_push` (chaos_push calls it); set2's ptest[17] the 30 Nov TEST's bytes, unread. global.c `poly_*`: rows as SEQ's
+  lanes (ui.plane lane * 4 + bar, PL_MIX 12; `pl_row`, ALGORITHM `poly_row_turn`), white keys `poly_key` (common.c
+  slices_page false there, seq.c keys_lit `poly_keys_lit`), K1 LENGTH (longer: new bars a copy when empty), K2 HITS (the
+  lane rewritten evenly), K3 ROTATE, K4 RATE; MIX K1 VARY, K2 GAPS, K3 CLEAR (K4 left since 2 Dec 2026, K3 PICK), K4 COPY (five detents right, to the next
+  pattern); PRESETS P1-P16 (`pl_next`, in at the bar's last 16th: `poly_frame`); an edit turns POLY on again.
+  CHAOS and CHAOS+ on POLY's hits (1 Dec 2026, FLEXOR: "rendre les paramètres de chaos + effectifs sur le poly ... des
+  variations équilibrées pour faire varier le live"): on_step's ch_apply runs on them as on the pattern's (it did from
+  the start: CHAOS+ alone does nothing, CHAOS's AMOUNT or ROLLS must be up); MATH (and SHIFT, WHERE) on the lanes'
+  position `pp` before pl_step. Engine test test_poly (ROLLS, MATH).
+  Built-in presets (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des
+  presets fournis ... comme une roue, ça revient à son point de départ"): app.c `PL_PRE[PL_NPRE 12]` (AMEN TWO STEP
+  JUNGLE BREAKBEAT HALFTIME GABBER 3:3:2 STUTTER TRIPLETS BROKEN DRILL ROLLER; append, never reorder: pl_cur 16 + n is
+  saved), PRESETS' wheel `PL_WHEEL` (P1-P16 then the presets, round both ways), `pl_now` (a preset played from RAM
+  `pl_scr`, loaded when picked: edits heard, not saved), `pl_name`; MIX's CLEAR on a preset puts it back, COPY puts it
+  in the first empty pattern (none: NO EMPTY PATTERN). Scenario poly (ppat 16 AMEN, 27 ROLLER).
+  Every lane 32 steps to start (1 Dec 2026, FLEXOR: "la taille par défaut de tous les patterns et presets de poly sera
+  32 steps pour faire l'équivalent d'un break entier"): app.c `pl_norm` (set2_defaults and after the load: a pattern
+  with no step and every lane 16, a TEST's zeros or new, 32), `pl_blank` (CLEAR), the presets 32 (PL_PRE's bar 2 0:
+  bar 1 again).
+  `BKF_PLY` last in BKF_* (after SCH; the K3 left-of-R8 scenarios one more each). Probes plrow ppat plk pls plh (LENGTH *
+  1000 + steps on) ploff; scenario poly (chaos's HOME count one more); engine test test_poly. Image 552,864 B. FLEXOR to
+  say what next (per-step settings, which slice of a role).
+  The LOOP lane and the FX row (1 Dec 2026, with the schemes): dsp brk.c lane 3 LOOP (kind 5, the loop's own slice),
+  `brk_poly(4, len)` the FX row's length, `brk_poly_fx(w, 4 bytes)` its 64 bytes (BRKCORE tokens' code bits 3-6 and
+  reverse bit 7; bits 0-2 6 REST, 7 STOP); `pl_tok` makes each 16th a token (snare, kick, hat, loop; an effect on an
+  empty step on the loop's own; VARY's ghost kind 4, not cut since 5 Dec 2026: FLEXOR heard "des micro-coupures", the cut left the
+  rest of the 16th silent; engine test pl_holes); a reversed voice playing runs on backwards too (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary": voice_start_in's wrap on both ways, the end's backwards branch round the break; it stopped at its slice's start, a hole while BRK SEQ held the step or pitched up; engine test pl_rev_holes; CHAOS+ COLOR CUT's quarter is the cut it means) played through `bc_step` with the scheme's REST / STOP handling
+  (the BRKCORE block leaves the tape alone while POLY is on). app.c `plx_t` (l[8], fx[64], len[2], rate, tag PLX_TAG)
+  in set2.plx[16] after pl_off (an older save's: pl_norm makes them as long as the pattern), `plx_scr`, `plx_now`;
+  `PL_NSCH` 14 schemes after PL_PRE (PL_WHEEL 42: ppat 28 AMEN CUT .. 41 SNARE SPRAY; `PL_SCH_NAME`, STUTTER 2), loaded
+  64 steps from brk_bcore_scheme (G a SNARE step cut). global.c: lanes 0-4 (K S H L FX), ui.plane lane * 4 + bar,
+  PL_MIX 20, ALGORITHM bar by bar (`poly_row_turn`'s order; each bar's MIX after its lanes since 2 Dec 2026, FLEXOR: no scrolling down to reach it, `pl_dbar` the bar it came from; MIX drawn as a stage of its own, FLEXOR: "un autre étage reconnaissable": an amber rule, a band 31 rows high (the lanes 19 each), four framed cells on the four beats' columns, VARY GAPS PICK (PUT on the FX row) CLR / CPY, the name small on top and the value under it, centred; FLEXOR: "rien n'est cadré"), the page one bar of every lane (`pl_dbar`, BAR n/N), the FX
+  row's K2 the effect its keys put (`pl_fxsel`, `PL_FX_NAME` / `PL_FX_V`), letters `pl_fx_mark`; `pl_kname` the knobs'
+  names. Probes pll plfx; scenario poly (the schemes, the FX row's key); engine test (LOOP + FX rolls). Image 555,344 B.
+  Named BRK SEQ on the screen and in the docs (1 Dec 2026, FLEXOR: "Appelle l'onglet poly BRK SEQ"; the code keeps poly /
+  pl_*), its black key BSQ (BKF_PLY; SCH the same). Its patterns BP1-BP16 (1 Dec 2026, FLEXOR: "pour break pattern"; app.c pl_name).
+  Right after SPLIT (1 Dec 2026, FLEXOR: "Mets l'onglet BRK SEQ juste après SPLIT"): HOME's tabs PERFORM GEN SPLIT BRK
+  SEQ CHAOS CHAOS+ SHRED; main.c `home_pos` / `home_go` / `home_next` (HOME's and the VST's SELECT round, BEGINNER
+  without SPLIT, the TUTORIAL the first three), ui.chpg unchanged (3 BRK SEQ). The HOME counts in scenarios chaos,
+  chaosplus, chskey, backup, brkcore, poly.
+  Lanes 1-15 steps too (2 Dec 2026, FLEXOR: "d'autres nombres de step que 16, 32 et 64, mais seulement en dessous de 16
+  ... ajusté pour faire toute la longueur de l'écran"): the LENGTH code 0 16, 1 32, 2 64 (as saved), 0x80 | n (app.c
+  `pl_steps` / `pl_code`); the engine's brk_poly takes the steps (bits 0-6, 0: 16) | RATE << 8; K1 1 .. 15 16 32 64;
+  a lane under 16 drawn across the width (poly_strip), its keys 1 .. n; the copy of the bars only from 16 up.
+  The page to see it all (1 Dec 2026, FLEXOR: "le but, c'est de tout voir"): common.c `PL_PAGE`; screen.c draw_wave 20
+  rows there (44..63), the grid 64..205 in three strips (draw_poly; the line P1 / ON / NEXT with BAR n/N at the right
+  at y 65, above every row's outline, PRESET left out and NEXT as > when it would not fit; lanes 21 rows from y 79, then
+  MIX with VARY, GAPS and on the FX row PUT and its effect), the foot its cards alone, no black keys' row: 34 rows at
+  206, cv_oy -14 (FLEXOR: the cards down to the screen's bottom, 207..239); main.c redraws wave, blocks and foot when PL_PAGE changes.
+  SEL + ALGORITHM the break there (1 Dec 2026, FLEXOR; main.c sel_bt_page leaves PL_PAGE out: no BREAK TIME).
+  PICK (2 Dec 2026, FLEXOR: "un break scheme a tendance a jouer seulement les premières mesures du break ... plus de
+  versatilité"): a K S H G token took bc_role's slice, the role's first (G its last snare); MIX K3 PICK, brk_poly_mix
+  bits 2-3 (brk.h BRK_PL_PICKS), dsp brk.c `bc_pick` in on_step's POLY branch: FIRST (0, as ever, older saves), FOLLOW
+  (the role's last at or before the break's own slice at that step), CYCLE (`cyc[]` from the pattern's start), RANDOM
+  (ch_hash of the pattern's 16th); app.c `pl_pick` / `pl_pick_put`: BP1-BP16 in pl_pat_t.gaps bits 1-2, the presets'
+  one set2.plpk; FOLLOW to start (FLEXOR: "j'aime bien le pick follow": pl_blank, a new pattern in pl_norm, set2_defaults' plpk; a saved one kept). MIX K4 CLEAR five detents left, COPY five right (K3 CLEAR until then). Probe plpick; scenario poly;
+  engine test (FIRST one kick slice, the others both).
+  More presets (3 Dec 2026, FLEXOR: "des presets de sequence de break et de schemes ... simples et efficaces, des
+  classiques"): app.c `PL_NEW[PL_NNEW 14]` (BOOM BAP FOUR FLOOR DEMBOW FOOTWORK SPEEDCORE BREAKCORE, then with an FX row's
+  runs: END ROLL REV END TAPE END SNARE BUILD CHOPPED OCT JUMP DIVE OUT STUTTER END; each bar written out, 32 steps),
+  saved as codes after the schemes (pl_cur 42 ..: no saved code moves; append, never reorder) but on the wheel after the
+  first twelve: `pl_ord` (a place to a code), `pl_pos`, `pl_turn` (PRESETS, REC + ALGORITHM, the drop's pick), LOAD
+  walks the same order. Scenario poly (BP1 left 40: AMEN; ppat 42 BOOM BAP, 48 END ROLL).
+  LOAD (2 Dec 2026, FLEXOR: "assigner un preset au pattern sur lequel je me trouve ... et ensuite le modifier"): the FX
+  row's K4 (PL_NAME[2][3]), global.c `pl_load_turn` / `pl_load_name`: BP1-BP16 only, each detent `pl_pre_load` of preset
+  or scheme pl_ld - 1 into set2.pl / plx (its PICK kept), 0 OWN the copy `pl_ld_p` / `pl_ld_x` taken at the first LOAD on
+  that pattern (`pl_ld_at`, RAM). RESET › BREAK PATTERNS (track.c RST_BPAT, after SPLITS): BP1-BP16 pl_blank. Scenario
+  poly.
+  BREAK TIME HALF (2 Dec 2026, FLEXOR: "le séquenceur de break suive son rythme, indépendamment du reste"): its
+  place in the break's own 16ths, (steps_total - pat_org) >> 1 (dsp brk.c on_step's `pp`; on_step runs every other
+  16th then: the odd steps were never heard), a STOP's fall and every step ROLL (`bl`, SEQ's too) in the break's 16ths;
+  global.c pl_step_now and poly_frame the same; the drums keep the tempo's. Engine test (a kick on every odd step).
+  HALF FAST, BREAK TIME's third (2 Dec 2026, FLEXOR: "remettre le fonctionnement original avant correction mais comme
+  une option"): bk[BK_BHALF] 3 (bit 0 the half time: an older firmware reads HALF), the break as HALF but BRK SEQ, its
+  rolls and STOP and a SEQ step's ROLL in the tempo's 16ths as before (brk_half_time(3), brk.c `p_bslow` 0; global.c
+  `bt_mode`, `BT_NAME`, `bt_seq_half`, `bt_bpos` since DOUBLE): twice as fast, one step in two heard. Probe bhalf 0 / 1 / 3; scenario breaktime;
+  engine test (the odd steps never heard).
+  DOUBLE, BREAK TIME's fourth (13 Dec 2026, FLEXOR: "rajoute une 4eme option pour le break time : DOUBLE"): bk[BK_BHALF]
+  2 (an older firmware reads NORMAL), turned after HALF FAST (global.c `BT_B` {0, 1, 3, 2}, BT_NAME's fourth, bt_mode 3);
+  the break at twice the tempo: dsp brk.c `p_bdbl`, on_step a second time at the 16th's middle (`dbl_p`: to_next <=
+  step_in_len, which is half the 16th then; `dbl_h` 1 during it, steps_total the same 16th's), each step's ratio x2 and
+  gate half (`bpos` / `bfac`: BRK SEQ's place 2 x the 16th + dbl_h, the rolls, STOP, ON 5+13 in the break's own steps;
+  SHRED's moves on the tempo's 16ths); the drums, the clock and the swing at the tempo; brk_sync and the keys' snap read
+  the 16th as 2 x step_in_len; app.c loop_len16 16 (the break's loop one bar of the tempo), global.c `bt_bpos` (BRK SEQ's
+  place in the UI), main.c break_poll's step half. Probe bhalf 2; scenarios breaktime (g_breaktime_double.wav), btmkey;
+  engine test test_double_time (32-33 break steps a bar, none skipped).
+- SEQ's tabs and BRK SEQ by pattern (3 Dec 2026, FLEXOR: "dans le séquenceur ... un onglet avec le séquenceur du kick
+  synthétisé ... et le séquenceur de break comme dans break seq, tous superposés dans un seul onglet. avec un systeme de
+  break patterns assignables a chaque pattern classique. Le haut de l'écran affiche désormais P0 + BP0. Colore le
+  séquenceur de l'onglet full ... pareil pour les couleurs du séquenceur de break"; his pick "SEQ + BRK SEQ seulement mais
+  tu supprime full et tu le remplace par drum que tu nommera full ... et tu met groove tout a la fin des onglets"; FULL's
+  rule "une barre horizontale de deux lignes de pixels, la ligne du haut avec la couleur du drum du haut, et la ligne du
+  bas avec la couleur de drum du bas"; CHAOS, CHAOS+, SHRED stay on HOME, FLEXOR: "on change pas le menu home pour
+  l'instant"): PATTERN's tabs P1+BP1 BAR LANE FULL STEP BRK SEQ GROOVE (seq.c `pat_tab_pos` / `pat_tab_go` /
+  seq_view_turn, SELECT on PG_SEQ, GROOVE and PL_PAGE; main.c draw_tabs: no PATTERN label, the long names when they fit,
+  else the first in full and BSQ GRV); FULL the drums alone (seq.c brk_shown always 0: the grid never shows the
+  break's rows, set.brkv kept for an older firmware; seq_view_set(1)), each drum in common.c `DR_COL` (moved from
+  seq.c), two lines between two drums; BRK SEQ (PG_CHAOS chpg 3) PATTERN's: HOME_PG leaves it out, dom_name PATTERN, the
+  SEQ LED, SEQ there goes HOME as on SEQ, home_pos / home_go / home_next six tabs (PERFORM GEN SPLIT CHAOS CHAOS+ SHRED);
+  KICK+BRK (the pattern's kick lane over BRK SEQ's, `ui.plk`) in 0.9.117-0.9.118 only (4 Dec 2026, FLEXOR: "enlève le
+  kick plus break seq ... on va garder juste le séquenceur de break dans la page SEQ"); then BRK SEQ itself back on
+  HOME, its last tab (4 Dec 2026, FLEXOR: "remets le séquenceur de break ... dans le menu home ... tout à la fin"):
+  PATTERN's tabs P1+BP1 BAR LANE FULL STEP GROOVE (seq.c PAT_TABS 5), HOME PERFORM GEN SPLIT CHAOS CHAOS+ SHRED BRK SEQ
+  (main.c HOME_N 7, home_pos 6 = chpg 3; BEGINNER without SPLIT nor BRK SEQ), HOME_PG all of PG_CHAOS, SEQ there goes to
+  SEQ, the HOME LED; the scenarios reach it with six HOME presses from PERFORM; BRK SEQ's K S H in
+  DR_COL, L green, FX violet. set2.pbp[64] (1 + the BRK SEQ code, 0 none) each pattern's own: app.c `pl_assign` as one is
+  picked (poly_preset_turn, poly_frame, MIX's COPY, drop_ppick_in), main.c `pbp_poll` each frame puts a pattern's back as
+  it comes in (none: the one playing stays), `pbp_drop`: a pick for the drop goes on the pattern the drop brings; SEL +
+  SEQ copies it (seq.c clip_pbp). GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone). BEGINNER (FLEXOR: "le séquenceur de break n'est pas dans le mode
+  débutant ... il n'a pas a y être"): no BRK SEQ tab (seq.c `pat_tab_ok`, draw_tabs six), the first tab P1
+  alone. FULL's rules across the steps only (FLEXOR: "être de la taille des 16 steps du séquenceur suffit"). SETUP's K3
+  MODE lit (FLEXOR: "insister visuellement sur l'endroit dans GLO où changer de mode de complexité (surligner)"): its
+  line on C_HI (global.c), its foot card framed (main.c draw_foot, fc_ctx 3). Probe pbp; scenario seqbsq;
+  brkview rewritten (FULL, GROOVE); the HOME and SEQ counts in poly reclayer dropppat domains seqfollow chaos chskey
+  backup chaosplus stepbrk brkcore recounted. The VST: STEP its own view (lb_view 7), BRK SEQ its grid on
+  HOME (lb_bseq), neither a SeqPanel.
+- BRK SEQ's SELECT, the bar (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... obligé de défiler ... un
+  raccourci"; his pick of four: SELECT): on PL_PAGE (EXPERT), SELECT moves the bar and keeps the lane (global.c
+  `poly_bar_turn`: ui.plane lane * 4 + bar, round within the lane's own bars; on MIX the bar its page shows, pl_dbar); the
+  tempo SEL + SELECT there as everywhere; HOME's other tabs keep SELECT the tempo. In the VST (LB_BIG) only the FM-1's own
+  SELECT (lb_hw_sel) does it, the VST's tabs still HOME's tabs. The row ALGORITHM is on framed white, its letter filled
+  (poly_strip). Scenario polybar.
+- SHRED's EVERY OFF (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette d'actionner la touche noire pour avoir
+  accès aux paramètres mais sans déclencher le move"; he had first asked for a list of moves chained, then took it back
+  for this): set2.bc[2] 7 (global.c BC_EV_OFF, `bc_ev_pos`: turned first, OFF BY KEY 1 BAR .. RANDOM; the engine and an
+  older firmware read it as BY KEY), main.c's SHR press then says EVERY OFF and fires nothing; held, its K1 MOVE, K2
+  EVERY as ever. Probe bcev; scenario brkcore. Then (FLEXOR: "ok pour lenght et where", of four ideas: LENGTH, WHERE,
+  RATE, PITCH): K3 LENGTH AUTO / 1/4 / 1/2 / 1 BAR, K4 WHERE BAR END / BAR START / NEXT BEAT (global.c `BC_LEN_NAME`,
+  `BC_WH_NAME`, `bc_lw`; set2.bc[3] bits 2-3, 4-5, 0 as ever), brk_bcore bits 24-25, 26-27; dsp brk.c bc_at: the move's
+  first 16th `bc_from` (pattern-relative; forgotten when the pattern starts again), a place it may start BAR END's
+  16 - L, BAR START's 0, NEXT BEAT's every beat (EVERY's bars at 0); a token `(i + (len - L % len) % len) % len` (cut
+  to its end, or again ending on its end); AUTO at BAR END bit for bit as before. SHR held: K4 WHERE (K3 HOME's DRUM
+  FLT). Probe bclw; scenario brkcore; engine test (LENGTH 1 BAR, BAR START, NEXT BEAT).
+- BRK SEQ's view 16 / 32 (6 Dec 2026, FLEXOR: "la vue 16/32 de BRK SEQ dans SYSTEM › DISPLAY"; the 16 he had taken out
+  the day before back as an option): DISPLAY's ALGORITHM (K1 VIEW's twin until then; main.c glo_algo), set2.ptest[6]
+  app.c `PLV_TAG` 0xE0 | 1 16 (`pl_v16`; untagged 32, the start; RESET SCREEN 32); global.c poly_strip's one bar of 16
+  across the screen (the row framed white, as before 5 Dec 2026), poly_row_turn MIX after each bar; draw_hset's line
+  ALGORITHM: BRK SEQ n STEPS (SELECT: SYSTEM'S PARTS out for it). Probe plv16; scenario plview.
+- The header's BRK SEQ pattern (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break ... pas en mode
+  débutant"): screen.c draw_head after P1, EXPERT only, pl_name of pl_next (amber, ">") or set2.pl_cur (grey heard, dim
+  off or empty), cut to the room left of the level meter (3 px clear); main.c redraws RG_HEAD when pl_cur / pl_next /
+  poly_heard change (by pbp_poll). Scenario hdrbp.

@@ -1,0 +1,144 @@
+# SEQ, patterns, STEP, the drop and its build, chains
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- Patterns (10 Nov 2026, 0.197): 64, four groups of 16 (`NGRP`, `NPAT_ALL`); the group in RAM is pats.p/kn/hits and
+  steps.b (`set.pgrp`; `set.pattern` its slot; `pat_cur()` 0..63; `pat_go()` brings one in). Each group has its own
+  objects (OBJ_PG0/KG0/SG0 + g; NG0's first is KICK 11-20 since 0.9.2, the others unused); SAVE (`store_all`) writes 11 (with OBJ_KLAB, OBJ_KMEM2, OBJ_KFXM, OBJ_DX, OBJ_KX2 since 0.9.45). Every drum 16, 32 or 64 steps (0.9.30, FLEXOR): the snare's, hat's, clap's bars 3-4 of all four groups in `dx` (OBJ_DX = OBJ_NG0 + 2, read through `dx_of`; `dx_tp` for a drop's pattern from another group), 64 = PAT_LEN bits 5-7 (`LEN64`), SEQ lanes S3 S4 H3 H4 C3 C4; their steps 33-64 share 1-32's stepb. Leaving a group with unsaved changes while playing is
+  refused ("SAVE OR STOP", FLEXOR's choice: never a cut in the sound). Track items, `drop_after`, `ui.drop_pat` and
+  `pat_next` are 0..63 (or 1..64); `drop_to` stays a slot (0xFF: another group's, read in at the drop).
+- SONG's white keys (25 Nov 2026, 0.9.80, FLEXOR: "comme les touches blanches ne sont pas numérotées c'est difficile de savoir quelle est la bonne ... plus simple avec les différents knobs"; exceptions like ARP EFFECTS kept): TRACKS' pattern, PLAY's track, DROP BANK's drop by key gone (track.c track_key / track_keys_lit), the keys play the slices on every SONG tab (slices_page); K2 PUT, K1 / PRESETS, K1 instead. The same rule for new pages: pick with knobs, not unnumbered keys.
+- SEQ's BAR and LANE views (29 Nov 2026, a TEST, FLEXOR: "Montre moi avec des captures d'écran ce que donnerai le
+  séquenceur comme tu l'imagine, tu peux faire une version de Test"): seq.c `SV_GRID` / `SV_BAR` / `SV_LANE` (ui.seqv,
+  RAM; app_ui_init opens BAR on the FM-1, the web emulator and the VST, the grid on the host simulator: its scenarios),
+  SELECT BAR, LANE, FULL, DRUMS, GROOVE (`seq_view_turn`, `sv_set`; GROOVE on round to BAR); BAR `sv_bar_picture` (the
+  map of four bars, the break's half (`sv_brk_row`, editable on bars 1-2), the four drums large in `DR_COL` (the VST's
+  layer colours), `sv_cell` each step's HITS / COND / NUDGE / NOTE / OH, the keys' numbers `sv_numbers`), its ALGORITHM
+  bar by bar (`sv_bar_order`), FOLLOW the same; LANE `sv_lane_picture` (one drum's four bars, the picked bar's steps'
+  settings as rows; ALGORITHM drum by drum, no break). Scenarios domains, brkview, seqfollow recounted for SELECT's five;
+  scenario seqview. Image 578,208 B (~3.3 KB left). FLEXOR to say: keep, change, the step cursor and p-locks next.
+- A break during a build (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se mette, mais une
+  fois que le drop est parti ... profiter du moment où il y a un silence avant le drop"): main.c break_ask, a player's
+  break while `build_on()` (build_p or build_wait) and playing: "AT THE DROP", ui.drop_asked set (the drop's DROP BRK,
+  asked through `brk_by_drop`, no longer overrides it); `break_poll` waits for app.c `gap_live` (the render's GAP
+  sounding with the break quiet: b_gapm not BREAK; swapped at once) or `build_last_bar` (then the bar's last 16th: on
+  the drop). The header (main.c's build say, every 250 ms) says AT THE DROP and brk_next's name while one is waiting,
+  not BUILD n% (29 Nov 2026, FLEXOR: "priorité à ça sur le bandeau du haut"). Scenario dropbreak (dropbreak_hdr.png).
+- A kick for the drop (29 Nov 2026, FLEXOR: "la même chose avec le kick ... pendant le drop ... de manière prioritaire,
+  pour choisir un kick pour un drop ... ça annule l'assignation ... la dernière chose ... changée en dernier qui
+  s'affichera en haut"): ui/kick.c kick_mem_turn asks main.c `kick_pick_at_drop` first: while build_on() and playing,
+  the turn moves `drop_kpick` (+ 1; from it, else from drop_kick_back, else the kick playing) and says AT THE DROP KICK n
+  (`drop_kpick_say`); the build's header every 250 ms names the last turned of the break and the kick (`drop_last`: 1
+  break_ask held, 2 the kick); at the drop (drop_n) after the BUILD KICK's return and track_dropped: kick_mem_go(it);
+  stopped before: at once; it starts from, and wins over, DROP's K3 AFTER DROP KICK. The drop's kick in ahead (FLEXOR: "le premier kick du
+  drop, ce sera quand même le kick du build ... gagner un peu d'avance"): main.c `drop_kick_target` (the pick, AFTER DROP
+  KICK, or the one from before) put in at `gap_live` or the build's last beat (build_last_bar, main.c `loop_last_beat`: the last
+  four 16ths since 2 Dec 2026, FLEXOR: "priorité au kick du drop pas le kick du build up"; the last 16th alone, 88 ms at 170,
+  could be missed by a slow frame on the FM-1, the drop's first hit then the build's kick), `drop_kearly`;
+  the drop then changes nothing more but a track item's kick and a later pick. Probes dkpick dkat (the kick as the drop
+  came); scenario dropkpick. The BRK SEQ pattern alike (1 Dec 2026, FLEXOR: "le même comportement que le choix d'un kick ou d'un break
+  quand j'envoie un drop ... en priorité"): global.c poly_preset_turn asks main.c `poly_pick_at_drop` first (`drop_ppick`,
+  pattern + 1; drop_last 3; `drop_ppick_say`), in by `drop_ppick_in` in the GAP or the build's last 16th (else at the
+  drop; stopped at once); the header the last turned of the three. Probe dppick; scenario dropppat.
+- SEQ's line kept while playing (19 Dec 2026, FLEXOR: "la ligne que j'édite ... se déplace avec la track qui joue ...
+  rester sur une seule ligne"): seq.c seq_key (a white key) and seq_turn (a lane's knob) set ui.seq_manual as ALGORITHM
+  did: the bar playing no longer followed until STOP (main.c's follow block); GROOVE K2 FOLLOW OFF as before. Scenario
+  seqstay.
+- SONG › CHAIN and BRK CHAIN (8 Dec 2026, FLEXOR: "un système pour chaîner des patterns ... jusqu'à 256 steps"; "8
+  colonnes de 8, comme dans track"; then "de 1 jusqu'à 64 ... et après, il y aura les C1, C2 jusqu'à C8. Et après, ça
+  recommencera à 1 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"; "quand je mets sur pause ...
+  revenir sur le premier pattern"; he doesn't play TRACKS himself, a rework later for other players): SONG's last two
+  tabs (track.c TPART / TORDER 8 and 9, NTPART 10; main.c KN_TRK[6], [7]), 8 x 8 grids: set2.chn (1 + a pattern) and
+  kfxm.bchn (1 + a BRK SEQ code; appended to kfxm_t: set2's object was full, 3,799 of 3,840 B with chn; KFXM_OLD, the
+  load takes the shorter object, no chain), set2.chn_off unread (the first TEST's K4). app.c ch_* / bch_* the state,
+  `chain_after`, `chain_name`. The wheels: seq.c pattern_pick P1-P64 then C1-C8 (`chain_pick`), global.c
+  poly_preset_turn BRK SEQ's then B1-B8 (`bchain_pick`); a pattern picked on a wheel ends its chain. track.c
+  `chain_poll` (the pick's first in: the chain on; a pattern from elsewhere: off), main.c's pattern switch asks the
+  next place at the pattern's own end (ch_adv 2: the chain's own, its place moves on, the same pattern twice too);
+  global.c poly_frame counts BRK SEQ's bars (`bch_len`, the longest lane), called while a chain runs (main.c); pbp_poll
+  leaves a running BRK CHAIN alone and poly_frame never assigns a chain's patterns to the pattern (pl_assign);
+  `chain_stop_poll`: stopped mid-chain, back to its first place. K1 CHAIN, K2 STEP, K3 PATTERN / BRK PAT; ALGORITHM
+  `chain_algo`; `chain_picture`; the header C1 P3 / C2> and B1 BP3 (screen.c). RESET ALL clears both. Probes chrun chpos
+  bchrun bchpos plcur; scenario chain (track, dropkick, droppat recounted for the tabs).
+- Room for the chains (8 Dec 2026: the image 582,304 B, 740 over the slot): dsp brk.c `on_step_in` (a step's work,
+  once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
+  fx.c `cv_frame`: image 580,560 B (~1 KB left). The local device build works here (scripts/bootstrap.sh, then
+  ./build.sh: its image line; llvm-nm --size-sort -S app/build/loaf-breaker.elf for the largest functions).
+- SONG › DROP and BUILD (29 Nov 2026, FLEXOR: "supprime le tempo rise dans ENV > Build, remplace le par Build kick et a
+  la place du build kick tu met le crash, et a la place du crash tu mets drop break ... after drop patern ... after drop
+  break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 AFTER DROP KICK (FLEXOR: "met after drop kick
+  sur k3 dans drop"; track.c `drop_akick`, set.drop_accel's byte AKICK_TAG 0xA0 | 0 SAME .. 20, untagged SAME; at the
+  drop in place of the BUILD KICK's return, before track_dropped; RESET DROP SAME), K4 AFTER DROP BREAK
+  (set.drop_brk), PRESETS CRASH (set.drop_crash, main.c's EN_PRESET); BUILD (tpage 4) PRESETS BUILD KICK
+  (set.drop_kick); TEMPO RISE gone (main.c's ramp block removed; its byte AFTER DROP KICK's, in dm_put's m[9]). The foot AFTER PAT / AFTER BRK (KN_TRK), DROP BANK's K4 AFTER PAT. Probe dkick; scenarios dropkick, dropnext,
+  loaftest.
+- SEQ › STEP (29 Nov 2026, FLEXOR: "à la fin du séquenceur une fonction pour jouer, quand le break est sur pause, une
+  séquence de break avec les touches blanches en mode step by step avec la dernière touche noire qui devient une
+  fonction REST uniquement dans ce mode"): SELECT's last view, after GROOVE (GROOVE's SELECT right goes there, its
+  right round to BAR): common.c `SV_STEP` 3 (ui.seqv; slices_page true there), seq.c `step_entry` (STEP and stopped),
+  `step_write` (st[k][0] at `rec_step`, REC's stopped step entry's cursor, then the next; undo UNDO_STEP), `step_value` /
+  `step_turn` (K1 STEP, K2 SLICE REST / LOOP / 1-16, K3 ROLL, K4 CLEAR five detents right: every step 1, the loop, no
+  roll; a white key still held: K2 / K3 its step, `step_tgt`; keys.c key_tuned leaves the key's own knobs there),
+  `sv_step_picture`; main.c: the white keys write while step_entry(), BK[10] a REST (stripped from kdn, lit; a REST is no new hit: the
+  slice before rings on, so slice + REST + REST is a 3/16, drawn joined to it while GATE is off), ALGORITHM
+  the step. Probes seqv (the old reckey's place) recstep (recfn's) bs4 sroll0; scenario stepbrk. A step's ROLL (FLEXOR:
+  "un roll 3/16 assigné à un step"): brk_step_t.rsv[0] BRK_SROLL_* (OFF 1/4 3/16 1/8 3/32 1/8T 1/16 1/16T 1/32 1/64),
+  brk.c `sr_slice` / `sr_len` / `sr_left` (step_len() x the rate's 16ths; on through a REST: on_step's `sr_keep`; any
+  other step, a key, a stop, VINYL end it), app.c `sroll_of` / `sroll_set` (steps.b[pi][168..183] a nibble a step, 166-167
+  'R' 'L'), seq.c SROLL_NAME, a white dot on a step with one (FLEXOR: "un petit point visible ... pour vérifier, passer
+  dessus": the outline on it, step_say names its rate; K3 too); engine test test_step_roll. Image 576,868 B (~4.7 KB left).
+- The drop at the loop's end (29 Nov 2026, FLEXOR: "le moment où il s'active c'est toujours à la fin d'un break, jamais
+  au milieu, donc après le 16ème pas"): app.c `loop_len16` (32 16ths, BREAK TIME HALF 64); the render's `lpos` / `lend`
+  (the drums' idx, from the pattern's start, as the break's step): build_wait starts a build only on the bar where
+  (lpos + 16 x bars) % loop is 0 (a 1-bar build on the loop's second bar), b_rew on `lend` (the build's end, b_drop: SEL
+  + ENV again in a build, or no build); main.c `build_last_bar` (pat_pos) and `loop_last16` (the drop's kick in ahead).
+  The says: BUILD, DROP AT LOOP END / DROP AT LOOP END. Scenarios dropkick buildroll dropbreak dropkpick tutorial
+  re-timed.
+- A held step's setting puts the step (8 Dec 2026, FLEXOR: "quand je change de note sur une step et qu'il n'y a pas de
+  tuile posée dessus ... poser une note, ça compte comme si j'avais posé une step"): seq.c `held_step_on` in lane_knob's
+  NOTE, HH / OH, HITS / COND / NUDGE branches (the step on, its key's release no toggle as ever). The same day (FLEXOR: "qu'on voit les
+  notes qu'on a posées même s'il n'y a pas de step dessus"): a step off shows its settings dimmed where they differ
+  from the start, sv_cell (BAR) and sv_lane_picture's rows (LANE). Scenario stepnote.
+- A pattern picked plays out the one playing (2 Dec 2026, FLEXOR: "si le pattern en cours fait un certain nombre de step,
+  aller au bout des steps pour changer de pattern"): app.c `pat_next_full` (set by seq.c pattern_pick and the Studio's
+  pick, cleared by a track's item), seq.c `pat_full16` (the break's loop, loop_len16, or the longest drum lane, 16 / 32 /
+  64), main.c's pat_next switch on st.pat_pos then; a track keeps the break's loop end (its loops counted so). Scenario
+  patfull.
+- BUILD's GAP to 1 BAR (29 Nov 2026, FLEXOR: "le max actuellement c'est 1/2 bar, c'est pas assez"): app.c DROP_GAP[6]
+  (16 steps last; set.drop_gap 0..5, track.c G[6]; an older firmware reads 5 as NONE).
+- SEQ without the black keys' row (26 Nov 2026, 0.9.86, FLEXOR: "enlève la ligne des touches noires au dessus des
+  carrés de knob pour gagner de la place pour le séquenceur"): seq.c SQ_H 162 (44..205, 148 before), main.c draw_foot on
+  PG_SEQ its cards alone, 34 rows blitted at 206 (cv_oy -15).
+- SEQ's rows to the foot (27 Nov 2026, FLEXOR: "les 64 steps ne prennent pas toute la place il y a un écart en bas"):
+  seq.c seq_picture spreads the height's remainder over the drum rows (each row's y and pitch from (SQ_H - y0) / nd,
+  not one integer pitch); scenario seqfill (the break's two rows, every drum 64).
+- DROP BREAK NEXT (20 Nov 2026, 0.9.71, FLEXOR): SONG › DROP K3 SAME, NEXT, then each break; `DBRK_NEXT` 0xFF in set.drop_brk (an older firmware reads it as SAME), track.c `trk_drop_brk` the break after set.brk, round; probe dbrk; scenario dropnext.
+- A drop in a chain, HOME's chain bands (15 Dec 2026, FLEXOR: "si je fais une chaîne de 8 patterns ... juste en dessous
+  des onglets du haut dans le menu Home ... des carrés ... qui suivent le nombre de patterns sur lesquels je suis ...
+  quand je lance un drop ... ça arrive forcément donc sur le premier pattern ou sur le 5e pattern ... à la moitié et dans
+  les temps"): screen.c draw_wave on HOME_PG, a chain playing (not a track): a 2-row band a place with a pattern over
+  the wave's top rows (track.c `chain_rows`), the one playing C_HI, `chain_landing` places (the first, n / 2 when n is
+  even) C_GRAY, the rest C_DIM, the drop's place blinking. A drop by hand (drop_start_k, item < 0) while a chain plays
+  (ch_run, no ch_pend): track.c `chain_land(need)` walks the places' lengths (`chain_len16`: pat_full16, another
+  group's the loop) from the one playing to the first landing place whose start leaves the build's 16ths (1: none);
+  `to` its pattern (DROP's AFTER unused), `ch_drow` its place, app.c `ch_dm` / `ch_dt` the drop's step as play_pos
+  (dsp brk.c `brk_step_abs`, each step event's steps_total, no RAM); the render: the build starts at ch_dt - 16 x bars,
+  the drop (lend) on ch_dt - 1 whatever the loop's place; SEL + ENV again changes nothing (ON PLACE n); main.c's drop
+  puts ch_pos on it (the chain's own advance does too); a start missed (late frame) or the chain left: the loop's end as
+  before (chain_poll). Probes chdrop (the place as the drop came, + 1) chland (+ 1); scenario chaindrop. SRAM free 3,076
+  of 3,072 kept spare: 4 B left.
+  A pattern chain 4 or 8 (15 Dec 2026, FLEXOR: "il faut un nombre pair de patterns qui soit 4 ou 8 pour faire une
+  chaîne. Voilà. Nouvelle règle."): seq.c `chain_count` / `chain_ok` (4 or 8 places filled); chain_pick refuses another
+  count (4 OR 8 PATTERNS, ch_pend left as the wheel's place), track.c chain_poll starts only a chain_ok one, chain_turn's
+  K3 says n PATTERNS, READY TO PLAY / PLAYS WITH 4 OR 8, chain_picture dims its name (C_LINE) meanwhile. Scenario
+  chain (3 refused, 4 plays). BRK CHAIN free, a drop every four places (15 Dec 2026, FLEXOR: "laisser breakchain libre en
+  termes de combien de patterns ... quand une chaîne est sur 4 ou sur 8, un drop arrive forcément au bon moment, donc à
+  la fin de la chaîne ou tous les 4 patterns"): track.c `chain_landing` every four places (1 and 5 of eight, 1 of four:
+  a 4-pattern chain no longer on its 3), both chains; BRK CHAIN any count, a drop on its places only with 4 or 8
+  (chain_land, `chain_brk()` when no pattern chain: each place's bars `bch_bars_of` (presets loaded on the stack) times
+  BREAK TIME's bar, 32 / 16 / 8 tempo 16ths; the place playing from bch_bars; a landing step a pattern bar's start);
+  ch_drow 8 + the place (now in app.c), global.c poly_frame arms that place on the drop's last 16th, the chain on from
+  there; DROP's AFTER pattern as ever; chain_rows shows BRK CHAIN's bands on HOME when no pattern chain plays. bch_at by
+  play_pos, once a bar's last 16th (two of the tempo's in HALF: its bars were counted twice) and reset at a stop (a stale
+  one skipped the first bar). Probes chdrop / chland 9-16 for BRK CHAIN's places. Scenarios chaindrop (four: place 1 to
+  1; eight: 1 to 5), brkchaindrop (three: the loop's end; eight: 1 to 5).

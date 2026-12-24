@@ -1,0 +1,61 @@
+# Publishing: dev, TEST, release, numbers, what goes out when
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- The repository is FLEXOR-R/loaf-breaker (public from 11 Nov 2026, FLEXOR). **Work goes to `dev`** (12 Nov 2026, FLEXOR:
+  not twenty public versions a day): each push there replaces the one **draft** release "LOAF BREAKER TEST" (loaf-breaker-A.B.C-testN.fwsc; a draft,
+  seen by FLEXOR only: the hub looks at the newest release, pre-releases too, and a TEST pre-release made its check fail;
+  the splash "A.B.C TEST N"; no site, no soak, no tag). **A release only when FLEXOR asks** ("release", "publie"): dev
+  pushed to `loaf` (`git push origin dev:loaf`, a fast-forward), whose every push is a release `loaf-vA.B.C` (0.9.1 on; 0.02-0.267 were X.YY)
+  (`.github/workflows/loaf.yml`; CLAUDE.md alone releases nothing) and updates the site, https://flexor-r.github.io/loaf-breaker/ (0.261: the firmware on it
+  open, no install code; tools/site_lock.py and the secret LOAF_INSTALL_CODE no longer used). Never write that old code anywhere.
+- **Publish only what changed** (27 Nov 2026, FLEXOR: "pousser juste le site internet, juste le firmware ou juste le VST
+  quand ça a du sens. Il faut pas publier pour rien ... garder cette logique à partir de maintenant"): the site, the
+  firmware and the VST each go out on their own, and only when they changed. A push to `loaf` whose changes since the
+  last `loaf-v` tag are all outside the firmware (loaf.yml `SITE_ONLY`: app/site, app/docs, docs, art, the site's tools
+  and page tests, fmhub.json, README, CLAUDE.md, loaf.yml, breaks' READMEs; and, loaf.yml `lib_only`, 17 Dec 2026, breaks.txt and the breaks' WAVs while its `*` lines are the
+  same, breaks/CUSTOM*.txt always: the library alone is no firmware) puts the site up (and the hub's card, read on
+  `loaf`) under the last release's number: no release, no tag, no new number, no changelog row (`SITE=1`); a dev push of
+  such files alone keeps the TEST draft. So site and hub changes go to `loaf` when they're ready (FLEXOR's go-ahead
+  given once for this, 27 Nov 2026), firmware changes still wait for his "publie". docs/NEXT.md holds the firmware's
+  news only (the players' release notes). The VST is published only when the firmware change reaches it (the sound, the
+  menus, the shared code) or the VST itself changed; its number then jumps to the firmware's of the time.
+- **Download links** (26 Nov 2026, FLEXOR: "j'apprécie quand tu me mets un lien de téléchargement directement ici pour
+  les tests du firmware ou VST"): every reply that brings a TEST (or a release) gives its direct download link (the
+  draft's asset: `gh api repos/FLEXOR-R/loaf-breaker/releases?per_page=1`, the VST's `vst-test` likewise) once its
+  run has finished.
+- **Ultracode runs restart on their own** (17 Dec 2026, FLEXOR: "Oui relance auto", after a run had waited a whole
+  night for him behind the 5-hour usage limit): while a long Workflow run is in flight, the hourly scheduled task
+  "Filet ultracode (relance auto)" (create_trigger into this session, cron hourly) reads `workflows/filet.json` in the
+  session's folder (/root/.claude/projects/...: each run's id, script, args file, `open` / `done`): a run still going
+  (no `workflows/<run>.json` yet) is left alone; one that ended with its result never handled (the limit or an error
+  cut it, or the turn that would have read it) is resumed, Workflow({scriptPath, resumeFromRunId, args}) (its finished
+  agents from the cache), or its result handled; none open, the task deletes itself. So: put a long run's context in
+  its script rather than in args (else save its args as JSON beside the script); add each long run to filet.json as
+  it starts (and create the task if there is none), mark it `done` once its result is handled; push verified work to
+  dev as it lands (a container recycled while waiting loses what isn't pushed).
+- The changelog, in French, is FLEXOR's Claude Doc (project 6f32699a-06f8-4eaa-a41a-6f03a8b20dc9, node 1fc2737b-3a82):
+  after each release (not a TEST) add a row (everything since the last one) (version, date, what changed) above the top one and put the version in the intro's
+  "LOAF BREAKER 0.9.x". Keep its first part current whenever it is relevant: the summary paragraph, "Les grandes
+  étapes", and "Les modifs importantes" (where things are, what was removed or replaced, shortcuts, "À savoir").
+- Identity (9 Nov 2026): its own, `FM-1_2623` (fm1.toml `id_prefix`; CHOPPAH's is FM-1_86), files `loaf-breaker*`
+  (`name`: loaf-breaker.fwsc, app/build/host/loaf-breaker_host), `fmhub.json` LOAF BREAKER's (author FLEXOR). CHOPPAH
+  stays credited (README, site credits, the card's text, fm1.toml). The hub checklist: docs/hub/SUBMIT.md.
+- Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
+- Release notes (24 Nov 2026, FLEXOR: "mettre à jour aussi le github"; this session can't edit releases): docs/NEXT.md
+  lists, for the players, what the next firmware release adds (not the site's changes: they go up on their own); loaf.yml puts it at the top of the release's notes (its
+  comment stripped). Add a line there with each change worth telling; empty it (the comment kept) after a release.
+- Testing (27 Nov 2026, FLEXOR: "la machine est testée quotidiennement et pendant les sessions de clauding"): FLEXOR
+  plays every TEST on his FM-1 daily and during the sessions; no separate stabilisation phase or hand testing to
+  propose, the CI's scenarios and engine tests besides.
+- Releases are automatic: every push to `loaf` is a release. Numbers A.B.C since 12 Nov 2026 (FLEXOR: "on passe en
+  0.9.1"): the last `loaf-vA.B.C` tag's patch + 1 (`scripts/loaf_version.sh next`), or `./LOAF_FROM` if higher
+  (0.9.21 now, FLEXOR: "on va dire 0.9.21"; then 0.9.22 ...; write 0.10.0 or 1.0.0 there for a new minor or major). Before: X.YY, 0.02 to 0.267. The package's own
+  number (fm1-base's X.Y.Z, two digits each) is `scripts/loaf_version.sh pkg`: 0.267 is 1.0.68, A.B.C is A+2 . B . C
+  (0.9.1 is 2.9.1, 1.0.0 is 3.0.0), always above the one before (`check` in CI). After 0.9.99 (28 Nov 2026, FLEXOR: "on
+  reste en 0.9 dans tous les cas"): 0.9.100, 0.9.101 ... (the package A+2 . B + C/100 . C%100: 0.9.100 is 2.10.0, up to
+  0.9.999); never a 0.10.x, it would sort under them. Don't tag by hand. (`scripts/next_version.sh` and
+  `VERSION` are CHOPPAH's main branch's.)
+- **Always push to GitHub after changes** (Laurens' standing rule, 4 Nov 2026): commit and push as soon as a change is
+  done, before moving on: to `dev` (a TEST build for FLEXOR), never straight to `loaf` (FLEXOR, 12 Nov 2026); `loaf`
+  takes dev when FLEXOR asks for a release. Work that doesn't build or fit yet goes to a branch of its own.

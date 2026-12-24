@@ -1,0 +1,136 @@
+# The KICK menu: its pages, the twenty memories, the pictures, CPU, LEVEL
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- **Kick pictures in colour** (20 Dec 2026, FLEXOR: "toutes les waveforms par défaut de tous les firmware ... sur les
+  kicks, quand j'arrive sur un nouveau truc comme GaberKick ... soient les waveforms en couleur. RGB Record Box"): every
+  firmware, edition and CUSTOM opens its kick's (and drums') picture in colour, WAVE TYPE's style, RGB to start (LOAF's
+  ui.kview 0, the GK's gku_strip); a new kick engine or edition draws its kick the same way (lows, mids, highs: kick_rgb's
+  bands, wave_col).
+- X FREQ's floor (27 Nov 2026, 0.9.95, FLEXOR: "descendre sur 40hz rapidement sans couper"): ui/kick.c `xo_turn`
+  (the page's X FREQ and SK_XO alike): down, it stops at 40 Hz; OFF only a detent XO_GUARD_MS 300 after the one
+  before. Scenarios prexsub, xsbkey.
+- COPY K n (29 Nov 2026, FLEXOR: "si je copie le kick 12 et que j'ai des paramètres de subsplit et de pré-EQ ... ils ne
+  reviennent pas"): OUT K4's COPY K n is ui/kick.c `kick_copy_from` now, as SEL + ARP's paste (kpx PRE EQ / SUB SPLIT and
+  kx2 TOK / TAIL GATE with the rest; before, COPY K n left those two). Scenario kickcopy (pxlow, xo).
+- A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
+  un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
+  first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section
+  "PRESET" (ui/perc.c PSECT_*, pg 3 = BEGINNER's page PRESET FX LEVEL DECAY, ui.ppage `PP_PRESET_PAGE` 10, `perc_algo`
+  every part in the sections' order), app_ui_init opens the drums on it; the snare's eight tabs pad 1 gap 1. The kick
+  scenarios' SELECT counts from the opening one more (P), the drums' ALGORITHM counts one more (PRESET).
+- PRE EQ anywhere, K4 RESET (27 Nov 2026, 0.9.92, FLEXOR: "placer les 3 points des EQ absolument où je veux ... une
+  option reset, avec 5 tours de potard"): each PRE band's FREQ 20 Hz .. 12 kHz (ui/kick.c KPX_FLO / KPX_FHI {-24,-59,-87}
+  .. {86,51,24} semitones from 80 / 600 / 3000 Hz, kick.c FLO / FHI the same; the knob functions' frequencies follow), K4
+  RESET on PRE L / M / H (KN_KICK "RESET"; `kpx_rn` / `kpx_rt`: five detents right within 2 s, a detent left starts
+  again, the foot TURN 5X > / n MORE >): the band's DB, FREQ and Q back to 0. Room: the splash's near-black dither
+  specks smoothed (tools/make_egg.py `--smooth`, greys 0-2 only, nothing seen; regenerate it with `--fit 240x228
+  --smooth`): 1,205 B; image 580,524 B (~1 KB left). Scenario prereset.
+- PRL PRM PRH; the layers' effects beside their layer (26 Nov 2026, 0.9.87, FLEXOR: "PRL PRM PRH comme onglets avec
+  chacun ... DB, FREQ, et Q ... faire des pics comme je veux"; "SFX, PFX, GFX et CFX après leur paramètre ... afin de
+  libérer de la place dans DIST"): KICK › DIST's PRE EQ a part a band, KP_PREQ (PRE LOW, PRL), KP_PREQ2 (PRE MID, PRM),
+  KP_PREQ3 (PRE HIGH, PRH; after KP_XSUB in the enum, its part KP_PART_PREQ + 3 = 38, KPARTS KP_BASE + 28), each K1 DB,
+  K2 FREQ, K3 Q (ui/kick.c `kpx_knob`, `kpx_q`, `kpx_qv`); LOW's and HIGH's Q `kick_px_t.eq_qe[2]` (rsv[0..1]: 0.8 x
+  2^(q / 4), -8 .. 12, 0 as always, bit for bit). KSECT rows of 11: ATTACK PRESET CLICK CFX PUNCH PFX STACK TOK, BODY MIX
+  SUB SFX GRIT GFX SYNTH SYN+ MACRO OUT, DIST DIST D+ SCR PRE L PRE M PRE H XSUB (the chips; FLEXOR: "PRE L PRE M ET pre h", PRL PRM PRH at first). Host `kset px.ql / px.qh`; probes pxql pxqh;
+  scenario prexsub (fxmem synth kpreset kickcopy klab kicklab2 encfast's ALGORITHM counts moved). Image 580,800 B (764 B
+  left). The VST's PRE EQ card (eqPreFor) reads the new names (PRE LOW ..). 0.9.91 (FLEXOR: "la fréquence qui bouge ... le son reste
+  pareil"): kick.c read the band's Q into the frequency's variable (`fs`), so FREQ did nothing in 0.9.87-0.9.90; its own
+  `qs` now, and the engine test moves MID's FREQ and Q (each must change the kick).
+- PRE EQ and SUB SPLIT (26 Nov 2026, 0.9.82, FLEXOR: "l'eq avant la disto ... et le sub séparé"; GABBERKIX's ideas
+  only, its code GPL: never copied): KICK › DIST's last three parts (DIST: DIRT until 0.9.81, FLEXOR) (KP_PREQ, KP_PREQ2, KP_XSUB; parts KP_PART_PREQ
+  35..37, KSECT rows of 10 now): PRE EQ K1 LOW, K2 LO FREQ, K3 MID, K4 MID FREQ; PRE EQ + HIGH, HI FREQ, MID Q (0.9.83,
+  FLEXOR: each band beside its frequency, ui/kick.c `KPX_KNOB`; the KICK EQ's names: the VST draws its curve); SUB SPLIT X FREQ (OFF, 40..300 Hz), SUB LEVEL, SUB DIRT, SUB DECAY. kick.h
+  `kick_px_t`, `kick_set_px` (klab_send); kick.c: bells on the layers' sum before `d = y * c->g`, an LR4 crossover
+  (two Butterworth SVFs each side) whose lows come back after TERROR 2; all 0 bit for bit. Each kick's in `kx2.px`
+  (appended to kx2_t, `kpx_at`, PX_TAG 0x82), copied with COPY, cleared as TOK. Drawn in frequency (ui/kick.c
+  `kpx_picture`). The KICK and drum pages' layout (FLEXOR: "priorité à la forme d'onde et aux visuels ludiques"; gauges
+  alone went too far, "remets les carrés d'avant mais optimise leur place", "n'affiche pas les effets des black
+  keys", "remplacer la ligne de knob du bas par les carrés"): main.c `edit_page()` (the KICK menu but CLASSIC,
+  the drums' big view): draw_foot draws the cards there (kick_cards, perc_cards: name, value in FONT_B, bar; 48 rows
+  from y 192), no black keys' row; a key held or SEL (sel_foot, shown, x2_focus, kil_focus) its knobs as before;
+  the picture KV_PH 148 rows (KV_MID, KV_AMP; perc.c PW_MID, PW_AMP). Every other page's foot (FLEXOR: "garder le
+  carré sans la barre quand ce n'est pas pertinent"): main.c `foot_card`, each knob a card under the black keys'
+  row, a fader where `foot_norm` (HOME, GENERATOR, CHAOS, ARP's AMOUNT, MIX, the FX slots) or `sk_norm` (SEL) knows
+  it, from the middle for the DJ filters (`foot_bip`); the knobs' arc gone; GATE OFF at the top (0.9.83, FLEXOR: no jump to 95 %). A new
+  continuous knob: give foot_norm it. DIST's chips short (DIST D+ SCR SFX .. CFX PRE PRE+ XSUB, FLEXOR). Host `kset px.*`; probes pxlow ..
+  xdec; engine test; scenario prexsub. Image 567,556 B, RAM 94,892, pool 337,816.
+- KICK menu by anatomy (10 Nov 2026, 0.205, FLEXOR's choice): KSECT ATTACK, BODY, TAIL, DIST (DIRT until 0.9.81), FX1, FX2, MORE (kick.c;
+  0.9.29, FLEXOR: FX1 and FX2 sections of one part each, ALGORITHM there the effect's parts (`fx_part_turn`, the FX page's chips), no ksect_row on them; MORE (KNOBS until 0.9.28) 21 27 22-25 31 11 12: KNOBS, ASSIGN, K1-K4 SET, TOOLS, EQ B, EQ S, nine parts (KSECT rows of 9; `ksect_row` narrows its margins to fit); KNOBS' STYLE named ASSIGN in 0.9.2);
+  app_ui_init opens it on ATTACK's PRESET (0.253, FLEXOR: KP_PRESET, part KP_PART_PRESET, K1 the built-in kicks alone; ui.ksect 0; 0.205-0.252 on BODY's MIX); the parts in a row at the
+  picture's foot (0.264, FLEXOR: SELECT the tabs at the top, its sections, kick_sect_turn; ALGORITHM those at the
+  bottom, its parts; EXPERT's drums: SELECT round SN HH CP, the KICK by SEL + EDIT; 0.266: EXPERT's EDIT goes round the sounds, KICK SN HH CP) (kick_chip; 0.207: a full-width bar of tabs, FONT_T if it fits, the wave up: its middle y 45, 29
+  px each way). Views (ui.kview, EDIT held): RGB (kick_rgb, 500 ms), WAVE, then CLASSIC (ui.kclassic); 0.231 the drums'
+  big view too (perc_rgb into kv_rgb, shared: kv_sig / pw_sig say whose), one state for all.
+- KICK 1-20 (0.9.2, FLEXOR): `KICK_MEMS` 20, `KMEM_A` 10 (the first ten's arrays as saved before); 11-20 in `km2`
+  (OBJ_KMEM2 = OBJ_NG0, pool RAM); always reach a memory through `kmem_at`, `ksmem_at`, `kx_at`, `kxh_at`, `klmem_at`.
+  Each kick's PRESET name: `kick_lab_t.pre` (1 + OUT K4's place; 0 the memory's own built-in, `kpre_mem`).
+  Each kick's FX section (EQ B/S, FX1, FX2: set.keq, kfx, kfxx, kmbc) is its own since 0.9.26 (FLEXOR): `kfxm`, 16-bit
+  packed, OBJ_KFXM = OBJ_NG0 + 1 (0xBA000), `kfx_put` / `kfx_get` in kick_mem_go and COPY; SAVE writes 9 objects. In the
+  KICK menu PRESETS is the kick; SEL + PRESETS K1-K4 SET's function, ASSIGN's style; in its FX section (0.9.29, FLEXOR) PRESETS the effect (FX1, FX2; nothing on EQ B, EQ S), SEL + PRESETS the kick. SEL + ARP there (and on a drum's page) copies, then on another kick pastes (`kick_clip`, `perc_clip` in main.c; `kick_copy_from`), GROOVE elsewhere. SEL + ALGORITHM where ALGORITHM is the break: BREAK TIME (`sel_bt_page`); SEL + PRESETS the kick on HOME, PATTERN, BREAK, MIX, OVERLAY, SYSTEM but SETUP / EFFECTS; SETUP's PRESETS SEL WHITE on / off (0.9.70, FLEXOR: off for every mode, EXPERT only; app.c `swk_on`, set.rsv6[2] bit 3, untagged OFF; off, ARP's SEL WHITE tab is gone, SELECT passes over it; the skin before); SEQ's ALGORITHM every lane top to bottom, round (`seq_lane_step`), SELECT the views FULL, DRUMS, SETTINGS (`seq_view_turn`; SETTINGS is GP_FILL: SWING, BREAK ROWS, FOLLOW in bk[17] `BK_SEQ`; 0.9.31, FLEXOR). SONG › DROP K2 AFTER: SAME (0.9.55, FLEXOR: `DROP_SAME` 0xFF, the pattern playing again), NEXT, P1-64. TRACKS: a DROP item's K1 its build's kick, K3 its STUTTER (`b_stut`, bit 0 of its `trk_brk` byte), K4 GAP KEEPS (`b_gapm`, bits 1-2: NOTHING, BREAK, DRUMS, ECHOES); FLEXOR wants more drop settings later. SONG › DROPS (0.9.58, FLEXOR, tpage 7, last): DROP 1-8, each a whole drop (`steps.dm[8][12]`, dm_put's order: DROP's, BUILD's, BREAK's bk[18], [11] its GAP KEEPS, BREAK K3), the one selected in set (`steps.dsel`, `drop_go` swaps as kick_mem_go; store_all puts it back first; DM_TAG, an older save every drop as its settings, `drops_init`, RESET ALL too); keys 1-8 / K1 pick, K2-K4 BUILD, STYLE, AFTER; SEL + ARP copy / paste (`drop_clip`); a track's DROP item: K2 END, EMPTY, DROP 1-8, DROP, P1.. (its drop in bits 3-6 of its byte, `trk_dropn_of`, selected as its build begins; `trk_dbars` its bars); JET's line OVL_LINE 256 (it reads 208 at most) freed 3 KB of pool for it. SONG › BREAK (0.9.50, FLEXOR, tpage 6 after BUILD, TORDER): K1 the break in a build STILL / ROLL (main.c `build_stut`: the STUTTER style's R8 R16 R32 roll, over any style), K2 ROLL FROM (start, half way, last quarter); bk[18] `BK_BROLL` 0xE0 | bits.
+- WAVE TYPE (`set.wstyle`: REKORDBOX / SERATO; HOME › SETTINGS K2 alone since 0.9.25, GLO EFFECTS' K3 before; SYSTEM shows
+  none of HOME's SETTINGS any more, FLEXOR; common.c serato_col; the kick's RGB and cdj.c) and EDIT
+  VIEW (KICK › KNOBS › TOOLS K3 since 0.9.29, SYSTEM › EFFECTS K4 before; `set.kfocus`: the whole kick / the part edited: kick.c kv_ms, kv_kick) (10 Nov 2026, 0.206).
+- EDIT ZOOM (0.216, FLEXOR: "a wider view"): `set.ezoom` (appended after `tut`; 0 AUTO), KICK › KNOBS › TOOLS K4 "DRUM ZOOM" (0.9.29; SYSTEM › EFFECTS PRESETS before),
+  EZ_MS[] in common.c (250, 500, 750 (0.257), 1000, 1500, 2000 ms; read with `ez_idx()`: EZ_TAG | index, an older save's 3.. one on): kick.c kv_ms() and perc.c draw_perc_big's pw_ms; the time drawn under the HZ.
+  The picture's cost grows with its time (kick_rgb ticks the kick: 2 s = 88,200 samples a redraw, main loop only).
+- KICK › MORE › CPU (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage
+  ... pour pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la
+  place sur le CPU"): MORE's last part (KP_CPU, KP_PART_CPU KP_BASE + 36, chip CPU; kickknobs / klab's ALGORITHM counts
+  one more). dsp kick.c `kick_cost` / `kc_cost` (kick.h KICK_CO_*): kc_make on the kick as the engine has it, each
+  stage's weight a sample when on, host instructions measured 10 Dec 2026 (VOICE 476, DISTO 167 + SCAN 24, SCREAM 87,
+  SCREECH 33, PRE EQ 28 a band, SUB SPLIT 80, HARMONICS 60, WRECK 61, DRIVE ENV 16, RUMBLE 64, CLEAN SUB 19, TAIL SPLIT
+  55, a layer's FX 21, TAIL FILTER 21, ASYM 19; STACK its second voice's sum): re-measure (the scratch ablation, a
+  stage taken out of a kick with all on) when the voice changes. app.c `kick_t24` / `kick_pk24` / `kick_nb` (plat_ticks24
+  round kick_render each block); ui/kick.c `co_poll` (kv_poll, a second: the mean and longest block as tenths of % of the
+  block, playing only), `co_picture` (two columns of eight in CO_ORD's order: bar against the kick's whole, the share
+  of the CPU playing, of the kick stopped; "-" unused, OFF), K1 STAGE (`co_sel`), K2 ON / OFF, K3 GO TO (`co_go`: the
+  stage's page), K4 nothing (ALL ON taken out the same day, FLEXOR: "dangereux"). The switches: each kick's set2.kps[].co (kick_ps_t's first test bytes: co_tag CO_TAG 0xC9,
+  co[2] a bit a stage from DISTO; COPY, PRESET, RESET KICK as kps), app.c `co_mask` / `co_off` / `co_put`, applied on the
+  copies handed to the engine (kick_sw, `kick_syn_sw`, klab_send, the CLEAN SUB): heard whatever the layout; a stage's own
+  page turned clears it (`co_touch` in kick_knob_turn). Probes comask cosel codisto cotot; scenario kickcpu. Image 567,944 B.
+- KICK › MORE › LEVEL (17 Dec 2026, FLEXOR: "les kicks souvent sonnent avec des volumes différents ... un procédé fiable
+  pour avoir un volume similaire sur mes kicks"; his live: two FM-1s alike but their breaks, into a Teenage Engineering
+  mixer at fixed levels, "il faudrait vraiment que le kick soit l'élément principal"; "Go mesure et MATCH"): MORE's
+  last part (KP_LOUD, KP_PART_LOUD KP_BASE + 37, chip LEVEL; kickknobs / klab's ALGORITHM counts one more). The kick as
+  heard measured on the FM-1 itself: one beat at the tempo (150-600 ms; a RUMBLE: the second beat, its line fed by the
+  first), its KICK EQ (brk_fx.c `brk_fx_kick_eq_on`, on a state of its own), K-weighted as the breaks' -12 LUFS
+  (`brk_fx_kweight`, BS.1770's). A slice a frame, playing or not, since 18 Dec 2026 (it was whole in one frame, its
+  RUMBLE's 8 KB line on the stack, MATCH ALL a kick a frame): dsp kick.c `kick_hear_make` (the engine's kick at VOLUME
+  1 into a kick_hc_t on the caller's stack, made again each slice, hashed; its RUMBLE's line in samples |
+  KICK_HEAR_RUM), `kick_hear_start` (the voice in brk_pic_mem), `kick_hear` (n samples, the line in the caller's pieces:
+  kick_line_t, up to KICK_LN_N 8), `kick_hear_hit`, `kick_hear_room` (brk_pic_mem past the voice); kc_make takes the
+  beat (the render's p_spb, LEVEL's own). ui/kick.c `lu_run` (`lu_poll`, from kv_poll each frame): 128 samples at a
+  time within KV_BUDGET_MS, its state `lu_job_t` in brk_pic_mem; the line (1,024-4,096 samples) in memory idle
+  meanwhile (`lu_line`): brk_pic_mem's rest, the pictures' kv_*_n, then lb_bu_buf unless a group is parked (seq.c
+  pat_go and a restore's scratch take it back: `lu_free_bu` drops the measure), then the view not shown's words (kv_rgb,
+  or kv_px + kv_wave; `lu_cancel` clears what it took); not enough (a group parked, a long RUMBLE): `LU_WAIT`, MEASURED
+  AT THE NEXT STOP. brk_pic_mem one user at a time: the measure waits while a picture shown is worked out
+  (`lu_pic_busy`) and drops the others' jobs as it begins; a picture begun drops the measure (`lu_cancel`: kick.c
+  draw_kick, perc.c draw_perc_big). Measured again when `lu_hash` changes (the kick, its KICK EQ, the beat: `lu_win`,
+  `lu_tx`; under ext_active() the clock's fit moving the tempo less than `LU_HYST`, a BPM, changes nothing), the page
+  shown or MATCH asked (`LU_PEND`, the Studio's headless too); until whole the reading grey, MEASURING ... (`LU_OLD`),
+  K2's card WAIT. `lu_heard` (+ VOLUME + TRIM as dB). The RUMBLE's line pointer is kc_t `rbuf` and its place kv_t
+  `rpos` (rum_pos gone: the voice's own; bit for bit). Each kick's LEVEL TRIM (app.c `lu_trim`, set2.kps[].old[0..1]:
+  LU_TAG 0xD8, half dBs -48..24) on the kick handed to the engine (kick_sw: volume x it; kc_make's vol clamp 0..4 now),
+  the TARGET set2.chn_off (`lu_target`: LU_TTAG 0x80 | (-4 - LUFS) x 2, untagged LU_TDEF -9.0; its name boxed within
+  2 .. 238 px at either end). K1 TARGET, K2 MATCH (`lu_res`: LU_OK, LU_SILENT and LU_VOL0 no TRIM touched, LU_HIGH /
+  LU_LOW the TRIM at +12 / -24 dB and the kick still under / over; `lu_say` two lines of 23 at most; a MATCH waiting,
+  LU_PEND, is its kick's alone, `lu_back`: another kick picked or K4 TRIM turned drops it), K3 MATCH ALL (five right,
+  stopped; `LU_ASK`, begun in lu_run where the page is the FM-1's own, else OPEN LEVEL ON THE FM-1, in BEGINNER (no
+  LEVEL on its KICK menu) easy_no's IN EXPERT: SETUP K3; `lu_all` the kick + 1, `lu_back` the one it began on, `lu_cnt`
+  those silent + 32 x those at a limit, told at its end; kick_mem_go takes no A/B meanwhile; `lu_all_end` /
+  `lu_all_stop` back on its kick, MATCH ALL STOPPED: the page left, PLAY, a MIDI Start, SAVE (store_all; AUTO SAVE
+  waits), a kick picked, the kick changed elsewhere; and first of all any press, any turn but LEVEL's own K1-K4 alone
+  (main.c input(): `lus`, then the press or turn acts on the player's kick, never the one measured; one that leaves
+  LEVEL says MATCH ALL STOPPED last, one that stays its own message), any Studio edit but LEVEL's own knobs
+  (app_sysex's ed_turned); LEVEL's knobs wait), K4 TRIM. Its state one object, `lu_st` (in .data: its bytes merged
+  among the others' cost 16 B of SRAM), cleared whole by `lu_reset` (app_ui_init). Measured on the host: the kicks
+  matched at -12 come out within ~0.5 LU of each other (5 LU apart before), at -9 within 0.5 but the 909 (~1 LU under:
+  the limiter, its peaks); breaks and kick share the scale (a kick at -12 about as loud as a break). Probes klu klu1
+  klutrim klutgt kluall luon lubegun kabsig luclash luneed lufreed; host commands expect_msg, lu_step N, ext_tempo X10,
+  kick_part P; scenarios kickloud levelslice levelall; tests/engine/fuzz_engine.c's level part (the line in pieces
+  against one piece, bit for bit); tools/soak_wide.py's LEVEL (--no-level: the script as before). Image 572,680 B on
+  c10bf64 (+2,896 B: lu_run 902, lu_done 376, lu_line 210, kick_hear 200, input() 188 ...), 559,240 B with the
+  Huffman-coded bank (merged 18 Dec 2026), SRAM free 3,284 B (the CUSTOM BLACK SPLASH SFX VINYL 578,748 B, 558,668 B
+  merged). Not in VST-X (its own engine).

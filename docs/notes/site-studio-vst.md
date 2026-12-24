@@ -1,0 +1,162 @@
+# The site, the Studio, the VST and VST-X, CONTROLLER
+
+(Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
+
+- **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
+  sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
+  sur le kick, etc."): VST-X is FLEXOR's independent plugin (LOAF BREAKER X, the repository FLEXOR-R/LOAF-BREAKER-X, public, LOAF-LORD-S-DEN until 7 Dec 2026, its
+  own engine: nothing of this code, its notes in its CLAUDE.md). Every firmware function that makes or changes sound (a
+  kick effect, a break move, a drum, an FX, a live key) goes to the FM-1 first, then the VST as below, then VST-X:
+  rethought for it (anti-aliased, its own windows with a picture of what it does), its tests, its TEST. Menus, the
+  FM-1's screen, its storage and its hardware stay the firmware's. A change to CONTROLLER's protocol (app.c `ctl_on`)
+  goes to VST-X's controller too (its Processor::fm1*). Not on the site (8 Dec 2026, FLEXOR: "reviens à ce qu'était la
+  VST juste avant, sans dire qu'il y a 2 VST à choisir ... la VSTX ne sera plus sur le site, mais le dépôt sera toujours
+  public"): vst/ the one VST as before 7 Dec 2026 (vstx.html, vstx_img/ and the VST entry's tabs gone). The VST gets a
+  second mode, X, VST-X's window over the firmware's core (the VST's CLAUDE.md), "pour pouvoir éditer mes kicks comme sur
+  la VSTX, mais sans avoir les menus de la FM1".
+- **The VST** (24 Nov 2026, FLEXOR: "synchroniser la VST et loaf breaker pour la fm1 ... toujours d'abord s'occuper de la
+  fm1, me demander si il faut publier, et ensuite faire les modifs et possiblement la publication de la vst"): this
+  firmware also runs as FLEXOR's plugin, in his repository FLEXOR-R/loaf-breaker-vst (public, seen 22 Dec 2026; this
+  repository as its `firmware` submodule, run through fm1-base's host core, host/rfm1.c with PLAT_RFM1). The order, every time: the
+  FM-1 first (dev, its TEST), then ask FLEXOR whether to publish; then the VST (its submodule moved to the firmware's
+  commit, the VST's changes, its TEST), published only if he wants (its version is the firmware's). Keep the host
+  build (`./build.sh --host`) working: the VST is built from it. LB_BIG (the VST only): SELECT never the tempo (HOME's tabs there,
+  nothing elsewhere; the VST's header and lb_tempo have it, FLEXOR: "certaines commandes ... montent le BPM").
+- The app (21 Nov 2026, 0.9.71, FLEXOR: "une application pour Android"; his choices: the site installable (a PWA, not a native app), all of it, Live first): app/site/app.html (site app/, the start page; its Update tile the installer, install/, 0.9.74, FLEXOR: "pas possible de mettre a jour le firmware"), app/site/live.html (site live/: fm1-base's mirror decoder copied, its remote cmd 0x54 for every button, key, knob, MASTER; DROP = SEL + ENV; nothing in the firmware: mirror = true already), app/site/manifest.webmanifest and sw.js (the site's root; network first; never firmware/ or breaks/lib/), img/app-192.png, app-512.png (tools/make_site_logo.py); tools/site_style.py `page_of`, `pwa` (every page: the manifest, theme-color, the worker) and the nav's Live, App. Over USB only (Chrome Android's Web MIDI), never Bluetooth. Test tests/live_page.sh (tests/live_page.mjs: Chromium at a phone's size against `loaf-breaker_host --serve`; skipped without Playwright).
+- The site's VST page (24 Nov 2026, FLEXOR: "faire un onglet VST sur le site, et mettre en avant le côté VST"):
+  app/site/vst.html at vst/ (site_style.py page_of, its pictures app/site/vst_img/ copied there), first in the nav
+  (`header`, `restyle`), and the front page's first link. Its Download points at the VST's releases (FLEXOR-R/loaf-
+  breaker-vst). Its pictures in the VST's base colours, skin LOAF LORD (26 Nov 2026, FLEXOR), the sequencer its
+  link preview (vst.html's og:image / twitter:image). Public docs checked against these notes the same day (README, landing, MANUAL, QUICKSTART, controlmap,
+  breaks/ READMEs, SUBMIT, fmhub.json): keep them in step when a control moves.
+- CONTROLLER (25 Nov 2026, 0.9.79, FLEXOR: "contrôler les touches du clavier et les knobs du VST avec la machine ...
+  les touches actionnées visibles sur le daw et sur la machine (rétroéclairage) ... toutes les optimisations
+  possibles"): the FM-1 as the VST's hands, channel 16 both ways in short messages (app.c's comment at `ctl_on` the
+  protocol: CC 127 on / keepalive / off, LED notes in, key / button notes, encoder CCs, MASTER CC 25 + 24 out);
+  main.c `ctl_*` (ctl_input before input()'s work, ctl_leds in leds() and as each LED note comes in (0.9.80, FLEXOR:
+  "la latence très minimale"), ctl_draw once, app_frame does nothing else),
+  app.c: app_loop hands all MIDI to `ctl_midi` while on, app_render silent. RAM only, never saved; 3 s without the VST
+  (`CTL_KEEP`): off. In the VST (LB_BIG), SELECT turned on the FM-1 itself is the tempo as on the FM-1 (FLEXOR:
+  "SELECT change le tempo en mode contrôleur"; main.c `lb_hw_sel`, set by lbcore's lb_turn_hw; the VST's own tabs still
+  never the tempo); and its white keys the slices on SEQ too, as on HOME (FLEXOR: "ne pas commander les pas du
+  séquenceur de la VST en mode controleur avec les 16 white keys": common.c `lb_ctl_slices` / LB_SEQ_KEYS, set by lbcore's
+  lb_ctl_keys while the FM-1 plays the VST). PRD A-76; probes ctl ctln ctllast ctllitk ctlmidk ctlmaster; scenario ctl. Image 561,688 B, RAM
+  94,764.
+- ATELIER (24 Nov 2026, 0.9.75, FLEXOR: "un onglet secret sur le site pour ... installer les firmware de test ou les firmwares perso du git"): the site's atelier/ (in no menu, noindex; the app page shows its tile after five taps on its title, kept in localStorage `loaf-atelier`): tools/site_style.py `atelier` copies the restyled install/ and puts app/site/atelier.js in its module: a .fwsc or a zip holding one (an Actions artifact) dropped or chosen, LOAF BREAKER's identity only (meta.product), then fm1-base's own install. PERSO builds: loaf.yml on any branch but loaf / dev (pushed as `perso/NAME`, or Run workflow on it; before, a hand run on another branch made a loaf-v release): a draft "LOAF BREAKER PERSO NAME" (tag loaf-perso-NAME), its splash "A.B.C PERSO". Test tests/atelier_page.sh.
+- The VST's host tempo (3 Dec 2026, FLEXOR: "sur ableton mac le bpm ne se synchronise pas et ne s'actualise pas
+  correctement avec la vst ... pour tous les supports imaginables"): the core fitted the tempo from the host clock's
+  ticks stamped by the PC's wall clock (plat_ticks24 on the host): stopped it kept its own tempo, at a start it played
+  two beats at the old one (48 ticks before a fit; nearly a 16th ahead, back in 1.5 s), uneven callbacks moved it, a
+  bounce faster than real time could not fit at all. LB_BIG only (the FM-1's image the same): app.c `lb_hbpm` (lbcore
+  lb_host_tempo, every block, playing or stopped, SYNC on) set as the engine's tempo in app_loop, no fit; each tick's
+  frame (`lb_tk_ring`, pushed by lbcore's lb_midi_in at lb_frames, lb_audio's count) its time: the 250 ms gap and
+  the sync's age (`sync_fr`) in the core's own samples.
+- The VST's own outputs (3 Dec 2026, FLEXOR: "met tout"): LB_BIG only (the FM-1's image the same): app.c `lb_stem[3]
+  [APP_BLOCK]` KICK, DRUMS, BREAK, each as it goes into the chain (the kick after its KICK EQ / FX and the drums' filter,
+  the drums after it, the break after HOME's DJ filter: dsp brk_fx.c `brk_fx_tap`, fx_samples writing x there), the GAP's
+  gating on them too, at the main's scale (gain / 8388608); the main output untouched. lbcore reads them (lb_audio_ex).
+- The Studio 1:1 with the VST (5 Dec 2026, FLEXOR: "la molette de la souris ne change pas de paramètres ... copies
+  vraiment la VST le plus possible ... échelle 1 sur 1"): editor.js's Panel is the VST's card (chip, title, ui::subtitle's
+  words, the live part framed white with K1-K4); each setting drawn after its values (app/site/editor_opts.js, OPTS,
+  generated from the VST core: lb_scan / lb_options / lb_fx_list over every page, the dumper the VST's core/optdump.c;
+  keys K|PART|KNOB, SN/HH/CP|PART|KNOB, FX|EFFECT|PAGE|KNOB, P|DOMAIN|TAB|KNOB; site_style.py inlines it before
+  editor.js; regenerate it when a knob's values change): the VST's kindOf, iconAt's tiles, a slider's OFF hatched, a
+  click there turning the FM-1 by the difference (Panel.go / answered: on again when a detent is no value, OFF's safety
+  waited). No wheel handler anywhere: it scrolls. The KICK view the VST's hero (soundPic: chips RGB SERATO 3 BAND BLUE
+  FM-1, 60 MS 400 MS 1.5 S AUTO; the kick card: 20 memories, ÉCOUTER, COPIER / COLLER as SEL + ARP, SAVE, the layers'
+  levels dragged) and the tab's parts as cards; EQ's PRE LOW and LOW the curves (eqView, the VST's eqGain); DIST the D+
+  TYPE curve (drawDtype); FX1 / FX2 and EFFECTS fxGroup (the effects listed, the effect's pages as cards). DRUMS its
+  picture and SN HH CP cards (pickDrum: EDIT presses), the section's pages (PSECT, the firmware's tables). MIX, SYSTEM,
+  SONG's other tabs, the break: their card through ED_X 2 (pageAddr from MODEL) and the FM-1's screen live (fm1-base's
+  mirror decoded as live.html's, kept on while shown). Firmware: ED_KNOB's drums every perc_pg (perc_pg_set, the labs
+  too), ed_kpart WRECK / the KICK EQ / MB DRIVE / HARMONICS / DRIVE ENV (they read TERROR's places before).
+- Studio (0.9.43, FLEXOR: "une interface efficace et complète", then "gérer séquenceur, banque de patterns et tracks ...
+  comme si j'utilisais un DAW", the RGB waveforms as on the machine): the site's editor/ page (app/site/editor.html, its
+  script app/site/editor.js inlined by tools/site_style.py `editor` at SCRIPT; the nav's "Studio"). SysEx (ui/main.c):
+  ED_INFO 7 / ED_KNOB 8 (the kick's parts, FX1/FX2 with a fifth byte the part, knob 4 the effect, 5 on/off; the drums'
+  pages) / ED_ACT 9 / ED_WAVE 10 (`ed_sysex`, headless: `ed_enter`/`ed_leave`, EXPERT forced); ED_SEQ 11 / ED_STEP 12
+  (`ed_seq`, `ed_step`: SEQ's own lane_toggle / lane_knob / seq_turn, patterns as PRESETS, undo); ED_X 13 (`edx_sysex`):
+  1 STATUS (early in app_sysex, no canvas: the transport, the track, `scope` columns since a count for the page's live
+  deck; `ed_live_t` keeps `scope_on`), 2 any page's knobs through `knob_turn` / `knob_value` / `knob_name` (draw_foot's
+  names, its own function since) / `foot_norm` (MIX, SONG's DROP and BUILD, SYSTEM but RESET, ARP and its black keys,
+  the FX chain's slots, HOME, GENERATOR, SETTINGS), 3/4/5 a track read, written whole (each item checked), played, 6 a
+  group's 16 patterns' pictures (another group read into the canvas, `dx_tp` for its bars 3-4), 7 RGB waveforms
+  (kick_rgb, perc_rgb, the break from pcm_a with its slices), 8 transport (tempo, break, PLAY as the button, the breaks'
+  names). 0.9.65 (FLEXOR: "très laggy"): knobs and faders move at once in the page (`Panel.loc`, `paint`, `learn`: a
+  click's worth learned), the FM-1's value back `SETTLE` 450 ms after the hand stops; status, view reads and waves wait
+  while it turns (`busyNow`); `ready` and `ask1` (an older request fails, never hangs) keep connecting clean. tests/editor_link.sh in CI. A local test bench (not in the repository): the host simulator reading its
+  scenario from a FIFO (sysex, wait, sysex_log, said_none as a marker) drives the page live in Playwright.
+- The Studio in the VST's look (27 Nov 2026, 0.9.87, FLEXOR: "quelque chose qui ressemble le plus possible à la VST ...
+  contrôlé avec la machine ... mettre une emphase ... la VST c'est beaucoup mieux pour éditer"): app/site/editor.html
+  restyled as the plugin (LOAF LORD skin, Barlow Condensed, the VST's skins BLOOD TOXIC ICE RUST PAPER in the theme menu;
+  Studio's Loaf / Nexus / Acid gone, an old choice read as LOAF LORD), its header (the LOAF LORD, app/site/studio_img/face.png,
+  copied by site_style.py `editor`; PLAY, TEMPO, BREAK, PATTERN, the master's live scope as the VST's), `CATS` the eight
+  categories and `TABNAME` their tabs (editor.js buildNav; the views as before), every knob a card row with a value bar
+  (Panel.knob: dragged sideways or up), the pads (the drums by ED_ACT 2, the black keys' functions by their short names
+  BK_SHORT, a click their settings in ARP; the keys themselves stay on the FM-1: the mirror's remote needs the mirror on),
+  the VST's word (`vstbar`, hidden for the visit by its ✕) and the welcome's STUDIO / VST side by side. Test
+  tests/studio_page.sh (tests/studio_page.mjs: the simulator driven as a scenario through a FIFO, "sysex", "wait 30",
+  a "sysex_log" file a cycle: --serve hands the app no SysEx), in CI.
+- The Studio follows the FM-1 (4 Dec 2026, FLEXOR: "mettre à jour le studio ... contrôler la machine avec plus de visuel
+  ... le calquer sur la VST le plus possible ... les patterns de break et tout"): main.c ED_X 9 MODEL (`edx_model`:
+  draw_foot run with `ex_cap` set, `cap_tab` / `cap_part` / `cap_card` noting the tabs, the part and the foot's cards with
+  their context, as the VST's lb_cap_*; the black keys, lit, where the hands are: seq_lane, pl_row, mo_lane ...), 10 VIEW
+  {kind, op, a, b, c} (`edx_vedit` then `edx_view`: 1 black keys, 2 ARP, 3 MOTION, 4 CHAOS, 5 SPLIT, 6 DROP / BUILD, 7
+  STEP, 8 BRK SEQ: lbcore's lb_view / lb_bseq in bytes), 11 NAMES (`EX_TBL`: BKF_NAME, BKF_LONG, OVL_NAME, SK_NAME,
+  PL_FX_NAME, SROLL_NAME, BKG_FAM, BKP_NAME, MO_KIND_NAME), 12 INPUT (the Studio's hands: `ex_btn` / `ex_keys` OR'ed in,
+  `ex_enc` added, through main.c's plat_keys / plat_buttons / plat_enc wrappers; let go 2 s after its last request, `ex_t`).
+  global.c `pl_toggle` (poly_key's, the Studio's step). editor.js: `M` the model (~3 a second), `viewFor` the view its
+  page wants (followed: categories its page buttons, tabs SELECT by the difference, LIVE HOME held + SELECT, SOUNDS SEL +
+  EDIT, as the VST's goDomain / goSource), the K1-K4 bar `#kbar` (turns as EN_K1..), the pads (black keys, REC, white
+  keys; Shift + click held), the views bseq bkeys arpfx motion chaos split drop step gen brk groove page; `.fm1` the FM-1's
+  place framed, `.glow` what moved. An older firmware (no MODEL): the Studio's own views as before. Image 578,052 B
+  (~3.5 KB left). Test tests/studio_page.sh (each view reached from the page, a BRK SEQ step, the row).
+- Studio X (9 Dec 2026, FLEXOR: "un mode Studio X avec le layout de la VST X ... un petit menu ... discret sur le côté
+  ... changer le layout"): app/site/editor_x.js (inlined after editor.js by site_style.py `editor`), the view "x":
+  VST-X's one page (the break and its roles, the pattern grid BREAK / BRK SEQ's five / the four drums, the black keys,
+  the step's settings, KICK DRUMS MIX cards, VST-X's floating windows: KICK, PRE EQ, KICK EQ, DISTO, SUB, SCULPT, the
+  drums' editors, BRK MIX, CHAOS, SPLIT, BUILD, ARP, DUCK, CROSS, FILTER, MASTER, FX) over the same SysEx as the Studio,
+  never moving the FM-1's page (ED_X 2's page, the ctx put back). The gear on the right edge (#xGear): LAYOUT STUDIO /
+  STUDIO X, kept in localStorage `lb.layout`; body.studiox hides the Studio's rows. Firmware (dev, after 0.9.128): ED_X 2
+  on PG_CHAOS / PG_SPLIT takes a = 1 + chpg / sppg (o[2] says which), ED_X 10 kind 9 COPY / PASTE (main.c `ed_clip`: the
+  kick, a drum, the drop, as SEL + ARP); an older firmware: those parts say UPDATE THE FM-1. The replies checked (same
+  day, FLEXOR: "le studio ... m'affiche des caractères qui n'existent pas ... quand la machine est très chargée"):
+  editor.js `answers` (each request's answer head: a late one for an older request is dropped, never read as another's),
+  `str` printable bytes only, the wait longer while answers come late (`slowMs`). Test tests/studio_page.mjs (Studio X
+  after the Studio's checks; its firmware parts only when main.c has them).
+- Site stats (27 Nov 2026, FLEXOR: "connaître la fréquentation du site"; his choice GoatCounter: no cookies, no consent
+  banner): tools/site_style.py `GOATCOUNTER` (the account's code; empty: nothing added) and `stats`: its counter on every
+  page but atelier/, and an event (`download: NAME`) for each link to a .fwsc, a .zip or a release page clicked. The
+  dashboard: https://loafbreaker.goatcounter.com (FLEXOR's account, code loafbreaker).
+- Start in 5 minutes (27 Nov 2026, FLEXOR: "la page start in 5 minutes ... un bouton blanc comme install ... dans la page
+  d'accueil"): app/site/start.html at start/ (site_style.py page_of "Start", PAGE_OF, SECTIONS' Manual tab): the tutorial,
+  five steps with the manual's screens (../manual/img/), three things to remember, the way on; the front page's hero and
+  "Three steps" a white button to it (.btn.p); fmhub.json's `cheat` link to it. Keep its steps true when a control moves.
+- The site in look A (27 Nov 2026, 0.9.88, FLEXOR: "une identité visuelle un petit peu plus marquée, un petit peu plus
+  LOAF BREAKER, avec des onglets un peu plus digestes"; "des choses plus claires et plus simples"; "publie le site"):
+  the VST's LOAF LORD look (app/site/site.css: near black, bone, a halftone grain; Barlow Condensed, Barlow, Pirata One
+  for the name, JetBrains Mono; CHOPPAH's variable names kept, --amber the bone accent). tools/site_style.py `top`: every
+  page's header, the LOAF LORD and the name, five entries (`SECTIONS`: VST; Firmware: Install · Update, Try it (emu/),
+  Backup; Sounds: Breaks, Drum samples (import/); Tools: tools/, Studio, Live, Mirror, App; Manual: Start in 5 minutes,
+  The manual, Control map), INSTALL, the entry's pages as tabs under it; `FOOT` the footer; its own CSS (TOP_CSS) so it
+  holds on fm1-base's backup/ and mirror/ (`fm1_page`: their colours over theirs, a plain title) and the Studio (compact).
+  The front page is app/site/home.html (`home`: make_site.py's replaced, its version read from it): the LOAF LORD's
+  title and face (app/site/img/lord_title.png, lord_face.png, the VST's), "Hardcore kicks and breakbeats on your FM-1",
+  three things you do, three steps, the VST, the genres; the machine's own words (DISTO, PRE EQ, R8 ...) stay in the
+  manual. Every page opens on a plain sentence (`.intro-lb`, `.steps-lb`: install, emu, backup, mirror, breaks, import,
+  vst, tools). app/site/tools.html (tools/): the four tools, the VST "far better" for editing. Still to come (FLEXOR's
+  pages artifact): Start in 5 minutes as its own page, the manual's contents by task, What's new, Kicks.
+## Site
+
+`base/tools/make_site.py` builds the GitHub Pages site; `tools/site_style.py` then gives it CHOPPAH's look
+(`app/site/site.css`; the installer and the emulator, fm1-base's pages, also `app/site/install.css` and
+`app/site/emu.css`: only their style, never their markup, ids or script) and puts the interactive control map (`app/site/controlmap.html`) into the manual's section
+"The control map". When a page's controls change, update that file's `PAGES` list with the manual. The manual (app/docs/MANUAL.md) was remade
+on 7 Dec 2026 (FLEXOR: "une refonte TOTALE et pertinente"): 18 sections by task (Start in five minutes, install, the
+FM-1 and its modes, getting around, HOME, the black keys by family, ARP, the sequencer, SONG, the kick, the drums, MIX,
+EFFECTS, SYSTEM, the site and the plugins, every shortcut, the control map (site_style.py fills section 16 by its
+title), saving, troubleshooting), each page a K1-K4 table from the code's own names; keep it so: a new page or knob
+goes in its section's table, a new shortcut in §15. Manual screenshots
+come from the host scenarios (`app/build/scenarios/*.png`, copied into `app/docs/img`). `tools/site_shots.sh` (its MAP: the manual's
+name for each shot) does it, at every release too; `tools/readme_shots.py` then makes the README's grids (docs/img: screens,
+pads, kick, live, menus: the newest menus), by hand when the menus change (0.9.57).
