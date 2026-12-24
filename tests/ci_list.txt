@@ -240,3 +240,6 @@ oldsave
 wheelfast
 scenechain
 scenedrop
+chainsave
+homewhole
+editparts

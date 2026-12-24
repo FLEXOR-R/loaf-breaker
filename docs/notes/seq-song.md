@@ -241,3 +241,10 @@
     the breaks can be turned through and read until the drop takes one) was lost on 9 Dec, when the breaks came to be asked for once ALGORITHM rests: each
     name was wiped by the build's % a quarter of a second later. The % waits while they are browsed (`brk_pick`), and a kick or a BRK SEQ pattern turned
     right after a break keeps the header, the last thing turned (`drop_last` is set at the turn). Scenario buildname.
+  - A new FM-1's P2 is the SPEC's JUNGLE (KICK 2 on 1 and 11, AMEN10, BRK SEQ JUNGLE; 24 Dec 2026): it was P1 over again, KICK 1 on every beat, so the
+    hint TURN PRESETS, ANOTHER TRACK, changed nothing at its first detent, and C1 (P2 P3 P2 P4) played it half of the time. The seven others wait for S6's
+    table. Levels of the eight in the simulator, 6 s each: P1 -24.8 dB, the others -22.3 to -19.2 (S6: P1's own KICK 14). Scenario fresh.
+  - SAVE's light under a chain (24 Dec 2026, TEST 1 played; 0.9.138 did it too): a second after SAVE DONE it came back, lit by the chain's own next pattern,
+    its kick, its break, its drop. What a chain or a pattern brings by itself leaves `set_dirty` as it was (scene_poll, main.c's pattern switch and drop,
+    a BRK CHAIN's step in poly_frame, break_ask by a chain's drop); a kick or a BRK SEQ pattern picked by a hand for the drop, a break picked by a hand, and
+    whatever ends the chain (chain_keep) light it. Scenario chainsave.

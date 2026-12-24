@@ -2611,6 +2611,7 @@ void app_frame(void)
     const brk_break_t *b;
     const page_t *dr;
     uint32_t now, hdr, rain_m;
+    uint8_t dr_d, dr_h;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
         (void)park_save();
@@ -2755,6 +2756,9 @@ void app_frame(void)
                                           * item's K1), the one before back at the drop (or stopped) */
         static int b_was;
         int b = build_p >= 0.0f;
+        dr_d = set_dirty;                /* (24 Dec 2026: a chain's drop brings what the chain has: nothing to keep, unless a hand picked a kick or a
+                                          * BRK SEQ pattern for it. One that ends the chain: chain_keep) */
+        dr_h = (!MS_NOCHAIN && ch_run >= 0) && !drop_kpick && !drop_ppick;
         if (b && !b_was && drop_kick_want && drop_kick_want <= KICK_MEMS &&
             drop_kick_want - 1u != set.kslot % KICK_MEMS) {
             drop_kick_back = (uint8_t)(set.kslot % KICK_MEMS + 1u);
@@ -2835,6 +2839,8 @@ void app_frame(void)
             pbp_drop = 2u;
         drop_last = drop_kearly = 0u;
     }
+    if (dr_h)
+        set_dirty = dr_d;
     if (ui.drop_t && now - ui.drop_t > 900u)   /* (LOAF BREAKER: the drop: the lights strobe 0.9 s, the screen as it
                                           * is: no flash screen) */
         ui.drop_t = 0u;
@@ -2951,7 +2957,8 @@ void app_frame(void)
                                           * was never heard) */
             }
             pat_apply();
-            set_dirty = 1u;
+            if (!chn)                    /* (24 Dec 2026: a chain's own step is nothing to keep: scene_poll) */
+                set_dirty = 1u;
         }
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
@@ -3153,7 +3160,8 @@ void app_frame(void)
     }
     if (ui.redraw & RG_HEAD)
         draw_head(&st, b, now);
-    if (ui.meter_x > 0 && now - ui.meter_drawn >= 33u) {   /* the level meter, about 30 times a second */
+    if (ui.meter_x > 0 && (ui.redraw & RG_HEAD || now - ui.meter_drawn >= 33u)) {   /* the level meter, about 30 times a second; and with
+                                          * the header, which wipes it (24 Dec 2026: gone a frame or two, twice a beat) */
         draw_meter();
         ui.meter_drawn = now;
     }

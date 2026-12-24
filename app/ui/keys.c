@@ -258,7 +258,7 @@ static void draw_key_band(int key, const brk_status_t *st, uint32_t now, int32_t
     cv_rect(KW_X + (int32_t)(ph * 120.0f), 88, 120 - (int32_t)(ph * 120.0f), 3, C_BLOCK);
     for (c = 0; c < 16u; c++) {
         int on = live && c <= (uint32_t)(st->key_n % 16u);
-        cv_rect(132 + (int32_t)c * 7, 86, 5, 6, on ? (c == st->key_n % 16u ? C_WHITE : C_AMB) : C_BLOCK);
+        cv_rect(130 + (int32_t)c * 7, 86, 5, 6, on ? (c == st->key_n % 16u ? C_WHITE : C_AMB) : C_BLOCK);
     }
     cv_oy = 0;
     cv_blit(0, FX_Y + (uint32_t)top);

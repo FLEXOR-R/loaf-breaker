@@ -1,0 +1,109 @@
+# PERFORM, WHAT IS DRAWN WHOLE (24 Dec 2026, TEST 1 looked at as a stranger; 0.9.138 had both): the header's level meter stays through every redraw of the header (it
+# was wiped with it and came back a frame or two later, twice a beat); under a white key held, the sixteenth square of its repeats is whole (2 px were past the
+# screen's edge).
+#   app/build/host/loaf-breaker_host tests/scenarios/homewhole.txt app/build/scenarios
+wait 4200
+expect news 0
+at PERFORM
+tap PLAY
+wait 1500
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+wait 17
+expect_lum 155 20 157 20 8
+key w3 down
+wait 400
+expect_lum 239 179 234 179 8
+key w3 up

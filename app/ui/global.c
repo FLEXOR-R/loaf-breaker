@@ -1500,6 +1500,7 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
 {
     int last = st->playing && st->bar64 >= 0 && (bt_bpos(st->pat_pos) & 15u) == 15u;
     static uint16_t seen = 0xFFFFu;
+    uint8_t d = 1u;
     if (st->bar64 >= 0) {                /* (16 Dec 2026: a restart playing, HOME + PLAY or a MIDI Start, or PLAY again:
                                           * the count back to 0; the bar's end where it was counted (the first bar's, 15)
                                           * counted again, not taken for the same one: a BRK CHAIN's place, and its drop,
@@ -1530,7 +1531,8 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
     }
     if (pl_next == PL_SAME || (st->playing && !last))
         return;
-    if (!MS_NOCHAIN && !MS_NOBCH && bch_arm) {                       /* (the chain's own: its place on) */
+    if (!MS_NOCHAIN && !MS_NOBCH && bch_arm) {                       /* (the chain's own: its place on; nothing to keep) */
+        d = set_dirty;
         bch_pos = bch_nrow;
         bch_bars = 0u;
         bch_arm = 0u;
@@ -1548,7 +1550,7 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
     if (bch_run < 0)
         pl_assign();                     /* (a chain's patterns never become a pattern's own) */
     pl_next = PL_SAME;
-    set_dirty = 1u;
+    set_dirty = d;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void pl_toggle(uint32_t l, uint32_t s);
