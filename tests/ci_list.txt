@@ -235,3 +235,4 @@ stage
 stagekick
 oldsave
 shrheld                  # (the SHR key held: FILL, EVERY, LANDS, each its own; what it says with nothing to play)
+patwrote                 # (what makes a pattern written: PRESETS off SEQ stops at a clap, a roll, a motion alone)

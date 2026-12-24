@@ -216,3 +216,9 @@
     one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
   - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
   - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.
+  - **What makes a pattern written** for PRESETS' short wheel (`pat_scan`, `pat_wrote`; 24 Dec 2026, TEST 1 played as an owner of 0.9.137): a break step
+    that isn't LOOP, or one with a PITCH, a REVERSE, a ROLL (`steps.b`'s nibbles: `pfull_boot` reads the group's OBJ_SG0 after its OBJ_PG0); any bar of any
+    drum, the clap and the bars 2 to 4 with them (the spare bytes of steps 1-13 but the 7th's, the lengths, and `dx.b`); a KICK, a BREAK, a BRK SEQ pattern or a
+    MOTION of its own. It looked at the break's steps and the first bar of kick, snare, hat alone (the kick's second too): right on a CUSTOM without drums,
+    where it was made; on the public one, a pattern of claps, of rolls or of a motion was jumped over, and with a motion on P1 alone the wheel turned in
+    place. A drum's LENGTH plays nothing and isn't counted (an older save's empty patterns have others). Scenario patwrote (13 falls before).

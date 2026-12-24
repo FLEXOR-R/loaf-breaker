@@ -298,7 +298,7 @@ CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
 | K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › KNOBS (§6). KICKS has the same K3 and K4 |
 
 **PRESETS** picks the pattern: the ones you have written, one empty after them, then the chains C1–C8. A pattern counts as
-written as soon as it has a step, or a kick, a break or a break pattern of its own.
+written as soon as it has a step, a roll on one, or a kick, a break, a break pattern or a motion of its own.
 
 ### The breaks
 
