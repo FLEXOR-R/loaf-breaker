@@ -474,6 +474,7 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_MUTE(v) (lc_mute = (v))
 #define LC_LOOSE(v) (lc_loose = (v))
 #define LC_GROW() (lc_n && !lc_mute ? (lc_r[lc_n - 1u].x0--, lc_r[lc_n - 1u].y0--, lc_r[lc_n - 1u].x1++, lc_r[lc_n - 1u].y1++) : 0)
+#define LC_KEYX(x) (lc_n && !lc_mute && lc_r[lc_n - 1u].x1 < (x) ? (lc_r[lc_n - 1u].x1 = (x)) : 0)   /* (a boxed word's own box) */
 #define LC_NOINLINE __attribute__((noinline))
 #define LC_CHECK(sy) lc_check(sy)
 #define LC_DROP() (lc_n = 0u)
@@ -500,6 +501,7 @@ static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
 #define LC_LOOSE(v) ((void)0)
 #define LC_MUTE(v) ((void)0)
 #define LC_GROW() ((void)0)
+#define LC_KEYX(x) ((void)0)
 #define LC_NOINLINE
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
@@ -886,8 +888,8 @@ static uint32_t key_tok(const char *q)   /* its length, 0: not one */
         if (!w[i] && (!q[i] || q[i] == ' ' || q[i] == ':'))
             return i;
     }
-    if (q[0] == 'K' && q[1] >= '1' && q[1] <= '4' && (q[2] == ' ' || q[2] == ':'))
-        return 2u;
+    if (q[0] == 'K' && q[1] >= '1' && q[1] <= '4' && (q[2] == ' ' || q[2] == ':') && !(q[3] == 'T' && q[4] == 'O'))
+        return 2u;                       /* ("K1 TO K4", a range: plain) */
     return 0u;
 }
 #if defined(FONT_PACK) && defined(FONT_TRIM)
@@ -1093,6 +1095,7 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
 #endif
             if (t1 > t0)
                 cv_rect(x - 1, y + t0, (int32_t)n + 2, t1 - t0, C_WHITE);   /* (a pixel round its letters both sides) */
+            LC_KEYX(x + (int32_t)n + 1);
         }
         LB_TEXT(x, y, f, b, C_BLACK);
         x += (int32_t)n;
@@ -1154,6 +1157,8 @@ static LC_NOINLINE void text_in(int32_t x, int32_t y, int32_t w, int32_t h, cons
 static LC_NOINLINE void text_fit(const felucca_font_t *f, int32_t x, int32_t y, int32_t w, int32_t h, const char *s, uint16_t c, int left)
 {
     int32_t sq = 0, x0, x1, y0, y1, px, py;
+    if (!*s)
+        return;
     text_ink(f, s, 0, &x0, &x1, &y0, &y1);
     while (x1 - x0 > w - 4 && sq < 2)
         text_ink(f, s, ++sq, &x0, &x1, &y0, &y1);
@@ -1372,24 +1377,19 @@ static struct {
     uint8_t pgl[ROWS], pgb[10], pgw[16]; /* (the part each line was left on; the line + 1 each button was, EDIT's groups apart; the line
                                           * + 1 whose door took each white key down) */
     uint8_t home_hold, home_combo;       /* HOME held on its page (up alone: its other part); PLAY pressed meanwhile */
-    uint8_t cdj, cdj_skip, blocks;       /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); this HOME
-                                          * press done with it; the slice blocks instead (HOME held: either) */
-    uint8_t fx_hold, fx_turned;          /* FX held on the FX page (up alone: the slot's next part); a knob turned meanwhile */
+    uint8_t cdj, blocks;                 /* LOAF BREAKER: the CDJ view up (PERFORM / GENERATOR's default); the slice blocks
+                                          * instead (SEL + HOME: either) */
     uint8_t drop_seen;                   /* the drops shown (drop_n's) */
     uint8_t drop_pat;                    /* the pattern the drop moves to (0xFF: none) */
     uint8_t drop_early, drop_asked;      /* (crossbreed) the drop asked early; its break asked for */
     uint8_t note_key, note_turned;       /* (crossbreed) SEQ, a kick lane: the key held + 1 (0 none); K1 turned since */
-    uint8_t fx_open;                     /* (FX pressed off its page: the page at its release, if not held) */
     uint8_t kil_focus;                   /* LOAF BREAKER: KIL held (its K1: LATCH) */
     uint8_t x2_focus;                    /* (0.9.48: X2 held, its K1: LATCH; 0.9.55: 1 X2, 2 X4, 3 TRI) */
     uint8_t seq_manual;                  /* LOAF BREAKER: SEQ's lane picked by hand while playing: the bar playing not
                                           * followed until the next stop */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
     uint8_t kview;                       /* (LOAF BREAKER: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
-    uint8_t kclassic, edit_hold;         /* (EDIT held on the KICK menu: the view as it was, the drums' shapes; EDIT
-                                          * down: when, and whether it has done its hold) */
-    uint8_t env_hold;                    /* LOAF BREAKER: ENV down on TRACKS: 1 waiting (let go: the next part), 2 held
-                                          * (a gap made) */
+    uint8_t kclassic;                    /* (CUT_VIEWS 0: the KICK menu's view as it was, the drums' shapes) */
     uint8_t rst_sel;                     /* LOAF BREAKER: ENV's RESET: what it resets (RST_*) */
     uint8_t rst_n;                       /* (the clicks so far) */
     uint8_t lfo_hold;                    /* LOAF BREAKER: LFO down (1), a level turned with it (2): no page then */
@@ -1414,14 +1414,10 @@ static struct {
     uint32_t kscope_drawn;
     uint32_t intro_t0;                   /* the start screen: when it began (0: over) */
     uint32_t key_since;                  /* when it was pressed */
-    uint32_t help_t;                     /* when the card opened */
     uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
-    uint32_t home_t;                     /* (when HOME went down) */
     uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
     uint32_t build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
     float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
-    uint32_t edit_t;              /* LOAF BREAKER: the KICK menu's section (SOUND SYNTH DIRT TONE), each one's part */
-    uint32_t env_t;
     uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
                                           * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint32_t sel_click_t;

@@ -177,7 +177,7 @@ static void draw_list(int hk)
             text_cat(t, as_kname(k));
             int_text((int32_t)k + 1, t + 7);
             text_in(1, y, 58, 9, t, on ? C_BLACK : C_DIM, 0, 1);   /* (15 Dec 2026: each line in its band, on its ink) */
-            text_in(1, y + 9, 88, 11, f == AS_NONE ? "-" : sk_short(f), on ? C_BLACK : C_WHITE, 1, 1);
+            text_in(1, y + 8, 88, 12, f == AS_NONE ? "-" : sk_short(f), on ? C_BLACK : C_WHITE, 1, 1);
             cv_rect(60, y + 4, 29, 2, on ? C_BLACK : C_LINE);   /* (its value's bar) */
             if (f != AS_NONE)
                 cv_rect(60, y + 4, (int32_t)(sk_norm(f, 0) * 29.0f + 0.5f), 2, on ? C_WHITE : C_HI);

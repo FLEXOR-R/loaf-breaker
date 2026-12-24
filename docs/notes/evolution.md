@@ -44,7 +44,7 @@
   tests/ci_falls.txt, a line a fall and the step that repairs it: 117 of the 242 scenarios here, each one's log read: a page that moved or went, none a
   function broken. A scenario "to drop" leaves with its function; what it checks of a save goes into `oldsave` first. What the older walk was: `git show
   73f8236:tests/scenarios/NAME.txt` (a `go TAB` in polybar and hometabs stands where SELECT turned a bar or the tempo).
-- Its room, on the FM-1's build: 540,392 B at the start, 551,024 now (30,540 left); 34,960 B of SRAM free; the main stack 6,216 of 10,240 B with every
+- Its room, on the FM-1's build: 540,392 B at the start, 551,424 now (30,140 left); 34,960 B of SRAM free; the main stack 6,216 of 10,240 B with every
   call counted, the interrupt's 5,608 of 7,168, the second core's 1,592 of 2,624. MOTION is 4,200 of the 10,600, the doors 6,550 where 2,500 were counted
   (their 21 structs 1,680, the three tables 918, BREAK's page 820, the places that ask them 1,250, page.c 1,300). About 1,000 come back when the code of
   before goes (AT[], the two lists of cards; the branches by ui.page themselves come on top): until then each step says its size against what the plan gave it.
@@ -55,3 +55,19 @@
   made in a LAB or with ROOM (0.9.138 with those two silenced plays it sample for sample as here); the player's own breaks keep their numbers.
   FLEXOR's BLACK save: its twenty kicks, 22 gestures and 6 mixes the same samples (C1, the chain, is one detent left of P1 instead of eight: the wheel
   skips what is empty), and put back into today's BLACK after two SAVEs here, all twenty again.
+- **The ground checked by somebody who hadn't written it** (24 Dec 2026): every function, table and struct held against the merge's (71 blocks gone, 362 new,
+  132 changed, all read), PERFORM written as a door in home.c alone with main.c closed (17 pictures the same). Six repairs: a filled door drawn at its
+  line's rate; a white key it took let go for it everywhere; the Studio's asks for a drum that wait; EFFECTS' keys not answered behind its door
+  (tests/doors_alone.sh); the door looked up once a pass; the press that ends RESET ALL's screen. Nine more saves of 0.9.137 (five random evenings, a motion,
+  a track, the LABs with ROOM), opened and SAVEd here, then taken back to 0.9.137: the same samples there, nine of nine. The merge's simulator had shown
+  other values than 0.9.138 (SUB DECAY 614 MS for 578, the snares' last bit): here they are 0.9.138's again.
+- **HOME's three first pages on their doors** (24 Dec 2026, step S1b, branch `next-s1b`): PERFORM (ui/home.c), KICKS (ui/kkeys.c), BRK SEQ (ui/global.c); SPLIT and
+  CHAOS are S5's. What changed for a hand is in kick-keys.md and brkseq-chaos.md; what a hand has where it was: every knob but BRK SEQ's K4 (LOAD and COPY
+  went, CLEAR stayed), the white and the black keys, PRESETS and ALGORITHM. What moved: SELECT is the tabs (the tempo with SEL), SEL + HOME the other view.
+  1.3 KB of the FM-1's room for the three with the old branches out of main.c, 32 B of SRAM; the stacks the same.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: THE BREAK's flag is saved in a spare bit for the power-on on a pattern that says
+  SAME; on THE BREAK and on an empty BP a knob with no step to work on waits instead of writing something; LATCH waits on CHAIN; MIX's white keys do nothing;
+  the BSQ key on THE BREAK gives the BP of before for as long as one doesn't press it again.
+  0.9.138 opens a save with THE BREAK as SAME, a SAVE there keeps the byte, and here it is THE BREAK again (measured both ways).
+  Seen and left: with the FM-1 stopped a new FM-1's PERFORM is black until something plays (WAVEFORM, `bk[BK_VIEW]` 0), where the slices would show
+  what the page is for: S6's factory to say; KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.

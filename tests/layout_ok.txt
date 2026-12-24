@@ -35,3 +35,5 @@ TOUCH @mix_picture          # OFF on a fader's foot
 HCENTER @mix_picture        # BRK MIX's knob names over their fader
 TOUCH @draw_global          # the MIDI page's help line over the TAP card
 HCENTER @draw_foot          # a held key's value beside its name
+TOUCH "PEQ"                 # KEYS' map, six rows of 10 px cells over the lower row: Q's tail; five rows of the 44 at S5, then these two go
+TOUCH "MEQ"

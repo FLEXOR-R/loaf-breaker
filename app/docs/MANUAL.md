@@ -241,45 +241,45 @@ PRINT, a step written on STEP. Again: redo.
 
 ## 4. HOME: playing the break
 
-**HOME** is the main page. In EXPERT it has two pages: PERFORM, KICKS, SPLIT, GENERATOR, BRK SEQ and DISPLAY (the
-waveform's settings: VIEW, WAVE TYPE, WAVE ZOOM, BREAK TIME, as SYSTEM › DISPLAY), then, **HOME held**, SPLIT+, CHAOS,
-CHAOS+ and SHRED (1/2 or 2/2 at the tabs' right). **HOME** again goes to the page's
-next tab (**HOME held + SELECT** both ways); SELECT alone is the tempo (on BRK SEQ the bar). In BEGINNER, HOME has
-PERFORM, GENERATOR, BRK SEQ, KICKS.
+**HOME** is the main page: the break under your fingers, the kicks beside it, and three ways to make the break say
+something else. **SELECT** turns its tabs:
 
-| Tab | What it is for | Mode |
-| --- | --- | --- |
-| PERFORM | Playing: the break, its filters, the gate | all |
-| GENERATOR | The break rearranged as it plays | all |
-| SPLIT | Two breaks in one loop | EXPERT |
-| CHAOS, CHAOS+ | The break varied by its own drums | EXPERT |
-| SHRED | A breakcore move at the end of a bar | EXPERT |
-| BRK SEQ | A sequencer of the break's own kicks, snares and hats | EXPERT (BEGINNER: its presets) |
-| KICKS | The white keys play the kicks in rhythms (a TEST) | Both |
+| Tab | What it is for |
+| --- | --- |
+| PERFORM | Playing: the white keys are the break's slices, the black keys its effects |
+| KICKS | The white keys play the kick in rhythms |
+| SPLIT | Two breaks take turns in the loop |
+| BRK SEQ | The break's own kick, snare and hat, written step by step |
+| CHAOS | Odd slices, the same every loop |
 
-On HOME, **SELECT** is the tempo (1 BPM a detent) and **ALGORITHM** the break.
+**HOME** goes to PERFORM from any page. On PERFORM, HOME again is KICKS; again, PERFORM: the two pages you play from,
+one press apart. Two presses in a hurry (0.3 s) land on PERFORM.
+
+On PERFORM and KICKS, **ALGORITHM** is the break and **PRESETS** the pattern. The tempo is **SEL + SELECT**, here and
+everywhere.
 
 ### PERFORM
 
-![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM") ![DISPLAY K1 SLICES: the slices, each with its role, K S H P](img/home-slices.png "The slices")
+![PERFORM: the mix scrolling in from the right, the bar and beat top left](img/home-perform.png "PERFORM") ![SEL + HOME: the slices, each with its role, K S H P](img/home-slices.png "The slices")
 
 The page shows **what leaves the mix** scrolling in from the right, as a track on a CDJ: the lows red, the mids green,
 the highs blue (a kick reads red to orange, a snare green, the hats blue). Four beats fill the screen, the bar and beat
-are counted top left. During a track, a line along the top shows how far along it is and "DROP IN 4" counts the bars
-to its next drop.
+are counted top left.
 
-**DISPLAY** (HOME's last tab, SYSTEM › DISPLAY the same page), **K1 VIEW**, shows the **slices** instead: sixteen
-blocks, one per white key, each with its slice's shape and, top left, what it holds: **K** a kick, **S** a snare, **H**
-a hat, **P** another hit. LOAF BREAKER hears this from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ,
-BREAK MIX and CROSS all use it. DISPLAY sets the waveform's colours and its zoom too. In BEGINNER, hold HOME (a third of
-a second) for the slices, again for the waveform.
+**SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
+what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
+waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
+CROSS all use it. SYSTEM › DISPLAY sets the waveform's colours and its zoom.
 
 | Knob | Does |
 | --- | --- |
 | K1 GATE | Cuts every slice short: 50 % sounds half of each slice, down to 5 % for staccato chops; at the top, OFF |
 | K2 BRK FLT | The break's DJ filter: left a low-pass, right a high-pass, OFF in the middle. The drums stay full on top |
 | K3 DRUM FLT | The same filter on the kick, snare, hat and clap |
-| K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › HOME K4 (§6) |
+| K4 SUB DECAY | The kick's SUB length, 4 % a detent (twice as quick as elsewhere); or any knob function you give it on ARP › HOME K4 (§6). KICKS has the same K3 and K4 |
+
+**PRESETS** picks the pattern: the ones you have written, one empty after them, then the chains C1–C8. A pattern counts as
+written as soon as it has a step, or a kick, a break or a break pattern of its own.
 
 ### The breaks
 
@@ -357,6 +357,53 @@ loop round, a roll takes it over).
 A block whose slice has an effect shows its tag (LP, HP, CR, DR, RM, EC, VB, LV). ECHO and VERB throw only that slice:
 put a DELAY or a REVERB in the FX chain with MIX › ROUTING's FX low, and only the slices you marked ring out, the dub
 throw.
+
+### KICKS
+
+From a player's idea: the white keys play the kick. HOME's second tab; its sixteen tiles are the keys, each with its
+rhythm in sixteen dots, a row a beat.
+
+**Hold a key, 1–15**: its rhythm, from the next 16th, for as long as you hold it. 1 4/4, 2 1/8, 3 1/16, 4 1/8T, 5 HALF,
+6 1 7, 7 1 7 11, 8 1 3 7 11, 9 1 7 11 15, 10 1 11, 11 1 4 7 10 13, 12 1 4 7 9 12 15, 13 OFFBEAT, 14 1 2 5 9 13, 15 4/4 +
+FILL. Several held: the last pressed. **Key 16** is one kick, to play by hand; stopped, every key is.
+
+| Knob | Does |
+| --- | --- |
+| K1 LATCH | OFF: a rhythm while its key is held. ON: a key pressed keeps its rhythm once let go, on every page; another key changes it, the same key again ends it, so do STOP and LATCH OFF. OFF at every power-on |
+| K2 KICK KEYS | What the keys do with the pattern's kicks (below) |
+| K3 DRUM FLT · K4 | As on PERFORM |
+
+**K2 KICK KEYS**, kept with SAVE:
+
+- **OFF**: the keys play the slices, as on PERFORM. A rhythm that was latched waits (its tile stays framed): KICK KEYS on
+  again, it plays again;
+- **REPLACE** (to start): a key's rhythm in place of the pattern's kicks;
+- **R KILL**: as REPLACE, but the KIL key quiets the keys' rhythm too; let KIL go with the key still held and it plays.
+  Key 16 plays through KIL;
+- **ADD**: the keys' kicks on top of the pattern's;
+- **KEYS ONLY**: on this tab the pattern's kicks are out, only the keys' play;
+- **CHAIN**: press up to four keys, one after the other: playing, each one's rhythm lasts a bar, in the order pressed,
+  then round again, in place of the pattern's kicks and on every page. Each tile in the chain shows its place, the one
+  playing blinks. A key of the chain pressed again leaves it; K2 off CHAIN empties it. Stopped, the chain waits for PLAY.
+
+LATCH has nothing to do while KICK KEYS is OFF, nor on CHAIN, which keeps its keys by itself: its card is dim there, and
+turned, the screen says so.
+
+**Key 16 held** has knobs of its own, kept with SAVE: **K1 TIMING** FREE (at once), 1/16, 1/8, BEAT (on the next one,
+playing); **K2 REPEAT** OFF, 1/4, 1/8, 1/16 (a kick at that rate while it is held); **K4 PITCH** −12 to +12.
+
+**One hand on each.** Hold **SEL** and the black keys are its layer, K1–K4 its knobs; the white keys go on playing the
+rhythms.
+
+**SEL + HOME** turns the view, kept with SAVE: **TILES** (the break on top, the sixteen tiles under it), **TOP** (the mix
+scrolling past on top, as on PERFORM, the tiles under it), **SCROLL** (the scrolling mix alone; the key playing shows its tile
+at the bottom left with its rhythm's name).
+
+**The lights**: in REPLACE and R KILL, keys 1, 3, 5 … 15 lit and 2, 4 … 16 off, a mark to find a key by; the key playing
+blinks there, and is lit in the others.
+
+**The rhythms are yours to write** on SEQ › KICK KEYS (§7): BASE is the ones above, BANK 1–4 your own; the bank picked
+there is the one played here.
 
 ### GENERATOR
 
@@ -448,85 +495,66 @@ EVERY OFF lets you change the move without firing it. A move wins over BRK SEQ f
 
 ![SHRED: DRILL BURST every bar](img/home-shred.png "SHRED")
 
-### BRK SEQ: the break sequencer (EXPERT)
+### BRK SEQ: the break sequencer
 
 **A sequencer of the break's own drums**, with sixteen patterns of its own, **BP1–BP16**. Instead of playing the break
-as it was recorded, you place its kick, its snare and its hat yourself, step by step. Five lanes:
+as it was recorded, you place its kick, its snare and its hat yourself, step by step. Five rows:
 
 - **K**, **S**, **H**: the break's kick, snare and hat (from the Slice Map);
 - **L**, LOOP: the break's own slice at that 16th, as the loop plays it;
 - **FX**: an effect on what plays at that step: REVERSE, a ROLL (1/4 … 1/64, triplets), RISE, RUSH, DIVE, OCT DOWN,
   OCT UP, CUT, REST (silence) or STOP (a tape stop until the next hit).
 
-When two lanes hit on the same step, the snare wins, then the kick, the hat, the loop.
+When two rows hit on the same step, the snare wins, then the kick, the hat, the loop.
 
 ![BRK SEQ: two bars of the five lanes, MIX below](img/brkseq.png "BRK SEQ") ![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
 
-**Moving around.** **ALGORITHM** picks the row: K, S, H, L, FX of the left bar, then the right bar, then **MIX**, then
-bars 3–4 for a 64-step lane. **SELECT** jumps to the next bar and keeps the row (the tempo is SEL + SELECT here).
-**The white keys** put the row's 16 steps on and off; on FX, they put the effect K2 picked. The page shows two bars
-side by side (SYSTEM › DISPLAY's SEL + ALGORITHM: 16 STEPS for one bar across the screen).
+**Start here.** An empty BP shows, dim, what the break itself plays. Press a white key: the row's step goes on or off, and
+all the break's own hits are written with it: you change the break, you don't start from nothing.
+
+**Moving around.** **ALGORITHM** picks the row: K, S, H, L, FX of the left bar, then of the right bar, then **MIX**, then
+bars 3–4 for a 64-step row. **The white keys** put the row's sixteen steps on and off; on FX, they put the effect K2
+picked; on MIX they do nothing. **SEL + HOME**: the two bars side by side, or one bar across the screen (kept with SAVE).
 
 | Knob | K, S, H, L | FX | MIX |
 | --- | --- | --- | --- |
 | K1 | LENGTH: 1 … 15, 16, 32, 64 (32 to start: a whole break) | LENGTH | VARY: on the empty steps, now and then a ghost snare, a kick or a rolled hat |
-| K2 | HITS: the lane rewritten with that many hits spread evenly | The effect the keys put | GAPS: HOLD (the slice before rings on) or BREAK (the break's own audio) |
-| K3 | ROTATE: the lane a step later or earlier | ROTATE | PICK: which of the break's hits a K, S or H plays: FIRST, FOLLOW (where the break is: bar 2 plays bar 2's), CYCLE (each the next), RANDOM |
-| K4 | RATE: 1/16, 1/8, 1/4, or rolled (1/16 X2 …) | LOAD: a preset or scheme into this BP pattern, to edit; OWN puts it back | CLEAR (five detents left) · COPY to the next pattern (five right) |
+| K2 | HITS: the row rewritten with that many hits spread evenly | EFFECT: what the keys put | GAPS: HOLD (the slice before rings on) or BREAK (the break's own audio) |
+| K3 | ROTATE: the row a step later or earlier | ROTATE | PICK: which of the break's hits a K, S or H plays: FIRST, FOLLOW (where the break is: bar 2 plays bar 2's), CYCLE (each the next), RANDOM |
+| K4 | RATE: 1/16, 1/8, 1/4, or rolled (1/16 X2 …) | | CLEAR: five detents left, this BP empty again (on a ready one: as it came) |
 
-**PRESETS** picks the pattern: BP1–BP16, then the **built-in presets** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME,
-GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL, ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE;
-END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED, OCT JUMP, DIVE OUT, STUTTER END), then the four-bar **schemes**
-(AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER 2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH,
-SNARE SPRAY), round. Playing, the change comes at the bar's end. What you change on a preset is heard but not saved
-(the screen says so, once): COPY (MIX K4) keeps it, its PICK too, in your first empty pattern. **REC + PRESETS** on this
-page loads a preset straight into the BP pattern you are on.
+A knob with nothing to work on yet has its card dimmed; turned, nothing moves and the screen says what comes first (WRITE A
+STEP FIRST).
 
-**Each pattern its own break pattern.** Pick a BRK SEQ pattern while P1 plays and it is P1's: come back to P1 and it
-comes back. The header shows it next to the pattern: P1 BP3, P2 AMEN. **REC + ALGORITHM** picks it from any page.
+**PRESETS** picks what plays, round:
 
-CHAOS and CHAOS+ vary BRK SEQ's hits too. The **BSQ** black key turns BRK SEQ off and on, its patterns kept; held: K1
-the pattern, K2 PICK, K3 VARY, K4 GAPS.
+- **THE BREAK**: the break as it was recorded, no BRK SEQ while this pattern plays;
+- **BP1–BP16**, yours;
+- the **ready ones** (AMEN, TWO STEP, JUNGLE, BREAKBEAT, HALFTIME, GABBER, 3:3:2, STUTTER, TRIPLETS, BROKEN, DRILL,
+  ROLLER; BOOM BAP, FOUR FLOOR, DEMBOW, FOOTWORK, SPEEDCORE, BREAKCORE; END ROLL, REV END, TAPE END, SNARE BUILD, CHOPPED,
+  OCT JUMP, DIVE OUT, STUTTER END), then the four-bar **schemes** (AMEN CUT, RUSH, ODD 5/8, REVERSE, HALF DOUBLE, STUTTER
+  2, HARD CUT, SKIPPY, FLIP, STABS, DOUBLE, PITCH JUMP, KICK PUSH, SNARE SPRAY);
+- **B1–B8**, the chains of them you made (§8, BRK CHAIN).
 
-**In BEGINNER** BRK SEQ is its presets alone: K1 or PRESETS picks one (OFF, then the presets), K2 BRK FLT, K3 DRUM FLT,
-K4 PICK; the white keys play slices.
+Stopped, it is in at once; playing, at the bar's end; while a drop builds, at the drop.
 
-![BRK SEQ in BEGINNER: a preset picked, its lanes drawn as they play](img/brkseq-beginner.png "BRK SEQ in BEGINNER")
+**A ready one is yours as soon as you touch it**: it goes on as your first empty BP, and the screen says which (KEPT AS
+BP3). With the sixteen written there is no room: NOT KEPT, CLEAR A BP FIRST; you hear the change, it isn't saved. On
+THE BREAK, the first step you press does the same, from the break's own hits.
+
+**Copy and clear.** **SEL + ARP** copies the BP shown; on another BP, it pastes, PICK and FX row with it. On a ready one or
+on THE BREAK it writes it into your first empty BP. **SEL + REC** empties the sixteen steps of the row shown; the same
+press within 4 seconds brings them back.
+
+**Each pattern its own.** What you pick while P1 plays is P1's, THE BREAK too: come back to P1 and it comes back. A pattern
+where nothing was ever picked keeps what is playing. The header shows it next to the pattern: P1 BP3, P2 AMEN.
+**REC + ALGORITHM** picks it from any page (THE BREAK isn't on that wheel: a detent too many can't put BRK SEQ to sleep
+in the middle of a set).
+
+CHAOS varies BRK SEQ's hits too. The **BSQ** black key turns BRK SEQ off and on, its patterns kept (the page says OFF BY THE
+BSQ KEY); on THE BREAK, it brings back the BP heard before. Held: K1 the pattern, K2 PICK, K3 VARY, K4 GAPS.
 
 ---
-
-### KICKS (a TEST)
-
-From a player's idea: the white keys play the kicks. HOME's second tab in EXPERT (HOME once from
-PERFORM), its last in BEGINNER. Its sixteen tiles are the keys, each with its rhythm in sixteen dots.
-
-- **K2 KICK KEYS**: **OFF** (the keys play the slices, as PERFORM), **REPLACE** (a key held: its rhythm instead of the
-  pattern's kicks, from the next 16th; let go, the pattern's again), **R KILL** (as REPLACE, but the KIL key quiets the
-  keys' rhythm too; let KIL go with the key still held and it plays; key 16 plays through KIL), **ADD** (the keys' kicks
-  on top of the pattern's), **KEYS ONLY** (on this tab the pattern's kicks are out: only the keys'), **CHAIN** (below).
-  REPLACE to start; kept with SAVE.
-- **CHAIN**: press keys 1–15 one after the other (four at most): playing, each one's rhythm plays a bar, in the order
-  pressed, then round again, in place of the pattern's kicks and on every page. Each tile in the chain shows its place
-  (1–4); the one playing blinks, on its tile and its key. A key in the chain pressed again leaves it. Stopped, the
-  chain waits; at PLAY it starts from its first. K2 off CHAIN empties it.
-- **Keys 1–15**, playing: 1 4/4, 2 1/8, 3 1/16, 4 1/8T, 5 HALF, 6 1 7, 7 1 7 11, 8 1 3 7 11, 9 1 7 11 15, 10 1 11,
-  11 1 4 7 10 13, 12 1 4 7 9 12 15, 13 OFFBEAT, 14 1 2 5 9 13, 15 4/4 + FILL. Several held: the last pressed.
-- **Key 16** plays one kick, to play by hand; stopped, every key plays one kick. Held, its own knobs (kept with SAVE):
-  **K1 TIMING** FREE (at once) / 1/16 / 1/8 / BEAT (on the next one, playing), **K2 REPEAT** OFF / 1/4 / 1/8 / 1/16
-  (a kick at that rate while it is held, on the grid, after the first), **K4 PITCH** −12 to +12 (its kicks' note); K3
-  the page's.
-- **K1 LATCH**: **OFF** (a rhythm while its key is held), **ON** (a key pressed keeps its rhythm once let go, on every
-  page; another key changes it, the same key again ends it, so do STOP, LATCH OFF and KICK KEYS OFF). Not kept at a
-  restart (OFF).
-- **The lights**: in REPLACE, keys 1, 3, 5 … 15 fully lit and 2, 4 … 16 off, a mark to find a key by; the key
-  playing (held or latched) blinks in REPLACE and is fully lit in KEYS ONLY and ADD.
-- K3, K4 and the black keys as on PERFORM.
-- **The view** (SYSTEM › DISPLAY's ALGORITHM, kept with SAVE): **TILES** (the break's waveform on top, the sixteen
-  tiles under it), **TOP** (on top the mix scrolling past as on a CDJ in the waveform's place, the tiles as before), **SCROLL**
-  (the scrolling waveform alone, from the tabs to the knobs; the key playing, held, latched or the chain's, shows its
-  tile at the bottom left with its rhythm's name). WAVE TYPE and WAVE ZOOM there set its colours and how much it holds.
-- **The rhythms are yours to write** on SEQ's page 2, KICK KEYS (EXPERT, SEQ twice, §7): BASE, the ones above, or
-  BANK 1–4 of your own; the bank picked there is the one played here.
 
 ## 5. The black keys
 
@@ -668,7 +696,7 @@ twice to lock), with its own layer:
 - **ARP › REC K**: what **REC + K1–K4** turn (NONE: the page's own), the same for every kick.
 - **REC + ALGORITHM**: the BRK SEQ pattern, from any page.
 - **REC + SELECT**: BREAK TIME, from any page.
-- **REC + PRESETS** on BRK SEQ: a preset loaded into the BP pattern.
+- **REC + PRESETS**: the pattern, from any page.
 
 SEL and REC never cross: one locked at a time, and a press of one frees the other. To record in BLACK KEYS mode, set
 REC MODE back to CLASSIC. SYSTEM › RESET › SEL KEYS clears both layers.
@@ -1639,20 +1667,20 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | SEL + PRESETS | The kick (KICK 1–20); in the KICK menu, the pattern |
 | SEL + ENV | Build and drop |
 | SEL + EDIT | The next source: KICK, DRUMS, BREAK |
-| SEL + ARP | GROOVE; on a kick, a drum, a drop or a KICK KEYS bank: copy, then paste |
+| SEL + ARP | GROOVE; on a kick, a drum, a drop, a break pattern (BP) or a KICK KEYS bank: copy, then paste |
 | SEL + SEQ | Copy the pattern, then paste |
 | SEL + SAVE | Undo / redo |
-| SEL + REC | On SEQ: clear the lane |
+| SEL + REC | On SEQ: clear the lane; on BRK SEQ: the row's sixteen steps, again within 4 s: back |
 | SEL + FX | On EFFECTS: bypass the slot |
 | SEL + PLAY | On TRACKS: start the track from this item |
 | SEL + a white key held | Its loop back to one slice |
 | REC + K1–K4 | Their REC functions (REC MODE BLACK KEYS) |
 | REC + a black key | Its REC function |
 | REC + ALGORITHM | The BRK SEQ pattern, any page |
+| REC + PRESETS | The pattern, any page |
 | REC + SELECT | BREAK TIME, any page |
-| REC + PRESETS | On BRK SEQ: a preset loaded into the BP pattern |
-| HOME held | EXPERT: HOME's other page: SPLIT+, CHAOS, CHAOS+, SHRED; BEGINNER: PERFORM's view, waveform / slices |
-| HOME held + SELECT | HOME's tabs (the page's) |
+| HOME, on PERFORM | KICKS; again, PERFORM |
+| SEL + HOME | The page's other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's 32 or 16 steps |
 | ENV, LFO, GLO, ARP again | Its other page, 1/2 or 2/2 (EXPERT) |
 | HOME + PLAY | Back to bar 1 |
 | LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |

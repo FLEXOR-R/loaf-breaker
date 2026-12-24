@@ -213,7 +213,8 @@
 - RESET (0.209; its list since 0.9.52, FLEXOR: DROP, BUILD (with SONG › BREAK), KNOB, KICK, KICK TONE, ALL KICKS, DRUMS, MIX, FX CHAIN, STEPS, BLACK KEYS (was PADS: padset, latches, VINYL and FILTER THRU; the layout kept), ARP (amounts, each effect's THRU, RATE, SWEEP, LATCH, the ARP keys' effects), WHITE KEYS (was KEYS), WHITE LENGTH (0.9.71, FLEXOR: the break playing's keys one slice each, the rest kept), SPLITS (0.9.73, FLEXOR: every break's split OFF, B and bars kept; `RST_SPLITS`), SEL KEYS (`selk_clear`: SEL BLK and SEL WHITE), KITS (0.9.54, `kits_clear`), TRACK, SCREEN, WIPE MEMORY, EVERYTHING: track.c RST_*; add an item when a new setting is worth putting back): after a reset its page's knobs do nothing for 3 s (`RST_COOL`, `ui.rst_done`, rst_cool()), DONE shown.
   RESET ALL's screen (screen.c draw_lobotomy, ui.lobo_t: the names kept) plain words since 4 Dec 2026 (FLEXOR: "quelque
   chose de plus simple, comme du texte"): RESET ALL, ALL SETTINGS CLEARED; the brain and ice pick, LOBOTOMIZED, before
-  (656 B of flash). Scenario site's site_reset.png (the manual's screen-reset-all).
+  (656 B of flash). Scenario site's site_reset.png (the manual's screen-reset-all). (24 Dec 2026: the press that ends it does nothing more: `ui`
+  starts again, what the hand still holds kept as seen; PLAY held over it started the machine. Scenario fresh)
   WIPE MEMORY (0.263, FLEXOR: V15 odd after LOAF BREAKER): RESET's item before EVERYTHING, erases every sector of the
   store map but the panel's (track.c `wipe_step`, a sector a frame, plat_data_erase), settings unreadable, `wiped`
   blocks saves until a restart; on the host the store is kept apart, so only the FM-1 really erases.
@@ -266,6 +267,10 @@
   (`pg_*`, `page_turn`, `page_wait`), for the knobs, the cards, the tabs, the keys, the lights, the picture and the Studio: main.c, common.c, app.c and
   screen.c aren't opened to change a page. EDIT's BREAK (ui/brkpage.c: PITCH, GRAIN, SNAP, LEVEL) is the first one filled; no button reaches it yet.
   Scenario doors: `trial 1` fills all 21 with a stand-in, `pg LINE [PART]` shows a line, `at LINE [PART]` checks it, `gone P` takes a part out.
+  **A door has its page alone** (24 Dec 2026, the check of S1a): what main.c, common.c or ovl.c still ask by a page's name is for the empty doors. Its
+  picture is drawn again as often as its line's `ms` says and by nothing else; a white key it took is told to it as it goes up, wherever the screen is by
+  then. `tests/doors_alone.sh` (tools/ci_rest.sh `sim`, 2 s; once a door is filled, run it): a stand-in on each of the 38 lines takes every knob, wheel,
+  key and SEL + button, stopped and playing, and not a byte of what is saved may move (33 did on ARP's EFFECTS: `ovl_keys` behind the door's back).
 - **Where the screen is: `ui.pos`, once** (24 Dec 2026; three hand-made lists before, each short of the newest pages). Every byte that says which page,
   tab or part is shown is in `ui`'s `pos` (common.c), copied whole by `pos_get` and `pos_put`: a black key's page and back, the Studio asking unseen.
   `ui.page`, `ui.kpage` .. keep their names, and `trk_cur` is the last. A cursor that a page's own knob turns never goes in there. `AT[]` (page.c) reads

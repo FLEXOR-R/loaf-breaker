@@ -590,7 +590,8 @@ typedef struct {
                                           * 1 WITH KICK, 2 NO KICK, 3 ALWAYS; untagged: all 0, bmx_tag) */
     pl_pat_t pl[PL_PATS];                /* (1 Dec 2026) HOME › POLY's sixteen patterns, their own (not SEQ's) */
     uint8_t pl_cur;                      /* the one playing, 0..15 */
-    uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept */
+    uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept; bit 1 (24 Dec 2026): THE
+                                          * BREAK was in as SAVE was pressed (sw_put), for the power-on on a pattern that says SAME */
     plx_t plx[PL_PATS];                  /* (1 Dec 2026) their LOOP lanes and FX rows */
     uint8_t bord_tag, bord_n;            /* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les ranger comme on le
                                           * souhaite") the breaks' order, the site's BREAKS page's: BORD_TAG, how many */
@@ -1175,7 +1176,7 @@ static const struct {
 #define PL_WHEEL (PL_PATS + PL_NPRE + PL_NSCH + PL_NNEW)   /* (every code: P1-P16, the presets, the schemes, the new) */
 /* (24 Dec 2026) THE BREAK, first on that wheel: the break as it was recorded, no BRK SEQ, while the pattern that has it is in. A code of its own:
  * PL_THEBREAK in RAM, 0xFF in a pattern's byte (pl_own_put). pl_bare: 1 it is in; 3 it is, and the BSQ key has the BRK SEQ pattern of before it
- * heard over it, until pressed again (pl_key); 0 set2.pl_cur plays. Never saved, and never the BSQ key's switch, pl_off, which is */
+ * heard over it, until pressed again (pl_key); 0 set2.pl_cur plays. Never the BSQ key's switch, pl_off's bit 0; SAVE notes it in bit 1 */
 #define PL_THEBREAK 0xFEu
 #define PL_SAME 0xFFu                    /* (none: what plays goes on; none asked, in pl_next and drop_ppick) */
 static uint8_t pl_bare;
@@ -3527,6 +3528,7 @@ static void sw_put(void)
     set2.sw[0] = (uint8_t)(SW_TAG | (kick_hold && set.half_mt_off & 4u ? 1u : 0u) | (kbrk_hold && kb_latch() ? 2u : 0u) |
                            (uint32_t)x << 2);
     set2.sw[1] = drum_mute;
+    set2.pl_off = (uint8_t)((set2.pl_off & ~2u) | (pl_in() == PL_THEBREAK ? 2u : 0u));
 }
 static void sw_get(void)                 /* (at power-on, set2 read) */
 {

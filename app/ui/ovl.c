@@ -309,7 +309,7 @@ static void bk_value(int i, char *t)
             int_text((int32_t)ui.bk_sel % 11 + 1, t);
         else if (i == 2)
             text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
-        else if (i == 3 && ui.opage == 2u)
+        else if (i == 3 && ui.opage == 2u && !LAY_REC1)
             text_cat(t, rec_bk() ? "BLACK KEYS" : "CLASSIC");
         return;
     }
@@ -327,8 +327,10 @@ static void bk_turn(int i, int32_t d)
     int dir = d > 0 ? 1 : -1;
     if (NOVICE)
         return;
-    if (ui.opage == 2u && i == 3) {      /* (0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
+    if (ui.opage == 2u && i == 3) {      /* (LAY_REC1 0; 0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
                                           * as SEL, its tabs REC BLK and REC ASN in ARP) */
+        if (LAY_REC1)
+            return;
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] = (uint8_t)(RL_TAG | (d > 0 ? 1u : 0u));
         bk_release_all();
@@ -447,10 +449,10 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
     if (sl)
         text_cat(t, rl ? " + REC" : " + SEL");
     {
-        int32_t x = cv_text(6, 30, &FONT_XS, t, C_GRAY) + 6;
+        int32_t x = cv_text(6, 29, &FONT_XS, t, C_GRAY) + 6;
         if (cc >= 0) {
             uint32_t fm = bkg_fam((uint32_t)cc);
-            x = cv_text(x, 30, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]) + 6;
+            x = cv_text(x, 29, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]) + 6;
         }
         t[0] = 0;
         if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
@@ -458,7 +460,7 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
             text_cat(t, OVL_NAME[arpk_fx(ui.bk_sel)]);
         } else
             text_cat(t, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur]);
-        x = cv_text(x, 30, &FONT_XS, t, C_HI) + 6;
+        x = cv_text(x, 29, &FONT_XS, t, C_HI) + 6;
         t[0] = 0;
         if (sl) {
             text_cat(t, "WITHOUT: ");
@@ -466,7 +468,7 @@ static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = scre
         } else
             text_cat(t, BKP_NAME[p]);
         if (x + text_w(&FONT_XS, t) <= 234)   /* (where there is room) */
-            cv_text(234 - text_w(&FONT_XS, t), 30, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
+            cv_text(234 - text_w(&FONT_XS, t), 29, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
     }
     for (c = 0; c < BKG_R * 10u; c++) {  /* (the grid: 5 rows of 10, 22 x 12 a cell, from row 44; 6 rows: 22 x 10) */
         uint8_t g = BK_GRID[c / 10u][c % 10u];

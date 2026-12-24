@@ -153,7 +153,7 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S1d 57 texts too near something, or off their box's middle: 15 of them on SEQ's break row (S1c's), 42 the other pages' (SPEC 11.6); then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
+layout S1c 27 texts, all SEQ's own (draw_seq: its break row, +1 +2 +3); the other pages' are done. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
