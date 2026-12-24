@@ -134,3 +134,27 @@ wait 500
 tapkey w3
 wait 100
 expect bs4 33825
+# HITS X2-X4 of a break's step, saved by a firmware of before (no page writes them any more, the Studio does): they play on, and K3 shows them, left of OFF, until turned
+sysex F0 7D 43 48 0C 00 04 00 05 02 01 F7
+wait 60
+sysex F0 7D 43 48 0C 00 04 00 05 02 01 F7
+wait 60
+expect hits_6 3
+texts
+tapkey w5
+wait 100
+expect_text X3
+turn K3 -1 10
+wait 100
+expect hits_6 3
+texts
+turn K3 1 10
+wait 100
+expect hits_6 1
+expect sroll_6 0
+expect_text OFF
+turn K3 1 10
+wait 100
+expect hits_6 1
+expect sroll_6 1
+expect_text 1/4
