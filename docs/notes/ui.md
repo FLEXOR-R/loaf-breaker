@@ -61,7 +61,11 @@
   has it with the environment's LOAF_FRESH=1 alone (`FACT_RUN`), and after RESET, EVERYTHING always: the scenarios stand on 0.9.138's defaults, and what a new
   owner finds can change without moving one of them. Proved on the first SAVE of a new simulator: byte for byte 0.9.138's, but the save's own mark, REC
   MODE BLACK KEYS (the FM-1's own start) and WHAT'S NEW seen. The drums' presets are hundredths divided by 100, not times 0.01, for that reason: the last bit.
-  Scenario fresh (LOAF_FRESH=1: a power-on, then a RESET).
+  Scenario fresh (LOAF_FRESH=1: a power-on, then a RESET). RESET, EVERYTHING over FLEXOR's save of 23 Dec, then SAVE, against a new FM-1's first SAVE
+  (24 Dec 2026, evening): the same byte for byte, but the save's own mark and an effect's last settings nobody reads (`fx_ok` 0). It wasn't: KICK KEYS kept
+  its mode, its bank, its four banks, key 16's own and its LATCH, KICK 15 its SYNTH, and FLEXOR LAYOUT's two ARP keys (5 RISE, 9 CHOP) both played the ARP
+  page's (0.9.138 has it too, in `reset_all`). Now `kx2.rsv` is cleared whole, `kkb_tag` with it (the banks made again from BASE), `kmem_extra` clears a
+  memory's SYNTH itself, and `flexor_lay_fix` runs after `fact_all`. A new saved byte that RESET should clear: do that comparison again, not a list.
 - Menus (9 Nov 2026, 0.177): ENV is the song (TRACKS, PLAY, DROP, BUILD); RESET is GLO's sixth part (`RST_ON`, ENV's
   reset code in track.c); the knobs' functions are EDIT KICK › KNOBS only. SYSTEM › SETUP K3 MODE (`set.novice`): BEGINNER keeps
   the essentials, as FLEXOR chose them on a checklist (0.229; https://claude.ai/artifact/75VV4U2fH5iouT8789feZN, its

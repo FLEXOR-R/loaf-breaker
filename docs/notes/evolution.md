@@ -139,6 +139,7 @@
     branches answer as long as its door is empty: the KICK is S2's, the drums S3's, FX and LFO S4's, SPLIT CHAOS ARP GLO S5's, a new FM-1 S6's.
   - *Who has a say on what plays* (ui/scene.c): the hand first, then the drop's AFTER, then the pattern's own; it is one order for the kick, the break and BRK SEQ, in a build, in a chain and out of them. What is asked and not
     in yet is in the header, amber; a pattern picked says what it brings, once (seq.c `pat_said`; found and mended at the merge: stopped, the kick's and the break's names covered the pattern's, and PASTED, UNDO, CHAIN).
+  - *RESET, EVERYTHING is a new FM-1*, byte for byte (compared save against save over FLEXOR's of 23 Dec; mended at the merge: KICK KEYS' mode and banks, FLEXOR LAYOUT's RISE and CHOP keys, KICK 15's SYNTH stayed: ui.md).
   - *A save*: no field moved, none reads otherwise. New meanings, in spare places alone, which 0.9.138 ignores and keeps: set2.chp (the chain picked; `UN_SIX`; the word on TRACKS said), set2.pbp 0xFF and pl_off bit 1 (THE BREAK),
     steps.dm[][11] bit 2 (NEXT never into silence). What sounds otherwise than 0.9.138: a drum made in a LAB, a drum with ROOM, a written TRACK. Nothing else (on a BLACK of before 24 Dec, a kick on the SUB called SPLIT too: repaired on dev, with the five new SUBs).
   - *Room*, the FM-1's builds: public 553,148 B of 581,564, 32,912 B of SRAM free; BLACK 553,248 B, 34,016 B free (1,076 and 9,904 on the BLACK of 23 Dec). Main stack 6,148 B of 10,240 at most with every call counted, interrupts 5,652 of 7,168, the
@@ -149,7 +150,7 @@
     copied whole onto another group, undone, redone, SAVEd. All three hold.
   - *Asked of FLEXOR with TEST 1*, one at a time, when they have it in hand: the drums' LABs and ROOM (no switch brings them back: before S3 is merged); MOTION shown only where one is; TRACKS gone into chains; and on the BLACK, where REC tapped never
     records ("REC alone nothing", 27 Nov), the break written a step at a time with the white keys, today's SEQ › STEP, which has no way in there (some 50 B: REC on a break's row, stopped, or a black key).
-  - *Not finished, on purpose*: WHAT'S NEW says the older version's news (S6: its words are ready, words.c NEWS_NEXT); a new FM-1's PERFORM is black until PLAY (S6); SPEAKER's knob is still on LFO, MASTER, and the header sends there (words.c `MU_SPK`; S5
+  - *Not finished, on purpose*: WHAT'S NEW says the older version's news, MOTEUR 2's, with the tabs' new names (S6: its words are ready, words.c NEWS_NEXT); RESET's list still draws TRACK, which its wheel jumps over (S5: eight lines); a new FM-1's PERFORM is black until PLAY (S6); SPEAKER's knob is still on LFO, MASTER, and the header sends there (words.c `MU_SPK`; S5
     takes both to GLO, SETUP); some pictures of the kick's section of the manual are the older pages' (S2); the site's README and
     Studio speak of the older map (S9a); LANE's and FULL's pictures, `as_fam_turn`, `hk_fam_turn`, LB_BORROW's code wait for the last commit of S6, or S8.
   - *Before this goes to dev*: the plan (SPEC.md) and the checkers that live beside the repository only (the acceptance in one command, FLEXOR's backup there and back, the five owners, the random tests of SEQ against small models, every card turned both

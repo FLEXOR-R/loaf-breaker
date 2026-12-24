@@ -3154,6 +3154,7 @@ static void kmem_extra(uint32_t k)       /* (0.9.33, FLEXOR: kick memory k as it
     uint32_t p = kmem_pre(k), i;
     float e[3];
     klmem_at(k)->pre = (uint8_t)(p + 1u);
+    memset(ksmem_at(k), 0, KS_N);        /* (24 Dec 2026: here, for whoever calls: RESET ALL left KICK 15 the SYNTH it had) */
     if (kt_extra(p, ksmem_at(k), klmem_at(k), e))
         for (i = 0; i < 3u; i++)
             kfxm.k[k % KICK_MEMS].eq[i] = kfx_q(e[i]);
@@ -3292,7 +3293,6 @@ static void km2_defaults(void)           /* (KICK 11..20 as they begin: a save f
     for (k = KMEM_A; k < KICK_MEMS; k++) {
         kick_preset(kmem_at(k), kmem_pre(k));
         kmem_at(k)->volume = set.kick.volume;
-        memset(ksmem_at(k), 0, KS_N);
         kx_put(k);
     }
     km2_lab_clear();

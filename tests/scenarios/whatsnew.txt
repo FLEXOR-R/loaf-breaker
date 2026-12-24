@@ -1,6 +1,6 @@
-# LOAF BREAKER (23 Dec 2026, MOTEUR 2): WHAT'S NEW in BEGINNER too, its KICK pages having changed, in its own words (EXPERT's:
-# homepages.txt): once after the update; any press lets it go and does nothing else; kept by itself while stopped, so not
-# shown again at the next power-on. (news 0: as an older firmware's save)
+# LOAF BREAKER (23 Dec 2026, MOTEUR 2): WHAT'S NEW, one for everybody (a save left in BEGINNER too: no modes any more), with the names
+# the tabs have (PRESET, KEYS, 24 Dec 2026): once after the update; any press lets it go and does nothing else; kept by itself while
+# stopped, so not shown again at the next power-on. (news 0: as an older firmware's save)
 #   app/build/host/loaf-breaker_host tests/scenarios/whatsnew.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -13,9 +13,13 @@ tap SAVE
 wait 800
 news 0
 reboot
+texts
 wait 4400
 expect news 1
-shot new_beginner.png
+expect_text A NEW KICK ENGINE: EDIT, PRESET
+expect_text ALL LEFT ON PRESET: THE KICK AS IT WAS
+expect_text ARP, KEYS: MOD AIR CRK RSB
+shot new.png
 tap PLAY
 wait 300
 expect news 0

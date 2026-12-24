@@ -58,7 +58,38 @@ tap HOME
 wait 300
 turn PRESET -1 10
 wait 300
-# slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new FM-1 again (in the simulator without LOAF_FRESH too)
+# FLEXOR LAYOUT's two ARP keys of its own: key 5 RISE, key 9 CHOP; KICK KEYS REPLACE on BASE
+go BLACK
+wait 200
+key b4 down
+wait 100
+key b4 up
+wait 200
+expect bk_key 4
+expect bk_arpfx 1
+key b8 down
+wait 100
+key b8 up
+wait 200
+expect bk_key 8
+expect bk_arpfx 7
+expect kkmode 1
+expect kksel 0
+# key 9's effect, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
+# FM-1 again (in the simulator without LOAF_FRESH too)
+turn K4 -3 10
+wait 200
+expect bk_arpfx 4
+go KICKS
+wait 200
+turn K2 2 10
+wait 200
+expect kkmode 3
+go KICK_KEYS
+wait 200
+turn K1 1 10
+wait 200
+expect kksel 1
 tap FX
 wait 200
 turn SELECT -3 10
@@ -93,6 +124,20 @@ expect playing 0
 expect page 0
 wait 6500
 expect bk_pre 1
+expect kkmode 1
+expect kksel 0
+go BLACK
+wait 200
+key b4 down
+wait 100
+key b4 up
+wait 200
+expect bk_arpfx 1
+key b8 down
+wait 100
+key b8 up
+wait 200
+expect bk_arpfx 7
 expect tut 128
 expect pattern 0
 expect lane_kick 4369

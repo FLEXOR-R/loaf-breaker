@@ -166,8 +166,6 @@ static void reset_do(uint32_t w)
         for (k = 0; k < KICK_MEMS; k++) {
             kick_preset(kmem_at(k), kmem_pre(k));
             (*kmem_at(k)).volume = vol;
-            for (j = 0; j < KS_N; j++)
-                ksmem_at(k)[j] = 0;
         }
         set.kick = (*kmem_at(set.kslot % KICK_MEMS));
         for (j = 0; j < KS_N; j++)
@@ -387,7 +385,6 @@ static void reset_all(void)
     kx2.sp_tag = SP_TAG2;
     drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
     mo_defaults();                       /* (0.9.85: no motion) */
-    kx2.rsv[HK4_RSV] = 0u;               /* (0.9.86: HOME's K4 SUB DECAY again) */
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
     set2.news = NEWS_V;                  /* (24 Dec 2026: as a new FM-1: no WHAT'S NEW) */
     klab_defaults();                     /* (LOAF BREAKER: the KICK LAB off on every kick) */
@@ -396,8 +393,10 @@ static void reset_all(void)
     k2_keys_clear();
 #endif
     selk_clear();                        /* (0.9.49: no SEL layer) */
-    kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK as it starts) */
-    memset(&kx2.rsv[RL_RSV], 0, 16u);    /* (0.9.93: REC MODE CLASSIC, no REC layer) */
+    memset(kx2.rsv, 0, sizeof kx2.rsv);  /* (HOME's K4 SUB DECAY, KILL BREAK as it starts, no REC layer, KICK KEYS' key 16 plain; 24 Dec
+                                          * 2026: whole, FLEXOR LAYOUT's mark with them: its own again below) */
+    kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = 0u;   /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
+    kk_lat = kk_cn = 0u;                 /* (its LATCH off, no key in its CHAIN) */
     kbrk_hold = 0u;
     kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
     kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
@@ -427,6 +426,7 @@ static void reset_all(void)
         }
     }
     fact_all();                          /* (a new FM-1's, over all of it: factory.c; P1-16 are the ones in RAM now) */
+    flexor_lay_fix(0);                   /* (24 Dec 2026: FLEXOR LAYOUT's keys 5 and 9 RISE and CHOP, its REC layer, as a first start) */
     settings_apply();
     pat_apply();
     split_push();
