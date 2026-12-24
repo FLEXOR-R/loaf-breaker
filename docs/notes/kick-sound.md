@@ -131,6 +131,40 @@
     grosse différence", the way to dig: "trouver vraiment les meilleurs types de subs possibles et qu'on fasse évoluer ça"; MAKE
     liked ("des sonorités bien plus différentes et assez sympas"); PUNCH and HIT "rajoutent pas énormément de choses": kept,
     not the priority, to be made to reach further.
+  - **Five more SUBs and SPLIT repaired** (24 Dec 2026, branch evo/sub, the CUSTOM BLACK on the new base; FLEXOR the 23rd:
+    "trouver vraiment les meilleurs types de subs possibles et qu'on fasse évoluer ça"; the 24th, after twelve new kicks: "il y a de
+    l'idée, mais ça part pas dans des sonorités trop exotiques non plus [...] s'il n'y a pas de sub et si ça gronde pas derrière, si
+    c'est juste une espèce d'attaque et que c'est court, ça a pas trop d'intérêt"): after GRAVEL in K2 SUB, in this order, all made
+    after the dirt and, but CRACKLE, on the tempo's grid from the hit (COLOUR six places, a detent each, `k2_grid`, as MOTOR's):
+    PITCH DN (at each step the SUB falls onto its note from 2.8 times as high, 4.5 to 20 ms, a lump of dirt with it; STALL), PITCH UP
+    (over each step the note climbs a fifth, the dirt opening from none to 2.2 times; RUSH), MOTOR UP (strokes of dirt a wave long
+    that close in on the next kick, the note a fifth up at the end; COLOUR 3 4 6 2+2 3+3 2+2+2; in a roll until ITS next kick):
+    kick.c `tp_seg`, a line each 32 samples, called from the flash; CRACKLE (the SUB throws a loose part one half wave in so many, by
+    a drawn list, up or down whichever evens out: it rings 12 ms at 4 to 8 times the note, the dirt open that long; `kick_knocks` 22
+    to 16 a second) and GRIND (two dirts by turns, on the clock: half a step the kick's own dirt, its waves 7 % short, half GROWL's grain,
+    darkened, its waves 7 % long; 3+3+2 at the end): `tw_make`, `kv_wave` at every other sample, GRIND's waves short and long in
+    `kv_src`. Codes KSM_PITCHDN 7 .. KSM_GRIND 11, TN_* the same order (TN_TP the three of tp_seg). A number
+    no mode has (KSM_N and over, another firmware's kick) plays the 909, its bytes kept. MAKE and DICE never pick them.
+    - SPLIT (TAIL's MODE) ended in a pure sine whatever the SUB, laid at any angle (it took lows away): `fix` bit KICK_FIX_SPLIT, set
+      once a hand picks SPLIT there (its AT turned on a kick that has it: as it was): the sine at the SUB's own angle, the SUB's mode
+      growling on over it. Under about 65 ms no better than before (the note still falls).
+    - Measured (KICK 9 to 16, BULLDOZER, MOTOR 16 32 8, RAW GROWL; two rulers made apart, 1 = two of the modes before on average,
+      MOTOR's own neighbouring COLOURs 0.43 to 0.58): the nearest mode of before 0.78 to 0.94 for PITCH DN, 0.69 to 0.86 PITCH UP, 0.63
+      to 0.84 CRACKLE, 0.65 to 0.71 MOTOR UP, 0.67 to 0.82 GRIND (nearly always MOTOR); PITCH UP and MOTOR UP the closest two (0.58 to
+      0.66). All growl to the next kick with every key off. Nobody had listened yet.
+    - Cost (host instructions a sample, KICK 12): MOTOR of before 948; the tempo's three 960, CRACKLE 980, GRIND 987, every kick 10
+      more than before (the 909 894 to 905). The CUSTOM BLACK on the new base 567,892 B (+3,108, 13,672 left); the public one on
+      evo/a 580,940 B: 624 B left.
+    - Offset: with where a tempo cuts the SUB's last wave, up to 5 % at one tempo (MOTOR UP on RAW GROWL, 230), the mean of nine
+      tempos within 2.3 %. MAKE's DICE thrown 60 times: never one of the five.
+    - Seen on the way, older than these (the 909 too): on BULLDOZER and RAW GROWL a hit that falls near sample 50 of its 256-sample
+      block (one in five at 160) has other first 50 ms, up to 46 % of the peak; less with DST off. Not looked into.
+    - Refused: NOISE (the air the SUB moves, in gusts: 0.45 to 0.66 from MOTOR with eleven lists of gusts, near GRAVEL when loud);
+      GRIND as it was first (each wave of another strength, off the grid: a COLOUR of MOTOR, 0.40 to 0.59); GEARS (the note alone
+      shifting), TIDE (two SUBs beating in time), TEETH (a saw's), HOP, LIMP, MORSE, a blade's slap, a firing order: weak or MOTOR;
+      BEAST, UNDER, CONE (chaos, undertones, a stiffening cone, in the source): the clip eats them; STICK (stick and slip): GROWL
+      with holes.
+    - Scenario kickmodes. Today's kicks to the sample (1,200 by chance, FLEXOR's twenty, both tempos).
   - FLEXOR's page to play it (23 Dec 2026): https://claude.ai/artifact/9fP8dRfEny29ohMCAc4Dy5, the CUSTOM BLACK itself in the
     browser (WebAssembly), kick 12 at 230. The kicks he keeps: its store's `kicks/*` (name; kb every byte, as the host's `kbytes`;
     mk MAKE's halves, as `mkdump`; fw the dev commit): read them when he says he has kept some, then presets or MAKE's lists from
