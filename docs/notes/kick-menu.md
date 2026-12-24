@@ -50,7 +50,9 @@
     WAVE's TABLE has no card there: they have CLASSIC alone.
   - *A bar from the middle* for what goes both ways: DROP SHAPE HOLD TUNE TONE, HARM's four, the EQs' DB, WAVE's scan: at rest nothing is lit (main.c, common.c
     `card_bar`; `kp_norm`'s MID[]).
-  - *Out of the source*: BEGINNER's KICK (KEASY, KE_*, KEP_*, ke_*, `keasy_pg`), KP_ADV, the STYLE part's cards. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).
+  - *Out of the source*: BEGINNER's KICK (KEASY, KE_*, KEP_*, ke_*, `keasy_pg`), KP_ADV, the STYLE part's cards. TOOLS' A/B keeps no copy of the kick any more
+    while its page is out (`ab_take`: 300 B of SRAM). The Studio's picture of the kick is the page's, worked out whole (studio.c `edx_rgb`: `kick_pic_*`, no `kick_rgb`:
+    the same bytes), and the page's own begins again after it. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).
     Kept for the last commit of S6, marked: KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name kick_easy.
   - *Found on the way and repaired*: DISTO's TYPE wiped the kick's own table of WAVE (selk.c); HZ and MS written over one another; the simulator's `waits` leaves
     the knob it asks a detent away. *Found and left*: FLEXOR's save, the FM-1 restarted and stopped: the kick heard by its key is silent until PLAY once (0.9.138 too).

@@ -3083,6 +3083,8 @@ static kick_lab_t ab_lab;
 static uint8_t ab_b;                     /* 1: B, the kick as it came, playing (A, the edited one, kept in ab_*) */
 static void ab_take(void)
 {
+    if (KCUT(KP_TOOLS))                  /* (24 Dec 2026: no page asks for it) */
+        return;
 #if LB_KM2
     ab_go(0);
 #else

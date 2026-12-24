@@ -700,18 +700,23 @@ static uint32_t edx_rgb(const uint8_t *u, uint8_t *o)
     o[k++] = (uint8_t)what;
     if (what == 0u && LB_NOKICK)         /* (LOAF BREAKER BREAK: no kick: dark) */
         memset(col, 0, 240u * 4u);
-    else if (what == 0u)
-        kick_rgb(&set.kick, col, 240u, ms);
+    else if (what <= (LB_CUT_DRUMS ? 0u : 3u)) {   /* (the pictures of the screen's pages, whole: their words lent, so theirs begin again) */
+        lu_cancel();
+        kv_job = pw_job = 0u;
+        ui.redraw |= RG_BLOCKS;
+        if (what == 0u) {
+            kick_pic_start(&set.kick, 1u, col, 0, 0, 240u, ms, 0u);
+            while (!kick_pic_step(4096u))
+                ;
+        }
 #if !LB_CUT_DRUMS
-    else if (what <= 3u)
-        {
-            lu_cancel();
-            kv_job = pw_job = 0u;
+        else {
             perc_pic_start(what - 1u, perc_voice(what - 1u), col, 240u, ms);
             while (!perc_pic_step(4096u))
                 ;
         }
 #endif
+    }
     else {                               /* the break playing, whole, its bands as the CDJ view's (app.c's scope) */
         const brk_break_t *bb = brk_get_break();
         memset(col, 0, 240u * 4u);
