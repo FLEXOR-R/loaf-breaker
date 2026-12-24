@@ -383,7 +383,7 @@
   and CLEAN SUB's only as the knob leaves 0. A kick that used CLEAN SUB already got 3 to 8 dB louder at the knob's
   first detent, and turning back didn't undo it; a motion or a PRESET 1-4 saved before marked the kick at its first
   PLAY. Scenario kickkeep, probe k2fix (public: kickmotion, on evo/a).
-- **After forty minutes on the FM-1** (FLEXOR, the evening of 24 Dec 2026): "c'est très bien en terme de diversité de kick y'a encore des choses a creuser mais
+- **After forty minutes on the FM-1, with the next LOAF BREAKER** (TEST 1 or 1B, MOTEUR 2 and its five new SUBs; FLEXOR, the evening of 24 Dec 2026): "c'est très bien en terme de diversité de kick y'a encore des choses a creuser mais
   on va dans la bonne direction". The range is right, more of the same direction wanted. In reserve, each to be heard before it goes in, one or two a TEST
   (evo/design/SPEC.md 11.8, S7): SWELL (the dirt goes, and comes back up before the next kick), CLOSE (left, the dirt closes sooner and leaves the SUB),
   REV BASS under CHOP, two more amps.
