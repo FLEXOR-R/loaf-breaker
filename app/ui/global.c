@@ -851,10 +851,11 @@ static void strip_turn(int32_t d)        /* (0.9.70, FLEXOR) SYSTEM › DISPLAY'
     ui.redraw |= RG_ALL;
 }
 static void break_ask(uint32_t i);
-/* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME's third part (EXPERT); redone 8
- * Dec 2026 (FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
- * dispositions"). The settings by number: 0 ON, 1 BREAK B, 2 BAR OF A, 3 BAR OF B (the SPL key's K1 K2 K4: 1 2 3), 4
- * DISPO (GRID mode: the grid's bar), 5 B PITCH, 6 B LEVEL, 7 CHANGE. SPLIT K1-K4 0 1 4 5, SPLIT+ 2 3 6 7 */
+/* LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5, PRD S-030 to S-033): the split, HOME › SPLIT; redone 8 Dec 2026 (FLEXOR: "la
+ * proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes dispositions"), one page again 24 Dec 2026. Its
+ * settings by number, a table each: the page's K1 to K4 are SPT_ON SPT_B SPT_DISPO SPT_PITCH, its PRESETS SPT_BARS; the SPL key held and
+ * the Studio ask by the same numbers; SPT_CHANGE, every break's, is EDIT › BREAK's */
+enum { SPT_ON, SPT_B, SPT_BAR_A, SPT_BAR_B, SPT_DISPO, SPT_PITCH, SPT_LEVEL, SPT_CHANGE, SPT_BARS, SPT_N };
 static const char *const SPD_NAME[SPD_N] = {"HALF", "QUARTER", "8TH", "16TH", "B THEN A", "LAST QTR B", "BAR END B",
                                             "EVERY 2ND", "B SNARES", "A KICKS", "GRID", "8TH SN A", "16TH SN B",
                                             "8TH SN B", "16TH SN A"};
@@ -869,69 +870,68 @@ static uint32_t spd_next(uint32_t v, int32_t d)
 }
 static const char *const SPC_NAME[SPC_N] = {"CUT", "BY SPLIT", "BLEND 2", "BLEND 4", "BLEND 8"};   /* (SPLIT+ K4
                                           * CHANGE; 20 Dec 2026 the BLENDs: over 2, 4, 8 loops) */
-static const char *const SPLIT_NAME[6] = {"SPLIT", "BREAK B", "TURNS", "CHANGE", "BAR OF A", "BAR OF B"};   /* (4, 5: the SPL key's) */
-static const uint8_t SPLIT_IS[4] = {2u, 0u, 1u, 3u};   /* (K1 OFF / ON, where the hands have it: BREAK TIME there halved the break under the turn that
-                                          * puts B in, 24 Dec 2026; B PITCH on K4 and the bars on PRESETS: S5) */
+static const char *const SPLIT_NAME[SPT_N] = {"SPLIT", "BREAK B", "BAR OF A", "BAR OF B", "A / B", "B PITCH", "B LEVEL", "CHANGE",
+                                              "BARS"};
+static const char *const SP_BARS_NAME[4] = {"A1+B1", "A2+B1", "A1+B2", "A2+B2"};   /* (by the two bits: A's bar, B's) */
 static void split_value(int i, char *t)
 {
     uint32_t a = set.brk < WK_NB ? set.brk : 0u;
     t[0] = 0;
-    if (i >= 4) {
-        text_cat(t, split_bars_of(set.brk) >> (i - 4) & 1u ? "BAR 2" : "BAR 1");
+    if (i == SPT_LEVEL) {
+        pct_text((float)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) * 0.01f, t);
         return;
     }
-    i = SPLIT_IS[i];
-    if (i == 0)
-        text_cat(t, break_name(split_b_of(set.brk)));
-    else if (i == 1)
-        text_cat(t, SPD_NAME[spd_of(a)]);
-    else if (i == 2)
-        text_cat(t, split_on() ? "ON" : "OFF");
-    else
-        text_cat(t, SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u]);
+    text_cat(t, i == SPT_ON ? split_on() ? "ON" : "OFF" : i == SPT_B ? break_name(split_b_of(set.brk)) :
+                i == SPT_DISPO ? SPD_NAME[spd_of(a)] : i == SPT_PITCH ? kfxm.spd[a] >> 4 & 1u ? "ITS OWN" : "LOCKED" :
+                i == SPT_CHANGE ? SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u] : i == SPT_BARS ? SP_BARS_NAME[split_bars_of(set.brk)] :
+                split_bars_of(set.brk) >> (i - SPT_BAR_A) & 1u ? "BAR 2" : "BAR 1");
 }
 static void split_turn(int i, int32_t d)
 {
-    uint32_t a = set.brk, was = sp_get(a), v = was;
+    uint32_t a = set.brk, was = sp_get(a), v = was, b, own;
     char t[16];
-    int kn = i;
-    i = kn < 4 ? SPLIT_IS[kn] : kn;
-    if (i == 3)
+    if (i == SPT_CHANGE)
         kfxm.spc = (uint8_t)clamp((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u) + (d > 0 ? 1 : -1), 0, SPC_N - 1);
     else if (a >= WK_NB) {
         app_say("SPLIT", "NOT ON THIS BREAK");
         return;
-    } else if (i == 1)
+    } else if (i == SPT_DISPO) {
+        b = sp_mask(a);
         kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | spd_next(spd_of(a), d));
-    else if (i >= 4) {                   /* (the SPL key held: which bar of A, of B plays) */
-        uint32_t b = 1u << (SP_BARS + (uint32_t)i - 4u);
-        if (!(v & SP_BMASK))
-            v |= split_b_of(a) + 1u;
-        v = d > 0 ? v | b : v & ~b;
-        sp_put(a, v);
-        if (v & SP_ON && was != v)
-            break_ask(a);
-    }
-    else {                               /* (B as shown, the one after A until one is picked; K2 every other break, round, never A itself: OFF at
-                                          * A's own name gave the same B back, the breaks after A never reached by a turn right; off, B
-                                          * is got ready) */
-        uint32_t b = split_b_of(a);
-        if (!i) {
+        if (spd_of(a) == SPD_GRID && !kfxm.spg[a])   /* (a GRID nobody wrote: the arrangement left for it, to go on from) */
+            kfxm.spg[a] = b;
+    } else if (i == SPT_LEVEL)
+        kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));
+    else {                               /* (B as shown, the one after A until one is picked; every other break, round, never A itself:
+                                          * OFF at A's own name gave the same B back, the breaks after A never reached by a turn right;
+                                          * off, all this gets B ready) */
+        b = split_b_of(a);
+        if (i == SPT_B) {
             b = bord_step(b, d);
             if (b == a)
                 b = bord_step(b, d);
         }
         v = (v & ~SP_BMASK) | (b + 1u);
-        if (i)
+        b = split_bars_of(a);
+        own = kfxm.spd[a];
+        if (i == SPT_ON)
             v = d > 0 ? v | SP_ON : v & ~SP_ON;
+        else if (i == SPT_PITCH)
+            kfxm.spd[a] = (uint8_t)(d > 0 ? kfxm.spd[a] | 16u : kfxm.spd[a] & ~16u);
+        else if (i == SPT_BARS) {        /* (A1+B1, A1+B2, A2+B1, A2+B2, round: counted by B's bar first) */
+            b = ((b >> 1 | (b & 1u) << 1) + (d > 0 ? 1u : 3u)) & 3u;
+            b = b >> 1 | (b & 1u) << 1;
+        } else if (i != SPT_B)
+            b = d > 0 ? b | 1u << (i - SPT_BAR_A) : b & ~(1u << (i - SPT_BAR_A));
+        v = (v & ~(3u << SP_BARS)) | b << SP_BARS;
         sp_put(a, v);
-        if (was != v && ((was | v) & SP_ON))
+        if (((was | v) & SP_ON) && (was != v || own != kfxm.spd[a]))   /* (the break again, at the loop's end) */
             break_ask(a);
     }
     split_push();
     set_dirty = 1u;
-    split_value(kn, t);
-    app_say(SPLIT_NAME[kn], t);
+    split_value(i, t);
+    app_say(SPLIT_NAME[i], t);           /* (after break_ask's own) */
     ui.redraw |= RG_BLOCKS | RG_HEAD | RG_FOOT;
 }
 static void split_key(uint32_t i)        /* GRID: a white key, its 16th of the bar shown A or B */
@@ -985,28 +985,21 @@ static void draw_split(void)
         cv_blit(0, 88 + 52 * (int32_t)r);
     }
 }
-/* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the
- * break): HOME › CHAOS, after GENERATOR (and SPLIT in EXPERT). K1 CHAOS (each hit for another of its role: a kick for a
- * kick, a snare for a snare; backwards from 50), K2 MATH (OFF, 3, 5, 7, 11, 13: each bar's first N 16ths round against
- * the bar), K3 ROLLS (snares in three, hats in two), K4 SEED (the variation: the same seed, the same chaos every loop).
- * The roles: CHOPPAH's Slice Map, heard (brk.c brk_auto_roles); in at the next step */
-static const uint8_t CH_MATH[9] = {0u, 3u, 5u, 7u, 11u, 13u, 3u, 5u, 7u};   /* (0.9.95: then SHIFT 3, 5, 7: set2.ch[4]
-                                          * bit 1, the N 16ths round on across the bars) */
-#define CH_SHIFT (set2.ch[4] & 2u)
-static uint32_t chaos_math_idx(void)
-{
-    uint32_t i;
-    for (i = CH_SHIFT ? 6u : 0u; i < 9u; i++)
-        if (kx2.chaos[1] == CH_MATH[i])
-            return i;
-    return 0u;
-}
-/* LOAF BREAKER (0.9.95, FLEXOR: "ok pour les presets de chaos mais pas de mention mathcore"; "ok pour la page CHAOS +"):
- * CHAOS+, the page's second part (ui.chpg 1; HOME again after CHAOS): K1 EVOLVE, K2 TARGET, K3 WHERE, K4 COLOR, its
- * PRESETS PRINT (five detents right within 2 s: the chaos this loop written into the pattern's break steps; SEL + SAVE
- * takes it back). CHAOS's PRESETS: styles, every setting of both at once (set2.ch[5] the one picked last) */
-static const char *const CH_EVOLVE[5] = {"OFF", "1 LOOP", "2 LOOPS", "4 LOOPS", "8 LOOPS"};
-static const uint8_t CH2_MAX[4] = {4u, 3u, 3u, 3u};
+/* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break): HOME › CHAOS.
+ * The roles: CHOPPAH's Slice Map, heard (brk.c brk_auto_roles); in at the next step. Three parts (24 Dec 2026: CHAOS, CHAOS+ and SHRED
+ * of before, one tab), a fourth while a save has the GENERATOR on; a knob's number is its part x 4 + itself, the CHS and SHR keys held
+ * and the Studio ask by it:
+ * HOW MUCH  CHAOS (each hit for another of its role: a kick for a kick, a snare for a snare; backwards from 50), TWIST (up to a third of
+ *           the hits pitched, cut short), ROLLS (snares in three, hats in two), SEED (another chaos: the same seed, the same every loop)
+ * WHERE     EVOLVE (a new seed by itself), TARGET (which hits), WHERE (which sixteenths) (0.9.95, FLEXOR: "ok pour la page CHAOS +")
+ * FILL      SHRED's move at a bar's end (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore", brk.h
+ *           brk_bcore), EVERY (when it comes by itself; the SHR key fires it), LENGTH (as it is, or a quarter, half, whole bar), LANDS
+ *           (5 Dec 2026, FLEXOR: "ok pour lenght et where"; set2.bc[3] bits 2-3, 4-5). set2.bc[0], its SCHEMES, unread: BRK SEQ's
+ *           PRESETS since 1 Dec 2026 (app.c bc_to_poly)
+ * PRESETS: the styles, HOW MUCH and WHERE at once (set2.ch[5] the one picked last), and MATH (kx2.chaos[1]: each bar's first N 16ths
+ * round against the bar) with its SHIFT (set2.ch[4] bit 1: round on across the bars), which have no knob since 24 Dec 2026 */
+enum { CHK_CHAOS, CHK_TWIST, CHK_ROLLS, CHK_SEED, CHK_EVOLVE, CHK_TARGET, CHK_WHERE, CHK_FILL = 8, CHK_EVERY, CHK_LENGTH, CHK_LANDS,
+       CHK_GEN };
 #define CH_STYLES 12u
 static const char *const CH_STYLE_NAME[CH_STYLES] = {"LIGHT", "ODD METER", "BREAKCORE", "STUTTER", "GLITCH", "FILLS", "ODD 7", "ODD 3",
                                                              "SNARES ONLY", "NO KICK", "EVERY 2ND", "GHOSTS"};
@@ -1025,15 +1018,10 @@ static const uint8_t CH_STYLE[CH_STYLES][9] = {
     {60u, 0u, 30u, 3u, 0u, 0u, 3u, 0u, 0u},     /* EVERY 2ND: one loop in two */
     {30u, 0u, 70u, 17u, 0u, 3u, 0u, 2u, 0u},    /* GHOSTS: the hats, rolled and cut */
 };    /* FILLS: the loop's second bar only, every loop a new one */
-/* LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"; "envoie un
- * test comme si j'avais dit oui à tout"): BRKCORE (SHRED on the screen), the CHAOS page's third part (ui.chpg 2), from
- * the BREAKCORE LAB's renders (https://claude.ai/artifact/1XEvCUYkWybAtdshzKz4Sv, store bclab/choix): K1 MOVE (one of
- * eight, at a bar's end: brk.h brk_bcore), K2 EVERY (when the move comes by itself; the SHR black key fires it). Its
- * SCHEMES are POLY's presets since 1 Dec 2026 (FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur
- * plutôt qu'il y ait deux schemes"; set2.bc[0] kept, unread: a saved one became POLY's, app.c bc_to_poly) */
-/* (5 Dec 2026, FLEXOR: "ok pour lenght et where") K3 LENGTH: the move as it is, or a quarter, half, whole bar (cut to its
- * end, or again ending on its end); K4 WHERE: at the bar's end (as ever), the next bar's start, the next beat.
- * set2.bc[3] bits 2-3, 4-5 (0 as ever: older saves) */
+static const char *const CH_EVOLVE[5] = {"OFF", "1 LOOP", "2 LOOPS", "4 LOOPS", "8 LOOPS"};
+static const char *const CH_TARGET[4] = {"ALL", "NO KICK", "SNARES", "HATS"};
+static const char *const CH_WHERE[4] = {"ALL", "BAR END", "BAR 2", "1 LOOP/2"};
+static const char *const CH_COLOR[4] = {"OFF", "PITCH", "CUT", "BOTH"};
 static const char *const BC_MOVE_NAME[BRK_BC_MOVES + 2u] = {"OFF", "SNARE RUSH", "DRILL BURST", "REVERSE", "TAPE STOP",
                                                              "SLICE LOOP", "7/8 BAR", "PITCH DIVE", "GATE CHOP", "SHUFFLE"};
 static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BARS", "8 BARS", "16 BARS", "RANDOM",
@@ -1042,11 +1030,26 @@ static const char *const BC_EVERY_NAME[8] = {"BY KEY", "1 BAR", "2 BARS", "4 BAR
                                           * déclencher le move": 7 OFF, turned first; the engine reads it as BY KEY
                                           * and the SHR key fires nothing, its knobs held as ever; an older firmware
                                           * reads 7 as BY KEY) */
-static const uint8_t BC_MAX[3] = {0u, BRK_BC_MOVES + 1u, 7u};   /* (set2.bc[1] MOVE, bc[2] EVERY) */
 #define BC_EV_OFF 7u
-static const char *const BC_WH_NAME[3] = {"BAR END", "BAR START", "NEXT BEAT"};   /* (LANDS, WHERE until 24 Dec 2026: the SHR key held, K4) */
-static uint32_t bc_wh(void) { return (set2.bc[3] >> 4 & 3u) % 3u; }
-static uint32_t bc_ev_pos(uint32_t v) { return v == BC_EV_OFF ? 0u : v + 1u; }   /* (EVERY in turning order: OFF first) */
+#define BC_SHUF (BRK_BC_MOVES + 1u)
+static const char *const BC_LEN_NAME[4] = {"AUTO", "1/4 BAR", "1/2 BAR", "1 BAR"};
+static const char *const BC_WH_NAME[3] = {"BAR END", "BAR START", "NEXT BEAT"};   /* (LANDS, WHERE until 24 Dec 2026) */
+static const char *const CH_NAME[16] = {"CHAOS", "TWIST", "ROLLS", "SEED", "EVOLVE", "TARGET", "WHERE", 0, "FILL", "EVERY", "LENGTH", "LANDS",
+                                        "CMPLX", "ANCHOR", "ROLL", "FILL"};
+static const char *const *const CH_LIST[CHK_GEN] = {0, CH_COLOR, 0, 0, CH_EVOLVE, CH_TARGET, CH_WHERE, 0, BC_MOVE_NAME, BC_EVERY_NAME,
+                                                    BC_LEN_NAME, BC_WH_NAME};
+static const uint8_t CH_TOP[CHK_GEN] = {100u, 3u, 100u, 99u, 4u, 3u, 3u, 0u, BC_SHUF, 7u, 3u, 2u};
+#define BC_MAX (CH_TOP + CHK_FILL - 1)   /* (set2.bc[1] FILL, bc[2] EVERY) */
+static uint8_t *chk_at(uint32_t i)
+{
+    return i >= CHK_LENGTH ? &set2.bc[3] : i >= CHK_FILL ? &set2.bc[i - CHK_FILL + 1u] : i >= CHK_EVOLVE ? &set2.ch[i - CHK_EVOLVE] :
+           i == CHK_TWIST ? &set2.ch[3] : &kx2.chaos[i];
+}
+static uint32_t chk_get(uint32_t i)       /* (a value another version wrote, past the list: the first) */
+{
+    uint32_t v = i >= CHK_LENGTH ? *chk_at(i) >> (i == CHK_LENGTH ? 2 : 4) & 3u : *chk_at(i);
+    return v <= CH_TOP[i] ? v : 0u;
+}
 /* LOAF BREAKER (30 Nov 2026, FLEXOR: "rajoute le contenu de mathcore ... on appellera ça chaos"; the tab's name his,
  * POLY; 1 Dec 2026: "dans l'onglet poly tu va mettre un séquenceur comme dans SEQ et me laisser placer chaque drum de
  * break sur 16 pas avec le même fonctionnement que poly dans la mesure du possible, juste avec des longueurs réglables
@@ -2011,29 +2014,21 @@ static int pl_copy(void)
     pl_changed();
     return 1;
 }
-static const char *const CH_NAME[6] = {"CHAOS", "ROLLS", "FILL", "SEED", "EVERY", "LANDS"};
-static uint32_t ch_ev(void) { return set2.ch[0] <= CH2_MAX[0] ? set2.ch[0] : 0u; }
-static void chaos_value(int i, char *t)  /* K1 CHAOS, K2 ROLLS, K3 FILL (SHRED's move), K4 SEED (left of 0: NEW each 1 ..
-                                          * 8 loops); 4 EVERY, 5 LANDS (the SHR key held) */
+static void chaos_value(int i, char *t)
 {
-    if (ui.chpg == 3u) {
-        poly_value(i, t);
-        return;
-    }
     t[0] = 0;
-    if (i == 2)
-        text_cat(t, BC_MOVE_NAME[set2.bc[1] <= BC_MAX[1] ? set2.bc[1] : 0u]);
-    else if (i == 4)
-        text_cat(t, BC_EVERY_NAME[set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u]);
-    else if (i == 5)
-        text_cat(t, BC_WH_NAME[bc_wh()]);
-    else if (i == 3 && ch_ev()) {
-        text_cat(t, "NEW ");
-        text_cat(t, CH_EVOLVE[ch_ev()]);
-    } else if (i < 2 && !kx2.chaos[i * 2])
-        text_cat(t, "OFF");
-    else
-        int_text(kx2.chaos[i == 3 ? 3 : i * 2], t);
+    if (i >= CHK_GEN)
+        pct_text((&set.gen.complexity)[i - CHK_GEN], t);
+    else if (CH_NAME[i]) {
+        uint32_t v = chk_get((uint32_t)i);
+        if (CH_LIST[i] || (!v && i != CHK_SEED))
+            text_cat(t, CH_LIST[i] ? CH_LIST[i][v] : "OFF");
+        else {
+            int_text((int32_t)v, t);
+            if (i != CHK_SEED)
+                text_cat(t, "%");
+        }
+    }
 }
 static void chaos_on(void)               /* (a knob turned here: CHAOS heard again, the CHS key's switch on) */
 {
@@ -2048,35 +2043,42 @@ static void ch_off_v(uint32_t c, uint8_t i, char *t) { (void)c; chaos_value(i, t
 static void chaos_turn(int i, int32_t d)
 {
     char t[16];
-    if (ui.chpg == 3u) {
-        poly_turn(i, d);
+    if (!CH_NAME[i])
         return;
-    }
-    if (i < 2 && off_turn(300u, 0u, i, d, ch_off_t, ch_off_v))
-        return;
-    chaos_on();
-    if (i == 2)
-    {
-        uint32_t v = set2.bc[1] <= BC_MAX[1] ? set2.bc[1] : 0u, q = v == 0u ? 0u : v == BC_MAX[1] ? 1u : v + 1u;   /* (OFF SHUFFLE, the moves) */
-        q = (uint32_t)clamp((int32_t)q + (d > 0 ? 1 : -1), 0, BC_MAX[1]);
-        set2.bc[1] = (uint8_t)(q == 0u ? 0u : q == 1u ? BC_MAX[1] : q - 1u);
-        if (set2.bc[1])
+    if (i >= CHK_GEN) {
+        float *p = &set.gen.complexity + (i - CHK_GEN);
+        *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
+        changed();
+    } else {
+        int32_t v, top = CH_TOP[i];
+        if ((i == CHK_CHAOS || i == CHK_ROLLS) && off_turn(300u, 0u, i, d, ch_off_t, ch_off_v))
+            return;
+        if (i < CHK_FILL)
+            chaos_on();
+        v = (int32_t)chk_get((uint32_t)i);
+        if (i == CHK_FILL)               /* (in turning order: OFF, SHUFFLE, the moves; EVERY's OFF first) */
+            v = v ? v % (int32_t)BC_SHUF + 1 : 0;
+        else if (i == CHK_EVERY)
+            v = (v + 1) & 7;
+        v = clamp(v + (!CH_LIST[i] ? i == CHK_SEED ? d : d * 2 : d > 0 ? 1 : -1), 0, top);
+        if (i == CHK_FILL)
+            v = v ? (v + (int32_t)BC_SHUF - 2) % (int32_t)BC_SHUF + 1 : 0;
+        else if (i == CHK_EVERY)
+            v = (v + 7) & 7;
+        if (i >= CHK_LENGTH) {
+            top = i == CHK_LENGTH ? 2 : 4;
+            v = (set2.bc[3] & ~(3 << top)) | v << top;
+        }
+        *chk_at((uint32_t)i) = (uint8_t)v;
+        if (!i && !v) {                  /* (CHAOS turned to OFF: off, the MATH a style brought too: no knob has it) */
+            kx2.chaos[1] = 0u;
+            set2.ch[4] &= (uint8_t)~2u;
+        }
+        if (i == CHK_FILL && v)
             brk_bcore_fire();            /* (picked: heard at the bar's end) */
-    } else if (i == 4) {
-        int32_t q = clamp((int32_t)bc_ev_pos(set2.bc[2] <= BC_MAX[2] ? set2.bc[2] : 0u) + (d > 0 ? 1 : -1), 0, 7);
-        set2.bc[2] = (uint8_t)(q ? q - 1 : (int32_t)BC_EV_OFF);
-    } else if (i == 5) {
-        int32_t q = clamp((int32_t)bc_wh() + (d > 0 ? 1 : -1), 0, 2);
-        set2.bc[3] = (uint8_t)((set2.bc[3] & ~0x30u) | (uint32_t)q << 4);
-    } else if (i == 3) {
-        int32_t v = clamp((ch_ev() ? -(int32_t)ch_ev() : (int32_t)kx2.chaos[3]) + d, -4, 99);
-        set2.ch[0] = (uint8_t)(v < 0 ? -v : 0);
-        if (v >= 0)
-            kx2.chaos[3] = (uint8_t)v;
-    } else
-        kx2.chaos[i * 2] = (uint8_t)clamp((int32_t)kx2.chaos[i * 2] + d * 2, 0, 100);
-    chaos_push();
-    set_dirty = 1u;
+        chaos_push();
+        set_dirty = 1u;
+    }
     chaos_value(i, t);
     app_say(CH_NAME[i], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -2238,3 +2240,15 @@ static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dval
 static const page_t ST_DOOR = {0};
 static const page_t CH_DOOR = {0};
 static const page_t GL_DOOR = {0};
+#ifdef PLAT_HOST
+static int st_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) spt N D: SPLIT's setting SPT_* N turned D detents, as the
+                                          * page that has it does, the SPL key held, the Studio */
+{
+    int d = atoi(b);
+    if (strcmp(cmd, "spt"))
+        return 0;
+    for (; d; d += d > 0 ? -1 : 1)
+        split_turn(atoi(a) % SPT_N, d > 0 ? 1 : -1);
+    return 1;
+}
+#endif
