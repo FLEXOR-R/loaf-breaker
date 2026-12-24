@@ -13,7 +13,6 @@ kickstudio
 kickmotion
 whatsnew
 chaincore
-beginnertour
 xbreed
 btmkey
 hometabs
@@ -76,7 +75,6 @@ kicktools
 kickknob
 kickknobs
 cleanmorph
-novice
 seqtools
 kickcopy
 dropkick
@@ -88,24 +86,20 @@ knobpre
 klab
 kview
 kfocus
-tutorial
 ezoom
 fxround
 magic
 fxeasy
 drumview
 brkview
-beginner
 drumfx
 blackkeys
-tutaway
 breaktime
 selfoot
 wipe
 editround
 kick20
 hset
-trknovice
 kickend
 tailmode
 seldst
@@ -245,3 +239,4 @@ presetcopy
 firstboot LOAF_ASK=1    # (the first start's question)
 resetask LOAF_ASK=1     # (RESET ALL: as a first start)
 fresh LOAF_FRESH=1      # (what a new FM-1 has in it, ui/factory.c)
+hints LOAF_FRESH=1      # (its six hints, ui/screen.c hint_frame)

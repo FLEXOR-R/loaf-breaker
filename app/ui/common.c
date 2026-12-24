@@ -1229,8 +1229,6 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             };
 static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR LAYOUT", "CUSTOM"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
-/* LOAF BREAKER: what the TUTORIAL (tutor.c) watches, counted where it happens: white keys pressed, black keys pressed
- * (a bit each), K1-K4 turned on the KICK menu, SEL + K4 turned, drum steps set on SEQ, SAVEs */
 /* LOAF BREAKER (0.216, FLEXOR): EDIT ZOOM, how much time EDIT's pictures show (SYSTEM › EFFECTS, PRESETS) */
 #define EZ_N 7u
 static const uint16_t EZ_MS[EZ_N] = {0u, 250u, 500u, 750u, 1000u, 1500u, 2000u};   /* (0.257, FLEXOR: 750 MS) */
@@ -1245,9 +1243,6 @@ static uint32_t ez_idx(void)
     v %= 6u;
     return v >= 3u ? v + 1u : v;
 }
-static uint32_t tut_wk, tut_pads, tut_padn, tut_kturn, tut_sk4, tut_lane, tut_saves, tut_home, tut_kpre, tut_ovl;
-static uint8_t tut_heard, tut_drs;   /* (LOAF BREAKER, 0.252: the drums played on keys 1-4 since the last knob turn; and
-                                          * since the step's start) */
 /* LOAF BREAKER (11 Nov 2026): the keys of a function (BKF_*) in the layout in use (app.c bk_fn), a bit each (none:
  * 0). The pads' code asks PAD_BIT(pad) */
 #define OCT_KBIT 27u                     /* (2 Dec 2026: SEL / REC + OCT- / OCT+ as two more black keys, bits 27 and 28 of
@@ -1495,6 +1490,15 @@ void app_say(const char *a, const char *b)
     ui.msg[1][i] = 0;
     ui.msg_until = plat_ms() + 1300u;
     ui.redraw |= 1u;               /* RG_HEAD: the message */
+}
+static const char *head_l[2];            /* (24 Dec 2026) the header's two small lines, a sentence that needs them: a hint, why PLAY is */
+static uint32_t head_until;              /* silent, whose save this is; under a message; 0 none */
+static void head_say(const char *a, const char *b, uint32_t ms)   /* (the two pointers kept: never a text on the stack) */
+{
+    head_l[0] = a;
+    head_l[1] = b;
+    head_until = plat_ms() + ms;
+    ui.redraw |= 1u;               /* RG_HEAD */
 }
 
 static void say_int(const char *what, int32_t v, const char *unit)

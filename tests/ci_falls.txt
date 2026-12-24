@@ -6,12 +6,6 @@
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
 # S1a
-beginner S1a to drop: its function is gone; what it says of saves goes into oldsave
-beginnertour S1a to drop: its function is gone; what it says of saves goes into oldsave
-novice S1a to drop: its function is gone; what it says of saves goes into oldsave
-trknovice S1a to drop: its function is gone; what it says of saves goes into oldsave
-tutaway S1a to drop: its function is gone; what it says of saves goes into oldsave
-tutorial S1a to drop: its function is gone; what it says of saves goes into oldsave
 
 # S1b
 backup S1b its walk

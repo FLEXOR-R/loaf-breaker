@@ -364,7 +364,6 @@ static void lane_toggle(uint32_t sl, uint32_t i)   /* sl: SL_KICK.. */
 {
     uint32_t m = sl_get(pat_now(), sl) ^ 1u << i;
     sl_set(pat_now(), sl, m);
-    tut_lane++;                          /* (LOAF BREAKER: the TUTORIAL's count) */
     pat_lanes_out();
     say_int(m >> i & 1u ? DRUM_NAME[sl_drum(sl)] : "OFF", (int32_t)i + 1 + 16 * (int32_t)SL_BAR[sl % NSEQL], "");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -633,7 +632,6 @@ static void held_step_on(void)
     if (!ui.note_key || m >> s & 1u)
         return;
     sl_set(pat_now(), ui.seq_lane, m | 1u << s);
-    tut_lane++;
     pat_lanes_out();
     ui.redraw |= RG_BLOCKS;
 }

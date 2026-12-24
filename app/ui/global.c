@@ -41,9 +41,8 @@ static uint32_t glo_next(int32_t d)      /* SYSTEM's next or previous part (from
             return GLO_ORD[(i + (d > 0 ? 1u : NGLO - 1u)) % NGLO];
     return 0u;
 }
-static int tut_on(void);                 /* (LOAF BREAKER: the TUTORIAL, tutor.c: further on) */
-static void tut_start(void);
-static void tut_quit(void);
+static int hint_on(void);                /* (the first steps' hints, screen.c) */
+static void hint_put(int on);
 /* LOAF BREAKER (0.9.57, FLEXOR): SYSTEM › LIGHTS: K1 GLOW (the lights at rest), K2 PULSE (on the tempo while PLAY
  * runs: OFF, each KICK, 1/8, 1/4, 1/2, a BAR), K3 PULSE ON (which lights), K4 STYLE; set.leds, app.c led_cfg */
 static const char *const LP_NAME[LP_N] = {"OFF", "KICK", "1/8", "1/4", "1/2", "BAR"};
@@ -120,13 +119,13 @@ static void global_value(int i, char *t)
         return;                          /* (K3 DRUM FILTER and K4 KICK SWITCH until 0.9.96: MIX › FILTERS since) */                          /* (K4 EDIT VIEW and PRESETS DRUM VIEW ZOOM until 0.9.28: KICK › KNOBS › TOOLS) */
     }
     if (ui.gpage == 2u) {                /* SETUP (FLEXOR, 0.213: the knobs in the screen's order, top to bottom): K1 SKIN,
-                                          * K2 WAVE ZOOM, K3 MODE, K4 AUTO SAVE */
+                                          * K2 KICK EQ, K3 HINTS (24 Dec 2026: BEGINNER, EXPERT and the TUTORIAL until then), K4 AUTO SAVE */
         if (i == 0)                      /* (LOAF BREAKER, 0.237: the names nine letters at most, to fit its column) */
             text_cat(t, SKIN_NAME[skin_idx()]);
         else if (i == 1)                 /* (0.9.57, FLEXOR: KICK EQ, EXPERT's; WAVE ZOOM until 0.9.1) */
             text_cat(t, keq_flat ? "OFF (FLAT)" : "ON");
-        else if (i == 2)                 /* (TUTORIAL, left of BEGINNER) */
-            text_cat(t, tut_on() ? "TUTORIAL" : NOVICE ? "BEGINNER" : "EXPERT");
+        else if (i == 2)
+            text_cat(t, hint_on() ? "ON" : "OFF");
         else
             text_cat(t, set.auto_save ? "ON" : "OFF");
         return;
@@ -281,31 +280,11 @@ static void global_turn(int i, int32_t d)
             app_say("KICK EQ", keq_flat ? "OFF (FLAT, ALL KICKS)" : "ON");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
             return;
-        } else if (i == 2) {             /* K3 MODE: right EXPERT, left BEGINNER (left again, the TUTORIAL; right from
-                                          * it, BEGINNER) */
-            if (LB_CUSTOM) {             /* (the CUSTOM: EXPERT alone) */
-                app_say("MODE", "EXPERT (CUSTOM)");
-                return;
-            }
-            if (d < 0 && NOVICE && !tut_on())
-                tut_start();
-            else if (d > 0 && tut_on()) {
-                tut_quit();
-                app_say("MODE", "BEGINNER");
-            } else {
-                set.novice = d > 0 ? 0u : 1u;
-                if (NOVICE) {
-                    ui.meter_on = 0u;    /* (the METER: EXPERT's) */
-                    ui.fx_page = 0u;     /* (the FX page: MAIN only) */
-                    if (ui.fx_focus >= FX_EASY_SLOTS && ui.fx_focus < BRK_FX_SLOTS)
-                        ui.fx_focus = 0u;   /* (0.229: the chain's two slots) */
-                    if (ui.fx_main >= FX_EASY_SLOTS)
-                        ui.fx_main = 0u;
-                    novice_lengths();    /* (0.227, FLEXOR: the kick 32 steps, the drums 16; 0.246: all 16) */
-                }
-                changed();
-                app_say("MODE", NOVICE ? "BEGINNER" : "EXPERT");
-            }
+        } else if (i == 2) {             /* K3 HINTS: right on, the six from the first; left off */
+            if (d < 0 || !hint_on())     /* (on already: where they are) */
+                hint_put(d > 0);
+            changed();
+            app_say("HINTS", hint_on() ? "ON" : "OFF");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
         } else {                         /* K4 AUTO SAVE: right on, left off */
             set.auto_save = d > 0 ? 1u : 0u;
@@ -695,12 +674,8 @@ static void draw_global(const brk_status_t *st)
             cv_text(96, 2, &FONT_T, keq_flat ? "OFF (FLAT)" : "ON", keq_flat ? C_AMB : C_HI);
             cv_text(96, 14, &FONT_XS, "ALL KICKS, ON AT START", C_DIM);
         }
-        cv_rect(0, 33, 240, 19, C_HI);   /* (3 Dec 2026, FLEXOR: "insister visuellement sur l'endroit dans GLO où changer
-                                          * de mode de complexité (surligner)": the line lit, its card framed) */
-        cv_text(6, 37, &FONT_T, "K3 MODE", C_BLACK);
-        cv_text(96, 37, &FONT_T, tut_on() ? "TUTORIAL" : NOVICE ? "BEGINNER" : "EXPERT", C_BLACK);
-        cv_text(238 - text_w(&FONT_XS, NOVICE ? "> EXPERT" : "< BEGINNER"), 39, &FONT_XS,
-                NOVICE ? "> EXPERT" : "< BEGINNER", C_BLACK);
+        cv_text(6, 37, &FONT_T, "K3 HINTS", C_GRAY);
+        cv_text(96, 37, &FONT_T, hint_on() ? "ON" : "OFF", hint_on() ? C_HI : C_DIM);
         cv_blit(0, 88);
         cv_begin(240, 52, C_BLACK);
         cv_text(6, 2, &FONT_T, "K4 AUTO SAVE", C_GRAY);

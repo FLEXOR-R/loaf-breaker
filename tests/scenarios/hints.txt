@@ -1,0 +1,91 @@
+# LOAF BREAKER (24 Dec 2026, in the TUTORIAL's place): a new FM-1's six hints (ui/screen.c hint_frame, ui/words.c HINT), run with LOAF_FRESH=1.
+# After 7 s without a touch the first one not yet done is said in the header's two lines, 3.5 s; each gone for good once the thing has been
+# done, before it was said too; nothing is held back. All done: 254, as HINTS OFF (SETUP K3), none said any more, a restart included.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/hints.txt app/build/scenarios
+wait 4200
+expect tut 128
+texts
+wait 8000
+expect_text HOLD A BLACK KEY
+expect_text THE LAST ONE KILLS THE KICK
+shot hint1.png
+# a press is not enough, held it is: the next one is said, 7 s later
+tapkey b0
+wait 200
+expect tut 128
+key b3 down
+wait 500
+key b3 up
+wait 100
+expect tut 129
+texts
+wait 5000
+expect_no_text PLAY THE WHITE KEYS
+wait 2300
+expect_text PLAY THE WHITE KEYS
+expect_text THEY CHOP THE BREAK
+# another pattern, before it was said
+turn PRESET 1 10
+wait 300
+expect tut 137
+tapkey w0
+wait 100
+tapkey w1
+wait 100
+tapkey w2
+wait 100
+expect tut 137
+tapkey w3
+wait 100
+expect tut 139
+texts
+wait 7600
+expect_text PRESS HOME AGAIN
+expect_text KICKS: A BEAT UNDER EACH KEY
+shot hint3.png
+wait 3600
+tap HOME
+wait 200
+tapkey w4
+wait 200
+expect tut 143
+tap EDIT
+wait 300
+expect tut 143
+turn K2 2 10
+wait 100
+expect tut 159
+# SEL + ENV: the build, then the drop: the last one
+tap PLAY
+wait 300
+press SEL
+wait 50
+tap ENV
+release SEL
+wait 12000
+expect tut 254
+texts
+wait 9000
+expect_no_text SEL + ENV
+tap PLAY
+wait 300
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect tut 254
+# HINTS on: the six again; off: none
+go SETUP
+wait 200
+turn K3 1 10
+wait 100
+expect tut 128
+texts
+wait 8000
+expect_text HOLD A BLACK KEY
+turn K3 -1 10
+wait 100
+expect tut 254
+texts
+wait 9000
+expect_no_text HOLD A BLACK KEY

@@ -26,7 +26,7 @@ static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black key
 static void fact_rest(void)
 {
     set.novice = 0u;                     /* (one firmware, no mode, no question) */
-    set.tut = 0x80u;                     /* (the hints, none of them done: hint_frame) */
+    hint_put(1);                         /* (the six hints, none of them done) */
 }
 static void fact_set(void)               /* the settings' part: before settings_apply */
 {

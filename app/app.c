@@ -9,7 +9,7 @@
  * on ALGORITHM; a build with no bank falls back to one synthesised break. */
 #include <stddef.h>
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
-#include <stdlib.h>                  /* (getenv: LOAF_ASK, the first start's question) */
+#include <stdlib.h>                  /* (getenv: LOAF_FRESH, the factory's contents in the simulator) */
 #endif
 #include "adpcm.h"
 #include "brk_bank.h"
@@ -234,8 +234,9 @@ typedef struct {
                                           * (the bands as one hue, red to blue, never white); GLO EFFECTS K3 */
     uint8_t kfocus;                      /* (appended) LOAF BREAKER: the KICK menu's picture: 0 the WHOLE kick, 1 the PART
                                           * edited (a layer alone, the attack close, the tail whole); GLO EFFECTS K4 */
-    uint8_t tut;                         /* (appended) LOAF BREAKER: the TUTORIAL (tutor.c): 0 off, 1.. its step running,
-                                          * 0xFE finished; a new FM-1 starts it, the simulator not */
+    uint8_t tut;                         /* (appended) LOAF BREAKER: a new FM-1's six hints (ui/screen.c hint_frame): 0x80 | a bit
+                                          * each done, 0xFE all, or HINTS OFF; 0 none asked; 1-18 a TUTORIAL (0.211-0.9.138) left
+                                          * half way: none */
     uint8_t ezoom;                       /* (appended) LOAF BREAKER: EDIT's pictures (the kick, the drums), the time they
                                           * show: 0 AUTO (as each part wants), 1.. EZ_MS[]; SYSTEM › EFFECTS, PRESETS */
     uint8_t pxv;                         /* (appended) LOAF BREAKER: PX_OK: smem (the MELODY's memories, unused since
@@ -2073,12 +2074,9 @@ static void settings_defaults(void)
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     set.novice = 0u;                     /* (TEST: the simulator's scenarios and the manual's screens see it all: EXPERT;
                                           * a scenario turns GLO MORE's K1 for BEGINNER) */
-    if (getenv("LOAF_ASK"))              /* (LOAF BREAKER, 0.229: the first start's question, for its scenario) */
-        set.tut = 0xFDu;
 #else
     set.novice = 1u;                     /* (TEST: BEGINNER to start, on the FM-1 and the web emulator) */
-    set.tut = 0xFDu;                     /* (LOAF BREAKER, 0.229: the mode asked first, tutor.c TUT_ASK; 0.211-0.228 the
-                                          * TUTORIAL straight away) */
+    set.tut = 0xFDu;                     /* (0.9.138's own start, its question: read here as the six hints, none done) */
 #endif
     set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;   /* (TEST: REV BASS from 3/8 of the beat, a curve between) */
     set.tempo_x10 = 1700u;               /* jungle tempo */
@@ -3800,20 +3798,6 @@ static void pat_lanes_out(void)
         for (l = 0; l < 4u; l++)
             drum_now[d][l] = (uint16_t)drum_bar(p, d, l % drum_bars(p, d));
 }
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.227): BEGINNER turned on, the group in RAM's patterns: every drum 32 steps
- * (0.9.32, FLEXOR: as a new pattern's, whatever the mode; their other bars kept, for EXPERT's LENGTH) */
-static void novice_lengths(void)
-{
-    uint32_t i;
-    for (i = 0; i < NPAT; i++) {
-        uint8_t *len = &PAT_LEN(&pats.p[i]), v = PAT_ALL32;   /* (0.9.32, FLEXOR: every drum 32; 0.246-0.9.31 the kick 16) */
-        if (*len != v) {
-            *len = v;
-            set_dirty = 1u;
-        }
-    }
-    pat_lanes_out();                     /* (the black keys: their layout kept, 0.9.23, FLEXOR) */
-}
 static void pat_apply(void)              /* the pattern playing, all of it to the engine */
 {
     uint32_t k;
@@ -4850,8 +4834,6 @@ void app_init(void)
         }
         if (set.bkeys.bk[0] != BK_TAG || set.bkeys.bk[1] >= BKP_N)
             bk_defaults();               /* (LOAF BREAKER: a save from before the BLACK KEYS: the STAB's leftovers) */
-                         /* (LOAF BREAKER: a save from before the TUTORIAL: an FM-1 in use, none started;
-                                          * SETUP K1 starts it) */
     }
     if (set.magic == SET_MAGIC) {        /* (3 Dec 2026, issue #6) LOAF BREAKER's mark in set2 (after the KICK LAB) and
                                           * another in the settings: they are another firmware's (CHOPPAH's, its magic
@@ -6681,6 +6663,7 @@ void app_panic(void)
 }
 
 /* ----------------------------------------------------------------------- UI --- */
+#include "ui/words.c"                  /* (24 Dec 2026: the sentences, tables only) */
 #include "ui/common.c"
 #include "ui/fx.c"
 #include "ui/pads.c"
@@ -6693,7 +6676,6 @@ void app_panic(void)
 #include "ui/mixer.c"
 #include "ui/track.c"                 /* (LOAF BREAKER: ENV's TRACKS, PLAY, DROP) */
 #include "ui/factory.c"               /* (24 Dec 2026: what a new FM-1 has in it) */
-#include "ui/tutor.c"                 /* (LOAF BREAKER: the TUTORIAL) */
 #include "ui/screen.c"
 #include "ui/cdj.c"                   /* (LOAF BREAKER: HOME held: the break scrolling, as on a CDJ) */
 #include "ui/main.c"

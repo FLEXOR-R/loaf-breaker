@@ -40,8 +40,8 @@
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
 
 /* ---- HOME, ARP, GLO, what every page has */
-#define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL (ui/tutor.c):
-                           * git show 5aa3121:app/ui/tutor.c */
+#define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL are out
+                           * of the source: git show 250c5d5:app/ui/tutor.c, the last commit that has them and their calls */
 #define LAY_NO_GEN 1      /* the GENERATOR's page on HOME (set.gen plays): CHAOS's last part while a save has it (S5) */
 #define LAY_NO_CHP 1      /* CHAOS+ (S5; evo/b0: chaos_value, chaos_turn, its picture, chaos_print) */
 #define LAY_NO_SHP 1      /* SHRED's tab, CHAOS's part FILL (S5; evo/b0: the same functions, bc_lw) */

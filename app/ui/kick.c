@@ -2086,8 +2086,6 @@ static void kick_knob_turn(int i, int32_t d)
 #if LB_KM2
     if (k2_id(i)) {                      /* (22 Dec 2026: MOTEUR 2's) */
         uint32_t id = k2_id(i);
-        if (KPQ(KP_PRESET))
-            tut_kpre++;
         if (id >= K2_COL && id <= K2_H3)   /* (a mode's own knob on its page: the MOD key's switch back on, as PEQ's) */
             kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
         k2_turn(id, d);
@@ -2259,7 +2257,6 @@ static void kick_knob_turn(int i, int32_t d)
             mk_home();                   /* (22 Dec 2026: MAKE: from its own; this preset its OWN now) */
 #endif
             kick_preset(k, ui.kpreset);
-            tut_kpre++;                  /* (the TUTORIAL's count) */
             for (j = 0; j < KS_N; j++)   /* (LOAF BREAKER: its SYNTH back to as it always was too) */
                 set.ksyn[j] = 0;
             memset(&klab.cur, 0, sizeof klab.cur);   /* (and its KICK LAB off) */

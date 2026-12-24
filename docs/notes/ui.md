@@ -247,3 +247,10 @@
   cut). A layer's effect page (SFX PFX GFX CFX) with EFFECT OFF: K2-K4 empty and dead (K3 was PRESET there: a hand on
   it replaced the whole kick). Host checks: `texts`, then `expect_text T` / `expect_no_text T` (a text drawn since).
   Scenario words.
+- One firmware, no mode (24 Dec 2026, branch next; the reason: evolution.md): BEGINNER, EXPERT, the question of the first start and the TUTORIAL are out
+  (ui/tutor.c and its calls: `git show 250c5d5:app/ui/tutor.c`; `NOVICE` is 0, `set.novice` kept in the save as it was). Six hints in their place on a
+  new FM-1, and after RESET, EVERYTHING (its own screen, then the start screen, HOME): `HINT` in ui/words.c, `hint_frame` `hint_leds` `hint_put` at the
+  head of ui/screen.c. 7 s without a touch, the first one not done yet is said in the header's two small lines (`head_say`, common.c), 3.5 s, its button
+  or keys blinking; done, gone for good, before it was said too: a black key held 300 ms, four white keys on PERFORM, a key on KICKS, another pattern, a
+  knob of the kick's, a drop landed. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K3, in MODE's place). A save made in the middle of
+  the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1).

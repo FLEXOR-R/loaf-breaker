@@ -5,6 +5,75 @@
 #define INTRO_STEP 55u                   /* ms between two blocks dropping in */
 #define INTRO_HOLD 900u                  /* ms the finished screen stays before the slicer opens */
 
+/* ---- the first steps (24 Dec 2026, in the TUTORIAL's place). A new FM-1, and one after RESET, EVERYTHING, has six hints (words.c HINT): the
+ * first not yet done comes in the header after HINT_QUIET without a touch, HINT_MS long, its button or its keys blinking; each gone for good
+ * once the thing has been done, before it was said too; nothing is held back while one shows. ---- */
+#define HINT_QUIET 7000u
+#define HINT_MS 3500u
+static struct {
+    uint32_t keys, t, bk_t;              /* (the last frame's; the last touch or hint; a black key down since) */
+    uint8_t did, at;                     /* (done, not yet in set.tut, a bit each; the one shown) */
+    uint8_t on, wk, pat, drop;           /* (begun; white keys on PERFORM; the pattern and the drops there were) */
+} hn;
+static int hint_on(void) { return (set.tut & 0xC0u) == 0x80u || set.tut == 0xFDu; }
+static void hint_put(int on)             /* (SETUP's HINTS, a new FM-1: the six again from the first; or none) */
+{
+    set.tut = on ? 0x80u : 0xFEu;
+    memset(&hn, 0, sizeof hn);
+    head_until = 0u;                     /* (the one shown goes) */
+    ui.redraw |= RG_HEAD;
+}
+static void hint_done(uint32_t i) { hn.did |= (uint8_t)(1u << i); }
+static void hint_frame(uint32_t now)     /* each frame: what has been done, the next one's time */
+{
+    uint32_t dn = ui.keys & ~hn.keys, b = 0u, i;
+    if (!hn.on) {
+        hn.on = 1u;
+        hn.t = now | 1u;
+        hn.pat = (uint8_t)pat_cur();
+        hn.drop = drop_n;
+    }
+    hn.keys = ui.keys;
+    if (!hint_on())
+        return;
+    for (i = 0; i < 11u; i++)
+        b |= 1u << BK[i];
+    if (!(hn.keys & b))
+        hn.bk_t = now;
+    else if (now - hn.bk_t >= 300u)
+        hint_done(0u);                   /* a black key held */
+    for (i = 0; i < 16u && ui.page == PG_HOME; i++)
+        if (dn >> WK[i] & 1u) {
+            if (ui.hkick)
+                hint_done(2u);           /* a key on KICKS */
+            else if (++hn.wk >= 4u)
+                hint_done(1u);           /* four on PERFORM */
+        }
+    if (hn.pat != pat_cur())
+        hint_done(3u);                   /* another pattern */
+    if (hn.drop != drop_n)
+        hint_done(5u);                   /* a drop landed (4: main.c enc_one) */
+    b = (set.tut & 0xC0u) == 0x80u ? set.tut & 63u : 0u;   /* (0xFD, a 0.9.138 whose first question was never answered: none) */
+    if (hn.did & ~b) {
+        b |= hn.did;
+        set.tut = b == 63u ? 0xFEu : (uint8_t)(0x80u | b);
+        set_dirty = 1u;
+    } else if (now - hn.t > HINT_QUIET) {
+        for (i = 0; b >> i & 1u; i++)
+            ;
+        hn.at = (uint8_t)i;
+        head_say(HINT[i].a, HINT[i].b, HINT_MS);
+        hn.t = now | 1u;
+    }
+}
+static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
+{
+    if (plat_ms() < head_until && head_l[0] == HINT[hn.at].a && (plat_ms() / 250u) & 1u) {
+        *b |= HINT[hn.at].btn;
+        *k |= HINT[hn.at].keys & HK_WHITE ? wk : HINT[hn.at].keys & HK_BLACK ? bkm : 0u;
+    }
+}
+
 /* the mark: sixteen bars like a break's hits, two of them chopped out of line */
 /* the break in the header: its name, a split's two ("AMEN10 + FOCUZ": the first word of each, 0.9.71) */
 static const char *hdr_brk_name(void)
@@ -339,7 +408,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
     cv_begin(240, 28, C_BLACK);
     ui.meter_x = 0;
     if (now < ui.msg_until) {            /* (15 Dec 2026, FLEXOR: "bien cadré": never under the battery, x 220: FONT_B,
-                                          * else FONT_XS, else on two lines as the TUTORIAL's) */
+                                          * else FONT_XS, else on two lines as head_say's) */
         if (text_w(&FONT_B, ui.msg[0]) + 8 + text_w(&FONT_B, ui.msg[1]) <= 212) {
             int32_t x = cv_text(8, 6, &FONT_B, ui.msg[0], C_WHITE);
             cv_text(x + 8, 6, &FONT_B, ui.msg[1], C_HI);
@@ -350,11 +419,9 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
             text_in(6, 1, 214, 12, ui.msg[0], C_WHITE, 0, 1);
             text_in(6, 13, 214, 12, ui.msg[1], C_HI, 0, 1);
         }
-    } else if (tut_on()) {               /* LOAF BREAKER: the TUTORIAL: its step, what to do */
-        char a[40], w[40];
-        tut_head(a, w);
-        cv_text(8, 2, &FONT_T, a, C_AMB);
-        cv_text(8, 14, &FONT_T, w, tut_ok ? C_HI : C_WHITE);   /* (done: "OK!  NEXT IN 4 S") */
+    } else if (now < head_until) {       /* (head_say: two small lines) */
+        text_in(6, 1, 214, 12, head_l[0], C_AMB, 0, 1);
+        text_in(6, 13, 214, 12, head_l[1], C_WHITE, 0, 1);
     } else {
         if (st->playing) {               /* a play triangle, or a stop square */
             int32_t r;
