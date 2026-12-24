@@ -44,6 +44,9 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* ENV, what every page has */
     env_cmd,
     /* EDIT: the KICK */
+#if LB_KM2
+    mk_cmd,
+#endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
@@ -58,6 +61,9 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* ENV, what every page has */
     env_probe,
     /* EDIT: the KICK */
+#if LB_KM2
+    mk_probe,
+#endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */

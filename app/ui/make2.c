@@ -278,9 +278,24 @@ static void mk_dark_in(uint32_t id, uint8_t i, int32_t d)
     (void)i;
     s->dark = (int8_t)(v && (v > 0) != (n > 0) ? 0 : n);   /* (its middle: stopped there) */
 }
-static void mk_turn(uint32_t id, int32_t d)
+static void mk_trim(mk_t *m)             /* (the halves in: the kick's TRIM, its own's or the pair's) */
 {
     kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS];
+    uint32_t j;
+    int32_t v = 0;
+    memcpy(ps->old, ((kick_ps_t *)(void *)mk_owned(m, MS_PS))->old, 2u);
+    if (!m->half[1])
+        return;
+    /* (a list's DIRT: the pair's TRIM, as loud as the kick was; through the kick's own BASE (23 Dec 2026: -6 .. +9 LU off till
+     * then) that DIRT's mean; else the kick's) */
+    for (j = 0; j < MK_NB(0); j++)
+        v += MK_TRIM[j][m->half[1] - 1u];
+    v = m->half[0] ? MK_TRIM[m->half[0] - 1u][m->half[1] - 1u] : v / (int32_t)MK_NB(0);
+    ps->old[0] = LU_TAG;
+    ps->old[1] = (uint8_t)(int8_t)clamp(v + m->lu, -48, 24);
+}
+static void mk_turn(uint32_t id, int32_t d)
+{
     uint32_t h = id - K2_BASE, n, j;
     mk_t *m = mk_here();
     if (id == K2_DARK) {
@@ -311,16 +326,99 @@ static void mk_turn(uint32_t id, int32_t d)
         mk_half(m, 0u);
         mk_half(m, 1u);
     }
-    memcpy(ps->old, ((kick_ps_t *)(void *)mk_owned(m, MS_PS))->old, 2u);
-    if (m->half[1]) {                    /* (a list's DIRT: the pair's TRIM, as loud as the kick was; through the kick's own
-                                          * BASE (23 Dec 2026: -6 .. +9 LU off till then) that DIRT's mean; else the kick's) */
-        int32_t v = 0;
-        for (j = 0; j < MK_NB(0); j++)
-            v += MK_TRIM[j][m->half[1] - 1u];
-        v = m->half[0] ? MK_TRIM[m->half[0] - 1u][m->half[1] - 1u] : v / (int32_t)MK_NB(0);
-        ps->old[0] = LU_TAG;
-        ps->old[1] = (uint8_t)(int8_t)clamp(v + m->lu, -48, 24);
-    }
+    mk_trim(m);
     k2_was.k = 0u;                       /* (the modes' knobs left on the kick before: not this one's) */
     mut_n = 0u;                          /* (nor MUTATE's undo) */
 }
+/* KICK 1 + k made whole (24 Dec 2026, a new FM-1's: factory.c): BASE and DIRT, 1 + their place in the lists (0 its own half), the same
+ * bytes as K1 and K2 turned there on it; the kick that was in hand put away first, this one its own now, in hand: whoever goes to another
+ * one stores it. Its sound to the engine is the caller's (settings_apply) */
+static void mk_make(uint32_t k, uint32_t base, uint32_t dirt)
+{
+    mk_t *m = 0;
+    uint32_t h;
+    kick_mem_go(k);
+    for (h = 0; h < 2u; h++) {
+        m = mk_own(h);
+        m->dice = 0u;
+        m->half[h] = (uint8_t)(h ? dirt : base);
+        mk_half(m, h);
+    }
+    mk_trim(m);
+    mk_forget(k);
+}
+#ifdef PLAT_HOST
+/* a scenario's (host.c CMD[], PROBE[]): mkmake K B+D: KICK K made by BASE B through DIRT D (1.. in the lists, 0 its own half). memhash
+ * keep|same|other K: KICK K as its memory has it, every byte (the one playing put away first): kept, the same as when it was, or not */
+static int host_fails;                   /* (host.c's) */
+static uint32_t mem_hash(uint32_t k)
+{
+    const void *at[] = {kmem_at(k), ksmem_at(k), klmem_at(k), kx_at(k), kxh_at(k), &kfxm.k[k], kx2_at(k), kpx_at(k), &set2.kwr[k],
+                        &set2.kps[k], kwv_at(k), kme_at(k), k2_at(k)};
+    const uint32_t n[] = {sizeof(kick_t), KS_N, sizeof(kick_lab_t), 9u, 1u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t),
+                          sizeof(kick_wr_t), sizeof(kick_ps_t), sizeof(kick_wv_t), sizeof(kick_me_t), sizeof(kick_src_t)};
+    uint32_t h = 2166136261u, i, j;
+    if (k == set.kslot) {
+        kick_t v = *kmem_at(k);
+        *kmem_at(k) = set.kick;
+        kmem_at(k)->volume = v.volume;   /* (every kick's) */
+        memcpy(ksmem_at(k), set.ksyn, KS_N);
+        *klmem_at(k) = klab.cur;
+        kx_put(k);
+        kfx_put(k);
+    }
+    for (i = 0; i < sizeof n / sizeof n[0]; i++)
+        for (j = i ? 0u : 4u; j < n[i]; j++)
+            h = (h ^ ((const uint8_t *)at[i])[j]) * 16777619u;
+    return h;
+}
+static int mk_cmd(const char *cmd, const char *a, const char *b)
+{
+    static uint32_t kept[KICK_MEMS];
+    unsigned base = 0u, dirt = 0u;
+    uint32_t h, k;
+    int bad;
+    if (!strcmp(cmd, "mkmake")) {
+        if (sscanf(b, "%u+%u", &base, &dirt) != 2 || base > MK_NB(0) || dirt > MK_NB(1)) {
+            host_fails++;
+            printf("FAIL mkmake %s %s\n", a, b);
+            return 1;
+        }
+        mk_make((uint32_t)atoi(a) - 1u, base, dirt);
+        changed_fx();
+        return 1;
+    }
+    if (strcmp(cmd, "memhash"))
+        return 0;
+    k = ((uint32_t)atoi(b) - 1u) % KICK_MEMS;
+    h = mem_hash(k);
+    bad = strcmp(a, "keep") && (h == kept[k]) != !strcmp(a, "same");
+    if (!strcmp(a, "keep"))
+        kept[k] = h;
+    host_fails += bad;
+    printf("%s KICK %s %s\n", bad ? "FAIL" : "  ok", b, a);
+    return 1;
+}
+/* mem12.sub, .punch, .hit, .col, .trim, .own, .read: KICK 12's, whichever is playing: MOTEUR 2's modes, COLOUR, its TRIM (half dBs), THIS
+ * KICK (dB), its reading by AUTO GAIN's ear (half dBs, 0 none) */
+static int mk_probe(const char *name, int *v)
+{
+    static const char *const N[] = {"sub", "punch", "hit", "col", "trim", "own", "read"};
+    unsigned k;
+    char f[8];
+    uint32_t i;
+    if (sscanf(name, "mem%u.%7s", &k, f) != 2 || k - 1u >= KICK_MEMS)
+        return 0;
+    {
+        const kick_src_t *s = k2_at(k - 1u);
+        const kick_ps_t *p = &set2.kps[k - 1u];
+        const int V[] = {s->sub, s->punch, s->hit, s->col, p->old[0] == LU_TAG ? (int8_t)p->old[1] : 0, (int8_t)p->old[4], p->old[3] & 127};
+        for (i = 0; i < sizeof V / sizeof V[0]; i++)
+            if (!strcmp(f, N[i])) {
+                *v = V[i];
+                return 1;
+            }
+    }
+    return 0;
+}
+#endif
