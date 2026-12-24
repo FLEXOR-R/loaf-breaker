@@ -4303,8 +4303,12 @@ void app_frame(void)
             ui.lobo_t = 0u;
             lcd_fill(0, 0, 240, 240, C_BLACK);
             ui.redraw = RG_ALL;
+            uint32_t hk = ui.keys, hb = ui.btn;
             memset(&ui, 0, sizeof ui);   /* (0.236, FLEXOR: RESET, EVERYTHING as a first start: the screen's state as at
-                                          * power-on, the start screen) */
+                                          * power-on, the start screen; what the hand still holds has ended this screen
+                                          * and does nothing more: PLAY would have started) */
+            ui.keys = hk;
+            ui.btn = hb;
             keasy_pg = 0u;
             app_ui_init();
             return;
