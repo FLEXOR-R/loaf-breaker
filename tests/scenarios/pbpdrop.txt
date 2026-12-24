@@ -1,22 +1,10 @@
 # LOAF BREAKER (16 Dec 2026, a sweep): a BRK SEQ pattern picked for the drop (dropppat's), the drop back into the
-# same pattern (DROP's AFTER: SAME): the next pattern asked (P2) must bring its own BRK SEQ pattern (BP3), not the
-# drop's pick written over it (main.c pbp_drop was left set when the drop brought no other pattern).
+# same pattern (DROP, AFTER, K1 PATTERN: SAME): the next pattern asked (P2) must bring its own BRK SEQ pattern (BP3), not the
+# drop's pick written over it (scene.c pbp_drop was left set when the drop brought no other pattern).
 #   app/build/host/loaf-breaker_host tests/scenarios/pbpdrop.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
+go BRK_SEQ
+wait 300
 expect chpg 3
 turn PRESET 16 10
 wait 300
@@ -27,22 +15,8 @@ wait 300
 turn PRESET 1 10
 wait 300
 expect pattern 1
-tap HOME
-wait 150
-tap HOME
+go BRK_SEQ
 wait 300
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
 expect chpg 3
 turn PRESET -14 10
 wait 300
@@ -55,30 +29,16 @@ wait 300
 expect pattern 0
 expect ppat 16
 expect pbp 17
-# DROP's AFTER: SAME
-tap ENV
-wait 200
-turn SELECT 2 10
+# DROP, AFTER: K1 PATTERN one left of NEXT, SAME
+go DROP
 wait 300
-turn K2 -1 10
+turn ALGO 1 10
+wait 200
+turn K1 -1 10
 wait 200
 expect dafter 255
-tap HOME
-wait 150
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
-tap HOME
-wait 200
+go BRK_SEQ
+wait 300
 expect chpg 3
 tap PLAY
 wait 500

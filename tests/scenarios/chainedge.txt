@@ -97,7 +97,7 @@ wait 200
 expect plcur 1
 tap PLAY
 wait 900
-turn PRESET -9 10
+turn PRESET -10 10
 wait 200
 expect bchrun -1
 wait 500

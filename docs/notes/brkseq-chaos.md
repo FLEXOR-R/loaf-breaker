@@ -205,3 +205,28 @@
   copy: AMEN heard on FOLLOW was copied as FIRST). What a hand changes on a preset isn't saved: said once, after the
   first edit, the header free (PRESET EDITS NOT SAVED / KEEP THEM: MIX, K4 COPY, 3 s), again after a preset loaded
   afresh; not for PICK (saved), CLEAR, nor in BEGINNER (no such row there). Scenario brkcopy.
+- **BRK SEQ on its door** (24 Dec 2026, branch `next`; ui/global.c `PL_DOOR`; what is older than this in this file and says otherwise is history):
+  - **ALGORITHM the rows** (`poly_row_turn`: K S H L FX of the left bar, of the right one, MIX, then bars 3-4), SELECT the tabs as on every page: the bar on
+    SELECT of 4 Dec 2026 is gone ("SELECT walks the tabs, ALGORITHM what is under them", FLEXOR's rule 8 of 24 Dec); `poly_bar_turn` stays for the Studio.
+    SEL + HOME 32 or 16 steps (`pl_view`, set2.ptest[6] bit 0). MIX's white keys do nothing. MIX comes first when ALGORITHM is turned left from K.
+  - **THE BREAK** (`PL_THEBREAK` 0xFE, first on PRESETS' wheel, left of BP1; `pl_place` / `pl_at` a place on that wheel and back): the break as it was recorded, no BRK SEQ, while this
+    pattern is in. A run-time flag (app.c `pl_bare`), never set2.pl_off (the BSQ key's switch, saved). Saved as set2.pbp[p] = 0xFF, which 0.9.138 reads as
+    SAME; `pl_own_get` / `pl_own_put` alone read and write that byte, `pl_in()` says what is in (THE BREAK, else pl_cur), `pl_set(c)` puts a pick in.
+    A pattern whose own is SAME keeps what plays, the bare break too; a name wakes BRK SEQ, or the BSQ key (`pl_key`): the BP of before, again THE BREAK; the
+    pattern's own byte isn't touched by the key. REC + ALGORITHM, off the page, walks the wheel without THE BREAK: from it, right is BP1, left the wheel's end.
+    It isn't a place of a BRK CHAIN. The header has it dim in BRK SEQ's place. SEQ's P row and DROP's AFTER say it by name too.
+    SAVE on a pattern that says SAME while the bare break goes on there: noted in set2.pl_off's bit 1 (`sw_put`), read at the power-on alone (`pl_load`), or
+    BRK SEQ would have come back by itself; an older firmware reads bit 0 only.
+  - **On THE BREAK every knob waits** but the FX row's EFFECT: WRITE A STEP FIRST. A step pressed: the break's own hits, that step changed, go on as the first
+    empty BP (KEPT AS BP1 / THE BREAK), which is the pattern's own then. None empty: NOT KEPT / CLEAR A BP FIRST, nothing changes. On an empty BP, VARY GAPS PICK
+    wait too, ROTATE on a row without steps; LENGTH RATE HITS don't.
+  - **LOAD and COPY's knob are out** (the FX row's K4, MIX's K4 to the right; K4's `pl_load_turn`, the message PRESET EDITS NOT SAVED with them). A ready one
+    touched goes on as the first empty BP by itself (`pl_keep`: KEPT AS BP3 / AMEN, its PICK with it; said for 1.3 s while the knob goes on turning,
+    `pl_kept`), and the pattern has it; not for PICK (one for them all, saved), nor CLEAR (PRESET BACK). MIX K4 is CLEAR alone, five detents left.
+  - **SEL + ARP** (`pl_copy`): the BP shown copied (its number is kept, read as it is pasted), on another BP pasted, steps, FX row and PICK; a ready one or THE
+    BREAK is written into the first empty BP. **SEL + REC** (`pl_clear`): the sixteen steps of the row and bar in hand emptied; the same press within 4 s
+    puts them back, if nothing was written since; on MIX: THIS BP: K4, LEFT.
+  - The state beside the name: ON, EMPTY, AS RECORDED (THE BREAK), OFF BY THE BSQ KEY.
+  - B1 is nine to the left of BP1 since THE BREAK is on the wheel (eight before): the walks of the scenarios.
+  - Scenarios thebreak (the BSQ key over it, SAME and a name, a build, SAVE and a restart, CLEAR, SEL + ARP, SEL + REC), poly, brkcopy, plview, polybar,
+    bchclock, bchrestart, pbpdrop, brkview. Probes ppat (254 THE BREAK), pbp (255).

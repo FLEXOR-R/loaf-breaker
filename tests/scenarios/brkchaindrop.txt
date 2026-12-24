@@ -29,7 +29,7 @@ wait 200
 pg BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -8 10
+turn PRESET -9 10
 wait 200
 expect bchrun 0
 tap PLAY

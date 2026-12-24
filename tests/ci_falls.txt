@@ -9,21 +9,13 @@
 
 # S1b
 backup S1b its walk
-brkcopy S1b its function has moved
+brkview S1b merge1: walked on S1c's PATTERN (its rows, SWING on the pattern's), passes on their simulator of 16:52
 cdj S1b its walk
-homekick S1b its walk: PRESETS stops on the patterns written alone
 hset S1b its walk
-kickscroll S1b its walk
-kicktile S1b its walk: SEQ again was KICK KEYS
 offback S1b its walk
-plview S1b its walk
-poly S1b its function has moved
-polybar S1b its walk (its `go` lines were SELECT's bars: git show 73f8236:tests/scenarios/polybar.txt)
 splitblend S1b its walk
 
 # S1c
-brkview S1c its walk
-kickbank S1c its walk: SEQ again was KICK KEYS
 seqbsq S1c its walk
 seqfollow S1c its walk
 seqtools S1c ALGORITHM's order of SEQ's rows
@@ -62,18 +54,14 @@ seldst S1d its walk: the tabs and the lower row (rule 8)
 selkeys S1d its walk: the tabs and the lower row (rule 8)
 skpreq S1d its walk: the tabs and the lower row (rule 8)
 strip S1d its walk: the tabs and the lower row (rule 8)
-bchclock S1d its walk
-bchrestart S1d its walk
 blackkeys S1d its walk
 breakmix S1d its walk
 encfast S1d its walk
 hdrbp S1d its walk
 hometabs S1d its function has moved (its `go` lines were SELECT's: git show 73f8236:tests/scenarios/hometabs.txt)
-kroll S1d its function has moved
 loaftest S1d its function has moved
 maxout S1d its walk
 midistart S1d its function has moved
-pbpdrop S1d its function has moved
 reclayer S1d its function has moved
 selcombo S1d its walk: PRESETS stops on the patterns written alone
 words S1d its function has moved

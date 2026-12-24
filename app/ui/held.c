@@ -195,7 +195,7 @@ static void bk_more_value(int pad, int k, char *t)
         ui.chpg = 0u;
         chaos_value(k == 0 ? 2 : 4, t);
     } else if (k == 0)
-        pl_name(set2.pl_cur, t);
+        pl_name(pl_in(), t);
     else {
         ui.chpg = 3u;
         ui.plane = (uint8_t)PL_MIX;

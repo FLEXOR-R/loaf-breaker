@@ -47,6 +47,8 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
+#define KK_FIRST "KICK KEYS FIRST"        /* (LATCH, KICK KEYS OFF) */
+#define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
 static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
 static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};
 static const char *const KQ_SAY[1] = {"WRITE THE RHYTHMS OF HOME, KICKS"};
@@ -136,6 +138,10 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_FULL2 "CLEAR A BP FIRST"
 #define PL_BACK "PRESET BACK"
 #define PL_CLEAR "THIS BP: K4, LEFT"
+#define PL_STEP "WRITE A STEP FIRST"      /* (a knob with no step to change: on THE BREAK every one) */
+#define PL_RAW "AS RECORDED"             /* (the picture's line: THE BREAK; a BP with nothing in it) */
+#define PL_EMPTY "EMPTY"
+#define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
 #define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"

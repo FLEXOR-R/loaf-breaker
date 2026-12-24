@@ -11,3 +11,5 @@ kickstudio
 autogain
 kickcpu
 chainwheel
+homeflip
+kickspause

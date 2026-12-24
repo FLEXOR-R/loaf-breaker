@@ -4,7 +4,7 @@
 # 2026, a chain is 4 or 8 patterns), then P4; PRESETS left of P1 goes to C1 (24 Dec 2026: off SEQ the wheel stops on what
 # is written; C8 .. C1 on SEQ, scenario chainmix); C1 picked: P1, then P2, P3, P4, P1 each at the other's end; PRESETS left
 # of C1 on SEQ, P64: by hand, the chain ends.
-# CHAIN's K1 past C8, B1 = BP1 BP2; on BRK SEQ, PRESETS left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
+# CHAIN's K1 past C8, B1 = BP1 BP2; on BRK SEQ, PRESETS left of THE BREAK, left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
 #   app/build/host/loaf-breaker_host tests/scenarios/chain.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -82,7 +82,7 @@ pg BRK_SEQ
 wait 300
 expect chpg 3
 expect plcur 0
-turn PRESET -8 10
+turn PRESET -9 10
 wait 200
 expect bchrun 0
 expect plcur 0
