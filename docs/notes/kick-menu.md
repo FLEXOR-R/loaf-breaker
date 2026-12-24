@@ -19,7 +19,9 @@
     `kp_go`: ui.ksect the tab, ui.kpos[] each one's part. `kick_part N` (scenarios, Studio): the page whose four knobs are that old part's, else the old part
     by its number, its cards as before.
   - *The picture* (`kick_picture`, `kv_poll`): one view, the kick in time and in colour, **as the engine gets it** (app.c `kick_now`: its keys, its modes, its
-    KICK EQ and FX aside), the SUB's fall over it, END and STACK's marks, its note at the right; EQ, XSUB, DISTO and WAVE have their own. Worked out a slice a
+    KICK EQ and FX aside), the SUB's note over it, END and STACK's marks, its note at the right; EQ, XSUB, DISTO and WAVE have their own. The note's line is the one
+    the voice made (`kv_hz`, dsp `kick_pic_note`) on every kick, 30 Hz at the bottom, 4 kHz at the top, a black edge to it: the guessed one of before (909 SUBs) went
+    unseen over a white and yellow kick (FLEXOR's KICK 1 6 8 20) and was 320 B more. The WAVE view's words are out too (464 B of SRAM). Worked out a slice a
     frame, drawn again as soon as a knob or a key changes the kick, playing too. A save's length of picture (`ezoom`, 750 MS on FLEXOR's) is kept and said at
     the bottom right, never over the Hz again; the "part edited" view (kfocus) isn't read. The knob in hand is said by the header alone.
   - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
@@ -39,7 +41,8 @@
   - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), lit, the others dim (they turn); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
     there while they are used), SUB FX, GRIT FX, HIT FX, PUNCH FX, SUSTAIN, PITCH (CURVE GLIDE), REV BASS, PUNCH, CLEAN, SCREAM, SUB (the makers', below). A
     stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; REC and SEL alone aren't leaving). The GRIT that
-    909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`);
+    909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`); nor is a layer's effect or TONE
+    whose layer is at LEVEL 0 (the PUNCH on FLEXOR's KICK 16 and 20);
     ROTTERDAM's is.
   - *The CUSTOMs' SYSTEM* (MORE's last but one, `LAY_CPU`): HQ 2X, ON / OFF (right: ON; it was left), STAGE, over the CPU's picture; then METER (METER, 2ND CORE). GO TO went:
     a stage's page is two turns away. In the public build the picture and the readings are out of the image; part 47's knobs still answer the Studio.

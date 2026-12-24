@@ -53,7 +53,7 @@ static const uint8_t KW_A[] = {K_(51, 3), K_(34, 1), K_(9, 4), K_(15, 1), K_(15,
 static const char *const KW[] = {"TONE", "GATE", "DRIVE", "DISTO", "KEEP SUB", "GAIN", "GAIN", "D+ TAIL", "LEVEL", "DIRT", "DECAY",
                                  "HQ 2X", "TYPE", "SCREECH", "KEEP SUB", "FROM", "PUSH", "TONE"};
 _Static_assert(sizeof KW / sizeof KW[0] == sizeof KW_A, "KW: a word an address");
-static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"}, *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
+static const char *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
                                          /* (kq_b, kick.c: the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3; MID EQ's is me_band) */
 
 /* MORE: the settings with no page of their own, in this order; those the kick uses come first */
@@ -142,10 +142,9 @@ static int mr_grit(void)                 /* the GRIT, but for the one a ready ki
     if (l->level < 0.005f)
         return 0;
     for (i = 0; i < sizeof P; i++) {
-        const kick_layer_t *m = &k.l[KL_GRIT];
         k = set.kick;
         kick_preset(&k, P[i]);
-        if (m->level == l->level && m->pitch == l->pitch && m->decay == l->decay && m->tone == l->tone)
+        if (!memcmp(&k.l[KL_GRIT], l, 4u * sizeof(float)))   /* (its LEVEL PITCH DECAY TONE, the first four of kick_layer_t) */
             return 0;
     }
     return 1;
@@ -154,7 +153,7 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
 {
     static const uint8_t Y[4] = {KL_SUB, KL_GRIT, KL_CLICK, KL_PUNCH};
     const kick_t *k = &set.kick;
-    const kick_layer_t *l = &k->l[Y[(i - MR_SFX) & 3u]];
+    const kick_layer_t *l = &k->l[i == MR_SUB ? KL_SUB : Y[(i - MR_SFX) & 3u]];   /* (its layer: at LEVEL 0 nothing of it is heard) */
     const kick_wv_t *w = kwv_at(set.kslot);
     if (mr_dead(i))
         return 0;
@@ -166,14 +165,13 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_WAVE: return dt_table() || dt_pos() % 10u || (KICK_WV_ON(w) && w->scan);   /* (a table, or between two of TYPE's curves) */
     case MR_SFX: case MR_PFX: if (l->fx == KFX_DRIVE) return 0;   /* (their DRIVE has its card: DRIVE, PUNCH) */
     /* fall through */
-    case MR_GFX: case MR_HFX: return l->fx != KFX_OFF && l->wet >= 0.005f;
+    case MR_GFX: case MR_HFX: return l->level >= 0.005f && l->fx != KFX_OFF && l->wet >= 0.005f;
     case MR_SUS: return KICK_T_SUS(k) || KICK_T_TAIL(k);
     case MR_PITCH: return klab.cur.curve || set.kbass[0];
     case MR_REV: return set.kbass[1] && set.kbass[3] != 50u;
-    case MR_PUNCH: return brk_fabsf(k->l[KL_PUNCH].tone - 0.5f) > 0.005f;
+    case MR_PUNCH: case MR_SUB: return l->level >= 0.005f && brk_fabsf(l->tone - 0.5f) > 0.005f;
     case MR_CLEAN: return set.csub || set.kmorph;
     case MR_SCR: return KICK_TERROR2(k) && (KICK_T2_SUB(k) || KICK_T2_SCREAM(k) || KICK_T2_PUSH(k));
-    case MR_SUB: return brk_fabsf(k->l[KL_SUB].tone - 0.5f) > 0.005f;
 #if LAY_CPU
     case MR_SYS: return co_mask() || hq_on();
     case MR_METER: return ui.meter_on;
@@ -311,13 +309,17 @@ static void kp_in(uint32_t p)            /* (MORE on another kick: on the first 
     mr_at = o[0];
     kp_go(0u, KD_MORE);
 }
-static const char *kw_name(uint32_t a)   /* an address's word: ours, or its own */
+static uint32_t kw_at(uint32_t a)        /* (its place in KW; past the last: none) */
 {
     uint32_t i;
-    for (i = 0; i < sizeof KW_A; i++)
-        if (KW_A[i] == a)
-            return KW[i];
-    return ka_name(a);
+    for (i = 0; i < sizeof KW_A && KW_A[i] != a; i++)
+        ;
+    return i;
+}
+static const char *kw_name(uint32_t a)   /* an address's word: ours, or its own */
+{
+    uint32_t i = kw_at(a);
+    return i < sizeof KW_A ? KW[i] : ka_name(a);
 }
 static const char *kp_name(uint32_t p, uint32_t k)
 {
@@ -500,7 +502,7 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
 {
     static const uint8_t WR_W[] = {KICK_WR_OFF, KICK_WR_GAB2, KICK_WR_DESK, KICK_WR_TAPE, KICK_WR_BITS, KICK_WR_DECIM, KICK_WR_DIODE,
                                    KICK_WR_STAGES};   /* (SUB OCT, RING, BIAS and the first GABBER: only where a save has them) */
-    uint32_t a = kp_addr(p, k), i;
+    uint32_t a = kp_addr(p, k);
     kick_layer_t *l = ld_at(p, a);
     char t[16];
     if (a == K_SET) {
@@ -532,19 +534,11 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
         changed_kick();
     } else {
         ka_turn(a, d);
-        for (i = 0; i < sizeof KW_A && KW_A[i] != a; i++)
-            ;
-        if (i == sizeof KW_A && p != KD_MID)
+        if (kw_at(a) == sizeof KW_A)
             return;                      /* (said, by its own word) */
     }
     kp_value(p, k, t);
-    if (p == KD_MID && k < 3u) {         /* ("BAND 3 FREQ", as "LOW FREQ" of the two others) */
-        char n[16] = "BAND 1 ";
-        n[5] = (char)('1' + (me_band & 3u));
-        text_cat(n, KQ_NAME[k]);
-        app_say(n, t);
-    } else
-        app_say(kp_name(p, k), t);
+    app_say(kp_name(p, k), t);
 }
 static int kp_new(void) { return !k2_mode(0u) && !k2_mode(1u) && !k2_mode(2u); }   /* (909, 909, CLICK: every kick of an older save) */
 static int kp_presets(int32_t d)         /* PRESETS: the kick; on FX1 and FX2 the effect (SEL + PRESETS the kick there: main.c enc_one) */
@@ -633,7 +627,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
     char t[64];
     const felucca_font_t *f = &FONT_XS;
     uint32_t i, k, by, own = 0u, p = pg_part();
-    int32_t x = 12 + text_w(&FONT_B, "KICK 10"), y = kp_words()[0] ? 17 : 0, w = y ? 228 : 190 - x;
+    int32_t x = 12 + text_w(&FONT_B, "KICK 10"), y = kp_words()[0] ? 15 : 0, w = y ? 228 : 190 - x;
     t[0] = 0;
     for (k = 4u; k--; )
         if ((by = of_a(pg_row() < ROWS ? kp_addr(p, k) : kick_part() * 4u + k)))

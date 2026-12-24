@@ -890,11 +890,12 @@ static float me_norm(int i)
     return i == 0 ? (float)b / 3.0f : i == 1 ? (float)(m->g[b] + KICK_ME_DB) / (2.0f * KICK_ME_DB)
            : i == 2 ? (float)(m->f[b] + 36) / 72.0f : (float)(m->q[b] + 8) / 24.0f;
 }
+static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"};   /* (the three EQs' cards) */
 static void me_turn(int i, int32_t d)
 {
     kick_me_t *m = kme_at(set.kslot);
     uint32_t b = me_band & 3u;
-    char t[16];
+    char t[16], n[16] = "BAND 1 ";       /* ("BAND 3 FREQ", as "LOW FREQ" of the two others) */
     if (gl_page()) {
         if (i == 0) {
             uint32_t was = m->clip;
@@ -922,7 +923,9 @@ static void me_turn(int i, int32_t d)
     else
         m->q[b] = (int8_t)clamp((int32_t)m->q[b] + d, -8, 16);
     me_value(i, t);
-    app_say(KN_KICK[gl_page() ? KP_GLUE : KP_MEQ][i & 3], t);
+    n[5] = (char)('1' + b);
+    text_cat(n, KQ_NAME[(i - 1) & 3]);
+    app_say(gl_page() ? KN_KICK[KP_GLUE][i & 3] : n, t);
     set_dirty = 1u;
     changed_kick();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -2062,19 +2065,20 @@ static void kv_kick(kick_t *k, int8_t *sy)   /* the kick the picture draws: as i
     kick_now(k, sy);
     k->volume = set.kick.volume;
 }
-static uint8_t kv_px[KV_W];              /* the hit's level, column by column */
-static int8_t kv_wave[KV_W];             /* and its wave (the pitch falling: the cycles stretching) */
-static uint8_t kv_rgb[KV_W][4];          /* LOAF BREAKER: or its lows, mids, highs and peak (the RGB view) */
+static uint8_t kv_rgb[KV_W][4];          /* the hit, column by column: its lows, mids, highs and peak */
 static uint32_t kv_sig;
 /* (0.9.83, FLEXOR: "optimiser tout ça à tout prix": the picture worked out a slice at a time, kick.c kick_pic_*, into
  * these, then copied over the one shown: the old one stays until the new is whole, the frames short meanwhile) */
-static uint8_t kv_rgb_n[KV_W][4] PLAT_POOL, kv_px_n[KV_W] PLAT_POOL;
-static int8_t kv_wave_n[KV_W] PLAT_POOL;
+static uint8_t kv_rgb_n[KV_W][4] PLAT_POOL;
+#if !LB_AG                                /* (the WAVE view's, which is gone: LEVEL's measure of before took their room) */
+static uint8_t kv_px[KV_W], kv_px_n[KV_W] PLAT_POOL;
+static int8_t kv_wave[KV_W], kv_wave_n[KV_W] PLAT_POOL;
+#endif
 #if LB_KM2
 static uint8_t kv_hz_n[KV_W] PLAT_POOL, kv_hz[KV_W] PLAT_POOL;   /* (22 Dec 2026, MOTEUR 2: the note as it really falls) */
 #endif
 static uint32_t kv_job_sig;
-static uint8_t kv_job, kv_job_view;      /* (a picture being worked out; its view) */
+static uint8_t kv_job;                   /* (a picture being worked out) */
 #define KV_BUDGET_MS 3u                  /* (a frame's share of it, at most: the knobs and the tabs answered first) */
 /* (18 Dec 2026) LEVEL's measure a slice a frame (lu_run, from kv_poll, as the pictures; the host: whole in a frame,
  * plat_ms standing still, but for lu_hstep), playing or not: its job and its voice in brk_pic_mem (the pictures' words:
@@ -2727,16 +2731,8 @@ static void kick_picture(int32_t top)
     (void)top; return;
 #endif
     uint32_t i;
-    int32_t x, py = 0;
-#if LB_KM2
+    int32_t x;
     float hz = k2_note_hz();
-#else
-    const kick_t *k = &set.kick;
-    float hz = (klab.cur.note ? kick_lab_ms(KLM_NOTE, klab.cur.note) : kick_pitch_hz(KL_SUB, k->l[KL_SUB].pitch)) *
-               brk_exp2f_c((float)set.ksyn[KS_TUNE] * (1.0f / 12.0f));   /* (LOAF BREAKER: LAB's NOTE) */
-#endif
-    float drop = 2.0f * brk_exp2f_c((float)set.ksyn[KS_DROP] * 0.04f);
-    float tms = 120.0f * brk_exp2f_c((float)set.ksyn[KS_TIME] * 0.04f);
     char t[32], u[8];                    /* (t: the part's words, "PRESETS: EARLY NEXT GEN": room to spare) */
     cv_oy = -top;
     if (me_page())                       /* (19 Dec 2026: MID EQ, in frequency) */
@@ -2753,7 +2749,7 @@ static void kick_picture(int32_t top)
         lu_picture();
     else {                               /* (the kick in time) */
     cv_rect(4, KV_MID, KV_W, 1, C_LINE);   /* (the middle; LOAF BREAKER: up, the parts' bar under it) */
-    if (KVIEW_R == 0u) {                /* LOAF BREAKER: the RGB view, as rekordbox (the CDJ view's colours): each
+    {                                    /* LOAF BREAKER: the RGB view, as rekordbox (the CDJ view's colours): each
                                           * column as tall as its peak, its lows red, mids green, highs blue */
         uint32_t pk = 1u;
         for (i = 0; i < KV_W; i++)
@@ -2769,15 +2765,6 @@ static void kick_picture(int32_t top)
              * clean one red, a screech green-white; WAVE TYPE's other styles, 0.9.70) */
             wave_col(4 + (int32_t)i, KV_MID, (int32_t)h, v[0], v[1], v[2], br, ws_style(), 1);
         }
-    } else
-    for (i = 0; i < KV_W; i++) {         /* the hit: its level (dim, mirrored), its wave over it */
-        int32_t h = kv_px[i], w = kv_wave[i];
-        if (h)
-            cv_rect(4 + (int32_t)i, KV_MID - h, 1, 2 * h + 1, C_BLOCK);
-        if (w > 0)
-            cv_rect(4 + (int32_t)i, KV_MID - w, 1, w, C_HI);
-        else if (w < 0)
-            cv_rect(4 + (int32_t)i, KV_MID + 1, 1, -w, C_HI);
     }
     if (kscope_hit) {                    /* LOAF BREAKER TEST: the kick as it really sounds, its last hit: white over it */
         int32_t pk = 1, v;
@@ -2794,33 +2781,12 @@ static void kick_picture(int32_t top)
             }
         }
     }
-#if LB_KM2
-    if ((k2_mode(1u) || k2_mode(0u) - KSM_PITCHDN < 3u) && !ko2_off(KO2_MOD, BKF_MOD))   /* (22 Dec 2026: a PUNCH mode, a SUB
-                                          * whose note moves (24 Dec 2026): as it was worked out, 30 Hz at the bottom .. 4 kHz
-                                          * at the top) */
-        for (x = 0; x < (int32_t)KV_W; x += 2) {
-            int32_t y = KV_BOT - (int32_t)kv_hz[x] * (KV_BOT - 16) / 255;
-            if (x) {                     /* (a black edge: the hit's own colours are pale) */
-                cv_line(2 + x, py - 1, 4 + x, y - 1, C_BLACK);
-                cv_line(2 + x, py + 1, 4 + x, y + 1, C_BLACK);
-                cv_line(2 + x, py, 4 + x, y, KVIEW_R == 0u ? C_WHITE : C_AMB);
-            }
-            py = y;
-        }
-    else
-#endif
-    for (x = 0; x < (int32_t)KV_W; x += 2) {   /* the SUB's pitch: 30 Hz at the bottom .. 1 kHz at the top, as it falls */
-        float ms = (float)x * ((float)KV_MS / (float)KV_W), pe = brk_exp2f_c(-6.644f * ms / tms);
-        float pl = brk_clampf(1.0f - ms / (tms * 0.5f), 0.0f, 1.0f), f;
-        if (klab.cur.curve == 1u)        /* (LOAF BREAKER: LAB's CURVE: LINEAR, SNAP) */
-            pe = pl;
-        else if (klab.cur.curve == 2u)
-            pe = 1.0f - (1.0f - pl) * (1.0f - pl) * (1.0f - pl);
-        f = hz * (1.0f + drop * pe);
-        int32_t y = KV_BOT - (int32_t)(brk_clampf(brk_log2f(f / 30.0f) / 5.06f, 0.0f, 1.0f) * (float)(KV_BOT - 16));
-        if (x)
-            cv_line(2 + x, py, 4 + x, y, KVIEW_R == 0u ? C_WHITE : C_AMB);   /* (white over the RGB) */
-        py = y;
+    for (x = 2; x < (int32_t)KV_W && kv_hz[x]; x += 2) {   /* the SUB's note as it really falls (24 Dec 2026, on every kick: worked out, not guessed),
+                                          * 30 Hz at the bottom .. 4 kHz at the top; a black edge: the hit's own colours are pale */
+        int32_t y0 = KV_BOT - (int32_t)kv_hz[x - 2] * (KV_BOT - 16) / 255, y = KV_BOT - (int32_t)kv_hz[x] * (KV_BOT - 16) / 255;
+        cv_line(2 + x, y0 - 1, 4 + x, y - 1, C_BLACK);
+        cv_line(2 + x, y0 + 1, 4 + x, y + 1, C_BLACK);
+        cv_line(2 + x, y0, 4 + x, y, C_WHITE);
     }
     if (klab.cur.end || klab.cur.src) {  /* LOAF BREAKER: LAB's END (white) and STACK's hand-over (amber), where they
                                           * fall in the picture's 250 ms */
@@ -2845,18 +2811,10 @@ static void kick_picture(int32_t top)
     int_text((int32_t)(hz + 0.5f), t);
     text_cat(t, " HZ");
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
-    if (!kfq_page() && kv_ms() != (KVIEW_R == 0u ? 500u : 250u)) {   /* (the picture's time, where it isn't half a second: at its end) */
-        uint32_t ms = kv_ms();
+    if (!kfq_page() && kv_ms() != 500u) {   /* (the picture's time, where it isn't half a second: at its end) */
         t[0] = 0;
-        if (ms >= 1000u) {               /* ("1.5 S") */
-            int_text((int32_t)(ms / 1000u), t);
-            if (ms % 1000u)
-                text_cat(t, ".5");
-            text_cat(t, " S");
-        } else {
-            int_text((int32_t)ms, t);
-            text_cat(t, " MS");
-        }
+        int_text((int32_t)kv_ms(), t);
+        text_cat(t, " MS");
         x = text_w(&FONT_XS, t);
         cv_rect(232 - x, KV_BOT - 8, x + 4, 11, C_BLACK);
         cv_text(234 - x, KV_BOT - 9, &FONT_XS, t, C_AMB);
@@ -2913,38 +2871,38 @@ static void draw_kick_classic(const brk_status_t *st)   /* LOAF BREAKER: the men
     cv_begin(240, 52, C_BLACK);
     cv_blit(0, 140);
 }
-static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick, its LAB, TOK, PRE EQ) */
+static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick as it is heard, and each block of settings its voice reads) */
 {
     kick_t k;
     int8_t sy[KS_N];
+    uint32_t h = kv_ms() ^ ((uint32_t)set.csub | (uint32_t)set.kmorph << 8 | (uint32_t)set.kmorph_to << 16) << 8, m = set.kslot % KICK_MEMS;
+    kick_ps_t ps = set2.kps[m];
 #if LB_AG
-    kick_ps_t ps = set2.kps[set.kslot % KICK_MEMS];
     memset(&ps.old[3], 0, 3u);           /* (its reading, THIS KICK: nothing of them in it) */
-#define KV_PS ps
-#else
-#define KV_PS set2.kps[set.kslot % KICK_MEMS]
 #endif
     kv_kick(&k, sy);
-    return sig_of(&k, sizeof k) ^ sig_of(sy, sizeof sy) ^
-           (sig_of(&klab.cur, sizeof klab.cur) ^ (sig_of(kx2_at(set.kslot), sizeof(kick_x2_t)) ^
-            sig_of(kpx_at(set.kslot), sizeof(kick_px_t)) * 11u) * 5u) * 3u ^ kv_ms() * 449u ^
-           (sig_of(&set2.kwr[set.kslot % KICK_MEMS], sizeof(kick_wr_t)) ^
-            sig_of(&KV_PS, sizeof(kick_ps_t)) * 13u ^
-            sig_of(kwv_at(set.kslot), sizeof(kick_wv_t)) * 29u ^
+#define SIG(p) (h = h * 33u ^ sig_of((p), sizeof *(p)))
+    SIG(&k);
+    SIG(&sy);
+    SIG(&klab.cur);
+    SIG(kx2_at(m));
+    SIG(kpx_at(m));
+    SIG(&set2.kwr[m]);
+    SIG(&ps);
+    SIG(kwv_at(m));
+    SIG(kme_at(m));
 #if LB_KM2
-            (sig_of(k2_at(set.kslot), sizeof(kick_src_t)) + (kpx_at(set.kslot)->xoff2 & KO2_MOD)) * 41u ^
+    SIG(k2_at(m));
 #endif
-            (sig_of(kme_at(set.kslot), sizeof(kick_me_t)) +
-             ((uint32_t)set.csub | (uint32_t)set.kmorph << 8 | (uint32_t)set.kmorph_to << 16)) * 37u) * 17u;
-                                         /* (2 Dec 2026: WRECK, the POST stages: the picture redrawn as they turn; 24 Dec 2026:
-                                          * CLEAN SUB and MORPH too, on which it stood still) */
+#undef SIG
+    return h;
 }
 static void kv_poll(void)                /* (each frame: the picture a slice further, at most KV_BUDGET_MS; whole, shown) */
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     return;
 #endif
-    uint32_t t0 = plat_ms(), i, pk = 0u;
+    uint32_t t0 = plat_ms();
 #if LB_KM2
     k2_poll();
 #endif
@@ -2967,16 +2925,7 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
 #if LB_KM2
     memcpy(kv_hz, kv_hz_n, sizeof kv_hz);
 #endif
-    if (kv_job_view == 0u)
-        memcpy(kv_rgb, kv_rgb_n, sizeof kv_rgb);
-    else {                               /* (the wave over its level, as tall as it goes) */
-        for (i = 0; i < KV_W; i++)
-            pk = kv_px_n[i] > pk ? kv_px_n[i] : pk;
-        for (i = 0; i < KV_W; i++) {
-            kv_px[i] = (uint8_t)(pk ? (uint32_t)kv_px_n[i] * (uint32_t)KV_AMP / pk : 0u);
-            kv_wave[i] = (int8_t)(pk ? (int32_t)kv_wave_n[i] * KV_AMP / (int32_t)pk : 0);
-        }
-    }
+    memcpy(kv_rgb, kv_rgb_n, sizeof kv_rgb);
     ui.redraw |= RG_BLOCKS;              /* (drawn: and begun again if the kick changed meanwhile) */
 }
 static void draw_kick(const brk_status_t *st)
@@ -2995,11 +2944,10 @@ static void draw_kick(const brk_status_t *st)
                                           * turning, the next begun as this one is whole) */
         kv_job = 1u;
         kv_job_sig = sig;
-        kv_job_view = KVIEW_R == 0u ? 0u : 1u;
         kv_kick(&kk, sy);
         lu_cancel();                     /* (18 Dec 2026: LEVEL's measure out of the pictures' words, its own begun again
                                           * when its page is back) */
-        kick_pic_start(&kk, kv_job_view == 0u, kv_rgb_n, kv_px_n, kv_wave_n, KV_W, KV_MS, (uint32_t)KV_AMP);
+        kick_pic_start(&kk, 1u, kv_rgb_n, 0, 0, KV_W, KV_MS, (uint32_t)KV_AMP);
 #if LB_KM2
         kick_pic_note(kv_hz_n);
 #endif
