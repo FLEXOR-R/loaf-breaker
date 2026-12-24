@@ -34,7 +34,7 @@ static int32_t ex_plat_enc(int k)
 #define plat_enc ex_plat_enc
 /* LOAF BREAKER (0.9.93, FLEXOR): REC MODE BLACK KEYS: REC as SEL, held (rm_hold) or locked (REC x2, rm_lock: pressed
  * again, free); a black key or a knob with it: its REC function (app.c recb_fn, reck_fn); REC alone nothing */
-static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks, rm_was, rm_card, rm_sel, help_was;   /* (rm_was: the record before the click;
+static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks, rm_was, rm_card, rm_sel, help_was, sel_card;   /* (rm_was: the record before the click;
                                           * rm_card: that click opens REC's card; rm_sel: that press freed a locked SEL; help_was: the card up as
                                           * SEL or REC went down) */
 static uint32_t rm_t, rm_click_t, rm_step;
@@ -791,7 +791,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         bw_used = 1u;
     if (ui.page == PG_KICK && kn && !sel)
         hint_done(4u);                   /* (the hints: a knob of the kick's turned) */
-    ui.help = 0u;                        /* (SEL's or REC's card: a turn closes it, and does what it does without it) */
+    ui.help = rm_card = sel_card = 0u;   /* (SEL's or REC's card, or the click that would open it: a turn closes it, and does
+                                          * what it does without it) */
     if (sel)
         ui.tap_combo = 1u;               /* (SEL + a knob is no tap) */
     if (rec)
@@ -859,6 +860,19 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             hear_ask();                  /* (EDIT's pages of before; a door's: page_turn) */
     }
 }
+/* a PLAY that will give no sound says why, once a PLAY (SPEC 2.0): the speaker shut and nothing else to hear by (a computer on USB
+ * records), the pot under 2 %, the break and the kick both at 0 */
+static void play_why(void)
+{
+    const char *w = !MFX_NOSPK && app_spk_cut && !usb_pc() ? MU_SPK : plat_master() < 82u ? MU_MASTER :
+                    (LB_NOBRK || !set.brk_level) && (LB_NOKICK || set.kick.volume < 0.005f) ? MU_MIX : 0;
+    if (w) {
+        ui.msg_until = 0u;               /* (what a knob was saying: over) */
+        head_say("NO SOUND", w, 3500u);
+        head_ttl = 1u;                   /* (as a title: the next press or turn takes it away) */
+    }
+}
+static uint8_t alien_due;                /* (a power-on's: ANOTHER VERSION'S SAVE still to be said) */
 static void input(void)
 {
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms() | 1u, i, sel_now = btn >> B_SEL & 1u;   /* (odd: app_frame) */
@@ -1679,6 +1693,8 @@ static void input(void)
             ui.home_combo = 1u;          /* (HOME's release no page) */
         } else
             transport(!st.playing, 0);
+        if (!st.playing)
+            play_why();
         muted = 0u;
     }
     /* THE BUTTONS (SPEC 1.1). A page's button shows its line where it was left; again, the next tab: each as it goes down, but HOME and
@@ -1842,13 +1858,16 @@ static void input(void)
     }
     if (ui.tap_pend && (btn & 1u << B_SEL) && (bdn & ~(1u << B_SEL)))
         ui.tap_combo = 1u;               /* another button with SEL held */
-    if (ui.help && ((bdn & ~(1u << B_SEL)) || kdn))
-        ui.help = 0u;                    /* the card open: any other button or key closes it, and does what it does */
+    if ((bdn & ~(1u << B_SEL)) || kdn)
+        ui.help = rm_card = sel_card = 0u;   /* the card open: any other button or key closes it, and does what it does. Pressed in
+                                          * a click's 400 ms, it doesn't open over the hand that has gone on (a second click
+                                          * still locks) */
     if (ui.tap_pend && !(btn & 1u << B_SEL)) {   /* SEL up alone: counted */
         ui.tap_pend = 0u;
         if (!ui.tap_combo) {
             ui.sel_clicks = (uint8_t)(now - ui.sel_click_t < 400u && ui.sel_clicks ? 2u : 1u);
             ui.sel_click_t = now;
+            sel_card = 1u;
             if (ui.sel_clicks == 2u) {   /* LOAF BREAKER: SEL x2: locked down, lit, until pressed again */
                 ui.sel_clicks = 0u;
                 ui.sel_lock = 1u;
@@ -1859,7 +1878,8 @@ static void input(void)
             ui.sel_clicks = 0u;
     }
     if (ui.sel_clicks && now - ui.sel_click_t >= 400u) {   /* one click alone: its card, open or closed */
-        ui.help = help_was == 1u ? 0u : 1u;
+        if (sel_card)
+            ui.help = help_was == 1u ? 0u : 1u;
         ui.sel_clicks = 0u;
     }
     if (bdn & 1u << B_SAVE) {
@@ -2184,6 +2204,11 @@ static void leds(void)
         bb = (b & ~play) | (b & play ? LED_PLAY_GREEN : 0u);
         plat_lights(bb, k, (db & ~play) | (db & play ? LED_PLAY_GREEN : 0u), dk, glow ? 2 : 0);
         plat_lights_mid(mb, mk);
+#ifdef PLAT_HOST
+        for (uint32_t hb = 0; hb < NB; hb++)
+            lt_chg[hb] += (lt_was ^ b) >> hb & 1u;
+        lt_was = b;
+#endif
         lt_lb = b & all, lt_lk = k, lt_mb = mb, lt_mk = mk, lt_db = db & ~mb, lt_dk = dk & ~mk;
     }
 }
@@ -2357,19 +2382,19 @@ static void draw_help(void)
         cv_text(10, 0, &FONT_XS, CARD_TOP[rec], c);
         for (i = 0; i < 3u; i++)
             for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
-                cv_text(10 + 74 * (int32_t)j, 11 + 11 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && r < ROWS && ROW[r].door == D_KP ? 2u : j],
+                cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && r < ROWS && ROW[r].door == D_KP ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
-        x = bk_preset() == BKP_FLEXOR ? cv_text(10, 55, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        x = bk_preset() == BKP_FLEXOR ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
             if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
-                x = cv_text(cv_text(x, 55, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 55, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
-        for (i = 0, j = 77u; i < 2u; i++) {
+                x = cv_text(cv_text(x, 57, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 57, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
+        for (i = 0, j = 75u; i < 2u; i++) {
             const char *o = rec ? i ? LAY_REC_TAP ? CARD_REC : 0 : CARD_RULE : sel_own(i);
             if (!o)
                 continue;
             x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[i], C_GRAY) + 3;
             cv_text(x, (int32_t)j, &FONT_XS, o, C_WHITE);
-            j += 11u;
+            j += 13u;
         }
         cv_oy = 0;
         cv_blit(0, top + (93u - top) / 2u + b * 52u);
@@ -2481,7 +2506,7 @@ static const char *knob_name(int i)
                                              {"CHAIN", "STEP", "PATTERN", MS_THEN ? "THEN" : ""},   /* (8 Dec 2026: CHAIN) */
                                              {"CHAIN", "STEP", "BRK PAT", ""}};   /* (BRK CHAIN) */   /* (0.9.50: SONG › BREAK) */
     static const char *const KN_FILL[4] = {"SWING", "FOLLOW", "", ""};   /* (3 Dec 2026: BREAK ROWS gone, FOLLOW on K2) */   /* (LOAF BREAKER: GROOVE; 0.244 FILL gone) */
-    static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", "REC MODE"},
+    static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", LAY_REC1 ? "" : "REC MODE"},
                                               {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
                                       * BLACK KEYS, MORE) */
     static const char *const KN_LIGHTS[4] = {"GLOW", "PULSE", "PULSE ON", "STYLE"};   /* (0.9.57: SYSTEM › LIGHTS) */
@@ -2760,6 +2785,8 @@ void app_ui_init(void)
     ui.pad_focus = ui.key_focus = -1;
     ui.shown = -1;
     ui.redraw = RG_HEAD;
+    alien_due = 1u;
+    fx_mute = 0u;
     if (st_alien)                        /* (3 Dec 2026, issue #6: another firmware's saves, CHOPPAH's say, left unread) */
         app_say("ANOTHER FIRMWARE'S SAVE", "NOT READ: A FRESH START");
 }
@@ -2864,6 +2891,12 @@ void app_frame(void)
         }
         leds();
         return;
+    }
+    if (alien_due) {                     /* (SPEC 5: a save whose own breaks begin at another number, the CUSTOMs', BREAK's: nothing
+                                          * renumbered, its patterns call other breaks here) */
+        alien_due = 0u;
+        if (set2.un_tag == UN_TAG && set2.un_base != own_at())
+            head_say(HD_ALIEN, 5000u);
     }
     if ((ui.page == PG_TRACK) != (ui.drawn_page == PG_TRACK)) {   /* into or out of ENV: the whole screen again */
         lcd_fill(0, 44, 240, 148, C_BLACK);
@@ -3069,7 +3102,6 @@ void app_frame(void)
                                           * view (HOME's next part not taken); ~30 times a second (0.254) */
         int home = ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN);
         if (!(ui.btn & 1u << B_HOME))
-            ui.cdj_skip = 0u;
         ui.cdj = (uint8_t)(home && ui.page != PG_HSET && (ui.page == PG_HOME && ui.hkick ? kkv_view() != 0u : !ui.blocks));   /* (19 Dec
                                           * 2026: KICKS's TOP and SCROLL views scroll too) */
         if (ui.cdj && now - ui.panel_drawn >= 33u) {   /* (about 30 times a second: 0.178-0.253 20, FLEXOR 0.254: 30

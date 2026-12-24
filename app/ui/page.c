@@ -249,6 +249,9 @@ static const char *pg_chip(uint32_t r, uint32_t p)
 }
 /* (20 Dec 2026, FLEXOR of DIST's ten: "c'est pas très lisible": the biggest letters that fit with none squeezed: the small ones (XS) with
  * room, a pixel between the chips, then the tabs' (T); only past all that the margins taken in) */
+#ifdef PLAT_HOST
+static int pg_lit = -1, pg_litn;         /* (the scenarios' `chip`, `chips`: the one drawn lit, how many were drawn) */
+#endif
 static void pg_chips(void)
 {
     static const uint8_t TRY[7][3] = {{1u, 8u, 2u}, {1u, 4u, 2u}, {1u, 4u, 1u}, {1u, 3u, 1u}, {0u, 4u, 2u}, {0u, 3u, 1u}, {0u, 0u, 1u}};
@@ -274,6 +277,10 @@ static void pg_chips(void)
         cv_rect(x, 0, (int32_t)q, 15, on ? C_HI : C_BLOCK);
         text_fit(f, x, 0, (int32_t)q, 15, c, on ? C_BLACK : C_GRAY, 0);
         x += (int32_t)(q + TRY[t][2]);
+#ifdef PLAT_HOST
+        pg_lit = on ? (int)i : pg_lit;
+        pg_litn = (int)k;
+#endif
     }
     cv_blit(0, CHIP_Y);
 }
@@ -720,6 +727,8 @@ static int pg_probe(const char *name, int *v)
             return *v = tr.v[i], 1;
     if (!strcmp(name, "wh0") || !strcmp(name, "wh1"))
         return *v = (int)tr_wh[name[2] - '0'], 1;
+    if (!strcmp(name, "chip") || !strcmp(name, "chips"))   /* (the lower row as it was last drawn, looked at once) */
+        return *v = name[4] ? pg_litn : pg_lit, name[4] ? (pg_litn = 0) : (pg_lit = -1), 1;
     if (!strcmp(name, "heard"))
         return *v = hear_n, hear_n = 0, 1;
     {                                    /* (a line in the cards' place, a title in the header; the line shown and its part there; the
