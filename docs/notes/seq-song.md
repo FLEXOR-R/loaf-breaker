@@ -60,6 +60,16 @@
   `chain_stop_poll`: stopped mid-chain, back to its first place. K1 CHAIN, K2 STEP, K3 PATTERN / BRK PAT; ALGORITHM
   `chain_algo`; `chain_picture`; the header C1 P3 / C2> and B1 BP3 (screen.c). RESET ALL clears both. Probes chrun chpos
   bchrun bchpos plcur; scenario chain (track, dropkick, droppat recounted for the tabs).
+- The chains' edges (24 Dec 2026, found by an ultracode session, played at random against the rules by its two
+  fuzzers): a chain stopped on its second place played its first twice at the next PLAY (the step asked already is
+  kept with its run: app.c `CH_STEP` = play_pos | resets << 16, `ch_at` 32 bits). In a place's last 16th the chain has
+  moved on while the engine still plays the old pattern: track.c `chain_land` counts the place's end from ch_at (a
+  drop asked there landed a pattern early; a chain picked beside another pattern never played its first place; a BRK
+  CHAIN picked while playing played it a bar short). Chains that go through two groups: `chain_len16` reads each
+  pattern's own length (`pat_of`, only as a drop is asked; it counted another group's as long as the break). A wheel
+  left on an empty chain (B8, C8) no longer sends the drop out of the chain playing; a BRK SEQ pattern picked for the
+  drop ends a BRK CHAIN, as one picked by hand. Scenarios chainstop, chainedge, chainmix. Known, left: a drop asked
+  while a chain picked during play has not begun yet goes to the loop's end and ends that chain.
 - Room for the chains (8 Dec 2026: the image 582,304 B, 740 over the slot): dsp brk.c `on_step_in` (a step's work,
   once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
   fx.c `cv_frame`: image 580,560 B (~1 KB left). The local device build works here (scripts/bootstrap.sh, then
