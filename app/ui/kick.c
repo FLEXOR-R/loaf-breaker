@@ -1819,6 +1819,10 @@ static void ktm_turn(kick_lab_t *l, int32_t d)
     uint32_t m = (uint32_t)clamp((int32_t)(l->mode % KTM_N) + (d > 0 ? 1 : -1), 0, (int32_t)KTM_N - 1);
     if (ktm_amt(m) && l->mode != m)
         l->amt = 50u;
+#if LB_KM2                                /* (24 Dec 2026: SPLIT repaired on a kick once a hand picks it there; its AT turned: as it was) */
+    if (m == KTM_SPLIT && l->mode != m && !sk_quiet)
+        k2_cur()->fix |= KICK_FIX_SPLIT;
+#endif
     l->mode = (uint8_t)m;
 }
 static const char *kick_knob_name(int i)
@@ -3439,8 +3443,9 @@ static void kick_picture(int32_t top)
         }
     }
 #if LB_KM2
-    if (k2_mode(1u) && !ko2_off(KO2_MOD, BKF_MOD))   /* (22 Dec 2026: a PUNCH mode: as it was worked out, 30 Hz
-                                          * at the bottom .. 4 kHz at the top) */
+    if ((k2_mode(1u) || k2_mode(0u) - KSM_PITCHDN < 3u) && !ko2_off(KO2_MOD, BKF_MOD))   /* (22 Dec 2026: a PUNCH mode, a SUB
+                                          * whose note moves (24 Dec 2026): as it was worked out, 30 Hz at the bottom .. 4 kHz
+                                          * at the top) */
         for (x = 0; x < (int32_t)KV_W; x += 2) {
             int32_t y = KV_BOT - (int32_t)kv_hz[x] * (KV_BOT - 16) / 255;
             if (x) {                     /* (a black edge: the hit's own colours are pale) */

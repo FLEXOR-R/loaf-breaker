@@ -12,7 +12,7 @@ sys.path.insert(0, "tools")
 import prep_breaks as pb, break_lib as bl
 from pathlib import Path
 args = argparse.Namespace(bars=2, slices=16, break_slices=16, rate=22050, transients=True, loudness=-12.0, name_prefix="")
-fw = {shown: spec for spec, shown in pb.read_list(Path("breaks/breaks.txt"))}
+fw = {(shown, spec.split(":")[3]): spec for spec, shown in pb.read_list(Path("breaks/breaks.txt"))}   # (a file twice: custom_commit.py OUT=IN)
 n = 0
 for built, file, bpm, bars, name, grid, loud, hz in bl.entries(Path("breaks/breaks.txt")):
     if not built:
@@ -22,7 +22,7 @@ for built, file, bpm, bars, name, grid, loud, hz in bl.entries(Path("breaks/brea
     lib = f"breaks/{file}:{bpm}:{bars}:{name}" + (":grid" if grid else "") + (f":loud={loud}" if loud is not None else "") + \
         (f":hz={hz}" if hz else "")
     a = pb.build_bank([pb.prepare(lib, args, file)])
-    b = pb.build_bank([pb.prepare(fw[file], args, file)])
+    b = pb.build_bank([pb.prepare(fw[file, name], args, file)])
     assert a == b, f"{name}: the library's differs from the firmware's"
     n += 1
 print(f"lib_same: the library's {n} built-in breaks are the firmware's, byte for byte (level, grid, slices)")
