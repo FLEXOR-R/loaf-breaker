@@ -22,6 +22,11 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   PRE H and EQ L: the three EQs in the order they act; four bells between the DRIVE and DISTO, what the distortion
   bites on), in KICK › DIST **GLUE** (the whole kick into a HARD or SOFT clip, PUSH and
   OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.
+- **One LOAF BREAKER for everybody.** BEGINNER, EXPERT, the question of the first start and the TUTORIAL are gone. A new
+  FM-1 gives six hints in their place, on its own screen: after a few seconds without a touch the header says one thing
+  to try and its button or keys blink; done once, it never comes back. SYSTEM › SETUP's HINTS turns them off, or back
+  on from the first. Yours has none, unless you turn them on.
+- MOTION's two tabs are in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show them.
 - SEQ while playing: once you edit a step or turn a lane's knob, the line you edit stays put until you stop (it went
   on following the bar playing). GROOVE K2 FOLLOW OFF never follows.
 - HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and

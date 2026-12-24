@@ -23,9 +23,11 @@
 - **What a new FM-1 has in it is ui/factory.c's; the defaults are 0.9.138's and never change again** (24 Dec 2026). `settings_defaults`,
   `bk_defaults`, `set2_defaults`, `kx2_defaults`, `brk_fx_defaults` and the drums' first four presets are what a shorter, older save is completed
   with, and what the simulator starts from: a new function's default for a new owner is never written there, or somebody's old save plays
-  otherwise. Over them, on a new FM-1 (neither settings nor patterns ever saved: `fact_new`) and after RESET, EVERYTHING, `fact_set()` writes the settings':
+  otherwise. Over them, on a new FM-1 (neither settings nor patterns ever saved: `fact_new`) and after RESET, EVERYTHING, `fact_all()` writes a new owner's:
   `fact_drums` (KIT 1-10), `fact_mix` (DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC in the four slots, all off; RESET's FX CHAIN calls it too), `fact_keys` (FLEXOR
-  LAYOUT), `fact_rest` (no mode, the hints from the first one: `set.tut` 0x80); `scene_factory` (app.c) the ready patterns and the two chains. The simulator
+  LAYOUT), `fact_scenes` and `fact_chains` (the ready patterns, the two chains; an argument for "the empty ones only"), `fact_rest` (no mode, the hints from
+  the first one: `set.tut` 0x80), and two empty for now, `fact_kicks`, `fact_drops`. They write what is saved and apply nothing: `app_init` calls them after
+  the last loader (before, P2-P8 were gone the first time another group was opened), `reset_all` after the four groups are saved empty. The simulator
   has it with the environment's LOAF_FRESH=1 alone (`FACT_RUN`), and after RESET, EVERYTHING always: the scenarios stand on 0.9.138's defaults, and what a new
   owner finds can change without moving one of them. Proved on the first SAVE of a new simulator: byte for byte 0.9.138's, but the save's own mark, REC
   MODE BLACK KEYS (the FM-1's own start) and WHAT'S NEW seen. The drums' presets are hundredths divided by 100, not times 0.01, for that reason: the last bit.
@@ -254,3 +256,31 @@
   or keys blinking; done, gone for good, before it was said too: a black key held 300 ms, four white keys on PERFORM, a key on KICKS, another pattern, a
   knob of the kick's, a drop landed. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K3, in MODE's place). A save made in the middle of
   the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1).
+- **A page is a line of a table, and a door** (24 Dec 2026, the next LOAF BREAKER: what its steps build on, several at a time). `ROW[]` (ui/page.c), 38
+  lines, the buttons' tabs from left to right: the word, the button, EDIT's group (SELECT goes round one button's, one group's), the door, its first part
+  there and how many, the heights (`LY_*`), how often its picture is drawn again. `DOOR[]`, 21 tables of functions (`page_t`; the head of ui/page.h says
+  what a door owes, what it may call, with an example), each in the file of whoever owns the page (`static const page_t XX_DOOR`: grep _DOOR): `name`
+  `value` `turn` `norm`, and where the page has them `say` `part` `here` `in` `wait` `presets` `algo` `white` `lit` `black` `clear` `copy` `onoff` `view` `load`
+  `draw`. A door without a `name` is empty and changes nothing: the code of before answers (main.c's branches by `ui.page`). ui/page.c alone asks them
+  (`pg_*`, `page_turn`, `page_wait`), for the knobs, the cards, the tabs, the keys, the lights, the picture and the Studio: main.c, common.c, app.c and
+  screen.c aren't opened to change a page. EDIT's BREAK (ui/brkpage.c: PITCH, GRAIN, SNAP, LEVEL) is the first one filled; no button reaches it yet.
+  Scenario doors: `trial 1` fills all 21 with a stand-in, `pg LINE [PART]` shows a line, `at LINE [PART]` checks it, `gone P` takes a part out.
+- **Where the screen is: `ui.pos`, once** (24 Dec 2026; three hand-made lists before, each short of the newest pages). Every byte that says which page,
+  tab or part is shown is in `ui`'s `pos` (common.c), copied whole by `pos_get` and `pos_put`: a black key's page and back, the Studio asking unseen.
+  `ui.page`, `ui.kpage` .. keep their names, and `trk_cur` is the last. A cursor that a page's own knob turns never goes in there. `AT[]` (page.c) reads
+  those bytes as a line and a part, and writes them back; the KICK's are kick.c's `kp_where` and `kp_go`.
+- **Written once for every page** (24 Dec 2026, common.c): `head_say(a, b, ms)` the header's two small lines for a time; `foot_say(s)` a line in the cards'
+  place, 1.5 s; `wheel_step(v, d, list, n)` the next value of a short list, a saved one that isn't in it shown and kept until a hand turns, then found again
+  past the end (a list of its own a wheel: it knows the wheel by it); `hear_ask()` EDIT's sound once, stopped, 140 ms after its knob rests, never written by
+  REC (page_turn asks it, on a filled door's lines that have LY_HEAR); app.c `pl_own_get(p)`, `pl_own_put(p, w)` the only ones to read and write a
+  pattern's own BRK SEQ (`PL_SAME`, `PL_THEBREAK`).
+- **Every text of the new screen is in ui/words.c** (24 Dec 2026), by a name, grouped by the step that shows it: the pages' sentences (`XX_SAY`), their
+  parts' chips (`XX_PART`), what a black key that does nothing says (`WY_*`), the header's messages (`HD_*`, two lines each), the hints, the news. What
+  nobody reads costs no flash. `tools/words_check.py HOST` (layout_check.sh runs it first; command `tw TEXT`) measures them all in the FM-1's own fonts
+  against their box: a sentence 212 px. FONT_XS is larger than FONT_T.
+- **A key held is a page too** (24 Dec 2026, ui/held.c): `HELD[]`, a line a key or a family of keys (`held_t`: its knobs' names, none = that knob stays the
+  page's; value, turn; why it does nothing, `pad_mute_why`, empty for now). `held_key(foot)` the one held, `held_knob(k, foot)`: one rule for the cards
+  shown and the knob turned (with X2 and a white key held together the foot showed one key's cards and K1 turned the other's). Scenario held.
+- **No function with a door's types is given to another as a parameter** (24 Dec 2026): the FM-1's stack check takes a pointer received that way for any
+  function of those types whose address is taken, and a build stops, or not, on a recursion that isn't there, by the order Python's sets gave.
+  `tools/stack_loops.py`, after a device build, names every loop of calls that fm1.toml's `stack_bounds` doesn't bound, whatever the order.

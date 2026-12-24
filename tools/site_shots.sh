@@ -9,8 +9,10 @@ OUT=app/build/scenarios
 IMG=app/docs/img
 [ -x "$H" ] || { echo "site_shots: build the host first (./build.sh --host)"; exit 1; }
 mkdir -p "$OUT"
+RUNS=$(python3 tools/ci.py list)
 for sc in tests/scenarios/*.txt; do      # (all of them: the pictures come from many; one failing is no matter here)
-    "$H" "$sc" "$OUT" >/dev/null 2>&1 || true
+    v=$(printf '%s\n' "$RUNS" | sed -n "s/^$(basename "$sc" .txt) //p")   # (what its run needs: LOAF_FRESH=1 ..)
+    env $v "$H" "$sc" "$OUT" >/dev/null 2>&1 || true
 done
 L=app/build/ldr_shots
 mkdir -p "$L"
@@ -22,7 +24,7 @@ from pathlib import Path
 from PIL import Image
 out, img, ldr = map(Path, sys.argv[1:4])
 MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade, its pictures named by section)
-    "boot": "u0_splash", "start": "u3_intro_full", "tutorial": "tu_1", "selhelp": "site_selhelp",
+    "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "site_selhelp",
     "home-perform": "site_cdj", "home-slices": "home_slices", "home-split": "split_page", "home-chaos": "chaos_page",
     "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
     "brkseq-beginner": "home_beginner", "key-held": "site_held", "key-fx": "x_key_fx",

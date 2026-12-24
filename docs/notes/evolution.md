@@ -36,6 +36,20 @@
   number after the player's own breaks: nobody's move). Then, before any page moves: the CI's lists as files (publishing.md), main.c and track.c cut
   into files, the simulator starting as the FM-1 does, the defaults 0.9.138's again with a new FM-1's written over them, R KILL for everybody (ui.md,
   kick-keys.md). app/lb_layout.h: what left the pages, a switch a line.
+- **The ground of `next` is done** (24 Dec 2026): MOTION's engine back (its tabs where a motion is, knobs-motion.md),
+  the TUTORIAL, the first question and the modes out with six hints in their place, a new FM-1's things in ui/factory.c a function an object, every text
+  of the new screen in ui/words.c, and **the interface the pages are built on: a line of ROW[] and a door a page** (ui.md, page.h's head): with the doors
+  empty the machine is the same, line for line and picture for picture. From there the steps don't open one another's files: HOME, SEQ, then ENV
+  and the header; EDIT's kick; the drums and BREAK; FX and LFO; HOME's SPLIT and CHAOS, ARP, GLO; a new FM-1 last. What falls meanwhile is
+  tests/ci_falls.txt, a line a fall and the step that repairs it: 117 of the 241 scenarios here, each one's log read: a page that moved or went, none a
+  function broken. A scenario "to drop" leaves with its function; what it checks of a save goes into `oldsave` first. What the older walk was: `git show
+  73f8236:tests/scenarios/NAME.txt` (a `go TAB` in polybar and hometabs stands where SELECT turned a bar or the tempo).
+- Its room, on the FM-1's build: 540,392 B at the start, 551,104 now (30,460 left); 34,960 B of SRAM free; the main stack 6,216 of 10,240 B with every
+  call counted, the interrupt's 5,608 of 7,168, the second core's 1,592 of 2,624. MOTION is 4,200 of the 10,700, the doors 6,550 where 2,500 were counted
+  (their 21 structs 1,680, the three tables 918, BREAK's page 820, the places that ask them 1,250, page.c 1,300). About 1,000 come back when the code of
+  before goes (AT[], the two lists of cards; the branches by ui.page themselves come on top): until then each step says its size against what the plan gave it.
+  Tried in a copy: every one of the 21 doors filled with today's own functions (`home_turn`, `kick_knob_turn`, `track_turn` ..), the FM-1 builds, its
+  main stack is the same 6,216 B and no call goes round; 850 B for the forty small functions between.
 - What an owner of 0.9.137 or 0.9.138 gets on it, measured in the simulator (24 Dec 2026): random evenings SAVEd there, opened and SAVEd here, hold the
   same bytes but PITCH (0 at every start), the save's mark, WHAT'S NEW seen and AUTO GAIN's tag; ten seconds of PLAY are the same samples, but for a drum
   made in a LAB or with ROOM (0.9.138 with those two silenced plays it sample for sample as here); the player's own breaks keep their numbers.

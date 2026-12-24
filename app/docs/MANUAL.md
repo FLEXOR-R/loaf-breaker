@@ -18,9 +18,8 @@ firmware back at any time.
 
 ## Start in five minutes
 
-You don't need this whole manual to start. A new FM-1 asks first how you want to begin: **TUTORIAL** (the FM-1 shows
-you, step by step), **BEGINNER** (the essential pages only) or **EXPERT** (everything). Turn a knob to choose, press
-PLAY. You can change it later in SYSTEM › SETUP.
+You don't need this whole manual to start. A new FM-1 plays at once, and gives you six hints on its own screen: after a
+few seconds without a touch the header says one thing to try, and its button or keys blink (§2).
 
 **1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the end of the loop playing, with no gap),
 **SELECT** sets the tempo.
@@ -47,14 +46,14 @@ Three things worth knowing from the start:
 - **Hold SEL and turn K1–K4, on any page**: the kick changes while it plays (DRIVE, SCREAM, D+ SCREECH, DISTO to start).
   Press SEL twice quickly and it stays held (it blinks), so both hands are free.
 
-![The TUTORIAL: the step written in the header, the button to press blinking](img/tutorial.png "TUTORIAL")
+![A hint in the header, its button blinking](img/hint.png "A hint")
 
 ---
 
 ## Contents
 
 1. Install and update
-2. The FM-1 and its modes
+2. The FM-1, its screen, its hints
 3. Getting around
 4. HOME: playing the break
 5. The black keys
@@ -96,7 +95,7 @@ firmware over LOAF BREAKER, SYSTEM › RESET › WIPE MEMORY (§13) leaves the F
 
 ---
 
-## 2. The FM-1 and its modes
+## 2. The FM-1, its screen, its hints
 
 ### The panel
 
@@ -136,34 +135,16 @@ Top to bottom:
   A card with a frame belongs to something held (a black key: white; SEL: the skin's second colour; REC: its bright
   one); a plain card is the page's own.
 
-### BEGINNER, EXPERT and the TUTORIAL
+### One firmware, six hints
 
-**SYSTEM › SETUP K3 MODE** (GLO, then SELECT once) switches between them. Nothing is lost either way: BEGINNER only
-hides pages.
+Every FM-1 shows every page: BEGINNER, EXPERT and the TUTORIAL are no more. (This manual is being written again for the
+next LOAF BREAKER; until then, where it says EXPERT read every FM-1, and pass over what it says of BEGINNER.)
 
-**BEGINNER** keeps what you need to play and shape a sound:
-
-- HOME: PERFORM, GENERATOR and BRK SEQ as presets alone.
-- The kick in six pages, EDIT going round them: KICK, SOUND, SHAPE, DIST, EQ, MIX (§9).
-- The snare, hat and clap: PRESET, FX, LEVEL, DECAY each (SELECT goes round KICK SN HH CP).
-- SEQ: the pattern's lanes (any length), no step settings.
-- The FX chain: two slots, a short list of effects.
-- The whole SONG and MIX.
-
-A knob BEGINNER leaves out says so where its card would be: its name and **IN EXPERT: SETUP K3**.
-
-**EXPERT** shows every page: HOME's SPLIT, SPLIT+, CHAOS, CHAOS+, SHRED and the BRK SEQ sequencer, the kick's full menu, the
-drums' labs, ARP's tabs, the step settings.
-
-**The TUTORIAL** (SETUP K3, turned left past BEGINNER) teaches the FM-1 on the FM-1 itself, the break playing all
-along. The header says one thing to do and the button or keys to press blink; once it's done, "OK!" and the next step
-(five seconds later where there is something to hear). Eighteen steps: the break, a black key, BRK SEQ, the pattern,
-the kick, the drums, an effect, the drop, SAVE. **SEL + GLO** skips a step; **GLO** asks QUIT THE TUTORIAL?, and **GLO**
-again within three seconds quits to the plain BEGINNER on PERFORM (SETUP K3 starts it again where you left it). The
-page buttons a step doesn't ask for wait meanwhile ("FOLLOW THE STEP"; from the second, "OR GLO: QUIT TUTORIAL"); leave
-its page anyway and the header says how to get back. Lost (three buttons held back, eight seconds off the step's page,
-or a minute and a half on one step), the header says LOST? GLO: QUIT THE TUTORIAL every other two seconds and GLO
-blinks. AUTO SAVE stays off while it runs.
+**A new FM-1 gives six hints**, one at a time: seven seconds without a touch, and the header's two small lines say one
+thing to try for three seconds and a half, while its button or its keys blink. Hold a black key; play four white keys;
+play a rhythm on KICKS; go to another pattern; turn a knob of the kick; land a drop. Do it, asked or not, and that hint
+is gone for good. **SYSTEM › SETUP K3 HINTS** turns them off, or on again from the first. An FM-1 that already played
+LOAF BREAKER has none until you turn them on.
 
 ---
 
@@ -239,7 +220,6 @@ SEL + SEQ), SEL + SAVE (undo) and SEL + REC (clear). Locked, they say HOLD SEL a
 | SAVE | Undo (again: redo) |
 | REC | On SEQ: clear the lane shown |
 | A black key | Its SEL function (ARP › SEL BLACK, §5) |
-| GLO | In the TUTORIAL: skip a step |
 
 **REC as a second SEL.** In REC MODE BLACK KEYS (ARP › SEL BLACK K4), REC works like SEL: held or locked (twice), the
 black keys play their REC functions and K1–K4 their REC functions. **REC + ALGORITHM** picks the BRK SEQ pattern and
@@ -751,7 +731,8 @@ What HOME's K4 turns: any knob function, from the same list (SUB DECAY to start)
 
 **Records your knob moves and plays them back with the pattern.** Turn K2 REC on, press PLAY, turn SEL + K1–K4: each
 move is written at the step playing over the pattern's 64 steps (four bars), and comes back every loop. Between two
-written steps the value holds; while you turn a knob, its lane waits for your hand.
+written steps the value holds; while you turn a knob, its lane waits for your hand. Its two tabs are in ARP's row on an
+FM-1 that has a motion recorded, or REC on.
 
 | Knob | Does |
 | --- | --- |
@@ -1511,11 +1492,11 @@ there, from its first item (§8): slaved to a master, the song starts with it.
 | --- | --- |
 | K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE); RED to start |
 | K2 KICK EQ | OFF leaves every kick's KICK EQ out, to compare (ON again at every start; EXPERT) |
-| K3 MODE | TUTORIAL, BEGINNER, EXPERT (§2) |
+| K3 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
 | K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
 | PRESETS | 2ND CORE: the drums made on the FM-1's second processor core (ON: more room before the effects overload). Left OFF at once; right ON from the next power-on. The page says 2 CORES or 1 CORE and why |
 
-![SETUP: the skins, MODE lit](img/sys-setup.png "SETUP")
+![SETUP: the skins](img/sys-setup.png "SETUP")
 
 ### DISPLAY
 
@@ -1664,7 +1645,6 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | SEL + REC | On SEQ: clear the lane |
 | SEL + FX | On EFFECTS: bypass the slot |
 | SEL + PLAY | On TRACKS: start the track from this item |
-| SEL + GLO | In the TUTORIAL: skip a step |
 | SEL + a white key held | Its loop back to one slice |
 | REC + K1–K4 | Their REC functions (REC MODE BLACK KEYS) |
 | REC + a black key | Its REC function |

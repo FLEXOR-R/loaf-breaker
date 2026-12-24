@@ -90,6 +90,14 @@
   click's worth learned), the FM-1's value back `SETTLE` 450 ms after the hand stops; status, view reads and waves wait
   while it turns (`busyNow`); `ready` and `ask1` (an older request fails, never hangs) keep connecting clean. tests/editor_link.sh in CI. A local test bench (not in the repository): the host simulator reading its
   scenario from a FIFO (sysex, wait, sysex_log, said_none as a marker) drives the page live in Playwright.
+- **A number given to the Studio or the VST is never renumbered, nor given to another function** (24 Dec 2026, the next LOAF BREAKER, whose pages move):
+  a page and its part (`edx_page`'s a, b), a part of the KICK (`ed_kpart`'s 0-48), a drum's part, as 0.9.137 gave them. ui/studio.c `EDX_DOOR[]`, a
+  line a number: the line of ui/page.c's `ROW[]` and the part that have the function now. While that door is empty the page of before answers, or nothing
+  where it is gone (code 2: "nothing", never another page's texts); filled, it is asked and turned unseen, one detent at a time. The KICK's:
+  ui/kick.c `KP_NUM[]` (`kp_by_number`), and `KP_LIST[]` (`kp_list`), the parts ED_INFO lists under their nine names, apart from the KICK's tabs. **Whoever
+  moves a function changes its line there and nothing else**, then looks at each line of tests/edxall.lst that changes and keeps the list again (its head
+  says how; it also says which numbers come back with which step, and which are gone for good). Scenario edxall: 310 answers against that list, the
+  screen and every setting the same after; the command `edxall` alone prints them.
 - The Studio in the VST's look (27 Nov 2026, 0.9.87, FLEXOR: "quelque chose qui ressemble le plus possible à la VST ...
   contrôlé avec la machine ... mettre une emphase ... la VST c'est beaucoup mieux pour éditer"): app/site/editor.html
   restyled as the plugin (LOAF LORD skin, Barlow Condensed, the VST's skins BLOOD TOXIC ICE RUST PAPER in the theme menu;
