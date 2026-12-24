@@ -2836,7 +2836,6 @@ void app_frame(void)
                                           * and does nothing more: PLAY would have started) */
             ui.keys = hk;
             ui.btn = hb;
-            keasy_pg = 0u;
             app_ui_init();
             return;
         } else {

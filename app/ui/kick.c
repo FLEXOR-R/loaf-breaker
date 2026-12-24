@@ -286,9 +286,8 @@ static int gl_page(void) { return KPQ(KP_GLUE); }
                                           * HARMONICS, DRIVE ENV (kpages KP_EQL ..) */
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
-static int ke_fq(void);                  /* (5 Dec 2026, FLEXOR: BEGINNER's SCULPT and EQ, their curves) */
 static int wv_page(void);
-static int kfq_page(void) { return me_page() || kpx_page() || po_page() || ke_fq() || wv_page() || co_page() || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
+static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || co_page() || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
                                           * 2026: WAVE, its curves, not the kick in time) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
@@ -452,66 +451,13 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's KICK, on OUT's part (its mode is gone, S1: what kick2.c and the Studio still name) */
 #define KP_PART_OUT 10u                  /* (OUT's part, BODY's last) */
-static int kick_easy(void) { return NOVICE && ui.page == PG_KICK && ui.kpage == KP_OUT; }
-enum { KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE, KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE, KE_LSUB, KE_LPUNCH, KE_LGRIT,
-       KE_LCLICK, KE_PREL, KE_PREM, KE_PREH, KE_XSUB, KE_EQL, KE_EQM, KE_EQH, KE_EQLV, KE_SCREAM, KE_DPDRV, KE_DPTYPE,
-       KE_WRECK, KE_TUNE, KE_PUNCH, KE_RUMBLE, KE_REVB, KE_N };   /* (KE_SCREAM ..: 5 Dec 2026, FLEXOR: "plus d'options
-                                          * pour le kick dans le mode débutant ... (drive, etc)": DIST and TONE, the
-                                          * EXPERT knob functions' own first settings, KE_SK) */   /* (KE_EQL ..: the
-                                          * KICK EQ after the disto, FLEXOR the same day: "mettre quand même sur le kick les
-                                          * EQ") */   /* (KE_LSUB .. KE_LCLICK: the layers' levels, in KL_*
-                                          * order; 5 Dec 2026, FLEXOR: "ok pour rajouter plus d'options game changer au
-                                          * kick": SCULPT, the PRE EQ's three gains and the SUB SPLIT's X FREQ) */
+static int kick_easy(void) { return NOVICE && ui.page == PG_KICK && ui.kpage == KP_OUT; }   /* (BEGINNER's: 0; main.c's branches of before
+                                          * name it, until S6 takes them out, as KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name) */
 #if LB_KM2
 enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
        K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
-/* (23 Dec 2026, MOTEUR 2 for everyone) BEGINNER's KICK, six pages, each one thing: KICK, a whole kick: K1 the built-in
- * ones, K2 its BASE, K3 its DIRT (MAKE: any base through any dirt, as loud), K4 DICE; SOUND, how it is made: K1 SUB, K2
- * PUNCH, K3 HIT, K4 DARK / RAW; SHAPE, as before; DIST, its dirt a knob each: DRIVE, DISTO, SCREAM, WRECK; EQ, MIX, as
- * before (PUNCH and HIT the mode's own level while one is on). Out, in EXPERT: SUB DRIVE, D+ DRIVE, D+ TYPE, TUNE, PUNCH's
- * function, RUMBLE, REV BASS, the PRE EQ, XSUB: the BASEs and the DIRTs have them in them */
-#define KE_PAGES 6u
-enum { KEP_KICK, KEP_SOUND, KEP_SHAPE, KEP_DIST, KEP_EQ, KEP_MIX, KEP_TONE = 98, KEP_SCULPT };
-#define KE2(id) (0x80u | (id))           /* (a knob of MOTEUR 2's, by its id) */
-static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE2(K2_BASE), KE2(K2_DIRT), KE2(K2_DICE)},
-                                           {KE2(K2_MSUB), KE2(K2_MPUNCH), KE2(K2_MHIT), KE2(K2_DARK)},
-                                           {KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE},
-                                           {KE_DRIVE, KE_DISTO, KE_SCREAM, KE_WRECK},
-                                           {KE_EQL, KE_EQM, KE_EQH, KE_EQLV},
-                                           {KE_LSUB, KE_LPUNCH, KE_LGRIT, KE_LCLICK}};
-#else
-#define KE_PAGES 7u
-enum { KEP_KICK, KEP_DIST, KEP_SHAPE, KEP_TONE, KEP_SCULPT, KEP_EQ, KEP_MIX };
-static const uint8_t KEASY[KE_PAGES][4] = {{KE_PRESET, KE_DISTO, KE_SUBDRV, KE_DRIVE},
-                                           {KE_SCREAM, KE_DPDRV, KE_DPTYPE, KE_WRECK},
-                                           {KE_DROP, KE_DTIME, KE_TAIL, KE_TMODE},
-                                           {KE_TUNE, KE_PUNCH, KE_RUMBLE, KE_REVB},
-                                           {KE_PREL, KE_PREM, KE_PREH, KE_XSUB}, {KE_EQL, KE_EQM, KE_EQH, KE_EQLV},
-                                           {KE_LSUB, KE_LPUNCH, KE_LGRIT, KE_LCLICK}};
 #endif
-static const uint8_t KE_SK[8][2] = {{1u, 0u}, {4u, 0u}, {4u, 1u}, {0xFFu, 0u}, {9u, 0u}, {17u, 0u}, {16u, 0u},
-                                    {11u, 0u}};   /* (KE_SCREAM ..: the knob function and its knob: SCREAM's AMOUNT,
-                                          * DISTO +'s DRIVE and TYPE, WRECK (0xFF: its type, wr_*), TUNE, PUNCH, RUMBLE,
-                                          * REV BASS) */
-static int ke_sk(uint32_t e) { return e >= KE_SCREAM && e < KE_N; }
-static const char *const KE_NAME[KE_N] = {"PRESET", "DISTO", "SUB DRIVE", "DRIVE", "P DROP", "DROP TIME", "TAIL",
-                                          "TAIL MODE", "SUB", "PUNCH", "GRIT", LB_KM2 ? "HIT" : "CLICK", "PRE LOW", "PRE MID", "PRE HIGH",
-                                          "XSUB", "EQ LOW", "EQ MID", "EQ HIGH", "EQ LEVEL", "SCREAM", "D+ DRIVE",
-                                          "D+ TYPE", "WRECK", "TUNE", "PUNCH", "RUMBLE", "REV BASS"};
-#if LB_KM2
-static const char *const KE_PAGE[KE_PAGES] = {"KICK", "SOUND", "SHAPE", "DIST", "EQ", "MIX"};
-#else
-static const char *const KE_PAGE[KE_PAGES] = {"KICK", "DIST", "SHAPE", "TONE", "SCULPT", "EQ", "MIX"};
-#endif
-static uint8_t keasy_pg;                 /* (the page, KEP_*) */
-static int ke_px(uint32_t e) { return e >= KE_PREL && e <= KE_EQLV; }
-static int ke_fq(void) { return kick_easy() && (keasy_pg == KEP_SCULPT || keasy_pg == KEP_EQ); }   /* (SCULPT the PRE EQ's curve, EQ
-                                          * the KICK EQ's: "met le graphique des eq pour la page eq et pour le pre eq") */   /* (SCULPT's and EQ's: an EXPERT page's knob) */
-static uint8_t ke_kpage(uint32_t e);
-static int ke_ki(uint32_t e) { return e == KE_EQLV ? 3 : 0; }   /* (the knob on it: the gains K1, the EQ's LEVEL K4) */
-static uint32_t ke(int i) { return KEASY[keasy_pg % KE_PAGES][i & 3]; }
 static void kick_part_set(uint32_t p);   /* (kickpage.c) */
 #if LB_HQ
 #define CO_K4 "HQ"                       /* (20 Dec 2026: the CPU page's K4, the CUSTOMs' HQ) */
@@ -664,11 +610,6 @@ static int8_t *kpx_q(kick_px_t *x, uint32_t b) { return b == 1u ? &x->eq_q : &x-
 static float kpx_qv(const kick_px_t *x, uint32_t b)   /* (the band's Q: the MID's 1 at 0, LOW's and HIGH's 0.8) */
 {
     return (b == 1u ? 1.0f : 0.8f) * brk_exp2f_c((float)*kpx_q((kick_px_t *)x, b) * 0.25f);
-}
-static uint8_t ke_kpage(uint32_t e)
-{
-    return (uint8_t)(e == KE_PREL ? KP_PREQ : e == KE_PREM ? KP_PREQ2 : e == KE_PREH ? KP_PREQ3 : e == KE_XSUB ? KP_XSUB :
-                     e == KE_EQM ? KP_EQM : e == KE_EQH ? KP_EQH : KP_EQL);
 }
 __attribute__((noinline)) static void kpx_value(int i, char *t)
 {
@@ -1602,13 +1543,12 @@ static void kpre_text(char *t) { (void)t; }
 static float kpre_norm(void) { return 0.0f; }
 #endif
 /* LOAF BREAKER: PRESET, the kick back to a built-in one (KICK_PRESET_ORD's round, its volume kept): its own page, OUT's
- * K4, BEGINNER's K1 (24 Dec 2026: no longer a layer's effect page's K3 when it had nothing of its own: a hand there
+ * K4 (24 Dec 2026: no longer a layer's effect page's K3 when it had nothing of its own: a hand there
  * replaced the whole kick) */
 static int kick_preset_knob(int i)
 {
     return (KPQ(KP_PRESET) && i == 0) ||
-           (ui.kpage == KP_OUT && (kick_easy() ? ke(i) == KE_PRESET : !KCUT(KP_OUT) && i == 3));   /* (LOAF BREAKER: OUT's K4;
-                                          * BEGINNER: KICK's K1) */
+           (ui.kpage == KP_OUT && !KCUT(KP_OUT) && i == 3);   /* (LOAF BREAKER: OUT's K4) */
 }
 /* LOAF BREAKER (0.9.71, FLEXOR): TAIL MODE CLASSIC, CLEAN, SPLIT (the body dirty, the tail a clean sine), DIRTY (the
  * dirt rising along the tail); 0.9.80, FLEXOR: CHOP (the tail chopped in a short curved fall); SPLIT's, DIRTY's and
@@ -1637,8 +1577,6 @@ static const char *kick_knob_name(int i)
     if (k2_id(i))                        /* (22 Dec 2026: MOTEUR 2's) */
         return k2_name(k2_id(i));
 #endif
-    if (kick_easy())                     /* (BEGINNER's pages) */
-        return KE_NAME[ke(i)];
     if (KPQ(KP_KNOBS))
         return sk_short(kn_fn(i));
     if (KPQ(KP_KSET))
@@ -1706,58 +1644,6 @@ static void kick_value(int i, char *t)
     if (KPQ(KP_PRESET)) {         /* (LOAF BREAKER, 0.253: ATTACK's PRESET: K1 the built-in kick, alone) */
         if (i == 0)
             kpre_text(t);
-        return;
-    }
-    if (kick_easy() && ke_px(ke(i))) {  /* (SCULPT: the EXPERT page's own K1) */
-        uint8_t kp = ui.kpage;
-        ui.kpage = ke_kpage(ke(i));
-        if (ke(i) >= KE_EQL)
-            ps_value(ke_ki(ke(i)), t);
-        else
-            kpx_value(0, t);
-        ui.kpage = kp;
-        return;
-    }
-    if (kick_easy() && ke_sk(ke(i))) {   /* (DIST, TONE: the knob functions' own) */
-        const uint8_t *s = KE_SK[ke(i) - KE_SCREAM];
-        if (s[0] == 0xFFu)
-            wr_value(0, t);
-        else
-            selk_value(s[0], s[1], t);
-        return;
-    }
-    if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
-        uint32_t e = ke(i);
-        switch (e) {
-        case KE_DISTO:
-            kick_hc_text(k, 1, t);
-            break;
-        case KE_SUBDRV:
-            if (k->l[KL_SUB].fx != KFX_DRIVE)
-                text_cat(t, "OFF");
-            else
-                pct_text(k->l[KL_SUB].fa, t);
-            break;
-        case KE_DRIVE:
-            pct_text(k->intensity, t);
-            break;
-        case KE_DROP:
-            ks_text(KS_DROP, t);
-            break;
-        case KE_DTIME:
-            ks_text(KS_TIME, t);
-            break;
-        case KE_TAIL:
-            int_text((int32_t)(kick_decay_ms(KL_SUB, k->l[KL_SUB].decay) + 0.5f), t);
-            text_cat(t, " MS");
-            break;
-        case KE_TMODE:
-            text_cat(t, KTM_NAME[klab.cur.mode % KTM_N]);
-            break;
-        default:
-            pct_text(k->l[(e - KE_LSUB) % KICK_LAYERS].level, t);
-            break;
-        }
         return;
     }
     if (klab_page()) {                   /* LOAF BREAKER: the LAB */
@@ -1909,81 +1795,6 @@ static void kick_knob_turn(int i, int32_t d)
         ps_turn(i, d);
         return;
     }
-    if (kick_easy() && ke_px(ke(i))) {  /* (SCULPT: the EXPERT page's own K1, its say and its safety at OFF) */
-        uint8_t kp = ui.kpage;
-        ui.kpage = ke_kpage(ke(i));
-        if (ke(i) >= KE_EQL)
-            ps_turn(ke_ki(ke(i)), d);
-        else
-            kpx_turn(0, d);
-        ui.kpage = kp;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (kick_easy() && ke_sk(ke(i))) {   /* (DIST, TONE: the knob functions' own turn, its say, its safety at OFF) */
-        const uint8_t *s = KE_SK[ke(i) - KE_SCREAM];
-        if (s[0] == 0xFFu) {
-            char w[16];
-            wr_turn(0, d);               /* (WRECK's type: from OFF, AMOUNT 50 %, MIX 100 %) */
-            wr_value(0, w);
-            app_say("WRECK", w);
-        }
-        else
-            selk_turn(s[0], s[1], d);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
-        char w[24];
-        kick_layer_t *sub = &k->l[KL_SUB];
-        uint32_t e = ke(i);
-        switch (e) {
-        case KE_DISTO:                   /* (OUT's K2: 2 % a detent) */
-            KICK_TERROR(k) = (uint8_t)clamp((int32_t)KICK_TERROR(k) + d * 2, 0, 100);
-            break;
-        case KE_SUBDRV:                  /* (left to nothing: OFF; from OFF, right: on, from its least) */
-            if (sub->fx != KFX_DRIVE) {
-                if (d <= 0)
-                    break;
-                sub->fx = KFX_DRIVE;
-                sub->fa = 0.0f;
-                if (sub->wet < 0.05f)
-                    sub->wet = 1.0f;
-            }
-            sub->fa = knob_f(sub->fa, d, 0.02f, 0.0f, 1.0f);
-            if (d < 0 && sub->fa <= 0.0f)
-                sub->fx = KFX_OFF;
-            break;
-        case KE_DRIVE:
-            k->intensity = knob_f(k->intensity, d, 0.02f, 0.0f, 1.0f);
-            break;
-        case KE_DROP:
-            ks_add(KS_DROP, d);
-            break;
-        case KE_DTIME:
-            ks_add(KS_TIME, d);
-            break;
-        case KE_TAIL:
-            sub->decay = knob_f(sub->decay, d, 0.02f, 0.0f, 1.0f);
-            break;
-        case KE_TMODE:                   /* (the LAB's TAIL MODE: CLASSIC, CLEAN, SPLIT, DIRTY, 0.9.71) */
-            ktm_turn(&klab.cur, d);
-            break;
-        default: {
-            kick_layer_t *l = &k->l[(e - KE_LSUB) % KICK_LAYERS];
-            l->level = knob_f(l->level, d, 0.02f, 0.0f, 1.0f);
-            break;
-        }
-        }
-        kick_value(i, t);
-        w[0] = 0;
-        text_cat(w, "KICK ");
-        text_cat(w, e == KE_DROP ? "PITCH DROP" : KE_NAME[e]);
-        app_say(w, t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed_kick();
-        return;
-    }
     if (klab_page()) {                   /* LOAF BREAKER: the LAB */
         klab_turn(i, d);
         return;
@@ -2133,39 +1944,6 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return lu_norm(i);
     if (ps_page())
         return ps_norm(i);
-    if (kick_easy() && ke_px(ke(i))) {
-        uint8_t kp = ui.kpage;
-        float v;
-        ui.kpage = ke_kpage(ke(i));
-        v = ke(i) >= KE_EQL ? ps_norm(ke_ki(ke(i))) : kpx_norm(0);
-        ui.kpage = kp;
-        return v;
-    }
-    if (kick_easy() && ke_sk(ke(i))) {
-        const uint8_t *s = KE_SK[ke(i) - KE_SCREAM];
-        return s[0] == 0xFFu ? -1.0f : sk_norm(s[0], s[1]);
-    }
-    if (kick_easy() && ke(i) != KE_PRESET) {   /* (BEGINNER's pages) */
-        uint32_t e = ke(i);
-        switch (e) {
-        case KE_DISTO:
-            return (float)KICK_TERROR(k) * 0.01f;
-        case KE_SUBDRV:
-            return k->l[KL_SUB].fx == KFX_DRIVE ? k->l[KL_SUB].fa : 0.0f;
-        case KE_DRIVE:
-            return k->intensity;
-        case KE_DROP:
-            return ks_normj(KS_DROP);
-        case KE_DTIME:
-            return ks_normj(KS_TIME);
-        case KE_TAIL:
-            return k->l[KL_SUB].decay;
-        case KE_TMODE:
-            return (float)(klab.cur.mode % KTM_N) * (1.0f / (float)(KTM_N - 1u));
-        default:
-            return k->l[(e - KE_LSUB) % KICK_LAYERS].level;
-        }
-    }
     switch (ui.kpage) {
     case KP_MIX: if (KCUT(KP_MIX)) break;
         return k->l[i].level;
@@ -2222,7 +2000,7 @@ static const k2_rg_t K2_RG[] = {
 static const k2_rg_t *k2_rg(int i)
 {
     uint32_t j, pg = KPQ(KP_LAYER) ? K2_LAYER(ui.klayer) : ui.kpage;
-    if (!kick_easy() && !k2_id(i))
+    if (!k2_id(i))
         for (j = 0; j < sizeof K2_RG / sizeof K2_RG[0]; j++)
             if (K2_RG[j].pg == pg && K2_RG[j].i == (uint32_t)i)
                 return &K2_RG[j];
@@ -2532,8 +2310,7 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
         }
     } else if (!shown && !(lu_on & LU_PEND)
 #if LB_KM2                                /* (22 Dec 2026: P shown, the kick its own: how loud it is, for those MAKE makes) */
-               && !(ui.page == PG_KICK && (KPQ(KP_MAKE) || KPQ(KP_PRESET) ||
-                                           (kick_easy() && keasy_pg <= KEP_SOUND)) && mk_own_now())
+               && !(ui.page == PG_KICK && (KPQ(KP_MAKE) || KPQ(KP_PRESET)) && mk_own_now())
 #endif
               ) {   /* (MATCH asked headless, the Studio's: measured all the same) */
         lu_cancel();
@@ -2964,9 +2741,9 @@ static void kick_picture(int32_t top)
     cv_oy = -top;
     if (me_page())                       /* (19 Dec 2026: MID EQ, in frequency) */
         me_picture(hz);
-    else if (kpx_page() || (ke_fq() && keasy_pg == KEP_SCULPT))   /* (0.9.82: PRE EQ, SUB SPLIT: in frequency; BEGINNER's SCULPT) */
+    else if (kpx_page())                 /* (0.9.82: PRE EQ, SUB SPLIT: in frequency) */
         kpx_picture(hz, kpx_at(set.kslot), 0);
-    else if (po_page() || ke_fq())       /* (BEGINNER's EQ too) */                  /* (2 Dec 2026: the KICK EQ, drawn as the PRE EQ) */
+    else if (po_page())                  /* (2 Dec 2026: the KICK EQ, drawn as the PRE EQ) */
         kpx_picture(hz, kpx_at(set.kslot), 1);
     else if (wv_page() || KPQ(KP_TMORE))   /* (9 Dec 2026: WT, and D+ whose TYPE is its place) */
         wv_picture();

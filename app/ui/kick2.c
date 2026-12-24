@@ -58,12 +58,6 @@ static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 
 {
     switch (ui.kpage) {
     case KP_PRESET: if (KCUT(KP_PRESET)) break; return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
-    case KP_OUT:                         /* (BEGINNER's pages; its MIX's PUNCH and HIT the mode's level while one is on) */
-        if (!kick_easy())
-            return K2__;
-        if (ke(i) & 0x80u)
-            return ke(i) & 0x7Fu;
-        return ke(i) == KE_LPUNCH && k2_mode(1u) ? K2_P0 : ke(i) == KE_LCLICK && k2_mode(2u) ? K2_H0 : K2__;
     case KP_MAKE: if (KCUT(KP_MAKE)) break; return K2_BASE + (uint32_t)i;
     case KP_LAYER: if (KCUT(KP_LAYER)) break;
         if (ui.klayer == KL_SUB)
@@ -326,7 +320,7 @@ static void k2_turn(uint32_t id, int32_t d)
 }
 static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
 {
-    if ((KPQ(KP_PRESET) || kick_easy()) && k2_foc && k2_foc <= 3u)
+    if (KPQ(KP_PRESET) && k2_foc && k2_foc <= 3u)
         return K2_SAY[k2_foc - 1u][k2_mode(k2_foc - 1u)];
     if (KPQ(KP_LAYER) && ui.klayer != KL_GRIT) {
         uint32_t w = ui.klayer == KL_SUB ? 0u : ui.klayer == KL_PUNCH ? 1u : 2u;
