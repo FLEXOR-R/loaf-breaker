@@ -167,6 +167,7 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_CLEAN: return set.csub || set.kmorph;
 #if LAY_CPU
     case MR_SYS: return co_mask() || hq_on();
+    case MR_METER: return ui.meter_on;
 #endif
     default: return 0;
     }
@@ -331,7 +332,8 @@ static const uint8_t KF[][3] = {
     {K_(15, 2), 3, K_(15, 1)}, {K_(16, 1), 3, K_(15, 1)}, {K_(46, 1), 4, K_(15, 1)},   /* KEEP SUB FIZZ SUSTAIN, GAIN TYPE SCREECH, WAVE */
     {K_(19, 2), 1, K_(19, 1)}, {K_(20, 3), 2, K_(20, 2)}, {K_(29, 2), 1, K_(29, 1)}, {K_(50, 2), 2, K_(50, 1)},   /* BASS, END, LAST */
     {K_(30, 2), 3, K_(30, 1)}, {K_(45, 2), 3, K_(45, 1)}, {K_(26, 3), 1, K_(26, 2)},   /* STACK, DRIVE ENV, TO KICK */
-    {K_(2, 2), 3, K_(2, 1)}, {K_(4, 2), 3, K_(4, 1)}, {K_(6, 2), 3, K_(6, 1)}, {K_(8, 2), 3, K_(8, 1)},   /* a layer's effect */
+    {K_(2, 1), 4, K_(1, 1)}, {K_(4, 1), 4, K_(3, 1)}, {K_(6, 1), 4, K_(5, 1)}, {K_(8, 1), 4, K_(7, 1)},   /* a layer's effect: its layer, */
+    {K_(2, 2), 3, K_(2, 1)}, {K_(4, 2), 3, K_(4, 1)}, {K_(6, 2), 3, K_(6, 1)}, {K_(8, 2), 3, K_(8, 1)},   /* .. then its EFFECT */
     {K_(35, 2), 2, K_(35, 1)}, {K_(36, 2), 2, K_(36, 1)}, {K_(38, 2), 2, K_(38, 1)}, {K_(49, 3), 2, K_(49, 2)},   /* the EQs */
     {K_(40, 2), 2, K_(40, 1)}, {K_(41, 2), 2, K_(41, 1)}, {K_(42, 2), 2, K_(42, 1)}};
 static const char *kp_wait(uint32_t p, uint32_t k)
@@ -340,8 +342,6 @@ static const char *kp_wait(uint32_t p, uint32_t k)
     uint32_t a = kp_addr(p, k), i;
     if (a >= K_CORE2)
         return 0;
-    if (kp_heard(a))
-        return kp_heard(a);
     if (a == K_(20, 1)) {                /* (GLIDE: from a step's note to the next one's) */
         for (i = 0; i < 64u; i++)
             if (kick_note(pat_now(), i))
@@ -359,11 +359,13 @@ static const char *kp_wait(uint32_t p, uint32_t k)
             if (!off_is(t) && strcmp(t, "0%") && strcmp(t, "0 DB"))
                 continue;
             t[0] = 0;
-            text_cat(t, p >= KD_PRE ? KQ_NAME[0] : p == KD_MORE && a == K_(3, 4) ? KP_PART[KD_PUNCH] : kw_name(KF[i][2]));
+            a = KF[i][2];                /* (in MORE a layer's LEVEL is not always in sight: the layer's name, then) */
+            text_cat(t, p >= KD_PRE ? KQ_NAME[0] : p == KD_MORE && a < K_(8, 1) && (a & 7u) == 4u && a != MR_K[mr_at][0] ?
+                        KICK_LAYER_NAME[a >> 3] : kw_name(a));
             text_cat(t, K_FIRST);
             return t;
         }
-    return 0;
+    return kp_heard(a);
 }
 static void kp_value(uint32_t p, uint32_t k, char *t)
 {
@@ -398,8 +400,10 @@ static float kp_norm(uint32_t p, uint32_t k)
 {
     uint32_t a = kp_addr(p, k);
     const kick_layer_t *l = ld_at(p, a);
-    if (kp_heard(a))
+    if (kp_heard(a) && kp_wait(p, k) == kp_heard(a))
         foot_bip = 4u;                   /* (to be read: not dimmed) */
+    if (a == K_SET && !mr_on(mr_at))
+        foot_bip = 2u;                   /* (MORE's settings the kick doesn't use: dim, and they turn) */
     if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip)
         return -1.0f;
     if (a == K_BAND)
@@ -556,7 +560,9 @@ static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .v
  * K1 on that setting (its spaces _); `kpsame LINE.PART.KNOB PART.KNOB`: that card turned one detent each way, against that knob of that old
  * part shown by its number (the ones the Studio turns): from the same settings, every byte of what is saved the same, and moved; `card K2
  * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves
- * (-: it works, and what is saved moves); `pic keep|same|other`: the kick's picture, in time, as it was drawn last */
+ * (-: it works, and what is saved moves); `pic keep|same|other`: the kick's picture, in time, as it was drawn last; `kpreach`: every
+ * setting of this kick, on any old part, that isn't at its start and doesn't wait: a page of the row or a setting of MORE's turns it (the
+ * same bytes move); `use GRIT,TOK` (or -): MORE's settings in use, all of them and in this order */
 static int host_fails;                   /* (host.c's) */
 static void enc_one(int k, int32_t d, uint32_t btn);
 static void pg_go(uint32_t r, uint32_t p);
@@ -644,6 +650,112 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
         return 1;
     }
+    if (!strcmp(cmd, "use")) {
+        char t[160] = "";
+        uint8_t o[MR_N];
+        uint32_t n = mr_ord(o);
+        int bad;
+        for (i = 0; i < n && mr_on(o[i]); i++)
+            snprintf(t + strlen(t), sizeof t - strlen(t), "%s%s", i ? "," : "", MR_NAME[o[i]]);
+        for (i = 0; t[i]; i++)
+            t[i] = t[i] == ' ' ? '_' : t[i];
+        bad = strcmp(t[0] ? t : "-", a) != 0;
+        host_fails += bad;
+        printf("%s use %s%s%s\n", bad ? "FAIL" : "  ok", t[0] ? t : "-", bad ? ", expected " : "", bad ? a : "");
+        return 1;
+    }
+#if LB_KM2
+    if (!strcmp(cmd, "kpreach")) {
+        static char v0[2][208][24];
+        static uint32_t sig[512];
+        static __typeof__(ui) u;
+        uint32_t h0, n = 0u, bad = 0u, tot = 0u, bands[3] = {kq_b[0], kq_b[1], me_band};
+        char t[48];
+        int d;
+        u = ui;
+        for (i = 0; i < 8u; i++)
+            memcpy(kept[i], S[i].p, S[i].len);
+        for (i = 0; i < MK_N; i++) {     /* (a kick made of nothing: as mkput none) */
+            uint8_t *q = mk_live(MK[i].st & 15u) + MK[i].off;
+            if (MK[i].st & MK_F)
+                *(float *)(void *)q = MK[i].st & MK_MID ? 0.5f : 0.0f;
+            else
+                *q = MK[i].st & MK_MID ? 50u : 0u;
+        }
+        for (j = 0; j < 2u; j++) {       /* (nothing's, and a new kick's) */
+            for (i = 0; i < 208u; i++)
+                if (memset(v0[j][i], 0, 24u), ka_name(i))
+                    ka_value(i, v0[j][i]);
+            kick_preset(&set.kick, 0u);
+            set.kbass[3] = 50u;
+        }
+        for (i = 0; i < 8u; i++)
+            memcpy(S[i].p, kept[i], S[i].len);
+        h0 = kp_sum();
+#define BACK_ for (j = 0; j < 8u; j++) memcpy(S[j].p, kept[j], S[j].len)
+        for (d = -1; d <= 1; d += 2) {
+            for (i = 0; i < KD_N; i++) {
+                uint32_t k, b, m = i == KD_PRE ? 3u : i == KD_MID || i == KD_EQ ? 4u : i == KD_MORE ? MR_N : 1u;
+                for (b = 0; b < m; b++)
+                    for (k = 0; k < 4u && kp_here(i); k++) {
+                        if (i == KD_MORE && (mr_dead(b) || !k))
+                            continue;
+                        kq_b[0] = kq_b[1] = me_band = (uint8_t)b;
+                        mr_at = i == KD_MORE ? (uint8_t)b : mr_at;
+                        if (!kp_name(i, k) || kp_addr(i, k) == K_BAND || kp_addr(i, k) >= K_CORE2)
+                            continue;
+                        kp_turn(i, k, d);
+                        if (kp_sum() != h0 && n < 512u)
+                            sig[n++] = kp_sum();
+                        BACK_;
+                    }
+            }
+        }
+        for (i = 0; i < 208u; i++) {
+            char w[24] = "", x[24];
+            uint32_t p = i >> 2, m = 0u, seen = 0u;
+            /* (MACRO's three, MAKE's two: wheels over the layers' and over the whole kick; WRECK's TYPE, WAVE's POSITION: TYPE's cards show
+             * them, a detent of theirs goes further; a layer under a mode; the GRIT a ready kick brings) */
+            if (!ka_name(i) || (p == 9u && (i & 3u) < 3u) || (p == 51u && (i & 3u) < 2u) || i == K_(39, 1) || i == K_(46, 1) ||
+                (k2_mode(1u) && p == 4u) || (k2_mode(2u) && p == 8u) || (p == 5u && !mr_grit()))
+                continue;
+            ka_value(i, w);
+            if (!strcmp(w, v0[0][i]) || !strcmp(w, v0[1][i]) || (p < 9u && p && !(p & 1u) && (i & 3u) == 2u && !strcmp(w, "50%")))
+                continue;                /* (.. and a layer's DRIVE's TONE, as DRIVE comes) */
+            for (j = 0; j < sizeof KF / sizeof KF[0]; j++)
+                if (i - KF[j][0] < KF[j][1]) {
+                    ka_value(KF[j][2], x);
+                    if (off_is(x) || !strcmp(x, "0%") || !strcmp(x, "0 DB"))
+                        break;
+                }
+            if (j < sizeof KF / sizeof KF[0])
+                continue;
+            for (d = -1; d <= 1; d += 2) {
+                ka_turn(i, d);
+                if (kp_sum() != h0)
+                    for (m++, j = 0; j < n; j++)
+                        if (sig[j] == kp_sum()) {
+                            seen++;
+                            break;
+                        }
+                BACK_;
+            }
+            tot++;
+            if (m && !seen) {
+                printf("FAIL kpreach: KICK %u, old part %u.%u %s %s is on no page\n", set.kslot + 1u, p, (i & 3u) + 1u, ka_name(i), w);
+                bad++;
+            }
+        }
+        BACK_;
+        kq_b[0] = (uint8_t)bands[0], kq_b[1] = (uint8_t)bands[1], me_band = (uint8_t)bands[2];
+        ui = u;
+        kick_send();
+        host_fails += bad;
+        snprintf(t, sizeof t, "KICK %u, %u settings", set.kslot + 1u, tot);
+        printf("%s kpreach %s\n", bad ? "FAIL" : "  ok", t);
+        return 1;
+    }
+#endif
     if (!strcmp(cmd, "kpkick")) {        /* (a kick by its number; all that is saved put aside, and back: out/next/s2a waits.py) */
         kick_mem_go((uint32_t)atoi(a) - 1u);
         return 1;
@@ -755,6 +867,8 @@ static int kp_probe(const char *name, int *v)   /* mrat: MORE's setting, its pla
 {
     if (!strcmp(name, "mrat"))
         return *v = mr_at, 1;
+    if (!strcmp(name, "kdim"))           /* (MORE's K1 dim: a setting the kick doesn't use) */
+        return *v = pg_part() == KD_MORE && !mr_on(mr_at), 1;
     if (!strncmp(name, "kqb", 3u) && (name[3] == '0' || name[3] == '1'))
         return *v = kq_b[name[3] - '0'], 1;
     if (!strncmp(name, "kfxt", 4u) || !strncmp(name, "kfxp", 4u)) {   /* (its FX1's, FX2's effect; its first knob, %) */

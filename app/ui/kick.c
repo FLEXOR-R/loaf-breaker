@@ -1188,7 +1188,7 @@ static void co_turn(int i, int32_t d)
             app_say("VOICE", "ALWAYS ON: THE KICK");
             return;
         }
-        m = d > 0 ? m | 1u << (s - 1u) : m & ~(1u << (s - 1u));
+        m = d > 0 ? m & ~(1u << (s - 1u)) : m | 1u << (s - 1u);   /* (24 Dec 2026: right ON, as its bar and METER beside it) */
         co_put(m);
         changed_kick();
     }

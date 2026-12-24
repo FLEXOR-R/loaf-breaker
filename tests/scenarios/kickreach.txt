@@ -1,0 +1,1148 @@
+# KICK: every setting a kick uses is on a page or in MORE (24 Dec 2026, evo SPEC 2.2, S2). `kpreach` takes each old part's knob that isn't at its
+# start and doesn't wait for another, and looks for the card of today that moves the same bytes. `kreach` comes the other way, from the bytes: each
+# one of the kick that is something is moved by a card, or nothing reads it as the kick is (how SCREAM's three of before MOTEUR 2 and the SUB's TONE
+# under a type were found: no old part shows them any more). A new FM-1's twenty kicks, then twenty-two that are nobody's: a pair of MAKE's with settings
+# drawn at random over it, every setting of MK[] that a kick used in two of them at least, put on KICK 4 (mkput: by their numbers, MK[], ui/make2.c)
+wait 4200
+tap EDIT
+wait 100
+kpkick 1
+kpreach
+kreach
+kpkick 2
+kpreach
+kreach
+kpkick 3
+kpreach
+kreach
+kpkick 4
+kpreach
+kreach
+kpkick 5
+kpreach
+kreach
+kpkick 6
+kpreach
+kreach
+kpkick 7
+kpreach
+kreach
+kpkick 8
+kpreach
+kreach
+kpkick 9
+kpreach
+kreach
+kpkick 10
+kpreach
+kreach
+kpkick 11
+kpreach
+kreach
+kpkick 12
+kpreach
+kreach
+kpkick 13
+kpreach
+kreach
+kpkick 14
+kpreach
+kreach
+kpkick 15
+kpreach
+kreach
+kpkick 16
+kpreach
+kreach
+kpkick 17
+kpreach
+kreach
+kpkick 18
+kpreach
+kreach
+kpkick 19
+kpreach
+kreach
+kpkick 20
+kpreach
+kreach
+kpkick 4
+# R01 909 + SOLID
+mkput none 0
+mkput 0 85
+mkput 1 50
+mkput 2 62
+mkput 3 15
+mkput 4 75
+mkput 5 55
+mkput 6 35
+mkput 7 55
+mkput 8 66
+mkput 9 43
+mkput 12 25
+mkput 13 25
+mkput 14 25
+mkput 15 20
+mkput 16 10
+mkput 18 -50
+mkput 22 66
+mkput 24 74
+mkput 28 1
+mkput 29 89
+mkput 33 1
+mkput 37 25
+mkput 45 1
+mkput 47 50
+mkput 48 100
+mkput 49 26
+mkput 50 45
+mkput 56 58
+mkput 58 42
+mkput 59 208
+mkput 61 25
+mkput 62 76
+mkput 63 42
+mkput 65 8
+mkput 66 3
+mkput 68 5
+mkput 69 -15
+mkput 71 10
+mkput 72 -6
+mkput 74 2
+mkput 82 2
+mkput 86 13
+mkput 87 -4
+mkput 89 -10
+mkput 90 7
+mkput 101 35
+mkput 106 1
+mkput 109 7
+mkput 110 40
+mkput 111 39
+mkput 115 25
+mkput 116 47
+mkput 127 2
+mkput 128 36
+wait 50
+kpreach
+kreach
+# R02 OLDSKOOL + DRIVEN
+mkput none 0
+mkput 0 90
+mkput 1 63
+mkput 2 42
+mkput 3 85
+mkput 4 85
+mkput 5 60
+mkput 6 50
+mkput 7 75
+mkput 8 47
+mkput 11 53
+mkput 16 15
+mkput 20 30
+mkput 28 5
+mkput 30 61
+mkput 33 3
+mkput 36 61
+mkput 38 1
+mkput 39 6
+mkput 45 1
+mkput 48 55
+mkput 49 85
+mkput 54 -29
+mkput 67 -6
+mkput 70 -22
+mkput 82 1
+mkput 85 2
+mkput 98 6
+mkput 109 7
+mkput 119 40
+mkput 127 2
+mkput 128 40
+wait 50
+kpreach
+kreach
+# R03 TERROR + BLAST
+mkput none 0
+mkput 0 90
+mkput 1 30
+mkput 2 92
+mkput 3 60
+mkput 4 70
+mkput 5 45
+mkput 6 45
+mkput 7 70
+mkput 8 53
+mkput 10 49
+mkput 12 35
+mkput 13 60
+mkput 14 20
+mkput 15 50
+mkput 16 20
+mkput 17 12
+mkput 18 -50
+mkput 28 3
+mkput 33 2
+mkput 45 1
+mkput 49 90
+mkput 50 30
+mkput 58 34
+mkput 59 208
+mkput 60 43
+mkput 66 8
+mkput 67 2
+mkput 69 -4
+mkput 71 3
+mkput 72 -4
+mkput 73 -5
+mkput 74 5
+mkput 81 93
+mkput 82 2
+mkput 84 61
+mkput 86 3
+mkput 101 12
+mkput 102 5
+mkput 106 2
+mkput 107 30
+mkput 109 7
+mkput 123 1
+mkput 124 60
+wait 50
+kpreach
+kreach
+# R04 LOW + ROAR
+mkput none 0
+mkput 0 57
+mkput 1 10
+mkput 2 68
+mkput 3 42
+mkput 8 17
+mkput 10 23
+mkput 11 70
+mkput 16 40
+mkput 17 5
+mkput 18 -50
+mkput 19 -29
+mkput 20 5
+mkput 33 1
+mkput 37 22
+mkput 49 52
+mkput 50 45
+mkput 58 60
+mkput 59 208
+mkput 62 100
+mkput 65 8
+mkput 66 3
+mkput 68 4
+mkput 69 -12
+mkput 71 10
+mkput 72 -10
+mkput 74 2
+mkput 75 3
+mkput 82 2
+mkput 87 -2
+mkput 91 9
+mkput 99 2
+mkput 106 3
+mkput 107 100
+mkput 109 7
+mkput 110 8
+mkput 111 43
+mkput 113 66
+mkput 114 64
+mkput 115 55
+mkput 118 3
+mkput 131 1
+wait 50
+kpreach
+kreach
+# R05 GRIT + SHORT
+mkput none 0
+mkput 0 85
+mkput 1 20
+mkput 2 72
+mkput 3 55
+mkput 4 73
+mkput 6 53
+mkput 7 48
+mkput 8 71
+mkput 10 67
+mkput 11 50
+mkput 12 97
+mkput 15 36
+mkput 16 1
+mkput 17 -18
+mkput 38 2
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 32
+mkput 50 34
+mkput 54 -30
+mkput 55 1
+mkput 56 42
+mkput 58 36
+mkput 59 208
+mkput 60 51
+mkput 61 56
+mkput 64 84
+mkput 65 9
+mkput 67 3
+mkput 68 -3
+mkput 72 -2
+mkput 74 2
+mkput 80 -64
+mkput 101 50
+mkput 106 4
+mkput 107 38
+mkput 108 90
+mkput 109 7
+mkput 113 68
+mkput 114 62
+mkput 116 56
+mkput 123 1
+mkput 124 70
+mkput 131 1
+mkput 132 79
+wait 50
+kpreach
+kreach
+# R06 KNOCK + HAVEN
+mkput none 0
+mkput 0 90
+mkput 1 38
+mkput 2 45
+mkput 3 60
+mkput 22 33
+mkput 23 1
+mkput 28 2
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 1
+mkput 34 95
+mkput 35 50
+mkput 36 55
+mkput 37 50
+mkput 45 1
+mkput 47 50
+mkput 48 100
+mkput 49 30
+mkput 50 31
+mkput 58 56
+mkput 59 208
+mkput 61 7
+mkput 62 100
+mkput 65 4
+mkput 66 9
+mkput 68 5
+mkput 69 -8
+mkput 71 9
+mkput 72 -3
+mkput 74 8
+mkput 79 -7
+mkput 82 1
+mkput 83 49
+mkput 84 16
+mkput 85 2
+mkput 86 -10
+mkput 90 13
+mkput 101 41
+mkput 106 1
+mkput 108 55
+mkput 109 7
+mkput 110 15
+mkput 112 23
+mkput 113 63
+mkput 114 67
+mkput 116 64
+mkput 131 1
+mkput 133 36
+mkput 135 -17
+wait 50
+kpreach
+kreach
+# R07 808 + HARD
+mkput none 0
+mkput 0 92
+mkput 1 8
+mkput 2 72
+mkput 3 45
+mkput 8 64
+mkput 10 29
+mkput 18 -50
+mkput 28 1
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 3
+mkput 34 75
+mkput 35 50
+mkput 36 50
+mkput 37 50
+mkput 38 2
+mkput 41 27
+mkput 43 87
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 50
+mkput 50 30
+mkput 51 -25
+mkput 52 -15
+mkput 53 5
+mkput 74 6
+mkput 76 3
+mkput 87 -7
+mkput 95 1
+mkput 101 10
+mkput 106 1
+mkput 108 100
+mkput 109 7
+mkput 110 79
+mkput 113 68
+mkput 127 2
+wait 50
+kpreach
+kreach
+# R08 DEEP + FAT
+mkput none 0
+mkput 0 92
+mkput 1 48
+mkput 2 46
+mkput 4 70
+mkput 5 45
+mkput 6 45
+mkput 7 70
+mkput 8 36
+mkput 16 25
+mkput 17 8
+mkput 18 -50
+mkput 26 2
+mkput 27 100
+mkput 33 1
+mkput 35 75
+mkput 41 27
+mkput 42 51
+mkput 49 62
+mkput 50 20
+mkput 55 3
+mkput 61 54
+mkput 62 20
+mkput 63 82
+mkput 64 63
+mkput 66 8
+mkput 67 -12
+mkput 69 -4
+mkput 70 -7
+mkput 71 3
+mkput 72 -4
+mkput 74 5
+mkput 101 65
+mkput 102 4
+mkput 104 4
+mkput 105 73
+mkput 106 4
+mkput 107 46
+mkput 109 7
+mkput 113 71
+mkput 114 60
+mkput 123 1
+mkput 125 39
+mkput 127 2
+mkput 130 97
+wait 50
+kpreach
+kreach
+# R09 REESE + ROUGH
+mkput none 0
+mkput 0 92
+mkput 1 46
+mkput 2 62
+mkput 12 93
+mkput 14 10
+mkput 15 36
+mkput 18 -1
+mkput 22 44
+mkput 26 3
+mkput 27 60
+mkput 28 2
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 2
+mkput 34 75
+mkput 35 50
+mkput 36 50
+mkput 37 50
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 48
+mkput 50 12
+mkput 55 3
+mkput 61 42
+mkput 62 100
+mkput 64 20
+mkput 65 5
+mkput 66 4
+mkput 67 -5
+mkput 68 8
+mkput 69 12
+mkput 71 -6
+mkput 74 4
+mkput 79 -8
+mkput 81 75
+mkput 82 1
+mkput 83 39
+mkput 88 9
+mkput 100 1
+mkput 101 10
+mkput 106 4
+mkput 107 46
+mkput 108 100
+mkput 109 7
+mkput 112 13
+mkput 113 71
+mkput 114 64
+mkput 115 66
+mkput 116 60
+wait 50
+kpreach
+kreach
+# R10 MOTOR + CLEAN
+mkput none 0
+mkput 0 92
+mkput 1 38
+mkput 2 70
+mkput 3 60
+mkput 4 80
+mkput 7 96
+mkput 16 20
+mkput 22 91
+mkput 26 5
+mkput 27 35
+mkput 28 3
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 3
+mkput 34 64
+mkput 49 20
+mkput 101 32
+mkput 102 10
+mkput 103 73
+mkput 106 1
+mkput 109 7
+mkput 114 58
+mkput 115 33
+mkput 120 67
+mkput 123 1
+mkput 125 39
+wait 50
+kpreach
+kreach
+# R11 GROWL + HEAVY
+mkput none 0
+mkput 0 92
+mkput 1 28
+mkput 2 52
+mkput 3 60
+mkput 22 4
+mkput 24 68
+mkput 26 4
+mkput 27 10
+mkput 28 5
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 41 27
+mkput 42 51
+mkput 49 26
+mkput 50 27
+mkput 52 -45
+mkput 54 -10
+mkput 56 28
+mkput 58 20
+mkput 59 208
+mkput 61 7
+mkput 62 70
+mkput 63 49
+mkput 64 20
+mkput 65 7
+mkput 66 5
+mkput 69 -13
+mkput 72 -6
+mkput 74 2
+mkput 88 1
+mkput 96 -2
+mkput 98 13
+mkput 101 31
+mkput 106 1
+mkput 108 28
+mkput 109 7
+mkput 110 19
+mkput 113 44
+mkput 123 1
+mkput 126 93
+mkput 135 -12
+wait 50
+kpreach
+kreach
+# R12 GRAVEL + FILTH
+mkput none 0
+mkput 0 92
+mkput 1 28
+mkput 2 85
+mkput 3 60
+mkput 26 6
+mkput 27 50
+mkput 28 6
+mkput 29 100
+mkput 30 50
+mkput 31 60
+mkput 32 80
+mkput 33 4
+mkput 34 75
+mkput 35 50
+mkput 36 50
+mkput 37 50
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 62
+mkput 50 20
+mkput 56 42
+mkput 58 36
+mkput 59 208
+mkput 61 62
+mkput 63 48
+mkput 64 84
+mkput 65 1
+mkput 66 8
+mkput 67 -15
+mkput 69 -4
+mkput 71 3
+mkput 72 -4
+mkput 73 1
+mkput 74 5
+mkput 76 3
+mkput 77 12
+mkput 82 1
+mkput 83 63
+mkput 84 61
+mkput 102 3
+mkput 105 43
+mkput 106 1
+mkput 108 90
+mkput 109 7
+mkput 113 68
+mkput 114 62
+mkput 115 36
+mkput 116 60
+mkput 117 73
+mkput 120 48
+wait 50
+kpreach
+kreach
+# R13 909 + SOLID
+mkput none 0
+mkput 0 85
+mkput 1 50
+mkput 2 62
+mkput 3 15
+mkput 4 75
+mkput 5 55
+mkput 6 35
+mkput 7 55
+mkput 12 25
+mkput 13 25
+mkput 14 25
+mkput 15 20
+mkput 16 10
+mkput 18 -50
+mkput 19 55
+mkput 26 2
+mkput 33 3
+mkput 35 77
+mkput 45 1
+mkput 47 50
+mkput 48 100
+mkput 49 26
+mkput 50 45
+mkput 58 42
+mkput 59 208
+mkput 61 25
+mkput 62 76
+mkput 63 42
+mkput 65 8
+mkput 66 3
+mkput 68 5
+mkput 69 -15
+mkput 71 10
+mkput 72 -6
+mkput 74 2
+mkput 86 3
+mkput 87 -4
+mkput 89 -9
+mkput 94 -3
+mkput 101 35
+mkput 102 6
+mkput 106 1
+mkput 107 45
+mkput 109 7
+mkput 110 40
+mkput 111 39
+mkput 115 25
+mkput 127 2
+mkput 129 55
+wait 50
+kpreach
+kreach
+# R14 OLDSKOOL + DRIVEN
+mkput none 0
+mkput 0 90
+mkput 1 63
+mkput 2 42
+mkput 3 85
+mkput 4 85
+mkput 5 60
+mkput 6 50
+mkput 7 75
+mkput 16 15
+mkput 20 30
+mkput 38 7
+mkput 39 16
+mkput 41 18
+mkput 45 1
+mkput 47 49
+mkput 49 85
+mkput 51 -11
+mkput 61 34
+mkput 63 38
+mkput 88 9
+mkput 96 -3
+mkput 109 7
+mkput 110 50
+mkput 111 95
+mkput 118 1
+mkput 123 1
+mkput 126 97
+mkput 131 1
+mkput 134 95
+wait 50
+kpreach
+kreach
+# R15 TERROR + BLAST
+mkput none 0
+mkput 0 90
+mkput 1 30
+mkput 2 92
+mkput 3 60
+mkput 4 70
+mkput 5 45
+mkput 6 45
+mkput 7 70
+mkput 12 35
+mkput 13 60
+mkput 14 20
+mkput 15 50
+mkput 16 20
+mkput 17 12
+mkput 18 -50
+mkput 19 30
+mkput 28 3
+mkput 31 48
+mkput 33 2
+mkput 34 94
+mkput 41 16
+mkput 49 90
+mkput 50 30
+mkput 58 34
+mkput 59 208
+mkput 65 -5
+mkput 66 8
+mkput 68 7
+mkput 69 -4
+mkput 71 3
+mkput 72 -4
+mkput 74 5
+mkput 86 -7
+mkput 89 -5
+mkput 93 -12
+mkput 94 -2
+mkput 101 12
+mkput 106 2
+mkput 107 30
+mkput 109 7
+wait 50
+kpreach
+kreach
+# R16 LOW + ROAR
+mkput none 0
+mkput 0 57
+mkput 1 10
+mkput 2 68
+mkput 3 42
+mkput 8 17
+mkput 9 63
+mkput 10 23
+mkput 11 70
+mkput 12 93
+mkput 16 40
+mkput 17 5
+mkput 18 -50
+mkput 19 -29
+mkput 20 5
+mkput 45 1
+mkput 48 60
+mkput 49 52
+mkput 50 45
+mkput 52 -16
+mkput 58 60
+mkput 59 208
+mkput 61 38
+mkput 62 100
+mkput 64 14
+mkput 65 8
+mkput 66 3
+mkput 68 4
+mkput 69 -12
+mkput 71 10
+mkput 72 -10
+mkput 74 2
+mkput 100 1
+mkput 106 3
+mkput 107 100
+mkput 109 7
+mkput 113 66
+mkput 119 39
+wait 50
+kpreach
+kreach
+# R17 GRIT + SHORT
+mkput none 0
+mkput 0 85
+mkput 1 20
+mkput 2 72
+mkput 3 55
+mkput 4 73
+mkput 6 53
+mkput 7 48
+mkput 8 71
+mkput 10 67
+mkput 11 50
+mkput 16 1
+mkput 22 33
+mkput 23 2
+mkput 25 57
+mkput 28 5
+mkput 32 17
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 32
+mkput 50 34
+mkput 54 -30
+mkput 56 42
+mkput 58 36
+mkput 59 208
+mkput 61 56
+mkput 64 84
+mkput 65 9
+mkput 67 3
+mkput 68 -3
+mkput 72 -2
+mkput 74 2
+mkput 87 4
+mkput 89 -14
+mkput 93 -8
+mkput 99 2
+mkput 101 50
+mkput 102 3
+mkput 103 67
+mkput 106 4
+mkput 107 38
+mkput 108 90
+mkput 109 7
+mkput 113 68
+mkput 114 62
+mkput 116 56
+mkput 117 71
+mkput 123 1
+mkput 127 2
+mkput 129 54
+wait 50
+kpreach
+kreach
+# R18 KNOCK + HAVEN
+mkput none 0
+mkput 0 90
+mkput 1 38
+mkput 2 45
+mkput 3 32
+mkput 4 95
+mkput 7 98
+mkput 8 63
+mkput 11 50
+mkput 12 96
+mkput 13 51
+mkput 16 13
+mkput 17 -24
+mkput 20 18
+mkput 26 5
+mkput 27 50
+mkput 28 2
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 1
+mkput 34 95
+mkput 35 50
+mkput 36 55
+mkput 37 50
+mkput 45 1
+mkput 47 50
+mkput 48 100
+mkput 49 30
+mkput 50 31
+mkput 58 56
+mkput 59 208
+mkput 61 44
+mkput 62 100
+mkput 65 4
+mkput 66 9
+mkput 68 5
+mkput 69 -8
+mkput 71 9
+mkput 72 -3
+mkput 74 8
+mkput 76 4
+mkput 77 12
+mkput 82 1
+mkput 83 49
+mkput 84 16
+mkput 101 41
+mkput 106 1
+mkput 108 55
+mkput 109 7
+mkput 110 15
+mkput 113 63
+mkput 114 67
+mkput 116 64
+mkput 127 2
+mkput 130 86
+mkput 131 1
+mkput 135 -24
+wait 50
+kpreach
+kreach
+# those two in MORE, on R18: in use, their words and their values, turned; SCREAM's with its AMOUNT at 0 turn too, unheard, the SUB's row is there under a type alone
+more SCREAM
+expect kdim 0
+card K2 KEEP_SUB=74_HZ
+card K3 FROM=620_HZ
+card K4 PUSH=0
+turn K2 5
+turn K3 3
+turn K4 2
+wait 60
+card K2 KEEP_SUB=87_HZ
+card K3 FROM=732_HZ
+card K4 PUSH=+4
+shot kickreach_scream.png
+more SUB
+expect kdim 0
+card K2 TONE=32%
+turn K2 1
+wait 60
+card K2 TONE=34%
+shot kickreach_sub.png
+mkput 61 0
+more SCREAM
+expect kdim 1
+nh K2 SCREAM_IS_OFF
+# R19 808 + HARD
+mkput none 0
+mkput 0 92
+mkput 1 8
+mkput 2 72
+mkput 3 45
+mkput 12 88
+mkput 13 54
+mkput 18 -50
+mkput 28 1
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 3
+mkput 34 75
+mkput 35 50
+mkput 36 50
+mkput 37 50
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 50
+mkput 50 30
+mkput 58 32
+mkput 59 209
+mkput 74 3
+mkput 80 -59
+mkput 87 5
+mkput 88 1
+mkput 91 11
+mkput 92 -2
+mkput 95 2
+mkput 101 10
+mkput 106 1
+mkput 108 100
+mkput 109 7
+mkput 113 68
+mkput 131 1
+mkput 134 96
+wait 50
+kpreach
+kreach
+# R20 DEEP + FAT
+mkput none 0
+mkput 0 92
+mkput 1 48
+mkput 2 46
+mkput 4 70
+mkput 5 45
+mkput 6 45
+mkput 7 70
+mkput 16 25
+mkput 17 8
+mkput 18 -50
+mkput 26 2
+mkput 27 100
+mkput 28 1
+mkput 31 55
+mkput 33 2
+mkput 45 1
+mkput 46 38
+mkput 49 62
+mkput 50 20
+mkput 55 3
+mkput 61 54
+mkput 62 20
+mkput 63 82
+mkput 66 8
+mkput 67 10
+mkput 69 -4
+mkput 71 3
+mkput 72 -4
+mkput 74 5
+mkput 75 -5
+mkput 101 65
+mkput 106 4
+mkput 107 46
+mkput 108 88
+mkput 109 7
+mkput 113 71
+mkput 114 60
+mkput 127 2
+wait 50
+kpreach
+kreach
+# R21 REESE + ROUGH
+mkput none 0
+mkput 0 92
+mkput 1 46
+mkput 2 62
+mkput 4 83
+mkput 5 32
+mkput 26 3
+mkput 27 60
+mkput 28 2
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 33 2
+mkput 34 75
+mkput 35 50
+mkput 36 50
+mkput 37 50
+mkput 41 25
+mkput 43 76
+mkput 45 1
+mkput 46 50
+mkput 47 50
+mkput 48 100
+mkput 49 48
+mkput 50 12
+mkput 53 6
+mkput 55 3
+mkput 61 42
+mkput 62 100
+mkput 64 20
+mkput 65 5
+mkput 66 4
+mkput 68 8
+mkput 69 12
+mkput 71 -6
+mkput 74 4
+mkput 76 4
+mkput 101 10
+mkput 106 4
+mkput 107 46
+mkput 108 100
+mkput 109 7
+mkput 113 71
+mkput 114 64
+mkput 115 66
+mkput 116 60
+wait 50
+kpreach
+kreach
+# R22 MOTOR + CLEAN
+mkput none 0
+mkput 0 92
+mkput 1 38
+mkput 2 70
+mkput 3 60
+mkput 16 20
+mkput 22 57
+mkput 25 77
+mkput 26 5
+mkput 27 35
+mkput 28 3
+mkput 29 100
+mkput 30 50
+mkput 31 50
+mkput 32 50
+mkput 45 4
+mkput 46 63
+mkput 49 20
+mkput 54 -18
+mkput 61 27
+mkput 88 4
+mkput 92 -3
+mkput 102 5
+mkput 104 7
+mkput 106 1
+mkput 107 49
+mkput 109 7
+mkput 113 74
+mkput 131 1
+mkput 132 82
+mkput 133 35
+wait 50
+kpreach
+kreach
