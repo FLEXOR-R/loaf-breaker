@@ -1079,16 +1079,16 @@ have until you turn them. Each kick its own, kept with SAVE, copied with SEL + A
 | K2 SUB | Its low end is | COLOUR (BODY › SUB K4) |
 | --- | --- | --- |
 | 909 | The round sine | – |
-| SAW | Leaning waves, long and short: fat | How far they lean |
+| SAW | Fatter, with an edge: leaning waves, long and short | How far they lean |
 | DEEP | Another wave one time in two: a second SUB an octave under | How much of it |
 | REESE | Two SUBs a little apart, turning against each other | How far apart |
 | GROWL | Torn at each of its waves: it growls under the kick | How torn |
-| MOTOR | An engine, its pulses in the tempo | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (it slows down and dies) |
-| GRAVEL | Torn another way at each wave: broken concrete | How torn |
-| PITCH DN | It falls onto the note again at each step, a lump of the kick's dirt with it: small kicks rolling behind the kick | 1/32, 1/16T, 1/16, 1/8T, 1/8, STALL (each step twice as long as the last) |
+| MOTOR | In pulses, in the tempo | 1/32, 1/16T, 1/16, 1/8T, 1/8, SLOWING (each pulse further from the last) |
+| GRAVEL | Torn another way at each wave: rough and broken up | How torn |
+| PITCH DN | It falls onto the note again at each step, a lump of the kick's dirt with it: small kicks rolling behind the kick | 1/32, 1/16T, 1/16, 1/8T, 1/8, SLOWING (each step twice as long as the last) |
 | PITCH UP | The note and the dirt climb together over each step, then start again from the bottom | 1/32, 1/16T, 1/16, 1/8T, 1/8, RUSH (three climbs, each shorter) |
-| MOTOR UP | An engine pulling away: its strokes closer and closer until the next kick, the note climbing with them | 3, 4 or 6 strokes a beat; 2+2, 3+3, 2+2+2: the run two or three times a beat |
-| CRACKLE | Something loose that the SUB throws about: it knocks, never twice alike, the same at every kick | How often and how bright: 22 to 16 knocks a second, their note climbing |
+| MOTOR UP | Pulses that speed up until the next kick, the note climbing with them | 3, 4 or 6 pulses a beat; 2+2, 3+3, 2+2+2: the run two or three times a beat |
+| CRACKLE | Knocks scattered over it, never twice alike, the same at every kick | How often and how bright: 22 to 16 knocks a second, their note climbing |
 | GRIND | Two dirts by turns: half of each step in the kick's own dirt, half in a low growl | 1/32, 1/16T, 1/16, 1/8T, 1/8, 3+3+2 |
 
 | K3 PUNCH | The note falls | Its own knob (ATTACK › PUNCH K4) |
@@ -1098,7 +1098,7 @@ have until you turn them. Each kick its own, kept with SAVE, copied with SEL + A
 | WOOD | A short low tone, then let go | FALL: how softly |
 | WHIP | From very high, at once | BODY: the SUB's own fall kept under it |
 | STAIRS | Down in steps | FLOORS: how many |
-| RIP | Torn on the hit, the same at every hit | GRAIN |
+| RIP | Rough on the hit, the same at every hit | GRAIN |
 | DOUBLE | Twice, like a flam | BODY |
 
 With a PUNCH mode, ATTACK › PUNCH is its page: K1 **DEPTH** (0: the 909's way, 100 %: the mode's alone), K2 **HEIGHT**
@@ -1125,8 +1125,8 @@ any of the twelve bases through any of the twelve dirts, all as loud as the kick
 
 | Knob | Does |
 | --- | --- |
-| K1 BASE | OWN (this kick's, as it came), then 909, OLDSKOOL, TERROR, GRONDE, BETON, HAMMER, BOMB, DEEP, REESE, MOTOR, GROWL, GRAVEL |
-| K2 DIRT | OWN, then CLEAN, BLAST, GRAS, BETON, HAVEN, SLEDGE, ROAR, BRUT, KICK 12, TERROR, FILTH, SHOT |
+| K1 BASE | OWN (this kick's, as it came), then 909, OLDSKOOL, TERROR, LOW, GRIT, KNOCK, 808, DEEP, REESE, MOTOR, GROWL, GRAVEL: each called by the part that makes it |
+| K2 DIRT | OWN, then CLEAN, BLAST, FAT, SOLID, HAVEN, HEAVY, ROAR, ROUGH, LIVE, HARD, FILTH, SHORT: each called by how it sounds |
 | K3 DARK RAW | Left DARK (its highs closed), right RAW (opened, rougher) |
 | K4 DICE | Right: another kick, a base, a dirt and both moved a little. Left: the one before, down to the kick as it was |
 
