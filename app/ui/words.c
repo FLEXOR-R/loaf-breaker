@@ -39,9 +39,194 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 #define T_SCREEN "SCREEN"
 #define T_RESET "RESET"
 
-/* ---- the pages' sentences (the header's second line, 3.5 s), a part each, and the words of their messages */
+/* ---- THE PAGES: a door's two tables, one line a part (ui/page.h: .say the header's second line, .part the chip under the tabs).
+ * Widths, checked by tools/words_check.py: a sentence 212 px in FONT_XS; a chip, a card's name and its value, 50 px in FONT_T; a line
+ * in the cards' place 228 px in FONT_T, 212 where it can be; a message of the header 212 a line. Each group is its step's (SPEC 11.5);
+ * a table nobody reads yet costs no flash. */
+
+/* HOME, SEQ, ENV: S1b, S1c, S1d */
+static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
+static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
+static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
+static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};
+static const char *const KQ_SAY[1] = {"WRITE THE RHYTHMS OF HOME, KICKS"};
+#define DP_LINE "SEL + ENV: A BUILD, THEN THE DROP"
+static const char *const DP_SAY[3] = {DP_LINE, DP_LINE, DP_LINE};
+static const char *const DP_PART[3] = {"BUILD", "AFTER", "SOUND"};
+static const char *const CN_SAY[1] = {"PATTERNS ONE AFTER ANOTHER"};
+
+/* EDIT, KICK (S2): the door kp's thirty parts, in ROW[]'s order. The five a stage has while it is in use, at its row's end: no sentence of
+ * the SPEC's, S1a's words */
+static const char *const KP_SAY[30] = {
+    "THREE CHOICES MAKE THE KICK", "A BASE PUSHED THROUGH A DIRT", "EVEN THE TWENTY, OR JUST THIS ONE", "THE REST OF WHAT A KICK CAN USE",
+    "THE FIRST MOMENT, LAID ON TOP", "THE THUMP ON TOP OF THE SUB", "A SHORT KNOCK BESIDE THE HIT",
+    "THE LOW WAVE THAT CARRIES IT", "FROM HOW HIGH IT FALLS, AND WHERE TO", "ROUND OR SQUARE, HELD, UNEVEN", "A BASS BETWEEN THE KICKS",
+    "A DIRTY LAYER OVER THE SUB",
+    "WHAT RINGS AFTER THE HIT", "WHERE THE KICK STOPS", "CHOPPED, AND THE ROLLS' SUB", "ANOTHER KICK'S ATTACK ON THIS ONE",
+    "THE WHOLE KICK PUSHED HARD", "THE SHAPE, FINER", "A SECOND ONE, FOR THE HIGHS", "OVERTONES ADDED BEFORE THE DIRT",
+    "AN AMP WITH ITS OWN CHARACTER", "THE LOWS KEPT OUT OF THE DIRT", "THE FINAL CLIP", "THE DIRT'S OWN WAVE, AND WHERE IN IT",
+    "THE DRIVE MOVES WHILE IT RINGS",
+    "BEFORE THE DIRT: IT SHAPES IT", "BETWEEN DRIVE AND DISTO", "AFTER THE DIRT",
+    "AN EFFECT ON THIS KICK ALONE", "A SECOND ONE, AFTER FX1"};
+static const char *const KP_PART[30] = {
+    "SOUND", "MAKE", "LEVEL", "MORE", "HIT", "PUNCH", "TOK", "SUB", "PITCH", "SHAPE", "BASS", "GRIT", "TAIL", "END", "GATE", "STACK",
+    "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "DRIVE ENV", "PRE EQ", "MID EQ", "KICK EQ", "FX1", "FX2"};
+#define KP_WT "WT"                       /* (WAVE's chip while DRIVE ENV is there too: nine names) */
+#define KP_NEW "K2 K3 K4: NEW SUBS, PUNCHES, HITS"   /* (SOUND's sentence on a 909, 909, CLICK) */
+
+/* EDIT, the drums and the break (S3) */
+#define DR_LINE "THE SNARE, THE HAT, THE CLAP"
+static const char *const DR_SAY[6] = {DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE};
+static const char *const DR_PART[6] = {"SOUND", "SHAPE", "SOUND", "SHAPE", "SOUND", "SHAPE"};
 static const char *const BP_SAY[1] = {"HOW THE BREAK STRETCHES AND CHANGES"};
-#define BP_KEEP "KEEP LENGTH FIRST"
+#define BP_PITCH " SEMITONES: OCT- OCT+"   /* (after the pitch and its sign, large) */
+
+/* FX, LFO (S4) */
+static const char *const FX_SAY[BRK_NFXT] = {   /* (by what is in the slot: the door's own .say follows its four) */
+    [FXT_DRIVE] = "PUSHED AND CLIPPED", [FXT_CRUNCH] = "FEWER BITS, A LOWER RATE", [FXT_EQ] = "LOW, MID, HIGH",
+    [FXT_MBCOMP] = "THREE BANDS HELD TIGHT", [FXT_EMPTY] = "", [FXT_FILTER] = "", [FXT_PUNCH] = "", [FXT_FLANGER] = "", [FXT_RING] = "",
+    [FXT_TREMOLO] = "", [FXT_REVERB] = "", [FXT_DELAY] = "", [FXT_TAPE] = "", [FXT_CLIP] = ""};
+static const char *const SP_SAY[1] = {"ECHO AND REVERB ON THE BREAK"};
+static const char *const MIX_SAY[5] = {"HOW LOUD EACH SOUND IS", "THE BREAK'S KICK, SNARE, HAT", "THE BREAK STEPS BACK FOR THE KICK",
+    "THE SNARE TAKES THE KICK'S ATTACK", "THE LAST THING BEFORE THE OUTPUT"};
+
+/* HOME's SPLIT and CHAOS, ARP, GLO (S5). MOTION's sentence is S1a's: the SPEC has none */
+static const char *const ST_SAY[1] = {"TWO BREAKS TAKE TURNS IN THE LOOP"};
+#define CH_LINE "ODD SLICES, THE SAME EVERY LOOP"
+static const char *const CH_SAY[4] = {CH_LINE, CH_LINE, CH_LINE, CH_LINE};
+static const char *const CH_PART[4] = {"HOW MUCH", "WHERE", "FILL", "GENERATOR"};
+static const char *const OV_SAY[1] = {"HOLD A WHITE KEY: AN EFFECT ON TOP"};
+#define KY_LINE "WHAT EACH BLACK KEY DOES"
+static const char *const KY_SAY[3] = {KY_LINE, KY_LINE, KY_LINE};
+static const char *const KY_PART[3] = {"PLAIN", "SEL +", "REC +"};
+#define KN_LINE "WHAT K1-K4 TURN WITH SEL OR REC"
+static const char *const KN_SAY[3] = {KN_LINE, KN_LINE, KN_LINE};
+static const char *const KN_PART[3] = {"SEL +", "REC +", "HOME K4"};
+static const char *const MO_SAY[2] = {"KNOB TURNS RECORDED IN THE PATTERN", "HOW LONG IT RUNS, HOW IT RECORDS"};
+static const char *const MO_PART[2] = {"MOTION", "SETTINGS"};
+static const char *const GL_SAY[3] = {"IN TIME WITH OTHER MACHINES", "THE MACHINE ITSELF", "HOW IT LOOKS"};
+static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
+
+/* ---- THE FOOT: one line in the cards' place, 1.5 s (common.c foot_say), or under a picture (LOWER CASE of a number: the page adds it) */
+
+/* SEL's and REC's cards, PLAY without a sound (S1d) */
+static const char *const CARD_TOP[2] = {"HOLD SEL AND:", "HOLD REC AND:"};
+static const char *const CARD_ROW[3][3] = {{"SELECT", "TEMPO", "BREAK TIME"}, {"ALGORITHM", "BREAK", "BRK SEQ"},
+    {"PRESETS", "KICK", "PATTERN"}};     /* (the encoder, SEL's, REC's; on EDIT's KICK SEL's PRESETS is the pattern) */
+static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};   /* (the two words only on LOAF's own keys) */
+#define CARD_OCT "OCT- SPL   OCT+ BMX"
+#define CARD_COPY "ARP: COPY THIS KICK"  /* (SEL's: what its page copies, what it clears) */
+#define CARD_CLEAR "REC: CLEAR THIS ROW"
+#define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
+#define CARD_REC "TO RECORD: SEQ, THEN REC"
+#define MU_SPK "SPEAKER IS OFF: GLO, SETUP"
+#define MU_MASTER "MASTER IS AT ZERO"
+#define MU_MIX "BREAK AND KICK ARE AT 0: LFO"
+
+/* what a page's picture says when a black key, or nobody, holds something off (every page) */
+#define OFF_CHS "OFF BY THE CHS KEY"
+#define OFF_BSQ "OFF BY THE BSQ KEY"
+#define FX_MUTED "MUTED"                 /* (LEVELS' FX card while SEL + FX has it silent) */
+
+/* HOME, BRK SEQ (S1b); KICK KEYS, PATTERN (S1c); CHAIN (S1d) */
+#define PL_NAME0 "THE BREAK"             /* (its wheel's first: no BRK SEQ in this pattern) */
+#define PL_KEPT "KEPT AS BP"             /* (then its number) */
+#define PL_FULL "NOT KEPT"
+#define PL_FULL2 "CLEAR A BP FIRST"
+#define PL_BACK "PRESET BACK"
+#define PL_CLEAR "THIS BP: K4, LEFT"
+#define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
+#define KQ_BASE "BASE STAYS: K1, A BANK"
+#define CN_PLAYS "PLAYS WITH 4 OR 8"
+
+/* the kick (S2) */
+#define K_FIRST " FIRST"                 /* (after the name of the knob a card waits for: DISTO FIRST) */
+#define K_NOTE "NOTE SETS IT: BODY, PITCH"
+#define K_CLEAN "CLEAN SETS IT: TAIL"
+#define K_OFF "SWITCHED OFF: TURN A KNOB"
+#define K_WHOLE "A WHOLE KICK: GLO, RESET"
+
+/* the drums, the break (S3) */
+#define DR_LAB "MADE IN THE LAB: ITS BASE SOUND"
+#define DR_WHOLE "ALL THE DRUMS: GLO, RESET"
+#define BP_KEEP "KEEP LENGTH FIRST"      /* (evo/b0's GRAIN; it goes with S3's STRETCH) */
+
+/* FX, SPACE, DUCK (S4) */
+#define FX_MORE "MORE: THE STUDIO"
+#define SP_NOFX "NO EFFECT ON"
+#define SP_FADER "THE FX FADER IS AT 0: LFO"
+#define SP_MUTED "EFFECTS MUTED: SEL + FX"
+#define DK_DRUMS "DRUMS ONLY"
+
+/* SPLIT, CHAOS, KNOBS, GLO, RESET (S5) */
+#define ST_OFF "K1: ON, B PLAYS TOO"
+#define CH_FIRST "CHAOS FIRST: HOW MUCH, K1"
+#define CH_FILL "FILL FIRST: K1"
+#define CH_KEY "COMES: THE SHR KEY"
+#define CH_COMES "COMES: EVERY "         /* (then 4 BARS) */
+#define CH_NEVER "NEVER: K2"
+#define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
+#define KN_ALL "ALL KICKS"
+#define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
+#define GL_NOTES "NOTES IN: K3"
+#define GL_KNOBS "K1 TO K4"
+static const char *const RS_WHAT[8] = {"THIS KICK", "ALL KICKS", "THE DRUMS", "FX AND MIX", "KEYS AND KNOBS", "READY SCENES", "WIPE MEMORY",
+    "EVERYTHING"};
+#define RS_WIPE "EVERY SETTING AND SAMPLE. YOUR BREAKS STAY"
+#define RS_TO "TO "                      /* (then P9-P16, C2, C3) */
+#define RS_NONE "NO EIGHT EMPTY PATTERNS TOGETHER"
+#define RS_STOP "STOP FIRST"
+#define RS_ONE "ONE BACK: ADD THEM, COPY IT"
+
+/* A BLACK KEY THAT DOES NOTHING (S5, SPEC 3.4): held.c's `why`, said once a press */
+#define WY_DRV "DRIVE IS OFF: EDIT, DIST"
+#define WY_DST "DISTO IS OFF: EDIT, DIST"
+#define WY_SDR "SUB DRIVE IS OFF: EDIT, DIST"
+#define WY_SCR "SCREAM IS OFF: EDIT, DIST"
+#define WY_WRK "WRECK IS OFF: EDIT, DIST"
+#define WY_XSB "X FREQ IS OFF: EDIT, DIST"
+#define WY_PEQ "PRE EQ IS FLAT: EDIT, EQ"
+#define WY_MEQ "MID EQ IS FLAT: EDIT, EQ"
+#define WY_MOD "A 909: NOTHING TO SWITCH"
+#define WY_KICK "NO KICK IN P"           /* (then its number and WY_KICK2) */
+#define WY_KICK2 ": SEQ"
+#define WY_BSQ "THIS BP IS EMPTY: HOME, BRK SEQ"
+#define WY_CHS "CHAOS IS AT 0: K3"
+#define WY_SHR "NO FILL PICKED: K1"
+#define WY_SHR2 "EVERY IS OFF: K2"
+#define WY_BMX "BRK MIX IS FLAT: LFO"
+#define WY_DRUMS "DRUMS ARE AT 0: LFO"
+#define WY_ARP "THIS KEY IS OFF: TURN K1"
+#define WY_ARP2 "AMOUNT IS AT 0: K2"
+#define WY_MOT "NO MOTION RECORDED HERE"
+
+/* ---- THE HEADER'S MESSAGES of two lines (common.c head_say: a pair, texts that stay in the flash) */
+#define HD_SEL "HOLD SEL"                /* (what copies, pastes, clears, takes back: never locked) */
+#define HD_DROP "AT THE DROP"            /* (S1d: the build's own line) */
+#define HD_NEXT "NEXT: P"                /* (S1d: AFTER's card; then its number) */
+#define HD_ALIEN "ANOTHER VERSION'S SAVE", "ITS BREAKS HAVE OTHER NUMBERS"   /* (S1d: once a power-on) */
+#define HD_TRACKS "YOUR TRACKS WERE SONGS", "CHAIN PLAYS PATTERNS IN ORDER"  /* (S1d: once, at CHAIN's first opening) */
+#define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (S6: SELECT's first three turns on HOME, an update) */
+#define HD_FAST "REC + SELECT", "THE BREAK AT HALF SPEED"                    /* (S6: the tempo past 200, a new FM-1) */
+
+/* ---- WORDS THAT CHANGE on the kick (SPEC 2.2): S2 for the pages, S5 for SK_NAME, SK_SHORT, SKN_NAME, PK_NAME: today's word, ours */
+static const char *const WORD_NEW[5][2] = {{"D+ DRIVE", "GAIN"}, {"D+ TYPE", "TYPE"}, {"D+ SCRCH", "SCREECH"}, {"DARK / RAW", "TONE"},
+    {"GLUE", "LAST"}};
+
+/* ---- WHAT'S NEW (S6, SPEC 8.1; ui/screen.c news_draw keeps 0.9.138's until then): a button's box and its line; "" a line alone */
+#define NEWS_L 12u
+static const char *const NEWS_NEXT[2][NEWS_L][2] = {
+    {{"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "THE TABS, ON EVERY PAGE"},
+     {"SEL", "SEL + SELECT: THE TEMPO"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"},
+     {"REC", "STARTS ON SEQ, STOPS ANYWHERE"}, {"ENV", "DROP. CHAIN: PATTERNS IN ORDER"}, {"GONE", "LABS, ROOM, TRACKS, TUTORIAL"},
+     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}},   /* (0: the line this save needs) */
+    {{"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"HOME", "PERFORM, KICKS, AND BACK"},
+     {"EDIT", "THE KICK, THEN THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
+     {"FX", "SPACE: ECHO, REVERB, THE BREAK"}, {"GLO", "RESET: EIGHT THINGS"}, {"GONE", "SECOND PAGES, HOME HELD"},
+     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}}};   /* (the CUSTOMs') */
+static const char *const NEWS_SAVE[4] = {"YOUR TRACKS NO LONGER PLAY: SEE CHAIN", "A LAB DRUM PLAYS ITS BASE SOUND", "DRUMS WITH ROOM ARE DRY NOW",
+    "GLO, RESET, READY SCENES: TRY EIGHT"};   /* (the first that is true) */
+static const char *const NEWS_BEG[2] = {"HOME", "GENERATOR: NOW IN CHAOS, LAST"};   /* (a BEGINNER's save: in GONE's place) */
 
 /* ---- the first steps: a new FM-1's six hints (ui/screen.c hint_frame): the button that blinks, or whose keys; the header's two lines */
 #define HK_WHITE 1u

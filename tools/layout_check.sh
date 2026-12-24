@@ -11,6 +11,8 @@ set -u
 cd "$(dirname "$0")/.."
 H=app/build/host/loaf-breaker_host
 OUT=${1:-app/build/layout}
+python3 tools/words_check.py; WORDS=$?   # (24 Dec 2026: every sentence of ui/words.c, those no scenario draws too)
+[ $WORDS -le 1 ] || exit 2
 rm -rf "$OUT"; mkdir -p "$OUT/shots"
 if [ -n "${LC_SC:-}" ]; then SC=$(printf '%s\n' $LC_SC); else SC=$(python3 tools/ci.py list) || exit 2; fi   # (LC_SC: these scenarios alone)
 SC=$(printf '%s\n' "$SC" | grep -vE '^(loafrain|sfxset)( |$)')
@@ -81,3 +83,5 @@ if bad or end < n or not looked:
     sys.exit(2)
 sys.exit(1 if seen else 0)
 PY
+L=$?; [ $L -eq 0 ] && L=$WORDS
+exit $L

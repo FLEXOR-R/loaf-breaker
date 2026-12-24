@@ -142,6 +142,13 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("%s text \"%s\"%s\n", hit ? "  ok" : "FAIL", w, no ? " (none wanted)" : "");
         return 1;
     }
+    if (!strcmp(cmd, "tw")) {            /* tw TEXT: its width in FONT_XS, FONT_T, FONT_B (tools/words_check.py) */
+        char w[96];
+        snprintf(w, sizeof w, "%s", strstr(plat_host_line, "tw") + 3);
+        w[strcspn(w, "\r\n")] = 0;
+        printf("TW %d %d %d %s\n", (int)text_w(&FONT_XS, w), (int)text_w(&FONT_T, w), (int)text_w(&FONT_B, w), w);
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */
