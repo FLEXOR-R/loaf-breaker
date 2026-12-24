@@ -19,6 +19,21 @@
   built-in's name. From a built-in to the next, the player's own FX section stays, as ever. Scenario presetcopy.
 - RESET › KICK TONE (24 Dec 2026): the GAINs of the kick's three EQs (PRE EQ, MID EQ, KICK EQ) at 0, their FREQ and Q,
   the SUB SPLIT and GLUE kept, FX1 and FX2 empty (only the KICK EQ went flat). Scenario kicktone.
+- SOUND's PRESET, MAKE's BASE, DIRT, DICE start from OWN (24 Dec 2026, the next LOAF BREAKER's S2, SPEC 2.2): each wheel's left end is the
+  kick as it was before THAT wheel was turned. PRESET: OWN, then the eleven built-in ones (KICK_PRESET_ORD), an end each side; COPY K1-K20, past
+  them till then, went (SEL + ARP copies). ui/make2.c `kpre_turn kpre_text kpre_norm`; the kick is kept whole in MAKE's place (`mk_t`: its fourteen
+  stores and its switches, `mk_whole`; `pre` the built-in over it; the six kicks touched last, RAM only: a power-off, a copy, RESET KICK: its own),
+  so one place serves both: a BASE turned over a built-in makes that one its OWN, a PRESET over a kick made keeps the kick made. A built-in is
+  itself on whatever kick it is put: every store it doesn't set at rest, the KICK EQ's LEVEL and FREQ, CLEAN SUB, BASS, MORPH with them (they
+  stayed under its name while there was no way back); kept: the volume, the steps, FX1, FX2, the knobs' functions. The card says OWN until the
+  wheel is turned: the built-in a kick came from (0.9.2, `kick_lab_t.pre`) is no longer on the page, `kpre_mem` still knows it (S6: is that
+  memory still as built?). TONE is DARK / RAW's name on the screen (the Studio still reads DARK RAW, `K2_NAME`), its middle 0, where it stops a
+  moment as at an OFF. Its first bar was the VOLUME's. Scenarios kickown, presetcopy, kick20, kickkeep; probe mkpre, commands kfn, mkmake, memhash.
+- The names of the sounds (24 Dec 2026, FLEXOR: "On va quand même trouver des noms un petit peu moins bizarres"): plain words, SUB, PUNCH, HIT and the few words each
+  says, a list a line in ui/kick2.c (`K2_MODE K2_SAY K2_MOTOR`); BASE, DIRT the first two lines of tools/make_kicks.json (then `python3 tools/make_kicks.py
+  app/ui/make2_tab.h`: 8 letters, none twice). Working names until FLEXOR says; what is saved is a place in the list, never moved. BASE 909 OLDSKOOL
+  TERROR LOW GRIT KNOCK 808 DEEP REESE MOTOR GROWL GRAVEL (were GRONDE BETON HAMMER BOMB), DIRT CLEAN BLAST FAT SOLID HAVEN HEAVY ROAR ROUGH LIVE HARD
+  FILTH SHORT (were GRAS BETON SLEDGE BRUT KICK 12 TERROR SHOT); COLOUR's STALL is SLOWING.
 - A PRESET tab first (29 Nov 2026, FLEXOR: "le même principe du préset qui prend le premier carré du premier onglet ...
   un onglet uniquement préset ... si pas de place dans les onglets de kick, mettre juste un p"): ui/kick.c KSECTS 8, the
   first section "P" {KP_PRESET} (ATTACK from CLICK: 7 8 3 4 30 33; ui.kpos[8]); EXPERT's drums the first section

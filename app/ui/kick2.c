@@ -17,17 +17,19 @@ static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DI
 #define K2_MODES 12u                     /* (the longest of the three lists) */
 static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
 _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
+/* THEIR NAMES, a list a line: changed here and nowhere else (24 Dec 2026, FLEXOR: plain words a hardcore producer uses for a sound; working
+ * names until they say; MAKE's: tools/make_kicks.json's first lines). What is saved is their place, never moved */
 static const char *const K2_MODE[3][K2_MODES] = {
     {"909", "SAW", "DEEP", "REESE", "GROWL", "MOTOR", "GRAVEL", "PITCH DN", "PITCH UP", "MOTOR UP", "CRACKLE", "GRIND"},
     {"909", "808", "WOOD", "WHIP", "STAIRS", "RIP", "DOUBLE"},
     {"CLICK", "KNOCK", "SNAP", "BRK KICK", "BRK SNR"}};
-/* what each does, in the picture's few words (22 letters at most) */
+/* what is heard, in the picture's few words (22 letters at most; no image: no engine, no block of wood) */
 static const char *const K2_SAY[3][K2_MODES] = {
-    {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "AN OCTAVE UNDER IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
-     "AN ENGINE TURNING", "BROKEN CONCRETE", "FALLS AT EACH STEP", "CLIMBS AT EACH STEP", "STROKES CLOSING IN",
+    {"THE 909'S ROUND SUB", "FATTER, WITH AN EDGE", "AN OCTAVE UNDER IT", "TWO SUBS OUT OF TUNE", "IT GROWLS UNDERNEATH",
+     "A SUB IN PULSES", "ROUGH AND BROKEN UP", "FALLS AT EACH STEP", "CLIMBS AT EACH STEP", "PULSES THAT SPEED UP",
      "SCATTERED KNOCKS", "TWO DIRTS, BY TURNS"},
-    {"THE 909'S THUMP", "A LONG BEND DOWN", "A BLOCK OF WOOD", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
-     "TORN ON THE HIT", "TWICE, LIKE A FLAM"},
+    {"THE 909'S THUMP", "A LONG BEND DOWN", "A SHORT LOW TONE", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
+     "ROUGH ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
@@ -111,10 +113,10 @@ static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
     return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_H3 ||
            id == K2_P0;
 }
-/* MOTOR's COLOUR: its pulses in the tempo, then an engine that stalls (23 Dec 2026, FLEXOR; dsp kick.c tn_make). PITCH UP's,
+/* MOTOR's COLOUR: its pulses in the tempo, then slower and slower (23 Dec 2026, FLEXOR; dsp kick.c tn_make, its STALL). PITCH UP's,
  * PITCH DN's and GRIND's steps the same (PITCH UP's last: each shorter than the one before; GRIND's 3+3+2, in 32nds);
  * MOTOR UP's strokes a beat (24 Dec 2026) */
-static const char *const K2_MOTOR[6] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "STALL"};
+static const char *const K2_MOTOR[6] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "SLOWING"};
 static const char *const K2_RUN[6] = {"3", "4", "6", "2+2", "3+3", "2+2+2"};
 static const uint8_t K2_MOTC[6] = {0u, 14u, 35u, 70u, 85u, 100u};   /* (their COLOUR: MAKE's MOTOR, 35, a 16th) */
 static int k2_grid(void)                 /* (a SUB in the tempo: its COLOUR those six) */
@@ -285,7 +287,8 @@ static void k2_val_in(uint32_t id, uint8_t i, char *t)
 {
     (void)i;
     k2_value(id, t);
-    if (id == K2_END && k2_offz)         /* (AIR just down to nothing: the safety at OFF before END's own turns) */
+    if (id == K2_DARK ? !k2_cur()->dark : id == K2_END && k2_offz)   /* (its middle, 0; AIR just down to nothing: the safety at OFF
+                                          * before END's own turns) */
         t[0] = 0, text_cat(t, "OFF");
 }
 static void k2_turn(uint32_t id, int32_t d)
@@ -295,7 +298,7 @@ static void k2_turn(uint32_t id, int32_t d)
         mk_turn(id, d);
         k2_value(id, t);
         if (!sk_quiet)
-            app_say(K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
+            app_say(id == K2_DARK ? "TONE" : K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
         int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
@@ -308,7 +311,7 @@ static void k2_turn(uint32_t id, int32_t d)
         if (!k2_name(id)[0])
             return;                      /* (a mode with no fourth knob, a function's empty one) */
         if (id == K2_COL && !k2_mode(0u)) {
-            app_say("COLOUR", "PICK A SUB: P, K2");
+            app_say("COLOUR", "PICK A SUB: SOUND, K2");
             return;
         }
         if (sk_quiet || !(k2_zero(id) || id == K2_END) || !off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in))

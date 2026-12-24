@@ -3,6 +3,9 @@
 """MAKE's two lists (KICK > P > MAKE, app/ui/make2.c; 22 Dec 2026): a kick in two halves, its BASE (what makes the sound) and
 its DIRT (what is done to it), each a few settings by name, as the simulator's `kset` takes them; every other setting of that
 half is 0. And TRIM: each pair's gain, half dBs, so that every pair is as loud (measured by the kick lab's bench, K-weighted).
+Their NAMES are the first two lines of make_kicks.json, in the lists' order: change a line, run this, and nothing saved moves (24 Dec
+2026, FLEXOR: plain words a hardcore producer uses for a sound; a BASE is called by the part that makes it, a DIRT by how it sounds;
+8 letters, no name in both). SUB's, PUNCH's and HIT's: app/ui/kick2.c K2_MODE.
 
     python3 tools/make_kicks.py app/ui/make2_tab.h      (regenerate it, never edit it)
     HOST SCENARIO DIR | python3 tools/make_kicks.py --halves   (each `mkdump` of the simulator: that kick's two halves, as JSON)
@@ -52,18 +55,17 @@ def val(name, v):
     return v & 255
 
 
-def half(items, kind):
-    out, at, names = [], [0], []
-    for it in items:
-        assert len(it['name']) <= 8, it['name']
-        names.append(it['name'])
+def half(items, names, kind):
+    out, at = [], [0]
+    assert len(names) == len(items) and max(map(len, names)) <= 8, names
+    for it, name in zip(items, names):
         for k, v in it['set'].items():
             f = FIELDS[k]
-            assert f.startswith(kind), (it['name'], k, 'is not in that half')
+            assert f.startswith(kind), (name, k, 'is not in that half')
             if val(k, v) != (50 if f[:5] == 'MKD_E' and f[5:].isdigit() else 0):   # (what is not said: 0, the KICK EQ's 50)
                 out.append((f, val(k, v)))
         at.append(len(out) * 2)
-    return out, at, names
+    return out, at
 
 
 def halves(text, here):
@@ -92,8 +94,10 @@ def main():
         print(json.dumps(halves(sys.stdin.read(), here), indent=1))
         return
     d = json.load(open(os.path.join(here, 'make_kicks.json')))
-    b, bat, bn = half(d['base'], 'MKB_')
-    k, kat, kn = half(d['dirt'], 'MKD_')
+    bn, kn = d['names']['base'], d['names']['dirt']
+    assert len(set(bn + kn)) == len(bn + kn), 'a name twice'
+    b, bat = half(d['base'], bn, 'MKB_')
+    k, kat = half(d['dirt'], kn, 'MKD_')
     trim = d.get('trim') or [[0] * len(kn) for _ in bn]
     assert len(trim) == len(bn) and all(len(r) == len(kn) for r in trim)
     o = ['/* SPDX-License-Identifier: MPL-2.0 */',

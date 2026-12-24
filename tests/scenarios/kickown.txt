@@ -1,0 +1,155 @@
+# SOUND's K1, PRESET (24 Dec 2026, S2): OWN at its left end, then the eleven built-in kicks, an end each side. A wheel's left end is what was
+# there before it was turned: PRESET's OWN gives the kick back to the last byte, its switches with it; a BASE or a DIRT turned over a built-in
+# makes that one its OWN, a PRESET over a kick made keeps the kick made; the volume is every kick's. mkpre: 0 OWN, 1 + its place; khash: every
+# byte of the kick playing
+#   app/build/host/loaf-breaker_host tests/scenarios/kickown.txt app/build/scenarios
+wait 4500
+texts
+kick_part 32
+wait 300
+expect kslot 3
+expect mkpre 0
+expect_text OWN
+khash keep
+# left of OWN there is nothing; eleven to the right, and no more
+turn K1 -3 10
+wait 200
+expect mkpre 0
+khash same
+turn K1 1 10
+wait 200
+expect mkpre 1
+expect kpreset 0
+expect_msg 909
+khash other
+turn K1 4 10
+wait 200
+expect kpreset 3
+turn K1 9 10
+wait 200
+expect mkpre 11
+expect kpreset 11
+expect_msg DOOMCORE
+shot kickown_doom.png
+turn K1 -20 10
+wait 200
+expect mkpre 0
+expect kpreset 3
+expect_msg THE KICK AS IT WAS
+khash same
+# a kick with its own CLEAN SUB, PRE EQ, KICK EQ, a mode, its DISTO key off: a built-in is itself, whatever kick it is put on; OWN: all of it
+kset csub 40
+kset px.low 5
+kick_part 40
+wait 60
+turn K1 3 10
+turn K4 5 10
+wait 60
+expect keqlo >50
+kick_part 32
+wait 60
+turn K2 4 10
+wait 100
+tap HOME
+wait 100
+layout_0961
+key b9 down
+wait 60
+key b9 up
+wait 100
+expect ter_off 1
+kick_part 32
+wait 100
+khash keep
+turn K1 8 10
+wait 200
+expect kpreset 7
+expect ter_off 0
+expect pxlow 0
+expect k2sub 0
+expect csub 0
+turn K1 -4 10
+wait 100
+expect kpreset 2
+expect keqlo 50
+turn K1 4 10
+wait 100
+# another kick and back: the built-in still there, OWN still what it was
+turn PRESET 1 10
+wait 100
+expect mkpre 0
+turn PRESET -1 10
+wait 100
+expect mkpre 8
+turn K1 -8 10
+wait 200
+expect mkpre 0
+expect ter_off 1
+expect pxlow 5
+expect k2sub 4
+expect csub 40
+expect keqlo >50
+khash same
+# MAKE over a built-in: that one is its OWN now; back there, the built-in, and PRESET says OWN: it is this kick's
+turn K1 3 10
+wait 100
+khash keep
+kick_part 51
+wait 100
+turn K1 6 10
+turn K2 3 10
+wait 200
+expect mkbase 6
+expect mkpre 0
+khash other
+turn K1 -6 10
+turn K2 -3 10
+wait 200
+khash same
+# a built-in over a kick made: the kick made is kept, and nothing of a list's stays under the built-in, the first time nor the second
+turn K1 11 10
+turn K2 9 10
+wait 200
+expect mkbase 11
+expect mkdirt 9
+kset csub 40
+khash keep
+kick_part 32
+wait 100
+turn K1 1 10
+wait 200
+expect mkbase 0
+expect mkdirt 0
+expect keqlo 50
+expect k2sub 0
+expect csub 0
+turn K1 -1 10
+wait 200
+khash same
+expect keqlo >60
+expect k2sub 4
+expect csub 40
+turn K1 1 10
+wait 200
+expect keqlo 50
+expect csub 0
+turn K1 -1 10
+wait 200
+khash same
+# a copy (SEL + ARP), a power-off: OWN, the kick as it is
+turn K1 2 10
+wait 100
+expect mkpre 2
+khash keep
+tap SAVE
+wait 900
+reboot
+wait 4500
+kick_part 32
+wait 100
+khash same
+expect mkpre 0
+expect kpreset 8
+turn K1 -1 10
+wait 100
+khash same

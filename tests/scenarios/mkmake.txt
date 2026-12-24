@@ -1,0 +1,77 @@
+# LOAF BREAKER (24 Dec 2026): a kick made whole by MAKE's two lists without a hand (ui/make2.c mk_make), as a new FM-1's KICK 12-20 are
+# (ui/factory.c): the same bytes as K1 and K2 turned there, in its memory, found again after a power-off; the kick in hand put away first;
+# its own afterwards. memhash: a KICK as its memory has it, every byte; mem12.sub ..: its modes, whichever kick plays. (The 144 pairs were
+# all compared so, by hand and made, on 24 Dec 2026.)
+#   app/build/host/loaf-breaker_host tests/scenarios/mkmake.txt app/build/scenarios
+wait 4500
+# KICK 4 in hand, a knob of it turned, not put away yet
+kick_part 7
+wait 100
+memhash keep 4
+turn K1 7 10
+wait 100
+memhash other 4
+memhash keep 4
+# KICK 12 by hand: BASE 4 through DIRT 9
+kick_part 51
+wait 100
+turn PRESET 8 10
+wait 200
+expect kslot 11
+turn K1 4 10
+wait 100
+turn K2 9 10
+wait 100
+memhash keep 12
+turn K1 -4 10
+wait 100
+turn K2 -9 10
+wait 100
+expect mkbase 0
+expect mkdirt 0
+memhash other 12
+turn PRESET -8 10
+wait 200
+memhash same 4
+# the same made: from KICK 4
+mkmake 12 4+9
+wait 100
+expect kslot 11
+expect mkbase 0
+expect mkdirt 0
+memhash same 12
+turn PRESET -8 10
+wait 200
+expect kslot 3
+memhash same 4
+memhash same 12
+# its modes read back whichever kick plays: BASE 10 a MOTOR, 9 a REESE with a WOOD and a BRK KICK
+mkmake 17 10+5
+mkmake 16 9+10
+wait 100
+expect mem17.sub 5
+expect mem17.col 35
+expect mem16.sub 3
+expect mem16.trim -6
+expect mem12.sub 0
+expect mem12.trim -3
+# half a kick: a DIRT alone, its own BASE kept
+memhash keep 12
+mkmake 12 0+2
+wait 100
+memhash other 12
+expect mem12.sub 0
+# saved, there after a power-off
+mkmake 12 4+9
+memhash keep 12
+turn PRESET -8 10
+wait 200
+tap SAVE
+wait 900
+reboot
+wait 4500
+memhash same 4
+memhash same 12
+expect mem17.sub 5
+expect mem16.sub 3
+expect kslot 3
