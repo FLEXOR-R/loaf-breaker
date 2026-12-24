@@ -993,6 +993,11 @@ how far it is (3/4, 5/8), its name is dim and THEN waits: PLAYS WITH 4 OR 8. B1�
 **Every pattern brings its own**: its kick, its break, its BRK SEQ pattern (§7). A song P1 four times, P2 four times, a drop,
 P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.
 
+**Your hands on a chain.** A kick turned is heard at once, a break at the loop's end, and each stays until a pattern with its
+own comes in. THEN's drop only takes your picks from the bar before its build. A drop of yours (SEL + ENV) lands every four
+steps, where the chain goes: at the end of its last round, on the next chain's first pattern. On a chain THEN STOP it lands and
+the chain plays on, to stop at its next end. A chain no longer than its build goes round once more to have its drop.
+
 **SAVE keeps the chain picked.** At the next power-on it is there again, stopped on its first step: PLAY, or a MIDI Start from
 a master clock, plays the set from its beginning. (B1–B8 are kept as you wrote them, not the one picked.)
 

@@ -202,6 +202,7 @@ kickglue
 ducklow
 splitblend
 chainstop
+chainthen
 chainedge
 chainmix
 kicktile

@@ -226,3 +226,10 @@
   - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
     seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
     after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.
+  - THEN with hands on the chain (24 Dec 2026, TEST 1 played as FLEXOR plays, their save of 23 Dec): four things fell. STOP cut a chain a pattern short: its
+    last pattern came in on the last 16th of the one before, taken for its own last (`play_pos` compared with `ch_at`, which holds the restarts too: CH_STEP).
+    DROP was asked at its last round's first step, so `build_on()` for all of that round, 48 s of their C1: a kick turned waited for the drop, a pattern
+    picked too. It is asked in the bar before its build now (chain_poll looks once a bar, on the last 16th before it; `chain_land` says too soon). A drop
+    by hand at the end of a chain THEN NEXT brought that chain's first pattern in the next one's first place, with that one's kick: `chain_land` goes along
+    the places as they will come, THEN's chain after the last round (`chain_goes`). A chain no longer than its build (8 bars) never had its drop: it goes
+    round once more, the build in it. And a drop by hand on its way when STOP comes: it lands, the chain plays on, STOP at its next end. Scenario chainthen.
