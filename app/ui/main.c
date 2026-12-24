@@ -294,6 +294,8 @@ static void knob_turn(int k, int32_t d)
 static void break_ask(uint32_t i);
 /* a white key pressed with a split playing: its half latched, the loop rounding that bar alone from the next bar line;
  * SEL + a key, both halves again; a key pressed while one of the other half is held layers and keeps the latch */
+#include "scene.c"                       /* (what a pattern and a drop bring; break_ask) */
+
 /* ALGORITHM's break: the next or the one before, in at the next bar (a split's B: HOME › SPLIT K2; 0.9.73, FLEXOR: no
  * half latched any more, so ALGORITHM always A) */
 static void break_turn(int32_t d)
@@ -306,14 +308,13 @@ static void break_turn(int32_t d)
     if (playing_now()) {                 /* (9 Dec 2026: browsed, the names alone; asked when ALGORITHM rests, break_poll) */
         brk_pick = (int16_t)bord_step(brk_pick >= 0 ? (uint32_t)brk_pick : set.brk, d);
         brk_pick_t = plat_ms();
+        drop_last = 1u;                  /* (in a build: what was turned last, though it is asked later) */
         app_say("NEXT BREAK?", break_name((uint32_t)brk_pick));
         ui.redraw |= RG_HEAD;
         return;
     }
     break_ask(bord_step(set.brk, d));   /* (1 Dec 2026: in the player's order, the site's BREAKS page's) */
 }
-#include "scene.c"                       /* (what a pattern and a drop bring; break_ask) */
-
 /* (29 Nov 2026, then 8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... que tous les
  * changements de break soient très fluides"): playing, the next break comes in at the loop's end (the break's own 32
  * steps), written beside the old one (app.c glide_*: no mute, the voices carried over). Otherwise (a split, a one-bar
@@ -378,12 +379,15 @@ static void break_poll(void)
     post_poll();
     if (brk_pick >= 0 && (!playing_now() || now - brk_pick_t >= BRK_PICK_MS)) {   /* (the break browsed: asked now) */
         uint32_t i = (uint32_t)brk_pick;
+        uint8_t l = drop_last;
         brk_pick = -1;
         ui.redraw |= RG_HEAD;
-        msg_keep = (uint8_t)!playing_now();   /* (stopped: brought by a pattern pasted, cleared, its P row turned: that was said) */
+        msg_keep = (uint8_t)(!playing_now() || (build_on() && l != 1u));   /* (stopped: brought by a pattern pasted, cleared, its P row
+                                          * turned: that was said; a build: a kick, a BRK SEQ pattern turned since keeps the header) */
         if (i != set.brk)
             break_ask(i);
         msg_keep = 0u;
+        drop_last = l;
     }
     {                                    /* (the main loop's frames, how far apart: the slowest lately) */
         uint32_t dt = now - last;
@@ -2728,7 +2732,8 @@ void app_frame(void)
     }
     /* (BUILD's TEMPO RISE gone, 29 Nov 2026, FLEXOR: "supprime le tempo rise"; set.drop_accel, as the DROP BANK's
      * bytes keep it, read by nothing now) */
-    if (build_p >= 0.0f && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far */
+    if (build_p >= 0.0f && brk_pick < 0 && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far (never over the
+                                          * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
         char t[8];
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);

@@ -118,6 +118,7 @@ duckpick
 drumflt
 vinylkick
 buildroll
+buildname
 dropsame
 kickx4
 lights

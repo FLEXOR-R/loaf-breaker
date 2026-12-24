@@ -1,0 +1,62 @@
+# LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays): what the header reads while a build runs, by FLEXOR's rule of 29 Nov
+# 2026: the breaks turned through stay in it to be read, not the build's %, and it names whichever was turned last. Since the
+# breaks are asked for once ALGORITHM rests (9 Dec 2026) their names were wiped by the build's % a quarter of a second after
+# each detent, and a kick turned right after a break lost the header to it.
+#   app/build/host/loaf-breaker_host tests/scenarios/buildname.txt app/build/scenarios
+wait 4200
+press SEL
+turn SELECT -20 5
+release SEL
+expect tempo10 1500
+expect kslot 3
+expect brk 0
+tap PLAY
+wait 1000
+press SEL
+tap ENV
+release SEL
+wait 100
+expect_msg BUILD, DROP AT LOOP END
+wait 3000
+expect building 1
+wait 600
+expect_msg BUILD /
+# ALGORITHM, a detent at a time: read for as long as it is turned
+turn ALGO 1 10
+wait 400
+expect_msg NEXT BREAK? / UPDOWN
+turn ALGO 1 10
+wait 550
+expect_msg NEXT BREAK? / AMEN19 172
+shot buildname_browse.png
+wait 400
+expect_msg AT THE DROP / AMEN19 172
+expect brk_next 2
+# a break, then a kick at once: both wait for the drop, the header names the kick
+turn ALGO 1 10
+wait 60
+press SEL
+turn PRESET 2 10
+release SEL
+wait 900
+expect brk_next 3
+expect_msg AT THE DROP / KICK
+shot buildname_kick.png
+wait 400
+expect_msg AT THE DROP / KICK
+# a kick, then a break: the break
+press SEL
+turn PRESET 1 10
+release SEL
+wait 60
+turn ALGO -1 10
+wait 900
+expect brk_next 2
+expect_msg AT THE DROP / AMEN19 172
+expect kslot 3
+wait 7000
+expect building 0
+expect kslot 6
+expect bheard 3
+tap PLAY
+wait 300

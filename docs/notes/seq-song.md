@@ -237,3 +237,7 @@
     the next pattern, whose own was then asked again, too late, and so on. A hand's break not heard yet stays for the pattern it comes in with (scene.c
     `sc_hand`), the next one brings its own; asked too late for its loop, for the pattern after. Without a chain, a break then a pattern in the same loop: the
     pattern's own; a pattern then a break: that break. The SPEC said nothing of it. Scenario chainhand.
+  - What the header reads in a build (24 Dec 2026, TEST 1 played as FLEXOR plays; 0.9.138 too): their rule of 29 Nov ("priorité à ça sur le bandeau du haut":
+    the breaks can be turned through and read until the drop takes one) was lost on 9 Dec, when the breaks came to be asked for once ALGORITHM rests: each
+    name was wiped by the build's % a quarter of a second later. The % waits while they are browsed (`brk_pick`), and a kick or a BRK SEQ pattern turned
+    right after a break keeps the header, the last thing turned (`drop_last` is set at the turn). Scenario buildname.
