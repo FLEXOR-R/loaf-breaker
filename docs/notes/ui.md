@@ -289,7 +289,7 @@
   new FM-1, and after RESET, EVERYTHING (its own screen, then the start screen, HOME): `HINT` in ui/words.c, `hint_frame` `hint_leds` `hint_put` at the
   head of ui/screen.c. 7 s without a touch, the first one not done yet is said in the header's two small lines (`head_say`, common.c), 3.5 s, its button
   or keys blinking; done, gone for good, before it was said too: a black key held 300 ms, four white keys on PERFORM, a key on KICKS, another pattern, a
-  knob of the kick's, a drop landed. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K3, in MODE's place). A save made in the middle of
+  knob of the kick's, a drop landed. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K3, in MODE's place); 0xBF, which no SAVE writes, read a 7th hint and crashed: none now (`hint_on`). A save made in the middle of
   the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1).
 - **A page is a line of a table, and a door** (24 Dec 2026, the next LOAF BREAKER: what its steps build on, several at a time). `ROW[]` (ui/page.c), 38
   lines, the buttons' tabs from left to right: the word, the button, EDIT's group (SELECT goes round one button's, one group's), the door, its first part

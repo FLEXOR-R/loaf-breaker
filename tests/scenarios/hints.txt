@@ -97,3 +97,15 @@ expect tut 254
 texts
 wait 9000
 expect_no_text HOLD A BLACK KEY
+# a save whose byte says the six done and still on (191; SAVE writes 254 then): nothing to say, and nothing read past the sixth
+tap SAVE
+wait 800
+obj 0+3837 bf
+reboot
+wait 4200
+expect tut 191
+texts
+wait 9000
+expect_no_text HOLD A BLACK KEY
+expect_no_text BUILD, THEN DROP
+expect tut 191
