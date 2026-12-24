@@ -75,6 +75,7 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
     static int32_t seen = -1;
     uint32_t p, k;
     int32_t nx;
+    uint8_t d;
     if (drop_tpick && !playing_now()) {  /* (stopped before the drop: the pattern picked, now, what else was picked over its own) */
         drop_left = (uint8_t)((drop_kpick ? 1u : 0u) | (drop_bpick ? 2u : 0u));
         if (pat_go(drop_tpick - 1u))
@@ -84,6 +85,8 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         drop_tpick = drop_bpick = 0u;
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
+    d = set_dirty;                       /* (24 Dec 2026: what a pattern brings is its own, already kept: a chain playing lit SAVE again a second
+                                          * after SAVE DONE, no hand on it) */
     p = pat_cur() % NPAT_ALL;
     nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {
@@ -116,6 +119,7 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
             scene_brk(k);
         }
     }
+    set_dirty = d;
 }
 #else
 static void scene_poll(void) {}
@@ -284,7 +288,8 @@ static void break_ask(uint32_t i)
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, FLEXOR: the white keys, the break's own) */
     brk_next = (int32_t)i;
-    set_dirty = 1u;
+    if (MS_NOCHAIN || !brk_by_drop || ch_run < 0)   /* (a chain's drop's: the chain's own, nothing to keep) */
+        set_dirty = 1u;
     app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
     ui.redraw |= RG_HEAD;
 }
