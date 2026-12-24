@@ -672,6 +672,7 @@ static struct {
     float w;                             /* (and the even rhythm it is in, a gap; 0: none, or by hand: tn_make) */
     int8_t dk;                           /* and its DARK / RAW, its ROLL SUB, its AIR */
     uint8_t roll, air, any, on;          /* any of the three on; the render at work (else the pictures, LEVEL) */
+    uint8_t xo;                          /* (the SUB SPLIT waits for the next hit to leave, or to come: kc_make) */
 } lv;
 void kick_beat(uint32_t at) { lv.beat = lv.now + at; }
 /* a kick at sample t (hand: KCK, MIDI, key 16: whole, and no part of the rhythm): 1 when the block's settings are to be made again. A
@@ -703,7 +704,7 @@ BRK_COLD static uint32_t live_hit(uint32_t t, uint32_t hand)
     lv.roll = x.roll;
     lv.air = x.air;
     lv.any = (uint8_t)(x.roll || x.air || x.dark);
-    return any | lv.any;
+    return any | lv.any | lv.xo;
 }
 /* the three on the block's settings, made (kc_make) */
 BRK_COLD static void live_make(kc_t *c, const volatile int8_t *syn, float sb)
@@ -1583,11 +1584,17 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         if (x.xo)
             xo_last = x.xo;
 #if LB_KM2
-        else if (lv.on && (kv.xw > 0.002f || (!CUT_STACK && kv2.xw > 0.002f)))   /* (the render's alone: the pictures, LEVEL: the next kick) */
+        /* (24 Dec 2026) and the split itself, its two sides summed, stays in the kick that sounds: that sum is the kick turned round
+         * X FREQ, so dropped (or let in) in a tail it was a step in the wave, a tick on his KICK 12. It leaves, and comes, at the
+         * next hit (live_hit). The render's alone: the pictures, LEVEL: the next kick */
+        if (lv.on && (lv.xo = kv.t && (kv.xw > 0.0f) != (x.xo != 0u)) != 0u) {
+            c->xw = x.xo ? 0.0f : 1e-6f;
+            x.xo = x.xo ? 0u : xo_last;
+        }
 #else
         else if (kv.xw > 0.002f || (!CUT_STACK && kv2.xw > 0.002f))
-#endif
             x.xo = xo_last;
+#endif
         c->xo = !CUT_XSUB && x.xo && x.xo <= KICK_XO_N;
         if (c->xo) {
             float g = brk_tan_pi_c((40.0f + 5.0f * (float)(x.xo - 1u)) / (float)BRK_SR), k = 1.41421356f;

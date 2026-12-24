@@ -183,6 +183,85 @@ static void test_leftovers(void)
             }
 }
 
+/* what is over 3 kHz (12 dB an octave), its peak every millisecond, from the first hit on */
+#define MSS 700u
+static float hi_a[MSS], hi_b[MSS], hi_x[MSS];
+static void highs(float *pk, uint32_t from)
+{
+    float z[2] = {0.0f, 0.0f}, k = 0.35f;
+    uint32_t i, m;
+    for (m = 0; m < MSS; m++)
+        for (pk[m] = 0.003f, i = 0; i < 44u; i++) {
+            float x = out[from + m * 44u + i];
+            z[0] += (x - z[0]) * k;
+            x -= z[0];
+            z[1] += (x - z[1]) * k;
+            x = fabsf(x - z[1]);
+            pk[m] = x > pk[m] ? x : pk[m];
+        }
+}
+/* a key pressed as the kick sounds (a becomes b, w blocks after its hit): the highest burst it makes, to the end of the next kick, over
+ * what the two kicks have there within 6 ms, dB; *next: how far the next kick is from b's own, dB */
+static double burst(const kit_t *a, const kit_t *b, uint32_t w, double *next)
+{
+    static float want[12000];
+    uint32_t hit[2], m, j;
+    double r = -99.0, e = 0.0;
+    beats(hit, 2u, 16537.5f);
+    kick_init();
+    put(b);
+    run(hit[1] + 16384u, hit, 2u, 16537.5f, 0u, 0, 0);
+    highs(hi_b, hit[0]);
+    memcpy(want, out + hit[1] + 2000u, sizeof want);
+    kick_init();
+    put(a);
+    run(hit[1] + 16384u, hit, 2u, 16537.5f, 64u + w, b, 0);
+    highs(hi_x, hit[0]);
+    for (j = 0; j < 12000u; j++)
+        e += (double)(out[hit[1] + 2000u + j] - want[j]) * (out[hit[1] + 2000u + j] - want[j]);
+    *next = 20.0 * log10(sqrt(e / 12000.0) / rms(want, 12000u) + 1e-12);
+    kick_init();
+    put(a);
+    run(hit[1] + 16384u, hit, 2u, 16537.5f, 0u, 0, 0);
+    highs(hi_a, hit[0]);
+    for (m = (w * BLOCK - 50u) / 44u; m < MSS; m++) {
+        float t = 0.0f;
+        for (j = m > 6u ? m - 6u : 0u; j < MSS && j <= m + 6u; j++) {
+            t = hi_a[j] > t ? hi_a[j] : t;
+            t = hi_b[j] > t ? hi_b[j] : t;
+        }
+        r = 20.0 * log10(hi_x[m] / t) > r ? 20.0 * log10(hi_x[m] / t) : r;
+    }
+    return r;
+}
+/* the SUB SPLIT off (X FREQ, the XSB key) and on as a kick sounds: its two sides summed are the kick turned round X FREQ (over, at 40
+ * Hz for this SUB), so what came or went at once in the wave was a tick (FLEXOR's KICK 12) */
+static void test_split_key(void)
+{
+    static const uint8_t SUB[] = {KSM_909, KSM_DEEP, KSM_GRIND};
+    uint32_t m, w, d, st;
+    for (st = 0; st < 2u; st++)
+        for (m = 0; m < sizeof SUB; m++)
+            for (d = 0; d < 2u; d++)
+                for (w = 6u; w < 60u; w += 9u) {
+                    kit_t a, b;
+                    double t, n;
+                    plain(&a);
+                    a.k.l[KL_SUB].fx = KFX_OFF;
+                    a.k.intensity = 0.0f;
+                    a.src.sub = SUB[m];
+                    a.src.col = 54u;
+                    a.src.air = st ? 6u : 0u;
+                    b = a;
+                    a.px.xo = d ? 0u : 1u;
+                    b.px.xo = d ? 1u : 0u;
+                    t = burst(&a, &b, w, &n);
+                    CHECK(t < 6.0, "SUB %u, AIR %u, the SPLIT %s %u ms after the hit: %.1f dB of tick", (unsigned)SUB[m], (unsigned)a.src.air, d ? "on" : "off",
+                          (unsigned)(w * 256u / 44u), t);
+                    CHECK(n < -100.0, "SUB %u, AIR %u, the SPLIT %s: the next kick is %.0f dB from its own", (unsigned)SUB[m], (unsigned)a.src.air, d ? "on" : "off", n);
+                }
+}
+
 int main(void)
 {
     brk_fx_init();
@@ -190,6 +269,7 @@ int main(void)
     kick_rumble_buf(kick_rum_line, KICK_RUM_LEN);
     test_screech();
     test_leftovers();
+    test_split_key();
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
