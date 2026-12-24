@@ -13,6 +13,9 @@
   - THE P ROW, what a pattern brings with it: `scene_get` / `scene_in` / `scene_put` on kfxm.sck (0 SAME, 1-20), kfxm.scb (0, 1 + the break's saved number),
     the pattern's BRK SEQ (`pl_own_get` / `pl_set`, set2.pbp; PL_SAME, PL_THEBREAK); K4 SWING, one for all ("ALL"). A knob's left end is SAME; the breaks in
     the player's order; a break is asked as ALGORITHM asks it (at rest, playing: the loop's end), a BRK SEQ pattern comes at the bar's end and ends a BRK CHAIN.
+    A PATTERN PICKED SAYS WHAT IT BRINGS, ONCE, WITH ITS NUMBER (seq.c `pat_said`; the plan's 2.0): "P2 KICK 9, AMEN19 172", "NEXT P2 .." playing, "PATTERN 2"
+    when it has nothing of its own; the Studio's pick too. `msg_keep` (common.c) keeps app_say quiet while its kick and its break come in (scene.c, break_poll):
+    each said its own name over the pattern's number, over PASTED, UNDO, CHAIN. A name for a pattern will go there and on the P row.
   - The rows' knobs, the same on every drum: HITS, ROTATE (`seq_rotate`, the row's every bar, its steps' settings with it), BEAT (`LANE_BEAT`: 4X4, 5+13,
     OFFBEAT; left CLEAR), LENGTH. The drum's SOUND left the row: EDIT opens the drum, the kick is P's K1. The break's rows: SLICE (REST LOOP 1-16) PITCH ROLL
     REVERSE; a step's HITS X2-X4 of before still play, shown left of OFF until turned.

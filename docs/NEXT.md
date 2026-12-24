@@ -85,7 +85,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   (4X4 on the kick, 5+13 on the snare and the clap, OFFBEAT on the hat), LENGTH. BAR, LANE, FULL, GROOVE and STEP are gone
   into it; EDIT on a drum's row opens that drum.
 - **A pattern brings its kick, its break and its BRK SEQ pattern**: SEQ's P row. SAME: the one you have stays. SWING is
-  there too, one for every pattern.
+  there too, one for every pattern. As you pick a pattern, the screen says what comes with it.
 - **A bar written goes on**: four kicks on bar 1 are on every bar. The bars after the one you write follow it while they are
   the same as it was: to change bar 3 alone, write bar 3, then put bar 4 back. Patterns you saved with equal bars too.
 - **Hold several steps, turn once**: NOTE, ROLL (HITS until now), CHANCE, NUDGE, on all of them.
