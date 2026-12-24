@@ -176,8 +176,13 @@ static void pat_give(const pat_whole_t *a, uint32_t k)
 /* undo: a copy of the pattern taken before a change that wipes (SEL + ARP, SEL + REC, the drum lanes' FILL, CLEAR /
  * 4X4, COPY); a burst of the same change within 1.5 s is one. SEL + SAVE swaps it back in, and again swaps it out (redo) */
 static pat_whole_t undo_pat;
-static uint8_t undo_idx = 0xFFu, undo_what;
+static uint8_t undo_idx = 0xFFu, undo_what, undo_re;   /* (undo_re: taken back already, SEL + SAVE puts it in again: bit 0 a pattern's, 1 KICK KEYS') */
 static uint32_t undo_t;
+static void undo_say(uint32_t bit, const char *n)   /* (24 Dec 2026: the second press said UNDO as the first) */
+{
+    app_say(undo_re & bit ? "REDO" : "UNDO", n);
+    undo_re ^= (uint8_t)bit;
+}
 static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst of the same one is one */
 {
     uint32_t now = plat_ms();
@@ -185,6 +190,7 @@ static void undo_mark(uint32_t what)     /* what: which change (UNDO_*), a burst
         undo_what = (uint8_t)what;
         undo_idx = (uint8_t)(set.pattern % NPAT);
         pat_take(&undo_pat, undo_idx);
+        undo_re &= 2u;
     }
     undo_t = now;
 }
@@ -200,7 +206,7 @@ static void undo_pattern(void)
     pat_give(&t, undo_idx);
     undo_t = 0u;                         /* (the next change takes a fresh copy) */
     int_text((int32_t)(set.pgrp % NGRP * NPAT + undo_idx) + 1, n + 1);
-    app_say("UNDO", n);
+    undo_say(1u, n);
 }
 static void kk_undo(void);
 static void undo_swap(void)              /* SEL + SAVE: what the page shows, a pattern; KICK KEYS: its own (24 Dec 2026) */
@@ -674,10 +680,17 @@ static void seq_clear(void)              /* SEL + REC: the row in hand: a drum's
 {
     pat_t *p = pat_now();
     uint32_t k, at = ui.seq_lane * 16u;
+    char t[12] = "";
+    text_cat(t, SEQ_LANE_NAME[ui.seq_lane]);
     undo_mark(UNDO_CLEAR);
-    if (ui.seq_lane >= SL_KICK)
+    if (ui.seq_lane >= SL_KICK) {
         sl_put_on(ui.seq_lane, 0u);
-    else
+        for (k = 0u; t[k] != '-'; k++)   /* (24 Dec 2026: every bar it emptied, KICK 1-64: KICK 1-16 was said) */
+            ;
+        for (at = 4u; !(put_bars >> (at - 1u)); at--)
+            ;
+        int_text((int32_t)at * 16, t + k + 1);
+    } else
         for (k = at; k < at + 16u; k++) {
             p->st[k][0] = 1u;
             p->st[k][1] = 0u;
@@ -686,7 +699,7 @@ static void seq_clear(void)              /* SEL + REC: the row in hand: a drum's
         }
     pat_apply();
     set_dirty = 1u;
-    app_say("CLEARED", SEQ_LANE_NAME[ui.seq_lane]);
+    app_say("CLEARED", t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* a note's name: "C3", "F#4" (0: C3; kick.c's KICK LAB NOTE) */
@@ -1306,6 +1319,7 @@ static void kk_mark(uint32_t k)
     undo_bank = *kk_bank();
     undo_bn = (uint8_t)kkb_sel();
     undo_bk = (uint8_t)k;
+    undo_re &= 1u;
 }
 static void kk_undo(void)
 {
@@ -1323,7 +1337,7 @@ static void kk_undo(void)
         b->tri = (uint16_t)((b->tri & ~(1u << k)) | (undo_bank.tri & 1u << k));
     }
     undo_bank = t;
-    app_say("UNDO", KKB_NAME[undo_bn]);
+    undo_say(2u, KKB_NAME[undo_bn]);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }

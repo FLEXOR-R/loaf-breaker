@@ -59,7 +59,9 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
         text_cat(t, ".");
         int_text(s16 / 4 + 1, u);
         text_cat(t, u);
-        cv_text(4, 6, &FONT_XS, t, C_WHITE);
+        x = text_w(&FONT_XS, t) + 6;
+        cv_rect(1, 4, x, 16, C_BLACK);   /* (24 Dec 2026: white on a light wave it wasn't read) */
+        text_in(1, 4, x, 16, t, C_WHITE, 0, 0);
     }
 }
 static void draw_cdj(const brk_status_t *st)

@@ -867,7 +867,7 @@ static void cn_turn(uint32_t p, uint32_t k, int32_t d)
         chain_name(t, 0, ui.chn_c);
         text_cat(t, " ");
         int_text((int32_t)chain_count(ui.chn_c), t + 3);
-        text_cat(t, " PATTERNS");
+        text_cat(t, chain_count(ui.chn_c) == 1u ? " PATTERN" : " PATTERNS");
         app_say(t, chain_ok(ui.chn_c) ? "READY TO PLAY" : CN_PLAYS);
     }
 }
@@ -890,8 +890,8 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
         int32_t x = 1 + (int32_t)c * 30;
         chain_name(t, brk, c);
         cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == run ? C_HI
-                : brk || chain_ok(c) || !chain_count(c) ? C_GRAY : C_LINE);   /* (15 Dec 2026: a pattern chain
-                                          * that can't play, not 4 or 8, dim) */
+                : brk || c == (ui.chn_c & 7u) || chain_ok(c) || !chain_count(c) ? C_GRAY : C_LINE);   /* (15 Dec 2026: a pattern chain
+                                          * that can't play, not 4 or 8, dim; 24 Dec: never the one being written) */
         for (r = 0u; r < 8u; r++) {
             int32_t y = MS_THEN && !brk ? 16 + (int32_t)r * 14 : 16 + (int32_t)r * 16, ch = MS_THEN && !brk ? 12 : 14;
             uint32_t v = (brk ? kfxm.bchn : set2.chn)[c][r];

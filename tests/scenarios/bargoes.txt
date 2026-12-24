@@ -62,18 +62,36 @@ tap SAVE
 wait 40
 release SEL
 wait 60
-expect_msg UNDO
+expect_msg UNDO / P1
 expect bar_K1 4369
 expect bar_K2 4369
 expect bar_K4 4369
-# SEL + REC on bar 1: 1 and 2 empty, 3 and 4 kept; SEL + SAVE: back
+# again: put in once more, and the word says so (24 Dec 2026: it said UNDO); again: out
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect_msg REDO / P1
+expect bar_K1 9361
+expect bar_K2 9361
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect_msg UNDO / P1
+expect bar_K1 4369
+# SEL + REC on bar 1: 1 and 2 empty, 3 and 4 kept, the header names both (24 Dec 2026: KICK 1-16 alone); SEL + SAVE: back, UNDO again
 press SEL
 wait 40
 tap REC
 wait 40
 release SEL
 wait 60
-expect_msg CLEARED / KICK 1-16
+expect_msg CLEARED / KICK 1-32
 expect bar_K1 0
 expect bar_K2 0
 expect bar_K3 4368
@@ -84,6 +102,7 @@ tap SAVE
 wait 40
 release SEL
 wait 60
+expect_msg UNDO / P1
 expect bar_K1 4369
 expect bar_K2 4369
 # LENGTH 16: the bar that plays alone, those out of its length left as they were

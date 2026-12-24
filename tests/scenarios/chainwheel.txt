@@ -51,7 +51,7 @@ expect footsay 1
 shot chainwheel_wait.png
 turn K3 1 10
 wait 100
-expect_msg C1 1 PATTERNS / PLAYS WITH 4 OR 8
+expect_msg C1 1 PATTERN / PLAYS WITH 4 OR 8
 shot chainwheel_1.png
 turn K2 1 10
 turn K3 2 10

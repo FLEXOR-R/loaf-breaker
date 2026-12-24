@@ -990,7 +990,8 @@ plays to its own end, its longest lane, then the next comes in. Stopped, the cha
 **B2 BP4**. Picking a pattern leaves the chain.
 
 **A chain of patterns plays with 4 or 8 steps filled**, so that a drop always falls right. With another count its foot says
-how far it is (3/4, 5/8), its name is dim and THEN waits: PLAYS WITH 4 OR 8. B1–B8 play with any number.
+how far it is (3/4, 5/8), THEN waits (PLAYS WITH 4 OR 8), and its name is dim once another chain is in hand. B1–B8 play
+with any number.
 
 **Every pattern brings its own**: its kick, its break, its BRK SEQ pattern (§7). A song P1 four times, P2 four times, a drop,
 P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.

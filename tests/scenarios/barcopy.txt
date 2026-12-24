@@ -207,6 +207,7 @@ press SEL
 wait 40
 tap SAVE
 wait 60
+expect_msg REDO / BANK 1
 release SEL
 expect kktri 0
 expect kkm 4373
