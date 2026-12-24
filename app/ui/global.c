@@ -869,8 +869,9 @@ static uint32_t spd_next(uint32_t v, int32_t d)
 }
 static const char *const SPC_NAME[SPC_N] = {"CUT", "BY SPLIT", "BLEND 2", "BLEND 4", "BLEND 8"};   /* (SPLIT+ K4
                                           * CHANGE; 20 Dec 2026 the BLENDs: over 2, 4, 8 loops) */
-static const char *const SPLIT_NAME[6] = {"BREAK TIME", "BREAK B", "TURNS", "CHANGE", "BAR OF A", "BAR OF B"};   /* (4, 5: the SPL key's) */
-static const uint8_t SPLIT_IS[4] = {2u, 0u, 1u, 3u};   /* (fewer: K1 BREAK TIME, then B, TURNS under the fingers they have) */
+static const char *const SPLIT_NAME[6] = {"SPLIT", "BREAK B", "TURNS", "CHANGE", "BAR OF A", "BAR OF B"};   /* (4, 5: the SPL key's) */
+static const uint8_t SPLIT_IS[4] = {2u, 0u, 1u, 3u};   /* (K1 OFF / ON, where the hands have it: BREAK TIME there halved the break under the turn that
+                                          * puts B in, 24 Dec 2026; B PITCH on K4 and the bars on PRESETS: S5) */
 static void split_value(int i, char *t)
 {
     uint32_t a = set.brk < WK_NB ? set.brk : 0u;
@@ -881,11 +882,11 @@ static void split_value(int i, char *t)
     }
     i = SPLIT_IS[i];
     if (i == 0)
-        text_cat(t, split_on() ? break_name(split_b_of(set.brk)) : "OFF");
+        text_cat(t, break_name(split_b_of(set.brk)));
     else if (i == 1)
         text_cat(t, SPD_NAME[spd_of(a)]);
     else if (i == 2)
-        hset_value(3, t);
+        text_cat(t, split_on() ? "ON" : "OFF");
     else
         text_cat(t, SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u]);
 }
@@ -895,10 +896,6 @@ static void split_turn(int i, int32_t d)
     char t[16];
     int kn = i;
     i = kn < 4 ? SPLIT_IS[kn] : kn;
-    if (i == 2) {
-        hset_turn(3, d);
-        return;
-    }
     if (i == 3)
         kfxm.spc = (uint8_t)clamp((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u) + (d > 0 ? 1 : -1), 0, SPC_N - 1);
     else if (a >= WK_NB) {
@@ -915,16 +912,20 @@ static void split_turn(int i, int32_t d)
         if (v & SP_ON && was != v)
             break_ask(a);
     }
-    else {                               /* (from OFF the B it had, else the break after A; round to OFF at A's own name) */
+    else {                               /* (B as shown, the one after A until one is picked; K2 every other break, round, never A itself: OFF at
+                                          * A's own name gave the same B back, the breaks after A never reached by a turn right; off, B
+                                          * is got ready) */
         uint32_t b = split_b_of(a);
-        if (!(v & SP_ON))
-            v = d > 0 ? (v & SP_BMASK ? v | SP_ON : ((v & ~SP_BMASK) | SP_ON | (b + 1u))) : v;
-        else {
+        if (!i) {
             b = bord_step(b, d);
-            v = b == a ? v & ~SP_ON : ((v & ~SP_BMASK) | (b + 1u));
+            if (b == a)
+                b = bord_step(b, d);
         }
+        v = (v & ~SP_BMASK) | (b + 1u);
+        if (i)
+            v = d > 0 ? v | SP_ON : v & ~SP_ON;
         sp_put(a, v);
-        if (was != v)
+        if (was != v && ((was | v) & SP_ON))
             break_ask(a);
     }
     split_push();
@@ -960,7 +961,7 @@ static void draw_split(void)
         cv_begin(240, 52, C_BLACK);
         if (!r) {
             cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
-            cv_text(124, 0, &FONT_XS, on ? break_name(split_b_of(set.brk)) : "K2: A BREAK B", on ? C_AMB : C_DIM);
+            cv_text(124, 0, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
         }
         for (i = 0; i < 16u; i++) {      /* (a row a bar of the loop; GRID: one row, the bar shown) */
             uint32_t s = (g ? ui.spbar : r) * 16u + i, b = m >> s & 1u;
@@ -1500,6 +1501,7 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
 {
     int last = st->playing && st->bar64 >= 0 && (bt_bpos(st->pat_pos) & 15u) == 15u;
     static uint16_t seen = 0xFFFFu;
+    uint8_t d = 1u;
     if (st->bar64 >= 0) {                /* (16 Dec 2026: a restart playing, HOME + PLAY or a MIDI Start, or PLAY again:
                                           * the count back to 0; the bar's end where it was counted (the first bar's, 15)
                                           * counted again, not taken for the same one: a BRK CHAIN's place, and its drop,
@@ -1530,7 +1532,8 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
     }
     if (pl_next == PL_SAME || (st->playing && !last))
         return;
-    if (!MS_NOCHAIN && !MS_NOBCH && bch_arm) {                       /* (the chain's own: its place on) */
+    if (!MS_NOCHAIN && !MS_NOBCH && bch_arm) {                       /* (the chain's own: its place on; nothing to keep) */
+        d = set_dirty;
         bch_pos = bch_nrow;
         bch_bars = 0u;
         bch_arm = 0u;
@@ -1548,7 +1551,7 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
     if (bch_run < 0)
         pl_assign();                     /* (a chain's patterns never become a pattern's own) */
     pl_next = PL_SAME;
-    set_dirty = 1u;
+    set_dirty = d;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void pl_toggle(uint32_t l, uint32_t s);

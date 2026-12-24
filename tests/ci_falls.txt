@@ -53,7 +53,6 @@ editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build
-custom:hq S2 its way in is MORE's SYSTEM
 custom:kickcpu S2 its way in is MORE's SYSTEM
 custom:kickkeep S2 its function has moved
 custom:autogain S2 its page on LEVEL

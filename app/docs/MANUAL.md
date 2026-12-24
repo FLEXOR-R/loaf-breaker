@@ -335,7 +335,7 @@ by 0.1 BPM and every white key is a tap tempo. While CLOCK IN follows a MIDI clo
 **BREAK TIME** plays the break at half the tempo while the kick and drums stay at the tempo: a 115 break under a
 230 kick. **NORMAL**, **HALF** (the break and BRK SEQ in the break's own 16ths), **HALF FAST** (the break at half, BRK
 SEQ and its rolls at the tempo's 16ths: twice as busy), **DOUBLE** (the break at twice the tempo, two of its steps
-in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on HOME › SPLIT K1, **REC + SELECT** on any page, and
+in each 16th, BRK SEQ and its rolls with it: a 115 kick under a 230 break). It is on **REC + SELECT** on any page, and on
 the **BTM** black key. Coming down from HALF FAST, a quick detent left stays on HALF: juggle the two without falling to
 NORMAL; pause 0.4 s, then one detent left, for NORMAL.
 
@@ -992,6 +992,11 @@ how far it is (3/4, 5/8), its name is dim and THEN waits: PLAYS WITH 4 OR 8. B1�
 
 **Every pattern brings its own**: its kick, its break, its BRK SEQ pattern (§7). A song P1 four times, P2 four times, a drop,
 P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.
+
+**Your hands on a chain.** A kick turned is heard at once, a break at the loop's end, and each stays until a pattern with its
+own comes in. THEN's drop only takes your picks from the bar before its build. A drop of yours (SEL + ENV) lands every four
+steps, where the chain goes: at the end of its last round, on the next chain's first pattern. On a chain THEN STOP it lands and
+the chain plays on, to stop at its next end. A chain no longer than its build goes round once more to have its drop.
 
 **SAVE keeps the chain picked.** At the next power-on it is there again, stopped on its first step: PLAY, or a MIDI Start from
 a master clock, plays the set from its beginning. (B1–B8 are kept as you wrote them, not the one picked.)

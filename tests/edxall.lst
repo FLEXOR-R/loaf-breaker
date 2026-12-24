@@ -3,8 +3,7 @@
 # NAME=what it says~its bar 0..200 (none: no bar), - no card; "nothing": answered by nothing, and said (code 2). None is ever given to
 # another function. A step that moves a function, or fills a door, looks at each line that changes, then keeps the list again:
 #   printf 'wait 4200\nedxall\n' > /tmp/e.txt; app/build/host/loaf-breaker_host /tmp/e.txt /tmp | grep -v '^host:'
-# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; kick 9 (INTENSITY) and 46 (POSITION) with S2; the drums'
-# numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
+# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
 # 27, 31, 43 and 47; the knobs that turned nothing any more: 3 0's METER (the CUSTOMs' with S2), 3 2's KICK EQ, 3 3's ROLL VIEW.
 page 0 0 0: GATE=OFF~200 | BRK FLT=OFF~100 | DRUM FLT=OFF~100 | SUB DECAY=578 MS~120
 page 0 1 0: nothing
@@ -158,9 +157,9 @@ page 11 6 0: nothing
 page 11 7 0: nothing
 page 11 8 0: nothing
 page 11 9 0: nothing
-page 12 0 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
-page 12 1 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
-page 12 2 0: BREAK TIME=NORMAL | BREAK B=OFF | TURNS=HALF | CHANGE=CUT
+page 12 0 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
+page 12 1 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
+page 12 2 0: SPLIT=OFF | BREAK B=UPDOWN 165 | TURNS=HALF | CHANGE=CUT
 page 12 3 0: nothing
 page 12 4 0: nothing
 page 12 5 0: nothing
@@ -207,7 +206,7 @@ kick 5: LEVEL=55%~110 | PITCH=80HZ~60 | DECAY=256 MS~91 | TONE=70%~140
 kick 6: EFFECT=OFF~0 | - | - | -
 kick 7: LEVEL=35%~70 | PITCH=4.4KHZ~120 | DECAY=3 MS~40 | TONE=50%~100
 kick 8: EFFECT=OFF~0 | - | - | -
-kick 9: nothing
+kick 9: SUB=70%~140 | PUNCH=58%~117 | GRIT=60%~120 | INTENSITY=85%~170
 kick 10: VOLUME=80%~160 | DISTO=OFF~0 | SCREAM=OFF~0 | PRESET=ROTTERDAM~27
 kick 11: LOW=0 DB~100 | MID=0 DB~100 | HIGH=0 DB~100 | MID FREQ=999HZ~100
 kick 12: LO FREQ=126HZ~100 | MID Q=1.10~100 | HI FREQ=5.7KHZ~100 | LEVEL=0 DB~100
@@ -248,7 +247,7 @@ kick 42: HIGH DB=0 DB~100 | HIGH FREQ=5.7KHZ~100 | HIGH Q=0.71~80 | LEVEL=0 DB~1
 kick 43: nothing
 kick 44: 2ND=OFF~100 | 3RD=OFF~100 | 4TH=OFF~100 | 5TH=OFF~100
 kick 45: MODE=OFF~0 | DEPTH=-~0 | TIME=-~0 | TARGET=-~0
-kick 46: nothing
+kick 46: POSITION=FOLD~0 | DRIVE=0~100 | SCAN=OFF~100 | TABLE=CLASSIC~0
 kick 47: nothing
 kick 48: ALL KICKS=80%~160 | AUTO GAIN=OFF~0 | - | THIS KICK=0 DB~133
 kick 49: BAND=LOW~0 | GAIN=0 DB~100 | FREQ=100 HZ~100 | Q=0.8~67
@@ -300,9 +299,9 @@ CLAP 10: nothing
 CLAP 11: nothing
 list P: 32 PRESET, 51 MAKE,
 list ATTACK: 7 HIT, 8 HIT FX, 3 PUNCH, 4 PUNCH FX, 30 STACK, 33 TOK,
-list BODY: 0 MIX, 1 SUB, 2 SUB FX, 5 GRIT, 6 GRIT FX, 18 SYNTH, 19 SYNTH +, 10 OUT,
+list BODY: 0 MIX, 1 SUB, 2 SUB FX, 5 GRIT, 6 GRIT FX, 18 SYNTH, 19 SYNTH +, 9 MACRO, 10 OUT,
 list TAIL: 28 TAIL, 29 TAIL +, 20 BASS, 26 CLEAN MORPH, 34 TAIL GATE,
-list DIST: 15 DISTO, 16 DISTO +, 17 SCREAM, 44 HARMONICS, 37 SUB SPLIT, 45 DRIVE ENV, 39 WRECK, 50 GLUE,
+list DIST: 15 DISTO, 46 WAVETABLE, 16 DISTO +, 17 SCREAM, 44 HARMONICS, 37 SUB SPLIT, 45 DRIVE ENV, 39 WRECK, 50 GLUE,
 list EQ: 35 PRE LOW, 36 PRE MID, 38 PRE HIGH, 49 MID EQ, 40 LOW, 41 MID, 42 HIGH,
 list FX1: 13 FX 1,
 list FX2: 14 FX 2,

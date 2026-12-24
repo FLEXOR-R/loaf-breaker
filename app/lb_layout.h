@@ -32,9 +32,9 @@
 #define LAY_FX_ORDER 1    /* FX held + ALGORITHM, an effect along the chain (S5) */
 
 /* ---- the kick */
-#define KCM0 0x00045808u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: MACRO (S2 gives it back: 0x00045800u), KNOBS and its
-                           * four PRESETs (steps.kpre), K1-K4 SET, STYLE, TOOLS; 0: all in */
-#define KCM1 0x00000006u  /* 32..: WAVE (S2 gives it back: 0x00000004u), CPU (0 on the CUSTOMs, S2); 0: all in */
+#define KCM0 0x00045800u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: KNOBS and its four PRESETs (steps.kpre), K1-K4 SET,
+                           * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in */
+#define KCM1 (LB_CUSTOM ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */

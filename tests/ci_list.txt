@@ -118,6 +118,7 @@ duckpick
 drumflt
 vinylkick
 buildroll
+buildname
 dropsame
 kickx4
 lights
@@ -201,8 +202,11 @@ seqstay
 kickglue
 ducklow
 splitblend
+splitknobs
 chainstop
+chainthen
 chainedge
+chainhand
 chainmix
 kicktile
 brkcopy
@@ -234,3 +238,9 @@ heard
 stage
 stagekick
 oldsave
+wheelfast
+scenechain
+scenedrop
+chainsave
+homewhole
+editparts

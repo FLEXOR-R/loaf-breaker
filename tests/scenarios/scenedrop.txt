@@ -1,0 +1,148 @@
+# A CHAIN'S LAST ROUND (24 Dec 2026): C1 = P1 P2 P3 P4, THEN X2 DROP into C2 = P5 P6 P5 P6, every pattern its own KICK and BREAK. The chain's drop is asked
+# in the bar before its build (at the last round's first step until 24 Dec 2026: two patterns with no build yet). They bring their breaks as in the round before (the
+# third had the second's, and so on: nothing changed while a build was only on its way). In the build itself the break in place stays (FLEXOR, 29 Nov 2026) and the header says BUILD, no
+# break the drop won't bring; the drop brings P5's. Then a break picked by a hand while the drop waits for its bar: the patterns coming in leave it, the drop brings it.
+#   app/build/host/loaf-breaker_host tests/scenarios/scenedrop.txt app/build/scenarios
+wait 4200
+expect news 0
+scene 1 2 1
+scene 2 3 2
+scene 3 4 1
+scene 4 5 3
+scene 5 6 4
+scene 6 7 5
+tap SEQ
+wait 200
+turn PRESET 7 10   # (P8 in hand: P1 comes in with the chain)
+wait 400
+expect pattern 7
+tap ENV
+wait 200
+turn SELECT 1 10
+wait 300
+at CHAIN
+texts
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 100
+turn K4 6 10   # (THEN X2 DROP)
+wait 100
+expect_text X2 DROP
+turn K1 1 10
+wait 100
+turn K2 -3 10
+wait 100
+turn K3 5 10
+wait 100
+turn K2 1 10
+turn K3 6 10
+wait 100
+turn K2 1 10
+turn K3 5 10
+wait 100
+turn K2 1 10
+turn K3 6 10
+wait 100
+tap SEQ
+wait 200
+turn PRESET -15 10   # (P1 is seven back, then C8 .. C1)
+wait 600
+expect chrun 0
+expect pattern 0
+tap PLAY
+wait 1412
+# round 1, P1
+expect pattern 0
+expect kslot 1
+expect bheard 1
+wait 2824
+# round 1, P2
+expect pattern 1
+expect kslot 2
+expect bheard 2
+wait 2824
+# round 1, P3
+expect pattern 2
+expect kslot 3
+expect bheard 1
+wait 2824
+# round 1, P4
+expect pattern 3
+expect kslot 4
+expect bheard 3
+wait 2824
+# round 2, no build yet, nor its drop asked
+expect building 0
+expect pattern 0
+expect kslot 1
+expect bheard 1   # (P1's)
+wait 2824
+# (the drop asked, in the bar before its build)
+expect building 1
+expect pattern 1
+expect kslot 2
+expect bheard 2   # (P2's)
+wait 2824
+# the build: P3 with its first bar, its break come in with it; P4 leaves it
+expect pattern 2
+expect bheard 1
+wait 2100
+expect pattern 3
+expect_msg BUILD /
+expect brk 0          # (P4's AMEN19 is not asked: the drop brings another)
+wait 724
+expect bheard 1
+wait 2824
+# the drop: C2, P5, its KICK, its BREAK
+expect building 0
+expect chrun 1
+expect pattern 4
+expect kslot 5
+expect bheard 4
+# stopped: C1 again, from its first pattern
+tap PLAY
+wait 600
+# a break picked by a hand while the drop waits: SEL + ALGORITHM, AMEN19, in P2's last bar; P3 and P4 come in and leave it, the drop brings it, P5's own not
+expect chrun 0
+expect pattern 0
+tap PLAY
+wait 12708
+expect building 0
+expect pattern 0
+expect bheard 1
+wait 2824
+expect building 1
+expect pattern 1
+expect kslot 2
+expect bheard 2
+expect brk 0
+press SEL
+wait 60
+turn ALGO 2 10   # (from the one asked, P3's FOCUZ: AMEN19)
+wait 60
+release SEL
+wait 800
+expect_msg AT THE DROP / AMEN19 172
+expect brk 2
+expect bheard 2
+wait 1884
+expect pattern 2
+expect kslot 3
+expect bheard 2   # (the hand's pick waits for the drop: no change before it)
+expect brk 2
+wait 2824
+expect pattern 3
+expect bheard 2
+wait 2824
+expect building 0
+expect pattern 4
+expect kslot 5
+expect bheard 3   # (the hand's, over P5's own)

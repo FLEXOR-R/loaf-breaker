@@ -54,6 +54,14 @@ static void drop_word(int come)
     drop_tpick = drop_bpick = drop_b0 = 0u;
     drop_k0 = (uint8_t)(set.kslot % KICK_MEMS + 1u);
 }
+static int brk_held(void)                /* (24 Dec 2026: the break asked waits for the drop: all through the build; before it, where a hand picked one.
+                                          * While a chain's drop waits for its bar, up to a round, its patterns bring theirs as ever) */
+{
+    return build_p >= 0.0f || (build_wait && (!ch_dm || drop_bpick));
+}
+static uint8_t sc_hand;                  /* (24 Dec 2026: the break asked last is a hand's, not heard yet when a pattern comes in with it: it stays
+                                          * for that one, the next brings its own again; asked at sc_hat, a play_pos) */
+static uint16_t sc_hat;
 #if MS_SCENE
 static int32_t sc_asked = -1;            /* PROTOTYPE: the pattern to come whose break is asked for */
 static void scene_brk(uint32_t k)        /* (its break, + 1; in a build it waits for the drop, as a hand's, and is no hand's) */
@@ -70,6 +78,7 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
     static int32_t seen = -1;
     uint32_t p, k;
     int32_t nx;
+    uint8_t d;
     if (drop_tpick && !playing_now()) {  /* (stopped before the drop: the pattern picked, now, what else was picked over its own) */
         drop_left = (uint8_t)((drop_kpick ? 1u : 0u) | (drop_bpick ? 2u : 0u));
         if (pat_go(drop_tpick - 1u))
@@ -79,6 +88,8 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         drop_tpick = drop_bpick = 0u;
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
+    d = set_dirty;                       /* (24 Dec 2026: what a pattern brings is its own, already kept: a chain playing lit SAVE again a second
+                                          * after SAVE DONE, no hand on it) */
     p = pat_cur() % NPAT_ALL;
     nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {
@@ -93,22 +104,34 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
                 msg_keep = 0u;
             }
         }
-        if (seen >= 0 && !(drop_left & 2u))   /* (asked too late, or stopped: now) */
-            scene_brk(kfxm.scb[p]);
+        if (sc_hand && playing_now()) {
+            brk_status_t bs;
+            brk_status(&bs);
+            if (brk_next >= 0 || gl.stage || (uint16_t)(bs.play_pos - sc_hat) <= loop_len16())
+                drop_left |= 2u;
+        }
+        if (!gl.stage || brk_next < 0)   /* (else asked as this pattern's was already being written: in after it) */
+            sc_hand = 0u;
+        if (seen >= 0 && !(drop_left & 2u) && !(playing_now() && build_on() && (drop_bpick || (build_p >= 0.0f && trk_drop_brk()))))
+            scene_brk(kfxm.scb[p]);      /* (asked too late, or stopped: now; for the drop a hand's pick stays, then the drop's own) */
         seen = (int32_t)p;
         sc_asked = -1;
     }
     drop_left = 0u;                      /* (this time alone) */
-    if (nx >= 0 && nx != sc_asked && playing_now() && !build_on()) {
+    if (nx >= 0 && nx != sc_asked && playing_now() && !brk_held()) {
         brk_status_t bs;
-        uint32_t f = pat_full16();
+        uint32_t f = pat_full16(), at;
         brk_status(&bs);
+        at = (uint32_t)bs.pat_pos % f;   /* (its last 16th is where a pattern comes in, the one before's still: not yet, or a pattern of four
+                                          * bars had the next one's break from its third, a build the one it was not to bring) */
         k = kfxm.scb[(uint32_t)nx % NPAT_ALL];
-        if (k && k - 1u != set.brk && brk_next < 0 && f - (uint32_t)bs.pat_pos % f <= loop_len16()) {
+        if (k && k - 1u != set.brk && at + 1u < f && f - at <= loop_len16() &&
+            (pat_next >= 0 || (brk_next < 0 && !(sc_hand && gl.stage)))) {   /* (a pattern picked by a hand after a break: its own) */
             sc_asked = nx;
             scene_brk(k);
         }
     }
+    set_dirty = d;
 }
 #else
 static void scene_poll(void) {}
@@ -260,6 +283,12 @@ static int pat_pick_at_drop(int32_t d)
 static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
+    sc_hand = (uint8_t)(!brk_by_drop && playing_now() && !held);
+    if (sc_hand) {
+        brk_status_t bs;
+        brk_status(&bs);
+        sc_hat = bs.play_pos;
+    }
     if (brk_by_drop == 1u && build_on() && !drop_b0)
         drop_b0 = (uint8_t)(set.brk + 1u);
     if (held) {                          /* (29 Nov 2026, FLEXOR: "quand je change de break pendant un drop, le break se
@@ -277,7 +306,8 @@ static void break_ask(uint32_t i)
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, FLEXOR: the white keys, the break's own) */
     brk_next = (int32_t)i;
-    set_dirty = 1u;
+    if (MS_NOCHAIN || !brk_by_drop || ch_run < 0)   /* (a chain's drop's: the chain's own, nothing to keep) */
+        set_dirty = 1u;
     app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
     ui.redraw |= RG_HEAD;
 }
@@ -342,6 +372,14 @@ static int env_probe(const char *name, int *v)
     const int a[7] = {(int)drop_lands() + 1, steps.dm[drop_sel()][11] >> 2 & 1, (int)drop_akick(), ui.chn_c, ui.chn_r, set2.chp & 15,
                       pats.p[pat_cur() % NPAT].kick2};
     uint32_t i;
+    if (!strcmp(name, "bheard")) {       /* (the break playing, 1 + its number, by its name: brk is the one asked for; 0 none) */
+        const brk_break_t *b = brk_get_break();
+        const uint8_t *bk;
+        for (i = 0u, *v = 0; b && i < n_breaks && !*v; i++)
+            if (slot_of(i, &bk) && !strncmp(slot_of(i, &bk)->name, b->name, 12u))
+                *v = (int)i + 1;
+        return 1;
+    }
     if (!strncmp(name, "p_brk", 5u))     /* (p_brk5: P5's own break, 1 + its number) */
         return *v = kfxm.scb[((uint32_t)atoi(name + 5) - 1u) % NPAT_ALL], 1;
     if (!strncmp(name, "d_brk", 5u))     /* (d_brk2: DROP 2's) */

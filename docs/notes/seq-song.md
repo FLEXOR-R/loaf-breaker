@@ -216,3 +216,35 @@
     one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
   - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
   - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.
+  - A chain whose patterns have breaks of their own plays them with their kicks (24 Dec 2026, TEST 1 played as a stranger: C1 of a new FM-1, P2 P3 P2 P4,
+    had P4's AMEN19 a pattern late, over P2 and P3). Three causes, all in the asking: the change that ended put `set.brk` back over the one asked
+    meanwhile, so that pattern asked for its own twice and the next one's came too late (main.c break_poll: `set.brk` stays the one asked); a chain's drop
+    asked, every break waited for it, up to a round (scene.c `brk_held`: they wait in the build itself, and before it only where a hand picked one;
+    FLEXOR's rule of 29 Nov on a break during a build is as it was: the last pattern before the drop keeps the break playing); a pattern of four bars
+    after another had the next one's break from its third bar (scene_poll looked at its place before the pattern had begun). Probe `bheard`: the break
+    really playing, 1 + its number, by its name (`brk` is the one asked for). Scenarios scenechain, scenedrop.
+  - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
+    seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
+    after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.
+  - THEN with hands on the chain (24 Dec 2026, TEST 1 played as FLEXOR plays, their save of 23 Dec): four things fell. STOP cut a chain a pattern short: its
+    last pattern came in on the last 16th of the one before, taken for its own last (`play_pos` compared with `ch_at`, which holds the restarts too: CH_STEP).
+    DROP was asked at its last round's first step, so `build_on()` for all of that round, 48 s of their C1: a kick turned waited for the drop, a pattern
+    picked too. It is asked in the bar before its build now (chain_poll looks once a bar, on the last 16th before it; `chain_land` says too soon). A drop
+    by hand at the end of a chain THEN NEXT brought that chain's first pattern in the next one's first place, with that one's kick: `chain_land` goes along
+    the places as they will come, THEN's chain after the last round (`chain_goes`). A chain no longer than its build (8 bars) never had its drop: it goes
+    round once more, the build in it. And a drop by hand on its way when STOP comes: it lands, the chain plays on, STOP at its next end. Scenario chainthen.
+  - One break turned by hand on a chain whose patterns have their own put every pattern's break a place late, for as long as the chain played: it came in with
+    the next pattern, whose own was then asked again, too late, and so on. A hand's break not heard yet stays for the pattern it comes in with (scene.c
+    `sc_hand`), the next one brings its own; asked too late for its loop, for the pattern after. Without a chain, a break then a pattern in the same loop: the
+    pattern's own; a pattern then a break: that break. The SPEC said nothing of it. Scenario chainhand.
+  - What the header reads in a build (24 Dec 2026, TEST 1 played as FLEXOR plays; 0.9.138 too): their rule of 29 Nov ("priorité à ça sur le bandeau du haut":
+    the breaks can be turned through and read until the drop takes one) was lost on 9 Dec, when the breaks came to be asked for once ALGORITHM rests: each
+    name was wiped by the build's % a quarter of a second later. The % waits while they are browsed (`brk_pick`), and a kick or a BRK SEQ pattern turned
+    right after a break keeps the header, the last thing turned (`drop_last` is set at the turn). Scenario buildname.
+  - A new FM-1's P2 is the SPEC's JUNGLE (KICK 2 on 1 and 11, AMEN10, BRK SEQ JUNGLE; 24 Dec 2026): it was P1 over again, KICK 1 on every beat, so the
+    hint TURN PRESETS, ANOTHER TRACK, changed nothing at its first detent, and C1 (P2 P3 P2 P4) played it half of the time. The seven others wait for S6's
+    table. Levels of the eight in the simulator, 6 s each: P1 -24.8 dB, the others -22.3 to -19.2 (S6: P1's own KICK 14). Scenario fresh.
+  - SAVE's light under a chain (24 Dec 2026, TEST 1 played; 0.9.138 did it too): a second after SAVE DONE it came back, lit by the chain's own next pattern,
+    its kick, its break, its drop. What a chain or a pattern brings by itself leaves `set_dirty` as it was (scene_poll, main.c's pattern switch and drop,
+    a BRK CHAIN's step in poly_frame, break_ask by a chain's drop); a kick or a BRK SEQ pattern picked by a hand for the drop, a break picked by a hand, and
+    whatever ends the chain (chain_keep) light it. Scenario chainsave.

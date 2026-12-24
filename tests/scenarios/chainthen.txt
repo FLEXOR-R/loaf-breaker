@@ -1,0 +1,250 @@
+# LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays): CHAIN's THEN, with hands on it. What fell: STOP cut a chain one
+# pattern short (its last pattern came in on the last step of the one before, taken for its own last); a DROP was asked for at
+# its last round's first step, so for all that time (a whole chain) a kick turned by hand waited for the drop, a pattern picked
+# didn't come in, and a chain no longer than its build never had its drop; a drop by hand at the end of a chain whose THEN is
+# NEXT brought that chain's first pattern again, in the next chain's first place, with that one's kick. Now: STOP plays them
+# all; THEN's drop is asked in the bar before its build; no room for the build: one round more, the build in it; a drop by hand
+# lands where the chain goes; on a chain that stops, it lands and the chain plays on.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainthen.txt app/build/scenarios
+wait 4200
+# 150 BPM: a 16th is 100 ms, a pattern 3.2 s. P1 to P4 with a kick of their own
+press SEL
+turn SELECT -20 5
+release SEL
+expect tempo10 1500
+scene 1 4 0
+scene 2 5 0
+scene 3 6 0
+scene 4 7 0
+# C1 = P1 P2 P1 P2, C2 = P3 P4 P3 P4; C1 THEN STOP
+tap ENV
+wait 200
+at DROP
+expect dbars 3
+turn K1 -1 10
+expect dbars 2
+turn SELECT 1 10
+wait 200
+at CHAIN
+turn K3 1 10
+turn K2 1 10
+turn K3 2 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 2 10
+turn K1 1 10
+turn K2 -3 10
+turn K3 3 10
+turn K2 1 10
+turn K3 4 10
+turn K2 1 10
+turn K3 3 10
+turn K2 1 10
+turn K3 4 10
+turn K1 -1 10
+expect chc 0
+turn K4 9 10
+wait 100
+shot chainthen_stop.png
+tap HOME
+wait 800
+turn PRESET -2 10
+wait 300
+# its four patterns, played twice
+press PLAY
+wait 40
+release PLAY
+wait 9660
+expect playing 1
+expect chpos 3
+expect pattern 1
+wait 2900
+expect playing 1
+expect chpos 3
+wait 600
+expect playing 0
+expect_msg CHAIN / END
+wait 600
+expect pattern 0
+expect chpos 0
+press PLAY
+wait 40
+release PLAY
+wait 9660
+expect playing 1
+expect chpos 3
+expect pattern 1
+wait 2900
+expect playing 1
+expect chpos 3
+wait 600
+expect playing 0
+wait 600
+expect pattern 0
+expect chpos 0
+# THEN STOP, a drop asked by hand before its last place (two bars of build): it lands, its first pattern with it, the chain plays on, and stops at its end
+press PLAY
+wait 40
+release PLAY
+wait 8460
+press SEL
+tap ENV
+release SEL
+wait 1816
+expect building 1
+wait 2800
+expect playing 1
+expect building 0
+expect pattern 0
+expect chpos 0
+wait 9300
+expect playing 1
+expect chpos 3
+wait 3600
+expect playing 0
+wait 400
+# C1 THEN DROP: a kick turned by hand before the build is heard at once; the build in the last two bars; the drop into C2, with its own kick
+go CHAIN
+wait 200
+expect chc 0
+turn K4 -4 10
+wait 100
+shot chainthen_drop.png
+tap HOME
+wait 600
+press PLAY
+wait 40
+release PLAY
+wait 3960
+expect pattern 1
+expect kslot 4
+expect building 0
+press SEL
+turn PRESET 3 10
+release SEL
+wait 366
+expect kslot 7
+expect building 0
+expect chpos 1
+wait 2600
+expect chpos 2
+expect kslot 3
+expect building 0
+wait 4000
+expect chpos 3
+expect building 1
+shot chainthen_build.png
+wait 2200
+expect building 0
+expect pattern 2
+expect chpos 0
+expect kslot 5
+wait 3200
+expect pattern 3
+expect chpos 1
+tap PLAY
+wait 500
+expect pattern 0
+expect chpos 0
+# a pattern picked by hand before the build: in at the end of the one playing, the chain ends there and no drop comes
+press PLAY
+wait 40
+release PLAY
+wait 3960
+turn PRESET 5 10
+wait 950
+expect pattern 1
+expect building 0
+wait 2000
+expect pattern 3
+expect chrun -1
+expect building 0
+wait 5000
+expect building 0
+wait 1400
+expect pattern 3
+expect building 0
+tap PLAY
+wait 400
+turn PRESET 2 10
+wait 300
+expect chrun 0
+expect pattern 0
+# a build of 8 bars, as long as C1: C1 once, once more under the build, then the drop into C2
+go DROP
+wait 200
+turn K1 2 10
+expect dbars 4
+tap HOME
+wait 600
+press PLAY
+wait 40
+release PLAY
+wait 960
+expect building 0
+wait 8700
+expect building 0
+expect chpos 3
+wait 4700
+expect building 1
+expect pattern 0
+expect chpos 0
+wait 9600
+expect building 1
+expect pattern 1
+expect chpos 3
+wait 2400
+expect building 0
+expect pattern 2
+expect chpos 0
+expect kslot 5
+tap PLAY
+wait 500
+go DROP
+wait 200
+turn K1 -2 10
+expect dbars 2
+# C1 THEN NEXT, a drop by hand in its last place: on the first pattern of C2, with its kick, C2 on from there
+go CHAIN
+wait 200
+turn K4 -4 10
+tap HOME
+wait 600
+expect pattern 0
+expect chrun 0
+press PLAY
+wait 40
+release PLAY
+wait 6960
+press SEL
+tap ENV
+release SEL
+wait 216
+expect_msg BUILD, CHAIN DROP / STEP 1 > P3
+shot chainthen_hand.png
+wait 5900
+expect building 0
+expect pattern 2
+expect chpos 0
+expect kslot 5
+expect chrun 1
+wait 3200
+expect pattern 3
+expect chpos 1
+expect kslot 6
+expect chrun 1
+tap PLAY
+wait 500
+# a drop has landed since the power-on: what SAVE wrote is there at the next one (the simulator started it on P1)
+turn PRESET 3 10
+wait 300
+expect pattern 1
+tap SAVE
+wait 800
+power
+wait 4500
+expect pattern 1
+expect kslot 4
+expect chrun -1
+expect dirty 0

@@ -29,8 +29,9 @@ static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black key
 static void fact_scenes(int only_empty)
 {
 #if MS_FACT
-    /* the kick's rhythm in bars 1 and 2 (KR_MASK's 15), the kick, the break, the BRK SEQ pattern (1 + its code; 0 none) */
-    static const uint8_t F[7][5] = {{0u, 0u, 1u, 1u, 0u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
+    /* the kick's rhythm in bars 1 and 2 (KR_MASK's 15), the kick, the break, the BRK SEQ pattern (1 + its code; 0 none). P2 is the SPEC's own,
+     * JUNGLE (it was P1's double, and TURN PRESETS, ANOTHER TRACK, on a new FM-1 changed nothing at its first detent) */
+    static const uint8_t F[7][5] = {{9u, 9u, 2u, 1u, 19u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
                                     {10u, 11u, 8u, 5u, 0u}, {1u, 14u, 4u, 2u, 21u}, {4u, 5u, 9u, 3u, 18u}};
     uint32_t i;
     pats.p[0].lane[LANE_KICK] = pats.p[0].kick2 = KR_MASK[0];   /* (P1 plays at once: KICK 1 on every beat, until S6's own) */

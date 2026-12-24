@@ -294,6 +294,8 @@ static void knob_turn(int k, int32_t d)
 static void break_ask(uint32_t i);
 /* a white key pressed with a split playing: its half latched, the loop rounding that bar alone from the next bar line;
  * SEL + a key, both halves again; a key pressed while one of the other half is held layers and keeps the latch */
+#include "scene.c"                       /* (what a pattern and a drop bring; break_ask) */
+
 /* ALGORITHM's break: the next or the one before, in at the next bar (a split's B: HOME › SPLIT K2; 0.9.73, FLEXOR: no
  * half latched any more, so ALGORITHM always A) */
 static void break_turn(int32_t d)
@@ -306,14 +308,13 @@ static void break_turn(int32_t d)
     if (playing_now()) {                 /* (9 Dec 2026: browsed, the names alone; asked when ALGORITHM rests, break_poll) */
         brk_pick = (int16_t)bord_step(brk_pick >= 0 ? (uint32_t)brk_pick : set.brk, d);
         brk_pick_t = plat_ms();
+        drop_last = 1u;                  /* (in a build: what was turned last, though it is asked later) */
         app_say("NEXT BREAK?", break_name((uint32_t)brk_pick));
         ui.redraw |= RG_HEAD;
         return;
     }
     break_ask(bord_step(set.brk, d));   /* (1 Dec 2026: in the player's order, the site's BREAKS page's) */
 }
-#include "scene.c"                       /* (what a pattern and a drop bring; break_ask) */
-
 /* (29 Nov 2026, then 8 Dec 2026, FLEXOR: "que le break soit effectif à la fin du break en cours ... que tous les
  * changements de break soient très fluides"): playing, the next break comes in at the loop's end (the break's own 32
  * steps), written beside the old one (app.c glide_*: no mute, the voices carried over). Otherwise (a split, a one-bar
@@ -378,12 +379,15 @@ static void break_poll(void)
     post_poll();
     if (brk_pick >= 0 && (!playing_now() || now - brk_pick_t >= BRK_PICK_MS)) {   /* (the break browsed: asked now) */
         uint32_t i = (uint32_t)brk_pick;
+        uint8_t l = drop_last;
         brk_pick = -1;
         ui.redraw |= RG_HEAD;
-        msg_keep = (uint8_t)!playing_now();   /* (stopped: brought by a pattern pasted, cleared, its P row turned: that was said) */
+        msg_keep = (uint8_t)(!playing_now() || (build_on() && l != 1u));   /* (stopped: brought by a pattern pasted, cleared, its P row
+                                          * turned: that was said; a build: a kick, a BRK SEQ pattern turned since keeps the header) */
         if (i != set.brk)
             break_ask(i);
         msg_keep = 0u;
+        drop_last = l;
     }
     {                                    /* (the main loop's frames, how far apart: the slowest lately) */
         uint32_t dt = now - last;
@@ -401,6 +405,9 @@ static void break_poll(void)
             set.brk = (uint8_t)gl.brk;
             break_after(gl.d);
             split_push();
+            if (brk_next >= 0)           /* (24 Dec 2026: another asked meanwhile, a chain's next pattern's at this pattern's first step:
+                                          * the one asked again, or that pattern would ask for it twice and its next one's come late) */
+                set.brk = (uint8_t)brk_next;
         }
         return;                          /* (another asked meanwhile: after it) */
     }
@@ -432,7 +439,7 @@ static void break_poll(void)
             } else
                 return;
         }
-        if (st.playing && build_on() && !gap && !build_last_bar())
+        if (st.playing && brk_held() && !gap && !build_last_bar())
             return;                      /* (29 Nov 2026: a build on its way: the GAP's silence, or the drop) */
         if (st.playing && !gap && st.step >= 0) {
             float step = 15000.0f / brk_get_tempo() * ((set.bkeys.bk[BK_BHALF] & 1u) ? 2.0f : bt_mode() == 3u ? 0.5f : 1.0f);   /* (the
@@ -2604,6 +2611,7 @@ void app_frame(void)
     const brk_break_t *b;
     const page_t *dr;
     uint32_t now, hdr, rain_m;
+    uint8_t dr_d, dr_h;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
         (void)park_save();
@@ -2725,7 +2733,8 @@ void app_frame(void)
     }
     /* (BUILD's TEMPO RISE gone, 29 Nov 2026, FLEXOR: "supprime le tempo rise"; set.drop_accel, as the DROP BANK's
      * bytes keep it, read by nothing now) */
-    if (build_p >= 0.0f && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far */
+    if (build_p >= 0.0f && brk_pick < 0 && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far (never over the
+                                          * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
         char t[8];
         ui.build_said = now;
         int_text((int32_t)(build_p * 100.0f + 0.5f), t);
@@ -2747,6 +2756,9 @@ void app_frame(void)
                                           * item's K1), the one before back at the drop (or stopped) */
         static int b_was;
         int b = build_p >= 0.0f;
+        dr_d = set_dirty;                /* (24 Dec 2026: a chain's drop brings what the chain has: nothing to keep, unless a hand picked a kick or a
+                                          * BRK SEQ pattern for it. One that ends the chain: chain_keep) */
+        dr_h = (!MS_NOCHAIN && ch_run >= 0) && !drop_kpick && !drop_ppick;
         if (b && !b_was && drop_kick_want && drop_kick_want <= KICK_MEMS &&
             drop_kick_want - 1u != set.kslot % KICK_MEMS) {
             drop_kick_back = (uint8_t)(set.kslot % KICK_MEMS + 1u);
@@ -2827,6 +2839,8 @@ void app_frame(void)
             pbp_drop = 2u;
         drop_last = drop_kearly = 0u;
     }
+    if (dr_h)
+        set_dirty = dr_d;
     if (ui.drop_t && now - ui.drop_t > 900u)   /* (LOAF BREAKER: the drop: the lights strobe 0.9 s, the screen as it
                                           * is: no flash screen) */
         ui.drop_t = 0u;
@@ -2943,7 +2957,8 @@ void app_frame(void)
                                           * was never heard) */
             }
             pat_apply();
-            set_dirty = 1u;
+            if (!chn)                    /* (24 Dec 2026: a chain's own step is nothing to keep: scene_poll) */
+                set_dirty = 1u;
         }
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
@@ -3145,7 +3160,8 @@ void app_frame(void)
     }
     if (ui.redraw & RG_HEAD)
         draw_head(&st, b, now);
-    if (ui.meter_x > 0 && now - ui.meter_drawn >= 33u) {   /* the level meter, about 30 times a second */
+    if (ui.meter_x > 0 && (ui.redraw & RG_HEAD || now - ui.meter_drawn >= 33u)) {   /* the level meter, about 30 times a second; and with
+                                          * the header, which wipes it (24 Dec 2026: gone a frame or two, twice a beat) */
         draw_meter();
         ui.meter_drawn = now;
     }

@@ -3945,8 +3945,9 @@ static float klab_norm(int i)
     case KP_TOOLS * 4 + 1: if (KCUT(KP_TOOLS)) break; return (float)ab_b;
     case KP_TOOLS * 4 + 2: if (KCUT(KP_TOOLS)) break; return (float)set.kfocus;
     case KP_TOOLS * 4 + 3: if (KCUT(KP_TOOLS)) break; return (float)ez_idx() / (float)(EZ_N - 1);
-    default: return 0.0f;
+    default: break;
     }
+    return 0.0f;
 }
 static void mutate(int32_t d)
 {

@@ -1,0 +1,139 @@
+# A CHAIN WHOSE PATTERNS EACH BRING A BREAK (24 Dec 2026, a stranger on a new FM-1, whose C1 and C2 are such chains): P1 P2 P3 P4, two bars each, every one
+# with its own KICK and its own BREAK. What is heard is asked at the middle of each pattern, two rounds and a half: the break playing (bheard, 1 + its number),
+# not the one asked for (brk). It came a pattern late from the fourth on, the kicks in time: the change done took back the next one's ask (break_poll).
+#   app/build/host/loaf-breaker_host tests/scenarios/scenechain.txt app/build/scenarios
+wait 4200
+expect news 0
+scene 1 2 1
+scene 2 3 2
+scene 3 4 1
+scene 4 5 3
+tap SEQ
+wait 200
+turn PRESET 1 10   # (P2 in hand: P1 comes in with the chain)
+wait 400
+expect pattern 1
+tap ENV
+wait 200
+turn SELECT 1 10
+wait 300
+at CHAIN
+turn K3 1 10
+wait 100
+turn K2 1 10
+turn K3 2 10
+wait 100
+turn K2 1 10
+turn K3 3 10
+wait 100
+turn K2 1 10
+turn K3 4 10
+wait 200
+turn PRESET -2 10   # (P1, then C1)
+wait 600
+expect chrun 0
+expect pattern 0
+tap PLAY
+wait 1412
+# P1, round 1
+expect chpos 0
+expect pattern 0
+expect kslot 1
+expect bheard 1   # (AMEN10)
+wait 2824
+# P2, round 1
+expect chpos 1
+expect pattern 1
+expect kslot 2
+expect bheard 2   # (UPDOWN)
+wait 2824
+# P3, round 1
+expect chpos 2
+expect pattern 2
+expect kslot 3
+expect bheard 1   # (AMEN10)
+wait 2824
+# P4, round 1
+expect chpos 3
+expect pattern 3
+expect kslot 4
+expect bheard 3   # (AMEN19)
+wait 2824
+# P1, round 2
+expect chpos 0
+expect pattern 0
+expect kslot 1
+expect bheard 1   # (AMEN10)
+wait 2824
+# P2, round 2
+expect chpos 1
+expect pattern 1
+expect kslot 2
+expect bheard 2   # (UPDOWN)
+wait 2824
+# P3, round 2
+expect chpos 2
+expect pattern 2
+expect kslot 3
+expect bheard 1   # (AMEN10)
+wait 2824
+# P4, round 2
+expect chpos 3
+expect pattern 3
+expect kslot 4
+expect bheard 3   # (AMEN19)
+wait 2824
+# P1, round 3
+expect chpos 0
+expect pattern 0
+expect kslot 1
+expect bheard 1   # (AMEN10)
+wait 2824
+# P2, round 3
+expect chpos 1
+expect pattern 1
+expect kslot 2
+expect bheard 2   # (UPDOWN)
+# two patterns of four bars, one after the other: each keeps its own break to its end (the next one's came in from the third bar)
+tap PLAY
+wait 300
+tap SEQ
+wait 200
+turn PRESET 9 10   # (from C1: C2 .. C8, P1, P2)
+wait 400
+expect pattern 1
+turn K4 1 10
+wait 200
+expect lane_steps 64
+turn PRESET 1 10
+wait 400
+expect pattern 2
+turn K4 1 10
+wait 200
+expect lane_steps 64
+turn PRESET -10 10
+wait 600
+expect chrun 0
+expect pattern 0
+tap PLAY
+wait 1412
+expect pattern 0
+expect bheard 1
+wait 2824
+expect pattern 1
+expect bheard 2
+wait 2824
+expect pattern 1
+expect bheard 2
+wait 2824
+expect pattern 2
+expect bheard 1
+wait 2824
+expect pattern 2
+expect bheard 1
+wait 2824
+expect pattern 3
+expect bheard 3
+wait 2824
+expect pattern 0
+expect bheard 1

@@ -1,0 +1,127 @@
+# LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays): a chain whose patterns have breaks of their own, and one break turned by
+# hand on it (SEL + ALGORITHM, ALGORITHM on PERFORM). It came in at the loop's end, over the next pattern's own, which was then
+# asked for again, a pattern late, and every one after it, for as long as the chain played. Now a hand's break stays for the
+# pattern it comes in with, the next one brings its own. The same with a pattern picked by hand: the last thing turned is heard.
+# C1 = P1 P2 P3 P4 with breaks 1 2 3 4, 150 BPM: a pattern is a loop, 3.2 s. bheard: the break really playing, from 1.
+#   app/build/host/loaf-breaker_host tests/scenarios/chainhand.txt app/build/scenarios
+wait 4200
+press SEL
+turn SELECT -20 5
+release SEL
+expect tempo10 1500
+scene 1 4 1
+scene 2 5 2
+scene 3 6 3
+scene 4 7 4
+tap ENV
+wait 200
+turn SELECT 1 10
+wait 200
+at CHAIN
+turn K3 1 10
+turn K2 1 10
+turn K3 2 10
+turn K2 1 10
+turn K3 3 10
+turn K2 1 10
+turn K3 4 10
+wait 100
+tap HOME
+wait 800
+turn PRESET -1 10
+wait 300
+expect chrun 0
+expect pattern 0
+# turned in P1: heard with P2, and P3, P4 and the round after with their own
+press PLAY
+wait 40
+release PLAY
+wait 960
+press SEL
+turn ALGO 3 10
+release SEL
+wait 1566
+expect_msg NEXT BREAK /
+shot chainhand.png
+expect brk 4
+wait 2200
+expect pattern 1
+expect bheard 5
+wait 3200
+expect pattern 2
+expect bheard 3
+wait 3200
+expect pattern 3
+expect bheard 4
+wait 3200
+expect pattern 0
+expect bheard 1
+wait 3200
+expect pattern 1
+expect bheard 2
+wait 3200
+expect pattern 2
+expect bheard 3
+tap PLAY
+wait 500
+# turned as P1 ends, too late for its loop: P2 with its own, then heard with P3; P4 with its own
+press PLAY
+wait 40
+release PLAY
+wait 2360
+press SEL
+turn ALGO 3 10
+release SEL
+wait 2366
+expect pattern 1
+expect bheard 2
+wait 3200
+expect pattern 2
+expect bheard 5
+wait 3200
+expect pattern 3
+expect bheard 4
+wait 3200
+expect pattern 0
+expect bheard 1
+wait 3200
+expect pattern 1
+expect bheard 2
+tap PLAY
+wait 500
+# no chain: a break, then a pattern, in the same loop: the pattern comes with its own. A pattern, then a break: that break
+turn PRESET 1 10
+wait 300
+expect chrun -1
+expect pattern 0
+expect bheard 1
+press PLAY
+wait 40
+release PLAY
+wait 360
+press SEL
+turn ALGO 3 10
+release SEL
+wait 966
+expect brk 3
+turn PRESET 2 10
+wait 3380
+expect pattern 2
+expect bheard 3
+wait 3200
+expect pattern 2
+expect bheard 3
+wait 200
+turn PRESET -1 10
+wait 290
+press SEL
+turn ALGO 2 10
+release SEL
+wait 2676
+expect pattern 1
+expect bheard 4
+wait 3200
+expect pattern 1
+expect bheard 4
+tap PLAY
+wait 300

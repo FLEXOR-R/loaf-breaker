@@ -1,0 +1,146 @@
+# THE PATTERN WHEEL TURNED FAST, NO DETENT LOST (24 Dec 2026): SEQ, stopped, PRESETS from P8 down to P1 and on into the chains, C8, C7 .., at several speeds: two
+# detents in one frame, one that brings P1 in and one that goes on to C8, left the wheel on P1: C8 had to be turned to twice (chain_poll took the pattern for one
+# come in after the pick). Eight detents, then one: C7, whatever the speed. To the right the same, P64 to C1.
+#   app/build/host/loaf-breaker_host tests/scenarios/wheelfast.txt app/build/scenarios
+wait 4200
+expect news 0
+tap SEQ
+wait 200
+turn PRESET 7 40
+wait 200
+expect pattern 7
+# 4 ms a detent
+turn PRESET -8 4
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+# 7 ms a detent
+turn PRESET -8 7
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+# 10 ms a detent
+turn PRESET -8 10
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+# 13 ms a detent
+turn PRESET -8 13
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+# 16 ms a detent
+turn PRESET -8 16
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+# 23 ms a detent
+turn PRESET -8 23
+wait 200
+expect pattern 0
+expect_msg C8 / EMPTY
+turn PRESET -1 40
+wait 100
+expect_msg C7 / EMPTY
+turn PRESET 9 40
+wait 200
+expect pattern 7
+turn PRESET 53 40
+wait 200
+expect pattern 60
+# right, 4 ms a detent
+turn PRESET 4 4
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
+# right, 7 ms a detent
+turn PRESET 4 7
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
+# right, 10 ms a detent
+turn PRESET 4 10
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
+# right, 13 ms a detent
+turn PRESET 4 13
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
+# right, 16 ms a detent
+turn PRESET 4 16
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
+# right, 23 ms a detent
+turn PRESET 4 23
+wait 200
+expect pattern 63
+expect_msg C1 / EMPTY
+turn PRESET 1 40
+wait 100
+expect_msg C2 / EMPTY
+turn PRESET -5 40
+wait 200
+expect pattern 60
