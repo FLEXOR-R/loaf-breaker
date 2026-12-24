@@ -133,7 +133,12 @@ void kick_set_lab(const kick_lab_t *l);  /* main loop: the kick playing's */
  * fall kept under it), STAIRS down by equal steps (FLOORS: 2..5), RIP torn by chance (GRAIN), DOUBLE down twice, a flam
  * (BODY too). Good at 100 50 50 50, every one.
  * HIT (CLICK's place): a short sound laid over the dirt, not into it */
-enum { KSM_909, KSM_SAW, KSM_DEEP, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_N };
+/* (24 Dec 2026, FLEXOR: "trouver vraiment les meilleurs types de subs possibles et qu'on fasse évoluer ça") five more, after
+ * the dirt too. In the tempo, from the hit: PITCHDN the note falls again at each step, a lump of dirt with it; PITCHUP it climbs
+ * over each step, the dirt opening; MOTORUP strokes that close in on the next kick (tp_seg). CRACKLE a loose part the SUB
+ * throws, knocking; GRIND two dirts by turns, half a step each, in the tempo (kv_wave) */
+enum { KSM_909, KSM_SAW, KSM_DEEP, KSM_REESE, KSM_GROWL, KSM_MOTOR, KSM_GRAVEL, KSM_PITCHDN, KSM_PITCHUP, KSM_MOTORUP, KSM_CRACKLE,
+       KSM_GRIND, KSM_N };
 enum { KPM_909, KPM_808, KPM_WOOD, KPM_WHIP, KPM_STAIRS, KPM_RIP, KPM_DOUBLE, KPM_N };
 enum { KHM_CLICK, KHM_KNOCK, KHM_CRACK, KHM_BKICK, KHM_BSNARE, KHM_N };
 typedef struct {
@@ -154,6 +159,7 @@ void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
  * (HANG, FALL, GRAIN in ms, STAIRS' FLOORS, BODY 0..100) */
 float kick_punch_unit(uint32_t m, uint32_t k, uint32_t v);
 uint32_t kick_motor_rate(uint32_t col);  /* MOTOR's COLOUR: 0 1/32, 1/16T, 1/16, 1/8T, 1/8, 5 STALL */
+float kick_knocks(uint32_t col);         /* (24 Dec 2026) CRACKLE's COLOUR: its knocks a second */
 /* MOTEUR 2: hit */
 #include "brk.h"
 /* HIT's samples, one place for the four modes: KNOCK's and CRACK's worked out, BKICK's and BSNARE's the first
@@ -164,8 +170,10 @@ int kick_hit_load(const brk_break_t *b, int again);
 /* MOTEUR 2: dirt. fix's bits: D+ TAIL under 0 (the highs of DISTO and SCREAM leave the tail, as FADE), CLEAN SUB (it adds
  * lows, never takes them), SUB SPLIT's SUB LEVEL (-50 none, 0 as it was, +50 +12 dB), SCREAM over 12 with HIT, FADE and
  * TAME at 0 (its spread-out travel all the same), HARMONICS (any bit: the offset they leave falls at the kick's end, no
- * step) */
-enum { KICK_FIX_TAIL = 1, KICK_FIX_CSUB = 2, KICK_FIX_SUBLVL = 4, KICK_FIX_SCREAM = 8, KICK_FIX_HARM = 16 };
+ * step), TAIL MODE SPLIT (24 Dec 2026: the clean sine where the dirt has turned the SUB to, so no hole while they cross,
+ * with the SUB mode's own wave; the mode's growl after it) */
+enum { KICK_FIX_TAIL = 1, KICK_FIX_CSUB = 2, KICK_FIX_SUBLVL = 4, KICK_FIX_SCREAM = 8, KICK_FIX_HARM = 16,
+       KICK_FIX_SPLIT = 32 };
 void kick_last(float *x, uint32_t n, float eq, const uint16_t *at, uint32_t nat);
 void kick_last_on(float *x, uint32_t n, float *st, float vol, const uint16_t *at, uint32_t nat);
 #endif

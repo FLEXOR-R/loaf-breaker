@@ -15,23 +15,24 @@ enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2
 static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DIRT", "DARK RAW", "DICE", "COLOUR", "DEPTH",
                                           "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "DUCK", "HIT", "FADE", "TAME", "LAST",
                                           "ROLL SUB", "AIR", "END"};
-#define K2_MODES 7u                      /* (the longest of the three lists) */
+#define K2_MODES 12u                     /* (the longest of the three lists) */
 static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
 _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
 static const char *const K2_MODE[3][K2_MODES] = {
-    {"909", "SAW", "DEEP", "REESE", "GROWL", "MOTOR", "GRAVEL"},
+    {"909", "SAW", "DEEP", "REESE", "GROWL", "MOTOR", "GRAVEL", "PITCH DN", "PITCH UP", "MOTOR UP", "CRACKLE", "GRIND"},
     {"909", "808", "WOOD", "WHIP", "STAIRS", "RIP", "DOUBLE"},
     {"CLICK", "KNOCK", "SNAP", "BRK KICK", "BRK SNR"}};
 /* what each does, in the picture's few words (22 letters at most) */
 static const char *const K2_SAY[3][K2_MODES] = {
     {"THE 909'S ROUND SUB", "LEANING WAVES, FAT", "AN OCTAVE UNDER IT", "SUBS DRIFTING APART", "IT GROWLS UNDERNEATH",
-     "AN ENGINE TURNING", "BROKEN CONCRETE"},
+     "AN ENGINE TURNING", "BROKEN CONCRETE", "FALLS AT EACH STEP", "CLIMBS AT EACH STEP", "STROKES CLOSING IN",
+     "SCATTERED KNOCKS", "TWO DIRTS, BY TURNS"},
     {"THE 909'S THUMP", "A LONG BEND DOWN", "A BLOCK OF WOOD", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
      "TORN ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
-    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {35u}, {50u}},
+    {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {35u}, {50u}, {35u}, {35u}, {14u}, {46u}, {35u}},
     {{0u, 0u, 0u, 0u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u},
      {100u, 50u, 50u, 50u}, {100u, 50u, 50u, 50u}},
     {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
@@ -104,9 +105,17 @@ static int k2_zero(uint32_t id)          /* (0 of it is OFF) */
     return id == K2_LAST || id == K2_ROLL || id == K2_AIR || (id >= K2_SC0 && id <= K2_SC2) || id == K2_H0 || id == K2_H3 ||
            id == K2_P0;
 }
-/* MOTOR's COLOUR: its pulses in the tempo, then an engine that stalls (23 Dec 2026, FLEXOR; dsp kick.c tn_make) */
+/* MOTOR's COLOUR: its pulses in the tempo, then an engine that stalls (23 Dec 2026, FLEXOR; dsp kick.c tn_make). PITCH UP's,
+ * PITCH DN's and GRIND's steps the same (PITCH UP's last: each shorter than the one before; GRIND's 3+3+2, in 32nds);
+ * MOTOR UP's strokes a beat (24 Dec 2026) */
 static const char *const K2_MOTOR[6] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "STALL"};
+static const char *const K2_RUN[6] = {"3", "4", "6", "2+2", "3+3", "2+2+2"};
 static const uint8_t K2_MOTC[6] = {0u, 14u, 35u, 70u, 85u, 100u};   /* (their COLOUR: MAKE's MOTOR, 35, a 16th) */
+static int k2_grid(void)                 /* (a SUB in the tempo: its COLOUR those six) */
+{
+    uint32_t m = k2_mode(0u);
+    return m == KSM_MOTOR || (m >= KSM_PITCHDN && m != KSM_CRACKLE);
+}
 static void k2_tenths(uint32_t v, char *t)   /* ("3", "3.4") */
 {
     char u[12];
@@ -154,8 +163,15 @@ static void k2_value(uint32_t id, char *t)
         text_cat(t, "OFF");
         return;
     }
-    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {
-        text_cat(t, K2_MOTOR[kick_motor_rate(v)]);
+    if (id == K2_COL && k2_grid()) {
+        m = kick_motor_rate(v);
+        text_cat(t, k2_mode(0u) == KSM_MOTORUP ? K2_RUN[m] : m == 5u && k2_mode(0u) == KSM_PITCHUP ? "RUSH" :
+                    m == 5u && k2_mode(0u) == KSM_GRIND ? "3+3+2" : K2_MOTOR[m]);
+        return;
+    }
+    if (id == K2_COL && k2_mode(0u) == KSM_CRACKLE) {   /* (24 Dec 2026: its knocks a second) */
+        k2_tenths((uint32_t)(kick_knocks(v) * 10.0f + 0.5f), t);
+        text_cat(t, "/S");
         return;
     }
     m = k2_mode(1u);
@@ -207,7 +223,7 @@ static float k2_norm(uint32_t id)
 }
 /* (a mode left on this kick, its knobs kept in RAM: turned past and back, as it was; another kick, or power off: its
  * first ones) */
-static struct { uint8_t k, on[3], v[3][K2_MODES][4]; } k2_was;
+static struct { uint8_t k, v[3][K2_MODES][4]; uint16_t on[3]; } k2_was;
 static void k2_mode_set(uint32_t w, uint32_t m)
 {
     kick_src_t *s = k2_cur();
@@ -218,7 +234,7 @@ static void k2_mode_set(uint32_t w, uint32_t m)
         k2_was.k = (uint8_t)(set.kslot + 1u);
     }
     if (was)
-        k2_was.on[w] |= (uint8_t)(1u << was);
+        k2_was.on[w] |= (uint16_t)(1u << was);
     for (j = 0; j < n; j++) {
         k2_was.v[w][was][j] = v[j];
         v[j] = !m ? 0u : k2_was.on[w] >> m & 1u ? k2_was.v[w][m][j] : K2_ST[w][m][j];
@@ -236,7 +252,7 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     uint8_t *b = k2_byte(id);
     kick_src_t *s = k2_cur();
     (void)i;
-    if (id == K2_COL && k2_mode(0u) == KSM_MOTOR) {   /* (its six, a detent each) */
+    if (id == K2_COL && k2_grid()) {     /* (its six, a detent each) */
         *b = K2_MOTC[clamp((int32_t)kick_motor_rate(*b) + (d > 0 ? 1 : -1), 0, 5)];
         return;
     }
