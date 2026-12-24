@@ -47,3 +47,7 @@
   second their BLACK with the new pages): TEST 1 = S1 (the ground, HOME, SEQ, ENV, header, tabs, cards), TEST 2 = S2 (the kick) with the repaired SPLIT
   and the SUBs they keep, TEST 3 = S3 S4 S5 (drums and BREAK, mix, keys), TEST 4 = S6 (a new FM-1), then the site and "publie", or not. Eight questions at
   most, each asked with the TEST where it can be tried, each with a default already built; the drums' LABs and ROOM with TEST 1 (no switch brings them back).
+- FLEXOR on the plan (24 Dec 2026): "la façon que j'ai de me balader avec Select et Algorithme [...] dans les menus de kick [...] Select pour les onglets du haut,
+  Algorithme pour les onglets du bas, c'est un truc que j'aime bien, donc si on pouvait garder ce genre de navigation et un truc logique et uniforme partout, ce
+  serait bien". The plan's rule 8: SELECT what is on top, ALGORITHM what is under it, one drawing of the lower row for every page that has parts; the break only
+  where there is no lower row.
