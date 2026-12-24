@@ -35,6 +35,22 @@ turn PRESET 1 10
 wait 300
 expect pattern 1
 expect lane_kick 4369
+# P17, then P2 again: still there (24 Dec 2026: written after the last loader; it was gone the first time another group was opened)
+tap SEQ
+wait 300
+turn PRESET 15 10
+wait 300
+expect pgrp 1
+expect lane_kick 0
+turn PRESET -15 10
+wait 300
+expect pgrp 0
+expect pattern 1
+expect lane_kick 4369
+tap HOME
+wait 300
+turn PRESET -1 10
+wait 300
 # slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new FM-1 again (in the simulator without LOAF_FRESH too)
 tap FX
 wait 200
@@ -74,5 +90,16 @@ tap HOME
 wait 300
 turn PRESET 1 10
 wait 300
+expect pattern 1
+expect lane_kick 4369
+tap SEQ
+wait 300
+turn PRESET 15 10
+wait 300
+expect pgrp 1
+expect lane_kick 0
+turn PRESET -15 10
+wait 300
+expect pgrp 0
 expect pattern 1
 expect lane_kick 4369

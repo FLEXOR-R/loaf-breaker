@@ -47,7 +47,7 @@ static void mk_value(uint32_t id, char *t);   /* (make2.c) */
 static float mk_norm(uint32_t id);
 static void mk_turn(uint32_t id, int32_t d);
 static uint32_t mk_dices(void);
-static void k2_val_in(uint32_t id, int i, char *t);
+static void k2_val_in(uint32_t id, uint8_t i, char *t);
 static uint8_t k2_offz;                  /* (TAIL's K4: AIR turned down to nothing last) */
 static uint8_t sk_quiet;                 /* (selk.c: a preset, a motion putting a knob back: nothing said, no safety) */
 static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
@@ -237,7 +237,7 @@ static void k2_scream(void)              /* (SCREAM turned: from 12 or less, on 
     if (KICK_TERROR2(&set.kick) <= 14u)
         k2_cur()->fix |= KICK_FIX_SCREAM;
 }
-static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; END: AIR 5 % a detent left of OFF) */
+static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting; END: AIR 5 % a detent left of OFF) */
 {
     uint8_t *b = k2_byte(id);
     kick_src_t *s = k2_cur();
@@ -265,7 +265,7 @@ static void k2_turn_in(uint32_t id, int i, int32_t d)   /* (a 0..100 setting; EN
     if (id >= K2_SC0 && id <= K2_SC2)    /* (the three back at 0: no jump to SCREAM as it was) */
         s->fix |= KICK_FIX_SCREAM;
 }
-static void k2_val_in(uint32_t id, int i, char *t)
+static void k2_val_in(uint32_t id, uint8_t i, char *t)
 {
     (void)i;
     k2_value(id, t);

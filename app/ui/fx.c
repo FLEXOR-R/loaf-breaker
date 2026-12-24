@@ -84,7 +84,7 @@ static void bmx_turn(int i, int32_t d)
  * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT / BRK MIX */
 static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
 static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT", "BRK MIX"};
-static void xb_value(uint32_t c, int i, char *t)
+static void xb_value(uint32_t c, uint8_t i, char *t)
 {
     (void)c;
     t[0] = 0;
@@ -101,7 +101,7 @@ static void xb_value(uint32_t c, int i, char *t)
     } else
         text_cat(t, XB_ON_NAME[xb_on()]);
 }
-static void xb_set(uint32_t c, int i, int32_t d)
+static void xb_set(uint32_t c, uint8_t i, int32_t d)
 {
     (void)c;
     xb_tag();

@@ -293,10 +293,15 @@ static void hk_kil_turn(int f, int k, int32_t d)
 {
     (void)f;
     if (k) {                             /* (K2 MUTES: KICKS, DRUMS, ALL; K3 LINK FX; K4 LINK TO) */
-        if (k == 1 && !MFX_NOKILW)
-            kil_what_turn(d);
-        else if (k > 1 && !MFX_NOKLINK)
-            (k == 2 ? kil_lfx_turn : kil_link_turn)(d);
+        if (k == 1) {
+            if (!MFX_NOKILW)
+                kil_what_turn(d);
+        } else if (MFX_NOKLINK)
+            ;
+        else if (k == 2)
+            kil_lfx_turn(d);
+        else
+            kil_link_turn(d);
         return;
     }
     set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);   /* (LATCH: right on, held now: it stays

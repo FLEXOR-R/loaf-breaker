@@ -373,7 +373,6 @@ static void reset_all(void)
                                           * it over a power-off) */
     drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
-    fact_set();                          /* (a new FM-1's settings over them: factory.c) */
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
     memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
@@ -423,13 +422,14 @@ static void reset_all(void)
         grp_unsaved = 0u;
         for (g = NGRP; g-- > 0u;) {
             set.pgrp = (uint8_t)g;
-#if MS_FACT
-            if (!g)
-                scene_factory();
-#endif
             (void)grp_save();
         }
     }
+    fact_all();                          /* (a new FM-1's, over all of it: factory.c; P1-16 are the ones in RAM now) */
+    settings_apply();
+    pat_apply();
+    split_push();
+    break_ask(set.brk);
     (void)store_all();
     set_dirty = 0u;
     app_say("ALL CLEARED", "");

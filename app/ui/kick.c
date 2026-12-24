@@ -958,8 +958,8 @@ static uint8_t xo_turn(uint8_t xo, int32_t d)
     return (uint8_t)clamp(n, 0, (int32_t)KICK_XO_N);
 }
 static void kpx_turn(int i, int32_t d);
-static void kpx_off_t(uint32_t c, int i, int32_t d) { (void)c; kpx_turn(i, d); }
-static void kpx_off_v(uint32_t c, int i, char *t) { (void)c; kpx_value(i, t); }
+static void kpx_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; kpx_turn(i, d); }
+static void kpx_off_v(uint32_t c, uint8_t i, char *t) { (void)c; kpx_value(i, t); }
 __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinline before 14d51b7 put X FREQ's
                                           * guard between them: on xo_last, ignored, a warning each device build) */
 {
@@ -1245,8 +1245,8 @@ static void wv_set(int i, int32_t d)
     } else if (i == 3)                   /* (the same place in another table) */
         dt_set((uint32_t)clamp((int32_t)dt_table() + (d > 0 ? 1 : -1), 0, (int32_t)KICK_WT_TABLES - 1), dt_pos());
 }
-static void wv_off_t(uint32_t c, int i, int32_t d) { (void)c; wv_set(i, d); }
-static void wv_off_v(uint32_t c, int i, char *t) { (void)c; wv_value(i, t); }
+static void wv_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; wv_set(i, d); }
+static void wv_off_v(uint32_t c, uint8_t i, char *t) { (void)c; wv_value(i, t); }
 static void wv_turn(int i, int32_t d)
 {
     char t[20];
@@ -1737,8 +1737,8 @@ static float ps_norm(int i)
     return (float)x->de[i] * 0.01f;
 }
 static void ps_turn(int i, int32_t d);
-static void ps_off_t(uint32_t c, int i, int32_t d) { (void)c; ps_turn(i, d); }
-static void ps_off_v(uint32_t c, int i, char *t) { (void)c; ps_value(i, t); }
+static void ps_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; ps_turn(i, d); }
+static void ps_off_v(uint32_t c, uint8_t i, char *t) { (void)c; ps_value(i, t); }
 static void ps_turn(int i, int32_t d)
 {
     kick_ps_t *x = ps_cur();

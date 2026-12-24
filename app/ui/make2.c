@@ -270,7 +270,7 @@ static float mk_norm(uint32_t id)
         return ((float)k2_cur()->dark + 100.0f) * 0.005f;
     return !m ? 0.0f : h < 2u ? (float)m->half[h] / (float)MK_NB(h) : m->dice ? 1.0f : 0.0f;
 }
-static void mk_dark_in(uint32_t id, int i, int32_t d)
+static void mk_dark_in(uint32_t id, uint8_t i, int32_t d)
 {
     kick_src_t *s = k2_cur();
     int32_t v = (int32_t)s->dark, n = clamp(v + d * 2, -100, 100);

@@ -17,8 +17,10 @@
 static uint8_t off_busy, off_hold;
 static uint16_t off_gk;                  /* (the setting come to OFF last, and when) */
 static uint32_t off_gt;
-typedef void (*off_tf)(uint32_t c, int i, int32_t d);
-typedef void (*off_vf)(uint32_t c, int i, char *t);
+typedef void (*off_tf)(uint32_t c, uint8_t i, int32_t d);   /* (i a uint8_t on purpose: the FM-1's stack check follows a function given as
+                                          * a parameter nowhere, so it takes every one of the same types: a door's turn (ui/page.h), a held
+                                          * key's, are (.., int32_t d): with an int here each of them seemed to call itself) */
+typedef void (*off_vf)(uint32_t c, uint8_t i, char *t);
 static int off_eq(const char *a, const char *b)   /* (the device has no strcmp) */
 {
     while (*a && *a == *b)

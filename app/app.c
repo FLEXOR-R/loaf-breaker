@@ -4781,39 +4781,23 @@ static const brk_break_t *break_load(uint32_t i)
     return b;
 }
 
-/* a new FM-1's settings, over the defaults (ui/factory.c); in the simulator with LOAF_FRESH=1 alone (its scenarios start from
- * 0.9.138's defaults), and on RESET ALL */
+/* what a new FM-1 has in it, over the defaults (ui/factory.c): written once every save has been looked for, and on RESET, EVERYTHING; in
+ * the simulator at the start with LOAF_FRESH=1 alone (its scenarios start from 0.9.138's defaults) */
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
 #define FACT_RUN (getenv("LOAF_FRESH") != 0)
 #else
 #define FACT_RUN 1
 #endif
 static uint8_t fact_new;                 /* (no patterns saved, nor settings: a new FM-1) */
-static void fact_set(void);
+static void fact_kicks(void);            /* (RESET's items call them one by one: ui/reset.c) */
+static void fact_drums(void);
 static void fact_mix(void);
-#if MS_FACT
-static void scene_factory(void)          /* PROTOTYPE: a new FM-1's (and RESET ALL's) ready scenes, P2-P8, two chains */
-{
-    /* the kick's rhythm in bars 1 and 2 (KR_MASK's 15), the kick, the break, the BRK SEQ pattern (1 + its code; 0 none) */
-    static const uint8_t F[7][5] = {{0u, 0u, 1u, 1u, 0u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
-                                    {10u, 11u, 8u, 5u, 0u}, {1u, 14u, 4u, 2u, 21u}, {4u, 5u, 9u, 3u, 18u}};
-    static const uint8_t C[2][4] = {{2u, 3u, 2u, 4u}, {5u, 6u, 5u, 7u}};
-    uint32_t i, k;
-    for (i = 0u; i < 7u; i++) {
-        pat_t *p = &pats.p[1u + i];
-        p->lane[LANE_KICK] = KR_MASK[F[i][0]];
-        p->kick2 = KR_MASK[F[i][1]];
-        kfxm.sck[1u + i] = F[i][2];
-        kfxm.scb[1u + i] = F[i][3];
-        pl_own_put(1u + i, F[i][4] - 1u);
-    }
-    for (i = 0u; i < 2u; i++) {
-        for (k = 0u; k < 4u; k++)
-            set2.chn[i][k] = C[i][k];
-        kfxm.cth[i] = 6u;                /* (X2 DROP: the two in turn) */
-    }
-}
-#endif
+static void fact_keys(void);
+static void fact_scenes(int only_empty);
+static void fact_drops(void);
+static void fact_chains(int only_empty);
+static void fact_rest(void);
+static void fact_all(void);
 void app_init(void)
 {
     int fresh = 0;                       /* (0.9.33: no settings saved: a new FM-1) */
@@ -4890,8 +4874,6 @@ void app_init(void)
         pat_defaults();
         fact_new = fresh && FACT_RUN;
     }
-    if (fact_new)
-        fact_set();
     {                                    /* (0.9.95: the KICK LAB, set2 after it) */
         int n = lbs_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
         set2_defaults();
@@ -5009,10 +4991,6 @@ void app_init(void)
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
             set2.news = NEWS_V;          /* (24 Dec 2026: nothing moved for a new owner: no WHAT'S NEW) */
         }
-#if MS_FACT
-        if (fact_new)
-            scene_factory();
-#endif
         dx_old = 0u;
         {
             int n = lbs_load(OBJ_DX, &dx, sizeof dx);
@@ -5076,6 +5054,9 @@ void app_init(void)
             (void)grp_save();
     }
     ovl_order_fix();                     /* (0.9.55: an older save's ARP effects in their new places) */
+    if (fact_new)                        /* (24 Dec 2026: after the last loader: those that follow OBJ_KMEM2's wiped half of it; and
+                                          * after grp_sum: P1-16 then differ from what is saved, and are kept when they are left) */
+        fact_all();
     brk_set_break(break_load(set.brk));  /* boot: the audio isn't running yet */
     split_push();                        /* (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que
                                           * j'éteins"): the break's saved DISPO, GRID and B LEVEL to the engine too; it

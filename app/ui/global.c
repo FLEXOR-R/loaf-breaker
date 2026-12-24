@@ -1930,8 +1930,8 @@ static void chaos_on(void)               /* (a knob turned here: CHAOS heard aga
     kx2.ch_sw = CH_SW;
 }
 static void chaos_turn(int i, int32_t d);
-static void ch_off_t(uint32_t c, int i, int32_t d) { (void)c; chaos_turn(i, d); }
-static void ch_off_v(uint32_t c, int i, char *t) { (void)c; chaos_value(i, t); }
+static void ch_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; chaos_turn(i, d); }
+static void ch_off_v(uint32_t c, uint8_t i, char *t) { (void)c; chaos_value(i, t); }
 static void chaos_turn(int i, int32_t d)
 {
     char t[16];

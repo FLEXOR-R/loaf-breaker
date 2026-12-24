@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LOAF BREAKER: what a new FM-1 has in it, and one after RESET ALL (24 Dec 2026): over the defaults, which stay 0.9.138's
- * (settings_defaults, bk_defaults: what an older save is completed with, and the simulator's start). A function an object.
- * (Part of app.c's unity.) */
+ * (settings_defaults, bk_defaults: what an older save is completed with, and the simulator's start). A function an object, each
+ * filled by the step that knows it (SPEC 4.1); RESET's items call the ones they name. They write what is saved, nothing else: whoever
+ * calls them applies it (settings_apply, pat_apply, split_push, break_ask). (Part of app.c's unity.) */
 
+static void fact_kicks(void) {}          /* KICK 12-20 and the kick playing (S2) */
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
 static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them */
 {
@@ -23,15 +25,52 @@ static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE
 #endif
 }
 static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black keys: FLEXOR LAYOUT */
+/* P1-P8; only_empty: over a player's own save, the first eight patterns with nothing in them (READY SCENES, S6) */
+static void fact_scenes(int only_empty)
+{
+#if MS_FACT
+    /* the kick's rhythm in bars 1 and 2 (KR_MASK's 15), the kick, the break, the BRK SEQ pattern (1 + its code; 0 none) */
+    static const uint8_t F[7][5] = {{0u, 0u, 1u, 1u, 0u}, {0u, 14u, 7u, 2u, 17u}, {6u, 7u, 3u, 3u, 0u}, {12u, 12u, 5u, 4u, 19u},
+                                    {10u, 11u, 8u, 5u, 0u}, {1u, 14u, 4u, 2u, 21u}, {4u, 5u, 9u, 3u, 18u}};
+    uint32_t i;
+    for (i = 0u; i < 7u; i++) {
+        pat_t *p = &pats.p[1u + i];
+        p->lane[LANE_KICK] = KR_MASK[F[i][0]];
+        p->kick2 = KR_MASK[F[i][1]];
+        kfxm.sck[1u + i] = F[i][2];
+        kfxm.scb[1u + i] = F[i][3];
+        pl_own_put(1u + i, F[i][4] - 1u);
+    }
+#endif
+    (void)only_empty;
+}
+static void fact_drops(void) {}          /* DROP 1-8 (S6) */
+static void fact_chains(int only_empty)  /* C1, C2; only_empty: the first two with nothing in them */
+{
+#if MS_FACT
+    static const uint8_t C[2][4] = {{2u, 3u, 2u, 4u}, {5u, 6u, 5u, 7u}};
+    uint32_t i, k;
+    for (i = 0u; i < 2u; i++) {
+        for (k = 0u; k < 4u; k++)
+            set2.chn[i][k] = C[i][k];
+        kfxm.cth[i] = 6u;                /* (X2 DROP: the two in turn) */
+    }
+#endif
+    (void)only_empty;
+}
 static void fact_rest(void)
 {
     set.novice = 0u;                     /* (one firmware, no mode, no question) */
     hint_put(1);                         /* (the six hints, none of them done) */
 }
-static void fact_set(void)               /* the settings' part: before settings_apply */
+static void fact_all(void)
 {
+    fact_kicks();
     fact_drums();
     fact_mix();
     fact_keys();
+    fact_scenes(0);
+    fact_drops();
+    fact_chains(0);
     fact_rest();
 }

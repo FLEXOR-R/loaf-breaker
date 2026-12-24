@@ -410,8 +410,8 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
 }
 /* turned: SEL + its knob (i 0), on KNOB, or on EDIT KICK's TERROR parts */
 static uint8_t sk_quiet;                 /* (LOAF BREAKER: a preset putting values back: nothing said) */
-static void sk_off_t(uint32_t f, int i, int32_t d) { selk_turn(f, i, d); }
-static void sk_off_v(uint32_t f, int i, char *t) { selk_value(f, i, t); }
+static void sk_off_t(uint32_t f, uint8_t i, int32_t d) { selk_turn(f, i, d); }
+static void sk_off_v(uint32_t f, uint8_t i, char *t) { selk_value(f, i, t); }
 static uint8_t sk_home;                 /* (17 Dec 2026, FLEXOR: SUB DECAY on HOME K4 twice as fast (2.5 until 18 Dec), both ways:
                                          * set by home.c round its call) */
 
