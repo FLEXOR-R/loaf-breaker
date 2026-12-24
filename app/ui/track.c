@@ -35,7 +35,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
                                           "SNARE ROLL, HIGH-PASS, RISER 100%, NO GAP, THE BREAK STILL, THE GAP KEEPS NOTHING",
                                           "THIS KICK'S: K1 DRIVE, K2 SCREAM, K3 D+ SCREECH, K4 DISTO",
                                           "THE KICK SELECTED (ITS MEMORY): ROTTERDAM, SYNTH, BASS, C SUB, MORPH AT 0, VOLUME KEPT",
-                                          "THE KICK'S EQ FLAT, ITS TWO FX SLOTS EMPTY",
+                                          "PRE EQ, MID EQ, KICK EQ FLAT, TWO FX SLOTS EMPTY",
                                           "KICK 1-20 AS THEY CAME (909 .. SPINE), SYNTH AT 0, THEIR KNOBS AS THEY START",
 #if LB_CUT_DRUMS                         /* (the CUSTOM: not in its list, reset_pick) */
                                           "",
@@ -164,8 +164,12 @@ static void reset_do(uint32_t w)
         set.selk_asg = set.selk_asg2 = 0u;
         memset(set2.skx, 0, 4u);
         set.selk_hi &= 112u;             /* (the knobs alone: TER's, DRV's and SUB's state kept) */
-    } else if (w == RST_KTONE) {           /* KICK TONE: its EQ flat, its FX slots empty, their memory forgotten */
+    } else if (w == RST_KTONE) {           /* KICK TONE: its EQs flat, its FX slots empty, their memory forgotten (24 Dec
+                                          * 2026: the PRE EQ's and the MID EQ's GAINs too, on the same page as the KICK EQ;
+                                          * where their bands sit, the SUB SPLIT and GLUE kept) */
         uint32_t k;
+        memset(kpx_at(set.kslot)->eq_g, 0, 3u);
+        memset(kme_at(set.kslot)->g, 0, 4u);
         for (k = 0; k < 8u; k++)
             set.keq[k] = 0.5f;
         for (k = 0; k < BRK_KFX_SLOTS; k++) {

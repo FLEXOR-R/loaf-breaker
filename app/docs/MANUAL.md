@@ -1490,7 +1490,7 @@ knobs rest for 3 seconds.
 | DROP, BUILD | The drop's and the build's settings (BUILD BRK too) |
 | KNOB | The kick playing's SEL + K1–K4 functions |
 | KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its EQ flat, its two FX slots empty |
+| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; SUB SPLIT and GLUE kept |
 | ALL KICKS | KICK 1–20 as they came |
 | DRUMS | The snare's, hat's and clap's memory playing |
 | MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |
