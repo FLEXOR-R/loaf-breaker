@@ -22,6 +22,13 @@ go SCREEN_FX
 wait 1010
 expect gpage 3
 expect sfx_on 0
+# (24 Dec 2026, the next one: the page names the eight, the key's number over each; its middle was black, their pictures gone)
+texts
+wait 200
+expect_text CRT
+expect_text SHAKE
+expect_text 8-BIT
+expect_text LOAF LORD
 go SCREEN_FX
 wait 990
 key w0 down

@@ -629,9 +629,19 @@ static void draw_global(const brk_status_t *st)
         cv_blit(0, 44);
         return;
 #endif
-        for (b = 0; b < 3u; b++) {
+        for (b = 0; b < 3u; b++) {       /* (the eight by name, their number the key's; no picture of each since the next one) */
+            uint32_t f, cur = ui.sfx_cur < SFX_CRT || ui.sfx_cur >= SFX_N ? SFX_CRT : ui.sfx_cur;
             cv_begin(240, HT[b], C_BLACK);
-            ;
+            cv_oy = -(int32_t)TOP[b];
+            for (f = SFX_CRT; f < SFX_N; f++) {
+                int32_t x = 4 + (int32_t)((f - 1u) % 4u) * 59, y = 46 + (int32_t)((f - 1u) / 4u) * 74;
+                char t[2] = {(char)('0' + f), 0};
+                if (f == cur)
+                    cv_rect(x - 2, y - 2, 59, 74, C_WHITE);
+                cv_rect(x, y, 55, 70, SFX_ON(f) ? C_HI : C_BLOCK);
+                text_in(x, y + 8, 55, 24, t, SFX_ON(f) ? C_BLACK : C_DIM, 2, 0);
+                text_in(x, y + 36, 55, 20, SFX_NAME[f], SFX_ON(f) ? C_BLACK : C_GRAY, 1, 0);
+            }
             cv_blit(0, TOP[b]);
         }
         return;
