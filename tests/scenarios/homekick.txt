@@ -1,5 +1,5 @@
-# LOAF BREAKER (0.9.26, FLEXOR): on HOME, SEL + PRESETS the kick (KICK 1-20), PRESETS alone the pattern; elsewhere SEL +
-# PRESETS stays the pattern.
+# LOAF BREAKER (0.9.26, FLEXOR): on HOME, SEL + PRESETS the kick (KICK 1-20), PRESETS alone the pattern: P1, once written, then the first
+# empty one, P2 (24 Dec 2026: off SEQ the wheel stops on the patterns written and the first empty one).
 #   app/build/host/loaf-breaker_host tests/scenarios/homekick.txt app/build/scenarios
 wait 4200
 expect page 0
@@ -11,7 +11,25 @@ wait 300
 expect kslot 4
 expect pattern 0
 shot hk_kick.png
+# (P1 empty: the first empty one, no other to go to)
+turn PRESET 1 10
+wait 300
+expect kslot 4
+expect pattern 0
+tap SEQ
+wait 300
+key w0 down
+wait 40
+key w0 up
+wait 100
+tap HOME
+wait 300
+at PERFORM
 turn PRESET 1 10
 wait 300
 expect kslot 4
 expect pattern 1
+turn PRESET -1 10
+wait 300
+expect kslot 4
+expect pattern 0

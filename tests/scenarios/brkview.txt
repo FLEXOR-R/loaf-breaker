@@ -1,33 +1,56 @@
-# LOAF BREAKER (0.9.31, FLEXOR: SEQ's views; 3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum que tu
-# nommera full (il s'appellera full mais sans le break)"): FULL the drums alone, never the break's rows (BAR and STEP
-# edit those), in the drums' colours, two lines between two drums (the upper one's colour, the lower one's);
-# ALGORITHM every drum lane, top to bottom, round; GROOVE K1 SWING, K2 FOLLOW (BREAK ROWS gone with the break's rows).
+# LOAF BREAKER (0.9.31, FLEXOR: SEQ's views; 3 Dec 2026, FLEXOR: "tu supprime full et tu le remplace par drum"; 24 Dec 2026: one page for a
+# pattern, "Algorithme pour les onglets du bas"): SEQ opens on KICK's bar 1; ALGORITHM every row, top to bottom, round: the pattern's own,
+# the break's two (BRK 1-16, 17-32), KICK's bars, SNARE's, HAT's, CLAP's; SWING (GROOVE's page until then) on the pattern's row, K4.
 #   app/build/host/loaf-breaker_host tests/scenarios/brkview.txt app/build/scenarios
 wait 4200
 tap SEQ
 wait 300
 expect page 6
+expect seqv 1
 expect seq_lane 2
-go C2
+turn ALGO -1 80
 wait 200
-expect seq_lane >2
-go K1
+expect seq_lane 1
+turn ALGO -1 80
 wait 200
-expect seq_lane 2
-go C1
+expect seq_lane 0
+turn ALGO -2 80
 wait 200
-expect seq_lane >2
-go K1
+expect seq_lane 15
+turn ALGO 4 80
 wait 200
 expect seq_lane 2
 shot bv_full.png
-turn SELECT 2 10
-wait 300
-expect page 3
-turn K1 3 10
+# down: KICK's two bars, SNARE's, HAT's, CLAP's, then the pattern's own row
+turn ALGO 1 80
 wait 200
+expect seq_lane 3
+turn ALGO 1 80
+wait 200
+expect seq_lane 6
+turn ALGO 2 80
+wait 200
+expect seq_lane 10
+turn ALGO 2 80
+wait 200
+expect seq_lane 14
+turn ALGO 2 80
+wait 200
+# SWING, for every pattern
+expect swing 50
+turn K4 3 10
+wait 200
+expect swing 53
 shot bv_groove.png
+turn K4 -3 10
+wait 200
+expect swing 50
+# the other tab and back: a pattern again
 turn SELECT 1 10
+wait 300
+expect page 6
+expect seqv 4
+turn SELECT -1 10
 wait 300
 expect page 6
 expect seqv 1

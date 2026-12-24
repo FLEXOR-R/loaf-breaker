@@ -1,49 +1,61 @@
 # LOAF BREAKER (4 Dec 2026, FLEXOR: "si je veux bosser sur les 4 bars ... je suis obligé de défiler tout en bas 1 fois,
-# 2 fois, 3 fois ... un raccourci"; his pick): SELECT on HOME › BRK SEQ, the bar, the lane kept, round within the lane's
-# own bars; the tempo SEL + SELECT there, as on every page.
+# 2 fois, 3 fois"; 24 Dec 2026: "Select pour les onglets du haut, Algorithme pour les onglets du bas"): BRK SEQ's bars. ALGORITHM the left bar's rows, the
+# right bar's, MIX, then bars 3 and 4, a lane in the bars it has and no other, round, both ways; SELECT the tabs, and back on the row left; the tempo SEL +
+# SELECT there, as on every page.
 #   app/build/host/loaf-breaker_host tests/scenarios/polybar.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+go BRK_SEQ
 wait 300
 expect chpg 3
 expect plrow 0
 expect tempo10 1700
-# the kick 64 steps (K1 LENGTH: 32 > 64), then SELECT bar 2, bar 4, round to bar 1
+# the kick 64 steps (K1 LENGTH: 32 > 64), the others 32: bar 2, MIX, then bars 3 and 4 the kick's alone, MIX again, round to bar 1
 turn K1 1 10
 wait 100
 expect plk 64000
-go PERFORM
+turn ALGO 5 10
 wait 100
 expect plrow 1
-go CHAOS
+turn ALGO 5 10
+wait 100
+expect plrow 20
+turn ALGO 1 10
+wait 100
+expect plrow 2
+turn ALGO 1 10
 wait 100
 expect plrow 3
 shot polybar.png
-go BRK_SEQ
+turn ALGO 1 10
+wait 100
+expect plrow 20
+turn ALGO 1 10
+wait 100
+expect plrow 0
+turn ALGO -2 10
+wait 100
+expect plrow 3
+turn ALGO 2 10
 wait 100
 expect plrow 0
 expect tempo10 1700
-# the snare's row (32 steps, two bars): SELECT round within them
+# the snare's row (32 steps, two bars): in bar 1 and bar 2
 turn ALGO 1 10
 wait 100
 expect plrow 4
-go KICKS
+turn ALGO 5 10
 wait 100
 expect plrow 5
-go PERFORM
+turn ALGO -5 10
 wait 100
+expect plrow 4
+# SELECT: another tab, and back: the row left
+turn SELECT 1 10
+wait 100
+at CHAOS
+turn SELECT -1 10
+wait 100
+at BRK_SEQ
 expect plrow 4
 # the tempo still on SEL + SELECT
 press SEL
@@ -52,5 +64,6 @@ turn SELECT 2 10
 wait 100
 release SEL
 wait 100
+at BRK_SEQ
 expect tempo10 1720
 expect plrow 4

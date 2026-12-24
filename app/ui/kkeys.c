@@ -205,8 +205,8 @@ static uint32_t kk_lights(void)          /* the sixteen's lights, KICK KEYS on (
     }
     if (a >= 0 && a < 16) {
         kk_act = (int8_t)a;
-        m &= ~(0x10001u << a);
-        m |= (kk_mode == 1u || kk_mode == 4u) && !(plat_ms() / 125u & 1u) ? 0x10001u << a : 1u << a;
+        m &= ~((1u | 1u << 16) << a);
+        m |= ((kk_mode == 1u || kk_mode == 4u) && !(plat_ms() / 125u & 1u) ? 1u | 1u << 16 : 1u) << a;
     }
     return m;
 }
@@ -294,6 +294,16 @@ static int home_probe(const char *name, int *v)   /* (host.c PROBE[]) klatch the
         *v = name[5] ? 0 : home_n / 10, home_n = 0;
     else
         return 0;
+    return 1;
+}
+static int home_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) rollthru 0 BREAK, 1 KICK, 2 BOTH: the rolls' THRU: a save
+                                          * keeps it, no page has it since 24 Dec 2026 */
+{
+    (void)b;
+    if (strcmp(cmd, "rollthru"))
+        return 0;
+    while (atoi(a) % 3 != (int)(set.pads.rsv[0] % 3u))
+        roll_thru_turn(atoi(a) % 3 - (int32_t)(set.pads.rsv[0] % 3u));
     return 1;
 }
 #endif

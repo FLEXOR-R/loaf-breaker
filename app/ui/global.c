@@ -1177,6 +1177,7 @@ static void pl_changed(void)             /* (an edit: heard at once, BRK SEQ on 
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static uint32_t pl_kept;                 /* (when it said KEPT AS, ms: the next detents leave it there a moment, the card has the value) */
 static int pl_keep(void)                 /* a touch on a ready one, on THE BREAK: it goes on as the first empty BP, this pattern's. 0: none is
                                           * empty, and THE BREAK stays (a ready one is heard as changed until another is loaded) */
 {
@@ -1201,6 +1202,7 @@ static int pl_keep(void)                 /* a touch on a ready one, on THE BREAK
     pl_name(c, n);
     int_text((int32_t)to + 1, t + sizeof PL_KEPT - 1u);
     app_say(t, n);
+    pl_kept = plat_ms();
     return 1;
 }
 static void pe_value(int i, char *t);
@@ -1331,7 +1333,8 @@ static void poly_turn(int i, int32_t d)
         text_cat(nm, " ");
     }
     text_cat(nm, pl_kname(i));
-    app_say(nm, t);
+    if (pl_in() >= PL_PATS || plat_ms() - pl_kept >= 1300u)
+        app_say(nm, t);
     if (r < PL_MIX && i == 1 && l == PL_FXL)   /* (the effect picked: nothing changed yet) */
         ui.redraw |= RG_BLOCKS | RG_FOOT;
     else {

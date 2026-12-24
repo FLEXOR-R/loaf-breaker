@@ -36,6 +36,7 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
 static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     mo_cmd, pg_cmd, ed_cmd,
     /* HOME: PERFORM, KICKS, BRK SEQ */
+    home_cmd,
     /* SEQ */
     /* ENV, what every page has */
     /* EDIT: the KICK */
