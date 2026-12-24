@@ -63,7 +63,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   its own four knobs and eleven keys. REC MODE is gone: REC records when you press it on SEQ, and goes on over the other pages until you press it again.
 - **A black key held no longer hides the page**: the picture goes on, the key's settings are on the cards (VINYL BREAK keeps its record).
 - **SEL + FX, from any page**: the whole effects chain silent, FX blinking; again, back as it was. Your fader never moves, and a restart never finds it silent.
-- **SEL + REC** clears the one thing in hand (a row, a rhythm, an effect); pressed again within four seconds, it is back.
+- **SEL + REC** clears the one thing in hand (a row, a rhythm, an effect). It comes back with SEL + SAVE on SEQ, with the same
+  press within four seconds on BRK SEQ and the effects.
 - **What you turn you hear**: stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never.
 - **PLAY with no sound says why**: the speaker is off, MASTER is at zero, or the break and the kick are at 0, and where to go.
 - **HOME, two pages to play from, one press apart**: PERFORM, and HOME again KICKS; again, PERFORM. SELECT turns HOME's five

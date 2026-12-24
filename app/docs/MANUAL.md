@@ -187,7 +187,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | PRESETS or SELECT for a page's parts, here and there | ALGORITHM, always the row under the tabs |
 | HOME held: the slices | SEL + HOME: the page's other view |
 | EDIT held: the kick's picture | One picture, in colour |
-| SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, and again within four seconds, back |
+| SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, which you can take back |
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
@@ -232,7 +232,7 @@ and what it does on this page alone. The same button, or anything else, closes i
 | ENV | A build, then the drop (§8) |
 | FX | On FX: this effect off or on. On any other page: the whole FX chain silent, the button blinking; again, back as it was. Never kept, never on at a power-on |
 | ARP | Copy what the page shows (a kick, a drum, a drop, a bar, a break pattern, a bank); on another one, paste |
-| REC | Clear the one thing the page has in hand (a row of SEQ or BRK SEQ, a rhythm of KICK KEYS, an effect); again within four seconds, it is back |
+| REC | Clear the one thing the page has in hand: a row of SEQ, a rhythm of KICK KEYS (SEL + SAVE takes it back); a row of BRK SEQ, an effect (again within four seconds, it is back) |
 | SAVE | Undo; again, redo |
 
 **Twice quickly locks it**: SEL, or REC, blinks and counts as held, for one-handed playing. Once more frees it. One at a time: a
