@@ -8,13 +8,13 @@
  * (tools/make_kicks.json). FLEXOR, 24 Dec: "s'il n'y a pas de sub et si ça gronde pas derrière [...] ça a pas trop d'intérêt": each one's
  * SUB is there up to the next kick and moves, at 160 and at 230 BPM, whole and with DRV DST PEQ XSB MEQ off; no two the same kick.
  * FL, by hand, is THIS KICK in dB: as loud as one another to AUTO GAIN's ear (LEVEL's bars: 1 dB apart at 170 BPM, 13 without it;
- * 1.5 to 3.5 at other tempos: TECHNO's and DOOMCORE's tails move with it) */
+ * 1.5 to 3 at other tempos: TECHNO's and DOOMCORE's tails move with it) */
 #define FACT_KM2 (LB_KM2 && LB_AG)
 #if FACT_KM2
 static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its volume, FX1, FX2 and knobs' functions kept (RESET, THIS KICK) */
 {
     static const uint8_t FK[9] = {0x4Au, 0x7Bu, 0x39u, 0x59u, 0x9Au, 0xA5u, 0xBAu, 0xC4u, 0x8Au};
-    static const int8_t FL[KICK_MEMS] = {6, -4, 5, -4, -4, 1, -4, 1, -4, -3, 1, -4, -6, -3, -5, -6, -3, -1, -5, -5};
+    static const int8_t FL[KICK_MEMS] = {6, -5, 5, -4, -4, 1, -4, 1, -4, -4, 1, -4, -6, -3, -5, -6, -3, -1, -6, -5};
     kick_mem_go(k);
     kpre_is(kmem_pre(k));
     if (k > 10u) {

@@ -15,7 +15,7 @@ expect mem1.own 6
 # KICK 2 909 DRIVE
 expect mem2.sub 0
 expect mem2.trim 0
-expect mem2.own -4
+expect mem2.own -5
 # KICK 3 TECHNO
 expect mem3.sub 0
 expect mem3.trim 0
@@ -47,7 +47,7 @@ expect mem9.own -4
 # KICK 10 MILLENNIUM
 expect mem10.sub 0
 expect mem10.trim 0
-expect mem10.own -3
+expect mem10.own -4
 # KICK 11 DOOMCORE
 expect mem11.sub 0
 expect mem11.trim 0
@@ -107,7 +107,7 @@ expect mem19.punch 6
 expect mem19.hit 4
 expect mem19.col 50
 expect mem19.trim 15
-expect mem19.own -5
+expect mem19.own -6
 # KICK 20 DEEP + HARD
 expect mem20.sub 2
 expect mem20.punch 0

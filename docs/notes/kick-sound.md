@@ -417,8 +417,8 @@
     (bare, nothing behind the hit: 22 to 29 dB under it), 20 TERROR + LIVE (KICK 14 now). The weakest that stay: 18 and 20 bare at 160 (-5.4, -5.0 dB).
   - Each has 6 dB more TRIM than MAKE gives it, taken back by THIS KICK: pushed into the first limiter the hit is held and the SUB behind it comes nearer (at
     THIS KICK -4 alone the hit stood 3 dB higher over it: the mix's last limiter no longer pressed on it).
-  - `FL`, THIS KICK by hand: by AUTO GAIN's ear (LEVEL's bars) the twenty are 13 dB apart without it, 1 dB with it at 170 BPM, a new FM-1's tempo, 1.5 to 3.5 at
-    135 to 230. At the FM-1's output, each kick alone, two models of the ear (Zwicker, Moore-Glasberg): eighteen of them 5 to 6.4 dB apart (7.5 to 8.3 without);
+  - `FL`, THIS KICK by hand: by AUTO GAIN's ear (LEVEL's bars) the twenty are 13 dB apart without it, 1 dB with it at 170 BPM, a new FM-1's tempo, 1.5 to 3 at
+    135 to 230 (S7's mended engine; it moved seven of them by 0.5 to 1 dB: after a change of dsp/kick.c, factkicks again). At the FM-1's output, each kick alone, two models of the ear (Zwicker, Moore-Glasberg): eighteen of them 5 to 6.4 dB apart (7.5 to 8.3 without);
     the plain 909 and TECHNO stay 3 to 9 dB under the others whatever THIS KICK says: a round wave has its peak at the last limiter long before it is loud.
     Going further would put every other kick 9 dB down, behind the break.
   - Scenario factkicks (LOAF_FRESH=1); probes memN.sub .punch .hit .col .trim .own .read .lev, levapart; `solo BPM HHHH` plays the kicks alone on those steps.
