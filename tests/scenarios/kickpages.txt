@@ -38,10 +38,14 @@ turn PRESET -2 20
 wait 200
 expect kslot 3
 pg KICK_FX 0
+texts
 wait 100
 card K1 -
+expect_text EMPTY: TURN PRESETS
+texts
 turn PRESET 1 20
 wait 200
+expect_text FILTER
 card K1 CUTOFF=949HZ
 card K4 MIX=100%
 turn ALGO 1 20

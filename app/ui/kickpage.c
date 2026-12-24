@@ -50,7 +50,7 @@ static const char *const KW[] = {"TONE", "GATE", "DRIVE", "DISTO", "KEEP SUB", "
                                  "HQ 2X"};
 _Static_assert(sizeof KW / sizeof KW[0] == sizeof KW_A, "KW: a word an address");
 static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"}, *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
-static uint8_t kq_b[2];                  /* the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3 (MID EQ's: me_band) */
+                                         /* (kq_b, kick.c: the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3; MID EQ's is me_band) */
 
 /* MORE: the settings with no page of their own, in this order; those the kick uses come first */
 enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_PFX, MR_SUS, MR_PITCH, MR_REV, MR_PUNCH, MR_CLEAN,
@@ -93,9 +93,9 @@ static void kp_go(uint32_t s, uint32_t q)   /* (the bytes alone, nothing said) *
 {
     uint32_t p = ROW[R_KP + s].first + q, a = kp_addr(p, 0u);
     /* the old part whose bytes the picture, AUTO GAIN, the CPU page's co_touch read: K1's; but DISTO + and FX1, FX2, whose pages draw
-     * something else than the kick, XSUB, a curve in frequency, and MORE */
+     * something else than the kick, and MORE. (XSUB keeps its own: where it crosses, FLEXOR's ask of 0.9.82) */
     (void)kp_by_number(p == KD_MORE ? (LAY_CPU && mr_at > MR_CLEAN ? KP_PART_CPU : KP_PART_PRESET) : p == KD_DISTO ? 15u :
-                       p == KD_XSUB || p >= KD_FX1 ? 44u : a >> 2);
+                       p >= KD_FX1 ? 44u : a >> 2);
     ui.page = PG_KICK;
     ui.ksect = (uint8_t)s;
     ui.kpos[s] = (uint8_t)q;
@@ -451,6 +451,23 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
         foot_say(K_WHOLE);
     return 1;
 }
+static const char *kp_words(void)        /* beside KICK n on the picture: FX1's and FX2's effect, what a mode is while its knob is turned */
+{
+    uint32_t p = pg_part();
+    const char *w = 0;
+    if (p >= KD_FX1) {
+        p = set.kfx[p - KD_FX1].type % BRK_NFXT;
+        return p ? BRK_FXT_NAME[p] : "EMPTY: TURN PRESETS";
+    }
+#if LB_KM2
+    w = k2_words();
+#endif
+#if LB_AG
+    if (lu_page())
+        w = ag_words();
+#endif
+    return w ? w : "";
+}
 static void kp_draw(const brk_status_t *st, uint32_t now)
 {
     (void)now;
@@ -464,7 +481,8 @@ static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .v
 /* (ui/host.c CMD[], PROBE[]) `kpall`: a kick with every stage on, each setting off its ends, so that no card waits; `more NAME`: MORE's
  * K1 on that setting (its spaces _); `kpsame LINE.PART.KNOB PART.KNOB`: that card turned one detent each way, against that knob of that old
  * part shown by its number (the ones the Studio turns): from the same settings, every byte of what is saved the same, and moved; `card K2
- * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves */
+ * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves;
+ * `pic keep|same|other`: the kick's picture, in time, as it was drawn last */
 static int host_fails;                   /* (host.c's) */
 static void enc_one(int k, int32_t d, uint32_t btn);
 static void pg_go(uint32_t r, uint32_t p);
@@ -540,6 +558,16 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             enc_one(EN_K1, 1, 0u);
         host_fails += i == MR_N;
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
+        return 1;
+    }
+    if (!strcmp(cmd, "pic")) {
+        static uint32_t h0;
+        uint32_t h = sig_of(kv_rgb, sizeof kv_rgb);
+        int bad = a[0] == 's' ? h != h0 : a[0] == 'o' ? h == h0 : 0;
+        if (a[0] == 'k')
+            h0 = h;
+        host_fails += bad;
+        printf("%s pic %s\n", bad ? "FAIL" : "  ok", a);
         return 1;
     }
     if (!strcmp(cmd, "card") || !strcmp(cmd, "waits")) {
