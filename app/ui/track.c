@@ -1566,9 +1566,13 @@ static void kstyle_turn(int32_t d)
 }
 static int kpre_store(void)              /* LOAF BREAKER: SAVE on STYLE, PRESET n picked: the four knobs into it; 0 not */
 {
-    if (ui.page != PG_KICK || ui.kpage != KP_STYLE || kstyle_at < KSTYLES)
+    uint8_t *p = steps.kpre[(uint32_t)(kstyle_at - KSTYLES) % KPRESETS];
+    int kn = ui.page == PG_KICK && ui.kpage == KP_KNOBS;   /* (24 Dec 2026: wherever PRESETS says EMPTY: SAVE STORES:
+                                          * ARP › ASSIGN as STYLE, one picked; KNOBS, an empty one, never over a stored
+                                          * one: its K1-K4 play the kick, and SAVE there is the kick's) */
+    if (kstyle_at < KSTYLES || !(kn ? !p[8] : ui.page == PG_KICK ? ui.kpage == KP_STYLE : ui.page == PG_OVL && ui.opage == 3u))
         return 0;
-    kpre_take(steps.kpre[kstyle_at - KSTYLES]);
+    kpre_take(p);
     return 1;
 }
 

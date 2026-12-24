@@ -726,7 +726,8 @@ What **SEL + K1–K4** turn. On the left the four knobs, the one touched last li
 - **HOME**: GATE, BRK FLT, DRUM FLT.
 
 Turn K1–K4 to give that knob a function (a knob not lit first lights up, then moves 0.4 s later); ALGORITHM jumps a
-family; PRESETS sets all four at once from a style (below). Each kick keeps its own four (§9).
+family; PRESETS sets all four at once from a style, or from PRESET 1–4, yours: SAVE there stores the one picked (§9,
+MORE). Each kick keeps its own four.
 
 ![KNOB ASSIGN: SEL + K1 on PRE LOW](img/assign.png "KNOB ASSIGN")
 
@@ -1156,7 +1157,8 @@ four. While SEL is held, the cards at the foot show them in amber.
 - **KNOBS**: K1–K4 turn what SEL + K1–K4 turn, here, large.
 - **ASSIGN**: K1–K4 give each knob its function; **PRESETS** a style, the four at once: TERROR (DRIVE, SCREAM, D+
   SCREECH, DISTO), EARLY NEXT GEN, HARDCORE, NEW SCHOOL, RAWSTYLE, INDUSTRIAL, FRENCHCORE, LIVE BUILD, FLEXOR (DRIVE,
-  D+ TYPE, SUB DRIVE, DISTO), then **PRESET 1–4**: yours, the functions and their values (SAVE there stores one).
+  D+ TYPE, SUB DRIVE, DISTO), then **PRESET 1–4**: yours, the functions and their values (SAVE there stores one; on
+  KNOBS, an empty one).
 - **K1 … K4 (SET)**: one knob's function with all its settings; PRESETS gives it another function.
 - **TOOLS**: K1 **MUTATE** (right: the kick a little elsewhere at random; left: back), K2 **A/B** (the kick against
   itself as last saved), K3 **EDIT VIEW** (the whole kick, or the part edited), K4 **DRUM ZOOM** (how much time the
