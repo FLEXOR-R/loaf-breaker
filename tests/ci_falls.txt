@@ -5,15 +5,6 @@
 #   custom:NAME STEP [words]     the same on the CUSTOMs' build alone (tests/ci_custom.txt)
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
-# S1a
-
-# S1b
-
-# S1c
-
-# S1d
-strip S5 its colours come with SCREEN's K2 WAVES (2.8): no wheel turns them until then
-
 # S2
 kickcopy S2 its function has moved
 kickkeep S2 its function has moved
@@ -48,6 +39,7 @@ speaker S5 its function has moved
 split S5 its function has moved
 splitdispo S5 its function has moved
 splitsave S5 its function has moved
+strip S5 its colours come with SCREEN's K2 WAVES (2.8): no wheel turns them until then
 
 # S6
 firstboot S6 firstplay takes its place

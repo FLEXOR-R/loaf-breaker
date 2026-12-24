@@ -1,11 +1,11 @@
 <!-- What the next release adds, in a few lines for the players: the release workflow (loaf.yml) puts it at the top of
 the release's notes. Emptied (this comment kept) once the release is out. -->
 
-- **A new kick engine.** EDIT opens on P, and a kick's three sources can each be made another way: **SUB** (SAW, DEEP,
+- **A new kick engine.** EDIT opens on PRESET, and a kick's three sources can each be made another way: **SUB** (SAW, DEEP,
   REESE, GROWL, MOTOR, GRAVEL, PITCH DN, PITCH UP, MOTOR UP, CRACKLE, GRIND), **PUNCH** (808, WOOD, WHIP, STAIRS, RIP, DOUBLE), **HIT** (KNOCK, SNAP, or the
   break's own kick or snare laid over the kick), each with its own knobs. Your kicks sound exactly as they did: at the
   left end (909, 909, CLICK) nothing changes.
-- **MAKE** (P's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
+- **MAKE** (PRESET's second part, ALGORITHM): a kick from two lists, **BASE** (what it is made of) and **DIRT** (what is done to
   it), any one through any other, as loud as the kick you were on; **DARK / RAW**; **DICE** (right another kick, left the
   one before, all the way left the kick as it was).
 - Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; GLUE's **LAST** (the finished kick into one last clip);
@@ -44,7 +44,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.
 - RESET › EVERYTHING also lets go of what the black keys had latched: X2, X4 or TRI left on kept the kicks doubled
-  afterwards, on a layout without their key.
+  afterwards, on a layout without their key. And KICK KEYS is as on a new one: its mode, its banks, their rhythms.
 - Repairs: a pattern chain stopped on its second place starts again in time (it played its first place twice), and a
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
