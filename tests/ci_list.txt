@@ -244,3 +244,8 @@ doors                    # (every line of the rows, its parts, each question ask
 held                     # (a key held is a page too, ui/held.c HELD[]; two at once)
 edxall                   # (every number of a page or a part the Studio and the VST ask: ui/studio.c EDX_DOOR[], tests/edxall.lst)
 rstclick
+scenerow                 # (SEQ > PATTERN's P row: a pattern's KICK, BREAK, BRK SEQ; copy, paste, clear, undo)
+bargoes                  # (a bar written goes on)
+stepsheld                # (several steps held, one turn)
+barcopy                  # (SEL + ARP: a bar, a bank, a KICK's bar onto KICK KEYS)
+stepheir                 # (REC on, stopped, a BRK row: step after step, the last black key a REST)

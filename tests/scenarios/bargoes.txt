@@ -1,0 +1,172 @@
+# A BAR WRITTEN GOES ON (24 Dec 2026, SPEC 2.3): on PATTERN's drum rows, HITS, BEAT, a step pressed and SEL + REC also write the bars after the one in hand, for as long
+# as they are what it was: four on the floor on bar 1 is four on the floor, not every other bar. Bar 3 alone apart: write 3, then 4. The bars
+# written are framed white on the map. ROTATE turns the whole row, its steps' own settings with it. SEL + SAVE takes a change back.
+#   app/build/host/loaf-breaker_host tests/scenarios/bargoes.txt app/build/scenarios
+wait 4200
+expect news 0
+tap SEQ
+wait 300
+expect row 4
+turn K4 1 10
+wait 60
+expect lane_steps 64
+turn K3 1 10
+wait 60
+expect_msg BEAT / 4X4
+expect bar_K1 4369
+expect bar_K2 4369
+expect bar_K3 4369
+expect bar_K4 4369
+expect put 15
+wait 120
+shot bargoes_all.png
+# bar 3: its first step off, bar 4 with it; bar 4: on again, alone
+turn ALGO 2 10
+wait 60
+expect row 6
+key w0 down
+wait 40
+expect bar_K3 4369   # (as it comes up)
+key w0 up
+wait 60
+expect_msg OFF / 33
+expect bar_K1 4369
+expect bar_K2 4369
+expect bar_K3 4368
+expect bar_K4 4368
+expect put 12
+turn ALGO 1 10
+wait 60
+key w0 down
+wait 40
+key w0 up
+wait 60
+expect bar_K3 4368
+expect bar_K4 4369
+expect put 8
+# bar 1: HITS 5: bars 1 and 2; 3 is another one: it stops there, 4 as it was
+turn ALGO -3 10
+wait 60
+expect row 4
+turn K1 1 10
+wait 60
+expect_msg HITS / 5
+expect bar_K1 9361
+expect bar_K2 9361
+expect bar_K3 4368
+expect bar_K4 4369
+expect put 3
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect_msg UNDO
+expect bar_K1 4369
+expect bar_K2 4369
+expect bar_K4 4369
+# SEL + REC on bar 1: 1 and 2 empty, 3 and 4 kept; SEL + SAVE: back
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
+wait 60
+expect_msg CLEARED / KICK 1-16
+expect bar_K1 0
+expect bar_K2 0
+expect bar_K3 4368
+expect bar_K4 4369
+press SEL
+wait 40
+tap SAVE
+wait 40
+release SEL
+wait 60
+expect bar_K1 4369
+expect bar_K2 4369
+# LENGTH 16: the bar that plays alone, those out of its length left as they were
+turn K4 -2 10
+wait 60
+expect lane_steps 16
+turn K1 1 10
+wait 60
+expect bar_K1 9361
+expect put 1
+turn K4 2 10
+wait 60
+expect lane_steps 64
+expect bar_K2 4369
+# the snare's beat on both its bars, the hat's off the beat
+turn ALGO 4 10
+wait 60
+expect row 8
+turn K3 1 10
+wait 60
+expect_msg BEAT / 5+13
+expect bar_S1 4112
+expect bar_S2 4112
+turn ALGO 2 10
+wait 60
+expect row 12
+turn K3 1 10
+wait 60
+expect_msg BEAT / OFFBEAT
+expect bar_H1 17476
+expect bar_H2 17476
+turn K3 -1 10
+wait 60
+expect_msg BEAT / CLEAR
+expect bar_H1 0
+expect bar_H2 0
+# ROTATE: the whole row round, bar 1's last step on to bar 2's first, a step's own CHANCE with it
+turn K3 1 10
+key w15 down
+wait 40
+key w15 up
+wait 60
+expect bar_H1 50244
+expect bar_H2 50244
+turn ALGO 1 10
+wait 60
+key w15 down
+wait 40
+key w15 up
+wait 60
+expect bar_H2 17476
+turn ALGO -1 10
+wait 60
+key w15 down
+wait 40
+turn K3 2 10
+wait 40
+key w15 up
+wait 60
+expect bar_H1 50244
+expect chance_H16 2
+turn K2 1 10
+wait 60
+expect_msg ROTATE / A STEP LATER
+expect bar_H1 34952
+expect bar_H2 34953
+expect chance_H16 0
+expect chance_H17 2
+turn K2 -1 10
+wait 60
+expect bar_H1 50244
+expect bar_H2 17476
+expect chance_H16 2
+# the break's rows: a step at a time
+turn ALGO 9 10
+wait 60
+go BRK1
+wait 60
+key w2 down
+wait 40
+key w2 up
+turn K1 3 10
+wait 60
+expect slice_3 4
+expect slice_19 1
+expect bar_K1 9361

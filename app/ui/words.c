@@ -140,7 +140,11 @@ static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};  
 #define PL_EMPTY "EMPTY"
 #define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
 #define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
+#define SQ_BRINGS "WHAT IT BRINGS WITH IT"
+#define SQ_CLEAR "KICK BREAK BRK SEQ SAME"
+#define SQ_COPY "SEL + SEQ COPIES A PATTERN"
 #define KQ_BASE "BASE STAYS: K1, A BANK"
+#define KQ_TRI "1/8T: A ROLL, NO STEPS"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"
 
 /* the kick (S2) */

@@ -37,6 +37,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     mo_cmd, pg_cmd, ed_cmd,
     /* HOME: PERFORM, KICKS, BRK SEQ */
     /* SEQ */
+    sq_cmd,
     /* ENV, what every page has */
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */
@@ -48,6 +49,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
     /* HOME: PERFORM, KICKS, BRK SEQ */
     /* SEQ */
+    sq_probe,
     /* ENV, what every page has */
     /* EDIT: the KICK */
     /* EDIT: the drums, BREAK */

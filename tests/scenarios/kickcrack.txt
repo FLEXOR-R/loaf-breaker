@@ -40,7 +40,7 @@ wait 200
 expect k2crk 50
 expect_msg SNARES
 wait 4000
-expect crhits 2
+expect crhits 4   # (24 Dec 2026: bar 1 written goes on: the kick on every bar, 2 before)
 key b0 down
 wait 200
 shot kc_held.png
