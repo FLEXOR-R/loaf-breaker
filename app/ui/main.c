@@ -855,6 +855,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         break;
     }
     if (!held_turn(k, d)) {              /* (a key held: its knobs, held.c) */
+        if (kn && !pg_on() && !knob_name((int)i)[0])
+            return;                      /* (rule 1: no card, nothing turned; a door's: page_turn) */
         knob_turn(k, d);
         if (!pg_on() && pg_row() < ROWS && ROW[pg_row()].lay & LY_HEAR)
             hear_ask();                  /* (EDIT's pages of before; a door's: page_turn) */

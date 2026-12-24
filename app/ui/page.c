@@ -694,6 +694,30 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         host_fails += sum_same(!strcmp(a, "keep"), b);
         return 1;
     }
+    if (!strcmp(cmd, "cards")) {         /* cards: the four of the page shown (rule 1): a name, drawn with its value since `texts`; or none,
+                                          * and the knob turned moves nothing that is saved */
+        uint32_t k, bad = 0u;
+        printf("     cards");
+        for (k = 0; k < 4u; k++) {
+            const char *n = knob_name((int)k);
+            char v[32] = "";
+            if (n[0])
+                knob_value((int)k, v);
+            printf(" | %s %s", n[0] ? n : "-", v);
+            bad |= n[0] && (!strstr(lc_txt, n) || !v[0] || !strstr(lc_txt, v)) ? 1u << k : 0u;
+        }
+        printf("\n");
+        sum_same(1, "");
+        for (k = 0; k < 4u; k++)
+            if (!knob_name((int)k)[0]) {
+                enc_one(EN_K1 + (int)k, 1, 0u);
+                if (sum_same(0, "CARD"))
+                    bad |= 16u << k;
+            }
+        host_fails += bad != 0u;
+        printf("%s cards (%u)\n", bad ? "FAIL" : "  ok", bad);
+        return 1;
+    }
     if (!strcmp(cmd, "gone")) {
         tr.gone = (uint8_t)atoi(a);
         return 1;

@@ -172,6 +172,8 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
+stagekick S2 the KICK's own chips and sentences, once its door is filled
+stage merge1 DROP's chips only: S1e's door draws them; all the rest passes here
 layout S1c 27 texts, all SEQ's own (draw_seq: its break row, +1 +2 +3); the other pages' are done. Then, no text left, the parts no scenario opens yet: CHAOS's last three (S5), PRESET's LEVEL (S2)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio

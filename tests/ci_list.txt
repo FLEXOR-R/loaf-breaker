@@ -247,3 +247,8 @@ rstclick
 recrule
 headsay
 fxmute
+heldpage
+heard
+stage
+stagekick
+oldsave
