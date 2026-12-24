@@ -4073,6 +4073,7 @@ void app_frame(void)
 {
     brk_status_t st;
     const brk_break_t *b;
+    const page_t *dr;
     uint32_t now, hdr, rain_m;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
@@ -4444,7 +4445,11 @@ void app_frame(void)
         brk_status(&ps);
         poly_frame(&ps);
     }
-    if (ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
+    dr = pg_on();                        /* (24 Dec 2026: a door's picture is drawn as often as its line says, ROW's ms, and by none of what
+                                          * is asked by a page's name below: LFO's meters had theirs drawn at every pass) */
+    if (dr && now - ui.panel_drawn >= ROW[pg_row()].ms)
+        ui.redraw |= RG_BLOCKS;
+    if (!dr && ui.page == PG_CHAOS && ui.chpg == 3u && now - ui.panel_drawn >= 50u) {   /* (POLY: the lanes' steps playing) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
         if ((pl_scr_at ^ set2.pl_cur) == 128u && !ui.msg_until && !NOVICE) {   /* (24 Dec 2026: the built-in preset
@@ -4455,16 +4460,14 @@ void app_frame(void)
             ui.msg_until += 1700u;       /* (3 s) */
         }
     }
-    if (pg_on() && now - ui.panel_drawn >= ROW[pg_row()].ms)
-        ui.redraw |= RG_BLOCKS;          /* (a door's picture: as often as its line says) */
-    if (ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
+    if (!dr && ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
         now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five
                                           * times a second (LIGHTS, MIDI's metronome: twenty, 0.9.83). RESET (draw_track,
                                           * which leaves panel_drawn: every frame) only with a SCREEN FX on, which moves
                                           * as it is drawn again; else its picture changes only as its clicks, GLO asked,
                                           * DONE and the wipe ask for it (18 Dec 2026) */
         ui.redraw |= RG_BLOCKS;
-    if (!LB_CUSTOM && !MS_NOTRK && !MS_NOPLAY && ui.page == PG_TRACK && ui.tpage == 1u) {   /* LOAF BREAKER: PLAY's radio: the needle glides, PRESS PLAY blinks */
+    if (!LB_CUSTOM && !MS_NOTRK && !MS_NOPLAY && !dr && ui.page == PG_TRACK && ui.tpage == 1u) {   /* LOAF BREAKER: PLAY's radio: the needle glides, PRESS PLAY blinks */
         float want = (float)(set.trk % NTRACKS), d = want - ui.radio;
         if (d > 0.01f || d < -0.01f || now - ui.panel_drawn >= 100u) {
             ui.radio += d * 0.35f;
@@ -4474,12 +4477,12 @@ void app_frame(void)
             ui.panel_drawn = now;
         }
     }
-    if (ui.page == PG_MIX && ui.mpage == 2u &&
+    if (!dr && ui.page == PG_MIX && ui.mpage == 2u &&
         set.comp && now - ui.panel_drawn >= 50u) {   /* (COMP's reduction moving) */
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;
     }
-    if (ui.page == PG_MIX && now - ui.mix_drawn >= 50u)   /* the MIXER's meters: about 20 times a second (TEST: was 30) */
+    if (!dr && ui.page == PG_MIX && now - ui.mix_drawn >= 50u)   /* the MIXER's meters: about 20 times a second (TEST: was 30) */
         ui.redraw |= RG_BLOCKS;
     brk_fx_watch(ui.page == PG_FX ? fx_foc() : BRK_FX_ALL);   /* (the engine meters that slot alone) */
     {                                    /* the overload guard shed a slot: say so */
@@ -4494,7 +4497,7 @@ void app_frame(void)
         }
         shed_seen = sh;
     }
-    if (ui.page == PG_FX && fx_sl(fx_foc())->type != FXT_EMPTY && now - ui.panel_drawn >= 66u)
+    if (!dr && ui.page == PG_FX && fx_sl(fx_foc())->type != FXT_EMPTY && now - ui.panel_drawn >= 66u)
         ui.redraw |= RG_BLOCKS;          /* an effect focused: its picture and meters, about 15 times a second */
     if (foot_dirty) {
         foot_dirty = 0u;
@@ -4577,7 +4580,7 @@ void app_frame(void)
     kv_poll();                           /* (0.9.83: the kick's and the drums' pictures, a slice further a frame) */
     if (!LB_CUT_DRUMS)
         pw_poll();
-    if (ui.page == PG_KICK && !KCLS_R && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
+    if (!dr && ui.page == PG_KICK && !KCLS_R && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
         ui.kscope_drawn = now;           /* (TEST: the KICK menu's live kick, redrawn as it sounds) */
         ui.redraw |= RG_BLOCKS;
     }

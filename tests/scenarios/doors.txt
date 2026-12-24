@@ -785,6 +785,15 @@ pg PERFORM
 trial 1
 wait 1000
 expect tdraw 21
+# (LFO's five, whose page of before asked for its meters at every pass)
+pg LEVELS
+trial 1
+wait 1000
+expect tdraw 16
+pg DUCK
+trial 1
+wait 1000
+expect tdraw 16
 # each door told once the settings are read: the power-on
 trial 1
 expect tload 0
