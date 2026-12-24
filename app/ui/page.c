@@ -443,7 +443,6 @@ static int pg_presets0(uint32_t r, int32_t d)
 #if !LB_CUT_DRUMS
     case D_DR: perc_kit_turn(d); break;
 #endif
-    case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
     case D_FX: case D_SP: fx_type_turn(d); break;
     case D_GL: case D_RS:
         if (r == R_SY && !ui.rst_ask)

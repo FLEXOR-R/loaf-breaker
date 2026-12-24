@@ -270,8 +270,6 @@ static void knob_turn(int k, int32_t d)
     if (ui.page == PG_HSET) {            /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         hset_turn(k - EN_K1, d);
         return;
-    } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
-        split_turn(k - EN_K1 + (k >= EN_K3) * 2, d);
     } else {                             /* FX: the focused slot's three settings and its mix */
         fx_knob_turn(ui.fx_focus, k - EN_K1, d);
         return;
@@ -1072,11 +1070,6 @@ static void input(void)
                 ui.aud_d = (uint8_t)i;
                 ui.redraw |= RG_BLOCKS;
             }
-            continue;
-        }
-        if (ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) {   /* (8 Dec 2026: the split's GRID, a 16th A or B) */
-            if (kdn >> WK[i] & 1u)
-                split_key(i);
             continue;
         }
         if (!LB_CUT_METRO && ui.page == PG_GLOBAL && !ui.gpage) {   /* (0.9.81, FLEXOR: SYSTEM › MIDI: any white key a
@@ -2112,8 +2105,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         keq_value(i, t);
     else if (ui.page == PG_HSET)
         hset_value(i, t);
-    else if (ui.page == PG_SPLIT)
-        split_value(i + (i > 1) * 2, t);
     else
         fx_value(ui.fx_focus, i, t);
 }
@@ -2355,8 +2346,6 @@ static const char *knob_name(int i)
 #endif
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
-    if (ui.page == PG_SPLIT)
-        name = SPLIT_NAME[i + (i > 1) * 2];  /* (8 Dec 2026: SPLIT, SPLIT+) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
@@ -3220,8 +3209,6 @@ void app_frame(void)
             ui.mix_drawn = now;
         } else if (ui.page == PG_HSET)
             draw_hset();                 /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
-        else if (ui.page == PG_SPLIT)
-            draw_split();                /* (0.9.71: HOME's SPLIT) */
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);

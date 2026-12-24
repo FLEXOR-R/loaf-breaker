@@ -951,40 +951,87 @@ static uint32_t split_keys_lit(const brk_status_t *st, int8_t *head)
         *head = (int8_t)(st->step % 16);
     return set.brk < WK_NB ? sp_mask(set.brk) >> (ui.spbar * 16u) & 0xFFFFu : 0u;
 }
-/* HOME's SPLIT and SPLIT+ (their four knobs the foot's cards): the two breaks, then the loop's 32 16ths, A or B, in
- * two rows of a bar (GRID: the bar shown, its 16 keys, large) */
-static void draw_split(void)
+/* SPLIT's door (ui/page.h, 24 Dec 2026) */
+static const uint8_t ST_K[4] = {SPT_ON, SPT_B, SPT_DISPO, SPT_PITCH};
+static int st_grid(void) { return set.brk < WK_NB && spd_of(set.brk) == SPD_GRID; }
+static const char *st_name(uint32_t p, uint32_t k) { (void)p; return SPLIT_NAME[ST_K[k]]; }
+static void st_value(uint32_t p, uint32_t k, char *t) { (void)p; split_value(ST_K[k], t); }
+static void st_turn(uint32_t p, uint32_t k, int32_t d) { (void)p; split_turn(ST_K[k], d); }
+static int st_presets(int32_t d)         /* the bars each break gives; on GRID the bar the keys write */
 {
-    uint32_t i, r, a = set.brk < WK_NB ? set.brk : 0u, m = sp_mask(a), on = split_on(), g = 0u;
+    if (!st_grid())
+        split_turn(SPT_BARS, d);
+    else {
+        ui.spbar ^= 1u;
+        app_say("GRID", ui.spbar ? "BAR 2" : "BAR 1");
+        ui.redraw |= RG_BLOCKS;
+    }
+    return 1;
+}
+static int st_white(uint32_t i, uint32_t down)   /* (GRID: its 16th A's or B's; else the break's slices) */
+{
+    if (down && i < PG_ASK && st_grid())
+        split_key(i);
+    return st_grid();
+}
+static uint32_t st_lit(const brk_status_t *st)
+{
+    int8_t h = -1;
+    uint32_t m;
+    if (!st_grid())
+        return st->slice >= 0 && st->slice < 16 ? 1u << st->slice : 0u;
+    m = split_keys_lit(st, &h);
+    return h < 0 ? m : (m & ~(1u << h)) | 65536u << h;
+}
+/* the two breaks, then the loop's 32 16ths in two rows of a bar, each its own wave (8 Dec 2026, FLEXOR: "l'affichage avec la waveform
+ * créée par la découpe ... un cadre"), framed in B's colour where B plays (off: where it would, dim, over the break's own wave), the one
+ * playing in white; GRID: the bar the keys write marked. Under them what PRESETS and the keys do, and what comes first */
+static void st_draw(const brk_status_t *st, uint32_t now)
+{
+    uint32_t i, k, r, bars = split_bars_of(set.brk), m = sp_mask(set.brk), on = split_on(), g = (uint32_t)st_grid();
     const brk_break_t *bk = brk_get_break();
+    char t[40] = "PRESETS: BAR 1 OF A, BAR 1 OF B";
+    (void)now;
+    cv_begin(240, 60, C_BLACK);
+    cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
+    cv_text(124, 0, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
     for (r = 0; r < 2u; r++) {
-        cv_begin(240, 52, C_BLACK);
-        if (!r) {
-            cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
-            cv_text(124, 0, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
-        }
-        for (i = 0; i < 16u; i++) {      /* (a row a bar of the loop; GRID: one row, the bar shown) */
-            uint32_t s = (g ? ui.spbar : r) * 16u + i, b = m >> s & 1u;
+        int32_t y = 14 + (int32_t)r * 24;
+        if (g && ui.spbar == r)
+            cv_rect(0, y, 2, 22, C_HI);
+        for (i = 0; i < 16u; i++) {
+            uint32_t s = r * 16u + i, b = m >> s & 1u;
             int32_t x = 4 + (int32_t)i * 14 + (int32_t)(i / 4u) * 2;
-            if (g && r)
-                break;
-            cv_frame(x, 14, 12, 22, !on ? C_LINE : b ? C_AMB : C_GRAY);
-            b = on ? b : r;   /* (8 Dec 2026, FLEXOR: "l'affichage
-                                          * avec la waveform créée par la découpe ... un cadre"): the 16th's own wave,
-                                          * from its half, framed in B's colour or A's */
+            cv_frame(x, y, 12, 22, st->playing && (uint32_t)st->step % 32u == s ? C_WHITE : b ? on ? C_AMB : C_DIM : on ? C_GRAY : C_LINE);
+            b = on ? b : r;
             if (bk && bk->len) {
-                uint32_t h = bk->split ? bk->slice[bk->split] : bk->len / 2u, lo = b ? h : 0u, hi = b ? bk->len : h, k;
+                uint32_t h = bk->split ? bk->slice[bk->split] : bk->len / 2u, lo = b ? h : 0u, hi = b ? bk->len : h;
                 for (k = 0; k < 10u; k++) {
                     uint32_t c = (lo + (hi - lo) * (s % 16u * 10u + k) / 160u) * 240u / bk->len;
                     c = c < 240u ? c : 239u;
-                    wave_col(x + 1 + (int32_t)k, 25, wave_b[c][0] * 9 / 20, wave_b[c][1], wave_b[c][2], wave_b[c][3],
+                    wave_col(x + 1 + (int32_t)k, y + 11, wave_b[c][0] * 9 / 20, wave_b[c][1], wave_b[c][2], wave_b[c][3],
                              255u, SS_WS[strip_style()], 0);
                 }
             }
         }
-        cv_blit(0, 88 + 52 * (int32_t)r);
     }
+    cv_blit(0, 88);
+    cv_begin(240, 44, C_BLACK);
+    if (g) {
+        t[0] = 0;
+        text_cat(t, "KEYS: A OR B. PRESETS: BAR 1");
+        t[27] = (char)('1' + ui.spbar);
+    } else {
+        t[13] = (char)('1' + (bars & 1u));
+        t[25] = (char)('1' + (bars >> 1));
+    }
+    cv_text(4, 6, &FONT_XS, t, C_GRAY);
+    if (!on)
+        cv_text(4, 22, &FONT_XS, ST_OFF, C_HI);
+    cv_blit(0, 148);
 }
+static const page_t ST_DOOR = {.say = ST_SAY, .name = st_name, .value = st_value, .turn = st_turn, .presets = st_presets, .white = st_white,
+    .lit = st_lit, .draw = st_draw};
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break): HOME › CHAOS.
  * The roles: CHOPPAH's Slice Map, heard (brk.c brk_auto_roles); in at the next step. Three parts (24 Dec 2026: CHAOS, CHAOS+ and SHRED
  * of before, one tab), a fourth while a save has the GENERATOR on; a knob's number is its part x 4 + itself, the CHS and SHR keys held
@@ -2282,8 +2329,7 @@ static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now;
 static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dvalue, .wait = pl_dwait, .turn = pl_dturn, .presets = pl_presets,
     .algo = pl_algo, .white = pl_white, .lit = pl_lit, .clear = pl_clear, .copy = pl_copy, .view = pl_view, .load = pl_load, .draw = pl_draw};
 
-/* the doors of SPLIT and of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill */
-static const page_t ST_DOOR = {0};
+/* the door of SYNC SETUP SCREEN (ui/page.h), empty: today's code answers. S5's to fill */
 static const page_t GL_DOOR = {0};
 #ifdef PLAT_HOST
 static int st_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) spt N D: SPLIT's setting SPT_* N turned D detents, as the
