@@ -86,7 +86,7 @@ static void draw_kkscroll(const brk_status_t *st, uint32_t keys)
         int32_t h = i ? 52 : 44;
         cv_begin(240, (uint32_t)h, C_BLACK);
         cdj_picture(st, w, top, v == 1u ? 44 : 148);
-        if (!i)
+        if (!MS_NOCHAIN && !MS_NOBANDS && !i)
             chain_bands();
         if (i == 2u && r >= 0 && r < 15) {   /* (SCROLL: the key playing, its tile and its name) */
             const char *nm = kr_name_s((uint32_t)r);

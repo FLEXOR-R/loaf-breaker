@@ -59,6 +59,25 @@ def named(dis):
     return "\n".join(out), n, lost
 
 
+def free_cycles(dis, words, irs, bounds):
+    """the recursions no bounded function (fm1.toml stack_bounds, stack_depth.BOUNDS) is part of: the same analysis with
+    those functions' bodies left out. A bounded cycle is entered at any of its functions (a page's drawing calls dp_value
+    before track_value does; the outliner's shared tails are in it too), in the order Python's sets have: the first
+    analysis named one of them at random, one build in five (24 Dec 2026)"""
+    hold, out, skip = set(bounds) | set(stack_depth.BOUNDS), [], 0
+    for ln in dis.splitlines():
+        m = stack_depth.FN.match(ln)
+        if m:
+            skip = 1 if m.group(1).split("#")[0] in hold else 0
+        elif skip and stack_depth.INS.match(ln):   # (its first instruction kept for its address, if it calls nothing)
+            skip += 1
+            if skip > 2 or stack_depth.CALL.search(ln) or stack_depth.GOTO.search(ln):
+                continue
+        out.append(ln)
+    r = stack_depth.analyse("\n".join(out), words, irs, {})
+    return [f"{f} ({' > '.join(r['cycles'].get(f, []))})" for f in r["notes"]["recursion"]]
+
+
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "app/build")
     conf = tomllib.loads((HERE / "app/fm1.toml").read_text())
@@ -68,7 +87,9 @@ def main():
     if not irs:
         raise SystemExit("stack_calls: no optimised IR (app/build/*.opt.ll)")
     bounds = {k: int(v) for k, v in (b.split("=") for b in conf.get("stack_bounds", []))}
-    r = stack_depth.analyse(dis, stack_depth.elf_words(elf), irs, bounds)
+    words = stack_depth.elf_words(elf)
+    r = stack_depth.analyse(dis, words, irs, bounds)
+    r["notes"]["recursion"] = free_cycles(dis, words, irs, bounds)
     bad = [f"a call that leads nowhere: {', '.join(lost[:6])}"] if lost else []
     bad += [f"{k}: {', '.join(v[:8])}" for k, v in r["notes"].items()
             if v and k in ("recursion", "var", "indirect, all taken")]

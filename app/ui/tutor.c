@@ -56,7 +56,7 @@ static const struct {
 #define TUT_DONE 0xFEu
 #define TUT_WAIT 5000u                   /* (FLEXOR: a step done with a result to hear, 5 s before the next) */
 static uint32_t tut_ok;                  /* (a step done: when, |1; 0: none) */
-static int tut_on(void) { return !LB_CUSTOM && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM: none) */
+static int tut_on(void) { return 0 && set.tut >= 1u && set.tut <= TUT_N; }   /* (the CUSTOM: none) */
 /* what the steps watch (common.c's counters, counted where it happens: main.c, seq.c), against the step's start */
 static struct {
     uint32_t wk, padm, padn, kturn, sk4, lane, saves, home, kpre, t, fx, ovlk;
@@ -209,7 +209,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
 {
     switch (c) {
     case TC_HGEN:                        /* (0.9.2: HOME's tabs, PERFORM, GENERATOR, SETTINGS, the VIEW) */
-        return ui.page == PG_GEN;
+        return 0;
     case TC_HSET:                        /* (0.9.2-0.9.55: HOME's SETTINGS; no step since) */
         return ui.page == PG_HSET;
     case TC_HVIEW:                       /* (0.9.56: HOME held, the slices) */
@@ -285,7 +285,7 @@ static int tut_done(uint32_t c, const brk_status_t *st)
  * button); NULL: on the way */
 static const char *tut_away(uint32_t c, uint16_t *btn)
 {
-    int home = ui.page == PG_HOME || ui.page == PG_GEN, kick = ui.page == PG_KICK;
+    int home = ui.page == PG_HOME || 0, kick = ui.page == PG_KICK;
     *btn = 0u;
     switch (c) {
     case TC_HVIEW:                       /* (0.9.56: off PERFORM) */
@@ -498,4 +498,52 @@ static void tut_leds(uint32_t *b, uint32_t *k, int playing)   /* the step's butt
         *k |= 1u << WK[1];
     for (i = 0; i < 11u && TUT[s].keys & TK_BLACK; i++)
         *k |= 1u << BK[i];
+}
+/* (prototype, map-system, 23 Dec 2026) FIRST STEPS: a new FM-1 has six hints, one at a time, each gone for good once
+ * done, in any order; after 7 s with none done, the next in the header 3.5 s, its button or keys blinking */
+#define HINT_N 6u
+static const struct { uint16_t btn; uint8_t keys; const char *say; } HINT[HINT_N] = {
+    {1u << B_PLAY, 0u, "PRESS PLAY"},
+    {0u, TK_WHITE, "WHITE KEYS CHOP IT"},
+    {0u, TK_BLACK, "HOLD A BLACK KEY"},
+    {0u, 0u, "ALGORITHM: NEW BREAK"},
+    {1u << B_EDIT, 0u, "EDIT: YOUR KICK"},
+    {1u << B_SEL | 1u << B_ENV, 0u, "SEL + ENV: THE DROP"},
+};
+static uint32_t hint_t, hint_i = HINT_N;
+static uint8_t hint_brk;
+static void hint_frame(const brk_status_t *st)
+{
+    uint32_t b, now = plat_ms(), i;
+    if (set.tut != TUT_ASK && (set.tut & 0xC0u) != 0x80u)
+        return;
+    b = set.tut == TUT_ASK ? 0u : set.tut & 63u;
+    if (!hint_t) {
+        hint_t = now | 1u;
+        hint_brk = set.brk;
+    }
+    b |= (st->playing ? 1u : 0u) | (tut_wk >= 4u ? 2u : 0u) | (tut_padn ? 4u : 0u) | (set.brk != hint_brk ? 8u : 0u) |
+         (ui.page == PG_KICK ? 16u : 0u) | (drop_n ? 32u : 0u);
+    if (set.tut != (0x80u | b)) {
+        set.tut = b == 63u ? TUT_DONE : (uint8_t)(0x80u | b);
+        set_dirty = 1u;
+        hint_t = now | 1u;
+        hint_i = HINT_N;
+        return;
+    }
+    if (now - hint_t > 7000u) {
+        for (i = 0; b >> i & 1u; i++)
+            ;
+        hint_i = i;
+        app_say("TRY", HINT[i].say);
+        ui.msg_until = now + 3500u;
+        hint_t = now | 1u;
+    }
+}
+static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
+{
+    if (hint_i < HINT_N && plat_ms() - hint_t < 3500u && (plat_ms() / 250u) & 1u) {
+        *b |= HINT[hint_i].btn;
+        *k |= HINT[hint_i].keys & TK_WHITE ? wk : HINT[hint_i].keys & TK_BLACK ? bkm : 0u;
+    }
 }

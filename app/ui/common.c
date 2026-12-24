@@ -1177,7 +1177,7 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 #define KEQ_PG 0
 #endif   /* (8 Dec 2026: the old KICK EQ page, never the FM-1's own page: the
                                           * Studio's parts 11 / 12 pass through it headless; the VST's core) */
-#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_GEN || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS; BRK SEQ
+#define HOME_PG(p) ((p) == PG_HOME || (p) == PG_SPLIT || (p) == PG_CHAOS)   /* (0.9.75: CHAOS; BRK SEQ
                                           * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
@@ -1323,7 +1323,7 @@ static struct {
     uint8_t touched;                     /* a key, button or encoder moved since app_frame last looked */
     int8_t pad_focus;                    /* the pad held last (its animation, K1-K4 tune it); -1 none */
     int8_t key_focus;                    /* the white key held that loops (its view, K1-K4 tune it); -1 none */
-    uint8_t key_layer;                   /* K1-K4 on a key held: 0 its loop, 1 its slice's effect (FX flips) */
+    uint8_t key_layer_;                   /* K1-K4 on a key held: 0 its loop, 1 its slice's effect (FX flips) */
     uint8_t key_turned;                  /* a knob turned while it is held: its view at once */
     uint8_t klayer, kpreset;      /* the KICK page: its sub-page (KP_*), the layer it edits, the preset */
     uint8_t seq_step;          /* the SEQ page: the lane (SL_*) and the break step (0..31) it edits */
@@ -1405,7 +1405,14 @@ static struct {
     uint32_t mb_hold_t[3];
     uint8_t ksect, kpos[9], kks;         /* (kks: KNOBS' K SET, the knob 0..3; LOAF BREAKER: six sections, LAB) */
 } ui;
-#if LB_CUSTOM                            /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
+#include "uicuts.h"
+#ifndef CUT_VIEWS
+#define CUT_VIEWS 0
+#endif
+#define KVIEW_R (CUT_VIEWS ? 0u : (uint32_t)ui.kview)
+#define KCLS_R (CUT_VIEWS ? 0u : (uint32_t)ui.kclassic)
+#define PBIG_R (CUT_VIEWS ? 1u : (uint32_t)ui.pbig)
+#if LB_CUSTOM || MS_NOTRK                /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
                                           * folded away there) */
 #define TRK_ON 0
 #else
@@ -1416,7 +1423,7 @@ static uint32_t lc_page(void) { return ui.page; }
 #endif
 /* the white keys play slices (or, on the SEQ, KICK and SNARE / HAT pages, steps) */
 static void page_say(void);              /* the header: the page's button and part, as its tabs (main.c) */
-#define SEQ_BRK (ui.seq_brk && !NOVICE)
+#define SEQ_BRK (!MS_NOSEQBRK && ui.seq_brk && !NOVICE)
 #if LB_BIG
 static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing it, its white keys the slices on SEQ too,
                                           * as on HOME, FLEXOR: "ne pas commander les pas du séquenceur de la VST en mode
@@ -1425,11 +1432,12 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #else
 #define LB_SEQ_KEYS 1
 #endif
-#define SV_STEP 3u                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
-#define SV_KK 4u                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP) && ui.page != PG_OVL &&
+#define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
+#define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
+#define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
+static int slices_page(void) { return (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL &&
                                          !(ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE) &&
-                                         !(ui.page == PG_SPLIT && ui.spgrid && !ui.sppg) &&   /* (8 Dec 2026: the GRID) */   /* (1 Dec 2026: POLY, its
+                                         !(ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) &&   /* (8 Dec 2026: the GRID) */   /* (1 Dec 2026: POLY, its
                                           * steps; BEGINNER's presets: the slices) */
                                          !(ui.page == PG_GLOBAL && (ui.gpage == 3u || MIDI_TAP)); }   /* (0.9.81: MIDI, the keys tap) */   /* (GLO EFFECTS: keys 1-8) */   /* (ARP: overlays) */
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };

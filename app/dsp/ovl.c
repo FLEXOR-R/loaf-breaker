@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* CHOPPAH's overlay effects (ovl.h). */
 #include "ovl.h"
+#include "../lb_custom.h"
 #include "brk.h"
 #include "brk_math.h"
 
@@ -100,11 +101,11 @@ __attribute__((noinline)) static float ov_flt(uint32_t k, svf_t *s, const svc_t 
             continue;
         x = l[i];
         svf(&s0, &q, x, &lp, &bp, &hp);
-        y = k == OV_DIVE ? lp : k == OV_RISE ? hp : soft(bp * q.k * 3.0f);
+        y = !(MFX_OVOFF & 1u) && k == OV_DIVE ? lp : !(MFX_OVOFF & 2u) && k == OV_RISE ? hp : MFX_OVOFF & 4u ? x : soft(bp * q.k * 3.0f);
         l[i] = x + (y - x) * f;
         x = r[i];
         svf(&s1, &q, x, &lp, &bp, &hp);
-        y = k == OV_DIVE ? lp : k == OV_RISE ? hp : soft(bp * q.k * 3.0f);
+        y = !(MFX_OVOFF & 1u) && k == OV_DIVE ? lp : !(MFX_OVOFF & 2u) && k == OV_RISE ? hp : MFX_OVOFF & 4u ? x : soft(bp * q.k * 3.0f);
         r[i] = x + (y - x) * f;
     }
     s[0] = s0;
@@ -114,15 +115,15 @@ __attribute__((noinline)) static float ov_flt(uint32_t k, svf_t *s, const svc_t 
 
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask)
 {
-    uint32_t on = p_on & mask, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
+    uint32_t on = p_on & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
     uint8_t ak[OVL_N];
     float amt[OVL_N], div = (float)(1u << rate), sweep_n = (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
     svc_t c_dive, c_rise, c_radio;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
-    own = (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
+    own = !(MFX_OVOFF >> 12 & 1) && (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
     {                                    /* (0.9.95, FLEXOR: RISE let go sweeps back down over RETURN, then fades) */
         uint32_t ret = p_ret > 6u ? 4u : p_ret;
-        if (mask >> OV_RISE & 1u && !(on >> OV_RISE & 1u) && ret && env[OV_RISE] > 0.0f && rise_tr > 0.0f) {
+        if (!(MFX_OVOFF & 2u) && mask >> OV_RISE & 1u && !(on >> OV_RISE & 1u) && ret && env[OV_RISE] > 0.0f && rise_tr > 0.0f) {
             float rn = (ret > 4u ? (ret == 5u ? 0.25f : 0.5f) : (float)(1u << (ret - 1u))) * spb;   /* (1 Dec 2026,
                                           * FLEXOR: "un cut possible plus bas, style 1/8 ou 1/16") */
             rise_tr -= (float)n / (rn > 1.0f ? rn : 1.0f);
@@ -173,8 +174,11 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
         float tr = brk_clampf((float)held[OV_RISE] / (sweep_n > 1.0f ? sweep_n : 1.0f), 0.0f, 1.0f);
         if (on >> OV_RISE & 1u && mask >> OV_RISE & 1u)
             rise_tr = tr;                /* (where RETURN starts from) */
+        if (!(MFX_OVOFF & 1u))
         svc(&c_dive, 18000.0f * brk_exp2f_c(-td * (2.0f + 5.5f * amt[OV_DIVE])), 0.8f + 0.9f * amt[OV_DIVE]);
+        if (!(MFX_OVOFF & 2u))
         svc(&c_rise, 20.0f * brk_exp2f_c(tr * (3.0f + 5.5f * amt[OV_RISE])), 0.8f + 0.9f * amt[OV_RISE]);
+        if (!(MFX_OVOFF & 4u))
         svc(&c_radio, 1300.0f, 1.2f + 3.0f * amt[OV_RADIO]);
     }
     /* (18 Dec 2026) an effect at a time over the block: each sample still goes through the effects in their order and
@@ -196,7 +200,9 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
             dr = (on >> k) & 1u ? RAMP : -RAMP;
             a = amt[k];
             held[k] += i1 - i0;
-            if (k <= OV_RADIO)           /* (the filters: their states in locals, a function of their own) */
+            if (MFX_OVOFF >> k & 1u)
+                continue;
+            if (k <= OV_RADIO && (MFX_OVOFF & 7u) != 7u)           /* (the filters: their states in locals, a function of their own) */
                 ev = ov_flt(k, sv[k], k == OV_DIVE ? &c_dive : k == OV_RISE ? &c_rise : &c_radio, l, r, i0, i1, ev, dr, a);
             else
                 for (i = i0; i < i1; i++) {
@@ -213,6 +219,7 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                         xs[0] = l[i];
                         xs[1] = r[i];
                         switch (k) {
+#if !(MFX_OVOFF >> 3 & 1)   /* CRUSH */
                         case OV_CRUSH: {         /* 16 bits down to 3 */
                             float q = brk_exp2f(-(15.0f - 12.0f * a));
                             for (c = 0; c < 2u; c++) {
@@ -221,6 +228,8 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                             }
                             break;
                         }
+#endif
+#if !(MFX_OVOFF >> 4 & 1)   /* LOFI */
                         case OV_LOFI:            /* each sample held 2 .. 24 times */
                             if (hold_n == 0u) {
                                 hold_v[0] = xs[0];
@@ -230,12 +239,16 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                             for (c = 0; c < 2u; c++)
                                 xs[c] += (hold_v[c] - xs[c]) * e;
                             break;
+#endif
+#if !(MFX_OVOFF >> 5 & 1)   /* DIST */
                         case OV_DIST: {
                             float g = 1.0f + 30.0f * a, mk = 0.9f * (1.0f + g) / g;
                             for (c = 0; c < 2u; c++)
                                 xs[c] += (soft(xs[c] * g) * mk * 0.5f - xs[c]) * e;
                             break;
                         }
+#endif
+#if !(MFX_OVOFF >> 6 & 1)   /* RING */
                         case OV_RING: {          /* 90 .. 1200 Hz */
                             float m = brk_sin_turns(ring_ph);
                             ring_ph = frac(ring_ph + (90.0f * brk_exp2f(3.7f * a)) / SR);
@@ -243,6 +256,8 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                                 xs[c] += (xs[c] * m - xs[c]) * e;
                             break;
                         }
+#endif
+#if (MFX_OVOFF >> 7 & 3) != 3   /* CHOP, GATE */
                         case OV_CHOP: case OV_GATE: {   /* the level cut on the beat's grid: on the first half of each */
                             float d = k == OV_CHOP ? div : div * 2.0f, *g = k == OV_CHOP ? &chop_g : &gate_g;
                             float want = frac(bp_ * d) < 0.5f ? 1.0f : 1.0f - a;
@@ -251,29 +266,40 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                                 xs[c] += (xs[c] * *g - xs[c]) * e;
                             break;
                         }
+#endif
+#if !(MFX_OVOFF >> 9 & 1)   /* DUCK */
                         case OV_DUCK: {          /* a pump: down on each beat, back up over it */
                             float p = 1.0f - frac(bp_), g = 1.0f - a * p * p * p;
                             for (c = 0; c < 2u; c++)
                                 xs[c] += (xs[c] * g - xs[c]) * e;
                             break;
                         }
+#endif
+#if !(MFX_OVOFF >> 10 & 1)   /* PAN */
                         case OV_PAN: {           /* left, right, a cycle every four of the rate */
                             float p = w * brk_sin_turns(bp_ * div * 0.25f);
                             xs[0] *= 1.0f - p;
                             xs[1] *= 1.0f + p;
                             break;
                         }
+#endif
+#if !(MFX_OVOFF >> 11 & 1)   /* BOOM */
                         case OV_BOOM:            /* the low end up: + its 110 Hz low-pass, soft-clipped */
                             for (c = 0; c < 2u; c++) {
                                 boom_lp[c] += (xs[c] - boom_lp[c]) * 0.0156f;
                                 xs[c] += (soft((xs[c] + boom_lp[c] * 3.0f * a) * 1.2f) - xs[c]) * e;
                             }
                             break;
+#endif
+#if !(MFX_OVOFF >> 12 & 1)   /* JET */
                         default:                 /* JET, a flanger sweeping once a bar (the last: none after it) */
                             ph = 0.5f + 0.5f * brk_sin_turns(bp_ * 0.25f + jet_ph);
                             if (line)
                                 for (c = 0; c < 2u; c++)
                                     xs[c] += ((xs[c] + tap(c, 8.0f + 200.0f * ph)) * 0.6f - xs[c]) * w;
+#else
+                        default: break;
+#endif
                             break;
                         }
                         l[i] = xs[0];

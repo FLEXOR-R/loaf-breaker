@@ -14,9 +14,15 @@ static const char *const TPART[NTPART] = {"TRACKS", "PLAY", "DROP", "KNOB", "BUI
 #if LB_CUSTOM                            /* (14 Dec 2026, FLEXOR's CUSTOM: TRACKS and PLAY out, the chains kept) */
 #define NTORD 6u
 static const uint8_t TORDER[NTORD] = {2u, 4u, 6u, 7u, 8u, 9u};
+#elif MS_NOTRK && MS_NOBCH
+#define NTORD 2u
+static const uint8_t TORDER[NTORD] = {2u, 8u};
+#elif MS_NOTRK
+#define NTORD 3u
+static const uint8_t TORDER[NTORD] = {2u, 8u, 9u};
 #else
-#define NTORD 8u
-static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 4u, 6u, 7u, 8u, 9u};   /* (8 Dec 2026, FLEXOR: CHAIN, BRK CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
+#define NTORD 5u
+static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 8u, 9u};   /* (8 Dec 2026, FLEXOR: CHAIN, BRK CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
 #endif
 static const char *const BROLL_NAME[2] = {"STILL", "ROLL"};
 static const char *const BFROM_NAME[3] = {"BUILD START", "HALF WAY", "LAST QUARTER"};   /* (ENV's parts in order: BUILD after DROP; LOAF BREAKER TEST:
@@ -52,7 +58,7 @@ static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BRE
                                           "EVERY BREAK'S SPLIT OFF (ITS BREAK B AND BARS KEPT)",
                                           "BRK SEQ: BP1-BP16 EMPTY, 32 STEPS (ITS PRESETS AND SCHEMES KEPT)",
                                           "SEL + A BLACK KEY OR REC: ITS OWN",
-#if LB_CUSTOM
+#if LB_CUSTOM || MS_NOTRK
                                           "",
 #else
                                           "THIS TRACK: FROM ITEM 1, EVERY ITEM'S BREAK SAME",
@@ -113,7 +119,7 @@ static void reset_pick(int32_t d)        /* RESET: the part (K4, 0.239; K1 or AL
     if (rst_cool())                      /* (LOAF BREAKER: just reset: nothing for 3 s) */
         return;
     ui.rst_sel = (uint8_t)clamp((int32_t)ui.rst_sel + (d > 0 ? 1 : -1), 0, NRST - 1);
-    if (LB_CUSTOM && (ui.rst_sel == RST_TRACK || (LB_CUT_DRUMS && ui.rst_sel == RST_DRUMS)))
+    if ((LB_CUSTOM || MS_NOTRK) && (ui.rst_sel == RST_TRACK || (LB_CUT_DRUMS && ui.rst_sel == RST_DRUMS)))
         ui.rst_sel = (uint8_t)(ui.rst_sel + (d > 0 ? 1 : -1));   /* (19 Dec 2026: the CUSTOM, no TRACKS, no drums: their
                                           * parts passed over) */
     ui.rst_arm = 0u;
@@ -208,11 +214,8 @@ static void reset_do(uint32_t w)
         uint32_t v;
         for (v = 0; v < PV_STAB; v++) {  /* (0.9.57: not the STAB's empty place, whose memory is the drums' extras) */
             uint32_t m = *perc_slot(v) % PERC_MEMS;
-            perc_preset(perc_mem(v, m), v, (m + PERC_DEF[v]) % PERC_PRESETS);   /* (0.9.97: memory 1 the 909) */
+            pp_put(perc_mem(v, m), perc_xm(v, m), v, KITS[m][v]);   /* (its place in the KIT of that number) */
             *perc_voice(v) = *perc_mem(v, m);
-            memset(perc_xm(v, m), 0, PX_N);   /* (0.9.97: its extras off too, its PRESET named: as it came) */
-            perc_xm(v, m)[PX_PRE] = (uint8_t)((m + PERC_DEF[v]) % PERC_PRESETS);
-            memset(lab_of(v, m), 0, PL_N);   /* (its LAB off: the SNARE's, the HAT's, the CLAP's) */
         }
     } else if (w == RST_MIX) {           /* MIX: the MIXER's four parts as they start */
         brk_fx_t f;
@@ -294,7 +297,6 @@ static void reset_do(uint32_t w)
         uint32_t a;
         for (a = 0; a < PL_PATS; a++)
             pl_blank(&set2.pl[a], &set2.plx[a]);
-        pl_ld_at = 0xFFu;                /* (LOAD's copy of the pattern as it was: gone) */
         poly_push();
         set_dirty = 1u;
     } else if (w == RST_SPLITS) {        /* (0.9.73, FLEXOR: "un reset split pour mettre off sur tous les splits") SPLITS:
@@ -565,7 +567,7 @@ static uint32_t chain_rows(uint8_t *rows, int32_t *at)   /* the chain playing's 
         }
     return n;
 }
-#define chain_brk() (ch_run < 0 && bch_run >= 0)
+#define chain_brk() (ch_run < 0 && (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0))
 /* (15 Dec 2026, FLEXOR: "quand une chaîne est sur 4 ou sur 8, un drop arrive forcément au bon moment, donc à la fin de la
  * chaîne ou tous les 4 patterns"): a drop lands every four places, 1 and 5 of eight, 1 of four */
 static int chain_landing(uint32_t o, uint32_t n) { (void)n; return !(o & 3u); }
@@ -584,6 +586,19 @@ static uint32_t bch_bars_of(uint32_t c)  /* (a BRK SEQ pattern's bars, as bch_le
             b = n / 16u;
     return b;
 }
+#define TH_N 10u
+#define TH_STOP 9u
+static const char *const TH_NAME[TH_N] = {"LOOP", "NEXT", "X2 NEXT", "X4 NEXT", "X8 NEXT", "DROP", "X2 DROP", "X4 DROP", "X8 DROP", "STOP"};
+static uint8_t th_drop;                  /* (the drop asked by THEN: on the next chain's first place) */
+static uint32_t ch_then(uint32_t c) { uint32_t v = kfxm.cth[c & 7u]; return MS_THEN && v < TH_N ? v : 0u; }
+static int32_t chain_follow(uint32_t c)  /* the next chain to the right that can play, round */
+{
+    uint32_t k;
+    for (k = 1u; k <= 8u; k++)
+        if (chain_ok((c + k) & 7u))
+            return (int32_t)((c + k) & 7u);
+    return -1;
+}
 static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths (1: none); the place it lands on (BRK
                                           * CHAIN's: 8 + it) and its first step (as play_pos), -1 no chain */
 {
@@ -593,9 +608,9 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     uint32_t n, k, b, full;
     int brk = chain_brk();
     brk_status(&bs);
-    if (TRK_ON || (ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to play, the
-                                          * wheel's place alone, no matter; nor a BRK CHAIN asked beside the patterns') */
-        (brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) ||
+    if (TRK_ON || (!MS_NOCHAIN && ch_pend >= 0 && chain_ok((uint32_t)ch_pend)) ||   /* (24 Dec 2026: a chain with nothing to
+                                          * play, the wheel's place alone, no matter; nor a BRK CHAIN asked beside the patterns') */
+        (!MS_NOCHAIN && !MS_NOBCH && brk && bch_pend >= 0 && chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u) >= 0) ||
         bs.bar64 < 0 || (n = chain_rows(rows, &o)) == 0u ||
         o < 0 || (brk && n != 4u && n != 8u))   /* (BRK CHAIN any length: a drop on its places with 4 or 8 only) */
         return -1;
@@ -611,8 +626,12 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
     }
     for (k = 0; k < 4u * n + 4u; k++) {
         o = (int32_t)(((uint32_t)o + 1u) % n);
-        if (chain_landing((uint32_t)o, n) && b > (uint32_t)bs.pat_pos + need && !(b & 15u)) {
+        if ((MS_THEN && th_drop ? !o : chain_landing((uint32_t)o, n)) && b > (uint32_t)bs.pat_pos + need && !(b & 15u)) {
             *at = (uint16_t)(bs.play_pos - bs.pat_pos + b);
+            if (MS_THEN && th_drop) {
+                ch_dc = (int8_t)chain_follow((uint32_t)ch_run);
+                return ch_dc < 0 ? -1 : chain_after(set2.chn, (uint32_t)ch_dc, 7u);
+            }
             return brk ? 8 + rows[o] : rows[o];
         }
         b += brk ? bch_bars_of((uint32_t)kfxm.bchn[bch_run][rows[o]] - 1u) * full
@@ -633,11 +652,15 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         uint16_t cat = 0u;
         int cr = -1;
         ch_drow = -1;
+        if (MS_THEN)
+            ch_dc = -1;
         if (item < 0) {                  /* (15 Dec 2026: a chain playing: on its place 1 or its half) */
             uint32_t bb = DROP_BARS[set.drop_bars % 5u];
-            if ((cr = chain_land(bb ? 16u * bb : 1u, &cat)) >= 0 && cr < 8)
-                to = (uint32_t)set2.chn[ch_run][cr] - 1u;   /* (BRK CHAIN's: DROP's AFTER as ever, the place its own) */
+            if (!MS_NOCHAIN && !MS_NOLAND && (cr = chain_land(bb ? 16u * bb : 1u, &cat)) >= 0 && cr < 8)
+                to = (uint32_t)set2.chn[MS_THEN && ch_dc >= 0 ? ch_dc : ch_run][cr] - 1u;   /* (BRK CHAIN's: DROP's AFTER as ever, the place its own) */
         }
+        if (MS_THEN && th_drop && cr < 0)
+            return;                      /* (no room for its build this round) */
         if (item >= 0 && trk_dropn_of(set.trk, (uint32_t)item))   /* (0.9.58: a DROP item's own drop, selected as it
                                           * builds, as an item's kick) */
             drop_go(trk_dropn_of(set.trk, (uint32_t)item) - 1u);
@@ -670,7 +693,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         ui.build_said = plat_ms();
         ui.drop_early = ui.drop_asked = 0u;
         int_text((int32_t)ui.drop_pat + 1, t + 3);
-        if (cr >= 0) {                   /* (the chain's: its place, "PLACE 5 > P12") */
+        if (!MS_NOLAND && !MS_NOCHAIN && cr >= 0) {                   /* (the chain's: its place, "PLACE 5 > P12") */
             char c[24] = "PLACE ";
             int_text((cr & 7) + 1, c + 6);
             if (cr >= 8)                 /* (BRK CHAIN's place: its BRK SEQ pattern) */
@@ -683,7 +706,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
             app_say(build_bars ? "BUILD, CHAIN DROP" : "CHAIN DROP", c);
         } else
             app_say(build_bars ? "BUILD, DROP AT LOOP END" : "DROP AT LOOP END", t);
-    } else if (ch_dm && ch_drow >= 0) {  /* (a chain's drop: always on its place, never sooner) */
+    } else if (!MS_NOCHAIN && !MS_NOLAND && ch_dm && ch_drow >= 0) {  /* (a chain's drop: always on its place, never sooner) */
         char c[16] = "ON PLACE ";
         int_text((ch_drow & 7) + 1, c + 9);
         app_say("DROP", c);
@@ -757,7 +780,7 @@ static void track_play(int home) { (void)track_play_ex(home, 0); }
  * from its first item, as PLAY pressed there; anywhere else, or an empty track, the pattern as ever (app.c's 0xFA) */
 static int track_ext_start(void)
 {
-    if (LB_CUSTOM || ui.page != PG_TRACK || ui.tpage > 1u)
+    if (LB_CUSTOM || MS_NOTRK || ui.page != PG_TRACK || ui.tpage > (MS_NOPLAY ? 0u : 1u))
         return 0;
     return track_play_ex(ui.tpage == 1u, 1);
 }
@@ -860,12 +883,16 @@ static uint32_t trk_drop_brk(void)
         b = set.drop_brk == DBRK_NEXT && n_breaks ? bord_step(set.brk, 1) + 1u   /* (0.9.71, FLEXOR: NEXT, the break
                                           * after the one playing, round) */
             : set.drop_brk <= n_breaks ? set.drop_brk : 0u;
+#if MS_SCENE
+    if (!b && ui.drop_pat < NPAT_ALL && kfxm.scb[ui.drop_pat] <= n_breaks)
+        b = kfxm.scb[ui.drop_pat];       /* PROTOTYPE: the drop's pattern's own break */
+#endif
     return b;
 }
 /* the drop came (the main loop, drop_n): a track's on from the pattern it went to */
 static void track_dropped(void)
 {
-    if (LB_CUSTOM || ui.trk_drop == 0xFFu)
+    if (LB_CUSTOM || MS_NOTRK || ui.trk_drop == 0xFFu)
         return;
     ui.trk_pos = ui.trk_drop;
     ui.trk_drop = 0xFFu;
@@ -1406,7 +1433,9 @@ static void selk_turn(uint32_t f, int i, int32_t d)
                                           * POSITION goes between them) */
             int32_t p = (int32_t)dt_pos();
             p = d > 0 ? (p / 10 + 1) * 10 : (p + 9) / 10 * 10 - 10;
-            dt_set(dt_table(), (uint32_t)clamp(p, 0, (int32_t)KICK_WV_POS));
+            if (dt_table())              /* (fewer: a kick saved on another table: TYPE turned, D+'s nearest of the nine) */
+                p = (int32_t)KICK_T_TYPE(&set.kick) * 10;
+            dt_set(0u, (uint32_t)clamp(p, 0, (int32_t)KICK_WV_POS));
         }
         else if (f == 0u && i == 3) {    /* (0.9.64, FLEXOR: BREAK, PERC, BOTH; stored 0, 2, 1: an older save's 1
                                           * stays BOTH) */
@@ -1516,7 +1545,7 @@ static void sk_set_norm(uint32_t f, float want)   /* a knob's function to a valu
     sk_quiet = 0u;
 }
 static const char *kstyle_name(void)    /* the style the four knobs have now, or CUSTOM */
-{
+{ return "";
     static const char *const EMPTY[KPRESETS] = {"PRESET 1 (EMPTY)", "PRESET 2 (EMPTY)", "PRESET 3 (EMPTY)",
                                                 "PRESET 4 (EMPTY)"};
     uint32_t s, k;
@@ -1564,7 +1593,7 @@ static void kpre_put(const uint8_t *p)   /* the kick playing takes them */
     changed();
 }
 static void kstyle_turn(int32_t d)
-{
+{ return;
     uint32_t k, c;
     uint8_t now[9];
     kpre_take(now);                      /* (changed since PRESETS last turned: those are FLEXOR's knobs, kept for an
@@ -1594,11 +1623,7 @@ static void kstyle_turn(int32_t d)
 static int kpre_store(void)              /* LOAF BREAKER: SAVE on STYLE, PRESET n picked: the four knobs into it; 0 not */
 {
     uint8_t *p = steps.kpre[(uint32_t)(kstyle_at - KSTYLES) % KPRESETS];
-    int kp = ui.page == PG_KICK ? ui.kpage : ui.page == PG_OVL && ui.opage == 3u ? KP_KNOBS : 0;   /* (24 Dec 2026: an
-                                          * empty one wherever PRESETS says EMPTY: SAVE STORES, KNOBS and ARP › ASSIGN
-                                          * too; a stored one written over on STYLE alone, which names it: the kick may
-                                          * have changed since PRESETS turned, and SAVE is every page's) */
-    if (kstyle_at < KSTYLES || (kp != KP_STYLE && (kp != KP_KNOBS || p[8])))
+    if (KCUT(KP_STYLE) || ui.page != PG_KICK || KPN(KP_STYLE) || kstyle_at < KSTYLES)   /* (STYLE out: never) */
         return 0;
     kpre_take(p);
     return 1;
@@ -1633,7 +1658,7 @@ static void trk_item_text(const track_t *t, uint32_t i, char *s, char *r)   /* "
  * patterns and presets then B1-B8): each place to its own end, then the next, round; a pattern picked by hand ends it.
  * K1 the chain, K2 the place, K3 what is there; ALGORITHM the places in turn (app.c ch_* / bch_*) ---- */
 static uint8_t chn_c, chn_r;             /* the place edited (both tabs) */
-#define CHN_BRK (ui.tpage == 9u)
+#define CHN_BRK ((!MS_NOCHAIN && !MS_NOBCH && ui.tpage == 9u))
 static void chain_poll(void)             /* each frame: the patterns' chain playing, what it brings next */
 {
     int32_t p = (int32_t)pat_cur(), r;
@@ -1645,10 +1670,14 @@ static void chain_poll(void)             /* each frame: the patterns' chain play
     }
     if (p != ch_seen) {
         ch_seen = p;
-        if (ch_pend >= 0 && chain_ok((uint32_t)ch_pend) && (r = chain_after(set2.chn, (uint32_t)ch_pend, 7u)) >= 0 &&
+        if ((!MS_NOCHAIN && ch_pend >= 0) && chain_ok((uint32_t)ch_pend) && (r = chain_after(set2.chn, (uint32_t)ch_pend, 7u)) >= 0 &&
             p == (int32_t)set2.chn[ch_pend][r] - 1) {
             char t[4];
             ch_run = ch_pend;            /* (the chain picked: its first in) */
+            if (MS_THEN) {
+                ch_rnd = 0u;
+                ch_home = (uint8_t)ch_run;
+            }
             ch_pos = (int8_t)r;
             chain_name(t, 0, (uint32_t)ch_run);
             app_say("CHAIN", t);
@@ -1657,7 +1686,7 @@ static void chain_poll(void)             /* each frame: the patterns' chain play
         ch_adv = 0u;
         ch_pend = -1;
     }
-    if (ch_dm && build_wait) {           /* (15 Dec 2026: the chain's drop: its build's first step gone by unseen (a
+    if (!MS_NOLAND && ch_dm && build_wait) {           /* (15 Dec 2026: the chain's drop: its build's first step gone by unseen (a
                                           * late frame), or the chain left: the loop's end as ever) */
         brk_status_t bs;
         uint32_t need = build_bars ? 16u * build_bars : 1u;
@@ -1667,8 +1696,45 @@ static void chain_poll(void)             /* each frame: the patterns' chain play
             ch_drow = -1;
         }
     }
-    ch_nrow = ch_run >= 0 ? (int8_t)chain_after(set2.chn, (uint32_t)ch_run, (uint32_t)ch_pos) : (int8_t)-1;
+    ch_nrow = (!MS_NOCHAIN && ch_run >= 0) ? (int8_t)chain_after(set2.chn, (uint32_t)ch_run, (uint32_t)ch_pos) : (int8_t)-1;
     ch_next = ch_nrow >= 0 && ch_nrow != ch_pos ? (int32_t)set2.chn[ch_run][ch_nrow] - 1 : -1;
+#if MS_THEN
+    {
+        uint32_t v = ch_run >= 0 ? ch_then((uint32_t)ch_run) : 0u;
+        int32_t c = v ? chain_follow((uint32_t)ch_run) : -1;
+        int last = v && (v == TH_STOP || (uint32_t)ch_rnd + 1u >= 1u << ((v - 1u) & 3u));   /* (its last round) */
+        ch_nrun = ch_run;
+        if (last && v == TH_STOP && ch_nrow <= ch_pos && playing_now()) {
+            brk_status_t bs;
+            brk_status(&bs);
+            if (bs.play_pos == ch_at)
+                ch_end = 0u;             /* (the place come in on the last 16th before it: not begun yet) */
+            else if (((uint32_t)bs.pat_pos + 1u) % pat_full16() == 0u)
+                ch_end = 1u;
+            else if (ch_end) {
+                ch_end = 0u;
+                transport(0, 0);
+                app_say("CHAIN", "END");
+            }
+            ch_next = -1;
+        } else
+            ch_end = 0u;
+        if (last && v < TH_STOP && c >= 0) {
+            brk_status_t bs;
+            brk_status(&bs);
+            if (v > 4u && playing_now() && !build_wait && build_p < 0.0f && bs.play_pos != ch_at) {
+                th_drop = 1u;
+                drop_start_k(0u, -1);
+                th_drop = 0u;
+            }
+            if (ch_nrow <= ch_pos) {     /* (its last place: the next chain's first) */
+                ch_nrun = (int8_t)c;
+                ch_nrow = (int8_t)chain_after(set2.chn, (uint32_t)c, 7u);
+                ch_next = (int32_t)set2.chn[c][ch_nrow] - 1;
+            }
+        }
+    }
+#endif
 }
 /* (8 Dec 2026, FLEXOR: "quand je mets sur pause, si je suis en train d'utiliser une chaîne ... il faudra revenir sur le
  * premier pattern. Comme ça, quand je relance, ça relance la chaîne"): stopped while a chain still plays (the one picked,
@@ -1679,14 +1745,19 @@ static void chain_stop_poll(int playing)
     int32_t r;
     if (was && !playing) {
         ch_drow = -1;
-        if (ch_run >= 0 && (r = chain_after(set2.chn, (uint32_t)ch_run, 7u)) >= 0 && r != ch_pos &&
+        ch_at = 0xFFFFu;                 /* (the bug found: a stale step, its first place played twice) */
+        if (MS_THEN && ch_run >= 0) {
+            ch_run = (int8_t)(ch_home & 7u);
+            ch_rnd = 0u;
+        }
+        if ((!MS_NOCHAIN && ch_run >= 0) && (r = chain_after(set2.chn, (uint32_t)ch_run, 7u)) >= 0 && (r != ch_pos || (MS_THEN && (uint32_t)set2.chn[ch_run][r] - 1u != pat_cur())) &&
             pat_go((uint32_t)set2.chn[ch_run][r] - 1u)) {
             pat_apply();
             ch_pos = (int8_t)r;
             ch_seen = (int32_t)pat_cur();
             pat_next = -1;
         }
-        if (bch_run >= 0 && (r = chain_after(kfxm.bchn, (uint32_t)bch_run, 7u)) >= 0) {
+        if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) && (r = chain_after(kfxm.bchn, (uint32_t)bch_run, 7u)) >= 0) {
             pl_next = 0xFFu;
             bch_arm = 0u;
             bch_bars = 0u;
@@ -1718,7 +1789,8 @@ static void chain_value(int i, char *t)
             t[0] = 'P';
             int_text((int32_t)v, t + 1);
         }
-    }
+    } else if (MS_THEN && i == 3 && !CHN_BRK)
+        text_cat(t, TH_NAME[ch_then(chn_c)]);
 }
 static void chain_turn(int i, int32_t d)
 {
@@ -1727,7 +1799,10 @@ static void chain_turn(int i, int32_t d)
         chn_c = (uint8_t)((chn_c + 8 + dir) & 7);
     else if (i == 1)
         chn_r = (uint8_t)((chn_r + 8 + dir) & 7);
-    else if (i == 2 && CHN_BRK) {        /* (in BRK SEQ's wheel order, - first) */
+    else if (MS_THEN && i == 3 && !CHN_BRK) {
+        kfxm.cth[chn_c & 7u] = (uint8_t)clamp((int32_t)ch_then(chn_c) + dir, 0, (int32_t)TH_N - 1);
+        set_dirty = 1u;
+    } else if (i == 2 && CHN_BRK) {        /* (in BRK SEQ's wheel order, - first) */
         uint8_t *c = &kfxm.bchn[chn_c & 7u][chn_r & 7u];
         int32_t w = *c ? (int32_t)pl_pos(*c - 1u) + 1 : 0;
         w += dir;
@@ -1772,16 +1847,16 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 : brk || chain_ok(c) || !chain_count(c) ? C_GRAY : C_LINE);   /* (15 Dec 2026: a pattern chain
                                           * that can't play, not 4 or 8, dim) */
         for (r = 0u; r < 8u; r++) {
-            int32_t y = 16 + (int32_t)r * 16;
+            int32_t y = MS_THEN && !brk ? 16 + (int32_t)r * 14 : 16 + (int32_t)r * 16, ch = MS_THEN && !brk ? 12 : 14;
             uint32_t v = (brk ? kfxm.bchn : set2.chn)[c][r];
             int now = (int32_t)c == run && (int32_t)r == pos, nxt = (int32_t)c == run && (int32_t)r == nx && nx != pos;
             uint16_t bg = now ? C_HI : nxt ? C_AMB : v ? C_BLOCK : C_BLACK;
             if (v || now)
-                cv_rect(x, y, 28, 14, bg);
+                cv_rect(x, y, 28, ch, bg);
             else
-                cv_rect(x + 10, y + 7, 8, 1, C_LINE);
+                cv_rect(x + 10, y + ch / 2, 8, 1, C_LINE);
             if (c == chn_c && r == chn_r) {
-                cv_frame(x - 1, y - 1, 30, 16, C_WHITE);
+                cv_frame(x - 1, y - 1, 30, ch + 2, C_WHITE);
             }
             if (v) {
                 uint32_t n;
@@ -1795,9 +1870,44 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                     ;
                 while (n > 1u && text_w(&FONT_T, t) > 27)   /* (a preset's long name cut to the cell) */
                     t[--n] = 0;
-                cv_text(x + (28 - text_w(&FONT_T, t)) / 2, y + 1, &FONT_T, t, now || nxt ? C_BLACK : C_WHITE);
+                text_in(x, y, 28, ch, t, now || nxt ? C_BLACK : C_WHITE, 0, 0);
             }
         }
+        if (MS_THEN && !brk && chain_count(c)) {   /* (THEN: LOOP, x2 > the next chain, amber with a drop, STOP) */
+            static const char *const TS[TH_N] = {"LOOP", "X1 >", "X2 >", "X4 >", "X8 >", "X1 >", "X2 >", "X4 >", "X8 >", "STOP"};
+            uint32_t v = ch_then(c);
+            cv_rect(x, 129, 28, 14, v > 4u && v < TH_STOP ? C_AMB : C_BLOCK);
+            text_in(x, 129, 28, 14, TS[v], v > 4u && v < TH_STOP ? C_BLACK : v ? C_WHITE : C_GRAY, 0, 0);
+        }
+    }
+}
+/* PROTOTYPE (map:seq-song): the one DROP page */
+static uint8_t dp_part;                  /* 0 BUILD, 1 AFTER, 2 SOUND (ALGORITHM) */
+static const uint8_t DP_PG[3][4] = {{3u, 4u, 10u, 4u}, {3u, 3u, 3u, 11u}, {4u, 4u, 6u, 12u}};
+static const uint8_t DP_KN[3][4] = {{0u, 0u, 0u, 3u}, {1u, 2u, 3u, 0u}, {1u, 2u, 2u, 0u}};
+static const char *const DP_NAME[3][4] = {{"BARS", "ROLL", "BREAK", "GAP"}, {"PATTERN", "KICK", "BREAK", "CRASH"},
+                                          {"SWEEP", "RISER", "GAP KEEPS", "BUILD KICK"}};
+static const char *const DP_ROLL[4] = {"PLAYS ON", "ROLLS", "ROLLS 1/2", "ROLLS 1/4"};
+static uint32_t dp_broll(void) { uint32_t v = bk_broll(); return v & 1u ? 1u + (v >> 2) % 3u : 0u; }
+static void track_value(int i, char *t);
+static void dp_value(int i, char *t)
+{
+    uint32_t pg = DP_PG[dp_part % 3u][i & 3], kn = DP_KN[dp_part % 3u][i & 3];
+    t[0] = 0;
+    if (pg == 10u)
+        text_cat(t, DP_ROLL[dp_broll()]);
+    else if (pg == 11u) {
+        if (set.drop_crash) {
+            int_text(set.drop_crash, t);
+            text_cat(t, "%");
+        } else
+            text_cat(t, "OFF");
+    } else if (pg == 12u)
+        drop_kick_text(t);
+    else {
+        ui.tpage = (uint8_t)pg;
+        track_value((int)kn, t);
+        ui.tpage = 2u;
     }
 }
 static void track_value(int i, char *t)
@@ -1805,7 +1915,11 @@ static void track_value(int i, char *t)
     const track_t *tr = trk_now();
     char r[6];
     t[0] = 0;
-    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
+    if ((!MS_NODROPPG && ui.tpage == 2u) && !RST_ON) {
+        dp_value(i, t);
+        return;
+    }
+    if ((!MS_NOCHAIN && ui.tpage >= 8u) && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_value(i, t);
         return;
     }
@@ -1816,29 +1930,12 @@ static void track_value(int i, char *t)
             text_cat(t, rst_cool() ? "DONE" : rst_asking() ? "PRESS GLO" : rst_live() ? "MORE!" : "TURN x5");
         return;
     }
-    if (ui.tpage == 7u) {                /* (0.9.58, FLEXOR: DROPS: K1 the drop selected, K2-K4 its BUILD, STYLE and
-                                          * AFTER DROP, as DROP's and BUILD's knobs) */
-        static const uint8_t PG[4] = {7u, 2u, 4u, 2u}, KN[4] = {0u, 0u, 0u, 1u};
-        if (i == 0) {
-            text_cat(t, "DROP ");
-            int_text((int32_t)drop_sel() + 1, t + 5);
-            return;
-        }
-        ui.tpage = PG[i & 3];
-        track_value((int)KN[i & 3], t);
-        ui.tpage = 7u;
-        return;
-    }
-    if (ui.tpage == 6u) {                /* (0.9.50, FLEXOR: BREAK, the break in the build: STILL or ROLL, and from when) */
-        if (i == 0)
-            text_cat(t, BROLL_NAME[bk_broll() & 1u]);
-        else if (i == 1)
-            text_cat(t, bk_broll() & 1u ? BFROM_NAME[(bk_broll() >> 2) % 3u] : "-");
-        else if (i == 2)                 /* (0.9.58: what the GAP keeps, this drop's) */
+    if ((!MS_NOBBRK && ui.tpage == 6u)) {                /* (0.9.50, FLEXOR: BREAK, the break in the build: STILL or ROLL, and from when) */
+        if (i == 2)
             text_cat(t, GAPM_NAME[steps.dm[drop_sel()][11] & 3u]);
         return;
     }
-    if (ui.tpage == 4u) {                /* BUILD: its style, its filter, its noise, the gap before the drop */
+    if ((!MS_NOBUILDPG && ui.tpage == 4u)) {                /* BUILD: its style, its filter, its noise, the gap before the drop */
         if (i == 0)
             text_cat(t, DS_NAME[set.drop_style % DS_N]);
         else if (i == 1)
@@ -1856,7 +1953,7 @@ static void track_value(int i, char *t)
         }
         return;
     }
-    if (ui.tpage == 2u) {                /* DROP */
+    if (ui.tpage == 3u) {                /* DROP */
         if (i == 0) {
             uint32_t b = DROP_BARS[set.drop_bars % 5u];
             if (!b)
@@ -1891,9 +1988,9 @@ static void track_value(int i, char *t)
         }
         return;
     }
-    if (LB_CUSTOM)                       /* (the CUSTOM: no TRACKS, no PLAY) */
+    if (LB_CUSTOM || MS_NOTRK)
         return;
-    if (ui.tpage == 1u) {                /* PLAY */
+    if (!MS_NOPLAY && ui.tpage == 1u) {                /* PLAY */
         if (i == 0) {
             text_cat(t, "TRACK ");
             int_text((int32_t)set.trk + 1, t + 6);
@@ -1936,14 +2033,15 @@ static void track_value(int i, char *t)
 static void track_say(int i)             /* the knob turned, on the strip */
 {
     static const char *const N[NTPART][4] = {{"KICK", "PUT", "LOOPS", "BREAK"}, {"PLAY", "FROM ITEM", "AT THE END", ""},
-                                        {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"}, {"", "", "", ""},
-                                        {"BUILD STYLE", "SWEEP", "RISER", "GAP"}, {"RESET", "RESET", "RESET", "RESET"},
-                                        {"BREAK", "ROLL FROM", "GAP KEEPS", ""}, {"DROP", "BUILD", "BUILD STYLE", "AFTER DROP PATTERN"},
+                                        {"", "", "", ""}, {"", "", "", ""}, {"", "", "", ""}, {"RESET", "RESET", "RESET", "RESET"},
+                                        {"", "", "", ""}, {"", "", "", ""},
                                         {"CHAIN", "STEP", "PATTERN", ""}, {"BRK CHAIN", "STEP", "BRK PATTERN", ""}};
     char t[20];
+    if (ui.tpage == 3u || (!MS_NOBUILDPG && ui.tpage == 4u) || (!MS_NOBBRK && ui.tpage == 6u))
+        return;
     track_value(i, t);
-    int drp = !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
-    app_say(drp && i == 2 ? "STUTTER" : drp && i == 3 ? "GAP KEEPS" : N[ui.tpage % NTPART][i & 3], t);
+    int drp = !MS_NOTRK && !ui.tpage && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP;
+    app_say((!MS_NODROPPG && ui.tpage == 2u) ? DP_NAME[dp_part % 3u][i & 3] : drp && i == 2 ? "STUTTER" : drp && i == 3 ? "GAP KEEPS" : N[ui.tpage % NTPART][i & 3], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's SONG keeps each part's essentials: TRACKS the item's pattern (K2)
@@ -1959,7 +2057,7 @@ static void track_turn(int i, int32_t d)
     track_t *t = trk_now();
     uint32_t c = ui.trk_cur % TRK_ITEMS;
     int dir = d > 0 ? 1 : -1;
-    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
+    if ((!MS_NOCHAIN && ui.tpage >= 8u) && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_turn(i, d);
         track_say(i);
         return;
@@ -1997,21 +2095,25 @@ static void track_turn(int i, int32_t d)
         easy_no(knob_name(i));           /* (BEGINNER: not this one) */
         return;
     }
-    if (ui.tpage == 7u) {                /* (0.9.58: DROPS: K1 the drop; K2-K4 its BUILD, STYLE, AFTER DROP) */
-        static const uint8_t PG[4] = {7u, 2u, 4u, 2u}, KN[4] = {0u, 0u, 0u, 1u};
-        if (i == 0) {
-            drop_go((uint32_t)clamp((int32_t)drop_sel() + dir, 0, (int32_t)NDROPS - 1));
-            set_dirty = 1u;
-            track_say(0);
-            return;
+    if ((!MS_NODROPPG && ui.tpage == 2u)) {                /* PROTOTYPE: the one DROP page's part */
+        uint32_t pg = DP_PG[dp_part % 3u][i & 3];
+        if (pg == 10u) {
+            uint32_t v = (uint32_t)clamp((int32_t)dp_broll() + dir, 0, 3);
+            set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u | (v ? 1u | (v - 1u) << 2 : 0u));
+        } else if (pg == 11u)
+            set.drop_crash = (uint8_t)clamp((int32_t)set.drop_crash + dir * 5, 0, 100);
+        else if (pg == 12u)
+            set.drop_kick = (uint8_t)clamp((int32_t)set.drop_kick + dir, 0, (int32_t)KICK_MEMS);
+        else {
+            ui.tpage = (uint8_t)pg;
+            track_turn((int)DP_KN[dp_part % 3u][i & 3], d);
+            ui.tpage = 2u;
         }
-        ui.tpage = PG[i & 3];
-        track_turn((int)KN[i & 3], d);
-        ui.tpage = 7u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        changed();
+        track_say(i);
         return;
     }
-    if (ui.tpage == 6u && i == 2) {      /* (0.9.58: BREAK K3, what this drop's GAP keeps: NOTHING, BREAK, DRUMS, ECHOES;
+    if ((!MS_NOBBRK && ui.tpage == 6u) && i == 2) {      /* (0.9.58: BREAK K3, what this drop's GAP keeps: NOTHING, BREAK, DRUMS, ECHOES;
                                           * a track's DROP item's own K4 first) */
         uint8_t *g = &steps.dm[drop_sel()][11];
         *g = (uint8_t)clamp((int32_t)(*g & 3u) + dir, 0, 3);
@@ -2019,20 +2121,7 @@ static void track_turn(int i, int32_t d)
         track_say(2);
         return;
     }
-    if (ui.tpage == 6u) {                /* BREAK */
-        uint32_t v = bk_broll();
-        if (i == 0)
-            v = (v & ~1u) | (dir > 0 ? 1u : 0u);
-        else if (i == 1 && v & 1u)
-            v = (v & ~12u) | (uint32_t)clamp((int32_t)(v >> 2 & 3u) + dir, 0, 2) << 2;
-        else
-            return;
-        set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u | v);
-        set_dirty = 1u;
-        track_say(i);
-        return;
-    }
-    if (ui.tpage == 4u) {                /* BUILD */
+    if ((!MS_NOBUILDPG && ui.tpage == 4u)) {                /* BUILD */
         if (i == 0)
             set.drop_style = (uint8_t)clamp((int32_t)set.drop_style + dir, 0, DS_N - 1);
         else if (i == 1)
@@ -2045,7 +2134,7 @@ static void track_turn(int i, int32_t d)
         track_say(i);
         return;
     }
-    if (ui.tpage == 2u) {
+    if (ui.tpage == 3u) {
         if (i == 0)
             set.drop_bars = (uint8_t)clamp((int32_t)set.drop_bars + dir, 0, 4);
         else if (i == 1)
@@ -2062,9 +2151,9 @@ static void track_turn(int i, int32_t d)
         } else                           /* (K3 AFTER DROP KICK: SAME, KICK 1-20) */
             set.drop_accel = (uint8_t)(AKICK_TAG | (uint32_t)clamp((int32_t)drop_akick() + dir, 0, (int32_t)KICK_MEMS));
         changed();
-    } else if (LB_CUSTOM) {
+    } else if (LB_CUSTOM || MS_NOTRK) {
         return;
-    } else if (ui.tpage == 1u) {
+    } else if (!MS_NOPLAY && ui.tpage == 1u) {
         if (i == 0) {
             set.trk = (uint8_t)clamp((int32_t)set.trk + dir, 0, (int32_t)NTRACKS - 1);
             changed();
@@ -2338,13 +2427,78 @@ static void radio_picture(void)
         for (x = 0; x < 24; x++)
             cv_rect(88 + x * 6, 124 + k * 6, 2, 2, RGB(60, 60, 66));
 }
+/* the build as it plays: its bars, the drums' roll, the break, the filter's sweep, the riser, the gap, the drop and what
+ * comes after; the drops 1-8 on top (PRESETS), the parts at the foot (ALGORITHM), the part's rows lit */
+static void drop_picture(void)
+{
+    static const char *const PART[3] = {"BUILD", "AFTER", "SOUND"}, *const ROW[4] = {"DRUMS", "BREAK", "SWEEP", "RISER"};
+    static const uint8_t G16[6] = {0u, 1u, 2u, 4u, 8u, 16u};
+    uint32_t i, k, bars = DROP_BARS[set.drop_bars % 5u], sty = set.drop_style % DS_N, br = dp_broll();
+    uint32_t keep = steps.dm[drop_sel()][11] & 3u, sw = set.drop_sweep & 3u;
+    int32_t x0 = 44, w = 128, x1 = x0 + w, gx = x1 - (bars ? w * G16[set.drop_gap % 6u] / (int32_t)(16u * bars) : 0), x, y;
+    char s[20] = "DROP ";
+    int_text((int32_t)drop_sel() + 1, s + 5);
+    cv_text(6, 1, &FONT_B, s, C_HI);
+    for (i = 0; i < NDROPS; i++) {       /* (PRESETS) */
+        s[0] = (char)('1' + i);
+        s[1] = 0;
+        cv_rect(76 + (int32_t)i * 20, 2, 18, 15, i == drop_sel() ? C_HI : C_BLOCK);
+        cv_text(76 + (int32_t)i * 20 + (18 - text_w(&FONT_T, s)) / 2, 3, &FONT_T, s, i == drop_sel() ? C_BLACK : C_GRAY);
+    }
+    for (i = 0; i < 4u; i++) {
+        y = 24 + (int32_t)i * 22;
+        cv_text(6, y + 3, &FONT_XS, ROW[i], dp_part == (i < 2u ? 0u : 2u) ? C_WHITE : C_DIM);
+        if (!bars)
+            continue;
+        for (k = 0; k < bars; k++)
+            cv_rect(x0 + w * (int32_t)k / (int32_t)bars, y, w / (int32_t)bars - 1, 19, C_BLOCK);
+        for (k = 0; k < 32u; k++) {      /* (32 columns of 4 px: how near the drop) */
+            uint32_t n = k < 8u ? 8u : k < 16u ? 4u : k < 24u ? 2u : 1u;
+            int hit = !(k % n), dr = sty == DS_SNARE || sty == DS_KICK || sty == DS_BOTH || sty == DS_RANDOM;
+            int32_t h = 0;
+            uint16_t c = C_AMB;
+            x = x0 + (int32_t)k * 4;
+            if (x >= gx && !(i == 0u && keep == 2u) && !(i == 1u && keep == 1u))
+                continue;
+            if (i == 0u && dr && hit)
+                h = 17, c = sty == DS_KICK ? DR_COL[0] : DR_COL[1];
+            else if (i == 1u)
+                h = br && k >= (br == 1u ? 0u : br == 2u ? 16u : 24u) ? hit ? 17 : 0 : 9, c = C_GRAY;
+            else if (i == 2u && sw < 2u)
+                h = 2 + (int32_t)(sw ? 32u - k : k) / 2, c = C_HI;
+            else if (i == 3u)
+                h = (int32_t)(k * set.drop_riser) / 190, c = C_AMB;
+            if (h)
+                cv_rect(x, y + 18 - h, 3, h, c);
+            if (h && i == 0u && sty == DS_BOTH)
+                cv_rect(x, y + 10, 3, 8, DR_COL[0]);
+        }
+    }
+    if (!bars)
+        cv_text(x0, 60, &FONT_T, "NO BUILD: DROP AT THE LOOP'S END", C_GRAY);
+    cv_rect(x1 + 1, 22, 2, 90, C_HI);    /* the drop */
+    for (i = 0; i < 4u; i++) {           /* (what comes after) */
+        uint8_t was = dp_part;
+        y = 24 + (int32_t)i * 22;
+        dp_part = 1u;
+        dp_value((int)i, s);
+        dp_part = was;
+        cv_text(x1 + 8, y - 1, &FONT_T, DP_NAME[1][i], dp_part == 1u ? C_WHITE : C_DIM);
+        cv_text(x1 + 8, y + 9, &FONT_XS, s, dp_part == 1u ? C_HI : C_GRAY);
+    }
+    for (i = 0; i < 3u; i++) {           /* (ALGORITHM) */
+        x = 4 + (int32_t)i * 78;
+        cv_rect(x, 118, 76, 17, i == dp_part ? C_HI : C_BLOCK);
+        cv_text(x + (76 - text_w(&FONT_T, PART[i])) / 2, 120, &FONT_T, PART[i], i == dp_part ? C_BLACK : C_GRAY);
+    }
+}
 static void track_picture(int32_t top)
 {
     const track_t *t = trk_now();
     uint32_t i, n = trk_len(t);
     char s[20], r[8];
     cv_oy = -top;
-    if (ui.tpage >= 8u && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
+    if ((!MS_NOCHAIN && ui.tpage >= 8u) && !RST_ON) {     /* (8 Dec 2026: CHAIN, BRK CHAIN) */
         chain_picture();
         cv_oy = 0;
         return;
@@ -2400,129 +2554,13 @@ static void track_picture(int32_t top)
         cv_oy = 0;
         return;
     }
-    if (ui.tpage == 7u) {                /* (0.9.58, FLEXOR: DROPS: the eight as cards, the one selected lit: its build,
-                                          * its style, what comes after) */
-        for (i = 0; i < NDROPS; i++) {
-            uint8_t m[DM_N];
-            static const char *const DS_SHORT[DS_N] = {"SNARE", "KICK", "KICK+SN", "STUTTER", "SWEEP", "RANDOM"};
-            int32_t x = 4 + (int32_t)(i % 4u) * 58, y = 2 + (int32_t)(i / 4u) * 56;
-            int on = i == drop_sel();
-            uint32_t bars;
-            memcpy(m, steps.dm[i], DM_N);
-            if (on)
-                dm_put(m);
-            bars = DROP_BARS[m[0] % 5u];
-            cv_rect(x, y, 55, 53, on ? C_HI : C_BLOCK);
-            s[0] = 0;
-            text_cat(s, "DROP ");
-            int_text((int32_t)i + 1, s + 5);
-            cv_text(x + 3, y + 2, &FONT_T, s, on ? C_BLACK : C_WHITE);
-            s[0] = 0;
-            if (bars) {
-                int_text((int32_t)bars, s);
-                text_cat(s, bars > 1u ? " BARS" : " BAR");
-            } else
-                text_cat(s, "NO BUILD");
-            cv_text(x + 3, y + 15, &FONT_XS, s, on ? C_BLACK : C_GRAY);
-            cv_text(x + 3, y + 26, &FONT_XS, DS_SHORT[m[5] % DS_N], on ? C_BLACK : C_GRAY);
-            s[0] = 0;
-            text_cat(s, "> ");
-            if (m[1] == DROP_SAME)
-                text_cat(s, "SAME");
-            else if (!m[1])
-                text_cat(s, "NEXT");
-            else {
-                text_cat(s, "P");
-                int_text((int32_t)m[1], s + 3);
-            }
-            cv_text(x + 3, y + 37, &FONT_XS, s, on ? C_BLACK : C_GRAY);
-        }
-        cv_text(6, 116, &FONT_XS, "K1: PICK. SEL + ARP: COPY, PASTE", C_DIM);
-        if (!LB_CUSTOM)                  /* (the CUSTOM has no TRACKS) */
-            cv_text(6, 128, &FONT_XS, "TRACKS K2: A DROP ITEM'S DROP 1-8", C_DIM);
+    if ((!MS_NODROPPG && ui.tpage == 2u)) {
+        drop_picture();
         cv_oy = 0;
         return;
     }
-    if (ui.tpage == 2u || ui.tpage == 4u || ui.tpage == 6u) {   /* (0.9.58: whose these are: the drop selected) */
-        s[0] = 0;
-        text_cat(s, "DROP ");
-        int_text((int32_t)drop_sel() + 1, s + 5);
-        cv_text(236 - text_w(&FONT_T, s), 137, &FONT_T, s, C_AMB);
-    }
-    if (ui.tpage == 6u) {                /* BREAK: the break in the build, large */
-        cv_text(10, 6, &FONT_XS, "THE BREAK IN THE BUILD", C_GRAY);
-        track_value(0, s);
-        cv_text(10, 17, &FONT_B, s, bk_broll() & 1u ? C_HI : C_WHITE);
-        cv_text(10, 40, &FONT_XS, "ROLL FROM", C_GRAY);
-        track_value(1, s);
-        cv_text(10, 51, &FONT_B, s, C_WHITE);
-        cv_text(134, 12, &FONT_XS, "STILL: IT PLAYS ON", C_GRAY);
-        cv_text(134, 36, &FONT_XS, "ROLL: IT ROLLS ON", C_HI);
-        cv_text(134, 48, &FONT_XS, "SHORTER AND", C_HI);
-        cv_text(134, 60, &FONT_XS, "SHORTER, TO", C_HI);
-        cv_text(134, 72, &FONT_XS, "THE DROP", C_HI);
-        cv_text(134, 84, &FONT_XS, "(R8 R16 R32)", C_GRAY);
-        cv_text(10, 104, &FONT_XS, "OVER ANY BUILD STYLE: THE DRUMS' ROLL", C_DIM);
-        cv_text(10, 116, &FONT_XS, "GOES ON UNDER IT", C_DIM);
-        cv_text(10, 130, &FONT_XS, "K3 GAP KEEPS", C_GRAY);   /* (0.9.58) */
-        track_value(2, s);
-        cv_text(82, 130, &FONT_XS, s, steps.dm[drop_sel()][11] & 3u ? C_HI : C_WHITE);
-        cv_oy = 0;
-        return;
-    }
-    if (ui.tpage == 4u) {                /* BUILD: its four settings, large */
-        static const char *const N[4] = {"BUILD STYLE", "SWEEP", "RISER", "GAP BEFORE THE DROP"};
-        for (i = 0; i < 4u; i++) {
-            int32_t y = 6 + (int32_t)i * 34;
-            cv_text(10, y, &FONT_XS, N[i], C_GRAY);
-            track_value((int)i, s);
-            cv_text(10, y + 11, &FONT_B, s, C_WHITE);
-        }
-        cv_text(134, 12, &FONT_XS, "RANDOM: EACH", C_HI);
-        cv_text(134, 24, &FONT_XS, "BUILD PICKS ITS", C_HI);
-        cv_text(134, 36, &FONT_XS, "OWN STYLE, SWEEP", C_HI);
-        cv_text(134, 60, &FONT_XS, "STUTTER: THE", C_GRAY);
-        cv_text(134, 72, &FONT_XS, "BREAK ROLLS INTO", C_GRAY);
-        cv_text(134, 84, &FONT_XS, "THE DROP", C_GRAY);
-        if (!LB_NOKICK) {                /* (LOAF BREAKER BREAK: no kick) */
-            cv_text(134, 104, &FONT_XS, "PRESETS: BUILD KICK", C_GRAY);   /* (29 Nov 2026, FLEXOR: TEMPO RISE gone) */
-            s[0] = 0;
-            drop_kick_text(s);
-            cv_text(134, 116, &FONT_XS, s, set.drop_kick ? C_HI : C_DIM);
-        }
-        cv_oy = 0;
-        return;
-    }
-    if (ui.tpage == 2u) {
-        static const char *const N[4] = {"BUILD", "AFTER DROP PATTERN", "AFTER DROP KICK", "AFTER DROP BREAK"};
-        for (i = 0; i < 4u; i++) {
-            int32_t y = 6 + (int32_t)i * 34;
-            if (LB_NOKICK && i == 2u)    /* (LOAF BREAKER BREAK: no AFTER DROP KICK) */
-                continue;
-            cv_text(10, y, &FONT_XS, N[i], C_GRAY);
-            track_value((int)i, s);
-            cv_text(10, y + 11, &FONT_B, s, C_WHITE);
-            cv_rect(120, y + 6, 1, 20, C_LINE);
-        }
-        cv_text(132, 12, &FONT_XS, "SEL + ENV: THE DROP", C_HI);
-        cv_text(132, 26, &FONT_XS, "AT THE LOOP'S END", C_GRAY);
-        cv_text(132, 46, &FONT_XS, "NONE: THE LOOP", C_GRAY);
-        cv_text(132, 58, &FONT_XS, "PLAYING ENDS IN IT", C_GRAY);
-        cv_text(132, 78, &FONT_XS, "SEL + ENV BUILDING:", C_GRAY);
-        cv_text(132, 90, &FONT_XS, "DROP AT LOOP END", C_GRAY);
-        cv_text(132, 110, &FONT_XS, "PRESETS: CRASH", C_GRAY);   /* (29 Nov 2026; BUILD KICK before) */
-        s[0] = 0;
-        if (set.drop_crash) {
-            int_text(set.drop_crash, s);
-            text_cat(s, "%");
-        } else
-            text_cat(s, "OFF");
-        cv_text(132, 122, &FONT_XS, s, set.drop_crash ? C_HI : C_DIM);
-        cv_oy = 0;
-        return;
-    }
-    if (LB_CUSTOM || ui.tpage == 1u) {   /* PLAY: the radio (the CUSTOM: nothing else) */
-        if (!LB_CUSTOM)
+    if (LB_CUSTOM || MS_NOTRK || (!MS_NOPLAY && ui.tpage == 1u)) {
+        if (!LB_CUSTOM && !MS_NOTRK)
             radio_picture();
         cv_oy = 0;
         return;

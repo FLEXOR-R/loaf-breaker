@@ -18,7 +18,7 @@ main_stack = 10240             # (24 Dec 2026) the main loop's stack (24,320 by 
 irq_stack = 7168               # the interrupts' (7,936 by default): 5.6 KB (fm1-base of 23 Dec 2026; 6,400 for 5.0 KB before it; both counts agree)
 stack_check = true             # (keeps the compiled units' IR, that tools/stack_calls.py reads too) over a stack, or under 25 % (1 KB at least)
                                # of margin: tools/stack_calls.py fails the build
-stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "track_turn=2", "track_value=2", "selk_value=2"]   # the functions that call
+stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "track_turn=2", "track_value=2", "selk_value=2", "dp_value=2"]   # the functions that call
                                # themselves, how deep (ui/common.c off_turn's off_busy; f 6..8 -> 4; a value said; DROP BANK's knobs)
 cpu2 = true                    # LOAF BREAKER (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
 cpu2_fallback = true           # drums on the second core; a failure: one core until power-off, never a restart

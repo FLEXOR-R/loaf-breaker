@@ -12,7 +12,7 @@
 #if LB_CUSTOM                            /* (CUSTOM: no BEGINNER mode, no TUTORIAL: every read of the mode EXPERT's) */
 #define NOVICE 0u
 #else
-#define NOVICE set.novice
+#define NOVICE 0u
 #endif
 #define APP_NAME "LOAF BREAKER"     /* LOAF BREAKER (was GLOUPI BREAKS): the name on the platform's screens */
 #define APP_TAGLINE "AMEN CHOPPER"

@@ -33,16 +33,23 @@ static svf_t dj_p;                       /* LOAF BREAKER: the same on the snare,
 static svf_t dj_d;                       /* (0.9.26: the FILTER pad's throw on the drums, its THRU DRUMS or BOTH) */
 static float dj_b1, dj_e1, dj_v1, dj_d1;   /* (0.9.97: the break filter SOFT, one pole each) */
 static volatile uint8_t p_bft, p_reso;   /* (0.9.97: MIX › FILTERS: the break filter's kind, RESO 0..100) */
+#if MFX_FLT2
+void brk_fx_brk_type(uint32_t t) { p_bft = (uint8_t)(t == BRK_DFT_SMOOTH || t == BRK_DFT_SOFT ? BRK_DFT_SMOOTH : BRK_DFT_CLASSIC); }
+#else
 void brk_fx_brk_type(uint32_t t) { p_bft = (uint8_t)(t < BRK_DFTS ? t : BRK_DFT_CLASSIC); }
+#endif
 void brk_fx_reso(uint32_t r) { p_reso = (uint8_t)(r > 100u ? 100u : r); }
 static float res_of(float base)          /* (0.9.97: a kind's own resonance, RESO on top: 0 as it was, 100 k 0.2) */
 {
-    return base + (0.9f - base) * (float)p_reso * 0.01f;
+    return MFX_FLT1 || MFX_FLT2 ? base : base + (0.9f - base) * (float)p_reso * 0.01f;
 }
 /* the break filter's cutoff: -1 .. 0 low-pass 18 kHz down to 80 Hz, 0 .. 1 high-pass 20 Hz up to 6 kHz (exponential
  * sweeps), SMOOTH and SOFT with a mixer's taper (the first part of the turn moves it little) */
 BRK_COLD float brk_fx_brk_hz(float pos, uint32_t t)
 {
+#if MFX_FLT1
+    t = BRK_DFT_CLASSIC;
+#endif
     float a = brk_clampf(brk_absf(pos), 0.0f, 1.0f);
     if (t == BRK_DFT_SMOOTH || t == BRK_DFT_SOFT)
         a *= 0.4f + 0.6f * a;
@@ -56,6 +63,21 @@ void brk_fx_late_limit(uint32_t on) { p_late = on; }
 static volatile uint32_t p_tail;         /* LOAF BREAKER (0.9.58): KILL BREAK's tail ringing: the plate after the chain
                                           * when no REVERB in it has it, fed by the throws into the reverb */
 void brk_fx_tail(uint32_t on) { p_tail = on; }
+/* PROTOTYPE (map-mix-fx): SPACE, the chain's two sends after it: the break into the echo (the DUB line, its settings the
+ * DUB key's) and into the plate, always there, no slot taken; the VERB throws ring in it too */
+static volatile float p_snd[4];          /* echo, reverb 0 .. 1; the plate's decay, its damping */
+static uint32_t rv_hold;                 /* blocks the plate still rings */
+#if MFX_TAKES
+static volatile uint32_t p_spall;
+void brk_fx_takes(uint32_t some) { p_spall = some; }
+#endif
+void brk_fx_sends(float e, float v, float size, float tone)
+{
+    p_snd[0] = e * e;
+    p_snd[1] = 0.6f * v * v;
+    p_snd[2] = 0.25f + 0.72f * size;
+    p_snd[3] = 0.0005f + 0.7f * tone;
+}
 static volatile uint32_t p_kecho;        /* LOAF BREAKER (0.9.60): KILL BREAK's echo ringing: 1 + its time (DUB's 1/8 3/16
                                           * 1/4 3/8), the delay after the chain set for it while the DUB pad isn't held */
 void brk_fx_kill_echo(uint32_t t) { p_kecho = t; }
@@ -83,7 +105,9 @@ typedef struct {
     float hold[2], hph;                  /* CRUNCH: held samples, the rate's phase */
     float lp[2];                         /* DRIVE: its tone */
     float env, gr;                       /* PUNCH: the level followed, the gain */
-    float fl[2][FL_LEN];                 /* FLANGER; TAPE's wow */
+#if !MFX_NOFL && !MFX_ONELINE
+    MFX_FLT fl[2][FL_LEN];               /* FLANGER; TAPE's wow */
+#endif
     uint32_t w;
     svf_t eq[3][2];                      /* EQ: low, mid, high, left and right; TAPE: eq[0] its head bump;
                                           * MULTIBAND: eq[0] the high band's split (f: the low's) */
@@ -93,7 +117,10 @@ typedef struct {
     float hp[2];                         /* the extras' own: DRIVE's low cut (lp-subtracted), PUNCH's side-chain */
     uint32_t rng;                        /* CRUNCH's dither, TAPE's hiss */
 } slot_st_t;
-static slot_st_t st[BRK_FX_ALL];
+static slot_st_t st[MFX_NOKFX ? BRK_FX_SLOTS : BRK_FX_ALL];
+#if MFX_ONELINE
+static struct { MFX_FLT fl[2][FL_LEN]; } fls[MFX_NOKFX ? 1 : 2];   /* one line for the chain, one for the kick */
+#endif
 /* each slot's extras (brk_fxx_t) as set, its modulator and its meters (kept across effect changes) */
 static volatile brk_fxx_t p_fxx[BRK_FX_ALL];
 #define SHED_BLOCKS 344u                 /* 2 s of blocks: a shed slot comes back after that, clear */
@@ -117,7 +144,9 @@ static struct {
     uint32_t rng;
     uint32_t track;                      /* its peaks followed this block: the screen's slot, or its ENV needs them */
 } md[BRK_FX_ALL];
+#if !MFX_NOMODE
 static const float MOD_STEPS[BRK_MOD_DIVS] = {64.0f, 32.0f, 16.0f, 8.0f, 4.0f, 2.0f, 1.0f, 8.0f / 3.0f, 4.0f / 3.0f};
+#endif
 const char *const BRK_MOD_DIV_NAME[BRK_MOD_DIVS] = {"4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16",
                                                     "1/4T", "1/8T"};
 const char *const BRK_MOD_SHAPE_NAME[BRK_MOD_SHAPES] = {"SINE", "TRIANGLE", "SAW", "RAMP", "SQUARE", "S&H", "ENV"};
@@ -362,6 +391,29 @@ BRK_INL float dl_read(uint32_t ch, float d)   /* d frames back, linear */
 
 /* one 22.05 kHz frame: x in (mono), the echoes out. Left takes the input and right's echo fed back, right takes
  * left's echo: the repeats bounce between the sides, darker each time */
+#if MFX_DUBMONO
+BRK_INL void dl_tick(const dl_c_t *c, float x, float *yl, float *yr)
+{
+    float r, t, o;
+    uint32_t i;
+    dl.time_s += (c->time - dl.time_s) * 0.0005f;
+    r = (float)dub_w - dl.time_s;
+    while (r < 0.0f)
+        r += (float)dub_n;
+    i = (uint32_t)r;
+    t = r - (float)i;
+    o = ((float)dub_buf[i % dub_n] * (1.0f - t) + (float)dub_buf[(i + 1u) % dub_n] * t) * (1.0f / 32000.0f);
+    dl.lp_l += (o - dl.lp_l) * c->tone;
+    o = dl.lp_l;
+    if (c->lc > 0.0f) {
+        dl.lcz += (o - dl.lcz) * c->lc;
+        o -= dl.lcz;
+    }
+    dub_buf[dub_w] = (int16_t)(soft(x + o * c->fb) * 32000.0f);
+    dub_w = (dub_w + 1u) % dub_n;
+    *yl = *yr = dl.lp_l;
+}
+#else
 BRK_INL void dl_tick(const dl_c_t *c, float x, float *yl, float *yr)
 {
     float ol, or_;
@@ -381,8 +433,24 @@ BRK_INL void dl_tick(const dl_c_t *c, float x, float *yl, float *yr)
     *yl = dl.lp_l;
     *yr = dl.lp_r;
 }
+#endif
 
 /* the delay at the full rate: a frame every other sample, linear between */
+#if MFX_DUB11
+BRK_INL void dl_run(const dl_c_t *c, float x, float *yl, float *yr)
+{
+    dl.in_prev += x;
+    if (++dl.odd >= 4u) {
+        dl.odd = 0u;
+        dl.yo_l = dl.y_l;
+        dl.yo_r = dl.y_r;
+        dl_tick(c, 0.25f * dl.in_prev, &dl.y_l, &dl.y_r);
+        dl.in_prev = 0.0f;
+    }
+    *yl = dl.yo_l + (dl.y_l - dl.yo_l) * (float)dl.odd * 0.25f;
+    *yr = dl.yo_r + (dl.y_r - dl.yo_r) * (float)dl.odd * 0.25f;
+}
+#else
 BRK_INL void dl_run(const dl_c_t *c, float x, float *yl, float *yr)
 {
     if (dl.odd) {
@@ -398,10 +466,11 @@ BRK_INL void dl_run(const dl_c_t *c, float x, float *yl, float *yr)
     dl.in_prev = x;
     dl.odd ^= 1u;
 }
+#endif
 
 BRK_COLD static void dl_settings(dl_c_t *c, uint32_t div, float fb, float tone, float ret)
 {
-    float want = DLY_STEPS[div % BRK_DLY_DIVS] * 22050.0f * 60.0f / (p_bpm * 4.0f);
+    float want = DLY_STEPS[div % BRK_DLY_DIVS] * (MFX_DUB11 ? 11025.0f : 22050.0f) * 60.0f / (p_bpm * 4.0f);
     c->time = brk_clampf(want, 32.0f, (float)(dub_n - 4u));
     if (dl.time_s <= 0.0f)
         dl.time_s = c->time;
@@ -437,6 +506,11 @@ BRK_INL float svf_run(svf_t *s, const svf_c *c, float x, float *lp)
     return x - c->k * v1 - v2;
 }
 
+#if MFX_ONELINE
+#define MFX_LN(s) (fls[(s) >= &st[BRK_FX_SLOTS]].fl)
+#else
+#define MFX_LN(s) ((s)->fl)
+#endif
 BRK_INL float fl_read(const float *buf, uint32_t w, float d)   /* d samples back from w, linear */
 {
     float r = (float)w - d;
@@ -490,7 +564,7 @@ BRK_COLD void brk_fx_slot_defaults(brk_fxslot_t *s, int type)
 
 BRK_COLD void brk_fx_defaults(brk_fx_t *p)
 {
-    static const uint8_t CHAIN[BRK_FX_SLOTS] = {FXT_CRUNCH, FXT_FILTER, FXT_FLANGER, FXT_RING};   /* all bypassed */
+    static const uint8_t CHAIN[BRK_FX_SLOTS] = {MFX_LAY ? FXT_DRIVE : FXT_CRUNCH, MFX_LAY ? FXT_CRUNCH : FXT_FILTER, MFX_LAY ? FXT_EQ : FXT_FLANGER, MFX_LAY ? FXT_MBCOMP : FXT_RING};   /* all bypassed */
     uint32_t i;
     for (i = 0; i < BRK_FX_SLOTS; i++)
         brk_fx_slot_defaults(&p->slot[i], CHAIN[i]);
@@ -515,7 +589,7 @@ BRK_COLD void brk_fx_delay_buffer(int16_t *buf, uint32_t n)
     dub_buf = buf;
     dub_w = 0u;
     dl.lp_l = dl.lp_r = dl.y_l = dl.y_r = dl.yo_l = dl.yo_r = dl.in_prev = dl.time_s = 0.0f;
-    dub_n = buf ? n / 2u : 0u;           /* frames of left and right */
+    dub_n = buf ? (MFX_DUBMONO ? n : n / 2u) : 0u;           /* frames of left and right */
 }
 void brk_fx_tempo(float bpm) { p_bpm = brk_clampf(bpm, 40.0f, 300.0f); }
 float brk_fx_dj_now(void) { return dj_s; }
@@ -620,10 +694,16 @@ BRK_COLD void brk_fx_add_dry(float *l, float *r, const float *xl, const float *x
     for (i = 0; i < n; i++) {            /* (0.9.31, FLEXOR: then the chain's limiter on it all, as the kick always had:
                                           * added after it, only the soft clip, it came out louder and fatter) */
         float a = l[i] + xl[i], b = r[i] + xr[i], fa = brk_fabsf(a), fb = brk_fabsf(b), pk = fa > fb ? fa : fb;
+#if MFX_NOCHLIM
+        (void)pk;
+        l[i] = a;
+        r[i] = b;
+#else
         float want = pk * lim_gain > 0.95f ? 0.95f / pk : 1.0f;
         lim_gain += (want - lim_gain) * (want < lim_gain ? 0.5f : 0.0002f);
         l[i] = knee(a * lim_gain);
         r[i] = knee(b * lim_gain);
+#endif
     }
 }
 #endif
@@ -632,9 +712,16 @@ BRK_COLD void brk_fx_add_dry(float *l, float *r, const float *xl, const float *x
  * the snare and the hat join it): left low-pass, right high-pass, as the break's */
 static volatile uint8_t p_dft;           /* (0.9.67) the drums' filter's kind, BRK_DFT_* */
 static float dj_k1, dj_p1;               /* (SOFT: its one pole, the kick's, the other drums') */
+#if MFX_FLT2
+void brk_fx_drum_type(uint32_t t) { p_dft = (uint8_t)(t == BRK_DFT_SMOOTH || t == BRK_DFT_SOFT ? BRK_DFT_SMOOTH : BRK_DFT_CLASSIC); }
+#else
 void brk_fx_drum_type(uint32_t t) { p_dft = (uint8_t)(t < BRK_DFTS ? t : BRK_DFT_CLASSIC); }
+#endif
 BRK_COLD float brk_fx_drum_hz(float pos, uint32_t t)
 {
+#if MFX_FLT1
+    t = BRK_DFT_CLASSIC;
+#endif
     static const float LO[BRK_DFTS] = {50.0f, 30.0f, 30.0f, 50.0f}, HI[BRK_DFTS] = {18000.0f, 20000.0f, 20000.0f, 18000.0f};
     static const float OHP[BRK_DFTS] = {7.0f, 7.0f, 6.0f, 7.0f}, OLP[BRK_DFTS] = {7.8f, 7.0f, 6.3f, 7.8f};
     float a = brk_clampf(brk_absf(pos), 0.0f, 1.0f);
@@ -648,7 +735,7 @@ BRK_COLD void brk_fx_drums_dj(float *x, float *y, uint32_t n, float pos)
     float d = brk_clampf(pos, -1.0f, 1.0f), w, lp, h, a, hz;   /* (LOAF BREAKER: above 0 its high-pass, below its
                                           * low-pass) */
     svf_c c;
-    uint32_t i, t = p_dft;
+    uint32_t i, t = MFX_FLT1 ? BRK_DFT_CLASSIC : p_dft;
     int hp;
     djk_s += (d - djk_s) * 0.07f;      /* (0.9.92, FLEXOR: "plus doux ... adapté au live": ~80 ms, a detent a glide;
                                           * 0.3 (~17 ms) before: each step heard) */
@@ -660,7 +747,7 @@ BRK_COLD void brk_fx_drums_dj(float *x, float *y, uint32_t n, float pos)
     hp = djk_s > 0.0f;
     w = a < 0.05f ? a * 20.0f : 1.0f;    /* (coming in: faded in over its first step, no thump) */
     hz = brk_fx_drum_hz(djk_s, t);
-    if (t == BRK_DFT_SOFT) {             /* (0.9.67: SOFT, one pole, 6 dB/oct) */
+    if (!MFX_FLT2 && t == BRK_DFT_SOFT) {             /* (0.9.67: SOFT, one pole, 6 dB/oct) */
         float g = 1.0f - brk_exp2f_c(-9.0647f * hz / (float)BRK_SR);
         for (i = 0; i < n; i++) {
             if (x) {
@@ -895,9 +982,16 @@ static dl_c_t dl_slot_c;                 /* the DELAY slot's settings this block
 BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
 {
     brk_fxslot_t *f = fslot(k);
+#if !MFX_NOMODE
     float depth = (brk_clampf(x[FXX_DEPTH], 0.0f, 1.0f) - 0.5f) * 2.0f, m, *t;
+#endif
     float *pm = (float *)(void *)((uint8_t *)f + __builtin_offsetof(brk_fxslot_t, p));   /* (p[0..2], then mix) */
-    uint32_t shape = brk_idx(x[FXX_SHAPE], BRK_MOD_SHAPES), i;
+    uint32_t i;
+#if MFX_NOMODE
+    (void)n;                             /* (the slots' MOD out: a saved one stays in the file, unread) */
+    (void)x;
+#else
+    uint32_t shape = brk_idx(x[FXX_SHAPE], BRK_MOD_SHAPES);
     float steps = MOD_STEPS[brk_idx(x[FXX_RATE], BRK_MOD_DIVS)];
     md[k].ph += (float)n / (steps * (float)BRK_SR * 60.0f / (p_bpm * 4.0f));
     if (md[k].ph >= 1.0f) {
@@ -910,6 +1004,7 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
     else
         m = shape == MOD_SH ? md[k].sh : brk_mod_wave(shape, md[k].ph);
     md[k].mod = m;
+#endif
     md[k].in = md[k].pk_in > md[k].in * 0.94f ? md[k].pk_in : md[k].in * 0.94f;
     md[k].out = md[k].pk_out > md[k].out * 0.94f ? md[k].pk_out : md[k].out * 0.94f;
     md[k].pk_in = md[k].pk_out = 0.0f;
@@ -918,12 +1013,18 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
                                           * ever); a new effect takes them as set */
         pm[i] = ps_s[k][i] = ps_t[k] != f->type ? pm[i] : glide(ps_s[k][i], pm[i], 0.15f);
     ps_t[k] = f->type;
+#if !MFX_NOMODE
     md[k].track = k == watch || (shape == MOD_ENV && (depth < -0.01f || depth > 0.01f));
+#else
+    md[k].track = k == watch;
+#endif
+#if !MFX_NOMODE
     if (depth < -0.01f || depth > 0.01f) {
         i = brk_idx(x[FXX_TARGET], 4u);
         t = i < 3u ? &f->p[i] : &f->mix;
         *t = brk_clampf(*t + 0.5f * depth * m, 0.0f, 1.0f);
     }
+#endif
     for (i = 0; i < 3u; i++)
         md[k].p[i] = f->p[i];
     md[k].p[3] = f->mix;
@@ -940,6 +1041,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     uint32_t t = f->type < BRK_NFXT ? f->type : FXT_EMPTY;
     if (k >= BRK_FX_SLOTS && (t == FXT_REVERB || t == FXT_DELAY))
         t = FXT_EMPTY;                   /* (LOAF BREAKER: KICK FX has no reverb or delay of its own) */
+    if (MFX_OFF >> t & 1u)
+        t = FXT_EMPTY;
     if (s->type != t) {                  /* a new effect here: its state from nothing */
         uint8_t *z = (uint8_t *)s;
         uint32_t i;
@@ -956,6 +1059,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     c->on = (uint8_t)(f->on && t != FXT_EMPTY);
     c->mix = brk_clampf(f->mix, 0.0f, 1.0f);   /* (0.9.92: smoothed with the knobs, mod_block) */
     switch (t) {
+#if !(MFX_OFF >> 1 & 1)   /* FILTER */
     case FXT_FILTER:                     /* the cutoff glides (no zipper noise, PRD A-41) */
         s->hz_s += (30.0f * c_exp2(p0 * 9.06f) - s->hz_s) * 0.3f;   /* (its knob smoothed before, ps_s; the MOD fast) */
         c->c = svf_coef(brk_clampf(s->hz_s, 20.0f, 18000.0f), p1 * 0.95f);
@@ -966,6 +1070,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->qi = (uint8_t)(x1 >= 0.5f);
         c->e[0] = x2 > 0.005f ? svf_coef(brk_clampf(s->hz_s * c_exp2(2.0f * x2), 20.0f, 18000.0f), p1 * 0.95f) : c->c;
         break;
+#endif
+#if !(MFX_OFF >> 2 & 1)   /* CRUNCH */
     case FXT_CRUNCH:                     /* a: the levels (2^(bits-1)), b: the rate's step, g: the drive */
         c->a = c_exp2(16.0f - 14.0f * p0 - 1.0f);
         c->b = c_exp2(-p1 * 5.46f);
@@ -975,6 +1081,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
                   : brk_clampf(c_tan_pi((1000.0f * c_exp2(x0 * 4.32f)) / (float)BRK_SR) * 2.0f, 0.02f, 1.0f);
         c->q[1] = x1;
         break;
+#endif
+#if !(MFX_OFF >> 3 & 1)   /* DRIVE */
     case FXT_DRIVE:                      /* g: the gain, b: the tone's coefficient, a: the level after */
         c->g = 1.0f + 29.0f * p0 * p0;
         c->b = brk_clampf(c_tan_pi((800.0f * c_exp2(p1 * 4.3f)) / (float)BRK_SR) * 2.0f, 0.02f, 1.0f);
@@ -984,6 +1092,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->q[0] = 0.6f * x1;
         c->q[1] = x2 > 0.005f ? brk_clampf(6.2832f * 20.0f * c_exp2(x2 * 5.32f) / (float)BRK_SR, 0.0f, 0.5f) : 0.0f;
         break;
+#endif
+#if !(MFX_OFF >> 4 & 1)   /* PUNCH */
     case FXT_PUNCH:                      /* a: the threshold, b: attack, g: release (per-sample coefficients) */
         c->a = c_exp2(-p0 * 5.0f);    /* 1 .. 1/32: the more, the lower */
         c->b = 1.0f / (1.0f + (0.1f + 29.9f * p1 * p1) * 44.1f);
@@ -993,6 +1103,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->q[1] = c_exp2(x1 * 12.0f * 0.16610f) / (c->a + (1.0f - c->a) * c->q[0]);
         c->q[2] = x2 > 0.005f ? 6.2832f * 20.0f * c_exp2(x2 * 3.907f) / (float)BRK_SR : 0.0f;
         break;
+#endif
+#if !(MFX_OFF >> 5 & 1)   /* FLANGER */
     case FXT_FLANGER:                    /* a: the rate's step, b: the depth's span (samples), g: feedback */
         c->a = 0.02f * c_exp2(p0 * 9.0f) / (float)BRK_SR;
         c->b = (0.2f + 4.8f * p1) * 44.1f;
@@ -1005,11 +1117,15 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         if (brk_idx(x2, BRK_FLSYNCS))
             c->a = 1.0f / (FLSYNC_STEPS[brk_idx(x2, BRK_FLSYNCS)] * (float)BRK_SR * 60.0f / (p_bpm * 4.0f));
         break;
+#endif
+#if !(MFX_OFF >> 6 & 1)   /* RING */
     case FXT_RING:                       /* a: left's step, b: right's */
         c->a = 20.0f * c_exp2(p0 * 6.64f) / (float)BRK_SR;
         c->b = c->a * (1.0f + p1);
         c->qi = (uint8_t)(brk_idx(x0, 3u) | (x1 >= 0.5f ? 4u : 0u));   /* the wave (SINE TRI SQUARE), 4: AM */
         break;
+#endif
+#if !(MFX_OFF >> 8 & 1)   /* REVERB */
     case FXT_REVERB:                     /* a: decay, b: damping (its pole at 22.05 kHz), g: pre-delay (RV_SR samples) */
         if (rv_taken || !c->on) {        /* (one reverb: a second passes the sound on) */
             c->on = 0u;
@@ -1025,6 +1141,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         rvp.g1 = 0.75f * (0.4f + 0.6f * x3);
         rvp.g2 = 0.625f * (0.4f + 0.6f * x3);
         break;
+#endif
+#if !(MFX_OFF >> 9 & 1)   /* DELAY */
     case FXT_DELAY:                      /* the delay's settings; mix is the send */
         if (dl_taken || !c->on || !dub_n) {
             c->on = 0u;
@@ -1036,6 +1154,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         dl_slot_c.lc = x1 > 0.005f ? brk_clampf(6.2832f * 20.0f * c_exp2(x1 * 5.644f) / 22050.0f, 0.0f, 0.5f) : 0.0f;
         dl_slot_c.duck = x2;
         break;
+#endif
+#if !(MFX_OFF >> 10 & 1)   /* EQ */
     case FXT_EQ:                         /* three bands; mix is the mid's frequency */
         eq_band(&c->e[0], c->m[0], BAND_LOWSHELF, 40.0f * c_exp2(x0 * 3.3219f), 0.707f, (p0 - 0.5f) * 24.0f);
         eq_band(&c->e[1], c->m[1], BAND_BELL, 200.0f * c_exp2(c->mix * 4.64f), 0.3f * c_exp2(x1 * 3.737f),
@@ -1043,6 +1163,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         eq_band(&c->e[2], c->m[2], BAND_HIGHSHELF, 2000.0f * c_exp2(x2 * 3.0f), 0.707f, (p2 - 0.5f) * 24.0f);
         c->q[0] = c_exp2((x3 - 0.5f) * 24.0f * 0.16610f);   /* the level */
         break;
+#endif
+#if !(MFX_OFF >> 11 & 1)   /* TAPE */
     case FXT_TAPE: {                     /* g: the drive, a: its make-up, b: the top's roll-off, e[0]: the bump;
                                           * the wow's depth in samples in m[1][0] */
         float d = p0 * 24.0f;            /* 0 dB: barely bent (0.3 into the curve); 24 dB: deep into it. The make-up
@@ -1057,6 +1179,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->q[0] = x2 * x2 * 0.02f;
         break;
     }
+#endif
+#if !(MFX_OFF >> 12 & 1)   /* MBCOMP */
     case FXT_MBCOMP: {                   /* c: the low's split, e[0] the high's; per band m[b]: log2 of the threshold,
                                           * the slope (1 - 1/ratio), the level after (the make-up, its gain, the
                                           * output); each the band's amount of brk_mbc_t's threshold and ratio */
@@ -1081,6 +1205,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         }
         break;
     }
+#endif
+#if !(MFX_OFF >> 13 & 1)   /* CLIP */
     case FXT_CLIP:                       /* g: the drive (over the ceiling), a: the ceiling, b: how hard */
         c->a = c_exp2(-p2 * 12.0f * 0.1661f);
         c->g = c_exp2(p0 * 24.0f * 0.1661f) / c->a;
@@ -1089,6 +1215,8 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->q[1] = c_exp2((x1 - 1.0f) * 12.0f * 0.16610f);
         c->q[2] = brk_clip_curve(c->q[0], c->b);
         break;
+#endif
+#if !(MFX_OFF >> 7 & 1)   /* TREMOLO */
     case FXT_TREMOLO: {                  /* a: the cycle's step (on the tempo), b: depth, g: pan */
         uint32_t d = (uint32_t)(p0 * (float)(BRK_TREM_DIVS - 1u) + 0.5f);
         c->a = 1.0f / (TREM_STEPS[d < BRK_TREM_DIVS ? d : 0u] * (float)BRK_SR * 60.0f / (p_bpm * 4.0f));
@@ -1098,6 +1226,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
         c->q[0] = 1.0f / (1.0f + x1 * x1 * 400.0f);
         break;
     }
+#endif
     default:
         break;
     }
@@ -1115,6 +1244,7 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
     float yl = *xl, yr = *xr, lp;
     uint32_t i;
     switch (type) {
+#if !(MFX_OFF >> 1 & 1)   /* FILTER */
     case FXT_FILTER: {                   /* (the drive into it; 24 dB: the same again) */
         uint32_t j, n2 = c->qi ? 2u : 1u;
         if (c->q[0] > 1.001f) {
@@ -1139,6 +1269,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         }
         break;
     }
+#endif
+#if !(MFX_OFF >> 2 & 1)   /* CRUNCH */
     case FXT_CRUNCH:                     /* sample and hold at the lower rate, then fewer bits */
         s->hph += c->b;
         if (s->hph >= 1.0f) {
@@ -1156,6 +1288,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
             yr = s->lp[1];
         }
         break;
+#endif
+#if !(MFX_OFF >> 3 & 1)   /* DRIVE */
     case FXT_DRIVE:                      /* (the low cut,) gain into its curve, a tone filter, the level */
         if (c->q[1] > 0.0f) {
             s->hp[0] += (yl - s->hp[0]) * c->q[1];
@@ -1171,6 +1305,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         yl = s->lp[0] * c->a;
         yr = s->lp[1] * c->a;
         break;
+#endif
+#if !(MFX_OFF >> 4 & 1)   /* PUNCH */
     case FXT_PUNCH: {                    /* a peak compressor (its ratio above the threshold), made up to full scale;
                                           * the level it follows through the side-chain's high-pass */
         float pk, want, dl_ = yl, dr = yr;
@@ -1186,12 +1322,14 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         yr *= s->gr * c->q[1];
         break;
     }
+#endif
+#if !(MFX_OFF >> 5 & 1)   /* FLANGER */
     case FXT_FLANGER: {                  /* 9 samples + the depth's sweep, the right a quarter turn behind */
         float dl = c->q[0] + c->b * (0.5f + 0.5f * brk_sin_turns(s->ph));
         float dr = c->q[0] + c->b * (0.5f + 0.5f * brk_sin_turns(s->ph + c->q[1]));
-        float rl = fl_read(s->fl[0], s->w, dl), rr = fl_read(s->fl[1], s->w, dr);
-        s->fl[0][s->w] = yl + rl * c->g;
-        s->fl[1][s->w] = yr + rr * c->g;
+        float rl = fl_read(MFX_LN(s)[0], s->w, dl), rr = fl_read(MFX_LN(s)[1], s->w, dr);
+        MFX_LN(s)[0][s->w] = yl + rl * c->g;
+        MFX_LN(s)[1][s->w] = yr + rr * c->g;
         s->w = (s->w + 1u) % FL_LEN;
         yl = 0.5f * (yl + rl);
         yr = 0.5f * (yr + rr);
@@ -1200,6 +1338,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
             s->ph -= 1.0f;
         break;
     }
+#endif
+#if !(MFX_OFF >> 6 & 1)   /* RING */
     case FXT_RING: {                     /* the carrier's wave; AM: lifted to 0..1 */
         float cl = c->qi & 3u ? brk_mod_wave((c->qi & 3u) == 1u ? MOD_TRI : MOD_SQUARE, s->ph) : brk_sin_turns(s->ph);
         float cr = c->qi & 3u ? brk_mod_wave((c->qi & 3u) == 1u ? MOD_TRI : MOD_SQUARE, s->ph2) : brk_sin_turns(s->ph2);
@@ -1217,6 +1357,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
             s->ph2 -= 1.0f;
         break;
     }
+#endif
+#if !(MFX_OFF >> 10 & 1)   /* EQ */
     case FXT_EQ:                         /* (no mix: the bands are the sound) */
         for (i = 0; i < 3u; i++) {
             yl = eq_run(&s->eq[i][0], &c->e[i], c->m[i], yl);
@@ -1228,6 +1370,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         *xl = yl * c->q[0];
         *xr = (mono ? yl : yr) * c->q[0];
         return;
+#endif
+#if !(MFX_OFF >> 11 & 1)   /* TAPE */
     case FXT_TAPE: {                     /* the wow first (a short line read wandering), then the drive into a curve
                                           * leaning one way (even harmonics), the bump, the top rolled off */
         float d, rl, rr, bias = 0.12f;
@@ -1238,10 +1382,10 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         if (s->ph2 >= 1.0f)
             s->ph2 -= 1.0f;
         d = 80.0f + c->m[1][0] * brk_sin_turns(s->ph) + c->m[1][1] * brk_sin_turns(s->ph2);
-        s->fl[0][s->w] = yl;
-        s->fl[1][s->w] = yr;
-        rl = c->m[1][0] + c->m[1][1] > 0.5f ? fl_read(s->fl[0], s->w, d) : yl;
-        rr = c->m[1][0] + c->m[1][1] > 0.5f ? fl_read(s->fl[1], s->w, d) : yr;
+        MFX_LN(s)[0][s->w] = yl;
+        MFX_LN(s)[1][s->w] = yr;
+        rl = c->m[1][0] + c->m[1][1] > 0.5f ? fl_read(MFX_LN(s)[0], s->w, d) : yl;
+        rr = c->m[1][0] + c->m[1][1] > 0.5f ? fl_read(MFX_LN(s)[1], s->w, d) : yr;
         s->w = (s->w + 1u) % FL_LEN;
         rl = (soft(rl * c->g + bias) - soft(bias)) * c->a;
         rr = (soft(rr * c->g + bias) - soft(bias)) * c->a;
@@ -1257,6 +1401,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         yr = s->lp[1];
         break;
     }
+#endif
+#if !(MFX_OFF >> 12 & 1)   /* MBCOMP */
     case FXT_MBCOMP: {                   /* split (low and high by their filters, mid what is left), each band's level
                                           * followed (left and right together), pressed, made up, summed */
         float bl[3], br[3], hp, lpl, lpr;
@@ -1301,6 +1447,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         }
         break;
     }
+#endif
+#if !(MFX_OFF >> 13 & 1)   /* CLIP */
     case FXT_CLIP: {                     /* a cubic's soft curve (flat at 1.5) and a hard edge at 1, blended by the
                                           * knee; both start at a slope of 1: below the edge the drive is the gain */
         float u[2];
@@ -1313,6 +1461,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         yr = u[mono ? 0u : 1u];
         break;
     }
+#endif
+#if !(MFX_OFF >> 9 & 1)   /* DELAY */
     case FXT_DELAY: {                    /* in: what reaches it at the send, and the throws; out: the dry and the
                                           * echoes at full */
         float el, er, in = 0.5f * (yl + yr), m;
@@ -1331,6 +1481,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         *xr = yr + er;
         return;
     }
+#endif
+#if !(MFX_OFF >> 8 & 1)   /* REVERB */
     case FXT_REVERB: {                   /* the plate at a quarter of the rate (rv_step) */
         float ol, or_;
         rv_step(0.5f * (yl + yr) + verb_, c->a, c->b, (uint32_t)c->g, &ol, &or_);
@@ -1343,6 +1495,8 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
         yr += or_;
         break;
     }
+#endif
+#if !(MFX_OFF >> 7 & 1)   /* TREMOLO */
     case FXT_TREMOLO: {                  /* its shape on the tempo: both sides together, or across (pan), the edges
                                           * smoothed */
         static const uint8_t SH[4] = {MOD_SINE, MOD_TRI, MOD_SQUARE, MOD_SAW};
@@ -1358,6 +1512,7 @@ BRK_INL void slot_run(uint32_t k, uint32_t type, float *xl, float *xr, uint32_t 
             s->ph -= 1.0f;
         break;
     }
+#endif
     default:
         return;
     }
@@ -1392,6 +1547,7 @@ typedef struct { svf_c djc; dl_c_t dub_c; float wet, g1; int dj_hp, dub_on, soft
                                           * around the chain, the delay after it, the tail, the limiter. The same sums
                                           * in the same order as 0, so the same samples bit for bit */
 #endif
+    float es, vs, vd, vb;                /* (SPACE: the sends, the plate) */
 } fx_q_t;
 #if LB_BIG
 static float *volatile brk_tap;          /* (3 Dec 2026) the VST's BREAK output, the break after HOME's DJ filter, or 0 */
@@ -1426,11 +1582,11 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             int djon;
             i = i0 + j;
             x = in[i];
-            ec = echo ? echo[i] : 0.0f;
-            vb = verb ? verb[i] : 0.0f;
+            ec = (!(MFX_NOSLX & 1) || MFX_TAKES) && echo ? echo[i] : 0.0f;
+            vb = (!(MFX_NOSLX & 1) || MFX_TAKES) && verb ? verb[i] : 0.0f;
             dv = thru ? thru[i] : post ? post[i] : 0.0f;   /* (the drums, into the chain or around it) */
             djon = !q->kick && (dj_s < -0.01f || dj_s > 0.01f);
-            if (djon && q->soft) {       /* (0.9.97: MIX › FILTERS' SOFT: one pole, 6 dB) */
+            if (!MFX_FLT1 && !MFX_FLT2 && djon && q->soft) {       /* (0.9.97: MIX › FILTERS' SOFT: one pole, 6 dB) */
                 if (q->fmode) {
                     dj_d1 += q->g1 * (dv - dj_d1);
                     dv = q->dj_hp ? dv - dj_d1 : dj_d1;
@@ -1449,7 +1605,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 }
                 djon = 0;
             }
-            if (djon && q->fmode) {      /* (0.9.26: the FILTER pad thrown, its THRU DRUMS or BOTH: the drums too) */
+            if (!MFX_NOFTHRU && djon && q->fmode) {      /* (0.9.26: the FILTER pad thrown, its THRU DRUMS or BOTH: the drums too) */
                 float h = svf_run(&dj_d, &q->djc, dv, &lp);
                 dv = q->dj_hp ? h : lp;
 #if LB_AG
@@ -1457,7 +1613,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                     ((float *)post)[i] = dv;
 #endif
             }
-            if (djon && q->fmode != 1u) {   /* the DJ filter: the break's alone (and its throws; THRU DRUMS: not) */
+            if (djon && (MFX_NOFTHRU || q->fmode != 1u)) {   /* the DJ filter: the break's alone (and its throws; THRU DRUMS: not) */
                 float h = svf_run(&dj_b, &q->djc, x, &lp);
                 x = q->dj_hp ? h : lp;
                 h = svf_run(&dj_e, &q->djc, ec, &lp);
@@ -1477,8 +1633,8 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 dub_send += ((q->dub_on ? 1.0f : 0.0f) - dub_send) * 0.002f;
                 if (!q->dub_on && dub_send < 1e-4f)
                     dub_send = 0.0f;     /* (LOAF BREAKER: let go: nothing sent, the delay may rest) */
-                b[j].t = x * dub_send + ec;   /* this sample's throws into the delay and the reverb */
-                b[j].v = vb;
+                b[j].t = x * (dub_send + q->es) + ec;   /* this sample's throws into the delay and the reverb */
+                b[j].v = vb + x * q->vs;
             } else {
                 b[j].t = b[j].v = 0.0f;  /* (the kick's: no reverb, no delay) */
             }
@@ -1542,13 +1698,13 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 xl += el * q->dub_c.ret;
                 xr += er * q->dub_c.ret;
             }
-            if (q->tail) {               /* (0.9.58: KILL BREAK's tail, the plate alone, as REVERB's) */
+            if (!MFX_NOKBR && !MFX_KBR1 && q->tail) {               /* (0.9.58: KILL BREAK's tail, the plate alone, as REVERB's) */
                 float ol, or_;
-                rv_step(b[j].v, 0.84f, 0.3f, 0u, &ol, &or_);
+                rv_step(b[j].v, q->vd, q->vb, 0u, &ol, &or_);
                 xl += ol;
                 xr += or_;
             }
-            if (q->late) {               /* (0.9.31: limited later, the kick in: brk_fx_add_dry) */
+            if (MFX_NOCHLIM || q->late) {
                 l[i] = xl;
                 r[i] = xr;
             } else {   /* the limiter: a fast attack, a slow release, then a soft clip for what gets past */
@@ -1579,7 +1735,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     svf_c djc;
     float dj, dj_hz, wet, g1;
     dl_c_t dub_c;
-    int dj_hp, soft, throw = (pads >> PAD_FILTER) & 1u, dub_on = (pads >> PAD_DUB) & 1u;
+    int dj_hp, soft, throw = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_FILTER) & 1u, dub_on = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_DUB) & 1u;
     uint32_t bft;
     fx = *(const brk_fx_t *)&p_fx;
     wet = brk_clampf(fx.wet, 0.0f, 1.0f);
@@ -1592,15 +1748,15 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     /* -1 .. 0: low-pass 18 kHz down to 80 Hz; 0 .. 1: high-pass 20 Hz up to 6 kHz (exponential sweeps); its kind
      * (0.9.97, MIX › FILTERS): CLASSIC as it always was, SMOOTH (Butterworth, a mixer's taper), SOFT (one pole), RESO
      * (a peak), RESO's knob on top; the FILTER pad's throw its own resonance as ever */
-    bft = throw ? BRK_DFT_CLASSIC : p_bft;
+    bft = MFX_FLT1 || throw ? BRK_DFT_CLASSIC : p_bft;
     dj_hz = brk_fx_brk_hz(dj_s, bft);
     djc = svf_coef(dj_hz, throw ? brk_clampf(fx.flt_res, 0.0f, 0.95f)
                    : res_of(bft == BRK_DFT_SMOOTH ? 0.293f : bft == BRK_DFT_RESO ? 0.83f : 0.35f));
-    soft = bft == BRK_DFT_SOFT;
+    soft = !MFX_FLT2 && bft == BRK_DFT_SOFT;
     g1 = soft ? 1.0f - brk_exp2f_c(-9.0647f * dj_hz / (float)BRK_SR) : 0.0f;
     if (!soft || !(dj_s < -0.01f || dj_s > 0.01f))
         dj_b1 = dj_e1 = dj_v1 = dj_d1 = 0.0f;
-    if (dub_n && p_kecho && !dub_on)     /* (0.9.60: KILL BREAK's echo: its time, a fading repeat, at a good level) */
+    if (!MFX_NOKBR && !MFX_KBR1 && dub_n && p_kecho && !dub_on)     /* (0.9.60: KILL BREAK's echo: its time, a fading repeat, at a good level) */
         dl_settings(&dub_c, DUB_DIV_DLY[(p_kecho - 1u) % BRK_DUB_DIVS], 0.55f, 0.45f, 0.8f);
     else if (dub_n)                      /* the delay after the chain (no DELAY slot): the DUB pad's settings */
         dl_settings(&dub_c, DUB_DIV_DLY[fx.dub_div % BRK_DUB_DIVS], fx.dub_fb, fx.dub_tone,
@@ -1662,10 +1818,23 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
 #if LB_AG
         q.late |= ev_late;
 #endif
-        q.tail = p_tail && !rv_taken;
+        q.es = p_snd[0];
+        q.vs = p_snd[1];
+        q.vd = p_tail ? 0.84f : p_snd[2];
+        q.vb = p_tail ? 0.3f : p_snd[3];
+#if MFX_TAKES
+        if (p_spall)                     /* (TAKES: the slices' own throws alone) */
+            q.es = q.vs = 0.0f;
+#endif
+        if (p_tail || p_snd[1] > 0.0f)   /* (fewer: the plate is there with SPACE's REVERB up, or KILL BREAK's tail; a slice's
+                                          * own VERB with no reverb anywhere stays unheard, as before: a save sounds the same) */
+            rv_hold = 1400u;             /* (~8 s: the longest tail) */
+        else if (rv_hold)
+            rv_hold--;
+        q.tail = rv_hold && !rv_taken;
         {                                /* (the THRU while the pad throws, or the filter on its way back from it) */
             float home = brk_clampf(fx.dj, -1.0f, 1.0f);
-            q.fmode = throw || dj_s - home > 0.01f || dj_s - home < -0.01f ? p_fthru : 0u;
+            q.fmode = !MFX_NOFTHRU && (throw || dj_s - home > 0.01f || dj_s - home < -0.01f) ? p_fthru : 0u;
 #if LB_AG
             ev_fm = q.fmode;
 #endif

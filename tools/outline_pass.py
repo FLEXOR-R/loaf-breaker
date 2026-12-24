@@ -54,6 +54,11 @@ LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_
 EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last dl_settings brk_fx_drums_dj brk_fx_brk_hz
  kick_wt_at bell_make kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
  brk_decay_c brk_get_tempo brk_status""".split())
+# The functions fm1.toml's stack_bounds names (a turn that turns another page's knob): a shared body that ends in one of them
+# would be a function of its own inside their cycle, and the platform's stack check, that enters a cycle where Python's sets
+# happen to begin, then failed one build in five on a name that changes at every build (24 Dec 2026): their calls stay put.
+BOUNDED = set(re.findall(r'"(\w+)=\d+"', (re.search(r"^stack_bounds = \[(.*?)\]", (APP / "fm1.toml").read_text(), re.M | re.S)
+                                          or re.match("()", "")).group(1)))
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|\w*fault\w*)$")   # (tools/size_pass.py's)
 PREFIX = "ol_"
 
@@ -300,6 +305,8 @@ class Code:
                 x.kind = "P"
             else:
                 x.kind = "I"
+            if getattr(x, "callee", None) in BOUNDED:
+                x.kind = "X"
             out.append(x)
         self.saved(out)
         return out, di

@@ -383,9 +383,9 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                                 hdr_brk_name(), brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
                                           * still to come; grey: browsed, 9 Dec 2026) */
             t[0] = 0;
-            if (ch_run >= 0 || ch_pend >= 0) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
-                chain_name(t, 0, (uint32_t)(ch_pend >= 0 ? ch_pend : ch_run));
-                text_cat(t, ch_pend >= 0 ? ">" : " ");
+            if ((!MS_NOCHAIN && ch_run >= 0) || (!MS_NOCHAIN && ch_pend >= 0)) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
+                chain_name(t, 0, (uint32_t)((!MS_NOCHAIN && ch_pend >= 0) ? ch_pend : ch_run));
+                text_cat(t, (!MS_NOCHAIN && ch_pend >= 0) ? ">" : " ");
             }
             if (ch_pend < 0) {
                 uint32_t n = text_n(t);
@@ -394,7 +394,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 if (pat_next >= 0)
                     text_cat(t, ">");
             }
-            x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 || ch_pend >= 0 ? C_AMB : C_GRAY);
+            x = cv_text(x + 6, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
             if (!NOVICE && !LB_NOBRK) {           /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
@@ -406,8 +406,8 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                                           * 3 px clear of it) */
                 uint32_t n;
                 nm[0] = 0;
-                if (bch_run >= 0 || bch_pend >= 0) {   /* (8 Dec 2026: the BRK CHAIN: "B1 BP3") */
-                    chain_name(nm, 1, (uint32_t)(bch_pend >= 0 ? bch_pend : bch_run));
+                if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0)) {   /* (8 Dec 2026: the BRK CHAIN: "B1 BP3") */
+                    chain_name(nm, 1, (uint32_t)((!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0) ? bch_pend : bch_run));
                     text_cat(nm, " ");
                 }
                 pl_name(pl_next < PL_WHEEL ? pl_next : set2.pl_cur, nm + text_n(nm));
@@ -420,7 +420,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 if (n && text_w(&FONT_T, nm) <= room)
                     x = cv_text(x + 5, 10, &FONT_T, nm, pl_next < PL_WHEEL ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
             }
-            if (!LB_CUSTOM && ui.trk_on) {   /* LOAF BREAKER: a track playing: "T1" */
+            if (!LB_CUSTOM && !MS_NOTRK && ui.trk_on) {   /* LOAF BREAKER: a track playing: "T1" */
                 t[0] = 'T';
                 int_text((int32_t)set.trk + 1, t + 1);
                 x = cv_text(x + 5, 10, &FONT_T, t, C_HI);
@@ -522,7 +522,7 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
         if (st->slice >= 0)
             cv_rect((int32_t)((uint32_t)st->pos * 240u / b->len), 0, 1, H, C_WHITE);
     }
-    if (HOME_PG(ui.page))
+    if (!MS_NOCHAIN && !MS_NOBANDS && HOME_PG(ui.page))
         chain_bands();
     cv_blit(0, 44);
 }
@@ -649,7 +649,7 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
             cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
             if (have && key_custom((int)k))  /* a loop of its own: a dot */
                 cv_rect(x + 21, 39, 4, 4, on ? C_BLACK : C_HI);
-            if (have && (set.slx[k].type || set.slx[k].level < 100u))   /* an effect of its own: its tag (15 Dec
+            if (!(MFX_NOSLX & 1) && have && (set.slx[k].type || set.slx[k].level < 100u))   /* an effect of its own: its tag (15 Dec
                                           * 2026: a saved type past BRK_SLX none, as the engine and keys.c read it) */
                 cv_text(x + 13, 35, &FONT_XS, set.slx[k].type ? SLX_TAG[set.slx[k].type < BRK_SLX ? set.slx[k].type : 0u] : "LV",
                         on ? C_BLACK : C_HI);

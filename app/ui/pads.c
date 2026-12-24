@@ -177,8 +177,12 @@ static void roll_thru_now(void)          /* (THRU turned while a roll pad is hel
     brk_pad((int)roll_held, th != 1u);
     kroll = (uint8_t)(th ? roll_held + 1u : 0u);
 }
-static void roll_thru_turn(int32_t d)    /* (SENDS' K4: BREAK, KICK, BOTH) */
+static void roll_thru_turn(int32_t d)
 {
+#if MFX_NOROLLTHRU
+    (void)d; (void)ROLL_THRU_NAME;
+    return;
+#endif
     set.pads.rsv[0] = (uint8_t)clamp((int32_t)(set.pads.rsv[0] % 3u) + (d > 0 ? 1 : -1), 0, 2);
     roll_thru_now();
     app_say("ROLL", ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
@@ -186,7 +190,7 @@ static void roll_thru_turn(int32_t d)    /* (SENDS' K4: BREAK, KICK, BOTH) */
 static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up, through its THRU (SEL held as it
                                           * went down: the kick alone, for that press) */
 {
-    uint32_t th = sel ? 1u : set.pads.rsv[0] % 3u;
+    uint32_t th = MFX_NOROLLTHRU ? 0u : sel ? 1u : set.pads.rsv[0] % 3u;
     if (down) {
         roll_held = (uint8_t)pad;
         roll_sel = (uint8_t)(sel != 0);
@@ -209,11 +213,19 @@ static const char *const RS_NAME[BRK_RS_N] = {"NEXT GRID", "NOW", "NEXT 1/8", "N
 static const uint8_t RS_ORD[BRK_RS_N] = {BRK_RS_NOW, BRK_RS_GRID, BRK_RS_8TH, BRK_RS_BEAT};
 static uint32_t roll_start_of(uint32_t pad)
 {
+#if MFX_NORSTART
+    (void)pad;
+    return BRK_RS_GRID;
+#endif
     uint32_t r = set.pads.rsv[1];
     return pad <= PAD_ROLL32 && (r & 0xC0u) == BRK_RS_TAG ? r >> (2u * pad) & 3u : BRK_RS_GRID;
 }
 static void roll_start_turn(uint32_t pad, int32_t d)
 {
+#if MFX_NORSTART
+    (void)pad; (void)d; (void)RS_ORD;
+    return;
+#endif
     uint32_t r = (set.pads.rsv[1] & 0xC0u) == BRK_RS_TAG ? set.pads.rsv[1] : BRK_RS_TAG, cur = roll_start_of(pad), o = 0u;
     while (o < BRK_RS_N - 1u && RS_ORD[o] != cur)
         o++;
@@ -221,7 +233,7 @@ static void roll_start_turn(uint32_t pad, int32_t d)
     r = (r & ~(3u << (2u * pad))) | (uint32_t)RS_ORD[o] << (2u * pad);
     set.pads.rsv[1] = (uint8_t)(BRK_RS_TAG | (r & 0x3Fu));
 }
-static int roll_lit(uint32_t pad) { return roll_held == pad && kroll; }   /* (its light, rolling the kick alone) */
+static int roll_lit(uint32_t pad) { return !MFX_NOROLLTHRU && roll_held == pad && kroll; }   /* (its light, rolling the kick alone) */
 /* (0.9.49) black key j's function as the lights and the strip show it: SEL held or locked, its SEL KEYS function
  * where it has one */
 static uint32_t rec_mod(void);           /* (0.9.93: REC held or locked as SEL, REC MODE BLACK KEYS: main.c) */
@@ -592,13 +604,18 @@ static void pad_knob_value(int pad, int k, char *t)
             text_cat(t, kb_latch() ? "ON" : "OFF");
         break;
     }
+#if !(MFX_PADOFF >> 3 & 1)   /* REVERSE */
     case PAD_REVERSE: if (k == 3) goto lat; times_text(p->rev_speed, t); break;
+#endif
+#if !(MFX_PADOFF >> 5 & 1)   /* HALF */
     case PAD_HALF:                       /* (GLOUPI BREAKS: K2 its master tempo) */
         if (k == 0) times_text(p->half_speed, t);
         else if (k == 1) text_cat(t, set.half_mt_off & 1u ? "OFF" : "ON");
         else if (k == 3) text_cat(t, set.half_mt_off & 2u ? "ON" : "OFF");   /* (LOAF BREAKER: K4 LATCH; K3 until
                                           * 3 Dec 2026, FLEXOR: K3 left to the page, HOME's DRUM FLT) */
         break;
+#endif
+#if !(MFX_PADOFF >> 6 & 1)   /* TAPESTOP */
     case PAD_TAPESTOP:                   /* (LOAF BREAKER: the VINYL BREAK; 0.9.45, FLEXOR: K1 THRU, K2 HOME's break
                                           * filter (as the rolls') until 0.9.63, its LATCH since (FLEXOR), K3 STOP, K4
                                           * SPIN UP) */
@@ -607,32 +624,43 @@ static void pad_knob_value(int pad, int k, char *t)
         signed_tenths(k == 3 ? p->spin_steps : p->stop_beats, k == 3 ? " ST" : " BT", t);
         if (t[0] == '+') t[0] = ' ';
         break;
+#endif
+#if !(MFX_PADOFF >> 7 & 1)   /* GATE */
     case PAD_GATE:
         if (k == 3) goto lat;
         if (k == 0) text_cat(t, BRK_GATE_DIV_NAME[p->gate_div % BRK_GATE_DIVS]);
         else pct_text(p->gate_len, t);
         break;
+#endif
+#if !(MFX_PADOFF >> 8 & 1)   /* RANDOM */
     case PAD_RANDOM:
         if (k == 3) goto lat;
         if (k == 0) pct_text(p->rnd_amount, t);
         else { int_text((int32_t)p->rnd_pitch, t); text_cat(t, "ST"); }
         break;
+#endif
+#if !(MFX_PADOFF >> 9 & 1)   /* FILTER */
     case PAD_FILTER:
         if (k == 0) dj_text_k(f->flt_target, t, BRK_DFT_CLASSIC);   /* (the FILTER pad's throw: CLASSIC as ever) */
         else if (k == 1) pct_text(f->flt_res, t);
         else if (k == 2) pct_text(f->flt_speed, t);
         else text_cat(t, FTHRU_NAME[bk_fthru()]);
         break;
+#endif
+#if !(MFX_PADOFF >> 4 & 1)   /* FREEZE */
     case PAD_FREEZE:                     /* (LOAF BREAKER, 11 Nov 2026: CHOPPAH's, back) */
         if (k == 3) goto lat;
         if (k == 0) text_cat(t, FRZ_LEN_NAME[p->frz_len & 3u]);
         else signed_tenths(p->frz_pitch, "ST", t);
         break;
+#endif
+#if !(MFX_PADOFF >> 10 & 1)   /* DUB */
     case PAD_DUB:                        /* with a DELAY in the chain, the pad throws into it: its settings */
         if (delay_slot() >= 0) fx_value((uint32_t)delay_slot(), k, t);
         else if (k == 0) text_cat(t, BRK_DUB_DIV_NAME[f->dub_div % BRK_DUB_DIVS]);
         else pct_text(k == 1 ? f->dub_fb : k == 2 ? f->dub_tone : f->dub_mix, t);
         break;
+#endif
     case BKF_ARP: {                      /* the ARP key: MAIN or MORE (pad_knob_name); the one held last's */
         uint32_t e = arpk_fx(arpk_focus());
         int tk = ovl_time_kind(e);
@@ -745,10 +773,13 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         kbrk_rev = (uint8_t)kb_rev();
         kbrk_echo = (uint8_t)(kb_mode() == KB_BAR ? kb_echo() : 0u);
         break;
+#if !(MFX_PADOFF >> 3 & 1)   /* REVERSE */
     case PAD_REVERSE:
         if (k == 3) goto lat;
         p->rev_speed = knob_f(p->rev_speed, d, 0.05f, 0.5f, 2.0f);
         break;
+#endif
+#if !(MFX_PADOFF >> 5 & 1)   /* HALF */
     case PAD_HALF:                       /* GLOUPI BREAKS: K2 MASTER TEMPO, right on (the pitch kept), left off */
         if (k == 0) p->half_speed = knob_f(p->half_speed, d, 0.05f, 0.25f, 0.75f);
         else if (k == 1) set.half_mt_off = (uint8_t)((set.half_mt_off & ~1u) | (d < 0 ? 1u : 0u));
@@ -757,6 +788,8 @@ static void pad_knob_turn(int pad, int k, int32_t d)
             half_lat = (uint8_t)(d > 0 && ui.pad_focus == PAD_HALF);
         }
         break;
+#endif
+#if !(MFX_PADOFF >> 6 & 1)   /* TAPESTOP */
     case PAD_TAPESTOP:                   /* (0.9.45, FLEXOR: K1 THRU, K2 the break's filter (0.9.64, FLEXOR: its LATCH),
                                           * K3 STOP, K4 SPIN UP) */
         if (k == 1)
@@ -768,16 +801,22 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else if (k == 3) p->spin_steps = knob_f(p->spin_steps, d, 0.25f, 0.25f, 8.0f);
         else set.vinyl = (uint8_t)thru_turn(set.vinyl, d);
         break;
+#endif
+#if !(MFX_PADOFF >> 7 & 1)   /* GATE */
     case PAD_GATE:
         if (k == 3) goto lat;
         if (k == 0) p->gate_div = (uint8_t)clamp((int32_t)p->gate_div + d, 0, BRK_GATE_DIVS - 1);
         else p->gate_len = knob_f(p->gate_len, d, 0.05f, 0.1f, 0.9f);
         break;
+#endif
+#if !(MFX_PADOFF >> 8 & 1)   /* RANDOM */
     case PAD_RANDOM:
         if (k == 3) goto lat;
         if (k == 0) p->rnd_amount = knob_f(p->rnd_amount, d, 0.05f, 0.0f, 1.0f);
         else p->rnd_pitch = knob_f(p->rnd_pitch, d, 1.0f, 0.0f, 12.0f);
         break;
+#endif
+#if !(MFX_PADOFF >> 9 & 1)   /* FILTER */
     case PAD_FILTER:
         if (k == 0) f->flt_target = knob_f(f->flt_target, d, 0.04f, -1.0f, 1.0f);
         else if (k == 1) f->flt_res = knob_f(f->flt_res, d, 0.02f, 0.0f, 0.95f);
@@ -785,11 +824,15 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else                             /* (0.9.26: K4 THRU, left to right BREAK, DRUMS, BOTH) */
             set.bkeys.bk[BK_FTHRU] = (uint8_t)(0xC0u | (uint32_t)clamp((int32_t)bk_fthru() + (d > 0 ? 1 : -1), 0, 2));
         break;
+#endif
+#if !(MFX_PADOFF >> 4 & 1)   /* FREEZE */
     case PAD_FREEZE:
         if (k == 3) goto lat;
         if (k == 0) p->frz_len = (uint8_t)clamp((int32_t)p->frz_len + d, 0, 3);
         else p->frz_pitch = knob_f(p->frz_pitch, d, 1.0f, -12.0f, 12.0f);
         break;
+#endif
+#if !(MFX_PADOFF >> 10 & 1)   /* DUB */
     case PAD_DUB:
         if (delay_slot() >= 0) {         /* the DELAY slot's own settings */
             fx_knob_turn((uint32_t)delay_slot(), k, d);
@@ -800,6 +843,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else if (k == 2) f->dub_tone = knob_f(f->dub_tone, d, 0.02f, 0.0f, 1.0f);
         else f->dub_mix = knob_f(f->dub_mix, d, 0.02f, 0.0f, 1.0f);
         break;
+#endif
     case BKF_ARP:                        /* GLOUPI BREAKS: the ARP key. K1 which OVERLAY effect (the ARP page's
                                           * settings: amount, rate, sweep), K2 THRU, K3 ON / OFF, K4 LATCH */
         {
@@ -862,15 +906,15 @@ static void pad_knob_turn(int pad, int k, int32_t d)
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * main.c's kil_focus) */
         if (k == 2) {                    /* (5 Dec 2026: K3 LINK FX) */
-            kil_lfx_turn(d);
+            { if (!MFX_NOKLINK) kil_lfx_turn(d); }
             break;
         }
         if (k == 3) {
-            kil_link_turn(d);
+            { if (!MFX_NOKLINK) kil_link_turn(d); }
             break;
         }
         if (k == 1)
-            kil_what_turn(d);
+            { if (!MFX_NOKILW) kil_what_turn(d); }
         else {
             set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);
             if (d > 0 && ui.kil_focus)
@@ -989,6 +1033,9 @@ static void fx_slice_col(int32_t s, int32_t x, int32_t w, float h, int lit)
 }
 
 /* the held pad's picture: what it does to the break, moving with it, and its settings */
+#if MFX_LAY
+static void bmx_faders(int32_t FY, int32_t FH, uint32_t on);
+#endif
 static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t top)
 {
     const brk_padset_t *p = &set.pads;
@@ -1048,6 +1095,7 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
                 kbrk_hold ? C_HI : C_GRAY);
         break;
     }
+#if !(MFX_PADOFF >> 3 & 1)   /* REVERSE */
     case PAD_REVERSE: {                  /* REVERSE: the break running backwards past a fixed playhead, chevrons */
         int32_t off = (int32_t)((float)held * 0.12f * p->rev_speed) % 240;
         for (i = 0; i < 240; i++) {
@@ -1062,6 +1110,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         }
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 5 & 1)   /* HALF */
     case PAD_HALF: {                     /* HALF SPEED: the break stretched, crawling */
         int32_t off = (int32_t)((float)held * 0.05f * p->half_speed);
         for (i = 0; i < 240; i++) {
@@ -1072,6 +1122,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         cv_text(234 - text_w(&FONT_B, t), 0, &FONT_B, t, C_WHITE);
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 7 & 1)   /* GATE */
     case PAD_GATE: {                     /* GATE: the bar's gates, open part lit, the one playing bright */
         int32_t cells = 8 << (p->gate_div % BRK_GATE_DIVS), w = 236 / cells, curc;
         float pos = (float)(st->step < 0 ? 0 : st->step % 16) + st->phase;
@@ -1083,6 +1135,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         }
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 8 & 1)   /* RANDOM */
     case PAD_RANDOM: {                   /* RANDOM: dice over the slices, the one sounding big */
         uint32_t seed = (uint32_t)(st->step + 1) * 2654435761u;
         for (i = 0; i < 16; i++) {
@@ -1096,6 +1150,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
             cv_text(20, 72, &FONT_T, "+ PITCH", C_AMB);
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 9 & 1)   /* FILTER */
     case PAD_FILTER: {                   /* FILTER: the response curve, its cutoff sliding to the target */
         float dj = brk_fx_dj_now(), xc = dj > 0.0f ? dj * 220.0f + 10.0f : (1.0f + dj) * 220.0f + 10.0f;
         float res = f->flt_res;
@@ -1114,6 +1170,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         cv_text(234 - text_w(&FONT_XS, t), 2, &FONT_XS, t, C_WHITE);
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 4 & 1)   /* FREEZE */
     case PAD_FREEZE: {                   /* FREEZE: the slice iced over, its loop bracketed, a cursor going round */
         int32_t loop = 240 >> (p->frz_len & 3u), cx;
         fx_slice(s, 0, 240, 1.0f, C_LINE);
@@ -1129,6 +1187,8 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         }
         break;
     }
+#endif
+#if !(MFX_PADOFF >> 10 & 1)   /* DUB */
     case PAD_DUB: {                      /* DUB: echoes marching out, each one fainter and darker */
         static const uint8_t SP[BRK_DUB_DIVS] = {2, 3, 4, 6};
         float tempo = (float)set.tempo_x10 * 0.1f, step_ms = 60000.0f / (tempo * 4.0f);
@@ -1144,6 +1204,13 @@ static void draw_fx_band(int pad, const brk_status_t *st, uint32_t now, int32_t 
         }
         break;
     }
+#endif
+#if MFX_LAY
+    case BKF_BMX:                        /* BREAK MIX: its three faders, when it is heard */
+        bmx_faders(22, 70, (uint32_t)bmx_heard());
+        cv_text(184, 48, &FONT_XS, BMX_ACT_NAME[bmx_act()], bmx_act() ? C_WHITE : C_DIM);
+        break;
+#endif
     case BKF_ARP: {                      /* GLOUPI BREAKS: the ARP key: its effect, big, lit while on */
         uint32_t e = arpk_fx(arpk_focus());
         int on = arpk_on(arpk_focus());
@@ -1279,12 +1346,11 @@ static void draw_vinyl(const brk_status_t *st, uint32_t now)
 /* (drawn in two bands of FX_BAND rows: the canvas is 60 rows) */
 static void draw_fx(int pad, const brk_status_t *st, uint32_t now)
 {
-    if (pad == PAD_TAPESTOP && !LB_CUT_VINYL) {   /* (the CUSTOM without its picture: the slice's, as the others) */
+    if (pad == PAD_TAPESTOP && !LB_CUT_VINYL && !(MFX_PADOFF >> 6 & 1)) {   /* (the CUSTOM without its picture: the slice's, as the others) */
         draw_vinyl(st, now);
         return;
     }
-    draw_fx_band(pad, st, now, 0);
-    draw_fx_band(pad, st, now, FX_BAND);
+
 }
 
 /* GLOUPI BREAKS: the ARP black key (BKF_ARP; LOAF BREAKER, 11 Nov 2026: DUB back beside it): an OVERLAY effect, held

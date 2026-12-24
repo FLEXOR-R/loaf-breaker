@@ -3,6 +3,7 @@
  * app.c's unity: included there in order.) */
 
 /* ------------------------------------------------- the white keys' own loops --- */
+#define KEYL (!(MFX_NOSLX & 1) && ui.key_layer_)
 static const char *const KEY_KNOB[4] = {"LENGTH", "PITCH", "MODE", "DECAY"};   /* (0.9.50, FLEXOR: DECAY for START, K3 MODE) */
 static const char *const SLX_KNOB[4] = {"EFFECT", "AMOUNT", "TONE", "LEVEL"};
 static const char *const SLX_TAG[BRK_SLX] = {"", "LP", "HP", "CR", "DR", "RM", "EC", "VB"};
@@ -121,7 +122,7 @@ static void key_knob_turn(int key, int k, int32_t d)
 {
     brk_keyset_t *ks = &set.keys[key & 15];
     char t[16], n[16];
-    if (ui.key_layer) {                  /* the slice's effect layer */
+    if (KEYL) {                  /* the slice's effect layer */
         slx_knob_turn(key, k, d);
         return;
     }
@@ -219,7 +220,7 @@ static void draw_key_band(int key, const brk_status_t *st, uint32_t now, int32_t
     int_text(key + 1, v);
     text_cat(t, v);
     text_cat(t, " ");
-    if (ui.key_layer) {                  /* the effect layer: the slice's effect */
+    if (KEYL) {                  /* the effect layer: the slice's effect */
         const brk_slicefx_t *sf = &set.slx[key & 15];
         text_cat(t, "FX");
         x = cv_text(6, 0, &FONT_B, t, C_HI);

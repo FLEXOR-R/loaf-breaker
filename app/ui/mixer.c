@@ -4,17 +4,81 @@
 
 /* the MIXER's knob i on half h, as the foot and the strip show it */
 static void selk_value(uint32_t f, int i, char *t);
+#if MFX_LAY
+/* MIX laid out again: LEVELS (K4 the FX fader), BRK MIX, DUCK, CROSS, MASTER */
+#define MIX_N 5u
+static const uint8_t MIX_ORD[MIX_N] = {0u, 5u, 3u, 6u, 2u};
+static uint32_t mix_pos(void)
+{
+    uint32_t i;
+    for (i = 0; i < MIX_N; i++)
+        if (MIX_ORD[i] == ui.mpage)
+            return i;
+    return 0u;
+}
+/* DUCK's TAKES: what each kick pushes down, less and less: ALL (the break and the drums), BREAK, NO SNARE, then the
+ * break's lows alone, under 400 .. 63 Hz (set.duck_what and D SPARE's codes, as saved) */
+#define TK_N (3u + DSP_N - DSP_LOW)
+static uint32_t tk_at(void)
+{
+    uint32_t s = dspare();
+    return s >= DSP_LOW ? 3u + (DSP_N - 1u - s) : s ? 2u : set.duck_what == 1u ? 0u : 1u;
+}
+static void tk_put(uint32_t n)
+{
+    set.duck_what = (uint8_t)(n == 0u);
+    set2.ptest[5] = (uint8_t)(DS_TAG | (n < 2u ? 0u : n == 2u ? 1u : DSP_N - 1u - (n - 3u)));
+    set_dirty = 1u;
+}
+static const char *tk_name(void) { uint32_t n = tk_at(); return n == 0u ? "ALL" : n == 1u ? "BREAK" : n == 2u ? "NO SNARE" : DSP_NAME[dspare()]; }
+static int flt_smooth(void) { return set2.bft == BRK_DFT_SMOOTH || set2.bft == BRK_DFT_SOFT; }
+#endif
 static void mix_value(uint32_t h, int i, char *t)
 {
     t[0] = 0;
+#if MFX_LAY
+    if (h == 3u) {                       /* DUCK: DUCK, RELEASE, TAKES */
+        if (i < 2)
+            selk_value(0u, i ? 2 : 0, t);
+        else if (i == 2)
+            text_cat(t, tk_name());
+        return;
+    }
+    if (h == 2u) {                       /* MASTER: COMP, MAX OUT, FILTERS, SPEAKER */
+        uint32_t db = max_out_db();
+        if (i == 0)
+            selk_value(2u, 0, t);
+        else if (i == 1) {
+            if (db)
+                text_cat(t, "-");
+            int_text((int32_t)db, t + (db ? 1 : 0));
+            text_cat(t, " DB");
+        } else if (i == 2)
+            text_cat(t, DFT_NAME[flt_smooth()]);
+#if !LB_BIG
+        else
+            text_cat(t, SPK_NAME[set2.spk % SPK_MODES]);
+#endif
+        return;
+    }
+    if (h == 0u && i == 3) {
+        pct_text(set.fx.wet, t);
+        return;
+    }
+#endif
+#if !(MFX_MIXOFF >> 6 & 1)
     if (h == 6u) {                       /* (5 Dec 2026, FLEXOR: crossbreed) CROSS: AMOUNT, LENGTH, RETURN, ON */
         xb_value(0u, i, t);
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 5 & 1)
     if (h == 5u) {                       /* (5 Dec 2026, FLEXOR) BRK MIX: KICK, SNARE, HAT, ACTIVE */
         bmx_value(i, t);
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 4 & 1)
     if (h == 4u) {                       /* LOAF BREAKER (0.9.97, FLEXOR): FILTERS: BREAK FLT, DRUM FLT, RESO, KICK SWITCH */
         if (i == 0 || i == 1)
             text_cat(t, DFT_NAME[i ? dft_kind() : set2.bft % BRK_DFTS]);
@@ -25,6 +89,8 @@ static void mix_value(uint32_t h, int i, char *t)
             text_cat(t, KSW_NAME[ksw_mode()]);
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 3 & 1)
     if (h == 3u) {                       /* LOAF BREAKER: DYNAMICS: COMP's attack, release; DUCK's release, D SPARE */
         if (i == 3) {
             text_cat(t, DSP_NAME[dspare()]);
@@ -33,6 +99,8 @@ static void mix_value(uint32_t h, int i, char *t)
         selk_value(i < 2 ? 2u : 0u, i == 0 ? 2 : i == 1 ? 3 : 2, t);
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 2 & 1)
     if (h == 2u) {                       /* LOAF BREAKER: MASTER: COMP, its RATIO, DUCK, MAX OUT */
         if (i < 3)
             selk_value(i == 2 ? 0u : 2u, i == 2 ? 0 : i, t);
@@ -45,6 +113,8 @@ static void mix_value(uint32_t h, int i, char *t)
         }
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 1 & 1)
     if (h) {                             /* LOAF BREAKER: SENDS: FX, the drums' route (SWING: PATTERN's GROOVE) */
         if (i == 0)
             pct_text(set.fx.wet, t);
@@ -56,13 +126,14 @@ static void mix_value(uint32_t h, int i, char *t)
             text_cat(t, ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);   /* (0.9.40: the rolls' THRU) */
         return;
     }
+#endif
     if (i == 0) {
         int_text(set.brk_level, t);
         text_cat(t, "%");
     } else if (i < 3)                    /* (K4: the MELODY's, 0.200-0.208; the ARP's route in 0.9.29-0.9.30, SENDS'
                                           * alone since, FLEXOR) */
         pct_text(i == 1 ? set.kick.volume : set.perc.volume, t);
-#if !LB_BIG
+#if !LB_BIG && !MFX_NOSPK
     else
         text_cat(t, SPK_NAME[set2.spk % SPK_MODES]);   /* (0.9.98: SPEAKER) */
 #endif
@@ -93,12 +164,27 @@ static void mix_fader(int32_t x, float v, int on)   /* 0..1 from the bottom */
         cv_rect(x + 2, MX_Y + MX_H - h, 10, h, on ? C_HI : C_DIM);
     cv_rect(x - 1, MX_Y + MX_H - h - 1, 16, 2, C_WHITE);   /* the cap */
 }
+#if MFX_LAY
+static void bmx_faders(int32_t FY, int32_t FH, uint32_t on)   /* BREAK MIX's three, from 0 dB: MIX's page, the BMX key held */
+{
+    uint32_t c;
+    for (c = 0; c < 3u; c++) {
+        int32_t x = (int32_t)c * 60 + 20, m = FY + FH / 2, v = (int32_t)bmx_lv(c);
+        int32_t y = FY + FH - v * FH / 100;
+        cv_rect(x, FY, 20, FH, C_BLOCK);
+        cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
+        cv_rect(x - 2, m, 24, 1, C_WHITE);
+        if (!v)
+            cv_text(x + (20 - text_w(&FONT_XS, "OFF")) / 2, FY + FH - 11, &FONT_XS, "OFF", C_GRAY);
+    }
+}
+#endif
 static void mix_picture(int32_t top)
 {
 #if LB_BIG
 #define MX_K4 ""
 #else
-#define MX_K4 "SPEAKER"                  /* (0.9.98) */
+#define MX_K4 (MFX_LAY ? "FX" : "SPEAKER")   /* (0.9.98) */
 #endif
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: no kick, nothing to duck with: main.c nk_cut's) */
     static const char *const NAME[7][4] = {{"BREAK", "", "PERC", MX_K4}, {"FX", "DRUMS", "", ""},
@@ -119,9 +205,67 @@ static void mix_picture(int32_t top)
         int32_t x = (int32_t)c * 60;
         if (c)
             cv_rect(x, 4, 1, ui.mpage == 5u ? 114 : 96, C_LINE);
+#if MFX_LAY
+        {
+            static const char *const KD[4] = {"DUCK", "RELEASE", "TAKES", ""}, *const KM[4] = {"COMP", "MAX OUT", "FILTERS", "SPEAKER"};
+            const char *nm = ui.mpage == 5u && c == 3u ? "WHEN" : ui.mpage == 3u ? KD[c] : ui.mpage == 2u ? KM[c] : NAME[ui.mpage % 7u][c];
+            if (nm[0] && ui.mpage != 3u)
+                cv_text(x + 6, 1, &FONT_XS, nm, C_GRAY);
+        }
+#else
         if (NAME[ui.mpage % 7u][c][0])
             cv_text(x + 6, 1, &FONT_XS, NAME[ui.mpage % 7u][c], C_GRAY);
+#endif
     }
+#if MFX_LAY
+    if (ui.mpage == 3u) {                /* DUCK: a beat from a kick on: the drums, the break's highs, its lows, each
+                                          * as loud as what's left of it, what the kick takes in the kick's colour */
+        static const char *const BN[3] = {"DRUMS", "BREAK", "BREAK LOWS"};
+        uint32_t n = tk_at();
+        float ms = 60000.0f / ((float)set.tempo_x10 * 0.1f) / 232.0f, t = 1.0f, e = 0.0f, a, r, dep = (float)(set.duck > 100u ? 100u : set.duck) * 0.01f;
+        int32_t x;
+        a = 1.0f - brk_exp2f_c(-1.4427f * ms / (0.3f + att_ms(set.duck_att)));
+        r = brk_exp2f_c(-1.4427f * ms / rel_ms(set.duck_rel));
+        cv_rect(0, 0, 240, 104, C_BLACK);
+        for (x = 0; x < 232; x++) {
+            int32_t w;
+            e += (t - e) * a;
+            t *= r;
+            w = (int32_t)(dep * e * 24.0f + 0.5f);
+            for (c = 0; c < 3u; c++) {
+                int32_t y = 14 + (int32_t)c * 34, tk = c == 0u ? n == 0u : c == 1u ? n < 3u : 1;
+                int32_t sn = c == 1u && n == 2u && x >= 104 && x < 128;   /* (NO SNARE: the snare stands) */
+                int32_t k = tk && !sn ? w : 0;
+                cv_rect(4 + x, y + k, 1, 24 - k, sn ? DR_COL[1] : c ? C_BLOCK_HI : C_GRAY);
+                if (k)
+                    cv_rect(4 + x, y, 1, k, DR_COL[0]);
+            }
+        }
+        for (c = 0; c < 3u; c++)
+            cv_text(4, 3 + (int32_t)c * 34, &FONT_T, BN[c], C_GRAY);
+        return;
+    }
+    if (ui.mpage == 2u) {                /* MASTER: COMP and its reduction, MAX OUT, both filters' kind, SPEAKER */
+        uint32_t j;
+        mix_fader(10, (float)set.comp * 0.01f, set.comp > 0u);
+        mix_meter(30, set.comp ? brk_exp2f(-comp_gr * 0.16610f) : 0.0f);
+        mix_fader(70, (float)(12u - max_out_db()) * (1.0f / 12.0f), 1);
+        for (j = 0; j < 2u; j++) {
+            int on = (uint32_t)flt_smooth() == j;
+            cv_rect(126, 22 + (int32_t)j * 26, 48, 22, on ? C_BLOCK_HI : C_BLOCK);
+            text_in(126, 22 + (int32_t)j * 26, 48, 22, DFT_NAME[j], on ? C_BLACK : C_GRAY, 1, 0);
+        }
+#if !LB_BIG
+        for (j = 0; j < SPK_MODES; j++) {
+            int on = set2.spk % SPK_MODES == j;
+            cv_rect(186, 22 + (int32_t)j * 26, 48, 22, on ? (j && app_spk_cut ? C_WHITE : C_BLOCK_HI) : C_BLOCK);
+            text_in(186, 22 + (int32_t)j * 26, 48, 22, SPK_NAME[j], on ? C_BLACK : C_GRAY, 1, 0);
+        }
+#endif
+        return;
+    }
+#endif
+#if !(MFX_MIXOFF >> 6 & 1)
     if (ui.mpage == 6u) {                /* CROSS (5 Dec 2026): a kick over 300 ms, what is kept in the kick's colour,
                                           * what the snare takes in the snare's; the kick's gain a white line */
         int32_t x, L = XB_MS[xb_len()], R = XB_MS[xb_ret()], amt = (int32_t)xb_amt(), y0 = MX_Y + MX_H;
@@ -147,10 +291,15 @@ static void mix_picture(int32_t top)
         }
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 5 & 1)
     if (ui.mpage == 5u) {                /* BRK MIX (5 Dec 2026): each role's level from 0 dB (the middle), in its drum's
                                           * colour while heard; ACTIVE's four, the one taken lit */
         uint32_t j, on = (uint32_t)bmx_heard();
         const int32_t FY = 15, FH = 100; /* (6 Dec 2026: the picture 118 rows, no black keys' row: BMX_PAGE) */
+#if MFX_LAY
+        bmx_faders(FY, FH, on);
+#else
         for (c = 0; c < 3u; c++) {
             int32_t x = (int32_t)c * 60 + 20, m = FY + FH / 2, v = (int32_t)bmx_lv(c);
             int32_t y = FY + FH - v * FH / 100;
@@ -160,6 +309,7 @@ static void mix_picture(int32_t top)
             if (!v)
                 cv_text(x + (20 - text_w(&FONT_XS, "OFF")) / 2, FY + FH - 11, &FONT_XS, "OFF", C_GRAY);
         }
+#endif
         for (j = 0; j < 6u; j++) {       /* (ON KICK the fifth, 5 Dec 2026; ON 5+13 the sixth, 6 Dec 2026; each its box,
                                           * 6 Dec 2026, FLEXOR: "que tout soit parfaitement cadré": 52 x 16, the name
                                           * centred in it, the six down to the cards) */
@@ -170,6 +320,8 @@ static void mix_picture(int32_t top)
         }
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 4 & 1)
     if (ui.mpage == 4u) {                /* FILTERS (0.9.97): each kind a box, the one taken lit; RESO a fader */
         uint32_t j;
         for (c = 0; c < 2u; c++)
@@ -186,6 +338,8 @@ static void mix_picture(int32_t top)
         }
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 3 & 1)
     if (ui.mpage == 3u) {                /* DYNAMICS: the four values, large */
         char t[12];
         for (c = 0; c < (LB_NOKICK ? 2u : 4u); c++) {
@@ -194,6 +348,8 @@ static void mix_picture(int32_t top)
         }
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 2 & 1)
     if (ui.mpage == 2u) {                /* MASTER: COMP and its reduction, its ratio, DUCK, MAX OUT */
         char t[8];
         mix_fader(10, (float)set.comp * 0.01f, set.comp > 0u);
@@ -205,6 +361,8 @@ static void mix_picture(int32_t top)
         mix_fader(190, (float)(12u - max_out_db()) * (1.0f / 12.0f), 1);
         return;
     }
+#endif
+#if !(MFX_MIXOFF >> 1 & 1)
     if (ui.mpage) {                      /* LOAF BREAKER: SENDS: FX, the chain's slots beside it; the drums' route */
         mix_fader(10, set.fx.wet, set.fx.wet > 0.005f);
         for (c = 0; c < fx_nslots(); c++) {   /* (LOAF BREAKER: BEGINNER's two) */
@@ -241,6 +399,7 @@ static void mix_picture(int32_t top)
         }
         return;
     }
+#endif
     mix_fader(10, (float)set.brk_level * 0.01f, set.brk_level > 0u);
     mix_meter(30, meter_brk);
     if (!LB_NOKICK) {
@@ -249,7 +408,14 @@ static void mix_picture(int32_t top)
     }
     mix_fader(130, set.perc.volume, set.perc.volume > 0.0f);
     mix_meter(150, meter_perc);
-#if !LB_BIG
+#if MFX_LAY
+    mix_fader(190, set.fx.wet, set.fx.wet > 0.005f);
+    for (c = 0; c < fx_nslots(); c++) {
+        const brk_fxslot_t *sl = &set.fx.slot[c];
+        cv_rect(210, MX_Y + (int32_t)c * 21, 6, 17, sl->on && sl->type != FXT_EMPTY ? C_BLOCK_HI : C_BLOCK);
+    }
+#endif
+#if !LB_BIG && !MFX_NOSPK && !MFX_LAY
     {                                    /* (0.9.98: SPEAKER, the one taken lit; the speaker cut now: its box white) */
         uint32_t j;
         for (j = 0; j < SPK_MODES; j++) {

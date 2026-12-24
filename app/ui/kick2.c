@@ -54,27 +54,28 @@ static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its
 static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
 {
     switch (ui.kpage) {
-    case KP_PRESET: return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
+    case KP_PRESET: if (KCUT(KP_PRESET)) break; return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
     case KP_OUT:                         /* (BEGINNER's pages; its MIX's PUNCH and HIT the mode's level while one is on) */
         if (!kick_easy())
             return K2__;
         if (ke(i) & 0x80u)
             return ke(i) & 0x7Fu;
         return ke(i) == KE_LPUNCH && k2_mode(1u) ? K2_P0 : ke(i) == KE_LCLICK && k2_mode(2u) ? K2_H0 : K2__;
-    case KP_MAKE: return K2_BASE + (uint32_t)i;
-    case KP_LAYER:
+    case KP_MAKE: if (KCUT(KP_MAKE)) break; return K2_BASE + (uint32_t)i;
+    case KP_LAYER: if (KCUT(KP_LAYER)) break;
         if (ui.klayer == KL_SUB)
             return i == 3 && k2_mode(0u) ? K2_COL : K2__;
         if (ui.klayer == KL_PUNCH)
             return k2_mode(1u) ? K2_P0 + (uint32_t)i : K2__;
         return ui.klayer == KL_CLICK && k2_mode(2u) ? K2_H0 + (uint32_t)i : K2__;
-    case KP_MIX: return i == 1 && k2_mode(1u) ? K2_P0 : i == 3 && k2_mode(2u) ? K2_H0 : K2__;
-    case KP_MACRO: return i == 1 && k2_mode(1u) ? K2_P0 : K2__;
-    case KP_GLUE: return i == 3 ? K2_LAST : K2__;
-    case KP_GATE: return i == 3 ? K2_ROLL : K2__;
-    case KP_TAIL: return i == 3 ? K2_END : K2__;
+    case KP_MIX: if (KCUT(KP_MIX)) break; return i == 1 && k2_mode(1u) ? K2_P0 : i == 3 && k2_mode(2u) ? K2_H0 : K2__;
+    case KP_MACRO: if (KCUT(KP_MACRO)) break; return i == 1 && k2_mode(1u) ? K2_P0 : K2__;
+    case KP_GLUE: if (KCUT(KP_GLUE)) break; return i == 3 ? K2_LAST : K2__;
+    case KP_GATE: if (KCUT(KP_GATE)) break; return i == 3 ? K2_ROLL : K2__;
+    case KP_TAIL: if (KCUT(KP_TAIL)) break; return i == 3 ? K2_END : K2__;
     default: return K2__;
     }
+    return K2__;                         /* (a page that is gone) */
 }
 static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes, BASE, DIRT, DARK / RAW, DICE, END: none) */
 {
@@ -89,9 +90,9 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
 }
 static const char *k2_name(uint32_t id)
 {
-    if (id == K2_P0 && (ui.kpage == KP_MIX || ui.kpage == KP_MACRO || ui.kpage == KP_OUT))
+    if (id == K2_P0 && (KPQ(KP_MIX) || KPQ(KP_MACRO) || ui.kpage == KP_OUT))
         return "PUNCH";
-    if (id == K2_H0 && (ui.kpage == KP_MIX || ui.kpage == KP_OUT))
+    if (id == K2_H0 && (KPQ(KP_MIX) || ui.kpage == KP_OUT))
         return "HIT";
     if (id == K2_P3)
         return K2_POWN[k2_mode(1u)];
@@ -306,9 +307,9 @@ static void k2_turn(uint32_t id, int32_t d)
 }
 static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
 {
-    if ((ui.kpage == KP_PRESET || kick_easy()) && k2_foc && k2_foc <= 3u)
+    if ((KPQ(KP_PRESET) || kick_easy()) && k2_foc && k2_foc <= 3u)
         return K2_SAY[k2_foc - 1u][k2_mode(k2_foc - 1u)];
-    if (ui.kpage == KP_LAYER && ui.klayer != KL_GRIT) {
+    if (KPQ(KP_LAYER) && ui.klayer != KL_GRIT) {
         uint32_t w = ui.klayer == KL_SUB ? 0u : ui.klayer == KL_PUNCH ? 1u : 2u;
         return k2_mode(w) ? K2_SAY[w][k2_mode(w)] : 0;
     }
@@ -316,7 +317,7 @@ static const char *k2_words(void)        /* (the picture's few words where a mod
 }
 static int k2_close(void)                /* (a PUNCH or HIT mode's own page, EDIT ZOOM AUTO: its hit up close, 150 ms) */
 {
-    return !ez_idx() && ui.kpage == KP_LAYER &&
+    return !ez_idx() && KPQ(KP_LAYER) &&
            ((ui.klayer == KL_PUNCH && k2_mode(1u)) || (ui.klayer == KL_CLICK && k2_mode(2u)));
 }
 /* (a black key that turns something of the kick on while it is held, or with its LATCH a press each) */
@@ -338,7 +339,7 @@ static void k2_poll(void)                /* (each frame: that page open as its m
                                           * the CPU page's GO TO: the layer's own page instead) */
 {
     uint32_t p = 2u + 2u * ui.klayer;
-    if (ui.page == PG_KICK && ui.kpage == KP_FX && k2_dead(p))
+    if (ui.page == PG_KICK && KPQ(KP_FX) && k2_dead(p))
         kick_part_set(p - 1u);
 }
 #include "make2.c"

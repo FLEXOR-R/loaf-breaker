@@ -236,6 +236,7 @@ float brk_ear(const float *x, uint32_t n, float g);   /* how loud a block of the
                                           * a beat, over its samples, 3.01 log2 of it is dB */
 #endif
 void brk_fx_kill_echo(uint32_t t);       /* LOAF BREAKER (0.9.60): KILL BREAK's echo: 0 off, 1 + its time (DUB's divisions) */
+void brk_fx_sends(float e, float v, float size, float tone);
 void brk_fx_tail(uint32_t on);           /* LOAF BREAKER (0.9.58): 1: KILL BREAK's reverb tail rings (the plate alone, no REVERB in the chain) */
 void brk_fx_late_limit(uint32_t on);     /* LOAF BREAKER (0.9.31): 1: brk_fx_process leaves its limiter to brk_fx_add_dry */
 void brk_fx_kick_dj(float *x, uint32_t n, float pos);   /* GLOUPI BREAKS: the kick's filter, in place (render).

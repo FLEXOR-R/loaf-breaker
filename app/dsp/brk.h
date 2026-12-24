@@ -183,6 +183,7 @@ void brk_swap_break(const brk_break_t *b);   /* b takes over at the next step (s
 void brk_swap_at_loop(const brk_break_t *b);
 int brk_swap_waiting(void);
 const brk_break_t *brk_get_break(void);
+int brk_slice_at(uint32_t st);    /* the slice the loop itself starts at its 16th st, -1 none */
 
 void brk_play(int on);
 void brk_reset(void);                    /* to the pattern's first step (the next step played is step 0) */
