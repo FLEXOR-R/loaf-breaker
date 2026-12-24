@@ -575,7 +575,8 @@ static int chain_land(uint32_t need, uint16_t *at)   /* need: the build's 16ths 
         b = ((uint32_t)bs.pat_pos / bar + 1u) * bar + (len > kd ? (len - kd) * bar : 0u);
     } else {
         full = pat_full16();
-        b = ((uint32_t)bs.pat_pos / full + 1u) * full;   /* (the end of the one playing: its first step's distance) */
+        b = CH_STEP(bs) == ch_at ? bs.pat_pos + 1u + full   /* (24 Dec 2026: the place just come in, still to begin) */
+            : ((uint32_t)bs.pat_pos / full + 1u) * full;   /* (the end of the one playing: its first step's distance) */
     }
     for (k = 0; k < 4u * n + 4u; k++) {
         o = (int32_t)(((uint32_t)o + 1u) % n);

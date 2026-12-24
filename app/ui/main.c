@@ -5115,7 +5115,6 @@ void app_frame(void)
                                           * step, the pattern just come in still on that last step) */
     if (pat_next < 0 && ch_next >= 0 && st.playing && st.bar64 >= 0 && CH_STEP(st) != ch_at &&
         ((uint32_t)st.pat_pos + 1u) % pat_full16() == 0u && !grp_blocked((uint32_t)ch_next)) {
-        ch_at = CH_STEP(st);
         pat_next = (int8_t)ch_next;
         pat_next_full = 1u;
         ch_adv = 2u;                     /* (asked by the chain: its place moves on as it comes in, the same pattern too) */
@@ -5136,9 +5135,12 @@ void app_frame(void)
             ch_adv = 0u;
         }
         if (ok) {
-            if (st.playing)
+            if (st.playing) {
                 brk_rewind();            /* LOAF BREAKER: from its step 1 and the drums' first bar, whatever the
                                           * lengths were */
+                ch_at = CH_STEP(st);     /* (a chain picked too: its next place asked on this same step, its first
+                                          * was never heard) */
+            }
             pat_apply();
             set_dirty = 1u;
         }

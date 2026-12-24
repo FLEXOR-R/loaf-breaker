@@ -1597,6 +1597,8 @@ static void poly_frame(const brk_status_t *st)   /* (main.c each frame: the patt
         bch_run = bch_pend;              /* (the chain picked: its first in) */
         bch_pos = (int8_t)chain_after(kfxm.bchn, (uint32_t)bch_pend, 7u);
         bch_bars = 0u;
+        bch_at = st->play_pos;           /* (24 Dec 2026: from the next bar: this one's end, counted for it, cut its
+                                          * first place a bar short) */
         bch_pend = -1;
     } else
         bch_run = bch_pend = -1;
