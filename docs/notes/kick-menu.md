@@ -55,7 +55,9 @@
     the same bytes), and the page's own begins again after it. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).
     Kept for the last commit of S6, marked: KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name kick_easy.
   - *Found on the way and repaired*: DISTO's TYPE wiped the kick's own table of WAVE (selk.c); HZ and MS written over one another; the simulator's `waits` leaves
-    the knob it asks a detent away. *Found and left*: FLEXOR's save, the FM-1 restarted and stopped: the kick heard by its key is silent until PLAY once (0.9.138 too).
+    the knob it asks a detent away. After `restore` the simulator is
+    silent until PLAY (app_panic's `muted`, which its restart doesn't forget; an FM-1's does): to hear a key stopped on a save, `flash_dump`, then a new run that begins with
+    `flash_load`, `reboot`.
   - *Proof*: scenarios kickpages (each part's knobs turn the very bytes the old part's did, both ways), kickwait, eqband, kickmore, kickreach (every setting of
     a kick that isn't at its start is on a page or in MORE: 42 kicks), stageoff, stagekick, site_kick (the manual's chapter 9 in its order), hq and kickcpu on the CUSTOMs. Commands
     of the simulator (kickpage.c `kp_cmd`): `card K2 NAME=VALUE`, `waits K2 WORDS`, `kpsame DIST.0.2 16.2`, `more NAME`, `use A,B`, `offs DST,PEQ`, `coff DISTO 1`,
