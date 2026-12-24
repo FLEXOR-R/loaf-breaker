@@ -330,6 +330,7 @@
   THE BREAK as BREAK, a ready one's name by its first letters, as FLEXOR asked on 7 Dec.
 - Under a white key held on PERFORM, the sixteen squares of its repeats begin at x 130 (24 Dec 2026): the last one had 2 px past the screen's edge. Scenario homewhole.
 - The header's level meter is drawn in the header's own pass too (24 Dec 2026): the header wipes it, and its own 33 ms clock brought it back a frame or two later, twice a beat. Scenario homewhole.
+- PERFORM's bar and beat, over the wave, are on a black box of their own (24 Dec 2026, cdj.c): white on the kick's red they couldn't be read at the hit.
 - A page cut from `KCM0` / `KCM1` (lb_layout.h) keeps its chip in the lower row, its knobs falling through to another part's (24 Dec 2026, TEST 1 played as a
   stranger): BODY's MACRO had four empty cards and dead knobs; DIST's WT showed the wavetable's names over the kick's volume, DISTO's and SCREAM's amounts and
   nothing. Both pages are in again (S2a's own change, aa0f968b). To cut one: its part out of the row too. Scenario editparts (`cards` on each of EDIT KICK's parts).

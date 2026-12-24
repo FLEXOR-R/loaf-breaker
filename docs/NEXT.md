@@ -108,3 +108,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **TRACKS and PLAY are gone**: a song written there no longer plays, its patterns do, each by itself. P1 four times, P2 four
   times, a drop, P3 eight times is C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP, and C2 = P3 P3 P3 P3, THEN X2 NEXT.
 - A new FM-1 plays at the first press of PLAY: its P1 has the kick on every beat.
+- Repairs, too: PRESETS turned fast past P1 or P64 no longer loses a detent. SAVE's light stays out while a chain plays by itself. In a build, the breaks'
+  names stay in the header while you turn through them. SEL + SAVE pressed a second time says REDO.

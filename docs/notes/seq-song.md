@@ -32,6 +32,10 @@
     takes the scene with it, `undo_mark` / `undo_pattern` hold it too (a pattern whole: `pat_whole_t`, `pat_take`, `pat_give`; before, a paste forgot the kick
     and the break). Both make heard only what they change on the P row (`scene_put`): a kick taken by hand since stays when a bar's HITS are undone.
     A paste has its own mark (UNDO_PASTE; it shared the clear's: SEL + REC within 1.5 s of it was one change with it, SEL + SAVE took both back).
+    SEL + SAVE takes the last change back and puts it in again: the message says which, UNDO or REDO (24 Dec 2026, TEST 1: UNDO both times; `undo_say(bit, n)`,
+    `undo_re` bit 0 a pattern's, bit 1 KICK KEYS'; a new change, `undo_mark` / `kk_mark`, clears its own bit). A paste of a BRK SEQ pattern
+    is not in it (NOTHING YET), and a change of group drops it.
+    SEL + REC empties the bar in hand and the bars after it that were the same, and names them all: CLEARED KICK 1-64 (it said the first alone). Scenarios bargoes, barcopy.
   - PRESETS stops on a pattern that has only a KICK, a BREAK or a BRK SEQ of its own (`pat_wrote`). FOLLOW has no knob left: ON, a save that holds it OFF is
     respected (bk[BK_SEQ] bit 0; `follow 0` in a scenario).
   - Repaired on the way: SEQ held + K1 on a break's row turned the fourth byte of its steps, the drums' lengths and bars 3-4 (0.9.138 has it still); a step
@@ -220,6 +224,8 @@
     One that can't play any more is not picked; its byte stays until something else is. A B chain isn't kept. Scenarios chainwheel, chainboot; probe chp.
   - A save with a written TRACK: CHAIN's first opening says YOUR TRACKS WERE SONGS, once for ever (chp bit 7, kept at the next SAVE; `trk_wrote`: another
     one than the TRACK 1 every FM-1 came with). Their engine is still in (`TRK_ON`), no page starts one: it goes with S6's clearing.
+  - The chain in K1's hand keeps its name readable while another one plays (C_GRAY; it was nearly the page's black), and a chain of one says C2 1 PATTERN
+    (24 Dec 2026, TEST 1; `chain_picture`). Scenario chainwheel.
   - A drop's message names the chain's step as CHAIN's K2 does: BUILD, CHAIN DROP / STEP 5 > P5 (PLACE until then).
   - Commands for scenarios: `song` (a TRACK written), `scene P K B` (a pattern's own kick and break), `core2`, `thrufx`; `go CHAIN`, `go BRK_CHAIN`.
   - A chain whose patterns have breaks of their own plays them with their kicks (24 Dec 2026, TEST 1 played as a stranger: C1 of a new FM-1, P2 P3 P2 P4,

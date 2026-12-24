@@ -158,3 +158,21 @@
     Studio speak of the older map (S9a); LANE's and FULL's pictures, `as_fam_turn`, `hk_fam_turn`, LB_BORROW's code wait for the last commit of S6, or S8; `sfx_cards` (global.c), which nothing calls since the start tree, goes with S5's SCREEN.
   - *Before this goes to dev*: the plan (SPEC.md) and the checkers that live beside the repository only (the acceptance in one command, FLEXOR's backup there and back, the five owners, the random tests of SEQ against small models, every card turned both
     ways) go in with it; CLAUDE.md's line on scenarios should name tests/ci_list.txt, no longer loaf.yml's list.
+- **TEST 1B: TEST 1 played by three, and repaired** (24 Dec 2026, step last1; local tag `next-test1`; docs/TEST_NO says 1B, the number FLEXOR is told). The same gestures as TEST 1: nothing a hand had learnt
+  there moved but HOME, SPLIT's K1. Somebody who plays FLEXOR's evenings (branch next-p1), a stranger with a new FM-1 (next-p2) and an owner of 0.9.137 (next-p3) played it for ten minutes to an hour each, repaired
+  what fell, and each repair was read against the plan before it was taken; none was refused, for none changes what the plan decided. What was found is in seq-song.md (chains that bring each pattern's own break with it,
+  THEN's STOP and DROP, a hand's break on a chain, PRESETS turned fast and what it stops at, SAVE's light, the break's name in a build, a new FM-1's P2), brkseq-chaos.md (the SHR key held), ui.md (hints, meter, the
+  16 squares, EDIT's BODY MACRO and DIST WT that had no knob) and breaks.md (SPLIT).
+  - *Moved since TEST 1*: HOME, SPLIT K1 is SPLIT, OFF or ON, as on every version before it (TEST 1 had BREAK TIME there, which REC + SELECT turns) and K2 reaches every break; the SHR key held is FILL, EVERY, LANDS.
+  - *Texts* (last1): SEL + SAVE a second time says REDO (seq.c `undo_say`, `undo_re`); SEL + REC names every bar it empties (KICK 1-64); C2 1 PATTERN; the chain being written keeps a readable name; PERFORM's bar and beat on black.
+  - *Decided where the plan is silent*: a break turned by hand on a chain plays for one pattern, the one it comes in with, and the next brings its own; without a chain, a break then a pattern in the same loop: the
+    pattern's own, a pattern then a break: that break; a chain picked while its first pattern is in hand doesn't bring that pattern's kick and break back over what the hand turned (they come at its next round); a drop
+    asked too late for its build in a chain waits for the next round, never without its build; a drop by hand on its way when THEN STOP comes lands first, and STOP is at the end after it.
+  - *A save of TEST 1 opened on 1B*: the same state, 24 s of PLAY the same samples, and a SAVE on each writes the same megabyte of flash, byte for byte.
+  - *Room*, the FM-1's builds: public 555,576 B of 581,564, 32,896 B of SRAM free; BLACK 557,724 B, 34,000 B free. Main stack 6,240 B of 10,240 at most with every call counted, interrupts 5,652 of 7,168, the second core 1,592 of 2,624 (the public
+    one, the larger of the two). 1,068 B over the plan's sum for the end of S1 (554,508): MACRO's and WT's pages, that the plan counts with S2 (816 B), are in, for two pages were dead without them, and the repairs are the rest.
+  - *What it costs to play* (callgrind, instructions, FLEXOR's save of 23 Dec on today's BLACK and on this one): a block of sound 468k and 474k at the mean, 524k and 530k at the worst (a drop), +1.2 %; a frame of PERFORM 1,299k and 716k at the worst.
+  - *Proved*, in the simulator: the whole table of the plan on the tip (244 scenarios, 31 of them falling, each for a page a later step makes; every text of the thirty-eight tabs in its box; the site's tests; five owners' evenings; sanitizers; two evenings
+    of ten minutes at random); FLEXOR's two backups on the BLACK there and back, kick by kick, gesture by gesture, the same samples; two sets of ten minutes with their hands; a chain whose patterns bring their own kicks and breaks on an outside
+    MIDI clock, 43 s without a hole. Nothing of it on an FM-1.
+  - *Left to the plan's owner* (test1.md, proposals): the undo doesn't take a BRK SEQ pattern's paste back; HOME held + PLAY is called RESET as the page that wipes is; BRK SEQ's name in the header by two letters; nothing counts down to a drop asked in a chain.
