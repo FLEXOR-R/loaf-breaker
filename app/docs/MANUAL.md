@@ -2,8 +2,8 @@
 
 LOAF BREAKER turns the M-VAVE FM-1 into a hardcore break machine. A breakbeat, or any loop you send it (drums, a bass
 line, a riff, a voice: anything in whole bars), is cut into sixteen slices, one on each white key, and plays in time while you chop it, roll it, reverse it, stop it like a record and throw it into effects.
-Under it runs a kick built from scratch for gabber, terror and crossbreed, a snare, a hat and a clap, a sequencer, a
-song mode with built-up drops, and a mixer. Kicks, breaks and drums: nothing else.
+Under it runs a kick built from scratch for gabber, terror and crossbreed, a snare, a hat and a clap, a sequencer,
+built-up drops, chains of patterns to play a whole set, and a mixer. Kicks, breaks and drums: nothing else.
 
 **The break is a drum kit.** LOAF BREAKER hears each slice as a kick, a snare or a hat (the Slice Map, §4), so the
 break's own hits are instruments: BRK SEQ sequences them on lanes, BREAK MIX gives each a fader, CROSS lets its snares
@@ -22,7 +22,7 @@ You don't need this whole manual to start. A new FM-1 plays at once, and gives y
 few seconds without a touch the header says one thing to try, and its button or keys blink (§2).
 
 **1. Press PLAY.** The break plays with its kick. **ALGORITHM** picks another break (it comes in at the end of the loop playing, with no gap),
-**SELECT** sets the tempo.
+**SEL held + SELECT** sets the tempo.
 
 **2. Play the white keys.** Each is a slice of the break. Tap one: that slice. Hold one: it loops in time until you let
 go. Play a few in turn: you are chopping.
@@ -204,7 +204,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
   SYNC (where they tap the tempo). **On EDIT, stopped**, the first four play the kick, the snare, the hat and the clap.
 - **What you turn you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never: nothing
   sounds on a stage that your hand didn't play.
-- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: GLO, SETUP; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
+- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: LFO, MASTER; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
   LFO.
 
 ### SEL and REC
@@ -312,6 +312,7 @@ bar plays. Stopped, at once. The built-in breaks, slowest first, two bars each, 
 | AMEN10 135, AMEN19 172, AMEN14 175 | The Winstons' Amen break, cut by Cyberworm (royalty free) |
 | UPDOWN 165 | An Amen from the Huge Amen pack, by Cyberworm (royalty free) |
 | FOCUZ 175 | Matt Green, "Focuz (DNGN DRGNS Remix)" |
+| SATAN 200 | The Satan, "Gangzta Cash" |
 
 Then come **your own breaks**, if you sent some from the site's Breaks page (§14). The order ALGORITHM goes through can
 be set there too, by dragging the breaks.
@@ -1021,7 +1022,7 @@ ones are on **SEL + K1–K4** on every page.
 ### Kick memories and built-in kicks
 
 The FM-1 holds **20 kicks**, KICK 1–20, each with everything below. **PRESETS** in the KICK menu (or **SEL + PRESETS**
-on any other page) picks the one playing. A new FM-1 starts with the built-in kicks in them, KICK 4 ROTTERDAM playing.
+on any other page) picks the one playing. A new FM-1 starts with the built-in kicks in them, KICK 1 playing.
 
 **The built-in kicks**, put on the kick selected by the **P** tab's K1 (its volume and steps kept):
 
@@ -1031,7 +1032,7 @@ on any other page) picks the one playing. A new FM-1 starts with the built-in ki
 | 909 DRIVE | The 909 driven, a little DISTO |
 | TECHNO | 39 Hz and a rumble |
 | EARLY HC | More body: the SUB saturated, uneven drive, DISTO |
-| ROTTERDAM | The classic gabber kick (the start) |
+| ROTTERDAM | The classic gabber kick |
 | INDUSTRIAL | Darker: GRIT through a ring modulator |
 | TERROR | ROTTERDAM with DISTO, a long clean tail, the low end lifted |
 | SPINE | TERROR with a rectified DISTO + and a shorter tail |
@@ -1516,7 +1517,7 @@ kept at the power-on too: slaved to a master, the whole set starts with it.
 
 | Knob | Does |
 | --- | --- |
-| K1 VIEW | WAVEFORM or SLICES, on PERFORM and GENERATOR (HOME held flips it in BEGINNER) |
+| K1 VIEW | WAVEFORM or SLICES, on PERFORM (SEL + HOME there does the same) |
 | K2 WAVE TYPE | The waveforms' colours: RGB, SERATO, 3 BAND, BLUE (the CDJ view, the kick's and drums' pictures) |
 | K3 WAVE ZOOM | How much of the past the CDJ view holds |
 | K4 BREAK TIME | NORMAL, HALF, HALF FAST, DOUBLE (§4) |
@@ -1569,7 +1570,6 @@ knobs rest for 3 seconds.
 | SPLITS | Every break's split OFF |
 | BREAK PATTERNS | BRK SEQ's BP1–BP16 empty |
 | SEL KEYS | The SEL and REC layers |
-| TRACK | This track's start and items' breaks |
 | SCREEN | The skin, screen effects, zooms and lights |
 | WIPE MEMORY | Every LOAF BREAKER save erased, before installing another firmware: install it next |
 | EVERYTHING | **RESET ALL**: everything as it came, all 64 patterns, saved at once |

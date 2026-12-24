@@ -25,7 +25,7 @@
   - *REC* is one rule for everybody (REC MODE is gone, `rec_bk()` always 1, the bit saved is left as it is): keys.md.
   - *SEL + FX off FX's page*: `fx_mute`, a byte in RAM, in app.c `fx_apply` where the wet goes to the chain, never `set.fx.wet`, which AUTO SAVE would keep at 0; FX blinks; the fader
     turned ends it; never on at a power-on. SEL locked, FX opens its page: a layer locked to play with one hand never mutes the set.
-  - *A PLAY without a sound* says why, once a PLAY: `play_why()` (SPEAKER IS OFF: GLO, SETUP, only when nothing else can be heard; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0: LFO).
+  - *A PLAY without a sound* says why, once a PLAY: `play_why()` (SPEAKER IS OFF: LFO, MASTER, where the knob is until S5 moves it to GLO, SETUP: `MU_SPK` moves with it; only when nothing else can be heard; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0: LFO).
   - *What is turned is heard* (public alone, `LAY_HEAR`): stopped, on EDIT's KICK or a drum, 140 ms after a knob rests, once; the level's knobs too; never while playing, never from the Studio's hand.
   - Switches in app/lb_layout.h: LAY_NO_PG2, LAY_SEL_TABS, LAY_REC1, LAY_REC_TAP (0 on the CUSTOMs), LAY_NO_HOLD, LAY_HEAR (0 there), LAY_MO_TAB.
   - Scenarios: **stage** (rule 8 on the thirty-eight tabs: what ALGORITHM moved is what the lower row, the row or the line lit says; round, both ways, ten detents), stagekick (the same, the KICK's
