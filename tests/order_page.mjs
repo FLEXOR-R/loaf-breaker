@@ -47,6 +47,7 @@ await page.addInitScript(() => {
   navigator.requestMIDIAccess = async () => ({ inputs: new Map([["i", input]]), outputs: new Map([["o", output]]) });
 });
 const fail = (m) => { console.error("order_page: FAIL " + m); process.exitCode = 1; };
+await page.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());   // (the site's visit counter: not from a test)
 await page.goto(`http://127.0.0.1:${port}/breaks/`);
 await page.click("#connect");
 await page.waitForSelector("#order .tile:nth-child(6)", { timeout: 15000 });
@@ -106,6 +107,34 @@ if (fw !== "AMEN10 135,DETEST 175,FOCUZ 175") fail("in the firmware, as the FM-1
 if (!(await page.$eval("#builtWhere", (e) => e.textContent))) fail("no word that the FM-1's breaks differ from the site's");
 const tags = await page.$$eval("#built .tag", (e) => e.map((x) => x.textContent).join());
 if (tags !== "AMEN10 135,UPDOWN 165,AMEN19 172,FOCUZ 175,DETEST 175,AMEN14 175") fail("built in: " + tags);
-if (!process.exitCode) console.log("order_page: read, a tile dragged between two, saved (6 0 5 1 2 3 4), ‹ ›, by tempo, as built; an added break's tile at once, dashed, dragged, gone with it; the built-in breaks as the FM-1 holds them");
+// (24 Dec 2026) the dashed place follows the pointer, never where a tile has got to in its slide: the slides made 20
+// times longer, the pointer resting (a pixel up and down) at each of 20 stops on its way: one place a stop
+await page.evaluate(() => {
+  const an = Element.prototype.animate;
+  Element.prototype.animate = function (k, o) { return an.call(this, k, { ...o, duration: o.duration * 20 }); };
+});
+const at = () => page.$eval("#order", (e) => [...e.children].findIndex((c) => c.classList.contains("ph")));
+const g = await (await page.$("#order .tile:nth-child(6)")).boundingBox();
+const h = await (await page.$("#order .tile:nth-child(2)")).boundingBox();
+await page.mouse.move(g.x + 30, g.y + g.height / 2);
+await page.mouse.down();
+let hops = 0, last = 0;
+for (let i = 1; i <= 20; i++) {
+  const x = g.x + 30 + (h.x + 10 - g.x - 30) * i / 20, y = g.y + g.height / 2 + (h.y - g.y) * i / 20;
+  await page.mouse.move(x, y);
+  last = await at();
+  for (let j = 1; j <= 6; j++) {
+    await page.mouse.move(x, y + (j & 1));
+    const k = await at();
+    if (k !== last) { hops++; last = k; }
+  }
+}
+await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
+await page.mouse.up();
+if (hops) fail(`the dashed place hopped ${hops} times under a pointer at rest`);
+if (last !== 1) fail("the dashed place while the others slide: " + last);
+await page.waitForFunction(() => { for (const a of document.getAnimations()) a.finish(); return !document.querySelector(".tile.drag"); });
+if ((await names())[1] !== "AMEN14 175") fail("dragged while the others slide: " + await names());
+if (!process.exitCode) console.log("order_page: read, a tile dragged between two, saved (6 0 5 1 2 3 4), ‹ ›, by tempo, as built; an added break's tile at once, dashed, dragged, gone with it; the built-in breaks as the FM-1 holds them; one dashed place a stop while the others slide");
 await browser.close();
 srv.close();
