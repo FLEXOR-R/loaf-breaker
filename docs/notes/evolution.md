@@ -55,3 +55,13 @@
   made in a LAB or with ROOM (0.9.138 with those two silenced plays it sample for sample as here); the player's own breaks keep their numbers.
   FLEXOR's BLACK save: its twenty kicks, 22 gestures and 6 mixes the same samples (C1, the chain, is one detent left of P1 instead of eight: the wheel
   skips what is empty), and put back into today's BLACK after two SAVEs here, all twenty again.
+- **HOME's three first pages on their doors** (24 Dec 2026, step S1b, branch `next-s1b`): PERFORM (ui/home.c), KICKS (ui/kkeys.c), BRK SEQ (ui/global.c); SPLIT and
+  CHAOS are S5's. What changed for a hand is in kick-keys.md and brkseq-chaos.md; what a hand has where it was: every knob but BRK SEQ's K4 (LOAD and COPY
+  went, CLEAR stayed), the white and the black keys, PRESETS and ALGORITHM. What moved: SELECT is the tabs (the tempo with SEL), SEL + HOME the other view.
+  1.3 KB of the FM-1's room for the three with the old branches out of main.c, 32 B of SRAM; the stacks the same.
+  Decided where the plan was silent, to be told to FLEXOR if they meet it: THE BREAK's flag is saved in a spare bit for the power-on on a pattern that says
+  SAME; on THE BREAK and on an empty BP a knob with no step to work on waits instead of writing something; LATCH waits on CHAIN; MIX's white keys do nothing;
+  the BSQ key on THE BREAK gives the BP of before for as long as one doesn't press it again.
+  0.9.138 opens a save with THE BREAK as SAME, a SAVE there keeps the byte, and here it is THE BREAK again (measured both ways).
+  Seen and left: with the FM-1 stopped a new FM-1's PERFORM is black until something plays (WAVEFORM, `bk[BK_VIEW]` 0), where the slices would show
+  what the page is for: S6's factory to say; KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.

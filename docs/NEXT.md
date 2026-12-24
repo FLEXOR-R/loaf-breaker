@@ -47,9 +47,19 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   afterwards, on a layout without their key.
 - Repairs: a pattern chain stopped on its second place starts again in time (it played its first place twice), and a
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
-  pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. BRK SEQ:
-  COPY of a preset plays the same slices (its PICK kept), and a preset you change says once that K4 COPY keeps it. A
+  pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › ASSIGN's PRESET
   1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. KICK › PRESET turned from a COPY K to a
   built-in kick gives that kick alone, nothing of the copied one left. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts.
+- **HOME, two pages to play from, one press apart**: PERFORM, and HOME again KICKS; again, PERFORM. SELECT turns HOME's five
+  tabs, PERFORM KICKS SPLIT BRK SEQ CHAOS (the tempo is SEL + SELECT, here as everywhere). **SEL + HOME** is the page's
+  other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's two bars or one.
+- **BRK SEQ, THE BREAK**: PRESETS begins with it, left of BP1: the break as it was recorded while this pattern plays, so one
+  pattern can have BRK SEQ and the next the bare break.
+- **BRK SEQ, nothing you write gets lost**: change a ready one (AMEN, RUSH ..) and it goes on as your first empty BP, the
+  screen says which. **SEL + ARP** copies a BP, on another it pastes; **SEL + REC** empties the row's sixteen steps, and
+  pressed again at once brings them back. LOAD (the FX row's K4) and COPY (MIX K4 to the right) are gone with it; CLEAR
+  stays, five detents left.
+- **KICKS: KICK KEYS OFF is a pause.** A rhythm you latched waits while the keys are slices, and plays again when KICK
+  KEYS comes back on. SEL held, the white keys go on playing the rhythms: SEL's knobs and black keys under the other hand.
