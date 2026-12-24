@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MPL-2.0
 # What the CI runs beside the scenarios (24 Dec 2026: loaf.yml's own steps, and by hand):
-#   sim    the texts' framing (tools/layout_check.sh), a break change's holes (tests/glide_holes.sh; not on an edition), the
-#          update loader's screen on a stand-in panel
+#   sim    the texts' framing (tools/layout_check.sh), a break change's holes, a page's door alone on its page (tests/glide_holes.sh,
+#          doors_alone.sh; not on an edition), the update loader's screen on a stand-in panel
 #   tests  the site's pages and links, tests/*.sh (an edition runs those that hold for it)
 # Judged as the scenarios are (tools/ci.py): one that falls and is in tests/ci_falls.txt is a warning, one that falls and isn't is the
 # error. JOBS: layout_check's scenarios at a time. ./build.sh --host first (atelier_page: the package too).
@@ -33,6 +33,7 @@ export -f loader; export S T
 if [ "$P" != tests ]; then
     run layout tools/layout_check.sh app/build/layout
     [ "$E" != public ] || run glide_holes sh tests/glide_holes.sh
+    [ "$E" != public ] || run doors_alone sh tests/doors_alone.sh
     run loader bash -c loader
 fi
 if [ "$P" != sim ]; then

@@ -1531,6 +1531,7 @@ static void input(void)
 {
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms() | 1u, i, sel_now = btn >> B_SEL & 1u;   /* (odd: app_frame) */
     uint32_t raw;                        /* (0.9.50: the keys as pressed; keys without SEL WHITE's held) */
+    const page_t *dr;
     uint32_t kdn, kup, bdn, lus = 0u;    /* (lus: KICK › MORE › LEVEL's MATCH ALL stopped by this pass, its kick + 1) */
     bkm_seq++;                           /* (9 Dec 2026: the keys' functions afresh this frame: bkf_mask) */
     pb_note();                           /* (18 Dec 2026: the tab shown, its page's place) */
@@ -1619,7 +1620,7 @@ static void input(void)
                 btn &= ~(1u << b);
                 continue;
             }
-            if (!pg_on() && ui.page == PG_OVL && BK_SL_PAGE) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
+            if (ui.page == PG_OVL && BK_SL_PAGE && !pg_on()) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
                                           * sur sel black et rec"): on ARP › SEL BLK / REC BLK, OCT- / OCT+ pick themselves,
                                           * as a black key there does; the pitch and their functions untouched */
                 if (h && !(oct_prev >> o & 1u)) {
@@ -1707,10 +1708,13 @@ static void input(void)
         if (kdn & 1u << WK[i] && btn & 1u << B_SEL && !drum_hear_key(i))
             ui.tap_combo = 1u;
     ovl_keys(keys, kdn);                 /* the OVERLAY page's white keys (and the latched ones, any page) */
+    dr = pg_on();
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
+        if (i && (kdn | kup) >> WK[i - 1u] & 1u)
+            dr = pg_on();                /* (that key may have changed the page; else looked up once a pass, not sixteen times) */
         if (((kdn >> WK[i] & 1u) && pg_white(i, 1u)) || ((kup >> WK[i] & 1u) && pg_white(i, 0u)))
             continue;                    /* (a door's; what it leaves are the slices) */
-        if (pg_on())
+        if (dr)
             goto slice;
         if (ui.page == PG_OVL)
             continue;
