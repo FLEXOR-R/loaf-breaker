@@ -78,6 +78,25 @@ key w0 down
 key w0 up
 wait 100
 expect peak_db_min -30
+# a knob that goes both ways has its bar from the middle, nothing lit at rest (+ 1000 here); one that goes one way, from the left
+pg DIST 3
+wait 60
+expect kmid0 1050
+turn K1 -10 5
+wait 60
+expect kmid0 1040
+turn K1 10 5
+pg BODY 1
+wait 60
+expect kmid0 1050
+expect kmid3 1050
+expect kmid1 <1000
+pg EQ 1
+wait 60
+expect kmid0 1050
+pg PRESET 1
+wait 60
+expect kmid2 1050
 # the knobs, by their addresses
 pg PRESET 0
 kpall

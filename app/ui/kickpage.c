@@ -15,6 +15,7 @@ enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0
                                          /* no card; the band an EQ's page has in hand; MORE's setting; the CUSTOMs' METER and 2ND CORE, which are
                                           * no part's; from K_O the four knobs MOTEUR 2 took, still heard: SCREAM's three of before HIT, FADE and
                                           * TAME (17.2 .. 17.4), the SUB's TONE where a type has COLOUR (1.4) */
+#define K_TABLE (uint8_t)(LB_CUT_WT ? 0xFFu : K_(46, 4))   /* (WAVE's TABLE: the CUSTOMs have CLASSIC alone, no card) */
 static const uint8_t KN[KD_N][4] = {
     {K_(32, 1), K_(32, 2), K_(32, 3), K_(32, 4)},   /* SOUND */
     {K_(51, 1), K_(51, 2), K_(51, 3), K_(51, 4)},   /* MAKE */
@@ -39,7 +40,7 @@ static const uint8_t KN[KD_N][4] = {
     {K_(39, 1), K_(39, 2), K_(39, 3), K_(39, 4)},   /* WRECK */
     {K_(37, 1), K_(37, 2), K_(37, 3), K_(37, 4)},   /* XSUB */
     {K_(50, 4), K_(50, 1), K_(50, 2), K_(50, 3)},   /* LAST */
-    {K_(46, 1), K_(46, 2), K_(46, 3), K_(46, 4)},   /* WAVE */
+    {K_(46, 1), K_(46, 2), K_(46, 3), K_TABLE},     /* WAVE */
     {K_(45, 1), K_(45, 2), K_(45, 3), K_(45, 4)},   /* DRIVE ENV */
     {K_(35, 1), K_(35, 2), K_(35, 3), K_BAND},      /* PRE EQ: LOW's; MID 36, HIGH 38 */
     {K_(49, 2), K_(49, 3), K_(49, 4), K_(49, 1)},   /* MID EQ */
@@ -63,7 +64,7 @@ enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_P
        MR_N };
 static const uint8_t MR_K[MR_N][4] = {   /* its knobs; its own page while it is in use (0: none) */
     {K_(5, 1), K_(5, 3), K_(5, 4), KD_GRIT}, {K_(30, 1), K_(30, 2), K_(30, 3), KD_STACK}, {K_(45, 1), K_(45, 2), K_(45, 3), KD_DENV},
-    {K_(33, 1), K_(33, 3), K_(33, 4), KD_TOK}, {K_(46, 1), K_(46, 3), K_(46, 4), KD_WAVE}, {K_(2, 1), K_(2, 2), K_(2, 4), 0u},
+    {K_(33, 1), K_(33, 3), K_(33, 4), KD_TOK}, {K_(46, 1), K_(46, 3), K_TABLE, KD_WAVE}, {K_(2, 1), K_(2, 2), K_(2, 4), 0u},
     {K_(6, 1), K_(6, 2), K_(6, 4), 0u}, {K_(8, 1), K_(8, 2), K_(8, 4), 0u}, {K_(4, 1), K_(4, 2), K_(4, 4), 0u},
     {K_(15, 4), K_(16, 4), K_NO, 0u}, {K_(28, 3), K_(20, 1), K_NO, 0u}, {K_(20, 4), K_NO, K_NO, 0u}, {K_(3, 4), K_NO, K_NO, 0u},
     {K_(26, 1), K_(26, 2), K_(26, 3), 0u}, {K_O, K_O + 1u, K_O + 2u, 0u}, {K_O + 3u, K_NO, K_NO, 0u},
@@ -473,8 +474,13 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
 }
 static float kp_norm(uint32_t p, uint32_t k)
 {
-    uint32_t a = kp_addr(p, k);
+    static const uint8_t MID[] = {K_(18, 1), K_(18, 3), K_(18, 4), K_(19, 4), K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4), K_(35, 1),
+                                  K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3)};
+    uint32_t a = kp_addr(p, k), i;
     const kick_layer_t *l = ld_at(p, a);
+    for (i = 0; i < sizeof MID; i++)
+        if (MID[i] == a)
+            foot_bip = 1u;               /* (both ways: its bar from the middle, none at 0) */
     if (kp_heard(a) && kp_wait(p, k) == kp_heard(a))
         foot_bip = 4u;                   /* (to be read: not dimmed) */
     if (a == K_SET && !mr_on(mr_at))
@@ -484,7 +490,7 @@ static float kp_norm(uint32_t p, uint32_t k)
         foot_bip = (uint8_t)((foot_bip & 1u) | 2u);
         return v;
     }
-    if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip)
+    if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip > 1u)
         return -1.0f;
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
@@ -1034,6 +1040,12 @@ static int kp_probe(const char *name, int *v)   /* mrat: MORE's setting, its pla
         return *v = mr_at, 1;
     if (!strcmp(name, "kdim"))           /* (MORE's K1 dim: a setting the kick doesn't use) */
         return *v = pg_part() == KD_MORE && !mr_on(mr_at), 1;
+    if (!strncmp(name, "kmid", 4u) && name[4] >= '0' && name[4] <= '3') {   /* (that card's bar, %, + 1000 from its middle) */
+        float f = (foot_bip = 0u, kp_norm(pg_part(), (uint32_t)(name[4] - '0')));
+        *v = (f < 0.0f ? -1 : (int)(f * 100.0f + 0.5f)) + (foot_bip & 1u ? 1000 : 0);
+        foot_bip = 0u;
+        return 1;
+    }
     if (!strncmp(name, "kqb", 3u) && (name[3] == '0' || name[3] == '1'))
         return *v = kq_b[name[3] - '0'], 1;
     if (!strncmp(name, "kfxt", 4u) || !strncmp(name, "kfxp", 4u)) {   /* (its FX1's, FX2's effect; its first knob, %) */
