@@ -1320,8 +1320,8 @@ static char *ea_cards(char *t, const uint8_t *c)   /* four cards {name 12, text 
 /* a scenario's: `edxscan`: every value every setting can take, for the Studio's lists (tools/studio_opts.py --sim): each asked as the Studio asks
  * it, turned down to its end, then up, a line a setting {"a": its address, "n": its name, "k": the first knob's value then, "w": 1 it goes
  * round, "v": [..]}; again for each value of the first knob where that one is a choice. Each in a copy of the machine (fork): nothing moves */
-#include <sys/wait.h>
-#include <unistd.h>
+extern int fork(void), waitpid(int, int *, int);   /* (by hand: base's plat_host.c defines __attribute__ away, so a system header read here for */
+extern void _exit(int);                            /* the first time gives its inline functions out whole, each calling itself: read, confstr ..) */
 typedef struct { char a[20]; uint8_t cmd, b[5], at; } es_t;   /* (at: where its four cards start in the answer) */
 static uint8_t es_buf[1400];
 static const char *es_ask(const es_t *e, uint32_t kn, int32_t d)   /* its answer's card kn, the text; 0: no such card */
@@ -1383,7 +1383,7 @@ static void es_one(const es_t *e)
     uint32_t i, j, n, m;
     int r, st;
     char first[17];
-    pid_t p;
+    int p;
     for (j = 0; j < 4u; j++) {
         fflush(stdout);
         if ((p = fork()) == 0) {
@@ -1432,7 +1432,7 @@ static void es_all(int on)               /* (on: once more with what others wait
     static char v[64][17];
     uint32_t i, j, n;
     int st;
-    pid_t p;
+    int p;
     es_t e;
     for (i = 0; on && i < sizeof ON / sizeof ON[0]; i++) {
         e = ON[i][0] ? (es_t){.cmd = 13u, .b = {2u, ON[i][0], ON[i][1], 0u, 0u}, .at = 4u} : (es_t){.cmd = 8u, .b = {0u, ON[i][1], 0u, 0u, 0u}, .at = 2u};
@@ -1498,7 +1498,7 @@ static int ed_cmd(const char *cmd, const char *a, const char *b)
     (void)b;
     if (!strcmp(cmd, "edxscan")) {
         for (p = 0; p < 2u; p++) {
-            pid_t q;
+            int q;
             int st;
             fflush(stdout);
             if ((q = fork()) == 0) {
