@@ -150,4 +150,6 @@
   - **The rooms' values were raised after a measure** (AMEN14 175, FLEXOR's save, the kicks held out; the room alone against the break in the break's quietest quarter): by the SPEC's guesses ROOM -24.6 dB, SNARE ROOM -24.1, HAT DUB -22.4, SNARE DUB
     -17.8: nobody hears that. ROOM's REVERB 28 to 60, SNARE ROOM's 46 to 70, HAT DUB's ECHO 40 to 60, SNARE DUB's 56 to 66, and what TAKES picks goes in twice as strong (`spc_push`, x 2: a few hits a bar, the rest of
     the break covers what rings): all seven are 8 to 13 dB under. In FLEXOR's own mix (BREAK 55, KICK 100) their kick is 17 dB over the break and covers any room: it is heard in a KIL. To be judged by FLEXOR on the TEST.
+  - A save made here, then SAVEd by 0.9.138 (which plays it dry): its set2 ends after the first of the four bytes (3,800 B of the object), and the ECHO came back without its REVERB.
+    app_init: an object shorter than set2 has SPACE OFF, whole (25 Dec 2026).
   - The Studio knows them by number: page 2, 0-3 the chain's slots, 4 and 5 the kick's, 6 SPACE (studio.c, tests/edxall.lst). Scenario spacesave; probes sproom, sp0-3, fxlit; command `spaceold a,b,c,d`.

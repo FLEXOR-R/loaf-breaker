@@ -4982,6 +4982,8 @@ void app_init(void)
             if (n >= (int)(sizeof klab + 4u) && !memcmp(lb_bu_buf + sizeof klab, &set2.magic, 4u))
                 memcpy(&set2, lb_bu_buf + sizeof klab,
                        (uint32_t)n - sizeof klab < sizeof set2 ? (uint32_t)n - sizeof klab : sizeof set2);
+            if (n < (int)(sizeof klab + sizeof set2))
+                set2.space[0] = 0u;      /* (a SAVE of 0.9.138 ends after the first of SPACE's four: the ECHO alone came back, no REVERB) */
 #if LB_AG
             ag_fix();
 #endif
