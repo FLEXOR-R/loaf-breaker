@@ -4,6 +4,9 @@
 # saved. SCREEN's K3 and K4 (SCREEN FX's until 0.9.96) do nothing to them. (Two kinds in one save: mixpairs)
 #   app/build/host/loaf-breaker_host tests/scenarios/filters.txt app/build/scenarios
 wait 4200
+# (HOME's two filters at rest, MASTER's header says that none of it is heard, scenario stranger3: the break's is put to work first)
+turn K2 5 30
+wait 100
 expect bft 0
 expect freso 0
 expect dft 0
