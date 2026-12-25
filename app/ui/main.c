@@ -1634,7 +1634,7 @@ static void input(void)
         ag.t = now;
 #endif
         if (LUALL_R && (LB_AG ||
-                       !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && ui.page == PG_KICK && lu_page()))) {
+                       !(k >= EN_K1 && k <= EN_K4 && !btn && !keys && !rec_mod() && lu_page()))) {
             lus = LUALL_R;                /* (18 Dec 2026: MATCH ALL: LEVEL's own K1-K4 alone wait for its end, lu_turn;
                                           * any other turn stops it first, as a press) */
             lu_all_stop();
@@ -1652,7 +1652,7 @@ static void input(void)
             lb_hw_sel = 0;               /* (the FM-1's SELECT: every detent the tempo, then the VST's own again) */
 #endif
     }
-    if (lus && !(ui.page == PG_KICK && lu_page()))
+    if (lus && !lu_page())
         lu_stop_say(lus - 1u);           /* (MATCH ALL stopped by a press or a turn that left LEVEL: said last, over the
                                           * page's name, as when the page is left otherwise: lu_run) */
     for (i = 0; sp && !slices_page() && i < 16u; i++)   /* (white keys held into a page where they play no slices: the engine's loops go) */
@@ -2045,8 +2045,9 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * (SEL + K, REC + K, a held key's BRK FLT / DRUM FLT); the same on both: no frame, the card as the page's */
 static int32_t page_sk(uint32_t i)
 {
-    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (HOME: GATE, BRK FLT, DRUM FLT, then HOME K4's) */
-    if (ui.page != PG_HOME || (i <= 1u && ui.hkick))
+    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; KICKS its last two) */
+    uint32_t r = pg_row();
+    if (r != R_PF && (r != R_KK || i <= 1u))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }
@@ -2220,6 +2221,7 @@ void app_frame(void)
 {
     brk_status_t st;
     const brk_break_t *b;
+    const row_t *pg;                     /* (the line on the screen) */
     uint32_t now, hdr, rain_m;
     uint8_t dr_d, dr_h;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
@@ -2322,11 +2324,6 @@ void app_frame(void)
         if (set2.un_tag == UN_TAG && set2.un_base != own_at())
             head_say(HD_ALIEN, 5000u);
     }
-    if ((ui.page == PG_TRACK) != (ui.drawn_page == PG_TRACK)) {   /* into or out of ENV: the whole screen again */
-        lcd_fill(0, 44, 240, 148, C_BLACK);
-        ui.redraw = RG_ALL;
-    }
-    ui.drawn_page = ui.page;
     if (build_p >= 0.0f && trk_drop_brk() && !ui.drop_asked) {   /* LOAF BREAKER
                                           * (crossbreed): MORE's DROP BRK asked for in the bar that ends in the drop
                                           * (break_poll swaps it in on the drop's step) */
@@ -2589,17 +2586,18 @@ void app_frame(void)
         }
     }
 #endif
-    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || ui.page == PG_KICK ||
-                         ui.page == PG_FX || (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
-                                          * scrolling wave's work in the render, only where it shows) */
+    pg = &ROW[pg_row()];
+    scope_on = (uint8_t)(LB_NOBRK || (1u << D_PF | 1u << D_KK | 1u << D_KP | 1u << D_KO | 1u << D_FX | 1u << D_SP) >> pg->door & 1u ||
+                         (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (the wave that scrolls, the live kick, an effect's: their work in
+                                          * the render only where they show; 0.9.43: the editor's LIVE view) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
         brk_status_t ps;
         brk_status(&ps);
         poly_frame(&ps);
     }
-    if (!KO_ON && now - ui.panel_drawn >= ROW[pg_row()].ms)
+    if (!KO_ON && now - ui.panel_drawn >= pg->ms)
         ui.redraw |= RG_BLOCKS;          /* (a page's picture is drawn as often as its line says) */
-    brk_fx_watch(ui.page == PG_FX ? fx_foc() : BRK_FX_ALL);   /* (the engine meters that slot alone) */
+    brk_fx_watch(fx_seen());             /* (the engine meters that slot alone) */
     {                                    /* the overload guard shed a slot: say so */
         static uint32_t shed_seen;
         uint32_t sh = brk_fx_shed();
@@ -2673,19 +2671,7 @@ void app_frame(void)
     /* the header's own state: playing, the tempo, the break */
     if (!st.playing)
         ui.seq_manual = 0u;
-    if (ui.page == PG_SEQ && st.playing && !ui.seq_manual && !ui.note_key && !SEQ_BRK && !(bk_seq() & 1u)) {   /* LOAF BREAKER: a lane of 32 or 64
-                                          * steps: the keys show the bar playing (ALGORITHM, SEQ again: not, until
-                                          * stopped) */
-        const pat_t *p = &pats.p[set.pattern % NPAT];
-        uint32_t sl = ui.seq_lane % NSEQL, n = lane_len(p, sl) / 16u, bar, want;
-        bar = sl < SL_KICK ? (st.step >= 16 ? 1u : 0u) : st.bar64 >= 0 ? (uint32_t)(st.bar64 >> 4) % n : 0u;
-        want = sl - SL_BAR[sl] + bar;
-        if (n > 1u && want != sl && want < NSEQL && (want >= SL_KICK ? 1 : lane_ok(want))) {   /* (0.234: not onto a
-                                          * break row hidden) */
-            ui.seq_lane = (uint8_t)want;
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        }
-    }
+    seq_follow(&st);
     hint_frame(now);
     if (!LB_CUT_MOTION)
         mo_frame(&st);                   /* (0.9.85: the pattern's MOTION, a step at a time) */
@@ -2731,28 +2717,16 @@ void app_frame(void)
         draw_meter();
         ui.meter_drawn = now;
     }
-    {                                    /* LOAF BREAKER: SEQ left, its grid's top goes: the waveform back */
-        static uint8_t last_page;
-        if (ui.page != last_page && (last_page == PG_SEQ || last_page == PG_KICK || last_page == PG_PERC ||
-                                     last_page == PG_GLOBAL))   /* (and the KICK menu's picture, the drums' (24 Dec
-                                          * 2026: theirs stayed on the next page until PLAY), GLOBAL's top) */
-            ui.redraw |= RG_WAVE;
-        last_page = ui.page;
+#ifdef PLAT_HOST
+    {                                    /* (whoever puts another page on the screen has it all drawn, as pg_go: nothing looks for it here) */
+        static const row_t *was;
+        if (was && pg != was && (~ui.redraw & (RG_WAVE | RG_FOOT))) {
+            printf("FAIL a page changed and nobody asked for it: line %d after %d\n", (int)(pg - ROW), (int)(was - ROW));
+            host_fails++;
+        }
+        was = pg;
     }
-    {                                    /* (1 Dec 2026: BRK SEQ's short wave, its grid and its foot in or out: all again) */
-        static uint8_t last_pl;
-        uint8_t tp = PL_PAGE;
-        if (tp != last_pl)
-            ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
-        last_pl = tp;
-    }
-    {                                    /* (24 Dec 2026: a door's page in or out, its heights its own: all again) */
-        static uint8_t last_lay;
-        uint8_t l = (uint8_t)pg_lay();
-        if (l != last_lay)
-            ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
-        last_lay = l;
-    }
+#endif
     {                                    /* LOAF BREAKER: the screen's rows known (rows_send) forgotten on a whole redraw
                                           * and every 2 s, whatever else drew on it then shown right again */
         static uint32_t forget_t;

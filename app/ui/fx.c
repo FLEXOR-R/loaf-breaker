@@ -123,6 +123,7 @@ static brk_fxslot_t *fx_sl(uint32_t k)
 static brk_fxx_t *fxx_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.fxx[k] : &set.kfxx[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static brk_mbc_t *mbc_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.mbc[k] : &set.kmbc[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static uint32_t fx_foc(void) { return ui.fx_focus < BRK_FX_ALL ? ui.fx_focus : 0u; }
+static uint32_t fx_seen(void) { return ui.page == PG_FX ? fx_foc() : BRK_FX_ALL; }   /* (on the screen; none: BRK_FX_ALL) */
 /* what is in slot k; a number this version hasn't (another's save): EMPTY, as the engine plays it, the save's left as it is */
 static uint32_t fx_ty(uint32_t k) { return fx_sl(k)->type < BRK_NFXT ? fx_sl(k)->type : (uint32_t)FXT_EMPTY; }
 /* a slot's switch (a save of BEGINNER's keeps the third and the fourth silent, each until a hand is on it: fx_wake, app.c fx_apply); heard

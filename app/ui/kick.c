@@ -267,7 +267,7 @@ static int co_page(void) { return KPQ(KP_CPU); }
 #define CO_PIC (LAY_CPU && co_page())    /* (24 Dec 2026: its page is the CUSTOMs', MORE's SYSTEM; elsewhere its knobs answer the Studio alone) */
 #define KP_PART_LOUD (KP_BASE + 37u)     /* (17 Dec 2026, FLEXOR: "un procédé fiable pour avoir un volume similaire sur mes
                                           * kicks") MORE's LEVEL, last */
-static int lu_page(void) { return KPQ(KP_LOUD); }
+static int lu_page(void) { return ui.page == PG_KICK && KPQ(KP_LOUD); }
 #define KP_PART_MEQ (KP_BASE + 38u)      /* (19 Dec 2026, FLEXOR: "le moteur de kick ultime", GABBERKIX's ideas: an EQ
                                           * between the drive and DISTO, a clip of the whole kick) DIST's MID EQ, GLUE */
 #define KP_PART_GLUE (KP_BASE + 39u)
@@ -2274,16 +2274,13 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
     lu_job_t *jb = lu_job();
     float b[128];
     uint32_t h, rl, need, t0 = plat_ms(), m, j, f;
-    int shown = ui.page == PG_KICK && lu_page();
+    int shown = lu_page();
 #ifdef PLAT_HOST
     uint32_t sl = 0u;
 #endif
     if (!CUT_LUALL && (lu_on & LU_ASK)) {                /* (MATCH ALL asked: begun here, where the page is the FM-1's own) */
         lu_on &= (uint8_t)~LU_ASK;
-        if (!shown && NOVICE)            /* (18 Dec 2026: the Studio's, the FM-1 in BEGINNER: no LEVEL on its KICK
-                                          * menu, EXPERT first) */
-            easy_no("MATCH ALL");
-        else if (!shown)
+        if (!shown)
             app_say("MATCH ALL", "OPEN LEVEL ON THE FM-1");
         else if (playing_now())
             app_say("MATCH ALL", "STOP FIRST");

@@ -562,7 +562,7 @@ static void lane_knob(int i, int32_t d)
     app_say(LANE_NAME[i & 3], t);
 }
 /* a drum's whole row, every bar it plays, a step later or earlier, round, its steps' own settings with it: K2 */
-static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' (FOLLOW, main.c) */
+static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' */
 {
     return sl < SL_KICK ? PAT_STEPS : 16u * sl_bars(p, sl);
 }
@@ -599,6 +599,20 @@ static void seq_rotate(int32_t d)
     set_dirty = 1u;
     app_say("ROTATE", d > 0 ? "A STEP LATER" : "A STEP EARLIER");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void seq_follow(const brk_status_t *st)   /* (each frame) FOLLOW: SEQ playing, a lane of 32 or 64 steps: its keys, its row show the bar
+                                          * that plays (once ALGORITHM or SEQ has picked one: not, until stopped) */
+{
+    const pat_t *p = pat_now();
+    uint32_t sl = ui.seq_lane % NSEQL, n = lane_len(p, sl) / 16u, bar, want;
+    if (ui.page != PG_SEQ || !st->playing || ui.seq_manual || ui.note_key || SEQ_BRK || bk_seq() & 1u)
+        return;
+    bar = sl < SL_KICK ? (st->step >= 16 ? 1u : 0u) : st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) % n : 0u;
+    want = sl - SL_BAR[sl] + bar;
+    if (n > 1u && want != sl && want < NSEQL && (want >= SL_KICK ? 1 : lane_ok(want))) {   /* (0.234: not onto a break row hidden) */
+        ui.seq_lane = (uint8_t)want;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    }
 }
 /* SEL + ARP on PATTERN (24 Dec 2026, SPEC 2.3; SEQ held + a white key 1-4 before): the bar in hand copied, its steps' settings and notes with it; on another
  * one, of any pattern, pasted: a drum's onto a drum's, the break's onto the break's, a kick's onto a key of KICK KEYS too (kq_copy). A copy of the

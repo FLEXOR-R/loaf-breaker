@@ -1355,7 +1355,6 @@ static struct {
     uint8_t rec;                         /* REC: white keys and MIDI notes write into the pattern as it plays */
     uint8_t help;                        /* SEL pressed alone: the SEL combinations on the strip, until the next press */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
-    uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
     uint8_t pgr, pgp;                    /* (ui/page.c: the line shown + 1 and its part, as its door was last told) */
     uint8_t pgl[ROWS], pgb[10], pgw[16]; /* (the part each line was left on; the line + 1 each button was, EDIT's groups apart; the line

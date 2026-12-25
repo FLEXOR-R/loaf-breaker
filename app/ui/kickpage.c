@@ -701,8 +701,9 @@ static const page_t KP_DOOR = {.say = KP_SAY, .part = KP_PART, .here = kp_here, 
 #ifdef PLAT_HOST
 static const char *ko_name(uint32_t p, uint32_t k)
 {
+    const char *w = ui.page == PG_KEQ ? KEQ_NAME[ui.keq_part & 1u][k] : ui.page == PG_KICK ? kick_knob_name((int)k) : "";
     (void)p;
-    return ui.page == PG_KEQ ? KEQ_NAME[ui.keq_part & 1u][k] : ui.page == PG_KICK ? kick_knob_name((int)k) : 0;
+    return w[0] ? w : 0;                 /* (a part whose page is out: no card, nothing turned) */
 }
 static void ko_value(uint32_t p, uint32_t k, char *t)
 {
