@@ -319,13 +319,17 @@ wait 200
 # 10 EDIT: the snare, the hat, the break
 pg SNARE 0
 wait 300
-turn PRESET 1
-wait 2500
+turn PRESET 2 60
+wait 3500
 card K1 SOUND=OWN
+texts
+wait 100
+expect_text GABBER
 shot man_drum-snare.png
 pg HAT 1
 wait 4500
-card K4 OH_DECAY=724_MS
+card K2 NOISE=85%
+card K4 OH_DECAY=424_MS
 shot man_drum-hat.png
 pg BREAK
 wait 4500

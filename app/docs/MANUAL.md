@@ -766,7 +766,8 @@ They play under the break with the kick, on the pattern's rows (§7). A tab each
 | **SHAPE**, the clap | TUNE | TONE | SPREAD, its bursts | DIRT |
 
 **SOUND**'s wheel: at its left end **OWN**, the drum as you found it; then **BREAK 1–4**, real hits of the break playing, its snares, its
-hats, its ghost notes; then the ready ones; last, your own sample (§14).
+hats, its ghost notes; then the ready ones; last, your own sample (§14). On a real hit, SHAPE's TUNE is in
+semitones and there is no SNAP, NOISE, CUT or SPREAD: those shape the ready ones.
 
 | Drum | The ready ones |
 | --- | --- |
