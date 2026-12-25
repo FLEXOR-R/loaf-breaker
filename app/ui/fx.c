@@ -50,18 +50,14 @@ static void bmx_turn(int i, int32_t d)
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
         int32_t v = (int32_t)bmx_lv((uint32_t)i), n = v + (d > 0 ? 3 : -3);
         uint16_t now = (uint16_t)plat_ms();
-        if (v == 50 && BMX_LK == (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0)) && (uint16_t)(now - BMX_LT) < 500u) {
-            set2.ptest[8] = (uint8_t)now;   /* (still turning on past 0 dB: held) */
-            set2.ptest[9] = (uint8_t)(now >> 8);
+        uint8_t way = (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0)), was = BMX_LK;
+        BMX_LK = 0u;
+        if ((v == 50 && was == way && (uint16_t)(now - BMX_LT) < 500u) ||   /* (still turning on past 0 dB: held) */
+            (v > 50 && n <= 50) || (v < 50 && n >= 50)) {
             n = 50;
-        } else {
-            BMX_LK = 0u;
-            if ((v > 50 && n <= 50) || (v < 50 && n >= 50)) {
-                n = 50;
-                BMX_LK = (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0));
-                set2.ptest[8] = (uint8_t)now;
-                set2.ptest[9] = (uint8_t)(now >> 8);
-            }
+            BMX_LK = way;
+            set2.ptest[8] = (uint8_t)now;
+            set2.ptest[9] = (uint8_t)(now >> 8);
         }
         bmx_b[i] = (uint8_t)(1 + clamp(n, 0, 100));
     } else
@@ -929,7 +925,8 @@ static void fx_new(uint32_t k, uint32_t t, int mem)   /* effect t in slot k: as 
  * the wheel no longer has it (MFX_HID). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
  * a slot, the kick's two the kick's; forgotten at a power-on, a restore, a RESET) */
 static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, else whose: fx_of) */
-static uint8_t fx_of(void) { return (uint8_t)(1u + (FX_KICK() ? set.kslot : 0u)); }   /* (the chain's, or this kick's) */
+static uint8_t fx_of(void) { return (uint8_t)(fx_foc() << 5 | (1u + (FX_KICK() ? set.kslot : 0u))); }   /* (the slot in hand: the chain's, or
+                                          * this kick's) */
 static void fx_type_turn(int32_t d)
 {
     static const uint8_t W[BRK_NFXT] = {FXT_EMPTY, FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP, FXT_FILTER, FXT_PUNCH, FXT_FLANGER, FXT_RING,
@@ -967,7 +964,7 @@ static void fx_type_turn(int32_t d)
 }
 
 /* SEL + REC: the effect in hand as it came, forgotten as it was; again within 4 s: as it was */
-static struct { fx_all_t a; uint32_t t; uint8_t slot, of; } fx_undo;
+static struct { fx_all_t a; uint32_t t; uint8_t of; } fx_undo;
 static void fx_reset(void)
 {
     uint32_t k = fx_foc(), t = fx_sl(k)->type;
@@ -976,13 +973,12 @@ static void fx_reset(void)
         foot_say(FX_NONE);
         return;
     }
-    if (fx_undo.t && plat_ms() - fx_undo.t < 4000u && fx_undo.slot == k && fx_undo.of == fx_of() && fx_undo.a.sl.type == t) {
+    if (fx_undo.t && plat_ms() - fx_undo.t < 4000u && fx_undo.of == fx_of() && fx_undo.a.sl.type == t) {
         fx_copy(k, &fx_undo.a, 1);
         fx_undo.t = 0u;
         app_say(fx_name(k), "BACK");
     } else {
         fx_copy(k, &fx_undo.a, 0);
-        fx_undo.slot = (uint8_t)k;
         fx_undo.of = fx_of();            /* (a pattern can bring another kick in those 4 s) */
         fx_undo.t = plat_ms() | 1u;
         fx_new(k, t, 0);
