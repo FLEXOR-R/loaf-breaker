@@ -37,7 +37,8 @@
 - **The CI's lists are files** (24 Dec 2026, the next LOAF BREAKER): `tests/ci_list.txt`, the public firmware's scenarios, a name a line, what its
   run needs after it (`firstboot LOAF_ASK=1`); `tests/ci_custom.txt`, the CUSTOMs'; `tests/ci_falls.txt`, what falls for now and the step that
   repairs it (`custom:NAME` on the CUSTOMs' build alone; `layout S1d 42`: 42 texts left at most). `tools/ci.py` reads them for everybody: loaf.yml,
-  `tools/ci_sc.sh . 2` (every scenario), `tools/ci_rest.sh .` (the framing, a break change's holes, the loader's screen, the site's tests),
+  `tools/ci_sc.sh . 2` (every scenario), `tools/ci_rest.sh .` (the framing, a break change's holes, the loader's screen, the pages' branches
+  that may not come back: `doors_grep`, the site's tests),
   `tools/layout_check.sh`, `tools/san_sc.sh` (the sanitizers), `tools/scen_sound.py OLD NEW OUT` (every scenario's whole sound on two trees).
   They stood in one line of loaf.yml, taken out with a sed: the line moved, the framing check said "0 left" having looked at nothing. Now an
   empty list, a name without its file, a scenario that doesn't end are errors, and each tool says how much it looked at. A fall that is in

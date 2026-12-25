@@ -656,7 +656,9 @@ on the keys, eyes on the crowd.
 app/
   app.h, app.c      platform contract (init, render, panic, store map), settings, patterns, MIDI, the render
   ui/*.c            the pages, included by app.c in order (one unity build, 3 Nov 2026): common, fx, pads,
-                    keys, bta, global, seq, kick, perc, mixer, screen, main (input, LEDs, the frame)
+                    keys, bta, global, seq, kick, perc, mixer, screen, main (input, LEDs, the frame). 25 Dec 2026, the
+                    next LOAF BREAKER: a page is a line of ROW[] (page.c) and a door in its own file; main.c names none
+                    (tests/doors_grep.sh)
   dsp/
     brk_bank.[ch]   sample bank format: header, slots, slice tables, IMA ADPCM data in flash
     adpcm.[ch]      IMA ADPCM decoder (into pool RAM)
@@ -681,7 +683,7 @@ on any computer, and in the browser emulator.
 
 | Region | Use | Budget |
 | --- | --- | --- |
-| Flash: app slot (581 KB) | code, UI assets, the built-in breaks | ≤ 450 KB planned; 3 Nov 2026: 552.6 KB with Bluetooth MIDI and audio and 8 breaks (577.9 before: fm1-base updated to 2d8ed74 with `unity_opt = "z"` and `boot_pack`, the platform screens drawn in CHOPPAH's faces (`APP_SYS_TEXT`), the soundboard out) |
+| Flash: app slot (581 KB) | code, UI assets, the built-in breaks | ≤ 450 KB planned; 3 Nov 2026: 552.6 KB with Bluetooth MIDI and audio and 8 breaks (577.9 before: fm1-base updated to 2d8ed74 with `unity_opt = "z"` and `boot_pack`, the platform screens drawn in CHOPPAH's faces (`APP_SYS_TEXT`), the soundboard out); 25 Dec 2026, the next LOAF BREAKER, MOTEUR 2 and six breaks in, its old code out: 552,552 B of 581,564, at least 22,500 kept free for what comes (docs/notes/room-cores.md) |
 | Flash: 0x97000–0xD9FFF + XDATA1 0xE5000–0xFBFFF | break bank (8 slots) | ≤ 356 KB |
 | Flash: 0xDA000, 0xDC000, 0xFC000 | store objects: patterns, panel calibration, settings | 2 sectors each |
 | Pool RAM (336 KB) | screen canvas 240 × 96 (45 KB, drawn in strips); **active break decoded to int16 PCM**: 2 × 112 KB (current + next/B-loop, so switching is instant); FX delay line 40 KB; scratch 8 KB | ≤ 320 KB |
@@ -702,6 +704,8 @@ slot count, data size, CRC-32 of everything after it), a slot table of 168-byte 
 rate, length, data offset and size, bars, slice count, 33 slice offsets), then each slot's IMA ADPCM. A break
 decodes whole into RAM from its start, so no per-slice decoder state is stored. Written verify-then-commit:
 data first, header last, so a cut upload leaves the old header valid or nothing (A-62).
+The bank built into the firmware (`--header`) is Huffman-coded and its entries are 36 bytes: no slice offsets, all its breaks
+being on the even grid (25 Dec 2026, `CH_BANK_SLOT`, app.c `slot_cut`); a player's own, the site's and the VST's are as above.
 
 ### 8.4 Persistence (store objects)
 

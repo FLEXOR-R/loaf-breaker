@@ -9,8 +9,7 @@
     them, page.c `pg_algo` (SEL the break; REC the BRK SEQ pattern); PRESETS a ready one or the pattern, `pg_presets` (SEL the kick, REC the pattern; on EDIT's KICK but its FX,
     where PRESETS alone is the kick, `kick_wheel`: the other way round). A detent a step, round, both ways, none lost.
   - *The lower row* is one drawing, `pg_chips()` (y 174..188), for every line of ROW[] with two parts or more (`pg_parts`, `pg_low`); a page never draws it, its picture ends at
-    `pg_end()`. Where a line has none, ALGORITHM is the break; on FX's four effects, SETUP and SCREEN, nothing. Until its door is filled a line walks today's
-    parts through `pg_algo0`, `pg_presets0` (page.c, the pages of before in one place each): they go when the last door is in.
+    `pg_end()`. Where a line has none, ALGORITHM is the break; on FX's four effects, SETUP and SCREEN, nothing.
   - *A page's button again*: `pg_button()`, its next tab; HOME PERFORM and KICKS (300 ms guard, home.c); EDIT the round KICK, drums, BREAK, each on its tab; SEL + EDIT the BREAK and back.
   - *The header*: `page_say()` gives it, 3.5 s, the printed name and the tab, then the part's sentence (ui/words.c), by `head_say(a, b, ms)`: two texts of the flash, nothing
     copied. Any key, button or knob gives the live header back (`head_off`); a build's progress stays.
@@ -301,12 +300,14 @@
   there and how many, the heights (`LY_*`), how often its picture is drawn again. `DOOR[]`, 21 tables of functions (`page_t`; the head of ui/page.h says
   what a door owes, what it may call, with an example), each in the file of whoever owns the page (`static const page_t XX_DOOR`: grep _DOOR): `name`
   `value` `turn` `norm`, and where the page has them `say` `part` `here` `in` `wait` `presets` `algo` `white` `lit` `black` `clear` `copy` `onoff` `view` `load`
-  `draw`. A door without a `name` is empty and changes nothing: the code of before answers (main.c's branches by `ui.page`). Filled, SELECT, PRESETS,
-  ALGORITHM, the sixteen and SEL's four are the door's at once: a door is filled whole (with `name` `value` `turn` alone, 62 scenarios more fell in a trial). ui/page.c alone asks them
+  `draw`. **Every door owes `name` `draw` `value` `turn`** (25 Dec 2026: asked without a look, the code of before is gone); a page that an edition leaves
+  out has `no_name` and `no_draw` (page.h: a black picture, no card), and the simulator says so at the start of one that has none. **No page's branch comes
+  back in main.c**: `tests/doors_grep.sh` (tools/ci_rest.sh) falls on a page named there, on more questions about `ui.page` in another file than today, on a
+  name of what went. SELECT, PRESETS, ALGORITHM, the sixteen and SEL's four are the door's. ui/page.c alone asks them
   (`pg_*`, `page_turn`, `page_wait`), for the knobs, the cards, the tabs, the keys, the lights, the picture and the Studio: main.c, common.c, app.c and
-  screen.c aren't opened to change a page. EDIT's BREAK (ui/brkpage.c: PITCH, GRAIN, SNAP, LEVEL) is the first one filled; no button reaches it yet.
+  screen.c aren't opened to change a page.
   Scenario doors: `trial 1` fills all 21 with a stand-in, `pg LINE [PART]` shows a line, `at LINE [PART]` checks it, `gone P` takes a part out.
-  **A door has its page alone** (24 Dec 2026, the check of S1a): what main.c, common.c or ovl.c still ask by a page's name is for the empty doors. Its
+  **A door has its page alone** (24 Dec 2026, the check of S1a). Its
   picture is drawn again as often as its line's `ms` says and by nothing else; a white key it took is told to it as it goes up, wherever the screen is by
   then. `tests/doors_alone.sh` (tools/ci_rest.sh `sim`, 2 s; once a door is filled, run it): a stand-in on each of the 38 lines takes every knob, wheel,
   key and SEL + button, stopped and playing, and not a byte of what is saved may move (33 did on ARP's EFFECTS: `ovl_keys` behind the door's back).

@@ -269,3 +269,18 @@
     more after S6.
   - *A new saved byte* goes in reset.c twice (`rw_item`, `rw_play`), or the reset that should put it back is only hoped for. **Whoever reads what is in an effect's slot asks `fx_ty(k)`**, never the byte. **Whoever compares a time asks which clock it
     was kept with** (`| 1u`): only the sanitizers' run plays even milliseconds.
+- **S6b, the old code out: every page answers by its door alone** (25 Dec 2026, branch `next-s6b` from `next-test3a`, beside S6a; nothing pushed; the room it makes: room-cores.md's first entry, 11,392 B). Not a picture, a sample nor a saved byte
+  moves. ui/ is 1,250 lines shorter.
+  - *Gone*: main.c's branches of every page, it names none now (the first steps' hints in one line, S6a's); page.c's `pg_algo0`, `pg_presets0`; studio.c's ED_WAIT and its pages' own ways; the KICK's old names, views and cards (`KCLS_R` `KVIEW_R` `PBIG_R`
+    `perc_cards` `kick_cards`); knob_value's drums branch; `kstyle_*`, `selk_assign_k`; what only TRACKS' and PLAY's pages, a held key's old pictures and BEGINNER named. Each proved by its callers, the linker's map and a coverage of the whole list, never by
+    its name.
+  - *Stays, and why*: the track's engine (behind `MS_NOTRK`); `KSECTS` `KSECT_NAME` `KPQ` `kick_part_name` and what turns them, the Studio lists the KICK's parts by them (2.0: their numbers never move); `kpre_*`, MAKE's PRESETS; `kick_easy` and `fx_part_name`
+    under LB_BIG, the VST names them; the LEVEL of before AUTO GAIN behind `LB_AG` 0 (the GK and BREAK editions); what stands behind lb_layout.h's switches, until two weeks after FLEXOR has played it; host.c's `v[51]`, a probe's, no byte of the FM-1's.
+  - *An old part of the KICK asked by its number* (the Studio's 0 to 60, a scenario's `kick_part`) has a door too: `KO_DOOR`, at no line of ROW[] (`PG_NONE`); on the FM-1 it is never on the screen, the Studio's look alone goes through it.
+  - *The CI*: tests/doors_grep.sh, tests/ci_falls.txt read again: firstboot, resetask (S6a's), studio_page (S9a's), nothing else.
+  - *Proved*: hashes of every picture as it changes, every block of sound, the lights, MIDI and SysEx out and every write of the store, on the starting tree and on this one: 291 runs of the public version (its whole list, each page and part turned and played, ten
+    minutes of a set, an evening of random play with a fixed seed) and 76 of the BLACK with FLEXOR's save. What differs, each read: `doors` and `reclayer` (a scenario's stand-in door; a picture drawn once more, the same), four runs that put an old part of the KICK
+    on the screen by its number, and the page of the drums forced on the BLACK, which has none (black now): no hand gets to these.
+  - *Two mistakes of this step, found by it, so by nobody else*: an edition's empty door was called (the simulator crashed): hence `no_name`, `no_draw`; the faces had lost the # of a note's name: hence the build that looks for the letters it lacks.
+  - *At the merges*: a new text's sign or small letter goes in tools/font_cut.py's KEEP (the build says which); doors_grep.sh's `HINT` line goes with S6a's hints, its numbers only go down; then `tools/size_tune.py` once on the whole.
+  - *Not this step's, found on the way*: the GK and BREAK editions don't build since S2 (32 errors, the KICK's pages need MOTEUR 2), nor page.c under the VST's flags (`lc_trial`, `lc_txt`): S9b's.
