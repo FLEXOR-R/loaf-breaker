@@ -440,6 +440,8 @@ static const char *kp_wait(uint32_t p, uint32_t k)
         return K_808;
     if (kp_clean(a))
         return K_CLEAN;
+    if (((a - K_(46, 1) < 4u && a != K_(46, 2)) || a == K_(16, 2)) && klab.cur.src && !co_off(KICK_CO_STACK) && KICK_TERROR(kmem_at(klab.cur.src - 1u)))
+        return 0;                        /* (the WAVE is heard in STACK's attack, by that kick's own DISTO) */
     if ((i = of_a(a)) != 0) {
         if (of_by(i - 1u) > 1u)
             return 0;                    /* (its turn puts it back on) */
@@ -735,6 +737,29 @@ static const struct { const char *n; void *p; uint32_t len; } S[8] = {   /* (wha
 static uint8_t kept[8][65536];
 static void kp_keep(void) { for (uint32_t i = 0; i < 8u; i++) memcpy(kept[i], S[i].p, S[i].len); }
 static void kp_back(void) { for (uint32_t i = 0; i < 8u; i++) memcpy(S[i].p, kept[i], S[i].len); }
+static uint32_t kp_ear(void)             /* the kick in hand as it sounds, stopped: two hits half a second apart by the render's own voice, its KICK EQ and
+                                          * GLUE's LAST after it (not its two effects): the samples' signature */
+{
+    static const uint16_t AT[1] = {0u};
+    float b[256], st[16] = {0.0f};
+    uint32_t h = 0u, i;
+    kick_apply();
+    kick_pitches(0);                     /* (what app_render gives with each block: its own arrays, gone with it) */
+    kick_speed(0);
+    kick_set_beat((float)BRK_SR * 600.0f / (float)(set.tempo_x10 ? set.tempo_x10 : 1200u));
+    memset(kick_rum_line, 0, KICK_RUM_LEN * sizeof kick_rum_line[0]);
+    kick_gone();
+    for (i = 0; i < 172u; i++) {
+        kick_render(b, 256u, AT, i % 86u ? 0u : 1u);
+        brk_fx_kick_eq_on(b, 256u, st);
+#if LB_KM2
+        kick_last_on(b, 256u, st + 10, brk_fx_kick_eq_gain(), AT, i % 86u ? 0u : 1u);
+#endif
+        h = h * 33u ^ sig_of(b, sizeof b);
+    }
+    kick_gone();
+    return h;
+}
 static int kp_moved(void) { for (uint32_t i = 0; i < 8u; i++) if (memcmp(kept[i], S[i].p, S[i].len)) return 1; return 0; }
 static int kp_cmd(const char *cmd, const char *a, const char *b)
 {
@@ -1013,6 +1038,16 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             h0 = h;
         host_fails += bad;
         printf("%s pic %s\n", bad ? "FAIL" : "  ok", a);
+        return 1;
+    }
+    if (!strcmp(cmd, "ear")) {           /* ear keep: the KICK in hand as it sounds now (kp_ear); ear same, ear other WHAT: the same samples since, or not */
+        static uint32_t was_;
+        uint32_t h = kp_ear();
+        int bad = strcmp(a, "keep") && (h == was_) == !strcmp(a, "other");
+        if (!strcmp(a, "keep"))
+            was_ = h;
+        host_fails += bad;
+        printf("%s ear %s %s\n", bad ? "FAIL" : "  ok", a, b);
         return 1;
     }
     if (!strcmp(cmd, "nh")) {            /* (any page's card, not the KICK's alone) */

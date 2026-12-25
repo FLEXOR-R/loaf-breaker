@@ -67,7 +67,8 @@ expect wvpos 50
 expect wvtab 3
 # WAVE's TABLE, its fourth card (the CUSTOMs have CLASSIC alone and no such card, so this is here, not in kickpages, kickwait and stageoff,
 # which both builds pass): it turns what part 46's K4 turns; with DISTO OFF, or by the DST key or the D+ key, it turns
-# all the same, leaves the keys' switches alone, and the header says why nothing is heard
+# all the same, leaves the keys' switches alone, and the header says why nothing is heard. With STACK on (kpall's: KICK 9, whose own DISTO is
+# on) it is heard in the attack, and nothing is said
 tap EDIT
 wait 300
 kpall
@@ -76,8 +77,24 @@ kpsame PRESET.3.4 46.4
 kpsame DIST.7.4 46.4
 kset disto 0
 more WAVE
+nh K4 -
+ear keep
+turn K4 1 10
+ear other STACK
+turn K4 -1 10
+pg TAIL 3
+turn K1 -30 5
+card K1 ATTACK=OFF
+more WAVE
 nh K4 DISTO_IS_OFF
+ear keep
+turn K4 1 10
+ear same OFF
+turn K4 -1 10
 kpall
+pg TAIL 3
+turn K1 -30 5
+more WAVE
 wait 600
 bkput 5 DST
 key b4 down

@@ -689,20 +689,23 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         printf("%s cards (%u)\n", bad ? "FAIL" : "  ok", bad);
         return 1;
     }
-    if (!strcmp(cmd, "turnall")) {       /* turnall [LINE]: A KNOB TURNS (25 Dec 2026): every card of every page (of that line), the FM-1 as it is, each
+    if (!strcmp(cmd, "turnall")) {       /* turnall [LINE|* [N|EARS]]: A KNOB TURNS (25 Dec 2026): every card of every page (of that line), the FM-1 as it is, each
                                           * turned both ways from there: what is saved moves, or what the cards show; or its door's words refuse it, printed,
-                                          * and nothing moves; not heard, the header says it, in its two lines' width. Every setting is put back */
+                                          * and nothing moves; not heard, the header says it, in its two lines' width, and
+                                          * a KICK's is the same to the ear, sample for sample (kp_ear); N: so many refused, no more; EARS: a KICK's that change nothing to it and say
+                                          * nothing are printed. Every setting is put back */
         static __typeof__(ui) u;
-        uint32_t q, k, m, n = 0u, nh_n = 0u, no = 0u, bad = 0u, at = mr_at;
+        const uint8_t solo = klab_solo;
+        uint32_t q, k, m, n = 0u, nh_n = 0u, no = 0u, bad = 0u, at = mr_at, one = a[0] && a[0] != '*', many = b[0] >= '0' && b[0] <= '9';
         u = ui;
         kp_keep();
-        for (r = a[0] ? pg_find(a) : 0u; r < ROWS; r = a[0] ? ROWS : r + 1u)
+        for (r = one ? pg_find(a) : 0u; r < ROWS; r = one ? ROWS : r + 1u)
             for (q = m = 0u; pg_door(r) && q < ROW[r].n; m = ROW[r].door == D_KP && ROW[r].first + q == KD_MORE && m + 1u < MR_N ? m + 1u : 0u, q += !m)
                 for (k = 0; k < 4u; k++) {
                     const page_t *x = pg_door(r);
                     const char *w, *c;
                     char v[2][4][32];
-                    uint32_t ok = 0u, j;
+                    uint32_t ok = 0u, j, ear = 0u, deaf = 0u;
                     int d, hint;
                     p = ROW[r].first + q;
                     if ((x->here && !x->here(p)) || !x->name || !x->turn)
@@ -715,6 +718,8 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                     n++;
                     w = page_why(k);
                     hint = nh_is(w);
+                    if ((hint || (b[0] && !many)) && ROW[r].door == D_KP)
+                        deaf = 1u, ear = kp_ear();
                     as_foc = (uint8_t)k;
                     as_lock_t = 0u;          /* (KNOBS' first detent lights the knob) */
                     for (j = 0; j < 4u; j++)
@@ -731,14 +736,23 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                                 bad++;
                                 printf("  turnall: the header: %s / %s\n", head_l[0], head_l[1]);
                             }
+                            if (deaf && kp_ear() != ear)
+                                deaf = 0u;
+                            if (hint && ROW[r].door == D_KP && nh_is(page_why(k)) && !deaf) {
+                                bad++;
+                                printf("  turnall %s %u%s%s K%u %s=%s: IT IS HEARD, %s\n", ROW[r].tab, q, p == KD_MORE ? " " : "", p == KD_MORE ? MR_NAME[m] : "", k + 1u, c, v[1][k], w);
+                            }
                             for (j = 0; j < 4u; j++)
                                 ok |= strcmp(v[0][j], v[1][j]) != 0;
                         }
                         kp_back();
+                        klab_solo = solo;    /* (STACK's SOLO isn't saved) */
                         pg_go(r, p);
                         if (ROW[r].door == D_KP && p == KD_MORE)
                             mr_at = (uint8_t)m;
                     }
+                    if (deaf && !hint && ok)
+                        printf("  silent %s %u%s%s K%u %s=%s\n", ROW[r].tab, q, p == KD_MORE ? " " : "", p == KD_MORE ? MR_NAME[m] : "", k + 1u, c, v[0][k]);
                     nh_n += hint != 0;
                     no += w && !hint;
                     if ((w && !hint) == ok) {
@@ -753,8 +767,9 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         mr_at = (uint8_t)at;
         changed();
         kick_send();
+        bad += many && no != (uint32_t)atoi(b);
         host_fails += bad != 0u || !n;
-        printf("%s turnall %s: %u cards, %u not heard, %u refused, %u wrong\n", bad || !n ? "FAIL" : "  ok", a, n, nh_n, no, bad);
+        printf("%s turnall %s: %u cards, %u not heard, %u refused%s%s, %u wrong\n", bad || !n ? "FAIL" : "  ok", a, n, nh_n, no, many ? " of " : "", many ? b : "", bad);
         return 1;
     }
     if (!strcmp(cmd, "gone")) {
