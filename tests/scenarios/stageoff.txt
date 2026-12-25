@@ -734,7 +734,7 @@ wait 600
 offs PEQ -
 expect_text EMPTY: TURN PRESETS
 expect_lum 8 71 8 80 60
-shot stageoff_fx.png
+shot stageoff_empty.png
 kset sw.peq 1
 # 7. by both hands: a knob lets both go
 coff DISTO 1
