@@ -28,25 +28,31 @@
     **FX1 and FX2 draw their effect** (`kfx_picture`, 25 Dec 2026: fx.c `x_plot`, as the FX button's pages, its MIX in it): the kick's picture has no effect in it, so
     nothing turned there moved a pixel, where 0.9.138 had the curve. EMPTY, MB COMP (its three bands: with S4's COMP page) and switched off: the kick. Not in the picture either, as before:
     STACK's attacker (an amber line where it hands over), RUMBLE, REV BASS.
-  - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
-    turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6: none that waits is heard). SCREAM's HIT FADE TAME and D+ TAIL are
-    heard with SCREAM or DISTO at OFF: they never wait. GLIDE waits for a NOTE on a kick's step. Two cards show what is heard, not their knob, and turn
-    nothing (`kp_heard`): the SUB's PITCH once a NOTE is set, the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (an octave over the SUB); lit, no bar. The PUNCH's DRIVE waits for its LEVEL alone (in MODE CLEAN
-    it said CLEAN SETS IT too, and is heard: mended as TEST 2 was put together, FLEXOR's KICK 12).
-    DROP, TIME and MORE's CURVE wait for an 808 PUNCH at DEPTH 100 %, which is the SUB's whole fall then (`808 SETS IT: ATTACK, PUNCH`; a new FM-1's KICK 13 had them
-    dead and lit: 25 Dec 2026). D+ TAIL turned right is heard only once SUSTAIN is well under 0: its left half is what FADE was.
+  - *A card that isn't heard* (`kp_wait`, `KF[]`: from this address, so many, because of this one): it is lit and turns, and the header says `NOT HEARD: DISTO IS OFF` (25 Dec 2026, FLEXOR: no more greyed
+    settings, "je pense que ce serait quand même mieux de pouvoir y toucher"; the whole rule is in ui.md, *A knob turns*; until TEST 3 it was dim, and turned nothing). Each one was
+    turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6; then by `turnall`, which listens, in the sixty-four ways of making a kick: each SUB, PUNCH, HIT and TAIL mode, all
+    its stages on and all off). SCREAM's HIT FADE TAME and D+ TAIL are heard with SCREAM or DISTO at OFF: nothing is said. GLIDE: `NO NOTE IN SEQ`. The PUNCH's DRIVE hangs on its LEVEL alone (in MODE CLEAN
+    it is heard). D+ TAIL turned right is heard only once SUSTAIN is well under 0: its left half is what FADE was.
+    **MORPH** (MORE, CLEAN) plays another kick's in their place (`kp_morph`, 25 Dec 2026): all its layers, DRIVE, DISTOs and SYNTH at 100 %, a layer's effect from 50 % where the two kicks' differ (SUB DRIVE and the PUNCH's
+    DRIVE among them): `NOT HEARD: MORPH PLAYS KICK 12`. And with it on, what is at 0 here may come from there (`kp_there`): nothing is said. With DISTO off the WAVE's cards and TYPE are still heard in STACK's attack
+    when that kick has a DISTO of its own: nothing is said either.
+    *Grey* (refused, the foot says which): DROP, TIME and MORE's CURVE while the PUNCH is an 808 at DEPTH 100 %, which is the SUB's whole fall then (`808 SETS IT: ATTACK, PUNCH`; a new FM-1's KICK 13 had them
+    dead and lit: 25 Dec 2026); the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (`kp_clean`: an octave over the SUB; it shows the pitch heard, no bar: `CLEAN SETS IT: TAIL`; lit until 25 Dec 2026).
+  - *The SUB's PITCH with a NOTE set* (thirteen of FLEXOR's kicks; 25 Dec 2026): it turns that NOTE, a semitone a detent, NOTE's own field and way on BODY, PITCH, from the lowest to the highest, never to OFF
+    from here; its text is the Hz and the note, its bar the note's place. Until then it showed the note heard and refused the turn.
   - *What is off* (`OF[]`: its key's function and bit, its bit on 0.9.138's CPU page, the cards it takes out; FLEXOR plays a kick by taking its stages off and
     putting them back, "à nu, il y a des kicks qui sont très bien"): beside KICK n, on every part, `OFF: DRV DST PEQ`, nothing when nothing is; on the stage's
-    own page `OFF BY THE DST KEY`, or `SWITCHED OFF: TURN A KNOB` for the CPU page's, its cards dim with what comes back; any knob of that page puts it back
-    (`of_on`; the Studio's turns let go of the CPU page's alone, `co_touch`). A key's bit counts only where a key of the layout does that function
+    own page `OFF BY THE DST KEY`, or `SWITCHED OFF: TURN A KNOB` for the CPU page's. **Its cards are lit and turn, and the key's switch stays as the hand left it** (25 Dec 2026, as 0.9.138, the Studio too): the
+    header says `NOT HEARD: OFF BY THE DST KEY`, the key puts the stage back with what was turned in between. Only what no key of the three layers can put back, a turn does (`of_on`: the CPU page's switches, PEQ's
+    and XSB's bits without a key of theirs), and there alone the picture says SWITCHED OFF: TURN A KNOB. A key's bit counts only where a key of the layout does that function
     (`bk_has`, as in the engine), PEQ's and XSB's always. An effect of FX1 or FX2 whose slot is off (`set.kfx[].on` 0: 0.9.138's SEL + FX on
-    its page, the Studio's switch) is a line of `OF[]` too, OFF: FX1 (25 Dec 2026: it read MIX 100 %, lit, unheard, and the first detent woke it). MOD takes the SUB's, PUNCH's and HIT's modes away: their own knobs dim wherever they stand.
+    its page, the Studio's switch) is a line of `OF[]` too, OFF: FX1 (25 Dec 2026: it read MIX 100 %, lit, unheard, and the first detent woke it: a turn still puts it on, nothing else can). MOD takes the SUB's, PUNCH's and HIT's modes away: their own knobs say so wherever they stand.
   - *The EQs*: K1 DB, K2 FREQ, K3 Q of the band K4 has in hand (`kq_b`, me_band; not saved; the one in hand white on the curve); KICK EQ's ALL: its LEVEL alone. SEL + REC: the band
     in hand flat, its FREQ and Q kept, again within 4 s: back (FX1, FX2: the effect as it came). A whole kick has no such clear: no undo covers it.
-  - *LAST* {50.4 50.1 50.2 50.3}: LAST, the clip of the end; CLIP (GLUE's), before the KICK EQ; its PUSH, its OUT, which wait for it.
+  - *LAST* {50.4 50.1 50.2 50.3}: LAST, the clip of the end; CLIP (GLUE's), before the KICK EQ; its PUSH, its OUT, not heard without it.
   - *A layer's DRIVE* on a card (SUB DRIVE on DRIVE, DRIVE on PUNCH: the layer's effect when that effect is DRIVE, `ld_at ld_on ld_turn`): WET at 0 reads OFF;
     turned from OFF it comes back as it was left; another effect in its place is named, MORE has it.
-  - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), lit, the others dim (they turn); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
+  - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), then the others, lit alike (25 Dec 2026: they were dim); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
     there while they are used), SUB FX, GRIT FX, HIT FX, PUNCH FX, SUSTAIN, PITCH (CURVE GLIDE), REV BASS, PUNCH, CLEAN, SCREAM, SUB (the makers', below). A
     stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; 25 Dec 2026: SELECT, ALGORITHM and a page's button leave it, nothing else. Any
     key, PLAY or SAVE did before: GRIT at 0, PLAY to hear the kick bare, and the same K1 was the SUB's LEVEL). The GRIT that
@@ -70,7 +76,7 @@
     `flash_load`, `reboot`.
   - *Proof*: scenarios kickpages (each part's knobs turn the very bytes the old part's did, both ways), kickwait, eqband, kickmore, kickreach (every setting of
     a kick that isn't at its start is on a page or in MORE: 42 kicks), stageoff, stagekick, site_kick (the manual's chapter 9 in its order), hq and kickcpu on the CUSTOMs. Commands
-    of the simulator (kickpage.c `kp_cmd`): `card K2 NAME=VALUE`, `waits K2 WORDS`, `kpsame DIST.0.2 16.2`, `more NAME`, `use A,B`, `offs DST,PEQ`, `coff DISTO 1`,
+    of the simulator (kickpage.c `kp_cmd`): `card K2 NAME=VALUE`, `nh K2 WORDS|-` (turned, not heard, and why), `waits K2 WORDS|-` (refused), `turnall LINE` and `ear keep` (ui.md), `kpsame DIST.0.2 16.2`, `more NAME`, `use A,B`, `offs DST,PEQ`, `coff DISTO 1`,
     `pic keep|same|other`, `kpkick N`, `kpreach`; probes mrat kdim kmid0-3 kqb0-1 kfxt kfxp lfx lfa. No sound changed: FLEXOR's twenty and the twelve of 24
     December, sample for sample.
 - **Kick pictures in colour** (20 Dec 2026, FLEXOR: "toutes les waveforms par défaut de tous les firmware ... sur les
@@ -110,7 +116,7 @@
   FLEXOR's twenty (KICK 10 14 15 16 19) and on the twelve and the second series made for them (K02 K04 K07 L01 S01 S02), SCREAM's three move the
   kick by up to 20 to 25 dB in a third of an octave with SCREAM turned up, 0.9 at most with it at 0; the SUB's TONE up to 10 dB, bare, on GROWL to
   GRIND (SAW, DEEP and REESE don't read it). So nobody could turn them any more: MORE has them, SCREAM: KEEP SUB (Hz kept out of it), FROM (Hz), PUSH,
-  waiting while SCREAM is at 0; SUB: TONE, on a type that has COLOUR on its card. ui/kickpage.c `K_O` (four addresses that aren't a part's:
+  not heard while SCREAM is at 0 (they turn, and say so); SUB: TONE, on a type that has COLOUR on its card. ui/kickpage.c `K_O` (four addresses that aren't a part's:
   17.2-17.4 and 1.4 as they were before MOTEUR 2), `ka_in ka_out`, kick2.c `k2_old`. Left hidden, as decided: a layer effect's second setting (the
   Studio has it; 0.9 dB at most on the one kick that uses it). Proof: `kreach` (host.c) walks every card and every row of MORE and says each setting
   of the kick in hand that nothing moves; scenarios kickreach (on both lists), kickmore.

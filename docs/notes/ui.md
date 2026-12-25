@@ -13,8 +13,30 @@
   - *A page's button again*: `pg_button()`, its next tab; HOME PERFORM and KICKS (300 ms guard, home.c); EDIT the round KICK, drums, BREAK, each on its tab; SEL + EDIT the BREAK and back.
   - *The header*: `page_say()` gives it, 3.5 s, the printed name and the tab, then the part's sentence (ui/words.c), by `head_say(a, b, ms)`: two texts of the flash, nothing
     copied. Any key, button or knob gives the live header back (`head_off`); a build's progress stays.
-  - *The cards*: `foot_card` and, on EDIT, `page_cards` (`big_card`). An empty name draws nothing and its knob turns nothing. `page_wait(i)` (a door's `wait`): the card dimmed (`fc_dim`),
-    turned, nothing moves and `foot_say` says for 1.5 s what comes first.
+  - *The cards*: `foot_card` and, on EDIT, `page_cards` (`big_card`). An empty name draws nothing and its knob turns nothing.
+  - **A knob turns** (25 Dec 2026, FLEXOR, after playing TEST 3: "les paramètres grisés, je suis pas sûr que ce soit une bonne idée, parce que même si ça ne sert à rien de les bouger, si les
+    paramètres de base ne sont pas activés, je pense que ce serait quand même mieux de pouvoir y toucher. Voilà, de pouvoir les bouger. J'aime pas trop le délire des paramètres grisés. Après,
+    s'il y a des paramètres qui sont pas disponibles parce qu'il y a un sub qui fonctionne pas avec et tout, pourquoi pas, ça peut être intéressant. Mais il y a des cas où c'est pas
+    pertinent."). It takes the place of TEST 1 to 3's "a card that waits is dimmed, turned, nothing moves". Three rules, for every page and every hand:
+    1. *A card is lit, and its value moves, is shown and is saved*, whatever else is off or at 0. **A turn switches nothing on or off by itself**: a stage's black key, an FX slot, KICK KEYS, CHAOS, BRK
+       SEQ stay as the hand left them; one gets a thing ready in silence, then switches it on.
+    2. *What isn't heard says so while it turns*, and hides nothing: the header's two small lines (`head_say`), the knob and its value, then why, for 1.5 s after the last detent, then the live header:
+       `GAIN  +2` / `NOT HEARD: OFF BY THE DST KEY`. IS OFF where the card in question reads OFF, IS AT 0 where it reads 0 % or 0 DB. Never the foot's line: it covers the four cards. What isn't heard
+       isn't auditioned either (EDIT's kick once the hand rests, LAY_HEAR).
+    3. *Grey, and unmoved, only where nothing can move*: something else decides in its place, or nothing there holds a value. `foot_say` says which, 1.5 s. All of them: the fall's DROP, TIME,
+       CURVE under an 808 PUNCH at DEPTH 100 %; the PUNCH's and the GRIT's PITCH in MODE CLEAN; FILL's LENGTH and LANDS with a SHUFFLE (the SHR key held too); BRK SEQ on THE BREAK (but the FX row's
+       EFFECT); ROTATE on a row with no step (BRK SEQ, PATTERN, KICK KEYS); KICK KEYS' BASE and 1/8T; LATCH on CHAIN; DROP's BREAK under STUTTER; the BPM while a clock comes in; KEYS' FUNCTION on a ready
+       layout while YOURS is the player's; the CUSTOMs' SYSTEM: ON / OFF of the VOICE.
+  - *How* (common.c, page.c): a door's `wait()` gives the reason; given through **`nh()`** it is only a hint, known by its pointer (`nh_is(w)`: ask at once, before anything else calls `nh`), any other text is a
+    refusal. `page_why(k)` is what the door says, `page_wait(k)` the refusals alone (what dims a card: main.c `fc_see`), `page_turn` turns, then asks again and says the hint (`nh_say`), so what the turn
+    itself put right says nothing. In a door what decides in its place comes first, then what keeps it from being heard. The hands that pass by elsewhere: a black key held whose knob is a page's card (held.c
+    `bk_card`, `on_page`: its refusal and its hint), the Studio (studio.c, by `on_page`). The texts are words.c's (NOT_HEARD, `NH_*`; the lines marked (NH) serve a picture or the foot too), measured
+    behind NOT HEARD: by tools/words_check.py (212 px).
+  - *A new page*: write its `wait()` with those rules; then `turnall LINE` in a scenario (page.c, host): every card of that line turned both ways in the state the FM-1 is in, and put back. A fall: a card that
+    neither moves nor refuses, a refused one that moves, a hint the header doesn't say or that is wider than it, and, for the KICK, a card that says NOT HEARD and is heard (kickpage.c `kp_ear`: two hits by the
+    render's own voice, sample for sample). `turnall LINE N`: N refused, no more; `turnall LINE e` prints the KICK's cards that change nothing to the ear and say nothing: that is how MORPH's reason, and the WAVE
+    heard through STACK's attack, were found. `nh K2 WORDS|-` a card's hint, `waits K2 WORDS|-` its refusal, `ear keep | same WHAT | other WHAT`. Scenarios **turnfree** (every page, twelve states), kickwait,
+    stageoff, fxeasy, fxwake, breakmix, mixtabs, chaoswhere, brkcore, thebreak, gapkeep, chainwheel, kickspause.
   - *A black key held*: the page and its wave stay, its settings on the cards (`foot_pad_hidden()`: every key but VINYL BREAK, which keeps its record). The other keys' pictures are
     no longer drawn (`blkdraws` counts them); ROLL VIEW (GLO SCREEN K3) had nothing left to do: no card (LAY_NO_HPIC; `set2.rollv` kept as read). So had SYNC's METER and SETUP's KICK EQ,
     whose assignments the merge had cut: every card of the fifty-three pages and parts was turned both ways to find them. A card that turns nothing is a lie (rule 1): look for it when a page changes.

@@ -206,8 +206,9 @@
   `ui.chn_c` 0..15, `CHN_BRK` from 8), TRACKS and PLAY gone. track.c `DP_DOOR` (`dp_*`; `DP_V[]` each card's byte, `dp_get` its place on its wheel) and
   `CN_DOOR` (`cn_*`), both drawn by `env_draw`. Nothing renumbered: set.drop_bars, drop_style, bk[BK_BROLL], drop_gap; drop_after, drop_accel (its tag),
   drop_brk, drop_crash; drop_sweep, drop_riser, steps.dm[][11] bits 0-1, drop_kick.
-  - A card with nothing to work on waits, and says why (`dp_wait`, `cn_wait`): BARS NONE: ROLL, BREAK, GAP and all of SOUND (BARS FIRST: BUILD, K1); GAP KEEPS
-    without a GAP; BREAK under STUTTER, which rolls it already; THEN on a chain without 4 or 8 steps. The chain's foot then says 3/4, 5/8.
+  - A card with nothing to work on turns, and the header says why it isn't heard (`dp_wait`, `cn_wait`; 25 Dec 2026, ui.md, *A knob turns*; it waited, dim, until then): BARS NONE: ROLL, BREAK, GAP and all of SOUND
+    (NOT HEARD: NO BARS: BUILD, K1); GAP KEEPS without a GAP (NO GAP: BUILD, K4); THEN on a chain without 4 or 8 steps (PLAYS WITH 4 OR 8). Refused, grey: BREAK under STUTTER, which rolls it already (STUTTER ROLLS IT).
+    The chain's foot then says 3/4, 5/8.
   - **NEXT lands on something** (`drop_lands`): the pattern after the one playing, or the one playing again if nobody wrote it: a drop never lands in silence.
     Only where steps.dm[][11] bit 2 (`DM_NEXT`) is: a new FM-1's eight, RESET › DROP, a drop whose PATTERN a hand turns to NEXT; a saved drop keeps today's.
     0.9.138 ignores the bit. Every reader of GAP KEEPS masks & 3. The card says NEXT: P4. Scenario dropnextempty.
