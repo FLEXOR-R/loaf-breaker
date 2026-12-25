@@ -242,3 +242,14 @@
   - B's LEVEL has no knob on the FM-1 (`SPT_LEVEL`: the Studio's, page 12 2; saved ones play, and the picture says it right of B's name, AT 80%); CHANGE is
     EDIT, BREAK's (S3).
   - Scenarios split, splitdispo, splitsave (rewritten; what they checked is checked), splitknobs, splitblend, splkey. The host's `spt N D` turns one by its number.
+- **EDIT, BREAK, one page** (25 Dec 2026, the next LOAF BREAKER, S3; SPEC 2.2): the door `BP_DOOR` (ui/brkpage.c). K1 STRETCH, PITCH and GRAIN of before in one: at its left
+  end SPEED (a pitch makes a slice shorter or longer), then KEEP 10MS to 80MS, its length kept by grains of that size, 5 ms a detent. SPEED's own detent, either
+  way, keeps the grain a save holds (`set.pitch_keep`, `set.grain_ms`): a break left at SPEED with 45 ms saved comes to KEEP 45MS at the first detent. K2 CHANGE, how the
+  next break comes in, one for all: SPLIT's (global.c `split_value` / `split_turn`, `SPT_CHANGE`): CUT, BY SPLIT, BLEND 2 4 8. K3 SNAP, where a white key lands while playing. K4
+  BREAK TIME, the same setting as REC + SELECT's and the BTM key's (`hset_value` / `hset_turn` 3). Its LEVEL is LFO's (LEVELS).
+  - *The picture*: the break's own wave and its sixteen slices (LY_WAVE's strip), under it its pitch large with SEMITONES: OCT- OCT+ (no knob: the two buttons, on
+    every page; 0 at every start), then two lines in words: what STRETCH does to a slice, where a white key lands and how long it plays (in the tempo's time, as the engine
+    has it: HALF twice, DOUBLE half).
+  - PRESETS the pattern, ALGORITHM the break, the white keys its slices: page.c's own for a line of one part. The Studio's page 3.1 answers what the page shows.
+  - Scenario breakpage (both builds); splitblend and breaktime find CHANGE and BREAK TIME here too. Host commands `bpsave KEEP GRAIN` (the two bytes as a save holds
+    them), `bpoct N` (the pitch at once).

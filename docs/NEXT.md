@@ -56,6 +56,15 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
   break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
   RAISED as before.
+- **The snare, the hat, the clap: two parts each.** EDIT again: **SOUND** (which sound, DRIVE, DECAY, LEVEL) and **SHAPE** (TUNE, TONE, SNAP, DIRT; the hat: NOISE,
+  CUT, and how long the open one rings). SOUND's wheel begins with **OWN**, your drum as it was before you turned it, whole; then the break's own snares, hats
+  and ghost notes, the ready ones, your sample.
+- **PRESETS on the drums is a KIT**, 1 to 10: the snare, the hat and the clap of that number together. A new FM-1 has ten different ones, as loud as one another
+  (909, BREAK, GABBER, 808, DNB, CROSS, SHRAPNEL, CONCRETE, AMEN SNAP, GABBER BITS); yours stay as they are.
+- The drums' LABs, MAKE and ROOM have no page any more. What you made there plays on: the screen says MADE IN THE LAB once, SEL + ARP copies it whole, and a sound
+  picked on SOUND takes its place until you go back to OWN.
+- **EDIT › BREAK, one page**: **STRETCH** (SPEED: a pitch makes a slice shorter or longer; KEEP 10 to 80 MS: its length kept), **CHANGE** (how the next break comes in),
+  **SNAP** (where a white key lands) and **BREAK TIME**; its pitch is large on the screen (OCT- OCT+). SEL + EDIT from any page, and back.
 - EDIT › BREAK, CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.

@@ -197,13 +197,16 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | HOME's GENERATOR | CHAOS's last part, while a save has it on |
 | GLO's MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS | SYNC, SETUP, SCREEN (§13). NOTES IN and its channel are one knob, on SYNC; SPEAKER is on SETUP; the view is SEL + HOME, BREAK TIME REC + SELECT |
 | RESET's list of twenty-one | Seven things, each told before it is done (§13). A drop or a split alone has none any more; a BRK SEQ pattern has its CLEAR (§4) |
+| EDIT's PITCH and GRAIN for the break | One knob, STRETCH, on EDIT › BREAK (§4): SPEED, then KEEP 10 to 80 MS. The break's own LEVEL is LFO's |
+| The drums' P, SHAPE, SPACE, TONE, CLAP, GATE | Two parts, SOUND and SHAPE (§10). PRESETS turns the KIT, the three drums' memories together; the clap's, the hat's or the snare's own SOUND is K1 |
+| The drums' LABs, MAKE, ROOM | No page: a drum you made with them plays as it did, and is copied whole |
 
 ### The same gestures everywhere
 
 - **SELECT** turns what is at the top, the tabs; **ALGORITHM** what is under it: the kick's parts, the rows of SEQ and BRK
   SEQ, a drop's three parts, the layers of the black keys, the lines of RESET. Both go round, both ways, a detent a step.
   Where there is nothing under the tabs (PERFORM, KICKS, SPLIT, MIX), ALGORITHM is the break.
-- **PRESETS** picks a ready one of what the page shows: a kick, a drum, an effect, a drop. Elsewhere it is the pattern: the
+- **PRESETS** picks a ready one of what the page shows: a kick, the drums' KIT, an effect, a drop. Elsewhere it is the pattern: the
   ones you have written, one empty after them, then the chains.
 - **K1–K4** are the four cards at the foot.
 - **The white keys play slices** everywhere but on a row of steps (SEQ, BRK SEQ), KICKS, ARP's EFFECTS, KICK KEYS and GLO ›
