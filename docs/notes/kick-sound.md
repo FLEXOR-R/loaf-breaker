@@ -104,7 +104,8 @@
     that uses something of MOTEUR 2 (DST DRV PEQ XSB on today's kicks step as ever: the test `(i | la_new) & 1u` out would smooth
     those too, FLEXOR to say).
   - Useful travels (FLEXOR: "ça permettra d'être plus précis"): kick2.c's K2_RG, SCREAM and SCREECH stop at 60 (`sk_top`); DISTO, X FREQ,
-    GLUE and the EQs whole ("all"); a value saved past a limit stays until turned.
+    GLUE and the EQs whole ("all"); a value saved past a limit stays until turned; since 25 Dec 2026 it is found again by turning back,
+    until another kick is picked (kick.c `k2_end`; one detent in lost it for good: FLEXOR's KICK 5 and 8 have a PUNCH DECAY of 0; scenario pastends).
   - Black keys: MOD (the kick's modes off and on, xoff2 KO2_MOD; held K1 SUB K2 PUNCH K4 HIT), AIR (held, or LATCH), CRK (CRACK: a kick
     that falls with a snare slice of the break takes that snare into its dirt, dsp `kick_crack`; K1 AMOUNT K2 LENGTH K4 LATCH; dx.crk,
     crkt, airl), RSB (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills": ROLL SUB on / off for every kick, from

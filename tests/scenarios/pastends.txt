@@ -1,0 +1,76 @@
+# A KNOB'S END AND WHAT A SAVE HAS PAST IT (25 Dec 2026, evo SPEC 1.2, rule 6). Some of the kick's knobs stop where they still serve (kick.c
+# K2_RG; SCREAM and SCREECH at 60): a kick saved further out keeps its value, and one detent in, by mistake, is turned back: until then it
+# was gone for good. Until another kick is picked: then the wheel's end is the end
+#   app/build/host/loaf-breaker_host tests/scenarios/pastends.txt app/build/scenarios
+wait 4200
+turn K1 1
+turn K1 -1
+wait 100
+tap SAVE
+wait 3000
+# KICK 3 as a save of 0.9.137 may have it: SUB PITCH 90 %, PUNCH DECAY 0, DROP's TIME at its right end, SCREAM 80
+obj 0+1300 6666663f
+obj 0+1336 00000000
+obj 0+1345 50
+obj 0+3750 32
+reboot
+wait 4200
+tap EDIT
+wait 200
+turn PRESET -1
+wait 200
+expect kslot 2
+pg BODY 0
+wait 100
+card K2 PITCH=81HZ_E2
+turn K2 -1
+card K2 PITCH=80HZ_D#2
+turn K2 1
+card K2 PITCH=81HZ_E2
+turn K2 5
+card K2 PITCH=81HZ_E2
+turn K2 -50
+card K2 PITCH=47HZ_F#1
+turn K2 80
+card K2 PITCH=81HZ_E2
+pg ATTACK 1
+wait 100
+card K3 DECAY=20_MS
+turn K3 3
+card K3 DECAY=21_MS
+turn K3 -9
+card K3 DECAY=20_MS
+pg BODY 1
+wait 100
+card K2 TIME=480_MS
+turn K2 -2
+card K2 TIME=430_MS
+turn K2 2
+card K2 TIME=480_MS
+# SCREAM, whose end is kept elsewhere (selk.c)
+pg DIST 2
+wait 100
+card K1 AMOUNT=80%
+turn K1 -1
+card K1 AMOUNT=78%
+turn K1 4
+card K1 AMOUNT=80%
+turn K1 -40
+wait 400
+card K1 AMOUNT=OFF
+turn K1 60
+card K1 AMOUNT=80%
+# another kick, whose own ends are the wheel's; back on this one, a value brought in stays in
+pg BODY 0
+turn K2 -50
+turn PRESET 1
+wait 200
+expect kslot 3
+turn K2 80
+card K2 PITCH=65HZ_C2
+turn PRESET -1
+wait 200
+expect kslot 2
+card K2 PITCH=47HZ_F#1
+turn K2 80
+card K2 PITCH=65HZ_C2

@@ -542,8 +542,8 @@ static void selk_turn(uint32_t f, int i, int32_t d)
             *b = (uint8_t)clamp((int32_t)*b + (d > 0 ? 1 : -1), 0, 7);
         else
 #if LB_KM2                                /* (22 Dec 2026, FLEXOR's: SCREAM stops at 60, SCREECH too; a value saved past it
-                                          * stays, and only comes down) */
-            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, sk_top(f, i) > *b ? sk_top(f, i) : *b);
+                                          * stays, comes down, and is found again: kick.c k2_end) */
+            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, sk_top(f, i) > 60 ? 100 : (int32_t)k2_end(K2_ENDS + (f == 1u ? 1u : 3u), (float)*b, 60.0f));
 #else
             *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
 #endif

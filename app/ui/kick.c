@@ -1986,7 +1986,7 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
 /* (22 Dec 2026, FLEXOR, of the knobs' useful travels: "ça permettra d'être plus précis et de moins s'éparpiller"): a knob
  * whose ends do nothing, or only spoil the kick, stops where it still serves (measured on his kick 12 and the built-ins,
  * KICK LAB's audit): lo .. hi in hundredths of its whole travel. A turn that would go past does nothing; a value saved
- * past it stays, and comes back in; its bar is that travel, its value as ever. DISTO, X FREQ, GLUE and the EQs keep
+ * past it stays, comes in, and is found again (k2_end); its bar is that travel, its value as ever. DISTO, X FREQ, GLUE and the EQs keep
  * theirs whole (his answers); SCREAM ends at 60 (his too), SCREECH too (selk.c selk_turn, wherever they are turned) */
 typedef struct { uint8_t pg, i, lo, hi; } k2_rg_t;
 #define K2_LAYER(l) (0x80u | (l))        /* (the page of layer l) */
@@ -2009,15 +2009,36 @@ static const k2_rg_t *k2_rg(int i)
                 return &K2_RG[j];
     return 0;
 }
+/* (25 Dec 2026, evo SPEC 1.2, rule 6: a wheel never loses what a save holds) the end j of a bounded knob (K2_RG's rows, lo then hi; SCREAM's and
+ * SCREECH's, selk.c) as it is for the kick in hand: e, or where that kick had it, further out (a, now): one detent in by mistake is turned
+ * back, until another kick is picked */
+#define K2_ENDS (2u * (uint32_t)(sizeof K2_RG / sizeof K2_RG[0]))
+static float k2_end(uint32_t j, float a, float e)
+{
+    static float was[K2_ENDS + 4u];      /* (hundredths + 1; 0: none out there) */
+    static uint8_t k;
+    if (k != set.kslot + 1u)
+        memset(was, 0, sizeof was);
+    k = (uint8_t)(set.kslot + 1u);
+    if (j & 1u ? a > e + 0.4f && a + 1.0f > was[j] : a < e - 0.4f && (was[j] < 1.0f || a + 1.0f < was[j]))
+        was[j] = a + 1.0f;
+    return was[j] < 1.0f ? e : was[j] - 1.0f;
+}
 static void k2_knob_turn(int i, int32_t d)   /* (a detent at a time: the Studio's slider sends its whole way at once) */
 {
     const k2_rg_t *r = k2_rg(i);
     int32_t s = !r ? d : d < 0 ? -1 : 1;
-    for (; d; d -= s) {
-        float a = r ? kick_knob_f(i) * 100.0f : 0.0f, b;
+    float a = 0.0f, b, lo = 0.0f, hi = 0.0f;
+    if (r) {
+        uint32_t j = 2u * (uint32_t)(r - K2_RG);
+        a = kick_knob_f(i) * 100.0f;
+        lo = k2_end(j, a, (float)r->lo) - 0.4f;
+        hi = k2_end(j + 1u, a, (float)r->hi) + 0.4f;
+    }
+    for (; d; d -= s, a = b) {
         kick_knob_turn(i, s);
         b = r ? kick_knob_f(i) * 100.0f : 0.0f;
-        if (r && ((b > (float)r->hi + 0.4f && b > a) || (b < (float)r->lo - 0.4f && b < a))) {
+        if (r && ((b > hi && b > a) || (b < lo && b < a))) {
             kick_knob_turn(i, -s);
             break;
         }
