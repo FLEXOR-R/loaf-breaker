@@ -1,0 +1,51 @@
+# LOAF BREAKER (25 Dec 2026): the strip of black keys under SEL or REC says that layer's eleven, a black key of it held too: with SEL held and one of
+# them down it read the plain layer's (R8 .. CHOP) while the next key pressed played SEL's.
+#   app/build/host/loaf-breaker_host tests/scenarios/striplayer.txt app/build/scenarios
+wait 4200
+bkput 1 R8
+bkput 2 CHS
+bkput 5 KIL
+bkput S1 REV
+bkput S2 FRZ
+bkput S5 HLF
+bkput R1 VNL
+bkput R2 BTM
+bkput R5 NTE
+wait 300
+shot sl_plain.png
+press SEL
+wait 500
+texts
+key b1 down
+wait 300
+shot sl_sel.png
+expect_text REV
+expect_text HLF
+expect_no_text R8
+expect_no_text X4
+key b1 up
+wait 200
+texts
+release SEL
+wait 200
+expect_text R8
+expect_text X4
+expect_no_text HLF
+# (REC the same)
+press REC
+wait 500
+texts
+key b1 down
+wait 300
+shot sl_rec.png
+expect_text VNL
+expect_text NTE
+expect_no_text R8
+expect_no_text X4
+key b1 up
+wait 200
+texts
+release REC
+wait 300
+expect_text R8
+expect_no_text NTE
