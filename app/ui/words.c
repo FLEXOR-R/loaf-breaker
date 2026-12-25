@@ -204,6 +204,7 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define SP_FADER "THE FX FADER IS AT 0: LFO"
 #define SP_MUTED "EFFECTS MUTED: SEL + FX"
 #define DK_DRUMS "DRUMS ONLY"
+#define MA_FLT "HOME FILTERS"            /* (MASTER's FILTERS or RESO turned while both are OFF: ARE OFF) */
 
 /* SPLIT, CHAOS, KNOBS, GLO, RESET (S5) */
 #define ST_OFF "K1: ON, B PLAYS TOO"

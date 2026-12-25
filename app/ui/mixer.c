@@ -114,7 +114,10 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
     else
         set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
     mx_value(p, k, t);
-    app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
+    if (p == M_MA && k > 1u && set.fx.dj > -0.01f && set.fx.dj < 0.01f && !set.kick_dj)
+        app_say(MA_FLT, "ARE OFF");      /* (made ready, not heard: which filters, and why; the card has the value) */
+    else
+        app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
     changed();
 }
 

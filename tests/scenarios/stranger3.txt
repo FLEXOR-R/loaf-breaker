@@ -95,3 +95,32 @@ card K1 AMOUNT=70_%
 turn ALGO 3 40
 wait 300
 card K1 AMOUNT=100_%
+# LFO's MASTER: FILTERS and RESO are HOME's two filters': both OFF, nothing is heard of a turn, and the header says so; one of them turned, the value as ever
+pg MASTER
+wait 300
+turn K4 5 30
+wait 100
+expect_msg HOME FILTERS / ARE OFF
+card K4 RESO=10%
+turn K3 1
+wait 100
+expect_msg HOME FILTERS / ARE OFF
+card K3 FILTERS=SOFT
+pg PERFORM
+turn K2 -5 30
+pg MASTER
+wait 300
+turn K4 1
+wait 100
+expect_msg RESO / 12%
+turn K3 -1
+wait 100
+expect_msg FILTERS / SMOOTH
+pg PERFORM
+turn K2 5 30
+turn K3 3 30
+pg MASTER
+wait 300
+turn K4 -1
+wait 100
+expect_msg RESO / 10%

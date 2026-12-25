@@ -1464,6 +1464,8 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 
 IN is what reaches the last guard, the white line MAX OUT, OUT what goes out. **No saturation**: whatever the effects do,
 that guard holds every peak under full scale by turning it down, never clipping it square.
+FILTERS and RESO are heard while one of HOME's two filters (BRK FLT, DRUM FLT) is on; turned while both are OFF they are ready
+for the next sweep, and the header says HOME FILTERS ARE OFF.
 
 **A choice your save has and the wheel doesn't** is shown in words of its own and plays as you saved it: DUCK's TAKES reads
 DRUMS ONLY, NO HAT, SN+HAT, RAISED, or NO SNARE +D (the drums too); FILTERS reads SMTH/CLAS, the break's then the drums'.
