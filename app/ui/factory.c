@@ -40,7 +40,9 @@ static void fact_kicks(void)             /* (and the kick playing: KICK 14, P1's
 #endif
 }
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
-static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them */
+static void fact_mix(void)               /* FX's four slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them; SPACE OFF; LFO's five
+                                          * tabs as FLEXOR had them on 23 Dec 2026: BREAK 55, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13,
+                                          * CROSS 20 % 200 / 200 ms on it, FILTERS SMOOTH */
 {
     static const uint8_t CH[BRK_FX_SLOTS] = {FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP};
     uint32_t k;
@@ -48,6 +50,20 @@ static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE
         brk_mbc_defaults(&set.mbc[k]);
         fx_new(k, CH[k], 0);
     }
+    memset(set2.space, 0, sizeof set2.space);
+    set.brk_level = 55u;
+    set.kick.volume = set.perc.volume = 1.0f;
+    set.duck = 32u;
+    set.duck_rel = 26u;
+    tk_put(1u);
+    bmx_tag();
+    bmx_b[1] = 76u;
+    bmx_b[3] = bmx_last = 5u;
+    xb_tag();
+    set2.ptest[1] = 4u;
+    set2.ptest[2] = set2.ptest[3] = XB_N - 1u;
+    set2.ptest[4] = 3u;
+    ft_put(5u);
 }
 static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black keys: FLEXOR LAYOUT */
 /* P1-P8; only_empty: over a player's own save, the first eight patterns with nothing in them (READY SCENES, S6) */
