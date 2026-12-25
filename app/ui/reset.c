@@ -48,9 +48,11 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
 #define RST_TURNS 5u                     /* the detents of K4 that ask, each within 2 s of the last */
 #define RST_COOL 3000u                   /* after a reset the page's knobs do nothing this long, DONE left to read */
 #define RST_ASK_MS 5000u                 /* the five done: GLO within this, or nothing */
-static int rst_cool(void) { return ui.rst_done && plat_ms() - ui.rst_done < RST_COOL; }
-static int rst_live(void) { return ui.rst_n && plat_ms() - ui.rst_arm < 2000u; }
-static int rst_asking(void) { return ui.rst_ask && plat_ms() - ui.rst_ask < RST_ASK_MS; }
+static uint32_t rst_age(uint32_t t) { return (plat_ms() | 1u) - t; }   /* (ms since a stamp, odd as the stamps are: else one of this very
+                                          * millisecond, an even one, is "long ago" and the detent lost: rstclick, tools/san_sc.sh) */
+static int rst_cool(void) { return ui.rst_done && rst_age(ui.rst_done) < RST_COOL; }
+static int rst_live(void) { return ui.rst_n && rst_age(ui.rst_arm) < 2000u; }
+static int rst_asking(void) { return ui.rst_ask && rst_age(ui.rst_ask) < RST_ASK_MS; }
 static uint32_t rst_lit(void) { return rst_cool() || rst_asking() ? RST_TURNS : rst_live() ? ui.rst_n : 0u; }   /* (the boxes lit) */
 static const char *rs_name(uint32_t p, uint32_t k) { (void)p; return !k ? "WHAT" : k == 3u ? "RESET" : 0; }
 static void rs_value(uint32_t p, uint32_t k, char *t)
@@ -160,7 +162,8 @@ static void reset_do(uint32_t w)
             *perc_voice(k) = *perc_mem(k, *perc_slot(k));
         set2.ohd = set2.ohl = 0u;        /* (OPEN DECAY, OPEN LEVEL) */
         memset(set2.slab, 0, (size_t)(set2.bc - set2.slab[0]));   /* (the LABs of 0.9.138, whose sounds these were) */
-    } else if (w == RST_MIX) {           /* FX's slots and SPACE, LFO's five tabs; SWING is SEQ's, SPEAKER SETUP's: kept */
+    } else if (w == RST_MIX) {           /* FX's slots and SPACE, LFO's five tabs; SWING is SEQ's, SPEAKER SETUP's, HOME's filters HOME's: kept */
+        float dj = set.fx.dj;
         def_mix();
         set.kick.volume = 0.8f;
         set2.bft = set2.freso = 0u;
@@ -170,6 +173,7 @@ static void reset_do(uint32_t w)
         bmx_tag();
         memset(set2.space, 0, sizeof set2.space);
         fact_mix();
+        set.fx.dj = dj;
         pats.mem.fx_ok = 0u;             /* (each effect's memory) */
         fx_mute = 0u;
         sp_v[0] = sp_v[2] = 0.0f;        /* (SPACE as heard; S4: SP_DOOR's `load` from set2.space) */
@@ -349,9 +353,9 @@ static uint16_t rw_own[8][32768];        /* (a byte's bits that are the item's; 
 #define RW_NOT 256u
 static uint32_t rw_n, rw_dull;           /* (the item's regions; those a new FM-1 and the played one have the same) */
 static void sk_code_set(uint32_t kn, uint32_t code);   /* (selk.c) */
-static void rw_mark(const void *p, uint32_t n, uint32_t bits)
+static void rw_mark(const void *p, uint32_t n, uint32_t bits)   /* (0: among an item's bytes, not its own) */
 {
-    uint32_t i, j, dif = 0u;
+    uint32_t i, j, dif = 0u, own = bits && bits != RW_NOT;
     for (i = 0; i < 8u; i++) {
         uint32_t at = (uint32_t)((const uint8_t *)p - (const uint8_t *)RW[i].p);
         if ((const uint8_t *)p < (const uint8_t *)RW[i].p || at + n > RW[i].len)
@@ -360,8 +364,8 @@ static void rw_mark(const void *p, uint32_t n, uint32_t bits)
             rw_own[i][j] = (uint16_t)bits;
             dif |= (uint32_t)(rw_new[i][j] ^ rw_was[i][j]) & bits;
         }
-        rw_n += bits != RW_NOT;
-        if (bits != RW_NOT && !dif) {
+        rw_n += own;
+        if (own && !dif) {
             rw_dull++;
             printf("     %s %u, %u B: the same on both\n", RW[i].n, at, n);
         }
@@ -427,6 +431,7 @@ static void rw_item(uint32_t w)
     }
     if (w == RST_MIX) {
         RWM(set.fx);
+        rw_mark(&set.fx.dj, sizeof set.fx.dj, 0u);   /* (HOME's BRK FLT) */
         RWM(set.mbc);
         RWM(set.fxx);
         RWM(set.brk_level);
@@ -582,7 +587,7 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     dx.air = 41u, dx.crk = 42u, dx.crkt = 43u;
     /* what no item but EVERYTHING names: the tempo, the break, the patterns, the drops, CHAOS, SPLIT, BRK SEQ, KICK KEYS, SETUP */
     set.tempo_x10 = 1500u, set.swing = 58u, set.gen.complexity = 0.3f, set.gen.anchor = 0.4f;
-    set.clk_out = 1u, set.pitch_keep = 2u, set.grain_ms = 33u, set.gate = 77u, set.snap = 2u, set.auto_save = 0u, set.kick_dj = 12;
+    set.clk_out = 1u, set.pitch_keep = 2u, set.grain_ms = 33u, set.gate = 77u, set.snap = 2u, set.auto_save = 0u, set.kick_dj = 12, set.fx.dj = 0.3f;
     set.drop_brk = 2u, set.drop_bars = 1u, set.drop_after = 3u, set.drop_crash = 44u, set.drop_style = 1u, set.drop_sweep = 1u;
     set.drop_riser = 20u, set.drop_gap = 2u, set.drop_kick = 4u, set.brkv = BRKV_TAG | 1u, set.tut = 0xFEu, set.novice = 0u;
     set.rsv6[2] = 5u;
