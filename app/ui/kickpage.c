@@ -482,7 +482,7 @@ static float kp_norm(uint32_t p, uint32_t k)
 {
     static const uint8_t MID[] = {K_(18, 1), K_(18, 3), K_(18, 4), K_(19, 4), K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4), K_(35, 1),
                                   K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
-                                  K_(15, 3), K_(16, 1), K_(46, 2)};
+                                  K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4), K_O + 2u};
     uint32_t a = kp_addr(p, k), i;
     const kick_layer_t *l = ld_at(p, a);
     for (i = 0; i < sizeof MID; i++)
@@ -501,6 +501,8 @@ static float kp_norm(uint32_t p, uint32_t k)
         return -1.0f;
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
+    if (a == K_(16, 4))
+        return brk_clampf(2.0f * ka_norm(a), 0.0f, 1.0f);   /* (D+ TAIL ends at 0: selk.c) */
     return l && !ld_on(l) ? 0.0f : ka_norm(a);
 }
 static void kp_turn(uint32_t p, uint32_t k, int32_t d)
@@ -774,11 +776,11 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
         return 1;
     }
-    if (!strcmp(cmd, "kpbars")) {        /* kpbars: kpall's kick, each card of the thirty parts to its right, then to its left end: its value has moved, and
-                                          * its bar with it (or it has none); one that goes from -50 has it from the middle */
-        uint32_t s, q, bad = 0u, n = 0u;
+    if (!strcmp(cmd, "kpbars")) {        /* kpbars: kpall's kick, each card of the thirty parts and of MORE's settings to its right, then to its left end:
+                                          * its value has moved, and its bar with it (or it has none); one that goes as far under 0 as over has it from the middle */
+        uint32_t s, q, m, bad = 0u, n = 0u;
         for (s = 0; s < 7u; s++)
-            for (q = 0; q < ROW[R_KP + s].n; q++)
+            for (q = m = 0; q < ROW[R_KP + s].n; m = ROW[R_KP + s].first + q == KD_MORE && m + 1u < MR_N ? m + 1u : 0u, q += !m)
                 for (j = 0; j < 4u; j++) {
                     char t[3][24] = {"", "", ""};
                     float v[3];
@@ -786,7 +788,9 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
                     const char *w;
                     (void)kp_cmd("kpall", "", "");
                     pg_go(R_KP + s, p);
-                    if (p == KD_MORE || !(w = kp_name(p, j)))
+                    if (p == KD_MORE)
+                        mr_at = (uint8_t)m;
+                    if ((p == KD_MORE && !j) || !(w = kp_name(p, j)))
                         continue;
                     for (i = 0; i < 3u; i++) {   /* (as it is, then to its right end, then to its left one) */
                         if (i)
@@ -798,9 +802,10 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
                     }
                     foot_bip = 0u;
                     n++;
-                    if ((strcmp(t[0], t[1]) && v[0] == v[1] && v[0] >= 0.0f) || (!bip && v[2] == 0.0f && t[2][0] == '-' && !strncmp(t[2], "-50", 3u))) {
+                    if ((strcmp(t[0], t[1]) && v[0] == v[1] && v[0] >= 0.0f) || (!bip && v[2] == 0.0f && v[0] < 0.6f && t[1][0] == '+' && t[2][0] == '-')) {
                         bad++;
-                        printf("  kpbars %s %s: %s %s %s, bar %.2f %.2f %.2f\n", KP_PART[p], w, t[0], t[1], t[2], (double)v[0], (double)v[1], (double)v[2]);
+                        printf("  kpbars %s %s: %s %s %s, bar %.2f %.2f %.2f\n", p == KD_MORE ? MR_NAME[m] : KP_PART[p], w, t[0], t[1], t[2], (double)v[0],
+                               (double)v[1], (double)v[2]);
                     }
                 }
         host_fails += bad != 0u || !n;
