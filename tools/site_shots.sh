@@ -1,54 +1,41 @@
 #!/bin/sh
-# LOAF BREAKER: the manual's and the site's screenshots, from the host simulator's scenarios (and the update loader's
-# preview), copied into app/docs/img under the names the manual uses. Run after ./build.sh --host:
-#   sh tools/site_shots.sh
+# SPDX-License-Identifier: MPL-2.0
+# LOAF BREAKER (25 Dec 2026, the next one's pages): every picture of the manual, of the site and of the README, in one command, after any change
+# of what the FM-1's screen shows or of what a new FM-1 holds:
+#   ./build.sh --host && sh tools/site_shots.sh
+# Three scenarios (tests/scenarios: sitepics, the manual but the kick; site_kick, the kick; start5, Start in 5 minutes), which ask first for
+# what each picture promises: one line of them false and nothing is copied. The update's screen is the loader's own drawing (tests/loader).
+# Then the README's grids, made of the same pictures (tools/readme_shots.py). LB_HOST=PATH: from another build's simulator.
 set -e
 cd "$(dirname "$0")/.."
-H=app/build/host/loaf-breaker_host
-OUT=app/build/scenarios
-IMG=app/docs/img
+H=${LB_HOST:-app/build/host/loaf-breaker_host}
+OUT=app/build/pics
 [ -x "$H" ] || { echo "site_shots: build the host first (./build.sh --host)"; exit 1; }
+rm -rf "$OUT"
 mkdir -p "$OUT"
-RUNS=$(python3 tools/ci.py list)
-for sc in tests/scenarios/*.txt; do      # (all of them: the pictures come from many; one failing is no matter here)
-    v=$(printf '%s\n' "$RUNS" | sed -n "s/^$(basename "$sc" .txt) //p")   # (what its run needs: LOAF_FRESH=1 ..)
-    env $v "$H" "$sc" "$OUT" >/dev/null 2>&1 || true
+for sc in sitepics site_kick start5; do
+    v=$(python3 tools/ci.py list | sed -n "s/^$sc //p")   # (what its run needs: LOAF_FRESH=1)
+    # shellcheck disable=SC2086
+    env $v "$H" "tests/scenarios/$sc.txt" "$OUT" >"$OUT/$sc.log" 2>&1 || { grep FAIL "$OUT/$sc.log"; echo "site_shots: $sc falls, no picture taken"; exit 1; }
 done
-L=app/build/ldr_shots
-mkdir -p "$L"
-cc -std=c99 -I tests/loader/src -I tests/loader/boards/fm1 -I app/loader tests/loader/src/preview.c -o "$L/ldr_preview"
-(cd "$L" && ./ldr_preview)
-python3 - "$OUT" "$IMG" "$L" <<'PY'
+cc -std=c99 -I tests/loader/src -I tests/loader/boards/fm1 -I app/loader tests/loader/src/preview.c -o "$OUT/ldr_preview"
+(cd "$OUT" && ./ldr_preview >/dev/null)
+python3 - "$OUT" app/docs/img <<'PY'
 import sys
 from pathlib import Path
 from PIL import Image
-out, img, ldr = map(Path, sys.argv[1:4])
-MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade, its pictures named by section)
-    "boot": "u0_splash", "start": "u3_intro_full", "hint": "hint1", "selhelp": "recrule_sel",
-    "home-perform": "site_cdj", "home-slices": "site_slices", "home-kicks": "kickkeys", "home-split": "split_page", "home-chaos": "chaos_page",
-    "home-chaosplus": "chaosplus", "home-shred": "brkcore", "brkseq": "poly", "brkseq-fx": "poly_fx",
-    "key-held": "site_held",
-    "blackkeys": "a_blackkeys", "pad-roll": "p_roll8", "pad-vinyl": "p_stop", "selblack": "sk_page",
-    "recblack": "reclayer_recblk", "arp": "a_thru_split", "assign": "arpassign", "motion": "motion", "mset": "mset",
-    "seq-bar": "sv_bar", "seq-prow": "scene_set", "seq-step": "stepsheld", "seq-stepbrk": "stepheir_332", "seq-kickkeys": "kkb_edit",
-    "env-build": "t_break_roll", "env-atdrop": "droppick_p", "env-after": "dropkpick_page", "env-chain": "dk_chain",
-    "kick-preset": "site_kick_sound", "kick-attack": "site_kick_punch", "kick-body": "site_kick_sub", "kick-tail": "site_kick_tail",
-    "kick-make": "site_kick_make", "kick-level": "site_kick_level", "kick-more": "site_kick_more", "kick-dist": "site_kick_drive",
-    "kick-xsub": "site_kick_xsub", "kick-off": "site_kick_off", "kick-preeq": "site_kick_preeq", "kick-eq": "site_kick_eq", "kick-fx": "site_kick_fx",
-    "drum-snare": "drumpage_snare", "drum-hat": "hatoh", "edit-break": "breakpage",
-    "mix-levels": "x_levels", "mix-brkmix": "breakmix", "mix-duck": "ducklow", "mix-master": "m_maxout", "fx-eq": "magic_eq", "fx-space": "space_dub",
-    "mix-cross": "cross", "fx-chain": "n_fx", "fx-mbcomp": "c_multiband",
-    "sys-midi": "m_global", "sys-setup": "lights_page", "sys-screenfx": "strip_display", "sys-reset": "rs_reset",
-}
-miss = []
-for dst, src in MAP.items():
-    p = out / (src + ".png")
-    if p.exists():
-        Image.open(p).convert("RGB").save(img / (dst + ".png"), optimize=True)
-    else:
-        miss.append(src)
-Image.open(ldr / "ldr_50.ppm").convert("RGB").save(img / "screen-updating.png", optimize=True)
-print(f"site_shots: {len(MAP) + 1 - len(miss)} pictures in {img}" + (f"; missing: {' '.join(miss)}" if miss else ""))
-if miss:
-    sys.exit(1)
+out, img = map(Path, sys.argv[1:3])
+MAP = {p.stem[4:]: p for p in out.glob("man_*.png")}                       # sitepics: man_NAME, NAME in the manual
+MAP |= {"kick-" + n: out / f"site_kick_{s}.png" for n, s in (("preset", "sound"), ("level", "level"), ("more", "more"), ("attack", "punch"),
+        ("body", "sub"), ("tail", "tail"), ("dist", "drive"), ("xsub", "xsub"), ("off", "off"), ("preeq", "preeq"), ("eq", "eq"), ("fx", "fx"))}
+MAP |= {n: out / f"s5_{s}.png" for n, s in (("start-play", "play"), ("kick-make", "make"), ("start-break", "break"), ("key-held", "held"),
+        ("seq-prow", "prow"), ("env-atdrop", "drop"), ("env-chain", "chain"), ("start-save", "save"))}
+MAP["screen-updating"] = out / "ldr_50.ppm"
+for name, src in MAP.items():
+    Image.open(src).convert("RGB").save(img / (name + ".png"), optimize=True)
+for old in sorted(p for p in img.glob("*.png") if p.stem not in MAP):
+    sys.exit(f"site_shots: {old} is taken by no scenario any more")
+print(f"site_shots: {len(MAP)} pictures in {img}")
 PY
+python3 tools/readme_shots.py
+rm -rf "$OUT"

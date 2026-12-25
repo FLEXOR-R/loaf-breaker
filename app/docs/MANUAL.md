@@ -111,7 +111,7 @@ black key, play the white keys, HOME again for KICKS, PRESETS, EDIT, a drop. Do 
 good. GLO › SETUP K4 turns them off, or on again from the first. An FM-1 that played LOAF BREAKER before has none until then;
 GLO › RESET › READY SCENES puts the eight tracks beside your own patterns.
 
-![A hint in the header, its button blinking](img/hint.png "A hint")
+![A hint in the header: HOLD A BLACK KEY, the last one kills the kick](img/hint.png "A hint")
 
 ---
 
@@ -185,12 +185,12 @@ On PERFORM, KICKS and SPLIT, **ALGORITHM** is the break and **PRESETS** the patt
 
 ### PERFORM
 
-![PERFORM: the break on top, the mix scrolling in from the right](img/home-perform.png "PERFORM")
-![SEL + HOME: the sixteen slices, each with its letter](img/home-slices.png "The slices")
+![PERFORM, the sixteen slices: each with its letter, the one playing lit](img/home-slices.png "The slices")
+![PERFORM, the mix scrolling in from the right](img/home-perform.png "The mix")
 
-The picture is what leaves the mix, four beats of it: lows red, mids green, highs blue. **SEL + HOME** shows the sixteen slices
-instead, one a white key, each with what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit. CHAOS, BRK SEQ,
-BRK MIX and CROSS all work from these letters.
+On top the break; under it the sixteen slices, one a white key, each with what it holds: **K** a kick, **S** a snare, **H** a hat,
+**P** another hit. CHAOS, BRK SEQ, BRK MIX and CROSS all work from these letters. **SEL + HOME** shows the mix instead, scrolling in, four
+beats of it: lows red, mids green, highs blue.
 
 | Knob | Does |
 | --- | --- |
@@ -257,7 +257,7 @@ view: tiles, tiles under the scrolling mix, the mix alone. The rhythms are yours
 
 ### SPLIT
 
-![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
+![SPLIT: UPDOWN 165 in bar 1, SATAN 200 in bar 2](img/home-split.png "SPLIT")
 
 **Two breaks in one loop**, A (the one playing) and B, at A's tempo.
 
@@ -274,7 +274,7 @@ keeps its own split. The **SPL** black key turns it on and off live.
 
 ### BRK SEQ
 
-![BRK SEQ: two bars of the break's kick, snare, hat, loop and effects](img/brkseq.png "BRK SEQ")
+![BRK SEQ: a ready one, TWO STEP, over two bars](img/brkseq.png "BRK SEQ")
 ![The FX row: REVERSE on the keys](img/brkseq-fx.png "The FX row")
 
 **The break as a drum machine.** You place its own kick, snare and hat step by step. An empty pattern shows, dim, what the break

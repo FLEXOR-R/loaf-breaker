@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 """The names the site writes in capitals, held to the firmware's: a page, a knob, a key or a message that the manual, "Start in 5 minutes", the
 README or the site's own pages name must be a word the FM-1 writes (a text of app/, drawn or built from), so a page renamed there is found here.
-No build needed. tests/site_words.py [FILE..] ; the names that are nobody's page: OK, below."""
+No build needed. tests/site_words.py [FILE..] ; the names that are nobody's page: OK, below. And its pictures: each one a page shows is there,
+none is there that no page shows (tools/site_shots.sh takes them all)."""
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 PAGES = ["app/docs/MANUAL.md", *(f"app/site/{p}" for p in ("start.html", "home.html", "tools.html", "live.html", "app.html", "import.html", "breaks.html", "older.html",
-         "landing.md")), "README.md"]
+         "landing.md")), "README.md", "docs/NEXT.md"]
 # names of things that are on no page of the FM-1: the makers, the machine, a computer's words, a break's title, two of a new FM-1's eight tracks
 # (ui/factory.c)
 OK = set("""LOAF BREAKER LORD M-VAVE FM-1 FM1 CHOPPAH FLEXOR VST VST3 VST-X VSTI DAW DAWS USB-C USB MIDI CPU WAV MP3 FLAC OGG AIFF DNGN DRGNS
@@ -19,7 +20,7 @@ MACOS PC LED LEDS KHZ KB MB FL AU CD CDJ IMA ADPCM AC79 OUTDIR DETEST CROSSBREED
 OTG""".split())
 
 
-OLD = {"app/site/older.html": {"BEGINNER"}}    # (a version of before, by what it had)
+OLD = {"app/site/older.html": {"BEGINNER"}, "docs/NEXT.md": {"BEGINNER", "EXPERT", "TUTORIAL", "TRACKS", "LAB", "ROOM"}}    # (what a version of before had)
 
 
 def said():
@@ -31,6 +32,19 @@ def said():
     for l in (ROOT / "breaks" / "breaks.txt").read_text().splitlines():    # the built-in breaks, by name
         w |= set(re.findall(r"[A-Z0-9]+", l.upper())) if l.startswith("*") else set()
     return w
+
+
+def pictures():
+    """the manual's pictures: one a page shows and that isn't there, one that no page shows"""
+    shown = {}
+    for name in PAGES:
+        for d, n in re.findall(r"((?:manual/|docs/)?img/)([\w-]+\.(?:png|jpg))", (ROOT / name).read_text()):
+            where = "docs/img" if d == "docs/img/" else "app/docs/img" if d == "manual/img/" or name.endswith("MANUAL.md") else "app/site/img"
+            shown[f"{where}/{n}"] = name
+    bad = [f"{n}: no {p}" for p, n in shown.items() if not (ROOT / p).exists()]
+    bad += [f"app/docs/img/{q.name}: no page shows it" for q in sorted((APP / "docs/img").iterdir()) if f"app/docs/img/{q.name}" not in shown]
+    print("\n".join(bad + [f"the manual's pictures: {len(shown)} shown" + (f", {len(bad)} to see to (sh tools/site_shots.sh)" if bad else ", all there")]))
+    return len(bad)
 
 
 def main():
@@ -50,7 +64,7 @@ def main():
                 print(f"{name}:{i}: {t}, a name the FM-1 doesn't write: {l.strip()[:90]}")
                 bad += 1
     print("the site's names: " + (f"{bad} the FM-1 doesn't write" if bad else "all the FM-1's"))
-    sys.exit(bad > 0)
+    sys.exit(bad + (0 if sys.argv[1:] else pictures()) > 0)
 
 
 if __name__ == "__main__":

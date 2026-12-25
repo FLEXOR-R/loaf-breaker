@@ -35,6 +35,11 @@
   something FLEXOR hasn't said yes to (the LABs, ROOM) is left to moved/, which turns with the switches. The control map's big table is folded.
   app/docs/QUICKSTART.md is gone (nothing read it): start/ is it. The README's front (its list, its panel table, one line a button) and home, landing, tools,
   import and vst.html say the same pages; the VST's page still tells the VST as it is, 0.9.136, with one line on a kick from a newer FM-1.
+- **The pictures** (tools/site_shots.sh, 62 of the FM-1 and the update's screen): three scenarios, tests/scenarios/sitepics.txt (all but the kick; it writes its own
+  pattern on P9, so what a new FM-1's tracks are doesn't matter), site_kick.txt, start5.txt; each asks first for what its picture's words promise, and one that
+  falls copies nothing. A picture's name is the manual's (`shot man_NAME.png`); a page's words changed: its picture's too. tests/site_words.sh: no picture named that
+  isn't there, none there that no page shows. Another build's: `LB_HOST=PATH`. home_seq.png and its scenario are gone: the front page's GO HARD is
+  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with step S6a's build (its new FM-1): once more after its merge.
 - **Back to an older LOAF BREAKER** (app/site/older.html, older.js; site_style.py `older`, the Install page once the atelier has taken its copy: install/#older):
   the site had no way back but the GitHub list and a terminal. The steps (a backup, AUTO SAVE off, the .fwsc from the releases), a file chosen, checked as the
   site's own and put in by the installer's `run()` under its own identity, as the atelier's; beside it what an older version reads of today's saves, measured
@@ -218,7 +223,5 @@ on 7 Dec 2026 (FLEXOR: "une refonte TOTALE et pertinente"): 18 sections by task 
 FM-1 and its modes, getting around, HOME, the black keys by family, ARP, the sequencer, SONG, the kick, the drums, MIX,
 EFFECTS, SYSTEM, the site and the plugins, every shortcut, the control map (site_style.py fills section 16 by its
 title), saving, troubleshooting), each page a K1-K4 table from the code's own names; keep it so: a new page or knob
-goes in its section's table, a new shortcut in §15. Manual screenshots
-come from the host scenarios (`app/build/scenarios/*.png`, copied into `app/docs/img`). `tools/site_shots.sh` (its MAP: the manual's
-name for each shot) does it, at every release too; `tools/readme_shots.py` then makes the README's grids (docs/img: screens,
-pads, kick, live, menus: the newest menus), by hand when the menus change (0.9.57).
+goes in its section's table, a new shortcut in §15. **All the pictures, one command** (25 Dec 2026): `./build.sh --host && sh tools/site_shots.sh`, at
+every release too: app/docs/img (the manual's, start/'s, the front page's) and the README's seven grids (docs/img, tools/readme_shots.py, run by it).
