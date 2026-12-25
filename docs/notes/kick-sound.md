@@ -470,3 +470,11 @@
     their save (its KICK 1, 2, 7, 3, 4, HQ off, THIS KICK apart: 508,000 samples of 175 BPM four to the floor, none differs); no TRIM on them, THIS KICK -4 -3
     -4 -3 -2 brings them beside the other fifteen (1.5 dB apart at 175 BPM). To turn it on: that patch, the switch, and `hiskicks` in `factnine`'s place in
     tests/ci_list.txt and ci_custom.txt.
+- **Which test kicks become presets: FLEXOR's to decide** (25 Dec 2026, FLEXOR: "Pour tous les kicks des tests fais moi une page d'écoute que je décide si on en rajoute en
+  préset ou non mais je prendrai la décision"). Private page "Kicks en preset", https://claude.ai/artifact/StdUve2TMN4YxdkU3BsM4f (slug d1a9e19a-e14c-4b40-be92-9ba0adddbb94):
+  41 kicks in five groups (their five yes; the second series and its three spares; the new SUBs' ten; the first series' seven others; KICK 12 to 20 of a new FM-1), and the
+  eleven of SOUND's PRESET wheel to compare. Each alone or under UPDOWN 165, at 160 and 230 BPM (BREAK TIME HALF there), recorded from this branch's simulator at VERSION 9,
+  THIS KICK set so that all come out within 0.5 dB by AUTO GAIN's ear. **Their answers: its store, collection `choix`, a document a kick, `v` "preset" or "non" ("" undecided),
+  `mot` their word. None was put in for them; nothing goes into the wheel without a "preset" there.** The settings are beside the page, `reglages.json` (28 `kbytes` lines a
+  kick and its THIS KICK): private, so in the repository only the ones they say yes to. To do then: new presets at the END of the table (a saved number never moves), about
+  130 B each (14,248 B free on the public build), volumes as the page's, the manual, a scenario, a new VERSION on both cards. Names are working names.

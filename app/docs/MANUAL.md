@@ -651,7 +651,7 @@ HARD, FILTH, SHORT. K3 **TONE** goes from DARK to RAW. K4 **DICE**: right, anoth
 started. Either list back on OWN, and that half is yours again. What it makes is an ordinary kick: change anything.
 
 On a new FM-1, KICK 1–11 are the ready ones and 12–20 nine of these, their low end there until the next kick: 12 LOW + HARD, 13 808 +
-FILTH, 14 TERROR + LIVE, 15 GRIT + LIVE, 16 REESE + HARD, 17 MOTOR + HAVEN, 18 GROWL + HARD, 19 GRAVEL + SOLID, 20 DEEP + HARD.
+FILTH, 14 TERROR + LIVE, 15 GRIT + HARD, 16 REESE + HARD, 17 MOTOR + HAVEN, 18 GROWL + HARD, 19 GRAVEL + SOLID, 20 DEEP + HARD.
 
 ![PRESET, LEVEL: the twenty kicks, each as loud as it comes out](img/kick-level.png "PRESET, LEVEL")
 ![PRESET, MORE: STACK, another kick's attack on this one](img/kick-more.png "PRESET, MORE")
