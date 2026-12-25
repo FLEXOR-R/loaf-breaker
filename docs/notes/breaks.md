@@ -224,3 +224,9 @@
 - BREAK TIME (11 Nov 2026, 0.256, FLEXOR): HOME › SETTINGS K4 (SYSTEM › MIDI K4 until 0.9.1) NORMAL / HALF, `set.bkeys.bk[BK_BHALF]` (the STAB's old
   bytes again: bk[14] BK_VIEW since 0.9.2, bk[15], bk[16] the latches and FILTER's THRU (0.9.26), bk[17..23] still free); brk.c `p_bhalf` (`brk_half_time`): the break a step every other 16th at half
   ratio, the drums' step events, the swing and the clock at the tempo (they count `steps_total - pat_org`, not `step`).
+- **Which breaks, more or less for good: to be chosen later** (25 Dec 2026, FLEXOR: "si y'a déjà 5 breaks c'est parfait mais on determinera plus tard lesquels mettre
+  dans le firmware plus ou moins définitivement"). The next LOAF BREAKER keeps its six: AMEN10 135, UPDOWN 165, AMEN19 172, AMEN14 175, FOCUZ 175, SATAN 200. No seventh, no SUB
+  taken out for one. A save knows a break by its number (the first five are 0.9.138's, then the player's own, then the sixth): another break in one's place plays in every
+  save that had it, so the choice is best made before "publie", or a break swapped in the place it had. Measured that day on `next` 007a0c5d (FM-1 builds, 22,092 B free):
+  GROWL to GRIND all out 3,632 B (CRACKLE and GRIND 1,232; PITCH DN, PITCH UP, MOTOR UP 844), the LABs and ROOM out 6,792 B. A break more, two bars: 21.9 KB at 220 BPM, 24.2 at
+  200, 25.5 at 190, 28.3 at 170, 30.4 at 160, 33.4 at 145; one bar at 173 (DISTORT) 14.0. (KB of 1,000 B.) The LABs and ROOM out with PANTHER 170 in: 568 B free, too few.
