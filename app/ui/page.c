@@ -752,7 +752,8 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                             mr_at = (uint8_t)m;
                     }
                     if (deaf && !hint && ok)
-                        printf("  silent %s %u%s%s K%u %s=%s\n", ROW[r].tab, q, p == KD_MORE ? " " : "", p == KD_MORE ? MR_NAME[m] : "", k + 1u, c, v[0][k]);
+                        printf("  silent %s %u%s%s K%u %s=%s (%u.%u)\n", ROW[r].tab, q, p == KD_MORE ? " " : "", p == KD_MORE ? MR_NAME[m] : "", k + 1u, c, v[0][k],
+                               kp_addr(p, k) >> 2, (kp_addr(p, k) & 3u) + 1u);
                     nh_n += hint != 0;
                     no += w && !hint;
                     if ((w && !hint) == ok) {

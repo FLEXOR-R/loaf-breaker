@@ -426,9 +426,27 @@ static const uint8_t KF[][3] = {
     {K_O, 3, K_(17, 1)},                 /* SCREAM's three of before: its AMOUNT */
     {K_(35, 2), 2, K_(35, 1)}, {K_(36, 2), 2, K_(36, 1)}, {K_(38, 2), 2, K_(38, 1)}, {K_(49, 3), 2, K_(49, 2)},   /* the EQs */
     {K_(40, 2), 2, K_(40, 1)}, {K_(41, 2), 2, K_(41, 1)}, {K_(42, 2), 2, K_(42, 1)}};
+/* MORPH (MORE, CLEAN), which plays another kick's in their place (kick_now): at 100 % all it has, its layers, DRIVE, DISTOs and SYNTH; from
+ * 50 % a layer's effect where the two kicks' differ. Under that its half is heard */
+static int kp_morph(uint32_t a)
+{
+    const kick_t *o = kmem_at(set.kmorph_to % KICK_MEMS);
+    if (set.kmorph > 99u)
+        return (a - K_(1, 1) < 36u && !(a == K_(1, 2) && klab.cur.note)) || (a - K_(15, 1) < 9u && a != K_(16, 2)) ||
+               a - K_(18, 1) < 8u || a == K_(46, 2) || a - K_O < 4u;
+    return set.kmorph > 49u && a - K_(2, 1) < 28u && !(a & 4u) && o->l[(a >> 3) - 1u].fx != set.kick.l[(a >> 3) - 1u].fx;
+}
+/* and with MORPH on, what is at 0 here may come from there: a layer's LEVEL or EFFECT, DISTO, SCREAM's AMOUNT, the RUMBLE */
+static int kp_there(uint32_t a)
+{
+    const kick_t *o = kmem_at(set.kmorph_to % KICK_MEMS);
+    return set.kmorph && (a == K_(15, 1) ? KICK_TERROR(o) != 0u : a == K_(17, 1) ? KICK_TERROR2(o) != 0u :
+                          a == K_(19, 1) ? ksmem_at(set.kmorph_to % KICK_MEMS)[KS_RUMBLE] > 0 : a - K_(1, 1) >= 32u ? 0 :
+                          a & 4u ? o->l[a >> 3].level > 0.0f : o->l[(a >> 3) - 1u].fx != KFX_OFF);
+}
 static const char *kp_wait(uint32_t p, uint32_t k)
 {
-    static char o[32];                   /* (OFF BY THE DST KEY) */
+    static char o[32];                   /* (OFF BY THE DST KEY; MORPH PLAYS KICK 12) */
     char t[24];
     uint32_t a = kp_addr(p, k), i;
     if (a >= K_CORE2)
@@ -451,6 +469,13 @@ static const char *kp_wait(uint32_t p, uint32_t k)
         text_cat(o, OFF_KEY);
         return nh(o);
     }
+    if (kp_morph(a)) {
+        o[0] = t[0] = 0;
+        ka_value(K_(26, 3), t);
+        text_cat(o, NH_MORPH);
+        text_cat(o, t);
+        return nh(o);
+    }
     if (a == K_(20, 1)) {                /* (GLIDE: from a step's note to the next one's) */
         for (i = 0; i < 64u; i++)
             if (kick_note(pat_now(), i))
@@ -465,7 +490,7 @@ static const char *kp_wait(uint32_t p, uint32_t k)
     for (i = 0; i < sizeof KF / sizeof KF[0]; i++)
         if (a - KF[i][0] < KF[i][1]) {
             ka_value(KF[i][2], t);
-            if (!off_is(t) && !(t[0] == '0' && (t[1] == '%' || t[1] == ' ')))   /* (OFF, 0%, 0 DB) */
+            if ((!off_is(t) && !(t[0] == '0' && (t[1] == '%' || t[1] == ' '))) || kp_there(KF[i][2]))   /* (OFF, 0%, 0 DB) */
                 continue;
             a = KF[i][2];                /* (in MORE a layer's LEVEL is not always in sight: the layer's name, then) */
             return nh_off(p >= KD_PRE ? KQ_NAME[0] : p == KD_MORE && a < K_(8, 1) && (a & 7u) == 4u && a != MR_K[mr_at][0] ?
@@ -790,7 +815,8 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         klab.cur.filt = klab.cur.ftime = 20u;
         klab.cur.end = 20u;
         klab.cur.note = 10u;
-        set.csub = set.kmorph = 50u;
+        set.csub = 50u;
+        set.kmorph = 40u;                /* (from 50 the other kick's effects play in place of the layers' own: kp_morph) */
         w->type = KICK_WR_TAPE;
         w->amt = w->tone = w->mix = 50u;
         memset(h->hm, 40, sizeof h->hm);

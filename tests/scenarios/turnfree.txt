@@ -1,5 +1,5 @@
 # A KNOB TURNS (25 Dec 2026, FLEXOR after playing TEST 3: "J'aime pas trop le délire des paramètres grisés", "même si ça ne sert à rien de les
-# bouger [...] ce serait quand même mieux de pouvoir y toucher"). Every card of every page, in ten states of the FM-1 (`turnall LINE N`, page.c:
+# bouger [...] ce serait quand même mieux de pouvoir y toucher"). Every card of every page, in twelve states of the FM-1 (`turnall LINE N`, page.c:
 # each card turned both ways, put back): what it shows or saves moves, but for the N whose turn is refused, nothing there to move or
 # something else deciding; what isn't heard says NOT HEARD in the header, inside its width; and a KICK's card that says so is the same to
 # the ear, sample for sample. Then the switches a turn leaves alone: a stage a black key took off, an FX slot off, each back by its own
@@ -31,12 +31,39 @@ pg BODY 1
 turn K3 5 20
 wait 60
 turnall * 8
-# 3. SCREAM off by its black key: its four cards turn, are the same to the ear, the key's switch stays; the key puts the stage back, heard, with
-# the values turned
+# MORPH (MORE, CLEAN), which plays another kick's in their place: at 100 % its layers, DRIVE, DISTOs and SYNTH, from 50 % an effect of a layer's
+# where the two differ; under that each is heard in part (KICK 20: a value it lands on to the last bit, for the ear)
 kpall
 pg PRESET 0
 turn K3 -20 5
-card K3 PUNCH=909
+more CLEAN
+turn K3 -60 5
+turn K4 30 5
+turn K3 40 5
+card K3 MORPH=80%
+card K4 TO_KICK=KICK_20
+turnall PRESET 0
+turnall ATTACK 0
+turnall BODY 0
+turnall DIST 0
+pg DIST 0
+nh K1 -
+nh K3 MORPH_PLAYS_KICK_20
+more CLEAN
+turn K3 20 5
+card K3 MORPH=100%
+turnall PRESET 0
+turnall ATTACK 0
+turnall BODY 0
+turnall DIST 0
+pg DIST 0
+nh K1 MORPH_PLAYS_KICK_20
+nh K2 -
+pg BODY 4
+nh K4 MORPH_PLAYS_KICK_20
+# 3. SCREAM off by its black key: its four cards turn, are the same to the ear, the key's switch stays; the key puts the stage back, heard, with
+# the values turned
+kpall
 wait 600
 bkput 5 DST
 key b4 down

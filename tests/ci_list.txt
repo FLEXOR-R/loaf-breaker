@@ -282,4 +282,4 @@ breakpage                # (EDIT, BREAK: STRETCH, CHANGE, SNAP, BREAK TIME, the 
 stranger3 LOAF_FRESH=1   # (TEST 3 as a stranger: what a line says is to be read, RESET's lines round)
 overspace                # (the overload guard: SPACE off first, then the slots, then the KICK FX; its words)
 keylevel                 # (a slice's own level or effect, a save's: the held key says it, SEL takes it off)
-turnfree                 # (every card of every page turns, in ten states of the FM-1; a stage off by its key, an FX slot off: a turn leaves the switch)
+turnfree                 # (every card of every page turns, in twelve states of the FM-1; a stage off by its key, an FX slot off: a turn leaves the switch)

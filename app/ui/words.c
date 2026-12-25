@@ -135,6 +135,7 @@ static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
 #define NH_IS_OFF " IS OFF"
 #define NH_IS_0 " IS AT 0"
 #define NH_NOTE "NO NOTE IN SEQ"          /* (GLIDE: from a step's note to the next one's) */
+#define NH_MORPH "MORPH PLAYS "          /* (KICK 12: MORE, CLEAN) */
 #define NH_WHEN "WHEN IS OFF"
 #define NH_DUCK "DUCK IS OFF"
 #define NH_AMOUNT "AMOUNT IS OFF"        /* (CROSS) */
