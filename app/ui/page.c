@@ -633,7 +633,9 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         tr.mode = (uint8_t)atoi(a);
         tr.gone = 99u;
         pg_trial = tr.mode ? &TR_DOOR : 0;
+#if !defined(PLAT_WEB) && !LB_BIG       /* (common.c's framing check: neither in the browser's build) */
         lc_trial = tr.mode;              /* (the framing check: a page of its own is still to be looked at) */
+#endif
         ui.pgr = 0u;
         ui.redraw = RG_ALL;
         return 1;
@@ -658,7 +660,9 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
             if (n[0])
                 knob_value((int)k, v);
             printf(" | %s %s", n[0] ? n : "-", v);
+#if !defined(PLAT_WEB) && !LB_BIG       /* (as above) */
             bad |= n[0] && (!strstr(lc_txt, n) || !v[0] || !strstr(lc_txt, v)) ? 1u << k : 0u;
+#endif
         }
         printf("\n");
         sum_same(1, "");
