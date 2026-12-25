@@ -515,8 +515,8 @@ static uint32_t pg_sel(uint32_t bdn, int held)
         m |= 1u << B[i];
     }
     if (m) {
-        ui.tap_combo = 1u;               /* (a press with SEL: no click of its own, the card of combinations closed) */
-        ui.help = 0u;
+        ui.tap_combo = 1u;               /* (a press with SEL: no click of its own, the card of combinations closed, a click's just before it too) */
+        ui.help = ui.sel_clicks = 0u;
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     return m;

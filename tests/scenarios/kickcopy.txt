@@ -66,3 +66,15 @@ expect_text ARP: COPY THIS
 tap SEL
 wait 900
 shot kc_copy.png
+# a tap of SEL a moment before SEL + ARP: its card doesn't come over the kick just copied (25 Dec 2026)
+wait 1500
+tap SEL
+wait 100
+texts
+press SEL
+tap ARP
+wait 400
+expect_text COPIED
+release SEL
+wait 900
+expect help 0
