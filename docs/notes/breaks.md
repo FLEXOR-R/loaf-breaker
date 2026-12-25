@@ -234,3 +234,10 @@
   one isn't released with it: another in its place, or five. To do with the choice: breaks.txt's `*`; app.c `BK_FIRST` counts on the bank's first five being the slowest, so a
   sixth slower than FOCUZ 175 and AMEN14 175 needs prep_breaks.py to put it last whatever its BPM (else every save's breaks move by one); ui/scene.c's two lines that name
   SATAN; NEXT.md, MANUAL.md, landing.md, older.html, README.md, PRD A-150; tests unfix, wheelpast, custom_break.sh, sitepics and the pictures. Room without SATAN: 46 KB.
+- **The page to choose the six** (25 Dec 2026, FLEXOR: "Pourquoi pas mettre un break lent, ce sera a déterminer, prépare moi un artefact pour déterminer des 6
+  breaks"): « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC (theirs, private), store `choix/six`: `slots` (six files of breaks.txt or null, in the
+  places' order), `names`, `fav`, `free`, `final` (the six of « C'est mon choix », empty until pressed), `at`. The first five are today's, the sixth empty; SATAN 200 isn't in
+  its list. It plays each break's own ADPCM decoded as the FM-1 does (132 held sample for sample), at its tempo or FLEXOR's (HALF too, pitch following), with KICK 12 if
+  wanted. Its room is prep_breaks.py's own sum (seven sets: 0 byte off) on VERSION 6 without its bank, 386,259 B of 581,564. Beside today's five, 46.4 KB are left: every slow
+  break fits as the sixth but the two at 100 BPM (DRUMMER, LIFECOU: 48.5 KB); THINK 114 leaves 3.4 KB, BEASTY 127 8.2 KB, BUCK 120 (one bar) 26 KB. When they say
+  "breaks choisis": read the store, then what is listed just above.
