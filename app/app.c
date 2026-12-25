@@ -2050,6 +2050,63 @@ static const uint8_t KMEM_ORD[KICK_PRESETS_ON] = {0u, 8u, 1u, 3u, 2u, 4u, 6u, 7u
 static uint32_t kmem_pre(uint32_t k) { return KMEM_ORD[k % KICK_PRESETS_ON]; }
 /* (24 Dec 2026) 0.9.138's, never changed: what a shorter, older save is completed with, and what the simulator starts from. What a new
  * FM-1 has instead is the factory's (ui/factory.c), over it; the same for bk_defaults, set2_defaults, kx2_defaults */
+/* settings_defaults' parts that RESET puts back by themselves (24 Dec 2026, ui/reset.c): one place, 0.9.138's values */
+static void def_look(void)               /* the screen and the lights */
+{
+    set.skin = 0x8Au;                    /* (LOAF BREAKER, 0.240: RED, common.c's SKIN_NEW | SKIN_DEFAULT) */
+    set.sfx_on = 0u;                     /* (the screen effects: none at the start and after RESET ALL; the site's
+                                          * screenshots clean) */
+    set.scrfx = set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;   /* (their AMOUNT and the rest: half) */
+    set.wzoom = 3u;                      /* (the scrolling wave: a bar across, as it was) */
+    set.wstyle = set.bta_codec = set.ezoom = set.kfocus = 0u;   /* (the waves and the strip RGB) */
+    led_defaults();                      /* (0.9.57: SYSTEM › LIGHTS) */
+}
+static void def_keys(void)               /* the black keys, ARP's sixteen, the white keys */
+{
+    uint32_t k;
+    bk_defaults();                       /* (LOAF BREAKER: the black keys: CHOPPAH) */
+    set.half_mt_off = set.vinyl = set.ovl_pad = set.ovl_latch = set.rsv6[0] = 0u;
+    memset(set.rsv2, 0, sizeof set.rsv2);   /* (every ARP key one effect, ovl_pad's) */
+    brk_padset_defaults(&set.pads);
+    for (k = 0; k < BRK_KEYS; k++) {
+        brk_keyset_defaults(&set.keys[k]);
+        brk_slicefx_defaults(&set.slx[k]);
+    }
+    for (k = 0; k < 16u; k++)            /* the overlays: full, the sweeps and the dirt a little less */
+        set.ovl_amt[k] = k == OV_DIVE || k == OV_RISE || k == OV_CRUSH || k == OV_DIST || k == OV_BOOM ? 70u : 100u;
+    set.ovl_rate = 2u;                   /* 1/16 */
+    set.ovl_sweep = 2u | 1u << 4;        /* a bar; RISE's RETURN 1/4 BAR (0.9.95; an older save's bits 4-6: 0, CUT) */
+}
+static void def_mix(void)                /* FX's four slots and LFO's tabs, but the kick's level */
+{
+    perc_t d;
+    uint32_t k;
+    brk_fx_defaults(&set.fx);
+    for (k = 0; k < BRK_FX_SLOTS; k++) {
+        brk_mbc_defaults(&set.mbc[k]);
+        brk_fxx_defaults(&set.fxx[k], set.fx.slot[k].type);
+    }
+    set.brk_level = 100u;
+    perc_defaults(&d);
+    set.perc.volume = d.volume;
+    set.drums_chain = 0u;                /* (0.9.2, FLEXOR: AROUND the FX chain by default, any mode) */
+    set.comp = set.duck = set.duck_what = set.max_out = set.click_gone = set.rsv = 0u;
+    set.duck_att = 19u;                  /* (LOAF BREAKER: DUCK ~0.3 ms in, ~75 ms back; COMP 4:1, ~3 ms, ~150 ms) */
+    set.duck_rel = 36u;
+    set.comp_ratio = 3u;
+    set.comp_att = 59u;
+    set.comp_rel = 55u;
+}
+static void def_kfx(void)                /* the kick in hand: FX1, FX2 empty */
+{
+    uint32_t k;
+    for (k = 0; k < BRK_KFX_SLOTS; k++) {
+        brk_fx_slot_defaults(&set.kfx[k], FXT_EMPTY);
+        set.kfx[k].on = 0u;
+        brk_fxx_defaults(&set.kfxx[k], FXT_EMPTY);
+        brk_mbc_defaults(&set.kmbc[k]);
+    }
+}
 static void settings_defaults(void)
 {
     uint32_t k;
@@ -2058,13 +2115,10 @@ static void settings_defaults(void)
         z[k] = 0u;
     set.magic = SET_MAGIC;
     set.kbass[2] = set.kbass[3] = 50u;
-    set.scrfx = 50u;                     /* (the screen effect's AMOUNT: half) */
-    set.sfx_on = 0u;                     /* (the screen effects: none at the start and after RESET ALL; the site's
-                                          * screenshots clean) */
-    set.wzoom = 3u;                      /* (the scrolling wave: a bar across, as it was) */
-    led_defaults();                      /* (0.9.57: SYSTEM › LIGHTS) */
-    bk_defaults();                       /* (LOAF BREAKER: the black keys: CHOPPAH) */
-    set.skin = 0x8Au;                    /* (LOAF BREAKER, 0.240: RED, common.c's SKIN_NEW | SKIN_DEFAULT) */
+    def_look();
+    def_keys();
+    def_mix();
+    def_kfx();
 #if defined(PLAT_HOST) && !defined(PLAT_WEB)
     set.novice = 0u;                     /* (TEST: the simulator's scenarios and the manual's screens see it all: EXPERT;
                                           * a scenario turns GLO MORE's K1 for BEGINNER) */
@@ -2072,25 +2126,16 @@ static void settings_defaults(void)
     set.novice = 1u;                     /* (TEST: BEGINNER to start, on the FM-1 and the web emulator) */
     set.tut = 0xFDu;                     /* (0.9.138's own start, its question: read here as the six hints, none done) */
 #endif
-    set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;   /* (TEST: REV BASS from 3/8 of the beat, a curve between) */
     set.tempo_x10 = 1700u;               /* jungle tempo */
     set.swing = 50u;
     set.gen.anchor = 0.7f;
     set.gen.roll = 0.3f;
     set.gen.fill = 0.5f;
     set.gen.phrase_bars = 4u;
-    brk_fx_defaults(&set.fx);
     set.pitch_keep = 1u;
     set.grain_ms = 30u;
     set.gate = 100u;
     set.snap = 5u;                       /* 1 slice */
-    set.brk_level = 100u;
-    set.drums_chain = 0u;                /* (0.9.2, FLEXOR: AROUND the FX chain by default, any mode) */
-    brk_padset_defaults(&set.pads);
-    for (k = 0; k < BRK_KEYS; k++) {
-        brk_keyset_defaults(&set.keys[k]);
-        brk_slicefx_defaults(&set.slx[k]);
-    }
     kick_defaults(&set.kick);
     for (k = 0; k < KICK_MEMS; k++) {    /* LOAF BREAKER: the kick memories begin as the built-in kicks (0.9.33: the eight in order, round; the
                                           * first four again) */
@@ -2105,7 +2150,6 @@ static void settings_defaults(void)
         perc_defaults(&d);
         set.perc.v[0] = d.v[0];
         set.perc.v[1] = d.v[1];
-        set.perc.volume = d.volume;
         set.pmore[0] = d.v[PV_CLAP];
         for (k = 0; k < PERC_VOICES * PERC_MEMS; k++)   /* (the memories begin as the presets, again and again) */
             perc_preset(perc_mem(k / PERC_MEMS, k % PERC_MEMS), k / PERC_MEMS,
@@ -2116,28 +2160,9 @@ static void settings_defaults(void)
         perc_xm(k / PERC_MEMS, k % PERC_MEMS)[PX_PRE] = (uint8_t)((k % PERC_MEMS + PERC_DEF[k / PERC_MEMS]) % PERC_PRESETS);
     set.pxv = PX_OK;
     set.brkv = BRKV_TAG | 2u;            /* (LOAF BREAKER: the break's 32 steps on SEQ's grid) */
-    for (k = 0; k < 16u; k++)            /* the overlays: full, the sweeps and the dirt a little less */
-        set.ovl_amt[k] = k == OV_DIVE || k == OV_RISE || k == OV_CRUSH || k == OV_DIST || k == OV_BOOM ? 70u : 100u;
-    set.ovl_rate = 2u;                   /* 1/16 */
-    set.ovl_sweep = 2u | 1u << 4;        /* a bar; RISE's RETURN 1/4 BAR (0.9.95; an older save's bits 4-6: 0, CUT) */
-    for (k = 0; k < BRK_FX_SLOTS; k++) {
-        brk_mbc_defaults(&set.mbc[k]);
-        brk_fxx_defaults(&set.fxx[k], set.fx.slot[k].type);
-    }
-    set.duck_att = 19u;                  /* (LOAF BREAKER: DUCK ~0.3 ms in, ~75 ms back; COMP 4:1, ~3 ms, ~150 ms) */
-    set.duck_rel = 36u;
-    set.comp_ratio = 3u;
-    set.comp_att = 59u;
-    set.comp_rel = 55u;
     set.drop_bars = 3u;                  /* (LOAF BREAKER: DROP: a 4-bar build, into the next pattern, the crash full) */
     set.drop_crash = 100u;
     set.drop_riser = 50u;
-    for (k = 0; k < BRK_KFX_SLOTS; k++) {   /* (KICK FX: empty) */
-        brk_fx_slot_defaults(&set.kfx[k], FXT_EMPTY);
-        set.kfx[k].on = 0u;
-        brk_fxx_defaults(&set.kfxx[k], FXT_EMPTY);
-        brk_mbc_defaults(&set.kmbc[k]);
-    }
 }
 
 static int pitch_keeps(void) { return set.pitch_keep != 2u; }   /* KEEP LENGTH unless SPEED was chosen */
@@ -4854,7 +4879,9 @@ static void fact_kick(uint32_t k);       /* (KICK 1 + k alone, then in hand; its
 #endif
 static void fact_drums(void);
 static void fact_mix(void);
+static void fact_knobs(void);
 static void fact_keys(void);
+static void fact_look(void);
 static void fact_scenes(int only_empty);
 static void fact_drops(void);
 static void fact_chains(int only_empty);

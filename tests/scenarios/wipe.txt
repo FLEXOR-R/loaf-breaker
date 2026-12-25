@@ -1,31 +1,50 @@
-# LOAF BREAKER (0.263, FLEXOR): SYSTEM › RESET, WIPE MEMORY (K4 to the end, one back: EVERYTHING stays last), K2 five clicks, GLO: every sector LOAF
-# BREAKER saves in erased, a sector a frame ("WIPING n / 40"), then "MEMORY WIPED": SAVE off until a restart. Before
-# installing another firmware, so it finds that memory blank.
+# LOAF BREAKER (0.263, FLEXOR): GLO, RESET, WIPE MEMORY: every sector LOAF BREAKER saves in erased, a sector a frame ("WIPING n / 40"), then
+# WIPE MEMORY DONE: nothing saved until a restart, the page saying what to do next. Before installing another firmware, so it finds that memory
+# blank; or for a new FM-1. (24 Dec 2026: K1 to the end, one back: EVERYTHING stays last; K4 the five clicks. Asked while it plays: stopped first.)
 #   app/build/host/loaf-breaker_host tests/scenarios/wipe.txt app/build/scenarios
 wait 4200
+kfn 1 8
 tap SAVE
-wait 300
+wait 800
+reboot
+wait 4200
+expect selk1 8
+tap PLAY
+wait 700
+expect playing 1
 tap GLO
+wait 200
+turn SELECT 3 60
+wait 200
+at RESET
+texts
+turn K1 20 20
+turn K1 -1 20
 wait 150
-turn SELECT -1 10   # (0.9.57: RESET, left of MIDI: LIGHTS before it)
-wait 150
-wait 100
-wait 150
-wait 150
-wait 300
-turn K4 20 10
-wait 300
-turn K4 -1 10
-wait 300
+expect_text WIPE MEMORY
+expect_text EVERY SETTING AND SAMPLE.
+expect_text YOUR BREAKS STAY.
 shot rst_wipe.png
-turn K2 5 10
+turn K4 5 40
 wait 200
 tap GLO
 wait 200
+expect playing 0
 expect wiped 1
 wait 2000
 expect wiped 2
+expect_msg WIPE MEMORY / DONE
+texts
+wait 1200
+turn K1 1 40
+turn K1 -1 40
+wait 200
+expect_text DONE. SWITCH IT OFF AND
 shot rst_wiped.png
 tap SAVE
 wait 300
 expect wiped 2
+# off and on: what had been saved is no more
+reboot
+wait 4200
+expect selk1 0

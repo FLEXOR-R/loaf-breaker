@@ -1,4 +1,4 @@
-# WHAT THE HEADER SAYS BY ITSELF (24 Dec 2026, SPEC 2.0, 5): a PLAY that gives no sound says why, once a PLAY: SPEAKER IS OFF: LFO, MASTER
+# WHAT THE HEADER SAYS BY ITSELF (24 Dec 2026, SPEC 2.0, 5): a PLAY that gives no sound says why, once a PLAY: SPEAKER IS OFF: GLO, SETUP
 # (shut, no headphones, no computer to record it) . MASTER IS AT ZERO (the pot under 2 %) . BREAK AND KICK ARE AT 0: LFO; one that is
 # heard says nothing, nor does a STOP. And a save another version made (its own breaks begin at another number): ANOTHER VERSION'S SAVE,
 # ITS BREAKS HAVE OTHER NUMBERS, once a power-on, nothing renumbered
@@ -77,11 +77,11 @@ turn K1 60 10
 turn K2 60 10
 wait 200
 
-# the speaker shut: MASTER's K4 (LFO), the page the header names below: whoever moves the knob changes the words with it.
+# the speaker shut: SETUP's K2 (GLO), the page the header names below.
 # With a computer on USB, or the headphones in, it is heard: nothing said
-pg MASTER
+pg SETUP
 wait 200
-turn K4 2 60
+turn K2 2 60
 wait 300
 expect spk 2
 expect spkcut 1
@@ -96,7 +96,7 @@ wait 300
 texts
 tap PLAY
 wait 300
-expect_text SPEAKER IS OFF: LFO, MASTER
+expect_text SPEAKER IS OFF: GLO, SETUP
 tap PLAY
 wait 300
 jack in
@@ -109,11 +109,13 @@ expect_no_text NO SOUND
 tap PLAY
 wait 300
 jack out
-turn K4 -2 60
+turn K2 -2 60
 wait 300
 expect spk 0
 
 # another version's save. Ours first: nothing said at a power-on
+pg MASTER
+wait 200
 turn ALGO 2 60
 wait 1500
 expect brk 2

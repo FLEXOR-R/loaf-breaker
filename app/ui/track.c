@@ -25,9 +25,6 @@ static const uint8_t TORDER[NTORD] = {2u, 8u, 9u};
 static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 8u, 9u};   /* (8 Dec 2026, FLEXOR: CHAIN, BRK CHAIN last) */   /* (0.9.58, FLEXOR: DROPS, DROP 1-8, last) */   /* (0.9.50, FLEXOR: BREAK after BUILD, the break in the build) */
 #endif
 #define DM_NEXT 4u                       /* (steps.dm[][11]: bits 0-1 GAP KEEPS, bit 2 this drop's NEXT: drop_lands) */
-#define NGPART 8u                        /* (GLO's parts' code: MIDI, PITCH (SOUNDS' BREAK), SETUP, EFFECTS, FX SET,
-                                          * RESET; SYSTEM shows GLO_ORD's) */
-#define RST_ON (ui.page == PG_GLOBAL && ui.gpage == 5u)   /* (GLO RESET: drawn and turned by ENV's code here) */
 #include "reset.c"                       /* (GLO's RESET) */
 static const char *const DS_NAME[DS_N] = {"SNARE ROLL", "KICK ROLL", "KICK+SNARE", "STUTTER", "SWEEP ONLY", "RANDOM"};
 static const char *const SWEEP_NAME[4] = {"HIGH-PASS", "LOW-PASS", "NONE", "RANDOM"};
@@ -1027,13 +1024,6 @@ static void track_value(int i, char *t)
     const track_t *tr = trk_now();
     char r[6];
     t[0] = 0;
-    if (RST_ON) {                        /* RESET (GLO): what, and K2-K4: the clicks */
-        if (i == 3)                      /* (LOAF BREAKER, 0.239, FLEXOR: K4 what, K2 the clicks, then GLO) */
-            text_cat(t, RST_NAME[ui.rst_sel % NRST]);
-        else if (i == 1)
-            text_cat(t, rst_cool() ? "DONE" : rst_asking() ? "PRESS GLO" : rst_live() ? "MORE!" : "TURN x5");
-        return;
-    }
     if (LB_CUSTOM || MS_NOTRK)
         return;
     if (!MS_NOPLAY && ui.tpage == 1u) {                /* PLAY */
@@ -1098,35 +1088,6 @@ static void track_turn(int i, int32_t d)
     track_t *t = trk_now();
     uint32_t c = ui.trk_cur % TRK_ITEMS;
     int dir = d > 0 ? 1 : -1;
-    if (RST_ON) {                        /* RESET (GLO): K1 (or ALGORITHM) what; K2, K3 or K4 turned RST_TURNS clicks:
-                                          * done (then 3 s of nothing: the clicks past the last don't count) */
-        if (rst_cool())
-            return;
-        if (i == 3)                      /* (LOAF BREAKER, 0.239, FLEXOR: K4 what; K2 alone the clicks, then GLO asked) */
-            reset_pick(d);
-        else if (i == 1) {
-            uint32_t n = (uint32_t)(d < 0 ? -d : d);
-            if (rst_asking())            /* (asked already: another turn, no harm) */
-                return;
-            if (!rst_live())
-                ui.rst_n = 0u;
-            ui.rst_n = (uint8_t)(ui.rst_n + n < RST_TURNS ? ui.rst_n + n : RST_TURNS);
-            ui.rst_arm = plat_ms() | 1u;
-            if (ui.rst_n >= RST_TURNS) {
-                ui.rst_n = 0u;
-                ui.rst_arm = 0u;
-                ui.rst_ask = plat_ms() | 1u;
-                app_say(RST_NAME[ui.rst_sel % NRST], "PRESS GLO TO RESET");
-            } else {
-                char t[16] = "TURN: ";
-                int_text((int32_t)ui.rst_n, t + 6);
-                text_cat(t, " / 5");
-                app_say(RST_NAME[ui.rst_sel % NRST], t);
-            }
-        }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
     if (!trk_knob_ok(i)) {
         easy_no(knob_name(i));           /* (BEGINNER: not this one) */
         return;
@@ -1470,57 +1431,6 @@ static void track_picture(int32_t top)
     uint32_t i, n = trk_len(t);
     char s[20], r[8];
     cv_oy = -top;
-    if (RST_ON) {                        /* RESET (GLO): the list (K4), what it puts back, the clicks */
-        uint32_t w = ui.rst_sel % NRST;
-        uint32_t on = rst_live() ? ui.rst_n : 0u;
-        {                                /* (five at a time, the one picked kept in view) */
-            uint32_t first = w < 2u ? 0u : w + 3u > NRST ? NRST - 5u : w - 2u;
-            for (i = first; i < first + 5u && i < NRST; i++) {
-                int32_t y = 6 + (int32_t)(i - first) * 20;
-                cv_rect(6, y, 108, 17, i == w ? C_HI : C_BLOCK);
-                cv_text(12, y + 2, &FONT_T, RST_NAME[i], i == w ? C_BLACK : C_GRAY);
-            }
-            if (first)                   /* (more above, more below) */
-                cv_rect(116, 6, 2, 6, C_DIM);
-            if (first + 5u < NRST)
-                cv_rect(116, 92, 2, 6, C_DIM);
-        }
-        cv_text(124, 8, &FONT_XS, w == RST_WIPE ? (wiped ? "DONE: NOW INSTALL" : "ERASED FOR GOOD:")
-                                                : "BACK TO THE START:", wiped && w == RST_WIPE ? C_HI : C_GRAY);
-        {                                /* (what it puts back, in lines of ~18) */
-            const char *p = RST_WHAT[w];
-            int32_t y = 22;
-            while (*p && y <= 82) {   /* (15 Dec 2026: the last line clear of the box under it) */
-                char line[20];
-                uint32_t n = 0u, cut = 0u;
-                while (p[n] && n < 18u) {
-                    if (p[n] == ' ')
-                        cut = n;
-                    n++;
-                }
-                if (p[n] && cut)
-                    n = cut;
-                memcpy(line, p, n);
-                line[n] = 0;
-                cv_text(124, y, &FONT_XS, line, C_WHITE);
-                p += n;
-                while (*p == ' ' || *p == ',')
-                    p++;
-                y += 12;
-            }
-        }
-        {                                /* (LOAF BREAKER, 0.239: K2 five clicks, then GLO; just reset: DONE, the five
-                                          * lit, the knobs at rest 3 s) */
-            uint32_t done = rst_cool(), ask = rst_asking();
-            cv_rect(6, 104, 148, 24, on || done || ask ? C_HI : C_BLOCK);
-            cv_text(12, 110, &FONT_T, done ? "DONE  (WAIT 3 S)" : ask ? "PRESS GLO TO RESET" : on ? "KEEP TURNING K2"
-                    : "TURN K2 x5, THEN GLO", on || done || ask ? C_BLACK : C_GRAY);
-            for (i = 0; i < RST_TURNS; i++)  /* (the clicks so far: five boxes) */
-                cv_rect(160 + (int32_t)i * 15, 106, 12, 20, done || ask || i < on ? C_HI : C_BLOCK);
-        }
-        cv_oy = 0;
-        return;
-    }
     if (LB_CUSTOM || MS_NOTRK || (!MS_NOPLAY && ui.tpage == 1u)) {
         if (!LB_CUSTOM && !MS_NOTRK)
             radio_picture();

@@ -1188,12 +1188,6 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 #define IS_PERC (ui.page == PG_PERC)
 #define NOT_PERC (ui.page != PG_PERC)
 #endif
-#if LB_CUT_METRO                         /* (SYSTEM › MIDI's white keys a tap; the CUSTOM: none. Its own macro, the
-                                          * public build's expression as it was: (!ui.gpage && !0) changed its code) */
-#define MIDI_TAP 0
-#else
-#define MIDI_TAP (!ui.gpage)
-#endif
 #if LB_BIG
 #define KEQ_PG (ui.page == PG_KEQ)
 #else
@@ -1315,8 +1309,7 @@ static struct {
             uint8_t opage;               /* ARP's tab: 0 EFFECTS, 1 BLACK, 2 SEL BLACK, 3 ASSIGN, 4 HOME K4, 5 MOTION, 6 M SET,
                                           * 7 REC BLK, 8 REC K */
             uint8_t seq_lane;
-            uint8_t gpage;               /* GLO's: 0 MIDI, 1 GP_BREAK, 2 SETUP, 3 SCREEN FX, 4 SCREEN SET, 5 RESET, 6 GP_FILL, 7
-                                          * GP_LIGHTS */
+            uint8_t gpage;               /* GLO's: 0 SYNC, 1 GP_BREAK, 2 SETUP, 3 SCREEN, 5 RESET */
             uint8_t tpage;               /* ENV's: 0 TRACKS, 1 PLAY, 2 DROP, 7 DROP BANK, 8 CHAIN, 9 BRK CHAIN */
             uint8_t fx_page;             /* the focused slot's part: MAIN, MORE, MOD (an MB COMP: MBP_*) */
             uint8_t bk_sel;              /* the key BLACK KEYS edits (0..10) */
@@ -1393,7 +1386,6 @@ static struct {
     uint8_t rst_sel;                     /* LOAF BREAKER: ENV's RESET: what it resets (RST_*) */
     uint8_t rst_n;                       /* (the clicks so far) */
     uint8_t lfo_hold;                    /* LOAF BREAKER: LFO down (1), a level turned with it (2): no page then */
-    uint8_t sfx_cur;                     /* LOAF BREAKER: GLO EFFECTS: the effect K1 points at (SFX_CRT..SFX_8BIT) */
     uint8_t sel_lock, sel_raw;           /* LOAF BREAKER: SEL locked down (SEL x2; pressed again: free); SEL's
                                           * own state last frame */
     uint8_t knfn;                        /* KNOB's function: 0 DUCK (K1), 1 TERROR 2, 2 COMP, 3 TERROR (K4) */
@@ -1461,11 +1453,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL &&
-                                         !(ui.page == PG_CHAOS && ui.chpg == 3u && !NOVICE) &&
-                                         !(ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) &&   /* (8 Dec 2026: the GRID) */   /* (1 Dec 2026: POLY, its
-                                          * steps; BEGINNER's presets: the slices) */
-                                         !(ui.page == PG_GLOBAL && (ui.gpage == 3u || MIDI_TAP)); }   /* (0.9.81: MIDI, the keys tap) */   /* (GLO EFFECTS: keys 1-8) */   /* (ARP: overlays) */
+static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL; }   /* (ARP: overlays) */
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 
 static void text_cat(char *d, const char *s)

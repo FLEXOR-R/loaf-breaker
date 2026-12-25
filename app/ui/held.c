@@ -187,13 +187,13 @@ static void bk_more_value(int pad, int k, char *t)
     else if (pad == BKF_BTM)
         hset_value(3, t);                /* (4 Dec 2026: BREAK TIME) */
     else if (pad == BKF_SPL)
-        split_value(k == 0 ? 1 : k == 1 ? 4 : 5, t);   /* (K1 BREAK B, K2 BAR OF A, K4 BAR OF B) */
+        split_value(k == 0 ? SPT_B : k == 1 ? SPT_BAR_A : SPT_BAR_B, t);   /* (K1 BREAK B, K2 BAR OF A, K4 BAR OF B) */
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
-        chaos_value(k == 2 ? 0 : 1, t);
+        chaos_value(k == 2 ? CHK_CHAOS : CHK_ROLLS, t);
     } else if (pad == BKF_BRC) {
         ui.chpg = 0u;
-        chaos_value(k == 0 ? 2 : k == 1 ? 4 : 5, t);
+        chaos_value(k == 0 ? CHK_FILL : k == 1 ? CHK_EVERY : CHK_LANDS, t);
     } else if (k == 0)
         pl_name(pl_in(), t);
     else {
@@ -236,13 +236,13 @@ static void bk_more_turn(int pad, int k, int32_t d)
     else if (pad == BKF_BTM)
         hset_turn(3, d);
     else if (pad == BKF_SPL)
-        split_turn(k == 0 ? 1 : k == 1 ? 4 : 5, d);
+        split_turn(k == 0 ? SPT_B : k == 1 ? SPT_BAR_A : SPT_BAR_B, d);
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
-        chaos_turn(k == 2 ? 0 : 1, d);
+        chaos_turn(k == 2 ? CHK_CHAOS : CHK_ROLLS, d);
     } else if (pad == BKF_BRC) {
         ui.chpg = 0u;
-        chaos_turn(k == 0 ? 2 : k == 1 ? 4 : 5, d);
+        chaos_turn(k == 0 ? CHK_FILL : k == 1 ? CHK_EVERY : CHK_LANDS, d);
     } else if (k == 0)
         poly_preset_turn(d > 0 ? 1 : -1);
     else {

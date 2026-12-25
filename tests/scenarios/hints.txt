@@ -85,13 +85,13 @@ expect tut 254
 # HINTS on: the six again; off: none
 go SETUP
 wait 200
-turn K3 1 10
+turn K4 1 10
 wait 100
 expect tut 128
 texts
 wait 8000
 expect_text HOLD A BLACK KEY
-turn K3 -1 10
+turn K4 -1 10
 wait 100
 expect tut 254
 texts

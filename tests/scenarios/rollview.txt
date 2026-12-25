@@ -26,7 +26,7 @@ wait 300
 texts
 pg SCREEN
 wait 400
-expect_text ON / OFF
+expect_text EFFECT
 expect_no_text ROLL VIEW
 turn K3 2 60
 wait 100

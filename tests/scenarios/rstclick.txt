@@ -9,127 +9,127 @@ turn K1 1 10
 wait 2300
 wait 16
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 17
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 18
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 19
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 20
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 21
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 22
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 23
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 24
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 25
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 26
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 27
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 28
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 29
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 30
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 31
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 32
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 # five: asked, not done; left alone, nothing reset
 turn K1 1 10
 wait 2300
 texts
-turn K2 5 101
-expect_text PRESS GLO TO RESET
+turn K4 5 101
+expect_text NOW PRESS GLO
 wait 5200
 expect_text CANCELLED
 tap HOME

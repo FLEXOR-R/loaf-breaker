@@ -137,7 +137,7 @@ enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT
 static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND"};
 #define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
 #define CARD_REC "TO RECORD: SEQ, THEN REC"
-#define MU_SPK "SPEAKER IS OFF: LFO, MASTER"   /* (where the knob is: MASTER's K4; GLO, SETUP with S5, which moves it there) */
+#define MU_SPK "SPEAKER IS OFF: GLO, SETUP"
 #define MU_MASTER "MASTER IS AT ZERO"
 #define MU_MIX "BREAK AND KICK ARE AT 0: LFO"
 
@@ -198,14 +198,33 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define CH_KEY "COMES: THE SHR KEY"
 #define CH_COMES "COMES: EVERY "         /* (then 4 BARS) */
 #define CH_NEVER "NEVER: K2"
+#define CH_SHUF "SHUFFLE: ALWAYS A WHOLE BAR"
+#define CH_GENL "ONE LOOP IN FOUR BREAKS THE RULES"
 #define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
 #define KN_ALL "ALL KICKS"
 #define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
+#define GL_EXT "THE CLOCK COMING IN SETS IT"
+#define GL_TAP "WHITE KEYS: TAP THE TEMPO"
+#define GL_NOCLK "ON, NO CLOCK YET"
+#define GL_VER "VERSION "
 static const char *const RS_WHAT[8] = {"THIS KICK", "ALL KICKS", "THE DRUMS", "FX AND MIX", "KEYS AND KNOBS", "READY SCENES", "WIPE MEMORY",
     "EVERYTHING"};
-#define RS_WIPE "EVERY SETTING AND SAMPLE. YOUR BREAKS STAY"
+/* what each puts back, a / where a line ends, 144 px a line (RESET's picture, reset.c) */
+static const char *const RS_TELL[8] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO K4. ITS/STEPS AND THE LEVEL STAY.",
+    "KICK 1 TO 20 AS THEY/CAME. WHAT YOU MADE OF/THEM IS LOST.",
+    "KIT 1 TO 10: EVERY SNARE,/HAT AND CLAP AS IT CAME.",
+    "FX, FOUR EFFECTS AND/SPACE, AND LFO'S PAGES:/LEVELS, BRK MIX, DUCK,/CROSS, MASTER.",
+    "ARP'S EFFECTS, THE BLACK/KEYS AND THEIR LAYERS,/THE WHITE KEYS, HOME K4,/THE COLOURS, THE LIGHTS.",
+    "",
+    "EVERY SETTING AND SAMPLE./YOUR BREAKS STAY./SWITCH IT OFF AND ON/AFTER: A NEW FM-1.",
+    "SETTINGS, PATTERNS AND/CHAINS OF A NEW FM-1,/SAVED AT ONCE. YOUR/BREAKS AND SAMPLES STAY."};
+#define RS_WIPED "DONE. SWITCH IT OFF AND/ON FOR A NEW FM-1, OR PUT/ANOTHER FIRMWARE IN NOW."
+#define RS_TURN "K4: 5 CLICKS, THEN GLO"
+#define RS_GLO "NOW PRESS GLO"
+#define RS_NEW "A NEW FM-1"
+#define RS_CAME "EVERYTHING AS IT CAME"
 #define RS_TO "TO "                      /* (then P9-P16, C2, C3) */
 #define RS_NONE "NO EIGHT EMPTY PATTERNS TOGETHER"
 #define RS_STOP "STOP FIRST"

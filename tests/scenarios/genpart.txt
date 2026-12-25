@@ -1,0 +1,76 @@
+# LOAF BREAKER (24 Dec 2026): CHAOS's last part, the GENERATOR of before (set.gen), there while a save has it on: one loop in four of every
+# FM-1 plays other slices of its own (FILL 50 %, ANCHOR 70 as it came), said nowhere until now. Its four knobs in per cent; CMPLX and
+# FILL both at 0 it plays nothing and the part leaves at the next page, never under the hand; it doesn't come back by itself.
+#   app/build/host/loaf-breaker_host tests/scenarios/genpart.txt app/build/scenarios
+wait 4200
+expect gen0 0
+expect gen1 70
+expect gen2 30
+expect gen3 50
+go CHAOS
+wait 200
+expect chips 4
+texts
+turn ALGO -1 40
+wait 100
+at CHAOS 3
+expect page 1
+wait 4000
+expect_text ONE LOOP IN FOUR BREAKS THE RULES
+expect_text GENERATOR
+shot genpart.png
+# K1 to K4: CMPLX, ANCHOR, ROLL, FILL, two in a hundred a detent, to their ends
+turn K1 3 40
+wait 60
+expect gen0 6
+expect_msg CMPLX / 6%
+turn K2 20 10
+wait 60
+expect gen1 100
+turn K3 -20 10
+wait 60
+expect gen2 0
+turn K4 1 40
+wait 60
+expect gen3 52
+expect_msg FILL / 52%
+# PRESETS there: CHAOS's styles, as on its other parts
+turn PRESET 1 40
+wait 60
+expect chsty 1
+expect gen3 52
+# FILL to 0: CMPLX holds the part; CMPLX to 0 too: it stays under the hand ..
+turn K4 -30 10
+wait 60
+expect gen3 0
+at CHAOS 3
+turn K1 -3 40
+wait 200
+expect gen0 0
+at CHAOS 3
+turn K1 1 40
+wait 60
+expect gen0 2
+turn K1 -1 40
+wait 60
+expect gen0 0
+# .. and leaves at the next one: three parts, and no way back to it
+turn ALGO 1 40
+wait 200
+at CHAOS 0
+expect chips 3
+turn ALGO -1 40
+wait 100
+at CHAOS 2
+# kept by SAVE through a restart: gone, ANCHOR and ROLL as they were left
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect gen0 0
+expect gen1 100
+expect gen2 0
+expect gen3 0
+go CHAOS
+wait 200
+expect chips 3
