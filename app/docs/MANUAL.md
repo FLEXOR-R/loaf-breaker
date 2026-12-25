@@ -192,7 +192,11 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
+| HOME's SPLIT+ | SPLIT, one page: the bars on PRESETS, GRID the last of A / B (it was DISPO); CHANGE is on EDIT › BREAK; B LEVEL in the Studio, a saved one plays |
+| HOME's CHAOS+ and SHRED | Two parts of CHAOS, on ALGORITHM: WHERE and FILL (SHRED's MOVE is FILL, its WHERE is LANDS). TWIST, CHAOS+'s COLOR, has MATH's place on K2: an odd bar comes with a style of PRESETS. PRINT is gone: a SEED plays the same chaos every loop |
+| HOME's GENERATOR | CHAOS's last part, while a save has it on |
 | GLO's MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS | SYNC, SETUP, SCREEN (§13). NOTES IN and its channel are one knob, on SYNC; SPEAKER is on SETUP; the view is SEL + HOME, BREAK TIME REC + SELECT |
+| RESET's list of twenty-one | Seven things, each told before it is done (§13). A drop or a split alone has none any more; a BRK SEQ pattern has its CLEAR (§4) |
 
 ### The same gestures everywhere
 
@@ -1591,8 +1595,8 @@ knobs rest for three seconds.
 | WIPE MEMORY | All LOAF BREAKER has saved is erased, your drum samples too: before you install another firmware. PLAY stops first. Then install it, or switch the FM-1 off and on for a new one | Your own breaks |
 | EVERYTHING | **RESET ALL**: the settings, the 64 patterns, the kicks, drops and chains of a new FM-1, saved at once. PLAY stops first | Your own breaks and drum samples |
 
-For less than that, **SEL + REC** clears the one row, rhythm, effect or EQ band in hand, and can be taken back (§4). A drop, a split, a BRK SEQ
-pattern have no RESET of their own any more: EVERYTHING has them all.
+For less than that, **SEL + REC** clears the one row, rhythm, effect or EQ band in hand, and can be taken back (§3); a BRK SEQ pattern has its CLEAR
+(its MIX row, K4). A drop or a split has no RESET of its own any more: EVERYTHING has them all.
 
 ![RESET: THIS KICK picked, what it puts back on the right](img/sys-reset.png "RESET")
 
