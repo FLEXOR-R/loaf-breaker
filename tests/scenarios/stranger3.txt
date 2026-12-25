@@ -41,3 +41,31 @@ card K1 WHAT=THIS_KICK
 turn K1 9 20
 wait 200
 card K1 WHAT=EVERYTHING
+# a knob turned on its own page is seen there: TWIST in CHAOS's sixteen letters (a hit pitched or cut short is one CHAOS changed: lit, + or -),
+# ZOOM in SCREEN's wave; the FM-1 stopped, so that nothing else moves
+tap PLAY
+wait 600
+go CHAOS
+wait 300
+turn K1 10 30
+wait 400
+pix keep
+wait 300
+pix same CHAOS_STOPPED
+turn K2 1
+wait 300
+card K2 TWIST=PITCH
+pix other TWIST_PITCH
+turn K2 -1
+wait 300
+pix same TWIST_OFF_AGAIN
+go SCREEN
+wait 300
+pix keep
+turn K3 1
+wait 300
+card K3 ZOOM=1_1/4_BARS
+pix other ZOOM
+turn K3 -1
+wait 300
+pix same ZOOM_AS_IT_WAS

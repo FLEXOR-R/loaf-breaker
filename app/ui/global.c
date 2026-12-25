@@ -293,6 +293,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             for (j = 0; j < 236u; j++) {
                 const uint8_t *w = wave_b[j * 240u / 236u];
                 wave_col(2 + (int32_t)j, 24, w[0] * 7 / 44, w[1], w[2], w[3], 255u, SS_WS[strip_style()], 0);
+                w = wave_b[j * CDJ_Z[set.wzoom % CDJ_ZN] * 10u / 236u];   /* (as much of it as HOME's: ZOOM) */
                 wave_col(2 + (int32_t)j, 56, clamp(w[0], 0, 22), w[1], w[2], w[3], 255u, ws_style(), 0);
             }
             if (glk_get(GLK_WAVES) >= WS_N) {
@@ -1703,8 +1704,9 @@ static const char *ch_wait(uint32_t p, uint32_t k)   /* (as brk.c ch_apply reads
 }
 static void ch_turn(uint32_t p, uint32_t k, int32_t d) { chaos_turn((int)(p * 4u + k), d); }
 static int ch_presets(int32_t d) { chaos_preset_turn(d); return 1; }
-/* the loop's 32 16ths as CHAOS plays them: each its role's letter and colour, full when it is another slice than the
- * break's own there, an arrow when backwards, cut in as many when rolled; over them the style and whether it plays, FILL's: when it comes */
+/* the loop's 32 16ths as CHAOS plays them: each its role's letter and colour, full when CHAOS changed it (another slice than the break's own
+ * there, rolled, pitched, cut short), cut in as many when rolled, under it an arrow when backwards, + or - when pitched up or down; over them
+ * the style and whether it plays, FILL's: when it comes */
 static void ch_draw(const brk_status_t *st, uint32_t now)
 {
     static const char RL[5][2] = {"K", "S", "H", "P", ""};
@@ -1752,12 +1754,15 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
                         rl = k;
             c = rl < 4u ? DR_COL[rl] : C_LINE;
             n = on && s.ratchet > 1u ? s.ratchet : 1u;
-            cv_rect(x, y, 12, 22, on && (s.slice != o.slice || n > 1u) ? c : C_BLOCK);
+            k = on && (s.slice != o.slice || n > 1u || s.pitch != o.pitch || (s.flags ^ o.flags) & STEP_CUT);   /* (what CHAOS changed: lit) */
+            cv_rect(x, y, 12, 22, k ? c : C_BLOCK);
+            text_in(x, y, 12, 22, RL[rl], k ? C_BLACK : c, 1, 0);
             for (k = 2u; k < 2u * n; k++)   /* (the roll's cuts, above and under the letter) */
                 cv_rect(x + (int32_t)(12u * (k / 2u) / n) - 1, y + (k & 1u ? 17 : 0), 1, 5, C_BLACK);
-            text_in(x, y, 12, 22, RL[rl], on && (s.slice != o.slice || n > 1u) ? C_BLACK : c, 1, 0);
             if (on && (s.flags & STEP_REVERSE))
-                cv_text(x + 2, y + 23, &FONT_XS, "<", C_WHITE);
+                cv_text(x, y + 23, &FONT_XS, "<", C_WHITE);
+            if (on && s.pitch != o.pitch)   /* (TWIST: up or down) */
+                cv_text(x + 6, y + 23, &FONT_XS, s.pitch > o.pitch ? "+" : "-", C_WHITE);
         }
         cv_blit(0, r ? 138 : 88);
     }
