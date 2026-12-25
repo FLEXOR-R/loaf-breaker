@@ -18,6 +18,7 @@ VCENTER @draw_blocks        # the slices' numbers over their picture
 VCENTER @pf_draw            # (the same: PERFORM's door, where the compiler puts draw_blocks)
 HCENTER @pf_draw            # a slice's letter at the left of its block, a saved effect's tag at the right (slicekeep)
 VCENTER @draw_drums         # each drum's name and key over its hit's picture
+VCENTER @rd_draw            # HOME › ROLLS: a key's number under what it rolls (the letters above taken for a box)
 HCENTER @draw_drums
 TOUCH @draw_drums
 TOUCH @track_picture        # TRACKS' markers on their line; a cell's two lines

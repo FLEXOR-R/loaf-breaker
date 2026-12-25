@@ -13,7 +13,7 @@ expect news 1
 expect_text ONE ROW OF TABS A BUTTON
 expect_text EDIT: THE KICK IN SEVEN TABS
 expect_text HOME: THE TEMPO. ELSEWHERE: TABS
-expect_text AGAIN: ITS NEXT TAB
+expect_text AGAIN: NEXT TAB. NEW: ROLLS
 expect_text A PATTERN'S KICK AND BREAK
 expect_text DROP. CHAIN: THEN ANOTHER CHAIN
 expect_text SPACE: ECHO, REVERB, THE BREAK

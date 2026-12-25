@@ -22,7 +22,7 @@ expect news 1
 expect_text ONE LOAF BREAKER, NO MODES
 expect_text EDIT HOLDS A NEW KICK ENGINE
 expect_text HOME: THE TEMPO. ELSEWHERE: TABS
-expect_text AGAIN: ITS NEXT TAB
+expect_text AGAIN: NEXT TAB. NEW: ROLLS
 expect_text THE KICK, THE DRUMS, THE BREAK
 expect_text A PATTERN'S KICK AND BREAK
 expect_text STARTS ON SEQ, STOPS ANYWHERE
