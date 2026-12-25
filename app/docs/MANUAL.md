@@ -1590,8 +1590,8 @@ knobs rest for three seconds.
 | THIS KICK | The kick playing: its number's own sound, its FX1 and FX2, its SEL + K1–K4 | Its steps, the KICK level |
 | ALL KICKS | The same for KICK 1–20 | Their steps, the KICK level |
 | THE DRUMS | The snare's, the hat's and the clap's ten memories: KIT 1–10 | Their steps, the DRUMS level |
-| FX AND MIX | The FX page's four effects and SPACE; LEVELS, BRK MIX, DUCK, CROSS, MASTER | SWING, the speaker, the two FX inside each kick |
-| KEYS AND KNOBS | The black keys and their three layers, SEL's and REC's four knobs, HOME's K4, ARP's sixteen effects, the white keys on every break; SCREEN's page and the lights | KICKS' rhythms, BREAK TIME |
+| FX AND MIX | The FX page's four effects and SPACE; LEVELS, BRK MIX, DUCK, CROSS, MASTER | SWING, the speaker, HOME's two filters, the two FX inside each kick |
+| KEYS AND KNOBS | The black keys and their three layers, SEL's and REC's four knobs, HOME's K4, ARP's sixteen effects, the white keys on every break; SCREEN's page and the lights; and two settings of before that have no page, both on again: SEQ's FOLLOW, 2ND CORE | KICKS' rhythms, BREAK TIME |
 | WIPE MEMORY | All LOAF BREAKER has saved is erased, your drum samples too: before you install another firmware. PLAY stops first. Then install it, or switch the FM-1 off and on for a new one | Your own breaks |
 | EVERYTHING | **RESET ALL**: the settings, the 64 patterns, the kicks, drops and chains of a new FM-1, saved at once. PLAY stops first | Your own breaks and drum samples |
 
