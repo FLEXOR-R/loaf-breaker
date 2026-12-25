@@ -643,7 +643,7 @@ expect_text OFF: TAIL SPLIT
 expect_no_text SWITCHED
 pg TAIL 0
 wait 60
-offs TAIL_SPLIT 1
+offs TAIL_SPLIT 12
 expect_text SWITCHED OFF: TURN A KNOB
 turn K1 1 10
 wait 60
@@ -721,6 +721,16 @@ coff TAIL_SPLIT 1
 offs TAIL_SPLIT -
 kset tmode 0
 offs - -
+# (.. and its AT, which moves a cut nobody hears then: dim with it, and turned it puts it back: 25 Dec 2026)
+kset tmode 2
+pg TAIL 0
+wait 60
+offs TAIL_SPLIT 12
+turn K2 1 10
+wait 60
+offs - -
+coff TAIL_SPLIT 1
+kset tmode 0
 pg TAIL 0
 turn K1 2 10
 wait 60

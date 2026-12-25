@@ -361,7 +361,7 @@ static const uint8_t OF[][7] = {
     {BKF_PNC, 0x21, 0, K_(3, 1), 8, K_(32, 3), 1}, {BKF_GRT, 0x22, 0, K_(5, 1), 8, 0, 0},
     {BKF_CLK, 0x23, 0, K_(7, 1), 8, K_(32, 4), 1}, {BKF_MOD, 0x25, 0, K_(32, 2), 3, 0, 0},
     {0, 0, KICK_CO_RUMBLE, K_(19, 1), 2, 0, 0}, {0, 0, KICK_CO_ASYM, K_(19, 3), 1, 0, 0}, {0, 0, KICK_CO_TFILT, K_(29, 1), 2, 0, 0},
-    {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, 0, 0}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
+    {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, K_(29, 4), 1}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
     {0, 0, KICK_CO_N, K_(13, 1), 4, 0, 0}, {0, 0, KICK_CO_N + 1, K_(14, 1), 4, 0, 0},   /* (FX1, FX2: 0.9.138's SEL + FX on their page) */
     {0, 0, KICK_CO_LFX, K_(2, 1), 4, K_(4, 1), 4}, {0, 0, KICK_CO_LFX, K_(6, 1), 4, K_(8, 1), 4}};
 #define OF_N (sizeof OF / sizeof OF[0])
@@ -678,7 +678,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
     if (text_w(f, t) > w)
         f = &FONT_T;
     if (y)
-        cv_rect(4, y, text_w(f, t) + 4, 12, C_BLACK);
+        cv_rect(4, y, text_w(f, t) + 4, 14, C_BLACK);   /* (its letters to row 11, clear of the wave under them) */
     cv_text(y ? 6 : x, y ? y : 4, f, t, C_AMB);
 }
 static void kp_draw(const brk_status_t *st, uint32_t now)
