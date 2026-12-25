@@ -30,7 +30,7 @@ texts
 turn PRESET 1 60
 expect_msg SPACE / ROOM
 wait 1500
-expect sp1 28
+expect sp1 60
 expect sp2 24
 expect_text WHOLE BREAK
 turn PRESET 1 60
@@ -48,12 +48,12 @@ turn PRESET 1 60
 expect_msg SPACE / SNARE ROOM
 wait 1500
 expect sp0 0
-expect sp1 46
+expect sp1 70
 expect sp3 1
 expect_text ITS SNARES
 turn PRESET 1 60
 expect_msg SPACE / SNARE DUB
-expect sp0 56
+expect sp0 66
 card K2 TIME=3/16
 expect sp3 1
 turn PRESET 1 60
@@ -64,6 +64,7 @@ expect sp3 2
 turn PRESET 1 60
 expect_msg SPACE / HAT DUB
 card K2 TIME=1/8
+expect sp0 60
 expect sp3 3
 turn PRESET 1 60
 expect sproom 7
@@ -74,7 +75,7 @@ expect sproom 5
 texts
 turn K1 -3 60
 wait 1500
-expect sp0 50
+expect sp0 60
 expect sproom 8
 expect sp3 1
 expect_text YOURS
@@ -86,7 +87,7 @@ expect_msg SPACE / OFF
 expect sp3 0
 turn PRESET -1 60
 expect_msg SPACE / YOURS
-expect sp0 50
+expect sp0 60
 expect sp1 20
 expect sp2 56
 expect sp3 1
@@ -106,7 +107,7 @@ tap HOME
 wait 300
 sum same AFTER_A_POWER_ON
 expect sproom 8
-expect sp0 50
+expect sp0 60
 expect sp3 1
 tap PLAY
 wait 4000
@@ -142,7 +143,7 @@ wait 60
 release SEL
 wait 200
 expect sproom 8
-expect sp0 50
+expect sp0 60
 expect sp1 20
 expect sp3 1
 
@@ -162,7 +163,7 @@ wait 60
 release SEL
 wait 100
 expect sproom 8
-expect sp0 50
+expect sp0 60
 expect sp3 1
 press SEL
 wait 60

@@ -467,9 +467,11 @@ static void fx_part_turn(int32_t d)      /* (ALGORITHM, the slot's parts, MAIN M
  * 60. TIME, and how the echoes go away, are the DUB key's. PRESETS a ROOM: it writes the four, and TIME where it has one. LEVELS' FX fader
  * and SEL + FX's silence turn it down with the chain */
 enum { SP_E, SP_V, SP_S, SP_T };
-static const uint8_t SP_ROOM[8][5] = {   /* as they are saved: ECHO, REVERB, SIZE, TAKES; then 1 + TIME; 0: as it is */
-    {1, 1, 0, 1, 0}, {1, 29, 25, 1, 0}, {1, 37, 81, 1, 0}, {47, 13, 61, 1, 4}, {1, 47, 31, 2, 0}, {57, 21, 57, 2, 2}, {1, 31, 85, 3, 0},
-    {41, 11, 41, 4, 1}};
+static const uint8_t SP_ROOM[8][5] = {   /* as they are saved: ECHO, REVERB, SIZE, TAKES; then 1 + TIME; 0: as it is. (The SPEC's guesses, but
+                                          * ROOM 28 > 60, SNARE ROOM 46 > 70, SNARE DUB's ECHO 56 > 66, HAT DUB's 40 > 60: 18 to 25 dB under the
+                                          * break in its gaps, nobody would have heard them; now each is 8 to 13 under) */
+    {1, 1, 0, 1, 0}, {1, 61, 25, 1, 0}, {1, 37, 81, 1, 0}, {47, 13, 61, 1, 4}, {1, 71, 31, 2, 0}, {67, 21, 57, 2, 2}, {1, 31, 85, 3, 0},
+    {61, 11, 41, 4, 1}};
 static struct { uint8_t own[5], was[5]; uint32_t t; } spc;   /* (not saved: the player's own beside the rooms; what SEL + FX or SEL + REC put
                                           * out, and when) */
 static uint32_t spc_at(uint32_t i)
@@ -486,6 +488,8 @@ static uint32_t spc_mask(void)           /* (the slices it takes, 1 << BRK_ROLE_
 static void spc_push(void)               /* to the engine: app.c fx_apply, whatever moves the effects, their fader, their silence */
 {
     float e = (float)spc_at(SP_E) * 0.01f, v = (float)spc_at(SP_V) * 0.01f, w = fx_mute ? 0.0f : set.fx.wet;
+    if (spc_mask())
+        w *= 2.0f;                       /* (a few hits alone: the rest of the break covers what rings) */
     e *= e * w;
     v *= v * 0.6f * w;
     brk_fx_sends(e, v, (float)spc_at(SP_S) * 0.01f, spc_mask());
