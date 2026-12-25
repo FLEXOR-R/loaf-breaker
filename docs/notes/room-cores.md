@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The next LOAF BREAKER, version 4 (everything merged): public 559,432 B, 22,132 free; SRAM 29,896 free; BLACK 554,240 B, 27,324 free, SRAM 33,424** (25 Dec 2026, evolution.md). With the LABs' and the ROOM's sound out, about 7,000 B and 2,264 B of SRAM more.
 - **The next LOAF BREAKER, its old code out: 563,944 -> 552,552 B, 29,012 free** (25 Dec 2026, step S6b, branch `next-s6b`, FLEXOR: "pour vraiment faire évoluer le firmware"; the
   same pictures, sounds, lights, MIDI and saved bytes, evolution.md says how it was proved). SRAM 459,928 of 489,984 (30,056 free, 3,072 of them kept), stacks 5,944 of 10,240, 5,652 of
   7,168, 1,596 of 2,624. With the drums' LABs and ROOM out (`LAY_NO_LAB`, `LAY_NO_ROOM` at 1, FLEXOR to say): 545,572 B, 35,992 free, SRAM 32,320. Where it came from:

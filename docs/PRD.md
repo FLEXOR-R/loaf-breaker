@@ -690,7 +690,7 @@ on any computer, and in the browser emulator.
 
 | Region | Use | Budget |
 | --- | --- | --- |
-| Flash: app slot (581 KB) | code, UI assets, the built-in breaks | ≤ 450 KB planned; 3 Nov 2026: 552.6 KB with Bluetooth MIDI and audio and 8 breaks (577.9 before: fm1-base updated to 2d8ed74 with `unity_opt = "z"` and `boot_pack`, the platform screens drawn in CHOPPAH's faces (`APP_SYS_TEXT`), the soundboard out); 25 Dec 2026, the next LOAF BREAKER, MOTEUR 2 and six breaks in, its old code out: 552,552 B of 581,564, at least 22,500 kept free for what comes (docs/notes/room-cores.md) |
+| Flash: app slot (581 KB) | code, UI assets, the built-in breaks | ≤ 450 KB planned; 3 Nov 2026: 552.6 KB with Bluetooth MIDI and audio and 8 breaks (577.9 before: fm1-base updated to 2d8ed74 with `unity_opt = "z"` and `boot_pack`, the platform screens drawn in CHOPPAH's faces (`APP_SYS_TEXT`), the soundboard out); 25 Dec 2026, the next LOAF BREAKER, MOTEUR 2 and six breaks in, its old code out and every page merged (version 4): 559,432 B of 581,564, the aim being 22,500 kept free for what comes (docs/notes/room-cores.md) |
 | Flash: 0x97000–0xD9FFF + XDATA1 0xE5000–0xFBFFF | break bank (8 slots) | ≤ 356 KB |
 | Flash: 0xDA000, 0xDC000, 0xFC000 | store objects: patterns, panel calibration, settings | 2 sectors each |
 | Pool RAM (336 KB) | screen canvas 240 × 96 (45 KB, drawn in strips); **active break decoded to int16 PCM**: 2 × 112 KB (current + next/B-loop, so switching is instant); FX delay line 40 KB; scratch 8 KB | ≤ 320 KB |
