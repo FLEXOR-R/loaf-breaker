@@ -114,7 +114,10 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
     else
         set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
     mx_value(p, k, t);
-    app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
+    if (p == M_MA && k > 1u && set.fx.dj > -0.01f && set.fx.dj < 0.01f && !set.kick_dj)
+        app_say(MA_FLT, "ARE OFF");      /* (made ready, not heard: which filters, and why; the card has the value) */
+    else
+        app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
     changed();
 }
 
@@ -160,7 +163,7 @@ static void mix_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, i
 static void dk_pic(void)
 {
     static const char *const BN[3] = {"DRUMS", "BREAK", "BREAK LOWS"};
-    enum { FROM = LB_CUT_DRUMS ? 1 : 0, RH = 102 / (3 - FROM) };
+    enum { FROM = LB_CUT_DRUMS ? 1 : 0, RH = 98 / (3 - FROM) };
     uint32_t c, w = set.duck_what % 3u, s = dspare();
     float ms = 60000.0f / ((float)set.tempo_x10 * 0.1f) / 232.0f, t = 1.0f, e = 0.0f, a, r;
     int32_t x;

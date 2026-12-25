@@ -665,7 +665,7 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | TRI | The kicks in 8th-note triplets from the next beat | LATCH | ROLL SUB | | |
 | AIR | The tails over before the next kick, while held | AIR | | | LATCH |
 | CRK | CRACK: a kick that falls with a snare of the break takes that snare into its dirt, while held | AMOUNT | LENGTH | | LATCH (ON to start) |
-| RSB | ROLL SUB off / on for every kick | ROLL SUB | | | |
+| RSB | ROLL SUB off / on for every kick: heard when the kicks roll (X2, X4, TRI, or steps close together) | ROLL SUB | | | |
 | MOD | The kick's modes off / on: its plain 909 back, then as you made it | SUB | PUNCH | | HIT |
 | DRV | The kick's DRIVE off / on, its amount kept | DRIVE | | | |
 | DST | The kick's DISTO off / on | DISTO | | | |
@@ -1341,7 +1341,9 @@ Studio) it reads SWITCHED OFF: TURN A KNOB, its cards dim, and OFF: FX1 beside K
 Three drums play under the break with the kick, on the pattern's rows. **EDIT** pressed again on the kick opens them: **SNARE, HAT,
 CLAP** are the tabs (**SELECT**), and each has two parts under its picture (**ALGORITHM**): **SOUND**, what it is, and **SHAPE**, how it
 is cut. The picture is one hit, its lows, mids and highs in colour, a dotted line where its DECAY ends. Stopped, what you turn is
-heard, and white keys 1–4 are the kick, the snare, the hat and the clap. From SEQ, EDIT on a drum's row opens that drum.
+heard, and white keys 1–4 are the kick, the snare, the hat and the clap. Playing, you hear it where the pattern has a step of it: with
+none, the page says so under the picture, **NO SNARE IN P1: SEQ**, and SEQ is where its steps are written. From SEQ, EDIT on a drum's
+row opens that drum.
 
 ![The SNARE's SOUND: one hit, drawn large](img/drum-snare.png "SNARE, SOUND")
 ![The HAT's SHAPE: OH DECAY is the open hat's](img/drum-hat.png "HAT, SHAPE")
@@ -1465,6 +1467,8 @@ Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after 
 
 IN is what reaches the last guard, the white line MAX OUT, OUT what goes out. **No saturation**: whatever the effects do,
 that guard holds every peak under full scale by turning it down, never clipping it square.
+FILTERS and RESO are heard while one of HOME's two filters (BRK FLT, DRUM FLT) is on; turned while both are OFF they are ready
+for the next sweep, and the header says HOME FILTERS ARE OFF.
 
 **A choice your save has and the wheel doesn't** is shown in words of its own and plays as you saved it: DUCK's TAKES reads
 DRUMS ONLY, NO HAT, SN+HAT, RAISED, or NO SNARE +D (the drums too); FILTERS reads SMTH/CLAS, the break's then the drums'.

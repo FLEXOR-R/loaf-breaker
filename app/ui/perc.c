@@ -422,6 +422,17 @@ static void perc_picture(int32_t top)
     t[0] = 0;
     text_cat(t, pp_now(v));
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
+    for (i = pk = 0u; i < drum_bars(pat_now(), v + 1u); i++)
+        pk |= drum_bar(pat_now(), v + 1u, i);
+    if (!pk) {                           /* (what is turned here isn't heard while this pattern plays: NO SNARE IN P1: SEQ, under the wave) */
+        t[0] = 0;
+        text_cat(t, "NO ");
+        text_cat(t, PERC_VOICE_NAME[v]);
+        text_cat(t, DR_INP);
+        int_text((int32_t)pat_cur() + 1, t + text_n(t));
+        text_cat(t, WY_KICK2);
+        cv_text(4, 114, &FONT_XS, t, C_HI);
+    }
     cv_oy = 0;
 }
 static void draw_perc(const brk_status_t *st)
@@ -435,7 +446,10 @@ static void draw_perc(const brk_status_t *st)
     if (sig != pw_sig && !pw_job) {
         pw_job = 1u;
         pw_job_sig = sig;
-        pw_job_ms = ez_idx() ? EZ_MS[ez_idx()] : (uint32_t)brk_clampf(perc_dms(v, perc_voice(v)->decay) * 1.4f, 60.0f, 900.0f);
+        pw_job_ms = ez_idx() ? EZ_MS[ez_idx()] : v == 1u ? 200u : 400u;   /* (a time of its own, twice it when longer: DECAY turned down is
+                                          * a shorter wave; it was 1.4 times the decay, the same width whatever it was) */
+        while (pw_job_ms < 900u && !ez_idx() && (float)pw_job_ms < 1.15f * perc_dms(v, perc_voice(v)->decay))
+            pw_job_ms = pw_job_ms * 2u < 900u ? pw_job_ms * 2u : 900u;
         lu_cancel();
         perc_pic_start(v, perc_voice(v), kv_rgb_n, PW_W, pw_job_ms);
         pw_poll();

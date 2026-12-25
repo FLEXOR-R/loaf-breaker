@@ -95,6 +95,8 @@ static void fact_keys(void)
 #else
     set.bkeys.bk[1] = BKP_FLEXOR;
 #endif
+    set.ovl_amt[OV_CRUSH] = 100u;        /* (EFFECTS' white key 4: at the 70 of before what it adds is 37 dB under the kick and the break:
+                                          * nobody hears it; at 100, 17) */
     fact_knobs();
     for (k = 0; k < KICK_MEMS; k++) {
         kx_at(k)[0] = set.selk_asg;

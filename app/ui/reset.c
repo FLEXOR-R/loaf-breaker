@@ -88,9 +88,12 @@ static void rs_turn(uint32_t p, uint32_t k, int32_t d)
             ui.rst_n = 0u, ui.rst_ask = ui.rst_arm;
     }
 }
-static int rs_algo(int32_t d)
+static int rs_algo(int32_t d)            /* (the lines, round, as every page's: K1 alone has an end each side) */
 {
+    uint32_t w = ui.rst_sel;
     rs_turn(0u, 0u, d);
+    if (w == ui.rst_sel && !rst_cool())
+        ui.rst_sel = d > 0 ? RST_KICK : RST_ALL;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     return 1;
 }
