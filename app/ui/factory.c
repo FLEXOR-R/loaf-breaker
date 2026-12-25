@@ -46,7 +46,7 @@ static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its 
     ag_ps(k)->old[4] = (uint8_t)FL[k];
 }
 #endif
-static void fact_kicks(void)             /* (and the kick playing: KICK 14, P1's) */
+static void fact_kicks(void)             /* (and the kick in hand: KICK 14, GABBER + DIRT, every knob of EDIT heard on it) */
 {
 #if FACT_KM2
     uint8_t d = set_dirty;
@@ -140,106 +140,23 @@ static void fact_look(void)              /* the screen and the lights (RESET, KE
     def_look();
     led_put(0u, LED_GLOWS - 1u);         /* (GLOW 7: the names on the keys read on a dark stage) */
 }
-/* ---- the eight scenes, P1-P8 (SPEC 4.2): a kick, a break and a BRK SEQ pattern, by their names and never their numbers, so that a build
- * whose bank or lists differ finds the right one, or says SAME; `mk` a kick of MAKE's (FK), else `kick` a built-in one. `st` the kick's
- * steps in a bar, both bars alike; `dr` a drum beside it, on `ds`. Heard and measured (25 Dec 2026, at a new FM-1's 175 BPM, ten seconds of
- * each): -22 to -18 dB, 1.5 dB from one another to AUTO GAIN's ear, the six breaks all played, no two alike ---- */
-static const struct {
-    const char *name, *kick, *brk, *bsq;
-    uint16_t st, ds;
-    uint8_t mk, dr;
-} SCN[8] = {
-    {"GABBER", 0, "UPDOWN 165", PL_NAME0, 0x1111u, 0x4444u, 0x39u, DR_HAT},
-    {"JUNGLE", "909 DRIVE", "AMEN10 135", "JUNGLE", 0x0441u, 0u, 0u, 0u},
-    {"ROTTERDAM", "ROTTERDAM", "FOCUZ 175", PL_NAME0, 0x1111u, 0x1010u, 0u, DR_CLAP},
-    {"BREAKCORE", "INDUSTRIAL", "AMEN19 172", "AMEN CUT", 0x0449u, 0u, 0u, 0u},
-    {"TERROR", "TERROR", "SATAN 200", "DRILL", 0x5555u, 0u, 0u, 0u},
-    {"CROSSBREED", 0, "AMEN14 175", "ROLLER", 0x4441u, 0x1010u, 0xA5u, DR_SNARE},
-    {"DOOM", 0, "UPDOWN 165", "HALFTIME", 0x0101u, 0u, 0x5Au, 0u},
-    {"SPEEDCORE", "MILLENNIUM", "SATAN 200", "HARD CUT", 0xFFFFu, 0u, 0u, 0u},
-};
-static int scn_is(uint32_t i, uint32_t c, uint32_t v)   /* v, a pattern's KICK, BREAK or BRK SEQ (scene_get's byte c): what scene i names there? */
-{
-    const char *n = c == 2u ? SCN[i].bsq : SCN[i].kick, *a;
-    char t[16];
-    if (c == 1u)
-        return v && brk_named(v - 1u, SCN[i].brk);
-    if (c == 2u) {
-        if (v == PL_SAME)
-            return 0;
-        pl_name(v, t);
-        a = t;
-    } else if (!n) {
-#if FACT_KM2
-        return v > KICK_PRESETS_ON && v <= KICK_MEMS && FK[v - 1u - KICK_PRESETS_ON] == SCN[i].mk;
-#else
-        return 0;
-#endif
-    } else if (!v || v > KICK_PRESETS_ON)
-        return 0;
-    else
-        a = KICK_PRESET_NAME[kmem_pre(v - 1u)];
-    for (; *a == *n; a++, n++)
-        if (!*a)
-            return 1;
-    return 0;
-}
-/* pattern p's name (SPEC 4.2): a scene's while its BREAK and its BRK SEQ are that one's, its KICK that one's or SAME: compared, nothing
- * stored; a KICK's own knobs turned keep it: it is the track's name. No pattern of an older save has one by chance: none has a BREAK */
-static const char *scene_name(uint32_t p)
-{
-    uint8_t s[3];
-    uint32_t i;
-    scene_get(p, s);
-    for (i = 0; s[1] && i < 8u; i++)
-        if (scn_is(i, 1u, s[1]) && scn_is(i, 2u, s[2]) && (!s[0] || scn_is(i, 0u, s[0])))
-            return SCN[i].name;
-    return 0;
-}
-static uint8_t scn_find(uint32_t i, uint32_t c)   /* that byte; what this build hasn't: SAME */
+/* the break a new FM-1 plays: UPDOWN 165, as it was recorded, JUNGLE behind the BSQ key. No pattern is written (FLEXOR, 25 Dec 2026: "pas de
+ * pattern déjà écrit, c'est à l'utilisateur de faire ses propres patterns"): P1 to P64 are empty. The eight that were, and RESET's READY SCENES:
+ * git show aa089607:app/ui/factory.c */
+static void fact_break(void)
 {
     uint32_t v;
-    for (v = 1u; v < PL_SAME; v++)
-        if (scn_is(i, c, v))
-            return (uint8_t)v;
-    return c == 2u ? PL_SAME : 0u;
-}
-static void scn_put(uint32_t i, uint32_t g)   /* scene i, the whole of pattern g (0..63), its group in hand */
-{
-    uint32_t k = g % NPAT, s;
-    pat_t *p = &pats.p[k];
-    memset(p, 0, sizeof *p);
-    memset(pats.kn[k], 0, sizeof pats.kn[k]);
-    memset(pats.hits[k], 0, sizeof pats.hits[k]);
-    memset(steps.b[k], 0, sizeof steps.b[k]);
-    memset(dx.b[g / NPAT % NGRP][k], 0, sizeof dx.b[0][0]);
-    PAT_LEN(p) = PAT_ALL32;
-    for (s = 0; s < PAT_STEPS; s++) {
-        p->st[s][0] = 1u;                /* (the break as it goes) */
-        if (SCN[i].dr == DR_HAT && SCN[i].ds >> (s & 15u) & 1u)
-            hat_open_set(k, s, 1);
+    char t[16] = "";
+    for (v = 0u; v < n_breaks; v++)
+        if (brk_named(v, "UPDOWN 165"))
+            set.brk = (uint8_t)v;
+    for (v = 1u; v < PL_SAME; v++) {
+        pl_name(v, t);
+        if (!memcmp(t, "JUNGLE", 7u))
+            set2.pl_cur = (uint8_t)v;
     }
-    for (s = 0; s < 2u; s++) {           /* (both bars: a row of 32 steps, one bar alone would be every other one) */
-        kick_bar_set(p, s, SCN[i].st);
-        if (!LB_CUT_DRUMS && SCN[i].dr)
-            drum_bar_set(p, SCN[i].dr, s, SCN[i].ds);
-    }
-    kfxm.sck[g] = scn_find(i, 0u);
-    kfxm.scb[g] = scn_find(i, 1u);
-    pl_own_put(g, scn_find(i, 2u));
-}
-static void fact_scenes(void)            /* P1-P8 */
-{
-#if MS_FACT
-    uint32_t i;
-    for (i = 0u; i < 8u; i++)
-        scn_put(i, i);
-    if (kfxm.scb[0])
-        set.brk = (uint8_t)(kfxm.scb[0] - 1u);   /* (P1 in: its break, its kick with fact_kicks; THE BREAK plays, P2's JUNGLE behind the BSQ key) */
-    set2.pl_cur = (uint8_t)pl_own_get(1u);
     pl_bare = 1u;
     set2.pl_off = 2u;                    /* (the BSQ key's switch on; THE BREAK in, as a SAVE notes it) */
-#endif
 }
 static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that differ, in dm_put's order: BARS, PATTERN, its BREAK, CRASH, BUILD KICK, ROLL,
                                           * SWEEP, RISER (half of what is shown), GAP, its KICK, BREAK in the build, GAP KEEPS; NEXT sure to land */
@@ -261,178 +178,24 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
     dm_get(steps.dm[0]);
 #endif
 }
-static void fact_chains(uint32_t at, const uint8_t *c)   /* the scenes' two chains, on chains c[0] and c[1] (8: none), the eight from pattern `at` on:
-                                          * P1 P3 P1 P4 twice, then a drop into the other (the next one, else round); P2 P6 P2 P5, round */
-{
-#if MS_FACT
-    static const uint8_t C[2][4] = {{1u, 3u, 1u, 4u}, {2u, 6u, 2u, 5u}};
-    uint32_t i, j;
-    for (i = 0u; i < 2u; i++)
-        if (c[i] < 8u) {
-            for (j = 0u; j < 4u; j++)
-                set2.chn[c[i]][j] = (uint8_t)(at + C[i][j]);
-            kfxm.cth[c[i]] = 0u;         /* (THEN: LOOP) */
-        }
-    if (c[1] < 8u && chain_follow(c[0]) == (int32_t)c[1])
-        kfxm.cth[c[0]] = 6u;             /* (X2 DROP) */
-#endif
-}
-/* ---- READY SCENES (RESET; SPEC 2.8, 4.2): the eight and their chains beside what a player has, in places nobody wrote. Like the other items it
- * writes no save by itself: SAVE or AUTO SAVE does, a restart before that gives everything back ---- */
-static uint32_t rdy_at(uint8_t *c)       /* the first of the first eight patterns together, by eights, with nothing in them and that no chain and no
-                                          * drop names: 0, 8 .. 56, NPAT_ALL none; c: the first two chains with nothing in them, 8 none */
-{
-    uint32_t i, j, v, m = 0u;            /* (a bit an eight: somebody's) */
-    c[0] = c[1] = 8u;
-    pfull[set.pgrp % NGRP] = pat_scan(pats.p);
-    for (i = 0; i < NPAT_ALL; i++)
-        m |= (uint32_t)(pat_wrote(i) != 0) << (i >> 3);
-    for (i = 8u; i--;) {
-        if (!chain_count(i))
-            c[1] = c[0], c[0] = (uint8_t)i;
-        for (j = 0; j < 9u; j++) {       /* (a chain's eight, then DROP 1 + i's PATTERN) */
-            v = j < 8u ? set2.chn[i][j] : steps.dm[i][1];
-            if (v && v <= NPAT_ALL)
-                m |= 1u << ((v - 1u) >> 3);
-        }
-    }
-    if (set.drop_after && set.drop_after <= NPAT_ALL)
-        m |= 1u << ((set.drop_after - 1u) >> 3);
-    for (i = 0; m >> i & 1u; i++)
-        ;
-    return i * 8u;
-}
-static void rdy_text(char *t)            /* ("TO P9-P16, C2, C3") */
-{
-    uint8_t c[2];
-    uint32_t at = rdy_at(c), i;
-    t[0] = 0;
-    if (at >= NPAT_ALL)
-        return;
-    text_cat(t, RS_TO "P");
-    int_text((int32_t)at + 1, t + text_n(t));
-    text_cat(t, "-P");
-    int_text((int32_t)at + 8, t + text_n(t));
-    for (i = 0; i < 2u && c[i] < 8u; i++) {
-        text_cat(t, ", ");
-        chain_name(t + text_n(t), 0, c[i]);
-    }
-}
-#if FACT_KM2
-#define RDY_N (sizeof(kick_t) - 4u + KS_N + sizeof(kick_lab_t) + 7u + sizeof kfxm.k[0] + sizeof(kick_x2_t) + sizeof(kick_px_t) + sizeof(kick_wr_t) + \
-               sizeof(kick_ps_t) + sizeof(kick_wv_t) + sizeof(kick_me_t) + sizeof(kick_src_t))
-static void rdy_mem(uint32_t k, uint8_t *b, int back)   /* kick k as its memory has it, all of its sound but its level (not the one playing), into b, or b back there */
-{
-    uint8_t *const at[] = {(uint8_t *)kmem_at(k), (uint8_t *)ksmem_at(k), (uint8_t *)klmem_at(k), kx_at(k) + 2, (uint8_t *)&kfxm.k[k],
-                           (uint8_t *)kx2_at(k), (uint8_t *)kpx_at(k), (uint8_t *)&set2.kwr[k], (uint8_t *)&set2.kps[k], (uint8_t *)kwv_at(k),
-                           (uint8_t *)kme_at(k), (uint8_t *)k2_at(k)};
-    static const uint8_t n[] = {sizeof(kick_t) - 4u, KS_N, sizeof(kick_lab_t), 7u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t),
-                                sizeof(kick_wr_t), sizeof(kick_ps_t), sizeof(kick_wv_t), sizeof(kick_me_t), sizeof(kick_src_t)};
-    uint32_t i;
-    for (i = 0; i < sizeof n; b += n[i++])
-        memcpy(back ? at[i] : b, back ? b : at[i], n[i]);
-}
-static int rdy_free(uint32_t k)          /* no pattern, no drop, no other kick's MORPH or STACK names kick k */
-{
-    uint32_t i, m = k + 1u, n = set.drop_kick == m || set.drop_accel == (AKICK_TAG | m);
-    for (i = 0; i < NPAT_ALL; i++)
-        n |= kfxm.sck[i] == m;
-    for (i = 0; i < NDROPS; i++)
-        n |= steps.dm[i][4] == m || steps.dm[i][9] == (AKICK_TAG | m);
-    for (i = 0; i < KICK_MEMS; i++)
-        n |= (kx_at(i)[7] && kx_at(i)[8] == k) || klmem_at(i)->src == m;
-    return !n;
-}
-/* a scene's KICK 1 + k, one of MAKE's: 1 it is there. It is, or its memory is still as the first start of 0.9.138 left it and nobody asks for it: made
- * there. Else not a byte of it has moved, and the scene goes without. was: the kick to come back to */
-static int rdy_kick(uint32_t k, uint32_t was)
-{
-    uint8_t a[RDY_N], b[RDY_N];
-    kick_ps_t *ps = ag_ps(k);
-    uint32_t i, away = k ^ 1u;
-    uint8_t heard = ps->old[3], due = ps->old[5];   /* (AUTO GAIN's reading: no part of what it is) */
-    int ok = 0;
-    kick_mem_go(away);                   /* (the kick in hand put away: every one of them is in its memory) */
-    rdy_mem(k, a, 0);
-    for (i = 0; !ok && i < 2u && !mk_of(k); i++) {   /* (0 as a new FM-1's, 1 as 0.9.138's) */
-        if (i) {
-            kick_mem_go(k);
-            kpre_is(kmem_pre(k));
-            def_kfx();
-        } else
-            fact_kick(k);
-        kick_mem_go(away);
-        ps->old[3] = heard, ps->old[5] = due;
-        rdy_mem(k, b, 0);
-        ok = !memcmp(a, b, sizeof a);
-        if (ok && i) {
-            ok = k != was && rdy_free(k);
-            if (ok) {
-                fact_kick(k);
-                kick_mem_go(away);
-                rdy_mem(k, a, 0);
-            }
-            break;
-        }
-    }
-    rdy_mem(k, a, 1);
-    kick_mem_go(was);
-    return ok;
-}
-#endif
-static int fact_ready(void)              /* RESET, READY SCENES: 1 done; 0 it plays, there is no room, or the group left couldn't be saved: nothing written */
-{
-#if MS_FACT
-    uint8_t c[2], sc[3];
-    uint32_t i, at = rdy_at(c), was = set.kslot;
-    if (playing_now() || at >= NPAT_ALL || !pat_go(at))
-        return 0;
-    ch_run = ch_pend = -1;               /* (as on the wheel: a pattern, no chain) */
-    for (i = 0; i < 8u; i++) {
-#if FACT_KM2
-        int bare = SCN[i].mk && !rdy_kick(scn_find(i, 0u) - 1u, was);   /* (its kick isn't there: SAME) */
-#else
-        int bare = 0;
-#endif
-        scn_put(i, at + i);
-        if (bare)
-            kfxm.sck[at + i] = 0u;
-    }
-    (void)was;
-    fact_chains(at, c);
-    undo_idx = 0xFFu;                    /* (a pattern of before) */
-    dx_lens();
-    pat_apply();
-    scene_get(at, sc);                   /* (the first of them in, GABBER, its scene with it, though it was the pattern in hand) */
-    for (i = 0; i < 3u; i++)
-        scene_in(i, sc[i]);
-    set_dirty = 1u;
-    ui.redraw = RG_ALL;
-    return 1;
-#else
-    return 0;
-#endif
-}
 static void fact_rest(void)
 {
     set.novice = 0u;                     /* (one firmware, no mode, no question) */
     set.tempo_x10 = 1750u;
     set.auto_save = 1u;
     set.bkeys.bk[BK_VIEW] = 1u;          /* (PERFORM shows its sixteen slices: the long wave is black until something plays) */
-    hint_put(1);                         /* (the six hints, none of them done) */
+    ask_put();                           /* (the TUTORIAL, or JUST PLAY: asked) */
 }
 static void fact_all(void)
 {
-    static const uint8_t C12[2] = {0u, 1u};
     fact_kicks();
     fact_drums();
     fact_mix();
     fact_keys();
     fact_chaos();
     fact_look();
-    fact_scenes();
+    fact_break();
     fact_drops();
-    fact_chains(0u, C12);
     fact_rest();
 }
 #ifdef PLAT_HOST
@@ -526,6 +289,11 @@ static int fa_probe(const char *name, int *v)
             for (k = 1u; k < i; k++)
                 if (tk_n[i] && tk_n[k] && tk_far(i, k) < *v)
                     *v = tk_far(i, k);
+        return 1;
+    }
+    if (!strcmp(name, "patall")) {       /* (how many of the sixty-four patterns have something) */
+        for (*v = 0, i = 0; i < NPAT_ALL; i++)
+            *v += pat_wrote(i) != 0;
         return 1;
     }
 #endif

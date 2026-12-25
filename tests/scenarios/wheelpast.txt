@@ -3,6 +3,10 @@
 # first pattern is the one playing: P9, passed on the way, came in at the end of P1 and ended the chain. Run with LOAF_FRESH=1.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/wheelpast.txt app/build/scenarios
 wait 5000
+tapkey w1
+wait 200
+eight   # (P1-P8 and two chains, somebody's: a new FM-1 has none)
+wait 100
 tap SEQ
 wait 100
 expect pattern 0

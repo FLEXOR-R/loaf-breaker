@@ -198,6 +198,16 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
+    if (!strcmp(cmd, "tutsay")) {        /* tutsay TEXT | -: what the TUTORIAL says now, "STEP LINE 1 / LINE 2"; - nothing (25 Dec 2026) */
+        char t[96] = "-", w[96];
+        snprintf(w, sizeof w, "%s", strstr(plat_host_line, "tutsay") + 7);
+        w[strcspn(w, "\r\n")] = 0;
+        if (hint_on() && tut_a)
+            snprintf(t, sizeof t, "%u %s / %s", (unsigned)tut_step() + 1u, tut_a, tut_b);
+        host_fails += strcmp(t, w) != 0;
+        printf("%s tutsay \"%s\"%s%s\n", strcmp(t, w) ? "FAIL" : "  ok", w, strcmp(t, w) ? ", got " : "", strcmp(t, w) ? t : "");
+        return 1;
+    }
     if (!strcmp(cmd, "texts")) {         /* texts: from here on, the words drawn, for expect_text and expect_no_text */
         lc_txt[lc_tn = 0u] = 0;
         return 1;

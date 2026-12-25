@@ -19,7 +19,7 @@
                            * (track.c TORDER; their pages as they were: evo/b0) */
 #define MS_THEN 1         /* CHAIN's K4 THEN */
 #define MS_SCENE 1        /* a pattern brings its KICK, its BREAK, its BRK SEQ */
-#define MS_FACT 1         /* a new FM-1's scenes and drops (ui/factory.c) */
+#define MS_FACT 1         /* a new FM-1's drops (ui/factory.c) */
 
 /* ---- FX and LFO */
 #define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: DRIVE CRUNCH EQ COMP SPACE.

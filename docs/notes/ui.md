@@ -312,14 +312,27 @@
   cut). A layer's effect page (SFX PFX GFX CFX) with EFFECT OFF: K2-K4 empty and dead (K3 was PRESET there: a hand on
   it replaced the whole kick). Host checks: `texts`, then `expect_text T` / `expect_no_text T` (a text drawn since).
   Scenario words.
-- One firmware, no mode (24 Dec 2026, branch next; the reason: evolution.md): BEGINNER, EXPERT, the question of the first start and the TUTORIAL are out
-  (ui/tutor.c and its calls: `git show 250c5d5:app/ui/tutor.c`; `NOVICE` is 0, `set.novice` kept in the save as it was). Six hints in their place on a
-  new FM-1, and after RESET, EVERYTHING (its own screen, then the start screen, HOME): `HINT` in ui/words.c, `hint_frame` `hint_leds` `hint_put` at the
-  head of ui/screen.c. 7 s without a touch, the first one not done yet is said in the header's two small lines (`head_say`, common.c), 3.5 s, its button
-  or keys blinking; done, gone for good, before it was said too: a black key held 300 ms, four white keys on PERFORM, a key on KICKS, another pattern, a
-  knob of the kick's, a drop landed. One apart (25 Dec 2026, S6; HINT's seventh line, `hn.fast`), once a power-on and only while the six aren't all done: the tempo
-  turned past 200 with BREAK TIME NORMAL, once its own number has been read: REC + SELECT, THE BREAK AT HALF SPEED, REC blinking; whoever has turned BREAK TIME isn't told. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K4, in MODE's place); 0xBF, which no SAVE writes, read a 7th hint and crashed: none now (`hint_on`). A save made in the middle of
-  the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1), RESET, EVERYTHING as a first start at its end (resetask's).
+- One firmware, no mode (24 Dec 2026, branch next; the reason: evolution.md): BEGINNER and EXPERT are out (ui/tutor.c and its calls: `git show 250c5d5:app/ui/tutor.c`;
+  `NOVICE` is 0, `set.novice` kept in the save as it was).
+- **THE FIRST START'S WINDOW AND THE TUTORIAL** (25 Dec 2026, in the place of the six hints of 24 Dec, which said one thing to try after 7 s without a touch). FLEXOR:
+  "Ok donc plus de mode débutant ? Il faudrait au moins un tutoriel bien rodé qui va a l'essentiel", then "Peut-être qu'un tutoriel avec plus d'étapes comme c'était
+  le cas avant ce serait bien, mais à l'allumage, avoir une fenêtre comme c'était le cas avant, à choisir entre un tutoriel ou juste démarrer quoi".
+  - *The window* (`ask_up` `ask_put` `ask_input` `ask_draw`, ui/screen.c; `ASK`, ui/words.c): a new FM-1, and one after RESET, EVERYTHING; TUTORIAL or JUST PLAY, any knob
+    picks, PLAY takes it (and starts nothing), the white keys 1 and 2 take theirs at once. Nothing else is heard of the hand until then. An owner's save never sees it.
+  - *No pattern ready* (FLEXOR, the same day, on "EIGHT TRACKS ARE READY": "j'ai l'impression que ça veut rien dire", then "Pas fan des patterns déjà écrits, justement, pas de
+    pattern déjà écrit, c'est à l'utilisateur de faire ses propres patterns"): the eight scenes of S6a, their chains, their names in the header and on the P row, and RESET's READY
+    SCENES are out (they are in aa089607). Never to propose again. Every older line here and in evolution.md, seq-song.md that says a new FM-1 has eight tracks is ended by this one. The
+    tests that need patterns write them: scenario word `eight` (ui/scene.c), the former eight as somebody's.
+  - *The steps* (`TUT`, a line each: the page, the action, how many, whether it takes the sound, the time to hear it, what blinks, the words): PLAY; four white keys; ALGORITHM, a
+    break; SEL + SELECT, the tempo; KICKS, a key held; BRK SEQ's PRESETS; SEQ, K1 HITS to 4, the player's first pattern; two steps in or out; the last black key held; another kick; K1
+    to K4; DIST and ALGORITHM; the snare (not on the CUSTOMs: seventeen steps there); an effect; the break's level; SEL + ENV; PRESETS, another pattern, empty; SAVE. A _Static_assert
+    holds the number ASK says.
+  - *How* (`hint_frame` `tut_line` `tut_enc` `tut_press` `tut_head` `hint_leds`): in the header on C_HI, the player's own pages under it, nothing locked. Off the step's page
+    it says the way there, stopped where the step takes the sound PRESS PLAY; done, OK and one thing to remember, the time to hear it. A message of the page's comes first. A step
+    nobody does: after a minute, 4 s in 12. SEL + GLO: out; SETUP K4 TUTORIAL: from step 1. Left half way and saved, the step is kept.
+  - *`set.tut`*: 0xFD the window, 0x80 + the step, 0xFE none; 1-18 an old TUTORIAL left half way: none; its AUTO SAVE stays as saved. TEST 4's hints (0x80 | bits) read as a step
+    or as none. Gone with the hints: the one apart, REC + SELECT past 200 BPM. Scenarios tutorial, tutcustom (LOAF_FRESH=1), word `tutsay STEP LINE1 / LINE2`; a scenario on a new
+    FM-1 answers the window first (`tapkey w1`), after RESET, EVERYTHING too, once the start screen is over.
 - **WHAT'S NEW, and what a hand is told after it** (25 Dec 2026, SPEC 8.1, S6; the screen since 18 Dec). `NEWS` in ui/words.c, the public's thirteen lines and the
   CUSTOMs' (until now they had none), `news_up` `news_draw` `news_done` in ui/screen.c beside the hints (they were main.c's). Once, while `set2.news` < `NEWS_V`, 5; any
   button or key lets it go and does nothing else, a knob doesn't. *The one line this save needs* (`news_save`, `NEWS_SAVE`, the public's alone), the first that is true: a

@@ -74,6 +74,11 @@ expect playing 0
 expect lobo 1
 wait 4000
 expect lobo 0
+# (its first start's window: JUST PLAY)
+wait 5000
+expect tut 253
+tapkey w1
+wait 300
 expect split 0
 expect spd 0
 expect spl 100

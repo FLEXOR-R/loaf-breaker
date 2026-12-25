@@ -54,7 +54,7 @@ breakcore. Only here for the chopping? [CHOPPAH](https://github.com/profikid/fm1
 - **Drums that hit.** Snare, hat and clap: 909, hardcore, DnB and crossbreed ones, the break's own hits, or your samples from
   the site. Ten KITs; the hat closed or open on each step.
 - **A pattern is a track.** Every row on one page, 16, 32 or 64 steps, a NOTE, a ROLL, a CHANCE, a NUDGE on any step; and a
-  pattern brings its kick and its break with it. 64 of them, eight chains of them; a new FM-1 starts with eight tracks.
+  pattern brings its kick and its break with it. 64 of them, eight chains of them, all yours to write.
 - **Drops.** SEL + ENV on any page: a build, a silence, the drop. Pick its kick, its break, its pattern while it builds.
 - **Black keys your way.** Rolls, gate, vinyl break, filter, dub, ARP's sixteen effects, kills and switches (KIL, PEQ, XSB,
   CHS ..), on three layers (alone, SEL +, REC +), all yours to assign.

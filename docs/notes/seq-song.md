@@ -275,3 +275,6 @@
     its kick, its break, its drop. What a chain or a pattern brings by itself leaves `set_dirty` as it was (scene_poll, main.c's pattern switch and drop,
     a BRK CHAIN's step in poly_frame, break_ask by a chain's drop); a kick or a BRK SEQ pattern picked by a hand for the drop, a break picked by a hand, and
     whatever ends the chain (chain_keep) light it. Scenario chainsave.
+- **A row with nothing in it, written while it plays, is written in every bar** (25 Dec 2026, branch next): the bar in sight is then the one playing, nobody chose it, and HITS turned in bar 2
+  gave a kick every other bar. ui/seq.c `sl_put_on`, `put_all`: from the first write on an empty row, and as long as its bars are alike and the hand goes on (PUT_ALL_MS, 8 s from
+  one write to the next); after that, and stopped, *A BAR WRITTEN GOES ON* as before. Scenario firstplay.

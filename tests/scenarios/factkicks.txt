@@ -6,9 +6,10 @@
 # KICK 12 13 16 19 20, the places FLEXOR's five would take (app/lb_layout.h LAY_HIS_KICKS): factnine, or hiskicks once it is 1.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factkicks.txt app/build/scenarios
 wait 4500
+tapkey w1
+wait 200
 expect kslot 13
-expect lane_kick 4369
-expect lane_kick2 4369
+expect lane_kick 0
 # none has played: LEVEL's twenty bars are there (each one's reading its table's), as loud as one another
 expect mem1.read 64
 expect levapart <16

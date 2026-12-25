@@ -3,18 +3,35 @@
 # them, man_NAME.png to app/docs/img/NAME.png). A new FM-1 (LOAF_FRESH=1); all that a picture's words promise is asked here first, so
 # the manual can't say one thing and its picture another. Nothing here counts on what a new FM-1's own tracks are: it writes its pattern.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/sitepics.txt app/build/scenarios
-wait 5000
-# 2 A HINT, seven seconds after the last touch; then none (they would come over the pages below)
+# 2 the window of the first start; the TUTORIAL's third step (another break); then out of it (it would come over the pages below)
 texts
-wait 7200
-expect_text HOLD A BLACK KEY
-expect_text THE LAST ONE KILLS THE KICK
-shot man_hint.png
+wait 5000
+expect_text JUST PLAY
+shot man_first-start.png
+tap PLAY
+wait 300
+tap PLAY
+wait 5200
+tapkey w0
+wait 100
+tapkey w1
+wait 100
+tapkey w2
+wait 100
+tapkey w3
+wait 4500
+tutsay 3 TURN ALGORITHM / ANOTHER BREAK
+shot man_tutorial.png
+tap PLAY
+wait 300
+press SEL
+wait 60
+tap GLO
+release SEL
+wait 2500
 pg SETUP
 wait 200
-turn K4 -1
-wait 200
-card K4 HINTS=OFF
+card K4 TUTORIAL=OFF
 # PERFORM on its long view, whichever a new FM-1 begins on (set.bkeys.bk[14], as SEL + HOME leaves it and SAVE keeps it)
 tap SAVE
 wait 1500
@@ -22,6 +39,7 @@ obj 0+3182 00
 reboot
 wait 5000
 expect hblocks 0
+eight   # (P1-P8 and two chains, a player's: a new FM-1 has none)
 # 7 PATTERN: an empty one written: the kick on the four beats, the snare on 2 and 4, the hat between, the clap at the bar's end; its kick,
 # its break, the break as recorded
 turn PRESET 8
@@ -415,12 +433,9 @@ pg SYNC
 wait 4500
 shot man_sys-midi.png
 pg SETUP
-wait 300
-turn K4 1
-wait 3000
-card K4 HINTS=ON
+wait 3300
+card K4 TUTORIAL=OFF
 shot man_sys-setup.png
-turn K4 -1
 pg SCREEN
 wait 4500
 card K2 WAVES=RGB

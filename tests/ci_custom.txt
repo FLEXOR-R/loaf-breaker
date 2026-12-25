@@ -16,7 +16,6 @@ steprec
 reccustom
 chainwheel
 resetcustom
-scenescustom             # (READY SCENES there; the public list: scenesold)
 newscustom               # (WHAT'S NEW there; the public list: whatsnew)
 homecustom
 homeflip
@@ -28,7 +27,7 @@ factnine LOAF_FRESH=1
 firstplay LOAF_FRESH=1
 dropsfresh LOAF_FRESH=1
 freshkeys LOAF_FRESH=1
-hints LOAF_FRESH=1
+tutcustom LOAF_FRESH=1
 kickpages
 kickwait
 stageoff

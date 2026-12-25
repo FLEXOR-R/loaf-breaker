@@ -3,6 +3,10 @@
 # (takegap, ui/factory.c: the two nearest one another, tenths of dB). Run with LOAF_FRESH=1.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/dropsfresh.txt app/build/scenarios
 wait 4500
+tapkey w1
+wait 200
+eight   # (P1-P8 and two chains, somebody's: a new FM-1 has none)
+wait 100
 go DROP
 # DROP 1
 card K1 BARS=4

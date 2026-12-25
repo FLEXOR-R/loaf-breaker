@@ -93,26 +93,22 @@ memory blank for it.
 
 ### A new FM-1
 
-It plays at once: eight tracks on P1–P8, each with its own kick, its own break and its own rhythm; two chains of them on C1
-and C2; twenty kicks; eight drops. PRESETS goes from one track to the next.
+It has twenty kicks, ten drum kits, six breaks and eight drops, and **no pattern written**: P1 to P64 are empty, yours to make. PLAY plays the
+break alone, UPDOWN 165 as it was recorded. On **HOME › KICKS** a white key plays the kick at once; on **SEQ**, K1 HITS up to 4 is a kick on
+each beat.
 
-| | Its kick | Its break |
-| --- | --- | --- |
-| P1 GABBER | KICK 14, four to the floor | UPDOWN 165, as it was recorded |
-| P2 JUNGLE | KICK 2, 909 DRIVE | AMEN10 135, cut up |
-| P3 ROTTERDAM | KICK 4, ROTTERDAM | FOCUZ 175, as it was recorded |
-| P4 BREAKCORE | KICK 6, INDUSTRIAL | AMEN19 172, cut up |
-| P5 TERROR | KICK 7, TERROR, on every 8th | SATAN 200, cut up |
-| P6 CROSSBREED | KICK 17 | AMEN14 175, cut up |
-| P7 DOOM | KICK 15, two a bar, ringing into each other | UPDOWN 165, at half time |
-| P8 SPEEDCORE | KICK 10, MILLENNIUM, on every 16th | SATAN 200, cut up |
+**The first start asks**: TUTORIAL or JUST PLAY. Turn any knob, press PLAY. GLO › SETUP K4 starts the tutorial again whenever you like;
+after GLO › RESET, EVERYTHING, it is asked again.
 
-**Six hints.** Leave it alone for seven seconds and the header says one thing to try, its button or its keys blinking: hold a
-black key, play the white keys, HOME again for KICKS, PRESETS, EDIT, a drop. Do it, asked or not, and that hint is gone for
-good. GLO › SETUP K4 turns them off, or on again from the first. An FM-1 that played LOAF BREAKER before has none until then;
-GLO › RESET › READY SCENES puts the eight tracks beside your own patterns.
+![The first start: TUTORIAL or JUST PLAY](img/first-start.png "The first start")
 
-![A hint in the header: HOLD A BLACK KEY, the last one kills the kick](img/hint.png "A hint")
+**The tutorial** is eighteen short steps on the FM-1's own pages, while it plays: PLAY, the break's keys, another break, the tempo, KICKS,
+BRK SEQ, your first pattern, a black key, the kick and its knobs, the tabs, the snare, an effect, a level, a drop, another pattern, SAVE. The top
+line says what to do, the button or the keys to press blink, and once it is done it leaves you the time to hear it. Nothing is locked: go
+where you like, and it says the way back. **SEL + GLO** leaves it for good. Switched off half way, it goes on from the same step, if you
+saved. An FM-1 that played LOAF BREAKER before is asked nothing.
+
+![The tutorial, step 3: turn ALGORITHM, another break](img/tutorial.png "The tutorial")
 
 ---
 
@@ -485,7 +481,8 @@ the rows, a bar at a time, round. **The white keys are the row's sixteen steps**
 - **The P row makes a track of a pattern.** Give it a kick or a break and you hear it at once; each time the pattern comes in, it
   brings them back. SAME brings nothing: the sound you have stays.
 - **A bar written goes on.** Four kicks on bar 1 are on all the bars, for as long as those are the same. To change bar 4 alone, write
-  bar 4.
+  bar 4. On an empty row,
+  while it plays, the bar in sight is whichever is playing: all of them are written, until you stop for eight seconds.
 - **Hold a step**, or several, and K1–K4 are theirs: the KICK's NOTE (−8 to +7), the HAT's OPEN; ROLL, two, three or four taps;
   CHANCE, or one loop in two; NUDGE, late by a hair. Turned on an empty step, it comes on.
 
@@ -907,7 +904,7 @@ the chain picked if there is one. Notes: 48–63 the slices, 36 the kick, 38 the
 | K1 LIGHTS | OFF; GLOW 1–7, how bright they rest; PULSE, all of them on each kick |
 | K2 SPEAKER | ON; USB OFF, silent while a computer is connected; OFF. Headphones always play |
 | K3 AUTO SAVE | ON: saved for you twenty seconds after you stop, never while it plays |
-| K4 HINTS | A new FM-1's six hints (§2), off, or on again from the first |
+| K4 TUTORIAL | The tutorial (§2), from its first step, or off |
 
 A light off does nothing here; a glow, it does something; brighter, it is assigned, or where the pattern is; full, it is on.
 
@@ -932,7 +929,6 @@ until GLO, nothing has moved.
 | THE DRUMS | KIT 1–10 |
 | FX AND MIX | The FX page and LFO's |
 | KEYS AND KNOBS | What the black keys, the white keys and the knobs do, ARP's effects, the screen, the lights |
-| READY SCENES | Nothing: it adds a new FM-1's eight tracks and two chains where you have eight empty patterns together. The page says where |
 | WIPE MEMORY | All that is saved is erased, your samples too, your breaks kept: before another firmware |
 | EVERYTHING | A new FM-1, your own breaks and samples kept |
 

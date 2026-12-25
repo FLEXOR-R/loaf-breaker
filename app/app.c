@@ -2134,7 +2134,7 @@ static void settings_defaults(void)
                                           * a scenario turns GLO MORE's K1 for BEGINNER) */
 #else
     set.novice = 1u;                     /* (TEST: BEGINNER to start, on the FM-1 and the web emulator) */
-    set.tut = 0xFDu;                     /* (0.9.138's own start, its question: read here as the six hints, none done) */
+    set.tut = 0xFDu;                     /* (a first start: ui/screen.c TUT_ASK, the question) */
 #endif
     set.tempo_x10 = 1700u;               /* jungle tempo */
     set.swing = 50u;
@@ -4921,14 +4921,10 @@ static void fact_mix(void);
 static void fact_knobs(void);
 static void fact_keys(void);
 static void fact_look(void);
-static void fact_scenes(void);
+static void fact_break(void);
 static void fact_drops(void);
-static void fact_chains(uint32_t at, const uint8_t *c);
-static int fact_ready(void);             /* (RESET, READY SCENES) */
-static void rdy_text(char *t);           /* (where they would go; nothing: no room) */
 static void fact_rest(void);
 static void fact_all(void);
-static const char *scene_name(uint32_t p);   /* (pattern p's, 0..63, GABBER .. SPEEDCORE while it is one of the ready scenes; 0 none) */
 void app_init(void)
 {
     int fresh = 0;                       /* (0.9.33: no settings saved: a new FM-1) */

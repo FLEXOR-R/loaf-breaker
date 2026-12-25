@@ -634,8 +634,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     head_off();
     if (bw_b && (LB_BORROW ? k != EN_SELECT : kn))
         bw_used = 1u;
-    if (ui.page == PG_KICK && kn && !sel)
-        hint_done(4u);                   /* (the hints: a knob of the kick's turned) */
+    tut_enc(k, sel);
     ui.help = rm_card = sel_card = 0u;   /* (SEL's or REC's card, or the click that would open it: a turn closes it, and does
                                           * what it does without it) */
     if (sel)
@@ -891,6 +890,15 @@ static void input(void)
         ui.btn = btn;
         return;
     }
+    if (ask_up()) {                      /* (25 Dec 2026: a new FM-1's TUTORIAL or JUST PLAY, nothing else) */
+        int32_t d = 0;
+        for (k = 0; k < NE; k++)
+            d += plat_enc(k);
+        ask_input(kdn, bdn, d);
+        ui.keys = keys;
+        ui.btn = btn;
+        return;
+    }
     if (news_up()) {                     /* (18 Dec 2026: WHAT'S NEW, any press lets it go, nothing else) */
         for (k = 0; k < NE; k++)
             (void)plat_enc(k);
@@ -900,6 +908,8 @@ static void input(void)
         ui.btn = btn;
         return;
     }
+    if (tut_press(btn, bdn))             /* (the TUTORIAL: SEL + GLO, out) */
+        bdn &= ~(1u << B_GLO);
     raw = keys;
     sp = slices_page();
     for (i = 0; i < 16u; i++)            /* (0.9.56, FLEXOR: SEL + a white key: the key as without SEL, and SEL let go
@@ -1824,7 +1834,7 @@ static void leds(void)
             b = k = 0u;
         mb = mk = 0u;
     }
-    hint_leds(&b, &k, wk, bkm);          /* (the first steps: what the hint names, blinking) */
+    hint_leds(&b, &k, wk, bkm);          /* (the TUTORIAL: what its step names, blinking) */
     {                                    /* (0.9.57, FLEXOR: four levels: lit, mid, the GLOW (SYSTEM › LIGHTS K1, any
                                           * strength: plat_dim_ns), off; every button and key glows at rest. PLAY: its
                                           * green LED, as plat_leds lit it) */
@@ -2278,6 +2288,11 @@ void app_frame(void)
             intro_draw(now);
             return;
         }
+    }
+    if (ask_up()) {
+        ask_draw();
+        leds();
+        return;
     }
     if (news_up()) {                     /* (18 Dec 2026: WHAT'S NEW, once) */
         if (!news_drawn) {

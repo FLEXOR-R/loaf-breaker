@@ -27,9 +27,9 @@ expect_text THE KICK, THE DRUMS, THE BREAK
 expect_text A PATTERN'S KICK AND BREAK
 expect_text STARTS ON SEQ, STOPS ANYWHERE
 expect_text DROP. CHAIN: PATTERNS IN ORDER
-expect_text LABS, ROOM, TRACKS, TUTORIAL
+expect_text LABS, ROOM, TRACKS
 expect_text YOUR KICKS AND PATTERNS: AS THEY WERE
-expect_text GLO, RESET, READY SCENES: TRY EIGHT
+expect_text A TUTORIAL: GLO, SETUP, K4
 expect_text WHAT MOVED WHERE: THE SITE
 expect_text PRESS ANY BUTTON
 expect_no_text YOUR TRACKS NO LONGER PLAY
@@ -59,7 +59,7 @@ expect tut 0
 texts
 wait 9000
 expect_no_text THE TEMPO: SEL + SELECT
-expect_no_text HOLD A BLACK KEY
+expect_no_text PRESS PLAY
 tap FX
 wait 200
 turn SELECT 1 10
@@ -162,7 +162,7 @@ texts
 wait 4400
 expect news 1
 expect_text GENERATOR: NOW IN CHAOS, LAST
-expect_no_text LABS, ROOM, TRACKS, TUTORIAL
+expect_no_text LABS, ROOM, TRACKS
 expect_text YOUR TRACKS NO LONGER PLAY: SEE CHAIN
 shot new_beg.png
 tap EDIT

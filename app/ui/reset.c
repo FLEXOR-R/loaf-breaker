@@ -3,9 +3,9 @@
  * doesn't name. K1 or ALGORITHM picks it, K4 five detents to the right, then GLO. WIPE MEMORY, EVERYTHING (reset_all) and its screen here
  * too. (Part of app.c's unity: included by track.c; twenty-one items until 24 Dec 2026.) */
 
-enum { RST_KICK, RST_KICKS, RST_DRUMS, RST_MIX, RST_KEYS, RST_SCENES, RST_WIPE, RST_ALL, NRST };   /* (RS_WHAT's, RS_TELL's places) */
+enum { RST_KICK, RST_KICKS, RST_DRUMS, RST_MIX, RST_KEYS, RST_WIPE, RST_ALL, NRST };   /* (RS_WHAT's, RS_TELL's places) */
 #define RST_ON (pg_row() == R_RS)
-static int rst_has(uint32_t w) { return (MS_FACT || w != RST_SCENES) && !(LB_CUT_DRUMS && w == RST_DRUMS); }
+static int rst_has(uint32_t w) { return !(LB_CUT_DRUMS && w == RST_DRUMS); }
 /* LOAF BREAKER (0.263, FLEXOR): WIPE MEMORY, before installing another firmware: every sector LOAF BREAKER saves in
  * (its objects: 0xB6000..0xDBFFF, 0xDE000..0xDFFFF; the panel's calibration, 0xDC000, every fm1-base firmware's, kept)
  * erased, one a frame (wipe_step, main.c each frame), the settings left unreadable (a first start's, if it comes back); then no
@@ -60,26 +60,11 @@ static void rs_value(uint32_t p, uint32_t k, char *t)
     uint32_t n = rst_lit();
     (void)p;
     t[0] = 0;
-    text_cat(t, !k ? RS_WHAT[ui.rst_sel] : rst_cool() ? "DONE" : n == RST_TURNS ? "PRESS GLO" : n ? "0 / 5" :
-             ui.rst_sel == RST_SCENES && playing_now() ? RS_STOP : "TURN x5");
+    text_cat(t, !k ? RS_WHAT[ui.rst_sel] : rst_cool() ? "DONE" : n == RST_TURNS ? "PRESS GLO" : n ? "0 / 5" : "TURN x5");
     if (k && n && n < RST_TURNS)
         t[0] = (char)('0' + n);
 }
 static float rs_norm(uint32_t p, uint32_t k) { (void)p; return k ? (float)rst_lit() * 0.2f : -1.0f; }
-static char rs_to[20];                   /* READY SCENES: where they would go, or have just gone; empty: no room */
-static int rst_cant(void)                /* (it plays, or there is no room: said, nothing counted) */
-{
-    if (ui.rst_sel != RST_SCENES)
-        return 0;
-    rdy_text(rs_to);
-    if (playing_now())
-        app_say(RS_WHAT[RST_SCENES], RS_STOP);
-    else if (!rs_to[0])
-        app_say(RS_NO1, RS_NO2);
-    else
-        return 0;
-    return 1;
-}
 static void rs_turn(uint32_t p, uint32_t k, int32_t d)
 {
     (void)p;
@@ -96,7 +81,7 @@ static void rs_turn(uint32_t p, uint32_t k, int32_t d)
     }
     if (d < 0)                           /* (back a detent: never mind) */
         ui.rst_n = 0u, ui.rst_ask = 0u;
-    else if (!rst_asking() && !rst_cant()) {
+    else if (!rst_asking()) {
         ui.rst_n = (uint8_t)(rst_live() ? ui.rst_n + 1u : 1u);
         ui.rst_arm = plat_ms() | 1u;
         if (ui.rst_n >= RST_TURNS)
@@ -136,20 +121,12 @@ static int rst_confirm(void)             /* (GLO: the five done, the reset; 1 do
         return 0;
     ui.rst_ask = 0u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
-    if (rst_cant())                      /* (PLAY pressed since) */
-        return 1;
     ui.rst_done = plat_ms() | 1u;
     if (w == RST_WIPE)
         wipe_start();
     else {
         if (w == RST_ALL)
             reset_all();                 /* (its own screen says so) */
-        else if (w == RST_SCENES) {
-            if (fact_ready())
-                app_say(RS_WHAT[w], rs_to);
-            else                         /* (the group left not saved: said) */
-                ui.rst_done = 0u;
-        }
         else {
             reset_do(w);
             app_say(RS_WHAT[w], "DONE");
@@ -233,9 +210,7 @@ static void reset_do(uint32_t w)
 static void rs_draw(const brk_status_t *st, uint32_t now)
 {
     uint32_t w = ui.rst_sel, n = rst_lit(), s, i;
-    (void)now;
-    if (w == RST_SCENES && !rst_cool())
-        rdy_text(rs_to);
+    (void)st, (void)now;
     for (s = 0; s < 3u; s++) {
         const char *p = w == RST_WIPE && wiped ? RS_WIPED : RS_TELL[w];
         int32_t y = 6;
@@ -249,15 +224,11 @@ static void rs_draw(const brk_status_t *st, uint32_t now)
                 y += 14;
             }
         y = 5;
-        if (w == RST_KICK || w == RST_SCENES) {
+        if (w == RST_KICK) {
             memcpy(t, "KICK ", 6);
             int_text((int32_t)set.kslot + 1, t + 5);
-            cv_text(94, y, &FONT_XS, w == RST_KICK ? t : rs_to[0] ? rs_to : RS_NO1, C_HI);
+            cv_text(94, y, &FONT_XS, t, C_HI);
             y += 13;
-            if (w != RST_KICK && !rs_to[0]) {
-                cv_text(94, y, &FONT_XS, RS_NO2, C_HI);
-                y += 13;
-            }
         }
         for (; *p; y += 13) {            /* (a line, up to its /) */
             for (i = 0; *p && *p != '/'; p++)
@@ -268,8 +239,7 @@ static void rs_draw(const brk_status_t *st, uint32_t now)
         }
         for (i = 0; i < RST_TURNS; i++)
             cv_rect(2 + (int32_t)i * 18, 124, 15, 18, i < n ? C_HI : C_BLOCK);
-        cv_text(96, 127, &FONT_XS, rst_cool() ? "DONE" : n == RST_TURNS ? RS_GLO :
-                w == RST_SCENES && st->playing ? RS_STOP : RS_TURN, n ? C_HI : C_GRAY);
+        cv_text(96, 127, &FONT_XS, rst_cool() ? "DONE" : n == RST_TURNS ? RS_GLO : RS_TURN, n ? C_HI : C_GRAY);
         cv_oy = 0;
         cv_blit(0, 44u + s * 60u);
     }
@@ -372,7 +342,7 @@ static void reset_all(void)
 /* a scenario's (host.c CMD[], PROBE[]; resetwhat): RESET byte by byte, on the eight saved structures (page.c sum_same's), the kick in hand put
  * away in its memory first. rsw new: as they are now, a new FM-1's; rsw play: every setting an item names another value, and most of the
  * others; rsw keep: as they are now, a much played FM-1's; rsw back N: since the keep, item N (RST_*) has put back all it names, as the new
- * FM-1 has it, and moved not a byte of the rest; rsw back 8: nothing has moved. AUTO GAIN's own readings (kps old[3], old[5]) left out */
+ * FM-1 has it, and moved not a byte of the rest; rsw back 7: nothing has moved. AUTO GAIN's own readings (kps old[3], old[5]) left out */
 static struct { const char *n; void *p; uint32_t len; } RW[8] = {{"set", &set, sizeof set}, {"kls", &kls, sizeof kls},
     {"kx2", &kx2, sizeof kx2}, {"pats", &pats, sizeof pats}, {"steps", &steps, sizeof steps}, {"kmo", &kmo, sizeof kmo},
     {"dx", &dx, sizeof dx}, {"kfxm", &kfxm, sizeof kfxm}};
@@ -530,24 +500,6 @@ static void rw_item(uint32_t w)
         RWM(dx.air);
         RWM(dx.crk);
         RWM(dx.crkt);
-    }
-    if (w == RST_SCENES) {               /* (eight patterns, by the first chain that names four of them as C1 does, that chain and the next; the
-                                          * pattern of before in hand again: its group's sixteen are looked at) */
-        for (k = 0; k < 8u && !(set2.chn[k][1] == set2.chn[k][0] + 2u && set2.chn[k][2] == set2.chn[k][0] && set2.chn[k][3] == set2.chn[k][0] + 3u); k++)
-            ;
-        for (i = 0; k < 8u && i < 2u; i++) {
-            RWM_NOT(set2.chn[k + i]);
-            RWM_NOT(kfxm.cth[k + i]);
-        }
-        k = k < 8u ? (uint32_t)set2.chn[k][0] - 1u : 0u;
-        for (i = k; i < k + 8u; i++) {
-            RWM_NOT(kfxm.sck[i]);
-            RWM_NOT(kfxm.scb[i]);
-            RWM_NOT(set2.pbp[i]);
-            RWM_NOT(dx.b[i / NPAT][i % NPAT]);
-        }
-        RWM_NOT(set.brk);                /* (what is in hand: GABBER's, then what the way back brought) */
-        RWM_NOT(set2.pl_cur);
     }
 }
 static void rw_play(void)                /* a much played FM-1: legal values all, as its pages leave them */

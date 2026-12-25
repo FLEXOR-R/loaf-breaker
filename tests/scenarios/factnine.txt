@@ -2,6 +2,8 @@
 # (the rest: factkicks). At 1 they are FLEXOR's own: hiskicks in this one's place in the lists.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factnine.txt app/build/scenarios
 wait 4500
+tapkey w1
+wait 200
 expect mem12.read 82
 expect mem20.read 84
 # KICK 12 LOW + HARD

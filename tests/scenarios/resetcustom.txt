@@ -17,7 +17,7 @@ wait 4200
 rsw keep 0
 reboot
 wait 4200
-rsw back 8
+rsw back 7
 # THIS KICK
 go RESET
 wait 300
@@ -30,7 +30,7 @@ wait 3000
 rsw back 0
 reboot
 wait 4200
-rsw back 8
+rsw back 7
 # ALL KICKS
 go RESET
 wait 300
@@ -44,7 +44,7 @@ wait 3000
 rsw back 1
 reboot
 wait 4200
-rsw back 8
+rsw back 7
 # FX AND MIX
 go RESET
 wait 300
@@ -58,7 +58,7 @@ wait 3000
 rsw back 3
 reboot
 wait 4200
-rsw back 8
+rsw back 7
 # KEYS AND KNOBS
 go RESET
 wait 300
@@ -72,7 +72,7 @@ wait 3000
 rsw back 4
 reboot
 wait 4200
-rsw back 8
+rsw back 7
 # EVERYTHING, as it plays
 tap PLAY
 wait 1200
@@ -83,7 +83,7 @@ turn K4 5 40
 tap GLO
 wait 4000
 expect playing 0
-rsw back 7
+rsw back 6
 reboot
 wait 4200
-rsw back 7
+rsw back 6

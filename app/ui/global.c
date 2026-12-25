@@ -6,7 +6,7 @@ static void bk_release_all(void);        /* (ovl.c: whatever a black key had on 
 #define GP_BREAK 1u                      /* (the Studio's numbers for two pages of before: EDIT's BREAK, SETUP's LIGHTS) */
 #define GP_LIGHTS 7u
 static int hint_on(void);                /* (the first steps' hints, screen.c) */
-static void hint_put(int on);
+static void hint_put(int on), ask_put(void);
 static void version_text(char *t);
 static void sfx_toggle(uint32_t e)       /* SCREEN's white keys 1-8: that effect on, or off */
 {
@@ -77,7 +77,7 @@ enum { GLK_IN, GLK_OUT, GLK_NOTES, GLK_BPM, GLK_LIGHTS, GLK_SPK, GLK_SAVE, GLK_H
 #else
 #define GL_SPK "SPEAKER"
 #endif
-static const char *const GLK_NAME[GLK_N] = {"CLOCK IN", "CLOCK OUT", "NOTES IN", LB_CUT_METRO ? 0 : "BPM", "LIGHTS", GL_SPK, "AUTO SAVE", "HINTS",
+static const char *const GLK_NAME[GLK_N] = {"CLOCK IN", "CLOCK OUT", "NOTES IN", LB_CUT_METRO ? 0 : "BPM", "LIGHTS", GL_SPK, "AUTO SAVE", "TUTORIAL",
     "SKIN", "WAVES", "ZOOM", LB_CUT_SFX ? 0 : "EFFECT"};
 static const uint8_t GLK_TOP[GLK_N] = {4u, 2u, 19u, 0u, 9u, SPK_MODES, 2u, 2u, 0u, WS_N, CDJ_ZN, SFX_N};   /* (how long each list is; SKIN's goes round) */
 static const char *const CLK_IN_NAME[4] = {"OFF", "FOLLOW", "FOLLOW X2", "FOLLOW /2"};   /* (issue #7: app.c clk_mul) */
@@ -129,7 +129,7 @@ static void glk_put(uint32_t i, uint32_t v)
         break;
     case GLK_SPK: set2.spk = (uint8_t)v; spk_poll(); break;
     case GLK_SAVE: set.auto_save = (uint8_t)v; break;
-    case GLK_HINTS: hint_put((int)v); break;   /* (ON: the six again, from the first) */
+    case GLK_HINTS: hint_put((int)v); break;   /* (ON: from the first step) */
     case GLK_SKIN: set.skin = (uint8_t)(SKIN_NEW | v); break;
     case GLK_WAVES:
         set.wstyle = (uint8_t)(v % WS_N);

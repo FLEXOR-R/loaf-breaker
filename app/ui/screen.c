@@ -5,86 +5,205 @@
 #define INTRO_STEP 55u                   /* ms between two blocks dropping in */
 #define INTRO_HOLD 900u                  /* ms the finished screen stays before the slicer opens */
 
-/* ---- the first steps (24 Dec 2026, in the TUTORIAL's place). A new FM-1, and one after RESET, EVERYTHING, has six hints (words.c HINT): the
- * first not yet done comes in the header after HINT_QUIET without a touch, HINT_MS long, its button or its keys blinking; each gone for good
- * once the thing has been done, before it was said too; nothing is held back while one shows. One apart, while the six aren't all done, once a
- * power-on: the tempo turned past 200 with BREAK TIME NORMAL. ---- */
-#define HINT_QUIET 7000u
 #define HINT_MS 3500u
+/* ---- the first start (25 Dec 2026, FLEXOR: "Il faudrait au moins un tutoriel bien rodé qui va a l'essentiel", "avec plus d'étapes comme c'était le
+ * cas avant ... mais à l'allumage, avoir une fenêtre ... à choisir entre un tutoriel ou juste démarrer"; it was six hints, 24 Dec). A new FM-1, and one
+ * after RESET, EVERYTHING, asks: TUTORIAL or JUST PLAY, a knob, then PLAY (or the white key 1, 2). The TUTORIAL: words.c TUT, its steps on the
+ * player's own pages: the header says the step, on a ground of its colour, what to press blinking; done, what to remember of it, the time to hear
+ * it, then the next. Nothing is held back: off the step's page it says the way there, stopped where it takes the sound, PLAY. A message of the
+ * page's comes first. SEL + GLO, or SETUP K4: out. set.tut 0xFD the question, 0x80 + the step, 0xFE none. ---- */
+#define TUT_ASK 0xFDu
+#define TUT_CALM 60000u                  /* (a step nobody does: after this, said 4 s in 12) */
 static struct {
-    uint32_t keys, t, bk_t;              /* (the last frame's; the last touch or hint; a black key down since) */
-    uint8_t did, at;                     /* (done, not yet in set.tut, a bit each; the one shown) */
-    uint8_t on, wk, pat, drop;           /* (begun; white keys on PERFORM; the pattern and the drops there were) */
-    uint8_t fast;                        /* (the one apart: 1 the tempo has been at 200 or under; 2 said, or BREAK TIME has been turned) */
+    uint32_t keys, key_t, t, ok;         /* (the last frame's; a key of the step's down since; the step begun; done at, 0 not yet) */
+    uint8_t on, n, save, pat, drop;      /* (begun; keys or detents so far; SAVE pressed; the pattern and the drops there were) */
 } hn;
-static int hint_on(void) { return (set.tut >= 0x80u && set.tut < 0xBFu) || set.tut == 0xFDu; }   /* (0xBF, the six done, is written 0xFE: no 7th) */
-static void hint_put(int on)             /* (SETUP's HINTS, a new FM-1: the six again from the first; or none) */
+static const char *tut_a, *tut_b;        /* what the header says (0: nothing), its button, its keys */
+static uint16_t tut_btn;
+static uint8_t tut_keys, ask_sel, ask_drawn;   /* (the window: the one picked; drawn as, + 1) */
+static int hint_on(void) { return set.tut >= 0x80u && set.tut < 0x80u + TUT_N; }
+static uint32_t tut_step(void) { return set.tut & 0x7Fu; }
+static void tut_to(uint32_t v)
 {
-    set.tut = on ? 0x80u : 0xFEu;
+    set.tut = (uint8_t)v;
     memset(&hn, 0, sizeof hn);
-    head_until = 0u;                     /* (the one shown goes) */
+    tut_a = 0;
     ui.redraw |= RG_HEAD;
 }
-static void hint_done(uint32_t i) { hn.did |= (uint8_t)(1u << i); }
-static void hint_say(uint32_t i, uint32_t now)
+static void hint_put(int on) { tut_to(on ? 0x80u : 0xFEu); }   /* (SETUP's TUTORIAL: from the first step; or none) */
+static void ask_put(void) { tut_to(TUT_ASK); ask_sel = ask_drawn = 0u; }   /* (a new FM-1) */
+static uint32_t ask_up(void) { return set.tut == TUT_ASK && !LB_NOBRK && !LB_NOKICK && !ui.intro && !ui.lobo_t && !ctl_on; }
+static void ask_input(uint32_t kdn, uint32_t bdn, int32_t d)
 {
-    hn.at = (uint8_t)i;
-    head_say(HINT[i].a, HINT[i].b, HINT_MS);
-    hn.t = now;
+    uint32_t c = kdn >> WK[0] & 1u ? 0u : kdn >> WK[1] & 1u ? 1u : bdn & 1u << B_PLAY ? ask_sel : 2u;
+    if (d)
+        ask_sel = d > 0;
+    if (c > 1u)
+        return;
+    hint_put(!c);
+    ask_drawn = 0u;
+    set_dirty = 1u;
+    lcd_fill(0, 0, 240, 240, C_BLACK);
+    ui.redraw = RG_ALL;
 }
-static void hint_frame(uint32_t now)     /* each frame: what has been done, the next one's time */
+static void ask_draw(void)
 {
-    uint32_t dn = ui.keys & ~hn.keys, b = 0u, i;
+    uint32_t c;
+    if (ask_drawn == ask_sel + 1u)
+        return;
+    if (!ask_drawn)
+        lcd_fill(0, 0, 240, 240, C_BLACK);
+    ask_drawn = (uint8_t)(ask_sel + 1u);
+    cv_begin(240, 48, C_BLACK);
+    cv_text2((240 - text2_w(&FONT_B, "LOAF BREAKER")) / 2, 8, &FONT_B, "LOAF BREAKER", C_HI);
+    cv_blit(0, 8);
+    for (c = 0; c < 2u; c++) {           /* the two, one a strip */
+        int on = c == ask_sel;
+        cv_begin(240, 60, C_BLACK);
+        cv_rect(14, 2, 212, 52, on ? C_HI : C_BLOCK);
+        text_in(14, 6, 212, 24, ASK[c][0], on ? C_BLACK : C_WHITE, 2, 0);
+        text_in(14, 32, 212, 14, ASK[c][1], on ? C_BLACK : C_GRAY, 0, 0);
+        cv_blit(0, 64u + c * 60u);
+    }
+    cv_begin(240, 44, C_BLACK);
+    text_in(0, 4, 240, 14, ASK_HOW, C_WHITE, 0, 0);
+    text_in(0, 24, 240, 14, ASK_LATER, C_DIM, 0, 0);
+    cv_blit(0, 190);
+}
+static const char *pg_btn(uint32_t r);
+static int tut_here(uint32_t s)          /* the step's page is on the screen */
+{
+    uint32_t r = pg_row(), at = TUT[s].at;
+    return at == TN_ANY || r == at || (at == TN_KICK && r - R_KP < 7u) || (at == TN_FX && r - R_FX < 4u);
+}
+static void tut_enc(int k, int sel)      /* a detent (main.c enc_one), before it does what it does */
+{
+    uint32_t s = tut_step();
+    if (!hint_on() || hn.ok || !tut_here(s) || (TUT[s].play && !playing_now()) || TUT[s].act != (sel ? TA_SEL : TA_TURN))
+        return;
+    if ((k == TUT[s].wheel || (TUT[s].wheel == TW_KS && k >= EN_K1 && k <= EN_K4)) && hn.n < 9u)
+        hn.n++;
+}
+static int tut_press(uint32_t btn, uint32_t bdn)   /* the buttons, before anything else: 1 the press was the TUTORIAL's */
+{
+    if (!hint_on())
+        return 0;
+    if (bdn & 1u << B_SAVE)
+        hn.save = 1u;
+    if (!(bdn & 1u << B_GLO) || !(btn & 1u << B_SEL))
+        return 0;
+    ui.tap_combo = 1u;                   /* (SEL + GLO: SEL let go is no tap) */
+    tut_to(0xFEu);
+    set_dirty = 1u;
+    app_say("TUTORIAL OFF", "GLO, SETUP, K4");
+    return 1;
+}
+static void tut_line(uint32_t s, int play, uint32_t now)   /* what to say: the step's own, or the way to it */
+{
+    static char a[24], b[24];
+    uint32_t r = pg_row(), to = TUT[s].at == TN_KICK ? R_KP : TUT[s].at == TN_FX ? R_FX : TUT[s].at;
+    char wa[24] = "", wb[24] = "";
+    tut_btn = TUT[s].btn, tut_keys = TUT[s].keys;
+    tut_a = TUT[s].a, tut_b = s == 0u && (now / 3000u) & 1u ? TUT_OUT : TUT[s].b;
+    if (hn.ok) {
+        tut_btn = 0u, tut_keys = 0u;
+        tut_a = s + 1u < TUT_N ? TUT_OK : TUT_END, tut_b = TUT[s].ok;
+        return;
+    }
+    if (TUT[s].play && !play) {
+        tut_btn = 1u << B_PLAY, tut_keys = 0u;
+        tut_a = TUT[0].a, tut_b = "TO HEAR IT";
+        return;
+    }
+    if (tut_here(s))
+        return;
+    tut_btn = 0u, tut_keys = 0u;
+    text_cat(wb, "TO ");
+    text_cat(wb, TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
+    if (to > R_KK && r < ROWS && ROW[r].btn == ROW[to].btn && ROW[r].grp == ROW[to].grp)
+        text_cat(wa, "TURN SELECT");
+    else {
+        tut_btn = (uint16_t)(1u << ROW[to].btn);
+        text_cat(wa, "PRESS ");
+        text_cat(wa, pg_btn(to));
+        if (r < ROWS && ROW[r].btn == ROW[to].btn && to != R_PF && (to != R_KK || r == R_PF))
+            text_cat(wa, " AGAIN");
+    }
+    if (memcmp(a, wa, sizeof a) || memcmp(b, wb, sizeof b)) {
+        memcpy(a, wa, sizeof a);
+        memcpy(b, wb, sizeof b);
+        ui.redraw |= RG_HEAD;
+    }
+    tut_a = a, tut_b = b;
+}
+static void hint_frame(uint32_t now)     /* each frame: is the step done, what is said */
+{
+    uint32_t s, i, dn = ui.keys & ~hn.keys, b = 0u;
+    const char *a = tut_a, *was = tut_b;
+    int play = playing_now(), ready;
+    if (!hint_on() || ui.intro)
+        return;
+    s = tut_step();
     if (!hn.on) {
         hn.on = 1u;
         hn.t = now;
         hn.pat = (uint8_t)pat_cur();
         hn.drop = drop_n;
+        dn = 0u;
     }
     hn.keys = ui.keys;
-    if (!hint_on())
-        return;
-    for (i = 0; i < 11u; i++)
-        b |= 1u << BK[i];
-    if (!(hn.keys & b))
-        hn.bk_t = now;
-    else if (now - hn.bk_t >= 300u)
-        hint_done(0u);                   /* a black key held */
-    for (i = 0; i < 16u && ui.page == PG_HOME; i++)
-        if (dn >> WK[i] & 1u) {
-            if (ui.hkick)
-                hint_done(2u);           /* a key on KICKS */
-            else if (++hn.wk >= 4u)
-                hint_done(1u);           /* four on PERFORM */
+    if (hn.ok) {                         /* (done: a message over it is read first) */
+        if (ui.msg_until > now && TUT[s].act != TA_DROP)
+            hn.ok = now;
+        if (now - hn.ok >= TUT[s].wait * 100u) {
+            tut_to(s + 1u < TUT_N ? 0x81u + s : 0xFEu);
+            set_dirty = 1u;
+            return;
         }
-    if (hn.pat != pat_cur())
-        hint_done(3u);                   /* another pattern */
-    if (hn.drop != drop_n)
-        hint_done(5u);                   /* a drop landed (4: main.c enc_one) */
-    b = (set.tut & 0xC0u) == 0x80u ? set.tut & 63u : 0u;   /* (0xFD, a 0.9.138 whose first question was never answered: none) */
-    if (hn.did & ~b) {
-        b |= hn.did;
-        set.tut = b == 63u ? 0xFEu : (uint8_t)(0x80u | b);
-        set_dirty = 1u;
-    } else if (now - hn.t > HINT_QUIET) {
-        for (i = 0; b >> i & 1u; i++)
-            ;
-        hint_say(i, now);
+    } else {
+        uint32_t c = TUT[s].act;
+        ready = tut_here(s) && (play || !TUT[s].play);
+        for (i = 0; i < 16u && ready && (c == TA_KEYS || c == TA_HOLD); i++)
+            b |= 1u << WK[i];
+        for (i = 0; i < 11u && ready && c == TA_BLACK; i++)
+            b |= 1u << BK[i];
+        if (!(ui.keys & b))
+            hn.key_t = now;
+        if (c == TA_KEYS && dn & b)
+            hn.n++;
+        if (c == TA_PLAY ? play : c == TA_HOLD || c == TA_BLACK ? now - hn.key_t >= 400u : c == TA_PAT ? hn.pat != pat_cur() :
+            c == TA_DROP ? hn.drop != drop_n : c == TA_SAVE ? hn.save : hn.n >= TUT[s].n)
+            hn.ok = now ? now : 1u;
     }
-    if (set.bkeys.bk[BK_BHALF] & 3u)
-        hn.fast = 2u;
-    else if (set.tempo_x10 <= 2000u)
-        hn.fast |= 1u;
-    else if (hn.fast == 1u && now >= ui.msg_until) {   /* (the tempo's own number first) */
-        hn.fast = 2u;
-        hint_say(HINT_N, now);
-    }
+    tut_line(s, play, now);
+    if (!hn.ok && now - hn.t >= TUT_CALM && (now / 1000u) % 12u >= 4u)
+        tut_a = 0;
+    if (a != tut_a || was != tut_b)
+        ui.redraw |= RG_HEAD;
+}
+static int tut_head(void)                /* the header's, 1 drawn: the step's number, its two lines */
+{
+    char t[6];
+    if (!hint_on() || !tut_a)
+        return 0;
+    cv_rect(0, 0, 216, 27, C_HI);
+    int_text((int32_t)tut_step() + 1, t);
+    text_cat(t, "/");
+    int_text(TUT_N, t + text_n(t));
+    text_in(2, 1, 32, 25, t, C_BLACK, 1, 0);
+    cv_rect(35, 3, 1, 21, C_BLACK);
+    text_in(40, 0, 174, 13, tut_a, C_BLACK, 1, 1);
+    text_in(40, 13, 174, 13, tut_b, C_BLACK, 0, 1);
+    return 1;
 }
 static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
 {
-    if (plat_ms() < head_until && head_l[0] == HINT[hn.at].a && (plat_ms() / 250u) & 1u) {
-        *b |= HINT[hn.at].btn;
-        *k |= HINT[hn.at].keys & HK_WHITE ? wk : HINT[hn.at].keys & HK_BLACK ? bkm : 0u;
+    (void)bkm;
+    if (ask_up())
+        *b |= (plat_ms() / 250u) & 1u ? 1u << B_PLAY : 0u;
+    if (hint_on() && tut_a && (plat_ms() / 250u) & 1u) {
+        *b |= tut_btn;
+        *k |= tut_keys & HK_WHITE ? wk : tut_keys & HK_BLACK ? 1u << BK[10] : 0u;
     }
 }
 
@@ -95,7 +214,7 @@ static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
 static uint8_t news_drawn;
 static uint32_t news_up(void)
 {
-    return set2.news < NEWS_V && !LB_NOBRK && !LB_NOKICK && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages) */
+    return set2.news < NEWS_V && set.tut != TUT_ASK && !LB_NOBRK && !LB_NOKICK && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages) */
 }
 static void news_done(void)
 {
@@ -527,6 +646,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
             text_in(6, 1, 214, 12, ui.msg[0], C_WHITE, 0, 1);
             text_in(6, 13, 214, 12, ui.msg[1], C_HI, 0, 1);
         }
+    } else if (tut_head()) {             /* (the TUTORIAL's step) */
     } else if (now < head_until) {       /* (head_say: two small lines) */
         text_in(6, 0, 214, 13, head_l[0], C_AMB, 1, 1);
         if (head_l[1][0])
@@ -542,7 +662,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         tenths_text(set.tempo_x10, tp);
         ui.meter_x = (int16_t)(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12);   /* the level meter, left of BPM */
         {                                /* the break, the pattern (> one queued), BRK SEQ's, T1, REC: all left of the meter, 3 px clear of it */
-            const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name(), *sn = 0;
+            const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name();
             int32_t x, g, end = ui.meter_x - 3 - (ui.rec ? 5 + text_w(&FONT_T, "REC") : 0) -
                              (!LB_CUSTOM && !MS_NOTRK && ui.trk_on ? 5 + text_w(&FONT_T, "T8") : 0);
             t[0] = 0;
@@ -556,23 +676,13 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 int_text((int32_t)pat_cur() + 1, t + n + 1);
                 if (pat_next >= 0)
                     text_cat(t, ">");
-                sn = pl_next == PL_SAME && bch_run < 0 && bch_pend < 0 && pl_in() == pl_own_get(pat_cur()) ? scene_name(pat_cur()) : 0;
-                if (sn) {                /* (its scene's name, whole, or BRK SEQ's as ever) */
-                    n = text_n(t);
-                    text_cat(t, " ");
-                    text_cat(t, sn);
-                    if (28 + text_w(&FONT_XS, bn) + text_w(&FONT_T, t) > end) {
-                        t[n] = 0;
-                        sn = 0;
-                    }
-                }
             }
             g = 24 + text_w(&FONT_B, bn) + 6 + text_w(&FONT_T, t) <= end ? 6 : 4;   /* (24 Dec 2026: a long name in FONT_XS, the number and REC whole:
                                           * they went under the meter, "P" for P1 beside TOAFIRE+BANGPHS) */
             x = cv_text(24, g == 6 ? 6 : 7, g == 6 ? &FONT_B : &FONT_XS, bn, brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
                                           * still to come; grey: browsed, 9 Dec 2026) */
             x = cv_text(x + g, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
-            if (!NOVICE && !LB_NOBRK && !sn) {    /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
+            if (!NOVICE && !LB_NOBRK) {    /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
                                           * room left: a ready one's letters; BPn whole or not at all, "BP1" isn't BP12; THE BREAK says BREAK) */

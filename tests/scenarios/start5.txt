@@ -1,18 +1,17 @@
 # LOAF BREAKER (25 Dec 2026, the next one): "Start in 5 minutes", the site's page (app/site/start.html), its eight things one after the other on
 # a new FM-1 (LOAF_FRESH=1): every press it tells is made here, and what it says comes is asked. It gives that page its pictures too
-# (tools/site_shots.sh copies them into app/docs/img), so it stays off what a new FM-1's tracks are called: they may change, the presses not.
+# (tools/site_shots.sh copies them into app/docs/img), no pattern is written on a new FM-1: the ones here are made as the page says.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/start5.txt app/build/scenarios
 wait 5000
-# 1 PLAY; PRESETS the next track: it comes in when the one playing is over
+tapkey w1
+wait 200
+# 1 PLAY: the break; SEL held + SELECT the tempo
 expect pattern 0
+expect lane_kick 0
 tap PLAY
 wait 3600
 expect playing 1
 shot s5_play.png
-turn PRESET 1
-wait 4200
-expect pattern 1
-# SEL held + SELECT the tempo
 press SEL
 wait 60
 turn SELECT 3
@@ -23,7 +22,70 @@ wait 60
 turn SELECT -3
 release SEL
 wait 200
-# 2 EDIT the kick you hear, PRESETS another of the twenty; ALGORITHM one click, MAKE: K2 its DIRT, K1 its BASE
+# 2 HOME, ALGORITHM: the header says the break that comes, at the end of the loop; OCT+ OCT- pitch it
+expect page 0
+expect brk_next -1
+turn ALGO 1
+wait 250
+expect_msg NEXT BREAK
+shot s5_break.png
+wait 4000
+expect brk_next -1
+tap OCT+
+expect bpitch 1
+tap OCT-
+expect bpitch 0
+wait 1500
+# 3 a white key held loops its slice: K1 LENGTH K2 PITCH K3 MODE K4 DECAY; a black key on top, its own four
+key w5 down
+wait 500
+texts
+turn K2 3
+wait 500
+expect_text KEY 6 1/8
+expect_text LENGTH
+expect_text PITCH
+expect_text +3 ST
+expect_text MODE
+expect_text DECAY
+shot s5_held.png
+key b0 down
+wait 200
+hcard K1 RATE=1/8
+hcard K2 START=NEXT_GRID
+key b0 up
+key w5 up
+wait 300
+# 4 SEQ: the kick's row in hand, K1 to 4, a kick on each beat; the white keys its 16 steps; ALGORITHM to P: K1 its kick, K2 its break
+tap SEQ
+wait 400
+at PATTERN
+turn K1 4 60
+wait 200
+card K1 HITS=4
+expect lane_kick 4369
+expect lane_kick2 4369
+tapkey w14
+wait 200
+expect lane_kick 20753
+# (while it plays the kick has a row a bar: three clicks up to P, or four)
+go P
+wait 200
+turn K1 6
+wait 200
+turn K2 2
+wait 200
+card K1 KICK=KICK_6
+card K2 BREAK=UPDOWN_165
+card K3 BRK_SEQ=SAME
+wait 4500
+shot s5_prow.png
+turn K1 -6
+wait 200
+card K1 KICK=SAME
+go K1
+wait 200
+# 5 EDIT the kick you hear, PRESETS another of the twenty; ALGORITHM one click, MAKE: K2 its DIRT, K1 its BASE
 tap EDIT
 wait 300
 at PRESET 0
@@ -60,71 +122,20 @@ expect_text DISTO
 turn K1 -1
 release SEL
 wait 2500
-# 3 HOME, ALGORITHM: the header says the break that comes, at the end of the loop; OCT+ OCT- pitch it
-expect page 0
-expect brk_next -1
-turn ALGO 1
-wait 250
-expect_msg NEXT BREAK
-shot s5_break.png
-wait 4000
-expect brk_next -1
-tap OCT+
-expect bpitch 1
-tap OCT-
-expect bpitch 0
-wait 1500
-# 4 a white key held loops its slice: K1 LENGTH K2 PITCH K3 MODE K4 DECAY; a black key on top, its own four
-key w5 down
-wait 500
-texts
-turn K2 3
-wait 500
-expect_text KEY 6 1/8
-expect_text LENGTH
-expect_text PITCH
-expect_text +3 ST
-expect_text MODE
-expect_text DECAY
-shot s5_held.png
-key b0 down
-wait 200
-hcard K1 RATE=1/8
-hcard K2 START=NEXT_GRID
-key b0 up
-key w5 up
-wait 300
-# 5 PLAY to stop, PRESETS to an empty pattern, SEQ: the kick's row in hand, the white keys its 16 steps; ALGORITHM to P: K1 its kick, K2 its break
-tap PLAY
-wait 400
-expect playing 0
-turn PRESET 7
-wait 600
-expect pattern 8
-expect lane_kick 0
+# 6 PRESETS on SEQ: P2, empty, in at the end of the loop: its own kicks; and back to P1. HOME, SEL held + ENV: a build, then the drop; PRESETS
+# meanwhile, the pattern it lands on
 tap SEQ
-wait 400
-at PATTERN
-tapkey w0
-tapkey w4
-tapkey w8
-tapkey w12
+wait 300
+turn PRESET 1
+wait 4200
+expect pattern 1
+expect lane_kick 0
+turn K1 5 60
 wait 200
-expect lane_kick 4369
-tap PLAY
-wait 400
-turn ALGO -3
-wait 200
-turn K1 6
-wait 200
-turn K2 2
-wait 200
-card K1 KICK=KICK_6
-card K2 BREAK=UPDOWN_165
-card K3 BRK_SEQ=SAME
-wait 4500
-shot s5_prow.png
-# 6 HOME, SEL held + ENV: a build, then the drop at the end of the loop; PRESETS meanwhile, the pattern it lands on
+card K1 HITS=5
+turn PRESET -1
+wait 4200
+expect pattern 0
 tap HOME
 wait 300
 press SEL
@@ -134,13 +145,23 @@ wait 60
 release SEL
 wait 1600
 expect building 1
-turn PRESET -7
+turn PRESET -1
 wait 400
 expect_msg AT THE DROP
+shot s5_drop.png
 wait 9000
 expect building 0
+expect pattern 0
+# not turned: P2, the next one written
+press SEL
+wait 60
+tap ENV
+wait 60
+release SEL
+wait 11000
+expect building 0
 expect pattern 1
-# ENV: the drop in hand, PRESETS another (and there REC held + PRESETS is the pattern)
+# ENV: the drop in hand, PRESETS another
 tap ENV
 wait 300
 at DROP 0
@@ -150,36 +171,16 @@ expect dsel 1
 turn PRESET -1
 wait 200
 expect dsel 0
-press SEL
-wait 60
-tap ENV
-wait 60
-release SEL
-wait 1600
-expect building 1
-press REC
-wait 60
-turn PRESET 1
-wait 60
-release REC
-wait 400
-expect_msg AT THE DROP
-shot s5_drop.png
-wait 9000
-expect building 0
-expect pattern 3
-# 7 ENV again, CHAIN: K1 to C3 (C1 and C2 are written), K2 the step, K3 its pattern, K4 what comes after; PRESETS to the left of P1 plays it
+# 7 ENV again, CHAIN: C1, K2 the step, K3 its pattern, K4 what comes after; PRESETS to the left of P1 plays it
 tap ENV
 wait 300
 at CHAIN
-turn K1 2
-wait 200
-card K1 CHAIN=C3
-turn K3 9
+card K1 CHAIN=C1
+turn K3 1
 turn K2 1
 turn K3 1
 turn K2 1
-turn K3 9
+turn K3 1
 turn K2 1
 turn K3 2
 turn K4 4
@@ -188,11 +189,11 @@ card K2 STEP=4
 card K3 PATTERN=P2
 wait 2500
 shot s5_chain.png
-turn PRESET -4
+turn PRESET -2
 wait 300
-expect_msg CHAIN / C3
+expect_msg CHAIN / C1
 wait 7000
-expect chrun 2
+expect chrun 0
 # 8 SAVE
 tap HOME
 wait 300
@@ -215,13 +216,13 @@ at LEVELS
 turn K2 -60 10
 wait 200
 card K2 KICK=0%
-turn PRESET 9
+turn PRESET 1
 wait 9000
 expect chrun -1
-expect pattern 8
+expect pattern 0
 tap SEQ
 wait 300
-turn ALGO -3
+go P
 wait 200
 card K3 BRK_SEQ=SAME
 turn K3 1

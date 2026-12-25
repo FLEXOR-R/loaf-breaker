@@ -242,15 +242,28 @@ static uint32_t pat_len(void)            /* the steps the engine plays of a patt
 }
 /* A BAR WRITTEN GOES ON (24 Dec 2026, SPEC 2.3): sl's bar, then those after it for as long as they are what this one was: four on the floor on bar 1
  * is four on the floor, not every other bar; bar 3 alone: write 3, then 4. The page's own hand alone (HITS, BEAT, a step pressed, SEL + REC):
- * never sl_set, which the Studio, the live record and a whole pattern's clear use. put_bars: those written, framed on the map for PUT_MS */
+ * never sl_set, which the Studio, the live record and a whole pattern's clear use. put_bars: those written, framed on the map for PUT_MS.
+ * While it plays the bar in sight is the one playing, no choice of the hand's: a row with nothing in it is written in every bar, and goes on so while
+ * its bars are alike and the hand goes on, PUT_ALL_MS (25 Dec 2026: a new FM-1 has no pattern written, the first one is written while it plays) */
 #define PUT_MS 700u
+#define PUT_ALL_MS 8000u
 static uint8_t put_bars;
+static uint8_t put_all;                  /* (1 + the row, that one's; 0 none) */
 static uint32_t put_t;
 static void sl_put_on(uint32_t sl, uint32_t m)
 {
     pat_t *p = pat_now();
     uint32_t d = sl_drum(sl), b = SL_BAR[sl % NSEQL], n = drum_bars(p, d), o = drum_bar(p, d, b);
+    uint32_t i, any = 0u, same = 1u;
     put_bars = 0u;
+    for (i = 0; i < n; i++) {
+        any |= drum_bar(p, d, i);
+        same &= drum_bar(p, d, i) == o;
+    }
+    if (!playing_now() || !same || (any && (put_all != 1u + d || plat_ms() - put_t >= PUT_ALL_MS)))
+        put_all = 0u;
+    else
+        put_all = (uint8_t)(1u + d), b = 0u;
     do {
         drum_bar_set(p, d, b, m);
         put_bars |= (uint8_t)(1u << b);
@@ -1060,10 +1073,9 @@ static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) 
     return (uint32_t)w == i;             /* (the first empty one: a new pattern) */
 }
 #endif
-static void pat_said(uint32_t p)         /* (the pattern picked, its scene's name, the kick and the break it brings: "P2 JUNGLE  KICK 2, AMEN10 135") */
+static void pat_said(uint32_t p)         /* (the pattern picked, the kick and the break it brings: "P2  KICK 2, AMEN10 135") */
 {
     uint32_t k = LB_NOKICK || kfxm.sck[p] > KICK_MEMS ? 0u : kfxm.sck[p], b = kfxm.scb[p] > n_breaks ? 0u : kfxm.scb[p];
-    const char *sn = scene_name(p);
     char n[24], t[24] = "KICK ";
     if (!k && !b) {
         say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)p + 1, "");
@@ -1072,10 +1084,6 @@ static void pat_said(uint32_t p)         /* (the pattern picked, its scene's nam
     n[0] = 0;
     text_cat(n, playing_now() ? "NEXT P" : "P");
     int_text((int32_t)p + 1, n + text_n(n));
-    if (sn) {
-        text_cat(n, " ");
-        text_cat(n, sn);
-    }
     if (k)
         int_text((int32_t)k, t + 5);
     else
@@ -1593,19 +1601,14 @@ static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t
             cv_rect(x + 2, y + 1, w - 4, 1, now ? C_BLACK : C_WHITE);
     }
 }
-static void sv_scene_line(void)          /* THE P ROW: the pattern (its scene's name), its KICK, its BREAK, its BRK SEQ, in words */
+static void sv_scene_line(void)          /* THE P ROW: the pattern, its KICK, its BREAK, its BRK SEQ, in words */
 {
-    const char *sn = scene_name(pat_cur());
     char t[16] = "P";
     uint8_t s[3];
     uint32_t i, on = ui.seqv == SV_SCENE;
-    int32_t w = sn ? 70 : 28, d = (240 - w) / 3;
+    int32_t w = 28, d = (240 - w) / 3;
     scene_get(pat_cur(), s);
     int_text((int32_t)pat_cur() + 1, t + 1);
-    if (sn) {
-        text_cat(t, " ");
-        text_cat(t, sn);
-    }
     cv_rect(0, 0, w, 13, on ? C_HI : C_BLOCK);
     text_in(0, 0, w, 13, t, on ? C_BLACK : C_HI, 0, 0);
     if (!s[0] && !s[1] && s[2] == PL_SAME) {
