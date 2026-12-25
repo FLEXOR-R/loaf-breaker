@@ -48,6 +48,16 @@ expect_msg GRIT / LEVEL 20%
 expect kdim 0
 use GRIT,PUNCH
 waits K3 -
+# K1 goes on while a knob's word is still up: the next one's sentence at once, not LEVEL 20% over the PUNCH's cards
+texts
+turn K1 1
+wait 60
+card K1 SETTING=PUNCH
+expect_text THE 909 PUNCH, DARK TO BRIGHT
+expect_no_text LEVEL 20%
+turn K1 -1
+wait 60
+card K1 SETTING=GRIT
 pg BODY 0
 wait 60
 expect chips 5
