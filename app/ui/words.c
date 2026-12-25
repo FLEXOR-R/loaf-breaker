@@ -96,7 +96,10 @@ static const char *const MR_SAY[] = {
 static const char *const DR_SAY[6] = {DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE};
 static const char *const DR_PART[6] = {"SOUND", "SHAPE", "SOUND", "SHAPE", "SOUND", "SHAPE"};
 static const char *const BP_SAY[1] = {"HOW THE BREAK STRETCHES AND CHANGES"};
-#define BP_PITCH " SEMITONES: OCT- OCT+"   /* (after the pitch and its sign, large) */
+#define BP_PITCH "SEMITONES: OCT- OCT+"    /* (after the pitch and its sign, large) */
+static const char *const BP_LEN[2] = {"PITCHED, A SLICE CHANGES LENGTH TOO", "PITCHED, A SLICE KEEPS ITS LENGTH"};
+#define BP_LAND "A KEY LANDS ON THE NEXT "   /* (SNAP, in this break's own time) */
+#define BP_ONCE "A KEY PLAYS AT ONCE"
 
 /* FX, LFO (S4) */
 #define FX_NONE "PRESETS PUTS AN EFFECT HERE"
@@ -183,9 +186,12 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 
 /* the drums, the break (S3) */
+#if LAY_NO_LAB
 #define DR_LAB "MADE IN THE LAB: ITS BASE SOUND"
+#else
+#define DR_LAB "MADE IN THE LAB: PLAYS AS BEFORE"
+#endif
 #define DR_WHOLE "ALL THE DRUMS: GLO, RESET"
-#define BP_KEEP "KEEP LENGTH FIRST"      /* (evo/b0's GRAIN; it goes with S3's STRETCH) */
 
 /* FX, SPACE, DUCK (S4) */
 #define FX_OFF "OFF: TURN A KNOB, OR SEL + FX"

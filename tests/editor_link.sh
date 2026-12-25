@@ -3,7 +3,7 @@
 # The sound editor's link (LOAF BREAKER 0.9.43, the site's editor/ page; ui/studio.c ed_sysex) end to end in the host
 # simulator: ED_INFO's sections and parts; a kick part, a drum page and the kick EQ read and turned (their texts change,
 # the FM-1's screen stays where it was); FX1's effect and a knob of it; the kick's wave; KICK n; the Studio's ED_X (status, pages,
-# a track written, the patterns, RGB, transport, the live scope); the sequencer (ED_SEQ,
+# a track written: refused, TRACKS are no more, the patterns, RGB, transport, the live scope); the sequencer (ED_SEQ,
 # ED_STEP): a kick step, a snare step's HITS, the hat's LENGTH, a break step's SLICE, a FILL undone.
 # Needs ./build.sh --host first.
 #   tests/editor_link.sh
@@ -58,7 +58,7 @@ fr 12 "6, 0, 0, 0, 0"                      # SEL + SAVE's undo: the FILL
 echo "wait 50"
 fr 13 "1, 0, 0, 0, 0, 0"                   # ED_X STATUS
 echo "wait 50"
-fr 13 "2, 5, 2, 0, 3, 1"                   # MIX's MASTER: its MAX OUT one click
+fr 13 "2, 5, 2, 0, 1, 1"                   # LFO's MASTER: its MAX OUT (K2 there) one click
 echo "wait 50"
 fr 13 "2, 2, 1, 0, 4, 1"                   # FX slot 2: the effect one on
 echo "wait 50"
@@ -78,6 +78,12 @@ fr 13 "8, 3, 0, 0"                         # PLAY
 echo "wait 400"
 fr 13 "1, 1, 0, 0, 0, 0"                   # STATUS with the live scope
 echo "wait 50"
+# (24 Dec 2026) the drums' numbers: 0 to 3 are 0.9.138's four parts, their knobs where they were; 11 and 12 the two pages of today, SOUND and
+# SHAPE; a LAB's (4): refused; the wheel turned from there, PRESET, then read as the FM-1 has it
+for x in "1, 0, 0, 0" "1, 1, 0, 0" "1, 2, 2, 5" "1, 3, 0, 0" "2, 2, 1, 250" "3, 1, 0, 0" "1, 11, 0, 0" "2, 12, 3, 2" "3, 12, 0, 0" "1, 4, 0, 0" "1, 10, 0, 0" "1, 3, 0, 4" "1, 11, 0, 0"; do
+    fr 8 "$x"
+    echo "wait 50"
+done
 echo "expect page 0"
 echo "sysex_log off"
 } > "$O/editor.txt"
@@ -134,23 +140,32 @@ assert s3["bars"][2] > s2["bars"][2], f"the hat's LENGTH {s2['bars']} -> {s3['ba
 assert s4["brk"][3][0] == s3["brk"][3][0] + 2, f"the break's step 4 {s3['brk'][3]} -> {s4['brk'][3]}"
 assert bin(s5["mask"][3][0]).count("1") > bin(s4["mask"][3][0]).count("1") and s6["mask"][3][0] == s4["mask"][3][0], "FILL, undone"
 print(f"editor_link: the sequencer: a kick step, a snare step's HITS, the hat {16 * s2['bars'][2]} -> {16 * s3['bars'][2]} steps, a break step's slice, the clap's FILL undone")
-x = rep[18:]
+x, dr = rep[18:29], rep[29:]
 assert all(r[0] == 13 for r in x) and len(x) == 11, f"ED_X {[(r[0], len(r[2])) for r in x]}"
 st, mx, fxs, rst, trk, bnk, rgb, names, tempo, play, live = x
 def s12(d, a, n=12):
     return d[a:a + n].split(b"\0")[0].decode()
 assert st[2][0] == 1 and (st[2][3] | st[2][4] << 8) >= 400, "STATUS"
-assert s12(mx[2], 4 + 3 * 29) == "MAX OUT" and mx[1] == 0, f"MIX MASTER {s12(mx[2], 4 + 3 * 29)}"
+assert s12(mx[2], 4 + 29) == "MAX OUT" and mx[1] == 0, f"MIX MASTER {s12(mx[2], 4 + 29)}"
 assert fxs[1] == 0 and len(fxs[2]) > 120 and s12(fxs[2], 120), "an FX slot's effect"
 assert rst[1] == 2, "RESET refused"
-t = trk[2]
-assert list(t[7:11]) == [5, 9, 254, 0] and t[39] == 4 and t[40] == 2, f"TRACK 2 {list(t[7:11])} {list(t[39:42])}"
+assert trk[1] == 2, "TRACK 2 refused"
 assert len(bnk[2]) == 2 + 16 * 40, "the patterns"
 assert len(rgb[2]) >= 2 + 960 + 2 and rgb[2][963] > 0 and max(rgb[2][5:962:4]) > 0, "the break's RGB"
 n = names[2][1]
 assert n >= 1 and s12(names[2], 2), "the breaks' names"
 assert (tempo[2][3] | tempo[2][4] << 8) == 1660, "the tempo"
 assert play[2][0] == 1 and live[2][2] == 1 and live[2][31] > 0, f"PLAY, the live scope ({live[2][31]} columns)"
-print(f"editor_link: the Studio: STATUS, MIX MASTER, FX slot 2 {s12(fxs[2], 120)}, RESET refused, TRACK 2 written, the patterns, the break's RGB ({rgb[2][963]} slices), {n} breaks, 166 BPM, PLAY, {live[2][31]} live columns")
+print(f"editor_link: the Studio: STATUS, MIX MASTER, FX slot 2 {s12(fxs[2], 120)}, RESET and TRACK 2 refused, the patterns, the break's RGB ({rgb[2][963]} slices), {n} breaks, 166 BPM, PLAY, {live[2][31]} live columns")
+assert [r[0] for r in dr] == [8] * 13, f"the drums' answers {[r[0] for r in dr]}"
+kn = [[f"{n}={v}" if n else "" for n, v, _ in knobs(r[2])] for r in dr]
+want = {0: ["LEVEL", "TUNE", "DECAY", "TONE"], 1: ["SNAP", "DRIVE", "PRESET=909", "DIRT=SOFT"], 2: ["DROP=OFF", "TIME=OFF", "LIFT=10%", "ROOM=OFF"],
+        3: ["PRESET=909", "", "LEVEL", "DECAY"], 4: ["OH DECAY", "OH LEVEL=80%", "LIFT=OFF", "ROOM=OFF"], 5: ["SPREAD", "DRIVE", "PRESET=909", "DIRT=SOFT"],
+        6: ["SOUND=OWN", "DRIVE", "DECAY", "LEVEL"], 7: ["TUNE", "NOISE", "CUT", "OH DECAY"], 8: ["TUNE", "TONE", "SPREAD", "DIRT=SOFT"],
+        9: [""] * 4, 10: [""] * 4, 11: ["PRESET=SHRAPNEL", "", "LEVEL=85%", "DECAY"], 12: ["SOUND=SHRAPNEL", "DRIVE=86%", "DECAY", "LEVEL=85%"]}
+for i, w in want.items():
+    assert dr[i][1] == (2 if i in (9, 10) else 0), f"the drums' answer {i}: code {dr[i][1]}"
+    assert all(g == e or (e and "=" not in e and g.split("=")[0] == e) for g, e in zip(kn[i], w)), f"the drums' answer {i}: {kn[i]}, not {w}"
+print("editor_link: the drums: 0.9.138's parts 0 to 3 as they were, 11 SOUND, 12 SHAPE, a LAB's refused; " + ", ".join(kn[12]))
 print(f"editor_link: kick SUB LEVEL {a[0][1]} -> {b[0][1]}, snare TUNE {c[1][1]} -> {d[1][1]}, kick EQ LOW {e[0][1]}; FX1 {f0[1]} -> {f1[1]}, its {f2[0][0][0]} {f1[0][0][1]} -> {f2[0][0][1]}; the wave; KICK 5; the screen kept")
 P

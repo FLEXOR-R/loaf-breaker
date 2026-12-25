@@ -39,6 +39,12 @@
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
 
+/* ---- the drums (S3). Their LABs' twenty-two pages, MAKE and ROOM's knob are out; what a save holds of them plays as it was, until FLEXOR has said
+ * whether it goes (SPEC 12, question 4): 1, a line each, a drum of a LAB plays its base sound, a drum with ROOM is dry */
+#define LAY_NO_LAB LB_CUT_DRUMS    /* dsp/perc_lab.inc's first half; set2.slab, hlab, clab stay in the save either way */
+#define LAY_NO_ROOM LB_CUT_DRUMS   /* its second; set.smem's PX_ROOM */
+#define LAY_NO_LABPG 1    /* their pages, MAKE's and SPACE's with them (ui/perclab.c): 0, and the two above at 0, brings them back */
+
 /* ---- HOME, ARP, GLO, what every page has */
 #define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL are out
                            * of the source: git show 250c5d5:app/ui/tutor.c, the last commit that has them and their calls */

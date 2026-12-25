@@ -2177,7 +2177,6 @@ static int pitch_keeps(void) { return set.pitch_keep != 2u; }   /* KEEP LENGTH u
 static const float SNAP_SL[SNAPS] = {0.0f, 0.125f, 0.25f, 0.5f, 1.0f, 2.0f, 4.0f};
 static const char *const SNAP_NAME[SNAPS] = {"OFF", "1/8 SLICE", "1/4 SLICE", "1/2 SLICE", "1 SLICE", "2 SLICES",
                                              "4 SLICES"};
-static const char *const SNAP_SHORT[SNAPS] = {"OFF", "1/8 SL", "1/4 SL", "1/2 SL", "1 SL", "2 SL", "4 SL"};
 static uint32_t snap_index(void) { return set.snap && set.snap <= SNAPS ? set.snap - 1u : 4u; }
 
 static void skin_apply(uint32_t s);    /* (ui/common.c) */
@@ -2422,7 +2421,10 @@ static void perc_apply(void)             /* all the drums' voices for the engine
     perc_set(&pa);
     for (k = 0; k < 3u; k++)             /* (LOAF BREAKER: their extras) */
         perc_set_x(k, perc_x(k));
-    /* map-drums */
+#if !LAY_NO_LAB
+    for (k = 0; k < 3u; k++)             /* (what a LAB of 0.9.138 made of them: dsp/perc_lab.h) */
+        perc_set_lab(k, lab_cur(k));
+#endif
 }
 static void settings_apply(void)
 {

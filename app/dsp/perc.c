@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* the drums, small (perc.h; map-drums' prototype): the same synthesis as ever without the LABs and the room, the
- * break's own hits and the player's sample through one sample voice */
+/* the drums, small (perc.h; map-drums' prototype): the same synthesis as ever, the break's own hits and the player's sample through one
+ * sample voice; the LABs' and the ROOM's sound, for a save that has one, apart (perc_lab.h: a switch each) */
 #define BRK_ENGINE 1
 #include "perc.h"
 #include "brk.h"
@@ -9,6 +9,7 @@
 #if DRF_BANK
 #include "drbank.h"
 #endif
+#include "perc_lab.h"
 
 const char *const PERC_VOICE_NAME[PERC_VOICES] = {"SNARE", "HAT", "CLAP", ""};
 const char *const PERC_PRESET_NAME[PERC_VOICES][PERC_PRESETS] = {{"909", "TIGHT", "FAT", "GABBER"},
@@ -47,12 +48,22 @@ typedef struct {                         /* a voice sounding */
     uint32_t spos, slen;
     adpcm_state_t sst;
     uint8_t on, op;                      /* (sounding; the hat, hit open) */
+#if !LAY_NO_LAB
+    lab_v_t l;
+#endif
 } pv_t;
 typedef struct {                         /* a voice's settings, mapped */
     float f, dec, dec2, lvl, hpk, lpk, body, noise, crack, g, make, depth, kpe, lift, sstep;
     uint32_t dirt, slen;
     const uint8_t *sdat;
     uint8_t src, pick, shp;              /* (0 the synthesis, PX_SAMPLE, PX_BREAK) */
+#if !LAY_NO_LAB
+    lab_c_t l;
+#endif
+#if !LAY_NO_ROOM
+    float room;                          /* (what is sent to it; its length in samples) */
+    uint32_t gate;
+#endif
 } pc_t;
 static volatile uint32_t p_gen = 1u;
 #if DRF_SMP || DRF_BANK
@@ -101,6 +112,10 @@ static const drs_t *perc_bank(uint32_t v, uint32_t i)
 }
 BRK_COLD const char *perc_bank_name(uint32_t v, uint32_t i) { return perc_bank(v, i)->name; }
 #endif
+#if !LAY_NO_LAB
+static void lab_make(uint32_t voice, pc_t *p, float ms, float tone);
+static void lab_hit0(lab_v_t *l, uint32_t lon);
+#endif
 BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume, pc_t *c)
 {
     const volatile uint8_t *x = p_x[voice];
@@ -112,6 +127,13 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
     c->dirt = x[PX_DIRT] % DIRT_N;
     c->lift = (float)x[PX_LIFT] * 0.01f;
     c->src = 0u;
+#if !LAY_NO_LAB
+    c->l.on = c->l.l_on = 0u;
+#endif
+#if !LAY_NO_ROOM
+    c->room = (float)x[PX_ROOM] * 0.01f;
+    c->gate = (uint32_t)((40.0f + 5.0f * (float)x[PX_ROOM]) * 0.001f * (float)BRK_SR);
+#endif
 #if HAS_SMP
     c->src = x[PX_RSV] == PX_BREAK && DRF_BRK ? PX_BREAK : 0u;
 #if DRF_SMP || DRF_BANK
@@ -178,6 +200,9 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
         c->body = 1.0f - tone;
         c->noise = tone;
     }
+#if !LAY_NO_LAB
+    lab_make(voice, c, ms, tone);
+#endif
 #endif
 }
 
@@ -229,6 +254,9 @@ static void pv_hit(pv_t *v, uint32_t k, const pc_t *c)
     if (c->src == PX_BREAK)
         brk_take(v, k, c->pick);
 #endif
+#endif
+#if !LAY_NO_LAB
+    lab_hit0(&v->l, k == PV_SNARE ? c->l.l_on : c->l.on);
 #endif
     (void)k;
     (void)c;
@@ -393,11 +421,23 @@ static __attribute__((noinline)) void smp_run(pv_t *v, const pc_t *c, float *out
     VOICE_RUN(sample_tick(v, c))
 }
 #endif
+static void voice_run(uint32_t k, pv_t *v, const pc_t *c, float *out, uint32_t n);
+#include "perc_lab.inc"
 static void voice_run(uint32_t k, pv_t *v, const pc_t *c, float *out, uint32_t n)
 {
 #if HAS_SMP
     if (c->src) {
         smp_run(v, c, out, n);
+        return;
+    }
+#endif
+#if !LAY_NO_LAB
+    if (v->l.lon && !(k == PV_SNARE ? c->l.l_on : c->l.on)) {   /* (what kept it sounding taken away under it) */
+        v->l.lon = 0u;
+        v->on = v->env > 1e-5f || (k == PV_SNARE ? v->env2 > 1e-5f : k == PV_CLAP && (v->pe > 1e-5f || v->ph[1] < 3.0f));
+    }
+    if (c->l.on) {
+        lab_run(k, v, c, out, n);
         return;
     }
 #endif
@@ -417,6 +457,9 @@ BRK_COLD void perc_init(void)
     }
     for (k = 0; k < PERC_VOICES; k++)
         hits_seen[k] = p_hits[k];
+#if !LAY_NO_ROOM
+    room_init();
+#endif
 }
 BRK_COLD void perc_set(const perc_t *p)
 {
@@ -496,6 +539,12 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
             uint32_t to = j < nh ? (ta[j] < m ? ta[j] : m) : m;
             if (j < nh && !(tw[j] >> k & 1u))
                 continue;
+#if !LAY_NO_ROOM
+            const pc_t *c = &pc_c[k == PV_HAT && v->op ? PV_STAB : k];
+            if (c->room > 0.0f)
+                room_voice(k, v, c, out, i, to - i);
+            else
+#endif
             voice_run(k, v, &pc_c[k == PV_HAT && v->op ? PV_STAB : k], out + i, to - i);
             i = to;
             if (j < nh) {
@@ -504,6 +553,10 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
             }
         }
     }
+#if !LAY_NO_ROOM
+    if (rm_open || rm_g > 1e-4f || pc_c[0].room > 0.0f || pc_c[1].room > 0.0f || pc_c[2].room > 0.0f)
+        room_run(out, m, ta, tw, nh, pc_c);
+#endif
     if (vs_sp) {                         /* (read between two of them, from the end back: in place) */
         float a = vs_b, b = m ? out[m - 1u] : vs_b, a1 = m > 1u ? out[m - 2u] : vs_b;
         uint32_t ph = vs_ph;

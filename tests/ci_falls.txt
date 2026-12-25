@@ -5,10 +5,6 @@
 #   custom:NAME STEP [words]     the same on the CUSTOMs' build alone (tests/ci_custom.txt)
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
-# S3
-drumfx S3 its function has moved
-drumpage S3 its function has moved
-hatopen S3 its function has moved
 
 # S5
 
@@ -17,8 +13,6 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-drum_kit S3 the drums' part numbers for the Studio
-editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build

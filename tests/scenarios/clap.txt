@@ -1,6 +1,6 @@
 # LOAF BREAKER: the clap and the big SEQ. On SEQ: two kicks on K1 (the kick 64 steps: K1-K4 shown, the empty snare,
 # hat and clap hidden); ALGORITHM to the clap's lane (K2 K3 K4 S1 H1 C1), four claps; its LENGTH to 32: C2; the hat's
-# lane, eight hats; playing; then EDIT on the clap's lane opens the clap's sound
+# lane, eight hats; playing; then EDIT on a drum's lane opens that drum's sound
 #   app/build/host/loaf-breaker_host tests/scenarios/clap.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -8,17 +8,31 @@ wait 300
 tapkey w0
 tapkey w8
 wait 200
+expect lane_kick 257
 shot c_seq.png
 go C1
 tapkey w4
 tapkey w12
 wait 200
+card K1 HITS=2
 shot c_clap.png
+card K4 LENGTH=32_STEPS
+turn K4 -1 10
+wait 100
+card K4 LENGTH=16_STEPS
 turn K4 1 10
+wait 100
+card K4 LENGTH=32_STEPS
+# (C2, which was exactly like C1, has followed it; step 5 out, 15 in: its own from there)
 go C2
+wait 100
+card K1 HITS=2
 tapkey w4
+wait 100
+card K1 HITS=1
 tapkey w14
 wait 200
+card K1 HITS=2
 shot c_clap32.png
 go H2
 tapkey w2
@@ -26,22 +40,34 @@ tapkey w6
 tapkey w10
 tapkey w14
 wait 200
+card K1 HITS=4
 shot c_hat.png
 tap PLAY
-wait 700
+wait 1900
+expect phits >3
 shot c_play.png
 tap PLAY
 wait 200
 go H2
 tap EDIT
 wait 300
+at HAT 0
 shot c_edit.png
+tap SEQ
+wait 100
+go C1
+wait 200
+tap EDIT
+wait 300
+at CLAP 0
 turn PRESET 2 10
 wait 200
+expect pcp 3
+expect phh 3
 shot c_mem3.png
-turn ALGO 1 10
-turn K3 1 10
+turn K1 6 10
 wait 200
+card K1 SOUND=909
 shot c_preset.png
 tap SEQ
 wait 300

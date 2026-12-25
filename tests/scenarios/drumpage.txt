@@ -2,7 +2,8 @@
 # picture; from SEQ, EDIT on a drum's lane opened the CLASSIC one until EDIT had gone round once since power-on), and
 # left while stopped it takes its picture with it (the next page's strip kept the drum's until PLAY). pbig 1 the big
 # view, einst the drum; expect_lum: two pixels of the strip, the break's wave there again (x 200: the snare's picture is
-# black by then).
+# black by then). SELECT walks the three drums and EDIT's two others, ALGORITHM each one's SOUND and SHAPE, round; the white
+# keys, stopped, are the four drums, one hit each; playing, the slices.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumpage.txt app/build/scenarios
 wait 4200
 tap SEQ
@@ -14,7 +15,58 @@ wait 500
 expect page 7
 expect einst 1
 expect pbig 1   # (dev: 0, the CLASSIC page)
+at SNARE 0
 shot drumpage_snare.png
+# the tabs and the lower row
+turn SELECT 1 20
+wait 100
+at HAT 0
+expect einst 2
+turn ALGO 1 20
+wait 100
+at HAT 1
+expect ppg 1
+turn SELECT 1 20
+wait 100
+at CLAP 0
+expect einst 3
+turn ALGO -1 20
+wait 100
+at CLAP 1
+turn ALGO 1 20
+wait 100
+at CLAP 0
+turn SELECT -1 20
+wait 100
+at HAT 1
+turn SELECT -1 20
+wait 100
+at SNARE 0
+# stopped, the white keys 1-4 are the kick, the snare, the hat, the clap, heard at once; playing, the slices
+peakreset
+wait 200
+expect peak_db_max -80
+tapkey w1
+wait 300
+expect peak_db_min -30
+wait 1000
+peakreset
+tapkey w2
+wait 200
+expect peak_db_min -40
+wait 1000
+peakreset
+tapkey w3
+wait 300
+expect peak_db_min -30
+wait 1000
+peakreset
+tapkey w0
+wait 300
+expect peak_db_min -20
+expect_text PLAY
+at SNARE 0
+wait 1000
 # stopped, on to HOME, MIX, EFFECTS, ARP: the strip is the break's wave again (EDIT, EDIT: the KICK, then the SNARE)
 tap HOME
 wait 300
@@ -55,22 +107,38 @@ expect pbig 1
 tap ARP
 wait 400
 expect_lum 200 66 200 46 40
-# EDIT held: the CLASSIC view for all the sounds, asked by hand; a drum from SEQ's lane then in it too
+# EDIT held is a press like another (0.9.138: the CLASSIC view, for all the sounds): its round, the KICK, the drums, the BREAK, and the drum's
+# page is the same one, its big picture, from SEQ's row too
 tap SEQ
-wait 200
+go S1
+wait 520
 tap EDIT
 wait 300
+at SNARE 0
 press EDIT
 wait 600
 release EDIT
 wait 200
+at BREAK
 press EDIT
 wait 600
 release EDIT
 wait 200
-expect pbig 0
-tap SEQ
+at PRESET
+press EDIT
+wait 600
+release EDIT
+wait 200
+at SNARE 0
+expect pbig 1
+turn SELECT 1 20
+wait 100
+at HAT 1
+tap HOME
 wait 200
 tap EDIT
-wait 300
-expect pbig 0
+wait 200
+tap EDIT
+wait 200
+at HAT 1
+expect pbig 1

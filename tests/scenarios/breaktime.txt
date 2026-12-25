@@ -1,4 +1,4 @@
-# LOAF BREAKER (0.256, FLEXOR; REC + SELECT, any page; a knob of DISPLAY's until 24 Dec 2026): BREAK TIME: HALF, the break at half the tempo (its steps every
+# LOAF BREAKER (0.256, FLEXOR; REC + SELECT, any page; EDIT, BREAK's K4, DISPLAY's until 24 Dec 2026): BREAK TIME: HALF, the break at half the tempo (its steps every
 # other 16th, at its own speed: a 115 break under a 230 kick), the drums and the clock at the tempo; HALF FAST (2 Dec 2026,
 # FLEXOR: BRK SEQ in the tempo's 16ths, as before 0.9.110); DOUBLE (13 Dec 2026, FLEXOR: the break at twice the
 # tempo, two of its steps a 16th), the last to the right; NORMAL again.

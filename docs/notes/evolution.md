@@ -229,3 +229,12 @@
   - *Proofs* (the simulator): the whole of 11.3 on 5de11c97: 257 scenarios, 25 known falls (S3 S4 S5 S6), the same lines as on the players' trees; the CUSTOM BLACK's 26; both of FLEXOR's saves there and back; the sanitizers with the even
     milliseconds on all of it and on twenty minutes of random play: nothing, no new fall. Beside it: a save of TEST 1B byte for byte; ten minutes of a set with FLEXOR's hands, the same samples as TEST 2a's BLACK, and on even milliseconds
     every value read on the way the same; LEVEL's listening cut by thirty-nine gestures, the kick in hand each time.
+- **The DRUMS and the BREAK's page on their doors** (25 Dec 2026, step S3, branch `next-s3`, on next-test2a with next-s5b merged in for SPLIT's CHANGE): SNARE HAT CLAP, two parts each, OWN on SOUND's
+  wheel, ten KITS as loud as one another, the Studio's old part numbers right again (drums.md's first entries); EDIT, BREAK whole (breaks.md's last). What it decided, the plan silent:
+  - *PRESETS is the KIT, whole*: a save whose three drums stand on three numbers comes together at the wheel's first detent, on the next number of the drum shown. One drum's memory alone: the Studio's SEQ.
+  - *OWN* sits at the wheel's left end, and the wheel stops at its two ends (the kick's PRESET does); it is forgotten with the page, with the memory, with a paste. A sound picked takes the memory's LAB away, as on 0.9.138; OWN brings it back.
+  - *The LABs and ROOM*: the plan (5.1) lets their sound go, a drum of a LAB on its base sound, one with ROOM dry. FLEXOR hasn't said yes: their sound is back, and the screen says PLAYS AS BEFORE. lb_layout.h: `LAY_NO_LAB`, `LAY_NO_ROOM` at 1 take
+    it out (one line each), `LAY_NO_LABPG` at 0 brings their pages, MAKE's and the old SPACE's back (ui/perclab.c, 0.9.138's functions word for word: parts after SHAPE; built and looked at, not in the CI's lists).
+    WHAT'S NEW's two lines for a save with such drums (words.c `NEWS_SAVE`: A LAB DRUM PLAYS ITS BASE SOUND, DRUMS WITH ROOM ARE DRY NOW; S6 shows them) are true with those two at 1 only.
+  - *Next to somebody's lines*: main.c's `knob_value` has a drums' branch no page reaches, and `perc_cards()` is empty: S6's last commit takes both (they touch lines S4 takes out). `next-s4` and this branch meet in the manual, the control map and
+    tools/site_shots.sh: both sides' lines, each for its own pages.

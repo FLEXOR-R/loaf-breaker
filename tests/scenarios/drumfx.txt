@@ -1,61 +1,121 @@
-# LOAF BREAKER (FLEXOR, 11 Nov 2026): the drums' extras and presets. EXPERT: SOUNDS › DRUMS (SEL + EDIT), the snare;
-# SHAPE (ALGORITHM): K3 PRESET past the four built-in to FLEXOR's (SHRAPNEL: FOLD, its ROOM), K4 DIRT; MORE: DROP,
-# TIME, LIFT, ROOM. BEGINNER: the one page, K1 PRESET, K2 FX (DRY, ROOM, CRUSH, SMASH, SMASH+BITS), K3 LEVEL, K4 TUNE.
+# LOAF BREAKER (FLEXOR, 11 Nov 2026): the drums' extras and FLEXOR's presets; rewritten 24 Dec 2026 with SOUND's wheel. Past the break's hits and
+# the four built-in, FLEXOR's: sixteen snares, three hats, four claps, each with its DIRT and, for the snares, its DROP, TIME and LIFT (no knob of
+# the FM-1's any more; the Studio's part 2 still turns them: drold V.PART.K.D, V the drum, K the knob, turned D first), the effect each was chosen
+# with worked in: no more FX knob; ROOM too, 0 for a sound picked now. DIRT's four are four sounds.
 #   app/build/host/loaf-breaker_host tests/scenarios/drumfx.txt app/build/scenarios
 wait 4200
-press SEL
-tap EDIT
-release SEL
+pg SNARE 0
 wait 400
 expect page 7
 expect ppre 0
 expect proom 0
-turn ALGO 2 60
-wait 200
-turn K3 4 60
+drold 0.2.1.0 DROP=OFF
+turn K1 9 30
 wait 300
+card K1 SOUND=SHRAPNEL
 expect ppre 4
-expect pfx 1
 expect pdirt 2
-expect proom 30
+expect proom 0
+card K2 DRIVE=86%
+card K4 LEVEL=85%
+drold 0.2.1.0 DROP=X4.9
+drold 0.2.2.0 TIME=6_MS
+drold 0.2.3.0 LIFT=35%
+drold 0.1.3.0 PRESET=SHRAPNEL
 wait 1500
-shot df_shape.png
-turn K4 1 60
+shot df_shrapnel.png
+turn ALGO 1 30
 wait 200
-expect pdirt 3
-turn ALGO 1 60
-wait 200
-turn K4 1 60
-wait 200
-expect proom 32
-wait 1500
-shot df_more.png
+card K2 TONE=80%
+card K3 SNAP=45%
+card K4 DIRT=FOLD
 wav drumfx.wav
+peakreset
 tapkey w1
 wait 800
+expect peak_db_min -30
+# DIRT: SOFT HARD FOLD BITS, an end each side
+turn K4 1 30
+wait 200
+expect pdirt 3
+card K4 DIRT=BITS
+turn K4 3 30
+wait 200
+card K4 DIRT=BITS
+turn K4 -1 30
+wait 200
+card K4 DIRT=FOLD
+turn K4 -5 30
+wait 200
+expect pdirt 0
+card K4 DIRT=SOFT
 wavstop
-tap GLO
-wait 150
-turn SELECT 1 10
+# the hidden three, by the Studio's numbers, both ways, to their ends
+drold 0.2.1.1 DROP=X5.0
+drold 0.2.1.-60 DROP=OFF
+drold 0.2.2.60 TIME=141_MS
+drold 0.2.3.-90 LIFT=OFF
+drold 0.2.3.5 LIFT=10%
+# the wheel's end, FLEXOR's last; its FX (SMASH) worked in: DRIVE 62 %, LIFT 65 %
+turn ALGO 1 30
+wait 100
+turn K1 40 30
 wait 300
-turn K3 -1 60
-wait 300
-press SEL
-tap EDIT
-release SEL
-wait 400
-expect page 7
-turn K1 1 60
-wait 300
-expect ppre 5
-expect pfx 1
-turn K2 2 60
-wait 300
-expect pfx 3
-expect proom 45
+card K1 SOUND=CROSS_SMASH
+expect ppre 19
+expect pdirt 1
+card K2 DRIVE=62%
+drold 0.2.3.0 LIFT=65%
+turn K1 -6 30
+wait 200
+card K1 SOUND=DNB_TIGHT
+expect ppre 13
+# the hat's and the clap's
+pg HAT 0
+wait 100
+turn K1 40 30
+wait 200
+card K1 SOUND=CROSS_HAT
+card K2 DRIVE=50%
+drold 1.1.4.0 DIRT=HARD
+drold 1.2.3.0 LIFT=20%
+turn K1 -2 30
+wait 200
+card K1 SOUND=DNB_HAT
+pg CLAP 0
+wait 100
+turn K1 40 30
+wait 200
+card K1 SOUND=CROSS_CLAP
+drold 2.2.3.0 LIFT=50%
+drold 2.2.1.0 -
+turn ALGO 1 30
+wait 100
+card K4 DIRT=HARD
+# a break's hit: as recorded, dry; no SNAP, SPREAD nor CUT, TUNE in semitones, TONE dark or thin
+turn ALGO 1 30
+wait 100
+turn K1 -30 30
+turn K1 1 30
+wait 200
+card K1 SOUND=BREAK_1
+card K2 DRIVE=0%
+turn ALGO 1 30
+wait 100
+card K1 TUNE=0_ST
+card K2 TONE=OPEN
+card K3 -
+card K4 DIRT=SOFT
+turn K1 5 30
+turn K2 -5 30
+wait 100
+card K1 TUNE=+2_ST
+card K2 TONE=DARK_20
+turn K1 -10 30
+turn K2 10 30
+wait 100
+card K1 TUNE=-2_ST
+card K2 TONE=THIN_20
+drold 2.0.2.0 TUNE=-2_ST
 wait 1500
-shot df_easy.png
-turn K2 -5 60
-wait 300
-expect pfx 0
-expect proom 0
+shot df_hit.png

@@ -202,6 +202,9 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | A layout named CUSTOM | YOURS. The other two are only read: yours is never written over by turning LAYOUT |
 | GLO's MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS | SYNC, SETUP, SCREEN (§13). NOTES IN and its channel are one knob, on SYNC; SPEAKER is on SETUP; the view is SEL + HOME, BREAK TIME REC + SELECT |
 | RESET's list of twenty-one | Seven things, each told before it is done (§13). A drop or a split alone has none any more; a BRK SEQ pattern has its CLEAR (§4) |
+| EDIT's PITCH and GRAIN for the break | One knob, STRETCH, on EDIT › BREAK (§4): SPEED, then KEEP 10 to 80 MS. The break's own LEVEL is LFO's |
+| The drums' P, SHAPE, SPACE, TONE, CLAP, GATE | Two parts, SOUND and SHAPE (§10). PRESETS turns the KIT, the three drums' memories together; the clap's, the hat's or the snare's own SOUND is K1 |
+| The drums' LABs, MAKE, ROOM | No page: a drum you made with them plays as it did, and is copied whole |
 
 ### The same gestures everywhere
 
@@ -331,14 +334,20 @@ be set there too, by dragging the breaks.
 **The pitch.** OCT− and OCT+ pitch the break in semitones (held, faster; both: back to 0). It starts at 0 at every
 power-on.
 
-**The break's sound** is **EDIT › BREAK** (SEL + EDIT, from any page; again, back):
+**How the break stretches and changes** is **EDIT › BREAK** (SEL + EDIT, from any page; again, back). Its picture is the break's wave, its
+sixteen slices marked, and its pitch, large:
+
+![EDIT, BREAK: its wave, its pitch, how it stretches](img/edit-break.png "BREAK")
 
 | Knob | Does |
 | --- | --- |
-| K1 PITCH | SPEED (pitching changes the slices' length, as a sampler) or KEEP LENGTH (they keep their length) |
-| K2 GRAIN | KEEP LENGTH's grain, 10–80 ms: short is grainy, long is smooth |
-| K3 SNAP | When a white key's slice starts while playing: OFF (at once), or on the next 1/8, 1/4, 1/2, 1, 2 or 4 slices |
-| K4 LEVEL | The break's level (the MIX's BREAK fader) |
+| K1 STRETCH | What a pitch does to a slice's length. Left end, **SPEED**: pitched up, a slice is shorter, as on a sampler. Then **KEEP 10MS** to **KEEP 80MS**: it keeps its length, played by grains of that size; short is grainy, long is smooth |
+| K2 CHANGE | How the next break comes in while playing: CUT, BY SPLIT, BLEND 2, BLEND 4, BLEND 8 (below, SPLIT) |
+| K3 SNAP | When a white key's slice starts while playing: OFF (at once), or on the next 1/8, 1/4, 1/2, 1, 2 or 4 slices. The line above says it in notes: A KEY LANDS ON THE NEXT 1/8 |
+| K4 BREAK TIME | NORMAL, HALF, HALF FAST, DOUBLE: REC + SELECT's, below |
+
+The tempo always repitches the break, as a sampler does; STRETCH is about the pitch you give it (OCT−, OCT+, a key's, a step's). The break's
+level is on LFO › LEVELS.
 
 **The tempo.** SEL + SELECT, on any page: 1 BPM a detent, 40–300. On GLO › SYNC, K4 fine-tunes it
 by 0.1 BPM and every white key is a tap tempo. While CLOCK IN follows a MIDI clock, the clock has the tempo (§13).
@@ -1328,85 +1337,57 @@ Studio) it reads SWITCHED OFF: TURN A KNOB, its cards dim, and OFF: FX1 beside K
 
 ## 10. The snare, the hat and the clap
 
-Three synthesised drums play under the break with the kick, on the pattern's rows. **EDIT** pressed again on the kick
-opens them: **SNARE, HAT, CLAP** are the tabs (**SELECT**), each drum's parts are under its picture (**ALGORITHM**), **PRESETS** its
-memories (10 each). Stopped, keys 1–4 still play the four drums.
+Three drums play under the break with the kick, on the pattern's rows. **EDIT** pressed again on the kick opens them: **SNARE, HAT,
+CLAP** are the tabs (**SELECT**), and each has two parts under its picture (**ALGORITHM**): **SOUND**, what it is, and **SHAPE**, how it
+is cut. The picture is one hit, its lows, mids and highs in colour, a dotted line where its DECAY ends. Stopped, what you turn is
+heard, and white keys 1–4 are the kick, the snare, the hat and the clap. From SEQ, EDIT on a drum's row opens that drum.
 
-| Drum | Sections (SELECT) |
-| --- | --- |
-| SNARE | P, SOUND, SHAPE, SPACE, TONE (CRACK, BODY, NOISE), CLAP (CLAP, CLAP +), GATE, MAKE |
-| HAT | P, SOUND, SHAPE, SPACE, TONE (METAL, FILTER, CRACK), MOVE, GATE, MAKE |
-| CLAP | P, SOUND, SHAPE, SPACE, BURST (BURSTS, BAND), TONE (CRACK, BODY), GATE, MAKE |
-
-![The SNARE: its hit drawn large](img/drum-snare.png "SNARE") ![P: the snare's preset, FX, level, decay](img/drum-preset.png "P")
-
-### The sound
+![The SNARE's SOUND: one hit, drawn large](img/drum-snare.png "SNARE, SOUND")
+![The HAT's SHAPE: OH DECAY is the open hat's](img/drum-hat.png "HAT, SHAPE")
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
-| P | PRESET | FX: DRY, ROOM, CRUSH, SMASH, SMASH+BITS | LEVEL | DECAY |
-| SOUND | LEVEL | TUNE | DECAY | TONE (the hat: METAL / NOISE) |
-| SHAPE | SNAP (the hat: CUT; the clap: SPREAD) | DRIVE | PRESET | DIRT: SOFT, HARD, FOLD, BITS |
-| SPACE | DROP: how far the snare's body falls (the hat: OH DECAY) | TIME (the hat: OH LEVEL) | LIFT: the tail brought up | ROOM: a short room |
+| **SOUND**, all three | SOUND: OWN, BREAK 1–4, the ready ones, your sample | DRIVE | DECAY | LEVEL |
+| **SHAPE**, the snare | TUNE | TONE: its noise darker or brighter | SNAP: its body to the left, its noise and its crack to the right | DIRT: SOFT, HARD, FOLD, BITS |
+| **SHAPE**, the hat | TUNE | NOISE: metal to the left, noise to the right | CUT: its lows out | OH DECAY: how long the open hat rings |
+| **SHAPE**, the clap | TUNE | TONE: darker or brighter | SPREAD: its bursts nearer or further apart | DIRT |
 
-**The presets**:
+### A sound for each
 
-| Drum | Presets |
+**SOUND**'s wheel (K1), from left to right:
+
+- **OWN**, its left end: the drum as you found it when you opened the page. Turn as far as you like: back at the left end your drum is
+  there again, whole. Once you leave its page, what you hear then is your OWN.
+- **BREAK 1–4**: real hits of the break playing, its snares for the SNARE, its hats for the HAT, its ghost notes for the CLAP. Another
+  break brings its own.
+- **The ready ones**, below.
+- **Your own sample**, last, if you sent one (§14).
+
+| Drum | The ready ones |
 | --- | --- |
 | SNARE | 909, TIGHT, FAT, GABBER; the industrial SHRAPNEL, GRINDER, PISTON, CONCRETE, BUNKER, SHRAP CRUSH, GRIND CRUSH, CONCR SMASH, GABBER BITS; drum & bass and crossbreed: DNB TIGHT, ROLLER, DNB FAT, AMEN SNAP, CROSS, CROSS FOLD, CROSS SMASH |
 | HAT | 909 CH, 808, 909 OH, TRASH, DNB HAT, DNB METAL, CROSS HAT |
 | CLAP | 808, 909, TIGHT, BIG, BUNKER CLAP, FURNACE CLAP, DNB CLAP, CROSS CLAP |
 
-After them, the last preset is **your own sample**, if you sent one (§14). A new FM-1 starts on a 909 kit.
+**A hit of the break, a sample**: as recorded in the middle of its knobs. TUNE is in semitones (±12), TONE goes darker (DARK) or thinner
+(THIN), DECAY cuts it short (FULL: all of it), and SNAP has nothing to turn.
+
+### The KIT
+
+**PRESETS is the KIT**, 1–10: the three drums at once, each from its own memory of that number, with all you have turned on them.
+Turn a drum on KIT 3 and KIT 3 has it. **SEL + ARP** copies the drum of the page; on another KIT, it pastes it there.
+
+On a new FM-1 the ten are 909, BREAK (the break's own snare, hat and ghost note), GABBER, 808, DNB, CROSS, SHRAPNEL, CONCRETE, AMEN
+SNAP and GABBER BITS, each drum as loud as in the other kits. If you have played on yours already, your thirty drums are as you left
+them; **GLO › RESET › THE DRUMS** puts these ten there. (SEL + REC clears nothing here, and says so.)
 
 **Closed and open hats.** Each hat step is closed (HH) or open (OH): hold the step on SEQ and turn K1. The open hat is
-the hat with a longer tail (SPACE: OH DECAY, OH LEVEL); as on a 909, the next hat cuts it.
+the hat with a longer tail, **OH DECAY**; as on a 909, the next hat cuts it.
 
-### The labs
-
-Each drum has a **LAB** (EXPERT) to build it from its pieces. All of it off, the drum sounds exactly as its preset.
-Each memory keeps its own lab; a preset turns it off.
-
-**The SNARE LAB**
-
-| Part | K1 | K2 | K3 | K4 |
-| --- | --- | --- | --- | --- |
-| CRACK | CRACK: noise on the hit | CR TONE: 1–12 kHz | CR TIME: 1–30 ms | RIM: a rim's knock |
-| BODY | WAVE: SINE, TRI, SQUARE, FM | PITCH 2: the second tone | B DECAY | MIX 2 |
-| NOISE | WIDTH: the snares' band | RING: a ringing note in the noise | RING HZ: 150–1500 Hz | N DECAY |
-| CLAP | CLAP: a clap layered in the snare | CL TUNE | SPREAD | CL DECAY |
-| CLAP + | DELAY: 0–40 ms, a flam | CL TONE | BURSTS: 1–8 | GLUE: IN DRIVE or CLEAN |
-| GATE | GATE: cut at 15–480 ms | FADE | HOLD | CURVE: EXP, LINEAR, SWELL |
-| MAKE | STYLE: 909, DNB, JUNGLE, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG CLAP | MAKE: right a new snare of the style, left the one before | MUTATE | CLAP IN: the CLAP playing layered in |
-
-**The HAT LAB**
-
-| Part | K1 | K2 | K3 | K4 |
-| --- | --- | --- | --- | --- |
-| METAL | WAVE: SQUARE, PULSE, TRI, RING | SPREAD | DETUNE | VOICES: 2–6 |
-| FILTER | BAND: a resonant band | RESO | LOW PASS | GRIT |
-| CRACK | CRACK | CR TONE | CR TIME | PING |
-| MOVE | SHIMMER: a tremolo | RATE: 4–64 Hz | SWEEP: a zip on the hit | SW TIME |
-| GATE | GATE | FADE | HOLD | CURVE |
-| MAKE | STYLE: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, SHAKER | MAKE | MUTATE | RESET |
-
-**The CLAP LAB**
-
-| Part | K1 | K2 | K3 | K4 |
-| --- | --- | --- | --- | --- |
-| BURSTS | BURSTS: 1–8 | SHAPE: EVEN, TIGHT, LOOSE, HUMAN | B DECAY | FIRST: the first burst louder or softer |
-| BAND | WIDTH | RESO | BAND 2 | B2 MIX |
-| CRACK | CRACK | CR TONE | CR TIME | SLAP |
-| BODY | THUMP: a low body under it | TH TUNE: 60–300 Hz | TH DECAY | TAIL: darker |
-| GATE | GATE | FADE | HOLD | CURVE |
-| MAKE | STYLE: 909, 808, DNB, CROSS, GABBER, INDUSTRIAL, LO-FI, BIG ROOM | MAKE | MUTATE | RESET |
-
-**MAKE** turned right makes a new drum of the style, named MADE; left goes back one. SAVE (or SEL + ARP onto another
-memory) keeps the ones you like.
-
-![MAKE: a CROSS snare](img/drum-make.png "MAKE") ![The HAT LAB's METAL](img/drum-hatlab.png "METAL")
-
-**In BEGINNER** each drum has one page: K1 PRESET, K2 FX, K3 LEVEL, K4 DECAY.
+**Drums made in a LAB.** Until 0.9.138 each drum had a LAB, some twenty settings more, a MAKE that rolled new ones, and a ROOM. Their pages
+are gone. The drums you made there **play on as they were**: the page says MADE IN THE LAB: PLAYS AS BEFORE the first time it opens on one.
+Its knobs turn as any drum's; another SOUND takes its LAB away, OWN brings it back, SEL + ARP copies it whole. ROOM, the snare's DROP and
+TIME, LIFT and the open hat's LEVEL are in the Studio (§14).
 
 **MIDI**: notes 38 the snare, 39 the clap, 42 and 44 the hat, 46 the open hat, on any channel, also stopped.
 

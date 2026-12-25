@@ -1,0 +1,173 @@
+# LOAF BREAKER (24 Dec 2026, evo SPEC 2.2): SOUND's wheel, on EDIT's SNARE, HAT and CLAP, has OWN at its left end: the drum as the page found
+# it. One detent too many never loses a drum: the wheel back at its left end gives it whole, to the last byte, what its two pages changed on it
+# before the wheel left it and what a LAB of 0.9.138 had written in it too. Kept while that drum's two pages are up; another page and back, another
+# KIT, another memory (SEQ's row), a paste: the drum as it is then is OWN. A drum made in a LAB says so when its page opens, once a power-on.
+# (pown: the wheel is on OWN; psn, phh, pcp: the memory each drum has in hand; drlab V N: drum V's memory has a LAB in it)
+wait 4200
+pg SNARE 0
+wait 300
+card K1 SOUND=OWN
+expect pown 1
+sum keep
+# the left end is OWN, the right one the last ready sound (no sample here); every sound on the way has its name
+turn K1 -3 20
+wait 100
+card K1 SOUND=OWN
+sum same OWN_IS_THE_END
+turn K1 1 20
+wait 100
+card K1 SOUND=BREAK_1
+expect pown 0
+turn K1 4 20
+wait 100
+card K1 SOUND=909
+turn K1 4 20
+wait 100
+card K1 SOUND=SHRAPNEL
+turn K1 40 20
+wait 100
+card K1 SOUND=CROSS_SMASH
+turn K1 -24 20
+wait 100
+card K1 SOUND=OWN
+expect pown 1
+sum same OWN_AGAIN
+# a drum of one's own: DRIVE, DECAY, LEVEL, then SHAPE's four; the wheel away and back, from either page
+turn K2 5 20
+turn K3 -4 20
+turn K4 -3 20
+turn ALGO 1 20
+wait 100
+at SNARE 1
+turn K1 3 20
+turn K2 -6 20
+turn K3 7 20
+turn K4 2 20
+wait 100
+card K4 DIRT=FOLD
+sum keep
+turn ALGO 1 20
+wait 100
+at SNARE 0
+card K1 SOUND=OWN
+turn K1 9 20
+wait 100
+card K1 SOUND=SHRAPNEL
+turn K3 6 20
+turn ALGO 1 20
+wait 100
+turn K1 5 20
+turn ALGO -1 20
+wait 100
+card K1 SOUND=SHRAPNEL
+turn K1 -30 20
+wait 100
+card K1 SOUND=OWN
+sum same MY_SNARE
+turn ALGO 1 20
+wait 100
+card K4 DIRT=FOLD
+# its page left: what is heard then is OWN, and the wheel starts from it
+turn ALGO 1 20
+turn K1 7 20
+wait 100
+card K1 SOUND=FAT
+pg HAT 0
+wait 100
+card K1 SOUND=OWN
+pg SNARE 0
+wait 100
+card K1 SOUND=OWN
+expect pown 1
+expect ppre 2
+sum keep
+turn K1 2 20
+wait 100
+card K1 SOUND=BREAK_2
+turn K1 -2 20
+wait 100
+sum same FAT_IS_MINE
+expect ppre 2
+# PRESETS, the KIT: the three drums' memories; the drum left in its memory as it was heard, the next one's own
+turn K1 6 20
+wait 100
+card K1 SOUND=TIGHT
+turn PRESET 1 20
+wait 100
+expect psn 2
+expect phh 2
+expect pcp 2
+card K1 SOUND=OWN
+turn PRESET -1 20
+wait 100
+expect psn 1
+card K1 SOUND=OWN
+expect ppre 1
+# the Studio's PRESET, a number of before: the drum's sound by its name, never OWN; from there too the FM-1's left end gives the drum back
+sum keep
+drold 0.3.1.0 PRESET=TIGHT
+drold 0.3.1.3 PRESET=SHRAPNEL
+card K1 SOUND=SHRAPNEL
+drold 0.3.1.-90 PRESET=BREAK_1
+turn K1 -1 20
+wait 100
+card K1 SOUND=OWN
+sum same FROM_THE_STUDIO
+# made in a LAB: said once, at the foot, when its page opens; its bytes whole in the save, gone with another sound, back with OWN
+pg PRESET 0
+drlab 0 7
+drlab 2 9
+pg SNARE 0
+wait 60
+expect footsay 1
+sum keep
+turn K1 3 20
+turn K1 -3 20
+wait 100
+sum same THE_LAB_S_BYTES
+wait 2000
+expect footsay 0
+pg BREAK
+wait 200
+pg SNARE 1
+wait 60
+expect footsay 0
+pg CLAP 0
+wait 60
+expect footsay 1
+wait 2000
+# the break's own hit has no LAB to speak of
+drlab 1 5
+pg HAT 0
+wait 60
+expect footsay 1
+wait 2000
+turn PRESET 1 20
+drlab 1 5
+turn K1 1 20
+wait 100
+card K1 SOUND=BREAK_1
+drlab 1 5
+pg PRESET 0
+wait 60
+pg HAT 0
+wait 60
+expect footsay 0
+# SEL + ARP: a drum made in a LAB copied onto another memory, its LAB with it (0.9.138 took it too); one its MAKE made is still called MADE
+pg SNARE 0
+wait 60
+drlab 0 254
+drold 0.3.1.0 PRESET=MADE
+press SEL
+tap ARP
+release SEL
+turn PRESET 1 20
+wait 100
+expect plab 0
+press SEL
+tap ARP
+release SEL
+wait 100
+expect plab 254
+drold 0.3.1.0 PRESET=MADE
+card K1 SOUND=OWN

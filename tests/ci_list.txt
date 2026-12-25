@@ -272,3 +272,6 @@ silentkey                # (a black key that does nothing says why, once a press
 silentdrum               # (the same, the drums' keys)
 keysgrid                 # (ARP, KEYS: the forty-four functions on each layer, their bytes, the ones off the grid, a key pressed there, its K4)
 keysloaf                 # (LAYOUT walked end to end: YOURS as it was, to the byte; LOAF, the keys of a new FM-1, SPEC 3.1 key for key)
+drumkits LOAF_FRESH=1  # (the ten kits a new FM-1 has, as loud as one another)
+drumown                # (SOUND's wheel, OWN; a drum made in a LAB says so)
+breakpage                # (EDIT, BREAK: STRETCH, CHANGE, SNAP, BREAK TIME, the pitch; the CUSTOMs too)

@@ -2,6 +2,51 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **EDIT's DRUMS, a door** (25 Dec 2026, the next LOAF BREAKER's S3, branch `next-s3`; the plan's 2.2). **Where an entry below names a page, a tab, a
+  part or a knob, it is of the menu before** (P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE, the LABs, SECT, BEGINNER's, CLASSIC); what it says of
+  the engine, of the bytes saved, of a preset's numbers holds.
+  - *The map*: SELECT SNARE HAT CLAP, ALGORITHM two parts each. SOUND: SOUND, DRIVE, DECAY, LEVEL. SHAPE: TUNE, TONE (the synthetic hat: NOISE), SNAP (the
+    hat's CUT, the clap's SPREAD; a hit of the break or a sample has no such card), DIRT (the hat's place: OH DECAY, the open hat's; its LEVEL stays 92 % or
+    what a save has, the Studio's old part 2 turns it). PRESETS is the KIT, the three drums' memories of one number, 1 to 10: one drum's memory
+    alone is no longer on the FM-1 (each drum keeps the number a save left it on, the wheel brings all three to the next of the one shown; the Studio's SEQ still
+    turns one, `perc_mem_turn`). SEL + ARP copies the drum whole, its LAB's bytes and its extras too, SEL + REC clears nothing here and says
+    where (`DR_WHOLE`: GLO, RESET). The white keys, stopped: 1 the kick, 2 3 4 the drums (`kp_white`). EDIT on a drum's row of SEQ opens that drum.
+  - *SOUND's wheel begins with OWN*, an end each side, as the kick's PRESET: OWN, BREAK 1-4, the four of the engine, FLEXOR's (`PP_SN PP_HH PP_CP`), the sample
+    last. OWN is the drum as it was when the wheel LEFT it (`dr_own`: the six knobs, the extras, the LAB's 24 bytes), given back to the byte at the
+    left end; forgotten when the page is opened from another one, when another memory comes in hand, and by a paste. A sound picked clears that memory's LAB, as it
+    did on 0.9.138: OWN is the way back. Browsing never loses a drum.
+  - *How it is written* (ui/perc.c, `DR_DOOR`): a card is a function, `DF_*`, not a number of a page: `dr_f(p, k)` says which; name, value, norm, turn ask
+    it. `dr_in` runs before the page notes which line was shown (page.c `pg_seen`: it asks `ui.pgr`, the line before + 1).
+  - *The Studio's numbers*: 0 to 3 are 0.9.138's four parts of each drum, their knobs where they were (`dr_old`, set by studio.c `ed_enter`), 11 and 12
+    (`DR_NUM`) are SOUND and SHAPE, 4 to 10 were the LABs' and are refused (code 2), like TRACK's. tests/edxall.lst, editor_link.sh, drum_kit.sh say it.
+  - *The ten KITS* a new FM-1 has (and GLO, RESET, THE DRUMS): 909, BREAK, GABBER, 808, DNB, CROSS, SHRAPNEL, CONCRETE, AMEN SNAP, GABBER BITS (`KITS`, the wheel's
+    places; `KITL`, a LEVEL each). As the presets come, the same drum stood up to 13 dB apart from a kit to the next; each is within 2 dB of its like in the nine
+    others now, heard by the drums' own render over 200 ms as BS.1770 weighs them (host `kitlevels 2`; a sound changed: its LEVEL measured again). `fact_drums` asks
+    `drum_kits`. **A saved kit never moves**: these are the levels of a new one's memories, not the presets' (the wheel's own LEVELs are as FLEXOR heard them).
+- **The LABs, MAKE and ROOM: out of the pages, in the sound** (25 Dec 2026; the plan's 5.1 and its question 4; FLEXOR is asked with TEST 3). What a save holds of
+  them plays as it was made and comes back from a SAVE byte for byte: `set2.slab hlab clab`, `set.smem`'s PX_ROOM. The first time such a drum's memory is on the
+  page since the power-on, the foot says so (`DR_LAB`: MADE IN THE LAB: PLAYS AS BEFORE); one its MAKE made is called MADE (PX_PRE 0xFE).
+  - *One switch each* (lb_layout.h `LAY_NO_LAB`, `LAY_NO_ROOM`: 0 on the public build, 1 on the CUSTOMs, which have no such drum). At 1 the sound goes too: a drum of a
+    LAB plays its base sound (and the foot says that), one with ROOM is dry, the bytes stay: 563,596 B become 556,608, 31,048 B of SRAM free become 33,312 (the LABs 6,248 and
+    1,176 of it, ROOM 772 and 1,088). Three answers of tests/edxall.lst and one of editor_link.sh say ROOM=OFF then: `-` in their place.
+  - *Their pages*, behind `LAY_NO_LABPG` (1 everywhere): ui/perclab.c, 0.9.138's own functions word for word (`snl_*`, `xl_*`: values, turns, the STYLEs' ranges, MAKE, MUTATE,
+    CLAP IN, RESET, a turn left the drum before), hung on the door: at 0, parts more in each drum's row after SHAPE: ROOM (the old SPACE: DROP TIME LIFT ROOM), then the snare's CRACK BODY NOISE CLAP CL+
+    GATE MAKE, the hat's METAL FILTER CRACK MOVE GATE MAKE, the clap's BURSTS BAND CRACK BODY GATE MAKE; the Studio's 4 to 10 answer again (editor_link.sh says they are refused: its lines to change).
+    + 7,800 B, 80 B of SRAM (571,396 B); at 1 the image is the same to the byte. Built and tried in the simulator (each part's cards, MAKE there and back on the three drums, on a hit of the break MAKE's alone, no card
+    elsewhere), in no list of the CI.
+  - *The code*: dsp/perc_lab.h (the bytes' names, a voice's and a setting's struct), dsp/perc_lab.inc, inside perc.c; all of it runs from the flash (`BRK_COLD`), reached
+    from the voices' loop through a pointer: a LAB's drum is one in a hundred, the RAM's code dear. All bytes 0: not a sample's difference, not a call.
+  - *Four faults of 0.9.138 that didn't come back*: a LAB's hat or clap with its PING or SLAP at 0 was worked out for ever once hit (CPU, no sound); a snare's
+    clean clap taken away while it rang left a steady level under everything; a byte past 100 (another firmware's save) made the drum not a number, silent for good; a
+    LAB's clap of one to three bursts was worked out for ever.
+  - *Proved*: six hundred drums drawn at random over every byte, new code against 0.9.138's with those faults mended: the same samples, within half a bit of 16
+    (evo's out/next/s3/lf); an evening's save with a SNARE LAB in it: the same samples as 0.9.137's, 940,544 of them; with a HAT LAB, the same but the dice of its noise (the
+    hat of before never ended, so it went on throwing them): 0 differ from 0.9.138 with the repairs alone, the simulator tools/hosts/v138_lab that owners.py tries last.
+- *Host commands*: `drold V.PART.K.D NAME=VALUE` (0.9.138's part and knob, as the Studio asks), `kitlevels [R]`, `drsum keep|same` (every byte that is the drums'), `drlab V N`
+  (a memory with a LAB in it; 254: its MAKE's). Probes `psn phh pcp` (the memories in hand), `pown`, `plab`. Scenarios drumpage, drumkits, drumown, drumfx, hatopen, drum909, clap;
+  gone with their pages (b1b8e023, the ground): drumbig, drumlab, snarelab, hatlab; what they checked of the sound is in the engine's tests (test_snare_lab, test_hat_clap_lab,
+  back from 0.9.138, and test_drum_room), of the save in oldsave and drumown.
+
 - MELODY and KEYS (0.198-0.208) removed in 0.209 (FLEXOR: "kicks and drums only"): perc.c's PV_STAB is an empty place
   (perc_t's layout in the saves), DR_STAB gone (NDRUMS 4; `NDRUMS_SAVED` 5 for pats.hits), OBJ_NG0 + g no longer
   saved or read (SAVE wrote 7 objects; 8 since 0.9.2, OBJ_NG0 holding KICK 11-20), settings' pstab/smem/sslot/mel_vol/mel_ver unused, st[k][2] bits 3-7 unused.

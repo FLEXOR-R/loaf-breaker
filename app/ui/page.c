@@ -17,10 +17,10 @@ static const row_t ROW[ROWS] = {
     [R_KP + 4] = {T_DIST, B_EDIT, 0, D_KP, 16, 9, LY_EDIT, 200},    /* DRIVE DISTO SCREAM HARM WRECK XSUB LAST WAVE ENV */
     [R_KP + 5] = {T_EQ, B_EDIT, 0, D_KP, 25, 3, LY_EDIT, 200},      /* PRE EQ, MID EQ, KICK EQ */
     [R_KFX] = {T_FX, B_EDIT, 0, D_KP, 28, 2, LY_EDIT, 200},         /* FX1 FX2 */
-    [R_SN] = {T_SNARE, B_EDIT, 1, D_DR, 0, 2, LY_EDIT, 200},   /* SOUND, SHAPE */
-    [R_HH] = {T_HAT, B_EDIT, 1, D_DR, 2, 2, LY_EDIT, 200},
-    [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 4, 2, LY_EDIT, 200},
-    [R_BP] = {T_BREAK, B_EDIT, 2, D_BP, 0, 1, LY_TALL, 200},
+    [R_SN] = {T_SNARE, B_EDIT, 1, D_DR, 0, DR_PN, LY_EDIT, 200},   /* SOUND, SHAPE */
+    [R_HH] = {T_HAT, B_EDIT, 1, D_DR, DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
+    [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 2 * DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
+    [R_BP] = {T_BREAK, B_EDIT, 2, D_BP, 0, 1, LY_WAVE, 200},
     [R_SQ] = {T_PATTERN, B_SEQ, 0, D_SQ, 0, 1, LY_GRID, 200},
     [R_KQ] = {T_KICKKEYS, B_SEQ, 0, D_KQ, 0, 1, LY_GRID, 200},
     [R_DP] = {T_DROP, B_ENV, 0, D_DP, 0, 3, LY_TALL, 200},     /* BUILD AFTER SOUND */
@@ -69,10 +69,15 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_CH, 3, PG_GEN, AT_NO, 0, AT_NO, 0},
     {R_SN, 0, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 0},
     {R_SN, 1, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 1},
-    {R_HH, 2, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 0},
-    {R_HH, 3, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 1},
-    {R_CP, 4, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 0},
-    {R_CP, 5, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 1},
+    {R_HH, DR_PN, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 0},
+    {R_HH, DR_PN + 1, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 1},
+    {R_CP, 2 * DR_PN, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 0},
+    {R_CP, 2 * DR_PN + 1, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 1},
+#if !LAY_NO_LABPG
+#define DR_AT(n) {R_SN, n, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), n}, {R_HH, DR_PN + n, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), n}, \
+                 {R_CP, 2 * DR_PN + n, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), n}
+    DR_AT(2), DR_AT(3), DR_AT(4), DR_AT(5), DR_AT(6), DR_AT(7), DR_AT(8), {R_SN, 9, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 9},
+#endif
     {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT_NO, 0},
     {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT_NO, 0},           /* (SV_KK) */
     {R_SQ, 0, PG_SEQ, AT_(seqv), SV_BAR, AT_NO, 0},
@@ -314,13 +319,13 @@ static void pg_seen(void)
     const page_t *x;
     if (r == PG_NONE || (ui.pgr == r + 1u && ui.pgp == p))
         return;
-    ui.pgr = (uint8_t)(r + 1u);
     ui.pgp = (uint8_t)p;
     ui.pgl[r] = (uint8_t)(p - ROW[r].first);
     ui.pgb[pg_slot(ROW[r].btn, ROW[r].grp)] = (uint8_t)(r + 1u);
     x = pg_on();
     if (x && x->in)
-        x->in(p);
+        x->in(p);                        /* (ui.pgr still the line shown before, + 1) */
+    ui.pgr = (uint8_t)(r + 1u);
 }
 static void pg_put(uint32_t r, uint32_t p)
 {
@@ -412,9 +417,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 static int pg_presets0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-#if !LB_CUT_DRUMS
-    case D_DR: perc_kit_turn(d); break;
-#endif
     default: return 0;
     }
     return 1;
