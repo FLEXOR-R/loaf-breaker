@@ -6,7 +6,7 @@ Under it runs a kick built from scratch for gabber, terror and crossbreed, a sna
 built-up drops, chains of patterns to play a whole set, and a mixer. Kicks, breaks and drums: nothing else.
 
 **The break is a drum kit.** LOAF BREAKER hears each slice as a kick, a snare or a hat (the Slice Map, §4), so the
-break's own hits are instruments: BRK SEQ sequences them on lanes, BREAK MIX gives each a fader, CROSS lets its snares
+break's own hits are instruments: BRK SEQ sequences them on lanes, BRK MIX gives each a fader, CROSS lets its snares
 cut through your kick. The built-in snare, hat and clap are there too; many play with the break's own instead.
 
 It is free firmware by FLEXOR, built on **CHOPPAH**, Laurens Profittlich's Amen chopper. You can put M-VAVE's own
@@ -262,7 +262,7 @@ so. (On a CUSTOM build of LOAF BREAKER, REC records one thing: the break, step b
 A setting that has an OFF (DISTO, SCREAM, X FREQ, HARM, CHAOS, ROLLS, GATE, any knob function) stays on
 OFF for a moment (0.3 s) when you turn onto it, whatever the knob does, then moves a detent at a time. Turn down fast:
 it lands on OFF without overshooting. The DJ filters (BRK FLT, DRUM FLT) sweep through their middle as they always
-did, and BREAK MIX's faders hold at 0 dB the same way (half a second).
+did, and BRK MIX's faders hold at 0 dB the same way (half a second).
 
 ### Undo
 
@@ -301,7 +301,7 @@ are counted top left.
 
 **SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
 what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
-waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
+waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BRK MIX and
 CROSS all use it. GLO › SCREEN K2 and K3 set the waveform's colours and its zoom.
 
 | Knob | Does |
@@ -648,7 +648,7 @@ are the columns K1–K4; an empty column is the page's own knob.
 | SHR | CHAOS FILL: the fill, at this bar's end (§4) | FILL | EVERY | | LANDS: BAR END, BAR START, NEXT BEAT |
 | BSQ | BRK SEQ off / on (§4) | PATTERN | PICK | VARY | GAPS |
 | BTM | BREAK TIME: a press NORMAL / back to the last one | BREAK TIME | | | |
-| BMX | BREAK MIX off / back on (§11) | KICK | SNARE | HAT | WHEN |
+| BMX | BRK MIX off / back on (§11) | KICK | SNARE | HAT | WHEN |
 | ARP | One of ARP's effects while held (§6); several ARP keys, each its own effect: the strip says which (DIVE, CHOP, JET ..) | EFFECT | AMOUNT | RATE (CHOP, GATE, PAN) or SWEEP (DIVE, RISE) | LATCH (RISE: RETURN) |
 | NTE | Another note while held, or latched | NOTE (−24 … +24 semitones, +12 to start) | TARGET: KICK, BREAK (its PITCH), BOTH | | LATCH |
 
@@ -758,7 +758,7 @@ A knob that isn't the one touched last lights up at its first detent, and gives 
 **Records your knob moves and plays them back with the pattern.** Turn K2 REC on, press PLAY, turn SEL + K1–K4: each
 move is written at the step playing over the pattern's 64 steps (four bars), and comes back every loop. Between two
 written steps the value holds; while you turn a knob, its lane waits for your hand. The tab is in ARP's row on an FM-1 that has a
-motion recorded, or REC on; once the last is cleared it goes at the next press.
+motion recorded, or REC on; once the last is cleared, it goes as you leave it.
 
 | Knob | Does |
 | --- | --- |
@@ -1306,9 +1306,9 @@ The PEQ black key switches the PRE EQ flat and back, the MEQ key the MID EQ.
 
 ### FX: the kick's own two effects
 
-FX1, then FX2, on this kick alone: the same effects as the FX page (§12), PRESETS picks one, K1–K3 its settings, K4 **MIX**. Each kick keeps
+FX1, then FX2, on this kick alone: the same effects as the FX page (§12), PRESETS picks one, K1–K4 its four settings, as there. Each kick keeps
 its own. The picture there is what the effect does: a tone going in (the dots) and coming out, or what it lets through, low to high;
-while the page is EMPTY, under MB COMP, or with the effect switched off, the kick. Switched off (SEL + FX on this page until 0.9.138, or the
+while the page is EMPTY, under COMP, or with the effect switched off, the kick. Switched off (SEL + FX on this page until 0.9.138, or the
 Studio) it reads SWITCHED OFF: TURN A KNOB, its cards dim, and OFF: FX1 beside KICK n on every part.
 
 ![FX1: a CRUNCH on the kick alone](img/kick-fx.png "FX1")
@@ -1654,8 +1654,8 @@ survive updates and RESET ALL.
 ### Your own snare, hat and clap
 
 The **Drum samples** page puts a sample on the SNARE, the HAT and the CLAP (8 KB for the three: the page picks the
-best rate that fits). On the FM-1, each drum's last **PRESET** is your sample; TUNE, DECAY, TONE, DRIVE, DIRT, LIFT and
-ROOM work on it.
+best rate that fits). On the FM-1 it is the last of each drum's **SOUND** (EDIT, K1); DRIVE, DECAY, LEVEL, TUNE, TONE and DIRT work
+on it.
 
 ### Backup and restore
 

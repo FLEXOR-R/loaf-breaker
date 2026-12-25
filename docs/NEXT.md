@@ -30,8 +30,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   TAIL's END, left of OFF, **AIR** (the tail over before the next kick); GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
   saved past there stays, and turned back you find it again).
-- Four black-key functions, a new row of the grid (ARP › KEYS): **MOD** (the kick's modes off and
-  saved past there stays until you turn it).
 - Four black-key functions (ARP › KEYS): **MOD** (the kick's modes off and
   on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
 - A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
@@ -54,17 +52,12 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - HOME, KICKS: K2 has one more choice, after REPLACE: **R KILL**. A held key's rhythm replaces the pattern's kicks, and the
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
-  K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › KEYS).
+  K1 BAND, K2 GAIN, K4 FREQ.
 - **LFO, the mix in five pages**: LEVELS (BREAK, KICK, DRUMS, FX), BRK MIX, **DUCK**, CROSS, **MASTER**, each with its picture: three faders from 0 dB, what each
   sound gives up at a kick, the bite the snare takes out of the kick, what comes in and what goes out. LFO held and K1 to K4: the four levels from any page.
 - **DUCK's TAKES** is one knob: ALL (the drums too), BREAK, NO SNARE (its snares left whole), then **LOW 400** to **LOW 63**: only the break's lows under that frequency step
   back at each kick, the kick's room in the low end, its snares and hats whole. MASTER's FILTERS is one kind for both DJ filters, and RESO beside it. What
   you had set another way (the drums alone, two kinds of filter) stays as it was, shown in its own words, until you turn that knob.
-- HOME › SPLIT K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
-  K1 BAND, K2 GAIN, K4 FREQ.
-- MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
-  break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
-  RAISED as before.
 - **The snare, the hat, the clap: two parts each.** EDIT again: **SOUND** (which sound, DRIVE, DECAY, LEVEL) and **SHAPE** (TUNE, TONE, SNAP, DIRT; the hat: NOISE,
   CUT, and how long the open one rings). SOUND's wheel begins with **OWN**, your drum as it was before you turned it, whole; then the break's own snares, hats
   and ghost notes, the ready ones, your sample.
