@@ -5,8 +5,8 @@ face; the screens are in capitals, and half of the signs are never written. fm1.
 same glyphs to the pixel, but a letter that isn't in KEEP is blank (its width kept, so that nothing after it moves), every blank one stored once, and
 the codes of the alphas made for what is left.
 
-A text with a letter that isn't here has a hole in it: the simulator then says FAIL (ui/common.c gt_text) and the letter goes in KEEP. The names a
-player writes (their breaks, their drums) come from the site's pages: capitals, digits, spaces. In small letters: the platform's "SEL yes   HOME no",
+A text with a letter that isn't here has a hole in it: the build stops on one in capitals (texts), the simulator says FAIL when it draws any
+(ui/common.c gt_text), and the letter goes in KEEP. The names a player writes (their breaks, their drums) come from the site's pages: capitals, digits, spaces. In small letters: the platform's "SEL yes   HOME no",
 "then restore", RESET's "TURN x5".
 
   font_cut.py HEADER       (base/tools/gen_font.py's; written again)
@@ -19,12 +19,27 @@ import string
 import sys
 from pathlib import Path
 
-SIGNS = " %&'()+,-./:<>?^_"
+APP = Path(__file__).resolve().parent.parent / "app"
+SIGNS = " #%&'()+,-./:<>?^_"
 KEEP = {f: set(string.ascii_uppercase + string.digits + SIGNS + small) for f, small in (("T", ""), ("XS", "ehnorstxy"), ("B", "ehnorstxy"))}
+
+
+def texts():
+    """the app's own texts in capitals that hold a letter the faces haven't"""
+    for p in sorted(APP.rglob("*.[ch]")):
+        if "build" in p.relative_to(APP).parts or p.name == "bank_data.h":
+            continue
+        t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), p.read_text(errors="replace"), flags=re.S)
+        for i, ln in enumerate(t.split("\n")):
+            for s in [] if ln.lstrip().startswith("#") else re.findall(r'"((?:[^"\\]|\\.)*)"', ln):
+                if re.search(r"[A-Z0-9]", s) and not re.search(r"[a-z\\]", s) and not set(s) <= KEEP["T"]:
+                    yield f'{p.relative_to(APP)}:{i + 1}: "{s}"'
 
 
 def main():
     out = Path(sys.argv[1])
+    if bad := list(texts()):
+        raise SystemExit("font_cut: a letter the faces haven't (KEEP): " + "; ".join(bad))
     head = out.read_text()
     for k in ("TRIM", "PACK"):                   # (as fm1.toml asked for them)
         os.environ["FM1_FONT_" + k] = "1" if re.search(rf"^#define FONT_{k} 1\b", head, re.M) else ""
