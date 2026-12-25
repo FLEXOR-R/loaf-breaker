@@ -2,6 +2,18 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE RELEASE OF THE NEW ONE, MADE READY** (25 Dec 2026, late evening, FLEXOR: "Ok maintenant quoi ? J'aimerais release au public mais je suis sur que y'aurais deux trois trucs a faire avant").
+  Not said "publie" yet: nothing is on `loaf`. It goes out as **0.9.138** (package 2.10.38, FM-1_2623021038), unless they say 1.0.0 ("la 1.0 sortira bien assez tôt", 24 Dec).
+  - *Rehearsed whole, in a copy, nothing sent*: loaf.yml's own steps on VERSION 10's code with the number 0.9.138: the firmware (567,284 B), the 64 pictures, the emulator (Emscripten 3.1.74; it starts, on the
+    first start's window), the site (16 pages, 190 links, tests/site_page.mjs). dev -> loaf is a fast-forward; tests/ci_falls.txt is empty, as CI_STRICT wants it.
+  - *Saves of 0.9.137 and 0.9.138* opened in it: thirteen evenings of thirteen keep every byte they had; what plays otherwise is what was on AMEN19 172 (AMEN05 158 now, said in NEXT.md) and the repairs already told:
+    with AMEN19 put back in a copy, every evening and the player's own breaks are explained to the sample. The new Studio driven against 0.9.137's simulator: all passed (it knows both generations).
+  - *Mended on the way*: the hub's card still said "a BEGINNER mode" and "songs" (fmhub.json: "chains with drops, a tutorial"; tests/site_words.py reads its `what` now, 300 characters at most, no link). NEXT.md is a
+    list, **one line a paragraph**: GitHub breaks a release's text at each of the file's own line ends. Two pictures said VERSION DEV.
+  - *Only an FM-1 can say* (asked of FLEXOR): MAKE's twelve DIRTs, made again in VERSION 10 and heard by nobody; an update from 0.9.137 with something SAVEd, what every player will do; the tutorial to its end; whether
+    SPACE is loud enough under a big kick (evolution.md: a louder table is ready).
+  - *On "publie"*: `git push origin dev:loaf`; the changelog's row; NEXT.md emptied; then S8 and S9b (evolution.md), the VST after the firmware.
+  - *Before a 1.0.0*: it is package 3.0.0, FM-1_2623030000, and the hub's catalogue knows LOAF BREAKER by `FM-1_262302` and four digits (read there on 25 Dec 2026): tell the hub first.
 - The repository is FLEXOR-R/loaf-breaker (public from 11 Nov 2026, FLEXOR). **Work goes to `dev`** (12 Nov 2026, FLEXOR:
   not twenty public versions a day): each push there replaces the one **draft** release "LOAF BREAKER TEST" (loaf-breaker-A.B.C-testN.fwsc; a draft,
   seen by FLEXOR only: the hub looks at the newest release, pre-releases too, and a TEST pre-release made its check fail;

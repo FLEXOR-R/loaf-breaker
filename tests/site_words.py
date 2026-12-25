@@ -4,6 +4,7 @@
 README or the site's own pages name must be a word the FM-1 writes (a text of app/, drawn or built from), so a page renamed there is found here.
 No build needed. tests/site_words.py [FILE..] ; the names that are nobody's page: OK, below. And its pictures: each one a page shows is there,
 none is there that no page shows (tools/site_shots.sh takes them all)."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -11,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 PAGES = ["app/docs/MANUAL.md", *(f"app/site/{p}" for p in ("start.html", "home.html", "tools.html", "live.html", "app.html", "import.html", "breaks.html", "older.html",
-         "landing.md")), "README.md", "docs/NEXT.md"]
+         "landing.md")), "README.md", "docs/NEXT.md", "fmhub.json"]
+CARD = "fmhub.json"     # (25 Dec 2026: the Firmware Hub's card said a BEGINNER mode long gone; its `what` alone: `sounds` is artists' names)
 # names of things that are on no page of the FM-1: the makers, the machine, a computer's words, a break's title, two of a new FM-1's eight tracks
 # (ui/factory.c)
 OK = set("""LOAF BREAKER LORD M-VAVE FM-1 FM1 CHOPPAH FLEXOR VST VST3 VST-X VSTI DAW DAWS USB-C USB MIDI CPU WAV MP3 FLAC OGG AIFF DNGN DRGNS
@@ -53,6 +55,11 @@ def main():
     bad = 0
     for name in sys.argv[1:] or PAGES:
         s = (ROOT / name).read_text()
+        if name == CARD:
+            s = json.loads(s)["what"]
+            if len(s) > 300 or re.search(r"[<>{}`]|https?:|www\.", s):
+                print(f"{name}: its text is {len(s)} characters (300 at most), or has a link or a sign the hub refuses")
+                bad += 1
         s = re.sub(r"<!--.*?-->|<style.*?</style>|<script.*?</script>", lambda m: "\n" * m.group(0).count("\n"), s, flags=re.S)
         s = re.sub(r"\]\([^)]*\)|<[^>]+>|&[a-z]+;", " ", s)
         for i, l in enumerate(s.split("\n"), 1):

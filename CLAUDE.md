@@ -88,7 +88,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - **dev is the new LOAF BREAKER** (FLEXOR, 25 Dec 2026: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): one for everybody, 74 pages at most,
   each button one row of tabs, MOTEUR 2 whole, six breaks, no BEGINNER. Built on branch `next`, its VERSION 10, merged that evening; the versions one by one: evolution.md. New work goes
   to dev. The firmware of before stays in dev's history (64225b55) and on `loaf`.
-- **Players still have 0.9.137**: 0.9.138 and the new one aren't released. FLEXOR says "publie" for that, after trying the public version on an FM-1. The release is their word: don't keep asking.
+- **Players still have 0.9.137**: 0.9.138 and the new one aren't released. FLEXOR says "publie" for that, after trying the public version on an FM-1 (25 Dec, late: they want it out; rehearsed, what is left: publishing.md, first entry). The release is their word: don't keep asking.
 - What FLEXOR installs: the site's atelier. Its first card is the BLACK (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO; force-pushed to perso/next-black), its
   second the public version (perso/next, which is dev; force-pushed, its older history isn't dev's); docs/TEST_NO is the number they are told (VERSION 10 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages) and GK stay as they are, the way back, until "publie": not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).
