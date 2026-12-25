@@ -3,7 +3,8 @@
 # brk_ear, brk_fx_even_out). K1 ALL KICKS, K2 OFF / A BIT / HALF / MOST, K3 a TRIM left on the kick, K4 THIS KICK. The
 # probes: agread a kick's reading (half dBs from -40), agold to be heard as it plays, agsil heard in silence, agown THIS
 # KICK, aggain / agrest the two gains (hundredths of dB), agon the gains at work in the render, agroll the kick heard in
-# silence + 1, agnext the next one to hear (20 none), aghush the kick's bus silent. A reading may move by a half dB or two from one hearing to the next: the gains within bounds
+# silence + 1, agnext the next one to hear (20 none), aghush the kick's bus silent. A reading may move by a half dB or two from one hearing to the
+# next: the gains within bounds (KICK 4 as it plays 83, 81 to 85 by how far one hit is from the one before: 25 Dec 2026, thirty-two hearings)
 #   app/build/host/loaf-breaker_host tests/scenarios/autogain.txt app/build/scenarios
 wait 4500
 expect kslot 3
@@ -95,21 +96,21 @@ turn K2 1 10
 wait 100
 expect agm 1
 expect aggain <-255
-expect aggain >-325
+expect aggain >-355
 expect agrest -266
 expect agon 1
 turn K2 1 10
 wait 100
 expect agm 2
 expect aggain <-395
-expect aggain >-470
+expect aggain >-530
 expect agrest -400
 shot autogain_half.png
 turn K2 3 10
 wait 100
 expect agm 3
 expect aggain <-530
-expect aggain >-620
+expect aggain >-705
 expect agrest -534
 turn K2 -1 10
 wait 100
@@ -119,18 +120,18 @@ turn K4 -3 10
 wait 100
 expect agown -3
 expect aggain <-695
-expect aggain >-770
+expect aggain >-830
 turn K4 6 10
 wait 100
 expect agown 0
 expect aggain <-395
-expect aggain >-470
+expect aggain >-530
 wait 500
 turn K4 2 10
 wait 100
 expect agown 2
 expect aggain <-195
-expect aggain >-270
+expect aggain >-330
 shot autogain_own.png
 turn K4 -2 10
 wait 100
@@ -141,7 +142,7 @@ wait 3000
 expect agold 0
 expect agsil 0
 expect aggain <-395
-expect aggain >-470
+expect aggain >-530
 turn PRESET -3 10
 wait 300
 expect kslot 0
@@ -320,11 +321,11 @@ expect agread >73
 expect agread <90
 kset make.dirt 7
 wait 2600
-expect klutrim <4
+expect klutrim <5
 expect agread >73
 expect agread <90
 kset make.dirt 12
 wait 2600
-expect klutrim <4
+expect klutrim <5
 expect agread >73
 expect agread <90

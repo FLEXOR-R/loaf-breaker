@@ -1901,8 +1901,10 @@ static void ag_hear(float *x, uint32_t m, uint32_t hit, uint32_t bad)
     static uint8_t gen, k, on, skip, cl, was;
     uint32_t beat = BRK_SR * 600u / (set.tempo_x10 > 1500u ? set.tempo_x10 : 1500u);   /* (400 ms at most) */
     float v = set.kick.volume;
-    if (hit && ag_hush == 2u)
+    if (hit && ag_hush == 2u) {
         ag_hush = 0u;
+        idle = 1u << 30;                 /* (kick_gone, app_render: a first one, let go below) */
+    }
     if (!ag_want || gen != ag_gen) {
         gen = ag_gen;
         on = k = 0u;
