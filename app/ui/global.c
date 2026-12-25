@@ -211,7 +211,7 @@ static uint32_t gl_lit(const brk_status_t *st)
         return st->slice >= 0 && st->slice < 16 ? 1u << st->slice : 0u;
     if (p)
         return set.sfx_on | 0xFF00FF00u;   /* (9 to 16 do nothing) */
-    return (tap_last && plat_ms() - tap_last < 90u) || (st->playing && st->step >= 0 && !(st->step & 3)) ? 0xFFFFu : 0u;
+    return (tap_last && (plat_ms() | 1u) - tap_last < 90u) || (st->playing && st->step >= 0 && !(st->step & 3)) ? 0xFFFFu : 0u;
 }
 static void gl_light(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t m, uint32_t lit, uint32_t mid, uint32_t glow)
 {
