@@ -25,7 +25,7 @@ FLEXOR's words quoted; the newest fact wins), and here only a rule for everybody
 | knobs-motion.md | the knob functions (SK_*), ARP › ASSIGN, HOME K4, MOTION |
 | drums.md | dsp/perc.c, ui/perc.c: snare, hat, clap, the LABs, presets, samples |
 | mix-fx.md | MIX's tabs, dsp/brk_fx.c, BREAK MIX, DUCK, CROSS, the reverb, SPEAKER |
-| ui.md | pages and tabs, BEGINNER, the TUTORIAL, SETUP, LIGHTS, RESET, skins, texts in boxes, a frame's cost |
+| ui.md | pages and tabs, a page's knobs, the hints, WHAT'S NEW, SETUP, LIGHTS, RESET, skins, texts in boxes, a frame's cost |
 | midi-saves.md | clocks and notes in, the store's objects, set2, backup, another firmware's saves |
 | room-cores.md | flash, SRAM, the second core: before anything big |
 | site-studio-vst.md | the site, the Studio, the VST, VST-X, CONTROLLER |

@@ -62,7 +62,8 @@
   - *Out of the source*: BEGINNER's KICK (KEASY, KE_*, KEP_*, ke_*, `keasy_pg`), KP_ADV, the STYLE part's cards. TOOLS' A/B keeps no copy of the kick any more
     while its page is out (`ab_take`: 300 B of SRAM). The Studio's picture of the kick is the page's, worked out whole (studio.c `edx_rgb`: `kick_pic_*`, no `kick_rgb`:
     the same bytes), and the page's own begins again after it. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).
-    Kept for the last commit of S6, marked: KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name kick_easy.
+    Kept for the last commit of S6, marked: KCLS_R KPQ PBIG_R KVIEW_R kick_easy. (KSECTS, KSECT_NAME, KP_LIST, kick_part_name, KPAGE_NAME, KP_MORE_NAME went on
+    25 Dec 2026, after S9a: the Studio asks for the tabs of ROW[], nobody named them; not a byte on the FM-1.)
   - *Found on the way and repaired*: DISTO's TYPE wiped the kick's own table of WAVE (selk.c); HZ and MS written over one another; the simulator's `waits` leaves
     the knob it asks a detent away. After `restore` the simulator is
     silent until PLAY (app_panic's `muted`, which its restart doesn't forget; an FM-1's does): to hear a key stopped on a save, `flash_dump`, then a new run that begins with

@@ -158,7 +158,7 @@
   a page and its part (`edx_page`'s a, b), a part of the KICK (`ed_kpart`'s 0-48), a drum's part, as 0.9.137 gave them. ui/studio.c `EDX_DOOR[]`, a
   line a number: the line of ui/page.c's `ROW[]` and the part that have the function now. While that door is empty the page of before answers, or nothing
   where it is gone (code 2: "nothing", never another page's texts); filled, it is asked and turned unseen, one detent at a time. The KICK's:
-  ui/kick.c `KP_NUM[]` (`kp_by_number`), and `KP_LIST[]` (`kp_list`), the parts ED_INFO lists under their nine names, apart from the KICK's tabs. **Whoever
+  ui/kick.c `KP_NUM[]` (`kp_by_number`); `KP_LIST[]`, the parts ED_INFO listed under nine names, went with S9a (the Studio asks for the tabs, 25 Dec 2026). **Whoever
   moves a function changes its line there and nothing else**, then looks at each line of tests/edxall.lst that changes and keeps the list again (its head
   says how; it also says which numbers come back with which step, and which are gone for good). Scenario edxall: 310 answers against that list, the
   screen and every setting the same after; the command `edxall` alone prints them.

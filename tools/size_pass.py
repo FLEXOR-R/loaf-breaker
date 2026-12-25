@@ -57,7 +57,7 @@ TEXT_AT = re.compile(r"getelementptr inbounds \(\[\d+ x i8\], \[\d+ x i8\]\* (@\
 OUT_TOO = {"ag_ps", "apply_flush", "bch_bars_of", "bk_more_turn", "bk_more_value", "bmx_from_fx", "brk_mb_db24",
            "chain_len16", "chain_name", "chain_picture", "chain_poll", "co_put", "ctl_input", "ctl_midi", "dk_pic",
            "draw_help", "draw_vinyl", "draw_wave", "edx_bank", "edx_sysex", "edx_vedit", "ext_fit", "fx_mem_put", "fx_reset",
-           "fxm_f", "intro_leds", "k2_at", "kfx_mem_put", "kick_hc", "kick_part_name", "kk_tile", "kme_at", "kpx_at",
+           "fxm_f", "intro_leds", "k2_at", "kfx_mem_put", "kick_hc", "kk_tile", "kme_at", "kpx_at",
            "kv_sig_now", "kwv_at", "kx2_at", "lu_turn", "mx_pic", "pg_chips", "play_why", "rain_frame", "rst_confirm",
            "seq_rows", "serato_col", "sk_set_norm", "sv_dim", "wk_unpack"}
 LEFT_IN = {"chain_land", "co_poll", "co_turn", "draw_mset", "draw_pe", "edx_model", "edx_page", "edx_rgb", "keq_turn",
