@@ -664,8 +664,8 @@ static void kp_over(void)                /* over the picture: what is off, one s
     if (text_w(f, t) > w)
         f = &FONT_T;
     if (y)
-        cv_rect(4, y, text_w(f, t) + 4, 12, C_BLACK);
-    cv_text(y ? 6 : x, y ? y : 4, f, t, C_AMB);
+        cv_rect(4, y, text_w(f, t) + 4, 13, C_BLACK);   /* (two rows under the letters, as over them: they stood on the kick's picture) */
+    cv_text(y ? 6 : x, y ? y - 1 : 4, f, t, C_AMB);
 }
 static void kp_draw(const brk_status_t *st, uint32_t now)
 {
