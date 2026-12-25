@@ -195,7 +195,7 @@ beats of it: lows red, mids green, highs blue.
 | Knob | Does |
 | --- | --- |
 | K1 GATE | Cuts every slice short, down to 5 % of it; at the top, OFF |
-| K2 BRK FLT | The break's DJ filter: left, the lows alone; right, the highs; OFF in the middle |
+| K2 BRK FLT | The break's filter: left, the lows alone; right, the highs; OFF in the middle |
 | K3 DRUM FLT | The same on the kick and the drums |
 | K4 SUB DECAY | How long the kick's low end lasts; or any setting you give it (ARP › KNOBS) |
 
@@ -354,7 +354,7 @@ They are yours to change on **ARP › KEYS** (§6), from the forty-four below. A
 | VNL | VINYL BREAK: the record stops, then spins back up | K1 THRU: the break, the kick, both · K2 LATCH · K3 STOP · K4 SPIN UP |
 | GAT | Chops the break in time | K1 RATE · K2 LENGTH · K4 LATCH |
 | RND | Slices at random | K1 AMOUNT · K2 PITCH, random too · K4 LATCH |
-| FLT | Sweeps the DJ filter | K1 TARGET: left the lows, right the highs · K2 RESO · K3 SPEED · K4 THRU |
+| FLT | Sweeps the filter | K1 TARGET: left the lows, right the highs · K2 RESO · K3 SPEED · K4 THRU |
 | DUB | Throws the break into an echo, its tail ringing on | K1 TIME · K2 FEEDBACK · K3 TONE · K4 MIX |
 | KBR | KILL BREAK: the break out, the kick and the drums on | K1 MODE: FADE, CUT, BAR END, END FADE · K2 its time or echo · K3 REVERB · K4 LATCH |
 | ARP | One of ARP's sixteen effects (§6); several ARP keys, each its own | K1 EFFECT · K2 AMOUNT · K3 RATE or SWEEP · K4 LATCH |
@@ -837,7 +837,7 @@ Where a kick falls with a snare of the break, the kick's attack makes room for t
 ![MASTER: COMP, MAX OUT, the filters](img/mix-master.png "MASTER")
 
 K1 **COMP**, a compressor on everything. K2 **MAX OUT**, how loud it goes out, −12 to 0 dB: a peak is turned down there, never clipped. K3
-**FILTERS**, the kind of HOME's two DJ filters: CLASSIC, SMOOTH, SOFT, RESO. K4 **RESO**, a peak at their edge.
+**FILTERS**, the kind of PERFORM's two filters, BRK FLT and DRUM FLT: CLASSIC, SMOOTH, SOFT, RESO. K4 **RESO**, a peak at their edge.
 Both are heard while one of the two filters is on.
 
 ---

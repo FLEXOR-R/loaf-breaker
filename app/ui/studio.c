@@ -176,27 +176,18 @@ static uint32_t ed_str(uint8_t *o, const char *t, uint32_t n)   /* t in n bytes,
     return n;
 }
 
-static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar 0..200} */
+static void ed_knob(uint32_t door, int i, uint8_t *o)   /* {name 12, text 16, bar 0..200}; door: a drum's, or a number of today's: its door's */
 {
     char t[24];
     const char *nm;
     float f;
     uint32_t j;
     t[0] = 0;
-    (void)snd;
-    if (pg_on()) {                       /* (its door's, ui/page.h) */
+    if (door) {                          /* (ui/page.h) */
         nm = knob_name(i);
         knob_value(i, t);
         f = foot_norm(i);
-    }
-#if !LB_CUT_DRUMS                        /* (the CUSTOM: never a drum here, ed_enter refused it) */
-    else if (snd) {
-        nm = perc_kname(ui.pvoice, perc_pg(), i);
-        perc_value(i, t);
-        f = perc_knob_f(i);
-    }
-#endif
-    else if (ui.page == PG_KEQ) {
+    } else if (ui.page == PG_KEQ) {
         nm = KEQ_NAME[ui.keq_part & 1u][i & 3];
         keq_value(i, t);
         f = set.keq[(ui.keq_part & 1u) * 4u + (uint32_t)(i & 3)];
@@ -300,18 +291,14 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
     }
     if (cmd == 8u && len >= 4u) {        /* ED_KNOB */
         pos_t x;
-        uint32_t snd = u[0] % 4u;
+        uint32_t snd = u[0] % 4u, door = snd || u[1] >= ED_PG;
         int ok, fx = !snd && (u[1] == KP_BASE + 2u || u[1] == KP_BASE + 3u);   /* (FX1, FX2) */
         ed_fxpage = len >= 5u ? u[4] : 0u;
         ok = ed_enter(&x, snd, u[1]);
         if (ok && u[3]) {
             int32_t d = (int8_t)u[3];
-            if (u[2] < 4u && page_turn(u[2], d))
-                ;                        /* (its door's) */
-#if !LB_CUT_DRUMS
-            else if (snd)
-                perc_turn(u[2] & 3, d);
-#endif
+            if (door)
+                page_turn(u[2] & 3u, d);   /* (its door's) */
             else if (fx)
                 ed_fx_turn(u[2], d, 0);
             else if (ui.page == PG_KEQ)
@@ -323,7 +310,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         o[k++] = u[1];
         for (j = 0; j < 4u; j++, k += 29u)
             if (ok)
-                ed_knob(snd, (int)j, o + k);
+                ed_knob(door, (int)j, o + k);
             else
                 memset(o + k, 0, 29u);
         if (ok && fx)

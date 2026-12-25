@@ -6,7 +6,8 @@
 import { createServer } from "node:http"
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { extname, join, relative } from "node:path"
-import { chromium } from "playwright"
+import { createRequire } from "node:module"
+const { chromium } = createRequire(import.meta.url)("playwright")
 
 const SITE = process.argv[2], only = process.argv.slice(3)
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json",
@@ -51,6 +52,7 @@ for (const p of pages)
 await browser.close()
 srv.close()
 
+const BY_THE_PAGE = { "breaks/": /^custom(-|$)/ }     // (a mode, not a place: the page's own script reads it)
 const told = new Set()
 for (const [p, href, text] of links) {
   if (!href.startsWith(HERE)) { if (/^https?:/.test(href)) away.add(href); continue }
@@ -60,7 +62,7 @@ for (const [p, href, text] of links) {
   if (!f) say(p, `"${text}" goes to ${path || "/"}, which isn't there`)
   else if (u.hash.length > 1 && f.endsWith("index.html")) {
     const to = path && !path.endsWith("/") ? path.replace(/index\.html$/, "") + (path.endsWith("index.html") ? "" : "/") : path
-    if (ids.has(to) && !ids.get(to).has(decodeURIComponent(u.hash.slice(1)))) say(p, `"${text}" goes to ${path}${u.hash}, no such place on it`)
+    if (ids.has(to) && !ids.get(to).has(decodeURIComponent(u.hash.slice(1))) && !BY_THE_PAGE[to]?.test(u.hash.slice(1))) say(p, `"${text}" goes to ${path}${u.hash}, no such place on it`)
   }
 }
 console.log(`site_page: ${pages.length} pages at 1280 and 390 px, ${told.size} links on the site followed, ${away.size} that leave it: ${bad ? bad + " wrong" : "ok"}`)
