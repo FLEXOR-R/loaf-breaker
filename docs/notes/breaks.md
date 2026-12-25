@@ -230,3 +230,7 @@
   save that had it, so the choice is best made before "publie", or a break swapped in the place it had. Measured that day on `next` 007a0c5d (FM-1 builds, 22,092 B free):
   GROWL to GRIND all out 3,632 B (CRACKLE and GRIND 1,232; PITCH DN, PITCH UP, MOTOR UP 844), the LABs and ROOM out 6,792 B. A break more, two bars: 21.9 KB at 220 BPM, 24.2 at
   200, 25.5 at 190, 28.3 at 170, 30.4 at 160, 33.4 at 145; one bar at 173 (DISTORT) 14.0. (KB of 1,000 B.) The LABs and ROOM out with PANTHER 170 in: 568 B free, too few.
+- **The sixth break will not be SATAN 200** (25 Dec 2026, FLEXOR: "En tout cas ce sera pas satan 200 le nouveau"). Theirs to choose; until then `next` has SATAN, the public
+  one isn't released with it: another in its place, or five. To do with the choice: breaks.txt's `*`; app.c `BK_FIRST` counts on the bank's first five being the slowest, so a
+  sixth slower than FOCUZ 175 and AMEN14 175 needs prep_breaks.py to put it last whatever its BPM (else every save's breaks move by one); ui/scene.c's two lines that name
+  SATAN; NEXT.md, MANUAL.md, landing.md, older.html, README.md, PRD A-150; tests unfix, wheelpast, custom_break.sh, sitepics and the pictures. Room without SATAN: 46 KB.
