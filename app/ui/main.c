@@ -736,17 +736,13 @@ static const char *sel_own(uint32_t i)
         return 0;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
-/* that SEL + ARP pastes: a copy waits, another's than the one in hand, which it goes over with no way back (the card says so, 25 Dec 2026) */
+/* that SEL + ARP pastes: a kick, a drum, a drop or a BRK SEQ pattern copied waits and goes over the one in hand, which nothing gives back (the card
+ * says so, 25 Dec 2026; a bar, a pattern, a bank: SEL + SAVE does) */
 static int sel_paste(void)
 {
-    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u, v = ui.pvoice % PERC_VOICES, sl = ui.seq_lane % NSEQL;
-    int32_t c = d == D_KP ? clip_kick : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : d == D_KQ ? clip_bank : -1;
-    if (d == D_DR)
-        return clip_pv == (int8_t)v && (uint32_t)clip_ps != *perc_slot(v) % PERC_MEMS;
-    if (d == D_SQ)
-        return clip_bar.on == (sl < SL_KICK ? 2u : 1u) && (clip_bar.sl != sl || clip_bar.pat != pat_cur());
-    return (d == D_KQ && clip_bar.on == 1u && sl_kick(clip_bar.sl)) ||
-           (c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DP ? drop_sel() : d == D_PL ? pl_in() : kkb_sel()));
+    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u, v = ui.pvoice % PERC_VOICES;
+    int32_t c = d == D_KP ? clip_kick : d == D_DR ? (clip_pv == (int8_t)v ? clip_ps : -1) : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : -1;
+    return c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DR ? *perc_slot(v) % PERC_MEMS : d == D_DP ? drop_sel() : pl_in());
 }
 static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
 {

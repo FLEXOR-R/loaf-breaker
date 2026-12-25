@@ -21,8 +21,8 @@
     whose assignments the merge had cut: every card of the fifty-three pages and parts was turned both ways to find them. A card that turns nothing is a lie (rule 1): look for it when a page changes.
   - *SEL's card, REC's* (`draw_help`, `ui.help` 1, 2): a tap, up in 400 ms alone, opens it once no second tap can come; the same button closes it, anything else closes it and does its
     job. Pressing one lets go of the other's card to come (`sel_card`, `rm_card`: 24 Dec 2026, SEL's opened over REC's strip). A hand that holds one plays: no card. Held longer, no card at the end.
-    Its line of ARP is what the press will do (25 Dec 2026, main.c `sel_paste`): COPY THIS KICK, PASTE ON THIS KICK while another kick's copy waits (a drop, a drum, a bar, a BRK SEQ
-    pattern, a bank the same). It said COPY both times, and the press wrote over the kick in hand, which nothing brings back.
+    Its line of ARP is what the press will do (25 Dec 2026, main.c `sel_paste`): COPY THIS KICK, PASTE ON THIS KICK while another kick's copy waits (a drum, a drop, a BRK SEQ pattern
+    the same). It said COPY both times, and the press wrote over the one in hand, which nothing brings back. A bar, a KICK KEYS' bank: SEL + SAVE does, so their line stays COPY.
     Its page's own two lines: `sel_own()`. THE BREAK, THE KICK beside KEYS stand while the layout is FLEXOR's, until S5's LAYOUT reads LOAF.
   - *REC* is one rule for everybody (REC MODE is gone, `rec_bk()` always 1, the bit saved is left as it is): keys.md.
   - *SEL + FX off FX's page*: `fx_mute`, a byte in RAM, in app.c `fx_apply` where the wet goes to the chain, never `set.fx.wet`, which AUTO SAVE would keep at 0; FX blinks; the fader
