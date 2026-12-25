@@ -236,6 +236,59 @@ def fm1_page(site, name, current, h1, lede):
     page.write_text(foot(s), encoding="utf-8")
 
 
+STOCK, INSTALL_CLICK = '<h2 data-t="stockh">', '$("go").addEventListener("click", () => run(image, meta.product, false));'
+
+
+def put(s, page, *pairs):
+    """each (mark, what goes before it): every mark once in the page, or the build stops (fm1-base's page has changed)"""
+    for mark, new in pairs:
+        if s.count(mark) != 1:
+            raise SystemExit(f"{page}: {mark.strip()!r} not found once")
+        s = s.replace(mark, new + mark, 1)
+    return s
+
+
+def older(site):
+    """the Install page (after the atelier has taken its copy): the way back to an older LOAF BREAKER, what it reads of today's saves, its
+    file chosen (app/site/older.html; older.js inside the installer's module)"""
+    page = site / "install" / "index.html"
+    if not page.exists():
+        return
+    html, js = [(APP / "site" / f"older.{x}").read_text(encoding="utf-8") for x in ("html", "js")]
+    s = put(page.read_text(encoding="utf-8"), page, (STOCK, switched(html).strip() + "\n  "), (INSTALL_CLICK, js))
+    page.write_text(s, encoding="utf-8")
+
+
+LBASK = """  <div class="ask" id="lbask" role="group" aria-labelledby="lbaskText" hidden>
+    <p id="lbaskText"></p>
+    <div class="row">
+      <button id="lbaskYes" class="primary" type="button">Restore it here</button>
+      <button id="lbaskNo" class="quiet" type="button">Cancel</button>
+    </div>
+  </div>
+"""
+NOT_IN_IT = """  <li>Your own breaks and your drum samples are not in it either: they stay on the FM-1. For another one, send them again, from
+    <a href="../breaks/">Breaks</a> and <a href="../import/">Drum samples</a>.</li>
+"""
+
+
+def backup(site):
+    """the Backup page: the site's words, what a file doesn't hold, and a question before a restore where something would play otherwise on
+    this FM-1 (app/site/backup.js: its breaks by number, a CUSTOM's, an older version's)"""
+    fm1_page(site, "backup", "Backup", "Keep your work safe",
+             "Your kicks, patterns, chains and settings, saved as one file on your computer. Put them back after an update, or "
+             "on another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
+    page = site / "backup" / "index.html"
+    if not page.exists():
+        return
+    js = "<script>\n" + (APP / "site" / "backup.js").read_text(encoding="utf-8") + "</script>\n"
+    s = put(page.read_text(encoding="utf-8"), page,
+            ("    say(`Sending the backup to ", "    if (!(await lbAsk(dev.link, picked.image))) { say(\"Not restored. Nothing changed.\"); return; }\n"),
+            ("</section>\n\n<ul class=\"small\">", LBASK),
+            ("  <li>A cut cable or a damaged file changes nothing.", NOT_IN_IT), ('<footer class="lbfoot">', js))
+    page.write_text(s, encoding="utf-8")
+
+
 ATELIER_HTML = """<h1>Atelier</h1>
   <p class="atlead">Installe n'importe quel LOAF BREAKER : la TEST du moment, une ancienne version, un firmware fait sur une
   branche. Page secrète : dans aucun menu, ni dans les moteurs de recherche.</p>
@@ -338,15 +391,14 @@ def atelier(site):
     s = src.read_text(encoding="utf-8")
     js = (APP / "site" / "atelier.js").read_text(encoding="utf-8")
     load = "    const r = await fetch(meta.pkg);\n"
-    click = '$("go").addEventListener("click", () => run(image, meta.product, false));'
-    for mark in (load, click, "</head>", "<title>"):
+    for mark in (load, INSTALL_CLICK, "</head>", "<title>"):
         if s.count(mark) != 1:
             raise SystemExit(f"install/index.html: {mark.strip()!r} not found once (atelier)")
     s, n = re.subn(r"<h1>.*?</h1>", ATELIER_HTML, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("install/index.html: no <h1> (atelier)")
     s = s.replace(load, '    say("Choisis un firmware ci-dessus."); return;   /* (the atelier: no package of its own) */\n' + load, 1)
-    s = s.replace(click, js.replace("</script", "<\\/script") + "\n" + click, 1)
+    s = s.replace(INSTALL_CLICK, js.replace("</script", "<\\/script") + "\n" + INSTALL_CLICK, 1)
     # (the CUSTOM's after hook: atelier.js chains it after install_app's, or sets it where there is none)
     s = s.replace("const APP = null;", "let APP = null;", 1)
     s = re.sub(r"<title>[^<]*</title>", "<title>Atelier · LOAF BREAKER</title>", s, count=1)
@@ -563,6 +615,7 @@ def main(site):
     rebrand(site)
     install(site)
     atelier(site)
+    older(site)
     emu(site)
     breaks(site)
     imp(site)
@@ -573,9 +626,7 @@ def main(site):
     page_of(site, "tools", "Tools")      # (27 Nov 2026, look A: the four tools on one page)
     page_of(site, "start", "Start")      # (27 Nov 2026, FLEXOR: "Start in 5 minutes" as its own page)
     page_of(site, "moved", "Moved")      # (25 Dec 2026, the next LOAF BREAKER: where 0.9.137's pages and knobs went)
-    fm1_page(site, "backup", "Backup", "Keep your work safe",
-             "Your kicks, patterns and tracks, saved as one file on your computer. Put them back after an update, or on "
-             "another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
+    backup(site)
     fm1_page(site, "mirror", "Mirror", "The FM-1's screen, big",
              "Its screen and panel live on your computer, to film it, stream it or play it from here.")
     for f in sorted((APP / "site" / "vst_img").glob("*.png")) + sorted((APP / "site" / "vst_img").glob("*.jpg")):

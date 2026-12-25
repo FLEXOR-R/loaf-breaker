@@ -35,6 +35,17 @@
   something FLEXOR hasn't said yes to (the LABs, ROOM) is left to moved/, which turns with the switches. The control map's big table is folded.
   app/docs/QUICKSTART.md is gone (nothing read it): start/ is it. The README's front (its list, its panel table, one line a button) and home, landing, tools,
   import and vst.html say the same pages; the VST's page still tells the VST as it is, 0.9.136, with one line on a kick from a newer FM-1.
+- **Back to an older LOAF BREAKER** (app/site/older.html, older.js; site_style.py `older`, the Install page once the atelier has taken its copy: install/#older):
+  the site had no way back but the GitHub list and a terminal. The steps (a backup, AUTO SAVE off, the .fwsc from the releases), a file chosen, checked as the
+  site's own and put in by the installer's `run()` under its own identity, as the atelier's; beside it what an older version reads of today's saves, measured
+  (a kick's new ways, SCREAM and CLEAN SUB 2 to 4 dB lower, a pattern's kick and break, THEN, SPACE, SATAN 200 -> the first break) and that it is all back as
+  long as nothing is SAVEd there. tests/atelier_page.sh, its end.
+- **The Backup page asks before a restore only where something plays otherwise** (app/site/backup.js, put in by site_style.py `backup`; tests/backup_page.sh, 2 s, the
+  simulator the FM-1, STUDIO_HOST= the CUSTOM's, 0.9.138's, 0.9.137's: all pass): the file's `set2.un_base` (OBJ_KLAB, byte 3620) against the FM-1's, asked by
+  the Breaks page's INFO and ORDER and by ED_INFO's last two bytes (128 everybody's: its sixth break stands after the player's own, so its base is 5; a CUSTOM's is
+  its whole bank, 7 the BLACK's, 6 the ORANGE's). Other numbers: its patterns, drops and splits call other breaks here, and a CUSTOM has no drums; the file made
+  by a version with the sixth break (UN_SIX) on one without: what that one doesn't know. Measured, both ways, restored, SAVEd and backed up again: the CUSTOM's
+  and the public's save come back to the byte but for the marks (un_base, UN_SIX, the news seen), so nothing is lost and nothing is renumbered.
 
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
@@ -62,7 +73,7 @@
   (`header`, `restyle`), and the front page's first link. Its Download points at the VST's releases (FLEXOR-R/loaf-
   breaker-vst). Its pictures in the VST's base colours, skin LOAF LORD (26 Nov 2026, FLEXOR), the sequencer its
   link preview (vst.html's og:image / twitter:image). Public docs checked against these notes the same day (README, landing, MANUAL, QUICKSTART, controlmap,
-  breaks/ READMEs, SUBMIT, fmhub.json): keep them in step when a control moves.
+  breaks/ READMEs, SUBMIT, fmhub.json; QUICKSTART gone since): keep them in step when a control moves.
 - CONTROLLER (25 Nov 2026, 0.9.79, FLEXOR: "contrôler les touches du clavier et les knobs du VST avec la machine ...
   les touches actionnées visibles sur le daw et sur la machine (rétroéclairage) ... toutes les optimisations
   possibles"): the FM-1 as the VST's hands, channel 16 both ways in short messages (app.c's comment at `ctl_on` the

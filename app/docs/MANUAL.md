@@ -1017,12 +1017,16 @@ keys say what they do there.
 - **An update keeps your saves**, and a new setting starts at rest. Where a page went, a knob that does another job:
   [What moved](https://flexor-r.github.io/loaf-breaker/moved/).
 
-**Back to an older LOAF BREAKER** (the Install page has them). It reads your saves without what it doesn't know:
+**Back to an older LOAF BREAKER**: [the Install page](https://flexor-r.github.io/loaf-breaker/install/#older) puts one in from its file. Your
+tracks play again there, and it reads your saves without what it doesn't know:
 
 - a kick plays without its SUB, PUNCH and HIT ways, DARK and RAW, LAST, AIR and ROLL SUB; its SCREAM a little quieter, a CLEAN SUB too;
-- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent.
+- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent; SATAN 200 is the first break.
 
 Save nothing there, AUTO SAVE off, and all of it is back when you update again. A SAVE there lets go of it: make a **backup** first (§14).
+
+**A backup on another LOAF BREAKER.** Breaks are saved by their number: where other breaks are built in, a CUSTOM build say, the patterns,
+the drops and the splits call other ones. The Backup page says it before it restores; the file keeps everything.
 
 **Another firmware's save.** LOAF BREAKER knows its own. After CHOPPAH, say, which writes in the same places, it starts as new, says
 ANOTHER FIRMWARE'S SAVE, and your next SAVE makes the memory its own again.
