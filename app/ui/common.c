@@ -1595,7 +1595,7 @@ static __attribute__((unused)) uint32_t wheel_step(uint32_t v, int32_t d, const 
  * PRESETS rests; playing, never: no hit on a stage that a hand didn't play. page.c asks (LY_HEAR), input polls. Not while
  * REC writes: put aside for that hit */
 static uint32_t hear_t;
-static uint8_t hear_pg;
+static uint8_t hear_pg, dr_open;         /* (perc.c: OH DECAY was turned last: the open hat is what is heard) */
 #ifdef PLAT_HOST
 static int hear_n;                      /* (how many times since the last look: `expect heard`; khits counts none while stopped) */
 #endif
@@ -1615,7 +1615,10 @@ static void hear_poll(uint32_t now)
     if (playing_now() || ui.page != hear_pg)
         return;
     ui.rec = 0u;
-    midi_drum(IS_PERC ? ui.einst : DR_KICK);
+    if (IS_PERC && dr_open)
+        midi_ohat();
+    else
+        midi_drum(IS_PERC ? ui.einst : DR_KICK);
     ui.rec = r;
 #ifdef PLAT_HOST
     hear_n++;
