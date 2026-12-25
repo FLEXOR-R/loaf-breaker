@@ -1447,7 +1447,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE); }
+static int slices_page(void) { return pg_slices(); }
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 
 static void text_cat(char *d, const char *s)

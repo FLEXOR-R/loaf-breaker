@@ -2876,24 +2876,6 @@ static void kick_picture(int32_t top)
     kp_over();
     cv_oy = 0;
 }
-static void kick_cards(void)             /* the part's four knobs: its name, its value large, its bar (0.9.82: the foot,
-                                          * draw_foot) */
-{
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
-    return;
-#endif
-    uint32_t i;
-    char t[16];
-    cv_begin(240, KV_CARDS, C_BLACK);
-    for (i = 0; i < 4u; i++) {
-        const char *n = kick_knob_name((int)i);
-        t[0] = 0;
-        if (n[0])
-            kick_value((int)i, t);
-        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, n[0] ? kick_knob_f((int)i) : 0.0f);
-    }
-    cv_blit(0, 44u + KV_PH);
-}
 static void draw_kick_classic(const brk_status_t *st)   /* LOAF BREAKER: the menu as it was (EDIT held: either):
                                           * the part's knobs as bars, the layers' levels, the five drums' shapes */
 {

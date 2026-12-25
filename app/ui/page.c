@@ -4,7 +4,7 @@
 
 /* the row of tabs of each button, left to right: SELECT goes round the lines of one button (EDIT: of one group). lay and ms are their
  * owner's to change, a word each; the rest is the SPEC's section 2 */
-static const row_t ROW[ROWS] = {
+static const row_t ROW[ROWS + 1u] = {
     [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 200},   /* (the views that scroll: 33 ms, home.c home_frame) */
     [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 200},
     [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
@@ -43,6 +43,7 @@ static const row_t ROW[ROWS] = {
     [R_SU] = {T_SETUP, B_GLO, 0, D_GL, 1, 1, LY_TALL, 200},
     [R_SC] = {T_SCREEN, B_GLO, 0, D_GL, 2, 1, LY_TALL, 200},
     [R_RS] = {T_RESET, B_GLO, 0, D_RS, 0, 1, LY_TALL, 200},
+    [PG_NONE] = {"", 0xFFu, 3, D_KO, 0, 1, LY_BARE, 200},      /* (no tab, no button) */
 };
 
 static const page_t *const DOOR[DOORS] = {
@@ -50,7 +51,7 @@ static const page_t *const DOOR[DOORS] = {
     [D_KP] = &KP_DOOR, [D_DR] = &DR_DOOR, [D_BP] = &BP_DOOR,
     [D_FX] = &FX_DOOR, [D_SP] = &SP_DOOR, [D_MIX] = &MIX_DOOR,
     [D_ST] = &ST_DOOR, [D_CH] = &CH_DOOR, [D_OV] = &OV_DOOR, [D_KY] = &KY_DOOR, [D_KN] = &KN_DOOR, [D_MO] = &MO_DOOR, [D_GL] = &GL_DOOR,
-    [D_RS] = &RS_DOOR,
+    [D_RS] = &RS_DOOR, [D_KO] = &KO_DOOR,
 };
 
 /* WHERE THE SCREEN IS. One truth, the bytes of `ui.pos` as they always were (ui.page and each page's own), read here as a line and its
@@ -153,12 +154,7 @@ static const page_t *pg_door(uint32_t r)
 #endif
     return DOOR[ROW[r].door];
 }
-static const page_t *pg_on(void)
-{
-    uint32_t r = pg_row();
-    const page_t *x = r < ROWS ? pg_door(r) : 0;
-    return x && x->name ? x : 0;
-}
+static const page_t *pg_on(void) { return pg_door(pg_row()); }
 static int pg_here(uint32_t r, uint32_t p)
 {
     const page_t *x = pg_door(r);
@@ -203,12 +199,10 @@ static uint32_t pg_parts(uint32_t r)     /* (how many of a line's parts are in t
 }
 static int pg_low(void)
 {
-    uint32_t r = pg_row();
-    return r < ROWS && pg_parts(r) > 1u;
+    return pg_parts(pg_row()) > 1u;
 }
 
-/* the heights: the line's; an old part of the KICK's, by its number: LY_BARE its cards */
-static uint32_t pg_lay(void) { uint32_t r = pg_row(); return r < ROWS ? ROW[r].lay : ui.page == PG_KICK ? LY_BARE : LY_WAVE; }
+static uint32_t pg_lay(void) { return ROW[pg_row()].lay; }
 static uint32_t pg_top(void) { uint32_t l = pg_lay(); return l & LY_W44 ? 88u : l & LY_W20 ? 64u : 44u; }
 static uint32_t pg_end(void) { return pg_low() ? CHIP_Y : pg_lay() & LY_CARDS ? 206u : 192u; }
 
@@ -299,7 +293,7 @@ static void pg_seen(void)
     ui.pgl[r] = (uint8_t)(p - ROW[r].first);
     ui.pgb[pg_slot(ROW[r].btn, ROW[r].grp)] = (uint8_t)(r + 1u);
     x = pg_on();
-    if (x && x->in)
+    if (x->in)
         x->in(p);                        /* (ui.pgr still the line shown before, + 1) */
     ui.pgr = (uint8_t)(r + 1u);
 }
@@ -349,7 +343,7 @@ static void pg_tab(int32_t d)
 static void pg_button(uint32_t b)        /* a page's button: its line where it was left; pressed again on it, the next tab */
 {
     uint32_t r = pg_row();
-    if (r < ROWS && ROW[r].btn == b)
+    if (ROW[r].btn == b)
         pg_tab(1);
     else
         pg_go(pg_left(b, 0u), PG_LEFT);
@@ -359,34 +353,29 @@ static void pg_button(uint32_t b)        /* a page's button: its line where it w
 static const char *page_wait(uint32_t k)
 {
     const page_t *x = pg_on();
-    return x && x->wait ? x->wait(pg_part(), k) : 0;
+    return x->wait ? x->wait(pg_part(), k) : 0;
 }
-static int page_turn(uint32_t k, int32_t d)
+static void page_turn(uint32_t k, int32_t d)
 {
     const page_t *x = pg_on();
     const char *w = 0;
     uint32_t p = pg_part();
-    if (!x)
-        return 0;
     if (!x->name(p, k))
-        return 1;                        /* (no card: nothing) */
+        return;                          /* (no card: nothing) */
     for (; d && !(w = page_wait(k)); d -= d > 0 ? 1 : -1)
         x->turn(p, k, d > 0 ? 1 : -1);   /* (one detent each: the Studio sends several at once) */
     if (w) {
         foot_say(w);
-        return 1;
+        return;
     }
     if (ROW[pg_row()].lay & LY_HEAR)
         hear_ask();
     ui.redraw |= RG_FOOT | RG_BLOCKS;
-    return 1;
 }
 static void pg_algo(int32_t d)
 {
     uint32_t p, r = pg_at(&p);
     const page_t *x = pg_on();
-    if (r == PG_NONE)
-        return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     if (x->algo && x->algo(d))
         return;
@@ -399,8 +388,6 @@ static void pg_presets(int32_t d)
 {
     const page_t *x = pg_on();
     uint32_t r = pg_row();
-    if (r == PG_NONE)
-        return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     if (!(x->presets && x->presets(d)))
         pattern_pick(d);
@@ -419,7 +406,7 @@ static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went
         return r != 0u;
     }
     x = pg_on();
-    if (!x || !x->white || !x->white(i, 1u))
+    if (!x->white || !x->white(i, 1u))
         return 0;
     ui.pgw[i] = (uint8_t)(pg_row() + 1u);
     ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -428,7 +415,7 @@ static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went
 static int pg_black(uint32_t i)
 {
     const page_t *x = pg_on();
-    if (!x || !x->black)
+    if (!x->black)
         return 0;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return x->black(i);
@@ -436,14 +423,14 @@ static int pg_black(uint32_t i)
 static int pg_slices(void)
 {
     const page_t *x = pg_on();
-    return x && !(x->white && x->white(PG_ASK, 0u));
+    return !(x->white && x->white(PG_ASK, 0u));
 }
 static uint32_t pg_sel(uint32_t bdn, int held)
 {
     static const uint8_t B[4] = {B_REC, B_ARP, B_FX, B_HOME};
     const page_t *x = pg_on();
     uint32_t i, m = 0u;
-    for (i = 0; x && i < 4u; i++) {
+    for (i = 0; i < 4u; i++) {
         int (*f)(void) = i == 0u ? x->clear : i == 1u ? x->copy : i == 2u ? x->onoff : x->view;
         if (!(bdn >> B[i] & 1u))
             continue;
@@ -465,7 +452,7 @@ static uint32_t pg_sel(uint32_t bdn, int held)
 static void pg_load(void)
 {
     uint32_t i;
-    for (i = 0; i < DOORS; i++) {
+    for (i = 0; i < D_KO; i++) {
         const page_t *x = DOOR[i];
 #ifdef PLAT_HOST
         x = pg_trial ? pg_trial : x;

@@ -278,7 +278,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         if (ok && u[3]) {
             int32_t d = (int8_t)u[3];
             if (snd)
-                (void)page_turn(u[2] & 3u, d);   /* (its door's) */
+                page_turn(u[2] & 3u, d);   /* (its door's) */
             else if (fx)
                 ed_fx_turn(u[2], d, 0);
             else if (ui.page == PG_KEQ)
@@ -506,7 +506,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     }
     if (e && d) {
         if (u[4] < 4u)
-            (void)page_turn(u[4], d);
+            page_turn(u[4], d);
         else if (pg == PG_FX)
             ed_fx_turn(u[4], d, sp);
     }

@@ -198,19 +198,7 @@ static uint32_t rain_frame(uint32_t now)
 static uint32_t blk_draws;               /* (0.9.86: the page's strip drawn: the simulator's checks) */
 static uint32_t ed_live_t;              /* (LOAF BREAKER 0.9.43: the editor's LIVE view last asked: the scope kept on) */
 #include "home.c"                        /* (HOME's PERFORM) */
-static void knob_turn(int k, int32_t d)
-{
-    if (page_turn((uint32_t)(k - EN_K1), d))
-        return;                          /* (the line's door, ui/page.c; empty: as below) */
-    if (ui.page == PG_KICK) {
-        kick_knob_turn(k - EN_K1, d);
-        return;
-    }
-    if (KEQ_PG) {             /* LOAF BREAKER: HOME's KICK EQ */
-        keq_turn(k - EN_K1, d);
-        return;
-    }
-}
+static void knob_turn(int k, int32_t d) { page_turn((uint32_t)(k - EN_K1), d); }   /* (the VST's name for it) */
 
 /* a break change (ALGORITHM): its name at once, the break itself at the next bar. Playing, break_poll waits for
  * the bar's last 16th, mutes the break (it runs on, the clock and the drums too), decodes the new one over pcm_a
@@ -655,8 +643,8 @@ static const char *sel_own(uint32_t i)
     static const uint8_t W[DOORS][2] = {[D_KP] = {CT_KICK, 0}, [D_DR] = {CT_DRUM, 0}, [D_DP] = {CT_DROP, 0}, [D_SQ] = {CT_BAR, CT_ROW},
         [D_KQ] = {CT_BANK, CT_KEY}, [D_PL] = {CT_BP, CT_ROW}, [D_FX] = {0, CT_EFFECT}, [D_SP] = {0, CT_EFFECT}};
     const page_t *x = pg_on();
-    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u;
-    if (!x || !(i ? x->clear : x->copy))
+    uint32_t r = pg_row(), d = ROW[r].door;
+    if (!(i ? x->clear : x->copy))
         return 0;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
@@ -664,14 +652,14 @@ static const char *sel_own(uint32_t i)
  * says so, 25 Dec 2026; a bar, a pattern, a bank: SEL + SAVE does) */
 static int sel_paste(void)
 {
-    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u, v = ui.pvoice % PERC_VOICES;
+    uint32_t r = pg_row(), d = ROW[r].door, v = ui.pvoice % PERC_VOICES;
     int32_t c = d == D_KP ? clip_kick : d == D_DR ? (clip_pv == (int8_t)v ? clip_ps : -1) : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : -1;
     return c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DR ? *perc_slot(v) % PERC_MEMS : d == D_DP ? drop_sel() : pl_in());
 }
 static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
 {
     uint32_t r = pg_row();
-    return r < ROWS && ROW[r].door == D_KP && r != R_KFX;
+    return ROW[r].door == D_KP && r != R_KFX;
 }
 static uint32_t home_in;                 /* (when HOME last changed the page, ms: two presses in a hurry land where the first did) */
 static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent: SEL + SELECT, any page */
@@ -767,11 +755,8 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     default:
         break;
     }
-    if (!held_turn(k, d)) {              /* (a key held: its knobs, held.c) */
-        if (kn && !pg_on() && !knob_name((int)i)[0])
-            return;                      /* (rule 1: no card, nothing turned; a door's: page_turn) */
+    if (!held_turn(k, d))                /* (a key held: its knobs, held.c) */
         knob_turn(k, d);
-    }
 }
 /* a PLAY that will give no sound says why, once a PLAY (SPEC 2.0): the speaker shut and nothing else to hear by (a computer on USB
  * records), the pot under 2 %, the break and the kick both at 0 */
@@ -790,7 +775,6 @@ static void input(void)
 {
     uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms() | 1u, i, sel_now = btn >> B_SEL & 1u;   /* (odd: app_frame) */
     uint32_t raw;                        /* (0.9.50: the keys as pressed; keys without SEL WHITE's held) */
-    const page_t *dr;
     uint32_t kdn, kup, bdn, lus = 0u;    /* (lus: KICK › MORE › LEVEL's MATCH ALL stopped by this pass, its kick + 1) */
     uint32_t row, on;                    /* (the line on the screen, the button it is under) */
     int sp;
@@ -833,7 +817,7 @@ static void input(void)
                     rm_free = rm_combo = 0u;
                     rm_t = now;
                     rm_card = 1u;        /* (its card, unless a key or a button comes before it opens: cleared below) */
-                    rm_sel = (uint8_t)(ui.sel_lock | ((LAY_REC_TAP ? pg_row() < ROWS && ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
+                    rm_sel = (uint8_t)(ui.sel_lock | ((LAY_REC_TAP ? ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
                                          /* (a tap means what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't.
                                           * The CUSTOMs: the break step by step alone) */
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
@@ -979,27 +963,9 @@ static void input(void)
         if (kdn & 1u << WK[i] && btn & 1u << B_SEL && !drum_hear_key(i))
             ui.tap_combo = 1u;
     ovl_push();                          /* (ARP's effects, held and latched, any page: a key given away lets its go) */
-    dr = pg_on();
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
-        if (i && (kdn | kup) >> WK[i - 1u] & 1u)
-            dr = pg_on();                /* (that key may have changed the page; else looked up once a pass, not sixteen times) */
         if (((kdn >> WK[i] & 1u) && pg_white(i, 1u)) || ((kup >> WK[i] & 1u) && pg_white(i, 0u)))
             continue;                    /* (a door's; what it leaves are the slices) */
-        if (dr)
-            goto slice;
-        if (LB_NOBRK && kick_keys_page()) {   /* (LOAF KICKER: the keys the kicks on every page, kkeys.c) */
-            if (kdn >> WK[i] & 1u)
-                kk_press(i);
-            continue;
-        }
-        if (drum_hear_key(i)) {          /* LOAF BREAKER: the KICK menu (big or classic, its EQ and FX parts too) and the
-                                          * drums' pages (big or classic), stopped: keys 1-5 play the KICK, SNARE, HAT,
-                                          * CLAP once each (to hear them); playing, they play slices as ever */
-            if (kdn >> WK[i] & 1u)
-                drum_hear(i);
-            continue;
-        }
-    slice:
         if (kdn >> WK[i] & 1u) {
             if (step_entry() && i < n_slices())
                 step_write(i + 2u, (int)i);   /* (29 Nov 2026: SEQ's STEP, stopped: on the step, then the next) */
@@ -1486,7 +1452,7 @@ static void input(void)
     if (btn & 1u << B_SEL)               /* (SEL + REC, ARP, FX, HOME: a door's cleared, copied, on or off, its other view) */
         bdn &= ~pg_sel(bdn, (int)sel_now);
     row = pg_row();
-    on = row < ROWS ? ROW[row].btn : NB;
+    on = ROW[row].btn;
     if (bdn & 1u << B_HOME) {            /* HOME: PERFORM; on PERFORM, KICKS, and back. SEL + HOME: the page's other view */
         if (on != B_HOME) {
             home_in = now;
@@ -1512,13 +1478,13 @@ static void input(void)
     if (bdn & 1u << B_EDIT) {            /* EDIT: the KICK, where it was left; again, the drums, then the BREAK, round. From a drum's row on
                                           * SEQ, that drum. SEL + EDIT: the BREAK at once; again, back where it was */
         static uint8_t ed_r, ed_p;       /* (where SEL + EDIT came from: its line + 1, its part) */
-        uint32_t g = row < ROWS ? ROW[row].grp : 0u, r = R_BP, p = PG_LEFT, k;
+        uint32_t g = ROW[row].grp, r = R_BP, p = PG_LEFT, k;
         if (btn & 1u << B_SEL && row == R_BP) {
             r = ed_r ? ed_r - 1u : pg_left(B_EDIT, 0u);
             p = ed_r ? ed_p : PG_LEFT;
             ed_r = 0u;
         } else if (btn & 1u << B_SEL) {
-            ed_r = (uint8_t)(row < ROWS ? row + 1u : 0u);
+            ed_r = (uint8_t)(row + 1u);
             ed_p = (uint8_t)pg_part();
         } else if (on == B_EDIT) {
             ed_r = 0u;
@@ -1763,9 +1729,8 @@ static void leds(void)
         b |= 1u << B_SEL;
     if (st.playing && plat_ms() - ui.kick_t >= 70u)   /* (LOAF BREAKER TEST: PLAY blinks off on each kick) */
         b |= 1u << B_PLAY;
-    i = pg_row();
-    if (i < ROWS)
-        b |= 1u << ROW[i].btn;           /* (the page's button) */
+    if (!KO_ON)
+        b |= 1u << ROW[pg_row()].btn;    /* (the page's button) */
     if (rm_lock ? (plat_ms() / 250u) & 1u : rm_hold || ui.rec)   /* (REC: lit while it records or is held, blinking while its layer is locked) */
         b |= 1u << B_REC;
     if (fx_mute)                         /* (SEL + FX: the effects silent) */
@@ -1779,7 +1744,7 @@ static void leds(void)
     for (i = 0; i < 11u; i++)
         bkm |= 1u << BK[i];
     kk_ref = 0u, kk_act = -1, kk_off = 0u;
-    if (pg_on() && pg_on()->lit) {       /* (a door's: lit, half lit, or both: dark, the GLOW too) */
+    if (pg_on()->lit) {                  /* (a door's: lit, half lit, or both: dark, the GLOW too) */
         uint32_t m = pg_on()->lit(&st);
         kk_off = wk_bits(m & m >> 16);
         k |= wk_bits(m) & ~kk_off;
@@ -1918,17 +1883,8 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
 {
     const page_t *x = pg_on();
     t[0] = 0;
-    if (x) {
-        if (x->name(pg_part(), (uint32_t)i))
-            x->value(pg_part(), (uint32_t)i, t);
-        return;
-    }
-    if (ui.page == PG_KICK) {
-        kick_value(i, t);
-        return;
-    }
-    if (ui.page == PG_KEQ)
-        keq_value(i, t);
+    if (x->name(pg_part(), (uint32_t)i))
+        x->value(pg_part(), (uint32_t)i, t);
 }
 
 /* the tab bar under the header: the button's name, then the page's parts as tabs (the one you are on lit: the
@@ -2007,7 +1963,7 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
     uint32_t r = pg_row(), n = 0u, i;
     int32_t on = 0, tw = 0, gap, room, x = 2;
     cv_begin(240, 14, C_BLACK);
-    for (i = 0; r < ROWS && i < ROWS && n < 8u; i++)
+    for (i = 0; i < ROWS && n < 8u; i++)
         if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
             on = i == r ? (int32_t)n : on;
             nm[n++] = pg_word(i);
@@ -2022,7 +1978,7 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
         text_in(x, 0, w, 13, nm[i], (int32_t)i == on ? C_BLACK : C_GRAY, 0, 0);
         x += w + gap;
     }
-    cap_part(dom_name(), r < ROWS && pg_parts(r) > 1u ? pg_chip(r, pg_part()) : "");
+    cap_part(dom_name(), pg_parts(r) > 1u ? pg_chip(r, pg_part()) : "");
     cv_blit(0, 30);
 }
 
@@ -2063,28 +2019,13 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
 {
     const page_t *x = pg_on();
     foot_bip = 0u;
-    if (x)
-        return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
-    if (ui.page == PG_KICK && !KCLS_R)
-        return -1.0f;                    /* (the big view: its cards have their bars) */
-    if (ui.page == PG_KICK)
-        return kick_knob_f(i);
-    return -1.0f;
+    return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
 }
 /* the page's knob i (0..3) name, as the foot shows it (LOAF BREAKER 0.9.43: the editor's too) */
 static const char *knob_name(int i)
 {
-    const page_t *x = pg_on();
-    if (x) {
-        const char *n = x->name(pg_part(), (uint32_t)i);
-        return n ? n : "";
-    }
-    const char *name = 0;
-    if (ui.page == PG_KICK)
-        name = kick_knob_name((int)i);
-    else if (ui.page == PG_KEQ)
-        name = KEQ_NAME[ui.keq_part & 1u][i];
-    return name ? name : "";
+    const char *n = pg_on()->name(pg_part(), (uint32_t)i);
+    return n ? n : "";
 }
 /* the foot: the pads, then the page and its knobs with their values */
 static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and the drums' big view: no black keys' row;
@@ -2143,7 +2084,7 @@ static void fc_see(uint32_t i)           /* (is card i dim: after foot_norm, who
 {
     fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;
 }
-static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
+static void page_cards(void)             /* (EDIT's larger cards) */
 {
     uint32_t i;
     char t[16];
@@ -2168,10 +2109,7 @@ static void draw_foot(const brk_status_t *st)
     if (ui.shown == -1 && pg_low())
         pg_chips();
     if (ed && !foot_l && !ui.sel_foot && held_key(1) < 0) {
-        if (pg_on())
-            page_cards();
-        else                             /* (an old part of the KICK's: its cards, as large as they were) */
-            kick_cards();
+        page_cards();
         return;
     }
     {                                    /* (0.9.86, FLEXOR: SEQ, no black keys' row: its cards alone, 34 rows from y 206,
@@ -2282,7 +2220,6 @@ void app_frame(void)
 {
     brk_status_t st;
     const brk_break_t *b;
-    const page_t *dr;
     uint32_t now, hdr, rain_m;
     uint8_t dr_d, dr_h;
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
@@ -2660,10 +2597,8 @@ void app_frame(void)
         brk_status(&ps);
         poly_frame(&ps);
     }
-    dr = pg_on();                        /* (24 Dec 2026: a door's picture is drawn as often as its line says, ROW's ms, and by none of what
-                                          * is asked by a page's name below: LFO's meters had theirs drawn at every pass) */
-    if (dr && now - ui.panel_drawn >= ROW[pg_row()].ms)
-        ui.redraw |= RG_BLOCKS;
+    if (!KO_ON && now - ui.panel_drawn >= ROW[pg_row()].ms)
+        ui.redraw |= RG_BLOCKS;          /* (a page's picture is drawn as often as its line says) */
     brk_fx_watch(ui.page == PG_FX ? fx_foc() : BRK_FX_ALL);   /* (the engine meters that slot alone) */
     {                                    /* the overload guard shed a slot: say so */
         static uint32_t shed_seen;
@@ -2757,8 +2692,8 @@ void app_frame(void)
     kv_poll();                           /* (0.9.83: the kick's and the drums' pictures, a slice further a frame) */
     if (!LB_CUT_DRUMS)
         pw_poll();
-    if (!dr && ui.page == PG_KICK && !KCLS_R && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
-        ui.kscope_drawn = now;           /* (TEST: the KICK menu's live kick, redrawn as it sounds) */
+    if (KO_ON && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
+        ui.kscope_drawn = now;           /* (an old part of the KICK's: as it sounds) */
         ui.redraw |= RG_BLOCKS;
     }
     {                                    /* (LOAF BREAKER: a screen effect's moment on a kick or the drop: the whole
@@ -2813,7 +2748,7 @@ void app_frame(void)
     }
     {                                    /* (24 Dec 2026: a door's page in or out, its heights its own: all again) */
         static uint8_t last_lay;
-        uint8_t l = (uint8_t)(pg_on() ? 128u | pg_lay() : 0u);
+        uint8_t l = (uint8_t)pg_lay();
         if (l != last_lay)
             ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
         last_lay = l;
@@ -2850,16 +2785,8 @@ void app_frame(void)
     }
     if (ui.redraw & RG_BLOCKS) {
         blk_draws++;
-        if (pg_on() && pg_on()->draw) {
-            pg_on()->draw(&st, now);
-            ui.panel_drawn = now;
-        }
-#if LB_BIG
-        else if (ui.page == PG_KEQ)
-            draw_keq();                  /* (the FM-1 never shows it: kick.c) */
-#endif
-        else if (ui.page == PG_KICK)
-            draw_kick(&st);
+        pg_on()->draw(&st, now);
+        ui.panel_drawn = now;
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);

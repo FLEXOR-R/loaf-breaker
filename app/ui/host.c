@@ -425,10 +425,6 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
                 ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
             pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
-            if (GO[i].x == 1u && !pg_on()) {
-                ui.seqv = (uint8_t)SV_SCENE;
-                page_say();
-            }
         } else if (sl < NSEQL) {
             pg_go(R_SQ, 0u);
             ui.seq_brk = 0u;
