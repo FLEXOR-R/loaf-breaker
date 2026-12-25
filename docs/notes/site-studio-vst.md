@@ -46,6 +46,9 @@
   --release X` (Emscripten), `./build.sh --release X`, `python3 base/tools/make_site.py app app/build/loaf-breaker-X.fwsc X SITE`, `python3 tools/site_style.py
   SITE`. **The emulator didn't build** since 24 Dec: ui/page.c's scenario commands named the framing check's variables, which the browser's build hasn't
   (`PLAT_WEB`), and the CI builds it at a release alone. tests/web_build.sh (in tools/ci_rest.sh) reads the same code with the plain compiler, half a second, at every push.
+  **No system header in an app file, the host's lines included** (25 Dec 2026; the Studio's scan had <unistd.h>): base's plat_host.c defines `__attribute__` away before it reads
+  the app, so the header's inline functions come out as the simulator's own (read, confstr ..), each calling itself; nothing shows in the plain simulator, and under the
+  sanitizers none starts. What is needed is declared by hand (studio.c, fork); the same test says when one of the C library's names is the simulator's.
 - **Back to an older LOAF BREAKER** (app/site/older.html, older.js; site_style.py `older`, the Install page once the atelier has taken its copy: install/#older):
   the site had no way back but the GitHub list and a terminal. The steps (a backup, AUTO SAVE off, the .fwsc from the releases), a file chosen, checked as the
   site's own and put in by the installer's `run()` under its own identity, as the atelier's; beside it what an older version reads of today's saves, measured
