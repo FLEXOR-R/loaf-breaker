@@ -99,7 +99,8 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
             if (drop_kick_back)          /* (come in during a build that has a kick of its own: at the drop) */
                 drop_kick_back = (uint8_t)k;
             else if (k - 1u != set.kslot) {
-                msg_keep = (uint8_t)!playing_now();
+                msg_keep = (uint8_t)(!playing_now() || (!MS_NOCHAIN && ch_run >= 0));   /* (a chain playing: its patterns' kicks unsaid,
+                                          * a bar each had KICK n over the name and the tempo most of the time) */
                 kick_mem_go(k - 1u);
                 msg_keep = 0u;
             }
