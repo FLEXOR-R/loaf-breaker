@@ -435,7 +435,10 @@ static void draw_perc(const brk_status_t *st)
     if (sig != pw_sig && !pw_job) {
         pw_job = 1u;
         pw_job_sig = sig;
-        pw_job_ms = ez_idx() ? EZ_MS[ez_idx()] : (uint32_t)brk_clampf(perc_dms(v, perc_voice(v)->decay) * 1.4f, 60.0f, 900.0f);
+        pw_job_ms = ez_idx() ? EZ_MS[ez_idx()] : v == 1u ? 200u : 400u;   /* (a time of its own, twice it when longer: DECAY turned down is
+                                          * a shorter wave; it was 1.4 times the decay, the same width whatever it was) */
+        while (pw_job_ms < 900u && !ez_idx() && (float)pw_job_ms < 1.15f * perc_dms(v, perc_voice(v)->decay))
+            pw_job_ms = pw_job_ms * 2u < 900u ? pw_job_ms * 2u : 900u;
         lu_cancel();
         perc_pic_start(v, perc_voice(v), kv_rgb_n, PW_W, pw_job_ms);
         pw_poll();

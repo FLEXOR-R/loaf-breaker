@@ -69,3 +69,13 @@ pix other ZOOM
 turn K3 -1
 wait 300
 pix same ZOOM_AS_IT_WAS
+# EDIT's drums: DECAY turned down is a shorter wave (its time was 1.4 times the decay: the same width whatever it was, longer to the eye when
+# shorter to the ear). The snare at 220 ms and at 86: x 60 inside the wave, then past its end; x 200 the ground beside it
+pg SNARE 0
+wait 900
+card K3 DECAY=220_MS
+expect_lum 60 105 200 105 30
+turn K3 -15 60
+wait 900
+card K3 DECAY=86_MS
+expect_lum 25 105 60 105 30
