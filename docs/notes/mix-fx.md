@@ -153,3 +153,5 @@
   - The Studio knows them by number: page 2, 0-3 the chain's slots, 4 and 5 the kick's, 6 SPACE (studio.c, tests/edxall.lst). Scenario spacesave; probes sproom, sp0-3, fxlit; command `spaceold a,b,c,d`.
 - **LFO held, on stage** (25 Dec 2026, TEST 3 played by hand): with SEL locked (their black keys' SEL layer under one hand) LFO held + K1 left the hand on LEVELS instead of the page of before: `bw_before` put a page aside under no layer, which only
   "hold to borrow" for every button (LB_BORROW 1) needs. And a page asked for before LFO was quite up (HOME, EDIT) was taken back as it went up: `bw_after` gives the page of before back only while the held button's own page is on the screen. Scenario lfohold.
+- **KIL's LINK TO on the effect's page** (25 Dec 2026, TEST 3 played by hand): KIL let go, LATCH OFF, the effect was heard again but its four cards stayed dimmed until something else drew them: the foot was drawn before `fx_apply` had moved
+  `kil_linked`. `fx_lit` asks `kil_link_now()`. Scenario kilcards.

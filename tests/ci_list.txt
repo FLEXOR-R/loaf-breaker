@@ -138,6 +138,7 @@ ctl
 prexsub
 encfast
 kilmutes
+kilcards                 # (KIL's LINK TO, on the effect's page: its cards lit again)
 breakmix
 plview
 hdrbp

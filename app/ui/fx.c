@@ -130,7 +130,12 @@ static uint32_t fx_ty(uint32_t k) { return fx_sl(k)->type < BRK_NFXT ? fx_sl(k)-
 static int spc_lit(void);
 static int fx_quiet(uint32_t k) { return !LB_CUSTOM && set.novice && k - 2u < 2u; }
 static int fx_on(uint32_t k) { return fx_ty(k) && fx_sl(k)->on && !fx_quiet(k); }
-static int fx_lit(uint32_t k) { return (kil_linked & 7u) == k + 1u ? fx_ty(k) && kil_linked >> 4 & 1u : fx_on(k); }
+static int fx_lit(uint32_t k)            /* (kil_link_now, not kil_linked, which waits for the next pass: KIL let go, LATCH OFF, the slot's four
+                                          * cards stayed dimmed with the effect heard again, 25 Dec 2026) */
+{
+    uint32_t l = kil_link_now();
+    return (l & 7u) == k + 1u ? fx_ty(k) && l >> 4 & 1u : fx_on(k);
+}
 static int fx_some(void)
 {
     uint32_t k, n = set2.kil_link & KIL_LON ? kil_link_n() : 0u;
