@@ -69,6 +69,8 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - Not to propose again: in kicks, vowels, FM / metal, room, width, "wah", acid; LOAF KICKER 2; for room, the Studio's SysEx,
   the splash, FONT_B. When something new disappoints at first, make its settings reach further rather than take it out;
   functions leave the public firmware only with FLEXOR's yes, each with what it frees and what replaces it.
+- **A knob always turns** (FLEXOR, 25 Dec 2026: "J'aime pas trop le délire des paramètres grisés"): its value moves, shows and is saved whatever is off, the header says what isn't heard and why; grey only
+  where nothing can move (another setting or the mode in play decides). A turn never switches anything on or off by itself (ui.md, *A knob turns*).
 - Pick with knobs, never with unnumbered white keys. A held black key leaves K3 to the page when it can. SEL must be held to
   copy (not locked). A drop lands at the loop's end, a break change makes no gap. No jump of a value or a sound that a hand
   didn't make.
@@ -85,12 +87,11 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   whole and nothing removed exists: branch evo/a, draft LOAF BREAKER PERSO evo (evolution.md).
 - **The next LOAF BREAKER** (one for everybody, 62 pages, each button one row of tabs): built on branch `next` (pushed as perso/next) and its BLACK
   `next-black` (perso/next-black, made again from it each time, force-pushed). Each push of perso/next-black feeds the first card of the site's atelier,
-  where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B: FLEXOR played it forty
-  minutes on one FM-1 on the evening of 24 Dec (its newer fm1-base, smaller stacks and rebuilt update loader hold on the machine). TEST 2
-  (next a15d74d9: the kick's new menu, its engine repaired) was out from 04:16 UTC on 25 Dec, not a word on it yet. **TEST 3 is out** (25 Dec
-  2026, 09:10 UTC, FLEXOR asked for it: next 57586075, next-black 942221a0): the mix, FX with SPACE, SPLIT and CHAOS, ARP's keys and knobs,
-  EDIT's BREAK, the drums, GLO's four pages. Left: a new FM-1's first start, the old code out, the site and the Studio (TEST 4). Its notes are
-  on that branch (docs/notes/evolution.md). dev takes it only when it is whole.
+  where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B: forty minutes on one FM-1 on the evening of 24 Dec (its newer
+  fm1-base, smaller stacks and rebuilt update loader hold on the machine). TEST 3: tried quickly on 25 Dec. **VERSION 4 (25 Dec 2026) ends the
+  reorganisation**: every page, the old code out, a new FM-1's eight tracks, the site and the Studio, and no more greyed settings. Its notes are on that
+  branch (docs/notes/evolution.md, *VERSION 4*). What is left: FLEXOR's arrangements after playing it, in lighter sessions; their answers (evolution.md);
+  dev takes it when they say so.
 
 ## Layout
 
