@@ -66,28 +66,35 @@ static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black 
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 
-static void ovl_keys(uint32_t keys, uint32_t kdn)   /* every input: the white keys on the page, then the engine */
+/* EFFECTS (24 Dec 2026: its door): the sixteen white keys an effect each over what plays, on while held, any together; LATCH: a press on, a
+ * press off. The one touched last is in hand: K1-K4 are its, ALGORITHM walks them unheard, and the ARP key touched last plays it */
+static void ov_hand(uint32_t e)
 {
-    uint32_t i, held = 0u;
-    if (ui.page == PG_OVL && ui.opage == 0u && !pg_on())   /* (ARP EFFECTS: the keys; BLACK KEYS, MORE: none; a door there: by its `white`) */
-        for (i = 0; i < 16u; i++) {
-            if (kdn >> WK[i] & 1u && ovl_ok(i)) {
-                arpk_set_fx(arpk_focus(), i);   /* (0.9.45: the ARP key touched last plays it) */
-                set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | i);
-                set_dirty = 1u;
-                if (set.ovl_latch && i != OV_RISE)   /* (0.9.95: RISE never latches) */
-                    ovl_latched ^= 1u << i;
-                app_say(OVL_NAME[i], set.ovl_latch && i != OV_RISE ? (ovl_latched >> i & 1u ? "ON" : "OFF") : "");
-                ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (K1: its amount) */
-            }
-            if ((!set.ovl_latch || i == OV_RISE) && keys >> WK[i] & 1u)
-                held |= 1u << i;
-        }
-    if (held != ovl_held)
-        ui.redraw |= RG_BLOCKS;
-    ovl_held = held;
-    ovl_push();
+    arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
+    set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
+    set_dirty = 1u;
 }
+static int ov_white(uint32_t i, uint32_t down)
+{
+    uint32_t b = 1u << (i & 15u);
+    if (i == PG_ASK)
+        return 1;
+    if (!down)
+        ovl_held &= ~b;
+    else if (ovl_ok(i)) {
+        int lat = set.ovl_latch && i != OV_RISE;   /* (0.9.95: RISE never latches) */
+        ov_hand(i);
+        if (lat)
+            ovl_latched ^= b;
+        else
+            ovl_held |= b;
+        app_say(OVL_NAME[i], lat ? (ovl_latched & b ? "ON" : "OFF") : "");
+    }
+    ovl_push();
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 1;
+}
+static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl_latched | ovl_pad_bits(); }
 /* ------------------------------------------------ BLACK KEYS (LOAF BREAKER) --- */
 /* LOAF BREAKER (11 Nov 2026, FLEXOR): ARP's second tab, EXPERT's: the black keys' layout. K1 the PRESET (CHOPPAH,
  * FLEXOR LAYOUT, CUSTOM), K2 the KEY (or a black key pressed: it picks itself, nothing played), K3 its EFFECT (any of
@@ -503,20 +510,88 @@ static void draw_bk(void)
     }
 }
 
-static void ovl_value(int i, char *t);
-static void ovl_step(int32_t d)          /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before,
-                                          * round, nothing played; the ARP key's too, as a key touched here) */
+static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before, round, nothing played) */
 {
-    uint32_t e = ovl_next(ovl_last, d);
-    char t[16];
-    arpk_set_fx(arpk_focus(), e);
-    set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
-    set_dirty = 1u;
+    ov_hand(ovl_next(ovl_last, d));
     ovl_push();
-    ovl_value(0, t);
-    app_say(OVL_NAME[e], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    app_say("EFFECT", OVL_NAME[ovl_last]);
+    return 1;
 }
+/* the effect in hand's four: KICK X2 X4 TRI have LATCH alone (the kick's own rolls: no amount, no route) */
+static const char *ov_name(uint32_t p, uint32_t k)
+{
+    int tk = ovl_time_kind(ovl_last);
+    (void)p;
+    return k == 3u ? (ovl_last == OV_RISE ? "RETURN" : "LATCH") : ovl_last >= OV_KX2 ? 0 : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
+           tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
+}
+static void ov_value(uint32_t p, uint32_t k, char *t)
+{
+    (void)p;
+    if (!k) {
+        int_text(set.ovl_amt[ovl_last], t);
+        text_cat(t, " %");
+        return;
+    }
+    text_cat(t, k == 1u ? ARP_THRU[arp_route(ovl_last)] : k == 2u ? (ovl_time_kind(ovl_last) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
+             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ovl_last == OV_RISE ? rise_ret_name() : set.ovl_latch ? "ON" : "OFF");
+}
+static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)set.ovl_amt[ovl_last] * 0.01f; }
+static void ov_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    (void)p;
+    if (!k)
+        set.ovl_amt[ovl_last] = (uint8_t)clamp((int32_t)set.ovl_amt[ovl_last] + d * 2, 0, 100);
+    else if (k == 1u)                    /* (0.9.50, FLEXOR: each effect its own) */
+        arp_thru_turn(ovl_last, d);
+    else if (k == 2u) {
+        if (ovl_time_kind(ovl_last) == 1)
+            set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
+        else
+            sweep_turn(d);
+    } else if (ovl_last == OV_RISE)
+        rise_ret_turn(d);
+    else {
+        set.ovl_latch = d > 0;
+        if (d < 0)
+            ovl_latched = 0u;            /* (back to held: what was latched lets go) */
+    }
+    changed();
+    ovl_push();
+}
+/* the picture: sixteen tiles in key order, four by four: the effect's name, under it what it takes when it isn't ALL and its key's number,
+ * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white */
+static void ov_draw(const brk_status_t *st, uint32_t now)
+{
+    uint32_t band, i, on = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
+    char t[4];
+    (void)st, (void)now;
+    for (band = 0; band < 2u; band++) {
+        cv_begin(240, 52, C_BLACK);
+        for (i = band * 8u; i < band * 8u + 8u; i++) {
+            int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
+            int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
+            cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
+            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
+            if (!ovl_ok(i))              /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
+                continue;
+            t[0] = 0;
+            int_text((int32_t)i + 1, t);
+            text_in(x + 1, y + 1, 55, 11, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
+            text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
+            if (i >= OV_KX2)
+                continue;
+            if (arp_route(i))
+                text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(i)], lit ? C_BLACK : C_AMB, 0, 1);
+            cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : C_LINE);
+            cv_rect(x + 3, y + 21, (int32_t)set.ovl_amt[i] * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
+        }
+        cv_blit(0, 88u + band * 52u);
+    }
+}
+static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value, .norm = ov_norm, .turn = ov_turn, .algo = ov_algo,
+    .white = ov_white, .lit = ov_lit, .draw = ov_draw};
+
 static void mo_value(int i, char *t);   /* (0.9.85: ARP › MOTION, motion.c) */
 static void mo_turn(int i, int32_t d);
 static void draw_motion(void);
@@ -554,27 +629,9 @@ static void ovl_value(int i, char *t)
         bk_value(i, t);
         return;
     }
-    if (ui.opage) {
-        t[0] = 0;
-        return;
-    }
-    if (i == 0) {
-        int_text(set.ovl_amt[ovl_last & 15u], t);
-        text_cat(t, " %");
-    } else if (i == 1)                   /* (0.9.50, FLEXOR: K2 this effect's THRU: BREAK, KICK, THRU; K3 its RATE or
-                                          * SWEEP, the one it has) */
-        text_cat(t, ARP_THRU[arp_route(ovl_last)]);
-    else if (i == 2) {
-        int tk = ovl_time_kind(ovl_last);
-        text_cat(t, tk == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : tk == 2 ? OVL_SWEEP_NAME[set.ovl_sweep & 3u] : "-");
-    } else if (ovl_last == OV_RISE)
-        text_cat(t, rise_ret_name());    /* (0.9.95: RISE's K4 RETURN) */
-    else
-        text_cat(t, set.ovl_latch ? "ON" : "OFF");
 }
 static void ovl_turn(int i, int32_t d)
 {
-    char t[16];
     if (!LB_CUT_MOTION && ui.opage == 6u) {
         ms_turn(i, d);
         return;
@@ -596,41 +653,10 @@ static void ovl_turn(int i, int32_t d)
         bk_turn(i, d);
         return;
     }
-    if (ui.opage)
-        return;
-    if (i == 0) {
-        uint8_t *a = &set.ovl_amt[ovl_last & 15u];
-        *a = (uint8_t)clamp((int32_t)*a + d * 2, 0, 100);
-    } else if (i == 1) {
-        arp_thru_turn(ovl_last, d);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    } else if (i == 2 && ovl_time_kind(ovl_last) == 1)
-        set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + (d > 0 ? 1 : -1), 0, 3);
-    else if (i == 2 && ovl_time_kind(ovl_last) == 2)
-        sweep_turn(d);
-    else if (i == 2)
-        return;
-    else if (ovl_last == OV_RISE)
-        rise_ret_turn(d);
-    else {
-        set.ovl_latch = d > 0 ? 1u : 0u;
-        if (!set.ovl_latch)
-            ovl_latched = 0u;            /* (back to held: what was latched lets go) */
-    }
-    changed();
-    ovl_push();
-    ovl_value(i, t);
-    app_say(i == 0 ? OVL_NAME[ovl_last & 15u] : i == 2 ? (ovl_time_kind(ovl_last) == 1 ? "RATE" : "SWEEP") : ovl_last == OV_RISE ? "RETURN" : "LATCH", t);
-    ui.redraw |= RG_BLOCKS;
 }
 
-/* the OVERLAY page's strip: sixteen cards in key order, four by four; one sounding lit, one latched outlined amber,
- * the one K1 tunes outlined white; each with a bar of its amount and its key */
 static void draw_ovl(void)
 {
-    uint32_t band, i, on = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
-    char t[4];
     if (!LB_CUT_MOTION && ui.opage == 6u) {   /* (0.9.86: M SET) */
         draw_mset();
         return;
@@ -649,35 +675,8 @@ static void draw_ovl(void)
         draw_assign();
         return;
     }
-    if (ui.opage >= 1u) {                /* (BLACK KEYS; 0.9.49 SEL KEYS) */
-        draw_bk();
-        return;
-    }
-    for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
-        for (i = band * 8u; i < band * 8u + 8u; i++) {
-            int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
-            int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
-            if (!ovl_ok(i)) {            /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
-                cv_rect(x, y, 57, 24, C_LINE);
-                cv_rect(x + 1, y + 1, 55, 22, C_BLACK);
-                continue;
-            }
-            cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
-            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
-            t[0] = 0;
-            int_text((int32_t)i + 1, t);
-            cv_text(x + 4, y + 1, &FONT_XS, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY);
-            cv_text(x + 54 - text_w(&FONT_T, t), y + 12, &FONT_T, t, lit ? C_BLACK : C_DIM);   /* its key */
-            if (arp_route(i))            /* (0.9.50: its THRU, BREAK or KICK alone) */
-                cv_text(x + 4, y + 12, &FONT_T, arp_route(i) == 1u ? "BREAK" : "KICK", lit ? C_BLACK : C_AMB);
-            cv_rect(x + 4, y + 18, 34, 2, lit ? C_BLOCK_HI : C_LINE);                         /* its amount */
-            cv_rect(x + 4, y + 18, (int32_t)set.ovl_amt[i] * 34 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
-        }
-        cv_blit(0, 88u + band * 52u);
-    }
+    draw_bk();
 }
 
-/* its doors (ui/page.h), empty: today's code answers. S5's to fill */
-static const page_t OV_DOOR = {0};
+/* its door (ui/page.h), empty: today's code answers */
 static const page_t KY_DOOR = {0};

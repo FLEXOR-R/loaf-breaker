@@ -5,9 +5,9 @@
 /* -------------------------------------------------- the pads' own settings --- */
 static void ovl_push(void);              /* (ovl.c) */
 static const char *const THRU_NAME[4] = {"BOTH", "BREAK", "KICK", "BOTH"};   /* VINYL's THRU */
-static const char *const ARP_THRU[4] = {"THRU", "BREAK", "KICK", "THRU"};   /* (0.9.29, FLEXOR: what the ARP's effects take,
-                                          * ovl_pad 6-7: 0 the whole mix, 1 the break, 2 the kick; also LFO's LEVELS K4, SENDS K3) */
-static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, THRU in that order (FLEXOR); 0.9.50, FLEXOR: each
+static const char *const ARP_THRU[4] = {"ALL", "BREAK", "KICK", "ALL"};   /* (0.9.29, FLEXOR: what an ARP effect takes: 0 the whole mix,
+                                          * 1 the break, 2 the kick: EFFECTS' K2 TAKES) */
+static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, ALL in that order (FLEXOR); 0.9.50, FLEXOR: each
                                           * effect its own (app.c arp_route), saved */
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: no kick: BREAK, THRU) */
@@ -17,8 +17,6 @@ static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, THRU in that 
     uint32_t c = AT[clamp((int32_t)POS[arp_route(e)] + (d > 0 ? 1 : -1), 0, 2)];
 #endif
     arp_route_set(e, c);
-    set_dirty = 1u;
-    app_say(OVL_NAME[e & 15u], ARP_THRU[c]);
 }
 /* LOAF BREAKER (0.9.45, FLEXOR): every black key set to ARP is its own: its effect and its LATCH, several sounding at
  * once (THRU, ON / OFF, RATE, SWEEP and each effect's amount shared). Kept in rsv2 (v0.52's fills' bytes), tagged

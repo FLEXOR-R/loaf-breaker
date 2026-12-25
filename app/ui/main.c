@@ -1059,7 +1059,7 @@ static void input(void)
                                           * after it no click, no card; SEL WHITE's shortcuts gone in 0.9.71, FLEXOR) */
         if (kdn & 1u << WK[i] && btn & 1u << B_SEL && !drum_hear_key(i))
             ui.tap_combo = 1u;
-    ovl_keys(keys, kdn);                 /* the OVERLAY page's white keys (and the latched ones, any page) */
+    ovl_push();                          /* (ARP's effects, held and latched, any page: a key given away lets its go) */
     dr = pg_on();
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
         if (i && (kdn | kup) >> WK[i - 1u] & 1u)

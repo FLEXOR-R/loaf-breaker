@@ -421,7 +421,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
     case D_FX: foot_say(FX_MORE); break;
-    case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
     case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
         if (r == R_SY)
             notes_ch_turn(d);
