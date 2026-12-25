@@ -241,3 +241,5 @@
   wanted. Its room is prep_breaks.py's own sum (seven sets: 0 byte off) on VERSION 6 without its bank, 386,259 B of 581,564. Beside today's five, 46.4 KB are left: every slow
   break fits as the sixth but the two at 100 BPM (DRUMMER, LIFECOU: 48.5 KB); THINK 114 leaves 3.4 KB, BEASTY 127 8.2 KB, BUCK 120 (one bar) 26 KB. When they say
   "breaks choisis": read the store, then what is listed just above.
+  FLEXOR, the same day: "Je pensais a un break a minimum 145 jusqu'à plus haut, je répondrai a l'artefact après": the sixth is 145 BPM or more; the page opens on those
+  (115 of 132). Any of them fits beside the five: 11.3 to 13.4 KB left at 145, about 16 at 160, 17 at 165.
