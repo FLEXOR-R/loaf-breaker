@@ -30,7 +30,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   TAIL's END, left of OFF, **AIR** (the tail over before the next kick); GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
   saved past there stays until you turn it).
-- Four black-key functions, a new row of the grid (ARP › KEYS): **MOD** (the kick's modes off and
+- Four black-key functions (ARP › KEYS): **MOD** (the kick's modes off and
   on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
 - A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
   if you want them back.
@@ -52,7 +52,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - HOME, KICKS: K2 has one more choice, after REPLACE: **R KILL**. A held key's rhythm replaces the pattern's kicks, and the
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
-  K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › KEYS).
+  K1 BAND, K2 GAIN, K4 FREQ.
 - MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
   break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
   RAISED as before.
@@ -64,8 +64,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - Repairs: a pattern chain stopped on its second place starts again in time (it played its first place twice), and a
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
-  drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › KNOBS' PRESET
-  1-4 are stored by SAVE. SEL tapped alone lists the right shortcuts on
+  drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
   longer pushes the pattern's number, or REC, under the level meter.
 - **One way to go around, the same on every page.** SELECT turns the tabs on top, ALGORITHM the row under them (the kick's parts, SEQ's rows, a
@@ -134,3 +133,13 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   effects at once). What you had set on the pages before stays as you left it: YOURS, or a + after the name, until you turn its knob.
 - **RESET, seven things instead of twenty-one**, each told on the page before you do it: THIS KICK, ALL KICKS, THE DRUMS, FX AND MIX, KEYS AND KNOBS, WIPE MEMORY,
   EVERYTHING. K1 picks, K4 five clicks to the right, then GLO. Nothing the page doesn't name is touched; your own breaks stay through all of them.
+- **ARP, three tabs**: EFFECTS (THRU is **TAKES**: BREAK, KICK or ALL, written on each tile), **KEYS** and **KNOBS**, where six pages were. ALGORITHM walks what a key or
+  a knob does alone, with SEL, with REC. Press a black key on KEYS: it is the one in hand, and it plays. K4 there is an ARP key's effect, an NTE key's note, or what the rolls take.
+- **Turning LAYOUT never costs you your keys**: CHOPPAH and FLEXOR are only read, YOURS (CUSTOM until now) is as you left it when you come back, its ARP effects too.
+- **The keys of a new FM-1** (LOAF, and yours after GLO › RESET, KEYS AND KNOBS): FLEXOR's own three layers. Alone the rolls, BRK SEQ, CHAOS, the kick's doubles and KIL;
+  with SEL the break (CHOP, DUB, JET, GATE, DIVE, FILTER, VINYL), with REC the kick (AIR, PRE EQ, XSUB, DRIVE, DISTO, KILL BREAK). Yours don't move.
+- **A black key that does nothing says why**, once a press: DRIVE IS OFF: EDIT, DIST; NO KICK IN P5: SEQ; CHAOS IS AT 0: K3 (it is a knob of the key: keep holding it).
+- Held: R8 R16 R32 leave K3 to the page; SPL's bars are one knob and it has B PITCH; KIL's LINK TO says what is in the slot (FX1 EQ). FX with the ARP key held is gone: EFFECTS has it all.
+- **KNOBS**: every function your knobs can turn on one picture, the ones you chose tagged K1 to K4, in the words of the kick's pages (GAIN, TYPE, SCREECH, TONE). The styles and
+  PRESET 1 to 4 of before are gone; each kick keeps its own four, as it did.
+- Eight functions have left the list of a key (HRM, SCK, D+, DEN, PNC, GRT, HIT, SUB). A key of yours that has one keeps it, its name and its knobs.

@@ -1221,10 +1221,10 @@ static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "H
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
                                             "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP",
                                             "KICKS OFF", "DISTO", "SUB FX", "DRIVE", "KICKS X2",
-                                            "KICKS X4", "KICK TRIPLETS", "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT",
+                                            "KICKS X4", "TRIPLETS", "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT",
                                             "KICK", "SNARE", "HAT", "CLAP", "XSUB", "MOTION", "PRE EQ",
-                                            "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                            "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARM", "SCREAM",
+                                            "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "CHAOS FILL",
+                                            "BRK SEQ", "BRK SEQ", "BREAK TIME", "HARM", "SCREAM",
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
                                             "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BREAK MIX", "NOTE", "MID EQ"
 #if LB_KM2

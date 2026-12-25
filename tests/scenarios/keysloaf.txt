@@ -1,0 +1,350 @@
+# LOAF BREAKER, LAYOUT (24 Dec 2026, SPEC 2.7, 3.1): which layout is read, CHOPPAH, FLEXOR or YOURS, and no more. YOURS's three layers survive the
+# walk end to end, to the byte, the effects of its ARP keys with them (FLEXOR LAYOUT has two of its own on keys 5 and 9). LOAF is a word on
+# the card, while YOURS holds the keys of a new FM-1: GLO, RESET, KEYS AND KNOBS writes them, key for key; one changed, and it reads YOURS.
+wait 4200
+bkput 1 GAT
+bkput 2 FRZ
+bkput 3 ARP
+bkput 4 KCK
+bkput 5 ARP
+bkput 6 CRK
+bkput 7 MEQ
+bkput 8 HLF
+bkput 9 ARP
+bkput 10 NTE
+bkput 11 KIL
+bkput S1 REV
+bkput S2 X2
+bkput S3 ARP
+bkput S4 R8
+bkput S5 SCR
+bkput S6 WRK
+bkput S7 RND
+bkput S8 SDR
+bkput S9 BTM
+bkput S10 ARP
+bkput S11 MOD
+bkput S12 XSB
+bkput R1 DUB
+bkput R2 SHR
+bkput R3 BSQ
+bkput R4 PEQ
+bkput R5 DST
+bkput R6 DRV
+bkput R7 KIL
+bkput R8 X4
+bkput R9 TRI
+bkput R10 AIR
+bkput R11 SPL
+bkput R12 FLT
+bkput R13 VNL
+arpfx 3 BOOM
+arpfx 5 GATE
+arpfx 9 PAN
+arpfx 10 RADIO
+go BLACK
+wait 100
+card K1 LAYOUT=YOURS
+yours keep
+# to CHOPPAH and back, a detent at a time, then in one turn past each end
+turn K1 -1 20
+wait 60
+card K1 LAYOUT=FLEXOR
+expect bk_pre 1
+card K3 FUNCTION=ROLL_1/8
+# FLEXOR LAYOUT's own keys 5 and 9: RISE, CHOP
+turn K2 4 10
+wait 60
+card K4 EFFECT=RISE
+turn K2 4 10
+wait 60
+card K4 EFFECT=CHOP
+turn K1 -1 20
+wait 60
+card K1 LAYOUT=CHOPPAH
+expect bk_pre 0
+turn K1 -3 20
+wait 60
+expect bk_pre 0
+turn K1 1 20
+wait 60
+card K1 LAYOUT=FLEXOR
+turn K1 1 20
+wait 60
+card K1 LAYOUT=YOURS
+yours same
+sum keep
+turn K1 -9 5
+turn K1 9 5
+wait 60
+expect bk_pre 2
+yours same
+sum same WALKED
+# saved on FLEXOR LAYOUT, the power off and on, then YOURS again: as it was
+turn K1 -1 20
+wait 60
+tap SAVE
+wait 1500
+reboot
+wait 4200
+go BLACK
+wait 100
+card K1 LAYOUT=FLEXOR
+turn K1 1 20
+wait 60
+card K1 LAYOUT=YOURS
+yours same
+# FUNCTION on a ready layout would make YOURS its copy: never over keys the player chose. It waits, and says what comes first
+turn K1 -2 20
+wait 60
+card K1 LAYOUT=CHOPPAH
+turn K3 2 20
+wait 60
+foot YOURS FIRST: K1
+expect bk_pre 0
+yours same
+wait 1700
+turn K1 2 20
+wait 60
+yours same
+# RESET, KEYS AND KNOBS: the keys of a new FM-1, the word LOAF
+go RESET
+wait 200
+turn K1 -12 10
+turn K1 4 10
+wait 100
+card K1 WHAT=KEYS_AND_KNOBS
+turn K4 5 10
+wait 100
+tap GLO
+wait 3500
+go BLACK
+wait 100
+card K1 LAYOUT=LOAF
+yours other
+yours keep
+pg KEYS 0
+turn K2 -20 5
+wait 40
+card K2 KEY=1
+card K3 FUNCTION=ROLL_1/8
+turn K2 1 5
+wait 20
+card K2 KEY=2
+card K3 FUNCTION=ROLL_1/16
+turn K2 1 5
+wait 20
+card K2 KEY=3
+card K3 FUNCTION=ROLL_1/32
+turn K2 1 5
+wait 20
+card K2 KEY=4
+card K3 FUNCTION=BRK_SEQ
+turn K2 1 5
+wait 20
+card K2 KEY=5
+card K3 FUNCTION=CHAOS
+turn K2 1 5
+wait 20
+card K2 KEY=6
+card K3 FUNCTION=TRIPLETS
+turn K2 1 5
+wait 20
+card K2 KEY=7
+card K3 FUNCTION=KICKS_X4
+turn K2 1 5
+wait 20
+card K2 KEY=8
+card K3 FUNCTION=KICKS_X2
+turn K2 1 5
+wait 20
+card K2 KEY=9
+card K3 FUNCTION=ARP
+card K4 EFFECT=LO-FI
+turn K2 1 5
+wait 20
+card K2 KEY=10
+card K3 FUNCTION=CHAOS_FILL
+turn K2 1 5
+wait 20
+card K2 KEY=11
+card K3 FUNCTION=KICKS_OFF
+pg KEYS 1
+turn K2 -20 5
+wait 40
+card K2 KEY=1
+card K3 FUNCTION=ROLL_1/8
+turn K2 1 5
+wait 20
+card K2 KEY=2
+card K3 FUNCTION=ROLL_1/16
+turn K2 1 5
+wait 20
+card K2 KEY=3
+card K3 FUNCTION=ROLL_1/32
+turn K2 1 5
+wait 20
+card K2 KEY=4
+card K3 FUNCTION=ARP
+card K4 EFFECT=CHOP
+turn K2 1 5
+wait 20
+card K2 KEY=5
+card K3 FUNCTION=DUB
+turn K2 1 5
+wait 20
+card K2 KEY=6
+card K3 FUNCTION=ARP
+card K4 EFFECT=JET
+turn K2 1 5
+wait 20
+card K2 KEY=7
+card K3 FUNCTION=GATE
+turn K2 1 5
+wait 20
+card K2 KEY=8
+card K3 FUNCTION=ARP
+card K4 EFFECT=DIVE
+turn K2 1 5
+wait 20
+card K2 KEY=9
+card K3 FUNCTION=FILTER
+turn K2 1 5
+wait 20
+card K2 KEY=10
+card K3 FUNCTION=VINYL_BREAK
+turn K2 1 5
+wait 20
+card K2 KEY=11
+card K3 FUNCTION=KICKS_OFF
+turn K2 1 5
+wait 20
+card K2 KEY=OCT-
+card K3 FUNCTION=SPLIT
+turn K2 1 5
+wait 20
+card K2 KEY=OCT+
+card K3 FUNCTION=BREAK_MIX
+pg KEYS 2
+turn K2 -20 5
+wait 40
+card K2 KEY=1
+card K3 FUNCTION=TRIPLETS
+turn K2 1 5
+wait 20
+card K2 KEY=2
+card K3 FUNCTION=KICKS_X4
+turn K2 1 5
+wait 20
+card K2 KEY=3
+card K3 FUNCTION=KICKS_X2
+turn K2 1 5
+wait 20
+card K2 KEY=4
+card K3 FUNCTION=KICK_AIR
+turn K2 1 5
+wait 20
+card K2 KEY=5
+card K3 FUNCTION=ROLL_SUB
+turn K2 1 5
+wait 20
+card K2 KEY=6
+card K3 FUNCTION=PRE_EQ
+turn K2 1 5
+wait 20
+card K2 KEY=7
+card K3 FUNCTION=XSUB
+turn K2 1 5
+wait 20
+card K2 KEY=8
+card K3 FUNCTION=DRIVE
+turn K2 1 5
+wait 20
+card K2 KEY=9
+card K3 FUNCTION=DISTO
+turn K2 1 5
+wait 20
+card K2 KEY=10
+card K3 FUNCTION=KILL_BREAK
+turn K2 1 5
+wait 20
+card K2 KEY=11
+card K3 FUNCTION=KICKS_OFF
+turn K2 1 5
+wait 20
+card K2 KEY=OCT-
+card K3 FUNCTION=SPLIT
+turn K2 1 5
+wait 20
+card K2 KEY=OCT+
+card K3 FUNCTION=BREAK_MIX
+# (LO-FI TAKES BREAK; X2 X4 TRI and KIL stop with the finger; REC + K1-K4 PRE MID, its FREQ, DRUM FLT, X FREQ; SEL's DRIVE TYPE DECAY DISTO)
+bkput 1 KIL
+key b0 down
+wait 60
+hcard K1 LATCH=OFF
+hcard K2 MUTES=KICKS
+key b0 up
+wait 60
+bkput 1 R8
+key b5 down
+wait 60
+hcard K1 LATCH=OFF
+key b5 up
+wait 60
+pg KNOBS 0
+card K1 SEL_+_K1=DRIVE
+card K2 SEL_+_K2=TYPE
+card K3 SEL_+_K3=SUB_DECAY
+card K4 SEL_+_K4=DISTO
+pg KNOBS 1
+card K1 REC_+_K1=PRE_MID
+card K2 REC_+_K2=PRE_MID_FREQ
+card K3 REC_+_K3=DRUM_FLT
+card K4 REC_+_K4=X_FREQ
+pg KNOBS 2
+card K1 HOME_K4=SUB_DECAY
+yours same
+# one key given another function: YOURS; given back: LOAF; an ARP key's effect the same
+pg KEYS 0
+turn K2 -20 5
+wait 20
+card K1 LAYOUT=LOAF
+turn K3 1 5
+wait 20
+card K1 LAYOUT=YOURS
+turn K3 -1 5
+wait 20
+card K1 LAYOUT=LOAF
+turn K2 8 5
+wait 20
+turn K4 1 5
+wait 20
+card K1 LAYOUT=YOURS
+turn K4 -1 5
+wait 20
+card K1 LAYOUT=LOAF
+# LOAF's keys are nobody's: a ready layout's key given a function makes YOURS its copy, its three layers
+turn K1 -1 20
+wait 60
+card K1 LAYOUT=FLEXOR
+turn K2 -20 5
+wait 20
+bkto GAT
+wait 60
+card K1 LAYOUT=YOURS
+expect bk_pre 2
+turn K2 3 5
+wait 20
+card K3 FUNCTION=DUB
+turn K2 1 5
+wait 20
+card K4 EFFECT=RISE
+turn K2 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+pg KEYS 2
+turn K2 -20 5
+turn K2 9 5
+wait 20
+yours other

@@ -2,6 +2,28 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ARP, KEYS: one tab for the three layers** (25 Dec 2026, the next LOAF BREAKER, SPEC 2.7, 3.1, 3.2; ovl.c `ky_*`, KY_DOOR; the pages BLACK, SEL BLK, REC BLK and their `bk_turn`, `BK_GRID`,
+  `BKG_*` are gone). A part a layer: 0 PLAIN, 1 SEL +, 2 REC +; key j 0..10, 11 OCT-, 12 OCT+ (parts 1 and 2). `ky_raw(p, j)` what it does as written in the layout in use, 1 + BKF_*, 0 its own;
+  `ky_fn` what it plays; `ky_at` its byte in YOURS (set.bkeys.bk[2 + j], one less than the others; kx2.selk; rl_at; set2.oct, the player's own on every layout). Nothing saved moved, no new value.
+  - LAYOUT (`ky_layout`) writes bk[1] and no more: 0 CHOPPAH, 1 FLEXOR, 2 YOURS (CUSTOM until then). FLEXOR LAYOUT has two ARP effects of its own (keys 5 RISE, 9 CHOP) and a key's effect is one for
+    every layout: YOURS's two are put aside as it is picked and given back as it is left (kx2.rsv[50] FLAY_PTAG 0x9B, [51] a nibble each: the REC button's function until 0.9.92, read by nobody). Until then
+    LAYOUT walked end to end left key 9 on CHOP. Scenario keysloaf, and the three layers of FLEXOR's backup, walked twice: the same bytes.
+  - FUNCTION on a ready layout makes YOURS its copy (`bk_custom_of`, its three layers on FLEXOR's), only while YOURS holds nobody's keys (`ky_yours`: CHOPPAH's start, or LOAF); else the card waits:
+    YOURS FIRST: K1 (`ky_keep`). Until then one detent of K3 on CHOPPAH wrote over the player's layout.
+  - The grid is `KY_FN`: BREAK 20, KICK 17, DRUMS 7 (`KY_FAM`, the Studio's table 6: a row's family; ten a row, edx_view kind 1). HRM SCK D+ DEN PNC GRT HIT SUB, MOT SCH MBD are off it: a key that has one plays it,
+    shows its name, and FUNCTION finds it again past the end (`wheel_step`). BKF_* never move. K4: EFFECT, NOTE, or ROLLS (what R8 R16 R32 roll: set.pads.rsv[0], LFO, ROUTING until then).
+  - A black key pressed there picks itself and does its job (it was swallowed); OCT- and OCT+ too, on the two layers. `bkto NAME`, `bkput K NAME` (S3, R3: with SEL, REC; S12 R13 the OCT) for a scenario.
+  - LOAF is a word, never a place of the wheel: `ky_loaf()`, YOURS holding `KY_FACT` (SPEC 3.1's table, FLEXOR's three layers of 23 Dec key for key) and `KY_ARP`'s four effects. factory.c `fact_keys` writes them
+    (a new FM-1; RESET, EVERYTHING and KEYS AND KNOBS), REC + K1-K4 PRE MID, its FREQ, DRUM FLT, X FREQ, set.half_mt_off 0x38 (X2 X4 TRI and KIL stop with the finger), LO-FI TAKES BREAK, REC MODE's bit for
+    0.9.138, which plays them all; `fact_chaos` what waits behind CHS and SHR. SEL's card says KEYS: THE BREAK, REC's KEYS: THE KICK only on LOAF.
+  - An ARP key says its effect on the strip (`bk_nm`: LOFI CHOP JET ..).
+- **A black key held, and one that does nothing** (25 Dec 2026, the next LOAF BREAKER, SPEC 3.3, 3.4; held.c, pads.c PAD_KNOB). R8 R16 R32 leave K3 to the page (`pad_sk` gone); an ARP key's K3 is RATE or SWEEP where its
+  effect has one, else the page's, KICK X2 X4 TRI have no AMOUNT; SPL BREAK B, BARS (SPT_BARS), B PITCH; BMX's K4 WHEN; KIL's LINK TO `kil_link_text` (FX1 EQ). FX with a key held is nothing any more (`ui.pad_more` gone): a key
+  saved OFF there (set.ovl_pad bit 5) stays OFF until its K1 or K2 is turned, that detent says ARP / ON and does no more. `pad_mute_why(f)` has SPEC 3.4's table, read from what the key's own code tests, asked once as
+  the key goes down (`held_press`): the line in the cards' place, the header's message taken away (DRIVE ON over DRIVE IS OFF said two things), the strip and its lights drawn over it. `no_kick_why`: no kick in the four bars of the
+  pattern, nor a rhythm of KICK KEYS; not for a KIL that mutes the drums or is linked to an effect. SCR is silent only with HIT, FADE and TAME at 0 too. The CHS key wrote CHAOS 40 when nothing was set (0.9.76): no more.
+  `PAD_TITLE` is gone: BKF_LONG says the same, TRI is TRIPLETS, SHR CHAOS FILL, SCH BRK SEQ. Scenarios bkheld (every key's cards), silentkey, silentdrum (the public list's: the CUSTOMs have no drums), held, chskey, kill, arp;
+  `foot TEXT`, `hcard K2 NAME=VALUE`, `yours keep|same|other`, `arpfx K NAME`, `arpoff 1`, `ksw N`.
 - **REC MODE is gone, REC has one rule; a key held keeps its page** (24 Dec 2026, the next LOAF BREAKER, SPEC 1.1, 2.0, 2.3). main.c `input()`: held, REC is its layer (K1-K4, the three wheels,
   the eleven keys, OCT- and OCT+) on every page; twice within 400 ms, it stays, blinking, until pressed again; tapped on SEQ, the record goes on or off and it goes on over the other
   pages (SEQ, REC, HOME), lit steady, the header saying REC; tapped elsewhere, it stops a record or opens its card and writes nothing; SEL held + REC is the clear. A tap under a locked

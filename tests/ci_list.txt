@@ -263,3 +263,5 @@ autogain
 knobspage                # (ARP, KNOBS: SEL +, REC +, HOME K4: every function on each, by its card, its byte; whose they are)
 silentkey                # (a black key that does nothing says why, once a press, in the foot: SPEC 3.4, a line each)
 silentdrum               # (the same, the drums' keys)
+keysgrid                 # (ARP, KEYS: the forty-four functions on each layer, their bytes, the ones off the grid, a key pressed there, its K4)
+keysloaf                 # (LAYOUT walked end to end: YOURS as it was, to the byte; LOAF, the keys of a new FM-1, SPEC 3.1 key for key)

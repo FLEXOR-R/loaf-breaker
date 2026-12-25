@@ -1,9 +1,16 @@
 # LOAF BREAKER (24 Dec 2026): what a new FM-1 has in it, and one after RESET ALL (ui/factory.c). The simulator starts from
 # 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's: the four effects
-# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, FLEXOR LAYOUT, the hints from the first one, the ready patterns.
+# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, the keys and the knobs of SPEC 3.1 (freshkeys has them one by one), CHAOS behind its key, the
+# hints from the first one, the ready patterns.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/fresh.txt app/build/scenarios
 wait 4200
-expect bk_pre 1
+expect bk_pre 2
+go BLACK
+card K1 LAYOUT=LOAF
+go PERFORM
+expect chaos 40
+expect chsw 0
+expect bcmove 2
 expect tut 128
 expect pattern 0
 expect lane_kick 4369   # (P1 plays at once: KICK 14 on every beat of its two bars)
@@ -82,28 +89,21 @@ tap HOME
 wait 300
 turn PRESET -1 10
 wait 300
-# FLEXOR LAYOUT's two ARP keys of its own: key 5 RISE, key 9 CHOP; KICK KEYS REPLACE on BASE
+# key 9 ARP LO-FI; KICK KEYS REPLACE on BASE
 go BLACK
 wait 200
-key b4 down
-wait 100
-key b4 up
-wait 200
-expect bk_key 4
-expect bk_arpfx 1
-key b8 down
-wait 100
-key b8 up
+turn K2 8 20
 wait 200
 expect bk_key 8
-expect bk_arpfx 7
+expect bk_arpfx 4
 expect kkmode 1
 expect kksel 0
 # key 9's effect, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
 # FM-1 again (in the simulator without LOAF_FRESH too)
-turn K4 -3 10
+turn K4 3 10
 wait 200
-expect bk_arpfx 4
+expect bk_arpfx 7
+card K1 LAYOUT=YOURS
 go KICKS
 wait 200
 turn K2 2 10
@@ -124,7 +124,7 @@ expect fx_focus 0
 expect fx_type 5   # (FLANGER)
 go BLACK
 wait 100
-turn K1 -1 10
+turn K1 -2 10
 wait 200
 expect bk_pre 0
 # KICK 3, 12 and the one playing made others, too
@@ -155,21 +155,18 @@ wait 300
 expect playing 0
 expect page 0
 wait 6500
-expect bk_pre 1
+expect bk_pre 2
 expect kkmode 1
 expect kksel 0
+expect chaos 40
+expect chsw 0
 go BLACK
 wait 200
-key b4 down
-wait 100
-key b4 up
+card K1 LAYOUT=LOAF
+turn K2 -12 10
+turn K2 8 20
 wait 200
-expect bk_arpfx 1
-key b8 down
-wait 100
-key b8 up
-wait 200
-expect bk_arpfx 7
+expect bk_arpfx 4
 expect tut 128
 expect pattern 0
 expect lane_kick 4369

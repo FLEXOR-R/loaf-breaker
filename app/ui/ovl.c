@@ -148,6 +148,7 @@ static const uint8_t KY_FACT[3][13] = {
     {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(PLY), K_(CHS), K_(TRI), K_(X4), K_(X2), K_(ARP), K_(BRC), K_(KIL), 0u, 0u},
     {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(ARP), P_(DUB), K_(ARP), P_(GATE), K_(ARP), P_(FILTER), P_(TAPESTOP), K_(KIL), K_(SPL), K_(BMX)},
     {K_(TRI), K_(X4), K_(X2), K_(AIR), K_(RSB), K_(PEQ), K_(XSB), K_(DRV), K_(DST), K_(KBR), K_(KIL), K_(SPL), K_(BMX)}};
+static const uint8_t KY_ARP[4][2] = {{3u, OV_CHOP}, {5u, OV_JET}, {7u, OV_DIVE}, {8u, OV_LOFI}};   /* (its ARP keys' effects) */
 #undef K_
 #undef P_
 #endif
@@ -169,7 +170,16 @@ static int ky_yours(int loaf, uint32_t n)   /* YOURS's first n layers play LOAF'
         }
     return 1;
 }
-static int ky_loaf(void) { return bk_preset() == BKP_CUSTOM && ky_yours(1, 3u); }   /* (LAYOUT's card reads LOAF) */
+static int ky_loaf(void)                 /* (LAYOUT's card reads LOAF) */
+{
+#if KY_LOAFS
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        if (arpk_fx(KY_ARP[i][0]) != KY_ARP[i][1])
+            return 0;
+#endif
+    return bk_preset() == BKP_CUSTOM && ky_yours(1, 3u);
+}
 /* FLEXOR LAYOUT's two ARP keys have effects of their own, 5 RISE and 9 CHOP, and a key's effect is one for every layout (pads.c arpk_fx): YOURS's
  * two are put aside while it is in use and given back as it is left. (Until 24 Dec 2026 they stayed: LAYOUT walked end to end, YOURS's key 9
  * came back CHOP) */
@@ -213,7 +223,7 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more *
     if (p == BKP_FLEXOR && w[0] == FLAY_PTAG) {
         arpk_set_fx(FLAY_KA, w[1] & 15u);
         arpk_set_fx(FLAY_KB, w[1] >> 4);
-        w[0] = 0u;
+        w[0] = w[1] = 0u;
     }
     if (n == BKP_FLEXOR) {
         w[1] = (uint8_t)(arpk_fx(FLAY_KA) | arpk_fx(FLAY_KB) << 4);
@@ -494,7 +504,8 @@ static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value
     .white = ov_white, .lit = ov_lit, .draw = ov_draw};
 #ifdef PLAT_HOST
 /* (host.c CMD[]) foot TEXT: the line said in the cards' place, whole; foot -: none. ksw N: LFO's KICK SWITCH as a save holds it, its knob gone;
- * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); arpfx K NAME: ARP key K's effect, spaces as _ */
+ * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); arpfx K NAME: ARP key K's effect, spaces as _. yours keep: the
+ * player's three layers as they are, 37 keys and the eleven effects; yours same, yours other: they are those again, or not */
 static int host_fails;                   /* (host.c's) */
 static int ky_cmd(const char *cmd, const char *a, const char *b)
 {
@@ -524,6 +535,20 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
         arpk_set_fx((uint32_t)atoi(a) - 1u, e & 15u);
         if (e >= OVL_N)
             printf("FAIL arpfx %s %s\n", a, b);
+    } else if (!strcmp(cmd, "yours")) {
+        static uint8_t was[50];
+        uint8_t is[50] = {0};
+        uint32_t p, j;
+        for (p = 0, n = 0; p < 3u; p++)
+            for (j = 0; j < (p ? 13u : 11u); j++)
+                is[n++] = p == 2u && j < 11u && !rl_ok() ? 0u : *ky_at(p, j);
+        for (j = 0; j < 11u; j++)
+            is[n++] = (uint8_t)arpk_fx(j);
+        e = !strcmp(a, "keep") ? 0u : (uint32_t)((memcmp(is, was, sizeof is) != 0) != !strcmp(a, "other"));
+        if (!strcmp(a, "keep"))
+            memcpy(was, is, sizeof is);
+        host_fails += (int)e;
+        printf("%s yours %s\n", e ? "FAIL" : "  ok", a);
     } else
         return 0;
     return 1;

@@ -174,6 +174,13 @@ static void sk_code_set(uint32_t kn, uint32_t code)   /* (LOAF BREAKER: its code
     set.selk_hi = (uint8_t)((set.selk_hi & ~(1u << (kn & 3u))) | (code >> 4 & 1u) << (kn & 3u));
     set2.skx[kn & 3u] = (uint8_t)(code >> 5 & 7u);
 }
+static void sk_give(uint32_t kn, uint32_t f)   /* (SEL + its knob turns SK_* f) */
+{
+    uint32_t c = 0u;
+    while (c < SK_CODES && SK_CODE[c] != f)
+        c++;
+    sk_code_set(kn, c + 1u);
+}
 static uint32_t selk_fn(uint32_t knob)   /* the function SEL + K1..K4 turns */
 {
     uint32_t c = sk_code(knob & 3u);

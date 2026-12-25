@@ -33,16 +33,12 @@ static const char *kn_name(uint32_t p, uint32_t k)
 static void kn_value(uint32_t p, uint32_t k, char *t) { text_cat(t, kn_word(kn_does(p, k))); }
 static void kn_put(uint32_t p, uint32_t k, uint32_t f)
 {
-    uint32_t c;
     if (p == 1u)                         /* (0.9.93: REC + K's own bytes, app.c rl_at) */
         *rl_at(11u + k) = (uint8_t)f;
     else if (p)
         home_k4_set(f - 1u);
-    else {
-        for (c = 0; c < SK_CODES && SK_CODE[c] != f - 1u; c++)
-            ;
-        sk_code_set(k, c + 1u);
-    }
+    else
+        sk_give(k, f - 1u);
     changed();
 }
 /* (0.9.86, FLEXOR: "bouger un cran de knob pour faire bouger le knob surligné sur un autre ne fait pas bouger
