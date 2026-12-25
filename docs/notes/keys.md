@@ -16,9 +16,9 @@
   - LOAF is a word, never a place of the wheel: `ky_loaf()`, YOURS holding `KY_FACT` (SPEC 3.1's table, FLEXOR's three layers of 23 Dec key for key) and `KY_ARP`'s four effects. factory.c `fact_keys` writes them
     (a new FM-1; RESET, EVERYTHING and KEYS AND KNOBS), REC + K1-K4 PRE MID, its FREQ, DRUM FLT, X FREQ, set.half_mt_off 0x38 (X2 X4 TRI and KIL stop with the finger), LO-FI TAKES BREAK, REC MODE's bit for
     0.9.138, which plays them all; `fact_chaos` what waits behind CHS and SHR. SEL's card says KEYS: THE BREAK, REC's KEYS: THE KICK only on LOAF.
-  - An ARP key says its effect on the strip (`bk_nm`: LOFI CHOP JET ..).
   - **The strip shows the layer in hand, a key of it held too** (25 Dec 2026): main.c `strip_l` (0 the plain keys, 1 SEL's, 2 REC's, held or locked), its names `bk_fn_shown`'s, as the lights. `ui.sel_foot` says whose
     K1-K4 are: a held key's take them back (`bk_knobs_held`), and the strip, which read it, went back to the plain keys' names while SEL's went on playing. Scenario striplayer.
+  - An ARP key says its effect on the strip (`bk_nm`: LOFI CHOP JET ..).
 - **A black key held, and one that does nothing** (25 Dec 2026, the next LOAF BREAKER, SPEC 3.3, 3.4; held.c, pads.c PAD_KNOB). R8 R16 R32 leave K3 to the page (`pad_sk` gone); an ARP key's K3 is RATE or SWEEP where its
   effect has one, else the page's, KICK X2 X4 TRI have no AMOUNT; SPL BREAK B, BARS (SPT_BARS), B PITCH; BMX's K4 WHEN; KIL's LINK TO `kil_link_text` (FX1 EQ). FX with a key held is nothing any more (`ui.pad_more` gone): a key
   saved OFF there (set.ovl_pad bit 5) stays OFF until its K1 or K2 is turned, that detent says ARP / ON and does no more. `pad_mute_why(f)` has SPEC 3.4's table, read from what the key's own code tests, asked once as
