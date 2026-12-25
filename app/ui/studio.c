@@ -125,9 +125,11 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
         else if (part < 4u) {            /* (0.9.138's SOUND, SHAPE, SPACE, PRESET: its knobs, perc.c dr_f) */
             dr_old = (uint8_t)(part + 1u);
             part = 0u;
-        } else
+        } else if (!LAY_NO_LABPG && part > 3u && part < 4u + lab_np(snd))
+            part--;                      /* (its LAB's pages, where they are in: perclab.c) */
+        else
             return 0;
-        pg_put(R_SN + snd, snd * 2u + part);
+        pg_put(R_SN + snd, snd * DR_PN + part);
         return 1;
 #endif
     }

@@ -3,7 +3,8 @@
  * LEVEL; SHAPE: TUNE, TONE (the synthetic hat's NOISE), SNAP (CUT, SPREAD), DIRT (the hat: OH DECAY). PRESETS the KIT 1-10: the three drums'
  * memories together (one of them alone: the Studio's SEQ, perc_mem_turn) */
 #define PP_PRESET_PAGE 0u
-static uint32_t perc_pg(void) { return DRF_SHAPE ? ui.ppage % 2u : 0u; }
+#define DR_PN (LAY_NO_LABPG ? 2u : 10u)  /* (a drum's parts, page.c ROW: SOUND, SHAPE; with the LABs' pages SPACE and theirs, perclab.c) */
+static uint32_t perc_pg(void) { return DRF_SHAPE ? ui.ppage % DR_PN : 0u; }
 
 typedef struct {
     const char *name;
@@ -208,7 +209,7 @@ static void dr_lab(uint32_t v)           /* (a drum made in a LAB of 0.9.138 say
     uint32_t b = 1u << (v * PERC_MEMS + *perc_slot(v) % PERC_MEMS), j, any = 0u;
     for (j = 0; j < PL_N; j++)
         any |= lab_cur(v)[j];
-    if (any && !(said & b) && !perc_smp(v) && !perc_brk(v)) {
+    if (LAY_NO_LABPG && any && !(said & b) && !perc_smp(v) && !perc_brk(v)) {
         said |= b;
         foot_say(DR_LAB);
     }
@@ -226,6 +227,18 @@ static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' m
     return 1;
 }
 
+#if !LAY_NO_LABPG && !LB_CUT_DRUMS
+#include "perclab.c"
+#define DR_ISLAB(p) ((p) % DR_PN > 2u)   /* (and DR_PN 3 + n: the LAB's page n) */
+#else
+#define DR_ISLAB(p) 0
+#define lab_np(v) 0u
+#define lab_name(v, pg, k) 0
+#define lab_value(v, pg, k, t) (void)0
+#define lab_norm(v, pg, k) 0.0f
+#define lab_turn(v, pg, k, d) (void)0
+#endif
+
 /* THE DOOR: SNARE 0 1, HAT 2 3, CLAP 4 5. A card is a function, DF_*: perc_voice_t's six by their place, its extras (perc_x: DROP, TIME,
  * DIRT, LIFT, ROOM) by theirs, the open hat's two, the wheel. The Studio's numbers: 0 to 3 are 0.9.138's four parts, their knobs where they were
  * (dr_old, ui/studio.c ed_enter), these two pages have DR_NUM + 0, + 1 */
@@ -238,12 +251,12 @@ static uint32_t dr_f(uint32_t p, uint32_t k)
     static const uint8_t F[6][4] = {{DF_SOUND, DF_DRIVE, DF_DECAY, DF_LEVEL}, {DF_TUNE, DF_TONE, DF_SNAP, DF_DIRT},
                                     {DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE}, {DF_SNAP, DF_DRIVE, DF_SOUND, DF_DIRT},   /* (.. 0.9.138's) */
                                     {DF_DROP, DF_TIME, DF_LIFT, LAY_NO_ROOM ? DF_NO : DF_ROOM}, {DF_SOUND, DF_NO, DF_LEVEL, DF_DECAY}};
-    uint32_t v = p >> 1, f = F[dr_old ? dr_old + 1u : p & 1u][k & 3u];
+    uint32_t v = p / DR_PN, f = F[dr_old ? dr_old + 1u : !LAY_NO_LABPG && p % DR_PN == 2u ? 4u : p % DR_PN & 1u][k & 3u];
     if (v == PV_HAT && (f == DF_DROP || f == DF_TIME || (f == DF_DIRT && !dr_old)))
         return f == DF_TIME ? DF_OHL : DF_OHD;
     return f < DF_DIRT && f >= DF_X && (v || perc_smp(v) || perc_brk(v)) ? DF_NO : f;   /* (DROP, TIME: the synthetic snare's) */
 }
-static uint8_t *dr_b(uint32_t p, uint32_t f) { return f < DF_OHD ? &perc_x(p >> 1)[f - DF_X] : f == DF_OHD ? &set2.ohd : &set2.ohl; }
+static uint8_t *dr_b(uint32_t p, uint32_t f) { return f < DF_OHD ? &perc_x(p / DR_PN)[f - DF_X] : f == DF_OHD ? &set2.ohd : &set2.ohl; }
 static uint32_t dr_i(uint32_t p, uint32_t f)   /* (a byte's value) */
 {
     return f == DF_OHD ? oh_dec() : f == DF_OHL ? oh_lvl() : f == DF_DIRT ? *dr_b(p, f) % DIRT_N : *dr_b(p, f);
@@ -253,15 +266,19 @@ static const char *dr_name(uint32_t p, uint32_t k)
 {
     static const char *const N[DF_NO + 1] = {"LEVEL", "TUNE", "DECAY", "TONE", "SNAP", "DRIVE", "DROP", "TIME", "DIRT", "LIFT", "ROOM", "OH DECAY",
                                              "OH LEVEL", "SOUND", 0};
-    uint32_t v = p >> 1, f = dr_f(p, k);
+    uint32_t v = p / DR_PN, f = dr_f(p, k);
     int smp = perc_smp(v) || perc_brk(v);
+    if (DR_ISLAB(p))
+        return lab_name(v, p % DR_PN - 3u, k);
     if (f == DF_SNAP)                    /* (the synthesis's alone: a hit, a sample: no card) */
         return smp ? 0 : v == PV_HAT ? "CUT" : v == PV_CLAP ? "SPREAD" : N[f];
     return f == DF_TONE && v == PV_HAT && !smp ? "NOISE" : f == DF_SOUND && dr_old ? "PRESET" : N[f];
 }
 static float dr_norm(uint32_t p, uint32_t k)
 {
-    uint32_t v = p >> 1, f = dr_f(p, k);
+    uint32_t v = p / DR_PN, f = dr_f(p, k);
+    if (DR_ISLAB(p))
+        return lab_norm(v, p % DR_PN - 3u, k);
     if (f == DF_NO)
         return -1.0f;
     if (f == DF_SOUND)
@@ -274,13 +291,17 @@ static float dr_norm(uint32_t p, uint32_t k)
 }
 static void dr_value(uint32_t p, uint32_t k, char *t)
 {
-    uint32_t v = p >> 1, f = dr_f(p, k), b = f >= DF_X && f < DF_SOUND ? dr_i(p, f) : 0u;
+    uint32_t v = p / DR_PN, f = dr_f(p, k), b = f >= DF_X && f < DF_SOUND ? dr_i(p, f) : 0u;
     int smp = perc_smp(v) || perc_brk(v);
     uint8_t bip = foot_bip;              /* (dr_norm's, the card's own to say) */
     float x = dr_norm(p, k), ms = 0.0f;
     int32_t n;
     foot_bip = bip;
     t[0] = 0;
+    if (DR_ISLAB(p)) {
+        lab_value(v, p % DR_PN - 3u, k, t);
+        return;
+    }
     if (f == DF_SOUND)
         text_cat(t, dr_at(v) ? pp_now(v) : "OWN");
     else if (f == DF_DIRT)
@@ -314,8 +335,12 @@ static void dr_value(uint32_t p, uint32_t k, char *t)
 }
 static void dr_turn(uint32_t p, uint32_t k, int32_t d)
 {
-    uint32_t v = p >> 1, f = dr_f(p, k);
+    uint32_t v = p / DR_PN, f = dr_f(p, k);
     char t[16];
+    if (DR_ISLAB(p)) {
+        lab_turn(v, p % DR_PN - 3u, k, d);
+        return;
+    }
     if (f < DF_X)
         ((float *)(void *)perc_voice(v))[f] = knob_f(((float *)(void *)perc_voice(v))[f], d, 0.02f, 0.0f, 1.0f);
     else if (f < DF_SOUND) {
@@ -341,10 +366,10 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     changed();
 }
 /* the Studio's names for them (ui/studio.c), and main.c's branches of before that no hand reaches (S6 takes them out) */
-#define perc_kname(v, pg, i) dr_name((v) % 3u * 2u + (pg), (uint32_t)(i))
-#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), d)
-#define perc_value(i, t) dr_value(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), t)
-#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i))
+#define perc_kname(v, pg, i) dr_name((v) % 3u * DR_PN + (pg), (uint32_t)(i))
+#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), d)
+#define perc_value(i, t) dr_value(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), t)
+#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))
 static void perc_cards(void) {}
 
 /* the picture: one hit, its lows, mids and highs in colour (kv_rgb, the kick's: never on the screen together), its
@@ -428,9 +453,9 @@ static const page_t DR_DOOR = {0};       /* (the CUSTOMs: no snare, no hat, no c
 #else
 static void dr_in(uint32_t p)            /* (page.c pg_seen: ui.pgr is the line shown before, + 1: from another one, the drum as found is OWN) */
 {
-    if (ui.pgr != R_SN + 1u + (p >> 1))
-        dr_own[p >> 1].kept = 0u;
-    dr_lab(p >> 1);
+    if (ui.pgr != R_SN + 1u + p / DR_PN)
+        dr_own[p / DR_PN].kept = 0u;
+    dr_lab(p / DR_PN);
 }
 static void perc_clip(void);             /* (main.c: SEL + ARP) */
 static int8_t clip_pv;
@@ -451,7 +476,11 @@ static void dr_draw(const brk_status_t *st, uint32_t now)
     (void)now;
     draw_perc(st);
 }
-static const page_t DR_DOOR = {.in = dr_in, .name = dr_name, .value = dr_value, .norm = dr_norm, .turn = dr_turn, .presets = perc_kit_turn,
+static const page_t DR_DOOR = {
+#if !LAY_NO_LABPG
+    .say = LP_SAY, .part = LP_PART,
+#endif
+    .in = dr_in, .name = dr_name, .value = dr_value, .norm = dr_norm, .turn = dr_turn, .presets = perc_kit_turn,
     .white = kp_white, .clear = dr_clear, .copy = dr_copy, .draw = dr_draw};
 #endif
 #if defined(PLAT_HOST) && !LB_CUT_DRUMS
@@ -481,9 +510,9 @@ static int dr_cmd(const char *cmd, const char *a, const char *b)
         sscanf(a, "%d.%d.%d.%d", &v, &p, &k, &d);
         dr_old = (uint8_t)(p + 1);
         if (d)
-            dr_turn((uint32_t)v * 2u, (uint32_t)k - 1u, d);
-        n = dr_name((uint32_t)v * 2u, (uint32_t)k - 1u);
-        dr_value((uint32_t)v * 2u, (uint32_t)k - 1u, w);
+            dr_turn((uint32_t)v * DR_PN, (uint32_t)k - 1u, d);
+        n = dr_name((uint32_t)v * DR_PN, (uint32_t)k - 1u);
+        dr_value((uint32_t)v * DR_PN, (uint32_t)k - 1u, w);
         dr_old = 0u;
         snprintf(t, sizeof t, "%s%s%s", n ? n : "-", n ? "=" : "", n ? w : "");
         for (i = 0; t[i]; i++)

@@ -43,6 +43,7 @@
  * whether it goes (SPEC 12, question 4): 1, a line each, a drum of a LAB plays its base sound, a drum with ROOM is dry */
 #define LAY_NO_LAB LB_CUT_DRUMS    /* dsp/perc_lab.inc's first half; set2.slab, hlab, clab stay in the save either way */
 #define LAY_NO_ROOM LB_CUT_DRUMS   /* its second; set.smem's PX_ROOM */
+#define LAY_NO_LABPG 1    /* their pages, MAKE's and SPACE's with them (ui/perclab.c): 0, and the two above at 0, brings them back */
 
 /* ---- HOME, ARP, GLO, what every page has */
 #define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL are out

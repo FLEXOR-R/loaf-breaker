@@ -27,8 +27,13 @@
   them plays as it was made and comes back from a SAVE byte for byte: `set2.slab hlab clab`, `set.smem`'s PX_ROOM. The first time such a drum's memory is on the
   page since the power-on, the foot says so (`DR_LAB`: MADE IN THE LAB: PLAYS AS BEFORE); one its MAKE made is called MADE (PX_PRE 0xFE).
   - *One switch each* (lb_layout.h `LAY_NO_LAB`, `LAY_NO_ROOM`: 0 on the public build, 1 on the CUSTOMs, which have no such drum). At 1 the sound goes too: a drum of a
-    LAB plays its base sound (and the foot says that), one with ROOM is dry, the bytes stay. That frees 6,248 B and 1,176 B of SRAM (LABs), 772 B and 1,088 B (ROOM).
-    Their pages aren't in the source: branch evo/b0's ui/perc.c has them (twenty-two parts: SNARE LAB CRACK BODY NOISE CLAP CLAP + GATE MAKE, HAT LAB and CLAP LAB six each).
+    LAB plays its base sound (and the foot says that), one with ROOM is dry, the bytes stay: 563,596 B become 556,608, 31,048 B of SRAM free become 33,312 (the LABs 6,248 and
+    1,176 of it, ROOM 772 and 1,088). Three answers of tests/edxall.lst and one of editor_link.sh say ROOM=OFF then: `-` in their place.
+  - *Their pages*, behind `LAY_NO_LABPG` (1 everywhere): ui/perclab.c, 0.9.138's own functions word for word (`snl_*`, `xl_*`: values, turns, the STYLEs' ranges, MAKE, MUTATE,
+    CLAP IN, RESET, a turn left the drum before), hung on the door: at 0, parts more in each drum's row after SHAPE: ROOM (the old SPACE: DROP TIME LIFT ROOM), then the snare's CRACK BODY NOISE CLAP CL+
+    GATE MAKE, the hat's METAL FILTER CRACK MOVE GATE MAKE, the clap's BURSTS BAND CRACK BODY GATE MAKE; the Studio's 4 to 10 answer again (editor_link.sh says they are refused: its lines to change).
+    + 7,800 B, 80 B of SRAM (571,396 B); at 1 the image is the same to the byte. Built and tried in the simulator (each part's cards, MAKE there and back on the three drums, on a hit of the break MAKE's alone, no card
+    elsewhere), in no list of the CI.
   - *The code*: dsp/perc_lab.h (the bytes' names, a voice's and a setting's struct), dsp/perc_lab.inc, inside perc.c; all of it runs from the flash (`BRK_COLD`), reached
     from the voices' loop through a pointer: a LAB's drum is one in a hundred, the RAM's code dear. All bytes 0: not a sample's difference, not a call.
   - *Four faults of 0.9.138 that didn't come back*: a LAB's hat or clap with its PING or SLAP at 0 was worked out for ever once hit (CPU, no sound); a snare's
