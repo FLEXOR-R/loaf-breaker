@@ -30,4 +30,3 @@ editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build
-custom:layout S5 4 texts, none today: the tiles' four empty names come back as soon as a scenario of theirs walks there again (custom, S1d)
