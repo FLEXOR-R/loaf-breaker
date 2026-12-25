@@ -308,9 +308,3 @@ static int mx_cmd(const char *cmd, const char *a, const char *b)
     return 1;
 }
 #endif
-/* (main.c's branches of before still name these: out with them, the next commits) */
-static const char *const BMX_KNOB[4] = {""}, *const XB_KNOB[4] = {""};
-static float bmx_norm(int i) { (void)i; return -1.0f; }
-static void mix_value(uint32_t h, int i, char *t) { (void)h, (void)i, (void)t; }
-static void mix_turn(int i, int32_t d) { (void)i, (void)d; }
-static void draw_mixer(void) {}

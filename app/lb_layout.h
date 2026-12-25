@@ -27,7 +27,6 @@
 #define MFX_NOMORE 1      /* an effect's MORE page (set.fxx, set.mbc read) */
 #define MFX_NOMOD 1       /* an effect's MOD page */
 #define MFX_NOSLXUI 1     /* FX on a white key held: its slice's own effect (set.slx plays) */
-#define MFX_MIXOFF 0x1Eu  /* the pictures of ROUTING, MASTER, DYNAMICS, FILTERS, a bit a ui.mpage; 0: all */
 #define MFX_TAKES 1       /* SPACE's TAKES: ALL SNARE KICK HAT */
 #define LAY_FX_ORDER 1    /* FX held + ALGORITHM, an effect along the chain (S5) */
 

@@ -219,11 +219,6 @@ static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026,
                                           * a page's knob that only acts on the kick: blank, turning it nothing) */
 {
 #if LB_NOKICK
-    if (ui.page == PG_MIX)               /* (LEVELS' KICK, ROUTING's DUCKS and ROLL, MASTER's DUCK, DYNAMICS' D RELEASE and D
-                                          * SPARE, FILTERS' KICK SW) */
-        return (ui.mpage == 0u && i == 1) || ((ui.mpage == 1u || ui.mpage == 2u) && i == 2) ||
-               (ui.mpage == 3u && i >= 2) || (ui.mpage == 4u && i == 3) || (ui.mpage == 1u && i == 3);   /* (ROLL's
-                                          * THRU: the break's alone) */
     if (ui.page == PG_GLOBAL && ui.gpage == 2u)   /* (SETUP's KICK EQ) */
         return i == 1;
 #endif
@@ -261,10 +256,6 @@ static void knob_turn(int k, int32_t d)
     }
     if (KEQ_PG) {             /* LOAF BREAKER: HOME's KICK EQ */
         keq_turn(k - EN_K1, d);
-        return;
-    }
-    if (ui.page == PG_MIX) {
-        mix_turn(k - EN_K1, d);
         return;
     }
     if (ui.page == PG_HSET) {            /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
@@ -2112,10 +2103,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         perc_value(i, t);
         return;
     }
-    if (ui.page == PG_MIX) {
-        mix_value(ui.mpage, i, t);
-        return;
-    }
     if (ui.page == PG_KEQ)
         keq_value(i, t);
     else if (ui.page == PG_HSET)
@@ -2277,16 +2264,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return i < 2 ? (float)kx2.chaos[i * 2] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
-    if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
-        return set.fx.wet;
-    if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
-        return xb_norm(i);
-    if (ui.page == PG_MIX && ui.mpage == 5u) {   /* (5 Dec 2026: BRK MIX's three levels from 0 dB, its ACTIVE) */
-        foot_bip = i < 3;
-        return bmx_norm(i);
-    }
-    if (ui.page == PG_MIX && ui.mpage == 4u && i == 2)   /* (0.9.97: FILTERS' RESO) */
-        return (float)set2.freso * 0.01f;
     if (ui.page == PG_FX && !mb_detail(fx_foc()) && !x_detail(fx_foc())) {
         const brk_fxslot_t *sl = fx_sl(fx_foc());
 #if MFX_LAY
@@ -2301,13 +2278,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return -1.0f;                    /* (the big view: its cards have their bars) */
     if (ui.page == PG_KICK)
         return kick_knob_f(i);
-#if MFX_LAY
-    if (ui.page == PG_MIX && ((!ui.mpage && i == 3) || (ui.mpage >= 2u && ui.mpage <= 3u && i == 0)))
-        return !ui.mpage ? set.fx.wet : (float)(ui.mpage == 3u ? set.duck : set.comp) * 0.01f;
-#endif
-    if (ui.page == PG_MIX && !ui.mpage)
-        return i == 0 ? (float)set.brk_level * 0.01f : i == 1 ? set.kick.volume : i == 2 ? set.perc.volume
-               : -1.0f;
     return -1.0f;
 }
 /* the page's knob i (0..3) name, as the foot shows it (LOAF BREAKER 0.9.43: the editor's too) */
@@ -2318,11 +2288,7 @@ static const char *knob_name(int i)
                                               {"P1", "P2", "P3", "MIX"},
                                               {"CLOCK IN", "CLOCK OUT", "", LB_CUT_METRO ? "" : "BPM FINE"},   /* (0.9.81: BPM FINE TUNE, the foot too narrow for it) */
                                               {"", "", "", ""},
-#if LB_BIG
-                                              {"BREAK", "KICK", "PERC", ""},
-#else
-                                              {"BREAK", "KICK", "PERC", "SPEAKER"},   /* (0.9.98) */
-#endif
+                                              {"", "", "", ""},   /* (LFO: ui/mixer.c) */
                                               {"SLICE", "PITCH", "HITS", "REVERSE"},
                                               {"", "", "", ""},
                                               {"KICK", "PUT", "LOOPS", "BREAK"},
@@ -2332,9 +2298,6 @@ static const char *knob_name(int i)
                                               {"", "", "", ""},   /* (HOME's SPLIT: SPLIT_NAME, 8 Dec 2026) */
                                               {"CHAOS", "MATH", "ROLLS", "SEED"}};   /* (0.9.75: HOME's CHAOS) */
     static const char *const KN_PITCH[4] = {"PITCH", "GRAIN", "SNAP", "LEVEL"};   /* (SOUNDS' BREAK) */
-    static const char *const KN_GROOVE[4][4] = {{"FX", "DRUMS", "DUCKS", "ROLL"}, {"COMP", "RATIO", "DUCK", "MAX OUT"},
-                                                {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
-                                                {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
     static const char *const KN_MORE[3][4] = {{"SKIN", LAY_NO_METRO ? "" : "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
                                       * SETTINGS, 0.9.2) */
                                               {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", LAY_NO_HPIC ? "" : "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
@@ -2364,15 +2327,8 @@ static const char *knob_name(int i)
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
-                       ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
-                       ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
+                       ? KN_PITCH[i]
                        : KN[ui.page][i];
-#if MFX_LAY
-    if (ui.page == PG_MIX && (!ui.mpage || ui.mpage == 2u || ui.mpage == 3u)) {
-        static const char *const LN[3][4] = {{"BREAK", "KICK", "DRUMS", "FX"}, {"COMP", "MAX OUT", "FILTERS", "SPEAKER"}, {"DUCK", "RELEASE", "TAKES", ""}};
-        name = LN[ui.mpage ? ui.mpage - 1u : 0u][i & 3];
-    }
-#endif
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_SPLIT)
@@ -2998,13 +2954,6 @@ void app_frame(void)
             ui.panel_drawn = now;
         }
     }
-    if (!dr && ui.page == PG_MIX && ui.mpage == 2u &&
-        set.comp && now - ui.panel_drawn >= 50u) {   /* (COMP's reduction moving) */
-        ui.redraw |= RG_BLOCKS;
-        ui.panel_drawn = now;
-    }
-    if (!dr && ui.page == PG_MIX && now - ui.mix_drawn >= 50u)   /* the MIXER's meters: about 20 times a second (TEST: was 30) */
-        ui.redraw |= RG_BLOCKS;
     brk_fx_watch(ui.page == PG_FX ? fx_foc() : BRK_FX_ALL);   /* (the engine meters that slot alone) */
     {                                    /* the overload guard shed a slot: say so */
         static uint32_t shed_seen;
@@ -3229,10 +3178,7 @@ void app_frame(void)
             ui.panel_drawn = now;
         } else if (ui.page == PG_KICK)
             draw_kick(&st);
-        else if (ui.page == PG_MIX) {
-            draw_mixer();
-            ui.mix_drawn = now;
-        } else if (ui.page == PG_HSET)
+        else if (ui.page == PG_HSET)
             draw_hset();                 /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         else if (ui.page == PG_SPLIT)
             draw_split();                /* (0.9.71: HOME's SPLIT) */
