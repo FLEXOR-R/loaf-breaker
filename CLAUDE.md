@@ -78,7 +78,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - The goal: "à terme une machine de kick ultime qui va piocher dans tous les styles de hardcore et qui a une versatilité et
   aussi une facilité relative d'utilisation" (23 Dec 2026).
 
-## Where things stand (24 Dec 2026)
+## Where things stand (25 Dec 2026)
 
 - Public: 0.9.137. dev: 0.9.138, its TEST out, not released (asked; FLEXOR hasn't said "publie"). VST 0.9.136, VST-X 0.1.3.
 - MOTEUR 2 (the new kick engine) is on in the CUSTOMs, off in the public build. A version of the public firmware with it
@@ -86,9 +86,11 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - **The next LOAF BREAKER** (one for everybody, 62 pages, each button one row of tabs): built on branch `next` (pushed as perso/next) and its BLACK
   `next-black` (perso/next-black, made again from it each time, force-pushed). Each push of perso/next-black feeds the first card of the site's atelier,
   where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B: FLEXOR played it forty
-  minutes on one FM-1 on the evening of 24 Dec (its newer fm1-base, smaller stacks and rebuilt update loader hold on the machine). **TEST 2 is
-  out** (25 Dec 2026, 04:16 UTC; tags next-test2, next-test2-black: the kick's new menu, its engine repaired), not played yet. Its notes are on
-  that branch (docs/notes/evolution.md). dev takes it only when it is whole.
+  minutes on one FM-1 on the evening of 24 Dec (its newer fm1-base, smaller stacks and rebuilt update loader hold on the machine). TEST 2
+  (next a15d74d9: the kick's new menu, its engine repaired) was out from 04:16 UTC on 25 Dec, not a word on it yet. **TEST 3 is out** (25 Dec
+  2026, 09:10 UTC, FLEXOR asked for it: next 57586075, next-black 942221a0): the mix, FX with SPACE, SPLIT and CHAOS, ARP's keys and knobs,
+  EDIT's BREAK, the drums, GLO's four pages. Left: a new FM-1's first start, the old code out, the site and the Studio (TEST 4). Its notes are
+  on that branch (docs/notes/evolution.md). dev takes it only when it is whole.
 
 ## Layout
 
