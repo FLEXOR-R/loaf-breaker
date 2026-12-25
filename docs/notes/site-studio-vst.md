@@ -40,7 +40,7 @@
   pattern on P9, so what a new FM-1's tracks are doesn't matter), site_kick.txt, start5.txt; each asks first for what its picture's words promise, and one that
   falls copies nothing. A picture's name is the manual's (`shot man_NAME.png`); a page's words changed: its picture's too. tests/site_words.sh: no picture named that
   isn't there, none there that no page shows. Another build's: `LB_HOST=PATH`. home_seq.png and its scenario are gone: the front page's GO HARD is
-  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with a trial merge of S6a, S6b and TEST 3's repairs: once more after the real one.
+  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with a trial merge of S6a, S6b and `next` (fbc5122e, TEST 3 finished): once more after the real one.
 - **The whole site, walked** (25 Dec 2026, tests/site_page.mjs SITE: by hand, before a release): each of its 16 pages at 1280 and 390 px, no error on the console,
   nothing wider than the screen, every picture there, every link on it followed, its place on the page too. The site is built as the CI does: `./build.sh --web
   --release X` (Emscripten), `./build.sh --release X`, `python3 base/tools/make_site.py app app/build/loaf-breaker-X.fwsc X SITE`, `python3 tools/site_style.py
