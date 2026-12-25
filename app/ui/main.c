@@ -44,8 +44,7 @@ static uint32_t rec_mod(void) { return rm_hold || rm_lock; }
  * a drum: its sound and extras, onto another memory of the same drum */
 static int8_t clip_kick = -1;
 static int8_t clip_pv = -1, clip_ps;
-static perc_voice_t clip_pvoice;
-static uint8_t clip_px[PX_N], clip_lab[PL_N];   /* (its extras, its LAB: what a save holds of it) */
+static drum_t clip_drum;                 /* (perc.c) */
 static void kick_clip(void)
 {
     char t[16] = "KICK ";
@@ -89,25 +88,18 @@ static void perc_clip(void)
 {
     uint32_t v = ui.pvoice % PERC_VOICES, s = *perc_slot(v) % PERC_MEMS;
     char t[20];
-    t[0] = 0;
-    text_cat(t, PERC_VOICE_NAME[v]);
-    text_cat(t, " ");
     if (clip_pv != (int8_t)v || (uint32_t)clip_ps == s) {   /* (nothing copied, the same, or another drum: copy) */
         clip_pv = (int8_t)v;
         clip_ps = (int8_t)s;
-        clip_pvoice = *perc_voice(v);
-        memcpy(clip_px, perc_x(v), PX_N);
-        memcpy(clip_lab, lab_cur(v), PL_N);
-        int_text((int32_t)s + 1, t + text_n(t));
+        drum_get(v, &clip_drum);
+        drum_name(v, s, t);
         app_say("COPIED", t);
         return;
     }
-    *perc_voice(v) = clip_pvoice;
-    memcpy(perc_x(v), clip_px, PX_N);
-    memcpy(lab_cur(v), clip_lab, PL_N);
-    int_text(clip_ps + 1, t + text_n(t));
+    drum_put(v, &clip_drum);
+    drum_name(v, (uint32_t)clip_ps, t);
     text_cat(t, " > ");
-    int_text((int32_t)s + 1, t + text_n(t));
+    num_cat((int32_t)s + 1, t);
     app_say("PASTED", t);
     clip_pv = -1;
     changed();

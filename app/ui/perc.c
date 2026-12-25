@@ -162,7 +162,27 @@ static float perc_dms(uint32_t v, float d)   /* (its decay, ms: a sample's fade,
 
 /* SOUND's wheel (SPEC 2.2, as the kick's PRESET): OWN, then pp_name's, an end each side. OWN is the drum as it was when the wheel left it, to the
  * last byte, kept until that drum's page opens again or another memory is in hand: one detent too many never loses a drum */
-static struct { perc_voice_t v; uint8_t x[PX_N], lab[PL_N], kept; } dr_own[3];
+typedef struct { perc_voice_t v; uint8_t x[PX_N], lab[PL_N]; } drum_t;   /* (a drum whole, as a save holds it) */
+static void drum_get(uint32_t v, drum_t *o)
+{
+    o->v = *perc_voice(v);
+    memcpy(o->x, perc_x(v), PX_N);
+    memcpy(o->lab, lab_cur(v), PL_N);
+}
+static void drum_put(uint32_t v, const drum_t *o)
+{
+    *perc_voice(v) = o->v;
+    memcpy(perc_x(v), o->x, PX_N);
+    memcpy(lab_cur(v), o->lab, PL_N);
+}
+static void drum_name(uint32_t v, uint32_t m, char *t)   /* SNARE 3 */
+{
+    t[0] = 0;
+    text_cat(t, PERC_VOICE_NAME[v]);
+    text_cat(t, " ");
+    num_cat((int32_t)m + 1, t);
+}
+static struct { drum_t d; uint8_t kept; } dr_own[3];
 static void perc_go(uint32_t v, uint32_t m)   /* (the drum's memory m in hand, the one left put away) */
 {
     uint8_t *s = perc_slot(v);
@@ -257,7 +277,7 @@ static void dr_value(uint32_t p, uint32_t k, char *t)
     uint32_t v = p >> 1, f = dr_f(p, k), b = f >= DF_X && f < DF_SOUND ? dr_i(p, f) : 0u;
     int smp = perc_smp(v) || perc_brk(v);
     uint8_t bip = foot_bip;              /* (dr_norm's, the card's own to say) */
-    float x = dr_norm(p, k);
+    float x = dr_norm(p, k), ms = 0.0f;
     int32_t n;
     foot_bip = bip;
     t[0] = 0;
@@ -268,32 +288,29 @@ static void dr_value(uint32_t p, uint32_t k, char *t)
     else if (f == DF_DECAY || f == DF_OHD) {
         if (smp && perc_sample_ms(x) <= 0.0f)
             text_cat(t, "FULL");
-        else {
-            int_text((int32_t)(perc_dms(v, x) + 0.5f), t);
-            text_cat(t, " MS");
-        }
+        else
+            ms = perc_dms(v, x);
     } else if (f >= DF_X && f < DF_OHD && !b)
         text_cat(t, "OFF");
     else if (f == DF_DROP) {             /* (x1.7 .. x6, the body's start over its note) */
         text_cat(t, "X");
         tenths_text((int32_t)(17.0f + 0.43f * (float)b + 0.5f), t + 1);
-    } else if (f == DF_TIME) {
-        int_text((int32_t)(3.0f * brk_exp2f_c((float)b * (1.0f / 18.0f)) + 0.5f), t);
-        text_cat(t, " MS");
-    } else if (f == DF_TUNE && !smp)
+    } else if (f == DF_TIME)
+        ms = 3.0f * brk_exp2f_c((float)b * (1.0f / 18.0f));
+    else if (f == DF_TUNE && !smp)
         hz_text(perc_tune_hz(v, x), t);
-    else if (f == DF_TUNE) {             /* (semitones, +-12) */
-        n = (int32_t)((x - 0.5f) * 24.0f + (x < 0.5f ? -0.5f : 0.5f));
-        text_cat(t, n > 0 ? "+" : "");
-        int_text(n, t + (n > 0));
-        text_cat(t, " ST");
-    } else if (f == DF_TONE && smp) {    /* (left darker, right thinner) */
-        n = (int32_t)((x - 0.5f) * 200.0f + (x < 0.5f ? -0.5f : 0.5f));
-        text_cat(t, n < -4 ? "DARK " : n > 4 ? "THIN " : "OPEN");
-        if (n < -4 || n > 4)
-            int_text(n < 0 ? -n : n, t + 5);
+    else if (smp && (f == DF_TUNE || f == DF_TONE)) {   /* (semitones, +-12; left darker, right thinner) */
+        n = (int32_t)((x - 0.5f) * (f == DF_TUNE ? 24.0f : 200.0f) + (x < 0.5f ? -0.5f : 0.5f));
+        text_cat(t, f == DF_TUNE ? n > 0 ? "+" : "" : n < -4 ? "DARK " : n > 4 ? "THIN " : "OPEN");
+        if (f == DF_TUNE || n < -4 || n > 4)
+            num_cat(f == DF_TONE && n < 0 ? -n : n, t);
+        text_cat(t, f == DF_TUNE ? " ST" : "");
     } else if (f < DF_NO)
         pct_text(x, t);
+    if (ms > 0.0f) {
+        num_cat((int32_t)(ms + 0.5f), t);
+        text_cat(t, " MS");
+    }
 }
 static void dr_turn(uint32_t p, uint32_t k, int32_t d)
 {
@@ -306,22 +323,16 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
         n = f == DF_DIRT ? clamp(n + d, 0, DIRT_N - 1) : clamp(n + 2 * d, 0, 100);
         *dr_b(p, f) = (uint8_t)(n + (f >= DF_OHD));   /* (the open hat's two: 1 + theirs, 0 a save that has none) */
     } else {
-        __typeof__(&dr_own[0]) o = &dr_own[v];
         uint32_t at = dr_at(v), n = (uint32_t)clamp((int32_t)at + d, dr_old != 0u, (int32_t)pp_n(v));
-        if (n != at && !o->kept) {
-            o->v = *perc_voice(v);
-            memcpy(o->x, perc_x(v), PX_N);
-            memcpy(o->lab, lab_cur(v), PL_N);
-            o->kept = 1u;
-        }
-        if (n && n != at) {
-            pp_put(perc_voice(v), perc_x(v), v, n - 1u);
-            memset(lab_cur(v), 0, PL_N);   /* (a sound as it comes: no LAB's of the one before) */
-        } else if (!n && o->kept) {
-            *perc_voice(v) = o->v;
-            memcpy(perc_x(v), o->x, PX_N);
-            memcpy(lab_cur(v), o->lab, PL_N);
-            o->kept = 0u;
+        if (n != at) {
+            if (!dr_own[v].kept)
+                drum_get(v, &dr_own[v].d);
+            dr_own[v].kept = n != 0u;
+            if (n) {
+                pp_put(perc_voice(v), perc_x(v), v, n - 1u);
+                memset(lab_cur(v), 0, PL_N);   /* (a sound as it comes: no LAB's of the one before) */
+            } else
+                drum_put(v, &dr_own[v].d);
         }
     }
     dr_open = f == DF_OHD;
@@ -381,10 +392,7 @@ static void perc_picture(int32_t top)
     if (dx < 4 + (int32_t)PW_W)
         for (y = 18; y < PW_MID + PW_AMP; y += 4)
             cv_rect(dx, y, 1, 2, C_AMB);
-    t[0] = 0;
-    text_cat(t, PERC_VOICE_NAME[v]);
-    text_cat(t, " ");
-    int_text((int32_t)*perc_slot(v) + 1, t + text_n(t));
+    drum_name(v, *perc_slot(v), t);
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     t[0] = 0;
     text_cat(t, pp_now(v));
@@ -393,9 +401,10 @@ static void perc_picture(int32_t top)
 }
 static void draw_perc(const brk_status_t *st)
 {
-    uint32_t v = ui.pvoice % 3u, top, end = pg_end() - 44u;
-    uint32_t sig = sig_of(perc_voice(v), sizeof(perc_voice_t)) ^ (v * 2654435761u) ^ ez_idx() * 40503u ^
-                   (uint32_t)set.brk * 7919u ^ kit_has * 131u ^ sig_of(perc_x(v), PX_N) * 31u ^ (LAY_NO_LAB ? 0u : sig_of(lab_cur(v), PL_N) * 13u);
+    uint32_t v = ui.pvoice % 3u, top, end = pg_end() - 44u, sig;
+    drum_t d;
+    drum_get(v, &d);
+    sig = sig_of(&d, sizeof d) ^ (v | kit_has << 2 | ez_idx() << 5 | (uint32_t)set.brk << 8) * 2654435761u;
     if (kv_sig)
         pw_sig = sig + 1u;
     if (sig != pw_sig && !pw_job) {
