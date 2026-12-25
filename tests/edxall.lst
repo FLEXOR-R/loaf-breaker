@@ -28,9 +28,9 @@ page 1 9 0: nothing
 page 2 0 0: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
 page 2 0 1: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
 page 2 0 2: BITS=8 BIT~114 | RATE=9.7KHZ~80 | DRIVE=20%~40 | MIX=100%~200 + CRUNCH, part 1 of 1
-page 2 1 0: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
-page 2 1 1: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
-page 2 1 2: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP~0 | MIX=100%~200 + FILTER, part 1 of 1
+page 2 1 0: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP | MIX=100%~200 + FILTER, part 1 of 1
+page 2 1 1: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP | MIX=100%~200 + FILTER, part 1 of 1
+page 2 1 2: CUTOFF=949HZ~110 | RESO=30%~60 | MODE=LP | MIX=100%~200 + FILTER, part 1 of 1
 page 2 2 0: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
 page 2 2 1: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
 page 2 2 2: RATE=0.24HZ~80 | DEPTH=60%~120 | FEEDBK=+45%~150 | MIX=50%~100 + FLANGER, part 1 of 1
@@ -43,7 +43,7 @@ page 2 4 2: - | - | - | - + EMPTY, part 1 of 1
 page 2 5 0: - | - | - | - + EMPTY, part 1 of 1
 page 2 5 1: - | - | - | - + EMPTY, part 1 of 1
 page 2 5 2: - | - | - | - + EMPTY, part 1 of 1
-page 2 6 0: nothing
+page 2 6 0: ECHO=OFF~0 | TIME=3/16 | REVERB=OFF~0 | SIZE=60%~120 + OFF, part 1 of 1
 page 2 7 0: nothing
 page 2 8 0: nothing
 page 2 9 0: nothing
