@@ -307,7 +307,8 @@ turns BRK SEQ off and on.
 
 **CHAOS swaps the break's hits**, a kick for another of its kicks, a snare for another snare, some backwards, some rolled, and the
 same **SEED** gives the same chaos every loop: it grooves. The kick and the drums are never touched. **PRESETS** picks a whole
-style (LIGHT, BREAKCORE, STUTTER, GLITCH, GHOSTS, EVERY 2ND, three with an odd bar ..); **ALGORITHM** goes through its parts:
+style (LIGHT, BREAKCORE, STUTTER, GLITCH, GHOSTS, EVERY 2ND, three with an odd bar ..), and what you change in one stays beside it, as
+YOURS. **ALGORITHM** goes through its parts:
 
 | | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
@@ -377,7 +378,7 @@ both: ARP › KEYS, K4 on one of them.
 | TRI | The kicks in eighth triplets, from the next beat | K1 LATCH · K2 ROLL SUB |
 | AIR | Every tail over before the next kick | K1 AIR · K4 LATCH |
 | CRK | CRACK: a kick that falls with a snare of the break takes it into its dirt | K1 AMOUNT · K2 LENGTH · K4 LATCH |
-| RSB | ROLL SUB off and on, for every kick | K1 ROLL SUB |
+| RSB | ROLL SUB off and on, for every kick: heard when the kicks roll | K1 ROLL SUB |
 | MOD | The kick's SUB, PUNCH and HIT, plain and back | K1 SUB · K2 PUNCH · K4 HIT |
 | DRV DST | The kick's DRIVE, its DISTO, off and on | K1 its amount |
 | SDR SCR | SUB DRIVE, SCREAM, off and on | K1 its amount |
@@ -777,6 +778,8 @@ hats, its ghost notes; then the ready ones; last, your own sample (§14).
 hat and ghost note), GABBER, 808, DNB, CROSS, SHRAPNEL, CONCRETE, AMEN SNAP, GABBER BITS. SEL + ARP copies the drum of the page onto
 another KIT.
 
+**Nothing heard while it plays?** The pattern has no step of that drum, and the page says so under the picture: NO SNARE IN P1: SEQ.
+
 **Closed or open**: hold a hat's step on SEQ and turn K1. The next hat cuts an open one.
 
 ### BREAK: EDIT once more, or SEL + EDIT
@@ -835,6 +838,7 @@ Where a kick falls with a snare of the break, the kick's attack makes room for t
 
 K1 **COMP**, a compressor on everything. K2 **MAX OUT**, how loud it goes out, −12 to 0 dB: a peak is turned down there, never clipped. K3
 **FILTERS**, the kind of HOME's two DJ filters: CLASSIC, SMOOTH, SOFT, RESO. K4 **RESO**, a peak at their edge.
+Both are heard while one of the two filters is on.
 
 ---
 
