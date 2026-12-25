@@ -4,7 +4,10 @@
  *   bank header (16 B) | slot table (nslots x 168 B) | IMA ADPCM data (each slot's, 4-byte aligned)
  *
  * The CRC-32 (IEEE, as zlib's) covers everything after the header. An upload writes the data and the slot table
- * first and the header last, so a cut upload leaves either the old bank or no valid header (PRD A-62). */
+ * first and the header last, so a cut upload leaves either the old bank or no valid header (PRD A-62).
+ *
+ * (25 Dec 2026) The bank built into the image alone (tools/prep_breaks.py --header) leaves slice[] out of its slots, 132 B each, when every
+ * one of its breaks is on the even grid: CH_BANK_SLOT, bank_data.h's, is then 36 and not 168. app.c slot_cut reads any slot's. */
 #pragma once
 #include <stdint.h>
 

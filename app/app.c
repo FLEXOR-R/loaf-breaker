@@ -4012,18 +4012,36 @@ static int bank_huf(const uint8_t *bk, const bank_slot_t *s)
     return 0;
 #endif
 }
+/* where a slot's slice j begins (its last one + 1: the break's length). The built-in bank's slots have no slice[] (CH_BANK_SLOT 36): an even
+ * grid, worked out */
+#ifndef CH_BANK_SLOT
+#define CH_BANK_SLOT 168u
+#endif
+static uint32_t slot_cut(const bank_slot_t *s, uint32_t j)
+{
+#if CH_HAVE_BANK
+    if (CH_BANK_SLOT < sizeof *s && (uintptr_t)s - (uintptr_t)CH_BANK < CH_BANK_SIZE)
+        return s->len * j / s->nslices;
+#endif
+    return s->slice[j];
+}
 /* a bank's slot i (0..), or 0 when absent or not sane (size: the bytes the bank may span; CHOPPAH 1.4's) */
 static const bank_slot_t *bank_check(const uint8_t *bank, uint32_t size, uint32_t i)
 {
     const bank_header_t *h = (const bank_header_t *)bank;
     const bank_slot_t *s;
+#if CH_HAVE_BANK
+    const uint32_t sz = bank == CH_BANK ? CH_BANK_SLOT : 168u;
+#else
+    const uint32_t sz = 168u;
+#endif
     if (!bank || h->magic != BANK_MAGIC || h->version != BANK_VERSION || i >= h->nslots || i >= BANK_NSLOTS ||
-        16u + 168u * (i + 1u) > size)
+        16u + sz * (i + 1u) > size)
         return 0;
-    s = (const bank_slot_t *)(bank + 16u + 168u * i);
+    s = (const bank_slot_t *)(bank + 16u + sz * i);
     if (s->data_off > size || s->data_len > size - s->data_off || s->len > CH_PCM_MAX ||   /* (no sum: it could wrap) */
         s->data_len < (BANK_PCM16(s) ? s->len * 2u : bank_huf(bank, s) ? s->len / 8u + 1u : (s->len + 1u) / 2u) ||
-        !s->nslices || s->nslices > BANK_SLICES || !s->bars || s->slice[s->nslices] != s->len || !s->bpm_x100)
+        !s->nslices || s->nslices > BANK_SLICES || !s->bars || slot_cut(s, s->nslices) != s->len || !s->bpm_x100)
         return 0;
     return s;
 }
@@ -4437,7 +4455,8 @@ static uint32_t split_slices(const bank_slot_t *s, uint32_t bar, uint32_t from, 
     j1 = s->nslices * (bar + 1u) / bars;
     st = (j1 - j0 + 15u) / 16u;          /* (a 32-slice bar: every other marker) */
     for (j = j0; j < j1; j += st) {
-        uint32_t x = c && s->slice[j] > from ? (uint32_t)((float)(s->slice[j] - from) * (float)m / (float)n) : 0u;
+        const uint32_t y = slot_cut(s, j);
+        uint32_t x = c && y > from ? (uint32_t)((float)(y - from) * (float)m / (float)n) : 0u;
         x += base;
         if (c && x <= d->slice[k + c - 1u])
             continue;                    /* (markers that met when scaled) */
@@ -4631,7 +4650,7 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
     d->nslices = s->nslices;
     d->split = 0u;
     for (k = 0; k <= s->nslices; k++)
-        d->slice[k] = s->slice[k];
+        d->slice[k] = slot_cut(s, k);
     for (k = 0; k < 12u; k++)
         d->name[k] = s->name[k];
     d->name[12] = 0;
