@@ -50,6 +50,9 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     mk_cmd,
 #endif
     /* EDIT: the drums, BREAK */
+#if !LB_CUT_DRUMS
+    dr_cmd,
+#endif
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */
@@ -68,6 +71,9 @@ static int (*const PROBE[])(const char *name, int *v) = {
     mk_probe,
 #endif
     /* EDIT: the drums, BREAK */
+#if !LB_CUT_DRUMS
+    dr_probe,
+#endif
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */

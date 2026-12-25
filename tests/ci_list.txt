@@ -257,3 +257,5 @@ site_kick                # (the manual's chapter 9 walked in its order: what eac
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
 autogain
+drumkits LOAF_FRESH=1  # (the ten kits a new FM-1 has, as loud as one another)
+drumown                # (SOUND's wheel, OWN; a drum made in a LAB says so)

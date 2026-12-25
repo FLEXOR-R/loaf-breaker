@@ -3,7 +3,8 @@
 # NAME=what it says~its bar 0..200 (none: no bar), - no card; "nothing": answered by nothing, and said (code 2). None is ever given to
 # another function. A step that moves a function, or fills a door, looks at each line that changes, then keeps the list again:
 #   printf 'wait 4200\nedxall\n' > /tmp/e.txt; app/build/host/loaf-breaker_host /tmp/e.txt /tmp | grep -v '^host:'
-# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
+# The drums: 0 to 3 are 0.9.138's SOUND, SHAPE, SPACE, PRESET, their knobs where they were (its FX and ROOM: none), 11 and 12 the two pages of today; 4 to 10 were the LABs'.
+# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
 # 27, 31, 43 and 47; the knobs that turned nothing any more: 3 0's METER (the CUSTOMs' with S2), 3 2's KICK EQ, 3 3's ROLL VIEW.
 page 0 0 0: GATE=OFF~200 | BRK FLT=OFF~100 | DRUM FLT=OFF~100 | SUB DECAY=578 MS~120
 page 0 1 0: nothing
@@ -261,10 +262,10 @@ kick 56: nothing
 kick 57: nothing
 kick 58: nothing
 kick 59: nothing
-SNARE 0: SOUND=909~35 | DRIVE=10%~20 | DECAY=220 MS~100 | LEVEL=80%~160
-SNARE 1: TUNE=185HZ~72 | TONE=60%~120 | SNAP=60%~120 | DIRT=SOFT~0
-SNARE 2: nothing
-SNARE 3: nothing
+SNARE 0: LEVEL=80%~160 | TUNE=185HZ~72 | DECAY=220 MS~100 | TONE=60%~120
+SNARE 1: SNAP=60%~120 | DRIVE=10%~20 | PRESET=909~42 | DIRT=SOFT~0
+SNARE 2: DROP=OFF~0 | TIME=OFF~0 | LIFT=OFF~0 | -
+SNARE 3: PRESET=909~42 | - | LEVEL=80%~160 | DECAY=220 MS~100
 SNARE 4: nothing
 SNARE 5: nothing
 SNARE 6: nothing
@@ -272,11 +273,12 @@ SNARE 7: nothing
 SNARE 8: nothing
 SNARE 9: nothing
 SNARE 10: nothing
-SNARE 11: nothing
-HAT 0: SOUND=909 CH~80 | DRIVE=0%~0 | DECAY=70 MS~50 | LEVEL=60%~120
-HAT 1: TUNE=386HZ~130 | NOISE=60%~120 | CUT=70%~140 | OH DECAY=424 MS~136
-HAT 2: nothing
-HAT 3: nothing
+SNARE 11: SOUND=OWN~0 | DRIVE=10%~20 | DECAY=220 MS~100 | LEVEL=80%~160
+SNARE 12: TUNE=185HZ~72 | TONE=60%~120 | SNAP=60%~120 | DIRT=SOFT~0
+HAT 0: LEVEL=60%~120 | TUNE=386HZ~130 | DECAY=70 MS~50 | NOISE=60%~120
+HAT 1: CUT=70%~140 | DRIVE=0%~0 | PRESET=909 CH~91 | DIRT=SOFT~0
+HAT 2: OH DECAY=424 MS~136 | OH LEVEL=92%~184 | LIFT=OFF~0 | -
+HAT 3: PRESET=909 CH~91 | - | LEVEL=60%~120 | DECAY=70 MS~50
 HAT 4: nothing
 HAT 5: nothing
 HAT 6: nothing
@@ -284,11 +286,12 @@ HAT 7: nothing
 HAT 8: nothing
 HAT 9: nothing
 HAT 10: nothing
-HAT 11: nothing
-CLAP 0: SOUND=909~91 | DRIVE=10%~20 | DECAY=254 MS~96 | LEVEL=75%~150
-CLAP 1: TUNE=1.1KHZ~72 | TONE=50%~100 | SPREAD=43%~86 | DIRT=SOFT~0
-CLAP 2: nothing
-CLAP 3: nothing
+HAT 11: SOUND=OWN~0 | DRIVE=0%~0 | DECAY=70 MS~50 | LEVEL=60%~120
+HAT 12: TUNE=386HZ~130 | NOISE=60%~120 | CUT=70%~140 | OH DECAY=424 MS~136
+CLAP 0: LEVEL=75%~150 | TUNE=1.1KHZ~72 | DECAY=254 MS~96 | TONE=50%~100
+CLAP 1: SPREAD=43%~86 | DRIVE=10%~20 | PRESET=909~100 | DIRT=SOFT~0
+CLAP 2: - | - | LIFT=OFF~0 | -
+CLAP 3: PRESET=909~100 | - | LEVEL=75%~150 | DECAY=254 MS~96
 CLAP 4: nothing
 CLAP 5: nothing
 CLAP 6: nothing
@@ -296,7 +299,8 @@ CLAP 7: nothing
 CLAP 8: nothing
 CLAP 9: nothing
 CLAP 10: nothing
-CLAP 11: nothing
+CLAP 11: SOUND=OWN~0 | DRIVE=10%~20 | DECAY=254 MS~96 | LEVEL=75%~150
+CLAP 12: TUNE=1.1KHZ~72 | TONE=50%~100 | SPREAD=43%~86 | DIRT=SOFT~0
 list P: 32 PRESET, 51 MAKE,
 list ATTACK: 7 HIT, 8 HIT FX, 3 PUNCH, 4 PUNCH FX, 30 STACK, 33 TOK,
 list BODY: 0 MIX, 1 SUB, 2 SUB FX, 5 GRIT, 6 GRIT FX, 18 SYNTH, 19 SYNTH +, 9 MACRO, 10 OUT,

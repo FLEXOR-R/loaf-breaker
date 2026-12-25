@@ -82,23 +82,28 @@ sysex F0 7D 43 48 0D 00 02 0D 03 00 00 01 F7
 wait 20
 expect tat 20
 expect tn 15
-# the hat's SHAPE, by ED_KNOB; then numbers nobody has any more: nothing turns
+# the hat by ED_KNOB: a part of 0.9.138's (1) reaches its door by its first page (perc.c dr_old has the knobs of before), 12 its SHAPE; then
+# numbers nobody has any more: nothing turns
 sysex F0 7D 43 48 08 00 02 01 01 01 00 F7
 wait 20
-expect tat 31
+expect tat 21
 expect tn 16
+sysex F0 7D 43 48 08 00 02 0C 01 01 00 F7
+wait 20
+expect tat 31
+expect tn 17
 sysex F0 7D 43 48 08 00 02 05 01 01 00 F7
 sysex F0 7D 43 48 0D 00 02 03 04 00 01 01 F7
 sysex F0 7D 43 48 08 00 00 2B 01 01 00 F7
 wait 20
 expect tat 31
-expect tn 16
+expect tn 17
 # several detents in one ask: a door has them one by one
 sysex F0 7D 43 48 0D 20 02 05 03 00 01 7D F7
 wait 20
 expect tat 21
-expect tn 19
-expect td 13
+expect tn 20
+expect td 14
 at MASTER
 trial 0
 wait 60

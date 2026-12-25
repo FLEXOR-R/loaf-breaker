@@ -1,27 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* the drums' pages, small (map-drums' prototype; part of app.c's unity). One page a drum for everybody: SOUND (the
- * break's own hits first, then the built-in ones, then the player's sample), DRIVE, DECAY, LEVEL; EXPERT's second: TUNE,
- * TONE, SNAP (the hat's CUT, the clap's SPREAD), DIRT, DRIVE's kind (the hat's OH DECAY). PRESETS the KIT 1-10: the three
- * drums' memories together (one of them alone: SEQ's lane K2) */
-#define PERC_NPG (DRF_SHAPE ? 2u : 1u)
+/* EDIT's DRUMS: SNARE, HAT, CLAP, two parts each (SPEC 2.2; plan D's sounds, 23 Dec 2026; part of app.c's unity). SOUND: SOUND, DRIVE, DECAY,
+ * LEVEL; SHAPE: TUNE, TONE (the synthetic hat's NOISE), SNAP (CUT, SPREAD), DIRT (the hat: OH DECAY). PRESETS the KIT 1-10: the three drums'
+ * memories together (one of them alone: the Studio's SEQ, perc_mem_turn) */
 #define PP_PRESET_PAGE 0u
-static const char *const PPAGE_NAME[2] = {"SOUND", "SHAPE"};
-static const uint8_t PSECT_PG0[2] = {0, 1}, PSECT_NP[2] = {1, 1};
-#define PSECT_NAME PPAGE_NAME
-static uint32_t perc_pg(void) { return NOVICE ? 0u : ui.ppage % PERC_NPG; }
-static uint32_t psects(void) { return PERC_NPG; }
-static uint32_t psect_cur(void) { return perc_pg(); }
-static const char *ppage_name(uint32_t v, uint32_t pg) { (void)v; return PPAGE_NAME[pg % PERC_NPG]; }
-static void perc_pg_set(uint32_t pg) { ui.ppage = (uint8_t)(pg % PERC_NPG); }
-static void perc_algo(int32_t d) { (void)d; perc_pg_set(perc_pg() + 1u); }
-static const char *perc_kname(uint32_t v, uint32_t pg, int i)
-{
-    static const char *const N[8] = {"SOUND", "DRIVE", "DECAY", "LEVEL", "TUNE", "TONE", "SNAP", "DIRT"};
-    static const char *const H[4] = {"TUNE", "NOISE", "CUT", "OH DECAY"};
-    if (!pg || v == PV_SNARE)
-        return N[pg * 4u + (uint32_t)i];
-    return v == PV_HAT ? H[i] : i == 2 ? "SPREAD" : N[4 + i];
-}
+static uint32_t perc_pg(void) { return DRF_SHAPE ? ui.ppage % 2u : 0u; }
 
 typedef struct {
     const char *name;
@@ -137,16 +119,31 @@ static void pp_put(perc_voice_t *pv, uint8_t *x, uint32_t v, uint32_t n)   /* a 
         P[2] = 1.0f;
 }
 #if DRF_XPRE && DRF_SYN && DRF_BRK
-/* the ten KITS a new FM-1 (and RESET DRUMS) begins with, each three SOUNDS of the wheels: 909, the break's own hits,
- * GABBER, 808, DNB, CROSS, SHRAPNEL, CONCRETE, AMEN SNAP, GABBER BITS (to choose by ear) */
-static const uint8_t KITS[PERC_MEMS][3] = {{4, 4, 5}, {0, 0, 0}, {7, 7, 7}, {5, 5, 4}, {19, 8, 10}, {23, 10, 11}, {8, 9, 8},
-                                           {11, 7, 9}, {20, 8, 6}, {16, 9, 7}};
+/* the ten KITS a new FM-1 (and RESET DRUMS) begins with: the snare, the hat, the clap, each the wheel's n-th SOUND, and its LEVEL there: as they
+ * come they stand up to 13 dB apart; so, each within 2 dB of its like in the nine others (host.c `kitlevels`; a sound changed: its LEVEL again) */
+static const uint8_t KITS[PERC_MEMS][3] = {
+    {4, 4, 5},                           /* 1 909 */
+    {0, 0, 0},                           /* 2 BREAK: the snare, the hat, the ghost of the break playing */
+    {7, 7, 7},                           /* 3 GABBER */
+    {5, 5, 4},                           /* 4 808 */
+    {19, 8, 10},                         /* 5 DNB */
+    {23, 10, 11},                        /* 6 CROSS */
+    {8, 9, 8},                           /* 7 SHRAPNEL */
+    {11, 7, 9},                          /* 8 CONCRETE */
+    {20, 8, 6},                          /* 9 AMEN SNAP */
+    {16, 9, 7}};                         /* 10 GABBER BITS */
+static const uint8_t KITL[PERC_MEMS][3] = {{80, 60, 70}, {100, 43, 100}, {37, 24, 48}, {91, 100, 74}, {81, 78, 63}, {54, 37, 39}, {69, 100, 44},
+                                           {70, 24, 54}, {93, 78, 82}, {28, 100, 48}};
 static void drum_kits(void)
 {
     uint32_t v, m;
-    for (v = 0; v < 3u; v++)
-        for (m = 0; m < PERC_MEMS; m++)
+    for (v = 0; v < 3u; v++) {
+        for (m = 0; m < PERC_MEMS; m++) {
             pp_put(perc_mem(v, m), perc_xm(v, m), v, KITS[m][v]);
+            perc_mem(v, m)->level = (float)KITL[m][v] * 0.01f;
+        }
+        *perc_voice(v) = *perc_mem(v, *perc_slot(v) % PERC_MEMS);
+    }
 }
 #endif
 static float perc_dms(uint32_t v, float d)   /* (its decay, ms: a sample's fade, or its length) */
@@ -159,113 +156,181 @@ static float perc_dms(uint32_t v, float d)   /* (its decay, ms: a sample's fade,
     return perc_decay_ms(v, d);
 }
 
-static void page_say(void);
-static void perc_sect_turn(int32_t d)
-{
-    (void)d;
-    perc_pg_set(perc_pg() + 1u);
-    page_say();
-    ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-}
-static void perc_mem_turn(uint32_t v, int32_t d)
+/* SOUND's wheel (SPEC 2.2, as the kick's PRESET): OWN, then pp_name's, an end each side. OWN is the drum as it was when the wheel left it, to the
+ * last byte, kept until that drum's page opens again or another memory is in hand: one detent too many never loses a drum */
+static struct { perc_voice_t v; uint8_t x[PX_N], lab[PL_N], kept; } dr_own[3];
+static void perc_go(uint32_t v, uint32_t m)   /* (the drum's memory m in hand, the one left put away) */
 {
     uint8_t *s = perc_slot(v);
-    char t[4];
-    v %= PERC_VOICES;
     *perc_mem(v, *s) = *perc_voice(v);
-    *s = (uint8_t)((*s % PERC_MEMS + (d > 0 ? 1u : PERC_MEMS - 1u)) % PERC_MEMS);
+    *s = (uint8_t)(m % PERC_MEMS);
     *perc_voice(v) = *perc_mem(v, *s);
-    int_text((int32_t)*s + 1, t);
+    dr_own[v].kept = 0u;
+}
+static uint32_t perc_next(uint32_t v, int32_t d) { return *perc_slot(v) % PERC_MEMS + (d > 0 ? 1u : PERC_MEMS - 1u); }
+static void perc_mem_turn(uint32_t v, int32_t d)
+{
+    char t[4];
+    v %= 3u;
+    perc_go(v, perc_next(v, d));
+    int_text((int32_t)*perc_slot(v) + 1, t);
     app_say(PERC_VOICE_NAME[v], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed();
 }
-static void perc_kit_turn(int32_t d)     /* PRESETS: the KIT, the three drums' memory of that number */
+static void dr_lab(uint32_t v)           /* (a drum made in a LAB of 0.9.138 says what it plays, once a power-on) */
 {
-    uint32_t v, n = (*perc_slot(ui.pvoice % 3u) % PERC_MEMS + (d > 0 ? 1u : PERC_MEMS - 1u)) % PERC_MEMS;
-    char t[4];
-    for (v = 0; v < 3u; v++) {
-        uint8_t *s = perc_slot(v);
-        *perc_mem(v, *s) = *perc_voice(v);
-        *s = (uint8_t)n;
-        *perc_voice(v) = *perc_mem(v, n);
+    static uint32_t said;
+    uint32_t b = 1u << (v * PERC_MEMS + *perc_slot(v) % PERC_MEMS), j, any = 0u;
+    for (j = 0; j < PL_N; j++)
+        any |= lab_cur(v)[j];
+    if (any && !(said & b) && !perc_smp(v) && !perc_brk(v)) {
+        said |= b;
+        foot_say(DR_LAB);
     }
-    int_text((int32_t)n + 1, t);
+}
+static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' memories of that number */
+{
+    uint32_t v, n = perc_next(ui.pvoice % 3u, d);
+    char t[4];
+    for (v = 0; v < 3u; v++)
+        perc_go(v, n);
+    int_text((int32_t)(n % PERC_MEMS) + 1, t);
     app_say("KIT", t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dr_lab(ui.pvoice % 3u);
     changed();
+    return 1;
 }
-static float *perc_param(uint32_t id)    /* (the knob's place in perc_voice_t: SOUND and DIRT none) */
+
+/* THE DOOR: SNARE 0 1, HAT 2 3, CLAP 4 5. A card is a function, DF_*: perc_voice_t's six by their place, its extras (perc_x: DROP, TIME,
+ * DIRT, LIFT, ROOM) by theirs, the open hat's two, the wheel. The Studio's numbers: 0 to 3 are 0.9.138's four parts, their knobs where they were
+ * (dr_old, ui/studio.c ed_enter), these two pages have DR_NUM + 0, + 1 */
+enum { DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE, DF_SNAP, DF_DRIVE, DF_X, DF_DROP = DF_X, DF_TIME, DF_DIRT, DF_LIFT, DF_ROOM, DF_OHD, DF_OHL,
+       DF_SOUND, DF_NO };
+#define DR_NUM 11u
+static uint8_t dr_old;                   /* (a number of before is asked: 1 + it) */
+static uint32_t dr_f(uint32_t p, uint32_t k)
 {
-    static const uint8_t AT[8] = {9, 5, 2, 0, 1, 3, 4, 9};
-    return AT[id] > 5u ? 0 : (float *)(void *)perc_voice(ui.pvoice) + AT[id];
+    static const uint8_t F[6][4] = {{DF_SOUND, DF_DRIVE, DF_DECAY, DF_LEVEL}, {DF_TUNE, DF_TONE, DF_SNAP, DF_DIRT},
+                                    {DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE}, {DF_SNAP, DF_DRIVE, DF_SOUND, DF_DIRT},   /* (.. 0.9.138's) */
+                                    {DF_DROP, DF_TIME, DF_LIFT, DF_NO}, {DF_SOUND, DF_NO, DF_LEVEL, DF_DECAY}};
+    uint32_t v = p >> 1, f = F[dr_old ? dr_old + 1u : p & 1u][k & 3u];
+    if (v == PV_HAT && (f == DF_DROP || f == DF_TIME || (f == DF_DIRT && !dr_old)))
+        return f == DF_TIME ? DF_OHL : DF_OHD;
+    return f < DF_DIRT && f >= DF_X && (v || perc_smp(v) || perc_brk(v)) ? DF_NO : f;   /* (DROP, TIME: the synthetic snare's) */
 }
-static uint32_t perc_id(int i) { return perc_pg() * 4u + (uint32_t)(i & 3); }
-static float perc_knob_f(int i)          /* 0..1: its card's bar */
+static uint8_t *dr_b(uint32_t p, uint32_t f) { return f < DF_OHD ? &perc_x(p >> 1)[f - DF_X] : f == DF_OHD ? &set2.ohd : &set2.ohl; }
+static uint32_t dr_i(uint32_t p, uint32_t f)   /* (a byte's value) */
 {
-    uint32_t v = ui.pvoice % 3u, id = perc_id(i);
-    float *p = perc_param(id);
-    if (p)
-        return *p;
-    if (!id)
-        return (float)pp_at(v) / (float)(pp_n(v) - 1u);
-    return v == PV_HAT ? (float)oh_dec() * 0.01f : (float)(perc_x(v)[PX_DIRT] % DIRT_N) / (float)(DIRT_N - 1u);
+    return f == DF_OHD ? oh_dec() : f == DF_OHL ? oh_lvl() : f == DF_DIRT ? *dr_b(p, f) % DIRT_N : *dr_b(p, f);
 }
-static void perc_value(int i, char *t)
+static uint32_t dr_at(uint32_t v) { return dr_own[v].kept || dr_old ? 1u + pp_at(v) : 0u; }   /* (the wheel's place, 0 OWN; none by a number of before) */
+static const char *dr_name(uint32_t p, uint32_t k)
 {
-    uint32_t v = ui.pvoice % 3u, id = perc_id(i);
-    int smp = !DRF_SYN || perc_smp(v) || perc_brk(v);
-    float f = perc_knob_f(i);
+    static const char *const N[DF_NO + 1] = {"LEVEL", "TUNE", "DECAY", "TONE", "SNAP", "DRIVE", "DROP", "TIME", "DIRT", "LIFT", "ROOM", "OH DECAY",
+                                             "OH LEVEL", "SOUND", 0};
+    uint32_t v = p >> 1, f = dr_f(p, k);
+    int smp = perc_smp(v) || perc_brk(v);
+    if (f == DF_SNAP)                    /* (the synthesis's alone: a hit, a sample: no card) */
+        return smp ? 0 : v == PV_HAT ? "CUT" : v == PV_CLAP ? "SPREAD" : N[f];
+    return f == DF_TONE && v == PV_HAT && !smp ? "NOISE" : f == DF_SOUND && dr_old ? "PRESET" : N[f];
+}
+static float dr_norm(uint32_t p, uint32_t k)
+{
+    uint32_t v = p >> 1, f = dr_f(p, k);
+    if (f == DF_NO)
+        return -1.0f;
+    if (f == DF_SOUND)
+        return (float)dr_at(v) / (float)pp_n(v);
+    if (f >= DF_X)
+        return (float)dr_i(p, f) / (f == DF_DIRT ? (float)(DIRT_N - 1u) : 100.0f);
+    if ((f == DF_TUNE || f == DF_TONE) && (perc_smp(v) || perc_brk(v)))   /* (as recorded in the middle) */
+        foot_bip = 1u;
+    return ((float *)(void *)perc_voice(v))[f];
+}
+static void dr_value(uint32_t p, uint32_t k, char *t)
+{
+    uint32_t v = p >> 1, f = dr_f(p, k), b = f >= DF_X && f < DF_SOUND ? dr_i(p, f) : 0u;
+    int smp = perc_smp(v) || perc_brk(v);
+    uint8_t bip = foot_bip;              /* (dr_norm's, the card's own to say) */
+    float x = dr_norm(p, k);
+    int32_t n;
+    foot_bip = bip;
     t[0] = 0;
-    if (!id)
-        text_cat(t, pp_name(v, pp_at(v)));
-    else if (id == 4u && !smp)
-        hz_text(perc_tune_hz(v, f), t);
-    else if (id == 4u) {                 /* (semitones, +-12) */
-        int32_t st = (int32_t)((f - 0.5f) * 24.0f + (f < 0.5f ? -0.5f : 0.5f));
-        if (st > 0)
-            text_cat(t, "+");
-        int_text(st, t + (st > 0));
-        text_cat(t, " ST");
-    } else if (id == 2u || (id == 7u && v == PV_HAT)) {
-        if (smp && perc_sample_ms(f) <= 0.0f)
+    if (f == DF_SOUND)
+        text_cat(t, dr_at(v) ? pp_name(v, pp_at(v)) : "OWN");
+    else if (f == DF_DIRT)
+        text_cat(t, DIRT_NAME[b]);
+    else if (f == DF_DECAY || f == DF_OHD) {
+        if (smp && perc_sample_ms(x) <= 0.0f)
             text_cat(t, "FULL");
         else {
-            int_text((int32_t)(perc_dms(v, f) + 0.5f), t);
+            int_text((int32_t)(perc_dms(v, x) + 0.5f), t);
             text_cat(t, " MS");
         }
-    } else if (id == 5u && smp) {        /* (left darker, right thinner) */
-        int32_t n = (int32_t)((f - 0.5f) * 200.0f + (f < 0.5f ? -0.5f : 0.5f));
+    } else if (f >= DF_X && f < DF_OHD && !b)
+        text_cat(t, "OFF");
+    else if (f == DF_DROP) {             /* (x1.7 .. x6, the body's start over its note) */
+        text_cat(t, "X");
+        tenths_text((int32_t)(17.0f + 0.43f * (float)b + 0.5f), t + 1);
+    } else if (f == DF_TIME) {
+        int_text((int32_t)(3.0f * brk_exp2f_c((float)b * (1.0f / 18.0f)) + 0.5f), t);
+        text_cat(t, " MS");
+    } else if (f == DF_TUNE && !smp)
+        hz_text(perc_tune_hz(v, x), t);
+    else if (f == DF_TUNE) {             /* (semitones, +-12) */
+        n = (int32_t)((x - 0.5f) * 24.0f + (x < 0.5f ? -0.5f : 0.5f));
+        text_cat(t, n > 0 ? "+" : "");
+        int_text(n, t + (n > 0));
+        text_cat(t, " ST");
+    } else if (f == DF_TONE && smp) {    /* (left darker, right thinner) */
+        n = (int32_t)((x - 0.5f) * 200.0f + (x < 0.5f ? -0.5f : 0.5f));
         text_cat(t, n < -4 ? "DARK " : n > 4 ? "THIN " : "OPEN");
         if (n < -4 || n > 4)
             int_text(n < 0 ? -n : n, t + 5);
-    } else if (id == 6u && smp)
-        text_cat(t, "-");                /* (the synthesis's alone) */
-    else if (id == 7u)
-        text_cat(t, DIRT_NAME[perc_x(v)[PX_DIRT] % DIRT_N]);
-    else
-        pct_text(f, t);
+    } else if (f < DF_NO)
+        pct_text(x, t);
 }
-static void perc_turn(int i, int32_t d)
+static void dr_turn(uint32_t p, uint32_t k, int32_t d)
 {
-    uint32_t v = ui.pvoice % 3u, id = perc_id(i);
-    float *p = perc_param(id);
+    uint32_t v = p >> 1, f = dr_f(p, k);
     char t[16];
-    if (p)
-        *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
-    else if (!id) {
-        uint32_t n = pp_n(v);
-        pp_put(perc_voice(v), perc_x(v), v, (pp_at(v) + (d > 0 ? 1u : n - 1u)) % n);
-    } else if (v == PV_HAT)
-        set2.ohd = (uint8_t)(1 + clamp((int32_t)oh_dec() + d * 2, 0, 100));
-    else
-        perc_x(v)[PX_DIRT] = (uint8_t)clamp((int32_t)perc_x(v)[PX_DIRT] + (d > 0 ? 1 : -1), 0, DIRT_N - 1);
-    perc_value(i, t);
-    app_say(perc_kname(v, perc_pg(), i & 3), t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    set_dirty = 1u;
+    if (f < DF_X)
+        ((float *)(void *)perc_voice(v))[f] = knob_f(((float *)(void *)perc_voice(v))[f], d, 0.02f, 0.0f, 1.0f);
+    else if (f < DF_SOUND) {
+        int32_t n = (int32_t)dr_i(p, f);
+        n = f == DF_DIRT ? clamp(n + d, 0, DIRT_N - 1) : clamp(n + 2 * d, 0, 100);
+        *dr_b(p, f) = (uint8_t)(n + (f >= DF_OHD));   /* (the open hat's two: 1 + theirs, 0 a save that has none) */
+    } else {
+        __typeof__(&dr_own[0]) o = &dr_own[v];
+        uint32_t at = dr_at(v), n = (uint32_t)clamp((int32_t)at + d, dr_old != 0u, (int32_t)pp_n(v));
+        if (n != at && !o->kept) {
+            o->v = *perc_voice(v);
+            memcpy(o->x, perc_x(v), PX_N);
+            memcpy(o->lab, lab_cur(v), PL_N);
+            o->kept = 1u;
+        }
+        if (n && n != at) {
+            pp_put(perc_voice(v), perc_x(v), v, n - 1u);
+            memset(lab_cur(v), 0, PL_N);   /* (a sound as it comes: no LAB's of the one before) */
+        } else if (!n && o->kept) {
+            *perc_voice(v) = o->v;
+            memcpy(perc_x(v), o->x, PX_N);
+            memcpy(lab_cur(v), o->lab, PL_N);
+            o->kept = 0u;
+        }
+    }
+    dr_open = f == DF_OHD;
+    dr_value(p, k, t);
+    app_say(dr_name(p, k), t);
     changed();
 }
+/* main.c's and the Studio's branches of before, that no hand reaches (S6 takes them out) */
+#define perc_kname(v, pg, i) dr_name((v) % 3u * 2u + (pg), (uint32_t)(i))
+#define perc_value(i, t) dr_value(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), t)
+#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i))
+#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), d)
+static void perc_cards(void) {}
 
 /* the picture: one hit, its lows, mids and highs in colour (kv_rgb, the kick's: never on the screen together), its
  * DECAY marked; its name, its SOUND; at the foot the four drums */
@@ -322,17 +387,6 @@ static void perc_picture(int32_t top)
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     cv_oy = 0;
 }
-static void perc_cards(void)
-{
-    uint32_t i;
-    char t[16];
-    cv_begin(240, KV_CARDS, C_BLACK);
-    for (i = 0; i < 4u; i++) {
-        perc_value((int)i, t);
-        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, perc_kname(ui.pvoice % 3u, perc_pg(), (int)i), t, perc_knob_f((int)i));
-    }
-    cv_blit(0, 44u + KV_PH);
-}
 static void draw_perc(const brk_status_t *st)
 {
     uint32_t v = ui.pvoice % 3u, top, end = pg_end() - 44u;
@@ -356,5 +410,147 @@ static void draw_perc(const brk_status_t *st)
     }
 }
 
-/* its door (ui/page.h), empty: today's code answers. S3's to fill */
-static const page_t DR_DOOR = {0};
+#if LB_CUT_DRUMS
+static const page_t DR_DOOR = {0};       /* (the CUSTOMs: no snare, no hat, no clap; EDIT is KICK, BREAK) */
+#else
+static void dr_in(uint32_t p)            /* (page.c pg_seen: ui.pgr is the line shown before, + 1: from another one, the drum as found is OWN) */
+{
+    if (ui.pgr != R_SN + 1u + (p >> 1))
+        dr_own[p >> 1].kept = 0u;
+    dr_lab(p >> 1);
+}
+static void perc_clip(void);             /* (main.c: SEL + ARP) */
+static int8_t clip_pv;
+static int dr_copy(void)
+{
+    perc_clip();
+    if (clip_pv < 0)                     /* (pasted: another drum in hand) */
+        dr_own[ui.pvoice % 3u].kept = 0u;
+    return 1;
+}
+static int dr_clear(void)
+{
+    foot_say(DR_WHOLE);
+    return 1;
+}
+static void dr_draw(const brk_status_t *st, uint32_t now)
+{
+    (void)now;
+    draw_perc(st);
+}
+static const page_t DR_DOOR = {.in = dr_in, .name = dr_name, .value = dr_value, .norm = dr_norm, .turn = dr_turn, .presets = perc_kit_turn,
+    .white = kp_white, .clear = dr_clear, .copy = dr_copy, .draw = dr_draw};
+#endif
+#if defined(PLAT_HOST) && !LB_CUT_DRUMS
+static float kweight(const float *x, uint32_t n, float *st)   /* (BS.1770's two filters at 44.1 kHz, st 4 floats: the squares' sum) */
+{
+    float e = 0.0f, y, z;
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        y = 1.5308412f * x[i] + st[0];
+        st[0] = -2.6509800f * x[i] + 1.6636551f * y + st[1];
+        st[1] = 1.1690791f * x[i] - 0.7125954f * y;
+        z = y + st[2];
+        st[2] = -2.0f * y + 1.9891697f * z + st[3];
+        st[3] = y - 0.9891991f * z;
+        e += z * z;
+    }
+    return e;
+}
+static int dr_cmd(const char *cmd, const char *a, const char *b)
+{
+    if (!strcmp(cmd, "drold")) {         /* drold V.PART.K.D NAME=VALUE: what 0.9.138's part 0-3 of drum V has on its knob K (1-4), turned D first, as
+                                          * the Studio asks it (spaces as _) */
+        int v = 0, p = 0, k = 1, d = 0, bad;
+        char t[48], w[24];
+        const char *n;
+        uint32_t i;
+        sscanf(a, "%d.%d.%d.%d", &v, &p, &k, &d);
+        dr_old = (uint8_t)(p + 1);
+        if (d)
+            dr_turn((uint32_t)v * 2u, (uint32_t)k - 1u, d);
+        n = dr_name((uint32_t)v * 2u, (uint32_t)k - 1u);
+        dr_value((uint32_t)v * 2u, (uint32_t)k - 1u, w);
+        dr_old = 0u;
+        snprintf(t, sizeof t, "%s%s%s", n ? n : "-", n ? "=" : "", n ? w : "");
+        for (i = 0; t[i]; i++)
+            t[i] = t[i] == ' ' ? '_' : t[i];
+        bad = strcmp(t, b) != 0;
+        host_fails += bad;
+        printf("%s drold %s %s%s%s\n", bad ? "FAIL" : "  ok", a, t, bad ? ", expected " : "", bad ? b : "");
+        return 1;
+    }
+    if (!strcmp(cmd, "kitlevels")) {     /* kitlevels [R [NAMES]]: the ten kits' drums, each heard four times by the drums' own render, over 200 ms, as
+                                          * BS.1770 weighs them (dB); R: over the kits, each drum's loudest and quietest within R dB */
+        static const char *const PV[3] = {"snare", "hat", "clap"};
+        uint32_t v, m, i, j, was[3];
+        float lo[3] = {99.0f, 99.0f, 99.0f}, hi[3] = {-99.0f, -99.0f, -99.0f};
+        for (v = 0; v < 3u; v++)
+            *perc_mem(v, was[v] = *perc_slot(v)) = *perc_voice(v);
+        for (m = 0; m < PERC_MEMS; m++) {
+            printf("  KIT %2u", m + 1u);
+            for (v = 0; v < 3u; v++) {
+                float x[APP_BLOCK], st[4] = {0}, e = 0.0f, l;
+                uint32_t s = *perc_slot(v);
+                *perc_slot(v) = (uint8_t)m;
+                *perc_voice(v) = *perc_mem(v, m);
+                perc_apply();
+                for (j = 0; j < 4u; j++) {
+                    perc_hit(v);
+                    for (i = 0; i < 172u; i++) {      /* (a second: its end silent) */
+                        perc_render(x, APP_BLOCK, 0, 0, 0u);
+                        l = kweight(x, APP_BLOCK, st);
+                        e += i < 34u ? l : 0.0f;
+                    }
+                }
+                l = 3.0103f * brk_log2f(e / (4.0f * 34.0f * (float)APP_BLOCK) + 1e-12f) - 0.691f;
+                lo[v] = l < lo[v] ? l : lo[v];
+                hi[v] = l > hi[v] ? l : hi[v];
+                printf("  %s %6.2f %-12s", PV[v], (double)l, pp_name(v, pp_at(v)));
+                *perc_slot(v) = (uint8_t)s;
+            }
+            printf("\n");
+        }
+        for (v = 0; v < 3u; v++) {
+            *perc_voice(v) = *perc_mem(v, was[v]);
+            i = a[0] && hi[v] - lo[v] > (float)atof(a);
+            host_fails += i;
+            printf("%s kitlevels %s: %.2f dB from the quietest to the loudest\n", i ? "FAIL" : "  ok", PV[v], (double)(hi[v] - lo[v]));
+        }
+        perc_apply();
+        return 1;
+    }
+    if (!strcmp(cmd, "drsum")) {         /* drsum keep|same: every byte that is the drums' (their memories, the ones in hand, their extras, their LABs) */
+        static uint32_t was;
+        uint32_t v, h = sig_of(set.pslot, sizeof set.pslot) ^ sig_of(set2.slab, (uint32_t)(set2.bc - set2.slab[0])) * 3u ^ set2.ohd * 77u ^ set2.ohl * 7u;
+        int bad;
+        for (v = 0; v < 3u; v++) {
+            uint32_t m;
+            h = h * 31u ^ sig_of(perc_voice(v), sizeof(perc_voice_t));
+            for (m = 0; m < PERC_MEMS; m++)
+                h = h * 31u ^ sig_of(m == *perc_slot(v) ? perc_voice(v) : perc_mem(v, m), sizeof(perc_voice_t)) ^ sig_of(perc_xm(v, m), PX_N) * 5u;
+        }
+        bad = strcmp(a, "keep") && h != was;
+        if (!strcmp(a, "keep"))
+            was = h;
+        host_fails += bad;
+        printf("%s drums %s\n", bad ? "FAIL" : "  ok", a);
+        return 1;
+    }
+    if (!strcmp(cmd, "drlab")) {         /* drlab V N: drum V's memory in hand (0 snare, 1 hat, 2 clap) has a LAB in it, as a save of 0.9.138 may: its
+                                          * twenty-four bytes N */
+        memset(lab_cur((uint32_t)atoi(a) % 3u), atoi(b), PL_N);
+        return 1;
+    }
+    return 0;
+}
+static int dr_probe(const char *name, int *v)   /* psn, phh, pcp: the memory each drum has in hand, 1-10; pown: SOUND's wheel is on OWN */
+{
+    static const char *const N[4] = {"psn", "phh", "pcp", "pown"};
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        if (!strcmp(name, N[i]))
+            return *v = i < 3u ? *perc_slot(i) + 1 : !dr_own[ui.pvoice % 3u].kept, 1;
+    return 0;
+}
+#endif

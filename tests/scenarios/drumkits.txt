@@ -1,0 +1,86 @@
+# LOAF BREAKER (24 Dec 2026, evo SPEC 2.2, 4.1): the KIT 1-10 on PRESETS of EDIT's DRUMS: the snare's, the hat's and the clap's memory of that
+# number together, round; one of them alone from the Studio's SEQ. A new FM-1's ten kits (ui/perc.c KITS): each drum within 2 dB of its like in the nine
+# others, as BS.1770 weighs 200 ms of it (they came up to 13 dB apart). A kit that is saved never moves: written, off and on, to the byte.
+# (psn, phh, pcp: the memory each drum has in hand; kitlevels R: the thirty drums heard by their own engine)
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/drumkits.txt app/build/scenarios
+wait 4200
+kitlevels 2
+pg SNARE 0
+wait 200
+card K4 LEVEL=80%
+texts
+turn PRESET 1 20
+wait 100
+expect_text KIT
+expect psn 2
+expect phh 2
+expect pcp 2
+expect ppre 224   # (BREAK: the break's own snare, hat, ghost)
+card K4 LEVEL=100%
+pg HAT 0
+wait 100
+expect ppre 224
+turn PRESET 1 20
+wait 100
+expect psn 3
+expect phh 3
+expect pcp 3
+expect ppre 3     # (GABBER: the hat TRASH)
+turn PRESET 7 20
+wait 100
+expect phh 10
+turn PRESET 1 20
+wait 100
+expect phh 1
+turn PRESET -1 20
+wait 100
+expect psn 10
+expect phh 10
+expect pcp 10
+turn PRESET 1 20
+wait 100
+# one drum's memory alone: the Studio's K2 on its row (the hat's)
+sysex F0 7D 43 48 0C 00 03 02 00 01 03 F7
+wait 200
+expect psn 1
+expect phh 2
+expect pcp 1
+# and the KIT again: all three at the number after the one of the drum shown
+pg HAT 0
+wait 100
+turn PRESET 1 20
+wait 100
+expect psn 3
+expect phh 3
+expect pcp 3
+# a kit of one's own: it stays in its memories, and off and on again nothing of it has moved
+pg CLAP 0
+wait 100
+turn K1 9 20
+turn K4 6 20
+pg SNARE 1
+wait 100
+turn K1 -5 20
+turn K4 1 20
+turn PRESET 1 20
+wait 100
+expect psn 4
+turn PRESET -1 20
+wait 100
+card K4 DIRT=HARD
+pg CLAP 0
+wait 100
+card K1 SOUND=OWN
+card K4 LEVEL=92%
+drsum keep
+tap SAVE
+wait 1200
+reboot
+wait 4200
+drsum same
+expect psn 3
+expect pcp 3
+pg CLAP 0
+wait 100
+card K4 LEVEL=92%
+# a new FM-1's again, by RESET DRUMS or ALL: tests/scenarios/reset, resetall

@@ -436,9 +436,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 static int pg_presets0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-#if !LB_CUT_DRUMS
-    case D_DR: perc_kit_turn(d); break;
-#endif
     case D_CH: chaos_preset_turn(d); break;
     case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
     case D_FX: case D_SP: fx_type_turn(d); break;

@@ -1,6 +1,7 @@
 # LOAF BREAKER (28 Nov 2026, 0.9.97, FLEXOR: "pouvoir choisir entre OH et HH"): each hat step closed (HH) or open (OH):
 # a hat step held on SEQ, K1 HH / OH (right open, left closed); an open step drawn hollow; the hat open is the hat's
-# sound with its own decay and level (the hat's page, SPACE: K1 OH DECAY, K2 OH LEVEL); the next hat hit, open or
+# sound with its own decay and level (HAT, SHAPE: K4 OH DECAY, heard as it is turned, stopped: the open hat; its LEVEL
+# has no knob of the FM-1's any more, the Studio's part 2 turns it, a saved one plays); the next hat hit, open or
 # closed, chokes it (one voice, as a 909's). MIDI note 46 plays it.
 #   app/build/host/loaf-breaker_host tests/scenarios/hatopen.txt app/build/scenarios
 wait 4200
@@ -44,16 +45,37 @@ tap PLAY
 wait 1500
 expect phits >0
 tap PLAY
-# the hat's page (EDIT from the hat's lane), SPACE (ALGORITHM): K1 OH DECAY, K2 OH LEVEL, 2 % a detent
+# the hat's page (EDIT from the hat's lane), SHAPE (ALGORITHM): K4 OH DECAY, 2 % a detent; stopped, it is the open hat that is
+# heard, longer than the closed one (70 ms): 200 ms after the hit there is still some of it
 tap EDIT
 wait 200
 expect einst 2
-turn ALGO 3 10
+at HAT 0
+turn ALGO 1 10
 wait 200
-turn K1 5 10
+at HAT 1
+wait 1500
+turn K4 5 10
 wait 100
 expect ohd 78
-turn K2 -6 10
+card K4 OH_DECAY=553_MS
+wait 300
+peakreset
+expect heard 1
+wait 300
+expect peak_db_min -60
+wait 1500
+turn K3 1 10
+wait 400
+peakreset
+expect heard 1
+wait 300
+expect peak_db_max -60
+# the open hat's LEVEL, a number of before
+drold 1.2.2.0 OH_LEVEL=92%
+drold 1.2.2.-6 OH_LEVEL=80%
 wait 100
 expect ohl 80
+drold 1.2.1.0 OH_DECAY=553_MS
+wait 1500
 shot hatoh.png

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 # The player's drum samples (LOAF BREAKER 0.9.45, FLEXOR: the site's IMPORT page) end to end in the host simulator: a
 # snare, a hat and a clap made into a kit as the page makes it (tools/kit_frames.py), uploaded over SysEx (zone 2);
-# refused while playing; INFO; the snare's PRESET past its last built-in is its sample, heard on key 2; kept through a
-# reboot; deleted: the synthesis again. Needs ./build.sh --host first.
+# refused while playing; INFO; the snare's SOUND wheel (EDIT, SNARE) ends on its sample, YOURS (24 Dec 2026: it went round
+# by PRESET), heard on key 2, FULL its length, no SNAP; kept through a reboot; deleted: the synthesis again. Needs ./build.sh --host first.
 #   tests/drum_kit.sh
 set -e
 cd "$(dirname "$0")/.."
@@ -48,18 +48,21 @@ python3 tools/kit_frames.py SN=$O/sn.wav:MYSNARE HH=$O/hh.wav:MYHAT CP=$O/cp.wav
 cat <<'S'
 expect_sysex F0 7D 43 48 64 00 F7
 expect kit 7
-press SEL
-tap EDIT
-release SEL
+pg SNARE 0
 wait 400
 expect page 7
 expect ppre 0
-turn ALGO 2 60
-wait 200
-turn K3 -1 60
+turn K1 40 60
 wait 300
-expect ppre 20
 expect psmp 1
+card K1 SOUND=MYSNARE
+card K3 DECAY=FULL
+turn ALGO 1 60
+wait 200
+card K1 TUNE=0_ST
+card K3 -
+turn ALGO 1 60
+wait 200
 wait 1500
 shot kit_snare.png
 peakreset
@@ -97,17 +100,23 @@ P
 cat <<'S'
 expect kit 6
 expect psmp 0
-press SEL
-tap EDIT
-release SEL
+pg SNARE 0
 wait 400
-turn K3 -1 60
+turn K1 40 60
 wait 300
 expect psmp 0
+card K1 SOUND=CROSS_SMASH
+pg HAT 0
+wait 100
+turn K1 40 60
+wait 300
+card K1 SOUND=MYHAT
+pg SNARE 0
+wait 300
 peakreset
 tapkey w1
 wait 600
 S
 } > "$O/kit.txt"
 "$H" "$O/kit.txt" "$O"
-echo "drum_kit: three samples uploaded, the snare's PRESET its sample and heard, kept through a reboot, deleted; a wrapped offset refused"
+echo "drum_kit: three samples uploaded, the snare's SOUND its sample and heard, kept through a reboot, deleted; a wrapped offset refused"

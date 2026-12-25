@@ -78,7 +78,7 @@ void app_redraw(void)                    /* (LOAF BREAKER 0.9.43: the mirror los
  * and of the drums' pages, knob by knob, headless: the screen's place kept, EXPERT's knobs, the FM-1's own names, texts
  * and turns (kick_knob_turn, perc_turn, keq_turn: the same clamps and steps). Commands (zone 0): 7 ED_INFO -> {1, kick
  * slot, playing, sections, each {name 8, parts, each {part, name 12, 1 editable}}}; 8 ED_KNOB {sound 0 kick / 1..3
- * SN HH CP, part (the drums: perc_pg 0..10, the labs too), knob, delta int8 (0: read), FX1/FX2's part (MAIN MORE MOD, an MB
+ * SN HH CP, part (the drums: 0..3 as on 0.9.138, 11 SOUND, 12 SHAPE), knob, delta int8 (0: read), FX1/FX2's part (MAIN MORE MOD, an MB
  * COMP's)} -> {sound, part, 4 x {name 12, text 16, bar 0..200}; FX1/FX2: then its effect 12, on, part, parts, each
  * name 8} (FX1/FX2's knob 4: PRESETS, the effect; 5: on (delta > 0) / off); 9 ED_ACT {1 KICK n, 2 hit (sound),
  * 3 SAVE, 4 PLAY / STOP} -> ED_INFO's head; 10 ED_WAVE {ms u16} ->
@@ -90,19 +90,16 @@ static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE 
  * line, a new page takes a new one. While the door of its line is empty, the page of before answers, by its own bytes; that page gone:
  * ED_NEW: what stands in its place does; ED_WAIT: nothing, until the door is filled.
  * The KICK's parts apart: kick.c KP_NUM, KP_LIST. Held by scenario edxall: tests/edxall.lst.
- * Out: TRACKS and PLAY (8: 0, 1), SCREEN SET (3: 4), SWING and FOLLOW (3: 6; SWING back with PATTERN's row P, S1c), the drums' labs
- * (7: 2 to 10 of each, OWN S3's) */
+ * Out: TRACKS and PLAY (8: 0, 1), SCREEN SET (3: 4), SWING and FOLLOW (3: 6; SWING back with PATTERN's row P, S1c). The drums (7) by
+ * their own command: ed_enter; their labs' (4 to 10 of each) out */
 #define ED_NEW 0x80u
 #define ED_WAIT 0x40u
-#define ED_DRUM(v, part) (uint8_t)((v) << 4 | (part))
 static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_HOME, 0, R_PF, 0}, {PG_HSET, 0, R_SC, 2}, {PG_GEN, 0, R_CH, 3 | ED_WAIT},
     {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28}, {PG_FX, 5, R_KFX, 29},
     {PG_GLOBAL, 0, R_SY, 0}, {PG_GLOBAL, GP_BREAK, R_BP, 0}, {PG_GLOBAL, 2, R_SU, 1}, {PG_GLOBAL, 3, R_SC, 2}, {PG_GLOBAL, GP_LIGHTS, R_SU, 1},
     {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0 | ED_NEW}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4 | ED_NEW},
     {PG_MIX, 5, R_BX, 1}, {PG_MIX, 6, R_CR, 3},   /* (ROUTING's FX in LEVELS, FILTERS in MASTER) */
-    {PG_PERC, ED_DRUM(0, 0), R_SN, 0}, {PG_PERC, ED_DRUM(0, 1), R_SN, 1}, {PG_PERC, ED_DRUM(1, 0), R_HH, 2}, {PG_PERC, ED_DRUM(1, 1), R_HH, 3},
-    {PG_PERC, ED_DRUM(2, 0), R_CP, 4}, {PG_PERC, ED_DRUM(2, 1), R_CP, 5},
     {PG_TRACK, 2, R_DP, 1 | ED_NEW}, {PG_TRACK, 4, R_DP, 0 | ED_NEW}, {PG_TRACK, 6, R_DP, 2 | ED_NEW},   /* (DROP is AFTER, BUILD BRK SOUND) */
     {PG_OVL, 0, R_OV, 0}, {PG_OVL, 1, R_KY, 0}, {PG_OVL, 2, R_KY, 1},
     {PG_SPLIT, 1, R_ST, 0}, {PG_SPLIT, 2, R_ST, 0}, {PG_CHAOS, 1, R_CH, 0}, {PG_CHAOS, 2, R_CH, 1 | ED_WAIT},
@@ -121,13 +118,18 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
     if (snd) {
 #if LB_CUT_DRUMS                         /* (the CUSTOM: no drums, the Studio's asks for them refused) */
         return 0;
-#endif
-        part = part < 16u ? edx_at(PG_PERC, ED_DRUM((snd - 1u) % 3u, part)) : 0u;
-        if (part && EDX_DOOR[part - 1u].part & ED_WAIT && !pg_door(EDX_DOOR[part - 1u].row)->name)
+#else
+        snd = (snd - 1u) % 3u;
+        if (part - DR_NUM < 2u)          /* (SOUND, SHAPE: numbers of their own) */
+            part -= DR_NUM;
+        else if (part < 4u) {            /* (0.9.138's SOUND, SHAPE, SPACE, PRESET: its knobs, perc.c dr_f) */
+            dr_old = (uint8_t)(part + 1u);
             part = 0u;
-        if (part)
-            pg_put(EDX_DOOR[part - 1u].row, EDX_DOOR[part - 1u].part & 0x3Fu);
-        return part != 0u;
+        } else
+            return 0;
+        pg_put(R_SN + snd, snd * 2u + part);
+        return 1;
+#endif
     }
     if (!kp_by_number(part))
         return 0;
@@ -138,6 +140,7 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
 static void ed_leave(const pos_t *c)
 {
     pos_put(c);
+    dr_old = 0u;
     if (ed_turned)
         ui.redraw |= RG_ALL;
 }
@@ -1344,7 +1347,7 @@ static int ed_cmd(const char *cmd, const char *a, const char *b)
                 ea_line(t);
             }
     for (i = 0; i < 4u; i++)             /* the KICK's parts, the drums' */
-        for (p = 0; p < (i ? 12u : 60u); p++)
+        for (p = 0; p < (i ? DR_NUM + 2u : 60u); p++)
             for (j = 0; j < (!i && (p == 13u || p == 14u) ? 3u : 1u); j++) {
                 uint8_t u[5] = {(uint8_t)i, (uint8_t)p, 0u, 0u, (uint8_t)j};
                 memset(buf, 0, sizeof buf);
