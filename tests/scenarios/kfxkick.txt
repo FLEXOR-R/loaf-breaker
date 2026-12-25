@@ -8,7 +8,7 @@ turn SELECT 6 10
 wait 300
 at KICK_FX 0
 expect kslot 3
-turn PRESET 3 10
+turn PRESET 1 10
 wait 300
 expect kfxt0 3
 shot kk_drive.png

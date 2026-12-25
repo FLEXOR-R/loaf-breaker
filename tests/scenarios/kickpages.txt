@@ -45,8 +45,8 @@ expect_text EMPTY: TURN PRESETS
 texts
 turn PRESET 1 20
 wait 200
-expect_text FILTER
-card K1 CUTOFF=949HZ
+expect_text DRIVE
+card K1 GAIN=x4.55
 card K4 MIX=100%
 turn ALGO 1 20
 wait 200

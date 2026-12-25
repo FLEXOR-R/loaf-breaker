@@ -9,7 +9,7 @@ wait 300
 turn ALGO 2 10
 wait 300
 at KICK_FX 0
-turn PRESET 3 10
+turn PRESET 1 10
 wait 300
 expect kfxt0 3
 press SEL

@@ -42,21 +42,12 @@ static void fact_kicks(void)             /* (and the kick playing: KICK 14, P1's
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
 static void fact_mix(void)               /* the FX chain's slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them */
 {
-#if MFX_LAY
     static const uint8_t CH[BRK_FX_SLOTS] = {FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP};
-#else                                    /* (0.9.138's) */
-    static const uint8_t CH[BRK_FX_SLOTS] = {FXT_CRUNCH, FXT_FILTER, FXT_FLANGER, FXT_RING};
-#endif
     uint32_t k;
     for (k = 0; k < BRK_FX_SLOTS; k++) {
-        brk_fx_slot_defaults(&set.fx.slot[k], CH[k]);
         brk_mbc_defaults(&set.mbc[k]);
-        brk_fxx_defaults(&set.fxx[k], CH[k]);
+        fx_new(k, CH[k], 0);
     }
-#if MFX_LAY
-    eq_magic_preset(&set.fx.slot[2], &set.fxx[2]);
-    mb_magic_preset(&set.fx.slot[3], &set.mbc[3]);
-#endif
 }
 static void fact_keys(void) { set.bkeys.bk[1] = BKP_FLEXOR; }   /* the black keys: FLEXOR LAYOUT */
 /* P1-P8; only_empty: over a player's own save, the first eight patterns with nothing in them (READY SCENES, S6) */

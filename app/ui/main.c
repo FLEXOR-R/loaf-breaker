@@ -272,10 +272,8 @@ static void knob_turn(int k, int32_t d)
         static const char *const N[4] = {"COMPLEXITY", "ANCHOR", "ROLL", "FILL"};
         *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
         say_int(N[k - EN_K1], (int32_t)(*p * 100.0f), "%");
-    } else {                             /* FX: the focused slot's three settings and its mix */
-        fx_knob_turn(ui.fx_focus, k - EN_K1, d);
+    } else
         return;
-    }
     changed();
 }
 
@@ -1681,12 +1679,6 @@ static void input(void)
             pg_button(B_SEQ);
         }
     }
-    if (bdn & 1u << B_REC && !pg_on()) { /* (REC here only under SEL: the clear) SEL + REC on the pages of before: a slot's effect as it came
-                                          * (again: back), the lane shown; elsewhere nothing (0.9.94, FLEXOR: "sur le séquenceur, pas sur le
-                                          * reste") */
-        if ((row >= R_FX && row < R_SP) || row == R_KFX)   /* (FX's four, the kick's own two) */
-            fx_reset();
-    }
     if (bdn & 1u << B_ARP) {
         if (!(btn & 1u << B_SEL))
             pg_button(B_ARP);
@@ -1707,22 +1699,16 @@ static void input(void)
             ui.pad_more ^= 1u;
             app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (sel_now && on == B_FX && row != R_SP) {   /* SEL + FX: this effect off or on */
-            brk_fxslot_t *sl = fx_sl(fx_foc());
-            if (sl->type == FXT_EMPTY)
-                app_say("EMPTY", "PRESETS");
-            else {
-                sl->on ^= 1u;
-                app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
-                changed();
-            }
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-        } else if (sel_now) {            /* off its page: the whole chain silent, again, back (fx_mute, never the fader: AUTO SAVE would keep it
-                                          * at 0). SEL locked: a layer to play with one hand never mutes the set, FX opens its page */
+        } else if (sel_now && (fx_mute || fx_some())) {   /* off its page (on it: this effect off or on, its door's): the effects silent, all of
+                                          * them; again, from any page, back (fx_mute, never the fader: AUTO SAVE would keep it at 0). SEL locked: a
+                                          * layer to play with one hand never mutes the set, FX opens its page */
             fx_mute ^= 1u;
             app_say("EFFECTS", fx_mute ? FX_MUTED : "BACK");
-            changed();
-        } else
+            apply_fx = foot_dirty = 1u;
+            ui.redraw |= RG_FOOT | RG_BLOCKS;
+        } else if (sel_now)
+            app_say("EFFECTS", SP_NOFX);
+        else
             pg_button(B_FX);
     }
     if (bdn & 1u << B_SEL && key_tuned() >= 0) {   /* SEL while a key is held: its loop back to the defaults */
@@ -2115,8 +2101,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
         int_text((int32_t)(v * 100.0f), t);
         text_cat(t, "%");
-    } else
-        fx_value(ui.fx_focus, i, t);
+    }
 }
 
 /* the tab bar under the header: the button's name, then the page's parts as tabs (the one you are on lit: the
@@ -2264,16 +2249,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return i < 2 ? (float)kx2.chaos[i * 2] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
-    if (ui.page == PG_FX && !mb_detail(fx_foc()) && !x_detail(fx_foc())) {
-        const brk_fxslot_t *sl = fx_sl(fx_foc());
-#if MFX_LAY
-        if (ui.sp_tab && !IS_KFX())
-            return i == 1 ? -1.0f : sp_v[i & 3];
-        if (sl->type == FXT_DRIVE && (i == 1 || i == 2))
-            return i == 1 ? -1.0f : sl->p[1];
-#endif
-        return sl->type ? (i == 3 ? sl->mix : sl->p[i & 3]) : -1.0f;
-    }
     if (ui.page == PG_KICK && !KCLS_R)
         return -1.0f;                    /* (the big view: its cards have their bars) */
     if (ui.page == PG_KICK)
@@ -2341,9 +2316,7 @@ static const char *knob_name(int i)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
-    if (ui.page == PG_FX)            /* the focused slot's effect: its settings, then MIX */
-        name = fx_param_name(ui.fx_focus, (int)i);
-    else if (ui.page == PG_KICK)
+    if (ui.page == PG_KICK)
         name = kick_knob_name((int)i);
     else if (IS_PERC)
         name = perc_kname(ui.pvoice, perc_pg(), (int)i);
@@ -2406,6 +2379,11 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
+static int card_dim(uint32_t i)          /* (after foot_norm: a door's norm: + 2, dim though it turns, of something not in use or switched off;
+                                          * + 4, lit though it doesn't, what it shows is heard; else the knobs that wait) */
+{
+    return foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;
+}
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
     uint32_t i;
@@ -2415,8 +2393,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
-                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
+        fc_dim = (uint8_t)card_dim(i);
         cap_card(i, n, t, v, foot_bip & 1u, 0);
         big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
@@ -2502,9 +2479,8 @@ static void draw_foot(const brk_status_t *st)
         knob_value((int)i, t);
         {
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
-            fc_dim = page_wait(i) != 0;
-            foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
-                               : C_GRAY, t, nv, foot_bip);
+            fc_dim = (uint8_t)card_dim(i);
+            foot_card(i, name, C_GRAY, t, nv, foot_bip & 1u);
             fc_dim = 0u;
         }
     }
@@ -2926,7 +2902,7 @@ void app_frame(void)
     }
 #endif
     scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
-                         (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
+                         ui.page == PG_FX || (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
         brk_status_t ps;
@@ -2967,8 +2943,6 @@ void app_frame(void)
         }
         shed_seen = sh;
     }
-    if (!dr && ui.page == PG_FX && fx_sl(fx_foc())->type != FXT_EMPTY && now - ui.panel_drawn >= 66u)
-        ui.redraw |= RG_BLOCKS;          /* an effect focused: its picture and meters, about 15 times a second */
     if (foot_dirty) {
         foot_dirty = 0u;
         ui.redraw |= RG_FOOT;
@@ -3172,9 +3146,6 @@ void app_frame(void)
 #endif
         else if (ui.page == PG_GLOBAL) {
             draw_global(&st);
-            ui.panel_drawn = now;
-        } else if (ui.page == PG_FX) {
-            draw_chain();
             ui.panel_drawn = now;
         } else if (ui.page == PG_KICK)
             draw_kick(&st);

@@ -1,0 +1,105 @@
+# FX, A BEGINNER'S SAVE (25 Dec 2026, S4, SPEC 7): its effects in slots 3 and 4, which BEGINNER never played, stay silent and read OFF, dimmed,
+# each until its own tab is touched: a knob, SEL + FX, PRESETS. One of the two woken leaves the other silent; looking, SPACE, the Studio's
+# steps wake nobody
+#   app/build/host/loaf-breaker_host tests/scenarios/fxwake.txt app/build/scenarios
+wait 4200
+turn K1 1
+fxold 1 DRIVE
+fxold 2 EQ
+fxold 3 FLANGER
+fxold 4 RING
+fxold NOVICE 1
+tap SAVE
+wait 3000
+reboot
+wait 4200
+tap HOME
+wait 300
+expect fxlit 3
+sum keep
+pg FX1
+wait 4000
+expect fx_on 1
+texts
+pg FX3
+wait 4000
+expect fx_on 0
+expect_text TURN A KNOB
+expect fxlit 3
+pg FX4
+wait 300
+expect fx_on 0
+# SPACE turned with slot 4 in hand: nobody
+pg SPACE
+wait 300
+sum same LOOKING
+turn K1 5 60
+expect sp0 10
+expect fxlit 3
+# slot 3's knob: slot 3 alone, slot 4 silent for good until its own
+pg FX3
+wait 300
+turn K2 1 60
+wait 100
+expect fx_on 1
+expect fxlit 7
+pg FX4
+wait 300
+expect fx_on 0
+expect fxlit 7
+tap SAVE
+wait 3000
+reboot
+wait 4200
+tap HOME
+wait 300
+expect fxlit 7
+pg FX4
+wait 300
+expect fx_type 6
+turn K1 1 60
+wait 100
+expect fxlit 15
+
+# slot 4 first, by SEL + FX: on at the first press; slot 3 stays as it was heard, silent
+fxold 3 FLANGER
+fxold NOVICE 1
+wait 100
+expect fxlit 3
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect_msg RING MOD / ON
+expect fxlit 11
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect_msg RING MOD / OFF
+expect fxlit 3
+# PRESETS on slot 3: another effect there, slot 4 silent
+fxold 4 RING
+fxold NOVICE 1
+pg FX3
+wait 200
+expect fxlit 3
+turn PRESET 2 60
+expect fx_type 3
+expect fxlit 7
+# SEL + REC: as it came, still silent
+fxold 3 FLANGER
+fxold NOVICE 1
+wait 100
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 200
+expect_msg FLANGER / SEL + REC: BACK
+expect fxlit 3

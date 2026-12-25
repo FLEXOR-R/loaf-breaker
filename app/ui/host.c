@@ -51,7 +51,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
 #endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
-    mx_cmd,
+    fx_cmd, mx_cmd,
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */
 };
@@ -70,6 +70,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
 #endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
+    fx_probe,
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */
 };
@@ -919,7 +920,7 @@ int app_expect(const char *what, int *got)
     v[2] = ui.kpage;
     v[3] = ui.seq_lane;
     v[4] = ui.fx_focus;
-    v[5] = fx_sl(fx_foc())->on;
+    v[5] = fx_on(fx_foc());
     v[6] = pat_now()->lane[LANE_KICK];
     v[7] = pat_now()->lane[LANE_HAT];
     v[8] = (int)pat_cur();            /* (LOAF BREAKER: 0..63, the group's 16 after the others) */

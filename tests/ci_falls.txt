@@ -10,10 +10,6 @@ drumfx S3 its function has moved
 drumpage S3 its function has moved
 hatopen S3 its function has moved
 
-# S4
-fxeasy S4 its function has moved
-magic S4 its function has moved
-
 # S5
 arpassign S5 its function has moved
 headsay S5 SPEAKER left MASTER (S4): its knob and this scenario's lines are S5b's, GLO SETUP

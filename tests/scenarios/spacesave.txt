@@ -1,0 +1,243 @@
+# FX, SPACE (25 Dec 2026, S4, SPEC 2.5): the echo and the reverb on the break, kept with the settings. Off on an older save, SIZE 60; PRESETS its
+# eight ROOMS, each its ECHO TIME REVERB SIZE and what of the break it TAKES; turned finer it reads YOURS and is found again past the wheel's
+# end; TIME waits for ECHO, SIZE for REVERB. SAVEd, there and heard after a power-on. SEL + FX: out, and back as it was; SEL + REC: OFF, the
+# same press within 4 s undoes it. LEVELS' FX fader and SEL + FX's silence reach it as they do the chain
+#   app/build/host/loaf-breaker_host tests/scenarios/spacesave.txt app/build/scenarios
+wait 4200
+turn K1 1
+expect sproom 0
+expect sp0 0
+expect sp1 0
+expect sp2 60
+expect sp3 0
+texts
+pg SPACE
+wait 4000
+expect_text OFF
+expect_text TURN PRESETS
+card K1 ECHO=OFF
+card K2 TIME=3/16
+card K3 REVERB=OFF
+card K4 SIZE=60%
+waits K2 ECHO_FIRST
+waits K4 REVERB_FIRST
+expect sp2 60
+
+# the rooms, one after the other; the wheel holds at both ends
+turn PRESET -1 60
+expect sproom 0
+texts
+turn PRESET 1 60
+expect_msg SPACE / ROOM
+wait 1500
+expect sp1 28
+expect sp2 24
+expect_text WHOLE BREAK
+turn PRESET 1 60
+expect_msg SPACE / HALL
+expect sp1 36
+expect sp2 80
+card K2 TIME=3/16
+turn PRESET 1 60
+expect_msg SPACE / DUB
+expect sp0 46
+expect sp1 12
+card K2 TIME=3/8
+texts
+turn PRESET 1 60
+expect_msg SPACE / SNARE ROOM
+wait 1500
+expect sp0 0
+expect sp1 46
+expect sp3 1
+expect_text ITS SNARES
+turn PRESET 1 60
+expect_msg SPACE / SNARE DUB
+expect sp0 56
+card K2 TIME=3/16
+expect sp3 1
+turn PRESET 1 60
+expect_msg SPACE / KICK HALL
+expect sp1 30
+expect sp2 84
+expect sp3 2
+turn PRESET 1 60
+expect_msg SPACE / HAT DUB
+card K2 TIME=1/8
+expect sp3 3
+turn PRESET 1 60
+expect sproom 7
+turn PRESET -2 60
+expect sproom 5
+
+# turned finer: YOURS, its snares still; away past either end and back to the very values
+texts
+turn K1 -3 60
+wait 1500
+expect sp0 50
+expect sproom 8
+expect sp3 1
+expect_text YOURS
+expect_text ITS SNARES
+turn K2 1 60
+card K2 TIME=1/4
+turn PRESET 1 60
+expect_msg SPACE / OFF
+expect sp3 0
+turn PRESET -1 60
+expect_msg SPACE / YOURS
+expect sp0 50
+expect sp1 20
+expect sp2 56
+expect sp3 1
+card K2 TIME=1/4
+turn PRESET -1 60
+expect sproom 7
+turn PRESET 1 60
+expect sproom 8
+
+# kept with SAVE; heard after the power-on: stopped, the echoes go on
+tap SAVE
+wait 3000
+sum keep
+reboot
+wait 4200
+tap HOME
+wait 300
+sum same AFTER_A_POWER_ON
+expect sproom 8
+expect sp0 50
+expect sp3 1
+tap PLAY
+wait 4000
+tap PLAY
+wait 60
+peakreset
+wait 400
+expect peak_db_min -45
+
+# SEL + FX: out, the tail falls away, nothing more goes in; again, as it was
+pg SPACE
+wait 300
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+at SPACE
+expect_msg SPACE / OFF
+expect sproom 0
+tap PLAY
+wait 9000
+tap PLAY
+wait 60
+peakreset
+wait 400
+expect peak_db_max -80
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect sproom 8
+expect sp0 50
+expect sp1 20
+expect sp3 1
+
+# SEL + REC: OFF; the same press puts it back; four seconds later it is another clear
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 100
+expect sproom 0
+expect_msg SPACE / SEL + REC: BACK
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 100
+expect sproom 8
+expect sp0 50
+expect sp3 1
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 4500
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 100
+expect sproom 0
+
+# LEVELS' FX fader works on it alone (no effect in the slots): at 0 nothing rings, and the page says why
+turn PRESET 3 60
+expect sproom 3
+expect fxlit 0
+pg LEVELS
+wait 200
+waits K4 -
+turn K4 -60 10
+wait 100
+expect fxwet 0
+pg SPACE
+wait 300
+texts
+wait 200
+expect_text FADER IS AT 0
+waits K1 THE_FX_FADER_IS_AT_0:_LFO
+tap PLAY
+wait 9000
+tap PLAY
+wait 60
+peakreset
+wait 400
+expect peak_db_max -80
+pg LEVELS
+wait 200
+turn K4 60 10
+wait 100
+expect fxwet 100
+# SEL + FX elsewhere: silent with the chain, never the saved values; on its own page the same press gives them all back
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 100
+expect fxmute 1
+expect_msg EFFECTS / MUTED
+pg SPACE
+wait 300
+expect sproom 3
+waits K3 EFFECTS_MUTED:_SEL_+_FX
+expect sp1 12
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 100
+expect fxmute 0
+expect_msg EFFECTS / BACK
+expect sproom 3
+expect sp0 46
+
+# an older save's: nothing there, off; a number no knob makes is held in its range
+spaceold 0,0,0,0
+expect sproom 0
+expect sp2 60
+expect sp3 0
+spaceold 255,3,200,9
+expect sp0 100
+expect sp1 2
+expect sp2 100
+expect sp3 3

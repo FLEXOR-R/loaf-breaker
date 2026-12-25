@@ -121,11 +121,6 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
 /* ------------------------------------------------------------- the pictures --- */
 #define MX_Y 18                          /* the faders and meters: from row 18, 80 rows (the values are on the cards) */
 #define MX_H 80
-static int32_t meter_px(float lv, int32_t h)   /* a level's height on an h-pixel meter: -48..0 dBFS */
-{
-    float db = lv > 0.0039f ? 6.0206f * brk_log2f(lv) : -48.0f;
-    return (int32_t)(brk_clampf((db + 48.0f) * (1.0f / 48.0f), 0.0f, 1.0f) * (float)h + 0.5f);
-}
 static void mix_meter(int32_t x, float lv)
 {
     int32_t h = meter_px(lv, MX_H);
@@ -240,7 +235,7 @@ static void mx_pic(uint32_t p)
         bmx_faders(15, 100, (uint32_t)bmx_heard());
         for (j = 0; j < 6u; j++)
             mix_box(183, 15 + (int32_t)j * 17, 55, 16, BMX_ACT_NAME[j], bmx_act() == j);
-    } else if (p == M_LV) {              /* a fader, its level now beside it; the chain: its four slots, those that sound lit */
+    } else if (p == M_LV) {              /* a fader, its level now beside it; the chain: its four slots and SPACE, those that sound lit */
         mix_fader(10, (float)set.brk_level * 0.01f, 1);
         mix_meter(30, meter_brk);
         if (!LB_NOKICK) {
@@ -252,8 +247,8 @@ static void mx_pic(uint32_t p)
             mix_meter(150, meter_perc);
         }
         mix_fader(190, set.fx.wet, !fx_mute && fx_some());
-        for (c = 0; c < BRK_FX_SLOTS; c++)
-            cv_rect(210, MX_Y + (int32_t)c * 21, 6, 17, fx_lit(c) ? C_BLOCK_HI : C_BLOCK);
+        for (c = 0; c <= BRK_FX_SLOTS; c++)
+            cv_rect(210, MX_Y + (int32_t)c * 17, 6, 12, (c < BRK_FX_SLOTS ? fx_lit(c) : spc_lit()) ? C_BLOCK_HI : C_BLOCK);
     } else {                             /* COMP and the gain it leaves (0 dB full); what comes in, the ceiling, what goes out; both filters' kind */
         mix_fader(10, (float)set.comp * 0.01f, 1);
         mix_meter(30, set.comp ? brk_exp2f(-comp_gr * 0.16610f) : 0.0f);

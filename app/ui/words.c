@@ -99,10 +99,12 @@ static const char *const BP_SAY[1] = {"HOW THE BREAK STRETCHES AND CHANGES"};
 #define BP_PITCH " SEMITONES: OCT- OCT+"   /* (after the pitch and its sign, large) */
 
 /* FX, LFO (S4) */
+#define FX_NONE "PRESETS PUTS AN EFFECT HERE"
+#define FX_KEPT "FROM YOUR SAVE: STILL THERE, STILL PLAYS"   /* (an effect the wheel no longer has) */
 static const char *const FX_SAY[BRK_NFXT] = {   /* (by what is in the slot: the door's own .say follows its four) */
     [FXT_DRIVE] = "PUSHED AND CLIPPED", [FXT_CRUNCH] = "FEWER BITS, A LOWER RATE", [FXT_EQ] = "LOW, MID, HIGH",
-    [FXT_MBCOMP] = "THREE BANDS HELD TIGHT", [FXT_EMPTY] = "", [FXT_FILTER] = "", [FXT_PUNCH] = "", [FXT_FLANGER] = "", [FXT_RING] = "",
-    [FXT_TREMOLO] = "", [FXT_REVERB] = "", [FXT_DELAY] = "", [FXT_TAPE] = "", [FXT_CLIP] = ""};
+    [FXT_MBCOMP] = "THREE BANDS HELD TIGHT", [FXT_EMPTY] = FX_NONE, [FXT_FILTER] = FX_KEPT, [FXT_PUNCH] = FX_KEPT, [FXT_FLANGER] = FX_KEPT,
+    [FXT_RING] = FX_KEPT, [FXT_TREMOLO] = FX_KEPT, [FXT_REVERB] = FX_KEPT, [FXT_DELAY] = FX_KEPT, [FXT_TAPE] = FX_KEPT, [FXT_CLIP] = FX_KEPT};
 static const char *const SP_SAY[1] = {"ECHO AND REVERB ON THE BREAK"};
 static const char *const MIX_SAY[5] = {"HOW LOUD EACH SOUND IS", "THE BREAK'S KICK, SNARE, HAT", "THE BREAK STEPS BACK FOR THE KICK",
     "THE SNARE TAKES THE KICK'S ATTACK", "THE LAST THING BEFORE THE OUTPUT"};
@@ -185,7 +187,12 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define BP_KEEP "KEEP LENGTH FIRST"      /* (evo/b0's GRAIN; it goes with S3's STRETCH) */
 
 /* FX, SPACE, DUCK (S4) */
-#define FX_MORE "MORE: THE STUDIO"
+#define FX_OFF "OFF: TURN A KNOB, OR SEL + FX"
+#define FX_KILON "ON WHILE THE KIL KEY IS HELD"   /* (KIL's LINK TO: this slot is that key's) */
+#define FX_KILOFF "OFF BY THE KIL KEY"
+static const char *const SP_NAME[9] = {"OFF", "ROOM", "HALL", "DUB", "SNARE ROOM", "SNARE DUB", "KICK HALL", "HAT DUB", "YOURS"};
+static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "ON ITS KICKS", "ON ITS HATS"};
+#define SP_OFF "OFF: TURN PRESETS, ECHO OR REVERB"
 #define SP_NOFX "NO EFFECT ON"
 #define SP_FADER "THE FX FADER IS AT 0: LFO"
 #define SP_MUTED "EFFECTS MUTED: SEL + FX"

@@ -63,20 +63,19 @@ void brk_fx_late_limit(uint32_t on) { p_late = on; }
 static volatile uint32_t p_tail;         /* LOAF BREAKER (0.9.58): KILL BREAK's tail ringing: the plate after the chain
                                           * when no REVERB in it has it, fed by the throws into the reverb */
 void brk_fx_tail(uint32_t on) { p_tail = on; }
-/* PROTOTYPE (map-mix-fx): SPACE, the chain's two sends after it: the break into the echo (the DUB line, its settings the
- * DUB key's) and into the plate, always there, no slot taken; the VERB throws ring in it too */
-static volatile float p_snd[4];          /* echo, reverb 0 .. 1; the plate's decay, its damping */
+/* SPACE (24 Dec 2026): the chain's two sends after it: the break into the echo (the DUB line, its settings the DUB key's) and into the
+ * plate, always there, no slot taken; the VERB throws ring in it too. TAKES some: the slices' own throws alone (brk.c brk_space) */
+static volatile float p_snd[3];          /* the echo's gain, the reverb's; the plate's decay, 0 while no reverb was ever sent */
+static volatile uint32_t p_spall;        /* (some) */
+static float snd_s[2];                   /* the two, eased: no click in the echoes as they are turned or put out */
 static uint32_t rv_hold;                 /* blocks the plate still rings */
-#if MFX_TAKES
-static volatile uint32_t p_spall;
-void brk_fx_takes(uint32_t some) { p_spall = some; }
-#endif
-void brk_fx_sends(float e, float v, float size, float tone)
+void brk_fx_sends(float e, float v, float size, uint32_t some)
 {
-    p_snd[0] = e * e;
-    p_snd[1] = 0.6f * v * v;
-    p_snd[2] = 0.25f + 0.72f * size;
-    p_snd[3] = 0.0005f + 0.7f * tone;
+    p_spall = some;
+    p_snd[0] = e;
+    p_snd[1] = v;
+    if (v > 0.0f)                        /* (at 0 its tail rings on as it was; KILL BREAK's, alone, never hears of SIZE) */
+        p_snd[2] = 0.25f + 0.72f * size;
 }
 static volatile uint32_t p_kecho;        /* LOAF BREAKER (0.9.60): KILL BREAK's echo ringing: 1 + its time (DUB's 1/8 3/16
                                           * 1/4 3/8), the delay after the chain set for it while the DUB pad isn't held */
@@ -1824,14 +1823,12 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
 #if LB_AG
         q.late |= ev_late;
 #endif
-        q.es = p_snd[0];
-        q.vs = p_snd[1];
+        for (i = 0; i < 2u; i++)
+            snd_s[i] = glide(snd_s[i], p_spall ? 0.0f : p_snd[i], 0.2f);
+        q.es = snd_s[0];
+        q.vs = snd_s[1];
         q.vd = p_tail ? 0.84f : p_snd[2];
-        q.vb = p_tail ? 0.3f : p_snd[3];
-#if MFX_TAKES
-        if (p_spall)                     /* (TAKES: the slices' own throws alone) */
-            q.es = q.vs = 0.0f;
-#endif
+        q.vb = p_tail ? 0.3f : p_snd[2] > 0.0f ? 0.2805f : 0.0f;
         if (p_tail || p_snd[1] > 0.0f)   /* (fewer: the plate is there with SPACE's REVERB up, or KILL BREAK's tail; a slice's
                                           * own VERB with no reverb anywhere stays unheard, as before: a save sounds the same) */
             rv_hold = 1400u;             /* (~8 s: the longest tail) */
