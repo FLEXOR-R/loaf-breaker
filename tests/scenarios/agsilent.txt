@@ -34,3 +34,31 @@ wait 400
 expect peak_db_max -100
 wait 1700
 expect aghush 1
+# SEL or REC held, their card up, a key held: the figures shown are the kick's in hand, so none is heard in silence meanwhile
+press SEL
+wait 1500
+expect agroll 0
+release SEL
+wait 1500
+expect agroll >0
+press REC
+wait 1500
+expect agroll 0
+expect kslot 3
+release REC
+wait 1500
+expect agroll >0
+tap REC
+wait 1500
+expect help 2
+expect agroll 0
+tap REC
+wait 1500
+expect help 0
+expect agroll >0
+key b0 down
+wait 1500
+expect agroll 0
+key b0 up
+wait 1500
+expect agroll >0

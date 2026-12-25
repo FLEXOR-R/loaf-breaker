@@ -1024,11 +1024,13 @@ static void input(void)
         head_off();
     }
     hear_poll(now);
+    on = kdn | bdn;
 #if LB_AG
-    if (kdn | bdn)
+    on |= keys | btn | rec_mod() | ui.help;   /* (25 Dec 2026: what a layer, a held key or a card shows is the kick in hand's, not the one heard) */
+    if (on)
         ag.t = now;                      /* (23 Dec 2026: LEVEL hears the kicks in silence once nothing is touched) */
 #endif
-    if (LUALL_R && (kdn || bdn)) {        /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL on a kick of its own: a press
+    if (LUALL_R && on) {                 /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL on a kick of its own: a press
                                           * stops it first, back on the player's kick, which the press then acts on) */
         lus = LUALL_R;
         lu_all_stop();

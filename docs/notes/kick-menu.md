@@ -254,7 +254,8 @@
     What is struck over it (PLAY, a white key, a note) is a first kick (25 Dec 2026: dsp `kick_gone`, `brk_fx_kick_gone`, in the block of that hit: the voice, RUMBLE's line,
     LAST, the KICK EQ and the KICK FX as when the power comes on): it faded out of a sample nobody had heard, 6 ms of another attack, and was a roll's; 0.9.138 too. The same
     samples as PLAY from another page, on FLEXOR's KICK 9-20. The ear lets that one go too (`ag_hear`: up to 5 dB off). Scenario agsilent (both lists), tests/engine/test_hits.c
-    `test_gone`. One hearing in silence, KICK 4 of a new FM-1: 81 to 84 half dB, 83 as it plays (thirty-two hearings): how far a hit is from the one before moves it.
+    `test_gone`. A key, a button or SEL or REC (held, locked, their card up) keeps it from listening (main.c `input`): the layer's figures were those of the kick being heard,
+    another one each 0.7 s. One hearing in silence, KICK 4 of a new FM-1: 81 to 84 half dB, 83 as it plays (thirty-two hearings): how far a hit is from the one before moves it.
   - The ear: dsp `brk_ear`, on the kick's bus after its FX1 / FX2 (app.c `ag_hear`), one sample in four: a limiter of
     its own, two splits (300 Hz, 3 kHz), (0.304 lows^(1/8) + 0.654 mids^(1/8) + highs^(1/8))^8; a beat from each hit,
     the first let go, four averaged, then no work until the kick changes. About 1 dB (sd) from three models of the ear,
