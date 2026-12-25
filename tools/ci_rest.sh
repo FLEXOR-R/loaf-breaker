@@ -42,7 +42,7 @@ if [ "$P" != sim ]; then
         public) W="custom_break break_order page_parity lib_same editor_link drum_kit import_page studio_page live_page order_page atelier_page" ;;
         *)      W="custom_break break_order page_parity lib_same live_page order_page atelier_page" ;;
     esac
-    [ "$E" != public ] || W="$W map_page moved_page"   # (the site's map and "What moved", held to the public version's pages)
+    [ "$E" != public ] || W="$W map_page moved_page site_words"   # (the site's map, "What moved" and the manual's names, held to the public version's pages)
     for t in $W; do run "$t" sh "tests/$t.sh"; done
 fi
 [ -n "${3:-}" ] || rm -rf "$S"

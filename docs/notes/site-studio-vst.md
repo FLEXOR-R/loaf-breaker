@@ -28,6 +28,11 @@
   tracks, a kick then its MAKE, a break, a slice held and bent, a pattern of one's own with its kick and its break, a drop, a chain, SAVE; then ONLY HERE FOR THE
   BREAK? (KIL held; LFO K2 to 0; the P row's THE BREAK; CHOPPAH named and linked: the place for whoever wants only the chopping) and YOU HAD LOAF BREAKER BEFORE?.
   tests/scenarios/start5.txt (LOAF_FRESH=1) makes every press the page tells and takes its pictures: change one, change the other.
+- **The manual, one LOAF BREAKER** (app/docs/MANUAL.md, written anew: half its length, 18 chapters, a button each from 4 to 13): what a hand does and what is
+  heard, nothing about how it is made; no BEGINNER, EXPERT, TUTORIAL. It opens on start/ and moved/, whole addresses (GitHub shows it too) that site_style.py
+  `manual()` makes relative on the site; a page's name there is the screen's: **tests/site_words.sh** (no build, no browser) reads every name in capitals of the
+  manual, start/, home, landing, tools and the README and falls on one no text of app/ holds (its `OK`: the makers, the machine, a computer's words). A line about
+  something FLEXOR hasn't said yes to (the LABs, ROOM) is left to moved/, which turns with the switches. The control map's big table is folded.
 
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet

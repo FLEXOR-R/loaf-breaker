@@ -93,6 +93,8 @@
 .cmap .arr { color: var(--faint); font: 12px var(--f-mono); }
 .cmap .again { font: 12px var(--f-mono); color: var(--dim); }
 .cmap .again.none { color: var(--faint); }
+.cmap .whole > summary { cursor: pointer; font: 600 20px/1.3 var(--f-display); text-transform: uppercase; letter-spacing: .02em; padding: 10px 0; }
+.cmap .whole[open] > summary { margin-bottom: 10px; }
 .cmap .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .cmap table { min-width: 900px; font-size: 13px; }
 .cmap table td:first-child { color: var(--fg); font-family: var(--f-display); font-weight: 600; font-size: 14px; }
@@ -155,9 +157,10 @@
     <div class="nav" data-cm="nav"></div>
   </div>
   <div>
-    <h3>Every page, every control</h3>
+    <details class="whole"><summary>Every page, every control, in one table</summary>
     <div class="legend"><span><i style="background:var(--amber)"></i>ALGORITHM changes the break</span><span><i style="background:var(--faint)"></i>does nothing</span></div>
     <div class="tbl"><table data-cm="matrix" aria-label="Every page and control"></table></div>
+    </details>
   </div>
   <div>
     <h3>Who owns K1–K4</h3>
@@ -178,7 +181,7 @@
   const $ = (n) => root.querySelector('[data-cm="' + n + '"]');
   const PAGES = [
     { id: "home", btn: "HOME", name: "HOME", sub: "The main page: the break under your fingers, the kicks beside it", again: "on PERFORM: KICKS; on KICKS: PERFORM; on another tab: PERFORM (two presses within 0.3 s land on PERFORM)", subs: [
-      { n: "PERFORM", k: ["GATE", "BRK FLT", "DRUM FLT", "SUB DECAY"], strip: "THE MIX AS A CDJ, IN WAVE TYPE'S COLOURS (SEL + HOME: THE 16 SLICES)", note: "WHITE KEYS SLICES, BLACK KEYS EFFECTS. K4 any knob function (ARP › KNOBS); a white key held: its slice's LENGTH, PITCH, MODE, DECAY" },
+      { n: "PERFORM", k: ["GATE", "BRK FLT", "DRUM FLT", "SUB DECAY"], strip: "THE MIX SCROLLING IN, LOWS RED, MIDS GREEN, HIGHS BLUE (SEL + HOME: THE 16 SLICES)", note: "WHITE KEYS SLICES, BLACK KEYS EFFECTS. K4 any knob function (ARP › KNOBS); a white key held: its slice's LENGTH, PITCH, MODE, DECAY" },
       { n: "KICKS", k: ["LATCH", "KICK KEYS", "DRUM FLT", "SUB DECAY"], strip: "THE BREAK, THE 16 KEYS' RHYTHMS IN DOTS (SEL + HOME: THE MIX SCROLLING ON TOP, OR ALONE)", note: "HOLD A KEY: KICKS IN A RHYTHM. KICK KEYS: OFF (the keys the slices; a latched rhythm waits, its tile framed), REPLACE, R KILL, ADD, KEYS ONLY, CHAIN (four keys, a bar each); LATCH: a key keeps its rhythm on every page until STOP, LATCH OFF or the key again (nothing to do while KICK KEYS is OFF, nor on CHAIN: its card dim); key 16 one kick, held: TIMING, REPEAT, PITCH; the rhythms written on SEQ › KICK KEYS" },
       { n: "SPLIT", k: ["SPLIT", "BREAK B", "A / B", "B PITCH"], strip: "THE TWO BREAKS, THE LOOP'S 32 16THS A OR B (DIM: WHERE B WOULD PLAY)", note: "TWO BREAKS TAKE TURNS IN THE LOOP, B in A's tempo. SPLIT: OFF, ON at the loop's end; BREAK B: any other break; A / B: whose turn it is, HALF, QUARTER, 8TH ... GRID, yours, a white key a 16th; B PITCH: LOCKED to A's bar, or ITS OWN; PRESETS: the bar each gives, A1+B1 to A2+B2 (on GRID, the bar the keys write). Each break keeps its own split; the SPL black key switches it" },
       { n: "BRK SEQ", k: [["LENGTH", "VARY"], ["HITS", "EFFECT", "GAPS"], ["ROTATE", "PICK"], ["RATE", "CLEAR", ""]], strip: "THE PATTERN, TWO BARS OF EVERY ROW (K S H L FX), MIX UNDER THEM, THE STEP PLAYING (SEL + HOME: ONE BAR)", note: "WRITE THE BREAK'S KICK, SNARE, HAT: its own slices as instruments, its LOOP (the loop's own slice at a step) and an FX row (REVERSE, rolls, RISE RUSH DIVE, octaves, CUT, REST, STOP). PRESETS, round: THE BREAK (as it was recorded), BP1-BP16, the ready ones (26 patterns, 14 four-bar schemes), B1-B8 their chains; stopped at once, playing at the bar's end, in a build at the drop; what is picked is the pattern's own (P1+BP1). ALGORITHM the row (K S H L FX of each bar, MIX), the white keys its steps (FX: K2's effect); an empty row shows the break's own hits, the first step starts from them; a ready one touched goes on as the first empty BP (KEPT AS BP3). A row: LENGTH 1-15, 16, 32, 64, HITS (spread evenly), ROTATE, RATE (1/16 .. 1/4, rolls); MIX: VARY, GAPS HOLD / BREAK, PICK (which of the break's hits a step plays: FIRST, FOLLOW (to start), CYCLE, RANDOM), CLEAR five detents left. SEL + ARP copies a BP, on another pastes; SEL + REC empties the row's sixteen steps, again within 4 s: back. The BSQ black key: BRK SEQ off / on" },
@@ -190,7 +193,7 @@
       notes: [["SEL · REC tapped", "Its card: what each wheel, knob and black key does with it held, and on this page; SEL picks the sound, REC picks the rhythm. The same button, or anything else, closes it"], ["SEL ×2 · REC ×2", "Locked, blinking: both hands free; once more: free. One at a time. A copy, a clear, an undo want SEL under a finger: HOLD SEL"],
               ["SEL + SELECT · ALGO · PRESETS", "The tempo · the break · the kick, any page (on EDIT's KICK, PRESETS alone is the kick: the pattern)"], ["REC + SELECT · ALGO · PRESETS", "BREAK TIME · the BRK SEQ pattern · the pattern, any page"],
               ["SEL + K1–K4 · REC + K1–K4", "Eight settings of your choice (ARP › KNOBS), any page; named at the foot while SEL or REC is held or locked"], ["SEL + ENV · SEL + EDIT", "A build, then the drop · the BREAK's page at once, again: back"],
-              ["SEL + FX", "On FX: this effect off or on; on any other page the whole chain silent, FX blinking; again: as it was. Never kept"], ["PLAY without a sound", "The header says why: SPEAKER IS OFF: LFO, MASTER · MASTER IS AT ZERO · BREAK AND KICK ARE AT 0: LFO"],
+              ["SEL + FX", "On FX: this effect off or on; on any other page the whole chain silent, FX blinking; again: as it was. Never kept"], ["PLAY without a sound", "The header says why: SPEAKER IS OFF: GLO, SETUP · MASTER IS AT ZERO · BREAK AND KICK ARE AT 0: LFO"],
               ["SEL + HOME", "The page's other view: PERFORM the slices or the CDJ view, KICKS its tiles, the mix scrolling over them or alone, BRK SEQ 32 or 16 steps"], ["HOME + PLAY", "Back to bar 1"], ["ARP", "The ARP page: an effect on each white key"], ["LFO + K1–K4", "Break, kick, drums levels, K4 the FX fader (0.9.50), any page: 5 % a detent"]] },
     { id: "edit", btn: "EDIT", name: "EDIT", sub: "The kick; the snare, hat, clap; the break", again: "the drums, then the break, then the kick, each on the tab it was left on", part: true, subs: [
       { g: "KICK", tab: "PRESET", n: "SOUND", k: ["PRESET", "SUB", "PUNCH", "HIT"], strip: "THE KICK AS IT SOUNDS, IN COLOUR, ITS PITCH FALLING · THE TAB'S PARTS IN A ROW · 4 CARDS", note: "THREE CHOICES MAKE THE KICK. PRESET: OWN (the kick as it was), then the eleven built-in ones; SUB: 909 SAW DEEP REESE GROWL MOTOR GRAVEL PITCH DN PITCH UP MOTOR UP CRACKLE GRIND; PUNCH: 909 808 WOOD WHIP STAIRS RIP DOUBLE; HIT: CLICK KNOCK SNAP BRK KICK BRK SNR. At the left ends (909, 909, CLICK) the kick is as it always was" },
@@ -200,7 +203,7 @@
           ["GRIT", "LEVEL", "DECAY", "TONE"], ["STACK", "ATTACK", "CROSS", "FADE"], ["DRIVE ENV", "MODE", "DEPTH", "TIME"], ["TOK", "LEVEL", "PITCH", "LENGTH"], ["WAVE", "POSITION", "SCAN", "TABLE"],
           ["SUB FX", "EFFECT"], ["GRIT FX", "EFFECT"], ["HIT FX", "EFFECT"], ["PUNCH FX", "EFFECT"], ["SUSTAIN", "SUSTAIN", "D+ TAIL"], ["PITCH", "CURVE", "GLIDE"], ["REV BASS", "CURVE"],
           ["PUNCH", "TONE"], ["CLEAN", "CLEAN SUB", "MORPH", "TO KICK"], ["SCREAM", "KEEP SUB", "FROM", "PUSH"], ["SUB", "TONE"]],
-        note: "THE REST OF WHAT A KICK CAN USE. K1 picks a setting, those this kick uses first and lit; K2 K3 K4 are its knobs. GRIT, STACK, DRIVE ENV, TOK and WAVE get a page of their own, all four knobs, while the kick uses them. On a CUSTOM build SYSTEM (HQ 2X, what each stage costs) and METER too" },
+        note: "THE REST OF WHAT A KICK CAN USE. K1 picks a setting, those this kick uses first and lit; K2 K3 K4 are its knobs. GRIT, STACK, DRIVE ENV, TOK and WAVE get a page of their own, all four knobs, while the kick uses them." },
       { g: "KICK", tab: "ATTACK", n: "HIT", k: ["LEVEL", "PITCH", ["DECAY", "LENGTH"], ["TONE", "DUCK"]], strip: "THE KICK AS IT SOUNDS, IN COLOUR, ITS PITCH FALLING · THE TAB'S PARTS IN A ROW · 4 CARDS", note: "THE FIRST MOMENT, LAID ON TOP. The CLICK in the dirt; KNOCK, SNAP, the break's own kick or snare over it: LENGTH, and DUCK (the kick steps back for it)" },
       { g: "KICK", tab: "ATTACK", n: "PUNCH", k: [["LEVEL", "DEPTH"], ["PITCH", "HEIGHT"], ["DECAY", "TIME"], ["DRIVE", "HANG", "FALL", "BODY", "FLOORS", "GRAIN"]], strip: "THE KICK AS IT SOUNDS, IN COLOUR, ITS PITCH FALLING · THE TAB'S PARTS IN A ROW · 4 CARDS", note: "THE THUMP ON TOP OF THE SUB. Another way than the 909's: DEPTH, HEIGHT, TIME, then HANG, FALL, BODY, FLOORS or GRAIN. In MODE CLEAN its PITCH is an octave over the SUB: the card shows it" },
       { g: "KICK", tab: "ATTACK", n: "TOK", k: ["LEVEL", "TYPE", "PITCH", "LENGTH"], strip: "THE KICK AS IT SOUNDS, IN COLOUR, ITS PITCH FALLING · THE TAB'S PARTS IN A ROW · 4 CARDS", note: "A SHORT KNOCK BEFORE THE KICK, there while the kick uses it (PRESET, MORE turns it on). TYPE: SQUARE, NOISE, SINE" },
@@ -300,7 +303,7 @@
       { n: "RESET", k: ["WHAT", "", "", "RESET"], strip: "THE LIST, THE ONE PICKED LIT, WHAT IT PUTS BACK AT ITS RIGHT · 5 BOXES FILL", note: "ONE THING BACK AS IT CAME, the rest kept. K1 or ALGORITHM: THIS KICK, ALL KICKS, THE DRUMS, FX AND MIX, KEYS AND KNOBS, WIPE MEMORY, EVERYTHING; K4 five clicks to the right (each within 2 s; one to the left: never mind), then GLO within 5 s" } ],
       algo: "RESET: what · else nothing (SEL: the break; REC: the BRK SEQ pattern)", presets: "Nothing (SEL: the kick; REC: the pattern)", keys: "SYNC: tap the tempo · SCREEN: 1–8 the effects · else the slices", sel: "The tabs: SYNC, SETUP, SCREEN, RESET (SEL: the tempo; REC: BREAK TIME)", notes: [["RESET › EVERYTHING", "RESET ALL: a new FM-1, saved at once; your own breaks and drum samples stay"], ["RESET › WIPE MEMORY", "Every LOAF BREAKER save erased, your drum samples too, before installing another firmware; your own breaks stay"]] }
   ];
-  const PADS = ["R8", "R16", "R32", "REV", "FRZ", "HLF", "VNL", "GAT", "RND", "FLT", "DUB"];   // (CHOPPAH's layout, a new FM-1's)
+  const PADS = ["R8", "R16", "R32", "BSQ", "CHS", "TRI", "X4", "X2", "ARP", "SHR", "KIL"];   // (a new FM-1's)
   let cur = 0, sub = 0;
 
   (function wave() {

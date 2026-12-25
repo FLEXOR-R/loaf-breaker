@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
+SITE = "https://flexor-r.github.io/loaf-breaker/"
 # LOAF BREAKER (27 Nov 2026, FLEXOR: the site's visits): GoatCounter (no cookies, so no consent banner), its site code
 # (https://CODE.goatcounter.com); empty, nothing added
 GOATCOUNTER = "loafbreaker"
@@ -544,7 +545,7 @@ def manual(site):
         return None
     s = restyle(man, "manual", "#controls")
     s = s.replace('<body class="manual">', '<body class="manual">\n' + top("manual/"), 1)
-    s = foot(s)
+    s = foot(s).replace(f'href="{SITE}', 'href="../')    # (the manual, read on GitHub too, names the site's pages whole)
     h = re.search(r'<h2 id="(s\d+)"><span class="num">\d+</span>The control map</h2>', s)
     if not h:
         raise SystemExit(f"{man}: no section \"The control map\" (app/docs/MANUAL.md)")
