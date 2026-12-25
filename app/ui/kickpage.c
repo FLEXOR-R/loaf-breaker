@@ -467,8 +467,10 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
     else if (a == K_(1, 2)) {            /* (its Hz, and their note) */
         float f = kp_sub_hz();
         hz_text(f, t);
-        text_cat(t, " ");
-        note_name((int32_t)(12.0f * brk_log2f_c(f * (1.0f / 130.8128f)) + 60.5f) - 60, t + text_n(t));
+        if (f > 1.0f) {                  /* (a damaged save's can be no number at all: no note, then) */
+            text_cat(t, " ");
+            note_name((int32_t)(12.0f * brk_log2f_c(f * (1.0f / 130.8128f)) + 60.5f) - 60, t + text_n(t));
+        }
     } else if (kp_heard(a))
         hz_text(2.0f * kp_sub_hz(), t);
     else

@@ -280,3 +280,16 @@ tap HOME
 wait 300
 expect mo 1
 expect notesin 2
+# a save damaged in its bytes (never seen on an FM-1): KICK 3's SUB PITCH is no number. Its card says no note beside it: until 25 Dec 2026
+# the note's name was read before its table and written past the card's text
+obj 0+1300 0000c07f
+reboot
+wait 4200
+tap EDIT
+wait 200
+turn PRESET -3
+wait 200
+expect kslot 2
+pg BODY 0
+wait 300
+card K2 PITCH=-2147483648HZ
