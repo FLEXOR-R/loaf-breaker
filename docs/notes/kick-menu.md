@@ -166,6 +166,8 @@
 - EDIT ZOOM (0.216, FLEXOR: "a wider view"): `set.ezoom` (appended after `tut`; 0 AUTO), KICK › KNOBS › TOOLS K4 "DRUM ZOOM" (0.9.29; SYSTEM › EFFECTS PRESETS before),
   EZ_MS[] in common.c (250, 500, 750 (0.257), 1000, 1500, 2000 ms; read with `ez_idx()`: EZ_TAG | index, an older save's 3.. one on): kick.c kv_ms() and perc.c draw_perc_big's pw_ms; the time drawn under the HZ.
   The picture's cost grows with its time (kick_rgb ticks the kick: 2 s = 88,200 samples a redraw, main loop only).
+  (25 Dec 2026, the next LOAF BREAKER: its card went with TOOLS, and a save that held 250 MS or 2 S kept the kick's and the drums' pictures at it with no hand
+  able to put them back. With CUT_VIEWS `ez_idx()` says AUTO; the byte stays in the save, unread, as the plan's section 5 has it. Scenario oldsave.)
 - KICK › MORE › CPU (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage
   ... pour pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la
   place sur le CPU"): MORE's last part (KP_CPU, KP_PART_CPU KP_BASE + 36, chip CPU; kickknobs / klab's ALGORITHM counts

@@ -47,6 +47,8 @@ obj 0+3719 3120
 obj 0+3725 0a
 obj 0+3757 0a
 obj 0+3830 0f00007cb202   # the strip RGB, the wave 3 BAND
+obj 0+3836 01   # KICK > TOOLS: EDIT VIEW on the PART
+obj 0+3838 41   # its DRUM ZOOM, 250 MS
 obj 3+2248 01fe02   # a TRACK: P1 X4 .. DROP
 obj 3+2772 eb9166663333ffffffff   # an FX memory
 obj 3+2789 400080
@@ -82,6 +84,7 @@ expect dspare 7
 expect bft 3
 expect freso 20
 expect wstyle 2
+expect kv_ms 500   # (EDIT's pictures: the zoom has no card any more, it is not read: it could never be put back)
 expect mo 1
 expect kpre 1
 expect motab 1

@@ -2046,8 +2046,8 @@ static float k2_knob_f(int i)
 #define KV_MID 72                        /* its middle */
 #define KV_AMP 52                        /* the wave's height each way (29 before) */
 #define KV_BOT (KV_MID + KV_AMP)         /* its foot: the parts' tabs under it */
-/* (the picture's time: a quarter of a second; LOAF BREAKER: the RGB view half a second, the tail's fall in it; GLO,
- * SCREEN, DRUM ZOOM, where a save has it; a mode of PUNCH or HIT being turned, 150 ms) */
+/* (the picture's time: a quarter of a second; LOAF BREAKER: the RGB view half a second, the tail's fall in it; DRUM ZOOM's
+ * with CUT_VIEWS 0; a mode of PUNCH or HIT being turned, 150 ms) */
 static uint32_t kv_ms(void)
 {
     if (ez_idx())                        /* (LOAF BREAKER: EDIT ZOOM, SYSTEM › EFFECTS: the time chosen, every part) */

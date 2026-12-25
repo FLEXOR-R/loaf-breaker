@@ -1249,9 +1249,9 @@ static const uint16_t EZ_MS[EZ_N] = {0u, 250u, 500u, 750u, 1000u, 1500u, 2000u};
 static const char *const EZ_NAME[EZ_N] = {"AUTO", "250 MS", "500 MS", "750 MS", "1 S", "1.5 S", "2 S"};
 #define EZ_TAG 0x40u                     /* (set.ezoom: EZ_TAG | the index since 0.257; an older save's 0..5, 750 MS not
                                           * there yet: 3.. one further on) */
-static uint32_t ez_idx(void)
+static uint32_t ez_idx(void)             /* (CUT_VIEWS: no card for it any more, so a save's is left alone, unread: AUTO) */
 {
-    uint32_t v = set.ezoom;
+    uint32_t v = CUT_VIEWS ? 0u : set.ezoom;
     if (v & EZ_TAG)
         return (v & 0x3Fu) % EZ_N;
     v %= 6u;
