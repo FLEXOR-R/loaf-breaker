@@ -4,8 +4,8 @@
 MINUTES of random play for a SEED, the same for a SEED: every page and its tabs, the knobs (fast spins too), white keys
 alone, held and several at once, the black keys held with their knobs, SEL / REC / HOME / LFO held with the knobs and
 buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts (ARP › BLACK's K1, its grid on
-K3: FLEXOR LAYOUT, CUSTOM), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K4 from the first
-item, or EVERYTHING), SAVE, SEL + SAVE, breaks changed fast, the pattern and BRK SEQ wheels past their patterns (the
+K3: FLEXOR LAYOUT, CUSTOM), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K1 from the
+list's end), SAVE, SEL + SAVE, breaks changed fast, the pattern and BRK SEQ wheels past their patterns (the
 chains), chains of 4 / 8 made on SONG › CHAIN, MIDI notes, CCs and a clock in (with and without a Start, at any tempo),
 CONTROLLER's CC, the player's breaks over SysEx (frames made by tools/cu_frames.py: --upload FILE, stopped first),
 backups restored, reboots and power cuts, the jack, MASTER, USB pulled, random kicks (the host's kset), and stretches of
@@ -339,14 +339,13 @@ def main():
             t += turn("K3", sgn() * r.randint(1, 2))
             out.append("wait 300")
             t += 400
-        elif x < 0.75:                                   # RESET: an item (K4 from the first, or EVERYTHING: never WIPE)
-            out += ["tap HOME", "tap GLO", "wait 100", "turn SELECT -1 10", "wait 100", "turn K4 -30 1"]
+        elif x < 0.75:                                   # RESET, GLO's last tab: K1 to its list's end, EVERYTHING; or back from
+            #                                              there over WIPE MEMORY, never it; K4 five detents, GLO
+            out += ["tap HOME", "tap GLO", "wait 100", "turn SELECT -1 10", "wait 100", "turn K1 30 1"]
             n = r.randint(0, 19)
-            if n == 19:
-                out.append("turn K4 30 1")               # (EVERYTHING, after WIPE MEMORY: K4 stops at the end)
-            elif n:
-                out.append(f"turn K4 {n} 10")
-            out += ["wait 100", "turn K2 5 10", "wait 100", "tap GLO", "wait 3500"]
+            if n != 19:
+                out.append(f"turn K1 {-2 - n % 6} 10")
+            out += ["wait 100", "turn K4 5 10", "wait 100", "tap GLO", "wait 3500"]
             t += 4500
             play_again()
         elif x < 0.77:                                   # the black keys' layouts: ARP › BLACK (SEL BLK, REC BLK) K1-K4
@@ -461,8 +460,8 @@ def main():
     # (CONTROLLER on, its CC 127 the last thing before: the presses and the turns went to the VST until 3 s had passed,
     # RESET never reached, seed 6 on 18 Dec 2026: its CC 127 at 0 first, the FM-1's own again)
     out += ["expect peak_db_max 0.1", "midi USB BF 7F 00", "midi USB FC", "wait 300", "jack in", "master 4095",
-            "tap HOME", "tap GLO", "wait 100", "tap HOME", "wait 100", "tap GLO", "wait 100", "turn SELECT -1 10", "wait 100", "turn K4 -30 1", "turn K4 30 1",
-            "wait 100", "turn K2 5 10", "wait 100", "tap GLO", "wait 200", "expect lobo 1", "wait 3500",
+            "tap HOME", "tap GLO", "wait 100", "tap HOME", "wait 100", "tap GLO", "wait 100", "turn SELECT -1 10", "wait 100", "turn K1 30 1",
+            "wait 100", "turn K4 5 10", "wait 100", "tap GLO", "wait 200", "expect lobo 1", "wait 3500",
             "tap HOME", "wait 300", "ensure_play"]
     for k in ("K1", "K2", "K3", "K4"):
         out += ["press LFO", f"turn {k} 40 10", "release LFO"]

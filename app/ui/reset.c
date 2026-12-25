@@ -48,9 +48,11 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
 #define RST_TURNS 5u                     /* the detents of K4 that ask, each within 2 s of the last */
 #define RST_COOL 3000u                   /* after a reset the page's knobs do nothing this long, DONE left to read */
 #define RST_ASK_MS 5000u                 /* the five done: GLO within this, or nothing */
-static int rst_cool(void) { return ui.rst_done && plat_ms() - ui.rst_done < RST_COOL; }
-static int rst_live(void) { return ui.rst_n && plat_ms() - ui.rst_arm < 2000u; }
-static int rst_asking(void) { return ui.rst_ask && plat_ms() - ui.rst_ask < RST_ASK_MS; }
+static uint32_t rst_age(uint32_t t) { return (plat_ms() | 1u) - t; }   /* (ms since a stamp, odd as the stamps are: else one of this very
+                                          * millisecond, an even one, is "long ago" and the detent lost: rstclick, tools/san_sc.sh) */
+static int rst_cool(void) { return ui.rst_done && rst_age(ui.rst_done) < RST_COOL; }
+static int rst_live(void) { return ui.rst_n && rst_age(ui.rst_arm) < 2000u; }
+static int rst_asking(void) { return ui.rst_ask && rst_age(ui.rst_ask) < RST_ASK_MS; }
 static uint32_t rst_lit(void) { return rst_cool() || rst_asking() ? RST_TURNS : rst_live() ? ui.rst_n : 0u; }   /* (the boxes lit) */
 static const char *rs_name(uint32_t p, uint32_t k) { (void)p; return !k ? "WHAT" : k == 3u ? "RESET" : 0; }
 static void rs_value(uint32_t p, uint32_t k, char *t)
