@@ -1479,7 +1479,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
                     for (j = 1u; j < 16u; j++)
                         h = scope[(scope_w - j) % SCOPE_N][i] > h ? scope[(scope_w - j) % SCOPE_N][i] : h;
                     h = h * 84u / 255u;
-                    cv_rect(X[i], 86 - (int32_t)h, X[i + 1u] - X[i] - 2, (int32_t)h, C_BLOCK);
+                    cv_rect(X[i], 86 - (int32_t)h, X[i + 1u] - X[i] - 2, (int32_t)h, C_DIM);
                 }
             for (x = 0; x < 222; x++) {
                 float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
