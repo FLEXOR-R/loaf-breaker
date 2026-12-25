@@ -254,17 +254,6 @@ static void mk_half(mk_t *k, uint32_t h)
             *d = (uint8_t)v;
     }
 }
-static void mk_home(void)                /* (RESET KICK: from the kick's own, whose KICK EQ it leaves as it is, never a list's; then nothing
-                                          * kept) */
-{
-    mk_t *m = mk_here();
-    if (m && (m->half[0] | m->half[1])) {
-        m->half[0] = m->half[1] = 0u;
-        mk_half(m, 0u);
-        mk_half(m, 1u);
-    }
-    mk_forget(set.kslot);
-}
 static void mk_value(uint32_t id, char *t)
 {
     const mk_t *m = mk_here();

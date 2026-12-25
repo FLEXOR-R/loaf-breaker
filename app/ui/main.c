@@ -2046,7 +2046,7 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
 static int32_t page_sk(uint32_t i)
 {
     static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (HOME: GATE, BRK FLT, DRUM FLT, then HOME K4's) */
-    if (ui.page != PG_HOME || !trk_knob_ok((int)i) || (i <= 1u && ui.hkick))
+    if (ui.page != PG_HOME || (i <= 1u && ui.hkick))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }

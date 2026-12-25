@@ -736,8 +736,6 @@ static void ntk_set_latch(uint32_t j, uint32_t on)
     set2.nte[12u + j / 8u] = (uint8_t)(on ? set2.nte[12u + j / 8u] | m : set2.nte[12u + j / 8u] & ~m);
 }
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
-static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
-static uint8_t *snl_cur(void) { return snl_of(set.pslot[PV_SNARE]); }
 static uint8_t *lab_of(uint32_t v, uint32_t m)   /* (a drum's lab, its memory m: the SNARE's, the HAT's, the CLAP's) */
 {
     return v == PV_HAT ? set2.hlab[m % PERC_MEMS] : v == PV_CLAP ? set2.clab[m % PERC_MEMS] : set2.slab[m % PERC_MEMS];
@@ -1521,7 +1519,6 @@ static void kb_put(uint32_t mode, uint32_t latch, uint32_t time, uint32_t rev)
 }
 /* (0.9.58-0.9.92: the REC button a twelfth black key, kx2.rsv[50..51] its function: unread since 0.9.93, FLEXOR: "enlever
  * la touche REC qui fonctionne comme une touche noire ... rec sera utilisé comme SEL") */
-static uint32_t nbk(void) { return 11u; }   /* (0.9.93: the eleven, REC no longer one of them) */
 /* LOAF BREAKER (0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la touche REC qui fonctionnera
  * comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique ... rec + K1 jusqu'à K4 avec
  * une page d'assignation"): REC MODE (ARP › SEL BLK K4) CLASSIC, REC as ever, or BLACK KEYS: REC a second SEL, held or
@@ -3855,19 +3852,6 @@ static void pat_apply(void)              /* the pattern playing, all of it to th
     for (k = 0; k < PAT_STEPS; k++)
         pat_step_out(k);
     pat_lanes_out();
-}
-static void pat_read_back(void)          /* the engine's steps into the pattern playing (after RANDOMIZE) */
-{
-    uint32_t k;
-    for (k = 0; k < PAT_STEPS; k++) {
-        brk_step_t s;
-        uint8_t *b = pats.p[set.pattern % NPAT].st[k];
-        brk_step_get(k, &s);
-        b[0] = (uint8_t)(!s.on ? 0u : s.slice >= 0 ? (uint32_t)s.slice + 2u : 1u);
-        b[1] = (uint8_t)s.pitch;
-        b[2] = (uint8_t)((b[2] & 0xF8u) | (s.flags & STEP_REVERSE ? 1u : 0u) |   /* (bits 3-7: the stab's, kept) */
-                         ((uint32_t)(s.ratchet ? s.ratchet - 1u : 0u) & 3u) << 1);
-    }
 }
 
 /* ------------------------------------------------------------------- engine --- */

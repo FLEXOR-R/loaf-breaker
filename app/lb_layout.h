@@ -7,7 +7,8 @@
 #pragma once
 
 /* ---- SEQ and ENV */
-#define MS_NOTRK 1        /* TRACKS and PLAY: chains with THEN instead; pats.trk, steps.tb, steps.tk unread */
+#define MS_NOTRK 1        /* TRACKS and PLAY: chains with THEN instead; pats.trk, steps.tb, steps.tk unread. The track's playing is here behind it (the
+                           * VST's arranger); its pages are out of the source: git show 60771380:app/ui/track.c */
 #define MS_NOLANE 1       /* SEQ's LANE */
 #define MS_NOFULL 1       /* SEQ's FULL */
 #define MS_NOSTEP 1       /* SEQ's STEP (its heir: REC on, stopped, on the BRK row, S1c) */
@@ -15,7 +16,7 @@
 #define MS_NOSEQBRK 1     /* SEQ's BREAK entry above the lanes */
 #define MS_NOGRIDBRK 1    /* the grid's own break rows */
 #define MS_NEW 1          /* ENV's tabs DROP, CHAIN: BUILD, BUILD BRK, DROP BANK, BRK CHAIN in DROP's three parts and CHAIN's K1
-                           * (track.c TORDER; their pages as they were: evo/b0's track_value, track_turn, track_picture) */
+                           * (track.c TORDER; their pages as they were: evo/b0) */
 #define MS_THEN 1         /* CHAIN's K4 THEN */
 #define MS_SCENE 1        /* a pattern brings its KICK, its BREAK, its BRK SEQ */
 #define MS_FACT 1         /* a new FM-1's scenes and drops (ui/factory.c) */

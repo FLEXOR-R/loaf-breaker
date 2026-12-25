@@ -1398,7 +1398,6 @@ static struct {
     uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
     uint32_t build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
-    float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
     uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
                                           * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint32_t sel_click_t;
@@ -1771,10 +1770,4 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
     return x;
 }
 
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a knob BEGINNER leaves out (drawn blank), turned: said where it is */
 static const char *knob_name(int i);
-static void easy_no(const char *what)   /* (BEGINNER: what is left out, by its name, and where it is: 5 Dec 2026, rather
-                                          * than "EXPERT MODE" alone) */
-{
-    app_say(what && what[0] ? what : "EXPERT MODE", "IN EXPERT: SETUP K3");
-}
