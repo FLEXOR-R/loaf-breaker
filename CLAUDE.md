@@ -64,6 +64,8 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - No Bluetooth, ever (FLEXOR's rule). The GLOUPI BREAKS start-up photo must never come back into the repository. FLEXOR's
   sleeping photo (art/egg_sleep.png, commit afbbd5c, 6 Nov) stays in the history: FLEXOR, 12 Nov 2026, no purge.
 - The old install code of the site: never write it anywhere.
+- **No kick of FLEXOR's in anything public** (25 Dec 2026: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks ... le but c'était de trouver des
+  sonorités mais pas de les servir toutes prêtes"): firmware, site, VSTs, nor their numbers in this repository, tests included. Never propose one as a preset.
 - Kicks, breaks and drums only: no melody. The public firmware keeps **at least five built-in breaks**, on an even grid, at
   -12 LUFS, never at 16 kHz.
 - Not to propose again: in kicks, vowels, FM / metal, room, width, "wah", acid; LOAF KICKER 2; for room, the Studio's SysEx,
@@ -95,7 +97,9 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   branch (docs/notes/evolution.md, *VERSION 4*). VERSION 5: the first start's window (TUTORIAL / JUST PLAY), eighteen steps, no pattern written.
   **VERSION 6** (25 Dec 2026): SELECT on HOME is the tempo again. **VERSION 7** (25 Dec 2026, the public one alone): FLEXOR's six breaks. **VERSION 8** (25 Dec 2026, both): a black
   key held shows its picture again ("On a perdu en chemin les effets visuels des touches noires": none leaves without FLEXOR's yes), every held key's wave drawn as PERFORM's, nothing grey. **VERSION 9** (25 Dec 2026, both): FX's PRESETS wheel has two
-  ends, OFF all the way left ("pas une roue infinie"), a slot's older effect last. Before "publie": the public version tried on an FM-1 by FLEXOR. What is not in the repository (the plan page by page, the checking tools, FLEXOR's words, their five
+  ends, OFF all the way left ("pas une roue infinie"), a slot's older effect last. **VERSION 10** (25 Dec 2026, both): MAKE's
+  DIRTs and a new FM-1's KICK 13 and 14 made again with nothing of FLEXOR's kicks in them (that branch's kick-sound.md, *NO KICK OF FLEXOR'S*; dev's tools/make_kicks.json, compiled out of its
+  public build, still has the old ones till it takes that branch). Before "publie": the public version tried on an FM-1 by FLEXOR. What is not in the repository (the plan page by page, the checking tools, FLEXOR's words, their five
   kicks): their private page "Dossier LOAF BREAKER", https://claude.ai/artifact/MUo3ribixwy1c88rcqdKQL, to read before going on with it. What is left: FLEXOR's arrangements after playing it, in lighter sessions; their answers (evolution.md);
   dev takes it when they say so.
 
