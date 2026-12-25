@@ -1048,8 +1048,9 @@ ANOTHER FIRMWARE'S SAVE, and your next SAVE makes the memory its own again.
 - **A break, a pattern doesn't change.** The break comes in at the end of the loop, the pattern when the one playing is over (P2> in the
   header); while a drop builds, on the drop.
 - **SAVE OR STOP.** Two groups of patterns have changes: save, or stop.
-- **OVERLOAD.** Too much at once for the FM-1: it skips an effect to keep the sound, FX SLOT BYPASSED or KICK FX BYPASSED. Turn
-  something off.
+- **OVERLOAD.** Too much at once for the FM-1: it skips an effect to keep the sound, SPACE first (SPACE BYPASSED), then a slot of the
+  chain, then the kick's own FX, and takes it back by itself once there is room. CPU FULL: FEWER SOUNDS means there is nothing left to
+  skip: turn something off.
 - **It drifts from a clock.** Start the clock from the app or the DAW, or turn CLOCK IN off and on (GLO › SYNC).
 - **A crash screen.** Press a key. After two failed starts in a row it starts in safe mode, where the installer still reaches it.
 - **The install stops half way.** Press Install again: it finishes what was cut off.
