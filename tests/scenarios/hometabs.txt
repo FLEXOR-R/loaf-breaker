@@ -1,5 +1,5 @@
 # LOAF BREAKER (24 Dec 2026, the next LOAF BREAKER; FLEXOR, 23 Dec 2026: "plus jamais d'appui long juste des appuis simples"; "SELECT les tabs
-# du haut, ALGORITHM ceux en dessous, partout"): HOME's tabs PERFORM KICKS SPLIT BRK SEQ CHAOS are SELECT's, round, both ways, the
+# du haut, ALGORITHM ceux en dessous, partout"): HOME's tabs PERFORM KICKS ROLLS SPLIT BRK SEQ CHAOS are SELECT's, round, both ways, the
 # tempo as it was; HOME held changes nothing of it and its release does nothing; from another page HOME is PERFORM at once. SEL + SELECT
 # is the tempo, on any page (4 Dec 2026, FLEXOR: "sel + select = bpm n'importe où").
 #   app/build/host/loaf-breaker_host tests/scenarios/hometabs.txt app/build/scenarios
@@ -12,6 +12,12 @@ turn SELECT 1 10
 release HOME
 wait 200
 at KICKS
+press HOME
+wait 20
+turn SELECT 1 10
+release HOME
+wait 200
+at ROLLS
 press HOME
 wait 20
 turn SELECT 1 10

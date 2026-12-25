@@ -27,6 +27,14 @@ wait 20
 turn SELECT 1
 release HOME
 wait 40
+at ROLLS
+expect ptop 88
+expect pend 192
+press HOME
+wait 20
+turn SELECT 1
+release HOME
+wait 40
 at SPLIT
 expect ptop 88
 expect pend 192
@@ -72,6 +80,12 @@ turn SELECT -1
 release HOME
 wait 40
 at SPLIT
+press HOME
+wait 20
+turn SELECT -1
+release HOME
+wait 40
+at ROLLS
 press HOME
 wait 20
 turn SELECT -1
@@ -880,7 +894,7 @@ trial 1
 expect tload 0
 reboot
 wait 4200
-expect tload 21
+expect tload 22
 trial 0
 wait 100
 

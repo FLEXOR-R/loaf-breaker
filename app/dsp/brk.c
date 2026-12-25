@@ -20,6 +20,9 @@ static float mute_amp = 1.0f;
 static volatile float p_tempo = 136.9f, p_pitch, p_swing = 0.5f;
 static volatile int p_playing;
 static volatile uint32_t p_pads;         /* bit PAD_*: held */
+static volatile uint32_t p_wroll;        /* (25 Dec 2026: HOME, ROLLS: BRK_WROLL, 0 none; the render has it as the pad PAD_WROLL) */
+#define PAD_WROLL 31u
+#define ROLL_PADS(m) (((m) & 7u) | (m) >> PAD_WROLL << 3)   /* (PAD_ROLL8, 16, 32 and it, four bits) */
 static volatile uint32_t p_reset;        /* a count: changed = reset at the next render */
 static volatile int p_keep;              /* pitch keeps the length (granular), not the speed */
 static volatile int p_half_mt = 1;       /* GLOUPI BREAKS: HALF SPEED keeps the pitch (master tempo) */
@@ -101,8 +104,16 @@ static uint8_t roll_arm;                 /* a roll pressed while playing starts 
 static int32_t roll_pad = -1;            /* the roll pad whose rate rolls (the last pressed) */
 static uint32_t roll_n;                  /* repeats since the roll began */
 static uint8_t roll_hold;                /* (6 Dec 2026: START NEXT 1/8 / BEAT: armed, waiting past this step) */
+static uint32_t wr_now;                  /* (p_wroll as the render last read it) */
+static uint8_t wr_new;                   /* (another white key while one rolls, or its rate turned: from the step its START says) */
+static uint32_t roll_rate(void)          /* the roll's: its pad's, or the white key's */
+{
+    return roll_pad < 0 ? 0u : (roll_pad == 3 ? (wr_now & 15u) + BRK_ROLL_DIVS - 1u : p_ps.roll_div[roll_pad]) % BRK_ROLL_DIVS;
+}
 static uint32_t roll_start(void)
 {
+    if (roll_pad == 3)
+        return wr_now >> 4 & 3u;
 #if MFX_NORSTART
     return BRK_RS_GRID;
 #endif
@@ -443,8 +454,10 @@ BRK_COLD static float voice_start_in(voice_t *pv, int *pc, const brk_break_t *b,
     }
     n->slice = s;
     n->lo = (float)b->slice[s];
-    /* playing, a slice runs on into the next until the next trigger; stopped (free play) it stops at its end */
-    n->hi = (float)(p_playing ? b->len : b->slice[s + 1]);
+    /* playing, a slice runs on into the next until the next trigger; stopped (free play) it stops at its end, but in a white key's roll (HOME,
+     * ROLLS), as long as when playing */
+    int run = p_playing || (roll_pad == 3 && pv == v);
+    n->hi = (float)(run ? b->len : b->slice[s + 1]);
     n->dir = rev ? -1.0f : 1.0f;
     if (rev) {                           /* backwards: from the slice's end to its start */
         n->hi = (float)b->slice[s + 1];
@@ -456,7 +469,7 @@ BRK_COLD static float voice_start_in(voice_t *pv, int *pc, const brk_break_t *b,
     n->amp_step = gain / FADE_IN;
     n->env = n->env_k = 1.0f;
     n->loop = 0;
-    n->wrap = (uint8_t)p_playing;        /* (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary": backwards
+    n->wrap = (uint8_t)run;              /* (6 Dec 2026, FLEXOR: "des micro coupures ... chaos, break seq, vary": backwards
                                           * too it runs on, back through the slices before, until the next trigger; it
                                           * stopped at its slice's start, quiet until the next hit: a held BRK SEQ step,
                                           * a pitched-up or CHAOS-reversed hit) */
@@ -797,7 +810,7 @@ static int suppressed(void)              /* pads that own the voice: the sequenc
         return (PN & (fz | ts | hf)) != 0u;
     if (roll_tap && roll_slice >= 0)     /* (a tap's roll: its one step) */
         return 1;
-    return (PN & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32 | fz | ts | hf)) != 0u;
+    return (PN & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32 | 1u << PAD_WROLL | fz | ts | hf)) != 0u;
 }
 static void freeze_voice(const brk_break_t *b, voice_t *c)   /* (part of) the slice c plays, looping */
 {
@@ -808,6 +821,11 @@ static void freeze_voice(const brk_break_t *b, voice_t *c)   /* (part of) the sl
     frz_set = 1u;
 }
 
+static float roll_g0(void)               /* (the repeats begin at the level) */
+{
+    float g = (float)(p_ps.roll_level ? p_ps.roll_level : 100u) * 0.01f;
+    return g > 1.0f ? 1.0f : g;
+}
 BRK_COLD static void roll_begin(const brk_break_t *b)   /* the roll repeats the slice sounding, from its start */
 {
     const voice_t *c = &v[cur];
@@ -820,9 +838,7 @@ BRK_COLD static void roll_begin(const brk_break_t *b)   /* the roll repeats the 
     bc_tape = 1.0f, bc_tdec = 0.0f;      /* (nor a tape stop: the steps it holds would have ended it) */
     roll_left = roll_len;                /* this hit has just started: the next one a roll's length on */
     roll_n = 0u;
-    roll_gain = (float)(p_ps.roll_level ? p_ps.roll_level : 100u) * 0.01f;   /* the repeats begin at the level */
-    if (roll_gain > 1.0f)
-        roll_gain = 1.0f;
+    roll_gain = roll_g0();
 }
 
 /* a key pressed while playing, at its snap point: its loop starts here (released already: one hit) */
@@ -1180,7 +1196,14 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
     const voice_t *c = &v[cur];
     roll_arm = 0u;
     bc_tape = 1.0f, bc_tdec = 0.0f;
-    if (c->active && c->slice >= 0 && (uint32_t)c->slice < b->nslices) {
+    if (!p_playing) {                    /* (HOME, ROLLS, stopped) */
+        uint32_t f = 0u;
+        while (f + 1u < b->nslices && !(b->roles[f] >> BRK_ROLE_SNARE & 1u))
+            f++;
+        roll_slice = (int32_t)(b->roles[f] >> BRK_ROLE_SNARE & 1u ? f : 0u);
+        roll_pos = (float)b->slice[roll_slice];
+        voice_start(b, roll_slice, (PN >> PAD_REVERSE) & 1u, roll_pos, 1.0f);
+    } else if (c->active && c->slice >= 0 && (uint32_t)c->slice < b->nslices) {
         roll_slice = c->slice;
         roll_pos = c->pos;
         if (c->amp_to <= 0.0f || c->gate_left >= 0.0f)   /* (gated, cut, a REST: on fading out) */
@@ -1198,9 +1221,15 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
     }
     roll_left = roll_len;
     roll_n = 0u;
-    roll_gain = (float)(p_ps.roll_level ? p_ps.roll_level : 100u) * 0.01f;
-    if (roll_gain > 1.0f)
-        roll_gain = 1.0f;
+    roll_gain = roll_g0();
+}
+static void roll_anew(void)              /* (HOME, ROLLS: another key while one rolls: the sound held again from here, at its rate, from the level) */
+{
+    roll_len = ROLL_STEPS[roll_rate()] * step_len();
+    roll_left = 1.0f;
+    roll_n = 0u;
+    roll_gain = roll_g0();
+    wr_new = 0u;
 }
 BRK_COLD static void on_step(const brk_break_t *b)
 {
@@ -1209,8 +1238,11 @@ BRK_COLD static void on_step(const brk_break_t *b)
         roll_tap = 0u;
     }
     {                                    /* (6 Dec 2026: START NEXT 1/8 / NEXT BEAT: not yet, the step plays as it is) */
-        uint32_t rs = roll_arm ? roll_start() : BRK_RS_GRID, nx = ((uint32_t)(step + 1)) % loop_steps(b);
-        if (rs == BRK_RS_8TH ? (nx & 1u) != 0u : rs == BRK_RS_BEAT && (nx & 3u) != 0u) {
+        uint32_t rs = roll_arm || wr_new ? roll_start() : BRK_RS_GRID, nx = ((uint32_t)(step + 1)) % loop_steps(b);
+        int wait = rs == BRK_RS_8TH ? (nx & 1u) != 0u : rs == BRK_RS_BEAT && (nx & 3u) != 0u;
+        if (wr_new && !wait)
+            roll_anew();
+        if (roll_arm && wait) {
             roll_arm = 0u;
             roll_hold = 1u;
             on_step_in(b);
@@ -1388,23 +1420,26 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
 {
     uint32_t on = now & ~pads_now & ~(uint32_t)MFX_PADOFF, off = pads_now & ~now & ~(uint32_t)MFX_PADOFF;
     voice_t *c = &v[cur];
-    uint32_t rolls = now & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32) & ~(uint32_t)MFX_PADOFF, k;
+    uint32_t rolls = ROLL_PADS(now & ~(uint32_t)MFX_PADOFF), k;
     pads_now = now;
-    for (k = 0; k < 3u; k++)             /* the roll pad pressed last sets the rate */
-        if ((on >> k) & 1u)
+    wr_new = 0u;
+    for (k = 0; k < 4u; k++)             /* the roll pad pressed last sets the rate */
+        if ((ROLL_PADS(on) >> k) & 1u)
             roll_pad = (int32_t)k;
     if (roll_pad < 0 || !((rolls >> roll_pad) & 1u))
-        for (roll_pad = -1, k = 0; k < 3u; k++)
+        for (roll_pad = -1, k = 0; k < 4u; k++)
             if ((rolls >> k) & 1u)
                 roll_pad = (int32_t)k;
     if (rolls) {
-        roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
+        roll_len = ROLL_STEPS[roll_rate()] * sl;
         roll_tap = 0u;
         if (roll_slice < 0 && !roll_arm) {
             if (p_playing && roll_start() == BRK_RS_NOW)
                 roll_catch(b);           /* (6 Dec 2026: START NOW: at once, from where the break is) */
             else if (p_playing)          /* on the grid: from the next step (the break's), whatever it plays */
                 roll_arm = 1u;
+            else if (roll_pad == 3)      /* (a white key, stopped: the break's first snare, now) */
+                roll_catch(b);
             else if (c->active) {        /* free play: from the slice's start, now */
                 roll_begin(b);
                 roll_left = 0.0f;
@@ -1413,6 +1448,10 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
     } else if (roll_arm && p_playing) {
         roll_tap = 1u;                   /* (let go before its step came: a tap, the roll for that one step) */
     } else {
+        if (!p_playing && roll_slice >= 0 && off >> PAD_WROLL) {   /* (it ran on past its slice: let go, it ends) */
+            c->amp_to = 0.0f;
+            c->amp_step = c->amp / FADE_OUT + 1e-6f;
+        }
         roll_slice = -1;
         roll_arm = 0u;
         roll_tap = 0u;
@@ -1645,7 +1684,7 @@ static const brk_break_t *swap_now(void);
 void brk_render(float *out, uint32_t n)
 {
     const brk_break_t *b = brk_now;
-    uint32_t i, pads = p_pads;
+    uint32_t i, wr = p_wroll, pads = p_pads | (wr & 15u ? 1u << PAD_WROLL : 0u);
     float sl = step_len(), inc, pf, half, hmt, ratio, sw = brk_clampf(p_swing, 0.5f, 0.75f);
     float bsl = p_bhalf ? 2.0f * sl : p_bdbl ? 0.5f * sl : sl;   /* (a 16th of the break: two of the tempo's at half time) */
     float sk_po = -1.0f;                 /* (16 Dec 2026: the glide's swap on this step: the voice playing's place in the old
@@ -1704,6 +1743,11 @@ void brk_render(float *out, uint32_t n)
                 }
         }
     }
+    if (playing && !was_playing && roll_pad >= 0) {   /* (25 Dec 2026: PLAY with a roll key held: it rolls from the first step; the break was quiet until
+                                          * the key was let go) */
+        roll_slice = -1;
+        roll_arm = 1u;
+    }
     was_playing = playing;
     while (q_r != q_w) {                 /* the keys */
         kev_t e = q[q_r % QLEN];
@@ -1742,10 +1786,25 @@ void brk_render(float *out, uint32_t n)
             }
         }
     }
-    if (pads != pads_now)
-        pads_changed(b, pads, sl);
-    if (roll_pad >= 0 && roll_slice >= 0)    /* the settings, followed while the pads are held */
-        roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
+    {
+        uint32_t ch = (wr ^ wr_now) & ~0x30u;   /* (another white key, or its rate turned; not START alone) */
+        wr_now = wr;
+        if (pads != pads_now)
+            pads_changed(b, pads, sl);
+        else if (ch && roll_pad == 3) {
+            if (!playing) {
+                roll_len = ROLL_STEPS[roll_rate()] * sl;
+                roll_catch(b);
+            } else if (roll_slice < 0)
+                roll_len = ROLL_STEPS[roll_rate()] * sl;   /* (not begun yet) */
+            else if (roll_start() == BRK_RS_NOW)
+                roll_anew();
+            else
+                wr_new = 1u;
+        }
+    }
+    if (roll_pad >= 0 && roll_slice >= 0 && !wr_new)    /* the settings, followed while the pads are held */
+        roll_len = ROLL_STEPS[roll_rate()] * sl;
     half = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_HALF) & 1u ? brk_clampf(p_ps.half_speed, 0.25f, 0.75f) : 1.0f;
     hmt = p_half_mt ? 1.0f / half : 1.0f;   /* GLOUPI BREAKS: HALF SPEED's master tempo, the grains read as fast
                                           * as before: the break slower, its pitch kept (off: an octave down) */
@@ -1967,9 +2026,9 @@ void brk_render(float *out, uint32_t n)
     status.slice = v[cur].active ? v[cur].slice : -1;
     status.bar = bar;
     status.pos = v[cur].pos;
-    status.pads = pads_now;
+    status.pads = pads_now | (uint32_t)wr_new << 30;   /* (bit 30: a white key's roll waits for its step, another one rolling) */
     status.playing = (uint8_t)playing;
-    status.roll_div = (uint8_t)(roll_pad >= 0 ? p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS : 0u);
+    status.roll_div = (uint8_t)roll_rate();
     status.roll_n = (uint16_t)roll_n;
     status.roll_slice = roll_slice;
     status.tape = tape;
@@ -2041,7 +2100,8 @@ BRK_COLD void brk_init(void)
             kl[j].n = 0u;
         }
     }
-    bar = held_mask = pads_now = p_pads = 0u;
+    bar = held_mask = pads_now = p_pads = p_wroll = wr_now = 0u;
+    wr_new = 0u;
     frz_set = 0u;
     p_playing = 0;
     to_next = 0.0f;
@@ -2423,6 +2483,8 @@ BRK_COLD void brk_pad(int pad, int down)
     else
         p_pads &= ~(1u << pad);
 }
+
+BRK_COLD void brk_wroll(uint32_t w) { p_wroll = w; }
 
 BRK_COLD void brk_randomize(void)
 {

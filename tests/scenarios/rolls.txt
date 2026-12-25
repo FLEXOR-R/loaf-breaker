@@ -1,0 +1,221 @@
+# LOAF BREAKER: HOME › ROLLS (25 Dec 2026, FLEXOR: "Il me faut dans HOME un onglet ROLLS qui fonctionne comme les touches noires de rolls ... tu peux
+# mettre un roll sur chaque touche, mais il faudra que comme KICKS, il y en ait une sur deux qui sont rétro-éclairées, mais avec le rythme inverse"):
+# the sixteen white keys a roll each while held, K1 its RATE, K2 what it ROLLS (BREAK, KICK, BOTH); a break's and a kick's at once, each its time;
+# another key from the step its START says, the sound held; a quick press its one step; stopped too; SEL with a key held, AS NEW; saved.
+# (w0 is key 1. roll1..16: the rate | what it rolls << 4; ronow: 1 + the break's rate as heard, + 32 another waits; kroll: 8 + the kick's)
+#   app/build/host/loaf-breaker_host tests/scenarios/rolls.txt app/build/scenarios
+wait 4200
+tap SEQ
+wait 200
+turn K3 1 10
+wait 100
+tap HOME
+wait 200
+tap HOME
+wait 200
+at KICKS
+expect kkref 21845
+tap HOME
+wait 200
+at ROLLS
+# the lights: 2 4 .. 16, where KICKS has 1 3 .. 15
+expect kkref 43690
+# as they start: 1/4 3/16 1/8 1/8T 1/16 1/16T 1/32 1/64, keys 1-8 the break, 9-16 the kick
+expect roll1 0
+expect roll2 9
+expect roll3 1
+expect roll4 5
+expect roll5 2
+expect roll6 6
+expect roll7 3
+expect roll8 4
+expect roll9 16
+expect roll13 18
+expect roll16 20
+expect rostart 0
+shot rolls.png
+# stopped: the break's snare, a kick, as long as the key is held
+wav rolls_stop.wav
+expect khits 0
+key w4 down
+wait 60
+expect ronow 3
+expect rokick 0
+wait 500
+expect rorep >4
+expect khits 0
+key w4 up
+wait 100
+expect ronow 0
+key w12 down
+wait 700
+expect rokick 13
+expect khits >6
+key w12 up
+wait 200
+expect khits <2
+wait 600
+expect khits 0
+wavstop
+# playing: the pattern's four kicks a bar; key 13 held, 16 (1/16), the break as it is
+tap PLAY
+wait 1500
+wav rolls_play.wav
+expect khits >0
+wait 1412
+expect khits <6
+key w12 down
+wait 1412
+expect khits >13
+expect ronow 0
+# and key 3 with it: the break at 1/8, the kick still at 1/16
+key w2 down
+wait 400
+expect robrk 3
+expect rokick 13
+expect ronow 2
+expect kroll 10
+shot rolls_two.png
+expect kkact 3
+# another key over it: its rate, the same sound; let go, the first one's again
+key w6 down
+wait 250
+expect ronow 4
+key w6 up
+wait 250
+expect ronow 2
+key w2 up
+wait 150
+expect ronow 0
+expect kroll 10
+key w12 up
+wait 150
+expect kroll 0
+expect khits >0
+wait 1412
+expect khits <6
+# a black key's roll beside it: the one pressed last
+key b1 down
+wait 200
+expect ronow 3
+key w6 down
+wait 200
+expect ronow 4
+key w6 up
+wait 200
+expect ronow 3
+key b1 up
+wait 150
+expect ronow 0
+wavstop
+# the key held on the knobs: RATE, ROLLS, DECAY; K3 the page's
+key w0 down
+wait 250
+expect ronow 1
+hcard K1 RATE=1/4
+hcard K2 ROLLS=BREAK
+hcard K3 -
+hcard K4 DECAY=OFF
+turn K1 -1 10
+wait 50
+expect roll1 8
+turn K1 6 10
+wait 50
+expect roll1 3
+wait 200
+expect ronow 4
+turn K2 1 10
+wait 200
+expect roll1 19
+expect robrk 0
+expect rokick 1
+expect ronow 0
+expect kroll 11
+hcard K2 ROLLS=KICK
+hcard K4 -
+turn K2 1 10
+wait 200
+expect roll1 35
+expect ronow 4
+expect kroll 11
+hcard K2 ROLLS=BOTH
+shot rolls_both.png
+# SEL: as new
+press SEL
+wait 60
+release SEL
+wait 200
+expect roll1 0
+expect ronow 1
+expect kroll 0
+expect help 0
+turn K1 6 10
+turn K2 2 10
+wait 60
+key w0 up
+wait 300
+expect roll1 36
+# START, no key held: NEXT BEAT: the kicks go on till the beat
+hcard K1 -
+turn K1 2 10
+wait 60
+expect rostart 3
+turn K1 -3 10
+wait 60
+expect rostart 1
+turn K1 1 10
+wait 60
+expect rostart 0
+turn K1 1 10
+wait 60
+expect rostart 2
+# it lasts whatever page is shown by then
+key w0 down
+wait 400
+tap SEQ
+wait 300
+expect ronow 5
+expect kroll 12
+key w0 up
+wait 200
+expect ronow 0
+expect kroll 0
+tap PLAY
+wait 200
+# saved
+tap SAVE
+wait 600
+reboot
+wait 4200
+go ROLLS
+wait 200
+expect roll1 36
+expect roll2 9
+expect roll16 20
+expect rostart 2
+# STOP with a key held: quiet; PLAY with one held: from its first step
+key w4 down
+wait 100
+tap PLAY
+wait 400
+expect ronow 3
+expect rorep >1
+tap PLAY
+wait 200
+expect ronow 0
+key w4 up
+wait 100
+# RESET, KEYS AND KNOBS: as they started
+go RESET
+wait 300
+texts
+turn K1 4 40
+wait 100
+expect_text KEYS AND KNOBS
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+expect roll1 0
+expect rostart 0

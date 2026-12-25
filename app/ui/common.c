@@ -1344,7 +1344,7 @@ static struct {
             uint8_t plane;               /* BRK SEQ's row: 0 KICK, 1 SNARE, 2 HAT, 3 MIX */
             uint8_t seq_brk;             /* EXPERT's SEQ on its BREAK entry (above the lanes): SEQ_BRK */
             uint8_t seqv;                /* SEQ's view: 0 the grid, SV_BAR, SV_SCENE, SV_KK */
-            uint8_t hkick;               /* HOME's KICKS tab (PG_HOME) */
+            uint8_t hkick;               /* HOME's tabs KICKS 1, ROLLS 2 (PG_HOME) */
             uint8_t hdisp;               /* PG_HSET, SYSTEM's DISPLAY, as a tab of HOME */
             uint8_t ksect, kpos[9];      /* the KICK menu's section, each one's part */
             uint8_t klayer, keq_part;    /* the KICK page's layer; the KICK EQ's: 0 its bands, 1 their shape */

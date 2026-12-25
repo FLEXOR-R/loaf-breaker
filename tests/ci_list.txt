@@ -50,6 +50,7 @@ drops
 reset
 synth
 kroll
+rolls
 hits
 loaftest
 audition

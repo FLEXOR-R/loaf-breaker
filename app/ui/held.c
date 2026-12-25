@@ -284,10 +284,12 @@ static void kil_link_poll(void)
 }
 /* A KEY HELD IS A PAGE TOO (24 Dec 2026; SPEC 3.3, 3.4). A line of HELD[] a key, or a family of them: its knobs' names (0: that knob
  * stays the page's), their values, their turns, and `why`, asked once as it goes down: the line for the foot when it does nothing (ui/words.c
- * WY_*), 0 when it does something. f: BKF_*; HK_SLICE + the slice, a white key; HK_16, HOME › KICKS's last one. Two keys held: each has
- * the knobs the one before it leaves, X2 X4 TRI, KIL, the white key, the black one pressed last; the card shown is the knob turned. */
+ * WY_*), 0 when it does something. f: BKF_*; HK_SLICE + the slice, a white key; HK_16, HOME › KICKS's last one; HK_RO + the key, HOME ›
+ * ROLLS'. Two keys held: each has the knobs the one before it leaves, X2 X4 TRI, KIL, the white key, the black one pressed last; the card
+ * shown is the knob turned. */
 #define HK_SLICE 100
 #define HK_16 120
+#define HK_RO 130
 typedef struct {
     uint8_t f;
     const char *(*name)(int f, int k);
@@ -307,6 +309,9 @@ static void hk_slice_turn(int f, int k, int32_t d) { key_knob_turn(f - HK_SLICE,
 static const char *hk_16_name(int f, int k) { (void)f; return k == 2 ? 0 : K16_KNOB[k]; }   /* (18 Dec 2026: TIMING, REPEAT, PITCH) */
 static void hk_16_value(int f, int k, char *t) { (void)f; k16_value((uint32_t)k, t); }
 static void hk_16_turn(int f, int k, int32_t d) { (void)f; k16_turn((uint32_t)k, d); }
+static const char *hk_ro_name(int f, int k) { return ro_name((uint32_t)(f - HK_RO), (uint32_t)k); }
+static void hk_ro_value(int f, int k, char *t) { ro_value((uint32_t)(f - HK_RO), (uint32_t)k, t); }
+static void hk_ro_turn(int f, int k, int32_t d) { ro_turn((uint32_t)(f - HK_RO), (uint32_t)k, d); }
 static void hk_kil_turn(int f, int k, int32_t d)
 {
     (void)f;
@@ -413,13 +418,14 @@ static const char *pad_mute_why(int f)
 static const held_t HELD[] = {
     {HK_SLICE, hk_slice_name, hk_slice_value, hk_slice_turn, 0},
     {HK_16, hk_16_name, hk_16_value, hk_16_turn, 0},
+    {HK_RO, hk_ro_name, hk_ro_value, hk_ro_turn, 0},
     {BKF_KIL, pad_knob_name, pad_knob_value, hk_kil_turn, pad_mute_why},
     {BKF_X2, pad_knob_name, pad_knob_value, hk_x2_turn, pad_mute_why},   /* (X4 and TRI too) */
     {0xFFu, pad_knob_name, pad_knob_value, pad_knob_turn, pad_mute_why},   /* (every other black key: pads.c PAD_KNOB) */
 };
 static const held_t *held_at(int f)
 {
-    uint32_t i, q = f >= HK_16 ? HK_16 : f >= HK_SLICE ? HK_SLICE : f >= (int)BKF_X2 && f <= (int)BKF_TRI ? (uint32_t)BKF_X2 : (uint32_t)f;
+    uint32_t i, q = f >= HK_RO ? HK_RO : f >= HK_16 ? HK_16 : f >= HK_SLICE ? HK_SLICE : f >= (int)BKF_X2 && f <= (int)BKF_TRI ? (uint32_t)BKF_X2 : (uint32_t)f;
     for (i = 0; i < sizeof HELD / sizeof HELD[0] - 1u && HELD[i].f != q; i++)
         ;
     return &HELD[i];
@@ -434,7 +440,7 @@ static int held_nth(uint32_t n, int foot)
     if (n < 2u)
         return !n && ui.x2_focus ? (int)BKF_X2 + (ui.x2_focus - 1) % 3 : n && ui.kil_focus ? (int)BKF_KIL : -1;
     if (n == 2u)
-        return k16_down ? HK_16 : -1;
+        return k16_down ? HK_16 : ro_key >= 0 && (!foot || ro_up) ? HK_RO + ro_key : -1;
     w = foot ? ui.shown - 100 : key_tuned();
     if (n == 3u)
         return w >= 0 ? HK_SLICE + w : -1;

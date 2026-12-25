@@ -248,6 +248,11 @@ void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, FLEXOR: what the 
                                           * or 0 / mode 0: none. mode 1 SNARE, 2 HAT, 3 SN + HAT (those slices whole), 4
                                           * RAISED (a role BREAK MIX raises: its dB / 12, 0 .. 1) */
 void brk_pad(int pad, int down);
+/* (25 Dec 2026, FLEXOR: HOME, ROLLS) a white key's roll, beside the three roll pads': r its rate (BRK_ROLL_DIVS), st when it begins (BRK_RS_*),
+ * n a count, another one each time another key has it. Another key, or its rate turned, while one rolls: the sound held again at the new rate,
+ * from the step st says (till then the one before: brk_status' pads, bit 30). 0: none held. Stopped, the break's first snare rolls while held */
+#define BRK_WROLL(r, st, n) (((r) + 1u) | (st) << 4 | ((n) & 255u) << 8)
+void brk_wroll(uint32_t w);
 void brk_gen(const brk_gen_t *g);
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break):
  * HOME › CHAOS. b's roles heard (main loop, when a break is loaded: CHOPPAH's MATHCORE Slice Map, MPL-2.0); then each

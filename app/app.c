@@ -3455,9 +3455,67 @@ static volatile uint8_t b_gapm;          /* (0.9.26, FLEXOR: what the GAP keeps:
 static volatile uint8_t b_style, b_sweep, b_gap;   /* (the main loop's, as it asks: this build's style (DS_*, chance
                                           * picked), its filter (0 HP, 1 LP, 2 none), its gap (steps)) */
 static volatile float b_riser = 1.0f;    /* its noise's level (1: as it always was) */
-/* LOAF BREAKER: the roll pads' KICK ROLL (their THRU KICK or BOTH): the pad held + 1 (0 none, the main loop's); the
- * render hits the kick at that pad's rate from the next step, the pattern's kicks out meanwhile */
-static volatile uint8_t kroll;
+/* LOAF BREAKER: THE KICK'S ROLLS. kroll what asks for one: the roll pad held + 1 (its THRU KICK or BOTH); (25 Dec 2026, FLEXOR: HOME, ROLLS) KR_W +
+ * its rate, a white key's, kr_st its START; 0 none: the main loop's. KR_TRI the render's own (0.9.55: TRI, KICK KEYS' triplet key): 1/8T from the
+ * next beat, at the last kick's note, the pattern's kicks out from the press. The render hits the kick at that rate, in place of the pattern's
+ * kicks, from the step START says (25 Dec 2026: the break's roll alone waited), the one before going on till then; let go before it, that one step
+ * all the same (the break's since 3 Dec). Stopped, a white key's rolls at once */
+#define KR_TRI 4u
+#define KR_W 8u
+static volatile uint8_t kroll, kr_st;
+static struct {
+    int32_t next;                        /* its next hit, samples from this block's start; -1 none before a step */
+    uint8_t seen, play;                  /* what asked, whether it was playing, a block ago */
+    uint8_t on, want, wait;              /* the roll heard; the one waiting, for a step it can begin on: any (1), an 8th's (2), a beat's (4) */
+    uint8_t tap;                         /* 1 let go while it waited, 2 its one step playing */
+} krl = {.next = -1};
+static float kr_16(void)                 /* the roll heard: its time, in 16ths (brk.c's ROLL_STEPS) */
+{
+    static const float RS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f, 3.0f, 1.5f};
+    return RS[(krl.on >= KR_W ? krl.on - KR_W : krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
+}
+static void kr_go(uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
+{
+    krl.on = (uint8_t)q;
+    krl.next = at;
+    krl.want = krl.tap = 0u;
+}
+static void kr_ask(uint32_t q, uint32_t play)   /* (once a block) q what asks for a roll now, 0 nothing */
+{
+    static const uint8_t G[BRK_RS_N] = {1u, 0u, 2u, 4u};
+    uint32_t r = set.pads.rsv[1];
+    if (krl.play != play) {               /* (PLAY: a key held rolls from the first step; STOP: nothing goes on by itself) */
+        krl.play = (uint8_t)play;
+        kr_go(0u, -1);
+        krl.seen = (uint8_t)(play ? 0u : q);
+    }
+    if (q == krl.seen)
+        return;
+    krl.seen = (uint8_t)q;
+    if (q == KR_TRI)
+        kr_go(q, -1);
+    else if (q && (play || q >= KR_W)) {
+        krl.want = (uint8_t)q;
+        krl.tap = 0u;
+        krl.wait = G[q >= KR_W ? kr_st & 3u : (r & 0xC0u) == BRK_RS_TAG ? r >> (2u * (q - 1u)) & 3u : BRK_RS_GRID];
+        if (!play || !krl.wait)
+            kr_go(q, 0);
+    } else if (krl.want && !krl.on)
+        krl.tap = 1u;
+    else
+        kr_go(0u, -1);
+}
+static void kr_step(uint32_t s, uint32_t at)   /* the step s of the bar, at that sample of the block */
+{
+    uint32_t t = krl.tap;
+    if (t == 2u)
+        kr_go(0u, -1);
+    if (krl.want && (t == 1u || !(s & (krl.wait - 1u)))) {
+        kr_go(krl.want, (int32_t)at);
+        krl.tap = (uint8_t)(t == 1u ? 2u : 0u);
+    } else if (krl.on == KR_TRI && krl.next < 0 && !(s & 3u))
+        krl.next = (int32_t)at;
+}
 #define KSC_W 232u                       /* LOAF BREAKER TEST: the kick as it sounds, its last hit's first 250 ms, a peak a
                                           * column (KICK menu's picture, x1000) */
 #define KSC_N 11025u
@@ -5851,12 +5909,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             float kpm[8];                /* (crossbreed: each kick's note, a factor) */
             uint8_t idx[8], who[8];
             uint32_t k, ne = brk_step_events(off, idx, 8u), nk = 0u, np = 0u;
-            static int32_t kr_next = -1;     /* (the KICK ROLL's next hit, samples from this block's start; -1:
-                                          * waiting for a step) */
-            static uint8_t kr_seen;
             uint32_t kxm = (uint32_t)kick_x2 | kick_ovl;   /* (0.9.55: the black keys' and the ARP's) */
-            uint32_t krp = !MFX_NOROLLTHRU && kroll ? kroll : (kxm & 4u || kick_rtri) ? 4u : 0u;   /* (0.9.55: TRI, a roll of its own, 4;
-                                          * 18 Dec 2026: the KICK menu's triplet key too) */
+            const uint32_t krq = kroll;
             const uint32_t krm0 = kick_rhy, kmo = kick_rmode;   /* (18 Dec 2026, issue #10: a white key's rhythm; HOME ›
                                           * KICKS's K2: replacing the pattern's kicks, alone, or added) */
             static uint8_t k16_seen;     /* (HOME › KICKS's key 16: its presses played) */
@@ -5883,13 +5937,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             if (half_due >= 0 && (half_due -= (int32_t)m) < 0)
                 half_due = -1;
-            if (krp != kr_seen) {        /* (a roll pad down or up: from its next step) */
-                kr_seen = (uint8_t)krp;
-                kr_next = -1;
-            }
+            kr_ask(krq ? krq : (kxm & 4u || kick_rtri) ? KR_TRI : 0u, st.playing);   /* (the rolls: their comment, above) */
             uint32_t lp = loop_len16();
             for (k = 0; k < ne; k++) {
                 uint32_t s = idx[k] & 15u;   /* the step's place in the bar (idx: in four bars, the kick's) */
+                kr_step(s, off[k]);
                 uint32_t lpos = idx[k] % lp, lend = lpos == lp - 1u;   /* (the break loop's place, its last 16th) */
                 uint16_t ab = brk_step_abs(k);   /* (its place since PLAY: a chain's drop) */
                 if (!MS_NOCHAIN && !MS_NOLAND && ch_dm)               /* (a chain: the drop on its step, the loop's end no matter) */
@@ -5972,9 +6024,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         for (q = 0; q < PAT_STEPS; q++)
                             pat_step_of(drop_to, q);
                 }
-                if (krp && kr_next < 0 && (krp < 4u || !(s & 3u)))   /* (the KICK ROLL: from this step; TRI's
-                                          * from the next beat) */
-                    kr_next = (int32_t)off[k];
+                const uint32_t krp = krl.on;   /* (a roll: its hits instead of the pattern's) */
                 uint32_t w = 0u, d, bar = idx[k] >> 4 & 3u, krm = krm0;
                 if (kick_rcn) {          /* (18 Dec 2026: K2 CHAIN, a bar each in turn, from the first) */
                     static uint8_t rc_i, rc_go, rc_g;
@@ -6110,20 +6160,17 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             if (kil_d)
                 np = 0u;                 /* (0.9.85: KIL's MUTES DRUMS or ALL: the snare, the hat, the clap too) */
-            if (krp && st.playing) {     /* the KICK ROLL's hits in this block, at its pad's rate */
-                static const float RS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f,
-                                                        1.0f / 3.0f, 6.0f, 3.0f, 1.5f};   /* (16ths: brk.c's ROLL_STEPS) */
-                int32_t per = (int32_t)((krp >= 4u ? 4.0f / 3.0f : RS[set.pads.roll_div[(krp - 1u) % 3u] % BRK_ROLL_DIVS]) *
-                                        (float)BRK_SR * 15.0f / brk_get_tempo());   /* (0.9.55: TRI, 1/8T) */
+            if (krl.on && (st.playing || krl.on >= KR_W)) {   /* the roll's hits in this block, at its rate */
+                int32_t per = (int32_t)(kr_16() * (float)BRK_SR * 15.0f / brk_get_tempo());
                 nk = 0u;                 /* (the roll, alone, in order) */
-                while (kr_next >= 0 && kr_next < (int32_t)m && nk < 8u && per > 0) {
-                    kpm[nk] = krp >= 4u ? x2_pm : 1.0f;   /* (TRI: the last kick's note) */
-                    ka[nk++] = (uint16_t)kr_next;
-                    kr_next += per;
+                while (krl.next >= 0 && krl.next < (int32_t)m && nk < 8u && per > 0) {
+                    kpm[nk] = krl.on == KR_TRI ? x2_pm : 1.0f;   /* (TRI: the last kick's note) */
+                    ka[nk++] = (uint16_t)krl.next;
+                    krl.next += per;
                 }
-                if (kr_next >= (int32_t)m)
-                    kr_next -= (int32_t)m;
-                if (kil_k && krp >= 4u && (kroll || kxm & 4u || !kick_rtri || kmo == 3u))   /* (R KILL: its 1/8T too) */
+                if (krl.next >= (int32_t)m)
+                    krl.next -= (int32_t)m;
+                if (kil_k && krl.on == KR_TRI && (krq || kxm & 4u || !kick_rtri || kmo == 3u))   /* (R KILL: its 1/8T too) */
                     nk = 0u;             /* (18 Dec 2026: KICK KEYS' 1/8T, a white key's, plays on) */             /* (0.9.57, FLEXOR: KIL quiets the triplets too, the ARP's KICK TRI as well;
                                           * a roll pad's KICK ROLL still plays) */
             }

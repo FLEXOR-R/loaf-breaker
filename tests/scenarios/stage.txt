@@ -34,7 +34,7 @@ wait 200
 expect pattern 0
 motab 1
 
-# HOME: PERFORM KICKS SPLIT BRK_SEQ CHAOS
+# HOME: PERFORM KICKS ROLLS SPLIT BRK_SEQ CHAOS
 texts
 tap HOME
 wait 200
@@ -172,6 +172,76 @@ expect ppat 0
 expect help 0
 expect recording 0
 at KICKS
+texts
+press HOME
+wait 20
+turn SELECT 1
+release HOME
+wait 200
+at ROLLS 0
+expect title 1
+expect_text HOME  ROLLS
+expect_text HOLD A KEY: A ROLL, K1 ITS RATE
+wait 1200
+cards
+pix lit ROLLS
+turn ALGO 1
+wait 160
+expect brk 1
+turn ALGO -1
+wait 160
+expect brk 0
+at ROLLS
+press SEL
+release SEL
+wait 20
+turn SELECT 7
+press SEL
+wait 20
+turn ALGO 1
+turn PRESET 1
+release SEL
+wait 160
+expect tempo10 1770
+expect brk 1
+expect kslot 4
+press SEL
+release SEL
+wait 20
+turn SELECT -7
+press SEL
+wait 20
+turn ALGO -1
+turn PRESET -1
+release SEL
+wait 160
+expect tempo10 1700
+expect brk 0
+expect pattern 0
+expect kslot 3
+press REC
+turn PRESET 1
+wait 60
+expect pattern 1
+turn PRESET -1
+wait 60
+expect pattern 0
+turn SELECT 1
+turn ALGO 1
+release REC
+wait 160
+expect bhalf 1
+expect ppat 1
+press REC
+turn SELECT -1
+turn ALGO -1
+release REC
+wait 160
+expect bhalf 0
+expect ppat 0
+expect help 0
+expect recording 0
+at ROLLS
 texts
 press HOME
 wait 20
@@ -418,6 +488,12 @@ wait 20
 turn SELECT -1
 release HOME
 wait 40
+at ROLLS
+press HOME
+wait 20
+turn SELECT -1
+release HOME
+wait 40
 at KICKS
 press HOME
 wait 20
@@ -427,13 +503,13 @@ wait 40
 at PERFORM
 press HOME
 wait 20
-turn SELECT 16 4
+turn SELECT 19 4
 release HOME
 wait 60
 at KICKS
 press HOME
 wait 20
-turn SELECT -11 4
+turn SELECT -13 4
 release HOME
 wait 60
 at PERFORM

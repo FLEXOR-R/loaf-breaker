@@ -722,7 +722,7 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
     uint32_t i;
     int32_t H = pg_lay() & LY_W20 ? 20 : 44, M = H / 2;   /* (1 Dec 2026, FLEXOR: "réduire un petit peu la waveform du break en
                                           * haut pour le séquenceur de break": 20 rows there, the grid under it) */
-    if (ui.page == PG_HOME && ui.hkick && kkv_view())
+    if (ui.page == PG_HOME && ui.hkick == 1u && kkv_view())
         return;                          /* (19 Dec 2026: KICKS's TOP and SCROLL views draw the strip themselves,
                                           * cdj.c draw_kkscroll) */
     cv_begin(240, (uint32_t)H, C_BLACK);

@@ -106,7 +106,7 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
     roll_sel = 0u;
-    kroll = 0u;
+    kr_put(0u, 0u, 0);
     half_lat = 0u;
     pad_latched = 0u;
     arp_held = arp_lat = 0u;

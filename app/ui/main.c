@@ -420,6 +420,7 @@ static void rec_toggle(void)
 }
 
 #include "kkeys.c"                       /* (HOME's KICKS: KICK KEYS) */
+#include "rolls.c"                       /* (HOME's ROLLS) */
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
 {
@@ -937,6 +938,7 @@ static void input(void)
             brk_key((int)i, 0);
     }
     kick_keys_poll(keys);
+    ro_poll(keys, now);
     if (ui.key_focus >= 0 && (!slices_page() || !(keys >> WK[ui.key_focus] & 1u))) {
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
         if (slices_page())
@@ -1514,7 +1516,9 @@ static void input(void)
         changed();
         int_text(key_tuned() + 1, t + 4);
         app_say(t, KEY_NEW);
-    } else if (bdn & 1u << B_SEL) {      /* a press, if it comes up alone (below) */
+    } else if (bdn & 1u << B_SEL && ro_key >= 0)
+        ro_new();
+    else if (bdn & 1u << B_SEL) {        /* a press, if it comes up alone (below) */
         ui.tap_pend = 1u;
         ui.tap_t = now;
         ui.tap_combo = (uint8_t)((btn & ~(1u << B_SEL)) != 0u);   /* (another button already held: a combination) */
@@ -2034,9 +2038,9 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * (SEL + K, REC + K, a held key's BRK FLT / DRUM FLT); the same on both: no frame, the card as the page's */
 static int32_t page_sk(uint32_t i)
 {
-    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; KICKS its last two) */
+    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; ROLLS its last three, KICKS two) */
     uint32_t r = pg_row();
-    if (r != R_PF && (r != R_KK || i <= 1u))
+    if (i < (r == R_PF ? 0u : r == R_RO ? 1u : r == R_KK ? 2u : 4u))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }

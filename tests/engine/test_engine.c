@@ -380,6 +380,95 @@ static void test_pads(void)
         brk_padset_defaults(&pz);
         brk_padset(&pz);
     }
+    {                                    /* (25 Dec 2026, FLEXOR: HOME, ROLLS) a white key's roll: as a roll pad's; another key while it rolls, or its
+                                          * RATE turned: the same sound at the new rate, from the step its START says, the old one going on till then;
+                                          * stopped: the break's first snare, until let go; PLAY with it held: from the first step (a roll pad's too:
+                                          * the break was quiet till let go) */
+        brk_status_t st;
+        uint32_t L = brk_step_len_samples(), k;
+        const brk_break_t *bb;
+#define WAITS (st.pads >> 30 & 1u)
+        fresh(1);
+        brk_play(1);
+        render(buf, L * 3u + L / 5u, 0, 0, 0);
+        brk_wroll(BRK_WROLL(2u, BRK_RS_GRID, 1u));   /* (1/16) */
+        render(buf, 64u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_slice < 0, "a white key's ROLL waits for the next step (slice %d)", st.roll_slice);
+        render(buf, L * 2u, 0, 0, 0);    /* (early in step 5) */
+        brk_status(&st);
+        CHECK(st.roll_slice == 4 && st.roll_div == 2u, "and rolls step 4 (slice %d, rate %u)", st.roll_slice, st.roll_div);
+        brk_wroll(BRK_WROLL(1u, BRK_RS_GRID, 1u));   /* (its RATE turned: 1/8) */
+        render(buf, L / 8u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(WAITS, "its RATE turned: from the next step");
+        render(buf, L, 0, 0, 0);         /* (step 6) */
+        brk_status(&st);
+        CHECK(st.roll_n == 1u && !WAITS && st.roll_slice == 4, "then at it, a roll of its own (%u repeats, slice %d)", st.roll_n, st.roll_slice);
+        render(buf, L * 8u, 0, 0, 0);    /* (step 14) */
+        brk_status(&st);
+        CHECK(st.roll_n == 5u, "at 1/8 (%u repeats in 8 steps)", st.roll_n);
+        brk_wroll(BRK_WROLL(3u, BRK_RS_BEAT, 2u));   /* (another key, 1/32, its START NEXT BEAT) */
+        render(buf, L, 0, 0, 0);         /* (step 15) */
+        brk_status(&st);
+        CHECK(WAITS && st.roll_n == 5u, "another key, START NEXT BEAT: not in step 15 (%u repeats)", st.roll_n);
+        render(buf, L, 0, 0, 0);         /* (step 0) */
+        brk_status(&st);
+        CHECK(st.roll_n == 1u && !WAITS && st.roll_slice == 4, "from the beat, the sound held (%u repeats, slice %d)", st.roll_n, st.roll_slice);
+        render(buf, L * 4u, 0, 0, 0);    /* (step 4) */
+        brk_status(&st);
+        CHECK(st.roll_n == 9u, "at 1/32 (%u repeats in 4 steps)", st.roll_n);
+        brk_wroll(BRK_WROLL(2u, BRK_RS_NOW, 3u));    /* (another, START NOW) */
+        render(buf, 64u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_n == 1u && !WAITS && st.roll_div == 2u, "another key, START NOW: at once (%u repeats, rate %u)", st.roll_n, st.roll_div);
+        brk_wroll(BRK_WROLL(3u, BRK_RS_GRID, 4u));
+        brk_pad(PAD_ROLL8, 1);           /* (a roll pad pressed over it, let go: the white key's again) */
+        render(buf, L * 2u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_div == 1u, "a roll pad pressed last sets the rate (%u)", st.roll_div);
+        brk_pad(PAD_ROLL8, 0);
+        render(buf, 64u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(st.roll_div == 3u && st.roll_slice == 4, "let go, the white key's again (%u, slice %d)", st.roll_div, st.roll_slice);
+        brk_wroll(0u);
+        render(buf, L * 3u, &seen, sl, 16);
+        CHECK(seen >= 2 && sl[seen - 1] == (int32_t)((sl[seen - 2] + 1) % 16), "let go, the sequencer back (%d %d)", seen >= 2 ? sl[seen - 2] : -1,
+              sl[seen - 1]);
+        fresh(1);                        /* stopped */
+        bb = brk_get_break();
+        for (k = 0; k + 1u < bb->nslices && !(bb->roles[k] >> BRK_ROLE_SNARE & 1u); k++)
+            ;
+        brk_wroll(BRK_WROLL(2u, BRK_RS_GRID, 3u));
+        peak = render(buf, L * 4u, 0, 0, 0);
+        brk_status(&st);
+        CHECK(peak > 0.05f && st.roll_slice == (int32_t)k && st.roll_n >= 3u, "stopped, the break's snare rolls (peak %.3f, slice %d of %u, %u repeats)",
+              peak, st.roll_slice, k, st.roll_n);
+        brk_wroll(0u);
+        render(buf, 512u, 0, 0, 0);
+        peak = render(buf, L * 2u, 0, 0, 0);
+        CHECK(peak < 0.001f, "and ends when let go (peak %.4f)", peak);
+        for (k = 0; k < 2u; k++) {       /* PLAY with a key held */
+            fresh(1);
+            if (k)
+                brk_pad(PAD_ROLL16, 1);
+            else
+                brk_wroll(BRK_WROLL(2u, BRK_RS_GRID, 4u));
+            render(buf, 1024u, 0, 0, 0);
+            brk_play(1);
+            peak = render(buf, L * 2u, 0, 0, 0);
+            brk_status(&st);
+            CHECK(peak > 0.05f && st.roll_slice == 0, "PLAY with a %s held: it rolls the first step (peak %.3f, slice %d)", k ? "roll pad" : "white key",
+                  peak, st.roll_slice);
+            brk_play(0);                 /* (STOP: quiet, whatever is held) */
+            render(buf, 2560u, 0, 0, 0);
+            peak = render(buf, L * 2u, 0, 0, 0);
+            CHECK(peak < 0.001f, "and STOP is silent (peak %.4f)", peak);
+            brk_pad(PAD_ROLL16, 0);
+            brk_wroll(0u);
+        }
+#undef WAITS
+    }
     /* a tape stop is silent after a beat */
     fresh(1);
     brk_play(1);

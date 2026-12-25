@@ -6,6 +6,7 @@
 static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP", "GLO"};
 #define T_PERFORM "PERFORM"
 #define T_KICKS "KICKS"
+#define T_ROLLS "ROLLS"
 #define T_SPLIT "SPLIT"
 #define T_BRKSEQ "BRK SEQ"
 #define T_CHAOS "CHAOS"
@@ -47,6 +48,7 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
+static const char *const RO_SAY[1] = {"HOLD A KEY: A ROLL, K1 ITS RATE"};
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
 static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
 static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};

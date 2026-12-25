@@ -8,7 +8,7 @@ turn SELECT -20 5
 expect tempo10 1500
 press HOME
 wait 20
-turn SELECT 2 20
+turn SELECT 3 20
 release HOME
 wait 300
 expect page 12

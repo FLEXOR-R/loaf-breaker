@@ -168,13 +168,22 @@ static int ovl_pad_on(void);
 static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
 static uint8_t roll_sel;                 /* (pressed with SEL held: the kick alone, whatever THRU says) */
+static uint8_t kr_by[2], kr_by_w;        /* (25 Dec 2026: what asks the kick for a roll: [0] the pad held + 1, [1] HOME, ROLLS' white key, KR_W + its
+                                          * rate; 0 none; both: the one pressed last) */
+static void kr_put(uint32_t w, uint32_t q, int press)
+{
+    if (q && (press || !kr_by[w]))
+        kr_by_w = (uint8_t)w;
+    kr_by[w] = (uint8_t)q;
+    kroll = kr_by[kr_by_w] ? kr_by[kr_by_w] : kr_by[kr_by_w ^ 1u];
+}
 static void roll_thru_now(void)          /* (THRU turned while a roll pad is held: at once) */
 {
     uint32_t th = set.pads.rsv[0] % 3u;
     if (roll_held > PAD_ROLL32 || roll_sel)
         return;
     brk_pad((int)roll_held, th != 1u);
-    kroll = (uint8_t)(th ? roll_held + 1u : 0u);
+    kr_put(0u, th ? roll_held + 1u : 0u, 0);
 }
 static void roll_thru_turn(int32_t d)
 {
@@ -195,13 +204,13 @@ static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up
         roll_sel = (uint8_t)(sel != 0);
         if (th != 1u)
             brk_pad((int)pad, 1);
-        kroll = (uint8_t)(th ? pad + 1u : 0u);
+        kr_put(0u, th ? pad + 1u : 0u, 1);
     } else {
         brk_pad((int)pad, 0);
         if (roll_held == pad) {
             roll_held = 0xFFu;
             roll_sel = 0u;
-            kroll = 0u;
+            kr_put(0u, 0u, 0);
         }
     }
 }
@@ -232,7 +241,7 @@ static void roll_start_turn(uint32_t pad, int32_t d)
     r = (r & ~(3u << (2u * pad))) | (uint32_t)RS_ORD[o] << (2u * pad);
     set.pads.rsv[1] = (uint8_t)(BRK_RS_TAG | (r & 0x3Fu));
 }
-static int roll_lit(uint32_t pad) { return !MFX_NOROLLTHRU && roll_held == pad && kroll; }   /* (its light, rolling the kick alone) */
+static int roll_lit(uint32_t pad) { return !MFX_NOROLLTHRU && roll_held == pad && kr_by[0]; }   /* (its light, rolling the kick alone) */
 /* (0.9.49) black key j's function as the lights and the strip show it: SEL held or locked, its SEL KEYS function
  * where it has one */
 static uint32_t rec_mod(void);           /* (0.9.93: REC held or locked as SEL, REC MODE BLACK KEYS: main.c) */
