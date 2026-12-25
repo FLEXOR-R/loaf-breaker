@@ -493,7 +493,7 @@ static void kil_link_text(char *t)       /* (OFF, or the slot and what is in it:
     }
     text_cat(t, "FX1 ");
     t[2] = (char)('0' + v);
-    text_cat(t, fxt_nm(set.fx.slot[v - 1u].type));
+    text_cat(t, fxt_nm(fx_ty(v - 1u)));
 }
 static void kil_link_turn(int32_t d)
 {

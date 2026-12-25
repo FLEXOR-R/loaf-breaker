@@ -374,7 +374,7 @@ static const char *pad_mute_why(int f)
     case BKF_PEQ: return x->eq_g[0] || x->eq_g[1] || x->eq_g[2] ? 0 : WY_PEQ;
     case BKF_MEQ: return m->g[0] || m->g[1] || m->g[2] || m->g[3] ? 0 : WY_MEQ;
     case BKF_KIL:                        /* (the drums muted too, an effect that goes with it: it does something) */
-        if (kil_what() != KIL_KICKS || (!MFX_NOKLINK && kil_link_n() && set.fx.slot[kil_link_n() - 1u].type != FXT_EMPTY))
+        if (kil_what() != KIL_KICKS || (!MFX_NOKLINK && kil_link_n() && fx_ty(kil_link_n() - 1u)))
             return 0;
         /* fall through */
     case BKF_X2: case BKF_X4: case BKF_TRI: return no_kick_why();

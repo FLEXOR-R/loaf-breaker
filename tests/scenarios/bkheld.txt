@@ -758,6 +758,11 @@ hcard K4 LINK_TO=OFF
 turn K4 1 10
 wait 60
 hcard K4 LINK_TO=FX1_CRUNCH
+# (another version's effect in that slot, a number this one hasn't: EMPTY, as FX says; it was a name read past the list's end)
+fxold 1 73
+hcard K4 LINK_TO=FX1_EMPTY
+fxold 1 CRUNCH
+hcard K4 LINK_TO=FX1_CRUNCH
 turn K4 -1 10
 key b0 up
 wait 100
