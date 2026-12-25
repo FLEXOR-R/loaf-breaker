@@ -25,16 +25,22 @@
     unseen over a white and yellow kick (FLEXOR's KICK 1 6 8 20) and was 320 B more. The WAVE view's words are out too (464 B of SRAM). Worked out a slice a
     frame, drawn again as soon as a knob or a key changes the kick, playing too. A save's length of picture (`ezoom`, 750 MS on FLEXOR's) is kept and said at
     the bottom right, never over the Hz again; the "part edited" view (kfocus) isn't read. The knob in hand is said by the header alone.
+    **FX1 and FX2 draw their effect** (`kfx_picture`, 25 Dec 2026: fx.c `x_plot`, as the FX button's pages, its MIX in it): the kick's picture has no effect in it, so
+    nothing turned there moved a pixel, where 0.9.138 had the curve. EMPTY, MB COMP (its three bands: with S4's COMP page) and switched off: the kick. Not in the picture either, as before:
+    STACK's attacker (an amber line where it hands over), RUMBLE, REV BASS.
   - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
     turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6: none that waits is heard). SCREAM's HIT FADE TAME and D+ TAIL are
     heard with SCREAM or DISTO at OFF: they never wait. GLIDE waits for a NOTE on a kick's step. Two cards show what is heard, not their knob, and turn
     nothing (`kp_heard`): the SUB's PITCH once a NOTE is set, the 909 PUNCH's and the GRIT's PITCH in MODE CLEAN (an octave over the SUB); lit, no bar. The PUNCH's DRIVE waits for its LEVEL alone (in MODE CLEAN
     it said CLEAN SETS IT too, and is heard: mended as TEST 2 was put together, FLEXOR's KICK 12).
+    DROP, TIME and MORE's CURVE wait for an 808 PUNCH at DEPTH 100 %, which is the SUB's whole fall then (`808 SETS IT: ATTACK, PUNCH`; a new FM-1's KICK 13 had them
+    dead and lit: 25 Dec 2026). D+ TAIL turned right is heard only once SUSTAIN is well under 0: its left half is what FADE was.
   - *What is off* (`OF[]`: its key's function and bit, its bit on 0.9.138's CPU page, the cards it takes out; FLEXOR plays a kick by taking its stages off and
     putting them back, "à nu, il y a des kicks qui sont très bien"): beside KICK n, on every part, `OFF: DRV DST PEQ`, nothing when nothing is; on the stage's
     own page `OFF BY THE DST KEY`, or `SWITCHED OFF: TURN A KNOB` for the CPU page's, its cards dim with what comes back; any knob of that page puts it back
     (`of_on`; the Studio's turns let go of the CPU page's alone, `co_touch`). A key's bit counts only where a key of the layout does that function
-    (`bk_has`, as in the engine), PEQ's and XSB's always. MOD takes the SUB's, PUNCH's and HIT's modes away: their own knobs dim wherever they stand.
+    (`bk_has`, as in the engine), PEQ's and XSB's always. An effect of FX1 or FX2 whose slot is off (`set.kfx[].on` 0: 0.9.138's SEL + FX on
+    its page, the Studio's switch) is a line of `OF[]` too, OFF: FX1 (25 Dec 2026: it read MIX 100 %, lit, unheard, and the first detent woke it). MOD takes the SUB's, PUNCH's and HIT's modes away: their own knobs dim wherever they stand.
   - *The EQs*: K1 DB, K2 FREQ, K3 Q of the band K4 has in hand (`kq_b`, me_band; not saved; the one in hand white on the curve); KICK EQ's ALL: its LEVEL alone. SEL + REC: the band
     in hand flat, its FREQ and Q kept, again within 4 s: back (FX1, FX2: the effect as it came). A whole kick has no such clear: no undo covers it.
   - *LAST* {50.4 50.1 50.2 50.3}: LAST, the clip of the end; CLIP (GLUE's), before the KICK EQ; its PUSH, its OUT, which wait for it.
@@ -50,8 +56,9 @@
   - *The CUSTOMs' SYSTEM* (MORE's last but one, `LAY_CPU`): HQ 2X, ON / OFF (right: ON; it was left), STAGE, over the CPU's picture; then METER (METER, 2ND CORE): these two last in K1's row, lit or not (25 Dec 2026: HQ 2X on had moved SYSTEM among the first, and METER wasn't one step after it). GO TO went:
     a stage's page is two turns away. In the public build the picture and the readings are out of the image; part 47's knobs still answer the Studio.
     WAVE's TABLE has no card there: they have CLASSIC alone.
-  - *A bar from the middle* for what goes both ways: DROP SHAPE HOLD TUNE TONE, HARM's four, the EQs' DB, WAVE's scan: at rest nothing is lit (main.c, common.c
-    `card_bar`; `kp_norm`'s MID[]).
+  - *A bar from the middle* for what goes both ways: DROP SHAPE HOLD TUNE TONE, DISTO's GAIN and FIZZ, HARM's four, the EQs' DB, WAVE's scan and GAIN: at rest nothing is lit
+    (main.c, common.c `card_bar`; `kp_norm`'s MID[]). TAIL's, END's and STACK's bars were empty whatever the knob until 25 Dec 2026 (their case fell through a cut page's line in
+    kick.c `kick_knob_f`, F TIME's and CROSS's travel with them): `kpbars` (kickpages) turns every card that has one and looks at its bar.
   - *Out of the source*: BEGINNER's KICK (KEASY, KE_*, KEP_*, ke_*, `keasy_pg`), KP_ADV, the STYLE part's cards. TOOLS' A/B keeps no copy of the kick any more
     while its page is out (`ab_take`: 300 B of SRAM). The Studio's picture of the kick is the page's, worked out whole (studio.c `edx_rgb`: `kick_pic_*`, no `kick_rgb`:
     the same bytes), and the page's own begins again after it. SEL + K1-K4's functions and their styles are ARP › KNOBS' (S1d).

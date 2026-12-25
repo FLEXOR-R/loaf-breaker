@@ -326,3 +326,49 @@ card K1 TYPE=SUB_OCT
 turn K1 -1
 wait 100
 card K1 TYPE=STAGES
+# a bar follows its card (25 Dec 2026: TAIL, END, STACK and NOTE had theirs always empty, GAIN and FIZZ from the left end)
+kpbars
+# FX1, FX2: the picture is what the effect does and follows its knobs (25 Dec 2026: it was the kick, which has no effect in it, and nothing turned
+# there moved a pixel); EMPTY: the kick
+pg KICK_FX 0
+turn PRESET -20 20
+wait 300
+pix keep
+turn PRESET 2 200
+wait 300
+pix other FX1_CRUNCH
+pix keep
+turn K1 15 20
+wait 300
+pix other FX1_BITS
+pix keep
+turn K4 -20 20
+wait 300
+pix other FX1_MIX
+pg KICK_FX 1
+turn PRESET -20 20
+turn PRESET 3 200
+wait 300
+pix keep
+turn K1 10 20
+wait 300
+pix other FX2_GAIN
+# (.. FLANGER's FEEDBK and EQ's three gains go both ways: their bars from the middle, as every such card of EDIT)
+turn PRESET 2 200
+wait 100
+expect kmid1 60
+expect kmid2 1075
+turn PRESET 3 200
+wait 100
+expect kmid0 1050
+expect kmid2 1050
+expect kmid3 50
+# MORE: K1 turned right after another knob says its setting at once (25 Dec 2026: the header kept the knob's word)
+pg PRESET 3
+more PUNCH_FX
+texts
+turn K2 1
+wait 100
+turn K1 1
+wait 100
+expect_text THE DIRT HELD UP

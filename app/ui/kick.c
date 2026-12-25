@@ -288,8 +288,13 @@ static int gl_page(void) { return KPQ(KP_GLUE); }
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
 static int wv_page(void);
-static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
-                                          * 2026: WAVE, its curves, not the kick in time) */
+static uint32_t kfx_k(void)              /* FX1's, FX2's slot, on, whose curve is the picture there: the kick's own has no effect in it; 0 the kick (25 Dec 2026) */
+{
+    uint32_t k = BRK_FX_SLOTS + (ui.kpos[6] & 1u);
+    return ui.ksect == 6u && fx_sl(k)->on && fx_sl(k)->type != FXT_MBCOMP ? k : 0u;
+}
+static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)) || kfx_k(); }
+                                         /* (drawn in frequency; 9 Dec 2026: WAVE, its curves, not the kick in time) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
                                             "SYNTH", "SYNTH +", "BASS", "KNOBS"};   /* (then K1 SET .. K4 SET: "K1 C SUB") */   /* (SYNTH, SYNTH +: ALGORITHM left from MIX) */
@@ -1971,10 +1976,10 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return i < 3 ? sk_norm(cm_fn(i), cm_i(i)) : 0.0f;
     case KP_STYLE: if (KCUT(KP_STYLE)) break;                       /* (STYLE: how far each knob's function is turned, SEL + it live) */
         return sk_norm(selk_fn((uint32_t)i), 0);
+    case KP_TOOLS: if (KCUT(KP_TOOLS)) break;   /* (first: it is out, and what falls through a line that is out has no bar) */
     case KP_TAIL: if (KCUT(KP_TAIL)) break;
     case KP_TAIL2: if (KCUT(KP_TAIL2)) break;
     case KP_STACK: if (KCUT(KP_STACK)) break;
-    case KP_TOOLS: if (KCUT(KP_TOOLS)) break;
         return klab_norm(i);
     default:
         return i == 0 ? k->volume : i <= 2 ? (float)*kick_hc((kick_t *)k, i) * 0.01f :
@@ -2577,8 +2582,9 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
             cv_text(6, 32, &FONT_XS, t, MB_COL[2]);
         }
         cv_text(234 - text_w(&FONT_XS, "> DRIVE + DISTO"), 22, &FONT_XS, "> DRIVE + DISTO", MB_COL[0]);
-        mx = kpx_x(fc);                  /* where it crosses: a white line, its Hz in a box beside it (held off: kp_over's words there) */
-        cv_rect(mx, 16, 2, 74, C_WHITE);
+        mx = kpx_x(fc);                  /* where it crosses: a white line under the words (25 Dec 2026: it went through CLEAN SUB), its Hz in a
+                                          * box beside it (held off: kp_over's words there) */
+        cv_rect(mx, 46, 2, 44, C_WHITE);
         if (of_a(37u * 4u)) {
             cv_oy -= 14;
             return;
@@ -2589,8 +2595,8 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
         hz_text(fc, u);
         text_cat(t, u);
         i = mx + 4 + text_w(&FONT_XS, t) > 236 ? mx - 3 - text_w(&FONT_XS, t) : mx + 4;
-        cv_rect(i - 1, 73, text_w(&FONT_XS, t) + 2, 10, C_WHITE);
-        cv_text(i, 72, &FONT_XS, t, C_BLACK);
+        cv_rect(i - 2, 72, text_w(&FONT_XS, t) + 4, 13, C_WHITE);
+        cv_text(i, 71, &FONT_XS, t, C_BLACK);
     }
     cv_oy -= 14;
 }
@@ -2744,6 +2750,24 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
         fq_dot(me_hz(m, j), (float)m->g[j], (char)('1' + j), j == (me_band & 3u));
     cv_oy -= 14;
 }
+static void kfx_picture(uint32_t k)      /* FX1, FX2: what the effect does (fx.c x_plot, as the FX button's pages): a tone in (dots) and out of it,
+                                          * its MIX in, or its response, 0 dB in the middle */
+{
+    const brk_fxslot_t *s = fx_sl(k);
+    float v, in, base;
+    int32_t i, py = 0;
+    _Static_assert(__builtin_offsetof(brk_fxslot_t, mix) == __builtin_offsetof(brk_fxslot_t, p) + 12u, "a slot's MIX: its fourth setting");
+    cv_oy += 14;
+    for (i = 0; i < (int32_t)KV_W; i++) {
+        v = x_plot(s->type, i + 4, (const float *)(const void *)((const uint8_t *)s + __builtin_offsetof(brk_fxslot_t, p)), fxx_of(k)->x, plat_ms(),
+                   &in, &base);
+        if (in > -1.5f)
+            v = in + (v - in) * s->mix;
+        fq_col(i, base < 0.0f ? 24.0f * v - 12.0f : 18.0f * v, &py, 1u);
+        cv_rect(4 + i, fq_y(18.0f * in), in > -1.5f, 1, C_GRAY);
+    }
+    cv_oy -= 14;
+}
 static const char *kp_words(void);       /* (kickpage.c: the few words beside KICK n, "" none) */
 static void kp_over(void);               /* (.. what is switched off, over the picture) */
 static void kick_picture(int32_t top)
@@ -2756,7 +2780,9 @@ static void kick_picture(int32_t top)
     float hz = k2_note_hz();
     char t[32], u[8];                    /* (t: the part's words, "PRESETS: EARLY NEXT GEN": room to spare) */
     cv_oy = -top;
-    if (me_page())                       /* (19 Dec 2026: MID EQ, in frequency) */
+    if ((i = kfx_k()) != 0u)             /* (FX1, FX2: their effect's curve) */
+        kfx_picture(i);
+    else if (me_page())                  /* (19 Dec 2026: MID EQ, in frequency) */
         me_picture(hz);
     else if (kpx_page())                 /* (0.9.82: PRE EQ, SUB SPLIT: in frequency) */
         kpx_picture(hz, kpx_at(set.kslot), 0);
@@ -2824,13 +2850,20 @@ static void kick_picture(int32_t top)
     }                                    /* (the kick in time) */
     t[0] = 0;                            /* KICK 4, its note */
     text_cat(t, "KICK ");
+#if LB_AG
+    int_text((int32_t)ag_mine() + 1, u);
+#else
     int_text((int32_t)set.kslot + 1, u);
+#endif
     text_cat(t, u);
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     cv_text(12 + text_w(&FONT_B, "KICK 10"), 4, &FONT_XS, kp_words(), C_GRAY);
     t[0] = 0;
     int_text((int32_t)(hz + 0.5f), t);
     text_cat(t, " HZ");
+#if LB_AG
+    if (!ag.roll)                        /* (LEVEL hears another kick than the one named: not its note) */
+#endif
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     if (!kfq_page() && kv_ms() != 500u) {   /* (the picture's time, where it isn't half a second: at its end) */
         t[0] = 0;

@@ -249,8 +249,11 @@ static float ka_norm(uint32_t a)
         v = kick_knob_f(i);
     else if (!s->type || (s->type == FXT_DRIVE && i == 1))
         v = -1.0f;
-    else
+    else {
         v = i == 3 ? s->mix : s->p[s->type == FXT_DRIVE && i == 2 ? 1 : i];   /* (as main.c foot_norm: DRIVE's three as LFO's) */
+        if (s->type == FXT_EQ ? i < 3 : s->type == FXT_FLANGER && i == 2)
+            foot_bip = 1u;               /* (EQ's gains, FEEDBK: both ways, as every such card of EDIT: 25 Dec 2026) */
+    }
     ka_out(&w);
     return v;
 }
@@ -362,7 +365,8 @@ static const uint8_t OF[][7] = {
     {BKF_PNC, 0x21, 0, K_(3, 1), 8, K_(32, 3), 1}, {BKF_GRT, 0x22, 0, K_(5, 1), 8, 0, 0},
     {BKF_CLK, 0x23, 0, K_(7, 1), 8, K_(32, 4), 1}, {BKF_MOD, 0x25, 0, K_(32, 2), 3, 0, 0},
     {0, 0, KICK_CO_RUMBLE, K_(19, 1), 2, 0, 0}, {0, 0, KICK_CO_ASYM, K_(19, 3), 1, 0, 0}, {0, 0, KICK_CO_TFILT, K_(29, 1), 2, 0, 0},
-    {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, 0, 0}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
+    {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, K_(29, 4), 1}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
+    {0, 0, KICK_CO_N, K_(13, 1), 4, 0, 0}, {0, 0, KICK_CO_N + 1, K_(14, 1), 4, 0, 0},   /* (FX1, FX2: 0.9.138's SEL + FX on their page) */
     {0, 0, KICK_CO_LFX, K_(2, 1), 4, K_(4, 1), 4}, {0, 0, KICK_CO_LFX, K_(6, 1), 4, K_(8, 1), 4}};
 #define OF_N (sizeof OF / sizeof OF[0])
 static uint8_t *of_at(uint32_t i)
@@ -373,6 +377,9 @@ static uint8_t *of_at(uint32_t i)
 static uint32_t of_by(uint32_t i)        /* 0: it plays; 1 a key holds it off, 2 the CPU page */
 {
     const uint8_t *o = OF[i];
+    const brk_fxslot_t *s = &set.kfx[(o[2] - KICK_CO_N) & 1u];
+    if (o[2] >= KICK_CO_N)
+        return s->type && !s->on ? 2u : 0u;
     if (o[1] && *of_at(i) >> (o[1] & 7u) & 1u && (o[1] >> 1 == 8u || bk_has(o[0])))
         return 1u;
     return o[2] && co_off(o[2]) && (o[2] != KICK_CO_SPLIT || klab.cur.mode == KTM_SPLIT) ? 2u : 0u;
@@ -401,7 +408,11 @@ static void of_on(uint32_t a, int key)   /* that card turned: what holds it off 
                 *of_at(i) &= (uint8_t)~(1u << (OF[i][1] & 7u));
         }
 }
-static void of_say(uint32_t i, char *t) { text_cat(t, OF[i][1] ? BKF_NAME[OF[i][0]] : CO_NAME[OF[i][2]]); }   /* (its key's name, by whichever hand) */
+static void of_say(uint32_t i, char *t)
+{
+    const uint8_t *o = OF[i];
+    text_cat(t, o[1] ? BKF_NAME[o[0]] : o[2] >= KICK_CO_N ? KP_PART[KD_FX1 + o[2] - KICK_CO_N] : CO_NAME[o[2]]);
+}   /* (its key's name, by whichever hand) */
 /* THE CARDS THAT WAIT: {from this address, so many, for this one}. While that one is at 0 or OFF nothing they do is heard (each turned both
  * ways and its samples compared, 24 Dec 2026): dimmed, turned they move nothing, the foot names the one that comes first. SCREAM's HIT,
  * FADE and TAME, and D+ TAIL, are heard with SCREAM and DISTO at OFF: never here */
@@ -428,6 +439,10 @@ static const char *kp_wait(uint32_t p, uint32_t k)
                 return 0;
         return K_GLIDE;
     }
+    /* (DROP, TIME, the fall's CURVE: the PUNCH an 808 at DEPTH 100 %, the SUB falls as it does, dsp/kick.c punch_make) */
+    if ((a - K_(18, 1) < 2u || a == K_(28, 3)) && k2_mode(1u) == KPM_808 && k2_cur()->p[0] > 99u && !ko2_off(KO2_PNC, BKF_PNC) &&
+        !ko2_off(KO2_MOD, BKF_MOD))
+        return K_808;
     if (ld_at(p, a)) {
         if (p == KD_DRIVE)
             return 0;
@@ -481,7 +496,8 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
 static float kp_norm(uint32_t p, uint32_t k)
 {
     static const uint8_t MID[] = {K_(18, 1), K_(18, 3), K_(18, 4), K_(19, 4), K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4), K_(35, 1),
-                                  K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3)};
+                                  K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
+                                  K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4), K_O + 2u};
     uint32_t a = kp_addr(p, k), i;
     const kick_layer_t *l = ld_at(p, a);
     for (i = 0; i < sizeof MID; i++)
@@ -496,10 +512,12 @@ static float kp_norm(uint32_t p, uint32_t k)
         foot_bip = (uint8_t)((foot_bip & 1u) | 2u);
         return v;
     }
-    if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip > 1u)
+    if (a == K_SET || a == K_METER || a == K_CORE2 || a == K_(51, 4) || foot_bip > 1u)   /* (DICE: a throw after another, no end) */
         return -1.0f;
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
+    if (a == K_(16, 4))
+        return brk_clampf(2.0f * ka_norm(a), 0.0f, 1.0f);   /* (D+ TAIL ends at 0: selk.c) */
     return l && !ld_on(l) ? 0.0f : ka_norm(a);
 }
 static void kp_turn(uint32_t p, uint32_t k, int32_t d)
@@ -685,7 +703,7 @@ static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .v
  * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves
  * (-: it works, and what is saved moves); `pic keep|same|other`: the kick's picture, in time, as it was drawn last; `kpreach`: every
  * setting of this kick, on any old part, that isn't at its start and doesn't wait: a page of the row or a setting of MORE's turns it (the
- * same bytes move); `use GRIT,TOK` (or -): MORE's settings in use, all of them and in this order */
+ * same bytes move); `use GRIT,TOK` (or -): MORE's settings in use, all of them and in this order; `kpbars`: each card's bar follows it */
 static int host_fails;                   /* (host.c's) */
 static void enc_one(int k, int32_t d, uint32_t btn);
 static void pg_go(uint32_t r, uint32_t p);
@@ -773,6 +791,42 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
         return 1;
     }
+    if (!strcmp(cmd, "kpbars")) {        /* kpbars: kpall's kick, each card of the thirty parts and of MORE's settings to its right, then to its left end:
+                                          * its value has moved, and its bar with it (or it has none); one that goes as far under 0 as over has it from the middle */
+        uint32_t s, q, m, bad = 0u, n = 0u;
+        for (s = 0; s < 7u; s++)
+            for (q = m = 0; q < ROW[R_KP + s].n; m = ROW[R_KP + s].first + q == KD_MORE && m + 1u < MR_N ? m + 1u : 0u, q += !m)
+                for (j = 0; j < 4u; j++) {
+                    char t[3][24] = {"", "", ""};
+                    float v[3];
+                    uint32_t bip = 0u, p = ROW[R_KP + s].first + q;
+                    const char *w;
+                    (void)kp_cmd("kpall", "", "");
+                    pg_go(R_KP + s, p);
+                    if (p == KD_MORE)
+                        mr_at = (uint8_t)m;
+                    if ((p == KD_MORE && !j) || !(w = kp_name(p, j)))
+                        continue;
+                    for (i = 0; i < 3u; i++) {   /* (as it is, then to its right end, then to its left one) */
+                        if (i)
+                            enc_one(EN_K1 + (int)j, i > 1u ? -100 : 24, 0u);
+                        foot_bip = 0u;
+                        v[i] = kp_norm(p, j);
+                        bip |= foot_bip & 1u;
+                        kp_value(p, j, t[i]);
+                    }
+                    foot_bip = 0u;
+                    n++;
+                    if ((strcmp(t[0], t[1]) && v[0] == v[1] && v[0] >= 0.0f) || (!bip && v[2] == 0.0f && v[0] < 0.6f && t[1][0] == '+' && t[2][0] == '-')) {
+                        bad++;
+                        printf("  kpbars %s %s: %s %s %s, bar %.2f %.2f %.2f\n", p == KD_MORE ? MR_NAME[m] : KP_PART[p], w, t[0], t[1], t[2], (double)v[0],
+                               (double)v[1], (double)v[2]);
+                    }
+                }
+        host_fails += bad != 0u || !n;
+        printf("%s kpbars: %u cards, %u with a bar that doesn't follow\n", bad || !n ? "FAIL" : "  ok", (unsigned)n, (unsigned)bad);
+        return 1;
+    }
     if (!strcmp(cmd, "offs")) {          /* offs DST,PEQ 13 (or - -): what is off, as the line over the picture names it; the cards of the page
                                           * shown that it takes out: dim, and they don't wait */
         char t[160] = "", d[5] = "";
@@ -799,6 +853,12 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
     }
     if (!strcmp(cmd, "coff")) {          /* coff HARM 1: 0.9.138's CPU page switches that stage off (0: on), as a save has it */
         char t[16] = "";
+        if (a[0] == 'F' && a[1] == 'X' && (a[2] == '1' || a[2] == '2')) {   /* (coff FX1 1: that effect of the kick's, as 0.9.138's SEL + FX, the Studio's switch) */
+            set.kfx[a[2] - '1'].on = b[0] != '1';
+            changed_kick();
+            ui.redraw |= RG_ALL;
+            return 1;
+        }
         for (i = 1; i < KICK_CO_N; i++) {
             snprintf(t, sizeof t, "%s", CO_NAME[i]);
             for (j = 0; t[j]; j++)

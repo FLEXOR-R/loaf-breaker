@@ -43,6 +43,15 @@ turn PRESET 3 10
 wait 200
 expect dsel 4
 expect dbars 3
+# (SEL's card says it pastes, 25 Dec 2026: nothing gives DROP 5 back)
+texts
+tap SEL
+wait 900
+expect_text ARP: PASTE ON THIS
+expect_text DROP
+expect_no_text COPY THIS
+tap SEL
+wait 900
 press SEL
 tap ARP
 release SEL

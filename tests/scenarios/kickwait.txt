@@ -35,6 +35,13 @@ turn K3 1
 pg ATTACK 1
 wait 100
 card K1 DEPTH=100%
+# (25 Dec 2026: at 100 % the 808 is the SUB's whole fall; a stranger's KICK 13 had a DROP, a TIME and a CURVE that did nothing)
+pg BODY 1
+waits K1 808_SETS_IT:_ATTACK,_PUNCH
+waits K2 808_SETS_IT:_ATTACK,_PUNCH
+more PITCH
+waits K2 808_SETS_IT:_ATTACK,_PUNCH
+pg ATTACK 1
 turn K1 -120
 wait 100
 waits K2 DEPTH_FIRST
@@ -42,6 +49,12 @@ waits K4 DEPTH_FIRST
 turn K1 10
 waits K2 -
 waits K4 -
+pg BODY 1
+waits K1 -
+waits K2 -
+more PITCH
+waits K2 -
+pg ATTACK 1
 pg PRESET 0
 turn K3 -1
 # XSUB, WRECK (its TYPE, then its MIX), GATE (ROLL SUB is its own)

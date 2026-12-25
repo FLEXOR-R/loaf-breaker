@@ -736,6 +736,14 @@ static const char *sel_own(uint32_t i)
         return 0;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
+/* that SEL + ARP pastes: a kick, a drum, a drop or a BRK SEQ pattern copied waits and goes over the one in hand, which nothing gives back (the card
+ * says so, 25 Dec 2026; a bar, a pattern, a bank: SEL + SAVE does) */
+static int sel_paste(void)
+{
+    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u, v = ui.pvoice % PERC_VOICES;
+    int32_t c = d == D_KP ? clip_kick : d == D_DR ? (clip_pv == (int8_t)v ? clip_ps : -1) : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : -1;
+    return c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DR ? *perc_slot(v) % PERC_MEMS : d == D_DP ? drop_sel() : pl_in());
+}
 static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
 {
     uint32_t r = pg_row();
@@ -2252,7 +2260,7 @@ static void draw_help(void)
             const char *o = rec ? i ? LAY_REC_TAP ? CARD_REC : 0 : CARD_RULE : sel_own(i);
             if (!o)
                 continue;
-            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[i], C_GRAY) + 3;
+            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[!i && sel_paste() ? 2u : i], C_GRAY) + 3;
             cv_text(x, (int32_t)j, &FONT_XS, o, C_WHITE);
             j += 13u;
         }
@@ -2449,6 +2457,11 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
+static void fc_see(uint32_t i)           /* (is card i dim: after foot_norm, whose foot_bip says it. A door's norm: + 2, dim though it turns, of
+                                          * something not in use or switched off; + 4, lit though it doesn't, what it shows is heard) */
+{
+    fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;
+}
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
     uint32_t i;
@@ -2458,8 +2471,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
-                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
+        fc_see(i);
         cap_card(i, n, t, v, foot_bip & 1u, 0);
         big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
@@ -2545,9 +2557,10 @@ static void draw_foot(const brk_status_t *st)
         knob_value((int)i, t);
         {
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
-            fc_dim = page_wait(i) != 0;
+            fc_see(i);                   /* (25 Dec 2026: REC held, a stage of the KICK's just taken off: its cards here were lit, their bars
+                                          * from the middle) */
             foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
-                               : C_GRAY, t, nv, foot_bip);
+                               : C_GRAY, t, nv, foot_bip & 1u);
             fc_dim = 0u;
         }
     }
