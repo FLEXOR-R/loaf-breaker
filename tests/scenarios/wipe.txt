@@ -22,7 +22,8 @@ turn K1 20 20
 turn K1 -1 20
 wait 150
 expect_text WIPE MEMORY
-expect_text EVERY SETTING AND SAMPLE.
+expect_text EVERY SETTING, KICK,
+expect_text PATTERN AND SAMPLE.
 expect_text YOUR BREAKS STAY.
 shot rst_wipe.png
 turn K4 5 40

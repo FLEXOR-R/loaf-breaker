@@ -41,6 +41,15 @@ card K1 WHAT=THIS_KICK
 turn K1 9 20
 wait 200
 card K1 WHAT=EVERYTHING
+# (the two that take everything name the kicks and the patterns: WIPE MEMORY said EVERY SETTING AND SAMPLE, EVERYTHING its patterns alone)
+texts
+wait 200
+expect_text SETTINGS, KICKS, PATTERNS
+turn K1 -1
+wait 200
+expect_text EVERY SETTING, KICK,
+expect_text PATTERN AND SAMPLE.
+turn K1 1
 # a knob turned on its own page is seen there: TWIST in CHAOS's sixteen letters (a hit pitched or cut short is one CHAOS changed: lit, + or -),
 # ZOOM in SCREEN's wave; the FM-1 stopped, so that nothing else moves
 tap PLAY
