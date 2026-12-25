@@ -12,6 +12,11 @@
     list, **one line a paragraph**: GitHub breaks a release's text at each of the file's own line ends. Two pictures said VERSION DEV.
   - *Only an FM-1 can say* (asked of FLEXOR): MAKE's twelve DIRTs, made again in VERSION 10 and heard by nobody; an update from 0.9.137 with something SAVEd, what every player will do; the tutorial to its end; whether
     SPACE is loud enough under a big kick (evolution.md: a louder table is ready).
+  - *Being prepared while they play it* (FLEXOR, the same evening: "Prépare tout, y'aura des petites modifs quand j'aurais testé"): VERSION 10 stays theirs, untouched, until their changes; the small repairs wait on a
+    local branch `v11`, SPACE louder on `v11-space`. **tools/version.sh** does the rest: `check` (everything that can fall, in copies, three things at a time), `push` (dev, perso/next, perso/next-black, TEST_NO), `links`.
+  - ***The VST of today and an FM-1 on the new one*** (measured, 25 Dec 2026, the 0.9.136 core on a backup of the new firmware): it takes the backup (the same version number, 1), and **FM-1 to VST to FM-1 loses every
+    kick's MOTEUR 2 settings, its MID EQ and GLUE** (OBJ_DX 1272 bytes to 772, OBJ_KFXM 3712 to 3256: it keeps what it knows); MENU's MANAGER, a kick sent, leaves the FM-1's old SUB, PUNCH and HIT types under the
+    new kick. Nothing on the FM-1 can tell such an image from an old .bak. So NEXT.md tells the players not to send from the VST until its update, and the VST should follow the firmware closely.
   - *On "publie"*: `git push origin dev:loaf`; the changelog's row; NEXT.md emptied; then S8 and S9b (evolution.md), the VST after the firmware.
   - *Before a 1.0.0*: it is package 3.0.0, FM-1_2623030000, and the hub's catalogue knows LOAF BREAKER by `FM-1_262302` and four digits (read there on 25 Dec 2026): tell the hub first.
 - The repository is FLEXOR-R/loaf-breaker (public from 11 Nov 2026, FLEXOR). **Work goes to `dev`** (12 Nov 2026, FLEXOR:

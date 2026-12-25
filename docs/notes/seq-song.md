@@ -201,6 +201,8 @@
   play_pos, once a bar's last 16th (two of the tempo's in HALF: its bars were counted twice) and reset at a stop (a stale
   one skipped the first bar). Probes chdrop / chland 9-16 for BRK CHAIN's places. Scenarios chaindrop (four: place 1 to
   1; eight: 1 to 5), brkchaindrop (three: the loop's end; eight: 1 to 5).
+- **A chain's patterns bring their kicks unsaid** (25 Dec 2026): each said KICK n for 1.3 s over the break's name and the tempo, most of a pattern of one bar. scene.c `scene_poll`'s `msg_keep` while `ch_run` >= 0; a pattern picked by
+  hand says its kick as before. Probe `msgup`, scenario scenechain.
 - **ENV, two pages: DROP and CHAIN** (24 Dec 2026, the next LOAF BREAKER, step S1e, branch `next-s1e`; SPEC 2.4). It takes the place of the seven of
   before: DROP, BUILD, BUILD BRK, DROP BANK are DROP's three parts (ALGORITHM; `ui.dp_part`), CHAIN and BRK CHAIN one page (K1 C1-C8 then B1-B8,
   `ui.chn_c` 0..15, `CHN_BRK` from 8), TRACKS and PLAY gone. track.c `DP_DOOR` (`dp_*`; `DP_V[]` each card's byte, `dp_get` its place on its wheel) and
