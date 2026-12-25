@@ -144,6 +144,13 @@ static void key_knob_turn(int key, int k, int32_t d)
     changed();
 }
 
+static const brk_slicefx_t *slx_own(int key)   /* this key's slice has an effect or a level of its own, 0: none. (25 Dec 2026, FLEXOR: "c'est
+                                          * quoi le LV sur la 3ème step": 0.9.138 set them, a key held + FX; here they still play, the block's tag and
+                                          * the held key's title say them, SEL while it is held takes them off) */
+{
+    const brk_slicefx_t *f = &set.slx[key & 15];
+    return MFX_NOSLX & 1 || ((!f->type || f->type >= BRK_SLX) && f->level >= 100u) ? 0 : f;
+}
 static int key_custom(int key)           /* the key has settings of its own (a dot on its block) */
 {
     const brk_keyset_t *ks = &set.keys[key & 15];
@@ -171,6 +178,7 @@ static void draw_key_band(int key, const brk_status_t *st, uint32_t now, int32_t
 {
     const brk_break_t *b = brk_get_break();
     const brk_keyset_t *ks = &set.keys[key & 15];
+    const brk_slicefx_t *own;
     char t[24], v[16];
     float lo, w, ph;
     uint32_t c, sig, len;
@@ -229,10 +237,22 @@ static void draw_key_band(int key, const brk_status_t *st, uint32_t now, int32_t
         }
         cv_text(x + 8, 4, &FONT_XS, t, sf->type ? C_AMB : C_GRAY);
     } else {
+        const char *mode = BRK_KEY_MODE_NAME[ks->mode % BRK_KEY_MODES];
         sixteenths_text(BRK_KEY_SLICES[ks->len % BRK_KEY_LENS] * key_sps(b), v);
         text_cat(t, v);
-        x = cv_text(6, 0, &FONT_B, t, C_HI);
-        cv_text(x + 8, 4, &FONT_XS, BRK_KEY_MODE_NAME[ks->mode % BRK_KEY_MODES], C_GRAY);
+        x = cv_text(6, 0, &FONT_B, t, C_HI) + 8;
+        t[0] = 0;
+        if ((own = slx_own(key)) != 0) {   /* (its slice's own, HOME's LV: heard each time it plays; the mode is on its card too) */
+            text_cat(t, own->type && own->type < BRK_SLX ? BRK_SLX_NAME[own->type] : "LEVEL");
+            if (own->level < 100u) {
+                text_cat(t, " ");
+                pct_text((float)own->level * 0.01f, v);
+                text_cat(t, v);
+            }
+        }
+        if (!own || x + text_w(&FONT_XS, mode) + 8 + text_w(&FONT_XS, t) < (ks->pitch ? 196 : 234))
+            x = cv_text(x, 4, &FONT_XS, mode, C_GRAY) + 8;
+        cv_text(x, 4, &FONT_XS, t, C_AMB);
     }
     if (ks->pitch) {
         key_knob_value(key, 1, v);

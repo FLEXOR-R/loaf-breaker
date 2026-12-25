@@ -1636,11 +1636,14 @@ static void input(void)
         else
             pg_button(B_FX);
     }
-    if (bdn & 1u << B_SEL && key_tuned() >= 0) {   /* SEL while a key is held: its loop back to the defaults */
+    if (bdn & 1u << B_SEL && key_tuned() >= 0) {   /* SEL while a key is held: as new, its loop and its slice's own effect and level (slx_own) */
+        char t[8] = "KEY ";
         brk_keyset_defaults(&set.keys[key_tuned()]);
+        brk_slicefx_defaults(&set.slx[key_tuned() & 15]);
         ui.key_turned = 1u;
         changed();
-        app_say("KEY", "RESET");
+        int_text(key_tuned() + 1, t + 4);
+        app_say(t, KEY_NEW);
     } else if (bdn & 1u << B_SEL) {      /* a press, if it comes up alone (below) */
         ui.tap_pend = 1u;
         ui.tap_t = now;

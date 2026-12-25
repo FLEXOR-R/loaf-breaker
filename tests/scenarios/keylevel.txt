@@ -1,0 +1,116 @@
+# A SLICE'S OWN LEVEL (25 Dec 2026, FLEXOR, with a photo of HOME: "c'est quoi le LV sur la 3ème step"): 0.9.138 set it, and an effect of the
+# slice's own, with its key held + FX; no page here has them and a save's play on, HOME's block with its tag (LV, or the effect's). So the key
+# held says which on its title's line, LEVEL 44% or the effect's name, and SEL while it is held puts its loop and those two back as new, that
+# key's alone. A save keeps them until then
+#   app/build/host/loaf-breaker_host tests/scenarios/keylevel.txt app/build/scenarios
+wait 4200
+# the slices on HOME, as they came: no tag
+press SEL
+wait 40
+tap HOME
+wait 40
+release SEL
+wait 300
+expect hblocks 1
+key w2 down
+wait 400
+texts
+wait 100
+expect_no_text LEVEL
+peakreset
+wait 1500
+expect peak_db_min -30
+key w2 up
+wait 300
+
+# slice 3 at 44 %, slice 5 with CRUNCH, as a save of 0.9.138 has them; a power-on changes nothing of it
+slx 3 0,44
+slx 5 3,100
+tap SAVE
+wait 3000
+reboot
+wait 4800
+go PERFORM
+wait 300
+slx 3 = 0,44
+slx 5 = 3,100
+expect hblocks 1
+pg LEVELS
+wait 300
+texts
+go PERFORM
+wait 600
+expect_text LV
+shot keylevel_home.png
+
+# key 3 held: its title says it, its loop turned leaves it alone
+texts
+key w2 down
+wait 400
+expect_text KEY 3
+expect_text LEVEL 44%
+shot keylevel_held.png
+turn K1 1 10
+wait 300
+slx 3 = 0,44
+expect_text LEVEL 44%
+hcard K1 LENGTH=3/16
+# SEL while it is held: its loop and its slice's own as new, said; key 5's stay
+texts
+tap SEL
+wait 200
+expect_msg KEY 3 / AS NEW
+slx 3 = 0,100
+slx 5 = 3,100
+hcard K1 LENGTH=1/8
+wait 1500
+texts
+wait 300
+expect_no_text LEVEL
+shot keylevel_new.png
+key w2 up
+wait 300
+
+# key 5: the effect's name, and its level beside it when it has one too
+texts
+key w4 down
+wait 400
+expect_text KEY 5
+expect_text CRUNCH
+key w4 up
+wait 300
+slx 5 3,60
+texts
+key w4 down
+wait 400
+expect_text CRUNCH 60%
+tap SEL
+wait 200
+expect_msg KEY 5 / AS NEW
+slx 5 = 0,100
+key w4 up
+wait 300
+
+# the longest title there is, its pitch at the right: the mode, on its own card, gives its place to the tag
+slx 15 5,44
+key w14 down
+wait 400
+turn K2 12 10
+turn K3 1 10
+turn K1 5 10
+wait 1500
+texts
+wait 300
+expect_text KEY 15 1 BAR
+expect_text RING MOD 44%
+expect_text +12 ST
+shot keylevel_long.png
+key w14 up
+wait 300
+texts
+pg LEVELS
+wait 300
+texts
+go PERFORM
+wait 600
+expect_no_text LV

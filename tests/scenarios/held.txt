@@ -56,9 +56,9 @@ expect_msg PITCH
 key w3 up
 wait 300
 expect fctx 0
-# SEL pressed while it is held: that slice's four as they came
+# SEL pressed while it is held: that slice's four as they came, its slice's own effect and level with them (scenario keylevel)
 key w3 down
 wait 300
 tap SEL
-expect_msg KEY / RESET
+expect_msg KEY 4 / AS NEW
 key w3 up

@@ -357,6 +357,20 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         return 1;
     }
+    if (!strcmp(cmd, "slx")) {           /* slx K TYPE,LEVEL: slice K's (1-16) own effect (BRK_SLX_NAME[]) and level, as 0.9.138 set them, a key
+                                          * held + FX: no page of here has them (25 Dec 2026); slx K = TYPE,LEVEL: asked */
+        brk_slicefx_t *f = &set.slx[((uint32_t)atoi(a) - 1u) & 15u];
+        const char *q = b[0] == '=' ? c : b;
+        uint32_t y = (uint32_t)atoi(q), l = strchr(q, ',') ? (uint32_t)atoi(strchr(q, ',') + 1) : 100u;
+        if (b[0] == '=') {
+            host_fails += f->type != y || f->level != l;
+            printf("%s slice %s: type %u level %u\n", f->type != y || f->level != l ? "FAIL" : "  ok", a, f->type, f->level);
+            return 1;
+        }
+        f->type = (uint8_t)y, f->level = (uint8_t)l;
+        changed();
+        return 1;
+    }
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no
                                           * page writes past BRK_SLX - 1: another firmware's, a damaged save); then reboot */
         static settings_t z;
