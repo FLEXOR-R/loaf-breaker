@@ -19,3 +19,25 @@ texts
 wait 300
 expect chsw 1
 expect_no_text OFF BY THE CHS KEY
+# RESET: its seven lines go round under ALGORITHM, as every page's lower row (SPEC 1.2, 8): it stopped at each end. K1 alone has its ends
+go RESET
+wait 300
+card K1 WHAT=THIS_KICK
+turn ALGO -1
+wait 200
+card K1 WHAT=EVERYTHING
+turn ALGO 1
+wait 200
+card K1 WHAT=THIS_KICK
+turn ALGO 7 60
+wait 200
+card K1 WHAT=THIS_KICK
+turn ALGO 1
+wait 200
+card K1 WHAT=ALL_KICKS
+turn K1 -9 20
+wait 200
+card K1 WHAT=THIS_KICK
+turn K1 9 20
+wait 200
+card K1 WHAT=EVERYTHING
