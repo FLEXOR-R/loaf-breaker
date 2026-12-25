@@ -9,18 +9,19 @@
 set -e
 cd "$(dirname "$0")/.."
 H=${LB_HOST:-app/build/host/loaf-breaker_host}
+PY=${PYTHON:-python3}                    # (the one with Pillow: loaf.yml's /usr/bin/python3)
 OUT=app/build/pics
 [ -x "$H" ] || { echo "site_shots: build the host first (./build.sh --host)"; exit 1; }
 rm -rf "$OUT"
 mkdir -p "$OUT"
 for sc in sitepics site_kick start5; do
-    v=$(python3 tools/ci.py list | sed -n "s/^$sc //p")   # (what its run needs: LOAF_FRESH=1)
+    v=$("$PY" tools/ci.py list | sed -n "s/^$sc //p")   # (what its run needs: LOAF_FRESH=1)
     # shellcheck disable=SC2086
     env $v "$H" "tests/scenarios/$sc.txt" "$OUT" >"$OUT/$sc.log" 2>&1 || { grep FAIL "$OUT/$sc.log"; echo "site_shots: $sc falls, no picture taken"; exit 1; }
 done
 cc -std=c99 -I tests/loader/src -I tests/loader/boards/fm1 -I app/loader tests/loader/src/preview.c -o "$OUT/ldr_preview"
 (cd "$OUT" && ./ldr_preview >/dev/null)
-python3 - "$OUT" app/docs/img <<'PY'
+"$PY" - "$OUT" app/docs/img <<'PY'
 import sys
 from pathlib import Path
 from PIL import Image
@@ -37,5 +38,5 @@ for old in sorted(p for p in img.glob("*.png") if p.stem not in MAP):
     sys.exit(f"site_shots: {old} is taken by no scenario any more")
 print(f"site_shots: {len(MAP)} pictures in {img}")
 PY
-python3 tools/readme_shots.py
+"$PY" tools/readme_shots.py
 rm -rf "$OUT"
