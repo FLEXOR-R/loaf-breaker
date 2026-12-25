@@ -35,29 +35,20 @@ static uint32_t sk_k2(uint32_t f, int i)   /* (knob i of function f, one of MOTE
 #define SK_GATE 30u                      /* (0.9.86, FLEXOR: "les options gate, Break Filter, et drum filter doivent être des knob assignables aussi": HOME's K1 GATE) */
 #define SK_XO 29u                        /* (0.9.86, FLEXOR: "un knob assign pour l'XFREQ de l'onglet xsub": SUB SPLIT's X FREQ) */
 static uint8_t xo_key;                  /* (9 Dec 2026: SK_XO turned by the XSB key held: OFF reachable) */
-/* (LOAF BREAKER, 10 Nov 2026: on the screen TERROR is DISTO, TERROR 2 SCREAM, TERROR + DISTO +, its settings D+ ..: names
- * a newcomer reads; the code keeps TERROR's) */
-static const char *const SK_NAME[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "DISTO +", "DRIVE", "D+ TYPE",
-                                          "D+ SCREECH", "D+ TAIL", "TUNE", "DECAY", "REV BASS", "GLIDE", "CLEAN SUB",
+/* (LOAF BREAKER, 10 Nov 2026: on the screen TERROR is DISTO, TERROR 2 SCREAM: names a newcomer reads; the code keeps TERROR's. 24 Dec 2026:
+ * the words of the KICK's pages, one name each, 12 letters at most: GAIN TYPE SCREECH were D+ DRIVE, D+ TYPE, D+ SCREECH, TONE DARK RAW) */
+static const char *const SK_NAME[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "GAIN", "DRIVE", "TYPE",
+                                          "SCREECH", "D+ TAIL", "TUNE", "SUB DECAY", "REV BASS", "GLIDE", "CLEAN SUB",
                                           "MORPH", "PITCH DROP", "RUMBLE", "PUNCH", "DRUM FLT", "HOLD", "KICK FX", "SUB DRIVE",
                                           "PRE LOW", "PRE MID", "PRE HIGH", "PRE LO FREQ", "PRE MID FREQ", "PRE HI FREQ",
-                                          "BRK FLT", "XSUB FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"
+                                          "BRK FLT", "X FREQ", "GATE", "PRE LOW Q", "PRE MID Q", "PRE HIGH Q"
 #if LB_KM2
-                                          , "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
+                                          , "TONE", "COLOUR", "AIR", "ROLL SUB"
 #endif
                                           };
-static const char *const SK_SHORT[SK_N] = {"DUCK", "SCREAM", "COMP", "DISTO", "D+ DRIVE", "DRIVE", "D+ TYPE", "SCRCH",
-                                           "D+ TAIL", "TUNE", "DECAY", "REV B", "GLIDE", "C SUB", "MORPH", "P DROP",
-                                           "RUMBLE", "PUNCH", "D FLT", "HOLD", "K FX", "SUB DRV", "P LOW",
-                                           "P MID", "P HIGH", "P LO F", "P MID F", "P HI F", "B FLT", "X FREQ", "GATE",
-                                           "P LO Q", "P MID Q", "P HI Q"
-#if LB_KM2
-                                           , LB_KICKER ? "DARK" : "DARK RAW", "COLOUR", "AIR", "ROLL SUB"
-#endif
-                                           };
 /* (18 Dec 2026, for room: each name once in SKN_NAME, SK_KNOB's cells a byte each, SKN_*) */
 enum { SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS, SKN_SUB, SKN_SCREAM, SKN_PUSH, SKN_RATIO, SKN_FIZZ,
-       SKN_SUSTAIN, SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL, SKN_EMPTY, SKN_SEMITONES, SKN_SUB_DECAY, SKN_START,
+       SKN_SUSTAIN, SKN_TYPE, SKN_SCREECH, SKN_TAIL, SKN_EMPTY, SKN_SEMITONES, SKN_SUB_DECAY, SKN_START,
        SKN_CURVE, SKN_TIME, SKN_TO_KICK, SKN_FILTER, SKN_HOLD, SKN_FX_1_MIX, SKN_FX_2_MIX, SKN_GAIN, SKN_FREQ,
        SKN_GATE, SKN_Q,
 #if LB_KM2
@@ -65,7 +56,7 @@ enum { SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, SKN_DUCKS, SKN_SUB, SKN_SCREAM, SKN_
 #endif
        SKN_N };
 static const char *const SKN_NAME[SKN_N] = {"AMOUNT", "ATTACK", "RELEASE", "DUCKS", "SUB", "SCREAM", "PUSH", "RATIO",
-                                            "FIZZ", "SUSTAIN", "DRIVE", "TYPE", "SCREECH", "TAIL", "", "SEMITONES",
+                                            "FIZZ", "SUSTAIN", "TYPE", "SCREECH", "D+ TAIL", "", "SEMITONES",
                                             "SUB DECAY", "START", "CURVE", "TIME", "TO KICK", "FILTER", "HOLD",
                                             "FX 1 MIX", "FX 2 MIX", "GAIN", "FREQ", "GATE", "Q"
 #if LB_KM2
@@ -80,7 +71,7 @@ static const uint8_t SK_KNOB[SK_N][4] = {{SKN_AMOUNT, SKN_ATTACK, SKN_RELEASE, S
 #endif
                                          {SKN_AMOUNT, SKN_RATIO, SKN_ATTACK, SKN_RELEASE},
                                          {SKN_AMOUNT, SKN_SUB, SKN_FIZZ, SKN_SUSTAIN},
-                                         {SKN_DRIVE, SKN_TYPE, SKN_SCREECH, SKN_TAIL},
+                                         {SKN_GAIN, SKN_TYPE, SKN_SCREECH, SKN_TAIL},
                                          {SKN_AMOUNT, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_TYPE, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
                                          {SKN_SCREECH, SKN_EMPTY, SKN_EMPTY, SKN_EMPTY},
@@ -128,7 +119,7 @@ static const uint8_t SK_CODE[SK_CODES] = {31u, 1u, 32u, 3u, 4u, 6u, 7u, 8u, 5u, 
                                           };   /* (code 31, the last a knob's five bits hold) */
 static const uint8_t SK_OWN[4] = {5u, 1u, 7u, 3u};   /* K1 DRIVE, K2 TERROR 2, K3 T+ SCREECH, K4 TERROR (LOAF BREAKER:
                                           * DUCK and COMP no more: the MIXER's MASTER has them) */
-static const char *sk_short(uint32_t f) { return SK_SHORT[f % SK_N]; }
+static const char *sk_short(uint32_t f) { return SK_NAME[f % SK_N]; }   /* (kick.c's pages of before) */
 /* (0.9.86, FLEXOR: "un onglet K4 dans arp pour assigner au K4 sur la page HOME un Knob assign en particulier"): HOME's
  * K4 turns a knob function, ARP › HOME K4 picks it; kx2.rsv[HK4_RSV]: HK4_TAG | 1 + SK_* (untagged, an older save: DECAY,
  * the SUB's, as HOME's K4 always was) */
@@ -569,8 +560,8 @@ static void selk_turn(uint32_t f, int i, int32_t d)
     if (!sk_quiet) {
         selk_value(f, i, t);
         n[0] = 0;
-        text_cat(n, SK_NAME[f % SK_N]);
-        if (i || f == 4u) {
+        text_cat(n, SK_NAME[f == 4u && i ? 5u + (uint32_t)i : f % SK_N]);   /* (DISTO's four, each its own name) */
+        if (i && f != 4u) {
             text_cat(n, " ");
             text_cat(n, SKN_NAME[SK_KNOB[f % SK_N][i & 3]]);
         }

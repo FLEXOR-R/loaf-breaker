@@ -24,3 +24,4 @@ kickwait
 stageoff
 eqband
 kickreach                # (as the public list)
+knobspage                # (as the public list)

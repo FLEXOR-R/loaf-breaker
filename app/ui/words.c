@@ -244,10 +244,6 @@ static const char *const RS_WHAT[8] = {"THIS KICK", "ALL KICKS", "THE DRUMS", "F
 #define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (S6: SELECT's first three turns on HOME, an update) */
 #define HD_FAST "REC + SELECT", "THE BREAK AT HALF SPEED"                    /* (S6: the tempo past 200, a new FM-1) */
 
-/* ---- WORDS THAT CHANGE on the kick (SPEC 2.2): S2 for the pages, S5 for SK_NAME, SK_SHORT, SKN_NAME, PK_NAME: today's word, ours */
-static const char *const WORD_NEW[5][2] = {{"D+ DRIVE", "GAIN"}, {"D+ TYPE", "TYPE"}, {"D+ SCRCH", "SCREECH"}, {"DARK / RAW", "TONE"},
-    {"GLUE", "LAST"}};
-
 /* ---- WHAT'S NEW (S6, SPEC 8.1; ui/screen.c news_draw keeps 0.9.138's until then): a button's box and its line; "" a line alone */
 #define NEWS_L 12u
 static const char *const NEWS_NEXT[2][NEWS_L][2] = {

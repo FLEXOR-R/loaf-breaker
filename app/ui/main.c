@@ -239,10 +239,6 @@ static void knob_turn(int k, int32_t d)
 #endif
     if (page_turn((uint32_t)(k - EN_K1), d))
         return;                          /* (the line's door, ui/page.c; empty: as below) */
-    if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page back on ARP) */
-        ovl_turn(k - EN_K1, d);
-        return;
-    }
     if (ui.page == PG_TRACK || RST_ON) {   /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD; GLO's RESET */
         track_turn(k - EN_K1, d);
         return;
@@ -1056,8 +1052,6 @@ static void input(void)
             continue;                    /* (a door's; what it leaves are the slices) */
         if (dr)
             goto slice;
-        if (ui.page == PG_OVL)
-            continue;
         if (LB_NOBRK && kick_keys_page()) {   /* (LOAF KICKER: the keys the kicks on every page, kkeys.c) */
             if (kdn >> WK[i] & 1u)
                 kk_press(i);
@@ -2072,10 +2066,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
             x->value(pg_part(), (uint32_t)i, t);
         return;
     }
-    if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page) */
-        ovl_value(i, t);
-        return;
-    }
     if (ui.page == PG_TRACK || RST_ON) {
         track_value(i, t);
         return;
@@ -2326,15 +2316,12 @@ static const char *knob_name(int i)
                                              {"CHAIN", "STEP", "BRK PAT", ""}};   /* (BRK CHAIN) */   /* (0.9.50: SONG › BREAK) */
     static const char *const KN_FILL[4] = {"SWING", "FOLLOW", "", ""};   /* (3 Dec 2026: BREAK ROWS gone, FOLLOW on K2) */   /* (LOAF BREAKER: GROOVE; 0.244 FILL gone) */
     static const char *const KN_LIGHTS[4] = {"GLOW", "PULSE", "PULSE ON", "STYLE"};   /* (0.9.57: SYSTEM › LIGHTS) */
-    static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
-    static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
     const page_t *x = pg_on();
     if (x) {
         const char *n = x->name(pg_part(), (uint32_t)i);
         return n ? n : "";
     }
-    const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] :
-                       ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
+    const char *name = ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
@@ -3179,9 +3166,7 @@ void app_frame(void)
         if (pg_on() && pg_on()->draw) {
             pg_on()->draw(&st, now);
             ui.panel_drawn = now;
-        } else if (ui.page == PG_OVL)
-            draw_ovl();
-        else if (ui.page == PG_TRACK || RST_ON)
+        } else if (ui.page == PG_TRACK || RST_ON)
             draw_track();
         else if (IS_PERC)
             draw_perc(&st);

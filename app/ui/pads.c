@@ -252,7 +252,7 @@ enum { PK__, PK_RATE, PK_START, PK_DRUM_FLT, PK_DECAY, PK_SPEED, PK_LATCH, PK_LE
        PK_LINK_FX, PK_LINK_TO, PK_DISTO, PK_DRIVE, PK_SUB_DRIVE, PK_MODE, PK_REVERB, PK_SEED, PK_CHAOS, PK_ROLLS,
        PK_BREAK_B, PK_BAR_OF_A, PK_BAR_OF_B, PK_X_FREQ, PK_PRE_LOW, PK_PRE_MID, PK_PRE_HIGH, PK_MOVE, PK_EVERY,
        PK_WHERE, PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS, PK_BREAK_TIME, PK_2ND, PK_3RD, PK_4TH, PK_5TH, PK_SCREAM,
-       PK_SCREECH, PK_D_DRIVE, PK_D_TYPE, PK_D_TAIL, PK_TYPE, PK_DEPTH, PK_LEVEL, PK_KICK, PK_SNARE, PK_HAT,
+       PK_SCREECH, PK_D_TAIL, PK_TYPE, PK_DEPTH, PK_LEVEL, PK_KICK, PK_SNARE, PK_HAT,
        PK_ACTIVE, PK_NOTE, PK_BAND, PK_GAIN, PK_FREQ,
 #if LB_KM2
        PK_SUB, PK_PUNCH, PK_HIT, PK_AIR, PK_ROLL_SUB,
@@ -264,8 +264,8 @@ static const char *const PK_NAME[PK_N] = {0, "RATE", "START", "DRUM FLT", "DECAY
                                           "DISTO", "DRIVE", "SUB DRIVE", "MODE", "REVERB", "SEED", "CHAOS", "ROLLS",
                                           "BREAK B", "BAR OF A", "BAR OF B", "X FREQ", "PRE LOW", "PRE MID",
                                           "PRE HIGH", "FILL", "EVERY", "LANDS", "PATTERN", "PICK", "VARY", "GAPS",
-                                          "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH", "D+ DRIVE",
-                                          "D+ TYPE", "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
+                                          "BREAK TIME", "2ND", "3RD", "4TH", "5TH", "SCREAM", "SCREECH",
+                                          "D+ TAIL", "TYPE", "DEPTH", "LEVEL", "KICK", "SNARE", "HAT",
                                           "ACTIVE", "NOTE", "BAND", "GAIN", "FREQ"
 #if LB_KM2
                                           , "SUB", "PUNCH", "HIT", "AIR", "ROLL SUB"
@@ -314,10 +314,10 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_MOVE, PK_EVERY, PK__, PK_WHERE},
     {PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS}, {PK_PATTERN, PK_PICK, PK_VARY, PK_GAPS},
     {PK_BREAK_TIME, PK__, PK__, PK__},
-    /* (4 Dec 2026: HRM held, the four HARMONICS; SCR SCREAM's AMOUNT; SCK SCREECH; D+ D+ DRIVE, D+ TYPE, D+ TAIL (K3
+    /* (4 Dec 2026: HRM held, the four HARMONICS; SCR SCREAM's AMOUNT; SCK SCREECH; D+ GAIN, TYPE, D+ TAIL (K3
      * the page's); WRK TYPE, AMOUNT, MIX; MBD LOW, MID, HIGH; DEN MODE, DEPTH, TIME; PNC GRT CLK the layer's LEVEL) */
     {PK_2ND, PK_3RD, PK_4TH, PK_5TH},
-    {PK_SCREAM, PK__, PK__, PK__}, {PK_SCREECH, PK__, PK__, PK__}, {PK_D_DRIVE, PK_D_TYPE, PK__, PK_D_TAIL},
+    {PK_SCREAM, PK__, PK__, PK__}, {PK_SCREECH, PK__, PK__, PK__}, {PK_GAIN, PK_TYPE, PK__, PK_D_TAIL},
     {PK_TYPE, PK_AMOUNT, PK__, PK_MIX}, {PK__, PK__, PK__, PK__}, {PK_MODE, PK_DEPTH, PK__, PK_TIME},
     {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__}, {PK_LEVEL, PK__, PK__, PK__},
     {PK_KICK, PK_SNARE, PK_HAT, PK_ACTIVE},

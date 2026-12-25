@@ -1,7 +1,7 @@
-# LOAF BREAKER (0.9.85, FLEXOR: "dans ARP un nouvel onglet Knob assign ... avant motion"; 0.9.86: "une liste déroulante
-# ... pas de menu diving"): ARP › ASSIGN, its fourth tab: the four knobs on the left, on the right every function by
-# family (DIST, SHAPE, PRE EQ, XSUB, HOME: GATE, BRK FLT, DRUM FLT); K1-K4 that knob a function on, ALGORITHM a family on, PRESETS the styles;
-# SEL + K1 then turns the function picked here (KICK › MORE › K1-K4 SET kept as it is).
+# LOAF BREAKER (0.9.85, FLEXOR: "dans ARP un nouvel onglet Knob assign ... avant motion"; 0.9.86: "voir beaucoup plus facilement les
+# options ... pas de menu diving"): ARP, KNOBS, SEL +: K1-K4 that knob a function on (families DIST, SHAPE, PRE EQ, XSUB, HOME, MAKE);
+# SEL + K1 then turns the function picked here. (24 Dec 2026: ALGORITHM walks SEL +, REC +, HOME K4, PRESETS the pattern, as on every
+# page: a family on, a style until then.) The other two parts, the whole list: knobspage.
 #   app/build/host/loaf-breaker_host tests/scenarios/arpassign.txt app/build/scenarios
 go ASSIGN
 wait 4610
@@ -28,8 +28,8 @@ turn K1 4 10
 release SEL
 wait 100
 expect pxlow 4
-# ALGORITHM: the family after PRE EQ, XSUB: its X FREQ; SEL + K1 then the crossover
-turn ALGO 1 10
+# past PRE EQ, XSUB: its X FREQ; SEL + K1 then the crossover
+turn K1 9 10
 wait 150
 expect selk1_fn 29
 press SEL
@@ -37,12 +37,16 @@ turn K1 3 10
 release SEL
 wait 100
 expect xo 3
-turn ALGO -2 10
+turn K1 -19 10
 wait 150
 expect selk1_fn 17
+# PRESETS: the pattern, no function moved; ALGORITHM: the next part, none either
 turn PRESET 1 10
 wait 150
-expect selk1_fn 15
-go ARP
+expect selk1_fn 17
+turn PRESET -1 10
 wait 150
-expect opage 5
+turn ALGO 1 10
+wait 150
+expect opage 8
+expect selk1_fn 17
