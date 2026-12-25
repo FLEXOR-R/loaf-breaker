@@ -154,3 +154,30 @@ turn PRESET -1 60
 expect fx_type 0
 turn PRESET 9 60
 fxsum same FROM_END_TO_END
+
+# another version's effect, a number this one hasn't: an empty slot, as the engine plays it; nothing writes over the number but a hand on
+# PRESETS, and it is found again where EMPTY is
+fxold 1 73
+pg FX1
+wait 4000
+expect_text PRESETS PUTS AN EFFECT HERE
+# (the three others are on)
+expect fxlit 14
+card K4 -
+turn K4 3 60
+press SEL
+tap FX
+release SEL
+wait 200
+expect fx_type 73
+turn PRESET 1 60
+expect fx_type 3
+turn PRESET -1 60
+expect fx_type 73
+tap SAVE
+wait 600
+reboot
+wait 4200
+pg FX1
+wait 300
+expect fx_type 73

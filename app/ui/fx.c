@@ -5,7 +5,7 @@
 /* LOAF BREAKER: a slot k: the chain's 0..3 (FX's four tabs), the kick's own two 4, 5 (EDIT, FX1 and FX2: the KICK's door calls these functions
  * with fx_focus on them) */
 #define FX_KICK() (ui.fx_focus >= BRK_FX_SLOTS)
-#define fxt_nm(t) BRK_FXT_NAME[(t) % BRK_NFXT]
+#define fxt_nm(t) BRK_FXT_NAME[t]
 /* (5 Dec 2026, FLEXOR: "break mix tu peux mettre dans LFO (un onglet brk mix avec exactement le même truc) ... une
  * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
@@ -123,17 +123,19 @@ static brk_fxslot_t *fx_sl(uint32_t k)
 static brk_fxx_t *fxx_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.fxx[k] : &set.kfxx[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static brk_mbc_t *mbc_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.mbc[k] : &set.kmbc[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static uint32_t fx_foc(void) { return ui.fx_focus < BRK_FX_ALL ? ui.fx_focus : 0u; }
+/* what is in slot k; a number this version hasn't (another's save): EMPTY, as the engine plays it, the save's left as it is */
+static uint32_t fx_ty(uint32_t k) { return fx_sl(k)->type < BRK_NFXT ? fx_sl(k)->type : (uint32_t)FXT_EMPTY; }
 /* a slot's switch (a save of BEGINNER's keeps the third and the fourth silent, each until a hand is on it: fx_wake, app.c fx_apply); heard
  * now: KIL's LINK TO has the last word on its own; something for LEVELS' FX fader and SEL + FX to silence, SPACE with the chain */
 static int spc_lit(void);
 static int fx_quiet(uint32_t k) { return !LB_CUSTOM && set.novice && k - 2u < 2u; }
-static int fx_on(uint32_t k) { return fx_sl(k)->type && fx_sl(k)->on && !fx_quiet(k); }
-static int fx_lit(uint32_t k) { return (kil_linked & 7u) == k + 1u ? fx_sl(k)->type && kil_linked >> 4 & 1u : fx_on(k); }
+static int fx_on(uint32_t k) { return fx_ty(k) && fx_sl(k)->on && !fx_quiet(k); }
+static int fx_lit(uint32_t k) { return (kil_linked & 7u) == k + 1u ? fx_ty(k) && kil_linked >> 4 & 1u : fx_on(k); }
 static int fx_some(void)
 {
     uint32_t k, n = set2.kil_link & KIL_LON ? kil_link_n() : 0u;
     for (k = 0; k < BRK_FX_SLOTS; k++)
-        if (fx_on(k) || (k + 1u == n && fx_sl(k)->type))
+        if (fx_on(k) || (k + 1u == n && fx_ty(k)))
             return 1;
     return spc_lit();
 }
@@ -368,8 +370,8 @@ static uint32_t fx_npages(uint32_t t) { return (MFX_NOMORE && MFX_NOMOD) || t ==
 static brk_fxx_t *fxx_of(uint32_t k)     /* slot k's extras, its effect's defaults if they were another's */
 {
     brk_fxx_t *x = fxx_at(k);
-    if (x->type != fx_sl(k)->type)
-        brk_fxx_defaults(x, fx_sl(k)->type);
+    if (x->type != fx_ty(k))
+        brk_fxx_defaults(x, (int)fx_ty(k));
     return x;
 }
 static int x_detail(uint32_t slot)       /* the focused slot (not an MB COMP) on MORE or MOD */
@@ -623,10 +625,10 @@ static const char *fx_param_name(uint32_t slot, int i)
 }
 static const char *base_param_name(uint32_t slot, int i)   /* its MAIN part's */
 {
-    const brk_fxslot_t *sl = fx_sl(slot);
+    uint32_t t = fx_ty(slot);
     if (i == 3)
-        return sl->type == FXT_EMPTY ? "" : sl->type == FXT_DELAY ? "SEND" : sl->type == FXT_EQ ? "MID FREQ" : "MIX";
-    return FXP_NAME[sl->type < BRK_NFXT ? sl->type : 0][i & 3];
+        return t == FXT_EMPTY ? "" : t == FXT_DELAY ? "SEND" : t == FXT_EQ ? "MID FREQ" : "MIX";
+    return FXP_NAME[t][i & 3];
 }
 
 static void fx_value(uint32_t slot, int i, char *t)
@@ -649,8 +651,8 @@ static void fx_value(uint32_t slot, int i, char *t)
             pct_text(sl->p[1], t);
         return;
     }
-    if (sl->type == FXT_EMPTY || !fx_param_name(slot, i)[0])
-        return;
+    if (!fx_param_name(slot, i)[0])
+        return;                          /* (EMPTY has none) */
     if (i == 3) {
         if (sl->type == FXT_EQ)          /* the EQ's K4: the mid's frequency */
             hz_text(200.0f * brk_exp2f(v * 4.64f), t);
@@ -767,8 +769,8 @@ static void fx_value(uint32_t slot, int i, char *t)
 }
 static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it) */
 {
-    uint32_t t = set.fx.slot[i % BRK_FX_SLOTS].type % BRK_NFXT;
-    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[t];
+    uint32_t t = fx_ty(i);
+    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : fxt_nm(t);
 }
 
 static void fx_knob_turn(uint32_t slot, int i, int32_t d)
@@ -784,7 +786,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
         x_knob_turn(i, d);
         return;
     }
-    if (sl->type == FXT_EMPTY || i < 0 || i > 3 || !fx_param_name(slot, i)[0])
+    if (i < 0 || i > 3 || !fx_param_name(slot, i)[0])
         return;
     sl->on = 1u;                         /* (a knob turned: the effect on) */
     if (sl->type == FXT_DRIVE && i == 1)
@@ -861,7 +863,7 @@ static int eq_magic_is(uint32_t k)       /* an EQ set as MAGIC EQ: its extras' r
 static const char *fx_name(uint32_t k)
 {
     uint32_t r = mb_preset(k);
-    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_sl(k)->type);
+    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_ty(k));
 }
 /* LOAF BREAKER: MAGIC MBC, FLEXOR's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
  * (0 dB, 8:1, 10 / 150 ms) and 6 dB down, the mid -34 dB 3:1 5 / 100 ms, the high -48 dB 2:1 2 / 60 ms and 2 dB up;
@@ -931,13 +933,14 @@ static void fx_type_turn(int32_t d)
 {
     static const uint8_t W[BRK_NFXT] = {FXT_EMPTY, FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP, FXT_FILTER, FXT_PUNCH, FXT_FLANGER, FXT_RING,
                                         FXT_TREMOLO, FXT_REVERB, FXT_DELAY, FXT_TAPE, FXT_CLIP};
-    uint32_t k = fx_foc(), hid = MFX_HID | MFX_OFF | (FX_KICK() ? 1u << FXT_REVERB | 1u << FXT_DELAY : 0u), i, j, own;
+    uint32_t k = fx_foc(), hid = MFX_HID | MFX_OFF | (FX_KICK() ? 1u << FXT_REVERB | 1u << FXT_DELAY : 0u), i, j, t = fx_ty(k), own = t;
     uint8_t of = fx_of();
     brk_fxslot_t *sl = fx_sl(k);
     fx_all_t *w = &fx_was[k].a;
     char nm[16] = "KICK FX1";
-    own = fx_was[k].of == of ? w->sl.type : sl->type;
-    for (i = 0; i < BRK_NFXT - 1u && W[i] != sl->type; i++)
+    if (fx_was[k].of == of)
+        own = w->sl.type < BRK_NFXT ? w->sl.type : (uint32_t)FXT_EMPTY;
+    for (i = 0; i < BRK_NFXT - 1u && W[i] != t; i++)
         ;
     j = i;
     do
@@ -945,7 +948,7 @@ static void fx_type_turn(int32_t d)
     while (hid >> W[j] & 1u && W[j] != own);
     if (!(hid >> own & 1u) && (d > 0 ? j < i : j > i))
         return;                          /* (the wheel's ends, with nothing past them) */
-    if (own == sl->type) {
+    if (own == t) {
         fx_copy(k, w, 0);
         fx_was[k].of = of;
     }
@@ -967,9 +970,9 @@ static void fx_type_turn(int32_t d)
 static struct { fx_all_t a; uint32_t t; uint8_t of; } fx_undo;
 static void fx_reset(void)
 {
-    uint32_t k = fx_foc(), t = fx_sl(k)->type;
+    uint32_t k = fx_foc(), t = fx_ty(k);
     uint8_t on = fx_sl(k)->on;
-    if (t == FXT_EMPTY || t >= BRK_NFXT) {
+    if (!t) {
         foot_say(FX_NONE);
         return;
     }
@@ -995,7 +998,7 @@ static void fx_reset(void)
 static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX; the Studio's) */
 {
     uint32_t k = fx_foc();
-    if (!fx_sl(k)->type || on == fx_on(k))
+    if (!fx_ty(k) || on == fx_on(k))
         return;
     fx_sl(k)->on = on != 0;
     app_say(fx_name(k), on ? "ON" : "OFF");
@@ -1393,7 +1396,7 @@ static void fxd_value(uint32_t p, uint32_t k, char *t) { fx_value(p, (int)k, t);
 static float fxd_norm(uint32_t p, uint32_t k)
 {
     const brk_fxslot_t *sl = fx_sl(p);
-    uint32_t t = sl->type;
+    uint32_t t = fx_ty(p);
     foot_bip = (uint8_t)((t == FXT_EQ && k < 3u) | (fx_lit(p) ? 0u : 2u));   /* (off: dim, and a turn puts it on) */
     if (t == FXT_DRIVE ? k == 1u : t == FXT_FILTER ? k == 2u : (t == FXT_TREMOLO || t == FXT_DELAY) && !k)
         return -1.0f;                    /* (a list) */
@@ -1408,7 +1411,7 @@ static int fxd_presets(int32_t d)
 }
 static int fxd_algo(int32_t d)           /* (nothing: MAIN, MORE, MOD were here, and a hand used to that would change the break) */
 {
-    uint32_t t = fx_sl(pg_part())->type;
+    uint32_t t = fx_ty(pg_part());
     if (fx_npages(t) > 1u)
         fx_part_turn(d);
     else
@@ -1425,7 +1428,7 @@ static int fxd_onoff(void)
     uint32_t k = pg_part();
     if (fx_mute)
         return 0;                        /* (everything silent: they all come back first) */
-    if (fx_sl(k)->type)
+    if (fx_ty(k))
         fx_switch(!fx_on(k));
     else
         foot_say(FX_NONE);
@@ -1437,7 +1440,7 @@ static void fxd_load(void) { memset(fx_was, 0, sizeof fx_was); fx_undo.t = 0u; }
 static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t ht);
 static void fxd_draw(const brk_status_t *st, uint32_t now)
 {
-    uint32_t k = pg_part(), t = fx_sl(k)->type, i;
+    uint32_t k = pg_part(), t = fx_ty(k), i;
     const brk_fxslot_t *sl = fx_sl(k);
     const float *xx = fxx_of(k)->x;
     const char *w = fx_why();
@@ -1544,6 +1547,12 @@ static int fx_cmd(const char *cmd, const char *a, const char *b)
         return 0;
     if (a[0] == 'N') {
         set.novice = (uint8_t)atoi(b);
+        changed_fx();
+        return 1;
+    }
+    if (b[0] >= '0' && b[0] <= '9' && k < BRK_FX_ALL) {   /* (`fxold 1 73`: another version's effect, by its number) */
+        fx_sl(k)->type = (uint8_t)atoi(b);
+        fx_sl(k)->on = 1u;
         changed_fx();
         return 1;
     }

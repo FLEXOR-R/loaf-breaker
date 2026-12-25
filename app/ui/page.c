@@ -245,7 +245,7 @@ static const char *pg_sent(uint32_t r, uint32_t p)
     if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
         return KP_NEW;
     if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
-        return FX_SAY[fx_sl(p)->type % BRK_NFXT];   /* (another version's effect, a number this one hasn't) */
+        return FX_SAY[fx_ty(p)];
     return PG_W[ROW[r].door].say ? PG_W[ROW[r].door].say[p] : "";
 }
 static const char *pg_chip(uint32_t r, uint32_t p)
