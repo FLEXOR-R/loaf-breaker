@@ -1578,6 +1578,7 @@ static void input(void)
     if (bdn & 1u << B_LFO) {             /* LFO: LEVELS .. MASTER, where they were left; again, as it comes up, the next tab, unless K1-K4
                                           * turned meanwhile (LFO held + K1-K4: the four levels, on any page: enc_one) */
         ui.lfo_hold = 1u;
+        ui.redraw |= RG_FOOT;
         if (on != B_LFO) {
             ui.lfo_hold = 2u;
             pg_button(B_LFO);
@@ -1587,6 +1588,7 @@ static void input(void)
         if (ui.lfo_hold == 1u)
             pg_tab(1);
         ui.lfo_hold = 0u;
+        ui.redraw |= RG_FOOT;            /* (a key still held: its own cards again) */
     }
     if (bdn & 1u << B_ENV) {
         if (btn & 1u << B_SEL)           /* LOAF BREAKER: SEL + ENV: a build, then the drop; the page stays */
@@ -1785,6 +1787,7 @@ static void bw_after(void)
                                           * pressed before LFO was quite up: that one stays) */
     bw_b = 0u;
     if (moved) {
+        head_off();                      /* (SELECT turned meanwhile: the title of a page that is left) */
         pos_put(&bw_was);
         pg_seen();
         memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);

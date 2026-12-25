@@ -411,6 +411,8 @@ static const held_t *held_at(int f)
 static int held_nth(uint32_t n, int foot)
 {
     int w;
+    if (foot && ui.lfo_hold)             /* (LFO held: K1-K4 are the four levels, whatever key is down: no card of the key's) */
+        return -1;
     if (n < 2u)
         return !n && ui.x2_focus ? (int)BKF_X2 + (ui.x2_focus - 1) % 3 : n && ui.kil_focus ? (int)BKF_KIL : -1;
     if (n == 2u)

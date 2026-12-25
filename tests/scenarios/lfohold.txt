@@ -106,3 +106,61 @@ at LEVELS
 tap SEL
 wait 300
 at LEVELS
+# a black key held at the same time (a roll): the four cards are the levels, as the knobs are; LFO up, the key's own again
+tap HOME
+wait 400
+key b1 down
+wait 200
+hcard K1 RATE
+press LFO
+wait 60
+turn K1 -2 12
+wait 100
+hcard K1 -
+hcard K4 -
+shot lfo_roll.png
+expect brk_lvl 90
+turn K1 2 12
+release LFO
+wait 200
+hcard K1 RATE
+hcard K4 DECAY
+# (on LFO's BRK MIX too, before K1 is turned: it is a level already)
+press LFO
+wait 60
+turn SELECT 1 12
+wait 100
+at BRK_MIX
+hcard K1 -
+release LFO
+wait 100
+at BRK_MIX
+hcard K1 RATE
+press LFO
+wait 60
+hcard K1 -
+release LFO
+wait 100
+key b1 up
+wait 200
+tap HOME
+wait 400
+# SELECT turned before LFO is up: the page of before comes back, without the title of the one that is left
+at PERFORM
+press LFO
+wait 60
+turn K1 -1 12
+turn K1 1 12
+turn SELECT 1 12
+wait 60
+at BRK_MIX
+release LFO
+wait 30
+at PERFORM
+texts
+key w0 down
+wait 20
+key w0 up
+wait 300
+shot lfo_title.png
+expect_no_text THE BREAK'S KICK, SNARE, HAT
