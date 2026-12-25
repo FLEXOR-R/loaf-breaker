@@ -1641,6 +1641,8 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
 static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (LOAF BREAKER, 0.217: the unit always) */
 {
     t[0] = 0;
+    if (!(hz < 99999.0f))                /* (no number, or huge: a damaged save's, as pct_text) */
+        hz = 0.0f;
     if (hz >= 1000.0f) {
         tenths_text((int32_t)(hz / 100.0f + 0.5f), t);
         text_cat(t, "KHZ");
@@ -1708,7 +1710,7 @@ static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob tha
 static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle: the DJ filters) */
 static void card_bar(int32_t x, int32_t y, int32_t h, float norm, int bip, uint16_t on)   /* (a card's fader, its left end at x, h rows from y) */
 {
-    int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), m = bip ? 23 : 0;
+    int32_t w = norm > 0.0f ? (int32_t)(46.0f * (norm < 1.0f ? norm : 1.0f) + 0.5f) : 0, m = bip ? 23 : 0;   /* (no number: 0) */
     cv_rect(x, y, 46, h, C_BLOCK);
     cv_rect(x + (w < m ? w : m), y, w < m ? m - w : w - m, h, on);
     if (bip)                             /* (both ways: from the middle, its notch) */
