@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **VERSION 11 (HOME › ROLLS): public 570,980 B, 10,584 free; SRAM 28,120 free** (25 Dec 2026). ROLLS is 3,648 of it. Under 8,000 B free, the reserves below come first (the texts in the packed
+  image: 8,636 B for 15,776 of SRAM), then the LABs' and the ROOM's sound (about 7,000).
+- **How the big sessions made the room** (FLEXOR asked, 25 Dec 2026), the public image: MOTEUR 2 whole in the old firmware, everything kept, 580,128 B, 1,436 free: it only fitted because
+  tools/outline_pass.py keeps once what the compiled code repeats (-23,000). The old pages out (148 of them in EXPERT, BEGINNER, TRACKS, the LABs' pages): 540,392. Everything new on top (the
+  pages, a sixth break, DROP, CHAIN, SPACE, MAKE, a new FM-1's start): 563,944. The old code out and the two size tools repaired (S6b, below): 552,552. The first starts, the black keys'
+  pictures, the last breaks: 567,268, VERSION 10. Before those sessions, the breaks' own coding: about 9 % less for the same samples (17 Dec, breaks.md).
 - **The next LOAF BREAKER, version 4 (everything merged): public 559,432 B, 22,132 free; SRAM 29,896 free; BLACK 554,240 B, 27,324 free, SRAM 33,424** (25 Dec 2026, evolution.md). With the LABs' and the ROOM's sound out, about 7,000 B and 2,264 B of SRAM more.
 - **The next LOAF BREAKER, its old code out: 563,944 -> 552,552 B, 29,012 free** (25 Dec 2026, step S6b, branch `next-s6b`, FLEXOR: "pour vraiment faire évoluer le firmware"; the
   same pictures, sounds, lights, MIDI and saved bytes, evolution.md says how it was proved). SRAM 459,928 of 489,984 (30,056 free, 3,072 of them kept), stacks 5,944 of 10,240, 5,652 of

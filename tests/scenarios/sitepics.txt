@@ -444,6 +444,18 @@ pg RESET
 wait 4500
 card K1 WHAT=THIS_KICK
 shot man_sys-reset.png
+# ROLLS: the break in eighths under key 3, the kick in sixteenths under key 13
+pg ROLLS
+wait 3600
+key w2 down
+key w12 down
+wait 2300
+hcard K1 RATE=1/16
+hcard K2 ROLLS=KICK
+shot man_home-rolls.png
+key w2 up
+key w12 up
+wait 1500
 # 4 SPLIT; BRK SEQ, a ready one, its FX row; CHAOS's three parts (last: it stays on)
 pg SPLIT
 wait 200

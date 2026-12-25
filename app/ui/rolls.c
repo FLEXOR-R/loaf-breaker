@@ -213,13 +213,13 @@ LC_NOINLINE static void rd_draw(const brk_status_t *st, uint32_t now)   /* the s
             cv_rect(x, 0, 28, 50, ro_dn >> i & 1u ? C_WHITE : ground);
             if (ro_dn >> i & 1u)
                 cv_rect(x + 2, 2, 24, 46, ground);
-            text_fit(&FONT_T, x + 1, 3, 26, 10, BRK_ROLL_DIV_NAME[c & 15u], on ? C_BLACK : C_WHITE, 0);
-            cv_rect(x + 3, 15, 22, 7, on ? skin_rgb(SKIN_RGB[skin_idx()][4], 75u) : C_BLACK);
+            text_fit(&FONT_T, x + 1, 4, 26, 10, BRK_ROLL_DIV_NAME[c & 15u], on ? C_BLACK : C_WHITE, 0);
+            cv_rect(x + 3, 16, 22, 7, on ? skin_rgb(SKIN_RGB[skin_idx()][4], 75u) : C_BLACK);
             for (j = 0; j < 48u; j += e)
-                cv_rect(x + 3 + (int32_t)(j * 22u / 48u), 15, e > 8u ? 2 : 1, 7, on ? C_BLACK : C_HI);
-            text_fit(&FONT_T, x + 1, 24, 26, 10, T[c >> 4], on ? C_BLACK : C_GRAY, 0);
+                cv_rect(x + 3 + (int32_t)(j * 22u / 48u), 16, e > 8u ? 2 : 1, 7, on ? C_BLACK : C_HI);
+            text_fit(&FONT_T, x + 1, 25, 26, 10, T[c >> 4], on ? C_BLACK : C_GRAY, 0);
             int_text((int32_t)i + 1, t);
-            text_in(x + 2, 35, 24, 13, t, on ? C_BLACK : C_AMB, 0, 1);
+            text_in(x + 2, 34, 24, 13, t, on ? C_BLACK : C_AMB, 0, 1);
         }
         cv_blit(0, 88u + w * 52u);
     }

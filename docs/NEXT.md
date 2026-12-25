@@ -11,6 +11,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **A new kick engine** (EDIT): choose a SUB, a PUNCH, a HIT, or a BASE and a DIRT and throw the dice, with everything the kick had before.
 - **ENV** makes the drop, then chains patterns into a set that plays by itself. SAVE keeps the chain you were on.
 - **Six breaks:** POLYCHR 190 is new, and AMEN05 158 takes the place of AMEN19 172.
+- **ROLLS** (HOME): a roll under every white key, on the break, the kick or both, each at its own time.
 - **SPACE** (FX): an echo and a reverb for the break alone.
 - **AUTO GAIN** brings your kicks closer in level. Off until you turn it on.
 - **A tutorial**, eighteen short steps while it plays: a new FM-1 offers it at its first start (yours: GLO, SETUP, K4). New to all this? [Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/).
@@ -22,4 +23,4 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 
 The drums' LABs and ROOM have no page any more, but what you made there plays on. MOTION has its page wherever one is recorded, and the GENERATOR its own, at the end of CHAOS, wherever one plays. SCREAM, D+ TAIL and CLEAN SUB are repaired: a kick that uses one sounds as you saved it until you turn that knob.
 
-Looking for a page? [What moved, and where](https://flexor-r.github.io/loaf-breaker/moved/). The [VST](https://flexor-r.github.io/loaf-breaker/vst/) follows. **Until its update, don't send from it to an FM-1 on this version**: it doesn't know the new kick engine, and what your kicks have of it would be lost. To go back to an older version: the [Install page](https://flexor-r.github.io/loaf-breaker/install/#older).
+Looking for a page? [What moved, and where](https://flexor-r.github.io/loaf-breaker/moved/). The [VST](https://flexor-r.github.io/loaf-breaker/vst/) follows. **Until its update, don't send from it to an FM-1 on this version**: it doesn't know the new kick engine, nor the kick and the break a pattern brings, and they would be lost. To go back to an older version: the [Install page](https://flexor-r.github.io/loaf-breaker/install/#older).

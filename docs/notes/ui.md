@@ -86,7 +86,7 @@
   BLACK KEYS (FLEXOR LAYOUT's, `flexor_lay_fix`) are the FM-1's, a restart (`reboot`, `power`, `crash`) opens HOME (`app_host_reboot` forgets
   `ui`; the other statics stay, unlike a real power-on), and a new FM-1 has nothing to be told (`set2.news` NEWS_SAID in app_init when fresh, and
   after RESET ALL: without it the first press of every scenario, and of every new owner, went to WHAT'S NEW). What a scenario needs otherwise it
-  asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
+  asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS ROLLS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
   DUCK CROSS MASTER, MIDI SETUP DISPLAY SCREEN_FX SCREEN_SET LIGHTS RESET, ARP BLACK SEL_BLACK REC_BLK REC_K ASSIGN HOME_K4 MOTION M_SET), `go K2`
   (SEQ on that row: BRK1 BRK2, K S H C 1-4), `recmode 0` (REC records), `news 0` (WHAT'S NEW unseen, in the save too). `go` is for a scenario about
   what is on a tab; one about the way there presses the buttons. A probe that nothing sets in the build is now a FAIL that says so (it answered

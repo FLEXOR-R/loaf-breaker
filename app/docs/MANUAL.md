@@ -118,7 +118,7 @@ Eight buttons, a row of tabs each. Nothing is behind a long press.
 
 | Button | Its tabs |
 | --- | --- |
-| HOME | PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS (§4) |
+| HOME | PERFORM, KICKS, ROLLS, SPLIT, BRK SEQ, CHAOS (§4) |
 | EDIT | The kick: PRESET, ATTACK, BODY, TAIL, DIST, EQ, FX (§9). EDIT again, the drums: SNARE, HAT, CLAP; again, the BREAK (§10); again, the kick |
 | SEQ | PATTERN, KICK KEYS (§7) |
 | ENV | DROP, CHAIN (§8) |
@@ -137,7 +137,7 @@ straight back to PERFORM. **HOME held + SELECT** walks them both ways.
 - **SELECT** turns the tabs of every other page, **ALGORITHM** what is under them, round, both ways. Where a tab has nothing under it (PERFORM,
   KICKS, SPLIT, LFO, SPACE) ALGORITHM is the break.
 - **PRESETS** is a ready one of what you see, or the pattern: the ones you wrote, one empty after them, then the chains.
-- **The white keys play slices**, but on a row of steps, KICKS, ARP's EFFECTS, KICK KEYS and SYNC (a tap tempo).
+- **The white keys play slices**, but on a row of steps, KICKS, ROLLS, ARP's EFFECTS, KICK KEYS and SYNC (a tap tempo).
 - **What you turn, you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests, and keys 1–4 play the
   kick, the snare, the hat and the clap. Playing, nothing sounds that your hand didn't play.
 
@@ -179,8 +179,9 @@ on OFF.
 
 ## 4. HOME: playing the break
 
-**HOME** is where you play. **HOME** again goes through its tabs: PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS.
-**SELECT** is the tempo, 1 BPM a click. On PERFORM, KICKS and SPLIT, **ALGORITHM** is the break and **PRESETS** the pattern.
+**HOME** is where you play. **HOME** again goes through its tabs: PERFORM, KICKS, ROLLS, SPLIT, BRK SEQ,
+CHAOS.
+**SELECT** is the tempo, 1 BPM a click. On PERFORM, KICKS, ROLLS and SPLIT, **ALGORITHM** is the break and **PRESETS** the pattern.
 
 ### PERFORM
 
@@ -254,6 +255,26 @@ fill. **Key 16** is one kick, by hand; stopped, every key is.
 
 **Key 16 held** has its own: K1 TIMING (FREE, or on the next 1/16, 1/8, BEAT), K2 REPEAT, K4 PITCH. **SEL + HOME** turns the
 view: tiles, tiles under the scrolling mix, the mix alone. The rhythms are yours to write on SEQ › KICK KEYS (§7).
+
+### ROLLS
+
+![ROLLS: key 3 rolls the break in eighths, key 13 the kick in sixteenths](img/home-rolls.png "ROLLS")
+
+**A roll on each white key**, for as long as you hold it: what R8 R16 R32 do, sixteen times. Keys **1–8** roll the break, **9–16**
+the kick, at 1/4, 3/16, 1/8, 1/8T, 1/16, 1/16T, 1/32 and 1/64, until you change them. Here the even keys are lit, on KICKS the
+odd ones: a look at the keys says which page they play.
+
+| Knob | A key held | No key held |
+| --- | --- | --- |
+| K1 | **RATE**: its time, 3/8 to 1/64, triplets too | **START**: when a roll begins, NOW, NEXT GRID (the next 16th), NEXT 1/8, NEXT BEAT |
+| K2 | **ROLLS**: BREAK, KICK or BOTH | As on PERFORM |
+| K3 | As on PERFORM | As on PERFORM |
+| K4 | **DECAY**: the break's repeats quieter, or louder, for every roll | As on PERFORM |
+
+- **Two at once**: a key that rolls the break and one that rolls the kick, each at its own time. They go on if you turn the page.
+- **From key to key**: the sound you caught goes on at the new key's time, from the step START says; let go, the first one is back.
+- **A tap** is one roll. Stopped, the break's snare rolls, or the kick, as long as you hold.
+- **SEL**, a key held: that key as it came. SAVE keeps them all.
 
 ### SPLIT
 
@@ -370,7 +391,7 @@ VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 ha
 | BMX | BRK MIX off and on (§11) | K1 KICK · K2 SNARE · K3 HAT · K4 WHEN |
 
 **LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it. R8 R16 R32 roll the break, the kick, or
-both: ARP › KEYS, K4 on one of them.
+both: ARP › KEYS, K4 on one of them. A roll on every white key: HOME › ROLLS (§4).
 
 ### On the kick
 

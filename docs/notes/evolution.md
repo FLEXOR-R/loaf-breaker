@@ -353,6 +353,9 @@
   - *To feel on the FM-1*: a new FM-1 has CHAOS at 40 % and its key's switch off: CHAOS turned on its page says NOT HEARD: OFF BY THE CHS KEY, where TEST 3 let it be heard at once. If a stranger stumbles on it, the start is what should change (CHAOS ON), not the rule.
   - *Proved, in the simulator*: on 96942fbc (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
     times, nothing that says NOT HEARD was heard, nothing that says nothing was silent (scenario turnfree); then in version 4's merge, where the whole list passes.
+- **VERSION 11: HOME › ROLLS** (25 Dec 2026, night): a roll on each white key, on the break, the kick or both, lit where KICKS is dark (breaks.md, *HOME › ROLLS*: FLEXOR's words and the
+  whole of it). With it: a chain's patterns bring their kicks unsaid (seq-song.md), REV BASS's START and CURVE right on a kick made by MAKE (kick-menu.md: they waited at 12 % and SLOW, unheard while REV BASS
+  was OFF), PLAY with a roll key held. HOME has six tabs, the machine 39 and 75 pages at most. On both, the public one and the BLACK.
 - **DEV TAKES IT** (25 Dec 2026, evening, FLEXOR: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): VERSION 10 merged into dev, whose
   own commits since the split were notes alone, so the code is VERSION 10's byte for byte. The 312 commits since 6b0dfc03^ came in as copies in which tests/scenarios/kickreach.txt never held a
   kick of FLEXOR's (its versions of 24 and 25 Dec did, on perso/next and perso/next-black; dev's history has only MAKE's old DIRT made from their kick 12, 22 Dec: a purge if they ask). Not
