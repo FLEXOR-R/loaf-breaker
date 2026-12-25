@@ -82,6 +82,10 @@ static const char *pp_name(uint32_t v, uint32_t n)
     kit_name(v, t);
     return t;
 }
+static const char *pp_now(uint32_t v)    /* (the SOUND playing; one the SNARE LAB's MAKE made has PX_PRE 0xFE) */
+{
+    return perc_x(v)[PX_PRE] == 0xFEu && !perc_smp(v) ? "MADE" : pp_name(v, pp_at(v));
+}
 static void pp_put(perc_voice_t *pv, uint8_t *x, uint32_t v, uint32_t n)   /* a drum's memory: the wheel's n-th SOUND */
 {
     static const uint8_t SP[6] = {85, 50, 35, 50, 50, 0};   /* (a hit or a sample: as recorded, dry) */
@@ -258,7 +262,7 @@ static void dr_value(uint32_t p, uint32_t k, char *t)
     foot_bip = bip;
     t[0] = 0;
     if (f == DF_SOUND)
-        text_cat(t, dr_at(v) ? pp_name(v, pp_at(v)) : "OWN");
+        text_cat(t, dr_at(v) ? pp_now(v) : "OWN");
     else if (f == DF_DIRT)
         text_cat(t, DIRT_NAME[b]);
     else if (f == DF_DECAY || f == DF_OHD) {
@@ -325,11 +329,11 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     app_say(dr_name(p, k), t);
     changed();
 }
-/* main.c's and the Studio's branches of before, that no hand reaches (S6 takes them out) */
+/* the Studio's names for them (ui/studio.c), and main.c's branches of before that no hand reaches (S6 takes them out) */
 #define perc_kname(v, pg, i) dr_name((v) % 3u * 2u + (pg), (uint32_t)(i))
+#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), d)
 #define perc_value(i, t) dr_value(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), t)
 #define perc_knob_f(i) dr_norm(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i))
-#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * 2u + perc_pg(), (uint32_t)(i), d)
 static void perc_cards(void) {}
 
 /* the picture: one hit, its lows, mids and highs in colour (kv_rgb, the kick's: never on the screen together), its
@@ -383,7 +387,7 @@ static void perc_picture(int32_t top)
     int_text((int32_t)*perc_slot(v) + 1, t + text_n(t));
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     t[0] = 0;
-    text_cat(t, pp_name(v, pp_at(v)));
+    text_cat(t, pp_now(v));
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     cv_oy = 0;
 }
@@ -391,7 +395,7 @@ static void draw_perc(const brk_status_t *st)
 {
     uint32_t v = ui.pvoice % 3u, top, end = pg_end() - 44u;
     uint32_t sig = sig_of(perc_voice(v), sizeof(perc_voice_t)) ^ (v * 2654435761u) ^ ez_idx() * 40503u ^
-                   (uint32_t)set.brk * 7919u ^ kit_has * 131u ^ sig_of(perc_x(v), PX_N) * 31u;
+                   (uint32_t)set.brk * 7919u ^ kit_has * 131u ^ sig_of(perc_x(v), PX_N) * 31u ^ (LAY_NO_LAB ? 0u : sig_of(lab_cur(v), PL_N) * 13u);
     if (kv_sig)
         pw_sig = sig + 1u;
     if (sig != pw_sig && !pw_job) {
@@ -538,19 +542,22 @@ static int dr_cmd(const char *cmd, const char *a, const char *b)
         return 1;
     }
     if (!strcmp(cmd, "drlab")) {         /* drlab V N: drum V's memory in hand (0 snare, 1 hat, 2 clap) has a LAB in it, as a save of 0.9.138 may: its
-                                          * twenty-four bytes N */
+                                          * twenty-four bytes N; 254: its MAKE made it */
         memset(lab_cur((uint32_t)atoi(a) % 3u), atoi(b), PL_N);
+        if (atoi(b) == 254)
+            perc_x((uint32_t)atoi(a) % 3u)[PX_PRE] = 254u;
         return 1;
     }
     return 0;
 }
-static int dr_probe(const char *name, int *v)   /* psn, phh, pcp: the memory each drum has in hand, 1-10; pown: SOUND's wheel is on OWN */
+static int dr_probe(const char *name, int *v)   /* psn, phh, pcp: the memory each drum has in hand, 1-10; pown: SOUND's wheel is on OWN; plab: the
+                                          * first byte of its LAB */
 {
-    static const char *const N[4] = {"psn", "phh", "pcp", "pown"};
+    static const char *const N[5] = {"psn", "phh", "pcp", "pown", "plab"};
     uint32_t i;
-    for (i = 0; i < 4u; i++)
+    for (i = 0; i < 5u; i++)
         if (!strcmp(name, N[i]))
-            return *v = i < 3u ? *perc_slot(i) + 1 : !dr_own[ui.pvoice % 3u].kept, 1;
+            return *v = i < 3u ? *perc_slot(i) + 1 : i == 3u ? !dr_own[ui.pvoice % 3u].kept : *lab_cur(ui.pvoice % 3u), 1;
     return 0;
 }
 #endif

@@ -183,7 +183,11 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 
 /* the drums, the break (S3) */
+#if LAY_NO_LAB
 #define DR_LAB "MADE IN THE LAB: ITS BASE SOUND"
+#else
+#define DR_LAB "MADE IN THE LAB: PLAYS AS BEFORE"
+#endif
 #define DR_WHOLE "ALL THE DRUMS: GLO, RESET"
 
 /* FX, SPACE, DUCK (S4) */

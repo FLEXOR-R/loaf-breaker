@@ -45,7 +45,7 @@ static uint32_t rec_mod(void) { return rm_hold || rm_lock; }
 static int8_t clip_kick = -1;
 static int8_t clip_pv = -1, clip_ps;
 static perc_voice_t clip_pvoice;
-static uint8_t clip_px[PX_N];
+static uint8_t clip_px[PX_N], clip_lab[PL_N];   /* (its extras, its LAB: what a save holds of it) */
 static void kick_clip(void)
 {
     char t[16] = "KICK ";
@@ -97,12 +97,14 @@ static void perc_clip(void)
         clip_ps = (int8_t)s;
         clip_pvoice = *perc_voice(v);
         memcpy(clip_px, perc_x(v), PX_N);
+        memcpy(clip_lab, lab_cur(v), PL_N);
         int_text((int32_t)s + 1, t + text_n(t));
         app_say("COPIED", t);
         return;
     }
     *perc_voice(v) = clip_pvoice;
     memcpy(perc_x(v), clip_px, PX_N);
+    memcpy(lab_cur(v), clip_lab, PL_N);
     int_text(clip_ps + 1, t + text_n(t));
     text_cat(t, " > ");
     int_text((int32_t)s + 1, t + text_n(t));
@@ -247,10 +249,6 @@ static void knob_turn(int k, int32_t d)
     }
     if (ui.page == PG_KICK) {
         kick_knob_turn(k - EN_K1, d);
-        return;
-    }
-    if (IS_PERC) {
-        perc_turn(k - EN_K1, d);
         return;
     }
     if (KEQ_PG) {             /* LOAF BREAKER: HOME's KICK EQ */
@@ -1663,8 +1661,6 @@ static void input(void)
                                           * locked (29 Nov 2026, FLEXOR) */
             if (!sel_now)
                 app_say("COPY", HD_SEL);
-            else if (IS_PERC)
-                perc_clip();
             else if (ui.page == PG_TRACK)
                 drop_clip();
             else
@@ -2314,8 +2310,6 @@ static const char *knob_name(int i)
         name = fx_param_name(ui.fx_focus, (int)i);
     else if (ui.page == PG_KICK)
         name = kick_knob_name((int)i);
-    else if (IS_PERC)
-        name = perc_kname(ui.pvoice, perc_pg(), (int)i);
     else if (ui.page == PG_KEQ)
         name = KEQ_NAME[ui.keq_part & 1u][i];
     return name ? name : "";
@@ -3120,8 +3114,6 @@ void app_frame(void)
             draw_ovl();
         else if (ui.page == PG_TRACK)
             draw_track();
-        else if (IS_PERC)
-            draw_perc(&st);
 #if LB_BIG
         else if (ui.page == PG_KEQ)
             draw_keq();                  /* (the FM-1 never shows it: kick.c) */

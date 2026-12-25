@@ -153,3 +153,21 @@ wait 60
 pg HAT 0
 wait 60
 expect footsay 0
+# SEL + ARP: a drum made in a LAB copied onto another memory, its LAB with it (0.9.138 took it too); one its MAKE made is still called MADE
+pg SNARE 0
+wait 60
+drlab 0 254
+drold 0.3.1.0 PRESET=MADE
+press SEL
+tap ARP
+release SEL
+turn PRESET 1 20
+wait 100
+expect plab 0
+press SEL
+tap ARP
+release SEL
+wait 100
+expect plab 254
+drold 0.3.1.0 PRESET=MADE
+card K1 SOUND=OWN
