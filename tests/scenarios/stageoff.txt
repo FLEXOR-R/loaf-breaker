@@ -762,3 +762,24 @@ turn K1 1 10
 wait 200
 offs - -
 expect_no_text SWITCHED OFF
+# 9. REC locked (or held: how a hand takes a stage off): the four cards are the small ones, dim too, and DISTO's bar is its 16 % (25 Dec 2026:
+# lit, and from the middle), beside DRIVE's, lit
+kpall
+pg DIST 0
+wait 100
+tap REC
+wait 60
+tap REC
+wait 300
+turn K4 -60 5
+turn K4 8 20
+wait 300
+expect_lum 10 226 204 226 60
+tapkey b8
+wait 300
+offs DST 24
+expect_lum 10 226 204 226 60
+expect_lum 10 226 190 226 40
+shot stageoff_rec.png
+tap REC
+wait 200

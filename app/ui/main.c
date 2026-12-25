@@ -2462,6 +2462,11 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
+static void fc_see(uint32_t i)           /* (is card i dim: after foot_norm, whose foot_bip says it. A door's norm: + 2, dim though it turns, of
+                                          * something not in use or switched off; + 4, lit though it doesn't, what it shows is heard) */
+{
+    fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;
+}
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
     uint32_t i;
@@ -2471,8 +2476,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
         knob_value((int)i, t);
-        fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;   /* (a door's norm: + 2, dim though it turns, of something not in use
-                                          * or switched off; + 4, lit though it doesn't, what it shows is heard) */
+        fc_see(i);
         cap_card(i, n, t, v, foot_bip & 1u, 0);
         big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
@@ -2558,9 +2562,10 @@ static void draw_foot(const brk_status_t *st)
         knob_value((int)i, t);
         {
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
-            fc_dim = page_wait(i) != 0;
+            fc_see(i);                   /* (25 Dec 2026: REC held, a stage of the KICK's just taken off: its cards here were lit, their bars
+                                          * from the middle) */
             foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
-                               : C_GRAY, t, nv, foot_bip);
+                               : C_GRAY, t, nv, foot_bip & 1u);
             fc_dim = 0u;
         }
     }
