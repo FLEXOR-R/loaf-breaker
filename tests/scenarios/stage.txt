@@ -2263,11 +2263,10 @@ expect_text GLO  SCREEN
 expect_text HOW IT LOOKS
 wait 1200
 cards
-# (its picture is black while no effect is on, until S5 draws a page there)
+# (25 Dec 2026: ALGORITHM is ROLL VIEW, there and back)
 sum keep
 turn ALGO 1
 turn ALGO -1
-turn ALGO 1
 wait 100
 sum same SCREEN
 at SCREEN

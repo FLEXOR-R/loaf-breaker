@@ -75,6 +75,13 @@ static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect) */
     j %= 11u;
     return ((arp_held | arp_lat) >> j & 1u) && !(set.ovl_pad & 32u) && bk_fn(j) == BKF_ARP;   /* (bit 5: K3 OFF) */
 }
+static uint32_t arpk_count(void)         /* (the ARP keys in the layout) */
+{
+    uint32_t j, n = 0u;
+    for (j = 0; j < 11u; j++)
+        n += bk_fn(j) == BKF_ARP;
+    return n;
+}
 static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet, or no longer ARP: the layout's first) */
 {
     uint32_t j;
@@ -937,10 +944,23 @@ lat:                                     /* (0.9.26: K4 LATCH, right on (held no
 }
 
 /* ---------------------------------------------------------- pad animations --- */
-#define C_DUB RGB(120, 230, 160)
-#define FX_Y 90                          /* the animation's strip: 240 x 96 where the slice blocks are */
-#define FX_MID 58                        /* its waveform's centre line, in the strip */
-#define FX_BAND 48                       /* drawn in two bands of 48 rows (the canvas holds 60) */
+#define C_ICE RGB(150, 220, 255)
+#define C_DUB RGB(120, 230, 160)         /* (assign.c) */
+#define FX_H 104                         /* a held key's picture (black or white): 240 x 104, PERFORM's wave's rows, in the middle of those the page has */
+#define FX_MID (FX_H / 2)                /* its wave's centre line and its height each side, as PERFORM's (cdj.c) */
+#define FX_HM (FX_H / 2 - 4)
+#define FX_PB (FX_H / 2)                 /* drawn in two bands (the canvas holds 60 rows) */
+#define FX_SY 58                         /* (the pictures that are no wave: their middle, in the 96 rows they were drawn for, 4 lower) */
+#define FX_BAND 48                       /* VINYL BREAK's bands */
+
+static uint32_t fx_hash(uint32_t x)      /* a stable pseudo-random number from x (the screen's dice) */
+{
+    x ^= x >> 16;
+    x *= 0x7FEB352Du;
+    x ^= x >> 15;
+    x *= 0x846CA68Bu;
+    return x ^ (x >> 16);
+}
 
 static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BREAKER: a filled disc */
 {
@@ -951,6 +971,259 @@ static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BRE
         cv_rect(cx - w, cy - dy, 2 * w + 1, 1, c);
         cv_rect(cx - w, cy + dy, 2 * w + 1, 1, c);
     }
+}
+
+/* (25 Dec 2026, FLEXOR: "Les waveform grisées doivent être dans le même format que la waveform du mode perform") the break's wave in a held
+ * key's picture: wave_f's columns, PERFORM's own: its colours, its height, as many pixels a 16th as its ZOOM says; nothing grey */
+static float fx_cpx(void) { return (float)CDJ_Z[set.wzoom % CDJ_ZN] * (1.0f / 12.0f); }   /* (columns a pixel) */
+static float fx_cms(void) { return (float)set.tempo_x10 * (1.0f / 10000.0f); }            /* (columns a millisecond, at the tempo) */
+static int32_t fx_scol(int32_t s)        /* slice s's first column */
+{
+    const brk_break_t *b = brk_get_break();
+    return b && b->len && s >= 0 && s <= (int32_t)b->nslices ? (int32_t)(b->slice[s] * WVF_N / b->len) : 0;
+}
+static void fx_wcol(int32_t x, float c, uint32_t g)   /* column c of the break (round its two bars) at x, g of 256 of its height */
+{
+    int32_t k = (int32_t)c % (int32_t)WVF_N;
+    wave_full(x, FX_MID, FX_HM, wave_f[k < 0 ? k + (int32_t)WVF_N : k], g);
+}
+static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a wave: on black, as PERFORM's bar and beat; x < 0: from the right
+                                          * edge; the x after them */
+{
+    int32_t w = text_w(&FONT_XS, t) + 6;
+    x = x < 0 ? 240 + x - w : x;
+    cv_rect(x, 4, w, 16, C_BLACK);
+    text_in(x, 4, w, 16, t, c, 0, 0);
+    return x + w;
+}
+
+/* the held pad's picture: what it does to the break, moving with it, and its settings. Out from 24 to 25 Dec 2026, a place the reorganisation
+ * had saved (FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): the keys that had one have it again; the others, a name
+ * alone on black before, leave the page as it is */
+static int pad_pic(int pad)
+{
+    return pad <= PAD_ROLL32 ? rv_mode() != RV_WAVE : pad < (int)BRK_NPADS || pad == BKF_ARP || pad == BKF_KBR || (MFX_LAY && pad == BKF_BMX);
+}
+static uint32_t pic_end(void) { return pg_lay() & LY_CARDS ? 206u : 192u; }   /* (the rows a key's picture has: from pg_top to there) */
+static uint32_t fx_top(void) { return (pg_top() + pic_end() - FX_H) / 2u; }
+#if MFX_LAY
+static void bmx_faders(int32_t FY, int32_t FH, uint32_t on);
+#endif
+/* the three that are no PAD_*: KILL BREAK its shape (0.9.58: the break's level falling as its MODE says), BRK MIX its three faders, an ARP key
+ * its effect, big, lit while on (a function of their own: the switch below stays the pads', a short table) */
+static __attribute__((noinline)) void draw_fx_key(int pad)
+{
+    int32_t i;
+    if (pad == BKF_KBR) {
+        static const char *const KD[KB_N] = {"THE BREAK FADES OUT", "THE BREAK CUT AT ONCE", "OUT AT THE BAR'S END,",
+                                             "TO ITS LOOP'S END, THEN FADES OUT"};
+        uint32_t kbm = kb_mode();
+        for (i = 0; i < 200; i++) {      /* (its level over time: down the ramp, the step, or at the bar's end) */
+            int32_t h = kbm == KB_FADE ? 24 - i * 24 / 200 : kbm == KB_CUT ? (i < 20 ? 24 : 0) : kbm == KB_ENDF
+                        ? (i < 100 ? 24 : 24 - (i - 100) * 24 / 100) : (i < 150 ? 24 : 0);
+            cv_rect(20 + i, FX_SY + 6 - h, 1, h > 0 ? h : 1, h > 0 ? C_HI : C_LINE);
+        }
+        if (kbm == KB_BAR)                /* (the reverb's tail after it) */
+            for (i = 150; i < 220; i++)
+                cv_rect(20 + i, FX_SY + 6 - (220 - i) / 7, 1, (220 - i) / 7 + 1, C_DIM);
+        cv_text(20, FX_SY + 11, &FONT_XS, KD[kbm], C_GRAY);
+        if (kbm == KB_BAR)
+            cv_text(20, FX_SY + 22, &FONT_XS, kb_echo() ? "ITS LAST 8TH INTO THE ECHO AND REVERB" : "ITS LAST 8TH INTO THE REVERB", C_GRAY);
+        cv_text(234 - text_w(&FONT_XS, kbrk_hold ? "OUT" : "BACK"), 2, &FONT_XS, kbrk_hold ? "OUT" : "BACK",
+                kbrk_hold ? C_HI : C_GRAY);
+    } else if (pad == BKF_BMX) {
+        const char *w = BMX_ACT_NAME[bmx_act()];
+        bmx_faders(22, 70, (uint32_t)bmx_heard());
+        cv_text(234 - text_w(&FONT_XS, w), 2, &FONT_XS, w, bmx_act() ? C_WHITE : C_GRAY);
+    } else if (pad == BKF_ARP) {
+        uint32_t e = arpk_fx(arpk_focus());
+        int on = arpk_on(arpk_focus());
+        const char *n = OVL_NAME[e];
+        cv_rect(6, 30, 228, 40, on ? C_HI : C_BLOCK);
+        cv_text((240 - text_w(&FONT_B, n)) / 2, 38, &FONT_B, n, on ? C_BLACK : C_GRAY);
+        cv_rect(6, 72, 228, 3, C_BLOCK); /* (LOAF BREAKER: its amount) */
+        cv_rect(6, 72, (int32_t)set.ovl_amt[e] * 228 / 100, 3, on ? C_HI : C_GRAY);
+        cv_text(6, 78, &FONT_XS, set.ovl_pad & 32u ? WY_ARP
+                                 : arpk_latch(arpk_focus()) && e != OV_RISE ? "LATCH: EACH PRESS ON OR OFF" : "ON WHILE HELD", C_GRAY);
+        if (arpk_count() > 1u) {         /* (0.9.45: several ARP keys: which one, each its own effect) */
+            char k[12] = "KEY ";
+            int_text((int32_t)arpk_focus() + 1, k + 4);
+            cv_text(234 - text_w(&FONT_XS, k), 16, &FONT_XS, k, C_HI);
+        }
+    }
+}
+static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t top)
+{
+    static const uint8_t RS12[BRK_ROLL_DIVS] = {48u, 24u, 12u, 6u, 3u, 16u, 8u, 4u, 72u, 36u, 18u};   /* (a roll's hit, 12ths of a 16th: brk.c ROLL_STEPS) */
+    static int32_t from;                 /* (the break's column when REV or HLF was pressed) */
+    const brk_padset_t *p = &set.pads;
+    const brk_fx_t *f = &set.fx;
+    char t[24];
+    int32_t i, s = st->slice >= 0 ? st->slice : 0;
+    uint32_t held = now - ui.pad_since;
+    float cpx = fx_cpx(), spx = 15.0f / cpx;   /* (pixels a 16th) */
+    int wave = pad <= PAD_FREEZE || pad == PAD_HALF || pad == PAD_DUB;
+    cv_begin(240, FX_PB, C_BLACK);
+    cv_oy = (wave ? 0 : 4) - top;        /* (this band's rows of the picture) */
+    t[0] = 0;
+    if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
+        text_cat(t, roll_sel || set.pads.rsv[0] % 3u == 1u ? "KICK " : "ALL ");
+    text_cat(t, pad <= PAD_ROLL32 ? "ROLL" : BKF_LONG[pad]);
+    if (pad <= PAD_ROLL32) {
+        text_cat(t, " ");
+        text_cat(t, BRK_ROLL_DIV_NAME[p->roll_div[pad] % BRK_ROLL_DIVS]);
+    }
+    if (!wave)
+        cv_text(6, 0, &FONT_B, t, C_HI);
+    if (held < 50u)
+        from = fx_scol(s);
+    draw_fx_key(pad);
+    switch (pad <= PAD_ROLL32 ? 0 : pad) {
+    case 0: {                            /* ROLL: the caught slice from its start again and again, each hit as long as the RATE says, fading or
+                                          * swelling, the one playing over a white bar */
+        float w = (float)RS12[p->roll_div[pad] % BRK_ROLL_DIVS] * (1.0f / 12.0f) * spx, g = (float)(p->roll_level ? p->roll_level : 100u) * 2.56f, x0 = 0.0f;
+        int32_t n = (int32_t)(240.0f / w), c0 = fx_scol(st->roll_slice >= 0 ? st->roll_slice : s), cur = (int32_t)st->roll_n % (n > 0 ? n : 1);
+        for (i = 0; x0 < 240.0f; i++, x0 += w) {
+            int32_t x, a = (int32_t)(x0 + 0.5f), z = (int32_t)(x0 + w + 0.5f);
+            for (x = a; x < z && x < 240; x++)
+                fx_wcol(x, (float)c0 + (float)(x - a) * cpx, (uint32_t)g);
+            if (i == cur)
+                cv_rect(a, FX_H - 4, z - a, 4, C_WHITE);
+            g = p->roll_decay >= 0.0f ? g * (1.0f - p->roll_decay) : g + (256.0f - g) * -p->roll_decay;
+            if (g < 5.0f)
+                g = 5.0f;
+        }
+        fx_label(1, t, C_HI);
+        int_text((int32_t)st->roll_n, t);
+        text_cat(t, " HITS");
+        fx_label(-1, t, C_WHITE);
+        break;
+    }
+#if !(MFX_PADOFF >> 3 & 1)   /* REVERSE */
+    case PAD_REVERSE: {                  /* REVERSE: the break running backwards past a fixed playhead, chevrons */
+        float at = (float)(from + 4 * (int32_t)WVF_N) - (float)(held % 60000u) * fx_cms() * p->rev_speed;
+        for (i = 0; i < 240; i++)
+            fx_wcol(i, at - (float)(i - 120) * cpx, 256u);
+        cv_rect(119, 0, 3, FX_H, C_WHITE);
+        cv_rect(26, FX_MID - 14, 50, 28, C_BLACK);
+        for (i = 0; i < 2; i++) {        /* two chevrons pointing left, sliding */
+            int32_t cx = 32 + i * 22 + 8 - (int32_t)(held / 60u % 11u), r;
+            for (r = 0; r < 9; r++)
+                cv_rect(cx + r, FX_MID - r - 1, 3, 2, C_WHITE), cv_rect(cx + r, FX_MID + r, 3, 2, C_WHITE);
+        }
+        fx_label(1, t, C_HI);
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 5 & 1)   /* HALF */
+    case PAD_HALF: {                     /* HALF SPEED: the break stretched, coming in at the right as slowly as it plays */
+        float at = (float)from + (float)(held % 600000u) * fx_cms() * p->half_speed;
+        for (i = 0; i < 240; i++)
+            fx_wcol(i, at - (float)(239 - i) * cpx * p->half_speed, 256u);
+        cv_rect(237, 0, 3, FX_H, C_WHITE);
+        fx_label(1, t, C_HI);
+        times_text(p->half_speed, t);
+        fx_label(-6, t, C_WHITE);
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 7 & 1)   /* GATE */
+    case PAD_GATE: {                     /* GATE: the bar's gates, open part lit, the one playing bright */
+        int32_t cells = 8 << (p->gate_div % BRK_GATE_DIVS), w = 236 / cells, curc;
+        float pos = (float)(st->step < 0 ? 0 : st->step % 16) + st->phase;
+        curc = (int32_t)(pos * (float)cells / 16.0f) % cells;
+        for (i = 0; i < cells; i++) {
+            int32_t open = (int32_t)((float)(w - 1) * p->gate_len);
+            cv_rect(2 + i * w, 34, w - 1, 48, C_BLOCK);
+            cv_rect(2 + i * w, 34, open < 1 ? 1 : open, 48, i == curc ? (st->gate > 0.5f ? C_WHITE : C_HI) : C_AMB);
+        }
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 8 & 1)   /* RANDOM */
+    case PAD_RANDOM: {                   /* RANDOM: dice over the slices, the one sounding big */
+        uint32_t seed = (uint32_t)(st->step + 1) * 2654435761u;
+        for (i = 0; i < 16; i++) {
+            int32_t x = 120 + (i % 8) * 15, y = 30 + (i / 8) * 32;
+            uint32_t r = fx_hash(seed + (uint32_t)i);
+            cv_rect(x, y, 13, 28, i == s ? C_HI : (r & 3u) == 0u ? C_GRAY : C_BLOCK);
+        }
+        int_text(s + 1, t);
+        cv_text2(20, 30, &FONT_B, t, C_WHITE);
+        if (p->rnd_pitch > 0.0f)
+            cv_text(20, 72, &FONT_T, "+ PITCH", C_AMB);
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 9 & 1)   /* FILTER */
+    case PAD_FILTER: {                   /* FILTER: the response curve, its cutoff sliding to the target */
+        float dj = brk_fx_dj_now(), xc = dj > 0.0f ? dj * 220.0f + 10.0f : (1.0f + dj) * 220.0f + 10.0f;
+        float res = f->flt_res;
+        for (i = 0; i < 240; i++) {
+            float x = (float)i, d = dj > 0.0f ? xc - x : x - xc, y;
+            y = d < 0.0f ? 1.0f : 1.0f / (1.0f + d * d * 0.004f);   /* past the cutoff: falls away */
+            if (d > -12.0f && d < 12.0f)
+                y += res * 0.8f * (1.0f - brk_absf(d) / 12.0f);     /* the resonance's bump */
+            {
+                int32_t h = (int32_t)(y * 34.0f);
+                cv_rect(i, 92 - h, 1, h, i % 2 ? C_AMB : C_HI);
+            }
+        }
+        cv_rect((int32_t)xc, 22, 2, 72, C_WHITE);
+        dj_text(dj, t);
+        cv_text(234 - text_w(&FONT_XS, t), 2, &FONT_XS, t, C_WHITE);
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 4 & 1)   /* FREEZE */
+    case PAD_FREEZE: {                   /* FREEZE: the slice's loop again and again, the one playing framed, a cursor going through it, frost */
+        int32_t c0 = fx_scol(s), cw = fx_scol(s + 1) - c0, x, a, z, cur;
+        float w, x0 = 0.0f, ph;
+        cw = cw > 0 ? cw : 30;
+        w = (float)cw / cpx / (float)(1u << (p->frz_len & 3u));
+        for (; x0 < 240.0f; x0 += w)
+            for (a = (int32_t)(x0 + 0.5f), z = (int32_t)(x0 + w + 0.5f), x = a; x < z && x < 240; x++)
+                fx_wcol(x, (float)c0 + (float)(x - a) * cpx, 256u);
+        for (i = 0; i < 24; i++) {       /* (dots that twinkle) */
+            uint32_t r = fx_hash((uint32_t)i * 977u + held / 180u);
+            cv_rect((int32_t)(r % 236u), 2 + (int32_t)((r >> 8) % 98u), 2, 2, (r >> 20) & 1u ? C_WHITE : C_ICE);
+        }
+        ph = (float)held * fx_cms() / cpx;   /* (where it is, in pixels, round the whole cells there are) */
+        cur = (int32_t)(ph / w);
+        ph -= (float)cur * w;
+        i = (int32_t)(240.0f / w);
+        x0 = (float)(cur % (i > 0 ? i : 1)) * w;
+        a = (int32_t)(x0 + 0.5f), z = (int32_t)(x0 + w + 0.5f);
+        cv_rect(a, 0, z - a, 2, C_WHITE);
+        cv_rect(a, FX_H - 2, z - a, 2, C_WHITE);
+        cv_rect(a, 0, 1, FX_H, C_WHITE);
+        cv_rect(z - 1, 0, 1, FX_H, C_WHITE);
+        cv_rect((int32_t)(x0 + ph), 2, 2, FX_H - 4, C_HI);
+        fx_label(1, t, C_HI);
+        break;
+    }
+#endif
+#if !(MFX_PADOFF >> 10 & 1)   /* DUB */
+    case PAD_DUB: {                      /* DUB: the slice's echoes marching out, as far apart as TIME says, each one lower */
+        static const uint8_t SP[BRK_DUB_DIVS] = {2, 3, 4, 6};
+        float w = (float)SP[f->dub_div % BRK_DUB_DIVS] * spx, per = (float)SP[f->dub_div % BRK_DUB_DIVS] * 15.0f / fx_cms(), ph = 0.0f, g = 256.0f;
+        int32_t c0 = fx_scol(s), n = (int32_t)((float)(fx_scol(s + 1) - c0) / cpx), x;
+        ph = (float)held / per;
+        ph = (ph - (float)(int32_t)ph) * w;
+        n = n > 0 ? n : 1;
+        n = n > (int32_t)w - 2 ? (int32_t)w - 2 : n;
+        for (; ph < 240.0f && g > 4.0f; ph += w, g *= f->dub_fb)
+            for (x = 0; x < n; x++)
+                if ((int32_t)ph + x < 240)
+                    fx_wcol((int32_t)ph + x, (float)c0 + (float)x * cpx, (uint32_t)g);
+        fx_label(1, t, C_HI);
+        break;
+    }
+#endif
+    default: break;
+    }
+    cv_oy = 0;
+    cv_blit(0, fx_top() + (uint32_t)top);
 }
 
 /* LOAF BREAKER (0.9.30, FLEXOR: "le plateau géant décalé", the start-up picture's face on its label): VINYL BREAK held,
@@ -1059,14 +1332,15 @@ static void draw_vinyl(const brk_status_t *st, uint32_t now)
         vn_band(st, r * FX_BAND);
 }
 
-/* (drawn in two bands of FX_BAND rows: the canvas is 60 rows) */
+/* (drawn in two bands of FX_PB rows: the canvas is 60 rows) */
 static void draw_fx(int pad, const brk_status_t *st, uint32_t now)
 {
     if (pad == PAD_TAPESTOP && !LB_CUT_VINYL && !(MFX_PADOFF >> 6 & 1)) {   /* (the CUSTOM without its picture: the slice's, as the others) */
         draw_vinyl(st, now);
         return;
     }
-
+    draw_pic_band(pad, st, now, 0);
+    draw_pic_band(pad, st, now, FX_PB);
 }
 
 /* GLOUPI BREAKS: the ARP black key (BKF_ARP; LOAF BREAKER, 11 Nov 2026: DUB back beside it): an OVERLAY effect, held

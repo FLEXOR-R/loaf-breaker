@@ -43,9 +43,19 @@
     render's own voice, sample for sample). `turnall LINE N`: N refused, no more; `turnall LINE e` prints the KICK's cards that change nothing to the ear and say nothing: that is how MORPH's reason, and the WAVE
     heard through STACK's attack, were found. `nh K2 WORDS|-` a card's hint, `waits K2 WORDS|-` its refusal, `ear keep | same WHAT | other WHAT`. Scenarios **turnfree** (every page, twelve states), kickwait,
     stageoff, fxeasy, fxwake, breakmix, mixtabs, chaoswhere, brkcore, thebreak, gapkeep, chainwheel, kickspause.
-  - *A black key held*: the page and its wave stay, its settings on the cards (`foot_pad_hidden()`: every key but VINYL BREAK, which keeps its record). The other keys' pictures are
-    no longer drawn (`blkdraws` counts them); ROLL VIEW (GLO SCREEN K3) had nothing left to do: no card (LAY_NO_HPIC; `set2.rollv` kept as read). So had SYNC's METER and SETUP's KICK EQ,
-    whose assignments the merge had cut: every card of the fifty-three pages and parts was turned both ways to find them. A card that turns nothing is a lie (rule 1): look for it when a page changes.
+  - *A black key held* shows its picture again (25 Dec 2026, VERSION 8, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"). S5 had taken them out on 24 Dec for 3,448 B
+    (LAY_NO_HPIC, gone) and nobody had asked FLEXOR: a picture is a function too, none leaves without their yes. pads.c `pad_pic` says which keys have one: R8 R16 R32 (but ROLL VIEW's WAVE), REV FRZ HLF
+    VNL GAT RND FLT DUB, KBR, ARP, BMX; the others were a name alone on black in 0.9.138, so the page stays (main.c `foot_pad_hidden`), as it does on ARP, KEYS, whichever is held: the key pressed is the one
+    picked and the page says which. The picture (`draw_pic_band`, 240 x 104; `draw_fx_key` the three that are no PAD_*: with them in its switch the build's stack check couldn't read the table's end) is in the middle
+    of the rows the page has (`fx_top`, from pg_top to `pic_end`), those rows cleared when it comes and goes. While it is up the page draws nothing under it (`blkdraws`). ROLL VIEW is GLO, SCREEN's
+    ALGORITHM (`gl_algo`), two boxes under the eight effects, on both builds: ROLL (0; 1, COLOR's, reads as it) or PAGE (2, WAVE until then): FLEXOR's own save has 2, so their rolls leave the page.
+    Scenarios keypics, rollview, heldpage, bkflicker.
+  - *A held key's wave is PERFORM's* (25 Dec 2026, VERSION 8, FLEXOR: "Les waveform grisées doivent être dans le même format que la waveform du mode perform"): nothing grey in R8 R16 R32, REV, FRZ, HLF,
+    DUB, nor in a white key held (keys.c `draw_key_band`). One function draws a column, common.c `wave_full` (the peak its height, the bands its colour, WAVES' style), PERFORM's `cdj_picture` with it. The
+    break in the scope's own columns, 15 a 16th, is app.c `wave_f` (480 x 4, 1,920 B of the pool), measured in `wave_step`'s first pass; pads.c `fx_wcol` draws one, `fx_cpx` columns a pixel (ZOOM), `fx_cms`
+    columns a millisecond at the tempo (REV and HLF run as fast as they are heard). A roll's hits are as wide as its RATE is long, the one playing over a white bar; FREEZE's and a white key's loop repeats,
+    the one playing framed, the playhead in it (a loop wider than the screen a screen at a time; ONE SHOT once); DUB's echoes as far apart as TIME says. Words over a wave are on black (`fx_label`). The Studio has no card for it (it has none for a wheel). SYNC's METER and SETUP's KICK EQ stay out: nothing left to turn,
+    their assignments cut by the merge: every card of the fifty-three pages and parts was turned both ways to find them. A card that turns nothing is a lie (rule 1): look for it when a page changes.
   - *SEL's card, REC's* (`draw_help`, `ui.help` 1, 2): a tap, up in 400 ms alone, opens it once no second tap can come; the same button closes it, anything else closes it and does its
     job. Pressing one lets go of the other's card to come (`sel_card`, `rm_card`: 24 Dec 2026, SEL's opened over REC's strip). A hand that holds one plays: no card. Held longer, no card at the end.
     SEL + REC, ARP, FX, HOME on a page of ROW[] take the click before them with them (`pg_sel`, 25 Dec 2026: SEL tapped, then SEL + ARP, and the card opened over the kick just copied).

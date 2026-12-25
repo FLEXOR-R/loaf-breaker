@@ -64,7 +64,6 @@
 #define LAY_MO_TAB 1      /* MOTION's tab only where one is recorded, no MOT on the keys' grid (S1d, S5) */
 /* (ARP's BLACK, SEL BLK, REC BLK, ASSIGN, REC ASN and HOME K4, and FX with the ARP key held, its MORE: KEYS' and KNOBS' parts and EFFECTS' TAKES
  * since S5a, ui/ovl.c, ui/assign.c. Gone from the source: git show 587802b4:app/ui/ovl.c, assign.c, and main.c for MORE) */
-#define LAY_NO_HPIC 1     /* the pictures of a black key held, but VINYL's, and ROLL VIEW (S5; set2.rollv) */
 #define LAY_NO_DISP 1     /* DISPLAY, SCREEN SET, LIGHTS: in SCREEN and SETUP (S5; set.sfx_*, set.leds read) */
 #define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c gl_draw), SETUP's KICK EQ */
 #define LAY_RST8 1        /* RESET's eight for its twenty-one (S5) */

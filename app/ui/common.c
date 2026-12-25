@@ -835,6 +835,14 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
         cv_rect(x, mid - h, 1, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
     }
 }
+/* a column of the scope's (scope[], wave_f[]: lows, mids, highs, peak) as PERFORM's wave has it: as tall as its peak (g of 256 of it), its colour
+ * the bands' at full brightness, a touch dimmer when quiet. PERFORM's, and a held key's pictures (25 Dec 2026) */
+static void wave_full(int32_t x, int32_t mid, int32_t hm, const uint8_t *v, uint32_t g)
+{
+    int32_t h = (int32_t)((uint32_t)v[3] * (uint32_t)hm * g / (255u * 256u));
+    if (h && (v[0] | v[1] | v[2]))
+        wave_col(x, mid, h, v[0], v[1], v[2], 110u + (uint32_t)v[3] * 145u / 255u, ws_style(), 0);
+}
 /* (0.9.70, FLEXOR: "la petite waveform grise ... stylisée") the strip over the master's wave (screen.c draw_wave): RGB
  * (the start), 3 BAND, BLUE, SERATO, or GREY (as it always was); SYSTEM › DISPLAY's PRESETS. In set.bta_codec (no
  * Bluetooth: its old byte), 0xC0 | it; untagged RGB */
@@ -848,11 +856,12 @@ static uint32_t strip_style(void)
 static void strip_put(uint32_t s) { set.bta_codec = (uint8_t)(0xC0u | s % SS_N); }
 /* (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... une option pour
  * avoir la même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 ROLL VIEW, a roll key held (R8 R16
- * R32): ROLL its grey picture (as ever), COLOR the same picture in WAVE TYPE's colours, WAVE no picture, the page as it
- * was (the break's wave and slices, the knobs still the roll's). set2.rollv */
-enum { RV_ROLL, RV_COLOR, RV_WAVE, RV_N };
-static const char *const RV_NAME[RV_N] = {"ROLL", "COLOR", "WAVE"};
-static uint32_t rv_mode(void) { return set2.rollv < RV_N ? set2.rollv : RV_ROLL; }
+ * R32): ROLL its picture, WAVE no picture, the page as it was (the break's wave and slices, the knobs still the roll's).
+ * COLOR, the picture in WAVE TYPE's colours beside a grey ROLL, until 25 Dec 2026: every held key's wave is PERFORM's now,
+ * a save with it reads ROLL. The next LOAF BREAKER: GLO › SCREEN's ALGORITHM, ROLL or PAGE. set2.rollv */
+enum { RV_ROLL, RV_WAVE = 2 };           /* (1: COLOR's, as ROLL) */
+static const char *const RV_NAME[2] = {"ROLL", "PAGE"};
+static uint32_t rv_mode(void) { return set2.rollv == RV_WAVE ? RV_WAVE : RV_ROLL; }
 static uint16_t skin_rgb(const uint8_t *c, uint32_t pct)   /* a colour at pct % of its brightness */
 {
     return RGB(c[0] * pct / 100u, c[1] * pct / 100u, c[2] * pct / 100u);

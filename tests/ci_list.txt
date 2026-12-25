@@ -177,6 +177,7 @@ dropkpick
 dropppat
 droppick
 rollview
+keypics
 stepbrk
 brkcore
 stepnote

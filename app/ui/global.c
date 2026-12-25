@@ -187,6 +187,16 @@ static void gl_turn(uint32_t p, uint32_t k, int32_t d)
     ui.redraw = p == 2u ? RG_ALL : ui.redraw | RG_BLOCKS | RG_FOOT;
 }
 static int gl_presets(int32_t d) { (void)d; foot_say(pg_part() ? GL_KNOBS : GL_NOTES); return 1; }   /* (GLO never touches the music) */
+static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, its card K3 until 24 Dec; the FX-less CUSTOM's too) */
+{
+    if (pg_part() != 2u)
+        return gl_presets(d);
+    set2.rollv = d > 0 ? RV_WAVE : RV_ROLL;
+    changed();
+    app_say("ROLL VIEW", RV_NAME[d > 0]);
+    ui.redraw |= RG_BLOCKS;
+    return 1;
+}
 static int gl_white(uint32_t i, uint32_t down)
 {
     uint32_t p = pg_part();
@@ -293,25 +303,32 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             for (j = 0; j < 236u; j++) {
                 const uint8_t *w = wave_b[j * 240u / 236u];
                 wave_col(2 + (int32_t)j, 24, w[0] * 7 / 44, w[1], w[2], w[3], 255u, SS_WS[strip_style()], 0);
-                w = wave_b[j * CDJ_Z[set.wzoom % CDJ_ZN] * 10u / 236u];   /* (as much of it as HOME's: ZOOM) */
-                wave_col(2 + (int32_t)j, 56, clamp(w[0], 0, 22), w[1], w[2], w[3], 255u, ws_style(), 0);
+                wave_full(2 + (int32_t)j, 56, 22, wave_f[j * CDJ_Z[set.wzoom % CDJ_ZN] / 12u % WVF_N], 256u);   /* (as PERFORM draws it, ZOOM's) */
             }
             if (glk_get(GLK_WAVES) >= WS_N) {
                 t[0] = 0;
                 text_cat(t, "THE STRIP: ");
                 text_cat(t, SS_NAME[strip_style()]);
-                cv_text(4, 82, &FONT_XS, t, C_GRAY);
+                cv_text(4, 79, &FONT_XS, t, C_GRAY);
             }
             for (j = 0; j < SFX_N - 1u && !LB_CUT_SFX; j++) {
                 uint32_t on = set.sfx_on >> j & 1u;
                 x = 3 + (int32_t)(j % 4u) * 59;
-                y = 96 + (int32_t)(j / 4u) * 25;
+                y = 94 + (int32_t)(j / 4u) * 18;
                 t[0] = (char)('1' + j);
                 t[1] = ' ';
                 t[2] = 0;
                 text_cat(t, SFX_NAME[j + 1u]);
-                cv_rect(x, y, 57, 22, on ? C_HI : C_BLOCK);
-                text_in(x, y, 57, 22, t, on ? C_BLACK : C_GRAY, 0, 0);
+                cv_rect(x, y, 57, 16, on ? C_HI : C_BLOCK);
+                text_in(x, y, 57, 16, t, on ? C_BLACK : C_GRAY, 0, 0);
+            }
+            y = LB_CUT_SFX ? 98 : 131;
+            cv_text(4, y + 4, &FONT_XS, GL_ROLLV, C_GRAY);   /* (what R8, R16, R32 held show) */
+            for (j = 0; j < 2u; j++) {
+                uint32_t on = (rv_mode() == RV_WAVE) == j;
+                x = 121 + (int32_t)j * 59;
+                cv_rect(x, y, 57, 17, on ? C_HI : C_BLOCK);
+                text_in(x, y, 57, 17, RV_NAME[j], on ? C_BLACK : C_GRAY, 0, 0);
             }
         }
         cv_oy = 0;
@@ -319,7 +336,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
     }
 }
 static const page_t GL_DOOR = {.say = GL_SAY, .name = gl_name, .value = gl_value, .wait = gl_wait, .turn = gl_turn, .presets = gl_presets,
-    .algo = gl_presets, .white = gl_white, .lit = gl_lit, .draw = gl_draw};
+    .algo = gl_algo, .white = gl_white, .lit = gl_lit, .draw = gl_draw};
 
 /* BREAK TIME: REC + SELECT, any page, and the BTM key (main.c, held.c) */
 static const char *const BT_NAME[4] = {"NORMAL", "HALF", "HALF FAST", "DOUBLE"};

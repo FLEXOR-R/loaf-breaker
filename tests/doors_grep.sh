@@ -13,7 +13,7 @@ python3 - <<'P'
 import re, sys
 from pathlib import Path
 FEW = {"autogain.c": 1, "common.c": 9, "fx.c": 1, "home.c": 1, "host.c": 2, "kick.c": 10, "kick2.c": 1, "kickpage.c": 6,
-       "kkeys.c": 4, "motion.c": 2, "perc.c": 1, "scene.c": 1, "screen.c": 2, "seq.c": 6, "studio.c": 4, "track.c": 2}
+       "kkeys.c": 4, "motion.c": 2, "perc.c": 1, "scene.c": 1, "screen.c": 1, "seq.c": 6, "studio.c": 4, "track.c": 2}
 GONE = """track_turn track_value track_pick draw_track kick_cards perc_cards perc_kname perc_turn perc_value draw_kick_classic big_card KCLS_R
  KVIEW_R PBIG_R BMX_PAGE selk_assign_k kstyle_turn easy_no draw_fx_band drawn_page""".split()
 OWN = {"PG_NONE", "PG_LEFT", "PG_ASK"}   # (page.h's own, no page)

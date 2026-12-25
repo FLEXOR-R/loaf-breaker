@@ -353,6 +353,9 @@
   - *To feel on the FM-1*: a new FM-1 has CHAOS at 40 % and its key's switch off: CHAOS turned on its page says NOT HEARD: OFF BY THE CHS KEY, where TEST 3 let it be heard at once. If a stranger stumbles on it, the start is what should change (CHAOS ON), not the rule.
   - *Proved, in the simulator*: on f4c792cb (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
     times, nothing that says NOT HEARD was heard, nothing that says nothing was silent (scenario turnfree); then in version 4's merge, where the whole list passes.
+- **VERSION 8: the black keys' pictures are back** (25 Dec 2026, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): ui.md, *A black key held*; and their waves, a white key's too, are PERFORM's ("Les waveform grisées doivent être dans le même format que la waveform du mode perform"): ui.md, *A held key's
+  wave is PERFORM's*. On both, the public one and the BLACK (VERSION 8 too). The public one 567,316 B (14,248 free), SRAM 28,152 B free, the six breaks in it; the BLACK
+  558,176 B (23,388 free), SRAM 31,680 B free. In the simulator: every scenario of both, FLEXOR's save of 23 Dec in the BLACK (its rolls keep the page, the other keys show theirs).
 - **VERSION 7: FLEXOR's six breaks** (25 Dec 2026): breaks.md, *THE SIX, FLEXOR'S*. The BLACK keeps its own breaks and stays VERSION 6.
 - **VERSION 6: HOME's SELECT is the tempo again, and a drum turned is heard** (25 Dec 2026): ui.md, *HOME'S THREE WHEELS*; drums.md, *A drum turned is heard*.
 - **VERSION 5: a window at the first start, a TUTORIAL of eighteen steps, and no pattern written on a new FM-1** (25 Dec 2026; FLEXOR's words and the whole of it: ui.md, *THE FIRST

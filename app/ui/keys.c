@@ -157,13 +157,9 @@ static int key_custom(int key)           /* the key has settings of its own (a d
     return ks->len != 3u || ks->pitch || ks->start >> 4 || ks->mode != KEY_LOOP;
 }
 
-/* the held key's view: its loop window zoomed to the strip's width, the part this repeat has played lit, the
- * playhead, the slice lines inside it, and a counter of repeats along the bottom */
-#define KW_X 4
-#define KW_N 232                         /* columns of waveform */
-static uint8_t key_px[KW_N];             /* the window's shape (cached: it changes with the key or its settings) */
-static uint32_t key_px_sig;
-
+/* the held key's view (25 Dec 2026, FLEXOR: "Les waveform grisées doivent être dans le même format que la waveform du mode perform"): its loop
+ * again and again as PERFORM draws the wave (pads.c fx_wcol), the repeat playing framed, the playhead in it, a tick at each slice;
+ * a loop wider than the screen a screen at a time */
 static void key_window(const brk_break_t *b, int key, float *lo, float *w)   /* (as the engine's key_begin) */
 {
     const brk_keyset_t *ks = &set.keys[key & 15];
@@ -174,119 +170,91 @@ static void key_window(const brk_break_t *b, int key, float *lo, float *w)   /* 
         *w = 32.0f;
 }
 
-static void draw_key_band(int key, const brk_status_t *st, uint32_t now, int32_t top)
+static void draw_key_band(int key, const brk_status_t *st, int32_t top)
 {
     const brk_break_t *b = brk_get_break();
     const brk_keyset_t *ks = &set.keys[key & 15];
-    const brk_slicefx_t *own;
+    const brk_slicefx_t *own = KEYL ? 0 : slx_own(key);
+    const char *mode = BRK_KEY_MODE_NAME[ks->mode % BRK_KEY_MODES];
     char t[24], v[16];
-    float lo, w, ph;
-    uint32_t c, sig, len;
-    int32_t px = -1, x, live;
-    (void)now;
-    cv_begin(240, FX_BAND, C_BLACK);
+    float lo, w, cpx = fx_cpx(), cw, c0, x0, ph;
+    int32_t x, a, z, cur = 0, n;
+    uint32_t c;
+    int live = st->key == key, once = ks->mode % BRK_KEY_MODES == KEY_ONESHOT;
+    cv_begin(240, FX_PB, C_BLACK);
     cv_oy = -top;                        /* (this band's rows of the picture) */
-    if (!b || !b->len || !b->pcm) {
-        cv_oy = 0;
-        cv_blit(0, FX_Y + (uint32_t)top);
-        return;
-    }
-    len = b->len;
-    key_window(b, key, &lo, &w);
-    sig = (uint32_t)lo ^ (uint32_t)w << 9 ^ len << 3 ^ (uint32_t)key << 27;
-    if (sig != key_px_sig) {             /* the window's shape: the peak of each column (wrapping round the end) */
-        key_px_sig = sig;
-        for (c = 0; c < KW_N; c++) {
-            uint32_t i0 = (uint32_t)(lo + w * (float)c / (float)KW_N);
-            uint32_t i1 = (uint32_t)(lo + w * (float)(c + 1u) / (float)KW_N);
-            uint32_t i, stp = (i1 - i0) / 24u + 1u, pk = 0u;
-            for (i = i0; i <= i1; i += stp) {
-                int32_t a = b->pcm[i % len];
-                uint32_t m = (uint32_t)(a < 0 ? -a : a);
-                if (m > pk)
-                    pk = m;
+    if (b && b->len && b->pcm) {
+        key_window(b, key, &lo, &w);
+        c0 = lo * (float)WVF_N / (float)b->len;
+        cw = w * (float)WVF_N / ((float)b->len * cpx);   /* (a repeat, in pixels) */
+        n = once ? 1 : (int32_t)(240.0f / cw);
+        ph = live ? (st->key_rev ? 1.0f - st->key_phase : st->key_phase) * cw : 0.0f;
+        if (n < 1)
+            n = 1;
+        else if (live && !once)
+            cur = (int32_t)st->key_n % n;
+        x0 = cw > 240.0f ? -240.0f * (float)(int32_t)(ph / 240.0f) : 0.0f;
+        for (; x0 < 240.0f; x0 += cw) {
+            a = (int32_t)(x0 + (x0 < 0.0f ? -0.5f : 0.5f));
+            z = (int32_t)(x0 + cw + 0.5f);
+            for (x = a < 0 ? 0 : a; x < z && x < 240; x++)
+                fx_wcol(x, c0 + (float)(x - a) * cpx, 256u);
+            for (c = 0; c < b->nslices; c++) {   /* (the slices inside it) */
+                float rel = (float)b->slice[c] - lo;
+                rel += rel <= 0.0f ? (float)b->len : 0.0f;
+                if (rel < w)
+                    cv_rect(a + (int32_t)(rel / w * cw), FX_H - 6, 1, 6, C_GRAY);
             }
-            key_px[c] = (uint8_t)(pk * 28u / 32768u);
+            if (cur-- == 0 && live) {    /* (this one plays) */
+                cv_rect(a, 0, z - a, 2, C_WHITE);
+                cv_rect(a, FX_H - 2, z - a, 2, C_WHITE);
+                cv_rect(a, 0, 1, FX_H, C_WHITE);
+                cv_rect(z - 1, 0, 1, FX_H, C_WHITE);
+                cv_rect(a + (int32_t)ph, 2, 2, FX_H - 4, C_HI);
+            }
+            if (once)
+                break;
         }
-    }
-    live = st->key == key;
-    ph = live ? st->key_phase : 0.0f;
-    if (live) {                          /* the playhead, while it is inside the window */
-        float rel = st->pos - lo;
-        if (rel < 0.0f)
-            rel += (float)len;
-        if (rel >= 0.0f && rel < w)
-            px = (int32_t)(rel / w * (float)KW_N);
-    }
-    /* the title: KEY 5, its length and mode; on the right its pitch */
-    t[0] = 0;
-    text_cat(t, "KEY ");
-    int_text(key + 1, v);
-    text_cat(t, v);
-    text_cat(t, " ");
-    if (KEYL) {                  /* the effect layer: the slice's effect */
-        const brk_slicefx_t *sf = &set.slx[key & 15];
-        text_cat(t, "FX");
-        x = cv_text(6, 0, &FONT_B, t, C_HI);
+        /* its name, length and mode; its slice's own effect; on the right its pitch */
         t[0] = 0;
-        text_cat(t, BRK_SLX_NAME[sf->type < BRK_SLX ? sf->type : 0]);
-        if (sf->level < 100u) {
-            text_cat(t, "  LEVEL ");
-            pct_text((float)sf->level * 0.01f, v);
+        text_cat(t, "KEY ");
+        int_text(key + 1, v);
+        text_cat(t, v);
+        if (KEYL)                        /* the effect layer: the slice's effect */
+            text_cat(t, " FX");
+        else {
+            text_cat(t, " ");
+            sixteenths_text(BRK_KEY_SLICES[ks->len % BRK_KEY_LENS] * key_sps(b), v);
             text_cat(t, v);
         }
-        cv_text(x + 8, 4, &FONT_XS, t, sf->type ? C_AMB : C_GRAY);
-    } else {
-        const char *mode = BRK_KEY_MODE_NAME[ks->mode % BRK_KEY_MODES];
-        sixteenths_text(BRK_KEY_SLICES[ks->len % BRK_KEY_LENS] * key_sps(b), v);
-        text_cat(t, v);
-        x = cv_text(6, 0, &FONT_B, t, C_HI) + 8;
+        x = fx_label(1, t, C_HI);
+        if (KEYL)
+            own = &set.slx[key & 15];
         t[0] = 0;
-        if ((own = slx_own(key)) != 0) {   /* (its slice's own, HOME's LV: heard each time it plays; the mode is on its card too) */
-            text_cat(t, own->type && own->type < BRK_SLX ? BRK_SLX_NAME[own->type] : "LEVEL");
+        if (own) {                       /* (its slice's own, HOME's LV: heard each time it plays; the mode is on its card too) */
+            text_cat(t, own->type && own->type < BRK_SLX ? BRK_SLX_NAME[own->type] : KEYL ? BRK_SLX_NAME[0] : "LEVEL");
             if (own->level < 100u) {
                 text_cat(t, " ");
                 pct_text((float)own->level * 0.01f, v);
                 text_cat(t, v);
             }
         }
-        if (!own || x + text_w(&FONT_XS, mode) + 8 + text_w(&FONT_XS, t) < (ks->pitch ? 196 : 234))
-            x = cv_text(x, 4, &FONT_XS, mode, C_GRAY) + 8;
-        cv_text(x, 4, &FONT_XS, t, C_AMB);
-    }
-    if (ks->pitch) {
-        key_knob_value(key, 1, v);
-        cv_text(234 - text_w(&FONT_T, v), 2, &FONT_T, v, C_AMB);
-    }
-    /* the window: played this repeat lit (from the right when backwards), the rest dim */
-    for (c = 0; c < KW_N; c++) {
-        int32_t h = key_px[c];
-        int lit = live && (st->key_rev ? (int32_t)c >= px : (int32_t)c <= px) && px >= 0;
-        cv_rect(KW_X + (int32_t)c, FX_MID - 4 - h, 1, 2 * h + 1, lit ? C_HI : C_DIM);
-    }
-    for (c = 1; c <= b->nslices; c++) {  /* the slice lines inside the window */
-        float rel = (float)b->slice[c % b->nslices] - lo;
-        if (rel <= 0.0f)
-            rel += (float)len;
-        if (rel > 0.0f && rel < w)
-            cv_rect(KW_X + (int32_t)(rel / w * (float)KW_N), 22, 1, 5, C_GRAY);
-    }
-    if (px >= 0)
-        cv_rect(KW_X + px, 20, 2, 70, C_WHITE);
-    /* the bottom: this repeat's progress, then a dot for each repeat (sixteen, then round again) */
-    cv_rect(KW_X, 88, (int32_t)(ph * 120.0f), 3, live ? C_HI : C_LINE);
-    cv_rect(KW_X + (int32_t)(ph * 120.0f), 88, 120 - (int32_t)(ph * 120.0f), 3, C_BLOCK);
-    for (c = 0; c < 16u; c++) {
-        int on = live && c <= (uint32_t)(st->key_n % 16u);
-        cv_rect(130 + (int32_t)c * 7, 86, 5, 6, on ? (c == st->key_n % 16u ? C_WHITE : C_AMB) : C_BLOCK);
+        if (!KEYL && (!own || x + text_w(&FONT_XS, mode) + 12 + text_w(&FONT_XS, t) < (ks->pitch ? 190 : 236)))
+            x = fx_label(x, mode, C_GRAY);
+        if (t[0])
+            fx_label(x, t, C_AMB);
+        if (ks->pitch) {
+            key_knob_value(key, 1, v);
+            fx_label(-1, v, C_AMB);
+        }
     }
     cv_oy = 0;
-    cv_blit(0, FX_Y + (uint32_t)top);
+    cv_blit(0, fx_top() + (uint32_t)top);
 }
 
-/* (drawn in two bands of FX_BAND rows: the canvas is 60 rows) */
-static void draw_key(int key, const brk_status_t *st, uint32_t now)
+/* (drawn in two bands of FX_PB rows: the canvas is 60 rows) */
+static void draw_key(int key, const brk_status_t *st)
 {
-    draw_key_band(key, st, now, 0);
-    draw_key_band(key, st, now, FX_BAND);
+    draw_key_band(key, st, 0);
+    draw_key_band(key, st, FX_PB);
 }

@@ -2037,8 +2037,11 @@ static int32_t page_sk(uint32_t i)
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }
-static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus != PAD_TAPESTOP; }   /* (24 Dec 2026: any key's: the page stays,
-                                          * its picture running; VINYL BREAK alone has its record) */
+static int foot_pad_hidden(void)          /* (25 Dec 2026: the keys that have a picture show it again, over any page but KEYS, where a key pressed is
+                                          * the one picked: the page says which) */
+{
+    return ui.pad_focus >= 0 && (!pad_pic(ui.pad_focus) || pg_row() == R_KY);
+}
 static int32_t foot_pad(void) { return ui.shown >= 0 ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
 static uint8_t fc_mask;                  /* (the cards framed at the last draw, a bit each: the probe fctx) */
 static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
@@ -2606,10 +2609,13 @@ void app_frame(void)
             want = (int16_t)(-1 - (int)ui.help);
         else if (kt >= 0 && (ui.key_turned || now - ui.key_since >= KEY_SHOW_MS))
             want = (int16_t)(100 + kt);
-        else if (ui.pad_focus >= 0 && !foot_pad_hidden())   /* (2 Dec 2026: ROLL VIEW WAVE, a roll's no picture) */
+        else if (ui.pad_focus >= 0 && !foot_pad_hidden())
             want = ui.pad_focus;
         if (want != ui.shown) {
-            if (want < -1 || ui.shown < -1)
+            int a = want >= 0 && want < 100, b0 = ui.shown >= 0 && ui.shown < 100;   /* (a black key's picture, and the one before it) */
+            if (a != b0 || (a && (want == PAD_TAPESTOP || ui.shown == PAD_TAPESTOP)))
+                lcd_fill(0, pg_top(), 240, pic_end() - pg_top(), C_BLACK);
+            else if (want < -1 || ui.shown < -1)
                 lcd_fill(0, pg_top(), 240, 192u - pg_top(), C_BLACK);
             else if ((want >= 0) != (ui.shown >= 0))
                 lcd_fill(0, 86, 240, 106, C_BLACK);
@@ -2739,7 +2745,7 @@ void app_frame(void)
         draw_wave(&st, b);
     if (ui.redraw & RG_FX) {
         if (ui.shown >= 100)
-            draw_key(ui.shown - 100, &st, now);
+            draw_key(ui.shown - 100, &st);
         else if (ui.shown >= 0)
             draw_fx(ui.shown, &st, now);
         else

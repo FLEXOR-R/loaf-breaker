@@ -37,7 +37,7 @@
   A tap means what it means on the page where the finger went down (`rm_sel`'s bit 1), whatever comes before it is up: REC, HOME in one roll on SEQ records, REC, SEQ from another page
   doesn't; a slice played while REC goes down on SEQ doesn't take the record away; and REC's card, as SEL's, never opens over a hand that has gone on (a key or a button meanwhile). Scenario recrule.
   One locked at a time, SEL or REC; a press of one lets go of the other. FLEXOR's older words below on REC MODE say how it came: the gesture they asked for is now everybody's.
-  A key held, any page: its picture no longer comes over the page (VINYL BREAK's record excepted), its settings are the cards, and they turn as a page's do (25 Dec 2026, ui.md, *A knob turns*: lit whatever is
+  A key held, any page: its picture over the page where it has one (25 Dec 2026, back: ui.md, *A black key held*), its settings are the cards, and they turn as a page's do (25 Dec 2026, ui.md, *A knob turns*: lit whatever is
   off, NOT HEARD: said by the header, grey where the page's own card refuses: held.c `bk_card`; SHR's LANDS with a SHUFFLE, BSQ's row on THE BREAK). Scenarios recrule, reclayer, heldpage (the
   forty-four functions on five pages: the same pixels with the finger down).
 - **A slice's own effect has no page any more** (24 Dec 2026, the next LOAF BREAKER, the plan's 5.3; lb_layout.h
@@ -114,12 +114,12 @@
   and REC BLK (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon sur sel black et rec"), OCT- / OCT+
   pressed pick themselves (ui.bk_sel 11 / 12, main.c's OCT block), as a black key there does: no pitch, no function.
   Scenario octkeys.
-- ROLL VIEW (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
+- ROLL VIEW (the next LOAF BREAKER, 25 Dec 2026: on GLO › SCREEN's ALGORITHM, ROLL or PAGE, every held key's wave PERFORM's: ui.md, *A held key's wave is PERFORM's*; what follows is 0.9.138's) (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même ... la
   même vue du roll mais avec une waveform custom"): SYSTEM › SCREEN FX K3 (empty since 0.9.97), set2.rollv, common.c
   `RV_*` / `rv_mode`: ROLL the grey picture (as ever), COLOR pads.c `fx_slice_col` (wave_col over wave_b's columns of the
   slice's span, WAVE TYPE's style, the hit playing a white mark under it), WAVE main.c `foot_pad_hidden` (a roll held
   sets no ui.shown: the page and its strip stay) and `foot_pad` (the foot, fc_ctx and draw_foot's EDIT branch read the
-  hidden roll's knobs). Probes rollv shown; scenario rollview.
+  hidden roll's knobs). Probes rollv shown; scenario rollview. (The next LOAF BREAKER: GLO, SCREEN, ALGORITHM, since 25 Dec 2026.)
 - The black keys held, their settings (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ...
   utiliser le knob K1 ... où que je sois pour changer les moves de shred ... comme par exemple je peux naviguer dans le
   menu arp à partir de la touche noire, tous les paramètres où c'est pertinent"): pads.c PAD_KNOB DST DISTO, DRV DRIVE,

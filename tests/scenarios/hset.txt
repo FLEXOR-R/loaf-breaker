@@ -54,10 +54,14 @@ expect footsay 1
 sum same PRESETS ON SCREEN
 wait 1700
 expect footsay 0
+# ALGORITHM is ROLL VIEW there (25 Dec 2026), there and back
+turn ALGO 1 10
+wait 100
+expect rollv 2
 turn ALGO -1 10
 wait 100
-expect footsay 1
-sum same ALGORITHM ON SCREEN
+expect rollv 0
+sum same ROLL VIEW BACK
 tapkey w8
 tapkey w15
 wait 200

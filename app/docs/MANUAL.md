@@ -340,8 +340,11 @@ A key alone, a key with **SEL** held or locked, a key with **REC**. With SEL the
 
 They are yours to change on **ARP › KEYS** (§6), from the forty-four below. An FM-1 that played LOAF BREAKER before keeps its own.
 
-![R16 held: the page goes on, the key's settings on the cards](img/pad-roll.png "A roll held")
+![R16 held: the slice it rolls, the hit playing lit, its settings on the cards](img/pad-roll.png "A roll held")
 ![VINYL BREAK held: the record slows down](img/pad-vinyl.png "VINYL BREAK held")
+
+**A key held shows what it does** over the page: the slice a roll repeats, REV running backwards, GAT's gates, FLT's curve, DUB's echoes,
+VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 have the choice, on **GLO › SCREEN** (§13).
 
 ### On the break
 
@@ -881,7 +884,7 @@ knob and the room is YOURS, kept at the far right of PRESETS while you try the o
 
 ## 13. GLO: the machine
 
-Nothing here touches the music. PRESETS and ALGORITHM have nothing to do on the first three tabs.
+Nothing here touches the music. PRESETS has nothing to do on the first three tabs, ALGORITHM on SCREEN alone.
 
 ### SYNC
 
@@ -916,6 +919,9 @@ A light off does nothing here; a glow, it does something; brighter, it is assign
 
 K1 **SKIN**, twenty-four of them. K2 **WAVES**, their colours: RGB, SERATO, 3 BAND, BLUE. K3 **ZOOM**, half a bar to two bars of them. K4
 **EFFECT**: CRT, VHS, GRAIN, RGB, SHAKE, STROBE, 8-BIT, LOAF LORD; white keys 1–8 put several on at once.
+
+**ALGORITHM** is **ROLL VIEW**, what R8 R16 R32 show while you hold them: ROLL, the slice repeating, or PAGE, no picture, the
+page stays.
 
 ### RESET
 

@@ -244,6 +244,7 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define KY_FIRST "YOURS FIRST: K1"       /* (FUNCTION on CHOPPAH's or FLEXOR's keys, while YOURS holds the player's: it would be written over) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
+#define GL_ROLLV "ALGORITHM: ROLL VIEW"
 #define GL_EXT "THE CLOCK COMING IN SETS IT"
 #define GL_TAP "WHITE KEYS: TAP THE TEMPO"
 #define GL_NOCLK "ON, NO CLOCK YET"

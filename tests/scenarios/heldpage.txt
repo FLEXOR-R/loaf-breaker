@@ -1,7 +1,8 @@
-# A BLACK KEY HELD LEAVES THE PAGE WHERE IT IS (24 Dec 2026, SPEC 2.0, 3.2, 3.3): the forty-four functions of the grid, each held on key 1
-# on PERFORM, PATTERN, DIST, DROP and LEVELS: the picture has the same pixels with the finger down as with it up (in 0.9.138 it went
-# black for the key's own); VNL alone keeps its record and its face. A switch (DRV, DST ..) stays as the key left it: looked at held,
-# then let go; one that plays (KCK SNR HAT CLP), once its sound and LEVELS' meters are over
+# A BLACK KEY HELD: ITS PICTURE, OR THE PAGE WHERE IT IS (24 Dec 2026, SPEC 2.0, 3.2, 3.3; 25 Dec 2026, FLEXOR: "On a perdu en chemin les effets
+# visuels des touches noires"): the forty-four functions of the grid, each held on key 1 on PERFORM, PATTERN, DIST, DROP and LEVELS. The
+# fourteen that have a picture show it (R8 R16 R32 REV FRZ HLF VNL GAT RND FLT DUB KBR BMX ARP; keypics.txt); with the others the page has the
+# same pixels with the finger down as with it up (in 0.9.138 it went black for the key's own name). A switch (DRV, DST ..) stays as the key
+# left it: looked at held, then let go; one that plays (KCK SNR HAT CLP), once its sound and LEVELS' meters are over
 #   app/build/host/loaf-breaker_host tests/scenarios/heldpage.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -16,7 +17,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R8
+pix other R8
 bkput 1 R16
 wait 60
 key b0 down
@@ -24,7 +25,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R16
+pix other R16
 bkput 1 R32
 wait 60
 key b0 down
@@ -32,7 +33,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R32
+pix other R32
 bkput 1 REV
 wait 60
 key b0 down
@@ -40,7 +41,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same REV
+pix other REV
 bkput 1 FRZ
 wait 60
 key b0 down
@@ -48,7 +49,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FRZ
+pix other FRZ
 bkput 1 HLF
 wait 60
 key b0 down
@@ -56,7 +57,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same HLF
+pix other HLF
 bkput 1 VNL
 wait 60
 key b0 down
@@ -72,7 +73,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same GAT
+pix other GAT
 bkput 1 RND
 wait 60
 key b0 down
@@ -80,7 +81,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same RND
+pix other RND
 bkput 1 FLT
 wait 60
 key b0 down
@@ -88,7 +89,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FLT
+pix other FLT
 bkput 1 DUB
 wait 60
 key b0 down
@@ -96,7 +97,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same DUB
+pix other DUB
 bkput 1 KBR
 wait 60
 key b0 down
@@ -104,7 +105,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same KBR
+pix other KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -168,7 +169,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BMX
+pix other BMX
 key b0 down
 wait 60
 key b0 up
@@ -180,7 +181,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same ARP
+pix other ARP
 bkput 1 NTE
 wait 60
 key b0 down
@@ -448,7 +449,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R8
+pix other R8
 bkput 1 R16
 wait 60
 key b0 down
@@ -456,7 +457,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R16
+pix other R16
 bkput 1 R32
 wait 60
 key b0 down
@@ -464,7 +465,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R32
+pix other R32
 bkput 1 REV
 wait 60
 key b0 down
@@ -472,7 +473,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same REV
+pix other REV
 bkput 1 FRZ
 wait 60
 key b0 down
@@ -480,7 +481,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FRZ
+pix other FRZ
 bkput 1 HLF
 wait 60
 key b0 down
@@ -488,7 +489,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same HLF
+pix other HLF
 bkput 1 VNL
 wait 60
 key b0 down
@@ -504,7 +505,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same GAT
+pix other GAT
 bkput 1 RND
 wait 60
 key b0 down
@@ -512,7 +513,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same RND
+pix other RND
 bkput 1 FLT
 wait 60
 key b0 down
@@ -520,7 +521,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FLT
+pix other FLT
 bkput 1 DUB
 wait 60
 key b0 down
@@ -528,7 +529,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same DUB
+pix other DUB
 bkput 1 KBR
 wait 60
 key b0 down
@@ -536,7 +537,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same KBR
+pix other KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -600,7 +601,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BMX
+pix other BMX
 key b0 down
 wait 60
 key b0 up
@@ -612,7 +613,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same ARP
+pix other ARP
 bkput 1 NTE
 wait 60
 key b0 down
@@ -880,7 +881,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R8
+pix other R8
 bkput 1 R16
 wait 60
 key b0 down
@@ -888,7 +889,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R16
+pix other R16
 bkput 1 R32
 wait 60
 key b0 down
@@ -896,7 +897,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R32
+pix other R32
 bkput 1 REV
 wait 60
 key b0 down
@@ -904,7 +905,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same REV
+pix other REV
 bkput 1 FRZ
 wait 60
 key b0 down
@@ -912,7 +913,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FRZ
+pix other FRZ
 bkput 1 HLF
 wait 60
 key b0 down
@@ -920,7 +921,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same HLF
+pix other HLF
 bkput 1 VNL
 wait 60
 key b0 down
@@ -936,7 +937,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same GAT
+pix other GAT
 bkput 1 RND
 wait 60
 key b0 down
@@ -944,7 +945,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same RND
+pix other RND
 bkput 1 FLT
 wait 60
 key b0 down
@@ -952,7 +953,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FLT
+pix other FLT
 bkput 1 DUB
 wait 60
 key b0 down
@@ -960,7 +961,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same DUB
+pix other DUB
 bkput 1 KBR
 wait 60
 key b0 down
@@ -968,7 +969,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same KBR
+pix other KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -1032,7 +1033,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BMX
+pix other BMX
 key b0 down
 wait 60
 key b0 up
@@ -1044,7 +1045,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same ARP
+pix other ARP
 bkput 1 NTE
 wait 60
 key b0 down
@@ -1312,7 +1313,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R8
+pix other R8
 bkput 1 R16
 wait 60
 key b0 down
@@ -1320,7 +1321,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R16
+pix other R16
 bkput 1 R32
 wait 60
 key b0 down
@@ -1328,7 +1329,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R32
+pix other R32
 bkput 1 REV
 wait 60
 key b0 down
@@ -1336,7 +1337,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same REV
+pix other REV
 bkput 1 FRZ
 wait 60
 key b0 down
@@ -1344,7 +1345,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FRZ
+pix other FRZ
 bkput 1 HLF
 wait 60
 key b0 down
@@ -1352,7 +1353,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same HLF
+pix other HLF
 bkput 1 VNL
 wait 60
 key b0 down
@@ -1368,7 +1369,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same GAT
+pix other GAT
 bkput 1 RND
 wait 60
 key b0 down
@@ -1376,7 +1377,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same RND
+pix other RND
 bkput 1 FLT
 wait 60
 key b0 down
@@ -1384,7 +1385,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FLT
+pix other FLT
 bkput 1 DUB
 wait 60
 key b0 down
@@ -1392,7 +1393,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same DUB
+pix other DUB
 bkput 1 KBR
 wait 60
 key b0 down
@@ -1400,7 +1401,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same KBR
+pix other KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -1464,7 +1465,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BMX
+pix other BMX
 key b0 down
 wait 60
 key b0 up
@@ -1476,7 +1477,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same ARP
+pix other ARP
 bkput 1 NTE
 wait 60
 key b0 down
@@ -1744,7 +1745,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R8
+pix other R8
 bkput 1 R16
 wait 60
 key b0 down
@@ -1752,7 +1753,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R16
+pix other R16
 bkput 1 R32
 wait 60
 key b0 down
@@ -1760,7 +1761,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same R32
+pix other R32
 bkput 1 REV
 wait 60
 key b0 down
@@ -1768,7 +1769,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same REV
+pix other REV
 bkput 1 FRZ
 wait 60
 key b0 down
@@ -1776,7 +1777,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FRZ
+pix other FRZ
 bkput 1 HLF
 wait 60
 key b0 down
@@ -1784,7 +1785,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same HLF
+pix other HLF
 bkput 1 VNL
 wait 60
 key b0 down
@@ -1800,7 +1801,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same GAT
+pix other GAT
 bkput 1 RND
 wait 60
 key b0 down
@@ -1808,7 +1809,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same RND
+pix other RND
 bkput 1 FLT
 wait 60
 key b0 down
@@ -1816,7 +1817,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same FLT
+pix other FLT
 bkput 1 DUB
 wait 60
 key b0 down
@@ -1824,7 +1825,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same DUB
+pix other DUB
 bkput 1 KBR
 wait 60
 key b0 down
@@ -1832,7 +1833,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same KBR
+pix other KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -1896,7 +1897,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BMX
+pix other BMX
 key b0 down
 wait 60
 key b0 up
@@ -1908,7 +1909,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same ARP
+pix other ARP
 bkput 1 NTE
 wait 60
 key b0 down

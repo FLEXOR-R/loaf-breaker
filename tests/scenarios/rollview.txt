@@ -1,6 +1,7 @@
-# LOAF BREAKER (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même"; 24 Dec 2026, the next
-# LOAF BREAKER: ROLL VIEW's WAVE for every key, its two others and its knob gone): a roll held keeps the page and its wave, its knobs on
-# the cards: K1 its RATE. A save with another ROLL VIEW plays and looks the same, and keeps its value. Key 1 is R8 (the layout).
+# LOAF BREAKER (2 Dec 2026, FLEXOR: "quand j'appuie sur les rolls des touches noires j'ai la waveform quand même et pas forcément la
+# représentation visuelle grise du roll ... la même vue du roll mais avec une waveform custom"; 25 Dec 2026: "On a perdu en chemin les effets
+# visuels des touches noires": the pictures back, and this setting with them): GLO, SCREEN, ALGORITHM: ROLL VIEW: ROLL (the picture, in PERFORM's
+# colours since the same day), PAGE (2: no picture, the page as it was, the cards still the roll's). Key 1 is R8 (the layout).
 #   app/build/host/loaf-breaker_host tests/scenarios/rollview.txt app/build/scenarios
 wait 4200
 tap PLAY
@@ -8,26 +9,56 @@ wait 600
 expect rollv 0
 key b0 down
 wait 300
-expect shown -1
+expect shown 0
+shot rollview_roll.png
 # (2 Dec 2026, FLEXOR: "si ça fait doublon superposé ... pas besoin de considérer visuellement le drum filter comme un
 # paramètre de contexte"): on HOME a roll's K3 DRUM FLT is HOME's own: not framed; K1 RATE, K2 START (6 Dec 2026), K4 DECAY are
 expect fctx 11
+key b0 up
+wait 200
+expect shown -1
+pg SCREEN
+wait 300
+turn ALGO -1 60
+wait 100
+expect rollv 0
+turn ALGO 1 60
+wait 100
+expect rollv 2
+expect_msg ROLL VIEW
+shot rollview_page.png
+pg PERFORM
+wait 300
+key b0 down
+wait 300
+expect shown -1
+expect fctx 11
 shot rollview_wave.png
+# the knobs still the roll's: K1 its RATE
 turn K1 1 60
 wait 100
 expect rdiv0 >-1
 key b0 up
 wait 200
 expect shown -1
+# PAGE is the rolls' alone: another key's picture is there
+bkput 1 GAT
+wait 100
+key b0 down
+wait 300
+expect shown 7
+key b0 up
+wait 200
+# back to ROLL, one detent; the three other tabs of GLO: ALGORITHM does nothing to it
+pg SCREEN
+wait 300
+turn ALGO -1 60
+wait 100
+expect rollv 0
+pg SYNC
+wait 300
+turn ALGO 1 60
+wait 100
 expect rollv 0
 tap PLAY
 wait 300
-# its card is out of GLO, SCREEN; what is saved stays
-texts
-pg SCREEN
-wait 400
-expect_text EFFECT
-expect_no_text ROLL VIEW
-turn K3 2 60
-wait 100
-expect rollv 0

@@ -598,8 +598,8 @@ typedef struct {
                                           * souhaite") the breaks' order, the site's BREAKS page's: BORD_TAG, how many */
     char bord[24][12];                   /* their names in that order (names, not numbers: a break sent again keeps its
                                           * place); those not named come after, in the FM-1's own order (bord_list) */
-    uint8_t rollv;                       /* (2 Dec 2026, FLEXOR) SYSTEM › SCREEN FX K3 ROLL VIEW: 0 ROLL (as ever), 1 COLOR,
-                                          * 2 WAVE (rv_*, common.c) */
+    uint8_t rollv;                       /* (2 Dec 2026, FLEXOR) SYSTEM › SCREEN FX K3 ROLL VIEW: 0 ROLL (1, COLOR until 25 Dec
+                                          * 2026, reads as it), 2 PAGE, WAVE until then (rv_*, common.c) */
     uint8_t plpk;                        /* (2 Dec 2026) BRK SEQ's PICK on its built-in presets (one for all of them; BP1-BP16
                                           * each their own, in gaps bits 1-2): brk.h BRK_PL_PICKS, 0 FIRST */
     uint8_t sw[2];                       /* (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou
@@ -3915,6 +3915,19 @@ static uint32_t brk_pick_t;
 static uint8_t wave_px[240];             /* the waveform's height per column, for the screen */
 static uint8_t wave_b[240][4] PLAT_POOL; /* (0.9.70, FLEXOR: the strip's colours) each column's height by its level as
                                           * heard (0..20) and its lows, mids, highs (0..255, against the break's loudest) */
+#define WVF_N 480u                       /* (25 Dec 2026, FLEXOR: "Les waveform grisées doivent être dans le même format que la waveform du mode
+                                          * perform") the break in the scope's columns, 15 a 16th, two bars: its lows, mids, highs and peak as scope[]
+                                          * has the mix's, for a held key's picture */
+static uint8_t wave_f[WVF_N][4] PLAT_POOL;
+static void wvf_put(uint8_t *c, float *p)   /* a column's peaks as the scope writes them; the next one's from nothing */
+{
+    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
+    uint32_t i;
+    for (i = 0; i < 4u; i++) {
+        c[i] = (uint8_t)brk_clampf(p[i] * G[i], 0.0f, 255.0f);
+        p[i] = 0.0f;
+    }
+}
 #define BLK_N 16u                        /* the slicer view's blocks: one per white key */
 #define BLK_W 26u                        /* columns of waveform in a block */
 static uint8_t blk_px[BLK_N][BLK_W];     /* each slice's waveform, 0..19 */
@@ -3970,20 +3983,30 @@ static int wave_step(void)               /* one column (a block in the last pass
                                           * 0.8th power against the loudest (the hits stand out of a squashed break). Two
                                           * passes, the loudest first */
         uint32_t a = b->len * x / 240u, z = b->len * (x + 1u) / 240u, pk = 0u;
-        float s[4] = {0.0f, 0.0f, 0.0f, 0.0f}, n = (float)(z > a ? z - a : 1u);
+        float s[4] = {0.0f, 0.0f, 0.0f, 0.0f}, n = (float)(z > a ? z - a : 1u), f[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        uint32_t half = b->len * (2u * x + 1u) / WVF_N;
         for (i = a; i < z; i++) {
-            float v = (float)b->pcm[i] * (1.0f / 32768.0f);
+            float v = (float)b->pcm[i] * (1.0f / 32768.0f), e[4];
             if (wv.p == 2u) {
                 uint32_t m = (uint32_t)(b->pcm[i] < 0 ? -b->pcm[i] : b->pcm[i]);
                 pk = m > pk ? m : pk;
             }
             wv.l1 += (v - wv.l1) * wv.k1;
             wv.l2 += (v - wv.l2) * wv.k2;
-            s[0] += brk_absf(v);
-            s[1] += brk_absf(wv.l1);
-            s[2] += brk_absf(wv.l2 - wv.l1);
-            s[3] += brk_absf(v - wv.l2);
+            s[0] += e[3] = brk_absf(v);
+            s[1] += e[0] = brk_absf(wv.l1);
+            s[2] += e[1] = brk_absf(wv.l2 - wv.l1);
+            s[3] += e[2] = brk_absf(v - wv.l2);
+            if (wv.p == 2u) {            /* (wave_f's two columns of this one) */
+                uint32_t j;
+                if (i == half)
+                    wvf_put(wave_f[2u * x], f);
+                for (j = 0; j < 4u; j++)
+                    f[j] = e[j] > f[j] ? e[j] : f[j];
+            }
         }
+        if (wv.p == 2u)
+            wvf_put(wave_f[2u * x + 1u], f);
         for (i = 0; i < 4u; i++)
             s[i] /= n;
         if (wv.p == 2u) {

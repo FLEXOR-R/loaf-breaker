@@ -1,0 +1,303 @@
+# LOAF BREAKER (25 Dec 2026, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): a black key held shows what it does, over
+# the page, as in 0.9.138: R8 R16 R32, REV, FRZ, HLF, GAT, RND, FLT, DUB, KBR, BMX, ARP, and VNL its platter; the others leave the page (a name
+# alone on black before). KEYS stays whichever is held: the key pressed there is the one picked, the page says which. Let go: the page.
+#   app/build/host/loaf-breaker_host tests/scenarios/keypics.txt app/build/scenarios
+wait 4200
+tap PLAY
+wait 600
+bkput 1 R8
+wait 60
+key b0 down
+wait 250
+expect shown 0
+shot keypics_R8.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 R16
+wait 60
+key b0 down
+wait 250
+expect shown 1
+shot keypics_R16.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 R32
+wait 60
+key b0 down
+wait 250
+expect shown 2
+shot keypics_R32.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 REV
+wait 60
+key b0 down
+wait 250
+expect shown 3
+shot keypics_REV.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 FRZ
+wait 60
+key b0 down
+wait 250
+expect shown 4
+shot keypics_FRZ.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 HLF
+wait 60
+key b0 down
+wait 250
+expect shown 5
+shot keypics_HLF.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 VNL
+wait 60
+key b0 down
+wait 250
+expect shown 6
+key b0 up
+wait 150
+expect shown -1
+bkput 1 GAT
+wait 60
+key b0 down
+wait 250
+expect shown 7
+shot keypics_GAT.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 RND
+wait 60
+key b0 down
+wait 250
+expect shown 8
+shot keypics_RND.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 FLT
+wait 60
+key b0 down
+wait 250
+expect shown 9
+shot keypics_FLT.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 DUB
+wait 60
+key b0 down
+wait 250
+expect shown 10
+shot keypics_DUB.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 KBR
+wait 60
+key b0 down
+wait 250
+expect shown 20
+shot keypics_KBR.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 ARP
+wait 60
+key b0 down
+wait 250
+expect shown 11
+shot keypics_ARP.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 BMX
+wait 60
+key b0 down
+wait 250
+expect shown 48
+shot keypics_BMX.png
+key b0 up
+wait 150
+expect shown -1
+# no picture: the page stays
+bkput 1 NTE
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 CHS
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 KIL
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 X2
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 DST
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 KDR
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+bkput 1 SPL
+wait 60
+key b0 down
+wait 250
+expect shown -1
+key b0 up
+wait 150
+# over any page, and KEYS that stays
+pg KICKS
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg SPLIT
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg CHAOS
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg PRESET
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+shot keypics_on_PRESET.png
+key b0 up
+wait 150
+expect shown -1
+pg PATTERN
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+shot keypics_on_PATTERN.png
+key b0 up
+wait 150
+expect shown -1
+pg DROP
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg CHAIN
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg LEVELS
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg EFFECTS
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg SCREEN
+bkput 1 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 7
+key b0 up
+wait 150
+expect shown -1
+pg KEYS
+wait 200
+key b0 down
+wait 250
+expect shown -1
+shot keypics_on_KEYS.png
+key b0 up
+wait 150
+# one key after another without letting go
+pg PERFORM
+bkput 1 VNL
+bkput 2 GAT
+wait 200
+key b0 down
+wait 250
+expect shown 6
+key b1 down
+wait 250
+expect shown 7
+key b1 up
+wait 200
+expect shown 6
+key b0 up
+wait 600
+expect shown -1
+shot keypics_after.png
+tap PLAY
+wait 300
