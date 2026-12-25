@@ -197,7 +197,7 @@ static void mr_walk(int32_t d)           /* K1: the next one, its name and its s
         i++;
     mr_at = o[clamp((int32_t)i + d, 0, (int32_t)n - 1)];
     kp_go(0u, KD_MORE);                  /* (the picture's: SYSTEM has the CPU's figures) */
-    ui.msg_until = 0u;                   /* (what a knob of the one before was saying: over, as page_say) */
+    ui.msg_until = 0u;                   /* (what the knob turned before was saying: over, as page_say) */
     head_say(MR_NAME[mr_at], MR_K[mr_at][3] ? KP_SAY[MR_K[mr_at][3]] : MR_SAY[mr_at - MR_SFX], 3500u);
 }
 
