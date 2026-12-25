@@ -158,7 +158,8 @@
   rows; FLEXOR: "toutes les directions et surtout le bas et le haut"), never past the line ("HOME K4", a tab, and "K1-K4", a range, stay plain). New page words: write "K2 ..." or
   "PRESETS: ..." and the key comes with it. ALGORITHM the same since 19 Dec 2026 (FLEXOR: "que l'algorithme soit
   surligné en blanc comme preset, vu que c'est un knob"; common.c key_tok's KT_W, before a space, : or the end; +28 B: image 573,224 B, the
-  CUSTOM BLACK 581,532 B, 32 B under the slot).
+  CUSTOM BLACK 581,532 B, 32 B under the slot). What follows a boxed word is 2 px further right since 25 Dec 2026 (TEST 3): the box hid half of the colon in
+  PRESETS: BREAKCORE and touched PUTS AN EFFECT HERE (cv_text_pr, LC_MORE for the layout check; scenario chaosyours, two expect_lum).
 - HOME + SELECT, SEL + SELECT (4 Dec 2026, FLEXOR: "home + select pour naviguer dans les onglets de home. remplace sel +
   select (drum filter) par sel + select = bpm n'importe où"; HOME's SELECT stays the tempo, "le BPM c'est important"):
   main.c enc_one, HOME held + SELECT HOME's tabs both ways (home_next; ui.home_combo and cdj_skip: its release no next

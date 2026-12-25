@@ -474,6 +474,7 @@ static void lc_box(int32_t x0, int32_t y0, int32_t x1, int32_t y1, const char *s
 #define LC_MUTE(v) (lc_mute = (v))
 #define LC_LOOSE(v) (lc_loose = (v))
 #define LC_GROW() (lc_n && !lc_mute ? (lc_r[lc_n - 1u].x0--, lc_r[lc_n - 1u].y0--, lc_r[lc_n - 1u].x1++, lc_r[lc_n - 1u].y1++) : 0)
+#define LC_MORE(n) (lc_n && !lc_mute ? (lc_r[lc_n - 1u].x1 += (n)) : 0)   /* (the words after a boxed one, moved right) */
 #define LC_KEYX(x) (lc_n && !lc_mute && lc_r[lc_n - 1u].x1 < (x) ? (lc_r[lc_n - 1u].x1 = (x)) : 0)   /* (a boxed word's own box) */
 #define LC_NOINLINE __attribute__((noinline))
 #define LC_CHECK(sy) lc_check(sy)
@@ -502,6 +503,7 @@ static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
 #define LC_MUTE(v) ((void)0)
 #define LC_GROW() ((void)0)
 #define LC_KEYX(x) ((void)0)
+#define LC_MORE(n) ((void)0)
 #define LC_NOINLINE
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
@@ -1100,6 +1102,10 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
         LB_TEXT(x, y, f, b, C_BLACK);
         x += (int32_t)n;
         p = q + tl;
+        if (*p) {                        /* (what follows clears the box: a colon stood half on its white, a word against it, 25 Dec 2026) */
+            x += 2;
+            LC_MORE(2);
+        }
     }
     return x;
 }

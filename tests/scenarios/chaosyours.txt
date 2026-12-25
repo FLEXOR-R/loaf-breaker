@@ -32,6 +32,9 @@ expect crolls 0
 expect chtg 2
 expect chsty 3
 shot chaos_yours.png
+# the colon after PRESETS stands clear of its white box (25 Dec 2026: half of it was under the box)
+expect_lum 47 94 46 94 200
+expect_lum 49 94 48 94 40
 # right: the next style; left: yours again, every knob of it
 turn PRESET 1 10
 wait 100
