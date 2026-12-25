@@ -1971,10 +1971,10 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return i < 3 ? sk_norm(cm_fn(i), cm_i(i)) : 0.0f;
     case KP_STYLE: if (KCUT(KP_STYLE)) break;                       /* (STYLE: how far each knob's function is turned, SEL + it live) */
         return sk_norm(selk_fn((uint32_t)i), 0);
+    case KP_TOOLS: if (KCUT(KP_TOOLS)) break;   /* (first: it is out, and what falls through a line that is out has no bar) */
     case KP_TAIL: if (KCUT(KP_TAIL)) break;
     case KP_TAIL2: if (KCUT(KP_TAIL2)) break;
     case KP_STACK: if (KCUT(KP_STACK)) break;
-    case KP_TOOLS: if (KCUT(KP_TOOLS)) break;
         return klab_norm(i);
     default:
         return i == 0 ? k->volume : i <= 2 ? (float)*kick_hc((kick_t *)k, i) * 0.01f :

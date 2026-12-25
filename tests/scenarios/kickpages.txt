@@ -326,3 +326,5 @@ card K1 TYPE=SUB_OCT
 turn K1 -1
 wait 100
 card K1 TYPE=STAGES
+# a bar follows its card (25 Dec 2026: TAIL, END, STACK and NOTE had theirs always empty, GAIN and FIZZ from the left end)
+kpbars

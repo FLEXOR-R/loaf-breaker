@@ -477,7 +477,8 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
 static float kp_norm(uint32_t p, uint32_t k)
 {
     static const uint8_t MID[] = {K_(18, 1), K_(18, 3), K_(18, 4), K_(19, 4), K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4), K_(35, 1),
-                                  K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3)};
+                                  K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
+                                  K_(15, 3), K_(16, 1), K_(46, 2)};
     uint32_t a = kp_addr(p, k), i;
     const kick_layer_t *l = ld_at(p, a);
     for (i = 0; i < sizeof MID; i++)
@@ -681,7 +682,7 @@ static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .v
  * NAME=VALUE` (or -: no card): that card of the page shown; `waits K2 WORDS`: it waits: the foot's words, and turned nothing moves
  * (-: it works, and what is saved moves); `pic keep|same|other`: the kick's picture, in time, as it was drawn last; `kpreach`: every
  * setting of this kick, on any old part, that isn't at its start and doesn't wait: a page of the row or a setting of MORE's turns it (the
- * same bytes move); `use GRIT,TOK` (or -): MORE's settings in use, all of them and in this order */
+ * same bytes move); `use GRIT,TOK` (or -): MORE's settings in use, all of them and in this order; `kpbars`: each card's bar follows it */
 static int host_fails;                   /* (host.c's) */
 static void enc_one(int k, int32_t d, uint32_t btn);
 static void pg_go(uint32_t r, uint32_t p);
@@ -767,6 +768,39 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             enc_one(EN_K1, 1, 0u);
         host_fails += i == MR_N;
         printf("%s more %s\n", i == MR_N ? "FAIL" : "  ok", t);
+        return 1;
+    }
+    if (!strcmp(cmd, "kpbars")) {        /* kpbars: kpall's kick, each card of the thirty parts to its right, then to its left end: its value has moved, and
+                                          * its bar with it (or it has none); one that goes from -50 has it from the middle */
+        uint32_t s, q, bad = 0u, n = 0u;
+        for (s = 0; s < 7u; s++)
+            for (q = 0; q < ROW[R_KP + s].n; q++)
+                for (j = 0; j < 4u; j++) {
+                    char t[3][24] = {"", "", ""};
+                    float v[3];
+                    uint32_t bip = 0u, p = ROW[R_KP + s].first + q;
+                    const char *w;
+                    (void)kp_cmd("kpall", "", "");
+                    pg_go(R_KP + s, p);
+                    if (p == KD_MORE || !(w = kp_name(p, j)))
+                        continue;
+                    for (i = 0; i < 3u; i++) {   /* (as it is, then to its right end, then to its left one) */
+                        if (i)
+                            enc_one(EN_K1 + (int)j, i > 1u ? -100 : 24, 0u);
+                        foot_bip = 0u;
+                        v[i] = kp_norm(p, j);
+                        bip |= foot_bip & 1u;
+                        kp_value(p, j, t[i]);
+                    }
+                    foot_bip = 0u;
+                    n++;
+                    if ((strcmp(t[0], t[1]) && v[0] == v[1] && v[0] >= 0.0f) || (!bip && v[2] == 0.0f && t[2][0] == '-' && !strncmp(t[2], "-50", 3u))) {
+                        bad++;
+                        printf("  kpbars %s %s: %s %s %s, bar %.2f %.2f %.2f\n", KP_PART[p], w, t[0], t[1], t[2], (double)v[0], (double)v[1], (double)v[2]);
+                    }
+                }
+        host_fails += bad != 0u || !n;
+        printf("%s kpbars: %u cards, %u with a bar that doesn't follow\n", bad || !n ? "FAIL" : "  ok", (unsigned)n, (unsigned)bad);
         return 1;
     }
     if (!strcmp(cmd, "offs")) {          /* offs DST,PEQ 13 (or - -): what is off, as the line over the picture names it; the cards of the page
