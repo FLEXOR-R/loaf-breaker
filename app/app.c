@@ -984,7 +984,8 @@ typedef struct {
     uint16_t wks[WK_NB][BRK_KEYS];          /* (appended, 0.9.71, FLEXOR: each break's split its own white keys, as wk; wk's
                                           * row 24, the one split's of 0.9.71's release, unused since; a shorter save:
                                           * every split's as that row) */
-    uint8_t px_tag, px_rsv[3];           /* (appended, 0.9.82, FLEXOR: PX_TAG, each kick's PRE EQ and SUB SPLIT valid) */
+    uint8_t px_tag, px_rsv[3];           /* (appended, 0.9.82, FLEXOR: PX_TAG, each kick's PRE EQ and SUB SPLIT valid; px_rsv[0..1],
+                                          * 25 Dec 2026: YOURS's two effects while LAYOUT is FLEXOR's, ui/ovl.c FLAY_PTAG; [2] free) */
     kick_px_t px[KICK_MEMS];             /* (each kick's PRE EQ and SUB SPLIT, kick.h; a shorter save or untagged: all 0,
                                           * every kick as it sounded) */
     uint8_t kkb_tag, kkb_sel, kkb_rsv[2];   /* (appended, 18 Dec 2026, FLEXOR: "créer les patterns des kick white keys

@@ -6,7 +6,7 @@
   `BKG_*` are gone). A part a layer: 0 PLAIN, 1 SEL +, 2 REC +; key j 0..10, 11 OCT-, 12 OCT+ (parts 1 and 2). `ky_raw(p, j)` what it does as written in the layout in use, 1 + BKF_*, 0 its own;
   `ky_fn` what it plays; `ky_at` its byte in YOURS (set.bkeys.bk[2 + j], one less than the others; kx2.selk; rl_at; set2.oct, the player's own on every layout). Nothing saved moved, no new value.
   - LAYOUT (`ky_layout`) writes bk[1] and no more: 0 CHOPPAH, 1 FLEXOR, 2 YOURS (CUSTOM until then). FLEXOR LAYOUT has two ARP effects of its own (keys 5 RISE, 9 CHOP) and a key's effect is one for
-    every layout: YOURS's two are put aside as it is picked and given back as it is left (kx2.rsv[50] FLAY_PTAG 0x9B, [51] a nibble each: the REC button's function until 0.9.92, read by nobody). Until then
+    every layout: YOURS's two are put aside as it is picked and given back as it is left (kx2.px_rsv[0] FLAY_PTAG 0x9B, [1] a nibble each: bytes no version has written; kx2.rsv[50..51], the REC button's function until 0.9.92, still hold 0x86 on FLEXOR's save). Until then
     LAYOUT walked end to end left key 9 on CHOP. Scenario keysloaf, and the three layers of FLEXOR's backup, walked twice: the same bytes.
   - FUNCTION on a ready layout makes YOURS its copy (`bk_custom_of`, its three layers on FLEXOR's), only while YOURS holds nobody's keys (`ky_yours`: CHOPPAH's start, or LOAF); else the card waits:
     YOURS FIRST: K1 (`ky_keep`). Until then one detent of K3 on CHOPPAH wrote over the player's layout.

@@ -184,8 +184,7 @@ static int ky_loaf(void)                 /* (LAYOUT's card reads LOAF) */
  * two are put aside while it is in use and given back as it is left. (Until 24 Dec 2026 they stayed: LAYOUT walked end to end, YOURS's key 9
  * came back CHOP) */
 #define FLAY_TAG 0x5Cu                   /* (kx2.rsv[52]: FLEXOR LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
-#define FLAY_PAIR 50u                    /* (kx2.rsv[50] FLAY_PTAG, [51] YOURS's two, a nibble each; the REC button's function until 0.9.92) */
-#define FLAY_PTAG 0x9Bu
+#define FLAY_PTAG 0x9Bu                  /* (kx2.px_rsv[0], and [1] YOURS's two, a nibble each: bytes no version has written) */
 #if LB_NOBRK                             /* (LOAF KICKER: key 11's ARP the BOOM) */
 #define FLAY_A 10u, OV_BOOM
 #define FLAY_B 10u, OV_BOOM
@@ -216,7 +215,7 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR: set once on an FM-1
 static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more */
 {
     uint32_t p = bk_preset();
-    uint8_t *w = &kx2.rsv[FLAY_PAIR];
+    uint8_t *w = kx2.px_rsv;
     if (n == p)
         return;
     bk_release_all();
@@ -244,7 +243,7 @@ static void bk_custom_of(void)           /* a ready layout edited: YOURS from he
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
         for (j = 0; j < 11u; j++)
             *rl_at(j) = FLX_RL[j];
-        kx2.rsv[FLAY_PAIR] = 0u;         /* (its RISE and CHOP too) */
+        kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;   /* (its RISE and CHOP too) */
     }
     set.bkeys.bk[1] = BKP_CUSTOM;
 }
@@ -506,7 +505,8 @@ static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value
     .white = ov_white, .lit = ov_lit, .draw = ov_draw};
 #ifdef PLAT_HOST
 /* (host.c CMD[]) foot TEXT: the line said in the cards' place, whole; foot -: none. ksw N: LFO's KICK SWITCH as a save holds it, its knob gone;
- * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); arpfx K NAME: ARP key K's effect, spaces as _. yours keep: the
+ * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); recbtn N: the REC button's function as a save of 0.9.58 to
+ * 0.9.92 has it (kx2.rsv[50]); arpfx K NAME: ARP key K's effect, spaces as _. yours keep: the
  * player's three layers as they are, 37 keys and the eleven effects; yours same, yours other: they are those again, or not */
 static int host_fails;                   /* (host.c's) */
 static int ky_cmd(const char *cmd, const char *a, const char *b)
@@ -526,6 +526,8 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
         ksw_put((uint32_t)atoi(a));
     else if (!strcmp(cmd, "arpoff"))
         set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
+    else if (!strcmp(cmd, "recbtn"))
+        kx2.rsv[50] = (uint8_t)atoi(a);
     else if (!strcmp(cmd, "arpfx")) {
         for (e = 0; e < OVL_N; e++) {
             for (n = 0; b[n] && (OVL_NAME[e][n] == ' ' ? '_' : OVL_NAME[e][n]) == b[n]; n++)

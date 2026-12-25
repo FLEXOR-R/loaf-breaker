@@ -73,6 +73,8 @@ turn K1 1 20
 wait 60
 card K1 LAYOUT=YOURS
 yours same
+# (134: what a save of before 0.9.93 may hold beside them, the REC button's function, as FLEXOR's does: no byte of it moves either)
+recbtn 134
 sum keep
 turn K1 -9 5
 turn K1 9 5
@@ -299,7 +301,7 @@ card K3 SEL_+_K3=SUB_DECAY
 card K4 SEL_+_K4=DISTO
 pg KNOBS 1
 card K1 REC_+_K1=PRE_MID
-card K2 REC_+_K2=PRE_MID_FREQ
+card K2 REC_+_K2=MID_FREQ
 card K3 REC_+_K3=DRUM_FLT
 card K4 REC_+_K4=X_FREQ
 pg KNOBS 2
