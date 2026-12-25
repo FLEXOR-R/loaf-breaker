@@ -37,11 +37,12 @@ tap PLAY
 wait 300
 tap GLO
 wait 100
-turn SELECT -1 10   # (SYSTEM's RESET, left of MIDI)
+turn SELECT -1 10   # (RESET, left of SYNC)
 wait 200
-turn K4 20 10
-turn K2 5 10
+turn K1 20 10
+turn K4 5 10
 wait 200
 tap GLO
 wait 400
+expect lobo 1
 shot site_reset.png
