@@ -1000,6 +1000,9 @@ static __attribute__((noinline)) uint16_t gt_mix(uint32_t r, uint32_t g, uint32_
             *q = mr[a];                                                                                                \
         }                                                                                                              \
     } while (0)
+#ifdef PLAT_HOST
+static int host_fails;                   /* (host.c's) */
+#endif
 /* gfx.c's cv_text (its cached path: the glyph's box clipped once, nothing decoded for a glyph out of sight); a glyph
  * whole across and from its top drawn as it is decoded */
 static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
@@ -1011,6 +1014,12 @@ static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char
     for (; *s; s++) {
         uint32_t gi = glyph(f, (uint8_t)*s), w = f->bw[gi];
         const uint8_t *gd = f->data + f->off[gi];
+#ifdef PLAT_HOST
+        if (!w && *s != ' ') {
+            printf("FAIL the fonts have no %c (tools/font_cut.py KEEP): %s\n", *s, s);
+            host_fails++;
+        }
+#endif
         int32_t bx = x - f->pad + gd[0], by = y + gd[1] + cv_oy, rows = gd[2];
         int32_t x0 = bx < 0 ? -bx : 0, x1 = bx + (int32_t)w > (int32_t)cv_w ? (int32_t)cv_w - bx : (int32_t)w;
         int32_t y0 = by < cv_y0 ? cv_y0 - by : 0, y1 = by + rows > cv_y1 ? cv_y1 - by : rows, i, j;
