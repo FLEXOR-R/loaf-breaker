@@ -187,7 +187,7 @@ static int pg_there(uint32_t r)          /* (a line with a part in the row) */
 }
 /* THE LOWER ROW (SPEC 1.2, rule 8; FLEXOR, 24 Dec 2026: "Select pour les onglets du haut, Algorithme pour les onglets du bas"): the parts
  * of the line shown, a chip each, one drawing for every page, in the rows where the kick's have always been: 174..188, over the black
- * keys' names. A line with one part in the row has none; the KICK's and DROP's pages of before draw their own until their doors are filled */
+ * keys' names. A line with one part in the row has none */
 #define CHIP_Y 174u
 static int pg_row_has(uint32_t r, uint32_t p)   /* (in the row; the one shown stays there until it is left, though it has gone) */
 {
@@ -204,51 +204,27 @@ static uint32_t pg_parts(uint32_t r)     /* (how many of a line's parts are in t
 static int pg_low(void)
 {
     uint32_t r = pg_row();
-    return r < ROWS && (pg_on() || ROW[r].door != D_DP) && pg_parts(r) > 1u;
+    return r < ROWS && pg_parts(r) > 1u;
 }
 
-/* the heights: a door's from its line, a page of before by its name */
-static uint32_t pg_lay(void)
-{
-    if (pg_on())
-        return ROW[pg_row()].lay;
-    if (ui.page == PG_SEQ)
-        return LY_GRID;
-    if (PL_PAGE)
-        return LY_LIST;
-    if (BMX_PAGE)
-        return LY_FADE;
-    if ((ui.page == PG_KICK && !KCLS_R) || (IS_PERC && PBIG_R))
-        return LY_BARE;
-    return ui.page == PG_TRACK || ui.page == PG_GLOBAL ? LY_TALL : LY_WAVE;
-}
+/* the heights: the line's; an old part of the KICK's, by its number: LY_BARE its cards */
+static uint32_t pg_lay(void) { uint32_t r = pg_row(); return r < ROWS ? ROW[r].lay : ui.page == PG_KICK ? LY_BARE : LY_WAVE; }
 static uint32_t pg_top(void) { uint32_t l = pg_lay(); return l & LY_W44 ? 88u : l & LY_W20 ? 64u : 44u; }
 static uint32_t pg_end(void) { return pg_low() ? CHIP_Y : pg_lay() & LY_CARDS ? 206u : 192u; }
 
-/* a part's sentence and its chip: its door's; an empty door's, or one that leaves them out, from here: no page's header and no lower row
- * waits for its door */
-static const struct { const char *const *say, *const *part; } PG_W[DOORS] = {
-    [D_PF] = {PF_SAY, 0}, [D_KK] = {KK_SAY, 0}, [D_PL] = {PL_SAY, 0}, [D_SQ] = {SQ_SAY, 0}, [D_KQ] = {KQ_SAY, 0}, [D_DP] = {DP_SAY, DP_PART},
-    [D_CN] = {CN_SAY, 0}, [D_KP] = {KP_SAY, KP_PART}, [D_DR] = {DR_SAY, DR_PART}, [D_SP] = {SP_SAY, 0}, [D_MIX] = {MIX_SAY, 0},
-    [D_ST] = {ST_SAY, 0}, [D_CH] = {CH_SAY, CH_PART}, [D_OV] = {OV_SAY, 0}, [D_KY] = {KY_SAY, KY_PART}, [D_KN] = {KN_SAY, KN_PART},
-    [D_MO] = {MO_SAY, MO_PART}, [D_GL] = {GL_SAY, 0}, [D_RS] = {RS_SAY, 0},
-};
+/* a part's sentence and its chip: its door's */
 static const char *pg_sent(uint32_t r, uint32_t p)
 {
-    const page_t *x = pg_door(r);
+    const page_t *x = DOOR[ROW[r].door];
     if (ROW[r].btn == B_FX && fx_why())  /* (no effect can be heard: why, first) */
         return fx_why();
-    if (x->say)
-        return x->say[p];
     if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
         return KP_NEW;
-    if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
-        return FX_SAY[fx_ty(p)];
-    return PG_W[ROW[r].door].say ? PG_W[ROW[r].door].say[p] : "";
+    return x->say ? x->say[p] : ROW[r].door == D_FX ? FX_SAY[fx_ty(p)] : "";   /* (a slot: what is in it says it) */
 }
 static const char *pg_chip(uint32_t r, uint32_t p)
 {
-    const char *const *w = pg_door(r)->part ? pg_door(r)->part : PG_W[ROW[r].door].part;
+    const char *const *w = DOOR[ROW[r].door]->part;
     return r == R_KP + 4u && p == ROW[r].first + 7u && pg_row_has(r, p + 1u) ? KP_WT : w ? w[p] : "";   /* (DIST with WAVE and DRIVE ENV: nine
                                           * names, WAVE's reads WT) */
 }
@@ -405,22 +381,6 @@ static int page_turn(uint32_t k, int32_t d)
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return 1;
 }
-/* an empty door's ALGORITHM and PRESETS: the rows, the lists and the ready ones of the pages of before, by their own functions. A line a
- * door, out as it is filled */
-static int pg_algo0(uint32_t r, int32_t d)
-{
-    switch (ROW[r].door) {
-    default: return 0;
-    }
-    return 1;
-}
-static int pg_presets0(uint32_t r, int32_t d)
-{
-    switch (ROW[r].door) {
-    default: return 0;
-    }
-    return 1;
-}
 static void pg_algo(int32_t d)
 {
     uint32_t p, r = pg_at(&p);
@@ -428,7 +388,7 @@ static void pg_algo(int32_t d)
     if (r == PG_NONE)
         return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
-    if (x ? x->algo && x->algo(d) : pg_algo0(r, d))
+    if (x->algo && x->algo(d))
         return;
     if (pg_parts(r) > 1u)
         pg_go(r, pg_next(r, p, d));
@@ -442,7 +402,7 @@ static void pg_presets(int32_t d)
     if (r == PG_NONE)
         return;
     ui.redraw |= RG_FOOT | RG_BLOCKS;
-    if (!(x ? x->presets && x->presets(d) : pg_presets0(r, d)))
+    if (!(x->presets && x->presets(d)))
         pattern_pick(d);
     else if (ROW[r].lay & LY_HEAR)
         hear_ask();

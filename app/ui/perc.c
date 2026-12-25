@@ -479,6 +479,8 @@ static void dr_draw(const brk_status_t *st, uint32_t now)
 static const page_t DR_DOOR = {
 #if !LAY_NO_LABPG
     .say = LP_SAY, .part = LP_PART,
+#else
+    .say = DR_SAY, .part = DR_PART,
 #endif
     .in = dr_in, .name = dr_name, .value = dr_value, .norm = dr_norm, .turn = dr_turn, .presets = perc_kit_turn,
     .white = kp_white, .clear = dr_clear, .copy = dr_copy, .draw = dr_draw};

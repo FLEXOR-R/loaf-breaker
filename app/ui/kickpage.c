@@ -693,7 +693,7 @@ static void kp_draw(const brk_status_t *st, uint32_t now)
     draw_kick(st);
 }
 
-static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .wait = kp_wait, .turn = kp_turn,
+static const page_t KP_DOOR = {.say = KP_SAY, .part = KP_PART, .here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .wait = kp_wait, .turn = kp_turn,
     .presets = kp_presets, .white = kp_white, .clear = kp_clear, .copy = kp_copy, .draw = kp_draw};
 
 #ifdef PLAT_HOST
