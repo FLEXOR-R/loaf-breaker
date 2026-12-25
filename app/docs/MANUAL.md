@@ -1312,7 +1312,9 @@ The PEQ black key switches the PRE EQ flat and back, the MEQ key the MID EQ.
 ### FX: the kick's own two effects
 
 FX1, then FX2, on this kick alone: the same effects as the FX page (§12), PRESETS picks one, K1–K3 its settings, K4 **MIX**. Each kick keeps
-its own.
+its own. The picture there is what the effect does: a tone going in (the dots) and coming out, or what it lets through, low to high; while the page
+is EMPTY, and under MB COMP, the kick. An effect that was switched off (SEL + FX on this page until 0.9.138, or the Studio) is grey and reads SWITCHED OFF:
+TURN A KNOB, and OFF: FX1 beside KICK n on every part.
 
 ![FX1: a CRUNCH on the kick alone](img/kick-fx.png "FX1")
 

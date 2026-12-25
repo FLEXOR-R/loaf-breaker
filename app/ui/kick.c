@@ -288,8 +288,13 @@ static int gl_page(void) { return KPQ(KP_GLUE); }
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
 static int wv_page(void);
-static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)); }   /* (drawn in frequency; 9 Dec
-                                          * 2026: WAVE, its curves, not the kick in time) */
+static uint32_t kfx_k(void)              /* FX1's, FX2's slot, whose curve is the picture there: the kick's own has no effect in it; 0 the kick (25 Dec 2026) */
+{
+    uint32_t k = BRK_FX_SLOTS + (ui.kpos[6] & 1u), t = fx_sl(k)->type;
+    return ui.page == PG_KICK && ui.ksect == 6u && t != FXT_EMPTY && t != FXT_MBCOMP ? k : 0u;
+}
+static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)) || kfx_k(); }
+                                         /* (drawn in frequency; 9 Dec 2026: WAVE, its curves, not the kick in time) */
 static int kpx_part(uint32_t p) { return p >= KP_PART_PREQ && p < KP_PART_PREQ + 4u; }
 static const char *const KP_MORE_NAME[11] = {"EQ BANDS", "EQ SHAPE", "FX 1", "FX 2", "DISTO", "DISTO +", "SCREAM",
                                             "SYNTH", "SYNTH +", "BASS", "KNOBS"};   /* (then K1 SET .. K4 SET: "K1 C SUB") */   /* (SYNTH, SYNTH +: ALGORITHM left from MIX) */
@@ -2724,6 +2729,27 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
         fq_dot(me_hz(m, j), (float)m->g[j], (char)('1' + j), j == (me_band & 3u));
     cv_oy -= 14;
 }
+static void kfx_picture(uint32_t k)      /* FX1, FX2: what the effect does, a tone in (dots) and out of it, or its response (fx.c x_plot, as the FX
+                                          * button's pages); grey, switched off */
+{
+    const brk_fxslot_t *s = fx_sl(k);
+    float p[4], v, in, base;
+    int32_t x, y, b, py = 0;
+    memcpy(p, s->p, 3u * sizeof *p);
+    p[3] = s->mix;
+    for (x = 4; x < 4 + (int32_t)KV_W; x++) {
+        v = x_plot(s->type, x, p, fxx_of(k)->x, plat_ms(), &in, &base);
+        v = in > -1.5f ? in + (v - in) * p[3] : v;
+        y = KV_MID - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * 46.0f);
+        b = KV_MID - (int32_t)(base * 46.0f);
+        cv_rect(x, y < b ? y : b, 1, y < b ? b - y : y - b, s->on ? MB_DIM[1] : C_BLOCK);
+        if (in > -1.5f)
+            cv_rect(x, KV_MID - (int32_t)(in * 46.0f), 1, 1, C_GRAY);
+        if (x > 4)
+            cv_line(x - 1, py, x, y, s->on ? MB_COL[1] : C_GRAY);
+        py = y;
+    }
+}
 static const char *kp_words(void);       /* (kickpage.c: the few words beside KICK n, "" none) */
 static void kp_over(void);               /* (.. what is switched off, over the picture) */
 static void kick_picture(int32_t top)
@@ -2736,7 +2762,9 @@ static void kick_picture(int32_t top)
     float hz = k2_note_hz();
     char t[32], u[8];                    /* (t: the part's words, "PRESETS: EARLY NEXT GEN": room to spare) */
     cv_oy = -top;
-    if (me_page())                       /* (19 Dec 2026: MID EQ, in frequency) */
+    if ((i = kfx_k()) != 0u)             /* (FX1, FX2: their effect's curve) */
+        kfx_picture(i);
+    else if (me_page())                  /* (19 Dec 2026: MID EQ, in frequency) */
         me_picture(hz);
     else if (kpx_page())                 /* (0.9.82: PRE EQ, SUB SPLIT: in frequency) */
         kpx_picture(hz, kpx_at(set.kslot), 0);

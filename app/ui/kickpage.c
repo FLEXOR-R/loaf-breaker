@@ -361,6 +361,7 @@ static const uint8_t OF[][7] = {
     {BKF_CLK, 0x23, 0, K_(7, 1), 8, K_(32, 4), 1}, {BKF_MOD, 0x25, 0, K_(32, 2), 3, 0, 0},
     {0, 0, KICK_CO_RUMBLE, K_(19, 1), 2, 0, 0}, {0, 0, KICK_CO_ASYM, K_(19, 3), 1, 0, 0}, {0, 0, KICK_CO_TFILT, K_(29, 1), 2, 0, 0},
     {0, 0, KICK_CO_SPLIT, K_(28, 1), 1, 0, 0}, {0, 0, KICK_CO_CSUB, K_(26, 1), 1, 0, 0}, {0, 0, KICK_CO_STACK, K_(30, 1), 4, 0, 0},
+    {0, 0, KICK_CO_N, K_(13, 1), 4, 0, 0}, {0, 0, KICK_CO_N + 1, K_(14, 1), 4, 0, 0},   /* (FX1, FX2: 0.9.138's SEL + FX on their page) */
     {0, 0, KICK_CO_LFX, K_(2, 1), 4, K_(4, 1), 4}, {0, 0, KICK_CO_LFX, K_(6, 1), 4, K_(8, 1), 4}};
 #define OF_N (sizeof OF / sizeof OF[0])
 static uint8_t *of_at(uint32_t i)
@@ -371,6 +372,9 @@ static uint8_t *of_at(uint32_t i)
 static uint32_t of_by(uint32_t i)        /* 0: it plays; 1 a key holds it off, 2 the CPU page */
 {
     const uint8_t *o = OF[i];
+    const brk_fxslot_t *s = &set.kfx[(o[2] - KICK_CO_N) & 1u];
+    if (o[2] >= KICK_CO_N)
+        return s->type && !s->on ? 2u : 0u;
     if (o[1] && *of_at(i) >> (o[1] & 7u) & 1u && (o[1] >> 1 == 8u || bk_has(o[0])))
         return 1u;
     return o[2] && co_off(o[2]) && (o[2] != KICK_CO_SPLIT || klab.cur.mode == KTM_SPLIT) ? 2u : 0u;
@@ -399,7 +403,11 @@ static void of_on(uint32_t a, int key)   /* that card turned: what holds it off 
                 *of_at(i) &= (uint8_t)~(1u << (OF[i][1] & 7u));
         }
 }
-static void of_say(uint32_t i, char *t) { text_cat(t, OF[i][1] ? BKF_NAME[OF[i][0]] : CO_NAME[OF[i][2]]); }   /* (its key's name, by whichever hand) */
+static void of_say(uint32_t i, char *t)
+{
+    const uint8_t *o = OF[i];
+    text_cat(t, o[1] ? BKF_NAME[o[0]] : o[2] >= KICK_CO_N ? KP_PART[KD_FX1 + o[2] - KICK_CO_N] : CO_NAME[o[2]]);
+}   /* (its key's name, by whichever hand) */
 /* THE CARDS THAT WAIT: {from this address, so many, for this one}. While that one is at 0 or OFF nothing they do is heard (each turned both
  * ways and its samples compared, 24 Dec 2026): dimmed, turned they move nothing, the foot names the one that comes first. SCREAM's HIT,
  * FADE and TAME, and D+ TAIL, are heard with SCREAM and DISTO at OFF: never here */
@@ -838,6 +846,12 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
     }
     if (!strcmp(cmd, "coff")) {          /* coff HARM 1: 0.9.138's CPU page switches that stage off (0: on), as a save has it */
         char t[16] = "";
+        if (a[0] == 'F' && a[1] == 'X' && (a[2] == '1' || a[2] == '2')) {   /* (coff FX1 1: that effect of the kick's, as 0.9.138's SEL + FX, the Studio's switch) */
+            set.kfx[a[2] - '1'].on = b[0] != '1';
+            changed_kick();
+            ui.redraw |= RG_ALL;
+            return 1;
+        }
         for (i = 1; i < KICK_CO_N; i++) {
             snprintf(t, sizeof t, "%s", CO_NAME[i]);
             for (j = 0; t[j]; j++)
