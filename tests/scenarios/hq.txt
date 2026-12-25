@@ -27,7 +27,18 @@ expect hq 1
 expect_msg HQ 2X / ON
 card K2 HQ_2X=ON
 expect kdim 0
-use GRIT,PUNCH,SYSTEM
+# (lit now, and where it was: METER one step to its right, the last)
+use GRIT,PUNCH
+turn K1 1 10
+wait 100
+card K1 SETTING=METER
+turn K1 9 10
+wait 100
+card K1 SETTING=METER
+turn K1 -1 10
+wait 100
+card K1 SETTING=SYSTEM
+card K2 HQ_2X=ON
 texts
 wait 300
 expect_text DISTO 2X
