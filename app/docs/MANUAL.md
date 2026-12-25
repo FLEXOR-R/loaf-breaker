@@ -504,7 +504,8 @@ The line under the tabs says when the fill comes (COMES: EVERY 4 BARS, COMES: TH
 
 **PRESETS** picks a style, everything of HOW MUCH and WHERE at once: LIGHT, ODD METER, BREAKCORE, STUTTER, GLITCH, FILLS, ODD 7, ODD 3, SNARES ONLY,
 NO KICK, EVERY 2ND, GHOSTS. Then tune it. ODD METER, GLITCH, FILLS, ODD 7 and ODD 3 have an odd bar in them (five, seven or three sixteenths going round against
-the four), which only a style brings: the page says ODD 5, ON. CHAOS turned to OFF puts it out too.
+the four), which only a style brings: the page says ODD 5, ON. CHAOS turned to OFF puts it out too. What you tuned isn't lost under the next style:
+it is YOURS, just after the style it came from; turn PRESETS back and it plays again.
 
 The **CHS** black key turns CHAOS off and on (with nothing set it says so: CHAOS IS AT 0: K3); the page says so (OFF BY THE CHS KEY). The **SHR** black key fires the fill, at this bar's
 end or the next.

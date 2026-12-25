@@ -155,6 +155,7 @@ reclayer
 skpreq
 risereturn
 chaosplus
+chaosyours               # (PRESETS on CHAOS: what the knobs made is found again)
 chaoswhere
 genpart
 drumkill

@@ -250,3 +250,6 @@
     BY KEY with SHR on no black key (the three layers looked at).
   - The GENERATOR breaks its rules one loop in four, not one bar (brk.c's `bar` counts loops): every FM-1 plays it so since the first day, FILL 50 as it came.
   - Scenarios chaos, chaosplus, brkcore (rewritten), chaoswhere, genpart (new). Host probes chmv chmv1 chmvk chsum (what CHAOS changes of the loop), gen0 .. gen3.
+- **YOURS on CHAOS's PRESETS** (25 Dec 2026, TEST 3 played by hand on FLEXOR's save: CHAOS 30, TWIST BOTH, SNARES, 2 LOOPS): one detent of PRESETS wrote a style over what the knobs had made, for good (AUTO SAVE on), where FX, SPACE and the kick give
+  theirs back. What is in use and is no style's (`ch_yours`: the nine bytes against CH_STYLE's) is kept in RAM as PRESETS leaves it (`ch_own`), just after the style it came from: a detent right the next style as before, a detent left that style as it comes,
+  and yours again from either side; CHAOS OFF is kept so too: a style by mistake, one detent back. The page says PRESETS: YOURS while it plays. Forgotten at a power-off, a restore, RESET (`ch_load`). Scenario chaosyours.
