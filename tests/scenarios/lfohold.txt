@@ -6,20 +6,25 @@ tap PLAY
 wait 300
 at PERFORM
 expect brk_lvl 100
-# SEL locked: twice
+# SEL locked: twice. The four cards are the levels while LFO is down (25 Dec 2026: they stayed SEL's), SEL's again after it
 tap SEL
 wait 120
 tap SEL
 wait 500
+texts
 press LFO
 wait 60
 turn K1 -4 12
 wait 40
 at LEVELS
 expect brk_lvl 80
+shot lfo_sel.png
+expect_no_text SCREECH
+texts
 release LFO
 wait 60
 at PERFORM
+expect_text SCREECH
 # (its layer still there: K1 is SEL + K1's, the level stays)
 turn K1 -1 12
 wait 60

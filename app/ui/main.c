@@ -2859,8 +2859,9 @@ void app_frame(void)
                                           * shows SEL + K1-K4; let go, the page's again */
         uint8_t sl = (uint8_t)(ui.sel_lock || (ui.sel_raw && now - ui.sel_t >= 300u) ? 1u :
                                rm_lock || (rm_hold && now - rm_t >= 300u) ? 2u : 0u);   /* (0.9.93: REC held a moment or locked: 2) */
-        uint8_t sf = bk_knobs_held() ? 0u : sl;   /* (0.9.57, FLEXOR: a black key held with SEL: its own knobs shown and turned; the strip
-                                          * still says the layer's eleven, 25 Dec 2026: the next key pressed plays them) */
+        uint8_t sf = ui.lfo_hold || bk_knobs_held() ? 0u : sl;   /* (0.9.57, FLEXOR: a black key held with SEL: its own knobs shown and
+                                          * turned; LFO held: K1-K4 are the levels, SEL or REC locked too; the strip still says the
+                                          * layer's eleven, 25 Dec 2026: the next key pressed plays them) */
         if (ui.help)
             sl = sf = ui.help;           /* (its card up: its layer under it) */
         if (sf != ui.sel_foot || sl != strip_l) {
