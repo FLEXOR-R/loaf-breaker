@@ -139,6 +139,9 @@
     again within 4 s: as it was (`fx_undo`), the kick's FX1 and FX2 the same.
   - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping; an effect off the wheel: the mix going by. Scenarios fxsaved
     (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, magic, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.
+  - What is in a slot is `fx_ty(k)`, never the byte itself in a table nor in a shift: a number this version hasn't (another version's save) is EMPTY to every reader, as the engine plays it;
+    the byte stays as saved until PRESETS turns, and is found again where EMPTY is (alien, fxsaved; `fxold K NUMBER`). The undo of SEL + REC and the wheel's own copy know whose they are
+    (`fx_of()`: the slot, the kick): a pattern can bring another kick meanwhile.
 - **SPACE is saved, and has eight rooms** (25 Dec 2026, S4): `SP_DOOR`, ui/fx.c `spc_*` (`sp_*` is SPLIT's); `set2.space[4]`, last in set2: ECHO, REVERB, SIZE, TAKES, each 1 + its value, 0 an older save's
   (OFF, OFF, 60, ALL); TIME is `set.fx.dub_div`, the DUB key's. `spc_push` hands them to dsp/brk_fx.c `brk_fx_sends(e, v, size, some)` and dsp/brk.c `brk_space(roles, e, v)` (gains, set by app.c `fx_apply`): it
   obeys LEVELS' FX fader and `fx_mute` as the chain does, and doesn't go through the four slots. PRESETS `SP_ROOM[8]`: OFF ROOM HALL DUB SNARE ROOM SNARE DUB KICK HALL HAT DUB; turned finer the room reads YOURS, takes
