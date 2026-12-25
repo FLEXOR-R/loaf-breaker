@@ -179,12 +179,13 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     default: return 0;
     }
 }
-static uint32_t mr_ord(uint8_t *o)       /* their order now: in use, then the others; how many */
+static uint32_t mr_ord(uint8_t *o)       /* their order now: in use, then the others (the CUSTOMs' SYSTEM and METER at the right end, on or
+                                          * not: HQ 2X turned on moved SYSTEM among the first, METER was no more one step after); how many */
 {
     uint32_t n = 0u, i, u;
     for (u = 2u; u--; )
         for (i = 0; i < MR_N; i++)
-            if (!mr_dead(i) && (uint32_t)(mr_on(i) != 0) == u)
+            if (!mr_dead(i) && (uint32_t)(i <= MR_SUB && mr_on(i)) == u)
                 o[n++] = (uint8_t)i;
     return n;
 }
@@ -196,6 +197,7 @@ static void mr_walk(int32_t d)           /* K1: the next one, its name and its s
         i++;
     mr_at = o[clamp((int32_t)i + d, 0, (int32_t)n - 1)];
     kp_go(0u, KD_MORE);                  /* (the picture's: SYSTEM has the CPU's figures) */
+    ui.msg_until = 0u;                   /* (what the knob turned before was saying: over, as page_say) */
     head_say(MR_NAME[mr_at], MR_K[mr_at][3] ? KP_SAY[MR_K[mr_at][3]] : MR_SAY[mr_at - MR_SFX], 3500u);
 }
 
@@ -664,8 +666,8 @@ static void kp_over(void)                /* over the picture: what is off, one s
     if (text_w(f, t) > w)
         f = &FONT_T;
     if (y)
-        cv_rect(4, y, text_w(f, t) + 4, 12, C_BLACK);
-    cv_text(y ? 6 : x, y ? y : 4, f, t, C_AMB);
+        cv_rect(4, y, text_w(f, t) + 4, 13, C_BLACK);   /* (two rows under the letters, as over them: they stood on the kick's picture) */
+    cv_text(y ? 6 : x, y ? y - 1 : 4, f, t, C_AMB);
 }
 static void kp_draw(const brk_status_t *st, uint32_t now)
 {

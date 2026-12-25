@@ -47,7 +47,7 @@
     909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`); nor is a layer's effect or TONE
     whose layer is at LEVEL 0 (the PUNCH on FLEXOR's KICK 16 and 20);
     ROTTERDAM's is.
-  - *The CUSTOMs' SYSTEM* (MORE's last but one, `LAY_CPU`): HQ 2X, ON / OFF (right: ON; it was left), STAGE, over the CPU's picture; then METER (METER, 2ND CORE). GO TO went:
+  - *The CUSTOMs' SYSTEM* (MORE's last but one, `LAY_CPU`): HQ 2X, ON / OFF (right: ON; it was left), STAGE, over the CPU's picture; then METER (METER, 2ND CORE): these two last in K1's row, lit or not (25 Dec 2026: HQ 2X on had moved SYSTEM among the first, and METER wasn't one step after it). GO TO went:
     a stage's page is two turns away. In the public build the picture and the readings are out of the image; part 47's knobs still answer the Studio.
     WAVE's TABLE has no card there: they have CLASSIC alone.
   - *A bar from the middle* for what goes both ways: DROP SHAPE HOLD TUNE TONE, HARM's four, the EQs' DB, WAVE's scan: at rest nothing is lit (main.c, common.c

@@ -1218,7 +1218,7 @@ nothing in the kick. K2–K4 are the setting's knobs: turn the first and it is o
 The first five have a page of their own while the kick uses them, with a fourth knob: GRIT's PITCH, STACK's **SOLO** (BOTH, ATTACK, TAIL), DRIVE
 ENV's **TARGET** (ALL, DRIVE, DISTO), TOK's **TYPE** (SQUARE, NOISE, SINE), WAVE's GAIN (DISTO's).
 
-**On a CUSTOM build** MORE has two more: **SYSTEM** (HQ 2X: DISTO and SCREAM worked out at twice the rate; STAGE and ON / OFF: a stage of the kick
+**On a CUSTOM build** MORE has two more, always at K1's right end: **SYSTEM** (HQ 2X: DISTO and SCREAM worked out at twice the rate; STAGE and ON / OFF: a stage of the kick
 switched off, with what each one costs the FM-1 in the picture) and **METER** (the load in the header; the second core).
 
 ![MORE: STACK, KICK 1's attack on this kick](img/kick-more.png "MORE")

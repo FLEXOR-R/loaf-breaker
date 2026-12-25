@@ -79,7 +79,14 @@ turn K2 1 10
 wait 1500
 card K2 METER=ON
 expect_text CPU
-use GRIT,PUNCH,METER
+expect kdim 0
+use GRIT,PUNCH
+turn K1 -1 10
+wait 100
+card K1 SETTING=SYSTEM
+turn K1 1 10
+wait 100
+card K1 SETTING=METER
 turn K3 -1 10
 wait 100
 card K3 2ND_CORE=OFF
