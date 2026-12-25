@@ -193,14 +193,67 @@ expect kkact 3
 key w2 up
 wait 60
 expect kkact 0
+# .. and what plays there is untouched: a rhythm held plays on as the level turns, KEYS ONLY keeps the pattern's kicks out
+key w5 down
+wait 400
+expect krhy 65
+expect krmode 0
+press LFO
+wait 60
+turn K1 -1 12
+at LEVELS
+wait 200
+expect krhy 65
+expect krmode 0
+turn K1 1 12
+release LFO
+wait 60
+key w5 up
+wait 60
+at KICKS
+expect krhy 0
+expect kkmode 1
+turn K2 5 12
+turn K2 -1 12
+wait 200
+expect_msg KICK KEYS / KEYS ONLY, NO SEQ
+expect krmode 1
+press LFO
+wait 60
+turn K1 -1 12
+at LEVELS
+wait 200
+expect krmode 1
+turn K1 1 12
+release LFO
+wait 60
+at KICKS
+turn K2 -9 12
+turn K2 1 12
+wait 200
+expect kkmode 1
 # .. on SEQ a step of the row in hand
+tap PLAY
+wait 300
 tap SEQ
 wait 400
 at PATTERN
-turn ALGO 1 30
-wait 200
-expect seq_lane 3
+expect seq_lane 2
 expect bar_K1 0
+turn ALGO -1 30
+wait 100
+expect seq_lane 1
+press LFO
+wait 60
+turn K2 -1 12
+turn K2 1 12
+release LFO
+wait 60
+at PATTERN
+expect seq_lane 1
+turn ALGO 1 30
+wait 100
+expect seq_lane 2
 press LFO
 wait 60
 turn K2 -1 12
@@ -209,6 +262,25 @@ key w2 down
 wait 60
 at PATTERN
 key w2 up
+turn K2 1 12
+release LFO
+wait 60
+at PATTERN
+expect bar_K1 4
+key w2 down
+wait 60
+key w2 up
+wait 60
+expect bar_K1 0
+# .. a step held since before LFO, its key let go under it: written, the level turned meanwhile isn't the step's own
+key w2 down
+wait 60
+press LFO
+wait 60
+turn K2 -1 12
+at LEVELS
+key w2 up
+wait 60
 turn K2 1 12
 release LFO
 wait 60

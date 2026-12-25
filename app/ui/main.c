@@ -843,7 +843,7 @@ static void input(void)
         /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
          * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
-        if (!LAY_REC_TAP && ui.rec && !step_row()) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
+        if (!LAY_REC_TAP && ui.rec && !step_row() && !bw_b) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
             ui.rec = 0u;
             ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         }
@@ -1777,15 +1777,16 @@ static void bw_back(void)
 {
     head_off();                          /* (SELECT turned meanwhile: the title of a page that is left) */
     pos_put(&bw_was);
-    pg_seen();
+    pg_back();
     memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
     ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
 }
 static void bw_before(void)
 {
     uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
-    if (!LB_BORROW && bw_b && bw_there() && plat_keys() & ~ui.keys & wk_bits(0xFFFFu)) {   /* (a white key under LFO is the page's of before, on
-                                          * KICKS a rhythm, on SEQ a step: LFO held borrows K1-K4 alone) */
+    if (!LB_BORROW && bw_b && bw_there() && ((plat_keys() & ~ui.keys & wk_bits(0xFFFFu)) || (ui.keys & ~plat_keys() & wk_bits(note_keys)))) {
+                                         /* (a white key under LFO is the page's of before, on KICKS a rhythm, on SEQ a step: LFO held borrows K1-K4
+                                          * alone; a step held since before is written as its key comes up) */
         bw_key = (uint8_t)!bw_used;
         bw_back();
     }
@@ -1796,6 +1797,10 @@ static void bw_before(void)
         bw_b++;
     bw_b++;
     bw_used = 0u;
+#if !LB_NOBRK
+    bw_kk = (uint8_t)(ui.page == PG_HOME && ui.hkick);   /* (KICK KEYS stay in force: a rhythm held under LFO plays on, KEYS ONLY keeps
+                                          * the pattern's kicks out) */
+#endif
     pos_get(&bw_was);
     memcpy(bw_pgb, ui.pgb, sizeof bw_pgb);
 }
@@ -1812,6 +1817,9 @@ static void bw_after(void)
     else if (bw_key && !bw_used && !memcmp(bw_was.b, ui.pos, POS_N))
         pg_button(bw_b - 1u);            /* (LFO tapped as a key was played: its page all the same) */
     bw_b = bw_key = 0u;
+#if !LB_NOBRK
+    bw_kk = 0u;
+#endif
 }
 void app_input_only(void) { bw_before(); input(); bw_after(); }
 

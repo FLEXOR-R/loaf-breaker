@@ -155,6 +155,10 @@
   "hold to borrow" for every button (LB_BORROW 1) needs. And a page asked for before LFO was quite up (HOME, EDIT) was taken back as it went up: `bw_after` gives the page of before back only while the held button's own page is on the screen. A black key held under LFO kept its own cards (RATE, START ..) over the levels
   K1-K4 were turning: while LFO is held the cards are the page's (`held_nth`, foot), the key's again as LFO goes up; and SELECT turned before LFO is up no longer leaves the title of the page that is left. **LFO held borrows K1-K4 alone**: a white key pressed under it, the level turned already or not yet,
   played a slice (LEVELS' keys) where today the page of before plays it (KICKS a rhythm, SEQ a step): `bw_before` gives that page back as the key goes down (`bw_back`), the next turn shows LEVELS again, LFO let go with nothing turned opens its page all the same
-  (`bw_key`). Found by ten minutes of two hurried hands at 230 BPM compared sample by sample with FLEXOR's BLACK of the day. Scenario lfohold.
+  (`bw_key`). And what KICKS plays goes on under LFO: KICK KEYS were in force
+  on HOME's page alone, so LFO held stopped a rhythm held under the other hand and let the pattern's kicks back in (KEYS ONLY too): `bw_kk`, kkeys.c `kick_keys_page`; on the CUSTOMs the break recorded step by step isn't ended by it either. The
+  page comes back as if never left (page.c `pg_back`: its `in` isn't asked): SEQ keeps its row (it opened on the first one again), a drum its OWN
+  (the wheel away, LFO held once: the drum was lost), and a step held on SEQ whose key comes up under LFO is written. From 28 pages with six kinds of key held, LFO held and a
+  level that moves nothing now leave every sample as it is without LFO. Found by ten minutes of two hurried hands at 230 BPM compared sample by sample with FLEXOR's BLACK of the day. Scenario lfohold.
 - **KIL's LINK TO on the effect's page** (25 Dec 2026, TEST 3 played by hand): KIL let go, LATCH OFF, the effect was heard again but its four cards stayed dimmed until something else drew them: the foot was drawn before `fx_apply` had moved
   `kil_linked`. `fx_lit` asks `kil_link_now()`. Scenario kilcards.

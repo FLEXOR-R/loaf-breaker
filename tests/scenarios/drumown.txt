@@ -32,6 +32,22 @@ wait 100
 card K1 SOUND=OWN
 expect pown 1
 sum same OWN_AGAIN
+# LFO held for a level while the wheel is away: its page is only borrowed, OWN is still there to go back to
+turn K1 3 20
+wait 100
+expect pown 0
+press LFO
+wait 60
+turn K1 -1 12
+turn K1 1 12
+release LFO
+wait 100
+at SNARE
+turn K1 -24 20
+wait 100
+card K1 SOUND=OWN
+expect pown 1
+sum same OWN_AFTER_LFO
 # a drum of one's own: DRIVE, DECAY, LEVEL, then SHAPE's four; the wheel away and back, from either page
 turn K2 5 20
 turn K3 -4 20

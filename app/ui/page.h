@@ -110,6 +110,7 @@ static int pg_low(void);                 /* its chips drawn by pg_chips, never b
 static void pg_chips(void);
 static const char *pg_chip(uint32_t r, uint32_t p);   /* that part's chip, in words */
 static void pg_seen(void);               /* once a pass, after the input: `in` */
+static void pg_back(void);               /* the line on the screen as if never left: its `in` isn't asked (LFO held, let go) */
 static void pg_load(void);               /* every door's `load` */
 static uint32_t pg_top(void), pg_end(void);         /* the picture's first row, the one after its last */
 #ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */

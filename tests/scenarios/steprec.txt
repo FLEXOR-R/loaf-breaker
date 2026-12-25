@@ -30,6 +30,18 @@ expect slice_1 5
 expect slice_2 0
 expect slice_3 10
 expect recstep 3
+# (LFO held for a level: its page is only borrowed, the record goes on where it was; the CUSTOMs end it on another page)
+press LFO
+wait 60
+turn K1 -1 12
+at LEVELS
+wait 60
+turn K1 1 12
+release LFO
+wait 100
+at PATTERN
+expect recording 1
+expect recstep 3
 shot steprec.png
 # a tap: off; the white keys pick the steps again, the last black key its own
 tap REC
