@@ -1191,7 +1191,7 @@ static int edx_sysex(const uint8_t *u, uint32_t len)
     if (len < 2u)
         return 0;
     ex_t = plat_ms();
-#if LB_CUSTOM                            /* (19 Dec 2026, the CUSTOM's Studio: what it leaves out refused, code 2: a track
+#if LB_CUSTOM || MS_NOTRK                /* (19 Dec 2026, the CUSTOM's Studio: what it leaves out refused, code 2: a track
                                           * read, written or played, a drum's RGB, the MOTION view) */
     if ((u[0] >= 3u && u[0] <= 5u) || (LB_CUT_DRUMS && u[0] == 7u && u[1] >= 1u && u[1] <= 3u) ||
         (LB_CUT_MOTION && u[0] == 10u && u[1] == 3u)) {
