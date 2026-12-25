@@ -181,3 +181,15 @@ wait 4200
 pg FX1
 wait 300
 expect fx_type 73
+# the same in a kick's FX1: EMPTY beside its name (it was the name of the number that falls there round the table: DRIVE)
+pg KICK_FX 0
+wait 300
+texts
+fxold 5 73
+wait 600
+expect_text EMPTY: TURN PRESETS
+expect_no_text DRIVE
+texts
+fxold 5 FLANGER
+wait 600
+expect_text FLANGER
