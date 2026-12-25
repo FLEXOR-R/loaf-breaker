@@ -2445,6 +2445,59 @@ static void test_overload(void)
           lone, before, during, i, after, brk_fx_shed());
 }
 
+/* (25 Dec 2026, the next LOAF BREAKER: SPACE on for good) SPACE goes first, its plate and its echo with it, then the slots; each back */
+static void test_overload_space(void)
+{
+    static int16_t line[32768];
+    brk_fx_t p;
+    uint32_t b, i, sh[3], sp[3];
+    float pk[5];
+    tone_in(8000.0f, 0.25f, BLOCK);
+    brk_fx_defaults(&p);
+    brk_fx_slot_defaults(&p.slot[0], FXT_FILTER);   /* a low-pass at 100 Hz: what is left of 8 kHz is SPACE's */
+    p.slot[0].on = 1u;
+    p.slot[0].p[0] = 0.2f;
+    mb_fresh();
+    brk_fx_delay_buffer(line, 32768u);
+    brk_fx_set(&p);
+    brk_fx_sends(0.5f, 0.0f, 0.6f, 0u);  /* (the echo alone, then the reverb alone, then both) */
+    for (b = 0; b < 400u; b++)
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+    pk[0] = peak_of(bl, 0u, BLOCK);
+    brk_fx_sends(0.0f, 0.5f, 0.6f, 0u);
+    for (b = 0; b < 3000u; b++)
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+    pk[1] = peak_of(bl, 0u, BLOCK);
+    brk_fx_sends(0.5f, 0.5f, 0.6f, 0u);
+    for (b = 0; b < 400u; b++)
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+    for (i = 0; i < 2u; i++) {
+        for (b = 0; b < 40u; b++)
+            brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+        brk_fx_overload();               /* (two within 32 blocks: one more shed) */
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+        brk_fx_overload();
+        for (b = 0; b < 10u; b++)
+            brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+        sh[i] = brk_fx_shed();
+        sp[i] = brk_fx_shed_space();
+        pk[2u + i] = peak_of(bl, 0u, BLOCK);
+    }
+    for (b = 0; b < 1000u; b++)          /* (5.8 s clear: both back) */
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+    sh[2] = brk_fx_shed();
+    sp[2] = brk_fx_shed_space();
+    pk[4] = peak_of(bl, 0u, BLOCK);
+    CHECK(pk[0] > 0.01f && pk[1] > 0.02f && sh[0] == 1u && sp[0] == 1u && pk[2] < 0.005f && sh[1] == 2u && sp[1] == 1u && pk[3] > 0.2f
+              && sh[2] == 0u && sp[2] == 0u && pk[4] > 0.02f && pk[4] < 0.2f,
+          "OVERLOAD: SPACE first (8 kHz: the echo %.3f, the reverb %.3f; %u shed, %.3f), then the slot (%u, %.3f), both back (%u, %.3f)", pk[0], pk[1],
+          sh[0], pk[2], sh[1], pk[3], sh[2], pk[4]);
+    brk_fx_sends(0.0f, 0.0f, 0.6f, 0u);
+    for (b = 0; b < 3000u; b++)          /* (its tail gone, for the tests after) */
+        brk_fx_process(buf, 0, 0, 0, 0, bl, br, BLOCK, 0u);
+    brk_fx_delay_buffer(0, 0u);
+}
+
 /* (9 Dec 2026, FLEXOR: "je mets quand même beaucoup d'effets sur le kick"): the overload sheds the chain's slots first,
  * the kick's own last (they went first until then) */
 static void test_overload_kick(void)
@@ -4382,6 +4435,7 @@ int main(int argc, char **argv)
     test_mb_detail();
     test_fx_extras();
     test_overload();
+    test_overload_space();
     test_overload_kick();
     test_dj_break();
     test_kick();

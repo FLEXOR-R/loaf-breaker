@@ -127,6 +127,7 @@ static volatile uint32_t shed_hit;       /* the platform: a render ran over 90 %
 static uint32_t shed_lv, shed_n;         /* slots shed now (from the chain's end), blocks till one comes back */
 static uint32_t shed_age = 32u;          /* blocks since a lone overload (32: none lately) */
 static uint32_t shed_k;                  /* of those, the kick's slots to bypass (the chain's went first) */
+static uint32_t shed_sp;                 /* SPACE bypassed (it goes before them all) */
 #if LB_CPU2K
 static uint32_t shed_kn;                 /* (the CUSTOMs: this block's, made by brk_fx_pre while the other core reads the last
                                           * one's for the kick's FX; brk_fx_post puts it in shed_k) */
@@ -134,6 +135,7 @@ static uint32_t shed_kn;                 /* (the CUSTOMs: this block's, made by 
 void brk_fx_overload(void) { shed_hit = 1u; }
 uint32_t brk_fx_shed(void) { return shed_lv; }
 uint32_t brk_fx_shed_kick(void) { return shed_k; }
+uint32_t brk_fx_shed_space(void) { return shed_sp; }
 static volatile uint32_t watch = BRK_FX_ALL;   /* the slot the screen meters (BRK_FX_ALL: none) */
 void brk_fx_watch(uint32_t slot) { watch = slot; }
 static struct {
@@ -1781,7 +1783,7 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
     if (shed_age < 32u)
         shed_age++;
     if (shed_hit && (!shed_lv || shed_n < SHED_BLOCKS - 32u)) {   /* over: one more slot off (not twice in 0.2 s) */
-        if (shed_lv < BRK_FX_ALL)
+        if (shed_lv < BRK_FX_ALL + shed_sp)
             shed_lv++;
         shed_n = SHED_BLOCKS;
         shed_age = 32u;
@@ -1790,7 +1792,16 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
         shed_n = SHED_BLOCKS;
     }
     shed_hit = 0u;
-    for (k = BRK_FX_SLOTS, i = shed_lv; k-- > 0u && i;)   /* the last ones on, bypassed */
+    i = shed_lv;
+    shed_sp = i && ((p_snd[0] > 0.0f && !dl_taken) || (p_snd[1] > 0.0f && !rv_taken));
+    if (shed_sp) {                       /* (25 Dec 2026: SPACE is on for good, a tenth to a sixth of the render, and nothing put it out) the
+                                          * plate and the delay after the chain at rest, the dearest first; not the ones a hand holds: KILL
+                                          * BREAK's tail, its echo, DUB's */
+        i--;
+        rv_taken |= !p_tail;
+        dl_taken |= !dub_on && !p_kecho;
+    }
+    for (k = BRK_FX_SLOTS; k-- > 0u && i;)   /* the last ones on, bypassed */
         if (sc[k].on) {
             sc[k].on = 0u;
             i--;

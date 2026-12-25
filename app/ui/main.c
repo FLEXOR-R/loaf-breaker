@@ -2815,13 +2815,10 @@ void app_frame(void)
     {                                    /* the overload guard shed a slot: say so */
         static uint32_t shed_seen;
         uint32_t sh = brk_fx_shed();
-        if (sh > shed_seen) {            /* (LOAF BREAKER, 0.226: said as it is: a slot bypassed, or none to) */
-            uint32_t k, on = 0u;
-            for (k = 0; k < BRK_FX_SLOTS; k++)
-                on |= set.fx.slot[k].on;
-            app_say("OVERLOAD", brk_fx_shed_kick() ? "KICK FX BYPASSED" : on ? "FX SLOT BYPASSED"
-                                : "CPU FULL: FEWER SOUNDS");
-        }
+        if (sh > shed_seen)              /* (LOAF BREAKER, 0.226: said as it is: SPACE, a slot, the kick's bypassed, or none to: 25 Dec 2026,
+                                          * KICK FX BYPASSED was said with none on) */
+            app_say("OVERLOAD", !brk_fx_shed_kick() ? sh == 1u && brk_fx_shed_space() ? "SPACE BYPASSED" : "FX SLOT BYPASSED"
+                                : set.kfx[0].on | set.kfx[1].on ? "KICK FX BYPASSED" : "CPU FULL: FEWER SOUNDS");
         shed_seen = sh;
     }
     if (foot_dirty) {

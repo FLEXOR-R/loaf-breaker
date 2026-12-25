@@ -1523,7 +1523,8 @@ static const page_t FX_DOOR = {.name = fxd_name, .value = fxd_value, .norm = fxd
 #ifdef PLAT_HOST
 /* a scenario's (host.c CMD[]): `fxold K TYPE`: slot K (1..4; 5, 6 the kick's) as an older save may have it: that effect on, every knob of its
  * MAIN, its MORE and its MOD turned; `fxold NOVICE 1`: a save of BEGINNER's; `fxsum keep`, `fxsum same WHAT`: not a bit of the chain has
- * moved since; `spaceold V`: SPACE's four bytes as they are saved, one after another (0,0,0,0: an older save's) */
+ * moved since; `spaceold V`: SPACE's four bytes as they are saved, one after another (0,0,0,0: an older save's); `overload`: a render over
+ * its time, as the audio interrupt says it (two within 0.19 s: the guard, PRD E-7, takes one thing off) */
 static int host_fails;                   /* (host.c's) */
 static int fx_cmd(const char *cmd, const char *a, const char *b)
 {
@@ -1538,6 +1539,10 @@ static int fx_cmd(const char *cmd, const char *a, const char *b)
         for (i = 0; i < 4u; i++)
             set2.space[i] = (uint8_t)v[i];
         changed_fx();
+        return 1;
+    }
+    if (!strcmp(cmd, "overload")) {      /* (one a call: the scenario's waits put blocks between) */
+        brk_fx_overload();
         return 1;
     }
     if (!strcmp(cmd, "fxsum")) {

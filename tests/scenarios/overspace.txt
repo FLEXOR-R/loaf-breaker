@@ -1,0 +1,69 @@
+# The overload guard and SPACE (25 Dec 2026, TEST 3; PRD E-7): SPACE is on for good once turned on, and costs a tenth to a sixth of the
+# render. Over its time twice within 0.19 s, the FM-1 puts SPACE out first and says so, then the chain's slots from the last one on, then the
+# KICK FX; each back after 2 s clear. With SPACE at OFF the slots go first, as they always did. The page keeps its room all along
+#   app/build/host/loaf-breaker_host tests/scenarios/overspace.txt app/build/scenarios
+wait 4200
+fxold 1 FILTER
+tap PLAY
+wait 1500
+pg SPACE
+turn PRESET 3 60
+expect_msg SPACE / DUB
+wait 2500
+
+# a lone one: nothing (a kick's start, a page's first picture): the last word said is still the room's
+overload
+wait 600
+expect_msg SPACE / DUB
+
+# two: SPACE alone; its room is still there
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / SPACE BYPASSED
+shot over_space.png
+texts
+expect sproom 3
+expect sp0 46
+wait 300
+
+# still over: the slot, then the KICK FX, of which none is on: there is nothing left to take off
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / FX SLOT BYPASSED
+wait 300
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / CPU FULL: FEWER SOUNDS
+expect sproom 3
+
+# 2 s clear, one back; 2 s more, the next, all three; over again: SPACE first again
+wait 7000
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / SPACE BYPASSED
+wait 5000
+
+# SPACE at OFF: as before it was there
+turn PRESET -3 60
+expect sproom 0
+wait 3000
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / FX SLOT BYPASSED
+wait 300
+fxold 5 FILTER
+overload
+wait 40
+overload
+wait 60
+expect_msg OVERLOAD / KICK FX BYPASSED
