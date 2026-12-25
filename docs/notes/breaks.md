@@ -243,3 +243,5 @@
   "breaks choisis": read the store, then what is listed just above.
   FLEXOR, the same day: "Je pensais a un break a minimum 145 jusqu'à plus haut, je répondrai a l'artefact après": the sixth is 145 BPM or more; the page opens on those
   (115 of 132). Any of them fits beside the five: 11.3 to 13.4 KB left at 145, about 16 at 160, 17 at 165.
+  **CHOSEN** (25 Dec 2026, "Breaks choisis"): AMEN10 135, UPDOWN 165, AMEN05 158 (AMEN19 172's place and its number), FOCUZ 175, AMEN14 175, POLYCHR 190; AMEN19 and SATAN 200 to
+  the library. In on `next` eededa57, VERSION 7, 18,320 B free, its notes there (breaks.md, *THE SIX, FLEXOR'S*): a line of breaks.txt may end in `#N`, its place in the public bank.
