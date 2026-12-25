@@ -54,6 +54,8 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_cmd,
     rs_cmd,
+    ky_cmd,
+    hk_cmd,
     /* a new FM-1 */
 };
 static int (*const PROBE[])(const char *name, int *v) = {
@@ -972,7 +974,7 @@ int app_expect(const char *what, int *got)
     v[48] = TRK_FROM;
     v[49] = set.ovl_pad & 15u;
     v[50] = set.ovl_amt[set.ovl_pad & 15u];
-    v[51] = ui.pad_more;
+    v[51] = 0;                           /* (pad_more: the ARP key's MORE, gone on 24 Dec 2026) */
     v[52] = (int)arp_route(ovl_last);   /* (0.9.50: the effect touched last's THRU) */
     v[53] = set.ovl_rate;
     v[54] = ui.kpreset;

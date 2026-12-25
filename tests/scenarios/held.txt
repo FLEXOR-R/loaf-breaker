@@ -2,6 +2,11 @@
 # held, each has the knobs the one before leaves (X2 X4 TRI, KIL, a white key, the black key pressed last). FLEXOR LAYOUT's keys.
 # fctx: the cards framed, a bit each
 wait 4200
+# (a kick in P1: without one X2 and KIL say NO KICK IN P1 first, over the cards: silentkey)
+go K1
+tapkey w1
+go PERFORM
+wait 200
 expect page 0
 expect fctx 0
 # X2: LATCH, ROLL SUB; K4 is HOME's

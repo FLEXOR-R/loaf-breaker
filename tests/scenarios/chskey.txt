@@ -1,15 +1,13 @@
 # LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec un on / off pour le chaos"): CHS, a black
-# key's function (ARP › BLACK K3, the last one): a press, HOME › CHAOS heard or not, its settings kept; on with nothing
-# set, CHAOS 40; a CHAOS knob turned on its page turns it on again. Its light: the keys lit, 4 on, 3 off (CHS's
-# one, the layout's others as they are).
+# key's function (ARP, KEYS): a press, HOME › CHAOS heard or not, its settings kept; with nothing set it says CHAOS IS AT 0: K3 and
+# writes nothing (24 Dec 2026, SPEC 3.4; it wrote CHAOS 40 until then); held, K3 is its CHAOS; a CHAOS knob turned on its page turns
+# it on again. Its light: the keys lit, 4 on, 3 off (CHS's one, the layout's others as they are).
 #   app/build/host/loaf-breaker_host tests/scenarios/chskey.txt app/build/scenarios
 wait 4200
 layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 expect chaos 0
 expect chsw 1
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto CHS
 wait 300
@@ -20,6 +18,17 @@ tap PLAY
 wait 1500
 key b0 down
 wait 100
+foot CHAOS IS AT 0: K3
+expect chaos 0
+key b0 up
+wait 1800
+expect chsw 1
+expect chaos 0
+expect llitk 3
+key b0 down
+wait 100
+turn K3 20 10
+wait 60
 key b0 up
 wait 300
 expect chsw 1
@@ -43,15 +52,8 @@ wait 100
 key b0 up
 wait 300
 expect chsw 0
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
+go CHAOS
 wait 300
-expect page 13
 turn K3 5 10
 wait 200
 expect chsw 1

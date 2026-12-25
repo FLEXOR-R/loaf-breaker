@@ -27,3 +27,5 @@ stageoff
 eqband
 kickreach                # (as the public list)
 knobspage                # (as the public list)
+silentkey                # (as the public list)
+bkheld                   # (a key held: its cards, the whole table)

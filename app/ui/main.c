@@ -1108,7 +1108,7 @@ static void input(void)
                 brk_pad((int)i, pad_latched >> i & 1u);
                 ui.pad_focus = (int8_t)i;
                 ui.pad_since = now;
-                app_say(PAD_TITLE[i], pad_latched >> i & 1u ? "LATCHED" : "OFF");
+                app_say(BKF_LONG[i], pad_latched >> i & 1u ? "LATCHED" : "OFF");
             }
             continue;
         }
@@ -1198,7 +1198,7 @@ static void input(void)
     }
     if (kdn & PAD_BIT(BKF_CHS)) {        /* LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec
                                           * un on / off pour le chaos"): CHS, a switch: HOME › CHAOS heard or not, its
-                                          * settings kept; on with nothing set, CHAOS 40 to hear it */
+                                          * settings kept (nothing set: held.c says so; CHAOS 40 written there until 24 Dec 2026) */
         int heard = !chaos_off && kx2.ch_tag == CH_TAG && (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]);
         if (kx2.ch_tag != CH_TAG) {
             kx2.ch_tag = CH_TAG;
@@ -1207,8 +1207,6 @@ static void input(void)
         if (set2.ch[4] & 1u)             /* (0.9.95, FLEXOR: its K1 LATCH OFF: CHAOS while held, a fill by hand) */
             heard = 0;
         kx2.ch_sw = (uint8_t)(CH_SW | (heard ? 1u : 0u));
-        if (!heard && !kx2.chaos[0] && !kx2.chaos[1] && !kx2.chaos[2])
-            kx2.chaos[0] = 40u;
         chaos_push();
         set_dirty = 1u;
         app_say("CHAOS", set2.ch[4] & 1u ? "WHILE HELD" : heard ? "OFF" : "ON");
@@ -1251,10 +1249,9 @@ static void input(void)
                                           * modes of SUB, PUNCH and HIT heard, or its 909 back, nothing changed */
         kick_px_t *x = kpx_at(set.kslot);
         const kick_src_t *s = k2_at(set.kslot);
-        if (!(s->sub || s->punch || s->hit)) {
+        if (!(s->sub || s->punch || s->hit))   /* (nothing to switch: held.c says so) */
             x->xoff2 &= (uint8_t)~KO2_MOD;
-            app_say("NO MODE YET", "HOLD: SUB PUNCH HIT");
-        } else {
+        else {
             x->xoff2 ^= KO2_MOD;
             app_say("KICK MODES", x->xoff2 & KO2_MOD ? "OFF" : "ON");
         }
@@ -1287,7 +1284,7 @@ static void input(void)
                 uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
                 *b ^= KO_B[f - BKF_HRM];
                 changed_kick();
-                app_say(PAD_TITLE[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
+                app_say(BKF_LONG[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
                 ui.redraw |= RG_FOOT | RG_BLOCKS;
             }
     }
@@ -1366,16 +1363,14 @@ static void input(void)
                                           * freq afin de jouer en live"): XSB, a switch: the kick's SUB SPLIT muted (its X FREQ
                                           * kept) or on again */
         kick_px_t *x = kpx_at(set.kslot);
-        if (!x->xo)                      /* (9 Dec 2026, FLEXOR: "un xsub en off grâce à K1 ne peut être réactivé par la
+        if (x->xo) {                     /* (9 Dec 2026, FLEXOR: "un xsub en off grâce à K1 ne peut être réactivé par la
                                           * touche noire à moins que je sois remonté à au moins 40hz": X FREQ OFF, the
-                                          * key switches nothing) */
-            app_say("SUB SPLIT", "X FREQ OFF: K1 UP");
-        else {
+                                          * key switches nothing: held.c says so) */
             x->xoff ^= 1u;               /* (FLEXOR: "un on off qui ne remet pas le sub split à 100hz, juste activation
                                           * désactivation, comme un mute": X FREQ never touched) */
             changed_kick();
             set_dirty = 1u;
-            app_say("SUB SPLIT", x->xoff & 1u ? "OFF" : "ON");
+            app_say("XSUB", x->xoff & 1u ? "OFF" : "ON");
         }
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1433,14 +1428,14 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_DST)) {        /* LOAF BREAKER: DST, a switch: the kick's DISTO used or not, its amount never
                                           * touched (0.265, FLEXOR: no more 50 % from nothing) */
         set.selk_hi ^= 16u;
-        app_say("DISTO", terror_off ? "OFF" : KICK_TERROR(&set.kick) ? "ON" : "ON (AT 0 %)");
+        app_say("DISTO", terror_off ? "OFF" : "ON");
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_DRV)) {        /* LOAF BREAKER (0.9.43, FLEXOR): DRV, a switch: the kick's DRIVE (INTENSITY)
                                           * used or not, its amount never touched (as DST) */
         set.selk_hi ^= 32u;
-        app_say("DRIVE", drive_off ? "OFF" : set.kick.intensity > 0.005f ? "ON" : "ON (AT 0 %)");
+        app_say("DRIVE", drive_off ? "OFF" : "ON");
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1646,11 +1641,7 @@ static void input(void)
         }
     }
     if (bdn & 1u << B_FX) {
-        if (ui.pad_focus == BKF_ARP) {   /* LOAF BREAKER: FX with the ARP key held: its knobs, MAIN <-> MORE */
-            ui.pad_more ^= 1u;
-            app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (sel_now && on == B_FX && row != R_SP) {   /* SEL + FX: this effect off or on */
+        if (sel_now && on == B_FX && row != R_SP) {   /* SEL + FX: this effect off or on */
             brk_fxslot_t *sl = fx_sl(fx_foc());
             if (sl->type == FXT_EMPTY)
                 app_say("EMPTY", "PRESETS");
@@ -2298,11 +2289,6 @@ static int32_t page_sk(uint32_t i)
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }
-static int32_t pad_sk(int32_t pad, uint32_t i)   /* (a held key's knob that is HOME's own: the rolls' K2 BRK FLT and K3
-                                          * DRUM FLT; a name alone says no more: a roll's DECAY is not the SUB's) */
-{
-    return pad < 0 || pad > PAD_ROLL32 ? -1 : i == 2u ? 18 : -1;   /* (K2 START since 6 Dec 2026) */
-}
 static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus != PAD_TAPESTOP; }   /* (24 Dec 2026: any key's: the page stays,
                                           * its picture running; VINYL BREAK alone has its record) */
 static int32_t foot_pad(void) { return ui.shown >= 0 ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
@@ -2357,15 +2343,7 @@ static void draw_foot(const brk_status_t *st)
     draw_tabs();
     if (ui.shown == -1 && pg_low())
         pg_chips();
-    if (foot_l) {                        /* (foot_say's line, in the cards' place) */
-        uint32_t h = ed ? 48u : 34u;
-        cv_begin(240, h, C_BLACK);
-        cv_rect(2, (int32_t)h - 30, 236, 24, C_BLOCK);
-        text_in(2, (int32_t)h - 30, 236, 24, foot_l, C_WHITE, 1, 0);
-        cv_blit(0, 240u - h);
-        return;
-    }
-    if (ed && !ui.sel_foot && held_key(1) < 0) {
+    if (ed && !foot_l && !ui.sel_foot && held_key(1) < 0) {
         if (pg_on())
             page_cards();
         else if (ui.page == PG_KICK)     /* (the part's knobs: its cards, as large as they were) */
@@ -2396,13 +2374,18 @@ static void draw_foot(const brk_status_t *st)
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
         bk_box(x, 0, 14, f, i, on ? C_BLACK : C_GRAY);
     }
-    for (i = 0; i < 4u; i++) {
+    if (foot_l) {                        /* (foot_say's line, in the cards' place: 210..233 on every page) */
+        int32_t y = lay & LY_CARDS ? 4 : 18;
+        cv_oy = 0;
+        cv_rect(2, y, 236, 24, C_BLOCK);
+        text_in(2, y, 236, 24, foot_l, C_WHITE, 1, 0);
+    }
+    for (i = 0; !foot_l && i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
                            held_knob(i, 1) >= 0 ? 1u : 0u);
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
-            int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) :
-                         ui.shown < 100 ? pad_sk(foot_pad(), i) : -1;
+            int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) : -1;
             if (cs == page_sk(i))
                 fc_ctx = 0u;
         }

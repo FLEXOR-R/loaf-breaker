@@ -1348,7 +1348,6 @@ static struct {
     uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
     uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
     uint8_t aud_d;
-    uint8_t pad_more;                    /* LOAF BREAKER: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
     uint8_t intro, intro_drawn;          /* showing it; blocks drawn so far */
     uint8_t touched;                     /* a key, button or encoder moved since app_frame last looked */
     int8_t pad_focus;                    /* the pad held last (its animation, K1-K4 tune it); -1 none */

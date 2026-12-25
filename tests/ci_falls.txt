@@ -19,9 +19,6 @@ fxeasy S4 its function has moved
 magic S4 its function has moved
 
 # S5
-bkheld S5 its function has moved
-chskey S5 its function has moved
-kill S5 its function has moved
 
 # S6
 firstboot S6 firstplay takes its place

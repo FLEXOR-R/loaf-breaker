@@ -6,7 +6,7 @@
 /* (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred ... utiliser le knob K1 ... où que je sois
  * ... comme par exemple je peux naviguer dans le menu arp à partir de la touche noire, tous les paramètres où c'est
  * pertinent"): a black key held, the settings of what it switches on its knobs, from any page: DST DISTO, DRV DRIVE, SDR
- * SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's three DB (the knob functions', selk_*), SPL HOME › SPLIT's B and bars, CHS
+ * SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's three DB (the knob functions', selk_*), SPL HOME › SPLIT's B, bars and B PITCH, CHS
  * K3 / K4 CHAOS's AMOUNT and ROLLS, SHR SHRED's MOVE and EVERY, SCH / BSQ BRK SEQ's pattern and MIX (their pages' own
  * code, ui.chpg / ui.plane put back after) */
 /* (4 Dec 2026) the sculpting keys held: d 0 the value into t, else a turn; through the pages' own code (ui.kpage put
@@ -42,7 +42,7 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
         int_text((int32_t)(l->level * 100.0f + 0.5f), v);
         text_cat(v, "%");
         if (d)
-            app_say(PAD_TITLE[pad], v);
+            app_say(BKF_LONG[pad], v);
         else {
             t[0] = 0;
             text_cat(t, v);
@@ -187,7 +187,7 @@ static void bk_more_value(int pad, int k, char *t)
     else if (pad == BKF_BTM)
         hset_value(3, t);                /* (4 Dec 2026: BREAK TIME) */
     else if (pad == BKF_SPL)
-        split_value(k == 0 ? SPT_B : k == 1 ? SPT_BAR_A : SPT_BAR_B, t);   /* (K1 BREAK B, K2 BAR OF A, K4 BAR OF B) */
+        split_value(k == 0 ? SPT_B : k == 1 ? SPT_BARS : SPT_PITCH, t);
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
         chaos_value(k == 2 ? CHK_CHAOS : CHK_ROLLS, t);
@@ -236,7 +236,7 @@ static void bk_more_turn(int pad, int k, int32_t d)
     else if (pad == BKF_BTM)
         hset_turn(3, d);
     else if (pad == BKF_SPL)
-        split_turn(k == 0 ? SPT_B : k == 1 ? SPT_BAR_A : SPT_BAR_B, d);
+        split_turn(k == 0 ? SPT_B : k == 1 ? SPT_BARS : SPT_PITCH, d);
     else if (pad == BKF_CHS) {
         ui.chpg = 0u;
         chaos_turn(k == 2 ? CHK_CHAOS : CHK_ROLLS, d);
@@ -332,9 +332,65 @@ static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on
     app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
     ui.redraw |= RG_FOOT;
 }
-static const char *pad_mute_why(int f)   /* (S5's to write but for SHR, SPEC 3.4, from what each key's own code tests) */
+/* why black key f, just pressed, does nothing (24 Dec 2026), from what its own code tests; 0: it does something */
+static const char *no_kick_why(void)     /* (no kick in the pattern playing, nor a rhythm of KICK KEYS over it) */
 {
-    return f != BKF_BRC ? 0 : set2.bc[2] == BC_EV_OFF ? WY_SHR2 : !set2.bc[1] || set2.bc[1] > BC_MAX[1] ? WY_SHR : 0;
+    static char t[24];                   /* (NO KICK IN P5: SEQ; foot_say keeps its address) */
+    const pat_t *p = pat_now();
+    uint32_t b;
+    for (b = 0; b < 4u; b++)
+        if (kick_bar(p, b))
+            return 0;
+    if (kick_rhy | kick_rtri | kick_rcn | k16_rep)
+        return 0;
+    t[0] = 0;
+    text_cat(t, WY_KICK);
+    int_text((int32_t)pat_cur() + 1, t + text_n(t));
+    text_cat(t, WY_KICK2);
+    return t;
+}
+static const char *pad_mute_why(int f)
+{
+    const uint32_t s = set.kslot % KICK_MEMS, bp = set2.pl_cur % PL_WHEEL, e = arpk_fx(arpk_focus());
+    const kick_px_t *x = kpx_at(s);
+    const kick_me_t *m = kme_at(s);
+    const kick_t *k = &set.kick;
+#if LB_KM2
+    const kick_src_t *q = k2_at(s);
+    if (f == BKF_MOD)
+        return q->sub || q->punch || q->hit ? 0 : WY_MOD;
+    if (f == BKF_SCR && (q->sc[0] || q->sc[1] || q->sc[2]))   /* (its HIT, FADE and TAME are heard with AMOUNT at OFF) */
+        return 0;
+    if (f == BKF_AIR || f == BKF_CRK || f == BKF_RSB)
+        return no_kick_why();
+#endif
+    switch (f) {
+    case BKF_DRV: return k->intensity > 0.005f ? 0 : WY_DRV;
+    case BKF_DST: return KICK_TERROR(k) ? 0 : WY_DST;
+    case BKF_SDR: return k->l[KL_SUB].fa > 0.005f ? 0 : WY_SDR;
+    case BKF_SCR: return KICK_TERROR2(k) ? 0 : WY_SCR;
+    case BKF_WRK: return set2.kwr[s].type && set2.kwr[s].mix ? 0 : WY_WRK;
+    case BKF_XSB: return x->xo ? 0 : WY_XSB;
+    case BKF_PEQ: return x->eq_g[0] || x->eq_g[1] || x->eq_g[2] ? 0 : WY_PEQ;
+    case BKF_MEQ: return m->g[0] || m->g[1] || m->g[2] || m->g[3] ? 0 : WY_MEQ;
+    case BKF_KIL:                        /* (the drums muted too, an effect that goes with it: it does something) */
+        if (kil_what() != KIL_KICKS || (!MFX_NOKLINK && kil_link_n() && set.fx.slot[kil_link_n() - 1u].type != FXT_EMPTY))
+            return 0;
+        /* fall through */
+    case BKF_X2: case BKF_X4: case BKF_TRI: return no_kick_why();
+    case BKF_SCH: case BKF_PLY: return bp < PL_PATS && pl_empty(&set2.pl[bp], &set2.plx[bp]) ? WY_BSQ : 0;
+    case BKF_CHS: return kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2] ? 0 : WY_CHS;   /* ([1] MATH: a style's, heard) */
+    case BKF_BRC: return set2.bc[2] == BC_EV_OFF ? WY_SHR2 : !set2.bc[1] || set2.bc[1] > BC_MAX[1] ? WY_SHR : 0;
+    case BKF_BMX: return bmx_lv(0u) == 50u && bmx_lv(1u) == 50u && bmx_lv(2u) == 50u ? WY_BMX : 0;
+    case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP: case BKF_SNR: case BKF_HAT: case BKF_CLP: {
+        uint32_t d = f == BKF_KDR ? 3u : (uint32_t)f - (f < BKF_KDR ? BKF_SNR : BKF_KSN);   /* (PV_SNARE PV_HAT PV_CLAP; 3 the three) */
+        float v = d < 3u ? perc_voice(d)->level : perc_voice(0u)->level + perc_voice(1u)->level + perc_voice(2u)->level;
+        return LB_CUT_DRUMS || (set.perc.volume > 0.005f && v > 0.005f) ? 0 : WY_DRUMS;
+    }
+    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : e >= OV_KX2 ? no_kick_why() : set.ovl_amt[e] ? 0 : WY_ARP2;
+    case BKF_MOT: return !LB_CUT_MOTION && mo_of() ? 0 : WY_MOT;
+    default: return 0;
+    }
 }
 static const held_t HELD[] = {
     {HK_SLICE, hk_slice_name, hk_slice_value, hk_slice_turn, 0},
@@ -404,8 +460,10 @@ static void held_press(uint32_t kdn, uint32_t now)   /* (the keys just pressed: 
         if (kdn >> BK[i] & 1u) {
             int f = (int)bk_fn_shown(i);
             const char *w = held_at(f)->why(f);
-            if (w)
+            if (w) {
                 foot_say(w);
+                ui.msg_until = 0u;       /* (and no DRIVE ON over it: what it switched isn't heard) */
+            }
         }
 }
 static int held_turn(int k, int32_t d)   /* (knob k turned: 1 a key held had it; 0 the page's) */
@@ -426,3 +484,27 @@ static int held_foot(uint32_t i, char *t)   /* (the foot's card i: 1 a key's hel
     foot_card(i, held_at(f)->name(f, (int)i), C_HI, t, -1.0f, 0);
     return 1;
 }
+#ifdef PLAT_HOST
+/* (host.c CMD[]) hcard K2 NAME: the card K2 shows of the key held (- : the page's own); hcard K2 NAME=VALUE; spaces as _ */
+static int hk_cmd(const char *cmd, const char *a, const char *b)
+{
+    char t[48] = "-";
+    uint32_t i;
+    int f, bad;
+    if (strcmp(cmd, "hcard"))
+        return 0;
+    i = (uint32_t)(a[0] ? a[1] - '1' : 0) & 3u;
+    f = held_knob(i, 1);
+    if (f >= 0) {
+        char v[32] = "";
+        held_at(f)->value(f, (int)i, v);
+        snprintf(t, sizeof t, strchr(b, '=') ? "%s=%s" : "%s", held_at(f)->name(f, (int)i), v);
+    }
+    for (i = 0; t[i]; i++)
+        t[i] = t[i] == ' ' ? '_' : t[i];
+    bad = strcmp(t, b) != 0;
+    host_fails += bad;
+    printf("%s hcard %s %s%s%s\n", bad ? "FAIL" : "  ok", a, t, bad ? ", expected " : "", bad ? b : "");
+    return 1;
+}
+#endif

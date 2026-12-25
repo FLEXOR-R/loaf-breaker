@@ -96,15 +96,9 @@ key b10 up
 wait 100
 expect kickhold 0
 expect kick_dj 0
-# FLT OFF (SYSTEM › EFFECTS K4): always OFF, as 0.9.50-0.9.63
-tap LFO
-wait 200
-turn SELECT 4 10   # (0.9.97: MIX › FILTERS; SYSTEM › SCREEN FX before)
-wait 200
-turn K4 1 10
-wait 200
+# FLT OFF: always OFF, as 0.9.50-0.9.63 (24 Dec 2026: KICK SWITCH's knob is gone, SPEC 5.2; a save that holds one plays it)
+ksw 1
 expect kswitch 1
-shot kswitch.png
 tap HOME
 wait 200
 key b10 down
@@ -122,12 +116,7 @@ wait 100
 expect kickhold 0
 expect kick_dj 0
 # FLT KEEP: never touched
-tap LFO
-wait 200
-turn SELECT 4 10   # (0.9.97: MIX › FILTERS; SYSTEM › SCREEN FX before)
-wait 200
-turn K4 1 10
-wait 200
+ksw 2
 expect kswitch 2
 tap HOME
 wait 200

@@ -492,3 +492,40 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
 }
 static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value, .norm = ov_norm, .turn = ov_turn, .algo = ov_algo,
     .white = ov_white, .lit = ov_lit, .draw = ov_draw};
+#ifdef PLAT_HOST
+/* (host.c CMD[]) foot TEXT: the line said in the cards' place, whole; foot -: none. ksw N: LFO's KICK SWITCH as a save holds it, its knob gone;
+ * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); arpfx K NAME: ARP key K's effect, spaces as _ */
+static int host_fails;                   /* (host.c's) */
+static int ky_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t e;
+    size_t n;
+    if (!strcmp(cmd, "foot")) {
+        const char *t = strstr(plat_host_line, "foot") + 4, *f = foot_l ? foot_l : "-";
+        t += strspn(t, " ");
+        n = strcspn(t, "\r\n#");
+        while (n && t[n - 1u] == ' ')
+            n--;
+        n = strlen(f) != n || strncmp(f, t, n);
+        host_fails += (int)n;
+        printf("%s foot %s\n", n ? "FAIL" : "  ok", f);
+    } else if (!strcmp(cmd, "ksw"))
+        ksw_put((uint32_t)atoi(a));
+    else if (!strcmp(cmd, "arpoff"))
+        set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
+    else if (!strcmp(cmd, "arpfx")) {
+        for (e = 0; e < OVL_N; e++) {
+            for (n = 0; b[n] && (OVL_NAME[e][n] == ' ' ? '_' : OVL_NAME[e][n]) == b[n]; n++)
+                ;
+            if (!b[n] && !OVL_NAME[e][n])
+                break;
+        }
+        host_fails += e >= OVL_N;
+        arpk_set_fx((uint32_t)atoi(a) - 1u, e & 15u);
+        if (e >= OVL_N)
+            printf("FAIL arpfx %s %s\n", a, b);
+    } else
+        return 0;
+    return 1;
+}
+#endif

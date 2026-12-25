@@ -1,45 +1,708 @@
-# LOAF BREAKER (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred, il faut que je puisse utiliser
-# le knob K1 ... où que je sois pour changer les moves de shred ... tous les paramètres où c'est pertinent"): a black key
-# held, the settings of what it switches on its knobs, from any page. SHR: K1 MOVE, K2 EVERY; BSQ: K1 the BRK SEQ
-# pattern, K2 PICK, K3 VARY, K4 GAPS; DST: K1 DISTO (and DRV DRIVE, SDR SUB DRIVE, XSB X FREQ, PEQ the PRE EQ's DB, SPL
-# SPLIT's B and bars, CHS K3 CHAOS / K4 ROLLS). Key 1 given SHR, then BSQ (ARP › BLACK K3: left of R8, BSQ then SHR).
-#   app/build/host/loaf-breaker_host tests/scenarios/bkheld.txt app/build/scenarios
+# LOAF BREAKER, A BLACK KEY HELD: ITS SETTINGS ON THE CARDS (3 Dec 2026, FLEXOR: "quand je maintiens la touche noire de move de shred, il faut que
+# je puisse utiliser le knob K1 ... où que je sois pour changer les moves de shred ... tous les paramètres où c'est pertinent"; 24 Dec 2026,
+# SPEC 3.3): the forty-three keys with a card or none, the whole table; K3 stays the page's own (HOME's DRUM FLT) wherever the key doesn't need
+# it, and works there. Then the ARP key by its effect, what a turn writes, and the page's knob back as the key is let go.
 wait 4200
-layout_0961   # (R8 R16 R32 ARP ARP TRI X4 X2 SUB DST KIL, as CUSTOM)
-tap ARP
-wait 300
-turn SELECT 1 10
-wait 300
-bkto SHR
-wait 300
-expect bk_pre 2
-tap HOME
-wait 300
-expect page 0
+go PERFORM
+wait 100
+bkput 1 R8
+key b0 down
+wait 60
+hcard K1 RATE
+hcard K2 START
+hcard K3 -
+hcard K4 DECAY
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 R16
+key b0 down
+wait 60
+hcard K1 RATE
+hcard K2 START
+hcard K3 -
+hcard K4 DECAY
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 R32
+key b0 down
+wait 60
+hcard K1 RATE
+hcard K2 START
+hcard K3 -
+hcard K4 DECAY
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 REV
+key b0 down
+wait 60
+hcard K1 SPEED
+hcard K2 -
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 FRZ
+key b0 down
+wait 60
+hcard K1 LENGTH
+hcard K2 PITCH
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 HLF
+key b0 down
+wait 60
+hcard K1 SPEED
+hcard K2 M._TEMPO
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 VNL
+key b0 down
+wait 60
+hcard K1 THRU
+hcard K2 LATCH
+hcard K3 STOP
+hcard K4 SPIN_UP
+key b0 up
+wait 60
+bkput 1 GAT
+key b0 down
+wait 60
+hcard K1 RATE
+hcard K2 LENGTH
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 RND
+key b0 down
+wait 60
+hcard K1 AMOUNT
+hcard K2 PITCH
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 FLT
+key b0 down
+wait 60
+hcard K1 TARGET
+hcard K2 RESO
+hcard K3 SPEED
+hcard K4 THRU
+key b0 up
+wait 60
+bkput 1 DUB
+key b0 down
+wait 60
+hcard K1 TIME
+hcard K2 FEEDBACK
+hcard K3 TONE
+hcard K4 MIX
+key b0 up
+wait 60
+bkput 1 KBR
+key b0 down
+wait 60
+hcard K1 MODE
+hcard K2 TIME
+hcard K3 REVERB
+hcard K4 LATCH
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 CHS
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 SEED
+hcard K3 CHAOS
+hcard K4 ROLLS
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SPL
+key b0 down
+wait 60
+hcard K1 BREAK_B
+hcard K2 BARS
+hcard K3 -
+hcard K4 B_PITCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SHR
+key b0 down
+wait 60
+hcard K1 FILL
+hcard K2 EVERY
+hcard K3 -
+hcard K4 LANDS
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 BSQ
+key b0 down
+wait 60
+hcard K1 PATTERN
+hcard K2 PICK
+hcard K3 VARY
+hcard K4 GAPS
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BTM
+key b0 down
+wait 60
+hcard K1 BREAK_TIME
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 BMX
+key b0 down
+wait 60
+hcard K1 KICK
+hcard K2 SNARE
+hcard K3 HAT
+hcard K4 WHEN
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 NTE
+key b0 down
+wait 60
+hcard K1 NOTE
+hcard K2 TARGET
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KIL
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 MUTES
+hcard K3 LINK_FX
+hcard K4 LINK_TO
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 X2
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 ROLL_SUB
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 X4
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 ROLL_SUB
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 TRI
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 ROLL_SUB
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 AIR
+key b0 down
+wait 60
+hcard K1 AIR
+hcard K2 -
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 CRK
+key b0 down
+wait 60
+hcard K1 AMOUNT
+hcard K2 LENGTH
+hcard K3 -
+hcard K4 LATCH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 RSB
+key b0 down
+wait 60
+hcard K1 ROLL_SUB
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MOD
+key b0 down
+wait 60
+hcard K1 SUB
+hcard K2 PUNCH
+hcard K3 -
+hcard K4 HIT
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DRV
+key b0 down
+wait 60
+hcard K1 DRIVE
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 DST
+key b0 down
+wait 60
+hcard K1 DISTO
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SDR
+key b0 down
+wait 60
+hcard K1 SUB_DRIVE
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 SCR
+key b0 down
+wait 60
+hcard K1 SCREAM
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 WRK
+key b0 down
+wait 60
+hcard K1 TYPE
+hcard K2 AMOUNT
+hcard K3 -
+hcard K4 MIX
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 PEQ
+key b0 down
+wait 60
+hcard K1 PRE_LOW
+hcard K2 PRE_MID
+hcard K3 -
+hcard K4 PRE_HIGH
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 MEQ
+key b0 down
+wait 60
+hcard K1 BAND
+hcard K2 GAIN
+hcard K3 -
+hcard K4 FREQ
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 XSB
+key b0 down
+wait 60
+hcard K1 X_FREQ
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KDR
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KSN
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KHH
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCP
+key b0 down
+wait 60
+hcard K1 LATCH
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+bkput 1 KCK
+key b0 down
+wait 60
+hcard K1 -
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 SNR
+key b0 down
+wait 60
+hcard K1 -
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 HAT
+key b0 down
+wait 60
+hcard K1 -
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+bkput 1 CLP
+key b0 down
+wait 60
+hcard K1 -
+hcard K2 -
+hcard K3 -
+hcard K4 -
+turn K3 1 10
+expect_msg DRUM FILTER
+turn K3 -1 10
+key b0 up
+wait 60
+# the ARP key: EFFECT, AMOUNT, K3 RATE or SWEEP as the effect has one, else the page's; LATCH, RISE's RETURN; KICK X2 X4 TRI have no AMOUNT
+bkput 1 ARP
+arpfx 1 CHOP
+key b0 down
+wait 60
+hcard K1 EFFECT=CHOP
+hcard K2 AMOUNT
+hcard K3 RATE
+hcard K4 LATCH
+key b0 up
+wait 60
+arpfx 1 GATE
+key b0 down
+wait 60
+hcard K1 EFFECT=GATE
+hcard K2 AMOUNT
+hcard K3 RATE
+hcard K4 LATCH
+key b0 up
+wait 60
+arpfx 1 PAN
+key b0 down
+wait 60
+hcard K1 EFFECT=PAN
+hcard K2 AMOUNT
+hcard K3 RATE
+hcard K4 LATCH
+key b0 up
+wait 60
+arpfx 1 DIVE
+key b0 down
+wait 60
+hcard K1 EFFECT=DIVE
+hcard K2 AMOUNT
+hcard K3 SWEEP
+hcard K4 LATCH
+key b0 up
+wait 60
+arpfx 1 RISE
+key b0 down
+wait 60
+hcard K1 EFFECT=RISE
+hcard K2 AMOUNT
+hcard K3 SWEEP
+hcard K4 RETURN
+key b0 up
+wait 60
+arpfx 1 JET
+key b0 down
+wait 60
+hcard K1 EFFECT=JET
+hcard K2 AMOUNT
+hcard K3 -
+hcard K4 LATCH
+key b0 up
+wait 60
+arpfx 1 KICK_X4
+key b0 down
+wait 60
+hcard K1 EFFECT=KICK_X4
+hcard K2 -
+hcard K3 -
+hcard K4 LATCH
+key b0 up
+wait 60
+# FX pressed while it is held is no more a second row of knobs: EFFECT stays
+arpfx 1 CHOP
+key b0 down
+wait 60
+tap FX
+wait 100
+hcard K1 EFFECT=CHOP
+key b0 up
+wait 60
+go PERFORM
+wait 60
+# what a turn writes: SHR's FILL (SNARE RUSH, then DRILL BURST: SHUFFLE is the first), let go the knob the page's again
+bkput 1 SHR
 expect bcmove 0
-# SHR held on HOME's PERFORM: K1 MOVE (two on), the page's own K1 untouched; let go, the knob the page's again
 key b0 down
 wait 200
-turn K1 2 10
+turn K1 3 10
 wait 100
 expect bcmove 2
+hcard K1 FILL=DRILL_BURST
 shot bkheld_shr.png
 key b0 up
 wait 300
-expect page 0
-expect bcmove 2
-# BSQ on key 1: held, K1 the BRK SEQ pattern (BP2), K2 PICK (FOLLOW to RANDOM, two right)
-tap ARP
-wait 300
-expect opage 0
-turn SELECT 1 10
-wait 300
-bkto BSQ
+turn K1 -1 10
 wait 100
-expect bkfn0 36
-wait 300
-tap HOME
-wait 300
+expect bcmove 2
+expect_msg GATE
+turn K1 1 10
+# BSQ: K1 the BRK SEQ pattern (BP2, with nothing in it: its PICK waits for a step), back to BP1, given one: K2 PICK (FOLLOW to RANDOM, two right)
+go BRK_SEQ
+tapkey w1
+go PERFORM
+bkput 1 BSQ
 expect ppat 0
 expect plpick 1
 key b0 down
@@ -47,20 +710,64 @@ wait 200
 turn K1 1 10
 wait 100
 expect ppat 1
+turn K2 1 10
+wait 60
+foot WRITE A STEP FIRST
+expect plpick 1
+turn K1 -1 10
+wait 100
+expect ppat 0
 turn K2 2 10
 wait 100
 expect plpick 3
 shot bkheld_bsq.png
 key b0 up
 wait 300
-expect ppat 1
-# DST (key 10) held: K1 DISTO, 4 detents (2 a detent)
+expect ppat 0
+# DST: K1 DISTO, 4 detents (2 a detent)
+bkput 1 DST
 expect terror 0
-key b9 down
+key b0 down
 wait 200
 turn K1 4 60
 wait 100
 expect terror 8
-key b9 up
+hcard K1 DISTO=8%
+key b0 up
 wait 300
 expect terror 8
+# SPL: BREAK B, the bars both take on one knob, B PITCH; HOME's SPLIT says the same
+bkput 1 SPL
+key b0 down
+wait 100
+hcard K2 BARS=A1+B1
+turn K2 1 10
+hcard K2 BARS=A1+B2
+turn K2 2 10
+hcard K2 BARS=A2+B2
+hcard K4 B_PITCH=LOCKED
+turn K4 1 10
+hcard K4 B_PITCH=ITS_OWN
+key b0 up
+wait 100
+# KIL: LINK TO says what is in the slot
+bkput 1 KIL
+key b0 down
+wait 100
+hcard K4 LINK_TO=OFF
+turn K4 1 10
+wait 60
+hcard K4 LINK_TO=FX1_CRUNCH
+turn K4 -1 10
+key b0 up
+wait 100
+# R8 held on EDIT and on DROP: its three, K3 the page's; the page stays
+bkput 1 R8
+go DROP
+wait 100
+key b0 down
+wait 100
+hcard K1 RATE
+hcard K3 -
+at DROP
+key b0 up

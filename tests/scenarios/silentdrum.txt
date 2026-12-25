@@ -1,0 +1,122 @@
+# LOAF BREAKER, A DRUM'S KEY THAT DOES NOTHING SAYS WHY (24 Dec 2026, SPEC 3.4, silentkey's last line): KDR KSN KHH KCP, SNR HAT CLP with DRUMS
+# at 0 on LFO, LEVELS, or their own LEVEL. The public list's alone: the CUSTOMs have no drums.
+wait 4200
+go PERFORM
+wait 100
+bkput 1 KDR
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KSN
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KHH
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KCP
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 SNR
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 HAT
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 CLP
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+go LEVELS
+wait 60
+turn K3 -60 4
+go PERFORM
+wait 60
+bkput 1 KDR
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KSN
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KHH
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KCP
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 SNR
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 HAT
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 CLP
+key b0 down
+wait 60
+foot DRUMS ARE AT 0: LFO
+key b0 up
+wait 60
+wait 1700
+foot -

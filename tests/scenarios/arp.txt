@@ -1,6 +1,6 @@
-# LOAF BREAKER: the ARP black key (the tenth), its OVERLAY effect. Held: MAIN, K1 the effect, K2 its AMOUNT, K3 its
-# TIME (RATE for CHOP, GATE, WAH, PAN; SWEEP for DIVE, RISE), K4 LATCH; FX while held: MORE, K1 THRU (BREAK, KICK,
-# THRU), K2 ON / OFF, K3 RATE, K4 SWEEP; FX again: MAIN.
+# LOAF BREAKER: the ARP black key, its effect. Held: K1 the effect, K2 its AMOUNT, K3 RATE (CHOP, GATE, PAN) or SWEEP (DIVE, RISE), K4
+# LATCH. What goes through it, the kick, the break or all: ARP, EFFECTS' TAKES (24 Dec 2026: THRU until then, the key's MORE, FX pressed
+# while it was held, gone with its ON / OFF: silentkey has a key saved OFF).
 #   app/build/host/loaf-breaker_host tests/scenarios/arp.txt app/build/scenarios
 wait 4200
 layout_0953   # (0.9.58: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
@@ -21,25 +21,29 @@ turn K3 1 10
 wait 200
 expect ovl_rate 3
 shot a_arp_held.png
-tap FX
-wait 300
-expect arp_more 1
-turn K1 -1 10
+key b6 up
+wait 200
+go ARP
+wait 100
+at EFFECTS
+turn K2 -1 10
 wait 300
 expect arp_thru 2
 shot a_thru_kick.png
-turn K1 -1 10
+key b6 down
+wait 300
+key b6 up
+turn K2 -1 10
 wait 300
 expect arp_thru 1
 shot a_thru_break.png
-turn K1 2 10
-turn K2 -1 10
-wait 300
-shot a_arp_off.png
-turn K2 1 10
-tap FX
+turn K2 2 10
+wait 100
+expect arp_thru 0
+go PERFORM
 wait 200
-expect arp_more 0
+key b6 down
+wait 200
 key b6 up
 wait 200
 key b6 down
