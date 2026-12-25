@@ -349,7 +349,7 @@
   - *What goes back is a new FM-1's own, and nothing the line doesn't name.* `settings_defaults()` is made of parts, `def_look` (the screen, the lights), `def_keys` (the black
     and white keys, ARP's sixteen), `def_mix` (FX's slots, DUCK, COMP, the levels), `def_kfx` (the kick's FX1, FX2), which RESET calls one by one, then the factory's own over
     them (`fact_kick`, `fact_kicks`, `fact_drums`, `fact_mix`, `fact_keys`, `fact_knobs`, `fact_look`), as `fact_all` does. Kept, though they sit among an item's bytes: BREAK
-    TIME and a drop's break (`BK_BHALF`, `BK_BROLL`), NOTES IN beside VNL's LATCH (`rsv6[2]`), SWING, SPEAKER, a kick's volume (THIS KICK by AUTO GAIN is the kick's).
+    TIME and a drop's break (`BK_BHALF`, `BK_BROLL`), NOTES IN beside VNL's LATCH (`rsv6[2]`), HOME's BRK FLT (`fx.dj`; 0.9.138's FX CHAIN put it at OFF and didn't say so), SWING, SPEAKER, a kick's volume (THIS KICK by AUTO GAIN is the kick's).
   - **A new saved byte that a RESET should put back**: its line in the `def_*` it belongs to, and in reset.c's `rw_item`, the list the proof reads. *The proof*, scenario
     resetwhat (`rsw`, host only): a new FM-1's eight saved structures; a much played one's, every setting an item names another value (`rw_play`: poke the new one there too;
     a region the same on both falls, it would prove nothing); each item, by its own gestures; then byte by byte: the item's as the new FM-1 has them, not one other moved, and
