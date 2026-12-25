@@ -62,3 +62,8 @@
   et avant que j'ai un truc sous la main et que je puisse essayer, on va pas forcément pousser plus de trucs. [...] Le but, ça va être d'aller vers les tests
   machines le plus relativement rapidement possible. Et ensuite, on verra pour les étapes d'après". So: nothing new is started or pushed meanwhile but
   what brings a version to install; questions wait for the version that lets them be tried.
+- **No BEGINNER mode: settled** (25 Dec 2026, FLEXOR: "Pèse le pour et le contre de l'existence du mode begginer ou non", then "Ok on laisse sans mode débutant"). For it: 39 pages against EXPERT's
+  ~146 (the next one has 62), and what most players may be used to (FLEXOR's impression, no measure). Against: its kick menu has no SUB, PUNCH, HIT nor dice, it hides SPLIT, CHAOS and the black keys'
+  choice but shows nearly all of SYSTEM, the step up to EXPERT is a cliff, everything is decided twice (78 places of the UI), 5,704 B on 0.9.138. In its place: the first start's window, the
+  TUTORIAL's eighteen steps, each button's first page. Not proved: nobody new to the FM-1 has tried it; said to FLEXOR: ten minutes, version 7, somebody who never touched one, no help; where
+  they are stuck, mend that page.

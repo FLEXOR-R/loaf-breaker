@@ -71,6 +71,8 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   functions leave the public firmware only with FLEXOR's yes, each with what it frees and what replaces it.
 - **A knob always turns** (FLEXOR, 25 Dec 2026: "J'aime pas trop le délire des paramètres grisés"): its value moves, shows and is saved whatever is off, the header says what isn't heard and why; grey only
   where nothing can move (another setting or the mode in play decides). A turn never switches anything on or off by itself (ui.md, *A knob turns*).
+- **No BEGINNER mode in the next LOAF BREAKER** (FLEXOR, 25 Dec 2026, the for and against weighed: "Ok on laisse sans mode débutant"): one firmware for everybody, the first start's window
+  (TUTORIAL / JUST PLAY) and each button's first page do its work. Not to propose again (evolution.md).
 - Pick with knobs, never with unnumbered white keys. A held black key leaves K3 to the page when it can. SEL must be held to
   copy (not locked). A drop lands at the loop's end, a break change makes no gap. No jump of a value or a sound that a hand
   didn't make.
