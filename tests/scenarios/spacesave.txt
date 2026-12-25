@@ -43,6 +43,8 @@ expect_msg SPACE / DUB
 expect sp0 46
 expect sp1 12
 card K2 TIME=3/8
+wait 1500
+shot space_dub.png
 texts
 turn PRESET 1 60
 expect_msg SPACE / SNARE ROOM

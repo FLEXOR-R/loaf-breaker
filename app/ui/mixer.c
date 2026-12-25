@@ -143,10 +143,11 @@ static void bmx_faders(int32_t FY, int32_t FH, uint32_t on)   /* BRK MIX's three
         int32_t x = (int32_t)c * 60 + 20, m = FY + FH / 2, v = (int32_t)bmx_lv(c);
         int32_t y = FY + FH - v * FH / 100;
         cv_rect(x, FY, 20, FH, C_BLOCK);
-        cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
+        if (v)
+            cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
+        else
+            cv_text(x + (20 - text_w(&FONT_T, "OFF")) / 2, FY + FH - 11, &FONT_T, "OFF", C_GRAY);
         cv_rect(x - 2, m, 24, 1, C_WHITE);
-        if (!v)
-            cv_text(x + (20 - text_w(&FONT_XS, "OFF")) / 2, FY + FH - 11, &FONT_XS, "OFF", C_GRAY);
     }
 }
 static void mix_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, int on)   /* a list's word in its box, the one taken lit */
@@ -180,7 +181,7 @@ static void dk_pic(void)
         }
     }
     for (c = FROM; c < 3u; c++)
-        cv_text(4, 3 + (int32_t)(c - FROM) * RH, &FONT_T, BN[c], C_GRAY);
+        cv_text(4, 2 + (int32_t)(c - FROM) * RH, &FONT_T, BN[c], C_GRAY);
 }
 /* CROSS: a kick over 300 ms, what is kept in its colour, the bite the snare takes in the snare's; the kick's gain a white line. OFF: the
  * kick whole, dark */
