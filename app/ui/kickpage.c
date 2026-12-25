@@ -196,6 +196,7 @@ static void mr_walk(int32_t d)           /* K1: the next one, its name and its s
         i++;
     mr_at = o[clamp((int32_t)i + d, 0, (int32_t)n - 1)];
     kp_go(0u, KD_MORE);                  /* (the picture's: SYSTEM has the CPU's figures) */
+    ui.msg_until = 0u;                   /* (what the knob turned before was saying: over, as page_say) */
     head_say(MR_NAME[mr_at], MR_K[mr_at][3] ? KP_SAY[MR_K[mr_at][3]] : MR_SAY[mr_at - MR_SFX], 3500u);
 }
 
@@ -505,7 +506,7 @@ static float kp_norm(uint32_t p, uint32_t k)
         foot_bip = (uint8_t)((foot_bip & 1u) | 2u);
         return v;
     }
-    if (a == K_SET || a == K_METER || a == K_CORE2 || foot_bip > 1u)
+    if (a == K_SET || a == K_METER || a == K_CORE2 || a == K_(51, 4) || foot_bip > 1u)   /* (DICE: a throw after another, no end) */
         return -1.0f;
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);

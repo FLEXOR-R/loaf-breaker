@@ -353,3 +353,12 @@ pix keep
 turn K1 10 20
 wait 300
 pix other FX2_GAIN
+# MORE: K1 turned right after another knob says its setting at once (25 Dec 2026: the header kept the knob's word)
+pg PRESET 3
+more PUNCH_FX
+texts
+turn K2 1
+wait 100
+turn K1 1
+wait 100
+expect_text THE DIRT HELD UP
