@@ -38,7 +38,7 @@
   every save still played; about 25 KB kept free; a sixth break. Not decided: FLEXOR chooses, on at most eight questions.
 - **The specification is written** (24 Dec 2026, 11:20 UTC): one design made of the three (the scratchpad's evo/design/SPEC.md, judged from three seats, attacked
   twice, repaired; to be put into docs/ with the first step that goes to dev). One LOAF BREAKER for everybody: no BEGINNER, EXPERT, question or TUTORIAL,
-  six hints that erase themselves; eight buttons, each ONE row of tabs that SELECT walks (37 tabs and 62 pages against EXPERT's 83 and 148); the kick's
+  six hints that erase themselves; eight buttons, each ONE row of tabs that SELECT walks (37 tabs and 62 pages against EXPERT's 83 and 148; counted on VERSION 10, 25 Dec: 38 tabs, 74 pages with every part a kick, the GENERATOR or a motion brings); the kick's
   seven tabs kept, its 49 pages made 25, what a kick doesn't use waits in PRESET, MORE; a pattern brings its kick, break and BRK SEQ; chains with THEN in
   the place of TRACKS; the first PLAY of a new FM-1 is music with a kick; no saved field moves. Three things sound otherwise and are said by name: a drum
   built in a LAB, a drum with ROOM, a written TRACK. Room at the end: about 26,000 B free (25,600 the aim, 22,500 the floor once the new SUBs are in).

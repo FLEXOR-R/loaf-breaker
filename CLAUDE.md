@@ -85,7 +85,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 
 ## Where things stand (25 Dec 2026, evening)
 
-- **dev is the new LOAF BREAKER** (FLEXOR, 25 Dec 2026: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): one for everybody, 62 pages,
+- **dev is the new LOAF BREAKER** (FLEXOR, 25 Dec 2026: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): one for everybody, 74 pages at most,
   each button one row of tabs, MOTEUR 2 whole, six breaks, no BEGINNER. Built on branch `next`, its VERSION 10, merged that evening; the versions one by one: evolution.md. New work goes
   to dev. The firmware of before stays in dev's history (64225b55) and on `loaf`.
 - **Players still have 0.9.137**: 0.9.138 and the new one aren't released. FLEXOR says "publie" for that, after trying the public version on an FM-1. The release is their word: don't keep asking.
