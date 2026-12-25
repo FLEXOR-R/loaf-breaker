@@ -243,7 +243,7 @@ function iconAt(v, u) {
     case "RING MOD": return tw(7) * Math.sin(u * pi);
     case "HARD": return cl(tw(2) * 3);
     case "OFF": case "EMPTY": return 0;
-    case "PUNCH": case "MB COMP": case "MAGIC MBC": return (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) * 0.5) * 1.6 - 0.8;
+    case "PUNCH": case "COMP": case "MB COMP": case "MAGIC MBC": return (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) * 0.5) * 1.6 - 0.8;
     case "FLANGER": return Math.sin(u * 2 * pi * 3 + tw(1) * 2) * 0.8;
     case "TREMOLO": return tw(9) * (0.5 + 0.4 * tw(2));
     case "REVERB": return Math.sin(u * 70) * Math.exp(-u * 3) * 0.9;

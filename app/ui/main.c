@@ -1297,7 +1297,7 @@ static void input(void)
         bmx_b[3] = (uint8_t)(bmx_act() ? 0u : bmx_last ? bmx_last : 1u);
         set_dirty = 1u;
         changed_fx();
-        app_say("BREAK MIX", BMX_ACT_NAME[bmx_act()]);
+        app_say("BRK MIX", BMX_ACT_NAME[bmx_act()]);
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_BTM)) {        /* (4 Dec 2026, FLEXOR: "rajoute une touche noire aussi au cas où"): BTM, BREAK

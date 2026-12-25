@@ -774,7 +774,7 @@ static void fx_value(uint32_t slot, int i, char *t)
 static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it) */
 {
     uint32_t t = fx_ty(i);
-    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : fxt_nm(t);
+    return !t ? "-" : fxt_nm(t);
 }
 
 static void fx_knob_turn(uint32_t slot, int i, int32_t d)
@@ -1560,7 +1560,7 @@ static int fx_cmd(const char *cmd, const char *a, const char *b)
         changed_fx();
         return 1;
     }
-    for (t = 0; t < BRK_NFXT && strcmp(b, t == FXT_RING ? "RING" : t == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[t]); t++)
+    for (t = 0; t < BRK_NFXT && strcmp(b, t == FXT_RING ? "RING" : BRK_FXT_NAME[t]); t++)
         ;
     if (t == BRK_NFXT || k >= BRK_FX_ALL) {
         printf("FAIL fxold %s %s\n", a, b);

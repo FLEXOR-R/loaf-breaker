@@ -1226,7 +1226,7 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "CHAOS FILL",
                                             "BRK SEQ", "BRK SEQ", "BREAK TIME", "HARM", "SCREAM",
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
-                                            "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BREAK MIX", "NOTE", "MID EQ"
+                                            "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BRK MIX", "NOTE", "MID EQ"
 #if LB_KM2
                                             , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
 #endif

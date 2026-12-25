@@ -227,7 +227,7 @@ card K3 FUNCTION=SPLIT
 turn K2 1 5
 wait 20
 card K2 KEY=OCT+
-card K3 FUNCTION=BREAK_MIX
+card K3 FUNCTION=BRK_MIX
 pg KEYS 2
 turn K2 -20 5
 wait 40
@@ -280,7 +280,7 @@ card K3 FUNCTION=SPLIT
 turn K2 1 5
 wait 20
 card K2 KEY=OCT+
-card K3 FUNCTION=BREAK_MIX
+card K3 FUNCTION=BRK_MIX
 # (LO-FI TAKES BREAK; X2 X4 TRI and KIL stop with the finger; REC + K1-K4 PRE MID, its FREQ, DRUM FLT, X FREQ; SEL's DRIVE TYPE DECAY DISTO)
 bkput 1 KIL
 key b0 down
