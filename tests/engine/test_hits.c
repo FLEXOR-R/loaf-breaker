@@ -415,6 +415,60 @@ static void test_new_subs(int all)       /* (all: 4050 cases, two minutes; else 
                 }
 }
 
+/* LEVEL listens to the twenty in silence, and PLAY comes: kick_gone, in the block of its first hit. That one is a first one to the sample, its
+ * attack and what GLUE's LAST does too (it faded out of a sample nobody had heard; sooner than 200 ms after one, it was a roll's) */
+static void test_gone(void)
+{
+    static const uint8_t SUB[] = {KSM_909, KSM_GROWL, KSM_DEEP, KSM_GRIND};
+    static float a[BLOCK * 24u], x[BLOCK * 24u];
+    const uint16_t at = 100u;
+    kit_t y, z;
+    uint32_t w, g, i, b, m;
+    plain(&y);
+    y.k.l[KL_SUB].rsv[0] = 45u;
+    y.src.sub = KSM_GRAVEL;
+    y.src.col = 60u;
+    y.src.last = 50u;
+    for (w = 0; w < 4u; w++)
+        for (g = 0; g < 60u; g += 7u) {  /* (the silent one, g blocks old) */
+            double r = 0.0, d = 0.0, was = 0.0;
+            plain(&z);
+            z.src.sub = SUB[w];
+            z.src.col = 54u;
+            z.src.last = w & 1u ? 40u : 0u;
+            z.stack = w > 1u;
+            for (m = 0; m < 3u; m++) {   /* (nothing before it; one silent, over; one silent, still there: what was heard) */
+                float *o = m ? x : a;
+                kick_init();
+                kick_gone();
+                put(&y);
+                for (b = 0; m && b <= g; b++) {
+                    kick_set_beat(16537.5f);
+                    kick_render(x, BLOCK, &at, !b);
+                    kick_last(x, BLOCK, 1.0f, &at, !b);
+                }
+                put(&z);
+                if (m < 2u)
+                    kick_gone();
+                for (b = 0; b < 24u; b++) {
+                    kick_set_beat(16537.5f);
+                    kick_render(o + b * BLOCK, BLOCK, &at, !b);
+                    kick_last(o + b * BLOCK, BLOCK, 1.0f, &at, !b);
+                }
+                for (i = 0; m && i < sizeof a / sizeof *a; i++) {
+                    double e = fabs((double)x[i] - (double)a[i]);
+                    r = fabs((double)a[i]) > r ? fabs((double)a[i]) : r;
+                    if (m == 1u)
+                        d = e > d ? e : d;
+                    else
+                        was = e > was ? e : was;
+                }
+            }
+            CHECK(d < 1e-6 && was > 0.01 * r, "SUB %u, a silent kick %u blocks before: %.0f dB from the first one (left there: %.0f dB)", (unsigned)SUB[w], (unsigned)g,
+                  20.0 * log10(d / r + 1e-12), 20.0 * log10(was / r + 1e-12));
+        }
+}
+
 int main(int argc, char **argv)
 {
     brk_fx_init();
@@ -424,6 +478,7 @@ int main(int argc, char **argv)
     test_leftovers();
     test_split_key();
     test_tremolo();
+    test_gone();
     test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;

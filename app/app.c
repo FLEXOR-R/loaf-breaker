@@ -6171,6 +6171,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     gk = ag_kick;
                 }
                 ev = (int)brk_fx_even(set.drums_chain ? 1.0f : gk, agr, !kick_dry && !set.drums_chain);
+                if (ahit && ag_hush == 2u) {   /* (LEVEL's kicks heard in silence are over: nothing of them under this one) */
+                    kick_gone();
+                    brk_fx_kick_gone();
+                }
             }
 #endif
             pj.out = perc;               /* (30 Nov 2026: the drums on the second core while this one makes the kick) */

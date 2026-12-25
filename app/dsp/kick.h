@@ -342,6 +342,7 @@ void *kick_hear_room(uint32_t *bytes);
 #endif
 
 void kick_init(void);
+void kick_gone(void);                    /* (in the render, before kick_render: the next kick as the first of all) */
 void kick_set(const kick_t *k);          /* main loop: read at the next render */
 /* LOAF BREAKER: the kick's SYNTH settings (EDIT KICK's SYNTH and SYNTH +), -50 .. +50 each (0: as it always sounded):
  * KS_DROP the SUB's pitch drop (how far above it starts: x0.25 .. x4 of its octave and a half), KS_TIME how long the

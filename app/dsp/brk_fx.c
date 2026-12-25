@@ -1931,3 +1931,10 @@ void brk_fx_kick(float *x, uint32_t n, uint32_t hit)
         fx_samples_p(&q, x, 0, 0, 0, 0, x, x, n);
     }
 }
+BRK_COLD void brk_fx_kick_gone(void)     /* (25 Dec 2026, with kick_gone: nothing of a kick in the KICK EQ nor the KICK FX) */
+{
+    uint32_t i;
+    for (i = 0; i < 3u; i++)
+        keq_s[i].ic1 = keq_s[i].ic2 = 0.0f;
+    st[BRK_FX_SLOTS].type = st[BRK_FX_ALL - 1u].type = 0xFFu;
+}

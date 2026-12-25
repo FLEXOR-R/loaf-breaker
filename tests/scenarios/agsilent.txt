@@ -1,0 +1,36 @@
+# LEVEL's page listens to the twenty in silence (25 Dec 2026, a player's find): PLAY, a white key or a MIDI note over it is the first kick
+# since the power came on, nothing of the silent one under it (it faded out of a sample nobody had heard: 6 ms of another attack, -13 dBFS).
+# The kick in hand made mute: whatever is heard is the other's
+wait 4500
+tap EDIT
+wait 200
+pg PRESET 0
+kset sub 0
+kset punch 0
+kset grit 0
+kset click 0
+kset disto2 0
+wait 300
+peakreset
+tapkey w0
+wait 400
+expect peak_db_max -100
+pg PRESET 2
+wait 1900
+expect agroll >2
+expect aghush 1
+peakreset
+tapkey w0
+wait 400
+expect aghush 0
+expect peak_db_max -100
+wait 2000
+expect aghush 1
+peakreset
+midi USB 90 24 64
+wait 60
+midi USB 80 24 00
+wait 400
+expect peak_db_max -100
+wait 1700
+expect aghush 1

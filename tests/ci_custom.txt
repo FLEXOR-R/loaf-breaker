@@ -9,6 +9,7 @@ kickcrack
 kickkeep
 kickstudio
 autogain
+agsilent
 kickcpu
 scenerow
 steprec

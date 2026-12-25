@@ -254,6 +254,7 @@ float brk_fx_kweight(const float *x, uint32_t n, float *st);   /* x K-weighted (
  * from the main loop; the render runs them on the kick (mono), after its EQ. A REVERB or DELAY there passes it on */
 void brk_fx_set_kick_slot(uint32_t i, const brk_fxslot_t *s);
 void brk_fx_kick(float *x, uint32_t n, uint32_t hit);   /* hit: a kick begins at x[hit - 1] (0: none here): TREMOLO from its top */
+void brk_fx_kick_gone(void);             /* (in the render, before the kick: its EQ and its FX as if none had sounded) */
 void brk_fx_drums_dj(float *kick, float *perc, uint32_t n, float pos);   /* LOAF BREAKER: that filter on the kick
                                           * and on the snare, hat and clap (either 0: not that one) */
 /* LOAF BREAKER (0.9.67, FLEXOR: "plusieurs drum filter, moins agressifs, comme sur une DJM-A9"): its kind, from the main

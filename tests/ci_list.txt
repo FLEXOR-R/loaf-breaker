@@ -257,4 +257,5 @@ site_kick                # (the manual's chapter 9 walked in its order: what eac
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
 autogain
+agsilent                 # (a kick struck over LEVEL's silent listening: nothing of what it hears)
 pastends                 # (a knob's end, and what a save has past it)

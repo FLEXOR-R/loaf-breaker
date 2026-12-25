@@ -2869,26 +2869,6 @@ BRK_COLD void kick_last(float *x, uint32_t n, float eq, const uint16_t *at, uint
     la_out = x[n - 1u];
 }
 #endif
-BRK_COLD void kick_init(void)
-{
-    uint32_t i;
-    for (i = 0; i < KICK_LAYERS; i++)
-        kv.env[i] = 0.0f;
-    kv.declick = kv.last = 0.0f;
-    kv.rng = 0x5eed1u;
-    kv.rlp = kv.rout = kv.rlvl = 0.0f;
-    kv.hold = 0u;
-    kv.pm = kv.pm_t = 1.0f;
-    kv.rb_t = 0xFFFFFFFFu;
-    kv.t = 0u;
-    kv.pl = kv.gend = kv.fenv = 1.0f;
-    kv.f1 = kv.f2 = 0.0f;
-    if (!CUT_STACK) kv2 = kv;                            /* (STACK's attack: the same, silent) */
-    ks_last = 0.0f;
-    ks_on = 0u;
-    hits_seen = p_hits;
-}
-
 BRK_COLD void kick_set(const kick_t *k)
 {
     *(kick_t *)&p_k = *k;
@@ -3064,6 +3044,34 @@ BRK_COLD uint32_t kick_crack(const float *brk, float *out, uint32_t n, const uin
 #else
 #define kr_hit() kv_hit(&kv)
 #endif
+BRK_COLD void kick_gone(void)            /* no kick has ever sounded: the next one is the first since the power came on (25 Dec 2026: LEVEL
+                                          * hears its kicks in silence; the one struck over them faded out of a sample nobody had heard, 6 ms of another
+                                          * attack, and was a roll's) */
+{
+    uint8_t *z = (uint8_t *)&kv;
+    uint32_t i;
+    for (i = 0; i < sizeof kv; i++)
+        z[i] = 0u;
+    kv.rng = 0x5eed1u;
+    kv.pm = kv.pm_t = 1.0f;
+    kv.rb_t = 0xFFFFFFFFu;
+    kv.pl = kv.gend = kv.fenv = 1.0f;
+    if (!CUT_STACK) kv2 = kv;            /* (STACK's attack: the same, silent) */
+    ks_last = 0.0f;
+    ks_on = 0u;
+    kick_rumble_buf(rum_buf, rum_cap);
+#if LB_KM2
+    kr_age = 9000u;
+    lv.at = lv.now - 0x100000u;
+    la_st[0] = la_st[1] = la_st[2] = la_out = la_d = 0.0f;
+    tn_on = TN_OFF;
+#endif
+}
+BRK_COLD void kick_init(void)
+{
+    kick_gone();
+    hits_seen = p_hits;
+}
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
     kick_t k = *(const kick_t *)&p_k;
