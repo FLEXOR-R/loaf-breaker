@@ -725,17 +725,7 @@ pg TAIL 0
 turn K1 2 10
 wait 60
 offs - -
-# 7. by both hands: a knob lets both go
-coff DISTO 1
-kset sw.dst 0
-pg DIST 1
-wait 60
-offs DST 1234
-expect_text OFF BY THE DST KEY
-turn K2 1 10
-wait 60
-offs - -
-# 8. where words stand beside KICK n (FX1's EMPTY) the line is under them, on rows of its own: black between its letters and the picture (25 Dec 2026)
+# (where words stand beside KICK n (FX1's EMPTY) the line is under them, on rows of its own: black between its letters and the picture, 25 Dec 2026)
 kset disto 100
 kset sub 100
 kset sw.peq 0
@@ -746,3 +736,13 @@ expect_text EMPTY: TURN PRESETS
 expect_lum 8 71 8 80 60
 shot stageoff_fx.png
 kset sw.peq 1
+# 7. by both hands: a knob lets both go
+coff DISTO 1
+kset sw.dst 0
+pg DIST 1
+wait 60
+offs DST 1234
+expect_text OFF BY THE DST KEY
+turn K2 1 10
+wait 60
+offs - -
