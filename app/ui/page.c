@@ -319,13 +319,13 @@ static void pg_seen(void)
     const page_t *x;
     if (r == PG_NONE || (ui.pgr == r + 1u && ui.pgp == p))
         return;
-    ui.pgr = (uint8_t)(r + 1u);
     ui.pgp = (uint8_t)p;
     ui.pgl[r] = (uint8_t)(p - ROW[r].first);
     ui.pgb[pg_slot(ROW[r].btn, ROW[r].grp)] = (uint8_t)(r + 1u);
     x = pg_on();
     if (x && x->in)
-        x->in(p);
+        x->in(p);                        /* (ui.pgr still the line shown before, + 1) */
+    ui.pgr = (uint8_t)(r + 1u);
 }
 static void pg_put(uint32_t r, uint32_t p)
 {
