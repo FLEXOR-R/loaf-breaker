@@ -52,8 +52,8 @@
 #define LAY_NO_HOLD 1     /* SEQ, REC, FX, EDIT, ENV held: what a long press did (S1d, S1c; LFO held + K1-K4 stays) */
 #define LAY_HEAR (!LB_CUSTOM)      /* stopped, what EDIT's knobs turn is heard as they rest (page.c hear_ask) */
 #define LAY_MO_TAB 1      /* MOTION's tab only where one is recorded, no MOT on the keys' grid (S1d, S5) */
-#define LAY_ARP3 1        /* ARP: EFFECTS KEYS KNOBS for its six assign pages (S5; kx2.selrec) */
-#define LAY_NO_PADMORE 1  /* FX with a black key held: the ARP key's MORE (S5; set.ovl_pad) */
+/* (ARP's BLACK, SEL BLK, REC BLK, ASSIGN, REC ASN and HOME K4, and FX with the ARP key held, its MORE: KEYS' and KNOBS' parts and EFFECTS' TAKES
+ * since S5a, ui/ovl.c, ui/assign.c. Gone from the source: git show 587802b4:app/ui/ovl.c, assign.c, and main.c for MORE) */
 #define LAY_NO_HPIC 1     /* the pictures of a black key held, but VINYL's, and ROLL VIEW (S5; set2.rollv) */
 #define LAY_NO_DISP 1     /* DISPLAY, SCREEN SET, LIGHTS: in SCREEN and SETUP (S5; set.sfx_*, set.leds read) */
 #define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c gl_draw), SETUP's KICK EQ */

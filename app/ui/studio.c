@@ -864,29 +864,18 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
                                           * 3 the layout turned c */
         if (op == 1u && a < 13u) {
             ui.bk_sel = (uint8_t)a;
-            bk_sel_fix();
         } else if (op == 2u && a < 13u && b < 3u && c >= -2 && c < (int32_t)BKF_N && !(b == 0u && (a >= 11u || c < 0))) {
-            uint8_t *v;
-            bk_release_all();
-            if (b == 0u) {
-                bk_custom_of();
-                set.bkeys.bk[2u + a] = (uint8_t)c;
-            } else {
-                if (a < 11u && bk_preset() == BKP_FLEXOR)
-                    bk_custom_of();
-                v = a >= 11u ? &set2.oct[(b == 2u ? 2u : 0u) + a - 11u] : b == 1u ? &kx2.selk[a] : rl_at(a);
-                *v = (uint8_t)(c < 0 ? 0 : c + 1);
+            if (ky_keep(b, a)) {         /* (as K3 there) */
+                foot_say(KY_FIRST);
+                return 0;
             }
+            ky_put(b, a, c < 0 ? 0u : (uint32_t)c + 1u);
             ui.bk_sel = (uint8_t)a;
-            set_dirty = 1u;
             changed_kick();
             ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (op == 3u) {
-            uint8_t op_was = ui.opage;
-            ui.opage = 1u;
-            bk_turn(0, c);
-            ui.opage = op_was;
-        } else
+        } else if (op == 3u)
+            ky_turn(0u, 0u, c > 0 ? 1 : -1);
+        else
             return 0;
     }
 #if !LB_CUT_MOTION
@@ -999,10 +988,10 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
             m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
         o[k++] = (uint8_t)m;
         o[k++] = (uint8_t)(m >> 8);
-        for (j = 0; j < BKG_R * 10u; j++) {   /* (its rows: as many as the families' names, table 6) */
-            uint8_t g = BK_GRID[j / 10u][j % 10u];
-            o[k++] = g == BKG_OWN ? 254u : g == BKG_NONE ? 255u : g;
-        }
+        memset(o + k, 255, KY_R * 10u);  /* (its rows: as many as the families' names, table 6) */
+        for (j = 0; j < KY_N; j++)
+            o[k + ky_cell(j)] = j ? (uint8_t)(KY_FN[j] - 1u) : 254u;
+        k += KY_R * 10u;
         for (j = 0; j < 11u; j++)
             o[k++] = (uint8_t)arpk_fx(j);
     } else if (kind == 2u) {             /* ARP: on u16, latched u16, the last, LATCH, the amounts 16, the routes 16 */
@@ -1141,7 +1130,7 @@ static uint32_t edx_names(uint32_t tb, uint8_t *o)
 {
     static const struct { const char *const *t; uint8_t n; } EX_TBL[9] = {
         {BKF_NAME, BKF_N}, {BKF_LONG, BKF_N}, {OVL_NAME, OVL_N}, {SK_NAME, SK_N}, {PL_FX_NAME, PL_FXN},
-        {SROLL_NAME, BRK_SROLL_N}, {BKG_FAM, BKG_R}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
+        {SROLL_NAME, BRK_SROLL_N}, {KY_FAM, KY_R}, {BKP_NAME, BKP_N}, {MO_KIND_NAME, MO_KINDS}};
     uint32_t k = 0u, i, n = tb < 9u ? EX_TBL[tb].n : 0u;
     o[k++] = 11u;
     o[k++] = (uint8_t)tb;

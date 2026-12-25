@@ -66,33 +66,39 @@ static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black 
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 
-static void ovl_keys(uint32_t keys, uint32_t kdn)   /* every input: the white keys on the page, then the engine */
+/* EFFECTS (24 Dec 2026: its door): the sixteen white keys an effect each over what plays, on while held, any together; LATCH: a press on, a
+ * press off. The one touched last is in hand: K1-K4 are its, ALGORITHM walks them unheard, and the ARP key touched last plays it */
+static void ov_hand(uint32_t e)
 {
-    uint32_t i, held = 0u;
-    if (ui.page == PG_OVL && ui.opage == 0u && !pg_on())   /* (ARP EFFECTS: the keys; BLACK KEYS, MORE: none; a door there: by its `white`) */
-        for (i = 0; i < 16u; i++) {
-            if (kdn >> WK[i] & 1u && ovl_ok(i)) {
-                arpk_set_fx(arpk_focus(), i);   /* (0.9.45: the ARP key touched last plays it) */
-                set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | i);
-                set_dirty = 1u;
-                if (set.ovl_latch && i != OV_RISE)   /* (0.9.95: RISE never latches) */
-                    ovl_latched ^= 1u << i;
-                app_say(OVL_NAME[i], set.ovl_latch && i != OV_RISE ? (ovl_latched >> i & 1u ? "ON" : "OFF") : "");
-                ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (K1: its amount) */
-            }
-            if ((!set.ovl_latch || i == OV_RISE) && keys >> WK[i] & 1u)
-                held |= 1u << i;
-        }
-    if (held != ovl_held)
-        ui.redraw |= RG_BLOCKS;
-    ovl_held = held;
-    ovl_push();
+    arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
+    set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
+    set_dirty = 1u;
 }
-/* ------------------------------------------------ BLACK KEYS (LOAF BREAKER) --- */
-/* LOAF BREAKER (11 Nov 2026, FLEXOR): ARP's second tab, EXPERT's: the black keys' layout. K1 the PRESET (CHOPPAH,
- * FLEXOR LAYOUT, CUSTOM), K2 the KEY (or a black key pressed: it picks itself, nothing played), K3 its EFFECT (any of
- * CHOPPAH's and FLEXOR LAYOUT's, BKF_*; on a preset, K3 makes a CUSTOM of it first). (MORE, a third: gone for
- * now, 0.259, FLEXOR) */
+static int ov_white(uint32_t i, uint32_t down)
+{
+    uint32_t b = 1u << (i & 15u);
+    if (i == PG_ASK)
+        return 1;
+    if (!down)
+        ovl_held &= ~b;
+    else if (ovl_ok(i)) {
+        int lat = set.ovl_latch && i != OV_RISE;   /* (0.9.95: RISE never latches) */
+        ov_hand(i);
+        if (lat)
+            ovl_latched ^= b;
+        else
+            ovl_held |= b;
+        app_say(OVL_NAME[i], lat ? (ovl_latched & b ? "ON" : "OFF") : "");
+    }
+    ovl_push();
+    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 1;
+}
+static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl_latched | ovl_pad_bits(); }
+/* ------------------------------------------------ KEYS --- */
+/* ARP, KEYS (24 Dec 2026: one tab for the three pages of before, its parts): what each black key does alone (PLAIN), with SEL (SEL +) and with REC
+ * (REC +). Its bytes, 0.9.138's: the plain ones set.bkeys.bk[2..12] (1 + them here), SEL's kx2.selk, REC's rl_at, OCT-'s and OCT+'s set2.oct; a
+ * 0 on SEL + and REC +: the key's own */
 static void bk_release_all(void)         /* (the layout changes: whatever a key had on lets go) */
 {
     uint32_t i;
@@ -117,54 +123,116 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     }
 #endif
 }
-static const char *bk_long(uint32_t j) { return BKF_LONG[bk_fn(j)]; }
-static const char *bk_short(uint32_t j) { return BKF_NAME[bk_fn(j)]; }
-static void bk_key_name(uint32_t j, char *t)   /* ("KEY 3"; 2 Dec 2026: 11 OCT-, 12 OCT+) */
+static uint32_t ky_raw(uint32_t p, uint32_t j)   /* what key j does on layer p in the layout in use, as it is written: 1 + BKF_*, 0 its own
+                                          * (j 11, 12: OCT-, OCT+, whose own is the pitch) */
 {
-    t[0] = 0;
-    if (j == 11u || j == 12u) {
-        text_cat(t, j == 11u ? "OCT-" : "OCT+");
-        return;
-    }
-    text_cat(t, "KEY ");
-    int_text((int32_t)j % 11 + 1, t + 4);
+    return p == 1u ? selb_fn(j) : p ? recb_fn(j) : j > 10u ? 0u : 1u + bk_plain(j);
 }
-/* (2 Dec 2026, FLEXOR) SEL BLK and REC BLK: OCT- and OCT+ left of key 1, K2's order OCT- OCT+ 1 .. 11 (ui.bk_sel 11, 12,
- * then 0 .. 10); BLACK KEYS: the eleven */
-#define BK_SL_PAGE (ui.opage == 2u || ui.opage == 7u)
-static uint32_t bk_slpos(uint32_t s) { return s >= 11u ? s - 11u : s + 2u; }
-static uint32_t bk_slsel(uint32_t p) { return p < 2u ? 11u + p : p - 2u; }
-static void bk_sel_fix(void)             /* (a key 11 / 12 picked on SEL BLK, then BLACK KEYS: key 1) */
+static uint32_t ky_fn(uint32_t p, uint32_t j)    /* (and what it plays: its own the plain key's; 0: the pitch) */
 {
-    if (ui.bk_sel >= (BK_SL_PAGE ? 13u : nbk()))
-        ui.bk_sel = 0u;
+    uint32_t f = ky_raw(p, j);
+    return f ? f : ky_raw(0u, j);
 }
-#define FLAY_TAG 0x5Cu                    /* (kx2.rsv[52]: FLEXOR LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
-static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR; 0.9.78, FLEXOR's new FLEXOR LAYOUT: its ARP keys' effects, its
-                                          * SEL layer and its REC key, set once on an FM-1 on it and each time the preset
-                                          * is picked; changed after, they stay as changed) */
+static uint32_t ky_j(uint32_t p) { return ui.bk_sel < (p ? 13u : 11u) ? ui.bk_sel : 0u; }   /* (the key in hand) */
+static uint8_t *ky_at(uint32_t p, uint32_t j)    /* (its byte in YOURS; OCT-'s and OCT+'s are the player's own on every layout) */
+{
+    return !p ? &set.bkeys.bk[2u + j] : j > 10u ? &set2.oct[2u * p + j - 13u] : p == 1u ? &kx2.selk[j] : rl_at(j);
+}
+/* LOAF: the keys a new FM-1 has, and one after RESET, KEYS AND KNOBS (SPEC 3.1; factory.c writes them): YOURS, whose card says LOAF while it
+ * holds them. 1 + BKF_*, the three layers, keys 1-11, OCT-, OCT+ */
+#define KY_LOAFS (LB_KM2 && !LB_NOBRK && !LB_NOKICK)
+#if KY_LOAFS
+#define K_(f) (1u + BKF_##f)
+#define P_(f) (1u + PAD_##f)
+static const uint8_t KY_FACT[3][13] = {
+    {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(PLY), K_(CHS), K_(TRI), K_(X4), K_(X2), K_(ARP), K_(BRC), K_(KIL), 0u, 0u},
+    {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(ARP), P_(DUB), K_(ARP), P_(GATE), K_(ARP), P_(FILTER), P_(TAPESTOP), K_(KIL), K_(SPL), K_(BMX)},
+    {K_(TRI), K_(X4), K_(X2), K_(AIR), K_(RSB), K_(PEQ), K_(XSB), K_(DRV), K_(DST), K_(KBR), K_(KIL), K_(SPL), K_(BMX)}};
+static const uint8_t KY_ARP[4][2] = {{3u, OV_CHOP}, {5u, OV_JET}, {7u, OV_DIVE}, {8u, OV_LOFI}};   /* (its ARP keys' effects) */
+#undef K_
+#undef P_
+#endif
+static int ky_yours(int loaf, uint32_t n)   /* YOURS's first n layers play LOAF's; 0: what they did until a hand came, CHOPPAH's keys on each */
+{
+    uint32_t p, j, own, f;
+    for (p = 0; p < n; p++)
+        for (j = 0; j < (loaf ? 13u : 11u); j++) {
+            own = j > 10u ? 0u : 1u + (set.bkeys.bk[2u + j] < BKF_N ? set.bkeys.bk[2u + j] : BK_LAY[0][j]);
+            f = !p || (p == 2u && j < 11u && !rl_ok()) ? 0u : *ky_at(p, j);   /* (rl_at tags its bytes: never on a look) */
+            f = f && f <= BKF_N ? f : own;
+#if KY_LOAFS
+            own = loaf ? KY_FACT[p][j] : 1u + BK_LAY[0][j];
+#else
+            own = loaf ? 255u : 1u + BK_LAY[0][j];
+#endif
+            if (f != own)
+                return 0;
+        }
+    return 1;
+}
+static int ky_loaf(void)                 /* (LAYOUT's card reads LOAF) */
+{
+#if KY_LOAFS
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        if (arpk_fx(KY_ARP[i][0]) != KY_ARP[i][1])
+            return 0;
+#endif
+    return bk_preset() == BKP_CUSTOM && ky_yours(1, 3u);
+}
+/* FLEXOR LAYOUT's two ARP keys have effects of their own, 5 RISE and 9 CHOP, and a key's effect is one for every layout (pads.c arpk_fx): YOURS's
+ * two are put aside while it is in use and given back as it is left. (Until 24 Dec 2026 they stayed: LAYOUT walked end to end, YOURS's key 9
+ * came back CHOP) */
+#define FLAY_TAG 0x5Cu                   /* (kx2.rsv[52]: FLEXOR LAYOUT's own set, 0.9.78; 0x5B: 0.9.58's, key 5 RISE) */
+#define FLAY_PTAG 0x9Bu                  /* (kx2.px_rsv[0], and [1] YOURS's two, a nibble each: bytes no version has written) */
+#if LB_NOBRK                             /* (LOAF KICKER: key 11's ARP the BOOM) */
+#define FLAY_A 10u, OV_BOOM
+#define FLAY_B 10u, OV_BOOM
+#define FLAY_KA 10u
+#define FLAY_KB 10u
+#else
+#define FLAY_A 4u, OV_RISE
+#define FLAY_B 8u, OV_CHOP
+#define FLAY_KA 4u
+#define FLAY_KB 8u
+#endif
+static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR: set once on an FM-1 on it and each time it is picked; changed after, they stay as changed) */
 {
     if (bk_preset() != BKP_FLEXOR)
         return;
-    if (force || !rl_ok()) {             /* (0.9.93, FLEXOR: the preset picked, REC MODE BLACK KEYS: its REC layer at once;
-                                          * an FM-1 on it whose REC MODE was never set, once) */
+    if (!rl_ok()) {                      /* (0.9.93: its REC layer at once, where REC MODE was never set: 0.9.138 asks its bit) */
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] |= 1u;
         set_dirty = 1u;
     }
     if (!force && kx2.rsv[52] == FLAY_TAG)
         return;
-#if LB_NOBRK                             /* (LOAF KICKER: key 11's ARP the BOOM) */
-    arpk_set_fx(10u, OV_BOOM);
-#else
-    arpk_set_fx(4u, OV_RISE);            /* (key 5 RISE, key 9 CHOP; its SEL layer and REC: app.c FLX_SEL, read as is) */
-    arpk_set_fx(8u, OV_CHOP);
-#endif
+    arpk_set_fx(FLAY_A);
+    arpk_set_fx(FLAY_B);
     kx2.rsv[52] = FLAY_TAG;
     set_dirty = 1u;
 }
-static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0.9.78: FLEXOR LAYOUT's SEL layer and REC
-                                          * key too) */
+static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more */
+{
+    uint32_t p = bk_preset();
+    uint8_t *w = kx2.px_rsv;
+    if (n == p)
+        return;
+    bk_release_all();
+    if (p == BKP_FLEXOR && w[0] == FLAY_PTAG) {
+        arpk_set_fx(FLAY_KA, w[1] & 15u);
+        arpk_set_fx(FLAY_KB, w[1] >> 4);
+        w[0] = w[1] = 0u;
+    }
+    if (n == BKP_FLEXOR) {
+        w[1] = (uint8_t)(arpk_fx(FLAY_KA) | arpk_fx(FLAY_KB) << 4);
+        w[0] = FLAY_PTAG;
+    }
+    set.bkeys.bk[1] = (uint8_t)n;
+    flexor_lay_fix(1);
+    set_dirty = 1u;
+}
+static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
 {
     uint32_t j, p = bk_preset();
     if (p == BKP_CUSTOM)
@@ -173,511 +241,321 @@ static void bk_custom_of(void)           /* a preset edited: CUSTOM, its copy (0
         set.bkeys.bk[2u + j] = BK_LAY[p][j];
     if (p == BKP_FLEXOR) {
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
-        for (j = 0; j < 11u; j++)        /* (0.9.93: its REC layer too) */
+        for (j = 0; j < 11u; j++)
             *rl_at(j) = FLX_RL[j];
+        kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;   /* (its RISE and CHOP too) */
     }
     set.bkeys.bk[1] = BKP_CUSTOM;
 }
-/* (4 Dec 2026, FLEXOR: "refaire les pages de sélection pour les touches noires ... une vue globale ... un petit peu
- * comme une liste déroulante, mais ... garder les touches noires en visuel"): every function at once, by family, five
- * rows of ten: BREAK (the slices' effects), LIVE (the pages switched), KICK, SCULPT (the kick's distortions and layers),
- * DRUMS; K3 walks them in this order (SCH passed over: BSQ is it), SEL BLK and REC BLK's ITS OWN after LIVE */
-#define BKG_OWN 0xFEu
-#define BKG_NONE 0xFFu
-/* (MOTEUR 2 with the drums: a sixth row, KICK +: the kick's MODES, AIR, CRACK, ROLL SUB; the rows closer) */
-#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
-#define BKG_R 6u
-#define BKG_DY 11                        /* (a row's pitch; its cells one less) */
-#define BKG_Y0 44
-#else
-#define BKG_R 5u
-#define BKG_DY 13
-#define BKG_Y0 44
+/* THE FUNCTIONS OFFERED (SPEC 3.2), 1 + BKF_*: ITS OWN first (SEL +, REC +), then BREAK's, KICK's, DRUMS', K3's order and the grid's, ten a row.
+ * The others (HRM SCK D+ DEN PNC GRT HIT SUB, MOT SCH MBD) play as ever on a key that has one, and K3 finds it again past the end (wheel_step) */
+static const uint8_t KY_FN[] = {0u,
+#if !LB_NOBRK
+    1u + PAD_ROLL8, 1u + PAD_ROLL16, 1u + PAD_ROLL32, 1u + PAD_REVERSE, 1u + PAD_FREEZE, 1u + PAD_HALF, 1u + PAD_TAPESTOP, 1u + PAD_GATE,
+    1u + PAD_RANDOM, 1u + PAD_FILTER, 1u + PAD_DUB, 1u + BKF_KBR, 1u + BKF_CHS, 1u + BKF_SPL, 1u + BKF_BRC, 1u + BKF_PLY, 1u + BKF_BTM,
+    1u + BKF_BMX,
 #endif
-static const uint8_t BK_GRID[BKG_R][10] = {
-#if LB_NOBRK                             /* (LOAF KICKER: no slice to throw) */
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
-#else
-    {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u},
+    1u + BKF_ARP, 1u + BKF_NTE,
+#if !LB_NOKICK
+    1u + BKF_KIL, 1u + BKF_X2, 1u + BKF_X4, 1u + BKF_TRI,
+#if LB_KM2
+    1u + BKF_AIR, 1u + BKF_CRK, 1u + BKF_RSB, 1u + BKF_MOD,
 #endif
-#if LB_NOBRK                             /* (LOAF KICKER: the break's functions out, ARP and MOTION kept) */
-#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKF_MOD, BKF_AIR, BKF_RSB, BKG_NONE, BKF_MOT, BKG_OWN},
-#else
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKF_ARP, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_MOT, BKG_OWN},
+    1u + BKF_DRV, 1u + BKF_DST, 1u + BKF_SDR, 1u + BKF_SCR, 1u + BKF_WRK, 1u + BKF_PEQ, 1u + BKF_MEQ, 1u + BKF_XSB, 1u + BKF_KCK,
 #endif
-#else
-    {10u, BKF_KBR, BKF_BTM, BKF_ARP, BKF_CHS, BKF_SPL, BKF_BRC, BKF_PLY, LB_CUT_MOTION || LAY_MO_TAB ? BKG_NONE : BKF_MOT, BKG_OWN},   /* (MOT: a key that has it
-                                          * keeps it; CUSTOM: no MOTION) */
+#if !LB_CUT_DRUMS                        /* (the CUSTOMs without a snare, a hat, a clap: none) */
+    1u + BKF_SNR, 1u + BKF_HAT, 1u + BKF_CLP, 1u + BKF_KDR, 1u + BKF_KSN, 1u + BKF_KHH, 1u + BKF_KCP,
 #endif
-#if LB_NOKICK                            /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève tout ce qui sert au kick":
-                                          * no KICK row, no SCULPT) */
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
-    {BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE},
-#else
-    {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DST, BKF_DRV, BKF_SUB, BKF_SDR, BKF_XSB, BKF_PEQ},
-    {BKF_HRM, BKF_SCR, BKF_SCK, BKF_DPL, BKF_WRK, BKF_MEQ, BKF_DEN, BKF_PNC, BKF_GRT, BKF_CLK},   /* (MBD's place, MB
-                                          * DRIVE out on 9 Dec 2026, FLEXOR: "enlève le mb drive"; MEQ there since 20 Dec
-                                          * 2026) */
+};
+enum { KY_N = sizeof KY_FN, KY_B = LB_NOBRK ? 2 : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
+       KY_OWN = 10 * KY_R - 3, KY_DY = 65 / KY_R };   /* (its rows; ITS OWN's cell, three wide; a row's height) */
+_Static_assert(KY_N == 1 + KY_B + KY_K + (LB_CUT_DRUMS ? 0 : 7), "the grid's three families");
+static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
+#if !LB_CUT_DRUMS
+    , "DRUMS"
 #endif
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: the drums back, no KCK) */
-    {BKG_NONE, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, BKF_BMX, BKF_NTE}};
-#elif LB_CUT_DRUMS                          /* (CUSTOM: no snare, hat or clap: their keys out) */
-#if LB_KM2                               /* (22 Dec 2026: the kick's modes, its AIR) */
-    {BKF_KCK, BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
-#else
-    {BKF_KCK, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKF_BMX, BKF_NTE}};
-#endif
-#else
-    {BKF_KCK, BKF_SNR, BKF_HAT, BKF_CLP, BKF_KDR, BKF_KSN, BKF_KHH, BKF_KCP, LB_NOBRK ? BKG_NONE : BKF_BMX, BKF_NTE}
-#if LB_KM2 && !LB_NOBRK
-    , {BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE, BKG_NONE}
-#endif
-    };
-#endif
-static const char *const BKG_FAM[BKG_R] = {"BREAK", "LIVE", "KICK", "SCULPT", LB_KM2 && LB_CUT_DRUMS ? "MORE" : "DRUMS"
-#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
-                                       , "KICK +"
-#endif
-                                       };
-static const uint16_t BKG_COL[BKG_R] = {RGB(255, 180, 56), RGB(184, 124, 255), RGB(255, 88, 72), RGB(255, 110, 170),
-                                    RGB(80, 204, 236)
-#if LB_KM2 && !LB_CUT_DRUMS && !LB_NOBRK
-                                    , RGB(255, 88, 72)
-#endif
-                                    };
-static uint32_t bkg_fam(uint32_t c)      /* (a cell's family: its row, but LIVE from the second row's fourth) */
+    };                                   /* (a row's: the Studio's table 6) */
+static uint32_t ky_cell(uint32_t i)      /* (KY_FN[i]'s: BREAK rows 0 and 1, KICK 2 and 3, DRUMS 4) */
 {
-    return c / 10u == 1u ? (c % 10u < 3u ? 0u : 1u) : c / 10u;
+    return !i ? KY_OWN : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
 }
-static int32_t bkg_cell(uint32_t v, int sl)   /* (the cell holding function v: on SEL BLK / REC BLK v is 1 + f, 0 ITS OWN) */
+static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
+static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
-    uint32_t c;
-    for (c = 0; c < BKG_R * 10u; c++) {
-        uint8_t g = BK_GRID[c / 10u][c % 10u];
-        if (sl ? (g == BKG_OWN ? v == 0u : g < BKF_N && v == g + 1u) : g < BKF_N && v == g)
-            return (int32_t)c;
-    }
-    return -1;
+    static const char *const A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
+                                         "X2", "X4", "TRI"};
+    return f == BKF_ARP && j < 11u ? A[arpk_fx(j)] : BKF_NAME[f];
 }
-static uint32_t bkg_step(uint32_t v, int dir, int sl)   /* (K3: the next function in the grid's order, round) */
+static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide: four letters a pixel from its sides) */
 {
-    int32_t c = bkg_cell(v, sl), n;
-    if (c < 0)
-        c = 0;
-    for (n = 0; n < (int32_t)BKG_R * 10; n++) {
-        uint8_t g;
-        c = (c + (dir > 0 ? 1 : (int32_t)BKG_R * 10 - 1)) % ((int32_t)BKG_R * 10);
-        g = BK_GRID[c / 10][c % 10];
-        if (g == BKG_NONE || (g == BKG_OWN && !sl))
-            continue;
-        return sl ? (g == BKG_OWN ? 0u : g + 1u) : g;
-    }
-    return v;
+    text_in(x - 1, y, 22, h, bk_nm(f, j), c, 0, 0);
 }
-static void bk_say(void)
+static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
-    char t[24];
-    bk_sel_fix();
-    bk_key_name(ui.bk_sel, t);
-    if (ui.opage == 2u || ui.opage == 7u) {   /* (0.9.49: SEL KEYS, SEL + the key; 0.9.93 REC BLK, REC + it) */
-        uint32_t f = ui.opage == 7u ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
-        text_cat(t, ui.opage == 7u ? " + REC" : " + SEL");
-        app_say(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
-        return;
-    }
-    app_say(t, bk_long(ui.bk_sel));
-}
-static void bk_pick(uint32_t j)          /* a black key pressed on BLACK KEYS */
-{
-    if (ui.opage == 7u && j >= 11u)      /* (0.9.93: REC BLK, REC is the layer's own key) */
-        return;
-    ui.bk_sel = (uint8_t)(j % nbk());
-    bk_say();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
-static void bk_value(int i, char *t)
-{
-    t[0] = 0;
-    bk_sel_fix();
-    if (ui.opage == 2u || ui.opage == 7u) {   /* (0.9.49: SEL KEYS: K2 the key, K3 its SEL function; 0.9.93 REC BLK
-                                          * alike, SEL BLK's K4 REC MODE) */
-        uint32_t f = ui.opage == 7u ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel);
-        if (i == 1 && ui.bk_sel >= 11u)
-            bk_key_name(ui.bk_sel, t);
-        else if (i == 1)
-            int_text((int32_t)ui.bk_sel % 11 + 1, t);
-        else if (i == 2)
-            text_cat(t, f ? BKF_LONG[f - 1u] : "ITS OWN");
-        else if (i == 3 && ui.opage == 2u && !LAY_REC1)
-            text_cat(t, rec_bk() ? "BLACK KEYS" : "CLASSIC");
-        return;
-    }
-    if (i == 0)
-        text_cat(t, bk_preset() == BKP_FLEXOR ? "FLEXOR" : BKP_NAME[bk_preset()]);   /* (the foot's room) */
-    else if (i == 1)
-        int_text((int32_t)ui.bk_sel % 11 + 1, t);
-    else if (i == 2)
-        text_cat(t, BKF_LONG[bk_fn(ui.bk_sel)]);
-    else if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP)  /* (0.9.45: K4, an ARP key's own effect) */
-        text_cat(t, OVL_NAME[arpk_fx(ui.bk_sel)]);
-}
-static void bk_turn(int i, int32_t d)
-{
-    int dir = d > 0 ? 1 : -1;
-    if (NOVICE)
-        return;
-    if (ui.opage == 2u && i == 3) {      /* (LAY_REC1 0; 0.9.93, FLEXOR: SEL BLK's K4 REC MODE: CLASSIC, REC as ever; BLACK KEYS, REC
-                                          * as SEL, its tabs REC BLK and REC ASN in ARP) */
-        if (LAY_REC1)
-            return;
-        (void)rl_at(0u);
-        kx2.rsv[RL_RSV] = (uint8_t)(RL_TAG | (d > 0 ? 1u : 0u));
-        bk_release_all();
-        app_say("REC MODE", rec_bk() ? "BLACK KEYS" : "CLASSIC");
-        set_dirty = 1u;
-        ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    bk_sel_fix();
-    if (ui.opage == 7u && i != 1) {      /* (0.9.93: REC BLK: K3 the key's function with REC, ITS OWN then every
-                                          * function, round) */
-        uint8_t *v;
-        if (i != 2)
-            return;
-        bk_release_all();
-        if (ui.bk_sel >= 11u)            /* (2 Dec 2026: REC + OCT- / OCT+, the player's own on every layout) */
-            v = &set2.oct[2u + ui.bk_sel - 11u];
-        else {
-            if (bk_preset() == BKP_FLEXOR)   /* (FLEXOR LAYOUT's REC layer the preset's: edited, a CUSTOM of it
-                                          * first) */
-                bk_custom_of();
-            v = rl_at(ui.bk_sel % 11u);
-        }
-        *v = (uint8_t)bkg_step(recb_fn(ui.bk_sel), dir, 1);   /* (4 Dec 2026: the grid's order; SCH, as PLY, not in
-                                          * it: a key set to it still works) */
-        bk_say();
-        set_dirty = 1u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (ui.opage == 2u && i != 1) {      /* (0.9.49, FLEXOR: SEL KEYS: K3 the key's function with SEL, ITS OWN (none)
-                                          * then every function, round) */
-        uint8_t *v = ui.bk_sel >= 11u ? &set2.oct[ui.bk_sel - 11u] : &kx2.selk[ui.bk_sel % 11u];   /* (2 Dec 2026:
-                                          * SEL + OCT- / OCT+) */
-        if (i != 2)
-            return;
-        bk_release_all();
-        if (bk_preset() == BKP_FLEXOR && ui.bk_sel < 11u)   /* (0.9.78: its SEL layer the preset's: edited, a CUSTOM of
-                                          * it first) */
-            bk_custom_of();
-        *v = (uint8_t)bkg_step(selb_fn(ui.bk_sel), dir, 1);   /* (the grid's order, SCH not in it) */
-        bk_say();
-        set_dirty = 1u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    if (i == 0) {
-        uint32_t p = (uint32_t)clamp((int32_t)bk_preset() + dir, 0, BKP_N - 1);
-        if (p == bk_preset())
-            return;
-        bk_release_all();
-        set.bkeys.bk[1] = (uint8_t)p;
-        flexor_lay_fix(1);               /* (0.9.58: its key 5 RISE) */
-        app_say("BLACK KEYS", BKP_NAME[p]);
-    } else if (i == 1) {
-        if (BK_SL_PAGE)                  /* (2 Dec 2026: OCT- OCT+ then the keys) */
-            ui.bk_sel = (uint8_t)bk_slsel((uint32_t)clamp((int32_t)bk_slpos(ui.bk_sel) + dir, 0, 12));
-        else
-            ui.bk_sel = (uint8_t)clamp((int32_t)ui.bk_sel + dir, 0, (int32_t)nbk() - 1);   /* (0.9.58: the
-                                          * REC key last; 0.9.93 not on REC BLK: REC is held there) */
-        bk_say();
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    } else if (i == 2) {
-        uint32_t f = bkg_step(bk_fn(ui.bk_sel), dir, 0);   /* (4 Dec 2026: the grid's order, SCH not in it) */
-        bk_custom_of();                  /* (a preset: its copy, CUSTOM, then the key) */
-        bk_release_all();
-        set.bkeys.bk[2u + ui.bk_sel % 11u] = (uint8_t)f;
-        bk_say();
-    } else if (ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* K4 (0.9.45, FLEXOR): an ARP key's own effect, several ARP keys at
-                                          * once each with its own */
-        uint32_t e = ovl_next(arpk_fx(ui.bk_sel), dir);
-        arpk_set_fx(ui.bk_sel, e);
-        if (arpk_focus() == ui.bk_sel % 11u)
-            set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
-        ovl_push();
-        app_say("ARP FX", OVL_NAME[e]);
-    } else
-        return;
+    bk_release_all();
+    if (j < 11u && (!p || bk_preset() == BKP_FLEXOR))
+        bk_custom_of();
+    *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
     set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* the BLACK KEYS tab: the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), each with its function, the one edited
- * lit; under them that key and its effect, then (4 Dec 2026) every function by family, the key's lit, those on another
- * key of the layer white, the others grey: 64..173 (the wave 20 rows above, the lower row under it: PLAIN SEL + REC +) */
-static void bk_draw_at(int32_t y0)       /* (drawn in page coordinates, 0 = screen row 64; the band set by cv_oy) */
+static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
+{
+    uint32_t b = bk_preset(), n = b == BKP_FLEXOR ? 3u : 1u;   /* (the layers it would write) */
+    return j < 11u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
+}
+static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
+static const char *ky_name(uint32_t p, uint32_t k)
+{
+    static const char *const N[3] = {"LAYOUT", "KEY", "FUNCTION"};
+    uint32_t j = ky_j(p), f = ky_fn(p, j);
+    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
+}
+static void ky_value(uint32_t p, uint32_t k, char *t)
+{
+    uint32_t j = ky_j(p), f = ky_raw(p, j);
+    if (k == 1u && j < 11u) {
+        int_text((int32_t)j + 1, t);
+        return;
+    }
+    if (k == 3u && ky_fn(p, j) == 1u + BKF_NTE) {
+        nte_text(j, t);
+        return;
+    }
+    text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
+             k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
+}
+static void ky_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    uint32_t j = ky_j(p), f = ky_raw(p, j), v = f;
+    if (!k)
+        ky_layout((uint32_t)clamp((int32_t)bk_preset() + d, 0, BKP_N - 1));
+    else if (k == 1u)
+        ui.bk_sel = (uint8_t)clamp((int32_t)j + d, 0, p ? 12 : 10);
+    else if (k == 2u) {
+        const uint8_t *l = KY_FN + !p;   /* (PLAIN: no ITS OWN) */
+        uint32_t n = KY_N - !p, w;
+        do {                             /* (round; an ARP or an NTE key is one of the eleven) */
+            w = wheel_step(v, d, l, n);
+            v = w != v ? w : l[d > 0 ? 0u : n - 1u];
+        } while (j > 10u && (v == 1u + BKF_ARP || v == 1u + BKF_NTE));
+        ky_put(p, j, v);
+    } else if ((f = ky_fn(p, j)) <= 1u + PAD_ROLL32)
+        roll_thru_turn(d);
+    else if (f == 1u + BKF_NTE)
+        ntk_set(j, ntk_note(j) + d, ntk_tgt(j));
+    else {                               /* (0.9.45, FLEXOR: an ARP key's own effect, one for its three layers) */
+        f = ovl_next(arpk_fx(j), d);
+        arpk_set_fx(j, f);
+        if (arpk_focus() == j)
+            set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | f);
+        ovl_push();
+    }
+    set_dirty = 1u;
+}
+static int ky_black(uint32_t i)          /* (a black key pressed picks itself and does its job: OCT- and OCT+ where they have one) */
+{
+    if (i < 11u || pg_part())
+        ui.bk_sel = (uint8_t)i;
+    return 0;
+}
+/* the picture (4 Dec 2026, FLEXOR: "une vue globale ... garder les touches noires en visuel"): the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), what
+ * each does on this layer, the one in hand lit (grey: its own there); that function in full, and OCT-'s and OCT+'s; then every function by
+ * family, the key's lit, those on another key of the layer white */
+static void ky_draw(const brk_status_t *st, uint32_t now)
 {
     static const uint8_t GRP[11] = {0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
-    uint32_t j, c, p = bk_preset(), used[2] = {0u, 0u};
-    int sl = ui.opage == 2u || ui.opage == 7u, rl = ui.opage == 7u;   /* (0.9.49: SEL KEYS; 0.9.93 REC BLK) */
-    uint32_t cur = sl ? (rl ? recb_fn(ui.bk_sel) : selb_fn(ui.bk_sel)) : bk_fn(ui.bk_sel);
-    int32_t cc = bkg_cell(cur, sl);
-    char t[40];
-    (void)y0;
-    for (j = 0; j < nbk() + (sl ? 2u : 0u); j++) {   /* (2 Dec 2026: SEL BLK / REC BLK, OCT- and OCT+ at the left) */
-        uint32_t f = j < 11u ? bk_fn(j) : BKF_N, sf = rl ? recb_fn(j) : selb_fn(j);
-        int32_t kw = sl ? 16 : 18, x = sl ? (j >= 11u ? 2 + (int32_t)(j - 11u) * 17
-                                            : 40 + (int32_t)j * 17 + (int32_t)GRP[j] * 3)
-                                     : 4 + (int32_t)j * 19 + (int32_t)GRP[j] * 6;
-        int sel = j == ui.bk_sel, chop = sl ? !sf : f == BK_LAY[0][j];
-        const char *n = sl ? (sf ? BKF_NAME[sf - 1u] : "-") : bk_short(j);
-        uint32_t u = sl ? (sf ? sf - 1u : BKF_N) : f;
-        if (u < BKF_N && !sel)
-            used[u >> 5] |= 1u << (u & 31u);
-        cv_rect(x, 1, kw, 28, sel ? C_WHITE : chop ? C_LINE : C_AMB);
-        cv_rect(x + 1, 2, kw - 2, 26, sel ? C_HI : C_BLOCK);
-        t[0] = 0;
-        if (j >= 11u)
-            text_cat(t, j == 11u ? "O-" : "O+");
-        else
-            int_text((int32_t)j + 1, t);
-        text_in(x + 1, 2, kw - 2, 13, t, sel ? C_BLACK : C_DIM, 0, 0);   /* (15 Dec 2026: on their ink, the keys a pixel wider) */
-        text_in(x + 1, 15, kw - 2, 13, n, sel ? C_BLACK : sl && !sf ? C_DIM : C_WHITE, 0, 0);
-    }
-    bk_key_name(ui.bk_sel, t);           /* (the key, its family, its function in full under them, 4 px apart) */
-    if (sl)
-        text_cat(t, rl ? " + REC" : " + SEL");
-    {
-        int32_t x = cv_text(6, 29, &FONT_XS, t, C_GRAY) + 6;
-        if (cc >= 0) {
-            uint32_t fm = bkg_fam((uint32_t)cc);
-            x = cv_text(x, 29, &FONT_XS, BKG_FAM[fm], BKG_COL[fm]) + 6;
-        }
-        t[0] = 0;
-        if (!sl && ui.bk_sel < 11u && bk_fn(ui.bk_sel) == BKF_ARP) {   /* (0.9.45: an ARP key with its own effect, K4) */
-            text_cat(t, "ARP ");
-            text_cat(t, OVL_NAME[arpk_fx(ui.bk_sel)]);
-        } else
-            text_cat(t, sl ? (cur ? BKF_LONG[cur - 1u] : "ITS OWN") : BKF_LONG[cur]);
-        x = cv_text(x, 29, &FONT_XS, t, C_HI) + 6;
-        t[0] = 0;
-        if (sl) {
-            text_cat(t, "WITHOUT: ");
-            text_cat(t, ui.bk_sel >= 11u ? (ui.bk_sel == 11u ? "PITCH DOWN" : "PITCH UP") : bk_short(ui.bk_sel));
-        } else
-            text_cat(t, BKP_NAME[p]);
-        if (x + text_w(&FONT_XS, t) <= 234)   /* (where there is room) */
-            cv_text(234 - text_w(&FONT_XS, t), 29, &FONT_XS, t, !sl && p == BKP_CUSTOM ? C_AMB : C_DIM);
-    }
-    for (c = 0; c < BKG_R * 10u; c++) {  /* (the grid: 5 rows of 10, 22 x 12 a cell, from row 44; 6 rows: 22 x 10) */
-        uint8_t g = BK_GRID[c / 10u][c % 10u];
-        uint32_t fm = bkg_fam(c);
-        int32_t x = 2 + (int32_t)(c % 10u) * 23 + (c / 10u == 1u && c % 10u >= 3u ? 1 : 0), y = BKG_Y0 + (int32_t)(c / 10u) * BKG_DY;
-        int on = (int32_t)c == cc, use;
-        const char *n;
-        if (g == BKG_NONE || (g == BKG_OWN && !sl))
-            continue;
-        n = g == BKG_OWN ? "OWN" : BKF_NAME[g];
-        use = g < BKF_N && (used[g >> 5] >> (g & 31u) & 1u);
-        cv_rect(x, y, 22, BKG_DY - 1, on ? C_HI : C_BLOCK);
-        if (BKG_R > 5u) {                /* (six rows: the family's colour at the cell's left, the name its whole height) */
-            cv_rect(x, y, 2, BKG_DY - 1, on ? C_HI : BKG_COL[fm]);
-            text_in(x + 2, y, 20, BKG_DY - 1, n, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
-            continue;
-        }
-        cv_rect(x, y + BKG_DY - 3, 22, 2, on ? C_HI : BKG_COL[fm]);
-        text_in(x, y, 22, BKG_DY - 3, n, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
-    }
-}
-static void draw_bk(void)
-{
-    uint32_t band;
-    bk_sel_fix();
+    uint32_t p = pg_part(), s = ky_j(p), cur = ky_raw(p, s), used[2] = {0u, 0u}, band, i, f;
+    (void)st, (void)now;
+    for (i = 0; i < (p ? 13u : 11u); i++)
+        if (i != s && (f = ky_raw(p, i)) != 0u)
+            used[(f - 1u) >> 5] |= 1u << ((f - 1u) & 31u);
     for (band = 0; band < 2u; band++) {  /* (64..123, 124..173) */
         cv_begin(240, band ? 50u : 60u, C_BLACK);
         cv_oy = -(int32_t)band * 60;
-        bk_draw_at(0);
+        for (i = 0; !band && i < (p ? 13u : 11u); i++) {
+            int32_t x = i > 10u ? 152 + (int32_t)(i - 11u) * 44 : 1 + (int32_t)i * 21 + GRP[i] * 2, y = i > 10u ? 30 : 1, h = i > 10u ? 13 : 28,
+                    w = i > 10u ? 43 : 20;
+            uint16_t c = i == s ? C_BLACK : ky_raw(p, i) ? C_WHITE : C_GRAY;
+            char t[4] = "";
+            f = ky_fn(p, i);
+            cv_rect(x, y, w, h, i == s ? C_HI : C_BLOCK);
+            LC_LOOSE(1);                 /* (its number over its name, OCT before its own: two words a box) */
+            if (i > 10u) {
+                text_in(x, y, 23, h, CARD_OCT[i - 11u], i == s ? C_BLACK : C_GRAY, 0, 0);
+                text_in(x + 22, y, 21, h, f ? BKF_NAME[f - 1u] : "-", c, 0, 0);
+            } else {
+                int_text((int32_t)i + 1, t);
+                text_in(x, y, w, 14, t, i == s ? C_BLACK : C_DIM, 0, 0);
+            }
+            LC_LOOSE(0);
+            if (i < 11u)
+                bk_box(x, y + 14, 13, f - 1u, i, c);
+        }
+        if (!band) {                     /* (the line: its family, its name; ITS OWN and what that is) */
+            char t[28] = "";
+            int32_t x = 4;
+            for (i = 1; i < KY_N && KY_FN[i] != cur; i++)
+                ;
+            if (cur && i < KY_N)
+                x = cv_text(x, 29, &FONT_XS, KY_FAM[ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
+            f = ky_fn(p, s);
+            if (!cur)
+                text_cat(t, KY_ITS ": ");
+            text_cat(t, !f ? (s > 11u ? "PITCH UP" : "PITCH DOWN") : BKF_LONG[f - 1u]);
+            if (f == 1u + BKF_ARP && s < 11u) {
+                text_cat(t, " ");
+                text_cat(t, OVL_NAME[arpk_fx(s)]);
+            }
+            cv_text(x, 29, &FONT_XS, t, C_HI);
+        }
+        for (i = !p; i < KY_N; i++) {
+            uint32_t c = ky_cell(i), v = KY_FN[i];
+            int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 45 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
+            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u;
+            cv_rect(x, y, w, KY_DY - 1, on ? C_HI : C_BLOCK);
+            cv_rect(x, y, 2, KY_DY - 1, v ? ky_col(c) : C_GRAY);
+            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+        }
         cv_oy = 0;
         cv_blit(0, 64u + band * 60u);
     }
 }
+static const page_t KY_DOOR = {.say = KY_SAY, .part = KY_PART, .name = ky_name, .value = ky_value, .wait = ky_wait, .turn = ky_turn,
+    .black = ky_black, .draw = ky_draw};
 
-static void ovl_value(int i, char *t);
-static void ovl_step(int32_t d)          /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before,
-                                          * round, nothing played; the ARP key's too, as a key touched here) */
+static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before, round, nothing played) */
 {
-    uint32_t e = ovl_next(ovl_last, d);
-    char t[16];
-    arpk_set_fx(arpk_focus(), e);
-    set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
-    set_dirty = 1u;
+    ov_hand(ovl_next(ovl_last, d));
     ovl_push();
-    ovl_value(0, t);
-    app_say(OVL_NAME[e], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    app_say("EFFECT", OVL_NAME[ovl_last]);
+    return 1;
 }
-static void mo_value(int i, char *t);   /* (0.9.85: ARP › MOTION, motion.c) */
-static void mo_turn(int i, int32_t d);
-static void draw_motion(void);
-static void as_value(int i, char *t);   /* (0.9.85: ARP › ASSIGN, assign.c) */
-static uint8_t as_rec;                   /* (0.9.93: REC ASN: assign.c's ASSIGN page for REC + K1-K4) */
-static void as_turn(int i, int32_t d);
-static void draw_assign(void);
-static void hk_value(int i, char *t);   /* (0.9.86: ARP › HOME K4, assign.c) */
-static void hk_turn(int i, int32_t d);
-static void draw_hk4(void);
-static void ms_value(int i, char *t);   /* (0.9.86: ARP › M SET, motion.c) */
-static void ms_turn(int i, int32_t d);
-static void draw_mset(void);
-static void ovl_value(int i, char *t)
+/* the effect in hand's four: KICK X2 X4 TRI have LATCH alone (the kick's own rolls: no amount, no route) */
+static const char *ov_name(uint32_t p, uint32_t k)
 {
-    t[0] = 0;
-    if (!LB_CUT_MOTION && ui.opage == 6u) {
-        ms_value(i, t);
-        return;
-    }
-    if (!LB_CUT_MOTION && ui.opage == 5u) {
-        mo_value(i, t);
-        return;
-    }
-    if (ui.opage == 4u) {
-        hk_value(i, t);
-        return;
-    }
-    if (ui.opage == 3u || ui.opage == 8u) {   /* (0.9.93: REC ASN, the same page for REC + K1-K4) */
-        as_rec = ui.opage == 8u;
-        as_value(i, t);
-        return;
-    }
-    if (ui.opage >= 1u) {                /* (BLACK KEYS; 0.9.49 SEL KEYS) */
-        bk_value(i, t);
-        return;
-    }
-    if (ui.opage) {
-        t[0] = 0;
-        return;
-    }
-    if (i == 0) {
-        int_text(set.ovl_amt[ovl_last & 15u], t);
+    int tk = ovl_time_kind(ovl_last);
+    (void)p;
+    return k == 3u ? (ovl_last == OV_RISE ? "RETURN" : "LATCH") : ovl_last >= OV_KX2 ? 0 : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
+           tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
+}
+static void ov_value(uint32_t p, uint32_t k, char *t)
+{
+    (void)p;
+    if (!k) {
+        int_text(set.ovl_amt[ovl_last], t);
         text_cat(t, " %");
-    } else if (i == 1)                   /* (0.9.50, FLEXOR: K2 this effect's THRU: BREAK, KICK, THRU; K3 its RATE or
-                                          * SWEEP, the one it has) */
-        text_cat(t, ARP_THRU[arp_route(ovl_last)]);
-    else if (i == 2) {
-        int tk = ovl_time_kind(ovl_last);
-        text_cat(t, tk == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : tk == 2 ? OVL_SWEEP_NAME[set.ovl_sweep & 3u] : "-");
-    } else if (ovl_last == OV_RISE)
-        text_cat(t, rise_ret_name());    /* (0.9.95: RISE's K4 RETURN) */
-    else
-        text_cat(t, set.ovl_latch ? "ON" : "OFF");
+        return;
+    }
+    text_cat(t, k == 1u ? ARP_THRU[arp_route(ovl_last)] : k == 2u ? (ovl_time_kind(ovl_last) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
+             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ovl_last == OV_RISE ? rise_ret_name() : set.ovl_latch ? "ON" : "OFF");
 }
-static void ovl_turn(int i, int32_t d)
+static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)set.ovl_amt[ovl_last] * 0.01f; }
+static void ov_turn(uint32_t p, uint32_t k, int32_t d)
 {
-    char t[16];
-    if (!LB_CUT_MOTION && ui.opage == 6u) {
-        ms_turn(i, d);
-        return;
-    }
-    if (!LB_CUT_MOTION && ui.opage == 5u) {
-        mo_turn(i, d);
-        return;
-    }
-    if (ui.opage == 4u) {
-        hk_turn(i, d);
-        return;
-    }
-    if (ui.opage == 3u || ui.opage == 8u) {
-        as_rec = ui.opage == 8u;
-        as_turn(i, d);
-        return;
-    }
-    if (ui.opage >= 1u) {
-        bk_turn(i, d);
-        return;
-    }
-    if (ui.opage)
-        return;
-    if (i == 0) {
-        uint8_t *a = &set.ovl_amt[ovl_last & 15u];
-        *a = (uint8_t)clamp((int32_t)*a + d * 2, 0, 100);
-    } else if (i == 1) {
+    (void)p;
+    if (!k)
+        set.ovl_amt[ovl_last] = (uint8_t)clamp((int32_t)set.ovl_amt[ovl_last] + d * 2, 0, 100);
+    else if (k == 1u)                    /* (0.9.50, FLEXOR: each effect its own) */
         arp_thru_turn(ovl_last, d);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    } else if (i == 2 && ovl_time_kind(ovl_last) == 1)
-        set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + (d > 0 ? 1 : -1), 0, 3);
-    else if (i == 2 && ovl_time_kind(ovl_last) == 2)
-        sweep_turn(d);
-    else if (i == 2)
-        return;
-    else if (ovl_last == OV_RISE)
+    else if (k == 2u) {
+        if (ovl_time_kind(ovl_last) == 1)
+            set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
+        else
+            sweep_turn(d);
+    } else if (ovl_last == OV_RISE)
         rise_ret_turn(d);
     else {
-        set.ovl_latch = d > 0 ? 1u : 0u;
-        if (!set.ovl_latch)
+        set.ovl_latch = d > 0;
+        if (d < 0)
             ovl_latched = 0u;            /* (back to held: what was latched lets go) */
     }
     changed();
     ovl_push();
-    ovl_value(i, t);
-    app_say(i == 0 ? OVL_NAME[ovl_last & 15u] : i == 2 ? (ovl_time_kind(ovl_last) == 1 ? "RATE" : "SWEEP") : ovl_last == OV_RISE ? "RETURN" : "LATCH", t);
-    ui.redraw |= RG_BLOCKS;
 }
-
-/* the OVERLAY page's strip: sixteen cards in key order, four by four; one sounding lit, one latched outlined amber,
- * the one K1 tunes outlined white; each with a bar of its amount and its key */
-static void draw_ovl(void)
+/* the picture: sixteen tiles in key order, four by four: the effect's name, under it what it takes when it isn't ALL and its key's number,
+ * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white */
+static void ov_draw(const brk_status_t *st, uint32_t now)
 {
     uint32_t band, i, on = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
     char t[4];
-    if (!LB_CUT_MOTION && ui.opage == 6u) {   /* (0.9.86: M SET) */
-        draw_mset();
-        return;
-    }
-    if (!LB_CUT_MOTION && ui.opage == 5u) {   /* (0.9.85: MOTION) */
-        draw_motion();
-        return;
-    }
-    if (ui.opage == 4u) {                /* (0.9.86: HOME K4) */
-        as_rec = 0u;
-        draw_hk4();
-        return;
-    }
-    if (ui.opage == 3u || ui.opage == 8u) {   /* (0.9.85: ASSIGN; 0.9.93 REC ASN) */
-        as_rec = ui.opage == 8u;
-        draw_assign();
-        return;
-    }
-    if (ui.opage >= 1u) {                /* (BLACK KEYS; 0.9.49 SEL KEYS) */
-        draw_bk();
-        return;
-    }
+    (void)st, (void)now;
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 52, C_BLACK);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
             int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
-            if (!ovl_ok(i)) {            /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
-                cv_rect(x, y, 57, 24, C_LINE);
-                cv_rect(x + 1, y + 1, 55, 22, C_BLACK);
-                continue;
-            }
             cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
             cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
+            if (!ovl_ok(i))              /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
+                continue;
             t[0] = 0;
             int_text((int32_t)i + 1, t);
-            cv_text(x + 4, y + 1, &FONT_XS, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY);
-            cv_text(x + 54 - text_w(&FONT_T, t), y + 12, &FONT_T, t, lit ? C_BLACK : C_DIM);   /* its key */
-            if (arp_route(i))            /* (0.9.50: its THRU, BREAK or KICK alone) */
-                cv_text(x + 4, y + 12, &FONT_T, arp_route(i) == 1u ? "BREAK" : "KICK", lit ? C_BLACK : C_AMB);
-            cv_rect(x + 4, y + 18, 34, 2, lit ? C_BLOCK_HI : C_LINE);                         /* its amount */
-            cv_rect(x + 4, y + 18, (int32_t)set.ovl_amt[i] * 34 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
+            text_in(x + 1, y + 1, 55, 11, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
+            text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
+            if (i >= OV_KX2)
+                continue;
+            if (arp_route(i))
+                text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(i)], lit ? C_BLACK : C_AMB, 0, 1);
+            cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : C_LINE);
+            cv_rect(x + 3, y + 21, (int32_t)set.ovl_amt[i] * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }
         cv_blit(0, 88u + band * 52u);
     }
 }
-
-/* its doors (ui/page.h), empty: today's code answers. S5's to fill */
-static const page_t OV_DOOR = {0};
-static const page_t KY_DOOR = {0};
+static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value, .norm = ov_norm, .turn = ov_turn, .algo = ov_algo,
+    .white = ov_white, .lit = ov_lit, .draw = ov_draw};
+#ifdef PLAT_HOST
+/* (host.c CMD[]) foot TEXT: the line said in the cards' place, whole; foot -: none. ksw N: LFO's KICK SWITCH as a save holds it, its knob gone;
+ * arpoff 1: the ARP keys switched OFF by the knob they had (set.ovl_pad bit 5); recbtn N: the REC button's function as a save of 0.9.58 to
+ * 0.9.92 has it (kx2.rsv[50]); arpfx K NAME: ARP key K's effect, spaces as _. yours keep: the
+ * player's three layers as they are, 37 keys and the eleven effects; yours same, yours other: they are those again, or not */
+static int host_fails;                   /* (host.c's) */
+static int ky_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t e;
+    size_t n;
+    if (!strcmp(cmd, "foot")) {
+        const char *t = strstr(plat_host_line, "foot") + 4, *f = foot_l ? foot_l : "-";
+        t += strspn(t, " ");
+        n = strcspn(t, "\r\n#");
+        while (n && t[n - 1u] == ' ')
+            n--;
+        n = strlen(f) != n || strncmp(f, t, n);
+        host_fails += (int)n;
+        printf("%s foot %s\n", n ? "FAIL" : "  ok", f);
+    } else if (!strcmp(cmd, "ksw"))
+        ksw_put((uint32_t)atoi(a));
+    else if (!strcmp(cmd, "arpoff"))
+        set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
+    else if (!strcmp(cmd, "recbtn"))
+        kx2.rsv[50] = (uint8_t)atoi(a);
+    else if (!strcmp(cmd, "arpfx")) {
+        for (e = 0; e < OVL_N; e++) {
+            for (n = 0; b[n] && (OVL_NAME[e][n] == ' ' ? '_' : OVL_NAME[e][n]) == b[n]; n++)
+                ;
+            if (!b[n] && !OVL_NAME[e][n])
+                break;
+        }
+        host_fails += e >= OVL_N;
+        arpk_set_fx((uint32_t)atoi(a) - 1u, e & 15u);
+        if (e >= OVL_N)
+            printf("FAIL arpfx %s %s\n", a, b);
+    } else if (!strcmp(cmd, "yours")) {
+        static uint8_t was[50];
+        uint8_t is[50] = {0};
+        uint32_t p, j;
+        for (p = 0, n = 0; p < 3u; p++)
+            for (j = 0; j < (p ? 13u : 11u); j++)
+                is[n++] = p == 2u && j < 11u && !rl_ok() ? 0u : *ky_at(p, j);
+        for (j = 0; j < 11u; j++)
+            is[n++] = (uint8_t)arpk_fx(j);
+        e = !strcmp(a, "keep") ? 0u : (uint32_t)((memcmp(is, was, sizeof is) != 0) != !strcmp(a, "other"));
+        if (!strcmp(a, "keep"))
+            memcpy(was, is, sizeof is);
+        host_fails += (int)e;
+        printf("%s yours %s\n", e ? "FAIL" : "  ok", a);
+    } else
+        return 0;
+    return 1;
+}
+#endif

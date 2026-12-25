@@ -1198,11 +1198,7 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
                                           * (chpg 3) PATTERN's on 3 Dec 2026, HOME's last tab again on 4 Dec, FLEXOR) */   /* (HOME's parts: PERFORM, GENERATOR, SPLIT) */
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
-#define BK_PAGE (ui.page == PG_OVL && (ui.opage == 1u || ui.opage == 2u || ui.opage == 7u) && !NOVICE)   /* (4 Dec 2026,
-                                         * FLEXOR: the black keys' pages, BLACK, SEL BLK, REC BLK, laid out as BRK SEQ: the
-                                         * keys and every function at once) */
 #define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)   /* (KICK FX: the FX page on the kick's slots, 4 and 5) */
-#define TALL_PAGE (PL_PAGE || BK_PAGE)
 #define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026, FLEXOR: MIX › BRK MIX "parfaitement cadré ...
                                           * la ligne en bas qui montre les touches noires pour l'enlever": its picture
                                           * 88..205, the cards alone from 206) */
@@ -1223,19 +1219,19 @@ static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "H
 #endif
                                             };
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
-                                            "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP (OVERLAY)",
+                                            "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP",
                                             "KICKS OFF", "DISTO", "SUB FX", "DRIVE", "KICKS X2",
-                                            "KICKS X4", "KICK TRIPLETS", "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT",
-                                            "KICK", "SNARE", "HAT", "CLAP", "SUB SPLIT", "MOTION", "PRE EQ",
-                                            "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "SHRED MOVE",
-                                            "SHRED SCHEME", "BRK SEQ", "BREAK TIME", "HARMONICS", "SCREAM",
+                                            "KICKS X4", "TRIPLETS", "SUB DRIVE", "KILL BREAK", "CHAOS", "SPLIT",
+                                            "KICK", "SNARE", "HAT", "CLAP", "XSUB", "MOTION", "PRE EQ",
+                                            "KILL DRUMS", "KILL SNARE", "KILL HAT", "KILL CLAP", "CHAOS FILL",
+                                            "BRK SEQ", "BRK SEQ", "BREAK TIME", "HARM", "SCREAM",
                                             "SCREECH", "DISTO +", "WRECK", "MB DRIVE", "DRIVE ENV", "PUNCH LAYER",
                                             "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BREAK MIX", "NOTE", "MID EQ"
 #if LB_KM2
                                             , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
 #endif
                                             };
-static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR LAYOUT", "CUSTOM"};
+static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", "FLEXOR", "YOURS"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
 /* LOAF BREAKER (0.216, FLEXOR): EDIT ZOOM, how much time EDIT's pictures show (SYSTEM › EFFECTS, PRESETS) */
 #define EZ_N 7u
@@ -1352,7 +1348,6 @@ static struct {
     uint32_t rst_arm;                    /* (the last click of K2-K4: when; RST_TURNS clicks, each within 2 s, the reset) */
     uint8_t tap_pend, tap_combo;         /* SEL down as a tap; something else touched while it was held */
     uint8_t aud_d;
-    uint8_t pad_more;                    /* LOAF BREAKER: the ARP key's knobs: 0 MAIN, 1 MORE (FX while it is held) */
     uint8_t intro, intro_drawn;          /* showing it; blocks drawn so far */
     uint8_t touched;                     /* a key, button or encoder moved since app_frame last looked */
     int8_t pad_focus;                    /* the pad held last (its animation, K1-K4 tune it); -1 none */
@@ -1452,7 +1447,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE) && ui.page != PG_OVL; }   /* (ARP: overlays) */
+static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE); }
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 
 static void text_cat(char *d, const char *s)

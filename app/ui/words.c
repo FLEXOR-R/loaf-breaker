@@ -211,6 +211,8 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
 #define KN_ALL "ALL KICKS"
 #define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
+#define KY_ITS "ITS OWN"                 /* (a key with SEL or REC: what it does without) */
+#define KY_FIRST "YOURS FIRST: K1"       /* (FUNCTION on CHOPPAH's or FLEXOR's keys, while YOURS holds the player's: it would be written over) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
 #define GL_EXT "THE CLOCK COMING IN SETS IT"
@@ -268,10 +270,6 @@ static const char *const RS_TELL[8] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define HD_TRACKS "YOUR TRACKS WERE SONGS", "CHAIN PLAYS PATTERNS IN ORDER"  /* (S1d: once, at CHAIN's first opening) */
 #define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (S6: SELECT's first three turns on HOME, an update) */
 #define HD_FAST "REC + SELECT", "THE BREAK AT HALF SPEED"                    /* (S6: the tempo past 200, a new FM-1) */
-
-/* ---- WORDS THAT CHANGE on the kick (SPEC 2.2): S2 for the pages, S5 for SK_NAME, SK_SHORT, SKN_NAME, PK_NAME: today's word, ours */
-static const char *const WORD_NEW[5][2] = {{"D+ DRIVE", "GAIN"}, {"D+ TYPE", "TYPE"}, {"D+ SCRCH", "SCREECH"}, {"DARK / RAW", "TONE"},
-    {"GLUE", "LAST"}};
 
 /* ---- WHAT'S NEW (S6, SPEC 8.1; ui/screen.c news_draw keeps 0.9.138's until then): a button's box and its line; "" a line alone */
 #define NEWS_L 12u

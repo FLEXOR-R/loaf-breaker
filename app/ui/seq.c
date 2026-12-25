@@ -1109,9 +1109,6 @@ static int8_t lit_head = -1;             /* (0.9.57: the step playing on a lane'
 static uint32_t keys_lit(const brk_status_t *st)   /* the white keys' lights on a lane's page (ENV: its own) */
 {
     lit_head = -1;
-    if (ui.page == PG_OVL)               /* (0.9.27, FLEXOR: the OVERLAY page, its effects on lit: held, latched, the
-                                          * ARP key's) */
-        return ui.opage ? 0u : ovl_held | ovl_latched | ovl_pad_bits();
     uint32_t m = 0u, i;
     if (ui.page == PG_SEQ && ui.seqv == SV_KK)   /* (18 Dec 2026: KICK KEYS, the key edited's steps) */
         return ui.kk_edit < 15u ? kr_mask(ui.kk_edit) : 0u;

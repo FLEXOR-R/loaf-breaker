@@ -484,6 +484,7 @@ static void rw_item(uint32_t w)
         RWM(kx2.selk);
         rw_mark(kx2.rsv, K16_RSV, 255u);
         rw_mark(kx2.rsv + RL_RSV, sizeof kx2.rsv - RL_RSV, 255u);
+        rw_mark(kx2.px_rsv, 2u, 255u);   /* (YOURS's two effects, LAYOUT on FLEXOR: ui/ovl.c ky_layout) */
         RWM(kx2.wk);
         RWM(kx2.wks);
         RWM(set2.oct);
@@ -575,7 +576,7 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     set.leds[0] = 0xD3u, set.leds[1] = 2u, set.leds[2] = 1u, set.leds[3] = 2u;
     kx2.rsv[HK4_RSV] = HK4_TAG | 2u;
     set2.hk4 = 5u, set2.kil_link = 2u, set2.rollv = 1u, set2.ptest[6] = 1u, set2.cpu1 = 1u;
-    kx2.rsv[RL_RSV] = 0xA1u;
+    kx2.rsv[RL_RSV] = 0xA1u, kx2.px_rsv[0] = 0x9Bu, kx2.px_rsv[1] = 0x74u;
     for (j = 1; j < 16u; j++)
         kx2.rsv[RL_RSV + j] = (uint8_t)(1u + j % 11u);
     set2.oct[0] = 3u, set2.oct[1] = 4u, set2.oct[2] = 5u, set2.oct[3] = 6u;

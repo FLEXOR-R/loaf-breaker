@@ -1,0 +1,852 @@
+# LOAF BREAKER, KEYS' GRID (24 Dec 2026, SPEC 3.2): forty-four functions, BREAK 20, KICK 17, DRUMS 7, in the grid's order under FUNCTION, round, and
+# on SEL + and REC + ITS OWN before them; each is stored in its key's byte and does its job at once. One a save has that isn't offered any more
+# (HRM SCK D+ DEN PNC GRT HIT SUB, MOT SCH MBD) keeps its name on its key until FUNCTION is turned, and is found again past the end.
+wait 4200
+go BLACK
+wait 100
+expect chips 3
+turn K1 1 10
+wait 20
+card K1 LAYOUT=YOURS
+bkto R8
+card K3 FUNCTION=ROLL_1/8
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/16
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/32
+turn K3 1 5
+wait 20
+card K3 FUNCTION=REVERSE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FREEZE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HALF_SPEED
+turn K3 1 5
+wait 20
+card K3 FUNCTION=VINYL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=GATE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=RANDOM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FILTER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SPLIT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS_FILL
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_TIME
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_MIX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ARP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=NOTE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_OFF
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X2
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K3 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_AIR
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_CRACK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_SUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_MODES
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DISTO
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SUB_DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SCREAM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=WRECK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=PRE_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=MID_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=XSUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_DRUMS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8   # (round)
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+# SEL +: ITS OWN first
+pg KEYS 1
+turn K2 -20 5
+wait 20
+bkto OWN
+card K3 FUNCTION=ITS_OWN
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/16
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/32
+turn K3 1 5
+wait 20
+card K3 FUNCTION=REVERSE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FREEZE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HALF_SPEED
+turn K3 1 5
+wait 20
+card K3 FUNCTION=VINYL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=GATE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=RANDOM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FILTER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SPLIT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS_FILL
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_TIME
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_MIX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ARP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=NOTE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_OFF
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X2
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K3 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_AIR
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_CRACK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_SUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_MODES
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DISTO
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SUB_DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SCREAM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=WRECK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=PRE_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=MID_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=XSUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_DRUMS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ITS_OWN
+# OCT-, OCT+: all but ARP and NOTE, whose settings are a black key's
+turn K2 20 5
+wait 20
+card K2 KEY=OCT+
+bkto OWN
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/16
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/32
+turn K3 1 5
+wait 20
+card K3 FUNCTION=REVERSE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FREEZE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HALF_SPEED
+turn K3 1 5
+wait 20
+card K3 FUNCTION=VINYL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=GATE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=RANDOM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FILTER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SPLIT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS_FILL
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_TIME
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_MIX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_OFF
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X2
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K3 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_AIR
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_CRACK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_SUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_MODES
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DISTO
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SUB_DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SCREAM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=WRECK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=PRE_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=MID_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=XSUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_DRUMS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ITS_OWN
+# REC +: ITS OWN first
+pg KEYS 2
+turn K2 -20 5
+wait 20
+bkto OWN
+card K3 FUNCTION=ITS_OWN
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/16
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/32
+turn K3 1 5
+wait 20
+card K3 FUNCTION=REVERSE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FREEZE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HALF_SPEED
+turn K3 1 5
+wait 20
+card K3 FUNCTION=VINYL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=GATE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=RANDOM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FILTER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SPLIT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS_FILL
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_TIME
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_MIX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ARP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=NOTE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_OFF
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X2
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K3 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_AIR
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_CRACK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_SUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_MODES
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DISTO
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SUB_DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SCREAM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=WRECK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=PRE_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=MID_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=XSUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_DRUMS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ITS_OWN
+# OCT-, OCT+: all but ARP and NOTE, whose settings are a black key's
+turn K2 20 5
+wait 20
+card K2 KEY=OCT+
+bkto OWN
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/16
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/32
+turn K3 1 5
+wait 20
+card K3 FUNCTION=REVERSE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FREEZE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HALF_SPEED
+turn K3 1 5
+wait 20
+card K3 FUNCTION=VINYL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=GATE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=RANDOM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=FILTER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_BREAK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SPLIT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CHAOS_FILL
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_TIME
+turn K3 1 5
+wait 20
+card K3 FUNCTION=BREAK_MIX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_OFF
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X2
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K3 1 5
+wait 20
+card K3 FUNCTION=TRIPLETS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_AIR
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_CRACK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_SUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK_MODES
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=DISTO
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SUB_DRIVE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SCREAM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=WRECK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=PRE_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=MID_EQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=XSUB
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KICK
+turn K3 1 5
+wait 20
+card K3 FUNCTION=SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_DRUMS
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_SNARE
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_HAT
+turn K3 1 5
+wait 20
+card K3 FUNCTION=KILL_CLAP
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ITS_OWN
+# off the grid, on a save's key: its name, until FUNCTION is turned; back past the end, it is there again
+pg KEYS 0
+turn K2 -20 5
+bkput 1 HRM
+wait 20
+card K3 FUNCTION=HARM
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=HARM
+bkput 1 SCK
+wait 20
+card K3 FUNCTION=SCREECH
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=SCREECH
+bkput 1 D+
+wait 20
+card K3 FUNCTION=DISTO_+
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=DISTO_+
+bkput 1 DEN
+wait 20
+card K3 FUNCTION=DRIVE_ENV
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=DRIVE_ENV
+bkput 1 PNC
+wait 20
+card K3 FUNCTION=PUNCH_LAYER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=PUNCH_LAYER
+bkput 1 GRT
+wait 20
+card K3 FUNCTION=GRIT_LAYER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=GRIT_LAYER
+bkput 1 HIT
+wait 20
+card K3 FUNCTION=HIT_LAYER
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=HIT_LAYER
+bkput 1 SUB
+wait 20
+card K3 FUNCTION=SUB_FX
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=SUB_FX
+bkput 1 MOT
+wait 20
+card K3 FUNCTION=MOTION
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=MOTION
+bkput 1 SCH
+wait 20
+card K3 FUNCTION=BRK_SEQ
+turn K3 1 5
+wait 20
+card K3 FUNCTION=ROLL_1/8
+turn K3 -1 5
+wait 20
+card K3 FUNCTION=BRK_SEQ
+# a black key pressed picks itself and does its job (it was silent there until 24 Dec 2026): R8 rolls, KIL kills; OCT+ on SEL + picks itself and,
+# with no function there, is the pitch
+bkto R8
+bkput 11 KIL
+key b10 down
+wait 60
+expect bk_key 10
+expect kickhold 1
+key b10 up
+wait 60
+expect kickhold 0
+key b0 down
+wait 60
+expect bk_key 0
+hcard K1 RATE
+key b0 up
+wait 60
+pg KEYS 1
+tap OCT+
+wait 60
+expect bk_key 12
+expect bpitch 1
+tap OCT-
+wait 60
+expect bk_key 11
+expect bpitch 0
+# the white keys are the break's slices there, PRESETS the pattern, ALGORITHM the layer
+key w4 down
+wait 100
+expect key 4
+key w4 up
+turn ALGO 1 10
+wait 60
+at KEYS 2
+turn ALGO 1 10
+wait 60
+at KEYS 0
+# K4: ROLLS on a roll key, one for the three; an NTE key's NOTE; an ARP key's EFFECT, none on the others
+turn K2 -20 5
+card K4 ROLLS=BREAK
+turn K4 1 10
+wait 20
+card K4 ROLLS=KICK
+turn K4 1 10
+wait 20
+card K4 ROLLS=BOTH
+turn K4 -2 10
+bkto NTE
+wait 20
+turn K4 -3 10
+wait 20
+card K4 NOTE=+9_ST
+bkto ARP
+wait 20
+card K4 EFFECT=DIVE
+turn K4 7 10
+wait 20
+card K4 EFFECT=CHOP
+bkto REV
+wait 20
+card K4 -

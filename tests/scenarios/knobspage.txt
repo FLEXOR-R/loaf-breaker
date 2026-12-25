@@ -1,0 +1,550 @@
+# LOAF BREAKER, ARP, KNOBS (24 Dec 2026, SPEC 2.7): what K1-K4 turn with SEL, with REC, and HOME's K4: one tab, ALGORITHM its three parts.
+# Each of the thirty-five functions is met on each part, stored in its own byte and named by the card in the KICK pages' words; the list stops
+# at its ends; SEL's four are each kick's own, REC's and HOME K4 the twenty's; a turn and its way back leave not a byte moved.
+wait 4200
+texts
+go ASSIGN
+wait 1500
+at KNOBS 0
+expect chips 3
+cards
+card K1 SEL_+_K1=DRIVE
+card K2 SEL_+_K2=SCREAM
+card K3 SEL_+_K3=SCREECH
+card K4 SEL_+_K4=DISTO
+# (0.9.86, FLEXOR) a knob not lit: its first turn only lights it; 400 ms after, its turns change its function
+sum keep
+turn K4 3 10
+wait 60
+sum same LIT_ALONE
+expect selk4_fn 3
+wait 450
+turn K4 1 10
+wait 60
+expect selk4_fn 1
+turn K4 -1 10
+wait 60
+expect selk4_fn 3
+sum keep
+turn K4 1 10
+turn K4 -1 10
+wait 60
+sum same THERE_AND_BACK
+# SEL +: the whole list on K1, both ends
+turn K1 1 10
+wait 450
+turn K1 -60 5
+wait 60
+expect selk1_fn 3
+card K1 SEL_+_K1=DISTO
+turn K1 1 10
+wait 40
+expect selk1_fn 1
+card K1 SEL_+_K1=SCREAM
+turn K1 1 10
+wait 40
+expect selk1_fn 5
+card K1 SEL_+_K1=DRIVE
+turn K1 1 10
+wait 40
+expect selk1_fn 21
+card K1 SEL_+_K1=SUB_DRIVE
+turn K1 1 10
+wait 40
+expect selk1_fn 4
+card K1 SEL_+_K1=GAIN
+turn K1 1 10
+wait 40
+expect selk1_fn 6
+card K1 SEL_+_K1=TYPE
+turn K1 1 10
+wait 40
+expect selk1_fn 7
+card K1 SEL_+_K1=SCREECH
+turn K1 1 10
+wait 40
+expect selk1_fn 8
+card K1 SEL_+_K1=D+_TAIL
+turn K1 1 10
+wait 40
+expect selk1_fn 17
+card K1 SEL_+_K1=PUNCH
+turn K1 1 10
+wait 40
+expect selk1_fn 10
+card K1 SEL_+_K1=SUB_DECAY
+turn K1 1 10
+wait 40
+expect selk1_fn 15
+card K1 SEL_+_K1=PITCH_DROP
+turn K1 1 10
+wait 40
+expect selk1_fn 16
+card K1 SEL_+_K1=RUMBLE
+turn K1 1 10
+wait 40
+expect selk1_fn 19
+card K1 SEL_+_K1=HOLD
+turn K1 1 10
+wait 40
+expect selk1_fn 13
+card K1 SEL_+_K1=CLEAN_SUB
+turn K1 1 10
+wait 40
+expect selk1_fn 11
+card K1 SEL_+_K1=REV_BASS
+turn K1 1 10
+wait 40
+expect selk1_fn 12
+card K1 SEL_+_K1=GLIDE
+turn K1 1 10
+wait 40
+expect selk1_fn 14
+card K1 SEL_+_K1=MORPH
+turn K1 1 10
+wait 40
+expect selk1_fn 20
+card K1 SEL_+_K1=KICK_FX
+turn K1 1 10
+wait 40
+expect selk1_fn 22
+card K1 SEL_+_K1=PRE_LOW
+turn K1 1 10
+wait 40
+expect selk1_fn 25
+card K1 SEL_+_K1=LO_FREQ
+turn K1 1 10
+wait 40
+expect selk1_fn 31
+card K1 SEL_+_K1=LOW_Q
+turn K1 1 10
+wait 40
+expect selk1_fn 23
+card K1 SEL_+_K1=PRE_MID
+turn K1 1 10
+wait 40
+expect selk1_fn 26
+card K1 SEL_+_K1=MID_FREQ
+turn K1 1 10
+wait 40
+expect selk1_fn 32
+card K1 SEL_+_K1=MID_Q
+turn K1 1 10
+wait 40
+expect selk1_fn 24
+card K1 SEL_+_K1=PRE_HIGH
+turn K1 1 10
+wait 40
+expect selk1_fn 27
+card K1 SEL_+_K1=HI_FREQ
+turn K1 1 10
+wait 40
+expect selk1_fn 33
+card K1 SEL_+_K1=HIGH_Q
+turn K1 1 10
+wait 40
+expect selk1_fn 29
+card K1 SEL_+_K1=X_FREQ
+turn K1 1 10
+wait 40
+expect selk1_fn 30
+card K1 SEL_+_K1=GATE
+turn K1 1 10
+wait 40
+expect selk1_fn 28
+card K1 SEL_+_K1=BRK_FLT
+turn K1 1 10
+wait 40
+expect selk1_fn 18
+card K1 SEL_+_K1=DRUM_FLT
+turn K1 1 10
+wait 40
+expect selk1_fn 34
+card K1 SEL_+_K1=TONE
+turn K1 1 10
+wait 40
+expect selk1_fn 35
+card K1 SEL_+_K1=COLOUR
+turn K1 1 10
+wait 40
+expect selk1_fn 36
+card K1 SEL_+_K1=AIR
+turn K1 1 10
+wait 40
+expect selk1_fn 37
+card K1 SEL_+_K1=ROLL_SUB
+turn K1 1 10
+wait 40
+expect selk1_fn 37   # (the end: it stops)
+# SEL's are this kick's own: another kick has its own four, this one keeps them
+press SEL
+turn PRESET 1 10
+release SEL
+wait 400
+expect selk1_fn 5
+press SEL
+turn PRESET -1 10
+release SEL
+wait 400
+expect selk1_fn 37
+# (what the card says is what SEL + K1 turns: ROLL SUB)
+turn K1 -34 5
+wait 60
+expect selk1_fn 3
+# REC +: none at first, its own; one for the twenty
+texts
+turn ALGO 1 10
+wait 1500
+at KNOBS 1
+cards
+card K1 REC_+_K1=ITS_OWN
+card K4 REC_+_K4=ITS_OWN
+turn K1 -3 10
+wait 60
+expect reck1 0
+turn K1 1 10
+wait 40
+expect reck1 4
+card K1 REC_+_K1=DISTO
+turn K1 1 10
+wait 40
+expect reck1 2
+card K1 REC_+_K1=SCREAM
+turn K1 1 10
+wait 40
+expect reck1 6
+card K1 REC_+_K1=DRIVE
+turn K1 1 10
+wait 40
+expect reck1 22
+card K1 REC_+_K1=SUB_DRIVE
+turn K1 1 10
+wait 40
+expect reck1 5
+card K1 REC_+_K1=GAIN
+turn K1 1 10
+wait 40
+expect reck1 7
+card K1 REC_+_K1=TYPE
+turn K1 1 10
+wait 40
+expect reck1 8
+card K1 REC_+_K1=SCREECH
+turn K1 1 10
+wait 40
+expect reck1 9
+card K1 REC_+_K1=D+_TAIL
+turn K1 1 10
+wait 40
+expect reck1 18
+card K1 REC_+_K1=PUNCH
+turn K1 1 10
+wait 40
+expect reck1 11
+card K1 REC_+_K1=SUB_DECAY
+turn K1 1 10
+wait 40
+expect reck1 16
+card K1 REC_+_K1=PITCH_DROP
+turn K1 1 10
+wait 40
+expect reck1 17
+card K1 REC_+_K1=RUMBLE
+turn K1 1 10
+wait 40
+expect reck1 20
+card K1 REC_+_K1=HOLD
+turn K1 1 10
+wait 40
+expect reck1 14
+card K1 REC_+_K1=CLEAN_SUB
+turn K1 1 10
+wait 40
+expect reck1 12
+card K1 REC_+_K1=REV_BASS
+turn K1 1 10
+wait 40
+expect reck1 13
+card K1 REC_+_K1=GLIDE
+turn K1 1 10
+wait 40
+expect reck1 15
+card K1 REC_+_K1=MORPH
+turn K1 1 10
+wait 40
+expect reck1 21
+card K1 REC_+_K1=KICK_FX
+turn K1 1 10
+wait 40
+expect reck1 23
+card K1 REC_+_K1=PRE_LOW
+turn K1 1 10
+wait 40
+expect reck1 26
+card K1 REC_+_K1=LO_FREQ
+turn K1 1 10
+wait 40
+expect reck1 32
+card K1 REC_+_K1=LOW_Q
+turn K1 1 10
+wait 40
+expect reck1 24
+card K1 REC_+_K1=PRE_MID
+turn K1 1 10
+wait 40
+expect reck1 27
+card K1 REC_+_K1=MID_FREQ
+turn K1 1 10
+wait 40
+expect reck1 33
+card K1 REC_+_K1=MID_Q
+turn K1 1 10
+wait 40
+expect reck1 25
+card K1 REC_+_K1=PRE_HIGH
+turn K1 1 10
+wait 40
+expect reck1 28
+card K1 REC_+_K1=HI_FREQ
+turn K1 1 10
+wait 40
+expect reck1 34
+card K1 REC_+_K1=HIGH_Q
+turn K1 1 10
+wait 40
+expect reck1 30
+card K1 REC_+_K1=X_FREQ
+turn K1 1 10
+wait 40
+expect reck1 31
+card K1 REC_+_K1=GATE
+turn K1 1 10
+wait 40
+expect reck1 29
+card K1 REC_+_K1=BRK_FLT
+turn K1 1 10
+wait 40
+expect reck1 19
+card K1 REC_+_K1=DRUM_FLT
+turn K1 1 10
+wait 40
+expect reck1 35
+card K1 REC_+_K1=TONE
+turn K1 1 10
+wait 40
+expect reck1 36
+card K1 REC_+_K1=COLOUR
+turn K1 1 10
+wait 40
+expect reck1 37
+card K1 REC_+_K1=AIR
+turn K1 1 10
+wait 40
+expect reck1 38
+card K1 REC_+_K1=ROLL_SUB
+turn K1 1 10
+wait 40
+expect reck1 38   # (the end: it stops)
+press SEL
+turn PRESET 1 10
+release SEL
+wait 400
+expect reck1 38
+press SEL
+turn PRESET -1 10
+release SEL
+wait 400
+turn K1 -60 5
+wait 60
+expect reck1 0
+card K1 REC_+_K1=ITS_OWN
+# HOME K4: K1 alone; the others have no card and do nothing
+texts
+turn ALGO 1 10
+wait 1500
+at KNOBS 2
+cards
+card K1 HOME_K4=SUB_DECAY
+card K2 -
+card K3 -
+card K4 -
+turn K1 1 10
+turn K1 -1 10
+sum keep
+turn K2 3 10
+turn K3 -3 10
+turn K4 3 10
+wait 60
+sum same NO_CARD
+turn K1 -60 5
+wait 60
+expect homek4 3
+card K1 HOME_K4=DISTO
+turn K1 1 10
+wait 40
+expect homek4 1
+card K1 HOME_K4=SCREAM
+turn K1 1 10
+wait 40
+expect homek4 5
+card K1 HOME_K4=DRIVE
+turn K1 1 10
+wait 40
+expect homek4 21
+card K1 HOME_K4=SUB_DRIVE
+turn K1 1 10
+wait 40
+expect homek4 4
+card K1 HOME_K4=GAIN
+turn K1 1 10
+wait 40
+expect homek4 6
+card K1 HOME_K4=TYPE
+turn K1 1 10
+wait 40
+expect homek4 7
+card K1 HOME_K4=SCREECH
+turn K1 1 10
+wait 40
+expect homek4 8
+card K1 HOME_K4=D+_TAIL
+turn K1 1 10
+wait 40
+expect homek4 17
+card K1 HOME_K4=PUNCH
+turn K1 1 10
+wait 40
+expect homek4 10
+card K1 HOME_K4=SUB_DECAY
+turn K1 1 10
+wait 40
+expect homek4 15
+card K1 HOME_K4=PITCH_DROP
+turn K1 1 10
+wait 40
+expect homek4 16
+card K1 HOME_K4=RUMBLE
+turn K1 1 10
+wait 40
+expect homek4 19
+card K1 HOME_K4=HOLD
+turn K1 1 10
+wait 40
+expect homek4 13
+card K1 HOME_K4=CLEAN_SUB
+turn K1 1 10
+wait 40
+expect homek4 11
+card K1 HOME_K4=REV_BASS
+turn K1 1 10
+wait 40
+expect homek4 12
+card K1 HOME_K4=GLIDE
+turn K1 1 10
+wait 40
+expect homek4 14
+card K1 HOME_K4=MORPH
+turn K1 1 10
+wait 40
+expect homek4 20
+card K1 HOME_K4=KICK_FX
+turn K1 1 10
+wait 40
+expect homek4 22
+card K1 HOME_K4=PRE_LOW
+turn K1 1 10
+wait 40
+expect homek4 25
+card K1 HOME_K4=LO_FREQ
+turn K1 1 10
+wait 40
+expect homek4 31
+card K1 HOME_K4=LOW_Q
+turn K1 1 10
+wait 40
+expect homek4 23
+card K1 HOME_K4=PRE_MID
+turn K1 1 10
+wait 40
+expect homek4 26
+card K1 HOME_K4=MID_FREQ
+turn K1 1 10
+wait 40
+expect homek4 32
+card K1 HOME_K4=MID_Q
+turn K1 1 10
+wait 40
+expect homek4 24
+card K1 HOME_K4=PRE_HIGH
+turn K1 1 10
+wait 40
+expect homek4 27
+card K1 HOME_K4=HI_FREQ
+turn K1 1 10
+wait 40
+expect homek4 33
+card K1 HOME_K4=HIGH_Q
+turn K1 1 10
+wait 40
+expect homek4 29
+card K1 HOME_K4=X_FREQ
+turn K1 1 10
+wait 40
+expect homek4 30
+card K1 HOME_K4=GATE
+turn K1 1 10
+wait 40
+expect homek4 28
+card K1 HOME_K4=BRK_FLT
+turn K1 1 10
+wait 40
+expect homek4 18
+card K1 HOME_K4=DRUM_FLT
+turn K1 1 10
+wait 40
+expect homek4 34
+card K1 HOME_K4=TONE
+turn K1 1 10
+wait 40
+expect homek4 35
+card K1 HOME_K4=COLOUR
+turn K1 1 10
+wait 40
+expect homek4 36
+card K1 HOME_K4=AIR
+turn K1 1 10
+wait 40
+expect homek4 37
+card K1 HOME_K4=ROLL_SUB
+turn K1 1 10
+wait 40
+expect homek4 37   # (the end: it stops)
+turn K1 -4 10
+wait 60
+expect homek4 18
+go PERFORM
+wait 100
+card K4 DRUM_FLT=OFF
+# ALGORITHM goes round the three, both ways; the white keys are the break's slices there, PRESETS the pattern
+go K1
+tapkey w1
+go HOME_K4
+wait 60
+turn ALGO 1 10
+wait 60
+at KNOBS 0
+turn ALGO -1 10
+wait 60
+at KNOBS 2
+turn PRESET 1 10
+wait 100
+expect pattern 1
+turn PRESET -1 10
+wait 100
+expect pattern 0
+key w3 down
+wait 120
+expect key 3
+key w3 up
+wait 100
+expect key -1

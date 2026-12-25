@@ -232,10 +232,6 @@ static void knob_turn(int k, int32_t d)
 #endif
     if (page_turn((uint32_t)(k - EN_K1), d))
         return;                          /* (the line's door, ui/page.c; empty: as below) */
-    if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page back on ARP) */
-        ovl_turn(k - EN_K1, d);
-        return;
-    }
     if (ui.page == PG_TRACK) {           /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD */
         track_turn(k - EN_K1, d);
         return;
@@ -945,18 +941,6 @@ static void input(void)
                 btn &= ~(1u << b);
                 continue;
             }
-            if (ui.page == PG_OVL && BK_SL_PAGE && !pg_on()) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
-                                          * sur sel black et rec"): on ARP › SEL BLK / REC BLK, OCT- / OCT+ pick themselves,
-                                          * as a black key there does; the pitch and their functions untouched */
-                if (h && !(oct_prev >> o & 1u)) {
-                    ui.bk_sel = (uint8_t)(11u + o);
-                    bk_say();
-                    ui.redraw |= RG_BLOCKS | RG_FOOT;
-                }
-                oct_v &= (uint8_t)~(1u << o);
-                btn &= ~(1u << b);
-                continue;
-            }
             if (h && !(oct_prev >> o & 1u)) {
                 bk_sel_dn &= (uint16_t)~(1u << (11u + o));
                 bk_rec_dn &= (uint16_t)~(1u << (11u + o));
@@ -1034,7 +1018,7 @@ static void input(void)
                                           * after it no click, no card; SEL WHITE's shortcuts gone in 0.9.71, FLEXOR) */
         if (kdn & 1u << WK[i] && btn & 1u << B_SEL && !drum_hear_key(i))
             ui.tap_combo = 1u;
-    ovl_keys(keys, kdn);                 /* the OVERLAY page's white keys (and the latched ones, any page) */
+    ovl_push();                          /* (ARP's effects, held and latched, any page: a key given away lets its go) */
     dr = pg_on();
     for (i = 0; i < 16u; i++) {          /* white keys: slices, or a page's own */
         if (i && (kdn | kup) >> WK[i - 1u] & 1u)
@@ -1043,8 +1027,6 @@ static void input(void)
             continue;                    /* (a door's; what it leaves are the slices) */
         if (dr)
             goto slice;
-        if (ui.page == PG_OVL)
-            continue;
         if (LB_NOBRK && kick_keys_page()) {   /* (LOAF KICKER: the keys the kicks on every page, kkeys.c) */
             if (kdn >> WK[i] & 1u)
                 kk_press(i);
@@ -1089,14 +1071,6 @@ static void input(void)
     for (i = 0; i < 11u; i++)
         if (kdn >> BK[i] & 1u && pg_black(i))
             kdn &= ~(1u << BK[i]);       /* (a door's: the key does no more) */
-    if (!pg_on() && ui.page == PG_OVL && ((ui.opage >= 1u && ui.opage <= 2u) || ui.opage == 7u)) {   /* (0.9.93: REC BLK too) LOAF BREAKER: ARP › BLACK KEYS (0.9.49: and SEL KEYS): a black key
-                                          * picks itself (what was held lets go as ever; nothing new starts) */
-        for (i = 0; i < 11u; i++)
-            if (kdn >> BK[i] & 1u)
-                bk_pick(i);
-        for (i = 0; i < 11u; i++)
-            kdn &= ~(1u << BK[i]);
-    }
     for (i = 0; i < 11u; i++)            /* (0.9.49, FLEXOR: a black key pressed with SEL held or locked: its SEL KEYS
                                           * function until it is let go, when it has one) */
         if (kdn >> BK[i] & 1u) {
@@ -1133,7 +1107,7 @@ static void input(void)
                 brk_pad((int)i, pad_latched >> i & 1u);
                 ui.pad_focus = (int8_t)i;
                 ui.pad_since = now;
-                app_say(PAD_TITLE[i], pad_latched >> i & 1u ? "LATCHED" : "OFF");
+                app_say(BKF_LONG[i], pad_latched >> i & 1u ? "LATCHED" : "OFF");
             }
             continue;
         }
@@ -1223,7 +1197,7 @@ static void input(void)
     }
     if (kdn & PAD_BIT(BKF_CHS)) {        /* LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec
                                           * un on / off pour le chaos"): CHS, a switch: HOME › CHAOS heard or not, its
-                                          * settings kept; on with nothing set, CHAOS 40 to hear it */
+                                          * settings kept (nothing set: held.c says so; CHAOS 40 written there until 24 Dec 2026) */
         int heard = !chaos_off && kx2.ch_tag == CH_TAG && (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]);
         if (kx2.ch_tag != CH_TAG) {
             kx2.ch_tag = CH_TAG;
@@ -1232,8 +1206,6 @@ static void input(void)
         if (set2.ch[4] & 1u)             /* (0.9.95, FLEXOR: its K1 LATCH OFF: CHAOS while held, a fill by hand) */
             heard = 0;
         kx2.ch_sw = (uint8_t)(CH_SW | (heard ? 1u : 0u));
-        if (!heard && !kx2.chaos[0] && !kx2.chaos[1] && !kx2.chaos[2])
-            kx2.chaos[0] = 40u;
         chaos_push();
         set_dirty = 1u;
         app_say("CHAOS", set2.ch[4] & 1u ? "WHILE HELD" : heard ? "OFF" : "ON");
@@ -1276,10 +1248,9 @@ static void input(void)
                                           * modes of SUB, PUNCH and HIT heard, or its 909 back, nothing changed */
         kick_px_t *x = kpx_at(set.kslot);
         const kick_src_t *s = k2_at(set.kslot);
-        if (!(s->sub || s->punch || s->hit)) {
+        if (!(s->sub || s->punch || s->hit))   /* (nothing to switch: held.c says so) */
             x->xoff2 &= (uint8_t)~KO2_MOD;
-            app_say("NO MODE YET", "HOLD: SUB PUNCH HIT");
-        } else {
+        else {
             x->xoff2 ^= KO2_MOD;
             app_say("KICK MODES", x->xoff2 & KO2_MOD ? "OFF" : "ON");
         }
@@ -1312,7 +1283,7 @@ static void input(void)
                 uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
                 *b ^= KO_B[f - BKF_HRM];
                 changed_kick();
-                app_say(PAD_TITLE[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
+                app_say(BKF_LONG[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
                 ui.redraw |= RG_FOOT | RG_BLOCKS;
             }
     }
@@ -1391,16 +1362,14 @@ static void input(void)
                                           * freq afin de jouer en live"): XSB, a switch: the kick's SUB SPLIT muted (its X FREQ
                                           * kept) or on again */
         kick_px_t *x = kpx_at(set.kslot);
-        if (!x->xo)                      /* (9 Dec 2026, FLEXOR: "un xsub en off grâce à K1 ne peut être réactivé par la
+        if (x->xo) {                     /* (9 Dec 2026, FLEXOR: "un xsub en off grâce à K1 ne peut être réactivé par la
                                           * touche noire à moins que je sois remonté à au moins 40hz": X FREQ OFF, the
-                                          * key switches nothing) */
-            app_say("SUB SPLIT", "X FREQ OFF: K1 UP");
-        else {
+                                          * key switches nothing: held.c says so) */
             x->xoff ^= 1u;               /* (FLEXOR: "un on off qui ne remet pas le sub split à 100hz, juste activation
                                           * désactivation, comme un mute": X FREQ never touched) */
             changed_kick();
             set_dirty = 1u;
-            app_say("SUB SPLIT", x->xoff & 1u ? "OFF" : "ON");
+            app_say("XSUB", x->xoff & 1u ? "OFF" : "ON");
         }
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1458,14 +1427,14 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_DST)) {        /* LOAF BREAKER: DST, a switch: the kick's DISTO used or not, its amount never
                                           * touched (0.265, FLEXOR: no more 50 % from nothing) */
         set.selk_hi ^= 16u;
-        app_say("DISTO", terror_off ? "OFF" : KICK_TERROR(&set.kick) ? "ON" : "ON (AT 0 %)");
+        app_say("DISTO", terror_off ? "OFF" : "ON");
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_DRV)) {        /* LOAF BREAKER (0.9.43, FLEXOR): DRV, a switch: the kick's DRIVE (INTENSITY)
                                           * used or not, its amount never touched (as DST) */
         set.selk_hi ^= 32u;
-        app_say("DRIVE", drive_off ? "OFF" : set.kick.intensity > 0.005f ? "ON" : "ON (AT 0 %)");
+        app_say("DRIVE", drive_off ? "OFF" : "ON");
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1665,11 +1634,7 @@ static void input(void)
         }
     }
     if (bdn & 1u << B_FX) {
-        if (ui.pad_focus == BKF_ARP) {   /* LOAF BREAKER: FX with the ARP key held: its knobs, MAIN <-> MORE */
-            ui.pad_more ^= 1u;
-            app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (sel_now && (fx_mute || fx_some())) {   /* off its page (on it: this effect off or on, its door's): the effects silent, all of
+        if (sel_now && (fx_mute || fx_some())) {   /* off its page (on it: this effect off or on, its door's): the effects silent, all of
                                           * them; again, from any page, back (fx_mute, never the fader: AUTO SAVE would keep it at 0). SEL locked: a
                                           * layer to play with one hand never mutes the set, FX opens its page */
             fx_mute ^= 1u;
@@ -2039,10 +2004,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
             x->value(pg_part(), (uint32_t)i, t);
         return;
     }
-    if (ui.page == PG_OVL) {             /* (LOAF BREAKER, 0.244: the OVERLAY page) */
-        ovl_value(i, t);
-        return;
-    }
     if (ui.page == PG_TRACK) {
         track_value(i, t);
         return;
@@ -2172,7 +2133,7 @@ static void draw_help(void)
             for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
                 cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
-        x = bk_preset() == BKP_FLEXOR ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        x = ky_loaf() ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
             if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
                 x = cv_text(cv_text(x, 57, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 57, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
@@ -2196,8 +2157,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     foot_bip = 0u;
     if (x)
         return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
-    if (ui.page == PG_OVL && !ui.opage && i == 0)
-        return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_KICK && !KCLS_R)
         return -1.0f;                    /* (the big view: its cards have their bars) */
     if (ui.page == PG_KICK)
@@ -2227,27 +2186,14 @@ static const char *knob_name(int i)
                                              {"", "", "", ""},
                                              {"CHAIN", "STEP", "PATTERN", MS_THEN ? "THEN" : ""},   /* (8 Dec 2026: CHAIN) */
                                              {"CHAIN", "STEP", "BRK PAT", ""}};   /* (BRK CHAIN) */   /* (0.9.50: SONG › BREAK) */
-    static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", LAY_REC1 ? "" : "REC MODE"},
-                                              {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
-                                      * BLACK KEYS, MORE) */
-    static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
-    static const char *const KN_RB[4] = {"", "KEY", "REC +", ""};   /* (0.9.93: REC BLK) */
-    static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
     const page_t *x = pg_on();
     if (x) {
         const char *n = x->name(pg_part(), (uint32_t)i);
         return n ? n : "";
     }
-    const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
-                       ui.page == PG_TRACK &&
+    const char *name = ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i]
                        : KN[ui.page][i];
-    if (ui.page == PG_OVL && !ui.opage && i == 2)
-        name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
-    if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
-        name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
-    if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
-        name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
     if (ui.page == PG_KICK)
@@ -2280,11 +2226,6 @@ static int32_t page_sk(uint32_t i)
     if (ui.page != PG_HOME || !trk_knob_ok((int)i) || (i <= 1u && ui.hkick))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
-}
-static int32_t pad_sk(int32_t pad, uint32_t i)   /* (a held key's knob that is HOME's own: the rolls' K2 BRK FLT and K3
-                                          * DRUM FLT; a name alone says no more: a roll's DECAY is not the SUB's) */
-{
-    return pad < 0 || pad > PAD_ROLL32 ? -1 : i == 2u ? 18 : -1;   /* (K2 START since 6 Dec 2026) */
 }
 static int foot_pad_hidden(void) { return ui.pad_focus >= 0 && ui.pad_focus != PAD_TAPESTOP; }   /* (24 Dec 2026: any key's: the page stays,
                                           * its picture running; VINYL BREAK alone has its record) */
@@ -2344,15 +2285,7 @@ static void draw_foot(const brk_status_t *st)
     draw_tabs();
     if (ui.shown == -1 && pg_low())
         pg_chips();
-    if (foot_l) {                        /* (foot_say's line, in the cards' place) */
-        uint32_t h = ed ? 48u : 34u;
-        cv_begin(240, h, C_BLACK);
-        cv_rect(2, (int32_t)h - 30, 236, 24, C_BLOCK);
-        text_in(2, (int32_t)h - 30, 236, 24, foot_l, C_WHITE, 1, 0);
-        cv_blit(0, 240u - h);
-        return;
-    }
-    if (ed && !ui.sel_foot && held_key(1) < 0) {
+    if (ed && !foot_l && !ui.sel_foot && held_key(1) < 0) {
         if (pg_on())
             page_cards();
         else if (ui.page == PG_KICK)     /* (the part's knobs: its cards, as large as they were) */
@@ -2381,15 +2314,20 @@ static void draw_foot(const brk_status_t *st)
         int on = f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
-        cv_text(x + (20 - text_w(&FONT_T, BKF_NAME[f])) / 2, 1, &FONT_T, BKF_NAME[f], on ? C_BLACK : C_GRAY);
+        bk_box(x, 0, 14, f, i, on ? C_BLACK : C_GRAY);
     }
-    for (i = 0; i < 4u; i++) {
+    if (foot_l) {                        /* (foot_say's line, in the cards' place: 210..233 on every page) */
+        int32_t y = lay & LY_CARDS ? 4 : 18;
+        cv_oy = 0;
+        cv_rect(2, y, 236, 24, C_BLOCK);
+        text_in(2, y, 236, 24, foot_l, C_WHITE, 1, 0);
+    }
+    for (i = 0; !foot_l && i < 4u; i++) {
         const char *name = knob_name((int)i);
         fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
                            held_knob(i, 1) >= 0 ? 1u : 0u);
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
-            int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) :
-                         ui.shown < 100 ? pad_sk(foot_pad(), i) : -1;
+            int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) : -1;
             if (cs == page_sk(i))
                 fc_ctx = 0u;
         }
@@ -2397,13 +2335,13 @@ static void draw_foot(const brk_status_t *st)
         if (ui.sel_foot == 2u && reck_fn(i)) {   /* (0.9.93: REC + K1-K4: those given a function; the others the
                                           * page's, below) */
             selk_value(reck_fn(i) - 1u, 0, t);
-            foot_card(i, SK_NAME[(reck_fn(i) - 1u) % SK_N], C_HI, t, sk_norm(reck_fn(i) - 1u, 0), 0);
+            foot_card(i, sk_short(reck_fn(i) - 1u), C_HI, t, sk_norm(reck_fn(i) - 1u, 0), 0);
             continue;
         }
         if (ui.sel_foot == 1u) {         /* LOAF BREAKER (0.258, FLEXOR): SEL held or locked (SEL x2): the knobs are
                                           * SEL + K1-K4's, their functions (EDIT KICK › KNOBS) and their values */
             selk_value(selk_fn(i), 0, t);
-            foot_card(i, SK_NAME[selk_fn(i)], C_AMB, t, sk_norm(selk_fn(i), 0), 0);
+            foot_card(i, sk_short(selk_fn(i)), C_AMB, t, sk_norm(selk_fn(i), 0), 0);
             continue;
         }
         if (held_foot(i, t))             /* (a key held: its knobs, held.c) */
@@ -3002,7 +2940,7 @@ void app_frame(void)
     }
     {                                    /* (1 Dec 2026: BRK SEQ's short wave, its grid and its foot in or out: all again) */
         static uint8_t last_pl;
-        uint8_t tp = (uint8_t)(PL_PAGE ? 1u : BK_PAGE ? 2u : 0u);
+        uint8_t tp = PL_PAGE;
         if (tp != last_pl)
             ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
         last_pl = tp;
@@ -3049,9 +2987,7 @@ void app_frame(void)
         if (pg_on() && pg_on()->draw) {
             pg_on()->draw(&st, now);
             ui.panel_drawn = now;
-        } else if (ui.page == PG_OVL)
-            draw_ovl();
-        else if (ui.page == PG_TRACK)
+        } else if (ui.page == PG_TRACK)
             draw_track();
         else if (IS_PERC)
             draw_perc(&st);

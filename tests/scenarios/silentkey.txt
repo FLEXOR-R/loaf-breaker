@@ -1,0 +1,840 @@
+# LOAF BREAKER, A KEY THAT DOES NOTHING SAYS WHY (24 Dec 2026, SPEC 3.4): once a press, in the foot, in the cards' place, for a second and a
+# half; never while the key does something. A line of the table each: the key made to do nothing (by its own knobs, held), pressed: its
+# sentence; then given something to do, pressed: none. Nothing saved is written by a key that does nothing but its own switch.
+wait 4200
+go PERFORM
+wait 100
+# DRV
+bkput 1 DRV
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot DRIVE IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# DST
+bkput 1 DST
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot DISTO IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# SDR
+bkput 1 SDR
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot SUB DRIVE IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# SCR
+bkput 1 SCR
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot SCREAM IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# WRK
+bkput 1 WRK
+key b0 down
+wait 60
+turn K1 -9 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot WRECK IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 1 4
+wait 30
+turn K4 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# (its MIX at 0: nothing of it is heard)
+key b0 down
+wait 60
+turn K4 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot WRECK IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+# XSB
+bkput 1 XSB
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+turn K1 -9 600
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot X FREQ IS OFF: EDIT, DIST
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 5 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# PEQ
+bkput 1 PEQ
+key b0 down
+wait 60
+turn K1 -40 4
+wait 30
+turn K2 -40 4
+wait 30
+turn K4 -40 4
+wait 30
+turn K1 18 4
+wait 30
+turn K2 18 4
+wait 30
+turn K4 18 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot PRE EQ IS FLAT: EDIT, EQ
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K2 3 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# MEQ
+bkput 1 MEQ
+key b0 down
+wait 60
+foot MID EQ IS FLAT: EDIT, EQ
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K2 3 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# MOD
+bkput 1 MOD
+key b0 down
+wait 60
+turn K1 -30 4
+wait 30
+turn K2 -30 4
+wait 30
+turn K4 -30 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot A 909: NOTHING TO SWITCH
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 1 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# KIL X2 X4 TRI RSB AIR CRK, no kick in P1 (nor a rhythm of KICK KEYS)
+bkput 1 KIL
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 X2
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 X4
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 TRI
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 RSB
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 AIR
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 CRK
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+# (KIL that mutes the drums too does something; so does one linked to an effect)
+bkput 1 KIL
+key b0 down
+wait 60
+turn K2 1 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K2 -1 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+# (X2 X4 TRI, the kick's own effects of ARP: the same)
+bkput 1 ARP
+arpfx 1 KICK_X4
+key b0 down
+wait 60
+foot NO KICK IN P1: SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+# with a kick in P1: none of them
+go K1
+tapkey w1
+go PERFORM
+wait 100
+bkput 1 KIL
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 X2
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 X4
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 TRI
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 RSB
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 AIR
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 CRK
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 ARP
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# BSQ: the BP it would play is empty, on or off
+bkput 1 BSQ
+key b0 down
+wait 60
+foot THIS BP IS EMPTY: HOME, BRK SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+foot THIS BP IS EMPTY: HOME, BRK SEQ
+key b0 up
+wait 60
+wait 1700
+foot -
+go BRK_SEQ
+tapkey w1
+go PERFORM
+wait 100
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# CHS: CHAOS and ROLLS at 0, and no more CHAOS 40 written by the key itself
+bkput 1 CHS
+expect chaos 0
+key b0 down
+wait 60
+foot CHAOS IS AT 0: K3
+key b0 up
+wait 60
+wait 1700
+foot -
+expect chaos 0
+key b0 down
+wait 60
+turn K3 5 10
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# SHR
+bkput 1 SHR
+key b0 down
+wait 60
+turn K1 -20 4
+wait 30
+turn K2 1 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot NO FILL PICKED: K1
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K1 2 10
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# (its EVERY OFF)
+key b0 down
+wait 60
+turn K2 -20 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot EVERY IS OFF: K2
+key b0 up
+wait 60
+wait 1700
+foot -
+# BMX (its three at 0 dB)
+bkput 1 BMX
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+turn K2 -60 4
+wait 30
+turn K3 -60 4
+wait 30
+turn K1 25 4
+wait 30
+turn K2 25 4
+wait 30
+turn K3 25 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot BRK MIX IS FLAT: LFO
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K2 5 10
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+# ARP: its AMOUNT at 0; saved OFF by the knob it had until 24 Dec 2026: OFF until its K1 or K2 is turned, which says ON and does no more
+bkput 1 ARP
+arpfx 1 CHOP
+key b0 down
+wait 60
+turn K2 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot AMOUNT IS AT 0: K2
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+turn K2 30 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+arpoff 1
+key b0 down
+wait 60
+foot THIS KEY IS OFF: TURN K1
+key b0 up
+wait 60
+wait 1700
+foot -
+key b0 down
+wait 60
+expect arp_amt 60
+turn K2 1 10
+wait 60
+expect_msg ARP / ON
+expect arp_amt 60
+expect arp_fx 7
+turn K2 1 10
+wait 60
+expect arp_amt 62
+key b0 up
+wait 1700
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+arpoff 1
+key b0 down
+wait 60
+turn K1 1 10
+wait 60
+expect arp_fx 7
+turn K1 1 10
+wait 60
+expect arp_fx 8
+key b0 up
+wait 1700
+# MOT, on a save that has one: no motion in the pattern
+bkput 1 MOT
+key b0 down
+wait 60
+foot NO MOTION RECORDED HERE
+key b0 up
+wait 60
+wait 1700
+foot -
+# with SEL, with REC: the layer's key says its own
+bkput S1 DRV
+bkput R1 DST
+bkput 1 R8
+key b0 down
+wait 60
+turn K1 0 1
+key b0 up
+press SEL
+key b0 down
+wait 60
+foot -
+key b0 up
+release SEL
+wait 100
+bkput 1 DRV
+key b0 down
+wait 60
+turn K1 -60 4
+wait 30
+key b0 up
+wait 60
+wait 1700
+bkput 1 R8
+press SEL
+key b0 down
+wait 60
+foot DRIVE IS OFF: EDIT, DIST
+key b0 up
+release SEL
+wait 1700
+foot -
+# what plays anyway says nothing: a roll, a pad, KILL BREAK, SPLIT, BREAK TIME, a note
+tap PLAY
+wait 600
+bkput 1 R8
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 REV
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 FRZ
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 HLF
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 VNL
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 GAT
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 RND
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 FLT
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 DUB
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KBR
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 SPL
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 BTM
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 NTE
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -
+bkput 1 KCK
+key b0 down
+wait 60
+foot -
+key b0 up
+wait 60
+wait 1700
+foot -

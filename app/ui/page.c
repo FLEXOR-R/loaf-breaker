@@ -37,7 +37,7 @@ static const row_t ROW[ROWS] = {
     [R_MA] = {T_MASTER, B_LFO, 0, D_MIX, 4, 1, LY_WAVE, 50},
     [R_OV] = {T_EFFECTS, B_ARP, 0, D_OV, 0, 1, LY_WAVE, 200},
     [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_W20, 200},      /* PLAIN, SEL +, REC + */
-    [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_WAVE, 200},    /* SEL +, REC +, HOME K4 */
+    [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_W20, 200},    /* SEL +, REC +, HOME K4 */
     [R_MO] = {T_MOTION, B_ARP, 0, D_MO, 0, 2, LY_WAVE, 200},   /* MOTION, SETTINGS */
     [R_SY] = {T_SYNC, B_GLO, 0, D_GL, 0, 1, LY_TALL, 50},
     [R_SU] = {T_SETUP, B_GLO, 0, D_GL, 1, 1, LY_TALL, 200},
@@ -209,8 +209,6 @@ static uint32_t pg_lay(void)
         return ROW[pg_row()].lay;
     if (ui.page == PG_SEQ)
         return LY_GRID;
-    if (BK_PAGE)
-        return LY_W20;
     if (PL_PAGE)
         return LY_LIST;
     if (BMX_PAGE)
@@ -407,7 +405,6 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
     default: return 0;
     }
     return 1;

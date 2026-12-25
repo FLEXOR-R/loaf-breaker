@@ -11,10 +11,6 @@ drumpage S3 its function has moved
 hatopen S3 its function has moved
 
 # S5
-arpassign S5 its function has moved
-bkheld S5 its function has moved
-chskey S5 its function has moved
-kill S5 its function has moved
 
 # S6
 firstboot S6 firstplay takes its place
@@ -26,4 +22,3 @@ editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build
-custom:layout S5 4 texts, none today: the tiles' four empty names come back as soon as a scenario of theirs walks there again (custom, S1d)

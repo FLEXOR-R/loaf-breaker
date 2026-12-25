@@ -7,13 +7,17 @@ wait 300
 go SEL_BLACK
 wait 300
 expect opage 2
-tap OCT+   # (5 Dec 2026: OCT+ picks itself on SEL BLK)
+tap OCT+   # (5 Dec 2026: OCT+ picks itself on SEL +; 24 Dec 2026: and does its job)
 wait 200
 expect bk_key 12
-expect bpitch 0
-turn K2 -2 60
+expect bpitch 1
+turn K2 -1 20   # (24 Dec 2026: OCT- and OCT+ after key 11)
 wait 200
 expect bk_key 11
+tap OCT-
+wait 200
+expect bk_key 11
+expect bpitch 0
 bkto KDR
 wait 200
 expect selk 31
@@ -49,22 +53,20 @@ expect bpitch -1
 tap OCT+
 wait 200
 expect bpitch 0
-# REC MODE BLACK KEYS (SEL BLK's K4), REC BLK: OCT+ given KHH: REC + OCT+ the hat off
+# REC +: OCT+ given KHH: REC + OCT+ the hat off
 wait 300
 go SEL_BLACK
 wait 300
 expect opage 2
-turn K4 1 10
-wait 200
 go REC_BLK
 wait 300
 expect opage 7
 # (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon sur sel black et rec"): on SEL BLK / REC BLK,
-# OCT- / OCT+ pressed pick themselves, as a black key does; the pitch untouched
+# OCT- / OCT+ pressed pick themselves, as a black key does (24 Dec 2026: and do their job, as a black key does)
 tap OCT-
 wait 200
 expect bk_key 11
-expect bpitch 0
+expect bpitch -1
 tap OCT+
 wait 200
 expect bk_key 12

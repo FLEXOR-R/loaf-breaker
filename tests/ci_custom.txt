@@ -28,3 +28,7 @@ stageoff
 eqband
 kickreach                # (as the public list)
 pastends                 # (a knob's end, and what a save has past it)
+knobspage                # (as the public list)
+silentkey                # (as the public list)
+bkheld                   # (a key held: its cards, the whole table)
+keysloaf                 # (as the public list)

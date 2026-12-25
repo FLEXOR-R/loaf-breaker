@@ -65,16 +65,36 @@ static void fact_mix(void)               /* FX's four slots, all off: DRIVE CRUN
     set2.ptest[4] = 3u;
     ft_put(5u);
 }
-static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a kick's own four; RESET, THIS KICK) */
+static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a kick's own four; RESET, THIS KICK): DRIVE TYPE DECAY DISTO */
 {
-    set.selk_asg = set.selk_asg2 = 0u;
-    set.selk_hi &= 112u;                 /* (bits 4-6 the kick's TER, DRV, SUB off) */
-    memset(set2.skx, 0, 4u);
+    static const uint8_t F[4] = {5u, 6u, 10u, 3u};
+    uint32_t k;
+    for (k = 0; k < 4u; k++)             /* (the switches of set.selk_hi, bits 4-6, stay the kick's) */
+        sk_give(k, F[k]);
 }
-static void fact_keys(void)              /* the black keys: FLEXOR LAYOUT; SEL + K1-K4 on the twenty kicks (S5a: SPEC 3.1) */
+/* the black keys, SPEC 3.1 (24 Dec 2026): FLEXOR's three layers of 23 December key for key (ovl.c KY_FACT, KY_ARP; LAYOUT's card says LOAF
+ * while YOURS holds them), written as a layout of the player's own, which 0.9.138 plays too; REC + K1-K4; SEL + K1-K4 on the twenty kicks */
+static void fact_keys(void)
 {
     uint32_t k;
+#if KY_LOAFS
+    static const uint8_t RK[4] = {24u, 27u, 19u, 30u};   /* (PRE MID, its FREQ, DRUM FLT, X FREQ: 1 + SK_*) */
+    uint32_t p;
+    set.bkeys.bk[1] = BKP_CUSTOM;
+    for (p = 0; p < 3u; p++)
+        for (k = 0; k < (p ? 13u : 11u); k++)
+            *ky_at(p, k) = (uint8_t)(KY_FACT[p][k] - !p);
+    for (k = 0; k < 4u; k++) {
+        *rl_at(11u + k) = RK[k];
+        arpk_set_fx(KY_ARP[k][0], KY_ARP[k][1]);
+    }
+    kx2.rsv[RL_RSV] |= 1u;               /* (0.9.138's REC MODE BLACK KEYS: the layer heard there too) */
+    kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;  /* (nothing of YOURS put aside: ui/ovl.c ky_layout) */
+    arp_route_set(OV_LOFI, 1u);          /* (LO-FI TAKES BREAK) */
+    set.half_mt_off = 0x38u;             /* (X2 X4 TRI and KIL stop with the finger, KIL MUTES the kicks: one byte) */
+#else
     set.bkeys.bk[1] = BKP_FLEXOR;
+#endif
     fact_knobs();
     for (k = 0; k < KICK_MEMS; k++) {
         kx_at(k)[0] = set.selk_asg;
@@ -82,6 +102,18 @@ static void fact_keys(void)              /* the black keys: FLEXOR LAYOUT; SEL +
         *kxh_at(k) = (uint8_t)((*kxh_at(k) & 112u) | (set.selk_hi & 143u));
         memcpy(set2.skxm[k], set2.skx, 4u);
     }
+}
+static void fact_chaos(void)             /* what waits behind CHS and SHR (SPEC 3.1, 4.1): CHAOS 40, ROLLS 20, SEED 7, held off by its key; FILL DRILL
+                                          * BURST, BY KEY; the GENERATOR at 0 */
+{
+    static const uint8_t C[4] = {40u, 0u, 20u, 7u};
+    memcpy(kx2.chaos, C, sizeof kx2.chaos);
+    kx2.ch_tag = CH_TAG;
+    kx2.ch_sw = CH_SW | 1u;
+    set2.bc[1] = 2u;
+    set2.bc[2] = 0u;
+    set.gen.complexity = set.gen.roll = set.gen.fill = 0.0f;
+    chaos_push();                        /* (settings_apply doesn't) */
 }
 static void fact_look(void) { def_look(); }   /* the screen and the lights (S6: LIGHTS GLOW 7; RESET, KEYS AND KNOBS has them from here) */
 /* P1-P8; only_empty: over a player's own save, the first eight patterns with nothing in them (READY SCENES, S6) */
@@ -137,6 +169,7 @@ static void fact_all(void)
     fact_drums();
     fact_mix();
     fact_keys();
+    fact_chaos();
     fact_look();
     fact_scenes(0);
     fact_drops();

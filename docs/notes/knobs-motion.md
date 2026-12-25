@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ARP, KNOBS and MOTION: one tab each** (25 Dec 2026, the next LOAF BREAKER, SPEC 2.7; assign.c `kn_*`, KN_DOOR; motion.c `md_*`, MO_DOOR). KNOBS' parts: 0 SEL + (each kick's own four: KICK 7'S OWN), 1 REC + (`rl_at(11 + k)`, one set:
+  ALL KICKS; 0 ITS OWN, the page's knob), 2 HOME K4 (K1 alone). `kn_does(p, k)` 1 + SK_*, `kn_put` writes it, `sk_give(k, f)` finds the code SEL + K is saved by. The wheel is `AS_ORD` as it was (thirty-five of SK_NAME's
+  thirty-eight: DUCK, COMP, TUNE are no knob's), stopping at its ends; a knob not lit is only lit by its first detent, 400 ms (FLEXOR, 0.9.86). The picture is a tile a function by family (`kn_cell`: four a row, PRE EQ a band a row), the chosen
+  ones tagged K1-K4 on their left, the knob touched last's lit. ALGORITHM is the part now (a family on until then), PRESETS the pattern: the styles and PRESET 1-4 (`kstyle_*`, `kpre_*`, steps.kpre) are out, unread.
+  SK_NAME has the words of the KICK's pages, one name each: GAIN (DISTO +), TYPE (D+ TYPE), SCREECH, X FREQ (XSUB FREQ), TONE (DARK RAW), SUB DECAY (DECAY); SK_SHORT is gone; `sk_short(f)` is its word on a card (PRE EQ's FREQ and Q without PRE: MID FREQ). MOTION is today's two pages, its parts MOTION and SETTINGS; its tab there
+  while a motion holds a lane or REC is on (`mo_here`); the CUSTOMs, without it: a door whose cards are blank for the Studio's old number. Scenarios knobspage (every function on each part, its byte, its card), arpassign, homek4, skpreq, motion, mset.
 - Knob presets (10 Nov 2026, 0.203): STYLE's PRESETS goes on past the eight styles to PRESET 1-4 (track.c, `KPRESETS`):
   `steps.kpre[4][9]` (appended to steps_t: four codes, four values 0..200, stored), the same for every kick; an empty
   one gives back `kcust` (the knobs before PRESETS turned); SAVE on STYLE with one picked stores them (`kpre_store`).

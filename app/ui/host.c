@@ -55,6 +55,8 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_cmd,
     rs_cmd,
+    ky_cmd,
+    hk_cmd,
     /* a new FM-1 */
 };
 static int (*const PROBE[])(const char *name, int *v) = {
@@ -154,14 +156,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                           * need a function on a key hold whatever the grid's order; bkto ?: what it does,
                                           * nothing turned */
         uint32_t n, f = 0u;
-        int bad = ui.page != PG_OVL || !(ui.opage == 1u || BK_SL_PAGE), q = !strcmp(a, "?");
+        int bad = pg_row() != R_KY, q = !strcmp(a, "?");
         const char *w = "-";
         for (n = 0; !bad && n < 64u; n++) {
-            f = ui.opage == 2u ? selb_fn(ui.bk_sel) : ui.opage == 7u ? recb_fn(ui.bk_sel) : 1u + bk_fn(ui.bk_sel);
+            f = ky_raw(pg_part(), ky_j(pg_part()));
             w = f ? BKF_NAME[f - 1u] : "OWN";
             if (q || !strcmp(w, a))
                 break;
-            bk_turn(2, 1);
+            (void)page_turn(2u, 1);
         }
         bad |= n >= 64u;
         host_fails += bad;
@@ -169,17 +171,18 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
     if (!strcmp(cmd, "bkput")) {         /* bkput K NAME: black key K (1..11) does NAME (BKF_NAME), as a save has it, off the grid or
-                                          * not; the layout CUSTOM (24 Dec 2026: MOT and the others no longer offered, still played) */
-        uint32_t f, k = (uint32_t)atoi(a) - 1u;
+                                          * not; the layout YOURS (24 Dec 2026: MOT and the others no longer offered, still played); S3, R3:
+                                          * with SEL, with REC (S12, S13, R12, R13: OCT-, OCT+) */
+        uint32_t f, l = a[0] == 'S' ? 1u : a[0] == 'R' ? 2u : 0u, k = (uint32_t)atoi(a + (l != 0u)) - 1u;
         for (f = 0; f < BKF_N && strcmp(BKF_NAME[f], b); f++)
             ;
-        if (k > 10u || f >= BKF_N) {
+        if (k > (l ? 12u : 10u) || f >= BKF_N) {
             host_fails++;
             printf("FAIL bkput %s %s\n", a, b);
             return 1;
         }
         bk_custom_of();
-        set.bkeys.bk[2u + k] = (uint8_t)f;
+        *ky_at(l, k) = (uint8_t)(f + (l != 0u));
         set_dirty = 1u;
         return 1;
     }
@@ -973,7 +976,7 @@ int app_expect(const char *what, int *got)
     v[48] = TRK_FROM;
     v[49] = set.ovl_pad & 15u;
     v[50] = set.ovl_amt[set.ovl_pad & 15u];
-    v[51] = ui.pad_more;
+    v[51] = 0;                           /* (pad_more: the ARP key's MORE, gone on 24 Dec 2026) */
     v[52] = (int)arp_route(ovl_last);   /* (0.9.50: the effect touched last's THRU) */
     v[53] = set.ovl_rate;
     v[54] = ui.kpreset;
