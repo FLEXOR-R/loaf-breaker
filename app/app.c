@@ -3889,6 +3889,7 @@ static volatile uint8_t ctl_on;
 static void ctl_midi(uint32_t pkt);
 static volatile float meter_brk, meter_kick, meter_perc;   /* the MIXER's channels: the break, the kick, the snare
                                                            * and hat, before the chain */
+static volatile float meter_in;          /* (25 Dec 2026: the mix as it reaches the last limiter, 1 its ceiling: MASTER's picture) */
 static volatile float meter_l, meter_r;  /* the output's peaks as it leaves (after MASTER: 1 = full scale), falling
                                           * ~20 dB a second: the render writes, the header's meter reads */
 static volatile uint8_t out_sound;       /* LOAF BREAKER: a block was heard (over -60 dB, after MASTER): the render sets
@@ -6634,7 +6635,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 l[i] = lim_soft(dl * g);
                 r[i] = lim_soft(dr * g);
             }
-            lenv = e;
+            lenv = meter_in = e;
             lg = g;
             lw = w;
         }
