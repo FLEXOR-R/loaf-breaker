@@ -337,7 +337,7 @@
     picks, PLAY takes it (and starts nothing), the white keys 1 and 2 take theirs at once. Nothing else is heard of the hand until then. An owner's save never sees it.
   - *No pattern ready* (FLEXOR, the same day, on "EIGHT TRACKS ARE READY": "j'ai l'impression que ça veut rien dire", then "Pas fan des patterns déjà écrits, justement, pas de
     pattern déjà écrit, c'est à l'utilisateur de faire ses propres patterns"): the eight scenes of S6a, their chains, their names in the header and on the P row, and RESET's READY
-    SCENES are out (they are in aa089607). Never to propose again. Every older line here and in evolution.md, seq-song.md that says a new FM-1 has eight tracks is ended by this one. The
+    SCENES are out (they are in dab6919c). Never to propose again. Every older line here and in evolution.md, seq-song.md that says a new FM-1 has eight tracks is ended by this one. The
     tests that need patterns write them: scenario word `eight` (ui/scene.c), the former eight as somebody's.
   - *The steps* (`TUT`, a line each: the page, the action, how many, whether it takes the sound, the time to hear it, what blinks, the words): PLAY; four white keys; ALGORITHM, a
     break; SEL + SELECT, the tempo; KICKS, a key held; BRK SEQ's PRESETS; SEQ, K1 HITS to 4, the player's first pattern; two steps in or out; the last black key held; another kick; K1

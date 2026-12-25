@@ -40,7 +40,7 @@
   pattern on P9, so what a new FM-1's tracks are doesn't matter), site_kick.txt, start5.txt; each asks first for what its picture's words promise, and one that
   falls copies nothing. A picture's name is the manual's (`shot man_NAME.png`); a page's words changed: its picture's too. tests/site_words.sh: no picture named that
   isn't there, none there that no page shows. Another build's: `LB_HOST=PATH`. home_seq.png and its scenario are gone: the front page's GO HARD is
-  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with a trial merge of S6a, S6b and `next` (fbc5122e, TEST 3 finished): once more after the real one.
+  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with a trial merge of S6a, S6b and `next` (ee7684c9, TEST 3 finished): once more after the real one.
 - **The whole site, walked** (25 Dec 2026, tests/site_page.mjs SITE: by hand, before a release): each of its 16 pages at 1280 and 390 px, no error on the console,
   nothing wider than the screen, every picture there, every link on it followed, its place on the page too. The site is built as the CI does: `./build.sh --web
   --release X` (Emscripten), `./build.sh --release X`, `python3 base/tools/make_site.py app app/build/loaf-breaker-X.fwsc X SITE`, `python3 tools/site_style.py
@@ -106,7 +106,10 @@
   dernière version sur l'atelier"): `next` in atelier.js AT_CU / AT_NM ("Nouvelle version"), its card in site_style.py (one of their two FM-1s, a backup
   first, the CUSTOM BLACK under it to go back), fed by the branch custom-build-next-black (loaf.yml's atelier step, PERSO next-black: perso/next-black's
   latest build; the first one put there by hand). A draft's link asks for GitHub's sign-in, the atelier doesn't: every TEST of it goes there too, and the
-  reply says so. Site only: committed on loaf alone (83ff8a77, no release), then loaf merged into dev. When it is everybody's version: the card out.
+  reply says so. Site only: committed on loaf alone (113de139, no release), then loaf merged into dev. When it is everybody's version: the card out.
+- **Its second card is the same for everybody** (25 Dec 2026, FLEXOR: "mets moi une nouvelle carte pour la version destinée au public"): what "publie" would
+  put out, to be tried on an FM-1 before it. perso/next -> custom-build-next (loaf.yml's atelier step, PERSO next), atelier.js `AT_CU.pub`, site_style.py `atc-pub`.
+  It says that its breaks aren't theirs (a backup first). It goes, like the first, once the version is public.
 - BREAKS page, a tile dragged (24 Dec 2026): app/site/breaks.html place() measures the tiles at rest (offsetLeft,
   offsetTop), the dashed one among them, one move while the pointer rests (under 6 px): measured in the middle of
   their slide, the tile landed a place off on a busy computer, and between two rows 15 % of the resting places never

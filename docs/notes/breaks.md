@@ -264,3 +264,24 @@
   - PRESETS the pattern, ALGORITHM the break, the white keys its slices: page.c's own for a line of one part. The Studio's page 3.1 answers what the page shows.
   - Scenario breakpage (both builds); splitblend and breaktime find CHANGE and BREAK TIME here too. What STRETCH does to a held key is read in the engine (probe `bread`: how far into its slice it reads, % of how far it has played it: 200 an octave up in SPEED, 100 in KEEP), not by a level: the BLACK's breaks are others. Host commands `bpsave KEEP GRAIN` (the two bytes as a save holds
     them), `bpoct N` (the pitch at once).
+- **Which breaks, more or less for good: to be chosen later** (25 Dec 2026, FLEXOR: "si y'a déjà 5 breaks c'est parfait mais on determinera plus tard lesquels mettre
+  dans le firmware plus ou moins définitivement"). The next LOAF BREAKER keeps its six: AMEN10 135, UPDOWN 165, AMEN19 172, AMEN14 175, FOCUZ 175, SATAN 200. No seventh, no SUB
+  taken out for one. A save knows a break by its number (the first five are 0.9.138's, then the player's own, then the sixth): another break in one's place plays in every
+  save that had it, so the choice is best made before "publie", or a break swapped in the place it had. Measured that day on `next` 3def7c11 (FM-1 builds, 22,092 B free):
+  GROWL to GRIND all out 3,632 B (CRACKLE and GRIND 1,232; PITCH DN, PITCH UP, MOTOR UP 844), the LABs and ROOM out 6,792 B. A break more, two bars: 21.9 KB at 220 BPM, 24.2 at
+  200, 25.5 at 190, 28.3 at 170, 30.4 at 160, 33.4 at 145; one bar at 173 (DISTORT) 14.0. (KB of 1,000 B.) The LABs and ROOM out with PANTHER 170 in: 568 B free, too few.
+- **The sixth break will not be SATAN 200** (25 Dec 2026, FLEXOR: "En tout cas ce sera pas satan 200 le nouveau"). Theirs to choose; until then `next` has SATAN, the public
+  one isn't released with it: another in its place, or five. To do with the choice: breaks.txt's `*`; app.c `BK_FIRST` counts on the bank's first five being the slowest, so a
+  sixth slower than FOCUZ 175 and AMEN14 175 needs prep_breaks.py to put it last whatever its BPM (else every save's breaks move by one); ui/scene.c's two lines that name
+  SATAN; NEXT.md, MANUAL.md, landing.md, older.html, README.md, PRD A-150; tests unfix, wheelpast, custom_break.sh, sitepics and the pictures. Room without SATAN: 46 KB.
+- **The page to choose the six** (25 Dec 2026, FLEXOR: "Pourquoi pas mettre un break lent, ce sera a déterminer, prépare moi un artefact pour déterminer des 6
+  breaks"): « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC (theirs, private), store `choix/six`: `slots` (six files of breaks.txt or null, in the
+  places' order), `names`, `fav`, `free`, `final` (the six of « C'est mon choix », empty until pressed), `at`. The first five are today's, the sixth empty; SATAN 200 isn't in
+  its list. It plays each break's own ADPCM decoded as the FM-1 does (132 held sample for sample), at its tempo or FLEXOR's (HALF too, pitch following), with KICK 12 if
+  wanted. Its room is prep_breaks.py's own sum (seven sets: 0 byte off) on VERSION 6 without its bank, 386,259 B of 581,564. Beside today's five, 46.4 KB are left: every slow
+  break fits as the sixth but the two at 100 BPM (DRUMMER, LIFECOU: 48.5 KB); THINK 114 leaves 3.4 KB, BEASTY 127 8.2 KB, BUCK 120 (one bar) 26 KB. When they say
+  "breaks choisis": read the store, then what is listed just above.
+  FLEXOR, the same day: "Je pensais a un break a minimum 145 jusqu'à plus haut, je répondrai a l'artefact après": the sixth is 145 BPM or more; the page opens on those
+  (115 of 132). Any of them fits beside the five: 11.3 to 13.4 KB left at 145, about 16 at 160, 17 at 165.
+  **CHOSEN** (25 Dec 2026, "Breaks choisis"): AMEN10 135, UPDOWN 165, AMEN05 158 (AMEN19 172's place and its number), FOCUZ 175, AMEN14 175, POLYCHR 190; AMEN19 and SATAN 200 to
+  the library. In on `next` b109af77, VERSION 7, 18,320 B free, its notes there (breaks.md, *THE SIX, FLEXOR'S*): a line of breaks.txt may end in `#N`, its place in the public bank.

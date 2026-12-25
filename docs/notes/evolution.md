@@ -226,7 +226,7 @@
   - *Room*, the FM-1's builds: public 559,220 B (22,344 free), 33,424 B of SRAM free; BLACK 562,116 B (19,448 free), 34,480 B of SRAM free; stacks 6,088 / 5,648 / 1,592 B at most of 10,240 / 7,168 / 2,624.
     1,172 B more than TEST 2a: about 960 of the players' repairs, 210 of this step's. The image is 1,712 B over the plan's sum at this step; with what S3 to S6 are to add and S6's last commit to take out 20,600 B would be left, 1,900
     under the plan's floor (the LABs' and the ROOM's sound, in until FLEXOR says, not counted). That commit has to find them: the old KICK menu's branches in main.c first.
-  - *Proofs* (the simulator): the whole of 11.3 on 5de11c97: 257 scenarios, 25 known falls (S3 S4 S5 S6), the same lines as on the players' trees; the CUSTOM BLACK's 26; both of FLEXOR's saves there and back; the sanitizers with the even
+  - *Proofs* (the simulator): the whole of 11.3 on 9a5904bd: 257 scenarios, 25 known falls (S3 S4 S5 S6), the same lines as on the players' trees; the CUSTOM BLACK's 26; both of FLEXOR's saves there and back; the sanitizers with the even
     milliseconds on all of it and on twenty minutes of random play: nothing, no new fall. Beside it: a save of TEST 1B byte for byte; ten minutes of a set with FLEXOR's hands, the same samples as TEST 2a's BLACK, and on even milliseconds
     every value read on the way the same; LEVEL's listening cut by thirty-nine gestures, the kick in hand each time.
 - **The DRUMS and the BREAK's page on their doors** (25 Dec 2026, step S3, branch `next-s3`, on next-test2a with next-s5b merged in for SPLIT's CHANGE): SNARE HAT CLAP, two parts each, OWN on SOUND's
@@ -303,7 +303,7 @@
     KICK's twenty values are then to be set again).
   - *Room* (the FM-1's builds): public 563,944 -> **567,264 B**, BLACK 558,064 -> **562,268 B**, SRAM 16 and 32 B, the stacks where they were (5,952 / 5,652 / 1,596; 6,000 / 5,628 / 1,500). By part: the eight tracks, the drops, the chains 800, their
     names, levels and MAKE's half 320, READY SCENES 1,692 (the plan had 120: it looks for places nobody uses and touches no kick that isn't as it came), the hints and WHAT'S NEW 450. The plan's line for S6 is +1,150: 2,170 over. With S6b's cut and TEST 3's
-    repairs (`next` at d1f209df), merged for a trial, built and played: **557,164 B**, 24,400 free (the plan's line 555,964, its floor 22,500 free); 283 scenarios, the BLACK's 44, the eight tracks the same samples.
+    repairs (`next` at caadfc22), merged for a trial, built and played: **557,164 B**, 24,400 free (the plan's line 555,964, its floor 22,500 free); 283 scenarios, the BLACK's 44, the eight tracks the same samples.
   - *Proved*, in the simulator (EVO/out/next/tools/accept.sh whole): the engine's tests; 278 scenarios of 278 and the BLACK's 40 of 40, plain and under the sanitizers, which say nothing; two random plays of ten minutes, clean; the texts of 276
     scenarios and of the 38 tabs in their boxes; the site's tests but studio_page (S9a's); thirteen evenings of 0.9.137 and 0.9.138, SAVEd here, the same bytes and samples but for the repairs of S7 and S3 told above; FLEXOR's two saves on the BLACK, the
     twenty kicks, twenty-two gestures, the mix and the way back, the same samples as today's BLACK (abl/run.py lets WHAT'S NEW go first now, on a CUSTOM that has it); 84 true cold starts, another process on the flash written: each pattern its own
@@ -323,15 +323,15 @@
   - *Room* (the FM-1's builds): public **565,128 B** of 581,564 (16,436 free), SRAM 30,024 B free, main stack 5,952, interrupts 5,652, second core 1,596; BLACK **559,048 B** (22,516 free), 33,584, 5,988, 5,628, 1,500. The players' repairs +996 B together,
     this step's +188 (+984 on the BLACK in all), SRAM -16. 4,570 B over the plan's sum here (560,558); with `LAY_NO_LAB` and `LAY_NO_ROOM` at 1, built: 558,124 B, SRAM 32,288, 2,434 under it. The end of S6 by its lines (+1,150, and -2,500 for the old
     code out): 17,786 B free, 4,714 under the plan's floor of 22,500; with a yes 24,790, 2,290 over it.
-  - *Proved*, in the simulator, the whole table of the plan once more on fbc5122e (what comes after it is notes alone): engine; 279 scenarios, S6's two falling with the same lines as before; every text of the thirty-eight tabs in its box; the site's
+  - *Proved*, in the simulator, the whole table of the plan once more on ee7684c9 (what comes after it is notes alone): engine; 279 scenarios, S6's two falling with the same lines as before; every text of the thirty-eight tabs in its box; the site's
     tests but S9a's studio_page; the owners' evenings; the BLACK's own 38 scenarios, FLEXOR's save and the one with the twelve kicks there and back, the same sound; the sanitizers on the clock's even milliseconds on all of it and on twenty more
     minutes of random play (seeds 35, 36; 33 and 34 before the guard's repair): nothing. Ten minutes of a set with FLEXOR's hands: the same samples as TEST 2; ten more, alone: no silence, no sample at full scale. Twenty one-minute sets of two hurried hands: the same samples as the three branches together. An evening of TEST 2's BLACK opened here: 0 bytes apart. The guard alone: one core and two, the same samples; SPACE's going and its coming back add a jump of 900 of 32,768 at most (a DRIVE slot's, as ever: 15,000).
     The two files put through the update loader's own code. Nothing has run on an FM-1.
   - *For S6 and S9a*, whose branches started from `next-test3a` (their merges with this tip tried on 25 Dec, 08:42 UTC): next-s6b this file's end alone (each its own entry); next-s6a that, and words.c's `RS_TELL` (its eight lines; the last two say here what they erase, the kicks and the
     patterns named: both together) and ui.md; next-s9a the manual and NEXT.md (its new text stands, it says this step's facts already). The manual's OVERLOAD line (S9a) wants SPACE BYPASSED before the two it names, CPU FULL: FEWER SOUNDS after. What they owe is the entry above.
 - **VERSION 4: the reorganisation is whole** (25 Dec 2026, by the lead alone, FLEXOR: "avance en grande priorité sur la fin de la réorganisation de la nouvelle version de loaf breaker et optimise le temps passé dessus" ; "Comme ça quand c'est fini on coupe max et ultracode"; docs/TEST_NO says 4).
-  Branch `next` = aa089607, branch `next-black` = 777a9bb1 (that tree and one commit, `python3 tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO`). TEST 3's tip, then: S6a, S6b and S9a in one merge (3abc1f62: FLEXOR's own five kicks and their settings are NOT in it nor in its history, only the way to put
-  them in), the three changes below (0cdf1a6f), the kick's old part names out (6a1f7dca), next-free (e5cbc2be, 8f98214b: every knob turns), the pictures again. Every step of the plan but S8 (a page borrowed, `LB_BORROW`, built and off) and S9b (the CUSTOMs for good, the VST, VST-X): both after FLEXOR's "publie".
+  Branch `next` = dab6919c, branch `next-black` = 777a9bb1 (that tree and one commit, `python3 tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO`). TEST 3's tip, then: S6a, S6b and S9a in one merge (7109b9dc: FLEXOR's own five kicks and their settings are NOT in it nor in its history, only the way to put
+  them in), the three changes below (99c3c3f6), the kick's old part names out (73fd0588), next-free (be91d91b, 800d4c56: every knob turns), the pictures again. Every step of the plan but S8 (a page borrowed, `LB_BORROW`, built and off) and S9b (the CUSTOMs for good, the VST, VST-X): both after FLEXOR's "publie".
   - *The lead's three*: on ARP › KEYS, part SEL + or REC +, a black key with nothing held plays the function shown (pads.c `bk_layer`; it played the plain layer's); SPACE's PRESETS has two ends, OFF at the left, YOURS last at the right (fx.c `spd_presets`; it went round); SEL + REC and
     SEL + ENV on a page with nothing to copy or to clear say NOTHING HERE (page.c `pg_sel`).
   - *Settled where next-free met the rest*: page_turn answers nothing (S6b), a card is dim on a refusal alone (`page_wait`), the Studio is told the value of a knob that isn't heard, never a dash (tests/edxall.lst, kick 84, 86, 88, 98).
@@ -351,8 +351,12 @@
     on the CUSTOMs SYSTEM's ON / OFF did nothing on the VOICE, unsaid (THE VOICE ALWAYS PLAYS: K4).
   - *The LV on a slice* (a photo of HOME: "c'est quoi le LV sur la 3ème step"): that slice's own LEVEL, 44 %, set on 0.9.138 with the key held + FX, K4; nothing but RESET took it off here. The key held says it now, SEL while it is held takes it off (keys.md).
   - *To feel on the FM-1*: a new FM-1 has CHAOS at 40 % and its key's switch off: CHAOS turned on its page says NOT HEARD: OFF BY THE CHS KEY, where TEST 3 let it be heard at once. If a stranger stumbles on it, the start is what should change (CHAOS ON), not the rule.
-  - *Proved, in the simulator*: on f4c792cb (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
+  - *Proved, in the simulator*: on 96942fbc (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
     times, nothing that says NOT HEARD was heard, nothing that says nothing was silent (scenario turnfree); then in version 4's merge, where the whole list passes.
+- **DEV TAKES IT** (25 Dec 2026, evening, FLEXOR: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): VERSION 10 merged into dev, whose
+  own commits since the split were notes alone, so the code is VERSION 10's byte for byte. The 312 commits since 6b0dfc03^ came in as copies in which tests/scenarios/kickreach.txt never held a
+  kick of FLEXOR's (its versions of 24 and 25 Dec did, on perso/next and perso/next-black; dev's history has only MAKE's old DIRT made from their kick 12, 22 Dec: a purge if they ask). Not
+  released: players have 0.9.137 until "publie". After it: S8, S9b (the BLACK for good, GK, the VST, VST-X), the atelier's two cards out.
 - **VERSION 10: no kick of FLEXOR's in it** (25 Dec 2026, FLEXOR: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks"): kick-sound.md, *NO KICK OF
   FLEXOR'S IN ANYTHING PUBLIC*. MAKE's DIRTs made again without their kick 12 (LIVE out, DRIVEN in its place), a new FM-1's KICK 13 and 14 with them. On both, the public one and
   the BLACK.
@@ -368,3 +372,8 @@
 - **VERSION 5: a window at the first start, a TUTORIAL of eighteen steps, and no pattern written on a new FM-1** (25 Dec 2026; FLEXOR's words and the whole of it: ui.md, *THE FIRST
   START'S WINDOW AND THE TUTORIAL*). READY SCENES is out of RESET (six things on the CUSTOMs, seven on the public one). A kick row with nothing in it, written while it plays, goes in every
   bar (seq-song.md): with no pattern ready, the first one is written so. The site's Start in 5 minutes makes its patterns itself.
+- **No BEGINNER mode: settled** (25 Dec 2026, FLEXOR: "Pèse le pour et le contre de l'existence du mode begginer ou non", then "Ok on laisse sans mode débutant"). For it: 39 pages against EXPERT's
+  ~146 (the next one has 62), and what most players may be used to (FLEXOR's impression, no measure). Against: its kick menu has no SUB, PUNCH, HIT nor dice, it hides SPLIT, CHAOS and the black keys'
+  choice but shows nearly all of SYSTEM, the step up to EXPERT is a cliff, everything is decided twice (78 places of the UI), 5,704 B on 0.9.138. In its place: the first start's window, the
+  TUTORIAL's eighteen steps, each button's first page. Not proved: nobody new to the FM-1 has tried it; said to FLEXOR: ten minutes, version 7, somebody who never touched one, no help; where
+  they are stuck, mend that page.
