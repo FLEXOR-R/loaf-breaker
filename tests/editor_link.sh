@@ -159,8 +159,8 @@ assert play[2][0] == 1 and live[2][2] == 1 and live[2][31] > 0, f"PLAY, the live
 print(f"editor_link: the Studio: STATUS, MIX MASTER, FX slot 2 {s12(fxs[2], 120)}, RESET and TRACK 2 refused, the patterns, the break's RGB ({rgb[2][963]} slices), {n} breaks, 166 BPM, PLAY, {live[2][31]} live columns")
 assert [r[0] for r in dr] == [8] * 13, f"the drums' answers {[r[0] for r in dr]}"
 kn = [[f"{n}={v}" if n else "" for n, v, _ in knobs(r[2])] for r in dr]
-want = {0: ["LEVEL", "TUNE", "DECAY", "TONE"], 1: ["SNAP", "DRIVE", "PRESET=909", "DIRT=SOFT"], 2: ["DROP=OFF", "TIME=OFF", "LIFT=10%", ""],
-        3: ["PRESET=909", "", "LEVEL", "DECAY"], 4: ["OH DECAY", "OH LEVEL=80%", "LIFT=OFF", ""], 5: ["SPREAD", "DRIVE", "PRESET=909", "DIRT=SOFT"],
+want = {0: ["LEVEL", "TUNE", "DECAY", "TONE"], 1: ["SNAP", "DRIVE", "PRESET=909", "DIRT=SOFT"], 2: ["DROP=OFF", "TIME=OFF", "LIFT=10%", "ROOM=OFF"],
+        3: ["PRESET=909", "", "LEVEL", "DECAY"], 4: ["OH DECAY", "OH LEVEL=80%", "LIFT=OFF", "ROOM=OFF"], 5: ["SPREAD", "DRIVE", "PRESET=909", "DIRT=SOFT"],
         6: ["SOUND=OWN", "DRIVE", "DECAY", "LEVEL"], 7: ["TUNE", "NOISE", "CUT", "OH DECAY"], 8: ["TUNE", "TONE", "SPREAD", "DIRT=SOFT"],
         9: [""] * 4, 10: [""] * 4, 11: ["PRESET=SHRAPNEL", "", "LEVEL=85%", "DECAY"], 12: ["SOUND=SHRAPNEL", "DRIVE=86%", "DECAY", "LEVEL=85%"]}
 for i, w in want.items():

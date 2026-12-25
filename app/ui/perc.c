@@ -217,7 +217,7 @@ static uint32_t dr_f(uint32_t p, uint32_t k)
 {
     static const uint8_t F[6][4] = {{DF_SOUND, DF_DRIVE, DF_DECAY, DF_LEVEL}, {DF_TUNE, DF_TONE, DF_SNAP, DF_DIRT},
                                     {DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE}, {DF_SNAP, DF_DRIVE, DF_SOUND, DF_DIRT},   /* (.. 0.9.138's) */
-                                    {DF_DROP, DF_TIME, DF_LIFT, DF_NO}, {DF_SOUND, DF_NO, DF_LEVEL, DF_DECAY}};
+                                    {DF_DROP, DF_TIME, DF_LIFT, LAY_NO_ROOM ? DF_NO : DF_ROOM}, {DF_SOUND, DF_NO, DF_LEVEL, DF_DECAY}};
     uint32_t v = p >> 1, f = F[dr_old ? dr_old + 1u : p & 1u][k & 3u];
     if (v == PV_HAT && (f == DF_DROP || f == DF_TIME || (f == DF_DIRT && !dr_old)))
         return f == DF_TIME ? DF_OHL : DF_OHD;
