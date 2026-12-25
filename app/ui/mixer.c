@@ -160,7 +160,7 @@ static void mix_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, i
 static void dk_pic(void)
 {
     static const char *const BN[3] = {"DRUMS", "BREAK", "BREAK LOWS"};
-    enum { FROM = LB_CUT_DRUMS ? 1 : 0, RH = 102 / (3 - FROM) };
+    enum { FROM = LB_CUT_DRUMS ? 1 : 0, RH = 98 / (3 - FROM) };
     uint32_t c, w = set.duck_what % 3u, s = dspare();
     float ms = 60000.0f / ((float)set.tempo_x10 * 0.1f) / 232.0f, t = 1.0f, e = 0.0f, a, r;
     int32_t x;
