@@ -57,6 +57,7 @@ kpreset
 autosave
 effects
 lfomix
+lfohold                  # (LFO held under a locked layer, or another page asked for before it is up)
 wavezoom
 sfxset
 sellock

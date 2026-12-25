@@ -1,0 +1,108 @@
+# LFO HELD, ON STAGE (25 Dec 2026, TEST 3 played by hand; SPEC 2.4): its four levels, then the page of before, under a layer too: SEL
+# locked, SEL held, REC locked. Another page asked for before LFO is quite up (HOME, EDIT): that one stays
+#   app/build/host/loaf-breaker_host tests/scenarios/lfohold.txt app/build/scenarios
+wait 4200
+tap PLAY
+wait 300
+at PERFORM
+expect brk_lvl 100
+# SEL locked: twice
+tap SEL
+wait 120
+tap SEL
+wait 500
+press LFO
+wait 60
+turn K1 -4 12
+wait 40
+at LEVELS
+expect brk_lvl 80
+release LFO
+wait 60
+at PERFORM
+# (its layer still there: K1 is SEL + K1's, the level stays)
+turn K1 -1 12
+wait 60
+expect brk_lvl 80
+turn K1 1 12
+tap SEL
+wait 500
+# REC locked
+tap REC
+wait 120
+tap REC
+wait 500
+press LFO
+wait 60
+turn K1 2 12
+wait 40
+at LEVELS
+release LFO
+wait 60
+at PERFORM
+expect brk_lvl 90
+tap REC
+wait 500
+# SEL under the other finger, let go first, or last
+press SEL
+wait 60
+press LFO
+wait 60
+turn K1 2 12
+release SEL
+wait 40
+release LFO
+wait 60
+at PERFORM
+expect brk_lvl 100
+press SEL
+wait 60
+press LFO
+wait 60
+turn K1 -2 12
+release LFO
+wait 40
+at PERFORM
+release SEL
+wait 500
+at PERFORM
+expect brk_lvl 90
+# HOME, then EDIT, pressed as LFO goes up: the page asked for
+tap HOME
+wait 600
+at KICKS
+press LFO
+wait 60
+turn K1 2 12
+press HOME
+wait 40
+release LFO
+wait 40
+release HOME
+wait 400
+at PERFORM
+expect brk_lvl 100
+press LFO
+wait 60
+turn K2 -1 12
+press EDIT
+wait 30
+release LFO
+wait 30
+release EDIT
+wait 200
+at PRESET
+turn K1 1 12
+# LFO let go with nothing turned: its page, under a locked SEL too
+tap HOME
+wait 400
+tap SEL
+wait 120
+tap SEL
+wait 500
+tap LFO
+wait 200
+at LEVELS
+tap SEL
+wait 300
+at LEVELS

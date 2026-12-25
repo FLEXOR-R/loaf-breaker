@@ -1761,7 +1761,8 @@ static pos_t bw_was;                     /* (the page of before; 1 + the button 
 static void bw_before(void)
 {
     uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
-    if (!dn || bw_b || btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)
+    if (!dn || bw_b || (LB_BORROW && (btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)))   /* (LFO's levels under a layer too: SEL locked,
+                                          * its hold left the hand on LEVELS, 25 Dec 2026) */
         return;
     while (!(dn >> bw_b & 1u))
         bw_b++;
@@ -1772,6 +1773,7 @@ static void bw_before(void)
 }
 static void bw_after(void)
 {
+    uint32_t r = pg_row();
     int moved;
     if (!bw_b)
         return;
@@ -1779,8 +1781,9 @@ static void bw_after(void)
         bw_used |= (uint8_t)(ui.keys != 0u);
     if (plat_buttons() >> (bw_b - 1u) & 1u)
         return;
+    moved = bw_used && r < ROWS && ROW[r].btn == bw_b - 1u && memcmp(bw_was.b, ui.pos, POS_N);   /* (another page asked for meanwhile, HOME
+                                          * pressed before LFO was quite up: that one stays) */
     bw_b = 0u;
-    moved = bw_used && memcmp(bw_was.b, ui.pos, POS_N);
     if (moved) {
         pos_put(&bw_was);
         pg_seen();

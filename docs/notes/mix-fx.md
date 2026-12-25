@@ -151,3 +151,5 @@
     -17.8: nobody hears that. ROOM's REVERB 28 to 60, SNARE ROOM's 46 to 70, HAT DUB's ECHO 40 to 60, SNARE DUB's 56 to 66, and what TAKES picks goes in twice as strong (`spc_push`, x 2: a few hits a bar, the rest of
     the break covers what rings): all seven are 8 to 13 dB under. In FLEXOR's own mix (BREAK 55, KICK 100) their kick is 17 dB over the break and covers any room: it is heard in a KIL. To be judged by FLEXOR on the TEST.
   - The Studio knows them by number: page 2, 0-3 the chain's slots, 4 and 5 the kick's, 6 SPACE (studio.c, tests/edxall.lst). Scenario spacesave; probes sproom, sp0-3, fxlit; command `spaceold a,b,c,d`.
+- **LFO held, on stage** (25 Dec 2026, TEST 3 played by hand): with SEL locked (their black keys' SEL layer under one hand) LFO held + K1 left the hand on LEVELS instead of the page of before: `bw_before` put a page aside under no layer, which only
+  "hold to borrow" for every button (LB_BORROW 1) needs. And a page asked for before LFO was quite up (HOME, EDIT) was taken back as it went up: `bw_after` gives the page of before back only while the held button's own page is on the screen. Scenario lfohold.
