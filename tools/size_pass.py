@@ -31,7 +31,7 @@ Both lists measured again on 25 Dec 2026 (the next LOAF BREAKER, its pages' door
 settings, had been copied into every page of the KICK): each of the 411 functions the optimiser copies or a list lets in, the other way
 round and alone, on this unit's own object (many a build: those whose callers have nothing in common), then the winners one at a time
 from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
-size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both.
+size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
 
   size_pass.py IN.ll OUT.ll [UNIT]
 """

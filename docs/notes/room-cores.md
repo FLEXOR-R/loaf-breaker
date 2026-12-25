@@ -12,8 +12,8 @@
     table for that. Since a page is a row of functions in a table (the doors), 1,375 of the 1,998 functions were "the audio's". Now `audio_path` (size_pass.py, for both) follows a table
     only from the interrupts, the second core, the RAM code and what the platform is handed: 307. `app_names` had also missed 52 functions written after a #define or an attribute.
     outline_pass.py's HOT and LOOPS (what keeps the usual code) were made again from a coverage of 287 scenarios, 597,237 frames.
-  - *size_pass.py's OUT_TOO and LEFT_IN measured again*: `python3 tools/size_tune.py` after an FM-1's build (15 minutes, one process), to do once more when the steps are merged, and
-    whenever the code has moved a lot. kpx_at, k2_at, kme_at (a kick's settings found) were copied into every page of the KICK: 1.4 KB of it.
+  - *size_pass.py's OUT_TOO and LEFT_IN measured again*: `python3 tools/size_tune.py` after an FM-1's build (some 7 minutes a round, one process; on this tree a round more finds 14 B,
+    nothing), to do once more when the steps are merged, and whenever the code has moved a lot. kpx_at, k2_at, kme_at (a kick's settings found) were copied into every page of the KICK: 1.4 KB of it.
   - *The built-in breaks' slots without a slice table: -716 B*, 132 B less for each break more (brk_bank.h `CH_BANK_SLOT`, app.c `slot_cut`: all on the even grid, worked out; one break
     off the grid and prep_breaks.py keeps every table).
   - **Reserves measured, not taken** (each FLEXOR's or the main session's to say): (1) every text in the packed RAM image: **-8,188 B of flash for 15,520 of SRAM** (it leaves 14.5 KB): the
