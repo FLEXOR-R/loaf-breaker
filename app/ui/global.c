@@ -217,6 +217,7 @@ static void gl_light(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t m, uin
 {
     cv_rect(x, y, w, h, m & lit ? C_HI : m & mid ? C_GRAY : m & glow ? C_DIM : C_LINE);
 }
+#define GL_Y (LB_CUT_METRO ? 62 : 80)    /* (SYNC's three lines: no beats over them, higher) */
 /* SYNC: the tempo, the beat, where the time comes from and goes to; SETUP: the FM-1 with its lights as they are, what is in it; SCREEN: the
  * strip and the wave in their colours, the eight effects on their keys */
 static void gl_draw(const brk_status_t *st, uint32_t now)
@@ -238,7 +239,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 cv_text(4, 62, &FONT_XS, GL_TAP, C_GRAY);
             for (j = 0; j < 3u; j++) {
                 static const char *const L[3] = {"CLOCK IN", "CLOCK OUT", "MIDI"};
-                y = 80 + (int32_t)j * 22;
+                y = GL_Y + (int32_t)j * 22;
                 cv_text(4, y, &FONT_XS, L[j], C_GRAY);
                 t[0] = 0;
                 if (!j && !ex)
@@ -259,8 +260,8 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             for (j = 0; j < 3u; j++) {   /* (what has just gone through each way: USB in, USB out, TRS in) */
                 static const char *const L[3] = {"USB IN", "USB OUT", "TRS IN"};
                 x = 70 + (int32_t)j * 56;
-                cv_text(x + 10, 124, &FONT_XS, L[j], C_GRAY);
-                cv_rect(x, 125, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
+                cv_text(x + 10, GL_Y + 44, &FONT_XS, L[j], C_GRAY);
+                cv_rect(x, GL_Y + 45, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
             }
         } else if (p == 1u) {
             cv_frame(2, 2, 236, 118, C_GRAY);
