@@ -237,3 +237,11 @@ EFFECTS, SYSTEM, the site and the plugins, every shortcut, the control map (site
 title), saving, troubleshooting), each page a K1-K4 table from the code's own names; keep it so: a new page or knob
 goes in its section's table, a new shortcut in §15. **All the pictures, one command** (25 Dec 2026): `./build.sh --host && sh tools/site_shots.sh`, at
 every release too: app/docs/img (the manual's, start/'s, the front page's) and the README's seven grids (docs/img, tools/readme_shots.py, run by it).
+
+**The VST's core on the new LOAF BREAKER** (25 Dec 2026, prepared while FLEXOR tries VERSION 10; the VST's local branch `next`, nothing released). What it asks of the
+firmware is all under `LB_BIG`, no byte of an FM-1's image: app/lb_layout.h's last block keeps the VST what its players have and the FM-1's pages gave up (TRACKS' arranger,
+the thirteen effects with their MORE and MOD, the drums' LABs and ROOM), dsp/perc.c's `perc_rgb` (a drum's coloured picture in one go), main.c's `SEL_BPM` (the window's own
+SELECT moves HOME's tabs; a hardware one is the tempo, as on the FM-1).
+- **A project of 0.9.134 to 0.9.136 lost its breaks' white keys, splits and kicks' LAB in the new core** (found by opening one): app.c's `kx2_load` and `kfxm_load` took every
+  shorter save for one of 128 breaks. Told apart by their length now (`KX2_GROW`, `KFXM_ME`). To test again whenever an object grows: a project written by the released
+  core, opened by the new one, both exported to an FM-1's backup and compared.

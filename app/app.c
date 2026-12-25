@@ -1071,9 +1071,14 @@ static int kx2_load(uint32_t n)
             {OW, WK, WK_OLD * KX2_ROW}, {OW + WK_OLD * KX2_ROW, WK + WK_NB * KX2_ROW, KX2_ROW},
             {OW + (WK_OLD + 1u) * KX2_ROW, WS, WK_OLD * KX2_ROW},
             {OW + (2u * WK_OLD + 1u) * KX2_ROW, PX, (uint32_t)sizeof kx2 - PX}};
-        _Static_assert(sizeof(kx2_t) - KX2_GROW <= sizeof lb_old, "an old kx2 fits lb_old");
-        if (n > sizeof kx2 - KX2_GROW)
+        _Static_assert(sizeof(kx2_t) <= sizeof lb_old, "an old kx2 fits lb_old");
+        if (n > sizeof kx2)
             return -1;
+        if (n > sizeof kx2 - KX2_GROW) { /* (25 Dec 2026: a save of the VST 0.9.134 .. 0.9.136, WK_NB breaks already, from before KICK KEYS' banks:
+                                          * its fields in their places, only shorter; it was refused, every break's keys and kick's LAB lost) */
+            memcpy(&kx2, lb_old, n);
+            return (int)n;
+        }
         memset(kx2.sp + WK_OLD, 0, (WK_NB - WK_OLD) * sizeof(sp_t));
         r = lb_remap((uint8_t *)&kx2, g, sizeof g / sizeof g[0], n);
         for (b = WK_OLD; b < WK_NB; b++)
@@ -3024,7 +3029,7 @@ static int kfxm_load(void)               /* (15 Dec 2026: an object of WK_OLD br
     if (n <= 0)
         return n;
     t = (uint32_t)n + (m > 0 ? (uint32_t)m : 0u);
-    if (t == sizeof kfxm || t <= KFXM_SPL) {
+    if (t >= KFXM_ME || t <= KFXM_SPL) { /* (from KFXM_ME: WK_NB breaks already, whole or, 0.9.134 .. 0.9.136, ending with the WAVE) */
         memcpy(&kfxm, lb_old, t);
         return (int)t;
     }

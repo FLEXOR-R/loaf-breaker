@@ -48,3 +48,6 @@ void perc_speed(const float *sp);
 /* one hit's lows, mids, highs and peak a column, a slice at a time (1: done) */
 void perc_pic_start(uint32_t voice, const perc_voice_t *v, uint8_t (*col)[4], uint32_t n, uint32_t ms);
 int perc_pic_step(uint32_t ticks);
+#if defined LB_BIG && LB_BIG
+void perc_rgb(uint32_t voice, const perc_voice_t *v, uint8_t (*col)[4], uint32_t n, uint32_t ms);   /* (the VST's core: in one go) */
+#endif

@@ -579,6 +579,9 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
 #if LB_BIG
 static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turned on the FM-1 itself, as its CONTROLLER:
                                           * lbcore's lb_turn_hw) */
+#define SEL_BPM lb_hw_sel                /* (HOME's SELECT the tempo: the FM-1's; the VST's own, its tabs) */
+#else
+#define SEL_BPM 1
 #endif
 /* what SEL + ARP copies on the page shown (i 0), what SEL + REC clears there (1), in a word; 0: nothing */
 static const char *sel_own(uint32_t i)
@@ -669,7 +672,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
                                           * line, ui/page.c */
     case EN_SELECT:                      /* (25 Dec 2026, FLEXOR: "sur le menu Home il y ait quand même un BPM accessible facilement et rapidement":
                                           * on HOME's five tabs the tempo, HOME held the tabs, their choice of 4 Dec; on the others the tabs; SEL + SELECT the tempo anywhere) */
-        if (sel || (ROW[pg_row()].btn == B_HOME && !(btn >> B_HOME & 1u) && !rec))
+        if (sel || (ROW[pg_row()].btn == B_HOME && !(btn >> B_HOME & 1u) && !rec && SEL_BPM))
             tempo_turn(d);
         else if (rec)
             hset_turn(3, d);             /* (4 Dec 2026, FLEXOR: BREAK TIME, right HALF then HALF FAST, left NORMAL) */

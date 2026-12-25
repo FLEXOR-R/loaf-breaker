@@ -130,3 +130,17 @@
 #define MFX_DUBLEN 0
 #define MFX_DUB11 0
 #define MFX_DUBMONO 0
+
+/* ---- the VST's core (LB_BIG; never a firmware): it has the room, and settings of a player's saves no page here turns any more stay in its hands (S9b) */
+#if LB_BIG
+#undef MS_NOTRK
+#define MS_NOTRK 0        /* its arranger (the VST's own window; no page here) */
+#undef MFX_HID
+#define MFX_HID 0u        /* the thirteen effects */
+#undef MFX_NOMORE
+#define MFX_NOMORE 0      /* their MORE, COMP's bands */
+#undef MFX_NOMOD
+#define MFX_NOMOD 0       /* their MOD */
+#undef LAY_NO_LABPG
+#define LAY_NO_LABPG 0    /* the drums' LABs and SPACE */
+#endif

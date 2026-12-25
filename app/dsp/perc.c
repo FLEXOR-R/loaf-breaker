@@ -639,6 +639,46 @@ BRK_COLD int perc_pic_step(uint32_t ticks)
     }
     return !pp.on;
 }
+#if defined LB_BIG && LB_BIG             /* (the VST's core: the same columns in one go, its own memory: another thread asks) */
+void perc_rgb(uint32_t voice, const perc_voice_t *s, uint8_t (*col)[4], uint32_t n, uint32_t ms)
+{
+    static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
+    pc_t c;
+    pv_t v;
+    float l1 = 0.0f, l2 = 0.0f, e[4] = {0.0f, 0.0f, 0.0f, 0.0f}, buf[16], x, b[4];
+    uint32_t i, j, k, bi = 16u, per = ms * (BRK_SR / 1000u) / (n ? n : 1u);
+    voice %= 3u;
+    for (i = 0; i < sizeof v / 4u; i++)
+        ((uint32_t *)(void *)&v)[i] = 0u;
+    pc_make(voice, s, 1.0f, &c);
+    v.lg = 1.0f;
+    pv_hit(&v, voice, &c);
+    for (i = 0; i < n; i++) {
+        float pk[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        for (k = 0; k < per; k++) {
+            if (bi >= 16u) {
+                for (j = 0; j < 16u; j++)
+                    buf[j] = 0.0f;
+                voice_run(voice, &v, &c, buf, 16u);
+                bi = 0u;
+            }
+            x = buf[bi++];
+            l1 += (x - l1) * 0.0285f;
+            l2 += (x - l2) * 0.356f;
+            b[0] = brk_absf(l1);
+            b[1] = brk_absf(l2 - l1);
+            b[2] = brk_absf(x - l2);
+            b[3] = brk_absf(x);
+            for (j = 0; j < 4u; j++) {
+                e[j] = b[j] > e[j] ? b[j] : e[j] * 0.9985f;
+                pk[j] = e[j] > pk[j] ? e[j] : pk[j];
+            }
+        }
+        for (j = 0; j < 4u; j++)
+            col[i][j] = (uint8_t)brk_clampf(pk[j] * G[j], 0.0f, 255.0f);
+    }
+}
+#endif
 
 /* the built-in sounds: level, tune, decay, tone, snap (the hat's cut, the clap's spread), drive, in hundredths (divided, not times 0.01:
  * 0.9.138's values to the last bit, which the saves and the defaults hold) */
