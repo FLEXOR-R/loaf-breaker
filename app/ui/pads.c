@@ -229,11 +229,19 @@ static int roll_lit(uint32_t pad) { return !MFX_NOROLLTHRU && roll_held == pad &
 /* (0.9.49) black key j's function as the lights and the strip show it: SEL held or locked, its SEL KEYS function
  * where it has one */
 static uint32_t rec_mod(void);           /* (0.9.93: REC held or locked as SEL, REC MODE BLACK KEYS: main.c) */
+/* a black key plays layer p (1 SEL's, 2 REC's): held or locked (s: SEL is). Neither: the one ARP's KEYS shows (25 Dec 2026: on its parts SEL + and
+ * REC + a key played its plain function, not the one just chosen for it) */
+static int bk_layer(uint32_t p, int s)
+{
+    int r = (int)rec_mod();
+    return s || r ? (p == 1u ? s : r) : pg_row() == R_KY && pg_part() == p;
+}
 static uint32_t bk_fn_shown(uint32_t j)
 {
-    if ((ui.sel_raw || ui.sel_lock) && selb_fn(j))
+    int s = ui.sel_raw || ui.sel_lock;
+    if (bk_layer(1u, s) && selb_fn(j))
         return selb_fn(j) - 1u;
-    return rec_mod() && recb_fn(j) ? recb_fn(j) - 1u : bk_fn(j);   /* (0.9.93: REC held or locked, its REC layer's) */
+    return bk_layer(2u, s) && recb_fn(j) ? recb_fn(j) - 1u : bk_fn(j);   /* (0.9.93: REC held or locked, its REC layer's) */
 }
 static uint8_t half_lat;                 /* LOAF BREAKER: HALF SPEED latched on (its LATCH: K3) */
 static uint16_t pad_latched;             /* (0.9.26: REVERSE, FREEZE, GATE, RANDOM latched on, bit by pad) */

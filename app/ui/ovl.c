@@ -352,7 +352,8 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
     }
     set_dirty = 1u;
 }
-static int ky_black(uint32_t i)          /* (a black key pressed picks itself and does its job: OCT- and OCT+ where they have one) */
+static int ky_black(uint32_t i)          /* (a black key pressed picks itself and does its job, the part shown's, pads.c bk_layer: OCT- and OCT+ where
+                                          * they have one) */
 {
     if (i < 11u || pg_part())
         ui.bk_sel = (uint8_t)i;

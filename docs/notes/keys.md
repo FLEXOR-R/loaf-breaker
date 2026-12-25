@@ -5,6 +5,8 @@
 - **ARP, KEYS: one tab for the three layers** (25 Dec 2026, the next LOAF BREAKER, SPEC 2.7, 3.1, 3.2; ovl.c `ky_*`, KY_DOOR; the pages BLACK, SEL BLK, REC BLK and their `bk_turn`, `BK_GRID`,
   `BKG_*` are gone). A part a layer: 0 PLAIN, 1 SEL +, 2 REC +; key j 0..10, 11 OCT-, 12 OCT+ (parts 1 and 2). `ky_raw(p, j)` what it does as written in the layout in use, 1 + BKF_*, 0 its own;
   `ky_fn` what it plays; `ky_at` its byte in YOURS (set.bkeys.bk[2 + j], one less than the others; kx2.selk; rl_at; set2.oct, the player's own on every layout). Nothing saved moved, no new value.
+  - **A key pressed plays the part shown** (25 Dec 2026, after TEST 3 played as a stranger; pads.c `bk_layer`): on SEL + or REC +, nothing held, its function of that part (its own where it has none), OCT- and
+    OCT+ alike, the lights and the strip with it; until then it played its plain one, so BSQ switched BRK SEQ off where BRK TIME had just been chosen. SEL or REC held or locked: theirs, on any part. Scenario keysgrid.
   - LAYOUT (`ky_layout`) writes bk[1] and no more: 0 CHOPPAH, 1 FLEXOR, 2 YOURS (CUSTOM until then). FLEXOR LAYOUT has two ARP effects of its own (keys 5 RISE, 9 CHOP) and a key's effect is one for
     every layout: YOURS's two are put aside as it is picked and given back as it is left (kx2.px_rsv[0] FLAY_PTAG 0x9B, [1] a nibble each: bytes no version has written; kx2.rsv[50..51], the REC button's function until 0.9.92, still hold 0x86 on FLEXOR's save). Until then
     LAYOUT walked end to end left key 9 on CHOP. Scenario keysloaf, and the three layers of FLEXOR's backup, walked twice: the same bytes.

@@ -832,11 +832,11 @@ static void input(void)
             if (h && !(oct_prev >> o & 1u)) {
                 bk_sel_dn &= (uint16_t)~(1u << (11u + o));
                 bk_rec_dn &= (uint16_t)~(1u << (11u + o));
-                if (btn & 1u << B_SEL && selb_fn(11u + o)) {
+                if (bk_layer(1u, btn >> B_SEL & 1u) && selb_fn(11u + o)) {
                     oct_v |= (uint8_t)(1u << o);
                     bk_sel_dn |= (uint16_t)(1u << (11u + o));
                     ui.tap_combo = 1u;   /* (no SEL click) */
-                } else if (rec_mod() && recb_fn(11u + o)) {
+                } else if (bk_layer(2u, btn >> B_SEL & 1u) && recb_fn(11u + o)) {
                     oct_v |= (uint8_t)(1u << o);
                     bk_rec_dn |= (uint16_t)(1u << (11u + o));
                     rm_combo = 1u;
@@ -946,13 +946,13 @@ static void input(void)
         if (kdn >> BK[i] & 1u) {
             if (btn & 1u << B_SEL)
                 ui.tap_combo = 1u;       /* (no SEL click; 0.9.56, FLEXOR: nothing assigned, the key as without SEL) */
-            if (btn & 1u << B_SEL && selb_fn(i))
+            if (bk_layer(1u, btn >> B_SEL & 1u) && selb_fn(i))
                 bk_sel_dn |= (uint16_t)(1u << i);
             else
                 bk_sel_dn &= (uint16_t)~(1u << i);
             if (rec_mod())               /* (0.9.93: REC held or locked: its REC function, when it has one) */
                 rm_combo = 1u;
-            if (rec_mod() && !(bk_sel_dn >> i & 1u) && recb_fn(i))
+            if (bk_layer(2u, btn >> B_SEL & 1u) && !(bk_sel_dn >> i & 1u) && recb_fn(i))
                 bk_rec_dn |= (uint16_t)(1u << i);
             else
                 bk_rec_dn &= (uint16_t)~(1u << i);
@@ -1726,7 +1726,7 @@ static void leds(void)
         uint32_t f = bk_fn_shown(i);
         if (f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, &st))
             k |= 1u << BK[i];
-        if ((sel && selb_fn(i)) || (rec_mod() && recb_fn(i)))   /* (0.9.57: SEL held or locked: the keys with a SEL
+        if ((bk_layer(1u, (int)sel) && selb_fn(i)) || (bk_layer(2u, (int)sel) && recb_fn(i)))   /* (0.9.57: SEL held or locked: the keys with a SEL
                                           * function, mid; 0.9.93 REC's alike) */
             mk |= 1u << BK[i];
     }
@@ -2618,6 +2618,8 @@ void app_frame(void)
                                           * layer's eleven, 25 Dec 2026: the next key pressed plays them) */
         if (ui.help)
             sl = sf = ui.help;           /* (its card up: its layer under it) */
+        else if (!sl && pg_row() == R_KY)
+            sl = (uint8_t)pg_part();     /* (ARP's KEYS: the part shown, what a key plays there: pads.c bk_layer) */
         if (sf != ui.sel_foot || sl != strip_l) {
             strip_l = sl;
             ui.sel_foot = sf;

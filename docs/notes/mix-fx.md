@@ -148,7 +148,8 @@
 - **SPACE is saved, and has eight rooms** (25 Dec 2026, S4): `SP_DOOR`, ui/fx.c `spc_*` (`sp_*` is SPLIT's); `set2.space[4]`, last in set2: ECHO, REVERB, SIZE, TAKES, each 1 + its value, 0 an older save's
   (OFF, OFF, 60, ALL); TIME is `set.fx.dub_div`, the DUB key's. `spc_push` hands them to dsp/brk_fx.c `brk_fx_sends(e, v, size, some)` and dsp/brk.c `brk_space(roles, e, v)` (gains, set by app.c `fx_apply`): it
   obeys LEVELS' FX fader and `fx_mute` as the chain does, and doesn't go through the four slots. PRESETS `SP_ROOM[8]`: OFF ROOM HALL DUB SNARE ROOM SNARE DUB KICK HALL HAT DUB; turned finer the room reads YOURS, takes
-  what it took, and is found again past the wheel's end (`spc.own`, RAM; saved as the four are). SEL + FX and SEL + REC: OFF, and back as it was (REC within 4 s). It rings the
+  what it took, and is the last on the right from then on (`spc.own`, RAM; saved as the four are): since the afternoon of 25 Dec a wheel with two ends, OFF the first (it went round: one
+  detent too many to the right of HAT DUB fell into silence). SEL + FX and SEL + REC: OFF, and back as it was (REC within 4 s). It rings the
   break, never the kick nor the snare, hat and clap. OFF, not a sample moves: 0.9.138's public evening and FLEXOR's save, the same file.
   - A save made here, then SAVEd by 0.9.138 (which plays it dry): its set2 ends after the first of the four bytes (3,800 B of the object), and the ECHO came back without its REVERB.
     app_init: an object that ends before the last of the four has SPACE OFF, whole (25 Dec 2026; counted to `space`'s end, never `sizeof set2`: a field added after it would put out every SPACE saved today).

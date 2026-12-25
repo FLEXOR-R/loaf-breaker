@@ -815,6 +815,63 @@ tap OCT-
 wait 60
 expect bk_key 11
 expect bpitch 0
+# there and on REC + a key plays the part shown, what was just chosen for it (25 Dec 2026: it played its plain function); on PLAIN, and off the
+# page, its own; SEL or REC held, theirs; OCT+ alike
+bkput 1 R8
+bkput S1 KIL
+bkput R1 REV
+bkput S13 KIL
+at KEYS 1
+key b0 down
+wait 60
+expect bk_key 0
+expect kickhold 1
+key b0 up
+wait 60
+expect kickhold 0
+tap OCT+
+wait 60
+expect bk_key 12
+expect bpitch 0
+turn ALGO 1 10
+wait 60
+at KEYS 2
+key b0 down
+wait 60
+expect kickhold 0
+hcard K1 SPEED
+key b0 up
+wait 60
+press SEL
+wait 60
+key b0 down
+wait 60
+expect kickhold 1
+key b0 up
+release SEL
+wait 60
+expect kickhold 0
+turn ALGO 1 10
+wait 60
+at KEYS 0
+key b0 down
+wait 60
+hcard K1 RATE
+expect kickhold 0
+key b0 up
+wait 60
+pg KEYS 1
+wait 60
+pg PERFORM
+wait 60
+key b0 down
+wait 60
+hcard K1 RATE
+expect kickhold 0
+key b0 up
+wait 60
+pg KEYS 1
+wait 60
 # the white keys are the break's slices there, PRESETS the pattern, ALGORITHM the layer
 key w4 down
 wait 100

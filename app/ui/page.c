@@ -447,8 +447,12 @@ static uint32_t pg_sel(uint32_t bdn, int held)
             app_say(i ? "COPY" : "REC", HD_SEL);   /* (FLEXOR, 29 Nov 2026: SEL under a finger, never locked) */
         else if (i == 2u && !held)
             continue;                    /* (SEL locked: FX is its page's button) */
-        else if (!(f && f()) && i >= 2u)
-            continue;                    /* (no such thing here: FX and HOME do what they do elsewhere) */
+        else if (!(f && f())) {
+            if (i >= 2u)
+                continue;                /* (no such thing here: FX and HOME do what they do elsewhere) */
+            if (!f)
+                app_say(i ? "COPY" : "CLEAR", "NOTHING HERE");   /* (25 Dec 2026: it was silent) */
+        }
         m |= 1u << B[i];
     }
     if (m) {

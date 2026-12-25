@@ -73,7 +73,7 @@ expect sproom 7
 turn PRESET -2 60
 expect sproom 5
 
-# turned finer: YOURS, its snares still; away past either end and back to the very values
+# turned finer: YOURS, its snares still: the last on the right (OFF the first on the left: two ends, 25 Dec 2026), left and found again to the very values
 texts
 turn K1 -3 60
 wait 1500
@@ -85,9 +85,16 @@ expect_text ITS SNARES
 turn K2 1 60
 card K2 TIME=1/4
 turn PRESET 1 60
+expect sproom 8
+card K2 TIME=1/4
+turn PRESET -1 60
+expect_msg SPACE / HAT DUB
+turn PRESET -12 10
 expect_msg SPACE / OFF
 expect sp3 0
 turn PRESET -1 60
+expect sproom 0
+turn PRESET 12 10
 expect_msg SPACE / YOURS
 expect sp0 60
 expect sp1 20

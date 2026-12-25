@@ -21,6 +21,7 @@
   - *SEL's card, REC's* (`draw_help`, `ui.help` 1, 2): a tap, up in 400 ms alone, opens it once no second tap can come; the same button closes it, anything else closes it and does its
     job. Pressing one lets go of the other's card to come (`sel_card`, `rm_card`: 24 Dec 2026, SEL's opened over REC's strip). A hand that holds one plays: no card. Held longer, no card at the end.
     SEL + REC, ARP, FX, HOME on a page of ROW[] take the click before them with them (`pg_sel`, 25 Dec 2026: SEL tapped, then SEL + ARP, and the card opened over the kick just copied).
+    A page with nothing to copy or to clear says so: COPY, CLEAR: NOTHING HERE (it was silent).
     Its line of ARP is what the press will do (25 Dec 2026, main.c `sel_paste`): COPY THIS KICK, PASTE ON THIS KICK while another kick's copy waits (a drum, a drop, a BRK SEQ pattern
     the same). It said COPY both times, and the press wrote over the one in hand, which nothing brings back. A bar, a KICK KEYS' bank: SEL + SAVE does, so their line stays COPY.
     Its page's own two lines: `sel_own()`. THE BREAK, THE KICK beside KEYS stand while the layout is FLEXOR's, until S5's LAYOUT reads LOAF.

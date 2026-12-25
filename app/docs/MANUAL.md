@@ -421,8 +421,8 @@ ALGORITHM goes through them without playing them. An ARP black key plays the one
 ![ARP, KEYS, SEL +](img/selblack.png "SEL +")
 ![ARP, KEYS, REC +](img/recblack.png "REC +")
 
-**What each black key does**, on three layers that ALGORITHM walks: PLAIN, SEL +, REC +. **Press a black key** and it is the one in
-hand.
+**What each black key does**, on three layers that ALGORITHM walks: PLAIN, SEL +, REC +. **Press a black key**: it is the one in hand,
+and it plays what the layer shown gives it, so you hear what you choose.
 
 | Knob | Does |
 | --- | --- |
@@ -872,7 +872,7 @@ EQ and COMP come in as MAGIC EQ and MAGIC MBC, made for the break: hear them, th
 
 K1 **ECHO**, K2 its **TIME**, K3 **REVERB**, K4 its **SIZE**. **PRESETS** has seven rooms and OFF, and the word beside the picture says what
 goes in: ROOM, HALL and DUB take the whole break; SNARE ROOM and SNARE DUB its snares alone, KICK HALL its kicks, HAT DUB its hats. Turn a
-knob and the room is YOURS.
+knob and the room is YOURS, kept at the far right of PRESETS while you try the others. OFF is at the far left.
 
 ---
 
@@ -993,7 +993,7 @@ out back to the FM-1 for the lights.
 | SEQ, ENV, FX, LFO, ARP, GLO again | The next tab |
 | SEQ, then REC | Record; REC again, on any page, stops |
 | SEL + SEQ | Copy the pattern; on another, paste |
-| SEL + ARP | Copy what the page shows; on another, paste |
+| SEL + ARP | Copy what the page shows; on another, paste. NOTHING HERE: the page has nothing to copy |
 | SEL + REC | Clear the one thing in hand |
 | SEL + SAVE | Undo, redo |
 | SEL + ENV | A build, then the drop |

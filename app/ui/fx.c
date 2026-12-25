@@ -575,16 +575,18 @@ static void spd_turn(uint32_t p, uint32_t k, int32_t d)
     app_say(spd_name(p, k), t);
     changed_fx();
 }
-static int spd_presets(int32_t d)
+static int spd_presets(int32_t d)        /* (25 Dec 2026: a wheel with two ends: OFF all the way left, the player's own, once there is one, all the way right) */
 {
-    static const uint8_t L[8] = {0, 1, 2, 3, 4, 5, 6, 7};
-    uint32_t r = spc_room();
-    if (r == 8u)
+    int32_t r = (int32_t)spc_room(), n = r + d, top;
+    if (r == 8)
         spc_keep(spc.own);
-    r = wheel_step(r, d, L, sizeof L);
-    spc_set(r == 8u ? spc.own : SP_ROOM[r]);
-    app_say(T_SPACE, SP_NAME[r]);
-    changed_fx();
+    top = spc.own[0] ? 8 : 7;
+    n = n < 0 ? 0 : n > top ? top : n;
+    if (n != r) {
+        spc_set(n == 8 ? spc.own : SP_ROOM[n]);
+        changed_fx();
+    }
+    app_say(T_SPACE, SP_NAME[n]);
     return 1;
 }
 static int spd_clear(void) { return spc_flip(1); }
