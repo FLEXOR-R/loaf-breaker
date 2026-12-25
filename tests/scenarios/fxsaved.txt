@@ -27,7 +27,7 @@ expect_text FLANGER
 expect_text REVERB
 expect_text DELAY
 expect_text SPACE
-expect_text IT STILL PLAYS
+expect_text IT STILL WORKS
 wait 4000
 card K1 CUTOFF=210HZ
 card K3 MODE=BP
@@ -35,7 +35,7 @@ sum keep
 texts
 turn SELECT 1
 wait 300
-expect_text IT STILL PLAYS
+expect_text IT STILL WORKS
 wait 4000
 card K1 RATE=0.14HZ
 turn SELECT 1
@@ -193,3 +193,23 @@ texts
 fxold 5 FLANGER
 wait 600
 expect_text FLANGER
+
+# off, as an untouched save of 0.9.137 has FILTER FLANGER RING MOD: its page says OFF, and no word on it says it plays
+fxold 1 FILTER
+pg FX1
+wait 200
+press SEL
+tap FX
+release SEL
+wait 200
+go PERFORM
+wait 200
+texts
+tap FX
+wait 300
+at FX1
+expect fxlit 14
+expect_text FILTER
+expect_text IT STILL WORKS
+expect_text OFF: TURN A KNOB, OR SEL + FX
+expect_no_text PLAYS

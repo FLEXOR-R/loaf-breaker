@@ -131,7 +131,7 @@
 - **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: EMPTY DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, past either end, the one the slot was saved with when
   the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
   kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
-  PLAYS. ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
+  WORKS (PLAYS until 25 Dec 2026, false of one that is off: an untouched 0.9.137 has three such slots). ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
   - A slot off: its cards dim, OFF: TURN A KNOB, OR SEL + FX; the first knob puts it on. A save of BEGINNER's kept slots 3 and 4 silent whatever their switch said: they show OFF until a hand
     is on them (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard). One that KIL's LINK TO holds says ON, or OFF, WHILE KIL IS ON.
   - SEL + FX on it: this effect off or on; elsewhere `fx_mute`, all silent, RAM alone, EFFECTS MUTED or BACK, NO EFFECT ON when there is nothing. Silent, FX's knobs wait and the header says why

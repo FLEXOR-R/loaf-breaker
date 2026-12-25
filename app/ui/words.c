@@ -103,7 +103,7 @@ static const char *const BP_LEN[2] = {"PITCHED, A SLICE CHANGES LENGTH TOO", "PI
 
 /* FX, LFO (S4) */
 #define FX_NONE "PRESETS PUTS AN EFFECT HERE"
-#define FX_KEPT "FROM YOUR SAVE: IT STILL PLAYS"   /* (an effect the wheel no longer has) */
+#define FX_KEPT "FROM YOUR SAVE: IT STILL WORKS"   /* (an effect the wheel no longer has; said of one that is off too) */
 static const char *const FX_SAY[BRK_NFXT] = {   /* (by what is in the slot: the door's own .say follows its four) */
     [FXT_DRIVE] = "PUSHED AND CLIPPED", [FXT_CRUNCH] = "FEWER BITS, A LOWER RATE", [FXT_EQ] = "LOW, MID, HIGH",
     [FXT_MBCOMP] = "THREE BANDS HELD TIGHT", [FXT_EMPTY] = FX_NONE, [FXT_FILTER] = FX_KEPT, [FXT_PUNCH] = FX_KEPT, [FXT_FLANGER] = FX_KEPT,
