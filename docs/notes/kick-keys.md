@@ -110,8 +110,8 @@
   The views that scroll are drawn every 33 ms (`home_frame`), the still ones every 200 ms and at each step or key: ROW[]'s `ms`.
 - **KICK KEYS OFF is a pause** (24 Dec 2026, from the players' repairs `PF_KK`): the keys are the slices again and a latched rhythm waits, its tile still
   framed white, the others dim; K2 on again, it plays again from the next 16th. Until then OFF forgot it. STOP, LATCH OFF, the key again end it, as ever;
-  leaving CHAIN empties the chain, as ever. **LATCH waits** (the card dim, nothing turns, the foot says why) while KICK KEYS is OFF (KICK KEYS FIRST) and on
-  CHAIN, which keeps its keys by itself (CHAIN KEEPS ITS KEYS). LATCH isn't saved: turning it no longer lights SAVE, nor sends every
+  leaving CHAIN empties the chain, as ever. **LATCH** turns while KICK KEYS is OFF too (25 Dec 2026, FLEXOR: no more greyed settings; NOT HEARD: KICK KEYS IS OFF; turned OFF, what it held is let go) and is refused, grey, on
+  CHAIN alone, which keeps its keys by itself (CHAIN KEEPS ITS KEYS). LATCH isn't saved: turning it no longer lights SAVE, nor sends every
   setting to the engine again at each detent (`changed()`, in 0.9.138: the samples showed it for 0.17 s, 0.00 dB heard; FLEXOR's backup, tools' set.py). Scenario
   kickspause (public and CUSTOM).
 - **SEL + a white key plays that key** (24 Dec 2026): a rhythm under one hand, the SEL layer under the other. An older prototype wrote the pattern's kicks

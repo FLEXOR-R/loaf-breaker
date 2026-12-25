@@ -120,11 +120,11 @@
     FILTERS the kind of the break's DJ filter and the drums' both (`FT_ORD`, `ft_put`). A pair the wheel hasn't reads DRUMS ONLY, NO HAT, SN+HAT, RAISED, with +D when the drums
     are ducked too; SMTH/CLAS, the break's then the drums'. Nothing writes it before a hand turns, and past the wheel's end it is found again (common.c `wheel_step`, the
     ground's). Scenario mixpairs, every pair.
-  - **A card that would do nothing waits**: BRK MIX's K1-K3 while WHEN is OFF (WHEN FIRST; the BMX key held turns them all the same), DUCK's RELEASE and TAKES (DUCK FIRST),
-    CROSS's three (AMOUNT FIRST), LEVELS' FX while no effect is on (NO EFFECT ON). TAKES, WHEN, FILTERS have no bar: they are lists.
-  - **MASTER's FILTERS and RESO don't wait, they say so** (25 Dec 2026, TEST 3 played as a stranger): they are HOME's two filters', and while BRK FLT and DRUM FLT are both OFF not a
-    sample moves; they stay turnable (made ready for the next sweep, as SPLIT's B is), the card has the value and the header reads HOME FILTERS ARE OFF (words.c `MA_FLT`). DUCK's
-    picture keeps four rows of ground over the keys' strip (`dk_pic` RH 98: its last bar stood a pixel over it). Scenario stranger3.
+  - **A card that isn't heard turns, and the header says why** (`mx_wait`; 25 Dec 2026, FLEXOR: "je pense que ce serait quand même mieux de pouvoir y toucher": ui.md, *A knob turns*; until TEST 3 these waited, dim):
+    BRK MIX's K1-K3 while WHEN is OFF (NOT HEARD: WHEN IS OFF; the BMX key held plays them), DUCK's RELEASE and TAKES (DUCK IS OFF), CROSS's three (AMOUNT IS OFF), LEVELS' FX while no effect is on (NO EFFECT
+    ON), MASTER's FILTERS and RESO while BRK FLT and DRUM FLT are both OFF (HOME FILTERS ARE OFF: they are HOME's two filters', made ready for the next sweep). SPLIT's cards, SPLIT OFF, the same (SPLIT IS OFF).
+    TAKES, WHEN, FILTERS have no bar: they are lists.
+  - DUCK's picture keeps four rows of ground over the keys' strip (`dk_pic` RH 98: its last bar stood a pixel over it). Scenario stranger3.
   - Pictures: LEVELS' four faders and their meters, FX's five lights (the four slots, SPACE); BRK MIX's faders from 0 dB, an empty one says OFF; DUCK the drums, the break, its lows
     over one kick at this tempo, what each gives up in red, the snare or the hat left alone standing; CROSS a kick over 300 ms; MASTER COMP and its meter, IN (app.c `meter_in`,
     the level that reaches the last limiter), the ceiling, OUT, the four kinds, RESO.
@@ -135,10 +135,13 @@
   the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
   kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
   WORKS (PLAYS until 25 Dec 2026, false of one that is off: an untouched 0.9.137 has three such slots). ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
-  - A slot off: its cards dim, OFF: TURN A KNOB, OR SEL + FX; the first knob puts it on. A save of BEGINNER's kept slots 3 and 4 silent whatever their switch said: they show OFF until a hand
-    is on them (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard). One that KIL's LINK TO holds says ON, or OFF, WHILE KIL IS ON.
-  - SEL + FX on it: this effect off or on; elsewhere `fx_mute`, all silent, RAM alone, EFFECTS MUTED or BACK, NO EFFECT ON when there is nothing. Silent, FX's knobs wait and the header says why
-    (`fx_why`: NO EFFECT ON, THE FX FADER IS AT 0: LFO, EFFECTS MUTED: SEL + FX), and SEL + FX there gives everything back first. SEL + REC: the effect as it comes (`fx_reset`),
+  - **A slot off** (25 Dec 2026, FLEXOR, after TEST 3): its cards are lit, a turn moves the value and **the slot stays off**, as on 0.9.138: one gets an effect ready in silence, then switches it on. Its picture says
+    OFF: SEL + FX (`FX_OFF`), the header the same behind NOT HEARD: . PRESETS, which picks an effect, still puts it on. (TEST 3: the first knob put it on.) A save of BEGINNER's kept slots 3 and 4 silent whatever
+    their switch said: they show OFF until SEL + FX or PRESETS on that tab (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard); no knob wakes them. One that KIL's LINK TO
+    holds says ON, or OFF, WHILE KIL IS ON.
+  - SEL + FX on it: this effect off or on; elsewhere `fx_mute`, all silent, RAM alone, EFFECTS MUTED or BACK, NO EFFECT ON when there is nothing. Silent, FX's knobs turn (since 25 Dec 2026) and the picture and the header say why
+    (`fx_why`: THE FX FADER IS AT 0: LFO, EFFECTS MUTED: SEL + FX), and SEL + FX there gives everything back first. SPACE's TIME with ECHO OFF, its SIZE with REVERB OFF: NOT HEARD: ECHO IS OFF, REVERB IS OFF. LEVELS'
+    FX fader turned while muted still ends the silence. SEL + REC: the effect as it comes (`fx_reset`),
     again within 4 s: as it was (`fx_undo`), the kick's FX1 and FX2 the same.
   - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping; an effect off the wheel: the mix going by. Scenarios fxsaved
     (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, magic, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.

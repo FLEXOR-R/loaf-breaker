@@ -217,9 +217,13 @@
     It isn't a place of a BRK CHAIN. The header has it dim in BRK SEQ's place. SEQ's P row and DROP's AFTER say it by name too.
     SAVE on a pattern that says SAME while the bare break goes on there: noted in set2.pl_off's bit 1 (`sw_put`), read at the power-on alone (`pl_load`), or
     BRK SEQ would have come back by itself; an older firmware reads bit 0 only.
-  - **On THE BREAK every knob waits** but the FX row's EFFECT: WRITE A STEP FIRST. A step pressed: the break's own hits, that step changed, go on as the first
+  - **On THE BREAK every knob is refused** (grey: nothing there to turn) but the FX row's EFFECT: WRITE A STEP FIRST. A step pressed: the break's own hits, that step changed, go on as the first
     empty BP (KEPT AS BP1 / THE BREAK), which is the pattern's own then. None empty: NOT KEPT / CLEAR A BP FIRST, nothing changes. On an empty BP, VARY GAPS PICK
-    wait too, ROTATE on a row without steps; LENGTH RATE HITS don't.
+    turn since 25 Dec 2026 (`poly_wait`: they are the BP's own bytes, turning them starts nothing and leaves it empty; NOT HEARD: THIS BP IS EMPTY), as LENGTH RATE HITS did; ROTATE on a row without steps is
+    refused (WRITE A STEP FIRST; PATTERN's drums' rows and KICK KEYS' the same).
+  - **The page's knobs leave the BSQ key's switch alone** (25 Dec 2026, FLEXOR's "de pouvoir les bouger", the plan's "a turn never switches anything on"): held off by its key, the value moves and the header says NOT HEARD: OFF BY
+    THE BSQ KEY; CHAOS's page the same with CHS. Where no key of the layout does it, a turn puts it back on, or nothing would. A step written, PRESETS, a copy, a clear still wake it, and so does the key itself held with its
+    own knobs (BSQ, CHS, PLY, MOD), as on 0.9.138.
   - **LOAD and COPY's knob are out** (the FX row's K4, MIX's K4 to the right; K4's `pl_load_turn`, the message PRESET EDITS NOT SAVED with them). A ready one
     touched goes on as the first empty BP by itself (`pl_keep`: KEPT AS BP3 / AMEN, its PICK with it; said for 1.3 s while the knob goes on turning,
     `pl_kept`), and the pattern has it; not for PICK (one for them all, saved), nor CLEAR (PRESET BACK). MIX K4 is CLEAR alone, five detents left.
@@ -240,8 +244,10 @@
   WHERE (EVOLVE, TARGET, WHERE), FILL (FILL, EVERY, LENGTH, LANDS); a fourth, GENERATOR, only while a save has it (`ch_here`: CMPLX or FILL above 0; both at 0 it
   leaves at the next part, never under the hand). The door `CH_DOOR`, the settings by name (`CHK_*`, one table each: `CH_NAME`, `CH_LIST`, `CH_TOP`, `chk_at`), ui/global.c.
   - TWIST is CHAOS+'s COLOR, FILL is SHRED's MOVE, LANDS its WHERE. TEST 1 had CHAOS ROLLS FILL SEED on one page.
-  - **What waits** (`ch_wait`, read out of brk.c `ch_apply`): TWIST needs CHAOS above 0; SEED, EVOLVE, TARGET need CHAOS or ROLLS, or SHUFFLE as the fill (its order is SEED's);
-    WHERE those, or a style's MATH; EVERY, LENGTH, LANDS a FILL; and SHUFFLE waits for nobody: it is always a whole bar, at the bar (LENGTH and LANDS unread).
+  - **What isn't heard** (`ch_wait`, read out of brk.c `ch_apply`; they turn and say so since 25 Dec 2026: NOT HEARD: CHAOS IS OFF: HOW MUCH, K1, FILL IS OFF: K1, OFF BY THE CHS KEY; ui.md, *A knob turns*): TWIST needs CHAOS above
+    0; SEED, EVOLVE, TARGET need CHAOS or ROLLS, or SHUFFLE as the fill (its order is SEED's); WHERE those, or a style's MATH; EVERY, LENGTH, LANDS a FILL. SHUFFLE needs nobody: it is always a whole bar, at the
+    bar, so LENGTH and LANDS are refused with it (grey: SHUFFLE IS A WHOLE BAR), on the page and under the SHR key held.
+    A new FM-1 has CHAOS at 40 % with its key's switch off (factory.c `fact_chaos`): CHAOS turned there moves, and says OFF BY THE CHS KEY, until CHS is pressed.
   - **SHUFFLE is the same every loop**, not a surprise: the same throw of the dice as CHAOS, so SEED changes it (heard: bar k against bar k + 2 as alike as the bare loop's).
   - MATH and SHIFT have no knob: the styles ODD METER, GLITCH, FILLS, ODD 7, ODD 3 bring them. CHAOS turned to OFF puts them out too, or an odd meter would have been left
     playing with everything at OFF. While it plays the page says so where ON stands: ODD 5, ON (MATH's number: an older save may have it alone, with CHAOS at OFF; one click left
