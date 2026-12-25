@@ -16,8 +16,9 @@
     nothing), to do once more when the steps are merged, and whenever the code has moved a lot. kpx_at, k2_at, kme_at (a kick's settings found) were copied into every page of the KICK: 1.4 KB of it.
   - *The built-in breaks' slots without a slice table: -716 B*, 132 B less for each break more (brk_bank.h `CH_BANK_SLOT`, app.c `slot_cut`: all on the even grid, worked out; one break
     off the grid and prep_breaks.py keeps every table).
-  - **Reserves measured, not taken** (each FLEXOR's or the main session's to say): (1) every text in the packed RAM image: **-8,188 B of flash for 15,520 of SRAM** (it leaves 14.5 KB): the
-    string literals given to .data in size_pass.py, a text that ends another read inside it, so they are packed with the start's RAM images; no code changes. (2) The breaks' ADPCM nibbles
+  - **Reserves measured, not taken** (each FLEXOR's or the main session's to say): (1) the texts in the packed RAM image: a number in tools/size_pass.py,
+    `RAM_TEXTS`, 0 today: 20000 (all of them) **-8,636 B of flash for 15,776 of SRAM**, 8000 -4,676 B for 7,968 (measured on the steps of TEST 4 put together); a text that ends another is read
+    inside it; no code changes; to be started once on an FM-1 before a release. (2) The breaks' ADPCM nibbles
     chosen by ear: -15,344 B on five breaks, today's reader; the sound changes a little, so only once FLEXOR has heard it (they said no to it unheard, 20 Dec 2026). (3) The same samples by a range
     coder: -17,950 B on five, but a decoder seven times slower at a break change. (4) fm1-base's cold functions in the outline pass: -1,488 B, the code that starts and saves an FM-1: last.
   - *Looked for and not there*: near copies in the whole image, 1,246 B at most in nine families; tables that could be smaller: after the bank, the wavetable, the splash and the faces none

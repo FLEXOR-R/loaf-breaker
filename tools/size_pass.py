@@ -33,6 +33,10 @@ round and alone, on this unit's own object (many a build: those whose callers ha
 from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
 size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
 
+RAM_TEXTS (25 Dec 2026): a reserve, 0 today: nothing done. The bytes of SRAM the app's texts may take, the longest first: a text there is stored
+LZMA-packed with the start's RAM images (fm1.toml boot_pack), and no code changes. All of them (20000): the image -8,636 B, the SRAM 15,776
+less; 8000: -4,676 B for 7,968 (the steps of TEST 4 together). SIZE_PASS_RAM_TEXTS=N ./build.sh measures another number.
+
   size_pass.py IN.ll OUT.ll [UNIT]
 """
 import os
@@ -47,6 +51,9 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
+RAM_TEXTS = 0
+TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
+TEXT_AT = re.compile(r"getelementptr inbounds \(\[\d+ x i8\], \[\d+ x i8\]\* (@\.str(?:\.\d+)?), i32 0, i32 (\d+)\)")
 OUT_TOO = {"ag_ps", "apply_flush", "bch_bars_of", "bk_more_turn", "bk_more_value", "bmx_from_fx", "brk_mb_db24",
            "chain_len16", "chain_name", "chain_picture", "chain_poll", "co_put", "ctl_input", "ctl_midi", "dk_pic",
            "draw_help", "draw_vinyl", "draw_wave", "edx_bank", "edx_sysex", "edx_vedit", "ext_fit", "fx_mem_put", "fx_reset",
@@ -99,6 +106,37 @@ def audio_path(lines, fns, app):
     return hot
 
 
+def ram_texts(lines, room):
+    """RAM_TEXTS: the texts into .data, the longest first, while they fit in `room` bytes. One that ends another is read inside it (the linker
+    does that for the flash's, not for .data's), if nothing takes it but by its address."""
+    texts, at = {}, {}
+    for i, ln in enumerate(lines):
+        m = TEXT.match(ln)
+        if m:
+            t = re.sub(r"\\([0-9A-Fa-f]{2})", lambda x: chr(int(x[1], 16)), m[3]) if m[3] is not None else "\0" * int(m[2])
+            texts[m[1]], at[m[1]] = t, i
+    rest = "\n".join(TEXT_AT.sub("", ln) for ln in lines if not TEXT.match(ln))
+    odd, ends, put, inside = set(re.findall(r"@\.str(?:\.\d+)?\b", rest)), {}, 0, {}
+    for n in sorted(texts, key=lambda n: (-len(texts[n]), at[n])):
+        t = texts[n]
+        if t in ends and n not in odd:
+            inside[n] = ends[t]
+            lines[at[n]] = ""
+        elif put + len(t) <= room:
+            put += len(t)
+            lines[at[n]] = lines[at[n]].replace(", align 1", ', section ".data.texts", align 1')
+            for k in range(len(t)):
+                ends.setdefault(t[k:], (n, k))
+
+    def inner(m):
+        if m[1] not in inside:
+            return m[0]
+        n, k = inside[m[1]]
+        return f"getelementptr inbounds ([{len(texts[n])} x i8], [{len(texts[n])} x i8]* {n}, i32 0, i32 {k + int(m[2])})"
+    lines[:] = [TEXT_AT.sub(inner, ln) if "@.str" in ln else ln for ln in lines]
+    print(f"  ok    size_pass: {put} B of texts in the packed RAM image, {len(inside)} more read inside them")
+
+
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     unit = sys.argv[3] if len(sys.argv) > 3 else None
@@ -137,6 +175,9 @@ def main():
             continue
         lines[i] = re.sub(r" (#\d+)([^{]*\{\s*)$", r" noinline \1\2", lines[i])
         n += 1
+    room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS))
+    if room:
+        ram_texts(lines, room)
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "
           "callers")
