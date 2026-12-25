@@ -128,7 +128,9 @@ release REC
 wait 300
 expect pattern 0
 at BRK_SEQ
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 300
 expect page 0
 # REC + K1-K4 the same for every kick (FLEXOR: "généraux et ne dépendent pas d'un kick"; SEL + K1-K4 each kick's own):

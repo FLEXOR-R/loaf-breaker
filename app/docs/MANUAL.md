@@ -66,7 +66,7 @@ memory blank for it.
 | 16 white keys | The break's 16 slices; the steps on SEQ, the effects on ARP |
 | 11 black keys | Live effects and switches, a function each (§5) |
 | HOME, EDIT, SEQ, ENV, FX, LFO, ARP, GLO | The eight pages (§3). The one you are on is lit |
-| SELECT | The tabs on top of the screen, on every page |
+| SELECT | On HOME, the tempo. On every other page, the tabs on top of the screen |
 | ALGORITHM | What is under the tabs: the page's parts or rows. A page without any: the break |
 | PRESETS | A ready one of what the page shows (a kick, a drum, a drop, an effect); elsewhere, the pattern |
 | K1–K4 | The four cards at the foot of the screen |
@@ -127,12 +127,14 @@ Eight buttons, a row of tabs each. Nothing is behind a long press.
 | ARP | EFFECTS, KEYS, KNOBS (§6); MOTION, once something is recorded there |
 | GLO | SYNC, SETUP, SCREEN, RESET (§13) |
 
-A button pressed again goes to its next tab. **HOME** goes to PERFORM from anywhere, and from PERFORM to KICKS and back.
+A button pressed again goes to its next tab. **HOME** goes to PERFORM from anywhere, then on through its five tabs; held half a second,
+straight back to PERFORM. **HOME held + SELECT** walks them both ways.
 **EDIT** goes round the kick, the drums and the break, each on the tab you left it on.
 
 ### The same on every page
 
-- **SELECT** turns the tabs, **ALGORITHM** what is under them, round, both ways. Where a tab has nothing under it (PERFORM,
+- **On HOME, SELECT is the tempo**: tempo, break and pattern are the three wheels, with nothing to hold.
+- **SELECT** turns the tabs of every other page, **ALGORITHM** what is under them, round, both ways. Where a tab has nothing under it (PERFORM,
   KICKS, SPLIT, LFO, SPACE) ALGORITHM is the break.
 - **PRESETS** is a ready one of what you see, or the pattern: the ones you wrote, one empty after them, then the chains.
 - **The white keys play slices**, but on a row of steps, KICKS, ARP's EFFECTS, KICK KEYS and SYNC (a tap tempo).
@@ -148,7 +150,7 @@ says what it does with each, and on this page.
 
 | | alone | SEL + | REC + |
 | --- | --- | --- | --- |
-| SELECT | The tabs | The tempo | BREAK TIME |
+| SELECT | The tempo on HOME, the tabs elsewhere | The tempo | BREAK TIME |
 | ALGORITHM | The parts, or the break | The break | The BRK SEQ pattern |
 | PRESETS | A ready one, or the pattern | The kick (on EDIT's KICK, the pattern) | The pattern |
 | K1–K4 | The four cards | Four settings of the kick | Four more |
@@ -177,8 +179,8 @@ on OFF.
 
 ## 4. HOME: playing the break
 
-**HOME** is where you play. PERFORM and KICKS are one press apart; SPLIT, BRK SEQ and CHAOS make the break say something else.
-On PERFORM, KICKS and SPLIT, **ALGORITHM** is the break and **PRESETS** the pattern.
+**HOME** is where you play. **HOME** again goes through its tabs: PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS.
+**SELECT** is the tempo, 1 BPM a click. On PERFORM, KICKS and SPLIT, **ALGORITHM** is the break and **PRESETS** the pattern.
 
 ### PERFORM
 
@@ -227,7 +229,7 @@ loop without a gap. Stopped, at once. Two bars each, at your tempo:
 Then **your own**, sent from the site (§14). **OCT−** and **OCT+** pitch the break; it is back at 0 at every power-on. How it
 stretches, and how the next one comes in, is EDIT › BREAK (§10).
 
-**The tempo** is **SEL + SELECT**, on any page, 40 to 300 (GLO › SYNC for tenths, and to tap it). **BREAK TIME**, **REC +
+**The tempo** is **SELECT** on HOME, **SEL + SELECT** on any page, 40 to 300 (GLO › SYNC for tenths, and to tap it). **BREAK TIME**, **REC +
 SELECT**, puts the break at another speed while the kick stays: HALF, a 115 break under a 230 kick; HALF FAST, the same with
 BRK SEQ and its rolls twice as busy; DOUBLE, a 115 kick under a 230 break.
 
@@ -976,7 +978,8 @@ out back to the FM-1 for the lights.
 | --- | --- |
 | SEL, REC, tapped | The card: what it does with each wheel, knob and key |
 | SEL twice, REC twice | Held for you, blinking; once more frees it |
-| SEL + SELECT | The tempo |
+| SELECT on HOME, SEL + SELECT anywhere | The tempo |
+| HOME held + SELECT | HOME's tabs |
 | SEL + ALGORITHM | The break |
 | SEL + PRESETS | The kick; on EDIT's KICK, the pattern |
 | SEL + K1–K4 | Four settings of the kick |
@@ -985,7 +988,7 @@ out back to the FM-1 for the lights.
 | REC + PRESETS | The pattern |
 | REC + K1–K4 | Four more settings |
 | SEL or REC + a black key | Its second, its third function |
-| HOME | PERFORM; there, KICKS and back |
+| HOME | PERFORM; there, its next tab; held, PERFORM again |
 | SEL + HOME | The page's other view: PERFORM's slices or the mix scrolling in, KICKS' tiles or the mix, BRK SEQ's one bar or two |
 | HOME held + PLAY | From bar 1 |
 | EDIT again | The drums, the break, the kick |

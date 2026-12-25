@@ -68,21 +68,38 @@ midi USB 80 26 00
 wait 1000
 expect playing 1
 # (19 Dec 2026, FLEXOR, the CUSTOMs: "pour changer le BPM, ce soit SEL + Select ... la molette select ... dans Home ...
-# naviguer dans les différents onglets"): SELECT on HOME its tabs (KICKS right of PERFORM), SEL + SELECT the tempo
+# naviguer dans les différents onglets"); 25 Dec 2026, the last word: "sur le menu Home il y ait quand même un BPM accessible facilement": SELECT on
+# HOME the tempo, HOME held + SELECT its tabs (KICKS right of PERFORM), SEL + SELECT the tempo anywhere
 tap PLAY
 wait 200
 tap HOME
 wait 300
 expect page 0
 expect hpos 1
+press HOME
+wait 20
 turn SELECT 1 10
+release HOME
 wait 200
 expect hpos 9
+press HOME
+wait 20
+turn SELECT -1 10
+release HOME
+wait 200
+press HOME
+wait 20
+turn SELECT 1 10
+release HOME
+wait 200
+expect hpos 9
+expect tempo10 1700
 turn SELECT -1 10
 wait 200
+expect tempo10 1690
+expect hpos 9
 turn SELECT 1 10
 wait 200
-expect hpos 9
 expect tempo10 1700
 press SEL
 turn SELECT 1 10
@@ -134,8 +151,10 @@ key b10 up
 tap PLAY
 wait 300
 # (21 Dec 2026, FLEXOR: "sur home dans les custom rec et select me font me déplacer dans les onglets mais il faut que ça
-# fasse break time"): REC + SELECT BREAK TIME on HOME's tabs too, the tab kept; SELECT alone the tabs
-tap HOME
+# fasse break time"): REC + SELECT BREAK TIME on HOME's tabs too, the tab kept; SELECT alone the tempo (25 Dec)
+press HOME
+wait 450
+release HOME
 wait 300
 expect hpos 1
 expect bhalf 0
@@ -148,7 +167,10 @@ wait 300
 expect bhalf 3
 expect hpos 1
 expect reclock 0
+press HOME
+wait 20
 turn SELECT 1 10
+release HOME
 wait 200
 expect hpos 9
 press REC

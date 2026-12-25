@@ -7,9 +7,7 @@ wait 4200
 expect alien 0
 tap HOME
 wait 200
-press SEL
 turn SELECT 5 10   # (the tempo)
-release SEL
 wait 200
 expect tempo10 1750
 tap SAVE

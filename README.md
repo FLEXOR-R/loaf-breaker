@@ -122,7 +122,7 @@ Eight buttons, a row of tabs each; the button again is its next tab.
 | --- | --- |
 | White keys 1–16 | The break's slices. **Hold one and it loops**, K1–K4 its length, pitch, way and fade. On SEQ, the steps; on HOME's KICKS, sixteen rhythms of the kick; on ARP, sixteen effects |
 | Black keys 1–11 | A function each, on while held or latched, K1–K4 its settings meanwhile; another with SEL, another with REC |
-| SELECT | The tabs · with SEL, the tempo · with REC, BREAK TIME |
+| SELECT | On HOME, the tempo; elsewhere, the tabs · with SEL, the tempo · with REC, BREAK TIME |
 | ALGORITHM | What is under the tab; a page without parts: the break · with SEL, the break · with REC, the BRK SEQ pattern |
 | PRESETS | A ready one of what you see, or the pattern · with SEL, the kick · with REC, the pattern |
 | K1–K4 | The four cards at the foot · with SEL, four settings of the kick · with REC, four more |

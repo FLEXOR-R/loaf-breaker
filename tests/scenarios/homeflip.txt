@@ -1,5 +1,5 @@
-# HOME (24 Dec 2026, SPEC 2.1): alone, PERFORM, from another button's page and from its row's other tabs; on PERFORM, KICKS; on KICKS, PERFORM.
-# A second press less than 300 ms after the one that came changes nothing: two in a hurry land on PERFORM. SEL + HOME the page's other
+# HOME (24 Dec 2026, SPEC 2.1): alone, PERFORM, from another button's page and from its row's other tabs; again, the next of its five tabs, round;
+# held 0.4 s, PERFORM (25 Dec 2026). A second press less than 300 ms after the one that came from another page changes nothing: PERFORM. SEL + HOME the page's other
 # view, kept with SAVE. PERFORM's four knobs, its wheels, its slices. PRESETS' short wheel: a pattern whose own KICK, BREAK or BRK SEQ is
 # all it has is a stop.
 #   app/build/host/loaf-breaker_host tests/scenarios/homeflip.txt app/build/scenarios
@@ -10,7 +10,9 @@ at PERFORM
 tap HOME
 wait 400
 at KICKS
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 400
 at PERFORM
 expect_text PERFORM
@@ -38,24 +40,66 @@ at PERFORM
 tap HOME
 wait 400
 at KICKS
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 400
 at PERFORM
 
 # from this row's other tabs
+press HOME
+wait 20
 turn SELECT 3 30
+release HOME
 wait 100
 at BRK_SEQ
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 100
 at PERFORM
+# again and again: the five, round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SELECT alone the tempo
 tap HOME
 wait 100
-at PERFORM
-turn SELECT -1 30
+at KICKS
+tap HOME
+wait 100
+at SPLIT
+tap HOME
+wait 60
+tap HOME
 wait 100
 at CHAOS
 tap HOME
+wait 100
+at PERFORM
+press HOME
+wait 450
+turn SELECT 2 30
+release HOME
+wait 100
+at SPLIT
+press HOME
+wait 60
+turn SELECT -2 30
+release HOME
+wait 100
+at PERFORM
+expect tempo10 1700
+turn SELECT 2 30
+wait 100
+at PERFORM
+expect tempo10 1720
+turn SELECT -2 30
+press HOME
+wait 20
+turn SELECT -1 30
+release HOME
+wait 100
+at CHAOS
+press HOME
+wait 450
+release HOME
 wait 400
 at PERFORM
 
@@ -121,7 +165,10 @@ release SEL
 wait 100
 expect kkview 2
 at KICKS
+press HOME
+wait 20
 turn SELECT 2 30
+release HOME
 wait 100
 at BRK_SEQ
 press SEL

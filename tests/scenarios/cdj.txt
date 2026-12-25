@@ -52,7 +52,9 @@ pix keep
 wait 200
 pix other THE WAVE, IT SCROLLS
 shot c_cdj_kicks.png
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 500
 at PERFORM
 expect hblocks 0

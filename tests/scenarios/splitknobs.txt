@@ -4,11 +4,12 @@
 # the same B back, so that a turn right never reached the breaks after it. Off, K2 gets B ready and nothing is heard.
 #   app/build/host/loaf-breaker_host tests/scenarios/splitknobs.txt app/build/scenarios
 wait 4200
-press SEL
 turn SELECT -20 5
-release SEL
 expect tempo10 1500
+press HOME
+wait 20
 turn SELECT 2 20
+release HOME
 wait 300
 expect page 12
 expect split 0

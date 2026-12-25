@@ -34,7 +34,6 @@ TOUCH "PRESETS PUTS AN EFFECT HERE"   # an empty slot's sentence: PRESETS drawn 
 TOUCH "REC + SELECT"         # the hint past 200, and what a hand is told of SELECT after WHAT'S NEW: SELECT drawn as the button it is (key_tok)
 TOUCH "THE TEMPO: SEL + SELECT"
 TOUCH "TURN ALGORITHM"     # the TUTORIAL's lines (25 Dec 2026): the button drawn as it is, black on white (key_tok)
-TOUCH "HOLD SEL, TURN SELECT"
 TOUCH "TURN SELECT"
 TOUCH "TURN PRESETS"
 TOUCH "K2: THE KICK'S"

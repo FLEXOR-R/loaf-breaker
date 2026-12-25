@@ -30,7 +30,9 @@ expect hblocks 1
 texts
 tap HOME
 wait 300
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 600
 at PERFORM
 shot slicekeep.png

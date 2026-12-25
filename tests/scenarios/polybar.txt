@@ -50,19 +50,21 @@ turn ALGO -5 10
 wait 100
 expect plrow 4
 # SELECT: another tab, and back: the row left
+press HOME
+wait 20
 turn SELECT 1 10
+release HOME
 wait 100
 at CHAOS
+press HOME
+wait 20
 turn SELECT -1 10
+release HOME
 wait 100
 at BRK_SEQ
 expect plrow 4
 # the tempo still on SEL + SELECT
-press SEL
-wait 40
 turn SELECT 2 10
-wait 100
-release SEL
 wait 100
 at BRK_SEQ
 expect tempo10 1720

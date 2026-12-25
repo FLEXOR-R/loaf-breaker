@@ -8,9 +8,7 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/chainthen.txt app/build/scenarios
 wait 4200
 # 150 BPM: a 16th is 100 ms, a pattern 3.2 s. P1 to P4 with a kick of their own
-press SEL
 turn SELECT -20 5
-release SEL
 expect tempo10 1500
 scene 1 4 0
 scene 2 5 0

@@ -8,9 +8,7 @@
 wait 4200
 tap HOME
 wait 300
-press SEL
 turn SELECT -110 300   # (the tempo)
-release SEL
 wait 300
 expect tempo10 600
 press REC

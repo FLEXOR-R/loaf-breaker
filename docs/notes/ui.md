@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **HOME'S THREE WHEELS: THE TEMPO, THE BREAK, THE PATTERN** (25 Dec 2026, branch next, VERSION 6; FLEXOR: "Avec le nouveau système de navigation, le problème c'est que on a perdu en
+  fonctionnalité sur le menu Home, c'est-à-dire par exemple le BPM simplement avec le knob Select ... Il faudrait trouver un arrangement en fait pour que sur le menu Home il y ait quand
+  même un BPM accessible facilement et rapidement ... pour un nouvel utilisateur c'est pas forcément bien"). It ends, for HOME alone, "SELECT the tabs on every page": on its five tabs
+  SELECT is the tempo (main.c `enc_one`), SEL + SELECT the tempo anywhere, HOME held + SELECT the tabs both ways (their rule of 4 Dec 2026, kept; it ends, on the CUSTOMs too, that of 19 Dec: SELECT HOME's tabs, SEL + SELECT the BPM), REC + SELECT BREAK TIME. HOME again is the
+  next of the five, as every button (was PERFORM, KICKS and back); held 0.4 s and let go, PERFORM. What HOME had and lost with the one row of tabs is so back: tempo, tabs by HOME
+  held. TABS / THE TEMPO: SEL + SELECT (`tabs_say`) is out. Scenarios homeflip, hometabs, doors, sellock, whatsnew.
 - **What every page has** (24 Dec 2026, the next LOAF BREAKER, step S1d; FLEXOR: "Select pour les onglets du haut, Algorithme pour les onglets du bas, c'est un
   truc que j'aime bien, donc si on pouvait garder ce genre de navigation et un truc logique et uniforme partout, ce serait bien"). One row of tabs a button, no second page,
   nothing behind a long press (LFO held with K1-K4 stays: LEVELS from anywhere).

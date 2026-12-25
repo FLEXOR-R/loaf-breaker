@@ -14,44 +14,74 @@ trial 1
 pg PERFORM
 wait 40
 at PERFORM
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at KICKS
 expect ptop 88
 expect pend 192
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at SPLIT
 expect ptop 88
 expect pend 192
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at BRK_SEQ
 expect ptop 64
 expect pend 206
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at CHAOS
 expect ptop 88
 expect pend 174
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at PERFORM
 expect ptop 88
 expect pend 192
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at CHAOS
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at BRK_SEQ
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at SPLIT
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at KICKS
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at PERFORM
 # EDIT, the KICK
@@ -612,7 +642,10 @@ turn K1 1
 tapkey w2
 wait 300
 expect tin 201
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 expect tin 300
 # PRESETS and ALGORITHM: asked first; left, the pattern (on SEQ the empty ones too) and, on a tab of one part, the break
@@ -806,10 +839,16 @@ wait 40
 tapkey w0
 wait 40
 at KICKS 0
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at CHAOS 1
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at CHAOS 1
 # the lights: a key lit, one half lit, one dark whatever GLOW, the others at rest; the page's button

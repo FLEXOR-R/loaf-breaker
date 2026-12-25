@@ -13,22 +13,21 @@ expect sel_lock 1
 turn SELECT -1 10
 wait 100
 expect tempo10 1690
+expect hpos 1
 expect kick_dj 0
 shot sel_locked.png
 tap SEL
 wait 600
 expect sel_lock 0
 expect page 0
-turn SELECT 1 10
+turn SELECT -1 10   # (HOME: the tempo without it too)
 wait 100
-expect tempo10 1690
-expect hpos 9   # (the next tab, KICKS)
-press SEL
-turn SELECT 1 10
-release SEL
+expect tempo10 1680
+expect hpos 1
+turn SELECT 2 10
 wait 100
 expect tempo10 1700
-expect hpos 9
+expect hpos 1
 tap SEL
 wait 600
 expect sel_lock 0

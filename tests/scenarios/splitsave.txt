@@ -3,7 +3,10 @@
 # after a restart (the engine played HALF until a split setting was touched: spheard, the one the engine plays).
 #   app/build/host/loaf-breaker_host tests/scenarios/splitsave.txt app/build/scenarios
 wait 4200
+press HOME
+wait 20
 turn SELECT 2 40
+release HOME
 wait 300
 at SPLIT
 turn K1 1 10

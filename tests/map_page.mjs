@@ -22,10 +22,11 @@ function note(m, as) {
   seen.set(a, s);
   return m;
 }
+const tab1 = (m, d) => go(m.btn === "HOME" ? `press HOME\nwait 20\nturn SELECT ${d}\nrelease HOME` : `turn SELECT ${d}`);   // (HOME's SELECT is the tempo: HOME held, its tabs)
 async function tabTo(btn, tab, part) {               // as a hand gets there: the button, then SELECT, then ALGORITHM
   let m = await go(`tap ${btn}`);
   for (let i = 0; i < 3 && !m.tabs.includes(tab); i++) m = await go(`tap ${btn}`);
-  for (let i = 0; i < 12 && m.tab !== tab; i++) m = await go(`turn SELECT ${m.tabs.indexOf(tab) < m.on ? -1 : 1}`);
+  for (let i = 0; i < 12 && m.tab !== tab; i++) m = await tab1(m, m.tabs.indexOf(tab) < m.on ? -1 : 1);
   for (let i = 0; part && i < 14 && m.part !== part; i++) m = await go("turn ALGO 1");
   if (m.tab !== tab || (part && m.part !== part)) fall(`${btn} › ${tab}${part ? " › " + part : ""}: not reached (${at(m)})`);
   return m;
@@ -35,9 +36,9 @@ async function wheel(line, n, as) { let m; for (let i = 0; i < n; i++) m = note(
 // 1. every tab and every part, once
 for (const b of ["HOME", "EDIT", "EDIT", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP", "GLO"]) {
   let m = await go(`tap ${b}`);
-  for (let i = 0; i < 12 && m.on; i++) m = await go("turn SELECT -1");
+  for (let i = 0; i < 12 && m.on; i++) m = await tab1(m, -1);
   for (let t = 0; t < m.tabs.length; t++) {
-    if (t) m = await go("turn SELECT 1");
+    if (t) m = await tab1(m, 1);
     const first = m.part, rows = m.btn === "SEQ" && m.tab === "PATTERN" ? 14 : m.tab === "BRK SEQ" ? 11 : 0;
     note(m);
     if (rows) await wheel("turn ALGO 1", rows);
@@ -63,7 +64,7 @@ await tabTo("EDIT", "PRESET", "SOUND"); await survey(); await tabTo2("PRESET", "
 for (let i = 0; i < 6; i++) { await go("turn K3 1"); note(await tabTo2("ATTACK", "PUNCH")); await tabTo2("PRESET", "SOUND"); }
 for (let i = 0; i < 4; i++) { await go("turn K4 1"); note(await tabTo2("ATTACK", "HIT")); await tabTo2("PRESET", "SOUND"); }
 for (let i = 0; i < 11; i++) { await go("turn K2 1"); note(await tabTo2("BODY", "SUB")); await tabTo2("PRESET", "SOUND"); }
-async function tabTo2(tab, part) { let m = await fm1.page(); for (let i = 0; i < 8 && m.tab !== tab; i++) m = await go(`turn SELECT ${m.tabs.indexOf(tab) < m.on ? -1 : 1}`); for (let i = 0; i < 10 && m.part !== part; i++) m = await go("turn ALGO 1"); return m; }
+async function tabTo2(tab, part) { let m = await fm1.page(); for (let i = 0; i < 8 && m.tab !== tab; i++) m = await tab1(m, m.tabs.indexOf(tab) < m.on ? -1 : 1); for (let i = 0; i < 10 && m.part !== part; i++) m = await go("turn ALGO 1"); return m; }
 await tabTo2("TAIL", "TAIL"); await wheel("turn K1 1", 4);
 await tabTo2("EQ", "KICK EQ"); await wheel("turn K4 1", 3);
 {                                                    // MORE: its settings, and the pages they have while the kick uses them

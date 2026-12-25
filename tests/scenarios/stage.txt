@@ -53,7 +53,11 @@ wait 160
 expect brk 0
 at PERFORM
 press SEL
+release SEL
+wait 20
 turn SELECT 7
+press SEL
+wait 20
 turn ALGO 1
 turn PRESET 1
 release SEL
@@ -62,7 +66,11 @@ expect tempo10 1770
 expect brk 1
 expect kslot 4
 press SEL
+release SEL
+wait 20
 turn SELECT -7
+press SEL
+wait 20
 turn ALGO -1
 turn PRESET -1
 release SEL
@@ -95,7 +103,10 @@ expect help 0
 expect recording 0
 at PERFORM
 texts
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 200
 at KICKS 0
 expect title 1
@@ -112,7 +123,11 @@ wait 160
 expect brk 0
 at KICKS
 press SEL
+release SEL
+wait 20
 turn SELECT 7
+press SEL
+wait 20
 turn ALGO 1
 turn PRESET 1
 release SEL
@@ -121,7 +136,11 @@ expect tempo10 1770
 expect brk 1
 expect kslot 4
 press SEL
+release SEL
+wait 20
 turn SELECT -7
+press SEL
+wait 20
 turn ALGO -1
 turn PRESET -1
 release SEL
@@ -154,7 +173,10 @@ expect help 0
 expect recording 0
 at KICKS
 texts
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 200
 at SPLIT 0
 expect title 1
@@ -171,7 +193,11 @@ wait 160
 expect brk 0
 at SPLIT
 press SEL
+release SEL
+wait 20
 turn SELECT 7
+press SEL
+wait 20
 turn ALGO 1
 turn PRESET 1
 release SEL
@@ -180,7 +206,11 @@ expect tempo10 1770
 expect brk 1
 expect kslot 4
 press SEL
+release SEL
+wait 20
 turn SELECT -7
+press SEL
+wait 20
 turn ALGO -1
 turn PRESET -1
 release SEL
@@ -213,7 +243,10 @@ expect help 0
 expect recording 0
 at SPLIT
 texts
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 200
 at BRK_SEQ 0
 expect title 1
@@ -234,7 +267,11 @@ wait 700
 pix other BRK_SEQ
 at BRK_SEQ
 press SEL
+release SEL
+wait 20
 turn SELECT 7
+press SEL
+wait 20
 turn ALGO 1
 turn PRESET 1
 release SEL
@@ -243,7 +280,11 @@ expect tempo10 1770
 expect brk 1
 expect kslot 4
 press SEL
+release SEL
+wait 20
 turn SELECT -7
+press SEL
+wait 20
 turn ALGO -1
 turn PRESET -1
 release SEL
@@ -276,7 +317,10 @@ expect help 0
 expect recording 0
 at BRK_SEQ
 texts
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 200
 at CHAOS 0
 expect title 1
@@ -295,7 +339,11 @@ wait 160
 at CHAOS 0
 expect brk 0
 press SEL
+release SEL
+wait 20
 turn SELECT 7
+press SEL
+wait 20
 turn ALGO 1
 turn PRESET 1
 release SEL
@@ -304,7 +352,11 @@ expect tempo10 1770
 expect brk 1
 expect kslot 4
 press SEL
+release SEL
+wait 20
 turn SELECT -7
+press SEL
+wait 20
 turn ALGO -1
 turn PRESET -1
 release SEL
@@ -337,28 +389,52 @@ expect help 0
 expect recording 0
 at CHAOS
 # round, and back, a detent a tab, none lost
+press HOME
+wait 20
 turn SELECT 1
+release HOME
 wait 40
 at PERFORM
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at CHAOS
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at BRK_SEQ
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at SPLIT
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at KICKS
+press HOME
+wait 20
 turn SELECT -1
+release HOME
 wait 40
 at PERFORM
+press HOME
+wait 20
 turn SELECT 16 4
+release HOME
 wait 60
 at KICKS
+press HOME
+wait 20
 turn SELECT -11 4
+release HOME
 wait 60
 at PERFORM
 

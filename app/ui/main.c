@@ -604,8 +604,8 @@ static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT
     uint32_t r = pg_row();
     return ROW[r].door == D_KP && r != R_KFX;
 }
-static uint32_t home_in;                 /* (when HOME last changed the page, ms: two presses in a hurry land where the first did) */
-static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent: SEL + SELECT, any page */
+static uint32_t home_in, home_dn;        /* (when HOME brought its page from another, ms: a second press in the same hurry is none; HOME down) */
+static void tempo_turn(int32_t d)        /* the tempo, 1 BPM a detent: SELECT on HOME, SEL + SELECT anywhere */
 {
     char t[16];
     if (ext_active()) {
@@ -667,15 +667,15 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
     }
     switch (k) {                         /* THE ONE TABLE (SPEC 1.1), the same on every page; the page's own rows and its ready ones by its
                                           * line, ui/page.c */
-    case EN_SELECT:
-        if (sel)
+    case EN_SELECT:                      /* (25 Dec 2026, FLEXOR: "sur le menu Home il y ait quand même un BPM accessible facilement et rapidement":
+                                          * on HOME's five tabs the tempo, HOME held the tabs, their choice of 4 Dec; on the others the tabs; SEL + SELECT the tempo anywhere) */
+        if (sel || (ROW[pg_row()].btn == B_HOME && !(btn >> B_HOME & 1u) && !rec))
             tempo_turn(d);
         else if (rec)
             hset_turn(3, d);             /* (4 Dec 2026, FLEXOR: BREAK TIME, right HALF then HALF FAST, left NORMAL) */
         else {
             pg_tab(d);
             ui.home_combo = 1u;          /* (HOME held: its release no page) */
-            tabs_say();
         }
         return;
     case EN_ALGO:
@@ -1407,7 +1407,8 @@ static void input(void)
         bdn &= ~pg_sel(bdn, (int)sel_now);
     row = pg_row();
     on = ROW[row].btn;
-    if (bdn & 1u << B_HOME) {            /* HOME: PERFORM; on PERFORM, KICKS, and back. SEL + HOME: the page's other view */
+    if (bdn & 1u << B_HOME) {            /* HOME: PERFORM; again, the next tab, as every button; held 0.4 s, PERFORM. SEL + HOME: the page's other view */
+        home_dn = now;
         if (on != B_HOME) {
             home_in = now;
             pg_go(pg_there(R_PF) ? R_PF : R_KK, PG_LEFT);
@@ -1418,10 +1419,12 @@ static void input(void)
     }
     if (ui.home_hold && !(btn & 1u << B_HOME)) {
         ui.home_hold = 0u;
-        if (!ui.home_combo && now - home_in >= 300u) {   /* (two presses in a hurry: one) */
-            home_in = now;
-            pg_go((pg_row() == R_PF && pg_there(R_KK)) || !pg_there(R_PF) ? R_KK : R_PF, PG_LEFT);
-        }
+        if (ui.home_combo || now - home_in < 300u)
+            ;                            /* (two presses in a hurry from another page: one) */
+        else if (now - home_dn >= 400u && pg_there(R_PF))
+            pg_go(R_PF, PG_LEFT);
+        else
+            pg_tab(1);
     }
     if (bdn & 1u << B_GLO && !rst_confirm()) {   /* (LOAF BREAKER, 0.239: RESET's five clicks done: GLO resets) */
         if (on == B_GLO)

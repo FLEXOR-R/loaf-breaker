@@ -193,6 +193,43 @@ static void perc_go(uint32_t v, uint32_t m)   /* (the drum's memory m in hand, t
     dr_own[v].kept = 0u;
 }
 static uint32_t perc_next(uint32_t v, int32_t d) { return *perc_slot(v) % PERC_MEMS + (d > 0 ? 1u : PERC_MEMS - 1u); }
+/* A DRUM TURNED IS HEARD (25 Dec 2026): a new FM-1 has no pattern written, and its snare's knobs were silent. While it plays and the pattern in hand has no
+ * step of this drum, a hand's turn on its page plays it once, 80 ms after the last detent (each 250 ms of a long turn). Stopped: white keys 2 to 4 */
+#ifdef PLAT_HOST
+static uint32_t dr_heard;                /* (how many so far: the tests) */
+#endif
+static uint32_t dr_due, dr_due0;         /* (when, 0 none; the first detent's) */
+static uint32_t dr_wrote(uint32_t v)     /* (the pattern in hand has a step of it) */
+{
+    uint32_t i, pk = 0u;
+    for (i = 0; i < drum_bars(pat_now(), v + 1u); i++)
+        pk |= drum_bar(pat_now(), v + 1u, i);
+    return pk;
+}
+static void dr_hear(void)
+{
+    uint32_t n = plat_ms();
+    if (!playing_now() || dr_wrote(ui.pvoice % 3u))
+        return;
+    if (!dr_due)
+        dr_due0 = n;
+    dr_due = n + 80u;
+    if ((int32_t)(dr_due - dr_due0) > 250)
+        dr_due = dr_due0 + 250u;
+    dr_due |= 1u;
+}
+static void dr_hear_poll(void)
+{
+    if (!dr_due || (int32_t)(plat_ms() - dr_due) < 0)
+        return;
+    dr_due = 0u;
+    if (ROW[pg_row()].door == D_DR && playing_now()) {
+        perc_hit(ui.pvoice % 3u);
+#ifdef PLAT_HOST
+        dr_heard++;
+#endif
+    }
+}
 static void perc_mem_turn(uint32_t v, int32_t d)
 {
     char t[4];
@@ -222,6 +259,7 @@ static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' m
         perc_go(v, n);
     int_text((int32_t)(n % PERC_MEMS) + 1, t);
     app_say("KIT", t);
+    dr_hear();
     dr_lab(ui.pvoice % 3u);
     changed();
     return 1;
@@ -364,6 +402,7 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     dr_value(p, k, t);
     app_say(dr_name(p, k), t);
     changed();
+    dr_hear();
 }
 #define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))   /* (the VST's core names it) */
 
@@ -377,6 +416,7 @@ static uint8_t pw_job;
 static void pw_poll(void)
 {
     uint32_t t0 = plat_ms();
+    dr_hear_poll();
     if (!pw_job)
         return;
     if (ui.page != PG_PERC) {
@@ -417,9 +457,7 @@ static void perc_picture(int32_t top)
     t[0] = 0;
     text_cat(t, pp_now(v));
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
-    for (i = pk = 0u; i < drum_bars(pat_now(), v + 1u); i++)
-        pk |= drum_bar(pat_now(), v + 1u, i);
-    if (!pk) {                           /* (what is turned here isn't heard while this pattern plays: NO SNARE IN P1: SEQ, under the wave) */
+    if (!dr_wrote(v)) {                  /* (what is turned here is heard once, and isn't in this pattern: NO SNARE IN P1: SEQ, under the wave) */
         t[0] = 0;
         text_cat(t, "NO ");
         text_cat(t, PERC_VOICE_NAME[v]);
@@ -602,6 +640,8 @@ static int dr_cmd(const char *cmd, const char *a, const char *b)
 static int dr_probe(const char *name, int *v)   /* psn, phh, pcp: the memory each drum has in hand, 1-10; pown: SOUND's wheel is on OWN; plab: the
                                           * first byte of its LAB */
 {
+    if (!strcmp(name, "dheard"))         /* (drums heard by a turn alone, a pattern without them playing) */
+        return *v = (int)dr_heard, 1;
     static const char *const N[5] = {"psn", "phh", "pcp", "pown", "plab"};
     uint32_t i;
     for (i = 0; i < 5u; i++)

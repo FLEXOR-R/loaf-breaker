@@ -66,20 +66,20 @@ turn ALGO 1
 wait 300
 tutsay 3 OK / IT COMES AS THE LOOP ENDS
 wait 8500
-# 4: SELECT alone is the tabs, not the tempo
-tutsay 4 HOLD SEL, TURN SELECT / THE TEMPO
-turn SELECT 3 60
-wait 200
-tutsay 4 HOLD SEL, TURN SELECT / THE TEMPO
-press SEL
+# 4: SELECT, on HOME; HOME held + SELECT is the tabs
+tutsay 4 TURN SELECT / THE TEMPO
+press HOME
+wait 20
+turn SELECT 1
 wait 60
-turn SELECT 3 60
-release SEL
+turn SELECT -1
+release HOME
 wait 200
-tutsay 4 OK / SEL: A SECOND JOB FOR EACH
+tutsay 4 TURN SELECT / THE TEMPO
+turn SELECT 3 60
+wait 200
+tutsay 4 OK / ON OTHER PAGES: SEL HELD
 wait 4500
-tap HOME
-wait 400
 tutsay 5 PRESS HOME AGAIN / TO KICKS
 tap HOME
 wait 500
@@ -89,11 +89,14 @@ key w3 down
 wait 900
 key w3 up
 wait 300
-tutsay 5 OK / HOME AGAIN: THE BREAK'S KEYS
+tutsay 5 OK / HOME HELD: THE BREAK'S KEYS
 wait 4500
-tutsay 6 TURN SELECT / TO BRK SEQ
+tutsay 6 PRESS HOME AGAIN / TO BRK SEQ
 shot tut6.png
-turn SELECT 2 60
+tap HOME
+wait 200
+tutsay 6 PRESS HOME AGAIN / TO BRK SEQ
+tap HOME
 wait 300
 tutsay 6 TURN PRESETS / THE BREAK, WRITTEN AGAIN
 turn PRESET 1
@@ -165,8 +168,11 @@ tutsay 13 PRESS EDIT AGAIN / TO SNARE
 tap EDIT
 wait 500
 tutsay 13 TURN K1 / ANOTHER SNARE
+wait 1000
+expect dheard 0
 turn K1 1
 wait 200
+expect dheard 1   # (no snare in the pattern: the turn plays it)
 tutsay 13 OK / SEQ: PUT IT IN THE PATTERN
 wait 5000
 tutsay 14 PRESS FX / TO THE EFFECTS

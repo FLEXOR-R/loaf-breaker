@@ -21,8 +21,8 @@ wait 4400
 expect news 1
 expect_text ONE LOAF BREAKER, NO MODES
 expect_text EDIT HOLDS A NEW KICK ENGINE
-expect_text THE TABS, ON EVERY PAGE
-expect_text SEL + SELECT: THE TEMPO
+expect_text HOME: THE TEMPO. ELSEWHERE: TABS
+expect_text AGAIN: ITS NEXT TAB
 expect_text THE KICK, THE DRUMS, THE BREAK
 expect_text A PATTERN'S KICK AND BREAK
 expect_text STARTS ON SEQ, STOPS ANYWHERE
@@ -38,6 +38,7 @@ expect_no_text GENERATOR: NOW IN CHAOS, LAST
 shot new.png
 # a knob isn't a press; PLAY is, and that press alone: not playing, and nothing said over the page
 turn SELECT 3 20
+turn SELECT -3 20
 turn K1 5 20
 wait 300
 expect news 1
@@ -55,63 +56,16 @@ reboot
 wait 4400
 expect news 0
 expect tut 0
-# SELECT on HOME: the tempo until now. Three times, a turn of three detents once; SEL + SELECT doesn't count; on another button's tabs, nothing
-texts
-wait 9000
-expect_no_text THE TEMPO: SEL + SELECT
-expect_no_text PRESS PLAY
-tap FX
-wait 200
-turn SELECT 1 10
-wait 400
-expect_no_text THE TEMPO: SEL + SELECT
-tap HOME
-wait 200
-pg PERFORM
-wait 200
+# SELECT on HOME: the tempo, as it was
 texts
 turn SELECT 3 60
 wait 200
-expect_text TABS
-expect_text THE TEMPO: SEL + SELECT
-shot news_tabs.png
-at BRK_SEQ
-expect tempo10 1700
-wait 4000
-press SEL
-turn SELECT 2 20
-release SEL
-wait 1500
-expect tempo10 1720
-texts
-turn SELECT -1 10
+at PERFORM
+expect tempo10 1730
+turn SELECT -3 60
 wait 200
-expect_text THE TEMPO: SEL + SELECT
-wait 4000
-# (the two so far are kept by a SAVE)
-press SEL
-turn SELECT -2 20
-release SEL
 tap SAVE
 wait 900
-reboot
-wait 4400
-expect news 0
-pg PERFORM
-texts
-turn SELECT 1 10
-wait 200
-expect_text THE TEMPO: SEL + SELECT
-wait 4000
-texts
-turn SELECT -1 10
-wait 300
-expect_no_text THE TEMPO: SEL + SELECT
-expect_text PERFORM
-wait 4000
-turn SELECT 2 200
-wait 300
-expect_no_text THE TEMPO: SEL + SELECT
 # a kick whose SCREAM is at 8, as 0.9.138 could leave it: that knob is another one from its next turn on
 pg PERFORM
 kset disto2 8

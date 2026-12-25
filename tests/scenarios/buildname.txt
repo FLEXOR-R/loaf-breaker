@@ -4,9 +4,7 @@
 # each detent, and a kick turned right after a break lost the header to it.
 #   app/build/host/loaf-breaker_host tests/scenarios/buildname.txt app/build/scenarios
 wait 4200
-press SEL
 turn SELECT -20 5
-release SEL
 expect tempo10 1500
 expect kslot 3
 expect brk 0

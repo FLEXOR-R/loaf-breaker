@@ -1754,7 +1754,7 @@ async function goTab(i) {
   if (!M || M.on < 0 || i === M.on) return;
   const d = i - M.on;
   pin = null;
-  if (M.dom === "LIVE" && !NOW) {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs. The FM-1 of before goes
+  if (M.dom === "LIVE") {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs. The FM-1 of before goes
                                                       * round them in an order of its own, not the row's: one by one until it is there) */
     const t = M.tabs[i];
     await hold(B.HOME, 1); await sleep(40);

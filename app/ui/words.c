@@ -292,19 +292,18 @@ static const char *const RS_TELL[7] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define HD_NEXT "NEXT: P"                /* (S1d: AFTER's card; then its number) */
 #define HD_ALIEN "ANOTHER VERSION'S SAVE", "ITS BREAKS HAVE OTHER NUMBERS"   /* (S1d: once a power-on) */
 #define HD_TRACKS "YOUR TRACKS WERE SONGS", "CHAIN PLAYS PATTERNS IN ORDER"  /* (S1d: once, at CHAIN's first opening) */
-#define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (SELECT's first three turns on HOME, after an update) */
 
 /* ---- WHAT'S NEW (SPEC 8.1; ui/screen.c news_draw): a button's box and its line; "" a line alone */
 #define NEWS_L 13u
 static const char *const NEWS[NEWS_L][2] = {
 #if !LB_CUSTOM
-    {"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "THE TABS, ON EVERY PAGE"},
-     {"SEL", "SEL + SELECT: THE TEMPO"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"},
+    {"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "HOME: THE TEMPO. ELSEWHERE: TABS"},
+     {"HOME", "AGAIN: ITS NEXT TAB"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"},
      {"REC", "STARTS ON SEQ, STOPS ANYWHERE"}, {"ENV", "DROP. CHAIN: PATTERNS IN ORDER"}, {"GONE", "LABS, ROOM, TRACKS"},
      {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
 #else
-    {"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"HOME", "PERFORM, KICKS, AND BACK"},
-     {"EDIT", "THE KICK, THEN THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
+    {"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"SELECT", "HOME: THE TEMPO. ELSEWHERE: TABS"},
+     {"HOME", "AGAIN: ITS NEXT TAB"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
      {"FX", "SPACE: ECHO, REVERB, THE BREAK"}, {"GLO", "RESET: SIX THINGS"}, {"GONE", "SECOND PAGES, HOME HELD"},
      {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
 #endif
@@ -318,7 +317,7 @@ static const char *const NEWS_BEG[2] = {"HOME", "GENERATOR: NOW IN CHAOS, LAST"}
  * whether it takes the sound, how long there is to hear or read it once done (tenths); what blinks; the header's two lines, then what to remember */
 #define HK_WHITE 1u
 #define HK_BLACK 2u
-enum { TA_PLAY, TA_KEYS, TA_HOLD, TA_BLACK, TA_TURN, TA_SEL, TA_PAT, TA_DROP, TA_SAVE };   /* (TA_SEL: SEL held, the wheel turned) */
+enum { TA_PLAY, TA_KEYS, TA_HOLD, TA_BLACK, TA_TURN, TA_PAT, TA_DROP, TA_SAVE };
 #define TN_ANY 0xFFu
 #define TN_KICK 0xFEu                    /* (the KICK's seven tabs) */
 #define TN_FX 0xFDu                      /* (the four slots) */
@@ -328,8 +327,8 @@ static const struct { uint8_t at, act, n, wheel, play, wait, keys; uint16_t btn;
     {TN_ANY, TA_PLAY, 0, 0, 0, 40, 0, 1u << B_PLAY, "PRESS PLAY", "THE BREAK STARTS", "PLAY AGAIN STOPS IT"},
     {R_PF, TA_KEYS, 4, 0, 1, 25, HK_WHITE, 0, "PLAY THE WHITE KEYS", "THEY CHOP THE BREAK", "HELD, A KEY LOOPS"},
     {R_PF, TA_TURN, 1, EN_ALGO, 1, 55, 0, 0, "TURN ALGORITHM", "ANOTHER BREAK", "IT COMES AS THE LOOP ENDS"},
-    {TN_ANY, TA_SEL, 3, EN_SELECT, 1, 25, 0, 1u << B_SEL, "HOLD SEL, TURN SELECT", "THE TEMPO", "SEL: A SECOND JOB FOR EACH"},
-    {R_KK, TA_HOLD, 0, 0, 1, 25, HK_WHITE, 0, "HOLD A WHITE KEY", "THE KICK PLAYS ITS RHYTHM", "HOME AGAIN: THE BREAK'S KEYS"},
+    {R_PF, TA_TURN, 3, EN_SELECT, 1, 25, 0, 0, "TURN SELECT", "THE TEMPO", "ON OTHER PAGES: SEL HELD"},
+    {R_KK, TA_HOLD, 0, 0, 1, 25, HK_WHITE, 0, "HOLD A WHITE KEY", "THE KICK PLAYS ITS RHYTHM", "HOME HELD: THE BREAK'S KEYS"},
     {R_PL, TA_TURN, 1, EN_PRESET, 1, 50, 0, 0, "TURN PRESETS", "THE BREAK, WRITTEN AGAIN", "BSQ, A BLACK KEY: OFF, ON"},
     {R_SQ, TA_TURN, 4, EN_K1, 1, 50, 0, 0, "TURN K1 UP TO 4", "A KICK ON EACH BEAT", "P1: YOUR FIRST PATTERN"},
     {R_SQ, TA_KEYS, 2, 0, 1, 40, HK_WHITE, 0, "TAP TWO WHITE KEYS", "KICKS IN, KICKS OUT", "SIXTEEN STEPS: A BAR"},

@@ -9,7 +9,10 @@ expect rsnare >0
 expect rhat >0
 expect chaos 0
 # the walk: HOME's last tab, one left of the first
+press HOME
+wait 20
 turn SELECT -1 40
+release HOME
 wait 200
 at CHAOS 0
 expect page 13
@@ -113,24 +116,44 @@ expect rsnare >0
 go CHAOS
 wait 200
 at CHAOS 0
+press HOME
+wait 20
 turn SELECT 1 40
+release HOME
 wait 100
 at PERFORM
+press HOME
+wait 20
 turn SELECT 1 40
+release HOME
 wait 100
 at KICKS
+press HOME
+wait 20
 turn SELECT 1 40
+release HOME
 wait 100
 at SPLIT
+press HOME
+wait 20
 turn SELECT 1 40
+release HOME
 wait 100
 at BRK_SEQ
+press HOME
+wait 20
 turn SELECT 1 40
+release HOME
 wait 100
 at CHAOS 0
-tap HOME
+press HOME
+wait 450
+release HOME
 wait 150
 at PERFORM
+press HOME
+wait 20
 turn SELECT -1 40
+release HOME
 wait 100
 at CHAOS 0

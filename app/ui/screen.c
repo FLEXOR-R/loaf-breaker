@@ -79,7 +79,7 @@ static int tut_here(uint32_t s)          /* the step's page is on the screen */
 static void tut_enc(int k, int sel)      /* a detent (main.c enc_one), before it does what it does */
 {
     uint32_t s = tut_step();
-    if (!hint_on() || hn.ok || !tut_here(s) || (TUT[s].play && !playing_now()) || TUT[s].act != (sel ? TA_SEL : TA_TURN))
+    if (!hint_on() || hn.ok || !tut_here(s) || (TUT[s].play && !playing_now()) || sel || TUT[s].act != TA_TURN)
         return;
     if ((k == TUT[s].wheel || (TUT[s].wheel == TW_KS && k >= EN_K1 && k <= EN_K4)) && hn.n < 9u)
         hn.n++;
@@ -120,13 +120,13 @@ static void tut_line(uint32_t s, int play, uint32_t now)   /* what to say: the s
     tut_btn = 0u, tut_keys = 0u;
     text_cat(wb, "TO ");
     text_cat(wb, TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
-    if (to > R_KK && r < ROWS && ROW[r].btn == ROW[to].btn && ROW[r].grp == ROW[to].grp)
+    if (r < ROWS && ROW[to].btn != B_HOME && ROW[r].btn == ROW[to].btn && ROW[r].grp == ROW[to].grp)
         text_cat(wa, "TURN SELECT");
     else {
         tut_btn = (uint16_t)(1u << ROW[to].btn);
         text_cat(wa, "PRESS ");
         text_cat(wa, pg_btn(to));
-        if (r < ROWS && ROW[r].btn == ROW[to].btn && to != R_PF && (to != R_KK || r == R_PF))
+        if (r < ROWS && ROW[r].btn == ROW[to].btn)
             text_cat(wa, " AGAIN");
     }
     if (memcmp(a, wa, sizeof a) || memcmp(b, wb, sizeof b)) {
@@ -210,7 +210,7 @@ static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
 /* ---- WHAT'S NEW (18 Dec 2026, FLEXOR: "pour les gens qui utilisaient déjà le firmware avant, comment faire pour qu'ils comprennent les
  * changements ... mettre en avant le fait qu'il y a des choses qui vont changer"; SPEC 8.1, 25 Dec 2026: the public's and the CUSTOMs' own words,
  * words.c NEWS): once after the update (set2.news under NEWS_V); any button or key lets it go, written at once while stopped (else with the next
- * SAVE / AUTO SAVE); the press does nothing else. Then what SELECT was: tabs_say ---- */
+ * SAVE / AUTO SAVE); the press does nothing else. ---- */
 static uint8_t news_drawn;
 static uint32_t news_up(void)
 {
@@ -284,23 +284,6 @@ static void news_draw(void)              /* (two lines, seven boxes with theirs,
         cv_blit(0, (uint32_t)top);
     }
 }
-static void tabs_say(void)               /* SELECT turned on HOME: the tempo until 0.9.138. Said the first three times after WHAT'S NEW (set2.news
-                                          * NEWS_V .. NEWS_SAID), a turn of several detents once; not on the CUSTOMs, theirs turned the tabs already */
-{
-    static uint32_t till;
-    uint32_t r = pg_row(), now = plat_ms();
-    if (LB_CUSTOM || r >= ROWS || ROW[r].btn != B_HOME)
-        return;
-    if (now >= till) {
-        if (set2.news < NEWS_V || set2.news >= NEWS_SAID)
-            return;
-        set2.news++;
-        set_dirty = 1u;
-    }
-    head_say(HD_TABS, HINT_MS);          /* (over the tab's own title) */
-    till = head_until;
-}
-
 /* the mark: sixteen bars like a break's hits, two of them chopped out of line */
 /* the break in the header: its name, a split's two ("AMEN10 + FOCUZ": the first word of each, 0.9.71) */
 static const char *hdr_brk_name(void)
