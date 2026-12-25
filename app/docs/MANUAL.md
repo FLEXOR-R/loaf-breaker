@@ -307,8 +307,8 @@ turns BRK SEQ off and on.
 
 **CHAOS swaps the break's hits**, a kick for another of its kicks, a snare for another snare, some backwards, some rolled, and the
 same **SEED** gives the same chaos every loop: it grooves. The kick and the drums are never touched. **PRESETS** picks a whole
-style (LIGHT, BREAKCORE, STUTTER, GLITCH, GHOSTS, EVERY 2ND, three with an odd bar ..), and what you change in one stays beside it, as
-YOURS. **ALGORITHM** goes through its parts:
+style (LIGHT, BREAKCORE, STUTTER, GLITCH, GHOSTS, EVERY 2ND, three with an odd bar ..), and what you change in one waits beside it, as
+YOURS, until you switch the FM-1 off. **ALGORITHM** goes through its parts:
 
 | | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |

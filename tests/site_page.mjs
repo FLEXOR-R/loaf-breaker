@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // LOAF BREAKER (25 Dec 2026): a whole built site, page by page, as a visitor sees it: on a computer (1280 px) and on a phone (390 px), no error in the
 // console, nothing wider than the screen, every picture there, and every link that stays on the site followed: the page is there, and so is the place on
-// it (#...). The addresses that leave the site are not asked (AWAY=1 lists them).
+// it (#...); the site's own addresses written whole too, on it and in the README, the manual and the release note. The addresses that leave the site
+// are not asked (AWAY=1 lists them).
 //   node tests/site_page.mjs SITE [PAGE ..]      SITE: the folder tools/site_style.py ends with; PAGE: install/ ..; all of them without
 import { createServer } from "node:http"
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
@@ -53,8 +54,12 @@ await browser.close()
 srv.close()
 
 const BY_THE_PAGE = { "breaks/": /^custom(-|$)/ }     // (a mode, not a place: the page's own script reads it)
-const told = new Set()
-for (const [p, href, text] of links) {
+const LIVE = "https://flexor-r.github.io/loaf-breaker/", told = new Set()
+if (!only.length)
+  for (const f of ["README.md", "docs/NEXT.md", "app/docs/MANUAL.md"])
+    for (const u of readFileSync(new URL("../" + f, import.meta.url), "utf8").match(/https:\/\/flexor-r\.github\.io\/loaf-breaker\/[^\s)"'<>]*/g) || []) links.push([f, u, u])
+for (const [p, was, text] of links) {
+  const href = was.replace(LIVE, HERE)
   if (!href.startsWith(HERE)) { if (/^https?:/.test(href)) away.add(href); continue }
   const u = new URL(href), path = u.pathname.slice(1), f = file(path), key = `${p} ${href}`
   if (told.has(key)) continue
