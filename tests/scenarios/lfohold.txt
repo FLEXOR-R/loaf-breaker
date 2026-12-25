@@ -164,3 +164,68 @@ key w0 up
 wait 300
 shot lfo_title.png
 expect_no_text THE BREAK'S KICK, SNARE, HAT
+# LFO held borrows K1-K4 alone: a white key under it is the page's of before, turned already or not yet: on KICKS a rhythm ..
+tap HOME
+wait 400
+at KICKS
+press LFO
+wait 60
+at DUCK
+key w5 down
+wait 1300
+at KICKS
+expect kkact 6
+turn K1 -1 12
+at LEVELS
+wait 40
+key w5 up
+wait 60
+key w2 down
+wait 1300
+at KICKS
+expect kkact 3
+turn K1 1 12
+at LEVELS
+release LFO
+wait 60
+at KICKS
+expect kkact 3
+key w2 up
+wait 60
+expect kkact 0
+# .. on SEQ a step of the row in hand
+tap SEQ
+wait 400
+at PATTERN
+turn ALGO 1 30
+wait 200
+expect seq_lane 3
+expect bar_K1 0
+press LFO
+wait 60
+turn K2 -1 12
+at LEVELS
+key w2 down
+wait 60
+at PATTERN
+key w2 up
+turn K2 1 12
+release LFO
+wait 60
+at PATTERN
+expect bar_K1 4
+key w2 down
+wait 60
+key w2 up
+wait 60
+expect bar_K1 0
+# LFO tapped just as a key goes down: its page all the same
+press LFO
+wait 30
+key w4 down
+wait 30
+at PATTERN
+release LFO
+wait 60
+at DUCK
+key w4 up

@@ -1758,11 +1758,37 @@ static void input(void)
 /* (fewer, a prototype) PRESS TO GO, HOLD TO BORROW: a page button held while a knob is turned (not SELECT: the tabs) or a
  * key is played shows its page only for that: let go, the page of before is back as it was */
 #define BW_BTNS (!LB_BORROW ? 1u << B_LFO : 1u << B_HOME | 1u << B_SEQ | 1u << B_EDIT | 1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_ARP | 1u << B_GLO)
+static uint32_t wk_bits(uint32_t m)      /* (sixteen bits, a white key each: theirs among the keys') */
+{
+    uint32_t i, k = 0u;
+    for (i = 0; i < 16u; i++)
+        k |= (m >> i & 1u) << WK[i];
+    return k;
+}
+static uint8_t bw_key;                   /* (a white key came under LFO with nothing turned yet) */
 static uint8_t bw_pgb[sizeof ui.pgb];    /* (.. and the tab each button was left on) */
 static pos_t bw_was;                     /* (the page of before; 1 + the button held; a knob or a key since: bw_b, bw_used) */
+static int bw_there(void)                /* the held button's page is on the screen, another than before? */
+{
+    uint32_t r = pg_row();
+    return r < ROWS && ROW[r].btn == bw_b - 1u && memcmp(bw_was.b, ui.pos, POS_N);
+}
+static void bw_back(void)
+{
+    head_off();                          /* (SELECT turned meanwhile: the title of a page that is left) */
+    pos_put(&bw_was);
+    pg_seen();
+    memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
+    ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
+}
 static void bw_before(void)
 {
     uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
+    if (!LB_BORROW && bw_b && bw_there() && plat_keys() & ~ui.keys & wk_bits(0xFFFFu)) {   /* (a white key under LFO is the page's of before, on
+                                          * KICKS a rhythm, on SEQ a step: LFO held borrows K1-K4 alone) */
+        bw_key = (uint8_t)!bw_used;
+        bw_back();
+    }
     if (!dn || bw_b || (LB_BORROW && (btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)))   /* (LFO's levels under a layer too: SEL locked,
                                           * its hold left the hand on LEVELS, 25 Dec 2026) */
         return;
@@ -1775,34 +1801,20 @@ static void bw_before(void)
 }
 static void bw_after(void)
 {
-    uint32_t r = pg_row();
-    int moved;
     if (!bw_b)
         return;
     if (LB_BORROW)
         bw_used |= (uint8_t)(ui.keys != 0u);
     if (plat_buttons() >> (bw_b - 1u) & 1u)
         return;
-    moved = bw_used && r < ROWS && ROW[r].btn == bw_b - 1u && memcmp(bw_was.b, ui.pos, POS_N);   /* (another page asked for meanwhile, HOME
-                                          * pressed before LFO was quite up: that one stays) */
-    bw_b = 0u;
-    if (moved) {
-        head_off();                      /* (SELECT turned meanwhile: the title of a page that is left) */
-        pos_put(&bw_was);
-        pg_seen();
-        memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
-    }
+    if (bw_used && bw_there())           /* (another page asked for meanwhile, HOME pressed before LFO was quite up: that one stays) */
+        bw_back();
+    else if (bw_key && !bw_used && !memcmp(bw_was.b, ui.pos, POS_N))
+        pg_button(bw_b - 1u);            /* (LFO tapped as a key was played: its page all the same) */
+    bw_b = bw_key = 0u;
 }
 void app_input_only(void) { bw_before(); input(); bw_after(); }
 
-static uint32_t wk_bits(uint32_t m)      /* (sixteen bits, a white key each: theirs among the keys') */
-{
-    uint32_t i, k = 0u;
-    for (i = 0; i < 16u; i++)
-        k |= (m >> i & 1u) << WK[i];
-    return k;
-}
 static void leds(void)
 {
     static uint8_t after_intro;
