@@ -297,3 +297,6 @@
   - A new FM-1's twenty have their readings before they have played (24 Dec 2026, S2): KICK 1-11 `ag_made`'s table, KICK
     12-20 `fact_kick`'s FR (ui/factory.c): LEVEL's twenty bars are there, and AUTO GAIN is right from the first hit.
   - Not in the VST (its path, LB_BIG, compiles, never run) nor VST-X (FLEXOR to say).
+- **MAKE leaves REV BASS's START and CURVE where they rest** (25 Dec 2026, for VERSION 11): a BASE put every field of its half at 0, `set.kbass[2..3]`
+  too: 12 % BEAT and SLOW on every kick made by MAKE (KICK 12-20 of a new FM-1 among them), instead of 37 % and SHARP; not heard while REV BASS is OFF,
+  it was found there the day it was turned on. ui/make2.c `mk_half`'s last lines; probe `kbrest` (5050), scenario kickmake. No kick sounds otherwise.

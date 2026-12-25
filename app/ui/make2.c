@@ -262,6 +262,8 @@ static void mk_half(mk_t *k, uint32_t h)
     }
     mk_none(h ? MKB_N : 0u, h ? MK_N : MKB_N);
     mk_put(t, at[n - 1u], at[n], k->dice);
+    if (!h && !set.kbass[1])             /* (REV BASS OFF: its START and CURVE where they rest, 37 % BEAT and SHARP, for the day it is turned) */
+        set.kbass[2] = set.kbass[3] = 50u;
 }
 static void mk_value(uint32_t id, char *t)
 {
