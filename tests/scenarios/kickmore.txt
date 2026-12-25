@@ -1,6 +1,6 @@
 # KICK, PRESET, MORE (24 Dec 2026, evo SPEC 2.2, S2): what a kick can use and has no page of its own. K1 walks it, what the kick uses first and lit,
 # the others dim, and writes nothing; K2 K3 K4 are that setting's knobs. The five stages with four knobs (GRIT STACK DRIVE ENV TOK WAVE) have a page
-# at their row's end while the kick uses them: off, the page stays under the hand and goes at the next press or tab
+# at their row's end while the kick uses them: off, the page stays as long as it is shown and goes when it is left
 wait 4200
 tap EDIT
 turn PRESET -3
@@ -60,7 +60,8 @@ card K2 PITCH=104HZ
 card K3 DECAY=90_MS
 card K4 TONE=30%
 shot kickmore_grit.png
-# turned off under the hand: the page stays, its chip too, until a press
+# turned off under the hand: the page stays, its chip too, until one leaves it: a key, PLAY or SAVE pressed to hear the kick without it
+# doesn't take it away, and the same knob brings it back (until 25 Dec 2026 any press made the page the tab's first: K1 was the SUB's)
 waits K2 CLEAN_SETS_IT:_TAIL
 turn K1 -12
 wait 300
@@ -78,8 +79,29 @@ expect ppart 4
 shot kickmore_grit_off.png
 tapkey w0
 wait 60
+expect ppart 4
+tapkey b0
+wait 60
+expect ppart 4
+tap PLAY
+wait 900
+tap PLAY
+wait 300
+tap SAVE
+wait 900
+expect ppart 4
+expect chips 5
+turn K1 3
+wait 60
+card K1 LEVEL=6%
+turn K1 -4
+wait 300
+expect ppart 4
+turn ALGO 1
+wait 60
 expect ppart 0
 expect chips 4
+card K1 LEVEL=85%
 # .. or a tab
 more TOK
 turn K2 8
@@ -116,6 +138,11 @@ wait 60
 expect ppart 3
 tapkey w0
 wait 60
+expect ppart 3
+expect chips 4
+turn ALGO 1
+wait 60
+expect ppart 0
 expect chips 3
 # DRIVE ENV and WAVE: at the end of DIST, in that order: WT, DENV
 more DRIVE_ENV
@@ -190,12 +217,15 @@ expect kdim 0
 pg BODY 4
 wait 60
 expect ppart 4
-# another kick by PRESETS with the hand on the page: it stays until a press
+# another kick by PRESETS with the hand on the page: it stays until it is left
 turn PRESET 1
 wait 100
 expect ppart 4
 card K1 LEVEL=15%
 tapkey w0
+wait 60
+expect ppart 4
+turn ALGO 1
 wait 60
 expect ppart 0
 # MORE left on a setting: each kick opens it on the first one it uses

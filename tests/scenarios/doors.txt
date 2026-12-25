@@ -768,7 +768,7 @@ tap SEL
 wait 100
 expect sel_lock 0
 at PATTERN
-# a part that goes while it is shown stays until the next press or tab, then the next one there; ALGORITHM passes over it
+# a part that goes while it is shown stays until one leaves it, whatever is pressed meanwhile; ALGORITHM passes over it then
 trial 1
 pg DIST 3
 wait 40
@@ -776,6 +776,11 @@ gone 19
 wait 500
 at DIST 3
 tapkey w0
+tapkey b0
+tap SAVE
+wait 40
+at DIST 3
+turn ALGO 1
 wait 40
 at DIST 4
 turn ALGO -1
@@ -784,12 +789,18 @@ at DIST 2
 turn ALGO 1
 wait 40
 at DIST 4
-# a line whose one part goes: its button's first tab
+# a line whose one part goes: it stays too; SELECT goes on to the next there, and passes over it on the way back
 pg KICKS
 wait 40
 gone 0
 wait 40
 tapkey w0
+wait 40
+at KICKS 0
+turn SELECT 1
+wait 40
+at CHAOS 1
+turn SELECT -1
 wait 40
 at CHAOS 1
 # the lights: a key lit, one half lit, one dark whatever GLOW, the others at rest; the page's button

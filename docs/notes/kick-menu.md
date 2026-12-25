@@ -42,7 +42,8 @@
     turned from OFF it comes back as it was left; another effect in its place is named, MORE has it.
   - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), lit, the others dim (they turn); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
     there while they are used), SUB FX, GRIT FX, HIT FX, PUNCH FX, SUSTAIN, PITCH (CURVE GLIDE), REV BASS, PUNCH, CLEAN, SCREAM, SUB (the makers', below). A
-    stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; REC and SEL alone aren't leaving). The GRIT that
+    stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; 25 Dec 2026: SELECT, ALGORITHM and a page's button leave it, nothing else. Any
+    key, PLAY or SAVE did before: GRIT at 0, PLAY to hear the kick bare, and the same K1 was the SUB's LEVEL). The GRIT that
     909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`); nor is a layer's effect or TONE
     whose layer is at LEVEL 0 (the PUNCH on FLEXOR's KICK 16 and 20);
     ROTTERDAM's is.
@@ -166,6 +167,8 @@
 - EDIT ZOOM (0.216, FLEXOR: "a wider view"): `set.ezoom` (appended after `tut`; 0 AUTO), KICK › KNOBS › TOOLS K4 "DRUM ZOOM" (0.9.29; SYSTEM › EFFECTS PRESETS before),
   EZ_MS[] in common.c (250, 500, 750 (0.257), 1000, 1500, 2000 ms; read with `ez_idx()`: EZ_TAG | index, an older save's 3.. one on): kick.c kv_ms() and perc.c draw_perc_big's pw_ms; the time drawn under the HZ.
   The picture's cost grows with its time (kick_rgb ticks the kick: 2 s = 88,200 samples a redraw, main loop only).
+  (25 Dec 2026, the next LOAF BREAKER: its card went with TOOLS, and a save that held 250 MS or 2 S kept the kick's and the drums' pictures at it with no hand
+  able to put them back. With CUT_VIEWS `ez_idx()` says AUTO; the byte stays in the save, unread, as the plan's section 5 has it. Scenario oldsave.)
 - KICK › MORE › CPU (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage
   ... pour pouvoir en éteindre un ou deux si jamais ils changent pas grand chose au son, mais que ils prennent de la
   place sur le CPU"): MORE's last part (KP_CPU, KP_PART_CPU KP_BASE + 36, chip CPU; kickknobs / klab's ALGORITHM counts

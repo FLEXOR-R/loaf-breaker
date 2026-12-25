@@ -102,6 +102,8 @@
   or more, not for text_in's left), CLIP; tests/layout_ok.txt the cases on purpose (labels over pictures: KIND
   @function, KIND "TEXT"), LC_LOOSE round a mark in a cell too small to frame (BRK SEQ's FX letters). Run it after any
   change to a page; fix what it prints, never add a box's text to layout_ok.txt. Shots for FLEXOR: look at them too.
+  A value that is no number (a save damaged in its bytes, or another firmware's; 25 Dec 2026): `pct_text` says 0%, `hz_text` 0HZ, a card's
+  bar (`card_bar`) is empty, and a table it would point into (`note_name`) is asked after a check. Scenario oldsave, run under the sanitizers.
 - **The page buttons' two pages** (18 Dec 2026, FLEXOR: "quand je reclique dessus, ça va pas m'envoyer sur Home, ça va
   m'envoyer sur le deuxième onglet ... la deuxième page du séquenceur, ce sera la page avec split plus, chaos ... pour
   les gens qui utilisaient déjà le firmware avant, comment faire pour qu'ils comprennent"; "Construis les pages"):

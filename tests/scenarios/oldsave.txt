@@ -47,6 +47,8 @@ obj 0+3719 3120
 obj 0+3725 0a
 obj 0+3757 0a
 obj 0+3830 0f00007cb202   # the strip RGB, the wave 3 BAND
+obj 0+3836 01   # KICK > TOOLS: EDIT VIEW on the PART
+obj 0+3838 41   # its DRUM ZOOM, 250 MS
 obj 3+2248 01fe02   # a TRACK: P1 X4 .. DROP
 obj 3+2772 eb9166663333ffffffff   # an FX memory
 obj 3+2789 400080
@@ -82,6 +84,7 @@ expect dspare 7
 expect bft 3
 expect freso 20
 expect wstyle 2
+expect kv_ms 500   # (EDIT's pictures: the zoom has no card any more, it is not read: it could never be put back)
 expect mo 1
 expect kpre 1
 expect motab 1
@@ -277,3 +280,16 @@ tap HOME
 wait 300
 expect mo 1
 expect notesin 2
+# a save damaged in its bytes (never seen on an FM-1): KICK 3's SUB PITCH is no number. Its card says 0HZ, its bar is empty: until 25 Dec
+# 2026 a note's name was read before its table and written past the card's text
+obj 0+1300 0000c07f
+reboot
+wait 4200
+tap EDIT
+wait 200
+turn PRESET -3
+wait 200
+expect kslot 2
+pg BODY 0
+wait 300
+card K2 PITCH=0HZ

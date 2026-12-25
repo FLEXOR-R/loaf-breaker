@@ -1046,7 +1046,7 @@ live are on **SEL + K1–K4** on every page (§6).
 | FX | FX1, FX2 |
 
 **TOK, GRIT, STACK, WAVE and DRIVE ENV are there while the kick uses them**: MORE turns them on, and their page comes at the end of its
-row (DRIVE ENV reads ENV there, and WAVE beside it WT). Turned off, it leaves the row at your next move, never from under your hand.
+row (DRIVE ENV reads ENV there, and WAVE beside it WT). Turned off, its page stays while you are on it, whatever you play, and leaves the row when you do.
 
 **PRESETS is the kick**, KICK 1–20, on every tab; on FX, the effect (SEL + PRESETS the kick). **SEL + ARP** copies it, on another
 one pastes it. **SEL + REC** on EQ makes the band in hand flat, on FX puts the effect back as it came; pressed again within four seconds,

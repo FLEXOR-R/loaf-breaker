@@ -1014,7 +1014,6 @@ static void input(void)
     if (kdn | bdn) {
         foot_off();
         head_off();
-        pg_press();                      /* (a part that has gone leaves the screen) */
     }
     hear_poll(now);
 #if LB_AG

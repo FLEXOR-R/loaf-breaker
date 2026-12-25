@@ -69,7 +69,7 @@ turn K4 5 10
 wait 100
 expect mon0 0
 expect mofn0 0
-# none left, REC off: the tab goes, but never under the hand: the page stays until the next press or tab
+# none left, REC off: the tab goes, but never under the hand: the page stays until one leaves it
 expect motab 0
 expect opage 5
 turn SELECT 1 10

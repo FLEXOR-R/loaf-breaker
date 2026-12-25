@@ -8,7 +8,7 @@
  *   the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1. `turn` writes and
  *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). `wait` comes first: a knob that would change nothing one can hear
  *   says what it waits for and writes nothing (DISTO FIRST). A text returned or said is a constant's or static: it is read again later.
- *   A part whose `here` goes to 0 leaves at the next press or tab, never under the hand: page.c sees to it.
+ *   A part whose `here` goes to 0 stays while it is shown, whatever is pressed: it leaves the row with the hand (SELECT, ALGORITHM, a page's button).
  * IT MAY CALL whatever owns the settings (kick_knob_turn, drop_go, seq_rotate ..), changed() once what it wrote is saved, app_say, head_say,
  *   foot_say, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: that is a recursion, and the FM-1's
  *   build stops on it; nor hand a function with a door's types to another as a parameter: it is taken for one (tools/stack_loops.py).
@@ -110,7 +110,6 @@ static int pg_low(void);                 /* its chips drawn by pg_chips, never b
 static void pg_chips(void);
 static const char *pg_chip(uint32_t r, uint32_t p);   /* that part's chip, in words */
 static void pg_seen(void);               /* once a pass, after the input: `in` */
-static void pg_press(void);              /* a new press: a part that has gone leaves */
 static void pg_load(void);               /* every door's `load` */
 static uint32_t pg_top(void), pg_end(void);         /* the picture's first row, the one after its last */
 #ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */

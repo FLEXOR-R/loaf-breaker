@@ -1249,9 +1249,9 @@ static const uint16_t EZ_MS[EZ_N] = {0u, 250u, 500u, 750u, 1000u, 1500u, 2000u};
 static const char *const EZ_NAME[EZ_N] = {"AUTO", "250 MS", "500 MS", "750 MS", "1 S", "1.5 S", "2 S"};
 #define EZ_TAG 0x40u                     /* (set.ezoom: EZ_TAG | the index since 0.257; an older save's 0..5, 750 MS not
                                           * there yet: 3.. one further on) */
-static uint32_t ez_idx(void)
+static uint32_t ez_idx(void)             /* (CUT_VIEWS: no card for it any more, so a save's is left alone, unread: AUTO) */
 {
-    uint32_t v = set.ezoom;
+    uint32_t v = CUT_VIEWS ? 0u : set.ezoom;
     if (v & EZ_TAG)
         return (v & 0x3Fu) % EZ_N;
     v %= 6u;
@@ -1641,6 +1641,8 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
 static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (LOAF BREAKER, 0.217: the unit always) */
 {
     t[0] = 0;
+    if (!(hz < 99999.0f))                /* (no number, or huge: a damaged save's, as pct_text) */
+        hz = 0.0f;
     if (hz >= 1000.0f) {
         tenths_text((int32_t)(hz / 100.0f + 0.5f), t);
         text_cat(t, "KHZ");
@@ -1708,7 +1710,7 @@ static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob tha
 static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle: the DJ filters) */
 static void card_bar(int32_t x, int32_t y, int32_t h, float norm, int bip, uint16_t on)   /* (a card's fader, its left end at x, h rows from y) */
 {
-    int32_t w = (int32_t)(46.0f * brk_clampf(norm, 0.0f, 1.0f) + 0.5f), m = bip ? 23 : 0;
+    int32_t w = norm > 0.0f ? (int32_t)(46.0f * (norm < 1.0f ? norm : 1.0f) + 0.5f) : 0, m = bip ? 23 : 0;   /* (no number: 0) */
     cv_rect(x, y, 46, h, C_BLOCK);
     cv_rect(x + (w < m ? w : m), y, w < m ? m - w : w - m, h, on);
     if (bip)                             /* (both ways: from the middle, its notch) */

@@ -29,7 +29,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - Also in the kick: SCREAM's **HIT**, **FADE** and **TAME**; DIST's **LAST** (the finished kick into one last clip);
   TAIL's END, left of OFF, **AIR** (the tail over before the next kick); GATE's **ROLL SUB** (a roll's kicks fall
   faster); WRECK's **DESK**. SCREAM, SCREECH and a few other knobs stop where they no longer did anything (a value
-  saved past there stays until you turn it).
+  saved past there stays, and turned back you find it again).
 - Four black-key functions, a new row of the grid (ARP › KEYS): **MOD** (the kick's modes off and
   on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
 - A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
