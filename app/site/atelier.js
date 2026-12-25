@@ -94,11 +94,13 @@ const AT_CU = { black: ["custom-build-black", "custom-build"], orange: ["custom-
                 kicker: ["custom-build-kicker"], break: ["custom-build-break"],
                 next: ["custom-build-next-black"],   /* (24 Dec 2026, FLEXOR: "J'ai besoin que tu mettes la dernière
                                            version sur l'atelier": the next LOAF BREAKER for their FM-1, perso/next-black) */
+                pub: ["custom-build-next"],   /* (25 Dec 2026, FLEXOR: "mets moi une nouvelle carte pour la version destinée
+                                           au public": the same for everybody, perso/next, what "publie" would put out) */
                 gk: ["custom-build-gabberkix"] };   /* (20 Dec 2026, FLEXOR: "met la version gabberkix sur l'atelier,
                                            nommée loaf breaker GK": perso/custom-gabberkix, GPL-3.0) */   /* (18 Dec 2026: FLEXOR's two live
                                            editions, LOAF KICKER and LOAF BREAKER BREAK, no breaks in memory to send) */
 const AT_NM = { black: "CUSTOM BLACK", orange: "CUSTOM ORANGE", kicker: "LOAF KICKER", break: "LOAF BREAKER BREAK",
-                gk: "LOAF BREAKER GK", next: "Nouvelle version" };
+                gk: "LOAF BREAKER GK", next: "Nouvelle version BLACK", pub: "Nouvelle version publique" };
 const atCu = {};
 async function atCustomFile(k) {
   const c = atCu[k];
