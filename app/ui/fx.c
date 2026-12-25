@@ -379,11 +379,13 @@ static int x_detail(uint32_t slot)       /* the focused slot (not an MB COMP) on
     uint32_t t = fx_sl(slot)->type;
     return !(MFX_NOMORE && MFX_NOMOD) && slot == fx_foc() && t != FXT_MBCOMP && t != FXT_EMPTY && ui.fx_page && ui.fx_page < NXP;
 }
-static const char *fx_part_name(void)    /* the focused slot's part past its first, for the tabs ("" on the first) */
+#if LB_BIG
+static const char *fx_part_name(void)    /* the focused slot's part past its first (the VST's core: "" on the first) */
 {
     uint32_t t = fx_sl(fx_foc())->type;
     return !ui.fx_page ? "" : t == FXT_MBCOMP ? MBP_NAME[ui.fx_page % NMBP] : XP_NAME[ui.fx_page % NXP];
 }
+#endif
 static const char *base_param_name(uint32_t slot, int i);
 static const char *x_name(int i)
 {

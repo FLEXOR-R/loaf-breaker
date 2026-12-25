@@ -33,7 +33,8 @@
 
 /* ---- the kick */
 #define KCM0 0x00045800u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: KNOBS and its four PRESETs (steps.kpre), K1-K4 SET,
-                           * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in */
+                           * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in but STYLE, whose code is out
+                           * (git show 60771380:app/ui/selk.c) */
 #define KCM1 (LB_CUSTOM ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */

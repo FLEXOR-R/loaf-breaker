@@ -312,10 +312,8 @@ static void pg_put(uint32_t r, uint32_t p)
                     ui.pos[AT[i].b2] = AT[i].v2;
                 break;
             }
-    if (IS_PERC) {
+    if (IS_PERC)
         ui.pvoice = (uint8_t)(ui.einst - 1u);
-        ui.pbig = 1u;
-    }
 }
 static void pg_go(uint32_t r, uint32_t p)
 {

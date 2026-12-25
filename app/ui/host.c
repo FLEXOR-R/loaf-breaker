@@ -996,7 +996,7 @@ int app_expect(const char *what, int *got)
     v[64] = set.kmorph;
     v[65] = set.kmorph_to;
     v[66] = set.ksyn[KS_TUNE];
-    v[67] = PBIG_R;
+    v[67] = 1;                           /* (the drums' big view, the only one) */
     v[68] = playing_now();
     v[69] = (int)drum_bar(pat_now(), DR_KICK, 1u);
     v[70] = (int)drum_bar(pat_now(), DR_KICK, 2u);
@@ -1017,7 +1017,7 @@ int app_expect(const char *what, int *got)
     v[91] = klab.cur.src;
     v[92] = klab.cur.end;
     v[93] = ab_b;
-    v[94] = KCLS_R ? 2 : KVIEW_R;
+    v[94] = 0;                           /* (the kick's picture: RGB, the only one) */
     v[95] = ui.ksect;
     v[96] = set.wstyle;
     v[97] = set.kfocus;

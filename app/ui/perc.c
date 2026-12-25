@@ -365,12 +365,7 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     app_say(dr_name(p, k), t);
     changed();
 }
-/* the Studio's names for them (ui/studio.c), and main.c's branches of before that no hand reaches (S6 takes them out) */
-#define perc_kname(v, pg, i) dr_name((v) % 3u * DR_PN + (pg), (uint32_t)(i))
-#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), d)
-#define perc_value(i, t) dr_value(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), t)
-#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))
-static void perc_cards(void) {}
+#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))   /* (the VST's core names it) */
 
 /* the picture: one hit, its lows, mids and highs in colour (kv_rgb, the kick's: never on the screen together), its
  * DECAY marked; its name, its SOUND; at the foot the four drums */

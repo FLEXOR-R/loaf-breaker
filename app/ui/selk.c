@@ -149,17 +149,6 @@ static void home_k4_set(uint32_t f)
     set_dirty = 1u;
 }   /* (EDIT KICK's KNOBS) */
 static const char *sk_kname(uint32_t f, int i) { return SKN_NAME[SK_KNOB[f % SK_N][i & 3]]; }
-/* LOAF BREAKER: KNOBS' STYLE: the four functions a style gives SEL + K1..K4 (SK_* indexes) */
-#define KSTYLES 9u
-static const char *const KSTYLE_NAME[KSTYLES] = {"TERROR", "EARLY NEXT GEN", "HARDCORE", "NEW SCHOOL", "RAWSTYLE",
-                                                 "INDUSTRIAL", "FRENCHCORE", "LIVE BUILD", "FLEXOR"};   /* (0.9.62:
-                                          * FLEXOR's, last before PRESET 1-4: DRIVE, D+ TYPE, SUB DRIVE, DISTO) */
-/* (FLEXOR's rule: a style with DRIVE has it on K1, one with TERROR has it on K4) */
-static const uint8_t KSTYLE[KSTYLES][4] = {{5u, 1u, 7u, 3u}, {15u, 16u, 17u, 18u}, {5u, 17u, 10u, 3u}, {5u, 13u, 6u, 3u},
-                                           {11u, 12u, 15u, 8u}, {7u, 6u, 10u, 20u}, {5u, 10u, 1u, 15u},
-                                           {18u, 14u, 16u, 19u}, {5u, 6u, 21u, 3u}};   /* (no TUNE: not a knob's; FLEXOR
-                                          * last) */
-static uint8_t kstyle_at;                /* (the style picked last: where turning goes on from) */
 static int sk_live(uint32_t f) { return f != 0u && f != 2u && f != 9u; }   /* (a function a SEL + knob may have;
                                           * LOAF BREAKER: TUNE no more, SYNTH +'s K4 has it; a knob given it before: its
                                           * own again) */
@@ -585,44 +574,6 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         changed_kick();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* PRESETS on KNOB: what SEL + the knob picked does (DUCK, TERROR 2, COMP, TERROR, T+ DRIVE, T+ TYPE, T+ SCREECH,
- * T+ TAIL, DRIVE), any of the four */
-static void selk_assign_k(uint32_t kn, int32_t d)   /* (ENV KNOB's knob, or EDIT KICK's K SET's) */
-{
-    static const uint8_t QAT[3] = {0u, 2u, 9u};   /* (0.9.94: the PRE Qs' places in SK_CODE, DUCK's, COMP's and TUNE's
-                                          * old: this list walks them last, the others' order as before) */
-    uint32_t f, c, p = 0u, k, j, n_ = SK_CODES - 3u;
-    char n[12] = "SEL + K";
-    kn &= 3u;
-    f = selk_fn(kn);
-    for (k = 0; k < SK_CODES; k++)       /* (where it is in the list now: p, 0 .. SK_CODES - 4) */
-        if (SK_CODE[k] == f)
-            for (j = 0, p = 0; j < SK_CODES; j++)
-                if (j == k)
-                    break;
-                else if (j != 0u && j != 2u && j != 9u)
-                    p++;
-    if (f >= SK_PREQ && (!LB_KM2 || f < SK_PREQ + 3u))
-        p = n_ + (f - SK_PREQ);
-    p = (uint32_t)clamp((int32_t)p + (d > 0 ? 1 : -1), 0, (int32_t)SK_CODES - 1);
-    if (p >= n_)
-        c = QAT[p - n_];
-    else
-        for (c = 1u, j = 0; c < SK_CODES; c++)
-            if (c != 2u && c != 9u && j++ == p)
-                break;
-    sk_code_set(kn, c + 1u);
-    n[7] = (char)('1' + kn);
-    n[8] = 0;
-    app_say(n, SK_NAME[selk_fn(kn)]);
-    changed();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
-
-/* LOAF BREAKER: after the eight styles, PRESET 1-4: FLEXOR's own, the four knobs' functions and their values, the same
- * for every kick (steps.kpre); PRESETS onto one: the kick playing takes it; SAVE there: the kick's four knobs into it */
-#define KPRESETS 4u
-static const char *const KPRE_NAME[KPRESETS] = {"PRESET 1", "PRESET 2", "PRESET 3", "PRESET 4"};
 static void sk_set_norm(uint32_t f, float want)   /* a knob's function to a value (0..1), turned there quietly */
 {
     uint32_t n;
@@ -640,88 +591,4 @@ static void sk_set_norm(uint32_t f, float want)   /* a knob's function to a valu
         was = now;
     }
     sk_quiet = 0u;
-}
-static const char *kstyle_name(void)    /* the style the four knobs have now, or CUSTOM */
-{ return "";
-    static const char *const EMPTY[KPRESETS] = {"PRESET 1 (EMPTY)", "PRESET 2 (EMPTY)", "PRESET 3 (EMPTY)",
-                                                "PRESET 4 (EMPTY)"};
-    uint32_t s, k;
-    if (kstyle_at >= KSTYLES) {          /* (LOAF BREAKER: the PRESET n picked first, its knobs still as it gave them) */
-        const uint8_t *p = steps.kpre[kstyle_at - KSTYLES];
-        for (k = 0; k < 4u && sk_code(k) == p[k]; k++)
-            ;
-        if (!p[8])
-            return EMPTY[kstyle_at - KSTYLES];
-        if (k == 4u)
-            return KPRE_NAME[kstyle_at - KSTYLES];
-    }
-    for (s = 0; s < KSTYLES; s++) {
-        for (k = 0; k < 4u && selk_fn(k) == KSTYLE[s][k]; k++)
-            ;
-        if (k == 4u)
-            return KSTYLE_NAME[s];
-    }
-    for (s = 0; s < KPRESETS; s++) {     /* (LOAF BREAKER: a preset's four functions) */
-        for (k = 0; k < 4u && steps.kpre[s][8] && sk_code(k) == steps.kpre[s][k]; k++)
-            ;
-        if (k == 4u)
-            return KPRE_NAME[s];
-    }
-    return "CUSTOM";
-}
-static uint8_t kcust[9], kleft[9];      /* the knobs as FLEXOR had them before PRESETS turned; as PRESETS left them */
-static void kpre_take(uint8_t *p)        /* the four knobs now: codes, values (0..200), 1 */
-{
-    uint32_t k;
-    for (k = 0; k < 4u; k++) {
-        float v = sk_norm(selk_fn(k), 0);
-        p[k] = (uint8_t)sk_code(k);
-        p[4 + k] = (uint8_t)(v < 0.0f ? 0.0f : v > 1.0f ? 200.0f : v * 200.0f + 0.5f);
-    }
-    p[8] = 1u;
-}
-static void kpre_put(const uint8_t *p)   /* the kick playing takes them */
-{
-    uint32_t k;
-    for (k = 0; k < 4u; k++)
-        sk_code_set(k, p[k]);
-    for (k = 0; k < 4u; k++)
-        sk_set_norm(selk_fn(k), (float)p[4 + k] * 0.005f);
-    changed();
-}
-static void kstyle_turn(int32_t d)
-{ return;
-    uint32_t k, c;
-    uint8_t now[9];
-    kpre_take(now);                      /* (changed since PRESETS last turned: those are FLEXOR's knobs, kept for an
-                                          * empty PRESET n, so that SAVE there stores them) */
-    for (k = 0; k < 8u && now[k] == kleft[k]; k++)
-        ;
-    if (k < 8u)
-        for (k = 0; k < 9u; k++)
-            kcust[k] = now[k];
-    kstyle_at = (uint8_t)((kstyle_at + (d > 0 ? 1u : KSTYLES + KPRESETS - 1u)) % (KSTYLES + KPRESETS));
-    if (kstyle_at >= KSTYLES) {          /* (LOAF BREAKER: PRESET 1-4: stored, its knobs; empty, FLEXOR's own back) */
-        const uint8_t *p = steps.kpre[kstyle_at - KSTYLES];
-        kpre_put(p[8] ? p : kcust);
-        app_say(p[8] ? "STYLE" : KPRE_NAME[kstyle_at - KSTYLES], p[8] ? KPRE_NAME[kstyle_at - KSTYLES] : "EMPTY: SAVE STORES");
-    } else {
-        for (k = 0; k < 4u; k++) {       /* (each knob: the function's code, its place in SK_CODE + 1) */
-            for (c = 0; c < SK_CODES && SK_CODE[c] != KSTYLE[kstyle_at][k]; c++)
-                ;
-            sk_code_set(k, c + 1u);
-        }
-        app_say("STYLE", KSTYLE_NAME[kstyle_at]);
-    }
-    kpre_take(kleft);
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-}
-static int kpre_store(void)              /* LOAF BREAKER: SAVE on STYLE, PRESET n picked: the four knobs into it; 0 not */
-{
-    uint8_t *p = steps.kpre[(uint32_t)(kstyle_at - KSTYLES) % KPRESETS];
-    if (KCUT(KP_STYLE) || ui.page != PG_KICK || KPN(KP_STYLE) || kstyle_at < KSTYLES)   /* (STYLE out: never) */
-        return 0;
-    kpre_take(p);
-    return 1;
 }
