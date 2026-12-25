@@ -1,20 +1,20 @@
 # LOAF BREAKER (8 Dec 2026, FLEXOR: "la proposition 1. Avec split et split plus ... demi, quart, 8e, 16e, et ensuite tes
-# dispositions ... preset, change complètement de mode de split ... la grille AB"): HOME › SPLIT K1 ON, K2 BREAK B, K3
-# DISPO (HALF QUARTER 8TH 8TH SN A 8TH SN B 16TH 16TH SN A 16TH SN B B | A LAST QTR B BAR END B EVERY 2ND B SNARES A KICKS GRID), K4 B PITCH (LOCKED / ITS
-# OWN); SPLIT+ K1 BAR OF A, K2 BAR OF B, K3 B LEVEL, K4 CHANGE (CUT / BY SPLIT); PRESETS on SPLIT the GRID: the white
-# keys each a 16th of the bar shown A or B, K3 the bar.
+# dispositions ... preset, change complètement de mode de split ... la grille AB"): HOME › SPLIT K1 ON, K2 BREAK B, K3 A / B (HALF
+# QUARTER 8TH 8TH SN A 8TH SN B 16TH 16TH SN A 16TH SN B B THEN A LAST QTR B BAR END B EVERY 2ND B SNARES A KICKS GRID, round), K4 B
+# PITCH (LOCKED / ITS OWN); on GRID the white keys each a 16th of the bar shown A or B, PRESETS the bar. (24 Dec 2026: one page: the GRID
+# is K3's last, a new one starting from the arrangement left for it; CHANGE and B's LEVEL are turned by their numbers, spt 7 and 6:
+# EDIT › BREAK has the one, the Studio the other.)
 #   app/build/host/loaf-breaker_host tests/scenarios/splitdispo.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
+turn SELECT 2 40
 wait 300
-expect page 12
-expect sppg 0
+at SPLIT
 expect spd 0
 turn K1 1 10
 wait 400
 turn K3 1 10
+wait 60
+expect_msg A / B / QUARTER
 wait 300
 expect spd 1
 expect spmask -16711936
@@ -48,41 +48,58 @@ expect spmask -589505316
 expect spheard -589505316
 wait 1500
 shot split_16snb.png
-turn K3 7 10
+# all the way to A KICKS, the last before GRID, and back to QUARTER
+turn K3 6 10
 wait 300
-expect spd 10
-turn K3 -13 10
+expect spd 9
+turn K3 -12 10
 wait 300
 expect spd 1
-# PRESETS: the GRID, from QUARTER; key 1 a 16th of B, then bar 2's key 1
-turn PRESET 1 10
+# GRID, left of HALF: a new one starts as HALF is; key 1 a 16th of B, then bar 2's key 1
+turn K3 -2 10
 wait 300
-expect spgrid 1
 expect spd 10
-expect spmask -16711936
+expect_msg A / B / GRID
+expect spmask -65536
 tapkey w0
 wait 200
-expect spmask -16711935
-turn K3 1 10
+expect spmask -65535
+expect half -1
+turn PRESET 1 10
+wait 60
+expect_msg GRID / BAR 2
 wait 200
 tapkey w0
 wait 200
-expect spmask -16646399
+expect spmask -131071
+expect spheard -131071
 wait 2000
 shot split_grid.png
-turn PRESET 1 10
+# another arrangement, and GRID again from its other side: as it was written, not begun again
+turn K3 -1 10
 wait 300
-expect spgrid 0
+expect spd 9
+turn K3 1 10
+wait 300
 expect spd 10
-# SPLIT+: B's level, the change BY SPLIT
-tap HOME
+expect spmask -131071
+# off GRID, the keys are the slices again
+turn K3 1 10
 wait 300
-expect page 12
-expect sppg 1
-turn K3 -10 10
+expect spd 0
+tapkey w0
+wait 200
+expect spmask -65536
+turn K3 -1 10
+wait 300
+expect spd 10
+expect spmask -131071
+# B's level, the change BY SPLIT
+spt 6 -10
 wait 300
 expect spl 80
-turn K4 1 10
+expect_msg B LEVEL / 80%
+spt 7 1
 wait 300
 expect spc 1
 shot split_plus.png
@@ -102,10 +119,9 @@ wait 6500
 expect brk 0
 expect spv 0
 expect spd 10
-go BRK_SEQ
-wait 414
-expect sppg 0
 turn K4 1 10
+wait 60
+expect_msg B PITCH / ITS OWN
 wait 3500
 expect spown 1
 shot split_own.png
@@ -116,7 +132,13 @@ wait 600
 reboot
 wait 4200
 expect spd 10
-expect spmask -16646399
+expect spmask -131071
 expect spl 80
 expect spc 1
 expect spown 1
+# K4 back: LOCKED
+go SPLIT
+turn K4 -1 10
+wait 400
+expect spown 0
+expect_msg B PITCH / LOCKED

@@ -62,7 +62,7 @@ wait 60
 key b0 up
 wait 100
 expect bhalf 0
-# SYSTEM: SELECT the parts, ALGORITHM the element: MIDI the notes' channel (CLOCK IN until 10 Dec 2026, issue #9), SETUP the skin
+# GLO: SELECT the pages, ALGORITHM moves nothing there and says where the knobs are (24 Dec 2026; the notes' channel until then, K3's now)
 tap GLO
 wait 300
 expect page 3
@@ -70,9 +70,13 @@ expect gpage 0
 expect notesch 0
 turn ALGO 1 10
 wait 200
-expect notesch 1
+expect footsay 1
+expect notesch 0
 expect clkin 0
 expect gpage 0
-turn ALGO -1 10
+turn K3 2 10
+wait 200
+expect notesch 1
+turn K3 -2 10
 wait 200
 expect notesch 0

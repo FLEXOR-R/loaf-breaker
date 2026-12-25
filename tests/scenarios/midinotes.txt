@@ -1,4 +1,4 @@
-# LOAF BREAKER (0.9.64, FLEXOR, a TR-8S cutting the break): SYSTEM › MIDI's PRESETS, NOTES IN: ALL (as before: notes
+# LOAF BREAKER (0.9.64, FLEXOR, a TR-8S cutting the break): GLO, SYNC's K3, NOTES IN (PRESETS until 24 Dec 2026, which moves nothing there now): ALL (as before: notes
 # 48-63 hold the slices, 36-46 the drums), DRUMS (the drums alone: a TR-8S's crash 49, high tom 50, ride 51 no longer
 # hold slices), OFF (no notes). A slice a note holds is let go by its note-off whatever NOTES IN says since.
 #   app/build/host/loaf-breaker_host tests/scenarios/midinotes.txt app/build/scenarios
@@ -12,7 +12,17 @@ expect key 2
 midi USB 89 32 00
 wait 100
 expect key -1
+sum keep
 turn PRESET 1 10
+wait 200
+sum same PRESETS_ON_SYNC
+expect footsay 1
+turn ALGO 1 10
+wait 200
+sum same ALGORITHM_ON_SYNC
+expect notesin 0
+expect notesch 0
+turn K3 1 10
 wait 200
 expect notesin 1
 shot m_notes.png
@@ -22,13 +32,13 @@ wait 100
 expect key -1
 midi USB 89 31 00
 midi USB 89 33 00
-turn PRESET -1 10
+turn K3 -1 10
 wait 200
 expect notesin 0
 midi USB 99 32 7F
 wait 100
 expect key 2
-turn PRESET 2 10
+turn K3 -1 10
 wait 200
 expect notesin 2
 midi USB 89 32 00
@@ -38,3 +48,30 @@ midi USB 99 32 7F
 wait 100
 expect key -1
 midi USB 89 32 00
+# two saved settings, one knob: a pair its list hasn't, DRUMS on channel 10 alone, is shown whole and plays as it was saved; turned, it leaves for the
+# list, and past the list's end it is found again
+glo 2 28
+wait 200
+expect notesin 1
+expect notesch 10
+texts
+go MIDI
+wait 300
+expect_text DRUMS CH10
+midi USB 99 32 7F
+wait 100
+expect key -1
+midi USB 89 32 00
+turn K3 -1 10
+wait 200
+expect notesin 0
+expect notesch 16
+expect_text CH 16
+turn K3 1 10
+wait 200
+expect notesin 1
+expect notesch 10
+turn K3 1 10
+wait 200
+expect notesin 2
+expect notesch 0

@@ -20,28 +20,17 @@ magic S4 its function has moved
 
 # S5
 bkheld S5 its function has moved
-brkcore S5 its function has moved
-chaos S5 its function has moved
-chaosplus S5 its function has moved
 chskey S5 its function has moved
 kill S5 its function has moved
-reset S5 its function has moved
-resetall S5 its function has moved
-speaker S5 its function has moved
-split S5 its function has moved
-splitdispo S5 its function has moved
-splitsave S5 its function has moved
-strip S5 its colours come with SCREEN's K2 WAVES (2.8): no wheel turns them until then
 
 # S6
 firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-layout S5 0 texts: none is left. The parts no scenario opens yet: CHAOS's last three (S5)
 drum_kit S3 the drums' part numbers for the Studio
 editor_link S3 the drums' part numbers for the Studio
 studio_page S9a the site's Studio
 
 # the CUSTOMs' build
-custom:layout S5 5 texts, none today: the tiles' four empty names and the split's K2 come back as soon as a scenario of theirs walks there again (custom, S1d)
+custom:layout S5 4 texts, none today: the tiles' four empty names come back as soon as a scenario of theirs walks there again (custom, S1d)

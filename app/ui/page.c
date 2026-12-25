@@ -108,10 +108,7 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_MO, 1, PG_OVL, AT_(opage), 6, AT_NO, 0},
     {R_SY, 0, PG_GLOBAL, AT_(gpage), 0, AT_NO, 0},
     {R_SU, 1, PG_GLOBAL, AT_(gpage), 2, AT_NO, 0},
-    {R_SU, 1, PG_GLOBAL, AT_(gpage), GP_LIGHTS, AT_NO, 0},
-    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},       /* (SCREEN FX, SCREEN SET, DISPLAY) */
-    {R_SC, 2, PG_GLOBAL, AT_(gpage), 4, AT_NO, 0},
-    {R_SC, 2, PG_HSET, AT_NO, 0, AT_NO, 0},
+    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},
     {R_RS, 0, PG_GLOBAL, AT_(gpage), 5, AT_NO, 0},
 };
 #define AT_N (sizeof AT / sizeof AT[0])
@@ -167,8 +164,6 @@ static int pg_here(uint32_t r, uint32_t p)
     if (LB_NOBRK && (ROW[r].door == D_PF || r == R_ST || r == R_PL || r == R_CH || r == R_BP || r == R_BX || r == R_CR))   /* .. KICKER
                                           * without breaks) */
         return 0;
-    if (!x->name && ROW[r].door == D_CH)  /* (CHAOS of before: one part; WHERE, FILL and GENERATOR come with its door) */
-        return p == 0u;
     return !x->here || x->here(p);
 }
 static uint32_t pg_next(uint32_t r, uint32_t p, int32_t d)   /* the part after p on its line, round, of those in the row; none other: p */
@@ -419,13 +414,6 @@ static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
     case D_FX: foot_say(FX_MORE); break;
-    case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
-        if (r == R_SY)
-            notes_ch_turn(d);
-        else
-            foot_say(GL_KNOBS);
-        break;
-    case D_RS: track_turn(3, d); break;  /* (what it resets) */
     default: return 0;
     }
     return 1;
@@ -436,15 +424,7 @@ static int pg_presets0(uint32_t r, int32_t d)
 #if !LB_CUT_DRUMS
     case D_DR: perc_kit_turn(d); break;
 #endif
-    case D_CH: chaos_preset_turn(d); break;
-    case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
     case D_FX: case D_SP: fx_type_turn(d); break;
-    case D_GL: case D_RS:
-        if (r == R_SY && !ui.rst_ask)
-            notes_in_turn(d);
-        else
-            foot_say(GL_KNOBS);
-        break;
     default: return 0;
     }
     return 1;

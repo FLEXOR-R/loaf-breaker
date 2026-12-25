@@ -53,6 +53,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_cmd,
+    rs_cmd,
     /* a new FM-1 */
 };
 static int (*const PROBE[])(const char *name, int *v) = {
@@ -71,6 +72,8 @@ static int (*const PROBE[])(const char *name, int *v) = {
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
+    st_probe,
+    rs_probe,
     /* a new FM-1 */
 };
 static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of store s, MK[f]: nothing reads it as the kick is now, or it is a mark
@@ -393,14 +396,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                           * simulator's buttons and tabs are the FM-1's) */
         static const struct {
             const char *w;
-            uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN, 3 DISPLAY,
-                                          * 8 + GLO's old numbers) */
+            uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN) */
         } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0}, {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
                   {"PATTERN", R_SQ, 0, 1}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
                   {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
                   {"LEVELS", R_LV, 0, 0}, {"BRK_MIX", R_BX, 0, 0}, {"DUCK", R_DK, 0, 0}, {"CROSS", R_CR, 0, 0}, {"MASTER", R_MA, 0, 0},
-                  {"MIDI", R_SY, 0, 0}, {"SETUP", R_SU, 0, 0}, {"DISPLAY", R_SC, 0, 3}, {"SCREEN_FX", R_SC, 0, 0},
-                  {"SCREEN_SET", R_SC, 0, 12}, {"LIGHTS", R_SU, 0, 8 + GP_LIGHTS}, {"RESET", R_RS, 0, 0},
+                  {"MIDI", R_SY, 0, 0}, {"SETUP", R_SU, 0, 0}, {"SCREEN", R_SC, 0, 0}, {"RESET", R_RS, 0, 0},
                   {"ARP", R_OV, 0, 0}, {"BLACK", R_KY, 0, 0}, {"SEL_BLACK", R_KY, 1, 0}, {"REC_BLK", R_KY, 2, 0}, {"REC_K", R_KN, 1, 0},
                   {"ASSIGN", R_KN, 0, 0}, {"HOME_K4", R_KN, 2, 0}, {"MOTION", R_MO, 0, 0}, {"M_SET", R_MO, 1, 0}};
         uint32_t i, sl;
@@ -412,13 +413,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
                 ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
             pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
-            if (GO[i].x && !pg_on()) {
-                if (GO[i].x == 1u)
-                    ui.seqv = (uint8_t)SV_SCENE;
-                else if (GO[i].x == 3u)
-                    ui.page = PG_HSET;
-                else
-                    ui.gpage = (uint8_t)(GO[i].x - 8u);
+            if (GO[i].x == 1u && !pg_on()) {
+                ui.seqv = (uint8_t)SV_SCENE;
                 page_say();
             }
         } else if (sl < NSEQL) {

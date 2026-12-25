@@ -3,7 +3,7 @@
 # NAME=what it says~its bar 0..200 (none: no bar), - no card; "nothing": answered by nothing, and said (code 2). None is ever given to
 # another function. A step that moves a function, or fills a door, looks at each line that changes, then keeps the list again:
 #   printf 'wait 4200\nedxall\n' > /tmp/e.txt; app/build/host/loaf-breaker_host /tmp/e.txt /tmp | grep -v '^host:'
-# To come back: 1 0 (GENERATOR), 13 2 and 13 3 (CHAOS+, SHRED) with S5's door; the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
+# To come back: the drums' numbers after 1 are S3's to give; 3 6 (SWING) with S1c's row P. For good: 3 4 (SCREEN SET), 8 0 and 8 1 (TRACKS, PLAY), kick 21 to 25,
 # 27, 31, 43 and 47; the knobs that turned nothing any more: 3 0's METER (the CUSTOMs' with S2), 3 2's KICK EQ, 3 3's ROLL VIEW.
 page 0 0 0: GATE=OFF~200 | BRK FLT=OFF~100 | DRUM FLT=OFF~100 | SUB DECAY=578 MS~120
 page 0 1 0: nothing
@@ -15,7 +15,7 @@ page 0 6 0: nothing
 page 0 7 0: nothing
 page 0 8 0: nothing
 page 0 9 0: nothing
-page 1 0 0: nothing
+page 1 0 0: CMPLX=0%~0 | ANCHOR=70%~140 | ROLL=30%~60 | FILL=50%~100
 page 1 1 0: nothing
 page 1 2 0: nothing
 page 1 3 0: nothing
@@ -47,14 +47,14 @@ page 2 6 0: nothing
 page 2 7 0: nothing
 page 2 8 0: nothing
 page 2 9 0: nothing
-page 3 0 0: CLOCK IN=OFF | CLOCK OUT=OFF | - | BPM FINE=170.0
+page 3 0 0: CLOCK IN=OFF | CLOCK OUT=OFF | NOTES IN=ALL | BPM=170.0
 page 3 1 0: PITCH=KEEP LEN | GRAIN=30 MS~57 | SNAP=1 SL | LEVEL=100%~200
-page 3 2 0: SKIN=RED | - | HINTS=OFF | AUTO SAVE=OFF
-page 3 3 0: EFFECT=CRT | ON / OFF=OFF | - | -
+page 3 2 0: LIGHTS=GLOW 6 | SPEAKER=ON | AUTO SAVE=OFF | HINTS=OFF
+page 3 3 0: SKIN=RED | WAVES=RGB | ZOOM=1 BAR | EFFECT=OFF
 page 3 4 0: nothing
 page 3 5 0: nothing
 page 3 6 0: nothing
-page 3 7 0: GLOW=6 | PULSE=OFF | PULSE ON=ALL KEYS | STYLE=FLASH
+page 3 7 0: LIGHTS=GLOW 6 | SPEAKER=ON | AUTO SAVE=OFF | HINTS=OFF
 page 3 8 0: nothing
 page 3 9 0: nothing
 page 4 0 0: nothing
@@ -147,7 +147,7 @@ page 10 6 0: nothing
 page 10 7 0: nothing
 page 10 8 0: nothing
 page 10 9 0: nothing
-page 11 0 0: VIEW=WAVEFORM | WAVE TYPE=RGB | WAVE ZOOM=1 BAR | BREAK TIME=NORMAL
+page 11 0 0: SKIN=RED | WAVES=RGB | ZOOM=1 BAR | EFFECT=OFF
 page 11 1 0: nothing
 page 11 2 0: nothing
 page 11 3 0: nothing
@@ -169,8 +169,8 @@ page 12 8 0: nothing
 page 12 9 0: nothing
 page 13 0 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
 page 13 1 0: CHAOS=OFF~0 | TWIST=OFF | ROLLS=OFF~0 | SEED=0
-page 13 2 0: nothing
-page 13 3 0: nothing
+page 13 2 0: EVOLVE=OFF | TARGET=ALL | WHERE=ALL | -
+page 13 3 0: FILL=OFF | EVERY=BY KEY | LENGTH=AUTO | LANDS=BAR END
 page 13 4 0: nothing
 page 13 5 0: nothing
 page 13 6 0: nothing

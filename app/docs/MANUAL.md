@@ -35,7 +35,7 @@ distortion, its EQ; the four knobs are the four cards at the foot. EDIT again: t
 
 **5. Drop it.** Hold **SEL** and press **ENV**: the break builds up, falls silent, and drops at the end of its loop.
 
-Then save: **SAVE** keeps everything (or turn on AUTO SAVE, GLO › SETUP K4).
+Then save: **SAVE** keeps everything (or turn on AUTO SAVE, GLO › SETUP K3).
 
 Three things worth knowing from the start:
 
@@ -151,7 +151,7 @@ next LOAF BREAKER; until then, where it says EXPERT read every FM-1, and pass ov
 **A new FM-1 gives six hints**, one at a time: seven seconds without a touch, and the header's two small lines say one
 thing to try for three seconds and a half, while its button or its keys blink. Hold a black key; play four white keys;
 play a rhythm on KICKS; go to another pattern; turn a knob of the kick; land a drop. Do it, asked or not, and that hint
-is gone for good. **GLO › SETUP K3 HINTS** turns them off, or on again from the first. An FM-1 that already played
+is gone for good. **GLO › SETUP K4 HINTS** turns them off, or on again from the first. An FM-1 that already played
 LOAF BREAKER has none until you turn them on.
 
 ---
@@ -192,6 +192,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
+| GLO's MIDI, SETUP, DISPLAY, SCREEN FX, SCREEN SET, LIGHTS | SYNC, SETUP, SCREEN (§13). NOTES IN and its channel are one knob, on SYNC; SPEAKER is on SETUP; the view is SEL + HOME, BREAK TIME REC + SELECT |
 
 ### The same gestures everywhere
 
@@ -205,7 +206,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
   SYNC (where they tap the tempo). **On EDIT, stopped**, the first four play the kick, the snare, the hat and the clap.
 - **What you turn you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never: nothing
   sounds on a stage that your hand didn't play.
-- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: LFO, MASTER; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
+- **PLAY without a sound says why**, in the header: SPEAKER IS OFF: GLO, SETUP; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0:
   LFO.
 
 ### SEL and REC
@@ -254,7 +255,7 @@ did, and BREAK MIX's faders hold at 0 dB the same way (half a second).
 ### Undo
 
 **SEL + SAVE** takes back the last thing done to a pattern: a row cleared (SEL + REC), HITS, ROTATE or BEAT, a bar or a
-pattern pasted, a CHAOS PRINT, steps written with REC; on SEQ › KICK KEYS, a bank pasted, a key emptied. Again: redo.
+pattern pasted, steps written with REC; on SEQ › KICK KEYS, a bank pasted, a key emptied. Again: redo.
 
 ---
 
@@ -289,7 +290,7 @@ are counted top left.
 **SEL + HOME** shows the **slices** instead: sixteen blocks, one per white key, each with its slice's shape and, top left,
 what it holds: **K** a kick, **S** a snare, **H** a hat, **P** another hit; the one playing is lit. SEL + HOME again: the
 waveform. LOAF BREAKER hears the letters from the break itself when it loads (the Slice Map); CHAOS, BRK SEQ, BREAK MIX and
-CROSS all use it. GLO › SCREEN sets the waveform's colours and its zoom.
+CROSS all use it. GLO › SCREEN K2 and K3 set the waveform's colours and its zoom.
 
 | Knob | Does |
 | --- | --- |
@@ -367,7 +368,7 @@ loop round, a roll takes it over).
 
 **Slice effects.** Until 0.9.138 a key held + FX gave a slice an effect or a level of its own. No page sets one any more: the
 black keys and ARP do it by hand (§5, §6). Those you saved **play on**, their tag on the block (LP, HP, CR, DR, RM, EC, VB,
-LV); a RESET of the white keys (GLO › RESET) takes them off.
+LV); GLO › RESET › KEYS AND KNOBS takes them off.
 
 ### KICKS
 
@@ -418,96 +419,84 @@ blinks there, and is lit in the others.
 **The rhythms are yours to write** on SEQ › KICK KEYS (§7): BASE is the ones above, BANK 1–4 your own; the bank picked
 there is the one played here.
 
-### GENERATOR
+### SPLIT
 
-The generator rearranges the break as it plays, the same view as PERFORM.
+**Two breaks in one loop**: break A (the break playing) and break B share the loop's 32 sixteenths, B played in A's tempo.
 
 | Knob | Does |
 | --- | --- |
-| K1 CMPLX | How often it jumps to another slice |
-| K2 ANCHOR | How firmly the kicks and snares stay on the beats |
-| K3 ROLL | How often it repeats a slice or takes the one next to it |
-| K4 FILL | How much it breaks the rules in a phrase's last bar |
+| K1 SPLIT | OFF / ON: from the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
+| K2 BREAK B | Every other break, built-in or yours, the one after A first |
+| K3 A / B | Whose turn it is, round: HALF (A's bar, then B's), QUARTER (8 sixteenths each), 8TH (4 each), 8TH SN A (AAAA ABBB: the 8TH with A's snares on 5 and 13), 8TH SN B (BBBB BAAA, B's snares), 16TH (2 each), 16TH SN A (BBAA ABAA, A's snares), 16TH SN B (AABB BABB, B's snares), B THEN A, LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other sixteenth B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
+| K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's sixteenths |
+| PRESETS | The bar each of them gives: A1+B1, A1+B2, A2+B1, A2+B2 |
 
-### SPLIT and SPLIT+ (EXPERT)
+The picture is the loop, two bars of sixteen boxes: the wave that plays in each, framed grey for A and red for B, the two breaks' names over them in the same
+colours. While SPLIT is OFF, B's places are dim: get everything ready, then turn K1. A level B was given before this version, or in the Studio,
+still plays, and stands at its name's right: AT 80%.
 
-**Two breaks in one loop**: break A (the break playing) and break B share the loop's 32 16ths, B repitched to A's bar so
-the two stay in time. Which 16th is A's and which is B's is the **DISPO**. SPLIT and SPLIT+ are two tabs: HOME again
-goes from one to the other.
+**GRID**, the last of A / B, is yours to write: the white keys are the sixteenths of one bar (lit: B), a key turns its sixteenth from A to B or
+back, PRESETS the bar on the keys (the mark at its left). A new GRID starts as the arrangement you left for it; once written, it is there each
+time you come back to it.
 
-| SPLIT | Sets |
-| --- | --- |
-| K1 SPLIT | OFF / ON: at the loop's end the loop is A + B (the header shows "AMEN10+FOCUZ") |
-| K2 BREAK B | Any break, built-in or yours |
-| K3 DISPO | HALF (A's bar, then B's), QUARTER (8 16ths each, round), 8TH (4 each), 8TH SN A (AAAA ABBB: the 8TH with A's snares on 5 and 13), 8TH SN B (BBBB BAAA, B's snares), 16TH (2 each), 16TH SN A (BBAA ABAA, A's snares), 16TH SN B (AABB BABB, B's snares), B \| A (B first), LAST QTR B, BAR END B (each bar's last beat B), EVERY 2ND (every other 16th B), B SNARES (B on the 2 and the 4), A KICKS (A on the kicks' places, B the rest), GRID (your own, below) |
-| K4 B PITCH | LOCKED: B repitched to A's bar; ITS OWN: B's bar as it is, its slices played on A's 16ths |
+Else keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
+its own split** (its B, bars, A / B, GRID, B's pitch, its white keys): go to another break and there is none until you set
+one; come back and it is there. The **SPL** black key turns it on and off live.
 
-| SPLIT+ | Sets |
-| --- | --- |
-| K1 BAR OF A | Which of A's bars plays: BAR 1, BAR 2 |
-| K2 BAR OF B | Which of B's bars plays |
-| K3 B LEVEL | B's slices, 0–100 % |
-| K4 CHANGE | CUT: a new break comes in alone. BY SPLIT: a loop of the old break as A and the new one as B first, then the new one alone. BLEND 2, BLEND 4, BLEND 8: the new break comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two, then three, then all of it); another break asked meanwhile ends the blend at the loop's end, STOP brings the new one at once (every break's) |
-
-**PRESETS on SPLIT: the GRID.** Under the tabs, the loop's two bars, a box a 16th: the wave that plays there, framed grey for A and red for B (the two breaks named above in the same colours). PRESETS turns
-the GRID on: the white keys are the 16ths of one bar (lit: B), a key turns its 16th from A to B or back, K3 picks the
-bar on the keys; the DISPO is GRID from then on, starting from the one you had. PRESETS again, back to the list.
-
-Keys 1–8 are A's slices and 9–16 B's; a key of each held plays both, layered. ALGORITHM changes A. **Each break keeps
-its own split** (with its B, bars, DISPO, grid, B's pitch and level, and its white keys): go to another break and there
-is none until you set one; come back and it is there. The **SPL** black key turns it on and off live. GLO › RESET ›
-SPLITS turns them all off.
+How a new break comes in while playing is EDIT › BREAK's **CHANGE**. CUT: alone, at the loop's end. BY SPLIT: a loop of the old break as A and the
+new one as B first, then the new one alone. BLEND 2, BLEND 4, BLEND 8: over that many loops, its share of each bar growing loop by loop (BLEND 4: the
+last beat, then two, then three, then all of it); another break asked meanwhile ends the blend at the loop's end, STOP brings the new one at once.
 
 ![SPLIT: AMEN10 in bar 1, FOCUZ in bar 2](img/home-split.png "SPLIT")
 
-### CHAOS and CHAOS+ (EXPERT)
+### CHAOS
 
 **CHAOS varies the break by role**: a kick is swapped for another kick of the break, a snare for another snare, some
-played backwards or rolled. The **same seed gives the same chaos every loop**, so it grooves.
+played backwards or rolled. The **same seed gives the same chaos every loop**, so it grooves. It works on whatever the break plays: its loop,
+the pattern's steps, BRK SEQ. The kick and the drums are never touched.
 
-| CHAOS | Does |
+The picture is the loop: each sixteenth its slice's letter (K kick, S snare, H hat, P the rest), full where CHAOS plays another slice than the break's
+own, cut in as many as it is rolled, an arrow under it when it plays backwards.
+
+**ALGORITHM** goes through its parts, one page each:
+
+| HOW MUCH | Does |
 | --- | --- |
-| K1 CHAOS | OFF … 100: how many hits are swapped for another of their role; from 50, some backwards too |
-| K2 MATH | OFF, 3, 5, 7, 11, 13: each bar's first N 16ths go round against the bar (an odd meter); then SHIFT 3, 5, 7: they go on round across the bars, the loop sliding against the beat |
-| K3 ROLLS | OFF … 100: snares rolled in three, hats in two; past 50, rolls of 4 and 6 too, pitched up or down |
-| K4 SEED | 0 … 99: which variation |
+| K1 CHAOS | OFF … 100 %: how many hits are swapped for another of their role; from 50, some backwards too |
+| K2 TWIST | What else happens to them: OFF, PITCH (some at −12, −7, +7, +12), CUT (some cut short), BOTH |
+| K3 ROLLS | OFF … 100 %: snares rolled in three, hats in two; past 50, rolls of 4 and 6 too, pitched up or down |
+| K4 SEED | 0 … 99: another throw of the dice |
 
-**PRESETS** on CHAOS picks a style, every CHAOS and CHAOS+ setting at once: LIGHT, ODD METER, BREAKCORE, STUTTER,
-GLITCH, FILLS. Then tune it.
-
-**HOME again: CHAOS+**, who, where and how:
-
-| CHAOS+ | Does |
+| WHERE | Does |
 | --- | --- |
-| K1 EVOLVE | OFF, or a new variation every 1, 2, 4 or 8 loops (the same each time you play) |
-| K2 TARGET | ALL, NO KICK (the kicks stay put: the groove holds), SNARES, HATS |
-| K3 WHERE | ALL, BAR END (each bar's last beat), BAR 2, 1 LOOP/2 (every other loop) |
-| K4 COLOR | OFF, PITCH (some hits −12, −7, +7, +12), CUT (some cut short), BOTH |
+| K1 EVOLVE | OFF, or a new throw every 1, 2, 4 or 8 loops (the same ones each time you play) |
+| K2 TARGET | Which hits: ALL, NO KICK (the kicks stay put: the groove holds), SNARES, HATS |
+| K3 WHERE | Which sixteenths: ALL, BAR END (each bar's last beat), BAR 2, 1 LOOP/2 (every other loop) |
 
-**PRESETS on CHAOS+: PRINT.** Five detents right within 2 s write this loop's chaos into the pattern's break steps
-(on SEQ, the break's rows), and CHAOS turns off so you hear it as written. SEL + SAVE takes it back.
+**FILL** is one breakcore move at a bar's end, played with the break's own kicks, snares and hats:
 
-CHAOS works on whatever the break plays: its loop, the generator, the pattern's steps, BRK SEQ. The kick and drums are
-never touched. The **CHS** black key turns it off and on (on with nothing set: CHAOS 40).
-
-![CHAOS: each slice's role under the waveform](img/home-chaos.png "CHAOS") ![CHAOS+: EVOLVE, TARGET, WHERE, COLOR](img/home-chaosplus.png "CHAOS+")
-
-### SHRED (EXPERT)
-
-A breakcore **move** at the end of a bar, played with the break's own kicks, snares and hats.
-
-| Knob | Does |
+| FILL | Does |
 | --- | --- |
-| K1 MOVE | OFF, SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP |
-| K2 EVERY | When it comes: OFF (never, not even from its key), BY KEY (only from the SHR black key), every 1, 2, 4, 8 or 16 bars, RANDOM |
+| K1 FILL | OFF, SHUFFLE (a whole bar of the break's own hits in another order, SEED's), SNARE RUSH, DRILL BURST, REVERSE, TAPE STOP, SLICE LOOP, 7/8 BAR, PITCH DIVE, GATE CHOP. Picked while playing, it comes once at this bar's end |
+| K2 EVERY | When it comes by itself: OFF (never, not even from its key), BY KEY (the SHR black key alone), every 1, 2, 4, 8 or 16 bars, RANDOM |
 | K3 LENGTH | AUTO (the move as it is), 1/4 BAR, 1/2 BAR, 1 BAR |
-| K4 WHERE | BAR END, BAR START (from the next bar's start), NEXT BEAT |
+| K4 LANDS | BAR END, BAR START (from the next bar's start), NEXT BEAT |
 
-The **SHR** black key fires it (at this bar's end or the next). Hold SHR on any page: K1 FILL (the
-move; SHUFFLE, a bar of the break's own hits in another order, comes with the key too), K2 EVERY, K4 LANDS (WHERE), so
-EVERY OFF lets you change the move without firing it. A move wins over BRK SEQ for its bar.
+The line under the tabs says when the fill comes (COMES: EVERY 4 BARS, COMES: THE SHR KEY). A fill wins over BRK SEQ for its bar.
 
-![SHRED: DRILL BURST every bar](img/home-shred.png "SHRED")
+**PRESETS** picks a style, everything of HOW MUCH and WHERE at once: LIGHT, ODD METER, BREAKCORE, STUTTER, GLITCH, FILLS, ODD 7, ODD 3, SNARES ONLY,
+NO KICK, EVERY 2ND, GHOSTS. Then tune it. ODD METER, GLITCH, FILLS, ODD 7 and ODD 3 have an odd bar in them (five, seven or three sixteenths going round against
+the four), which only a style brings: the page says ODD 5, ON. CHAOS turned to OFF puts it out too.
+
+The **CHS** black key turns CHAOS off and on (on with nothing set: CHAOS 40); the page says so (OFF BY THE CHS KEY). The **SHR** black key fires the fill, at this bar's
+end or the next.
+
+**GENERATOR**, a fourth part, is there while a save has it on: it rearranges the break as it plays. K1 CMPLX: how often it jumps to another slice. K2 ANCHOR: how
+firmly the kicks and snares stay on the beats. K3 ROLL: how often it repeats a slice or takes the one next to it. K4 FILL: how much it breaks the rules, one
+loop in four. CMPLX and FILL at 0, it is gone from the page once you leave it.
+
+![CHAOS: the loop's hits, the odd ones full](img/home-chaos.png "CHAOS") ![WHERE: EVOLVE, TARGET, WHERE](img/home-chaosplus.png "WHERE")
+![FILL: DRILL BURST](img/home-shred.png "FILL")
 
 ### BRK SEQ: the break sequencer
 
@@ -705,7 +694,7 @@ OCT− / OCT+ can play a function too. While SEL is held, the strip and the ligh
 with SEL keeps it until let go; a black key held with its knobs wins over SEL + K1–K4.
 
 **REC's layer** is the third part, **REC +**: each key's function with REC held, or locked (REC twice). What **SEL + K1–K4** and
-**REC + K1–K4** turn is on **ARP › KNOBS**, REC's the same for every kick. GLO › RESET › SEL KEYS clears both layers.
+**REC + K1–K4** turn is on **ARP › KNOBS**, REC's the same for every kick. GLO › RESET › KEYS AND KNOBS puts the layers back as they came.
 
 ![ARP › KEYS, SEL +: key 9 with SEL plays KICKS X2](img/selblack.png "SEL +") ![ARP › KEYS, REC +: key 1 with REC plays KICKS OFF](img/recblack.png "REC +")
 
@@ -1519,105 +1508,93 @@ The kick has two slots of its own, FX1 and FX2, on its tab FX (§9).
 ## 13. GLO: the machine
 
 **GLO**: **SELECT**, or GLO again, goes through **SYNC, SETUP, SCREEN, RESET** (on RESET, with a reset asked, GLO confirms it).
+Nothing here touches the music: PRESETS and ALGORITHM change nothing on the first three and say where the knobs are; SEL + PRESETS
+is the kick and SEL + ALGORITHM the break, as everywhere.
 
 ### SYNC
+
+In time with other machines.
 
 | Knob | Does |
 | --- | --- |
 | K1 CLOCK IN | OFF, FOLLOW (an outside MIDI clock sets the tempo and holds the loop to its beats), FOLLOW X2 (twice the clock's tempo: a clock at 85, the FM-1 at 170), FOLLOW /2 (half) |
-| K2 CLOCK OUT | Sends the FM-1's tempo as MIDI clock |
-| K4 BPM FINE | The tempo by 0.1 BPM |
-| PRESETS | NOTES IN: ALL, DRUMS (the drum notes alone), OFF |
-| ALGORITHM | The notes' channel: ANY, or 1–16 (an outside keyboard on its own channel) |
+| K2 CLOCK OUT | OFF, ON: sends the FM-1's tempo as MIDI clock over USB, while it plays |
+| K3 NOTES IN | The notes that play the FM-1: OFF, ALL, DRUMS (the drum notes alone), CH 1–16 (every note, of that channel alone: an outside keyboard on its own) |
+| K4 BPM | The tempo by 0.1 BPM. While a clock comes in the card is dimmed: the clock sets it |
 
 **Every white key is a tap** here: from the second tap the tempo follows (the mean of the last four taps); two seconds
-without a tap start a new count. The page writes the notes' source, the clock, the tempo, and the two jacks as they
-receive. Following a clock, the CLOCK IN card shows **SYNC**: how far the loop is from the clock, in ms (a few at
+without a tap start a new count. The page shows the tempo, the beat (stopped, too), where the clock comes from and where it
+goes, and what goes through USB and the TRS jack. Following a clock, it says how far the loop is from it, in ms (a few at
 most, steady). Best started from the app or DAW's own Start; started from the FM-1's PLAY or plugged in while playing,
 it keeps to the clock from where the loop is.
 
-**MIDI notes in**, on any channel or the one ALGORITHM picked: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
+**MIDI notes in**: 48–63 the slices (held as the white keys), 36 the kick, 38 the snare, 39 the clap, 42
 and 44 the hat, 46 the open hat.
 
 **A MIDI Start** (CLOCK IN on) plays, as PLAY does: the pattern, or the chain picked from its first step (§8), the one SAVE
 kept at the power-on too: slaved to a master, the whole set starts with it.
 
-![SYNC: the notes, the clock, the tempo](img/sys-midi.png "SYNC")
+![SYNC: the tempo, the beat, the clocks](img/sys-midi.png "SYNC")
 
 ### SETUP
 
-| Knob | Does |
-| --- | --- |
-| K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE); RED to start |
-| K3 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
-| K4 AUTO SAVE | Saves for you once PLAY has been stopped 20 seconds; never while playing |
-
-![SETUP: the skins](img/sys-setup.png "SETUP")
-
-### DISPLAY
+The machine itself: its picture, the lights as they are at this moment, and under it the firmware's version and the breaks it
+has, yours with them.
 
 | Knob | Does |
 | --- | --- |
-| K1 VIEW | WAVEFORM or SLICES, on PERFORM (SEL + HOME there does the same) |
-| K2 WAVE TYPE | The waveforms' colours: RGB, SERATO, 3 BAND, BLUE (the CDJ view, the kick's and drums' pictures) |
-| K3 WAVE ZOOM | How much of the past the CDJ view holds |
-| K4 BREAK TIME | NORMAL, HALF, HALF FAST, DOUBLE (§4) |
-| ALGORITHM | HOME › KICKS's view: TILES, TOP or SCROLL (§4) |
-| SEL + ALGORITHM | BRK SEQ's view: 32 STEPS (two bars) or 16 STEPS (one bar across the screen) |
-| PRESETS | The strip's colours: RGB, 3 BAND, BLUE, SERATO, GREY |
+| K1 LIGHTS | OFF, GLOW 1–7 (how bright the buttons and keys are at rest; 6 to start), PULSE (every key flashes on each kick) |
+| K2 SPEAKER | ON, USB OFF (silent while a computer is connected: record over USB without the speaker playing), OFF. Headphones always play |
+| K3 AUTO SAVE | OFF, ON: saves for you once PLAY has been stopped 20 seconds; never while playing |
+| K4 HINTS | OFF, ON: a new FM-1's six hints (§2), from the first one each time you turn them on |
 
-### SCREEN FX and SCREEN SET
+The lights have four levels, each with a meaning: off, the **glow** (at rest: it does something), **mid** (assigned, or where the
+sequencer is) and **lit** (on, playing).
 
-**SCREEN FX**: the screen's effects, several at once, white keys 1–8 each on or off: **CRT, VHS, GRAIN, RGB, SHAKE,
-STROBE, 8-BIT, LOAF LORD** (pixel LOAF LORDS raining down, bouncing once). K1 EFFECT and K2 ON / OFF do the same.
+![SETUP: the FM-1 and its lights](img/sys-setup.png "SETUP")
 
-**SCREEN SET**: K1 AMOUNT, K2 KICK (an effect on each kick), K3 DROP (a burst at the drop), K4 LENGTH.
+### SCREEN
 
-![SCREEN FX: eight effects as cards](img/sys-screenfx.png "SCREEN FX")
-
-### LIGHTS
-
-The FM-1's lights have four levels, each with a meaning: off, the **glow** (at rest: it does something), **mid**
-(assigned, or where the sequencer is) and **lit** (on, playing).
+How it looks.
 
 | Knob | Does |
 | --- | --- |
-| K1 GLOW | The lights at rest: OFF, 1–7 (6 to start) |
-| K2 PULSE | The lights pulsing with the music while playing: OFF, KICK, 1/8, 1/4, 1/2, BAR |
-| K3 PULSE ON | BUTTONS, WHITE KEYS, BLACK KEYS, ALL KEYS, EVERYTHING |
-| K4 STYLE | FLASH, FADE, BREATHE, BLINK, CHASE |
+| K1 SKIN | The colours: 24 skins (CHROME, FIRE&ICE, CHOPPAH, GLOUPI, TESS, OUTRUN, THUNDER, CYBERPUNK, MC SALO, ACID, RED, GARRY, PIP-BOY, NEON, BLACKLIGHT, PATINA, SYNTHWAVE, MIAMI, ELECTRIC, ARCTIC, BREADCRUMBZ, IRIS, GLUCKSMAN, MAXENCE), round; RED to start |
+| K2 WAVES | The colours of the waves, the strip under the tabs with them: RGB, SERATO, 3 BAND, BLUE |
+| K3 ZOOM | How much of the past the scrolling waves hold: 1/2 a bar to 2 bars |
+| K4 EFFECT | The screen's effects, one at a time: OFF, CRT, VHS, GRAIN, RGB, SHAKE, STROBE, 8-BIT, LOAF LORD (pixel LOAF LORDS raining down, bouncing once) |
+
+**White keys 1–8** turn each effect on or off, several at once; the card then says YOURS.
+
+**What you saved before stays.** The lights' four settings (GLOW, PULSE, PULSE ON, STYLE), the effects' four (AMOUNT, KICK, DROP,
+LENGTH) and a strip in other colours than the waves have no page of their own any more. If you had set them they play as you left
+them: LIGHTS says YOURS, WAVES has a + after its name. Turn the knob and you are back in its list; turn on, past its end, and
+yours is there again. RESET › KEYS AND KNOBS puts them all back as they came.
+
+![SCREEN: the waves' colours and the eight effects](img/sys-screenfx.png "SCREEN")
 
 ### RESET
 
-Puts one part back as it starts, the rest kept. **K4** picks what (each item says on the right what it puts back);
-then **K2 five clicks** (each within 2 s), then **GLO** within 5 s to confirm. Afterwards the page shows DONE and its
-knobs rest for 3 seconds.
+One thing back as it came, and nothing the page doesn't name.
 
-| Item | Puts back |
-| --- | --- |
-| DROP, BUILD | The drop picked on ENV › DROP: what it brings; its build |
-| KNOB | The kick playing's SEL + K1–K4 functions |
-| KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; XSUB and LAST kept |
-| ALL KICKS | KICK 1–20 as they came |
-| DRUMS | The snare's, hat's and clap's memory playing |
-| MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |
-| FX CHAIN | The four slots |
-| STEPS | This pattern's drum step settings (1 hit, ALWAYS, on time), the steps kept |
-| BLACK KEYS | Their settings and latches, the layout kept |
-| ARP | The sixteen effects' settings |
-| WHITE KEYS | Every break's white keys: one slice, no pitch, LOOP |
-| WHITE LENGTH | The break playing's white keys one slice each, the rest kept |
-| SPLITS | Every break's split OFF |
-| BREAK PATTERNS | BRK SEQ's BP1–BP16 empty |
-| SEL KEYS | The SEL and REC layers |
-| SCREEN | The skin, screen effects, zooms and lights |
-| WIPE MEMORY | Every LOAF BREAKER save erased, before installing another firmware: install it next |
-| EVERYTHING | **RESET ALL**: everything as it came, all 64 patterns, saved at once |
+**K1**, or ALGORITHM, picks it: the page says in words what goes back. **K4 five clicks to the right**, each within two seconds of the
+last (one to the left: never mind), then **GLO** within five seconds. Nothing has moved until GLO. Then K4 says DONE, and the page's
+knobs rest for three seconds.
 
-Your own breaks and drum samples survive RESET ALL; WIPE MEMORY erases the samples too.
+| WHAT | Goes back as it came | Stays as it is |
+| --- | --- | --- |
+| THIS KICK | The kick playing: its number's own sound, its FX1 and FX2, its SEL + K1–K4 | Its steps, the KICK level |
+| ALL KICKS | The same for KICK 1–20 | Their steps, the KICK level |
+| THE DRUMS | The snare's, the hat's and the clap's ten memories: KIT 1–10 | Their steps, the DRUMS level |
+| FX AND MIX | The FX page's four effects and SPACE; LEVELS, BRK MIX, DUCK, CROSS, MASTER | SWING, the speaker, the two FX inside each kick |
+| KEYS AND KNOBS | The black keys and their three layers, SEL's and REC's four knobs, HOME's K4, ARP's sixteen effects, the white keys on every break; SCREEN's page and the lights | KICKS' rhythms, BREAK TIME |
+| WIPE MEMORY | All LOAF BREAKER has saved is erased, your drum samples too: before you install another firmware. PLAY stops first. Then install it, or switch the FM-1 off and on for a new one | Your own breaks |
+| EVERYTHING | **RESET ALL**: the settings, the 64 patterns, the kicks, drops and chains of a new FM-1, saved at once. PLAY stops first | Your own breaks and drum samples |
 
-![RESET: DROP picked, what it puts back on the right](img/sys-reset.png "RESET")
+For less than that, **SEL + REC** clears the one row, rhythm, effect or EQ band in hand, and can be taken back (§4). A drop, a split, a BRK SEQ
+pattern have no RESET of their own any more: EVERYTHING has them all.
+
+![RESET: THIS KICK picked, what it puts back on the right](img/sys-reset.png "RESET")
 
 ---
 
@@ -1729,7 +1706,7 @@ map as one table, and who owns K1–K4 when something is held.
 
 - **SAVE** keeps everything: the kicks, the drums, the patterns (the group of 16 in memory; the others were saved
   when you left them), the chains and the one picked, the mixer, the effects, every setting. SAVE is lit when something changed.
-- **AUTO SAVE** (GLO › SETUP K4) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
+- **AUTO SAVE** (GLO › SETUP K3) saves once PLAY has been stopped 20 seconds; it never saves while playing (a write
   would stall the sound).
 - **A saved setting never changes at a restart.** One exception: the break's pitch is back to 0 at every power-on.
 - **Updates keep your saves**; a new setting starts at its default.
@@ -1747,7 +1724,7 @@ map as one table, and who owns K1–K4 when something is held.
 ## 18. Troubleshooting
 
 - **No sound.** Press PLAY: if nothing can be heard, the header says why (SPEAKER IS OFF, MASTER IS AT ZERO, BREAK AND KICK
-  ARE AT 0) and where to go. SPEAKER on USB OFF mutes the FM-1's speaker while a computer is connected; headphones always play.
+  ARE AT 0) and where to go. SPEAKER (GLO › SETUP K2) on USB OFF mutes the FM-1's speaker while a computer is connected; headphones always play.
 - **FX blinks.** The whole effects chain is silent: SEL + FX, on any page but FX's, brings it back.
 - **The kick or the drums are gone.** A black key may hold them off: KIL, KDR, KSN, KHH, KCP (their light shows it).
   On the KICK, the DST, DRV, SUB, PEQ, XSB and sculpt keys switch parts of it off.

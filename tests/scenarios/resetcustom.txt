@@ -1,0 +1,89 @@
+# LOAF BREAKER (25 Dec 2026): the CUSTOMs' tests/scenarios/resetwhat.txt, their RESET without THE DRUMS: what each item puts back, and that it
+# moves nothing else, byte by byte on the eight saved structures (reset.c rs_cmd). In tests/ci_custom.txt.
+wait 4200
+go RESET
+wait 300
+turn K1 9 20
+turn K4 5 40
+tap GLO
+wait 4000
+rsw new 0
+rsw play 0
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4200
+rsw keep 0
+reboot
+wait 4200
+rsw back 8
+# THIS KICK
+go RESET
+wait 300
+turn K1 -9 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg THIS KICK / DONE
+wait 3000
+rsw back 0
+reboot
+wait 4200
+rsw back 8
+# ALL KICKS
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 1 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg ALL KICKS / DONE
+wait 3000
+rsw back 1
+reboot
+wait 4200
+rsw back 8
+# FX AND MIX
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 2 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg FX AND MIX / DONE
+wait 3000
+rsw back 3
+reboot
+wait 4200
+rsw back 8
+# KEYS AND KNOBS
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 3 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+wait 3000
+rsw back 4
+reboot
+wait 4200
+rsw back 8
+# EVERYTHING, as it plays
+tap PLAY
+wait 1200
+go RESET
+wait 300
+turn K1 9 20
+turn K4 5 40
+tap GLO
+wait 4000
+expect playing 0
+rsw back 7
+reboot
+wait 4200
+rsw back 7

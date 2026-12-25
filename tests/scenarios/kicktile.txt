@@ -21,7 +21,7 @@ key w8 up
 wait 300
 tap GLO
 wait 200
-turn SELECT 1 10
+turn SELECT 2 10
 wait 200
 turn K1 -5 10
 wait 200
@@ -41,7 +41,7 @@ key w8 up
 wait 300
 tap GLO
 wait 200
-turn SELECT 1 10
+turn SELECT 2 10
 wait 200
 turn K1 15 10
 wait 200
@@ -61,7 +61,7 @@ key w8 up
 wait 300
 tap GLO
 wait 200
-turn SELECT 1 10
+turn SELECT 2 10
 wait 200
 turn K1 3 10
 wait 200

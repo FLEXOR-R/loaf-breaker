@@ -51,10 +51,10 @@ wait 200
 texts
 turn SELECT -1 10
 wait 100
-turn K4 40 10
+turn K1 20 10
 wait 1500
-expect_text TURN K2 x5, THEN GLO
-expect_text AT ONCE
+expect_text K4: 5 CLICKS, THEN GLO
+expect_text SAVED AT ONCE. YOUR
 expect_no_text 15 TURNS
 # SEL's card (24 Dec 2026, the next LOAF BREAKER): what the wheels do with SEL and with REC, then what its page alone copies and clears:
 # here nothing; on the KICK (PRESETS there the pattern, but on its own FX), PATTERN, BRK SEQ, DROP; REC's the same card, its own two lines

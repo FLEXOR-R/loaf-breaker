@@ -1,6 +1,6 @@
-# LOAF BREAKER (24 Dec 2026): SYSTEM › RESET › KICK TONE, "its EQ flat, its two FX slots empty": the KICK › EQ page has
-# three EQs, the PRE EQ (before the drive), the MID EQ (between it and DISTO) and the KICK EQ (after them), and only the
-# last went flat. All three: their GAINs at 0, their FREQ and Q as they were; the SUB SPLIT and GLUE kept.
+# LOAF BREAKER (24 Dec 2026): GLO, RESET, THIS KICK, "as it came": the kick's three EQs, the PRE EQ (before the drive), the MID EQ (between it and
+# DISTO) and the KICK EQ (after them), go flat together (only the last did, once), and where their bands sit, the SUB SPLIT and LAST with them.
+# (0.9.138's KICK TONE, the EQs alone, is no more: SEL + REC on EQ puts one band flat.)
 #   app/build/host/loaf-breaker_host tests/scenarios/kicktone.txt app/build/scenarios
 wait 4200
 kset px.low 6
@@ -28,30 +28,28 @@ expect pxmid -4
 expect pxhigh 9
 expect meg0 8
 shot kicktone_on.png
-# KICK TONE: K4 four on, K2 five clicks, GLO
+# THIS KICK: K4 five clicks, GLO
 tap GLO
-wait 200
-turn SELECT -1 10
 wait 200
 texts
-turn K4 4 10
+turn SELECT -1 10
 wait 300
-expect_text PRE EQ, MID EQ,
-turn K2 5 10
+expect_text THIS KICK
+expect_text AS IT CAME, WITH ITS FX
+turn K4 5 10
 wait 200
 tap GLO
 wait 300
-expect_msg KICK TONE / RESET: DONE
+expect_msg THIS KICK / DONE
 expect keqlo 50
 expect pxlow 0
 expect pxmid 0
 expect pxhigh 0
 expect meg0 0
-# kept: where each band sits, the SUB SPLIT, GLUE
-expect pxlof 5
-expect xo 5
-expect glclip 1
-expect glpush 9
+expect pxlof 0
+expect xo 0
+expect glclip 0
+expect glpush 0
 wait 3100
 tap EDIT
 wait 1500

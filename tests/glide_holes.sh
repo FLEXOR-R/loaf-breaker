@@ -26,7 +26,7 @@ def scenario(name, cfg, a, b, n):          # (b == a: a still loop, n waits)
     L += ["press SEL", "turn SELECT -25 10", "release SEL", "wait 200", "expect tempo10 1450"]
     L += ["go CHAOS", "wait 300", "expect hpos 5"]
     if cfg != "fill":
-        L += ["turn K1 20 10", "wait 200", "expect chaos 40", "turn K2 15 10", "wait 200", "expect crolls 30"]   # (ROLLS: K3 again once CHAOS is one page, S5)
+        L += ["turn K1 20 10", "wait 200", "expect chaos 40", "turn K3 15 10", "wait 200", "expect crolls 30"]
     L += ["go BRK_SEQ", "wait 300", "expect chpg 3"]
     if cfg == "brkseq":
         L += ["turn PRESET -49 10", "wait 200", "expect ppat 16", "turn ALGO 10 10", "wait 200", "expect plrow 20",

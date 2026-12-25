@@ -1,0 +1,105 @@
+# LOAF BREAKER (25 Dec 2026): HOME's SPLIT and CHAOS and GLO's four pages on the CUSTOMs: their own breaks' names on SPLIT's K2, no beats nor BPM
+# on SYNC, no THE DRUMS in RESET. Every card walked through its list, every style and arrangement: the texts in their boxes too
+# (tools/layout_check.sh reads the same run). In tests/ci_custom.txt.
+wait 4200
+# SPLIT: B (split_b: 1 + its number) round the six other breaks, back to the first; the fifteen arrangements; the bars
+pg SPLIT
+wait 300
+expect split 0
+turn K1 1
+wait 150
+expect split 1
+expect split_b 2
+turn K2 5 120
+wait 200
+expect split_b 7
+turn K2 1
+wait 200
+expect split_b 2
+turn K3 15 90
+wait 200
+expect spd 0
+turn K4 1
+wait 100
+expect spown 1
+turn K4 -1
+turn PRESET 4 120
+wait 200
+tap PLAY
+wait 1200
+expect playing 1
+# CHAOS, its three parts and the twelve styles
+pg CHAOS 0
+wait 300
+turn K1 20 10
+wait 200
+expect chaos 40
+turn K2 3 90
+turn K3 10 10
+turn K4 7 10
+wait 200
+expect crolls 20
+expect chmv >0
+pg CHAOS 1
+wait 300
+turn K1 4 90
+turn K2 3 90
+turn K3 3 90
+wait 200
+expect chtg 3
+turn PRESET 12 90
+wait 200
+pg CHAOS 2
+wait 300
+turn K1 9 90
+turn K2 7 90
+turn K3 3 90
+turn K4 2 90
+wait 200
+expect bcmove 8
+expect bcev 6
+tap PLAY
+wait 300
+# GLO: K4 has nothing on SYNC, PRESETS and ALGORITHM nowhere
+pg SYNC
+wait 300
+turn K1 3 90
+turn K1 -3 20
+turn K2 1
+turn K3 18 60
+wait 200
+expect tempo10 1700
+turn K4 3 20
+turn PRESET 1
+turn ALGO 1
+wait 200
+expect tempo10 1700
+expect brk 0
+pg SETUP
+wait 300
+texts
+turn K1 8 60
+turn K2 2 90
+turn K3 1
+turn K4 1
+wait 200
+expect_text PULSE
+turn K2 -2 20
+turn K3 -1
+turn K4 -1
+pg SCREEN
+wait 300
+turn K1 24 60
+turn K2 3 90
+turn K3 3 90
+turn K4 8 90
+wait 200
+turn K4 -8 20
+pg RESET
+wait 300
+texts
+turn K1 6 120
+wait 300
+expect_text EVERYTHING
+expect_text SAVED AT ONCE
+wait 300

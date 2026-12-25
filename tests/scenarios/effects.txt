@@ -18,7 +18,7 @@ key w12 down
 wait 30
 key w12 up
 tap PLAY
-go SCREEN_FX
+go SCREEN
 wait 1010
 expect gpage 3
 expect sfx_on 0
@@ -29,7 +29,7 @@ expect_text CRT
 expect_text SHAKE
 expect_text 8-BIT
 expect_text LOAF LORD
-go SCREEN_FX
+go SCREEN
 wait 990
 key w0 down
 wait 30
@@ -39,7 +39,7 @@ shot fx_more.png
 tap HOME
 wait 600
 shot fx_crt.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w0 down
 wait 30
@@ -51,7 +51,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_vhs.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w1 down
 wait 30
@@ -63,7 +63,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_grain.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w2 down
 wait 30
@@ -75,7 +75,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_rgb.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w3 down
 wait 30
@@ -87,7 +87,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_shake.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w4 down
 wait 30
@@ -99,7 +99,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_strobe.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w5 down
 wait 30
@@ -111,7 +111,7 @@ wait 200
 tap HOME
 wait 600
 shot fx_8bit.png
-go SCREEN_FX
+go SCREEN
 wait 710
 key w6 down
 wait 30
@@ -128,13 +128,29 @@ shot fx_page.png
 tap HOME
 wait 600
 shot fx_vhs_rgb.png
-go SCREEN_FX
+go SCREEN
+texts
 wait 710
-turn K1 2 10
-turn K2 -1 10
+expect_text YOURS
+# K4 one at a time: from several, right, OFF, then CRT .. LOAF LORD, then the several again
+turn K4 1 10
+wait 400
+expect sfx_on 0
+turn K4 1 10
 wait 100
-expect sfx_on 10
-turn K1 -2 10
-turn K2 -1 10
+expect sfx_on 1
+turn K4 1 10
 wait 100
 expect sfx_on 2
+turn K4 6 10
+wait 100
+expect sfx_on 128
+turn K4 1 10
+wait 100
+expect sfx_on 10
+turn K4 -1 10
+wait 100
+expect sfx_on 128
+turn K4 -8 10
+wait 400
+expect sfx_on 0
