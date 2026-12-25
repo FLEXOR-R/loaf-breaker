@@ -38,7 +38,7 @@ MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade
     "drum-snare": "d_big_snare", "drum-preset": "d_big_snare_preset", "drum-make": "snl_make", "drum-hatlab": "hl_metal",
     "mix-levels": "x_levels", "mix-master": "m_maxout", "mix-filters": "filters", "mix-brkmix": "breakmix",
     "mix-cross": "cross", "fx-chain": "n_fx", "fx-mbcomp": "c_multiband",
-    "sys-midi": "m_global", "sys-setup": "lights_page", "sys-screenfx": "fx_page", "sys-reset": "rs_reset",
+    "sys-midi": "m_global", "sys-setup": "lights_page", "sys-screenfx": "strip_display", "sys-reset": "rs_reset",
 }
 miss = []
 for dst, src in MAP.items():
