@@ -116,8 +116,16 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
             scene_brk(kfxm.scb[p]);      /* (asked too late, or stopped: now; for the drop a hand's pick stays, then the drop's own) */
         seen = (int32_t)p;
         sc_asked = -1;
+        sc_b0 = 0u;
     }
     drop_left = 0u;                      /* (this time alone) */
+    if (sc_b0 && (playing_now() ? nx != sc_asked && !brk_held() && (nx < 0 || !kfxm.scb[(uint32_t)nx % NPAT_ALL]) : pat_next < 0)) {
+        scene_brk(sc_b0);                /* (25 Dec 2026, the wheel turned past P2-P8 to an empty one, or a chain stopped in its first: the break
+                                          * stays the one there was; stopped, a pattern picked by hand comes in, with its own) */
+        spv_a = 0u;
+        sc_b0 = 0u;
+        sc_asked = -1;
+    }
     if (nx >= 0 && nx != sc_asked && playing_now() && !brk_held()) {
         brk_status_t bs;
         uint32_t f = pat_full16(), at;
@@ -128,6 +136,8 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         if (k && k - 1u != set.brk && at + 1u < f && f - at <= loop_len16() &&
             (pat_next >= 0 || (brk_next < 0 && !(sc_hand && gl.stage)))) {   /* (a pattern picked by a hand after a break: its own) */
             sc_asked = nx;
+            if (!sc_b0)
+                sc_b0 = (uint8_t)(set.brk + 1u);
             scene_brk(k);
         }
     }
@@ -284,6 +294,10 @@ static void break_ask(uint32_t i)
 {
     int held = build_on() && playing_now() && !brk_by_drop;
     sc_hand = (uint8_t)(!brk_by_drop && playing_now() && !held);
+#if MS_SCENE
+    if (brk_by_drop != 2u)               /* (a hand's, a drop's: nothing to give back) */
+        sc_b0 = 0u;
+#endif
     if (sc_hand) {
         brk_status_t bs;
         brk_status(&bs);

@@ -1,0 +1,480 @@
+# LOAF BREAKER (25 Dec 2026, the next one; SPEC 11.8 S9a): the manual's, the README's and the front page's pictures, all but EDIT's kick
+# (site_kick.txt), the eight of Start in 5 minutes (start5.txt) and the update's screen (tools/site_shots.sh runs the three and copies
+# them, man_NAME.png to app/docs/img/NAME.png). A new FM-1 (LOAF_FRESH=1); all that a picture's words promise is asked here first, so
+# the manual can't say one thing and its picture another. Nothing here counts on what a new FM-1's own tracks are: it writes its pattern.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/sitepics.txt app/build/scenarios
+wait 5000
+# 2 A HINT, seven seconds after the last touch; then none (they would come over the pages below)
+texts
+wait 7200
+expect_text HOLD A BLACK KEY
+expect_text THE LAST ONE KILLS THE KICK
+shot man_hint.png
+pg SETUP
+wait 200
+turn K4 -1
+wait 200
+card K4 HINTS=OFF
+# PERFORM on its long view, whichever a new FM-1 begins on (set.bkeys.bk[14], as SEL + HOME leaves it and SAVE keeps it)
+tap SAVE
+wait 1500
+obj 0+3182 00
+reboot
+wait 5000
+expect hblocks 0
+# 7 PATTERN: an empty one written: the kick on the four beats, the snare on 2 and 4, the hat between, the clap at the bar's end; its kick,
+# its break, the break as recorded
+turn PRESET 8
+wait 600
+expect pattern 8
+expect lane_kick 0
+tap SEQ
+wait 300
+at PATTERN
+go K1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+go S1
+wait 200
+tapkey w4
+tapkey w12
+go H1
+wait 200
+tapkey w2
+tapkey w6
+tapkey w10
+tapkey w14
+go C1
+wait 200
+tapkey w12
+tapkey w15
+go K1
+wait 300
+turn ALGO -3
+wait 200
+turn K1 14
+wait 200
+turn K2 2
+wait 200
+turn K3 1
+wait 400
+card K1 KICK=KICK_14
+card K2 BREAK=UPDOWN_165
+card K3 BRK_SEQ=THE_BREAK
+turn ALGO 3
+tap PLAY
+wait 4300
+expect playing 1
+expect lane_kick 4369
+card K1 HITS=4
+shot man_seq-bar.png
+# 3 SEL tapped: its card, on this page
+texts
+tap SEL
+wait 600
+expect help 1
+expect_text HOLD SEL AND:
+shot man_selhelp.png
+tap SEL
+wait 200
+# 4 HOME: PERFORM, its two views (the kick shorter for the first one, SUB DECAY: the break is seen between the kicks); KICKS, key 3 held
+tap HOME
+wait 300
+at PERFORM
+turn K4 -14 40
+wait 3200
+shot man_home-perform.png
+turn K4 14 40
+press SEL
+wait 60
+tap HOME
+wait 60
+release SEL
+wait 2600
+expect hblocks 1
+card K1 GATE=OFF
+shot man_home-slices.png
+tap HOME
+wait 300
+at KICKS
+key w2 down
+wait 2300
+card K2 KICK_KEYS=REPLACE
+shot man_home-kicks.png
+key w2 up
+wait 1500
+# 6 ARP: the black keys as they come, alone, with SEL, with REC; the knobs; then EFFECTS, RING on the break alone, JET on the kick (an effect
+# touched there is the ARP black key's from then on)
+pg KEYS 0
+wait 3600
+card K1 LAYOUT=LOAF
+card K2 KEY=1
+shot man_blackkeys.png
+pg KEYS 1
+wait 3600
+shot man_selblack.png
+pg KEYS 2
+wait 3600
+shot man_recblack.png
+pg KNOBS 0
+wait 3600
+card K1 SEL_+_K1=DRIVE
+card K4 SEL_+_K4=DISTO
+shot man_assign.png
+tap ARP
+wait 300
+at EFFECTS
+tapkey w6
+wait 100
+turn K2 -2 20
+wait 100
+card K2 TAKES=BREAK
+tapkey w12
+wait 100
+turn K2 -1 20
+wait 100
+card K2 TAKES=KICK
+key w6 down
+key w12 down
+wait 1500
+shot man_arp.png
+key w6 up
+key w12 up
+wait 300
+# MOTION: REC on, SEL + K1 turned down and up again over the pattern; its settings, four in a row
+motab 1
+go MOTION
+wait 320
+turn K2 1
+wait 200
+press SEL
+turn K1 -50 10
+wait 300
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 7 10
+wait 230
+turn K1 -9 10
+wait 230
+turn K1 -9 10
+wait 230
+turn K1 -9 10
+wait 230
+turn K1 -9 10
+wait 230
+turn K1 -9 10
+wait 230
+turn K1 -9 10
+wait 230
+release SEL
+wait 1700
+card K1 MOTION=M1
+card K2 REC=ON
+card K3 LANE=K1
+shot man_motion.png
+turn ALGO 1
+wait 200
+turn K1 12 10
+wait 3000
+card K1 LENGTH=M1>M4
+shot man_mset.png
+turn K1 -12 10
+wait 200
+turn ALGO -1
+wait 200
+turn K2 -1
+turn K4 5 20
+wait 300
+# 5 A BLACK KEY HELD: a roll, its settings on the cards; VINYL BREAK on key 4
+tap HOME
+wait 300
+at PERFORM
+key b1 down
+wait 900
+hcard K1 RATE=1/16
+shot man_pad-roll.png
+key b1 up
+wait 300
+bkput 4 VNL
+key b3 down
+wait 260
+hcard K3 STOP=_1.0_BT
+shot man_pad-vinyl.png
+key b3 up
+wait 1500
+bkput 4 BSQ
+# 7 STEPS HELD, one turn for the three; slices written one after the other, stopped, REC on; KICK KEYS
+tap SEQ
+wait 300
+at PATTERN
+go K1
+wait 200
+key w0 down
+key w4 down
+key w8 down
+wait 400
+turn K2 1
+turn K1 3
+wait 2500
+card K1 NOTE=+3_ST
+card K2 ROLL=X2
+shot man_seq-step.png
+turn K1 -3
+turn K2 -1
+key w0 up
+key w4 up
+key w8 up
+wait 200
+tap PLAY
+wait 600
+expect playing 0
+go BRK1
+wait 200
+tap REC
+wait 200
+tapkey w0
+tapkey w0
+tapkey b10
+tapkey w10
+tapkey b10
+tapkey b10
+tapkey w5
+wait 1500
+expect slice_1 2
+expect slice_3 0
+expect slice_4 12
+expect slice_7 7
+expect recstep 7
+shot man_seq-stepbrk.png
+tap REC
+wait 200
+press SEL
+tap REC
+release SEL
+wait 300
+expect slice_1 1
+tap PLAY
+wait 600
+pg KICK_KEYS
+wait 300
+turn K1 1
+wait 200
+turn ALGO 3
+wait 200
+turn K2 -1
+wait 200
+tapkey w0
+tapkey w3
+tapkey w6
+tapkey w10
+tapkey w12
+wait 3000
+card K1 BANK=BANK_1
+expect kkedit 4
+shot man_seq-kickkeys.png
+# 8 ENV: a build under way; what a drop brings
+tap ENV
+wait 300
+at DROP 0
+press SEL
+tap ENV
+release SEL
+wait 5200
+expect building 1
+shot man_env-build.png
+wait 6000
+expect building 0
+pg DROP 1
+wait 200
+turn K1 1
+turn K2 6
+turn K3 1
+wait 2500
+card K1 PATTERN=P1
+card K2 KICK=KICK_6
+card K3 BREAK=NEXT
+shot man_env-after.png
+turn K1 -1
+turn K2 -6
+turn K3 -1
+wait 200
+# 10 EDIT: the snare, the hat, the break
+pg SNARE 0
+wait 300
+turn PRESET 2 60
+wait 3500
+card K1 SOUND=OWN
+texts
+wait 100
+expect_text GABBER
+shot man_drum-snare.png
+pg HAT 1
+wait 4500
+card K2 NOISE=85%
+card K4 OH_DECAY=424_MS
+shot man_drum-hat.png
+pg BREAK
+wait 4500
+card K1 STRETCH=KEEP_30MS
+shot man_edit-break.png
+# 11 LFO
+pg LEVELS
+wait 4500
+card K2 KICK=100%
+shot man_mix-levels.png
+pg BRK_MIX
+wait 300
+turn K4 1
+turn K1 -12 60
+turn K2 10 60
+turn K3 -4 60
+wait 2600
+card K4 WHEN=ON_5+13
+shot man_mix-brkmix.png
+turn K4 -5
+pg DUCK
+wait 300
+turn K1 60 5
+turn K3 6 60
+wait 2600
+card K3 TAKES=LOW_125
+shot man_mix-duck.png
+pg CROSS
+wait 300
+turn K1 14 60
+wait 6000
+shot man_mix-cross.png
+turn K1 -120 5
+pg MASTER
+wait 300
+turn K1 8 60
+turn K4 5 60
+wait 2600
+card K2 MAX_OUT=-3_DB
+shot man_mix-master.png
+turn K1 -120 5
+wait 200
+# 12 FX: a slot that is off; EQ and COMP as they come in, MAGIC; SPACE
+pg FX1
+wait 4500
+expect fx_on 0
+shot man_fx-chain.png
+pg FX4
+wait 300
+turn K4 1
+turn K4 -1
+wait 2600
+card K1 LOW=4.5:1
+card K4 MIX=60%
+expect fx_type 12
+shot man_fx-mbcomp.png
+press SEL
+tap FX
+release SEL
+pg FX3
+wait 300
+turn K4 1
+turn K4 -1
+wait 2600
+card K1 LOW=-5.8DB
+card K3 HIGH=+1.9DB
+expect fx_type 10
+shot man_fx-eq.png
+press SEL
+tap FX
+release SEL
+wait 200
+pg SPACE
+wait 300
+turn PRESET 3 60
+wait 4500
+card K1 ECHO=46%
+card K2 TIME=3/8
+shot man_fx-space.png
+turn PRESET -3 60
+# 13 GLO
+pg SYNC
+wait 4500
+shot man_sys-midi.png
+pg SETUP
+wait 300
+turn K4 1
+wait 3000
+card K4 HINTS=ON
+shot man_sys-setup.png
+turn K4 -1
+pg SCREEN
+wait 4500
+card K2 WAVES=RGB
+shot man_sys-screenfx.png
+pg RESET
+wait 4500
+card K1 WHAT=THIS_KICK
+shot man_sys-reset.png
+# 4 SPLIT; BRK SEQ, a ready one, its FX row; CHAOS's three parts (last: it stays on)
+pg SPLIT
+wait 200
+turn K2 3 40
+wait 200
+turn K1 1
+wait 5000
+card K2 BREAK_B=SATAN_200
+shot man_home-split.png
+turn K1 -1
+wait 300
+pg BRK_SEQ
+wait 300
+turn PRESET 18
+wait 6000
+shot man_brkseq.png
+turn ALGO 4
+wait 200
+tapkey w7
+tapkey w15
+wait 1500
+card K2 EFFECT=REVERSE
+shot man_brkseq-fx.png
+pg CHAOS 0
+wait 300
+turn K1 20 60
+turn K2 3 20
+turn K3 8 60
+turn K4 7 20
+wait 4500
+card K2 TWIST=BOTH
+shot man_home-chaos.png
+pg CHAOS 1
+wait 300
+turn K1 2 60
+turn K2 1 60
+turn K3 2 60
+wait 4500
+card K2 TARGET=NO_KICK
+card K3 WHERE=BAR_2
+shot man_home-chaosplus.png
+pg CHAOS 2
+wait 300
+turn K1 -12 20
+turn K1 3 60
+turn K2 1 20
+wait 4500
+card K1 FILL=DRILL_BURST
+shot man_home-shred.png

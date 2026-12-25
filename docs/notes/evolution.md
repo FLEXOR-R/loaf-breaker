@@ -101,7 +101,7 @@
   the BSQ key on THE BREAK gives the BP of before for as long as one doesn't press it again.
   0.9.138 opens a save with THE BREAK as SAME, a SAVE there keeps the byte, and here it is THE BREAK again (measured both ways).
   Seen and left: with the FM-1 stopped a new FM-1's PERFORM is black until something plays (WAVEFORM, `bk[BK_VIEW]` 0), where the slices would show
-  what the page is for: S6's factory to say; KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.
+  what the page is for (S6: the slices, `fact_rest`); KICKS while KICK KEYS is OFF has its numbers nearly out of sight, as before.
 - **SEQ on its doors** (24 Dec 2026, step S1c, branch `next-s1c`): PATTERN, a whole pattern on one page with what it brings (its kick, its break, its BRK SEQ),
   and KICK KEYS. All of it is in seq-song.md's first entry and kick-keys.md's; the plan's 2.3 word for word but for what follows.
   Decided where the plan was silent, to be told to FLEXOR if they meet it: a held step's settings and a paste write their own bar, only steps go on to the
@@ -153,7 +153,7 @@
   - *Asked of FLEXOR with TEST 1*, one at a time, when they have it in hand: the drums' LABs and ROOM (no switch brings them back: before S3 is merged); MOTION shown only where one is; TRACKS gone into chains; and on the BLACK, where REC tapped never
     records ("REC alone nothing", 27 Nov), the break written a step at a time with the white keys, today's SEQ › STEP, which had no way in there (since TEST 2: REC on a break's row, stopped).
   - *Not finished, on purpose*: some of the older pages have no way in, what was saved there playing: the kick's LEVEL (AUTO GAIN, THIS KICK) and, on the CUSTOMs, CPU (HQ 2X), METER, 2ND CORE until S2; LFO's ROUTING and FILTERS until S4; CHAOS+, SHRED's (the
-    SHR key held has its knobs), the GENERATOR's, SPLIT+, DISPLAY, LIGHTS, SCREEN SET until S5; WHAT'S NEW says the older version's news, MOTEUR 2's, with the tabs' new names (S6: its words are ready, words.c NEWS_NEXT); RESET's list still draws TRACK, which its wheel jumps over (S5: eight lines); a new FM-1's PERFORM is black until PLAY (S6); SPEAKER's knob is still on LFO, MASTER, and the header sends there (words.c `MU_SPK`; S5
+    SHR key held has its knobs), the GENERATOR's, SPLIT+, DISPLAY, LIGHTS, SCREEN SET until S5; WHAT'S NEW said the older version's news until S6; RESET's list still draws TRACK, which its wheel jumps over (S5: eight lines); a new FM-1's PERFORM was black until PLAY (the slices since S6); SPEAKER's knob is still on LFO, MASTER, and the header sends there (words.c `MU_SPK`; S5
     takes both to GLO, SETUP); some pictures of the kick's section of the manual are the older pages' (S2); the site's README and
     Studio speak of the older map (S9a); LANE's and FULL's pictures, `as_fam_turn`, `hk_fam_turn`, LB_BORROW's code wait for the last commit of S6, or S8; `sfx_cards` (global.c), which nothing calls since the start tree, goes with S5's SCREEN.
   - *Before this goes to dev*: the plan (SPEC.md) and the checkers that live beside the repository only (the acceptance in one command, FLEXOR's backup there and back, the five owners, the random tests of SEQ against small models, every card turned both
@@ -205,7 +205,7 @@
     byte for byte; ten minutes of a set with their hands beside that same BLACK: apart only while the script's hand turns K1 on DIST's first part (DISTO there, DRIVE here); ten more, without a hole.
   - *What the next steps owe the KICK*: S5a, the knobs' and keys' names that say otherwise than its cards (selk.c SK_NAME SK_SHORT SKN_NAME, pads.c PK_NAME, common.c: DARK RAW, D+ DRIVE, D+ TYPE, D+ SCRCH, GLUE, SUB SPLIT, HARMONICS; words.c
     `WORD_NEW`); S5b, RESET's THIS KICK is `fact_kick(set.kslot)`, ALL KICKS `fact_kicks()` then the kick that played; S6, WHAT'S NEW: SCREAM turned from 12 or less, D+ TAIL and CLEAN SUB turned for the first time on a kick sound otherwise than on 0.9.137
-    from that turn, P1's and P7's kicks (TERROR + LIVE, GRIT + LIVE), then the old KICK menu's branches in main.c and its eight marked functions out; S9a, README, start.html and editor_opts.js tell the menu of before.
+    from that turn, P1's and P7's kicks (all of it done, 25 Dec: P7's is GRIT + HARD), then the old KICK menu's branches in main.c and its eight marked functions out (S6b); S9a, README, start.html and editor_opts.js tell the menu of before.
   - *After any change of the kick's sound*: the two simulators the shared acceptance compares with (beside the repository, tools/hosts: 0.9.138 and the BLACK with S7's repairs alone) are to be made again, factkicks run again, and the nine kicks measured.
 - **The next LOAF BREAKER runs on a real FM-1** (FLEXOR, the evening of 24 Dec 2026: "Mes 40 minutes c'était sur le cadre vert, le nouveau loaf breaker", TEST 1B's BLACK, the first card of the atelier): the newer fm1-base, the
   stacks at their measured need, the update loader built again and the two cores hold there. Of its kicks: "c'est très bien en terme de diversité de kick y'a encore des choses a creuser mais on va dans la bonne direction"; of the pictures
@@ -235,7 +235,7 @@
   - *OWN* sits at the wheel's left end, and the wheel stops at its two ends (the kick's PRESET does); it is forgotten with the page, with the memory, with a paste. A sound picked takes the memory's LAB away, as on 0.9.138; OWN brings it back.
   - *The LABs and ROOM*: the plan (5.1) lets their sound go, a drum of a LAB on its base sound, one with ROOM dry. FLEXOR hasn't said yes: their sound is back, and the screen says PLAYS AS BEFORE. lb_layout.h: `LAY_NO_LAB`, `LAY_NO_ROOM` at 1 take
     it out (one line each), `LAY_NO_LABPG` at 0 brings their pages, MAKE's and the old SPACE's back (ui/perclab.c, 0.9.138's functions word for word: parts after SHAPE; built and looked at, not in the CI's lists).
-    WHAT'S NEW's two lines for a save with such drums (words.c `NEWS_SAVE`: A LAB DRUM PLAYS ITS BASE SOUND, DRUMS WITH ROOM ARE DRY NOW; S6 shows them) are true with those two at 1 only.
+    WHAT'S NEW's two lines for a save with such drums (words.c `NEWS_SAVE`: A LAB DRUM PLAYS ITS BASE SOUND, DRUMS WITH ROOM ARE DRY NOW) are in a build, and shown, with those two at 1 only.
   - *Next to somebody's lines*: main.c's `knob_value` has a drums' branch no page reaches, and `perc_cards()` is empty: S6's last commit takes both (they touch lines S4 takes out). `next-s4` and this branch meet in the manual, the control map and
     tools/site_shots.sh: both sides' lines, each for its own pages.
 - **TEST 3: every page of the plan stands, but a new FM-1's first start** (25 Dec 2026, step merge3; local tags `next-test3a`, `next-test3a-black`; docs/TEST_NO says 3). Branch `next`: TEST 2, then four merges, in this order: next-s4 (THE MIX),
@@ -261,14 +261,54 @@
     clock's even milliseconds on all of it and on twenty minutes of random play: nothing). The BLACK: its own 33 scenarios, FLEXOR's save and the one with the twelve kicks there and back, the same sound, the sanitizers. An evening of TEST 2's BLACK
     opened here: 0 bytes apart; ten minutes of a set with FLEXOR's hands: the same samples as TEST 2. A frame at most 1.96 M instructions (SCREEN, the skin turned), 1.76 on TEST 2. The two files put through the update loader's own code. Nothing has
     run on an FM-1.
-  - *What S6 owes*, beside its own pages: tests/ci_falls.txt's two (firstboot, resetask: the old tutorial's question); RESET's eighth, READY SCENES (`rst_has`, RS_TELL[5], RST_SCENES; keysloaf's `turn K1 -2` becomes -3); LIGHTS GLOW 7 in `fact_look`;
-    JUNGLE behind the BSQ key, the one black key of a new FM-1, in its three layers, that has nothing to do yet (looked at, playing: PEQ XSB DRV DST have KICK 14's to switch, CHAOS's GENERATOR is at 0); WHAT'S NEW (`NEWS_SAVE`'s two lines on LABs and
-    ROOM are true with the two switches at 1 only); then what nothing reaches any more: page.c's empty `pg_algo0` and `pg_presets0`, studio.c's ED_WAIT, main.c's drums branch of `knob_value` and the empty `perc_cards`, `kstyle_*` and `kpre_*`,
+  - *What S6 owed*, beside its own pages: tests/ci_falls.txt's two (firstplay and hints in their place), READY SCENES, GLOW 7, JUNGLE behind the BSQ key, WHAT'S NEW: done (the entry
+    below). S6b: what nothing reaches any more: page.c's empty `pg_algo0` and `pg_presets0`, studio.c's ED_WAIT, main.c's drums branch of `knob_value` and the empty `perc_cards`, `kstyle_*` and `kpre_*`,
     `selk_assign_k`, host.c's v[51].
   - *What S9a owes*: the README, the site's start page and home.html still say the menu of before and BREAK MIX; the site's Studio (editor.js, editor_opts.js) has the drums' four parts of 0.9.138 and its fallback names; the manual's pictures once
     more after S6.
   - *A new saved byte* goes in reset.c twice (`rw_item`, `rw_play`), or the reset that should put it back is only hoped for. **Whoever reads what is in an effect's slot asks `fx_ty(k)`**, never the byte. **Whoever compares a time asks which clock it
     was kept with** (`| 1u`): only the sanitizers' run plays even milliseconds.
+- **S6b, the old code out: every page answers by its door alone** (25 Dec 2026, branch `next-s6b` from `next-test3a`, beside S6a; nothing pushed; the room it makes: room-cores.md's first entry, 11,392 B). Not a picture, a sample nor a saved byte
+  moves. ui/ is 1,250 lines shorter.
+  - *Gone*: main.c's branches of every page, it names none now (the first steps' hints in one line, S6a's); page.c's `pg_algo0`, `pg_presets0`; studio.c's ED_WAIT and its pages' own ways; the KICK's old names, views and cards (`KCLS_R` `KVIEW_R` `PBIG_R`
+    `perc_cards` `kick_cards`); knob_value's drums branch; `kstyle_*`, `selk_assign_k`; what only TRACKS' and PLAY's pages, a held key's old pictures and BEGINNER named. Each proved by its callers, the linker's map and a coverage of the whole list, never by
+    its name.
+  - *Stays, and why*: the track's engine (behind `MS_NOTRK`); `KSECTS` `KSECT_NAME` `KPQ` `kick_part_name` and what turns them, the Studio lists the KICK's parts by them (2.0: their numbers never move); `kpre_*`, MAKE's PRESETS; `kick_easy` and `fx_part_name`
+    under LB_BIG, the VST names them; the LEVEL of before AUTO GAIN behind `LB_AG` 0 (the GK and BREAK editions); what stands behind lb_layout.h's switches, until two weeks after FLEXOR has played it; host.c's `v[51]`, a probe's, no byte of the FM-1's.
+  - *An old part of the KICK asked by its number* (the Studio's 0 to 60, a scenario's `kick_part`) has a door too: `KO_DOOR`, at no line of ROW[] (`PG_NONE`); on the FM-1 it is never on the screen, the Studio's look alone goes through it.
+  - *The CI*: tests/doors_grep.sh, tests/ci_falls.txt read again: firstboot, resetask (S6a's), studio_page (S9a's), nothing else.
+  - *Proved*: hashes of every picture as it changes, every block of sound, the lights, MIDI and SysEx out and every write of the store, on the starting tree and on this one: 291 runs of the public version (its whole list, each page and part turned and played, ten
+    minutes of a set, an evening of random play with a fixed seed) and 76 of the BLACK with FLEXOR's save. What differs, each read: `doors` and `reclayer` (a scenario's stand-in door; a picture drawn once more, the same), four runs that put an old part of the KICK
+    on the screen by its number, and the page of the drums forced on the BLACK, which has none (black now): no hand gets to these.
+  - *Two mistakes of this step, found by it, so by nobody else*: an edition's empty door was called (the simulator crashed): hence `no_name`, `no_draw`; the faces had lost the # of a note's name: hence the build that looks for the letters it lacks.
+  - *At the merges*: a new text's sign or small letter goes in tools/font_cut.py's KEEP (the build says which); doors_grep.sh's `HINT` line goes with S6a's hints, its numbers only go down; then `tools/size_tune.py` once on the whole.
+  - *Not this step's, found on the way*: the GK and BREAK editions don't build since S2 (32 errors, the KICK's pages need MOTEUR 2), nor page.c under the VST's flags (`lc_trial`, `lc_txt`): S9b's.
+- **A NEW FM-1: eight tracks, six hints, and what an owner is told** (25 Dec 2026, step S6a, branch `next-s6a`, on next-test3a; PRD A-168, A-169). ui/factory.c whole, `fact_all` called at the power-on of an FM-1 that has
+  neither settings nor patterns, once the last loader is through, and in RESET, EVERYTHING; nowhere else. The defaults a shorter save is completed with stay 0.9.138's. In the simulator LOAF_FRESH=1 is that FM-1; without it, an owner who has
+  made nothing. Where each is told: the tracks' names and what a pattern leaves behind it, seq-song.md; the hints, WHAT'S NEW, READY SCENES, ui.md; KICK 15 and FLEXOR's five, kick-sound.md.
+  - *The eight, heard and measured* (each eight bars, then its drop; the plan's table was a start), rms over ten seconds / AUTO GAIN's ear: P1 GABBER -20.7 / -13.8, P2 JUNGLE -21.9 / -12.5, P3 ROTTERDAM -22.0 / -12.8, P4 BREAKCORE -18.2 / -12.3,
+    P5 TERROR -22.0 / -13.1, P6 CROSSBREED -21.0 / -13.5, P7 DOOM -21.7 / -12.7, P8 SPEEDCORE -21.4 / -12.3 (0.9.138's first PLAY: -28, no kick). As the plan's
+    table had them six were under -22 and they stood 4.9 dB apart to the ear, 1.5 now. Changed for it: every ready kick 1 dB louder, KICK 15 GRIT + HARD (its SUB there up to the next kick of a half-time track), P1 on UPDOWN, P2 and P6 a kick more, P3 on
+    FOCUZ, P5 cut by DRILL, P6 on AMEN14, P8 on SATAN: the six breaks are all heard, and the two tracks nearest one another are 3 dB apart in the band they differ most in. Its cost, 0.88 to 1.07 of FLEXOR's own evening.
+  - *Decided where the plan was silent*, to be told to FLEXOR if they meet it: a pattern whose BREAK is SAME has no name; READY SCENES keeps nothing before a SAVE (the plan saved the group: a restart then left eight patterns of bare steps, without kick,
+    break nor name), a pattern a chain or a drop names is somebody's, a kick a MORPH or a STACK uses too, THEN X2 DROP only when the second new chain comes next; the hint apart waits for the tempo to have been read; WHAT'S NEW has a fifth line for a kick with
+    SCREAM or D+ TAIL, before READY SCENES, and none of it for a new FM-1; PERFORM opens on the slices; CHAIN's READY TO PLAY is PRESETS PLAYS IT; a break asked ahead by a pattern turned past, stopped or SAVEd before it came goes back.
+  - *The ten-minute test* (11.3), as somebody who has only the names on the buttons; here / 0.9.138 in BEGINNER. Music: PLAY, a kick from its first step / a mode to choose, then PLAY, a break alone. Another kick: EDIT, K1 / the same. A dirtier one: K1
+    further, or ALGORITHM one detent and K2 DIRT / DIRT on EDIT's first page (the one thing that takes a detent more). Another break: ALGORITHM / the same. A slice held and bent: the key, then K2, its four settings on the screen at once / not there. A pattern of
+    one's own: SEQ, PRESETS to P9 (eight detents, the ready ones before it), three keys, ALGORITHM to the P row, K1 its kick, K2 its break / one detent, three keys, neither kick nor break. A drop: ENV, whose page says SEL + ENV / the same, said nowhere. Two patterns in a
+    chain: ENV, SELECT, K1 to an empty chain, K3 and K2 four times, PRESETS / the same, nothing saying that it takes four or eight, nor how it is played. SAVE: one press. Mended on the way: P9 came in with P8's break, a chain picked past P9 ended at once, a
+    chain stopped or SAVEd kept the next pattern's break, READY TO PLAY didn't say how. Left as on 0.9.138: SEQ's white keys write in the bar that plays, so three kicks written while it plays come every other bar.
+  - *Seen and left*, S3's to say: a chain playing, the header says KICK n for 0.9 s at each pattern that brings its kick, over the name and the tempo, and has the next break in amber all through a pattern of 32 steps.
+  - *Waiting for a word of FLEXOR's*, a switch each in app/lb_layout.h: `LAY_HIS_KICKS` (their five kicks for everybody, 668 B), `LAY_NO_LAB` and `LAY_NO_ROOM` (-7,000 B, two lines of WHAT'S NEW), AUTO GAIN at A BIT on a new FM-1 (question 7: THIS
+    KICK's twenty values are then to be set again).
+  - *Room* (the FM-1's builds): public 563,944 -> **567,264 B**, BLACK 558,064 -> **562,268 B**, SRAM 16 and 32 B, the stacks where they were (5,952 / 5,652 / 1,596; 6,000 / 5,628 / 1,500). By part: the eight tracks, the drops, the chains 800, their
+    names, levels and MAKE's half 320, READY SCENES 1,692 (the plan had 120: it looks for places nobody uses and touches no kick that isn't as it came), the hints and WHAT'S NEW 450. The plan's line for S6 is +1,150: 2,170 over. With S6b's cut and TEST 3's
+    repairs (`next` at d1f209df), merged for a trial, built and played: **557,164 B**, 24,400 free (the plan's line 555,964, its floor 22,500 free); 283 scenarios, the BLACK's 44, the eight tracks the same samples.
+  - *Proved*, in the simulator (EVO/out/next/tools/accept.sh whole): the engine's tests; 278 scenarios of 278 and the BLACK's 40 of 40, plain and under the sanitizers, which say nothing; two random plays of ten minutes, clean; the texts of 276
+    scenarios and of the 38 tabs in their boxes; the site's tests but studio_page (S9a's); thirteen evenings of 0.9.137 and 0.9.138, SAVEd here, the same bytes and samples but for the repairs of S7 and S3 told above; FLEXOR's two saves on the BLACK, the
+    twenty kicks, twenty-two gestures, the mix and the way back, the same samples as today's BLACK (abl/run.py lets WHAT'S NEW go first now, on a CUSTOM that has it); 84 true cold starts, another process on the flash written: each pattern its own
+    kick, break and BRK SEQ. LAY_HIS_KICKS at 1: nine scenarios of nine, each of the five the same samples as on the BLACK with FLEXOR's save.
+  - *For whoever comes next*: the next news begin at 9 (`set2.news`: 5 this one's, 6 to 8 SELECT's three turns); a scenario on an older save meets WHAT'S NEW first (any button lets it go, and does nothing else); `LOAF_FRESH=1` on a scenario's line of tests/ci_list.txt.
 - **TEST 3 played by three hands, and finished** (25 Dec 2026, step last3; local tags `next-test3`, `next-test3-black`; it is the one FLEXOR gets, not `next-test3a`). Three players had the merge's build, none of whom had written it: one on stage with FLEXOR's hands and save beside
   today's BLACK, sample by sample; one who had never seen the machine, on a new FM-1; one with the saves of 0.9.137 and 0.9.138. The twenty-eight faults they mended, each with its scenario, are in the file of its subject; every line was read again and all of them are in (next-p3, next-p1, next-p2):
   none changes what the plan decided.

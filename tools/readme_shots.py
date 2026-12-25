@@ -1,41 +1,34 @@
 #!/usr/bin/env python3
-# LOAF BREAKER: the README's pictures (docs/img/screens.png, kick.png, break.png, drums.png, pads.png, live.png,
-# menus.png), each a grid of
-# the host simulator's screens. Run after ./build.sh --host and sh tools/site_shots.sh (which runs every scenario into
-# app/build/scenarios):
-#   python3 tools/readme_shots.py
+# SPDX-License-Identifier: MPL-2.0
+"""LOAF BREAKER: the README's pictures (docs/img/screens.png, kick.png, break.png, drums.png, pads.png, live.png, menus.png), each a grid of
+the manual's own (app/docs/img, taken by tools/site_shots.sh, which runs this one after them): what README.md says under each is its order here."""
 import sys
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = ROOT / "app/build/scenarios"
+SHOTS = ROOT / "app/docs/img"
 OUT = ROOT / "docs/img"
 BG, TILE, GAP = (40, 40, 46), 240, 10
 
-GRIDS = {  # the picture: (columns, the scenarios' shots in order; 2 Dec 2026, FLEXOR: "met a jour la page github, tout,
-           # surtout les captures d'écran")
-    "screens": (3, "u0_splash u3_intro_full site_cdj home_slices km_big taptempo"),
-    "kick": (4, "km_preset kickpost_harm wreck subsplit preeq kickpost_eq kickpost_denv"),
-    "break": (3, "poly_play chaos_page chaosplus brkcore split_page stepbrk"),
-    "drums": (4, "sv_bar sv_lane_kick seqfill hatopen snl_make snl_clap d_big_clap h_step"),
-    "pads": (4, "p_roll8 p_gate a_freeze p_filter a_flt p_arp tri_on rollview_color"),
-    "live": (3, "t_tracks t_play t_build dropbreak_hdr m_maxout filters"),
-    "menus": (4, "a_blackkeys sk_page arpassign motion mset hset lights_pulse loafrain_2"),
+GRIDS = {  # the picture: (columns, the manual's pictures in order)
+    "screens": (3, "home-perform home-slices kick-preset seq-bar env-build mix-levels"),
+    "kick": (4, "kick-preset kick-make kick-attack kick-body kick-tail kick-dist kick-xsub kick-eq"),
+    "break": (3, "brkseq home-chaos home-shred home-split key-held fx-space"),
+    "drums": (4, "seq-bar seq-prow seq-step seq-stepbrk drum-snare drum-hat home-kicks seq-kickkeys"),
+    "pads": (3, "pad-roll pad-vinyl arp blackkeys selblack recblack"),
+    "live": (4, "env-build env-atdrop env-after env-chain"),
+    "menus": (4, "sys-midi sys-setup sys-screenfx sys-reset assign motion mix-master fx-eq"),
 }
 
-miss = []
+miss = [s for _, shots in GRIDS.values() for s in shots.split() if not (SHOTS / (s + ".png")).exists()]
+if miss:
+    sys.exit("readme_shots: no " + " ".join(miss))
 for name, (cols, shots) in GRIDS.items():
     shots = shots.split()
     rows = (len(shots) + cols - 1) // cols
     pic = Image.new("RGB", (GAP + cols * (TILE + GAP), GAP + rows * (TILE + GAP)), BG)
     for i, s in enumerate(shots):
-        p = SHOTS / (s + ".png")
-        if not p.exists():
-            miss.append(s)
-            continue
-        pic.paste(Image.open(p).convert("RGB").resize((TILE, TILE)),
-                  (GAP + (i % cols) * (TILE + GAP), GAP + (i // cols) * (TILE + GAP)))
+        pic.paste(Image.open(SHOTS / (s + ".png")).convert("RGB").resize((TILE, TILE)), (GAP + (i % cols) * (TILE + GAP), GAP + (i // cols) * (TILE + GAP)))
     pic.save(OUT / (name + ".png"), optimize=True)
-print(f"readme_shots: {len(GRIDS)} pictures in {OUT}" + (f"; missing: {' '.join(miss)}" if miss else ""))
-sys.exit(1 if miss else 0)
+print(f"readme_shots: {len(GRIDS)} pictures in {OUT.relative_to(ROOT)}")

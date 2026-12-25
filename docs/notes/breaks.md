@@ -121,6 +121,9 @@
   `rd_set` puts one on a slot's start or its bar 2 (CH_BANK_MID), `bank_huf` says coded (CH_BANK's slots only: the
   player's zones, the VST's bank (lb_bank_ptr, PCM16), the drum kit, -o's bank.bin and the site's library stay plain,
   build_bank's), bank_check's least data_len for a coded one len / 8 + 1; IMAGE_CAPACITY counts the coded bank.
+  (25 Dec 2026: that bank's slots are 36 bytes, bank_data.h `CH_BANK_SLOT`: no slice[], every built-in break being on the even
+  grid; app.c `slot_cut(s, j)` gives any slot's, never `s->slice[]` read from one that may be the bank's; one break off the grid
+  and they all keep their tables.)
   bar_decode out (dead since the gapless split; the compiler had dropped it already: 0 B). The same int16 samples bit
   for bit: every slot of the public and the CUSTOM BLACK banks, whole and in random chunks, from the start and from
   bar 2 (17.8 M samples, a harness against the plain bank); the engine test (adpcm_read against adpcm_decode, plain

@@ -62,6 +62,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     ky_cmd,
     hk_cmd,
     /* a new FM-1 */
+    fa_cmd,
 };
 static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
@@ -87,6 +88,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     st_probe,
     rs_probe,
     /* a new FM-1 */
+    fa_probe,
 };
 static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of store s, MK[f]: nothing reads it as the kick is now, or it is a mark
                                           * (24 Dec 2026: 97 of them in 42 kicks turned far away, the samples the same to the bit) */
@@ -425,10 +427,6 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             if (GO[i].r == R_CN)         /* (CHAIN: C1-C8; BRK_CHAIN: B1-B8, after them on its K1) */
                 ui.chn_c = (uint8_t)((ui.chn_c & 7u) | (GO[i].x == 2u ? 8u : 0u));
             pg_go(GO[i].r, ROW[GO[i].r].first + GO[i].p);
-            if (GO[i].x == 1u && !pg_on()) {
-                ui.seqv = (uint8_t)SV_SCENE;
-                page_say();
-            }
         } else if (sl < NSEQL) {
             pg_go(R_SQ, 0u);
             ui.seq_brk = 0u;
@@ -1000,7 +998,7 @@ int app_expect(const char *what, int *got)
     v[64] = set.kmorph;
     v[65] = set.kmorph_to;
     v[66] = set.ksyn[KS_TUNE];
-    v[67] = PBIG_R;
+    v[67] = 1;                           /* (the drums' big view, the only one) */
     v[68] = playing_now();
     v[69] = (int)drum_bar(pat_now(), DR_KICK, 1u);
     v[70] = (int)drum_bar(pat_now(), DR_KICK, 2u);
@@ -1021,7 +1019,7 @@ int app_expect(const char *what, int *got)
     v[91] = klab.cur.src;
     v[92] = klab.cur.end;
     v[93] = ab_b;
-    v[94] = KCLS_R ? 2 : KVIEW_R;
+    v[94] = 0;                           /* (the kick's picture: RGB, the only one) */
     v[95] = ui.ksect;
     v[96] = set.wstyle;
     v[97] = set.kfocus;

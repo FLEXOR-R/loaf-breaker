@@ -9,6 +9,7 @@ body.install h1 { font-size: clamp(32px, 6vw, 46px); margin: 0 0 18px; padding-r
 body.install h2 {
   display: block; font-size: 20px; margin: 44px 0 10px; padding-top: 18px; border-top: 1px solid var(--line);
 }
+body.install h3 { font-size: 15px; margin: 22px 0 8px; }
 body.install p { max-width: none; }
 body.install a { color: var(--fg); }
 body.install .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -35,10 +36,10 @@ body.install button:active:not(:disabled) { transform: translateY(1px); box-shad
 body.install button:disabled { opacity: .4; cursor: default; }
 body.install button.plain { background: #2a261d; color: var(--hot); box-shadow: inset 0 -2px 0 #11100c; }
 body.install button.plain:hover:not(:disabled) { background: #3a3426; filter: none; }
-body.install #stockgo, body.install #reportgo, body.install #reportcopy {   /* the page's other jobs: quieter */
+body.install #oldgo, body.install #stockgo, body.install #reportgo, body.install #reportcopy {   /* the page's other jobs: quieter */
   background: #2a261d; color: var(--hot); box-shadow: inset 0 -2px 0 #11100c;
 }
-body.install #stockgo:hover:not(:disabled), body.install #reportgo:hover, body.install #reportcopy:hover { background: #3a3426; filter: none; }
+body.install #oldgo:hover:not(:disabled), body.install #stockgo:hover:not(:disabled), body.install #reportgo:hover, body.install #reportcopy:hover { background: #3a3426; filter: none; }
 body.install #go { width: 100%; padding: 18px 22px; font-size: 16px; letter-spacing: .14em; }
 
 /* the warning to back up, and the M-BOOT choice */

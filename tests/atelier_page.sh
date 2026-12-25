@@ -4,7 +4,8 @@
 # make_site writes it (fm1-base's web/installer.html, its libraries inlined, the package's metadata), then
 # tools/site_style.py (install, atelier); in Chromium: a LOAF BREAKER .fwsc chosen is taken (Install enabled), a zip
 # holding one too, another version (a TEST: the site's release is another number) too, another identity (m-bootloader's)
-# refused; the page is noindex and no other page links it.
+# refused; the page is noindex and no other page links it. The Install page's way back to an older version (app/site/older.js): the same
+# file taken, another identity refused, its button goes to the installer's own question, then to the FM-1.
 # Needs app/build/loaf-breaker.fwsc (./build.sh) and Playwright with its Chromium; without either it says so and passes.
 #   tests/atelier_page.sh
 set -e
@@ -70,6 +71,24 @@ const [S, PKG, O] = process.argv.slice(2).map((p) => path.resolve(p));
   for (let i = 0; i < 5; i++) await a.click(".ap h1");
   if (await a.$eval("#atelier", (e) => e.hidden || !e.href.endsWith("/atelier/"))) throw new Error("app: five taps, no tile");
   console.log("atelier_page: the app's tile after five taps");
+  /* the Install page: an older LOAF BREAKER's file (app/site/older.html, older.js), its button, then the installer's own question and way */
+  const q = await c.newPage();
+  q.on("pageerror", (e) => errs.push(String(e)));
+  await q.addInitScript(() => { navigator.requestMIDIAccess = async () => { window.asked = true; throw new Error("no"); }; });
+  await q.goto("file://" + S + "/install/index.html");
+  const old = async (f, want, go) => {
+    await q.setInputFiles("#oldfile", f);
+    await q.waitForFunction((w) => document.getElementById("oldstate").textContent.includes(w), want, { timeout: 10000 });
+    if (await q.$eval("#oldgo", (e) => e.disabled) === go) throw new Error(`install: ${path.basename(f)}: its button ${go ? "disabled" : "enabled"}`);
+    console.log(`atelier_page: install: ${await q.$eval("#oldstate", (e) => e.textContent)}`);
+  };
+  await old(path.resolve("base/web/m-bootloader/fm1-uboot-2.4.fwsc"), "is not a LOAF BREAKER", false);
+  await old(PKG, "is a LOAF BREAKER", true);
+  await q.click("#oldgo");
+  if (await q.evaluate(() => !document.getElementById("confirm").open || window.asked)) throw new Error("install: an older version asked for, no question first");
+  await q.check("#bakok");
+  await q.click("#confirmgo");
+  await q.waitForFunction(() => window.asked, null, { timeout: 5000 });
   if (errs.length) throw new Error(errs.join("\n"));
   await b.close();
 })().catch((e) => { console.error("atelier_page: FAIL " + e.message); process.exit(1); });

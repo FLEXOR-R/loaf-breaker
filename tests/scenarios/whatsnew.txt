@@ -1,6 +1,8 @@
-# LOAF BREAKER (23 Dec 2026, MOTEUR 2): WHAT'S NEW, one for everybody (a save left in BEGINNER too: no modes any more), with the names
-# the tabs have (PRESET, KEYS, 24 Dec 2026): once after the update; any press lets it go and does nothing else; kept by itself while
-# stopped, so not shown again at the next power-on. (news 0: as an older firmware's save)
+# LOAF BREAKER (25 Dec 2026, SPEC 8.1, S6; the screen: 18 Dec 2026): WHAT'S NEW, once, for whoever had an older LOAF BREAKER: one for everybody (a save left in
+# BEGINNER too: no modes any more). Any press lets it go and does nothing else; kept by itself while stopped, so not shown again at the next power-on. Its
+# one line that this save needs, the first that is true: a TRACK written, a kick whose SCREAM or D+ TAIL a hand's next turn mends, else READY SCENES (two more
+# where the drums' LABs and ROOM are out, lb_layout.h). A BEGINNER's save is told where the GENERATOR is. Then the first three times SELECT is turned on HOME,
+# where it was the tempo: TABS / THE TEMPO: SEL + SELECT. (news 0: as an older firmware's save; objs keep, same: not a byte of a save moved but that one.)
 #   app/build/host/loaf-breaker_host tests/scenarios/whatsnew.txt app/build/scenarios
 wait 4200
 tap GLO
@@ -12,22 +14,158 @@ wait 200
 tap SAVE
 wait 800
 news 0
+objs keep
 reboot
 texts
 wait 4400
 expect news 1
-expect_text A NEW KICK ENGINE: EDIT, PRESET
-expect_text ALL LEFT ON PRESET: THE KICK AS IT WAS
-expect_text ARP, KEYS: MOD AIR CRK RSB
+expect_text ONE LOAF BREAKER, NO MODES
+expect_text EDIT HOLDS A NEW KICK ENGINE
+expect_text THE TABS, ON EVERY PAGE
+expect_text SEL + SELECT: THE TEMPO
+expect_text THE KICK, THE DRUMS, THE BREAK
+expect_text A PATTERN'S KICK AND BREAK
+expect_text STARTS ON SEQ, STOPS ANYWHERE
+expect_text DROP. CHAIN: PATTERNS IN ORDER
+expect_text LABS, ROOM, TRACKS, TUTORIAL
+expect_text YOUR KICKS AND PATTERNS: AS THEY WERE
+expect_text GLO, RESET, READY SCENES: TRY EIGHT
+expect_text WHAT MOVED WHERE: THE SITE
+expect_text PRESS ANY BUTTON
+expect_no_text YOUR TRACKS NO LONGER PLAY
+expect_no_text REPAIRED, ONCE TURNED
+expect_no_text GENERATOR: NOW IN CHAOS, LAST
 shot new.png
+# a knob isn't a press; PLAY is, and that press alone: not playing, and nothing said over the page
+turn SELECT 3 20
+turn K1 5 20
+wait 300
+expect news 1
+texts
 tap PLAY
 wait 300
 expect news 0
-expect playing 0   # (that press alone: not playing)
-expect_msg EDIT
-tap EDIT
-wait 300
-expect keasy 0
+expect playing 0
+expect page 0
+expect tempo10 1700
+expect_no_text THE KICK
+# kept
+objs same that_press
 reboot
 wait 4400
-expect news 0   # (kept)
+expect news 0
+expect tut 0
+# SELECT on HOME: the tempo until now. Three times, a turn of three detents once; SEL + SELECT doesn't count; on another button's tabs, nothing
+texts
+wait 9000
+expect_no_text THE TEMPO: SEL + SELECT
+expect_no_text HOLD A BLACK KEY
+tap FX
+wait 200
+turn SELECT 1 10
+wait 400
+expect_no_text THE TEMPO: SEL + SELECT
+tap HOME
+wait 200
+pg PERFORM
+wait 200
+texts
+turn SELECT 3 60
+wait 200
+expect_text TABS
+expect_text THE TEMPO: SEL + SELECT
+shot news_tabs.png
+at BRK_SEQ
+expect tempo10 1700
+wait 4000
+press SEL
+turn SELECT 2 20
+release SEL
+wait 1500
+expect tempo10 1720
+texts
+turn SELECT -1 10
+wait 200
+expect_text THE TEMPO: SEL + SELECT
+wait 4000
+# (the two so far are kept by a SAVE)
+press SEL
+turn SELECT -2 20
+release SEL
+tap SAVE
+wait 900
+reboot
+wait 4400
+expect news 0
+pg PERFORM
+texts
+turn SELECT 1 10
+wait 200
+expect_text THE TEMPO: SEL + SELECT
+wait 4000
+texts
+turn SELECT -1 10
+wait 300
+expect_no_text THE TEMPO: SEL + SELECT
+expect_text PERFORM
+wait 4000
+turn SELECT 2 200
+wait 300
+expect_no_text THE TEMPO: SEL + SELECT
+# a kick whose SCREAM is at 8, as 0.9.138 could leave it: that knob is another one from its next turn on
+pg PERFORM
+kset disto2 8
+tap SAVE
+wait 900
+news 0
+reboot
+texts
+wait 4400
+expect news 1
+expect_text SCREAM, D+ TAIL: REPAIRED, ONCE TURNED
+expect_no_text READY SCENES: TRY EIGHT
+shot new_kick.png
+tap HOME
+wait 300
+# SNARE 4 with a ROOM of 30 %: it still plays, there is nothing to say (where lb_layout.h's LAY_NO_ROOM is 1: DRUMS WITH ROOM ARE DRY NOW, before SCREAM's)
+news 0
+obj 0+3304 1e
+reboot
+texts
+wait 4400
+expect news 1
+expect_no_text DRUMS WITH ROOM ARE DRY NOW
+expect_text REPAIRED, ONCE TURNED
+tap HOME
+wait 300
+# a song of its own, from a firmware with TRACKS, comes first
+song
+tap SAVE
+wait 900
+news 0
+reboot
+texts
+wait 4400
+expect news 1
+expect_text YOUR TRACKS NO LONGER PLAY: SEE CHAIN
+expect_no_text REPAIRED, ONCE TURNED
+shot new_track.png
+tap HOME
+wait 300
+# a BEGINNER's save (set.novice, byte 3828 of the settings)
+tap SAVE
+wait 900
+news 0
+obj 0+3828 01
+reboot
+texts
+wait 4400
+expect news 1
+expect_text GENERATOR: NOW IN CHAOS, LAST
+expect_no_text LABS, ROOM, TRACKS, TUTORIAL
+expect_text YOUR TRACKS NO LONGER PLAY: SEE CHAIN
+shot new_beg.png
+tap EDIT
+wait 300
+expect news 0
+expect page 0

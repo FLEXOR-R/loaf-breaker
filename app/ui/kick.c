@@ -64,11 +64,6 @@ static int kn_i(int i) { return KPQ(KP_KSET) ? i : 0; }
 /* LOAF BREAKER: SYNTH's CLEAN · MORPH part: K1 CLEAN SUB, K2 MORPH, K3 its TO KICK (ENV KNOB's functions 13, 14: their
  * own place, the kick's own, with no knob given them) */
 static uint32_t cm_fn(int i) { return i == 0 ? 13u : 14u; }
-/* LOAF BREAKER: KNOBS' STYLE part: K1-K4 each its knob's function (one at a time), PRESETS a style (TERROR, EARLY NEXT
- * GEN, HARDCORE ..) giving the four SEL + knobs their functions at once (the kick playing's); track.c has them */
-static void kstyle_turn(int32_t d);
-static void selk_assign_k(uint32_t kn, int32_t d);
-static const char *kstyle_name(void);
 static int cm_i(int i) { return i == 2 ? 1 : 0; }
 static uint32_t kp_fn(void) { return KPQ(KP_TERROR) ? 3u : KPQ(KP_TMORE) ? 4u : 1u; }
 static int kp_terror(void) { return ui.kpage >= KP_TERROR && ui.kpage <= KP_TERROR2; }
@@ -272,7 +267,7 @@ static int co_page(void) { return KPQ(KP_CPU); }
 #define CO_PIC (LAY_CPU && co_page())    /* (24 Dec 2026: its page is the CUSTOMs', MORE's SYSTEM; elsewhere its knobs answer the Studio alone) */
 #define KP_PART_LOUD (KP_BASE + 37u)     /* (17 Dec 2026, FLEXOR: "un procédé fiable pour avoir un volume similaire sur mes
                                           * kicks") MORE's LEVEL, last */
-static int lu_page(void) { return KPQ(KP_LOUD); }
+static int lu_page(void) { return ui.page == PG_KICK && KPQ(KP_LOUD); }
 #define KP_PART_MEQ (KP_BASE + 38u)      /* (19 Dec 2026, FLEXOR: "le moteur de kick ultime", GABBERKIX's ideas: an EQ
                                           * between the drive and DISTO, a clip of the whole kick) DIST's MID EQ, GLUE */
 #define KP_PART_GLUE (KP_BASE + 39u)
@@ -457,9 +452,9 @@ static const char *const KSECT_NAME[KSECTS] = {"P", "ATTACK", "BODY", "TAIL", "D
                                           * FLEXOR: FX1 and FX2 sections of their own, ALGORITHM there their parts; the
                                           * EQ in MORE, KNOBS until then) */   /* (FX: TONE until
                                           * 0.9.1, FLEXOR) */
-#define KP_PART_OUT 10u                  /* (OUT's part, BODY's last) */
-static int kick_easy(void) { return NOVICE && ui.page == PG_KICK && ui.kpage == KP_OUT; }   /* (BEGINNER's: 0; main.c's branches of before
-                                          * name it, until S6 takes them out, as KSECTS KCLS_R KPQ PBIG_R KSECT_NAME KVIEW_R kick_part_name) */
+#if LB_BIG
+static int kick_easy(void) { return NOVICE && ui.page == PG_KICK && ui.kpage == KP_OUT; }   /* (BEGINNER's: 0; the VST's core names it) */
+#endif
 #if LB_KM2
 enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
        K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
@@ -1168,8 +1163,7 @@ static uint32_t sig_of(const void *p, uint32_t n);
 /* (its state: lu_st, at this file's start: lu_l1, lu_sig, lu_tx, lu_cnt, LUALL_R, lu_back, lu_on) */
 #define LU_ON 1u                         /* lu_on: a measure going on (lu_run: its job and voice in brk_pic_mem) */
 #define LU_BU 2u                         /* its RUMBLE's line in lb_bu_buf too */
-#define LU_VW 4u                         /* in kv_px / kv_wave too (the RGB view shown: the WAVE view's, idle) */
-#define LU_VR 8u                         /* in kv_rgb too (the WAVE view shown: the RGB view's, idle) */
+#define LU_VW 4u                         /* in kv_px / kv_wave too (the WAVE view's of before, idle) */
 #define LU_PEND 16u                      /* MATCH asked: done once the reading is whole */
 #define LU_OLD 32u                       /* the reading not this kick's: being measured */
 #define LU_ASK 64u                       /* MATCH ALL asked: begun by lu_run, where the page is the FM-1's own */
@@ -1672,10 +1666,6 @@ static void kick_value(int i, char *t)
             selk_value(cm_fn(i), cm_i(i), t);
         return;
     }
-    if (KPQ(KP_STYLE)) {          /* STYLE: each knob's function */
-        text_cat(t, sk_short(selk_fn((uint32_t)i)));
-        return;
-    }
     if (ui.kpage >= KP_SYN1 && ui.kpage <= KP_BASS) {   /* SYNTH, SYNTH + (LOAF BREAKER: and BASS) */
         ks_value(i, t);
         return;
@@ -1821,10 +1811,6 @@ static void kick_knob_turn(int i, int32_t d)
             selk_turn(cm_fn(i), cm_i(i), d);
         return;
     }
-    if (KPQ(KP_STYLE)) {          /* STYLE: K1-K4 each its own knob's function (PRESETS: a style) */
-        selk_assign_k((uint32_t)i, d);
-        return;
-    }
     if (ui.kpage >= KP_SYN1 && ui.kpage <= KP_BASS) {   /* SYNTH, SYNTH + (LOAF BREAKER: and BASS) */
         char w[24];
         ks_turn(i, d);
@@ -1912,7 +1898,6 @@ static void kick_knob_turn(int i, int32_t d)
 
 /* EDIT's lower strip: the drums side by side (LOAF BREAKER: the clap too), each its own waveform (one hit, worked out
  * again when its sound changes), the one edited outlined, lit on its hits */
-#define DW 36u                           /* a drum's waveform: its columns */
 static uint32_t sig_of(const void *p, uint32_t n)
 {
     uint32_t i, h = 2166136261u;
@@ -1974,8 +1959,6 @@ static float kick_knob_f(int i)          /* the part's knob i, 0..1 (as its bar)
         return sk_norm(kn_fn(i), kn_i(i));
     case KP_CMORPH: if (KCUT(KP_CMORPH)) break;
         return i < 3 ? sk_norm(cm_fn(i), cm_i(i)) : 0.0f;
-    case KP_STYLE: if (KCUT(KP_STYLE)) break;                       /* (STYLE: how far each knob's function is turned, SEL + it live) */
-        return sk_norm(selk_fn((uint32_t)i), 0);
     case KP_TOOLS: if (KCUT(KP_TOOLS)) break;   /* (first: it is out, and what falls through a line that is out has no bar) */
     case KP_TAIL: if (KCUT(KP_TAIL)) break;
     case KP_TAIL2: if (KCUT(KP_TAIL2)) break;
@@ -2111,8 +2094,7 @@ static uint8_t kv_job;                   /* (a picture being worked out) */
  * one of the three at a time; a picture begun cancels it, lu_cancel, it cancels theirs as it begins, and waits while
  * one shown is worked out), its RUMBLE's line (up to 4,096 samples, cleared as it begins) in memory idle meanwhile:
  * brk_pic_mem's rest and the pictures' own (kv_*_n), then as far as it needs lb_bu_buf (the parked group's, a
- * restore's: not while a group is parked, given back as one is, lu_free_bu) and the view not shown's (kv_px / kv_wave
- * under the RGB view, kv_rgb under the WAVE view; cleared after). The kick hashed each frame: changed, measured from
+ * restore's: not while a group is parked, given back as one is, lu_free_bu) and the WAVE view's of before (kv_px, kv_wave). The kick hashed each frame: changed, measured from
  * its start; the same, the same samples whatever the frames (kick.c kick_hear) */
 #if !LB_AG
 typedef struct {
@@ -2159,7 +2141,7 @@ static uint32_t lu_have(const kick_line_t *ln)
     return n;
 }
 static uint32_t lu_line(kick_line_t *ln, uint32_t need, uint32_t take)   /* (its RUMBLE's line in pieces, need samples:
-                                          * brk_pic_mem's rest, the pictures' own, then of take's LU_BU, LU_VR or LU_VW
+                                          * brk_pic_mem's rest, the pictures' own, then of take's LU_BU, LU_VW
                                           * what it needs, in that order. Returns those taken | LU_ON; 0: too short) */
 {
     uint32_t b, f = LU_ON;
@@ -2173,10 +2155,7 @@ static uint32_t lu_line(kick_line_t *ln, uint32_t need, uint32_t take)   /* (its
         lu_piece(ln, lb_bu_buf, sizeof lb_bu_buf);
         f |= LU_BU;
     }
-    if (lu_have(ln) < need && (take & LU_VR)) {
-        lu_piece(ln, kv_rgb, sizeof kv_rgb);
-        f |= LU_VR;
-    } else if (lu_have(ln) < need && (take & LU_VW)) {
+    if (lu_have(ln) < need && (take & LU_VW)) {
         lu_piece(ln, kv_px, sizeof kv_px);
         lu_piece(ln, kv_wave, sizeof kv_wave);
         f |= LU_VW;
@@ -2185,16 +2164,7 @@ static uint32_t lu_line(kick_line_t *ln, uint32_t need, uint32_t take)   /* (its
 }
 static void lu_cancel(void)              /* (the measure going on dropped, or done: what it took of the views cleared) */
 {
-    if (lu_on & LU_VR) {
-        memset(kv_rgb, 0, sizeof kv_rgb);
-        kv_sig = 0u;                     /* (the pictures in it worked out again when shown) */
-        pw_sig = 1u;
-    }
-    if (lu_on & LU_VW) {                 /* (the WAVE view's: worked out again as it is shown, KVIEW_R's turn) */
-        memset(kv_px, 0, sizeof kv_px);
-        memset(kv_wave, 0, sizeof kv_wave);
-    }
-    lu_on &= (uint8_t)~(LU_ON | LU_BU | LU_VW | LU_VR);
+    lu_on &= (uint8_t)~(LU_ON | LU_BU | LU_VW);
 }
 static void lu_free_bu(void)             /* (lb_bu_buf wanted: a group parked, a restore; the measure in it dropped) */
 {
@@ -2207,7 +2177,7 @@ static void lu_free_bu(void)             /* (lb_bu_buf wanted: a group parked, a
 }
 static int lu_pic_busy(void)             /* (a picture shown being worked out: kv_poll's, pw_poll's) */
 {
-    return (kv_job && ui.page == PG_KICK && !KCLS_R && !kfq_page()) || (pw_job && ui.page == PG_PERC && PBIG_R);
+    return (kv_job && ui.page == PG_KICK && !kfq_page()) || (pw_job && ui.page == PG_PERC);
 }
 static void lu_all_end(const char *a, const char *b)   /* (MATCH ALL over: back on the kick it began on, TOOLS' A/B as
                                           * it was: kick_mem_go with LUALL_R still set) */
@@ -2304,16 +2274,13 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
     lu_job_t *jb = lu_job();
     float b[128];
     uint32_t h, rl, need, t0 = plat_ms(), m, j, f;
-    int shown = ui.page == PG_KICK && lu_page();
+    int shown = lu_page();
 #ifdef PLAT_HOST
     uint32_t sl = 0u;
 #endif
     if (!CUT_LUALL && (lu_on & LU_ASK)) {                /* (MATCH ALL asked: begun here, where the page is the FM-1's own) */
         lu_on &= (uint8_t)~LU_ASK;
-        if (!shown && NOVICE)            /* (18 Dec 2026: the Studio's, the FM-1 in BEGINNER: no LEVEL on its KICK
-                                          * menu, EXPERT first) */
-            easy_no("MATCH ALL");
-        else if (!shown)
+        if (!shown)
             app_say("MATCH ALL", "OPEN LEVEL ON THE FM-1");
         else if (playing_now())
             app_say("MATCH ALL", "STOP FIRST");
@@ -2362,7 +2329,7 @@ static void lu_run(void)                 /* (each frame: the page's reading, a s
         lu_on |= LU_OLD;
         if (lu_pic_busy())
             return;
-        f = lu_line(&ln, need, (park.on ? 0u : LU_BU) | (KVIEW_R ? LU_VR : LU_VW));
+        f = lu_line(&ln, need, (park.on ? 0u : LU_BU) | LU_VW);
         if (!f) {
             lu_on |= LU_WAIT;
             return;
@@ -2876,55 +2843,6 @@ static void kick_picture(int32_t top)
     kp_over();
     cv_oy = 0;
 }
-static void kick_cards(void)             /* the part's four knobs: its name, its value large, its bar (0.9.82: the foot,
-                                          * draw_foot) */
-{
-#if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
-    return;
-#endif
-    uint32_t i;
-    char t[16];
-    cv_begin(240, KV_CARDS, C_BLACK);
-    for (i = 0; i < 4u; i++) {
-        const char *n = kick_knob_name((int)i);
-        t[0] = 0;
-        if (n[0])
-            kick_value((int)i, t);
-        big_card(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, n[0] ? kick_knob_f((int)i) : 0.0f);
-    }
-    cv_blit(0, 44u + KV_PH);
-}
-static void draw_kick_classic(const brk_status_t *st)   /* LOAF BREAKER: the menu as it was (EDIT held: either):
-                                          * the part's knobs as bars, the layers' levels, the five drums' shapes */
-{
-    const kick_t *k = &set.kick;
-    uint32_t i;
-    char t[24];
-    cv_begin(240, 52, C_BLACK);
-    t[0] = 0;
-    text_cat(t, "KICK  ");
-    kick_part_name(kick_part(), t);
-    cv_text(6, 0, &FONT_XS, t, C_GRAY);
-    for (i = 0; i < 4u; i++) {           /* the part's four settings */
-        int32_t x = 6 + (int32_t)i * 58;
-        const char *n = kick_knob_name((int)i);
-        if (!n[0])
-            continue;
-        cv_text(x, 16, &FONT_XS, n, C_GRAY);
-        cv_rect(x, 29, 52, 3, C_BLOCK);
-        cv_rect(x, 29, (int32_t)(52.0f * brk_clampf(kick_knob_f((int)i), 0.0f, 1.0f) + 0.5f), 3, C_HI);
-    }
-    for (i = 0; i < KICK_LAYERS; i++) {  /* the layers' levels */
-        int32_t x = 6 + (int32_t)i * 58;
-        int lit = i == ui.klayer && (KPQ(KP_LAYER) || KPQ(KP_FX));   /* (MIX: the row above is them) */
-        cv_text(x, 32, &FONT_XS, KICK_LAYER_NAME[i], lit ? C_GRAY : C_DIM);
-        cv_rect(x, 47, 52, 3, C_BLOCK);
-        cv_rect(x, 47, (int32_t)(52.0f * k->l[i].level + 0.5f), 3, lit ? C_HI : k->l[i].fx ? C_AMB : C_DIM);
-    }
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);
-    cv_blit(0, 140);
-}
 static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick as it is heard, and each block of settings its voice reads) */
 {
     kick_t k;
@@ -2957,14 +2875,14 @@ static void kv_poll(void)                /* (each frame: the picture a slice fur
     return;
 #endif
     uint32_t t0 = plat_ms();
-#if LB_KM2
+#if LB_KM2 && defined(PLAT_HOST)
     k2_poll();
 #endif
     co_poll();                           /* (10 Dec 2026: the CPU page's reading) */
     lu_poll();                           /* (17 Dec 2026: the LEVEL page's) */
     if (!kv_job)
         return;
-    if (ui.page != PG_KICK || KCLS_R || kfq_page()) {   /* (not shown now: left, worked out again when it is) */
+    if (ui.page != PG_KICK || kfq_page()) {   /* (not shown now: left, worked out again when it is) */
         kv_job = 0u;
         return;
     }
@@ -2990,10 +2908,6 @@ static void draw_kick(const brk_status_t *st)
     uint32_t sig = kv_sig_now(), top, rows = pg_end() - 44u;   /* (y 44 down to the lower row, in strips of 60) */
     kick_t kk;
     int8_t sy[KS_N];
-    if (KCLS_R) {
-        draw_kick_classic(st);
-        return;
-    }
     if (sig != kv_sig && !kv_job && !kfq_page()) {   /* (its hit again, only when it changed; one at a time: a knob
                                           * turning, the next begun as this one is whole) */
         kv_job = 1u;

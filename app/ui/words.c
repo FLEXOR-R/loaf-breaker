@@ -172,6 +172,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define KQ_TRI "1/8T: A ROLL, NO STEPS"
 #define CN_PLAYS "PLAYS WITH 4 OR 8"
+#define CN_READY "PRESETS PLAYS IT"        /* (25 Dec 2026: READY TO PLAY didn't say how) */
 #define DP_WBARS "BARS FIRST: BUILD, K1"
 #define DP_WGAP "GAP FIRST: BUILD, K4"
 #define DP_WSTUT "STUTTER ROLLS IT: ROLL, K2"
@@ -235,7 +236,7 @@ static const char *const RS_TELL[8] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
     "KIT 1 TO 10: EVERY SNARE,/HAT AND CLAP AS IT CAME.",
     "FX, FOUR EFFECTS AND/SPACE, AND LFO'S PAGES:/LEVELS, BRK MIX, DUCK,/CROSS, MASTER.",
     "THE BLACK KEYS AND THEIR/LAYERS, THE WHITE KEYS,/SEL'S, REC'S AND HOME'S/KNOBS, ARP'S EFFECTS,/THE SCREEN, THE LIGHTS.",
-    "",
+    "EIGHT PATTERNS TO START/FROM, EACH ITS KICK, ITS/BREAK, AND TWO CHAINS./NOTHING OF YOURS MOVES./ONE BACK AS IT CAME: ADD/THEM AGAIN, COPY IT.",
     "EVERY SETTING, KICK,/PATTERN AND SAMPLE./YOUR BREAKS STAY./SWITCH IT OFF AND ON/AFTER: A NEW FM-1.",
     "SETTINGS, KICKS, PATTERNS/AND CHAINS OF A NEW FM-1,/SAVED AT ONCE. YOUR/BREAKS AND SAMPLES STAY."};
 #define RS_WIPED "DONE. SWITCH IT OFF AND/ON FOR A NEW FM-1, OR PUT/ANOTHER FIRMWARE IN NOW."
@@ -244,9 +245,9 @@ static const char *const RS_TELL[8] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define RS_NEW "A NEW FM-1"
 #define RS_CAME "EVERYTHING AS IT CAME"
 #define RS_TO "TO "                      /* (then P9-P16, C2, C3) */
-#define RS_NONE "NO EIGHT EMPTY PATTERNS TOGETHER"
+#define RS_NO1 "NO EIGHT EMPTY"
+#define RS_NO2 "PATTERNS TOGETHER"
 #define RS_STOP "STOP FIRST"
-#define RS_ONE "ONE BACK: ADD THEM, COPY IT"
 
 /* A BLACK KEY THAT DOES NOTHING (S5, SPEC 3.4): held.c's `why`, said once a press */
 #define WY_DRV "DRIVE IS OFF: EDIT, DIST"
@@ -276,33 +277,39 @@ static const char *const RS_TELL[8] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define HD_NEXT "NEXT: P"                /* (S1d: AFTER's card; then its number) */
 #define HD_ALIEN "ANOTHER VERSION'S SAVE", "ITS BREAKS HAVE OTHER NUMBERS"   /* (S1d: once a power-on) */
 #define HD_TRACKS "YOUR TRACKS WERE SONGS", "CHAIN PLAYS PATTERNS IN ORDER"  /* (S1d: once, at CHAIN's first opening) */
-#define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (S6: SELECT's first three turns on HOME, an update) */
-#define HD_FAST "REC + SELECT", "THE BREAK AT HALF SPEED"                    /* (S6: the tempo past 200, a new FM-1) */
+#define HD_TABS "TABS", "THE TEMPO: SEL + SELECT"                            /* (SELECT's first three turns on HOME, after an update) */
 
-/* ---- WHAT'S NEW (S6, SPEC 8.1; ui/screen.c news_draw keeps 0.9.138's until then): a button's box and its line; "" a line alone */
-#define NEWS_L 12u
-static const char *const NEWS_NEXT[2][NEWS_L][2] = {
-    {{"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "THE TABS, ON EVERY PAGE"},
+/* ---- WHAT'S NEW (SPEC 8.1; ui/screen.c news_draw): a button's box and its line; "" a line alone */
+#define NEWS_L 13u
+static const char *const NEWS[NEWS_L][2] = {
+#if !LB_CUSTOM
+    {"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "THE TABS, ON EVERY PAGE"},
      {"SEL", "SEL + SELECT: THE TEMPO"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"},
      {"REC", "STARTS ON SEQ, STOPS ANYWHERE"}, {"ENV", "DROP. CHAIN: PATTERNS IN ORDER"}, {"GONE", "LABS, ROOM, TRACKS, TUTORIAL"},
-     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}},   /* (0: the line this save needs) */
-    {{"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"HOME", "PERFORM, KICKS, AND BACK"},
+     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
+#else
+    {"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"HOME", "PERFORM, KICKS, AND BACK"},
      {"EDIT", "THE KICK, THEN THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
-     {"FX", "SPACE: ECHO, REVERB, THE BREAK"}, {"GLO", "RESET: EIGHT THINGS"}, {"GONE", "SECOND PAGES, HOME HELD"},
-     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}}};   /* (the CUSTOMs') */
-static const char *const NEWS_SAVE[4] = {"YOUR TRACKS NO LONGER PLAY: SEE CHAIN", "A LAB DRUM PLAYS ITS BASE SOUND", "DRUMS WITH ROOM ARE DRY NOW",
-    "GLO, RESET, READY SCENES: TRY EIGHT"};   /* (the first that is true) */
+     {"FX", "SPACE: ECHO, REVERB, THE BREAK"}, {"GLO", "RESET: SEVEN THINGS"}, {"GONE", "SECOND PAGES, HOME HELD"},
+     {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
+#endif
+};   /* (0: the line this save needs) */
+static const char *const NEWS_SAVE[5] = {"YOUR TRACKS NO LONGER PLAY: SEE CHAIN",
+    LAY_NO_LAB ? "A LAB DRUM PLAYS ITS BASE SOUND" : "", LAY_NO_ROOM ? "DRUMS WITH ROOM ARE DRY NOW" : "",
+    "SCREAM, D+ TAIL: REPAIRED, ONCE TURNED", "GLO, RESET, READY SCENES: TRY EIGHT"};   /* (the first that is true: news_save) */
 static const char *const NEWS_BEG[2] = {"HOME", "GENERATOR: NOW IN CHAOS, LAST"};   /* (a BEGINNER's save: in GONE's place) */
 
-/* ---- the first steps: a new FM-1's six hints (ui/screen.c hint_frame): the button that blinks, or whose keys; the header's two lines */
+/* ---- the first steps: a new FM-1's six hints, then the one apart, the tempo past 200 (ui/screen.c hint_frame): the button that blinks, or whose
+ * keys; the header's two lines */
 #define HK_WHITE 1u
 #define HK_BLACK 2u
 #define HINT_N 6u
-static const struct { uint16_t btn; uint8_t keys; const char *a, *b; } HINT[HINT_N] = {
+static const struct { uint16_t btn; uint8_t keys; const char *a, *b; } HINT[HINT_N + 1u] = {
     {0u, HK_BLACK, "HOLD A BLACK KEY", "THE LAST ONE KILLS THE KICK"},
     {0u, HK_WHITE, "PLAY THE WHITE KEYS", "THEY CHOP THE BREAK"},
     {1u << B_HOME, 0u, "PRESS HOME AGAIN", "KICKS: A BEAT UNDER EACH KEY"},
     {0u, 0u, "TURN PRESETS", "ANOTHER TRACK, KICK AND BREAK"},
     {1u << B_EDIT, 0u, "PRESS EDIT", "YOUR KICK: TURN IT, HEAR IT"},
     {1u << B_SEL | 1u << B_ENV, 0u, "SEL + ENV", "A BUILD, THEN THE DROP"},
+    {1u << B_REC, 0u, "REC + SELECT", "THE BREAK AT HALF SPEED"},
 };

@@ -1,0 +1,41 @@
+# KICK 12 13 16 19 20 of a new FM-1 (25 Dec 2026, S6; ui/factory.c fact_kick), app/lb_layout.h's LAY_HIS_KICKS at 0: five of the nine that MAKE makes
+# (the rest: factkicks). At 1 they are FLEXOR's own: hiskicks in this one's place in the lists.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factnine.txt app/build/scenarios
+wait 4500
+expect mem12.read 82
+expect mem20.read 84
+# KICK 12 LOW + HARD
+expect mem12.sub 0
+expect mem12.punch 0
+expect mem12.hit 0
+expect mem12.col 0
+expect mem12.trim 10
+expect mem12.own -2
+# KICK 13 808 + FILTH
+expect mem13.sub 0
+expect mem13.punch 1
+expect mem13.hit 3
+expect mem13.col 0
+expect mem13.trim 2
+expect mem13.own -5
+# KICK 16 REESE + HARD
+expect mem16.sub 3
+expect mem16.punch 2
+expect mem16.hit 2
+expect mem16.col 60
+expect mem16.trim 6
+expect mem16.own -5
+# KICK 19 GRAVEL + SOLID
+expect mem19.sub 6
+expect mem19.punch 6
+expect mem19.hit 4
+expect mem19.col 50
+expect mem19.trim 15
+expect mem19.own -4
+# KICK 20 DEEP + HARD
+expect mem20.sub 2
+expect mem20.punch 0
+expect mem20.hit 0
+expect mem20.col 100
+expect mem20.trim 13
+expect mem20.own -4

@@ -352,11 +352,13 @@ static int k2_dead(uint32_t p)           /* (a layer's effect with nothing to wo
 {
     return (p == 4u && k2_mode(1u)) || (p == 8u && k2_mode(2u));
 }
-static void k2_poll(void)                /* (each frame: that page open as its mode comes, another kick, a black key held,
-                                          * the CPU page's GO TO: the layer's own page instead) */
+#ifdef PLAT_HOST
+static void k2_poll(void)                /* (each frame: that page open, by its old number, as its mode comes, another kick, a black key
+                                          * held: the layer's own page instead; the FM-1 has no page for it) */
 {
     uint32_t p = 2u + 2u * ui.klayer;
     if (ui.page == PG_KICK && KPQ(KP_FX) && k2_dead(p))
         kick_part_set(p - 1u);
 }
+#endif
 #include "make2.c"

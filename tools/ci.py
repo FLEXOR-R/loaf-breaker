@@ -3,8 +3,8 @@
 """The CI's three lists, read in one place (24 Dec 2026: the scenarios' names stood in one line of loaf.yml, and four tools
 took them out of it with a sed: the line moved, each of them said "all good" having looked at nothing).
 
-  tests/ci_list.txt     the public firmware's scenarios, a name a line; after it what its run needs, VAR=VALUE (firstboot
-                        LOAF_ASK=1); # a comment
+  tests/ci_list.txt     the public firmware's scenarios, a name a line; after it what its run needs, VAR=VALUE (firstplay
+                        LOAF_FRESH=1); # a comment
   tests/ci_custom.txt   the CUSTOMs' (app/lb_custom.h LB_CUSTOM 1; KICKER's and BREAK's own one: by its name, here)
   tests/ci_falls.txt    what falls for now, a line each: NAME STEP [words]: a scenario, layout, glide_holes, a test of tests/*.sh.
                         custom:NAME falls on the CUSTOMs' build alone. layout STEP 42 texts: 42 at most

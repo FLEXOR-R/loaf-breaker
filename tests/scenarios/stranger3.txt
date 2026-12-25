@@ -19,7 +19,7 @@ texts
 wait 300
 expect chsw 1
 expect_no_text OFF BY THE CHS KEY
-# RESET: its seven lines go round under ALGORITHM, as every page's lower row (SPEC 1.2, 8): it stopped at each end. K1 alone has its ends
+# RESET: its eight lines (READY SCENES among them) go round under ALGORITHM, as every page's lower row (SPEC 1.2, 8): it stopped at each end. K1 alone has its ends
 go RESET
 wait 300
 card K1 WHAT=THIS_KICK
@@ -29,7 +29,7 @@ card K1 WHAT=EVERYTHING
 turn ALGO 1
 wait 200
 card K1 WHAT=THIS_KICK
-turn ALGO 7 60
+turn ALGO 8 60
 wait 200
 card K1 WHAT=THIS_KICK
 turn ALGO 1
@@ -140,9 +140,13 @@ pg SNARE
 texts
 wait 600
 expect_no_text NO SNARE IN
+# (a new FM-1's P1 has a hat, S6a: nothing to say of it; no clap)
 pg HAT
 wait 400
-expect_text NO HAT IN P1: SEQ
+expect_no_text NO HAT IN
+pg CLAP
+wait 400
+expect_text NO CLAP IN P1: SEQ
 pg SNARE
 wait 300
 texts

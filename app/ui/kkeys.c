@@ -21,16 +21,17 @@ static void drum_hear(uint32_t i)        /* (it does: the drum once, its name sa
  * rhythm (app.c KR_MASK; from the next 16th, as a roll; several held: the last pressed, then the highest), REPLACE the
  * pattern's kicks while held, KEYS ONLY the pattern's kicks out on this tab, ADD on top of them; key 16 one kick at
  * once (stopped, every key one kick). OFF: the keys the slices, as PERFORM. The black keys as everywhere */
+static int on_kicks(void) { return ui.page == PG_HOME && ui.hkick; }
 #if LB_NOBRK                             /* (LOAF KICKER: wherever the keys would play slices, they play the kicks; the
                                           * KICK menu and the drums' pages stopped hear the drums first, as ever) */
 static int kick_keys_page(void)
 {
-    return (ui.page == PG_HOME && ui.hkick) ||
+    return on_kicks() ||
            (slices_page() && !((ui.page == PG_KICK || KEQ_PG || IS_KFX() || IS_PERC) && !playing_now()));
 }
 #else
 static uint8_t bw_kk;                    /* (LFO held over KICKS: its page is only borrowed, main.c bw_before) */
-static int kick_keys_page(void) { return kk_mode && ((ui.page == PG_HOME && ui.hkick) || (bw_kk && ui.page == PG_MIX)); }
+static int kick_keys_page(void) { return kk_mode && (on_kicks() || (bw_kk && ui.page == PG_MIX)); }
 #endif
 static uint32_t kk_ref;                  /* (HOME › KICKS: the white keys lit as marks, bit i key i + 1; probe kkref) */
 static int8_t kk_act = -1;               /* (and the one lit as playing, 0..15, -1 none; probe kkact) */

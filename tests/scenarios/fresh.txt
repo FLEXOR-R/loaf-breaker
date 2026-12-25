@@ -96,8 +96,8 @@ wait 300
 turn PRESET 1 10
 wait 300
 expect pattern 1
-expect lane_kick 1025   # (P2 is JUNGLE, never P1 over again: TURN PRESETS, ANOTHER TRACK, must change something at its first detent)
-expect lane_kick2 1025
+expect lane_kick 1089   # (P2 is JUNGLE, never P1 over again: TURN PRESETS, ANOTHER TRACK, must change something at its first detent)
+expect lane_kick2 1089
 expect kslot 1
 expect plcur 18
 # P17, then P2 again: still there (24 Dec 2026: written after the last loader; it was gone the first time another group was opened)
@@ -111,7 +111,7 @@ turn PRESET -15 10
 wait 300
 expect pgrp 0
 expect pattern 1
-expect lane_kick 1025
+expect lane_kick 1089
 tap HOME
 wait 300
 turn PRESET -1 10
@@ -231,7 +231,7 @@ wait 300
 turn PRESET 1 10
 wait 300
 expect pattern 1
-expect lane_kick 1025
+expect lane_kick 1089
 tap SEQ
 wait 300
 turn PRESET 15 10
@@ -242,4 +242,4 @@ turn PRESET -15 10
 wait 300
 expect pgrp 0
 expect pattern 1
-expect lane_kick 1025
+expect lane_kick 1089

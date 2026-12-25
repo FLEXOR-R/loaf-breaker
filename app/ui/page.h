@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* page.h (24 Dec 2026): THE DOORS. The screen shows a line of ROW[] (ui/page.c: its button, its tab, its heights) and one part of it. The
  * line's DOOR is the table of functions below, written in the file of whoever owns the page; ui/page.c alone asks it, for the knobs, the
- * cards, the tabs, the keys, the lights, the picture, the Studio. A door without a `name` is empty: the code of before answers (main.c's
- * branches by ui.page). So a page changes hands by filling its door, and nothing else in the machine moves. FILL IT WHOLE: from its `name` on,
- * SELECT, PRESETS, ALGORITHM, the sixteen, SEL's four are the door's too, by the lines below, and no more what the code of before made of them.
- * A DOOR OWES name, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below. p is the part as
+ * cards, the tabs, the keys, the lights, the picture, the Studio: no other file answers for a page by its name (tests/doors_grep.sh). SELECT,
+ * PRESETS, ALGORITHM, the sixteen, SEL's four are the door's too, by the lines below.
+ * A DOOR OWES name, draw, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below. p is the part as
  *   the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1. `turn` writes and
  *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). `wait` comes first: a knob that would change nothing one can hear
  *   says what it waits for and writes nothing (DISTO FIRST). A text returned or said is a constant's or static: it is read again later.
@@ -32,7 +31,8 @@ enum { R_PF, R_KK, R_ST, R_PL, R_CH,                             /* HOME: PERFOR
 enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN */
        D_KP, D_DR, D_BP,                                         /* S2 the KICK; S3 SNARE HAT CLAP, BREAK */
        D_FX, D_SP, D_MIX,                                        /* S4: the four slots, SPACE, LFO's five */
-       D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS, DOORS };  /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
+       D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS,           /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
+       D_KO, DOORS };                                            /* (an old part of the KICK's by its number: PG_NONE) */
 
 /* a line's heights: the header 0..29, the tabs 30..43, then the break's wave (or none), the picture, the four cards. The picture is
  * the door's to draw: from pg_top() to pg_end(), in strips of 60 rows at most */
@@ -74,20 +74,26 @@ typedef struct page {
     int (*clear)(void), (*copy)(void), (*onoff)(void), (*view)(void);   /* SEL + REC, ARP, FX, HOME, SEL under a finger: 1 done. 0:
                                                   * nothing for the first two; the whole chain; HOME alone */
     void (*load)(void);                          /* power-on, a restore, RESET, on the screen or not: no saved value changes there */
-    void (*draw)(const brk_status_t *st, uint32_t now);   /* 0: the picture of before, by today's bytes */
+    void (*draw)(const brk_status_t *st, uint32_t now);   /* its picture */
 } page_t;
 
-#define PG_NONE 0xFFu                    /* pg_row(): no line (the start screen, WHAT'S NEW aside: a page of before with no tab here) */
+#define PG_NONE ROWS                     /* pg_row(): no tab: an old part of the KICK's by its number, asked unseen (the Studio, a card's
+                                          * address) or shown (a scenario, the VST): ROW[]'s last line, kickpage.c KO_DOOR */
+#ifdef PLAT_HOST
+#define KO_ON (pg_row() == PG_NONE)      /* (on the screen: never the FM-1's) */
+#else
+#define KO_ON 0
+#endif
 #define PG_LEFT 0xFFu                    /* pg_go's part: the one that line was left on */
 #define PG_ASK 16u                       /* white(PG_ASK, 0) */
 
 /* ui/page.c's, for the files before it */
-static const row_t ROW[ROWS];
+static const row_t ROW[ROWS + 1u];
 static uint32_t pg_row(void);            /* the line on the screen, or PG_NONE */
 static uint32_t pg_part(void);           /* its part, as its door counts */
 static const char *pg_word(uint32_t r);  /* that line's tab, in words; its button's */
 static const char *pg_btn(uint32_t r);
-static const page_t *pg_on(void);        /* its door, 0 while it is empty: the code of before then */
+static const page_t *pg_on(void);        /* its door */
 static const page_t *pg_door(uint32_t r);
 static int pg_here(uint32_t r, uint32_t p);         /* this part of that line is in the row now; the line has one that is */
 static int pg_there(uint32_t r);
@@ -98,7 +104,7 @@ static uint32_t pg_left(uint32_t btn, uint32_t grp);   /* the line that button w
 static void pg_tab(int32_t d);           /* SELECT: the next line of the same button and group, round */
 static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS alone, any page */
 static void pg_presets(int32_t d);
-static int page_turn(uint32_t k, int32_t d);        /* K1-K4: 1 done, 0 no door */
+static void page_turn(uint32_t k, int32_t d);       /* K1-K4 */
 static const char *page_wait(uint32_t k);           /* 0, or what that knob waits for */
 static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a slice */
 static int pg_black(uint32_t i);         /* 1: the door has it, 0: it does its job */
@@ -113,10 +119,14 @@ static void pg_seen(void);               /* once a pass, after the input: `in` *
 static void pg_back(void);               /* the line on the screen as if never left: its `in` isn't asked (LFO held, let go) */
 static void pg_load(void);               /* every door's `load` */
 static uint32_t pg_top(void), pg_end(void);         /* the picture's first row, the one after its last */
+#if LB_CUT_DRUMS || LB_CUT_MOTION        /* (the door of a page an edition leaves out: no card, a black picture; no hand gets there) */
+static const char *no_name(uint32_t p, uint32_t k);
+static void no_draw(const brk_status_t *st, uint32_t now);
+#endif
 #ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */
 static int pg_cmd(const char *cmd, const char *a, const char *b);
 static int pg_probe(const char *name, int *v);
 #endif
 
 static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
-    ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR;   /* (each written where its page is: grep _DOOR) */
+    ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR, KO_DOOR;   /* (each written where its page is: grep _DOOR) */

@@ -458,3 +458,15 @@
     the plain 909 and TECHNO stay 3 to 9 dB under the others whatever THIS KICK says: a round wave has its peak at the last limiter long before it is loud.
     Going further would put every other kick 9 dB down, behind the break.
   - Scenario factkicks (LOAF_FRESH=1); probes memN.sub .punch .hit .col .trim .own .read .lev, levapart; `solo BPM HHHH` plays the kicks alone on those steps.
+  - **25 Dec 2026 (S6, the eight tracks measured)**: KICK 15 is GRIT + HARD now, not GRIT + LIVE: P7 DOOM has two kicks a bar and LIVE's SUB was 9 dB down by the
+    next one (0.6 s); HARD's is there up to it (37 Hz, hit 7 to 11 dB over the tail, SUB held +0.7 dB at the least, dressed and bare, 160 and 230 BPM; nearest other
+    32 %). Every kick 1 dB louder (`FL`; "il faudrait vraiment que le kick soit l'élément principal", 17 Dec): the plain 909 and TECHNO were at THIS KICK's end, +6,
+    already, so they have 2 dB more TRIM too (what it changes of them is 27 and 34 dB under them). The twenty: 1 dB apart at 170 BPM, 1.5 at 175, 2 to 2.5 at 180
+    to 230. KICK 13 isn't the same at each hit (its reading goes from 85 to 88 with the beats heard): 1 dB under the middle.
+  - **25 Dec 2026 (S6, FLEXOR's five for everybody, not on yet)**: `LAY_HIS_KICKS` (app/lb_layout.h) at 1 puts BULLDOZER, MOTOR 16, RAW GROWL, MOTOR 32 and MOTOR 8
+    in a new FM-1's KICK 12, 13, 16, 19, 20 (no scene and no drop names these), 668 B more; 0 until FLEXOR has said that everybody may have them. Their settings
+    are NOT in the repository (public) until then, and the switch at 1 stops the build and says so: tools/make_kicks.json's "kept", written into ui/make2_tab.h by
+    tools/make_kicks.py, put on by make2.c `mk_kept`, with the scenario `hiskicks`: one patch, kept apart by the main session. Each is the same samples as on the BLACK with
+    their save (its KICK 1, 2, 7, 3, 4, HQ off, THIS KICK apart: 508,000 samples of 175 BPM four to the floor, none differs); no TRIM on them, THIS KICK -4 -3
+    -4 -3 -2 brings them beside the other fifteen (1.5 dB apart at 175 BPM). To turn it on: that patch, the switch, and `hiskicks` in `factnine`'s place in
+    tests/ci_list.txt and ci_custom.txt.

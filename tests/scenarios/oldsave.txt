@@ -73,7 +73,15 @@ obj 21+3551 fc7c
 obj 21+3797 04
 objs keep
 reboot
+texts
 wait 4200
+# WHAT'S NEW first (25 Dec 2026): a TRACK is written; the press that lets it go writes that it was seen, nothing else
+expect news 1
+expect_text YOUR TRACKS NO LONGER PLAY: SEE CHAIN
+tap HOME
+wait 300
+expect news 0
+objs same LET_GO
 pg PERFORM
 wait 300
 # what it holds is there

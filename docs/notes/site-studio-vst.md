@@ -2,6 +2,65 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+## The site of the next LOAF BREAKER (25 Dec 2026, its step S9a; nothing of it published before FLEXOR's "publie")
+
+- **The Studio reads the KICK as the FM-1 has it** (ui/studio.c, the page's own files): ED_INFO (cmd 7) lists the seven tabs with their parts, `64 +
+  KD_*` (FX1 FX2 stay 13 and 14), then MORE's settings `96 + MR_*`; a part's last byte is 1 plus `in use << 1`; the answer ends `{0xC5, flags}`: 1 the
+  drums cut, 2 FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS, 16 the screen's effects, 32 the metronome, 64 BEGINNER, 128 not a CUSTOM. The old numbers 0-48
+  still answer (an old Studio, the VST): new numbers beside the old, none given twice. **What no page of the FM-1 turns any more** has an address of its own,
+  ED_X 14 "rest" `{14, what, i, v lo, v hi}`: 0-3 a slot's MORE and MOD, 4 5 the kick's FX1 FX2, 8-13 COMP's three bands, 16 the mix's bytes (COMP's
+  RATIO and times, KICK SWITCH, the drums THRU the chain); the number asked says which page answers a knob (a drum's, or 64 and over: ui/page.h's door;
+  the others the page of before), never what is on the screen; raw numbers, their words in the page's own table (tools/studio_opts.py makes
+  app/site/editor_opts.js: OPTS for the older firmwares, OPTN for this one). The effect in hand moves along the chain by knob 6. 104 bytes of the FM-1's.
+- **One page for three firmwares**: editor.js asks and shows what each says; editor_now.js (new) holds the pages of this one, the eight buttons, their tabs,
+  the P row, MORE, SPLIT with its B LEVEL, the 64 patterns and MOTION pinned beside the FM-1's own; a firmware of before (no 0xC5, or BEGINNER in it) gets the
+  pages it had. A card turned only from the Studio has a dashed border and says ONLY FROM THE STUDIO. Every word that comes from the FM-1 goes in as text.
+  tests/studio_page.sh (tests/studio_sim.mjs the simulator as an FM-1 over USB): `STUDIO_HOST=` another simulator: 0.9.137's, 0.9.138's and the CUSTOM's pass.
+- **What moved** (app/site/moved.html -> moved/; SPEC 8.3): two tables, it was here / it is there, the same knob another job; a word typed keeps the lines that
+  have it (a word's beginning; a row's `data-k` holds the old names its text doesn't say), `moved/?q=SHRED` asks from a link. Held by tests/moved_page.sh: the
+  107 pages of 0.9.137 with their knobs (tests/moved_old.txt, read from its simulator), 1,071 words typed, each finds a line; each `<b class=at>` is a place of
+  the control map. **A line about something FLEXOR hasn't said yes to turns with app/lb_layout.h's switch**: `<!--IF LAY_NO_LAB-->` .. `<!--ELSE-->` ..
+  `<!--END-->` in any page of app/site/ (site_style.py `switched`).
+- **The control map is held to the simulator** (app/site/controlmap.html PAGES; tests/map_page.sh, no browser, 12 s): tests/map_page.mjs walks every page, tab
+  and part with a hand's gestures and compares the four cards' names both ways, MORE's sixteen settings, HIT's and TAIL's names by kind, the effects, a step held
+  and MOTION too (tests/sim_model.mjs, the simulator asked by the Studio's MODEL). A page renamed in the firmware falls here; the map right, What moved is checked
+  against it. An entry: `g` EDIT's three rows of tabs, `tab`, `n` the part, `k` the four names (a list where a card has several, "" where it comes and goes).
+- **Start in 5 minutes** (app/site/start.html -> start/; SPEC 11.3's ten-minute test): eight things in a stranger's order, a screen each: PLAY and the ready
+  tracks, a kick then its MAKE, a break, a slice held and bent, a pattern of one's own with its kick and its break, a drop, a chain, SAVE; then ONLY HERE FOR THE
+  BREAK? (KIL held; LFO K2 to 0; the P row's THE BREAK; CHOPPAH named and linked: the place for whoever wants only the chopping) and YOU HAD LOAF BREAKER BEFORE?.
+  tests/scenarios/start5.txt (LOAF_FRESH=1) makes every press the page tells and takes its pictures: change one, change the other.
+- **The manual, one LOAF BREAKER** (app/docs/MANUAL.md, written anew: half its length, 18 chapters, a button each from 4 to 13): what a hand does and what is
+  heard, nothing about how it is made; no BEGINNER, EXPERT, TUTORIAL. It opens on start/ and moved/, whole addresses (GitHub shows it too) that site_style.py
+  `manual()` makes relative on the site; a page's name there is the screen's: **tests/site_words.sh** (no build, no browser) reads every name in capitals of the
+  manual, start/, home, landing, tools and the README and falls on one no text of app/ holds (its `OK`: the makers, the machine, a computer's words). A line about
+  something FLEXOR hasn't said yes to (the LABs, ROOM) is left to moved/, which turns with the switches. The control map's big table is folded.
+  app/docs/QUICKSTART.md is gone (nothing read it): start/ is it. The README's front (its list, its panel table, one line a button) and home, landing, tools,
+  import and vst.html say the same pages; the VST's page still tells the VST as it is, 0.9.136, with one line on a kick from a newer FM-1.
+- **The pictures** (tools/site_shots.sh, 62 of the FM-1 and the update's screen): three scenarios, tests/scenarios/sitepics.txt (all but the kick; it writes its own
+  pattern on P9, so what a new FM-1's tracks are doesn't matter), site_kick.txt, start5.txt; each asks first for what its picture's words promise, and one that
+  falls copies nothing. A picture's name is the manual's (`shot man_NAME.png`); a page's words changed: its picture's too. tests/site_words.sh: no picture named that
+  isn't there, none there that no page shows. Another build's: `LB_HOST=PATH`. home_seq.png and its scenario are gone: the front page's GO HARD is
+  the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with a trial merge of S6a, S6b and `next` (fbc5122e, TEST 3 finished): once more after the real one.
+- **The whole site, walked** (25 Dec 2026, tests/site_page.mjs SITE: by hand, before a release): each of its 16 pages at 1280 and 390 px, no error on the console,
+  nothing wider than the screen, every picture there, every link on it followed, its place on the page too. The site is built as the CI does: `./build.sh --web
+  --release X` (Emscripten), `./build.sh --release X`, `python3 base/tools/make_site.py app app/build/loaf-breaker-X.fwsc X SITE`, `python3 tools/site_style.py
+  SITE`. **The emulator didn't build** since 24 Dec: ui/page.c's scenario commands named the framing check's variables, which the browser's build hasn't
+  (`PLAT_WEB`), and the CI builds it at a release alone. tests/web_build.sh (in tools/ci_rest.sh) reads the same code with the plain compiler, half a second, at every push.
+  **No system header in an app file, the host's lines included** (25 Dec 2026; the Studio's scan had <unistd.h>): base's plat_host.c defines `__attribute__` away before it reads
+  the app, so the header's inline functions come out as the simulator's own (read, confstr ..), each calling itself; nothing shows in the plain simulator, and under the
+  sanitizers none starts. What is needed is declared by hand (studio.c, fork); the same test says when one of the C library's names is the simulator's.
+- **Back to an older LOAF BREAKER** (app/site/older.html, older.js; site_style.py `older`, the Install page once the atelier has taken its copy: install/#older):
+  the site had no way back but the GitHub list and a terminal. The steps (a backup, AUTO SAVE off, the .fwsc from the releases), a file chosen, checked as the
+  site's own and put in by the installer's `run()` under its own identity, as the atelier's; beside it what an older version reads of today's saves, measured
+  (a kick's new ways, SCREAM and CLEAN SUB 2 to 4 dB lower, a pattern's kick and break, THEN, SPACE, SATAN 200 -> the first break) and that it is all back as
+  long as nothing is SAVEd there. tests/atelier_page.sh, its end.
+- **The Backup page asks before a restore only where something plays otherwise** (app/site/backup.js, put in by site_style.py `backup`; tests/backup_page.sh, 2 s, the
+  simulator the FM-1, STUDIO_HOST= the CUSTOM's, 0.9.138's, 0.9.137's: all pass): the file's `set2.un_base` (OBJ_KLAB, byte 3620) against the FM-1's, asked by
+  the Breaks page's INFO and ORDER and by ED_INFO's last two bytes (128 everybody's: its sixth break stands after the player's own, so its base is 5; a CUSTOM's is
+  its whole bank, 7 the BLACK's, 6 the ORANGE's). Other numbers: its patterns, drops and splits call other breaks here, and a CUSTOM has no drums; the file made
+  by a version with the sixth break (UN_SIX) on one without: what that one doesn't know. Measured, both ways, restored, SAVEd and backed up again: the CUSTOM's
+  and the public's save come back to the byte but for the marks (un_base, UN_SIX, the news seen), so nothing is lost and nothing is renumbered.
+
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
   sur le kick, etc."): VST-X is FLEXOR's independent plugin (LOAF BREAKER X, the repository FLEXOR-R/LOAF-BREAKER-X, public, LOAF-LORD-S-DEN until 7 Dec 2026, its
@@ -28,7 +87,7 @@
   (`header`, `restyle`), and the front page's first link. Its Download points at the VST's releases (FLEXOR-R/loaf-
   breaker-vst). Its pictures in the VST's base colours, skin LOAF LORD (26 Nov 2026, FLEXOR), the sequencer its
   link preview (vst.html's og:image / twitter:image). Public docs checked against these notes the same day (README, landing, MANUAL, QUICKSTART, controlmap,
-  breaks/ READMEs, SUBMIT, fmhub.json): keep them in step when a control moves.
+  breaks/ READMEs, SUBMIT, fmhub.json; QUICKSTART gone since): keep them in step when a control moves.
 - CONTROLLER (25 Nov 2026, 0.9.79, FLEXOR: "contrôler les touches du clavier et les knobs du VST avec la machine ...
   les touches actionnées visibles sur le daw et sur la machine (rétroéclairage) ... toutes les optimisations
   possibles"): the FM-1 as the VST's hands, channel 16 both ways in short messages (app.c's comment at `ctl_on` the
@@ -173,7 +232,5 @@ on 7 Dec 2026 (FLEXOR: "une refonte TOTALE et pertinente"): 18 sections by task 
 FM-1 and its modes, getting around, HOME, the black keys by family, ARP, the sequencer, SONG, the kick, the drums, MIX,
 EFFECTS, SYSTEM, the site and the plugins, every shortcut, the control map (site_style.py fills section 16 by its
 title), saving, troubleshooting), each page a K1-K4 table from the code's own names; keep it so: a new page or knob
-goes in its section's table, a new shortcut in §15. Manual screenshots
-come from the host scenarios (`app/build/scenarios/*.png`, copied into `app/docs/img`). `tools/site_shots.sh` (its MAP: the manual's
-name for each shot) does it, at every release too; `tools/readme_shots.py` then makes the README's grids (docs/img: screens,
-pads, kick, live, menus: the newest menus), by hand when the menus change (0.9.57).
+goes in its section's table, a new shortcut in §15. **All the pictures, one command** (25 Dec 2026): `./build.sh --host && sh tools/site_shots.sh`, at
+every release too: app/docs/img (the manual's, start/'s, the front page's) and the README's seven grids (docs/img, tools/readme_shots.py, run by it).

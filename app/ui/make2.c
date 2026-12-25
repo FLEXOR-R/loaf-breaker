@@ -35,9 +35,11 @@ enum {
     MKD_LAST, MKD_WT, MKD_WA, MKD_WTON, MKD_WMIX, MKD_TMODE, MKD_TAMT, MKD_TDRV, MKD_FIX, MKD_FILT, MKD_FTIME,
     MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1,
     MKD_PFX, MKD_PFA, MKD_PFB, MKD_PWET, MKD_GFX, MKD_GFA, MKD_GFB, MKD_GWET, MKD_CFX, MKD_CFA, MKD_CFB, MKD_CWET, MKD_S2SUB, MKD_S2BRI,
-    MKD_S2PSH, MK_N
+    MKD_S2PSH, MK_N,
+    /* a whole kick's, in neither half (MK_KEPT's) */
+    MKH_NOTE = MK_N, MKH_ROLL, MKH_AIR, MK_NH
 };
-static const mk_f_t MK[MK_N] = {
+static const mk_f_t MK[LAY_HIS_KICKS ? MK_NH : MK_N] = {
     MKL(0, level), MKL(0, pitch), MKL(0, decay), MKL(0, tone), MKL(1, level), MKL(1, pitch), MKL(1, decay), MKL(1, tone),
     MKL(2, level), MKL(2, pitch), MKL(2, decay), MKL(2, tone), MKL(3, level), MKL(3, pitch), MKL(3, decay), MKL(3, tone),
     {MS_SYN, KS_DROP}, {MS_SYN, KS_TIME}, {MS_SYN, KS_SHAPE}, {MS_SYN, KS_HOLD}, {MS_SYN, KS_ASYM},
@@ -68,7 +70,11 @@ static const mk_f_t MK[MK_N] = {
     {MS_LAB, MKO(kick_lab_t, filt)}, {MS_LAB, MKO(kick_lab_t, ftime)}, {MS_CSUB, 0u}, MKE(0u), MKE(1u), MKE(2u), MKE(3u), MKE(4u),
     MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}, MKX(1), MKL(1, fa), MKL(1, fb),
     MKL(1, wet), MKX(2), MKL(2, fa), MKL(2, fb), MKL(2, wet), MKX(3), MKL(3, fa), MKL(3, fb), MKL(3, wet), MKB(1, 1),
-    MKB(1, 2), MKB(3, 1)};
+    MKB(1, 2), MKB(3, 1),
+#if LAY_HIS_KICKS
+    {MS_LAB, MKO(kick_lab_t, note)}, {MS_SRC, MKO(kick_src_t, roll)}, {MS_SRC, MKO(kick_src_t, air)}
+#endif
+};
 /* the stores of the kick playing: where each is, how far apart the kicks' are (0: the one playing's own), its size */
 typedef struct { void *at; uint8_t step, n; } mk_st_t;
 static const mk_st_t MK_ST[MS_N] = {
@@ -221,30 +227,23 @@ static uint32_t mk_rand(uint32_t n)
     mk_rng = mk_rng * 1664525u + 1013904223u;
     return (mk_rng >> 16) % n;
 }
-/* a half put on the kick: h 0 the BASE, 1 the DIRT; its own, or the list's; DICE: its settings moved by up to 15 % of
- * themselves (not a type, a mode, a switch: MK_KEEP; a whole number only nearer 0: its knob's end never passed) */
-static void mk_half(mk_t *k, uint32_t h)
+static void mk_none(uint32_t f, uint32_t to)   /* (settings f to `to` of the kick playing at nothing, the KICK EQ's at its middle) */
 {
-    uint32_t f, n = k->half[h];
-    const uint8_t *t = h ? MK_DIRT : MK_BASE;
-    const uint16_t *at = h ? MK_DIRT_AT : MK_BASE_AT;
-    mk_sw(k, h, n ? 2u : 1u);
-    if (!n) {
-        mk_copy(k, h, 1);
-        return;
-    }
-    for (f = h ? MKB_N : 0u; f < (h ? MK_N : MKB_N); f++) {
+    for (; f < to; f++) {
         uint8_t *d = mk_live(MK[f].st & 15u) + MK[f].off;
         if (MK[f].st & MK_F)
             *(float *)(void *)d = MK[f].st & MK_MID ? 0.5f : 0.0f;
         else
             *d = 0u;
     }
-    for (f = at[n - 1u]; f < at[n]; f += 2u) {
+}
+static void mk_put(const uint8_t *t, uint32_t f, uint32_t to, uint32_t dice)   /* (a list's, t[f] to t[to]: which, its value) */
+{
+    for (; f < to; f += 2u) {
         const mk_f_t *m = &MK[t[f]];
         int32_t v = (int8_t)t[f + 1u], r = m->st & MK_MID ? v - 50 : v, w = (r < 0 ? -r : r) * 15 / 100;
         uint8_t *d = mk_live(m->st & 15u) + m->off;
-        if (k->dice && !(m->st & MK_KEEP)) {
+        if (dice && !(m->st & MK_KEEP)) {
             w = (int32_t)mk_rand((uint32_t)(2 * w + 1)) - w;
             v += !(m->st & MK_F) && (w > 0) == (v > 0) ? -w : w;
         }
@@ -254,16 +253,20 @@ static void mk_half(mk_t *k, uint32_t h)
             *d = (uint8_t)v;
     }
 }
-static void mk_home(void)                /* (RESET KICK: from the kick's own, whose KICK EQ it leaves as it is, never a list's; then nothing
-                                          * kept) */
+/* a half put on the kick: h 0 the BASE, 1 the DIRT; its own, or the list's; DICE: its settings moved by up to 15 % of
+ * themselves (not a type, a mode, a switch: MK_KEEP; a whole number only nearer 0: its knob's end never passed) */
+static void mk_half(mk_t *k, uint32_t h)
 {
-    mk_t *m = mk_here();
-    if (m && (m->half[0] | m->half[1])) {
-        m->half[0] = m->half[1] = 0u;
-        mk_half(m, 0u);
-        mk_half(m, 1u);
+    uint32_t n = k->half[h];
+    const uint8_t *t = h ? MK_DIRT : MK_BASE;
+    const uint16_t *at = h ? MK_DIRT_AT : MK_BASE_AT;
+    mk_sw(k, h, n ? 2u : 1u);
+    if (!n) {
+        mk_copy(k, h, 1);
+        return;
     }
-    mk_forget(set.kslot);
+    mk_none(h ? MKB_N : 0u, h ? MK_N : MKB_N);
+    mk_put(t, at[n - 1u], at[n], k->dice);
 }
 static void mk_value(uint32_t id, char *t)
 {
@@ -422,6 +425,16 @@ static void mk_make(uint32_t k, uint32_t base, uint32_t dirt)
     mk_trim(m);
     mk_forget(k);
 }
+#if LAY_HIS_KICKS
+/* FLEXOR's kept kick i (0..4, tools/make_kicks.json's "kept") on the kick playing, which kpre_is has just cleared: every setting as their own save has it */
+static void mk_kept(uint32_t i)
+{
+    mk_none(0u, MK_NH);
+    mk_put(MK_KEPT, 0u, MK_KEPT_AT[0], 0u);
+    mk_put(MK_KEPT, MK_KEPT_AT[i], MK_KEPT_AT[i + 1u], 0u);
+    mk_forget(set.kslot);
+}
+#endif
 #ifdef PLAT_HOST
 /* a scenario's (host.c CMD[], PROBE[]): mkmake K B+D: KICK K made by BASE B through DIRT D (1.. in the lists, 0 its own half). memhash
  * keep|same|other K: KICK K as its memory has it, every byte (the one playing put away first): kept, the same as when it was, or not. kfn K N:
@@ -433,7 +446,7 @@ static uint32_t mem_hash(uint32_t k)
 {
     const void *at[] = {kmem_at(k), ksmem_at(k), klmem_at(k), kx_at(k), kxh_at(k), &kfxm.k[k], kx2_at(k), kpx_at(k), &set2.kwr[k],
                         &set2.kps[k], kwv_at(k), kme_at(k), k2_at(k)};
-    const uint32_t n[] = {sizeof(kick_t), KS_N, sizeof(kick_lab_t), 9u, 1u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t),
+    const uint32_t n[] = {__builtin_offsetof(kick_t, volume), KS_N, sizeof(kick_lab_t), 9u, 1u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t),
                           sizeof(kick_wr_t), sizeof(kick_ps_t), sizeof(kick_wv_t), sizeof(kick_me_t), sizeof(kick_src_t)};
     uint32_t h = 2166136261u, i, j;
     if (k == set.kslot) {
@@ -446,7 +459,7 @@ static uint32_t mem_hash(uint32_t k)
         kfx_put(k);
     }
     for (i = 0; i < sizeof n / sizeof n[0]; i++)
-        for (j = i ? 0u : 4u; j < n[i]; j++)
+        for (j = 0; j < n[i]; j++)
             h = (h ^ ((const uint8_t *)at[i])[j]) * 16777619u;
     return h;
 }

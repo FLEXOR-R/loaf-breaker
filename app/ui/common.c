@@ -1002,6 +1002,9 @@ static __attribute__((noinline)) uint16_t gt_mix(uint32_t r, uint32_t g, uint32_
             *q = mr[a];                                                                                                \
         }                                                                                                              \
     } while (0)
+#ifdef PLAT_HOST
+static int host_fails;                   /* (host.c's) */
+#endif
 /* gfx.c's cv_text (its cached path: the glyph's box clipped once, nothing decoded for a glyph out of sight); a glyph
  * whole across and from its top drawn as it is decoded */
 static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
@@ -1013,6 +1016,12 @@ static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char
     for (; *s; s++) {
         uint32_t gi = glyph(f, (uint8_t)*s), w = f->bw[gi];
         const uint8_t *gd = f->data + f->off[gi];
+#ifdef PLAT_HOST
+        if (!w && *s != ' ') {
+            printf("FAIL the fonts have no %c (tools/font_cut.py KEEP): %s\n", *s, s);
+            host_fails++;
+        }
+#endif
         int32_t bx = x - f->pad + gd[0], by = y + gd[1] + cv_oy, rows = gd[2];
         int32_t x0 = bx < 0 ? -bx : 0, x1 = bx + (int32_t)w > (int32_t)cv_w ? (int32_t)cv_w - bx : (int32_t)w;
         int32_t y0 = by < cv_y0 ? cv_y0 - by : 0, y1 = by + rows > cv_y1 ? cv_y1 - by : rows, i, j;
@@ -1205,9 +1214,6 @@ enum { PG_HOME, PG_GEN, PG_FX, PG_GLOBAL, PG_KICK, PG_MIX, PG_SEQ, PG_PERC, PG_T
 #define PL_PAGE (ui.page == PG_CHAOS && ui.chpg == 3u)   /* (HOME's BRK SEQ: the wave 20 rows,
                                          * the grid to 205, the cards alone from 206 as SEQ's) */
 #define IS_KFX() (ui.page == PG_FX && ui.fx_focus >= BRK_FX_SLOTS)   /* (KICK FX: the FX page on the kick's slots, 4 and 5) */
-#define BMX_PAGE (ui.page == PG_MIX && ui.mpage == 5u)   /* (6 Dec 2026, FLEXOR: MIX › BRK MIX "parfaitement cadré ...
-                                          * la ligne en bas qui montre les touches noires pour l'enlever": its picture
-                                          * 88..205, the cards alone from 206) */
 /* (3 Dec 2026, FLEXOR: "colore le séquenceur de l'onglet full comme ... bar, lane etc. pareil pour les couleurs du
  * séquenceur de break") the drums' colours (the VST's layers'): KICK red, SNARE amber, HAT cyan, CLAP violet; SEQ's
  * BAR, LANE and FULL, BRK SEQ's K S H alike */
@@ -1294,7 +1300,7 @@ static const uint8_t KDR_BIT[3] = {1u << PV_SNARE, 1u << PV_HAT, 1u << PV_CLAP};
 #define KDR_LAT_OFF(n) (set2.ch[4] >> (2u + (n)) & 1u)   /* (1 Dec 2026: KDR KSN KHH KCP's K1 LATCH OFF, n 0..3:
                                           * off while held) */
 
-#define POS_N 43u                        /* (ui.pos: its bytes) */
+#define POS_N 42u                        /* (ui.pos: its bytes) */
 static struct {
     /* (23 Dec 2026, for the code's size: the order of the fields is how short the FM-1's instructions that reach them are:
      * the most used first (a byte up to 15 and a word up to 60 in 2 bytes), then the bytes (4 bytes up to 255, 8 past
@@ -1328,10 +1334,9 @@ static struct {
                                           * the keys */
             uint8_t plane;               /* BRK SEQ's row: 0 KICK, 1 SNARE, 2 HAT, 3 MIX */
             uint8_t seq_brk;             /* EXPERT's SEQ on its BREAK entry (above the lanes): SEQ_BRK */
-            uint8_t seqv;                /* SEQ's view: 0 the grid, SV_BAR, SV_SCENE, SV_KK, SV_STEP */
+            uint8_t seqv;                /* SEQ's view: 0 the grid, SV_BAR, SV_SCENE, SV_KK */
             uint8_t hkick;               /* HOME's KICKS tab (PG_HOME) */
             uint8_t hdisp;               /* PG_HSET, SYSTEM's DISPLAY, as a tab of HOME */
-            uint8_t pbig;                /* the drums' page in its big view (SELECT from the KICK menu's); 0 the classic one */
             uint8_t ksect, kpos[9];      /* the KICK menu's section, each one's part */
             uint8_t klayer, keq_part;    /* the KICK page's layer; the KICK EQ's: 0 its bands, 1 their shape */
             uint8_t kks;                 /* KNOBS' K SET: the knob 0..3 */
@@ -1365,7 +1370,6 @@ static struct {
     uint8_t rec;                         /* REC: white keys and MIDI notes write into the pattern as it plays */
     uint8_t help;                        /* SEL pressed alone: the SEL combinations on the strip, until the next press */
     uint8_t sel_foot;                    /* (the foot showing SEL + K1-K4's, drawn so) */
-    uint8_t drawn_page;                  /* the page last drawn (TAP takes the whole screen: leaving it redraws all) */
     uint8_t kk_edit;                     /* (18 Dec 2026: SEQ › KICK KEYS, the key edited, 0..15) */
     uint8_t pgr, pgp;                    /* (ui/page.c: the line shown + 1 and its part, as its door was last told) */
     uint8_t pgl[ROWS], pgb[10], pgw[16]; /* (the part each line was left on; the line + 1 each button was, EDIT's groups apart; the line
@@ -1382,8 +1386,6 @@ static struct {
     uint8_t seq_manual;                  /* LOAF BREAKER: SEQ's lane picked by hand while playing: the bar playing not
                                           * followed until the next stop */
     uint8_t meter_on;                    /* (TEST) SYSTEM › MIDI K3 METER (EXPERT): the load, once a second in the header */
-    uint8_t kview;                       /* (LOAF BREAKER: the KICK menu's picture: 0 RGB, 1 WAVE; EDIT held, then CLASSIC) */
-    uint8_t kclassic;                    /* (CUT_VIEWS 0: the KICK menu's view as it was, the drums' shapes) */
     uint8_t rst_sel;                     /* LOAF BREAKER: ENV's RESET: what it resets (RST_*) */
     uint8_t rst_n;                       /* (the clicks so far) */
     uint8_t lfo_hold;                    /* LOAF BREAKER: LFO down (1), a level turned with it (2): no page then */
@@ -1410,7 +1412,6 @@ static struct {
     uint32_t sel_t;                      /* LOAF BREAKER (0.258): when SEL went down (held a moment: the foot its knobs) */
     uint32_t reset_t;                    /* GLOBAL's RESET ALL: when it was last turned */
     uint32_t build_said;         /* LOAF BREAKER: the DROP's flash since (0: not); the build's last word */
-    float radio;                         /* LOAF BREAKER: ENV PLAY's dial: where its needle is (eased to the track) */
     uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
                                           * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint32_t sel_click_t;
@@ -1427,9 +1428,6 @@ _Static_assert(offsetof(__typeof__(ui), trk_cur) + 1u == offsetof(__typeof__(ui)
 typedef struct { uint8_t b[POS_N]; } pos_t;
 static void pos_get(pos_t *p) { memcpy(p->b, ui.pos, POS_N); }
 static void pos_put(const pos_t *p) { memcpy(ui.pos, p->b, POS_N); }
-#define KVIEW_R (CUT_VIEWS ? 0u : (uint32_t)ui.kview)
-#define KCLS_R (CUT_VIEWS ? 0u : (uint32_t)ui.kclassic)
-#define PBIG_R (CUT_VIEWS ? 1u : (uint32_t)ui.pbig)
 #if LB_CUSTOM || MS_NOTRK                /* (22 Dec 2026, for room: a track playing, never in the CUSTOM: what follows from it
                                           * folded away there) */
 #define TRK_ON 0
@@ -1450,10 +1448,9 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #else
 #define LB_SEQ_KEYS 1
 #endif
-#define SV_STEP (MS_NOSTEP ? 0xFFF3u : 3u)                       /* (SEQ's STEP view, seq.c: the white keys the slices there) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
-static int slices_page(void) { return pg_on() ? pg_slices() : (ui.page != PG_SEQ || SEQ_BRK || !LB_SEQ_KEYS || ui.seqv == SV_STEP || ui.seqv == SV_SCENE); }
+static int slices_page(void) { return pg_slices(); }
 enum { RG_HEAD = 1, RG_WAVE = 2, RG_BLOCKS = 4, RG_FOOT = 8, RG_ALL = 15, RG_FX = 16 };
 
 static void text_cat(char *d, const char *s)
@@ -1707,7 +1704,6 @@ static void card_bar(int32_t x, int32_t y, int32_t h, float norm, int bip, uint1
     if (bip)                             /* (both ways: from the middle, its notch) */
         cv_rect(x + 22, y - 1, 2, h + 2, C_GRAY);
 }
-#define big_card(x, h, n, v, f) big_card2(x, h, n, v, f, 0)
 static void big_card2(int32_t x, int32_t h, const char *name, const char *val, float norm, int bip)   /* (2 Dec 2026, FLEXOR:
                                           * the foot's cards' look, "bandeau et contour", on the KICK menu's and the
                                           * drums' larger cards: outlined, the name in a band, the value large and
@@ -1788,10 +1784,4 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
     return x;
 }
 
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): a knob BEGINNER leaves out (drawn blank), turned: said where it is */
 static const char *knob_name(int i);
-static void easy_no(const char *what)   /* (BEGINNER: what is left out, by its name, and where it is: 5 Dec 2026, rather
-                                          * than "EXPERT MODE" alone) */
-{
-    app_say(what && what[0] ? what : "EXPERT MODE", "IN EXPERT: SETUP K3");
-}

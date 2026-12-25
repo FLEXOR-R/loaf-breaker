@@ -53,7 +53,8 @@ static void cu_reply(uint32_t cmd, uint32_t code, const uint8_t *d, uint32_t n)
 }
 /* (LOAF BREAKER 0.9.43, the Studio on a real FM-1: its requests in a buffer on the stack, never the canvas, so a read
  * redraws nothing; the screen drawn again only after a change, ed_turned) */
-static uint8_t *ed_o, ed_turned;
+static int pg_row_has(uint32_t r, uint32_t p);   /* (ui/page.c: that part is in the row now) */
+static uint8_t *ed_o, ed_turned, ed_mr;   /* (.. MORE's setting in hand, while another is asked) */
 /* (23 Dec 2026, the stack: the packed reply and another group's patterns, 2.3 KB, in the canvas: nothing in it lasts from
  * a frame to the next, MODEL's own draw_foot writes there too; its last blit waited for) */
 #ifdef PLAT_HOST
@@ -87,21 +88,23 @@ static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE 
 /* THE NUMBERS GIVEN OUTSIDE (24 Dec 2026). The Studio and the VST know a page by its number PG_* (a) and its part's (b), as 0.9.137 gave
  * them; the pages have moved since. A line a number: the line of ROW[] (ui/page.c) and the part that have the function now. A number
  * that isn't here answers nothing and says so (code 2). None is ever moved nor given again: a step that moves a function changes its
- * line, a new page takes a new one. While the door of its line is empty, the page of before answers, by its own bytes; that page gone:
- * ED_NEW: what stands in its place does; ED_WAIT: nothing, until the door is filled.
+ * line, a new page takes a new one.
  * The KICK's parts apart: kick.c KP_NUM, KP_LIST. Held by scenario edxall: tests/edxall.lst.
  * Out: TRACKS and PLAY (8: 0, 1), SCREEN SET (3: 4), SWING and FOLLOW (3: 6; SWING back with PATTERN's row P, S1c). The drums (7) by
- * their own command: ed_enter; their labs' (4 to 10 of each) out */
-#define ED_NEW 0x80u
-#define ED_WAIT 0x40u
+ * their own command: ed_enter; their labs' (4 to 10 of each) out.
+ * THE KICK AS THE FM-1 SHOWS IT (25 Dec 2026): beside those old parts, which answer as ever, a number for each page of today: ED_PG + the
+ * door's part (KD_*: SOUND 64 .. FX2 93), ED_MR + MORE's setting (MR_*: GRIT 96 ..; its first knob is MORE's own wheel: nobody turns it
+ * from here). ED_INFO lists them under the seven tabs, then MORE; FX1 and FX2 by their old numbers, 13 and 14, which say their effect too */
+#define ED_PG 64u
+#define ED_MR 96u
 static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_HOME, 0, R_PF, 0}, {PG_HSET, 0, R_SC, 2}, {PG_GEN, 0, R_CH, 3},
     {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28}, {PG_FX, 5, R_KFX, 29},
     {PG_FX, 6, R_SP, 0},
     {PG_GLOBAL, 0, R_SY, 0}, {PG_GLOBAL, GP_BREAK, R_BP, 0}, {PG_GLOBAL, 2, R_SU, 1}, {PG_GLOBAL, 3, R_SC, 2}, {PG_GLOBAL, GP_LIGHTS, R_SU, 1},
-    {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0 | ED_NEW}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4 | ED_NEW},
+    {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4},
     {PG_MIX, 5, R_BX, 1}, {PG_MIX, 6, R_CR, 3},   /* (ROUTING's FX in LEVELS, FILTERS in MASTER) */
-    {PG_TRACK, 2, R_DP, 1 | ED_NEW}, {PG_TRACK, 4, R_DP, 0 | ED_NEW}, {PG_TRACK, 6, R_DP, 2 | ED_NEW},   /* (DROP is AFTER, BUILD BRK SOUND) */
+    {PG_TRACK, 2, R_DP, 1}, {PG_TRACK, 4, R_DP, 0}, {PG_TRACK, 6, R_DP, 2},   /* (DROP is AFTER, BUILD BRK SOUND) */
     {PG_OVL, 0, R_OV, 0}, {PG_OVL, 1, R_KY, 0}, {PG_OVL, 2, R_KY, 1},
     {PG_SPLIT, 1, R_ST, 0}, {PG_SPLIT, 2, R_ST, 0}, {PG_CHAOS, 1, R_CH, 0}, {PG_CHAOS, 2, R_CH, 1},
     {PG_CHAOS, 3, R_CH, 2},
@@ -116,6 +119,7 @@ static uint32_t edx_at(uint32_t a, uint32_t b)   /* that number's line, + 1; 0: 
 static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown moves there unseen; ed_leave puts it back */
 {
     pos_get(c);
+    ed_mr = mr_at;
     if (snd) {
 #if LB_CUT_DRUMS                         /* (the CUSTOM: no drums, the Studio's asks for them refused) */
         return 0;
@@ -134,6 +138,17 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
         return 1;
 #endif
     }
+    if (part >= ED_PG && !LB_NOKICK) {   /* (today's pages: ED_INFO's) */
+        uint32_t s = 0u, p = part - ED_PG;
+        if (part >= ED_MR + MR_N || p - KD_N < ED_MR - ED_PG - KD_N)
+            return 0;
+        if (part >= ED_MR)
+            mr_at = (uint8_t)(part - ED_MR), p = KD_MORE;
+        while (p >= (uint32_t)ROW[R_KP + s].first + ROW[R_KP + s].n)
+            s++;
+        pg_put(R_KP + s, p);
+        return 1;
+    }
     if (!kp_by_number(part))
         return 0;
     if (IS_KFX() && ed_fxpage < fx_npages(fx_sl(fx_foc())->type))
@@ -143,6 +158,7 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
 static void ed_leave(const pos_t *c)
 {
     pos_put(c);
+    mr_at = ed_mr;
     dr_old = 0u;
     if (ed_turned)
         ui.redraw |= RG_ALL;
@@ -157,27 +173,18 @@ static uint32_t ed_str(uint8_t *o, const char *t, uint32_t n)   /* t in n bytes,
     return n;
 }
 
-static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar 0..200} */
+static void ed_knob(uint32_t door, int i, uint8_t *o)   /* {name 12, text 16, bar 0..200}; door: a drum's, or a number of today's: its door's */
 {
     char t[24];
     const char *nm;
     float f;
     uint32_t j;
     t[0] = 0;
-    (void)snd;
-    if (pg_on()) {                       /* (its door's, ui/page.h) */
+    if (door) {                          /* (ui/page.h) */
         nm = knob_name(i);
         knob_value(i, t);
         f = foot_norm(i);
-    }
-#if !LB_CUT_DRUMS                        /* (the CUSTOM: never a drum here, ed_enter refused it) */
-    else if (snd) {
-        nm = perc_kname(ui.pvoice, perc_pg(), i);
-        perc_value(i, t);
-        f = perc_knob_f(i);
-    }
-#endif
-    else if (ui.page == PG_KEQ) {
+    } else if (ui.page == PG_KEQ) {
         nm = KEQ_NAME[ui.keq_part & 1u][i & 3];
         keq_value(i, t);
         f = set.keq[(ui.keq_part & 1u) * 4u + (uint32_t)(i & 3)];
@@ -200,7 +207,7 @@ static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar
         o[12u + j] = 0u;
     o[28] = (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
 }
-/* an effect, the slot in hand's or SPACE (a ready one its ROOM): its knobs, 4 PRESETS, 5 on or off; then what is said of it after its four cards
+/* an effect, the slot in hand's or SPACE (a ready one its ROOM): its knobs, 4 PRESETS, 5 on or off, 6 one place along the chain; then what is said of it after its four cards
  * {name 12, on, part, parts, each name 8} */
 static void ed_fx_turn(uint32_t kn, int32_t d, int sp)
 {
@@ -210,6 +217,8 @@ static void ed_fx_turn(uint32_t kn, int32_t d, int sp)
         sp ? (void)spd_presets(d) : fx_type_turn(d);
     else if (kn == 5u && !sp)
         fx_switch(d > 0);
+    else if (kn == 6u && !sp)
+        fx_move(d);
     else if (kn == 5u && spc_lit() != (d > 0))
         (void)spd_onoff();
 }
@@ -227,7 +236,6 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
 {
     uint8_t *o = ed_o;
     uint32_t k = 0u, s, j, p, n = 0u;
-    char t[24];
     if (cmd == 9u && len >= 2u) {        /* ED_ACT */
         if (u[0] == 1u) {
             lu_all_stop();               /* (18 Dec 2026: LEVEL's MATCH ALL going on: stopped first, then this kick) */
@@ -254,47 +262,40 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         o[k++] = 1u;
         o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
         o[k++] = (uint8_t)playing_now();
-        o[k++] = (uint8_t)KSECTS;
-        for (s = j = 0u; (p = kp_list(j)) != KP_END; j++) {
-            if (p & KP_HEAD) {
-                k += ed_str(o + k, KSECT_NAME[s++], 8u);
-                n = k;                   /* (how many: counted as they come) */
-                o[k++] = 0u;
+        n = LB_NOKICK ? 0u : 8u;         /* the KICK's seven tabs, then MORE's settings: their numbers ED_PG, ED_MR; 1, + 2 in use now */
+        o[k++] = (uint8_t)n;
+        for (s = 0; s < n; s++) {
+            const row_t *r = &ROW[R_KP + s];
+            uint32_t mr = s == 7u, to = mr ? MR_N : r->first + r->n;
+            k += ed_str(o + k, mr ? KP_PART[KD_MORE] : r->tab, 8u);
+            o[k++] = (uint8_t)(mr ? MR_N : s ? r->n : r->n - 1u);
+            for (p = mr ? 0u : r->first; p < to; p++) {
+                if (!mr && p == KD_MORE)
+                    continue;
+                o[k++] = (uint8_t)(mr ? ED_MR + p : p >= KD_FX1 ? KP_BASE + 2u + p - KD_FX1 : ED_PG + p);
+                k += ed_str(o + k, mr ? MR_NAME[p] : KP_PART[p], 12u);
+                o[k++] = (uint8_t)(1u | (mr ? mr_on(p) : pg_row_has(R_KP + s, p)) << 1);
             }
-            if (p & KP_NOT)
-                continue;
-            p &= 63u;
-            t[0] = 0;
-            kick_part_name(p, t);
-            o[n]++;
-            o[k++] = (uint8_t)p;
-            k += ed_str(o + k, t, 12u);
-            o[k++] = 1u;
         }
-#if LB_CUSTOM                            /* (19 Dec 2026: a CUSTOM says so after the sections, {0xC5, what it leaves out: 1
-                                          * the drums, 2 DISTO's FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS and PLAY, 16 SCREEN FX,
-                                          * 32 the metronome and TAP, 64 BEGINNER and the TUTORIAL}: the Studio hides them) */
+        /* (19 Dec 2026: what this one leaves out, after the sections, {0xC5, 1 the drums, 2 DISTO's FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS
+         * and PLAY, 16 SCREEN FX, 32 the metronome and TAP, 64 BEGINNER and the TUTORIAL, 128 not a CUSTOM: 25 Dec 2026, everybody's
+         * says it too}: the Studio hides them. 0.9.138 and before, everybody's: no such bytes, nothing left out) */
         o[k++] = 0xC5u;
         o[k++] = (uint8_t)((LB_CUT_DRUMS ? 1u : 0u) | (LB_CUT_WT ? 2u : 0u) | (LB_CUT_MOTION ? 4u : 0u) | 8u |
-                           (LB_CUT_SFX ? 16u : 0u) | (LB_CUT_METRO ? 32u : 0u) | 64u);
-#endif
+                           (LB_CUT_SFX ? 16u : 0u) | (LB_CUT_METRO ? 32u : 0u) | 64u | (LB_CUSTOM ? 0u : 128u));
         ed_reply(7u, 0u, o, k);
         return 1;
     }
     if (cmd == 8u && len >= 4u) {        /* ED_KNOB */
         pos_t x;
-        uint32_t snd = u[0] % 4u;
+        uint32_t snd = u[0] % 4u, door = snd || u[1] >= ED_PG;
         int ok, fx = !snd && (u[1] == KP_BASE + 2u || u[1] == KP_BASE + 3u);   /* (FX1, FX2) */
         ed_fxpage = len >= 5u ? u[4] : 0u;
         ok = ed_enter(&x, snd, u[1]);
         if (ok && u[3]) {
             int32_t d = (int8_t)u[3];
-            if (u[2] < 4u && page_turn(u[2], d))
-                ;                        /* (its door's) */
-#if !LB_CUT_DRUMS
-            else if (snd)
-                perc_turn(u[2] & 3, d);
-#endif
+            if (door)
+                page_turn(u[2] & 3u, d);   /* (its door's) */
             else if (fx)
                 ed_fx_turn(u[2], d, 0);
             else if (ui.page == PG_KEQ)
@@ -306,7 +307,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         o[k++] = u[1];
         for (j = 0; j < 4u; j++, k += 29u)
             if (ok)
-                ed_knob(snd, (int)j, o + k);
+                ed_knob(door, (int)j, o + k);
             else
                 memset(o + k, 0, 29u);
         if (ok && fx)
@@ -506,29 +507,15 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     pos_t c;
     uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i, e;
     int32_t d = len >= 6u ? (int8_t)u[5] : 0;
-    int full, sp = pg == PG_FX && a == 6u;   /* (SPACE) */
+    int sp = pg == PG_FX && a == 6u;     /* (SPACE) */
     if (!a && (pg == PG_SPLIT || pg == PG_CHAOS))
         a = 1u;                          /* (9 Dec 2026, the Studio X: 1 + the part; 0: the first) */
     e = pg == PG_PERC ? 0u : edx_at(pg, a);   /* (the drums, the kick, SEQ: their own commands) */
     pos_get(&c);
     if (pg == PG_OVL)
         ui.bk_sel = (uint8_t)(b = b % 11u);
-    full = e && pg_door(EDX_DOOR[e - 1u].row)->name;
-    if (e && !full && EDX_DOOR[e - 1u].part & ED_WAIT)
-        e = 0u;
-    if (e && (full || EDX_DOOR[e - 1u].part & ED_NEW))
-        pg_put(EDX_DOOR[e - 1u].row, EDX_DOOR[e - 1u].part & 0x3Fu);
-    else if (e) {                        /* (the page of before) */
-        ui.page = (uint8_t)pg;
-        if (pg == PG_MIX)
-            ui.mpage = (uint8_t)a;
-        else if (pg == PG_GLOBAL)
-            ui.gpage = (uint8_t)a;
-        else if (pg == PG_OVL)
-            ui.opage = (uint8_t)a;
-        else if (pg == PG_CHAOS)
-            ui.chpg = (uint8_t)(a - 1u);
-    }
+    if (e)
+        pg_put(EDX_DOOR[e - 1u].row, EDX_DOOR[e - 1u].part);
     if (pg == PG_FX && e) {
         if (!sp)
             ui.fx_focus = (uint8_t)a;    /* (the kick's two: its door has its own bytes) */
@@ -536,7 +523,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     }
     if (e && d) {
         if (u[4] < 4u)
-            knob_turn(EN_K1 + (int)u[4], d);
+            page_turn(u[4], d);
         else if (pg == PG_FX)
             ed_fx_turn(u[4], d, sp);
     }
@@ -1076,13 +1063,15 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         }
         for (i = 0; i < ns; i++)
             o[k++] = bb->roles[i];
-    } else if (kind == 5u) {             /* SPLIT: on this break, on, A's bar, B's bar, A 12, B 12 */
+    } else if (kind == 5u) {             /* SPLIT: on this break, on, A's bar, B's bar, A 12, B 12, B LEVEL 12 */
         o[k++] = (uint8_t)(set.brk < WK_NB);
         o[k++] = (uint8_t)split_on();
         o[k++] = (uint8_t)(split_bars_of(set.brk) & 1u);
         o[k++] = (uint8_t)(split_bars_of(set.brk) >> 1 & 1u);
         k += ed_str(o + k, break_name(set.brk), 12u);
         k += ed_str(o + k, break_name(split_b_of(set.brk)), 12u);
+        split_value(SPT_LEVEL, t);       /* (25 Dec 2026: B LEVEL, no page's any more: op 1's SPT_LEVEL turns it) */
+        k += ed_str(o + k, t, 12u);
     } else if (kind == 6u) {             /* DROP, BUILD, BUILD BRK: each knob {12, 12}; CRASH 8, BUILD KICK 12, state (2 a
                                           * build, 1 waiting), its progress 0..200, playing */
         uint8_t pg = ui.page, tp = ui.tpage, was = ui.dp_part;
@@ -1128,6 +1117,46 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
             o[k + 128u + i] = i < ns ? bb->roles[i] : 0u;
         }
         k += 192u;
+    }
+    return k;
+}
+/* WHAT NO PAGE OF THE FM-1 TURNS ANY MORE (25 Dec 2026): an effect's MORE and MOD, COMP's three bands, MASTER's COMP: its ratio and times,
+ * DUCK's, the drums THRU the chain, SWING (SEQ, its row P), the filters' KICK SWITCH. Read and written as numbers, a save's own; their names, units and steps are the
+ * Studio's (editor.js REST). 14 {14, what, i, v u16}: what 0..5 a slot's MORE and MOD (brk_fxx_t: 8; 4, 5 the KICK's two), 8..13 its COMP's
+ * bands (brk_mbc_t: 19, then SOLO), 16 the mix's (RB); i past the last: read alone; else the i-th set to v (a setting 0..1: 0..4800)
+ * -> {14, what, the slot's effect, how many, each u16} */
+static uint32_t edx_rest(const uint8_t *u, uint8_t *o)
+{
+    static uint8_t *const RB[] = {&set.comp_ratio, &set.comp_att, &set.comp_rel, &set.duck_att, &set.duck_rel, &set.drums_chain, &set.swing, &set.rsv};
+    static const uint8_t RT[] = {7u, 100u, 100u, 100u, 100u, 1u, 75u, KSW_N - 1u};
+    uint32_t w = u[1], s = w & 7u, i = u[2], v = (uint32_t)u[3] | (uint32_t)u[4] << 8, k = 4u, n = 0u;
+    float *f = 0;
+    brk_mbc_t *m = mbc_at(s);
+    if (w == 16u)
+        n = sizeof RT;
+    else if (s < BRK_FX_ALL && w < 16u)
+        f = w < 8u ? fxx_of(s)->x : m->thr, n = w < 8u ? 8u : 20u;
+    if (i < n) {
+        if (!f) {
+            v = v < RT[i] ? v : RT[i];
+            *RB[i] = (uint8_t)(i == 7u ? 0x50u | v : i == 6u && v < 50u ? 50u : v);
+            changed();
+        } else if (i == 19u)
+            m->solo = (uint8_t)(v < MB_BANDS ? v : MB_BANDS);
+        else
+            f[i] = v < 4800u ? (float)v * (1.0f / 4800.0f) : 1.0f;
+        if (f)
+            fx_wake(s);
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    }
+    o[0] = 14u;
+    o[1] = (uint8_t)w;
+    o[2] = (uint8_t)(f ? fx_ty(s) : 0u);
+    o[3] = (uint8_t)n;
+    for (i = 0; i < n; i++) {
+        v = !f ? i == 7u ? ksw_mode() : *RB[i] : i == 19u ? m->solo : (uint32_t)(f[i] * 4800.0f + 0.5f);
+        o[k++] = (uint8_t)v;
+        o[k++] = (uint8_t)(v >> 8);
     }
     return k;
 }
@@ -1194,6 +1223,8 @@ static int edx_sysex(const uint8_t *u, uint32_t len)
         n = edx_view(u[1], o);
     } else if (u[0] == 11u)
         n = edx_names(u[1], o);
+    else if (u[0] == 14u && len >= 5u)
+        n = edx_rest(u, o);
     else if (u[0] == 12u && len >= 4u) { /* INPUT {12, op, a, b}: 1 button a (B_*) down b, 2 key a (0..26) down b, 3
                                           * encoder a (EN_*) turned b (int8), 0 everything let go -> {12, op} */
         if (u[1] == 1u && u[2] < 16u)
@@ -1269,6 +1300,175 @@ static char *ea_cards(char *t, const uint8_t *c)   /* four cards {name 12, text 
              : sprintf(t, " %s%.12s=%.16s~%u", i ? "| " : "", c, c + 12, c[28]);
     return t;
 }
+/* a scenario's: `edxscan`: every value every setting can take, for the Studio's lists (tools/studio_opts.py --sim): each asked as the Studio asks
+ * it, turned down to its end, then up, a line a setting {"a": its address, "n": its name, "k": the first knob's value then, "w": 1 it goes
+ * round, "v": [..]}; again for each value of the first knob where that one is a choice. Each in a copy of the machine (fork): nothing moves */
+extern int fork(void), waitpid(int, int *, int);   /* (by hand: base's plat_host.c defines __attribute__ away, so a system header read here for */
+extern void _exit(int);                            /* the first time gives its inline functions out whole, each calling itself: read, confstr ..) */
+typedef struct { char a[20]; uint8_t cmd, b[5], at; } es_t;   /* (at: where its four cards start in the answer) */
+static uint8_t es_buf[1400];
+static const char *es_ask(const es_t *e, uint32_t kn, int32_t d)   /* its answer's card kn, the text; 0: no such card */
+{
+    uint8_t u[8];
+    memcpy(u, e->b, 5u);
+    off_gk = 0xFFFFu;                    /* (OFF's safety detent: not here) */
+    off_gt = 0u;
+    ed_o = es_buf;
+    memset(es_buf, 0, sizeof es_buf);
+    if (e->cmd == 8u) {
+        u[2] = (uint8_t)kn, u[3] = (uint8_t)(int8_t)d;
+        (void)ed_sysex(8u, u, 5u);
+    } else {
+        u[4] = (uint8_t)kn, u[5] = (uint8_t)(int8_t)d;
+        (void)edx_sysex(u, 6u);
+    }
+    return ed_code == 2u || (kn < 4u && !es_buf[e->at + 29u * kn]) ? 0 : (const char *)es_buf + (kn < 4u ? e->at + 29u * kn + 12u : e->at + 116u);
+}
+static uint32_t es_walk(const es_t *e, uint32_t kn, char (*v)[17], uint32_t max, int *round)
+{
+    char was[17] = "", now[17];
+    uint32_t i, same = 0u, n = 0u;
+    const char *t = es_ask(e, kn, 0);
+    *round = 0;
+    if (!t)
+        return 0u;
+    snprintf(was, sizeof was, "%.16s", t);
+    for (i = 0; i < 700u && same < 8u; i++) {
+        snprintf(now, sizeof now, "%.16s", es_ask(e, kn, -1));
+        same = strcmp(now, was) ? 0u : same + 1u;
+        strcpy(was, now);
+    }
+    *round = same < 8u;
+    strcpy(v[n++], was);
+    for (same = i = 0u; i < 1400u && same < 8u && n < max; i++) {
+        snprintf(now, sizeof now, "%.16s", es_ask(e, kn, 1));
+        same = strcmp(now, v[n - 1u]) ? 0u : same + 1u;
+        if (same)
+            continue;
+        if (*round && !strcmp(now, v[0]))
+            break;
+        strcpy(v[n++], now);
+    }
+    return n;
+}
+static void es_print(const es_t *e, uint32_t kn, char (*v)[17], uint32_t n, int round, const char *first)
+{
+    uint32_t i;
+    (void)es_ask(e, kn, 0);
+    printf("SCAN {\"a\":\"%s\",\"n\":\"%.12s\",\"k\":\"%s\",\"w\":%d,\"v\":[", e->a, kn < 4u ? (const char *)es_buf + e->at + 29u * kn : "*", first, round);
+    for (i = 0; i < n; i++)
+        printf("%s\"%s\"", i ? "," : "", v[i]);
+    printf("]}\n");
+}
+static void es_one(const es_t *e)
+{
+    static char v[256][17], w[256][17];
+    uint32_t i, j, n, m;
+    int r, st;
+    char first[17];
+    int p;
+    for (j = 0; j < 4u; j++) {
+        fflush(stdout);
+        if ((p = fork()) == 0) {
+            snprintf(first, sizeof first, "%.16s", es_ask(e, 0u, 0) ? es_ask(e, 0u, 0) : "");
+            n = es_walk(e, j, v, 256u, &r);
+            if (n > 1u)
+                es_print(e, j, v, n, r, first);
+            for (i = 0; !j && i < n; i++) {   /* (the first one's a choice: the others under each; an amount: at its middle) */
+                if (n > 34u && i != n / 2u)
+                    continue;
+                fflush(stdout);
+                if ((p = fork()) == 0) {
+                    for (m = 0; m < 80u && strcmp(es_ask(e, 0u, 0), v[i]); m++)
+                        (void)es_ask(e, 0u, -1);
+                    for (m = 1u; m < 4u; m++) {
+                        fflush(stdout);
+                        if ((p = fork()) == 0) {
+                            uint32_t q = es_walk(e, m, w, 256u, &r);
+                            if (q > 1u)
+                                es_print(e, m, w, q, r, v[i]);
+                            fflush(stdout);
+                            _exit(0);
+                        }
+                        (void)waitpid(p, &st, 0);
+                    }
+                    _exit(0);
+                }
+                (void)waitpid(p, &st, 0);
+            }
+            fflush(stdout);
+            _exit(0);
+        }
+        (void)waitpid(p, &st, 0);
+    }
+}
+static void es_all(int on)               /* (on: once more with what others wait for turned up: DISTO, CHAOS, COMP .. ) */
+{
+    static const uint8_t ON[][4] = {{0, 80, 3, 20}, {0, 70, 0, 10}, {0, 74, 0, 10}, {0, 74, 2, 10}, {0, 79, 0, 2}, {0, 82, 0, 10}, {0, 83, 0, 10},
+        {0, 84, 0, 1}, {0, 85, 0, 10}, {0, 86, 0, 10}, {0, 86, 1, 1}, {0, 87, 3, 1}, {0, 88, 0, 1}, {0, 78, 0, 2}, {0, 90, 0, 6}, {0, 89, 0, 6}, {0, 91, 0, 6},
+        {PG_CHAOS, 1, 0, 20}, {PG_CHAOS, 3, 0, 1}, {PG_CHAOS, 2, 0, 1}, {PG_MIX, 3, 0, 20}, {PG_MIX, 2, 0, 20}, {PG_MIX, 6, 0, 6}, {PG_MIX, 5, 3, 3}, {PG_FX, 6, 0, 20}, {PG_FX, 6, 2, 20},
+        {PG_SPLIT, 1, 0, 1}};
+    static const uint8_t PG[][2] = {{PG_HOME, 0}, {PG_GEN, 0}, {PG_SPLIT, 1}, {PG_CHAOS, 1}, {PG_CHAOS, 2}, {PG_CHAOS, 3}, {PG_GLOBAL, 0},
+        {PG_GLOBAL, GP_BREAK}, {PG_GLOBAL, 2}, {PG_GLOBAL, 3}, {PG_MIX, 0}, {PG_MIX, 5}, {PG_MIX, 3}, {PG_MIX, 6}, {PG_MIX, 2}, {PG_TRACK, 2},
+        {PG_TRACK, 4}, {PG_TRACK, 6}, {PG_FX, 6}, {PG_OVL, 0}, {PG_OVL, 1}, {PG_OVL, 2}};
+    static const uint8_t OLD[] = {0, 2, 4, 6, 8, 32, 33, 35, 36, 38, 40, 41, 42};
+    static char v[64][17];
+    uint32_t i, j, n;
+    int st;
+    int p;
+    es_t e;
+    for (i = 0; on && i < sizeof ON / sizeof ON[0]; i++) {
+        e = ON[i][0] ? (es_t){.cmd = 13u, .b = {2u, ON[i][0], ON[i][1], 0u, 0u}, .at = 4u} : (es_t){.cmd = 8u, .b = {0u, ON[i][1], 0u, 0u, 0u}, .at = 2u};
+        for (j = 0; j < ON[i][3]; j++)
+            (void)es_ask(&e, ON[i][2], 1);
+    }
+    for (i = 0; i < sizeof PG / sizeof PG[0]; i++) {
+        e = (es_t){.cmd = 13u, .b = {2u, PG[i][0], PG[i][1], 0u, 0u}, .at = 4u};
+        snprintf(e.a, sizeof e.a, "p%u.%u", PG[i][0], PG[i][1]);
+        es_one(&e);
+    }
+    for (i = 0; i < ED_MR + MR_N + sizeof OLD; i++) {
+        uint32_t q = i < ED_MR + MR_N ? i : OLD[i - ED_MR - MR_N];
+        if (i < ED_PG || q == ED_PG + KD_MORE || q == ED_PG + KD_FX1 || q == ED_PG + KD_FX2)
+            continue;
+        e = (es_t){.cmd = 8u, .b = {0u, (uint8_t)q, 0u, 0u, 0u}, .at = 2u};
+        snprintf(e.a, sizeof e.a, "k%u", q);
+        es_one(&e);
+    }
+    for (i = 0; i < 3u; i++)
+        for (j = 0; j < 3u; j++) {
+            e = (es_t){.cmd = 8u, .b = {(uint8_t)(i + 1u), (uint8_t)(j < 2u ? DR_NUM + j : 2u), 0u, 0u, 0u}, .at = 2u};
+            snprintf(e.a, sizeof e.a, "d%u.%u", i + 1u, e.b[1]);
+            es_one(&e);
+        }
+    for (i = 1; i < BRK_NFXT; i++) {     /* the effects, each put in the first slot */
+        fflush(stdout);
+        if ((p = fork()) == 0) {
+            fx_new(0u, i, 0);
+            e = (es_t){.cmd = 13u, .b = {2u, PG_FX, 0u, 0u, 0u}, .at = 4u};
+            snprintf(e.a, sizeof e.a, "f%.12s", fx_name(0u));
+            es_one(&e);
+            fflush(stdout);
+            _exit(0);
+        }
+        (void)waitpid(p, &st, 0);
+    }
+    for (i = 0; i < 3u; i++) {           /* PRESETS' wheels: a slot of the chain, the KICK's, SPACE's rooms */
+        fflush(stdout);
+        if ((p = fork()) == 0) {
+            e = i == 1u ? (es_t){.cmd = 8u, .b = {0u, KP_BASE + 2u, 0u, 0u, 0u}, .at = 2u}
+                        : (es_t){.cmd = 13u, .b = {2u, PG_FX, i ? 6u : 0u, 0u, 0u}, .at = 4u};
+            if (i < 2u)
+                fx_new(i ? BRK_FX_SLOTS : 0u, FXT_EMPTY, 0);
+            snprintf(e.a, sizeof e.a, "%s", i == 2u ? "ROOMS" : i ? "FXK" : "FXL");
+            n = es_walk(&e, 4u, v, 64u, &st);
+            es_print(&e, 4u, v, n, st, "");
+            fflush(stdout);
+            _exit(0);
+        }
+        (void)waitpid(p, &st, 0);
+    }
+}
 static int ed_cmd(const char *cmd, const char *a, const char *b)
 {
     static uint8_t buf[1400];
@@ -1279,6 +1479,20 @@ static int ed_cmd(const char *cmd, const char *a, const char *b)
     char t[2048], *e;
     uint32_t p, i, j, k;
     (void)b;
+    if (!strcmp(cmd, "edxscan")) {
+        for (p = 0; p < 2u; p++) {
+            int q;
+            int st;
+            fflush(stdout);
+            if ((q = fork()) == 0) {
+                es_all((int)p);
+                fflush(stdout);
+                _exit(0);
+            }
+            (void)waitpid(q, &st, 0);
+        }
+        return 1;
+    }
     if (strcmp(cmd, "edxall"))
         return 0;
     pos_get(&at);
@@ -1305,7 +1519,7 @@ static int ed_cmd(const char *cmd, const char *a, const char *b)
                 ea_line(t);
             }
     for (i = 0; i < 4u; i++)             /* the KICK's parts, the drums' */
-        for (p = 0; p < (i ? DR_NUM + 2u : 60u); p++)
+        for (p = 0; p < (i ? DR_NUM + 2u : ED_MR + MR_N); p++)
             for (j = 0; j < (!i && (p == 13u || p == 14u) ? 3u : 1u); j++) {
                 uint8_t u[5] = {(uint8_t)i, (uint8_t)p, 0u, 0u, (uint8_t)j};
                 memset(buf, 0, sizeof buf);
@@ -1322,6 +1536,16 @@ static int ed_cmd(const char *cmd, const char *a, const char *b)
         for (k += 9u; n; n--, k += 14u)
             e += sprintf(e, " %u %.12s,", buf[k], buf + k + 1);
         ea_line(t);
+    }
+    for (i = 0; i <= 16u; i++) {         /* what no page turns any more */
+        uint8_t u[5] = {14u, (uint8_t)i, 255u, 0u, 0u};
+        memset(buf, 0, sizeof buf);
+        (void)edx_sysex(u, 5u);
+        e = t + sprintf(t, "rest %u: effect %u:", i, buf[2]);
+        for (j = 0; j < buf[3]; j++)
+            e += sprintf(e, " %u", buf[4 + 2u * j] | buf[5 + 2u * j] << 8);
+        if (buf[3])
+            ea_line(t);
     }
     for (i = 0; i < 9u; i++) {
         uint8_t u[2] = {11u, (uint8_t)i};

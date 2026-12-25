@@ -1,0 +1,105 @@
+# LOAF BREAKER (25 Dec 2026, SPEC 4.1, 4.4): a new FM-1's first minute, in the place of the question 0.9.138 asked (firstboot). Run with LOAF_FRESH=1.
+# No question, no mode: the splash, PRESS PLAY; PLAY: P1, KICK 14 on the first beat and on every one after it, UPDOWN 165 over it, as loud in its
+# first ten seconds as a track is (0.9.138's: -28 dB, no kick). KICK 14 has a HIT, a PRE EQ, an X FREQ, a DRIVE and a DISTO: whatever key of
+# REC + or knob of EDIT is tried first is heard. What the twenty kicks and the eight drops hold after the power-on: factkicks, dropsfresh.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/firstplay.txt app/build/scenarios
+texts
+wait 4500
+expect_text PRESS PLAY
+expect playing 0
+expect tut 128
+expect auto_save 1
+expect tempo10 1750
+expect pattern 0
+expect kslot 13
+expect pbp 255
+# PERFORM shows its sixteen slices, stopped too (0.9.138's long wave is black until something plays)
+expect hblocks 1
+card K1 GATE=OFF
+card K4 SUB_DECAY=1279_MS
+shot firstplay.png
+tap PLAY
+wait 100
+expect playing 1
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+expect outdb >-220
+expect outdb <-170
+expect peak_db_max -10
+shot firstplay2.png
+tap PLAY
+wait 300
+expect playing 0
+# its kick's first knobs: none of them at nothing
+tap EDIT
+wait 100
+pg ATTACK 0
+card K1 LEVEL=35%
+pg DIST 0
+card K1 DRIVE=25%
+card K4 DISTO=16%
+pg DIST 5
+card K1 X_FREQ=40HZ
+pg EQ 0
+card K1 DB=+6_DB

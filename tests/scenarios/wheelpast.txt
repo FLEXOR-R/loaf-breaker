@@ -1,0 +1,97 @@
+# TURNED PAST, NOTHING LEFT BEHIND (25 Dec 2026, the ten-minute test of SPEC 11.3): a new FM-1, P1 GABBER playing. PRESETS turned past P2-P8 to P9,
+# empty ("SAME: THE SOUND YOU HAVE STAYS"): P8's break came in with it, asked as it was passed; one detent on and back, the same. And C1, whose
+# first pattern is the one playing: P9, passed on the way, came in at the end of P1 and ended the chain. Run with LOAF_FRESH=1.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/wheelpast.txt app/build/scenarios
+wait 5000
+tap SEQ
+wait 100
+expect pattern 0
+expect brk 1   # (UPDOWN 165)
+tap PLAY
+wait 3000
+turn PRESET 7 100
+wait 60
+expect brk_next 5   # (P8's, SATAN 200, asked: it would come in with it)
+turn PRESET 1
+wait 60
+expect brk_next 1   # (P9 has none: the one playing)
+wait 3000
+expect pattern 8
+expect brk 1
+expect brk_next -1
+expect kslot 13   # (the kick too: KICK 14)
+# a hand's break, asked before the wheel is turned past a pattern: it is the one that stays
+wait 2400
+press SEL
+turn ALGO 1
+wait 50
+release SEL
+wait 700
+expect brk 2
+turn PRESET -1
+wait 60
+expect brk 5
+turn PRESET 1
+wait 60
+expect brk 2
+wait 3000
+expect pattern 8
+expect brk 2
+# to C1 over P9, its first pattern playing: the chain runs, P1 P3 P1 P4
+tap PLAY
+wait 300
+turn PRESET -8 60
+wait 300
+expect pattern 0
+go PERFORM
+tap PLAY
+wait 3000
+turn PRESET 9 80
+wait 100
+expect_msg CHAIN / C1
+wait 2300
+expect pattern 2
+expect brk 3   # (P3's own, FOCUZ 175)
+wait 2743
+expect pattern 0
+expect brk 1
+wait 2743
+expect pattern 3
+# stopped in its first pattern, P3's break already asked: P1 keeps its own, and PLAY has it
+tap PLAY
+wait 900
+expect pattern 0
+expect brk 1
+tap PLAY
+wait 1500
+expect brk 3
+expect brk_next 3
+tap PLAY
+wait 900
+expect pattern 0
+expect brk 1
+expect brk_next -1
+# kept while P1 plays, P3's break asked: P1 comes back with its own break, and that break's own white keys
+key w0 down
+turn K1 2 60
+wait 100
+key w0 up
+wait 100
+expect klen0 4
+tap PLAY
+wait 1500
+expect brk 3
+expect klen0 3
+tap SAVE
+wait 300
+expect brk 3
+expect brk_next 3
+expect klen0 3
+wait 700
+tap PLAY
+wait 900
+reboot
+wait 4500
+expect pattern 0
+expect brk 1
+expect klen0 4

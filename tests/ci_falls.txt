@@ -4,15 +4,3 @@
 #   NAME STEP [words]            a scenario of tests/ci_list.txt, layout, glide_holes, or a test of tests/*.sh
 #   custom:NAME STEP [words]     the same on the CUSTOMs' build alone (tests/ci_custom.txt)
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
-
-
-# S5
-
-# S6
-firstboot S6 firstplay takes its place
-resetask S6 hints takes its place
-
-# the framing, the site's tests
-studio_page S9a the site's Studio
-
-# the CUSTOMs' build

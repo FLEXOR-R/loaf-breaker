@@ -1,16 +1,22 @@
-# LOAF BREAKER (24 Dec 2026, in the TUTORIAL's place): a new FM-1's six hints (ui/screen.c hint_frame, ui/words.c HINT), run with LOAF_FRESH=1.
-# After 7 s without a touch the first one not yet done is said in the header's two lines, 3.5 s; each gone for good once the thing has been
-# done, before it was said too; nothing is held back. All done: 254, as HINTS OFF (SETUP K3), none said any more, a restart included.
+# LOAF BREAKER (24 Dec 2026, in the TUTORIAL's place; 25 Dec, S6): a new FM-1's six hints (ui/screen.c hint_frame, ui/words.c HINT), run with LOAF_FRESH=1.
+# After 7 s without a touch the first one not yet done is said in the header's two lines, 3.5 s, its button or its keys blinking; each gone for good once
+# the thing has been done, before it was said too; nothing is held back. One apart, while the six aren't all done, once a power-on: the tempo turned
+# past 200 with BREAK TIME NORMAL. All done: 254, as HINTS OFF (SETUP K4), none said any more, a restart included. At the end RESET, EVERYTHING goes by
+# itself to the start screen, then HOME, and the six are there again (resetask's, 0.236: the question of the first start, gone).
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/hints.txt app/build/scenarios
 texts
 wait 4200
 expect tut 128
 wait 2000
 expect_no_text HOLD A BLACK KEY
-wait 6000
+wait 5925
 expect_text HOLD A BLACK KEY
 expect_text THE LAST ONE KILLS THE KICK
 shot hint1.png
+# (the eleven black keys blink, four times a second)
+expect llitk 0
+wait 250
+expect llitk 11
 # a press is not enough, held it is: the next one is said, 7 s later
 tapkey b0
 wait 200
@@ -82,6 +88,18 @@ wait 800
 reboot
 wait 4200
 expect tut 254
+# (none of the six left: nothing of the tempo's either)
+texts
+press SEL
+turn SELECT 30 10
+release SEL
+wait 2500
+expect tempo10 2050
+expect_no_text REC + SELECT
+press SEL
+turn SELECT -30 10
+release SEL
+wait 1500
 # HINTS on: the six again; off: none
 go SETUP
 wait 200
@@ -91,6 +109,69 @@ expect tut 128
 texts
 wait 8000
 expect_text HOLD A BLACK KEY
+# the one apart: the tempo past 200 with BREAK TIME NORMAL, its own number first, then REC blinking; once a power-on
+tap HOME
+wait 4000
+texts
+press SEL
+turn SELECT 25 10
+wait 1500
+expect tempo10 2000
+expect_no_text REC + SELECT
+turn SELECT 1 10
+release SEL
+wait 500
+expect_text 201.0
+expect_no_text REC + SELECT
+wait 1000
+expect_text REC + SELECT
+expect_text THE BREAK AT HALF SPEED
+shot hint7.png
+expect llitb 2
+wait 250
+expect llitb 3
+wait 5000
+press SEL
+turn SELECT -5 10
+wait 100
+turn SELECT 6 10
+release SEL
+texts
+wait 2500
+expect_no_text REC + SELECT
+# after a power-off again; not where the break is at half speed already, nor when that is what has just been let go
+press SEL
+turn SELECT -10 10
+release SEL
+wait 1500
+go SETUP
+tap SAVE
+wait 900
+reboot
+wait 4200
+expect tut 128
+expect tempo10 1920
+press REC
+turn SELECT 1 10
+release REC
+wait 1500
+expect bhalf 1
+texts
+press SEL
+turn SELECT 10 10
+release SEL
+wait 2000
+expect_no_text REC + SELECT
+texts
+press REC
+turn SELECT -1 10
+release REC
+wait 2500
+expect bhalf 0
+expect tempo10 2020
+expect_no_text REC + SELECT
+go SETUP
+wait 200
 turn K4 -1 10
 wait 100
 expect tut 254
@@ -109,3 +190,27 @@ wait 9000
 expect_no_text HOLD A BLACK KEY
 expect_no_text BUILD, THEN DROP
 expect tut 191
+# RESET, EVERYTHING: a first start (resetask's, 0.236: it asked BEGINNER or EXPERT): its own screen, gone by itself, the start screen, HOME, nothing asked,
+# AUTO SAVE on, and the six hints from the first
+go RESET
+wait 200
+turn K1 20 10
+turn K4 5 10
+wait 200
+tap GLO
+wait 400
+expect lobo 1
+expect tut 128
+wait 3500
+expect lobo 0
+wait 600
+shot hint8.png
+tap HOME
+wait 600
+expect page 0
+expect playing 0
+expect auto_save 1
+expect tut 128
+texts
+wait 8000
+expect_text HOLD A BLACK KEY

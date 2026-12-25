@@ -31,6 +31,8 @@ TOUCH "K3"
 TOUCH "K4"
 TOUCH "K2 K3 K4: NEW SUBS, PUNCHES"   # SOUND's sentence on a kick of before MOTEUR 2: its K2 K3 K4 drawn as keys, black on white (key_tok)
 TOUCH "PRESETS PUTS AN EFFECT HERE"   # an empty slot's sentence: PRESETS drawn as the button it is, black on white (key_tok)
+TOUCH "REC + SELECT"         # the hint past 200, and what a hand is told of SELECT after WHAT'S NEW: SELECT drawn as the button it is (key_tok)
+TOUCH "THE TEMPO: SEL + SELECT"
 TOUCH @app_frame            # a big say over the page (the knob's value turned)
 TOUCH @draw_kick            # a part's name over the kick's picture
 HCENTER @draw_kick

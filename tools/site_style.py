@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
+SITE = "https://flexor-r.github.io/loaf-breaker/"
 # LOAF BREAKER (27 Nov 2026, FLEXOR: the site's visits): GoatCounter (no cookies, so no consent banner), its site code
 # (https://CODE.goatcounter.com); empty, nothing added
 GOATCOUNTER = "loafbreaker"
@@ -40,7 +41,7 @@ SECTIONS = [
     ("Tools", "tools/", [("tools/", "All tools"), ("editor/", "Studio"), ("live/", "Live"), ("mirror/", "Mirror"),
                          ("app/", "App")]),
     ("Manual", "manual/", [("start/", "Start in 5 minutes"), ("manual/", "The manual"),
-                           ("manual/#controls", "Control map")]),
+                           ("manual/#controls", "Control map"), ("moved/", "What moved")]),
 ]
 # the header's own style: on every page, whatever the page's own (fm1-base's backup and mirror, the Studio)
 TOP_CSS = """<style>
@@ -128,7 +129,7 @@ def restyle(path, cls, controls_href, extra=""):
 
 PAGE_OF = {"VST": "vst/", "Emulator": "emu/", "Install": "install/", "Manual": "manual/", "Breaks": "breaks/",
            "Import": "import/", "Studio": "editor/", "Live": "live/", "App": "app/", "Tools": "tools/",
-           "Backup": "backup/", "Mirror": "mirror/", "Start": "start/"}
+           "Backup": "backup/", "Mirror": "mirror/", "Start": "start/", "Moved": "moved/"}
 
 
 def header(current):
@@ -235,6 +236,59 @@ def fm1_page(site, name, current, h1, lede):
     page.write_text(foot(s), encoding="utf-8")
 
 
+STOCK, INSTALL_CLICK = '<h2 data-t="stockh">', '$("go").addEventListener("click", () => run(image, meta.product, false));'
+
+
+def put(s, page, *pairs):
+    """each (mark, what goes before it): every mark once in the page, or the build stops (fm1-base's page has changed)"""
+    for mark, new in pairs:
+        if s.count(mark) != 1:
+            raise SystemExit(f"{page}: {mark.strip()!r} not found once")
+        s = s.replace(mark, new + mark, 1)
+    return s
+
+
+def older(site):
+    """the Install page (after the atelier has taken its copy): the way back to an older LOAF BREAKER, what it reads of today's saves, its
+    file chosen (app/site/older.html; older.js inside the installer's module)"""
+    page = site / "install" / "index.html"
+    if not page.exists():
+        return
+    html, js = [(APP / "site" / f"older.{x}").read_text(encoding="utf-8") for x in ("html", "js")]
+    s = put(page.read_text(encoding="utf-8"), page, (STOCK, switched(html).strip() + "\n  "), (INSTALL_CLICK, js))
+    page.write_text(s, encoding="utf-8")
+
+
+LBASK = """  <div class="ask" id="lbask" role="group" aria-labelledby="lbaskText" hidden>
+    <p id="lbaskText"></p>
+    <div class="row">
+      <button id="lbaskYes" class="primary" type="button">Restore it here</button>
+      <button id="lbaskNo" class="quiet" type="button">Cancel</button>
+    </div>
+  </div>
+"""
+NOT_IN_IT = """  <li>Your own breaks and your drum samples are not in it either: they stay on the FM-1. For another one, send them again, from
+    <a href="../breaks/">Breaks</a> and <a href="../import/">Drum samples</a>.</li>
+"""
+
+
+def backup(site):
+    """the Backup page: the site's words, what a file doesn't hold, and a question before a restore where something would play otherwise on
+    this FM-1 (app/site/backup.js: its breaks by number, a CUSTOM's, an older version's)"""
+    fm1_page(site, "backup", "Backup", "Keep your work safe",
+             "Your kicks, patterns, chains and settings, saved as one file on your computer. Put them back after an update, or "
+             "on another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
+    page = site / "backup" / "index.html"
+    if not page.exists():
+        return
+    js = "<script>\n" + (APP / "site" / "backup.js").read_text(encoding="utf-8") + "</script>\n"
+    s = put(page.read_text(encoding="utf-8"), page,
+            ("    say(`Sending the backup to ", "    if (!(await lbAsk(dev.link, picked.image))) { say(\"Not restored. Nothing changed.\"); return; }\n"),
+            ("</section>\n\n<ul class=\"small\">", LBASK),
+            ("  <li>A cut cable or a damaged file changes nothing.", NOT_IN_IT), ('<footer class="lbfoot">', js))
+    page.write_text(s, encoding="utf-8")
+
+
 ATELIER_HTML = """<h1>Atelier</h1>
   <p class="atlead">Installe n'importe quel LOAF BREAKER : la TEST du moment, une ancienne version, un firmware fait sur une
   branche. Page secrète : dans aucun menu, ni dans les moteurs de recherche.</p>
@@ -337,15 +391,14 @@ def atelier(site):
     s = src.read_text(encoding="utf-8")
     js = (APP / "site" / "atelier.js").read_text(encoding="utf-8")
     load = "    const r = await fetch(meta.pkg);\n"
-    click = '$("go").addEventListener("click", () => run(image, meta.product, false));'
-    for mark in (load, click, "</head>", "<title>"):
+    for mark in (load, INSTALL_CLICK, "</head>", "<title>"):
         if s.count(mark) != 1:
             raise SystemExit(f"install/index.html: {mark.strip()!r} not found once (atelier)")
     s, n = re.subn(r"<h1>.*?</h1>", ATELIER_HTML, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("install/index.html: no <h1> (atelier)")
     s = s.replace(load, '    say("Choisis un firmware ci-dessus."); return;   /* (the atelier: no package of its own) */\n' + load, 1)
-    s = s.replace(click, js.replace("</script", "<\\/script") + "\n" + click, 1)
+    s = s.replace(INSTALL_CLICK, js.replace("</script", "<\\/script") + "\n" + INSTALL_CLICK, 1)
     # (the CUSTOM's after hook: atelier.js chains it after install_app's, or sets it where there is none)
     s = s.replace("const APP = null;", "let APP = null;", 1)
     s = re.sub(r"<title>[^<]*</title>", "<title>Atelier · LOAF BREAKER</title>", s, count=1)
@@ -440,6 +493,7 @@ def editor(site):
     css = (APP / "site" / "site.css").read_text(encoding="utf-8")
     js = (APP / "site" / "editor.js").read_text(encoding="utf-8")   # (0.9.43: the Studio's script, its own file)
     js = (APP / "site" / "editor_opts.js").read_text(encoding="utf-8") + js   # (5 Dec 2026: every setting's values, the VST's)
+    js += (APP / "site" / "editor_now.js").read_text(encoding="utf-8")   # (25 Dec 2026: the FM-1 with the eight pages)
     js += (APP / "site" / "editor_x.js").read_text(encoding="utf-8")   # (9 Dec 2026: the Studio X, VST-X's layout)
     if "/*SITE_CSS*/" not in page or "<!--HEADER-->" not in page or "/*SCRIPT*/" not in page:
         raise SystemExit("app/site/editor.html: no /*SITE_CSS*/, <!--HEADER--> or /*SCRIPT*/ to fill")
@@ -451,9 +505,22 @@ def editor(site):
         shutil.copyfile(f, site / "editor" / f.name)
 
 
+def switched(page):
+    """<!--IF NAME-->..<!--ELSE-->..<!--END-->: the words of a switch of app/lb_layout.h, at 1 or not (25 Dec 2026: what FLEXOR hasn't
+    said yes to yet turns on the page with the firmware's own line; a CUSTOM's cut, LB_CUT_*, is 0 in the public version)"""
+    layout = (APP / "lb_layout.h").read_text(encoding="utf-8")
+
+    def words(m):
+        v = re.search(rf"^#define {m.group(1)}\s+(\S+)", layout, re.M)
+        if not v:
+            raise SystemExit(f"app/lb_layout.h: no switch {m.group(1)}")
+        return m.group(2) if v.group(1) == "1" else m.group(3)
+    return re.sub(r"<!--IF (\w+)-->(.*?)<!--ELSE-->(.*?)<!--END-->", words, page, flags=re.S)
+
+
 def page_of(site, name, current):
     """LOAF BREAKER (0.9.71): a page of app/site/NAME.html at NAME/ (app.html: app/), the site's style and header"""
-    page = (APP / "site" / f"{name}.html").read_text(encoding="utf-8")
+    page = switched((APP / "site" / f"{name}.html").read_text(encoding="utf-8"))
     css = (APP / "site" / "site.css").read_text(encoding="utf-8")
     if "/*SITE_CSS*/" not in page or "<!--HEADER-->" not in page:
         raise SystemExit(f"app/site/{name}.html: no /*SITE_CSS*/ or <!--HEADER--> to fill")
@@ -477,7 +544,7 @@ def home(site):
     s = s.replace("<style>/*SITE_CSS*/", FONTS + "<style>" + css, 1).replace("<!--HEADER-->", top("", ""), 1)
     s = s.replace("<!--FOOT-->", FOOT.replace("{up}", ""), 1).replace("{{VERSION}}", v.group(1) if v else "dev")
     page.write_text(s, encoding="utf-8")
-    for f in ("lb_title.png", "lord_face.png", "home_seq.png"):   # (home_seq: tests/scenarios/homeseq.txt, GO HARD)
+    for f in ("lb_title.png", "lord_face.png"):
         src = APP / "site" / "img" / f
         if src.exists():
             (site / "img").mkdir(parents=True, exist_ok=True)
@@ -522,37 +589,15 @@ def stats(site):
         f.write_text(s.replace("</body>", tag + "</body>", 1), encoding="utf-8")
 
 
-def main(site):
-    site = Path(site)
-    rebrand(site)
-    install(site)
-    atelier(site)
-    emu(site)
-    breaks(site)
-    imp(site)
-    editor(site)
-    page_of(site, "live", "Live")        # (0.9.71: the FM-1 in the hand, the app's)
-    page_of(site, "app", "App")
-    page_of(site, "vst", "VST")          # (24 Nov 2026, FLEXOR: "un onglet VST sur le site": the plugin, its pictures)
-    page_of(site, "tools", "Tools")      # (27 Nov 2026, look A: the four tools on one page)
-    page_of(site, "start", "Start")      # (27 Nov 2026, FLEXOR: "Start in 5 minutes" as its own page)
-    fm1_page(site, "backup", "Backup", "Keep your work safe",
-             "Your kicks, patterns and tracks, saved as one file on your computer. Put them back after an update, or on "
-             "another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
-    fm1_page(site, "mirror", "Mirror", "The FM-1's screen, big",
-             "Its screen and panel live on your computer, to film it, stream it or play it from here.")
-    for f in sorted((APP / "site" / "vst_img").glob("*.png")) + sorted((APP / "site" / "vst_img").glob("*.jpg")):
-        (site / "vst" / f.name).write_bytes(f.read_bytes())
-    home(site)
+def manual(site):
+    """the manual (base/tools/make_site.py's, from app/docs/MANUAL.md): the site's look, the control map in its section; that
+    section's id, or None without a manual"""
     man = site / "manual" / "index.html"
     if not man.exists():
-        pwa(site)
-        stats(site)
-        print(f"site_style: {site}: front page restyled (no manual)")
-        return
+        return None
     s = restyle(man, "manual", "#controls")
     s = s.replace('<body class="manual">', '<body class="manual">\n' + top("manual/"), 1)
-    s = foot(s)
+    s = foot(s).replace(f'href="{SITE}', 'href="../')    # (the manual, read on GitHub too, names the site's pages whole)
     h = re.search(r'<h2 id="(s\d+)"><span class="num">\d+</span>The control map</h2>', s)
     if not h:
         raise SystemExit(f"{man}: no section \"The control map\" (app/docs/MANUAL.md)")
@@ -562,10 +607,38 @@ def main(site):
     s = (s[:h.start()] + '<span id="controls"></span>' + s[h.start():h.end()] + "\n" + widget + "\n" + s[end.start():])
     s = s.replace("</body>", SPY + "</body>", 1)
     man.write_text(s, encoding="utf-8")
-    logo(site)
+    return h.group(1)
+
+
+def main(site):
+    site = Path(site)
+    rebrand(site)
+    install(site)
+    atelier(site)
+    older(site)
+    emu(site)
+    breaks(site)
+    imp(site)
+    editor(site)
+    page_of(site, "live", "Live")        # (0.9.71: the FM-1 in the hand, the app's)
+    page_of(site, "app", "App")
+    page_of(site, "vst", "VST")          # (24 Nov 2026, FLEXOR: "un onglet VST sur le site": the plugin, its pictures)
+    page_of(site, "tools", "Tools")      # (27 Nov 2026, look A: the four tools on one page)
+    page_of(site, "start", "Start")      # (27 Nov 2026, FLEXOR: "Start in 5 minutes" as its own page)
+    page_of(site, "moved", "Moved")      # (25 Dec 2026, the next LOAF BREAKER: where 0.9.137's pages and knobs went)
+    backup(site)
+    fm1_page(site, "mirror", "Mirror", "The FM-1's screen, big",
+             "Its screen and panel live on your computer, to film it, stream it or play it from here.")
+    for f in sorted((APP / "site" / "vst_img").glob("*.png")) + sorted((APP / "site" / "vst_img").glob("*.jpg")):
+        (site / "vst" / f.name).write_bytes(f.read_bytes())
+    home(site)
+    where = manual(site)
+    if where:
+        logo(site)
     pwa(site)
     stats(site)
-    print(f"site_style: {site}: the front page and the manual restyled, the control map in section {h.group(1)}")
+    print(f"site_style: {site}: " + (f"the front page and the manual restyled, the control map in section {where}" if where else
+                                     "front page restyled (no manual)"))
 
 
 if __name__ == "__main__":

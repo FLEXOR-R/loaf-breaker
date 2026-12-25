@@ -9,8 +9,7 @@
     them, page.c `pg_algo` (SEL the break; REC the BRK SEQ pattern); PRESETS a ready one or the pattern, `pg_presets` (SEL the kick, REC the pattern; on EDIT's KICK but its FX,
     where PRESETS alone is the kick, `kick_wheel`: the other way round). A detent a step, round, both ways, none lost.
   - *The lower row* is one drawing, `pg_chips()` (y 174..188), for every line of ROW[] with two parts or more (`pg_parts`, `pg_low`); a page never draws it, its picture ends at
-    `pg_end()`. Where a line has none, ALGORITHM is the break; on FX's four effects, SETUP and SCREEN, nothing. Until its door is filled a line walks today's
-    parts through `pg_algo0`, `pg_presets0` (page.c, the pages of before in one place each): they go when the last door is in.
+    `pg_end()`. Where a line has none, ALGORITHM is the break; on FX's four effects, SETUP and SCREEN, nothing.
   - *A page's button again*: `pg_button()`, its next tab; HOME PERFORM and KICKS (300 ms guard, home.c); EDIT the round KICK, drums, BREAK, each on its tab; SEL + EDIT the BREAK and back.
   - *The header*: `page_say()` gives it, 3.5 s, the printed name and the tab, then the part's sentence (ui/words.c), by `head_say(a, b, ms)`: two texts of the flash, nothing
     copied. Any key, button or knob gives the live header back (`head_off`); a build's progress stays.
@@ -46,7 +45,7 @@
 - **The simulator starts as the FM-1 does** (24 Dec 2026). It walked HOME, SEQ, ENV, GLO and ARP in one round, opened SEQ on a grid no tab
   has, and had REC MODE CLASSIC: 152 of the 242 scenarios stood on a machine nobody owns. Now its buttons, its tabs, SEQ on BAR and REC MODE
   BLACK KEYS (FLEXOR LAYOUT's, `flexor_lay_fix`) are the FM-1's, a restart (`reboot`, `power`, `crash`) opens HOME (`app_host_reboot` forgets
-  `ui`; the other statics stay, unlike a real power-on), and a new FM-1 has nothing to be told (`set2.news` NEWS_V in app_init when fresh, and
+  `ui`; the other statics stay, unlike a real power-on), and a new FM-1 has nothing to be told (`set2.news` NEWS_SAID in app_init when fresh, and
   after RESET ALL: without it the first press of every scenario, and of every new owner, went to WHAT'S NEW). What a scenario needs otherwise it
   asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
   DUCK CROSS MASTER, MIDI SETUP DISPLAY SCREEN_FX SCREEN_SET LIGHTS RESET, ARP BLACK SEL_BLACK REC_BLK REC_K ASSIGN HOME_K4 MOTION M_SET), `go K2`
@@ -295,19 +294,30 @@
   new FM-1, and after RESET, EVERYTHING (its own screen, then the start screen, HOME): `HINT` in ui/words.c, `hint_frame` `hint_leds` `hint_put` at the
   head of ui/screen.c. 7 s without a touch, the first one not done yet is said in the header's two small lines (`head_say`, common.c), 3.5 s, its button
   or keys blinking; done, gone for good, before it was said too: a black key held 300 ms, four white keys on PERFORM, a key on KICKS, another pattern, a
-  knob of the kick's, a drop landed. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K3, in MODE's place); 0xBF, which no SAVE writes, read a 7th hint and crashed: none now (`hint_on`). A save made in the middle of
-  the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1).
+  knob of the kick's, a drop landed. One apart (25 Dec 2026, S6; HINT's seventh line, `hn.fast`), once a power-on and only while the six aren't all done: the tempo
+  turned past 200 with BREAK TIME NORMAL, once its own number has been read: REC + SELECT, THE BREAK AT HALF SPEED, REC blinking; whoever has turned BREAK TIME isn't told. `set.tut` 0x80 | a bit each, 0xFE all done or HINTS OFF (SETUP K4, in MODE's place); 0xBF, which no SAVE writes, read a 7th hint and crashed: none now (`hint_on`). A save made in the middle of
+  the TUTORIAL (1-18): no hint; its AUTO SAVE stays OFF, as saved. Scenario hints (LOAF_FRESH=1), RESET, EVERYTHING as a first start at its end (resetask's).
+- **WHAT'S NEW, and what a hand is told after it** (25 Dec 2026, SPEC 8.1, S6; the screen since 18 Dec). `NEWS` in ui/words.c, the public's thirteen lines and the
+  CUSTOMs' (until now they had none), `news_up` `news_draw` `news_done` in ui/screen.c beside the hints (they were main.c's). Once, while `set2.news` < `NEWS_V`, 5; any
+  button or key lets it go and does nothing else, a knob doesn't. *The one line this save needs* (`news_save`, `NEWS_SAVE`, the public's alone), the first that is true: a
+  TRACK somebody wrote (`trk_wrote`): YOUR TRACKS NO LONGER PLAY: SEE CHAIN; a drum built in a LAB (only where `LAY_NO_LAB` is 1); one with a ROOM (only where `LAY_NO_ROOM` is
+  1); a kick, of the twenty, with a SCREAM of 1 to 12 or a D+ TAIL, two knobs that a hand's next turn mends (kick-sound.md, KICK_FIX_): SCREAM, D+ TAIL: REPAIRED, ONCE TURNED; else READY
+  SCENES. A BEGINNER's save (`set.novice`): GONE's row is HOME's, GENERATOR: NOW IN CHAOS, LAST. *Then* SELECT turned on one of HOME's tabs, which was the tempo: TABS / THE TEMPO:
+  SEL + SELECT over the tab's title, three times (`tabs_say`; a turn of several detents once; `set2.news` 6, 7, 8, kept by the next SAVE), not on the CUSTOMs, theirs has turned the
+  tabs since 19 Dec. A new FM-1, and RESET, EVERYTHING: `NEWS_SAID`, 8, nothing at all. **The next news begin at 9.** Scenarios whatsnew, newscustom (ci_custom.txt).
 - **A page is a line of a table, and a door** (24 Dec 2026, the next LOAF BREAKER: what its steps build on, several at a time). `ROW[]` (ui/page.c), 38
   lines, the buttons' tabs from left to right: the word, the button, EDIT's group (SELECT goes round one button's, one group's), the door, its first part
   there and how many, the heights (`LY_*`), how often its picture is drawn again. `DOOR[]`, 21 tables of functions (`page_t`; the head of ui/page.h says
   what a door owes, what it may call, with an example), each in the file of whoever owns the page (`static const page_t XX_DOOR`: grep _DOOR): `name`
   `value` `turn` `norm`, and where the page has them `say` `part` `here` `in` `wait` `presets` `algo` `white` `lit` `black` `clear` `copy` `onoff` `view` `load`
-  `draw`. A door without a `name` is empty and changes nothing: the code of before answers (main.c's branches by `ui.page`). Filled, SELECT, PRESETS,
-  ALGORITHM, the sixteen and SEL's four are the door's at once: a door is filled whole (with `name` `value` `turn` alone, 62 scenarios more fell in a trial). ui/page.c alone asks them
+  `draw`. **Every door owes `name` `draw` `value` `turn`** (25 Dec 2026: asked without a look, the code of before is gone); a page that an edition leaves
+  out has `no_name` and `no_draw` (page.h: a black picture, no card), and the simulator says so at the start of one that has none. **No page's branch comes
+  back in main.c**: `tests/doors_grep.sh` (tools/ci_rest.sh) falls on a page named there, on more questions about `ui.page` in another file than today, on a
+  name of what went. SELECT, PRESETS, ALGORITHM, the sixteen and SEL's four are the door's. ui/page.c alone asks them
   (`pg_*`, `page_turn`, `page_wait`), for the knobs, the cards, the tabs, the keys, the lights, the picture and the Studio: main.c, common.c, app.c and
-  screen.c aren't opened to change a page. EDIT's BREAK (ui/brkpage.c: PITCH, GRAIN, SNAP, LEVEL) is the first one filled; no button reaches it yet.
+  screen.c aren't opened to change a page.
   Scenario doors: `trial 1` fills all 21 with a stand-in, `pg LINE [PART]` shows a line, `at LINE [PART]` checks it, `gone P` takes a part out.
-  **A door has its page alone** (24 Dec 2026, the check of S1a): what main.c, common.c or ovl.c still ask by a page's name is for the empty doors. Its
+  **A door has its page alone** (24 Dec 2026, the check of S1a). Its
   picture is drawn again as often as its line's `ms` says and by nothing else; a white key it took is told to it as it goes up, wherever the screen is by
   then. `tests/doors_alone.sh` (tools/ci_rest.sh `sim`, 2 s; once a door is filled, run it): a stand-in on each of the 38 lines takes every knob, wheel,
   key and SEL + button, stopped and playing, and not a byte of what is saved may move (33 did on ARP's EFFECTS: `ovl_keys` behind the door's back).
@@ -348,8 +358,8 @@
   with SETUP's and SCREEN's cards (studio.c EDX_DOOR). BREAK TIME: `hset_value(3, t)`, `hset_turn(3, d)`. No knob any more, still played as saved: the effects'
   AMOUNT, KICK, DROP, LENGTH (`scrfx`, `sfx_kick`, `sfx_drop`, `sfx_len`), the strip's GREY. SETUP's picture is the FM-1 at a quarter of its size (its buttons in B_*'s
   order, `WK`, `BK` the keys) from `lt_lb` .. `lt_dk`, what main.c's leds() last lit. The simulator: `glo N PLACE` puts knob N at that place, or at a save's mix.
-- **GLO, RESET: seven things** (24-25 Dec 2026, SPEC 2.8, S5b; ui/reset.c whole: `RS_DOOR`, `RST_KICK` .. `RST_ALL`, words.c `RS_WHAT`, `RS_TELL`; the eighth, READY
-  SCENES, is S6's: `rst_has` leaves its place out, as THE DRUMS' on the CUSTOMs). K1 or ALGORITHM picks, an end each side; K4 five detents to the right within 2 s of each
+- **GLO, RESET: eight things** (24-25 Dec 2026, SPEC 2.8, S5b, READY SCENES S6; ui/reset.c whole: `RS_DOOR`, `RST_KICK` .. `RST_ALL`, words.c `RS_WHAT`, `RS_TELL`; `rst_has`
+  leaves out what a build hasn't: THE DRUMS on the CUSTOMs). K1 or ALGORITHM picks, an end each side; K4 five detents to the right within 2 s of each
   other, `ui.rst_ask`, then GLO within 5 s (`rst_confirm`); a detent to the left, another item, the page left (RESET CANCELLED): asked no more; K2 and K3 do nothing. The
   waits are one call of app_frame's, `rst_poll`, on the clock read `plat_ms() | 1u` (scenario rstclick).
   - *What goes back is a new FM-1's own, and nothing the line doesn't name.* `settings_defaults()` is made of parts, `def_look` (the screen, the lights), `def_keys` (the black
@@ -363,6 +373,15 @@
     MEMORY's samples but.
   - EVERYTHING stops the sound before it writes, as WIPE MEMORY: all its objects were written while it played (0.9.138 too). HOME held + PLAY says FROM BAR 1, no longer RESET,
     the name of a page that wipes (main.c). Gone as items: DROP, BUILD, STEPS, SPLITS, BREAK PATTERNS, WHITE LENGTH, KICK TONE, KNOB, TRACK: inside the seven, or SEL + REC's.
+  - **READY SCENES** (25 Dec 2026, S6; ui/factory.c `rdy_at`, `rdy_text`, `rdy_kick`, `fact_ready`): the one item that adds and puts nothing back. The first eight patterns
+    together, by eights, with nothing in them (`pat_wrote`) and that no chain and no drop names; the first two chains with nothing in them (one, none: the chains there is room
+    for; C1's X2 DROP only if the other new one is the next that plays, else LOOP). The page's first line says where, `TO P9-P16, C2, C3`, or NO EIGHT EMPTY PATTERNS TOGETHER; playing,
+    STOP FIRST. It goes there as the wheel does, the first of them in with its scene. *The player's kicks don't move*: KICK 14, 15, 17 (MAKE's) are made only if that memory is,
+    every byte of its sound, what 0.9.138's first start left there (it is made again beside it and compared), nothing asks for it (a pattern, a drop, another kick's MORPH or
+    STACK) and it isn't the kick playing; it is the scene's already (a second READY SCENES, a new FM-1): named again; else SAME, and its bytes are put back as they were.
+    *Nothing is written before a SAVE*, the group neither (the plan's 4.2 saved it: a restart then left eight patterns of bare steps, no kick, no break, no name, and their
+    place gone). Scenarios scenesold (every case, then `rsw back 5`: not a byte moves but theirs), scenescustom (the BLACK's: its bank has SATAN 200 alone of the six breaks, the other
+    scenes say SAME and wear no name). FLEXOR's save of 23 Dec: TO P25-P32, C2, C3; their KICK 15, as built, becomes DOOM's, the nineteen others the same bytes.
   - TEST 3 played as a stranger (25 Dec 2026): **WIPE MEMORY and EVERYTHING name the kicks and the patterns** (`RS_TELL`: EVERY SETTING, KICK, PATTERN AND SAMPLE; SETTINGS, KICKS,
     PATTERNS AND CHAINS OF A NEW FM-1): the first said EVERY SETTING AND SAMPLE, the other PATTERNS AND CHAINS, neither the twenty kicks. ALGORITHM walks the seven round as every
     page's lower row does (SPEC 1.2, rule 8); K1 keeps an end each side. SCREEN's wave is drawn at ZOOM's bars (`CDJ_Z`): the knob changed nothing on its own page. The header calls a thing

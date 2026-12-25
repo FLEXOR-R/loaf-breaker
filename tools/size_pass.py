@@ -6,9 +6,9 @@ a UI function with big local arrays is kept out of its callers (noinline). Inlin
 whole UI), its arrays made app_frame's stack frame larger, and every access to app_frame's other locals a longer
 instruction: out of it, the same code is smaller.
 
-Left as they are (inlined as the optimiser likes, as fast as before): whatever the audio interrupt may run (what
+Left as they are (inlined as the optimiser likes, as fast as before): whatever the audio interrupt may run (audio_path: what
 app_render, the interrupt and fault handlers, the second core's job, the RAM code and any function whose address is
-taken reach), the always_inline ones and the o2 units (app/dsp). SIZE_PASS_MIN (bytes, default 16: measured best, 569,624 B against 571,912 without the pass; 8: 569,944, 64:
+stored reach), the always_inline ones and the o2 units (app/dsp). SIZE_PASS_MIN (bytes, default 16: measured best, 569,624 B against 571,912 without the pass; 8: 569,944, 64:
 570,596, 256: 571,600): the least of local
 arrays a function needs to be kept out.
 
@@ -17,7 +17,7 @@ by building the image with it out, one at a time over every UI function the opti
 with a body, the largest first), kept when the image got smaller with the ones before it: -1,408 B, the same code
 otherwise (main loop only: never one the audio path, the second core or the RAM code reaches; never a per-pixel or
 per-bit helper: ac_bit, -32 B, left inlined in the splash's decoder). A name no longer in the code does nothing; with
-the code changed a lot, measure again (the image with and without each). 18 Dec 2026 (room2): the 487 the optimiser
+the code changed a lot, measure again. 18 Dec 2026 (room2): the 487 the optimiser
 inlined, each out alone, then the nine that shrank the image added one at a time: brk_mb_db24 .. draw_vinyl, -256 B
 (brk_mb_knee_db and draw_fx left: with the others they gained nothing).
 
@@ -27,25 +27,114 @@ app/ that shrank the image let in one at a time, kept while it shrank: -976 B (f
 safe_main ota_stage_head restore_rx, never tried together; snl_turn, edx_view, co_picture, ovl_order_fix,
 pad_knob_turn, poly_row_turn and wipe_step gained nothing with the others). Main loop only, as OUT_TOO.
 
+Both lists measured again on 25 Dec 2026 (the next LOAF BREAKER, its pages' doors in; kpx_at, k2_at and kme_at, which find a kick's
+settings, had been copied into every page of the KICK): each of the 411 functions the optimiser copies or a list lets in, the other way
+round and alone, on this unit's own object (many a build: those whose callers have nothing in common), then the winners one at a time
+from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
+size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
+
+RAM_TEXTS (25 Dec 2026): a reserve, 0 today: nothing done. The bytes of SRAM the app's texts may take, the longest first: a text there is stored
+LZMA-packed with the start's RAM images (fm1.toml boot_pack), and no code changes. All of them (20000): the image -8,636 B, the SRAM 15,776
+less; 8000: -4,676 B for 7,968 (the steps of TEST 4 together). SIZE_PASS_RAM_TEXTS=N ./build.sh measures another number.
+
   size_pass.py IN.ll OUT.ll [UNIT]
 """
 import os
 import re
 import sys
+from pathlib import Path
 
-ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|\w*fault\w*)$")
+ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
 DEF = re.compile(r"^define [^@]*@([\w.$]+)\(.*?(#\d+)[^{]*\{\s*$")
 REF = re.compile(r"@([\w.$]+)")
 CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
+GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-OUT_TOO = {"edx_sysex", "draw_wave", "edx_vedit", "chain_picture", "draw_help", "chain_land", "ctl_input", "edx_bank",
-           "chain_poll", "fx_slice_col", "bk_more_turn", "fx_reset", "bk_more_value", "bmx_from_fx", "bch_bars_of",
-           "kfx_mem_put", "seq_rows", "rst_confirm", "chaos_print", "clk_mul", "sl_kick", "kx2_at", "fxm_f",
-           "brk_mb_db24", "chain_name", "apply_flush", "sv_dim", "draw_perc_big", "draw_split", "draw_vinyl"}
-LEFT_IN = {"xl_turn", "klab_turn", "co_turn", "edx_rgb", "kx2_turn", "lu_turn", "ms_turn", "mutate", "wv_turn",
-           "x_knob_turn", "draw_pe", "mb_knob_turn", "notes_ch_turn", "ovl_step", "slx_knob_turn", "chain_turn",
-           "keq_turn", "kick_cards", "perc_cards", "co_poll", "lu_picture", "xb_turn"}
+RAM_TEXTS = 0
+TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
+TEXT_AT = re.compile(r"getelementptr inbounds \(\[\d+ x i8\], \[\d+ x i8\]\* (@\.str(?:\.\d+)?), i32 0, i32 (\d+)\)")
+OUT_TOO = {"ag_ps", "apply_flush", "bch_bars_of", "bk_more_turn", "bk_more_value", "bmx_from_fx", "brk_mb_db24",
+           "chain_len16", "chain_name", "chain_picture", "chain_poll", "co_put", "ctl_input", "ctl_midi", "dk_pic",
+           "draw_help", "draw_vinyl", "draw_wave", "edx_bank", "edx_sysex", "edx_vedit", "ext_fit", "fx_mem_put", "fx_reset",
+           "fxm_f", "intro_leds", "k2_at", "kfx_mem_put", "kick_hc", "kick_part_name", "kk_tile", "kme_at", "kpx_at",
+           "kv_sig_now", "kwv_at", "kx2_at", "lu_turn", "mx_pic", "pg_chips", "play_why", "rain_frame", "rst_confirm",
+           "seq_rows", "serato_col", "sk_set_norm", "sv_dim", "wk_unpack"}
+LEFT_IN = {"chain_land", "co_poll", "co_turn", "draw_mset", "draw_pe", "edx_model", "edx_page", "edx_rgb", "keq_turn",
+           "klab_turn", "kp_over", "kpre_turn", "kx2_turn", "lu_picture", "mb_knob_turn", "mr_walk", "ms_turn", "mutate",
+           "ovl_order_fix", "page_cards", "perc_picture", "poly_row_turn", "poly_strip", "scene_turn", "seq_rotate",
+           "sl_kick", "slx_knob_turn", "tap_tempo", "wv_turn", "x_knob_turn", "xb_turn", "xl_turn"}
+
+
+def app_names():
+    """the names app/ defines a function by (fm1-base's and felucca-bsp's are the others)"""
+    app = Path(__file__).resolve().parent.parent / "app"
+    text = "\n".join(re.sub(r"/\*.*?\*/", " ", p.read_text(errors="replace"), flags=re.S)
+                     for p in sorted(app.rglob("*.[ch]")) if "build" not in p.relative_to(app).parts)
+    return set(re.findall(r"\b([A-Za-z_]\w*)\s*\((?:[^();{}]|\((?:[^();{}]|\([^();{}]*\))*\))*\)\s*\{", text))
+
+
+def audio_path(lines, fns, app):
+    """The functions the audio interrupt, the second core or the platform may run at any moment (fns: {name: (its define line, its body's
+    lines)}): what ROOTS, the RAM code and what the linker is told to keep reach, by a call, by a name or by a table one of them reads; and every
+    function whose address is stored somewhere, or handed over by the platform. A function in a table that only the UI reads (a page's door,
+    ui/page.h), or that one of app/'s hands to another (off_turn), isn't there (25 Dec 2026: a table's functions all were, so since the doors
+    1,375 of the 1,998 functions counted as the audio's, their arrays left in their callers, their code the usual one)."""
+    glob, hot = {}, set()
+    for ln in lines:
+        m = GLOBAL.match(ln)
+        if m:
+            glob[m.group(1)] = set(REF.findall(ln)) - {m.group(1)}
+    for f, (d, body) in fns.items():
+        if ROOTS.match(f) or re.search(r'section "\.(ram_text|app_ram)', d):
+            hot.add(f)
+        for ln in body:
+            called, refs = CALL.findall(ln), REF.findall(ln)
+            if not (called and all(x.split(".")[0] in app for x in (f, *called))):
+                hot |= {r for r in refs if r in fns and refs.count(r) > called.count(r)}
+    hot |= {r for r in glob.get("llvm.used", ()) if r in fns}
+    todo, seen = list(hot), set()
+    while todo:
+        x = todo.pop()
+        for r in ({r for ln in fns[x][1] for r in REF.findall(ln)} if x in fns else glob[x]):
+            if r in fns and r not in hot:
+                hot.add(r)
+                todo.append(r)
+            elif r in glob and r not in seen:
+                seen.add(r)
+                todo.append(r)
+    return hot
+
+
+def ram_texts(lines, room):
+    """RAM_TEXTS: the texts into .data, the longest first, while they fit in `room` bytes. One that ends another is read inside it (the linker
+    does that for the flash's, not for .data's), if nothing takes it but by its address."""
+    texts, at = {}, {}
+    for i, ln in enumerate(lines):
+        m = TEXT.match(ln)
+        if m:
+            t = re.sub(r"\\([0-9A-Fa-f]{2})", lambda x: chr(int(x[1], 16)), m[3]) if m[3] is not None else "\0" * int(m[2])
+            texts[m[1]], at[m[1]] = t, i
+    rest = "\n".join(TEXT_AT.sub("", ln) for ln in lines if not TEXT.match(ln))
+    odd, ends, put, inside = set(re.findall(r"@\.str(?:\.\d+)?\b", rest)), {}, 0, {}
+    for n in sorted(texts, key=lambda n: (-len(texts[n]), at[n])):
+        t = texts[n]
+        if t in ends and n not in odd:
+            inside[n] = ends[t]
+            lines[at[n]] = ""
+        elif put + len(t) <= room:
+            put += len(t)
+            lines[at[n]] = lines[at[n]].replace(", align 1", ', section ".data.texts", align 1')
+            for k in range(len(t)):
+                ends.setdefault(t[k:], (n, k))
+
+    def inner(m):
+        if m[1] not in inside:
+            return m[0]
+        n, k = inside[m[1]]
+        return f"getelementptr inbounds ([{len(texts[n])} x i8], [{len(texts[n])} x i8]* {n}, i32 0, i32 {k + int(m[2])})"
+    lines[:] = [TEXT_AT.sub(inner, ln) if "@.str" in ln else ln for ln in lines]
+    print(f"  ok    size_pass: {put} B of texts in the packed RAM image, {len(inside)} more read inside them")
 
 
 def main():
@@ -75,25 +164,7 @@ def main():
                 cur = None
             else:
                 body[cur].append(ln)
-    names = set(funcs)
-    taken = set()                                # a function named anywhere but as a direct call's callee
-    for ln in lines:
-        if ln.startswith(("define ", "declare ")):
-            continue
-        called = set(CALL.findall(ln))
-        for r in REF.findall(ln):
-            if r in names and r not in called:
-                taken.add(r)
-    hot = {f for f in names if ROOTS.match(f) or f in taken or
-           re.search(r'section "\.(ram_text|app_ram)', defline[f])}
-    todo = list(hot)
-    while todo:                                  # everything the audio path reaches, by any reference
-        f = todo.pop()
-        for ln in body.get(f, ()):
-            for r in REF.findall(ln):
-                if r in names and r not in hot:
-                    hot.add(r)
-                    todo.append(r)
+    hot = audio_path(lines, {f: (defline[f], body[f]) for f in funcs}, app_names())
     n = 0
     for f, (i, g) in funcs.items():
         attrs = groups.get(g, "")
@@ -104,6 +175,9 @@ def main():
             continue
         lines[i] = re.sub(r" (#\d+)([^{]*\{\s*)$", r" noinline \1\2", lines[i])
         n += 1
+    room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS))
+    if room:
+        ram_texts(lines, room)
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "
           "callers")

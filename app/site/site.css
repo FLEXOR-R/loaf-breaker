@@ -34,6 +34,7 @@ body { background: transparent; }   /* (html holds the colour: the grain under e
   header.site { position: static; }
   h2, #controls { scroll-margin-top: 12px; }
 }
+@media (max-width: 480px) { h1, h2 { overflow-wrap: break-word; } h2 { font-size: 27px !important; } }   /* (a long word, the site's font not there) */
 
 /* type */
 main { display: block; }

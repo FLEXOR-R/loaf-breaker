@@ -16,7 +16,7 @@ for n, rest in re.findall(r'^#define (\w+) (".*)$', src, re.M):
     k = 'head' if n.startswith('HD_') or n.endswith('_LINE') or n == 'KP_NEW' else 'tab' if n.startswith('T_') else 'foot'
     found += [(n, k, s) for s in defs[n]]
 for n, body in re.findall(r'(\w+)(?:\[[^\]]*\])+ = \{(.*?)\};', src, re.S):
-    if n == 'NEWS_NEXT':
+    if n == 'NEWS':
         found += [(n, 'news' if b else 'head', s) for b, s in re.findall(r'\{' + STR + ', ' + STR + r'\}', body)]
         continue
     k = 'head' if n.endswith('_SAY') or n in ('HINT', 'NEWS_SAVE') else 'chip' if n.endswith('_PART') or n in ('BTN_NAME', 'WORD_NEW') else 'foot'

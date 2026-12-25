@@ -226,11 +226,19 @@ drumpage
 words
 kicktone
 presetcopy
-firstboot LOAF_ASK=1    # (the first start's question)
-resetask LOAF_ASK=1     # (RESET ALL: as a first start)
 fresh LOAF_FRESH=1      # (what a new FM-1 has in it, ui/factory.c)
 factkicks LOAF_FRESH=1  # (its twenty kicks, their modes and levels, read back after the power-on)
 hints LOAF_FRESH=1      # (its six hints, ui/screen.c hint_frame)
+start5 LOAF_FRESH=1    # (the site's START IN 5 MINUTES, every press it tells)
+sitepics LOAF_FRESH=1  # (the manual's pictures: what each of them promises; tools/site_shots.sh)
+factnine LOAF_FRESH=1  # (KICK 12 13 16 19 20; hiskicks in its place with LAY_HIS_KICKS at 1)
+firstplay LOAF_FRESH=1  # (its first minute, in firstboot's place: a kick on every beat, as loud as a track; ui/factory.c outdb)
+scenesfresh LOAF_FRESH=1  # (its eight ready scenes, P1-P8)
+wheelpast LOAF_FRESH=1  # (turned past on the wheel: neither its break nor itself comes in)
+scenesold  # (READY SCENES, RESET's, beside what a player has: nothing of theirs moves)
+dropsfresh LOAF_FRESH=1  # (its eight drops, read back, then heard: no two alike)
+freshkeys LOAF_FRESH=1  # (its thirty-three black keys, OCT- and OCT+: each changes the sound)
+hints LOAF_FRESH=1      # (its six hints and the one apart, ui/screen.c hint_frame; RESET, EVERYTHING as a first start)
 doors                    # (every line of the rows, its parts, each question asked of its door, ui/page.h; EDIT's BREAK)
 held                     # (a key held is a page too, ui/held.c HELD[]; two at once)
 edxall                   # (every number of a page or a part the Studio and the VST ask: ui/studio.c EDX_DOOR[], tests/edxall.lst)

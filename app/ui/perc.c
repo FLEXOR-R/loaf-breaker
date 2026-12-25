@@ -365,12 +365,7 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     app_say(dr_name(p, k), t);
     changed();
 }
-/* the Studio's names for them (ui/studio.c), and main.c's branches of before that no hand reaches (S6 takes them out) */
-#define perc_kname(v, pg, i) dr_name((v) % 3u * DR_PN + (pg), (uint32_t)(i))
-#define perc_turn(i, d) dr_turn(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), d)
-#define perc_value(i, t) dr_value(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i), t)
-#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))
-static void perc_cards(void) {}
+#define perc_knob_f(i) dr_norm(ui.pvoice % 3u * DR_PN + perc_pg(), (uint32_t)(i))   /* (the VST's core names it) */
 
 /* the picture: one hit, its lows, mids and highs in colour (kv_rgb, the kick's: never on the screen together), its
  * DECAY marked; its name, its SOUND; at the foot the four drums */
@@ -463,7 +458,7 @@ static void draw_perc(const brk_status_t *st)
 }
 
 #if LB_CUT_DRUMS
-static const page_t DR_DOOR = {0};       /* (the CUSTOMs: no snare, no hat, no clap; EDIT is KICK, BREAK) */
+static const page_t DR_DOOR = {.name = no_name, .draw = no_draw};   /* (the CUSTOMs: no snare, no hat, no clap; EDIT is KICK, BREAK) */
 #else
 static void dr_in(uint32_t p)            /* (page.c pg_seen: ui.pgr is the line shown before, + 1: from another one, the drum as found is OWN) */
 {
@@ -493,6 +488,8 @@ static void dr_draw(const brk_status_t *st, uint32_t now)
 static const page_t DR_DOOR = {
 #if !LAY_NO_LABPG
     .say = LP_SAY, .part = LP_PART,
+#else
+    .say = DR_SAY, .part = DR_PART,
 #endif
     .in = dr_in, .name = dr_name, .value = dr_value, .norm = dr_norm, .turn = dr_turn, .presets = perc_kit_turn,
     .white = kp_white, .clear = dr_clear, .copy = dr_copy, .draw = dr_draw};

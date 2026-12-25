@@ -7,7 +7,8 @@
 #pragma once
 
 /* ---- SEQ and ENV */
-#define MS_NOTRK 1        /* TRACKS and PLAY: chains with THEN instead; pats.trk, steps.tb, steps.tk unread */
+#define MS_NOTRK 1        /* TRACKS and PLAY: chains with THEN instead; pats.trk, steps.tb, steps.tk unread. The track's playing is here behind it (the
+                           * VST's arranger); its pages are out of the source: git show 60771380:app/ui/track.c */
 #define MS_NOLANE 1       /* SEQ's LANE */
 #define MS_NOFULL 1       /* SEQ's FULL */
 #define MS_NOSTEP 1       /* SEQ's STEP (its heir: REC on, stopped, on the BRK row, S1c) */
@@ -15,7 +16,7 @@
 #define MS_NOSEQBRK 1     /* SEQ's BREAK entry above the lanes */
 #define MS_NOGRIDBRK 1    /* the grid's own break rows */
 #define MS_NEW 1          /* ENV's tabs DROP, CHAIN: BUILD, BUILD BRK, DROP BANK, BRK CHAIN in DROP's three parts and CHAIN's K1
-                           * (track.c TORDER; their pages as they were: evo/b0's track_value, track_turn, track_picture) */
+                           * (track.c TORDER; their pages as they were: evo/b0) */
 #define MS_THEN 1         /* CHAIN's K4 THEN */
 #define MS_SCENE 1        /* a pattern brings its KICK, its BREAK, its BRK SEQ */
 #define MS_FACT 1         /* a new FM-1's scenes and drops (ui/factory.c) */
@@ -33,9 +34,12 @@
 
 /* ---- the kick */
 #define KCM0 0x00045800u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: KNOBS and its four PRESETs (steps.kpre), K1-K4 SET,
-                           * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in */
+                           * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in but STYLE, whose code is out
+                           * (git show 60771380:app/ui/selk.c) */
 #define KCM1 (LB_CUSTOM ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
+#define LAY_HIS_KICKS 0   /* the five kicks FLEXOR kept on 24 Dec 2026 (BULLDOZER, MOTOR 16, RAW GROWL, MOTOR 32, MOTOR 8) as a new FM-1's KICK 12 13
+                           * 16 19 20, for everybody: 1 once they have said so (ui/factory.c fact_kick, tools/make_kicks.json "kept") */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
 

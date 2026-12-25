@@ -189,7 +189,7 @@
   A pattern chain 4 or 8 (15 Dec 2026, FLEXOR: "il faut un nombre pair de patterns qui soit 4 ou 8 pour faire une
   chaîne. Voilà. Nouvelle règle."): seq.c `chain_count` / `chain_ok` (4 or 8 places filled); chain_pick refuses another
   count (4 OR 8 PATTERNS, ch_pend left as the wheel's place), track.c chain_poll starts only a chain_ok one, chain_turn's
-  K3 says n PATTERNS, READY TO PLAY / PLAYS WITH 4 OR 8, chain_picture dims its name (C_LINE) meanwhile. Scenario
+  K3 says n PATTERNS, READY TO PLAY (since 25 Dec 2026 PRESETS PLAYS IT) / PLAYS WITH 4 OR 8, chain_picture dims its name (C_LINE) meanwhile. Scenario
   chain (3 refused, 4 plays). BRK CHAIN free, a drop every four places (15 Dec 2026, FLEXOR: "laisser breakchain libre en
   termes de combien de patterns ... quand une chaîne est sur 4 ou sur 8, un drop arrive forcément au bon moment, donc à
   la fin de la chaîne ou tous les 4 patterns"): track.c `chain_landing` every four places (1 and 5 of eight, 1 of four:
@@ -243,6 +243,14 @@
   - PRESETS turned fast lost a detent between P1 and C8, and between P64 and C1 (24 Dec 2026, TEST 1 played; 0.9.138 did it too): stopped, two detents
     seen in one frame, the first brings the pattern in, the second picks the chain, and `chain_poll`, a frame later, took that pattern for one come in
     after the pick and let the chain go. `chain_pick` now marks it seen (ch_seen). Scenario wheelfast, at six speeds, both ways.
+  - **A pattern turned past leaves nothing behind** (25 Dec 2026, S6, the ten-minute test: P9, empty, SAME: THE SOUND YOU HAVE STAYS, came in with P8's break).
+    Playing, a pattern asks for its break ahead of itself. `sc_b0` (app.c, scene.c): 1 + the break there was before the first of them asked. The wheel
+    goes on to one that says SAME, or back to the one playing, or PLAY stops before it came: that break is back, with its white keys, its split and its GRID (a break
+    asked by a hand first is that one). Stopped, a pattern has its own. `chain_pick`: a chain whose first pattern is the one playing begins there (`pat_next` -1), or a
+    chain picked past P9 ended on the spot. **SAVE keeps the break there is** (`set_save`, `wk_take`), never the one a pattern to come has asked for: a chain kept while its
+    second pattern played opened on it with the third's break. Counted, scenes and chains turned, stopped, SAVEd at random: another pattern's break 5 times of 84, 6 saves
+    of 40; now 0 of 504, 0 of 100; and 84 true cold starts (another run of the simulator on the flash written) open on that pattern's own kick, break and BRK SEQ, which PLAY plays. Scenario wheelpast.
+  - A group of patterns a backup hasn't is empty to the short wheel too (25 Dec 2026, S6; `pfull_boot`): after a RESTORE it went on stopping at the patterns of before.
   - THEN with hands on the chain (24 Dec 2026, TEST 1 played as FLEXOR plays, their save of 23 Dec): four things fell. STOP cut a chain a pattern short: its
     last pattern came in on the last 16th of the one before, taken for its own last (`play_pos` compared with `ch_at`, which holds the restarts too: CH_STEP).
     DROP was asked at its last round's first step, so `build_on()` for all of that round, 48 s of their C1: a kick turned waited for the drop, a pattern
@@ -258,9 +266,10 @@
     the breaks can be turned through and read until the drop takes one) was lost on 9 Dec, when the breaks came to be asked for once ALGORITHM rests: each
     name was wiped by the build's % a quarter of a second later. The % waits while they are browsed (`brk_pick`), and a kick or a BRK SEQ pattern turned
     right after a break keeps the header, the last thing turned (`drop_last` is set at the turn). Scenario buildname.
-  - A new FM-1's P2 is the SPEC's JUNGLE (KICK 2 on 1 and 11, AMEN10, BRK SEQ JUNGLE; 24 Dec 2026): it was P1 over again, KICK 1 on every beat, so the
-    hint TURN PRESETS, ANOTHER TRACK, changed nothing at its first detent, and C1 (P2 P3 P2 P4) played it half of the time. The seven others wait for S6's
-    table. Levels of the eight in the simulator, 6 s each: P1 -24.8 dB, the others -22.3 to -19.2 (S6: P1's own KICK 14). Scenario fresh.
+  - **A new FM-1's eight tracks** (25 Dec 2026, S6; ui/factory.c `SCN`, `fact_scenes`): P1 GABBER, P2 JUNGLE, P3 ROTTERDAM, P4 BREAKCORE, P5 TERROR, P6 CROSSBREED, P7 DOOM,
+    P8 SPEEDCORE, each a kick, a break, a BRK SEQ pattern, found by name; what was heard and measured, evolution.md. **The name** (`scene_name`, `scn_is`): P2 JUNGLE on the
+    wheel, the P row and, for the pattern playing, the header, in the BRK SEQ's place while that is the pattern's own: its BREAK and its BRK SEQ are the table's, its KICK the table's or
+    SAME; nothing is stored, so the steps, the kick's sound, everything else can be anybody's; a break the build hasn't, or a BREAK on SAME: no name. Scenarios scenesfresh, wheelpast.
   - SAVE's light under a chain (24 Dec 2026, TEST 1 played; 0.9.138 did it too): a second after SAVE DONE it came back, lit by the chain's own next pattern,
     its kick, its break, its drop. What a chain or a pattern brings by itself leaves `set_dirty` as it was (scene_poll, main.c's pattern switch and drop,
     a BRK CHAIN's step in poly_frame, break_ask by a chain's drop); a kick or a BRK SEQ pattern picked by a hand for the drop, a break picked by a hand, and

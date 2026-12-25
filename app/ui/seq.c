@@ -30,12 +30,6 @@ static const uint8_t SL_DR[NSEQL] = {0u, 0u, DR_KICK, DR_KICK, DR_KICK, DR_KICK,
                                      DR_HAT, DR_HAT, DR_HAT, DR_HAT, DR_CLAP, DR_CLAP, DR_CLAP, DR_CLAP};   /* a drum
                                           * lane's drum, and its bar */
 static const uint8_t SL_BAR[NSEQL] = {0u, 1u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u, 0u, 1u, 2u, 3u};
-static int sl_notes(uint32_t sl)         /* LOAF BREAKER: a drum lane: its keys act as they come up, a step held its
-                                          * own knobs (K1 its note: the kick's, K2 HITS, K3 CHANCE, K4 NUDGE) */
-{
-    return sl >= SL_KICK && sl < NSEQL;
-}
-static int sl_tuned(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
 static int sl_kick(uint32_t sl) { return sl >= SL_KICK && sl <= SL_KICK4; }
 #if LB_CUT_DRUMS                            /* (22 Dec 2026, for room: the CUSTOM's lanes the kick's alone, sl_active) */
 static uint32_t sl_drum(uint32_t sl) { (void)sl; return DR_KICK; }
@@ -568,7 +562,7 @@ static void lane_knob(int i, int32_t d)
     app_say(LANE_NAME[i & 3], t);
 }
 /* a drum's whole row, every bar it plays, a step later or earlier, round, its steps' own settings with it: K2 */
-static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' (FOLLOW, main.c) */
+static uint32_t lane_len(const pat_t *p, uint32_t sl)   /* the lane's steps: the break 32, a drum its bars' */
 {
     return sl < SL_KICK ? PAT_STEPS : 16u * sl_bars(p, sl);
 }
@@ -605,6 +599,20 @@ static void seq_rotate(int32_t d)
     set_dirty = 1u;
     app_say("ROTATE", d > 0 ? "A STEP LATER" : "A STEP EARLIER");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static void seq_follow(const brk_status_t *st)   /* (each frame) FOLLOW: SEQ playing, a lane of 32 or 64 steps: its keys, its row show the bar
+                                          * that plays (once ALGORITHM or SEQ has picked one: not, until stopped) */
+{
+    const pat_t *p = pat_now();
+    uint32_t sl = ui.seq_lane % NSEQL, n = lane_len(p, sl) / 16u, bar, want;
+    if (ui.page != PG_SEQ || !st->playing || ui.seq_manual || ui.note_key || SEQ_BRK || bk_seq() & 1u)
+        return;
+    bar = sl < SL_KICK ? (st->step >= 16 ? 1u : 0u) : st->bar64 >= 0 ? (uint32_t)(st->bar64 >> 4) % n : 0u;
+    want = sl - SL_BAR[sl] + bar;
+    if (n > 1u && want != sl && want < NSEQL && (want >= SL_KICK ? 1 : lane_ok(want))) {   /* (0.234: not onto a break row hidden) */
+        ui.seq_lane = (uint8_t)want;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    }
 }
 /* SEL + ARP on PATTERN (24 Dec 2026, SPEC 2.3; SEQ held + a white key 1-4 before): the bar in hand copied, its steps' settings and notes with it; on another
  * one, of any pattern, pasted: a drum's onto a drum's, the break's onto the break's, a kick's onto a key of KICK KEYS too (kq_copy). A copy of the
@@ -981,6 +989,7 @@ static void chain_pick(uint32_t c)
         pat_apply();
         set_dirty = 1u;
     }
+    pat_next = -1;                       /* (25 Dec 2026: its first playing: a pattern turned past on the way to it no longer comes in, and ends it) */
     ch_run = (int8_t)c;                  /* (stopped, or its first already playing: on from it now) */
     if (MS_THEN) {
         ch_rnd = 0u;
@@ -1019,12 +1028,14 @@ static void pfull_boot(void)
     pat_t *q = (pat_t *)(void *)cv_px;
     uint32_t g;
     lcd_sync();
-    for (g = 0; g < NGRP; g++)
+    for (g = 0; g < NGRP; g++) {
+        pfull[g] = 0u;                   /* (a backup put back, a restart in the simulator: a group it hasn't is empty again) */
         if (g != set.pgrp % NGRP && grp_has(g) && lbs_load(OBJ_PG0 + g, q, sizeof pats.p) == (int)sizeof pats.p) {
             if (lbs_load(OBJ_SG0 + g, q + NPAT, sizeof steps.b) != (int)sizeof steps.b)
                 memset(q + NPAT, 0, sizeof steps.b);
             pfull[g] = pat_scan(q);
         }
+    }
 }
 static int pat_wrote(uint32_t g)         /* pattern g (0..63) has something: a step, a drum's bar 3 or 4 (dx), a kick, a break, a BRK SEQ pattern or
                                           * a MOTION of its own (the group in RAM looked at just before: pfull) */
@@ -1049,10 +1060,11 @@ static int pat_stop(int32_t w)           /* (a place of the wheel worth a stop) 
     return (uint32_t)w == i;             /* (the first empty one: a new pattern) */
 }
 #endif
-static void pat_said(uint32_t p)         /* (the pattern picked, and the kick and the break it brings: "P2  KICK 7, UPDOWN", SPEC 2.0) */
+static void pat_said(uint32_t p)         /* (the pattern picked, its scene's name, the kick and the break it brings: "P2 JUNGLE  KICK 2, AMEN10 135") */
 {
     uint32_t k = LB_NOKICK || kfxm.sck[p] > KICK_MEMS ? 0u : kfxm.sck[p], b = kfxm.scb[p] > n_breaks ? 0u : kfxm.scb[p];
-    char n[12], t[24] = "KICK ";
+    const char *sn = scene_name(p);
+    char n[24], t[24] = "KICK ";
     if (!k && !b) {
         say_int(playing_now() ? "NEXT PATTERN" : "PATTERN", (int32_t)p + 1, "");
         return;
@@ -1060,6 +1072,10 @@ static void pat_said(uint32_t p)         /* (the pattern picked, and the kick an
     n[0] = 0;
     text_cat(n, playing_now() ? "NEXT P" : "P");
     int_text((int32_t)p + 1, n + text_n(n));
+    if (sn) {
+        text_cat(n, " ");
+        text_cat(n, sn);
+    }
     if (k)
         int_text((int32_t)k, t + 5);
     else
@@ -1575,25 +1591,31 @@ static void sv_brk_row(const brk_status_t *st, uint32_t half, int32_t y, int32_t
             cv_rect(x + 2, y + 1, w - 4, 1, now ? C_BLACK : C_WHITE);
     }
 }
-static void sv_scene_line(void)          /* THE P ROW: the pattern, its KICK, its BREAK, its BRK SEQ, in words */
+static void sv_scene_line(void)          /* THE P ROW: the pattern (its scene's name), its KICK, its BREAK, its BRK SEQ, in words */
 {
+    const char *sn = scene_name(pat_cur());
     char t[16] = "P";
     uint8_t s[3];
     uint32_t i, on = ui.seqv == SV_SCENE;
+    int32_t w = sn ? 70 : 28, d = (240 - w) / 3;
     scene_get(pat_cur(), s);
     int_text((int32_t)pat_cur() + 1, t + 1);
-    cv_rect(0, 0, 28, 13, on ? C_HI : C_BLOCK);
-    text_in(0, 0, 28, 13, t, on ? C_BLACK : C_HI, 0, 0);
+    if (sn) {
+        text_cat(t, " ");
+        text_cat(t, sn);
+    }
+    cv_rect(0, 0, w, 13, on ? C_HI : C_BLOCK);
+    text_in(0, 0, w, 13, t, on ? C_BLACK : C_HI, 0, 0);
     if (!s[0] && !s[1] && s[2] == PL_SAME) {
         cv_rect(SQ_X, 0, 208, 13, C_BLOCK);
         text_in(SQ_X, 0, 208, 13, SQ_SAME, on ? C_WHITE : C_GRAY, 0, 0);
         return;
     }
     for (i = 0; i < 3u; i++) {
-        int32_t x = SQ_X + (int32_t)i * 70;
+        int32_t x = w + 2 + (int32_t)i * d;
         scene_value((int)i, t);
-        cv_rect(x, 0, 68, 13, C_BLOCK);
-        text_in(x, 0, 68, 13, t, (i == 2u ? s[2] == PL_SAME : !s[i]) ? C_DIM : on ? C_WHITE : C_GRAY, 0, 0);
+        cv_rect(x, 0, d - 2, 13, C_BLOCK);
+        text_in(x, 0, d - 2, 13, t, (i == 2u ? s[2] == PL_SAME : !s[i]) ? C_DIM : on ? C_WHITE : C_GRAY, 0, 0);
     }
 }
 static void sv_bar_picture(const brk_status_t *st, int32_t top)   /* PATTERN: what it brings, its four bars' map, one bar of every row, large */

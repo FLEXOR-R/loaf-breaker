@@ -652,7 +652,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
     int32_t x = 12 + text_w(&FONT_B, "KICK 10"), y = kp_words()[0] ? 15 : 0, w = y ? 228 : 190 - x;
     t[0] = 0;
     for (k = 4u; k--; )
-        if ((by = of_a(pg_row() < ROWS ? kp_addr(p, k) : kick_part() * 4u + k)))
+        if ((by = of_a(KO_ON ? kick_part() * 4u + k : kp_addr(p, k))))
             own = by;
     if (own) {
         by = of_by(own - 1u);
@@ -693,8 +693,53 @@ static void kp_draw(const brk_status_t *st, uint32_t now)
     draw_kick(st);
 }
 
-static const page_t KP_DOOR = {.here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .wait = kp_wait, .turn = kp_turn,
+static const page_t KP_DOOR = {.say = KP_SAY, .part = KP_PART, .here = kp_here, .in = kp_in, .name = kp_name, .value = kp_value, .norm = kp_norm, .wait = kp_wait, .turn = kp_turn,
     .presets = kp_presets, .white = kp_white, .clear = kp_clear, .copy = kp_copy, .draw = kp_draw};
+
+/* AN OLD PART BY ITS NUMBER (PG_NONE: kp_by_number, no tab of the seven): a scenario's `kick_part N`, the VST's pages, with its four knobs as
+ * they were. The FM-1 passes through one unseen, between two lines of ka_in and ka_out, of ed_enter and ed_leave, and never shows it */
+#ifdef PLAT_HOST
+static const char *ko_name(uint32_t p, uint32_t k)
+{
+    const char *w = ui.page == PG_KEQ ? KEQ_NAME[ui.keq_part & 1u][k] : ui.page == PG_KICK ? kick_knob_name((int)k) : "";
+    (void)p;
+    return w[0] ? w : 0;                 /* (a part whose page is out: no card, nothing turned) */
+}
+static void ko_value(uint32_t p, uint32_t k, char *t)
+{
+    (void)p;
+    ui.page == PG_KEQ ? keq_value((int)k, t) : kick_value((int)k, t);
+}
+static float ko_norm(uint32_t p, uint32_t k)
+{
+    float v = ui.page == PG_KEQ ? set.keq[(ui.keq_part & 1u) * 4u + k] : kick_knob_f((int)k);
+    (void)p;
+    foot_bip = 0u;
+    return v;
+}
+static void ko_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    (void)p;
+    ui.page == PG_KEQ ? keq_turn((int)k, d) : kick_knob_turn((int)k, d);
+}
+static int ko_none(int32_t d) { (void)d; return 1; }
+static void ko_draw(const brk_status_t *st, uint32_t now)
+{
+    (void)now;
+#if LB_BIG
+    if (ui.page == PG_KEQ) {
+        draw_keq();
+        return;
+    }
+#endif
+    draw_kick(st);
+}
+static const page_t KO_DOOR = {.name = ko_name, .value = ko_value, .norm = ko_norm, .turn = ko_turn, .presets = ko_none, .algo = ko_none,
+    .white = kp_white, .draw = ko_draw};
+#else
+static const char *ko_name(uint32_t p, uint32_t k) { (void)p; (void)k; return 0; }
+static const page_t KO_DOOR = {.name = ko_name, .draw = kp_draw};
+#endif
 
 #ifdef PLAT_HOST
 /* (ui/host.c CMD[], PROBE[]) `kpall`: a kick with every stage on, each setting off its ends, so that no card waits; `more NAME`: MORE's

@@ -51,7 +51,7 @@ jobs:
           # il faut pas publier pour rien"): files that are not the firmware (the site, the hub's card, the docs, this
           # workflow). On loaf, nothing else changed since the last release: SITE=1, the site goes up under the last
           # release's number, no new release, no tag. On dev, nothing else changed in this push: the TEST draft stays.
-          SITE_ONLY='^(app/site/|app/docs/|docs/|art/|tests/ci_(list|custom|falls)\.txt$|tools/(site_style|break_lib|readme_shots|make_site_logo)\.py$|tools/site_shots\.sh$|tests/[a-z_]*_page\.(sh|mjs)$|fmhub\.json$|README\.md$|CLAUDE\.md$|\.github/workflows/loaf\.yml$|breaks/([^/]*/)*README\.md$)'
+          SITE_ONLY='^(app/site/|app/docs/|docs/|art/|tests/ci_(list|custom|falls)\.txt$|tools/(site_style|break_lib|readme_shots|make_site_logo|studio_opts)\.py$|tools/site_shots\.sh$|tests/[a-z_]*_page\.(sh|mjs)$|tests/(site_words\.(sh|py)|moved_old\.txt|(studio_sim|sim_model)\.mjs)$|tests/scenarios/(sitepics|site_kick|start5)\.txt$|fmhub\.json$|README\.md$|CLAUDE\.md$|\.github/workflows/loaf\.yml$|breaks/([^/]*/)*README\.md$)'
           LAST="$(printf '%s\n' "$TAGS" | sed -n 's|.*refs/tags/loaf-v||p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"   # (A.B.C only: 0.267 sorts above 0.9.x)
           # (17 Dec 2026, FLEXOR's BUCK 240 noted BUCK 120): the site's library alone is no firmware either: breaks.txt and
           # the breaks' WAVs when the lines built in (`*`) are the same at both ends (the firmware's bank is made of those

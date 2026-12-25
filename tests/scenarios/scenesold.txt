@@ -1,0 +1,618 @@
+# READY SCENES (RESET; SPEC 2.8, 4.2; 25 Dec 2026, S6) on an FM-1 that has a save: the eight ready patterns and their two chains go into the first eight
+# patterns together, by eights, with nothing in them, and the first two chains with nothing in them; the page says where before the turns. Nothing of the
+# player's moves, their kicks least of all: KICK 14, 15, 17, MAKE's, are made only where nobody has touched them. Nothing is written before a SAVE.
+#   app/build/host/loaf-breaker_host tests/scenarios/scenesold.txt app/build/scenarios
+wait 4500
+# nothing played yet but the first start of 0.9.138: P1-P8, C1, C2. KICK 14, 15 and 17 are as that start left them, nobody asks for them: the three of MAKE's are
+# made there, as a new FM-1 has them (factkicks); not a byte of the seventeen others
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+texts
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+expect_text TO P1-P8, C1, C2
+expect_text ONE BACK AS IT CAME: ADD
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P1-P8, C1, C2
+wait 3200
+expect pattern 0
+expect kslot 13
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash other 14
+memhash other 15
+memhash same 16
+memhash other 17
+memhash same 18
+memhash same 19
+memhash same 20
+expect mem14.sub 0
+expect mem14.punch 0
+expect mem14.hit 0
+expect mem14.col 0
+expect mem14.trim 2
+expect mem14.own -2
+expect mem15.sub 0
+expect mem15.punch 0
+expect mem15.hit 0
+expect mem15.col 0
+expect mem15.trim 8
+expect mem15.own -3
+expect mem17.sub 5
+expect mem17.punch 3
+expect mem17.hit 0
+expect mem17.col 35
+expect mem17.trim 9
+expect mem17.own -2
+# what they are, on the P row: P1 GABBER, P2 JUNGLE, P8 SPEEDCORE
+go P
+card K1 KICK=KICK_14
+card K2 BREAK=UPDOWN_165
+card K3 BRK_SEQ=THE_BREAK
+texts
+turn PRESET 1 20
+wait 200
+expect_text P2 JUNGLE
+card K1 KICK=KICK_2
+card K2 BREAK=AMEN10_135
+card K3 BRK_SEQ=JUNGLE
+texts
+turn PRESET 6 20
+wait 200
+expect_text P8 SPEEDCORE
+turn PRESET -7 20
+wait 200
+# its two chains, off SEQ, the wheel's other way round: C1 is P1 P3 P1 P4 twice, a drop lands on C2, P2 P6 P2 P5 for as long as it plays (170 BPM: a pattern is 2.82 s)
+go PERFORM
+turn PRESET -2 60
+wait 200
+expect chrun 0
+tap PLAY
+wait 1400
+expect pattern 0
+wait 2823
+expect pattern 2
+wait 2823
+expect pattern 0
+wait 2823
+expect pattern 3
+wait 2823
+expect pattern 0
+wait 2823
+expect pattern 2
+wait 2823
+expect pattern 0
+wait 2823
+expect pattern 3
+wait 2823
+expect pattern 1
+wait 2823
+expect pattern 5
+wait 2823
+expect pattern 1
+wait 2823
+expect pattern 4
+wait 2823
+expect pattern 1
+wait 2823
+expect chrun 1
+tap PLAY
+wait 300
+# once more: beside those, and the three kicks, there already, are named again and stay as they are
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P9-P16, C3, C4
+wait 3200
+expect pattern 8
+expect kslot 13
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+texts
+go P
+wait 200
+expect_text P9 GABBER
+card K1 KICK=KICK_14
+turn PRESET 5 20
+wait 200
+card K1 KICK=KICK_17
+turn PRESET 1 20
+wait 200
+card K1 KICK=KICK_15
+# KICK 14 another by a hand, KICK 15 asked for by a pattern, KICK 17 the one playing: none of them moves, their scenes play on the kick in hand
+reboot
+wait 4500
+mkmake 14 0+0
+wait 100
+kset drive 77
+mkmake 17 0+0
+wait 100
+scene 60 15 0
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P1-P8, C1, C2
+wait 3200
+expect kslot 16
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+texts
+go P
+wait 200
+expect_text P1 GABBER
+card K1 KICK=SAME
+texts
+turn PRESET 5 20
+wait 200
+expect_text P6 CROSSBREED
+card K1 KICK=SAME
+texts
+turn PRESET 1 20
+wait 200
+expect_text P7 DOOM
+card K1 KICK=SAME
+turn PRESET 1 20
+wait 200
+card K1 KICK=KICK_10
+# a kick another one goes towards (MORPH), one another has in its STACK: asked for too
+reboot
+wait 4500
+mkmake 3 0+0
+wait 100
+tap EDIT
+wait 300
+more CLEAN
+wait 300
+turn K3 15 10
+turn K4 13 10
+wait 100
+expect kmorph_to 13
+mkmake 5 0+0
+wait 100
+more STACK
+wait 300
+turn K2 15 10
+wait 100
+mkmake 1 0+0
+wait 100
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P1-P8, C1, C2
+wait 3200
+expect kslot 0
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash other 17
+memhash same 18
+memhash same 19
+memhash same 20
+# patterns that only a drop or a chain names are somebody's: a step on P5, DROP 1 lands on P12, C1 has P17 in it: P25-P32, C2, C3; playing, or PLAY pressed
+# before GLO: STOP FIRST, nothing
+reboot
+wait 4500
+scene 5 1 0
+go DROP
+wait 200
+turn ALGO 1 20
+wait 100
+turn K1 12 10
+wait 100
+card K1 PATTERN=P12
+go CHAIN
+wait 200
+turn K3 17 10
+wait 200
+card K3 PATTERN=P17
+go PERFORM
+wait 100
+expect pattern 0
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+tap PLAY
+wait 500
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+card K4 RESET=STOP_FIRST
+turn K4 5 40
+wait 100
+expect_msg READY SCENES / STOP FIRST
+expect rst_ask 0
+tap PLAY
+wait 500
+turn K4 5 40
+wait 100
+expect rst_ask 1
+tap PLAY
+wait 300
+tap GLO
+wait 200
+expect_msg READY SCENES / STOP FIRST
+tap PLAY
+wait 500
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+expect pattern 0
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P25-P32, C2, C3
+wait 3200
+expect pattern 24
+# a much played FM-1, byte by byte (reset.c rs_cmd): not one byte moves but the eight patterns', the two chains' and the break in hand; nothing is written
+# by itself: a restart gives it back whole. P2-P16 are written, P36 has a drum's third bar (until its group, never saved, comes in), C1 two patterns
+reboot
+wait 4500
+rsw play 0
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4200
+rsw keep 0
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P17-P24, C2, C3
+wait 3200
+expect pattern 16
+expect kslot 5
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+reboot
+wait 4200
+rsw back 8
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P17-P24, C2, C3
+wait 3200
+go PERFORM
+turn PRESET -16 40
+wait 300
+expect pattern 0
+rsw back 5
+# until there is no room: a chain short, none, no eight
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P25-P32, C4, C5
+wait 3200
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P41-P48, C6, C7
+wait 3200
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P33-P40, C8
+wait 3200
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P49-P56
+wait 3200
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+turn K4 5 40
+wait 100
+tap GLO
+wait 300
+expect_msg READY SCENES / TO P57-P64
+wait 3200
+texts
+go RESET
+wait 300
+turn K1 9 20
+turn K1 -2 20
+wait 100
+expect_text NO EIGHT EMPTY
+expect_text PATTERNS TOGETHER
+turn K4 5 40
+wait 100
+expect_msg NO EIGHT EMPTY / PATTERNS TOGETHER
+expect rst_ask 0
+tap GLO
+wait 300
+expect pattern 56
+# kept by a SAVE: the last eight and their names; the player's own patterns, back on the first of them
+tap SAVE
+wait 2000
+reboot
+wait 4500
+expect pattern 56
+texts
+go P
+wait 200
+expect_text P57 GABBER

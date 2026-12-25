@@ -18,7 +18,7 @@ main_stack = 10240             # (24 Dec 2026) the main loop's stack (24,320 by 
 irq_stack = 7168               # the interrupts' (7,936 by default): 5.6 KB (fm1-base of 23 Dec 2026; 6,400 for 5.0 KB before it; both counts agree)
 stack_check = true             # (keeps the compiled units' IR, that tools/stack_calls.py reads too) over a stack, or under 25 % (1 KB at least)
                                # of margin: tools/stack_calls.py fails the build
-stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "track_turn=2", "track_value=2", "selk_value=2", "dp_value=2"]   # the functions that call
+stack_bounds = ["off_turn=2", "selk_turn=3", "chaos_turn=2", "kpx_turn=2", "wv_turn=2", "ps_turn=2", "k2_turn=1", "bk_k2=2", "selk_value=2", "dp_value=2"]   # the functions that call
                                # themselves, how deep (ui/common.c off_turn's off_busy; f 6..8 -> 4; a value said; DROP BANK's knobs)
 cpu2 = true                    # LOAF BREAKER (30 Nov 2026, FLEXOR: "ok pour les deux coeurs et le mode de secours"): the
 cpu2_fallback = true           # drums on the second core; a failure: one core until power-off, never a restart
@@ -26,6 +26,7 @@ cpu2_stack = 2880              # (app.c pub_job, the drums then the FX chain's f
 mirror = true                  # LOAF BREAKER (0.9.43, FLEXOR): the screen and panel live on a computer over USB, the
                                # panel played from it (fm1-base's web/mirror: the site's mirror/; tools/fm1_mirror.py)
 backup = true                  # (LOAF BREAKER, 24 Nov 2026: everything saved over USB, the VST <-> FM-1 transfer; app.h APP_BACKUP_*)
+backup_holds = "the kicks, the drums, the patterns and chains, the drops, the mixer, the effects, the keys and every setting"   # (the site's page)
 pool_spare = 3072              # LOAF BREAKER (0.9.43): the mirror's buffers (mr_seg, mr_msg, mr_wire, ~3 KB) spent the
                                # pool's 8 KB margin on purpose; 3,352 B are left: anything more in the pool frees its room first
 headphones = true             # LOAF BREAKER (0.9.98): the jack read (plat_headphones): MIX › LEVELS K4 SPEAKER never cuts the headphones
@@ -36,6 +37,7 @@ font_pack = true               # LOAF BREAKER (9 Dec 2026, FLEXOR: "ok pour A2")
 font_trim = true               # LOAF BREAKER: each glyph stored as its lit box (the same pixels, the fonts ~55 % smaller);
                                # the unused faces (S, M, L: base's sys_text, APP_SYS_TEXT here) are left out by the
                                # compiler, being static and never read
+gen = ["../tools/font_cut.py {gen}/felucca_font.h"]   # LOAF BREAKER (25 Dec 2026): the faces with the letters the screens write alone (-1.8 KB)
 include = ["dsp"]
 o2 = ["dsp/*.c"]               # the engine, at -O2
 unity_opt = "z"                # the platform and the UI at -Oz (the engine stays -O2): smaller
@@ -53,7 +55,7 @@ licence = "MPL-2.0"
 credits = "Built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 # firmware.json (required by fm1-base for a --release build: the releases of loaf.yml)
 author = "FLEXOR (LOAF BREAKER), from CHOPPAH by Laurens Profittlich"
-description = "LOAF BREAKER is FLEXOR's CHOPPAH: a hardcore and breakcore break and loop chopper for the M-VAVE FM-1 (hardcore, gabber, breakcore, terror, speedcore), kicks and drums only: its own breaks and any loop of the player's, a kick with its own menu, synth, DISTO, SCREAM and KICK LAB (a clean tail, its note, STACK layering), a snare, a hat and a clap, a 64-step sequencer with conditions, 64 patterns, tracks with built-up drops, a compressor, skins and a steady MIDI clock in over the TRS jack."
+description = "LOAF BREAKER is FLEXOR's CHOPPAH: a hardcore and breakcore break and loop chopper for the M-VAVE FM-1 (hardcore, gabber, breakcore, terror, speedcore), kicks and drums only: its own breaks and any loop of the player's, a kick made from its attack to its tail (its SUB, PUNCH and HIT, its dirt, three EQs, twenty memories), a snare, a hat and a clap, a 64-step sequencer, 64 patterns, each with its kick and its break, chains of them with builds and drops, a mixer, skins and a steady MIDI clock in over the TRS jack."
 tags = ["drum-machine", "sampler"]
 install = "https://charlesvestal.github.io/fm1-base/install/"
 screenshot = "docs/img/loaf_breaker_card.png"

@@ -656,8 +656,10 @@ typedef struct {
                                           * CHAIN (ui/track.c) */
 } set2_t;                                /* (3,804 of the object's 3,840 bytes with the KICK LAB: the next new setting goes into an
                                           * object of its own, set3) */
-#define NEWS_V 4u                        /* (4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second pages, 18 Dec 2026; 2 the same day: HOME's two
-                                          * pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
+#define NEWS_V 5u                        /* (5, 25 Dec 2026: one LOAF BREAKER, a row of tabs a button; 4, 23 Dec 2026: MOTEUR 2; 3 the page buttons' second
+                                          * pages, 18 Dec 2026; 2 the same day: HOME's two pages, SEQ one again; 3: HOME held, SEQ's KICK KEYS) */
+#define NEWS_SAID 8u                     /* (6, 7, 8: SELECT turned on HOME once, twice, three times since, ui/screen.c tabs_say; a new FM-1's from its
+                                          * start. The next news begin at 9) */
 #define UN_TAG 0xD5u
 #define UN_SIX 0x40u                     /* (in chp) */
 #define AG_SET 0x80u
@@ -736,8 +738,6 @@ static void ntk_set_latch(uint32_t j, uint32_t on)
     set2.nte[12u + j / 8u] = (uint8_t)(on ? set2.nte[12u + j / 8u] | m : set2.nte[12u + j / 8u] & ~m);
 }
 _Static_assert(sizeof(set2.slab) / sizeof(set2.slab[0]) == PERC_MEMS, "a SNARE LAB a snare memory");
-static uint8_t *snl_of(uint32_t m) { return set2.slab[m % PERC_MEMS]; }   /* (SNARE m + 1's lab) */
-static uint8_t *snl_cur(void) { return snl_of(set.pslot[PV_SNARE]); }
 static uint8_t *lab_of(uint32_t v, uint32_t m)   /* (a drum's lab, its memory m: the SNARE's, the HAT's, the CLAP's) */
 {
     return v == PV_HAT ? set2.hlab[m % PERC_MEMS] : v == PV_CLAP ? set2.clab[m % PERC_MEMS] : set2.slab[m % PERC_MEMS];
@@ -1420,22 +1420,28 @@ static void wk_store(void)               /* (the keys into their break: before a
         for (k = 0; k < BRK_KEYS; k++)
             wk_row(wk_brk)[k] = wk_pack(&set.keys[k]);
 }
-static void wk_follow(void)              /* (the keys to the break chosen, set.brk: its own, to the engine at once) */
+static int wk_take(void)                 /* (the keys in hand put away, set.brk's taken: 1 they are others) */
 {
     uint32_t k;
     if (wk_idx() == wk_brk)
-        return;
+        return 0;
     wk_store();
     wk_brk = (wkrow_t)wk_idx();
     if (wk_brk >= WK_ROWS || wk_brk == WK_SPLIT)
-        return;
-    for (k = 0; k < BRK_KEYS; k++) {
+        return 0;
+    for (k = 0; k < BRK_KEYS; k++)
         if (wk_row(wk_brk)[k] & WK_SET)
             wk_unpack(wk_row(wk_brk)[k], &set.keys[k]);
         else
             brk_keyset_defaults(&set.keys[k]);
-        brk_keyset(k, &set.keys[k]);
-    }
+    return 1;
+}
+static void wk_follow(void)              /* (the keys to the break chosen, set.brk: its own, to the engine at once) */
+{
+    uint32_t k;
+    if (wk_take())
+        for (k = 0; k < BRK_KEYS; k++)
+            brk_keyset(k, &set.keys[k]);
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
 static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
@@ -1521,7 +1527,6 @@ static void kb_put(uint32_t mode, uint32_t latch, uint32_t time, uint32_t rev)
 }
 /* (0.9.58-0.9.92: the REC button a twelfth black key, kx2.rsv[50..51] its function: unread since 0.9.93, FLEXOR: "enlever
  * la touche REC qui fonctionne comme une touche noire ... rec sera utilisé comme SEL") */
-static uint32_t nbk(void) { return 11u; }   /* (0.9.93: the eleven, REC no longer one of them) */
 /* LOAF BREAKER (0.9.93, FLEXOR: "une toute nouvelle section de touches noires grâce à la touche REC qui fonctionnera
  * comme SEL ... si je reste appuyé sur rec, et il se bloquera lui aussi si je double clique ... rec + K1 jusqu'à K4 avec
  * une page d'assignation"): REC MODE (ARP › SEL BLK K4) CLASSIC, REC as ever, or BLACK KEYS: REC a second SEL, held or
@@ -3234,6 +3239,24 @@ static int klab_save(void)               /* (0.9.95: the KICK LAB and set2 after
 static void sw_put(void);              /* (2 Dec 2026: the latched switches into set2.sw) */
 static void un_put(void);              /* (4 Dec 2026: the player's breaks' names into set2) */
 static void un_fix(void);              /* (24 Dec 2026: the sixth break's number, after the player's own) */
+static uint8_t sc_b0;                    /* (25 Dec 2026, scene.c: + 1, the break there was before patterns to come asked for theirs: turned past, stopped,
+                                          * they give it back) */
+static int set_save(void)                /* (the settings; the break in them, and its keys, the one there is, not the one of a pattern to come: a chain
+                                          * kept while its second played came back on it with the third's break) */
+{
+    uint8_t b = set.brk;
+    int r;
+    if (sc_b0) {
+        set.brk = (uint8_t)(sc_b0 - 1u);
+        (void)wk_take();
+    }
+    r = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0;
+    if (sc_b0) {
+        set.brk = b;
+        (void)wk_take();
+    }
+    return r;
+}
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
 #if LB_KM2
@@ -3258,12 +3281,12 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     mo_new(0u);
 #endif
     dx_all = 1u;                         /* (the kicks' modes too: dx_save) */
-    r = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
+    r = set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
         plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
     dx_all = 0u;
     return r &&
 #else
-    return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0 && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
+    return set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
            plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
 #endif
            (sw_put(), un_put(), klab_save() == 0) &&
@@ -3856,19 +3879,6 @@ static void pat_apply(void)              /* the pattern playing, all of it to th
         pat_step_out(k);
     pat_lanes_out();
 }
-static void pat_read_back(void)          /* the engine's steps into the pattern playing (after RANDOMIZE) */
-{
-    uint32_t k;
-    for (k = 0; k < PAT_STEPS; k++) {
-        brk_step_t s;
-        uint8_t *b = pats.p[set.pattern % NPAT].st[k];
-        brk_step_get(k, &s);
-        b[0] = (uint8_t)(!s.on ? 0u : s.slice >= 0 ? (uint32_t)s.slice + 2u : 1u);
-        b[1] = (uint8_t)s.pitch;
-        b[2] = (uint8_t)((b[2] & 0xF8u) | (s.flags & STEP_REVERSE ? 1u : 0u) |   /* (bits 3-7: the stab's, kept) */
-                         ((uint32_t)(s.ratchet ? s.ratchet - 1u : 0u) & 3u) << 1);
-    }
-}
 
 /* ------------------------------------------------------------------- engine --- */
 static int16_t pcm_a[CH_PCM_MAX] PLAT_POOL;
@@ -4028,18 +4038,36 @@ static int bank_huf(const uint8_t *bk, const bank_slot_t *s)
     return 0;
 #endif
 }
+/* where a slot's slice j begins (its last one + 1: the break's length). The built-in bank's slots have no slice[] (CH_BANK_SLOT 36): an even
+ * grid, worked out */
+#ifndef CH_BANK_SLOT
+#define CH_BANK_SLOT 168u
+#endif
+static uint32_t slot_cut(const bank_slot_t *s, uint32_t j)
+{
+#if CH_HAVE_BANK
+    if (CH_BANK_SLOT < sizeof *s && (uintptr_t)s - (uintptr_t)CH_BANK < CH_BANK_SIZE)
+        return s->len * j / s->nslices;
+#endif
+    return s->slice[j];
+}
 /* a bank's slot i (0..), or 0 when absent or not sane (size: the bytes the bank may span; CHOPPAH 1.4's) */
 static const bank_slot_t *bank_check(const uint8_t *bank, uint32_t size, uint32_t i)
 {
     const bank_header_t *h = (const bank_header_t *)bank;
     const bank_slot_t *s;
+#if CH_HAVE_BANK
+    const uint32_t sz = bank == CH_BANK ? CH_BANK_SLOT : 168u;
+#else
+    const uint32_t sz = 168u;
+#endif
     if (!bank || h->magic != BANK_MAGIC || h->version != BANK_VERSION || i >= h->nslots || i >= BANK_NSLOTS ||
-        16u + 168u * (i + 1u) > size)
+        16u + sz * (i + 1u) > size)
         return 0;
-    s = (const bank_slot_t *)(bank + 16u + 168u * i);
+    s = (const bank_slot_t *)(bank + 16u + sz * i);
     if (s->data_off > size || s->data_len > size - s->data_off || s->len > CH_PCM_MAX ||   /* (no sum: it could wrap) */
         s->data_len < (BANK_PCM16(s) ? s->len * 2u : bank_huf(bank, s) ? s->len / 8u + 1u : (s->len + 1u) / 2u) ||
-        !s->nslices || s->nslices > BANK_SLICES || !s->bars || s->slice[s->nslices] != s->len || !s->bpm_x100)
+        !s->nslices || s->nslices > BANK_SLICES || !s->bars || slot_cut(s, s->nslices) != s->len || !s->bpm_x100)
         return 0;
     return s;
 }
@@ -4453,7 +4481,8 @@ static uint32_t split_slices(const bank_slot_t *s, uint32_t bar, uint32_t from, 
     j1 = s->nslices * (bar + 1u) / bars;
     st = (j1 - j0 + 15u) / 16u;          /* (a 32-slice bar: every other marker) */
     for (j = j0; j < j1; j += st) {
-        uint32_t x = c && s->slice[j] > from ? (uint32_t)((float)(s->slice[j] - from) * (float)m / (float)n) : 0u;
+        const uint32_t y = slot_cut(s, j);
+        uint32_t x = c && y > from ? (uint32_t)((float)(y - from) * (float)m / (float)n) : 0u;
         x += base;
         if (c && x <= d->slice[k + c - 1u])
             continue;                    /* (markers that met when scaled) */
@@ -4647,7 +4676,7 @@ static void break_hdr(brk_break_t *d, const bank_slot_t *s)   /* (a bank slot's 
     d->nslices = s->nslices;
     d->split = 0u;
     for (k = 0; k <= s->nslices; k++)
-        d->slice[k] = s->slice[k];
+        d->slice[k] = slot_cut(s, k);
     for (k = 0; k < 12u; k++)
         d->name[k] = s->name[k];
     d->name[12] = 0;
@@ -4892,11 +4921,14 @@ static void fact_mix(void);
 static void fact_knobs(void);
 static void fact_keys(void);
 static void fact_look(void);
-static void fact_scenes(int only_empty);
+static void fact_scenes(void);
 static void fact_drops(void);
-static void fact_chains(int only_empty);
+static void fact_chains(uint32_t at, const uint8_t *c);
+static int fact_ready(void);             /* (RESET, READY SCENES) */
+static void rdy_text(char *t);           /* (where they would go; nothing: no room) */
 static void fact_rest(void);
 static void fact_all(void);
+static const char *scene_name(uint32_t p);   /* (pattern p's, 0..63, GABBER .. SPEEDCORE while it is one of the ready scenes; 0 none) */
 void app_init(void)
 {
     int fresh = 0;                       /* (0.9.33: no settings saved: a new FM-1) */
@@ -5089,7 +5121,7 @@ void app_init(void)
         }
         if (fresh) {
             kmem_extras();               /* (0.9.33: KICK 1-20 as they begin, TERROR's and SPINE's whole) */
-            set2.news = NEWS_V;          /* (24 Dec 2026: nothing moved for a new owner: no WHAT'S NEW) */
+            set2.news = NEWS_SAID;       /* (24 Dec 2026: nothing moved for a new owner: no WHAT'S NEW) */
         }
         dx_old = 0u;
         {
@@ -5449,6 +5481,9 @@ void app_tick(void)
     }
 }
 
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+static void host_out(const float *l, const float *r, uint32_t n, float g);   /* (what leaves, x g: a scenario's ear, ui/factory.c) */
+#endif
 /* a meter: this block's peak, or the last one falling (about 20 dB a second) */
 static float meter(const float *x, uint32_t n, float last)
 {
@@ -6738,6 +6773,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         }
         SOAK_CHK(SK_OUT, l, m);
         SOAK_CHK(SK_OUT, r, m);
+#if defined(PLAT_HOST) && !defined(PLAT_WEB)
+        host_out(l, r, m, gain * (1.0f / 8388608.0f));
+#endif
         for (i = 0; i < m; i++) {
             lr[2u * i] = (int32_t)(l[i] * gain);
             lr[2u * i + 1u] = (int32_t)(r[i] * gain);

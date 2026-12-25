@@ -1,15 +1,17 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- LOAF BREAKER's "Start in 5 minutes" page (27 Nov 2026, FLEXOR: "la page start in 5 minutes ... un bouton blanc comme
-     install ... dans la page d'accueil"): the first five things to do once LOAF BREAKER is on the FM-1, a screen each,
-     then where to go next. tools/site_style.py puts it at start/ with the site's style and header; its pictures are
-     the manual's (../manual/img/). -->
+     install ... dans la page d'accueil"): written again 25 Dec 2026 for the next LOAF BREAKER, which has no BEGINNER and no
+     tutorial: what a stranger does in the first ten minutes on a new FM-1 (the plan's own test, 11.3 of its specification),
+     in that order, a screen each; then where to go for the break alone, CHOPPAH named. Every press written here is made in
+     the simulator by tests/scenarios/start5.txt, which takes its pictures too: change one, change the other. tools/site_style.py puts it at
+     start/ with the site's style and header; its pictures are the manual's (../manual/img/). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOAF BREAKER · Start in 5 minutes</title>
-<meta name="description" content="LOAF BREAKER on your FM-1: the five things to do first, from pressing PLAY to the drop.">
+<meta name="description" content="LOAF BREAKER on your FM-1: eight things to do first, from pressing PLAY to two patterns in a chain and a SAVE.">
 <style>/*SITE_CSS*/
 .go { display: grid; gap: 18px; margin: 0 0 34px; counter-reset: go; }
 .go article { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start;
@@ -21,11 +23,13 @@
 .go h2::before { counter-increment: go; content: counter(go); font: 800 44px/1 var(--f-display); color: var(--fg);
   min-width: 26px; }
 .go p { margin: 0 0 10px; color: var(--dim); max-width: 62ch; }
-.go p b, .go li b { color: var(--fg); }
-.go ul { margin: 0; padding-left: 20px; color: var(--dim); }
-.go li { margin: 0 0 6px; }
+.go p:last-child { margin-bottom: 0; }
+.go p b { color: var(--fg); }
 .tip { border-left: 3px solid var(--fg); padding: 6px 0 6px 16px; max-width: 72ch; margin: 0 0 30px; }
+.tip h2 { font: 700 26px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 10px;
+  padding: 0; border: 0; }
 .tip p { margin: 0 0 10px; color: var(--dim); }
+.tip p:last-child { margin-bottom: 0; }
 .tip b { color: var(--fg); }
 .next { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 40px; }
 @media (max-width: 700px) {
@@ -39,54 +43,93 @@
 <div class="page">
 <main id="content">
 <div class="intro-lb"><div class="eyebrow">Start in 5 minutes</div><h1>Your first five minutes</h1>
-<p>LOAF BREAKER is on your FM-1? <b>These five steps are all you need to start.</b> The FM-1 begins in BEGINNER mode,
-which keeps the advanced pages out of the way until you want them.</p></div>
-
-<div class="tip">
-<p><b>Or let the FM-1 show you.</b> A new FM-1 asks at its first start: <b>TUTORIAL</b>, <b>BEGINNER</b> or
-<b>EXPERT</b> (turn a knob, PLAY to choose). The tutorial tells you one thing at a time on the screen and blinks the
-button to press. You play the real firmware the whole way. <b>GLO</b> leaves it, and SYSTEM › SETUP K3 starts it again.</p>
-</div>
+<p>LOAF BREAKER is on your FM-1? <b>Eight things, in this order, and you can play it.</b> Turn anything you like: GLO,
+RESET puts each thing back as it came, one kick or the whole FM-1.</p></div>
 
 <div class="go">
-  <article><img src="../manual/img/home-perform.png" alt="The FM-1's screen: a breakbeat scrolling by, cut into sixteen slices" loading="lazy">
+  <article><img src="../manual/img/start-play.png" alt="The FM-1's screen, HOME, playing: the break on top, its sixteen slices under it" loading="lazy">
     <div><h2>Press PLAY</h2>
-    <p>A breakbeat starts with a kick under it. <b>ALGORITHM</b> picks another break (it changes at the end of the loop),
-    <b>SELECT</b> sets the tempo, <b>PRESETS</b> another pattern. PLAY again stops.</p></div></article>
+    <p>A new FM-1 has eight tracks in it, and the first one starts: GABBER. <b>PRESETS</b> goes to the next: JUNGLE,
+    ROTTERDAM, BREAKCORE… up to SPEEDCORE. Each comes in when the one playing is over, with its own kick and its own
+    break.</p>
+    <p><b>SEL held + SELECT</b> is the tempo. PLAY again stops.</p></div></article>
 
-  <article><img src="../manual/img/key-held.png" alt="The FM-1's screen: one slice held and looping" loading="lazy">
-    <div><h2>Play the white keys</h2>
-    <p>The 16 white keys are the break's 16 slices. <b>Tap one</b> to play that slice, <b>hold one</b> to loop it in
-    time until you let go. Play two or three in turn: you're already chopping.</p></div></article>
+  <article><img src="../manual/img/kick-make.png" alt="The FM-1's screen, EDIT, KICK, PRESET, MAKE: the kick drawn large over BASE, DIRT, TONE and DICE" loading="lazy">
+    <div><h2>Another kick, a dirtier one</h2>
+    <p><b>EDIT</b> opens the kick you hear, drawn large, and <b>PRESETS</b> goes through your twenty. Then
+    <b>ALGORITHM</b>, one click, to <b>MAKE</b>: <b>K2 DIRT</b> puts another dirt on it, <b>K1 BASE</b> another body under
+    it, and <b>K4</b> throws the dice.</p>
+    <p>From any page: <b>SEL held + PRESETS</b> is the next kick, <b>SEL held + K1 K2 K3 K4</b> its DRIVE, its TYPE, its
+    DECAY, its DISTO.</p></div></article>
 
-  <article><img src="../manual/img/blackkeys.png" alt="The FM-1's screen: the black keys' effects" loading="lazy">
-    <div><h2>Hold a black key</h2>
-    <p>The black keys are effects: they work while you hold them, and you can hold several. Rolls, reverse, freeze,
-    half speed, a vinyl stop, gate, filter, echo… <b>While one is held, K1–K4 tune it.</b></p></div></article>
+  <article><img src="../manual/img/start-break.png" alt="The FM-1's screen: the next break's name in the header while this one plays to its end" loading="lazy">
+    <div><h2>Another break</h2>
+    <p><b>HOME</b>, then <b>ALGORITHM</b>: the header says which break is next, and it comes in at the end of the loop,
+    without a gap. <b>OCT−</b> and <b>OCT+</b> pitch it.</p>
+    <p>Six are in the FM-1. Your own go in from <a href="../breaks/">the site's BREAKS page</a>, one cable, no
+    software.</p></div></article>
 
-  <article><img src="../manual/img/kick-attack.png" alt="The FM-1's screen: the kick drawn as a waveform" loading="lazy">
-    <div><h2>EDIT the kick</h2>
-    <p><b>EDIT</b> opens the kick, drawn big. <b>K1–K4</b> change what's on screen, <b>ALGORITHM</b> goes to the next
-    part, <b>SELECT</b> to the next section. Start with a ready-made kick (909, Rotterdam, Gabber, Terror…), then change
-    its BASE and its DIRT: any one through any other. <b>PRESETS</b> holds your twenty kicks, each with its own sound.</p></div></article>
+  <article><img src="../manual/img/key-held.png" alt="The FM-1's screen: one slice held, its loop drawn large over LENGTH, PITCH, MODE and DECAY" loading="lazy">
+    <div><h2>Hold a slice and bend it</h2>
+    <p>The 16 white keys are the break's 16 slices. Tap one to play it; <b>hold one and it loops</b>, and while you hold
+    it <b>K1</b> is its LENGTH, <b>K2</b> its PITCH, <b>K3</b> its MODE, <b>K4</b> its DECAY.</p>
+    <p>Then a black key on top. The first three, R8 R16 R32, roll it. The black keys are effects, for as long as you hold
+    them, and K1–K4 are the settings of the one under your finger.</p></div></article>
 
-  <article><img src="../manual/img/seq-bar.png" alt="The FM-1's screen: the step sequencer with kick, snare, hat and clap" loading="lazy">
-    <div><h2>Build, drop, write</h2>
-    <p><b>SEL + ENV</b>: a build-up, then the drop at the end of the break's loop. Then write your own beats on <b>SEQ</b> (the white
-    keys are the steps, ALGORITHM walks the rows) and chain them into a set on <b>ENV</b>.</p></div></article>
+  <article><img src="../manual/img/seq-prow.png" alt="The FM-1's screen, SEQ, PATTERN: one bar of break, kick, snare, hat and clap, the P row in hand" loading="lazy">
+    <div><h2>A pattern of your own</h2>
+    <p>PLAY to stop. <b>PRESETS</b> to an empty pattern (P9 is the first), then <b>SEQ</b>. The kick's row is in hand and
+    the white keys are its 16 steps: press 1, 5, 9 and 13, or anything but that. PLAY.</p>
+    <p><b>ALGORITHM</b> walks the rows, round: the snare, the hat, the clap, then <b>P</b>, on top, where <b>K1</b> is the
+    pattern's own kick and <b>K2</b> its own break. It brings them in with it each time it plays.</p></div></article>
+
+  <article><img src="../manual/img/env-atdrop.png" alt="The FM-1's screen, ENV, DROP: the build on a line of time, the pattern picked for the drop in the header" loading="lazy">
+    <div><h2>Drop it</h2>
+    <p><b>HOME</b>, then <b>SEL held + ENV</b>: the drums roll, a filter climbs, it all falls silent, and it drops at the
+    end of the loop. <b>While it builds, turn PRESETS</b>: that is the pattern it lands on.</p>
+    <p>It works from any page. Eight drops are ready: <b>ENV</b> shows the one in hand, and there PRESETS picks another.</p></div></article>
+
+  <article><img src="../manual/img/env-chain.png" alt="The FM-1's screen, ENV, CHAIN: the chains side by side, their patterns one under the other" loading="lazy">
+    <div><h2>Two patterns in a chain</h2>
+    <p><b>ENV</b> again is <b>CHAIN</b>: patterns one after the other. C1 and C2 are written already, so turn <b>K1</b> to
+    C3. <b>K2</b> is the step and <b>K3</b> its pattern: P9, P1, P9, P2. Four steps or eight, and it plays. <b>K4 THEN</b>
+    is what comes after the last one.</p>
+    <p>To hear it, turn <b>PRESETS</b> to the left, past P1: the chains are there.</p></div></article>
+
+  <article><img src="../manual/img/start-save.png" alt="The FM-1's screen: SAVE DONE in the header" loading="lazy">
+    <div><h2>SAVE</h2>
+    <p><b>SAVE</b> keeps everything: the kicks, the patterns, the chains, the drops, every setting. Its light says there is
+    something to keep.</p>
+    <p>A new FM-1 also saves by itself, twenty seconds after you stop (GLO, SETUP, K3 AUTO SAVE).</p></div></article>
 </div>
 
 <div class="tip">
-<p><b>Three things to remember.</b></p>
-<p><b>SEL + K1–K4</b>, on any page: four knobs that change the kick while it plays. Press <b>SEL twice</b> to lock it
-and keep both hands free.</p>
-<p><b>SEL</b> tapped alone shows the shortcuts of the page you're on. A page's button pressed again takes you back
-<b>HOME</b>.</p>
-<p><b>SAVE</b> keeps everything (or turn on AUTO SAVE in SYSTEM › SETUP).</p>
+<h2>Three things to remember</h2>
+<p><b>SELECT, ALGORITHM, PRESETS.</b> SELECT walks the tabs on top of the screen, ALGORITHM what is under them, PRESETS picks
+a ready one, or the pattern. It is the same on every page.</p>
+<p><b>SEL.</b> Tap it alone and the screen says what SEL does where you are. Hold it for the second job of a button or a
+knob; press it twice and it stays, both hands free.</p>
+<p><b>The top line.</b> As a page opens it says what the page is for. Leave a new FM-1 alone for seven seconds and it says one
+thing to try, six in all, each gone once you have done it. GLO, SETUP, K4 HINTS stops them.</p>
 </div>
 
-<p>When you know your way around, switch to <b>EXPERT</b> (SYSTEM › SETUP, K3) to see every page. The manual covers
-the rest.</p>
+<div class="tip" id="break">
+<h2>Only here for the break?</h2>
+<p>Hold <b>KIL</b>, the last black key: the kick is out, the break goes on. To leave it out for good: <b>LFO</b>, and
+<b>K2 KICK</b> down to 0. To hear the break as it was recorded: <b>SEQ</b>, ALGORITHM to the <b>P</b> row, <b>K3 BRK SEQ</b>
+to THE BREAK. Then chop it on the white keys: the screen shows what each one holds.</p>
+<p>And if chopping a break is all you want from your FM-1, get
+<a href="https://github.com/profikid/fm1-break-choppah">CHOPPAH</a>, by Laurens Profittlich. LOAF BREAKER is built on it. It does
+that one thing, on the same FM-1, and it is free.</p>
+</div>
+
+<div class="tip" id="before">
+<h2>You had LOAF BREAKER before?</h2>
+<p>Your kicks, your patterns and your settings are where you left them, and so are your keys. The pages have moved:
+<a href="../moved/">What moved</a> finds the old one by its name. The eight tracks of a new FM-1 can join your patterns:
+GLO, RESET, READY SCENES puts them in eight empty ones and touches nothing else.</p>
+</div>
+
 <div class="next"><a class="btn p" href="../manual/">Read the manual</a><a class="btn" href="../manual/#controls">The control map</a><a class="btn" href="../emu/">Try it in your browser</a></div>
 </main>
 </div>

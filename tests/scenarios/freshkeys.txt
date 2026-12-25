@@ -1,0 +1,709 @@
+# LOAF BREAKER (25 Dec 2026, SPEC 3.1, S6): something is behind every key of a new FM-1: P1 played for a loop with nothing held, then with each of the
+# eleven black keys, the eleven of SEL +, the eleven of REC +, SPL and BMX on OCT- and OCT+ there, and the pitch: none leaves the sound as it was
+# (takeoff, ui/factory.c: how far this take is from the first, tenths of dB in the band they differ most in; nothing held, 0 or 1). What a key
+# switches (BSQ CHS PEQ ..) is pressed again after its take, and at the end nothing is left on. Run with LOAF_FRESH=1.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/freshkeys.txt app/build/scenarios
+wait 4500
+# nothing
+take 1
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+# nothing again
+take 2
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff <2
+# R8
+take 3
+tap PLAY
+wait 60
+key b0 down
+wait 2680
+key b0 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# R16
+take 4
+tap PLAY
+wait 60
+key b1 down
+wait 2680
+key b1 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# R32
+take 5
+tap PLAY
+wait 60
+key b2 down
+wait 2680
+key b2 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# BSQ
+take 6
+tap PLAY
+wait 60
+key b3 down
+wait 2680
+key b3 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+key b3 down
+wait 60
+key b3 up
+wait 100
+# CHS
+take 7
+tap PLAY
+wait 60
+key b4 down
+wait 2680
+key b4 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+key b4 down
+wait 60
+key b4 up
+wait 100
+# TRI
+take 8
+tap PLAY
+wait 60
+key b5 down
+wait 2680
+key b5 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# X4
+take 9
+tap PLAY
+wait 60
+key b6 down
+wait 2680
+key b6 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# X2
+take 10
+tap PLAY
+wait 60
+key b7 down
+wait 2680
+key b7 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# ARP LO-FI
+take 11
+tap PLAY
+wait 60
+key b8 down
+wait 2680
+key b8 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SHR
+take 12
+tap PLAY
+wait 60
+key b9 down
+wait 2680
+key b9 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# KIL
+take 13
+tap PLAY
+wait 60
+key b10 down
+wait 2680
+key b10 up
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + R8
+take 14
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b0 down
+wait 2680
+key b0 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + R16
+take 15
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b1 down
+wait 2680
+key b1 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + R32
+take 16
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b2 down
+wait 2680
+key b2 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + ARP CHOP
+take 17
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b3 down
+wait 2680
+key b3 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + DUB: the break's echo, heard with the kick down (under P1's kick it is a few tenths of a dB of the whole)
+go LEVELS
+turn K2 -100 5
+wait 100
+card K2 KICK=0%
+# the break and the hat alone
+take 18
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# and DUB
+take 19
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b4 down
+wait 2680
+key b4 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeback >4
+turn K2 50 5
+wait 100
+card K2 KICK=100%
+go PERFORM
+wait 100
+# SEL + ARP JET
+take 20
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b5 down
+wait 2680
+key b5 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + GAT
+take 21
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b6 down
+wait 2680
+key b6 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + ARP DIVE
+take 22
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b7 down
+wait 2680
+key b7 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + FLT
+take 23
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b8 down
+wait 2680
+key b8 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + VNL
+take 24
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b9 down
+wait 2680
+key b9 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# SEL + KIL
+take 25
+tap PLAY
+wait 60
+press SEL
+wait 30
+key b10 down
+wait 2680
+key b10 up
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press SEL
+wait 30
+press OCT-
+wait 60
+release OCT-
+wait 30
+release SEL
+wait 100
+# SEL + OCT-, SPL (in at the loop, so pressed before)
+take 26
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press SEL
+wait 30
+press OCT-
+wait 60
+release OCT-
+wait 30
+release SEL
+wait 100
+# SEL + OCT+, BMX
+take 27
+tap PLAY
+wait 60
+press SEL
+wait 30
+press OCT+
+wait 2680
+release OCT+
+wait 30
+release SEL
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press SEL
+wait 30
+press OCT+
+wait 60
+release OCT+
+wait 30
+release SEL
+wait 100
+# REC + TRI
+take 28
+tap PLAY
+wait 60
+press REC
+wait 30
+key b0 down
+wait 2680
+key b0 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# REC + X4
+take 29
+tap PLAY
+wait 60
+press REC
+wait 30
+key b1 down
+wait 2680
+key b1 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# REC + X2
+take 30
+tap PLAY
+wait 60
+press REC
+wait 30
+key b2 down
+wait 2680
+key b2 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# REC + AIR
+take 31
+tap PLAY
+wait 60
+press REC
+wait 30
+key b3 down
+wait 2680
+key b3 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b3 down
+wait 60
+key b3 up
+wait 30
+release REC
+wait 100
+# REC + RSB: what a kick rolled keeps of its SUB: under X2, off, then on
+# X2
+take 32
+tap PLAY
+wait 60
+press REC
+wait 30
+key b2 down
+wait 2680
+key b2 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b4 down
+wait 60
+key b4 up
+wait 30
+release REC
+wait 100
+# X2, RSB on
+take 33
+tap PLAY
+wait 60
+press REC
+wait 30
+key b2 down
+wait 2680
+key b2 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeback >2
+press REC
+wait 30
+key b4 down
+wait 60
+key b4 up
+wait 30
+release REC
+wait 100
+# REC + PEQ
+take 34
+tap PLAY
+wait 60
+press REC
+wait 30
+key b5 down
+wait 2680
+key b5 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b5 down
+wait 60
+key b5 up
+wait 30
+release REC
+wait 100
+# REC + XSB
+take 35
+tap PLAY
+wait 60
+press REC
+wait 30
+key b6 down
+wait 2680
+key b6 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b6 down
+wait 60
+key b6 up
+wait 30
+release REC
+wait 100
+# REC + DRV
+take 36
+tap PLAY
+wait 60
+press REC
+wait 30
+key b7 down
+wait 2680
+key b7 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b7 down
+wait 60
+key b7 up
+wait 30
+release REC
+wait 100
+# REC + DST
+take 37
+tap PLAY
+wait 60
+press REC
+wait 30
+key b8 down
+wait 2680
+key b8 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+key b8 down
+wait 60
+key b8 up
+wait 30
+release REC
+wait 100
+# REC + KBR
+take 38
+tap PLAY
+wait 60
+press REC
+wait 30
+key b9 down
+wait 2680
+key b9 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# REC + KIL
+take 39
+tap PLAY
+wait 60
+press REC
+wait 30
+key b10 down
+wait 2680
+key b10 up
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+press OCT-
+wait 60
+release OCT-
+wait 30
+release REC
+wait 100
+# REC + OCT-, SPL (in at the loop, so pressed before)
+take 40
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+press OCT-
+wait 60
+release OCT-
+wait 30
+release REC
+wait 100
+# REC + OCT+, BMX
+take 41
+tap PLAY
+wait 60
+press REC
+wait 30
+press OCT+
+wait 2680
+release OCT+
+wait 30
+release REC
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+press REC
+wait 30
+press OCT+
+wait 60
+release OCT+
+wait 30
+release REC
+wait 100
+# nothing, the switches back
+take 42
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff <2
+# OCT-
+take 43
+tap PLAY
+wait 60
+tap OCT-
+wait 2680
+tap OCT+
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# OCT+
+take 44
+tap PLAY
+wait 60
+tap OCT+
+wait 2680
+tap OCT-
+wait 40
+tap PLAY
+wait 500
+expect takeoff >1
+# nothing at the end
+take 45
+tap PLAY
+wait 60
+wait 2680
+wait 40
+tap PLAY
+wait 500
+expect takeoff <2

@@ -7,13 +7,15 @@
 
 /* ---- the first steps (24 Dec 2026, in the TUTORIAL's place). A new FM-1, and one after RESET, EVERYTHING, has six hints (words.c HINT): the
  * first not yet done comes in the header after HINT_QUIET without a touch, HINT_MS long, its button or its keys blinking; each gone for good
- * once the thing has been done, before it was said too; nothing is held back while one shows. ---- */
+ * once the thing has been done, before it was said too; nothing is held back while one shows. One apart, while the six aren't all done, once a
+ * power-on: the tempo turned past 200 with BREAK TIME NORMAL. ---- */
 #define HINT_QUIET 7000u
 #define HINT_MS 3500u
 static struct {
     uint32_t keys, t, bk_t;              /* (the last frame's; the last touch or hint; a black key down since) */
     uint8_t did, at;                     /* (done, not yet in set.tut, a bit each; the one shown) */
     uint8_t on, wk, pat, drop;           /* (begun; white keys on PERFORM; the pattern and the drops there were) */
+    uint8_t fast;                        /* (the one apart: 1 the tempo has been at 200 or under; 2 said, or BREAK TIME has been turned) */
 } hn;
 static int hint_on(void) { return (set.tut >= 0x80u && set.tut < 0xBFu) || set.tut == 0xFDu; }   /* (0xBF, the six done, is written 0xFE: no 7th) */
 static void hint_put(int on)             /* (SETUP's HINTS, a new FM-1: the six again from the first; or none) */
@@ -24,6 +26,12 @@ static void hint_put(int on)             /* (SETUP's HINTS, a new FM-1: the six 
     ui.redraw |= RG_HEAD;
 }
 static void hint_done(uint32_t i) { hn.did |= (uint8_t)(1u << i); }
+static void hint_say(uint32_t i, uint32_t now)
+{
+    hn.at = (uint8_t)i;
+    head_say(HINT[i].a, HINT[i].b, HINT_MS);
+    hn.t = now;
+}
 static void hint_frame(uint32_t now)     /* each frame: what has been done, the next one's time */
 {
     uint32_t dn = ui.keys & ~hn.keys, b = 0u, i;
@@ -61,9 +69,15 @@ static void hint_frame(uint32_t now)     /* each frame: what has been done, the 
     } else if (now - hn.t > HINT_QUIET) {
         for (i = 0; b >> i & 1u; i++)
             ;
-        hn.at = (uint8_t)i;
-        head_say(HINT[i].a, HINT[i].b, HINT_MS);
-        hn.t = now;
+        hint_say(i, now);
+    }
+    if (set.bkeys.bk[BK_BHALF] & 3u)
+        hn.fast = 2u;
+    else if (set.tempo_x10 <= 2000u)
+        hn.fast |= 1u;
+    else if (hn.fast == 1u && now >= ui.msg_until) {   /* (the tempo's own number first) */
+        hn.fast = 2u;
+        hint_say(HINT_N, now);
     }
 }
 static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
@@ -72,6 +86,100 @@ static void hint_leds(uint32_t *b, uint32_t *k, uint32_t wk, uint32_t bkm)
         *b |= HINT[hn.at].btn;
         *k |= HINT[hn.at].keys & HK_WHITE ? wk : HINT[hn.at].keys & HK_BLACK ? bkm : 0u;
     }
+}
+
+/* ---- WHAT'S NEW (18 Dec 2026, FLEXOR: "pour les gens qui utilisaient déjà le firmware avant, comment faire pour qu'ils comprennent les
+ * changements ... mettre en avant le fait qu'il y a des choses qui vont changer"; SPEC 8.1, 25 Dec 2026: the public's and the CUSTOMs' own words,
+ * words.c NEWS): once after the update (set2.news under NEWS_V); any button or key lets it go, written at once while stopped (else with the next
+ * SAVE / AUTO SAVE); the press does nothing else. Then what SELECT was: tabs_say ---- */
+static uint8_t news_drawn;
+static uint32_t news_up(void)
+{
+    return set2.news < NEWS_V && !LB_NOBRK && !LB_NOKICK && !ui.intro && !ui.lobo_t && !ctl_on;   /* (the editions: their own pages) */
+}
+static void news_done(void)
+{
+    set2.news = NEWS_V;
+    news_drawn = 0u;
+    if (!playing_now() && !wiped)
+        (void)klab_save();
+    else
+        set_dirty = 1u;
+    lcd_fill(0, 0, 240, 240, C_BLACK);
+    ui.redraw = RG_ALL;
+}
+static uint32_t news_save(void)          /* the line this save needs, words.c NEWS_SAVE: the first that is true */
+{
+#if !LB_CUSTOM
+    uint32_t i, any = 0u;
+    if (trk_wrote())
+        return 0u;
+#if LAY_NO_LAB
+    for (i = 0; i < sizeof set2.slab; i++)
+        any |= set2.slab[0][i];
+    for (i = 0; i < sizeof set2.hlab; i++)
+        any |= set2.hlab[0][i] | set2.clab[0][i];
+    if (any)
+        return 1u;
+#endif
+#if LAY_NO_ROOM
+    for (i = 0; i < 3u * PERC_MEMS; i++)
+        any |= perc_xm(i % 3u, i / 3u)[PX_ROOM];
+    if (any)
+        return 2u;
+#endif
+    for (i = 0; i < KICK_MEMS; i++) {    /* (a knob saved as it did little or nothing, that a hand's next turn mends: k2_scream, selk.c) */
+        const kick_t *k = i == set.kslot ? &set.kick : kmem_at(i);
+        any |= (uint32_t)(KICK_TERROR2(k) - 1u < 12u) | (uint32_t)(KICK_T_TAIL(k) != 0);
+    }
+    if (any)
+        return 3u;
+#endif
+    return 4u;
+}
+static void news_draw(void)              /* (two lines, seven boxes with theirs, three lines, the last) */
+{
+    static const uint8_t LY[6] = {38, 50, 180, 192, 204, 225};
+    uint32_t band, i;
+    for (band = 0; band < 4u; band++) {
+        int32_t top = (int32_t)band * 60;
+        cv_begin(240, 60, C_BLACK);
+        cv_oy = -top;
+        cv_text2((240 - text2_w(&FONT_B, "WHAT'S NEW")) / 2, 4, &FONT_B, "WHAT'S NEW", C_HI);
+        cv_rect(20, 64, 200, 1, C_HI);
+        for (i = 0; i < NEWS_L; i++) {
+            const char *b = NEWS[i][0], *l = NEWS[i][1];
+            if (i == 8u && set.novice && !LB_CUSTOM)   /* (GONE's; a BEGINNER's save) */
+                b = NEWS_BEG[0], l = NEWS_BEG[1];
+            if (!l)
+                l = NEWS_SAVE[news_save()];
+            if (b[0]) {
+                int32_t y = 42 + 15 * (int32_t)i;
+                cv_rect(8, y - 2, 44, 13, C_BLOCK);
+                text_in(8, y - 2, 44, 13, b, C_HI, 0, 0);
+                cv_text(58, y - 3, &FONT_XS, l, C_WHITE);
+            } else
+                cv_text((240 - text_w(&FONT_XS, l)) / 2, LY[i < 2u ? i : i - 7u], &FONT_XS, l, i < 2u ? C_WHITE : i < 12u ? C_AMB : C_GRAY);
+        }
+        cv_oy = 0;
+        cv_blit(0, (uint32_t)top);
+    }
+}
+static void tabs_say(void)               /* SELECT turned on HOME: the tempo until 0.9.138. Said the first three times after WHAT'S NEW (set2.news
+                                          * NEWS_V .. NEWS_SAID), a turn of several detents once; not on the CUSTOMs, theirs turned the tabs already */
+{
+    static uint32_t till;
+    uint32_t r = pg_row(), now = plat_ms();
+    if (LB_CUSTOM || r >= ROWS || ROW[r].btn != B_HOME)
+        return;
+    if (now >= till) {
+        if (set2.news < NEWS_V || set2.news >= NEWS_SAID)
+            return;
+        set2.news++;
+        set_dirty = 1u;
+    }
+    head_say(HD_TABS, HINT_MS);          /* (over the tab's own title) */
+    till = head_until;
 }
 
 /* the mark: sixteen bars like a break's hits, two of them chopped out of line */
@@ -434,7 +542,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         tenths_text(set.tempo_x10, tp);
         ui.meter_x = (int16_t)(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12);   /* the level meter, left of BPM */
         {                                /* the break, the pattern (> one queued), BRK SEQ's, T1, REC: all left of the meter, 3 px clear of it */
-            const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name();
+            const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name(), *sn = 0;
             int32_t x, g, end = ui.meter_x - 3 - (ui.rec ? 5 + text_w(&FONT_T, "REC") : 0) -
                              (!LB_CUSTOM && !MS_NOTRK && ui.trk_on ? 5 + text_w(&FONT_T, "T8") : 0);
             t[0] = 0;
@@ -448,13 +556,23 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 int_text((int32_t)pat_cur() + 1, t + n + 1);
                 if (pat_next >= 0)
                     text_cat(t, ">");
+                sn = pl_next == PL_SAME && bch_run < 0 && bch_pend < 0 && pl_in() == pl_own_get(pat_cur()) ? scene_name(pat_cur()) : 0;
+                if (sn) {                /* (its scene's name, whole, or BRK SEQ's as ever) */
+                    n = text_n(t);
+                    text_cat(t, " ");
+                    text_cat(t, sn);
+                    if (28 + text_w(&FONT_XS, bn) + text_w(&FONT_T, t) > end) {
+                        t[n] = 0;
+                        sn = 0;
+                    }
+                }
             }
             g = 24 + text_w(&FONT_B, bn) + 6 + text_w(&FONT_T, t) <= end ? 6 : 4;   /* (24 Dec 2026: a long name in FONT_XS, the number and REC whole:
                                           * they went under the meter, "P" for P1 beside TOAFIRE+BANGPHS) */
             x = cv_text(24, g == 6 ? 6 : 7, g == 6 ? &FONT_B : &FONT_XS, bn, brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
                                           * still to come; grey: browsed, 9 Dec 2026) */
             x = cv_text(x + g, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
-            if (!NOVICE && !LB_NOBRK) {           /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
+            if (!NOVICE && !LB_NOBRK && !sn) {    /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
                                           * room left: a ready one's letters; BPn whole or not at all, "BP1" isn't BP12; THE BREAK says BREAK) */

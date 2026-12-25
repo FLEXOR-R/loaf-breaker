@@ -2,6 +2,28 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The next LOAF BREAKER, its old code out: 563,944 -> 552,552 B, 29,012 free** (25 Dec 2026, step S6b, branch `next-s6b`, FLEXOR: "pour vraiment faire évoluer le firmware"; the
+  same pictures, sounds, lights, MIDI and saved bytes, evolution.md says how it was proved). SRAM 459,928 of 489,984 (30,056 free, 3,072 of them kept), stacks 5,944 of 10,240, 5,652 of
+  7,168, 1,596 of 2,624. With the drums' LABs and ROOM out (`LAY_NO_LAB`, `LAY_NO_ROOM` at 1, FLEXOR to say): 545,572 B, 35,992 free, SRAM 32,320. Where it came from:
+  - *Code no page reaches any more: -2,860 B*, seven commits, a subject each. Far under the 44 KB of the functions that asked which page is shown: most of their code is alive.
+  - *The faces hold only the letters the screens write: -1,762 B* (`tools/font_cut.py`, fm1.toml `gen`: BEBAS the capitals, digits and signs, the two others those and the few small ones
+    drawn). **A new text with another sign or a small letter stops the build and names it**: put it in font_cut.py's KEEP.
+  - *The two size passes were blind: -4,198 B, then -1,856.* tools/size_pass.py and outline_pass.py leave alone what the audio interrupt may run, and took any function whose name is in a
+    table for that. Since a page is a row of functions in a table (the doors), 1,375 of the 1,998 functions were "the audio's". Now `audio_path` (size_pass.py, for both) follows a table
+    only from the interrupts, the second core, the RAM code and what the platform is handed: 307. `app_names` had also missed 52 functions written after a #define or an attribute.
+    outline_pass.py's HOT and LOOPS (what keeps the usual code) were made again from a coverage of 287 scenarios, 597,237 frames.
+  - *size_pass.py's OUT_TOO and LEFT_IN measured again*: `python3 tools/size_tune.py` after an FM-1's build (some 7 minutes a round, one process; on this tree a round more finds 14 B,
+    nothing), to do once more when the steps are merged, and whenever the code has moved a lot. kpx_at, k2_at, kme_at (a kick's settings found) were copied into every page of the KICK: 1.4 KB of it.
+  - *The built-in breaks' slots without a slice table: -716 B*, 132 B less for each break more (brk_bank.h `CH_BANK_SLOT`, app.c `slot_cut`: all on the even grid, worked out; one break
+    off the grid and prep_breaks.py keeps every table).
+  - **Reserves measured, not taken** (each FLEXOR's or the main session's to say): (1) the texts in the packed RAM image: a number in tools/size_pass.py,
+    `RAM_TEXTS`, 0 today: 20000 (all of them) **-8,636 B of flash for 15,776 of SRAM**, 8000 -4,676 B for 7,968 (measured on the steps of TEST 4 put together); a text that ends another is read
+    inside it; no code changes; to be started once on an FM-1 before a release. (2) The breaks' ADPCM nibbles
+    chosen by ear: -15,344 B on five breaks, today's reader; the sound changes a little, so only once FLEXOR has heard it (they said no to it unheard, 20 Dec 2026). (3) The same samples by a range
+    coder: -17,950 B on five, but a decoder seven times slower at a break change. (4) fm1-base's cold functions in the outline pass: -1,488 B, the code that starts and saves an FM-1: last.
+  - *Looked for and not there*: near copies in the whole image, 1,246 B at most in nine families; tables that could be smaller: after the bank, the wavetable, the splash and the faces none
+    is over 820 B; the order of `ui`'s fields once more: some 100 B.
+
 - **Long-term goal: room** (9 Dec 2026, FLEXOR: "le but, à inscrire sur les buts à long terme, c'est d'optimiser sans
   avoir peur de revenir sur des trucs, afin d'essayer d'espacer et de pouvoir rajouter des fonctions, et aussi
   probablement de rajouter au moins un break pour revenir jusqu'à 6"): keep looking for flash to free, simplifications

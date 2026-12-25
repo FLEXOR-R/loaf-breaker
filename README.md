@@ -21,7 +21,8 @@
 <a href="https://flexor-r.github.io/loaf-breaker/editor/">Studio</a> ·
 <a href="https://flexor-r.github.io/loaf-breaker/backup/">Backup</a> ·
 <a href="../../releases">Releases</a><br>
-<a href="https://flexor-r.github.io/loaf-breaker/manual/#start-in-five-minutes"><b>Start in five minutes</b></a>
+<a href="https://flexor-r.github.io/loaf-breaker/start/"><b>Start in 5 minutes</b></a> ·
+<a href="https://flexor-r.github.io/loaf-breaker/moved/">What moved</a>
 </p>
 
 > **A work in progress, on purpose.** LOAF BREAKER changes all the time: new versions come out often, and each can
@@ -32,66 +33,65 @@
 
 LOAF BREAKER is FLEXOR's firmware for the [M-VAVE FM-1](https://www.m-vave.com/), built on
 **[CHOPPAH](https://github.com/profikid/fm1-break-choppah)**, Laurens Profittlich's Amen chopper. It keeps CHOPPAH's
-heart (a break cut into sixteen slices on the white keys, effect pads on the black keys, a generator, a master effects
-chain, patterns: 64 of them here) and drives it into hardcore and breakcore:
+heart, a break cut into sixteen slices on the white keys and live effects on the black ones, and drives it into hardcore and
+breakcore. Only here for the chopping? [CHOPPAH](https://github.com/profikid/fm1-break-choppah) is the place. Here there is also:
 
-- **The kick first.** A whole menu by its anatomy (P, ATTACK, BODY, TAIL, DIST, EQ, FX1, FX2, MORE), eleven built-in
-  kicks (909 to TERROR, SPINE and DOOMCORE), twenty memories of your own. **How it is made is up to you**: the SUB (909,
-  SAW, DEEP, REESE, GROWL, MOTOR, GRAVEL), the PUNCH (909, 808, WOOD, WHIP, STAIRS, RIP, DOUBLE), the HIT on top of it
-  (CLICK, KNOCK, SNAP, or the break's own kick or snare). In a hurry, **MAKE**: any BASE through any DIRT, and DICE for
-  another. A TOK attack, a synth (pitch drop, hold, rumble, tune), a CLEAN tail with its NOTE, CURVE, END and tail modes,
-  STACK (another kick's attack on this one's tail).
-- **Distortion you shape.** DISTO and its wavetable, SCREAM and DISTO +, then **WRECK** (DECIMATE, BITS, SUB OCT, RING,
-  STAGES, BIAS, TAPE, DIODE, GABBER, DESK), **HARMONICS** into the drive, a **DRIVE ENV** (a dirty attack and a clean
-  tail, or the other way), **GLUE** (the whole kick pushed into a clip, and LAST at its very end) and the **SUB SPLIT**
-  (the lows kept clean under the dirt).
-- **Three EQs.** The **PRE EQ** before the distortion (three bands anywhere from 20 Hz to 12 kHz), the **MID EQ** in the
-  middle of it and the **KICK EQ** after it, each drawn in frequency.
-- **The break, alive.** **BRK SEQ**, a sequencer of the break's own kicks, snares and hats with 16 patterns and
-  built-in ones (AMEN, JUNGLE, GABBER, AMEN CUT, SNARE SPRAY ...); **CHAOS** and **CHAOS+** (the break scrambled by role,
-  the same every loop), **SHRED** (breakcore moves), **SPLIT** (two breaks in one loop), a step-by-step break on SEQ.
-- **Drums that hit.** Snare, hat and clap from a 909 kit, DnB and crossbreed presets, the hat closed or open on each
-  step; a **SNARE LAB**, **HAT LAB** and **CLAP LAB** to make your own; your own samples from the site.
-- **A sequencer for live.** Every drum over 16, 32 or 64 steps, per step NOTE, HITS, COND and NUDGE; the BAR and LANE
-  views; patterns that change at the end of the one playing; **MOTION** (eight knob recordings over the pattern).
-- **Tracks and drops.** Patterns in order, a radio-style PLAY, builds that don't sound alike, eight DROP memories, the
-  kick, break and BRK SEQ pattern of the drop picked during the build.
-- **Black keys your way.** Rolls, gate, freeze, filter throws, vinyl break, ARP's sixteen effects, kills and switches
-  (KIL, KDR, PEQ, XSB, CHS ...), on three layers (alone, SEL +, REC +), all assignable.
-- **A screen that moves.** The mix scrolling as a CDJ in rekordbox colours, the slices' roles, screen effects (CRT,
-  VHS, GRAIN, STROBE, a rain of LOAF LORDs), 24 skins, lights pulsing on the tempo.
-- **And around it.** MIDI clock in and out over USB and TRS (it keeps to the beat even without a Start), a tap tempo,
-  the **[LOAF BREAKER VST](https://flexor-r.github.io/loaf-breaker/vst/)** (the same firmware on your computer, the
-  FM-1 as its controller, a backup between them), the site's Studio, Live remote, Breaks and Import pages.
+- **The kick first.** EDIT is the kick, seven tabs in the order you hear it: PRESET, ATTACK, BODY, TAIL, DIST, EQ, FX.
+  Eleven ready ones, from 909 to TERROR, SPINE and DOOMCORE, and twenty memories. **How it is made is up to you**: the SUB
+  (909, SAW, DEEP, REESE, GROWL, MOTOR, GRAVEL, and five that never sit still: PITCH DN, PITCH UP, MOTOR UP, CRACKLE, GRIND),
+  the PUNCH (909, 808, WOOD, WHIP, STAIRS, RIP, DOUBLE), the HIT on top of it (CLICK, KNOCK, SNAP, or the break's own kick or
+  snare). In a hurry, **MAKE**: any BASE through any DIRT, DARK to RAW, and DICE for another.
+- **Dirt you shape.** DRIVE and DISTO with their nine shapes, SCREAM, HARM, **WRECK** (GABBER, DESK, TAPE, BITS, DECIMATE,
+  DIODE, STAGES), a wavetable, a drive that moves as the kick rings, one LAST clip at the very end, and **XSUB**: the lows
+  kept clean under all of it.
+- **Three EQs.** The **PRE EQ** before the dirt, the **MID EQ** in the middle of it, the **KICK EQ** after it, each drawn in
+  frequency.
+- **Twenty kicks as loud as one another.** A twisted kick comes out louder than a plain one: **AUTO GAIN** takes that off,
+  the sound untouched.
+- **The break, alive.** **BRK SEQ**, a sequencer of the break's own kicks, snares and hats, sixteen patterns of yours and forty
+  ready ones; **CHAOS**, its hits swapped, the same every loop, and one breakcore move at the end of a bar; **SPLIT**, two breaks in
+  one loop; **SPACE**, an echo and a reverb on the whole of it or on its snares alone.
+- **Drums that hit.** Snare, hat and clap: 909, hardcore, DnB and crossbreed ones, the break's own hits, or your samples from
+  the site. Ten KITs; the hat closed or open on each step.
+- **A pattern is a track.** Every row on one page, 16, 32 or 64 steps, a NOTE, a ROLL, a CHANCE, a NUDGE on any step; and a
+  pattern brings its kick and its break with it. 64 of them, eight chains of them; a new FM-1 starts with eight tracks.
+- **Drops.** SEL + ENV on any page: a build, a silence, the drop. Pick its kick, its break, its pattern while it builds.
+- **Black keys your way.** Rolls, gate, vinyl break, filter, dub, ARP's sixteen effects, kills and switches (KIL, PEQ, XSB,
+  CHS ..), on three layers (alone, SEL +, REC +), all yours to assign.
+- **A screen that moves.** The mix scrolling in, lows red, mids green, highs blue, every kick drawn as it sounds, screen
+  effects (CRT, VHS, GRAIN, STROBE, a rain of LOAF LORDs), 24 skins.
+- **And around it.** MIDI clock in and out over USB and TRS, a tap tempo, the
+  **[LOAF BREAKER VST](https://flexor-r.github.io/loaf-breaker/vst/)** (the firmware on your computer, the FM-1 as its
+  controller, a backup between them), the site's Studio, Live, Breaks and Import pages.
 
 Built on [fm1-base](https://github.com/charlesvestal/fm1-base) (MPL-2.0). No Bluetooth: MIDI over USB and the TRS jack.
 
-![LOAF BREAKER's screens: the splash, the start screen, playing (the CDJ view), the slices with their roles, the KICK menu's RGB view, SYSTEM › MIDI's tap tempo](docs/img/screens.png)
+![LOAF BREAKER's screens: playing, the slices with their letters, the kick, a pattern, a build before the drop, the mixer](docs/img/screens.png)
 
-**The kick**: the built-in kicks, HARMONICS, WRECK, MB DRIVE, the SUB SPLIT, the PRE EQ, the KICK EQ, DRIVE ENV.
+**The kick**: how it is made, a BASE through a DIRT, its attack, its low end, its tail, its dirt, the lows kept clean, the EQ after it.
 
-![The kick: PRESET, HARMONICS, WRECK, MB DRIVE, SUB SPLIT, the PRE EQ, the KICK EQ, DRIVE ENV](docs/img/kick.png)
+![The kick: PRESET's SOUND and MAKE, ATTACK, BODY, TAIL, DIST, XSUB, the KICK EQ](docs/img/kick.png)
 
-**The break**: BRK SEQ, CHAOS, CHAOS+, SHRED, SPLIT, the step-by-step break.
+**The break**: BRK SEQ, CHAOS and its FILL, two breaks in one loop, a slice held, the SPACE behind it.
 
-![The break: BRK SEQ playing, CHAOS, CHAOS+, SHRED, SPLIT, SEQ › STEP](docs/img/break.png)
+![The break: BRK SEQ, CHAOS, its FILL, SPLIT, a white key held, SPACE](docs/img/break.png)
 
-**Drums and the sequencer**: the BAR and LANE views, every drum over 64 steps, the hat open, the SNARE LAB, a drum
-large, a step's settings.
+**The pattern and the drums**: every row on one page, the pattern's own kick and break, steps held, slices written one by one,
+the snare, the hat, the kick's rhythms on the white keys.
 
-![Drums and the sequencer: SEQ's BAR and LANE views, 64 steps, an open hat, the SNARE LAB's MAKE and CLAP, the clap large, a step's HITS](docs/img/drums.png)
+![SEQ: the pattern, its P row, three steps held, step by step; the snare, the hat, HOME's KICKS, KICK KEYS](docs/img/drums.png)
 
-**Pads**: a roll, the gate, freeze, a filter throw, the ARP key, kick triplets, a roll with its slice in colour.
+**The keys**: a roll held, the vinyl break, ARP's sixteen effects, the three layers of black keys.
 
-![Holding a pad shows its effect and puts its settings on K1-K4: roll, gate, freeze, filter throw, the ARP key's overlay, kick triplets, ROLL VIEW COLOR](docs/img/pads.png)
+![A roll and the vinyl break held, their settings on K1 to K4; ARP's effects; the black keys alone, with SEL, with REC](docs/img/pads.png)
 
-**Live**: TRACKS, PLAY, a build, a break picked for the drop, the MASTER, the filters.
+**Live**: a build, what is picked for the drop, what a drop brings, a chain of patterns.
 
-![Live: TRACKS, PLAY (the radio), a build before the drop, AT THE DROP, the MASTER (COMP, DUCK, MAX OUT), MIX › FILTERS](docs/img/live.png)
+![Live: a build before the drop, P4 picked while it builds, the drop's own kick and break, a chain](docs/img/live.png)
 
-**Menus**: the black keys' layout, SEL BLACK, ARP › ASSIGN, MOTION, M SET, DISPLAY, LIGHTS, LOAF LORD's rain.
+**The rest**: the clocks, the lights, the screen, RESET, the knobs' functions, a recorded MOTION, the MASTER, an EQ.
 
-![Menus: ARP › BLACK, SEL BLACK, ASSIGN, MOTION, M SET, SYSTEM › DISPLAY, SYSTEM › LIGHTS, the LOAF LORD rain](docs/img/menus.png)
+![GLO's SYNC, SETUP, SCREEN and RESET, ARP's KNOBS and MOTION, LFO's MASTER, FX's EQ](docs/img/menus.png)
 
 **The VST**: the same firmware on your computer, a real sequencer and every menu as cards ([more](https://flexor-r.github.io/loaf-breaker/vst/)).
 
@@ -99,7 +99,10 @@ large, a step's settings.
 
 ![The LOAF BREAKER VST: the kick's EQ tab, the PRE EQ and the KICK EQ drawn in frequency](docs/img/vst_kick_eq.jpg)
 
-- **The manual**: [online](https://flexor-r.github.io/loaf-breaker/manual/), or [app/docs/MANUAL.md](app/docs/MANUAL.md)
+- **[Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/)**: eight things to do, in order, a screen each.
+- **The manual**: [online](https://flexor-r.github.io/loaf-breaker/manual/), or [app/docs/MANUAL.md](app/docs/MANUAL.md); every
+  page on [the control map](https://flexor-r.github.io/loaf-breaker/manual/#controls)
+- **You had it before?** [What moved](https://flexor-r.github.io/loaf-breaker/moved/) finds an old page by its name.
 - **Download the firmware**: [releases](../../releases) (`loaf-breaker-A.B.C.fwsc`, e.g. `loaf-breaker-0.9.112.fwsc`), each release also carries
   the site (emulator, installer, manual) as `loaf-breaker-site-A.B.C.zip`.
 - **Install**: fm1-base's web installer (Chrome or Edge, the FM-1 plugged in), or
@@ -113,42 +116,43 @@ M-VAVE's original firmware first ([docs/FLASHING.md](docs/FLASHING.md)).
 
 ## Panel
 
-Each button is a domain, named on the screen: LIVE (HOME), SOUNDS (EDIT), PATTERN (SEQ), SONG (ENV), MIX (LFO), EFFECTS (FX),
-SYSTEM (GLO). The button again: the next part; SEL + a button: that domain's second function (tap SEL to see them all).
+Eight buttons, a row of tabs each; the button again is its next tab.
 
 | Control | Does |
 | --- | --- |
-| White keys 1–16 | Slices: at the next snap point while playing, at once while stopped. **Hold to loop**: K1–K4 set that key's loop (LENGTH, PITCH, MODE, DECAY; each break its own). **Key held + FX**: that slice's own effect |
-| Black keys | Pads, while held, on a layout (EXPERT: ARP › BLACK). CHOPPAH's, a new FM-1's (BEGINNER keeps the layout EXPERT left): **R8 · R16 · R32** rolls (K2 THRU: the break, the kick or both; SEL + a roll pad: a kick roll for that press) · **REV** reverse · **FRZ** freeze · **HLF** half speed · **VNL** vinyl break · **GAT** gate · **RND** random (REV, FRZ, HLF, GAT, RND each with a LATCH: a press on, the next off) · **FLT** filter throw (K4 THRU: the break, the drums or both) · **DUB** dub echo throw. FLEXOR LAYOUT, three layers: alone R8 R16 R32 DUB ARP TRI X4 X2 ARP CHS KIL (**DUB** the dub delay, two **ARP** keys, key 5 on RISE, key 9 on CHOP; **TRI** · **X4** · **X2** the kicks in triplets, on every step, doubled; **CHS** CHAOS off / on; **KIL** the kicks, the drums or both quiet while held or latched); **SEL +** key 4 ARP, 5 REV, 6 FLT, 7 FLT, 8 RND, 9 GAT, 10 VNL; **REC +** (REC MODE BLACK KEYS: REC held or locked is a second SEL) key 4 **SPL** split on / off, 5 CHS, 6 **PEQ** the kick's PRE EQ on / off, 7 **XSB** its SUB SPLIT on / off, 8 **DRV**, 9 **DST**, 10 **KBR** kill break. CUSTOM: any function on any key, also **KCK SNR HAT CLP** (play a drum), **KDR KSN KHH KCP** (all the drums, the snare, the hat, the clap off / on), **MOT** the motions on / off, **SUB**, **SDR**. K1–K4 tune the pad held |
-| PLAY | Play / stop · HOME + PLAY: back to bar 1 |
-| SELECT | Tempo · on the pages with tabs, the tabs at the top (the KICK menu's sections, EFFECTS' slots, SONG's tabs) and ALGORITHM those below · **SEL + SELECT**: the tempo on any page · **HOME held + SELECT**: HOME's tabs |
-| SEL | **Live: SEL + K1–K4 change the kick while it plays, on any page; SEL twice locks SEL down (lit), both hands free; once more frees it.** **Tapped alone**: the shortcuts card, those that work everywhere and this page's own · **SEL ×2**: locked down, lit, for the combinations one-handed (press again: free); held or locked, the foot shows SEL + K1–K4's functions and values · **SEL + K1–K4**: four live functions you assign on EDIT › KNOBS (or all four at once on ASSIGN with a style: TERROR, EARLY NEXT GEN, HARDCORE …, or one of your own PRESET 1–4, their values too: SAVE on it stores them), each kick its own (PITCH DROP, RUMBLE, PUNCH, DRIVE, DISTO, SCREAM, DISTO +, its TYPE, SCREECH, TAIL…) · **SEL + REC** (on FX): the effect under your hands back to its start (again within 4 s: undo) · **SEL + ENV**: the drop · **SEL + ALGORITHM** the break (where ALGORITHM is already the break, HOME, BREAK, SONG, MIX, ARP: BREAK TIME NORMAL / HALF), **SEL + PRESETS** the pattern (on HOME, PATTERN, MIX, ARP, SYSTEM's MIDI / SCREEN SET / RESET: the kick, KICK 1–20) · **SEL + SEQ** copy, then paste the pattern · **SEL + ARP** in the KICK menu: copy the kick, then paste it on another (a drum's page: the drum) · **SEL + SAVE** undo · SEL alone: every combination on the strip |
-| HOME | The main page: PERFORM, GENERATOR, SPLIT (EXPERT: two breaks in one loop), CHAOS and CHAOS+ (the break scrambled by role; PRESETS its styles; EVOLVE, TARGET, WHERE, COLOR, PRINT), SHRED (breakcore moves) and, last, BRK SEQ (EXPERT: the break's kicks, snares and hats on their own sequencer, 16 patterns and built-in ones), with the **CDJ view** (the mix scrolling in, in WAVE TYPE's colours: RGB, SERATO, 3 BAND, BLUE; the playhead at the right edge); HOME held: the slices; the waveform's settings are SYSTEM's (GLO › DISPLAY: VIEW (waveform or slices), WAVE TYPE (RGB, SERATO, 3 BAND, BLUE), WAVE ZOOM, BREAK TIME (the break at half the tempo)) |
-| EDIT | **SOUNDS**. The **KICK menu**, by the kick's anatomy: P, where it opens (PRESET: the built-in kicks; SUB, PUNCH, HIT: how each is made; its second part MAKE: a BASE through a DIRT, DARK / RAW, DICE), ATTACK (HIT, PUNCH, STACK: another kick's attack), BODY (MIX, SUB, GRIT, SYNTH: DROP, HOLD, RUMBLE, ASYM, TUNE…, MACRO, OUT), TAIL (a CLEAN tail, its NOTE, CURVE, END, FILTER; BASS: GLIDE, the rawstyle REVERSE BASS; MORPH), DIST (DISTO, its wavetable, DISTO +, SCREAM, HARMONICS, SUB SPLIT, DRIVE ENV, WRECK, GLUE), EQ (the PRE EQ before the distortion, the MID EQ in it, then the kick's EQ after it), FX1 and FX2 (its two FX slots, each kick its own), MORE (KNOBS: what SEL + K1–K4 turn, ASSIGN, TOOLS: MUTATE, A/B, EDIT VIEW, DRUM VIEW ZOOM); twenty kicks, KICK 1–20 (PRESETS, on the KICK menu's pages; in its FX section PRESETS the effect, SEL + PRESETS the kick; SEL + PRESETS elsewhere a knob's function, a style), each naming the built-in it came from; the kick drawn in RGB as rekordbox or Serato do (SYSTEM › DISPLAY K2), whole or only the part edited (EDIT VIEW: KICK › MORE › TOOLS K3) (EDIT held: WAVE, CLASSIC); SELECT: the next section, ALGORITHM: the next part; EDIT again: the next sound (KICK, SNARE, HAT, CLAP); EDIT held: the classic view. **SEL + EDIT**: the next source, DRUMS (snare, hat, clap: EDIT again the next), BREAK (pitch, grain, snap, level; ALGORITHM the break) |
-| SEQ | **PATTERN** (ALGORITHM every lane, top to bottom; SELECT the views FULL, DRUMS, GROOVE (SWING, BREAK ROWS, FOLLOW); SEQ again: HOME): the sequencer: the break's steps and the drum lanes, each drum over 16, 32 or 64 steps. **A step held**: K1 NOTE (on the HAT: HH closed / OH open), K2 HITS (1–4 taps in the step), K3 COND (chance, 1:2, 2:2), K4 NUDGE. Playing, the keys follow the bar playing. **SEQ held** + key 1–4: copy the bar there; + K1: shift the lane a step; + REC: clear the drums; then SEQ again: clear the pattern. **REC** on a drum lane: tap it in |
-| ENV | **SONG** (SELECT its tabs; ENV again: HOME): TRACKS (patterns, loops, drops and each item's own break and kick; a DROP its build's kick (K1), STUTTER (K3) and what its GAP keeps (K4: the break, the drums, the echoes); ENV held: a space after the item, or the space taken out), PLAY (a radio: tune a track, press PLAY), DROP (AFTER DROP PATTERN, KICK and BREAK; PRESETS: the crash), BUILD (the build before a drop: style, sweep, riser, a gap; PRESETS: its kick), BUILD BRK (the break in the build: still or rolled), DROP BANK (DROP 1–8, each a whole drop) |
-| LFO | **MIX** (SELECT its tabs; LFO again: HOME): LEVELS (break, kick, drums; K4 **SPEAKER**: ON, USB OFF (silent while a computer is connected over USB, to record on it), OFF; the headphones always play), ROUTING (FX: the FX fader; DRUMS: around the FX (the default) or through it; DUCKS: what DUCK pushes down, BREAK, PERC or BOTH; ROLL: what the rolls take; each ARP effect's THRU is on the ARP page), MASTER (COMP, RATIO, DUCK, MAX OUT), DYNAMICS (the compressor's and the ducker's timing; D SPARE: the break's snare, hat or both left out of the DUCK, or what BRK MIX raises), FILTERS (the kind of HOME's break filter and of the drum filter: CLASSIC, SMOOTH, SOFT, RESO; RESO on both; KICK SWITCH) · **LFO held + K1–K4**: the four levels on any page |
-| FX | **EFFECTS** (SELECT the slot, ALGORITHM its part MAIN / MORE / MOD; FX again: HOME): the master FX chain: four slots (FILTER, CRUNCH, DRIVE, PUNCH, FLANGER, RING MOD, TREMOLO, REVERB, DELAY, EQ, TAPE, MB COMP, CLIP); each effect remembers its settings when you change it and back; FLEXOR's presets MAGIC EQ and MAGIC MBC after CLIP (BEGINNER: two slots, a short list) |
-| ARP | **ARP** (EXPERT: SELECT its tabs, ARP, BLACK, SEL BLACK (K4 REC MODE), REC and REC K (with REC MODE BLACK KEYS), ASSIGN (SEL + K1–K4's functions, a list by family), K4 (HOME's K4), MOTION (SEL + K1–K4 recorded into the pattern, M1–M8 and their chains), M SET; ARP again: HOME): sixteen effects over everything, one a white key (held, or LATCH: on and off); K1 the amount, K2 THRU (BREAK, KICK or THRU), K3 RATE or SWEEP, K4 LATCH · SEL + ARP: PATTERN › GROOVE (SWING) |
-| GLO | **SYSTEM** (SELECT its parts; GLO again: HOME): MIDI clock in and out (USB, TRS; in, the loop keeps to the clock's beats, started from the DAW or from PLAY), a tap tempo on the white keys, BPM FINE TUNE, and in EXPERT the METER; SETUP: 24 skins, KICK EQ (EXPERT), MODE (TUTORIAL: 30 guided steps, the buttons to press blinking; BEGINNER: the essentials (the KICK three pages, KICK, SHAPE and MIX; two FX slots and a short list; a new FM-1 asks for its mode first); EXPERT: all of it), AUTO SAVE; DISPLAY: the waves' colours, WAVE ZOOM, BREAK TIME; SCREEN FX: the screen effects, several at once (CRT, VHS, GRAIN, RGB, SHAKE, STROBE, 8-BIT, LOAF LORD's rain) (the drum filter's kind and KICK SWITCH: MIX › FILTERS; EDIT VIEW and DRUM VIEW ZOOM: KICK › MORE › TOOLS); SCREEN SET: their settings; LIGHTS: the glow and the pulse on the tempo (GLOW, PULSE, PULSE ON, STYLE); RESET: one part at a time, or, its last item, EVERYTHING (RESET ALL): K4 picks, K2 five clicks, then GLO within 5 s |
-| SAVE | Keep the settings, the patterns, the tracks and the steps |
+| White keys 1–16 | The break's slices. **Hold one and it loops**, K1–K4 its length, pitch, way and fade. On SEQ, the steps; on HOME's KICKS, sixteen rhythms of the kick; on ARP, sixteen effects |
+| Black keys 1–11 | A function each, on while held or latched, K1–K4 its settings meanwhile; another with SEL, another with REC |
+| SELECT | The tabs · with SEL, the tempo · with REC, BREAK TIME |
+| ALGORITHM | What is under the tab; a page without parts: the break · with SEL, the break · with REC, the BRK SEQ pattern |
+| PRESETS | A ready one of what you see, or the pattern · with SEL, the kick · with REC, the pattern |
+| K1–K4 | The four cards at the foot · with SEL, four settings of the kick · with REC, four more |
+| OCT− OCT+ | The break's pitch |
+| SEL, REC | Held; tapped twice, locked; tapped once, a card says all they do |
+| HOME | PERFORM · KICKS · SPLIT · BRK SEQ · CHAOS |
+| EDIT | The kick: PRESET · ATTACK · BODY · TAIL · DIST · EQ · FX; again, SNARE · HAT · CLAP; again, the BREAK |
+| SEQ | PATTERN · KICK KEYS; REC there records |
+| ENV | DROP · CHAIN; SEL + ENV, a build and the drop |
+| FX | Four effects on the break, a tab each · SPACE |
+| LFO | LEVELS · BRK MIX · DUCK · CROSS · MASTER; held, K1–K4 are the levels |
+| ARP | EFFECTS · KEYS · KNOBS |
+| GLO | SYNC · SETUP · SCREEN · RESET |
+| PLAY, SAVE | Play, stop · keep everything |
 
 ## Breaks
 
-LOAF BREAKER has 5 breaks on ALGORITHM, 2 bars each, slowest first: AMEN10 135, UPDOWN 165, AMEN19 172,
-FOCUZ 175 and AMEN14 175 (FLEXOR's choice; FOCUZ from `breaks/flexor/`; DETEST 175 in the site's library since 8 Dec
-2026), every break
+LOAF BREAKER has six breaks on ALGORITHM, 2 bars each: AMEN10 135, UPDOWN 165, AMEN19 172, FOCUZ 175, AMEN14 175 and
+SATAN 200 (FLEXOR's choice; FOCUZ and SATAN from `breaks/flexor/`), every break
 on an even grid and at the same level (-12 LUFS). [`breaks/breaks.txt`](breaks/breaks.txt) marks with `*` the ones
 built in (the bank has 400 KB); `./build.sh` builds them into `app/bank_data.h` (generated, git-ignored). The breaks
 are built in, and your own go after them, five to seven in 232 KB (0.9.32, from CHOPPAH 1.4's break manager): the site's
 [Breaks](https://flexor-r.github.io/loaf-breaker/breaks/) page (`app/site/breaks.html`) plays the breaks of
 `breaks/` (made by `tools/break_lib.py`) or a sample of yours as the FM-1 will, and writes your list over USB into two
-places of the flash (140 KB and 92 KB, outside the saves), after the five built in. The library holds 134 breaks:
+places of the flash (140 KB and 92 KB, outside the saves), after the six built in. The library holds 134 breaks:
 64 of FLEXOR's own (`breaks/flexor/`, sampled from hardcore, terror and speedcore records), 60 of Cyberworm's Amens and
 10 classics; the VST plays all of them.
 Your own snare, hat and clap too (0.9.45): the site's [Import](https://flexor-r.github.io/loaf-breaker/import/) page
 (`app/site/import.html`) trims them, fits the three in the FM-1's 8 KB for them (22.05, 16 or 11.025 kHz, IMA ADPCM)
-and writes them over USB; each drum's PRESET then has one more, the last: your sample.
+and writes them over USB; each drum's SOUND then has one more, the last: your sample.
 
 ## Building
 

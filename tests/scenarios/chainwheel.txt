@@ -71,7 +71,7 @@ expect_msg C1 STEP 3 / P4
 turn K2 1 10
 turn K3 1 10
 wait 100
-expect_msg C1 4 PATTERNS / READY TO PLAY
+expect_msg C1 4 PATTERNS / PRESETS PLAYS IT
 turn K4 6 10
 wait 200
 expect footsay 0

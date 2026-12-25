@@ -1,0 +1,384 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- LOAF BREAKER's "What moved" page (25 Dec 2026, the next LOAF BREAKER, SPEC 8.3): for whoever had 0.9.137 or older. Two
+     tables, a word typed finds its lines: it was here, it is there; the same knob, another job. tools/site_style.py puts it
+     at moved/ with the site's style and header. How a line is written, and what tests/moved_page.sh holds it to:
+     - every page and every knob 0.9.137 had (tests/moved_old.txt, read from its simulator) is found by typing its name, a row's
+       data-k holding the names its text doesn't say;
+     - every place in <b class=at> is a page of the control map (app/site/controlmap.html), which is itself held to the
+       simulator (tests/map_page.sh): a page renamed falls here;
+     - IF name / ELSE / END in comments: the switch of app/lb_layout.h of that name at 1, or not (what FLEXOR still has to say
+       yes to: the line turns by itself with the firmware). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOAF BREAKER · What moved</title>
+<meta name="description" content="You had an older LOAF BREAKER? Every page and every knob: it was here, it is there. Type a word to find it.">
+<style>/*SITE_CSS*/
+.find { position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 14px 0 12px; margin: 0 0 22px; border-bottom: 1px solid var(--line); }
+.find label { display: block; font: 700 20px/1.1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; }
+.find .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.find input { flex: 1 1 320px; max-width: 560px; min-width: 0; font: 500 19px/1.2 var(--f-body); color: var(--fg); background: var(--panel);
+  border: 1px solid var(--dim); border-radius: 2px; padding: 12px 14px; }
+.find input:focus { outline: 2px solid var(--fg); outline-offset: 1px; }
+.find .said { color: var(--dim); font-size: 15px; min-width: 9em; }
+@media (min-width: 761px) { .find { top: 96px; } }   /* (under the site's header, which stays too) */
+.first { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 30px; }
+.first div { border: 1px solid var(--line); background: var(--panel); border-radius: 3px; padding: 14px 16px 16px; }
+.first h3 { margin: 0 0 6px; font-size: 21px; }
+.first p { margin: 0; color: var(--dim); font-size: 15.5px; line-height: 1.5; }
+.first b { color: var(--fg); font-weight: 600; }
+.mv { width: 100%; border-collapse: collapse; margin: 0 0 30px; font-size: 15.5px; line-height: 1.45; table-layout: fixed; }
+.mv th { font: 600 13px/1.2 var(--f-display); letter-spacing: .14em; }
+.mv td, .mv th { padding: 10px 14px 10px 0; background: none; }
+.mv td:first-child { white-space: normal; font: inherit; color: var(--dim); }
+.mv td { color: var(--dim); overflow-wrap: break-word; }
+.mv td b { color: var(--fg); font-weight: 600; }
+.mv td:nth-child(2) { color: var(--fg); }
+.mv .was col:nth-child(1), .mv col.a { width: 31%; } .mv col.b { width: 33%; }
+.mv col.pg { width: 27%; } .mv col.kn { width: 9%; } .mv col.u { width: 25%; }
+.mv tbody th { padding: 26px 0 8px; font: 700 25px/1.1 var(--f-display); letter-spacing: .04em; color: var(--fg); text-transform: uppercase; border-bottom: 1px solid var(--dim); }
+.mv tbody th i { font-style: normal; color: var(--faint); }
+.mv .gone { color: var(--dim); }
+[hidden] { display: none !important; }
+.asked .mv + h2, .asked #first + h2 { margin-top: 0; padding-top: 0; border: 0; font-size: 26px; }   /* (the lines found, right under the word) */
+.none { border-left: 3px solid var(--fg); padding: 6px 0 6px 16px; margin: 0 0 30px; }
+@media (max-width: 760px) {
+  .first { grid-template-columns: 1fr; gap: 10px; }
+  .mv, .mv tbody, .mv tr, .mv td, .mv tbody th { display: block; width: auto; }
+  .mv colgroup, .mv thead { display: none; }
+  .mv tr { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .mv tr.gr { padding: 0; border: 0; }
+  .mv td { padding: 0 0 6px; border: 0; }
+  .mv td:last-child { padding-bottom: 0; }
+  .mv td:empty { display: none; }
+  .mv td::before { content: attr(data-l) " "; font: 600 12px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+}
+</style>
+</head>
+<body>
+<!--HEADER-->
+<div class="page">
+<main id="content">
+<div class="intro-lb"><div class="eyebrow">You had an older LOAF BREAKER</div><h1>What moved</h1>
+<p>One LOAF BREAKER for everybody now: no BEGINNER, no EXPERT, no TUTORIAL. Eight buttons, each a row of tabs, and nothing
+behind them. <b>Your kicks, patterns, splits and keys play as they did.</b> Here is where every page and every knob went.</p></div>
+
+<div class="find" role="search">
+  <label for="q">Type its old name</label>
+  <div class="row"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+    placeholder="SHRED, D+ TYPE, tempo, TRACKS ..."><span class="said" id="said" role="status"></span></div>
+</div>
+<p class="none" id="none" hidden>No line has that. Try the name the button or the card had, or look at <a href="../manual/#controls">the
+control map</a>: every page of today with its four knobs.</p>
+
+<div class="first" id="first">
+  <div><h3>SELECT walks the tabs</h3><p>On every page, HOME too. <b>The tempo is SEL + SELECT.</b> A page's button again is its
+    next tab; HOME again goes from PERFORM to KICKS and back.</p></div>
+  <div><h3>ALGORITHM, what is under them</h3><p>The parts of a tab, the rows of SEQ. Where there is nothing under the tabs it is the
+    break, as before. <b>SEL + ALGORITHM is the break on every page.</b></p></div>
+  <div><h3>REC starts on SEQ</h3><p><b>SEQ, REC, HOME</b>, and what you play is written. REC again, on any page, stops it. Held, it is
+    a second set of black keys and knobs.</p></div>
+  <div><h3>A pattern brings its sounds</h3><p>SEQ's first row, <b>P</b>: this pattern's KICK, its BREAK, its BRK SEQ. All three start on
+    SAME: your patterns play what they played.</p></div>
+  <div><h3>EDIT: kick, drums, break</h3><p>EDIT again goes to the next of the three; SELECT walks the tabs of the one you are on. The
+    first page, <b>SOUND</b>, picks a SUB, a PUNCH and a HIT.</p></div>
+  <div><h3>What didn't move</h3><p>The white keys, your black keys, SEL + K1-K4, <b>SEL + ENV</b> for the drop, <b>LFO held + K1-K4</b>
+    for the levels, OCT- and OCT+ for the pitch, SAVE and SEL + SAVE.</p></div>
+</div>
+
+<h2 id="there">It was here, it is there</h2>
+<table class="mv" id="t1">
+<colgroup><col class="a"><col class="b"><col></colgroup>
+<thead><tr><th>It was here</th><th>It is there</th><th>What changes</th></tr></thead>
+
+<tbody>
+<tr class="gr"><th colspan="3">Buttons and gestures</th></tr>
+<tr><td><b>SELECT on HOME</b>: the tempo</td><td><b class=at>SEL + SELECT</b>, on every page</td><td>SELECT alone walks HOME's tabs, as on every other page.</td></tr>
+<tr><td><b>HOME held</b>: its second page</td><td><b class=at>HOME</b>, one row of five tabs</td><td>SELECT walks it. HOME held + SELECT is SELECT.</td></tr>
+<tr><td><b>A button again</b>: its other page, 1/2 or 2/2</td><td>The button again: the <b>next tab</b></td><td>FX and SEQ don't go back to HOME any more: HOME does.</td></tr>
+<tr><td><b>REC on HOME</b>, or on KICKS: record what you play</td><td><b class=at>SEQ</b>, REC, then HOME</td><td>It goes on recording on every page until REC is pressed again. REC alone on another page writes nothing: it shows its card.</td></tr>
+<tr><td><b>REC MODE</b>: CLASSIC or BLACK KEYS</td><td>Both, always</td><td>Tapped on SEQ, REC records. Held, it is the second set of black keys and knobs.</td></tr>
+<tr><td><b>FX held</b>: every effect to 0 % or back to 100 %</td><td><b class=at>SEL + FX</b>, off the FX pages</td><td>The whole chain silent, again back as it was. The FX fader doesn't move.</td></tr>
+<tr><td><b>FX held + ALGORITHM</b>: move an effect along the chain</td><td><a href="../editor/">The Studio</a>, FX</td><td>The order you had plays.</td></tr>
+<tr><td><b>SEQ held + a white key 1-4</b>: copy a bar</td><td><b class=at>SEL + ARP</b> on SEQ, then again on another bar</td><td>Into another pattern too, with each step's ROLL, CHANCE, NUDGE and note.</td></tr>
+<tr><td><b>SEQ held + K1</b>: a row a step later</td><td><b class=at>SEQ › PATTERN</b>, K2 ROTATE</td><td></td></tr>
+<tr><td><b>SEQ held + REC</b>: every drum row cleared</td><td><b class=at>SEL + REC</b>, a row at a time</td><td>SEL + SAVE takes it back.</td></tr>
+<tr><td><b>EDIT held</b>: RGB, WAVE, CLASSIC</td><td>One picture, in colour</td><td>Its colours: <b class=at>GLO › SCREEN</b>, K2 WAVES.</td></tr>
+<tr><td><b>SEL + EDIT</b>: the next sound</td><td><b class=at>EDIT</b> again; <b class=at>SEL + EDIT</b> is the break's page at once</td><td>SEL + EDIT again goes back where you were.</td></tr>
+<tr><td><b>SEL + ARP on SEQ</b>: GROOVE</td><td><b class=at>SEQ › PATTERN</b>, row P, K4 SWING</td><td>SEL + ARP copies there now.</td></tr>
+<tr><td><b>A white key held + FX</b>: SLICE FX, an effect on one slice</td><td class="gone">Gone</td><td>One you had saved still plays. In its place: a black key, or <b class=at>ARP › EFFECTS</b>.</td></tr>
+<tr><td><b>A black key held</b>: its own picture, ROLL VIEW</td><td>The page stays and keeps moving</td><td>The four cards are the key's while you hold it. VNL keeps its record.</td></tr>
+<tr><td><b>ENV held</b>, <b>SEL + PLAY</b> on TRACKS</td><td class="gone">Gone with TRACKS</td><td></td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">BEGINNER, EXPERT, the TUTORIAL</th></tr>
+<tr data-k="SETUP"><td><b>MODE</b> (SYSTEM › SETUP): <b>BEGINNER</b>, <b>EXPERT</b></td><td>One LOAF BREAKER</td><td>Every button opens on a page that does something at once.</td></tr>
+<tr><td>The <b>TUTORIAL</b></td><td>Hints on the screen: <b class=at>GLO › SETUP</b>, K4 HINTS</td><td>And <a href="../start/">Start in 5 minutes</a>, on this site.</td></tr>
+<tr data-k="KICK"><td>BEGINNER, the kick's first page: <b>PRESET, DISTO, SUB DRIVE, DRIVE</b></td><td>PRESET: <b class=at>EDIT › KICK › PRESET › SOUND</b>. The other three: <b class=at>EDIT › KICK › DIST › DRIVE</b></td><td></td></tr>
+<tr><td>BEGINNER, <b>DIST</b>: SCREAM, D+ DRIVE, D+ TYPE, WRECK</td><td><b class=at>EDIT › KICK › DIST</b>: SCREAM, DISTO (GAIN), DRIVE (TYPE), WRECK</td><td>Four parts of one tab: ALGORITHM.</td></tr>
+<tr><td>BEGINNER, <b>SHAPE</b>: P DROP, DROP TIME, TAIL, TAIL MODE</td><td><b class=at>EDIT › KICK › BODY › PITCH</b> (DROP, TIME), <b class=at>EDIT › KICK › TAIL › TAIL</b> (DECAY, MODE)</td><td></td></tr>
+<tr><td>BEGINNER, <b>TONE</b>: TUNE, PUNCH, RUMBLE, REV BASS</td><td><b class=at>EDIT › KICK › BODY › PITCH</b> (TUNE), <b class=at>EDIT › KICK › ATTACK › PUNCH</b>, <b class=at>EDIT › KICK › BODY › BASS</b></td><td></td></tr>
+<tr data-k="XSUB SUB SPLIT"><td>BEGINNER, <b>SCULPT</b>: PRE LOW, PRE MID, PRE HIGH, XSUB</td><td><b class=at>EDIT › KICK › EQ › PRE EQ</b> (K4 picks the BAND), <b class=at>EDIT › KICK › DIST › XSUB</b></td><td></td></tr>
+<tr><td>BEGINNER, <b>EQ</b>: LOW, MID, HIGH, LEVEL</td><td><b class=at>EDIT › KICK › EQ › KICK EQ</b></td><td>K4 picks the BAND; on ALL, K1 is the LEVEL.</td></tr>
+<tr><td>BEGINNER, <b>MIX</b>: SUB, PUNCH, GRIT, CLICK</td><td>Each one's own LEVEL: <b class=at>EDIT › KICK › BODY › SUB</b>, <b class=at>EDIT › KICK › ATTACK › PUNCH</b>, <b class=at>EDIT › KICK › ATTACK › HIT</b></td><td>GRIT: in <b class=at>EDIT › KICK › PRESET › MORE</b>.</td></tr>
+<tr><td>BEGINNER, <b>BRK SEQ</b>'s K1 PRESET</td><td><b class=at>HOME › BRK SEQ</b>, PRESETS</td><td>K1 is LENGTH now.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">HOME <i>it was LIVE</i></th></tr>
+<tr data-k="GENERATOR"><td><b>GENERATOR</b> (GEN): CMPLX (COMPLEXITY), ANCHOR, ROLL, FILL</td><td><b class=at>HOME › CHAOS</b>, its last part, GENERATOR</td><td>There while one plays in what you had saved. CMPLX and FILL both at 0, it leaves for good: CHAOS and its FILL do more.</td></tr>
+<tr><td><b>DISPLAY</b> (DISP): VIEW, WAVE TYPE, WAVE ZOOM, BREAK TIME</td><td><b class=at>GLO › SCREEN</b> (WAVES, ZOOM)</td><td>VIEW is SEL + HOME; BREAK TIME is REC + SELECT, or <b class=at>EDIT › BREAK</b>, K4.</td></tr>
+<tr><td><b>SPLIT</b>'s DISPO</td><td><b class=at>HOME › SPLIT</b>, K3 A / B</td><td>The same list, the same place.</td></tr>
+<tr data-k="SPLIT +"><td><b>SPLIT+</b> (SPL+): BAR OF A, BAR OF B</td><td><b class=at>HOME › SPLIT</b>, PRESETS: A1+B1, A1+B2, A2+B1, A2+B2</td><td>The SPL key held has them on K2, BARS.</td></tr>
+<tr data-k="SPL+ SPLIT +"><td><b>SPLIT+</b>: CHANGE</td><td><b class=at>EDIT › BREAK</b>, K2 CHANGE</td><td></td></tr>
+<tr data-k="SPL+ SPLIT +"><td><b>SPLIT+</b>: B LEVEL</td><td><a href="../editor/">The Studio</a>, HOME, SPLIT</td><td>What you had set still plays.</td></tr>
+<tr><td><b>CHAOS</b>: CHAOS, MATH, ROLLS, SEED</td><td><b class=at>HOME › CHAOS › HOW MUCH</b></td><td>MATH has no knob: PRESETS' twelve styles still set it.</td></tr>
+<tr><td><b>CHAOS+</b> (CHS+): EVOLVE, TARGET, WHERE</td><td><b class=at>HOME › CHAOS › WHERE</b></td><td>The same three knobs.</td></tr>
+<tr data-k="CHS+"><td><b>CHAOS+</b>: COLOR</td><td><b class=at>HOME › CHAOS › HOW MUCH</b>, K2 TWIST</td><td>Pitches some of the hits, cuts some short.</td></tr>
+<tr data-k="CHS+"><td><b>CHAOS+</b>: SHIFT, PRINT</td><td class="gone">Gone</td><td>The styles still set SHIFT. A SEED plays the same every loop: note its number.</td></tr>
+<tr><td><b>SHRED</b>: MOVE, EVERY, LENGTH, WHERE</td><td><b class=at>HOME › CHAOS › FILL</b></td><td>The same four knobs: MOVE is FILL, WHERE is LANDS.</td></tr>
+<tr><td><b>BRK SEQ</b> (BSQ): a preset loaded, <b>LOAD</b> on REC + PRESETS</td><td><b class=at>HOME › BRK SEQ</b>, PRESETS</td><td>A ready one is this pattern's as soon as you pick it. Change it, and it is yours in the first empty BP.</td></tr>
+<tr data-k="VARY GAPS PICK BSQ"><td><b>BRK SEQ</b>, row MIX: <b>COPY</b> (CLR CPY)</td><td><b class=at>SEL + ARP</b> on BRK SEQ, then again on another BP</td><td>K4 there is CLEAR alone.</td></tr>
+<tr data-k="GATE BRK FLT DRUM FLT SUB DECAY LATCH KICK KEYS BREAK B B PITCH"><td><b>PERFORM, KICKS, SPLIT</b>: their other knobs</td><td><b class=at>HOME</b>, the same names</td><td>Nothing.</td></tr>
+<tr data-k="LENGTH HITS ROTATE RATE EFFECT VARY GAPS PICK BSQ BRK FLT DRUM FLT"><td><b>BRK SEQ</b>: its five rows</td><td><b class=at>HOME › BRK SEQ</b>, ALGORITHM</td><td>The same rows, the same knobs.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">EDIT, the kick <i>it was SOUNDS</i></th></tr>
+<tr><td><b>P</b>, the first tab: PRESET</td><td><b class=at>EDIT › KICK › PRESET › SOUND</b>, K1</td><td>OWN at its left end gives your kick back.</td></tr>
+<tr data-k="LEVEL PITCH DECAY TONE EFFECT PRESET WET"><td><b>ATTACK, CLICK</b> and <b>CFX</b> (CLICK FX)</td><td><b class=at>EDIT › KICK › ATTACK › HIT</b></td><td>Its effect: <b class=at>EDIT › KICK › PRESET › MORE</b>, HIT FX.</td></tr>
+<tr data-k="LEVEL PITCH DECAY TONE EFFECT PRESET WET"><td><b>ATTACK, PUNCH</b> and <b>PFX</b> (PUNCH FX)</td><td><b class=at>EDIT › KICK › ATTACK › PUNCH</b></td><td>K4 is its DRIVE. Its TONE and its other effects: MORE.</td></tr>
+<tr data-k="CROSS FADE SOLO"><td><b>ATTACK, STACK</b>: another kick's attack</td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, STACK</td><td>While a kick uses it, it has its page at the end of TAIL.</td></tr>
+<tr data-k="LEVEL TYPE PITCH LENGTH"><td><b>ATTACK, TOK</b></td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, TOK</td><td>While a kick uses it, it has its page at the end of ATTACK.</td></tr>
+<tr><td><b>BODY, MIX</b>: SUB, PUNCH, GRIT, CLICK</td><td>Each one's own LEVEL: <b class=at>EDIT › KICK › BODY › SUB</b>, <b class=at>EDIT › KICK › ATTACK › PUNCH</b>, <b class=at>EDIT › KICK › ATTACK › HIT</b></td><td></td></tr>
+<tr data-k="LEVEL PITCH DECAY TONE EFFECT PRESET WET"><td><b>BODY, SUB</b> and <b>SFX</b> (SUB FX)</td><td><b class=at>EDIT › KICK › BODY › SUB</b></td><td>Its effect as a DRIVE is SUB DRIVE, <b class=at>EDIT › KICK › DIST › DRIVE</b>, K3. Another one: MORE, SUB FX.</td></tr>
+<tr data-k="LEVEL PITCH DECAY TONE EFFECT PRESET WET"><td><b>BODY, GRIT</b> and <b>GFX</b> (GRIT FX)</td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, GRIT and GRIT FX</td><td>While a kick uses it, GRIT has its page at the end of BODY.</td></tr>
+<tr><td><b>BODY, SYNTH</b>: DROP, TIME, SHAPE, HOLD</td><td><b class=at>EDIT › KICK › BODY › PITCH</b> (DROP, TIME), <b class=at>EDIT › KICK › BODY › SHAPE</b> (SHAPE, HOLD)</td><td></td></tr>
+<tr><td><b>BODY, SYN+</b> (SYNTH +): RUMBLE, LENGTH, ASYM, TUNE</td><td><b class=at>EDIT › KICK › BODY › BASS</b> (RUMBLE, LENGTH), <b class=at>EDIT › KICK › BODY › SHAPE</b> (ASYM), <b class=at>EDIT › KICK › BODY › PITCH</b> (TUNE)</td><td></td></tr>
+<tr data-k="SUB PUNCH GRIT"><td><b>BODY, MACRO</b>: INTENSITY</td><td><b class=at>EDIT › KICK › DIST › DRIVE</b>, K1 DRIVE</td><td>MACRO's three others turned knobs that each have their own page.</td></tr>
+<tr data-k="PRESET"><td><b>BODY, OUT</b>: VOLUME, DISTO, SCREAM, COPY</td><td>VOLUME: <b class=at>EDIT › KICK › PRESET › LEVEL</b>, K1 ALL KICKS</td><td>SEL + ARP copies a kick, again on another number pastes it.</td></tr>
+<tr><td><b>TAIL</b>: MODE, NOTE, CURVE, END</td><td><b class=at>EDIT › KICK › TAIL › TAIL</b> (MODE), <b class=at>EDIT › KICK › BODY › PITCH</b> (NOTE), <b class=at>EDIT › KICK › TAIL › END</b></td><td>CURVE: MORE, PITCH.</td></tr>
+<tr data-k="TAIL +"><td><b>TAIL+</b>: FILTER, F TIME, DRIVE, SPLIT AT, DIRT RISE, CHOP AT</td><td><b class=at>EDIT › KICK › TAIL › END</b> (FILTER, F TIME), <b class=at>EDIT › KICK › TAIL › TAIL</b> (DRIVE and the mode's own)</td><td></td></tr>
+<tr><td><b>TAIL, BASS</b>: GLIDE, REV BASS, START, CURVE</td><td><b class=at>EDIT › KICK › BODY › BASS</b> (REV BASS, START)</td><td>GLIDE: MORE, PITCH. The CURVE of REV BASS: MORE.</td></tr>
+<tr><td><b>TAIL, MORPH</b>: CLEAN SUB (C SUB), MORPH, TO KICK</td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, CLEAN</td><td></td></tr>
+<tr data-k="TAIL GATE"><td><b>TAIL, GATE</b>: DIVISION, LENGTH, FADE IN</td><td><b class=at>EDIT › KICK › TAIL › GATE</b></td><td>K4 there is ROLL SUB.</td></tr>
+<tr><td><b>DISTO</b>: AMOUNT, SUB, FIZZ, SUSTAIN</td><td><b class=at>EDIT › KICK › DIST › DRIVE</b>, K4 DISTO; <b class=at>EDIT › KICK › DIST › DISTO</b> (KEEP SUB, FIZZ)</td><td>SUSTAIN: MORE.</td></tr>
+<tr data-k="DISTO+ DRIVE TYPE SCREECH TAIL"><td><b>DISTO +</b> (D+): D+ DRIVE, D+ TYPE, D+ SCREECH (SCRCH), D+ TAIL</td><td>TYPE: <b class=at>EDIT › KICK › DIST › DRIVE</b>, K2. GAIN and SCREECH: <b class=at>EDIT › KICK › DIST › DISTO</b></td><td>D+ TAIL: MORE, SUSTAIN.</td></tr>
+<tr data-k="WAVETABLE DRIVE"><td><b>WT</b>, the wavetable: POSITION, SCAN, TABLE</td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, WAVE</td><td>While a kick uses it, it has its page at the end of DIST. A kick on FAT, FOLD or DIGITAL plays; the wheel no longer offers them.</td></tr>
+<tr data-k="AMOUNT"><td><b>SCREAM</b> (SCR): SUB, SCREAM, PUSH</td><td><b class=at>EDIT › KICK › DIST › SCREAM</b></td><td>AMOUNT on K1; the others are HIT, FADE and TAME now. KEEP SUB, FROM and PUSH are in MORE.</td></tr>
+<tr data-k="2ND 3RD 4TH 5TH X FREQ SUB LEVEL SUB DIRT SUB DECAY"><td><b>HARMONICS</b>, <b>SUB SPLIT</b></td><td><b class=at>EDIT › KICK › DIST › HARM</b>, <b class=at>EDIT › KICK › DIST › XSUB</b></td><td>The same knobs under shorter names.</td></tr>
+<tr data-k="MODE DEPTH TIME TARGET"><td><b>DRIVE ENV</b> (D ENV)</td><td><b class=at>EDIT › KICK › PRESET › MORE</b>, DRIVE ENV</td><td>While a kick uses it, it has its page at the end of DIST.</td></tr>
+<tr data-k="TYPE AMOUNT TONE MIX"><td><b>WRECK</b>: SUB OCT, RING, BIAS</td><td><b class=at>EDIT › KICK › DIST › WRECK</b></td><td>A kick that has one of the three plays it; the wheel offers GABBER, DESK, TAPE, BITS, DECIMATE, DIODE and STAGES.</td></tr>
+<tr><td><b>GLUE</b></td><td><b class=at>EDIT › KICK › DIST › LAST</b></td><td></td></tr>
+<tr data-k="PRE LOW PRE MID PRE HIGH EQ LOW EQ MID EQ HIGH DB FREQ Q LEVEL"><td><b>EQ</b>: PRE L, PRE M, PRE H · EQ L, EQ M, EQ H, one page a band, RESET</td><td><b class=at>EDIT › KICK › EQ › PRE EQ</b> and <b class=at>EDIT › KICK › EQ › KICK EQ</b></td><td>One page each: K4 picks the BAND. SEL + REC puts it flat.</td></tr>
+<tr data-k="FX 1 FX 2"><td><b>FX1</b>, <b>FX2</b>: two tabs</td><td><b class=at>EDIT › KICK › FX</b>, two parts</td><td>PRESETS picks EMPTY, DRIVE, CRUNCH, EQ or COMP. Another effect you had plays and keeps its name.</td></tr>
+<tr data-k="DRIVE SCREAM SCRCH DISTO"><td><b>MORE</b>: KNOBS, ASSIGN, K1, K2, K3, K4 (SET), a STYLE</td><td><b class=at>ARP › KNOBS › SEL +</b></td><td>Every function by its name. <b>PRESET 1-4</b>, your own sets of four, are gone: each kick keeps its four.</td></tr>
+<tr><td><b>MORE, TOOLS</b>: MUTATE, A/B, EDIT VIEW, DRUM ZOOM</td><td>MUTATE: <b class=at>EDIT › KICK › PRESET › MAKE</b>, K4 DICE</td><td>To compare two kicks: SEL + ARP copies yours to another number, SEL + PRESETS goes from one to the other.</td></tr>
+<tr><td><b>MORE, LEVEL</b>: TARGET, MATCH, MATCH ALL, TRIM</td><td><b class=at>EDIT › KICK › PRESET › LEVEL</b>, K2 AUTO GAIN</td><td>It brings your twenty kicks closer in level by itself, as much as you want. A TRIM you had set plays, on K3.</td></tr>
+<tr data-k="STAGE GO TO"><td><b>MORE, CPU</b>: what each stage costs, ON / OFF</td><td class="gone">Gone</td><td>A stage you had switched off stays off, and its page says so: turn any of its knobs.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">EDIT, the drums and the break</th></tr>
+<tr data-k="SN HH CP METAL/NZ METAL NOISE CUT SPREAD"><td><b>SNARE, HAT, CLAP</b>: P (PRESET, FX, LEVEL, DECAY), SOUND (LEVEL, TUNE, DECAY, TONE), SHAPE (SNAP, DRIVE, DIRT)</td><td><b class=at>EDIT › SNARE › SOUND</b> and <b class=at>EDIT › SNARE › SHAPE</b>; HAT and CLAP the same</td><td>PRESETS is a whole kit now: the three drums together.</td></tr>
+<tr data-k="SNARE HAT CLAP DRY SN HH CP"><td>The <b>FX</b> of a drum: ROOM, CRUSH, SMASH, BITS</td><td>In the ready ones that have it: SHRAP CRUSH, CONCR SMASH, GABBER BITS ...</td><td>What you had plays.</td></tr>
+<tr data-k="SNARE HAT CLAP OH DECAY SN HH CP"><td><b>SPACE</b>: DROP, TIME, LIFT (the hat's OH LEVEL)</td><td><a href="../editor/">The Studio</a>, EDIT, DRUMS</td><td>What you had plays. OH DECAY is on <b class=at>EDIT › HAT › SHAPE</b>.</td></tr>
+<tr data-k="SNARE HAT CLAP SN HH CP"><td><b>SPACE</b>: ROOM</td><!--IF LAY_NO_ROOM--><td class="gone">Gone: a drum with ROOM is dry</td><td>The room of a sample of yours stays in it.</td><!--ELSE--><td><a href="../editor/">The Studio</a>, EDIT, DRUMS</td><td>What you had plays.</td><!--END--></tr>
+<tr data-k="CRACK CR TONE CR TIME RIM WAVE PITCH 2 B DECAY MIX 2 WIDTH RING RING HZ N DECAY CLAP CL TUNE SPREAD CL DECAY DELAY CL TONE BURSTS GLUE GATE FADE HOLD CURVE STYLE MUTATE CLAP IN DETUNE VOICES BAND RESO LOW PASS GRIT PING SHIMMER RATE SWEEP SW TIME RESET SHAPE FIRST BAND 2 B2 MIX SLAP THUMP TH TUNE TH DECAY TAIL METAL FILTER MOVE BODY NOISE"><td>The <b>LABs</b>: SNARE LAB, HAT LAB, CLAP LAB, and <b>MAKE</b></td><!--IF LAY_NO_LAB--><td class="gone">Gone: a drum built in a LAB plays the sound it was built on</td><!--ELSE--><td class="gone">Gone: a drum you built there plays as you made it</td><!--END--><td>In their place: the break's own snare, hat and ghost note, twenty ready snares, your samples, and SHAPE.</td></tr>
+<tr><td><b>BREAK</b>: PITCH</td><td><b class=at>OCT- OCT+</b>, on every page</td><td>Large on <b class=at>EDIT › BREAK</b>. Both at once: 0.</td></tr>
+<tr><td><b>BREAK</b>: GRAIN</td><td><b class=at>EDIT › BREAK</b>, K1 STRETCH</td><td>Its left end, SPEED: the pitch follows the tempo.</td></tr>
+<tr><td><b>BREAK</b>: LEVEL</td><td><b class=at>LFO › LEVELS</b>, K1 BREAK</td><td></td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">SEQ <i>it was PATTERN</i></th></tr>
+<tr><td><b>SCENE</b> (the tab P1+BP1)</td><td><b class=at>SEQ › PATTERN</b>, its first row, P</td><td>ALGORITHM up from the kick.</td></tr>
+<tr data-k="FILL KICK SOUND CLR 4X4 CLR/4X4 LENGTH"><td><b>BAR</b>, <b>LANE</b>, <b>FULL</b></td><td><b class=at>SEQ › PATTERN</b></td><td>The map of all the bars at the top, the bar in hand large under it.</td></tr>
+<tr><td><b>FILL</b>, <b>CLR / 4X4</b></td><td><b class=at>SEQ › PATTERN</b>, K1 HITS and K3 BEAT</td><td></td></tr>
+<tr><td>A drum row's K2: its <b>SOUND</b>, its <b>KICK</b></td><td><b class=at>EDIT</b> on that row opens its sound; the kick is row P's K1</td><td>K2 is ROTATE.</td></tr>
+<tr><td>A step held: <b>HITS</b>, <b>COND</b></td><td><b class=at>SEQ › PATTERN</b>, a step held: ROLL, CHANCE</td><td>Hold several, turn once.</td></tr>
+<tr><td><b>STEP</b>: STEP, SLICE, ROLL, CLEAR</td><td><b class=at>SEQ › PATTERN</b>, a BRK row, REC on, stopped</td><td>Each white key writes its slice and goes to the next step; the last black key writes a silence.</td></tr>
+<tr><td><b>GROOVE</b>: SWING, FOLLOW</td><td><b class=at>SEQ › PATTERN</b>, row P, K4 SWING</td><td>The page always follows what plays.</td></tr>
+<tr data-k="BANK GRID RESET"><td><b>KICK KEYS</b>: SHIFT</td><td><b class=at>SEQ › KICK KEYS</b>, K3 ROTATE</td><td></td></tr>
+<tr data-k=""><td><b>LENGTH</b>, a step held with <b>NUDGE</b></td><td><b class=at>SEQ › PATTERN</b></td><td>The same knobs.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">ENV <i>it was SONG</i></th></tr>
+<tr data-k="TRACK SONG"><td><b>TRACKS</b> (KICK, PUT, LOOPS, BREAK) and <b>PLAY</b> (TRACK, FROM, END): written songs</td><td><b class=at>ENV › CHAIN</b></td><td><b>A song you wrote doesn't play any more; its patterns do.</b> A pattern has its own kick and break now, and THEN says what comes after a chain. P1 x4, P2 x4, a drop, P3 x8 is: C1 = P1 P1 P1 P1 P2 P2 P2 P2, THEN DROP; C2 = P3 eight times.</td></tr>
+<tr><td><b>DROP</b>: BUILD, AFTER PAT, AFTER KICK, AFTER BRK</td><td><b class=at>ENV › DROP › BUILD</b> (BARS) and <b class=at>ENV › DROP › AFTER</b></td><td></td></tr>
+<tr><td><b>BUILD</b>: STYLE, SWEEP, RISER, GAP</td><td><b class=at>ENV › DROP › BUILD</b> (ROLL, GAP) and <b class=at>ENV › DROP › SOUND</b> (SWEEP, RISER)</td><td></td></tr>
+<tr><td><b>BUILD BRK</b>: BREAK, ROLL FROM, GAP KEEPS</td><td><b class=at>ENV › DROP › BUILD</b>, K3 BREAK; <b class=at>ENV › DROP › SOUND</b>, K3 GAP KEEPS</td><td>K3 BREAK holds both: PLAYS ON, ROLLS, ROLLS 1/2, ROLLS 1/4.</td></tr>
+<tr data-k="BUILD STYLE AFTER PAT"><td><b>DROP BANK</b></td><td><b class=at>ENV › DROP</b>, PRESETS: DROP 1-8</td><td></td></tr>
+<tr data-k="CHAIN STEP"><td><b>BRK CHAIN</b>: BRK PAT</td><td><b class=at>ENV › CHAIN</b>, K1 past C8: B1-B8</td><td></td></tr>
+<tr data-k=""><td><b>CHAIN</b>: CHAIN, STEP, PATTERN</td><td><b class=at>ENV › CHAIN</b></td><td>The same three, and THEN on K4.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">FX <i>it was EFFECTS</i></th></tr>
+<tr><td>Tabs <b>1 2 3 4</b></td><td>The four slots by the name of what is in them</td><td>Then SPACE: an echo and a reverb for the break.</td></tr>
+<tr><td><b>FILTER, PUNCH, FLANGER, RING MOD, TREMOLO, REVERB, DELAY, TAPE, CLIP</b> on PRESETS</td><td>PRESETS offers EMPTY, DRIVE, CRUNCH, EQ, COMP</td><td>One you had in a slot plays, its knobs work, and it is past the end of the wheel. For the break: <b class=at>FX › SPACE</b>, <b class=at>ARP › EFFECTS</b>, the filters of <b class=at>HOME › PERFORM</b>.</td></tr>
+<tr><td><b>MORE</b> and <b>MOD</b> (ALGORITHM): EXTRA settings, RATE, DEPTH, SHAPE, TARGET</td><td><a href="../editor/">The Studio</a>, FX</td><td>What you had plays. DRIVE's SHAPE is on its K2.</td></tr>
+<tr data-k="MAGIC MBC"><td><b>MB COMP</b>: the three bands' pages, THRESH, RATIO, ATTACK, RELEASE, X-OVER</td><td><a href="../editor/">The Studio</a>, FX</td><td>What you had plays. On the FM-1, <b class=at>FX › COMP</b> has how much of each band.</td></tr>
+<tr data-k="DRIVE GAIN SHAPE TONE MIX CRUNCH BITS RATE FILTER CUTOFF RESO MODE FLANGER DEPTH FEEDBK RING MOD FREQ SPREAD EQ LOW MID HIGH"><td>An effect's own four knobs</td><td><b class=at>FX</b>, on its tab</td><td>The same.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">LFO <i>it was MIX</i></th></tr>
+<tr><td><b>LEVELS</b>: PERC, SPEAKER</td><td><b class=at>LFO › LEVELS</b>, K3 DRUMS; <b class=at>GLO › SETUP</b>, K2 SPEAKER</td><td>K4 is the FX fader.</td></tr>
+<tr><td><b>ROUTING</b>: FX, DUCKS</td><td><b class=at>LFO › LEVELS</b>, K4 FX; <b class=at>LFO › DUCK</b>, K3 TAKES</td><td></td></tr>
+<tr><td><b>ROUTING</b>: ROLL</td><td><b class=at>ARP › KEYS</b>, K4 ROLLS, on an R8, R16 or R32 key</td><td></td></tr>
+<tr><td><b>ROUTING</b>: DRUMS (AROUND FX, THRU FX)</td><td><a href="../editor/">The Studio</a>, LFO, MASTER</td><td>What you had plays.</td></tr>
+<tr><td><b>MASTER</b>: DUCK</td><td><b class=at>LFO › DUCK</b>, K1</td><td></td></tr>
+<tr data-k="COMP"><td><b>MASTER</b>: RATIO. <b>DYNAMICS</b>: C ATTACK, C RELEASE</td><td><a href="../editor/">The Studio</a>, LFO, MASTER</td><td>What you had plays.</td></tr>
+<tr><td><b>DYNAMICS</b>: D RELEASE, D SPARE</td><td><b class=at>LFO › DUCK</b>, K2 RELEASE and K3 TAKES</td><td>TAKES holds DUCKS and D SPARE: ALL, BREAK, NO SNARE, or the break's lows alone.</td></tr>
+<tr><td><b>FILTERS</b>: BREAK FLT, DRUM FLT, RESO</td><td><b class=at>LFO › MASTER</b>, K3 FILTERS and K4 RESO</td><td>One kind for the two filters. Two different ones you had stay until you turn it.</td></tr>
+<tr><td><b>FILTERS</b>: KICK SW</td><td><a href="../editor/">The Studio</a>, LFO, MASTER</td><td>What you had plays.</td></tr>
+<tr data-k="KICK SNARE HAT AMOUNT LENGTH RETURN"><td><b>BRK MIX</b>'s ACTIVE, <b>CROSS</b>'s ON</td><td><b class=at>LFO › BRK MIX</b> and <b class=at>LFO › CROSS</b>, K4 WHEN</td><td></td></tr>
+<tr data-k="MASTER LEVELS"><td><b>COMP, MAX OUT</b>, the levels of BREAK and KICK</td><td><b class=at>LFO › MASTER</b>, <b class=at>LFO › LEVELS</b></td><td>The same.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">ARP</th></tr>
+<tr><td><b>ARP</b>: THRU</td><td><b class=at>ARP › EFFECTS</b>, K2 TAKES</td><td></td></tr>
+<tr><td><b>BLACK</b>: PRESET, KEY, EFFECT</td><td><b class=at>ARP › KEYS › PLAIN</b></td><td>LAYOUT, KEY, FUNCTION. Your own, CUSTOM, is called YOURS.</td></tr>
+<tr data-k="KEY SEL +"><td><b>SEL BLACK</b>, and <b>REC</b> with REC MODE on BLACK KEYS</td><td><b class=at>ARP › KEYS › SEL +</b>, <b class=at>ARP › KEYS › REC +</b></td><td></td></tr>
+<tr data-k="SEL+K1 SEL+K2 SEL+K3 SEL+K4 K1 K2 K3 K4"><td><b>ASSIGN</b>, <b>REC K</b>, <b>HOME K4</b></td><td><b class=at>ARP › KNOBS</b>, three parts</td><td></td></tr>
+<tr data-k="REC LANE CLEAR"><td><b>MOTION</b> and <b>M SET</b> (LENGTH, RESTART, REC MODE, COPY)</td><td><b class=at>ARP › MOTION</b>, two parts</td><td>The tab is there while one of your patterns has a motion. A first one is recorded from <a href="../editor/">the Studio</a>.</td></tr>
+<tr><td>The keys' functions <b>HRM, SCK, D+, DEN, PNC, GRT, HIT, SUB, MOT</b></td><td>On the key that has one, until you turn its FUNCTION</td><td>The other forty-four are on K3's wheel.</td></tr>
+<tr><td>An ARP key's own <b>ON / OFF</b> (FX pressed while it is held)</td><td class="gone">Gone</td><td>A key you had switched off says so when you press it: hold it and turn K1.</td></tr>
+<tr data-k="RATE RETURN"><td><b>ARP</b>: AMOUNT, SWEEP, LATCH</td><td><b class=at>ARP › EFFECTS</b></td><td>The same.</td></tr>
+</tbody>
+
+<tbody>
+<tr class="gr"><th colspan="3">GLO <i>it was SYSTEM</i></th></tr>
+<tr><td><b>MIDI</b>: CLOCK IN, CLOCK OUT, BPM FINE</td><td><b class=at>GLO › SYNC</b></td><td>The white keys tap the tempo there, as before.</td></tr>
+<tr><td><b>MIDI</b>: NOTES IN on PRESETS, its channel on ALGORITHM</td><td><b class=at>GLO › SYNC</b>, K3 NOTES IN</td><td>One knob for both: OFF, ALL, DRUMS, CH 1-16.</td></tr>
+<tr><td><b>MIDI</b>: METER</td><td class="gone">Gone</td><td>If there is too much at once for the FM-1, it says so by itself.</td></tr>
+<tr><td><b>SETUP</b>: SKIN</td><td><b class=at>GLO › SCREEN</b>, K1</td><td></td></tr>
+<tr><td><b>SETUP</b>: KICK EQ, OFF for every kick</td><td class="gone">Gone</td><td><b class=at>EDIT › KICK › EQ › KICK EQ</b> is each kick's own.</td></tr>
+<tr><td><b>SETUP</b>: 2ND CORE on PRESETS</td><td class="gone">Always on</td><td>If you had it OFF: <b class=at>GLO › RESET</b>, KEYS AND KNOBS puts it back on.</td></tr>
+<tr><td><b>LIGHTS</b>: GLOW, PULSE, PULSE ON, STYLE</td><td><b class=at>GLO › SETUP</b>, K1 LIGHTS</td><td>OFF, GLOW 1-7, PULSE. A mix of the four you had stays, called YOURS, until you turn it.</td></tr>
+<tr><td><b>DISPLAY</b>: WAVE TYPE, WAVE ZOOM</td><td><b class=at>GLO › SCREEN</b>, K2 WAVES and K3 ZOOM</td><td></td></tr>
+<tr><td><b>DISPLAY</b>: VIEW, waveform or slices</td><td><b class=at>SEL + HOME</b> on PERFORM</td><td>On KICKS and BRK SEQ too: their other view.</td></tr>
+<tr><td><b>SCREEN FX</b>: EFFECT, ON / OFF, ROLL VIEW</td><td><b class=at>GLO › SCREEN</b>, K4 EFFECT</td><td>Or the white keys 1-8 there: several at once.</td></tr>
+<tr><td><b>SCREEN SET</b>: AMOUNT, KICK, DROP, LENGTH</td><td class="gone">Gone</td><td>What you had plays, until <b class=at>GLO › RESET</b>, KEYS AND KNOBS.</td></tr>
+<tr><td><b>RESET</b>: twenty-one things</td><td><b class=at>GLO › RESET</b>: eight</td><td>THIS KICK, ALL KICKS, THE DRUMS, FX AND MIX, KEYS AND KNOBS, READY SCENES, WIPE MEMORY, EVERYTHING. The page says what each takes before you confirm.</td></tr>
+<tr data-k="SETUP"><td><b>AUTO SAVE</b></td><td><b class=at>GLO › SETUP</b>, K3</td><td>The same, one knob to the left.</td></tr>
+</tbody>
+</table>
+
+<h2 id="job">Same knob, another job</h2>
+<p>The ones your hand may turn by habit.</p>
+<table class="mv" id="t2">
+<colgroup><col class="pg"><col class="kn"><col class="u"><col></colgroup>
+<thead><tr><th>Page</th><th>Knob</th><th>It was</th><th>It is</th></tr></thead>
+<tbody>
+<tr class="gr"><th colspan="4">HOME</th></tr>
+<tr><td><b class=at>HOME</b></td><td>SELECT</td><td>the tempo</td><td><b>the tabs</b>. The tempo: SEL + SELECT</td></tr>
+<tr><td><b class=at>HOME</b></td><td>REC</td><td>records</td><td><b>its card</b>. To record: SEQ, REC, HOME</td></tr>
+<tr><td><b class=at>HOME › SPLIT</b></td><td>PRESETS</td><td>the pattern</td><td><b>the bars each break takes</b>. The pattern: REC + PRESETS</td></tr>
+<tr><td><b class=at>HOME › CHAOS › HOW MUCH</b></td><td>K2</td><td>MATH</td><td><b>TWIST</b> (it was COLOR, on CHAOS+)</td></tr>
+<tr><td><b class=at>HOME › BRK SEQ</b>, if you were in BEGINNER</td><td>K1 to K4</td><td>PRESET, BRK FLT, DRUM FLT, PICK</td><td><b>LENGTH, HITS, ROTATE, RATE</b> of the row in hand. PRESETS picks</td></tr>
+</tbody>
+<tbody>
+<tr class="gr"><th colspan="4">EDIT</th></tr>
+<tr><td><b class=at>EDIT › KICK › PRESET › SOUND</b>, if you were in BEGINNER</td><td>K2 K3 K4</td><td>DISTO, SUB DRIVE, DRIVE</td><td><b>SUB, PUNCH, HIT</b>. The three are on DIST</td></tr>
+<tr><td><b class=at>EDIT › KICK › BODY › SUB</b></td><td>K2 K3 K4</td><td>the PUNCH's, the GRIT's, the CLICK's level</td><td><b>PITCH, DECAY, TONE</b> of the SUB. K1 is its LEVEL as before</td></tr>
+<tr><td><b class=at>EDIT › KICK › TAIL › TAIL</b></td><td>K2 K3 K4</td><td>NOTE, CURVE, END</td><td><b>the MODE's own</b> (SPLIT AT, DIRT RISE, CHOP AT), <b>DRIVE, DECAY</b></td></tr>
+<tr><td><b class=at>EDIT › KICK › DIST › DRIVE</b></td><td>K1 to K4</td><td>AMOUNT, SUB, FIZZ, SUSTAIN</td><td><b>DRIVE, TYPE, SUB DRIVE, DISTO</b></td></tr>
+<tr><td><b class=at>EDIT › KICK › EQ › PRE EQ</b></td><td>K4</td><td>RESET</td><td><b>BAND</b>: LOW, MID, HIGH</td></tr>
+<tr><td><b class=at>EDIT › KICK › EQ › KICK EQ</b></td><td>K4</td><td>LEVEL</td><td><b>BAND</b>: LOW, MID, HIGH, then ALL, the LEVEL on K1</td></tr>
+<tr><td><b class=at>EDIT › SNARE › SOUND</b>, HAT, CLAP</td><td>K1 K2 K4</td><td>LEVEL, TUNE, TONE</td><td><b>SOUND, DRIVE, LEVEL</b>. TUNE and TONE are on SHAPE</td></tr>
+<tr><td><b class=at>EDIT › BREAK</b></td><td>K1 K2 K4</td><td>PITCH, GRAIN, LEVEL</td><td><b>STRETCH, CHANGE, BREAK TIME</b>. OCT- OCT+ the pitch, LFO the level</td></tr>
+<tr><td><b class=at>EDIT</b></td><td>EDIT again</td><td>KICK, SNARE, HAT, CLAP</td><td><b>KICK, DRUMS, BREAK</b>. SELECT walks SNARE, HAT, CLAP</td></tr>
+</tbody>
+<tbody>
+<tr class="gr"><th colspan="4">SEQ and ENV</th></tr>
+<tr><td><b class=at>SEQ › PATTERN</b>, a drum's row</td><td>K2</td><td>its SOUND</td><td><b>ROTATE</b>. EDIT opens that drum; the kick is row P's K1</td></tr>
+<tr><td><b class=at>ENV › DROP › BUILD</b></td><td>K2 K3 K4</td><td>AFTER PAT, AFTER KICK, AFTER BRK</td><td><b>ROLL, BREAK, GAP</b>. ALGORITHM: AFTER</td></tr>
+<tr><td><b class=at>ENV › CHAIN</b></td><td>K4</td><td>nothing</td><td><b>THEN</b>: what comes after the chain</td></tr>
+</tbody>
+<tbody>
+<tr class="gr"><th colspan="4">FX and LFO</th></tr>
+<tr><td><b class=at>FX</b>, the four effects</td><td>ALGORITHM</td><td>MAIN, MORE, MOD</td><td><b>nothing</b>. The rest of an effect is in the Studio</td></tr>
+<tr><td><b class=at>LFO › LEVELS</b></td><td>K4</td><td>SPEAKER</td><td><b>FX</b>, the chain's fader. SPEAKER: GLO, SETUP</td></tr>
+<tr><td><b class=at>LFO › MASTER</b></td><td>K2 K3 K4</td><td>RATIO, DUCK, MAX OUT</td><td><b>MAX OUT, FILTERS, RESO</b>. DUCK has its own tab</td></tr>
+</tbody>
+<tbody>
+<tr class="gr"><th colspan="4">ARP and GLO</th></tr>
+<tr><td><b class=at>ARP › KEYS › SEL +</b></td><td>K4</td><td>REC MODE</td><td><b>an ARP key's EFFECT, an NTE key's NOTE, the ROLLS</b> of R8 R16 R32</td></tr>
+<tr><td><b class=at>GLO › SYNC</b>, it was MIDI</td><td>K3</td><td>METER</td><td><b>NOTES IN</b></td></tr>
+<tr><td><b class=at>GLO › SYNC</b></td><td>PRESETS, ALGORITHM</td><td>NOTES IN, its channel</td><td><b>nothing</b>: K3</td></tr>
+<tr><td><b class=at>GLO › SETUP</b></td><td>K1 to K4</td><td>SKIN, KICK EQ, MODE, AUTO SAVE</td><td><b>LIGHTS, SPEAKER, AUTO SAVE, HINTS</b></td></tr>
+<tr><td><b class=at>GLO › SCREEN</b>, it was DISPLAY</td><td>K1 K4</td><td>VIEW, BREAK TIME</td><td><b>SKIN, EFFECT</b>. SEL + HOME the view, REC + SELECT the BREAK TIME</td></tr>
+<tr><td><b class=at>GLO › RESET</b></td><td>K4</td><td>WHAT</td><td><b>RESET</b>, five detents. K1 is WHAT</td></tr>
+</tbody>
+<tbody>
+<tr class="gr"><th colspan="4">A black key held</th></tr>
+<tr data-k="SPLIT"><td>SPL</td><td>K2 K4</td><td>BAR OF A, BAR OF B</td><td><b>BARS</b> (both), <b>B PITCH</b></td></tr>
+<tr data-k="SHRED"><td>SHR</td><td>K1 K4</td><td>MOVE, WHERE</td><td><b>FILL, LANDS</b>: the same two, renamed</td></tr>
+<tr><td>X2, X4, TRI</td><td>K2</td><td>nothing</td><td><b>ROLL SUB</b>: how much SUB the kick keeps while it rolls</td></tr>
+</tbody>
+</table>
+
+<h2 id="heard">What may sound different</h2>
+<p>Nothing, until you turn it. Three knobs of the kick were repaired, and a kick keeps the sound it was saved with until your
+hand is on one of them: <b>SCREAM</b> (its first quarter now goes up evenly), <b>CLEAN SUB</b> (it stays clean with XSUB on) and
+<b>D+ TAIL</b> (its right half did nothing).</p>
+<p>Before you update, <a href="../backup/">keep your work safe</a>: the Backup page also says what an older version can read of
+what you make on this one.</p>
+
+<p><a class="btn p" href="../manual/">The manual</a> <a class="btn" href="../manual/#controls">The control map</a>
+<a class="btn" href="../start/">Start in 5 minutes</a></p>
+</main>
+</div>
+<script>
+(function () {                         /* a word typed: the lines that have it, whatever its case; several words: all of them */
+  var q = document.getElementById("q"), said = document.getElementById("said"), none = document.getElementById("none");
+  var norm = function (s) { return (" " + s.toLowerCase().replace(/[›»,:;.()?]/g, " ").replace(/(\w)-(?=\w)/g, "$1 ").replace(/ \/ /g, " ") + " ").replace(/\s+/g, " "); };
+  var rows = [].map.call(document.querySelectorAll(".mv tr:not(.gr)"), function (r) {
+    if (r.parentNode.tagName === "THEAD") return null;
+    var g = r.parentNode.querySelector(".gr"), t = norm(r.textContent + " " + (r.getAttribute("data-k") || "") + " " + g.textContent);
+    return { r: r, t: t };
+  }).filter(Boolean);
+  function find() {
+    var w = norm(q.value).trim().split(" ").filter(Boolean), n = 0;
+    rows.forEach(function (x) {
+      var ok = w.every(function (k) { return x.t.indexOf(" " + k) >= 0; });   /* (a word's beginning: HAT isn't WHAT) */
+      x.r.hidden = !ok; if (ok) n++;
+    });
+    [].forEach.call(document.querySelectorAll(".mv tbody"), function (b) {
+      b.hidden = ![].some.call(b.querySelectorAll("tr:not(.gr)"), function (r) { return !r.hidden; });
+    });
+    [].forEach.call(document.querySelectorAll(".mv"), function (t) {
+      var any = [].some.call(t.tBodies, function (b) { return !b.hidden; });
+      t.hidden = !any;
+      var h = document.getElementById(t.id === "t1" ? "there" : "job"); h.hidden = !any;
+      if (t.id === "t2") h.nextElementSibling.hidden = !any;
+    });
+    document.body.classList.toggle("asked", w.length > 0);
+    document.getElementById("first").hidden = w.length > 0;
+    none.hidden = n > 0;
+    said.textContent = w.length ? n + (n === 1 ? " line" : " lines") : "";
+    try { history.replaceState(null, "", w.length ? "?q=" + encodeURIComponent(q.value.trim()) : location.pathname + location.hash); } catch (e) { /* a file */ }
+  }
+  var asked = /[?&]q=([^&#]*)/.exec(location.search);   /* (a link can ask: moved/?q=SHRED) */
+  if (asked) { try { q.value = decodeURIComponent(asked[1].replace(/\+/g, " ")).slice(0, 60); } catch (e) { /* not a word */ } }
+  q.addEventListener("input", find);
+  if (q.value) find();
+  /* on a phone each cell says what it is */
+  var lab = { t1: ["It was", "It is", "What changes"], t2: ["", "Knob", "It was", "It is"] };
+  [].forEach.call(document.querySelectorAll(".mv"), function (t) {
+    [].forEach.call(t.querySelectorAll("tbody tr:not(.gr)"), function (r) {
+      [].forEach.call(r.cells, function (c, i) { c.setAttribute("data-l", lab[t.id][i]); });
+    });
+  });
+})();
+</script>
+<!--FOOT-->
+</body>
+</html>
