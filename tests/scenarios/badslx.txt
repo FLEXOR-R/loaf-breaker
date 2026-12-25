@@ -8,13 +8,14 @@ bad_slx 255
 reboot
 wait 4200
 tap HOME
-go DISPLAY
 wait 900
-expect page 11
-turn K1 1 10
-wait 200
+press SEL
+wait 40
 tap HOME
+wait 40
+release SEL
 wait 600
+expect hblocks 1
 expect page 0
 shot badslx.png
 # the slices played with it: the engine reads it as none

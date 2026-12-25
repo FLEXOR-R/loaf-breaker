@@ -1,6 +1,6 @@
 # LOAF BREAKER (24 Dec 2026): RESET's clicks count whatever the millisecond a hand falls on. A turn read by the pass that draws, on an even one,
 # was "long ago" at once and the count went back to 0 (main.c app_frame). The two turns at each of the seventeen phases of a frame; here the
-# frames fall on odd milliseconds, under tools/san_sc.sh on the even ones.
+# frames fall on odd milliseconds, under tools/san_sc.sh on the even ones (25 Dec 2026: RESET's own page had it again, found there).
 #   app/build/host/loaf-breaker_host tests/scenarios/rstclick.txt app/build/scenarios
 wait 4200
 pg RESET
@@ -9,129 +9,186 @@ turn K1 1 10
 wait 2300
 wait 16
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 17
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 18
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 19
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 20
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 21
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 22
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 23
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 24
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 25
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 26
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 27
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 28
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 29
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 30
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 31
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 turn K1 1 10
 wait 2300
 wait 32
 texts
-turn K2 1 101
-turn K2 1 101
-expect_text TURN: 2 / 5
+turn K4 1 101
+turn K4 1 101
+expect_text 2 / 5
 # five: asked, not done; left alone, nothing reset
 turn K1 1 10
 wait 2300
 texts
-turn K2 5 101
-expect_text PRESS GLO TO RESET
+turn K4 5 101
+expect_text NOW PRESS GLO
 wait 5200
 expect_text CANCELLED
+# five, then GLO: DONE, left to read for its 3 s, whatever the millisecond GLO falls on
+turn K1 -20 10
+wait 2300
+turn K4 5 101
+wait 16
+texts
+press GLO
+wait 90
+release GLO
+wait 400
+expect_text DONE
+texts
+wait 1500
+expect_text DONE
+wait 2000
+turn K1 -20 10
+wait 2300
+turn K4 5 101
+wait 17
+texts
+press GLO
+wait 90
+release GLO
+wait 400
+expect_text DONE
+texts
+wait 1500
+expect_text DONE
+wait 2000
+turn K1 -20 10
+wait 2300
+turn K4 5 101
+wait 18
+texts
+press GLO
+wait 90
+release GLO
+wait 400
+expect_text DONE
+texts
+wait 1500
+expect_text DONE
+wait 2000
+turn K1 -20 10
+wait 2300
+turn K4 5 101
+wait 19
+texts
+press GLO
+wait 90
+release GLO
+wait 400
+expect_text DONE
+texts
+wait 1500
+expect_text DONE
+wait 2000
 tap HOME
 wait 100
 expect page 0

@@ -53,8 +53,8 @@ turn ALGO -1 10
 wait 400
 expect brk 0
 expect klen0 4
-# (0.9.71, FLEXOR: "un RESET WHITE LENGTH") SYSTEM › RESET › WHITE LENGTH on break 1: its keys one slice again, key 1's
-# DECAY kept; break 2's own lengths untouched
+# (0.9.71, FLEXOR: "un RESET WHITE LENGTH") RESET, KEYS AND KNOBS (24 Dec 2026: WHITE LENGTH and WHITE KEYS are in it): every break's keys one
+# slice again, key 1's DECAY off
 key w0 down
 wait 200
 turn K4 2 10
@@ -62,24 +62,23 @@ wait 200
 key w0 up
 wait 200
 expect kdec0 2
-tap GLO
-wait 150
-turn SELECT -1 10
+go RESET
 wait 300
-expect gpage 5
-turn K4 -20 10
-turn K4 13 10
-wait 200
+turn K1 -9 10
+turn K1 4 10
+wait 100
 shot wkbreak_rstlen.png
-turn K2 5 10
+turn K4 5 10
 wait 200
 tap GLO
 wait 300
+expect_msg KEYS AND KNOBS / DONE
 expect klen0 3
-expect kdec0 2
+expect kdec0 0
 tap HOME
 wait 300
 turn ALGO 1 10
 wait 400
 expect brk 1
-expect klen0 10
+expect klen0 3
+expect kdec0 0

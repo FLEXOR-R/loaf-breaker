@@ -1,38 +1,73 @@
-# SYSTEM, SCREEN's DISPLAY (LOAF BREAKER 0.9.2, FLEXOR; a tab of HOME's until 24 Dec 2026): K1 VIEW (WAVEFORM / SLICES), K2 WAVE TYPE,
-# K3 WAVE ZOOM, K4 BREAK TIME; HOME: PERFORM, in the view picked; SEL + HOME there turns the same setting back.
+# GLO's SCREEN, HOW IT LOOKS (24 Dec 2026, the next one, SPEC 2.8): K1 SKIN, K2 WAVES, K3 ZOOM, K4 EFFECT. DISPLAY (0.9.2, FLEXOR) had WAVE TYPE and WAVE
+# ZOOM of these, and VIEW (SEL + HOME on PERFORM, the wave or the slices) and BREAK TIME (REC + SELECT, scenario breaktime), which are on no page now.
+# PRESETS and ALGORITHM move nothing here and say where the knobs are; white keys 9 to 16 do nothing (1 to 8 the effects: scenario effects).
 #   app/build/host/loaf-breaker_host tests/scenarios/hset.txt app/build/scenarios
 wait 4200
 expect hblocks 0
+expect bhalf 0
 texts
-go DISPLAY
+go SCREEN
 wait 600
-expect page 11
-expect_text WAVEFORM
+expect page 3
+expect gpage 3
+expect_text HOW IT LOOKS
+expect_text SKIN
+expect_text WAVES
 expect_text RGB
+expect_text ZOOM
 expect_text 1 BAR
-expect_text NORMAL
+expect_text EFFECT
+expect_text OFF
+expect_no_text WAVEFORM
+expect_no_text NORMAL
 shot hset.png
 texts
-turn K1 1 10
-wait 200
 turn K2 1 10
 turn K3 1 10
 turn K4 1 10
 wait 300
-expect bhalf 1
+expect bhalf 0
+expect hblocks 0
 expect wstyle 1
-expect hblocks 1
-expect_text SLICES
+expect sfx_on 1
 expect_text SERATO
 expect_text 1 1/4 BARS
-expect_text HALF
+expect_text CRT
 shot hset2.png
+turn K4 -1 10
+turn K2 -1 10
+turn K3 -1 10
+wait 400
+sum keep
+# the skins, round: twenty four of them, and the first again
+turn K1 24 10
+wait 100
+sum same ALL THE SKINS ROUND
+turn K1 -1 10
+turn K1 1 10
+wait 100
+sum same THE SKIN LEFT AND BACK
+# what touches the music everywhere else touches nothing here
+turn PRESET 1 10
+wait 100
+expect footsay 1
+sum same PRESETS ON SCREEN
+wait 1700
+expect footsay 0
+turn ALGO -1 10
+wait 100
+expect footsay 1
+sum same ALGORITHM ON SCREEN
+tapkey w8
+tapkey w15
+wait 200
+expect key -1
+sum same KEYS NINE AND SIXTEEN
+# VIEW, from PERFORM: SEL + HOME, there and back
 tap HOME
 wait 500
 at PERFORM
-expect hblocks 1
 wait 2500
-shot home_slices.png
 pix keep
 press SEL
 wait 40
@@ -40,11 +75,14 @@ tap HOME
 wait 40
 release SEL
 wait 2500
-expect hblocks 0
+expect hblocks 1
 pix other THE SLICES
-go DISPLAY
-texts
-wait 300
-turn K3 -1 10
-wait 200
-expect_text WAVEFORM
+shot home_slices.png
+press SEL
+wait 40
+tap HOME
+wait 40
+release SEL
+wait 2500
+expect hblocks 0
+pix same THE WAVE AGAIN

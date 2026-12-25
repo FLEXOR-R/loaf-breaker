@@ -41,7 +41,8 @@ shot filters.png
 turn SELECT 1 10
 wait 200
 at LEVELS
-pg SCREEN
+# SCREEN's K3 and K4: no longer the drum filter nor KICK SWITCH
+go SCREEN
 wait 510
 turn K3 1 10
 turn K4 -1 10

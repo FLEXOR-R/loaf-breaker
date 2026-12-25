@@ -1,29 +1,43 @@
-# LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME › SHRED
-# (the code's BRKCORE), the CHAOS page's third part: K1 MOVE (eight, at a bar's end), K2 EVERY (BY KEY, 1-16 BARS,
-# RANDOM; the SHR black key fires it). Its schemes are POLY's presets since 1 Dec 2026 (FLEXOR: "que la fonction schemes
+# LOAF BREAKER (29 Nov 2026, FLEXOR: "des effets ou des schémas de breaks tout droits venus du breakcore"): HOME › CHAOS › FILL (SHRED
+# until 24 Dec 2026, the code's BRKCORE): K1 FILL (OFF, SHUFFLE, eight more, at a bar's end), K2 EVERY (OFF, BY KEY, 1-16 BARS, RANDOM;
+# the SHR black key fires it), K3 LENGTH, K4 LANDS. Its schemes are BRK SEQ's PRESETS since 1 Dec 2026 (FLEXOR: "que la fonction schemes
 # soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"). bcmove: K1; bcmv: a move playing.
 #   app/build/host/loaf-breaker_host tests/scenarios/brkcore.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-tap HOME
-wait 150
-expect page 13
+go CHAOS
+turn ALGO 2 40
+wait 100
+at CHAOS 2
 expect chpg 2
+# FILL OFF: EVERY, LENGTH, LANDS wait for it and write nothing
+sum keep
+texts
+turn K2 1 40
+wait 60
+expect_text FILL FIRST: K1
+turn K3 1 40
+turn K4 1 40
+wait 60
+sum same FILL FIRST
+expect bcev 0
+expect bclw 0
+# OFF, SHUFFLE, SNARE RUSH, DRILL BURST; a style's PRESETS leave it alone
+turn K1 1 10
+wait 60
+expect_msg FILL / SHUFFLE
+expect bcmove 9
 turn K1 2 10
 wait 100
+expect_msg FILL / DRILL BURST
 expect bcmove 2
 expect bcsch 0
+# when it comes, said under the wave: no key has SHR here: never by itself; every bar
+texts
+wait 1700
+expect_text NEVER: K2
 turn K2 1 10
-wait 200
+wait 1700
+expect_text COMES: EVERY 1 BAR
 shot brkcore.png
 tap PLAY
 wait 700
@@ -34,14 +48,21 @@ expect bcmv 0
 wait 1600
 tap PLAY
 wait 300
-# PRESETS: the MOVE, as K1 (4 Dec 2026, FLEXOR; no PRINT any more: the schemes are BRK SEQ's)
+# PRESETS: CHAOS's styles, here as on its other parts (the MOVE until 24 Dec 2026)
 turn PRESET 1 30
 wait 200
-expect bcmove 3
-turn PRESET -1 30
-wait 200
+expect chsty 1
 expect bcmove 2
+expect bcev 1
 expect bcsch 0
+# the wheel's ends: GATE CHOP, OFF; both ways
+turn K1 9 10
+wait 60
+expect_msg FILL / GATE CHOP
+expect bcmove 8
+turn K1 -6 10
+wait 60
+expect bcmove 2
 # EVERY OFF (5 Dec 2026, FLEXOR: "un paramètre OFF à every qui permette d'actionner la touche noire pour avoir accès aux
 # paramètres mais sans déclencher le move"): first in K2's list, before BY KEY; the SHR key then fires nothing
 turn K2 -1 10
@@ -53,11 +74,14 @@ expect bcev 7
 turn K2 -1 10
 wait 100
 expect bcev 7
+texts
+wait 1700
+expect_text NEVER: K2
 shot brkcore_off.png
 turn K2 1 10
 wait 100
 expect bcev 0
-# LENGTH and WHERE (5 Dec 2026, FLEXOR: "ok pour lenght et where"): K3 the move AUTO / 1/4 / 1/2 / 1 BAR, K4 at the
+# LENGTH and LANDS (5 Dec 2026, FLEXOR: "ok pour lenght et where"): K3 the move AUTO / 1/4 / 1/2 / 1 BAR, K4 at the
 # BAR END / BAR START / NEXT BEAT; EVERY 1 BAR, a whole bar from each bar's start: the move playing at once
 expect bclw 0
 turn K3 3 10
@@ -82,3 +106,46 @@ turn K2 -1 10
 wait 200
 expect bclw 0
 expect bcev 0
+# RANDOM, and SHUFFLE: always a whole bar, LENGTH and LANDS wait
+turn K2 6 10
+texts
+wait 1700
+expect_text COMES: RANDOM
+turn K1 -2 10
+wait 60
+expect bcmove 9
+sum keep
+texts
+turn K3 1 40
+turn K4 1 40
+wait 60
+expect_text SHUFFLE: ALWAYS A WHOLE BAR
+sum same SHUFFLE
+wait 1700
+expect_text A WHOLE BAR
+# BY KEY with SHR on a black key (ARP, KEYS): it says so, and the key fires it
+turn K2 -6 10
+turn K1 1 10
+wait 100
+expect bcev 0
+expect bcmove 1
+wait 1700
+texts
+bkput 1 SHR
+turn K2 1 10
+turn K2 -1 10
+wait 1700
+expect_text COMES: THE SHR KEY
+shot brkcore_shr.png
+tap PLAY
+wait 1500
+expect bcmv 0
+key b0 down
+wait 60
+key b0 up
+wait 1050
+expect bcmv 1
+wait 1500
+expect bcmv 0
+tap PLAY
+wait 300

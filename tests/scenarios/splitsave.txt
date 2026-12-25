@@ -1,14 +1,11 @@
 # LOAF BREAKER (19 Dec 2026, FLEXOR: "les splits sont mal remis quand je sauvegarde et que j'éteins la machine ... comme
-# si ça m'avait remis un split de base"): the break's split, its DISPO, GRID and B LEVEL kept by SAVE and heard again
-# after a restart (the engine played HALF until a split setting was touched: spheard, the DISPO the engine plays).
+# si ça m'avait remis un split de base"): the break's split, its arrangement (A / B, K3), GRID and B's LEVEL kept by SAVE and heard again
+# after a restart (the engine played HALF until a split setting was touched: spheard, the one the engine plays).
 #   app/build/host/loaf-breaker_host tests/scenarios/splitsave.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
+turn SELECT 2 40
 wait 300
-expect page 12
-expect sppg 0
+at SPLIT
 turn K1 1 10
 wait 400
 turn K3 1 10
@@ -27,20 +24,20 @@ wait 2000
 expect spheard -16711936
 tap PLAY
 wait 300
-# the GRID (PRESETS on SPLIT, key 1 a 16th of B) and SPLIT+'s B LEVEL
-expect page 12
-expect sppg 0
+# the GRID (left of HALF, begun as HALF is; key 1 a 16th of B), B's LEVEL (the Studio's: SPT_LEVEL), PRESETS' bars
+go SPLIT
+wait 200
 turn PRESET 1 10
+wait 60
+expect_msg BARS / A1+B2
+turn K3 -2 10
 wait 300
 expect spd 10
 tapkey w0
 wait 200
-expect spmask -16711935
-expect spheard -16711935
-tap HOME
-wait 300
-expect sppg 1
-turn K3 -10 10
+expect spmask -65535
+expect spheard -65535
+spt 6 -10
 wait 300
 expect spl 80
 tap SAVE
@@ -49,5 +46,15 @@ reboot
 wait 4200
 expect spd 10
 expect spl 80
-expect spmask -16711935
-expect spheard -16711935
+expect spmask -65535
+expect spheard -65535
+go SPLIT
+turn K3 1 10
+texts
+wait 1700
+expect_text BAR 1 OF A, BAR 2 OF B
+# (no knob has B's LEVEL: the page says a saved one)
+expect_text AT 80%
+turn K3 -1 10
+wait 200
+expect spmask -65535

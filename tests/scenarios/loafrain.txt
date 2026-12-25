@@ -1,11 +1,11 @@
-# LOAF BREAKER (0.9.87, FLEXOR: "LOAF RAIN, une pluie de loaf lord pixélisés"): SYSTEM › SCREEN FX's eighth effect,
-# white key 8: LOAF LORDS fall from the top, bounce once on the screen's bottom, then fall through it. SCREEN SET's
+# LOAF BREAKER (0.9.87, FLEXOR: "LOAF RAIN, une pluie de loaf lord pixélisés"): GLO, SCREEN's eighth effect,
+# white key 8: LOAF LORDS fall from the top, bounce once on the screen's bottom, then fall through it. The saved
 # AMOUNT the steady rain, ON A KICK a loaf a kick, AT THE DROP a burst. The page's card, the rain over HOME playing,
 # then off: none left.
 #   app/build/host/loaf-breaker_host tests/scenarios/loafrain.txt app/build/scenarios
 wait 4200
 tap PLAY
-go SCREEN_FX
+go SCREEN
 wait 1010
 expect gpage 3
 expect rain 0
@@ -14,13 +14,10 @@ wait 30
 key w7 up
 wait 200
 expect sfx_on 128
-go SCREEN_SET
+glo 12 100   # (AMOUNT and KICK to their ends, as a save may have them: no page since 24 Dec 2026)
+glo 13 100
 wait 200
-expect gpage 4
-turn K1 10 10
-turn K2 10 10
-wait 200
-go SCREEN_FX
+go SCREEN
 wait 400
 shot loafrain_page.png
 tap HOME
@@ -34,7 +31,7 @@ expect rainhop >-1
 shot loafrain_3.png
 wait 1500
 expect rain >0
-go SCREEN_FX
+go SCREEN
 wait 710
 key w7 down
 wait 30

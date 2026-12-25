@@ -1,43 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER: RESET (GLO's tab, drawn and turned by track.c): what each line puts back (reset_do), WIPE MEMORY, RESET ALL (reset_all) and
- * its screen. (Part of app.c's unity: included by track.c, where most of it was until 24 Dec 2026.) */
+/* LOAF BREAKER: RESET (GLO's last tab, SPEC 2.8): one thing back as it came, a new FM-1's (factory.c, app.c def_*), and nothing its line
+ * doesn't name. K1 or ALGORITHM picks it, K4 five detents to the right, then GLO. WIPE MEMORY, EVERYTHING (reset_all) and its screen here
+ * too. (Part of app.c's unity: included by track.c; twenty-one items until 24 Dec 2026.) */
 
-/* RESET (ENV's last part): K1 what (a list: more to come), K4 turned right twice within 3 s: back to the start */
-enum { RST_DROP, RST_BUILD, RST_KNOB, RST_KICK, RST_KTONE, RST_KICKS, RST_DRUMS, RST_MIX, RST_FX, RST_STEPS, RST_PADS,
-       RST_ARP, RST_KEYS, RST_WLEN, RST_SPLITS, RST_BPAT, RST_SELK, RST_TRACK, RST_SCREEN, RST_WIPE, RST_ALL, NRST };   /* (0.9.52, FLEXOR: PADS BLACK
-                                          * KEYS, KEYS WHITE KEYS; ARP and SEL KEYS their own) */   /* (RST_WIPE: 0.263, FLEXOR; EVERYTHING last) */   /* (LOAF BREAKER: ALL, RESET ALL, was the PITCH part's K4) */
-static const char *const RST_NAME[NRST] = {"DROP", "BUILD", "KNOB", "KICK", "KICK TONE", "ALL KICKS", "DRUMS", "MIX",
-                                           "FX CHAIN", "STEPS", "BLACK KEYS", "ARP", "WHITE KEYS", "WHITE LENGTH",
-                                           "SPLITS", "BREAK PATTERNS", "SEL KEYS", "TRACK", "SCREEN", "WIPE MEMORY", "EVERYTHING"};
-static const char *const RST_WHAT[NRST] = {"BUILD 4 BARS, NEXT PATTERN, SAME BREAK, CRASH 100%",
-                                          "SNARE ROLL, HIGH-PASS, RISER 100%, NO GAP, THE BREAK STILL, THE GAP KEEPS NOTHING",
-                                          "THIS KICK'S: K1 DRIVE, K2 SCREAM, K3 D+ SCREECH, K4 DISTO",
-                                          "THE KICK SELECTED (ITS MEMORY): ROTTERDAM, SYNTH, BASS, C SUB, MORPH AT 0, VOLUME KEPT",
-                                          "PRE EQ, MID EQ, KICK EQ FLAT, TWO FX SLOTS EMPTY",
-                                          "KICK 1-20 AS THEY CAME (909 .. SPINE), SYNTH AT 0, THEIR KNOBS AS THEY START",
-#if LB_CUT_DRUMS                         /* (the CUSTOM: not in its list, reset_pick) */
-                                          "",
-#else
-                                          "SNARE, HAT, CLAP: THE MEMORY PLAYING AS IT CAME",
-#endif
-                                          "THE MIXER: LEVELS, FX FADER, SWING, COMP AND DUCK OFF, MAX OUT -3 DB",
-                                          "THE FOUR SLOTS AS THEY CAME, EACH EFFECT'S MEMORY FORGOTTEN",
-                                          "THIS PATTERN'S DRUM STEPS: 1 HIT, ALWAYS, ON TIME",
-                                          "ROLLS, THRU, FILTER, GATE, VINYL, THEIR LATCHES (KIL AND X2 TOO); THE LAYOUT KEPT",
-                                          "THE 16 EFFECTS: AMOUNT, THRU, RATE, SWEEP, LATCH OFF; EACH ARP KEY ONE EFFECT",
-                                          "EACH: ONE SLICE, PITCH 0, LOOP, NO DECAY, ITS SLICE EFFECT OFF",
-                                          "THIS BREAK'S 16 WHITE KEYS: ONE SLICE EACH (PITCH, MODE, DECAY KEPT)",
-                                          "EVERY BREAK'S SPLIT OFF (ITS BREAK B AND BARS KEPT)",
-                                          "BRK SEQ: BP1-BP16 EMPTY, 32 STEPS (ITS PRESETS AND SCHEMES KEPT)",
-                                          "SEL + A BLACK KEY OR REC: ITS OWN",
-#if LB_CUSTOM || MS_NOTRK
-                                          "",
-#else
-                                          "THIS TRACK: FROM ITEM 1, EVERY ITEM'S BREAK SAME",
-#endif
-                                          "SKIN RED, SCREEN FX OFF AND 50%, WAVE ZOOM 1 BAR, DRUM ZOOM AUTO, LIGHTS",
-                                          "ALL LOAF BREAKER SAVES ERASED, FOR ANOTHER FIRMWARE: INSTALL IT NEXT",
-                                          "EVERYTHING AS IT CAME, ALL 64 PATTERNS, SAVED AT ONCE"};
+enum { RST_KICK, RST_KICKS, RST_DRUMS, RST_MIX, RST_KEYS, RST_SCENES, RST_WIPE, RST_ALL, NRST };   /* (RS_WHAT's, RS_TELL's places) */
+#define RST_ON (pg_row() == R_RS)
+static int rst_has(uint32_t w) { return w != RST_SCENES && !(LB_CUT_DRUMS && w == RST_DRUMS); }   /* (READY SCENES is S6's) */
 /* LOAF BREAKER (0.263, FLEXOR): WIPE MEMORY, before installing another firmware: every sector LOAF BREAKER saves in
  * (its objects: 0xB6000..0xDBFFF, 0xDE000..0xDFFFF; the panel's calibration, 0xDC000, every fm1-base firmware's, kept)
  * erased, one a frame (wipe_step, main.c each frame), the settings left unreadable (a first start's, if it comes back); then no
@@ -74,276 +42,209 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
     }
     wipe_at = 0u;
     wiped = 1u;
-    app_say("MEMORY WIPED", "NOW THE OTHER FIRMWARE");
+    app_say(RS_WHAT[RST_WIPE], "DONE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-#define RST_TURNS 5u                     /* LOAF BREAKER: the clicks that reset (K2, K3 or K4), each within 2 s of the last */
-#define RST_COOL 3000u                   /* LOAF BREAKER: after a reset, the RESET page's knobs at rest this long */
-static int rst_cool(void) { return ui.rst_done && plat_ms() - ui.rst_done < RST_COOL; }
-static int rst_live(void)
+#define RST_TURNS 5u                     /* the detents of K4 that ask, each within 2 s of the last */
+#define RST_COOL 3000u                   /* after a reset the page's knobs do nothing this long, DONE left to read */
+#define RST_ASK_MS 5000u                 /* the five done: GLO within this, or nothing */
+static uint32_t rst_age(uint32_t t) { return (plat_ms() | 1u) - t; }   /* (ms since a stamp, odd as the stamps are: else one of this very
+                                          * millisecond, an even one, is "long ago" and the detent lost: rstclick, tools/san_sc.sh) */
+static int rst_cool(void) { return ui.rst_done && rst_age(ui.rst_done) < RST_COOL; }
+static int rst_live(void) { return ui.rst_n && rst_age(ui.rst_arm) < 2000u; }
+static int rst_asking(void) { return ui.rst_ask && rst_age(ui.rst_ask) < RST_ASK_MS; }
+static uint32_t rst_lit(void) { return rst_cool() || rst_asking() ? RST_TURNS : rst_live() ? ui.rst_n : 0u; }   /* (the boxes lit) */
+static const char *rs_name(uint32_t p, uint32_t k) { (void)p; return !k ? "WHAT" : k == 3u ? "RESET" : 0; }
+static void rs_value(uint32_t p, uint32_t k, char *t)
 {
-    return ui.rst_n && ui.rst_arm && plat_ms() - ui.rst_arm < 2000u;
+    uint32_t n = rst_lit();
+    (void)p;
+    t[0] = 0;
+    text_cat(t, !k ? RS_WHAT[ui.rst_sel] : rst_cool() ? "DONE" : n == RST_TURNS ? "PRESS GLO" : n ? "0 / 5" : "TURN x5");
+    if (k && n && n < RST_TURNS)
+        t[0] = (char)('0' + n);
 }
-#define RST_ASK_MS 5000u                 /* (LOAF BREAKER, 0.239: the clicks done, GLO pressed within this: the reset) */
-static int rst_asking(void) { return ui.rst_ask && plat_ms() - ui.rst_ask < RST_ASK_MS; }
-static void reset_pick(int32_t d)        /* RESET: the part (K4, 0.239; K1 or ALGORITHM before); the clicks start again */
+static float rs_norm(uint32_t p, uint32_t k) { (void)p; return k ? (float)rst_lit() * 0.2f : -1.0f; }
+static void rs_turn(uint32_t p, uint32_t k, int32_t d)
 {
-    if (rst_cool())                      /* (LOAF BREAKER: just reset: nothing for 3 s) */
+    (void)p;
+    if (rst_cool())
         return;
-    ui.rst_sel = (uint8_t)clamp((int32_t)ui.rst_sel + (d > 0 ? 1 : -1), 0, NRST - 1);
-    if ((LB_CUSTOM || MS_NOTRK) && (ui.rst_sel == RST_TRACK || (LB_CUT_DRUMS && ui.rst_sel == RST_DRUMS)))
-        ui.rst_sel = (uint8_t)(ui.rst_sel + (d > 0 ? 1 : -1));   /* (19 Dec 2026: the CUSTOM, no TRACKS, no drums: their
-                                          * parts passed over) */
-    ui.rst_arm = 0u;
-    ui.rst_n = 0u;
-    ui.rst_ask = 0u;
-    app_say("RESET", RST_NAME[ui.rst_sel % NRST]);
+    if (!k) {                            /* (WHAT, an end each side, over what this FM-1 hasn't; the detents start again) */
+        uint32_t w = ui.rst_sel;
+        do
+            w += d > 0 ? 1u : ~0u;
+        while (w < NRST && !rst_has(w));
+        if (w < NRST)
+            ui.rst_sel = (uint8_t)w;
+        d = -1;
+    }
+    if (d < 0)                           /* (back a detent: never mind) */
+        ui.rst_n = 0u, ui.rst_ask = 0u;
+    else if (!rst_asking()) {
+        ui.rst_n = (uint8_t)(rst_live() ? ui.rst_n + 1u : 1u);
+        ui.rst_arm = plat_ms() | 1u;
+        if (ui.rst_n >= RST_TURNS)
+            ui.rst_n = 0u, ui.rst_ask = ui.rst_arm;
+    }
+}
+static int rs_algo(int32_t d)
+{
+    rs_turn(0u, 0u, d);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+    return 1;
+}
+static int rs_presets(int32_t d) { (void)d; foot_say(GL_KNOBS); return 1; }
+static void rst_poll(void)               /* (app_frame: what has had its time; GLO not pressed, or the page left: nothing reset) */
+{
+    uint32_t n = ui.rst_n | ui.rst_ask | ui.rst_done;
+    wipe_step();
+    if (ui.rst_done && !rst_cool())
+        ui.rst_done = 0u;
+    if (ui.rst_n && !rst_live())
+        ui.rst_n = 0u;
+    if (ui.rst_ask && !(rst_asking() && RST_ON)) {
+        ui.rst_ask = 0u;
+        app_say("RESET", "CANCELLED");
+    }
+    if (n != (ui.rst_n | ui.rst_ask | ui.rst_done) && RST_ON)
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void reset_do(uint32_t w);
-static int rst_confirm(void)             /* (LOAF BREAKER, 0.239: GLO on RESET after the five clicks: the reset; 1 done) */
+static int rst_confirm(void)             /* (GLO: the five done, the reset; 1 done, 0 GLO's own) */
 {
+    uint32_t w = ui.rst_sel;
     if (!RST_ON || !rst_asking())
         return 0;
     ui.rst_ask = 0u;
     ui.rst_done = plat_ms() | 1u;
-    if (ui.rst_sel % NRST == RST_ALL) {  /* (RESET ALL: its own screen says so) */
-        reset_all();
-        pg_load();                       /* (every page told: the settings are others) */
-        return 1;
-    }
-    if (ui.rst_sel % NRST == RST_WIPE) { /* (0.263: WIPE MEMORY, a sector a frame) */
+    if (w == RST_WIPE)
         wipe_start();
-        ui.redraw |= RG_BLOCKS;          /* (DONE: main.c no longer redraws RESET every frame; its foot as before, at the
-                                          * wipe's end) */
-        return 1;
+    else {
+        if (w == RST_ALL)
+            reset_all();                 /* (its own screen says so) */
+        else {
+            reset_do(w);
+            app_say(RS_WHAT[w], "DONE");
+        }
+        pg_load();                       /* (every page told: the settings are others) */
     }
-    reset_do(ui.rst_sel % NRST);
-    pg_load();
-    app_say(RST_NAME[ui.rst_sel % NRST], "RESET: DONE");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     return 1;
 }
+static void kick_rest(void)              /* the kick in hand: what fact_kick keeps, for a kick put on another's place (its level but) */
+{
+    def_kfx();
+    fact_knobs();
+    changed_fx();
+}
+#if !(LB_KM2 && LB_AG)                   /* (the editions without MOTEUR 2: that number's built-in one) */
+static void fact_kick(uint32_t k) { kick_mem_go(k); kick_preset(&set.kick, kmem_pre(k)); }
+#endif
 static void reset_do(uint32_t w)
 {
-    if (w == RST_DROP) {
-        set.drop_bars = 3u;
-        set.drop_after = 0u;
-        set.drop_brk = 0u;
-        set.drop_crash = 100u;
-        set.drop_kick = 0u;
-        set.drop_accel = 0u;             /* (AFTER DROP KICK SAME; TEMPO RISE's byte) */
-        steps.dm[drop_sel()][11] |= DM_NEXT;   /* (24 Dec 2026: NEXT sure to land on something, as a new FM-1's) */
-    } else if (w == RST_BUILD) {
-        set.drop_style = DS_SNARE;
-        set.drop_sweep = 0u;
-        set.drop_riser = 50u;
-        set.drop_gap = 0u;
-        set.bkeys.bk[BK_BROLL] = 0xE0u;  /* (0.9.50: the break STILL) */
-        steps.dm[drop_sel()][11] &= DM_NEXT;   /* (0.9.58: its GAP keeping nothing) */
-    } else if (w == RST_KNOB) {          /* KNOB: the knobs' functions */
-        set.selk_asg = set.selk_asg2 = 0u;
-        memset(set2.skx, 0, 4u);
-        set.selk_hi &= 112u;             /* (the knobs alone: TER's, DRV's and SUB's state kept) */
-    } else if (w == RST_KTONE) {           /* KICK TONE: its EQs flat, its FX slots empty, their memory forgotten (24 Dec
-                                          * 2026: the PRE EQ's and the MID EQ's GAINs too, on the same page as the KICK EQ;
-                                          * where their bands sit, the SUB SPLIT and GLUE kept) */
-        uint32_t k;
-        memset(kpx_at(set.kslot)->eq_g, 0, 3u);
-        memset(kme_at(set.kslot)->g, 0, 4u);
-        for (k = 0; k < 8u; k++)
-            set.keq[k] = 0.5f;
-        for (k = 0; k < BRK_KFX_SLOTS; k++) {
-            brk_fx_slot_defaults(&set.kfx[k], FXT_EMPTY);
-            set.kfx[k].on = 0u;
-            brk_fxx_defaults(&set.kfxx[k], FXT_EMPTY);
-            brk_mbc_defaults(&set.kmbc[k]);
-        }
-        pats.kfm_ok = 0u;
-    } else if (w == RST_KICKS) {         /* ALL KICKS: KICK 1-10 as they came, the one selected with them */
-        float vol = set.kick.volume;
-        uint32_t k, j;
+    uint32_t k, was = set.kslot;
+    if (w == RST_KICK) {                 /* the kick playing, its number's own; its steps and the KICK level kept */
+        fact_kick(was);
+        kick_rest();
+        pats.kfm_ok = 0u;                /* (what each effect was on the kicks' FX: forgotten) */
+    } else if (w == RST_KICKS) {         /* the twenty, the one playing still in hand */
+        fact_kicks();
         for (k = 0; k < KICK_MEMS; k++) {
-            kick_preset(kmem_at(k), kmem_pre(k));
-            (*kmem_at(k)).volume = vol;
+            kick_mem_go(k);
+            kick_rest();
         }
-        set.kick = (*kmem_at(set.kslot % KICK_MEMS));
-        for (j = 0; j < KS_N; j++)
-            set.ksyn[j] = 0;
-        set.selk_asg = set.selk_asg2 = set.selk_hi = set.csub = set.kmorph = set.kmorph_to = 0u;   /* (their knobs as they start) */
-        memset(set2.skx, 0, 4u);
-        set.kbass[0] = set.kbass[1] = 0u;
-        set.kbass[2] = set.kbass[3] = 50u;
-        kx_all();
-        klab_defaults();                 /* (LOAF BREAKER: their KICK LAB off) */
-        kx2_defaults();                  /* (0.9.45: their TOK and TAIL GATE off) */
-#if LB_AG
-        ag_came = 1u;                    /* (23 Dec 2026: none heard yet) */
-#endif
-        kmem_extras();                   /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole; the one selected's EQ too) */
-        kfx_get(set.kslot);
-        changed_fx();
-    } else if (w == RST_DRUMS) {         /* DRUMS: each drum's memory playing as it came (its preset) */
-        uint32_t v;
-        for (v = 0; v < PV_STAB; v++) {  /* (0.9.57: not the STAB's empty place, whose memory is the drums' extras) */
-            uint32_t m = *perc_slot(v) % PERC_MEMS;
-            pp_put(perc_mem(v, m), perc_xm(v, m), v, KITS[m][v]);   /* (its place in the KIT of that number) */
-            *perc_voice(v) = *perc_mem(v, m);
-        }
-    } else if (w == RST_MIX) {           /* MIX: the MIXER's four parts as they start */
-        brk_fx_t f;
-        perc_t d;
-        brk_fx_defaults(&f);
-        perc_defaults(&d);
-        set.brk_level = 100u;
+        kick_mem_go(was);
+        pats.kfm_ok = 0u;
+    } else if (!LB_CUT_DRUMS && w == RST_DRUMS) {   /* the three drums' ten memories, the ones playing with them: their level kept */
+        fact_drums();
+        for (k = 0; k < PV_STAB; k++)
+            *perc_voice(k) = *perc_mem(k, *perc_slot(k));
+        set2.ohd = set2.ohl = 0u;        /* (OPEN DECAY, OPEN LEVEL) */
+        memset(set2.slab, 0, (size_t)(set2.bc - set2.slab[0]));   /* (the LABs of 0.9.138, whose sounds these were) */
+    } else if (w == RST_MIX) {           /* FX's slots and SPACE, LFO's five tabs; SWING is SEQ's, SPEAKER SETUP's, HOME's filters HOME's: kept */
+        float dj = set.fx.dj;
+        def_mix();
         set.kick.volume = 0.8f;
-        set.perc.volume = d.volume;
-        set.fx.wet = f.wet;
-        set.swing = 50u;
-        set.drums_chain = 0u;            /* (0.9.2: AROUND, FLEXOR) */
-        set.comp = set.duck = set.duck_what = set.max_out = 0u;
-        set2.ptest[5] = 0u;              /* (D SPARE OFF) */
-        set.comp_ratio = 3u;
-        set.comp_att = 59u;
-        set.comp_rel = 55u;
-        set.duck_att = 19u;
-        set.duck_rel = 36u;
-    } else if (w == RST_FX) {            /* FX CHAIN: its slots as they came, a new FM-1's (the MIXER's FX level kept) */
-        float wet = set.fx.wet;
-        brk_fx_defaults(&set.fx);
-        set.fx.wet = wet;
+        set2.bft = set2.freso = 0u;
+        memset(set2.ptest, 0, 6u);       /* (CROSS, DUCK's TAKES) */
+        memset(set2.ptest + 8, 0, 9u);   /* (BRK MIX; [6] the views, [7] NOTES IN's channel) */
+        xb_tag();
+        bmx_tag();
+        memset(set2.space, 0, sizeof set2.space);
         fact_mix();
-        pats.mem.fx_ok = 0u;
-    } else if (w == RST_STEPS) {         /* STEPS: this pattern's drum steps plain (the steps themselves kept) */
-        uint32_t k;
-        for (k = 0; k < STEPB_N; k++)
-            steps.b[set.pattern % NPAT][k] = 0u;
-        for (k = 0; k < NDRUMS; k++)
-            pats.hits[set.pattern % NPAT][k] = 0u;
-    } else if (w == RST_PADS) {          /* BLACK KEYS: their settings as they came (their layout kept; 0.9.52: the ARP
-                                          * and the SEL layer their own) */
-        brk_padset_defaults(&set.pads);
-        set.half_mt_off = 0u;
-        set.vinyl = 0u;                  /* (VINYL BREAK's THRU BOTH) */
-        bk_lat_put(0u);                  /* (REVERSE, FREEZE, GATE, RANDOM, VINYL BREAK: held, no LATCH) */
-        set.bkeys.bk[BK_FTHRU] = 0xC0u;  /* (FILTER: THRU BREAK) */
-        kx2.rsv[KB_RSV] = kx2.rsv[KB_RSV + 1u] = 0u;   /* (0.9.58: KILL BREAK: FADE 1/4, no LATCH, REVERB 60 %) */
-        set.rsv6[0] = 0u;                /* (0.9.60: its ECHO 3/16) */
-        kbrk_hold = 0u;
-#if LB_KM2
-        k2_keys_clear();                 /* (22 Dec 2026: AIR 60 %, CRACK 50 %, their LATCH as it was) */
-#endif
-    } else if (w == RST_ARP) {           /* (0.9.52, FLEXOR) ARP: the 16 effects' amounts, each one's THRU, RATE, SWEEP,
-                                          * LATCH off, every ARP key one effect again */
-        uint32_t k;
-        set.ovl_pad = 0u;
-        set.rsv2[0] = 0u;                /* (0.9.45: every ARP key back to one effect, ovl_pad's) */
-        for (k = 19u; k < 23u; k++)
-            set.bkeys.bk[k] = 0u;        /* (0.9.51: every effect THRU) */
-        set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
-        arp_held = arp_lat = 0u;
+        set.fx.dj = dj;
+        pats.mem.fx_ok = 0u;             /* (each effect's memory) */
+        fx_mute = 0u;
+        changed_fx();                    /* (what SEL + FX, SEL + REC and PRESETS keep beside them: rst_confirm, pg_load) */
+    } else if (w == RST_KEYS) {          /* ARP's pages, the white keys, HOME K4, the screen and the lights */
+        uint8_t *b = set.bkeys.bk, h = b[BK_BHALF], q = b[BK_BROLL];
+        bk_release_all();                /* (what a key had latched lets go: it may have no key any more) */
+        drum_mute = kbrk_hold = 0u;
         ovl_latched = 0u;
-        for (k = 0; k < 16u; k++)
-            set.ovl_amt[k] = k == OV_DIVE || k == OV_RISE || k == OV_CRUSH || k == OV_DIST || k == OV_BOOM ? 70u : 100u;
-        set.ovl_rate = 2u;
-        set.ovl_sweep = 2u | 1u << 4;
-        set.ovl_latch = 0u;
-        ovl_push();
-    } else if (w == RST_SELK) {          /* (0.9.52, FLEXOR) SEL KEYS: SEL BLACK's, none (SEL WHITE's until 0.9.70) */
+        def_keys();
+        b[BK_BHALF] = h;                 /* (BREAK TIME, a drop's break: among the keys' bytes, not theirs) */
+        b[BK_BROLL] = q;
+        b[BK_SEQ] &= 0xFEu;              /* (FOLLOW) */
+        set.rsv6[2] &= 0xFBu;            /* (VNL's LATCH, beside NOTES IN) */
         selk_clear();
-        set_dirty = 1u;
-    } else if (w == RST_KEYS) {          /* WHITE KEYS: each one's loop (LENGTH, PITCH, MODE, DECAY) and slice effect as
-                                          * they came */
-        uint32_t k;
-        for (k = 0; k < BRK_KEYS; k++) {
-            brk_keyset_defaults(&set.keys[k]);
-            brk_slicefx_defaults(&set.slx[k]);
-        }
-        wk_fill();                       /* (0.9.71: every break's, not only this one's) */
-    } else if (w == RST_BPAT) {          /* (2 Dec 2026, FLEXOR: "rajoute une option reset break patterns dans le menu
-                                          * reset") BREAK PATTERNS: BRK SEQ's BP1-BP16 blank (32 steps, as new; their
-                                          * PICK FIRST); the presets and schemes are the firmware's, nothing to reset */
-        uint32_t a;
-        for (a = 0; a < PL_PATS; a++)
-            pl_blank(&set2.pl[a], &set2.plx[a]);
-        poly_push();
-        set_dirty = 1u;
-    } else if (w == RST_SPLITS) {        /* (0.9.73, FLEXOR: "un reset split pour mettre off sur tous les splits") SPLITS:
-                                          * every break's split off, its B and bars kept for K1 ON; the break playing
-                                          * one break again at the next bar */
-        uint32_t a, was = split_on();
-        for (a = 0; a < WK_NB; a++)
-            if (sp_get(a) & SP_ON)
-                sp_put(a, sp_get(a) & ~SP_ON);
-        if (was)
-            break_ask(set.brk);
-        set_dirty = 1u;
-    } else if (w == RST_WLEN) {          /* (0.9.71, FLEXOR: "un RESET WHITE LENGTH") WHITE LENGTH: the break playing's
-                                          * white keys one slice each again; their PITCH, MODE, DECAY and the other
-                                          * breaks' keys kept */
-        brk_keyset_t d;
-        uint32_t k;
-        brk_keyset_defaults(&d);
-        for (k = 0; k < BRK_KEYS; k++) {
-            set.keys[k].len = d.len;
-            brk_keyset(k, &set.keys[k]);
-        }
-        wk_store();
-    } else if (w == RST_TRACK) {         /* TRACK: this track from its first item, each item's break SAME (its items
-                                          * kept) */
-        uint32_t k;
-        pats.trk[set.trk % NTRACKS].rsv[0] = 0u;   /* (TRK_FROM, below) */
-        for (k = 0; k < TRK_ITEMS; k++)
-            steps.tb[set.trk % NTRACKS][k] = steps.tk[set.trk % NTRACKS][k] = 0u;
-    } else if (w == RST_SCREEN) {        /* SCREEN: the skin, the screen effects and their settings, WAVE ZOOM as they
-                                          * start (GLO MORE, EFFECTS, FX SET) */
-        set.skin = SKIN_NEW | SKIN_DEFAULT;   /* (LOAF BREAKER, 0.240: RED) */
-        set.sfx_on = 0u;
-        set2.ptest[6] = 0u;              /* (6 Dec 2026: BRK SEQ's view 32; 19 Dec 2026: KICKS's TILES) */
-        set.scrfx = set.sfx_kick = set.sfx_drop = set.sfx_len = 50u;
-        set.wzoom = 3u;
-        set.ezoom = 0u;                  /* (LOAF BREAKER: EDIT ZOOM AUTO) */
-        set.bta_codec = 0u;              /* (0.9.70: the strip RGB) */
-        led_defaults();                  /* (0.9.57: SYSTEM › LIGHTS) */
+        memset(kx2.rsv + RL_RSV, 0, sizeof kx2.rsv - RL_RSV);   /* (the REC layer, KBR, FLEXOR LAYOUT's mark) */
+        memset(set2.nte, 0, sizeof set2.nte);
+        set2.hk4 = set2.kil_link = set2.rollv = set2.ptest[6] = set2.cpu1 = 0u;   /* (HOME K4, KIL's LINK, the views, 2ND CORE) */
+#if LB_KM2
+        k2_keys_clear();                 /* (AIR 60 %, CRACK 50 %) */
+#endif
+        wk_fill();                       /* (every break's white keys, not only this one's) */
+        fact_keys();
+        flexor_lay_fix(0);
+        fact_look();
+        ovl_push();
         ui.redraw = RG_ALL;
-    } else {                               /* LOAF BREAKER: KICK: the kick selected (KICK 1-10) as it starts: ROTTERDAM,
-                                          * its TERRORs and effects with it, its SYNTH at 0, its BASS, CLEAN SUB
-                                          * and MORPH off; its volume
-                                          * kept; its memory with it */
-        float vol = set.kick.volume;
-        uint32_t j;
-#if LB_KM2
-        mk_home();                       /* (22 Dec 2026: MAKE: from its own, its KICK EQ kept) */
-#endif
-        kick_defaults(&set.kick);
-        set.kick.volume = vol;
-        for (j = 0; j < KS_N; j++)
-            set.ksyn[j] = 0;
-        set.kbass[0] = set.kbass[1] = 0u;
-        set.kbass[2] = set.kbass[3] = 50u;
-        set.csub = set.kmorph = set.kmorph_to = 0u;   /* (CLEAN SUB and MORPH off; ENV KNOB's choices: RESET KNOB) */
-        set.selk_hi &= (uint8_t)~112u;   /* (its TERROR, its DRIVE and its SUB FX on again, TER, DRV, SUB) */
-        (*kmem_at(set.kslot % KICK_MEMS)) = set.kick;
-        for (j = 0; j < KS_N; j++)
-            ksmem_at(set.kslot % KICK_MEMS)[j] = 0;
-        memset(&klab.cur, 0, sizeof klab.cur);   /* (LOAF BREAKER: its KICK LAB off) */
-        memset(kx2_at(set.kslot), 0, sizeof(kick_x2_t));   /* (0.9.45: its TOK and TAIL GATE off) */
-        memset(kpx_at(set.kslot), 0, sizeof(kick_px_t));   /* (0.9.82: its PRE EQ and SUB SPLIT off) */
-        memset(&set2.kwr[set.kslot % KICK_MEMS], 0, sizeof(kick_wr_t));   /* (2 Dec 2026: its WRECK off) */
-        memset(kwv_at(set.kslot), 0, sizeof(kick_wv_t));   /* (9 Dec 2026: its WAVE off) */
-        memset(kme_at(set.kslot), 0, sizeof(kick_me_t));   /* (19 Dec 2026: its MID EQ, GLUE off) */
-#if LB_KM2
-        memset(k2_at(set.kslot), 0, sizeof(kick_src_t));   /* (22 Dec 2026: its modes off, MOTEUR 2) */
-#endif
-        memset(&set2.kps[set.kslot % KICK_MEMS], 0, sizeof(kick_ps_t));   /* (its POST stages too) */
-#if LB_AG
-        ag_made(0u);
-#endif
-        (*klmem_at(set.kslot % KICK_MEMS)) = klab.cur;
     }
     changed();
 }
-/* RESET ALL's screen: plain words, in four strips of 60 rows (a brain and an ice pick, LOBOTOMIZED, until 4 Dec 2026:
+/* the list, the one in hand lit; what it puts back, in words; the five detents, then what to press */
+static void rs_draw(const brk_status_t *st, uint32_t now)
+{
+    uint32_t w = ui.rst_sel, n = rst_lit(), s, i;
+    (void)st;
+    (void)now;
+    for (s = 0; s < 3u; s++) {
+        const char *p = w == RST_WIPE && wiped ? RS_WIPED : RS_TELL[w];
+        int32_t y = 6;
+        char t[32];
+        cv_begin(240, s < 2u ? 60u : 28u, C_BLACK);
+        cv_oy = -(int32_t)s * 60;
+        for (i = 0; i < NRST; i++)
+            if (rst_has(i)) {
+                cv_rect(2, y, 84, 13, i == w ? C_HI : C_BLOCK);
+                text_in(2, y, 84, 13, RS_WHAT[i], i == w ? C_BLACK : C_GRAY, 0, 0);
+                y += 14;
+            }
+        y = 5;
+        if (w == RST_KICK) {
+            memcpy(t, "KICK ", 6);
+            int_text((int32_t)set.kslot + 1, t + 5);
+            cv_text(94, y, &FONT_XS, t, C_HI);
+            y += 13;
+        }
+        for (; *p; y += 13) {            /* (a line, up to its /) */
+            for (i = 0; *p && *p != '/'; p++)
+                t[i++] = *p;
+            t[i] = 0;
+            p += *p != 0;
+            cv_text(94, y, &FONT_XS, t, C_WHITE);
+        }
+        for (i = 0; i < RST_TURNS; i++)
+            cv_rect(2 + (int32_t)i * 18, 124, 15, 18, i < n ? C_HI : C_BLOCK);
+        cv_text(96, 127, &FONT_XS, rst_cool() ? "DONE" : n == RST_TURNS ? RS_GLO : RS_TURN, n ? C_HI : C_GRAY);
+        cv_oy = 0;
+        cv_blit(0, 44u + s * 60u);
+    }
+}
+static const page_t RS_DOOR = {.say = RS_SAY, .name = rs_name, .value = rs_value, .norm = rs_norm, .turn = rs_turn, .presets = rs_presets,
+    .algo = rs_algo, .draw = rs_draw};
+/* EVERYTHING's screen: plain words, in four strips of 60 rows (a brain and an ice pick, LOBOTOMIZED, until 4 Dec 2026:
  * FLEXOR, "quelque chose de plus simple, comme du texte") */
 static void draw_lobotomy(void)
 {
@@ -352,16 +253,18 @@ static void draw_lobotomy(void)
         int32_t top = (int32_t)band * 60;
         cv_begin(240, 60, C_BLACK);
         cv_oy = -top;
-        cv_text2((240 - text2_w(&FONT_B, "RESET ALL")) / 2, 96, &FONT_B, "RESET ALL", C_HI);
-        cv_text((240 - text_w(&FONT_XS, "ALL SETTINGS CLEARED")) / 2, 132, &FONT_XS, "ALL SETTINGS CLEARED", C_GRAY);
+        cv_text2((240 - text2_w(&FONT_B, RS_NEW)) / 2, 96, &FONT_B, RS_NEW, C_HI);
+        cv_text((240 - text_w(&FONT_XS, RS_CAME)) / 2, 132, &FONT_XS, RS_CAME, C_GRAY);
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }
 }
-/* GLOBAL's RESET ALL: every setting and pattern to the start, saved (the Bluetooth pairings stay: OBJ_BLE) */
+/* EVERYTHING: every setting and pattern to the start, saved (the Bluetooth pairings stay: OBJ_BLE) */
 static void reset_all(void)
 {
     uint8_t ble_was_off = set.ble_off;
+    if (playing_now())
+        transport(0, 0);                 /* (stopped first: a save stops the sound) */
     bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
                                           * key gone with the layout, kept the kicks doubled, and the save made here keeps
                                           * it over a power-off) */
@@ -433,5 +336,317 @@ static void reset_all(void)
     draw_lobotomy();
 }
 
-/* its door (ui/page.h), empty: today's code answers. S5's to fill */
-static const page_t RS_DOOR = {0};
+#ifdef PLAT_HOST
+/* a scenario's (host.c CMD[], PROBE[]; resetwhat): RESET byte by byte, on the eight saved structures (page.c sum_same's), the kick in hand put
+ * away in its memory first. rsw new: as they are now, a new FM-1's; rsw play: every setting an item names another value, and most of the
+ * others; rsw keep: as they are now, a much played FM-1's; rsw back N: since the keep, item N (RST_*) has put back all it names, as the new
+ * FM-1 has it, and moved not a byte of the rest; rsw back 8: nothing has moved. AUTO GAIN's own readings (kps old[3], old[5]) left out */
+static struct { const char *n; void *p; uint32_t len; } RW[8] = {{"set", &set, sizeof set}, {"kls", &kls, sizeof kls},
+    {"kx2", &kx2, sizeof kx2}, {"pats", &pats, sizeof pats}, {"steps", &steps, sizeof steps}, {"kmo", &kmo, sizeof kmo},
+    {"dx", &dx, sizeof dx}, {"kfxm", &kfxm, sizeof kfxm}};
+static uint8_t rw_new[8][32768], rw_was[8][32768];
+static uint16_t rw_own[8][32768];        /* (a byte's bits that are the item's; RW_NOT: not looked at) */
+#define RW_NOT 256u
+static uint32_t rw_n, rw_dull;           /* (the item's regions; those a new FM-1 and the played one have the same) */
+static void sk_code_set(uint32_t kn, uint32_t code);   /* (selk.c) */
+static void rw_mark(const void *p, uint32_t n, uint32_t bits)   /* (0: among an item's bytes, not its own) */
+{
+    uint32_t i, j, dif = 0u, own = bits && bits != RW_NOT;
+    for (i = 0; i < 8u; i++) {
+        uint32_t at = (uint32_t)((const uint8_t *)p - (const uint8_t *)RW[i].p);
+        if ((const uint8_t *)p < (const uint8_t *)RW[i].p || at + n > RW[i].len)
+            continue;
+        for (j = at; j < at + n; j++) {
+            rw_own[i][j] = (uint16_t)bits;
+            dif |= (uint32_t)(rw_new[i][j] ^ rw_was[i][j]) & bits;
+        }
+        rw_n += own;
+        if (own && !dif) {
+            rw_dull++;
+            printf("     %s %u, %u B: the same on both\n", RW[i].n, at, n);
+        }
+        return;
+    }
+    host_fails++;
+    printf("FAIL rsw: a region that is not saved\n");
+}
+#define RWM(x) rw_mark(&(x), sizeof(x), 255u)
+static void rw_item(uint32_t w)
+{
+    uint8_t *b = set.bkeys.bk;
+    uint32_t k, i;
+    for (k = 0; k < KICK_MEMS; k++) {
+        const void *at[] = {ksmem_at(k), klmem_at(k), kx_at(k), kxh_at(k), &kfxm.k[k], kx2_at(k), kpx_at(k), &set2.kwr[k], &set2.kps[k],
+                            kwv_at(k), kme_at(k), k2_at(k), set2.skxm[k]};
+        const uint32_t n[] = {KS_N, sizeof(kick_lab_t), 9u, 1u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t), sizeof(kick_wr_t),
+                              sizeof(kick_ps_t), sizeof(kick_wv_t), sizeof(kick_me_t), sizeof(kick_src_t), 4u};
+        if (w == RST_KICKS || (w == RST_KICK && k == set.kslot)) {
+            rw_mark(kmem_at(k), sizeof(kick_t) - 4u, 255u);
+            for (i = 0; i < sizeof n / sizeof n[0]; i++)
+                rw_mark(at[i], n[i], 255u);
+        }
+        if (w == RST_KEYS) {
+            rw_mark(kx_at(k), 2u, 255u);
+            rw_mark(kxh_at(k), 1u, 143u);
+            RWM(set2.skxm[k]);
+        }
+        rw_mark(&kmem_at(k)->volume, 4u, RW_NOT);   /* (every kick's one: set.kick.volume) */
+        rw_mark(&set2.kps[k].old[3], 1u, RW_NOT);
+        rw_mark(&set2.kps[k].old[5], 1u, RW_NOT);
+    }
+    if (w == RST_KICK || w == RST_KICKS || w == RST_KEYS) {   /* (the kick in hand: its memory's, just put away) */
+        rw_mark(&set.selk_asg, 2u, RW_NOT);
+        rw_mark(&set.selk_hi, 1u, RW_NOT);
+        rw_mark(set2.skx, 4u, RW_NOT);
+    }
+    if (w == RST_KICK || w == RST_KICKS) {
+        rw_mark(&set.kick, sizeof(kick_t) - 4u, RW_NOT);
+        rw_mark(set.ksyn, sizeof set.ksyn, RW_NOT);
+        rw_mark(&klab.cur, sizeof klab.cur, RW_NOT);
+        rw_mark(set.kbass, sizeof set.kbass, RW_NOT);
+        rw_mark(&set.csub, 3u, RW_NOT);      /* (kmorph, kmorph_to) */
+        rw_mark(set.keq, sizeof set.keq, RW_NOT);
+        rw_mark(set.kfx, sizeof set.kfx, RW_NOT);
+        rw_mark(set.kfxx, sizeof set.kfxx, RW_NOT);
+        rw_mark(set.kmbc, sizeof set.kmbc, RW_NOT);
+        RWM(pats.kfm_ok);
+    }
+    if (w == RST_DRUMS) {
+        RWM(set.pmem);
+        RWM(set.smem);
+        rw_mark(set.perc.v, sizeof set.perc.v, RW_NOT);   /* (the drums in hand: their memories', looked at in rs_cmd) */
+        rw_mark(set.pmore, sizeof set.pmore, RW_NOT);
+        RWM(set2.ohd);
+        RWM(set2.ohl);
+        RWM(set2.slab);
+        RWM(set2.sl_style);
+        RWM(set2.hlab);
+        RWM(set2.clab);
+        RWM(set2.hl_style);
+        RWM(set2.cl_style);
+    }
+    if (w == RST_MIX) {
+        RWM(set.fx);
+        rw_mark(&set.fx.dj, sizeof set.fx.dj, 0u);   /* (HOME's BRK FLT) */
+        RWM(set.mbc);
+        RWM(set.fxx);
+        RWM(set.brk_level);
+        RWM(set.kick.volume);
+        RWM(set.perc.volume);
+        RWM(set.drums_chain);
+        RWM(set.comp);
+        RWM(set.comp_ratio);
+        RWM(set.comp_att);
+        RWM(set.comp_rel);
+        RWM(set.duck);
+        RWM(set.duck_what);
+        RWM(set.duck_att);
+        RWM(set.duck_rel);
+        RWM(set.max_out);
+        RWM(set.click_gone);
+        RWM(set.rsv);
+        RWM(set2.bft);
+        RWM(set2.freso);
+        rw_mark(set2.ptest + 1, 5u, 255u);
+        rw_mark(set2.ptest + 8, 4u, 255u);
+        rw_mark(set2.ptest + 13, 4u, 255u);
+        RWM(set2.space);
+        RWM(pats.mem.fx_ok);
+    }
+    if (w == RST_KEYS) {
+        rw_mark(b + 1, 12u, 255u);
+        rw_mark(b + BK_PLAT, 1u, 255u);
+        rw_mark(b + BK_FTHRU, 1u, 255u);
+        rw_mark(b + 19, 4u, 255u);
+        rw_mark(b + BK_SEQ, 1u, 1u);     /* (FOLLOW) */
+        rw_mark(&set.rsv6[2], 1u, 4u);   /* (VNL's LATCH) */
+        RWM(set.pads);
+        RWM(set.keys);
+        RWM(set.slx);
+        RWM(set.half_mt_off);
+        RWM(set.vinyl);
+        RWM(set.ovl_pad);
+        RWM(set.rsv2);
+        RWM(set.ovl_amt);
+        RWM(set.ovl_rate);
+        RWM(set.ovl_sweep);
+        RWM(set.ovl_latch);
+        RWM(set.rsv6[0]);
+        RWM(set.skin);
+        RWM(set.wstyle);
+        RWM(set.bta_codec);
+        RWM(set.wzoom);
+        RWM(set.ezoom);
+        RWM(set.kfocus);
+        RWM(set.scrfx);
+        rw_mark(&set.sfx_kick, 4u, 255u);  /* (sfx_drop, sfx_len, sfx_on) */
+        RWM(set.leds);
+        RWM(kx2.selk);
+        rw_mark(kx2.rsv, K16_RSV, 255u);
+        rw_mark(kx2.rsv + RL_RSV, sizeof kx2.rsv - RL_RSV, 255u);
+        RWM(kx2.wk);
+        RWM(kx2.wks);
+        RWM(set2.oct);
+        RWM(set2.nte);
+        RWM(set2.hk4);
+        RWM(set2.kil_link);
+        RWM(set2.rollv);
+        RWM(set2.ptest[6]);
+        RWM(set2.cpu1);
+        RWM(dx.air);
+        RWM(dx.crk);
+        RWM(dx.crkt);
+    }
+}
+static void rw_play(void)                /* a much played FM-1: legal values all, as its pages leave them */
+{
+    static const uint8_t FX[BRK_FX_SLOTS] = {FXT_RING, FXT_DELAY, FXT_TAPE, FXT_PUNCH};
+    uint8_t *b = set.bkeys.bk;
+    uint32_t k, j, v;
+    for (k = 0; k < KICK_MEMS; k++) {    /* each kick: another's sound, two effects, SEL + K1-K4 on others */
+        kick_mem_go(k);
+        kick_copy_from((k + 7u) % KICK_MEMS);
+        for (j = 0; j < BRK_KFX_SLOTS; j++) {
+            brk_fx_slot_defaults(&set.kfx[j], j ? FXT_PUNCH : FXT_FLANGER);
+            set.kfx[j].on = 1u;
+            brk_fxx_defaults(&set.kfxx[j], set.kfx[j].type);
+            set.kmbc[j].thr[0] = 0.25f;
+        }
+        for (j = 0; j < 4u; j++)
+            sk_code_set(j, 8u + 11u * j + k % 3u);
+        kx2_at(k)->tok = 41u, kx2_at(k)->gate_len = 42u, kpx_at(k)->eq_g[0] = 43, kwv_at(k)->rsv = 1u, kme_at(k)->push = 44u;
+        set2.kwr[k].amt = 45u, k2_at(k)->roll = 46u, set.ksyn[2] = 47;
+    }
+    kick_mem_go(5u);
+    pats.kfm_ok = 2u;
+    for (v = 0; v < 3u; v++) {           /* the drums' memories one place along, a later one in hand */
+        perc_voice_t t = *perc_mem(v, 0u);
+        uint8_t x[PX_N];
+        memcpy(x, perc_xm(v, 0u), PX_N);
+        for (k = 0; k + 1u < PERC_MEMS; k++) {
+            *perc_mem(v, k) = *perc_mem(v, k + 1u);
+            memcpy(perc_xm(v, k), perc_xm(v, k + 1u), PX_N);
+        }
+        *perc_mem(v, k) = t;
+        memcpy(perc_xm(v, k), x, PX_N);
+        set.pslot[v] = (uint8_t)(3u + v);
+        *perc_voice(v) = *perc_mem(v, set.pslot[v]);
+    }
+    set2.ohd = 31u, set2.ohl = 41u;
+    memset(set2.slab, 20, sizeof set2.slab);
+    memset(set2.hlab, 20, sizeof set2.hlab);
+    memset(set2.clab, 20, sizeof set2.clab);
+    set2.sl_style = set2.hl_style = set2.cl_style = 1u;
+    for (k = 0; k < BRK_FX_SLOTS; k++) {
+        brk_fx_slot_defaults(&set.fx.slot[k], FX[k]);
+        set.fx.slot[k].on = 1u;
+        brk_fxx_defaults(&set.fxx[k], FX[k]);
+        set.mbc[k].thr[0] = 0.25f;
+    }
+    set.brk_level = 70u, set.kick.volume = 0.5f, set.perc.volume = 0.45f, set.drums_chain = 1u;
+    set.comp = 30u, set.comp_ratio = 5u, set.comp_att = 20u, set.comp_rel = 30u;
+    set.duck = 40u, set.duck_what = 1u, set.duck_att = 40u, set.duck_rel = 50u;
+    set.max_out = 7u, set.click_gone = 0x62u, set.rsv = 0x51u;
+    set2.bft = 2u, set2.freso = 30u;
+    set2.ptest[0] = XB_TAG, set2.ptest[1] = 5u, set2.ptest[2] = 2u, set2.ptest[3] = 1u, set2.ptest[4] = 1u, set2.ptest[5] = 1u;
+    set2.ptest[8] = set2.ptest[9] = set2.ptest[10] = 2u;
+    set2.ptest[11] = 1u, set2.ptest[12] = BMX_TAG, set2.ptest[13] = 41u, set2.ptest[14] = 61u, set2.ptest[15] = 71u, set2.ptest[16] = 3u;
+    memset(set2.space, 21, 3u);
+    set2.space[3] = 2u;
+    pats.mem.fx_ok = 2u;
+    b[1] = BKP_CUSTOM;                   /* the black keys CUSTOM, turned round; their settings, the layers */
+    for (j = 0; j < 11u; j++) {
+        b[2u + j] = BK_LAY[0][10u - j];
+        kx2.selk[j] = (uint8_t)(1u + BK_LAY[0][j]);
+    }
+    b[BK_BHALF] = 1u, b[14] = (uint8_t)(b[14] ^ 1u), b[BK_PLAT] = 0xA1u, b[BK_FTHRU] = 0xC1u, b[BK_SEQ] = 0xD1u, b[BK_BROLL] = 0xE1u;
+    memset(b + 19, 0x55, 4u);
+    set.half_mt_off = 1u, set.vinyl = 1u, set.ovl_pad = 3u, set.ovl_rate = 1u, set.ovl_sweep = 1u, set.ovl_latch = 1u, set.rsv6[0] = 1u;
+    memset(set.rsv2, 0x21, sizeof set.rsv2);
+    memset(set.ovl_amt, 33, sizeof set.ovl_amt);
+    set.pads.roll_level = 60u, set.pads.rnd_amount = 0.3f, set.pads.half_speed = 0.6f;
+    for (k = 0; k < BRK_KEYS; k++) {
+        set.keys[k].len = (uint8_t)(set.keys[k].len + 1u);
+        set.slx[k].level = 60u;
+    }
+    wk_fill();
+    set.skin = 0x83u, set.wstyle = 1u, set.bta_codec = 1u, set.wzoom = 2u, set.ezoom = 2u, set.kfocus = 1u;
+    set.scrfx = 30u, set.sfx_kick = 31u, set.sfx_drop = 32u, set.sfx_len = 33u, set.sfx_on = 2u;
+    set.leds[0] = 0xD3u, set.leds[1] = 2u, set.leds[2] = 1u, set.leds[3] = 2u;
+    kx2.rsv[HK4_RSV] = HK4_TAG | 2u;
+    set2.hk4 = 5u, set2.kil_link = 2u, set2.rollv = 1u, set2.ptest[6] = 1u, set2.cpu1 = 1u;
+    kx2.rsv[RL_RSV] = 0xA1u;
+    for (j = 1; j < 16u; j++)
+        kx2.rsv[RL_RSV + j] = (uint8_t)(1u + j % 11u);
+    set2.oct[0] = 3u, set2.oct[1] = 4u, set2.oct[2] = 5u, set2.oct[3] = 6u;
+    set2.nte[0] = NTE_TAG, set2.nte[1] = 24u + 7u, set2.nte[12] = 1u;
+    dx.air = 41u, dx.crk = 42u, dx.crkt = 43u;
+    /* what no item but EVERYTHING names: the tempo, the break, the patterns, the drops, CHAOS, SPLIT, BRK SEQ, KICK KEYS, SETUP */
+    set.tempo_x10 = 1500u, set.swing = 58u, set.gen.complexity = 0.3f, set.gen.anchor = 0.4f;
+    set.clk_out = 1u, set.pitch_keep = 2u, set.grain_ms = 33u, set.gate = 77u, set.snap = 2u, set.auto_save = 0u, set.kick_dj = 12, set.fx.dj = 0.3f;
+    set.drop_brk = 2u, set.drop_bars = 1u, set.drop_after = 3u, set.drop_crash = 44u, set.drop_style = 1u, set.drop_sweep = 1u;
+    set.drop_riser = 20u, set.drop_gap = 2u, set.drop_kick = 4u, set.brkv = BRKV_TAG | 1u, set.tut = 0xFEu, set.novice = 0u;
+    set.rsv6[2] = 5u;
+    set2.ch[0] = 2u, set2.ch[1] = 1u, set2.ch[2] = 1u, set2.ch[3] = 1u, set2.ch[4] = 2u, set2.ch[5] = 3u, set2.spk = 1u;
+    set2.bc[0] = 2u, set2.bc[1] = 3u, set2.bc[2] = 2u;
+    set2.pl[1] = set2.pl[0], set2.pl[1].st[0][0] = 0x11u, set2.pl_cur = 1u, set2.plpk = 1u;
+    set2.ptest[7] = 3u, set2.pbp[4] = 3u, set2.chn[0][0] = 2u, set2.chn[0][1] = 4u, set2.agm = AG_SET | 2u;
+    kx2.ch_tag = CH_TAG, kx2.chaos[0] = 30u, kx2.chaos[1] = 5u, kx2.chaos[2] = 20u, kx2.chaos[3] = 7u, kx2.ch_sw = CH_SW | 1u;
+    kx2.kkb[1].m[2] ^= 0x0101u, kx2.kkb_sel = 2u;
+    kx2.rsv[K16_RSV] = K16_TAG, kx2.rsv[K16_RSV + 1u] = 1u, kx2.rsv[K16_RSV + 2u] = 14u;
+    kfxm.spg[1] = 0x5555u, kfxm.spd[0] = 2u, kfxm.spl[0] = 71u, kfxm.spc = 1u, kfxm.bchn[0][0] = 2u;
+    for (k = 1; k < NPAT; k++) {
+        pats.p[k].lane[LANE_KICK] = (uint16_t)(0x1111u << (k & 3u));
+        pats.p[k].lane[LANE_SNARE] = 0x1010u;
+    }
+    steps.b[1][0] = 2u, steps.b[1][70] = 5u, steps.dm[1][0] = 2u;
+    dx.b[2][3][0] = 0x8001u;
+    fx_apply();
+}
+static int rs_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t w = (uint32_t)atoi(b), i, j, v, bad = 0u, seen = 0u, own = 0u;
+    if (strcmp(cmd, "rsw"))
+        return 0;
+    if (!strcmp(a, "play")) {
+        rw_play();
+        changed();
+        return 1;
+    }
+    kick_mem_go(set.kslot);              /* (put away) */
+    for (i = 0; i < 8u; i++) {
+        if (RW[i].len > sizeof rw_new[0])
+            host_fails++;
+        if (strcmp(a, "back"))
+            memcpy(!strcmp(a, "new") ? rw_new[i] : rw_was[i], RW[i].p, RW[i].len);
+    }
+    if (strcmp(a, "back"))
+        return 1;
+    for (i = 0; i < 8u; i++)
+        for (j = 0; j < 32768u; j++)
+            rw_own[i][j] = w == RST_ALL ? 255u : 0u;
+    rw_n = rw_dull = 0u;
+    rw_item(w);
+    for (v = 0; v < 3u && w == RST_DRUMS; v++)
+        bad += memcmp(perc_voice(v), perc_mem(v, *perc_slot(v)), sizeof(perc_voice_t)) != 0;
+    for (i = 0; i < 8u; i++)
+        for (j = 0; j < RW[i].len; j++) {
+            uint32_t o = rw_own[i][j], x = (rw_was[i][j] & ~o) | (rw_new[i][j] & o), z = ((const uint8_t *)RW[i].p)[j];
+            seen += o != RW_NOT;
+            own += o && o != RW_NOT;
+            if (o != RW_NOT && x != z && bad++ < 12u)
+                printf("FAIL rsw back %u: %s byte %u %s: %u, not %u\n", w, RW[i].n, j, o ? "not put back" : "moved", z, x);
+        }
+    bad += rw_dull;
+    host_fails += (int)bad;
+    printf("%s rsw back %u: %u regions, %u bytes put back, %u not moved, %u wrong\n", bad ? "FAIL" : "  ok", w, rw_n, own, seen - own, bad);
+    return 1;
+}
+static int rs_probe(const char *name, int *v)   /* (host.c PROBE[]) rst_ask: the five done, GLO waited for */
+{
+    if (strcmp(name, "rst_ask"))
+        return 0;
+    *v = rst_asking();
+    return 1;
+}
+#endif

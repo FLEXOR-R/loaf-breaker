@@ -219,8 +219,6 @@ static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026,
                                           * a page's knob that only acts on the kick: blank, turning it nothing) */
 {
 #if LB_NOKICK
-    if (ui.page == PG_GLOBAL && ui.gpage == 2u)   /* (SETUP's KICK EQ) */
-        return i == 1;
 #endif
     (void)i;
     return 0;
@@ -238,12 +236,8 @@ static void knob_turn(int k, int32_t d)
         ovl_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_TRACK || RST_ON) {   /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD; GLO's RESET */
+    if (ui.page == PG_TRACK) {           /* LOAF BREAKER: ENV's TRACKS, PLAY, DROP, BUILD */
         track_turn(k - EN_K1, d);
-        return;
-    }
-    if (ui.page == PG_GLOBAL) {
-        global_turn(k - EN_K1, d);
         return;
     }
     if (ui.page == PG_KICK) {
@@ -258,23 +252,6 @@ static void knob_turn(int k, int32_t d)
         keq_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_HSET) {            /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
-        hset_turn(k - EN_K1, d);
-        return;
-    } else if (ui.page == PG_SPLIT) {    /* (0.9.71: HOME's SPLIT; 8 Dec 2026 SPLIT+) */
-        split_turn(k - EN_K1, d);
-    } else if (ui.page == PG_CHAOS) {    /* (0.9.75: HOME's CHAOS) */
-        chaos_turn(k - EN_K1, d);
-        return;
-    } else if (!LAY_NO_GEN && ui.page == PG_GEN) {
-        float *p = k == EN_K1 ? &set.gen.complexity : k == EN_K2 ? &set.gen.anchor : k == EN_K3 ? &set.gen.roll
-                 : &set.gen.fill;
-        static const char *const N[4] = {"COMPLEXITY", "ANCHOR", "ROLL", "FILL"};
-        *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
-        say_int(N[k - EN_K1], (int32_t)(*p * 100.0f), "%");
-    } else
-        return;
-    changed();
 }
 
 /* a break change (ALGORITHM): its name at once, the break itself at the next bar. Playing, break_poll waits for
@@ -1080,22 +1057,6 @@ static void input(void)
                 drum_hear(i);
             continue;
         }
-        if (ui.page == PG_SPLIT && set.brk < WK_NB && spd_of(set.brk) == SPD_GRID) {   /* (8 Dec 2026: the split's GRID, a 16th A or B) */
-            if (kdn >> WK[i] & 1u)
-                split_key(i);
-            continue;
-        }
-        if (!LB_CUT_METRO && ui.page == PG_GLOBAL && !ui.gpage) {   /* (0.9.81, FLEXOR: SYSTEM › MIDI: any white key a
-                                          * tap; the CUSTOM: the slices) */
-            if (kdn >> WK[i] & 1u)
-                tap_tempo();
-            continue;
-        }
-        if (ui.page == PG_GLOBAL && ui.gpage == 3u) {   /* LOAF BREAKER: GLO EFFECTS: keys 1-8 each an effect on or off */
-            if (!LB_CUT_SFX && i < SFX_N - 1u && kdn >> WK[i] & 1u)
-                sfx_toggle(i + 1u, -1);
-            continue;
-        }
     slice:
         if (kdn >> WK[i] & 1u) {
             if (step_entry() && i < n_slices())
@@ -1359,7 +1320,7 @@ static void input(void)
         if (set2.bc[2] != BC_EV_OFF && set2.bc[1] && set2.bc[1] <= BC_MAX[1]) {   /* (5 Dec 2026, FLEXOR: EVERY OFF,
                                           * the key its settings alone, no move; what it then says: held.c pad_mute_why) */
             brk_bcore_fire();
-            app_say(CH_NAME[2], BC_MOVE_NAME[set2.bc[1]]);
+            app_say(CH_NAME[CHK_FILL], BC_MOVE_NAME[set2.bc[1]]);
         }
         ui.redraw |= RG_FOOT;
     }
@@ -1583,7 +1544,7 @@ static void input(void)
         brk_status(&st);
         if (btn & 1u << B_HOME) {        /* HOME held + PLAY: from bar 1 */
             transport(st.playing, 1);
-            app_say("RESET", "");
+            app_say("FROM BAR 1", "");
             ui.home_combo = 1u;          /* (HOME's release no page) */
         } else
             transport(!st.playing, 0);
@@ -2082,12 +2043,8 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         ovl_value(i, t);
         return;
     }
-    if (ui.page == PG_TRACK || RST_ON) {
+    if (ui.page == PG_TRACK) {
         track_value(i, t);
-        return;
-    }
-    if (ui.page == PG_GLOBAL) {
-        global_value(i, t);
         return;
     }
     if (ui.page == PG_KICK) {
@@ -2100,17 +2057,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
     }
     if (ui.page == PG_KEQ)
         keq_value(i, t);
-    else if (ui.page == PG_HSET)
-        hset_value(i, t);
-    else if (ui.page == PG_SPLIT)
-        split_value(i, t);
-    else if (ui.page == PG_CHAOS)
-        chaos_value(i, t);
-    else if (!LAY_NO_GEN && ui.page == PG_GEN) {
-        float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
-        int_text((int32_t)(v * 100.0f), t);
-        text_cat(t, "%");
-    }
 }
 
 /* the tab bar under the header: the button's name, then the page's parts as tabs (the one you are on lit: the
@@ -2250,12 +2196,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
     foot_bip = 0u;
     if (x)
         return x->norm && x->name(pg_part(), (uint32_t)i) ? x->norm(pg_part(), (uint32_t)i) : -1.0f;
-    if (!LAY_NO_GEN && ui.page == PG_GEN)
-        return i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
-    if (ui.page == PG_CHAOS && ui.chpg)  /* (0.9.95: CHAOS+'s four lists, no fader) */
-        return -1.0f;
-    if (ui.page == PG_CHAOS)
-        return i < 2 ? (float)kx2.chaos[i * 2] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_KICK && !KCLS_R)
@@ -2268,9 +2208,9 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
 static const char *knob_name(int i)
 {
     static const char *const KN[NPAGES][4] = {{"GATE", "BRK FLT", "DRUM FLT", "SUB DECAY"},
-                                              {"CMPLX", "ANCHOR", "ROLL", "FILL"},
+                                              {"", "", "", ""},
                                               {"P1", "P2", "P3", "MIX"},
-                                              {"CLOCK IN", "CLOCK OUT", "", LB_CUT_METRO ? "" : "BPM FINE"},   /* (0.9.81: BPM FINE TUNE, the foot too narrow for it) */
+                                              {"", "", "", ""},   /* (GLO: ui/global.c) */
                                               {"", "", "", ""},
                                               {"", "", "", ""},   /* (LFO: ui/mixer.c) */
                                               {"SLICE", "PITCH", "HITS", "REVERSE"},
@@ -2278,26 +2218,18 @@ static const char *knob_name(int i)
                                               {"KICK", "PUT", "LOOPS", "BREAK"},
                                               {"AMOUNT", "THRU", "", "LATCH"},   /* (0.9.50: K2 the effect's THRU, K3 RATE or SWEEP: below) */
                                               {"LOW", "MID", "HIGH", "MID FREQ"},
-                                              {"VIEW", "WAVE TYPE", "WAVE ZOOM", "BREAK TIME"},
-                                              {"", "", "", ""},   /* (HOME's SPLIT: SPLIT_NAME, 8 Dec 2026) */
-                                              {"CHAOS", "MATH", "ROLLS", "SEED"}};   /* (0.9.75: HOME's CHAOS) */
-    static const char *const KN_PITCH[4] = {"PITCH", "GRAIN", "SNAP", "LEVEL"};   /* (SOUNDS' BREAK) */
-    static const char *const KN_MORE[3][4] = {{"SKIN", LAY_NO_METRO ? "" : "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
-                                      * SETTINGS, 0.9.2) */
-                                              {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", LAY_NO_HPIC ? "" : "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
-                                          * SWITCH until 0.9.96: MIX › FILTERS since, FLEXOR; */
-                                              {"AMOUNT", "KICK", "DROP", "LENGTH"}};   /* FX SET) */
+                                              {"", "", "", ""},
+                                              {"", "", "", ""},   /* (HOME's SPLIT and CHAOS: ui/global.c) */
+                                              {"", "", "", ""}};
     static const char *const KN_TRK[8][4] = {{"TRACK", "FROM", "END", ""}, {"", "", "", ""},
-                                             {"", "", "", ""}, {"", "RESET", "", "WHAT"},
+                                             {"", "", "", ""}, {"", "", "", ""},
                                              {"", "", "", ""},
                                              {"", "", "", ""},
                                              {"CHAIN", "STEP", "PATTERN", MS_THEN ? "THEN" : ""},   /* (8 Dec 2026: CHAIN) */
                                              {"CHAIN", "STEP", "BRK PAT", ""}};   /* (BRK CHAIN) */   /* (0.9.50: SONG › BREAK) */
-    static const char *const KN_FILL[4] = {"SWING", "FOLLOW", "", ""};   /* (3 Dec 2026: BREAK ROWS gone, FOLLOW on K2) */   /* (LOAF BREAKER: GROOVE; 0.244 FILL gone) */
     static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", LAY_REC1 ? "" : "REC MODE"},
                                               {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
                                       * BLACK KEYS, MORE) */
-    static const char *const KN_LIGHTS[4] = {"GLOW", "PULSE", "PULSE ON", "STYLE"};   /* (0.9.57: SYSTEM › LIGHTS) */
     static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
     static const char *const KN_RB[4] = {"", "KEY", "REC +", ""};   /* (0.9.93: REC BLK) */
     static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
@@ -2307,23 +2239,16 @@ static const char *knob_name(int i)
         return n ? n : "";
     }
     const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
-                       ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
-                       ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
-                       ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
-                       ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
-                       ? KN_PITCH[i]
+                       ui.page == PG_TRACK &&
+                       ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i]
                        : KN[ui.page][i];
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
-    if (ui.page == PG_SPLIT)
-        name = SPLIT_NAME[i & 3];  /* (8 Dec 2026: SPLIT, SPLIT+) */
-    if (ui.page == PG_CHAOS)
-        name = CH_NAME[i & 3];           /* (0.9.95: CHAOS+; BRKCORE) */
     if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
         name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
     if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
-    if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
+    if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
     if (ui.page == PG_KICK)
         name = kick_knob_name((int)i);
@@ -2352,7 +2277,7 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
 static int32_t page_sk(uint32_t i)
 {
     static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (HOME: GATE, BRK FLT, DRUM FLT, then HOME K4's) */
-    if (ui.page != PG_HOME || !trk_knob_ok((int)i) || !glo_knob_ok((int)i) || (i <= 1u && ui.hkick))
+    if (ui.page != PG_HOME || !trk_knob_ok((int)i) || (i <= 1u && ui.hkick))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }
@@ -2373,18 +2298,20 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
                                           * the card outlined, its name in a band on top, the value centred under it, the
                                           * fader at its foot; a context's card: a 2 px frame and the band in the
                                           * context's colour, the name black on it) */
-    int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1;
+    int32_t x = 2 + (int32_t)i * 60, t = fc_ctx ? 2 : 1, w = 56;
     uint16_t cc = fc_ctx == 2u ? C_AMB : fc_ctx == 3u ? C_HI : C_WHITE, fr = fc_ctx ? cc : C_LINE;
     cap_card(i, name, v, norm, bip, fc_ctx);
     if (!name[0])                        /* (24 Dec 2026: a knob with nothing to do has no card, not an empty frame) */
         return;
-    cv_rect(x, 15, 56, 33, fr);          /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
+    if (RST_ON && !i && !fc_ctx && norm < 0.0f)   /* (RESET's WHAT: KEYS AND KNOBS is too long for a card, and K2 does nothing) */
+        w = 116;
+    cv_rect(x, 15, w, 33, fr);           /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
                                           * value's ink (FONT_XS 9 rows 3 under its y) centred above the fader) */
-    cv_rect(x + t, 27, 56 - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
-    text_in(x + t, 15, 56 - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);   /* (15 Dec 2026:
+    cv_rect(x + t, 27, w - 2 * t, 21 - t, C_BLACK);   /* (the band 12 rows since 15 Dec 2026: a Q's tail clear of it) */
+    text_in(x + t, 15, w - 2 * t, 12, name, fc_ctx ? C_BLACK : fc_dim ? C_GRAY : ncol == C_GRAY ? C_WHITE : ncol, 0, 0);   /* (15 Dec 2026:
                                           * each centred on its own letters: the name in the band, the value above the fader or, none, in the whole body) */
     if (v[0])
-        text_in(x + t, 27, 56 - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
+        text_in(x + t, 27, w - 2 * t, norm >= 0.0f ? 15 : 21 - t, v, fc_dim ? C_DIM : C_WHITE, 1, 0);
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
@@ -2481,7 +2408,7 @@ static void draw_foot(const brk_status_t *st)
         }
         if (held_foot(i, t))             /* (a key held: its knobs, held.c) */
             continue;
-        if (!trk_knob_ok((int)i) || !glo_knob_ok((int)i) || nk_cut((int)i)) {   /* (LOAF BREAKER: BEGINNER, a knob it leaves out: blank) */
+        if (!trk_knob_ok((int)i) || nk_cut((int)i)) {   /* (LOAF BREAKER: BEGINNER, a knob it leaves out: blank) */
             foot_card(i, "", C_GRAY, "", -1.0f, 0);
             continue;
         }
@@ -2574,7 +2501,7 @@ void app_frame(void)
         }
         return;
     }
-    wipe_step();                         /* (LOAF BREAKER, 0.263: WIPE MEMORY, a sector a frame) */
+    rst_poll();                          /* (RESET's waits; WIPE MEMORY, a sector a frame) */
     {                                    /* LOAF BREAKER TEST: GLO MORE's METER: the audio's load (average and peak, % of
                                           * its block), the strips sent to the screen and the passes, a second's worth */
         static uint32_t m_t, m_frames, m_blits, m_sum, m_n, m_pk;
@@ -2911,7 +2838,7 @@ void app_frame(void)
         }
     }
 #endif
-    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
+    scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || ui.page == PG_KICK ||
                          ui.page == PG_FX || (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
@@ -2922,13 +2849,6 @@ void app_frame(void)
     dr = pg_on();                        /* (24 Dec 2026: a door's picture is drawn as often as its line says, ROW's ms, and by none of what
                                           * is asked by a page's name below: LFO's meters had theirs drawn at every pass) */
     if (dr && now - ui.panel_drawn >= ROW[pg_row()].ms)
-        ui.redraw |= RG_BLOCKS;
-    if (!dr && ui.page == PG_GLOBAL && (!RST_ON || (!LB_CUT_SFX && set.sfx_on)) &&
-        now - ui.panel_drawn >= (ui.gpage == GP_LIGHTS || !ui.gpage ? 50u : 200u))   /* the GLOBAL page's panel: five
-                                          * times a second (LIGHTS, MIDI's metronome: twenty, 0.9.83). RESET (draw_track,
-                                          * which leaves panel_drawn: every frame) only with a SCREEN FX on, which moves
-                                          * as it is drawn again; else its picture changes only as its clicks, GLO asked,
-                                          * DONE and the wipe ask for it (18 Dec 2026) */
         ui.redraw |= RG_BLOCKS;
     if (!LB_CUSTOM && !MS_NOTRK && !MS_NOPLAY && !dr && ui.page == PG_TRACK && ui.tpage == 1u) {   /* LOAF BREAKER: PLAY's radio: the needle glides, PRESS PLAY blinks */
         float want = (float)(set.trk % NTRACKS), d = want - ui.radio;
@@ -3028,11 +2948,6 @@ void app_frame(void)
         }
     }
     hint_frame(now);
-    if (ui.rst_done && !rst_cool()) {    /* LOAF BREAKER: RESET's 3 s at rest over: its picture as it was */
-        ui.rst_done = 0u;
-        if (RST_ON)
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
-    }
     if (!LB_CUT_MOTION)
         mo_frame(&st);                   /* (0.9.85: the pattern's MOTION, a step at a time) */
     kv_poll();                           /* (0.9.83: the kick's and the drums' pictures, a slice further a frame) */
@@ -3041,16 +2956,6 @@ void app_frame(void)
     if (!dr && ui.page == PG_KICK && !KCLS_R && kscope_hit && now - ui.kscope_drawn >= 200u && st.playing) {
         ui.kscope_drawn = now;           /* (TEST: the KICK menu's live kick, redrawn as it sounds) */
         ui.redraw |= RG_BLOCKS;
-    }
-    if (ui.rst_n && now - ui.rst_arm >= 2000u) {   /* (LOAF BREAKER: RESET's clicks let go: counted from 0 again) */
-        ui.rst_n = 0u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-    }
-    if (ui.rst_ask && (now - ui.rst_ask >= RST_ASK_MS || !RST_ON)) {   /* (0.239: GLO not pressed in time, or the page
-                                          * left: nothing reset) */
-        ui.rst_ask = 0u;
-        app_say("RESET", "CANCELLED");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
     }
     {                                    /* (LOAF BREAKER: a screen effect's moment on a kick or the drop: the whole
                                           * screen redrawn as it starts and as it ends) */
@@ -3146,7 +3051,7 @@ void app_frame(void)
             ui.panel_drawn = now;
         } else if (ui.page == PG_OVL)
             draw_ovl();
-        else if (ui.page == PG_TRACK || RST_ON)
+        else if (ui.page == PG_TRACK)
             draw_track();
         else if (IS_PERC)
             draw_perc(&st);
@@ -3154,17 +3059,8 @@ void app_frame(void)
         else if (ui.page == PG_KEQ)
             draw_keq();                  /* (the FM-1 never shows it: kick.c) */
 #endif
-        else if (ui.page == PG_GLOBAL) {
-            draw_global(&st);
-            ui.panel_drawn = now;
-        } else if (ui.page == PG_KICK)
+        else if (ui.page == PG_KICK)
             draw_kick(&st);
-        else if (ui.page == PG_HSET)
-            draw_hset();                 /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
-        else if (ui.page == PG_SPLIT)
-            draw_split();                /* (0.9.71: HOME's SPLIT) */
-        else if (ui.page == PG_CHAOS)
-            draw_chaos();                /* (0.9.75: HOME's CHAOS) */
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);

@@ -42,10 +42,8 @@
 /* ---- HOME, ARP, GLO, what every page has */
 #define LAY_NO_MODES 1    /* BEGINNER: set.novice unread (app.h NOVICE). The question at the first start and the TUTORIAL are out
                            * of the source: git show 250c5d5:app/ui/tutor.c, the last commit that has them and their calls */
-#define LAY_NO_GEN 1      /* the GENERATOR's page on HOME (set.gen plays): CHAOS's last part while a save has it (S5) */
-#define LAY_NO_CHP 1      /* CHAOS+ (S5; evo/b0: chaos_value, chaos_turn, its picture, chaos_print) */
-#define LAY_NO_SHP 1      /* SHRED's tab, CHAOS's part FILL (S5; evo/b0: the same functions, bc_lw) */
-#define LAY_NO_SP2 1      /* SPLIT+, SPLIT's PRESETS its bars (S5; evo/b0: split_value, split_turn, split_mode, split_at) */
+/* (the GENERATOR, CHAOS+, SHRED and SPLIT+, pages of HOME: CHAOS's parts and SPLIT's PRESETS since S5, ui/global.c. Of them, gone from the
+ * source: CHAOS+'s PRINT, MATH and SHIFT by hand, SPLIT+'s B LEVEL (the Studio's); git show 73f8236:app/ui/global.c has them) */
 #define LAY_NO_LOAD 1     /* BRK SEQ's BEGINNER page, LOAD, COPY's knob (S1b; evo/b0: pl_load_turn, pl_load_name) */
 #define LAY_NO_PG2 1      /* the second pages, 1/2, HOME held, a page's button as a flip, FOLLOW's knob (S1d; HOME held: evo/b0) */
 #define LAY_SEL_TABS 1    /* SELECT walks the tabs on HOME too, SEL + SELECT the tempo (S1d) */
@@ -58,7 +56,7 @@
 #define LAY_NO_PADMORE 1  /* FX with a black key held: the ARP key's MORE (S5; set.ovl_pad) */
 #define LAY_NO_HPIC 1     /* the pictures of a black key held, but VINYL's, and ROLL VIEW (S5; set2.rollv) */
 #define LAY_NO_DISP 1     /* DISPLAY, SCREEN SET, LIGHTS: in SCREEN and SETUP (S5; set.sfx_*, set.leds read) */
-#define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c draw_midi), SETUP's KICK EQ (S5) */
+#define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c gl_draw), SETUP's KICK EQ */
 #define LAY_RST8 1        /* RESET's eight for its twenty-one (S5) */
 
 #define LB_HANDS 1        /* the hands' gestures (24 Dec 2026): PRESETS off SEQ walks the patterns written, REC + PRESETS the pattern; 0: as on 0.9.138 */

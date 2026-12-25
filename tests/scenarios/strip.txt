@@ -1,7 +1,7 @@
 # LOAF BREAKER (0.9.70, FLEXOR: the strip over the master's wave "stylisée ... RGB, 3 band, Blue, Serato, actuel", RGB at
-# the start; "rajoute aussi 3 band et blue aux waveform classiques"): SYSTEM › DISPLAY's PRESETS the strip's style, round
-# (RGB, 3 BAND, BLUE, SERATO, GREY), in colour by the level as heard, the beats behind; K2 WAVE TYPE RGB, SERATO, 3 BAND,
-# BLUE for the CDJ view, the kick's and the drums' pictures.
+# the start; "rajoute aussi 3 band et blue aux waveform classiques"). 24 Dec 2026 (SPEC 2.8): one knob, GLO, SCREEN K2 WAVES: RGB, SERATO, 3 BAND, BLUE, the
+# waves and the strip together. A save where the two differ (they had a knob each; GREY was the strip's alone) keeps both, the wave's name and a + on the
+# card, the strip's under the picture, until the knob is turned; past the list's end it is found again.
 #   app/build/host/loaf-breaker_host tests/scenarios/strip.txt app/build/scenarios
 wait 4200
 expect strip 0
@@ -11,59 +11,43 @@ wait 200
 tap PLAY
 wait 1500
 shot strip_rgb.png
-go DISPLAY
+go SCREEN
+texts
 wait 600
-expect page 11
-turn PRESET 1 10
+expect gpage 3
+expect_no_text THE STRIP: RGB
+turn K2 1 10
 wait 200
-expect strip 1
+expect wstyle 1
+expect strip 3
+expect_text SERATO
 shot strip_display.png
 tap HOME
 wait 1500
-shot strip_3band.png
-go DISPLAY
-wait 500
-turn PRESET 1 10
-wait 200
-expect strip 2
-tap HOME
-wait 1500
-shot strip_blue.png
-go DISPLAY
-wait 500
-turn PRESET 1 10
-wait 200
-expect strip 3
-tap HOME
-wait 1500
 shot strip_serato.png
-go DISPLAY
+go SCREEN
 wait 500
-turn PRESET 1 10
-wait 200
-expect strip 4
-tap HOME
-wait 1500
-shot strip_grey.png
-go DISPLAY
-wait 500
-turn PRESET 1 10
-wait 200
-expect strip 0
-turn K2 2 10
+turn K2 1 10
 wait 200
 expect wstyle 2
+expect strip 1
+expect_text 3 BAND
 tap HOME
 wait 1500
-shot cdj_3band.png
-go DISPLAY
+shot strip_3band.png
+go SCREEN
 wait 500
+turn K2 1 10
+wait 200
+expect wstyle 3
+expect strip 2
+expect_text BLUE
 turn K2 1 10
 wait 200
 expect wstyle 3
 tap HOME
 wait 1500
-shot cdj_blue.png
+shot strip_blue.png
 tap PLAY
 wait 300
 tap EDIT
@@ -73,3 +57,38 @@ wait 50
 key w0 up
 wait 1500
 shot kick_blue.png
+# the strip GREY, the waves SERATO: 4 + 1 + 4 x 4, as a save of 0.9.138 has them; a restart keeps the two
+glo 9 21
+wait 200
+expect wstyle 1
+expect strip 4
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect wstyle 1
+expect strip 4
+texts
+go SCREEN
+wait 500
+expect_text SERATO+
+expect_text THE STRIP: GREY
+shot strip_grey.png
+tap HOME
+wait 800
+expect wstyle 1
+expect strip 4
+go SCREEN
+wait 300
+turn K2 1 10
+wait 200
+expect wstyle 0
+expect strip 0
+turn K2 -1 10
+wait 200
+expect wstyle 1
+expect strip 4
+turn K2 -1 10
+wait 200
+expect wstyle 3
+expect strip 2

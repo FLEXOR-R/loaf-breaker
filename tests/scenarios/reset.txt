@@ -1,119 +1,130 @@
-# LOAF BREAKER: RESET (GLO's sixth part). 0.239 (FLEXOR): K4 picks what, K2 alone counts the five clicks, then GLO
-# resets (not pressed within 5 s: cancelled). BUILD changed (KICK ROLL, a beat's gap); RESET: K4 to BUILD; K2 four
-# clicks, a pause of 2.5 s, one more: nothing (counted from 0 again); K2 two clicks, then three: asked; GLO: BUILD back
-# to SNARE ROLL, no gap; then 3 s where RESET's knobs do nothing (a turn there: lost), DONE shown. KNOB: K1 given T+
-# TAIL (EDIT KICK KNOBS, K1 SET, PRESETS), then RESET KNOB (K4, K2 five clicks, GLO): K1 DUCK again. Five clicks left
-# without GLO: nothing reset.
+# LOAF BREAKER: RESET (GLO's last tab). 24 Dec 2026 (SPEC 2.8): seven things, K1 or ALGORITHM picks one, an end each side, and the page tells what it
+# puts back; K4 five clicks to the right, each within 2 s of the last (one to the left: never mind), then GLO within 5 s; then 3 s where its knobs do
+# nothing. K2 and K3, which counted too, do nothing. Here its gestures: four clicks, 2.5 s, one more: counted from 1 again; two, then three: PRESS
+# GLO; the item turned while it asks: nothing asked any more; the five left without GLO, or the page left: RESET CANCELLED, nothing moved. And, as
+# 0.9.138's items one by one: SEL + K1 of the kick playing (THIS KICK), a slot of FX (FX AND MIX), the screen, a white key, ARP's key, SEL + K1 (KEYS
+# AND KNOBS). What each moves and what it doesn't, byte by byte: scenario resetwhat; EVERYTHING: fresh, resetall.
 #   app/build/host/loaf-breaker_host tests/scenarios/reset.txt app/build/scenarios
 wait 4200
-tap ENV
+kfn 1 8
 wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 300
-turn K1 1 10
-turn K4 3 10
-wait 200
-expect drop_style 1
-tap EDIT
-wait 300
-# (0.253: the KICK menu opens on ATTACK's PRESET; 0.264: SELECT, BODY)
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 2 10
-wait 150
-turn SELECT 1 10
-wait 150
-turn SELECT 1 10
-wait 200
-turn ALGO 2 10
-wait 100
-expect kpage 12
-turn PRESET -1 10   # (0.9.66: on K1 SET, PRESETS that knob's function)
-wait 200
 expect selk1 8
 tap GLO
-wait 100
-turn SELECT -1 10   # (0.9.57: RESET, left of MIDI: LIGHTS before it)
-wait 100
-wait 100
-wait 100
-wait 100
+wait 200
+turn SELECT 2 60
+texts
+turn SELECT 1 60
 wait 300
-expect page 3
-expect gpage 5
+at RESET
+expect_text THIS KICK
+expect_text TURN x5
+expect_text K4: 5 CLICKS, THEN GLO
 shot rs_reset.png
-turn K4 1 10
-turn K2 4 10
+# four clicks, 2.5 s, one more: 1 / 5; two back: none; the five on K2 or K3: nothing asked, GLO is GLO's
+texts
+turn K4 4 40
+wait 100
+expect_text 4 / 5
 wait 2500
-turn K2 1 10
-wait 200
-expect drop_style 1
-turn K2 2 10
-wait 200
-shot rs_armed.png
-turn K2 3 10
-wait 200
-expect drop_style 1
+texts
+turn K4 1 40
+wait 100
+expect_text 1 / 5
+texts
+turn K4 -2 40
+wait 100
+expect_text TURN x5
+turn K2 5 40
+turn K3 5 40
+wait 100
+expect rst_ask 0
+expect selk1 8
+# two, then three: PRESS GLO; ALGORITHM one on and one back: asked no more
+turn K4 2 40
+wait 300
+texts
+turn K4 3 40
+wait 100
+expect_text PRESS GLO
+expect_text NOW PRESS GLO
+expect rst_ask 1
 shot rs_ask.png
+texts
+turn ALGO 1 40
+wait 100
+expect rst_ask 0
+expect_text ALL KICKS
+expect_text TURN x5
+turn K1 -1 40
+wait 100
+# the five, and nothing for 5 s: CANCELLED; the five, and another page: CANCELLED; nothing reset
+turn K4 5 40
+wait 4600
+expect rst_ask 1
+wait 800
+expect_msg RESET / CANCELLED
+expect rst_ask 0
+turn K4 5 40
+wait 200
+tap HOME
+wait 200
+expect_msg RESET / CANCELLED
+expect rst_ask 0
+expect selk1 8
+# the five, GLO: SEL + K1 as the kick came; 3 s where its knobs do nothing, DONE to read; the page still there
+go RESET
+wait 300
+turn K4 5 40
+wait 200
+texts
 tap GLO
 wait 200
-expect gpage 5
-expect drop_style 0
+expect_msg THIS KICK / DONE
+expect_text DONE
+at RESET
+expect selk1 0
 expect rst_cool 1
-shot rs_done_build.png
-turn K2 2 10
-turn K4 1 10
+shot rs_done.png
+turn K1 2 40
+turn K4 5 40
 wait 200
+expect rst_ask 0
 expect rst_cool 1
+texts
 wait 2800
 expect rst_cool 0
-turn K4 1 10
 wait 100
-turn K2 5 10
-wait 6000
-expect selk1 8
-turn K2 5 10
-wait 200
+expect_text TURN x5
+texts
+turn K1 1 40
+turn K1 -1 40
+wait 100
+expect_text THIS KICK
+# FX AND MIX: slot 1's effect on, as SELECT ALGORITHM changed it; back as a new FM-1's
+pg FX1
+wait 300
+expect fx_type 2
+turn PRESET 2 10
+wait 300
+expect fx_type 12
+go RESET
+wait 300
+turn K1 3 40
+wait 100
+shot rs_mix.png
+turn K4 5 40
+wait 100
 tap GLO
 wait 200
-expect selk1 0
-shot rs_done.png
+expect_msg FX AND MIX / DONE
+expect fx_type 3
 wait 3100
-# SCREEN: VHS and the skin MIAMI on (GLO EFFECTS key 2, MORE K4), then RESET SCREEN: no effect, RED again
-turn SELECT 1 10
-wait 100
-turn SELECT 1 10
-wait 100
-turn K4 13 10
-go SCREEN_FX
-wait 200
-key w1 down
-wait 30
-key w1 up
+# KEYS AND KNOBS: a screen effect, the skin, a white key's LENGTH and DECAY, ARP's DIST on the break, SEL + K1: each as it came
+glo 11 2
+glo 8 5
 wait 100
 expect sfx_on 2
-go RESET
-wait 480
-expect gpage 5
-turn K4 16 10   # (0.9.71: WHITE LENGTH before SEL KEYS; 0.9.72: SPLITS too; 2 Dec 2026: BREAK PATTERNS)
-wait 200
-shot rs_screen.png
-turn K2 5 10
-wait 200
-tap GLO
-wait 300
-expect sfx_on 0
-# (0.9.52, FLEXOR) WHITE KEYS, ARP, SEL KEYS: each its own reset. A white key's LENGTH and DECAY changed (held, K1, K4),
-# ARP's DIST on the BREAK; then RESET WHITE KEYS, ARP, SEL KEYS: all as they came (0.9.71: SEL WHITE gone)
-tap HOME
+go PERFORM
 wait 200
 key w0 down
 wait 300
@@ -123,46 +134,38 @@ wait 100
 key w0 up
 wait 100
 expect klen0 4
-tap ARP
-wait 200
-tapkey w6
+expect kdec0 3
+kfn 1 8
 wait 100
-turn K2 -2 10
+expect selk1 8
+go RESET
+wait 300
+texts
+turn K1 1 40
 wait 100
-expect arp_thru 1
-tap HOME
-wait 200
-tap GLO
-wait 150
-turn SELECT -1 10
-wait 3000
-expect gpage 5
-turn K4 -20 10
-turn K4 12 10
-wait 200
+expect_text KEYS AND KNOBS
 shot rs_white.png
-turn K2 5 10
-wait 200
+turn K4 5 40
+wait 100
 tap GLO
-wait 3300
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+expect sfx_on 0
 expect klen0 3
-turn K4 -1 10
-wait 100
-turn K2 5 10
-wait 200
-tap GLO
-wait 3300
-turn K4 5 10   # (SEL KEYS: past BREAK PATTERNS, 2 Dec 2026)
-wait 100
-turn K2 5 10
-wait 200
-tap GLO
-wait 3300
-tap ARP
-wait 200
-expect opage 0
-tapkey w6
-wait 100
-expect arp_thru 0
+expect kdec0 0
+expect selk1 0
+wait 3100
+# HOME held + PLAY: from bar 1, and it says so (it said RESET, a page that wipes)
 tap HOME
-wait 200
+wait 300
+tap PLAY
+wait 900
+press HOME
+wait 60
+tap PLAY
+wait 60
+expect_msg FROM BAR 1 / 
+release HOME
+wait 300
+expect playing 1
+expect page 0

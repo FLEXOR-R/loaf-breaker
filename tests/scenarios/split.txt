@@ -1,13 +1,11 @@
-# LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5 / 1.5.1, PRD S-030 to S-033): the split, HOME's third part (EXPERT:
-# HOME, HOME again): K1 SPLIT on, K2 break B; SPLIT+ (8 Dec 2026) K1 / K2 the bar of each. Bar 1 is a bar of break A (keys 1-8), bar 2 a bar
-# of break B (keys 9-16) in A's tempo: a key plays its slices, the loop always A + B (0.9.73: no half latched); a key of
-# each half held plays both, layered; ALGORITHM changes break A.
+# LOAF BREAKER (0.9.71, FLEXOR, from CHOPPAH 1.5 / 1.5.1, PRD S-030 to S-033): HOME › SPLIT: K1 SPLIT on, K2 break B; PRESETS the bar each
+# gives (SPLIT+ until 24 Dec 2026). Bar 1 is a bar of break A (keys 1-8), bar 2 a bar of break B (keys 9-16) in A's tempo: a key plays
+# its slices, the loop always A + B (0.9.73: no half latched); a key of each half held plays both, layered; ALGORITHM changes break A.
 #   app/build/host/loaf-breaker_host tests/scenarios/split.txt app/build/scenarios
 wait 4200
-tap HOME
-wait 150
-tap HOME
-wait 300
+turn SELECT 2 40
+wait 200
+at SPLIT
 expect page 12
 expect split 0
 expect split_at 0
@@ -15,18 +13,33 @@ turn K1 1 10
 wait 400
 expect split 1
 expect split_at 8
-turn K2 2 10
-wait 400
-expect split_b 4
-tap HOME
-wait 300
-expect sppg 1
 turn K2 1 10
 wait 400
+expect split_b 3
+turn K2 1 10
+wait 400
+expect split_b 4
+# PRESETS: A1+B1, A1+B2, A2+B1, A2+B2, round both ways
+turn PRESET 1 10
+wait 60
+expect_msg BARS / A1+B2
+turn PRESET 1 10
+wait 60
+expect_msg BARS / A2+B1
+turn PRESET 1 10
+wait 60
+expect_msg BARS / A2+B2
+turn PRESET 1 10
+wait 60
+expect_msg BARS / A1+B1
+turn PRESET -1 10
+wait 60
+expect_msg BARS / A2+B2
+turn PRESET 2 10
+wait 60
+expect_msg BARS / A1+B2
+wait 400
 expect split_at 8
-go BRK_SEQ
-wait 414
-expect sppg 0
 shot split_page.png
 tap PLAY
 wait 3000
@@ -80,9 +93,9 @@ expect split_at 8
 turn ALGO 1 10
 wait 3000
 turn K1 1 10
-tap HOME
-wait 150
-turn K1 1 10
+turn PRESET 2 10
+wait 60
+expect_msg BARS / A2+B1
 go KICKS
 wait 3114
 expect brk 1
@@ -102,47 +115,41 @@ wait 4200
 expect brk 0
 expect split 1
 expect split_b 5
+go SPLIT
+texts
+wait 3700
+expect_text BAR 1 OF A, BAR 2 OF B
 turn ALGO 1 10
 wait 400
 expect brk 1
 expect split 1
 expect split_b 3
+texts
+wait 1700
+expect_text BAR 2 OF A, BAR 1 OF B
 # off by hand on break 2: one break again there, break 1's kept
 expect page 12
 turn K1 -1 10
 wait 400
 expect split 0
 expect split_at 0
+texts
+wait 1700
+expect_text K1: ON, B PLAYS TOO
 turn ALGO -1 10
 wait 400
 expect brk 0
 expect split 1
-# (0.9.73, FLEXOR: "un reset split pour mettre off sur tous les splits") break 2's on again, then SYSTEM › RESET ›
-# SPLITS: both off; K1 ON again on break 1: its B kept
-turn ALGO 1 10
+# K1 off, on again: its B, its bars kept
+turn K1 -1 10
 wait 400
-turn K1 1 10
-wait 400
-expect brk 1
-expect split 1
-tap GLO
-wait 150
-turn SELECT -1 10
-wait 300
-expect gpage 5
-turn K4 -20 10
-turn K4 14 10
-wait 200
-shot split_reset.png
-turn K2 5 10
-wait 200
-tap GLO
-wait 3300
-expect split 0
-tap HOME
-wait 300
-turn ALGO -1 10
-wait 400
-expect brk 0
 expect split 0
 expect split_b 5
+turn K1 1 10
+wait 400
+expect split 1
+expect split_b 5
+texts
+wait 1700
+expect_text BAR 1 OF A, BAR 2 OF B
+expect_no_text K1: ON

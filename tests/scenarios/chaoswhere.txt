@@ -1,0 +1,133 @@
+# LOAF BREAKER (24 Dec 2026): HOME › CHAOS › WHERE, what its three do to the loop, sixteenth by sixteenth (chmv how many are another hit,
+# rolled or backwards, chmv1 those of the first bar, chmvk the kicks'), and what waits: they need CHAOS or ROLLS, TWIST CHAOS alone; a
+# knob that waits says so and writes nothing. FILL's SHUFFLE throws the same dice: SEED, EVOLVE and TARGET don't wait then, WHERE does.
+#   app/build/host/loaf-breaker_host tests/scenarios/chaoswhere.txt app/build/scenarios
+wait 4200
+go CHAOS
+turn ALGO 1 40
+wait 100
+at CHAOS 1
+sum keep
+texts
+turn K1 1 40
+wait 60
+expect footsay 1
+expect_text CHAOS FIRST: HOW MUCH, K1
+turn K2 2 40
+turn K3 1 40
+wait 60
+sum same WHERE WAITING
+expect chmv 0
+shot chaoswhere_wait.png
+# ROLLS alone: WHERE's three are awake, TWIST waits still
+turn ALGO -1 40
+turn K3 40 10
+wait 60
+expect crolls 80
+sum keep
+turn K2 1 40
+wait 60
+sum same TWIST ON ROLLS ALONE
+expect chmv >0
+expect chmvk 0
+turn ALGO 1 40
+turn K2 3 40
+wait 60
+expect chtg 3
+turn K2 -3 40
+turn ALGO -1 40
+turn K3 -40 10
+wait 400
+expect crolls 0
+expect chmv 0
+# CHAOS at 60: kicks and all, both bars
+turn K1 30 10
+wait 100
+expect chaos 60
+expect chmv 12
+expect chmv1 7
+expect chmvk 4
+turn ALGO 1 40
+wait 100
+# TARGET: NO KICK, SNARES, HATS: never a kick
+turn K2 1 40
+wait 60
+expect chmv 8
+expect chmvk 0
+turn K2 1 40
+wait 60
+expect chmv 4
+expect chmvk 0
+turn K2 1 40
+wait 60
+expect chmv 4
+expect chmvk 0
+turn K2 -3 40
+wait 60
+expect chmv 12
+# WHERE: BAR END the last beat of each bar, BAR 2 the second alone, 1 LOOP/2 not this loop
+turn K3 1 40
+wait 60
+expect chmv 3
+expect chmv1 1
+turn K3 1 40
+wait 60
+expect chmv 5
+expect chmv1 0
+turn K3 1 40
+wait 60
+expect chmv 0
+turn K3 -3 40
+wait 60
+expect chmv 12
+shot chaoswhere.png
+# EVOLVE 1 LOOP, played: another chaos each loop (170 BPM: 2.82 s); OFF: the same
+tap PLAY
+wait 1000
+expect chsum 5642
+wait 2830
+expect chsum 5642
+turn K1 1 40
+wait 100
+expect chsum 15318
+wait 2830
+expect chsum 32586
+wait 2830
+expect chsum 2851
+turn K1 -1 40
+wait 100
+expect chsum 5642
+tap PLAY
+wait 300
+# the lists keep to their ends, and stay on the page
+turn K1 -3 40
+wait 60
+expect chev 0
+turn K3 -3 40
+wait 60
+expect chwh 0
+at CHAOS 1
+# CHAOS down to OFF by hand: all quiet; a SHUFFLE (FILL) wakes EVOLVE and TARGET, not WHERE
+turn ALGO -1 40
+turn K1 -31 10
+wait 400
+expect chaos 0
+expect chmv 0
+turn ALGO 2 40
+wait 60
+at CHAOS 2
+turn K1 1 40
+wait 60
+expect bcmove 9
+turn ALGO -1 40
+turn K2 1 40
+wait 60
+expect chtg 1
+sum keep
+turn K3 1 40
+wait 60
+sum same WHERE ON A SHUFFLE
+turn ALGO -1 40
+turn K4 5 40
+wait 60
+expect cseed 5

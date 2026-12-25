@@ -41,7 +41,7 @@ expect key 2
 midi USB 80 32 00
 wait 100
 expect key -1
-turn ALGO 5 10
+turn K3 6 10   # (ALL, DRUMS, CH 1 .. ; ALGORITHM until 24 Dec 2026)
 wait 200
 expect notesch 5
 shot ms_channel.png
@@ -52,12 +52,13 @@ midi USB 80 32 00
 midi USB 94 32 7F
 wait 100
 expect key 2
-turn ALGO -1 10
+turn K3 -1 10
 wait 200
 expect notesch 4
 midi USB 84 32 00
 wait 100
 expect key -1
-turn ALGO -9 10
+turn K3 -5 10
 wait 200
 expect notesch 0
+expect notesin 0

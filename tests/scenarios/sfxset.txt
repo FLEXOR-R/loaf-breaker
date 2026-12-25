@@ -1,14 +1,43 @@
-# LOAF BREAKER: GLO's FX SET (GLO five times): the screen effects' four settings: K1
-# AMOUNT, K2 ON A KICK, K3 AT THE DROP, K4 LENGTH (0..100 %, 5 % a detent; 50 % as before). Kicks off here (K2 to 0),
-# longer moments (K4 to 100 %); 
+# The screen effects' four amounts (AMOUNT, on a KICK, at a DROP, LENGTH, 0 to 100 %, 50 % as they came: 0.9.80's SCREEN SET) have no page since 24 Dec
+# 2026 (SPEC 6: what a save holds plays until RESET, KEYS AND KNOBS). Kicks off, longer moments: played so, kept by a SAVE and a restart, moved by nothing
+# that SCREEN has.
 #   app/build/host/loaf-breaker_host tests/scenarios/sfxset.txt app/build/scenarios
-go SCREEN_SET
-wait 5020
-expect gpage 4
-turn K2 -10 10
-turn K4 10 10
+wait 4200
+expect sfxs0 50
+expect sfxs1 50
+expect sfxs2 50
+expect sfxs3 50
+glo 13 0
+glo 15 100
 wait 200
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect sfxs0 50
+expect sfxs1 0
+expect sfxs2 50
+expect sfxs3 100
+go SCREEN
+wait 400
+expect gpage 3
+turn K1 1 10
+turn K2 1 10
+turn K3 1 10
+turn K4 5 10
+turn PRESET 1 10
+turn ALGO 1 10
+tapkey w5
+wait 300
+tap PLAY
+wait 700
 shot sfx_set.png
+tap PLAY
+wait 200
+expect sfxs0 50
+expect sfxs1 0
+expect sfxs2 50
+expect sfxs3 100
 go MIDI
 wait 610
 expect gpage 0

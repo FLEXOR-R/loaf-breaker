@@ -232,3 +232,13 @@
   K2's round, at the break's own name, and turned right gave the same B back: the breaks after it were never reached. K2 is every other break now, both
   ways, and only gets B ready while the split is off. BREAK TIME: REC + SELECT, the BTM key. Left to S5: B PITCH on K4 (CHANGE is there until EDIT, BREAK
   has it), the bars on PRESETS, the line under the picture. Scenario splitknobs.
+- **HOME, SPLIT, one page** (24 Dec 2026, the next LOAF BREAKER, S5; SPEC 2.1): the door `ST_DOOR` (ui/global.c, ui/page.h). K1 SPLIT, K2 BREAK B, K3 A / B (DISPO until
+  now; GRID its last, so K3 goes round all fifteen), K4 B PITCH; PRESETS the two bars at once (`SPT_BARS`: A1+B1, A1+B2, A2+B1, A2+B2, round), on GRID the
+  bar the white keys write (`ui.spbar`). The settings have names (`SPT_*`), asked by number everywhere (SPL held, the Studio's page 12, EDIT, BREAK's CHANGE).
+  - A GRID nobody wrote for this break (`kfxm.spg` 0) starts from the arrangement K3 left for it; one written is never begun again. (PRESETS' GRID mode of
+    SPLIT+ did it from the DISPO; the wheel alone gave an all-A grid.)
+  - The picture is the two bars always, GRID too, its bar marked: the sixteenths' waves, B's frames amber, A's grey; OFF, B's dim over the break's own wave, so what K2 to
+    K4 and PRESETS get ready is seen, and the line says K1: ON, B PLAYS TOO.
+  - B's LEVEL has no knob on the FM-1 (`SPT_LEVEL`: the Studio's, page 12 2; saved ones play, and the picture says it right of B's name, AT 80%); CHANGE is
+    EDIT, BREAK's (S3).
+  - Scenarios split, splitdispo, splitsave (rewritten; what they checked is checked), splitknobs, splitblend, splkey. The host's `spt N D` turns one by its number.

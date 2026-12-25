@@ -153,6 +153,8 @@ reclayer
 skpreq
 risereturn
 chaosplus
+chaoswhere
+genpart
 drumkill
 filters
 fxsaved
@@ -189,6 +191,7 @@ chaindrop
 brkchaindrop
 dropstyle
 resetall
+resetwhat
 resetlatch
 badslx
 slicekeep
