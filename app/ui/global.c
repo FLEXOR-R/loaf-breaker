@@ -504,11 +504,14 @@ static void st_draw(const brk_status_t *st, uint32_t now)
 {
     uint32_t i, k, r, bars = split_bars_of(set.brk), m = sp_mask(set.brk), on = split_on(), g = (uint32_t)st_grid();
     const brk_break_t *bk = brk_get_break();
-    char t[40] = "PRESETS: BAR 1 OF A, BAR 1 OF B";
+    char t[40] = "PRESETS: BAR 1 OF A, BAR 1 OF B", v[12] = "AT ";
     (void)now;
     cv_begin(240, 60, C_BLACK);
     cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
     cv_text(124, 0, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
+    split_value(SPT_LEVEL, v + 3);       /* (B LEVEL, no knob's: a save's or the Studio's, right of the longest name) */
+    if (set.brk < WK_NB && (kfxm.spl[set.brk] ? kfxm.spl[set.brk] : 101u) != 101u)
+        cv_text(236 - text_w(&FONT_T, v), 3, &FONT_T, v, C_GRAY);
     for (r = 0; r < 2u; r++) {
         int32_t y = 14 + (int32_t)r * 24;
         if (g && ui.spbar == r)

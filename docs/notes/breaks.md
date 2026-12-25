@@ -239,5 +239,6 @@
     SPLIT+ did it from the DISPO; the wheel alone gave an all-A grid.)
   - The picture is the two bars always, GRID too, its bar marked: the sixteenths' waves, B's frames amber, A's grey; OFF, B's dim over the break's own wave, so what K2 to
     K4 and PRESETS get ready is seen, and the line says K1: ON, B PLAYS TOO.
-  - B's LEVEL has no knob on the FM-1 (`SPT_LEVEL`: the Studio's, page 12 2; saved ones play); CHANGE is EDIT, BREAK's (S3).
+  - B's LEVEL has no knob on the FM-1 (`SPT_LEVEL`: the Studio's, page 12 2; saved ones play, and the picture says it right of B's name, AT 80%); CHANGE is
+    EDIT, BREAK's (S3).
   - Scenarios split, splitdispo, splitsave (rewritten; what they checked is checked), splitknobs, splitblend, splkey. The host's `spt N D` turns one by its number.

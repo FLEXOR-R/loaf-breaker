@@ -53,6 +53,8 @@ turn K3 1 10
 texts
 wait 1700
 expect_text BAR 1 OF A, BAR 2 OF B
+# (no knob has B's LEVEL: the page says a saved one)
+expect_text AT 80%
 turn K3 -1 10
 wait 200
 expect spmask -65535

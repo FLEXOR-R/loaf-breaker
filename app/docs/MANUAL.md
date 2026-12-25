@@ -432,7 +432,8 @@ there is the one played here.
 | PRESETS | The bar each of them gives: A1+B1, A1+B2, A2+B1, A2+B2 |
 
 The picture is the loop, two bars of sixteen boxes: the wave that plays in each, framed grey for A and red for B, the two breaks' names over them in the same
-colours. While SPLIT is OFF, B's places are dim: get everything ready, then turn K1.
+colours. While SPLIT is OFF, B's places are dim: get everything ready, then turn K1. A level B was given before this version, or in the Studio,
+still plays, and stands at its name's right: AT 80%.
 
 **GRID**, the last of A / B, is yours to write: the white keys are the sixteenths of one bar (lit: B), a key turns its sixteenth from A to B or
 back, PRESETS the bar on the keys (the mark at its left). A new GRID starts as the arrangement you left for it; once written, it is there each
