@@ -107,3 +107,9 @@
   as a last resort (PRD E-7). Compare an engine change's cost on the host against the last release before shipping (`APP_SYS_TEXT` in app.h draws the platform's screens in CHOPPAH's faces,
   saving fm1-base's fonts): check `./build.sh`'s image line;
   the canvas is 240×60 (`APP_CANVAS_PX`), so draw in strips of ≤ 60 rows (draw_fx / draw_key draw two bands).
+- **What the FM-1's block takes, counted on a PC** (25 Dec 2026, TEST 3): the instructions of `app_render`, a block of sound at a time, FLEXOR's save playing in the simulator under `valgrind --tool=callgrind --toggle-collect=app_render --dump-before=app_render`. The one reading there is of the machine itself
+  to set them against: perso/stress (a3eec73e, everything on; FLEXOR, 8 Dec 2026: "CPU 98 % / PK 104 %"), counted the same way: 1,219,000 a block, 171,000 of them the second core's; with its six effects shed, as the guard leaves them there, 897,000 and 88,000. So **the whole block is about 830,000 to 1,070,000 instructions of the
+  first core**, and the guard acts at 90 % of it. In the next LOAF BREAKER's BLACK FLEXOR's P1 is 477,000 (58,000 the chain's first pass, the second core's): 39 to 51 %; KICK 2, the heaviest of their twenty, 717,000 at worst: 62 to 80 %; with SPACE's DUB over it 796,000: 69 to 89 %. Another processor, its own caches: a scale, no more;
+  the CUSTOMs' METER (EDIT, MORE) reads the true one.
+  - *To do, a later step's*: SPACE's plate and its echo hear nothing but the chain's first pass (`verb`, `echo`): made at its end (`brk_fx_pre`, the second core, while the first makes the kick) rather than in `brk_fx_post`, their sum, left and right, put back in those two buffers, they would cost the first core next to nothing and no memory; the REVERB
+    and the DELAY of a slot are played there already.
