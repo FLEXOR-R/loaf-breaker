@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LOAF BREAKER Studio's script (app/site/editor.html; tools/site_style.py inlines it at SCRIPT). The FM-1 over Web MIDI
  * SysEx, one request at a time; every knob turned by the FM-1's own code (ui/studio.c ed_sysex, ed_seq, ed_step,
- * edx_sysex). */
+ * edx_sysex). Two generations of the firmware (25 Dec 2026): 0.9.43 to 0.9.138, and the eight pages since (NOW: its parts are
+ * numbered from 64 on, ED_INFO), whose own pages are in editor_now.js. Every text the FM-1 sends is text, never markup: through
+ * esc() or textContent. */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const str = (d, a, n) => { let s = ""; for (let i = a; i < a + n && i < d.length && d[i]; i++) { if (d[i] < 0x20 || d[i] > 0x7E) break; s += String.fromCharCode(d[i]); } return s; };   /* (9 Dec 2026: only the FM-1's own letters, never a stray byte's) */
@@ -51,7 +53,7 @@ function answers(cmd, q) {
   if (cmd === 8) return (d) => d.length > 1 && d[0] === q[0] && d[1] === q[1];
   if (cmd === 13) {                     /* (ED_X: each subcommand's answer head; 4 and 5 answer the track, 8 the status) */
     const head = { 4: [3], 5: [3], 8: [8, 1] }[q[0]] || [q[0]];
-    return (d) => d.length > 0 && head.includes(d[0]) && (![2, 7, 10, 11].includes(q[0]) || d[1] === q[1]);
+    return (d) => d.length > 0 && head.includes(d[0]) && (![2, 7, 10, 11, 14].includes(q[0]) || d[1] === q[1]);
   }
   if (cmd === 11) return (d) => d.length > 1 && d[0] === 1;
   return () => true;
@@ -172,6 +174,8 @@ function parseKnobs(d, at, fxAt) {
   return ks;
 }
 async function knobReq(a, knob, d) {
+  if (a.t === "r") return restReq(a, knob, d);   /* (a setting no page of the FM-1 turns, and the FM-1's own foot: editor_now.js) */
+  if (a.t === "m") return footReq(a, knob, d);
   if (a.t === "k") {
     const r = await ask(8, [a.snd, a.part, knob, d & 255, a.fxp || 0]);
     return { code: r.code, ks: parseKnobs(r.data, 2, 118) };
@@ -193,7 +197,13 @@ async function knobReq(a, knob, d) {
 for (const [k, v] of Object.entries({ "K|LEVEL|AUTO GAIN": ["OFF", "A BIT", "HALF", "MOST"],   /* (23 Dec 2026: the CUSTOMs' LEVEL, app/lb_custom.h LB_AG: the VST's
                                              * core hasn't it, so the dump neither) */
   "K|LEVEL|THIS KICK": Array.from({ length: 19 }, (_, i) => (i > 12 ? "+" : "") + (i - 12) + " DB") })) OPTS.K[k] = [OPTS.L.push(v) - 1, 0];
-const optFor = (key) => { const e = key && OPTS.K[key]; return e ? { v: OPTS.L[e[0]], wrap: !!e[1] } : null; };
+const optFor = (key, text) => {              /* (a key that begins with #: OPTN's, this firmware's; of its lists the one that holds the value) */
+  if (key && key[0] === "#") {
+    const l = OPTN.K[key.slice(1)], e = l && (l.find((x) => OPTN.L[x[0]].includes(text)) || l[0]);
+    return e ? { v: OPTN.L[e[0]], wrap: !!e[1] } : null;
+  }
+  const e = key && OPTS.K[key]; return e ? { v: OPTS.L[e[0]], wrap: !!e[1] } : null;
+};
 const optNumeric = (s) => { let t = s.trimStart(); if (/^[+\-X]/.test(t)) t = t.slice(1); return /^\d/.test(t); };
 const optDigit = (s) => /\d/.test(s);
 const optNamed = (s) => {
@@ -204,10 +214,10 @@ function optKind(v) {
   const n = v.length;
   if (n <= 1) return "fixed";
   if (n === 2) return "seg";
-  let num = 0, dig = 0, named = 0, longest = 0;
-  for (const s of v) { num += optNumeric(s) ? 1 : 0; dig += optDigit(s) ? 1 : 0; named += optNamed(s) ? 1 : 0; longest = Math.max(longest, s.length); }
-  if (n <= 5 && longest <= 8) return "seg";
-  if (named * 10 >= n * 5) return "list";
+  let num = 0, dig = 0, named = 0;
+  for (const s of v) { num += optNumeric(s) ? 1 : 0; dig += optDigit(s) ? 1 : 0; named += optNamed(s) ? 1 : 0; }
+  if (n <= 5 && v.join("").length <= 22 - n) return "seg";   /* (as many letters as a card's width takes) */
+  if (named * 10 >= n * 5 && n < 90) return "list";          /* (MAKE's TONE, DARK 100 .. RAW 100: a slider) */
   if ((num * 10 >= n * 7 || dig * 10 >= n * 8) && n > 5) return "slider";
   return "list";
 }
@@ -270,20 +280,20 @@ function layerCol(n) {
   if (t.startsWith("TOK")) return "#c99cff";
   return "";
 }
-const SUBTITLE = { PRESET: "LES KICKS INTÉGRÉS, LEURS SOURCES", MAKE: "UN KICK EN DEUX LISTES", CLICK: "LE CLAQUEMENT", HIT: "L'ATTAQUE",
-  "HIT FX": "L'EFFET DE L'ATTAQUE", WAVETABLE: "LA FORME DE DISTO", GLUE: "LE KICK ENTIER ÉCRÊTÉ", "MID EQ": "ENTRE LE DRIVE ET DISTO", CPU: "CE QUE COÛTE LE KICK",
-  LEVEL: "SON VOLUME, MESURÉ", PUNCH: "LE COUP", STACK: "L'ATTAQUE D'UN AUTRE KICK",
-  TOK: "UN DEUXIÈME CLIC", MIX: "LES COUCHES", SUB: "LE GRAVE", GRIT: "LE GRAIN", SYNTH: "LA CHUTE DE HAUTEUR",
-  "SYNTH +": "GRONDEMENT, ASYMÉTRIE", MACRO: "TOUT D'UN COUP", OUT: "LA SORTIE DU KICK", TAIL: "SON CARACTÈRE, SA NOTE, SA FIN",
-  "TAIL +": "FILTRE ET DRIVE DE LA QUEUE", BASS: "GLISSE, BASSE INVERSÉE", "CLEAN MORPH": "VERS UN AUTRE KICK",
-  "TAIL GATE": "LA QUEUE HACHÉE", DISTO: "LA TOUCHE DST", "DISTO +": "DRIVE, FORME, SCREECH", SCREAM: "LE HURLEMENT",
-  "SUB FX": "L'EFFET DU GRAVE", "PUNCH FX": "L'EFFET DU COUP", "GRIT FX": "L'EFFET DU GRAIN", "CLICK FX": "L'EFFET DU CLIC",
-  KNOBS: "K1-K4 DU FM-1", ASSIGN: "CE QUE TOURNENT K1-K4", TOOLS: "MUTER, COMPARER, VOIR", "EQ BANDS": "L'EQ DU KICK",
-  "EQ SHAPE": "SES FRÉQUENCES", LOW: "L'EQ DU KICK, APRÈS LA DISTO", MID: "L'EQ DU KICK, APRÈS LA DISTO",
-  HIGH: "L'EQ DU KICK, APRÈS LA DISTO", "PRE LOW": "AVANT LA DISTO", "PRE MID": "AVANT LA DISTO", "PRE HIGH": "AVANT LA DISTO",
-  LEVEL: "CHAQUE KICK, SA FORCE", HARMONICS: "DES HARMONIQUES DANS LE DRIVE", "DRIVE ENV": "LE DRIVE DANS LE TEMPS", WRECK: "UNE AUTRE DISTORSION",
-  "MB DRIVE": "CHAQUE BANDE SATURÉE", "SUB SPLIT": "LE GRAVE À PART", SOUND: "LE CORPS", SHAPE: "L'ATTAQUE, LA SALETÉ",
-  SPACE: "CHUTE, MONTÉE, PIÈCE" };
+const SUBTITLE = { PRESET: "THE BUILT-IN KICKS, WHAT THEY'RE MADE OF", MAKE: "A KICK FROM TWO LISTS", CLICK: "THE CLICK", HIT: "THE FIRST MILLISECONDS",
+  "HIT FX": "THE HIT'S OWN EFFECT", WAVETABLE: "DISTO'S SHAPE", GLUE: "THE WHOLE KICK CLIPPED", LAST: "THE WHOLE KICK CLIPPED", "MID EQ": "BETWEEN THE DRIVE AND DISTO",
+  CPU: "WHAT THE KICK COSTS", LEVEL: "HOW LOUD", PUNCH: "THE KNOCK", STACK: "ANOTHER KICK'S ATTACK",
+  TOK: "A SECOND CLICK", MIX: "THE LAYERS", SUB: "THE LOW END", GRIT: "THE GRAIN", SYNTH: "THE PITCH DROP", PITCH: "THE DROP, THE NOTE",
+  "SYNTH +": "RUMBLE, ASYMMETRY", MACRO: "ALL AT ONCE", OUT: "THE KICK'S WAY OUT", TAIL: "ITS CHARACTER, ITS LENGTH",
+  "TAIL +": "THE TAIL'S FILTER AND DRIVE", BASS: "RUMBLE, REVERSE BASS", "CLEAN MORPH": "TOWARDS ANOTHER KICK", CLEAN: "TOWARDS ANOTHER KICK",
+  "TAIL GATE": "THE TAIL CHOPPED", GATE: "THE TAIL CHOPPED", END: "WHERE THE KICK STOPS", DISTO: "THE DST KEY'S", "DISTO +": "DRIVE, SHAPE, SCREECH",
+  DRIVE: "HOW HARD, WHICH SHAPE", SCREAM: "THE HOWL", "SUB FX": "THE SUB'S OWN EFFECT", "PUNCH FX": "THE PUNCH'S OWN EFFECT", "GRIT FX": "THE GRIT'S OWN EFFECT",
+  "CLICK FX": "THE CLICK'S OWN EFFECT", KNOBS: "THE FM-1'S K1-K4", ASSIGN: "WHAT K1-K4 TURN", TOOLS: "MUTE, COMPARE, LOOK", "EQ BANDS": "THE KICK'S EQ",
+  "EQ SHAPE": "ITS FREQUENCIES", LOW: "KICK EQ, AFTER THE DISTORTION", MID: "KICK EQ, AFTER THE DISTORTION", HIGH: "KICK EQ, AFTER THE DISTORTION",
+  "PRE LOW": "BEFORE THE DISTORTION", "PRE MID": "BEFORE THE DISTORTION", "PRE HIGH": "BEFORE THE DISTORTION", HARMONICS: "HARMONICS INTO THE DRIVE",
+  HARM: "HARMONICS INTO THE DRIVE", "DRIVE ENV": "THE DRIVE OVER TIME", ENV: "THE DRIVE OVER TIME", WAVE: "A DRAWN SHAPE, SCANNED", WRECK: "ANOTHER DISTORTION",
+  "MB DRIVE": "EACH BAND SATURATED", "SUB SPLIT": "THE LOWS APART", XSUB: "THE LOWS APART", SOUND: "WHAT IT IS MADE OF", SHAPE: "THE TAIL'S SHAPE",
+  SPACE: "DROP, LIFT, ROOM", SUSTAIN: "THE DISTORTION HELD UP", "REV BASS": "THE BASS BACKWARDS" };
 const OFFS = ["OFF", "CLEAN", "OPEN"];
 let lastTurn = 0, turnedAny = false, turnedAll = false, lastPollT = 0, polling = false;
 const pending = new Map();                  /* panel -> [clicks per knob] */
@@ -295,7 +305,7 @@ class Panel {
   constructor(addr, title, opt = {}) {
     this.addr = addr; this.title = title; this.opt = opt;
     const chip = opt.chip || layerCol(title);
-    this.el = h("div", "vc" + (opt.wide ? " wide" : "") + (opt.headless ? " hidden" : ""));
+    this.el = h("div", "vc" + (opt.wide ? " wide" : "") + (opt.cls ? " " + opt.cls : "") + (opt.headless ? " hidden" : ""));
     if (chip) this.el.style.setProperty("--chip", chip);
     const sub = opt.sub !== undefined ? opt.sub : SUBTITLE[title] || "";
     this.head = h("div", "vch", `${chip ? '<i class="chip"></i>' : ""}<b>${esc(title || "")}</b><span class="sub">${esc(sub)}</span><span class="r"></span>`);
@@ -317,17 +327,17 @@ class Panel {
     return this.opt.okey ? this.opt.okey(k.name, i, this) : "";
   }
   info(i) {                                 /* what the setting is: its values, where it is, how it is drawn */
-    const k = this.ks[i], o = optFor(this.key(i));
+    const k = this.ks[i], o = this.opt.vals ? this.opt.vals(i, k) : optFor(this.key(i), k.text);
     const r = { k, o, n: 0, cur: -1, kind: k.bar === null ? "step" : "bar", off: -1, offW: 1, centre: -1, tiles: false };
     if (!o) return r;
-    const cur = o.v.indexOf(k.text);
+    const cur = k.idx !== undefined ? k.idx : o.v.indexOf(k.text);   /* (a number of the Studio's own: its step) */
     if (cur < 0) return r;                  /* (the list moved on: the FM-1's own text, turned a step at a time) */
     r.n = o.v.length; r.cur = cur; r.wrap = o.wrap; r.v = o.v;
     r.kind = optKind(o.v);
     if (r.kind === "fixed") { r.kind = k.bar === null ? "step" : "bar"; return r; }
     r.tiles = hasIcons(o.v) && r.n > 2;
     if (r.kind === "slider" && r.n > 12) { const j = o.v.findIndex((s) => OFFS.includes(s.trim())); if (j >= 0) { r.off = j; r.offW = Math.max(2.5, 0.14 * (r.n - 1)); } }
-    if (r.kind === "slider" && r.off < 0 && /^\s*-/.test(o.v[0]) && /^\s*\+?[\d.]/.test(o.v[r.n - 1]) && !/^\s*-/.test(o.v[r.n - 1]))
+    if (r.kind === "slider" && r.off < 0 && /^\s*(-|DARK)/.test(o.v[0]) && /^\s*(\+?[\d.]|RAW)/.test(o.v[r.n - 1]) && !/^\s*-/.test(o.v[r.n - 1]))
       r.centre = o.v.findIndex((s) => parseFloat(s) === 0 && /0/.test(s));
     return r;
   }
@@ -354,10 +364,10 @@ class Panel {
     } else if (r.tiles) {
       ctl.innerHTML = r.v.map((s, j) => `<button class="tile" data-j="${j}">${iconSvg(s)}<span>${esc(s)}</span></button>`).join("");
       ctl.querySelectorAll(".tile").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
-    } else if (r.kind === "seg") {
+    } else if (r.kind === "seg" && !this.opt.listed) {
       ctl.innerHTML = r.v.map((s, j) => `<button class="seg" data-j="${j}">${esc(s)}</button>`).join("");
       ctl.querySelectorAll(".seg").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
-    } else if (r.kind === "list" && this.opt.listed) {   /* (a part of one list, PRESET: listed whole, as the VST's) */
+    } else if ((r.kind === "list" || r.kind === "seg") && this.opt.listed) {   /* (a part of one list, PRESET: listed whole, as the VST's) */
       row.classList.add("listed");
       ctl.innerHTML = r.v.map((s, j) => `<button class="li" data-j="${j}">${esc(s)}</button>`).join("");
       ctl.querySelectorAll(".li").forEach((b) => { b.onclick = () => this.go(i, +b.dataset.j); });
@@ -730,6 +740,7 @@ const TABNAME = { live: "Live", kick: "Kick", drums: "Drums", seq: "Sequencer", 
 /* (19 Dec 2026, FLEXOR: "enlève dans le studio quand il repère qu'il est connecté à une custom tout ce qui est déjà enlevé
  * dans la custom": ED_INFO's last bytes {0xC5, what it leaves out}, CU its bits: 1 the drums, 4 MOTION, 8 TRACKS) */
 let CU = 0;
+let NOW = false;                             /* (25 Dec 2026: the FM-1 connected has the eight pages: ED_INFO's parts from 64 on) */
 const cuOff = (id) => (id === "drums" && (CU & 1)) || (id === "trk" && (CU & 8)) || (id === "motion" && (CU & 4));
 const DRN = () => (CU & 1 ? 1 : 4);          /* the sequencer's lanes shown: the kick's alone without the drums */
 const catList = () => CATS.map((c) => [c[0], c[1].filter((v) => !cuOff(v))]).filter((c) => c[1].length);
@@ -759,6 +770,7 @@ function buildNav(id) {
 }
 function openView(id, auto) {
   if (cuOff(id)) id = id === "drums" ? "kick" : "live";
+  if (!auto) pin = null;
   const v = VIEWS.find((x) => x.id === id) || VIEWS[0];
   if (view && view.leave) view.leave();
   view = v;
@@ -779,12 +791,14 @@ function addPanel(parent, p) { parent.appendChild(p.el); view.panels.push(p); re
 async function refreshView(first) {
   if (!out || !ready || !view) return;
   const v = view;
+  const later = () => { if (view === v && (first || v.panels.some((p) => !p.ks))) setTimeout(() => { if (view === v) refreshView(first); }, 200); };   /* (cards
+                                             * new while the hand's last turn settles: read then, not at the next idle round) */
   for (const p of v.panels) {
-    if (view !== v || busyNow()) return;   /* (0.9.65: a knob in the hand first) */
+    if (view !== v || busyNow()) { later(); return; }   /* (0.9.65: a knob in the hand first) */
     if (performance.now() - lastPollT > 150) await poll(true);   /* (the status between, the deck never starved) */
     await p.read();
   }
-  if (view === v && v.refresh && !busyNow()) await v.refresh(first);
+  if (view === v && v.refresh) { if (busyNow()) later(); else await v.refresh(first); }
 }
 setInterval(async () => {                    /* the status ~8 times a second; a turn quiet: the view again; idle: now and then */
   if (!out || !ready || document.hidden) return;
@@ -809,15 +823,15 @@ function vh(root, title, sub, right) {
 }
 function welcome(root) {                     /* (0.9.87, FLEXOR: "le studio c'est bien, mais la VST c'est beaucoup mieux") */
   root.innerHTML = `<div class="welcome"><h1>LOAF BREAKER <span>Studio</span></h1>
-  <p>Your FM-1 on the computer, in the VST's look: the kick and the drums, the sequencer, the 64 patterns, the tracks of
-  your set, the effects and the mix. Plug the FM-1 in by USB (LOAF BREAKER 0.9.43 or later), then <b>Connect</b> above.
-  From 0.9.122 it follows the FM-1 page by page, as the VST does: its tabs, its K1-K4, its keys, BRK SEQ and every page's own view.
-  Chrome or Edge, on a computer.</p>
+  <p>Your FM-1 on the computer: the kick and the drums, the break, the sequencer and its 64 patterns, the effects and the
+  mix. Plug the FM-1 in by USB, then <b>Connect</b> above. The Studio follows the FM-1 page by page: its eight buttons, its tabs,
+  its K1-K4, its keys. It also turns what no page of the FM-1 has room for: an effect's finer settings, its slow movement, the three
+  bands of COMP. Any LOAF BREAKER from 0.9.43 on. Chrome or Edge, on a computer.</p>
   <div class="vs">
     <div><h2>Studio <small>THIS PAGE · THE FM-1 WORKS</small></h2>
       <ul><li><b>The FM-1's own power</b>: every sound and every step is worked out by the machine, over USB.</li>
       <li>A setting at a time, as fast as the cable and the FM-1 answer.</li>
-      <li>Good to <b>tweak your machine</b> from a computer, see its patterns and tracks, check a setting.</li>
+      <li>Good to <b>tweak your machine</b> from a computer, see its patterns, check a setting.</li>
       <li>Nothing to install: a web page.</li></ul></div>
     <div class="win"><span class="tag">Recommended</span><h2>VST <small>YOUR COMPUTER WORKS</small></h2>
       <ul><li><b>The whole LOAF BREAKER firmware on your PC</b>, in your DAW (Ableton, FL Studio…) or on its own.</li>
@@ -826,10 +840,10 @@ function welcome(root) {                     /* (0.9.87, FLEXOR: "le studio c'es
       <li>Still made for the FM-1: <b>send your work to the machine</b>, or play the VST with it as a controller.</li></ul>
       <a class="go" href="../vst/">Get the VST</a></div>
   </div>
-  <div class="feat"><div><b>SOUNDS</b><span>Every part of the KICK menu, FX1 and FX2, the EQ, its RGB waveform redrawn as you turn; the drums.</span></div>
-  <div><b>PATTERN</b><span>The break's 32 steps over its own waveform, the kick, snare, hat and clap over four bars; the 64 patterns.</span></div>
-  <div><b>SONG</b><span>Your set as blocks on a timeline: drag patterns, drops and gaps, loops, kicks and breaks.</span></div>
-  <div><b>LIVE · MIX · EFFECTS</b><span>The launcher, the track and its next drop; the levels as faders; the effects chain as a rack.</span></div></div>
+  <div class="feat"><div><b>EDIT</b><span>The kick, part by part, its two effects and its EQs drawn, its RGB waveform redrawn as you turn; the drums; the break.</span></div>
+  <div><b>SEQ</b><span>The break's 32 steps over its own waveform, the kick, snare, hat and clap over four bars; the 64 patterns.</span></div>
+  <div><b>HOME</b><span>The break and its slices, SPLIT, the break's own sequencer, CHAOS step by step.</span></div>
+  <div><b>FX · LFO · ENV</b><span>The four effects, every one of their settings; the levels as faders; the drop and its build.</span></div></div>
   <p class="hint">Every change is the FM-1's own: you hear it at once and its screen stays where it is. SAVE keeps it, as on the FM-1.
   <kbd>Space</kbd> play / stop · <kbd>Ctrl</kbd>+<kbd>S</kbd> save · <kbd>H</kbd> the kick · <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>0</kbd> the views.</p></div>`;
 }
@@ -842,7 +856,7 @@ function readInfo(d) {
   for (let s = 0; s < d[3]; s++) {
     const sect = { name: str(d, k, 8), parts: [] }, n = d[k + 8];
     k += 9;
-    for (let j = 0; j < n; j++, k += 14) sect.parts.push({ p: d[k], name: str(d, k + 1, 12), ok: !!d[k + 13] });
+    for (let j = 0; j < n; j++, k += 14) sect.parts.push({ p: d[k], name: str(d, k + 1, 12), ok: !!d[k + 13], used: !!(d[k + 13] & 2) });
     r.sects.push(sect);
   }
   r.cu = d[k] === 0xC5 ? d[k + 1] : 0;       /* (a CUSTOM: what it leaves out) */
@@ -924,12 +938,12 @@ defView({ id: "live", title: "Live", every: 4000,
     this.strip = breakStrip(root, "big");             /* (5 Dec 2026: as the VST's LIVE › PERFORM: the break big, its card) */
     const row = h("div", "cards");
     root.appendChild(row);
-    addPanel(row, new Panel({ t: "p", pg: PG.HOME }, "PERFORM", { okey: (n) => `P|LIVE|PERFORM|${n}`, live: () => true, sub: "HOME" }));
-    const tc = h("div", "vc cutrk", `<div class="vch"><b>TRACK</b><span class="sub">LE SET ET SON PROCHAIN DROP</span><span class="r"><button id="lvPlay">Play track</button><button id="lvStop">Stop</button></span></div>
+    addPanel(row, new Panel({ t: "p", pg: PG.HOME }, "PERFORM", { okey: (n) => NOW ? `#p0.0|${n}` : `P|LIVE|PERFORM|${n}`, live: () => true, sub: "HOME" }));
+    const tc = h("div", "vc cutrk", `<div class="vch"><b>TRACK</b><span class="sub">THE SET AND ITS NEXT DROP</span><span class="r"><button id="lvPlay">Play track</button><button id="lvStop">Stop</button></span></div>
       <div class="tabs" id="lvTrk" role="group" aria-label="Track"></div><div class="minitrk" id="lvMini" style="margin:10px 0"></div>
       <div class="row" style="justify-content:space-between"><span class="lab">Next drop</span><span class="count" id="lvDrop">—</span></div>`);
     row.appendChild(tc);
-    const lc = h("div", "vc wide", `<div class="vch"><b>PATTERNS</b><span class="sub">UN CLIC : LE PROCHAIN</span></div><div class="launch" id="lvLaunch"></div>`);
+    const lc = h("div", "vc wide", `<div class="vch"><b>PATTERNS</b><span class="sub">A CLICK: THE NEXT ONE</span></div><div class="launch" id="lvLaunch"></div>`);
     row.appendChild(lc);
     for (let t = 0; t < 8; t++) { const b = h("button", "", String(t + 1)); b.onclick = () => ask(13, [5, 3, t]).then(() => { poll(); this.drawTrack(); }).catch(() => {}); $("lvTrk").appendChild(b); }
     $("lvPlay").onclick = () => ask(13, [5, 1, S.trk]).then(poll).catch(() => {});
@@ -1061,7 +1075,8 @@ defView({ id: "seq", title: "Sequencer", every: 2500,
     root.appendChild(h("div", "seqside", `<div class="card"><header><h2 id="stepT">Step</h2></header><div id="stepCtl"></div></div>
       <div class="card" id="barBox"><header><h2 id="barT">Bar</h2></header><div id="barCtl"></div></div>
       <div class="card"><h2>Groove</h2><div id="sqGroove"></div></div>`));
-    addPanel($("sqGroove"), new Panel({ t: "p", pg: PG.GLOBAL, a: 6 }, ""));
+    if (NOW) addPanel($("sqGroove"), restPanel("mix", ["SWING"], "", { sub: "" }));
+    else addPanel($("sqGroove"), new Panel({ t: "p", pg: PG.GLOBAL, a: 6 }, ""));
     const grid = $("grid");
     grid.addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -1551,7 +1566,11 @@ defView({ id: "arp", title: "ARP · Keys", every: 6000,
 const B = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, OCTDN: 12, OCTUP: 13 };
 const EN = { SELECT: 0, ALGO: 1, PRESET: 2, K1: 3 };
 const WKEY = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26], BKEY = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
-const DOMS = [["LIVE", B.HOME], ["SOUNDS", B.EDIT], ["PATTERN", B.SEQ], ["SONG", B.ENV], ["MIX", B.LFO], ["EFFECTS", B.FX], ["ARP", B.ARP], ["SYSTEM", B.GLO]];
+const DOMS_OLD = [["LIVE", B.HOME], ["SOUNDS", B.EDIT], ["PATTERN", B.SEQ], ["SONG", B.ENV], ["MIX", B.LFO], ["EFFECTS", B.FX], ["ARP", B.ARP], ["SYSTEM", B.GLO]];
+const DOMS_NOW = [["LIVE", B.HOME, "HOME", "The break, the kicks under your fingers, SPLIT, the break's sequencer, CHAOS"], ["SOUNDS", B.EDIT, "EDIT", "The kick, the drums, the break"],
+  ["PATTERN", B.SEQ, "SEQ", "The pattern, the kick keys' rhythms"], ["SONG", B.ENV, "ENV", "The drop, the chains of patterns"], ["EFFECTS", B.FX, "FX", "The four effects, SPACE"],
+  ["MIX", B.LFO, "LFO", "The levels, the break's own mix, DUCK, CROSS, the master"], ["ARP", B.ARP, "ARP", "The effects you hold, what the keys and the knobs do"], ["SYSTEM", B.GLO, "GLO", "Sync, setup, the screen, RESET"]];
+const doms = () => (NOW ? DOMS_NOW : DOMS_OLD);
 const ROLEC = ["#ff5848", "#ffb438", "#50ccec", "#b87cff"];   /* (the slices' roles K S H P, as the VST's) */
 const BSQ_COL = [LANEHEX[0], LANEHEX[1], LANEHEX[2], "#6fd37e", "#b87cff"];   /* (BRK SEQ: K S H in the drums' colours, L green, FX violet) */
 const BSQ_NAME = ["KICK", "SNARE", "HAT", "LOOP", "FX"];
@@ -1580,6 +1599,11 @@ function readModel(d) {
   m.lit = d[k] | d[k + 1] << 8; k += 2;
   const W = ["seqLane", "seqv", "plRow", "moLane", "chpg", "opage", "bkSel", "tpage", "mpage", "gpage", "einst", "kslot", "recStep", "plBar", "playing"];
   W.forEach((n) => { m[n] = d[k++]; });
+  if (NOW) {                                 /* (the eight pages: their button's own word, KICK DRUMS BREAK by the page) */
+    const o = DOMS_NOW.find((x) => x[2] === m.dom);
+    m.dom = o ? o[0] : m.dom;
+    m.label = m.dom === "SOUNDS" ? (m.page === PG.KICK ? "KICK" : m.page === PG.PERC ? "DRUMS" : "BREAK") : m.dom;
+  }
   return m;
 }
 async function loadNames() {
@@ -1596,6 +1620,7 @@ async function pollModel(force) {
 }
 /* the view the FM-1's page wants, as the VST's Root picks its body */
 function viewFor(m) {
+  if (NOW) return viewNow(m);
   const t = m.on >= 0 ? m.tabs[m.on] || "" : "";
   switch (m.dom) {
     case "LIVE": return t === "PERFORM" ? "live" : /^GEN/.test(t) ? "gen" : /^SPL/.test(t) ? "split" : t === "BRK SEQ" || t === "BSQ" ? "bseq" : /CHAOS|CHS|SHRED/.test(t) ? "chaos" : "live";
@@ -1610,6 +1635,9 @@ function viewFor(m) {
   return "live";
 }
 let followOn = true, navGlow = [0, 0, 0];
+let pin = null;                              /* (a page of the Studio's own, opened by hand: there until the FM-1 changes page) */
+const pageSig = (m) => m.dom + "|" + m.label + "|" + m.on;
+function pinView(id) { pin = { id, sig: pageSig(M) }; openView(id, true); }
 function onModel(was) {
   const m = M, now = performance.now();
   if (!was || was.dom !== m.dom) navGlow[0] = now;
@@ -1620,7 +1648,8 @@ function onModel(was) {
   drawPadsModel();
   if (m.say[0] && (!was || was.sayId !== m.sayId)) { $("deckTxt").textContent = (m.say[0] + " " + m.say[1]).trim(); clearTimeout(onModel.st); onModel.st = setTimeout(() => { $("deckTxt").textContent = "MASTER · LIVE FROM THE FM-1"; }, 2200); }
   if (followOn && !dragging && !studioX()) {   /* (Studio X: its one page, whatever the FM-1 shows) */
-    const id = viewFor(m);
+    if (pin && pin.sig !== pageSig(m)) pin = null;
+    const id = pin ? pin.id : viewFor(m);
     if (!view || view.id !== id) openView(id, true);
   }
   if (view && view.model) view.model(was);
@@ -1630,20 +1659,21 @@ let dragging = false;
 function drawNavModel() {
   const m = M, cats = $("cats"), nav = $("nav"), now = performance.now();
   if (!m) return;
-  if (cats.dataset.kind !== "fm1") {
-    cats.dataset.kind = "fm1"; cats.innerHTML = "";
-    DOMS.forEach(([n, b], i) => {
-      const e = h("button", "", esc(n));
+  if (cats.dataset.kind !== (NOW ? "now" : "fm1")) {
+    cats.dataset.kind = NOW ? "now" : "fm1"; cats.innerHTML = "";
+    doms().forEach(([n, , w, t], i) => {
+      const e = h("button", "", esc(w || n));
+      if (t) e.title = t;
       e.onclick = () => goDomain(i);
       cats.appendChild(e);
     });
   }
   [...cats.children].forEach((e, i) => {
-    const on = DOMS[i][0] === m.dom;
+    const on = doms()[i][0] === m.dom;
     e.setAttribute("aria-current", String(on));
     e.classList.toggle("glow", on && now - navGlow[0] < 900);
   });
-  const sig = m.dom + "|" + m.label + "|" + m.tabs.join(",") + "|" + m.on;
+  const own = NOW ? ownPages(m) : [], sig = m.dom + "|" + m.label + "|" + m.tabs.join(",") + "|" + m.on + "|" + (pin ? pin.id : "");
   if (nav.dataset.sig !== sig) {
     nav.dataset.sig = sig; nav.dataset.kind = "fm1"; nav.innerHTML = "";
     if (m.dom === "SOUNDS") {
@@ -1655,11 +1685,17 @@ function drawNavModel() {
       });
       nav.appendChild(h("span", "sep"));
     }
-    m.tabs.forEach((t, i) => {
+    if (!(NOW && m.dom === "SOUNDS" && m.label === "BREAK")) m.tabs.forEach((t, i) => {   /* (BREAK: one page, its name once) */
       const e = h("button", "", esc(t));
-      e.setAttribute("aria-current", String(i === m.on));
-      e.onclick = () => goTab(i);
+      e.setAttribute("aria-current", String(i === m.on && !pin));
+      e.onclick = () => { if (pin && i === m.on) { pin = null; onModel(M); } else goTab(i); };
       e.dataset.i = i;
+      nav.appendChild(e);
+    });
+    own.forEach(([id, name, title]) => {     /* (what the FM-1 has no page for) */
+      const e = h("button", "own", esc(name));
+      e.title = title; e.setAttribute("aria-current", String(!!pin && pin.id === id));
+      e.onclick = () => (pin && pin.id === id ? (pin = null, onModel(M)) : (pinView(id), onModel(M)));
       nav.appendChild(e);
     });
     nav.appendChild(h("span", "sp"));
@@ -1674,10 +1710,13 @@ function drawNavModel() {
     tool("SAVE", "The FM-1's SAVE", () => tap(B.SAVE));
   }
   nav.querySelectorAll("button[data-i]").forEach((e) => e.classList.toggle("glow", +e.dataset.i === m.on && now - navGlow[1] < 900));
-  const path = [m.dom];
+  const path = [NOW ? doms().find((x) => x[0] === m.dom)?.[2] || m.dom : m.dom];
   if (m.label && m.label !== m.dom) path.push(m.label);
-  if (m.on >= 0 && m.tabs[m.on]) path.push(m.tabs[m.on]);
-  if (m.part) path.push(m.part);
+  if (pin) path.push((own.find((x) => x[0] === pin.id) || ["", pin.id])[1]);
+  else {
+    if (m.on >= 0 && m.tabs[m.on] && m.tabs[m.on] !== m.label) path.push(m.tabs[m.on]);
+    if (m.part) path.push(m.part);
+  }
   const cr = $("crumb");
   cr.textContent = path.join(" / ");
   cr.classList.toggle("glow", now - navGlow[2] < 900);
@@ -1685,14 +1724,26 @@ function drawNavModel() {
 let shiftDn = false;
 async function goDomain(i) {
   if (!M) return;
+  pin = null;
+  if (NOW) { if (M.dom !== doms()[i][0]) await tapGo(doms()[i][1]); else onModel(M); return; }   /* (its tabs are all in sight: the button again would only take the next) */
+  const DOMS = doms();
   if (M.dom === DOMS[i][0] && DOMS[i][0] === "LIVE") {   /* (18 Dec 2026: HOME held, its other page, as on the FM-1) */
     await hold(B.HOME, 1); await sleep(550); await hold(B.HOME, 0); soon();
   } else if (M.dom !== DOMS[i][0] || !/PATTERN|SOUNDS/.test(DOMS[i][0]))
     await tap(DOMS[i][1]);                   /* (on its domain already, the button again: its other page, as on the
                                                * FM-1 (EXPERT); SEQ one page: nothing; FX, BEGINNER: HOME) */
 }
+async function tapGo(b) {                    /* (a page's button, then the FM-1 asked until it is there: never a second press for a late answer) */
+  const was = M.dom + M.label;
+  await tap(b);
+  for (let n = 0; n < 12 && M && M.dom + M.label === was; n++) { await sleep(60); await pollModel(true); }
+}
 async function goSource(s) {
   if (!M) return;
+  if (NOW) {                                 /* (EDIT again: KICK, DRUMS, BREAK) */
+    for (let n = 0; n < 4 && M && (M.dom !== "SOUNDS" || M.label !== s); n++) await tapGo(B.EDIT);
+    return;
+  }
   if (M.dom !== "SOUNDS") { await tap(B.EDIT); await sleep(150); await pollModel(true); }
   for (let n = 0; n < 4 && M && M.label !== s; n++) {      /* (SEL + EDIT: KICK > DRUMS > BREAK, as the VST does) */
     await hold(B.SEL, 1); await sleep(40); await tap(B.EDIT); await sleep(40); await hold(B.SEL, 0);
@@ -1702,8 +1753,13 @@ async function goSource(s) {
 async function goTab(i) {
   if (!M || M.on < 0 || i === M.on) return;
   const d = i - M.on;
-  if (M.dom === "LIVE") {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs) */
-    await hold(B.HOME, 1); await sleep(40); await turnEnc(EN.SELECT, d); await sleep(80); await hold(B.HOME, 0);
+  pin = null;
+  if (M.dom === "LIVE" && !NOW) {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs. The FM-1 of before goes
+                                                      * round them in an order of its own, not the row's: one by one until it is there) */
+    const t = M.tabs[i];
+    await hold(B.HOME, 1); await sleep(40);
+    for (let n = 0; n < 9 && M && M.tabs[M.on] !== t; n++) { await turnEnc(EN.SELECT, 1); await sleep(50); await pollModel(true); }
+    await hold(B.HOME, 0);
   } else await turnEnc(EN.SELECT, d);
   soon(60);
 }
@@ -1893,7 +1949,7 @@ defView(kindView({ id: "bseq", title: "BRK SEQ", kind: 8, rate: 250,
       }
       html += "</div>";
     }
-    if (q.row >= 20) html += `<div class="brow fm1 mixrow"><div class="lname"><b>MIX</b></div><div class="lab">THE FM-1 IS ON MIX: K1 VARY · K2 GAPS · K3 PICK · K4 CLEAR / COPY</div></div>`;
+    if (q.row >= 20) html += `<div class="brow fm1 mixrow"><div class="lname"><b>MIX</b></div><div class="lab">THE FM-1 IS ON ITS LAST ROW, MIX: K1 VARY · K2 GAPS · K3 PICK · K4 CLEAR / COPY</div></div>`;
     g.innerHTML = html;
     const fx = $("bqFx");
     if (fx.dataset.n !== String(q.fxn)) {
@@ -1916,13 +1972,23 @@ defView(kindView({ id: "bkeys", title: "Black keys", kind: 1, rate: 500,
       r.innerHTML = `<button id="bkPrev">‹</button><span class="pname" id="bkLay">—</span><button id="bkNext">›</button>`;
     });
     $("bkPrev").onclick = () => this.edit(3, 0, 0, -1); $("bkNext").onclick = () => this.edit(3, 0, 0, 1);
-    root.appendChild(h("div", "card", `<header><h2 id="bkLayer">Layer</h2></header><div class="bkrow" id="bkKeys"></div>`));
+    root.appendChild(h("div", "card", `<header><h2 id="bkLayer">Layer</h2><div class="r" id="bkLays"></div></header><div class="bkrow" id="bkKeys"></div>`));
+    if (NOW) KEYLAY.forEach((n, l) => {      /* (its three layers, ALGORITHM's: PLAIN, SEL +, REC +) */
+      const b = h("button", "", n); b.dataset.l = l;
+      b.onclick = () => { if (this.q) turnEnc(EN.ALGO, l - this.q.layer); };
+      $("bkLays").appendChild(b);
+    });
     root.appendChild(h("div", "card bkg", `<header><h2>Functions</h2><div class="r"><span class="lab" id="bkWhat"></span></div></header><div class="bkgrid" id="bkGrid"></div>`));
     $("bkKeys").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) this.edit(1, +b.dataset.k); });
     $("bkGrid").addEventListener("click", (e) => {
       const b = e.target.closest("[data-f]"); if (!b || !this.q) return;
       this.edit(2, this.q.sel, this.q.layer, +b.dataset.f);
     });
+    if (NOW) {                               /* (what the four rolls repeat: K4, ROLLS) */
+      const c = h("div", "cards arpk");
+      root.appendChild(c);
+      addPanel(c, new Panel({ t: "p", pg: PG.OVL, a: 1, b: 0 }, "ROLLS", { sub: "WHAT THE ROLL KEYS REPEAT", okey: (n) => `#p9.1|${n}`, hide: (k, i) => i < 3 }));
+    }
   },
   parse() {
     const d = this.d; if (!d || d[1] !== 1) return null;
@@ -1939,7 +2005,8 @@ defView(kindView({ id: "bkeys", title: "Black keys", kind: 1, rate: 500,
     if (!q) return;
     const LAY = ["BLACK KEYS", "SEL + A KEY", "REC + A KEY"];
     $("bkLay").textContent = nm(7, q.preset, "LAYOUT");
-    $("bkLayer").textContent = LAY[q.layer] + (q.layer === 2 && !q.recmode ? " (REC MODE CLASSIC: not played)" : "");
+    $("bkLayer").textContent = NOW ? "THE BLACK KEYS" : LAY[q.layer] + (q.layer === 2 && !q.recmode ? " (REC MODE CLASSIC: not played)" : "");
+    document.querySelectorAll("#bkLays button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.l === q.layer)));
     const nk = q.layer ? 13 : 11, fns = q.fn[q.layer];
     let html = "";
     for (let j = 0; j < nk; j++) {
@@ -1983,6 +2050,7 @@ defView(kindView({ id: "arpfx", title: "ARP", kind: 2, rate: 220,
       });
       g.appendChild(b);
     }
+    if (NOW) { const c = h("div", "cards arpk"); root.appendChild(c); addPanel(c, new Panel({ t: "p", pg: PG.OVL, a: 0 }, "THE LAST ONE HELD", { sub: "ITS SETTINGS", okey: (n) => `#p9.0|${n}`, live: () => true, all: true })); }
   },
   draw() {
     const d = this.d; if (!d || d[1] !== 2) return;
@@ -1995,6 +2063,7 @@ defView(kindView({ id: "arpfx", title: "ARP", kind: 2, rate: 220,
       b.classList.toggle("on", !!(on >> i & 1));
       b.classList.toggle("last", i === last);
     });
+    if (this.last !== last) { this.last = last; view.panels.forEach((p) => p.read()); }   /* (another one held: its settings) */
     this.lm = latchmode;
   },
 }));
@@ -2007,6 +2076,7 @@ defView(kindView({ id: "motion", title: "Motion", kind: 3, rate: 300,
     });
     $("moPrev").onclick = () => this.edit(1, 0, 0, -1); $("moNext").onclick = () => this.edit(1, 0, 0, 1);
     $("moRec").onclick = () => this.edit(1, 1, 0, this.q && this.q.rec ? -1 : 1);
+    if (NOW) root.appendChild(h("p", "hint moh", "REC here, PLAY, then hold SEL on the FM-1 and turn K1-K4: what you turn is written step by step and comes round with the pattern. REC again ends it. The M kept is the pattern's."));
     root.appendChild(h("div", "molanes", ""));
   },
   draw() {
@@ -2046,13 +2116,17 @@ defView(kindView({ id: "chaos", title: "Chaos", kind: 4, rate: 300,
       <div class="chrow"><span class="lab">WRITTEN</span><div class="chsteps" id="chPlain"></div></div>
       <div class="chrow"><span class="lab">HEARD</span><div class="chsteps" id="chHeard"></div></div>
       <div class="chrow"><span class="lab">SLICES</span><div class="chroles" id="chRoles"></div></div>`));
-    root.appendChild(h("div", "card", `<h2>Its four knobs</h2><div class="chk" id="chK"></div>`));
+    if (NOW) {                               /* (its parts, all of them, each value listed) */
+      const c = h("div", "cards");
+      c.style.marginTop = "12px"; root.appendChild(c);
+      CHAOS_PARTS.forEach(([t, pg, a, sub]) => addPanel(c, new Panel({ t: "p", pg, a }, t, { sub, chip: "#b87cff", okey: (n) => `#p${pg}.${a}|${n}`, live: liveFor(t) })));
+    } else root.appendChild(h("div", "card", `<h2>Its four knobs</h2><div class="chk" id="chK"></div>`));
   },
   draw() {
     const d = this.d; if (!d || d[1] !== 4) return;
     const page = d[2], on = d[3], ns = d[4], step = d[5], P = ["CHAOS", "CHAOS+", "SHRED"];
     const roles = [...d.subarray(186, 186 + ns)];
-    $("chT").textContent = P[page] || "CHAOS"; $("chOn").textContent = on ? "ON" : "OFF"; $("chOn").className = "lab " + (on ? "onl" : "");
+    $("chT").textContent = NOW ? "CHAOS" : P[page] || "CHAOS"; $("chOn").textContent = on ? "ON" : "OFF"; $("chOn").className = "lab " + (on ? "onl" : "");
     const cell = (sl, i, extra) => `<div class="cs${i === step ? " now" : ""}${i % 4 === 0 ? " q" : ""}" style="--rc:${sl === 255 ? "transparent" : roleCol(roles[sl] || 0)}">${sl === 255 ? "" : sl + 1}${extra || ""}</div>`;
     let a = "", b = "";
     const rv = d[70] | d[71] << 8 | d[72] << 16 | d[73] << 24;
@@ -2063,7 +2137,7 @@ defView(kindView({ id: "chaos", title: "Chaos", kind: 4, rate: 300,
     }
     $("chPlain").innerHTML = a; $("chHeard").innerHTML = b;
     $("chRoles").innerHTML = roles.map((r, i) => `<span style="--rc:${roleCol(r)}"><b>${i + 1}</b>${roleOf(r)}</span>`).join("");
-    const kk = $("chK"); kk.innerHTML = "";
+    const kk = $("chK"); if (!kk) return; kk.innerHTML = "";
     for (let i = 0; i < 4; i++) {
       const n = str(d, 106 + 20 * i, 8), v = str(d, 114 + 20 * i, 12);
       if (!n) continue;
@@ -2078,14 +2152,21 @@ defView(kindView({ id: "split", title: "Split", kind: 5, rate: 400,
     vh(root, "Split", "The loop as two bars: a bar of this break (A), then a bar of another (B). Each break keeps its own split.");
     root.appendChild(h("div", "spl", `<div class="card spa"><header><h2>A · THIS BREAK</h2></header><div class="big" id="spA">—</div><div id="spAb"></div></div>
       <div class="card spb"><header><h2>B · THE OTHER</h2></header><div class="big" id="spB">—</div><div id="spBb"></div></div>
-      <div class="card"><header><h2>SPLIT</h2></header><button class="go" id="spOn">ON</button><div class="sploop" id="spLoop"><span>A</span><span>B</span><i></i></div></div>`));
+      <div class="card"><header><h2>SPLIT</h2></header><button class="go" id="spOn">ON</button><div class="sploop${NOW ? " hidden" : ""}" id="spLoop"><span>A</span><span>B</span><i></i></div><div id="spLv"></div></div>`));
     $("spOn").onclick = () => this.edit(1, 0, 0, this.on ? -1 : 1);
+    if (NOW) {
+      const c = h("div", "cards");
+      c.style.marginTop = "12px"; root.appendChild(c);
+      addPanel(c, new Panel({ t: "p", pg: PG_SPLIT, a: 1 }, "SPLIT", { sub: "THE OTHER BREAK, WHERE IT PLAYS", chip: "#50ccec", okey: (n) => `#p12.1|${n}`, live: () => true, onTurn: () => soon(200) }));
+      fm1Screen(c);
+    }
   },
   draw() {
     const d = this.d; if (!d || d[1] !== 5) return;
     const ok = d[2], on = this.on = d[3];
     $("spA").textContent = str(d, 6, 12); $("spB").textContent = str(d, 18, 12);
     $("spOn").textContent = !ok ? "NOT ON THIS BREAK" : on ? "ON" : "OFF"; $("spOn").classList.toggle("off", !on);
+    if (NOW) { $("spLv").innerHTML = ""; $("spLv").appendChild(stepper("B LEVEL", str(d, 30, 12), (x) => this.edit(1, 6, 0, x))); }   /* (no page of the FM-1's) */
     const bars = (el, which, v, knob) => { el.innerHTML = ""; el.appendChild(h("span", "lab", "BAR ")); for (let b = 0; b < 2; b++) { const e = h("button", "", String(b + 1)); e.setAttribute("aria-pressed", String(v === b)); e.onclick = () => { if (v !== b) this.edit(1, knob, 0, b - v); }; el.appendChild(e); } };
     bars($("spAb"), "A", d[4], 2); bars($("spBb"), "B", d[5], 3);
     if (!$("spBb").querySelector(".bn")) {
@@ -2107,14 +2188,18 @@ defView(kindView({ id: "drop", title: "Drop", kind: 6, rate: 350,
       r.innerHTML = `<button class="go" id="drGo">DROP</button>`;
     });
     $("drGo").onclick = () => this.edit(2);
-    root.appendChild(h("div", "drcols", ""));
+    if (NOW) {
+      const c = h("div", "cards");
+      c.style.marginBottom = "12px"; root.appendChild(c);
+      DROP_PARTS.forEach(([t, a, sub, chip]) => addPanel(c, new Panel({ t: "p", pg: PG.TRACK, a }, t, { sub, chip, okey: (n) => `#p8.${a}|${n}`, live: liveFor(t) })));
+    } else root.appendChild(h("div", "drcols", ""));
     root.appendChild(h("div", "card drstate", `<header><h2>The build</h2><div class="r"><span class="lab" id="drSt"></span></div></header><div class="prog"><i id="drProg"></i></div><p class="hint" id="drMore"></p>`));
   },
   draw() {
     const d = this.d; if (!d || d[1] !== 6) return;
     const box = document.querySelector(".drcols"), T = ["DROP", "BUILD", "BUILD BRK"], TP = [2, 4, 6];
-    box.innerHTML = "";
-    for (let p = 0; p < 3; p++) {
+    if (box) box.innerHTML = "";
+    for (let p = 0; box && p < 3; p++) {
       const c = h("div", "card" + (M && M.dom === "SONG" && M.tpage === TP[p] ? " fm1" : ""), `<h2>${T[p]}</h2>`);
       for (let k = 0; k < 4; k++) {
         const o = 2 + 96 * p + 24 * k, n = str(d, o, 12), v = str(d, o + 12, 12);
@@ -2125,7 +2210,7 @@ defView(kindView({ id: "drop", title: "Drop", kind: 6, rate: 350,
     const st = d[310], ST = ["READY", "WAITING FOR THE LOOP'S END", "BUILDING"];
     $("drSt").textContent = ST[st] + (d[312] ? "" : " · STOPPED");
     $("drProg").style.width = (st === 2 ? d[311] / 2 : 0) + "%";
-    $("drMore").textContent = `CRASH ${str(d, 290, 8)} · BUILD KICK ${str(d, 298, 12)}`;
+    $("drMore").textContent = NOW ? "DROP: the build, then the drop at the loop's end (SEL + ENV on the FM-1); the same again calls it off." : `CRASH ${str(d, 290, 8)} · BUILD KICK ${str(d, 298, 12)}`;
   },
 }));
 
@@ -2186,16 +2271,17 @@ const sameKnobs = (p) => {                  /* (a card whose four knobs are the 
 };
 const liveFor = (title) => (p) => {        /* (the part the FM-1's knobs turn: its part named, or its four knobs the foot's) */
   if (!M) return false;
+  if (NOW && M.part === "MORE") return M.cards[0].text === title;
   if (M.part) return M.part === title;
   if (!p.ks || M.cards.some((c) => c.ctx)) return false;
   const a = p.ks.map((k) => k.name).join("|"), b = M.cards.map((c) => c.name).join("|");
   return !!a.replace(/\|/g, "") && a === b;
 };
-const pageKey = (name) => `P|${M ? M.dom : ""}|${tabNow()}|${name}`;
+const pageKey = (name) => { const a = NOW && pageAddr(); return NOW ? (a ? `#p${a.pg}.${a.a || 0}|${name}` : "") : `P|${M ? M.dom : ""}|${tabNow()}|${name}`; };
 const KZ = [["60 MS", 60], ["400 MS", 400], ["1.5 S", 1500], ["AUTO", 0]];
 const WSN = ["RGB", "SERATO", "3 BAND", "BLUE", "FM-1"];
 let kZoom = 3, picStyle = 4;                /* (AUTO; the FM-1's WAVE TYPE) */
-const autoMs = (t) => ({ ATTACK: 60, BODY: 400, DIST: 400, TAIL: 1500, P: 700 })[t] || 700;
+const autoMs = (t) => ({ ATTACK: 60, BODY: 400, DIST: 400, TAIL: 1500, P: 700, PRESET: 700 })[t] || 700;
 function chips(box, list, cur, fn) {
   box.innerHTML = list.map((n, i) => `<button class="chipb" data-i="${i}"${i === cur ? ' aria-pressed="true"' : ""}>${esc(n)}</button>`).join("");
   box.querySelectorAll("button").forEach((b) => { b.onclick = () => { box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); fn(+b.dataset.i); }; });
@@ -2203,7 +2289,7 @@ function chips(box, list, cur, fn) {
 /* the picture: a sound's RGB waveform (ED_X 7: 0 the kick, 1-3 a drum), its time under it */
 function soundPic(root, what, label) {
   const p = h("div", "pic", `<div class="phead"><span class="pcrumb"></span><span class="sp"></span><span class="chs sty"></span><span class="chs zm"></span></div>
-    <div class="pbox"><canvas class="wave"></canvas><div class="dtype hidden"><b></b><canvas></canvas><small>ENTRÉE &gt; SORTIE</small></div></div>`);
+    <div class="pbox"><canvas class="wave"></canvas><div class="dtype hidden"><b></b><canvas></canvas><small>IN &gt; OUT</small></div></div>`);
   root.appendChild(p);
   const o = { el: p, cv: p.querySelector("canvas"), cols: null, ms: 400, what, crumb: p.querySelector(".pcrumb"), dt: p.querySelector(".dtype") };
   chips(p.querySelector(".sty"), WSN, picStyle, (i) => { picStyle = i; o.paint(); });
@@ -2237,7 +2323,7 @@ function drawDtype(box, type, drive) {
   const cv = box.querySelector("canvas"), dpr = window.devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
   if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  box.querySelector("b").textContent = "D+ TYPE " + type;
+  box.querySelector("b").textContent = (NOW ? "TYPE " : "D+ TYPE ") + type;
   const g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
   g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = dpr;
@@ -2254,8 +2340,9 @@ function drawDtype(box, type, drive) {
 /* the EQs' curves (PluginEditor.cpp drawEq, eqGain): the PRE EQ (three bells, each its Q; its points up / down and
  * sideways), the KICK EQ (a low shelf, a bell, a high shelf, each its Q, then LEVEL; its points up / down only) */
 const parseHz = (t) => (parseFloat(t) || 0) * (/KHZ/i.test(t) ? 1000 : 1);
+const EQN = (pre) => (NOW ? [0, 1, 2].map((i) => (pre ? "PRE EQ " : "KICK EQ ") + ["LOW", "MID", "HIGH"][i]) : pre ? ["PRE LOW", "PRE MID", "PRE HIGH"] : ["LOW", "MID", "HIGH"]);
 function eqView(pn, pre) {
-  const names = pre ? ["PRE LOW", "PRE MID", "PRE HIGH"] : ["LOW", "MID", "HIGH"], B = ["LOW", "MID", "HIGH"];
+  const names = EQN(pre), B = ["LOW", "MID", "HIGH"];
   const band = (t) => view.panels.find((p) => p.title === t && p.ks);
   const val = (j, what) => { const p = band(names[j]); if (!p) return null; const i = p.ks.findIndex((k) => k.name === B[j] + " " + what); return i < 0 ? null : { p, i, t: p.loc[i] !== null && p.info(i).n > 1 ? p.info(i).v[p.loc[i]] : p.ks[i].text }; };
   const pts = () => [0, 1, 2].map((j) => {
@@ -2274,7 +2361,7 @@ function eqView(pn, pre) {
       else { const b = (1 - w2) * (1 - w2); nu = b + (w * a / Q) ** 2; de = b + (w / (a * Q)) ** 2; }
       db += 10 * Math.log10(nu / Math.max(1e-9, de));
     });
-    const lv = band("LOW") && band("LOW").ks.find((k) => k.name === "LEVEL");
+    const lv = band(names[0]) && band(names[0]).ks.find((k) => k.name === "LEVEL");
     return db + (lv && /DB/i.test(lv.text) ? parseFloat(lv.text) || 0 : 0);
   };
   let cv = pn.gEl.querySelector("canvas");
@@ -2327,11 +2414,18 @@ function eqView(pn, pre) {
     g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(B[j][0], x, y + 3.5 * dpr); g.textAlign = "left";
   });
   pn.gEl.querySelector(".eqv").innerHTML = P.map((p, j) => `<span><b>${B[j]}</b> ${esc(p.db > 0 ? "+" + p.db : String(p.db))} DB · ${p.hz >= 1000 ? (p.hz / 1000).toFixed(1) + " KHZ" : Math.round(p.hz) + " HZ"} · Q ${p.q}</span>`).join("") +
-    `<em>${pre ? "UN POINT : GLISSÉ EN HAUT / EN BAS SON GAIN, SUR LE CÔTÉ SA FRÉQUENCE" : "UN POINT : GLISSÉ EN HAUT / EN BAS SON GAIN (LES FRÉQUENCES : LEURS RÉGLAGES)"}</em>`;
+    `<em>${pre ? "A POINT: UP AND DOWN ITS GAIN, SIDEWAYS ITS FREQUENCY" : "A POINT: UP AND DOWN ITS GAIN (ITS FREQUENCY: THE SETTING BELOW)"}</em>`;
 }
 /* an effect's page (a kick's FX1 / FX2, a slot of the chain): the effects in a list first, then its parts as cards */
+async function fxSteps(g, base, d) {         /* (the FM-1 goes one effect a message, whatever its number: one by one, each answered) */
+  if (g.busy || !d) return;
+  g.busy = true;
+  try { for (; d; d -= Math.sign(d)) { const r = await knobReq(base, 4, Math.sign(d)); if (r.code) break; } } catch (e) { /* lost */ }
+  g.busy = false; lastTurn = Date.now();
+  g.sync();
+}
 function fxGroup(root, base, list, ctx) {
-  const wrap = h("div", "fxg"), lc = h("div", "vc fxlist", `<div class="vch"><b>EFFET</b><span class="sub">PRESETS : L'EFFET</span><span class="r"><button class="pw">ON</button></span></div><div class="fxl"></div>`);
+  const wrap = h("div", "fxg"), lc = h("div", "vc fxlist", `<div class="vch"><b>${esc(ctx && ctx.title || "EFFECT")}</b><span class="sub">PRESETS PICKS IT</span><span class="r"><button class="pw">ON</button></span></div><div class="fxl"></div>`);
   wrap.appendChild(lc);
   const parts = h("div", "fxparts");
   wrap.appendChild(parts);
@@ -2340,8 +2434,17 @@ function fxGroup(root, base, list, ctx) {
   const head = new Panel({ ...base }, "", { headless: true, okey: () => "" });
   view.panels.push(head);
   const fl = lc.querySelector(".fxl");
-  fl.innerHTML = list.map((n, j) => `<button data-j="${j}">${iconSvg(n)}<span>${esc(n)}</span></button>`).join("");
-  fl.querySelectorAll("button").forEach((b) => { b.onclick = () => { const j = +b.dataset.j, c = list.indexOf(g.name); if (c >= 0 && j !== c) { head.turn(4, j - c); setTimeout(() => g.sync(), 500); } }; });
+  if (NOW) fxNowHead(g, lc, base, ctx || {});   /* (its place along the chain) */
+  g.wheel = () => {                          /* (the effects PRESETS goes through) */
+    const L = NOW ? fxNowList(g, list) : list;
+    if (fl.dataset.sig === L.join()) return;
+    fl.dataset.sig = L.join();
+    fl.innerHTML = L.map((n, j) => `<button data-j="${j}" data-n="${esc(n)}">${iconSvg(n)}<span>${esc(n)}</span></button>`).join("");
+    fl.querySelectorAll("button").forEach((b) => { b.onclick = () => {
+      if (NOW) { fxNowPick(g, base, list, b.dataset.n); return; }
+      const j = +b.dataset.j, c = list.indexOf(g.name); if (c >= 0 && j !== c) fxSteps(g, base, j - c);
+    }; });
+  };
   lc.querySelector(".pw").onclick = () => { head.turn(5, g.on ? -1 : 1); setTimeout(() => g.sync(), 400); };
   g.sync = async () => {
     await head.read();
@@ -2349,9 +2452,12 @@ function fxGroup(root, base, list, ctx) {
     if (!f) return;
     g.on = f.on;
     const pw = lc.querySelector(".pw");
-    pw.textContent = f.name === "EMPTY" ? "VIDE" : f.on ? "ON" : "BYPASS"; pw.setAttribute("aria-pressed", String(f.on && f.name !== "EMPTY"));
-    fl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(list[+b.dataset.j] === f.name)));
-    const sig = f.name + "|" + f.pages.join(",");
+    pw.textContent = f.name === "EMPTY" ? "EMPTY" : f.on ? "ON" : "BYPASS"; pw.setAttribute("aria-pressed", String(f.on && f.name !== "EMPTY"));
+    const nm0 = NOW ? fxNow(f.name) : f.name;
+    if (NOW && nm0 !== "EMPTY" && !list.some((n) => fxNow(n) === nm0)) g.own = nm0;
+    g.wheel();
+    fl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.n === nm0)));
+    const sig = f.name + "|" + f.pages.join(",") + "|" + (NOW ? f.on : "");
     if (g.sig === sig) return;
     g.sig = sig; g.name = f.name;
     view.panels = view.panels.filter((p) => !g.panels.includes(p));
@@ -2359,18 +2465,19 @@ function fxGroup(root, base, list, ctx) {
     g.panels = f.pages.map((pn, m) => {
       const a = { ...base };
       if (a.t === "k") a.fxp = m; else a.b = m;
-      const title = (f.name === "EMPTY" ? "" : f.name) + (m ? " " + (pn || "") : "");
-      const p = new Panel(a, title.trim() || f.name, { sub: m === 0 ? "" : "", okey: (n) => `FX|${f.name}|${m}|${n}`, live: (pp) => !!(ctx && ctx.live && ctx.live()) && sameKnobs(pp) });
+      const title = (nm0 === "EMPTY" ? "" : nm0) + (m ? " " + (pn || "") : "");
+      const p = new Panel(a, title.trim() || nm0, { sub: m === 0 ? "" : "", okey: (n) => NOW ? `#f${f.name}|${n}` : `FX|${f.name}|${m}|${n}`, live: (pp) => !!(ctx && ctx.live && ctx.live()) && sameKnobs(pp), onTurn: ctx && ctx.onTurn });
       p.el.classList.toggle("off", !f.on);
       parts.appendChild(p.el); view.panels.push(p);
       p.read();
       return p;
     });
+    if (NOW) g.panels.push(...fxNowRest(parts, base, nm0, !f.on, ctx && ctx.onTurn));   /* (MORE, MOD, COMP's bands: no page of the FM-1's) */
   };
   g.sync();
   return g;
 }
-/* the FM-1's screen, live (fm1-base's mirror, as the site's live/ page): the VST's "L'ÉCRAN DU FM-1 SUR CETTE PAGE" */
+/* the FM-1's screen, live (fm1-base's mirror, as the site's live/ page), as the VST has it beside a page */
 const MR_REQ = 0x50;
 function mrPack7(bytes) { const o = []; let acc = 0, nb = 0; for (const b of bytes) { acc |= b << nb; nb += 8; while (nb >= 7) { o.push(acc & 0x7F); acc >>= 7; nb -= 7; } } if (nb) o.push(acc & 0x7F); return o; }
 function mrUnpack7(src) { const o = []; let acc = 0, nb = 0; for (const b of src) { acc |= (b & 0x7F) << nb; nb += 7; if (nb >= 8) { o.push(acc & 0xFF); acc >>= 8; nb -= 8; } } return o; }
@@ -2416,7 +2523,7 @@ setInterval(() => {                          /* (the mirror kept on while a scre
   if (performance.now() - MIR.heard > 3000) mrAsk();
 }, 2000);
 function fm1Screen(root) {
-  const c = h("div", "vc fm1scr", `<div class="vch"><b>L'ÉCRAN DU FM-1</b><span class="sub">SUR CETTE PAGE, EN DIRECT</span></div><canvas width="240" height="240"></canvas>`);
+  const c = h("div", "vc fm1scr", `<div class="vch"><b>THE FM-1'S SCREEN</b><span class="sub">ON THIS PAGE, LIVE</span></div><canvas width="240" height="240"></canvas>`);
   root.appendChild(c);
   if (out) { try { out.send(mrRequest(1)); } catch (e) { /* gone */ } mrAsk(); }
   return c;
@@ -2433,7 +2540,6 @@ function fm1Screen(root) {
 })();
 
 /* ---------------------------------------------------------------- SOUNDS › KICK */
-const KICK_TABS = ["P", "ATTACK", "BODY", "TAIL", "DIST", "EQ", "FX1", "FX2", "MORE"];
 let kickTabLocal = "ATTACK";
 const kickTab = () => (M && M.dom === "SOUNDS" && M.label === "KICK" && M.on >= 0 ? M.tabs[M.on] : kickTabLocal);
 defView({ id: "kick", title: "Kick", every: 6000,
@@ -2442,9 +2548,9 @@ defView({ id: "kick", title: "Kick", every: 6000,
     root.appendChild(hero);
     this.pic = soundPic(hero, 0, () => [`KICK ${S.kslot + 1}`, this.pre || "", kickTab(), this.pic.ms >= 1000 ? (this.pic.ms / 1000) + " S" : this.pic.ms + " MS"].filter(Boolean).join("  /  "));
     const kc = h("div", "kcard", `<div class="kt"><b id="kNum">KICK —</b><span id="kPre"></span></div>
-      <p class="kl">PRESETS (POTARD) : KICK 1-20  /  LISTE PRESET : UN KICK INTÉGRÉ DANS CE KICK</p>
+      <p class="kl">THE FM-1'S PRESETS KNOB: KICK 1-20  /  THE LIST PRESET: A BUILT-IN KICK PUT IN THIS ONE</p>
       <div class="kslots" id="kSlots"></div>
-      <div class="kact"><button id="kHit" class="go">ÉCOUTER</button><button id="kCopy">COPIER / COLLER</button><button id="kSave">SAVE</button></div>
+      <div class="kact"><button id="kHit" class="go">LISTEN</button><button id="kCopy">COPY / PASTE</button><button id="kSave">SAVE</button></div>
       <div class="klev" id="kLev"></div>`);
     hero.appendChild(kc);
     for (let n = 0; n < 20; n++) {
@@ -2457,9 +2563,9 @@ defView({ id: "kick", title: "Kick", every: 6000,
     $("kSave").onclick = () => act(3, 0);
     $("kCopy").onclick = async () => { await hold(B.SEL, 1); await sleep(40); await tap(B.ARP); await sleep(60); await hold(B.SEL, 0); soon(); };
     $("kLev").innerHTML = LAYN.map((n, i) => `<div class="lv" data-i="${i}" style="--c:${layerCol(n)}"><div class="lt"><i></i></div><span>${n}</span></div>`).join("");
-    this.mix = new Panel({ t: "k", snd: 0, part: 0 }, "MIX", { headless: true, okey: (n) => `K|MIX|${n}`, onShow: () => this.levels() });
-    this.tok = new Panel({ t: "k", snd: 0, part: 33 }, "TOK", { headless: true, okey: (n) => `K|TOK|${n}`, onShow: () => this.levels() });
-    this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; if (this.pic) this.pic.paint(); } });
+    this.mix = new Panel({ t: "k", snd: 0, part: 0 }, "MIX", { headless: true, okey: (n) => NOW ? `#k0|${n}` : `K|MIX|${n}`, onShow: () => this.levels() });
+    this.tok = new Panel({ t: "k", snd: 0, part: 33 }, "TOK", { headless: true, okey: (n) => NOW ? `#k33|${n}` : `K|TOK|${n}`, onShow: () => this.levels() });
+    this.preP = new Panel({ t: "k", snd: 0, part: 32 }, "PRESET", { headless: true, okey: (n) => NOW ? `#k32|${n}` : `K|PRESET|${n}`, onShow: (ks) => { this.pre = ks[0] && ks[0].text; $("kPre").textContent = this.pre || ""; if (this.pic) this.pic.paint(); } });
     view.panels.push(this.mix, this.tok, this.preP);
     $("kLev").querySelectorAll(".lv").forEach((e) => {
       const i = +e.dataset.i, p = i < 4 ? this.mix : this.tok, k = i < 4 ? i : 0, t = e.querySelector(".lt");
@@ -2493,6 +2599,7 @@ defView({ id: "kick", title: "Kick", every: 6000,
     this.box.className = "cards";
     this.pic.el.querySelector(".dtype").classList.toggle("hidden", tab !== "DIST");
     const onTurn = () => this.pic.later();
+    if (NOW) { kickNow(this, tab, onTurn); return; }
     const sect = info && info.sects.find((s) => s.name === tab);
     if (!sect) { this.box.appendChild(h("p", "hint", "—")); return; }
     if (tab === "P" && sect.parts.length < 2) this.box.className = "cards one";   /* (MOTEUR 2: PRESET, MAKE) */
@@ -2513,12 +2620,23 @@ defView({ id: "kick", title: "Kick", every: 6000,
       addPanel(this.box, pn);
     }
   },
+  async uses() {                             /* (the parts not in use now, dimmed: ED_INFO's word) */
+    try { info = readInfo((await ask(7)).data); } catch (e) { return; }
+    if (!view || view.id !== "kick") return;
+    const P = info.sects.flatMap((s) => s.parts), at = (n) => P.find((q) => q.p === n);
+    view.panels.forEach((p) => { const q = p.addr.part >= 64 && at(p.addr.part); if (q) p.el.classList.toggle("off", !q.used); });
+  },
   eqs() { view.panels.forEach((p) => { if (p.opt.graph && p.opt.draw) p.opt.draw(p); }); },
   dt(ks) { const t = ks.find((k) => k.name === "TYPE"), d = ks.find((k) => k.name === "DRIVE"); if (t) drawDtype(this.pic.dt, t.text, d ? d.text : "0"); },
+  dtNow() {                                  /* (the shape: DRIVE's TYPE, bent by DISTO's GAIN) */
+    const f = (t) => view.panels.find((p) => p.title === t && p.ks), a = f("DRIVE"), b = f("DISTO"), t = a && a.ks.find((k) => k.name === "TYPE"), g = b && b.ks.find((k) => k.name === "GAIN");
+    if (t) drawDtype(this.pic.dt, t.text, String((g ? parseFloat(g.text) || 0 : 50) - 50));
+  },
   async refresh(first) {
     $("kNum").textContent = "KICK " + (S.kslot + 1);
     document.querySelectorAll("#kSlots button").forEach((b, n) => b.setAttribute("aria-pressed", String(n === S.kslot)));
     if (first) await this.pic.read(); else this.pic.later();
+    if (NOW && !first) this.uses();
   },
   model(was) {
     if (kickTab() !== this.tab) { this.cards(); refreshView(false); if (!kZoom) this.pic.later(); }
@@ -2541,25 +2659,27 @@ const drumNow = () => (M && M.dom === "SOUNDS" && M.label === "DRUMS" && M.einst
 const drumTab = () => (M && M.dom === "SOUNDS" && M.label === "DRUMS" && M.on >= 0 ? M.tabs[M.on] : drumTabLocal);
 async function pickDrum(d) {                 /* (EDIT presses: KICK SN HH CP round, as the VST's pickDrum) */
   drumLocal = d;
+  if (NOW) { await goSource("DRUMS"); if (M && drumNow() !== d) await goTab(d); return; }
   for (let n = 0; n < 4 && M && drumNow() !== d; n++) { await tap(B.EDIT); await sleep(160); await pollModel(true); }
 }
 defView({ id: "drums", title: "Drums", every: 6000,
   render(root) {
     const hero = h("div", "hero drumhero");
     root.appendChild(hero);
-    this.pic = soundPic(hero, drumNow() + 1, () => [DRUMN[drumNow()], this.pres[drumNow()] || "", drumTab(), "400 MS"].filter(Boolean).join("  /  "));
+    this.pic = soundPic(hero, drumNow() + 1, () => [DRUMN[drumNow()], this.pres[drumNow()] || "", NOW ? "" : drumTab(), "400 MS"].filter(Boolean).join("  /  "));
     const side = h("div", "dcards");
     hero.appendChild(side);
     this.pres = ["", "", ""];
     this.dp = DRUMN.map((n, d) => {
-      const c = h("div", "dcard", `<b style="color:${LANEHEX[d + 1]}">${DRK[d]}</b><span class="dn">${n}</span><span class="dpre">—</span><div class="dl"><i style="background:${LANEHEX[d + 1]}"></i></div><button>ÉCOUTER</button>`);
+      const c = h("div", "dcard", `<b style="color:${LANEHEX[d + 1]}">${DRK[d]}</b><span class="dn">${n}</span><span class="dpre">—</span><div class="dl"><i style="background:${LANEHEX[d + 1]}"></i></div><button>LISTEN</button>`);
       c.onclick = (e) => { if (e.target.closest("button")) return; pickDrum(d); };
       c.querySelector("button").onclick = () => act(2, d + 1);
       side.appendChild(c);
-      const p = new Panel({ t: "k", snd: d + 1, part: 3 }, "PRESET", { headless: true, okey: (k) => `${DRK[d]}|PRESET|${k}`, onShow: (ks) => {
+      const p = new Panel({ t: "k", snd: d + 1, part: NOW ? 11 : 3 }, "PRESET", { headless: true, okey: (k) => NOW ? "" : `${DRK[d]}|PRESET|${k}`, onShow: (ks) => {
+        const lv = ks.find((k) => k.name === "LEVEL");
         this.pres[d] = ks[0] && ks[0].text;
         c.querySelector(".dpre").textContent = this.pres[d] || "—";
-        c.querySelector(".dl i").style.width = ((ks[2] && ks[2].bar) || 0) * 100 + "%";
+        c.querySelector(".dl i").style.width = ((lv && lv.bar) || 0) * 100 + "%";
         if (d === drumNow()) this.pic.paint();
       } });
       view.panels.push(p);
@@ -2576,11 +2696,12 @@ defView({ id: "drums", title: "Drums", every: 6000,
     this.pic.what = d + 1;
     view.panels = view.panels.filter((p) => this.dp.some((x) => x.p === p));
     this.box.innerHTML = "";
+    if (NOW) { drumsNow(this, d); return; }
     const s = PSECT[d].find((x) => x[0] === tab) || PSECT[d][0];
     for (let pg = s[1]; pg < s[1] + s[2]; pg++) {
       const name = PPAGE[d][pg] || "";
       addPanel(this.box, new Panel({ t: "k", snd: d + 1, part: pg }, name, { chip: LANEHEX[d + 1], okey: (n) => `${DRK[d]}|${name}|${n}`, live: liveFor(name),
-        listed: name === "PRESET", sub: name === "PRESET" ? "LES SONS INTÉGRÉS, LEUR EFFET" : undefined, onTurn: () => this.pic.later() }));
+        listed: name === "PRESET", sub: name === "PRESET" ? "THE BUILT-IN SOUNDS, THEIR EFFECT" : undefined, onTurn: () => this.pic.later() }));
     }
   },
   async refresh(first) { if (first) await this.pic.read(); else this.pic.later(); },
@@ -2616,6 +2737,7 @@ const PG_SPLIT = 12, PG_CHAOS = 13;
 function pageAddr() {
   if (!M) return null;
   const pg = M.page;
+  if (NOW) return pageNow(M);
   if (pg === PG.MIX) return { t: "p", pg, a: M.mpage };
   if (pg === PG.TRACK) return { t: "p", pg, a: M.tpage, b: 0 };
   if (pg === PG.GLOBAL) return M.gpage === 5 ? null : { t: "p", pg, a: M.gpage };
@@ -2631,8 +2753,9 @@ function pageCards(view0, root, opt = {}) {
   view0.sig = (M ? M.dom + "|" + t + "|" + M.page : "");
   if (a) {
     const title = t || (M ? M.dom : "");
-    addPanel(row, new Panel(a, title, { okey: pageKey, live: () => true, faders: opt.faders, all: true, sub: opt.sub || "" }));
+    addPanel(row, new Panel(a, title, { okey: pageKey, live: () => true, faders: opt.faders, all: true, sub: opt.sub || (NOW && PAGE_SUB[title]) || "" }));
   }
+  if (NOW) pageRest(row, t);                 /* (the settings of this page the FM-1 has no knob for) */
   if (opt.screen !== false) fm1Screen(row);
   return row;
 }
@@ -2669,10 +2792,10 @@ defView({ id: "fx", title: "Effects", every: 4000,
     const slot = M && M.dom === "EFFECTS" && M.on >= 0 ? M.on : 0;
     this.slot = slot;
     view.panels = []; this.box.innerHTML = "";
-    fxGroup(this.box, { t: "p", pg: PG.FX, a: slot, b: 0 }, OPTS.FXL, { live: () => !!M && M.dom === "EFFECTS" && M.on === this.slot });
+    fxGroup(this.box, { t: "p", pg: PG.FX, a: slot, b: 0 }, NOW ? OPTN.FXL : OPTS.FXL, { live: () => !!M && M.dom === "EFFECTS" && M.on === this.slot, title: NOW ? "FX " + (slot + 1) + " OF 4" : "" });
   },
   async refresh() { await this.strip.read(); },
-  model() { const s = M && M.dom === "EFFECTS" && M.on >= 0 ? M.on : 0; if (s !== this.slot) { this.fill(); } else view.panels.forEach((p) => p.paint()); },
+  model(was) { const s = M && M.dom === "EFFECTS" && M.on >= 0 ? M.on : 0; if (s !== this.slot || (NOW && was && was.tabs[s] !== M.tabs[s])) { this.fill(); } else view.panels.forEach((p) => p.paint()); },
   anim() { this.strip.paint(); },
   redrawWaves() { this.strip.paint(); },
 });
@@ -2696,6 +2819,8 @@ $("connect").onclick = async () => {
   for (const o of likely.concat(outs.filter((o) => !likely.includes(o)))) {
     try { const r = await ask1(7, [], 800, o); if (r.data[0] >= 1) { out = o; info = readInfo(r.data); break; } } catch (e) { /* not it */ }
   }
+  NOW = !!(out && info && info.sects.some((x) => x.parts.some((q) => q.p >= 64)));
+  pin = null;
   cuSet(out && info ? info.cu : 0);
   if (out) {                                 /* (0.9.43 or later: ED_X answers) */
     try { await ask1(13, [1, 0, 0, 0, 0, 0], 800); } catch (e) { out = null; toast("This LOAF BREAKER is too old for the Studio: update it (the site's installer) to 0.9.43 or later."); }
@@ -2726,9 +2851,9 @@ $("connect").onclick = async () => {
 };
 function cuSet(c) {                        /* a CUSTOM connected: its cuts out of the page (the CSS's body.cu-*) */
   CU = c | 0;
-  const b = document.body.classList;
-  b.toggle("cu", !!CU); b.toggle("cu-drums", !!(CU & 1)); b.toggle("cu-trk", !!(CU & 8)); b.toggle("cu-motion", !!(CU & 4));
-  const t = $("cuTag"); if (t) { t.classList.toggle("hidden", !CU); t.title = CU ? "A CUSTOM: what it leaves out (" + [CU & 1 && "the drums", CU & 8 && "TRACKS", CU & 4 && "MOTION"].filter(Boolean).join(", ") + ") is left out here too" : ""; }
+  const b = document.body.classList, custom = !!CU && !(CU & 128);   /* (128: everybody's version, which leaves things out too) */
+  b.toggle("cu", custom); b.toggle("cu-drums", !!(CU & 1)); b.toggle("cu-trk", !!(CU & 8)); b.toggle("cu-motion", !!(CU & 4));
+  const t = $("cuTag"); if (t) { t.classList.toggle("hidden", !custom); t.title = custom ? "A CUSTOM: what it leaves out (" + [CU & 1 && "the drums", CU & 8 && "TRACKS", CU & 4 && "MOTION"].filter(Boolean).join(", ") + ") is left out here too" : ""; }
 }
 /* the pads (0.9.87, at the foot as the VST's): the drums heard on the FM-1 (ED_ACT 2), the black keys' functions as the
  * layout has them, a click their settings (ARP); the keys themselves are played on the FM-1 */

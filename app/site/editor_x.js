@@ -6,7 +6,8 @@
  * and VST-X's floating windows (the kick's and each drum's editor, PRE EQ, KICK EQ, DISTO, SUB, SCULPT, BRK MIX, CHAOS,
  * SPLIT, BUILD, ARP, DUCK, CROSS, FILTER, MASTER, FX). Every knob is the FM-1's own setting, read and turned by its address
  * (ED_KNOB, ED_X 2): the FM-1's screen stays where it is. The layout is picked on the side's gear, kept in localStorage.
- * Inlined after editor.js (tools/site_style.py), so it sees everything that file defines. */
+ * Inlined after editor.js and editor_now.js (tools/site_style.py), so it sees everything they define; the windows of an FM-1 with
+ * the eight pages (NOW) are XNOW's. */
 const XLAY = "lb.layout";
 function studioX() { try { return localStorage.getItem(XLAY) === "x"; } catch (e) { return false; } }
 const XC = { K: "#ff5848", S: "#ffb438", H: "#50ccec", C: "#b87cff", FX: "#96dc78", L: "#78c878" };
@@ -17,7 +18,8 @@ const XKP = { MIX: 0, SUB: 1, "SUB FX": 2, PUNCH: 3, CLICK: 7, MACRO: 9, OUT: 10
   SYNTH: 18, TAIL: 28, PRESET: 32, "PRE LOW": 35, "PRE MID": 36, "SUB SPLIT": 37, "PRE HIGH": 38, WRECK: 39, LOW: 40,
   MID: 41, HIGH: 42, "MB DRIVE": 43, HARMONICS: 44, "DRIVE ENV": 45 };
 function xPart(name) {
-  if (info) for (const s of info.sects) { const p = s.parts.find((x) => x.name === name); if (p) return p.p; }
+  if (info) { for (const s of info.sects) { const p = s.parts.find((x) => x.name === name); if (p) return p.p; } return -1; }   /* (it says what it
+                                             * has: MB DRIVE, gone since 0.9.129, was shown "NOT ON THIS FM-1") */
   return XKP[name] !== undefined ? XKP[name] : -1;
 }
 
@@ -40,7 +42,7 @@ class XKnobs {
     this.el = h("div", "xg" + (opt.cls ? " " + opt.cls : ""), `${title ? `<div class="xgh"><i></i><b>${esc(title)}</b><span class="xgsub"></span></div>` : ""}<div class="xks"></div>`);
     if (opt.col) this.el.style.setProperty("--xc", opt.col);
     parent.appendChild(this.el);
-    this.p = new XPanel(addr, title, { headless: true, all: true, okey: opt.okey || (() => ""), onShow: () => this.paint(), onTurn: opt.onTurn });
+    this.p = new XPanel(addr, title, { headless: true, all: true, okey: opt.okey || (() => ""), vals: opt.vals, onShow: () => this.paint(), onTurn: opt.onTurn });
     this.p.x = this;
     if (opt.want0 !== undefined) { this.p.want0 = opt.want0; this.p.oldMsg = opt.oldMsg; }
     this.box = this.el.querySelector(".xks");
@@ -152,7 +154,7 @@ function xWinCloseAll() { Object.keys(XWINS).forEach(xWinClose); }
 let xZ = 40;
 function xWinOpen(name, toggle = true) {
   if (XWINS[name]) { if (toggle) { xWinClose(name); return; } XWINS[name].el.style.zIndex = ++xZ; return; }
-  const def = XDEF[name];
+  const def = (NOW && XNOW[name]) || XDEF[name];
   if (!def || !view || view.id !== "x") return;
   const n = Object.keys(XWINS).length;
   const el = h("div", "xwin", `<div class="xwt"><b>${esc(def.title || name)}</b><span class="xws">${esc(def.sub || "")}</span><button class="xwx" aria-label="Close">✕</button></div><div class="xwb"></div>`);
@@ -182,8 +184,11 @@ function xWinOpen(name, toggle = true) {
 }
 async function xRead(list) { for (const p of list) { if (!view || view.id !== "x") return; await p.read(); } }
 /* the groups: [title, address, okey] */
-const kG = (name) => { const p = xPart(name); return p < 0 ? null : [name, { t: "k", snd: 0, part: p }, (n) => `K|${name}|${n}`, layerCol(name) || "var(--amber)"]; };
-const pG = (title, pg, a, key, col) => [title, { t: "p", pg, a: a || 0 }, key ? (n) => `P|${key}|${n}` : () => "", col || "var(--amber)"];
+const kG = (name) => { const p = xPart(name); return p < 0 ? null : kpG(name, p); };
+const kpG = (name, p, o) => [name, { t: "k", snd: 0, part: p }, NOW ? nowKey : (n) => `K|${name}|${n}`, layerCol(name) || "var(--amber)", o];
+const pG = (title, pg, a, key, col) => [title, { t: "p", pg, a: a || 0 }, NOW ? nowKey : key ? (n) => `P|${key}|${n}` : () => "", col || "var(--amber)"];
+/* a setting no page of the FM-1 turns (editor_now.js's items) as a group */
+const rG = (title, names) => { const it = names.map((n) => MIXREST[n]); return [title, { t: "r", what: 16, items: it }, null, "var(--dim)", { vals: restVals(it) }]; };
 function xGroups(box, list, opt = {}) {
   const g = h("div", "xgs" + (opt.cols ? " c" + opt.cols : ""));
   box.appendChild(g);
@@ -272,7 +277,7 @@ const XDEF = {
     r.querySelector('[data-a="drop"]').onclick = () => viewReq(6, 2).then(() => pollModel(true)).catch(() => {});
     r.querySelector('[data-a="c"]').onclick = () => viewReq(9, 1, 4).catch(() => {});
     r.querySelector('[data-a="p"]').onclick = () => viewReq(9, 2, 4).then(() => xRead(XWINS.BUILD ? XWINS.BUILD.panels : [])).catch(() => {});
-    xGroups(box, [pG("DROP", PG.TRACK, 2, "SONG|DROP", XC.K), pG("BUILD", PG.TRACK, 4, "SONG|BUILD", XC.S), pG("BUILD BRK", PG.TRACK, 6, "SONG|BUILD BRK", XC.H)], { cols: 3 });
+    xGroups(box, [...(NOW ? DROP_PARTS.map(([t, a, , c]) => pG(t, PG.TRACK, a, "", c)) : [pG("DROP", PG.TRACK, 2, "SONG|DROP", XC.K), pG("BUILD", PG.TRACK, 4, "SONG|BUILD", XC.S), pG("BUILD BRK", PG.TRACK, 6, "SONG|BUILD BRK", XC.H)])], { cols: 3 });
   } },
   ARP: { title: "ARP", sub: "THE SIXTEEN EFFECTS", w: 760, build(box, w) {
     const g = h("div", "xarp");
@@ -281,7 +286,7 @@ const XDEF = {
       const b = h("button", "ap", `<b>${esc(nm(2, i, "FX " + (i + 1)))}</b><span class="am"><i></i></span>`);
       b.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (!(M && M.dom === "ARP" && tabNow() === "ARP")) { toast("The ARP pads play on the FM-1's ARP page: ARP ON THE FM-1 first."); return; }
+        if (!(M && M.dom === "ARP" && tabNow() === (NOW ? "EFFECTS" : "ARP"))) { toast("The ARP pads play on the FM-1's ARP page: ARP ON THE FM-1 first."); return; }
         b.classList.add("down"); keyHand(WKEY[i], 1);
         const up = () => { b.classList.remove("down"); keyHand(WKEY[i], 0); soon(80); window.removeEventListener("pointerup", up); };
         window.addEventListener("pointerup", up);
@@ -291,7 +296,7 @@ const XDEF = {
     const r = h("div", "xrowb", `<button data-a="arp">ARP ON THE FM-1</button><span class="hint">Its pads are the FM-1's white keys on its ARP page.</span>`);
     box.appendChild(r);
     r.querySelector("button").onclick = () => tap(B.ARP);
-    xGroups(box, [pG("ARP", PG.OVL, 0, "ARP|ARP", XC.C)]);
+    xGroups(box, [pG(NOW ? "THE LAST ONE HELD" : "ARP", PG.OVL, 0, "ARP|ARP", XC.C)]);
     w.read = async () => {
       try {
         const d = await viewReq(2);
@@ -312,17 +317,69 @@ const XDEF = {
     for (let s = 0; s < 4; s++) xFxSlot(g, { t: "p", pg: PG.FX, a: s, b: 0 }, "FX " + (s + 1));
   } },
 };
+/* the same windows on an FM-1 with the eight pages */
+const xNowKick = (p, all) => (all && LAYERFX[p.name] ? kpG(p.name, LAYERFX[p.name]) : kpG(p.name, p.p, all ? { hide: (k, i) => i === 0 } : {}));
+function xNowEq(pre) {
+  return { ...XDEF[pre ? "PRE EQ" : "KICK EQ"], build(box) {
+    const gr = h("div", "xeq vgraph"), pn = { gEl: gr };
+    box.appendChild(gr);
+    xGroups(box, EQN(pre).map((t, j) => kpG(t, (pre ? [35, 36, 38] : [40, 41, 42])[j], pre ? { hide: (k, i) => i === 3 } : {})), { cols: 3 }).forEach((x) => { x.opt.onShow = () => eqView(pn, pre); });
+  } };
+}
+const xNowDrum = (d) => ({ title: DRUMN[d], sub: "ITS SOUND, ITS SHAPE, ITS SPACE", w: 860, build(box) {
+  const pic = xPic(box, d + 1, 400), g = (t, part) => [t, { t: "k", snd: d + 1, part }, nowKey, XLANE[d + 1][1]];
+  xGroups(box, [g("SOUND", 11), g("SHAPE", 12), g("SPACE", 2)], { cols: 3, onTurn: () => pic.later() });
+  pic.read();
+} });
+const XNOW = {
+  KICK: { ...XDEF.KICK, build(box, w) {
+    const pic = xPic(box, 0, 700), sects = info ? info.sects : [];
+    if (!sects.length) { box.appendChild(h("p", "hint", "Connect the FM-1 first.")); return; }
+    if (xKickSect.i >= sects.length) xKickSect.i = 0;
+    xTabs(box, sects.map((s) => s.name), xKickSect.i, (i) => { xKickSect.i = i; w.fill(); });
+    const s = sects[xKickSect.i], more = s.name === "MORE";
+    pic.ms = autoMs(s.name);
+    if (s.name === "FX") { const g = h("div", "xgs c2"); box.appendChild(g); s.parts.forEach((p) => xFxSlot(g, { t: "k", snd: 0, part: p.p, fxp: 0 }, p.name, () => pic.later())); }
+    else xGroups(box, s.parts.filter((p) => !more || !MOREHAS.includes(p.name)).map((p) => xNowKick(p, more)), { cols: 3, onTurn: () => pic.later() });
+    pic.read();
+  } },
+  "PRE EQ": xNowEq(true), "KICK EQ": xNowEq(false),
+  DISTO: { ...XDEF.DISTO, sub: "THE DRIVE, THE DISTORTIONS", build(box) {
+    const dt = h("div", "dtype xdt", `<b></b><canvas></canvas><small>IN &gt; OUT</small>`), g = {};
+    box.appendChild(dt);
+    const draw = () => { const a = g.DRIVE && g.DRIVE.p.ks, b = g.DISTO && g.DISTO.p.ks; if (a) drawDtype(dt, a[1].text, b ? b[0].text : "0"); };
+    xGroups(box, ["DRIVE", "DISTO", "SCREAM", "WRECK", "WAVE", "LAST"].map(kG), { cols: 3 }).forEach((x) => { g[x.p.title] = x; if (x.p.title.startsWith("D")) x.opt.onShow = draw; });
+  } },
+  SUB: { ...XDEF.SUB, build(box) { xGroups(box, [kG("XSUB"), kG("SUB"), kpG("SUB FX", 2)], { cols: 3 }); } },
+  SCULPT: { ...XDEF.SCULPT, build(box) { xGroups(box, [kG("HARM"), kG("ENV")], { cols: 2 }); } },
+  SNARE: xNowDrum(0), HAT: xNowDrum(1), CLAP: xNowDrum(2),
+  "BRK MIX": { ...XDEF["BRK MIX"], build(box) { xGroups(box, [pG("BRK MIX", PG.MIX, 5, "", XC.S)]); } },
+  CHAOS: { ...XDEF.CHAOS, build(box) { xGroups(box, CHAOS_PARTS.map(([t, pg, a]) => pG(t, pg, a, "", XC.C)), { cols: 4 }); } },
+  SPLIT: { ...XDEF.SPLIT, sub: "THIS BREAK, THEN ANOTHER", w: 360, build(box) { xGroups(box, [pG("SPLIT", PG_SPLIT, 1, "", XC.H)]); } },
+  BREAK: { ...XDEF.BREAK, build(box) { xGroups(box, [pG("BREAK", PG.GLOBAL, 1), pG("PERFORM", PG.HOME, 0), pG("GENERATOR", PG.GEN, 0)], { cols: 3 }); } },
+  DUCK: { ...XDEF.DUCK, build(box) { xGroups(box, [pG("DUCK", PG.MIX, 3), rG("ITS ATTACK", ["DUCK ATTACK"])], { cols: 2 }); } },
+  FILTER: { ...XDEF.FILTER, build(box) { xGroups(box, [pG("PERFORM", PG.HOME, 0, "", XC.H), pG("MASTER", PG.MIX, 2, "", XC.H), rG("THE KICK'S KEY", ["SWITCH"])], { cols: 3 }); } },
+  MASTER: { ...XDEF.MASTER, sub: "THE LEVELS, THE WHOLE MIX", w: 700, build(box) {
+    xGroups(box, [pG("LEVELS", PG.MIX, 0), pG("MASTER", PG.MIX, 2), rG("COMP", ["RATIO", "ATTACK", "RELEASE"]), CU & 1 ? null : rG("THE DRUMS", ["DRUMS"])], { cols: 2 });
+  } },
+};
 /* an effect slot: its effect ‹ ›, ON, its pages (MAIN MORE MOD), the page's four knobs */
 function xFxSlot(parent, base, label, onTurn) {
   const e = h("div", "xfx", `<div class="xfh"><span class="lab">${esc(label)}</span><button class="pv" aria-label="Effect before">‹</button><b class="fn">—</b><button class="nx" aria-label="Next effect">›</button><button class="pw">ON</button></div><div class="xfp"></div><div class="xfk"></div>`);
   parent.appendChild(e);
   const st = { page: 0, name: "" };
-  const addr = () => { const a = { ...base }; if (a.t === "k") a.fxp = st.page; else a.b = st.page; return a; };
-  const g = new XKnobs(e.querySelector(".xfk"), addr(), "", { onTurn, okey: (n) => `FX|${st.name}|${st.page}|${n}`, col: XC.FX,
+  /* (the eight pages: the FM-1 has the effect's first page, MORE, MOD and COMP's bands are the Studio's) */
+  const what = base.t === "k" ? 4 + base.part - 13 : base.a, more = () => (!NOW || st.name === "EMPTY" ? [] : fxNow(st.name) === "COMP" ? COMPREST.map(([n, , it]) => [n, 8 + what, it])
+    : (FXMORE[st.name] ? [["MORE", what, FXMORE[st.name].map((x, j) => ({ ...x, i: j }))]] : []).concat([["MOD", what, MODIT(() => st.ks || ["K1", "K2", "K3", "K4"])]]));
+  const rest = () => (NOW && st.page ? more()[st.page - 1] : null);
+  const addr = () => { const r = rest(); if (r) return { t: "r", what: r[1], items: r[2] }; const a = { ...base }; if (a.t === "k") a.fxp = NOW ? 0 : st.page; else a.b = NOW ? 0 : st.page; return a; };
+  const g = new XKnobs(e.querySelector(".xfk"), addr(), "", { onTurn, okey: (n) => (NOW ? `#f${st.name}|${n}` : `FX|${st.name}|${st.page}|${n}`), col: XC.FX,
+    vals: NOW ? (i, k) => { const r = rest(); return r ? restVals(r[2])(i) : optFor(`#f${st.name}|${k.name}`, k.text); } : undefined,
     onShow: (ks) => {
       const f = ks.fx;
       if (!f) return;
-      st.name = f.name; st.on = f.on;
+      st.name = f.name; st.on = f.on; st.ks = ks.map((k, i) => k.name || "K" + (i + 1));
+      if (NOW) f.pages = ["MAIN", ...more().map((x) => x[0])];
       e.querySelector(".fn").textContent = f.name;
       const pw = e.querySelector(".pw");
       pw.textContent = f.name === "EMPTY" ? "EMPTY" : f.on ? "ON" : "BYPASS"; pw.setAttribute("aria-pressed", String(f.on && f.name !== "EMPTY"));
@@ -335,9 +392,10 @@ function xFxSlot(parent, base, label, onTurn) {
       }
     } });
   const again = () => setTimeout(() => { st.page = 0; g.p.addr = addr(); g.p.read(); }, 450);
-  e.querySelector(".pv").onclick = () => { g.p.turn(4, -1); again(); };
-  e.querySelector(".nx").onclick = () => { g.p.turn(4, 1); again(); };
-  e.querySelector(".pw").onclick = () => { g.p.turn(5, st.on ? -1 : 1); setTimeout(() => g.p.read(), 400); };
+  const kn = (k, d) => { if (st.page && NOW) { st.page = 0; g.p.addr = addr(); } g.p.turn(k, d); };
+  e.querySelector(".pv").onclick = () => { kn(4, -1); again(); };
+  e.querySelector(".nx").onclick = () => { kn(4, 1); again(); };
+  e.querySelector(".pw").onclick = () => { kn(5, st.on ? -1 : 1); setTimeout(() => g.p.read(), 400); };
   return g;
 }
 
@@ -366,8 +424,8 @@ defView({ id: "x", title: "Studio X", every: 3000,
     root.appendChild(top);
     const sels = h("div", "xsels");
     top.appendChild(sels);
-    this.hp = new XPanel({ t: "p", pg: PG.HOME }, "PERFORM", { headless: true, okey: (n) => `P|LIVE|PERFORM|${n}`, onShow: () => (this.sels || []).forEach((s) => s.paint()) });
-    this.hs = new XPanel({ t: "p", pg: PG.HSET }, "DISPLAY", { headless: true, okey: (n) => `P|SYSTEM|DISPLAY|${n}`, onShow: () => (this.sels || []).forEach((s) => s.paint()) });
+    this.hp = new XPanel({ t: "p", pg: PG.HOME }, "PERFORM", { headless: true, okey: (n, i, p) => (NOW ? nowKey(n, i, p) : `P|LIVE|PERFORM|${n}`), onShow: () => (this.sels || []).forEach((s) => s.paint()) });
+    this.hs = new XPanel(NOW ? { t: "p", pg: PG.GLOBAL, a: 1 } : { t: "p", pg: PG.HSET }, "DISPLAY", { headless: true, okey: (n, i, p) => (NOW ? nowKey(n, i, p) : `P|SYSTEM|DISPLAY|${n}`), onShow: () => (this.sels || []).forEach((s) => s.paint()) });
     view.panels.push(this.hp, this.hs);
     this.sels = [xSel(sels, this.hs, 3, "TIME"), xSel(sels, this.hp, 0, "GATE"), xSel(sels, this.hp, 1, "FLT"), xSel(sels, this.hp, 2, "DRUMS")];
     const ch = h("div", "xchips");
@@ -435,10 +493,10 @@ defView({ id: "x", title: "Studio X", every: 3000,
     kc.querySelector('[data-a="kp"]').onclick = () => viewReq(9, 2, 0).then(() => { this.kickChanged(); pollModel(true); }).catch(() => {});
     kc.querySelector('[data-a="kh"]').onclick = () => act(2, 0);
     const kk = kc.querySelector(".xkk");
-    this.kgs = xGroups(kk, [["LAYERS", { t: "k", snd: 0, part: xPart("MIX") }, (n) => `K|MIX|${n}`, XC.K], kG("DISTO")], { cols: 2, onTurn: () => this.kpic.later() });
-    this.kpreP = new XPanel({ t: "k", snd: 0, part: xPart("PRESET") }, "PRESET", { headless: true, okey: (n) => `K|PRESET|${n}`, onShow: (k) => { xs.kpre = (k[0] && k[0].text) || ""; $("xKp").textContent = xs.kpre; $("xKs").textContent = "KICK " + (S.kslot + 1) + (xs.kpre ? " · " + xs.kpre : ""); } });
+    this.kgs = xGroups(kk, [["LAYERS", { t: "k", snd: 0, part: NOW ? 0 : xPart("MIX") }, NOW ? nowKey : (n) => `K|MIX|${n}`, XC.K], kG(NOW ? "DRIVE" : "DISTO")], { cols: 2, onTurn: () => this.kpic.later() });
+    this.kpreP = new XPanel({ t: "k", snd: 0, part: xPart(NOW ? "SOUND" : "PRESET") }, "PRESET", { headless: true, okey: (n, i, p) => (NOW ? nowKey(n, i, p) : `K|PRESET|${n}`), onShow: (k) => { xs.kpre = (k[0] && k[0].text) || ""; $("xKp").textContent = xs.kpre; $("xKs").textContent = "KICK " + (S.kslot + 1) + (xs.kpre ? " · " + xs.kpre : ""); } });
     view.panels.push(this.kpreP);
-    const dc = h("div", "xcard xdc" + (CU & 1 ? " hidden" : ""), `<div class="xch"><i style="background:${XC.S}"></i><b>DRUMS</b><span class="sub">PRESET · FX · LEVEL · DECAY</span></div><div class="xdr"></div>`);
+    const dc = h("div", "xcard xdc" + (CU & 1 ? " hidden" : ""), `<div class="xch"><i style="background:${XC.S}"></i><b>DRUMS</b><span class="sub">${NOW ? "SOUND · DRIVE · DECAY · LEVEL" : "PRESET · FX · LEVEL · DECAY"}</span></div><div class="xdr"></div>`);
     foot.appendChild(dc);
     this.dpics = [];
     for (let d = 0; d < (CU & 1 ? 0 : 3); d++) {   /* (a CUSTOM without the drums: none) */
@@ -448,7 +506,7 @@ defView({ id: "x", title: "Studio X", every: 3000,
       r.querySelector('[data-a="c"]').onclick = () => viewReq(9, 1, d + 1).catch(() => {});
       r.querySelector('[data-a="p"]').onclick = () => viewReq(9, 2, d + 1).then(() => this.dpics[d].later()).catch(() => {});
       r.querySelector('[data-a="h"]').onclick = () => act(2, d + 1);
-      new XKnobs(r.querySelector(".xdk"), { t: "k", snd: d + 1, part: 3 }, "", { okey: (n) => `${DRK[d]}|PRESET|${n}`, col: XLANE[d + 1][1], onTurn: () => this.dpics[d].later() });
+      new XKnobs(r.querySelector(".xdk"), { t: "k", snd: d + 1, part: NOW ? 11 : 3 }, "", { okey: (n, i, p) => (NOW ? nowKey(n, i, p) : `${DRK[d]}|PRESET|${n}`), col: XLANE[d + 1][1], onTurn: () => this.dpics[d].later() });
     }
     const mc = h("div", "xcard xmc", `<div class="xch"><i style="background:${XC.H}"></i><b>MIX</b><span class="sub">THE LEVELS, THE WINDOWS</span></div>
       <div class="xchips sm">${["FX", "DUCK", "CROSS", "FILTER", "MASTER", "BRK MIX"].map((n) => `<button data-xwin="${n}">${n}</button>`).join("")}</div><div class="xmk"></div>`);

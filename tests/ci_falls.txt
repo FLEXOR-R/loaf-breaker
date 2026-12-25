@@ -13,6 +13,5 @@ firstboot S6 firstplay takes its place
 resetask S6 hints takes its place
 
 # the framing, the site's tests
-studio_page S9a the site's Studio
 
 # the CUSTOMs' build
