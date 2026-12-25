@@ -9,12 +9,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
-PAGES = ["app/docs/MANUAL.md", "app/site/start.html"]
+PAGES = ["app/docs/MANUAL.md", *(f"app/site/{p}" for p in ("start.html", "home.html", "tools.html", "live.html", "app.html", "import.html", "breaks.html",
+         "landing.md")), "README.md"]
 # names of things that are on no page of the FM-1: the makers, the machine, a computer's words, a break's title, two of a new FM-1's eight tracks
 # (ui/factory.c)
 OK = set("""LOAF BREAKER LORD M-VAVE FM-1 FM1 CHOPPAH FLEXOR VST VST3 VST-X VSTI DAW DAWS USB-C USB MIDI CPU WAV MP3 FLAC OGG AIFF DNGN DRGNS
 DO NOT UNPLUG UPDATING JIELI AC791N PCM MPL-2.0 MPL GPL AGPL CC BY SA HTML ZIP BPM TEST CI SDK API JS CSS SEO OK SITE LICENSE README MANUAL PRD
-MACOS PC LED LEDS KHZ KB MB FL AU CD CDJ IMA ADPCM AC79 OUTDIR DETEST CROSSBREED DOOM""".split())
+MACOS PC LED LEDS KHZ KB MB FL AU CD CDJ IMA ADPCM AC79 OUTDIR DETEST CROSSBREED DOOM
+OTG""".split())
 
 
 def said():

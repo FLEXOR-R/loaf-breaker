@@ -53,7 +53,7 @@ licence = "MPL-2.0"
 credits = "Built on CHOPPAH by Laurens Profittlich, on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 # firmware.json (required by fm1-base for a --release build: the releases of loaf.yml)
 author = "FLEXOR (LOAF BREAKER), from CHOPPAH by Laurens Profittlich"
-description = "LOAF BREAKER is FLEXOR's CHOPPAH: a hardcore and breakcore break and loop chopper for the M-VAVE FM-1 (hardcore, gabber, breakcore, terror, speedcore), kicks and drums only: its own breaks and any loop of the player's, a kick with its own menu, synth, DISTO, SCREAM and KICK LAB (a clean tail, its note, STACK layering), a snare, a hat and a clap, a 64-step sequencer with conditions, 64 patterns, tracks with built-up drops, a compressor, skins and a steady MIDI clock in over the TRS jack."
+description = "LOAF BREAKER is FLEXOR's CHOPPAH: a hardcore and breakcore break and loop chopper for the M-VAVE FM-1 (hardcore, gabber, breakcore, terror, speedcore), kicks and drums only: its own breaks and any loop of the player's, a kick made from its attack to its tail (its SUB, PUNCH and HIT, its dirt, three EQs, twenty memories), a snare, a hat and a clap, a 64-step sequencer, 64 patterns, each with its kick and its break, chains of them with builds and drops, a mixer, skins and a steady MIDI clock in over the TRS jack."
 tags = ["drum-machine", "sampler"]
 install = "https://charlesvestal.github.io/fm1-base/install/"
 screenshot = "docs/img/loaf_breaker_card.png"

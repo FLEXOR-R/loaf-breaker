@@ -33,6 +33,8 @@
   `manual()` makes relative on the site; a page's name there is the screen's: **tests/site_words.sh** (no build, no browser) reads every name in capitals of the
   manual, start/, home, landing, tools and the README and falls on one no text of app/ holds (its `OK`: the makers, the machine, a computer's words). A line about
   something FLEXOR hasn't said yes to (the LABs, ROOM) is left to moved/, which turns with the switches. The control map's big table is folded.
+  app/docs/QUICKSTART.md is gone (nothing read it): start/ is it. The README's front (its list, its panel table, one line a button) and home, landing, tools,
+  import and vst.html say the same pages; the VST's page still tells the VST as it is, 0.9.136, with one line on a kick from a newer FM-1.
 
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet

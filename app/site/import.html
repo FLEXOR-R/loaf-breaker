@@ -105,11 +105,11 @@ Drop a sample on each drum, hear it as the FM-1 will play it, and send them over
   replaces the three on the FM-1 with these; an empty drum has none.</p>
   <h3 style="margin:18px 0 4px">Then, on the FM-1</h3>
   <ol class="how">
-    <li><b>SEL + EDIT</b>: the drums; <b>SELECT</b> the snare, the hat or the clap.</li>
-    <li>Its <b>PRESET</b> (BEGINNER: K1; EXPERT: SHAPE, K3): the last one is your sample, under its name.</li>
-    <li>On it, <b>TUNE</b> repitches it (±12 semitones), <b>DECAY</b> fades it (FULL: as recorded), <b>TONE</b> darkens
-    it (left) or thins it (right); DRIVE, DIRT, LIFT, ROOM and BEGINNER's FX work as on the others. SAVE keeps it in
-    the drum's memory. Another PRESET gives the synthesised drum back.</li>
+    <li><b>EDIT</b>, and <b>EDIT</b> again: the drums; <b>SELECT</b> the snare, the hat or the clap.</li>
+    <li>K1 <b>SOUND</b>, to its right end: your sample, under its name.</li>
+    <li><b>DECAY</b> fades it (FULL: as recorded). One click of ALGORITHM, SHAPE: <b>TUNE</b> repitches it (±12 semitones),
+    <b>TONE</b> darkens it (left) or thins it (right); DRIVE and DIRT work as on the others. SAVE keeps it in the KIT.
+    Another SOUND, and the drum is made by the FM-1 again.</li>
   </ol>
 </section>
 </main>
@@ -443,7 +443,7 @@ async function send(wipe) {
     }
     bar.style.width = "100%";
     const sent = made && !wipe ? made.ents.map((e, v) => e ? `${VOICES[v][0]} <b>${esc(e.name)}</b>` : "").filter(Boolean) : [];
-    say(st, sent.length ? `On the FM-1: ${sent.join(", ")}. Each drum's PRESET: the last is your sample.` : "Your samples are deleted from the FM-1: the drums are the synthesised ones again.");
+    say(st, sent.length ? `On the FM-1: ${sent.join(", ")}. The last of each drum's sounds is yours.` : "Your samples are deleted from the FM-1: the drums are the synthesised ones again.");
     slot.forEach((s, v) => { if (s && s.x && made && made.ents[v]) slot[v] = { name: s.name, dev: made.ents[v] }; });
     await info();
   } catch (e) {
