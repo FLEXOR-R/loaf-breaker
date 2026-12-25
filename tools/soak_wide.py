@@ -3,8 +3,8 @@
 """LOAF BREAKER: a wider endurance scenario than tools/soak.py (which stays as it is: CI's, the same play for a seed).
 MINUTES of random play for a SEED, the same for a SEED: every page and its tabs, the knobs (fast spins too), white keys
 alone, held and several at once, the black keys held with their knobs, SEL / REC / HOME / LFO held with the knobs and
-buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts (ARP › BLACK's K1, its grid on
-K3: FLEXOR LAYOUT, CUSTOM), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K1 from the
+buttons (their layers, the copies, the drops), SEL / REC locked, the black keys' layouts and functions (ARP › KEYS, its
+layers on ALGORITHM; KNOBS), BEGINNER and EXPERT (SYSTEM › SETUP K3), RESET's items (never WIPE MEMORY: K1 from the
 list's end), SAVE, SEL + SAVE, breaks changed fast, the pattern and BRK SEQ wheels past their patterns (the
 chains), chains of 4 / 8 made on SONG › CHAIN, MIDI notes, CCs and a clock in (with and without a Start, at any tempo),
 CONTROLLER's CC, the player's breaks over SysEx (frames made by tools/cu_frames.py: --upload FILE, stopped first),
@@ -348,7 +348,7 @@ def main():
             out += ["wait 100", "turn K4 5 10", "wait 100", "tap GLO", "wait 3500"]
             t += 4500
             play_again()
-        elif x < 0.77:                                   # the black keys' layouts: ARP › BLACK (SEL BLK, REC BLK) K1-K4
+        elif x < 0.77:                                   # the black keys' layouts, the knobs' functions: ARP › KEYS, KNOBS
             out += ["tap HOME", "tap ARP", "wait 100"]
             t += turn("SELECT", r.randint(1, 3))
             for _ in range(r.randint(1, 4)):
