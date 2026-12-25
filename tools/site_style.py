@@ -40,7 +40,7 @@ SECTIONS = [
     ("Tools", "tools/", [("tools/", "All tools"), ("editor/", "Studio"), ("live/", "Live"), ("mirror/", "Mirror"),
                          ("app/", "App")]),
     ("Manual", "manual/", [("start/", "Start in 5 minutes"), ("manual/", "The manual"),
-                           ("manual/#controls", "Control map")]),
+                           ("manual/#controls", "Control map"), ("moved/", "What moved")]),
 ]
 # the header's own style: on every page, whatever the page's own (fm1-base's backup and mirror, the Studio)
 TOP_CSS = """<style>
@@ -128,7 +128,7 @@ def restyle(path, cls, controls_href, extra=""):
 
 PAGE_OF = {"VST": "vst/", "Emulator": "emu/", "Install": "install/", "Manual": "manual/", "Breaks": "breaks/",
            "Import": "import/", "Studio": "editor/", "Live": "live/", "App": "app/", "Tools": "tools/",
-           "Backup": "backup/", "Mirror": "mirror/", "Start": "start/"}
+           "Backup": "backup/", "Mirror": "mirror/", "Start": "start/", "Moved": "moved/"}
 
 
 def header(current):
@@ -452,9 +452,22 @@ def editor(site):
         shutil.copyfile(f, site / "editor" / f.name)
 
 
+def switched(page):
+    """<!--IF NAME-->..<!--ELSE-->..<!--END-->: the words of a switch of app/lb_layout.h, at 1 or not (25 Dec 2026: what FLEXOR hasn't
+    said yes to yet turns on the page with the firmware's own line; a CUSTOM's cut, LB_CUT_*, is 0 in the public version)"""
+    layout = (APP / "lb_layout.h").read_text(encoding="utf-8")
+
+    def words(m):
+        v = re.search(rf"^#define {m.group(1)}\s+(\S+)", layout, re.M)
+        if not v:
+            raise SystemExit(f"app/lb_layout.h: no switch {m.group(1)}")
+        return m.group(2) if v.group(1) == "1" else m.group(3)
+    return re.sub(r"<!--IF (\w+)-->(.*?)<!--ELSE-->(.*?)<!--END-->", words, page, flags=re.S)
+
+
 def page_of(site, name, current):
     """LOAF BREAKER (0.9.71): a page of app/site/NAME.html at NAME/ (app.html: app/), the site's style and header"""
-    page = (APP / "site" / f"{name}.html").read_text(encoding="utf-8")
+    page = switched((APP / "site" / f"{name}.html").read_text(encoding="utf-8"))
     css = (APP / "site" / "site.css").read_text(encoding="utf-8")
     if "/*SITE_CSS*/" not in page or "<!--HEADER-->" not in page:
         raise SystemExit(f"app/site/{name}.html: no /*SITE_CSS*/ or <!--HEADER--> to fill")
@@ -523,6 +536,27 @@ def stats(site):
         f.write_text(s.replace("</body>", tag + "</body>", 1), encoding="utf-8")
 
 
+def manual(site):
+    """the manual (base/tools/make_site.py's, from app/docs/MANUAL.md): the site's look, the control map in its section; that
+    section's id, or None without a manual"""
+    man = site / "manual" / "index.html"
+    if not man.exists():
+        return None
+    s = restyle(man, "manual", "#controls")
+    s = s.replace('<body class="manual">', '<body class="manual">\n' + top("manual/"), 1)
+    s = foot(s)
+    h = re.search(r'<h2 id="(s\d+)"><span class="num">\d+</span>The control map</h2>', s)
+    if not h:
+        raise SystemExit(f"{man}: no section \"The control map\" (app/docs/MANUAL.md)")
+    end = re.compile(r"<h2 |</main>").search(s, h.end())
+    widget = (APP / "site" / "controlmap.html").read_text(encoding="utf-8")
+    widget = re.sub(r"<!--.*?-->\s*", "", widget, count=1, flags=re.S)
+    s = (s[:h.start()] + '<span id="controls"></span>' + s[h.start():h.end()] + "\n" + widget + "\n" + s[end.start():])
+    s = s.replace("</body>", SPY + "</body>", 1)
+    man.write_text(s, encoding="utf-8")
+    return h.group(1)
+
+
 def main(site):
     site = Path(site)
     rebrand(site)
@@ -537,6 +571,7 @@ def main(site):
     page_of(site, "vst", "VST")          # (24 Nov 2026, FLEXOR: "un onglet VST sur le site": the plugin, its pictures)
     page_of(site, "tools", "Tools")      # (27 Nov 2026, look A: the four tools on one page)
     page_of(site, "start", "Start")      # (27 Nov 2026, FLEXOR: "Start in 5 minutes" as its own page)
+    page_of(site, "moved", "Moved")      # (25 Dec 2026, the next LOAF BREAKER: where 0.9.137's pages and knobs went)
     fm1_page(site, "backup", "Backup", "Keep your work safe",
              "Your kicks, patterns and tracks, saved as one file on your computer. Put them back after an update, or on "
              "another FM-1. Connect the FM-1 with a USB cable; this page works in Chrome or Edge, nothing to install.")
@@ -545,28 +580,13 @@ def main(site):
     for f in sorted((APP / "site" / "vst_img").glob("*.png")) + sorted((APP / "site" / "vst_img").glob("*.jpg")):
         (site / "vst" / f.name).write_bytes(f.read_bytes())
     home(site)
-    man = site / "manual" / "index.html"
-    if not man.exists():
-        pwa(site)
-        stats(site)
-        print(f"site_style: {site}: front page restyled (no manual)")
-        return
-    s = restyle(man, "manual", "#controls")
-    s = s.replace('<body class="manual">', '<body class="manual">\n' + top("manual/"), 1)
-    s = foot(s)
-    h = re.search(r'<h2 id="(s\d+)"><span class="num">\d+</span>The control map</h2>', s)
-    if not h:
-        raise SystemExit(f"{man}: no section \"The control map\" (app/docs/MANUAL.md)")
-    end = re.compile(r"<h2 |</main>").search(s, h.end())
-    widget = (APP / "site" / "controlmap.html").read_text(encoding="utf-8")
-    widget = re.sub(r"<!--.*?-->\s*", "", widget, count=1, flags=re.S)
-    s = (s[:h.start()] + '<span id="controls"></span>' + s[h.start():h.end()] + "\n" + widget + "\n" + s[end.start():])
-    s = s.replace("</body>", SPY + "</body>", 1)
-    man.write_text(s, encoding="utf-8")
-    logo(site)
+    where = manual(site)
+    if where:
+        logo(site)
     pwa(site)
     stats(site)
-    print(f"site_style: {site}: the front page and the manual restyled, the control map in section {h.group(1)}")
+    print(f"site_style: {site}: " + (f"the front page and the manual restyled, the control map in section {where}" if where else
+                                     "front page restyled (no manual)"))
 
 
 if __name__ == "__main__":

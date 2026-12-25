@@ -2,6 +2,29 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+## The site of the next LOAF BREAKER (25 Dec 2026, its step S9a; nothing of it published before FLEXOR's "publie")
+
+- **The Studio reads the KICK as the FM-1 has it** (ui/studio.c, the page's own files): ED_INFO (cmd 7) lists the seven tabs with their parts, `64 +
+  KD_*` (FX1 FX2 stay 13 and 14), then MORE's settings `96 + MR_*`; a part's last byte is 1 plus `in use << 1`; the answer ends `{0xC5, flags}`: 1 the
+  drums cut, 2 FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS, 16 the screen's effects, 32 the metronome, 64 BEGINNER, 128 not a CUSTOM. The old numbers 0-48
+  still answer (an old Studio, the VST): new numbers beside the old, none given twice. **What no page of the FM-1 turns any more** has an address of its own,
+  ED_X 14 "rest" `{14, what, i, v lo, v hi}`: 0-3 a slot's MORE and MOD, 4 5 the kick's FX1 FX2, 8-13 COMP's three bands, 16 the mix's bytes (COMP's
+  RATIO and times, KICK SWITCH, the drums THRU the chain); raw numbers, their words in the page's own table (tools/studio_opts.py makes
+  app/site/editor_opts.js: OPTS for the older firmwares, OPTN for this one). The effect in hand moves along the chain by knob 6. 104 bytes of the FM-1's.
+- **One page for three firmwares**: editor.js asks and shows what each says; editor_now.js (new) holds the pages of this one, the eight buttons, their tabs,
+  the P row, MORE, SPLIT with its B LEVEL, the 64 patterns and MOTION pinned beside the FM-1's own; a firmware of before (no 0xC5, or BEGINNER in it) gets the
+  pages it had. A card turned only from the Studio has a dashed border and says ONLY FROM THE STUDIO. Every word that comes from the FM-1 goes in as text.
+  tests/studio_page.sh (tests/studio_sim.mjs the simulator as an FM-1 over USB): `STUDIO_HOST=` another simulator: 0.9.137's, 0.9.138's and the CUSTOM's pass.
+- **What moved** (app/site/moved.html -> moved/; SPEC 8.3): two tables, it was here / it is there, the same knob another job; a word typed keeps the lines that
+  have it (a word's beginning; a row's `data-k` holds the old names its text doesn't say), `moved/?q=SHRED` asks from a link. Held by tests/moved_page.sh: the
+  107 pages of 0.9.137 with their knobs (tests/moved_old.txt, read from its simulator), 1,071 words typed, each finds a line; each `<b class=at>` is a place of
+  the control map. **A line about something FLEXOR hasn't said yes to turns with app/lb_layout.h's switch**: `<!--IF LAY_NO_LAB-->` .. `<!--ELSE-->` ..
+  `<!--END-->` in any page of app/site/ (site_style.py `switched`).
+- **The control map is held to the simulator** (app/site/controlmap.html PAGES; tests/map_page.sh, no browser, 12 s): tests/map_page.mjs walks every page, tab
+  and part with a hand's gestures and compares the four cards' names both ways, MORE's sixteen settings, HIT's and TAIL's names by kind, the effects, a step held
+  and MOTION too (tests/sim_model.mjs, the simulator asked by the Studio's MODEL). A page renamed in the firmware falls here; the map right, What moved is checked
+  against it. An entry: `g` EDIT's three rows of tabs, `tab`, `n` the part, `k` the four names (a list where a card has several, "" where it comes and goes).
+
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
   sur le kick, etc."): VST-X is FLEXOR's independent plugin (LOAF BREAKER X, the repository FLEXOR-R/LOAF-BREAKER-X, public, LOAF-LORD-S-DEN until 7 Dec 2026, its
