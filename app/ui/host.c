@@ -53,6 +53,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
 #if !LB_CUT_DRUMS
     dr_cmd,
 #endif
+    bp_cmd,
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_cmd,

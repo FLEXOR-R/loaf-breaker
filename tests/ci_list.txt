@@ -262,3 +262,4 @@ kickown
 autogain
 drumkits LOAF_FRESH=1  # (the ten kits a new FM-1 has, as loud as one another)
 drumown                # (SOUND's wheel, OWN; a drum made in a LAB says so)
+breakpage                # (EDIT, BREAK: STRETCH, CHANGE, SNAP, BREAK TIME, the pitch; the CUSTOMs too)

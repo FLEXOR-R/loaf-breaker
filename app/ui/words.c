@@ -96,7 +96,10 @@ static const char *const MR_SAY[] = {
 static const char *const DR_SAY[6] = {DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE, DR_LINE};
 static const char *const DR_PART[6] = {"SOUND", "SHAPE", "SOUND", "SHAPE", "SOUND", "SHAPE"};
 static const char *const BP_SAY[1] = {"HOW THE BREAK STRETCHES AND CHANGES"};
-#define BP_PITCH " SEMITONES: OCT- OCT+"   /* (after the pitch and its sign, large) */
+#define BP_PITCH "SEMITONES: OCT- OCT+"    /* (after the pitch and its sign, large) */
+static const char *const BP_LEN[2] = {"PITCHED, A SLICE CHANGES LENGTH TOO", "PITCHED, A SLICE KEEPS ITS LENGTH"};
+#define BP_LAND "A KEY LANDS ON THE NEXT "   /* (SNAP, in this break's own time) */
+#define BP_ONCE "A KEY PLAYS AT ONCE"
 
 /* FX, LFO (S4) */
 static const char *const FX_SAY[BRK_NFXT] = {   /* (by what is in the slot: the door's own .say follows its four) */
@@ -182,7 +185,6 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 /* the drums, the break (S3) */
 #define DR_LAB "MADE IN THE LAB: ITS BASE SOUND"
 #define DR_WHOLE "ALL THE DRUMS: GLO, RESET"
-#define BP_KEEP "KEEP LENGTH FIRST"      /* (evo/b0's GRAIN; it goes with S3's STRETCH) */
 
 /* FX, SPACE, DUCK (S4) */
 #define FX_MORE "MORE: THE STUDIO"

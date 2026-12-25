@@ -1,0 +1,245 @@
+# LOAF BREAKER (24 Dec 2026, evo SPEC 2.2): EDIT, BREAK: HOW THE BREAK STRETCHES AND CHANGES, on every firmware (the CUSTOMs' list too). K1 STRETCH: SPEED
+# at its left end, then KEEP 10MS to KEEP 80MS; from SPEED the first detent right finds the grain the save holds, and a grain between two of ours stays
+# until a hand turns it. K2 CHANGE, how the next break comes in, one for every break (its sound: scenario splitblend). K3 SNAP. K4 BREAK TIME, REC + SELECT's.
+# PRESETS the pattern, ALGORITHM the break, the white keys its slices. The break's wave, its pitch large: OCT- and OCT+, on every page, 0 at every start.
+# (bpsave KEEP GRAIN: set.pitch_keep and set.grain_ms as a save holds them; bpitch: the pitch)
+#   app/build/host/loaf-breaker_host tests/scenarios/breakpage.txt app/build/scenarios
+wait 4200
+pg DIST 1
+wait 60
+texts
+press SEL
+tap EDIT
+release SEL
+wait 60
+at BREAK
+expect title 1
+wait 60
+expect_text HOW THE BREAK STRETCHES AND CHANGES
+expect_text SEMITONES: OCT- OCT+
+expect_text PITCHED, A SLICE KEEPS ITS LENGTH
+expect_text A KEY LANDS ON THE NEXT 1/8
+expect_text STRETCH
+expect_text CHANGE
+expect_text SNAP
+expect_text BREAK TIME
+shot breakpage.png
+press SEL
+tap EDIT
+release SEL
+wait 60
+at DIST 1
+press SEL
+tap EDIT
+release SEL
+wait 60
+at BREAK
+# a row of one: SELECT nothing
+turn SELECT 1 20
+turn SELECT -1 20
+wait 60
+at BREAK
+# K1, both ways, its two ends
+card K1 STRETCH=KEEP_30MS
+turn K1 1 20
+wait 40
+card K1 STRETCH=KEEP_35MS
+turn K1 20 10
+wait 40
+card K1 STRETCH=KEEP_80MS
+turn K1 -14 10
+wait 40
+card K1 STRETCH=KEEP_10MS
+texts
+turn K1 -1 20
+wait 40
+card K1 STRETCH=SPEED
+expect_text PITCHED, A SLICE CHANGES LENGTH TOO
+turn K1 -3 20
+wait 40
+card K1 STRETCH=SPEED
+turn K1 1 20
+wait 40
+card K1 STRETCH=KEEP_10MS
+# a save's: SPEED with 45 ms under it; a grain of 33, nobody's place on this wheel
+bpsave 2 45
+wait 40
+card K1 STRETCH=SPEED
+turn K1 1 20
+wait 40
+card K1 STRETCH=KEEP_45MS
+bpsave 1 33
+wait 40
+card K1 STRETCH=KEEP_33MS
+turn K1 1 20
+wait 40
+card K1 STRETCH=KEEP_38MS
+turn K1 -6 20
+wait 40
+card K1 STRETCH=KEEP_10MS
+turn K1 -1 20
+wait 40
+card K1 STRETCH=SPEED
+# K2, every break's
+card K2 CHANGE=CUT
+turn K2 -1 20
+wait 40
+card K2 CHANGE=CUT
+turn K2 1 20
+wait 40
+card K2 CHANGE=BY_SPLIT
+turn K2 1 20
+wait 40
+card K2 CHANGE=BLEND_2
+turn K2 1 20
+wait 40
+card K2 CHANGE=BLEND_4
+turn K2 3 20
+wait 40
+card K2 CHANGE=BLEND_8
+# K3, where a key lands: in this break's own time, and the tempo's when the break is at half or twice it
+texts
+turn K3 -9 20
+wait 40
+card K3 SNAP=OFF
+expect_text A KEY PLAYS AT ONCE
+turn K3 1 20
+wait 40
+card K3 SNAP=1/8_SLICE
+expect_text NEXT 1/64
+turn K3 9 20
+wait 40
+card K3 SNAP=4_SLICES
+expect_text NEXT 1/2
+turn K3 -2 20
+wait 40
+card K3 SNAP=1_SLICE
+# K4: what REC + SELECT turns, on every page; back from HALF FAST the wheel holds HALF until the hand rests
+card K4 BREAK_TIME=NORMAL
+texts
+turn K4 1 20
+wait 40
+card K4 BREAK_TIME=HALF
+expect_text NEXT 1/4
+expect bhalf 1
+turn K4 2 20
+wait 40
+card K4 BREAK_TIME=DOUBLE
+expect_text NEXT 1/16
+expect bhalf 2
+turn K4 -1 20
+wait 40
+card K4 BREAK_TIME=HALF_FAST
+turn K4 -3 20
+wait 40
+card K4 BREAK_TIME=HALF
+wait 500
+turn K4 -1 20
+wait 40
+card K4 BREAK_TIME=NORMAL
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+card K4 BREAK_TIME=HALF
+at BREAK
+turn K4 -1 20
+wait 40
+# ALGORITHM the break, its CHANGE and the rest the same; PRESETS the pattern; the white keys its slices, SEL + REC and SEL + ARP nothing
+turn ALGO 1 20
+wait 1500
+expect brk 1
+card K2 CHANGE=BLEND_8
+card K1 STRETCH=SPEED
+card K3 SNAP=1_SLICE
+turn ALGO -1 20
+wait 1500
+expect brk 0
+sum keep
+press SEL
+tap REC
+release SEL
+wait 200
+press SEL
+tap ARP
+release SEL
+wait 200
+sum same NOTHING TO CLEAR NOR TO COPY HERE
+at BREAK
+pg PATTERN
+wait 60
+turn PRESET 1 20
+wait 60
+go K1
+tapkey w0
+turn PRESET -1 20
+wait 200
+pg BREAK
+wait 60
+expect pattern 0
+turn PRESET 1 20
+wait 200
+expect pattern 1
+turn PRESET -1 20
+wait 200
+expect pattern 0
+at BREAK
+key w5 down
+wait 60
+expect key 5
+key w5 up
+wait 300
+# the pitch, large; what STRETCH does to a slice pitched an octave up, heard: with SPEED its second half has already come 110 ms after the key, loud (the snare's
+# head), with KEEP the first one is still there, falling
+texts
+tap OCT+
+wait 60
+tap OCT+
+wait 60
+expect_text +2
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+tap OCT-
+wait 60
+expect_text -1
+expect bpitch -1
+bpoct 12
+wait 1500
+card K1 STRETCH=SPEED
+key w0 down
+wait 110
+peakreset
+wait 25
+expect peak_db_min -18
+key w0 up
+wait 1500
+turn K1 4 20
+wait 40
+card K1 STRETCH=KEEP_25MS
+key w0 down
+wait 110
+peakreset
+wait 25
+expect peak_db_max -21
+key w0 up
+wait 1500
+# all of it saved, but the pitch
+turn K2 -9 20
+turn K2 2 20
+turn K3 1 20
+turn K4 1 20
+tap SAVE
+wait 1200
+reboot
+wait 4200
+expect bpitch 0
+pg BREAK
+wait 100
+card K1 STRETCH=KEEP_25MS
+card K2 CHANGE=BLEND_2
+card K3 SNAP=2_SLICES
+card K4 BREAK_TIME=HALF

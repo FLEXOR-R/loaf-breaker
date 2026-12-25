@@ -4,13 +4,13 @@
 # (BLEND 4: its last beat, two beats, three beats, then the new break alone; BLEND 8 by eighths), with the split's
 # own mechanics, no gap. Another break asked meanwhile: the loop playing is the blend's last, then that break; STOP: the
 # new break at once. split_blend4.wav: AMEN10 into UPDOWN over four loops. (24 Dec 2026: CHANGE
-# is EDIT › BREAK's, turned here by its number, spt 7, global.c SPT_CHANGE; the break on SPLIT SEL + ALGORITHM.)
+# is EDIT › BREAK's K2; the break is ALGORITHM there, SEL + ALGORITHM everywhere.)
 #   app/build/host/loaf-breaker_host tests/scenarios/splitblend.txt app/build/scenarios
 wait 4200
-go SPLIT
+pg BREAK
 wait 300
 expect spc 0
-spt 7 3
+turn K2 3 10
 wait 300
 expect spc 3
 expect_msg CHANGE / BLEND 4
@@ -43,10 +43,10 @@ wavstop
 tap PLAY
 wait 300
 # BLEND 8, by eighths; another break asked meanwhile: the loop playing the blend's last, then that break
-spt 7 1
+turn K2 1 10
 wait 300
 expect spc 4
-spt 7 1
+turn K2 1 10
 wait 300
 expect spc 4
 expect_msg CHANGE / BLEND 8
@@ -74,7 +74,7 @@ expect spheard 0
 tap PLAY
 wait 300
 # BLEND 2: one loop half and half by beats, then the new
-spt 7 -2
+turn K2 -2 10
 wait 300
 expect spc 2
 expect_msg CHANGE / BLEND 2
@@ -93,7 +93,7 @@ expect brk 2
 tap PLAY
 wait 300
 # stopped during a BLEND 4: the new break at once
-spt 7 1
+turn K2 1 10
 wait 300
 expect spc 3
 tap PLAY
@@ -111,11 +111,11 @@ expect spv 0
 expect brk 3
 expect spheard 0
 # back to BY SPLIT and CUT
-spt 7 -2
+turn K2 -2 10
 wait 300
 expect spc 1
 expect_msg CHANGE / BY SPLIT
-spt 7 -5
+turn K2 -5 10
 wait 300
 expect spc 0
 expect_msg CHANGE / CUT
