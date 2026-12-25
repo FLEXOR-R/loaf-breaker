@@ -163,7 +163,7 @@ wait 60
 expect_msg GATE / OFF
 turn K2 -3 10
 wait 60
-expect_msg DJ FILTER / LP
+expect_msg BREAK FILTER / LP
 turn K2 3 10
 turn K3 -4 10
 wait 60

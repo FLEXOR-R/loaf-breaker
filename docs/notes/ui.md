@@ -364,4 +364,5 @@
     the name of a page that wipes (main.c). Gone as items: DROP, BUILD, STEPS, SPLITS, BREAK PATTERNS, WHITE LENGTH, KICK TONE, KNOB, TRACK: inside the seven, or SEL + REC's.
   - TEST 3 played as a stranger (25 Dec 2026): **WIPE MEMORY and EVERYTHING name the kicks and the patterns** (`RS_TELL`: EVERY SETTING, KICK, PATTERN AND SAMPLE; SETTINGS, KICKS,
     PATTERNS AND CHAINS OF A NEW FM-1): the first said EVERY SETTING AND SAMPLE, the other PATTERNS AND CHAINS, neither the twenty kicks. ALGORITHM walks the seven round as every
-    page's lower row does (SPEC 1.2, rule 8); K1 keeps an end each side. SCREEN's wave is drawn at ZOOM's bars (`CDJ_Z`): the knob changed nothing on its own page. Scenario stranger3.
+    page's lower row does (SPEC 1.2, rule 8); K1 keeps an end each side. SCREEN's wave is drawn at ZOOM's bars (`CDJ_Z`): the knob changed nothing on its own page. The header calls a thing
+    as its card does: PERFORM's K2, BRK FLT, said DJ FILTER, now BREAK FILTER beside K3's DRUM FILTER; RSB says ON, IN ROLLS (nobody hears it until the kicks roll). Scenario stranger3.

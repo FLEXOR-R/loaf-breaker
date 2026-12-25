@@ -153,3 +153,17 @@ wait 50
 release REC
 wait 600
 expect_text NO SNARE IN P2: SEQ
+# HOME's K2: the header calls it as its card does. ROLL SUB's key (REC + the fifth) switches something nobody hears until the kicks roll: it says when
+pg PERFORM
+turn K2 8 30
+wait 100
+expect_msg BREAK FILTER / HP
+press REC
+wait 60
+tapkey b4
+wait 100
+expect_msg ROLL SUB / ON, IN ROLLS
+tapkey b4
+wait 100
+expect_msg ROLL SUB / OFF
+release REC

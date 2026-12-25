@@ -1255,7 +1255,7 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_RSB)) {        /* (23 Dec 2026, FLEXOR: "une touche noire roll sub on-off, comme les kills"): RSB,
                                           * a switch for every kick; from the next kick on */
         dx.rs = k2_roll() ? RS_OFF : RS_ON;
-        app_say("ROLL SUB", dx.rs == RS_ON ? "ON" : "OFF");
+        app_say("ROLL SUB", dx.rs == RS_ON ? "ON, IN ROLLS" : "OFF");   /* (nothing is heard of it until the kicks roll) */
         changed_kick();
         set_dirty = 1u;
         ui.redraw |= RG_FOOT;

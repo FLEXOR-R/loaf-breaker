@@ -535,7 +535,7 @@ static void brk_flt_turn(int32_t d)
     set.fx.dj = flt_turn(set.fx.dj, d, 0.3f, 0.16f, &lock_brk);   /* (left the low-pass, right the high-pass) */
     changed();
     brk_flt_text(t);
-    app_say("DJ FILTER", t);
+    app_say("BREAK FILTER", t);          /* (its card is BRK FLT, beside DRUM FLT's DRUM FILTER) */
 }
 
 /* the roll's decay: "DOWN 20%" each repeat quieter, "UP 20%" a swell, "OFF" */

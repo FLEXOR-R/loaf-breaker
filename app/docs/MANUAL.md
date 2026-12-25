@@ -664,7 +664,7 @@ LATCH ON: a press turns it on, the next off. Off: on only while held.
 | TRI | The kicks in 8th-note triplets from the next beat | LATCH | ROLL SUB | | |
 | AIR | The tails over before the next kick, while held | AIR | | | LATCH |
 | CRK | CRACK: a kick that falls with a snare of the break takes that snare into its dirt, while held | AMOUNT | LENGTH | | LATCH (ON to start) |
-| RSB | ROLL SUB off / on for every kick | ROLL SUB | | | |
+| RSB | ROLL SUB off / on for every kick: heard when the kicks roll (X2, X4, TRI, or steps close together) | ROLL SUB | | | |
 | MOD | The kick's modes off / on: its plain 909 back, then as you made it | SUB | PUNCH | | HIT |
 | DRV | The kick's DRIVE off / on, its amount kept | DRIVE | | | |
 | DST | The kick's DISTO off / on | DISTO | | | |
