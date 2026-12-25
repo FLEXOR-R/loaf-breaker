@@ -15,6 +15,7 @@ steprec
 reccustom
 chainwheel
 resetcustom
+homecustom
 homeflip
 kickspause
 mkmake

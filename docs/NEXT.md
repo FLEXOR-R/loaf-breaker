@@ -34,7 +34,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   on), **AIR**, **CRK** (the kick that falls with a snare of the break takes that snare into its dirt), **RSB** (ROLL SUB).
 - A kick saved with these and read by an older version plays without them (its plain 909 sources): don't save there
   if you want them back.
-- The split is heard as you saved it after a restart: its DISPO, GRID and B LEVEL (it played the plain half and half
+- The split is heard as you saved it after a restart: its A / B (DISPO until now), GRID and B LEVEL (it played the plain half and half
   until a split setting was touched).
 - Three new kick stages, ideas from GABBERKIX in LOAF BREAKER's own engine: EQ's **MID EQ** (four bells between DRIVE and DISTO, what the
   distortion bites on), DIST's LAST, its **CLIP** (the whole kick into a HARD or SOFT clip before the KICK EQ, with PUSH and OUT) and WRECK's type **GABBER**. Each kick its own; off, the kick sounds exactly as before.

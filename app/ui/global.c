@@ -250,7 +250,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                     if (ext.run && st->playing) {   /* (issue #6: how far the loop is from the clock, in ms, + ahead: a few at most, steady) */
                         x = (int32_t)(brk_sync_err() * 15000.0f / (ext.bpm > 1.0f ? ext.bpm : 1.0f) + (brk_sync_err() < 0.0f ? -0.5f : 0.5f));
                         text_cat(t, x < 0 ? " -" : " +");
-                        num_cat(x < 0 ? -x : x, t);
+                        num_cat(clamp(x < 0 ? -x : x, 0, 999), t);   /* (a clock just taken up, far off: minutes) */
                         text_cat(t, " MS");
                     }
                 } else if (j == 1u)

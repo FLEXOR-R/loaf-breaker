@@ -56,7 +56,7 @@
 #define LAY_NO_PADMORE 1  /* FX with a black key held: the ARP key's MORE (S5; set.ovl_pad) */
 #define LAY_NO_HPIC 1     /* the pictures of a black key held, but VINYL's, and ROLL VIEW (S5; set2.rollv) */
 #define LAY_NO_DISP 1     /* DISPLAY, SCREEN SET, LIGHTS: in SCREEN and SETUP (S5; set.sfx_*, set.leds read) */
-#define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c draw_midi), SETUP's KICK EQ (S5) */
+#define LAY_NO_METRO 1    /* the metronome's arm on SYNC's page (ui/global.c gl_draw), SETUP's KICK EQ */
 #define LAY_RST8 1        /* RESET's eight for its twenty-one (S5) */
 
 #define LB_HANDS 1        /* the hands' gestures (24 Dec 2026): PRESETS off SEQ walks the patterns written, REC + PRESETS the pattern; 0: as on 0.9.138 */

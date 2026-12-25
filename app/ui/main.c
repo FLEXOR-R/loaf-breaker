@@ -2365,7 +2365,7 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     cap_card(i, name, v, norm, bip, fc_ctx);
     if (!name[0])                        /* (24 Dec 2026: a knob with nothing to do has no card, not an empty frame) */
         return;
-    if (RST_ON && !i && !fc_ctx)         /* (RESET's WHAT: KEYS AND KNOBS is too long for a card, and K2 does nothing) */
+    if (RST_ON && !i && !fc_ctx && norm < 0.0f)   /* (RESET's WHAT: KEYS AND KNOBS is too long for a card, and K2 does nothing) */
         w = 116;
     cv_rect(x, 15, w, 33, fr);           /* (the band 15..25, FONT_T's 8 rows of ink 2 under its y; the body from 26, the
                                           * value's ink (FONT_XS 9 rows 3 under its y) centred above the fader) */
