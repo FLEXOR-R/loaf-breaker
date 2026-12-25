@@ -112,8 +112,9 @@ yours same
 # RESET, KEYS AND KNOBS: the keys of a new FM-1, the word LOAF
 go RESET
 wait 200
-turn K1 -12 10
-turn K1 4 10
+# (from the end of the list, WIPE MEMORY and EVERYTHING after it: the CUSTOMs have no THE DRUMS)
+turn K1 12 10
+turn K1 -2 10
 wait 100
 card K1 WHAT=KEYS_AND_KNOBS
 turn K4 5 10

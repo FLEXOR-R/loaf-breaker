@@ -379,16 +379,17 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             char t[4] = "";
             f = ky_fn(p, i);
             cv_rect(x, y, w, h, i == s ? C_HI : C_BLOCK);
+            LC_LOOSE(1);                 /* (its number over its name, OCT before its own: two words a box) */
             if (i > 10u) {
                 text_in(x, y, 23, h, CARD_OCT[i - 11u], i == s ? C_BLACK : C_GRAY, 0, 0);
                 text_in(x + 22, y, 21, h, f ? BKF_NAME[f - 1u] : "-", c, 0, 0);
-                continue;
+            } else {
+                int_text((int32_t)i + 1, t);
+                text_in(x, y, w, 14, t, i == s ? C_BLACK : C_DIM, 0, 0);
             }
-            int_text((int32_t)i + 1, t);
-            LC_LOOSE(1);                 /* (its number over its name, one box) */
-            text_in(x, y, w, 14, t, i == s ? C_BLACK : C_DIM, 0, 0);
             LC_LOOSE(0);
-            bk_box(x, y + 14, 13, f - 1u, i, c);
+            if (i < 11u)
+                bk_box(x, y + 14, 13, f - 1u, i, c);
         }
         if (!band) {                     /* (the line: its family, its name; ITS OWN and what that is) */
             char t[28] = "";
