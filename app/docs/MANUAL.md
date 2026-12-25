@@ -206,7 +206,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 - **SELECT** turns what is at the top, the tabs; **ALGORITHM** what is under it: the kick's parts, the rows of SEQ and BRK
   SEQ, a drop's three parts, the layers of the black keys, the lines of RESET. Both go round, both ways, a detent a step.
   Where there is nothing under the tabs (PERFORM, KICKS, SPLIT, MIX), ALGORITHM is the break.
-- **PRESETS** picks a ready one of what the page shows: a kick, the drums' KIT, an effect, a drop. Elsewhere it is the pattern: the
+- **PRESETS** picks a ready one of what the page shows: a kick, a drum, an effect, a drop. Elsewhere it is the pattern: the
   ones you have written, one empty after them, then the chains.
 - **K1–K4** are the four cards at the foot.
 - **The white keys play slices** everywhere but on a row of steps (SEQ, BRK SEQ), KICKS, ARP's EFFECTS, KICK KEYS and GLO ›
