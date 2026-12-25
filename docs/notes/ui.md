@@ -342,3 +342,18 @@
   with SETUP's and SCREEN's cards (studio.c EDX_DOOR). BREAK TIME: `hset_value(3, t)`, `hset_turn(3, d)`. No knob any more, still played as saved: the effects'
   AMOUNT, KICK, DROP, LENGTH (`scrfx`, `sfx_kick`, `sfx_drop`, `sfx_len`), the strip's GREY. SETUP's picture is the FM-1 at a quarter of its size (its buttons in B_*'s
   order, `WK`, `BK` the keys) from `lt_lb` .. `lt_dk`, what main.c's leds() last lit. The simulator: `glo N PLACE` puts knob N at that place, or at a save's mix.
+- **GLO, RESET: seven things** (24-25 Dec 2026, SPEC 2.8, S5b; ui/reset.c whole: `RS_DOOR`, `RST_KICK` .. `RST_ALL`, words.c `RS_WHAT`, `RS_TELL`; the eighth, READY
+  SCENES, is S6's: `rst_has` leaves its place out, as THE DRUMS' on the CUSTOMs). K1 or ALGORITHM picks, an end each side; K4 five detents to the right within 2 s of each
+  other, `ui.rst_ask`, then GLO within 5 s (`rst_confirm`); a detent to the left, another item, the page left (RESET CANCELLED): asked no more; K2 and K3 do nothing. The
+  waits are one call of app_frame's, `rst_poll`, on the clock read `plat_ms() | 1u` (scenario rstclick).
+  - *What goes back is a new FM-1's own, and nothing the line doesn't name.* `settings_defaults()` is made of parts, `def_look` (the screen, the lights), `def_keys` (the black
+    and white keys, ARP's sixteen), `def_mix` (FX's slots, DUCK, COMP, the levels), `def_kfx` (the kick's FX1, FX2), which RESET calls one by one, then the factory's own over
+    them (`fact_kick`, `fact_kicks`, `fact_drums`, `fact_mix`, `fact_keys`, `fact_knobs`, `fact_look`), as `fact_all` does. Kept, though they sit among an item's bytes: BREAK
+    TIME and a drop's break (`BK_BHALF`, `BK_BROLL`), NOTES IN beside VNL's LATCH (`rsv6[2]`), SWING, SPEAKER, a kick's volume (THIS KICK by AUTO GAIN is the kick's).
+  - **A new saved byte that a RESET should put back**: its line in the `def_*` it belongs to, and in reset.c's `rw_item`, the list the proof reads. *The proof*, scenario
+    resetwhat (`rsw`, host only): a new FM-1's eight saved structures; a much played one's, every setting an item names another value (`rw_play`: poke the new one there too;
+    a region the same on both falls, it would prove nothing); each item, by its own gestures; then byte by byte: the item's as the new FM-1 has them, not one other moved, and
+    nothing written by the restarts between. The player's own breaks and drum samples aren't in those eight: looked at in the flash by hand (24 Dec 2026), they stay, WIPE
+    MEMORY's samples but.
+  - EVERYTHING stops the sound before it writes, as WIPE MEMORY: all its objects were written while it played (0.9.138 too). HOME held + PLAY says FROM BAR 1, no longer RESET,
+    the name of a page that wipes (main.c). Gone as items: DROP, BUILD, STEPS, SPLITS, BREAK PATTERNS, WHITE LENGTH, KICK TONE, KNOB, TRACK: inside the seven, or SEL + REC's.

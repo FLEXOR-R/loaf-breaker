@@ -368,7 +368,7 @@ loop round, a roll takes it over).
 
 **Slice effects.** Until 0.9.138 a key held + FX gave a slice an effect or a level of its own. No page sets one any more: the
 black keys and ARP do it by hand (§5, §6). Those you saved **play on**, their tag on the block (LP, HP, CR, DR, RM, EC, VB,
-LV); a RESET of the white keys (GLO › RESET) takes them off.
+LV); GLO › RESET › KEYS AND KNOBS takes them off.
 
 ### KICKS
 
@@ -693,7 +693,7 @@ OCT− / OCT+ can play a function too. While SEL is held, the strip and the ligh
 with SEL keeps it until let go; a black key held with its knobs wins over SEL + K1–K4.
 
 **REC's layer** is the third part, **REC +**: each key's function with REC held, or locked (REC twice). What **SEL + K1–K4** and
-**REC + K1–K4** turn is on **ARP › KNOBS**, REC's the same for every kick. GLO › RESET › SEL KEYS clears both layers.
+**REC + K1–K4** turn is on **ARP › KNOBS**, REC's the same for every kick. GLO › RESET › KEYS AND KNOBS puts the layers back as they came.
 
 ![ARP › KEYS, SEL +: key 9 with SEL plays KICKS X2](img/selblack.png "SEL +") ![ARP › KEYS, REC +: key 1 with REC plays KICKS OFF](img/recblack.png "REC +")
 
@@ -1574,35 +1574,26 @@ yours is there again. RESET › KEYS AND KNOBS puts them all back as they came.
 
 ### RESET
 
-Puts one part back as it starts, the rest kept. **K4** picks what (each item says on the right what it puts back);
-then **K2 five clicks** (each within 2 s), then **GLO** within 5 s to confirm. Afterwards the page shows DONE and its
-knobs rest for 3 seconds.
+One thing back as it came, and nothing the page doesn't name.
 
-| Item | Puts back |
-| --- | --- |
-| DROP, BUILD | The drop picked on ENV › DROP: what it brings; its build |
-| KNOB | The kick playing's SEL + K1–K4 functions |
-| KICK | The kick selected: ROTTERDAM, its volume kept |
-| KICK TONE | Its three EQs flat (PRE EQ, MID EQ, KICK EQ: their gains), its two FX slots empty; XSUB and LAST kept |
-| ALL KICKS | KICK 1–20 as they came |
-| DRUMS | The snare's, hat's and clap's memory playing |
-| MIX | The mixer: levels, FX fader, swing, COMP and DUCK off, MAX OUT −3 dB |
-| FX CHAIN | The four slots |
-| STEPS | This pattern's drum step settings (1 hit, ALWAYS, on time), the steps kept |
-| BLACK KEYS | Their settings and latches, the layout kept |
-| ARP | The sixteen effects' settings |
-| WHITE KEYS | Every break's white keys: one slice, no pitch, LOOP |
-| WHITE LENGTH | The break playing's white keys one slice each, the rest kept |
-| SPLITS | Every break's split OFF |
-| BREAK PATTERNS | BRK SEQ's BP1–BP16 empty |
-| SEL KEYS | The SEL and REC layers |
-| SCREEN | The skin, screen effects, zooms and lights |
-| WIPE MEMORY | Every LOAF BREAKER save erased, before installing another firmware: install it next |
-| EVERYTHING | **RESET ALL**: everything as it came, all 64 patterns, saved at once |
+**K1**, or ALGORITHM, picks it: the page says in words what goes back. **K4 five clicks to the right**, each within two seconds of the
+last (one to the left: never mind), then **GLO** within five seconds. Nothing has moved until GLO. Then K4 says DONE, and the page's
+knobs rest for three seconds.
 
-Your own breaks and drum samples survive RESET ALL; WIPE MEMORY erases the samples too.
+| WHAT | Goes back as it came | Stays as it is |
+| --- | --- | --- |
+| THIS KICK | The kick playing: its number's own sound, its FX1 and FX2, its SEL + K1–K4 | Its steps, the KICK level |
+| ALL KICKS | The same for KICK 1–20 | Their steps, the KICK level |
+| THE DRUMS | The snare's, the hat's and the clap's ten memories: KIT 1–10 | Their steps, the DRUMS level |
+| FX AND MIX | The FX page's four effects and SPACE; LEVELS, BRK MIX, DUCK, CROSS, MASTER | SWING, the speaker, the two FX inside each kick |
+| KEYS AND KNOBS | The black keys and their three layers, SEL's and REC's four knobs, HOME's K4, ARP's sixteen effects, the white keys on every break; SCREEN's page and the lights | KICKS' rhythms, BREAK TIME |
+| WIPE MEMORY | All LOAF BREAKER has saved is erased, your drum samples too: before you install another firmware. PLAY stops first. Then install it, or switch the FM-1 off and on for a new one | Your own breaks |
+| EVERYTHING | **RESET ALL**: the settings, the 64 patterns, the kicks, drops and chains of a new FM-1, saved at once. PLAY stops first | Your own breaks and drum samples |
 
-![RESET: DROP picked, what it puts back on the right](img/sys-reset.png "RESET")
+For less than that, **SEL + REC** clears the one row, rhythm, effect or EQ band in hand, and can be taken back (§4). A drop, a split, a BRK SEQ
+pattern have no RESET of their own any more: EVERYTHING has them all.
+
+![RESET: THIS KICK picked, what it puts back on the right](img/sys-reset.png "RESET")
 
 ---
 

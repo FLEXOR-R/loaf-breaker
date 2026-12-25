@@ -47,7 +47,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - MOTION is in ARP's row once one is recorded: yours play as they did. A new FM-1 doesn't show it.
 - SEQ while playing: once you edit a step or turn a row's knob, the row you edit stays put until you stop (it went on
   following the bar playing).
-- HOME › SPLIT, four more DISPOs, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
+- HOME › SPLIT, four more ways for A / B, the snares on 5 and 13 from the break you pick: **8TH SN A** (AAAA ABBB) and
   **8TH SN B** (BBBB BAAA), **16TH SN A** (BBAA ABAA) and **16TH SN B** (AABB BABB).
 - HOME, KICKS: K2 has one more choice, after REPLACE: **R KILL**. A held key's rhythm replaces the pattern's kicks, and the
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
@@ -56,7 +56,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
   break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
   RAISED as before.
-- HOME › SPLIT K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
+- EDIT › BREAK, CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.
 - RESET › EVERYTHING also lets go of what the black keys had latched: X2, X4 or TRI left on kept the kicks doubled
@@ -65,7 +65,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   drop asked at the very end of a place, or in a chain that goes past P16, lands where the chain says. A BRK SEQ
   pattern picked for the drop ends a BRK CHAIN. HOME › KICKS shows the rhythm of the key held or latched. A
   drum's page opened from SEQ is EDIT's own, and its picture no longer stays on the next page. ARP › KNOBS' PRESET
-  1-4 are stored by SAVE. RESET › KICK TONE flattens the kick's three EQs. SEL tapped alone lists the right shortcuts on
+  1-4 are stored by SAVE. SEL tapped alone lists the right shortcuts on
   every page. Every drop strobes the lights (some didn't), and a turn of RESET's always counts. A long break's name no
   longer pushes the pattern's number, or REC, under the level meter.
 - **One way to go around, the same on every page.** SELECT turns the tabs on top, ALGORITHM the row under them (the kick's parts, SEQ's rows, a
@@ -132,3 +132,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **GLO, three pages and RESET**: **SYNC** (CLOCK IN, CLOCK OUT, NOTES IN with its channel on one knob, BPM; tap the tempo on the white keys, the beat beats under it),
   **SETUP** (LIGHTS, SPEAKER, AUTO SAVE, HINTS, and your FM-1 drawn with its lights as they are) and **SCREEN** (SKIN, WAVES, ZOOM, EFFECT; white keys 1 to 8, several
   effects at once). What you had set on the pages before stays as you left it: YOURS, or a + after the name, until you turn its knob.
+- **RESET, seven things instead of twenty-one**, each told on the page before you do it: THIS KICK, ALL KICKS, THE DRUMS, FX AND MIX, KEYS AND KNOBS, WIPE MEMORY,
+  EVERYTHING. K1 picks, K4 five clicks to the right, then GLO. Nothing the page doesn't name is touched; your own breaks stay through all of them.
