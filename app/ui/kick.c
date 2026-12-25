@@ -2556,8 +2556,9 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
             cv_text(6, 32, &FONT_XS, t, MB_COL[2]);
         }
         cv_text(234 - text_w(&FONT_XS, "> DRIVE + DISTO"), 22, &FONT_XS, "> DRIVE + DISTO", MB_COL[0]);
-        mx = kpx_x(fc);                  /* where it crosses: a white line, its Hz in a box beside it (held off: kp_over's words there) */
-        cv_rect(mx, 16, 2, 74, C_WHITE);
+        mx = kpx_x(fc);                  /* where it crosses: a white line under the words (25 Dec 2026: it went through CLEAN SUB), its Hz in a
+                                          * box beside it (held off: kp_over's words there) */
+        cv_rect(mx, 46, 2, 44, C_WHITE);
         if (of_a(37u * 4u)) {
             cv_oy -= 14;
             return;
@@ -2568,8 +2569,8 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
         hz_text(fc, u);
         text_cat(t, u);
         i = mx + 4 + text_w(&FONT_XS, t) > 236 ? mx - 3 - text_w(&FONT_XS, t) : mx + 4;
-        cv_rect(i - 1, 73, text_w(&FONT_XS, t) + 2, 10, C_WHITE);
-        cv_text(i, 72, &FONT_XS, t, C_BLACK);
+        cv_rect(i - 2, 72, text_w(&FONT_XS, t) + 4, 13, C_WHITE);
+        cv_text(i, 71, &FONT_XS, t, C_BLACK);
     }
     cv_oy -= 14;
 }

@@ -2,7 +2,6 @@
 # KIND @function (every such case of that function), KIND "TEXT", or KIND "TEXT" x,y. Anything new that the check
 # prints is to be fixed (text_in / text_fit: centred in its box on its own letters), not added here, unless it is a
 # label over a picture or a mark in a cell too small to frame (then LC_LOOSE in the code, or a line here, and why).
-TOUCH @kpx_picture          # the EQ bands' letters on their points, over the curve
 TOUCH @cdj_picture          # the bar numbers and DROP IN over the waveform
 HCENTER @cdj_picture
 VCENTER @draw_ovl           # the black keys' number over their name; ARP's effect names over their level's bar
