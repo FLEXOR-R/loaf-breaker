@@ -985,7 +985,7 @@ out back to the FM-1 for the lights.
 | REC + K1–K4 | Four more settings |
 | SEL or REC + a black key | Its second, its third function |
 | HOME | PERFORM; there, KICKS and back |
-| SEL + HOME | The page's other view: PERFORM's slices, KICKS' tiles, BRK SEQ's one bar or two |
+| SEL + HOME | The page's other view: PERFORM's slices or the mix scrolling in, KICKS' tiles or the mix, BRK SEQ's one bar or two |
 | HOME held + PLAY | From bar 1 |
 | EDIT again | The drums, the break, the kick |
 | SEL + EDIT | The BREAK's page; again, back |

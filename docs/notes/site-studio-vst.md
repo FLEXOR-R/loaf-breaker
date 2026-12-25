@@ -9,7 +9,8 @@
   drums cut, 2 FAT FOLD DIGITAL, 4 MOTION, 8 TRACKS, 16 the screen's effects, 32 the metronome, 64 BEGINNER, 128 not a CUSTOM. The old numbers 0-48
   still answer (an old Studio, the VST): new numbers beside the old, none given twice. **What no page of the FM-1 turns any more** has an address of its own,
   ED_X 14 "rest" `{14, what, i, v lo, v hi}`: 0-3 a slot's MORE and MOD, 4 5 the kick's FX1 FX2, 8-13 COMP's three bands, 16 the mix's bytes (COMP's
-  RATIO and times, KICK SWITCH, the drums THRU the chain); raw numbers, their words in the page's own table (tools/studio_opts.py makes
+  RATIO and times, KICK SWITCH, the drums THRU the chain); the number asked says which page answers a knob (a drum's, or 64 and over: ui/page.h's door;
+  the others the page of before), never what is on the screen; raw numbers, their words in the page's own table (tools/studio_opts.py makes
   app/site/editor_opts.js: OPTS for the older firmwares, OPTN for this one). The effect in hand moves along the chain by knob 6. 104 bytes of the FM-1's.
 - **One page for three firmwares**: editor.js asks and shows what each says; editor_now.js (new) holds the pages of this one, the eight buttons, their tabs,
   the P row, MORE, SPLIT with its B LEVEL, the 64 patterns and MOTION pinned beside the FM-1's own; a firmware of before (no 0xC5, or BEGINNER in it) gets the
@@ -40,6 +41,11 @@
   falls copies nothing. A picture's name is the manual's (`shot man_NAME.png`); a page's words changed: its picture's too. tests/site_words.sh: no picture named that
   isn't there, none there that no page shows. Another build's: `LB_HOST=PATH`. home_seq.png and its scenario are gone: the front page's GO HARD is
   the manual's seq-bar, FLEXOR's four to the floor with the snare, the hat and the clap. Taken on 25 Dec 2026 with step S6a's build (its new FM-1): once more after its merge.
+- **The whole site, walked** (25 Dec 2026, tests/site_page.mjs SITE: by hand, before a release): each of its 16 pages at 1280 and 390 px, no error on the console,
+  nothing wider than the screen, every picture there, every link on it followed, its place on the page too. The site is built as the CI does: `./build.sh --web
+  --release X` (Emscripten), `./build.sh --release X`, `python3 base/tools/make_site.py app app/build/loaf-breaker-X.fwsc X SITE`, `python3 tools/site_style.py
+  SITE`. **The emulator didn't build** since 24 Dec: ui/page.c's scenario commands named the framing check's variables, which the browser's build hasn't
+  (`PLAT_WEB`), and the CI builds it at a release alone. tests/web_build.sh (in tools/ci_rest.sh) reads the same code with the plain compiler, half a second, at every push.
 - **Back to an older LOAF BREAKER** (app/site/older.html, older.js; site_style.py `older`, the Install page once the atelier has taken its copy: install/#older):
   the site had no way back but the GitHub list and a terminal. The steps (a backup, AUTO SAVE off, the .fwsc from the releases), a file chosen, checked as the
   site's own and put in by the installer's `run()` under its own identity, as the atelier's; beside it what an older version reads of today's saves, measured
