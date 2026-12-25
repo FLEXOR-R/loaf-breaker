@@ -1,0 +1,21 @@
+# LOAF BREAKER (25 Dec 2026, TEST 3 played as a stranger: a new FM-1, LOAF_FRESH=1, and only the names on the buttons): what one of them
+# would have stopped at. CHAOS lights 40 % on a new FM-1 and nothing plays, its CHS key off: the one line that says why is to be read, as
+# FX's and SPLIT's (it was the darkest grey of the screen).
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/stranger3.txt app/build/scenarios
+wait 4200
+tap PLAY
+wait 900
+texts
+go CHAOS
+wait 3000
+card K1 CHAOS=40%
+expect chsw 0
+expect_text OFF BY THE CHS KEY
+# (the T of THE, against the black beside it)
+expect_lum 178 95 175 95 110
+turn K1 1
+wait 300
+texts
+wait 300
+expect chsw 1
+expect_no_text OFF BY THE CHS KEY

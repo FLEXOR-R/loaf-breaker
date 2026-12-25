@@ -1732,7 +1732,7 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
         cv_begin(240, y + 36, C_BLACK);
         if (!r) {
             cv_text(4, 0, &FONT_XS, t, C_GRAY);
-            cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : C_DIM);
+            cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : chaos_off ? C_HI : C_GRAY);   /* (why it is silent: read) */
         }
         for (i = 0; i < 16u; i++) {
             brk_step_t s, o;
