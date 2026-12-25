@@ -603,7 +603,7 @@ static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, li
         }
         for (i = 4 + dt; i < 230; i += dt) {
             cv_rect(i, 86 - (int32_t)h, 6, (int32_t)h, w ? C_DIM : C_HI);
-            h *= set.fx.dub_fb;
+            h *= brk_clampf(set.fx.dub_fb, 0.0f, 1.0f);
         }
         cv_rect(0, 86, 240, 1, C_LINE);
         if (w || !spc_lit())
