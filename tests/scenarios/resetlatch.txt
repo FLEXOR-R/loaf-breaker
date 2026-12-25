@@ -16,10 +16,11 @@ tap GLO
 wait 200
 turn SELECT -1 10
 wait 200
-turn K4 40 10
+texts
+turn K1 20 10
 wait 100
-expect_msg EVERYTHING
-turn K2 5 10
+expect_text EVERYTHING
+turn K4 5 10
 wait 100
 tap GLO
 wait 3500

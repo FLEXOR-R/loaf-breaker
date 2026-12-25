@@ -186,6 +186,7 @@ chaindrop
 brkchaindrop
 dropstyle
 resetall
+resetwhat
 resetlatch
 badslx
 slicekeep

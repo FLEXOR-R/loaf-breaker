@@ -337,7 +337,310 @@ static void reset_all(void)
 }
 
 #ifdef PLAT_HOST
-static int rs_cmd(const char *cmd, const char *a, const char *b) { (void)cmd, (void)a, (void)b; return 0; }
+/* a scenario's (host.c CMD[], PROBE[]; resetwhat): RESET byte by byte, on the eight saved structures (page.c sum_same's), the kick in hand put
+ * away in its memory first. rsw new: as they are now, a new FM-1's; rsw play: every setting an item names another value, and most of the
+ * others; rsw keep: as they are now, a much played FM-1's; rsw back N: since the keep, item N (RST_*) has put back all it names, as the new
+ * FM-1 has it, and moved not a byte of the rest; rsw back 8: nothing has moved. AUTO GAIN's own readings (kps old[3], old[5]) left out */
+static struct { const char *n; void *p; uint32_t len; } RW[8] = {{"set", &set, sizeof set}, {"kls", &kls, sizeof kls},
+    {"kx2", &kx2, sizeof kx2}, {"pats", &pats, sizeof pats}, {"steps", &steps, sizeof steps}, {"kmo", &kmo, sizeof kmo},
+    {"dx", &dx, sizeof dx}, {"kfxm", &kfxm, sizeof kfxm}};
+static uint8_t rw_new[8][32768], rw_was[8][32768];
+static uint16_t rw_own[8][32768];        /* (a byte's bits that are the item's; RW_NOT: not looked at) */
+#define RW_NOT 256u
+static uint32_t rw_n, rw_dull;           /* (the item's regions; those a new FM-1 and the played one have the same) */
+static void sk_code_set(uint32_t kn, uint32_t code);   /* (selk.c) */
+static void rw_mark(const void *p, uint32_t n, uint32_t bits)
+{
+    uint32_t i, j, dif = 0u;
+    for (i = 0; i < 8u; i++) {
+        uint32_t at = (uint32_t)((const uint8_t *)p - (const uint8_t *)RW[i].p);
+        if ((const uint8_t *)p < (const uint8_t *)RW[i].p || at + n > RW[i].len)
+            continue;
+        for (j = at; j < at + n; j++) {
+            rw_own[i][j] = (uint16_t)bits;
+            dif |= (uint32_t)(rw_new[i][j] ^ rw_was[i][j]) & bits;
+        }
+        rw_n += bits != RW_NOT;
+        if (bits != RW_NOT && !dif) {
+            rw_dull++;
+            printf("     %s %u, %u B: the same on both\n", RW[i].n, at, n);
+        }
+        return;
+    }
+    host_fails++;
+    printf("FAIL rsw: a region that is not saved\n");
+}
+#define RWM(x) rw_mark(&(x), sizeof(x), 255u)
+static void rw_item(uint32_t w)
+{
+    uint8_t *b = set.bkeys.bk;
+    uint32_t k, i;
+    for (k = 0; k < KICK_MEMS; k++) {
+        const void *at[] = {ksmem_at(k), klmem_at(k), kx_at(k), kxh_at(k), &kfxm.k[k], kx2_at(k), kpx_at(k), &set2.kwr[k], &set2.kps[k],
+                            kwv_at(k), kme_at(k), k2_at(k), set2.skxm[k]};
+        const uint32_t n[] = {KS_N, sizeof(kick_lab_t), 9u, 1u, sizeof kfxm.k[0], sizeof(kick_x2_t), sizeof(kick_px_t), sizeof(kick_wr_t),
+                              sizeof(kick_ps_t), sizeof(kick_wv_t), sizeof(kick_me_t), sizeof(kick_src_t), 4u};
+        if (w == RST_KICKS || (w == RST_KICK && k == set.kslot)) {
+            rw_mark(kmem_at(k), sizeof(kick_t) - 4u, 255u);
+            for (i = 0; i < sizeof n / sizeof n[0]; i++)
+                rw_mark(at[i], n[i], 255u);
+        }
+        if (w == RST_KEYS) {
+            rw_mark(kx_at(k), 2u, 255u);
+            rw_mark(kxh_at(k), 1u, 143u);
+            RWM(set2.skxm[k]);
+        }
+        rw_mark(&kmem_at(k)->volume, 4u, RW_NOT);   /* (every kick's one: set.kick.volume) */
+        rw_mark(&set2.kps[k].old[3], 1u, RW_NOT);
+        rw_mark(&set2.kps[k].old[5], 1u, RW_NOT);
+    }
+    if (w == RST_KICK || w == RST_KICKS || w == RST_KEYS) {   /* (the kick in hand: its memory's, just put away) */
+        rw_mark(&set.selk_asg, 2u, RW_NOT);
+        rw_mark(&set.selk_hi, 1u, RW_NOT);
+        rw_mark(set2.skx, 4u, RW_NOT);
+    }
+    if (w == RST_KICK || w == RST_KICKS) {
+        rw_mark(&set.kick, sizeof(kick_t) - 4u, RW_NOT);
+        rw_mark(set.ksyn, sizeof set.ksyn, RW_NOT);
+        rw_mark(&klab.cur, sizeof klab.cur, RW_NOT);
+        rw_mark(set.kbass, sizeof set.kbass, RW_NOT);
+        rw_mark(&set.csub, 3u, RW_NOT);      /* (kmorph, kmorph_to) */
+        rw_mark(set.keq, sizeof set.keq, RW_NOT);
+        rw_mark(set.kfx, sizeof set.kfx, RW_NOT);
+        rw_mark(set.kfxx, sizeof set.kfxx, RW_NOT);
+        rw_mark(set.kmbc, sizeof set.kmbc, RW_NOT);
+        RWM(pats.kfm_ok);
+    }
+    if (w == RST_DRUMS) {
+        RWM(set.pmem);
+        RWM(set.smem);
+        rw_mark(set.perc.v, sizeof set.perc.v, RW_NOT);   /* (the drums in hand: their memories', looked at in rs_cmd) */
+        rw_mark(set.pmore, sizeof set.pmore, RW_NOT);
+        RWM(set2.ohd);
+        RWM(set2.ohl);
+        RWM(set2.slab);
+        RWM(set2.sl_style);
+        RWM(set2.hlab);
+        RWM(set2.clab);
+        RWM(set2.hl_style);
+        RWM(set2.cl_style);
+    }
+    if (w == RST_MIX) {
+        RWM(set.fx);
+        RWM(set.mbc);
+        RWM(set.fxx);
+        RWM(set.brk_level);
+        RWM(set.kick.volume);
+        RWM(set.perc.volume);
+        RWM(set.drums_chain);
+        RWM(set.comp);
+        RWM(set.comp_ratio);
+        RWM(set.comp_att);
+        RWM(set.comp_rel);
+        RWM(set.duck);
+        RWM(set.duck_what);
+        RWM(set.duck_att);
+        RWM(set.duck_rel);
+        RWM(set.max_out);
+        RWM(set.click_gone);
+        RWM(set.rsv);
+        RWM(set2.bft);
+        RWM(set2.freso);
+        rw_mark(set2.ptest + 1, 5u, 255u);
+        rw_mark(set2.ptest + 8, 4u, 255u);
+        rw_mark(set2.ptest + 13, 4u, 255u);
+        RWM(set2.space);
+        RWM(pats.mem.fx_ok);
+    }
+    if (w == RST_KEYS) {
+        rw_mark(b + 1, 12u, 255u);
+        rw_mark(b + BK_PLAT, 1u, 255u);
+        rw_mark(b + BK_FTHRU, 1u, 255u);
+        rw_mark(b + 19, 4u, 255u);
+        rw_mark(b + BK_SEQ, 1u, 1u);     /* (FOLLOW) */
+        rw_mark(&set.rsv6[2], 1u, 4u);   /* (VNL's LATCH) */
+        RWM(set.pads);
+        RWM(set.keys);
+        RWM(set.slx);
+        RWM(set.half_mt_off);
+        RWM(set.vinyl);
+        RWM(set.ovl_pad);
+        RWM(set.rsv2);
+        RWM(set.ovl_amt);
+        RWM(set.ovl_rate);
+        RWM(set.ovl_sweep);
+        RWM(set.ovl_latch);
+        RWM(set.rsv6[0]);
+        RWM(set.skin);
+        RWM(set.wstyle);
+        RWM(set.bta_codec);
+        RWM(set.wzoom);
+        RWM(set.ezoom);
+        RWM(set.kfocus);
+        RWM(set.scrfx);
+        rw_mark(&set.sfx_kick, 4u, 255u);  /* (sfx_drop, sfx_len, sfx_on) */
+        RWM(set.leds);
+        RWM(kx2.selk);
+        rw_mark(kx2.rsv, K16_RSV, 255u);
+        rw_mark(kx2.rsv + RL_RSV, sizeof kx2.rsv - RL_RSV, 255u);
+        RWM(kx2.wk);
+        RWM(kx2.wks);
+        RWM(set2.oct);
+        RWM(set2.nte);
+        RWM(set2.hk4);
+        RWM(set2.kil_link);
+        RWM(set2.rollv);
+        RWM(set2.ptest[6]);
+        RWM(set2.cpu1);
+        RWM(dx.air);
+        RWM(dx.crk);
+        RWM(dx.crkt);
+    }
+}
+static void rw_play(void)                /* a much played FM-1: legal values all, as its pages leave them */
+{
+    static const uint8_t FX[BRK_FX_SLOTS] = {FXT_RING, FXT_DELAY, FXT_TAPE, FXT_PUNCH};
+    uint8_t *b = set.bkeys.bk;
+    uint32_t k, j, v;
+    for (k = 0; k < KICK_MEMS; k++) {    /* each kick: another's sound, two effects, SEL + K1-K4 on others */
+        kick_mem_go(k);
+        kick_copy_from((k + 7u) % KICK_MEMS);
+        for (j = 0; j < BRK_KFX_SLOTS; j++) {
+            brk_fx_slot_defaults(&set.kfx[j], j ? FXT_PUNCH : FXT_FLANGER);
+            set.kfx[j].on = 1u;
+            brk_fxx_defaults(&set.kfxx[j], set.kfx[j].type);
+            set.kmbc[j].thr[0] = 0.25f;
+        }
+        for (j = 0; j < 4u; j++)
+            sk_code_set(j, 8u + 11u * j + k % 3u);
+        kx2_at(k)->tok = 41u, kx2_at(k)->gate_len = 42u, kpx_at(k)->eq_g[0] = 43, kwv_at(k)->rsv = 1u, kme_at(k)->push = 44u;
+        set2.kwr[k].amt = 45u, k2_at(k)->roll = 46u, set.ksyn[2] = 47;
+    }
+    kick_mem_go(5u);
+    pats.kfm_ok = 2u;
+    for (v = 0; v < 3u; v++) {           /* the drums' memories one place along, a later one in hand */
+        perc_voice_t t = *perc_mem(v, 0u);
+        uint8_t x[PX_N];
+        memcpy(x, perc_xm(v, 0u), PX_N);
+        for (k = 0; k + 1u < PERC_MEMS; k++) {
+            *perc_mem(v, k) = *perc_mem(v, k + 1u);
+            memcpy(perc_xm(v, k), perc_xm(v, k + 1u), PX_N);
+        }
+        *perc_mem(v, k) = t;
+        memcpy(perc_xm(v, k), x, PX_N);
+        set.pslot[v] = (uint8_t)(3u + v);
+        *perc_voice(v) = *perc_mem(v, set.pslot[v]);
+    }
+    set2.ohd = 31u, set2.ohl = 41u;
+    memset(set2.slab, 20, sizeof set2.slab);
+    memset(set2.hlab, 20, sizeof set2.hlab);
+    memset(set2.clab, 20, sizeof set2.clab);
+    set2.sl_style = set2.hl_style = set2.cl_style = 1u;
+    for (k = 0; k < BRK_FX_SLOTS; k++) {
+        brk_fx_slot_defaults(&set.fx.slot[k], FX[k]);
+        set.fx.slot[k].on = 1u;
+        brk_fxx_defaults(&set.fxx[k], FX[k]);
+        set.mbc[k].thr[0] = 0.25f;
+    }
+    set.brk_level = 70u, set.kick.volume = 0.5f, set.perc.volume = 0.45f, set.drums_chain = 1u;
+    set.comp = 30u, set.comp_ratio = 5u, set.comp_att = 20u, set.comp_rel = 30u;
+    set.duck = 40u, set.duck_what = 1u, set.duck_att = 40u, set.duck_rel = 50u;
+    set.max_out = 7u, set.click_gone = 0x61u, set.rsv = 0x51u;
+    set2.bft = 1u, set2.freso = 30u;
+    set2.ptest[0] = XB_TAG, set2.ptest[1] = 5u, set2.ptest[2] = 2u, set2.ptest[3] = 1u, set2.ptest[4] = 1u, set2.ptest[5] = 1u;
+    set2.ptest[8] = set2.ptest[9] = set2.ptest[10] = 2u;
+    set2.ptest[11] = 1u, set2.ptest[12] = BMX_TAG, set2.ptest[13] = 41u, set2.ptest[14] = 61u, set2.ptest[15] = 71u, set2.ptest[16] = 3u;
+    memset(set2.space, 21, 3u);
+    set2.space[3] = 2u;
+    pats.mem.fx_ok = 2u;
+    b[1] = BKP_CUSTOM;                   /* the black keys CUSTOM, turned round; their settings, the layers */
+    for (j = 0; j < 11u; j++) {
+        b[2u + j] = BK_LAY[0][10u - j];
+        kx2.selk[j] = (uint8_t)(1u + BK_LAY[0][j]);
+    }
+    b[BK_BHALF] = 1u, b[14] = (uint8_t)(b[14] ^ 1u), b[BK_PLAT] = 0xA1u, b[BK_FTHRU] = 0xC1u, b[BK_SEQ] = 0xD1u, b[BK_BROLL] = 0xE1u;
+    memset(b + 19, 0x55, 4u);
+    set.half_mt_off = 1u, set.vinyl = 1u, set.ovl_pad = 3u, set.ovl_rate = 1u, set.ovl_sweep = 1u, set.ovl_latch = 1u, set.rsv6[0] = 1u;
+    memset(set.rsv2, 0x21, sizeof set.rsv2);
+    memset(set.ovl_amt, 33, sizeof set.ovl_amt);
+    set.pads.roll_level = 60u, set.pads.rnd_amount = 0.3f, set.pads.half_speed = 0.6f;
+    for (k = 0; k < BRK_KEYS; k++) {
+        set.keys[k].len = (uint8_t)(set.keys[k].len + 1u);
+        set.slx[k].level = 60u;
+    }
+    wk_fill();
+    set.skin = 0x83u, set.wstyle = 1u, set.bta_codec = 1u, set.wzoom = 2u, set.ezoom = 2u, set.kfocus = 1u;
+    set.scrfx = 30u, set.sfx_kick = 31u, set.sfx_drop = 32u, set.sfx_len = 33u, set.sfx_on = 2u;
+    set.leds[0] = 0xD3u, set.leds[1] = 2u, set.leds[2] = 1u, set.leds[3] = 2u;
+    kx2.rsv[HK4_RSV] = HK4_TAG | 2u;
+    set2.hk4 = 5u, set2.kil_link = 2u, set2.rollv = 1u, set2.ptest[6] = 1u, set2.cpu1 = 1u;
+    kx2.rsv[RL_RSV] = 0xA1u;
+    for (j = 1; j < 16u; j++)
+        kx2.rsv[RL_RSV + j] = (uint8_t)(1u + j % 11u);
+    set2.oct[0] = 3u, set2.oct[1] = 4u, set2.oct[2] = 5u, set2.oct[3] = 6u;
+    set2.nte[0] = NTE_TAG, set2.nte[1] = 24u + 7u, set2.nte[12] = 1u;
+    dx.air = 41u, dx.crk = 42u, dx.crkt = 43u;
+    /* what no item but EVERYTHING names: the tempo, the break, the patterns, the drops, CHAOS, SPLIT, BRK SEQ, KICK KEYS, SETUP */
+    set.tempo_x10 = 1500u, set.swing = 58u, set.gen.complexity = 0.3f, set.gen.anchor = 0.4f;
+    set.clk_out = 1u, set.pitch_keep = 2u, set.grain_ms = 33u, set.gate = 77u, set.snap = 2u, set.auto_save = 0u, set.kick_dj = 12;
+    set.drop_brk = 2u, set.drop_bars = 1u, set.drop_after = 3u, set.drop_crash = 44u, set.drop_style = 1u, set.drop_sweep = 1u;
+    set.drop_riser = 20u, set.drop_gap = 2u, set.drop_kick = 4u, set.brkv = BRKV_TAG | 1u, set.tut = 0xFEu, set.novice = 0u;
+    set.rsv6[2] = 5u;
+    set2.ch[0] = 2u, set2.ch[1] = 1u, set2.ch[2] = 1u, set2.ch[3] = 1u, set2.ch[4] = 2u, set2.ch[5] = 3u, set2.spk = 1u;
+    set2.bc[0] = 2u, set2.bc[1] = 3u, set2.bc[2] = 2u;
+    set2.pl[1] = set2.pl[0], set2.pl[1].st[0][0] = 0x11u, set2.pl_cur = 1u, set2.plpk = 1u;
+    set2.ptest[7] = 3u, set2.pbp[4] = 3u, set2.chn[0][0] = 2u, set2.chn[0][1] = 4u, set2.agm = AG_SET | 2u;
+    kx2.ch_tag = CH_TAG, kx2.chaos[0] = 30u, kx2.chaos[1] = 5u, kx2.chaos[2] = 20u, kx2.chaos[3] = 7u, kx2.ch_sw = CH_SW | 1u;
+    kx2.kkb[1].m[2] ^= 0x0101u, kx2.kkb_sel = 2u;
+    kx2.rsv[K16_RSV] = K16_TAG, kx2.rsv[K16_RSV + 1u] = 1u, kx2.rsv[K16_RSV + 2u] = 14u;
+    kfxm.spg[1] = 0x5555u, kfxm.spd[0] = 2u, kfxm.spl[0] = 71u, kfxm.spc = 1u, kfxm.bchn[0][0] = 2u;
+    for (k = 1; k < NPAT; k++) {
+        pats.p[k].lane[LANE_KICK] = (uint16_t)(0x1111u << (k & 3u));
+        pats.p[k].lane[LANE_SNARE] = 0x1010u;
+    }
+    steps.b[1][0] = 2u, steps.b[1][70] = 5u, steps.dm[1][0] = 2u;
+    dx.b[2][3][0] = 0x8001u;
+    fx_apply();
+}
+static int rs_cmd(const char *cmd, const char *a, const char *b)
+{
+    uint32_t w = (uint32_t)atoi(b), i, j, v, bad = 0u, seen = 0u, own = 0u;
+    if (strcmp(cmd, "rsw"))
+        return 0;
+    if (!strcmp(a, "play")) {
+        rw_play();
+        changed();
+        return 1;
+    }
+    kick_mem_go(set.kslot);              /* (put away) */
+    for (i = 0; i < 8u; i++) {
+        if (RW[i].len > sizeof rw_new[0])
+            host_fails++;
+        if (strcmp(a, "back"))
+            memcpy(!strcmp(a, "new") ? rw_new[i] : rw_was[i], RW[i].p, RW[i].len);
+    }
+    if (strcmp(a, "back"))
+        return 1;
+    for (i = 0; i < 8u; i++)
+        for (j = 0; j < 32768u; j++)
+            rw_own[i][j] = w == RST_ALL ? 255u : 0u;
+    rw_n = rw_dull = 0u;
+    rw_item(w);
+    for (v = 0; v < 3u && w == RST_DRUMS; v++)
+        bad += memcmp(perc_voice(v), perc_mem(v, *perc_slot(v)), sizeof(perc_voice_t)) != 0;
+    for (i = 0; i < 8u; i++)
+        for (j = 0; j < RW[i].len; j++) {
+            uint32_t o = rw_own[i][j], x = (rw_was[i][j] & ~o) | (rw_new[i][j] & o), z = ((const uint8_t *)RW[i].p)[j];
+            seen += o != RW_NOT;
+            own += o && o != RW_NOT;
+            if (o != RW_NOT && x != z && bad++ < 12u)
+                printf("FAIL rsw back %u: %s byte %u %s: %u, not %u\n", w, RW[i].n, j, o ? "not put back" : "moved", z, x);
+        }
+    bad += rw_dull;
+    host_fails += (int)bad;
+    printf("%s rsw back %u: %u regions, %u bytes put back, %u not moved, %u wrong\n", bad ? "FAIL" : "  ok", w, rw_n, own, seen - own, bad);
+    return 1;
+}
 static int rs_probe(const char *name, int *v)   /* (host.c PROBE[]) rst_ask: the five done, GLO waited for */
 {
     if (strcmp(name, "rst_ask"))
