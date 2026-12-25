@@ -16,7 +16,9 @@ expect page 3
 expect gpage 2
 expect_text THE MACHINE ITSELF
 expect_text GLOW 6
-expect_text VERSION DEV: 6 BREAKS
+# (between VERSION and the breaks, the build's own number: DEV here, 0.9.138 NEW 3 in the CI's)
+expect_text VERSION
+expect_text : 6 BREAKS
 expect ldimk 25
 expect llitk 2
 shot lights_page.png
