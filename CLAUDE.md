@@ -85,9 +85,10 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   whole and nothing removed exists: branch evo/a, draft LOAF BREAKER PERSO evo (evolution.md).
 - **The next LOAF BREAKER** (one for everybody, 62 pages, each button one row of tabs): built on branch `next` (pushed as perso/next) and its BLACK
   `next-black` (perso/next-black, made again from it each time, force-pushed). Each push of perso/next-black feeds the first card of the site's atelier,
-  where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B is out (24 Dec 2026, 22:10 UTC), and FLEXOR played it forty minutes on
-  one FM-1 that evening: its newer fm1-base, smaller stacks and rebuilt update loader hold on the machine. Its notes are on that branch
-  (docs/notes/evolution.md). dev takes it only when it is whole.
+  where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B: FLEXOR played it forty
+  minutes on one FM-1 on the evening of 24 Dec (its newer fm1-base, smaller stacks and rebuilt update loader hold on the machine). **TEST 2 is
+  out** (25 Dec 2026, 04:16 UTC; tags next-test2, next-test2-black: the kick's new menu, its engine repaired), not played yet. Its notes are on
+  that branch (docs/notes/evolution.md). dev takes it only when it is whole.
 
 ## Layout
 
