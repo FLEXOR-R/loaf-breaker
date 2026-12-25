@@ -248,8 +248,11 @@ static float ka_norm(uint32_t a)
         v = kick_knob_f(i);
     else if (!s->type || (s->type == FXT_DRIVE && i == 1))
         v = -1.0f;
-    else
+    else {
         v = i == 3 ? s->mix : s->p[s->type == FXT_DRIVE && i == 2 ? 1 : i];   /* (as main.c foot_norm: DRIVE's three as LFO's) */
+        if (s->type == FXT_EQ ? i < 3 : s->type == FXT_FLANGER && i == 2)
+            foot_bip = 1u;               /* (EQ's gains, FEEDBK: both ways, as every such card of EDIT: 25 Dec 2026) */
+    }
     ka_out(&w);
     return v;
 }

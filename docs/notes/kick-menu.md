@@ -26,7 +26,7 @@
     frame, drawn again as soon as a knob or a key changes the kick, playing too. A save's length of picture (`ezoom`, 750 MS on FLEXOR's) is kept and said at
     the bottom right, never over the Hz again; the "part edited" view (kfocus) isn't read. The knob in hand is said by the header alone.
     **FX1 and FX2 draw their effect** (`kfx_picture`, 25 Dec 2026: fx.c `x_plot`, as the FX button's pages, its MIX in it): the kick's picture has no effect in it, so
-    nothing turned there moved a pixel, where 0.9.138 had the curve. EMPTY and MB COMP: the kick (the three bands: with S4's COMP page). Not in the picture either, as before:
+    nothing turned there moved a pixel, where 0.9.138 had the curve. EMPTY, MB COMP (its three bands: with S4's COMP page) and switched off: the kick. Not in the picture either, as before:
     STACK's attacker (an amber line where it hands over), RUMBLE, REV BASS.
   - *A card that waits* (`KF[]`: from this address, so many, for this one): dim; turned, nothing moves and the foot says `DISTO FIRST` for 1.5 s. Each one was
     turned both ways and its samples compared (FLEXOR's KICK 4 9 12 17, a new FM-1's 4 and 6: none that waits is heard). SCREAM's HIT FADE TAME and D+ TAIL are

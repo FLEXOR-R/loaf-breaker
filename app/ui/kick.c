@@ -288,10 +288,10 @@ static int gl_page(void) { return KPQ(KP_GLUE); }
 static int ps_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_DENV; }
 static int po_page(void) { return ui.kpage >= KP_EQL && ui.kpage <= KP_EQH; }
 static int wv_page(void);
-static uint32_t kfx_k(void)              /* FX1's, FX2's slot, whose curve is the picture there: the kick's own has no effect in it; 0 the kick (25 Dec 2026) */
+static uint32_t kfx_k(void)              /* FX1's, FX2's slot, on, whose curve is the picture there: the kick's own has no effect in it; 0 the kick (25 Dec 2026) */
 {
-    uint32_t k = BRK_FX_SLOTS + (ui.kpos[6] & 1u), t = fx_sl(k)->type;
-    return ui.page == PG_KICK && ui.ksect == 6u && t != FXT_EMPTY && t != FXT_MBCOMP ? k : 0u;
+    uint32_t k = BRK_FX_SLOTS + (ui.kpos[6] & 1u);
+    return ui.ksect == 6u && fx_sl(k)->on && fx_sl(k)->type != FXT_MBCOMP ? k : 0u;
 }
 static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)) || kfx_k(); }
                                          /* (drawn in frequency; 9 Dec 2026: WAVE, its curves, not the kick in time) */
@@ -2729,26 +2729,23 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
         fq_dot(me_hz(m, j), (float)m->g[j], (char)('1' + j), j == (me_band & 3u));
     cv_oy -= 14;
 }
-static void kfx_picture(uint32_t k)      /* FX1, FX2: what the effect does, a tone in (dots) and out of it, or its response (fx.c x_plot, as the FX
-                                          * button's pages); grey, switched off */
+static void kfx_picture(uint32_t k)      /* FX1, FX2: what the effect does (fx.c x_plot, as the FX button's pages): a tone in (dots) and out of it,
+                                          * its MIX in, or its response, 0 dB in the middle */
 {
     const brk_fxslot_t *s = fx_sl(k);
-    float p[4], v, in, base;
-    int32_t x, y, b, py = 0;
-    memcpy(p, s->p, 3u * sizeof *p);
-    p[3] = s->mix;
-    for (x = 4; x < 4 + (int32_t)KV_W; x++) {
-        v = x_plot(s->type, x, p, fxx_of(k)->x, plat_ms(), &in, &base);
-        v = in > -1.5f ? in + (v - in) * p[3] : v;
-        y = KV_MID - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * 46.0f);
-        b = KV_MID - (int32_t)(base * 46.0f);
-        cv_rect(x, y < b ? y : b, 1, y < b ? b - y : y - b, s->on ? MB_DIM[1] : C_BLOCK);
+    float v, in, base;
+    int32_t i, py = 0;
+    _Static_assert(__builtin_offsetof(brk_fxslot_t, mix) == __builtin_offsetof(brk_fxslot_t, p) + 12u, "a slot's MIX: its fourth setting");
+    cv_oy += 14;
+    for (i = 0; i < (int32_t)KV_W; i++) {
+        v = x_plot(s->type, i + 4, (const float *)(const void *)((const uint8_t *)s + __builtin_offsetof(brk_fxslot_t, p)), fxx_of(k)->x, plat_ms(),
+                   &in, &base);
         if (in > -1.5f)
-            cv_rect(x, KV_MID - (int32_t)(in * 46.0f), 1, 1, C_GRAY);
-        if (x > 4)
-            cv_line(x - 1, py, x, y, s->on ? MB_COL[1] : C_GRAY);
-        py = y;
+            v = in + (v - in) * s->mix;
+        fq_col(i, base < 0.0f ? 24.0f * v - 12.0f : 18.0f * v, &py, 1u);
+        cv_rect(4 + i, fq_y(18.0f * in), in > -1.5f, 1, C_GRAY);
     }
+    cv_oy -= 14;
 }
 static const char *kp_words(void);       /* (kickpage.c: the few words beside KICK n, "" none) */
 static void kp_over(void);               /* (.. what is switched off, over the picture) */

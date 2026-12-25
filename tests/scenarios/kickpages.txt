@@ -353,6 +353,16 @@ pix keep
 turn K1 10 20
 wait 300
 pix other FX2_GAIN
+# (.. FLANGER's FEEDBK and EQ's three gains go both ways: their bars from the middle, as every such card of EDIT)
+turn PRESET 2 200
+wait 100
+expect kmid1 60
+expect kmid2 1075
+turn PRESET 3 200
+wait 100
+expect kmid0 1050
+expect kmid2 1050
+expect kmid3 50
 # MORE: K1 turned right after another knob says its setting at once (25 Dec 2026: the header kept the knob's word)
 pg PRESET 3
 more PUNCH_FX
