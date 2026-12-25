@@ -250,9 +250,5 @@
     BY KEY with SHR on no black key (the three layers looked at).
   - TEST 3 played as a stranger (25 Dec 2026): OFF BY THE CHS KEY was in C_DIM, the darkest grey, nobody read it: C_GRAY, as FX's and SPLIT's off lines. TWIST turned changed
     no letter: a hit it pitches or cuts is lit too now, with + or - under it (`ch_draw`). Scenario stranger3, a new FM-1 from its power-on.
-  - **YOURS on the styles' wheel** (25 Dec 2026, the same): PRESETS is the pattern on every other page, and one detent of it here lost the seven settings a hand had made (0.9.138 too), against
-    SPEC 1.2's rule 6 and unlike SPACE, the kick's PRESET and the drums' SOUND. What no style is, is kept as the wheel leaves it (`ch_own`, RAM: gone at a power-off, a restore, RESET) and has a
-    place of its own, just after the style it was made from (from none: before LIGHT): the next detent goes where it went before, one back finds it, to the byte. 120 slips
-    at random over the styles, the parts and the knobs: 102 lost something, none now. Scenarios stranger3, chaosplus (its detent back was the pure style's).
   - The GENERATOR breaks its rules one loop in four, not one bar (brk.c's `bar` counts loops): every FM-1 plays it so since the first day, FILL 50 as it came.
   - Scenarios chaos, chaosplus, brkcore (rewritten), chaoswhere, genpart (new). Host probes chmv chmv1 chmvk chsum (what CHAOS changes of the loop), gen0 .. gen3.

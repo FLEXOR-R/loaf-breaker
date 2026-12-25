@@ -77,18 +77,8 @@ expect chev 2
 expect chtg 0
 expect chwh 0
 expect chco 1
-# a detent back: YOURS, the ODD METER the hand had turned (25 Dec 2026); one more: ODD METER as it comes
 turn PRESET -1 40
 wait 100
-expect_msg CHAOS STYLE / YOURS
-expect chsty 2
-expect chev 2
-expect chtg 1
-expect chwh 2
-expect chco 3
-turn PRESET -1 40
-wait 100
-expect_msg CHAOS STYLE / ODD METER
 expect chsty 2
 expect chev 0
 turn K1 2 60

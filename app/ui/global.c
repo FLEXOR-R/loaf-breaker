@@ -1648,42 +1648,23 @@ static void chaos_turn(int i, int32_t d)
     app_say(CH_NAME[i], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-/* YOURS: the CHAOS the styles' wheel was turned away from (SPEC 1.2, rule 6: one detent of PRESETS lost it), a place more on the wheel, just after
- * the style it was made from (no style: before LIGHT), so the next detent goes where it went, and one back finds it; [9] that place + 1, 0: none */
-static uint8_t ch_own[10];
-static void chaos_style(uint32_t n)      /* (a style, or YOURS: both parts' settings at once) */
+static void chaos_style(uint32_t n)      /* (a style: both parts' settings at once) */
 {
-    const uint8_t *c = n < CH_STYLES ? CH_STYLE[n] : ch_own;
+    const uint8_t *c = CH_STYLE[n % CH_STYLES];
     chaos_on();
     memcpy(kx2.chaos, c, 4u);
     memcpy(set2.ch, c + 4, 4u);
     set2.ch[4] = (uint8_t)((set2.ch[4] & ~2u) | (c[8] ? 2u : 0u));
-    set2.ch[5] = (uint8_t)(n < CH_STYLES ? n + 1u : ch_own[9] - 1u);
+    set2.ch[5] = (uint8_t)(n % CH_STYLES + 1u);
     chaos_push();
     set_dirty = 1u;
-    app_say("CHAOS STYLE", n < CH_STYLES ? CH_STYLE_NAME[n] : "YOURS");
+    app_say("CHAOS STYLE", CH_STYLE_NAME[n % CH_STYLES]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static void chaos_preset_turn(int32_t d)
 {
-    uint8_t a[9];
-    uint32_t n = set2.ch[5] <= CH_STYLES ? set2.ch[5] : 0u, p, m;   /* (the style picked last, from 1; 0: none) */
-    if (kx2.ch_tag != CH_TAG)
-        memset(kx2.chaos, 0, sizeof kx2.chaos);
-    memcpy(a, kx2.chaos, 4u);
-    memcpy(a + 4, set2.ch, 4u);
-    a[8] = (uint8_t)(set2.ch[4] >> 1 & 1u);
-    if (!n || memcmp(a, CH_STYLE[n - 1u], sizeof a)) {   /* (no style's: a hand's, or a save's) */
-        memcpy(ch_own, a, sizeof a);
-        ch_own[9] = (uint8_t)(n + 1u);
-        p = n;
-    } else {
-        p = ch_own[9] - 1u;              /* (none: past them all) */
-        n = n - 1u + (n - 1u >= p);
-    }
-    m = CH_STYLES + (ch_own[9] != 0u);
-    n = (n + (d > 0 ? 1u : m - 1u)) % m;
-    chaos_style(n == p ? CH_STYLES : n - (n > p));
+    uint32_t n = set2.ch[5] && set2.ch[5] <= CH_STYLES ? set2.ch[5] - 1u : (d > 0 ? CH_STYLES - 1u : 0u);
+    chaos_style((n + (d > 0 ? 1u : CH_STYLES - 1u)) % CH_STYLES);
 }
 /* when FILL's move comes: by the SHR key (no black key has it: never), every so many bars, never */
 static void ch_comes(char *t)
@@ -1723,7 +1704,6 @@ static const char *ch_wait(uint32_t p, uint32_t k)   /* (as brk.c ch_apply reads
 }
 static void ch_turn(uint32_t p, uint32_t k, int32_t d) { chaos_turn((int)(p * 4u + k), d); }
 static int ch_presets(int32_t d) { chaos_preset_turn(d); return 1; }
-static void ch_load(void) { ch_own[9] = 0u; }   /* (a restore, RESET: YOURS isn't found again, as SPACE's) */
 /* the loop's 32 16ths as CHAOS plays them: each its role's letter and colour, full when CHAOS changed it (another slice than the break's own
  * there, rolled, pitched, cut short), cut in as many when rolled, under it an arrow when backwards, + or - when pitched up or down; over them
  * the style and whether it plays, FILL's: when it comes */
@@ -1788,7 +1768,7 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
     }
 }
 static const page_t CH_DOOR = {.say = CH_SAY, .part = CH_PART, .here = ch_here, .name = ch_name, .value = ch_value, .norm = ch_norm,
-    .wait = ch_wait, .turn = ch_turn, .presets = ch_presets, .load = ch_load, .draw = ch_draw};
+    .wait = ch_wait, .turn = ch_turn, .presets = ch_presets, .draw = ch_draw};
 
 /* BRK SEQ's door (ui/page.h, 24 Dec 2026): the row in hand is ui.plane, no part of its own */
 static const char *pl_dname(uint32_t p, uint32_t k) { (void)p; return pl_kname((int)k); }
