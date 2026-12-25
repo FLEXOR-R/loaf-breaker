@@ -581,7 +581,11 @@ static int spd_presets(int32_t d)
 }
 static int spd_clear(void) { return spc_flip(1); }
 static int spd_onoff(void) { return fx_mute ? 0 : spc_flip(0); }   /* (everything silent: they all come back first) */
-static void spd_load(void) { memset(&spc, 0, sizeof spc); }
+static void spd_load(void)
+{
+    memset(&spc, 0, sizeof spc);
+    memset(wheel_own, 0, sizeof wheel_own);   /* (RESET, FX AND MIX: YOURS and the pairs that were a save's aren't found again) */
+}
 static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, lit as it does; the echoes going away in time, the reverb behind them */
 {
     static const uint8_t S16[BRK_DUB_DIVS] = {2, 3, 4, 6};
