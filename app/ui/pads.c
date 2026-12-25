@@ -104,14 +104,15 @@ static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs)
 static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held sounds) */
 static int ntk_is(uint32_t j)            /* (key j an NTE key on any layer: its LATCH can always be undone) */
 {
-    uint16_t sd = bk_sel_dn, rd = bk_rec_dn;
-    int r;
     j %= 11u;
-    bk_sel_dn = bk_rec_dn = 0u;          /* (the layout's own function, whatever is held) */
-    r = bk_fn(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE;
-    bk_sel_dn = sd;
-    bk_rec_dn = rd;
-    return r;
+    return bk_plain(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE;
+}
+static void nte_text(uint32_t j, char *t)   /* (its NOTE: +7 ST) */
+{
+    int32_t n = ntk_note(j);
+    t[0] = n > 0 ? '+' : 0;
+    int_text(n, t + (n > 0));
+    text_cat(t, " ST");
 }
 static int ntk_on(uint32_t j) { return nte_cur == j % 11u; }
 static void ntk_key(uint32_t j, int dn)
@@ -681,12 +682,9 @@ static void pad_knob_value(int pad, int k, char *t)
         break;
     }
     case BKF_NTE:                        /* (8 Dec 2026: the NTE key touched last's) */
-        if (k == 0) {
-            int32_t n = ntk_note(nte_foc);
-            t[0] = n > 0 ? '+' : 0;
-            int_text(n, t + (n > 0));
-            text_cat(t, " ST");
-        } else
+        if (k == 0)
+            nte_text(nte_foc, t);
+        else
             text_cat(t, k == 1 ? NT_NAME[ntk_tgt(nte_foc)] : ntk_latch(nte_foc) ? "ON" : "OFF");
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */

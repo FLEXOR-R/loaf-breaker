@@ -38,13 +38,11 @@ expect bar_S2 4369   # (bar 1 written goes on)
 go SEL_BLACK
 wait 300
 expect opage 2
-key b8 down
-wait 100
-key b8 up
-wait 200
+turn K2 8 20   # (24 Dec 2026: by its knob: a key pressed there does its job too)
+wait 300
 expect bk_key 8
 expect selk 0
-turn K3 2 10   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
+bkto X2
 wait 300
 expect selk 17
 shot sk_page.png
@@ -90,11 +88,8 @@ expect kx2on 0
 go SEL_BLACK
 wait 200
 expect opage 2
-key b8 down
-wait 100
-key b8 up
-wait 200
-turn K3 -2 10   # (K3 in the grid's order: BREAK, LIVE, KICK, SCULPT, DRUMS; 4 Dec 2026)
+expect bk_key 8
+bkto OWN
 wait 300
 expect selk 0
 go PERFORM

@@ -971,18 +971,6 @@ static void input(void)
                 btn &= ~(1u << b);
                 continue;
             }
-            if (ui.page == PG_OVL && BK_SL_PAGE && !pg_on()) {   /* (5 Dec 2026, FLEXOR: "que les octaves fonctionnent de la même façon
-                                          * sur sel black et rec"): on ARP › SEL BLK / REC BLK, OCT- / OCT+ pick themselves,
-                                          * as a black key there does; the pitch and their functions untouched */
-                if (h && !(oct_prev >> o & 1u)) {
-                    ui.bk_sel = (uint8_t)(11u + o);
-                    bk_say();
-                    ui.redraw |= RG_BLOCKS | RG_FOOT;
-                }
-                oct_v &= (uint8_t)~(1u << o);
-                btn &= ~(1u << b);
-                continue;
-            }
             if (h && !(oct_prev >> o & 1u)) {
                 bk_sel_dn &= (uint16_t)~(1u << (11u + o));
                 bk_rec_dn &= (uint16_t)~(1u << (11u + o));
@@ -1130,14 +1118,6 @@ static void input(void)
     for (i = 0; i < 11u; i++)
         if (kdn >> BK[i] & 1u && pg_black(i))
             kdn &= ~(1u << BK[i]);       /* (a door's: the key does no more) */
-    if (!pg_on() && ui.page == PG_OVL && ((ui.opage >= 1u && ui.opage <= 2u) || ui.opage == 7u)) {   /* (0.9.93: REC BLK too) LOAF BREAKER: ARP › BLACK KEYS (0.9.49: and SEL KEYS): a black key
-                                          * picks itself (what was held lets go as ever; nothing new starts) */
-        for (i = 0; i < 11u; i++)
-            if (kdn >> BK[i] & 1u)
-                bk_pick(i);
-        for (i = 0; i < 11u; i++)
-            kdn &= ~(1u << BK[i]);
-    }
     for (i = 0; i < 11u; i++)            /* (0.9.49, FLEXOR: a black key pressed with SEL held or locked: its SEL KEYS
                                           * function until it is let go, when it has one) */
         if (kdn >> BK[i] & 1u) {
@@ -2245,7 +2225,7 @@ static void draw_help(void)
             for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
                 cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
-        x = bk_preset() == BKP_FLEXOR ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        x = ky_loaf() ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
             if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
                 x = cv_text(cv_text(x, 57, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 57, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
@@ -2275,8 +2255,6 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return -1.0f;
     if (ui.page == PG_CHAOS)
         return i == 0 || i == 2 ? (float)kx2.chaos[i] * 0.01f : -1.0f;
-    if (ui.page == PG_OVL && !ui.opage && i == 0)
-        return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
     if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
         return set.fx.wet;
     if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
@@ -2347,19 +2325,15 @@ static const char *knob_name(int i)
                                              {"CHAIN", "STEP", "PATTERN", MS_THEN ? "THEN" : ""},   /* (8 Dec 2026: CHAIN) */
                                              {"CHAIN", "STEP", "BRK PAT", ""}};   /* (BRK CHAIN) */   /* (0.9.50: SONG › BREAK) */
     static const char *const KN_FILL[4] = {"SWING", "FOLLOW", "", ""};   /* (3 Dec 2026: BREAK ROWS gone, FOLLOW on K2) */   /* (LOAF BREAKER: GROOVE; 0.244 FILL gone) */
-    static const char *const KN_BK[3][4] = {{"PRESET", "KEY", "EFFECT", ""}, {"", "KEY", "SEL +", LAY_REC1 ? "" : "REC MODE"},
-                                              {"", "KEY", "KIND", "VALUE"}};   /* (ARP's
-                                      * BLACK KEYS, MORE) */
     static const char *const KN_LIGHTS[4] = {"GLOW", "PULSE", "PULSE ON", "STYLE"};   /* (0.9.57: SYSTEM › LIGHTS) */
     static const char *const AS_KNOB[2][4] = {{"SEL+K1", "SEL+K2", "SEL+K3", "SEL+K4"}, {"REC+K1", "REC+K2", "REC+K3", "REC+K4"}};
-    static const char *const KN_RB[4] = {"", "KEY", "REC +", ""};   /* (0.9.93: REC BLK) */
     static const char *const HK_KNOB[4] = {"HOME K4", "", "", ""};
     const page_t *x = pg_on();
     if (x) {
         const char *n = x->name(pg_part(), (uint32_t)i);
         return n ? n : "";
     }
-    const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] : ui.page == PG_OVL && ui.opage == 7u ? KN_RB[i] : ui.page == PG_OVL && ui.opage ? KN_BK[(ui.opage - 1u) % 2u][i] :
+    const char *name = ui.page == PG_OVL && ui.opage == 6u ? MS_KNOB[i] : ui.page == PG_OVL && ui.opage == 5u ? MO_KNOB[i] : ui.page == PG_OVL && ui.opage == 4u ? HK_KNOB[i] : ui.page == PG_OVL && (ui.opage == 3u || ui.opage == 8u) ? AS_KNOB[ui.opage == 8u][i] :
                        ui.page == PG_GLOBAL && ui.gpage == GP_FILL ? KN_FILL[i] : ui.page == PG_GLOBAL &&
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
@@ -2373,16 +2347,10 @@ static const char *knob_name(int i)
         name = LN[ui.mpage ? ui.mpage - 1u : 0u][i & 3];
     }
 #endif
-    if (ui.page == PG_OVL && !ui.opage && i == 2)
-        name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_SPLIT)
         name = SPLIT_NAME[i + (i > 1) * 2];  /* (8 Dec 2026: SPLIT, SPLIT+) */
     if (ui.page == PG_CHAOS)
         name = CH_NAME[ui.chpg * 4u + (uint32_t)i];           /* (0.9.95: CHAOS+; BRKCORE) */
-    if (ui.page == PG_OVL && !ui.opage && i == 3 && ovl_last == OV_RISE)
-        name = "RETURN";                 /* (0.9.95: RISE's sweep back, no LATCH) */
-    if (ui.page == PG_OVL && ui.opage == 1u && i == 3 && bk_fn(ui.bk_sel) == BKF_ARP)
-        name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
     if (ui.page == PG_FX)            /* the focused slot's effect: its settings, then MIX */
@@ -2512,7 +2480,7 @@ static void draw_foot(const brk_status_t *st)
         int on = f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
-        cv_text(x + (20 - text_w(&FONT_T, BKF_NAME[f])) / 2, 1, &FONT_T, BKF_NAME[f], on ? C_BLACK : C_GRAY);
+        bk_box(x, 0, 14, f, i, on ? C_BLACK : C_GRAY);
     }
     for (i = 0; i < 4u; i++) {
         const char *name = knob_name((int)i);
@@ -3164,7 +3132,7 @@ void app_frame(void)
     }
     {                                    /* (1 Dec 2026: BRK SEQ's short wave, its grid and its foot in or out: all again) */
         static uint8_t last_pl;
-        uint8_t tp = (uint8_t)(PL_PAGE ? 1u : BK_PAGE ? 2u : 0u);
+        uint8_t tp = PL_PAGE;
         if (tp != last_pl)
             ui.redraw |= RG_WAVE | RG_BLOCKS | RG_FOOT;
         last_pl = tp;

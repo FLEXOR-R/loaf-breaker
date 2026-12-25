@@ -7,10 +7,8 @@ layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the
 go BLACK
 wait 300
 expect opage 1
-key b8 down
-wait 100
-key b8 up
-wait 200
+turn K2 8 20   # (24 Dec 2026: by its knob: a key pressed there does its job too)
+wait 300
 expect bk_key 8
 expect bk_fn 14
 bkto SDR
@@ -37,12 +35,9 @@ expect subdrv -1
 go BLACK
 wait 300
 expect opage 1
-key b9 down
-wait 100
-key b9 up
+turn K2 1 20
 wait 200
-bkto SUB
-wait 200
+bkput 10 SUB   # (24 Dec 2026: off the grid, a key a save gave it plays on)
 expect bk_fn 14
 tap HOME
 wait 300

@@ -214,8 +214,6 @@ static uint32_t pg_lay(void)
         return ROW[pg_row()].lay;
     if (ui.page == PG_SEQ)
         return LY_GRID;
-    if (BK_PAGE)
-        return LY_W20;
     if (PL_PAGE)
         return LY_LIST;
     if (BMX_PAGE)

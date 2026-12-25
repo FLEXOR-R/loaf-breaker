@@ -201,6 +201,8 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
 #define KN_ALL "ALL KICKS"
 #define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
+#define KY_ITS "ITS OWN"                 /* (a key with SEL or REC: what it does without) */
+#define KY_FIRST "YOURS FIRST: K1"       /* (FUNCTION on CHOPPAH's or FLEXOR's keys, while YOURS holds the player's: it would be written over) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
 static const char *const RS_WHAT[8] = {"THIS KICK", "ALL KICKS", "THE DRUMS", "FX AND MIX", "KEYS AND KNOBS", "READY SCENES", "WIPE MEMORY",

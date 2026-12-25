@@ -421,6 +421,11 @@ static uint32_t bk_preset(void)          /* the preset in use (0.9.23, FLEXOR: B
         return BKP_CHOPPAH;
     return set.bkeys.bk[1];
 }
+static uint32_t bk_plain(uint32_t j)     /* key j's own in the layout in use, no layer (0..10) */
+{
+    uint32_t p = bk_preset(), f = set.bkeys.bk[2u + j];
+    return p != BKP_CUSTOM ? BK_LAY[p][j] : f < BKF_N ? f : BK_LAY[0][j];
+}
 static uint32_t selb_fn(uint32_t j);     /* (0.9.49: its SEL layer's, below) */
 static uint16_t bk_sel_dn;               /* (0.9.49: the black keys pressed with SEL, their SEL function: bit j) */
 static uint32_t recb_fn(uint32_t j);     /* (0.9.93: its REC layer's, below) */
@@ -430,7 +435,6 @@ static uint32_t bk_fn(uint32_t j)        /* black key j's (0..10) function (0.9.
                                           * function, when it has one; 2 Dec 2026: 11 OCT-, 12 OCT+ with SEL or REC, BKF_N
                                           * none) */
 {
-    uint32_t p = bk_preset(), f;
     if (j == 11u || j == 12u) {
         if (bk_sel_dn >> j & 1u && selb_fn(j))
             return selb_fn(j) - 1u;
@@ -443,10 +447,7 @@ static uint32_t bk_fn(uint32_t j)        /* black key j's (0..10) function (0.9.
         return selb_fn(j) - 1u;
     if (bk_rec_dn >> j & 1u && recb_fn(j))
         return recb_fn(j) - 1u;
-    if (p != BKP_CUSTOM)
-        return BK_LAY[p][j];
-    f = set.bkeys.bk[2u + j];
-    return f < BKF_N ? f : BK_LAY[0][j];
+    return bk_plain(j);
 }
 static void bk_defaults(void)
 {
