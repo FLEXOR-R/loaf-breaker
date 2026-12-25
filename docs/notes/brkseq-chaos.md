@@ -248,5 +248,7 @@
     there puts it out). PRINT is gone.
   - The line under the tabs: PRESETS: the style picked last, ON / OFF / OFF BY THE CHS KEY; on FILL when it comes: COMES: EVERY 4 BARS, COMES: THE SHR KEY, or NEVER: K2, where EVERY is OFF, or
     BY KEY with SHR on no black key (the three layers looked at).
+  - TEST 3 played as a stranger (25 Dec 2026): OFF BY THE CHS KEY was in C_DIM, the darkest grey, nobody read it: C_GRAY, as FX's and SPLIT's off lines. TWIST turned changed
+    no letter: a hit it pitches or cuts is lit too now, with + or - under it (`ch_draw`). Scenario stranger3, a new FM-1 from its power-on.
   - The GENERATOR breaks its rules one loop in four, not one bar (brk.c's `bar` counts loops): every FM-1 plays it so since the first day, FILL 50 as it came.
   - Scenarios chaos, chaosplus, brkcore (rewritten), chaoswhere, genpart (new). Host probes chmv chmv1 chmvk chsum (what CHAOS changes of the loop), gen0 .. gen3.

@@ -122,6 +122,9 @@
     ground's). Scenario mixpairs, every pair.
   - **A card that would do nothing waits**: BRK MIX's K1-K3 while WHEN is OFF (WHEN FIRST; the BMX key held turns them all the same), DUCK's RELEASE and TAKES (DUCK FIRST),
     CROSS's three (AMOUNT FIRST), LEVELS' FX while no effect is on (NO EFFECT ON). TAKES, WHEN, FILTERS have no bar: they are lists.
+  - **MASTER's FILTERS and RESO don't wait, they say so** (25 Dec 2026, TEST 3 played as a stranger): they are HOME's two filters', and while BRK FLT and DRUM FLT are both OFF not a
+    sample moves; they stay turnable (made ready for the next sweep, as SPLIT's B is), the card has the value and the header reads HOME FILTERS ARE OFF (words.c `MA_FLT`). DUCK's
+    picture keeps four rows of ground over the keys' strip (`dk_pic` RH 98: its last bar stood a pixel over it). Scenario stranger3.
   - Pictures: LEVELS' four faders and their meters, FX's five lights (the four slots, SPACE); BRK MIX's faders from 0 dB, an empty one says OFF; DUCK the drums, the break, its lows
     over one kick at this tempo, what each gives up in red, the snare or the hat left alone standing; CROSS a kick over 300 ms; MASTER COMP and its meter, IN (app.c `meter_in`,
     the level that reaches the last limiter), the ceiling, OUT, the four kinds, RESO.
@@ -150,4 +153,9 @@
   - **The rooms' values were raised after a measure** (AMEN14 175, FLEXOR's save, the kicks held out; the room alone against the break in the break's quietest quarter): by the SPEC's guesses ROOM -24.6 dB, SNARE ROOM -24.1, HAT DUB -22.4, SNARE DUB
     -17.8: nobody hears that. ROOM's REVERB 28 to 60, SNARE ROOM's 46 to 70, HAT DUB's ECHO 40 to 60, SNARE DUB's 56 to 66, and what TAKES picks goes in twice as strong (`spc_push`, x 2: a few hits a bar, the rest of
     the break covers what rings): all seven are 8 to 13 dB under. In FLEXOR's own mix (BREAK 55, KICK 100) their kick is 17 dB over the break and covers any room: it is heard in a KIL. To be judged by FLEXOR on the TEST.
+  - **Measured again on a new FM-1** (25 Dec 2026, TEST 3 played as a stranger: AMEN10 135 at 170, its own mix, the kick 12 dB over the break; third octaves by 23 ms, the share of them that
+    moves by more than 1.5 dB): SNARE ROOM 4.1 %, ROOM 0.7, SNARE DUB 0.6, HALL 0.2, DUB and KICK HALL 0.1, HAT DUB 0.0, where ARP's sixteen effects move 27 to 94 %: **with the kick on, six rooms
+    of seven aren't heard** (the break alone: 5 to 35 %). A stranger turns seven presets and hears nothing. Proposal, left to FLEXOR and measured on a build of its own: twice the gain in `spc_push` and
+    HALL 44, DUB 60 / 20, SNARE ROOM 60, SNARE DUB 70 / 20, KICK HALL 44, HAT DUB 90 / 16: 1.2 to 8.3 % with the kick, 20 to 44 without. Before a room has been saved, not after: the
+    four values are what is saved, and a table that moved would read them YOURS.
   - The Studio knows them by number: page 2, 0-3 the chain's slots, 4 and 5 the kick's, 6 SPACE (studio.c, tests/edxall.lst). Scenario spacesave; probes sproom, sp0-3, fxlit; command `spaceold a,b,c,d`.
