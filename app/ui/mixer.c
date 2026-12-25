@@ -80,8 +80,9 @@ static float mx_norm(uint32_t p, uint32_t k)
 }
 static const char *mx_wait(uint32_t p, uint32_t k)
 {
-    return p == M_LV ? k == 3u && !fx_some() ? SP_NOFX : 0 : p == M_BX ? k < 3u && !bmx_act() ? "WHEN FIRST" : 0
-         : p == M_DK ? k && !set.duck ? "DUCK FIRST" : 0 : p == M_CR && k && !xb_amt() ? "AMOUNT FIRST" : 0;
+    return nh(p == M_LV ? k == 3u && !fx_some() ? SP_NOFX : 0 : p == M_BX ? k < 3u && !bmx_act() ? NH_WHEN : 0
+              : p == M_DK ? k && !set.duck ? NH_DUCK : 0 : p == M_CR ? k && !xb_amt() ? NH_AMOUNT : 0
+              : k > 1u && set.fx.dj > -0.01f && set.fx.dj < 0.01f && !set.kick_dj ? NH_FLT : 0);
 }
 static void mx_turn(uint32_t p, uint32_t k, int32_t d)
 {
@@ -114,10 +115,7 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
     else
         set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
     mx_value(p, k, t);
-    if (p == M_MA && k > 1u && set.fx.dj > -0.01f && set.fx.dj < 0.01f && !set.kick_dj)
-        app_say(MA_FLT, "ARE OFF");      /* (made ready, not heard: which filters, and why; the card has the value) */
-    else
-        app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
+    app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
     changed();
 }
 

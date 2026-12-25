@@ -35,7 +35,8 @@ card K3 NOTE=F#1
 pg BODY 0
 wait 4500
 card K2 PITCH=46HZ_F#1
-waits K2 NOTE_SETS_IT:_BODY,_PITCH
+nh K2 -
+card K2 PITCH=46HZ_F#1
 shot site_kick_sub.png
 # TAIL: its modes, then another kick's attack on this one
 pg TAIL 0
@@ -68,7 +69,9 @@ tapkey b4
 wait 500
 offs DST 24
 shot site_kick_off.png
-turn K4 1 20
+nh K4 OFF_BY_THE_DST_KEY
+offs DST 24
+tapkey b4
 wait 300
 offs - -
 # DIST, XSUB: in frequency

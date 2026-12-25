@@ -235,7 +235,7 @@ static float kd_norm(uint32_t p, uint32_t k) { (void)p; return k > 1u ? home_nor
 static const char *kd_wait(uint32_t p, uint32_t k)   /* (LATCH: OFF, the keys are slices; CHAIN, a key stays in by itself) */
 {
     (void)p;
-    return k || (kk_mode && kk_mode != 4u) ? 0 : kk_mode ? KK_KEEPS : KK_FIRST;
+    return k || (kk_mode && kk_mode != 4u) ? 0 : kk_mode ? KK_KEEPS : nh(NH_KK);
 }
 static void kd_turn(uint32_t p, uint32_t k, int32_t d)
 {

@@ -1,34 +1,50 @@
-# KICK, the cards that wait (24 Dec 2026, evo SPEC 2.0, 2.2, S2): a card whose knob would change nothing one can hear is dim, turned it moves
-# nothing of what is saved, and the foot names the one that comes first; that one above 0, it works. `waits K2 WORDS`: turned both ways, what is
-# saved compared (- : it works, and moves). SCREAM's HIT FADE TAME and D+ TAIL never wait: heard with SCREAM, with DISTO at OFF. Two cards show
-# what is heard and not their knob: the SUB's PITCH once a NOTE is set, the PUNCH's (and the GRIT's) in MODE CLEAN
+# KICK, A KNOB TURNS (25 Dec 2026, FLEXOR, on version 3: "même si ça ne sert à rien de les bouger, si les paramètres de base ne sont pas activés,
+# je pense que ce serait quand même mieux de pouvoir y toucher. J'aime pas trop le délire des paramètres grisés"). `nh K2 WORDS`: the card is lit,
+# turned both ways what is saved moves, and the header's two small lines say its name, its value, NOT HEARD: WORDS, what is off or at 0 (-: it
+# is heard, nothing of the kind is said); that one above 0, it is heard. SCREAM's HIT FADE TAME and D+ TAIL are always heard, with SCREAM, with
+# DISTO at OFF. GREY, and the knob still, the foot says who decides in its place (`waits K2 WORDS`; -: it turns): the fall under an 808 at 100 %,
+# the PUNCH's and the GRIT's PITCH in MODE CLEAN. The SUB's PITCH with a NOTE set turns that note
 wait 4200
 pg ATTACK 0
 turn K1 -60
 wait 100
 card K1 LEVEL=0%
-waits K2 LEVEL_FIRST
-waits K3 LEVEL_FIRST
-waits K4 LEVEL_FIRST
+nh K2 LEVEL_IS_AT_0
+nh K3 LEVEL_IS_AT_0
+nh K4 LEVEL_IS_AT_0
+# the header's two lines, the four cards as they were: 1.5 s after the last detent
 texts
 turn K2 1
 wait 60
-expect_text LEVEL FIRST
+expect_text PITCH  4.6KHZ
+expect_text NOT HEARD: LEVEL IS AT 0
+card K2 PITCH=4.6KHZ
+expect title 1
+expect footsay 0
+wait 1200
+turn K2 1
+wait 1300
+expect title 1
+wait 300
+expect title 0
+texts
+wait 60
+expect_no_text NOT HEARD: LEVEL IS AT 0
 turn K1 10
-waits K2 -
-waits K3 -
-waits K4 -
+nh K2 -
+nh K3 -
+nh K4 -
 pg ATTACK 1
 turn K1 -60
 wait 100
-waits K2 LEVEL_FIRST
-waits K3 LEVEL_FIRST
-waits K4 LEVEL_FIRST
+nh K2 LEVEL_IS_AT_0
+nh K3 LEVEL_IS_AT_0
+nh K4 LEVEL_IS_AT_0
 turn K1 10
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 turn K4 10
-waits K4 -
+nh K4 -
 # a mode of the PUNCH: its own four, its DEPTH first
 pg PRESET 0
 turn K3 1
@@ -44,16 +60,16 @@ waits K2 808_SETS_IT:_ATTACK,_PUNCH
 pg ATTACK 1
 turn K1 -120
 wait 100
-waits K2 DEPTH_FIRST
-waits K4 DEPTH_FIRST
+nh K2 DEPTH_IS_OFF
+nh K4 DEPTH_IS_OFF
 turn K1 10
-waits K2 -
-waits K4 -
+nh K2 -
+nh K4 -
 pg BODY 1
-waits K1 -
-waits K2 -
+nh K1 -
+nh K2 -
 more PITCH
-waits K2 -
+nh K2 -
 pg ATTACK 1
 pg PRESET 0
 turn K3 -1
@@ -61,178 +77,192 @@ turn K3 -1
 pg DIST 5
 turn K1 -100
 wait 100
-waits K2 X_FREQ_FIRST
-waits K3 X_FREQ_FIRST
-waits K4 X_FREQ_FIRST
+nh K2 X_FREQ_IS_OFF
+nh K3 X_FREQ_IS_OFF
+nh K4 X_FREQ_IS_OFF
 turn K1 10
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 turn K4 -4
-waits K4 -
+nh K4 -
 turn K1 -100
 pg DIST 4
 card K1 TYPE=OFF
-waits K2 TYPE_FIRST
-waits K3 TYPE_FIRST
-waits K4 TYPE_FIRST
+nh K2 TYPE_IS_OFF
+nh K3 TYPE_IS_OFF
+nh K4 TYPE_IS_OFF
 turn K1 1
 wait 100
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 turn K4 -120
 wait 100
 card K4 MIX=0%
-waits K2 MIX_FIRST
-waits K3 MIX_FIRST
-waits K4 -
+nh K2 MIX_IS_AT_0
+nh K3 MIX_IS_AT_0
+nh K4 -
 pg TAIL 2
 card K1 GATE=OFF
-waits K2 GATE_FIRST
-waits K3 GATE_FIRST
+nh K2 GATE_IS_OFF
+nh K3 GATE_IS_OFF
 turn K4 3
-waits K4 -
+nh K4 -
 turn K1 1
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 # DISTO: DRIVE's TYPE, the shape's four, WAVE's, SUSTAIN; D+ TAIL never waits, nor SCREAM's three
 pg DIST 0
 card K4 DISTO=OFF
-waits K2 DISTO_FIRST
+nh K2 DISTO_IS_OFF
 pg DIST 1
-waits K1 DISTO_FIRST
-waits K2 DISTO_FIRST
-waits K3 DISTO_FIRST
-waits K4 DISTO_FIRST
+nh K1 DISTO_IS_OFF
+nh K2 DISTO_IS_OFF
+nh K3 DISTO_IS_OFF
+nh K4 DISTO_IS_OFF
 more WAVE
-waits K2 DISTO_FIRST
-waits K3 DISTO_FIRST
+nh K2 DISTO_IS_OFF
+nh K3 DISTO_IS_OFF
 more SUSTAIN
-waits K2 DISTO_FIRST
-waits K3 -
+nh K2 DISTO_IS_OFF
+nh K3 -
 pg DIST 2
 card K1 AMOUNT=OFF
-waits K2 -
-waits K3 -
-waits K4 -
+nh K2 -
+nh K3 -
+nh K4 -
 pg DIST 0
 turn K4 20
-waits K2 -
+nh K2 -
 pg DIST 1
-waits K1 -
-waits K2 -
-waits K3 -
-waits K4 -
+nh K1 -
+nh K2 -
+nh K3 -
+nh K4 -
 more SUSTAIN
-waits K2 -
+nh K2 -
 # BASS, END, LAST
 pg BODY 3
 turn K1 -120
 turn K3 -120
 wait 100
-waits K2 RUMBLE_FIRST
-waits K4 REV_BASS_FIRST
+nh K2 RUMBLE_IS_OFF
+nh K4 REV_BASS_IS_OFF
 more REV_BASS
-waits K2 REV_BASS_FIRST
+nh K2 REV_BASS_IS_OFF
 pg BODY 3
 turn K1 5
 turn K3 5
-waits K2 -
-waits K4 -
+nh K2 -
+nh K4 -
 more REV_BASS
-waits K2 -
+nh K2 -
 pg TAIL 1
 card K2 FILTER=OFF
-waits K3 FILTER_FIRST
+nh K3 FILTER_IS_OFF
 turn K2 3
-waits K3 -
+nh K3 -
 pg DIST 6
 card K2 CLIP=OFF
-waits K3 CLIP_FIRST
-waits K4 CLIP_FIRST
+nh K3 CLIP_IS_OFF
+nh K4 CLIP_IS_OFF
 turn K2 1
-waits K3 -
-waits K4 -
+nh K3 -
+nh K4 -
 # the EQs: a band's FREQ and Q, its DB; BAND never
 pg EQ 0
 turn K4 1
 wait 100
-waits K2 DB_FIRST
-waits K3 DB_FIRST
-waits K1 -
+nh K2 DB_IS_AT_0
+nh K3 DB_IS_AT_0
+nh K1 -
 turn K1 6
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 pg EQ 1
-waits K2 DB_FIRST
-waits K3 DB_FIRST
+nh K2 DB_IS_AT_0
+nh K3 DB_IS_AT_0
 turn K1 6
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 pg EQ 2
-waits K2 DB_FIRST
-waits K3 DB_FIRST
+nh K2 DB_IS_AT_0
+nh K3 DB_IS_AT_0
 turn K1 6
-waits K2 -
-waits K3 -
+nh K2 -
+nh K3 -
 # MORE: what each setting's first knob holds back
 more STACK
-waits K3 ATTACK_FIRST
-waits K4 ATTACK_FIRST
+nh K3 ATTACK_IS_OFF
+nh K4 ATTACK_IS_OFF
 more TOK
-waits K3 LEVEL_FIRST
-waits K4 LEVEL_FIRST
+nh K3 LEVEL_IS_OFF
+nh K4 LEVEL_IS_OFF
 turn K2 10
-waits K3 -
-waits K4 -
+nh K3 -
+nh K4 -
 turn K2 -60
 more DRIVE_ENV
-waits K3 MODE_FIRST
-waits K4 MODE_FIRST
+nh K3 MODE_IS_OFF
+nh K4 MODE_IS_OFF
 more CLEAN
-waits K4 MORPH_FIRST
+nh K4 MORPH_IS_AT_0
 more SUB_FX
-waits K3 EFFECT_FIRST
-waits K4 EFFECT_FIRST
+card K3 -
+card K4 -
 turn K2 1
-waits K3 -
-waits K4 -
+nh K3 -
+nh K4 -
 more PUNCH
-waits K2 -
+nh K2 -
 pg ATTACK 1
 turn K1 -60
 more PUNCH
-waits K2 PUNCH_FIRST
+nh K2 PUNCH_IS_AT_0
 pg ATTACK 1
 turn K1 20
-# GLIDE: a step with a note of its own first
+# GLIDE: from a step's own note to the next one's
 more PITCH
-waits K3 A_STEP'S_NOTE_FIRST:_SEQ,_HOLD_+_K1
-# what is heard: a NOTE set, the SUB's PITCH is that note, TUNE with it; MODE CLEAN, the PUNCH an octave over it
+nh K3 NO_NOTE_IN_SEQ
+# the SUB's PITCH with a NOTE set: its Hz and that note, and it turns it, a semitone a detent, as NOTE's own card on BODY, PITCH; from the lowest
+# to the highest, never to OFF from here. MODE CLEAN: the PUNCH an octave over it
 pg BODY 0
 card K2 PITCH=42HZ_E1
-waits K2 -
+nh K2 -
 pg BODY 1
 turn K3 10
 wait 100
 card K3 NOTE=G#1
 pg BODY 0
 card K2 PITCH=52HZ_G#1
-waits K2 NOTE_SETS_IT:_BODY,_PITCH
-texts
+waits K2 -
+card K2 PITCH=49HZ_G1
 turn K2 1
-wait 60
-expect_text NOTE SETS IT: BODY, PITCH
+expect_msg PITCH / 52HZ G#1
 pg BODY 1
+card K3 NOTE=G#1
+pg BODY 0
+turn K2 -40
+wait 100
+card K2 PITCH=31HZ_B0
+pg BODY 1
+card K3 NOTE=B0
+pg BODY 0
+turn K2 40
+wait 100
+card K2 PITCH=117HZ_A#2
+pg BODY 1
+card K3 NOTE=A#2
+turn K3 -14
 turn K4 2
 pg BODY 0
 wait 600
 card K2 PITCH=58HZ_A#1
 shot kickwait_note.png
 pg ATTACK 1
-card K2 PITCH=92HZ
-waits K2 -
+card K2 PITCH=93HZ
+nh K2 -
 pg BODY 4
-waits K2 -
+nh K2 -
 pg TAIL 0
 turn K1 1
 wait 100
@@ -242,9 +272,14 @@ pg ATTACK 1
 wait 600
 card K2 PITCH=117HZ
 waits K2 CLEAN_SETS_IT:_TAIL
+texts
+turn K2 1
+wait 60
+expect_text CLEAN SETS IT: TAIL
+expect footsay 1
 shot kickwait_clean.png
 # (its DRIVE is heard as in any MODE: 24 Dec 2026)
-waits K4 -
+nh K4 -
 pg BODY 4
 card K2 PITCH=117HZ
 waits K2 CLEAN_SETS_IT:_TAIL

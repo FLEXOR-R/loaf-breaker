@@ -1,6 +1,6 @@
 # FX, SPACE (25 Dec 2026, S4, SPEC 2.5): the echo and the reverb on the break, kept with the settings. Off on an older save, SIZE 60; PRESETS its
 # eight ROOMS, each its ECHO TIME REVERB SIZE and what of the break it TAKES; turned finer it reads YOURS and is found again past the wheel's
-# end; TIME waits for ECHO, SIZE for REVERB. SAVEd, there and heard after a power-on. SEL + FX: out, and back as it was; SEL + REC: OFF, the
+# end; TIME with ECHO OFF, SIZE with REVERB OFF: they turn, the header says they aren't heard. SAVEd, there and heard after a power-on. SEL + FX: out, and back as it was; SEL + REC: OFF, the
 # same press within 4 s undoes it. LEVELS' FX fader and SEL + FX's silence reach it as they do the chain
 #   app/build/host/loaf-breaker_host tests/scenarios/spacesave.txt app/build/scenarios
 wait 4200
@@ -19,9 +19,13 @@ card K1 ECHO=OFF
 card K2 TIME=3/16
 card K3 REVERB=OFF
 card K4 SIZE=60%
-waits K2 ECHO_FIRST
-waits K4 REVERB_FIRST
+nh K2 ECHO_IS_OFF
+nh K4 REVERB_IS_OFF
+card K2 TIME=3/16
+card K4 SIZE=60%
 expect sp2 60
+expect sp0 0
+expect sp1 0
 
 # the rooms, one after the other; the wheel holds at both ends
 turn PRESET -1 60
@@ -203,7 +207,8 @@ wait 300
 texts
 wait 200
 expect_text FADER IS AT 0
-waits K1 THE_FX_FADER_IS_AT_0:_LFO
+nh K1 THE_FX_FADER_IS_AT_0:_LFO
+expect sp0 46
 tap PLAY
 wait 9000
 tap PLAY
@@ -228,7 +233,7 @@ expect_msg EFFECTS / MUTED
 pg SPACE
 wait 300
 expect sproom 3
-waits K3 EFFECTS_MUTED:_SEL_+_FX
+nh K3 EFFECTS_MUTED:_SEL_+_FX
 expect sp1 12
 press SEL
 wait 60

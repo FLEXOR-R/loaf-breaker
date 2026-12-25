@@ -34,7 +34,8 @@ wait 100
 expect peqoff 0
 expect pxlow 6
 expect pxmid -4
-# off, then PRE L's DB turned: on again, a dB more
+# off, then PRE L's DB turned: a dB more, off still, the header says why nothing is heard (25 Dec 2026, FLEXOR: a turn switches nothing by itself;
+# it put it back on until then); the key puts it back
 key b0 down
 wait 60
 key b0 up
@@ -46,7 +47,17 @@ turn SELECT 5 10   # (2 Dec 2026: PRE L M H in the EQ section)
 wait 300
 expect ksect 5
 expect kpage 22
+texts
 turn K1 1 60
 wait 200
+expect peqoff 1
+expect pxlow 7
+expect_text NOT HEARD: OFF BY THE PEQ KEY
+nh K1 OFF_BY_THE_PEQ_KEY
+key b0 down
+wait 60
+key b0 up
+wait 100
 expect peqoff 0
 expect pxlow 7
+nh K1 -

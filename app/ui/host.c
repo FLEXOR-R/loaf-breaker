@@ -98,6 +98,7 @@ static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of 
     uint32_t y = j / sizeof *l, k = set.kslot;
     if (s == MS_KICK && y < KICK_LAYERS) /* (a layer at 0, or whose place a mode has; SAW DEEP REESE without the SUB's TONE; its effect OFF) */
         return l[y].level < 0.005f || (y == KL_PUNCH && k2_mode(1u)) || (y == KL_CLICK && k2_mode(2u)) ||
+               (y == KL_SUB && f == 1u && b->note) ||   /* (its PITCH under a NOTE: that note's, 25 Dec 2026) */
                (f == 3u && k2_mode(0u) && k2_mode(0u) < KSM_GROWL) || (y == KL_GRIT && f == 9u && b->mode == KTM_CLEAN) ||
                (j % sizeof *l > 16u && !l[y].fx) || j % sizeof *l == 24u;   /* (its effect's second knob: hidden, kpreach says it) */
     return (s == MS_LAB && j == MKO(kick_lab_t, pre)) || (s == MS_SRC && j == MKO(kick_src_t, fix)) || (s == MS_PS && f >= MK_N) ||
@@ -356,6 +357,20 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             host_fails += (int)(bad || seen < 8000u);
             printf("%s objs same %s: %u bytes looked at, %u moved\n", bad || seen < 8000u ? "FAIL" : "  ok", b, seen, bad);
         }
+        return 1;
+    }
+    if (!strcmp(cmd, "slx")) {           /* slx K TYPE,LEVEL: slice K's (1-16) own effect (BRK_SLX_NAME[]) and level, as 0.9.138 set them, a key
+                                          * held + FX: no page of here has them (25 Dec 2026); slx K = TYPE,LEVEL: asked */
+        brk_slicefx_t *f = &set.slx[((uint32_t)atoi(a) - 1u) & 15u];
+        const char *q = b[0] == '=' ? c : b;
+        uint32_t y = (uint32_t)atoi(q), l = strchr(q, ',') ? (uint32_t)atoi(strchr(q, ',') + 1) : 100u;
+        if (b[0] == '=') {
+            host_fails += f->type != y || f->level != l;
+            printf("%s slice %s: type %u level %u\n", f->type != y || f->level != l ? "FAIL" : "  ok", a, f->type, f->level);
+            return 1;
+        }
+        f->type = (uint8_t)y, f->level = (uint8_t)l;
+        changed();
         return 1;
     }
     if (!strcmp(cmd, "bad_slx")) {       /* bad_slx N: the settings saved with every slice's effect type N (a byte no

@@ -827,7 +827,7 @@ static int ed_clip(uint32_t op, uint32_t what)
 }
 static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t c)
 {
-    uint8_t pg = ui.page, tp = ui.tpage, ch = ui.chpg, pl = ui.plane;
+    uint8_t pg = ui.page, tp = ui.tpage, ch = ui.chpg;
     if (kind == 9u)                      /* (9 Dec 2026: COPY 1 / PASTE 2 of a: 0 the kick, 1..3 a drum, 4 the drop) */
         return (op == 1u || op == 2u) && a <= 4u ? ed_clip(op, a) : 0;
     if (kind == 8u) {                    /* BRK SEQ: 1 a step (lane a, step b), 2 PRESETS c, 3 the FX row's effect a,
@@ -839,9 +839,7 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
         else if (op == 3u && a < PL_FXN)
             pl_fxsel = (uint8_t)a;
         else if (op == 4u && a <= PL_MIX && b < 4u) {
-            ui.plane = (uint8_t)a;
-            poly_turn((int)b, c);
-            ui.plane = pl;
+            (void)on_page((uint32_t)R_PL << 16 | a << 8 | b, c);
         } else if (op == 5u)
             pl_key();
         else if (op == 6u)
@@ -851,7 +849,7 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
         else
             return 0;
         if (op == 1u)
-            pl_changed();
+            pl_changed(0);
     } else if (kind == 1u) {             /* the black keys: 1 the key a, 2 key a of layer b given c (-2 its own, -1 none),
                                           * 3 the layout turned c */
         if (op == 1u && a < 13u) {
@@ -877,7 +875,7 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
     else if (kind == 4u && op == 1u && a < 4u && b < 3u) {   /* CHAOS: part b's knob a turned c */
         ui.page = PG_CHAOS;
         ui.chpg = (uint8_t)b;
-        chaos_turn((int)(b * 4u + a), c);
+        (void)page_turn(a, c);
     } else if (kind == 5u && op == 1u && a < SPT_CHANGE)   /* SPLIT: SPT_* a turned c */
         split_turn((int)a, c);
     else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */

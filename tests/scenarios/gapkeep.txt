@@ -1,7 +1,7 @@
 # LOAF BREAKER 0.9.26 (FLEXOR): what a drop's GAP keeps (BUILD's K4 GAP: its length): NOTHING (the silence, as before),
 # BREAK (the break plays on, the kick and the drums quiet), DRUMS, ECHOES (the sources quiet, the FX's reverb and delay
-# ringing on). ENV › DROP, SOUND K3 GAP KEEPS (24 Dec 2026; a track's DROP item's K4 until then): it waits for a GAP. Here a
-# beat, BREAK: kept in the gap alone. DROP 2 keeps its own, and its NEXT (the same byte) isn't touched by the turn.
+# ringing on). ENV › DROP, SOUND K3 GAP KEEPS (24 Dec 2026; a track's DROP item's K4 until then): with no GAP it moves and the
+# header says it isn't heard (25 Dec 2026; it waited until then). Here a beat, BREAK: kept in the gap alone. DROP 2 keeps its own, and its NEXT (the same byte) isn't touched by the turn.
 #   app/build/host/loaf-breaker_host tests/scenarios/gapkeep.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -10,10 +10,15 @@ at DROP 0
 turn ALGO 2 10
 wait 200
 at DROP 2
+texts
 turn K3 1 10
 wait 200
-expect footsay 1
-expect bgapm 0
+expect footsay 0
+expect_text NOT HEARD: NO GAP: BUILD, K4
+expect_text GAP KEEPS  BREAK
+nh K3 NO_GAP:_BUILD,_K4
+turn K3 -1 10
+wait 60
 turn ALGO 1 10
 wait 200
 turn K4 3 10

@@ -1,7 +1,7 @@
 # LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break): HOME › CHAOS, HOW MUCH.
 # The Slice Map heard on the break playing (kicks, snares, hats), then K1 CHAOS, K2 TWIST, K3 ROLLS, K4 SEED; SAVE keeps them through
-# a restart. (24 Dec 2026) MATH has no knob: a style brings it (PRESETS), CHAOS turned to OFF takes it out; TWIST and SEED wait
-# while nothing plays that they could change, and say so.
+# a restart. (24 Dec 2026) MATH has no knob: a style brings it (PRESETS), CHAOS turned to OFF takes it out; TWIST and SEED turn
+# like the others while nothing plays that they could change (25 Dec 2026, FLEXOR: no more greyed settings), and the header says it.
 #   app/build/host/loaf-breaker_host tests/scenarios/chaos.txt app/build/scenarios
 wait 4200
 expect rkick >0
@@ -15,20 +15,27 @@ at CHAOS 0
 expect page 13
 expect chpg 0
 shot chaos_off.png
-# nothing plays yet: TWIST, SEED say what comes first and move nothing
-sum keep
+# nothing plays yet: TWIST and SEED move, their value and why nothing of it is heard in the header (the foot, over the cards, says nothing)
 texts
 turn K2 1 10
 wait 60
-expect footsay 1
-expect_text CHAOS FIRST
+expect footsay 0
+expect_text NOT HEARD: CHAOS IS OFF: HOW MUCH, K1
+expect_text TWIST  PITCH
+expect chco 1
 turn K4 5 10
 wait 60
-sum same K2 K4 WAITING
+expect_text SEED  5
+expect cseed 5
+nh K2 CHAOS_IS_OFF:_HOW_MUCH,_K1
+nh K4 CHAOS_IS_OFF:_HOW_MUCH,_K1
+expect chaos 0
 turn K1 20 10
 wait 200
 expect chaos 40
-turn K2 3 10
+nh K2 -
+nh K4 -
+turn K2 2 10
 wait 60
 expect_msg TWIST / BOTH
 expect chco 3
@@ -36,6 +43,9 @@ turn K2 -3 10
 wait 60
 expect_msg TWIST / OFF
 expect chco 0
+turn K4 -5 10
+wait 60
+expect cseed 0
 turn K3 15 10
 wait 200
 expect crolls 30
@@ -63,7 +73,7 @@ expect chfl 2
 texts
 wait 1500
 expect_text ODD 5, ON
-# CHAOS down to OFF: MATH goes with it; what waits then: TWIST, and SEED (ROLLS is at 0 too)
+# CHAOS down to OFF: MATH goes with it; what isn't heard then: TWIST, and SEED (ROLLS is at 0 too)
 turn K1 -10 10
 texts
 wait 100
@@ -71,10 +81,8 @@ expect_no_text ODD 5
 expect chaos 0
 expect cmath 0
 expect chfl 0
-texts
-turn K4 1 10
-wait 60
-expect_text CHAOS FIRST
+nh K2 CHAOS_IS_OFF:_HOW_MUCH,_K1
+nh K4 CHAOS_IS_OFF:_HOW_MUCH,_K1
 wait 400
 turn K1 20 10
 wait 100

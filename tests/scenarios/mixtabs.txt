@@ -1,5 +1,6 @@
 # LFO, THE MIX (25 Dec 2026, S4, SPEC 2.6): LEVELS, BRK MIX, DUCK, CROSS, MASTER, four cards each: every one its own knob, its own words, to both
-# ends; what waits says for what and nothing moves (BRK MIX's three for WHEN, DUCK's for DUCK, CROSS's for AMOUNT, LEVELS' FX for an effect);
+# ends; what isn't heard turns too and the header says why (BRK MIX's three with WHEN OFF, DUCK's with DUCK OFF, CROSS's with AMOUNT OFF, LEVELS'
+# FX with no effect on: 25 Dec 2026, FLEXOR, no more greyed settings; no turn switches anything on);
 # DRUMS, in the picture as on the card; the pictures live while it plays; LFO held + K1-K4 LEVELS' four from any page, 5 % a detent
 #   app/build/host/loaf-breaker_host tests/scenarios/mixtabs.txt app/build/scenarios
 wait 4200
@@ -33,17 +34,30 @@ turn K3 -11 60
 turn K2 1 60
 card K1 BREAK=100%
 card K2 KICK=80%
-# FX: nothing goes through the chain yet; an effect on, it turns
-waits K4 NO_EFFECT_ON
-expect fxwet 100
+# FX: nothing goes through the chain yet: it turns, and says it isn't heard; an effect on, nothing more to say
+nh K4 NO_EFFECT_ON
+texts
+turn K4 -10 10
+wait 100
+expect_text FX  78%
+expect_text NOT HEARD: NO EFFECT ON
+card K4 FX=78%
+turn K4 9 10
+wait 100
+card K4 FX=96%
+expect fx_on 0
 pg FX1
 wait 200
-turn K1 1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
 wait 200
 expect fx_on 1
 pg LEVELS
 wait 200
-waits K4 -
+nh K4 -
 card K4 FX=96%
 turn K4 -60 10
 wait 100
@@ -59,9 +73,12 @@ tap LFO
 wait 4000
 at BRK_MIX
 cards
-waits K1 WHEN_FIRST
-waits K2 WHEN_FIRST
-waits K3 WHEN_FIRST
+nh K1 WHEN_IS_OFF
+nh K2 WHEN_IS_OFF
+nh K3 WHEN_IS_OFF
+card K1 KICK=0.0_DB
+card K2 SNARE=0.0_DB
+card K3 HAT=0.0_DB
 card K4 WHEN=OFF
 turn K4 1 60
 expect_msg BRK MIX WHEN / KICK PLAYS
@@ -96,8 +113,9 @@ at DUCK
 cards
 card K1 DUCK=OFF
 card K4 -
-waits K2 DUCK_FIRST
-waits K3 DUCK_FIRST
+nh K2 DUCK_IS_OFF
+nh K3 DUCK_IS_OFF
+card K1 DUCK=OFF
 turn K1 1 60
 card K1 DUCK=2%
 turn K2 -60 10
@@ -117,9 +135,10 @@ wait 4000
 at CROSS
 cards
 card K1 AMOUNT=OFF
-waits K2 AMOUNT_FIRST
-waits K3 AMOUNT_FIRST
-waits K4 AMOUNT_FIRST
+nh K2 AMOUNT_IS_OFF
+nh K3 AMOUNT_IS_OFF
+nh K4 AMOUNT_IS_OFF
+card K1 AMOUNT=OFF
 turn K1 1 60
 card K1 AMOUNT=5%
 turn K2 -20 60

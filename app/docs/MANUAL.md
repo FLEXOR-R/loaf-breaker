@@ -86,9 +86,10 @@ memory blank for it.
 - **The picture**, moving with the music: the mix scrolling past, the kick drawn as it sounds, a pattern's rows, a mixer.
 - **The parts**, in a row under it, where a tab has several.
 - **The black keys' row**: the eleven functions, lit while on.
-- **The cards**, K1–K4: a name, a value, a fader. A knob with nothing to do has no card. **A dimmed card waits for something**:
-  turn it and nothing moves, the screen says which knob comes first (DISTO FIRST). A framed card belongs to what you hold:
-  white, a black key; coloured, SEL or REC.
+- **The cards**, K1–K4: a name, a value, a fader. A knob with nothing to do has no card. **Every other knob turns**, whatever
+  is off: its value moves and is kept. If you can't hear it yet, the header says why while you turn (NOT HEARD: DISTO IS OFF): get a
+  sound ready in silence, then switch it on. A grey card is one where nothing can move: something else decides, and the screen says
+  what. A framed card belongs to what you hold: white, a black key; coloured, SEL or REC.
 
 ### A new FM-1
 
@@ -209,8 +210,9 @@ once. **Hold a key and it loops** until you let go, and the break goes on from w
 | K3 MODE | LOOP, PING-PONG, REVERSE, ONE SHOT |
 | K4 DECAY | Each repeat fades: OFF, then 25 ms … 2 s |
 
-The settings stay with that key and that break; its slice wears a dot. **SEL, the key still held**, puts them back. Black keys work
-on top: REV turns the loop round, a roll takes it over.
+The settings stay with that key and that break; its slice wears a dot. **SEL, the key still held**, puts the key back as
+new. An effect or a level given to one slice on an older version still plays (a tag on its slice, LV for a level): hold its key and it is
+named, LEVEL 44%, and SEL takes it off too. Black keys work on top: REV turns the loop round, a roll takes it over.
 
 ![Key 6 held: its loop, large, over its four settings](img/key-held.png "A key held")
 
@@ -656,7 +658,7 @@ FILTH, 14 TERROR + LIVE, 15 GRIT + LIVE, 16 REESE + HARD, 17 MOTOR + HAVEN, 18 G
 listens to the ones it hasn't heard yet, in silence. K1 ALL KICKS, their volume. K2 **AUTO GAIN**, OFF, A BIT, HALF, MOST: how much of that
 difference is taken off; the sound isn't touched. K4 THIS KICK, your own say on this one. (K3 TRIM is there on a kick MAKE made.)
 
-**MORE: the rest of what a kick can use.** K1 **SETTING** walks them, those this kick uses first, lit; K2–K4 are its knobs, and
+**MORE: the rest of what a kick can use.** K1 **SETTING** walks them, those this kick uses first; K2–K4 are its knobs, and
 turning the first turns it on.
 
 | Setting | Is | K2 · K3 · K4 |
@@ -739,11 +741,12 @@ Three EQs, K1 **DB**, K2 **FREQ**, K3 **Q**, K4 the **BAND**, the one in hand li
 
 **FX1, FX2**: the effects of the FX page (§12) on this kick alone, picked on PRESETS there.
 
-### Dim, or held off
+### Not heard, or held off
 
-A dim card waits for another knob: GAIN has nothing to work on while DISTO is OFF, and says DISTO FIRST. Two cards say what you hear and
-move nothing: a PITCH while the kick has a NOTE, or while TAIL's CLEAN holds it. **What a black key switched off is named beside KICK n**,
-OFF: DST; on its own page, turn any of its knobs and it is back.
+Every knob turns. GAIN moves while DISTO is OFF, and the header says NOT HEARD: DISTO IS OFF. Two things are grey because something else
+decides: the fall (DROP, TIME, CURVE) while the PUNCH is an 808 at DEPTH 100 %, and the PUNCH's PITCH while TAIL's CLEAN holds it. With a
+NOTE set, the SUB's PITCH turns that note, a semitone a click. **What a black key switched off is named beside KICK n**, OFF: DST; its knobs
+still turn and the switch stays the key's: press it and the stage is back, as you just set it.
 
 ![DISTO held off by its black key](img/kick-off.png "OFF BY THE DST KEY")
 
@@ -845,7 +848,7 @@ Both are heard while one of the two filters is on.
 
 ## 12. FX: the effects
 
-![DRIVE's slot, off: turn a knob and it is on](img/fx-chain.png "A slot that is off")
+![DRIVE's slot, off: SEL + FX puts it on](img/fx-chain.png "A slot that is off")
 ![COMP: MAGIC MBC](img/fx-mbcomp.png "COMP")
 ![EQ: MAGIC EQ over the break](img/fx-eq.png "EQ")
 
@@ -854,7 +857,8 @@ them.
 
 - **PRESETS** picks the effect of the slot: EMPTY, DRIVE, CRUNCH, EQ, COMP. One you saved there before and the wheel no longer has
   plays as it did, past either end.
-- **The first knob you turn puts it on.** SEL + FX puts it out and back, SEL + REC gives it back as it came.
+- **SEL + FX puts it out and back**, SEL + REC gives it back as it came. Its knobs turn while it is off and leave it off: get it ready in
+  silence, then SEL + FX. PRESETS, which picks an effect, puts it on.
 - **SEL + FX from any other page** silences the whole chain, FX blinking; again, it is back.
 
 | Effect | K1 | K2 | K3 | K4 |
@@ -999,7 +1003,7 @@ out back to the FM-1 for the lights.
 | SEL + ENV | A build, then the drop |
 | SEL + FX | On FX, this effect off or on; elsewhere, all of them |
 | LFO held + K1–K4 | The levels: BREAK, KICK, DRUMS, FX |
-| A white key held + K1–K4 | Its loop: LENGTH, PITCH, MODE, DECAY; SEL puts them back |
+| A white key held + K1–K4 | Its loop: LENGTH, PITCH, MODE, DECAY; SEL: the key as new |
 | A step held + K1–K4, on SEQ | Its note, ROLL, CHANCE, NUDGE |
 | OCT− + OCT+ | The break's pitch back to 0 |
 | White keys 1–4 on EDIT, stopped | The kick, the snare, the hat, the clap |

@@ -1367,9 +1367,11 @@ static void kk_key_turn(int32_t d)       /* (ALGORITHM, SELECT: the key edited) 
     kk_say_key();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static const char *kk_wait(uint32_t k)   /* (what knob k, or a step (4), waits for on the key in hand) */
+static const char *kk_wait(uint32_t k)   /* (what decides in place of knob k, or of a step (4), on the key in hand: BASE stays, a TRI has no steps;
+                                          * ROTATE with none: nothing to turn) */
 {
-    return ui.kk_edit >= 15u || !k ? 0 : !kkb_sel() ? KQ_BASE : kr_tri(ui.kk_edit) && !(k & 1u) ? KQ_TRI : 0;
+    return ui.kk_edit >= 15u || !k ? 0 : !kkb_sel() ? KQ_BASE : kr_tri(ui.kk_edit) && !(k & 1u) ? KQ_TRI :
+           k == 2u && !kk_bank()->m[ui.kk_edit] ? PL_STEP : 0;
 }
 static void kk_step(uint32_t j)          /* (white key j: step j of the key edited) */
 {
@@ -1885,6 +1887,17 @@ static float sq_norm(uint32_t p, uint32_t k)
         v = (int32_t)sl_bars(pat_now(), sl), n = 4;
     return v < 0 ? -1.0f : (float)v / (float)n;
 }
+static const char *sq_wait(uint32_t p, uint32_t k)   /* (ROTATE on a drum's row with no step: nothing to turn, as BRK SEQ's) */
+{
+    uint32_t sl = ui.seq_lane, b;
+    (void)p;
+    if (k != 1u || ui.seqv == SV_SCENE || sl < SL_KICK || sq_held())
+        return 0;
+    for (b = 0; b < sl_bars(pat_now(), sl); b++)
+        if (drum_bar(pat_now(), sl_drum(sl), b))
+            return 0;
+    return PL_STEP;
+}
 static void sq_turn(uint32_t p, uint32_t k, int32_t d)
 {
     uint32_t held = sq_held();
@@ -2014,7 +2027,7 @@ static void sq_draw(const brk_status_t *st, uint32_t now)
         (void)brk_at();
     draw_seq(st);
 }
-static const page_t SQ_DOOR = {.say = SQ_SAY, .in = sq_in, .name = sq_name, .value = sq_value, .norm = sq_norm, .turn = sq_turn, .algo = sq_algo,
+static const page_t SQ_DOOR = {.say = SQ_SAY, .in = sq_in, .name = sq_name, .value = sq_value, .norm = sq_norm, .wait = sq_wait, .turn = sq_turn, .algo = sq_algo,
                                .white = sq_white, .lit = sq_lit, .clear = sq_clear, .copy = sq_copy, .draw = sq_draw};
 
 #ifdef PLAT_HOST

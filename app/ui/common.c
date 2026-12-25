@@ -1521,7 +1521,7 @@ static void head_off(void)               /* (the first press or turn on a page: 
         head_until = head_ttl = 0u, ui.redraw |= 1u;
 }
 /* THE FOOT'S LINE (24 Dec 2026): one line in the four cards' place for 1.5 s, or until the next press or turn: what a knob
- * waits for (DISTO FIRST), why a key does nothing. The pointer kept: a constant's (ui/words.c), or a static text's.
+ * can't move for (808 SETS IT), why a key does nothing. The pointer kept: a constant's (ui/words.c), or a static text's.
  * Drawn by draw_foot */
 static const char *foot_l;
 static uint32_t foot_until;
@@ -1536,6 +1536,34 @@ static void foot_off(void)
     if (foot_l)
         ui.redraw |= RG_FOOT;
     foot_l = 0;
+}
+/* A KNOB TURNS (25 Dec 2026, FLEXOR, on version 3: "même si ça ne sert à rien de les bouger ... ce serait quand même mieux de pouvoir y toucher.
+ * J'aime pas trop le délire des paramètres grisés"), whatever else is off or at 0, and says so while nothing of it is heard. A door's wait()
+ * (ui/page.h) gives such a reason through nh(): only a hint. Any other text it returns is a refusal: nothing can move there, the card grey */
+static const char *nh_w;                 /* (the hint given last: a refusal is never the same text) */
+static const char *nh(const char *why) { return nh_w = why; }
+static int nh_is(const char *w) { return w && w == nh_w; }
+static const char *nh_off(const char *name, const char *val)   /* DISTO IS OFF, LEVEL IS AT 0: by what that card reads */
+{
+    static char t[24];
+    t[0] = 0;
+    text_cat(t, name);
+    text_cat(t, off_is(val) ? NH_IS_OFF : NH_IS_0);
+    return nh(t);
+}
+static void nh_say(const char *name, const char *val, const char *why)   /* the header's two small lines, 1.5 s after the last detent: the
+                                          * knob and its value, then why nothing of it is heard. (The foot's line would cover the four cards) */
+{
+    static char a[48], b[48];            /* (head_say keeps their address) */
+    a[0] = b[0] = 0;
+    text_cat(a, name);
+    text_cat(a, "  ");
+    text_cat(a, val);
+    text_cat(b, NOT_HEARD);
+    text_cat(b, why);
+    ui.msg_until = 0u;                   /* (in place of what the turn said) */
+    head_say(a, b, 1500u);
+    head_ttl = 1u;
 }
 /* A SHORT LIST ON A KNOB (rule 6: a wheel never loses what a save holds): the value after v, d detents on, in list[0..n-1].
  * A v that isn't in the list (saved by another version, made by the Studio) is shown by the page under its own name; turned,
@@ -1694,7 +1722,7 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
-static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that waits for something, page_wait: dimmed) */
+static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that can't move, page_wait: grey) */
 static uint8_t foot_bip;                 /* (0.9.82: the last foot_norm's setting both ways, its fader from the middle: the DJ filters) */
 static void card_bar(int32_t x, int32_t y, int32_t h, float norm, int bip, uint16_t on)   /* (a card's fader, its left end at x, h rows from y) */
 {

@@ -536,7 +536,8 @@ at EQ
 turn SELECT -1
 wait 40
 at DIST 3
-# K1-K4: a detent each; a knob that waits says so in the cards' place and turns nothing; one without a card does nothing
+# K1-K4: a detent each; one that can't move says why in the cards' place and turns nothing; one that isn't heard turns, and says so in the header,
+# never over the cards; one without a card does nothing
 trial 1
 pg DIST 3
 wait 40
@@ -545,12 +546,20 @@ wait 40
 expect tn 3
 expect td 3
 expect tat 190
+texts
+wait 200
+expect_no_text NOT HEARD
 turn K2 -1
 wait 40
 expect tn 4
 expect td 2
 expect tat 191
 expect footsay 0
+expect_text NOT HEARD: TRIAL IS OFF
+wait 1600
+texts
+wait 200
+expect_no_text NOT HEARD
 turn K3 1
 wait 40
 expect tn 4
@@ -836,12 +845,12 @@ expect tload 21
 trial 0
 wait 100
 
-# WHAT IS TURNED IS HEARD, on EDIT's kick and drums: stopped, once, 140 ms after the last detent, whatever their number; not for a knob that
-# waits, a tab walked, another page's knob, nor once the page is left; playing, never
+# WHAT IS TURNED IS HEARD, on EDIT's kick and drums: stopped, once, 140 ms after the last detent, whatever their number; not for a knob refused
+# (K3) nor for one that says NOT HEARD (K2), a tab walked, another page's knob, nor once the page is left; playing, never
 trial 1
 pg PRESET
 wait 300
-expect heard 1   # (the turns above)
+expect heard 1   # (K1's turns above, not K2's)
 turn K1 1 10
 wait 60
 turn K1 3 10
@@ -854,15 +863,18 @@ expect heard 0
 turn K3 1
 wait 300
 expect heard 0
+turn K2 1
+wait 300
+expect heard 0
 turn SELECT 1
 wait 300
 expect heard 0
 pg SNARE
 wait 100
-turn K2 -1
+turn K1 -1
 wait 300
 expect heard 1
-turn K2 -1 10
+turn K1 -1 10
 wait 40
 pg DROP
 wait 300

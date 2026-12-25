@@ -10,16 +10,21 @@ go BRK_MIX
 wait 300
 expect mpage 5
 expect bmkick 100
-# (25 Dec 2026, one rule on every page: no value changes unheard. WHEN OFF, the three say WHEN FIRST and stay)
+# (25 Dec 2026, FLEXOR: no more greyed settings. WHEN OFF, the three move all the same, the header says they aren't heard, the break is as it was;
+# WHEN picked, what was turned is heard at once)
+texts
 turn K2 10 10
 wait 200
+expect_text NOT HEARD: WHEN IS OFF
+expect bmsnare 100
+nh K1 WHEN_IS_OFF
+nh K2 WHEN_IS_OFF
+nh K3 WHEN_IS_OFF
 expect bmsnare 100
 turn K4 1 10
 wait 200
-expect bmsnare 100
-turn K2 10 10
-wait 200
 expect bmsnare 229
+nh K2 -
 turn K1 -25 10
 wait 200
 expect bmkick 0

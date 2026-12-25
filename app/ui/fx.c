@@ -145,11 +145,12 @@ static int fx_some(void)
             return 1;
     return spc_lit();
 }
-static const char *fx_why(void)          /* nothing of the effects is heard, SPACE's neither: why (the header, the knobs that wait, the picture) */
+static const char *fx_why(void)          /* nothing of the effects is heard, SPACE's neither: why (the picture, and the header while a knob turns) */
 {
     return fx_mute ? SP_MUTED : set.fx.wet < 0.005f ? SP_FADER : 0;
 }
-static void fx_wake(uint32_t k)          /* a hand on slot k: BEGINNER's mute is over for it; the other of the two, silent until now, is off */
+static void fx_wake(uint32_t k)          /* slot k switched, or an effect picked: BEGINNER's mute is over for it; the other of the two, silent
+                                          * until now, is off. (A knob wakes nothing: it gets the effect ready) */
 {
     if (fx_quiet(k)) {
         set.fx.slot[5u - k].on = 0u;
@@ -296,7 +297,7 @@ static void mb_knob_turn(int i, int32_t d)
     text_cat(n, mb_knob_name(i));
     app_say(n, t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake(fx_foc());
+    changed_fx();
 }
 /* ------------------------------------------- the other effects' MORE and MOD --- */
 /* (PRD A-49b) every other effect has three parts: MAIN (its settings, as always), MORE (brk_fxx_t x[0..3]: XK) and
@@ -456,7 +457,7 @@ static void x_knob_turn(int i, int32_t d)
     x_value(i, t);
     app_say(x_name(i), t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake(fx_foc());
+    changed_fx();
 }
 
 static void fx_part_turn(int32_t d)      /* (ALGORITHM, the slot's parts, MAIN MORE MOD, both ways: MFX_NOMORE, MFX_NOMOD at 0) */
@@ -561,7 +562,7 @@ static const char *spd_wait(uint32_t p, uint32_t k)
 {
     const char *w = fx_why();
     (void)p;
-    return w ? w : k == 1u && !spc_at(SP_E) ? "ECHO FIRST" : k == 3u && !spc_at(SP_V) ? "REVERB FIRST" : 0;
+    return nh(w ? w : k == 1u && !spc_at(SP_E) ? NH_ECHO : k == 3u && !spc_at(SP_V) ? NH_REVERB : 0);
 }
 static void spd_turn(uint32_t p, uint32_t k, int32_t d)
 {
@@ -802,7 +803,9 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     }
     if (i < 0 || i > 3 || !fx_param_name(slot, i)[0])
         return;
-    sl->on = 1u;                         /* (a knob turned: the effect on) */
+    if (slot >= BRK_FX_SLOTS)            /* (25 Dec 2026, FLEXOR: a knob switches nothing on. One of the chain's slots off gets ready in silence, SEL +
+                                          * FX puts it on; the kick's two have no such switch: SWITCHED OFF: TURN A KNOB) */
+        sl->on = 1u;
     if (sl->type == FXT_DRIVE && i == 1)
         fxx_of(slot)->x[0] = knob_f(fxx_of(slot)->x[0], d, 1.0f / 3.0f, 0.0f, 1.0f);
     else if (sl->type == FXT_DRIVE && i == 2)
@@ -821,7 +824,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     fx_value(slot, i, t);
     app_say(fx_param_name(slot, i), t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake(slot);
+    changed_fx();
 }
 
 /* LOAF BREAKER: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
@@ -1411,12 +1414,17 @@ static float fxd_norm(uint32_t p, uint32_t k)
 {
     const brk_fxslot_t *sl = fx_sl(p);
     uint32_t t = fx_ty(p);
-    foot_bip = (uint8_t)((t == FXT_EQ && k < 3u) | (fx_lit(p) ? 0u : 2u));   /* (off: dim, and a turn puts it on) */
+    foot_bip = t == FXT_EQ && k < 3u;
     if (t == FXT_DRIVE ? k == 1u : t == FXT_FILTER ? k == 2u : (t == FXT_TREMOLO || t == FXT_DELAY) && !k)
         return -1.0f;                    /* (a list) */
     return k == 3u ? sl->mix : sl->p[t == FXT_DRIVE && k ? 1u : k];
 }
-static const char *fxd_wait(uint32_t p, uint32_t k) { (void)p, (void)k; return fx_why(); }
+static const char *fxd_wait(uint32_t p, uint32_t k)   /* (why this slot isn't heard: its picture's line too) */
+{
+    const char *w = fx_why();
+    (void)k;
+    return nh(w ? w : fx_lit(p) ? 0 : !fx_on(p) ? FX_OFF : set2.kil_link & KIL_LON ? FX_KILON : FX_KILOFF);
+}
 static void fxd_turn(uint32_t p, uint32_t k, int32_t d) { fx_knob_turn(p, (int)k, d); }
 static int fxd_presets(int32_t d)
 {
@@ -1457,7 +1465,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
     uint32_t k = pg_part(), t = fx_ty(k), i;
     const brk_fxslot_t *sl = fx_sl(k);
     const float *xx = fxx_of(k)->x;
-    const char *w = fx_why();
+    const char *w = fxd_wait(k, 0u);
     int lit = fx_lit(k), on = lit && !w;
     brk_fx_meter_t m;
     float p[4], gr[MB_BANDS], lv[MB_BANDS];
@@ -1475,7 +1483,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
     brk_fx_mb_meter(k, gr, lv);
     for (i = 0; i < 4u; i++)
         p[i] = lit ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
-    w = !t ? FX_NONE : w ? w : lit ? fx_name(k) == fxt_nm(t) ? "" : fx_name(k) : !fx_on(k) ? FX_OFF : set2.kil_link & KIL_LON ? FX_KILON : FX_KILOFF;
+    w = !t ? FX_NONE : w ? w : fx_name(k) == fxt_nm(t) ? "" : fx_name(k);
     for (top = 0; top < 104; top += 52) {
         cv_begin(240, 52, C_BLACK);
         if (FX_NOPIC >> t & 1u)

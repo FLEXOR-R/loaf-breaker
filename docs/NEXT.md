@@ -14,6 +14,8 @@ drums' LABs and ROOM have no page any more, but what you made there plays on. MO
 CHAOS, wherever one plays. SCREAM, D+ TAIL and CLEAN SUB are repaired: a kick that uses one sounds as you saved it until you turn that knob. GLO, RESET, READY SCENES
 adds a new FM-1's eight tracks to yours, on eight empty patterns.
 
+**Every knob turns**, whatever is off: get a sound ready in silence, then switch it on; what you can't hear yet says why.
+
 **Your hands.** REC starts recording on SEQ, then follows you: SEQ, REC, HOME, and what you chop is written, until REC again. On SEQ, what you write on a bar goes on to the
 bars that were exactly like it. ALGORITHM on FX does nothing any more, nor do ALGORITHM and PRESETS on GLO's first three tabs. A few knobs have another job at the same
 place: [What moved](https://flexor-r.github.io/loaf-breaker/moved/) finds every page and every knob by the name you know.

@@ -13,7 +13,16 @@ expect chsw 0
 expect_text OFF BY THE CHS KEY
 # (the T of THE, against the black beside it)
 expect_lum 178 95 175 95 110
+# (25 Dec 2026, FLEXOR: a turn switches nothing by itself: it moves, the header says why nothing is heard, in the words of the line)
 turn K1 1
+wait 300
+expect chsw 0
+expect_text NOT HEARD: OFF BY THE CHS KEY
+turn K1 -1
+wait 2000
+key b4 down
+wait 60
+key b4 up
 wait 300
 texts
 wait 300
@@ -95,16 +104,21 @@ card K1 AMOUNT=70_%
 turn ALGO 3 40
 wait 300
 card K1 AMOUNT=100_%
-# LFO's MASTER: FILTERS and RESO are HOME's two filters': both OFF, nothing is heard of a turn, and the header says so; one of them turned, the value as ever
+# LFO's MASTER: FILTERS and RESO are HOME's two filters': both OFF, nothing is heard of a turn, and the header says so under its value; one of them turned, the value as ever
 pg MASTER
 wait 300
+texts
 turn K4 5 30
 wait 100
-expect_msg HOME FILTERS / ARE OFF
+expect_text RESO  10%
+expect_text NOT HEARD: HOME FILTERS ARE OFF
 card K4 RESO=10%
 turn K3 1
 wait 100
-expect_msg HOME FILTERS / ARE OFF
+expect_text FILTERS  SOFT
+nh K3 HOME_FILTERS_ARE_OFF
+nh K4 HOME_FILTERS_ARE_OFF
+card K4 RESO=10%
 card K3 FILTERS=SOFT
 pg PERFORM
 turn K2 -5 30

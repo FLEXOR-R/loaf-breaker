@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 """Every text of app/ui/words.c in its place, by the FM-1's own fonts (24 Dec 2026): a sentence, a hint, a message of the header 212 px in
-FONT_XS; a line of the foot 232, a chip 50 in FONT_T; WHAT'S NEW 182 beside a button's box, 212 alone; each line of what a RESET puts back (a /
+FONT_XS, why a card turned isn't heard (NH_*, and NH below) behind its NOT HEARD: ; a line of the foot 232, a chip 50 in FONT_T; WHAT'S NEW 182 beside a button's box, 212 alone; each line of what a RESET puts back (a /
 between two) 144. A word changed, a line added: run it
 (tools/layout_check.sh does). Exit 1: one too wide; 2: no simulator, nothing found.   tools/words_check.py [SIMULATOR]"""
 import os, re, subprocess, sys, tempfile
@@ -10,9 +10,12 @@ H = sys.argv[1] if len(sys.argv) > 1 else R + '/app/build/host/loaf-breaker_host
 src = re.sub(r'/\*.*?\*/', '', open(R + '/app/ui/words.c').read(), flags=re.S)
 STR = r'"((?:[^"\\]|\\.)*)"'
 found = []                               # (name, place, text)
+NH = ('OFF_CHS', 'OFF_BSQ', 'CN_PLAYS', 'FX_OFF', 'FX_KILON', 'FX_KILOFF', 'SP_NOFX', 'SP_FADER', 'SP_MUTED')   # (a picture's words too)
 defs = {}
 for n, rest in re.findall(r'^#define (\w+) (".*)$', src, re.M):
     defs[n] = re.findall(STR, rest)
+    if n.startswith('NH_') and not n.startswith('NH_IS_') or n in NH:
+        found += [(n, 'head', defs['NOT_HEARD'][0] + s) for s in defs[n]]
     k = 'head' if n.startswith('HD_') or n.endswith('_LINE') or n == 'KP_NEW' else 'tab' if n.startswith('T_') else 'foot'
     found += [(n, k, s) for s in defs[n]]
 for n, body in re.findall(r'(\w+)(?:\[[^\]]*\])+ = \{(.*?)\};', src, re.S):

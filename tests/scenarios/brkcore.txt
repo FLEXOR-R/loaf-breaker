@@ -9,16 +9,25 @@ turn ALGO 2 40
 wait 100
 at CHAOS 2
 expect chpg 2
-# FILL OFF: EVERY, LENGTH, LANDS wait for it and write nothing
-sum keep
+# FILL OFF: EVERY, LENGTH, LANDS move, and the header says nothing of them is heard (25 Dec 2026, FLEXOR: no more greyed settings)
 texts
 turn K2 1 40
 wait 60
-expect_text FILL FIRST: K1
+expect_text EVERY  1 BAR
+expect_text NOT HEARD: FILL IS OFF: K1
+expect bcev 1
 turn K3 1 40
 turn K4 1 40
 wait 60
-sum same FILL FIRST
+expect bclw 5
+nh K2 FILL_IS_OFF:_K1
+nh K3 FILL_IS_OFF:_K1
+nh K4 FILL_IS_OFF:_K1
+expect bcmove 0
+turn K2 -1 40
+turn K3 -1 40
+turn K4 -1 40
+wait 60
 expect bcev 0
 expect bclw 0
 # OFF, SHUFFLE, SNARE RUSH, DRILL BURST; a style's PRESETS leave it alone

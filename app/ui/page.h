@@ -5,11 +5,14 @@
  * PRESETS, ALGORITHM, the sixteen, SEL's four are the door's too, by the lines below.
  * A DOOR OWES name, draw, value, turn, and norm where a card has a fader. What it leaves out is on the member's line, below. p is the part as
  *   the door counts its own (KICK 0..29 over its seven lines, FX its four slots), k the knob 0..3, d one detent, +1 or -1. `turn` writes and
- *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). `wait` comes first: a knob that would change nothing one can hear
- *   says what it waits for and writes nothing (DISTO FIRST). A text returned or said is a constant's or static: it is read again later.
+ *   no more: page_turn draws again, and has EDIT's sound heard (LY_HEAR). A KNOB TURNS, whatever else is off or at 0 (FLEXOR, 25 Dec 2026):
+ *   `wait` says why nothing of it is heard through nh() (common.c), and the header repeats it while it turns, NOT HEARD: DISTO IS OFF; a turn
+ *   never switches anything on or off by itself. A text returned without nh() is a refusal, the card grey, `turn` not called: only where
+ *   nothing can move, another setting or the mode deciding in its place (808 SETS IT), or nothing there to hold the value; refusals are
+ *   asked before hints. A text returned or said is a constant's or static: it is read again later.
  *   A part whose `here` goes to 0 stays while it is shown, whatever is pressed: it leaves the row with the hand (SELECT, ALGORITHM, a page's button).
  * IT MAY CALL whatever owns the settings (kick_knob_turn, drop_go, seq_rotate ..), changed() once what it wrote is saved, app_say, head_say,
- *   foot_say, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: that is a recursion, and the FM-1's
+ *   foot_say, nh, wheel_step, the tables of ui/words.c, pg_part(). NEVER page_turn, pg_go nor another door: that is a recursion, and the FM-1's
  *   build stops on it; nor hand a function with a door's types to another as a parameter: it is taken for one (tools/stack_loops.py).
  * The Studio asks name, value, norm and turn of any part, on the screen or not, by its old number, without `in`: a function that moves
  *   changes its line in ui/studio.c's EDX_DOOR[], and the lines of tests/edxall.lst that say what it answers.
@@ -63,7 +66,8 @@ typedef struct page {
     const char *(*name)(uint32_t p, uint32_t k); /* a card's word; 0 returned: no card, the knob does nothing */
     void (*value)(uint32_t p, uint32_t k, char *t);   /* 15 letters at most: a card holds 50 px */
     float (*norm)(uint32_t p, uint32_t k);       /* the card's fader 0..1 (foot_bip = 1: from its middle, both ways); -1: none */
-    const char *(*wait)(uint32_t p, uint32_t k); /* 0: it works; else what comes first, the card dimmed */
+    const char *(*wait)(uint32_t p, uint32_t k); /* 0: it works; nh(why): it turns, and isn't heard; else who decides in its place, the
+                                                  * card grey, the knob still */
     void (*turn)(uint32_t p, uint32_t k, int32_t d);
     int (*presets)(int32_t d);                   /* PRESETS. 0, or 0 returned: the pattern */
     int (*algo)(int32_t d);                      /* ALGORITHM. 0, or 0 returned: the next part; a line of one part: the break */
@@ -105,7 +109,7 @@ static void pg_tab(int32_t d);           /* SELECT: the next line of the same bu
 static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS alone, any page */
 static void pg_presets(int32_t d);
 static void page_turn(uint32_t k, int32_t d);       /* K1-K4 */
-static const char *page_wait(uint32_t k);           /* 0, or what that knob waits for */
+static const char *page_wait(uint32_t k);           /* 0: it turns, heard or not; else why nothing can move there */
 static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a slice */
 static int pg_black(uint32_t i);         /* 1: the door has it, 0: it does its job */
 static int pg_slices(void);              /* a door's white keys are the break's slices */

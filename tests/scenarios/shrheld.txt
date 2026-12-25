@@ -1,6 +1,6 @@
 # THE SHR KEY HELD (24 Dec 2026, TEST 1 played as an owner of 0.9.137): K1 FILL, K2 EVERY, K4 LANDS, each its own setting (K4 said WHERE
 # and turned EVERY since SHRED's page is gone); pressed with nothing to play it says which knob, and names no page that isn't there;
-# SHUFFLE, the first fill of the list, comes with the key as the others do
+# SHUFFLE, the first fill of the list, comes with the key as the others do; it is always a whole bar, so LANDS says so and stays, as on its page
 #   app/build/host/loaf-breaker_host tests/scenarios/shrheld.txt app/build/scenarios
 # bcmove: set2.bc[1]; bcev: EVERY, 0 BY KEY, 7 OFF; bclw: LENGTH | LANDS << 2
 wait 4200
@@ -28,6 +28,12 @@ expect bcmove 9
 expect bcev 0
 expect bclw 0
 turn K4 1
+foot SHUFFLE: ALWAYS A WHOLE BAR
+expect bclw 0
+turn K1 1
+expect_msg FILL / SNARE RUSH
+turn K4 1
+foot -
 expect_msg LANDS / BAR START
 expect bclw 4
 turn K4 3
@@ -46,6 +52,8 @@ expect bcev 2
 expect bclw 4
 turn K2 -2
 expect bcev 0
+turn K1 -1
+expect_msg FILL / SHUFFLE
 key b0 up
 wait 200
 # the key plays the fill picked: SHUFFLE too

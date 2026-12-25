@@ -44,11 +44,16 @@ expect chr 7
 turn K2 1 10
 wait 100
 expect chr 0
-# THEN waits: no pattern in C1 (the picture: how many of how many, at its foot)
+# THEN: no pattern in C1 yet, it turns and the header says so (the picture: how many of how many, at its foot)
+texts
 turn K4 1 10
 wait 100
-expect footsay 1
+expect footsay 0
+expect_text NOT HEARD: PLAYS WITH 4 OR 8
 shot chainwheel_wait.png
+nh K4 PLAYS_WITH_4_OR_8
+turn K4 -1 10
+wait 60
 turn K3 1 10
 wait 100
 expect_msg C1 1 PATTERN / PLAYS WITH 4 OR 8

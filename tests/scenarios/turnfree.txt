@@ -1,0 +1,166 @@
+# A KNOB TURNS (25 Dec 2026, FLEXOR after playing TEST 3: "J'aime pas trop le délire des paramètres grisés", "même si ça ne sert à rien de les
+# bouger [...] ce serait quand même mieux de pouvoir y toucher"). Every card of every page, in twelve states of the FM-1 (`turnall LINE N`, page.c:
+# each card turned both ways, put back): what it shows or saves moves, but for the N whose turn is refused, nothing there to move or
+# something else deciding; what isn't heard says NOT HEARD in the header, inside its width; and a KICK's card that says so is the same to
+# the ear, sample for sample. Then the switches a turn leaves alone: a stage a black key took off, an FX slot off, each back by its own
+# hand, with what was turned in between. The cards one by one: kickwait, stageoff, fxeasy, breakmix, chaoswhere ..
+#   app/build/host/loaf-breaker_host tests/scenarios/turnfree.txt app/build/scenarios
+wait 4200
+# 1. a new FM-1. Refused: ROTATE on BRK SEQ and PATTERN (no step to move), KICK KEYS on BASE (its rhythm is the layout's: GRID, ROTATE, RESET)
+turnall * 5
+# 2. a kick with every stage on: the same five
+kpall
+wait 60
+turnall * 5
+# its TAIL's MODE CLEAN: the PUNCH's and the GRIT's PITCH too, on ATTACK's page and BODY's (two of MORE's cards have none)
+pg TAIL 0
+turn K1 -30 5
+turn K1 1 10
+wait 60
+card K1 MODE=CLEAN
+turnall * 7
+# the PUNCH an 808 at DEPTH 100 %, a NOTE set: the fall's DROP, TIME and CURVE
+kpall
+pg PRESET 0
+turn K3 -20 5
+turn K3 1 10
+card K3 PUNCH=808
+pg ATTACK 1
+turn K1 60 5
+pg BODY 1
+turn K3 5 20
+wait 60
+turnall * 8
+# MORPH (MORE, CLEAN), which plays another kick's in their place: at 100 % its layers, DRIVE, DISTOs and SYNTH, from 50 % an effect of a layer's
+# where the two differ; under that each is heard in part (KICK 20: a value it lands on to the last bit, for the ear)
+kpall
+pg PRESET 0
+turn K3 -20 5
+more CLEAN
+turn K3 -60 5
+turn K4 30 5
+turn K3 40 5
+card K3 MORPH=80%
+card K4 TO_KICK=KICK_20
+turnall PRESET 0
+turnall ATTACK 0
+turnall BODY 0
+turnall DIST 0
+pg DIST 0
+nh K1 -
+nh K3 MORPH_PLAYS_KICK_20
+more CLEAN
+turn K3 20 5
+card K3 MORPH=100%
+turnall PRESET 0
+turnall ATTACK 0
+turnall BODY 0
+turnall DIST 0
+pg DIST 0
+nh K1 MORPH_PLAYS_KICK_20
+nh K2 -
+pg BODY 4
+nh K4 MORPH_PLAYS_KICK_20
+# 3. SCREAM off by its black key: its four cards turn, are the same to the ear, the key's switch stays; the key puts the stage back, heard, with
+# the values turned
+kpall
+wait 600
+bkput 5 DST
+key b4 down
+wait 60
+key b4 up
+wait 60
+pg DIST 1
+offs DST 1234
+ear keep
+turn K1 3 10
+turn K2 5 10
+turn K3 -4 10
+turn K4 -5 10
+wait 60
+card K1 GAIN=+6
+ear same TURNED
+offs DST 1234
+turnall DIST 0
+turnall PRESET 0
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs - -
+card K1 GAIN=+6
+ear other BACK
+# 4. an FX slot: an effect picked puts it on; off by SEL + FX, its four knobs move and it stays off; SEL + FX: on, as turned
+pg FX1
+turn PRESET 1 60
+wait 100
+expect fx_on 1
+card K1 LOW=-5.8DB
+turnall FX1 0
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 0
+nh K1 OFF:_SEL_+_FX
+nh K4 OFF:_SEL_+_FX
+turn K1 4 10
+turn K2 -3 10
+wait 60
+expect fx_on 0
+turnall FX1 0
+turnall SPACE 0
+turnall LEVELS 0
+turnall DUCK 0
+turnall CROSS 0
+turnall MASTER 0
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 1
+turnall FX1 0
+# 5. the sequencers with something in them: nothing refused; the drop's STUTTER rolls the break itself; a SHUFFLE is always a whole bar
+go BRK_SEQ
+wait 300
+tapkey w1
+wait 100
+turnall BRK_SEQ 0
+turnall BRK_MIX 0
+tap SEQ
+wait 300
+at PATTERN
+tapkey w0
+tapkey w4
+wait 100
+turnall PATTERN 0
+turn SELECT 1 10
+wait 100
+at KICK_KEYS
+turn K1 1 10
+wait 100
+turnall KICK_KEYS 0
+tap ENV
+wait 300
+at DROP 0
+turnall DROP 0
+turn K2 3 10
+wait 200
+expect drop_style 3
+turnall DROP 1
+turnall CHAIN 0
+go CHAOS
+wait 200
+turnall CHAOS 0
+turn K1 20 10
+turn ALGO 2 40
+wait 100
+at CHAOS 2
+turn K1 1 40
+wait 60
+card K1 FILL=SHUFFLE
+turnall CHAOS 2

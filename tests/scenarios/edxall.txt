@@ -10,19 +10,23 @@ pg MASTER
 wait 60
 edxall tests/edxall.lst
 at MASTER
-# turns by the numbers of before: MIX 5 (BRK MIX), K2 the snare 3 down: it waits for WHEN, as on the FM-1; K4 WHEN one up, K2 again: three
-# detents (a door has them one by one), it plays so; the page shown doesn't move
+# turns by the numbers of before: MIX 5 (BRK MIX), K2 the snare 3 down with WHEN OFF: it moves, unheard, as on the FM-1 (25 Dec 2026, FLEXOR: no
+# more greyed settings); K4 WHEN one up: heard; K2 again: three detents more (a door has them one by one); the page shown doesn't move
 sysex F0 7D 43 48 0D 20 02 05 05 00 01 7D F7
 wait 60
 expect bmsnare 100
 sysex F0 7D 43 48 0D 00 02 05 05 00 03 01 F7
 wait 400
+expect bmsnare 61
 sysex F0 7D 43 48 0D 20 02 05 05 00 01 7D F7
 wait 60
 at MASTER
-expect bmsnare 61
-# FX by its numbers (page 2: 0..3 the slots, 4 5 the KICK's two, 6 SPACE): K1 one up puts CRUNCH on; 4 is PRESETS (from slot 2's FILTER: EMPTY, DRIVE), 5 off and on; SPACE's rooms, off
+expect bmsnare 37
+# FX by its numbers (page 2: 0..3 the slots, 4 5 the KICK's two, 6 SPACE): K1 one up moves CRUNCH's and leaves it off, as on its page; 4 is PRESETS (from slot 2's FILTER: EMPTY, DRIVE), 5 off and on; SPACE's rooms, off
 sysex F0 7D 43 48 0D 00 02 02 00 00 00 01 F7
+wait 60
+expect fxlit 0
+sysex F0 7D 43 48 0D 00 02 02 00 00 05 01 F7
 wait 60
 expect fxlit 1
 sysex F0 7D 43 48 0D 20 02 02 00 00 05 7F F7
