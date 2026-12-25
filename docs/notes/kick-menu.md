@@ -42,7 +42,8 @@
     turned from OFF it comes back as it was left; another effect in its place is named, MORE has it.
   - *MORE*: K1 the setting, those the kick uses first (`mr_on`, `mr_ord`), lit, the others dim (they turn); K2-K4 its own. GRIT STACK DRIVE ENV TOK WAVE (their page is
     there while they are used), SUB FX, GRIT FX, HIT FX, PUNCH FX, SUSTAIN, PITCH (CURVE GLIDE), REV BASS, PUNCH, CLEAN, SCREAM, SUB (the makers', below). A
-    stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; REC and SEL alone aren't leaving). The GRIT that
+    stage turned off keeps its chip until the page is left (`pg_row_has`: never gone from under the hand; 25 Dec 2026: SELECT, ALGORITHM and a page's button leave it, nothing else. Any
+    key, PLAY or SAVE did before: GRIT at 0, PLAY to hear the kick bare, and the same K1 was the SUB's LEVEL). The GRIT that
     909 DRIVE, TECHNO, EARLY HC, GABBER, MILLENNIUM, DOOMCORE bring and nobody hears isn't in use as long as its four values are theirs (`mr_grit`); nor is a layer's effect or TONE
     whose layer is at LEVEL 0 (the PUNCH on FLEXOR's KICK 16 and 20);
     ROTTERDAM's is.

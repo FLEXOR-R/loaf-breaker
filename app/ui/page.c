@@ -378,16 +378,6 @@ static void pg_button(uint32_t b)        /* a page's button: its line where it w
     else
         pg_go(pg_left(b, 0u), PG_LEFT);
 }
-static void pg_press(void)
-{
-    uint32_t p, r = pg_at(&p);
-    if (r == PG_NONE || pg_here(r, p))
-        return;
-    if (pg_there(r))
-        pg_go(r, pg_next(r, p, 1));
-    else
-        pg_go(pg_left(ROW[r].btn, ROW[r].grp), PG_LEFT);
-}
 
 /* the dispatch: the line shown and its door, asked in one place */
 static const char *page_wait(uint32_t k)
