@@ -238,3 +238,34 @@
     WHAT'S NEW's two lines for a save with such drums (words.c `NEWS_SAVE`: A LAB DRUM PLAYS ITS BASE SOUND, DRUMS WITH ROOM ARE DRY NOW; S6 shows them) are true with those two at 1 only.
   - *Next to somebody's lines*: main.c's `knob_value` has a drums' branch no page reaches, and `perc_cards()` is empty: S6's last commit takes both (they touch lines S4 takes out). `next-s4` and this branch meet in the manual, the control map and
     tools/site_shots.sh: both sides' lines, each for its own pages.
+- **TEST 3: every page of the plan stands, but a new FM-1's first start** (25 Dec 2026, step merge3; local tags `next-test3a`, `next-test3a-black`; docs/TEST_NO says 3). Branch `next`: TEST 2, then four merges, in this order: next-s4 (THE MIX),
+  next-s5b (THE MACHINE), next-s5a (ARP AND THE KEYS), next-s3 (THE DRUMS, EDIT's BREAK), then this step's repairs. Branch `next-black`: that tree and one commit, `python3 tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO`. Nothing pushed. S6
+  begins from `next-test3a`. Where each is told: S4 mix-fx.md's first three entries; S5b ui.md (GLO, RESET), brkseq-chaos.md (CHAOS), breaks.md (SPLIT); S5a keys.md (KEYS, a key held, a key that does nothing), knobs-motion.md; S3 drums.md, breaks.md
+  (EDIT, BREAK) and the entry above.
+  - *The machine now*: twenty-one doors, all filled (ui/page.c `DOOR[]`; `sh tests/doors_alone.sh`), thirty-eight tabs (thirty-seven until a motion is recorded: MOTION alone still draws 0.9.138's two pages, behind its door). What a door doesn't show,
+    a save still plays: RATIO, COMP's and DUCK's ATTACK, KICK SWITCH, the drums' THRU, SPLIT's level of B, the screen effects' AMOUNT KICK DROP LENGTH, the strip's GREY, the LABs and the ROOM of a drum, **MORE, MOD and COMP's three bands** (these
+    three S9a's: the Studio takes them, or a part of the effect's page).
+  - *What a hand of 0.9.138 finds changed*, to say whenever a TEST goes out: the CHS key writes nothing (it wrote CHAOS 40 when nothing was set); the key layout CUSTOM is called YOURS; FX held with the ARP key is gone, what it takes is EFFECTS'
+    TAKES; KNOBS' ready styles and PRESET 1-4 are out; BRK MIX's levels wait for WHEN on its page, while the BMX key held turns them; the eight keys off KEYS' grid (HRM SCK D+ DEN PNC GRT HIT SUB) stay on a key that has one.
+  - *Mended where two of them meet* (this step). **KIL held with its LINK TO on a slot whose effect this version hasn't** (another version's save; S4's EMPTY, S5a's `kil_link_text`): the name was read past the table, the simulator crashed (pads.c,
+    held.c: `fx_ty`, as every other reader; scenario bkheld, `fxold 1 73`). **One name for one thing**: BRK MIX on its page, its key, its foot and the Studio (it was BREAK MIX on the key), COMP wherever the compressor of three bands is (it was MB
+    COMP in the kick's FX1 and FX2). The four steps' pages told once in NEXT.md, the manual, the control map and the PRD (four lines were said twice, two said otherwise).
+  - *Looked for and good*: every conflict of the four merges read again beside its two sides; RESET's seven things put back what the other three steps save (SPACE, the layout's two effects put aside, the kits: reset.c `rw_item`); SEL's and REC's card
+    on the thirty-seven tabs; three skins on the new pages; FLEXOR's save on the BLACK, every tab and part, every black key held, stopped and playing; eighty-two saves with 60 to 2,000 bytes of their eight objects spoiled at random, then every page
+    walked, every knob turned under the sanitizers: no crash (a float spoiled can overflow the cast that writes its digits, as on 0.9.138).
+  - *Room* (the FM-1's builds): public **563,944 B** of 581,564 (17,620 free), SRAM 30,040 B free (3,072 kept), main stack 5,952 of 10,240, interrupts 5,652 of 7,168, second core 1,596 of 2,624; BLACK **558,064 B** (23,500 free), 33,584, 5,988,
+    5,628, 1,500. By merge, each built: S4 -344 (its line of the plan's section 10: +200), S5b -1,956 and S5a -832 (S5: +2,150), S3 +7,888, of which 7,000 (and 2,264 B of SRAM) are the LABs' and the ROOM's sound (+888 for its pages, line +700), these
+    repairs -32. 3,386 B over the plan's sum here (560,558); 3,614 under with `LAY_NO_LAB` and `LAY_NO_ROOM` at 1 (556,944 B, SRAM 32,304). S6's last commit finds its 2,500 B: with a yes the end of S6 is 3,470 B over the plan's floor, without it
+    3,530 under.
+  - *Proved*, in the simulator: the whole table of the plan on the tip (engine; 273 scenarios, 2 of them falling, S6's; every text of the thirty-eight tabs in its box; the site's tests but S9a's studio_page; the owners' evenings; sanitizers on the
+    clock's even milliseconds on all of it and on twenty minutes of random play: nothing). The BLACK: its own 33 scenarios, FLEXOR's save and the one with the twelve kicks there and back, the same sound, the sanitizers. An evening of TEST 2's BLACK
+    opened here: 0 bytes apart; ten minutes of a set with FLEXOR's hands: the same samples as TEST 2. A frame at most 1.96 M instructions (SCREEN, the skin turned), 1.76 on TEST 2. The two files put through the update loader's own code. Nothing has
+    run on an FM-1.
+  - *What S6 owes*, beside its own pages: tests/ci_falls.txt's two (firstboot, resetask: the old tutorial's question); RESET's eighth, READY SCENES (`rst_has`, RS_TELL[5], RST_SCENES; keysloaf's `turn K1 -2` becomes -3); LIGHTS GLOW 7 in `fact_look`;
+    JUNGLE behind the BSQ key, the one black key of a new FM-1, in its three layers, that has nothing to do yet (looked at, playing: PEQ XSB DRV DST have KICK 14's to switch, CHAOS's GENERATOR is at 0); WHAT'S NEW (`NEWS_SAVE`'s two lines on LABs and
+    ROOM are true with the two switches at 1 only); then what nothing reaches any more: page.c's empty `pg_algo0` and `pg_presets0`, studio.c's ED_WAIT, main.c's drums branch of `knob_value` and the empty `perc_cards`, `kstyle_*` and `kpre_*`,
+    `selk_assign_k`, host.c's v[51].
+  - *What S9a owes*: the README, the site's start page and home.html still say the menu of before and BREAK MIX; the site's Studio (editor.js, editor_opts.js) has the drums' four parts of 0.9.138 and its fallback names; the manual's pictures once
+    more after S6.
+  - *A new saved byte* goes in reset.c twice (`rw_item`, `rw_play`), or the reset that should put it back is only hoped for. **Whoever reads what is in an effect's slot asks `fx_ty(k)`**, never the byte. **Whoever compares a time asks which clock it
+    was kept with** (`| 1u`): only the sanitizers' run plays even milliseconds.
