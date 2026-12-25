@@ -19,6 +19,7 @@ offback
 sculptkeys
 polybar
 bkheld
+striplayer               # (SEL or REC held and a black key held: the strip still says that layer's eleven)
 alien
 clocknostart
 clockx2

@@ -131,7 +131,7 @@
 - **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: EMPTY DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, past either end, the one the slot was saved with when
   the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
   kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
-  PLAYS. ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
+  WORKS (PLAYS until 25 Dec 2026, false of one that is off: an untouched 0.9.137 has three such slots). ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
   - A slot off: its cards dim, OFF: TURN A KNOB, OR SEL + FX; the first knob puts it on. A save of BEGINNER's kept slots 3 and 4 silent whatever their switch said: they show OFF until a hand
     is on them (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard). One that KIL's LINK TO holds says ON, or OFF, WHILE KIL IS ON.
   - SEL + FX on it: this effect off or on; elsewhere `fx_mute`, all silent, RAM alone, EFFECTS MUTED or BACK, NO EFFECT ON when there is nothing. Silent, FX's knobs wait and the header says why
@@ -147,6 +147,8 @@
   obeys LEVELS' FX fader and `fx_mute` as the chain does, and doesn't go through the four slots. PRESETS `SP_ROOM[8]`: OFF ROOM HALL DUB SNARE ROOM SNARE DUB KICK HALL HAT DUB; turned finer the room reads YOURS, takes
   what it took, and is found again past the wheel's end (`spc.own`, RAM; saved as the four are). SEL + FX and SEL + REC: OFF, and back as it was (REC within 4 s). It rings the
   break, never the kick nor the snare, hat and clap. OFF, not a sample moves: 0.9.138's public evening and FLEXOR's save, the same file.
+  - A save made here, then SAVEd by 0.9.138 (which plays it dry): its set2 ends after the first of the four bytes (3,800 B of the object), and the ECHO came back without its REVERB.
+    app_init: an object that ends before the last of the four has SPACE OFF, whole (25 Dec 2026; counted to `space`'s end, never `sizeof set2`: a field added after it would put out every SPACE saved today).
   - **The rooms' values were raised after a measure** (AMEN14 175, FLEXOR's save, the kicks held out; the room alone against the break in the break's quietest quarter): by the SPEC's guesses ROOM -24.6 dB, SNARE ROOM -24.1, HAT DUB -22.4, SNARE DUB
     -17.8: nobody hears that. ROOM's REVERB 28 to 60, SNARE ROOM's 46 to 70, HAT DUB's ECHO 40 to 60, SNARE DUB's 56 to 66, and what TAKES picks goes in twice as strong (`spc_push`, x 2: a few hits a bar, the rest of
     the break covers what rings): all seven are 8 to 13 dB under. In FLEXOR's own mix (BREAK 55, KICK 100) their kick is 17 dB over the break and covers any room: it is heard in a KIL. To be judged by FLEXOR on the TEST.

@@ -143,7 +143,7 @@ static void fact_kick(uint32_t k) { kick_mem_go(k); kick_preset(&set.kick, kmem_
 #endif
 static void reset_do(uint32_t w)
 {
-    uint32_t k, was = set.kslot;
+    uint32_t k, was = set.kslot % KICK_MEMS;
     if (w == RST_KICK) {                 /* the kick playing, its number's own; its steps and the KICK level kept */
         fact_kick(was);
         kick_rest();

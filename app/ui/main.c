@@ -2263,6 +2263,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
     fc_dim = 0u;
     cv_blit(0, 44u + KV_PH);
 }
+static uint8_t strip_l;                  /* (the layer the black keys' strip shows: 1 SEL's, 2 REC's; app_frame) */
 static void draw_foot(const brk_status_t *st)
 {
     uint32_t i, lay = ui.help ? 0u : pg_lay();   /* (SEL's card or REC's: the layer's keys and knobs, whole, on every page) */
@@ -2296,7 +2297,7 @@ static void draw_foot(const brk_status_t *st)
     for (i = 0; !ed && i < 11u; i++) {   /* (LOAF BREAKER: each key's function, the layout's) */
         uint32_t lf = ui.help == 1u ? selb_fn(i) : ui.help ? recb_fn(i) : 0u;   /* (a card up: its layer; SEL or REC held: theirs with the foot's,
                                           * not at a short SEL + HOME, where it stayed, 24 Dec 2026) */
-        uint32_t f = lf ? lf - 1u : ui.sel_foot ? bk_fn_shown(i) : bk_fn(i);
+        uint32_t f = lf ? lf - 1u : strip_l ? bk_fn_shown(i) : bk_fn(i);
         int on = f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
@@ -2830,13 +2831,14 @@ void app_frame(void)
     }
     {                                    /* LOAF BREAKER (0.258): SEL held a moment (not a click) or locked: the foot
                                           * shows SEL + K1-K4; let go, the page's again */
-        uint8_t sf = (uint8_t)((ui.sel_lock || (ui.sel_raw && now - ui.sel_t >= 300u)) && !bk_knobs_held());
-        if (!sf && (rm_lock || (rm_hold && now - rm_t >= 300u)) && !bk_knobs_held())
-            sf = 2u;                     /* (0.9.93: REC held a moment or locked: the foot shows REC + K1-K4) */   /* (0.9.57,
-                                          * FLEXOR: a black key held with SEL: its own knobs shown and turned) */
+        uint8_t sl = (uint8_t)(ui.sel_lock || (ui.sel_raw && now - ui.sel_t >= 300u) ? 1u :
+                               rm_lock || (rm_hold && now - rm_t >= 300u) ? 2u : 0u);   /* (0.9.93: REC held a moment or locked: 2) */
+        uint8_t sf = bk_knobs_held() ? 0u : sl;   /* (0.9.57, FLEXOR: a black key held with SEL: its own knobs shown and turned; the strip
+                                          * still says the layer's eleven, 25 Dec 2026: the next key pressed plays them) */
         if (ui.help)
-            sf = ui.help;                /* (its card up: its layer under it) */
-        if (sf != ui.sel_foot) {
+            sl = sf = ui.help;           /* (its card up: its layer under it) */
+        if (sf != ui.sel_foot || sl != strip_l) {
+            strip_l = sl;
             ui.sel_foot = sf;
             ui.redraw |= RG_FOOT;
         }
