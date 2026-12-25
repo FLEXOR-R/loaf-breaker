@@ -251,5 +251,5 @@
     every page; 0 at every start), then two lines in words: what STRETCH does to a slice, where a white key lands and how long it plays (in the tempo's time, as the engine
     has it: HALF twice, DOUBLE half).
   - PRESETS the pattern, ALGORITHM the break, the white keys its slices: page.c's own for a line of one part. The Studio's page 3.1 answers what the page shows.
-  - Scenario breakpage (both builds); splitblend and breaktime find CHANGE and BREAK TIME here too. Host commands `bpsave KEEP GRAIN` (the two bytes as a save holds
+  - Scenario breakpage (both builds); splitblend and breaktime find CHANGE and BREAK TIME here too. What STRETCH does to a held key is read in the engine (probe `bread`: how far into its slice it reads, % of how far it has played it: 200 an octave up in SPEED, 100 in KEEP), not by a level: the BLACK's breaks are others. Host commands `bpsave KEEP GRAIN` (the two bytes as a save holds
     them), `bpoct N` (the pitch at once).
