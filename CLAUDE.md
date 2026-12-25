@@ -87,10 +87,11 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   whole and nothing removed exists: branch evo/a, draft LOAF BREAKER PERSO evo (evolution.md).
 - **The next LOAF BREAKER** (one for everybody, 62 pages, each button one row of tabs): built on branch `next` (pushed as perso/next) and its BLACK
   `next-black` (perso/next-black, made again from it each time, force-pushed). Each push of perso/next-black feeds the first card of the site's atelier,
-  where FLEXOR installs it; docs/TEST_NO there is the number they are told. TEST 1B: forty minutes on one FM-1 on the evening of 24 Dec (its newer
+  where FLEXOR installs it, each push of perso/next the second (the public version, 25 Dec 2026); docs/TEST_NO there is the number they are told. TEST 1B: forty minutes on one FM-1 on the evening of 24 Dec (its newer
   fm1-base, smaller stacks and rebuilt update loader hold on the machine). TEST 3: tried quickly on 25 Dec. **VERSION 4 (25 Dec 2026) ends the
   reorganisation**: every page, the old code out, a new FM-1's eight tracks, the site and the Studio, and no more greyed settings. Its notes are on that
-  branch (docs/notes/evolution.md, *VERSION 4*). What is not in the repository (the plan page by page, the checking tools, FLEXOR's words, their five
+  branch (docs/notes/evolution.md, *VERSION 4*). VERSION 5: the first start's window (TUTORIAL / JUST PLAY), eighteen steps, no pattern written.
+  **VERSION 6** (25 Dec 2026): SELECT on HOME is the tempo again. Before "publie": the public version tried on an FM-1 by FLEXOR. What is not in the repository (the plan page by page, the checking tools, FLEXOR's words, their five
   kicks): their private page "Dossier LOAF BREAKER", https://claude.ai/artifact/MUo3ribixwy1c88rcqdKQL, to read before going on with it. What is left: FLEXOR's arrangements after playing it, in lighter sessions; their answers (evolution.md);
   dev takes it when they say so.
 

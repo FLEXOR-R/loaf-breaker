@@ -48,6 +48,9 @@
   first, the CUSTOM BLACK under it to go back), fed by the branch custom-build-next-black (loaf.yml's atelier step, PERSO next-black: perso/next-black's
   latest build; the first one put there by hand). A draft's link asks for GitHub's sign-in, the atelier doesn't: every TEST of it goes there too, and the
   reply says so. Site only: committed on loaf alone (83ff8a77, no release), then loaf merged into dev. When it is everybody's version: the card out.
+- **Its second card is the same for everybody** (25 Dec 2026, FLEXOR: "mets moi une nouvelle carte pour la version destinée au public"): what "publie" would
+  put out, to be tried on an FM-1 before it. perso/next -> custom-build-next (loaf.yml's atelier step, PERSO next), atelier.js `AT_CU.pub`, site_style.py `atc-pub`.
+  It says that its breaks aren't theirs (a backup first). It goes, like the first, once the version is public.
 - BREAKS page, a tile dragged (24 Dec 2026): app/site/breaks.html place() measures the tiles at rest (offsetLeft,
   offsetTop), the dashed one among them, one move while the pointer rests (under 6 px): measured in the middle of
   their slide, the tile landed a place off on a busy computer, and between two rows 15 % of the resting places never
