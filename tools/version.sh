@@ -8,6 +8,9 @@
 #                                    site's tests; quick: without the site's tests and the framing of every page. A line a row, exit 1 one falls
 #   tools/version.sh push            docs/TEST_NO one more, dev, perso/next, perso/next-black pushed (nothing on loaf, ever)
 #   tools/version.sh links           the drafts' direct links, and which commit's runs have finished
+#   tools/version.sh rehearse        the release's own steps (loaf.yml, on loaf) on a copy of this commit, with the number the next one will have:
+#                                    the package, the pictures, the browser emulator (emcc in PATH, EM_CONFIG), the site walked through. Nothing is
+#                                    sent; the site stays in W/rel/site
 # OWNERS=.../owners.py: other players' saves too (not in the repository). W: where the copies go (deleted after; KEEP=1 keeps them).
 set -u
 T=$(git rev-parse --show-toplevel) || exit 2
@@ -69,10 +72,31 @@ push)
     cd "$T" && git worktree remove --force "$b"
     git push -q origin "$d:dev" && git push -q -f origin "$d:perso/next" "$k:perso/next-black" || exit 1
     echo "VERSION $n: dev and perso/next $(git rev-parse --short "$d"), perso/next-black $(git rev-parse --short "$k"); then: tools/version.sh links" ;;
+rehearse)
+    git diff --quiet HEAD || { echo "version.sh: changes not committed"; exit 2; }
+    [ -s tests/ci_falls.txt ] && grep -qv '^#' tests/ci_falls.txt && { echo "tests/ci_falls.txt: on loaf nothing may fall"; exit 1; }
+    git remote set-url origin $R && git fetch -q origin loaf && git merge-base --is-ancestor FETCH_HEAD HEAD ||
+        { echo "loaf isn't behind this commit: no fast-forward"; exit 1; }
+    v=$(scripts/loaf_version.sh next) && p=$(scripts/loaf_version.sh pkg "$v") || exit 1   # (asks origin's tags)
+    row "$(git log --oneline -1 | cut -c1-60): the next release is $v, package $p"
+    export PYTHON=${PYTHON:-/usr/bin/python3}
+    copy "$W/rel" && copy "$W/web" || exit 2
+    (cd "$W/web" && nice ./build.sh --web --release "$p" > web.log 2>&1) & e=$!   # (the emulator apart: the two builds share base/)
+    cd "$W/rel" || exit 2
+    nice ./build.sh --release "$p" > fm1.log 2>&1 || { row "THE FM-1 BUILD FALLS"; tail -4 fm1.log; exit 1; }
+    row "firmware: $(grep 'ok    image' fm1.log | sed 's/^ *ok *//' | cut -c1-60)"
+    nice ./build.sh --host --release "$p" > host.log 2>&1 && nice sh tools/site_shots.sh > shots.log 2>&1 && row "$(tail -2 shots.log | tr '\n' ';')" ||
+        { row "THE PICTURES FALL"; tail -3 shots.log host.log; exit 1; }
+    wait $e || { row "THE EMULATOR FALLS"; tail -4 "$W/web/web.log"; exit 1; }
+    cp -r "$W/web/app/build/emu" app/build/ && $PYTHON base/tools/make_site.py app "app/build/loaf-breaker-$p.fwsc" "$v" site > site.log 2>&1 &&
+        $PYTHON tools/site_style.py site >> site.log 2>&1 || { row "THE SITE FALLS"; tail -4 site.log; exit 1; }
+    row "site: $(du -sh site | cut -f1), $(find site -name index.html | wc -l) pages"
+    node tests/site_page.mjs site > walk.log 2>&1 && row "walked: $(tail -1 walk.log | cut -c1-150)" || { row "THE WALK FALLS"; tail -4 walk.log; exit 1; }
+    row "GOOD: git push origin dev:loaf would make $v" ;;
 links)
     for b in dev perso/next perso/next-black; do
         printf '%-17s %s\n' $b "$(gh run list -R FLEXOR-R/loaf-breaker -b $b -L 1 --json headSha,status,conclusion -q '.[0]|"\(.headSha[0:8]) \(.status) \(.conclusion)"')"
     done
     gh api 'repos/FLEXOR-R/loaf-breaker/releases?per_page=30' --jq '.[]|select(.draft)|select(.name|test("TEST|next"))|"\(.name)  \(.created_at)\n  \(.assets[].browser_download_url)"' ;;
-*)  sed -n '3,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+*)  sed -n '3,/^set -u/{/^set/d;s/^# \{0,1\}//;p;}' "$0"; exit 2 ;;
 esac

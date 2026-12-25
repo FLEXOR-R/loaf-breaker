@@ -115,7 +115,7 @@ if (NOW) {
   await shot("studio_live.png");
   // every tab of every button, by a click: the FM-1 goes there, the page's cards are the FM-1's four knobs
   const WANT = {
-    HOME: ["PERFORM", "KICKS", "SPLIT", "BRK SEQ", "CHAOS"], SEQ: ["PATTERN", "KICK KEYS"], ENV: ["DROP", "CHAIN"], LFO: ["LEVELS", "BRK MIX", "DUCK", "CROSS", "MASTER"],
+    HOME: ["PERFORM", "KICKS", "ROLLS", "SPLIT", "BRK SEQ", "CHAOS"], SEQ: ["PATTERN", "KICK KEYS"], ENV: ["DROP", "CHAIN"], LFO: ["LEVELS", "BRK MIX", "DUCK", "CROSS", "MASTER"],
     ARP: ["EFFECTS", "KEYS", "KNOBS"], GLO: ["SYNC", "SETUP", "SCREEN", "RESET"] };
   for (const [c, want] of Object.entries(WANT)) {
     await cat(c);
