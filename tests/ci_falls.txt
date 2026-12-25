@@ -6,13 +6,9 @@
 #   layout STEP N words          the framing: N texts left at most (tools/layout_check.sh)
 
 
-# S5
+# S6: the first minutes (another step's, beside the old code's taking out)
+firstboot S6 the start question went with BEGINNER: firstplay takes its place
+resetask S6 the first start's question again after RESET: went too, hints takes its place
 
-# S6
-firstboot S6 firstplay takes its place
-resetask S6 hints takes its place
-
-# the framing, the site's tests
-studio_page S9a the site's Studio
-
-# the CUSTOMs' build
+# S9a: the site
+studio_page S9a the site's Studio asks for the tabs of before
