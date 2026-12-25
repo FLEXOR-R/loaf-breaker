@@ -62,3 +62,25 @@ expect agroll 0
 key b0 up
 wait 1500
 expect agroll >0
+# a key struck twice within the 0.7 s, then held: the kick in hand heard whole, none in silence (input()'s clock is odd, LEVEL's wasn't: on an
+# even millisecond the press just made was "long ago" and the listening began under it, the kick mute: tools/san_sc.sh, not here)
+pg PRESET 0
+wait 100
+kset sub 100
+wait 100
+pg PRESET 2
+wait 1500
+expect agroll >0
+tapkey w0
+wait 300
+peakreset
+key w0 down
+wait 500
+expect agroll 0
+expect aghush 0
+expect peak_db_min -30
+key w0 up
+turn K1 1 20
+turn K1 -1 20
+wait 200
+expect agroll 0

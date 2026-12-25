@@ -55,7 +55,7 @@ static void ag_go(uint32_t k)            /* (kick k, to be heard in silence) */
 }
 static void lu_poll(void)                /* (each frame, from kv_poll) */
 {
-    uint32_t r = ag_rep, now = plat_ms(), k;
+    uint32_t r = ag_rep, now = plat_ms() | 1u, k;   /* (odd, as ag.t from input(): even, the press just made was "long ago" and its kick mute) */
     int page = ui.page == PG_KICK && !NOVICE, shown = page && lu_page(), stop = !playing_now();
     if (!shown)
         ag.tried = 0u;
