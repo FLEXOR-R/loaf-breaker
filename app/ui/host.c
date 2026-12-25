@@ -77,6 +77,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
 #if !LB_CUT_DRUMS
     dr_probe,
 #endif
+    bp_probe,
     /* FX, LFO */
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     st_probe,

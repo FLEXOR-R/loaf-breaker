@@ -2,7 +2,8 @@
 # at its left end, then KEEP 10MS to KEEP 80MS; from SPEED the first detent right finds the grain the save holds, and a grain between two of ours stays
 # until a hand turns it. K2 CHANGE, how the next break comes in, one for every break (its sound: scenario splitblend). K3 SNAP. K4 BREAK TIME, REC + SELECT's.
 # PRESETS the pattern, ALGORITHM the break, the white keys its slices. The break's wave, its pitch large: OCT- and OCT+, on every page, 0 at every start.
-# (bpsave KEEP GRAIN: set.pitch_keep and set.grain_ms as a save holds them; bpitch: the pitch)
+# (bpsave KEEP GRAIN: set.pitch_keep and set.grain_ms as a save holds them; bpitch: the pitch; bread: how far into its slice a held key reads,
+# % of how far it has played it: the same on every bank of breaks)
 #   app/build/host/loaf-breaker_host tests/scenarios/breakpage.txt app/build/scenarios
 wait 4200
 pg DIST 1
@@ -211,20 +212,22 @@ bpoct 12
 wait 1500
 card K1 STRETCH=SPEED
 key w0 down
-wait 110
+wait 60
 peakreset
-wait 25
-expect peak_db_min -18
+wait 60
+expect bread 200
+expect peak_db_min -40
 key w0 up
 wait 1500
 turn K1 4 20
 wait 40
 card K1 STRETCH=KEEP_25MS
 key w0 down
-wait 110
+wait 60
 peakreset
-wait 25
-expect peak_db_max -21
+wait 60
+expect bread 100
+expect peak_db_min -40
 key w0 up
 wait 1500
 # all of it saved, but the pitch

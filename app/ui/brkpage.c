@@ -87,4 +87,14 @@ static int bp_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CM
     changed();
     return 1;
 }
+static int bp_probe(const char *name, int *v)   /* (host.c PROBE[]) bread: how far into its slice the white key held reads, % of how far it has played it,
+                                          * by tens: 100 its length kept, 200 an octave up in SPEED; 0 none held */
+{
+    brk_status_t s;
+    if (strcmp(name, "bread"))
+        return 0;
+    brk_status(&s);
+    *v = s.key >= 0 && s.key_phase > 0.0f ? (int)((s.pos - s.key_lo) / (s.key_w * s.key_phase) * 10.0f + 0.5f) * 10 : 0;
+    return 1;
+}
 #endif
