@@ -2268,11 +2268,7 @@ static void foot_card(uint32_t i, const char *name, uint16_t ncol, const char *v
     if (norm >= 0.0f)
         card_bar(x + 5, 42, 2, norm, bip, fc_ctx ? cc : fc_dim ? C_DIM : C_HI);
 }
-static void fc_see(uint32_t i)           /* (is card i dim: after foot_norm, whose foot_bip says it. A door's norm: + 2, dim though it turns, of
-                                          * something not in use or switched off; + 4, lit though it doesn't, what it shows is heard) */
-{
-    fc_dim = foot_bip > 1u ? foot_bip < 4u : page_wait(i) != 0;
-}
+static void fc_see(uint32_t i) { fc_dim = page_wait(i) != 0; }   /* (is card i grey: nothing can move there, and it alone) */
 static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the larger cards, as kick_cards') */
 {
     uint32_t i;

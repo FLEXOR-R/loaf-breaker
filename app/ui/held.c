@@ -108,9 +108,11 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
     char v[12];
     if (pad == BKF_MOD || (pad >= (int)BKF_X2 && pad <= (int)BKF_TRI)) {
         uint32_t id = pad == BKF_MOD ? K2_MSUB + (uint32_t)(k == 3 ? 2 : k) : K2_ROLL;
-        if (d)
+        if (d) {
+            if (pad == BKF_MOD)          /* (its own key held, a mode turned: heard) */
+                kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
             k2_turn(id, d);
-        else
+        } else
             k2_value(id, t);
         return 1;
     }
@@ -204,10 +206,34 @@ static void bk_more_value(int pad, int k, char *t)
     ui.chpg = pg;
     ui.plane = pl;
 }
+static uint32_t bk_card(int pad, int k)  /* the page's card this key's knob k is: its line << 16 | its part, BRK SEQ's row << 8 | its knob; 0 none's */
+{
+    return pad == BKF_BMX ? (uint32_t)R_BX << 16 | 1u << 8 | (uint32_t)k :
+           pad == BKF_SPL && k != 1 ? (uint32_t)R_ST << 16 | (k ? 3u : 1u) :   /* (BREAK B, B PITCH) */
+           pad == BKF_CHS ? (uint32_t)R_CH << 16 | (uint32_t)(k == 2 ? CHK_CHAOS : CHK_ROLLS) :
+           pad == BKF_BRC ? (uint32_t)R_CH << 16 | 2u << 8 | (uint32_t)k :   /* (FILL, EVERY, LANDS) */
+           (pad == BKF_PLY || pad == BKF_SCH) && k ? (uint32_t)R_PL << 16 | (uint32_t)PL_MIX << 8 | (k == 1 ? 2u : k == 2 ? 0u : 1u) :   /* (PICK, VARY, GAPS) */
+           0u;
+}
+static const char *on_page(uint32_t c, int32_t d)   /* such a card, its page not shown (a black key held, the Studio), turned d: as there, what refuses
+                                          * it and what isn't heard said the same. The refusal, if any; d 0: only that */
+{
+    uint32_t r = c >> 16, p = c >> 8 & 255u;
+    const char *w;
+    pos_t was;
+    pos_get(&was);
+    pg_put(r, r == R_PL ? 0u : p);
+    if (r == R_PL)
+        ui.plane = (uint8_t)p;
+    w = page_wait(c & 3u);
+    if (d)
+        (void)page_turn(c & 3u, d);
+    pos_put(&was);
+    return w;
+}
 static void bk_more_turn(int pad, int k, int32_t d)
 {
     int32_t f = bk_more_sk(pad, k);
-    uint8_t pg = ui.chpg, pl = ui.plane;
 #if LB_KM2
     if (bk_k2(pad, k, d, 0)) {
         ui.redraw |= RG_FOOT;
@@ -231,27 +257,19 @@ static void bk_more_turn(int pad, int k, int32_t d)
         ui.redraw |= RG_FOOT;
         return;
     }
-    if (pad == BKF_BMX)
-        bmx_turn(k, d);
-    else if (pad == BKF_BTM)
+    if (pad == BKF_BTM)
         hset_turn(3, d);
-    else if (pad == BKF_SPL)
-        split_turn(k == 0 ? SPT_B : k == 1 ? SPT_BARS : SPT_PITCH, d);
-    else if (pad == BKF_CHS) {
-        ui.chpg = 0u;
-        chaos_turn(k == 2 ? CHK_CHAOS : CHK_ROLLS, d);
-    } else if (pad == BKF_BRC) {
-        ui.chpg = 0u;
-        chaos_turn(k == 0 ? CHK_FILL : k == 1 ? CHK_EVERY : CHK_LANDS, d);
-    } else if (k == 0)
+    else if (pad == BKF_SPL && k == 1)
+        split_turn(SPT_BARS, d);
+    else if (!bk_card(pad, k))
         poly_preset_turn(d > 0 ? 1 : -1);
     else {
-        ui.chpg = 3u;
-        ui.plane = (uint8_t)PL_MIX;
-        poly_turn(k == 1 ? 2 : k == 2 ? 0 : 1, d);   /* (its own say: VARY, GAPS, PICK) */
+        if (pad == BKF_CHS)              /* (its own key held: heard; BSQ's, PLY's too) */
+            chaos_on(0);
+        else if (pad == BKF_SCH || pad == BKF_PLY)
+            set2.pl_off &= (uint8_t)~1u;
+        (void)on_page(bk_card(pad, k), d);
     }
-    ui.chpg = pg;
-    ui.plane = pl;
     ui.redraw |= RG_FOOT;
 }
 /* (3 Dec 2026) KIL's LINK TO: the chain applied again as KIL takes the kicks out or brings them back (a bypass, not a
@@ -483,7 +501,9 @@ static int held_foot(uint32_t i, char *t)   /* (the foot's card i: 1 a key's hel
         return 0;
     t[0] = 0;
     held_at(f)->value(f, (int)i, t);
+    fc_dim = bk_card(f, (int)i) && on_page(bk_card(f, (int)i), 0);   /* (nothing can move there: grey, as on its page) */
     foot_card(i, held_at(f)->name(f, (int)i), C_HI, t, -1.0f, 0);
+    fc_dim = 0u;
     return 1;
 }
 #ifdef PLAT_HOST

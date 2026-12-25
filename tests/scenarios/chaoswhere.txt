@@ -1,36 +1,48 @@
 # LOAF BREAKER (24 Dec 2026): HOME › CHAOS › WHERE, what its three do to the loop, sixteenth by sixteenth (chmv how many are another hit,
-# rolled or backwards, chmv1 those of the first bar, chmvk the kicks'), and what waits: they need CHAOS or ROLLS, TWIST CHAOS alone; a
-# knob that waits says so and writes nothing. FILL's SHUFFLE throws the same dice: SEED, EVOLVE and TARGET don't wait then, WHERE does.
+# rolled or backwards, chmv1 those of the first bar, chmvk the kicks'), and what isn't heard: they need CHAOS or ROLLS, TWIST CHAOS alone;
+# turned before, they move and the header says it (25 Dec 2026, FLEXOR: no more greyed settings). FILL's SHUFFLE throws the same dice: SEED,
+# EVOLVE and TARGET are heard then, WHERE isn't.
 #   app/build/host/loaf-breaker_host tests/scenarios/chaoswhere.txt app/build/scenarios
 wait 4200
 go CHAOS
 turn ALGO 1 40
 wait 100
 at CHAOS 1
-sum keep
 texts
 turn K1 1 40
 wait 60
-expect footsay 1
-expect_text CHAOS FIRST: HOW MUCH, K1
+expect footsay 0
+expect_text EVOLVE  1 LOOP
+expect_text NOT HEARD: CHAOS IS OFF: HOW MUCH, K1
+expect chev 1
 turn K2 2 40
+expect chtg 2
 turn K3 1 40
-wait 60
-sum same WHERE WAITING
+expect chwh 1
+nh K1 CHAOS_IS_OFF:_HOW_MUCH,_K1
+nh K2 CHAOS_IS_OFF:_HOW_MUCH,_K1
+nh K3 CHAOS_IS_OFF:_HOW_MUCH,_K1
 expect chmv 0
 shot chaoswhere_wait.png
-# ROLLS alone: WHERE's three are awake, TWIST waits still
+turn K1 -1 40
+turn K2 -2 40
+turn K3 -1 40
+wait 60
+expect chev 0
+expect chtg 0
+expect chwh 0
+# ROLLS alone: WHERE's three are heard, TWIST isn't yet
 turn ALGO -1 40
 turn K3 40 10
 wait 60
 expect crolls 80
-sum keep
-turn K2 1 40
-wait 60
-sum same TWIST ON ROLLS ALONE
+nh K2 CHAOS_IS_OFF:_HOW_MUCH,_K1
 expect chmv >0
 expect chmvk 0
 turn ALGO 1 40
+nh K1 -
+nh K2 -
+nh K3 -
 turn K2 3 40
 wait 60
 expect chtg 3
@@ -107,7 +119,7 @@ turn K3 -3 40
 wait 60
 expect chwh 0
 at CHAOS 1
-# CHAOS down to OFF by hand: all quiet; a SHUFFLE (FILL) wakes EVOLVE and TARGET, not WHERE
+# CHAOS down to OFF by hand: all quiet; a SHUFFLE (FILL): EVOLVE and TARGET are heard, WHERE isn't
 turn ALGO -1 40
 turn K1 -31 10
 wait 400
@@ -123,10 +135,10 @@ turn ALGO -1 40
 turn K2 1 40
 wait 60
 expect chtg 1
-sum keep
-turn K3 1 40
-wait 60
-sum same WHERE ON A SHUFFLE
+nh K1 -
+nh K2 -
+nh K3 CHAOS_IS_OFF:_HOW_MUCH,_K1
+expect chwh 0
 turn ALGO -1 40
 turn K4 5 40
 wait 60

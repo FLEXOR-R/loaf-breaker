@@ -211,5 +211,5 @@ at FX1
 expect fxlit 14
 expect_text FILTER
 expect_text IT STILL WORKS
-expect_text OFF: TURN A KNOB, OR SEL + FX
+expect_text OFF: SEL + FX
 expect_no_text PLAYS

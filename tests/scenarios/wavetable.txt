@@ -66,7 +66,8 @@ wait 4200
 expect wvpos 50
 expect wvtab 3
 # WAVE's TABLE, its fourth card (the CUSTOMs have CLASSIC alone and no such card, so this is here, not in kickpages, kickwait and stageoff,
-# which both builds pass): it turns what part 46's K4 turns, waits for DISTO, goes dim with the DST key and with the D+ key
+# which both builds pass): it turns what part 46's K4 turns; with DISTO OFF, or by the DST key or the D+ key, it turns
+# all the same, leaves the keys' switches alone, and the header says why nothing is heard
 tap EDIT
 wait 300
 kpall
@@ -75,7 +76,7 @@ kpsame PRESET.3.4 46.4
 kpsame DIST.7.4 46.4
 kset disto 0
 more WAVE
-waits K4 DISTO_FIRST
+nh K4 DISTO_IS_OFF
 kpall
 wait 600
 bkput 5 DST
@@ -86,9 +87,14 @@ wait 60
 pg DIST 7
 wait 60
 offs DST 1234
-turn K4 -1 10
+nh K4 OFF_BY_THE_DST_KEY
+offs DST 1234
+key b4 down
+wait 60
+key b4 up
 wait 60
 offs - -
+nh K4 -
 bkput 5 D+
 key b4 down
 wait 60

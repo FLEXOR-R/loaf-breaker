@@ -25,7 +25,9 @@ expect kdim 1
 card K2 LEVEL=0%
 card K3 DECAY=90_MS
 card K4 TONE=30%
-waits K3 LEVEL_FIRST
+nh K3 LEVEL_IS_AT_0
+card K2 LEVEL=0%
+card K3 DECAY=90_MS
 texts
 turn K1 60 5
 wait 100
@@ -79,7 +81,7 @@ expect ppart 4
 expect chips 5
 expect chip 4
 card K1 LEVEL=0%
-waits K2 LEVEL_FIRST
+waits K2 CLEAN_SETS_IT:_TAIL
 turn K1 3
 wait 60
 card K1 LEVEL=6%
@@ -133,8 +135,8 @@ expect ppart 0
 # STACK: another kick's ATTACK, at the end of TAIL
 more STACK
 card K2 ATTACK=OFF
-waits K3 ATTACK_FIRST
-waits K4 ATTACK_FIRST
+nh K3 ATTACK_IS_OFF
+nh K4 ATTACK_IS_OFF
 turn K2 3
 wait 60
 card K2 ATTACK=KICK_3
@@ -164,7 +166,7 @@ wait 60
 expect ppart 8
 expect chips 8
 more WAVE
-waits K4 DISTO_FIRST
+nh K4 DISTO_IS_OFF
 pg DIST 0
 turn K4 5
 more WAVE
@@ -255,16 +257,16 @@ wait 60
 expect kdim 0
 use GRIT,SUB_FX
 more REV_BASS
-waits K2 REV_BASS_FIRST
+nh K2 REV_BASS_IS_OFF
 more PITCH
 turn K2 1
 wait 60
 expect_msg CURVE / LINEAR
 use GRIT,SUB_FX,PITCH
 more CLEAN
-waits K4 MORPH_FIRST
+nh K4 MORPH_IS_AT_0
 turn K3 5
 wait 60
-waits K4 -
+nh K4 -
 use GRIT,SUB_FX,PITCH,CLEAN
 shot kickmore_clean.png

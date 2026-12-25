@@ -39,7 +39,8 @@ tap HOME
 wait 400
 at KICKS
 
-# OFF: it waits, unheard; the keys are slices, LATCH waits too; back on: it plays again, as it was
+# OFF: it waits, unheard; the keys are slices; back on: it plays again, as it was. LATCH turns meanwhile, as any knob (25 Dec 2026, FLEXOR), and the
+# header says it isn't heard: turned OFF, what it held is let go, as when KICK KEYS plays
 turn K2 -1 10
 wait 100
 expect kkmode 0
@@ -49,11 +50,6 @@ expect krhy 0
 expect krmode 0
 expect kkref 0
 expect footsay 0
-turn K1 -1 10
-wait 60
-expect footsay 1
-wait 2000
-expect klatch 9
 tapkey w2
 wait 200
 expect klatch 9
@@ -64,6 +60,28 @@ expect kkmode 1
 expect klatch 9
 expect krhy 17473
 expect kkref 21845
+turn K2 -1 10
+wait 100
+expect klatch 9
+texts
+turn K1 -1 10
+wait 60
+expect footsay 0
+expect_text LATCH  OFF
+expect_text NOT HEARD: KICK KEYS IS OFF
+expect klatch 0
+turn K1 1 10
+wait 60
+expect_text LATCH  ON
+expect klatch 0
+wait 2000
+turn K2 1 10
+wait 100
+expect krhy 0
+tapkey w8
+wait 100
+expect klatch 9
+expect krhy 17473
 
 # R KILL, for everybody: KIL mutes the key's rhythm; ADD, KEYS ONLY, CHAIN after it
 turn K2 1 10

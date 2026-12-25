@@ -47,7 +47,8 @@ shot meqkey_held.png
 key b0 up
 wait 100
 expect meqoff 1
-# off, then MID EQ's GAIN turned on its page: on again, a dB more
+# off, then MID EQ's GAIN turned on its page: a dB more, and off still: the key's switch is the key's (25 Dec 2026, FLEXOR; it put it back on
+# until then); the header says it, the key puts it back
 tap EDIT
 wait 300
 turn SELECT 5 10
@@ -56,8 +57,18 @@ expect ksect 5
 turn ALGO 1 10
 wait 300
 at EQ 1
+texts
 turn K1 1 10
 wait 200
+expect meqoff 1
+expect meg0 9
+expect_text NOT HEARD: OFF BY THE MEQ KEY
+nh K1 OFF_BY_THE_MEQ_KEY
+shot meqkey_page.png
+key b0 down
+wait 60
+key b0 up
+wait 100
 expect meqoff 0
 expect meg0 9
-shot meqkey_page.png
+nh K1 -

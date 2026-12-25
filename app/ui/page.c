@@ -387,16 +387,22 @@ static void pg_button(uint32_t b)        /* a page's button: its line where it w
 }
 
 /* the dispatch: the line shown and its door, asked in one place */
-static const char *page_wait(uint32_t k)
+static const char *page_why(uint32_t k)  /* what the door says of that knob: a refusal, or only a hint (common.c nh) */
 {
     const page_t *x = pg_on();
     return x && x->wait ? x->wait(pg_part(), k) : 0;
 }
+static const char *page_wait(uint32_t k)
+{
+    const char *w = page_why(k);
+    return nh_is(w) ? 0 : w;
+}
 static int page_turn(uint32_t k, int32_t d)
 {
     const page_t *x = pg_on();
-    const char *w = 0;
+    const char *w = 0, *n;
     uint32_t p = pg_part();
+    char t[24];
     if (!x)
         return 0;
     if (!x->name(p, k))
@@ -407,8 +413,12 @@ static int page_turn(uint32_t k, int32_t d)
         foot_say(w);
         return 1;
     }
-    if (ROW[pg_row()].lay & LY_HEAR)
-        hear_ask();
+    if (nh_is(w = page_why(k)) && (n = x->name(p, k)) != 0) {   /* (asked after it: what the turn itself put back on is heard) */
+        t[0] = 0;
+        x->value(p, k, t);
+        nh_say(n, t, w);
+    } else if (ROW[pg_row()].lay & LY_HEAR)
+        hear_ask();                      /* (EDIT: heard once the hand rests; what changes nothing to the ear isn't played) */
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return 1;
 }
@@ -550,7 +560,7 @@ static void tr_in(uint32_t p) { tr.v[TR_IN] = tr.v[TR_IN] / 100 * 100 + 100 + (i
 static const char *tr_name(uint32_t p, uint32_t k) { static const char *const N[4] = {"ONE", "TWO", "WAITS", 0}; (void)p; return N[k]; }
 static void tr_value(uint32_t p, uint32_t k, char *t) { int_text((int32_t)(p * 10u + k), t); }
 static float tr_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : 0.5f; }
-static const char *tr_wait(uint32_t p, uint32_t k) { (void)p; return k == 2u ? "TRIAL FIRST" : 0; }
+static const char *tr_wait(uint32_t p, uint32_t k) { (void)p; return k == 2u ? "TRIAL FIRST" : nh(k == 1u ? "TRIAL IS OFF" : 0); }   /* (K3 refused, K2 not heard) */
 static void tr_turn(uint32_t p, uint32_t k, int32_t d) { tr.v[TR_N]++; tr.v[TR_AT] = (int)(p * 10u + k); tr.v[TR_D] += d; }
 static int tr_presets(int32_t d) { tr.v[TR_PA] += d; return tr.mode == 2u; }
 static int tr_algo(int32_t d) { tr.v[TR_PA] += 100 * d; return tr.mode == 2u; }
@@ -677,6 +687,74 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
             }
         host_fails += bad != 0u;
         printf("%s cards (%u)\n", bad ? "FAIL" : "  ok", bad);
+        return 1;
+    }
+    if (!strcmp(cmd, "turnall")) {       /* turnall [LINE]: A KNOB TURNS (25 Dec 2026): every card of every page (of that line), the FM-1 as it is, each
+                                          * turned both ways from there: what is saved moves, or what the cards show; or its door's words refuse it, printed,
+                                          * and nothing moves; not heard, the header says it, in its two lines' width. Every setting is put back */
+        static __typeof__(ui) u;
+        uint32_t q, k, m, n = 0u, nh_n = 0u, no = 0u, bad = 0u, at = mr_at;
+        u = ui;
+        kp_keep();
+        for (r = a[0] ? pg_find(a) : 0u; r < ROWS; r = a[0] ? ROWS : r + 1u)
+            for (q = m = 0u; pg_door(r) && q < ROW[r].n; m = ROW[r].door == D_KP && ROW[r].first + q == KD_MORE && m + 1u < MR_N ? m + 1u : 0u, q += !m)
+                for (k = 0; k < 4u; k++) {
+                    const page_t *x = pg_door(r);
+                    const char *w, *c;
+                    char v[2][4][32];
+                    uint32_t ok = 0u, j;
+                    int d, hint;
+                    p = ROW[r].first + q;
+                    if ((x->here && !x->here(p)) || !x->name || !x->turn)
+                        continue;
+                    pg_go(r, p);
+                    if (ROW[r].door == D_KP && p == KD_MORE)
+                        mr_at = (uint8_t)m;
+                    if (!(c = x->name(p, k)) || !c[0])
+                        continue;
+                    n++;
+                    w = page_why(k);
+                    hint = nh_is(w);
+                    as_foc = (uint8_t)k;
+                    as_lock_t = 0u;          /* (KNOBS' first detent lights the knob) */
+                    for (j = 0; j < 4u; j++)
+                        v[0][j][0] = 0, knob_value((int)j, v[0][j]);
+                    for (d = 1; d >= -1; d -= 2) {
+                        uint32_t f;
+                        for (f = 0; f < 6u && !ok; f++) {   /* (a list may ask for a few detents) */
+                            enc_one(EN_K1 + (int)k, d, 0u);
+                            for (j = 0; j < 4u; j++)
+                                v[1][j][0] = 0, knob_value((int)j, v[1][j]);
+                            ok |= kp_moved() || pg_part() != p ? 1u : 0u;
+                            if (nh_is(page_why(k)) && !as_lock_t && (strncmp(head_l[1], NOT_HEARD, sizeof NOT_HEARD - 1u) ||
+                                text_w(&FONT_XS, head_l[0]) > 212 || text_w(&FONT_XS, head_l[1]) > 212)) {
+                                bad++;
+                                printf("  turnall: the header: %s / %s\n", head_l[0], head_l[1]);
+                            }
+                            for (j = 0; j < 4u; j++)
+                                ok |= strcmp(v[0][j], v[1][j]) != 0;
+                        }
+                        kp_back();
+                        pg_go(r, p);
+                        if (ROW[r].door == D_KP && p == KD_MORE)
+                            mr_at = (uint8_t)m;
+                    }
+                    nh_n += hint != 0;
+                    no += w && !hint;
+                    if ((w && !hint) == ok) {
+                        bad++;
+                        printf("  turnall %s %u%s%s K%u %s=%s: %s%s\n", ROW[r].tab ? ROW[r].tab : "FX", q, p == KD_MORE && ROW[r].door == D_KP ? " " : "",
+                               p == KD_MORE && ROW[r].door == D_KP ? MR_NAME[m] : "", k + 1u, c, v[0][k], ok ? "moves, though refused: " : "nothing moves", ok ? w : "");
+                    } else if (w && !hint)
+                        printf("  .. %s %u K%u %s=%s refused: %s\n", ROW[r].tab ? ROW[r].tab : "FX", q, k + 1u, c, v[0][k], w);
+                }
+        kp_back();
+        ui = u;
+        mr_at = (uint8_t)at;
+        changed();
+        kick_send();
+        host_fails += bad != 0u || !n;
+        printf("%s turnall %s: %u cards, %u not heard, %u refused, %u wrong\n", bad || !n ? "FAIL" : "  ok", a, n, nh_n, no, bad);
         return 1;
     }
     if (!strcmp(cmd, "gone")) {

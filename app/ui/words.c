@@ -47,7 +47,6 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
-#define KK_FIRST "KICK KEYS FIRST"        /* (LATCH, KICK KEYS OFF) */
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
 static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
 static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};
@@ -129,6 +128,29 @@ static const char *const MO_PART[2] = {"MOTION", "SETTINGS"};
 static const char *const GL_SAY[3] = {"IN TIME WITH OTHER MACHINES", "THE MACHINE ITSELF", "HOW IT LOOKS"};
 static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
 
+/* ---- A KNOB WHOSE WORK ISN'T HEARD (25 Dec 2026, FLEXOR): it turns all the same, and the header says which and its value, then NOT HEARD:
+ * and why, 1.5 s (common.c nh, nh_say). DISTO IS OFF, LEVEL IS AT 0 are made of the card in question's name and of what it reads. The
+ * others: the NH_* below, and the lines with (NH), a picture's or a message's too. Measured behind NOT HEARD: by tools/words_check.py */
+#define NOT_HEARD "NOT HEARD: "
+#define NH_IS_OFF " IS OFF"
+#define NH_IS_0 " IS AT 0"
+#define NH_NOTE "NO NOTE IN SEQ"          /* (GLIDE: from a step's note to the next one's) */
+#define NH_WHEN "WHEN IS OFF"
+#define NH_DUCK "DUCK IS OFF"
+#define NH_AMOUNT "AMOUNT IS OFF"        /* (CROSS) */
+#define NH_ECHO "ECHO IS OFF"
+#define NH_REVERB "REVERB IS OFF"
+#define NH_FLT "HOME FILTERS ARE OFF"    /* (MASTER's FILTERS and RESO) */
+#define NH_SPLIT "SPLIT IS OFF"
+#define NH_CHAOS "CHAOS IS OFF: HOW MUCH, K1"
+#define NH_FILL "FILL IS OFF: K1"
+#define NH_BP "THIS BP IS EMPTY"
+#define NH_KK "KICK KEYS IS OFF"         /* (LATCH) */
+#define NH_BARS "NO BARS: BUILD, K1"     /* (DROP: what only a build plays) */
+#define NH_GAP "NO GAP: BUILD, K4"
+
+#define KEY_NEW "AS NEW"                 /* (KEY 3, held, SEL pressed) */
+
 /* ---- THE FOOT: one line in the cards' place, 1.5 s (common.c foot_say), or under a picture (LOWER CASE of a number: the page adds it) */
 
 /* SEL's and REC's cards, PLAY without a sound (S1d) */
@@ -146,7 +168,9 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define MU_MASTER "MASTER IS AT ZERO"
 #define MU_MIX "BREAK AND KICK ARE AT 0: LFO"
 
-/* what a page's picture says when a black key, or nobody, holds something off (every page) */
+/* what a page's picture says when a black key, or nobody, holds something off (every page). (NH) */
+#define OFF_BY "OFF BY THE "             /* (the KICK's stages: then the key's name, OFF_KEY) */
+#define OFF_KEY " KEY"
 #define OFF_CHS "OFF BY THE CHS KEY"
 #define OFF_BSQ "OFF BY THE BSQ KEY"
 #define FX_MUTED "MUTED"                 /* (LEVELS' FX card while SEL + FX has it silent) */
@@ -158,7 +182,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_FULL2 "CLEAR A BP FIRST"
 #define PL_BACK "PRESET BACK"
 #define PL_CLEAR "THIS BP: K4, LEFT"
-#define PL_STEP "WRITE A STEP FIRST"      /* (a knob with no step to change: on THE BREAK every one) */
+#define PL_STEP "WRITE A STEP FIRST"      /* (nothing there to turn: on THE BREAK every knob, ROTATE on a row with no step) */
 #define PL_RAW "AS RECORDED"             /* (the picture's line: THE BREAK; a BP with nothing in it) */
 #define PL_EMPTY "EMPTY"
 #define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
@@ -171,18 +195,13 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define SQ_STEP "REC: STEP BY STEP"      /* (the CUSTOMs) */
 #define KQ_BASE "BASE STAYS: K1, A BANK"
 #define KQ_TRI "1/8T: A ROLL, NO STEPS"
-#define CN_PLAYS "PLAYS WITH 4 OR 8"
-#define DP_WBARS "BARS FIRST: BUILD, K1"
-#define DP_WGAP "GAP FIRST: BUILD, K4"
+#define CN_PLAYS "PLAYS WITH 4 OR 8"     /* (NH) */
 #define DP_WSTUT "STUTTER ROLLS IT: ROLL, K2"
 
 /* the kick (S2) */
-#define K_FIRST " FIRST"                 /* (after the name of the knob a card waits for: DISTO FIRST) */
-#define K_NOTE "NOTE SETS IT: BODY, PITCH"
 #define K_CLEAN "CLEAN SETS IT: TAIL"
-#define K_GLIDE "A STEP'S NOTE FIRST: SEQ, HOLD + K1"
 #define K_808 "808 SETS IT: ATTACK, PUNCH"
-#define K_OFF "SWITCHED OFF: TURN A KNOB"
+#define K_OFF "SWITCHED OFF: TURN A KNOB"   /* (by 0.9.138's CPU page, or by a key the layout no longer has: a turn alone puts it back) */
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 
 /* the drums, the break (S3) */
@@ -195,7 +214,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define DR_INP " IN P"                   /* (NO SNARE IN P1: SEQ, a drum's page while the pattern in hand has no step of it; WY_KICK2) */
 
 /* FX, SPACE, DUCK (S4) */
-#define FX_OFF "OFF: TURN A KNOB, OR SEL + FX"
+#define FX_OFF "OFF: SEL + FX"           /* (an effect gets ready in silence, then is switched on. (NH), and the six below) */
 #define FX_KILON "ON WHILE KIL IS ON"    /* (KIL's LINK TO: this slot is that key's) */
 #define FX_KILOFF "OFF WHILE KIL IS ON"
 static const char *const SP_NAME[9] = {"OFF", "ROOM", "HALL", "DUB", "SNARE ROOM", "SNARE DUB", "KICK HALL", "HAT DUB", "YOURS"};
@@ -205,12 +224,9 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define SP_FADER "THE FX FADER IS AT 0: LFO"
 #define SP_MUTED "EFFECTS MUTED: SEL + FX"
 #define DK_DRUMS "DRUMS ONLY"
-#define MA_FLT "HOME FILTERS"            /* (MASTER's FILTERS or RESO turned while both are OFF: ARE OFF) */
 
 /* SPLIT, CHAOS, KNOBS, GLO, RESET (S5) */
 #define ST_OFF "K1: ON, B PLAYS TOO"
-#define CH_FIRST "CHAOS FIRST: HOW MUCH, K1"
-#define CH_FILL "FILL FIRST: K1"
 #define CH_KEY "COMES: THE SHR KEY"
 #define CH_COMES "COMES: EVERY "         /* (then 4 BARS) */
 #define CH_NEVER "NEVER: K2"

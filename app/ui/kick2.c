@@ -300,7 +300,6 @@ static void k2_turn(uint32_t id, int32_t d)
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
         int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
-        kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;   /* (a mode turned: the MOD key's switch back on, as PEQ, MEQ) */
         k2_foc = (uint8_t)(1u + w);
         if ((uint32_t)n != m)
             k2_mode_set(w, (uint32_t)n);

@@ -706,7 +706,6 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
     char t[16];
     if (KPN(KP_XSUB)) {
         uint32_t m = kpx_knob(i), b = m & 3u;
-        x->xoff &= ~2u;                  /* (0.9.93: a PRE band edited here: the PEQ switch on again) */
         if ((m & 0x30u) == KPX_G)
             x->eq_g[b] = (int8_t)clamp((int32_t)x->eq_g[b] + d, -KICK_PX_DB, KICK_PX_DB);
         else if ((m & 0x30u) == KPX_F)
@@ -724,8 +723,7 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
             }
         }
     } else if (i == 0) {
-        x->xo = xo_turn(x->xo, d);
-        x->xoff &= ~1u;                  /* (0.9.86: X FREQ turned: the XSB switch on again) */
+        x->xo = xo_turn(x->xo, d);       /* (XSB's and PEQ's switches: co_touch, of_on) */
     }
     else if (i == 1) {
         x->sg = (int8_t)clamp((int32_t)x->sg + d, -50, 50);
@@ -753,16 +751,20 @@ static const char *const WR_NAME[KICK_WR_N] = {"OFF", "DECIMATE", "BITS", "SUB O
 static const char *const WR_NAME[KICK_WR_TYPES] = {"OFF", "DECIMATE", "BITS", "SUB OCT", "RING", "STAGES", "BIAS",
                                                    "TAPE", "DIODE", "GABBER"};   /* (19 Dec 2026: GABBER) */
 #endif
+/* (25 Dec 2026: a stage OFF, its own knobs turn all the same and read what comes with it: where nothing was set, what picking it starts at.
+ * Down to 2 there, not to 0, which is that start again) */
+static int32_t wr_v(int i)
+{
+    const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+    int32_t v = i == 1 ? w->amt : i == 2 ? w->tone : w->mix;
+    return v || w->type ? v : i == 3 ? 100 : 50;
+}
 static void wr_value(int i, char *t)
 {
     const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
     t[0] = 0;
     if (i == 0) {
         text_cat(t, WR_NAME[w->type < KICK_WR_N ? w->type : 0u]);
-        return;
-    }
-    if (!w->type) {
-        text_cat(t, "-");
         return;
     }
     if (i == 1 && w->type == KICK_WR_DECIM) {   /* (its rate) */
@@ -781,17 +783,11 @@ static void wr_value(int i, char *t)
         int_text(r / 10, t + 1);
         text_cat(t, d);
     } else {
-        int_text((int32_t)(i == 1 ? w->amt : i == 2 ? w->tone : w->mix), t);
+        int_text(wr_v(i), t);
         text_cat(t, "%");
     }
 }
-static float wr_norm(int i)
-{
-    const kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
-    if (i == 0 || !w->type)
-        return -1.0f;
-    return (float)(i == 1 ? w->amt : i == 2 ? w->tone : w->mix) * 0.01f;
-}
+static float wr_norm(int i) { return i ? (float)wr_v(i) * 0.01f : -1.0f; }
 static void wr_type(uint32_t n)
 {
     kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
@@ -816,12 +812,8 @@ static void wr_turn(int i, int32_t d)
             n = d > 0 ? KICK_WR_GAB2 : KICK_WR_DIODE;
 #endif
         wr_type(n);
-    } else if (!w->type)
-        return;
-    else {
-        uint8_t *v = i == 1 ? &w->amt : i == 2 ? &w->tone : &w->mix;
-        *v = (uint8_t)clamp((int32_t)*v + d * 2, 0, 100);
-    }
+    } else
+        *(i == 1 ? &w->amt : i == 2 ? &w->tone : &w->mix) = (uint8_t)clamp(wr_v(i) + d * 2, w->type ? 0 : 2, 100);
     wr_value(i, t);
     app_say(KN_KICK[KP_WRECK][i & 3], t);
     set_dirty = 1u;
@@ -849,6 +841,8 @@ static void me_dbt(int32_t v, char *t)   /* ("+6 DB") */
     text_cat(t, u);
     text_cat(t, " DB");
 }
+static int gl_new(const kick_me_t *m) { return !m->clip && !m->push && !m->out; }   /* (CLIP OFF, nothing set: a CLIP picked starts at 9, -3) */
+static int32_t gl_v(int i) { const kick_me_t *m = kme_at(set.kslot); return gl_new(m) ? i == 1 ? 9 : -3 : i == 1 ? (int32_t)m->push : (int32_t)m->out; }
 static void me_value(int i, char *t)
 {
     const kick_me_t *m = kme_at(set.kslot);
@@ -857,10 +851,8 @@ static void me_value(int i, char *t)
     if (gl_page()) {
         if (i == 0)
             text_cat(t, GL_NAME[m->clip < KICK_GL_N ? m->clip : 0u]);
-        else if (i == 3 || !m->clip)
-            text_cat(t, i == 3 ? "" : "-");
-        else
-            me_dbt(i == 1 ? (int32_t)m->push : (int32_t)m->out, t);
+        else if (i != 3)
+            me_dbt(gl_v(i), t);
         return;
     }
     if (i == 0)
@@ -891,7 +883,7 @@ static float me_norm(int i)
     const kick_me_t *m = kme_at(set.kslot);
     uint32_t b = me_band & 3u;
     if (gl_page())
-        return i == 0 || i == 3 || !m->clip ? -1.0f : i == 1 ? (float)m->push / 36.0f : (float)(m->out + 24) / 36.0f;
+        return i == 0 || i == 3 ? -1.0f : i == 1 ? (float)gl_v(1) / 36.0f : (float)(gl_v(2) + 24) / 36.0f;
     return i == 0 ? (float)b / 3.0f : i == 1 ? (float)(m->g[b] + KICK_ME_DB) / (2.0f * KICK_ME_DB)
            : i == 2 ? (float)(m->f[b] + 36) / 72.0f : (float)(m->q[b] + 8) / 24.0f;
 }
@@ -909,12 +901,16 @@ static void me_turn(int i, int32_t d)
                 m->push = 9u;
                 m->out = -3;
             }
-        } else if (i == 3 || !m->clip)
+        } else if (i == 3)
             return;
-        else if (i == 1)
-            m->push = (uint8_t)clamp((int32_t)m->push + d, 0, 36);
-        else
-            m->out = (int8_t)clamp((int32_t)m->out + d, -24, 12);
+        else {                           /* (OFF, never both 0: that is its start again) */
+            int32_t v = gl_v(i) + d, o = gl_v(3 - i);
+            v = i == 1 ? clamp(v, 0, 36) : clamp(v, -24, 12);
+            if (!m->clip && !v && !o)
+                v = i == 1 || d > 0 ? 1 : -1;
+            m->push = (uint8_t)(i == 1 ? v : o);
+            m->out = (int8_t)(i == 1 ? o : v);
+        }
     } else if (i == 0) {
         me_band = (uint8_t)clamp((int32_t)b + (d > 0 ? 1 : -1), 0, 3);
         me_value(0, t);
@@ -1145,10 +1141,10 @@ static void co_turn(int i, int32_t d)
     app_say(i == 0 ? "STAGE" : CO_NAME[s], t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void of_on(uint32_t a, int key);  /* (kickpage.c) */
-static void co_touch(int i)              /* (a stage's own page turned: on again, as the PEQ / XSB keys' X FREQ; the Studio's OUT too) */
+static void of_on(uint32_t a);           /* (kickpage.c) */
+static void co_touch(int i)              /* (a stage's own page turned, by any hand: what no key can put back on, on again; the Studio's OUT too) */
 {
-    of_on(kick_part() * 4u + (uint32_t)i + (!KPQ(KP_OUT) ? 0u : i == 1 ? 19u : i == 2 ? 26u : 0u), 0);
+    of_on(kick_part() * 4u + (uint32_t)i + (!KPQ(KP_OUT) ? 0u : i == 1 ? 19u : i == 2 ? 26u : 0u));
 }
 #if LB_AG                                 /* (23 Dec 2026: MORE's LEVEL, AUTO GAIN and the twenty kicks' bars) */
 static uint32_t sig_of(const void *p, uint32_t n);
@@ -1403,6 +1399,8 @@ static float keq_qv(uint32_t b)          /* (its Q) */
 {
     return b == 1u ? 0.3f * brk_exp2f(set.keq[5] * 3.737f) : 0.707f * brk_exp2f_c((float)ps_cur()->keq_q[b >> 1] * 0.25f);
 }
+static int32_t de_v(int i) { const kick_ps_t *x = ps_cur(); return x->de[i] || x->de[0] ? x->de[i] : 50; }   /* (DRIVE ENV's DEPTH, TIME; OFF: as
+                                          * WRECK's, wr_v) */
 static void ps_value(int i, char *t)
 {
     const kick_ps_t *x = ps_cur();
@@ -1431,13 +1429,11 @@ static void ps_value(int i, char *t)
         text_cat(t, DE_MODE[x->de[0] < KICK_DE_MODES ? x->de[0] : 0u]);
         return;
     }
-    if (!x->de[0])
-        text_cat(t, "-");
-    else if (i == 1) {
-        int_text(x->de[1], t);
+    if (i == 1) {
+        int_text(de_v(1), t);
         text_cat(t, "%");
     } else if (i == 2) {
-        int_text((int32_t)(10.0f * brk_exp2f_c((float)x->de[2] * 0.0664386f) + 0.5f), t);
+        int_text((int32_t)(10.0f * brk_exp2f_c((float)de_v(2) * 0.0664386f) + 0.5f), t);
         text_cat(t, " MS");
     } else
         text_cat(t, DE_TGT[x->de[3] < 3u ? x->de[3] : 0u]);
@@ -1452,9 +1448,7 @@ static float ps_norm(int i)
                : set.keq[i == 0 ? KEQ_G[b] : i == 1 ? KEQ_F[b] : 7u];
     if (KPQ(KP_HARM))
         return (float)(x->hm[i] + 100) * 0.005f;
-    if (i == 0 || i == 3 || !x->de[0])
-        return -1.0f;
-    return (float)x->de[i] * 0.01f;
+    return i == 0 || i == 3 ? -1.0f : (float)de_v(i) * 0.01f;
 }
 static void ps_turn(int i, int32_t d);
 static void ps_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; ps_turn(i, d); }
@@ -1494,12 +1488,10 @@ static void ps_turn(int i, int32_t d)
             if (!x->de[2])
                 x->de[2] = 50u;
         }
-    } else if (!x->de[0])
-        return;
-    else if (i == 3)
+    } else if (i == 3)
         x->de[3] = (uint8_t)clamp((int32_t)x->de[3] + dir, 0, 2);
     else
-        x->de[i] = (uint8_t)clamp((int32_t)x->de[i] + d * 2, 0, 100);
+        x->de[i] = (uint8_t)clamp(de_v(i) + d * 2, x->de[0] ? 0 : 2, 100);
     ps_value(i, t);
     app_say(KN_KICK[ui.kpage % KPAGES][i], t);
     set_dirty = 1u;
@@ -1758,10 +1750,7 @@ static void kick_knob_turn(int i, int32_t d)
         lu_all_stop();
 #if LB_KM2
     if (k2_id(i)) {                      /* (22 Dec 2026: MOTEUR 2's) */
-        uint32_t id = k2_id(i);
-        if (id >= K2_COL && id <= K2_H3)   /* (a mode's own knob on its page: the MOD key's switch back on, as PEQ's) */
-            kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
-        k2_turn(id, d);
+        k2_turn(k2_id(i), d);
         return;
     }
     k2_foc = 0u;                         /* (P: PRESET's own words) */
@@ -1782,8 +1771,6 @@ static void kick_knob_turn(int i, int32_t d)
         return;
     }
     if (me_page() || gl_page()) {        /* (19 Dec 2026: MID EQ, GLUE) */
-        if (me_page() && i)              /* (20 Dec 2026: a band edited on its page, the MEQ key's switch back on, as PEQ) */
-            kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MEQ;
         me_turn(i, d);
         return;
     }

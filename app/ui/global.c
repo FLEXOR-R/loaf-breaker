@@ -471,6 +471,7 @@ static const uint8_t ST_K[4] = {SPT_ON, SPT_B, SPT_DISPO, SPT_PITCH};
 static int st_grid(void) { return set.brk < WK_NB && spd_of(set.brk) == SPD_GRID; }
 static const char *st_name(uint32_t p, uint32_t k) { (void)p; return SPLIT_NAME[ST_K[k]]; }
 static void st_value(uint32_t p, uint32_t k, char *t) { (void)p; split_value(ST_K[k], t); }
+static const char *st_wait(uint32_t p, uint32_t k) { (void)p; return nh(k && !split_on() ? NH_SPLIT : 0); }   /* (off, all of it gets B ready) */
 static void st_turn(uint32_t p, uint32_t k, int32_t d) { (void)p; split_turn(ST_K[k], d); }
 static int st_presets(int32_t d)         /* the bars each break gives; on GRID the bar the keys write */
 {
@@ -548,7 +549,7 @@ static void st_draw(const brk_status_t *st, uint32_t now)
         cv_text(4, 22, &FONT_XS, ST_OFF, C_HI);
     cv_blit(0, 148);
 }
-static const page_t ST_DOOR = {.say = ST_SAY, .name = st_name, .value = st_value, .turn = st_turn, .presets = st_presets, .white = st_white,
+static const page_t ST_DOOR = {.say = ST_SAY, .name = st_name, .value = st_value, .wait = st_wait, .turn = st_turn, .presets = st_presets, .white = st_white,
     .lit = st_lit, .draw = st_draw};
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break): HOME › CHAOS.
  * The roles: CHOPPAH's Slice Map, heard (brk.c brk_auto_roles); in at the next step. Three parts (24 Dec 2026: CHAOS, CHAOS+ and SHRED
@@ -751,9 +752,12 @@ static void pl_from_break(void)          /* (the first step on THE BREAK, on an 
                 if (g[l] >> s & 1u)
                     pl_bit(l < 3u ? poly_now->st[l] : polyx_now->l, s);
 }
-static void pl_changed(void)             /* (an edit: heard at once, BRK SEQ on again as a CHAOS knob turns CHAOS on) */
+static int pl_keyed(void) { return poly_off && (bk_has(BKF_PLY) || bk_has(BKF_SCH)); }   /* (off by the BSQ key, which can put it back on) */
+static void pl_changed(int knob)         /* (an edit: a step, a paste, a clear is heard at once, BRK SEQ on again; a knob leaves the BSQ key's
+                                          * switch alone, 25 Dec 2026) */
 {
-    set2.pl_off &= (uint8_t)~1u;
+    if (!(knob && pl_keyed()))
+        set2.pl_off &= (uint8_t)~1u;
     poly_push();
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -822,14 +826,15 @@ static void poly_value(int i, char *t)
     else
         text_cat(t, "< 5X");
 }
-static const char *poly_wait(uint32_t k)   /* (what row's knob k waits for: a step written; on an empty BP a LENGTH, a RATE may come first) */
+static const char *poly_wait(uint32_t k)   /* (this row's knob k: nothing to turn on THE BREAK, no step to ROTATE; an empty BP keeps its VARY, GAPS,
+                                          * PICK, a LENGTH, a RATE, for the steps to come: they turn) */
 {
     uint32_t r = pl_row();
     if (r < PL_MIX && r / 4u == PL_FXL && k == 1u)
         return 0;                        /* (the effect the keys put) */
-    if (pl_in() == PL_THEBREAK || (r >= PL_MIX ? k < 3u && pl_empty(poly_now, polyx_now) : k == 2u && !pl_hits(r / 4u)))
+    if (pl_in() == PL_THEBREAK || (r < PL_MIX && k == 2u && !pl_hits(r / 4u)))
         return PL_STEP;
-    return 0;
+    return nh(r >= PL_MIX && k > 2u ? 0 : pl_empty(poly_now, polyx_now) ? NH_BP : pl_keyed() ? OFF_BSQ : 0);   /* (CLEAR: always) */
 }
 static uint8_t pl_clr_n;                 /* (MIX's CLEAR: detents left, within 2 s of each other) */
 static uint32_t pl_clr_t;
@@ -837,18 +842,13 @@ static void poly_turn(int i, int32_t d)
 {
     uint32_t r = pl_row(), l = r / 4u, n, s;
     int32_t sg = d > 0 ? 1 : -1;
-    const char *w;
     pl_pat_t *p;
     char t[16], nm[24];
     if (NOVICE) {
         pe_turn(i, d);
         return;
     }
-    if ((w = poly_wait((uint32_t)i)) != 0) {   /* (a black key held, the Studio: page_turn asked it before) */
-        foot_say(w);
-        return;
-    }
-    p = poly_now;
+    p = poly_now;                        /* (poly_wait asked before: page_turn, every hand's) */
     if (r < PL_MIX && i == 0) {          /* LENGTH: 16 32 64; longer, the new bars as the first (when empty) */
         uint32_t was = pl_n(l), at = was < 16u ? was - 1u : was == 16u ? 15u : was == 32u ? 16u : 17u, e = 0u;   /* (1-15, then
                                           * 16 32 64, 2 Dec 2026) */
@@ -904,7 +904,7 @@ static void poly_turn(int i, int32_t d)
             pl_scr_at = 0xFFu;
         else
             pl_blank(p, polyx_now);
-        pl_changed();
+        pl_changed(1);
         return;
     }
     poly_value(i, t);
@@ -921,7 +921,7 @@ static void poly_turn(int i, int32_t d)
     else {
         if (r < PL_MIX || i != 2)        /* (an edit on a ready one: it goes on as the first empty BP; PICK's is the ready ones') */
             (void)pl_keep();
-        pl_changed();
+        pl_changed(1);
     }
 }
 static void pl_row_say(void)
@@ -1147,7 +1147,7 @@ static void pl_toggle(uint32_t l, uint32_t s)   /* (lane l's step s; the Studio'
     } else
         pl_put(l, s, !pl_get(l, s));
     if (pl_keep())
-        pl_changed();
+        pl_changed(0);
 }
 static uint32_t poly_keys_lit(const brk_status_t *st, int8_t *head)   /* (seq.c keys_lit: the row's steps, the step playing) */
 {
@@ -1540,7 +1540,7 @@ static int pl_clear(void)
         of = (uint8_t)pl_in();
         ofr = (uint8_t)r;
         at = plat_ms();
-        pl_changed();
+        pl_changed(0);
         return 1;
     }
     if (of == pl_in() && ofr == r && plat_ms() - at < 4000u) {
@@ -1548,7 +1548,7 @@ static int pl_clear(void)
             pl_vput(l, o + s, was[s]);
         of = PL_SAME;
         say = "BACK";
-        pl_changed();
+        pl_changed(0);
     } else
         say = PL_EMPTY;
     app_say(PL_LANE[l], say);
@@ -1563,7 +1563,7 @@ static int pl_copy(void)
     if (c >= PL_PATS) {
         pl_from_break();
         if (pl_keep())
-            pl_changed();
+            pl_changed(0);
         return 1;
     }
     pl_name(c, t);
@@ -1576,7 +1576,7 @@ static int pl_copy(void)
     set2.plx[c] = set2.plx[clip_bp];
     clip_bp = -1;
     app_say("PASTED", t);
-    pl_changed();
+    pl_changed(0);
     return 1;
 }
 static void chaos_value(int i, char *t)
@@ -1595,12 +1595,15 @@ static void chaos_value(int i, char *t)
         }
     }
 }
-static void chaos_on(void)               /* (a knob turned here: CHAOS heard again, the CHS key's switch on) */
+static int ch_keyed(void) { return kx2.ch_tag == CH_TAG && chaos_off && bk_has(BKF_CHS); }   /* (off by the CHS key, which can put it back on) */
+static void chaos_on(int knob)           /* (a style picked, the CHS key's own knobs: CHAOS heard again, that key's switch on. A knob of its page
+                                          * leaves it alone, 25 Dec 2026, but where no key of the layout has it) */
 {
+    if (!(knob && ch_keyed()))
+        kx2.ch_sw = CH_SW;
     if (kx2.ch_tag != CH_TAG)
         memset(kx2.chaos, 0, sizeof kx2.chaos);
     kx2.ch_tag = CH_TAG;
-    kx2.ch_sw = CH_SW;
 }
 static void chaos_turn(int i, int32_t d);
 static void ch_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; chaos_turn(i, d); }
@@ -1619,7 +1622,7 @@ static void chaos_turn(int i, int32_t d)
         if ((i == CHK_CHAOS || i == CHK_ROLLS) && off_turn(300u, 0u, i, d, ch_off_t, ch_off_v))
             return;
         if (i < CHK_FILL)
-            chaos_on();
+            chaos_on(1);
         v = (int32_t)chk_get((uint32_t)i);
         if (i == CHK_FILL)               /* (in turning order: OFF, SHUFFLE, the moves; EVERY's OFF first) */
             v = v ? v % (int32_t)BC_SHUF + 1 : 0;
@@ -1666,7 +1669,7 @@ static void chaos_preset_turn(int32_t d)
     const uint8_t *c = a;
     uint32_t n = set2.ch[5] <= CH_STYLES ? set2.ch[5] : 0u;
     int own;
-    chaos_on();
+    chaos_on(0);
     own = ch_yours(a);
     if (own) {
         memcpy(ch_own, a, 9u);
@@ -1717,15 +1720,18 @@ static float ch_norm(uint32_t p, uint32_t k)
     uint32_t i = p * 4u + k;
     return i >= CHK_GEN ? (&set.gen.complexity)[k] : i == CHK_CHAOS || i == CHK_ROLLS ? (float)chk_get(i) * 0.01f : -1.0f;
 }
-static const char *ch_wait(uint32_t p, uint32_t k)   /* (as brk.c ch_apply reads them; a SHUFFLE throws CHAOS's dice, CHAOS at 0 too) */
+static const char *ch_wait(uint32_t p, uint32_t k)   /* (as brk.c ch_apply reads them; a SHUFFLE throws CHAOS's dice, CHAOS at 0 too: only one is
+                                          * refused, how long and where it lands. Its key off, a SHUFFLE still has the last three: chaos_push) */
 {
     uint32_t i = p * 4u + k, shuf = chk_get(CHK_FILL) == BC_SHUF;
-    if (i > CHK_FILL && i < CHK_GEN)
-        return !chk_get(CHK_FILL) ? CH_FILL : shuf && i >= CHK_LENGTH ? CH_SHUF : 0;
-    if (i >= CHK_FILL || i == CHK_CHAOS || i == CHK_ROLLS || kx2.chaos[0] || (i == CHK_WHERE ? kx2.chaos[1] != 0u : shuf) ||
-        (i != CHK_TWIST && kx2.chaos[2]))
-        return 0;
-    return CH_FIRST;
+    if (shuf && i >= CHK_LENGTH && i < CHK_GEN)
+        return CH_SHUF;
+    if (i >= CHK_FILL)
+        return nh(i > CHK_FILL && i < CHK_GEN && !chk_get(CHK_FILL) ? NH_FILL : 0);
+    if (ch_keyed() && (!shuf || i <= CHK_SEED))
+        return nh(OFF_CHS);
+    return nh(i == CHK_CHAOS || i == CHK_ROLLS || kx2.chaos[0] || (i == CHK_WHERE ? kx2.chaos[1] != 0u : shuf) || (i != CHK_TWIST && kx2.chaos[2]) ?
+              0 : NH_CHAOS);
 }
 static void ch_turn(uint32_t p, uint32_t k, int32_t d) { chaos_turn((int)(p * 4u + k), d); }
 static int ch_presets(int32_t d) { chaos_preset_turn(d); return 1; }

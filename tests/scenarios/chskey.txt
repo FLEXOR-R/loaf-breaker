@@ -1,7 +1,7 @@
 # LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec un on / off pour le chaos"): CHS, a black
 # key's function (ARP, KEYS): a press, HOME › CHAOS heard or not, its settings kept; with nothing set it says CHAOS IS AT 0: K3 and
-# writes nothing (24 Dec 2026, SPEC 3.4; it wrote CHAOS 40 until then); held, K3 is its CHAOS; a CHAOS knob turned on its page turns
-# it on again. Its light: the keys lit, 4 on, 3 off (CHS's one, the layout's others as they are).
+# writes nothing (24 Dec 2026, SPEC 3.4; it wrote CHAOS 40 until then); held, K3 is its CHAOS; a CHAOS knob turned on its page moves
+# and leaves it off (25 Dec 2026, FLEXOR; it turned it on again until then), the header says so; a style picked with PRESETS is heard. Its light: the keys lit, 4 on, 3 off (CHS's one, the layout's others as they are).
 #   app/build/host/loaf-breaker_host tests/scenarios/chskey.txt app/build/scenarios
 wait 4200
 layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
@@ -54,7 +54,27 @@ wait 300
 expect chsw 0
 go CHAOS
 wait 300
+texts
 turn K3 5 10
 wait 200
-expect chsw 1
+expect chsw 0
 expect crolls 10
+expect_text NOT HEARD: OFF BY THE CHS KEY
+nh K1 OFF_BY_THE_CHS_KEY
+expect chsw 0
+# (a style: heard at once)
+turn PRESET 1 60
+wait 100
+expect chsw 1
+nh K3 -
+# (off by the key again, then no key of the layout does it: a knob is what puts it back)
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect chsw 0
+bkput 1 KIL
+wait 60
+turn K3 1 10
+wait 100
+expect chsw 1

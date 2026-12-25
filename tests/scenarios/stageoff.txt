@@ -1,7 +1,10 @@
 # KICK: what is off is seen at once (24 Dec 2026, evo SPEC 2.2, S2; FLEXOR plays a kick bare and dressed: its stages taken off and put back on
-# black keys). `offs NAMES KNOBS`: what is off, as the line over the picture names it, and which cards of the page shown it takes out (dim; they
-# turn). A stage's own page says by which hand it is off, any other part names it, nothing is said when nothing is off; a knob of its own page
-# puts it back on. `kpall`: a kick with every stage on, so that no card waits. `coff NAME 1`: off on 0.9.138's CPU page, as a save has it.
+# black keys). `offs NAMES KNOBS`: what is off, as the line over the picture names it, and which cards of the page shown it takes out: lit, they
+# turn. A stage's own page says by which hand it is off, any other part names it, nothing is said when nothing is off. 25 Dec 2026 (FLEXOR: no
+# more greyed settings, and a turn switches nothing by itself): turned, its cards move and the key's switch stays where the hand left it, the
+# header says NOT HEARD: OFF BY THE DST KEY (`nh`); the key puts it back. Only what no key can put back, a knob of its own page does: 0.9.138's
+# CPU page, PEQ and XSB with no key of theirs in the layout, the kick's own FX1, FX2: SWITCHED OFF: TURN A KNOB. `kpall`: a kick with every
+# stage on, so that every card is heard. `coff NAME 1`: off on 0.9.138's CPU page, as a save has it.
 #   app/build/host/loaf-breaker_host tests/scenarios/stageoff.txt app/build/scenarios
 wait 4200
 tap EDIT
@@ -130,17 +133,29 @@ key b4 up
 wait 60
 offs DST 24
 expect_text OFF BY THE DST KEY
-# (a knob of its own page: on again, from the value it had)
+# (a knob of its own page: it moves, from the value it had, and the stage stays off; the key puts it back, with what was turned)
 pg DIST 1
 texts
 turn K1 1 10
 wait 100
-offs - -
-expect_no_text OFF BY
+offs DST 1234
+expect_text GAIN  +2
+expect_text NOT HEARD: OFF BY THE DST KEY
 card K1 GAIN=+2
+nh K1 OFF_BY_THE_DST_KEY
+nh K2 OFF_BY_THE_DST_KEY
+nh K3 OFF_BY_THE_DST_KEY
+nh K4 OFF_BY_THE_DST_KEY
+key b4 down
+wait 60
+key b4 up
+wait 60
+offs - -
+card K1 GAIN=+2
+nh K1 -
 tap PLAY
 wait 300
-# 3. each stage a black key does: its page, the cards it takes out, back by the first of them; and on another part
+# 3. each stage a black key does: its page, the cards it takes out, one of them turned, the stage as the key left it; and on another part
 kpall
 # (a mode of its own on the SUB, for MOD)
 pg PRESET 0
@@ -161,9 +176,14 @@ pg DIST 0
 wait 60
 offs DRV 1
 expect_text OFF BY THE DRV KEY
-turn K1 1 10
+nh K1 OFF_BY_THE_DRV_KEY
+offs DRV 1
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K1 -
 bkput 5 DST
 key b4 down
 wait 60
@@ -182,9 +202,14 @@ pg DIST 1
 wait 60
 offs DST 1234
 expect_text OFF BY THE DST KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_DST_KEY
+offs DST 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 PEQ
 key b4 down
 wait 60
@@ -200,9 +225,14 @@ pg EQ 0
 wait 60
 offs PEQ 123
 expect_text OFF BY THE PEQ KEY
-turn K3 1 10
+nh K3 OFF_BY_THE_PEQ_KEY
+offs PEQ 123
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K3 -
 bkput 5 XSB
 key b4 down
 wait 60
@@ -218,9 +248,14 @@ pg DIST 5
 wait 60
 offs XSB 1234
 expect_text OFF BY THE XSB KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_XSB_KEY
+offs XSB 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 MEQ
 key b4 down
 wait 60
@@ -236,9 +271,14 @@ pg EQ 1
 wait 60
 offs MEQ 123
 expect_text OFF BY THE MEQ KEY
-turn K3 1 10
+nh K3 OFF_BY_THE_MEQ_KEY
+offs MEQ 123
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K3 -
 bkput 5 D+
 key b4 down
 wait 60
@@ -257,9 +297,14 @@ pg DIST 1
 wait 60
 offs D+ 14
 expect_text OFF BY THE D+ KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_D+_KEY
+offs D+ 14
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 SCK
 key b4 down
 wait 60
@@ -275,9 +320,14 @@ pg DIST 1
 wait 60
 offs SCK 4
 expect_text OFF BY THE SCK KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_SCK_KEY
+offs SCK 4
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 SCR
 key b4 down
 wait 60
@@ -293,9 +343,14 @@ pg DIST 2
 wait 60
 offs SCR 1234
 expect_text OFF BY THE SCR KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_SCR_KEY
+offs SCR 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 HRM
 key b4 down
 wait 60
@@ -311,9 +366,14 @@ pg DIST 3
 wait 60
 offs HRM 1234
 expect_text OFF BY THE HRM KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_HRM_KEY
+offs HRM 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 WRK
 key b4 down
 wait 60
@@ -329,9 +389,14 @@ pg DIST 4
 wait 60
 offs WRK 1234
 expect_text OFF BY THE WRK KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_WRK_KEY
+offs WRK 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 DEN
 key b4 down
 wait 60
@@ -347,9 +412,14 @@ pg DIST 8
 wait 60
 offs DEN 1234
 expect_text OFF BY THE DEN KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_DEN_KEY
+offs DEN 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 SUB
 key b4 down
 wait 60
@@ -365,9 +435,14 @@ pg DIST 0
 wait 60
 offs SUB 3
 expect_text OFF BY THE SUB KEY
-turn K3 1 10
+nh K3 OFF_BY_THE_SUB_KEY
+offs SUB 3
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K3 -
 bkput 5 PNC
 key b4 down
 wait 60
@@ -386,9 +461,14 @@ pg ATTACK 1
 wait 60
 offs PNC 1234
 expect_text OFF BY THE PNC KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_PNC_KEY
+offs PNC 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 GRT
 key b4 down
 wait 60
@@ -404,9 +484,14 @@ pg BODY 4
 wait 60
 offs GRT 1234
 expect_text OFF BY THE GRT KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_GRT_KEY
+offs GRT 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 HIT
 key b4 down
 wait 60
@@ -425,9 +510,14 @@ pg ATTACK 0
 wait 60
 offs HIT 1234
 expect_text OFF BY THE HIT KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_HIT_KEY
+offs HIT 1234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 bkput 5 MOD
 key b4 down
 wait 60
@@ -443,9 +533,14 @@ pg PRESET 0
 wait 60
 offs MOD 234
 expect_text OFF BY THE MOD KEY
-turn K4 1 10
+nh K4 OFF_BY_THE_MOD_KEY
+offs MOD 234
+key b4 down
 wait 60
+key b4 up
+wait 600
 offs - -
+nh K4 -
 # 4. a key's switch is heard only where the layout has the key (PEQ's and XSB's always are): then it is what is said
 bkput 5 HRM
 key b4 down
@@ -471,7 +566,32 @@ key b4 up
 bkput 5 KIL
 wait 60
 offs XSB -
-kset sw.xsb 1
+# (.. and with no key to put it back, in none of the three layers, a knob of its page does, as nothing else could)
+kpall
+bkput 8 KIL
+bkput 9 KIL
+bkput R6 KIL
+bkput R7 KIL
+kset sw.xsb 0
+pg DIST 5
+texts
+wait 100
+offs XSB 1234
+expect_text SWITCHED OFF: TURN A KNOB
+waits K2 -
+offs - -
+kset sw.peq 0
+pg EQ 0
+texts
+wait 100
+offs PEQ 123
+expect_text SWITCHED OFF: TURN A KNOB
+waits K1 -
+offs - -
+bkput 8 XSB
+bkput 9 PEQ
+bkput R6 PEQ
+bkput R7 XSB
 # 5. several: named in one order, as many as there is room for
 kset sw.dst 0
 kset sw.drv 0
@@ -746,16 +866,19 @@ expect_text EMPTY: TURN PRESETS
 expect_lum 8 71 8 80 60
 shot stageoff_empty.png
 kset sw.peq 1
-# 7. by both hands: a knob lets both go
+# 7. by both hands: a knob lets go the one no key can, the key does the other
 coff DISTO 1
 kset sw.dst 0
 pg DIST 1
 wait 60
 offs DST 1234
 expect_text OFF BY THE DST KEY
-turn K2 1 10
+nh K2 OFF_BY_THE_DST_KEY
+offs DST 1234
+kset sw.dst 1
 wait 60
 offs - -
+nh K2 -
 # 8. an effect of the kick's switched off in a save (0.9.138: SEL + FX on its page; the Studio's switch): seen, as every stage (25 Dec 2026: its
 # page read MIX 100 %, lit, on a kick it wasn't heard on, and the first detent woke it)
 pg KICK_FX 0
@@ -783,8 +906,7 @@ turn K1 1 10
 wait 200
 offs - -
 expect_no_text SWITCHED OFF
-# 9. REC locked (or held: how a hand takes a stage off): the four cards are the small ones, dim too, and DISTO's bar is its 16 % (25 Dec 2026:
-# lit, and from the middle), beside DRIVE's, lit
+# 9. REC locked (or held: how a hand takes a stage off): the four cards are the small ones, lit too, and DISTO's bar is its 16 % as it was
 kpall
 pg DIST 0
 wait 100

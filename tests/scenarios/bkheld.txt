@@ -698,7 +698,8 @@ wait 100
 expect bcmove 2
 expect_msg GATE
 turn K1 1 10
-# BSQ: K1 the BRK SEQ pattern (BP2, with nothing in it: its PICK waits for a step), back to BP1, given one: K2 PICK (FOLLOW to RANDOM, two right)
+# BSQ: K1 the BRK SEQ pattern (BP2, with nothing in it: its PICK turns, and the header says that BP is empty), back to BP1, given a step: K2 PICK
+# (FOLLOW to RANDOM, two right)
 go BRK_SEQ
 tapkey w1
 go PERFORM
@@ -710,9 +711,14 @@ wait 200
 turn K1 1 10
 wait 100
 expect ppat 1
+texts
 turn K2 1 10
 wait 60
-foot WRITE A STEP FIRST
+foot -
+expect_text NOT HEARD: THIS BP IS EMPTY
+expect plpick 2
+turn K2 -1 10
+wait 60
 expect plpick 1
 turn K1 -1 10
 wait 100

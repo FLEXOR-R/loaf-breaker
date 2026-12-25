@@ -827,7 +827,7 @@ static void cn_value(uint32_t p, uint32_t k, char *t)
 static const char *cn_wait(uint32_t p, uint32_t k)   /* (15 Dec 2026, FLEXOR: a chain of patterns plays with 4 or 8 of its places filled) */
 {
     (void)p;
-    return k == 3u && !chain_ok(ui.chn_c) ? CN_PLAYS : 0;
+    return nh(k == 3u && !chain_ok(ui.chn_c) ? CN_PLAYS : 0);
 }
 static void cn_say(uint32_t k)           /* (the header: C1 STEP 3 and what is there, C1 THEN and what) */
 {
@@ -931,8 +931,8 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
 }
 /* ---- ENV › DROP (24 Dec 2026: the tabs DROP, BUILD, BUILD BRK and DROP BANK in one page; 0.9.58, FLEXOR: "customiser des drops comme si
  * j'avais des patterns de drop"): PRESETS the drop, 1-8, a whole one each; ALGORITHM its three parts: BUILD what rolls before it, AFTER what
- * it brings, SOUND the build's noise, what its gap keeps, its kick. A card is q = 4 x part + knob. What only a build plays waits for one
- * (BARS), what a gap keeps for a gap ---- */
+ * it brings, SOUND the build's noise, what its gap keeps, its kick. A card is q = 4 x part + knob. What only a build plays says so while BARS
+ * is NONE, what a gap keeps while there is no GAP; a STUTTER rolls the break itself, BREAK stays ---- */
 static const char *const DP_NAME[3][4] = {{"BARS", "ROLL", "BREAK", "GAP"}, {"PATTERN", "KICK", "BREAK", "CRASH"},
                                           {"SWEEP", "RISER", "GAP KEEPS", "BUILD KICK"}};
 static const char *const DP_ROLL[4] = {"PLAYS ON", "ROLLS", "ROLLS 1/2", "ROLLS 1/4"};
@@ -980,9 +980,9 @@ static float dp_norm(uint32_t p, uint32_t k)
 static const char *dp_wait(uint32_t p, uint32_t k)
 {
     uint32_t q = p * 4u + k;
-    if (!q || p == 1u)
-        return 0;
-    return !set.drop_bars ? DP_WBARS : q == 10u && !set.drop_gap ? DP_WGAP : q == 2u && set.drop_style == DS_STUTTER ? DP_WSTUT : 0;
+    if (q == 2u && set.drop_style == DS_STUTTER)
+        return DP_WSTUT;
+    return nh(!q || p == 1u ? 0 : !set.drop_bars ? NH_BARS : q == 10u && !set.drop_gap ? NH_GAP : 0);
 }
 static void dp_turn(uint32_t p, uint32_t k, int32_t d)
 {

@@ -96,6 +96,7 @@ static int kr_mute(uint32_t s, uint32_t j, uint32_t f)   /* kreach's: byte j of 
     uint32_t y = j / sizeof *l, k = set.kslot;
     if (s == MS_KICK && y < KICK_LAYERS) /* (a layer at 0, or whose place a mode has; SAW DEEP REESE without the SUB's TONE; its effect OFF) */
         return l[y].level < 0.005f || (y == KL_PUNCH && k2_mode(1u)) || (y == KL_CLICK && k2_mode(2u)) ||
+               (y == KL_SUB && f == 1u && b->note) ||   /* (its PITCH under a NOTE: that note's, 25 Dec 2026) */
                (f == 3u && k2_mode(0u) && k2_mode(0u) < KSM_GROWL) || (y == KL_GRIT && f == 9u && b->mode == KTM_CLEAN) ||
                (j % sizeof *l > 16u && !l[y].fx) || j % sizeof *l == 24u;   /* (its effect's second knob: hidden, kpreach says it) */
     return (s == MS_LAB && j == MKO(kick_lab_t, pre)) || (s == MS_SRC && j == MKO(kick_src_t, fix)) || (s == MS_PS && f >= MK_N) ||

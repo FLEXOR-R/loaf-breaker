@@ -6,10 +6,14 @@
 wait 4200
 turn K1 1
 wait 300
-# (an effect on: LEVELS' FX fader waits for one, NO EFFECT ON)
+# (an effect on: with none LEVELS' FX fader says NO EFFECT ON)
 pg FX1
 wait 200
-turn K1 1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
 wait 200
 expect fx_on 1
 pg LEVELS
