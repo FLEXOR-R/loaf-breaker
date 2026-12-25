@@ -1,63 +1,146 @@
-# LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): BEGINNER's FX page: two slots (the third and fourth muted and hidden),
-# PRESETS the short list (EMPTY, FILTER, CRUNCH, DRIVE, FLANGER, REVERB, DELAY, TAPE, CLIP), then MAGIC EQ, MAGIC MBC.
-# In EXPERT the third slot gets a FILTER, focused; BEGINNER on: the focus back on the first, ALGORITHM goes round the
-# two. BEGINNER keeps the black keys' layout (0.9.23: FLEXOR LAYOUT here): DST leaves a DISTO at 0 as it is, SUB turns
-# the SUB FX switched off in EXPERT on again (0.9.43: a switch, the effect itself untouched).
+# FX, THE FIRST FOUR TABS (25 Dec 2026, S4, SPEC 2.5; until then BEGINNER's two slots and its short list, FLEXOR, 11 Nov 2026): the chain's four
+# slots under the names of what is in them. An effect off is dim and says how it goes on; a knob does it, SEL + FX off and on; PRESETS EMPTY
+# DRIVE CRUNCH EQ COMP, each heard at once, its four cards; ALGORITHM moves nothing here, the break least of all; SEL + ALGORITHM is the break.
+# The keys of before, still: DST leaves a DISTO at 0 as it is, SUB turns the SUB FX off and on again (0.9.43: a switch, the effect untouched)
 #   app/build/host/loaf-breaker_host tests/scenarios/fxeasy.txt app/build/scenarios
 wait 4200
 layout_0961   # (0.9.78: FLEXOR LAYOUT changed; this scenario was written on the one before, as CUSTOM)
 tap PLAY
 wait 300
+texts
 tap FX
 wait 300
-turn SELECT 2 80
+at FX1
+expect fx_type 2
+expect fx_on 0
+expect_text FEWER BITS, A LOWER RATE
+expect_text OFF: TURN A KNOB, OR SEL + FX
+cards
+card K1 BITS=8_BIT
+card K2 RATE=9.7KHZ
+card K3 DRIVE=20%
+card K4 MIX=100%
+# a knob: on; SEL + FX: off, on
+turn K1 -1 60
+wait 100
+expect fx_on 1
+expect fxlit 1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
 wait 200
-expect fx_focus 2
-turn PRESET 1 80
-wait 300
-expect fx_type 6
+expect_msg CRUNCH / OFF
+expect fxlit 0
+at FX1
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect_msg CRUNCH / ON
+expect fxlit 1
+
+# FX again: the next tab, round
+tap FX
+wait 200
+at FX2
+turn SELECT 1 80
+at FX3
+turn SELECT 2 80
+at SPACE
+tap FX
+wait 200
+at FX1
+
+# the wheel's five on slot 1
+turn PRESET -9 60
+wait 1500
+expect fx_type 0
+expect fxlit 0
+texts
+wait 1000
+expect_text PRESETS PUTS AN EFFECT HERE
+card K1 -
+card K4 -
+texts
+turn PRESET 1 60
+expect fx_type 3
+expect_msg FX1 / DRIVE
+expect fx_on 1
+wait 1500
+cards
+card K1 GAIN=x4.55
+card K2 SHAPE=SOFT
+card K3 TONE=60%
+turn K2 1 60
+wait 100
+card K2 SHAPE=TUBE
+turn K2 9 60
+wait 100
+card K2 SHAPE=FOLD
+turn PRESET 1 60
+expect fx_type 2
+texts
+turn PRESET 1 60
+expect fx_type 10
+expect fx_on 1
+expect_msg FX1 / MAGIC EQ
+wait 1500
+cards
+card K1 LOW=-5.8DB
+card K2 MID=-2.9DB
+card K3 HIGH=+1.9DB
+card K4 MID_FREQ=999HZ
+expect_text MAGIC EQ
+texts
+turn PRESET 1 60
+expect fx_type 12
+expect mb_pre 3
+expect_msg FX1 / MAGIC MBC
+wait 1500
+cards
+card K1 LOW=4.5:1
+card K4 MIX=60%
+turn K1 -60 10
+wait 100
+card K1 LOW=OFF
+turn PRESET 1 60
+expect fx_type 12
+shot fe_chain.png
+
+# ALGORITHM: nothing, and says so; with SEL the break
+expect brk 0
+turn ALGO 1 60
+expect footsay 1
+expect brk 0
+at FX1
+press SEL
+wait 60
+turn ALGO 1 60
+wait 100
+release SEL
+wait 3500
+expect brk 1
+at FX1
+
+# the white keys are the slices; the keys of before
 key b8 down
 wait 100
 key b8 up
 wait 300
 expect sub_off 1
 expect subdrv -1
-tap GLO
-wait 150
-turn SELECT 1 10
-wait 300
-turn K3 -1 80
-wait 300
-tap FX
-wait 300
-expect fx_focus 0
-turn SELECT 1 80
-wait 200
-expect fx_focus 1
-turn SELECT 1 80
-wait 200
-expect fx_focus 0
-turn PRESET 4 80
-wait 300
-expect fx_type 9
-turn PRESET 20 80
-wait 300
-expect mb_pre 3
-turn PRESET -1 80
-wait 300
-expect fx_type 10
-wait 1200
-shot fe_chain.png
 expect terror 0
 key b9 down
 wait 100
 key b9 up
 wait 300
 expect terror 0
-shot fe_dst.png
 key b8 down
 wait 100
 key b8 up
 wait 300
 expect sub_off 0
-shot fe_sub.png

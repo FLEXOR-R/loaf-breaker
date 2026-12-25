@@ -45,8 +45,8 @@ expect_text EMPTY: TURN PRESETS
 texts
 turn PRESET 1 20
 wait 200
-expect_text FILTER
-card K1 CUTOFF=949HZ
+expect_text DRIVE
+card K1 GAIN=x4.55
 card K4 MIX=100%
 turn ALGO 1 20
 wait 200
@@ -347,22 +347,24 @@ wait 300
 pix other FX1_MIX
 pg KICK_FX 1
 turn PRESET -20 20
-turn PRESET 3 200
+turn PRESET 1 200
+# (DRIVE as it was last left: kpbars turned its MIX off)
+turn K4 50 20
 wait 300
 pix keep
 turn K1 10 20
 wait 300
 pix other FX2_GAIN
-# (.. FLANGER's FEEDBK and EQ's three gains go both ways: their bars from the middle, as every such card of EDIT)
+# (.. EQ's three gains and FLANGER's FEEDBK go both ways: their bars from the middle, as every such card of EDIT; FLANGER is off the wheel, a save's)
 turn PRESET 2 200
-wait 100
-expect kmid1 60
-expect kmid2 1075
-turn PRESET 3 200
 wait 100
 expect kmid0 1050
 expect kmid2 1050
 expect kmid3 50
+fxold 6 FLANGER
+wait 100
+expect kmid1 48
+expect kmid2 1065
 # MORE: K1 turned right after another knob says its setting at once (25 Dec 2026: the header kept the knob's word)
 pg PRESET 3
 more PUNCH_FX

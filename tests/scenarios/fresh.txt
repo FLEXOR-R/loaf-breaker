@@ -57,6 +57,33 @@ expect fx_focus 3
 expect fx_type 12   # (MB COMP)
 expect mb_pre 3   # (MAGIC MBC)
 expect fx_on 0
+# SPACE off; LFO's five tabs as FLEXOR had them on 23 Dec 2026 (SPEC 4.1, fact_mix)
+expect sproom 0
+expect sp2 60
+pg LEVELS
+card K1 BREAK=55%
+card K2 KICK=100%
+card K3 DRUMS=100%
+card K4 FX=100%
+pg BRK_MIX
+card K1 KICK=0.0_DB
+card K2 SNARE=+6.0_DB
+card K3 HAT=0.0_DB
+card K4 WHEN=ON_5+13
+pg DUCK
+card K1 DUCK=32%
+card K2 RELEASE=52MS
+card K3 TAKES=NO_SNARE
+pg CROSS
+card K1 AMOUNT=20%
+card K2 LENGTH=200_MS
+card K3 RETURN=200_MS
+card K4 WHEN=BRK_MIX
+pg MASTER
+card K1 COMP=OFF
+card K2 MAX_OUT=-3_DB
+card K3 FILTERS=SMOOTH
+card K4 RESO=0%
 tap HOME
 wait 300
 turn PRESET 1 10
@@ -121,7 +148,7 @@ wait 100
 turn PRESET 2 10
 wait 200
 expect fx_focus 0
-expect fx_type 5   # (FLANGER)
+expect fx_type 10   # (MAGIC EQ)
 go BLACK
 wait 100
 turn K1 -1 10

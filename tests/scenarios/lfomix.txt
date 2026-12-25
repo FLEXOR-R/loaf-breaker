@@ -31,6 +31,17 @@ wait 200
 tap FX
 wait 300
 expect fxwet 100
+# (25 Dec 2026: the fader says NO EFFECT ON, and stays, until something goes through it: one switched on)
+press LFO
+turn K4 -6 10
+wait 100
+release LFO
+wait 200
+expect page 2
+expect fxwet 100
+turn K1 1 10
+wait 100
+expect fx_on 1
 press LFO
 turn K4 -6 10
 wait 100

@@ -1421,7 +1421,6 @@ static struct {
     uint32_t rst_done;                   /* (LOAF BREAKER: a reset done, when: the RESET page's knobs do nothing for
                                           * RST_COOL ms after, the clicks past the last one lost, DONE left to read) */
     uint32_t sel_click_t;
-    uint32_t mix_drawn;                  /* its faders' meters: when last drawn */
     uint32_t meter_drawn;
     uint32_t fx_drawn;        /* when it was pressed; the animation's last frame */
     float reel;                          /* the tape stop's reels, turns */

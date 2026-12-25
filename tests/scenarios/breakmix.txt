@@ -10,10 +10,14 @@ go BRK_MIX
 wait 300
 expect mpage 5
 expect bmkick 100
+# (25 Dec 2026, one rule on every page: no value changes unheard. WHEN OFF, the three say WHEN FIRST and stay)
 turn K2 10 10
 wait 200
 expect bmsnare 100
 turn K4 1 10
+wait 200
+expect bmsnare 100
+turn K2 10 10
 wait 200
 expect bmsnare 229
 turn K1 -25 10

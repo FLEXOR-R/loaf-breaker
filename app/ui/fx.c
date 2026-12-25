@@ -2,24 +2,16 @@
 /* CHOPPAH: the FX page: the master chain's slots, their settings and the chain drawn. (Part of app.c's unity:
  * included there in order.) */
 
-/* LOAF BREAKER: a slot k: the chain's 0..3, KICK FX's 4, 5 (HOME's fourth part: the FX page on fx_focus 4 or 5) */
+/* LOAF BREAKER: a slot k: the chain's 0..3 (FX's four tabs), the kick's own two 4, 5 (EDIT, FX1 and FX2: the KICK's door calls these functions
+ * with fx_focus on them) */
 #define FX_KICK() (ui.fx_focus >= BRK_FX_SLOTS)
-/* LOAF BREAKER (FLEXOR, 11 Nov 2026, 0.229): BEGINNER's chain: two slots (the third and fourth muted and hidden, as
- * they were in EXPERT), PRESETS a short list (FX_EASY: EMPTY, FILTER, CRUNCH, DRIVE, FLANGER, REVERB, DELAY, TAPE,
- * CLIP), MAGIC EQ and MAGIC MBC after it; the 0.223-0.228 scenes gone */
-#define FX_EASY ((1u << FXT_EMPTY) | (1u << FXT_FILTER) | (1u << FXT_CRUNCH) | (1u << FXT_DRIVE) | (1u << FXT_FLANGER) | \
-                 (1u << FXT_REVERB) | (1u << FXT_DELAY) | (1u << FXT_TAPE) | (1u << FXT_CLIP))
-#define FX_EASY_SLOTS 2u
-#define fxt_nm(t) BRK_FXT_NAME[(t) % BRK_NFXT]
+#define fxt_nm(t) BRK_FXT_NAME[t]
 /* (5 Dec 2026, FLEXOR: "break mix tu peux mettre dans LFO (un onglet brk mix avec exactement le même truc) ... une
  * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
-static const char *const BMX_KNOB[4] = {"KICK", "SNARE", "HAT", MFX_LAY ? "WHEN" : "ACTIVE"};
-#if MFX_LAY
-static const char *const BMX_ACT_NAME[6] = {"OFF", "KICK IN", "KICK OUT", "ALWAYS", "SN ON KICK", "SN 5+13"};
-#else
+enum { M_LV, M_BX, M_DK, M_CR, M_MA };   /* (LFO's five, ui/mixer.c) */
+static const char *mx_name(uint32_t p, uint32_t k);
 static const char *const BMX_ACT_NAME[6] = {"OFF", "KICK PLAYS", "KICK KILLED", "ALWAYS", "ON KICK", "ON 5+13"};
-#endif
 static void bmx_value(int i, char *t)
 {
     t[0] = 0;
@@ -58,31 +50,26 @@ static void bmx_turn(int i, int32_t d)
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
         int32_t v = (int32_t)bmx_lv((uint32_t)i), n = v + (d > 0 ? 3 : -3);
         uint16_t now = (uint16_t)plat_ms();
-        if (v == 50 && BMX_LK == (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0)) && (uint16_t)(now - BMX_LT) < 500u) {
-            set2.ptest[8] = (uint8_t)now;   /* (still turning on past 0 dB: held) */
-            set2.ptest[9] = (uint8_t)(now >> 8);
+        uint8_t way = (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0)), was = BMX_LK;
+        BMX_LK = 0u;
+        if ((v == 50 && was == way && (uint16_t)(now - BMX_LT) < 500u) ||   /* (still turning on past 0 dB: held) */
+            (v > 50 && n <= 50) || (v < 50 && n >= 50)) {
             n = 50;
-        } else {
-            BMX_LK = 0u;
-            if ((v > 50 && n <= 50) || (v < 50 && n >= 50)) {
-                n = 50;
-                BMX_LK = (uint8_t)((i + 1) | (d > 0 ? 0x80 : 0));
-                set2.ptest[8] = (uint8_t)now;
-                set2.ptest[9] = (uint8_t)(now >> 8);
-            }
+            BMX_LK = way;
+            set2.ptest[8] = (uint8_t)now;
+            set2.ptest[9] = (uint8_t)(now >> 8);
         }
         bmx_b[i] = (uint8_t)(1 + clamp(n, 0, 100));
     } else
         return;
     bmx_value(i, t);
-    app_say(i == 3 ? "BRK MIX ACTIVE" : BMX_KNOB[i], t);
+    app_say(i == 3 ? "BRK MIX WHEN" : mx_name(M_BX, (uint32_t)i), t);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
 /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
  * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT / BRK MIX */
-static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
 static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT", "BRK MIX"};
 static void xb_value(uint32_t c, uint8_t i, char *t)
 {
@@ -120,7 +107,7 @@ static void xb_turn(int i, int32_t d)
     if (!(i == 0 && off_turn(0xC8u, 0u, i, d, xb_set, xb_value)))   /* (AMOUNT: the safety detent at OFF) */
         xb_set(0u, i, d);
     xb_value(0u, i, t);
-    app_say(i == 0 ? "CROSS AMOUNT" : XB_KNOB[i], t);
+    app_say(i == 0 ? "CROSS AMOUNT" : mx_name(M_CR, (uint32_t)i), t);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -129,8 +116,6 @@ static float xb_norm(int i)
     return i == 0 ? (float)xb_amt() * 0.05f : i == 1 ? (float)xb_len() / (float)(XB_N - 1u) :
            i == 2 ? (float)xb_ret() / (float)(XB_N - 1u) : -1.0f;
 }
-static float bmx_norm(int i) { return i == 3 ? (float)bmx_act() * 0.25f : (float)bmx_lv((uint32_t)i & 3u) * 0.01f; }
-static uint32_t fx_nslots(void) { return NOVICE ? FX_EASY_SLOTS : BRK_FX_SLOTS; }
 static brk_fxslot_t *fx_sl(uint32_t k)
 {
     return k < BRK_FX_SLOTS ? &set.fx.slot[k] : &set.kfx[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS];
@@ -138,16 +123,38 @@ static brk_fxslot_t *fx_sl(uint32_t k)
 static brk_fxx_t *fxx_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.fxx[k] : &set.kfxx[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static brk_mbc_t *mbc_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.mbc[k] : &set.kmbc[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static uint32_t fx_foc(void) { return ui.fx_focus < BRK_FX_ALL ? ui.fx_focus : 0u; }
-static void fx_wake(void)                /* (hands: an effect 3 or 4 touched: BEGINNER's mute gone for good) */
+/* what is in slot k; a number this version hasn't (another's save): EMPTY, as the engine plays it, the save's left as it is */
+static uint32_t fx_ty(uint32_t k) { return fx_sl(k)->type < BRK_NFXT ? fx_sl(k)->type : (uint32_t)FXT_EMPTY; }
+/* a slot's switch (a save of BEGINNER's keeps the third and the fourth silent, each until a hand is on it: fx_wake, app.c fx_apply); heard
+ * now: KIL's LINK TO has the last word on its own; something for LEVELS' FX fader and SEL + FX to silence, SPACE with the chain */
+static int spc_lit(void);
+static int fx_quiet(uint32_t k) { return !LB_CUSTOM && set.novice && k - 2u < 2u; }
+static int fx_on(uint32_t k) { return fx_ty(k) && fx_sl(k)->on && !fx_quiet(k); }
+static int fx_lit(uint32_t k) { return (kil_linked & 7u) == k + 1u ? fx_ty(k) && kil_linked >> 4 & 1u : fx_on(k); }
+static int fx_some(void)
 {
-    if (set.novice && ui.page == PG_FX && !FX_KICK() && fx_foc() >= 2u)
+    uint32_t k, n = set2.kil_link & KIL_LON ? kil_link_n() : 0u;
+    for (k = 0; k < BRK_FX_SLOTS; k++)
+        if (fx_on(k) || (k + 1u == n && fx_ty(k)))
+            return 1;
+    return spc_lit();
+}
+static const char *fx_why(void)          /* nothing of the effects is heard, SPACE's neither: why (the header, the knobs that wait, the picture) */
+{
+    return fx_mute ? SP_MUTED : set.fx.wet < 0.005f ? SP_FADER : 0;
+}
+static void fx_wake(uint32_t k)          /* a hand on slot k: BEGINNER's mute is over for it; the other of the two, silent until now, is off */
+{
+    if (fx_quiet(k)) {
+        set.fx.slot[5u - k].on = 0u;
         set.novice = 0u;
+    }
     changed_fx();
 }
 
 /* each effect's settings, as the foot names them (K1-K3; K4 is MIX) */
 static const char *const FXP_NAME[BRK_NFXT][3] = {
-    {"", "", ""}, {"CUTOFF", "RESO", "MODE"}, {"BITS", "RATE", "DRIVE"}, {"GAIN", MFX_LAY ? "SHAPE" : "TONE", MFX_LAY ? "TONE" : "LEVEL"},
+    {"", "", ""}, {"CUTOFF", "RESO", "MODE"}, {"BITS", "RATE", "DRIVE"}, {"GAIN", "SHAPE", "TONE"},
     {"AMOUNT", "ATTACK", "RELEASE"}, {"RATE", "DEPTH", "FEEDBK"}, {"FREQ", "SPREAD", ""}, {"RATE", "DEPTH", "PAN"},
     {"SIZE", "TONE", "PRE"}, {"TIME", "FEEDBK", "TONE"}, {"LOW", "MID", "HIGH"}, {"DRIVE", "WARMTH", "WOW"},
     {"LOW", "MID", "HIGH"}, {"DRIVE", "KNEE", "CEILING"}};
@@ -178,7 +185,7 @@ static const uint16_t MB_TINT_HI[MB_BANDS] = {RGB(58, 30, 26), RGB(52, 42, 22), 
 
 static int mb_detail(uint32_t slot)      /* the focused MB COMP past AMOUNT: K1-K4 edit its detail */
 {
-    return !MFX_LAY && slot == fx_foc() && fx_sl(slot)->type == FXT_MBCOMP &&
+    return !MFX_NOMORE && slot == fx_foc() && fx_sl(slot)->type == FXT_MBCOMP &&
            ui.fx_page != MBP_AMOUNT && ui.fx_page < NMBP;
 }
 static const char *mb_knob_name(int i)
@@ -283,7 +290,7 @@ static void mb_knob_turn(int i, int32_t d)
     text_cat(n, mb_knob_name(i));
     app_say(n, t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake();
+    fx_wake(fx_foc());
 }
 /* ------------------------------------------- the other effects' MORE and MOD --- */
 /* (PRD A-49b) every other effect has three parts: MAIN (its settings, as always), MORE (brk_fxx_t x[0..3]: XK) and
@@ -359,12 +366,12 @@ static const xk_t *xk(uint32_t ty, int i)   /* effect ty's MORE knob i, 0 for no
 }
 static const char *const MODK[4] = {"RATE", "DEPTH", "SHAPE", "TARGET"};
 
-static uint32_t fx_npages(uint32_t t) { return MFX_LAY || t == FXT_EMPTY ? 1u : t == FXT_MBCOMP ? NMBP : NXP; }
+static uint32_t fx_npages(uint32_t t) { return (MFX_NOMORE && MFX_NOMOD) || t == FXT_EMPTY ? 1u : t == FXT_MBCOMP ? NMBP : NXP; }
 static brk_fxx_t *fxx_of(uint32_t k)     /* slot k's extras, its effect's defaults if they were another's */
 {
     brk_fxx_t *x = fxx_at(k);
-    if (x->type != fx_sl(k)->type)
-        brk_fxx_defaults(x, fx_sl(k)->type);
+    if (x->type != fx_ty(k))
+        brk_fxx_defaults(x, (int)fx_ty(k));
     return x;
 }
 static int x_detail(uint32_t slot)       /* the focused slot (not an MB COMP) on MORE or MOD */
@@ -441,141 +448,179 @@ static void x_knob_turn(int i, int32_t d)
     x_value(i, t);
     app_say(x_name(i), t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake();
+    fx_wake(fx_foc());
 }
 
-/* FX again on the FX page: the focused slot's next part, past its last its first again (LOAF BREAKER, 0.218, FLEXOR:
- * never the next slot: ALGORITHM does that) */
-static void fx_algo(int32_t d, uint32_t sel);
-static void fx_next_part(void)
+static void fx_part_turn(int32_t d)      /* (ALGORITHM, the slot's parts, MAIN MORE MOD, both ways: MFX_NOMORE, MFX_NOMOD at 0) */
 {
     uint32_t n = fx_npages(fx_sl(fx_foc())->type);
-    if (NOVICE && !FX_KICK()) {      /* (LOAF BREAKER, BEGINNER: the slot's MAIN only; MORE, MOD: EXPERT) */
-        ui.fx_page = 0u;
-        app_say("FX", "MORE, MOD: EXPERT");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        return;
-    }
-    ui.fx_page = (uint8_t)(ui.fx_page + 1u < n ? ui.fx_page + 1u : 0u);
+    ui.fx_page = (uint8_t)((ui.fx_page + (d > 0 ? 1u : n - 1u)) % n);
     page_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 
-static void fx_part_turn(int32_t d)      /* (LOAF BREAKER, 0.9.2, FLEXOR: ALGORITHM, the slot's parts, MAIN MORE MOD,
-                                          * both ways; SELECT the slots) */
+/* ------------------------------------------------------------- SPACE --- */
+/* FX's fifth tab (SPEC 2.5): the break into an echo and a reverb after the chain, no slot taken. Saved since 25 Dec 2026, four bytes of set2,
+ * each 1 + its value: ECHO, REVERB, SIZE 0..100, TAKES 0 the whole break, 1 its snares, 2 its kicks, 3 its hats; 0 an older save's: OFF, SIZE
+ * 60. TIME, and how the echoes go away, are the DUB key's. PRESETS a ROOM: it writes the four, and TIME where it has one. LEVELS' FX fader
+ * and SEL + FX's silence turn it down with the chain */
+enum { SP_E, SP_V, SP_S, SP_T };
+static const uint8_t SP_ROOM[8][5] = {   /* as they are saved: ECHO, REVERB, SIZE, TAKES; then 1 + TIME; 0: as it is. (The SPEC's guesses, but
+                                          * ROOM 28 > 60, SNARE ROOM 46 > 70, SNARE DUB's ECHO 56 > 66, HAT DUB's 40 > 60: 18 to 25 dB under the
+                                          * break in its gaps, nobody would have heard them; now each is 8 to 13 under) */
+    {1, 1, 0, 1, 0}, {1, 61, 25, 1, 0}, {1, 37, 81, 1, 0}, {47, 13, 61, 1, 4}, {1, 71, 31, 2, 0}, {67, 21, 57, 2, 2}, {1, 31, 85, 3, 0},
+    {61, 11, 41, 4, 1}};
+static struct { uint8_t own[5], was[5]; uint32_t t; } spc;   /* (not saved: the player's own beside the rooms; what SEL + FX or SEL + REC put
+                                          * out, and when) */
+static uint32_t spc_at(uint32_t i)
 {
-    uint32_t n = fx_npages(fx_sl(fx_foc())->type);
-    if (d > 0 || NOVICE) {
-        fx_next_part();
-        return;
-    }
-    ui.fx_page = (uint8_t)(ui.fx_page ? ui.fx_page - 1u : n - 1u);
-    page_say();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    uint32_t v = set2.space[i], n = i == SP_T ? 4u : 101u;
+    return v ? (v < n ? v : n) - 1u : i == SP_S ? 60u : 0u;
 }
-
-static float sp_v[4] = {0.0f, 0.5f, 0.0f, 0.6f};   /* ECHO, TIME, REVERB, SIZE (a real one: saved) */
-static const char *const SP_NAME[4] = {"ECHO", "TIME", "REVERB", "SIZE"};
-#if MFX_TAKES
-void brk_space(uint32_t roles, float e, float v);
-void brk_fx_takes(uint32_t some);
-static uint8_t sp_takes;                 /* SPACE's TAKES: 0 ALL, 1 SNARE, 2 KICK, 3 HAT */
-static const char *const SPT_NAME[4] = {"ALL", "SNARE", "KICK", "HAT"};
-static void sp_push(void)
+static int spc_lit(void) { return spc_at(SP_E) + spc_at(SP_V) > 0u; }
+static uint32_t spc_mask(void)           /* (the slices it takes, 1 << BRK_ROLE_*; 0 every one) */
 {
     static const uint8_t R[4] = {0, 1u << BRK_ROLE_SNARE, 1u << BRK_ROLE_KICK, 1u << BRK_ROLE_HAT};
-    brk_fx_takes(sp_takes);
-    brk_space(R[sp_takes & 3], sp_v[0], sp_v[2]);
+    return R[spc_at(SP_T)];
 }
-static void sp_takes_turn(int32_t d)
+static void spc_push(void)               /* to the engine: app.c fx_apply, whatever moves the effects, their fader, their silence */
 {
-    static const char *const W[4] = {"THE WHOLE BREAK", "ITS SNARES", "ITS KICKS", "ITS HATS"};
-    sp_takes = (uint8_t)clamp((int32_t)sp_takes + (d > 0 ? 1 : -1), 0, 3);
-    sp_push();
-    app_say("SPACE ON", W[sp_takes]);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    float e = (float)spc_at(SP_E) * 0.01f, v = (float)spc_at(SP_V) * 0.01f, w = fx_mute ? 0.0f : set.fx.wet;
+    if (spc_mask())
+        w *= 2.0f;                       /* (a few hits alone: the rest of the break covers what rings) */
+    e *= e * w;
+    v *= v * 0.6f * w;
+    brk_fx_sends(e, v, (float)spc_at(SP_S) * 0.01f, spc_mask());
+    brk_space(spc_mask(), e, v);
 }
-#endif
-static void sp_value(int i, char *t)
+static void spc_keep(uint8_t *a)         /* the four and TIME, as SP_ROOM has them */
 {
-    if (i == 1)
-        text_cat(t, BRK_DUB_DIV_NAME[set.fx.dub_div % BRK_DUB_DIVS]);
-    else
-        pct_text(sp_v[i & 3], t);
-}
-static void sp_turn(int i, int32_t d)
-{
-    if (i == 1)
-        set.fx.dub_div = (uint8_t)(d < 0 ? (set.fx.dub_div ? set.fx.dub_div - 1u : 0u) : set.fx.dub_div + 1u < BRK_DUB_DIVS ? set.fx.dub_div + 1u : set.fx.dub_div);
-    else
-        sp_v[i & 3] = knob_f(sp_v[i & 3], d, 0.02f, 0.0f, 1.0f);
-    brk_fx_sends(sp_v[0], sp_v[2], sp_v[3], 0.4f);
-#if MFX_TAKES
-    sp_push();
-#endif
-    fx_wake();
-}
-#if MFX_LAY
-static void draw_space(void)             /* the echoes falling away in time, the reverb's tail behind them */
-{
-    static const uint8_t SP16[BRK_DUB_DIVS] = {2, 3, 4, 6};
     uint32_t i;
-    int32_t top, st = SP16[set.fx.dub_div % BRK_DUB_DIVS] * 7;
+    for (i = 0; i < 4u; i++)
+        a[i] = (uint8_t)(1u + spc_at(i));
+    a[4] = (uint8_t)(1u + set.fx.dub_div);
+}
+static void spc_set(const uint8_t *a)
+{
+    uint32_t i;
+    for (i = 0; i < 4u; i++)
+        if (a[i])
+            set2.space[i] = a[i];
+    if (a[4])
+        set.fx.dub_div = (uint8_t)(a[4] - 1u);
+}
+static uint32_t spc_room(void)           /* which room the four are, 0 OFF, 8 none of them: turned finer */
+{
+    uint32_t r = 0u;
+    if (spc_lit())
+        for (r = 1u; r < 8u && memcmp(SP_ROOM[r], set2.space, 4u); r++)
+            ;
+    return r;
+}
+static int spc_flip(int rec)             /* SEL + FX: ECHO and REVERB out; again, all as it was. SEL + REC the same, back within 4 s */
+{
+    int on = spc_lit();
+    if (on) {
+        spc_keep(spc.was);
+        spc_set(SP_ROOM[0]);
+        spc.t = plat_ms();
+    } else if (!rec || plat_ms() - spc.t < 4000u)
+        spc_set(spc.was);
+    app_say(T_SPACE, on && rec ? PL_UNDO : SP_NAME[spc_room()]);
+    changed_fx();
+    return 1;
+}
+static const char *spd_name(uint32_t p, uint32_t k)
+{
+    static const char *const N[4] = {"ECHO", "TIME", "REVERB", "SIZE"};
+    (void)p;
+    return N[k];
+}
+static void spd_value(uint32_t p, uint32_t k, char *t)
+{
+    uint32_t v = spc_at(k ? k - 1u : 0u);
+    (void)p;
+    t[0] = 0;
+    if (k == 1u)
+        text_cat(t, BRK_DUB_DIV_NAME[set.fx.dub_div % BRK_DUB_DIVS]);
+    else if (!v && k < 3u)
+        text_cat(t, "OFF");
+    else
+        pct_text((float)v * 0.01f, t);
+}
+static float spd_norm(uint32_t p, uint32_t k) { (void)p; return k == 1u ? -1.0f : (float)spc_at(k ? k - 1u : 0u) * 0.01f; }
+static const char *spd_wait(uint32_t p, uint32_t k)
+{
+    const char *w = fx_why();
+    (void)p;
+    return w ? w : k == 1u && !spc_at(SP_E) ? "ECHO FIRST" : k == 3u && !spc_at(SP_V) ? "REVERB FIRST" : 0;
+}
+static void spd_turn(uint32_t p, uint32_t k, int32_t d)
+{
+    char t[16];
+    uint32_t i = k ? k - 1u : 0u;
+    if (k == 1u)
+        set.fx.dub_div = (uint8_t)clamp((int32_t)(set.fx.dub_div % BRK_DUB_DIVS) + d, 0, (int32_t)BRK_DUB_DIVS - 1);
+    else
+        set2.space[i] = (uint8_t)(1 + clamp((int32_t)spc_at(i) + d * 2, 0, 100));
+    spd_value(p, k, t);
+    app_say(spd_name(p, k), t);
+    changed_fx();
+}
+static int spd_presets(int32_t d)
+{
+    static const uint8_t L[8] = {0, 1, 2, 3, 4, 5, 6, 7};
+    uint32_t r = spc_room();
+    if (r == 8u)
+        spc_keep(spc.own);
+    r = wheel_step(r, d, L, sizeof L);
+    spc_set(r == 8u ? spc.own : SP_ROOM[r]);
+    app_say(T_SPACE, SP_NAME[r]);
+    changed_fx();
+    return 1;
+}
+static int spd_clear(void) { return spc_flip(1); }
+static int spd_onoff(void) { return fx_mute ? 0 : spc_flip(0); }   /* (everything silent: they all come back first) */
+static void spd_load(void)
+{
+    memset(&spc, 0, sizeof spc);
+    memset(wheel_own, 0, sizeof wheel_own);   /* (RESET, FX AND MIX: YOURS and the pairs that were a save's aren't found again) */
+}
+static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, lit as it does; the echoes going away in time, the reverb behind them */
+{
+    static const uint8_t S16[BRK_DUB_DIVS] = {2, 3, 4, 6};
+    const brk_break_t *b = brk_get_break();
+    int32_t top, i, dt = S16[set.fx.dub_div % BRK_DUB_DIVS] * 7;
+    int in = st->slice >= 0 && b && (!spc_mask() || b->roles[st->slice] & spc_mask());
+    const char *w = fx_why();
+    (void)now;
     for (top = 0; top < 104; top += 52) {
-        float h = sp_v[0] * 76.0f, r = sp_v[2] * 76.0f;
+        float h = (float)spc_at(SP_E) * 0.68f, r = (float)spc_at(SP_V) * 0.68f;
         cv_begin(240, 52, C_BLACK);
         cv_oy = -top;
-        cv_rect(4, 22, 6, 78, C_WHITE);  /* the hit */
-        for (i = 0; i < 220u; i++) {
-            cv_rect(14 + (int32_t)i, 100 - (int32_t)r, 1, (int32_t)r, C_BLOCK);
-            r *= 0.985f + 0.0135f * sp_v[3];
+        cv_text(4, 0, &FONT_B, SP_NAME[spc_room()], spc_lit() && !w ? C_HI : C_GRAY);
+        cv_text(236 - text_w(&FONT_XS, SP_TAKE[spc_at(SP_T)]), 1, &FONT_XS, SP_TAKE[spc_at(SP_T)], C_GRAY);
+        cv_rect(4, 18, 6, 68, in ? C_WHITE : C_DIM);
+        for (i = 0; i < 222; i++) {
+            cv_rect(14 + i, 86 - (int32_t)r, 1, (int32_t)r, C_DIM);
+            r *= 0.985f + 0.000135f * (float)spc_at(SP_S);
         }
-        for (i = 1; (int32_t)i * st < 224; i++) {
-            cv_rect(4 + (int32_t)i * st, 100 - (int32_t)h, 6, (int32_t)h, C_HI);
-            h *= set.fx.dub_fb;
+        for (i = 4 + dt; i < 230; i += dt) {
+            cv_rect(i, 86 - (int32_t)h, 6, (int32_t)h, w ? C_DIM : C_HI);
+            h *= brk_clampf(set.fx.dub_fb, 0.0f, 1.0f);
         }
-        cv_rect(0, 100, 240, 1, C_LINE);
-#if MFX_TAKES
-        {
-            int32_t cx = 92;
-            uint32_t c;
-            cv_text(4, 1, &FONT_XS, "PRESETS: TAKES", C_GRAY);
-            for (c = 0; c < 4u; c++) {
-                int32_t w = c == 1u ? 42 : c == 2u ? 34 : 30;
-                cv_rect(cx, 1, w, 12, c == sp_takes ? C_BLOCK_HI : C_BLOCK);
-                text_in(cx, 1, w, 12, SPT_NAME[c], c == sp_takes ? C_BLACK : C_GRAY, 0, 0);
-                cx += w + 2;
-            }
-        }
-#else
-        cv_text(4, 1, &FONT_XS, sp_v[0] + sp_v[2] > 0.0f ? "ECHO AND REVERB ON THE BREAK" : "TURN ECHO OR REVERB", C_GRAY);
-#endif
+        cv_rect(0, 86, 240, 1, C_LINE);
+        if (w || !spc_lit())
+            cv_text(4, 90, &FONT_XS, w ? w : SP_OFF, C_HI);
         cv_oy = 0;
         cv_blit(0, 88u + (uint32_t)top);
     }
 }
-#else
-static void draw_space(void)             /* the echoes falling away, the reverb's tail behind */
-{
-    uint32_t i;
-    float h = sp_v[0] * 44.0f, r = sp_v[2] * 44.0f;
-    cv_begin(240, 60, C_BLACK);
-    for (i = 0; i < 232u; i += 2u) {
-        cv_rect(4 + (int32_t)i, 56 - (int32_t)r, 1, (int32_t)r, C_BLOCK);
-        r *= 0.97f + 0.028f * sp_v[3];
-    }
-    for (i = 0; i < 8u; i++) {
-        cv_rect(8 + (int32_t)i * (14 + 4 * set.fx.dub_div), 56 - (int32_t)h, 6, (int32_t)h, C_HI);
-        h *= set.fx.dub_fb;
-    }
-    cv_text(4, 1, &FONT_T, "THE BREAK INTO THE ECHO AND THE REVERB", C_GRAY);
-    cv_blit(0, 88);
-}
-#endif
+static const page_t SP_DOOR = {.say = SP_SAY, .name = spd_name, .value = spd_value, .norm = spd_norm, .wait = spd_wait, .turn = spd_turn,
+    .presets = spd_presets, .clear = spd_clear, .onoff = spd_onoff, .load = spd_load, .draw = spd_draw};
+
 static const char *fx_param_name(uint32_t slot, int i)
 {
-    if (ui.sp_tab && slot < BRK_FX_SLOTS)
-        return SP_NAME[i & 3];
     if (mb_detail(slot))
         return mb_knob_name(i);
     if (x_detail(slot))
@@ -584,10 +629,10 @@ static const char *fx_param_name(uint32_t slot, int i)
 }
 static const char *base_param_name(uint32_t slot, int i)   /* its MAIN part's */
 {
-    const brk_fxslot_t *sl = fx_sl(slot);
+    uint32_t t = fx_ty(slot);
     if (i == 3)
-        return sl->type == FXT_EMPTY ? "" : sl->type == FXT_DELAY ? "SEND" : sl->type == FXT_EQ ? "MID FREQ" : "MIX";
-    return FXP_NAME[sl->type < BRK_NFXT ? sl->type : 0][i & 3];
+        return t == FXT_EMPTY ? "" : t == FXT_DELAY ? "SEND" : t == FXT_EQ ? "MID FREQ" : "MIX";
+    return FXP_NAME[t][i & 3];
 }
 
 static void fx_value(uint32_t slot, int i, char *t)
@@ -595,10 +640,6 @@ static void fx_value(uint32_t slot, int i, char *t)
     const brk_fxslot_t *sl = fx_sl(slot);
     float v = i == 3 ? sl->mix : sl->p[i & 3];
     t[0] = 0;
-    if (ui.sp_tab && slot < BRK_FX_SLOTS) {
-        sp_value(i, t);
-        return;
-    }
     if (mb_detail(slot)) {
         mb_value(i, t);
         return;
@@ -607,7 +648,6 @@ static void fx_value(uint32_t slot, int i, char *t)
         x_value(i, t);
         return;
     }
-#if MFX_LAY
     if (sl->type == FXT_DRIVE && (i == 1 || i == 2)) {   /* DRIVE: GAIN, SHAPE (MORE's), TONE; its LEVEL as saved */
         if (i == 1)
             text_cat(t, CH_DSHAPE[brk_idx(fxx_of(slot)->x[0], 4u)]);
@@ -615,9 +655,8 @@ static void fx_value(uint32_t slot, int i, char *t)
             pct_text(sl->p[1], t);
         return;
     }
-#endif
-    if (sl->type == FXT_EMPTY || !fx_param_name(slot, i)[0])
-        return;
+    if (!fx_param_name(slot, i)[0])
+        return;                          /* (EMPTY has none) */
     if (i == 3) {
         if (sl->type == FXT_EQ)          /* the EQ's K4: the mid's frequency */
             hz_text(200.0f * brk_exp2f(v * 4.64f), t);
@@ -734,8 +773,8 @@ static void fx_value(uint32_t slot, int i, char *t)
 }
 static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it) */
 {
-    uint32_t t = set.fx.slot[i % BRK_FX_SLOTS].type % BRK_NFXT;
-    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[t];
+    uint32_t t = fx_ty(i);
+    return !t ? "-" : t == FXT_MBCOMP ? "COMP" : fxt_nm(t);
 }
 
 static void fx_knob_turn(uint32_t slot, int i, int32_t d)
@@ -743,10 +782,6 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     brk_fxslot_t *sl = fx_sl(slot);
     char t[16];
     float step = 0.02f;
-    if (i >= 0 && i <= 3 && ui.sp_tab && slot < BRK_FX_SLOTS) {
-        sp_turn(i, d);
-        return;
-    }
     if (i >= 0 && i <= 3 && mb_detail(slot)) {
         mb_knob_turn(i, d);
         return;
@@ -755,17 +790,14 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
         x_knob_turn(i, d);
         return;
     }
-    if (sl->type == FXT_EMPTY || i < 0 || i > 3 || !fx_param_name(slot, i)[0])
+    if (i < 0 || i > 3 || !fx_param_name(slot, i)[0])
         return;
-#if MFX_LAY
-    sl->on = 1u;                         /* (a knob turned wakes a bypassed slot) */
+    sl->on = 1u;                         /* (a knob turned: the effect on) */
     if (sl->type == FXT_DRIVE && i == 1)
         fxx_of(slot)->x[0] = knob_f(fxx_of(slot)->x[0], d, 1.0f / 3.0f, 0.0f, 1.0f);
     else if (sl->type == FXT_DRIVE && i == 2)
         sl->p[1] = knob_f(sl->p[1], d, 0.02f, 0.0f, 1.0f);
-    else
-#endif
-    if (i == 3)
+    else if (i == 3)
         sl->mix = knob_f(sl->mix, d, 0.02f, 0.0f, 1.0f);
     else {
         if (sl->type == FXT_FILTER && i == 2)
@@ -779,11 +811,9 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
     fx_value(slot, i, t);
     app_say(fx_param_name(slot, i), t);
     ui.redraw |= RG_BLOCKS;
-    fx_wake();
+    fx_wake(slot);
 }
 
-/* PRESETS on the FX page: the focused slot's effect, through the library (EMPTY first), with its own starting
- * settings, on at once */
 /* LOAF BREAKER: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
 static uint16_t fxm_q(float v) { return (uint16_t)(brk_clampf(v, 0.0f, 1.0f) * 65535.0f + 0.5f); }
 static float fxm_f(uint16_t q) { return (float)q * (1.0f / 65535.0f); }
@@ -824,10 +854,7 @@ static int fx_mem_get(brk_fxslot_t *sl, brk_fxx_t *x)   /* 1: sl and x as the ef
         x->x[i] = fxm_f(m[4u + i]);
     return 1;
 }
-/* LOAF BREAKER: FLEXOR's presets past the effects' list (0.229: MB KICK and MB OTT, FLEXOR: "removed for good"; a
- * slot saved as one is a plain MB COMP) */
-#define FXT_MAGMB BRK_NFXT                 /* LOAF BREAKER: MAGIC MBC, last (FLEXOR's own MB COMP) */
-#define FXT_MAGEQ (BRK_NFXT + 1)         /* LOAF BREAKER: MAGIC EQ, after CLIP (FLEXOR's own EQ) */
+/* FLEXOR's two presets (they stood at the end of the effects' list; on the new wheel an EQ, a COMP come in as them) */
 static uint32_t mb_preset(uint32_t k)    /* an MB COMP set as MAGIC MBC (its detail's rsv[0]: 3), else 0 */
 {
     return fx_sl(k)->type == FXT_MBCOMP && mbc_at(k)->rsv[0] == 3u ? 3u : 0u;
@@ -840,7 +867,7 @@ static int eq_magic_is(uint32_t k)       /* an EQ set as MAGIC EQ: its extras' r
 static const char *fx_name(uint32_t k)
 {
     uint32_t r = mb_preset(k);
-    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_sl(k)->type);
+    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_ty(k));
 }
 /* LOAF BREAKER: MAGIC MBC, FLEXOR's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
  * (0 dB, 8:1, 10 / 150 ms) and 6 dB down, the mid -34 dB 3:1 5 / 100 ms, the high -48 dB 2:1 2 / 60 ms and 2 dB up;
@@ -861,177 +888,144 @@ static void mb_magic_preset(brk_fxslot_t *sl, brk_mbc_t *m)
     sl->mix = 0.6f;
 }
 /* LOAF BREAKER: MAGIC EQ, FLEXOR's EQ (10 Nov 2026): LOW -5.8 dB at 182 Hz, MID -2.9 dB at 999 Hz (Q 1.59), HIGH
- * +1.9 dB at 8 kHz, 0 dB out, no MOD; marked in its extras' rsv[0] (1) */
+ * +1.9 dB at 8 kHz, 0 dB out, no MOD: on an EQ as it comes (its MID FREQ, HIGH F and LEVEL are that one's); marked in its extras' rsv[0] (1) */
 static void eq_magic_preset(brk_fxslot_t *sl, brk_fxx_t *x)
 {
-    brk_fx_slot_defaults(sl, FXT_EQ);
-    brk_fxx_defaults(x, FXT_EQ);
     sl->p[0] = 0.26f;                    /* -5.8 dB */
     sl->p[1] = 0.38f;                    /* -2.9 dB */
     sl->p[2] = 0.58f;                    /* +1.9 dB */
-    sl->mix = 0.5f;                      /* the mid at 999 Hz */
     x->x[0] = 0.65712f;                  /* LOW F 182 Hz */
     x->x[1] = 0.64413f;                  /* MID Q 1.59 */
-    x->x[2] = 2.0f / 3.0f;               /* HIGH F 8 kHz */
-    x->x[3] = 0.5f;                      /* LEVEL 0 dB */
     x->rsv[0] = 1u;
 }
+/* one effect whole, a slot's: its settings, its extras, its COMP's detail: into a, or back from it */
+typedef struct { brk_fxslot_t sl; brk_fxx_t x; brk_mbc_t m; } fx_all_t;
+static void fx_copy(uint32_t k, fx_all_t *a, int back)
+{
+    if (back) {
+        *fx_sl(k) = a->sl;
+        *fxx_at(k) = a->x;
+        *mbc_at(k) = a->m;
+    } else {
+        a->sl = *fx_sl(k);
+        a->x = *fxx_at(k);
+        a->m = *mbc_at(k);
+    }
+}
+static void fx_new(uint32_t k, uint32_t t, int mem)   /* effect t in slot k: as it was last left (mem, if it ever was), else as it comes, off: an
+                                          * EQ as MAGIC EQ (the kick's flat: MAGIC EQ cuts the lows), a COMP as MAGIC MBC, FLEXOR's */
+{
+    brk_fxslot_t *sl = fx_sl(k);
+    brk_fxx_t *x = fxx_at(k);
+    mbc_at(k)->rsv[0] = 0u;              /* (MAGIC MBC left: a plain COMP's detail from here) */
+    brk_fx_slot_defaults(sl, (int)t);
+    brk_fxx_defaults(x, (int)t);
+    if (mem && fx_mem_get(sl, x))
+        return;
+    if (t == FXT_MBCOMP)
+        mb_magic_preset(sl, mbc_at(k));
+    else if (t == FXT_EQ && k < BRK_FX_SLOTS)
+        eq_magic_preset(sl, x);
+}
+/* PRESETS: the effect of the slot in hand, on at once: EMPTY DRIVE CRUNCH EQ COMP, and, past either end, the one this slot was saved with when
+ * the wheel no longer has it (MFX_HID). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
+ * a slot, the kick's two the kick's; forgotten at a power-on, a restore, a RESET) */
+static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, else whose: fx_of) */
+static uint8_t fx_of(void) { return (uint8_t)(fx_foc() << 5 | (1u + (FX_KICK() ? set.kslot : 0u))); }   /* (the slot in hand: the chain's, or
+                                          * this kick's) */
 static void fx_type_turn(int32_t d)
 {
-#if MFX_TAKES
-    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS) {
-        sp_takes_turn(d);
-        return;
+    static const uint8_t W[BRK_NFXT] = {FXT_EMPTY, FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP, FXT_FILTER, FXT_PUNCH, FXT_FLANGER, FXT_RING,
+                                        FXT_TREMOLO, FXT_REVERB, FXT_DELAY, FXT_TAPE, FXT_CLIP};
+    uint32_t k = fx_foc(), hid = MFX_HID | MFX_OFF | (FX_KICK() ? 1u << FXT_REVERB | 1u << FXT_DELAY : 0u), i, j, t = fx_ty(k), own = t;
+    uint8_t of = fx_of();
+    brk_fxslot_t *sl = fx_sl(k);
+    fx_all_t *w = &fx_was[k].a;
+    char nm[16] = "KICK FX1";
+    if (fx_was[k].of == of)
+        own = w->sl.type < BRK_NFXT ? w->sl.type : (uint32_t)FXT_EMPTY;
+    for (i = 0; i < BRK_NFXT - 1u && W[i] != t; i++)
+        ;
+    j = i;
+    do
+        j = (j + (d > 0 ? 1u : BRK_NFXT - 1u)) % BRK_NFXT;
+    while (hid >> W[j] & 1u && W[j] != own);
+    if (!(hid >> own & 1u) && (d > 0 ? j < i : j > i))
+        return;                          /* (the wheel's ends, with nothing past them) */
+    if (own == t) {
+        fx_copy(k, w, 0);
+        fx_was[k].of = of;
     }
-#endif
-    brk_fxslot_t *sl = fx_sl(fx_foc());
-    brk_mbc_t *mc = mbc_at(fx_foc());
-    uint32_t pre = mb_preset(fx_foc());
-    int32_t list[BRK_NFXT + 3], n = 0, pos = 0, t, q, dir = d > 0 ? 1 : -1, cur;
-    int meq = eq_magic_is(fx_foc());
-    char nm[16];
-    int had;
-    for (q = 0; q < BRK_NFXT; q++) {     /* (this chain's list: KICK FX without REVERB and DELAY; BEGINNER's chain the
-                                          * short one, FX_EASY) */
-        if (FX_KICK() && (q == FXT_REVERB || q == FXT_DELAY))
-            continue;
-        if ((MFX_OFF >> q & 1u) || (!MFX_LAY && NOVICE && !FX_KICK() && !(FX_EASY >> q & 1u)))   /* (MFX_LAY: one
-                                          * list for BEGINNER and EXPERT) */
-            continue;
-        list[n++] = q;
-    }
-#if !MFX_LAY
-    list[n++] = FXT_MAGEQ;               /* (LOAF BREAKER: FLEXOR's own, at the list's end, past CLIP) */
-    list[n++] = FXT_MAGMB;
-#endif
-    cur = MFX_LAY ? (int32_t)sl->type : pre == 3u ? FXT_MAGMB : meq ? FXT_MAGEQ : (int32_t)sl->type;
-    for (q = 0; q < n; q++)
-        if (list[q] == cur)
-            pos = q;
-    t = list[clamp(pos + dir, 0, n - 1)];
-    if (t == cur)
-        return;
-    if (!pre && !meq)
-        fx_mem_put(sl, fxx_at(fx_foc()));   /* (LOAF BREAKER: the effect left, as it was; a preset not kept) */
-    nm[0] = 0;
-    text_cat(nm, FX_KICK() ? "KICK FX " : "SLOT ");
-    int_text((int32_t)(fx_foc() % BRK_FX_SLOTS) + 1, nm + (FX_KICK() ? 8 : 5));
+    if (!mb_preset(k) && !eq_magic_is(k))
+        fx_mem_put(sl, fxx_at(k));       /* (as it was left, for any slot: FLEXOR's two presets not) */
     ui.fx_page = 0u;
-    if (!MFX_LAY && t == FXT_MAGEQ) {                /* (LOAF BREAKER: an EQ preset) */
-        mc->rsv[0] = 0u;
-        eq_magic_preset(sl, fxx_at(fx_foc()));
-        sl->on = 1u;
-        app_say(nm, "MAGIC EQ");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
-        return;
-    }
-    if (!MFX_LAY && t == FXT_MAGMB) {                /* (LOAF BREAKER: an MB COMP preset) */
-        brk_fx_slot_defaults(sl, FXT_MBCOMP);
-        sl->on = 1u;
-        brk_fxx_defaults(fxx_at(fx_foc()), FXT_MBCOMP);
-        mb_magic_preset(sl, mc);
-        app_say(nm, "MAGIC MBC");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
-        return;
-    }
-    mc->rsv[0] = 0u;                     /* (a preset left: a plain MB COMP's detail from the start) */
-    brk_fx_slot_defaults(sl, (int)t);
-    sl->on = (uint8_t)(t != FXT_EMPTY);
-    brk_fxx_defaults(fxx_at(fx_foc()), (int)t);   /* its extras: the new effect's */
-    had = fx_mem_get(sl, fxx_at(fx_foc()));   /* (as it was left, if it was) */
-    if (t == FXT_MBCOMP && (!had || pre))   /* an MB COMP put in: its detail from the start, at its AMOUNT */
-        brk_mbc_defaults(mbc_at(fx_foc()));
-#if MFX_LAY
-    if (!had && t == FXT_MBCOMP)
-        mb_magic_preset(sl, mbc_at(fx_foc()));
-    if (!had && t == FXT_EQ && !FX_KICK()) {   /* (the kick's EQ starts flat: MAGIC EQ cuts the lows) */
-        eq_magic_preset(sl, fxx_at(fx_foc()));
-        sl->on = 1u;
-    }
-#endif
-    app_say(nm, BRK_FXT_NAME[t]);
+    if (W[j] == own)
+        fx_copy(k, w, 1);
+    else
+        fx_new(k, W[j], 1);
+    sl->on = W[j] != FXT_EMPTY;
+    nm[7] = (char)('1' + k % BRK_FX_SLOTS);
+    app_say(nm + (FX_KICK() ? 0 : 5), fx_name(k));
     ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    fx_wake(k);
 }
 
-/* LOAF BREAKER: SEL clicked twice on FX: the focused slot's effect back to its starting settings (its MORE, its MOD,
- * MB COMP's detail), forgotten as it was; twice again within 4 s: as it was (the reset taken back) */
-static struct {
-    brk_fxslot_t sl;
-    brk_fxx_t x;
-    brk_mbc_t m;
-    uint32_t t;
-    uint8_t slot;
-} fx_undo;
+/* SEL + REC: the effect in hand as it came, forgotten as it was; again within 4 s: as it was */
+static struct { fx_all_t a; uint32_t t; uint8_t of; } fx_undo;
 static void fx_reset(void)
 {
-    uint32_t k = fx_foc(), now = plat_ms(), t;
-    brk_fxslot_t *sl = fx_sl(k);
-    if (fx_undo.t && now - fx_undo.t < 4000u && fx_undo.slot == k && fx_undo.sl.type == sl->type) {
-        *sl = fx_undo.sl;
-        *fxx_at(k) = fx_undo.x;
-        *mbc_at(k) = fx_undo.m;
+    uint32_t k = fx_foc(), t = fx_ty(k);
+    uint8_t on = fx_sl(k)->on;
+    if (!t) {
+        foot_say(FX_NONE);
+        return;
+    }
+    if (fx_undo.t && plat_ms() - fx_undo.t < 4000u && fx_undo.of == fx_of() && fx_undo.a.sl.type == t) {
+        fx_copy(k, &fx_undo.a, 1);
         fx_undo.t = 0u;
-        app_say(fxt_nm(sl->type), "RESET UNDONE");
+        app_say(fx_name(k), "BACK");
     } else {
-        uint8_t on = sl->on;
-        t = sl->type;
-        if (t == FXT_EMPTY || t >= BRK_NFXT) {
-            app_say("SLOT", "EMPTY");
-            return;
-        }
-        fx_undo.sl = *sl;
-        fx_undo.x = *fxx_at(k);
-        fx_undo.m = *mbc_at(k);
-        fx_undo.slot = (uint8_t)k;
-        fx_undo.t = now | 1u;
-        brk_fx_slot_defaults(sl, (int)t);
-        sl->on = on;
-        brk_fxx_defaults(fxx_at(k), (int)t);
-        if (t == FXT_MBCOMP)
-            brk_mbc_defaults(mbc_at(k));
+        fx_copy(k, &fx_undo.a, 0);
+        fx_undo.of = fx_of();            /* (a pattern can bring another kick in those 4 s) */
+        fx_undo.t = plat_ms() | 1u;
+        fx_new(k, t, 0);
+        fx_sl(k)->on = on;
         if (FX_KICK())
             pats.kfm_ok &= (uint16_t)~(1u << t);
         else
             pats.mem.fx_ok &= (uint16_t)~(1u << t);
-        app_say(BRK_FXT_NAME[t], "RESET (SEL+REC: UNDO)");
+        app_say(fx_name(k), PL_UNDO);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed();
 }
-
-/* ALGORITHM on the FX page: the next or previous slot; with SEL held, the focused slot moves along the chain */
-static void fx_algo(int32_t d, uint32_t sel)
+static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX; the Studio's) */
 {
-    uint32_t base = FX_KICK() ? BRK_FX_SLOTS : 0u, ns = FX_KICK() ? BRK_KFX_SLOTS : fx_nslots();
-    uint32_t a = fx_foc(), b = base + (a - base + (d > 0 ? 1u : ns - 1u)) % ns;
+    uint32_t k = fx_foc();
+    if (!fx_ty(k) || on == fx_on(k))
+        return;
+    fx_sl(k)->on = on != 0;
+    app_say(fx_name(k), on ? "ON" : "OFF");
+    fx_wake(k);
+}
+
+/* the effect in hand one place along the chain (FX held + ALGORITHM until 24 Dec 2026: LAY_FX_ORDER; nobody calls it, a saved order plays) */
+static void fx_move(int32_t d)
+{
+    uint32_t base = FX_KICK() ? BRK_FX_SLOTS : 0u, ns = FX_KICK() ? BRK_KFX_SLOTS : BRK_FX_SLOTS, a = fx_foc(), b = a + (d > 0 ? 1u : ~0u);
+    fx_all_t p, q;
     char n[8];
-    if (sel) {
-        brk_fxslot_t tmp = *fx_sl(a);
-        brk_mbc_t tm = *mbc_at(a);
-        if ((d > 0 && a == base + ns - 1u) || (d < 0 && a == base))
-            return;                      /* (the ends stay the ends) */
-        *fx_sl(a) = *fx_sl(b);
-        *fx_sl(b) = tmp;
-        *mbc_at(a) = *mbc_at(b);         /* (an MB COMP's detail goes with it, and the extras) */
-        *mbc_at(b) = tm;
-        {
-            brk_fxx_t tx = *fxx_at(a);
-            *fxx_at(a) = *fxx_at(b);
-            *fxx_at(b) = tx;
-        }
-        changed();
-    } else
-        ui.fx_page = 0u;                 /* another slot: from its first part */
+    if (b - base >= ns)
+        return;                          /* (the ends stay the ends) */
+    fx_copy(a, &p, 0);
+    fx_copy(b, &q, 0);
+    fx_copy(a, &q, 1);
+    fx_copy(b, &p, 1);
     ui.fx_focus = (uint8_t)b;
     int_text((int32_t)(b - base) + 1, n);
-    if (sel)
-        app_say("MOVED TO", n);
-    else
-        page_say();
+    app_say("MOVED TO", n);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed();
 }
 static int delay_slot(void)              /* the chain's DELAY in use (the first one on), -1 none */
 {
@@ -1185,6 +1179,7 @@ static void draw_mbcomp(uint32_t now)
     cv_blit(0, 140);
 }
 
+#define FX_NOPIC (MFX_OFF | MFX_HID)     /* (an effect off the wheel, a save's: no curve of its own, the mix as it leaves, scrolling) */
 /* the focused effect's picture (PRD A-49b), column x of 240: what comes out (-1..1, up), *in what went in (a test tone,
  * dim; below -1.5: none), *base where the fill starts. p: its settings as modulated now, xx its extras. The shapers
  * (DRIVE CLIP TAPE CRUNCH PUNCH) and RING / TREMOLO show a tone through them; FILTER FLANGER their response, 20 Hz ..
@@ -1193,10 +1188,11 @@ static void draw_mbcomp(uint32_t now)
 static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint32_t now, float *in, float *base)
 {
     float u = (float)x * (1.0f / 240.0f), w = brk_sin_turns(2.0f * u), f = 20.0f * brk_exp2f(u * 9.9658f), g, r, db;
+    (void)g, (void)r;                    /* (as MFX_HID leaves them) */
     *in = 0.7f * w;
     *base = 0.0f;
     switch (t) {
-#if !(MFX_OFF >> 1 & 1)   /* FILTER */
+#if !(FX_NOPIC >> 1 & 1)   /* FILTER */
     case FXT_FILTER: {                   /* the SVF's |H|^2 (analog): LP 1, BP (k w)^2, HP w^4 over the denominator */
         float wf = f / (30.0f * brk_exp2f(p[0] * 9.06f)), k = 2.0f - 1.9f * p[1], w2 = wf * wf;
         uint32_t mode = p[2] < 0.33f ? 0u : p[2] < 0.67f ? 1u : 2u;
@@ -1217,7 +1213,7 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         return db * (1.0f / 12.0f);      /* (+-12 dB about the middle) */
     }
 #endif
-#if !(MFX_OFF >> 5 & 1)   /* FLANGER */
+#if !(FX_NOPIC >> 5 & 1)   /* FLANGER */
     case FXT_FLANGER: {                  /* 0.5 (1 + its comb) at the delay now (the sweep: its rate, on the clock) */
         float d = 9.0f + 111.0f * xx[0] + (0.2f + 4.8f * p[1]) * 44.1f * (0.5f + 0.5f *
                   brk_sin_turns((float)now * 0.001f * 0.02f * brk_exp2f(p[0] * 9.0f)));
@@ -1228,7 +1224,7 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         break;
     }
 #endif
-#if !(MFX_OFF >> 8 & 1)   /* REVERB */
+#if !(FX_NOPIC >> 8 & 1)   /* REVERB */
     case FXT_REVERB: {                   /* silence for the pre-delay, then the tank's loop (~0.52 s) by its decay:
                                           * 0 .. -60 dB, top to bottom */
         float tt = u * 3.0f - p[2] * 0.06f;
@@ -1237,7 +1233,7 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         return tt < 0.0f ? -1.0f : 1.0f + 6.0206f * brk_log2f(0.25f + 0.72f * p[0]) * tt * 1.923f * (1.0f / 30.0f);
     }
 #endif
-#if !(MFX_OFF >> 9 & 1)   /* DELAY */
+#if !(FX_NOPIC >> 9 & 1)   /* DELAY */
     case FXT_DELAY: {                    /* eight echoes, each its feedback quieter: left, right, left ... */
         int32_t n = x / 26;
         *in = -2.0f;
@@ -1247,13 +1243,13 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         return n & 1 ? r : -r * xx[0];
     }
 #endif
-#if !(MFX_OFF >> 6 & 1)   /* RING */
+#if !(FX_NOPIC >> 6 & 1)   /* RING */
     case FXT_RING:                       /* the tone times the carrier (its wave; AM lifted) */
         g = brk_mod_wave(brk_idx(xx[0], 3u) == 1u ? MOD_TRI : brk_idx(xx[0], 3u) ? MOD_SQUARE : MOD_SINE,
                          u * (2.0f + 30.0f * p[0]));
         return *in * (xx[1] >= 0.5f ? 0.5f + 0.5f * g : g);
 #endif
-#if !(MFX_OFF >> 7 & 1)   /* TREMOLO */
+#if !(FX_NOPIC >> 7 & 1)   /* TREMOLO */
     case FXT_TREMOLO: {                  /* a tone under two of its cycles */
         static const uint8_t SH[4] = {MOD_SINE, MOD_TRI, MOD_SQUARE, MOD_SAW};
         *in = 0.9f * brk_sin_turns(24.0f * u);
@@ -1265,13 +1261,13 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         return brk_drive_curve(brk_idx(xx[0], 4u), *in * (1.0f + 29.0f * p[0] * p[0]), 0.6f * xx[1]) *
                (0.25f + 0.75f * p[2]) * (1.0f + 0.3f * p[0]);
 #endif
-#if !(MFX_OFF >> 13 & 1)   /* CLIP */
+#if !(FX_NOPIC >> 13 & 1)   /* CLIP */
     case FXT_CLIP:
         g = brk_exp2f(-p[2] * 1.993f);   /* the ceiling */
         return (brk_clip_curve(*in * brk_exp2f(p[0] * 3.986f) / g + 0.5f * xx[0], p[1]) -
                 brk_clip_curve(0.5f * xx[0], p[1])) * g * brk_exp2f((xx[1] - 1.0f) * 1.993f);
 #endif
-#if !(MFX_OFF >> 11 & 1)   /* TAPE */
+#if !(FX_NOPIC >> 11 & 1)   /* TAPE */
     case FXT_TAPE:
         g = 0.3f * brk_exp2f(p[0] * 3.986f);
         return (brk_soft(*in * g + 0.12f) - brk_soft(0.12f)) * 0.9f / (brk_soft(g * 0.9f + 0.12f) - brk_soft(0.12f));
@@ -1283,7 +1279,7 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
         return (float)(int32_t)(brk_soft(*in * (1.0f + 8.0f * p[2])) * lv) / lv;
     }
 #endif
-#if !(MFX_OFF >> 4 & 1)   /* PUNCH */
+#if !(FX_NOPIC >> 4 & 1)   /* PUNCH */
     case FXT_PUNCH: {                    /* two hits: the peaks over its threshold held down */
         float e = 1.0f - (float)(x % 120) * (1.0f / 120.0f), th = brk_exp2f(-p[0] * 5.0f);
         e = e * e * e * 0.95f;
@@ -1295,9 +1291,11 @@ static float x_plot(uint32_t t, int32_t x, const float *p, const float *xx, uint
     default:
         return 0.0f;
     }
+#if !(FX_NOPIC >> 1 & FX_NOPIC >> 5 & 1)
     *in = -2.0f;                         /* (the responses: dB from the floor) */
     *base = -1.0f;
     return (db + 12.0f) * (1.0f / 24.0f);
+#endif
 }
 
 /* a slot focused (not an MB COMP): above, its parts and its picture; below, the chain (the slot lit), its modulator's
@@ -1342,8 +1340,8 @@ static void draw_xview(uint32_t now)
                                           * parts' row above, 0.9.2) */
         uint32_t j = FX_KICK() ? BRK_FX_SLOTS + i : i;
         const brk_fxslot_t *o;
-        if (j >= BRK_FX_ALL || (!FX_KICK() && i >= fx_nslots()))
-            break;                       /* (BEGINNER: the chain's two) */
+        if (j >= BRK_FX_ALL)
+            break;
         o = fx_sl(j);
         nm[0] = 0;
         text_cat(nm, SLOT_NUM[i]);
@@ -1387,80 +1385,213 @@ static void draw_xview(uint32_t now)
     cv_blit(0, 140);
 }
 
-#if MFX_LAY
-static void draw_xone(uint32_t now)      /* one page an effect: its picture the page's height, its level in and out */
+static int32_t meter_px(float lv, int32_t h)   /* a level's height on an h-pixel meter: -48..0 dBFS */
 {
-    uint32_t k = fx_foc(), t = fx_sl(k)->type, i;
+    float db = lv > 0.0039f ? 6.0206f * brk_log2f(lv) : -48.0f;
+    return (int32_t)(brk_clampf((db + 48.0f) * (1.0f / 48.0f), 0.0f, 1.0f) * (float)h + 0.5f);
+}
+/* FX's first four tabs: the chain's four slots under the names of what is in them, a door of four (SPEC 2.5) */
+static const char *fxd_name(uint32_t p, uint32_t k)
+{
+    const char *n = fx_param_name(p, (int)k);
+    return n[0] ? n : 0;
+}
+static void fxd_value(uint32_t p, uint32_t k, char *t) { fx_value(p, (int)k, t); }
+static float fxd_norm(uint32_t p, uint32_t k)
+{
+    const brk_fxslot_t *sl = fx_sl(p);
+    uint32_t t = fx_ty(p);
+    foot_bip = (uint8_t)((t == FXT_EQ && k < 3u) | (fx_lit(p) ? 0u : 2u));   /* (off: dim, and a turn puts it on) */
+    if (t == FXT_DRIVE ? k == 1u : t == FXT_FILTER ? k == 2u : (t == FXT_TREMOLO || t == FXT_DELAY) && !k)
+        return -1.0f;                    /* (a list) */
+    return k == 3u ? sl->mix : sl->p[t == FXT_DRIVE && k ? 1u : k];
+}
+static const char *fxd_wait(uint32_t p, uint32_t k) { (void)p, (void)k; return fx_why(); }
+static void fxd_turn(uint32_t p, uint32_t k, int32_t d) { fx_knob_turn(p, (int)k, d); }
+static int fxd_presets(int32_t d)
+{
+    fx_type_turn(d);
+    return 1;
+}
+static int fxd_algo(int32_t d)           /* (nothing: MAIN, MORE, MOD were here, and a hand used to that would change the break) */
+{
+    uint32_t t = fx_ty(pg_part());
+    if (fx_npages(t) > 1u)
+        fx_part_turn(d);
+    else
+        foot_say(t ? GL_KNOBS : FX_NONE);
+    return 1;
+}
+static int fxd_clear(void)
+{
+    fx_reset();
+    return 1;
+}
+static int fxd_onoff(void)
+{
+    uint32_t k = pg_part();
+    if (fx_mute)
+        return 0;                        /* (everything silent: they all come back first) */
+    if (fx_ty(k))
+        fx_switch(!fx_on(k));
+    else
+        foot_say(FX_NONE);
+    return 1;
+}
+static void fxd_load(void) { memset(fx_was, 0, sizeof fx_was); fx_undo.t = 0u; }
+/* its picture, live: DRIVE's and CRUNCH's wave in and out, EQ's curve over what the mix has of lows, mids and highs now, COMP's three bands
+ * dipping; an effect the wheel no longer has, the mix as it leaves, scrolling (cdj.c); its level in and out; under them why it isn't heard, or which of FLEXOR's two it is */
+static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t ht);
+static void fxd_draw(const brk_status_t *st, uint32_t now)
+{
+    uint32_t k = pg_part(), t = fx_ty(k), i;
     const brk_fxslot_t *sl = fx_sl(k);
     const float *xx = fxx_of(k)->x;
+    const char *w = fx_why();
+    int lit = fx_lit(k), on = lit && !w;
     brk_fx_meter_t m;
     float p[4], gr[MB_BANDS], lv[MB_BANDS];
     int32_t x, y, yb, py = 0, top;
-    uint16_t col = sl->on ? MB_COL[1] : C_GRAY;
+    uint16_t col = on ? MB_COL[1] : C_GRAY;
+    if (!MFX_NOMORE && t == FXT_MBCOMP) {
+        draw_mbcomp(now);
+        return;
+    }
+    if (!(MFX_NOMORE && MFX_NOMOD) && ui.fx_page) {
+        draw_xview(now);
+        return;
+    }
     brk_fx_meter(k, &m);
     brk_fx_mb_meter(k, gr, lv);
     for (i = 0; i < 4u; i++)
-        p[i] = sl->on ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
+        p[i] = lit ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
+    w = !t ? FX_NONE : w ? w : lit ? fx_name(k) == fxt_nm(t) ? "" : fx_name(k) : !fx_on(k) ? FX_OFF : set2.kil_link & KIL_LON ? FX_KILON : FX_KILOFF;
     for (top = 0; top < 104; top += 52) {
         cv_begin(240, 52, C_BLACK);
+        if (FX_NOPIC >> t & 1u)
+            cdj_picture(st, scope_w, top, 88);
         cv_oy = -top;
-        if (t == FXT_EMPTY)
-            cv_text(6, 46, &FONT_XS, "EMPTY: PRESETS PUTS AN EFFECT HERE", C_GRAY);
-        else if (t == FXT_MBCOMP)        /* COMP: each band's level as it comes in, what is taken off its top */
+        if (t == FXT_MBCOMP)             /* each band's level as it comes in, what is taken off its top */
             for (i = 0; i < MB_BANDS; i++) {
-                float db = lv[i] > 0.0039f ? 6.0206f * brk_log2f(lv[i]) : -48.0f,
-                      gd = gr[i] < 0.9995f ? -6.0206f * brk_log2f(gr[i] > 0.001f ? gr[i] : 0.001f) : 0.0f;
-                int32_t h = (int32_t)(brk_clampf((db + 48.0f) * (84.0f / 48.0f), 0.0f, 84.0f)), r = (int32_t)(gd * (84.0f / 24.0f));
+                int32_t h = meter_px(lv[i], 70), r = (int32_t)(gr[i] < 0.9995f ? -17.56f * brk_log2f(gr[i] > 0.001f ? gr[i] : 0.001f) : 0.0f);
                 x = 4 + (int32_t)i * 73;
-                cv_rect(x, 18, 68, 84, C_BLOCK);
-                cv_rect(x, 102 - h, 68, h, sl->on ? MB_DIM[i] : C_DIM);
-                if (r > 0)
-                    cv_rect(x, 102 - h, 68, r < h ? r : h, MB_COL[i]);
-                cv_text(x + 2, 1, &FONT_XS, MB_BAND_NAME[i], C_GRAY);
+                cv_rect(x, 16, 68, 70, C_BLOCK);
+                cv_rect(x, 86 - h, 68, h, on ? MB_DIM[i] : C_DIM);
+                cv_rect(x, 86 - h, 68, r < h ? r : h, MB_COL[i]);
+                cv_text(x + 2, 0, &FONT_XS, MB_BAND_NAME[i], C_GRAY);
             }
-        else
+        else if (t != FXT_EMPTY && !(FX_NOPIC >> t & 1u)) {
+            if (t == FXT_EQ)             /* (the scope's lows, mids, highs: under 200 Hz, over 2.5 kHz) */
+                for (i = 0; i < 3u; i++) {
+                    static const uint8_t X[4] = {0, 74, 155, 222};
+                    uint32_t j, h = 0u;
+                    for (j = 1u; j < 16u; j++)
+                        h = scope[(scope_w - j) % SCOPE_N][i] > h ? scope[(scope_w - j) % SCOPE_N][i] : h;
+                    h = h * 84u / 255u;
+                    cv_rect(X[i], 86 - (int32_t)h, X[i + 1u] - X[i] - 2, (int32_t)h, C_DIM);
+                }
             for (x = 0; x < 222; x++) {
                 float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
-                y = 52 - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * 46.0f);
-                yb = 52 - (int32_t)(base * 46.0f);
-                cv_rect(x, y < yb ? y : yb, 1, y < yb ? yb - y : y - yb, sl->on ? MB_DIM[1] : C_BLOCK);
+                y = 44 - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * 41.0f);
+                yb = 44 - (int32_t)(base * 41.0f);
+                cv_rect(x, y < yb ? y : yb, 1, y < yb ? yb - y : y - yb, on ? MB_DIM[1] : C_BLOCK);
                 if (in > -1.5f)
-                    cv_rect(x, 52 - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * 46.0f), 1, 1, C_GRAY);
+                    cv_rect(x, 44 - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * 41.0f), 1, 1, C_GRAY);
                 if (x)
                     cv_line(x - 1, py, x, y, col);
                 py = y;
             }
-        for (i = 0; t != FXT_EMPTY && i < 2u; i++) {   /* in, out: -48 .. 0 dB */
-            float l = i ? m.out : m.in;
-            int32_t h = l > 0.0039f ? (int32_t)brk_clampf((6.0206f * brk_log2f(l) + 48.0f) * (84.0f / 48.0f), 0.0f, 84.0f) : 0;
-            cv_rect(226 + (int32_t)i * 7, 18, 5, 84, C_BLOCK);
-            cv_rect(226 + (int32_t)i * 7, 102 - h, 5, h, i ? col : C_GRAY);
         }
-        if (t != FXT_EMPTY && !sl->on)
-            cv_text(4, 91, &FONT_XS, "OFF: TURN A KNOB, OR SEL + FX", C_HI);
+        for (i = 0; t != FXT_EMPTY && i < 2u; i++) {   /* in, out: -48 .. 0 dB */
+            int32_t h = meter_px(i ? m.out : m.in, 84);
+            cv_rect(226 + (int32_t)i * 7, 2, 5, 84, C_BLOCK);
+            cv_rect(226 + (int32_t)i * 7, 86 - h, 5, h, i ? col : C_GRAY);
+        }
+        cv_text(4, t ? 90 : 44, &FONT_XS, w, on ? C_GRAY : C_HI);
         cv_oy = 0;
         cv_blit(0, 88u + (uint32_t)top);
     }
 }
-#endif
-/* the FX page: the focused slot's view (an MB COMP its own) */
-static void draw_chain(void)
-{
-#if MFX_LAY
-    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS)
-        draw_space();
-    else
-        draw_xone(plat_ms());
-#else
-    if (ui.sp_tab && fx_foc() < BRK_FX_SLOTS)
-        draw_space();
-    else if (fx_sl(fx_foc())->type == FXT_MBCOMP)
-        draw_mbcomp(plat_ms());
-    else
-        draw_xview(plat_ms());
-#endif
-}
+static const page_t FX_DOOR = {.name = fxd_name, .value = fxd_value, .norm = fxd_norm, .wait = fxd_wait, .turn = fxd_turn, .presets = fxd_presets,
+    .algo = fxd_algo, .clear = fxd_clear, .onoff = fxd_onoff, .load = fxd_load, .draw = fxd_draw};
 
-/* its doors (ui/page.h), empty: today's code answers. S4's to fill */
-static const page_t FX_DOOR = {0};
-static const page_t SP_DOOR = {0};
+#ifdef PLAT_HOST
+/* a scenario's (host.c CMD[]): `fxold K TYPE`: slot K (1..4; 5, 6 the kick's) as an older save may have it: that effect on, every knob of its
+ * MAIN, its MORE and its MOD turned; `fxold NOVICE 1`: a save of BEGINNER's; `fxsum keep`, `fxsum same WHAT`: not a bit of the chain has
+ * moved since; `spaceold V`: SPACE's four bytes as they are saved, one after another (0,0,0,0: an older save's) */
+static int host_fails;                   /* (host.c's) */
+static int fx_cmd(const char *cmd, const char *a, const char *b)
+{
+    static brk_fxslot_t s[BRK_FX_ALL];
+    static brk_fxx_t x[BRK_FX_ALL];
+    static brk_mbc_t m[BRK_FX_ALL];
+    uint32_t i, k = (uint32_t)atoi(a) - 1u, t;
+    int bad = 0;
+    if (!strcmp(cmd, "spaceold")) {
+        unsigned v[4] = {0, 0, 0, 0};
+        (void)sscanf(a, "%u,%u,%u,%u", &v[0], &v[1], &v[2], &v[3]);
+        for (i = 0; i < 4u; i++)
+            set2.space[i] = (uint8_t)v[i];
+        changed_fx();
+        return 1;
+    }
+    if (!strcmp(cmd, "fxsum")) {
+        for (i = 0; i < BRK_FX_ALL; i++) {
+            if (a[0] == 's')
+                bad |= memcmp(&s[i], fx_sl(i), sizeof s[i]) || memcmp(&x[i], fxx_at(i), sizeof x[i]) || memcmp(&m[i], mbc_at(i), sizeof m[i]) ? 1 << i : 0;
+            s[i] = *fx_sl(i);
+            x[i] = *fxx_at(i);
+            m[i] = *mbc_at(i);
+        }
+        host_fails += bad != 0;
+        printf("%s fxsum %s %s (%d)\n", bad ? "FAIL" : "  ok", a, b, bad);
+        return 1;
+    }
+    if (strcmp(cmd, "fxold"))
+        return 0;
+    if (a[0] == 'N') {
+        set.novice = (uint8_t)atoi(b);
+        changed_fx();
+        return 1;
+    }
+    if (b[0] >= '0' && b[0] <= '9' && k < BRK_FX_ALL) {   /* (`fxold 1 73`: another version's effect, by its number) */
+        fx_sl(k)->type = (uint8_t)atoi(b);
+        fx_sl(k)->on = 1u;
+        changed_fx();
+        return 1;
+    }
+    for (t = 0; t < BRK_NFXT && strcmp(b, t == FXT_RING ? "RING" : t == FXT_MBCOMP ? "COMP" : BRK_FXT_NAME[t]); t++)
+        ;
+    if (t == BRK_NFXT || k >= BRK_FX_ALL) {
+        printf("FAIL fxold %s %s\n", a, b);
+        host_fails++;
+        return 1;
+    }
+    brk_fx_slot_defaults(fx_sl(k), (int)t);
+    brk_fxx_defaults(fxx_at(k), (int)t);
+    brk_mbc_defaults(mbc_at(k));
+    fx_sl(k)->on = 1u;
+    for (i = 0; i < 3u; i++)
+        fx_sl(k)->p[i] = 0.31f + 0.17f * (float)i;
+    fx_sl(k)->mix = 0.83f;
+    for (i = 0; i < 8u; i++)
+        fxx_at(k)->x[i] = 0.23f + 0.071f * (float)i;
+    mbc_at(k)->thr[1] = 0.27f;
+    mbc_at(k)->gain[2] = 0.61f;
+    changed_fx();
+    return 1;
+}
+static int fx_probe(const char *name, int *v)   /* sp0..3 SPACE's four, sproom its room (8 YOURS), fxlit the slots heard now, a bit each */
+{
+    uint32_t i;
+    if (!strcmp(name, "sproom"))
+        return *v = (int)spc_room(), 1;
+    if (!strncmp(name, "sp", 2) && name[2] >= '0' && name[2] < '4' && !name[3])
+        return *v = (int)spc_at((uint32_t)(name[2] - '0')), 1;
+    if (strcmp(name, "fxlit"))
+        return 0;
+    for (*v = 0, i = 0; i < BRK_FX_SLOTS; i++)
+        *v |= fx_lit(i) << i;
+    return 1;
+}
+#endif

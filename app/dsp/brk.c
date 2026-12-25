@@ -259,8 +259,8 @@ static volatile uint32_t p_spk;          /* SPACE's TAKES: the roles it takes (1
 static volatile float p_spe, p_spv;
 void brk_space(uint32_t roles, float e, float v)
 {
-    p_spe = e * e;
-    p_spv = 0.6f * v * v;
+    p_spe = e;
+    p_spv = v;
     p_spk = roles;
 }
 #endif

@@ -219,11 +219,6 @@ static int nk_cut(int i)                 /* (LOAF BREAKER BREAK v2, 19 Dec 2026,
                                           * a page's knob that only acts on the kick: blank, turning it nothing) */
 {
 #if LB_NOKICK
-    if (ui.page == PG_MIX)               /* (LEVELS' KICK, ROUTING's DUCKS and ROLL, MASTER's DUCK, DYNAMICS' D RELEASE and D
-                                          * SPARE, FILTERS' KICK SW) */
-        return (ui.mpage == 0u && i == 1) || ((ui.mpage == 1u || ui.mpage == 2u) && i == 2) ||
-               (ui.mpage == 3u && i >= 2) || (ui.mpage == 4u && i == 3) || (ui.mpage == 1u && i == 3);   /* (ROLL's
-                                          * THRU: the break's alone) */
     if (ui.page == PG_GLOBAL && ui.gpage == 2u)   /* (SETUP's KICK EQ) */
         return i == 1;
 #endif
@@ -263,10 +258,6 @@ static void knob_turn(int k, int32_t d)
         keq_turn(k - EN_K1, d);
         return;
     }
-    if (ui.page == PG_MIX) {
-        mix_turn(k - EN_K1, d);
-        return;
-    }
     if (ui.page == PG_HSET) {            /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         hset_turn(k - EN_K1, d);
         return;
@@ -281,10 +272,8 @@ static void knob_turn(int k, int32_t d)
         static const char *const N[4] = {"COMPLEXITY", "ANCHOR", "ROLL", "FILL"};
         *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
         say_int(N[k - EN_K1], (int32_t)(*p * 100.0f), "%");
-    } else {                             /* FX: the focused slot's three settings and its mix */
-        fx_knob_turn(ui.fx_focus, k - EN_K1, d);
+    } else
         return;
-    }
     changed();
 }
 
@@ -1699,12 +1688,6 @@ static void input(void)
             pg_button(B_SEQ);
         }
     }
-    if (bdn & 1u << B_REC && !pg_on()) { /* (REC here only under SEL: the clear) SEL + REC on the pages of before: a slot's effect as it came
-                                          * (again: back), the lane shown; elsewhere nothing (0.9.94, FLEXOR: "sur le séquenceur, pas sur le
-                                          * reste") */
-        if ((row >= R_FX && row < R_SP) || row == R_KFX)   /* (FX's four, the kick's own two) */
-            fx_reset();
-    }
     if (bdn & 1u << B_ARP) {
         if (!(btn & 1u << B_SEL))
             pg_button(B_ARP);
@@ -1725,22 +1708,16 @@ static void input(void)
             ui.pad_more ^= 1u;
             app_say("ARP KEY", ui.pad_more ? "MORE" : "MAIN");
             ui.redraw |= RG_BLOCKS | RG_FOOT;
-        } else if (sel_now && on == B_FX && row != R_SP) {   /* SEL + FX: this effect off or on */
-            brk_fxslot_t *sl = fx_sl(fx_foc());
-            if (sl->type == FXT_EMPTY)
-                app_say("EMPTY", "PRESETS");
-            else {
-                sl->on ^= 1u;
-                app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
-                changed();
-            }
-            ui.redraw |= RG_FOOT | RG_BLOCKS;
-        } else if (sel_now) {            /* off its page: the whole chain silent, again, back (fx_mute, never the fader: AUTO SAVE would keep it
-                                          * at 0). SEL locked: a layer to play with one hand never mutes the set, FX opens its page */
+        } else if (sel_now && (fx_mute || fx_some())) {   /* off its page (on it: this effect off or on, its door's): the effects silent, all of
+                                          * them; again, from any page, back (fx_mute, never the fader: AUTO SAVE would keep it at 0). SEL locked: a
+                                          * layer to play with one hand never mutes the set, FX opens its page */
             fx_mute ^= 1u;
             app_say("EFFECTS", fx_mute ? FX_MUTED : "BACK");
-            changed();
-        } else
+            apply_fx = foot_dirty = 1u;
+            ui.redraw |= RG_FOOT | RG_BLOCKS;
+        } else if (sel_now)
+            app_say("EFFECTS", SP_NOFX);
+        else
             pg_button(B_FX);
     }
     if (bdn & 1u << B_SEL && key_tuned() >= 0) {   /* SEL while a key is held: its loop back to the defaults */
@@ -2121,10 +2098,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         perc_value(i, t);
         return;
     }
-    if (ui.page == PG_MIX) {
-        mix_value(ui.mpage, i, t);
-        return;
-    }
     if (ui.page == PG_KEQ)
         keq_value(i, t);
     else if (ui.page == PG_HSET)
@@ -2137,8 +2110,7 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
         float v = i == 0 ? set.gen.complexity : i == 1 ? set.gen.anchor : i == 2 ? set.gen.roll : set.gen.fill;
         int_text((int32_t)(v * 100.0f), t);
         text_cat(t, "%");
-    } else
-        fx_value(ui.fx_focus, i, t);
+    }
 }
 
 /* the tab bar under the header: the button's name, then the page's parts as tabs (the one you are on lit: the
@@ -2286,37 +2258,10 @@ static float foot_norm(int i)            /* the page's knob i, 0..1, or -1 (no g
         return i < 2 ? (float)kx2.chaos[i * 2] * 0.01f : -1.0f;
     if (ui.page == PG_OVL && !ui.opage && i == 0)
         return (float)set.ovl_amt[ovl_last & 15u] * 0.01f;
-    if (ui.page == PG_MIX && ui.mpage == 1u && i == 0)
-        return set.fx.wet;
-    if (ui.page == PG_MIX && ui.mpage == 6u)   /* (5 Dec 2026: CROSS) */
-        return xb_norm(i);
-    if (ui.page == PG_MIX && ui.mpage == 5u) {   /* (5 Dec 2026: BRK MIX's three levels from 0 dB, its ACTIVE) */
-        foot_bip = i < 3;
-        return bmx_norm(i);
-    }
-    if (ui.page == PG_MIX && ui.mpage == 4u && i == 2)   /* (0.9.97: FILTERS' RESO) */
-        return (float)set2.freso * 0.01f;
-    if (ui.page == PG_FX && !mb_detail(fx_foc()) && !x_detail(fx_foc())) {
-        const brk_fxslot_t *sl = fx_sl(fx_foc());
-#if MFX_LAY
-        if (ui.sp_tab && !IS_KFX())
-            return i == 1 ? -1.0f : sp_v[i & 3];
-        if (sl->type == FXT_DRIVE && (i == 1 || i == 2))
-            return i == 1 ? -1.0f : sl->p[1];
-#endif
-        return sl->type ? (i == 3 ? sl->mix : sl->p[i & 3]) : -1.0f;
-    }
     if (ui.page == PG_KICK && !KCLS_R)
         return -1.0f;                    /* (the big view: its cards have their bars) */
     if (ui.page == PG_KICK)
         return kick_knob_f(i);
-#if MFX_LAY
-    if (ui.page == PG_MIX && ((!ui.mpage && i == 3) || (ui.mpage >= 2u && ui.mpage <= 3u && i == 0)))
-        return !ui.mpage ? set.fx.wet : (float)(ui.mpage == 3u ? set.duck : set.comp) * 0.01f;
-#endif
-    if (ui.page == PG_MIX && !ui.mpage)
-        return i == 0 ? (float)set.brk_level * 0.01f : i == 1 ? set.kick.volume : i == 2 ? set.perc.volume
-               : -1.0f;
     return -1.0f;
 }
 /* the page's knob i (0..3) name, as the foot shows it (LOAF BREAKER 0.9.43: the editor's too) */
@@ -2327,11 +2272,7 @@ static const char *knob_name(int i)
                                               {"P1", "P2", "P3", "MIX"},
                                               {"CLOCK IN", "CLOCK OUT", "", LB_CUT_METRO ? "" : "BPM FINE"},   /* (0.9.81: BPM FINE TUNE, the foot too narrow for it) */
                                               {"", "", "", ""},
-#if LB_BIG
-                                              {"BREAK", "KICK", "PERC", ""},
-#else
-                                              {"BREAK", "KICK", "PERC", "SPEAKER"},   /* (0.9.98) */
-#endif
+                                              {"", "", "", ""},   /* (LFO: ui/mixer.c) */
                                               {"SLICE", "PITCH", "HITS", "REVERSE"},
                                               {"", "", "", ""},
                                               {"KICK", "PUT", "LOOPS", "BREAK"},
@@ -2341,9 +2282,6 @@ static const char *knob_name(int i)
                                               {"", "", "", ""},   /* (HOME's SPLIT: SPLIT_NAME, 8 Dec 2026) */
                                               {"CHAOS", "MATH", "ROLLS", "SEED"}};   /* (0.9.75: HOME's CHAOS) */
     static const char *const KN_PITCH[4] = {"PITCH", "GRAIN", "SNAP", "LEVEL"};   /* (SOUNDS' BREAK) */
-    static const char *const KN_GROOVE[4][4] = {{"FX", "DRUMS", "DUCKS", "ROLL"}, {"COMP", "RATIO", "DUCK", "MAX OUT"},
-                                                {"C ATTACK", "C RELEASE", "D RELEASE", "D SPARE"},
-                                                {"BREAK FLT", "DRUM FLT", "RESO", "KICK SW"}};   /* (0.9.97: FILTERS) */
     static const char *const KN_MORE[3][4] = {{"SKIN", LAY_NO_METRO ? "" : "KICK EQ", "HINTS", "AUTO SAVE"},   /* SETUP (K2 WAVE ZOOM: HOME's
                                       * SETTINGS, 0.9.2) */
                                               {LB_CUT_SFX ? "" : "EFFECT", LB_CUT_SFX ? "" : "ON / OFF", LAY_NO_HPIC ? "" : "ROLL VIEW", ""},   /* (LOAF BREAKER: EFFECTS; K3 DRUM FILTER, K4 KICK
@@ -2373,15 +2311,8 @@ static const char *knob_name(int i)
                        ui.gpage == GP_LIGHTS ? KN_LIGHTS[i] : RST_ON ? KN_TRK[3][i] : ui.page == PG_TRACK &&
                        ui.tpage ? ui.tpage == 2u ? DP_NAME[ui.dp_part % 3u][i] : KN_TRK[ui.tpage == 9u ? 7u : ui.tpage == 8u ? 6u : ui.tpage == 7u ? 5u : ui.tpage == 6u ? 4u : ui.tpage == 4u ? 2u : (ui.tpage - 1u) & 1u][i] : ui.page == PG_GLOBAL &&
                        ui.gpage >= 2u ? KN_MORE[(ui.gpage - 2u) % 3u][i] : ui.page == PG_GLOBAL && ui.gpage
-                       ? KN_PITCH[i] : ui.page == PG_MIX && ui.mpage
-                       ? (ui.mpage == 6u ? XB_KNOB[i & 3] : ui.mpage == 5u ? BMX_KNOB[i & 3] : KN_GROOVE[ui.mpage >= 4u ? 3u : ui.mpage == 3u ? 2u : ui.mpage == 2u][i])
+                       ? KN_PITCH[i]
                        : KN[ui.page][i];
-#if MFX_LAY
-    if (ui.page == PG_MIX && (!ui.mpage || ui.mpage == 2u || ui.mpage == 3u)) {
-        static const char *const LN[3][4] = {{"BREAK", "KICK", "DRUMS", "FX"}, {"COMP", "MAX OUT", "FILTERS", "SPEAKER"}, {"DUCK", "RELEASE", "TAKES", ""}};
-        name = LN[ui.mpage ? ui.mpage - 1u : 0u][i & 3];
-    }
-#endif
     if (ui.page == PG_OVL && !ui.opage && i == 2)
         name = ovl_time_kind(ovl_last) == 1 ? "RATE" : ovl_time_kind(ovl_last) == 2 ? "SWEEP" : "";
     if (ui.page == PG_SPLIT)
@@ -2394,9 +2325,7 @@ static const char *knob_name(int i)
         name = "ARP FX";                 /* (0.9.45: BLACK KEYS, an ARP key's own effect) */
     if (!LB_CUSTOM && !MS_NOTRK && ui.page == PG_TRACK && !ui.tpage && !RST_ON && i >= 2 && trk_now()->it[ui.trk_cur % TRK_ITEMS] == TI_DROP)
         name = i == 2 ? "STUTTER" : "GAP KEEPS";   /* (0.9.26: a DROP item's K3, K4) */
-    if (ui.page == PG_FX)            /* the focused slot's effect: its settings, then MIX */
-        name = fx_param_name(ui.fx_focus, (int)i);
-    else if (ui.page == PG_KICK)
+    if (ui.page == PG_KICK)
         name = kick_knob_name((int)i);
     else if (IS_PERC)
         name = perc_kname(ui.pvoice, perc_pg(), (int)i);
@@ -2561,8 +2490,7 @@ static void draw_foot(const brk_status_t *st)
             float nv = name[0] ? foot_norm((int)i) : -1.0f;
             fc_see(i);                   /* (25 Dec 2026: REC held, a stage of the KICK's just taken off: its cards here were lit, their bars
                                           * from the middle) */
-            foot_card(i, name, ui.page == PG_FX ? (fx_sl(fx_foc())->on || (MFX_LAY && ui.sp_tab && !IS_KFX()) ? C_HI : C_DIM)
-                               : C_GRAY, t, nv, foot_bip & 1u);
+            foot_card(i, name, C_GRAY, t, nv, foot_bip & 1u);
             fc_dim = 0u;
         }
     }
@@ -2984,7 +2912,7 @@ void app_frame(void)
     }
 #endif
     scope_on = (uint8_t)(LB_NOBRK || ui.page == PG_HOME || (!LAY_NO_GEN && ui.page == PG_GEN) || ui.page == PG_KICK ||
-                         (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
+                         ui.page == PG_FX || (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (0.9.43: the editor's LIVE view) */   /* (LOAF BREAKER: the
                                           * scrolling wave's work in the render, only where it shows) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */
         brk_status_t ps;
@@ -3012,13 +2940,6 @@ void app_frame(void)
             ui.panel_drawn = now;
         }
     }
-    if (!dr && ui.page == PG_MIX && ui.mpage == 2u &&
-        set.comp && now - ui.panel_drawn >= 50u) {   /* (COMP's reduction moving) */
-        ui.redraw |= RG_BLOCKS;
-        ui.panel_drawn = now;
-    }
-    if (!dr && ui.page == PG_MIX && now - ui.mix_drawn >= 50u)   /* the MIXER's meters: about 20 times a second (TEST: was 30) */
-        ui.redraw |= RG_BLOCKS;
     brk_fx_watch(ui.page == PG_FX ? fx_foc() : BRK_FX_ALL);   /* (the engine meters that slot alone) */
     {                                    /* the overload guard shed a slot: say so */
         static uint32_t shed_seen;
@@ -3032,8 +2953,6 @@ void app_frame(void)
         }
         shed_seen = sh;
     }
-    if (!dr && ui.page == PG_FX && fx_sl(fx_foc())->type != FXT_EMPTY && now - ui.panel_drawn >= 66u)
-        ui.redraw |= RG_BLOCKS;          /* an effect focused: its picture and meters, about 15 times a second */
     if (foot_dirty) {
         foot_dirty = 0u;
         ui.redraw |= RG_FOOT;
@@ -3238,15 +3157,9 @@ void app_frame(void)
         else if (ui.page == PG_GLOBAL) {
             draw_global(&st);
             ui.panel_drawn = now;
-        } else if (ui.page == PG_FX) {
-            draw_chain();
-            ui.panel_drawn = now;
         } else if (ui.page == PG_KICK)
             draw_kick(&st);
-        else if (ui.page == PG_MIX) {
-            draw_mixer();
-            ui.mix_drawn = now;
-        } else if (ui.page == PG_HSET)
+        else if (ui.page == PG_HSET)
             draw_hset();                 /* (LOAF BREAKER, 0.9.2: HOME's SETTINGS) */
         else if (ui.page == PG_SPLIT)
             draw_split();                /* (0.9.71: HOME's SPLIT) */

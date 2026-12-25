@@ -238,12 +238,14 @@ static const struct { const char *const *say, *const *part; } PG_W[DOORS] = {
 static const char *pg_sent(uint32_t r, uint32_t p)
 {
     const page_t *x = pg_door(r);
+    if (ROW[r].btn == B_FX && fx_why())  /* (no effect can be heard: why, first) */
+        return fx_why();
     if (x->say)
         return x->say[p];
     if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
         return KP_NEW;
     if (ROW[r].door == D_FX)             /* (what is in the slot says it) */
-        return FX_SAY[fx_sl(p)->type % BRK_NFXT];   /* (another version's effect, a number this one hasn't) */
+        return FX_SAY[fx_ty(p)];
     return PG_W[ROW[r].door].say ? PG_W[ROW[r].door].say[p] : "";
 }
 static const char *pg_chip(uint32_t r, uint32_t p)
@@ -410,7 +412,6 @@ static int page_turn(uint32_t k, int32_t d)
 static int pg_algo0(uint32_t r, int32_t d)
 {
     switch (ROW[r].door) {
-    case D_FX: foot_say(FX_MORE); break;
     case D_OV: ovl_step(d); break;       /* (the sixteen effects) */
     case D_GL:                           /* (SYNC's notes' channel, until its card has it) */
         if (r == R_SY)
@@ -431,7 +432,6 @@ static int pg_presets0(uint32_t r, int32_t d)
 #endif
     case D_CH: chaos_preset_turn(d); break;
     case D_ST: ui.spbar ^= 1u; break;    /* (the bar the GRID's keys write) */
-    case D_FX: case D_SP: fx_type_turn(d); break;
     case D_GL: case D_RS:
         if (r == R_SY && !ui.rst_ask)
             notes_in_turn(d);
@@ -510,6 +510,8 @@ static uint32_t pg_sel(uint32_t bdn, int held)
             continue;
         if (i < 2u && !held)
             app_say(i ? "COPY" : "REC", HD_SEL);   /* (FLEXOR, 29 Nov 2026: SEL under a finger, never locked) */
+        else if (i == 2u && !held)
+            continue;                    /* (SEL locked: FX is its page's button) */
         else if (!(f && f()) && i >= 2u)
             continue;                    /* (no such thing here: FX and HOME do what they do elsewhere) */
         m |= 1u << B[i];

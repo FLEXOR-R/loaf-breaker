@@ -53,9 +53,11 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
   KIL key quiets it too; let KIL go with the key still held and it plays. Key 16 plays through KIL.
 - A new black-key function, **MEQ**: the kick's MID EQ flat or back, its bands kept (as PEQ for the PRE EQ). Held,
   K1 BAND, K2 GAIN, K4 FREQ. In the grid's SCULPT row (ARP › KEYS).
-- MIX › DYNAMICS K4 D SPARE goes on past RAISED: **LOW 63** to **LOW 400**. The DUCK then pushes down only the
-  break's lows under that frequency at each kick (the kick's room in the low end), its snares and hats whole. OFF to
-  RAISED as before.
+- **LFO, the mix in five pages**: LEVELS (BREAK, KICK, DRUMS, FX), BRK MIX, **DUCK**, CROSS, **MASTER**, each with its picture: three faders from 0 dB, what each
+  sound gives up at a kick, the bite the snare takes out of the kick, what comes in and what goes out. LFO held and K1 to K4: the four levels from any page.
+- **DUCK's TAKES** is one knob: ALL (the drums too), BREAK, NO SNARE (its snares left whole), then **LOW 400** to **LOW 63**: only the break's lows under that frequency step
+  back at each kick, the kick's room in the low end, its snares and hats whole. MASTER's FILTERS is one kind for both DJ filters, and RESO beside it. What
+  you had set another way (the drums alone, two kinds of filter) stays as it was, shown in its own words, until you turn that knob.
 - HOME › SPLIT K4 CHANGE goes on past BY SPLIT: **BLEND 2**, **BLEND 4**, **BLEND 8**. A break asked while playing
   then comes in over that many loops, its share of each bar growing loop by loop (BLEND 4: the last beat, then two,
   then three, then the new break alone), with no gap.
@@ -81,6 +83,12 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SEL + REC** clears the one thing in hand (a row, a rhythm, an effect). It comes back with SEL + SAVE on SEQ, with the same
   press within four seconds on BRK SEQ and the effects.
 - **What you turn you hear**: stopped, on EDIT, the kick or the drum plays once as your knob rests. Playing, never.
+- **FX, four effects and SPACE.** Each slot is a tab with its effect's name, its four knobs on one page: DRIVE (with its SHAPE), CRUNCH, EQ, COMP; an EQ comes in as MAGIC EQ, a
+  COMP as MAGIC MBC: you hear something at once. A slot that is off is dim, and any knob of it puts it on. An effect you saved that is no longer on the wheel (FILTER, FLANGER,
+  REVERB, DELAY ..) plays exactly as it did, under its name, with its four knobs; turn PRESETS away and back, it is still there.
+- **SPACE, the echo and the reverb on the break, is kept by SAVE** and has eight rooms on PRESETS: ROOM, HALL, DUB, SNARE ROOM and SNARE DUB (its snares alone), KICK HALL, HAT DUB,
+  OFF. Turn a knob: the room is yours, and stays there past the end of the wheel.
+- **FX silent? The page says why**: no effect on, the FX fader at 0, or the chain silenced with SEL + FX.
 - **PLAY with no sound says why**: the speaker is off, MASTER is at zero, or the break and the kick are at 0, and where to go.
 - **HOME, two pages to play from, one press apart**: PERFORM, and HOME again KICKS; again, PERFORM. SELECT turns HOME's five
   tabs, PERFORM KICKS SPLIT BRK SEQ CHAOS (the tempo is SEL + SELECT, here as everywhere). **SEL + HOME** is the page's

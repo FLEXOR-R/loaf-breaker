@@ -1,0 +1,216 @@
+# LFO, THE MIX (25 Dec 2026, S4, SPEC 2.6): LEVELS, BRK MIX, DUCK, CROSS, MASTER, four cards each: every one its own knob, its own words, to both
+# ends; what waits says for what and nothing moves (BRK MIX's three for WHEN, DUCK's for DUCK, CROSS's for AMOUNT, LEVELS' FX for an effect);
+# DRUMS, in the picture as on the card; the pictures live while it plays; LFO held + K1-K4 LEVELS' four from any page, 5 % a detent
+#   app/build/host/loaf-breaker_host tests/scenarios/mixtabs.txt app/build/scenarios
+wait 4200
+texts
+tap LFO
+wait 4000
+at LEVELS
+cards
+expect_no_text PERC
+expect_text DRUMS
+card K1 BREAK=100%
+card K2 KICK=80%
+card K3 DRUMS=80%
+card K4 FX=100%
+turn K1 -1 60
+expect_msg BREAK / 98%
+turn K2 -1 60
+expect_msg KICK / 78%
+turn K3 -1 60
+expect_msg DRUMS / 78%
+card K1 BREAK=98%
+card K2 KICK=78%
+card K3 DRUMS=78%
+turn K1 -60 10
+turn K3 60 10
+wait 100
+card K1 BREAK=0%
+card K3 DRUMS=100%
+turn K1 60 10
+turn K3 -11 60
+turn K2 1 60
+card K1 BREAK=100%
+card K2 KICK=80%
+# FX: nothing goes through the chain yet; an effect on, it turns
+waits K4 NO_EFFECT_ON
+expect fxwet 100
+pg FX1
+wait 200
+turn K1 1
+wait 200
+expect fx_on 1
+pg LEVELS
+wait 200
+waits K4 -
+card K4 FX=96%
+turn K4 -60 10
+wait 100
+card K4 FX=0%
+turn K4 60 10
+wait 100
+card K4 FX=100%
+expect fxwet 100
+
+# BRK MIX: WHEN first, today's six words; then the three from 0 dB, OFF at the bottom, +12 dB at the top
+texts
+tap LFO
+wait 4000
+at BRK_MIX
+cards
+waits K1 WHEN_FIRST
+waits K2 WHEN_FIRST
+waits K3 WHEN_FIRST
+card K4 WHEN=OFF
+turn K4 1 60
+expect_msg BRK MIX WHEN / KICK PLAYS
+card K4 WHEN=KICK_PLAYS
+turn K4 1 60
+card K4 WHEN=KICK_KILLED
+turn K4 1 60
+card K4 WHEN=ALWAYS
+turn K4 1 60
+card K4 WHEN=ON_KICK
+turn K4 1 60
+card K4 WHEN=ON_5+13
+turn K4 1 60
+card K4 WHEN=ON_5+13
+turn K2 1 60
+card K2 SNARE=+0.7_DB
+expect_msg SNARE / +0.7 DB
+turn K1 -40 10
+wait 100
+card K1 KICK=OFF
+turn K3 1 60
+wait 600
+turn K3 40 10
+wait 100
+card K3 HAT=+12.0_DB
+
+# DUCK: DUCK first; no fourth card
+texts
+tap LFO
+wait 4000
+at DUCK
+cards
+card K1 DUCK=OFF
+card K4 -
+waits K2 DUCK_FIRST
+waits K3 DUCK_FIRST
+turn K1 1 60
+card K1 DUCK=2%
+turn K2 -60 10
+wait 100
+card K2 RELEASE=20MS
+turn K2 60 10
+wait 100
+card K2 RELEASE=799MS
+turn K1 60 10
+wait 100
+card K1 DUCK=100%
+
+# CROSS: AMOUNT first
+texts
+tap LFO
+wait 4000
+at CROSS
+cards
+card K1 AMOUNT=OFF
+waits K2 AMOUNT_FIRST
+waits K3 AMOUNT_FIRST
+waits K4 AMOUNT_FIRST
+turn K1 1 60
+card K1 AMOUNT=5%
+turn K2 -20 60
+card K2 LENGTH=2_MS
+turn K2 20 60
+card K2 LENGTH=200_MS
+turn K3 -20 60
+card K3 RETURN=2_MS
+card K4 WHEN=SNARE
+turn K4 1 60
+card K4 WHEN=SN+GHOST
+expect_msg WHEN / SN+GHOST
+turn K4 1 60
+card K4 WHEN=ANY_HIT
+turn K4 1 60
+card K4 WHEN=BRK_MIX
+turn K4 1 60
+card K4 WHEN=BRK_MIX
+
+# MASTER: COMP, MAX OUT, FILTERS, RESO: none waits
+texts
+tap LFO
+wait 4000
+at MASTER
+cards
+card K1 COMP=OFF
+card K2 MAX_OUT=-3_DB
+waits K1 -
+waits K2 -
+waits K3 -
+waits K4 -
+turn K1 -10 60
+card K1 COMP=OFF
+turn K2 5 60
+card K2 MAX_OUT=0_DB
+expect_msg MAX OUT / 0 DB
+turn K2 -20 60
+card K2 MAX_OUT=-12_DB
+turn K2 9 60
+card K2 MAX_OUT=-3_DB
+card K4 RESO=0%
+turn K4 60 10
+wait 100
+card K4 RESO=100%
+turn K4 -60 10
+wait 100
+card K4 RESO=0%
+tap LFO
+wait 200
+at LEVELS
+
+# stopped, a picture is still; playing, LEVELS' meters and MASTER's move
+wait 4000
+pix keep
+wait 500
+pix same LEVELS_STOPPED
+tap PLAY
+wait 600
+pix other LEVELS_PLAYING
+pg MASTER
+wait 300
+pix keep
+wait 700
+pix other MASTER_PLAYING
+shot mixtabs_master.png
+
+# LFO held + K1-K4, from another page: LEVELS, 5 % a detent; let go, the page stays LEVELS
+tap HOME
+wait 200
+press LFO
+wait 60
+turn K1 -1 60
+turn K2 -1 60
+turn K3 -1 60
+turn K4 -1 60
+wait 100
+card K1 BREAK=95%
+card K2 KICK=75%
+card K3 DRUMS=73%
+card K4 FX=95%
+release LFO
+wait 200
+at PERFORM
+expect fxwet 95
+
+# kept
+tap PLAY
+wait 200
+tap SAVE
+wait 2000
+sum keep
+reboot
+wait 4200
+sum same MIX_KEPT

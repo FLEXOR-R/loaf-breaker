@@ -21,15 +21,15 @@
 #define MS_FACT 1         /* a new FM-1's scenes and drops (ui/factory.c) */
 
 /* ---- FX and LFO */
-#define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: DRIVE CRUNCH EQ COMP SPACE */
+#define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: DRIVE CRUNCH EQ COMP SPACE.
+                           * Written again on 25 Dec 2026 (S4): the pages of before come back by hand, git show next-test2a:app/ui/mixer.c, fx.c */
 #define MFX_HID 0x2BF2u   /* the effects off PRESETS' wheel, a bit a FXT_*, a saved one plays: FILTER PUNCH FLANGER RING TREMOLO REVERB
-                           * DELAY TAPE CLIP; 0: all on it (S4 reads it) */
-#define MFX_NOMORE 1      /* an effect's MORE page (set.fxx, set.mbc read) */
+                           * DELAY TAPE CLIP; 0: all on it (ui/fx.c fx_type_turn) */
+#define MFX_NOMORE 1      /* an effect's MORE page, COMP's bands (set.fxx, set.mbc read; at 0 ALGORITHM walks the parts) */
 #define MFX_NOMOD 1       /* an effect's MOD page */
 #define MFX_NOSLXUI 1     /* FX on a white key held: its slice's own effect (set.slx plays) */
-#define MFX_MIXOFF 0x1Eu  /* the pictures of ROUTING, MASTER, DYNAMICS, FILTERS, a bit a ui.mpage; 0: all */
 #define MFX_TAKES 1       /* SPACE's TAKES: ALL SNARE KICK HAT */
-#define LAY_FX_ORDER 1    /* FX held + ALGORITHM, an effect along the chain (S5) */
+#define LAY_FX_ORDER 1    /* FX held + ALGORITHM, an effect along the chain (ui/fx.c fx_move, called by nobody) */
 
 /* ---- the kick */
 #define KCM0 0x00045800u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: KNOBS and its four PRESETs (steps.kpre), K1-K4 SET,

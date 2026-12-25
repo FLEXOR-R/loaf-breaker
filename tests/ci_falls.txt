@@ -10,16 +10,9 @@ drumfx S3 its function has moved
 drumpage S3 its function has moved
 hatopen S3 its function has moved
 
-# S4
-drumflt S4 its function has moved
-ducklow S4 its function has moved
-duckpick S4 its function has moved
-filters S4 its function has moved
-fxeasy S4 its function has moved
-magic S4 its function has moved
-
 # S5
 arpassign S5 its function has moved
+headsay S5 SPEAKER left MASTER (S4): its knob and this scenario's lines are S5b's, GLO SETUP
 bkheld S5 its function has moved
 brkcore S5 its function has moved
 chaos S5 its function has moved

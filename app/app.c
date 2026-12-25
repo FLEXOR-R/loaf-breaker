@@ -2217,6 +2217,7 @@ static uint8_t kil_link_now(void)        /* (the state fx_apply gives the linked
 }
 static uint8_t fx_mute;                  /* (24 Dec 2026: SEL + FX off FX's page: the whole chain silent, where its fader is sent, never the
                                           * fader itself, which AUTO SAVE would keep at 0; the gesture again or the fader turned ends it) */
+static void spc_push(void);              /* (SPACE: ui/fx.c) */
 static void fx_apply(void)
 {
     static float wet;
@@ -2228,7 +2229,7 @@ static void fx_apply(void)
     if (fx_mute)
         f.wet = 0.0f;
     if (!LB_CUSTOM && set.novice)    /* (a save of BEGINNER's, 0.229: its effects 3 and 4 stay quiet, as there, until one
-                                      * is touched, ui/fx.c fx_wake) */
+                                      * is touched, ui/fx.c fx_wake: that one alone) */
         for (k = 2u; k < BRK_FX_SLOTS; k++)
             f.slot[k].on = 0u;
     kil_linked = kil_link_now();
@@ -2236,6 +2237,7 @@ static void fx_apply(void)
                                           * 5 Dec 2026, LINK FX ON: on with them out, bypassed while they play) */
         f.slot[(kil_linked & 7u) - 1u].on = (uint8_t)(kil_linked >> 4 & 1u);
     brk_fx_set(&f);
+    spc_push();
     {                                    /* (5 Dec 2026, FLEXOR: BREAK MIX, MIX › BRK MIX and the BMX key: the break's
                                           * kicks, snares and hats louder or quieter; OFF, or ACTIVE not met: as they are) */
         bmix_kq = (uint8_t)(kick_hold && (set.half_mt_off >> 6 & 3u) != 1u);   /* (the kicks quiet: KIL holds them out) */
@@ -3892,6 +3894,7 @@ static volatile uint8_t ctl_on;
 static void ctl_midi(uint32_t pkt);
 static volatile float meter_brk, meter_kick, meter_perc;   /* the MIXER's channels: the break, the kick, the snare
                                                            * and hat, before the chain */
+static volatile float meter_in;          /* (25 Dec 2026: the mix as it reaches the last limiter, 1 its ceiling: MASTER's picture) */
 static volatile float meter_l, meter_r;  /* the output's peaks as it leaves (after MASTER: 1 = full scale), falling
                                           * ~20 dB a second: the render writes, the header's meter reads */
 static volatile uint8_t out_sound;       /* LOAF BREAKER: a block was heard (over -60 dB, after MASTER): the render sets
@@ -6641,7 +6644,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 l[i] = lim_soft(dl * g);
                 r[i] = lim_soft(dr * g);
             }
-            lenv = e;
+            lenv = meter_in = e;
             lg = g;
             lw = w;
         }

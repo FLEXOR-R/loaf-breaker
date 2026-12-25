@@ -68,7 +68,8 @@ tap SEQ
 wait 300
 expect pattern 0
 expect lane_kick 4
-# an effect this version hasn't (another version's save, 24 Dec 2026): the slot's page reads nothing past its tables
+# an effect this version hasn't (another version's save, 24 Dec 2026): the slot's page reads nothing past its tables: an empty slot, as the
+# engine plays it (S4, 25 Dec: it had the sentence of the number that falls there round the table, DRIVE's)
 obj 0+68 49
 reboot
 wait 4200
@@ -78,8 +79,8 @@ wait 300
 turn SELECT 2 10
 wait 300
 shot fx3.png
-expect_text PUSHED AND CLIPPED
+expect_text PRESETS PUTS AN EFFECT HERE
 texts
 turn SELECT 1 10
 wait 300
-expect_no_text PUSHED AND CLIPPED
+expect_no_text PRESETS PUTS AN EFFECT HERE

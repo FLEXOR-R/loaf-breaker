@@ -190,6 +190,8 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 | SEQ held, REC held: everything wiped | SEL + REC: the one thing in hand, which you can take back |
 | SEQ held + white key 1–4: the bar copied there; SEQ held + K1: the row a step later | SEL + ARP on the bar, again on another; ROTATE, K2 on a drum's row |
 | FX held: every effect to 0 % | SEL + FX, on any page but FX's: the whole chain silent; again, back as it was |
+| FX's MAIN, MORE, MOD (ALGORITHM), a slot moved (FX held + ALGORITHM), thirteen effects | Four knobs an effect, and four effects on the wheel: DRIVE, CRUNCH, EQ, COMP. What you saved, whatever it is, plays as it did (§12); SPACE, its echo and its reverb, is a tab |
+| LFO's ROUTING, DYNAMICS, FILTERS | DUCK is a tab, its TAKES what DUCKS and D SPARE said in two; MASTER has FILTERS, one kind for both, and RESO; the FX fader is LEVELS' K4 (§11) |
 | REC MODE (ARP › SEL BLACK K4), CLASSIC or BLACK KEYS | One REC for everybody: on SEQ it records, held it is a second SEL |
 | A black key held: its picture over the page | The page goes on, the key's settings on the cards |
 
@@ -197,7 +199,7 @@ If you played LOAF BREAKER before 24 Dec 2026: nothing you saved has changed, an
 
 - **SELECT** turns what is at the top, the tabs; **ALGORITHM** what is under it: the kick's parts, the rows of SEQ and BRK
   SEQ, a drop's three parts, the layers of the black keys, the lines of RESET. Both go round, both ways, a detent a step.
-  Where there is nothing under the tabs (PERFORM, KICKS, SPLIT, MIX), ALGORITHM is the break.
+  Where there is nothing under the tabs (PERFORM, KICKS, SPLIT, LFO, SPACE), ALGORITHM is the break.
 - **PRESETS** picks a ready one of what the page shows: a kick, a drum, an effect, a drop. Elsewhere it is the pattern: the
   ones you have written, one empty after them, then the chains.
 - **K1–K4** are the four cards at the foot.
@@ -1429,23 +1431,23 @@ memory) keeps the ones you like.
 ## 11. LFO: the mixer
 
 **LFO** opens the mixer: **SELECT**, or LFO again, goes through **LEVELS, BRK MIX, DUCK, CROSS, MASTER**. There is no row under
-the tabs: ALGORITHM is the break, PRESETS the pattern.
+the tabs: ALGORITHM is the break, PRESETS the pattern, the white keys play the slices.
 
-**From any page: LFO held + K1–K4** moves the break's, the kick's and the drums' levels and (K4) the FX fader, the page
-staying where it is.
+**From any page: LFO held + K1–K4** moves LEVELS' four, 5 % a detent, the page staying where it is.
 
-| Tab | K1 | K2 | K3 | K4 |
-| --- | --- | --- | --- | --- |
-| LEVELS | BREAK | KICK | PERC: the snare, hat and clap | SPEAKER: ON, USB OFF (silent while a computer is connected: record over USB without the speaker playing), OFF |
-| ROUTING | FX: the FX chain, dry to wet | DRUMS: AROUND the chain (to start) or THRU it | DUCKS: what DUCK pushes down at each kick: BREAK, PERC (the drums alone), BOTH | ROLL: what R8 · R16 · R32 roll: BREAK, KICK, BOTH |
-| MASTER | COMP: the compressor (its reduction metered) | RATIO | DUCK: the break ducked under the kick | MAX OUT: how loud MASTER goes, −12 … 0 dB (−3 to start) |
-| DYNAMICS | C ATTACK | C RELEASE | D RELEASE: DUCK's | D SPARE: what DUCK leaves alone: OFF, SNARE, HAT, SN+HAT, RAISED (what BRK MIX raises), then LOW 63 … LOW 400: only the break's lows under that frequency ducked, its snares and hats whole |
-| FILTERS | BREAK FLT: the break filter's kind: CLASSIC, SMOOTH (a DJ mixer's), SOFT (6 dB), RESO | DRUM FLT: the same for the drums' filter | RESO: resonance added to both | KICK SW: what KIL does to the drums' filter when the kicks come back: SMART, FLT OFF, FLT KEEP |
+A dim card waits for another one: its knob does nothing, and the header says which to turn first (WHEN FIRST, DUCK FIRST,
+AMOUNT FIRST).
 
-**No saturation.** Whatever the effects do, a last guard holds every peak under full scale by turning it down, never
-clipping it square.
+### LEVELS: how loud each sound is
 
-![LEVELS](img/mix-levels.png "LEVELS") ![MASTER: COMP, RATIO, DUCK, MAX OUT](img/mix-master.png "MASTER") ![FILTERS](img/mix-filters.png "FILTERS")
+| Knob | Does |
+| --- | --- |
+| K1 BREAK | The break |
+| K2 KICK | The kick, all twenty at once |
+| K3 DRUMS | The snare, the hat and the clap together |
+| K4 FX | How much of the FX page you hear, its four effects and SPACE: 0 % the break as it is, 100 % the whole of them. **MUTED** while SEL + FX has them silent (turned, they are back); dim while none is on |
+
+Beside each fader, its meter; beside FX's, five small lights: the four slots from the top, then SPACE, each lit while it is on.
 
 ### BRK MIX: the break mixed by its drums
 
@@ -1457,11 +1459,20 @@ as a snare). Turn the break's snares up, its kicks down, without touching the re
 | K1 KICK | The break's kick slices: OFF … 0 dB (the middle) … +12 dB |
 | K2 SNARE | Its snare slices |
 | K3 HAT | Its hat slices |
-| K4 ACTIVE | When: OFF (to start), KICK PLAYS (only while the kicks play: KIL holding them out brings the break back as it is), KICK KILLED (only while KIL holds the kicks out), ALWAYS, ON KICK (only the slices on a step where the pattern plays a kick), ON 5+13 (the snare only on the backbeat, steps 5 and 13, while the kicks play) |
+| K4 WHEN | OFF (to start: K1–K3 wait), KICK PLAYS (only while the kicks play: KIL holding them out brings the break back as it is), KICK KILLED (only while KIL holds the kicks out), ALWAYS, ON KICK (only the slices on a step where the pattern plays a kick), ON 5+13 (the snare only on the backbeat, steps 5 and 13, while the kicks play) |
 
 Coming back to 0 dB, a fader holds there while you keep turning the same way: rest the knob half a second, or turn
-back, to go on. The **BMX** black key switches it off and back on; held, its four knobs from any page. With D SPARE on
-RAISED, a role you raise is spared by DUCK: +6 dB half of it, +12 dB all of it.
+back, to go on. The **BMX** black key switches it off and back on; held, its four knobs from any page, WHEN on OFF or not.
+
+### DUCK: the break steps back for the kick
+
+| Knob | Does |
+| --- | --- |
+| K1 DUCK | How far down at each kick: OFF … 100 % |
+| K2 RELEASE | How long it takes to come back: 20–800 ms |
+| K3 TAKES | What it pushes down: **ALL** (the break, the snare, the hat and the clap), **BREAK**, **NO SNARE** (the break, its snares left whole), then only the break's lows: **LOW 400 … LOW 63**, under that many Hz, its snares and hats whole |
+
+The picture shows the drums, the break and the break's lows over one kick: in red, what each gives up, and for how long.
 
 ### CROSS: crossbreed's trick
 
@@ -1473,48 +1484,87 @@ tail comes back whole.
 | K1 AMOUNT | How much of the attack goes: OFF, 5–100 % |
 | K2 LENGTH | How long it stays down: 2–200 ms |
 | K3 RETURN | How fast the kick comes back: 2–200 ms |
-| K4 ON | SNARE, SN+GHOST (ghost notes too), ANY HIT, BRK MIX (only the snares BRK MIX raises) |
+| K4 WHEN | SNARE, SN+GHOST (ghost notes too), ANY HIT, BRK MIX (only the snares BRK MIX raises) |
 
 Start around AMOUNT 70 %, LENGTH 30 ms, RETURN 20 ms. The first kick back after KIL keeps its attack.
 
-![BRK MIX: the break's kicks down, its snares up](img/mix-brkmix.png "BRK MIX") ![CROSS: the kick's attack under the snare](img/mix-cross.png "CROSS")
+### MASTER: the last thing before the output
+
+| Knob | Does |
+| --- | --- |
+| K1 COMP | A compressor on everything: OFF, then how low it starts to hold (its meter shows how much it takes) |
+| K2 MAX OUT | How loud it goes out: −12 … 0 dB (−3 to start) |
+| K3 FILTERS | The kind of the two DJ filters, the break's and the drums' (HOME, §4): **CLASSIC**, **SMOOTH** (a DJ mixer's), **SOFT** (6 dB), **RESO** |
+| K4 RESO | A peak added at both filters' edge, whatever their kind: 0–100 % |
+
+IN is what reaches the last guard, the white line MAX OUT, OUT what goes out. **No saturation**: whatever the effects do,
+that guard holds every peak under full scale by turning it down, never clipping it square.
+
+**A choice your save has and the wheel doesn't** is shown in words of its own and plays as you saved it: DUCK's TAKES reads
+DRUMS ONLY, NO HAT, SN+HAT, RAISED, or NO SNARE +D (the drums too); FILTERS reads SMTH/CLAS, the break's then the drums'.
+Nothing changes it until you turn that knob, and past the end of the wheel it is there again.
+
+![LEVELS](img/mix-levels.png "LEVELS") ![BRK MIX: the break's kicks down, its snares up](img/mix-brkmix.png "BRK MIX") ![DUCK: the break's lows alone step back](img/mix-duck.png "DUCK") ![CROSS: the kick's attack under the snare](img/mix-cross.png "CROSS") ![MASTER: COMP, MAX OUT, the filters](img/mix-master.png "MASTER")
 
 ---
 
 ## 12. FX: the effects
 
-**FX** opens a chain of **four slots** over the break (and over the drums when LFO › ROUTING says THRU).
+**FX** opens a chain of **four slots** on the break, one after the other, then **SPACE**, its echo and its reverb. The kick, the
+snare, the hat and the clap go round them (a save whose drums went through the chain still sends them there).
 
-- **SELECT**: the slot, named by its effect; the fifth tab, **SPACE**, is the echo and the reverb. FX again: the next one.
-- **PRESETS**: the effect in the slot.
-- **ALGORITHM**: the slot's part: **MAIN**, **MORE**, **MOD** (an LFO: RATE, DEPTH, SHAPE, TARGET).
-- **K1–K3**: the effect's settings; **K4**: its MIX.
-- **SEL + FX**: this effect off or on; a knob turned puts it on. **SEL + REC**: the effect as it came, again: back.
-- **SEL + FX from any other page**: the whole chain silent, FX blinking; again, as it was.
+- **SELECT**, or FX again: the tab. Each slot has the name of the effect in it, `-` when it is empty.
+- **PRESETS**: the effect of this slot: EMPTY, DRIVE, CRUNCH, EQ, COMP, and the one you saved there, if it is another.
+- **K1–K4**: its four knobs. A slot that is off is dim: the first knob you turn puts it on.
+- **SEL + FX**: this effect off or on. **SEL + REC**: this effect as it came; again within four seconds, as it was.
+- **SEL + FX from any other page**: everything on the FX page silent, FX blinking; again, as it was. On the FX page meanwhile, the
+  same press brings it all back, and the knobs wait until then.
 
-| Effect | MAIN K1 · K2 · K3 (K4) | MORE |
-| --- | --- | --- |
-| FILTER | CUTOFF · RESO · MODE | DRIVE, SLOPE, SPREAD |
-| CRUNCH | BITS · RATE · DRIVE | TONE, DITHER |
-| DRIVE | GAIN · TONE · LEVEL | SHAPE, BIAS, LOW CUT |
-| PUNCH | AMOUNT · ATTACK · RELEASE | RATIO, MAKE-UP, SC HPF |
-| FLANGER | RATE · DEPTH · FEEDBK | DELAY, SPREAD, SYNC |
-| RING MOD | FREQ · SPREAD | WAVE, MODE |
-| TREMOLO | RATE · DEPTH · PAN | SHAPE, SMOOTH |
-| REVERB | SIZE · TONE · PRE | WIDTH, LOW CUT, MOD, DIFFUSE |
-| DELAY | TIME · FEEDBK · TONE (K4 SEND) | WIDTH, LOW CUT, DUCK |
-| EQ | LOW · MID · HIGH (K4 MID FREQ) | LOW F, MID Q, HIGH F, LEVEL |
-| TAPE | DRIVE · WARMTH · WOW | FLUTTER, WOW RATE, HISS |
-| MB COMP | A three-band compressor: AMOUNT, then each band's THRESH, RATIO, ATTACK, RELEASE, GAIN, X-OVER (ALGORITHM through them). Its page: the three bands across the spectrum at their splits, each dipping as it is pressed, then each band's level in, its reduction (the peak held a second), its ratio, threshold and gain | |
-| CLIP | DRIVE · KNEE · CEILING | BIAS, OUTPUT |
+| Effect | K1 | K2 | K3 | K4 |
+| --- | --- | --- | --- | --- |
+| **DRIVE**: pushed and clipped | GAIN: ×1 … ×30 | SHAPE: SOFT, TUBE, HARD, FOLD | TONE | MIX |
+| **CRUNCH**: fewer bits, a lower rate | BITS: 16 … 2 | RATE: 44.1 … 1 kHz | DRIVE | MIX |
+| **EQ**: low, mid, high | LOW: −12 … +12 dB | MID | HIGH | MID FREQ: 200 Hz … 5 kHz |
+| **COMP**: three bands held tight | LOW: OFF, then how hard that band is held | MID | HIGH | MIX |
 
-A **DELAY** slot catches the slices' ECHO throws and gives the DUB key its settings; a **REVERB** slot catches the VERB
-throws and KILL BREAK's BAR END. How much of the chain you hear is LFO › ROUTING's FX (or LFO held + K4). **In
-BEGINNER**: two slots, MAIN only, a short list of effects (then MAGIC EQ, MAGIC MBC).
+A new **EQ** comes in as **MAGIC EQ** and a new **COMP** as **MAGIC MBC**, made for the break: you hear them at once, then turn. SEL + REC
+brings them back there.
 
-The kick has two slots of its own, FX1 and FX2, on its tab FX (§9).
+**An effect of your save the wheel no longer has** (FILTER, PUNCH, FLANGER, RING MOD, TREMOLO, REVERB, DELAY, TAPE, CLIP) keeps its
+name, plays as it did, and its four knobs work. The settings its MORE and MOD pages had play as you saved them. Turn PRESETS away and
+back before the FM-1 goes off: it is there, to the last detail.
 
-![EFFECTS: slot 1, CRUNCH](img/fx-chain.png "EFFECTS") ![An MB COMP's bands](img/fx-mbcomp.png "MB COMP")
+**Nothing heard?** The header says why: NO EFFECT ON; THE FX FADER IS AT 0: LFO (LEVELS' K4); EFFECTS MUTED: SEL + FX.
+
+### SPACE: echo and reverb on the break
+
+| Knob | Does |
+| --- | --- |
+| K1 ECHO | How loud its repeats are: OFF … 100 % |
+| K2 TIME | Between two of them: 1/8, 3/16, 1/4, 3/8 (the DUB key's too) |
+| K3 REVERB | How loud the room is: OFF … 100 % |
+| K4 SIZE | How big it is |
+
+**PRESETS**: eight rooms, a whole setting each. The word at the right of the picture says what of the break goes in: the whole
+break, or its snares, its kicks or its hats alone.
+
+| Room | |
+| --- | --- |
+| OFF | None |
+| ROOM | A small, short room around the whole break |
+| HALL | A large one, long, behind the whole break |
+| DUB | Wide echoes, 3/8, on the whole break |
+| SNARE ROOM | The small room on its snares alone |
+| SNARE DUB | Its snares into echoes, 3/16 |
+| KICK HALL | The large room on its kicks alone |
+| HAT DUB | Its hats into a tight echo, 1/8 |
+
+Turn a knob and the room is **YOURS**; it still takes what it took, and past the end of PRESETS it is there again. **SEL + FX** puts
+SPACE out and back; **SEL + REC** puts it OFF, again within four seconds: back. SAVE keeps it.
+
+The kick has two slots of its own, FX1 and FX2, on its tab FX (§9): the same words, the same knobs.
+
+![A slot that is off: CRUNCH, its cards dim](img/fx-chain.png "A slot that is off") ![COMP: MAGIC MBC, its three bands](img/fx-mbcomp.png "COMP") ![EQ: MAGIC EQ over the break](img/fx-eq.png "EQ") ![SPACE: DUB, its echoes going away](img/fx-space.png "SPACE")
 
 ---
 
@@ -1699,7 +1749,7 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | SEL + SEQ | Copy the pattern, then paste |
 | SEL + SAVE | Undo / redo |
 | SEL + REC | On SEQ: clear the row; on KICK KEYS: the key; on BRK SEQ: the row's sixteen steps, again within 4 s: back; on the kick's EQ: the band in hand flat, on an effect: as it came, again within 4 s: back |
-| SEL + FX | On FX: this effect off or on; on any other page the whole chain silent, again back |
+| SEL + FX | On FX: this effect, or SPACE, off or on; on any other page all of them silent, again back |
 | SEL + a white key held | Its loop back to one slice |
 | SEQ, then REC | Record; REC again, on any page: stop recording |
 | REC + K1–K4 | Their REC functions |
@@ -1711,8 +1761,7 @@ the plugin's track (channel 16) and the plugin's MIDI out back to the FM-1 for t
 | SEL + HOME | The page's other view: PERFORM's waveform or slices, KICKS' tiles or scrolling mix, BRK SEQ's 32 or 16 steps |
 | SEQ, ENV, FX, LFO, ARP, GLO again | Its next tab |
 | HOME + PLAY | Back to bar 1 |
-| LFO held + K1–K4 | BREAK, KICK, PERC levels and the FX fader, any page |
-| FX held + ALGORITHM | Move the slot along the chain |
+| LFO held + K1–K4 | LEVELS' four, BREAK, KICK, DRUMS, FX, any page |
 | Several steps held on SEQ + K1–K4 | Their note, ROLL, CHANCE, NUDGE, all at once |
 | OCT− + OCT+ | The break's pitch back to 0 |
 | Keys 1–4 on EDIT | Stopped: hear the kick, snare, hat, clap |

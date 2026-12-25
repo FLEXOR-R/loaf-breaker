@@ -291,7 +291,7 @@ static int wv_page(void);
 static uint32_t kfx_k(void)              /* FX1's, FX2's slot, on, whose curve is the picture there: the kick's own has no effect in it; 0 the kick (25 Dec 2026) */
 {
     uint32_t k = BRK_FX_SLOTS + (ui.kpos[6] & 1u);
-    return ui.ksect == 6u && fx_sl(k)->on && fx_sl(k)->type != FXT_MBCOMP ? k : 0u;
+    return ui.ksect == 6u && fx_sl(k)->on && !((FX_NOPIC | 1u << FXT_MBCOMP | 1u) >> fx_ty(k) & 1u) ? k : 0u;   /* (COMP, one off the wheel: no curve) */
 }
 static int kfq_page(void) { return me_page() || kpx_page() || po_page() || wv_page() || CO_PIC || lu_page() || (ui.page == PG_KICK && KPQ(KP_TMORE)) || kfx_k(); }
                                          /* (drawn in frequency; 9 Dec 2026: WAVE, its curves, not the kick in time) */

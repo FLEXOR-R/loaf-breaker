@@ -631,7 +631,7 @@ static const char *kp_words(void)        /* beside KICK n on the picture: FX1's 
     uint32_t p = pg_part();
     const char *w = 0;
     if (p >= KD_FX1) {
-        p = set.kfx[p - KD_FX1].type % BRK_NFXT;
+        p = fx_ty(BRK_FX_SLOTS + p - KD_FX1);
         return p ? BRK_FXT_NAME[p] : "EMPTY: TURN PRESETS";
     }
 #if LB_KM2

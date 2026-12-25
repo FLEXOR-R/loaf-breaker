@@ -241,6 +241,8 @@ void brk_slicefx_defaults(brk_slicefx_t *f);   /* off, level 100 */
 void brk_slicefx(uint32_t slice, const brk_slicefx_t *f);   /* main loop; the slice's next hit follows it */
 /* the render, before brk_render: where it writes the slices' throws (ECHO, VERB) for the effects; 0: none */
 void brk_sends(float *echo, float *verb);
+void brk_space(uint32_t roles, float e, float v);   /* SPACE's TAKES: a slice of these roles (1 << BRK_ROLE_*; 0: none, the whole break
+                                          * goes by brk_fx_sends) starts with these gains into the echo and the reverb */
 void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, FLEXOR: what the DUCK spares, MIX › DYNAMICS K4)
                                           * the render's block: the slices' share kept out of the DUCK summed as out is,
                                           * or 0 / mode 0: none. mode 1 SNARE, 2 HAT, 3 SN + HAT (those slices whole), 4

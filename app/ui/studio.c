@@ -98,6 +98,7 @@ static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE 
 static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_HOME, 0, R_PF, 0}, {PG_HSET, 0, R_SC, 2}, {PG_GEN, 0, R_CH, 3 | ED_WAIT},
     {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28}, {PG_FX, 5, R_KFX, 29},
+    {PG_FX, 6, R_SP, 0},
     {PG_GLOBAL, 0, R_SY, 0}, {PG_GLOBAL, GP_BREAK, R_BP, 0}, {PG_GLOBAL, 2, R_SU, 1}, {PG_GLOBAL, 3, R_SC, 2}, {PG_GLOBAL, GP_LIGHTS, R_SU, 1},
     {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0 | ED_NEW}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4 | ED_NEW},
     {PG_MIX, 5, R_BX, 1}, {PG_MIX, 6, R_CR, 3},   /* (ROUTING's FX in LEVELS, FILTERS in MASTER) */
@@ -175,19 +176,10 @@ static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar
         nm = KEQ_NAME[ui.keq_part & 1u][i & 3];
         keq_value(i, t);
         f = set.keq[(ui.keq_part & 1u) * 4u + (uint32_t)(i & 3)];
-    } else if (ui.page == PG_FX) {      /* (FX1, FX2: the FX page's own names, texts, amounts) */
-        uint32_t sl = fx_foc();
-        const brk_fxslot_t *x = fx_sl(sl);
-        nm = fx_param_name(sl, i);
-        if (nm && nm[0])
-            fx_value(sl, i, t);
-        if (mb_detail(sl))
-            f = ui.fx_page == MBP_GAIN && (i & 3) == 3 ? (float)mbc_at(sl)->solo / (float)MB_BANDS
-                                                       : *mb_knob_val(mbc_at(sl), i);
-        else if (x_detail(sl))
-            f = fxx_of(sl)->x[(uint32_t)(i & 3) + (ui.fx_page == XP_MOD ? 4u : 0u)];
-        else
-            f = (i & 3) == 3 ? x->mix : x->p[i & 3];
+    } else if (ui.page == PG_FX) {      /* (the KICK's FX1, FX2, by their old numbers) */
+        nm = fxd_name(fx_foc(), (uint32_t)i);
+        fx_value(fx_foc(), i, t);
+        f = fxd_norm(fx_foc(), (uint32_t)i);
     } else {
         nm = kick_knob_name(i);
         kick_value(i, t);
@@ -202,6 +194,29 @@ static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar
     for (; j < 16u; j++)
         o[12u + j] = 0u;
     o[28] = (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+}
+/* an effect, the slot in hand's or SPACE (a ready one its ROOM): its knobs, 4 PRESETS, 5 on or off; then what is said of it after its four cards
+ * {name 12, on, part, parts, each name 8} */
+static void ed_fx_turn(uint32_t kn, int32_t d, int sp)
+{
+    if (kn < 4u)
+        fx_knob_turn(fx_foc(), (int)kn, d);   /* (the KICK's two: the others by their door) */
+    else if (kn == 4u)
+        sp ? (void)spd_presets(d) : fx_type_turn(d);
+    else if (kn == 5u && !sp)
+        fx_switch(d > 0);
+    else if (kn == 5u && spc_lit() != (d > 0))
+        (void)spd_onoff();
+}
+static uint32_t ed_fx(uint8_t *o, int sp)
+{
+    uint32_t t = fx_sl(fx_foc())->type, n = sp ? 1u : fx_npages(t), k = ed_str(o, sp ? SP_NAME[spc_room()] : fx_name(fx_foc()), 12u), m;
+    o[k++] = (uint8_t)(sp ? spc_lit() : fx_on(fx_foc()));
+    o[k++] = ui.fx_page;
+    o[k++] = (uint8_t)n;
+    for (m = 0; m < n; m++)
+        k += ed_str(o + k, !sp && t == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
+    return k;
 }
 static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
 {
@@ -275,20 +290,9 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
             else if (snd)
                 perc_turn(u[2] & 3, d);
 #endif
-            else if (fx) {
-                if (u[2] == 4u) {        /* (K5: PRESETS, the effect) */
-                    fx_type_turn(d);
-                    ui.fx_page = 0u;
-                } else if (u[2] == 5u) { /* (K6: on / off, as SEL + FX) */
-                    brk_fxslot_t *sl = fx_sl(fx_foc());
-                    if (sl->type != FXT_EMPTY && sl->on != (d > 0)) {
-                        sl->on = (uint8_t)(d > 0);
-                        app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
-                        changed();
-                    }
-                } else
-                    fx_knob_turn(fx_foc(), u[2] & 3, d);
-            } else if (ui.page == PG_KEQ)
+            else if (fx)
+                ed_fx_turn(u[2], d, 0);
+            else if (ui.page == PG_KEQ)
                 keq_turn(u[2] & 3, d);
             else
                 kick_knob_turn(u[2] & 3, d);
@@ -300,15 +304,8 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
                 ed_knob(snd, (int)j, o + k);
             else
                 memset(o + k, 0, 29u);
-        if (ok && fx) {                  /* (the effect, on, its part, its parts' names) */
-            uint32_t n = fx_npages(fx_sl(fx_foc())->type), m;
-            k += ed_str(o + k, fx_name(fx_foc()), 12u);
-            o[k++] = (uint8_t)fx_sl(fx_foc())->on;
-            o[k++] = ui.fx_page;
-            o[k++] = (uint8_t)n;
-            for (m = 0; m < n; m++)
-                k += ed_str(o + k, fx_sl(fx_foc())->type == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
-        }
+        if (ok && fx)
+            k += ed_fx(o + k, 0);
         ed_leave(&x);
         ed_reply(8u, ok ? 0u : 2u, o, k);
         return 1;
@@ -378,11 +375,9 @@ static void ed_seq(uint32_t code)
 static int ed_step(const uint8_t *u)
 {
     uint8_t lane = ui.seq_lane, step = ui.seq_step, nk = ui.note_key, nt = ui.note_turned, sb = ui.seq_brk;
-    uint8_t nov = NOVICE;
     uint32_t op = u[0], dr = u[1] % NDRUMS, at = u[2], kn = u[3] & 3u;
     int32_t d = (int8_t)u[4];
     int ok = 1;
-    set.novice = 0u;
     ui.seq_brk = 0u;
     ui.note_key = 0u;
 #if LB_CUT_DRUMS                         /* (the CUSTOM: the kick's lanes alone) */
@@ -426,7 +421,6 @@ static int ed_step(const uint8_t *u)
     ui.note_key = nk;
     ui.note_turned = nt;
     ui.seq_brk = sb;
-    set.novice = nov;
     seq_lane_fix();
     ui.redraw |= RG_ALL;                 /* (a step: always a change) */
     return ok;
@@ -507,7 +501,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     pos_t c;
     uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i, e;
     int32_t d = len >= 6u ? (int8_t)u[5] : 0;
-    int full;
+    int full, sp = pg == PG_FX && a == 6u;   /* (SPACE) */
     if (!a && (pg == PG_SPLIT || pg == PG_CHAOS))
         a = 1u;                          /* (9 Dec 2026, the Studio X: 1 + the part; 0: the first) */
     e = pg == PG_PERC ? 0u : edx_at(pg, a);   /* (the drums, the kick, SEQ: their own commands) */
@@ -529,26 +523,17 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
             ui.opage = (uint8_t)a;
         else if (pg == PG_CHAOS)
             ui.chpg = (uint8_t)(a - 1u);
-        else if (pg == PG_FX)
-            ui.sp_tab = 0u;
     }
     if (pg == PG_FX && e) {
-        ui.fx_focus = (uint8_t)a;
-        b = ui.fx_page = (uint8_t)(b < fx_npages(fx_sl(a)->type) ? b : 0u);
+        if (!sp)
+            ui.fx_focus = (uint8_t)a;    /* (the kick's two: its door has its own bytes) */
+        b = ui.fx_page = (uint8_t)(!sp && b < fx_npages(fx_sl(fx_foc())->type) ? b : 0u);
     }
     if (e && d) {
-        if (pg == PG_FX && u[4] == 4u) {
-            fx_type_turn(d);
-            ui.fx_page = 0u;
-        } else if (pg == PG_FX && u[4] == 5u) {
-            brk_fxslot_t *sl = fx_sl(fx_foc());
-            if (sl->type != FXT_EMPTY && sl->on != (d > 0)) {
-                sl->on = (uint8_t)(d > 0);
-                app_say(fxt_nm(sl->type), sl->on ? "ON" : "BYPASS");
-                changed();
-            }
-        } else if (u[4] < 4u)
+        if (u[4] < 4u)
             knob_turn(EN_K1 + (int)u[4], d);
+        else if (pg == PG_FX)
+            ed_fx_turn(u[4], d, sp);
     }
     o[k++] = 2u;
     o[k++] = (uint8_t)pg;
@@ -566,24 +551,11 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
         knob_value((int)i, t);
         ed_str(o + k, nm, 12u);
         ed_str(o + k + 12u, t, 16u);
-        if (pg == PG_FX && mb_detail(fx_foc()))
-            f = ui.fx_page == MBP_GAIN && i == 3u ? (float)mbc_at(fx_foc())->solo / (float)MB_BANDS
-                                                  : *mb_knob_val(mbc_at(fx_foc()), (int)i);
-        else if (pg == PG_FX && x_detail(fx_foc()))
-            f = fxx_of(fx_foc())->x[i + (ui.fx_page == XP_MOD ? 4u : 0u)];
-        else
-            f = foot_norm((int)i);
+        f = foot_norm((int)i);
         o[k + 28u] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
     }
-    if (e && pg == PG_FX) {
-        uint32_t np = fx_npages(fx_sl(fx_foc())->type), m;
-        k += ed_str(o + k, fx_name(fx_foc()), 12u);
-        o[k++] = (uint8_t)fx_sl(fx_foc())->on;
-        o[k++] = ui.fx_page;
-        o[k++] = (uint8_t)np;
-        for (m = 0; m < np; m++)
-            k += ed_str(o + k, fx_sl(fx_foc())->type == FXT_MBCOMP ? MBP_NAME[m % NMBP] : XP_NAME[m % NXP], 8u);
-    }
+    if (e && pg == PG_FX)
+        k += ed_fx(o + k, sp);
     pos_put(&c);
     if (ed_turned)
         ui.redraw |= RG_ALL;

@@ -1,0 +1,195 @@
+# FX, A CHAIN SAVED WITH EFFECTS THE WHEEL NO LONGER HAS (25 Dec 2026, S4, SPEC 2.5, rule 6): FILTER FLANGER REVERB DELAY, every knob of their
+# MAIN, their MORE, their MOD turned. Each keeps its name on its tab and says what it is, plays, and its knobs work; PRESETS has EMPTY DRIVE
+# CRUNCH EQ COMP and, past either end, the slot's own, back to the bit, from as far as one likes. Then a chain the wheel has: a turn away and
+# back gives the very settings again, MAGIC MBC's amounts turned by hand too; at the wheel's ends nothing
+#   app/build/host/loaf-breaker_host tests/scenarios/fxsaved.txt app/build/scenarios
+wait 4200
+turn K1 1
+fxold 1 FILTER
+fxold 2 FLANGER
+fxold 3 REVERB
+fxold 4 DELAY
+tap SAVE
+wait 3000
+fxsum keep
+reboot
+wait 4200
+tap HOME
+wait 300
+fxsum same AFTER_A_POWER_ON
+expect fxlit 15
+texts
+tap FX
+wait 300
+at FX1
+expect_text FILTER
+expect_text FLANGER
+expect_text REVERB
+expect_text DELAY
+expect_text SPACE
+expect_text IT STILL PLAYS
+wait 4000
+card K1 CUTOFF=210HZ
+card K3 MODE=BP
+sum keep
+texts
+turn SELECT 1
+wait 300
+expect_text IT STILL PLAYS
+wait 4000
+card K1 RATE=0.14HZ
+turn SELECT 1
+wait 4000
+at FX3
+card K1 SIZE=31%
+turn SELECT 1
+wait 4000
+at FX4
+card K1 TIME=3/16
+card K4 SEND=83%
+sum same LOOKING
+fxsum same LOOKING
+
+# the wheel from the slot's own: right EMPTY DRIVE CRUNCH EQ COMP, then it again; left COMP .. EMPTY, then it again. Always on
+turn PRESET 1 60
+expect fx_type 0
+expect fxlit 7
+card K1 -
+card K2 -
+card K3 -
+card K4 -
+turn PRESET 1 60
+expect fx_type 3
+expect_msg FX4 / DRIVE
+expect fxlit 15
+turn PRESET 1 60
+expect fx_type 2
+turn PRESET 1 60
+expect fx_type 10
+expect_msg FX4 / MAGIC EQ
+turn PRESET 1 60
+expect fx_type 12
+expect_msg FX4 / MAGIC MBC
+expect mb_pre 3
+turn PRESET 1 60
+expect fx_type 9
+expect_msg FX4 / DELAY
+fxsum same ROUND_TO_THE_RIGHT
+turn PRESET -5 60
+expect fx_type 0
+turn PRESET -1 60
+expect fx_type 9
+fxsum same ROUND_TO_THE_LEFT
+# three slots left at once, each finds its own
+go PERFORM
+wait 200
+pg FX1
+turn PRESET 2 60
+expect fx_type 3
+pg FX2
+turn PRESET 4 60
+expect fx_type 10
+pg FX3
+turn PRESET -1 60
+expect fx_type 12
+pg FX1
+turn PRESET -2 60
+expect fx_type 1
+pg FX2
+turn PRESET 2 60
+expect fx_type 5
+pg FX3
+turn PRESET 1 60
+expect fx_type 8
+fxsum same THREE_SLOTS
+
+# its knobs work, and what is turned is what comes back
+pg FX1
+wait 200
+turn K2 -4 60
+wait 100
+card K2 RESO=40%
+fxsum keep
+turn PRESET 3 60
+turn PRESET -3 60
+fxsum same TURNED_FINER
+expect_msg FX1 / FILTER
+
+# on a wheel that has it: the ends hold, a slip of a detent costs nothing. FLEXOR's MAGIC MBC with its LOW turned
+fxold 2 CRUNCH
+tap SAVE
+wait 3000
+reboot
+wait 4200
+tap HOME
+wait 300
+pg FX2
+wait 200
+turn PRESET 9 60
+expect fx_type 12
+expect mb_pre 3
+turn PRESET 1 60
+expect fx_type 12
+turn K1 7 60
+wait 100
+tap SAVE
+wait 3000
+reboot
+wait 4200
+tap HOME
+wait 300
+pg FX2
+wait 300
+fxsum keep
+expect mb_pre 3
+card K1 LOW=5.5:1
+turn PRESET -1 60
+expect fx_type 10
+turn PRESET 1 60
+expect fx_type 12
+fxsum same A_SLIP_ON_MAGIC_MBC
+turn PRESET -9 60
+expect fx_type 0
+turn PRESET -1 60
+expect fx_type 0
+turn PRESET 9 60
+fxsum same FROM_END_TO_END
+
+# another version's effect, a number this one hasn't: an empty slot, as the engine plays it; nothing writes over the number but a hand on
+# PRESETS, and it is found again where EMPTY is
+fxold 1 73
+pg FX1
+wait 4000
+expect_text PRESETS PUTS AN EFFECT HERE
+# (the three others are on)
+expect fxlit 14
+card K4 -
+turn K4 3 60
+press SEL
+tap FX
+release SEL
+wait 200
+expect fx_type 73
+turn PRESET 1 60
+expect fx_type 3
+turn PRESET -1 60
+expect fx_type 73
+tap SAVE
+wait 600
+reboot
+wait 4200
+pg FX1
+wait 300
+expect fx_type 73
+# the same in a kick's FX1: EMPTY beside its name (it was the name of the number that falls there round the table: DRIVE)
+pg KICK_FX 0
+wait 300
+texts
+fxold 5 73
+wait 600
+expect_text EMPTY: TURN PRESETS
+expect_no_text DRIVE
+texts
+fxold 5 FLANGER
+wait 600
+expect_text FLANGER
