@@ -217,7 +217,15 @@
   - *What a save has past a knob's end is found again* (`k2_end`): the nine knobs MOTEUR 2 shortened, SCREAM and SCREECH.
   - *What the screen says*: bars that were empty on TAIL, END, STACK, bars from the middle; FX1 and FX2 draw their effect; LEVEL keeps the name and the figures of the kick in hand while it listens to the others; SEL's card says PASTE ON THIS KICK while a copy waits;
     an effect switched off on 0.9.138 is named and can be woken; a card that did nothing over an 808 PUNCH at 100 % is dim; MORE's words come at once, SYSTEM and METER are always its last two.
-  - *The kick struck over LEVEL's silent listening is a first one*: `kick_gone` (kick-menu.md, AUTO GAIN).
-  - *The proof itself*: the shared tools that compare a set (abl/set.py, mix.py, beside the repository) played each black key one too far to the right: KIL was R8, TRI never came. Played again right: the same samples, 22 acts of 22 and 6 sets of 6.
-  - *Room*, the FM-1's builds: public 559,120 B (22,444 free), 33,424 B of SRAM free; BLACK 562,084 B (19,480 free), 34,480 B of SRAM free; stacks 6,088 / 5,648 / 1,592 B at most of 10,240 / 7,168 / 2,624. The repairs weigh 1,072 B, 108 of them
-    the silent listening's: the image is 1,612 B over the plan's sum at this step, and with what S3 to S6 are to add and S6's last commit to take out 20,700 B would be left, 1,800 under the plan's floor. That commit has to find them (the old KICK menu's branches in main.c first).
+  - *Mended in this step*: the kick struck over LEVEL's silent listening is a first one (`kick_gone`: kick-menu.md, AUTO GAIN; the ear lets it go); LEVEL listens to nothing while SEL, REC, a key or a card is in hand (their four figures
+    were the heard kick's, another one each 0.7 s); SEL + ARP a moment after a tap of SEL: its card came over the kick just copied (`pg_sel`). Each has its scenario (agsilent, kickcopy), which falls on TEST 2a.
+    And one that this step made and the acceptance caught: LEVEL's clock was even where `input`'s is odd, a key held on its page was mute on every even millisecond, never in the plain simulator (tools/san_sc.sh; kick-menu.md).
+    **A time read with `plat_ms()` alone is never compared with one kept `| 1u`**: the whole app was gone through, nothing else decides by one.
+  - *The proof itself*: the shared tools that compare a set (abl/set.py, mix.py, beside the repository) played each black key one too far to the right: KIL was R8, TRI never came. Played again right: the same samples, 22 acts of 22 and 6
+    sets of 6. Scenario autogain's bounds for KICK 4 were one build's luck: a hearing in silence says 81 to 84 half dB, 83 as it plays (thirty-two hearings).
+  - *Room*, the FM-1's builds: public 559,220 B (22,344 free), 33,424 B of SRAM free; BLACK 562,116 B (19,448 free), 34,480 B of SRAM free; stacks 6,088 / 5,648 / 1,592 B at most of 10,240 / 7,168 / 2,624.
+    1,172 B more than TEST 2a: about 960 of the players' repairs, 210 of this step's. The image is 1,712 B over the plan's sum at this step; with what S3 to S6 are to add and S6's last commit to take out 20,600 B would be left, 1,900
+    under the plan's floor (the LABs' and the ROOM's sound, in until FLEXOR says, not counted). That commit has to find them: the old KICK menu's branches in main.c first.
+  - *Proofs* (the simulator): the whole of 11.3 on 5de11c97: 257 scenarios, 25 known falls (S3 S4 S5 S6), the same lines as on the players' trees; the CUSTOM BLACK's 26; both of FLEXOR's saves there and back; the sanitizers with the even
+    milliseconds on all of it and on twenty minutes of random play: nothing, no new fall. Beside it: a save of TEST 1B byte for byte; ten minutes of a set with FLEXOR's hands, the same samples as TEST 2a's BLACK, and on even milliseconds
+    every value read on the way the same; LEVEL's listening cut by thirty-nine gestures, the kick in hand each time.
