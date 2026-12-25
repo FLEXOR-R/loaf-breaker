@@ -25,10 +25,10 @@ wait 400
 expect_msg NEXT BREAK? / UPDOWN
 turn ALGO 1 10
 wait 550
-expect_msg NEXT BREAK? / AMEN19 172
+expect_msg NEXT BREAK? / AMEN05 158
 shot buildname_browse.png
 wait 400
-expect_msg AT THE DROP / AMEN19 172
+expect_msg AT THE DROP / AMEN05 158
 expect brk_next 2
 # a break, then a kick at once: both wait for the drop, the header names the kick
 turn ALGO 1 10
@@ -50,7 +50,7 @@ wait 60
 turn ALGO -1 10
 wait 900
 expect brk_next 2
-expect_msg AT THE DROP / AMEN19 172
+expect_msg AT THE DROP / AMEN05 158
 expect kslot 3
 wait 7000
 expect building 0

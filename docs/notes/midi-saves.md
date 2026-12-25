@@ -102,7 +102,7 @@
 - **What ENV's step keeps** (24 Dec 2026, the next LOAF BREAKER, step S1e; no field moved, 0.9.138 reads all of it as before and ignores the rest): `set2.chp`,
   one byte: bits 0-3 the chain picked, 1 + C, 0 none (seq-song.md); bit 6 `UN_SIX`, saved by a firmware whose sixth break stands after the player's own; bit 7,
   who had a TRACK has been told of CHAIN. `steps.dm[n][11]` bit 2, `DM_NEXT`: that drop's NEXT never lands on a pattern nobody wrote (bits 0-1 GAP KEEPS, as before).
-- **The sixth break's number follows the player's own breaks** (24 Dec 2026, SPEC 4.5; app.c `un_fix`): SATAN 200 is number 5 + how many the player has, so that
+- **The sixth break's number follows the player's own breaks** (24 Dec 2026, SPEC 4.5; app.c `un_fix`; the sixth is POLYCHR 190 since VERSION 7): SATAN 200 is number 5 + how many the player has, so that
   nobody's own break changed its number; the day they add one or take one out, SATAN's number moves, and every number saved as SATAN's with it: set.brk,
   set.drop_brk, steps.dm[][2], kfxm.scb[64] (a pattern's own), the B of kx2.sp[], and the rows kept a break (kx2.sp wk wks, kfxm.spg spd spl: its split, its white
   keys). The two numbers are exchanged, SATAN's old one and its new one: a break of theirs taken out then reads SAME, and is back the day it is put back.

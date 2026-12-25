@@ -38,7 +38,7 @@ for l in open('breaks/breaks.txt'):
     if m:
         on = m.group(4) in want
         if on: seen.add(m.group(4))
-        l = ('*' if on else '-') + l[1:]
+        l = ('*' if on else '-') + re.sub(r'\s+#\d+(?=\s*$)', '', l[1:])   # (#N, a place in the public bank: not in a CUSTOM's)
     out.append(l)
 assert (want or KICKER) and seen == set(want), set(want) - seen
 IN = re.compile(r'^(\*=?\s+)(\S+)(\s+)(\S+)(\s+\d+\s+\d+\s+)(.*\S)\s*$')

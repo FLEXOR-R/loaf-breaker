@@ -221,10 +221,10 @@ loop without a gap. Stopped, at once. Two bars each, at your tempo:
 
 | Break | From |
 | --- | --- |
-| AMEN10 135, AMEN14 175, AMEN19 172 | The Winstons' Amen, cut by Cyberworm (royalty free) |
+| AMEN10 135, AMEN05 158, AMEN14 175 | The Winstons' Amen, cut by Cyberworm (royalty free) |
 | UPDOWN 165 | An Amen from the Huge Amen pack, by Cyberworm (royalty free) |
 | FOCUZ 175 | Matt Green, "Focuz (DNGN DRGNS Remix)" |
-| SATAN 200 | The Satan, "Gangzta Cash" |
+| POLYCHR 190 | Dolphin, "The Polychronicon (VIP)" |
 
 Then **your own**, sent from the site (§14). **OCT−** and **OCT+** pitch the break; it is back at 0 at every power-on. How it
 stretches, and how the next one comes in, is EDIT › BREAK (§10).
@@ -257,7 +257,7 @@ view: tiles, tiles under the scrolling mix, the mix alone. The rhythms are yours
 
 ### SPLIT
 
-![SPLIT: UPDOWN 165 in bar 1, SATAN 200 in bar 2](img/home-split.png "SPLIT")
+![SPLIT: UPDOWN 165 in bar 1, POLYCHR 190 in bar 2](img/home-split.png "SPLIT")
 
 **Two breaks in one loop**, A (the one playing) and B, at A's tempo.
 
@@ -1029,7 +1029,8 @@ keys say what they do there.
 tracks play again there, and it reads your saves without what it doesn't know:
 
 - a kick plays without its SUB, PUNCH and HIT ways, DARK and RAW, LAST, AIR and ROLL SUB; its SCREAM a little quieter, a CLEAN SUB too;
-- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent; SATAN 200 is the first break.
+- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent; AMEN05 158 is AMEN19 172,
+  and POLYCHR 190 the first break.
 
 Save nothing there, AUTO SAVE off, and all of it is back when you update again. A SAVE there lets go of it: make a **backup** first (§14).
 

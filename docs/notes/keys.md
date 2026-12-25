@@ -45,7 +45,7 @@
   AMOUNT, TONE, LEVEL). What a save holds plays on as it did (`set.slx`, `brk_slicefx`) and keeps its tag on PERFORM's slices, at
   the top right of its block now (at the foot it ran into a two-figure number and under a loop's dot); RESET › WHITE KEYS
   empties it. Scenario slicekeep: a LO-PASS saved on every slice (`bad_slx 1`), heard and shown, and FX with the key held.
-  **Its key says it, SEL takes it off** (25 Dec 2026, FLEXOR, with a photo of HOME: "c'est quoi le LV sur la 3ème step": in their save slice 3 is at 44 %, set on 0.9.138 with the key held + FX, K4, by accident surely,
+  **Its key says it, SEL takes it off** (25 Dec 2026, FLEXOR, with a photo of HOME: "c'est quoi le LV sur la 3ème step": in their save slice 3 is at 44 %, set on 0.9.138 with the key held + FX, K4, by accident surely, "effectivement le volume est plus bas mais je ne sais pas comment j'ai fais ça",
   heard each time slice 3 plays; here nothing but RESET took it off). A white key held whose slice has a level under 100 % or an effect of its own says it in amber on its title's line, KEY 3 3/16 LOOP **LEVEL 44%**, or the
   effect's name with its level, RING MOD 44% (keys.c `slx_own`; where the line is full the mode's name gives its place, K1's card has it). SEL while that key is held puts back its loop AND its slice's own effect and
   level (`brk_keyset_defaults`, `brk_slicefx_defaults`): the tag on HOME goes, the header says KEY 3 / AS NEW. A save plays as it did until then. Scenario keylevel; `slx K TYPE,LEVEL` sets one, `slx K = TYPE,LEVEL` asks.

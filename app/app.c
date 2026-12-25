@@ -4195,7 +4195,7 @@ static void kit_name(uint32_t v, char *t)  /* (drum v's sample, its name; "" non
 }
 /* (24 Dec 2026, judge-builder) a break's number is what a pattern, a split, a drop, a break's own keys are saved by: the bank's
  * first BK_FIRST (the five of 0.9.138, the slowest), then the player's own, as every save of today has them, then what the
- * bank got since (SATAN 200): before the player's own it would have moved each of them by one. The CUSTOMs and the VST: their
+ * bank got since (POLYCHR 190): before the player's own it would have moved each of them by one. The CUSTOMs and the VST: their
  * whole bank first, as ever */
 #ifndef BK_FIRST
 #if LB_CUSTOM || LB_BIG

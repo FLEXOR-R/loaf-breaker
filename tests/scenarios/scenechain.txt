@@ -57,7 +57,7 @@ wait 2824
 expect chpos 3
 expect pattern 3
 expect kslot 4
-expect bheard 3   # (AMEN19)
+expect bheard 3   # (AMEN05)
 wait 2824
 # P1, round 2
 expect chpos 0
@@ -81,7 +81,7 @@ wait 2824
 expect chpos 3
 expect pattern 3
 expect kslot 4
-expect bheard 3   # (AMEN19)
+expect bheard 3   # (AMEN05)
 wait 2824
 # P1, round 3
 expect chpos 0

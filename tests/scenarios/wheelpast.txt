@@ -15,7 +15,7 @@ tap PLAY
 wait 3000
 turn PRESET 7 100
 wait 60
-expect brk_next 5   # (P8's, SATAN 200, asked: it would come in with it)
+expect brk_next 5   # (P8's, POLYCHR 190, asked: it would come in with it)
 turn PRESET 1
 wait 60
 expect brk_next 1   # (P9 has none: the one playing)

@@ -268,17 +268,25 @@ def level(x, rate, target_db, ceiling=0.98):
 
 def name_opts(field):
     """a catalogue line's NAME and its options after it, in any order: @X its own loudness, NNNNNHz its own sample
-    rate (LOAF BREAKER 0.9.37, FLEXOR: THINK at 16 kHz for room): "THINK 114 16000Hz" -> ("THINK 114", None, 16000)"""
+    rate (LOAF BREAKER 0.9.37, FLEXOR: THINK at 16 kHz for room): "THINK 114 16000Hz" -> ("THINK 114", None, 16000);
+    #N, its place in the bank (line_place), left out here"""
     name, loud, hz = field.strip(), None, None
     while True:
-        m = re.match(r"^(.*?)\s+(@[+-]?\d+(?:\.\d+)?|\d{4,5}Hz)$", name)
+        m = re.match(r"^(.*?)\s+(@[+-]?\d+(?:\.\d+)?|\d{4,5}Hz|#\d+)$", name)
         if not m:
             return name, loud, hz
         name, opt = m.group(1).strip(), m.group(2)
         if opt.startswith("@"):
             loud = float(opt[1:])
-        else:
+        elif opt.endswith("Hz"):
             hz = int(opt[:-2])
+
+
+def line_place(field):
+    """a catalogue line's place in the firmware's bank, "AMEN05 158 #3" -> 3; none -> None (25 Dec 2026: a save knows a
+    break by its number: one put in another's place takes its number, and the others keep theirs)"""
+    m = re.search(r"\s#(\d+)(?=\s|$)", field)
+    return int(m.group(1)) if m else None
 
 
 def name_loud(field):
@@ -309,7 +317,8 @@ def read_list(path, every=False):
             name, loud, hz = name_opts(f[5])
             loud = line_loud(f[1], loud)
             specs.append((f"{Path(path).parent / f[1]}:{f[2]}:{f[3]}:{name}" + (":grid" if f[0].endswith("=") else "") +
-                          (f":loud={loud}" if loud is not None else "") + (f":hz={hz}" if hz else ""), f[1]))
+                          (f":loud={loud}" if loud is not None else "") + (f":hz={hz}" if hz else "") +
+                          (f":at={line_place(f[5])}" if line_place(f[5]) and not every else ""), f[1]))
     if not specs:
         raise SystemExit(f"{path}: no line marked *")
     return specs
@@ -616,9 +625,14 @@ def main():
     if len(specs) > (args.slots or BANK_SLOTS):
         raise SystemExit(f"{len(specs)} breaks: at most {args.slots or BANK_SLOTS}")
     slots = [prepare(s, args, shown) for s, shown in specs]
+    made = list(slots)
     if args.list:                        # (LOAF BREAKER 0.9.43, FLEXOR: the bank always slowest to fastest, whatever the
         slots.sort(key=lambda s: s["bpm"])   # catalogue's order (the same BPM: its order kept): a new FM-1 starts on the
                                          # slowest, the bank's first)
+        at = {id(s): int(e[3:]) for s, (spec, _) in zip(made, specs) for e in spec.split(":")[4:] if e.startswith("at=")}
+        for s in sorted((s for s in made if id(s) in at), key=lambda s: at[id(s)]):   # (#N: its own place)
+            slots.remove(s)
+            slots.insert(at[id(s)] - 1, s)
     capacity = args.capacity or (IMAGE_CAPACITY if args.header else BANK_CAPACITY)
     bank = build_bank(slots, args.pcm16)
     img = huf_bank(bank) if args.header else None   # (17 Dec 2026: the image's, its ADPCM Huffman-coded)

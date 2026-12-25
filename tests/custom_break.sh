@@ -187,7 +187,7 @@ print("expect_sysex F0 7D 43 48 45 02 F7")
 P
 } > "$O/custom.txt"
 B=$(grep -c '^\*' breaks/breaks.txt || true)  # (the firmware's own breaks: 5 on dev, the CUSTOM's its own; the script's numbers are for 5)
-# (24 Dec 2026: the player's own keep their numbers, 5 on, whatever the public bank gets after its first five (app.c own_at): SATAN 200
+# (24 Dec 2026: the player's own keep their numbers, 5 on, whatever the public bank gets after its first five (app.c own_at): POLYCHR 190
 # comes after them; a CUSTOM's: after its whole bank)
 python3 - "$O/custom.txt" "$B" "$(grep -q '^#define LB_CUSTOM 1' app/lb_custom.h && echo 255 || echo 5)" <<'P2'
 import re, sys

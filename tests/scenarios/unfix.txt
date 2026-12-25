@@ -1,4 +1,4 @@
-# LOAF BREAKER (24 Dec 2026, SPEC 4.5): the bank's sixth break, SATAN 200, is numbered after the player's own: its number
+# LOAF BREAKER (24 Dec 2026, SPEC 4.5): the bank's sixth break, POLYCHR 190, is numbered after the player's own: its number
 # moves when they add one or take one out. Every number saved as the sixth's follows at the next power-on (un_fix): P5's
 # break, a drop's, a split's B, the break playing, that break's own white keys; the player's own numbers never move, and one
 # taken out reads SAME, then is back where it was the day it is put back. Nothing in 0.9.138's saves, which had five breaks;
@@ -7,7 +7,7 @@
 wait 4200
 expect n_user 0
 expect n_breaks 6
-# SATAN is number 5 (p_brk and the others say 1 + it): P5's, DROP 1's, the split of the first break
+# POLYCHR is number 5 (p_brk and the others say 1 + it): P5's, DROP 1's, the split of the first break
 scene 5 0 6
 splitb 0 5
 pg DROP 1
@@ -31,7 +31,7 @@ expect b_len5 4
 tap SAVE
 wait 800
 expect dirty 0
-# one of the player's own: SATAN is 6, everything with it; nothing to save again by that
+# one of the player's own: POLYCHR is 6, everything with it; nothing to save again by that
 own 1
 reboot
 wait 4500
@@ -49,12 +49,12 @@ expect dirty 0
 texts
 pg DROP 1
 wait 300
-expect_text SATAN 200
-shot unfix_satan.png
+expect_text POLYCHR 190
+shot unfix_sixth.png
 tap HOME
 wait 200
 shot unfix_home.png
-# ALGORITHM: SATAN at its tempo's place, after AMEN14, then the player's own, then the first
+# ALGORITHM: POLYCHR at its tempo's place, after AMEN14, then the player's own, then the first
 turn ALGO -1 10
 wait 400
 expect brk 4
@@ -71,7 +71,7 @@ turn ALGO -2 10
 wait 500
 expect brk 6
 expect klen0 4
-# SAVE there, P6 on the player's own (5), then two more: SATAN 8, P6's stays
+# SAVE there, P6 on the player's own (5), then two more: POLYCHR 8, P6's stays
 scene 6 0 6
 tap SAVE
 wait 800
@@ -86,7 +86,7 @@ expect dbrk 9
 expect b_split0 9
 expect b_len8 4
 expect b_len6 3
-# P7 on the third of them (7), SAVE, two taken out: SATAN 6 again; P7's gone: SAME, not SATAN
+# P7 on the third of them (7), SAVE, two taken out: POLYCHR 6 again; P7's gone: SAME, not POLYCHR
 scene 7 0 8
 scene 8 0 7
 tap SAVE

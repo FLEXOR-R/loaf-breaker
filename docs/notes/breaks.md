@@ -227,7 +227,15 @@
 - BREAK TIME (11 Nov 2026, 0.256, FLEXOR): HOME › SETTINGS K4 (SYSTEM › MIDI K4 until 0.9.1) NORMAL / HALF, `set.bkeys.bk[BK_BHALF]` (the STAB's old
   bytes again: bk[14] BK_VIEW since 0.9.2, bk[15], bk[16] the latches and FILTER's THRU (0.9.26), bk[17..23] still free); brk.c `p_bhalf` (`brk_half_time`): the break a step every other 16th at half
   ratio, the drums' step events, the swing and the clock at the tempo (they count `steps_total - pat_org`, not `step`).
-- **The sixth break and the player's own** (24 Dec 2026, the next LOAF BREAKER): the numbers are the bank's first five (`BK_FIRST`), the player's own, then SATAN 200:
+- **THE SIX, FLEXOR'S** (25 Dec 2026, branch next, VERSION 7; "Breaks choisis"; « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC, store `choix/six`): AMEN10 135, UPDOWN 165,
+  AMEN05 158, FOCUZ 175, AMEN14 175, POLYCHR 190. Out to the library: AMEN19 172 and SATAN 200. `final` was empty (« C'est mon choix » not pressed): the cases as they stood when they said it.
+  - *A break's number stays its own*: a save knows a break by its number and prep_breaks.py sorts the bank by tempo, so AMEN05 158 would have been the second and moved UPDOWN. A line of breaks.txt
+    may say `#N` after the name (AMEN05 158 #3: `line_place`, `:at=N` in the spec): put there after the sort, in the public bank only (custom_commit.py takes it off, --all, the VST's, leaves it out).
+    AMEN05 has AMEN19's number, UPDOWN FOCUZ AMEN14 theirs: what was on AMEN19 plays AMEN05, the rest is as saved. The next break to go in one's place: the same `#N`.
+  - *The wheel goes in the numbers' order* (165, then 158: the cases' order on FLEXOR's page), not by tempo: a split that never chose its B plays the next break of that order, and AMEN10's must stay UPDOWN.
+    The site's BREAKS page, BY TEMPO, for whoever wants it.
+  - *Room*: the image 563,244 B of 581,564, 18,320 free (VERSION 6: 559,488), the page's own figure to the byte; the bank 176,889 B.
+- **The sixth break and the player's own** (24 Dec 2026, the next LOAF BREAKER; the sixth is POLYCHR 190 since VERSION 7): the numbers are the bank's first five (`BK_FIRST`), the player's own, then SATAN 200:
   its number moves when they add or take out one, and everything saved on it follows (`un_fix`, midi-saves.md). ALGORITHM's order (app.c `bk_nth`, `bord_list`) is the ear's,
   not the numbers': AMEN14, SATAN, then the player's own (it went AMEN14, theirs, SATAN).
 - HOME, SPLIT on the next LOAF BREAKER (24 Dec 2026, TEST 1 played as FLEXOR plays, their hands on 0.9.138's page): K1 is SPLIT, OFF / ON, again. The page of

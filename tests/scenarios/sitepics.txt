@@ -451,7 +451,7 @@ turn K2 3 40
 wait 200
 turn K1 1
 wait 5000
-card K2 BREAK_B=SATAN_200
+card K2 BREAK_B=POLYCHR_190
 shot man_home-split.png
 turn K1 -1
 wait 300

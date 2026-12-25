@@ -13,7 +13,7 @@ says what to try.
 ![The kick, as it sounds, its four knobs under it](manual/img/kick-preset.png "The kick")
 
 Version {{VERSION}} (beta). Installing is at your own risk; the installer can put M-VAVE's own firmware back. Six breaks, 2 bars
-each: AMEN10 135, UPDOWN 165, AMEN19 172, FOCUZ 175, AMEN14 175, SATAN 200. Five to seven of your own after them: [Breaks](breaks/), the library's breaks to hear, or a sample of yours.
+each: AMEN10 135, UPDOWN 165, AMEN05 158, FOCUZ 175, AMEN14 175, POLYCHR 190. Five to seven of your own after them: [Breaks](breaks/), the library's breaks to hear, or a sample of yours.
 
 - [**VST**](vst/) **New: LOAF BREAKER on the computer**, a plugin for your DAW (Windows and Mac): the same firmware with real menus, a full sequencer, 134 breaks in CD quality, a kick library and your FM-1 managed from it.
 - [Emulator](emu/) The same code the FM-1 runs, in the browser, with sound. No FM-1 needed.

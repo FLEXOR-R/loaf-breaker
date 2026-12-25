@@ -43,6 +43,6 @@ HCENTER @draw_kick
 TOUCH @mix_picture          # OFF on a fader's foot
 HCENTER @mix_picture        # BRK MIX's knob names over their fader
 HCENTER @draw_foot          # a held key's value beside its name
-HCENTER "P1" 120,12         # the header's words in a row, no box: the pattern between two breaks' names and BP1 (the CUSTOMs' SPLIT)
+HCENTER @draw_head          # the header's words in a row, no box: the pattern between the break's name and BRK SEQ's (8 px and 5 beside AMEN05 158)
 TOUCH "ATTACK" 12,69        # DIST, WT: the attack's curve named in the curves' box, as 0.9.138 (@draw_kick then); S2's page takes it out of there
 HCENTER "ATTACK" 12,69

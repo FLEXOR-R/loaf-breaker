@@ -31,7 +31,7 @@ library shows (0.9.40, FLEXOR: `Artist – Track (kind)`, the FM-1's short name 
 | `dj_hidden_times_like_these_vip_break_2.wav` | DJ Hidden, "Times Like These VIP" (break 2) | 175 | 2 | the library (TIMES2 175, 0.9.40) |
 | `dj_hidden_times_like_these_vip.wav` | DJ Hidden, "Times Like These VIP" (break) | 175 | 2 | the library (TIMES 175: the firmware's 0.9.43-0.9.49) |
 | `dngn_drgns_focuz_dngn_drgns_remix_break_2.wav` | Matt Green, "Focuz (DNGN DRGNS Remix)" (break 2) | 175 | 2 | the library (FOCUZ2 175, 0.9.40) |
-| `dngn_drgns_focuz_dngn_drgns_remix.wav` | Matt Green, "Focuz (DNGN DRGNS Remix)" (break) | 175 | 2 | FOCUZ 175 (the library in 0.9.40; the firmware since 0.9.43; since 0.9.70 the only one of this folder built in) |
+| `dngn_drgns_focuz_dngn_drgns_remix.wav` | Matt Green, "Focuz (DNGN DRGNS Remix)" (break) | 175 | 2 | FOCUZ 175 (the library in 0.9.40; the firmware since 0.9.43; since 0.9.70 the only one of this folder built in; with POLYCHR 190 in the next one) |
 | `dolphin_bangphase.wav` | Dolphin, "Bangphase" (break) | 155 | 2 | the library (BANGPHS 155: the firmware's 0.9.50-0.9.69) |
 | `poley_tight_facecracker_break_2.wav` | Poley Tight, "Facecracker" (break 2) | 170 | 2 | the library (FACECR2 170, 0.9.40) |
 | `poley_tight_facecracker.wav` | Poley Tight, "Facecracker" (break) | 170 | 2 | the library (FACECR 170, 0.9.40) |
@@ -40,7 +40,7 @@ library shows (0.9.40, FLEXOR: `Artist – Track (kind)`, the FM-1's short name 
 | `the_outside_agency_enlightened_species.wav` | The Outside Agency, "Enlightened Species" (break) | 175 | 2 | the library (TOASPC 175, 0.9.40) |
 | `the_outside_agency_enlightened_species_break_2.wav` | The Outside Agency, "Enlightened Species" (break 2) | 175 | 2 | the library (TOASPC2 175, 0.9.40) |
 | `the_satan_strangers.wav` | The Satan, "Strangers" (break) | 175 | 2 | the library (STRANGR 175, 0.9.40) |
-| `dolphin_the_polychronicon_vip.wav` | Dolphin, "The Polychronicon (VIP)" (break) | 190 | 2 | the library (POLYCHR 190, 0.9.132) |
+| `dolphin_the_polychronicon_vip.wav` | Dolphin, "The Polychronicon (VIP)" (break) | 190 | 2 | POLYCHR 190 (the library since 0.9.132; the firmware's sixth in the next one, 25 Dec 2026) |
 | `dolphin_the_polychronicon_vip_break_2.wav` | Dolphin, "The Polychronicon (VIP)" (break 2) | 190 | 2 | the library (POLYCH2 190, 0.9.132) |
 | `dolphin_the_polychronicon_vip_break_3.wav` | Dolphin, "The Polychronicon (VIP)" (break 3) | 190 | 2 | the library (POLYCH3 190, 0.9.132) |
 | `the_outside_agency_pass_the_buck_intro.wav` | The Outside Agency, "Pass The Buck" (intro break) | 200 | 2 | the library (BUCKINT 200, 0.9.132) |
