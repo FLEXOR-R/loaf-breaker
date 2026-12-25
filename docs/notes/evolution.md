@@ -356,6 +356,8 @@
 - **VERSION 10: no kick of FLEXOR's in it** (25 Dec 2026, FLEXOR: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks"): kick-sound.md, *NO KICK OF
   FLEXOR'S IN ANYTHING PUBLIC*. MAKE's DIRTs made again without their kick 12 (LIVE out, DRIVEN in its place), a new FM-1's KICK 13 and 14 with them. On both, the public one and
   the BLACK.
+  Checked in the simulator: 287 public scenarios, the BLACK's 46, the engine, the texts, the site's 21 tests; public image 567,268 B (14,296 free), SRAM 28,152 B free; BLACK
+  558,128 B (23,436 free), SRAM 31,680 B free. Nobody has listened to the new DIRTs yet. VST-X's preset FLEXOR 12 is out of its TEST (0.1.4, not released: FLEXOR asked).
 - **VERSION 9: FX's PRESETS wheel has two ends** (25 Dec 2026, FLEXOR: "si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie"): OFF first, a slot's older effect
   last; mix-fx.md, *The wheel has two ends*. On both, the public one and the BLACK.
 - **VERSION 8: the black keys' pictures are back** (25 Dec 2026, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): ui.md, *A black key held*; and their waves, a white key's too, are PERFORM's ("Les waveform grisées doivent être dans le même format que la waveform du mode perform"): ui.md, *A held key's
