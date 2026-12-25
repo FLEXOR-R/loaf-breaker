@@ -111,3 +111,40 @@
 - The kick's TREMOLO (24 Dec 2026, S7, the next LOAF BREAKER): `brk_fx_kick(x, n, hit)` is told where the last kick of the block begins (+ 1; 0 none), so its cycle
   starts again there, from the shape's open side: each kick the same, its attack whole. The chain's TREMOLO runs on as before. (And a SUB SPLIT
   switched off or on as a kick sounds leaves, or comes, at the next one, no longer after 95 ms: kick-sound.md; tests/engine/test_hits.c)
+- **LFO is a door of five parts** (25 Dec 2026, S4, SPEC 2.6, the next LOAF BREAKER): `MIX_DOOR`, ui/mixer.c, parts M_LV M_BX M_DK M_CR M_MA: LEVELS (BREAK, KICK,
+  DRUMS, FX), BRK MIX (KICK, SNARE, HAT, WHEN), DUCK (DUCK, RELEASE, TAKES), CROSS (AMOUNT, LENGTH, RETURN, WHEN), MASTER (COMP, MAX OUT, FILTERS,
+  RESO). ALGORITHM the break, PRESETS the pattern. LFO held + K1-K4 on any page: LEVELS' four (`lvl_fast`: 5 % a detent, 2 on the page itself). SPEAKER is GLO,
+  SETUP's (S5b). ROUTING, DYNAMICS and FILTERS above are gone; what they held is saved, plays, and moves by no hand here: RATIO, COMP's and DUCK's
+  attack, KICK SWITCH, the drums' THRU.
+  - **A saved pair, one word** (SPEC 2.0): TAKES is DUCKS (`set.duck_what`) and D SPARE (`dspare`) in one wheel, ALL, BREAK, NO SNARE, LOW 400 .. LOW 63 (`TK_ORD`, `tk_put`);
+    FILTERS the kind of the break's DJ filter and the drums' both (`FT_ORD`, `ft_put`). A pair the wheel hasn't reads DRUMS ONLY, NO HAT, SN+HAT, RAISED, with +D when the drums
+    are ducked too; SMTH/CLAS, the break's then the drums'. Nothing writes it before a hand turns, and past the wheel's end it is found again (common.c `wheel_step`, the
+    ground's). Scenario mixpairs, every pair.
+  - **A card that would do nothing waits**: BRK MIX's K1-K3 while WHEN is OFF (WHEN FIRST; the BMX key held turns them all the same), DUCK's RELEASE and TAKES (DUCK FIRST),
+    CROSS's three (AMOUNT FIRST), LEVELS' FX while no effect is on (NO EFFECT ON). TAKES, WHEN, FILTERS have no bar: they are lists.
+  - Pictures: LEVELS' four faders and their meters, FX's five lights (the four slots, SPACE); BRK MIX's faders from 0 dB, an empty one says OFF; DUCK the drums, the break, its lows
+    over one kick at this tempo, what each gives up in red, the snare or the hat left alone standing; CROSS a kick over 300 ms; MASTER COMP and its meter, IN (app.c `meter_in`,
+    the level that reaches the last limiter), the ceiling, OUT, the four kinds, RESO.
+  - A new FM-1's mix is FLEXOR's of 23 Dec 2026 (factory.c `fact_mix`, SPEC 4.1): BREAK 55,
+    KICK and DRUMS 100, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13, CROSS 20 % 200 / 200 ms on BRK MIX, SMOOTH; the four slots DRIVE CRUNCH EQ COMP, off; SPACE OFF. Scenarios
+    mixtabs, mixpairs, ducklow, duckpick, filters, drumflt, breakmix, xbreed, lfomix, fresh.
+- **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: EMPTY DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, past either end, the one the slot was saved with when
+  the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
+  kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
+  PLAYS. ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
+  - A slot off: its cards dim, OFF: TURN A KNOB, OR SEL + FX; the first knob puts it on. A save of BEGINNER's kept slots 3 and 4 silent whatever their switch said: they show OFF until a hand
+    is on them (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard). One that KIL's LINK TO holds says ON, or OFF, WHILE KIL IS ON.
+  - SEL + FX on it: this effect off or on; elsewhere `fx_mute`, all silent, RAM alone, EFFECTS MUTED or BACK, NO EFFECT ON when there is nothing. Silent, FX's knobs wait and the header says why
+    (`fx_why`: NO EFFECT ON, THE FX FADER IS AT 0: LFO, EFFECTS MUTED: SEL + FX), and SEL + FX there gives everything back first. SEL + REC: the effect as it comes (`fx_reset`),
+    again within 4 s: as it was (`fx_undo`), the kick's FX1 and FX2 the same.
+  - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping; an effect off the wheel: the mix going by. Scenarios fxsaved
+    (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, magic, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.
+- **SPACE is saved, and has eight rooms** (25 Dec 2026, S4): `SP_DOOR`, ui/fx.c `spc_*` (`sp_*` is SPLIT's); `set2.space[4]`, last in set2: ECHO, REVERB, SIZE, TAKES, each 1 + its value, 0 an older save's
+  (OFF, OFF, 60, ALL); TIME is `set.fx.dub_div`, the DUB key's. `spc_push` hands them to dsp/brk_fx.c `brk_fx_sends(e, v, size, some)` and dsp/brk.c `brk_space(roles, e, v)` (gains, set by app.c `fx_apply`): it
+  obeys LEVELS' FX fader and `fx_mute` as the chain does, and doesn't go through the four slots. PRESETS `SP_ROOM[8]`: OFF ROOM HALL DUB SNARE ROOM SNARE DUB KICK HALL HAT DUB; turned finer the room reads YOURS, takes
+  what it took, and is found again past the wheel's end (`spc.own`, RAM; saved as the four are). SEL + FX and SEL + REC: OFF, and back as it was (REC within 4 s). It rings the
+  break, never the kick nor the snare, hat and clap. OFF, not a sample moves: 0.9.138's public evening and FLEXOR's save, the same file.
+  - **The rooms' values were raised after a measure** (AMEN14 175, FLEXOR's save, the kicks held out; the room alone against the break in the break's quietest quarter): by the SPEC's guesses ROOM -24.6 dB, SNARE ROOM -24.1, HAT DUB -22.4, SNARE DUB
+    -17.8: nobody hears that. ROOM's REVERB 28 to 60, SNARE ROOM's 46 to 70, HAT DUB's ECHO 40 to 60, SNARE DUB's 56 to 66, and what TAKES picks goes in twice as strong (`spc_push`, x 2: a few hits a bar, the rest of
+    the break covers what rings): all seven are 8 to 13 dB under. In FLEXOR's own mix (BREAK 55, KICK 100) their kick is 17 dB over the break and covers any room: it is heard in a KIL. To be judged by FLEXOR on the TEST.
+  - The Studio knows them by number: page 2, 0-3 the chain's slots, 4 and 5 the kick's, 6 SPACE (studio.c, tests/edxall.lst). Scenario spacesave; probes sproom, sp0-3, fxlit; command `spaceold a,b,c,d`.

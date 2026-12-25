@@ -36,7 +36,7 @@ MAP = {  # the manual's name: the scenario's shot (7 Dec 2026: the manual remade
     "kick-make": "site_kick_make", "kick-level": "site_kick_level", "kick-more": "site_kick_more", "kick-dist": "site_kick_drive",
     "kick-xsub": "site_kick_xsub", "kick-off": "site_kick_off", "kick-preeq": "site_kick_preeq", "kick-eq": "site_kick_eq", "kick-fx": "site_kick_fx",
     "drum-snare": "d_big_snare", "drum-preset": "d_big_snare_preset", "drum-make": "snl_make", "drum-hatlab": "hl_metal",
-    "mix-levels": "x_levels", "mix-master": "m_maxout", "mix-filters": "filters", "mix-brkmix": "breakmix",
+    "mix-levels": "x_levels", "mix-brkmix": "breakmix", "mix-duck": "ducklow", "mix-master": "m_maxout", "fx-eq": "magic_eq", "fx-space": "space_dub",
     "mix-cross": "cross", "fx-chain": "n_fx", "fx-mbcomp": "c_multiband",
     "sys-midi": "m_global", "sys-setup": "setup_mode", "sys-screenfx": "fx_page", "sys-reset": "rs_reset",
 }
