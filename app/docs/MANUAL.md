@@ -1340,7 +1340,9 @@ Studio) it reads SWITCHED OFF: TURN A KNOB, its cards dim, and OFF: FX1 beside K
 Three drums play under the break with the kick, on the pattern's rows. **EDIT** pressed again on the kick opens them: **SNARE, HAT,
 CLAP** are the tabs (**SELECT**), and each has two parts under its picture (**ALGORITHM**): **SOUND**, what it is, and **SHAPE**, how it
 is cut. The picture is one hit, its lows, mids and highs in colour, a dotted line where its DECAY ends. Stopped, what you turn is
-heard, and white keys 1–4 are the kick, the snare, the hat and the clap. From SEQ, EDIT on a drum's row opens that drum.
+heard, and white keys 1–4 are the kick, the snare, the hat and the clap. Playing, you hear it where the pattern has a step of it: with
+none, the page says so under the picture, **NO SNARE IN P1: SEQ**, and SEQ is where its steps are written. From SEQ, EDIT on a drum's
+row opens that drum.
 
 ![The SNARE's SOUND: one hit, drawn large](img/drum-snare.png "SNARE, SOUND")
 ![The HAT's SHAPE: OH DECAY is the open hat's](img/drum-hat.png "HAT, SHAPE")

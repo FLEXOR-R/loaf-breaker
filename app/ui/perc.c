@@ -422,6 +422,17 @@ static void perc_picture(int32_t top)
     t[0] = 0;
     text_cat(t, pp_now(v));
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
+    for (i = pk = 0u; i < drum_bars(pat_now(), v + 1u); i++)
+        pk |= drum_bar(pat_now(), v + 1u, i);
+    if (!pk) {                           /* (what is turned here isn't heard while this pattern plays: NO SNARE IN P1: SEQ, under the wave) */
+        t[0] = 0;
+        text_cat(t, "NO ");
+        text_cat(t, PERC_VOICE_NAME[v]);
+        text_cat(t, DR_INP);
+        int_text((int32_t)pat_cur() + 1, t + text_n(t));
+        text_cat(t, WY_KICK2);
+        cv_text(4, 114, &FONT_XS, t, C_HI);
+    }
     cv_oy = 0;
 }
 static void draw_perc(const brk_status_t *st)

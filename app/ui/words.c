@@ -192,6 +192,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define DR_LAB "MADE IN THE LAB: PLAYS AS BEFORE"
 #endif
 #define DR_WHOLE "ALL THE DRUMS: GLO, RESET"
+#define DR_INP " IN P"                   /* (NO SNARE IN P1: SEQ, a drum's page while the pattern in hand has no step of it; WY_KICK2) */
 
 /* FX, SPACE, DUCK (S4) */
 #define FX_OFF "OFF: TURN A KNOB, OR SEL + FX"

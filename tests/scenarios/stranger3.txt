@@ -124,3 +124,32 @@ wait 300
 turn K4 -1
 wait 100
 expect_msg RESO / 10%
+# EDIT's drums: no step of the drum in the pattern in hand, nothing is heard of what is turned: the page says it, and where its steps are; a step
+# written, or another pattern that has one, the line goes; the pattern left while its page is up: it comes
+pg SNARE
+texts
+wait 400
+expect_text NO SNARE IN P1: SEQ
+pg PATTERN
+wait 300
+turn ALGO 2 60
+wait 200
+tapkey w4
+wait 200
+pg SNARE
+texts
+wait 600
+expect_no_text NO SNARE IN
+pg HAT
+wait 400
+expect_text NO HAT IN P1: SEQ
+pg SNARE
+wait 300
+texts
+press REC
+wait 50
+turn PRESET 1
+wait 50
+release REC
+wait 600
+expect_text NO SNARE IN P2: SEQ

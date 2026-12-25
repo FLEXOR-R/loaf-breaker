@@ -13,6 +13,9 @@
     where (`DR_WHOLE`: GLO, RESET). The white keys, stopped: 1 the kick, 2 3 4 the drums (`kp_white`). EDIT on a drum's row of SEQ opens that drum.
   - *The picture shows DECAY* (25 Dec 2026, TEST 3 played as a stranger): the wave stood on a window of 1.4 x the decay, so every DECAY drew the same wave. It has a time of its own now, 200 ms
     for the hat, 400 for the others, doubled while the hit is longer (900 at most): shorter is shorter (`draw_perc`). Scenario stranger3.
+  - *A drum the pattern doesn't play* (25 Dec 2026, the same): a new FM-1's patterns have no drum yet, so EDIT, SNARE turned while it plays was heard nowhere and nothing
+    said so. Under the picture now: NO SNARE IN P1: SEQ (`perc_picture`; every bar the drum plays, `drum_bars`), as the keys' NO KICK IN P5: SEQ (held.c). It goes
+    with the drum's first step. Scenario stranger3.
   - *SOUND's wheel begins with OWN*, an end each side, as the kick's PRESET: OWN, BREAK 1-4, the four of the engine, FLEXOR's (`PP_SN PP_HH PP_CP`), the sample
     last. OWN is the drum as it was when the wheel LEFT it (`dr_own`: the six knobs, the extras, the LAB's 24 bytes), given back to the byte at the
     left end; forgotten when the page is opened from another one, when another memory comes in hand, and by a paste. A sound picked clears that memory's LAB, as it
