@@ -60,10 +60,14 @@ expect chsty 2
 expect chaos 20
 expect cmath 5
 expect chfl 2
+texts
 wait 1500
+expect_text ODD 5, ON
 # CHAOS down to OFF: MATH goes with it; what waits then: TWIST, and SEED (ROLLS is at 0 too)
 turn K1 -10 10
+texts
 wait 100
+expect_no_text ODD 5
 expect chaos 0
 expect cmath 0
 expect chfl 0

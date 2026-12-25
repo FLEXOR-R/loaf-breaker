@@ -244,7 +244,8 @@
     WHERE those, or a style's MATH; EVERY, LENGTH, LANDS a FILL; and SHUFFLE waits for nobody: it is always a whole bar, at the bar (LENGTH and LANDS unread).
   - **SHUFFLE is the same every loop**, not a surprise: the same throw of the dice as CHAOS, so SEED changes it (heard: bar k against bar k + 2 as alike as the bare loop's).
   - MATH and SHIFT have no knob: the styles ODD METER, GLITCH, FILLS, ODD 7, ODD 3 bring them. CHAOS turned to OFF puts them out too, or an odd meter would have been left
-    playing with everything at OFF. PRINT is gone.
+    playing with everything at OFF. While it plays the page says so where ON stands: ODD 5, ON (MATH's number: an older save may have it alone, with CHAOS at OFF; one click left
+    there puts it out). PRINT is gone.
   - The line under the tabs: PRESETS: the style picked last, ON / OFF / OFF BY THE CHS KEY; on FILL when it comes: COMES: EVERY 4 BARS, COMES: THE SHR KEY, or NEVER: K2, where EVERY is OFF, or
     BY KEY with SHR on no black key (the three layers looked at).
   - The GENERATOR breaks its rules one loop in four, not one bar (brk.c's `bar` counts loops): every FM-1 plays it so since the first day, FILL 50 as it came.

@@ -1708,8 +1708,13 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
     const brk_break_t *b = brk_get_break();
     uint32_t r, i, p = pg_part(), on = (kx2.chaos[0] || kx2.chaos[1] || kx2.chaos[2]) && !chaos_off;
     const char *w = on ? "ON" : chaos_off ? OFF_CHS : "OFF";
-    char t[40] = "PRESETS: ";
+    char t[40] = "PRESETS: ", o[12] = "ODD ";
     (void)st, (void)now;
+    if (on && kx2.chaos[1]) {            /* (MATH, which no knob says: a style's, or a save's: ODD 5, ON) */
+        int_text(kx2.chaos[1], o + 4);
+        text_cat(o, ", ON");
+        w = o;
+    }
     if (p == 2u && chk_get(CHK_FILL)) {
         ch_comes(t);
         w = chk_get(CHK_FILL) == BC_SHUF ? "A WHOLE BAR" : "";
