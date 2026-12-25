@@ -1,8 +1,8 @@
-# LOAF BREAKER (20 Dec 2026, FLEXOR: "DUCK sur les basses seulement ... oui si c'est paramètrable"): MIX › DYNAMICS
-# K4 D SPARE goes on past RAISED: LOW 63, 80, 100, 125, 160, 200, 250, 315, 400. The DUCK then pushes down only the
-# break's lows under that frequency at each kick (a 12 dB split), its snares and hats left whole; the throws and the
-# drums as ever. OFF .. RAISED as before, bit for bit. ducklow_160.wav: DUCK 100 %, LOW 160, the kick's fader at 0
-# (its hits still duck): the break alone heard, its lows dipping on 1, 5, 9, 13.
+# LOAF BREAKER (20 Dec 2026, FLEXOR: "DUCK sur les basses seulement ... oui si c'est paramètrable"): DUCK's TAKES (LFO, DUCK, K3; MIX ›
+# DYNAMICS K4 D SPARE before 25 Dec 2026) goes on past NO SNARE: LOW 400, 315, 250, 200, 160, 125, 100, 80, 63. The DUCK then pushes down only the
+# break's lows under that frequency at each kick (a 12 dB split), its snares and hats left whole; the throws and the drums as ever. The others as
+# before, bit for bit. ducklow_160.wav: DUCK 100 %, LOW 160, the kick's fader at 0 (its hits still duck): the break alone heard, its lows dipping
+# on 1, 5, 9, 13.
 #   app/build/host/loaf-breaker_host tests/scenarios/ducklow.txt app/build/scenarios
 wait 4200
 # the kick on steps 1, 5, 9, 13 of its lane's four bars (as xbreed.txt)
@@ -48,31 +48,27 @@ wait 30
 key w8 up
 key w12 down
 wait 30
-tap HOME
+key w12 up
+pg LEVELS
 wait 200
-tap LFO
-wait 200
-expect mpage 0
 turn K2 -100 10
 wait 300
 expect kick_vol 0
-turn SELECT 2 10
+pg DUCK
 wait 200
-expect mpage 2
-turn K3 60 10
+turn K1 60 10
 wait 300
-turn SELECT 1 10
-wait 200
-expect mpage 3
+card K1 DUCK=100%
 expect dspare 0
-turn K4 5 10
-wait 300
-expect dspare 5
-expect_msg DUCK LOWS UNDER / 63 HZ
-turn K4 4 10
+turn K3 2 60
+wait 100
+expect dspare 13
+expect_msg DUCK TAKES / LOW 400
+turn K3 4 60
 wait 300
 expect dspare 9
-expect_msg DUCK LOWS UNDER / 160 HZ
+expect_msg DUCK TAKES / LOW 160
+card K3 TAKES=LOW_160
 shot ducklow.png
 tap PLAY
 wait 1500
@@ -80,17 +76,36 @@ expect ducklw 1
 wav ducklow_160.wav
 wait 3000
 wavstop
-turn K4 9 10
-wait 300
-expect dspare 13
-expect_msg 400 HZ
-turn K4 -9 10
+# every one of the nine, down to 63 Hz
+turn K3 -4 60
+card K3 TAKES=LOW_400
+turn K3 1 60
+card K3 TAKES=LOW_315
+turn K3 1 60
+card K3 TAKES=LOW_250
+turn K3 1 60
+card K3 TAKES=LOW_200
+turn K3 2 60
+card K3 TAKES=LOW_125
+turn K3 1 60
+card K3 TAKES=LOW_100
+turn K3 1 60
+card K3 TAKES=LOW_80
+turn K3 1 60
+card K3 TAKES=LOW_63
+expect dspare 5
+expect ducklw 1
+# RAISED (what BRK MIX raises is left), a save's: nothing split any more; NO SNARE, BREAK: neither
+mixput TAKES 4
 wait 300
 expect dspare 4
-expect_msg RAISED IN BRK MIX
-wait 300
+card K3 TAKES=RAISED
 expect ducklw 0
-turn K4 -4 10
+turn K3 3 60
+wait 300
+expect dspare 1
+expect ducklw 0
+turn K3 -1 60
 wait 300
 expect dspare 0
-expect_msg OFF: ALL DUCKED
+card K3 TAKES=BREAK

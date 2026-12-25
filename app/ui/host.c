@@ -51,6 +51,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
 #endif
     /* EDIT: the drums, BREAK */
     /* FX, LFO */
+    mx_cmd,
     /* HOME: SPLIT, CHAOS; ARP; GLO; the keys */
     /* a new FM-1 */
 };

@@ -14,12 +14,9 @@
 /* (5 Dec 2026, FLEXOR: "break mix tu peux mettre dans LFO (un onglet brk mix avec exactement le même truc) ... une
  * touche noire pour régler le FX break mix"): MIX › BRK MIX and the BMX key held, K1 KICK, K2 SNARE, K3 HAT, K4 ACTIVE
  * (app.c bmx_*, set2.ptest, bmx_b) */
-static const char *const BMX_KNOB[4] = {"KICK", "SNARE", "HAT", MFX_LAY ? "WHEN" : "ACTIVE"};
-#if MFX_LAY
-static const char *const BMX_ACT_NAME[6] = {"OFF", "KICK IN", "KICK OUT", "ALWAYS", "SN ON KICK", "SN 5+13"};
-#else
+enum { M_LV, M_BX, M_DK, M_CR, M_MA };   /* (LFO's five, ui/mixer.c) */
+static const char *mx_name(uint32_t p, uint32_t k);
 static const char *const BMX_ACT_NAME[6] = {"OFF", "KICK PLAYS", "KICK KILLED", "ALWAYS", "ON KICK", "ON 5+13"};
-#endif
 static void bmx_value(int i, char *t)
 {
     t[0] = 0;
@@ -75,14 +72,13 @@ static void bmx_turn(int i, int32_t d)
     } else
         return;
     bmx_value(i, t);
-    app_say(i == 3 ? "BRK MIX ACTIVE" : BMX_KNOB[i], t);
+    app_say(i == 3 ? "BRK MIX WHEN" : mx_name(M_BX, (uint32_t)i), t);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     changed_fx();
 }
 /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
  * OFF / 5-100 %, K2 LENGTH and K3 RETURN 2 ms .. 200 ms (XB_MS), K4 ON SNARE / SNARE + GHOST / ANY HIT / BRK MIX */
-static const char *const XB_KNOB[4] = {"AMOUNT", "LENGTH", "RETURN", "ON"};
 static const char *const XB_ON_NAME[XB_ONS] = {"SNARE", "SN+GHOST", "ANY HIT", "BRK MIX"};
 static void xb_value(uint32_t c, uint8_t i, char *t)
 {
@@ -120,7 +116,7 @@ static void xb_turn(int i, int32_t d)
     if (!(i == 0 && off_turn(0xC8u, 0u, i, d, xb_set, xb_value)))   /* (AMOUNT: the safety detent at OFF) */
         xb_set(0u, i, d);
     xb_value(0u, i, t);
-    app_say(i == 0 ? "CROSS AMOUNT" : XB_KNOB[i], t);
+    app_say(i == 0 ? "CROSS AMOUNT" : mx_name(M_CR, (uint32_t)i), t);
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -129,7 +125,6 @@ static float xb_norm(int i)
     return i == 0 ? (float)xb_amt() * 0.05f : i == 1 ? (float)xb_len() / (float)(XB_N - 1u) :
            i == 2 ? (float)xb_ret() / (float)(XB_N - 1u) : -1.0f;
 }
-static float bmx_norm(int i) { return i == 3 ? (float)bmx_act() * 0.25f : (float)bmx_lv((uint32_t)i & 3u) * 0.01f; }
 static uint32_t fx_nslots(void) { return NOVICE ? FX_EASY_SLOTS : BRK_FX_SLOTS; }
 static brk_fxslot_t *fx_sl(uint32_t k)
 {
@@ -138,6 +133,15 @@ static brk_fxslot_t *fx_sl(uint32_t k)
 static brk_fxx_t *fxx_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.fxx[k] : &set.kfxx[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static brk_mbc_t *mbc_at(uint32_t k) { return k < BRK_FX_SLOTS ? &set.mbc[k] : &set.kmbc[(k - BRK_FX_SLOTS) % BRK_KFX_SLOTS]; }
 static uint32_t fx_foc(void) { return ui.fx_focus < BRK_FX_ALL ? ui.fx_focus : 0u; }
+/* an effect that sounds: in its slot, on, not one of the two a save of BEGINNER's keeps silent (set.novice, app.c fx_apply); something goes
+ * through the chain, or will once KIL is held (its LINK FX ON) */
+static int fx_quiet(uint32_t k) { return !LB_CUSTOM && set.novice && k - 2u < 2u; }
+static int fx_lit(uint32_t k) { return fx_sl(k)->type && fx_sl(k)->on && !fx_quiet(k); }
+static int fx_some(void)
+{
+    uint32_t n = set2.kil_link & KIL_LON ? kil_link_n() : 0u;
+    return fx_lit(0u) || fx_lit(1u) || fx_lit(2u) || fx_lit(3u) || (n && fx_sl(n - 1u)->type);
+}
 static void fx_wake(void)                /* (hands: an effect 3 or 4 touched: BEGINNER's mute gone for good) */
 {
     if (set.novice && ui.page == PG_FX && !FX_KICK() && fx_foc() >= 2u)

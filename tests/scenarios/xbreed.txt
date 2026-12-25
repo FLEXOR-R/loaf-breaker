@@ -62,8 +62,8 @@ expect xbhits 16
 go BRK_MIX
 wait 300
 expect mpage 5
-turn K2 4 10
 turn K4 3 10
+turn K2 4 10
 wait 200
 expect bmsnare 139
 go CROSS

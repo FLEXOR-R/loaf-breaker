@@ -1,0 +1,125 @@
+# A SAVED PAIR ONE WORD CAN'T SAY (25 Dec 2026, S4, SPEC 2.0, 2.6): DUCK's TAKES is two saved settings (whom a kick pushes down, what it leaves
+# of the break), MASTER's FILTERS too (the break filter's kind, the drums'). What another version saved shows its own word, nothing writes it at a
+# power-on, on its page nor by its neighbours; a hand turns it away, and past the wheel's end it is found again.
+# (The numbers: `mixput`, ui/mixer.c.) KICK SWITCH, which no knob turns any more, as saved
+#   app/build/host/loaf-breaker_host tests/scenarios/mixpairs.txt app/build/scenarios
+wait 4200
+pg DUCK
+wait 200
+turn K1 10 60
+wait 100
+card K3 TAKES=BREAK
+# every pair a save can hold
+mixput TAKES 28
+card K3 TAKES=DRUMS_ONLY
+mixput TAKES 29
+card K3 TAKES=DRUMS_ONLY
+mixput TAKES 2
+card K3 TAKES=NO_HAT
+mixput TAKES 3
+card K3 TAKES=SN+HAT
+mixput TAKES 4
+card K3 TAKES=RAISED
+mixput TAKES 15
+card K3 TAKES=NO_SNARE_+D
+mixput TAKES 16
+card K3 TAKES=NO_HAT_+D
+mixput TAKES 18
+card K3 TAKES=RAISED_+D
+mixput TAKES 21
+card K3 TAKES=LOW_100_+D
+mixput TAKES 14
+card K3 TAKES=ALL
+mixput TAKES 7
+card K3 TAKES=LOW_100
+
+# the lows and the drums (LOW 100 +D), saved, off and on: the same word, the same bytes, whatever is opened or turned beside it
+mixput TAKES 21
+mixput FILTERS 11
+mixput SWITCH 2
+tap SAVE
+wait 2000
+sum keep
+reboot
+wait 4200
+expect duckwhat 1
+expect dspare 7
+expect bft 3
+expect dft 2
+expect kswitch 2
+texts
+pg DUCK
+wait 4000
+cards
+card K3 TAKES=LOW_100_+D
+sum same PAIR_SHOWN
+shot mixpairs_duck.png
+turn K1 1 60
+turn K1 -1 60
+turn K2 1 60
+turn K2 -1 60
+expect duckwhat 1
+expect dspare 7
+# to the right: the wheel's first; past its end, itself again; and round to the left
+turn K3 1 60
+card K3 TAKES=ALL
+expect duckwhat 1
+expect dspare 0
+turn K3 1 60
+card K3 TAKES=BREAK
+turn K3 10 20
+card K3 TAKES=LOW_63
+turn K3 1 60
+card K3 TAKES=LOW_100_+D
+expect duckwhat 1
+expect dspare 7
+turn K3 -1 60
+card K3 TAKES=LOW_63
+turn K3 1 60
+card K3 TAKES=LOW_100_+D
+# left on ALL, another page and back: what the hand chose
+turn K3 1 60
+card K3 TAKES=ALL
+pg CROSS
+wait 200
+pg DUCK
+wait 200
+card K3 TAKES=ALL
+expect duckwhat 1
+expect dspare 0
+
+# FILTERS: the break's RESO, the drums' SOFT
+texts
+pg MASTER
+wait 4000
+cards
+card K3 FILTERS=RESO/SOFT
+shot mixpairs_filters.png
+turn K4 1 60
+turn K4 -1 60
+turn K2 1 60
+turn K2 -1 60
+expect bft 3
+expect dft 2
+turn K3 1 60
+card K3 FILTERS=CLASSIC
+expect bft 0
+expect dft 0
+turn K3 1 60
+card K3 FILTERS=SMOOTH
+expect bft 1
+expect dft 1
+turn K3 2 60
+card K3 FILTERS=RESO
+turn K3 1 60
+card K3 FILTERS=RESO/SOFT
+expect bft 3
+expect dft 2
+mixput FILTERS 1
+card K3 FILTERS=SMTH/CLAS
+turn K3 -1 60
+card K3 FILTERS=RESO
+expect bft 3
+expect dft 3
+# KICK SWITCH: nothing here has touched it
+expect kswitch 2

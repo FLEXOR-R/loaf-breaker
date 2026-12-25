@@ -155,6 +155,8 @@ risereturn
 chaosplus
 drumkill
 filters
+mixtabs
+mixpairs
 drum909
 hatopen
 speaker

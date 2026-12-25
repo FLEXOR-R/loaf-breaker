@@ -6,6 +6,12 @@
 wait 4200
 turn K1 1
 wait 300
+# (an effect on: LEVELS' FX fader waits for one, NO EFFECT ON)
+pg FX1
+wait 200
+turn K1 1
+wait 200
+expect fx_on 1
 pg LEVELS
 wait 4000
 expect fxwet 100
@@ -100,7 +106,7 @@ wait 100
 expect fxwet 100
 
 # FX's own page: the effect in hand off, on; the chain never
-pg FX1
+pg FX2
 wait 200
 expect fx_on 0
 turn PRESET 2 60
@@ -114,7 +120,7 @@ release SEL
 wait 200
 expect fxmute 0
 expect fx_on 0
-at FX1
+at FX2
 press SEL
 wait 60
 tap FX
@@ -134,7 +140,7 @@ expect sel_lock 1
 tap FX
 wait 200
 expect fxmute 0
-at FX1
+at FX2
 tap SEL
 wait 600
 expect sel_lock 0
