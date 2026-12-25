@@ -100,7 +100,7 @@ static const char *const BP_SAY[1] = {"HOW THE BREAK STRETCHES AND CHANGES"};
 
 /* FX, LFO (S4) */
 #define FX_NONE "PRESETS PUTS AN EFFECT HERE"
-#define FX_KEPT "FROM YOUR SAVE: STILL THERE, STILL PLAYS"   /* (an effect the wheel no longer has) */
+#define FX_KEPT "FROM YOUR SAVE: IT STILL PLAYS"   /* (an effect the wheel no longer has) */
 static const char *const FX_SAY[BRK_NFXT] = {   /* (by what is in the slot: the door's own .say follows its four) */
     [FXT_DRIVE] = "PUSHED AND CLIPPED", [FXT_CRUNCH] = "FEWER BITS, A LOWER RATE", [FXT_EQ] = "LOW, MID, HIGH",
     [FXT_MBCOMP] = "THREE BANDS HELD TIGHT", [FXT_EMPTY] = FX_NONE, [FXT_FILTER] = FX_KEPT, [FXT_PUNCH] = FX_KEPT, [FXT_FLANGER] = FX_KEPT,
@@ -188,8 +188,8 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 
 /* FX, SPACE, DUCK (S4) */
 #define FX_OFF "OFF: TURN A KNOB, OR SEL + FX"
-#define FX_KILON "ON WHILE THE KIL KEY IS HELD"   /* (KIL's LINK TO: this slot is that key's) */
-#define FX_KILOFF "OFF BY THE KIL KEY"
+#define FX_KILON "ON WHILE KIL IS ON"    /* (KIL's LINK TO: this slot is that key's) */
+#define FX_KILOFF "OFF WHILE KIL IS ON"
 static const char *const SP_NAME[9] = {"OFF", "ROOM", "HALL", "DUB", "SNARE ROOM", "SNARE DUB", "KICK HALL", "HAT DUB", "YOURS"};
 static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "ON ITS KICKS", "ON ITS HATS"};
 #define SP_OFF "OFF: TURN PRESETS, ECHO OR REVERB"

@@ -103,3 +103,57 @@ release SEL
 wait 200
 expect_msg FLANGER / SEL + REC: BACK
 expect fxlit 3
+
+# KIL's LINK TO (that key held, K4; K3 ON with the kicks out, or OFF with them): it has the last word on its slot, and the page says when it
+# plays, its cards dim or lit as it is heard
+fxold 1 DRIVE
+go PERFORM
+tap PLAY
+wait 600
+key b10 down
+wait 100
+turn K4 1 60
+wait 100
+expect killink 1
+key b10 up
+wait 600
+pg FX1
+wait 4000
+texts
+expect fxlit 3
+wait 200
+expect_no_text KIL IS ON
+key b10 down
+wait 700
+expect kilfx 1
+expect fxlit 2
+expect_text OFF WHILE KIL IS ON
+key b10 up
+wait 600
+texts
+expect fxlit 3
+wait 200
+expect_no_text KIL IS ON
+go PERFORM
+key b10 down
+wait 100
+turn K3 1 60
+wait 100
+key b10 up
+wait 600
+pg FX1
+wait 4000
+texts
+expect fxlit 2
+wait 200
+expect_text ON WHILE KIL IS ON
+key b10 down
+wait 700
+texts
+expect fxlit 3
+wait 200
+expect_no_text KIL IS ON
+key b10 up
+wait 100
+tap PLAY
+wait 300

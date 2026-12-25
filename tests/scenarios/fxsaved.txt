@@ -27,7 +27,7 @@ expect_text FLANGER
 expect_text REVERB
 expect_text DELAY
 expect_text SPACE
-expect_text STILL THERE
+expect_text IT STILL PLAYS
 wait 4000
 card K1 CUTOFF=210HZ
 card K3 MODE=BP
@@ -35,7 +35,7 @@ sum keep
 texts
 turn SELECT 1
 wait 300
-expect_text STILL THERE
+expect_text IT STILL PLAYS
 wait 4000
 card K1 RATE=0.14HZ
 turn SELECT 1
