@@ -41,3 +41,63 @@ wait 200
 tap PLAY
 wait 2500
 tap PLAY
+
+# SEL + REC takes back, within 4 s, what it did on THIS kick: another one come in between (SEL + PRESETS on PERFORM; a pattern's own) has its own
+# effect as it comes, never the first kick's (25 Dec 2026, S4)
+tap EDIT
+wait 300
+turn ALGO -1 10
+wait 100
+at KICK_FX 0
+expect kfxt0 3
+expect kfxp0 55
+tap HOME
+wait 200
+press SEL
+wait 60
+turn PRESET 1 30
+wait 60
+release SEL
+wait 200
+tap EDIT
+wait 200
+at KICK_FX 0
+turn PRESET -9 10
+turn PRESET 1 10
+turn K1 4 10
+expect kfxt0 3
+expect kfxp0 43
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 60
+expect kfxp0 35
+tap HOME
+wait 100
+press SEL
+wait 60
+turn PRESET -1 30
+wait 60
+release SEL
+wait 100
+tap EDIT
+wait 100
+at KICK_FX 0
+expect kfxp0 55
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 60
+expect kfxt0 3
+expect kfxp0 35
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 60
+expect kfxp0 55

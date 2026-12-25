@@ -928,13 +928,14 @@ static void fx_new(uint32_t k, uint32_t t, int mem)   /* effect t in slot k: as 
 /* PRESETS: the effect of the slot in hand, on at once: EMPTY DRIVE CRUNCH EQ COMP, and, past either end, the one this slot was saved with when
  * the wheel no longer has it (MFX_HID). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
  * a slot, the kick's two the kick's; forgotten at a power-on, a restore, a RESET) */
-static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, 1 the chain's, 1 + the kick's number) */
+static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, else whose: fx_of) */
+static uint8_t fx_of(void) { return (uint8_t)(1u + (FX_KICK() ? set.kslot : 0u)); }   /* (the chain's, or this kick's) */
 static void fx_type_turn(int32_t d)
 {
     static const uint8_t W[BRK_NFXT] = {FXT_EMPTY, FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP, FXT_FILTER, FXT_PUNCH, FXT_FLANGER, FXT_RING,
                                         FXT_TREMOLO, FXT_REVERB, FXT_DELAY, FXT_TAPE, FXT_CLIP};
     uint32_t k = fx_foc(), hid = MFX_HID | MFX_OFF | (FX_KICK() ? 1u << FXT_REVERB | 1u << FXT_DELAY : 0u), i, j, own;
-    uint8_t of = (uint8_t)(FX_KICK() ? 1u + set.kslot : 1u);
+    uint8_t of = fx_of();
     brk_fxslot_t *sl = fx_sl(k);
     fx_all_t *w = &fx_was[k].a;
     char nm[16] = "KICK FX1";
@@ -966,7 +967,7 @@ static void fx_type_turn(int32_t d)
 }
 
 /* SEL + REC: the effect in hand as it came, forgotten as it was; again within 4 s: as it was */
-static struct { fx_all_t a; uint32_t t; uint8_t slot; } fx_undo;
+static struct { fx_all_t a; uint32_t t; uint8_t slot, of; } fx_undo;
 static void fx_reset(void)
 {
     uint32_t k = fx_foc(), t = fx_sl(k)->type;
@@ -975,13 +976,14 @@ static void fx_reset(void)
         foot_say(FX_NONE);
         return;
     }
-    if (fx_undo.t && plat_ms() - fx_undo.t < 4000u && fx_undo.slot == k && fx_undo.a.sl.type == t) {
+    if (fx_undo.t && plat_ms() - fx_undo.t < 4000u && fx_undo.slot == k && fx_undo.of == fx_of() && fx_undo.a.sl.type == t) {
         fx_copy(k, &fx_undo.a, 1);
         fx_undo.t = 0u;
         app_say(fx_name(k), "BACK");
     } else {
         fx_copy(k, &fx_undo.a, 0);
         fx_undo.slot = (uint8_t)k;
+        fx_undo.of = fx_of();            /* (a pattern can bring another kick in those 4 s) */
         fx_undo.t = plat_ms() | 1u;
         fx_new(k, t, 0);
         fx_sl(k)->on = on;
