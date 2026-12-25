@@ -204,6 +204,9 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_808 "808 SETS IT: ATTACK, PUNCH"
 #define K_OFF "SWITCHED OFF: TURN A KNOB"   /* (by 0.9.138's CPU page, or by a key the layout no longer has: a turn alone puts it back) */
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
+#if LAY_CPU
+#define K_VOICE "THE VOICE ALWAYS PLAYS: K4"
+#endif
 
 /* the drums, the break (S3) */
 #if LAY_NO_LAB

@@ -458,6 +458,10 @@ static const char *kp_wait(uint32_t p, uint32_t k)
         return K_808;
     if (kp_clean(a))
         return K_CLEAN;
+#if LAY_CPU
+    if (a == K_(47, 2) && co_stage() == KICK_CO_VOICE)
+        return K_VOICE;                  /* (SYSTEM's ON / OFF: the voice itself has none) */
+#endif
     if (((a - K_(46, 1) < 4u && a != K_(46, 2)) || a == K_(16, 2)) && klab.cur.src && !co_off(KICK_CO_STACK) && KICK_TERROR(kmem_at(klab.cur.src - 1u)))
         return 0;                        /* (the WAVE is heard in STACK's attack, by that kick's own DISTO) */
     if ((i = of_a(a)) != 0) {

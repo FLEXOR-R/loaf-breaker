@@ -755,7 +755,7 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                         printf("  silent %s %u%s%s K%u %s=%s (%u.%u)\n", ROW[r].tab, q, p == KD_MORE ? " " : "", p == KD_MORE ? MR_NAME[m] : "", k + 1u, c, v[0][k],
                                kp_addr(p, k) >> 2, (kp_addr(p, k) & 3u) + 1u);
                     nh_n += hint != 0;
-                    no += w && !hint;
+                    no += w && !hint && !(ROW[r].door == D_KP && kp_addr(p, k) == K_(47, 2));   /* (SYSTEM's, the CUSTOMs' own: N is for both) */
                     if ((w && !hint) == ok) {
                         bad++;
                         printf("  turnall %s %u%s%s K%u %s=%s: %s%s\n", ROW[r].tab ? ROW[r].tab : "FX", q, p == KD_MORE && ROW[r].door == D_KP ? " " : "",
