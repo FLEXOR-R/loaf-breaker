@@ -17,7 +17,7 @@ by building the image with it out, one at a time over every UI function the opti
 with a body, the largest first), kept when the image got smaller with the ones before it: -1,408 B, the same code
 otherwise (main loop only: never one the audio path, the second core or the RAM code reaches; never a per-pixel or
 per-bit helper: ac_bit, -32 B, left inlined in the splash's decoder). A name no longer in the code does nothing; with
-the code changed a lot, measure again (the image with and without each). 18 Dec 2026 (room2): the 487 the optimiser
+the code changed a lot, measure again. 18 Dec 2026 (room2): the 487 the optimiser
 inlined, each out alone, then the nine that shrank the image added one at a time: brk_mb_db24 .. draw_vinyl, -256 B
 (brk_mb_knee_db and draw_fx left: with the others they gained nothing).
 
@@ -27,6 +27,12 @@ app/ that shrank the image let in one at a time, kept while it shrank: -976 B (f
 safe_main ota_stage_head restore_rx, never tried together; snl_turn, edx_view, co_picture, ovl_order_fix,
 pad_knob_turn, poly_row_turn and wipe_step gained nothing with the others). Main loop only, as OUT_TOO.
 
+Both lists measured again on 25 Dec 2026 (the next LOAF BREAKER, its pages' doors in; kpx_at, k2_at and kme_at, which find a kick's
+settings, had been copied into every page of the KICK): each of the 411 functions the optimiser copies or a list lets in, the other way
+round and alone, on this unit's own object (many a build: those whose callers have nothing in common), then the winners one at a time
+from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
+size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both.
+
   size_pass.py IN.ll OUT.ll [UNIT]
 """
 import os
@@ -34,20 +40,23 @@ import re
 import sys
 from pathlib import Path
 
-ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|\w*fault\w*)$")
+ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
 DEF = re.compile(r"^define [^@]*@([\w.$]+)\(.*?(#\d+)[^{]*\{\s*$")
 REF = re.compile(r"@([\w.$]+)")
 CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-OUT_TOO = {"edx_sysex", "draw_wave", "edx_vedit", "chain_picture", "draw_help", "chain_land", "ctl_input", "edx_bank",
-           "chain_poll", "fx_slice_col", "bk_more_turn", "fx_reset", "bk_more_value", "bmx_from_fx", "bch_bars_of",
-           "kfx_mem_put", "seq_rows", "rst_confirm", "chaos_print", "clk_mul", "sl_kick", "kx2_at", "fxm_f",
-           "brk_mb_db24", "chain_name", "apply_flush", "sv_dim", "draw_perc_big", "draw_split", "draw_vinyl"}
-LEFT_IN = {"xl_turn", "klab_turn", "co_turn", "edx_rgb", "kx2_turn", "lu_turn", "ms_turn", "mutate", "wv_turn",
-           "x_knob_turn", "draw_pe", "mb_knob_turn", "notes_ch_turn", "ovl_step", "slx_knob_turn", "chain_turn",
-           "keq_turn", "kick_cards", "perc_cards", "co_poll", "lu_picture", "xb_turn"}
+OUT_TOO = {"ag_ps", "apply_flush", "bch_bars_of", "bk_more_turn", "bk_more_value", "bmx_from_fx", "brk_mb_db24",
+           "chain_len16", "chain_name", "chain_picture", "chain_poll", "co_put", "ctl_input", "ctl_midi", "dk_pic",
+           "draw_help", "draw_vinyl", "draw_wave", "edx_bank", "edx_sysex", "edx_vedit", "ext_fit", "fx_mem_put", "fx_reset",
+           "fxm_f", "intro_leds", "k2_at", "kfx_mem_put", "kick_hc", "kick_part_name", "kk_tile", "kme_at", "kpx_at",
+           "kv_sig_now", "kwv_at", "kx2_at", "lu_turn", "mx_pic", "pg_chips", "play_why", "rain_frame", "rst_confirm",
+           "seq_rows", "serato_col", "sk_set_norm", "sv_dim", "wk_unpack"}
+LEFT_IN = {"chain_land", "co_poll", "co_turn", "draw_mset", "draw_pe", "edx_model", "edx_page", "edx_rgb", "keq_turn",
+           "klab_turn", "kp_over", "kpre_turn", "kx2_turn", "lu_picture", "mb_knob_turn", "mr_walk", "ms_turn", "mutate",
+           "ovl_order_fix", "page_cards", "perc_picture", "poly_row_turn", "poly_strip", "scene_turn", "seq_rotate",
+           "sl_kick", "slx_knob_turn", "tap_tempo", "wv_turn", "x_knob_turn", "xb_turn", "xl_turn"}
 
 
 def app_names():
