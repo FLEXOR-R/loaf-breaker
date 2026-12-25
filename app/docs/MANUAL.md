@@ -646,12 +646,12 @@ K4 **HIT**: CLICK, in the dirt; or, laid over the finished kick and heard whatev
 break's own kick or snare.
 
 **MAKE: a whole kick from two lists**, all as loud as the one you came from. K1 **BASE** is what sounds: 909, OLDSKOOL, TERROR, LOW, GRIT,
-KNOCK, 808, DEEP, REESE, MOTOR, GROWL, GRAVEL. K2 **DIRT** is what is done to it: CLEAN, BLAST, FAT, SOLID, HAVEN, HEAVY, ROAR, ROUGH, LIVE,
+KNOCK, 808, DEEP, REESE, MOTOR, GROWL, GRAVEL. K2 **DIRT** is what is done to it: CLEAN, BLAST, FAT, SOLID, HAVEN, HEAVY, ROAR, ROUGH, DRIVEN,
 HARD, FILTH, SHORT. K3 **TONE** goes from DARK to RAW. K4 **DICE**: right, another throw; left, the one before, back to where you
 started. Either list back on OWN, and that half is yours again. What it makes is an ordinary kick: change anything.
 
 On a new FM-1, KICK 1–11 are the ready ones and 12–20 nine of these, their low end there until the next kick: 12 LOW + HARD, 13 808 +
-FILTH, 14 TERROR + LIVE, 15 GRIT + HARD, 16 REESE + HARD, 17 MOTOR + HAVEN, 18 GROWL + HARD, 19 GRAVEL + SOLID, 20 DEEP + HARD.
+FILTH, 14 TERROR + SOLID, 15 GRIT + HARD, 16 REESE + HARD, 17 MOTOR + HAVEN, 18 GROWL + HARD, 19 GRAVEL + SOLID, 20 DEEP + HARD.
 
 ![PRESET, LEVEL: the twenty kicks, each as loud as it comes out](img/kick-level.png "PRESET, LEVEL")
 ![PRESET, MORE: STACK, another kick's attack on this one](img/kick-more.png "PRESET, MORE")

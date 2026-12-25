@@ -80,7 +80,7 @@ wait 100
 turn K1 17 60
 turn K3 20 60
 wait 4500
-card K1 X_FREQ=125HZ
+card K1 X_FREQ=145HZ
 shot site_kick_xsub.png
 # EQ: before the dirt, between DRIVE and DISTO, after the dirt; the band in hand lit
 pg EQ 0

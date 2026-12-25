@@ -90,8 +90,8 @@
   - P's second part MAKE (ui/make2.c): K1 BASE, K2 DIRT: two lists (tools/make_kicks.json -> make2_tab.h by tools/make_kicks.py),
     the kick's OWN at the left end, any BASE through any DIRT as loud as the kick it came from (MK_TRIM, measured at 230 BPM; the
     six kicks made last keep their OWN); BASE 909 OLDSKOOL TERROR GRONDE BETON HAMMER BOMB DEEP REESE MOTOR GROWL GRAVEL, DIRT
-    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT KICK 12 TERROR FILTH SHOT, chosen by measure among 48 and 35 (plain words
-    since 24 Dec: LOW GRIT KNOCK 808, FAT SOLID HEAVY ROUGH LIVE HARD SHORT, kick-menu.md; nobody has listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
+    CLEAN BLAST GRAS BETON HAVEN SLEDGE ROAR BRUT (FLEXOR's kick 12's: out on 25 Dec) TERROR FILTH SHOT, chosen by measure among 48 and 35 (plain words
+    since 24 Dec: LOW GRIT KNOCK 808, FAT SOLID HEAVY ROUGH HARD SHORT, and DRIVEN in the place of the one that was theirs, kick-menu.md; nobody has listened yet: FLEXOR to say; the nearest two of a list 17-22 % apart, 26 on average); K3 DARK / RAW; K4 DICE (a throw is a
     number: left gives back the one before, 0 the kick as it came; FLEXOR: "j'aime pas trop trop la notion de hasard ... mais
     implémente le dans la custom").
   - Freed knobs put to use: DIST › SCREAM K2 HIT, K3 FADE, K4 TAME (its LOW, TONE, FIZZ did nothing); GLUE K4 LAST (the finished
@@ -448,9 +448,9 @@
   BPM, in the simulator (nobody's ear): its SUB's weakest wave, from 100 ms after the hit to 40 ms before the next kick, no more than 6.5 dB under the SUB of its
   first 60 ms; the hit within 20 dB of the tail; a tail that moves; no two within 30 % of one another by their pictures (the built-in TERROR and TERROR + HARD:
   8 %, out for it). FLEXOR's kept and own kicks, measured the same way, stay over -1.3 and 16.7 dB, their second series over -4.8.
-  - 12 LOW + HARD (34 Hz), 13 808 + FILTH (33), 14 TERROR + LIVE (42), 15 GRIT + LIVE (38), 16 REESE + HARD (50), 17 MOTOR + HAVEN (45), 18 GROWL + HARD (41),
+  - 12 LOW + HARD (34 Hz), 13 808 + FILTH (33), 14 TERROR + SOLID (42), 15 GRIT + HARD (38), 16 REESE + HARD (50), 17 MOTOR + HAVEN (45), 18 GROWL + HARD (41),
     19 GRAVEL + SOLID (41), 20 DEEP + HARD (76 and 38). The SPEC's list had 12 LOW + LIVE (bare at 160 its SUB falls 7 dB), 14 TERROR + ROAR and 15 GRIT + ROAR
-    (bare, nothing behind the hit: 22 to 29 dB under it), 20 TERROR + LIVE (KICK 14 now). The weakest that stay: 18 and 20 bare at 160 (-5.4, -5.0 dB).
+    (bare, nothing behind the hit: 22 to 29 dB under it), 20 TERROR + LIVE. The weakest that stay: 18 and 20 bare at 160 (-5.4, -5.0 dB).
   - Each has 6 dB more TRIM than MAKE gives it, taken back by THIS KICK: pushed into the first limiter the hit is held and the SUB behind it comes nearer (at
     THIS KICK -4 alone the hit stood 3 dB higher over it: the mix's last limiter no longer pressed on it).
   - `FL`, THIS KICK by hand: by AUTO GAIN's ear (LEVEL's bars) the twenty are 13 dB apart without it, 1 dB with it at 170 BPM, a new FM-1's tempo, 1.5 to 3 at
@@ -463,18 +463,21 @@
     32 %). Every kick 1 dB louder (`FL`; "il faudrait vraiment que le kick soit l'élément principal", 17 Dec): the plain 909 and TECHNO were at THIS KICK's end, +6,
     already, so they have 2 dB more TRIM too (what it changes of them is 27 and 34 dB under them). The twenty: 1 dB apart at 170 BPM, 1.5 at 175, 2 to 2.5 at 180
     to 230. KICK 13 isn't the same at each hit (its reading goes from 85 to 88 with the beats heard): 1 dB under the middle.
-  - **25 Dec 2026 (S6, FLEXOR's five for everybody, not on yet)**: `LAY_HIS_KICKS` (app/lb_layout.h) at 1 puts BULLDOZER, MOTOR 16, RAW GROWL, MOTOR 32 and MOTOR 8
-    in a new FM-1's KICK 12, 13, 16, 19, 20 (no scene and no drop names these), 668 B more; 0 until FLEXOR has said that everybody may have them. Their settings
-    are NOT in the repository (public) until then, and the switch at 1 stops the build and says so: tools/make_kicks.json's "kept", written into ui/make2_tab.h by
-    tools/make_kicks.py, put on by make2.c `mk_kept`, with the scenario `hiskicks`: one patch, kept apart by the main session. Each is the same samples as on the BLACK with
-    their save (its KICK 1, 2, 7, 3, 4, HQ off, THIS KICK apart: 508,000 samples of 175 BPM four to the floor, none differs); no TRIM on them, THIS KICK -4 -3
-    -4 -3 -2 brings them beside the other fifteen (1.5 dB apart at 175 BPM). To turn it on: that patch, the switch, and `hiskicks` in `factnine`'s place in
-    tests/ci_list.txt and ci_custom.txt.
-- **Which test kicks become presets: FLEXOR's to decide** (25 Dec 2026, FLEXOR: "Pour tous les kicks des tests fais moi une page d'écoute que je décide si on en rajoute en
-  préset ou non mais je prendrai la décision"). Private page "Kicks en preset", https://claude.ai/artifact/StdUve2TMN4YxdkU3BsM4f (slug d1a9e19a-e14c-4b40-be92-9ba0adddbb94):
-  41 kicks in five groups (their five yes; the second series and its three spares; the new SUBs' ten; the first series' seven others; KICK 12 to 20 of a new FM-1), and the
-  eleven of SOUND's PRESET wheel to compare. Each alone or under UPDOWN 165, at 160 and 230 BPM (BREAK TIME HALF there), recorded from this branch's simulator at VERSION 9,
-  THIS KICK set so that all come out within 0.5 dB by AUTO GAIN's ear. **Their answers: its store, collection `choix`, a document a kick, `v` "preset" or "non" ("" undecided),
-  `mot` their word. None was put in for them; nothing goes into the wheel without a "preset" there.** The settings are beside the page, `reglages.json` (28 `kbytes` lines a
-  kick and its THIS KICK): private, so in the repository only the ones they say yes to. To do then: new presets at the END of the table (a saved number never moves), about
-  130 B each (14,248 B free on the public build), volumes as the page's, the manual, a scenario, a new VERSION on both cards. Names are working names.
+- **NO KICK OF FLEXOR'S IN ANYTHING PUBLIC** (25 Dec 2026, FLEXOR: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks, on s'est mal compris la
+  dessus le but c'était de trouver des sonorités mais pas de les servir toutes prêtes"). Their own twenty, the ones made for them on the listening pages (first and second series,
+  the SUBs' examples), whole or nearly: not in the firmware, the site, the VSTs, nor as numbers in this repository, which is public (a test's included). What the listening pages
+  were for: the engine's sonorities (a SUB mode, a drive), which everybody has as settings. Never propose one of theirs as a preset again. The page "Kicks en preset" is for
+  listening only.
+  - *What was found and taken out, VERSION 10*. The released 0.9.137 had none but the two they asked for by name in November (TERROR, "rajoute aux presets le kick que je viens
+    juste de ces réglages", and SPINE, its variant: PRD A-54i; they stay unless FLEXOR says otherwise). On this branch: MAKE's DIRT LIVE was their kick 12's dirt (19 of its 22
+    settings), so a new FM-1's KICK 14 was nearly that kick; FILTH, SHORT and ROUGH were built over it, FAT, ROAR and BLAST had its PRE EQ; the test kickreach had the settings of
+    twenty-two test kicks; the switch LAY_HIS_KICKS (their five for everybody) with its code. All out.
+  - *The DIRTs now*: the same places and characters, each on a body of its own (DRIVE, DISTO, PRE EQ, KICK EQ), none with more than two values that only a kick of theirs has;
+    LIVE's place is DRIVEN, DRIVE 85 and nothing after it (the built-in ROTTERDAM's), as far from its neighbours as they are from one another. SOLID's PRE EQ widths moved by a
+    hair. TRIM measured again for those eight columns at 230 BPM (-8.7 to -5.7 LUFS at the output over the 84 pairs, the old table's spread; ROAR, ROUGH,
+    FILTH and SHORT brought down to where AUTO GAIN's ear had the old ones: more TRIM only pressed the limiter). MAKE's recipes are seen by none of FLEXOR's saves: a kick
+    made keeps its settings.
+  - *KICK 14 is TERROR + SOLID* (nearest of theirs 6.6, where two of theirs are 7.2 apart in the middle; TERROR + DRIVEN was 4.5), KICK 13 808 + the new FILTH (6.1). The nine pass
+    the SUB's rule both ways (weakest wave -4.7 dB, KICK 16 bare), the twenty are as loud as one another as before. By measure: nobody has listened yet.
+  - *kickreach's kicks* are nobody's now: pairs of MAKE's with settings drawn at random over them, every setting the old ones used in two at least.
+  - The git history still has them (perso/next from 24 Dec: the test; dev from 22 Dec: LIVE's recipe, compiled out of the public TEST): purged only if FLEXOR says so.

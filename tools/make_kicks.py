@@ -3,9 +3,8 @@
 """MAKE's two lists (KICK > P > MAKE, app/ui/make2.c; 22 Dec 2026): a kick in two halves, its BASE (what makes the sound) and
 its DIRT (what is done to it), each a few settings by name, as the simulator's `kset` takes them; every other setting of that
 half is 0. And TRIM: each pair's gain, half dBs, so that every pair is as loud (measured by the kick lab's bench, K-weighted).
-And "kept", whole kicks written the same way, both halves and NOTE, ROLL SUB and AIR: the five FLEXOR kept on 24 Dec 2026 (their
-listening page's K01 K02 K07 K03 K04), a new FM-1's KICK 12 13 16 19 20 once app/lb_layout.h's LAY_HIS_KICKS is 1. That list isn't in the
-repository, which is public, until they have said that everybody may have these: without it the table is left out, and the switch at 1 says so.
+Nothing in them is a kick of FLEXOR's: no setting that only their own kicks have (25 Dec 2026: "Il ne faut pas que mes kicks soient dans
+les versions publiques ce sont mes kicks"; docs/notes/kick-sound.md).
 Their NAMES are the first two lines of make_kicks.json, in the lists' order: change a line, run this, and nothing saved moves (24 Dec
 2026, FLEXOR: plain words a hardcore producer uses for a sound; a BASE is called by the part that makes it, a DIRT by how it sounds;
 8 letters, no name in both). SUB's, PUNCH's and HIT's: app/ui/kick2.c K2_MODE.
@@ -47,9 +46,7 @@ FIELDS = {   # the setting's name: its id in make2.c
     'grit.fa': 'MKD_GFA', 'grit.fb': 'MKD_GFB', 'grit.wet': 'MKD_GWET', 'click.fx': 'MKD_CFX', 'click.fa': 'MKD_CFA',
     'click.fb': 'MKD_CFB', 'click.wet': 'MKD_CWET',
     # (SCREAM's other three: SUB KEEP, SCREAM, PUSH)
-    't2.sub': 'MKD_S2SUB', 't2.scream': 'MKD_S2BRI', 't2.push': 'MKD_S2PSH',
-    # (a whole kick's, in neither half)
-    'lab.note': 'MKH_NOTE', 'src.roll': 'MKH_ROLL', 'src.air': 'MKH_AIR'}
+    't2.sub': 'MKD_S2SUB', 't2.scream': 'MKD_S2BRI', 't2.push': 'MKD_S2PSH'}
 
 
 def val(name, v):
@@ -70,26 +67,6 @@ def half(items, names, kind):
             if val(k, v) != (50 if f[:5] == 'MKD_E' and f[5:].isdigit() else 0):   # (what is not said: 0, the KICK EQ's 50)
                 out.append((f, val(k, v)))
         at.append(len(out) * 2)
-    return out, at
-
-
-def nothing(f):
-    return 50 if f[:5] == 'MKD_E' and f[5:].isdigit() else 0
-
-
-def kept(kicks):
-    """whole kicks: first what most of them have, a setting there only if that takes fewer bytes, then each one's own"""
-    ks = [{FIELDS[k]: val(k, v) for k, v in it['set'].items()} for it in kicks]
-    common = {}
-    for f in [f for f in FIELDS.values() if any(f in k for k in ks)]:
-        has = [k.get(f, nothing(f)) for k in ks]
-        c = max(sorted(set(has)), key=has.count)
-        if c != nothing(f) and 1 + sum(v != c for v in has) < sum(v != nothing(f) for v in has):
-            common[f] = c
-    out, at = list(common.items()), [2 * len(common)]
-    for k in ks:
-        out += [(f, k.get(f, nothing(f))) for f in FIELDS.values() if k.get(f, nothing(f)) != common.get(f, nothing(f))]
-        at.append(2 * len(out))
     return out, at
 
 
@@ -132,14 +109,6 @@ def main():
         o.append('static const uint8_t MK_%s[] = {%s};' % (n, ', '.join('%s, %du' % c for c in cells)))
         o.append('static const uint16_t MK_%s_AT[%d] = {%s};' % (n, len(at), ', '.join('%du' % x for x in at)))
     o.append('static const int8_t MK_TRIM[%d][%d] = {%s};' % (len(bn), len(kn), ', '.join('{%s}' % ', '.join(map(str, r)) for r in trim)))
-    o.append('#if LAY_HIS_KICKS                        /* (what the five have in common, then each one\'s own, by MK_KEPT_AT) */')
-    if d.get('kept'):
-        cells, at = kept(d['kept'])
-        o.append('static const uint8_t MK_KEPT[] = {%s};' % ', '.join('%s, %du' % c for c in cells))
-        o.append('static const uint16_t MK_KEPT_AT[%d] = {%s};' % (len(at), ', '.join('%du' % x for x in at)))
-    else:
-        o.append('#error "LAY_HIS_KICKS: make_kicks.json has no list named kept (docs/notes/kick-sound.md, 25 Dec 2026)"')
-    o.append('#endif')
     open(sys.argv[1], 'w').write('\n'.join(o) + '\n')
 
 

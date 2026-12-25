@@ -12,31 +12,18 @@
  * kick over the break): the plain 909 and TECHNO, two round waves, have THIS KICK at its end, +6, and 2 dB more TRIM */
 #define FACT_KM2 (LB_KM2 && LB_AG)
 #if FACT_KM2
-static const uint8_t FK[9] = {0x4Au, 0x7Bu, 0x39u, 0x5Au, 0x9Au, 0xA5u, 0xBAu, 0xC4u, 0x8Au};
+static const uint8_t FK[9] = {0x4Au, 0x7Bu, 0x34u, 0x5Au, 0x9Au, 0xA5u, 0xBAu, 0xC4u, 0x8Au};
 static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its volume, FX1, FX2 and knobs' functions kept (RESET, THIS KICK) */
 {
-#if LAY_HIS_KICKS
-    static const uint8_t HK[9] = {1, 2, 0, 0, 3, 0, 0, 4, 5};   /* (FLEXOR's kept ones, in the places no scene and no drop names: as they are, no TRIM) */
-    static const uint8_t FR[9] = {84, 83, 81, 82, 85, 81, 77, 83, 81};
-    static const int8_t FL[KICK_MEMS] = {6, -3, 6, -3, -2, 2, -3, 2, -3, -2, 2, -4, -3, -2, -3, -4, -2, 0, -3, -2};
-#else
-    static const uint8_t FR[9] = {82, 87, 81, 82, 86, 81, 77, 85, 84};   /* how loud AUTO GAIN hears them (170 and 230 BPM; ag_made's, as good
+    static const uint8_t FR[9] = {82, 88, 81, 82, 86, 81, 77, 86, 84};   /* how loud AUTO GAIN hears them (170 and 230 BPM; ag_made's, as good
                                           * as heard until each has played: LEVEL's twenty bars there, AUTO GAIN right at once) */
     static const int8_t FL[KICK_MEMS] = {6, -3, 6, -3, -2, 2, -3, 2, -3, -2, 2, -2, -5, -2, -3, -5, -2, 0, -4, -4};
-#endif
     kick_mem_go(k);
     kpre_is(kmem_pre(k));
     if (k > 10u) {
-#if LAY_HIS_KICKS
-        if (HK[k - 11u])
-            mk_kept(HK[k - 11u] - 1u);
-        else
-#endif
-        {
-            ag_ps(k)->old[3] = 0u;       /* (its TRIM the pair's own, whatever was heard there) */
-            mk_make(k, FK[k - 11u] >> 4, FK[k - 11u] & 15u);
-            ag_ps(k)->old[1] += 12u;     /* (6 dB more into the first limiter, taken back below: the hit held, the SUB behind it nearer) */
-        }
+        ag_ps(k)->old[3] = 0u;           /* (its TRIM the pair's own, whatever was heard there) */
+        mk_make(k, FK[k - 11u] >> 4, FK[k - 11u] & 15u);
+        ag_ps(k)->old[1] += 12u;         /* (6 dB more into the first limiter, taken back below: the hit held, the SUB behind it nearer) */
         ag_ps(k)->old[3] = (uint8_t)(128u | FR[k - 11u]);
     } else if (!(k & ~2u)) {
         ag_ps(k)->old[0] = LU_TAG;
@@ -46,7 +33,7 @@ static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its 
     ag_ps(k)->old[4] = (uint8_t)FL[k];
 }
 #endif
-static void fact_kicks(void)             /* (and the kick in hand: KICK 14, GABBER + DIRT, every knob of EDIT heard on it) */
+static void fact_kicks(void)             /* (and the kick in hand: KICK 14, TERROR + SOLID, every knob of EDIT heard on it) */
 {
 #if FACT_KM2
     uint8_t d = set_dirty;

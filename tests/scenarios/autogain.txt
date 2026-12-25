@@ -301,7 +301,7 @@ turn K3 -5 10
 wait 200
 expect klutrim 0
 # MOTEUR 2's MAKE: a DIRT alone, over a twisted kick's own BASE: its TRIM (kickmakelu.txt: in LUFS); to AUTO GAIN's ear
-# within 4 dB of the kick it came from
+# within 4 dB of the kick it came from (ROAR, chopped and pressed on the limiter whatever its TRIM: 5)
 turn PRESET 1 10
 wait 400
 expect kslot 3
@@ -323,7 +323,7 @@ kset make.dirt 7
 wait 2600
 expect klutrim <5
 expect agread >73
-expect agread <90
+expect agread <92
 kset make.dirt 12
 wait 2600
 expect klutrim <5

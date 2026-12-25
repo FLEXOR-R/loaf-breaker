@@ -77,7 +77,7 @@ await tabTo2("EQ", "KICK EQ"); await wheel("turn K4 1", 3);
   }
   for (const t of ["ATTACK", "BODY", "TAIL", "DIST"]) { m = await tabTo2(t, { ATTACK: "HIT", BODY: "SUB", TAIL: "TAIL", DIST: "DRIVE" }[t]); const f = m.part; for (let i = 0; i < 12; i++) { m = await go("turn ALGO 1"); if (m.part === f) break; note(m); } }
 }
-await tabTo2("PRESET", "MAKE"); await go("turn K1 3 10\nturn K2 2 10\nwait 300"); note(await tabTo2("PRESET", "LEVEL"));   // (MAKE leaves the kick a TRIM)
+await tabTo2("PRESET", "MAKE"); await go("turn K1 3 10\nturn K2 4 10\nwait 300"); note(await tabTo2("PRESET", "LEVEL"));   // (MAKE leaves the kick a TRIM)
 await tabTo2("FX", "FX1"); await wheel("turn PRESET 1", 5); await tabTo2("FX", "FX2"); await wheel("turn PRESET 1", 5);
 for (const d of ["SNARE", "HAT", "CLAP"]) { await tabTo("EDIT", d, "SOUND"); await go("turn K1 -40\nturn K1 1"); await wheel("turn ALGO 1", 1); await go("turn ALGO 1\nturn K1 -40"); }
 { let m = await go("tap FX"); for (let i = 0; i < 6 && m.on; i++) m = await go("turn SELECT -1"); await go("turn PRESET -30"); for (let i = 0; i < 5; i++) { m = await go(i ? "turn PRESET 1" : "wait 1"); note(m, `FX › ${m.tab === "-" ? "EMPTY" : m.tab}`); } }

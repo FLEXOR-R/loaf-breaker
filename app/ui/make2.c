@@ -35,11 +35,9 @@ enum {
     MKD_LAST, MKD_WT, MKD_WA, MKD_WTON, MKD_WMIX, MKD_TMODE, MKD_TAMT, MKD_TDRV, MKD_FIX, MKD_FILT, MKD_FTIME,
     MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1,
     MKD_PFX, MKD_PFA, MKD_PFB, MKD_PWET, MKD_GFX, MKD_GFA, MKD_GFB, MKD_GWET, MKD_CFX, MKD_CFA, MKD_CFB, MKD_CWET, MKD_S2SUB, MKD_S2BRI,
-    MKD_S2PSH, MK_N,
-    /* a whole kick's, in neither half (MK_KEPT's) */
-    MKH_NOTE = MK_N, MKH_ROLL, MKH_AIR, MK_NH
+    MKD_S2PSH, MK_N
 };
-static const mk_f_t MK[LAY_HIS_KICKS ? MK_NH : MK_N] = {
+static const mk_f_t MK[MK_N] = {
     MKL(0, level), MKL(0, pitch), MKL(0, decay), MKL(0, tone), MKL(1, level), MKL(1, pitch), MKL(1, decay), MKL(1, tone),
     MKL(2, level), MKL(2, pitch), MKL(2, decay), MKL(2, tone), MKL(3, level), MKL(3, pitch), MKL(3, decay), MKL(3, tone),
     {MS_SYN, KS_DROP}, {MS_SYN, KS_TIME}, {MS_SYN, KS_SHAPE}, {MS_SYN, KS_HOLD}, {MS_SYN, KS_ASYM},
@@ -70,10 +68,7 @@ static const mk_f_t MK[LAY_HIS_KICKS ? MK_NH : MK_N] = {
     {MS_LAB, MKO(kick_lab_t, filt)}, {MS_LAB, MKO(kick_lab_t, ftime)}, {MS_CSUB, 0u}, MKE(0u), MKE(1u), MKE(2u), MKE(3u), MKE(4u),
     MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}, MKX(1), MKL(1, fa), MKL(1, fb),
     MKL(1, wet), MKX(2), MKL(2, fa), MKL(2, fb), MKL(2, wet), MKX(3), MKL(3, fa), MKL(3, fb), MKL(3, wet), MKB(1, 1),
-    MKB(1, 2), MKB(3, 1),
-#if LAY_HIS_KICKS
-    {MS_LAB, MKO(kick_lab_t, note)}, {MS_SRC, MKO(kick_src_t, roll)}, {MS_SRC, MKO(kick_src_t, air)}
-#endif
+    MKB(1, 2), MKB(3, 1)
 };
 /* the stores of the kick playing: where each is, how far apart the kicks' are (0: the one playing's own), its size */
 typedef struct { void *at; uint8_t step, n; } mk_st_t;
@@ -425,16 +420,6 @@ static void mk_make(uint32_t k, uint32_t base, uint32_t dirt)
     mk_trim(m);
     mk_forget(k);
 }
-#if LAY_HIS_KICKS
-/* FLEXOR's kept kick i (0..4, tools/make_kicks.json's "kept") on the kick playing, which kpre_is has just cleared: every setting as their own save has it */
-static void mk_kept(uint32_t i)
-{
-    mk_none(0u, MK_NH);
-    mk_put(MK_KEPT, 0u, MK_KEPT_AT[0], 0u);
-    mk_put(MK_KEPT, MK_KEPT_AT[i], MK_KEPT_AT[i + 1u], 0u);
-    mk_forget(set.kslot);
-}
-#endif
 #ifdef PLAT_HOST
 /* a scenario's (host.c CMD[], PROBE[]): mkmake K B+D: KICK K made by BASE B through DIRT D (1.. in the lists, 0 its own half). memhash
  * keep|same|other K: KICK K as its memory has it, every byte (the one playing put away first): kept, the same as when it was, or not. kfn K N:

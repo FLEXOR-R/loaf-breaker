@@ -64,6 +64,8 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - No Bluetooth, ever (FLEXOR's rule). The GLOUPI BREAKS start-up photo must never come back into the repository. FLEXOR's
   sleeping photo (art/egg_sleep.png, commit afbbd5c, 6 Nov) stays in the history: FLEXOR, 12 Nov 2026, no purge.
 - The old install code of the site: never write it anywhere.
+- **No kick of FLEXOR's in anything public** (25 Dec 2026: "ce sont mes kicks ... le but c'était de trouver des sonorités mais pas de les servir toutes prêtes"): firmware, site, VSTs, nor their
+  numbers in this repository, tests included. Never propose one as a preset (kick-sound.md).
 - Kicks, breaks and drums only: no melody. The public firmware keeps **at least five built-in breaks**, on an even grid, at
   -12 LUFS, never at 16 kHz.
 - Not to propose again: in kicks, vowels, FM / metal, room, width, "wah", acid; LOAF KICKER 2; for room, the Studio's SysEx,

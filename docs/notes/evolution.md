@@ -299,7 +299,7 @@
     chain: ENV, SELECT, K1 to an empty chain, K3 and K2 four times, PRESETS / the same, nothing saying that it takes four or eight, nor how it is played. SAVE: one press. Mended on the way: P9 came in with P8's break, a chain picked past P9 ended at once, a
     chain stopped or SAVEd kept the next pattern's break, READY TO PLAY didn't say how. Left as on 0.9.138: SEQ's white keys write in the bar that plays, so three kicks written while it plays come every other bar.
   - *Seen and left*, S3's to say: a chain playing, the header says KICK n for 0.9 s at each pattern that brings its kick, over the name and the tempo, and has the next break in amber all through a pattern of 32 steps.
-  - *Waiting for a word of FLEXOR's*, a switch each in app/lb_layout.h: `LAY_HIS_KICKS` (their five kicks for everybody, 668 B), `LAY_NO_LAB` and `LAY_NO_ROOM` (-7,000 B, two lines of WHAT'S NEW), AUTO GAIN at A BIT on a new FM-1 (question 7: THIS
+  - *Waiting for a word of FLEXOR's*, a switch each in app/lb_layout.h: (`LAY_HIS_KICKS`, their five kicks for everybody: no, 25 Dec, and out of the code: kick-sound.md, *NO KICK OF FLEXOR'S*) `LAY_NO_LAB` and `LAY_NO_ROOM` (-7,000 B, two lines of WHAT'S NEW), AUTO GAIN at A BIT on a new FM-1 (question 7: THIS
     KICK's twenty values are then to be set again).
   - *Room* (the FM-1's builds): public 563,944 -> **567,264 B**, BLACK 558,064 -> **562,268 B**, SRAM 16 and 32 B, the stacks where they were (5,952 / 5,652 / 1,596; 6,000 / 5,628 / 1,500). By part: the eight tracks, the drops, the chains 800, their
     names, levels and MAKE's half 320, READY SCENES 1,692 (the plan had 120: it looks for places nobody uses and touches no kick that isn't as it came), the hints and WHAT'S NEW 450. The plan's line for S6 is +1,150: 2,170 over. With S6b's cut and TEST 3's
@@ -353,6 +353,9 @@
   - *To feel on the FM-1*: a new FM-1 has CHAOS at 40 % and its key's switch off: CHAOS turned on its page says NOT HEARD: OFF BY THE CHS KEY, where TEST 3 let it be heard at once. If a stranger stumbles on it, the start is what should change (CHAOS ON), not the rule.
   - *Proved, in the simulator*: on f4c792cb (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
     times, nothing that says NOT HEARD was heard, nothing that says nothing was silent (scenario turnfree); then in version 4's merge, where the whole list passes.
+- **VERSION 10: no kick of FLEXOR's in it** (25 Dec 2026, FLEXOR: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks"): kick-sound.md, *NO KICK OF
+  FLEXOR'S IN ANYTHING PUBLIC*. MAKE's DIRTs made again without their kick 12 (LIVE out, DRIVEN in its place), a new FM-1's KICK 13 and 14 with them. On both, the public one and
+  the BLACK.
 - **VERSION 9: FX's PRESETS wheel has two ends** (25 Dec 2026, FLEXOR: "si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie"): OFF first, a slot's older effect
   last; mix-fx.md, *The wheel has two ends*. On both, the public one and the BLACK.
 - **VERSION 8: the black keys' pictures are back** (25 Dec 2026, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): ui.md, *A black key held*; and their waves, a white key's too, are PERFORM's ("Les waveform grisées doivent être dans le même format que la waveform du mode perform"): ui.md, *A held key's

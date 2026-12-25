@@ -54,7 +54,7 @@ expect mem17.col 35
 expect mem16.sub 3
 expect mem16.trim -6
 expect mem12.sub 0
-expect mem12.trim -3
+expect mem12.trim -8
 # half a kick: a DIRT alone, its own BASE kept
 memhash keep 12
 mkmake 12 0+2

@@ -38,8 +38,6 @@
                            * (git show 60771380:app/ui/selk.c) */
 #define KCM1 (LB_CUSTOM ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
-#define LAY_HIS_KICKS 0   /* the five kicks FLEXOR kept on 24 Dec 2026 (BULLDOZER, MOTOR 16, RAW GROWL, MOTOR 32, MOTOR 8) as a new FM-1's KICK 12 13
-                           * 16 19 20, for everybody: 1 once they have said so (ui/factory.c fact_kick, tools/make_kicks.json "kept") */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
 

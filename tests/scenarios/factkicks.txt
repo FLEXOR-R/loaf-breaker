@@ -3,7 +3,7 @@
 # half of them, 24 Dec), after a SAVE and a power-off, and as loud as one another to AUTO GAIN's ear, played at the FM-1's own 175 BPM.
 # KICK 14 is the one playing, on every beat of P1. memN: KICK N's modes (SUB, PUNCH, HIT, COLOUR), TRIM (half dBs), THIS KICK (dB); levapart: the
 # loudest of the twenty over the quietest, tenths of dB, as LEVEL's bars show them (999: one not heard)
-# KICK 12 13 16 19 20, the places FLEXOR's five would take (app/lb_layout.h LAY_HIS_KICKS): factnine, or hiskicks once it is 1.
+# KICK 12 13 16 19 20: factnine.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factkicks.txt app/build/scenarios
 wait 4500
 tapkey w1
@@ -57,12 +57,12 @@ expect mem10.own -2
 expect mem11.sub 0
 expect mem11.trim 0
 expect mem11.own 2
-# KICK 14 TERROR + LIVE
+# KICK 14 TERROR + SOLID
 expect mem14.sub 0
 expect mem14.punch 0
 expect mem14.hit 0
 expect mem14.col 0
-expect mem14.trim 2
+expect mem14.trim 13
 expect mem14.own -2
 # KICK 15 GRIT + HARD
 expect mem15.sub 0

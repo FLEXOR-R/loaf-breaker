@@ -108,10 +108,10 @@ wait 200
 khash same
 # a built-in over a kick made: the kick made is kept, and nothing of a list's stays under the built-in, the first time nor the second
 turn K1 11 10
-turn K2 9 10
+turn K2 10 10
 wait 200
 expect mkbase 11
-expect mkdirt 9
+expect mkdirt 10
 kset csub 40
 khash keep
 kick_part 32

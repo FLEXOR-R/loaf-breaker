@@ -1,5 +1,5 @@
-# KICK 12 13 16 19 20 of a new FM-1 (25 Dec 2026, S6; ui/factory.c fact_kick), app/lb_layout.h's LAY_HIS_KICKS at 0: five of the nine that MAKE makes
-# (the rest: factkicks). At 1 they are FLEXOR's own: hiskicks in this one's place in the lists.
+# KICK 12 13 16 19 20 of a new FM-1 (25 Dec 2026, S6; ui/factory.c fact_kick): five of the nine that MAKE makes
+# (the rest: factkicks).
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factnine.txt app/build/scenarios
 wait 4500
 tapkey w1

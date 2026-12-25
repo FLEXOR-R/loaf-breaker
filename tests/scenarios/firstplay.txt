@@ -126,9 +126,9 @@ wait 100
 pg ATTACK 0
 card K1 LEVEL=35%
 pg DIST 0
-card K1 DRIVE=25%
-card K4 DISTO=16%
+card K1 DRIVE=26%
+card K4 DISTO=45%
 pg DIST 5
-card K1 X_FREQ=40HZ
+card K1 X_FREQ=45HZ
 pg EQ 0
-card K1 DB=+6_DB
+card K1 DB=+8_DB
