@@ -426,6 +426,10 @@ static const char *kp_wait(uint32_t p, uint32_t k)
                 return 0;
         return K_GLIDE;
     }
+    /* (DROP, TIME, the fall's CURVE: the PUNCH an 808 at DEPTH 100 %, the SUB falls as it does, dsp/kick.c punch_make) */
+    if ((a - K_(18, 1) < 2u || a == K_(28, 3)) && k2_mode(1u) == KPM_808 && k2_cur()->p[0] > 99u && !ko2_off(KO2_PNC, BKF_PNC) &&
+        !ko2_off(KO2_MOD, BKF_MOD))
+        return K_808;
     if (ld_at(p, a)) {
         if (p == KD_DRIVE)
             return 0;

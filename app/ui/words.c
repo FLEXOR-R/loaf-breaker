@@ -176,6 +176,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define K_NOTE "NOTE SETS IT: BODY, PITCH"
 #define K_CLEAN "CLEAN SETS IT: TAIL"
 #define K_GLIDE "A STEP'S NOTE FIRST: SEQ, HOLD + K1"
+#define K_808 "808 SETS IT: ATTACK, PUNCH"
 #define K_OFF "SWITCHED OFF: TURN A KNOB"
 #define K_WHOLE "A WHOLE KICK: GLO, RESET"
 
