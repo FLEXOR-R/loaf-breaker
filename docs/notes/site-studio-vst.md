@@ -24,6 +24,10 @@
   and part with a hand's gestures and compares the four cards' names both ways, MORE's sixteen settings, HIT's and TAIL's names by kind, the effects, a step held
   and MOTION too (tests/sim_model.mjs, the simulator asked by the Studio's MODEL). A page renamed in the firmware falls here; the map right, What moved is checked
   against it. An entry: `g` EDIT's three rows of tabs, `tab`, `n` the part, `k` the four names (a list where a card has several, "" where it comes and goes).
+- **Start in 5 minutes** (app/site/start.html -> start/; SPEC 11.3's ten-minute test): eight things in a stranger's order, a screen each: PLAY and the ready
+  tracks, a kick then its MAKE, a break, a slice held and bent, a pattern of one's own with its kick and its break, a drop, a chain, SAVE; then ONLY HERE FOR THE
+  BREAK? (KIL held; LFO K2 to 0; the P row's THE BREAK; CHOPPAH named and linked: the place for whoever wants only the chopping) and YOU HAD LOAF BREAKER BEFORE?.
+  tests/scenarios/start5.txt (LOAF_FRESH=1) makes every press the page tells and takes its pictures: change one, change the other.
 
 - **VST-X** (7 Dec 2026, FLEXOR: "dès que je rajoute une fonction pertinente au firmware de la FM1, il soit reporté donc
   sur la VST comme c'est déjà le cas, et sur la VST-X ... une fonction ... qui rajoute de l'audio, qui rajoute un effet
