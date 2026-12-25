@@ -88,3 +88,10 @@ turn K3 -15 60
 wait 900
 card K3 DECAY=86_MS
 expect_lum 25 105 60 105 30
+# ARP's EFFECTS: CRUSH (white key 4) came at 70 %, what it adds 37 dB under the kick and the break: a key that does nothing. DIVE at its side as it was
+pg EFFECTS
+wait 300
+card K1 AMOUNT=70_%
+turn ALGO 3 40
+wait 300
+card K1 AMOUNT=100_%
