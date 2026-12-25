@@ -726,7 +726,7 @@ What K1–K4 turn with SEL, with REC, and what HOME's K4 turns: thirty-five func
 K1–K4. The page says whose they are.
 
 - **SEL +**: SEL + K1–K4, **each kick's own** (KICK 7'S OWN). On a new FM-1: DRIVE, TYPE, SUB DECAY, DISTO.
-- **REC +**: REC + K1–K4, one set for all the kicks. On a new FM-1: PRE MID, PRE MID FREQ, DRUM FLT, X FREQ. **ITS OWN**, left of
+- **REC +**: REC + K1–K4, one set for all the kicks. On a new FM-1: PRE MID, its MID FREQ, DRUM FLT, X FREQ. **ITS OWN**, left of
   the first: that knob does with REC what it does without.
 - **HOME K4**: K1 picks what K4 does on HOME (SUB DECAY to start), for all the kicks.
 

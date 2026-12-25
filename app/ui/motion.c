@@ -263,7 +263,7 @@ static void draw_motion(const brk_status_t *st)
                 t[2] = 0;
                 cv_text(24, y - 1, &FONT_T, t, on ? C_BLACK : C_HI);
             }
-            text_in(1, y + 9, 42, 10, SK_NAME[(f ? f - 1u : selk_fn(k)) % SK_N], on ? C_BLACK : f ? C_HI : C_DIM, 0, 1);
+            text_in(1, y + 9, 42, 10, sk_short(f ? f - 1u : selk_fn(k)), on ? C_BLACK : f ? C_HI : C_DIM, 0, 1);
             for (s = 0; s < MO_STEPS; s++) {
                 uint32_t v = f ? mo.v[m - 1u][k][s] : MO_NONE;
                 int32_t x = 46 + (int32_t)s * 3, bh;
@@ -393,7 +393,7 @@ static void draw_mset(const brk_status_t *st)
                 t[0] = 'M';
                 t[1] = (char)('1' + m);
                 t[2] = 0;
-                cv_text(x + 4, 11, &FONT_XS, t, in ? C_BLACK : C_DIM);
+                text_in(x, 12, 27, 14, t, in ? C_BLACK : C_DIM, 1, 0);
                 if (mo_used(m))
                     cv_rect(x + 4, 26, 19, 3, in ? C_BLACK : C_HI);
                 else
@@ -410,8 +410,8 @@ static void draw_mset(const brk_status_t *st)
                 cv_text(x + 4, 1, &FONT_T, N[m], C_GRAY);
                 ms_value((int)m + 1, t);
                 cv_text(x + 4, 11, &FONT_XS, t, C_HI);
-                cv_text(x + 4, 28, &FONT_T, m == 0u ? (mo_set() & 1u ? "AT PLAY ONLY" : "PLAY + PATTERN") :
-                                            m == 1u ? (mo_set() & 2u ? "EVERY STEP" : "STEPS TURNED") : "< PICK  5X >", C_DIM);
+                text_in(x + 2, 27, 76, 12, m == 0u ? (mo_set() & 1u ? "AT PLAY ONLY" : "PLAY + PATTERN") :
+                                           m == 1u ? (mo_set() & 2u ? "EVERY STEP" : "STEPS TURNED") : "< PICK  5X >", C_DIM, 0, 1);
             }
         }
         cv_blit(0, 88u + band * 43u);

@@ -2393,13 +2393,13 @@ static void draw_foot(const brk_status_t *st)
         if (ui.sel_foot == 2u && reck_fn(i)) {   /* (0.9.93: REC + K1-K4: those given a function; the others the
                                           * page's, below) */
             selk_value(reck_fn(i) - 1u, 0, t);
-            foot_card(i, SK_NAME[(reck_fn(i) - 1u) % SK_N], C_HI, t, sk_norm(reck_fn(i) - 1u, 0), 0);
+            foot_card(i, sk_short(reck_fn(i) - 1u), C_HI, t, sk_norm(reck_fn(i) - 1u, 0), 0);
             continue;
         }
         if (ui.sel_foot == 1u) {         /* LOAF BREAKER (0.258, FLEXOR): SEL held or locked (SEL x2): the knobs are
                                           * SEL + K1-K4's, their functions (EDIT KICK › KNOBS) and their values */
             selk_value(selk_fn(i), 0, t);
-            foot_card(i, SK_NAME[selk_fn(i)], C_AMB, t, sk_norm(selk_fn(i), 0), 0);
+            foot_card(i, sk_short(selk_fn(i)), C_AMB, t, sk_norm(selk_fn(i), 0), 0);
             continue;
         }
         if (held_foot(i, t))             /* (a key held: its knobs, held.c) */

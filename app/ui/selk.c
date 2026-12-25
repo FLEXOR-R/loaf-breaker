@@ -119,7 +119,10 @@ static const uint8_t SK_CODE[SK_CODES] = {31u, 1u, 32u, 3u, 4u, 6u, 7u, 8u, 5u, 
                                           };   /* (code 31, the last a knob's five bits hold) */
 static const uint8_t SK_OWN[4] = {5u, 1u, 7u, 3u};   /* K1 DRIVE, K2 TERROR 2, K3 T+ SCREECH, K4 TERROR (LOAF BREAKER:
                                           * DUCK and COMP no more: the MIXER's MASTER has them) */
-static const char *sk_short(uint32_t f) { return SK_NAME[f % SK_N]; }   /* (kick.c's pages of before) */
+static const char *sk_short(uint32_t f)  /* (its word on a card: PRE EQ's FREQ and Q without their PRE, no other function has any) */
+{
+    return SK_NAME[f % SK_N] + (f - 25u < 3u || f - 31u < 3u ? 4 : 0);
+}
 /* (0.9.86, FLEXOR: "un onglet K4 dans arp pour assigner au K4 sur la page HOME un Knob assign en particulier"): HOME's
  * K4 turns a knob function, ARP › HOME K4 picks it; kx2.rsv[HK4_RSV]: HK4_TAG | 1 + SK_* (untagged, an older save: DECAY,
  * the SUB's, as HOME's K4 always was) */

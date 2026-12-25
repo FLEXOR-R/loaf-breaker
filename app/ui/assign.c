@@ -24,7 +24,7 @@ static uint32_t kn_does(uint32_t p, uint32_t k)   /* what knob k turns on part p
 {
     return p == 2u ? 1u + home_k4() : p ? reck_fn(k) : 1u + selk_fn(k);
 }
-static const char *kn_word(uint32_t f) { return f ? SK_NAME[(f - 1u) % SK_N] : KY_ITS; }
+static const char *kn_word(uint32_t f) { return f ? sk_short(f - 1u) : KY_ITS; }
 static const char *kn_name(uint32_t p, uint32_t k)
 {
     static const char *const N[9] = {"SEL + K1", "SEL + K2", "SEL + K3", "SEL + K4", "REC + K1", "REC + K2", "REC + K3", "REC + K4", "HOME K4"};
@@ -105,14 +105,16 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
             t[n] = 0;
             for (k = 0; k < sizeof F / sizeof F[0] && F[k].r <= r; k++)
                 ;
-            cv_rect(x, y, w, 10, on > 1 ? C_HI : C_BLOCK);
+            cv_rect(on > 1 ? x - 1 : x, y, on > 1 ? w + 1 : w, 10, on > 1 ? C_HI : C_BLOCK);
             if (on && f)                 /* (its knob, or knobs: K1, K23) */
                 m = 5 * (int32_t)n + 1;
             cv_rect(x, y, m, 10, on > 1 ? C_BLACK : on && f ? C_HI : !f ? C_GRAY : c == 31u ? DR_COL[0] : k > 4u ? C_DUB : DR_COL[k - 1u]);
             if (on && f)
                 text_in(x - 1, y, m + 2, 10, t, on > 1 ? C_HI : C_BLACK, 0, 0);
-            text_in(x + m - 1, y, w - m + 2, 10, kn_word(f) + (r - 5u < 3u && c != 31u ? 4 : 0), on > 1 ? C_BLACK : on ? C_WHITE : C_GRAY, 0, 0);   /* (PRE
+            LC_LOOSE(r - 5u < 3u);       /* (a Q's tail is on its tile's last line) */
+            text_in(x + m - 1, y, w - m + 2, 10, kn_word(f) + (r - 5u < 3u && !(c & 3u) ? 4 : 0), on > 1 ? C_BLACK : on ? C_WHITE : C_GRAY, 0, 0);   /* (PRE
                                           * EQ's nine without their PRE) */
+            LC_LOOSE(0);
         }
         t[0] = 0;
         if (!p) {

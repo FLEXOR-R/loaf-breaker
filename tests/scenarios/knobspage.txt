@@ -112,11 +112,11 @@ card K1 SEL_+_K1=PRE_LOW
 turn K1 1 10
 wait 40
 expect selk1_fn 25
-card K1 SEL_+_K1=PRE_LO_FREQ
+card K1 SEL_+_K1=LO_FREQ
 turn K1 1 10
 wait 40
 expect selk1_fn 31
-card K1 SEL_+_K1=PRE_LOW_Q
+card K1 SEL_+_K1=LOW_Q
 turn K1 1 10
 wait 40
 expect selk1_fn 23
@@ -124,11 +124,11 @@ card K1 SEL_+_K1=PRE_MID
 turn K1 1 10
 wait 40
 expect selk1_fn 26
-card K1 SEL_+_K1=PRE_MID_FREQ
+card K1 SEL_+_K1=MID_FREQ
 turn K1 1 10
 wait 40
 expect selk1_fn 32
-card K1 SEL_+_K1=PRE_MID_Q
+card K1 SEL_+_K1=MID_Q
 turn K1 1 10
 wait 40
 expect selk1_fn 24
@@ -136,11 +136,11 @@ card K1 SEL_+_K1=PRE_HIGH
 turn K1 1 10
 wait 40
 expect selk1_fn 27
-card K1 SEL_+_K1=PRE_HI_FREQ
+card K1 SEL_+_K1=HI_FREQ
 turn K1 1 10
 wait 40
 expect selk1_fn 33
-card K1 SEL_+_K1=PRE_HIGH_Q
+card K1 SEL_+_K1=HIGH_Q
 turn K1 1 10
 wait 40
 expect selk1_fn 29
@@ -281,11 +281,11 @@ card K1 REC_+_K1=PRE_LOW
 turn K1 1 10
 wait 40
 expect reck1 26
-card K1 REC_+_K1=PRE_LO_FREQ
+card K1 REC_+_K1=LO_FREQ
 turn K1 1 10
 wait 40
 expect reck1 32
-card K1 REC_+_K1=PRE_LOW_Q
+card K1 REC_+_K1=LOW_Q
 turn K1 1 10
 wait 40
 expect reck1 24
@@ -293,11 +293,11 @@ card K1 REC_+_K1=PRE_MID
 turn K1 1 10
 wait 40
 expect reck1 27
-card K1 REC_+_K1=PRE_MID_FREQ
+card K1 REC_+_K1=MID_FREQ
 turn K1 1 10
 wait 40
 expect reck1 33
-card K1 REC_+_K1=PRE_MID_Q
+card K1 REC_+_K1=MID_Q
 turn K1 1 10
 wait 40
 expect reck1 25
@@ -305,11 +305,11 @@ card K1 REC_+_K1=PRE_HIGH
 turn K1 1 10
 wait 40
 expect reck1 28
-card K1 REC_+_K1=PRE_HI_FREQ
+card K1 REC_+_K1=HI_FREQ
 turn K1 1 10
 wait 40
 expect reck1 34
-card K1 REC_+_K1=PRE_HIGH_Q
+card K1 REC_+_K1=HIGH_Q
 turn K1 1 10
 wait 40
 expect reck1 30
@@ -455,11 +455,11 @@ card K1 HOME_K4=PRE_LOW
 turn K1 1 10
 wait 40
 expect homek4 25
-card K1 HOME_K4=PRE_LO_FREQ
+card K1 HOME_K4=LO_FREQ
 turn K1 1 10
 wait 40
 expect homek4 31
-card K1 HOME_K4=PRE_LOW_Q
+card K1 HOME_K4=LOW_Q
 turn K1 1 10
 wait 40
 expect homek4 23
@@ -467,11 +467,11 @@ card K1 HOME_K4=PRE_MID
 turn K1 1 10
 wait 40
 expect homek4 26
-card K1 HOME_K4=PRE_MID_FREQ
+card K1 HOME_K4=MID_FREQ
 turn K1 1 10
 wait 40
 expect homek4 32
-card K1 HOME_K4=PRE_MID_Q
+card K1 HOME_K4=MID_Q
 turn K1 1 10
 wait 40
 expect homek4 24
@@ -479,11 +479,11 @@ card K1 HOME_K4=PRE_HIGH
 turn K1 1 10
 wait 40
 expect homek4 27
-card K1 HOME_K4=PRE_HI_FREQ
+card K1 HOME_K4=HI_FREQ
 turn K1 1 10
 wait 40
 expect homek4 33
-card K1 HOME_K4=PRE_HIGH_Q
+card K1 HOME_K4=HIGH_Q
 turn K1 1 10
 wait 40
 expect homek4 29

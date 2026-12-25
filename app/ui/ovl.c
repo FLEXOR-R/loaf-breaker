@@ -386,7 +386,9 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 continue;
             }
             int_text((int32_t)i + 1, t);
+            LC_LOOSE(1);                 /* (its number over its name, one box) */
             text_in(x, y, w, 14, t, i == s ? C_BLACK : C_DIM, 0, 0);
+            LC_LOOSE(0);
             bk_box(x, y + 14, 13, f - 1u, i, c);
         }
         if (!band) {                     /* (the line: its family, its name; ITS OWN and what that is) */
@@ -408,11 +410,11 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
         }
         for (i = !p; i < KY_N; i++) {
             uint32_t c = ky_cell(i), v = KY_FN[i];
-            int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 44 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
+            int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 45 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
             int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u;
             cv_rect(x, y, w, KY_DY - 1, on ? C_HI : C_BLOCK);
-            cv_rect(x, y + KY_DY - 3, w, 2, on ? C_HI : v ? ky_col(c) : C_GRAY);
-            text_in(x, y, w, KY_DY - 3, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+            cv_rect(x, y, 2, KY_DY - 1, v ? ky_col(c) : C_GRAY);
+            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
         }
         cv_oy = 0;
         cv_blit(0, 64u + band * 60u);

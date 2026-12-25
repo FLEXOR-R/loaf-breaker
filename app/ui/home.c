@@ -8,7 +8,7 @@ static const char *home_name(uint32_t k)
         return k == 2u ? "DRUM FLT" : k ? "BRK FLT" : "GATE";
     if (LB_NOKICK && !sk_brk(home_k4()))   /* (LOAF BREAKER BREAK: none of the kick's) */
         return 0;
-    return home_k4() == 10u ? "SUB DECAY" : SK_NAME[home_k4() % SK_N];
+    return sk_short(home_k4());
 }
 static void home_value(uint32_t k, char *t)
 {
