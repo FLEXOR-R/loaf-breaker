@@ -327,6 +327,13 @@ static void pg_seen(void)
         x->in(p);                        /* (ui.pgr still the line shown before, + 1) */
     ui.pgr = (uint8_t)(r + 1u);
 }
+static void pg_back(void)                /* the line on the screen again as if it had never been left (LFO held, let go): not asked in, or SEQ would open on
+                                          * its first row and a drum forget its OWN */
+{
+    uint32_t p;
+    ui.pgr = (uint8_t)(pg_at(&p) + 1u);
+    ui.pgp = (uint8_t)p;
+}
 static void pg_put(uint32_t r, uint32_t p)
 {
     uint32_t i;

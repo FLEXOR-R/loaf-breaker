@@ -118,3 +118,6 @@
   over the key there (`kk_take`): gone; that is SEQ › KICK KEYS' now.
 - The rolls' THRU (`set.pads.rsv[0]`: BREAK, KICK, BOTH) has no page any more; a save that has it plays it. The simulator sets it by `rollthru 0|1|2`:
   scenario kroll.
+- **KICK KEYS under LFO held** (25 Dec 2026, TEST 3 played by hand): LFO held shows LEVELS over KICKS, and the keys are in force on KICKS' page alone, so the
+  rhythm held under the other hand stopped and the pattern's kicks came back. `bw_kk` (kkeys.c, asked by `kick_keys_page`) says the page under LEVELS is KICKS
+  while LFO is down: anything new that asks whether the kick keys are in force asks `kick_keys_page`, never `ui.page`. The rest is in mix-fx.md, "LFO held, on stage"; scenario lfohold.

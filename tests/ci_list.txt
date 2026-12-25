@@ -58,6 +58,7 @@ kpreset
 autosave
 effects
 lfomix
+lfohold                  # (LFO held under a locked layer, or another page asked for before it is up)
 wavezoom
 sfxset
 sellock
@@ -138,6 +139,7 @@ ctl
 prexsub
 encfast
 kilmutes
+kilcards                 # (KIL's LINK TO, on the effect's page: its cards lit again)
 breakmix
 plview
 hdrbp
@@ -154,6 +156,7 @@ reclayer
 skpreq
 risereturn
 chaosplus
+chaosyours               # (PRESETS on CHAOS: what the knobs made is found again)
 chaoswhere
 genpart
 drumkill

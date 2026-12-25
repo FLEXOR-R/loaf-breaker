@@ -843,7 +843,7 @@ static void input(void)
         /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
          * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
-        if (!LAY_REC_TAP && ui.rec && !step_row()) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
+        if (!LAY_REC_TAP && ui.rec && !step_row() && !bw_b) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
             ui.rec = 0u;
             ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         }
@@ -1578,6 +1578,7 @@ static void input(void)
     if (bdn & 1u << B_LFO) {             /* LFO: LEVELS .. MASTER, where they were left; again, as it comes up, the next tab, unless K1-K4
                                           * turned meanwhile (LFO held + K1-K4: the four levels, on any page: enc_one) */
         ui.lfo_hold = 1u;
+        ui.redraw |= RG_FOOT;
         if (on != B_LFO) {
             ui.lfo_hold = 2u;
             pg_button(B_LFO);
@@ -1587,6 +1588,7 @@ static void input(void)
         if (ui.lfo_hold == 1u)
             pg_tab(1);
         ui.lfo_hold = 0u;
+        ui.redraw |= RG_FOOT;            /* (a key still held: its own cards again) */
     }
     if (bdn & 1u << B_ENV) {
         if (btn & 1u << B_SEL)           /* LOAF BREAKER: SEL + ENV: a build, then the drop; the page stays */
@@ -1756,40 +1758,6 @@ static void input(void)
 /* (fewer, a prototype) PRESS TO GO, HOLD TO BORROW: a page button held while a knob is turned (not SELECT: the tabs) or a
  * key is played shows its page only for that: let go, the page of before is back as it was */
 #define BW_BTNS (!LB_BORROW ? 1u << B_LFO : 1u << B_HOME | 1u << B_SEQ | 1u << B_EDIT | 1u << B_ENV | 1u << B_LFO | 1u << B_FX | 1u << B_ARP | 1u << B_GLO)
-static uint8_t bw_pgb[sizeof ui.pgb];    /* (.. and the tab each button was left on) */
-static pos_t bw_was;                     /* (the page of before; 1 + the button held; a knob or a key since: bw_b, bw_used) */
-static void bw_before(void)
-{
-    uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
-    if (!dn || bw_b || btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)
-        return;
-    while (!(dn >> bw_b & 1u))
-        bw_b++;
-    bw_b++;
-    bw_used = 0u;
-    pos_get(&bw_was);
-    memcpy(bw_pgb, ui.pgb, sizeof bw_pgb);
-}
-static void bw_after(void)
-{
-    int moved;
-    if (!bw_b)
-        return;
-    if (LB_BORROW)
-        bw_used |= (uint8_t)(ui.keys != 0u);
-    if (plat_buttons() >> (bw_b - 1u) & 1u)
-        return;
-    bw_b = 0u;
-    moved = bw_used && memcmp(bw_was.b, ui.pos, POS_N);
-    if (moved) {
-        pos_put(&bw_was);
-        pg_seen();
-        memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
-        ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
-    }
-}
-void app_input_only(void) { bw_before(); input(); bw_after(); }
-
 static uint32_t wk_bits(uint32_t m)      /* (sixteen bits, a white key each: theirs among the keys') */
 {
     uint32_t i, k = 0u;
@@ -1797,6 +1765,64 @@ static uint32_t wk_bits(uint32_t m)      /* (sixteen bits, a white key each: the
         k |= (m >> i & 1u) << WK[i];
     return k;
 }
+static uint8_t bw_key;                   /* (a white key came under LFO with nothing turned yet) */
+static uint8_t bw_pgb[sizeof ui.pgb];    /* (.. and the tab each button was left on) */
+static pos_t bw_was;                     /* (the page of before; 1 + the button held; a knob or a key since: bw_b, bw_used) */
+static int bw_there(void)                /* the held button's page is on the screen, another than before? */
+{
+    uint32_t r = pg_row();
+    return r < ROWS && ROW[r].btn == bw_b - 1u && memcmp(bw_was.b, ui.pos, POS_N);
+}
+static void bw_back(void)
+{
+    head_off();                          /* (SELECT turned meanwhile: the title of a page that is left) */
+    pos_put(&bw_was);
+    pg_back();
+    memcpy(ui.pgb, bw_pgb, sizeof bw_pgb);
+    ui.redraw |= RG_HEAD | RG_FOOT | RG_BLOCKS | RG_WAVE;
+}
+static void bw_before(void)
+{
+    uint32_t btn = plat_buttons(), dn = btn & ~ui.btn & BW_BTNS;
+    if (!LB_BORROW && bw_b && bw_there() && ((plat_keys() & ~ui.keys & wk_bits(0xFFFFu)) || (ui.keys & ~plat_keys() & wk_bits(note_keys)))) {
+                                         /* (a white key under LFO is the page's of before, on KICKS a rhythm, on SEQ a step: LFO held borrows K1-K4
+                                          * alone; a step held since before is written as its key comes up) */
+        bw_key = (uint8_t)!bw_used;
+        bw_back();
+    }
+    if (!dn || bw_b || (LB_BORROW && (btn & (1u << B_SEL | 1u << B_REC) || ui.sel_lock)))   /* (LFO's levels under a layer too: SEL locked,
+                                          * its hold left the hand on LEVELS, 25 Dec 2026) */
+        return;
+    while (!(dn >> bw_b & 1u))
+        bw_b++;
+    bw_b++;
+    bw_used = 0u;
+#if !LB_NOBRK
+    bw_kk = (uint8_t)(ui.page == PG_HOME && ui.hkick);   /* (KICK KEYS stay in force: a rhythm held under LFO plays on, KEYS ONLY keeps
+                                          * the pattern's kicks out) */
+#endif
+    pos_get(&bw_was);
+    memcpy(bw_pgb, ui.pgb, sizeof bw_pgb);
+}
+static void bw_after(void)
+{
+    if (!bw_b)
+        return;
+    if (LB_BORROW)
+        bw_used |= (uint8_t)(ui.keys != 0u);
+    if (plat_buttons() >> (bw_b - 1u) & 1u)
+        return;
+    if (bw_used && bw_there())           /* (another page asked for meanwhile, HOME pressed before LFO was quite up: that one stays) */
+        bw_back();
+    else if (bw_key && !bw_used && !memcmp(bw_was.b, ui.pos, POS_N))
+        pg_button(bw_b - 1u);            /* (LFO tapped as a key was played: its page all the same) */
+    bw_b = bw_key = 0u;
+#if !LB_NOBRK
+    bw_kk = 0u;
+#endif
+}
+void app_input_only(void) { bw_before(); input(); bw_after(); }
+
 static void leds(void)
 {
     static uint8_t after_intro;

@@ -77,8 +77,15 @@ expect chev 2
 expect chtg 0
 expect chwh 0
 expect chco 1
+# back: yours, what the knobs had made of ODD METER (25 Dec 2026, scenario chaosyours), then ODD METER as it comes
 turn PRESET -1 40
 wait 100
+expect_msg CHAOS STYLE / YOURS
+expect chsty 2
+expect chev 2
+turn PRESET -1 40
+wait 100
+expect_msg CHAOS STYLE / ODD METER
 expect chsty 2
 expect chev 0
 turn K1 2 60

@@ -144,7 +144,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **HOME › SPLIT, one page**: SPLIT, BREAK B, **A / B** (its last choice is GRID: each white key a sixteenth of A or B), B PITCH, and **PRESETS** the bar each
   break gives, A1+B1 to A2+B2. Get it all ready while it is OFF: the picture shows where B would play.
 - **HOME › CHAOS, three parts on ALGORITHM**: HOW MUCH (CHAOS, TWIST, ROLLS, SEED), WHERE (EVOLVE, TARGET, WHERE) and FILL (the breakcore moves of SHRED:
-  FILL, EVERY, LENGTH, LANDS). The screen says when the fill comes. PRESETS has twelve styles, everything at once. PRINT is gone: a SEED plays the same chaos every loop.
+  FILL, EVERY, LENGTH, LANDS). The screen says when the fill comes. PRESETS has twelve styles, everything at once, and what you
+  tuned stays there as YOURS. PRINT is gone: a SEED plays the same chaos every loop.
 - **GLO, three pages and RESET**: **SYNC** (CLOCK IN, CLOCK OUT, NOTES IN with its channel on one knob, BPM; tap the tempo on the white keys, the beat beats under it),
   **SETUP** (LIGHTS, SPEAKER, AUTO SAVE, HINTS, and your FM-1 drawn with its lights as they are) and **SCREEN** (SKIN, WAVES, ZOOM, EFFECT; white keys 1 to 8, several
   effects at once). What you had set on the pages before stays as you left it: YOURS, or a + after the name, until you turn its knob.
