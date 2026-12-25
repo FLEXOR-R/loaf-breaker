@@ -2414,7 +2414,10 @@ static void perc_apply(void)             /* all the drums' voices for the engine
     perc_set(&pa);
     for (k = 0; k < 3u; k++)             /* (LOAF BREAKER: their extras) */
         perc_set_x(k, perc_x(k));
-    /* map-drums */
+#if !LAY_NO_LAB
+    for (k = 0; k < 3u; k++)             /* (what a LAB of 0.9.138 made of them: dsp/perc_lab.h) */
+        perc_set_lab(k, lab_cur(k));
+#endif
 }
 static void settings_apply(void)
 {

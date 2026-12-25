@@ -3689,6 +3689,210 @@ static void test_drum_filter_kinds(void)
     brk_fx_drum_type(BRK_DFT_CLASSIC);
 }
 
+#if !LAY_NO_LAB
+#include "perc_lab.h"
+/* the SNARE LAB (28 Nov 2026): all 0 the snare as ever, bit for bit; its clap layered after its DELAY; the GATE cuts it;
+ * GLUE CLEAN keeps the clap out of the DRIVE */
+static void snare_lab_hit(const uint8_t *l, float drive, float *o, uint32_t n)
+{
+    perc_t p;
+    uint8_t x[PX_N] = {0};
+    uint32_t i;
+    perc_defaults(&p);
+    p.v[PV_SNARE].drive = drive;
+    perc_set(&p);
+    perc_set_x(PV_SNARE, x);
+    perc_set_lab(PV_SNARE, l);
+    perc_init();
+    perc_hit(PV_SNARE);
+    for (i = 0; i < n; i += BLOCK)
+        perc_render(o + i, BLOCK, 0, 0, 0u);
+}
+static void test_snare_lab(void)
+{
+    static float a[22050 + BLOCK], b[22050 + BLOCK];   /* (whole blocks past 22050) */
+    uint8_t l[SNL_N] = {0};
+    uint32_t i, last = 0u;
+    double e0 = 0.0, e1 = 0.0, d0 = 0.0, d1 = 0.0;
+    snare_lab_hit(l, 0.1f, a, 22050u);   /* (the noise's dice run on from hit to hit: compared by their energy) */
+    l[SNL_CLAP] = 90u;                   /* (a clap 20 ms after the snare, a long tail) */
+    l[SNL_CTUNE] = 36u;
+    l[SNL_CSPRD] = 43u;
+    l[SNL_CDEC] = 70u;
+    l[SNL_CTONE2] = 50u;
+    l[SNL_CDEL] = 20u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    for (i = 0; i < 850u; i++) {
+        e0 += (double)a[i] * a[i];
+        e1 += (double)b[i] * b[i];
+    }
+    for (i = 900u; i < 6000u; i++) {
+        d0 += (double)a[i] * a[i];
+        d1 += (double)b[i] * b[i];
+    }
+    CHECK(fabs(10.0 * log10(e1 / (e0 + 1e-12))) < 3.0, "the clap waits its DELAY (%.2f dB before it)",
+          10.0 * log10(e1 / (e0 + 1e-12)));
+    CHECK(d1 > d0 * 1.5, "the clap layered after it (%.1f dB)", 10.0 * log10(d1 / (d0 + 1e-12)));
+    wav("snare_lab_clap", b, b, 22050u);
+    l[SNL_GATE] = 30u;                   /* (42 ms, then 5.8 ms) */
+    l[SNL_GFADE] = 6u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1700u && last < 2400u, "GATE 42 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);              /* GLUE: the clap clean beside a hard drive, past its ceiling */
+    l[SNL_CLAP] = 100u;
+    l[SNL_CTUNE] = 36u;
+    l[SNL_CDEC] = 60u;
+    l[SNL_CDEL] = 30u;
+    snare_lab_hit(l, 1.0f, a, 22050u);
+    l[SNL_GLUE] = 1u;
+    snare_lab_hit(l, 1.0f, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 1400u; i < 8000u; i++) {
+        e0 = fabsf(a[i]) > e0 ? fabsf(a[i]) : e0;
+        e1 = fabsf(b[i]) > e1 ? fabsf(b[i]) : e1;
+    }
+    CHECK(e1 > e0 * 1.1, "GLUE CLEAN: the clap past the drive's ceiling (peak %.2f, %.2f in it)", e1, e0);
+    memset(l, 0, sizeof l);              /* CRACK: more on the hit */
+    snare_lab_hit(l, 0.1f, a, 22050u);
+    l[SNL_CRACK] = 100u;
+    l[SNL_CTONE] = 50u;
+    l[SNL_CTIME] = 40u;
+    snare_lab_hit(l, 0.1f, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 0; i < 260u; i++) {
+        e0 += (double)a[i] * a[i];
+        e1 += (double)b[i] * b[i];
+    }
+    CHECK(e1 > e0 * 1.6, "CRACK: the hit's first 6 ms %.1f dB up", 10.0 * log10(e1 / (e0 + 1e-12)));
+    memset(l, 0, sizeof l);
+    perc_set_lab(PV_SNARE, l);
+}
+
+/* the HAT LAB and the CLAP LAB (29 Nov 2026): a GATE cuts them where it says, the THUMP adds lows, the SWEEP and the
+ * waves change the hat; any bytes at all stay finite and under the ceiling */
+static void lab_hit(uint32_t v, const uint8_t *l, float *o, uint32_t n)
+{
+    perc_t p;
+    uint8_t x[PX_N] = {0}, z[PL_N] = {0};
+    uint32_t i;
+    perc_defaults(&p);
+    perc_set(&p);
+    perc_set_x(v, x);
+    perc_set_lab(PV_SNARE, z);
+    perc_set_lab(PV_HAT, v == PV_HAT ? l : z);
+    perc_set_lab(PV_CLAP, v == PV_CLAP ? l : z);
+    perc_init();
+    perc_hit(v);
+    for (i = 0; i < n; i += BLOCK)
+        perc_render(o + i, BLOCK, 0, 0, 0u);
+}
+static void test_hat_clap_lab(void)
+{
+    static float a[22050 + BLOCK], b[22050 + BLOCK];   /* (whole blocks past 22050) */
+    uint8_t l[PL_N] = {0};
+    uint32_t i, k, v, last = 0u, bad = 0u;
+    double e0 = 0.0, e1 = 0.0, pk = 0.0;
+    float y = 0.0f;
+    l[CPL_GATE] = 30u;                   /* (the clap: 42 ms, then 5.8 ms) */
+    l[CPL_GFADE] = 6u;
+    lab_hit(PV_CLAP, l, b, 22050u);
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1700u && last < 2400u, "CLAP GATE 42 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);
+    lab_hit(PV_CLAP, l, a, 22050u);
+    l[CPL_THUMP] = 100u;                 /* (a 120 Hz sine under it) */
+    l[CPL_THTUNE] = 30u;
+    l[CPL_THDEC] = 50u;
+    lab_hit(PV_CLAP, l, b, 22050u);
+    for (i = 0; i < 22050u; i++) {       /* (the lows: a one-pole at ~200 Hz) */
+        y += 0.028f * (a[i] - y);
+        e0 += (double)y * y;
+    }
+    y = 0.0f;
+    for (i = 0; i < 22050u; i++) {
+        y += 0.028f * (b[i] - y);
+        e1 += (double)y * y;
+    }
+    CHECK(e1 > e0 * 3.0, "CLAP THUMP: the lows %.1f dB up", 10.0 * log10(e1 / (e0 + 1e-12)));
+    wav("clap_lab_thump", b, b, 22050u);
+    memset(l, 0, sizeof l);
+    l[HHL_GATE] = 20u;                   /* (the hat: 30 ms, then 5.8 ms) */
+    l[HHL_GFADE] = 6u;
+    l[HHL_HOLD] = 40u;
+    lab_hit(PV_HAT, l, b, 22050u);
+    last = 0u;
+    for (i = 0; i < 22050u; i++)
+        if (fabsf(b[i]) > 1e-4f)
+            last = i;
+    CHECK(last > 1200u && last < 1800u, "HAT GATE 30 ms + 5.8: silent from %.1f ms", (double)last / 44.1);
+    memset(l, 0, sizeof l);
+    lab_hit(PV_HAT, l, a, 22050u);
+    l[HHL_WAVE] = HHW_RING;
+    lab_hit(PV_HAT, l, b, 22050u);
+    e0 = e1 = 0.0;
+    for (i = 0; i < 4000u; i++)
+        e0 += fabs((double)a[i] - b[i]);
+    CHECK(e0 > 1.0, "HAT WAVE RING: another hat (%.2f apart)", e0);
+    wav("hat_lab_ring", b, b, 22050u);
+    {                                    /* (any bytes: finite, under the ceiling) */
+        uint32_t r = 12345u;
+        for (k = 0; k < 40u; k++)
+            for (v = PV_HAT; v <= PV_CLAP; v++) {
+                for (i = 0; i < PL_N; i++) {
+                    r = r * 1664525u + 1013904223u;
+                    l[i] = (uint8_t)(i < 20u ? (r >> 24) % 101u : 0u);
+                }
+                l[v == PV_HAT ? HHL_SPREAD : CPL_BDEC] = (uint8_t)(int8_t)((int32_t)(r >> 20 & 63u) - 32);
+                lab_hit(v, l, b, 8192u);
+                for (i = 0; i < 8192u; i++) {
+                    if (!(b[i] == b[i]) || fabsf(b[i]) > 4.0f)
+                        bad++;
+                    pk = fabsf(b[i]) > pk ? fabsf(b[i]) : pk;
+                }
+            }
+    }
+    CHECK(!bad, "80 random HAT / CLAP LABS: finite, under 4 (%u bad, peak %.2f)", bad, pk);
+    memset(l, 0, sizeof l);
+    perc_set_lab(PV_HAT, l);
+    perc_set_lab(PV_CLAP, l);
+}
+#endif
+#if !LAY_NO_ROOM
+/* the drums' ROOM (a save's, no page any more): a snare with one rings on past the dry one, then is shut */
+static void test_drum_room(void)
+{
+    static float a[22050 + BLOCK], b[22050 + BLOCK];
+    perc_t p;
+    uint8_t x[PX_N] = {0};
+    uint32_t i, k;
+    double e[2] = {0.0, 0.0}, late = 0.0;
+    perc_defaults(&p);
+    p.v[PV_SNARE].decay = 0.1f;
+    perc_set(&p);
+    for (k = 0; k < 2u; k++) {
+        float *o = k ? b : a;
+        x[PX_ROOM] = k ? 60u : 0u;       /* (340 ms) */
+        perc_set_x(PV_SNARE, x);
+        perc_init();
+        perc_hit(PV_SNARE);
+        for (i = 0; i < 22050u; i += BLOCK)
+            perc_render(o + i, BLOCK, 0, 0, 0u);
+        for (i = 6000u; i < 14000u; i++)
+            e[k] += (double)o[i] * o[i];
+    }
+    for (i = 17000u; i < 22050u; i++)
+        late += (double)b[i] * b[i];
+    CHECK(e[1] > 1e-3 && e[1] > e[0] * 20.0, "ROOM 60: %.1f dB up from 136 to 317 ms", 10.0 * log10((e[1] + 1e-12) / (e[0] + 1e-12)));
+    CHECK(late < 1e-6, "ROOM shut after its 340 ms (%.3g)", late);
+    x[PX_ROOM] = 0u;
+    perc_set_x(PV_SNARE, x);
+}
+#endif
 /* (29 Nov 2026) brk_guard: the break reads only [lo, hi); outside it, silence (the next break written round it) */
 static void test_guard(void)
 {
@@ -4131,6 +4335,13 @@ int main(int argc, char **argv)
         outdir = argv[1];
     test_straight();
     test_guard();
+#if !LAY_NO_LAB
+    test_snare_lab();
+    test_hat_clap_lab();
+#endif
+#if !LAY_NO_ROOM
+    test_drum_room();
+#endif
     test_swap_loop();
     test_swap_freeze();
     test_step_roll();

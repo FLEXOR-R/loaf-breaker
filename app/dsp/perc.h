@@ -5,6 +5,7 @@
 #pragma once
 #include <stdint.h>
 #include "drf.h"
+#include "../lb_custom.h"
 enum { PV_SNARE, PV_HAT, PV_CLAP, PV_STAB, PERC_VOICES };   /* (PV_STAB: the hat hit open) */
 extern const char *const PERC_VOICE_NAME[PERC_VOICES];
 typedef struct {
@@ -32,8 +33,11 @@ void perc_set_x(uint32_t voice, const uint8_t *x);
 #define PP_BRK 0xE0u
 void perc_set_sample(uint32_t voice, const uint8_t *adpcm, uint32_t len, uint32_t rate);
 float perc_sample_ms(float decay);
-#define PL_N 24u                         /* (set2's bytes the LABs had: kept in the save, unread) */
+#define PL_N 24u                         /* (a memory's bytes of its LAB, in set2) */
 #define SNL_N 24u
+#if !LAY_NO_LAB
+void perc_set_lab(uint32_t voice, const uint8_t *l);   /* main loop: a drum's LAB (perc_lab.h), read at the next render; all 0: none */
+#endif
 #if DRF_BANK
 const char *perc_bank_name(uint32_t voice, uint32_t i);   /* (the built-in samples: 5 snares, 3 hats, 2 claps) */
 #define PERC_BANK_N(v) ((v) == PV_SNARE ? 5u : (v) == PV_HAT ? 3u : 2u)
