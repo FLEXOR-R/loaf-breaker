@@ -2804,13 +2804,20 @@ static void kick_picture(int32_t top)
     }                                    /* (the kick in time) */
     t[0] = 0;                            /* KICK 4, its note */
     text_cat(t, "KICK ");
+#if LB_AG
+    int_text((int32_t)ag_mine() + 1, u);
+#else
     int_text((int32_t)set.kslot + 1, u);
+#endif
     text_cat(t, u);
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     cv_text(12 + text_w(&FONT_B, "KICK 10"), 4, &FONT_XS, kp_words(), C_GRAY);
     t[0] = 0;
     int_text((int32_t)(hz + 0.5f), t);
     text_cat(t, " HZ");
+#if LB_AG
+    if (!ag.roll)                        /* (LEVEL hears another kick than the one named: not its note) */
+#endif
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     if (!kfq_page() && kv_ms() != 500u) {   /* (the picture's time, where it isn't half a second: at its end) */
         t[0] = 0;

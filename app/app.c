@@ -1791,11 +1791,12 @@ static void co_put(uint32_t m)
 #define LU_TDEF (-90)                    /* (tenths of LUFS: the breaks' -12 and the kick 3 LU over them) */
 #define LU_TMIN (-300)
 #define LU_TMAX (-40)
-static int32_t lu_trim(void)             /* (half dBs) */
+static int32_t lu_trim_of(uint32_t k)    /* (half dBs) */
 {
-    const kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    const kick_ps_t *p = &set2.kps[k % KICK_MEMS];
     return p->old[0] == LU_TAG ? (int32_t)(int8_t)p->old[1] : 0;
 }
+static int32_t lu_trim(void) { return lu_trim_of(set.kslot); }
 static void lu_trim_put(int32_t s)
 {
     kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];

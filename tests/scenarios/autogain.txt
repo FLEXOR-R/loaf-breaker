@@ -65,6 +65,24 @@ expect playing 1
 midi USB FC 00 00
 wait 300
 expect playing 0
+# the others heard: the page's name and THIS KICK stay those of the kick in hand, which the knob turns (25 Dec 2026)
+turn K4 -3 20
+wait 2500
+expect agroll >1
+card K4 THIS_KICK=-3_DB
+texts
+wait 1000
+expect agroll >1
+expect_text KICK 4
+expect_no_text HZ
+turn K4 1
+wait 60
+expect agroll 0
+expect kslot 3
+card K4 THIS_KICK=-2_DB
+turn K4 2 20
+wait 100
+card K4 THIS_KICK=0_DB
 # nothing touched: on, to the last one, and back
 wait 20000
 expect agroll 0

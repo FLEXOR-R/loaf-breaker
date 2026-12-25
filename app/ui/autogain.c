@@ -142,26 +142,29 @@ static void ag_half(int32_t v, char *t)  /* (half dBs: "-1.5 DB") */
     int_text(a >> 1, t + (v != 0));
     text_cat(t, a & 1 ? ".5 DB" : " DB");
 }
-static int32_t ag_own(void) { return (int8_t)ag_ps(set.kslot)->old[4]; }
+/* (25 Dec 2026) the page's name, TRIM and THIS KICK: of the kick in hand, the one the knobs turn, while the others are heard in silence */
+static uint32_t ag_mine(void) { return ag.roll ? ag.back : set.kslot; }
+static int32_t ag_own(void) { return (int8_t)ag_ps(ag_mine())->old[4]; }
 static void lu_value(int i, char *t)
 {
+    int32_t v = i == 3 ? ag_own() * 2 : lu_trim_of(ag_mine());
     t[0] = 0;
     if (i == 0)
         pct_text(set.kick.volume, t);
     else if (i == 1)
         text_cat(t, AG_SAY[ag_mode()] + 11);
-    else if (i == 3 || lu_trim())
-        ag_half(i == 3 ? ag_own() * 2 : lu_trim(), t);
+    else if (i == 3 || v)
+        ag_half(v, t);
 }
 static float lu_norm(int i)
 {
     return i == 0 ? set.kick.volume : i == 1 ? (float)ag_mode() / 3.0f : i == 3 ? (float)(ag_own() + 12) / 18.0f
-           : (float)(lu_trim() + 48) / 72.0f;
+           : (float)(lu_trim_of(ag_mine()) + 48) / 72.0f;
 }
 static const char *lu_kname(int i)
 {
     static const char *const N[4] = {"ALL KICKS", "AUTO GAIN", "TRIM", "THIS KICK"};
-    return i == 2 && !lu_trim() ? "" : N[i & 3];
+    return i == 2 && !lu_trim_of(ag_mine()) ? "" : N[i & 3];
 }
 static void lu_turn(int i, int32_t d)
 {
