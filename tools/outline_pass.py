@@ -33,6 +33,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import size_pass
+
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent / "app"
 TC = Path(os.environ.get("JIELI_TOOLCHAIN") or Path.home() / ".jieli/toolchain")
@@ -43,13 +45,15 @@ CODEGENS = [[],                                   # 0: the usual code (the hot f
             ["-enable-tail-merge", "-tail-merge-size=1", "-disable-machine-licm", "-enable-misched=0", "-disable-lsr"],
             ["-disable-block-placement", "-disable-machine-licm", "-enable-misched=0"],
             ["-machine-sink-split=0", "-disable-machine-licm", "-enable-misched=0"]]
-# Called more than 20 times a frame, or run once a pixel, a letter, a column (measured: 47 scenarios on a host built with
-# line counts, 53,651 frames). HOT: left whole. LOOPS: left alone inside their loops, shared outside them.
-HOT = set("""glyph gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn rec_bk ex_plat_enc
- arp_route ac_grey pb_split bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
- k2_hold ws_style cv_pset wave_col""".split())
+# Called more than 20 times a frame, or run once a pixel, a letter, a column (measured on a host built with line counts: 47 scenarios, 53,651
+# frames; again with the doors, 25 Dec 2026: 287 scenarios, 597,237 frames). HOT: left whole. LOOPS: left alone inside their loops, shared
+# outside them.
+HOT = set("""glyph gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn ex_plat_enc
+ arp_route ac_grey bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
+ k2_hold ws_style cv_pset wave_col bk_plain pg_at pg_row pg_door pg_on slices_page rec_mod ex_plat_buttons""".split())
 LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_hash wave_step arp_mask meter app_render
- ac_open lb_begin crt_blit grey_draw ovl_pad_bits pl_empty input cv_line cdj_picture""".split())
+ ac_open lb_begin crt_blit grey_draw ovl_pad_bits pl_empty input cv_line cdj_picture kp_here text_ink sig_of wk_bits pg_parts of_has
+ edx_sysex crc32_of split_tail_step pat_scan""".split())
 # The engine's BRK_COLD functions that run about once a block all the same (0.3 a block and more, same measure): left whole.
 EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last dl_settings brk_fx_drums_dj brk_fx_brk_hz
  kick_wt_at bell_make kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
@@ -59,7 +63,6 @@ EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last d
 # happen to begin, then failed one build in five on a name that changes at every build (24 Dec 2026): their calls stay put.
 BOUNDED = set(re.findall(r'"(\w+)=\d+"', (re.search(r"^stack_bounds = \[(.*?)\]", (APP / "fm1.toml").read_text(), re.M | re.S)
                                           or re.match("()", "")).group(1)))
-ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|\w*fault\w*)$")   # (tools/size_pass.py's)
 PREFIX = "ol_"
 
 
@@ -92,33 +95,9 @@ def functions(text):
     return out
 
 
-def audio_path(text, fns):
-    """every function the interrupts, the second core's job, the RAM code or a function pointer may run"""
-    taken = set()
-    for ln in text.split("\n"):
-        if ln.startswith(("define ", "declare ")):
-            continue
-        called = CALL.findall(ln)
-        refs = REF.findall(ln)
-        for r in set(refs):
-            if r in fns and refs.count(r) > called.count(r):
-                taken.add(r)
-    hot = {f for f, (d, _) in fns.items() if ROOTS.match(f) or f in taken or 'section ".ram_text' in d}
-    todo = list(hot)
-    while todo:
-        for ln in fns[todo.pop()][1]:
-            for r in REF.findall(ln):
-                if r in fns and r not in hot:
-                    hot.add(r)
-                    todo.append(r)
-    return hot, taken
-
-
 def app_functions(fns):
     """the functions app/ itself defines (all the others are fm1-base's or felucca-bsp's: left alone)"""
-    text = "\n".join(re.sub(r"/\*.*?\*/", " ", p.read_text(errors="replace"), flags=re.S)
-                     for p in sorted(APP.rglob("*.[ch]")) if "build" not in p.relative_to(APP).parts)
-    names = set(re.findall(r"\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{", text))
+    names = size_pass.app_names()
     return {f for f in fns if f.split(".")[0] in names}
 
 
@@ -730,7 +709,7 @@ class Unit:
     def choose(self, gone, still):
         """each function's code, and what of it is never moved"""
         if self.name == "unity":
-            hot, ours = audio_path(self.ir, self.fns)[0], app_functions(self.fns)
+            hot, ours = size_pass.audio_path(self.ir.split("\n"), self.fns, size_pass.app_names()), app_functions(self.fns)
         else:                                     # (the engine: BRK_COLD alone, less what runs every block)
             at = dict(re.findall(r"^attributes (#\d+) = \{(.*)\}$", self.ir, re.M))
             hot, ours = set(), {f for f, (d, _) in self.fns.items() if f not in EVERY_BLOCK and
