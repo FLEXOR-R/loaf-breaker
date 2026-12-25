@@ -131,10 +131,14 @@
   - A new FM-1's mix is FLEXOR's of 23 Dec 2026 (factory.c `fact_mix`, SPEC 4.1): BREAK 55,
     KICK and DRUMS 100, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13, CROSS 20 % 200 / 200 ms on BRK MIX, SMOOTH; the four slots DRIVE CRUNCH EQ COMP, off; SPACE OFF. Scenarios
     mixtabs, mixpairs, ducklow, duckpick, filters, drumflt, breakmix, xbreed, lfomix, fresh.
-- **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: EMPTY DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, past either end, the one the slot was saved with when
+- **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: OFF (an empty slot) DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, last, the one the slot was saved with when
   the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
   kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
   WORKS (PLAYS until 25 Dec 2026, false of one that is off: an untouched 0.9.137 has three such slots). ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
+  - **The wheel has two ends** (25 Dec 2026, VERSION 9, FLEXOR: "Dans la FX, fais en sorte que si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie"): OFF
+    all the way left, the slot's own older effect all the way right, a turn past an end says it again and moves nothing; the kick's FX1 and FX2 the same, as SPACE's wheel already was. In VERSION 4 to 8 a
+    slot saved with FILTER, FLANGER, RING MOD (FLEXOR's) went round through it. OFF is the header's word for the empty type, whose name stays EMPTY (KIL's LINK TO, the Studio). The Studio counts its turns
+    the same way (editor_now.js `fxNowList`). Scenario fxsaved.
   - **A slot off** (25 Dec 2026, FLEXOR, after TEST 3): its cards are lit, a turn moves the value and **the slot stays off**, as on 0.9.138: one gets an effect ready in silence, then switches it on. Its picture says
     OFF: SEL + FX (`FX_OFF`), the header the same behind NOT HEARD: . PRESETS, which picks an effect, still puts it on. (TEST 3: the first knob put it on.) A save of BEGINNER's kept slots 3 and 4 silent whatever
     their switch said: they show OFF until SEL + FX or PRESETS on that tab (`fx_quiet`, `fx_wake`: `set.novice` goes, the other of the two switched off as it was heard); no knob wakes them. One that KIL's LINK TO
@@ -146,7 +150,7 @@
   - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping; an effect off the wheel: the mix going by. Scenarios fxsaved
     (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, magic, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.
   - What is in a slot is `fx_ty(k)`, never the byte itself in a table nor in a shift: a number this version hasn't (another version's save) is EMPTY to every reader, as the engine plays it;
-    the byte stays as saved until PRESETS turns, and is found again where EMPTY is (alien, fxsaved; `fxold K NUMBER`). The undo of SEL + REC and the wheel's own copy know whose they are
+    the byte stays as saved until PRESETS turns, and is found again where OFF is (alien, fxsaved; `fxold K NUMBER`). The undo of SEL + REC and the wheel's own copy know whose they are
     (`fx_of()`: the slot, the kick): a pattern can bring another kick meanwhile.
 - **SPACE is saved, and has eight rooms** (25 Dec 2026, S4): `SP_DOOR`, ui/fx.c `spc_*` (`sp_*` is SPLIT's); `set2.space[4]`, last in set2: ECHO, REVERB, SIZE, TAKES, each 1 + its value, 0 an older save's
   (OFF, OFF, 60, ALL); TIME is `set.fx.dub_div`, the DUB key's. `spc_push` hands them to dsp/brk_fx.c `brk_fx_sends(e, v, size, some)` and dsp/brk.c `brk_space(roles, e, v)` (gains, set by app.c `fx_apply`): it

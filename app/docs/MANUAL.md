@@ -857,8 +857,8 @@ Both are heard while one of the two filters is on.
 **Four effects on the break, one after the other, then SPACE.** A tab each, named after the effect in it. The kick and the drums go round
 them.
 
-- **PRESETS** picks the effect of the slot: EMPTY, DRIVE, CRUNCH, EQ, COMP. One you saved there before and the wheel no longer has
-  plays as it did, past either end.
+- **PRESETS** picks the effect of the slot: OFF all the way left, then DRIVE, CRUNCH, EQ, COMP. One you saved there before and the wheel
+  no longer has plays as it did, all the way right.
 - **SEL + FX puts it out and back**, SEL + REC gives it back as it came. Its knobs turn while it is off and leave it off: get it ready in
   silence, then SEL + FX. PRESETS, which picks an effect, puts it on.
 - **SEL + FX from any other page** silences the whole chain, FX blinking; again, it is back.

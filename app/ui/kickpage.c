@@ -669,7 +669,7 @@ static const char *kp_words(void)        /* beside KICK n on the picture: FX1's 
     const char *w = 0;
     if (p >= KD_FX1) {
         p = fx_ty(BRK_FX_SLOTS + p - KD_FX1);
-        return p ? BRK_FXT_NAME[p] : "EMPTY: TURN PRESETS";
+        return p ? BRK_FXT_NAME[p] : "OFF: TURN PRESETS";
     }
 #if LB_KM2
     w = k2_words();

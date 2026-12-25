@@ -940,8 +940,9 @@ static void fx_new(uint32_t k, uint32_t t, int mem)   /* effect t in slot k: as 
     else if (t == FXT_EQ && k < BRK_FX_SLOTS)
         eq_magic_preset(sl, x);
 }
-/* PRESETS: the effect of the slot in hand, on at once: EMPTY DRIVE CRUNCH EQ COMP, and, past either end, the one this slot was saved with when
- * the wheel no longer has it (MFX_HID). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
+/* PRESETS: the effect of the slot in hand, on at once: OFF (an empty slot) DRIVE CRUNCH EQ COMP and, last, the one this slot was saved with when
+ * the wheel no longer has it (MFX_HID). Two ends, as SPACE's: OFF all the way left, nothing past it (25 Dec 2026, FLEXOR: "si je remonte tout en
+ * haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie": it went round to that saved one). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
  * a slot, the kick's two the kick's; forgotten at a power-on, a restore, a RESET) */
 static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, else whose: fx_of) */
 static uint8_t fx_of(void) { return (uint8_t)(fx_foc() << 5 | (1u + (FX_KICK() ? set.kslot : 0u))); }   /* (the slot in hand: the chain's, or
@@ -959,12 +960,15 @@ static void fx_type_turn(int32_t d)
         own = w->sl.type < BRK_NFXT ? w->sl.type : (uint32_t)FXT_EMPTY;
     for (i = 0; i < BRK_NFXT - 1u && W[i] != t; i++)
         ;
+    nm[7] = (char)('1' + k % BRK_FX_SLOTS);
     j = i;
-    do
-        j = (j + (d > 0 ? 1u : BRK_NFXT - 1u)) % BRK_NFXT;
-    while (hid >> W[j] & 1u && W[j] != own);
-    if (!(hid >> own & 1u) && (d > 0 ? j < i : j > i))
-        return;                          /* (the wheel's ends, with nothing past them) */
+    do {
+        if (j == (d > 0 ? BRK_NFXT - 1u : 0u)) {   /* (an end: said, nothing moves) */
+            app_say(nm + (FX_KICK() ? 0 : 5), t ? fx_name(k) : "OFF");
+            return;
+        }
+        j += d > 0 ? 1u : ~0u;
+    } while (hid >> W[j] & 1u && W[j] != own);
     if (own == t) {
         fx_copy(k, w, 0);
         fx_was[k].of = of;
@@ -977,8 +981,7 @@ static void fx_type_turn(int32_t d)
     else
         fx_new(k, W[j], 1);
     sl->on = W[j] != FXT_EMPTY;
-    nm[7] = (char)('1' + k % BRK_FX_SLOTS);
-    app_say(nm + (FX_KICK() ? 0 : 5), fx_name(k));
+    app_say(nm + (FX_KICK() ? 0 : 5), sl->on ? fx_name(k) : "OFF");
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     fx_wake(k);
 }
@@ -1334,7 +1337,7 @@ static void draw_xview(uint32_t now)
     for (x = 0; x < 240; x += 4)         /* the middle (the tones), 0 dB (the responses) */
         cv_rect(x, mid, 2, 1, C_LINE);
     if (t == FXT_EMPTY)
-        cv_text(6, mid - 6, &FONT_T, "EMPTY: PRESETS PUTS AN EFFECT HERE", C_GRAY);
+        cv_text(6, mid - 6, &FONT_T, "OFF: PRESETS PUTS AN EFFECT HERE", C_GRAY);
     for (x = 0; t != FXT_EMPTY && x < 240; x++) {
         float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
         y = mid - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * (float)amp);

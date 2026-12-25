@@ -22,7 +22,7 @@ sysex F0 7D 43 48 0D 20 02 05 05 00 01 7D F7
 wait 60
 at MASTER
 expect bmsnare 37
-# FX by its numbers (page 2: 0..3 the slots, 4 5 the KICK's two, 6 SPACE): K1 one up moves CRUNCH's and leaves it off, as on its page; 4 is PRESETS (from slot 2's FILTER: EMPTY, DRIVE), 5 off and on; SPACE's rooms, off
+# FX by its numbers (page 2: 0..3 the slots, 4 5 the KICK's two, 6 SPACE): K1 one up moves CRUNCH's and leaves it off, as on its page; 4 is PRESETS (from slot 2's FILTER, last on the wheel: COMP, EQ), 5 off and on; SPACE's rooms, off
 sysex F0 7D 43 48 0D 00 02 02 00 00 00 01 F7
 wait 60
 expect fxlit 0
@@ -32,8 +32,8 @@ expect fxlit 1
 sysex F0 7D 43 48 0D 20 02 02 00 00 05 7F F7
 wait 60
 expect fxlit 0
-sysex F0 7D 43 48 0D 00 02 02 01 00 04 01 F7
-sysex F0 7D 43 48 0D 00 02 02 01 00 04 01 F7
+sysex F0 7D 43 48 0D 20 02 02 01 00 04 7F F7
+sysex F0 7D 43 48 0D 20 02 02 01 00 04 7F F7
 wait 60
 expect fxlit 2
 sysex F0 7D 43 48 0D 00 02 02 06 00 04 01 F7

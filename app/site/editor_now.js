@@ -142,9 +142,9 @@ function pageRest(row, t) {
 
 /* ================================================================== an effect of the chain or of the KICK */
 const fxNow = (n) => ({ "MAGIC EQ": "EQ", "MAGIC MBC": "COMP", "MB COMP": "COMP" })[n] || n;
-/* PRESETS' wheel: EMPTY DRIVE CRUNCH EQ COMP; a slot with another effect of a save keeps it, one turn before EMPTY */
-const fxNowList = (g, list) => (g.own ? [g.own] : []).concat(list.map(fxNow));
-const fxNowPick = (g, base, list, name) => { const L = list.map(fxNow); return fxSteps(g, base, L.indexOf(name) - L.indexOf(fxNow(g.name))); };
+/* PRESETS' wheel, two ends: EMPTY (OFF on its screen) DRIVE CRUNCH EQ COMP; a slot with another effect of a save keeps it, last */
+const fxNowList = (g, list) => list.map(fxNow).concat(g.own ? [g.own] : []);
+const fxNowPick = (g, base, list, name) => { const L = fxNowList(g, list); return fxSteps(g, base, L.indexOf(name) - L.indexOf(fxNow(g.name))); };
 function fxNowHead(g, lc, base, ctx) {       /* (REC + SELECT on the FM-1's FX page moves it too) */
   const n = base.t === "k" ? 2 : 4, at = base.t === "k" ? base.part - 13 : base.a;
   const r = h("div", "fxmv", `<button aria-label="One place earlier"${at ? "" : " disabled"}>◀</button><span class="lab">ITS PLACE: ${at + 1} OF ${n}</span><button aria-label="One place later"${at < n - 1 ? "" : " disabled"}>▶</button>`);

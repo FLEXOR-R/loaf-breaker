@@ -41,7 +41,7 @@ pg KICK_FX 0
 texts
 wait 100
 card K1 -
-expect_text EMPTY: TURN PRESETS
+expect_text OFF: TURN PRESETS
 texts
 turn PRESET 1 20
 wait 200

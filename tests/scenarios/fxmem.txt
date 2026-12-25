@@ -79,7 +79,7 @@ expect kfxp0 15
 # an effect is remembered from slot to slot: DRIVE as it was left on slot 3 is the one slot 4 gets
 pg FX3
 wait 200
-turn PRESET 2 10
+turn PRESET -4 10
 wait 100
 expect fx_type 3
 expect fx_p1 35
@@ -91,7 +91,7 @@ wait 100
 expect fx_type 2
 pg FX4
 wait 200
-turn PRESET 2 10
+turn PRESET -4 10
 wait 100
 expect fx_type 3
 expect fx_p1 55

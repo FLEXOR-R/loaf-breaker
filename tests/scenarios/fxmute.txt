@@ -113,7 +113,7 @@ expect fxwet 100
 pg FX2
 wait 200
 expect fx_on 0
-turn PRESET 2 60
+turn PRESET -2 60
 wait 200
 expect fx_on 1
 press SEL

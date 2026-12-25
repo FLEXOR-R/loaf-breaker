@@ -107,7 +107,7 @@ fxold NOVICE 1
 pg FX3
 wait 200
 expect fxlit 3
-turn PRESET 2 60
+turn PRESET -4 60
 expect fx_type 3
 expect fxlit 7
 # SEL + REC: as it came, still silent

@@ -862,7 +862,7 @@ kset sw.peq 0
 pg KICK_FX 0
 wait 600
 offs PEQ -
-expect_text EMPTY: TURN PRESETS
+expect_text OFF: TURN PRESETS
 expect_lum 8 71 8 80 60
 shot stageoff_empty.png
 kset sw.peq 1

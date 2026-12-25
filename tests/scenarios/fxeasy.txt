@@ -1,6 +1,6 @@
 # FX, THE FIRST FOUR TABS (25 Dec 2026, S4, SPEC 2.5; until then BEGINNER's two slots and its short list, FLEXOR, 11 Nov 2026): the chain's four
 # slots under the names of what is in them. An effect off says how it goes on: SEL + FX, off and on; its cards are lit, a knob gets it ready and
-# leaves it off (25 Dec 2026, FLEXOR: no more greyed settings, a turn switches nothing on by itself); PRESETS EMPTY
+# leaves it off (25 Dec 2026, FLEXOR: no more greyed settings, a turn switches nothing on by itself); PRESETS OFF
 # DRIVE CRUNCH EQ COMP, each heard at once, its four cards; ALGORITHM moves nothing here, the break least of all; SEL + ALGORITHM is the break.
 # The keys of before, still: DST leaves a DISTO at 0 as it is, SUB turns the SUB FX off and on again (0.9.43: a switch, the effect untouched)
 #   app/build/host/loaf-breaker_host tests/scenarios/fxeasy.txt app/build/scenarios

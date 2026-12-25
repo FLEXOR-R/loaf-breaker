@@ -1,6 +1,6 @@
 # FX, A CHAIN SAVED WITH EFFECTS THE WHEEL NO LONGER HAS (25 Dec 2026, S4, SPEC 2.5, rule 6): FILTER FLANGER REVERB DELAY, every knob of their
-# MAIN, their MORE, their MOD turned. Each keeps its name on its tab and says what it is, plays, and its knobs work; PRESETS has EMPTY DRIVE
-# CRUNCH EQ COMP and, past either end, the slot's own, back to the bit, from as far as one likes. Then a chain the wheel has: a turn away and
+# MAIN, their MORE, their MOD turned. Each keeps its name on its tab and says what it is, plays, and its knobs work; PRESETS has OFF DRIVE
+# CRUNCH EQ COMP and, last, the slot's own, back to the bit, from as far as one likes. Then a chain the wheel has: a turn away and
 # back gives the very settings again, MAGIC MBC's amounts turned by hand too; at the wheel's ends nothing
 #   app/build/host/loaf-breaker_host tests/scenarios/fxsaved.txt app/build/scenarios
 wait 4200
@@ -50,50 +50,58 @@ card K4 SEND=83%
 sum same LOOKING
 fxsum same LOOKING
 
-# the wheel from the slot's own: right EMPTY DRIVE CRUNCH EQ COMP, then it again; left COMP .. EMPTY, then it again. Always on
+# the wheel has two ends (25 Dec 2026, FLEXOR: "si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue
+# infinie"): the slot's own the last at the right, OFF the first at the left; past an end nothing, said again; from OFF back to it, to the bit
 turn PRESET 1 60
+expect fx_type 9
+expect_msg FX4 / DELAY
+turn PRESET 5 60
+expect fx_type 9
+fxsum same PAST_THE_RIGHT_END
+turn PRESET -1 60
+expect fx_type 12
+expect_msg FX4 / MAGIC MBC
+expect mb_pre 3
+turn PRESET -1 60
+expect fx_type 10
+expect_msg FX4 / MAGIC EQ
+turn PRESET -1 60
+expect fx_type 2
+turn PRESET -1 60
+expect fx_type 3
+expect_msg FX4 / DRIVE
+expect fxlit 15
+turn PRESET -1 60
 expect fx_type 0
 expect fxlit 7
+expect_msg FX4 / OFF
 card K1 -
 card K2 -
 card K3 -
 card K4 -
-turn PRESET 1 60
-expect fx_type 3
-expect_msg FX4 / DRIVE
-expect fxlit 15
-turn PRESET 1 60
-expect fx_type 2
-turn PRESET 1 60
-expect fx_type 10
-expect_msg FX4 / MAGIC EQ
-turn PRESET 1 60
-expect fx_type 12
-expect_msg FX4 / MAGIC MBC
-expect mb_pre 3
-turn PRESET 1 60
-expect fx_type 9
-expect_msg FX4 / DELAY
-fxsum same ROUND_TO_THE_RIGHT
-turn PRESET -5 60
-expect fx_type 0
 turn PRESET -1 60
+expect fx_type 0
+expect_msg FX4 / OFF
+turn PRESET -9 60
+expect fx_type 0
+expect fxlit 7
+turn PRESET 5 60
 expect fx_type 9
-fxsum same ROUND_TO_THE_LEFT
+fxsum same THERE_AND_BACK
 # three slots left at once, each finds its own
 go PERFORM
 wait 200
 pg FX1
-turn PRESET 2 60
+turn PRESET -4 60
 expect fx_type 3
 pg FX2
-turn PRESET 4 60
+turn PRESET -2 60
 expect fx_type 10
 pg FX3
 turn PRESET -1 60
 expect fx_type 12
 pg FX1
-turn PRESET -2 60
+turn PRESET 4 60
 expect fx_type 1
 pg FX2
 turn PRESET 2 60
@@ -110,8 +118,8 @@ turn K2 -4 60
 wait 100
 card K2 RESO=40%
 fxsum keep
-turn PRESET 3 60
 turn PRESET -3 60
+turn PRESET 3 60
 fxsum same TURNED_FINER
 expect_msg FX1 / FILTER
 
@@ -156,7 +164,7 @@ turn PRESET 9 60
 fxsum same FROM_END_TO_END
 
 # another version's effect, a number this one hasn't: an empty slot, as the engine plays it; nothing writes over the number but a hand on
-# PRESETS, and it is found again where EMPTY is
+# PRESETS, and it is found again where OFF is
 fxold 1 73
 pg FX1
 wait 4000
@@ -181,13 +189,13 @@ wait 4200
 pg FX1
 wait 300
 expect fx_type 73
-# the same in a kick's FX1: EMPTY beside its name (it was the name of the number that falls there round the table: DRIVE)
+# the same in a kick's FX1: OFF beside its name (it was the name of the number that falls there round the table: DRIVE)
 pg KICK_FX 0
 wait 300
 texts
 fxold 5 73
 wait 600
-expect_text EMPTY: TURN PRESETS
+expect_text OFF: TURN PRESETS
 expect_no_text DRIVE
 texts
 fxold 5 FLANGER
