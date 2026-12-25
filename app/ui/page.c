@@ -203,6 +203,10 @@ static int pg_low(void)
 }
 
 static uint32_t pg_lay(void) { return ROW[pg_row()].lay; }
+#if LB_CUT_DRUMS || LB_CUT_MOTION
+static const char *no_name(uint32_t p, uint32_t k) { (void)p, (void)k; return 0; }
+static void no_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now; scr_fill(0, 44, 240, 148, C_BLACK); }
+#endif
 static uint32_t pg_top(void) { uint32_t l = pg_lay(); return l & LY_W44 ? 88u : l & LY_W20 ? 64u : 44u; }
 static uint32_t pg_end(void) { return pg_low() ? CHIP_Y : pg_lay() & LY_CARDS ? 206u : 192u; }
 
@@ -453,6 +457,8 @@ static void pg_load(void)
     for (i = 0; i < D_KO; i++) {
         const page_t *x = DOOR[i];
 #ifdef PLAT_HOST
+        if (!x->name || !x->draw)        /* (both are asked for without a look: page.h) */
+            printf("FAIL the door %u has no name or no picture\n", (unsigned)i), host_fails++;
         x = pg_trial ? pg_trial : x;
 #endif
         if (x->load)

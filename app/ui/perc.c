@@ -444,7 +444,7 @@ static void draw_perc(const brk_status_t *st)
 }
 
 #if LB_CUT_DRUMS
-static const page_t DR_DOOR = {0};       /* (the CUSTOMs: no snare, no hat, no clap; EDIT is KICK, BREAK) */
+static const page_t DR_DOOR = {.name = no_name, .draw = no_draw};   /* (the CUSTOMs: no snare, no hat, no clap; EDIT is KICK, BREAK) */
 #else
 static void dr_in(uint32_t p)            /* (page.c pg_seen: ui.pgr is the line shown before, + 1: from another one, the drum as found is OWN) */
 {

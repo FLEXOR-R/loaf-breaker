@@ -440,8 +440,7 @@ static int mo_probe(const char *name, int *v)
 /* its door (24 Dec 2026): one tab, today's two pages its parts, MOTION and SETTINGS; the tab there while a motion holds a lane or REC is on */
 static int md_here(uint32_t p) { (void)p; return mo_here(); }
 #if LB_CUT_MOTION                        /* (the CUSTOMs: never there; the Studio's number for it: blanks) */
-static const char *md_name(uint32_t p, uint32_t k) { (void)p; (void)k; return 0; }
-static const page_t MO_DOOR = {.here = md_here, .name = md_name};
+static const page_t MO_DOOR = {.here = md_here, .name = no_name, .draw = no_draw};
 #else
 static const char *md_name(uint32_t p, uint32_t k) { return (p ? MS_KNOB : MO_KNOB)[k]; }
 static void md_value(uint32_t p, uint32_t k, char *t)
