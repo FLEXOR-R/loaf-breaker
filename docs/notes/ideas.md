@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- MAKE could say what a kick is made of (25 Dec 2026, found on the VST, not asked): after a restart MAKE says OWN / OWN on every kick, a new FM-1's KICK 12-20 too, which are BASE + DIRT pairs (KICK 14: TERROR + SOLID). The VST
+  reads the pair back from the kick's own settings (its core/fm1sync.c `sy_half`: each list's entry against them, about 40 lines, no byte more in a save): the same here would show a new player at once what MAKE does. To weigh: its
+  flash, and what K1 does at the first detent from a pair it has read (its OWN is not there to give back). Propose it with the next changes, not before FLEXOR has played VERSION 11.
 - To check on the FM-1 together (5 Dec 2026, FLEXOR: "met de côté pour les choses à vérifier sur la machine et d'ici
   pas longtemps on s'occupe de faire le test ensemble"): a session with FLEXOR at his FM-1, not before he says so. The
   list: MB DRIVE and HARMONICS' CPU (SYSTEM › MIDI K3 METER: CPU with several on, the drums' labs, two cores); the MIDI

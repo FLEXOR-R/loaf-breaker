@@ -92,7 +92,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - What FLEXOR installs: the site's atelier. Its first card is the BLACK (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO; force-pushed to perso/next-black), its
   second the public version (perso/next, which is dev; force-pushed, its older history isn't dev's); docs/TEST_NO is the number they are told (VERSION 11 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages) and GK stay as they are, the way back, until "publie": not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).
-- VST 0.9.136 and VST-X 0.1.3 are the firmware of before; they take the new one after its release (evolution.md, S9b; S8, a borrowed page, is built and off).
+- VST 0.9.136 and VST-X 0.1.3 are the firmware of before; they take the new one after its release (evolution.md, S9b; S8, a borrowed page, is built and off). The VST's is ready on its repository's branch `next` (its CLAUDE.md): it follows the release closely.
 - What is not in the repository (the plan page by page, the checking tools, FLEXOR's words): their private page "Dossier LOAF BREAKER", https://claude.ai/artifact/MUo3ribixwy1c88rcqdKQL.
   What is left: FLEXOR's arrangements after playing it, in lighter sessions; their answers (evolution.md).
 

@@ -2,6 +2,13 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+## The VST on the new LOAF BREAKER (25 Dec 2026, ready, not released)
+
+- FLEXOR, of the release: "Prépare tout, y'aura des petites modifs quand j'aurais testé". On the branch `next` of FLEXOR-R/loaf-breaker-vst (bb8d3a7: the core, both windows, its CLAUDE.md's entry says all of it), the submodule on
+  dev's d141767c. After the firmware's release: the submodule on its tag, main (a TEST), FLEXOR's word, then its release. A change of menu, of a saved object or of a door's numbers made here before then is to be carried there too:
+  its test (core/coretest.c: 93 checks, two FM-1 backups in and out byte for byte) says what broke.
+- What it needed of the firmware is in it already, under LB_BIG (63933fdf). What it reads by itself and must keep reading: `pg_sent`, `held_at`, ui/studio.c's numbers, ui/make2.c's lists (it calls a kick by its BASE and its DIRT).
+
 ## The site of the next LOAF BREAKER (25 Dec 2026, its step S9a; nothing of it published before FLEXOR's "publie")
 
 - **The Studio reads the KICK as the FM-1 has it** (ui/studio.c, the page's own files): ED_INFO (cmd 7) lists the seven tabs with their parts, `64 +
