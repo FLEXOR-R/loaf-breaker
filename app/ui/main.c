@@ -736,6 +736,18 @@ static const char *sel_own(uint32_t i)
         return 0;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
+/* that SEL + ARP pastes: a copy waits, another's than the one in hand, which it goes over with no way back (the card says so, 25 Dec 2026) */
+static int sel_paste(void)
+{
+    uint32_t r = pg_row(), d = r < ROWS ? ROW[r].door : 0u, v = ui.pvoice % PERC_VOICES, sl = ui.seq_lane % NSEQL;
+    int32_t c = d == D_KP ? clip_kick : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : d == D_KQ ? clip_bank : -1;
+    if (d == D_DR)
+        return clip_pv == (int8_t)v && (uint32_t)clip_ps != *perc_slot(v) % PERC_MEMS;
+    if (d == D_SQ)
+        return clip_bar.on == (sl < SL_KICK ? 2u : 1u) && (clip_bar.sl != sl || clip_bar.pat != pat_cur());
+    return (d == D_KQ && clip_bar.on == 1u && sl_kick(clip_bar.sl)) ||
+           (c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DP ? drop_sel() : d == D_PL ? pl_in() : kkb_sel()));
+}
 static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
 {
     uint32_t r = pg_row();
@@ -2253,7 +2265,7 @@ static void draw_help(void)
             const char *o = rec ? i ? LAY_REC_TAP ? CARD_REC : 0 : CARD_RULE : sel_own(i);
             if (!o)
                 continue;
-            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[i], C_GRAY) + 3;
+            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[!i && sel_paste() ? 2u : i], C_GRAY) + 3;
             cv_text(x, (int32_t)j, &FONT_XS, o, C_WHITE);
             j += 13u;
         }

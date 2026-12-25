@@ -2,6 +2,8 @@
 # K2); KICK 5 (PRESETS) takes it all from KICK 4: SEL + ARP, there and here (its PRE EQ
 # and SUB SPLIT too since 29 Nov 2026, FLEXOR). PRESET is OWN on it: its own now.
 # (TRACKS, whose items had each their kick, went on 24 Dec 2026: a pattern brings its kick, scenario scene.)
+# SEL's card says which of the two it is: COPY here, PASTE on another while the copy waits
+# (25 Dec 2026: it said COPY THIS KICK, and the press wrote over the kick in hand, for good).
 #   app/build/host/loaf-breaker_host tests/scenarios/kickcopy.txt app/build/scenarios
 wait 4200
 tap EDIT
@@ -28,6 +30,26 @@ turn PRESET 1 10
 wait 200
 expect kslot 4
 expect csub 0
+texts
+tap SEL
+wait 900
+expect_text ARP: PASTE ON THIS
+expect_no_text COPY THIS
+shot kc_card.png
+tap SEL
+wait 900
+turn PRESET -1 10
+wait 200
+texts
+tap SEL
+wait 900
+expect_text ARP: COPY THIS
+expect_no_text PASTE ON
+tap SEL
+wait 900
+turn PRESET 1 10
+wait 200
+expect kslot 4
 press SEL
 wait 50
 tap ARP
@@ -37,4 +59,10 @@ expect mkpre 0
 expect csub 40
 expect pxlow 5
 expect xo 13
+texts
+tap SEL
+wait 900
+expect_text ARP: COPY THIS
+tap SEL
+wait 900
 shot kc_copy.png

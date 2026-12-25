@@ -132,7 +132,7 @@ static const char *const CARD_ROW[3][3] = {{"SELECT", "TEMPO", "BREAK TIME"}, {"
     {"PRESETS", "KICK", "PATTERN"}};     /* (the encoder, SEL's, REC's; on EDIT's KICK SEL's PRESETS is the pattern) */
 static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};   /* (the two words only on LOAF's own keys) */
 static const char *const CARD_OCT[2] = {"OCT-", "OCT+"};   /* (then each one's function there, when it has one) */
-static const char *const CARD_OWN[2] = {"ARP: COPY THIS", "REC: CLEAR THIS"};   /* (SEL's: what its page copies, what it clears, a word) */
+static const char *const CARD_OWN[3] = {"ARP: COPY THIS", "REC: CLEAR THIS", "ARP: PASTE ON THIS"};   /* (SEL's: what its page copies, clears, a word) */
 enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT_EFFECT, CT_BAND };
 static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND"};
 #define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
