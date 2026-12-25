@@ -87,21 +87,18 @@ static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE 
 /* THE NUMBERS GIVEN OUTSIDE (24 Dec 2026). The Studio and the VST know a page by its number PG_* (a) and its part's (b), as 0.9.137 gave
  * them; the pages have moved since. A line a number: the line of ROW[] (ui/page.c) and the part that have the function now. A number
  * that isn't here answers nothing and says so (code 2). None is ever moved nor given again: a step that moves a function changes its
- * line, a new page takes a new one. While the door of its line is empty, the page of before answers, by its own bytes; that page gone:
- * ED_NEW: what stands in its place does; ED_WAIT: nothing, until the door is filled.
+ * line, a new page takes a new one.
  * The KICK's parts apart: kick.c KP_NUM, KP_LIST. Held by scenario edxall: tests/edxall.lst.
  * Out: TRACKS and PLAY (8: 0, 1), SCREEN SET (3: 4), SWING and FOLLOW (3: 6; SWING back with PATTERN's row P, S1c). The drums (7) by
  * their own command: ed_enter; their labs' (4 to 10 of each) out */
-#define ED_NEW 0x80u
-#define ED_WAIT 0x40u
 static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_HOME, 0, R_PF, 0}, {PG_HSET, 0, R_SC, 2}, {PG_GEN, 0, R_CH, 3},
     {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28}, {PG_FX, 5, R_KFX, 29},
     {PG_FX, 6, R_SP, 0},
     {PG_GLOBAL, 0, R_SY, 0}, {PG_GLOBAL, GP_BREAK, R_BP, 0}, {PG_GLOBAL, 2, R_SU, 1}, {PG_GLOBAL, 3, R_SC, 2}, {PG_GLOBAL, GP_LIGHTS, R_SU, 1},
-    {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0 | ED_NEW}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4 | ED_NEW},
+    {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4},
     {PG_MIX, 5, R_BX, 1}, {PG_MIX, 6, R_CR, 3},   /* (ROUTING's FX in LEVELS, FILTERS in MASTER) */
-    {PG_TRACK, 2, R_DP, 1 | ED_NEW}, {PG_TRACK, 4, R_DP, 0 | ED_NEW}, {PG_TRACK, 6, R_DP, 2 | ED_NEW},   /* (DROP is AFTER, BUILD BRK SOUND) */
+    {PG_TRACK, 2, R_DP, 1}, {PG_TRACK, 4, R_DP, 0}, {PG_TRACK, 6, R_DP, 2},   /* (DROP is AFTER, BUILD BRK SOUND) */
     {PG_OVL, 0, R_OV, 0}, {PG_OVL, 1, R_KY, 0}, {PG_OVL, 2, R_KY, 1},
     {PG_SPLIT, 1, R_ST, 0}, {PG_SPLIT, 2, R_ST, 0}, {PG_CHAOS, 1, R_CH, 0}, {PG_CHAOS, 2, R_CH, 1},
     {PG_CHAOS, 3, R_CH, 2},
@@ -164,20 +161,11 @@ static void ed_knob(uint32_t snd, int i, uint8_t *o)   /* {name 12, text 16, bar
     float f;
     uint32_t j;
     t[0] = 0;
-    (void)snd;
-    if (pg_on()) {                       /* (its door's, ui/page.h) */
+    if (snd) {                           /* (a drum: its door's, ui/page.h) */
         nm = knob_name(i);
         knob_value(i, t);
         f = foot_norm(i);
-    }
-#if !LB_CUT_DRUMS                        /* (the CUSTOM: never a drum here, ed_enter refused it) */
-    else if (snd) {
-        nm = perc_kname(ui.pvoice, perc_pg(), i);
-        perc_value(i, t);
-        f = perc_knob_f(i);
-    }
-#endif
-    else if (ui.page == PG_KEQ) {
+    } else if (ui.page == PG_KEQ) {
         nm = KEQ_NAME[ui.keq_part & 1u][i & 3];
         keq_value(i, t);
         f = set.keq[(ui.keq_part & 1u) * 4u + (uint32_t)(i & 3)];
@@ -289,12 +277,8 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
         ok = ed_enter(&x, snd, u[1]);
         if (ok && u[3]) {
             int32_t d = (int8_t)u[3];
-            if (u[2] < 4u && page_turn(u[2], d))
-                ;                        /* (its door's) */
-#if !LB_CUT_DRUMS
-            else if (snd)
-                perc_turn(u[2] & 3, d);
-#endif
+            if (snd)
+                (void)page_turn(u[2] & 3u, d);   /* (its door's) */
             else if (fx)
                 ed_fx_turn(u[2], d, 0);
             else if (ui.page == PG_KEQ)
@@ -506,29 +490,15 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     pos_t c;
     uint32_t pg = u[1], a = u[2], b = u[3], k = 0u, i, e;
     int32_t d = len >= 6u ? (int8_t)u[5] : 0;
-    int full, sp = pg == PG_FX && a == 6u;   /* (SPACE) */
+    int sp = pg == PG_FX && a == 6u;     /* (SPACE) */
     if (!a && (pg == PG_SPLIT || pg == PG_CHAOS))
         a = 1u;                          /* (9 Dec 2026, the Studio X: 1 + the part; 0: the first) */
     e = pg == PG_PERC ? 0u : edx_at(pg, a);   /* (the drums, the kick, SEQ: their own commands) */
     pos_get(&c);
     if (pg == PG_OVL)
         ui.bk_sel = (uint8_t)(b = b % 11u);
-    full = e && pg_door(EDX_DOOR[e - 1u].row)->name;
-    if (e && !full && EDX_DOOR[e - 1u].part & ED_WAIT)
-        e = 0u;
-    if (e && (full || EDX_DOOR[e - 1u].part & ED_NEW))
-        pg_put(EDX_DOOR[e - 1u].row, EDX_DOOR[e - 1u].part & 0x3Fu);
-    else if (e) {                        /* (the page of before) */
-        ui.page = (uint8_t)pg;
-        if (pg == PG_MIX)
-            ui.mpage = (uint8_t)a;
-        else if (pg == PG_GLOBAL)
-            ui.gpage = (uint8_t)a;
-        else if (pg == PG_OVL)
-            ui.opage = (uint8_t)a;
-        else if (pg == PG_CHAOS)
-            ui.chpg = (uint8_t)(a - 1u);
-    }
+    if (e)
+        pg_put(EDX_DOOR[e - 1u].row, EDX_DOOR[e - 1u].part);
     if (pg == PG_FX && e) {
         if (!sp)
             ui.fx_focus = (uint8_t)a;    /* (the kick's two: its door has its own bytes) */
@@ -536,7 +506,7 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     }
     if (e && d) {
         if (u[4] < 4u)
-            knob_turn(EN_K1 + (int)u[4], d);
+            (void)page_turn(u[4], d);
         else if (pg == PG_FX)
             ed_fx_turn(u[4], d, sp);
     }
