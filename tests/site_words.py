@@ -20,7 +20,8 @@ MACOS PC LED LEDS KHZ KB MB FL AU CD CDJ IMA ADPCM AC79 OUTDIR DETEST CROSSBREED
 OTG HARDCORE""".split())
 
 
-OLD = {"app/site/older.html": {"BEGINNER"}, "docs/NEXT.md": {"BEGINNER", "EXPERT", "TUTORIAL", "TRACKS", "LAB", "ROOM"}}    # (what a version of before had)
+OLD = {"app/site/older.html": {"BEGINNER", "AMEN19"}, "docs/NEXT.md": {"BEGINNER", "EXPERT", "TUTORIAL", "TRACKS", "LAB", "ROOM", "AMEN19"},
+       "app/docs/MANUAL.md": {"AMEN19"}}    # (what a version of before had; AMEN19 172 until VERSION 7)
 
 
 def said():
