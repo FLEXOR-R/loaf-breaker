@@ -827,8 +827,8 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
             cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
             if (have && key_custom((int)k))  /* a loop of its own: a dot */
                 cv_rect(x + 21, 39, 4, 4, on ? C_BLACK : C_HI);
-            if (have && slx_own((int)k))   /* an effect or a level of its own: its tag, top right (keys.c) */
-                cv_text(x + 13, 0, &FONT_XS, set.slx[k].type && set.slx[k].type < BRK_SLX ? SLX_TAG[set.slx[k].type] : "LV", on ? C_BLACK : C_HI);
+            if (have && slx_own((int)k))   /* an effect or a level of its own: its tag, top right (keys.c), a pixel clear of a held key's frame */
+                cv_text(x + 12, 0, &FONT_XS, set.slx[k].type && set.slx[k].type < BRK_SLX ? SLX_TAG[set.slx[k].type] : "LV", on ? C_BLACK : C_HI);
         }
         cv_blit(0, 88u + row * 52u);
     }
