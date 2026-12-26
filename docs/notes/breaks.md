@@ -229,8 +229,9 @@
 - BREAK TIME (11 Nov 2026, 0.256, FLEXOR): HOME › SETTINGS K4 (SYSTEM › MIDI K4 until 0.9.1) NORMAL / HALF, `set.bkeys.bk[BK_BHALF]` (the STAB's old
   bytes again: bk[14] BK_VIEW since 0.9.2, bk[15], bk[16] the latches and FILTER's THRU (0.9.26), bk[17..23] still free); brk.c `p_bhalf` (`brk_half_time`): the break a step every other 16th at half
   ratio, the drums' step events, the swing and the clock at the tempo (they count `steps_total - pat_org`, not `step`).
-- **AMEN05 158 is to be replaced** (26 Dec 2026, FLEXOR: "on va changer amen05"; the public version, the BLACK hasn't it): « Remplacer AMEN05 », https://claude.ai/artifact/Nf6cUjM3PSpAET17LbeNnn, store
-  `choix/amen05` (`final`: the file, or "-" for none in its place, five breaks; `pick` is only the draft). The new one takes `#3` in breaks.txt, so that the numbers of the others stay; the tests and pages that name AMEN05 follow.
+- **BANGPHS 155 in AMEN05 158's place, in the public version** (26 Dec 2026, VERSION 21; FLEXOR: "on va changer amen05", then "break choisi" on « Remplacer AMEN05 », https://claude.ai/artifact/Nf6cUjM3PSpAET17LbeNnn, store
+  `choix/amen05`: `pick`, `final` empty, « C'est lui » not pressed, as for the six). The six: AMEN10 135, UPDOWN 165, BANGPHS 155, FOCUZ 175, AMEN14 175, POLYCHR 190. It takes `#3` in breaks.txt: what was on AMEN05 (on AMEN19 172, 0.9.137) plays it, the
+  others keep their numbers. AMEN05 is in the library. The image 572,352 B, 9,212 free (AMEN05: 571,568). The BLACK had BANGPHS already; its bank doesn't move.
 - **THE SIX, FLEXOR'S** (25 Dec 2026, branch next, VERSION 7; "Breaks choisis"; « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC, store `choix/six`): AMEN10 135, UPDOWN 165,
   AMEN05 158, FOCUZ 175, AMEN14 175, POLYCHR 190. Out to the library: AMEN19 172 and SATAN 200. `final` was empty (« C'est mon choix » not pressed): the cases as they stood when they said it.
   - *A break's number stays its own*: a save knows a break by its number and prep_breaks.py sorts the bank by tempo, so AMEN05 158 would have been the second and moved UPDOWN. A line of breaks.txt

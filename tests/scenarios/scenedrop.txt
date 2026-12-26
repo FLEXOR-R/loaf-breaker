@@ -97,7 +97,7 @@ expect bheard 1
 wait 2100
 expect pattern 3
 expect_msg BUILD /
-expect brk 0          # (P4's AMEN05 is not asked: the drop brings another)
+expect brk 0          # (P4's BANGPHS is not asked: the drop brings another)
 wait 724
 expect bheard 1
 wait 2824
@@ -110,7 +110,7 @@ expect bheard 4
 # stopped: C1 again, from its first pattern
 tap PLAY
 wait 600
-# a break picked by a hand while the drop waits: SEL + ALGORITHM, AMEN05, in P2's last bar; P3 and P4 come in and leave it, the drop brings it, P5's own not
+# a break picked by a hand while the drop waits: SEL + ALGORITHM, BANGPHS, in P2's last bar; P3 and P4 come in and leave it, the drop brings it, P5's own not
 expect chrun 0
 expect pattern 0
 tap PLAY
@@ -126,11 +126,11 @@ expect bheard 2
 expect brk 0
 press SEL
 wait 60
-turn ALGO 2 10   # (from the one asked, P3's FOCUZ: AMEN05)
+turn ALGO 2 10   # (from the one asked, P3's FOCUZ: BANGPHS)
 wait 60
 release SEL
 wait 800
-expect_msg AT THE DROP / AMEN05 158
+expect_msg AT THE DROP / BANGPHS 155
 expect brk 2
 expect bheard 2
 wait 1884

@@ -18,7 +18,7 @@ expect bhalf 0
 turn K2 1 10
 wait 60
 expect split_b 3
-expect_msg BREAK B / AMEN05 158
+expect_msg BREAK B / BANGPHS 155
 turn K2 1 10
 wait 60
 expect split_b 4

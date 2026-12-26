@@ -2,7 +2,7 @@
 the release's notes. Emptied (this comment kept) once the release is out. -->
 <!-- (25 Dec 2026: one line a paragraph, whatever its length: GitHub breaks a release's text at each of the file's own line ends.) -->
 <!-- (25 Dec 2026: if app/lb_layout.h's LAY_NO_LAB and LAY_NO_ROOM are 1 at the release, "Two things don't" and the line after it are: "Four things don't: a
-snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is gone, and TRACKS no longer play (their patterns do, each by itself: ENV's CHAIN puts them in order), and what was on AMEN19 172 plays AMEN05 158.") -->
+snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is gone, and TRACKS no longer play (their patterns do, each by itself: ENV's CHAIN puts them in order), and what was on AMEN19 172 plays BANGPHS 155.") -->
 
 **One LOAF BREAKER for everybody.** No more BEGINNER nor EXPERT, and a new menu. A big update: [back up first](https://flexor-r.github.io/loaf-breaker/backup/).
 
@@ -10,7 +10,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **A pattern brings its own kick, its own break and its own BRK SEQ pattern.**
 - **A new kick engine** (EDIT): choose a SUB, a PUNCH, a HIT, or a BASE and a DIRT and throw the dice, with everything the kick had before.
 - **ENV** makes the drop, then chains patterns into a set that plays by itself. SAVE keeps the chain you were on.
-- **Six breaks:** POLYCHR 190 is new, and AMEN05 158 takes the place of AMEN19 172.
+- **Six breaks:** POLYCHR 190 is new, and BANGPHS 155 takes the place of AMEN19 172.
 - **SPACE** (FX): an echo and a reverb for the break alone. The thirteen effects are on PRESETS as before; the two ready-made ones at its end went, and one you had there plays on.
 - **AUTO GAIN** brings your kicks closer in level. Off until you turn it on.
 - **SEQ has a tab an instrument**: KICK, SNARE, HAT, CLAP, BREAK, all the bars of one in sight; PATTERN still has them all.
@@ -23,7 +23,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 **Your kicks, patterns, splits and keys play as they did.** Two things don't:
 
 - TRACKS no longer play. Their patterns do, each by itself, and ENV's CHAIN puts them in order.
-- What was on AMEN19 172 plays AMEN05 158. AMEN19 is in the [library](https://flexor-r.github.io/loaf-breaker/breaks/), to put back as one of your own.
+- What was on AMEN19 172 plays BANGPHS 155. AMEN19 is in the [library](https://flexor-r.github.io/loaf-breaker/breaks/), to put back as one of your own.
 
 The drums' LABs and ROOM have no page any more, but what you made there plays on. MOTION has its page wherever one is recorded, and the GENERATOR its own, at the end of CHAOS, wherever one plays. SCREAM, D+ TAIL and CLEAN SUB are repaired: a kick that uses one sounds as you saved it until you turn that knob.
 

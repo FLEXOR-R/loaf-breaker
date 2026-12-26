@@ -222,8 +222,9 @@ loop without a gap. Stopped, at once. Two bars each, at your tempo:
 
 | Break | From |
 | --- | --- |
-| AMEN10 135, AMEN05 158, AMEN14 175 | The Winstons' Amen, cut by Cyberworm (royalty free) |
+| AMEN10 135, AMEN14 175 | The Winstons' Amen, cut by Cyberworm (royalty free) |
 | UPDOWN 165 | An Amen from the Huge Amen pack, by Cyberworm (royalty free) |
+| BANGPHS 155 | Dolphin, "Bangphase" |
 | FOCUZ 175 | Matt Green, "Focuz (DNGN DRGNS Remix)" |
 | POLYCHR 190 | Dolphin, "The Polychronicon (VIP)" |
 
@@ -1055,7 +1056,7 @@ keys say what they do there.
 tracks play again there, and it reads your saves without what it doesn't know:
 
 - a kick plays without its SUB, PUNCH and HIT ways, DARK and RAW, LAST, AIR and ROLL SUB; its SCREAM a little quieter, a CLEAN SUB too;
-- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent; AMEN05 158 is AMEN19 172,
+- the patterns don't bring their kick nor their break; chains go round, without their THEN; SPACE is silent; BANGPHS 155 is AMEN19 172,
   and POLYCHR 190 the first break.
 
 Save nothing there, AUTO SAVE off, and all of it is back when you update again. A SAVE there lets go of it: make a **backup** first (§14).

@@ -8,7 +8,7 @@
 #   name @X: (optional, after the name) its own loudness instead of -12 LUFS (-16 until 0.9.69) (as heard, 0.9.42; RMS before); @0 its file's own (the peaks to full scale).
 #   name NNNNNHz: (optional) its own sample rate instead of 22050 (THINK 114 at 16000 for room, 0.9.37)
 #   name #N: (optional) its place in the firmware's bank, 1 the first, whatever its tempo: a save knows a break by its number
-#   (25 Dec 2026: AMEN05 158 #3, in AMEN19 172's; not in a CUSTOM's bank nor in the VST's)
+#   (26 Dec 2026: BANGPHS 155 #3, in AMEN19 172's; not in a CUSTOM's bank nor in the VST's)
 #   flexor/'s breaks are all at -12 LUFS (FLEXOR: his DJ library, mastered alike) unless their line says @X
 #   file:  relative to this folder   bpm:   the loop's tempo   bars: how many bars go into the firmware
 #   (the WAV holds 'of' bars)        name:  on the screen, up to 11 characters
@@ -24,6 +24,7 @@
 # break at the same level); no 16 kHz (FLEXOR: "la qualité est terriblement naze").
 # The six (25 Dec 2026, FLEXOR's page « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC, store `choix/six`): AMEN10
 # 135, UPDOWN 165, AMEN05 158 in AMEN19 172's place, FOCUZ 175, AMEN14 175, POLYCHR 190; AMEN19 and SATAN 200 to the library.
+# (26 Dec 2026, FLEXOR's page « Remplacer AMEN05 », https://claude.ai/artifact/Nf6cUjM3PSpAET17LbeNnn: BANGPHS 155 in AMEN05's place, AMEN05 to the library.)
 # Before: the 9 breaks (0.9.50, FLEXOR: DETEST 175 out, TIMES 175 out for BANGPHS 155: the library's). FLEXOR's Break
 # Lab (14 Nov 2026, 0.9.34, https://claude.ai/artifact/RqYzxYRDr9nMWw98PXnesW): his five of flexor/ in, on an even grid
 # (*=), named and ordered by him; NUSKOOL, JUNGLE, APACHE and THEWORM out. Break Sort (10 Nov 2026, FLEXOR's listening
@@ -37,7 +38,7 @@
 -=  flexor/tripped_matt_green_underground_panther_jacket.wav 170 2 2 PANTHER 170
 -=  flexor/dolphin_rotterdam_shuffle.wav        190     2     2   SHUFFLE 190
 *=  flexor/dngn_drgns_focuz_dngn_drgns_remix.wav    175     2     2   FOCUZ 175
--=  flexor/dolphin_bangphase.wav                    155     2     2   BANGPHS 155
+*=  flexor/dolphin_bangphase.wav                    155     2     2   BANGPHS 155 #3
 #
 # out of the base on 14 Nov 2026 (FLEXOR, 0.9.34: THEWORM, then NUSKOOL, JUNGLE and APACHE for his five; 0.9.40 AKIRA 190,
 # to the library below; THINK 114 on an even grid, 0.9.40; 0.9.43, FLEXOR's Break Lab 2: THINK 114 out, FOCUZ 175 and TIMES 175 in)
@@ -113,7 +114,7 @@
 -=  huge/cw_amen_overlimit.wav                  147.37  2     4   OVERLIM 147
 -=  huge/cw_amen_freak.wav                      150.3   2     2   FREAK 150
 -=  huge/cw_amen_apache.wav                     157.19  2     4   APACHE 157
-*=  cw/cw_amen05_158.wav                        158     2     4   AMEN05 158 #3
+-=  cw/cw_amen05_158.wav                        158     2     4   AMEN05 158
 -=  huge/cw_amen_oldskool.wav                   159.56  2     2   OLDSKOO 160
 -=  huge/cw_amen_classic.wav                    160     2     3   CLASSIC 160
 -=  huge/cw_amen_hype.wav                       160     2     2   HYPE 160

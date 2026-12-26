@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **VERSION 21: public 572,352 B, 9,212 free** (26 Dec 2026, BANGPHS 155 for AMEN05 158); the BLACK as VERSION 20's.
 - **VERSION 20: public 571,568 B, 9,996 free, SRAM 23,976 free (VERSION 19's); BLACK, its drums and LABs back and a break less, 570,416 B, 11,148 free, SRAM 23,952 free** (26 Dec 2026).
 - **VERSION 13: public 570,316 B, 11,248 free, SRAM 28,104 free; BLACK 562,048 B, 19,516 free, SRAM 31,648 free** (26 Dec 2026): the nine effects' pictures and words, +1,232 B.
 - **VERSION 12: public 569,084 B, 12,480 free, SRAM 28,104 free; BLACK 560,780 B, 20,784 free** (26 Dec 2026).

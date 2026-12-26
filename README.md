@@ -140,8 +140,8 @@ Eight buttons, a row of tabs each; the button again is its next tab.
 
 ## Breaks
 
-LOAF BREAKER has six breaks on ALGORITHM, 2 bars each: AMEN10 135, UPDOWN 165, AMEN05 158, FOCUZ 175, AMEN14 175 and
-POLYCHR 190 (FLEXOR's choice; FOCUZ and POLYCHR from `breaks/flexor/`), every break
+LOAF BREAKER has six breaks on ALGORITHM, 2 bars each: AMEN10 135, UPDOWN 165, BANGPHS 155, FOCUZ 175, AMEN14 175 and
+POLYCHR 190 (FLEXOR's choice; BANGPHS, FOCUZ and POLYCHR from `breaks/flexor/`), every break
 on an even grid and at the same level (-12 LUFS). [`breaks/breaks.txt`](breaks/breaks.txt) marks with `*` the ones
 built in (the bank has 400 KB); `./build.sh` builds them into `app/bank_data.h` (generated, git-ignored). The breaks
 are built in, and your own go after them, five to seven in 232 KB (0.9.32, from CHOPPAH 1.4's break manager): the site's

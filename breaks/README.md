@@ -38,8 +38,8 @@ and labels, published by FLEXOR's choice. Their list, the records they come from
 ## cw/, huge/: Cyberworm's Amens
 
 60 Amen loops by Dmitriy "Cyberworm" Vasilyev (rhythm-lab.com), who offers them royalty free (`huge/info.txt`): 20 in
-`cw/` (tempo in the name), 40 from the "Huge Amen Break Loops Collection" in `huge/`. 16-bit 44.1 kHz WAV. Four of
-the firmware's six are theirs: AMEN10, AMEN05 and AMEN14 from `cw/`, UPDOWN from `huge/`.
+`cw/` (tempo in the name), 40 from the "Huge Amen Break Loops Collection" in `huge/`. 16-bit 44.1 kHz WAV. Three of
+the firmware's six are theirs: AMEN10 and AMEN14 from `cw/`, UPDOWN from `huge/`.
 
 ## How the bank is made
 
