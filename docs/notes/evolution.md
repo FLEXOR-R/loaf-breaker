@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 17** (26 Dec 2026): the tiles of the lit white keys a little lighter: KICKS (everybody, kick-keys.md), TRICKS (the BLACK, custom.md).
 - **VERSION 16** (26 Dec 2026): the BLACK's TRICKS: PLAYS ONCE to start, START BAR END and BREAK END (custom.md). The public version: the same.
 - **VERSION 15** (26 Dec 2026): the skin CHOPPAH is AMBER; no CHOPPAH on the screen but at power-on (ui.md).
 - **VERSION 14** (26 Dec 2026, begun; FLEXOR is still giving what follows, "on va affiner tout ça tout doucement"): LAYOUT's CHOPPAH out, LOAF in its place, the two layouts as FLEXOR chose them, nothing on SEL + K1-K4 of a new FM-1 (keys.md); OCTAVE, SMASH, LOW CUT
