@@ -22,10 +22,10 @@ tap PLAY
 wait 3500
 expect seq_lane >2
 # ALGORITHM: the row by hand; it stays there
-turn ALGO 1 10
+go K4
 wait 60
 go K1
-turn ALGO 1 10
+go K2
 wait 60
 expect seq_lane 3
 wait 3000

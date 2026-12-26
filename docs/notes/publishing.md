@@ -13,7 +13,7 @@
     list, **one line a paragraph**: GitHub breaks a release's text at each of the file's own line ends. Two pictures said VERSION DEV.
   - *Only an FM-1 can say* (asked of FLEXOR): MAKE's twelve DIRTs, made again in VERSION 10 and heard by nobody; an update from 0.9.137 with something SAVEd, what every player will do; the tutorial to its end; whether
     SPACE is loud enough under a big kick (evolution.md: a louder table is ready).
-  - *Being prepared while they play it* (FLEXOR, the same evening: "Prépare tout, y'aura des petites modifs quand j'aurais testé"): what they play is **VERSION 11** now (dev d141767c: HOME › ROLLS, which they asked for
+  - *Being prepared while they play it* (FLEXOR, the same evening: "Prépare tout, y'aura des petites modifs quand j'aurais testé"): what they play is **VERSION 12** since 26 Dec (evolution.md); that evening VERSION 11 (dev d141767c: HOME › ROLLS, which they asked for
     that evening, and the small repairs), the BLACK made on it; SPACE louder waits for their ear on a local branch, `v11-space`. **tools/version.sh** does the rest: `check` (everything that can fall, in copies, three things
     at a time), `push` (dev, perso/next, perso/next-black, TEST_NO; used for VERSION 11), `links`, and **`rehearse`** (loaf.yml's release on a copy, nothing sent: 3 min 25). Rehearsed on VERSION 11 at 23:18 UTC, all of
     it passed: 0.9.138, package 2.10.38, image 570,980 B, 65 pictures of the site and 7 of the README, the emulator, 16 pages walked at 1280 and 390 px, 190 links followed. Run it again after any change, before "publie".

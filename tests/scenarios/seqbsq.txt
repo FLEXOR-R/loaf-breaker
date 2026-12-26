@@ -4,6 +4,7 @@
 # own, SAME when it has none, not the one in hand).
 #   app/build/host/loaf-breaker_host tests/scenarios/seqbsq.txt app/build/scenarios
 wait 4200
+bpfill 16
 expect page 0
 go BRK_SEQ
 wait 200
@@ -11,7 +12,7 @@ expect page 13
 expect chpg 3
 expect pbp 0
 # PRESETS: BRK SEQ's pattern, the preset AMEN, now P1's own
-turn PRESET 16 10
+turnto PRESET AMEN
 wait 300
 expect ppat 16
 expect pbp 17
@@ -30,7 +31,7 @@ wait 100
 expect_msg PATTERN
 expect pbp 0
 # P2: BP3, from its P row (THE BREAK, BP1, BP2, BP3)
-turn K3 4 10
+turnto K3 BP3
 wait 300
 expect_msg BRK SEQ / BP3
 expect ppat 2
@@ -50,11 +51,11 @@ shot seq_prow.png
 go BRK_SEQ
 wait 200
 expect ppat 2
-turn PRESET -1 10
+turnto PRESET BP2
 wait 300
 expect ppat 1
 expect pbp 2
-turn PRESET 1 10
+turnto PRESET BP3
 wait 300
 expect pbp 3
 # playing, P1 picked: in at P2's end, AMEN with it
@@ -70,12 +71,12 @@ shot seq_pbp.png
 # playing, on the P row: BP1 in at the bar's end, P1's own at once; SAME: it stays, P1 has none
 go P
 wait 100
-turn K3 -16 5
+turnto K3 BP1
 wait 60
 expect pbp 1
 wait 1600
 expect ppat 0
-turn K3 -3 10
+turnto K3 SAME
 wait 60
 expect pbp 0
 wait 1600

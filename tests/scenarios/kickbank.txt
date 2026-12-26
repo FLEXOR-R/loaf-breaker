@@ -9,7 +9,7 @@ expect news 0
 tap SEQ
 wait 500
 expect seqv 1
-turn SELECT 1 10
+turn SELECT 6 10
 wait 500
 at KICK_KEYS     # (SEQ's second tab)
 expect seqv 4

@@ -1,6 +1,6 @@
 # LOAF BREAKER (25 Dec 2026, FLEXOR: "Il faudrait au moins un tutoriel bien rodé qui va a l'essentiel"; "avec plus d'étapes comme c'était le cas avant ...
 # à l'allumage, avoir une fenêtre ... à choisir entre un tutoriel ou juste démarrer"): a new FM-1's window, then the TUTORIAL (ui/screen.c TUT_ASK,
-# hint_frame; ui/words.c TUT), run with LOAF_FRESH=1, the CUSTOM BLACK's seventeen steps, no drums: each step as a hand does it, the wrong ways round, then out and back.
+# hint_frame; ui/words.c TUT), run with LOAF_FRESH=1, the CUSTOM BLACK's (no drums, SELECT HOME's tabs, SEQ one tab): each step as a hand does it, the wrong ways round, then out and back.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/tutcustom.txt app/build/scenarios
 texts
 wait 4500
@@ -61,156 +61,101 @@ tapkey w3
 wait 200
 tutsay 2 OK / HELD, A KEY LOOPS
 wait 3500
-tutsay 3 TURN ALGORITHM / ANOTHER BREAK
+tutsay 3 HOLD THE FIRST BLACK KEY / THE BREAK ROLLS
+# 3: a tap is not enough, held it is
+tapkey b0
+wait 300
+tutsay 3 HOLD THE FIRST BLACK KEY / THE BREAK ROLLS
+key b0 down
+wait 700
+key b0 up
+wait 300
+tutsay 3 OK / EACH ONE: ANOTHER EFFECT
+wait 4500
+tutsay 4 TURN ALGORITHM / ANOTHER BREAK
 turn ALGO 1
 wait 300
-tutsay 3 OK / IT COMES AS THE LOOP ENDS
+tutsay 4 OK / IT COMES AS THE LOOP ENDS
 wait 8500
-# 4: SELECT, on HOME; HOME held + SELECT is the tabs
-tutsay 4 TURN SELECT / THE TEMPO
-press HOME
-wait 20
-turn SELECT 1
-wait 60
-turn SELECT -1
-release HOME
-wait 200
-tutsay 4 TURN SELECT / THE TEMPO
+# 5: SELECT alone is HOME's tabs, SEL held the tempo
+tutsay 5 HOLD SEL, TURN SELECT / THE TEMPO
 turn SELECT 3 60
 wait 200
-tutsay 4 OK / ON OTHER PAGES: SEL HELD
-wait 4500
-tutsay 5 PRESS HOME AGAIN / TO KICKS
-tap HOME
-wait 500
-tutsay 5 HOLD A WHITE KEY / THE KICK PLAYS ITS RHYTHM
-expect khits 0
-key w3 down
-wait 900
-key w3 up
-wait 300
-tutsay 5 OK / HOME HELD: THE BREAK'S KEYS
-wait 4500
-tutsay 6 PRESS HOME AGAIN / TO BRK SEQ
-shot tutc6.png
-tap HOME
+tutsay 5 PRESS HOME AGAIN / TO PERFORM
+turn SELECT -3 60
 wait 200
-tutsay 6 PRESS HOME AGAIN / TO BRK SEQ
-tap HOME
+tutsay 5 HOLD SEL, TURN SELECT / THE TEMPO
+press SEL
+wait 60
+turn SELECT 3 60
+release SEL
 wait 200
-tutsay 6 PRESS HOME AGAIN / TO BRK SEQ
-tap HOME
-wait 300
-tutsay 6 TURN PRESETS / THE BREAK, WRITTEN AGAIN
-turn PRESET 1
-wait 300
-tutsay 6 OK / BSQ, A BLACK KEY: OFF, ON
-wait 8000
-tutsay 7 PRESS SEQ / TO PATTERN
+tutsay 5 OK / SELECT ALONE: THE TABS
+wait 4500
+tutsay 6 PRESS SEQ / TO PATTERN
 tap SEQ
 wait 500
 expect lane_kick 0
-tutsay 7 TURN K1 UP TO 4 / A KICK ON EACH BEAT
+tutsay 6 TURN K1 UP TO 4 / A KICK ON EACH BEAT
 turn K1 3 60
 wait 200
-tutsay 7 TURN K1 UP TO 4 / A KICK ON EACH BEAT
-shot tutc7.png
+tutsay 6 TURN K1 UP TO 4 / A KICK ON EACH BEAT
+shot tutc6.png
 turn K1 1
 wait 200
 expect lane_kick 4369
-tutsay 7 OK / P1: YOUR FIRST PATTERN
+tutsay 6 OK / P1: YOUR FIRST PATTERN
 wait 7500
-tutsay 8 TAP TWO WHITE KEYS / KICKS IN, KICKS OUT
+tutsay 7 TAP TWO WHITE KEYS / KICKS IN, KICKS OUT
 tapkey w2
 wait 200
 tapkey w3
 wait 300
-tutsay 8 OK / SIXTEEN STEPS: A BAR
+tutsay 7 OK / SIXTEEN STEPS: A BAR
 wait 5500
-# 9: a tap is not enough, held it is
-tutsay 9 HOLD THE LAST BLACK KEY / THE KICK STOPS
-shot tutc9.png
+# 8: the kick's switch, on the last black key: a press off, a press on
+tutsay 8 PRESS THE LAST BLACK KEY / KICK OFF. AGAIN: KICK ON
+shot tutc8.png
 tapkey b10
 wait 2500
-tutsay 9 HOLD THE LAST BLACK KEY / THE KICK STOPS
-key b10 down
-wait 700
-key b10 up
-wait 300
-tutsay 9 OK / EACH ONE: ANOTHER EFFECT
+tutsay 8 PRESS THE LAST BLACK KEY / KICK OFF. AGAIN: KICK ON
+tapkey b10
+wait 2500
+tutsay 8 OK / THE KICK'S SWITCH: KIL
 wait 4500
-tutsay 10 PRESS EDIT / TO THE KICK
+tutsay 9 PRESS EDIT / TO THE KICK
 tap EDIT
 wait 500
-tutsay 10 TURN PRESETS / ANOTHER KICK
+tutsay 9 TURN PRESETS / ANOTHER KICK
 turn PRESET 1
 wait 300
-tutsay 10 OK / TWENTY, YOURS TO CHANGE
+tutsay 9 OK / TWENTY, YOURS TO CHANGE
 wait 5000
-tutsay 11 TURN A KNOB, K1 TO K4 / THE FOUR BOXES BELOW
-shot tutc11.png
+tutsay 10 TURN A KNOB, K1 TO K4 / THE FOUR BOXES BELOW
+shot tutc10.png
 turn K4 2 60
 wait 100
-tutsay 11 TURN A KNOB, K1 TO K4 / THE FOUR BOXES BELOW
+tutsay 10 TURN A KNOB, K1 TO K4 / THE FOUR BOXES BELOW
 turn K3 1
 wait 200
-tutsay 11 OK / THE PICTURE IS ITS SOUND
+tutsay 10 OK / THE PICTURE IS ITS SOUND
 wait 5000
-tutsay 12 TURN SELECT / TO DIST
-turn ALGO 1
-wait 200
-tutsay 12 TURN SELECT / TO DIST
-turn SELECT 4 60
-wait 300
-tutsay 12 TURN ALGORITHM / THE ROW UNDER THE PICTURE
-turn ALGO 1
-wait 200
-tutsay 12 OK / THE SAME ON EVERY PAGE
-wait 5000
-tutsay 13 PRESS FX / TO THE EFFECTS
+tutsay 11 PRESS FX / TO THE EFFECTS
 tap FX
 wait 500
-tutsay 13 TURN PRESETS / AN EFFECT, READY MADE
-shot tutc14.png
+tutsay 11 TURN PRESETS / AN EFFECT, READY MADE
+shot tutc11.png
 turn PRESET 1
 wait 300
-tutsay 13 OK / FOUR AT ONCE, A TAB EACH
+tutsay 11 OK / FOUR AT ONCE, A TAB EACH
 wait 7500
-tutsay 14 PRESS LFO / TO LEVELS
-tap LFO
-wait 500
-tutsay 14 TURN K1 / THE BREAK'S LEVEL
-turn K1 -3 60
-wait 200
-tutsay 14 OK / K2: THE KICK'S
-wait 4500
-tutsay 15 HOLD SEL, PRESS ENV / A BUILD, THEN THE DROP
-tap HOME
-wait 200
-press SEL
-wait 100
-tap ENV
-release SEL
-wait 20000
-# the drop landed on P1, the only pattern written
-expect pattern 0
-tutsay 16 PRESS SEQ / TO PATTERN
-tap SEQ
-wait 500
-tutsay 16 TURN PRESETS / ANOTHER PATTERN, EMPTY
-turn PRESET 1
-wait 4500
-expect pattern 1
-expect lane_kick 0
-tutsay 16 OK / TURNED BACK, P1 IS THERE
-wait 6500
-tutsay 17 PRESS SAVE / KEPT WHEN SWITCHED OFF
+tutsay 12 PRESS SAVE / KEPT WHEN SWITCHED OFF
 tap PLAY
 wait 300
 tap SAVE
 wait 1500
-tutsay 17 THAT IS ALL. ENJOY / AGAIN: GLO, SETUP, K4
-shot tutc18.png
+tutsay 12 THAT IS ALL. ENJOY / AGAIN: GLO, SETUP, K4
+shot tutc12.png
 wait 9000
 expect tut 254
 tutsay -
@@ -220,7 +165,7 @@ reboot
 wait 5000
 expect tut 254
 tutsay -
-# again from SETUP K4; SEL + GLO: out, and GLO's page doesn't open
+# again from SETUP K4; GLO asks, its page doesn't open; another button: no; GLO twice: out
 go SETUP
 wait 200
 card K4 TUTORIAL=OFF
@@ -230,12 +175,21 @@ expect tut 128
 card K4 TUTORIAL=ON
 tap HOME
 wait 500
-press SEL
-wait 60
+tap GLO
+wait 200
+expect page 0
+tutsay 1 LEAVE THE TUTORIAL? / GLO AGAIN: YES
+tap HOME
+wait 200
+expect tut 128
+tap GLO
+wait 4300
+expect tut 128
+tap GLO
+wait 300
 tap GLO
 wait 60
 expect_msg TUTORIAL OFF / GLO, SETUP, K4
-release SEL
 wait 200
 expect tut 254
 expect page 0
@@ -254,8 +208,13 @@ wait 1200
 reboot
 wait 6500
 tutsay 2 PRESS PLAY / TO HEAR IT
-# a step nobody does: after a minute, 4 s in 12
-wait 62000
+# a step nobody does: after 25 s the way out, every other 2 s; after a minute, 4 s in 12
+wait 26000
+texts
+wait 4000
+expect_text GLO: LEAVE THE TUTORIAL
+expect_text TO HEAR IT
+wait 32000
 texts
 wait 12000
 expect_text BPM

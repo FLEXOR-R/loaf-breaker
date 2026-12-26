@@ -14,7 +14,7 @@ tapkey w8
 wait 200
 expect bar_K4 257
 shot l_start.png
-turn ALGO 4 10
+go S1
 wait 60
 expect row 8
 tapkey w4
@@ -24,14 +24,14 @@ wait 200
 expect lane_steps 16
 expect bar_S2 4112
 shot l_snare16.png
-turn ALGO 1 10
+go H1
 wait 60
 expect row 12
-turn ALGO -1 10
+go S1
 turn K4 1 10
 wait 60
 expect lane_steps 32
-turn ALGO 1 10
+go S2
 wait 60
 expect row 9
 tapkey w10
@@ -41,7 +41,7 @@ expect bar_S1 4112
 expect bar_S2 37904
 shot l_snare2.png
 # the kick's third bar in hand, 32 steps: its first
-turn ALGO -3 10
+go K3
 wait 60
 expect row 6
 turn K4 -1 10
@@ -50,10 +50,10 @@ expect lane_steps 32
 expect row 4
 expect bar_K3 257
 shot l_kick32.png
-turn ALGO 2 10
+go S1
 wait 60
 expect row 8
-turn ALGO -2 10
+go K1
 wait 60
 tap PLAY
 wait 700

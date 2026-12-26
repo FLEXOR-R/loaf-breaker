@@ -33,7 +33,7 @@ key w2 up
 wait 100
 expect lane_kick 5
 # (bar 2 empty, 3 and 4 with it: bar 1 alone is copied, onto 3)
-turn ALGO 1 10
+go K2
 wait 60
 expect seq_lane 3
 press SEL
@@ -45,14 +45,14 @@ wait 100
 expect lane_kick 5
 expect kbar1 0
 expect kbar2 0
-turn ALGO -1 10
+go K1
 wait 60
 press SEL
 wait 40
 tap ARP
 wait 40
 release SEL
-turn ALGO 2 10
+go K3
 wait 60
 press SEL
 wait 40
@@ -65,7 +65,7 @@ expect kbar1 0
 expect kbar2 5
 expect kbar3 0
 shot sq_copy.png
-turn ALGO -2 10
+go K1
 wait 60
 turn K2 1 10
 wait 200
@@ -80,7 +80,7 @@ release SEL
 wait 200
 expect lane_kick 0
 expect kbar2 10
-turn ALGO 2 10
+go K3
 wait 60
 press SEL
 wait 40
@@ -89,7 +89,7 @@ wait 40
 release SEL
 wait 200
 expect kbar2 0
-turn ALGO -2 10
+go K1
 wait 60
 key w0 down
 wait 30
@@ -99,7 +99,7 @@ tap PLAY
 wait 2100
 expect seq_lane 3
 shot sq_follow.png
-turn ALGO -1 10
+go K1
 wait 1800
 expect seq_lane 2
 turn K3 -1 10   # (bars 1 to 4 empty)

@@ -50,7 +50,6 @@ drops
 reset
 synth
 kroll
-rolls
 hits
 loaftest
 audition
@@ -291,3 +290,7 @@ stranger3 LOAF_FRESH=1   # (TEST 3 as a stranger: what a line says is to be read
 overspace                # (the overload guard: SPACE off first, then the slots, then the KICK FX; its words)
 keylevel                 # (a slice's own level or effect, a save's: the held key says it, SEL takes it off)
 turnfree                 # (every card of every page turns, in twelve states of the FM-1; a stage off by its key, an FX slot off: a turn leaves the switch)
+seqtabs LOAF_FRESH=1     # (SEQ's KICK SNARE HAT CLAP BREAK: an instrument alone, its own bars)
+bsqsign LOAF_FRESH=1     # (BRK SEQ's wheel, the ready ones first; the sign that one plays, how to put it off)
+recmode LOAF_FRESH=1     # (REC MODE: RECORD on a new FM-1, BLACK KEYS by GLO, SETUP, ALGORITHM)
+homeselect               # (SELECT alone on HOME: the tempo, whatever the tab)

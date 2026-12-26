@@ -1,0 +1,134 @@
+# LOAF BREAKER (25 Dec 2026, SPEC 4.1, 4.4): a new FM-1's first minute, in the place of the question 0.9.138 asked (firstboot). Run with LOAF_FRESH=1.
+# The splash, the window (JUST PLAY here; the TUTORIAL: tutorial.txt), then HOME; PLAY: UPDOWN 165 alone, no pattern is
+# written (FLEXOR, 25 Dec 2026: "c'est à l'utilisateur de faire ses propres patterns"); its first kicks, KICK 14's, written while it plays. KICK 14 has a HIT, a PRE EQ, an X FREQ, a DRIVE and a DISTO: whatever key of
+# REC + or knob of EDIT is tried first is heard. What the twenty kicks and the eight drops hold after the power-on: factkicks, dropsfresh.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/firstplaycustom.txt app/build/scenarios
+texts
+wait 4500
+expect_text JUST PLAY
+expect_text PRESS PLAY
+tapkey w1
+wait 200
+expect playing 0
+expect tut 254
+expect auto_save 1
+expect tempo10 1750
+expect pattern 0
+expect kslot 13
+expect pbp 0
+# PERFORM shows its sixteen slices, stopped too (0.9.138's long wave is black until something plays)
+expect hblocks 1
+card K1 GATE=OFF
+card K4 SUB_DECAY=1279_MS
+shot firstplay.png
+tap PLAY
+wait 2000
+expect playing 1
+expect khits 0
+# the break alone, as it was recorded; a white key on KICKS: the kick, no pattern needed
+tap HOME
+wait 300
+at KICKS
+key w0 down
+wait 1500
+expect khits >2
+key w0 up
+wait 300
+# SEQ, K1 to 4, while it plays, whatever bar it is on: a kick on each beat of every bar, not every other one
+tap SEQ
+wait 1700
+turn K1 4 40
+wait 100
+card K1 HITS=4
+expect lane_kick 4369
+expect lane_kick2 4369
+# a step put in, in every bar too while the hand goes on; ten seconds on, bar by bar as ever
+tapkey w2
+wait 100
+expect lane_kick 4373
+expect lane_kick2 4373
+tapkey w2
+wait 100
+expect lane_kick 4369
+expect lane_kick2 4369
+tap PLAY
+wait 300
+tap HOME
+wait 300
+expect khits >-1
+tap PLAY
+wait 100
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+wait 343
+expect khits 1
+expect outdb >-230
+expect outdb <-170
+expect peak_db_max -10
+shot firstplay2.png
+tap PLAY
+wait 300
+expect playing 0
+# its kick's first knobs: none of them at nothing
+tap EDIT
+wait 100
+pg ATTACK 0
+card K1 LEVEL=35%
+pg DIST 0
+card K1 DRIVE=26%
+card K4 DISTO=45%
+pg DIST 5
+card K1 X_FREQ=45HZ
+pg EQ 0
+card K1 DB=+8_DB

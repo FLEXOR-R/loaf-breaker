@@ -6,7 +6,7 @@
 static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP", "GLO"};
 #define T_PERFORM "PERFORM"
 #define T_KICKS "KICKS"
-#define T_ROLLS "ROLLS"
+#define T_KICK "KICK"
 #define T_SPLIT "SPLIT"
 #define T_BRKSEQ "BRK SEQ"
 #define T_CHAOS "CHAOS"
@@ -48,10 +48,10 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
-static const char *const RO_SAY[1] = {"HOLD A KEY: A ROLL, K1 ITS RATE"};
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
 static const char *const PL_SAY[1] = {"WRITE THE BREAK'S KICK, SNARE, HAT"};
-static const char *const SQ_SAY[1] = {"WRITE THE PATTERN, A BAR AT A TIME"};
+static const char *const SQ_SAY[6] = {"WRITE THE PATTERN, A BAR AT A TIME", "THE KICK ALONE, ALL ITS BARS", "THE SNARE ALONE, ALL ITS BARS",
+    "THE HAT ALONE, ALL ITS BARS", "THE CLAP ALONE, ALL ITS BARS", "THE BREAK'S SLICES, STEP BY STEP"};
 static const char *const KQ_SAY[1] = {"WRITE THE RHYTHMS OF HOME, KICKS"};
 #define DP_LINE "SEL + ENV: A BUILD, THEN THE DROP"
 static const char *const DP_SAY[3] = {DP_LINE, DP_LINE, DP_LINE};
@@ -180,6 +180,9 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 
 /* HOME, BRK SEQ (S1b); KICK KEYS, PATTERN (S1c); CHAIN, DROP (S1d) */
 #define PL_NAME0 "THE BREAK"             /* (its wheel's first: no BRK SEQ in this pattern) */
+#define PL_HOWOFF "OFF: PRESETS, LEFT"
+#define PL_CHIP "BSQ"                    /* (the header, while BRK SEQ plays: its black key's name) */
+#define PL_ONSAY "ON. OFF: PRESETS TO THE BREAK"
 #define PL_KEPT "KEPT AS BP"             /* (then its number) */
 #define PL_FULL "NOT KEPT"
 #define PL_FULL2 "CLEAR A BP FIRST"
@@ -247,6 +250,8 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
 #define GL_ROLLV "ALGORITHM: ROLL VIEW"
+#define GL_RECM "ALGORITHM: REC MODE"
+static const char *const RM_NAME[2] = {"RECORD", "BLACK KEYS"};
 #define GL_EXT "THE CLOCK COMING IN SETS IT"
 #define GL_TAP "WHITE KEYS: TAP THE TEMPO"
 #define GL_NOCLK "ON, NO CLOCK YET"
@@ -261,6 +266,7 @@ static const char *const RS_TELL[7] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
     "THE BLACK KEYS AND THEIR/LAYERS, THE WHITE KEYS,/SEL'S, REC'S AND HOME'S/KNOBS, ARP'S EFFECTS,/THE SCREEN, THE LIGHTS.",
     "EVERY SETTING, KICK,/PATTERN AND SAMPLE./YOUR BREAKS STAY./SWITCH IT OFF AND ON/AFTER: A NEW FM-1.",
     "SETTINGS, KICKS, PATTERNS/AND CHAINS OF A NEW FM-1,/SAVED AT ONCE. YOUR/BREAKS AND SAMPLES STAY."};
+#define SAVE_WIPED "SWITCH OFF, ON FIRST"    /* (SAVE after WIPE MEMORY: nothing is written until then) */
 #define RS_WIPED "DONE. SWITCH IT OFF AND/ON FOR A NEW FM-1, OR PUT/ANOTHER FIRMWARE IN NOW."
 #define RS_TURN "K4: 5 CLICKS, THEN GLO"
 #define RS_GLO "NOW PRESS GLO"
@@ -301,12 +307,12 @@ static const char *const RS_TELL[7] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 static const char *const NEWS[NEWS_L][2] = {
 #if !LB_CUSTOM
     {"", "ONE LOAF BREAKER, NO MODES"}, {"", "EDIT HOLDS A NEW KICK ENGINE"}, {"SELECT", "HOME: THE TEMPO. ELSEWHERE: TABS"},
-     {"HOME", "AGAIN: NEXT TAB. NEW: ROLLS"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A PATTERN'S KICK AND BREAK"},
-     {"REC", "STARTS ON SEQ, STOPS ANYWHERE"}, {"ENV", "DROP. CHAIN: PATTERNS IN ORDER"}, {"GONE", "LABS, ROOM, TRACKS"},
+     {"HOME", "AGAIN: ITS NEXT TAB"}, {"EDIT", "THE KICK, THE DRUMS, THE BREAK"}, {"SEQ", "A TAB FOR EACH INSTRUMENT"},
+     {"BSQ", "LIT UP THERE: BRK SEQ PLAYS"}, {"ENV", "DROP. CHAIN: PATTERNS IN ORDER"}, {"GONE", "LABS, ROOM, TRACKS"},
      {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
 #else
-    {"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"SELECT", "HOME: THE TEMPO. ELSEWHERE: TABS"},
-     {"HOME", "AGAIN: NEXT TAB. NEW: ROLLS"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
+    {"", "ONE ROW OF TABS A BUTTON"}, {"", "EDIT: THE KICK IN SEVEN TABS"}, {"SELECT", "THE TABS. SEL HELD: THE TEMPO"},
+     {"HOME", "AGAIN: ITS NEXT TAB"}, {"SEQ", "A PATTERN'S KICK AND BREAK"}, {"ENV", "DROP. CHAIN: THEN ANOTHER CHAIN"},
      {"FX", "SPACE: ECHO, REVERB, THE BREAK"}, {"GLO", "RESET: SIX THINGS"}, {"GONE", "SECOND PAGES, HOME HELD"},
      {"", "YOUR KICKS AND PATTERNS: AS THEY WERE"}, {"", 0}, {"", "WHAT MOVED WHERE: THE SITE"}, {"", "PRESS ANY BUTTON"}
 #endif
@@ -319,39 +325,39 @@ static const char *const NEWS_BEG[2] = {"HOME", "GENERATOR: NOW IN CHAOS, LAST"}
 /* ---- the TUTORIAL (ui/screen.c hint_frame): a step a line: the page it is on (TN_*, or a line of ROW[]), what does it (TA_*: how many, which wheel),
  * whether it takes the sound, how long there is to hear or read it once done (tenths); what blinks; the header's two lines, then what to remember */
 #define HK_WHITE 1u
-#define HK_BLACK 2u
-enum { TA_PLAY, TA_KEYS, TA_HOLD, TA_BLACK, TA_TURN, TA_PAT, TA_DROP, TA_SAVE };
+#define HK_BLACK 2u                      /* (the first) */
+#define HK_KIL 4u                        /* (the last) */
+enum { TA_PLAY, TA_KEYS, TA_BLACK, TA_KIL, TA_TURN, TA_SAVE };
 #define TN_ANY 0xFFu
 #define TN_KICK 0xFEu                    /* (the KICK's seven tabs) */
 #define TN_FX 0xFDu                      /* (the four slots) */
 #define TW_KS 0xFFu                      /* (K1 to K4, any) */
-static const char TUT_OK[] = "OK", TUT_END[] = "THAT IS ALL. ENJOY", TUT_OUT[] = "OUT: SEL + GLO";
+/* (26 Dec 2026, FLEXOR, on a new machine: "aller jusqu'au séquenceur de break, c'est pas nécessaire"; the kick's switch "bien dans le tutoriel"; no
+ * SEL + nor REC + black keys, "les gens vont faire ce qu'ils veulent avec": twelve steps, it was eighteen) */
+static const char TUT_OK[] = "OK", TUT_END[] = "THAT IS ALL. ENJOY", TUT_OUT[] = "GLO: LEAVE THE TUTORIAL", TUT_ASKA[] = "LEAVE THE TUTORIAL?",
+                  TUT_ASKB[] = "GLO AGAIN: YES";
 static const struct { uint8_t at, act, n, wheel, play, wait, keys; uint16_t btn; const char *a, *b, *ok; } TUT[] = {
     {TN_ANY, TA_PLAY, 0, 0, 0, 40, 0, 1u << B_PLAY, "PRESS PLAY", "THE BREAK STARTS", "PLAY AGAIN STOPS IT"},
     {R_PF, TA_KEYS, 4, 0, 1, 25, HK_WHITE, 0, "PLAY THE WHITE KEYS", "THEY CHOP THE BREAK", "HELD, A KEY LOOPS"},
+    {TN_ANY, TA_BLACK, 0, 0, 1, 25, HK_BLACK, 0, "HOLD THE FIRST BLACK KEY", "THE BREAK ROLLS", "EACH ONE: ANOTHER EFFECT"},
     {R_PF, TA_TURN, 1, EN_ALGO, 1, 55, 0, 0, "TURN ALGORITHM", "ANOTHER BREAK", "IT COMES AS THE LOOP ENDS"},
-    {R_PF, TA_TURN, 3, EN_SELECT, 1, 25, 0, 0, "TURN SELECT", "THE TEMPO", "ON OTHER PAGES: SEL HELD"},
-    {R_KK, TA_HOLD, 0, 0, 1, 25, HK_WHITE, 0, "HOLD A WHITE KEY", "THE KICK PLAYS ITS RHYTHM", "HOME HELD: THE BREAK'S KEYS"},
-    {R_PL, TA_TURN, 1, EN_PRESET, 1, 50, 0, 0, "TURN PRESETS", "THE BREAK, WRITTEN AGAIN", "BSQ, A BLACK KEY: OFF, ON"},
-    {R_SQ, TA_TURN, 4, EN_K1, 1, 50, 0, 0, "TURN K1 UP TO 4", "A KICK ON EACH BEAT", "P1: YOUR FIRST PATTERN"},
-    {R_SQ, TA_KEYS, 2, 0, 1, 40, HK_WHITE, 0, "TAP TWO WHITE KEYS", "KICKS IN, KICKS OUT", "SIXTEEN STEPS: A BAR"},
-    {TN_ANY, TA_BLACK, 0, 0, 1, 25, HK_BLACK, 0, "HOLD THE LAST BLACK KEY", "THE KICK STOPS", "EACH ONE: ANOTHER EFFECT"},
+#if LB_CUSTOM                            /* (SELECT alone: HOME's tabs, main.c SEL_BPM) */
+    {R_PF, TA_TURN, 3, EN_SELECT, 1, 25, 0, 1u << B_SEL, "HOLD SEL, TURN SELECT", "THE TEMPO", "SELECT ALONE: THE TABS"},
+#else
+    {R_PF, TA_TURN, 3, EN_SELECT, 1, 25, 0, 0, "TURN SELECT", "THE TEMPO", "ON OTHER PAGES: THE TABS"},
+#endif
+    {LB_CUT_DRUMS ? R_SQ : R_SQ + 1, TA_TURN, 4, EN_K1, 1, 50, 0, 0, "TURN K1 UP TO 4", "A KICK ON EACH BEAT", "P1: YOUR FIRST PATTERN"},
+    {LB_CUT_DRUMS ? R_SQ : R_SQ + 1, TA_KEYS, 2, 0, 1, 40, HK_WHITE, 0, "TAP TWO WHITE KEYS", "KICKS IN, KICKS OUT", "SIXTEEN STEPS: A BAR"},
+    {TN_ANY, TA_KIL, 2, 0, 1, 25, HK_KIL, 0, "PRESS THE LAST BLACK KEY", "KICK OFF. AGAIN: KICK ON", "THE KICK'S SWITCH: KIL"},
     {TN_KICK, TA_TURN, 1, EN_PRESET, 0, 30, 0, 0, "TURN PRESETS", "ANOTHER KICK", "TWENTY, YOURS TO CHANGE"},
     {TN_KICK, TA_TURN, 3, TW_KS, 0, 30, 0, 0, "TURN A KNOB, K1 TO K4", "THE FOUR BOXES BELOW", "THE PICTURE IS ITS SOUND"},
-    {R_KP + 4u, TA_TURN, 1, EN_ALGO, 0, 30, 0, 0, "TURN ALGORITHM", "THE ROW UNDER THE PICTURE", "THE SAME ON EVERY PAGE"},
-#if !LB_CUT_DRUMS
-    {R_SN, TA_TURN, 1, EN_K1, 0, 30, 0, 0, "TURN K1", "ANOTHER SNARE", "SEQ: PUT IT IN THE PATTERN"},
-#endif
     {TN_FX, TA_TURN, 1, EN_PRESET, 1, 50, 0, 0, "TURN PRESETS", "AN EFFECT, READY MADE", "FOUR AT ONCE, A TAB EACH"},
-    {R_LV, TA_TURN, 3, EN_K1, 1, 25, 0, 0, "TURN K1", "THE BREAK'S LEVEL", "K2: THE KICK'S"},
-    {TN_ANY, TA_DROP, 0, 0, 1, 60, 0, 1u << B_SEL | 1u << B_ENV, "HOLD SEL, PRESS ENV", "A BUILD, THEN THE DROP", "ENV ALONE: CHOOSE THE BUILD"},
-    {R_SQ, TA_PAT, 0, 0, 1, 40, 0, 0, "TURN PRESETS", "ANOTHER PATTERN, EMPTY", "TURNED BACK, P1 IS THERE"},
     {TN_ANY, TA_SAVE, 0, 0, 0, 60, 0, 1u << B_SAVE, "PRESS SAVE", "KEPT WHEN SWITCHED OFF", "AGAIN: GLO, SETUP, K4"},
 };
 #define TUT_N ((uint32_t)(sizeof TUT / sizeof TUT[0]))
-_Static_assert(sizeof TUT / sizeof TUT[0] == (LB_CUT_DRUMS ? 17u : 18u), "ASK says how many steps");
+_Static_assert(sizeof TUT / sizeof TUT[0] == 12u, "ASK says how many steps");
 /* the window of a new FM-1's first start (FLEXOR, 25 Dec 2026: "à l'allumage, avoir une fenêtre comme c'était le cas avant, à choisir entre un
  * tutoriel ou juste démarrer") */
-static const char *const ASK[2][2] = {{"TUTORIAL", LB_CUT_DRUMS ? "17 STEPS, WHILE IT PLAYS" : "18 STEPS, WHILE IT PLAYS"}, {"JUST PLAY", "NO TUTORIAL, STRAIGHT TO HOME"}};
+static const char *const ASK[2][2] = {{"TUTORIAL", "12 STEPS, WHILE IT PLAYS"}, {"JUST PLAY", "NO TUTORIAL, STRAIGHT TO HOME"}};
 #define ASK_HOW "TURN A KNOB, PRESS PLAY"
 #define ASK_LATER "LATER: GLO, SETUP, K4"

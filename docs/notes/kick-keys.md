@@ -2,7 +2,6 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- (25 Dec 2026) The next tab, HOME › ROLLS, is this page's neighbour: a roll a white key, the break's or the kick's, lit where KICKS is dark: breaks.md, *HOME › ROLLS*.
 - **SEQ › KICK KEYS, their editor, on its door** (24 Dec 2026, step S1c: seq.c KQ_DOOR; it was SEQ's page 2): ALGORITHM the key (SELECT is the tabs), the white
   keys its steps, K1 BANK, K2 GRID, K3 ROTATE (SHIFT until then), K4 RESET; key 16's knobs are HOME › KICKS's: K1 TIMING, K2 REPEAT, K4 PITCH (one knob
   to the right until then). On BASE a step, ROTATE, GRID, RESET, SEL + REC say BASE STAYS: K1, A BANK (`kk_wait`), nothing written. SEL + REC empties the key in

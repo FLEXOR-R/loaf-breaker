@@ -7,18 +7,18 @@
 #   app/build/host/loaf-breaker_host tests/scenarios/turnfree.txt app/build/scenarios
 wait 4200
 # 1. a new FM-1. Refused: ROTATE on BRK SEQ and PATTERN (no step to move), KICK KEYS on BASE (its rhythm is the layout's: GRID, ROTATE, RESET)
-turnall * 5
+turnall * 9
 # 2. a kick with every stage on: the same five
 kpall
 wait 60
-turnall * 5
+turnall * 9
 # its TAIL's MODE CLEAN: the PUNCH's and the GRIT's PITCH too, on ATTACK's page and BODY's (two of MORE's cards have none)
 pg TAIL 0
 turn K1 -30 5
 turn K1 1 10
 wait 60
 card K1 MODE=CLEAN
-turnall * 7
+turnall * 11
 # the PUNCH an 808 at DEPTH 100 %, a NOTE set: the fall's DROP, TIME and CURVE
 kpall
 pg PRESET 0
@@ -30,7 +30,7 @@ turn K1 60 5
 pg BODY 1
 turn K3 5 20
 wait 60
-turnall * 8
+turnall * 12
 # MORPH (MORE, CLEAN), which plays another kick's in their place: at 100 % its layers, DRIVE, DISTOs and SYNTH, from 50 % an effect of a layer's
 # where the two differ; under that each is heard in part (KICK 20: a value it lands on to the last bit, for the ear)
 kpall
@@ -138,7 +138,7 @@ tapkey w0
 tapkey w4
 wait 100
 turnall PATTERN 0
-turn SELECT 1 10
+go KICK_KEYS
 wait 100
 at KICK_KEYS
 turn K1 1 10

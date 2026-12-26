@@ -7,7 +7,7 @@ wait 4200
 tap SEQ
 wait 300
 at PATTERN
-turn ALGO -2 10
+go BRK1
 wait 200
 expect row 2
 sum keep
@@ -122,7 +122,7 @@ wait 200
 expect recb 13
 tap SEQ
 wait 300
-turn ALGO -2 10
+go BRK1
 wait 200
 expect row 2
 tap REC

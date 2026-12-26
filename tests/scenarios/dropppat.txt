@@ -5,6 +5,7 @@
 # turned of the break, the kick and the pattern.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropppat.txt app/build/scenarios
 wait 4200
+bpfill 16
 pg BRK_SEQ
 wait 300
 expect chpg 3
@@ -16,7 +17,7 @@ tap ENV
 release SEL
 wait 1500
 expect building 1
-turn PRESET 2 10
+turnto PRESET BP3
 wait 200
 expect ppat 0
 expect dppick 3
@@ -27,7 +28,7 @@ release SEL
 wait 700
 wait 300
 expect brk_next 1
-turn PRESET 16 10
+turnto PRESET JUNGLE
 wait 300
 expect ppat 0
 expect dppick 19
@@ -39,7 +40,7 @@ expect dppick 0
 tap PLAY
 wait 300
 # stopped: the pattern at once, as before
-turn PRESET -1 10
+turnto PRESET TWO_STEP
 wait 200
 expect ppat 17
 expect dppick 0

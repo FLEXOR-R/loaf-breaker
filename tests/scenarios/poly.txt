@@ -114,11 +114,11 @@ go BRK_SEQ
 wait 300
 expect chpg 3
 # PRESETS: BP2, empty; back to BP1; SEL + ARP: BP1 into BP2, which plays
-turn PRESET 1 10
+turnto PRESET BP2
 wait 200
 expect ppat 1
 expect plk 32000
-turn PRESET -1 10
+turnto PRESET BP1
 wait 200
 expect ppat 0
 expect plk 32004
@@ -132,7 +132,7 @@ wait 50
 release SEL
 wait 100
 expect_msg COPIED / BP1
-turn PRESET 1 10
+turnto PRESET BP2
 wait 200
 press SEL
 wait 50
@@ -165,13 +165,13 @@ expect pls 32000
 # PRESETS, a wheel (FLEXOR: "après avoir scrollé dans les 16 patterns ... ça revient à son point de départ"): P2 left
 # twice (and past THE BREAK, then the chains B8 .. B1): the last preset, SHRED's last scheme, SNARE SPRAY; right: BP1; BP1 left 49 (THE BREAK, the
 # chains, the 12 presets, the 14 of 3 Dec 2026, the 14 schemes): AMEN, the first preset (the kick 32 steps, 7 on)
-turn PRESET -11 10   # (past THE BREAK, B8 .. B1)
+turnto PRESET SNARE_SPRAY   # (past THE BREAK, B8 .. B1)
 wait 200
 expect ppat 41
-turn PRESET 10 10   # (past B1 .. B8, THE BREAK)
+turnto PRESET BP1   # (past B1 .. B8, THE BREAK)
 wait 200
 expect ppat 0
-turn PRESET -49 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 expect plk 32007
@@ -190,32 +190,32 @@ expect_msg KEPT AS BP2 / AMEN
 expect plk 32007
 # the presets of 3 Dec 2026 after the first twelve (their codes after the schemes: 42 ..): BOOM BAP, then END ROLL (its FX
 # row: 4 rolls)
-turn PRESET 26 10
+turnto PRESET ROLLER
 wait 200
 expect ppat 27
-turn PRESET 1 10
+turnto PRESET BOOM_BAP
 wait 200
 expect ppat 42
 expect plk 32006
-turn PRESET 6 10
+turnto PRESET END_ROLL
 wait 200
 expect ppat 48
 expect plfx 32004
 # SHRED's schemes, POLY's presets after its own (1 Dec 2026): AMEN CUT, 64 steps, its FX row (rolls)
-turn PRESET 8 10
+turnto PRESET AMEN_CUT
 wait 200
 expect ppat 28
 expect pls 64024
 expect plfx 64010
 shot poly_scheme.png
 # HARD CUT: the LOOP lane (its snares the S lane), the FX row its cuts
-turn PRESET 6 10
+turnto PRESET HARD_CUT
 wait 200
 expect ppat 34
 expect pll 64051
 expect plfx 64037
 # the FX row: K2 the effect (REVERSE first), a key puts it, again takes it
-turn PRESET 17 10   # (past B1 .. B8, THE BREAK)
+turnto PRESET BP1   # (past B1 .. B8, THE BREAK)
 wait 200
 expect ppat 0
 turn ALGO -1 10   # (MIX to FX's bar 2)

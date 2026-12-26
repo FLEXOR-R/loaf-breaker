@@ -24,7 +24,7 @@ wait 100
 expect bar_K1 5393
 expect note_5 3
 # ALGORITHM: past the kick's four bars, the SNARE: 5 and 13, 13 X2, 16 a 50 % ghost
-turn ALGO 4 60
+go S1
 wait 100
 expect seq_lane 6
 tapkey w4
@@ -45,7 +45,7 @@ expect bar_S1 36880
 expect roll_S13 1
 expect chance_S16 2
 # the HAT, past the snare's two: eight, 3 and 11 open (OH), 15 late (NUDGE)
-turn ALGO 2 60
+go H1
 wait 100
 expect seq_lane 10
 turn K1 8 60
@@ -69,7 +69,7 @@ expect open_3 1
 expect open_11 1
 expect nudge_H15 3
 # the CLAP: 13
-turn ALGO 2 60
+go C1
 wait 100
 expect seq_lane 14
 tapkey w12
@@ -78,19 +78,19 @@ expect bar_C1 4096
 expect bar_C2 4096
 shot sv_bar.png
 # round: the clap's second bar, P, the break's halves, then the kick's bars again; its bar 2 its own
-turn ALGO 1 60
+go C2
 wait 60
 expect seq_lane 15
-turn ALGO 1 60
+turnto ALGO PATTERN
 wait 100
 expect row 1
-turn ALGO 1 60
+go BRK1
 wait 60
 expect row 2
-turn ALGO 1 60
+go BRK2
 wait 60
 expect row 3
-turn ALGO 2 60
+go K2
 wait 100
 expect seq_lane 3
 turn K1 6 60

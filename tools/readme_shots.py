@@ -15,8 +15,8 @@ GRIDS = {  # the picture: (columns, the manual's pictures in order)
     "screens": (3, "home-perform home-slices kick-preset seq-bar env-build mix-levels"),
     "kick": (4, "kick-preset kick-make kick-attack kick-body kick-tail kick-dist kick-xsub kick-eq"),
     "break": (3, "brkseq home-chaos home-shred home-split key-held fx-space"),
-    "drums": (4, "seq-bar seq-prow seq-step seq-stepbrk drum-snare drum-hat home-kicks seq-kickkeys"),
-    "pads": (3, "pad-roll pad-vinyl arp blackkeys selblack recblack"),
+    "drums": (4, "seq-bar seq-kick seq-prow seq-step drum-snare drum-hat home-kicks seq-kickkeys"),
+    "pads": (4, "pad-roll pad-vinyl arp blackkeys"),
     "live": (4, "env-build env-atdrop env-after env-chain"),
     "menus": (4, "sys-midi sys-setup sys-screenfx sys-reset assign motion mix-master fx-eq"),
 }

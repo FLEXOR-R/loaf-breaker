@@ -133,7 +133,7 @@
 - **S1 IS WHOLE: the two versions of TEST 1** (24 Dec 2026, 19:00 UTC, step merge1). Branch `next`, local tag `next-test1a`: the public one. Branch `next-black`: that tree and one commit, `python3
   tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO` (the BLACK's seven breaks, TOASPC 175's samples in), made again on every new `next`, never put on perso/custom-black. Nothing is pushed. The four entries above say
   what each part changed; this one, what they are together, for whoever comes next.
-  - *The machine now*: eight buttons, one row of tabs each, thirty-nine tabs (ui/page.c `ROW[]`): HOME: PERFORM KICKS ROLLS SPLIT BRK SEQ CHAOS. EDIT: the kick's PRESET ATTACK BODY TAIL DIST EQ FX, then SNARE HAT CLAP, then BREAK. SEQ:
+  - *The machine now*: eight buttons, one row of tabs each, thirty-nine tabs (ui/page.c `ROW[]`): HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS (ROLLS in VERSION 11 alone). SEQ since VERSION 12: PATTERN KICK SNARE HAT CLAP BREAK KICK KEYS. EDIT: the kick's PRESET ATTACK BODY TAIL DIST EQ FX, then SNARE HAT CLAP, then BREAK. SEQ:
     PATTERN, KICK KEYS. ENV: DROP, CHAIN. FX: the four effects by their names, SPACE. LFO: LEVELS BRK MIX DUCK CROSS MASTER. ARP: EFFECTS KEYS KNOBS, MOTION where one is recorded. GLO: SYNC SETUP SCREEN RESET.
     PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN and EDIT's BREAK are the plan's pages, each behind its door. The others have the new frame (tabs, lower row, header, cards) round today's page, whose old
     branches answer as long as its door is empty: the KICK is S2's, the drums S3's, FX and LFO S4's, SPLIT CHAOS ARP GLO S5's, a new FM-1 S6's.
@@ -353,13 +353,17 @@
   - *To feel on the FM-1*: a new FM-1 has CHAOS at 40 % and its key's switch off: CHAOS turned on its page says NOT HEARD: OFF BY THE CHS KEY, where TEST 3 let it be heard at once. If a stranger stumbles on it, the start is what should change (CHAOS ON), not the rule.
   - *Proved, in the simulator*: on 96942fbc (accept.sh): public 566,684 B (+1,556), SRAM 29,912 B free, 281 scenarios (the two of S6 fall there), engine good; the kick's 64 states swept 384
     times, nothing that says NOT HEARD was heard, nothing that says nothing was silent (scenario turnfree); then in version 4's merge, where the whole list passes.
-- **VERSION 11: HOME › ROLLS** (25 Dec 2026, night): a roll on each white key, on the break, the kick or both, lit where KICKS is dark (breaks.md, *HOME › ROLLS*: FLEXOR's words and the
-  whole of it). With it: a chain's patterns bring their kicks unsaid (seq-song.md), REV BASS's START and CURVE right on a kick made by MAKE (kick-menu.md: they waited at 12 % and SLOW, unheard while REV BASS
-  was OFF), PLAY with a roll key held. HOME has six tabs, the machine 39 and 75 pages at most. On both, the public one and the BLACK.
 - **DEV TAKES IT** (25 Dec 2026, evening, FLEXOR: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): VERSION 10 merged into dev, whose
   own commits since the split were notes alone, so the code is VERSION 10's byte for byte. The 312 commits since 6b0dfc03^ came in as copies in which tests/scenarios/kickreach.txt never held a
   kick of FLEXOR's (its versions of 24 and 25 Dec did, on perso/next and perso/next-black; dev's history has only MAKE's old DIRT made from their kick 12, 22 Dec: a purge if they ask). Not
   released: players have 0.9.137 until "publie". After it: S8, S9b (the BLACK for good, GK, the VST, VST-X), the atelier's two cards out.
+- **VERSION 12: what FLEXOR found on an empty FM-1** (26 Dec 2026, morning; the public version on a wiped machine, the BLACK on the other). The rule it gave: **no setting of FLEXOR's in the public version** ("il y a des paramètres à moi que tu as laissés, et ça, il faut
+  absolument pas le faire. Il faut revenir au même principe que les paramètres de base"). factory.c had their mix, knobs, keys, CHAOS and lights of 23 Dec for everybody: they are the CUSTOMs' alone now (`FACT_HIS`), the public one starts on 0.9.137's.
+  Compared byte by byte with a new FM-1 on 0.9.137. *What still differs, on purpose*: the twenty kicks and the ten kits, DROP 2 to 8 ready (DROP 1 is 0.9.137's), the FX slots DRIVE CRUNCH EQ COMP (all off), the black keys (KIL on the last, latched, for DUB), AUTO SAVE on,
+  ARP's CRUSH at 100 (70 before), the first break AMEN10 135 at 170 BPM. Every level, DUCK, BRK MIX, CROSS, MASTER, CHAOS, FILTERS: as 0.9.137's. Scenarios fresh, freshkeys (public), freshcustom, freshkeyscustom.
+  The rest, each in its subject: the tutorial and SELECT (ui.md), the keys and REC MODE (keys.md), SEQ's tabs (seq-song.md), BRK SEQ (brkseq-chaos.md), ROLLS out (breaks.md), a new FM-1's FX (mix-fx.md). SAVE after WIPE MEMORY says SWITCH OFF, ON FIRST.
+  FLEXOR on who it is for: "trouver, même s'il n'y a plus de mode débutant, une contrepartie entre l'utilisateur qui démarre ... et le mec qui sait déjà ce qu'il fait ... pas non plus trop difficile et trop cryptique".
+- **VERSION 11: HOME › ROLLS** (25 Dec 2026, night; out in VERSION 12: breaks.md). With it, and kept: a chain's patterns bring their kicks unsaid (seq-song.md), REV BASS's START and CURVE right on a kick made by MAKE (kick-menu.md), PLAY with a roll key held.
 - **VERSION 10: no kick of FLEXOR's in it** (25 Dec 2026, FLEXOR: "Il ne faut pas que mes kicks soient dans les versions publiques ce sont mes kicks"): kick-sound.md, *NO KICK OF
   FLEXOR'S IN ANYTHING PUBLIC*. MAKE's DIRTs made again without their kick 12 (LIVE out, DRIVEN in its place), a new FM-1's KICK 13 and 14 with them. On both, the public one and
   the BLACK.

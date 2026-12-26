@@ -76,23 +76,23 @@ expect kslot 3
 turn K4 2 60
 wait 200
 expect lane_steps 64
-turn ALGO 1 80
+go K2
 wait 150
 expect seq_lane 3
-turn ALGO 1 80
+go K3
 wait 150
 expect seq_lane 4
 shot sc_seq_bar3.png
-turn ALGO 2 80
+go S1
 wait 150
 expect seq_lane 6
-turn ALGO -1 80
+go K4
 wait 150
 expect seq_lane 5
-turn ALGO 1 80
+go S1
 wait 150
 expect seq_lane 6
-turn ALGO 1 80
+go S2
 wait 150
 expect seq_lane 7
 tap GLO

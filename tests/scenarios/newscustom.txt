@@ -1,5 +1,5 @@
 # WHAT'S NEW on the CUSTOMs (25 Dec 2026, SPEC 8.1, S6; tests/ci_custom.txt): their own words (their pages move most, they had none until now), once, any press
-# lets it go and does nothing else, not a byte of the save moved but the one that says it was seen. SELECT on HOME after it is the tempo. whatsnew is the public's.
+# lets it go and does nothing else, not a byte of the save moved but the one that says it was seen. SELECT on HOME after it is the next tab. whatsnew is the public's.
 #   app/build/host/loaf-breaker_host tests/scenarios/newscustom.txt app/build/scenarios
 wait 4200
 tap SAVE
@@ -12,8 +12,8 @@ wait 4400
 expect news 1
 expect_text ONE ROW OF TABS A BUTTON
 expect_text EDIT: THE KICK IN SEVEN TABS
-expect_text HOME: THE TEMPO. ELSEWHERE: TABS
-expect_text AGAIN: NEXT TAB. NEW: ROLLS
+expect_text THE TABS. SEL HELD: THE TEMPO
+expect_text AGAIN: ITS NEXT TAB
 expect_text A PATTERN'S KICK AND BREAK
 expect_text DROP. CHAIN: THEN ANOTHER CHAIN
 expect_text SPACE: ECHO, REVERB, THE BREAK
@@ -42,5 +42,6 @@ expect news 0
 texts
 turn SELECT 1 10
 wait 400
-expect tempo10 1710
+expect tempo10 1700
 expect page 0
+at KICKS

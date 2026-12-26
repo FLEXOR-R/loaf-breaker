@@ -19,14 +19,16 @@ resetcustom
 newscustom               # (WHAT'S NEW there; the public list: whatsnew)
 homecustom
 homeflip
+homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)
 kickspause
 mkmake
 kickown
 factkicks LOAF_FRESH=1
 factnine LOAF_FRESH=1
-firstplay LOAF_FRESH=1
-dropsfresh LOAF_FRESH=1
-freshkeys LOAF_FRESH=1
+freshcustom LOAF_FRESH=1  # (FLEXOR's own settings, only there)
+firstplaycustom LOAF_FRESH=1
+dropscustom LOAF_FRESH=1
+freshkeyscustom LOAF_FRESH=1
 tutcustom LOAF_FRESH=1
 kickpages
 kickwait
@@ -38,11 +40,11 @@ knobspage                # (as the public list)
 silentkey                # (as the public list)
 bkheld                   # (a key held: its cards, the whole table)
 striplayer               # (as the public list)
-keysloaf                 # (as the public list)
+keyscustom                 # (as the public list)
 breakpage                # (as the public list)
 lfohold                  # (as the public list: LFO held on stage)
 kilcards                 # (as the public list)
 chaosyours               # (as the public list)
 overspace                # (as the public list: the guard on the chain in two passes)
 keylevel                 # (as the public list)
-turnfree                 # (as the public list)
+turnfreecustom                 # (as the public list)

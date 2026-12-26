@@ -5,6 +5,7 @@
 # began with the bar before it). C1 = P1-P4, B1 = BP1-BP4.
 #   app/build/host/loaf-breaker_host tests/scenarios/chainedge.txt app/build/scenarios
 wait 4200
+bpfill 16
 tap ENV
 wait 200
 turn SELECT 1 10
@@ -26,16 +27,16 @@ wait 200
 expect chc 8
 turn K2 -3 10
 wait 100
-turn K3 1 10
+turnto K3 BP1
 wait 100
 turn K2 1 10
-turn K3 2 10
+turnto K3 BP2
 wait 100
 turn K2 1 10
-turn K3 3 10
+turnto K3 BP3
 wait 100
 turn K2 1 10
-turn K3 4 10
+turnto K3 BP4
 wait 200
 turn SELECT -1 10
 wait 300
@@ -92,12 +93,12 @@ wait 300
 pg BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET 1 10
+turnto PRESET BP2
 wait 200
 expect plcur 1
 tap PLAY
 wait 900
-turn PRESET -10 10
+turnto PRESET B1
 wait 200
 expect bchrun -1
 wait 500

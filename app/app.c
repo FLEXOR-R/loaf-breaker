@@ -1191,24 +1191,22 @@ static const struct {
 #define PL_SAME 0xFFu                    /* (none: what plays goes on; none asked, in pl_next and drop_ppick) */
 static uint8_t pl_bare;
 static uint32_t pl_in(void) { return pl_bare == 1u ? PL_THEBREAK : set2.pl_cur % PL_WHEEL; }   /* (the one in now) */
-/* the wheel's place p (PRESETS' round: P1-P16, the first presets, the new ones, then the schemes) as a code, and back */
+/* the wheel's place p (PRESETS' round) as a code, and back. The ready ones first, the player's own after them (26 Dec 2026, FLEXOR: "qu'on arrive
+ * d'abord sur les patterns déjà préétablis ... et ensuite ... sur les patterns en eux-mêmes"): the first presets, the new ones, the schemes, then
+ * BP1-BP16. A save holds codes: no pattern changes */
 static uint32_t pl_ord(uint32_t p)
 {
-    p %= PL_WHEEL;
-    if (p < PL_PATS + PL_NPRE)
-        return p;
-    if (p < PL_PATS + PL_NPRE + PL_NNEW)
-        return p + PL_NSCH;
-    return p - PL_NNEW;
+    p = p % PL_WHEEL + PL_PATS;
+    if (p >= PL_WHEEL)
+        return p - PL_WHEEL;
+    return p < PL_PATS + PL_NPRE ? p : p < PL_PATS + PL_NPRE + PL_NNEW ? p + PL_NSCH : p - PL_NNEW;
 }
 static uint32_t pl_pos(uint32_t c)
 {
     c %= PL_WHEEL;
-    if (c < PL_PATS + PL_NPRE)
-        return c;
-    if (c < PL_PATS + PL_NPRE + PL_NSCH)
-        return c + PL_NNEW;
-    return c - PL_NSCH;
+    if (c < PL_PATS)
+        return c + PL_WHEEL - PL_PATS;
+    return (c < PL_PATS + PL_NPRE ? c : c < PL_PATS + PL_NPRE + PL_NSCH ? c + PL_NNEW : c - PL_NSCH) - PL_PATS;
 }
 /* (8 Dec 2026, FLEXOR: "dans les patterns sélectionnables, ça va aller de 1 jusqu'à 64 ... et après, il y aura les C1,
  * C2 jusqu'à C8 ... une grande roue ... des chains de break pattern ... B1 jusqu'à B8"): the chains SONG › CHAIN and BRK
@@ -1543,8 +1541,14 @@ static void kb_put(uint32_t mode, uint32_t latch, uint32_t time, uint32_t rev)
 #define RL_TAG 0xB0u
 static uint32_t rl_ok(void) { return (kx2.rsv[RL_RSV] & 0xF0u) == RL_TAG; }
 #if LAY_REC1
-static uint32_t rec_bk(void) { return 1u; }   /* (24 Dec 2026: one rule for everybody, main.c input: tapped it records, held or twice it is the
-                                          * layer. REC MODE's bit stays in the save as it was, unread) */
+/* REC MODE is back (26 Dec 2026, FLEXOR: "Qu'en est-il du fait que rec soit un mode qui est allumable mais pas de base? ... il faut que j'ai un endroit où
+ * régler ça"): GLO, SETUP's ALGORITHM. RECORD, a new FM-1's: REC records, on any page, and has no layer; BLACK KEYS: tapped on SEQ it records,
+ * held or twice it is the layer (main.c input). The bit 0.9.137 saves; the VST's core as it was */
+#if LB_BIG
+static uint32_t rec_bk(void) { return 1u; }
+#else
+static uint32_t rec_bk(void) { return rl_ok() && (kx2.rsv[RL_RSV] & 1u); }
+#endif
 #else
 static uint32_t rec_bk(void) { return !NOVICE && rl_ok() && (kx2.rsv[RL_RSV] & 1u); }
 #endif
@@ -1556,6 +1560,13 @@ static uint8_t *rl_at(uint32_t i)        /* (i 0..14: the keys', then the knobs'
     }
     return &kx2.rsv[RL_RSV + 1u + i % 15u];
 }
+#if LAY_REC1
+static void rec_bk_put(uint32_t on)
+{
+    (void)rl_at(0u);
+    kx2.rsv[RL_RSV] = (uint8_t)((kx2.rsv[RL_RSV] & ~1u) | (on != 0u));
+}
+#endif
 static uint32_t recb_fn(uint32_t j)      /* (black key j's REC function, 1 + BKF_*; 0: none; 11 / 12 REC + OCT- / OCT+) */
 {
     uint32_t f = j < 11u && rl_ok() ? kx2.rsv[RL_RSV + 1u + j] : 0u;
@@ -3455,14 +3466,12 @@ static volatile uint8_t b_gapm;          /* (0.9.26, FLEXOR: what the GAP keeps:
 static volatile uint8_t b_style, b_sweep, b_gap;   /* (the main loop's, as it asks: this build's style (DS_*, chance
                                           * picked), its filter (0 HP, 1 LP, 2 none), its gap (steps)) */
 static volatile float b_riser = 1.0f;    /* its noise's level (1: as it always was) */
-/* LOAF BREAKER: THE KICK'S ROLLS. kroll what asks for one: the roll pad held + 1 (its THRU KICK or BOTH); (25 Dec 2026, FLEXOR: HOME, ROLLS) KR_W +
- * its rate, a white key's, kr_st its START; 0 none: the main loop's. KR_TRI the render's own (0.9.55: TRI, KICK KEYS' triplet key): 1/8T from the
+/* LOAF BREAKER: THE KICK'S ROLLS. kroll what asks for one: the roll pad held + 1 (its THRU KICK or BOTH); 0 none: the main loop's. KR_TRI the render's own (0.9.55: TRI, KICK KEYS' triplet key): 1/8T from the
  * next beat, at the last kick's note, the pattern's kicks out from the press. The render hits the kick at that rate, in place of the pattern's
  * kicks, from the step START says (25 Dec 2026: the break's roll alone waited), the one before going on till then; let go before it, that one step
- * all the same (the break's since 3 Dec). Stopped, a white key's rolls at once */
+ * all the same (the break's since 3 Dec) */
 #define KR_TRI 4u
-#define KR_W 8u
-static volatile uint8_t kroll, kr_st;
+static volatile uint8_t kroll;
 static struct {
     int32_t next;                        /* its next hit, samples from this block's start; -1 none before a step */
     uint8_t seen, play;                  /* what asked, whether it was playing, a block ago */
@@ -3472,7 +3481,7 @@ static struct {
 static float kr_16(void)                 /* the roll heard: its time, in 16ths (brk.c's ROLL_STEPS) */
 {
     static const float RS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f, 3.0f, 1.5f};
-    return RS[(krl.on >= KR_W ? krl.on - KR_W : krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
+    return RS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
 }
 static void kr_go(uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
 {
@@ -3494,11 +3503,11 @@ static void kr_ask(uint32_t q, uint32_t play)   /* (once a block) q what asks fo
     krl.seen = (uint8_t)q;
     if (q == KR_TRI)
         kr_go(q, -1);
-    else if (q && (play || q >= KR_W)) {
+    else if (q && play) {
         krl.want = (uint8_t)q;
         krl.tap = 0u;
-        krl.wait = G[q >= KR_W ? kr_st & 3u : (r & 0xC0u) == BRK_RS_TAG ? r >> (2u * (q - 1u)) & 3u : BRK_RS_GRID];
-        if (!play || !krl.wait)
+        krl.wait = G[(r & 0xC0u) == BRK_RS_TAG ? r >> (2u * (q - 1u)) & 3u : BRK_RS_GRID];
+        if (!krl.wait)
             kr_go(q, 0);
     } else if (krl.want && !krl.on)
         krl.tap = 1u;
@@ -5084,6 +5093,10 @@ void app_init(void)
     if (pats.magic != PAT_MAGIC && pats.magic != PAT2_MAGIC && pats.magic != PAT1_MAGIC) {
         pat_defaults();
         fact_new = fresh && FACT_RUN;
+#if defined(PLAT_HOST) && !defined(PLAT_WEB) && LAY_REC1
+        if (fresh && !FACT_RUN)          /* (its scenarios: FLEXOR's REC + black keys, `recmode 0` for a new FM-1's) */
+            rec_bk_put(1);
+#endif
     }
     {                                    /* (0.9.95: the KICK LAB, set2 after it) */
         int n = lbs_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
@@ -6160,7 +6173,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             if (kil_d)
                 np = 0u;                 /* (0.9.85: KIL's MUTES DRUMS or ALL: the snare, the hat, the clap too) */
-            if (krl.on && (st.playing || krl.on >= KR_W)) {   /* the roll's hits in this block, at its rate */
+            if (krl.on && st.playing) {   /* the roll's hits in this block, at its rate */
                 int32_t per = (int32_t)(kr_16() * (float)BRK_SR * 15.0f / brk_get_tempo());
                 nk = 0u;                 /* (the roll, alone, in order) */
                 while (krl.next >= 0 && krl.next < (int32_t)m && nk < 8u && per > 0) {

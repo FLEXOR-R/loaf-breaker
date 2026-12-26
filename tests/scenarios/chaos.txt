@@ -112,7 +112,7 @@ turn ALGO 1 10
 wait 600
 expect rkick >0
 expect rsnare >0
-# the tabs of HOME from CHAOS, SELECT round: PERFORM KICKS ROLLS SPLIT BRK SEQ CHAOS; HOME pressed on HOME is the same step
+# the tabs of HOME from CHAOS, SELECT round: PERFORM KICKS SPLIT BRK SEQ CHAOS; HOME pressed on HOME is the same step
 go CHAOS
 wait 200
 at CHAOS 0
@@ -128,12 +128,6 @@ turn SELECT 1 40
 release HOME
 wait 100
 at KICKS
-press HOME
-wait 20
-turn SELECT 1 40
-release HOME
-wait 100
-at ROLLS
 press HOME
 wait 20
 turn SELECT 1 40

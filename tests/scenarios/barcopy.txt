@@ -28,7 +28,7 @@ tap ARP
 wait 60
 expect_msg COPIED / KICK 1-16
 release SEL
-turn ALGO 2 10
+go K3
 wait 60
 press SEL
 wait 40
@@ -60,7 +60,7 @@ wait 60
 expect_msg COPIED / KICK 33-48
 release SEL
 # KICK 1-16 again: another pattern's bar
-turn ALGO -2 10
+go K1
 wait 60
 press SEL
 wait 40
@@ -96,7 +96,7 @@ wait 40
 tap ARP
 wait 60
 release SEL
-turn ALGO 3 10
+go S2
 wait 60
 expect row 9
 press SEL
@@ -135,7 +135,7 @@ tap ARP
 wait 60
 expect_msg COPIED / BRK 1-16
 release SEL
-turn ALGO 1 10
+go BRK2
 wait 60
 press SEL
 wait 40
@@ -168,7 +168,7 @@ tap ARP
 wait 60
 expect_msg COPIED / KICK 1-16
 release SEL
-tap SEQ
+go KICK_KEYS
 wait 200
 at KICK_KEYS
 expect kksel 0

@@ -1,9 +1,10 @@
-# HOME (24 Dec 2026, SPEC 2.1): alone, PERFORM, from another button's page and from its row's other tabs; again, the next of its six tabs, round;
+# HOME (24 Dec 2026, SPEC 2.1): alone, PERFORM, from another button's page and from its row's other tabs; again, the next of its five tabs, round;
 # held 0.4 s, PERFORM (25 Dec 2026). A second press less than 300 ms after the one that came from another page changes nothing: PERFORM. SEL + HOME the page's other
 # view, kept with SAVE. PERFORM's four knobs, its wheels, its slices. PRESETS' short wheel: a pattern whose own KICK, BREAK or BRK SEQ is
 # all it has is a stop.
 #   app/build/host/loaf-breaker_host tests/scenarios/homeflip.txt app/build/scenarios
 wait 4200
+bpfill 16
 bkput 1 BSQ
 texts
 at PERFORM
@@ -49,7 +50,7 @@ at PERFORM
 # from this row's other tabs
 press HOME
 wait 20
-turn SELECT 4 30
+turn SELECT 3 30
 release HOME
 wait 100
 at BRK_SEQ
@@ -58,13 +59,10 @@ wait 450
 release HOME
 wait 100
 at PERFORM
-# again and again: the six, round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SELECT alone the tempo
+# again and again: the five, round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SEL + SELECT the tempo (alone: homeselect, homeselcustom)
 tap HOME
 wait 100
 at KICKS
-tap HOME
-wait 100
-at ROLLS
 tap HOME
 wait 100
 at SPLIT
@@ -81,7 +79,7 @@ wait 450
 turn SELECT 2 30
 release HOME
 wait 100
-at ROLLS
+at SPLIT
 press HOME
 wait 60
 turn SELECT -2 30
@@ -89,11 +87,16 @@ release HOME
 wait 100
 at PERFORM
 expect tempo10 1700
+press SEL
 turn SELECT 2 30
+release SEL
 wait 100
 at PERFORM
 expect tempo10 1720
+press SEL
 turn SELECT -2 30
+release SEL
+wait 100
 press HOME
 wait 20
 turn SELECT -1 30
@@ -170,7 +173,7 @@ expect kkview 2
 at KICKS
 press HOME
 wait 20
-turn SELECT 3 30
+turn SELECT 2 30
 release HOME
 wait 100
 at BRK_SEQ
@@ -259,7 +262,7 @@ wait 300
 expect pattern 8
 go BRK_SEQ
 wait 100
-turn PRESET 2 10
+turnto PRESET BP3
 wait 100
 expect pbp 3
 tap SEQ

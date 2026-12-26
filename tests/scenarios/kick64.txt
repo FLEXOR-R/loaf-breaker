@@ -13,20 +13,20 @@ tapkey w8
 tapkey w12
 wait 60
 expect bar_K4 4369
-turn ALGO 1 10
+go K2
 tapkey w4
 tapkey w8
 wait 60
 expect bar_K1 4369
 expect bar_K2 4097
 expect bar_K4 4097
-turn ALGO 1 10
+go K3
 tapkey w12
 wait 60
 expect bar_K2 4097
 expect bar_K3 1
 expect bar_K4 1
-turn ALGO 1 10
+go K4
 tapkey w2
 tapkey w4
 tapkey w6

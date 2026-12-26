@@ -1,0 +1,37 @@
+# The CUSTOMs' HOME (26 Dec 2026, FLEXOR: "dans la custom, il faut que le BPM soit modifiable par SEL plus select. Mais il faut que select
+# uniquement dans la custom ... me serve à naviguer dans les onglets de home"): SELECT alone walks the five tabs, round, both ways; the tempo is SEL's.
+#   app/build/host/loaf-breaker_host tests/scenarios/homeselcustom.txt app/build/scenarios
+wait 4200
+expect tempo10 1700
+at PERFORM
+turn SELECT 1
+wait 100
+at KICKS
+turn SELECT 1
+wait 100
+at SPLIT
+turn SELECT 1
+wait 100
+at BRK_SEQ
+turn SELECT 1
+wait 100
+at CHAOS
+turn SELECT 1
+wait 100
+at PERFORM
+turn SELECT -1
+wait 100
+at CHAOS
+expect tempo10 1700
+press SEL
+turn SELECT 3 30
+release SEL
+wait 100
+at CHAOS
+expect tempo10 1730
+press HOME
+wait 60
+turn SELECT 1
+release HOME
+wait 100
+at PERFORM

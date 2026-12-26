@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **SEQ HAS A TAB AN INSTRUMENT** (26 Dec 2026, VERSION 12; FLEXOR: "si j'ai des nombres de steps qui ne sont pas égaux sur le kick, le snare, le hi-hat, etc., il est difficile de s'y retrouver ... un autre sous-menu dans
+  lequel il y ait les catégories d'instruments seuls"): PATTERN KICK SNARE HAT CLAP BREAK KICK KEYS. `ui.seqv` SV_ONE (8) .. 12, `sv_one()` 1 + DR_*, 5 the break; page.c R_SQ + 1 .. 5 (a scenario says `go SQ_KICK`,
+  `at SQ_HAT`). `sv_one_picture`: that instrument's bars one under the other, as large as there are few; ALGORITHM its bars alone; keys, knobs, a step held, copy, clear as on PATTERN (`sv_rows()` is "a page of the pattern's
+  rows": test that, never `== SV_BAR`: the keys wrote nothing there until scenario seqtabs said so). Playing, the bar in hand stays (PATTERN follows). The CUSTOMs without drums: PATTERN, KICK KEYS.
+  PATTERN's own ALGORITHM goes **a bar at a time** (`sq_next`): P, then BRK K SN HH CP of bar 1, then of bar 2 for those that have one: the snare is one click from the kick whatever the kick's length.
 - **SEQ is one page, PATTERN, and KICK KEYS beside it** (24 Dec 2026, the next LOAF BREAKER, step S1c, branch `next`; FLEXOR, 19 Dec: "Algorithme pour les
   onglets du bas"; "rester sur une seule ligne"). seq.c's SQ_DOOR and KQ_DOOR (ui/page.h's doors): SELECT, or SEQ again, the two tabs. What is said below of BAR,
   LANE, FULL, GROOVE, STEP, of SEQ held + a key, K1, REC is what was before.

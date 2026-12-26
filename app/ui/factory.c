@@ -4,6 +4,10 @@
  * filled by the step that knows it (SPEC 4.1); RESET's items call the ones they name. They write what is saved, nothing else: whoever
  * calls them applies it (settings_apply, pat_apply, split_push, break_ask). (Part of app.c's unity.) */
 
+/* FACT_HIS (26 Dec 2026, FLEXOR, on their own settings of 23 December, which a new FM-1 had until VERSION 11: "il y a des paramètres à moi que tu as laissés, et
+ * ça, il faut absolument pas le faire. Il faut revenir au même principe que les paramètres de base"): the mix, the black keys' layers, the knobs, CHAOS,
+ * the lights as they play them: the CUSTOMs' alone. The public's new FM-1 is 0.9.137's, plain: DUCK CROSS BRK MIX CHAOS off, every level as it came */
+#define FACT_HIS LB_CUSTOM
 /* KICK 1-20 (24 Dec 2026): 1-11 the built-in ones; 12-20 nine that MAKE makes, FK their BASE << 4 | DIRT, 1 + their places in its lists
  * (tools/make_kicks.json). FLEXOR, 24 Dec: "s'il n'y a pas de sub et si ça gronde pas derrière [...] ça a pas trop d'intérêt": each one's
  * SUB is there up to the next kick and moves, at 160 and at 230 BPM, whole and with DRV DST PEQ XSB MEQ off; no two the same kick.
@@ -33,21 +37,20 @@ static void fact_kick(uint32_t k)        /* KICK 1 + k as it came, in hand: its 
     ag_ps(k)->old[4] = (uint8_t)FL[k];
 }
 #endif
-static void fact_kicks(void)             /* (and the kick in hand: KICK 14, TERROR + SOLID, every knob of EDIT heard on it) */
+static void fact_kicks(void)             /* (and the kick in hand: KICK 4, ROTTERDAM, 0.9.137's; the CUSTOMs' KICK 14, TERROR + SOLID) */
 {
 #if FACT_KM2
     uint8_t d = set_dirty;
     uint32_t k;
     for (k = 0; k < KICK_MEMS; k++)
         fact_kick(k);
-    kick_mem_go(13u);
+    kick_mem_go(FACT_HIS ? 13u : 3u);
     set_dirty = d;
 #endif
 }
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
-static void fact_mix(void)               /* FX's four slots, all off: DRIVE CRUNCH EQ COMP, FLEXOR's MAGIC EQ and MAGIC MBC in them; SPACE OFF; LFO's five
-                                          * tabs as FLEXOR had them on 23 Dec 2026: BREAK 55, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13,
-                                          * CROSS 20 % 200 / 200 ms on it, FILTERS SMOOTH */
+static void fact_fx(void)                /* FX's four slots, all off: DRIVE CRUNCH EQ COMP, the wheel's four as it brings them (0.9.137's FILTER FLANGER
+                                          * RING MOD aren't on the wheel any more: they read FROM YOUR SAVE on a new FM-1); SPACE OFF */
 {
     static const uint8_t CH[BRK_FX_SLOTS] = {FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP};
     uint32_t k;
@@ -56,6 +59,12 @@ static void fact_mix(void)               /* FX's four slots, all off: DRIVE CRUN
         fx_new(k, CH[k], 0);
     }
     memset(set2.space, 0, sizeof set2.space);
+}
+#if FACT_HIS
+static void fact_mix(void)               /* LFO's five tabs as FLEXOR had them on 23 Dec 2026: BREAK 55, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13,
+                                          * CROSS 20 % 200 / 200 ms on it, FILTERS SMOOTH */
+{
+    fact_fx();
     set.brk_level = 55u;
     set.kick.volume = set.perc.volume = 1.0f;
     set.duck = 32u;
@@ -77,18 +86,32 @@ static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a k
     for (k = 0; k < 4u; k++)             /* (the switches of set.selk_hi, bits 4-6, stay the kick's) */
         sk_give(k, F[k]);
 }
-/* the black keys, SPEC 3.1 (24 Dec 2026): FLEXOR's three layers of 23 December key for key (ovl.c KY_FACT, KY_ARP; LAYOUT's card says LOAF
- * while YOURS holds them), written as a layout of the player's own, which 0.9.138 plays too; REC + K1-K4; SEL + K1-K4 on the twenty kicks */
+#else
+static void fact_mix(void) { fact_fx(); }   /* (LFO's tabs flat: def_mix's) */
+static void fact_knobs(void)             /* (SEL + K1-K4 on the kick in hand: their own four) */
+{
+    uint32_t k;
+    for (k = 0; k < 4u; k++)
+        sk_code_set(k, 0u);
+}
+#endif
+/* the black keys (ovl.c KY_FACT; LAYOUT's card says LOAF while YOURS holds them), written as a layout of the player's own, which 0.9.138 plays too:
+ * CHOPPAH's eleven with the kick's switch, KIL, on the last (26 Dec 2026, FLEXOR: "le layout par défaut comme étant celui de Chopa", "l'interrupteur de kick
+ * tout à droite sur la dernière touche noire, mais il faut que ce soit un latch"), nothing with SEL nor REC: the player's to give. The CUSTOMs: FLEXOR's
+ * three layers of 23 December key for key, REC + K1-K4, SEL + K1-K4 on the twenty kicks (SPEC 3.1) */
 static void fact_keys(void)
 {
     uint32_t k;
 #if KY_LOAFS
+#if FACT_HIS
     static const uint8_t RK[4] = {24u, 27u, 19u, 30u};   /* (PRE MID, its FREQ, DRUM FLT, X FREQ: 1 + SK_*) */
+#endif
     uint32_t p;
     set.bkeys.bk[1] = BKP_CUSTOM;
     for (p = 0; p < 3u; p++)
         for (k = 0; k < (p ? 13u : 11u); k++)
             *ky_at(p, k) = (uint8_t)(KY_FACT[p][k] - !p);
+#if FACT_HIS
     for (k = 0; k < 4u; k++) {
         *rl_at(11u + k) = RK[k];
         arpk_set_fx(KY_ARP[k][0], KY_ARP[k][1]);
@@ -97,6 +120,10 @@ static void fact_keys(void)
     kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;  /* (nothing of YOURS put aside: ui/ovl.c ky_layout) */
     arp_route_set(OV_LOFI, 1u);          /* (LO-FI TAKES BREAK) */
     set.half_mt_off = 0x38u;             /* (X2 X4 TRI and KIL stop with the finger, KIL MUTES the kicks: one byte) */
+#else
+    kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;
+    set.half_mt_off = 4u;                /* (KIL's LATCH: a press the kick is out, a press it is back) */
+#endif
 #else
     set.bkeys.bk[1] = BKP_FLEXOR;
 #endif
@@ -110,6 +137,7 @@ static void fact_keys(void)
         memcpy(set2.skxm[k], set2.skx, 4u);
     }
 }
+#if FACT_HIS
 static void fact_chaos(void)             /* what waits behind CHS and SHR (SPEC 3.1, 4.1): CHAOS 40, ROLLS 20, SEED 7, held off by its key; FILL DRILL
                                           * BURST, BY KEY; the GENERATOR at 0 */
 {
@@ -127,7 +155,11 @@ static void fact_look(void)              /* the screen and the lights (RESET, KE
     def_look();
     led_put(0u, LED_GLOWS - 1u);         /* (GLOW 7: the names on the keys read on a dark stage) */
 }
-/* the break a new FM-1 plays: UPDOWN 165, as it was recorded, JUNGLE behind the BSQ key. No pattern is written (FLEXOR, 25 Dec 2026: "pas de
+#else
+static void fact_chaos(void) { }         /* (off: settings_defaults, set2_defaults, reset_all) */
+static void fact_look(void) { def_look(); }
+#endif
+/* the break a new FM-1 plays: the bank's first, AMEN10 135, as it was recorded, AMEN behind the BSQ key (a CUSTOM's: UPDOWN 165, JUNGLE). No pattern is written (FLEXOR, 25 Dec 2026: "pas de
  * pattern déjà écrit, c'est à l'utilisateur de faire ses propres patterns"): P1 to P64 are empty. The eight that were, and RESET's READY SCENES:
  * git show aa089607:app/ui/factory.c */
 static void fact_break(void)
@@ -135,11 +167,11 @@ static void fact_break(void)
     uint32_t v;
     char t[16] = "";
     for (v = 0u; v < n_breaks; v++)
-        if (brk_named(v, "UPDOWN 165"))
+        if (FACT_HIS && brk_named(v, "UPDOWN 165"))
             set.brk = (uint8_t)v;
     for (v = 1u; v < PL_SAME; v++) {
         pl_name(v, t);
-        if (!memcmp(t, "JUNGLE", 7u))
+        if (!memcmp(t, FACT_HIS ? "JUNGLE" : "AMEN\0", FACT_HIS ? 7u : 5u))
             set2.pl_cur = (uint8_t)v;
     }
     pl_bare = 1u;
@@ -159,7 +191,11 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
         {3u, DROP_SAME, 0u, 100u, 0u, DS_STUTTER, 1u, 50u, 1u, AKICK_TAG, 0xE0u, DM_NEXT | 3u},
         {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, 3u, AKICK_TAG, 0xE9u, DM_NEXT},
     };
+    uint8_t own[DM_N] = {0};
+    dm_put(own);
     memcpy(steps.dm, D, sizeof D);
+    if (!FACT_HIS)                       /* (DROP 1, the one SEL + ENV plays: 0.9.137's, 26 Dec 2026) */
+        memcpy(steps.dm[0], own, DM_N);
     steps.dsel = 0u;                     /* (DROP 1 the one in hand) */
     steps.dtag = DM_TAG;
     dm_get(steps.dm[0]);
@@ -168,7 +204,9 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
 static void fact_rest(void)
 {
     set.novice = 0u;                     /* (one firmware, no mode, no question) */
+#if FACT_HIS
     set.tempo_x10 = 1750u;
+#endif
     set.auto_save = 1u;
     set.bkeys.bk[BK_VIEW] = 1u;          /* (PERFORM shows its sixteen slices: the long wave is black until something plays) */
     ask_put();                           /* (the TUTORIAL, or JUST PLAY: asked) */

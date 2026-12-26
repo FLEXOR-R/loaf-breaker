@@ -10,7 +10,12 @@ wait 100
 tap PLAY
 wait 900
 texts
+# (26 Dec 2026: a new FM-1 has CHAOS OFF and no CHS key; here a hand has put both, and the key is off)
+bkput 5 CHS
 go CHAOS
+wait 300
+turn K1 20 40
+tapkey b4
 wait 3000
 card K1 CHAOS=40%
 expect chsw 0
@@ -96,7 +101,7 @@ pix same ZOOM_AS_IT_WAS
 pg SNARE 0
 wait 900
 card K3 DECAY=220_MS
-expect_lum 60 105 200 105 30
+expect_lum 60 105 200 105 25
 turn K3 -15 60
 wait 900
 card K3 DECAY=86_MS
@@ -111,6 +116,8 @@ card K1 AMOUNT=100_%
 # LFO's MASTER: FILTERS and RESO are HOME's two filters': both OFF, nothing is heard of a turn, and the header says so under its value; one of them turned, the value as ever
 pg MASTER
 wait 300
+turn K3 1
+wait 1200
 texts
 turn K4 5 30
 wait 100
@@ -150,7 +157,7 @@ wait 400
 expect_text NO SNARE IN P1: SEQ
 pg PATTERN
 wait 300
-turn ALGO 2 60
+turnto ALGO S1
 wait 200
 tapkey w4
 wait 200
@@ -168,6 +175,7 @@ expect_text NO CLAP IN P1: SEQ
 pg SNARE
 wait 300
 texts
+recmode 1
 press REC
 wait 50
 turn PRESET 1
@@ -180,6 +188,7 @@ pg PERFORM
 turn K2 8 30
 wait 100
 expect_msg BREAK FILTER / HP
+bkput R5 RSB
 press REC
 wait 60
 tapkey b4

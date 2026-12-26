@@ -106,7 +106,7 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
     roll_sel = 0u;
-    kr_put(0u, 0u, 0);
+    kroll = 0u;
     half_lat = 0u;
     pad_latched = 0u;
     arp_held = arp_lat = 0u;
@@ -133,22 +133,29 @@ static uint32_t ky_fn(uint32_t p, uint32_t j)    /* (and what it plays: its own 
     uint32_t f = ky_raw(p, j);
     return f ? f : ky_raw(0u, j);
 }
+static int ky_roll1(void) { return ky_fn(0u, 0u) - 1u <= PAD_ROLL32; }   /* (the TUTORIAL's two black keys, screen.c) */
+static int ky_kil11(void) { return ky_fn(0u, 10u) == 1u + BKF_KIL; }
 static uint32_t ky_j(uint32_t p) { return ui.bk_sel < (p ? 13u : 11u) ? ui.bk_sel : 0u; }   /* (the key in hand) */
 static uint8_t *ky_at(uint32_t p, uint32_t j)    /* (its byte in YOURS; OCT-'s and OCT+'s are the player's own on every layout) */
 {
     return !p ? &set.bkeys.bk[2u + j] : j > 10u ? &set2.oct[2u * p + j - 13u] : p == 1u ? &kx2.selk[j] : rl_at(j);
 }
-/* LOAF: the keys a new FM-1 has, and one after RESET, KEYS AND KNOBS (SPEC 3.1; factory.c writes them): YOURS, whose card says LOAF while it
- * holds them. 1 + BKF_*, the three layers, keys 1-11, OCT-, OCT+ */
+/* LOAF: the keys a new FM-1 has, and one after RESET, KEYS AND KNOBS (factory.c writes them: CHOPPAH's, KIL on the last; the CUSTOMs' FLEXOR's): YOURS,
+ * whose card says LOAF while it holds them. 1 + BKF_*, the three layers, keys 1-11, OCT-, OCT+ */
 #define KY_LOAFS (LB_KM2 && !LB_NOBRK && !LB_NOKICK)
 #if KY_LOAFS
 #define K_(f) (1u + BKF_##f)
 #define P_(f) (1u + PAD_##f)
+#if LB_CUSTOM
 static const uint8_t KY_FACT[3][13] = {
     {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(PLY), K_(CHS), K_(TRI), K_(X4), K_(X2), K_(ARP), K_(BRC), K_(KIL), 0u, 0u},
     {P_(ROLL8), P_(ROLL16), P_(ROLL32), K_(ARP), P_(DUB), K_(ARP), P_(GATE), K_(ARP), P_(FILTER), P_(TAPESTOP), K_(KIL), K_(SPL), K_(BMX)},
     {K_(TRI), K_(X4), K_(X2), K_(AIR), K_(RSB), K_(PEQ), K_(XSB), K_(DRV), K_(DST), K_(KBR), K_(KIL), K_(SPL), K_(BMX)}};
 static const uint8_t KY_ARP[4][2] = {{3u, OV_CHOP}, {5u, OV_JET}, {7u, OV_DIVE}, {8u, OV_LOFI}};   /* (its ARP keys' effects) */
+#else
+static const uint8_t KY_FACT[3][13] = {{P_(ROLL8), P_(ROLL16), P_(ROLL32), P_(REVERSE), P_(FREEZE), P_(HALF), P_(TAPESTOP), P_(GATE), P_(RANDOM),
+                                        P_(FILTER), K_(KIL), 0u, 0u}};
+#endif
 #undef K_
 #undef P_
 #endif
@@ -161,7 +168,7 @@ static int ky_yours(int loaf, uint32_t n)   /* YOURS's first n layers play LOAF'
             f = !p || (p == 2u && j < 11u && !rl_ok()) ? 0u : *ky_at(p, j);   /* (rl_at tags its bytes: never on a look) */
             f = f && f <= BKF_N ? f : own;
 #if KY_LOAFS
-            own = loaf ? KY_FACT[p][j] : 1u + BK_LAY[0][j];
+            own = !loaf ? 1u + BK_LAY[0][j] : KY_FACT[p][j] ? KY_FACT[p][j] : j > 10u ? 0u : KY_FACT[0][j];   /* (0: its own) */
 #else
             own = loaf ? 255u : 1u + BK_LAY[0][j];
 #endif
@@ -172,7 +179,7 @@ static int ky_yours(int loaf, uint32_t n)   /* YOURS's first n layers play LOAF'
 }
 static int ky_loaf(void)                 /* (LAYOUT's card reads LOAF) */
 {
-#if KY_LOAFS
+#if KY_LOAFS && LB_CUSTOM
     uint32_t i;
     for (i = 0; i < 4u; i++)
         if (arpk_fx(KY_ARP[i][0]) != KY_ARP[i][1])
@@ -421,7 +428,8 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
         cv_blit(0, 64u + band * 60u);
     }
 }
-static const page_t KY_DOOR = {.say = KY_SAY, .part = KY_PART, .name = ky_name, .value = ky_value, .wait = ky_wait, .turn = ky_turn,
+static int ky_here(uint32_t p) { return p != 2u || rec_bk(); }   /* (REC + : while REC MODE gives it a layer) */
+static const page_t KY_DOOR = {.say = KY_SAY, .part = KY_PART, .here = ky_here, .name = ky_name, .value = ky_value, .wait = ky_wait, .turn = ky_turn,
     .black = ky_black, .draw = ky_draw};
 
 static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before, round, nothing played) */

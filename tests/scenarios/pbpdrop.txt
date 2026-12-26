@@ -3,10 +3,11 @@
 # drop's pick written over it (scene.c pbp_drop was left set when the drop brought no other pattern).
 #   app/build/host/loaf-breaker_host tests/scenarios/pbpdrop.txt app/build/scenarios
 wait 4200
+bpfill 16
 go BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET 16 10
+turnto PRESET AMEN
 wait 300
 expect ppat 16
 expect pbp 17
@@ -18,7 +19,7 @@ expect pattern 1
 go BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -14 10
+turnto PRESET BP3
 wait 300
 expect ppat 2
 expect pbp 3
@@ -47,10 +48,10 @@ tap ENV
 release SEL
 wait 1500
 expect building 1
-turn PRESET 1 10
+turnto PRESET TWO_STEP
 wait 300
 expect dppick 18
-wait 6000
+wait 6300
 expect building 0
 expect dppick 0
 expect pattern 0

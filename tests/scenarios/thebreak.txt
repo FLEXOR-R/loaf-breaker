@@ -15,11 +15,11 @@ expect_text EMPTY
 expect ploff 0
 
 # STOPPED: left of BP1, THE BREAK, at once; the pattern has it; its knobs wait for a step; round the other way the chains, the schemes
-turn PRESET -1 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254
 expect pbp 255
-expect_msg BRK SEQ / THE BREAK
+expect_msg BRK SEQ OFF / THE BREAK
 expect_text AS RECORDED
 turn K1 1 10
 wait 60
@@ -33,11 +33,11 @@ expect pls 32000
 expect plh 32000
 expect pll 32000
 expect ppat 254
-turn PRESET 1 10
+turnto PRESET BP1
 wait 200
 expect ppat 0
 expect pbp 1
-turn PRESET -1 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254
 
@@ -143,9 +143,9 @@ wait 60
 release SEL
 wait 60
 expect_msg BP1
-turn PRESET 2 10
+turnto PRESET BP2
 wait 200
-expect ppat 2
+expect ppat 1
 expect pls 32000
 expect plpick 1
 press SEL
@@ -154,29 +154,29 @@ tap ARP
 wait 60
 release SEL
 wait 60
-expect ppat 2
+expect ppat 1
 expect pls 32005
 expect plh 32005
 expect plpick 2
 turn K4 5 10
 wait 60
 expect pls 32005
-expect ppat 2
+expect ppat 1
 turn K4 -4 10
 wait 60
 expect_msg 1 MORE
 expect pls 32005
 turn K4 -1 10
 wait 60
-expect_msg BRK SEQ CLEAR / BP3
+expect_msg BRK SEQ CLEAR / BP2
 expect pls 32000
-expect ppat 2
+expect ppat 1
 turn ALGO 1 10
 wait 60
 expect plrow 0
 
 # THE BSQ KEY over it: the BP of before heard, again THE BREAK, the pattern's own all the while; on a BP it is a switch, as ever
-turn PRESET -2 10
+turnto PRESET BP1
 wait 200
 expect ppat 0
 texts
@@ -187,17 +187,17 @@ wait 100
 expect ploff 1
 expect_msg BRK SEQ OFF / BP1
 expect_text OFF BY THE BSQ KEY
-turn PRESET -1 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254
 key b0 down
 wait 40
 key b0 up
 wait 60
-expect ppat 0
+expect ppat 1
 expect ploff 0
 expect pbp 255
-expect_msg BRK SEQ / BP1
+expect_msg BRK SEQ EMPTY / BP2
 key b0 down
 wait 40
 key b0 up
@@ -220,7 +220,7 @@ wait 400
 expect pattern 2
 go BRK_SEQ
 wait 200
-turn PRESET 1 10
+turnto PRESET BP1
 wait 200
 expect ppat 0
 expect pbp 1
@@ -303,22 +303,22 @@ turn PRESET -1 10
 wait 400
 expect ppat 254
 
-# REC + ALGORITHM on another page: right BP1, left the wheel's end; round it, never on THE BREAK
+# REC + ALGORITHM on another page: right AMEN, the first ready one; left the wheel's end (the first empty BP); round it, never on THE BREAK
 press REC
 wait 60
 turn ALGO 1 10
 wait 100
-expect ppat 0
+expect ppat 16
 turn ALGO -1 10
 wait 100
-expect_msg B8 / EMPTY
-expect ppat 0
+expect_msg BRK SEQ EMPTY / BP2
+expect ppat 1
 turn ALGO 1 10
 wait 100
 release REC
 wait 200
-expect ppat 0
-expect pbp 1
+expect ppat 16
+expect pbp 17
 expect recording 0
 
 # PLAYING: at the bar's end
@@ -326,10 +326,10 @@ go BRK_SEQ
 wait 200
 tap PLAY
 wait 600
-turn PRESET -1 10
+turnto PRESET THE_BREAK
 wait 40
-expect ppat 0
-expect_msg BRK SEQ NEXT / THE BREAK
+expect ppat 16
+expect_msg BRK SEQ OFF NEXT / THE BREAK
 wait 1600
 expect ppat 254
 expect pbp 255
@@ -340,14 +340,14 @@ tap ENV
 release SEL
 wait 1500
 expect building 1
-turn PRESET 1 10
+turnto PRESET BP1
 wait 200
 expect dppick 1
-turn PRESET -1 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254
 expect dppick 255
-turn PRESET 2 10
+turnto PRESET BP2
 wait 200
 expect ppat 254
 expect dppick 2
@@ -360,7 +360,7 @@ press SEL
 tap ENV
 release SEL
 wait 1500
-turn PRESET -2 10
+turnto PRESET THE_BREAK
 wait 200
 expect dppick 255
 expect_msg THE BREAK
@@ -372,114 +372,114 @@ tap PLAY
 wait 400
 
 # NONE EMPTY: BP1 is written; the fifteen others too: the first step says so and nothing changes; on a ready one it is heard, not kept
-turn PRESET 1 10
+turnto PRESET BP1
 wait 100
-turn PRESET 1 10
+turnto PRESET BP2
 wait 60
 expect ppat 1
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP3
 wait 60
 expect ppat 2
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP4
 wait 60
 expect ppat 3
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP5
 wait 60
 expect ppat 4
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP6
 wait 60
 expect ppat 5
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP7
 wait 60
 expect ppat 6
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP8
 wait 60
 expect ppat 7
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP9
 wait 60
 expect ppat 8
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP10
 wait 60
 expect ppat 9
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP11
 wait 60
 expect ppat 10
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP12
 wait 60
 expect ppat 11
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP13
 wait 60
 expect ppat 12
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP14
 wait 60
 expect ppat 13
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP15
 wait 60
 expect ppat 14
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET 1 10
+turnto PRESET BP16
 wait 60
 expect ppat 15
 key w0 down
 wait 30
 key w0 up
 wait 40
-turn PRESET -16 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254
 key w4 down
@@ -492,7 +492,7 @@ expect plk 32000
 texts
 wait 200
 expect_text AS RECORDED
-turn PRESET 17 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 key w4 down
@@ -508,6 +508,6 @@ expect plrow 20
 turn K4 -5 10
 wait 60
 expect_msg PRESET BACK / 
-turn PRESET -17 10
+turnto PRESET THE_BREAK
 wait 200
 expect ppat 254

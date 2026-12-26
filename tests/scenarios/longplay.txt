@@ -5,6 +5,7 @@
 # with it. `steps N` jumps the count on (as a clock far off does); pposn the count's 32 bits.
 #   app/build/host/loaf-breaker_host tests/scenarios/longplay.txt app/build/scenarios
 wait 4200
+bpfill 16
 pg BRK_SEQ
 wait 300
 expect chpg 3
@@ -18,7 +19,7 @@ steps 65520
 wait 100
 expect pposn >65519
 expect pposn <65525
-turn PRESET 2 10
+turnto PRESET BP3
 wait 200
 expect ppat 0
 wait 1200

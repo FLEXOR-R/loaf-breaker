@@ -115,7 +115,7 @@ if (NOW) {
   await shot("studio_live.png");
   // every tab of every button, by a click: the FM-1 goes there, the page's cards are the FM-1's four knobs
   const WANT = {
-    HOME: ["PERFORM", "KICKS", "ROLLS", "SPLIT", "BRK SEQ", "CHAOS"], SEQ: ["PATTERN", "KICK KEYS"], ENV: ["DROP", "CHAIN"], LFO: ["LEVELS", "BRK MIX", "DUCK", "CROSS", "MASTER"],
+    HOME: ["PERFORM", "KICKS", "SPLIT", "BRK SEQ", "CHAOS"], SEQ: ["PATTERN", "KICK", "SNARE", "HAT", "CLAP", "BREAK", "KICK KEYS"], ENV: ["DROP", "CHAIN"], LFO: ["LEVELS", "BRK MIX", "DUCK", "CROSS", "MASTER"],
     ARP: ["EFFECTS", "KEYS", "KNOBS"], GLO: ["SYNC", "SETUP", "SCREEN", "RESET"] };
   for (const [c, want] of Object.entries(WANT)) {
     await cat(c);
@@ -130,7 +130,7 @@ if (NOW) {
       const k = await page.evaluate(() => M.cards.map((x) => x.name).filter(Boolean));
       const bar = await page.$$eval("#kbar .kn2", (e) => e.map((x) => x.textContent).filter((x) => x && x !== "—"));
       const cs = await cards(), mine = cs.find((x) => x.s.length && k.length && k.every((n) => x.s.some((s) => s[1] === n)));
-      const own = ["PATTERN", "BRK SEQ", "KEYS", "RESET"].includes(t);   // (a grid of its own, or done on the FM-1 alone)
+      const own = ["PATTERN", "BRK SEQ", "KEYS", "RESET"].includes(t) || (c === "SEQ" && t !== "KICK KEYS");   // (a grid of its own, or done on the FM-1 alone)
       check(at && bar.join() === k.join() && (mine || own), `${c} › ${t}: there, K1-K4 ${k.join(", ") || "none"}${mine ? `, on the card ${mine.t}` : ""}`);
       if (["CHAOS", "SPLIT", "DROP", "KEYS", "LEVELS", "SETUP"].includes(t)) await shot(`studio_${t.toLowerCase()}.png`);
     }
@@ -138,7 +138,7 @@ if (NOW) {
   // HOME's tabs, clicked one after the other with nothing waited for between two: each one reached (26 Dec 2026: 15 of 40 went elsewhere)
   await cat("HOME"); await until(() => document.getElementById("crumb").textContent.startsWith("HOME"));
   const lost = [];
-  for (const t of ["PERFORM", "CHAOS", "BRK SEQ", "SPLIT", "ROLLS", "KICKS", "CHAOS", "SPLIT", "PERFORM", "BRK SEQ", "ROLLS", "KICKS"]) {
+  for (const t of ["PERFORM", "CHAOS", "BRK SEQ", "SPLIT", "KICKS", "CHAOS", "SPLIT", "PERFORM", "BRK SEQ", "KICKS"]) {
     await tab(t);
     if (!(await until((x) => document.getElementById("crumb").textContent.startsWith("HOME / " + x), t, 3000))) lost.push(t);
   }

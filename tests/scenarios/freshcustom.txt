@@ -1,0 +1,219 @@
+# LOAF BREAKER (24 Dec 2026): what a new FM-1 has in it, and one after RESET ALL (ui/factory.c). The simulator starts from
+# 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's: the four effects
+# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, the keys and the knobs of SPEC 3.1 (freshkeys has them one by one), CHAOS behind its key, the
+# TUTORIAL or JUST PLAY asked (JUST PLAY here), no pattern written.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/freshcustom.txt app/build/scenarios
+wait 4200
+tapkey w1
+wait 200
+expect bk_pre 2
+go BLACK
+card K1 LAYOUT=LOAF
+go PERFORM
+expect chaos 40
+expect chsw 0
+expect bcmove 2
+expect tut 254
+expect pattern 0
+expect lane_kick 0   # (25 Dec 2026, FLEXOR: "pas de pattern déjà écrit")
+expect lane_kick2 0
+expect patall 0
+expect plcur 254   # (THE BREAK in, JUNGLE behind the BSQ key: below)
+expect kslot 13
+# KICK 1-20 as they came (factkicks says what they are), for after the RESET
+memhash keep 1
+memhash keep 2
+memhash keep 3
+memhash keep 4
+memhash keep 5
+memhash keep 6
+memhash keep 7
+memhash keep 8
+memhash keep 9
+memhash keep 10
+memhash keep 11
+memhash keep 12
+memhash keep 13
+memhash keep 14
+memhash keep 15
+memhash keep 16
+memhash keep 17
+memhash keep 18
+memhash keep 19
+memhash keep 20
+tap PLAY
+wait 1200
+tapkey b3
+wait 300
+expect plcur 18
+tapkey b3
+wait 300
+expect plcur 254
+expect peak_db_min -20
+tap PLAY
+wait 200
+tap FX
+wait 300
+expect page 2
+expect fx_focus 0
+expect fx_type 3   # (DRIVE)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 1
+expect fx_type 2   # (CRUNCH)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 2
+expect fx_type 10   # (EQ)
+expect fx_on 0
+turn SELECT 1 10
+wait 100
+expect fx_focus 3
+expect fx_type 12   # (MB COMP)
+expect mb_pre 3   # (MAGIC MBC)
+expect fx_on 0
+# SPACE off; LFO's five tabs as FLEXOR had them on 23 Dec 2026 (SPEC 4.1, fact_mix)
+expect sproom 0
+expect sp2 60
+pg LEVELS
+card K1 BREAK=55%
+card K2 KICK=100%
+card K4 FX=100%
+pg BRK_MIX
+card K1 KICK=0.0_DB
+card K2 SNARE=+6.0_DB
+card K3 HAT=0.0_DB
+card K4 WHEN=ON_5+13
+pg DUCK
+card K1 DUCK=32%
+card K2 RELEASE=52MS
+card K3 TAKES=NO_SNARE
+pg CROSS
+card K1 AMOUNT=20%
+card K2 LENGTH=200_MS
+card K3 RETURN=200_MS
+card K4 WHEN=BRK_MIX
+pg MASTER
+card K1 COMP=OFF
+card K2 MAX_OUT=-3_DB
+card K3 FILTERS=SMOOTH
+card K4 RESO=0%
+tap HOME
+wait 300
+# key 9 ARP LO-FI; KICK KEYS REPLACE on BASE
+go BLACK
+wait 200
+turn K2 8 20
+wait 200
+expect bk_key 8
+expect bk_arpfx 4
+expect kkmode 1
+expect kksel 0
+# key 9's effect, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
+# FM-1 again (in the simulator without LOAF_FRESH too)
+turn K4 3 10
+wait 200
+expect bk_arpfx 7
+card K1 LAYOUT=YOURS
+go KICKS
+wait 200
+turn K2 2 10
+wait 200
+expect kkmode 3
+go KICK_KEYS
+wait 200
+turn K1 1 10
+wait 200
+expect kksel 1
+tap FX
+wait 200
+turn SELECT -3 10
+wait 100
+turn PRESET 2 10
+wait 200
+expect fx_focus 0
+expect fx_type 10   # (MAGIC EQ)
+go BLACK
+wait 100
+turn K1 -2 10
+wait 200
+expect bk_pre 0
+# KICK 3, 12 and the one playing made others, too
+mkmake 3 2+2
+mkmake 12 1+1
+mkmake 14 5+6
+memhash other 3
+memhash other 12
+memhash other 14
+wait 200
+go RESET
+wait 200
+turn K1 20 10
+turn K4 5 10
+wait 200
+tap GLO
+wait 400
+expect lobo 1
+# a press ends the reset's screen and does nothing else, still held on the start screen
+wait 600
+press PLAY
+wait 100
+expect lobo 0
+wait 300
+expect playing 0
+release PLAY
+wait 300
+expect playing 0
+expect page 0
+wait 6500
+# (the first start's window: JUST PLAY)
+expect tut 253
+tapkey w1
+wait 200
+expect bk_pre 2
+expect kkmode 1
+expect kksel 0
+expect chaos 40
+expect chsw 0
+go BLACK
+wait 200
+card K1 LAYOUT=LOAF
+turn K2 -12 10
+turn K2 8 20
+wait 200
+expect bk_arpfx 4
+expect tut 254
+expect pattern 0
+expect lane_kick 0
+expect patall 0
+expect kslot 13
+memhash same 1
+memhash same 2
+memhash same 3
+memhash same 4
+memhash same 5
+memhash same 6
+memhash same 7
+memhash same 8
+memhash same 9
+memhash same 10
+memhash same 11
+memhash same 12
+memhash same 13
+memhash same 14
+memhash same 15
+memhash same 16
+memhash same 17
+memhash same 18
+memhash same 19
+memhash same 20
+tap FX
+wait 300
+expect fx_focus 0
+expect fx_type 3
+turn SELECT 3 10
+wait 100
+expect mb_pre 3
+expect fx_on 0

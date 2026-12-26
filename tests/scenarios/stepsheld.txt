@@ -98,7 +98,7 @@ expect bar_K1 4447
 # ALGORITHM with a step held: the row's, and nothing toggled as it comes up; PRESETS the same
 key w1 down
 wait 60
-turn ALGO 2 10
+go S1
 wait 60
 expect row 8
 expect held 0
@@ -140,7 +140,7 @@ key w12 up
 wait 60
 expect bar_S1 4112
 # the hat: open on the two held, then closed again
-turn ALGO 2 10
+go H1
 wait 60
 expect row 12
 turn K3 1 10

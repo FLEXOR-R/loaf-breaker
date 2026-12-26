@@ -87,7 +87,7 @@ turn K1 8 10
 wait 100
 expect chc 8
 expect chr 3
-turn K3 2 10
+turnto K3 BP2
 wait 100
 turn K4 1 10
 wait 100

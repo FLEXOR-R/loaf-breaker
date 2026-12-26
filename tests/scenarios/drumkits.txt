@@ -6,9 +6,7 @@
 wait 4200
 tapkey w1
 wait 200
-# (KIT 2, BREAK, is the snare, the hat and the ghost of the break that plays: levelled on the bank's first, AMEN10 135; P1 brings UPDOWN)
-turn ALGO -1 20
-wait 600
+# (KIT 2, BREAK, is the snare, the hat and the ghost of the break that plays: levelled on the bank's first, AMEN10 135, a new FM-1's)
 expect brk 0
 kitlevels 2
 pg SNARE 0

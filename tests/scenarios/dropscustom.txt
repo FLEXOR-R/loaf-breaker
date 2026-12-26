@@ -1,0 +1,333 @@
+# LOAF BREAKER (25 Dec 2026, SPEC 4.3, S6): the eight drops of a new FM-1: what each holds, read off its cards after the power-on (a loader after the
+# factory once wiped them), then each played from P1 GABBER, SEL + ENV: NEXT lands on P2, SAME stays; and eight sounds: no two of them alike
+# (takegap, ui/factory.c: the two nearest one another, tenths of dB). Run with LOAF_FRESH=1.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/dropscustom.txt app/build/scenarios
+wait 4500
+tapkey w1
+wait 200
+eight   # (P1-P8 and two chains, somebody's: a new FM-1 has none)
+wait 100
+go DROP
+# DROP 1
+card K1 BARS=4
+card K2 ROLL=SNARE_ROLL
+card K3 BREAK=ROLLS_1/4
+card K4 GAP=1/2_BAR
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=HIGH-PASS
+card K2 RISER=100%
+card K3 GAP_KEEPS=BREAK
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 2
+turn PRESET 1 10
+wait 100
+card K1 BARS=1
+card K2 ROLL=STUTTER
+card K3 BREAK=ROLLS_1/2
+card K4 GAP=1/8
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=SAME
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=OFF
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=NONE
+card K2 RISER=OFF
+card K3 GAP_KEEPS=NOTHING
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 3
+turn PRESET 1 10
+wait 100
+card K1 BARS=2
+card K2 ROLL=KICK_ROLL
+card K3 BREAK=PLAYS_ON
+card K4 GAP=1/2_BAR
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=LOW-PASS
+card K2 RISER=60%
+card K3 GAP_KEEPS=ECHOES
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 4
+turn PRESET 1 10
+wait 100
+card K1 BARS=8
+card K2 ROLL=KICK+SNARE
+card K3 BREAK=ROLLS_1/4
+card K4 GAP=1_BAR
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=HIGH-PASS
+card K2 RISER=160%
+card K3 GAP_KEEPS=BREAK
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 5
+turn PRESET 1 10
+wait 100
+card K1 BARS=4
+card K2 ROLL=SWEEP_ONLY
+card K3 BREAK=ROLLS
+card K4 GAP=1_BEAT
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=KICK_18
+card K3 BREAK=SAME
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=HIGH-PASS
+card K2 RISER=OFF
+card K3 GAP_KEEPS=DRUMS
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 6
+turn PRESET 1 10
+wait 100
+card K1 BARS=2
+card K2 ROLL=SNARE_ROLL
+card K3 BREAK=PLAYS_ON
+card K4 GAP=NONE
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=SAME
+card K3 BREAK=NEXT
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=NONE
+card K2 RISER=200%
+card K3 GAP_KEEPS=NOTHING
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 7
+turn PRESET 1 10
+wait 100
+card K1 BARS=4
+card K2 ROLL=STUTTER
+card K3 BREAK=PLAYS_ON
+card K4 GAP=1/16
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=SAME
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=100%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=LOW-PASS
+card K2 RISER=100%
+card K3 GAP_KEEPS=ECHOES
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+# DROP 8
+turn PRESET 1 10
+wait 100
+card K1 BARS=1
+card K2 ROLL=RANDOM
+card K3 BREAK=ROLLS_1/4
+card K4 GAP=1_BEAT
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
+card K2 KICK=SAME
+card K3 BREAK=SAME
+card K4 CRASH=50%
+turn ALGO 1 10
+wait 100
+card K1 SWEEP=RANDOM
+card K2 RISER=100%
+card K3 GAP_KEEPS=NOTHING
+card K4 BUILD_KICK=SAME
+turn ALGO -2 10
+wait 100
+turn PRESET -7 10
+wait 100
+# heard
+# DROP 1
+go PERFORM
+expect pattern 0
+take 1
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+# DROP 2
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 2
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 0
+tap PLAY
+wait 400
+# DROP 3
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 3
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+# DROP 4
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 4
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+# DROP 5
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 5
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+# DROP 6
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 6
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+# DROP 7
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 7
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 0
+tap PLAY
+wait 400
+# DROP 8
+go DROP
+turn PRESET 1 10
+wait 100
+go PERFORM
+expect pattern 0
+take 8
+tap PLAY
+wait 100
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 13900
+expect pattern 1
+tap PLAY
+wait 400
+turn PRESET -1 10
+wait 200
+expect takegap >30

@@ -12,7 +12,7 @@ const CHAOS_PARTS = [["HOW MUCH", 13, 1, "HOW FAR FROM THE LOOP AS WRITTEN"], ["
 const DROP_PARTS = [["BUILD", 4, "BEFORE THE DROP", "#ffb438"], ["AFTER", 2, "WHAT THE DROP BRINGS", "#ff5848"], ["SOUND", 6, "WHAT THE BUILD SOUNDS LIKE", "#50ccec"]];
 const PAGE_SUB = { LEVELS: "HOW LOUD EACH ONE IS", "BRK MIX": "THE BREAK'S OWN KICKS, SNARES, HATS", DUCK: "THE KICK PUSHES THE REST DOWN", CROSS: "THE KICK'S ATTACK, THEN THE SNARE",
   MASTER: "THE WHOLE MIX", SYNC: "CLOCKS AND NOTES", SETUP: "THE MACHINE", SCREEN: "HOW IT LOOKS", SPACE: "ONE ECHO, ONE ROOM FOR ALL", BREAK: "HOW A BREAK FOLLOWS THE TEMPO",
-  KICKS: "THE WHITE KEYS PLAY THE KICKS", ROLLS: "A ROLL ON EACH WHITE KEY", "KICK KEYS": "A RHYTHM A WHITE KEY", CHAIN: "PATTERNS ONE AFTER ANOTHER", KNOBS: "WHAT K1-K4 TURN WITH A KEY HELD" };
+  KICKS: "THE WHITE KEYS PLAY THE KICKS", "KICK KEYS": "A RHYTHM A WHITE KEY", CHAIN: "PATTERNS ONE AFTER ANOTHER", KNOBS: "WHAT K1-K4 TURN WITH A KEY HELD" };
 /* a setting's list by the address it is read at (OPTN, tools/studio_opts.py) */
 const nowKey = (name, i, p) => { const a = p.addr; return a.t === "p" ? `#p${a.pg}.${a.a || 0}|${name}` : a.t === "k" ? `#${a.snd ? `d${a.snd}.` : "k"}${a.part}|${name}` : ""; };
 for (const [k, v] of Object.entries(OPTN.K)) {   /* (EQ and COMP: turned by hand, their name is no longer the preset's) */
@@ -24,7 +24,7 @@ for (const [k, v] of Object.entries(OPTN.K)) {   /* (EQ and COMP: turned by hand
 function viewNow(m) {
   const t = m.on >= 0 ? m.tabs[m.on] || "" : "";
   switch (m.dom) {
-    case "LIVE": return { SPLIT: "split", "BRK SEQ": "bseq", CHAOS: "chaos", KICKS: "page", ROLLS: "page" }[t] || "live";
+    case "LIVE": return { SPLIT: "split", "BRK SEQ": "bseq", CHAOS: "chaos", KICKS: "page" }[t] || "live";
     case "SOUNDS": return { KICK: "kick", DRUMS: "drums" }[m.label] || "brk";
     case "PATTERN": return t === "KICK KEYS" ? "page" : "seq";
     case "SONG": return t === "DROP" ? "drop" : "page";

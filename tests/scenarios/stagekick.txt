@@ -135,7 +135,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -216,7 +216,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -345,7 +345,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -442,7 +442,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -603,7 +603,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -700,7 +700,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1
@@ -782,7 +782,7 @@ turn ALGO 1
 release REC
 wait 160
 expect bhalf 1
-expect ppat 1
+expect ppat 16
 press REC
 turn SELECT -1
 turn ALGO -1

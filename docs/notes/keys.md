@@ -2,7 +2,15 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- (25 Dec 2026) A roll on each white key, HOME › ROLLS: breaks.md. R8 R16 R32 KICK (ARP › KEYS, K4) follow their START since, and a tap of one is heard.
+- **A NEW FM-1'S KEYS ARE CHOPPAH'S, KIL ON THE LAST, A LATCH** (26 Dec 2026, VERSION 12, after FLEXOR tried the public version on an empty FM-1: "J'aimerais garder le layout par défaut comme étant celui de Chopa ... on va le
+  modifier un petit peu", "garder l'interrupteur de kick tout à droite sur la dernière touche noire, mais il faut que ce soit un latch"; "mon layout ne doit pas du tout être le layout qu'il y a sur la version publique"): R8 R16 R32
+  REV FRZ HLF VNL GAT RND FLT KIL, nothing with SEL nor REC (the player's to give), OCT- and OCT+ the pitch. ovl.c `KY_FACT`, factory.c `fact_keys`; `set.half_mt_off` bit 2 is KIL's LATCH. DUB is off it (still in the
+  forty-four). The CUSTOMs keep FLEXOR's three layers (`#if LB_CUSTOM`). LAYOUT keeps CHOPPAH, FLEXOR, YOURS: a save's own never changes. The layers SEL + and REC + are named nowhere a newcomer looks (the TUTORIAL,
+  Start in 5 minutes): "il faut pas mentionner ça parce qu'en fait, les gens vont faire ce qu'ils veulent avec les black keys".
+- **REC MODE IS BACK, RECORD UNLESS THE PLAYER TURNS IT** (26 Dec 2026, VERSION 12; FLEXOR: "rec soit un mode qui est allumable mais pas de base ... Il faut que j'ai un endroit où régler ça. Activer, désactiver justement
+  le mode rec Black Keys. C'est important parce qu'il y a des gens qui vont utiliser rec pour d'autres trucs"): GLO, SETUP, **ALGORITHM**: RECORD, BLACK KEYS (`rec_bk()`, the same saved bit as 0.9.137's, kx2.rsv[RL_RSV] bit 0).
+  RECORD: REC records as it is pressed, on any page, and is no layer: its wheels, K1-K4, black keys and parts (KEYS and KNOBS REC +, `ky_here`, `kn_here`) aren't there. BLACK KEYS: the layer held, twice locked, tapped on SEQ it
+  records. The CUSTOMs' new machine: BLACK KEYS. Scenario recmode.
 - **ARP, KEYS: one tab for the three layers** (25 Dec 2026, the next LOAF BREAKER, SPEC 2.7, 3.1, 3.2; ovl.c `ky_*`, KY_DOOR; the pages BLACK, SEL BLK, REC BLK and their `bk_turn`, `BK_GRID`,
   `BKG_*` are gone). A part a layer: 0 PLAIN, 1 SEL +, 2 REC +; key j 0..10, 11 OCT-, 12 OCT+ (parts 1 and 2). `ky_raw(p, j)` what it does as written in the layout in use, 1 + BKF_*, 0 its own;
   `ky_fn` what it plays; `ky_at` its byte in YOURS (set.bkeys.bk[2 + j], one less than the others; kx2.selk; rl_at; set2.oct, the player's own on every layout). Nothing saved moved, no new value.

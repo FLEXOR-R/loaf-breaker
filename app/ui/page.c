@@ -7,7 +7,6 @@
 static const row_t ROW[ROWS + 1u] = {
     [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 200},   /* (the views that scroll: 33 ms, home.c home_frame) */
     [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 200},
-    [R_RO] = {T_ROLLS, B_HOME, 0, D_RO, 0, 1, LY_WAVE, 200},
     [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
     [R_PL] = {T_BRKSEQ, B_HOME, 0, D_PL, 0, 1, LY_LIST, 50},
     [R_CH] = {T_CHAOS, B_HOME, 0, D_CH, 0, 4, LY_WAVE, 200},   /* HOW MUCH, WHERE, FILL, GENERATOR */
@@ -23,6 +22,11 @@ static const row_t ROW[ROWS + 1u] = {
     [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 2 * DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
     [R_BP] = {T_BREAK, B_EDIT, 2, D_BP, 0, 1, LY_WAVE, 200},
     [R_SQ] = {T_PATTERN, B_SEQ, 0, D_SQ, 0, 1, LY_GRID, 200},
+    [R_SQ + 1] = {T_KICK, B_SEQ, 0, D_SQ, 1, 1, LY_GRID, 200},   /* (one instrument alone, its bars) */
+    [R_SQ + 2] = {T_SNARE, B_SEQ, 0, D_SQ, 2, 1, LY_GRID, 200},
+    [R_SQ + 3] = {T_HAT, B_SEQ, 0, D_SQ, 3, 1, LY_GRID, 200},
+    [R_SQ + 4] = {T_CLAP, B_SEQ, 0, D_SQ, 4, 1, LY_GRID, 200},
+    [R_SQ + 5] = {T_BREAK, B_SEQ, 0, D_SQ, 5, 1, LY_GRID, 200},
     [R_KQ] = {T_KICKKEYS, B_SEQ, 0, D_KQ, 0, 1, LY_GRID, 200},
     [R_DP] = {T_DROP, B_ENV, 0, D_DP, 0, 3, LY_TALL, 200},     /* BUILD AFTER SOUND */
     [R_CN] = {T_CHAIN, B_ENV, 0, D_CN, 0, 1, LY_TALL, 200},
@@ -48,7 +52,7 @@ static const row_t ROW[ROWS + 1u] = {
 };
 
 static const page_t *const DOOR[DOORS] = {
-    [D_PF] = &PF_DOOR, [D_KK] = &KK_DOOR, [D_RO] = &RO_DOOR, [D_PL] = &PL_DOOR, [D_SQ] = &SQ_DOOR, [D_KQ] = &KQ_DOOR, [D_DP] = &DP_DOOR, [D_CN] = &CN_DOOR,
+    [D_PF] = &PF_DOOR, [D_KK] = &KK_DOOR, [D_PL] = &PL_DOOR, [D_SQ] = &SQ_DOOR, [D_KQ] = &KQ_DOOR, [D_DP] = &DP_DOOR, [D_CN] = &CN_DOOR,
     [D_KP] = &KP_DOOR, [D_DR] = &DR_DOOR, [D_BP] = &BP_DOOR,
     [D_FX] = &FX_DOOR, [D_SP] = &SP_DOOR, [D_MIX] = &MIX_DOOR,
     [D_ST] = &ST_DOOR, [D_CH] = &CH_DOOR, [D_OV] = &OV_DOOR, [D_KY] = &KY_DOOR, [D_KN] = &KN_DOOR, [D_MO] = &MO_DOOR, [D_GL] = &GL_DOOR,
@@ -63,7 +67,6 @@ static const page_t *const DOOR[DOORS] = {
 static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_PF, 0, PG_HOME, AT_(hkick), 0, AT_NO, 0},
     {R_KK, 0, PG_HOME, AT_(hkick), 1, AT_NO, 0},
-    {R_RO, 0, PG_HOME, AT_(hkick), 2, AT_NO, 0},
     {R_ST, 0, PG_SPLIT, AT_NO, 0, AT_NO, 0},
     {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT_NO, 0},
     {R_CH, 1, PG_CHAOS, AT_(chpg), 1, AT_NO, 0},
@@ -84,6 +87,11 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT_NO, 0},
     {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT_NO, 0},           /* (SV_KK) */
     {R_SQ, 0, PG_SEQ, AT_(seqv), SV_BAR, AT_NO, 0},
+    {R_SQ + 1, 1, PG_SEQ, AT_(seqv), SV_ONE, AT_NO, 0},
+    {R_SQ + 2, 2, PG_SEQ, AT_(seqv), SV_ONE + 1, AT_NO, 0},
+    {R_SQ + 3, 3, PG_SEQ, AT_(seqv), SV_ONE + 2, AT_NO, 0},
+    {R_SQ + 4, 4, PG_SEQ, AT_(seqv), SV_ONE + 3, AT_NO, 0},
+    {R_SQ + 5, 5, PG_SEQ, AT_(seqv), SV_ONE + 4, AT_NO, 0},
     {R_SQ, 0, PG_SEQ, AT_NO, 0, AT_NO, 0},               /* (SCENE, LANE, FULL, STEP) */
     {R_DP, 0, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 0},
     {R_DP, 1, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 1},
@@ -218,6 +226,8 @@ static const char *pg_sent(uint32_t r, uint32_t p)
     const page_t *x = DOOR[ROW[r].door];
     if (ROW[r].btn == B_FX && fx_why())  /* (no effect can be heard: why, first) */
         return fx_why();
+    if (r == R_PL && poly_heard())       /* (26 Dec 2026: it plays: how to put it off) */
+        return PL_ONSAY;
     if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
         return KP_NEW;
     return x->say ? x->say[p] : ROW[r].door == D_FX ? FX_SAY[fx_ty(p)] : "";   /* (a slot: what is in it says it) */
@@ -561,7 +571,7 @@ static uint32_t pg_find(const char *w)   /* (the line a scenario names, PG_NONE:
         if (r >= R_FX && r < R_FX + 4u)
             snprintf(t, sizeof t, "FX%u", r - R_FX + 1u);
         else
-            text_cat(t, r == R_KFX ? "KICK_FX" : ROW[r].tab);
+            snprintf(t, sizeof t, "%s%s", r > R_SQ && r < R_SQ + 6u ? "SQ_" : "", r == R_KFX ? "KICK_FX" : ROW[r].tab);
         for (i = 0; t[i]; i++)
             t[i] = t[i] == ' ' ? '_' : t[i];
         if (!strcmp(t, w))

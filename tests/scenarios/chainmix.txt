@@ -1,12 +1,12 @@
 # LOAF BREAKER (24 Dec 2026): a chain's drop lands on its place 1 (or 5), in time, in three more cases. (1) A chain through
 # two groups of patterns: another group's was counted as long as the break's loop whatever its lanes, so with 64 steps the
-# drop came inside a place, the last one never played (track.c chain_len16). (2) BRK SEQ's wheel left on a chain with
-# nothing in it (B8, one left of THE BREAK) beside the patterns' chain, or the patterns' wheel on C8 beside a BRK CHAIN: every
-# drop went to the loop's end, out of the chain. (3) A BRK SEQ pattern picked for the drop while a BRK CHAIN plays ends the
+# drop came inside a place, the last one never played (track.c chain_len16). (2) The patterns' wheel on C8, with nothing in
+# it, beside a BRK CHAIN: every drop went to the loop's end, out of the chain. (3) A BRK SEQ pattern picked for the drop while a BRK CHAIN plays ends the
 # chain, as one picked by hand: the chain took its place back. C1 = P1 P17 P2 P18, the kick 64 steps on P17 and P18; B1 =
 # BP1-BP4.
 #   app/build/host/loaf-breaker_host tests/scenarios/chainmix.txt app/build/scenarios
 wait 4200
+bpfill 16
 # P17 and P18: the kick's lane 64 steps
 tap SEQ
 wait 200
@@ -49,16 +49,16 @@ wait 200
 expect chc 8
 turn K2 -3 10
 wait 100
-turn K3 1 10
+turnto K3 BP1
 wait 100
 turn K2 1 10
-turn K3 2 10
+turnto K3 BP2
 wait 100
 turn K2 1 10
-turn K3 3 10
+turnto K3 BP3
 wait 100
 turn K2 1 10
-turn K3 4 10
+turnto K3 BP4
 wait 200
 turn SELECT -1 10
 wait 300
@@ -91,13 +91,10 @@ expect chpos 0
 expect pattern 0
 tap PLAY
 wait 300
-# (2) BRK SEQ's wheel on B8, with nothing in it, beside C1
+# (2) C1 again (26 Dec 2026: an empty BRK CHAIN, B8, is passed over by the wheel: it can't be left there)
 pg BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -2 10
-wait 100
-expect_msg B8 / EMPTY
 tap PLAY
 wait 1000
 expect chrun 0
@@ -110,7 +107,7 @@ tap PLAY
 wait 300
 # B1 beside P1, the patterns' wheel left on C8, with nothing in it: its drop on place 1; (3) BP5 picked in the build: it,
 # and no chain any more
-turn PRESET 2 10
+turnto PRESET BP1
 wait 100
 tap SEQ
 wait 200
@@ -124,7 +121,7 @@ expect_msg C8 / EMPTY
 pg BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -9 10
+turnto PRESET B1
 wait 200
 expect bchrun 0
 tap PLAY
@@ -137,7 +134,7 @@ expect chland 9
 wait 9400
 expect building 1
 expect plcur 3
-turn PRESET 1 10
+turnto PRESET BP5
 wait 100
 expect dppick 5
 wait 2000

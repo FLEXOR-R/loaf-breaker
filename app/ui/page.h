@@ -22,16 +22,16 @@
  * TO TRY IT, in a scenario: `pg LINE [PART]` shows a line whatever its door, `trial 1` fills every door with a stand-in (scenario doors).
  *   A file's own commands and probes: one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
 
-/* the lines of ROW[], in the buttons' order: 38 tabs and MOTION's */
-enum { R_PF, R_KK, R_RO, R_ST, R_PL, R_CH,                       /* HOME: PERFORM KICKS ROLLS SPLIT BRK SEQ CHAOS */
+/* the lines of ROW[], in the buttons' order: 42 tabs and MOTION's */
+enum { R_PF, R_KK, R_ST, R_PL, R_CH,                             /* HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS */
        R_KP, R_KFX = R_KP + 6, R_SN, R_HH, R_CP, R_BP,           /* EDIT: PRESET ATTACK BODY TAIL DIST EQ FX; SNARE HAT CLAP; BREAK */
-       R_SQ, R_KQ, R_DP, R_CN,                                   /* SEQ: PATTERN KICK KEYS; ENV: DROP CHAIN */
+       R_SQ, R_KQ = R_SQ + 6, R_DP, R_CN,                        /* SEQ: PATTERN, KICK SNARE HAT CLAP BREAK alone, KICK KEYS; ENV: DROP CHAIN */
        R_FX, R_SP = R_FX + 4,                                    /* FX: the four slots, SPACE */
        R_LV, R_BX, R_DK, R_CR, R_MA,                             /* LFO: LEVELS BRK MIX DUCK CROSS MASTER */
        R_OV, R_KY, R_KN, R_MO,                                   /* ARP: EFFECTS KEYS KNOBS MOTION */
        R_SY, R_SU, R_SC, R_RS, ROWS };                           /* GLO: SYNC SETUP SCREEN RESET */
-/* the twenty-two doors, by who fills them (SPEC 11.4) */
-enum { D_PF, D_KK, D_RO, D_PL, D_SQ, D_KQ, D_DP, D_CN,           /* S1: PERFORM, KICKS, ROLLS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN */
+/* the twenty-one doors, by who fills them (SPEC 11.4) */
+enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN */
        D_KP, D_DR, D_BP,                                         /* S2 the KICK; S3 SNARE HAT CLAP, BREAK */
        D_FX, D_SP, D_MIX,                                        /* S4: the four slots, SPACE, LFO's five */
        D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS,           /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
@@ -132,5 +132,5 @@ static int pg_cmd(const char *cmd, const char *a, const char *b);
 static int pg_probe(const char *name, int *v);
 #endif
 
-static const page_t PF_DOOR, KK_DOOR, RO_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
+static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
     ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR, KO_DOOR;   /* (each written where its page is: grep _DOOR) */

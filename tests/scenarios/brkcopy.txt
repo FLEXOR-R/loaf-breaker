@@ -9,7 +9,7 @@ wait 300
 expect page 13
 expect chpg 3
 # AMEN, the first preset (code 16), with the PICK the presets begin with, FOLLOW
-turn PRESET 16 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 expect plpick 1
@@ -28,7 +28,7 @@ expect plpick 1
 turn ALGO -1 10
 wait 100
 expect plrow 20
-turn PRESET -15 10   # (THE BREAK, B8 .. B1, then the schemes from the last: SNARE SPRAY 41, SHRAPNEL .. )
+turnto PRESET FLIP   # (THE BREAK, B8 .. B1, then the schemes from the last: SNARE SPRAY 41, SHRAPNEL .. )
 wait 200
 expect ppat 36
 turn K3 2 10
@@ -48,12 +48,12 @@ wait 200
 expect ppat 1
 expect plpick 3
 expect_msg KEPT AS BP2
-turn PRESET -1 10
+turnto PRESET BP1
 wait 200
 expect ppat 0
 expect plpick 1
 # back on the preset, a step by hand: it goes on as BP3, with that step and the presets' PICK, and the pattern has it
-turn PRESET 16 10
+turnto PRESET AMEN
 wait 1600
 expect ppat 16
 expect pbp 17
@@ -80,7 +80,7 @@ wait 3200
 expect_msg KICK HITS
 expect ppat 2
 # the preset is as it came; CLEAR there (MIX, K4 five detents left) has nothing to empty: PRESET BACK, no BP taken
-turn PRESET 14 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 expect plk 32007
@@ -118,7 +118,7 @@ expect ppat 3
 wait 3500
 expect_msg KICK HITS / 11
 # every BP written (AMEN into BP5 .. BP16): a preset touched is heard so, kept nowhere, and that is said; picked again, as it comes
-turn PRESET 13 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 press SEL
@@ -128,7 +128,7 @@ wait 50
 release SEL
 wait 200
 expect ppat 4
-turn PRESET 12 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -137,7 +137,7 @@ wait 50
 release SEL
 wait 200
 expect ppat 5
-turn PRESET 11 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -145,7 +145,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 10 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -153,7 +153,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 9 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -161,7 +161,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 8 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -169,7 +169,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 7 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -177,7 +177,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 6 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -185,7 +185,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 5 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -193,7 +193,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 4 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -201,7 +201,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 3 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -209,7 +209,7 @@ tap ARP
 wait 50
 release SEL
 wait 200
-turn PRESET 2 10
+turnto PRESET AMEN
 wait 100
 press SEL
 wait 50
@@ -219,7 +219,7 @@ release SEL
 wait 200
 expect ppat 15
 expect plk 32007
-turn PRESET 1 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 press SEL
@@ -237,14 +237,14 @@ key w1 up
 wait 200
 expect_msg NOT KEPT / CLEAR A BP FIRST
 expect ppat 16
-turn PRESET 1 10
+turnto PRESET TWO_STEP
 wait 100
-turn PRESET -1 10
+turnto PRESET AMEN
 wait 200
 expect ppat 16
 expect plk 32007
 # SEL's card says what SEL + ARP will do (25 Dec 2026): BP16 copied, on BP15 it pastes, for good (it said COPY, twice); on BP16, or pasted: COPY
-turn PRESET -1 10
+turnto PRESET BP16
 wait 200
 expect ppat 15
 press SEL
@@ -260,7 +260,7 @@ wait 900
 expect_text ARP: COPY THIS
 tap SEL
 wait 900
-turn PRESET -1 10
+turnto PRESET BP15
 wait 200
 expect ppat 14
 texts

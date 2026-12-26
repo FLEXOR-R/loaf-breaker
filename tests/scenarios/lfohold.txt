@@ -245,7 +245,7 @@ wait 400
 at PATTERN
 expect seq_lane 2
 expect bar_K1 0
-turn ALGO -1 30
+go BRK2
 wait 100
 expect seq_lane 1
 press LFO
@@ -256,7 +256,7 @@ release LFO
 wait 60
 at PATTERN
 expect seq_lane 1
-turn ALGO 1 30
+go K1
 wait 100
 expect seq_lane 2
 press LFO

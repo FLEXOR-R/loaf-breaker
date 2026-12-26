@@ -1,0 +1,56 @@
+# LOAF BREAKER (26 Dec 2026, FLEXOR: "quand on tourne certains potards, on arrive d'abord sur les patterns déjà préétablis ... et ensuite qu'on arrive sur les
+# patterns en eux-mêmes", "l'utilisateur doit avoir un moyen de savoir qu'il y a un pattern de break allumé"): BRK SEQ's wheel, THE BREAK, the ready ones,
+# then BP1 .. (an empty one passed over but the first), then the chains; while one plays BSQ is in the header of every page, HOME's
+# tab is lit, the page says how to put it off; back on THE BREAK none of it.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/bsqsign.txt app/build/scenarios
+wait 4500
+tapkey w1
+wait 200
+texts
+wait 200
+expect_no_text BSQ
+go BRK_SEQ
+wait 300
+expect plcur 254
+turn PRESET 1
+wait 200
+expect plcur 16
+expect_msg AMEN
+turnto PRESET DRILL
+turn PRESET 40 20
+wait 200
+# (round: every ready one, BP1 empty, no chain, THE BREAK, and on)
+turnto PRESET THE_BREAK
+turn PRESET -1
+wait 200
+expect plcur 0
+texts
+turnto PRESET AMEN
+wait 2500
+expect_text BSQ
+expect_text OFF: PRESETS, LEFT
+shot bsqsign_page.png
+tap HOME
+wait 300
+press HOME
+wait 450
+release HOME
+texts
+wait 6000
+at PERFORM
+expect_text BSQ
+shot bsqsign_home.png
+texts
+tap FX
+wait 5000
+expect_text BSQ
+go BRK_SEQ
+wait 5000
+texts
+turn PRESET -1
+wait 100
+expect_msg BRK SEQ OFF / THE BREAK
+expect plcur 254
+wait 3000
+expect_no_text BSQ
+expect_no_text OFF: PRESETS

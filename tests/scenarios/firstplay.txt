@@ -1,5 +1,5 @@
 # LOAF BREAKER (25 Dec 2026, SPEC 4.1, 4.4): a new FM-1's first minute, in the place of the question 0.9.138 asked (firstboot). Run with LOAF_FRESH=1.
-# The splash, the window (JUST PLAY here; the TUTORIAL: tutorial.txt), then HOME; PLAY: UPDOWN 165 alone, no pattern is
+# The splash, the window (JUST PLAY here; the TUTORIAL: tutorial.txt), then HOME; PLAY: AMEN10 135 alone, no pattern is
 # written (FLEXOR, 25 Dec 2026: "c'est à l'utilisateur de faire ses propres patterns"); its first kicks, KICK 14's, written while it plays. KICK 14 has a HIT, a PRE EQ, an X FREQ, a DRIVE and a DISTO: whatever key of
 # REC + or knob of EDIT is tried first is heard. What the twenty kicks and the eight drops hold after the power-on: factkicks, dropsfresh.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/firstplay.txt app/build/scenarios
@@ -12,14 +12,14 @@ wait 200
 expect playing 0
 expect tut 254
 expect auto_save 1
-expect tempo10 1750
+expect tempo10 1700
 expect pattern 0
-expect kslot 13
+expect kslot 3
 expect pbp 0
 # PERFORM shows its sixteen slices, stopped too (0.9.138's long wave is black until something plays)
 expect hblocks 1
 card K1 GATE=OFF
-card K4 SUB_DECAY=1279_MS
+card K4 SUB_DECAY=578_MS
 shot firstplay.png
 tap PLAY
 wait 2000
@@ -59,76 +59,75 @@ expect khits >-1
 tap PLAY
 wait 100
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-wait 343
+wait 353
 expect khits 1
-expect outdb >-230
+expect outdb >-240
 expect outdb <-170
 expect peak_db_max -10
 shot firstplay2.png
 tap PLAY
 wait 300
 expect playing 0
-# its kick's first knobs: none of them at nothing
+# its kick's first knobs (KICK 4: the DRIVE does it)
 tap EDIT
 wait 100
 pg ATTACK 0
 card K1 LEVEL=35%
 pg DIST 0
-card K1 DRIVE=26%
-card K4 DISTO=45%
+card K1 DRIVE=85%
 pg DIST 5
-card K1 X_FREQ=45HZ
+card K1 X_FREQ=OFF
 pg EQ 0
-card K1 DB=+8_DB
+card K1 DB=0_DB

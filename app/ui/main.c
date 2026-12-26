@@ -39,6 +39,7 @@ static uint8_t rm_hold, rm_lock, rm_combo, rm_free, rm_clicks, rm_was, rm_card, 
                                           * SEL or REC went down) */
 static uint32_t rm_t, rm_click_t, rm_step;
 static uint32_t rec_mod(void) { return rm_hold || rm_lock; }
+static void rec_layer_off(void) { rm_hold = rm_lock = 0u; }
 /* LOAF BREAKER (0.9.26, FLEXOR): SEL + ARP in the KICK LAB and on the drums: copy, then on another one paste (as SEL +
  * SEQ the pattern). The kick: all of it from its memory (sound, SYNTH, knobs, FX section, KICK LAB), the volume kept;
  * a drum: its sound and extras, onto another memory of the same drum */
@@ -420,7 +421,6 @@ static void rec_toggle(void)
 }
 
 #include "kkeys.c"                       /* (HOME's KICKS: KICK KEYS) */
-#include "rolls.c"                       /* (HOME's ROLLS) */
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
 {
@@ -582,7 +582,8 @@ static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turne
                                           * lbcore's lb_turn_hw) */
 #define SEL_BPM lb_hw_sel                /* (HOME's SELECT the tempo: the FM-1's; the VST's own, its tabs) */
 #else
-#define SEL_BPM 1
+#define SEL_BPM (!LB_CUSTOM)             /* (26 Dec 2026, FLEXOR: "il faut que select uniquement dans la custom ... me serve à naviguer dans les onglets de home",
+                                          * "le BPM ... modifiable par SEL plus select": the CUSTOMs' HOME as every page) */
 #endif
 /* what SEL + ARP copies on the page shown (i 0), what SEL + REC clears there (1), in a word; 0: nothing */
 static const char *sel_own(uint32_t i)
@@ -744,7 +745,8 @@ static void input(void)
         /* THE ONE RULE (SPEC 1.1, 2.3): held, the REC layer; twice within 400 ms, it stays, until pressed again; tapped, on SEQ the
          * record on or off, elsewhere off if it records, or else its card. Under SEL it is SEL + REC, the clear, and no layer */
         static uint8_t rk_held, rk_mod;
-        if (!LAY_REC_TAP && ui.rec && !step_row() && !bw_b) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
+        const uint32_t tapr = LAY_REC_TAP || !rec_bk();   /* (a tap records; the CUSTOMs' never does but on the BREAK's row) */
+        if (!tapr && ui.rec && !step_row() && !bw_b) {   /* (the CUSTOMs: PLAY, another row, another page end it) */
             ui.rec = 0u;
             ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
         }
@@ -753,10 +755,17 @@ static void input(void)
                 rk_held = 1u;
                 foot_off();              /* (a page's title or line: gone at any press, below, REC as a layer too) */
                 head_off();
-                rk_mod = (uint8_t)!sel_now;
+                rk_mod = (uint8_t)(sel_now ? 0u : rec_bk() ? 1u : 2u);
                 help_was = ui.help;
                 ui.help = sel_card = 0u;   /* (SEL tapped just before: its card doesn't open over REC's, nor the other way round below) */
-                if (rk_mod && rm_lock) {
+                if (rk_mod == 2u) {      /* (REC MODE RECORD: at the press, on any page, no layer) */
+                    if (ui.sel_lock) {   /* (a clear wants SEL under a finger) */
+                        ui.sel_lock = ui.tap_pend = 0u;
+                        btn &= ~(1u << B_SEL);
+                        app_say("REC", HD_SEL);
+                    } else
+                        rec_toggle();
+                } else if (rk_mod && rm_lock) {
                     rm_lock = 0u;
                     rm_free = 1u;        /* (that press frees it, no click) */
                     app_say("REC", "FREE");
@@ -764,7 +773,7 @@ static void input(void)
                     rm_free = rm_combo = 0u;
                     rm_t = now;
                     rm_card = 1u;        /* (its card, unless a key or a button comes before it opens: cleared below) */
-                    rm_sel = (uint8_t)(ui.sel_lock | ((LAY_REC_TAP ? ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
+                    rm_sel = (uint8_t)(ui.sel_lock | ((tapr ? ROW[pg_row()].btn == B_SEQ : step_row()) ? 2u : 0u));
                                          /* (a tap means what it means where the finger went down: REC, HOME in one roll records, REC, SEQ doesn't.
                                           * The CUSTOMs: the break step by step alone) */
                     if (ui.sel_lock) {   /* (0.9.94, FLEXOR: "les deux ne peuvent pas se croiser": REC pressed frees
@@ -775,12 +784,12 @@ static void input(void)
                         app_say("SEL", "FREE");
                     }
                 }
-                rm_hold = rk_mod;
+                rm_hold = rk_mod == 1u;
             }
             if (rk_mod)
                 btn &= ~(1u << B_REC);
         } else {
-            if (rk_mod && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone: a click) */
+            if (rk_mod == 1u && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone: a click) */
                 rm_clicks = (uint8_t)(now - rm_click_t < 400u && rm_clicks ? 2u : 1u);
                 rm_click_t = now;
                 if (rm_clicks == 2u) {   /* (the second: the layer, locked, and the record as it was before the first) */
@@ -912,7 +921,7 @@ static void input(void)
         ui.btn = btn;
         return;
     }
-    if (tut_press(btn, bdn))             /* (the TUTORIAL: SEL + GLO, out) */
+    if (tut_press(btn, bdn))             /* (the TUTORIAL: GLO, out; it asks first) */
         bdn &= ~(1u << B_GLO);
     raw = keys;
     sp = slices_page();
@@ -938,7 +947,6 @@ static void input(void)
             brk_key((int)i, 0);
     }
     kick_keys_poll(keys);
-    ro_poll(keys, now);
     if (ui.key_focus >= 0 && (!slices_page() || !(keys >> WK[ui.key_focus] & 1u))) {
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
         if (slices_page())
@@ -1454,7 +1462,7 @@ static void input(void)
                 if (pg_there(r = pg_left(B_EDIT, g = (g + 1u) % 3u)))
                     break;
         } else
-            r = row == R_SQ && ui.seq_lane >= SL_KICK && sl_drum(ui.seq_lane) && pg_there(R_SN) ? R_SN + sl_drum(ui.seq_lane) - 1u
+            r = row >= R_SQ && row < R_KQ && ui.seq_lane >= SL_KICK && sl_drum(ui.seq_lane) && pg_there(R_SN) ? R_SN + sl_drum(ui.seq_lane) - 1u
                                                                                                 : pg_left(B_EDIT, 0u);
         pg_go(r, p);
     }
@@ -1516,9 +1524,7 @@ static void input(void)
         changed();
         int_text(key_tuned() + 1, t + 4);
         app_say(t, KEY_NEW);
-    } else if (bdn & 1u << B_SEL && ro_key >= 0)
-        ro_new();
-    else if (bdn & 1u << B_SEL) {        /* a press, if it comes up alone (below) */
+    } else if (bdn & 1u << B_SEL) {      /* a press, if it comes up alone (below) */
         ui.tap_pend = 1u;
         ui.tap_t = now;
         ui.tap_combo = (uint8_t)((btn & ~(1u << B_SEL)) != 0u);   /* (another button already held: a combination) */
@@ -1561,7 +1567,7 @@ static void input(void)
             int ok = store_all();
             if (ok)
                 ab_take();               /* (TOOLS' A/B: B is the kick as now saved) */
-            app_say("SAVE", ok ? "DONE" : wiped ? "OFF: MEMORY WIPED" : "FAILED");   /* (0.263: wiped, nothing saved until a restart) */
+            app_say("SAVE", ok ? "DONE" : wiped ? SAVE_WIPED : "FAILED");   /* (0.263: wiped, nothing saved until a restart) */
             set_dirty = 0u;
             ui.redraw |= RG_BLOCKS;
         }
@@ -1953,12 +1959,13 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
                                           * header has said the button. Its parts are the lower row's (page.c pg_chips) */
 {
     const char *nm[8];
-    uint32_t r = pg_row(), n = 0u, i;
+    uint32_t r = pg_row(), n = 0u, i, lit = 0u;
     int32_t on = 0, tw = 0, gap, room, x = 2;
     cv_begin(240, 14, C_BLACK);
     for (i = 0; i < ROWS && n < 8u; i++)
         if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
             on = i == r ? (int32_t)n : on;
+            lit |= (uint32_t)(i == R_PL && poly_heard()) << n;   /* (26 Dec 2026: BRK SEQ plays: its tab says it, from HOME's others) */
             nm[n++] = pg_word(i);
             tw += text_w(&FONT_T, nm[n - 1u]);
         }
@@ -1968,7 +1975,9 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
         int32_t w = text_w(&FONT_T, nm[i]) + room * (int32_t)(i + 1u) / (int32_t)n - room * (int32_t)i / (int32_t)n;
         cap_tab(nm[i], (int32_t)i == on);
         cv_rect(x, 0, w, 13, (int32_t)i == on ? C_HI : C_BLOCK);
-        text_in(x, 0, w, 13, nm[i], (int32_t)i == on ? C_BLACK : C_GRAY, 0, 0);
+        text_in(x, 0, w, 13, nm[i], (int32_t)i == on ? C_BLACK : lit >> i & 1u ? C_HI : C_GRAY, 0, 0);
+        if (lit >> i & 1u && (int32_t)i != on)
+            cv_rect(x, 0, w, 1, C_HI);      /* (on top: Q's tail comes down to the row under) */
         x += w + gap;
     }
     cap_part(dom_name(), pg_parts(r) > 1u ? pg_chip(r, pg_part()) : "");
@@ -1987,10 +1996,10 @@ static void draw_help(void)
         cv_oy = -(int32_t)b * 52;
         cv_text(10, 0, &FONT_XS, CARD_TOP[rec], c);
         for (i = 0; i < 3u; i++)
-            for (j = 0; j < 3u; j++)     /* (the column in hand lit; on the KICK's page PRESETS alone is the kick) */
+            for (j = 0; j < 2u + rec_bk(); j++)   /* (the column in hand lit; no REC's where it has no layer; on the KICK's page PRESETS alone is the kick) */
                 cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
-        x = ky_loaf() ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        x = LB_CUSTOM && ky_loaf() ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
             if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
                 x = cv_text(cv_text(x, 57, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 57, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
@@ -2038,9 +2047,9 @@ static int edit_page(void)              /* (0.9.82, FLEXOR: the KICK menu and th
  * (SEL + K, REC + K, a held key's BRK FLT / DRUM FLT); the same on both: no frame, the card as the page's */
 static int32_t page_sk(uint32_t i)
 {
-    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; ROLLS its last three, KICKS two) */
+    static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; KICKS its last two) */
     uint32_t r = pg_row();
-    if (i < (r == R_PF ? 0u : r == R_RO ? 1u : r == R_KK ? 2u : 4u))
+    if (r != R_PF && (r != R_KK || i <= 1u))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
 }
@@ -2236,7 +2245,7 @@ void app_frame(void)
                      (uint32_t)(ch_run + 1) << 18 | (uint32_t)(ch_pend + 1) << 22 | (uint32_t)(bch_run + 1) << 26 | (uint32_t)(bch_pend + 1) << 29;
         if (s != hsig) {
             hsig = s;
-            ui.redraw |= RG_HEAD;
+            ui.redraw |= RG_HEAD | RG_FOOT;   /* (BRK SEQ's tab with it) */
         }
     }
     if (ctl_on) {                        /* (0.9.79: CONTROLLER: the lights, the still screen; nothing else) */

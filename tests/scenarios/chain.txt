@@ -7,6 +7,7 @@
 # CHAIN's K1 past C8, B1 = BP1 BP2; on BRK SEQ, PRESETS left of THE BREAK, left of BP1: B8 .. B1; B1 picked, each BRK SEQ pattern its bars.
 #   app/build/host/loaf-breaker_host tests/scenarios/chain.txt app/build/scenarios
 wait 4200
+bpfill 16
 tap ENV
 wait 200
 turn SELECT 1 10
@@ -72,17 +73,17 @@ turn K1 8 10
 wait 200
 expect chc 8
 turn K2 -3 10
-turn K3 1 10
+turnto K3 BP1
 wait 100
 turn K2 1 10
-turn K3 2 10
+turnto K3 BP2
 wait 200
 shot chain_brk.png
 pg BRK_SEQ
 wait 300
 expect chpg 3
 expect plcur 0
-turn PRESET -9 10
+turnto PRESET B1
 wait 200
 expect bchrun 0
 expect plcur 0
@@ -102,10 +103,8 @@ expect plcur 1
 wait 2820
 expect plcur 0
 expect bchpos 0
-turn PRESET 1 10
-wait 100
 expect bchrun 0
-turn PRESET -2 10
+turnto PRESET SNARE_SPRAY
 wait 100
 expect bchrun -1
 tap PLAY

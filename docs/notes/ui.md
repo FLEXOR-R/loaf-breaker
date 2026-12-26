@@ -2,6 +2,13 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE TUTORIAL: TWELVE STEPS, GLO TWICE LEAVES IT** (26 Dec 2026, VERSION 12; FLEXOR, on an empty FM-1: "aller jusqu'au séquenceur de break, c'est pas nécessaire"; the kick's switch "bien dans le tutoriel"; "au bout d'un moment, faudrait quand même
+  l'afficher et trouver un moyen de quitter le tutoriel"). words.c TUT: 1 PLAY; 2 the white keys; 3 the first black key held (the roll); 4 ALGORITHM, another break; 5 SELECT, the tempo; 6 SEQ, KICK: K1 up to 4; 7 two white keys, kicks in, out; 8 the last
+  black key, KIL off, on; 9 EDIT, PRESETS; 10 a knob, K1 to K4; 11 FX, PRESETS; 12 SAVE. GLO asks LEAVE THE TUTORIAL? / GLO AGAIN: YES for 4 s; the way out is shown, GLO blinking, after 25 s on a step or 6 s off its page. Steps 3 and 8 only where those keys
+  hold R8 and KIL (`ky_roll1`, `ky_kil11`). It replaces the eighteen steps below.
+- **HOME'S SELECT ON THE CUSTOMS: THE TABS; THE TEMPO IS SEL + SELECT** (26 Dec 2026, VERSION 12; FLEXOR: "dans la custom, il faut que le BPM soit modifiable par SEL plus select. Mais il faut que select uniquement dans la custom ... me serve à
+  naviguer dans les onglets de home"). The public one keeps SELECT = the tempo there. Scenarios homeselect (public), homeselcustom.
+- **SETUP has a row under its picture**: ALGORITHM, REC MODE (keys.md). HOME has five tabs again (ROLLS out: breaks.md), SEQ seven (seq-song.md).
 - **HOME'S THREE WHEELS: THE TEMPO, THE BREAK, THE PATTERN** (25 Dec 2026, branch next, VERSION 6; FLEXOR: "Avec le nouveau système de navigation, le problème c'est que on a perdu en
   fonctionnalité sur le menu Home, c'est-à-dire par exemple le BPM simplement avec le knob Select ... Il faudrait trouver un arrangement en fait pour que sur le menu Home il y ait quand
   même un BPM accessible facilement et rapidement ... pour un nouvel utilisateur c'est pas forcément bien"). It ends, for HOME alone, "SELECT the tabs on every page": on its five tabs
@@ -86,7 +93,7 @@
   BLACK KEYS (FLEXOR LAYOUT's, `flexor_lay_fix`) are the FM-1's, a restart (`reboot`, `power`, `crash`) opens HOME (`app_host_reboot` forgets
   `ui`; the other statics stay, unlike a real power-on), and a new FM-1 has nothing to be told (`set2.news` NEWS_SAID in app_init when fresh, and
   after RESET ALL: without it the first press of every scenario, and of every new owner, went to WHAT'S NEW). What a scenario needs otherwise it
-  asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS ROLLS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
+  asks for, by a command of ui/host.c: `go TAB` (PERFORM KICKS SPLIT BRK_SEQ CHAOS, PATTERN BAR KICK_KEYS, DROP CHAIN BRK_CHAIN, LEVELS BRK_MIX
   DUCK CROSS MASTER, MIDI SETUP DISPLAY SCREEN_FX SCREEN_SET LIGHTS RESET, ARP BLACK SEL_BLACK REC_BLK REC_K ASSIGN HOME_K4 MOTION M_SET), `go K2`
   (SEQ on that row: BRK1 BRK2, K S H C 1-4), `recmode 0` (REC records), `news 0` (WHAT'S NEW unseen, in the save too). `go` is for a scenario about
   what is on a tab; one about the way there presses the buttons. A probe that nothing sets in the build is now a FAIL that says so (it answered

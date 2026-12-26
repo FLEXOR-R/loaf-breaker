@@ -186,9 +186,30 @@ static void gl_turn(uint32_t p, uint32_t k, int32_t d)
     app_say(GLK_NAME[i], t);
     ui.redraw = p == 2u ? RG_ALL : ui.redraw | RG_BLOCKS | RG_FOOT;
 }
-static int gl_presets(int32_t d) { (void)d; foot_say(pg_part() ? GL_KNOBS : GL_NOTES); return 1; }   /* (GLO never touches the music) */
-static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, its card K3 until 24 Dec; the FX-less CUSTOM's too) */
+static void rec_layer_off(void);         /* (main.c: REC held or locked, no more) */
+static void gl_two(int32_t y, const char *what, const char *const *nm, uint32_t on)   /* ALGORITHM's own, under a picture: two words, the one in use lit */
 {
+    uint32_t j;
+    cv_text(4, y + 4, &FONT_XS, what, C_GRAY);
+    for (j = 0; j < 2u; j++) {
+        int32_t x = 121 + (int32_t)j * 59;
+        cv_rect(x, y, 57, 17, on == j ? C_HI : C_BLOCK);
+        text_in(x, y, 57, 17, nm[j], on == j ? C_BLACK : C_GRAY, 0, 0);
+    }
+}
+static int gl_presets(int32_t d) { (void)d; foot_say(pg_part() ? GL_KNOBS : GL_NOTES); return 1; }   /* (GLO never touches the music) */
+static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, its card K3 until 24 Dec; the FX-less CUSTOM's too; SETUP's REC MODE, app.c rec_bk) */
+{
+#if !defined(LB_BIG) || !LB_BIG          /* (the VST has no REC to hold) */
+    if (pg_part() == 1u) {
+        rec_bk_put(d > 0);
+        rec_layer_off();
+        changed();
+        app_say("REC MODE", RM_NAME[d > 0]);
+        ui.redraw |= RG_BLOCKS;
+        return 1;
+    }
+#endif
     if (pg_part() != 2u)
         return gl_presets(d);
     set2.rollv = d > 0 ? RV_WAVE : RV_ROLL;
@@ -296,7 +317,12 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 num_cat((int32_t)n_user, t);
                 text_cat(t, " OF YOURS");
             }
+#if defined(LB_BIG) && LB_BIG
             cv_text(4, 128, &FONT_XS, t, C_GRAY);
+#else
+            cv_text(4, 122, &FONT_XS, t, C_GRAY);
+            gl_two(131, GL_RECM, RM_NAME, rec_bk());
+#endif
         } else {
             cv_rect(2, 0, 236, 16, C_BLOCK);
             text_in(2, 0, 236, 16, break_name(set.brk), C_WHITE, 0, 1);
@@ -323,13 +349,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 text_in(x, y, 57, 16, t, on ? C_BLACK : C_GRAY, 0, 0);
             }
             y = LB_CUT_SFX ? 98 : 131;
-            cv_text(4, y + 4, &FONT_XS, GL_ROLLV, C_GRAY);   /* (what R8, R16, R32 held show) */
-            for (j = 0; j < 2u; j++) {
-                uint32_t on = (rv_mode() == RV_WAVE) == j;
-                x = 121 + (int32_t)j * 59;
-                cv_rect(x, y, 57, 17, on ? C_HI : C_BLOCK);
-                text_in(x, y, 57, 17, RV_NAME[j], on ? C_BLACK : C_GRAY, 0, 0);
-            }
+            gl_two(y, GL_ROLLV, RV_NAME, rv_mode() == RV_WAVE);   /* (what R8, R16, R32 held show) */
         }
         cv_oy = 0;
         cv_blit(0, 44u + s * 60u);
@@ -672,14 +692,33 @@ static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, a ready one's name, THE 
     if (c < PL_PATS)                     /* (1 Dec 2026, FLEXOR: BP1-BP16, "pour break pattern": never SEQ's P1-P64) */
         int_text((int32_t)c + 1, t + 2);
 }
-/* PRESETS' wheel by places: 0 THE BREAK, then the codes, then the chains, w in all. The one after `at`, round; bare 0: never THE BREAK (REC +
+/* PRESETS' wheel by places: 0 THE BREAK, then the codes, then the chains, w in all. The one after `at`, round, past the empty chains and every empty
+ * BP but the first (26 Dec 2026: THE BREAK, BRK SEQ off, was sixteen empty ones away); bare 0: never THE BREAK (REC +
  * ALGORITHM on another page: a detent too many, made live, never puts BRK SEQ to sleep) */
 static uint32_t pl_place(uint32_t c) { return c == PL_THEBREAK ? 0u : 1u + pl_pos(c); }
 static uint32_t pl_at(uint32_t at) { return at ? pl_ord(at - 1u) : PL_THEBREAK; }
+static int pl_past(uint32_t at)
+{
+    uint32_t i, n;
+    if (at > PL_WHEEL) {
+        for (i = 0; i < 8u; i++)
+            if (kfxm.bchn[(at - 1u - PL_WHEEL) & 7u][i])
+                return 0;
+        return 1;
+    }
+    n = pl_at(at);
+    if (n >= PL_PATS || !pl_empty(&set2.pl[n], &set2.plx[n]))
+        return 0;
+    for (i = 0; i < n && !pl_empty(&set2.pl[i], &set2.plx[i]); i++)
+        ;
+    return i < n;
+}
 static uint32_t pl_round(uint32_t at, int32_t d, uint32_t w, int bare)
 {
-    at = (at + (d > 0 ? 1u : w - 1u)) % w;
-    return at || bare ? at : d > 0 ? 1u : w - 1u;
+    do
+        at = (at + (d > 0 ? 1u : w - 1u)) % w;
+    while (at ? pl_past(at) : !bare);
+    return at;
 }
 static uint32_t pl_turn(uint32_t c, int32_t d) { return pl_at(pl_round(pl_place(c), d, 1u + PL_WHEEL, PL_PAGE)); }   /* (without the chains) */
 #define PL_MIX 20u                       /* (ui.plane: lane * 4 + bar (lanes K S H L FX), or the MIX row) */
@@ -1059,13 +1098,13 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: THE BREAK (on this page alo
     pl_name(n, t);
     if (playing_now() && n != pl_in()) {
         pl_next = (uint8_t)n;
-        app_say(pre ? "PRESET NEXT" : "BRK SEQ NEXT", t);
+        app_say(n == PL_THEBREAK ? "BRK SEQ OFF NEXT" : pre ? "PRESET NEXT" : "BRK SEQ NEXT", t);
     } else {
         pl_next = PL_SAME;
         pl_set(n);
         pl_assign();
         set_dirty = 1u;
-        app_say(pre ? "BRK SEQ PRESET" : n < PL_PATS && pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
+        app_say(n == PL_THEBREAK ? "BRK SEQ OFF" : pre ? "BRK SEQ PRESET" : n < PL_PATS && pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1251,7 +1290,8 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         if (nx[0] && xx + text_w(&FONT_XS, ">") + 4 + text_w(&FONT_XS, nx) <= bx - 4) {
             xx = cv_text(xx, 63, &FONT_XS, xx + nxw > bx - 4 ? ">" : "NEXT", C_DIM) + 4;
             cv_text(xx, 63, &FONT_XS, nx, C_AMB);
-        }
+        } else if (!nx[0] && poly_heard() && xx + text_w(&FONT_XS, PL_HOWOFF) <= bx - 4)   /* (26 Dec 2026: how to put it off) */
+            cv_text(xx, 63, &FONT_XS, PL_HOWOFF, C_GRAY);
     }
     if (pl_v16()) {                      /* (6 Dec 2026, FLEXOR: SYSTEM › DISPLAY's BRK SEQ 16: one bar across the screen,
                                           * as before 5 Dec 2026; the row framed white, its letter filled) */
@@ -1390,7 +1430,7 @@ static uint32_t pe_pos(void)             /* (0 OFF or a BP pattern, 1.. the pres
     uint32_t c = pl_next < PL_WHEEL ? pl_next : set2.pl_cur % PL_WHEEL;
     if ((poly_off && pl_next >= PL_WHEEL) || c < PL_PATS)
         return 0u;
-    return pl_pos(c) - PL_PATS + 1u;
+    return pl_pos(c) + 1u;
 }
 static void pe_value(int i, char *t)
 {
@@ -1434,7 +1474,7 @@ static void pe_turn(int i, int32_t d)
             poly_push();
             app_say("BRK SEQ", "OFF");
         } else {
-            uint32_t n = pl_ord(PL_PATS + (uint32_t)p - 1u);
+            uint32_t n = pl_ord((uint32_t)p - 1u);
             pl_name(n, t);
             if (st.playing && !poly_off && n != set2.pl_cur % PL_WHEEL) {
                 pl_next = (uint8_t)n;    /* (at the bar's end, poly_frame) */

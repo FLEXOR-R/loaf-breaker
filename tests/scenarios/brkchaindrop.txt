@@ -13,13 +13,13 @@ at CHAIN
 turn K1 8 10
 wait 200
 expect chc 8
-turn K3 1 10
+turnto K3 BP1
 wait 100
 turn K2 1 10
-turn K3 2 10
+turnto K3 BP2
 wait 100
 turn K2 1 10
-turn K3 3 10
+turnto K3 BP3
 wait 200
 turn SELECT -1 10
 wait 300
@@ -29,7 +29,7 @@ wait 200
 pg BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -9 10
+turnto PRESET B1
 wait 200
 expect bchrun 0
 tap PLAY
@@ -54,15 +54,15 @@ at CHAIN
 expect chc 8
 expect chr 2
 turn K2 1 10
-turn K3 4 10
+turnto K3 BP4
 turn K2 1 10
-turn K3 5 10
+turnto K3 BP5
 turn K2 1 10
-turn K3 6 10
+turnto K3 BP6
 turn K2 1 10
-turn K3 7 10
+turnto K3 BP7
 turn K2 1 10
-turn K3 8 10
+turnto K3 BP8
 wait 200
 tap HOME
 wait 300

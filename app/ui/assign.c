@@ -127,4 +127,5 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
         cv_blit(0, 64u + band * 55u);
     }
 }
-static const page_t KN_DOOR = {.say = KN_SAY, .part = KN_PART, .name = kn_name, .value = kn_value, .turn = kn_turn, .draw = kn_draw};
+static int kn_here(uint32_t p) { return p != 1u || rec_bk(); }   /* (REC + : while REC MODE gives it a layer) */
+static const page_t KN_DOOR = {.say = KN_SAY, .part = KN_PART, .here = kn_here, .name = kn_name, .value = kn_value, .turn = kn_turn, .draw = kn_draw};

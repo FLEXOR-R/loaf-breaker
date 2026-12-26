@@ -13,24 +13,24 @@ expect clkin 2
 go BRK_CHAIN
 wait 200
 at CHAIN
-turn K3 1 10
+turnto K3 BP1
 wait 100
 turn K2 1 10
-turn K3 2 10
+turnto K3 BP2
 wait 100
 turn K2 1 10
-turn K3 3 10
+turnto K3 BP3
 wait 100
 turn K2 1 10
-turn K3 4 10
+turnto K3 BP4
 turn K2 1 10
-turn K3 5 10
+turnto K3 BP5
 turn K2 1 10
-turn K3 6 10
+turnto K3 BP6
 turn K2 1 10
-turn K3 7 10
+turnto K3 BP7
 turn K2 1 10
-turn K3 8 10
+turnto K3 BP8
 wait 200
 go DROP
 wait 200
@@ -40,7 +40,7 @@ wait 200
 go BRK_SEQ
 wait 300
 expect chpg 3
-turn PRESET -9 10   # (THE BREAK, B8 .. B1)
+turnto PRESET B1   # (THE BREAK, B8 .. B1)
 wait 200
 expect bchrun 0
 midi USB F8 00 00

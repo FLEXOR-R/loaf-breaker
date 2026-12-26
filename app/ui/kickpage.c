@@ -835,6 +835,7 @@ static uint32_t kp_ear(void)             /* the kick in hand as it sounds, stopp
     return h;
 }
 static int kp_moved(void) { for (uint32_t i = 0; i < 8u; i++) if (memcmp(kept[i], S[i].p, S[i].len)) return 1; return 0; }
+static uint8_t drop_ppick;               /* (scene.c's) */
 static int kp_cmd(const char *cmd, const char *a, const char *b)
 {
     static uint8_t was[8][65536], now[8][65536];
@@ -1151,6 +1152,39 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
         host_fails += bad != 0u;
         printf("%s nh %s %s%s%s", bad ? "FAIL" : "  ok", a, t, bad ? ", expected " : "", bad ? b : "");
         printf(bad ? " (%s)\n" : "\n", bad == 1u ? "no card, or grey" : bad == 2u ? head_l[0] : bad == 8u ? "nothing moved" : "");
+        return 1;
+    }
+    if (!strcmp(cmd, "bpfill")) {        /* bpfill N: BP1 .. BPN have a kick on their first step (an empty one is passed over by PRESETS) */
+        for (i = 0; i < (uint32_t)atoi(a) && i < PL_PATS; i++)
+            set2.pl[i].st[0][0] |= 1u;
+        poly_push();
+        return 1;
+    }
+    if (!strcmp(cmd, "turnto")) {        /* turnto K3 VALUE: that knob a detent at a time, up, until its card says VALUE (its spaces _); turnto
+                                          * PRESET NAME, on BRK SEQ: the wheel to a pattern, a ready one, a chain (BP2, AMEN_CUT, B1, THE_BREAK):
+                                          * for what comes after, whatever the order (26 Dec 2026) */
+        char v[32] = "-", w[32] = "";
+        int up = 1;                      /* (at the knob's end: back down) */
+        for (i = 0; i < 200u; i++) {
+            v[0] = 0;
+            if (a[0] == 'A')             /* (turnto ALGO S2, on PATTERN: that row, by ALGORITHM; PATTERN: its P row) */
+                snprintf(v, sizeof v, ui.seqv == SV_SCENE ? "PATTERN" : "%c%u", ("BBKKKKSSSSHHHHCCCC")[ui.seq_lane % NSEQL], (unsigned)SL_BAR[ui.seq_lane % NSEQL] + 1u);
+            else if (a[0] != 'P')
+                knob_value(a[1] - '1', v);
+            else if (!drop_ppick && !MS_NOCHAIN && !MS_NOBCH && (bch_pend >= 0 || bch_run >= 0))
+                chain_name(v, 1, (uint32_t)(bch_pend >= 0 ? bch_pend : bch_run));
+            else
+                pl_name(drop_ppick ? drop_ppick - 1u : pl_next != PL_SAME ? pl_next : pl_in(), v);   /* (in a build: the drop's) */
+            for (j = 0; v[j]; j++)
+                v[j] = v[j] == ' ' ? '_' : v[j];
+            if (!strcmp(v, b))
+                break;
+            up = strcmp(v, w) ? up : -up;
+            memcpy(w, v, sizeof w);
+            enc_one(a[0] == 'A' ? EN_ALGO : a[0] == 'P' ? EN_PRESET : EN_K1 + (a[1] - '1'), up, 0u);
+        }
+        host_fails += i == 200u;
+        printf("%s turnto %s %s\n", i == 200u ? "FAIL" : "  ok", a, v);
         return 1;
     }
     if (!strcmp(cmd, "card") || !strcmp(cmd, "waits")) {

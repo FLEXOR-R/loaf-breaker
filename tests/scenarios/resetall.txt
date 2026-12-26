@@ -105,17 +105,17 @@ expect lane_mask 0
 turn PRESET -16 10
 wait 300
 expect pattern 0
-# played: P1's own break, UPDOWN 165 (25 Dec 2026: the ready scenes, ui/factory.c); a break change CUT
+# played: P1's own break, AMEN10 135 (26 Dec 2026: ui/factory.c); a break change CUT
 tap PLAY
 wait 600
-expect brk 1
+expect brk 0
 tap HOME
 wait 300
 tap HOME
 wait 2700
 turn ALGO 1 10
 wait 3200
-expect brk 2
+expect brk 1
 expect spv 0
 reboot
 wait 4200

@@ -101,7 +101,7 @@ turn K1 3 120
 card K1 BASE=TERROR
 wait 4500
 shot s5_make.png
-# from any page: SEL held + PRESETS the next kick, SEL held + K1 K2 K3 K4 its DRIVE, TYPE, SUB DECAY, DISTO
+# from any page: SEL held + PRESETS the next kick, SEL held + K1 K2 K3 K4 its DRIVE, SCREAM, SCREECH, DISTO
 tap HOME
 wait 300
 press SEL
@@ -116,8 +116,8 @@ wait 60
 turn K1 1
 wait 200
 expect_text DRIVE
-expect_text TYPE
-expect_text SUB DECAY
+expect_text SCREAM
+expect_text SCREECH
 expect_text DISTO
 turn K1 -1
 release SEL
@@ -203,11 +203,14 @@ expect_msg SAVE / DONE
 shot s5_save.png
 wait 300
 expect dirty 0
-# only the break: KIL held, the last black key, the kick out; LFO, K2 KICK down to 0; SEQ, the P row, K3 to THE BREAK
+# only the break: KIL, the last black key, a switch: the kick off, on; LFO, K2 KICK down to 0; SEQ, the P row, K3 to THE BREAK
 key b10 down
 wait 100
 expect kickhold 1
 key b10 up
+wait 100
+expect kickhold 1
+tapkey b10
 wait 100
 expect kickhold 0
 tap LFO

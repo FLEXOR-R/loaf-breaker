@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A new FM-1's FX slots: DRIVE, CRUNCH, EQ, COMP, all OFF** (26 Dec 2026, VERSION 12, factory.c `fact_fx`): the wheel's four, as it brings them, SPACE OFF. 0.9.137's were DRIVE FILTER FLANGER RING MOD, three of which left the wheel: a new FM-1 read FROM YOUR
+  SAVE: IT STILL WORKS. LFO's tabs are 0.9.137's, plain (`fact_mix`): DUCK OFF, BRK MIX all 0 dB and WHEN OFF, CROSS OFF, MASTER clean; until VERSION 11 they were FLEXOR's (evolution.md, *VERSION 12*).
 - MIX › FILTERS (28 Nov 2026, 0.9.97, FLEXOR: "go pour la page filter dans LFO", the page stored on the menus page,
   `choix/menus` filters): MIX's fifth tab (ui.mpage 4, EXPERT; the tabs tab_pad 2/2 so five fit): K1 BREAK FLT, HOME's
   break filter's kind (set2.bft, BRK_DFT_*: CLASSIC as it always was, SMOOTH a Butterworth with a mixer's taper, SOFT one

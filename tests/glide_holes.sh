@@ -29,8 +29,8 @@ def scenario(name, cfg, a, b, n):          # (b == a: a still loop, n waits)
         L += ["turn K1 20 10", "wait 200", "expect chaos 40", "turn K3 15 10", "wait 200", "expect crolls 30"]
     L += ["go BRK_SEQ", "wait 300", "expect chpg 3"]
     if cfg == "brkseq":
-        L += ["turn PRESET -49 10", "wait 200", "expect ppat 16", "turn ALGO 10 10", "wait 200", "expect plrow 20",
-              "turn K3 2 60", "wait 200", "expect plpick 3"]                         # (AMEN, THE BREAK and the chains between; MIX's PICK RANDOM)
+        L += ["turn PRESET 2 60", "wait 200", "expect ppat 16", "turn ALGO 10 10", "wait 200", "expect plrow 20",
+              "turn K3 2 60", "wait 200", "expect plpick 3"]                         # (BP1, round to THE BREAK, then AMEN; MIX's PICK RANDOM)
     L += ["go PERFORM", "wait 300", "at PERFORM", "expect brk %d" % a, "tap PLAY", "wait 1500",
           "wav %s.wav" % name, "wait 500"]
     cur = a

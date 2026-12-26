@@ -5,6 +5,7 @@
 # all three; pasted on the pattern in hand, they come in as if turned there; SEL + SAVE takes that back too.
 #   app/build/host/loaf-breaker_host tests/scenarios/scenerow.txt app/build/scenarios
 wait 4200
+bpfill 16
 expect news 0
 tap SEQ
 wait 300
@@ -13,12 +14,12 @@ expect row 4     # (KICK's bar 1)
 turn K3 1 10     # (four on the floor, on both its bars)
 wait 100
 expect bar_K1 4369
-turn ALGO -1 10
+turnto ALGO B2
 expect row 3
-turn ALGO -1 10
+turnto ALGO B1
 expect row 2
 texts
-turn ALGO -1 10
+turnto ALGO PATTERN
 wait 250
 expect row 1
 expect_text SAME: THE SOUND YOU HAVE STAYS
@@ -45,23 +46,23 @@ expect sbrk 2
 expect brk 1
 # K3 BRK SEQ: THE BREAK, BP1, BP2 ..; left again
 expect pbp 0
-turn K3 1 10
+turnto K3 THE_BREAK
 wait 60
 expect pbp 255
 expect_msg THE BREAK
-turn K3 2 10
+turnto K3 BP2
 wait 60
 expect pbp 2
 expect_msg BP2
 expect plcur 1
-turn K3 -1 10
+turnto K3 BP1
 wait 60
 expect pbp 1
-turn K3 -9 10
+turnto K3 SAME
 wait 60
 expect pbp 0
 expect_msg SAME
-turn K3 1 10
+turnto K3 THE_BREAK
 wait 60
 expect pbp 255
 # K4 SWING: every pattern's
@@ -237,7 +238,7 @@ expect pbp 255
 expect bar_K1 4369
 expect kslot 5
 # KICK KEYS and back: PATTERN on KICK's bar 1 again
-tap SEQ
+go KICK_KEYS
 wait 200
 at KICK_KEYS
 tap SEQ
@@ -254,7 +255,7 @@ turn K1 1 10
 wait 60
 expect kslot 6
 turn K2 1 10
-turn K3 1 10
+turnto K3 BP1
 wait 60
 expect pbp 1
 expect sbrk 3

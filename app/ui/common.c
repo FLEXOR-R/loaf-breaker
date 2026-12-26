@@ -1344,7 +1344,7 @@ static struct {
             uint8_t plane;               /* BRK SEQ's row: 0 KICK, 1 SNARE, 2 HAT, 3 MIX */
             uint8_t seq_brk;             /* EXPERT's SEQ on its BREAK entry (above the lanes): SEQ_BRK */
             uint8_t seqv;                /* SEQ's view: 0 the grid, SV_BAR, SV_SCENE, SV_KK */
-            uint8_t hkick;               /* HOME's tabs KICKS 1, ROLLS 2 (PG_HOME) */
+            uint8_t hkick;               /* HOME's KICKS tab (PG_HOME) */
             uint8_t hdisp;               /* PG_HSET, SYSTEM's DISPLAY, as a tab of HOME */
             uint8_t ksect, kpos[9];      /* the KICK menu's section, each one's part */
             uint8_t klayer, keq_part;    /* the KICK page's layer; the KICK EQ's: 0 its bands, 1 their shape */
@@ -1457,6 +1457,7 @@ static uint8_t lb_ctl_slices;            /* (0.9.80, the VST: the FM-1 playing i
 #else
 #define LB_SEQ_KEYS 1
 #endif
+#define SV_ONE 8u                        /* SEQ's KICK, SNARE, HAT, CLAP, BREAK: one instrument alone, SV_ONE + 0 .. 4 (seq.c) */
 #define SV_SCENE (MS_SCENE ? 5u : 0xFFF5u)   /* PROTOTYPE: the pattern's own KICK, BREAK, BRK SEQ */
 #define SV_KK (MS_NOKKPAGE ? 0xFFF4u : 4u)                         /* (18 Dec 2026: SEQ's page 2, KICK KEYS, the white keys' kick rhythms, seq.c) */
 static int slices_page(void) { return pg_slices(); }

@@ -1,14 +1,13 @@
 # KICK 1-20 of a new FM-1 (24 Dec 2026, S2; ui/factory.c fact_kicks): 1-11 the built-in ones, 12-20 nine that MAKE makes, whose SUB is there up to
 # the next kick, stages on or off; each with its own THIS KICK, set by hand: read back once the power-on is over (a loader after the function wiped
 # half of them, 24 Dec), after a SAVE and a power-off, and as loud as one another to AUTO GAIN's ear, played at the FM-1's own 175 BPM.
-# KICK 14 is the one playing, on every beat of P1. memN: KICK N's modes (SUB, PUNCH, HIT, COLOUR), TRIM (half dBs), THIS KICK (dB); levapart: the
+# (Which one plays at the start: fresh, freshcustom.) memN: KICK N's modes (SUB, PUNCH, HIT, COLOUR), TRIM (half dBs), THIS KICK (dB); levapart: the
 # loudest of the twenty over the quietest, tenths of dB, as LEVEL's bars show them (999: one not heard)
 # KICK 12 13 16 19 20: factnine.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/factkicks.txt app/build/scenarios
 wait 4500
 tapkey w1
 wait 200
-expect kslot 13
 expect lane_kick 0
 # none has played: LEVEL's twenty bars are there (each one's reading its table's), as loud as one another
 expect mem1.read 64
@@ -110,7 +109,6 @@ tap SAVE
 wait 600
 reboot
 wait 4500
-expect kslot 13
 memhash same 1
 memhash same 2
 memhash same 3
@@ -137,7 +135,6 @@ kick_part 51
 wait 200
 tap PLAY
 wait 2400
-expect mem14.read >70
 turn PRESET 1 10
 wait 2300
 turn PRESET 1 10
@@ -176,7 +173,6 @@ turn PRESET 1 10
 wait 2300
 turn PRESET 1 10
 wait 2300
-expect kslot 12
 expect levapart <21
 expect peak_db_min -20
 shot factkicks_make.png

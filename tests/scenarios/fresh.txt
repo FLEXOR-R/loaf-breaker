@@ -1,7 +1,9 @@
 # LOAF BREAKER (24 Dec 2026): what a new FM-1 has in it, and one after RESET ALL (ui/factory.c). The simulator starts from
-# 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's: the four effects
-# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, the keys and the knobs of SPEC 3.1 (freshkeys has them one by one), CHAOS behind its key, the
-# TUTORIAL or JUST PLAY asked (JUST PLAY here), no pattern written.
+# 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's. 26 Dec 2026 (FLEXOR:
+# "il y a des paramètres à moi que tu as laissés ... il faut absolument pas le faire. Il faut revenir au même principe que les
+# paramètres de base"): plain ones, 0.9.137's: no DUCK, no CROSS, the break's kicks, snares and hats as recorded, MASTER plain,
+# WHEN OFF, CHAOS OFF, the four effects DRIVE CRUNCH EQ COMP, all off; CHOPPAH's black keys and the kick's switch on the last (freshkeys); FLEXOR's own only in
+# the CUSTOMs (scenario freshcustom). The TUTORIAL or JUST PLAY asked (JUST PLAY here), no pattern written.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/fresh.txt app/build/scenarios
 wait 4200
 tapkey w1
@@ -10,17 +12,18 @@ expect bk_pre 2
 go BLACK
 card K1 LAYOUT=LOAF
 go PERFORM
-expect chaos 40
-expect chsw 0
-expect bcmove 2
+expect chaos 0
+expect chsw 1   # (no CHS key: nothing holds it)
+expect bcmove 0
 expect tut 254
 expect pattern 0
 expect lane_kick 0   # (25 Dec 2026, FLEXOR: "pas de pattern déjà écrit")
 expect lane_kick2 0
 expect patall 0
-expect brk 1   # (UPDOWN 165)
-expect plcur 254   # (THE BREAK in, JUNGLE behind the BSQ key: below)
-expect kslot 13
+expect brk 0   # (AMEN10 135, at 170 BPM)
+expect tempo10 1700
+expect plcur 254   # (THE BREAK in)
+expect kslot 3
 # KICK 1-20 as they came (factkicks says what they are), for after the RESET
 memhash keep 1
 memhash keep 2
@@ -44,12 +47,6 @@ memhash keep 19
 memhash keep 20
 tap PLAY
 wait 1200
-tapkey b3
-wait 300
-expect plcur 18
-tapkey b3
-wait 300
-expect plcur 254
 expect peak_db_min -20
 tap PLAY
 wait 200
@@ -72,52 +69,50 @@ expect fx_on 0
 turn SELECT 1 10
 wait 100
 expect fx_focus 3
-expect fx_type 12   # (MB COMP)
-expect mb_pre 3   # (MAGIC MBC)
+expect fx_type 12   # (COMP)
 expect fx_on 0
-# SPACE off; LFO's five tabs as FLEXOR had them on 23 Dec 2026 (SPEC 4.1, fact_mix)
+# SPACE off; LFO's five tabs plain
 expect sproom 0
 expect sp2 60
 pg LEVELS
-card K1 BREAK=55%
-card K2 KICK=100%
-card K3 DRUMS=100%
+card K1 BREAK=100%
+card K2 KICK=80%
+card K3 DRUMS=80%
 card K4 FX=100%
 pg BRK_MIX
 card K1 KICK=0.0_DB
-card K2 SNARE=+6.0_DB
+card K2 SNARE=0.0_DB
 card K3 HAT=0.0_DB
-card K4 WHEN=ON_5+13
+card K4 WHEN=OFF
 pg DUCK
-card K1 DUCK=32%
-card K2 RELEASE=52MS
-card K3 TAKES=NO_SNARE
+card K1 DUCK=OFF
+card K2 RELEASE=75MS
+card K3 TAKES=BREAK
 pg CROSS
-card K1 AMOUNT=20%
-card K2 LENGTH=200_MS
-card K3 RETURN=200_MS
-card K4 WHEN=BRK_MIX
+card K1 AMOUNT=OFF
+card K2 LENGTH=30_MS
+card K3 RETURN=20_MS
+card K4 WHEN=SNARE
 pg MASTER
 card K1 COMP=OFF
 card K2 MAX_OUT=-3_DB
-card K3 FILTERS=SMOOTH
+card K3 FILTERS=CLASSIC
 card K4 RESO=0%
 tap HOME
 wait 300
-# key 9 ARP LO-FI; KICK KEYS REPLACE on BASE
+# key 9 RANDOM, the last KICK; KICK KEYS REPLACE on BASE
 go BLACK
 wait 200
 turn K2 8 20
 wait 200
 expect bk_key 8
-expect bk_arpfx 4
+card K3 FUNCTION=RANDOM
 expect kkmode 1
 expect kksel 0
-# key 9's effect, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
+# key 9's function, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
 # FM-1 again (in the simulator without LOAF_FRESH too)
-turn K4 3 10
+turn K3 2 10
 wait 200
-expect bk_arpfx 7
 card K1 LAYOUT=YOURS
 go KICKS
 wait 200
@@ -136,7 +131,7 @@ wait 100
 turn PRESET 2 10
 wait 200
 expect fx_focus 0
-expect fx_type 10   # (MAGIC EQ)
+expect fx_type 10   # (EQ)
 go BLACK
 wait 100
 turn K1 -2 10
@@ -145,10 +140,10 @@ expect bk_pre 0
 # KICK 3, 12 and the one playing made others, too
 mkmake 3 2+2
 mkmake 12 1+1
-mkmake 14 5+6
+mkmake 4 5+6
 memhash other 3
 memhash other 12
-memhash other 14
+memhash other 4
 wait 200
 go RESET
 wait 200
@@ -177,20 +172,20 @@ wait 200
 expect bk_pre 2
 expect kkmode 1
 expect kksel 0
-expect chaos 40
-expect chsw 0
+expect chaos 0
+expect chsw 1   # (no CHS key: nothing holds it)
 go BLACK
 wait 200
 card K1 LAYOUT=LOAF
 turn K2 -12 10
 turn K2 8 20
 wait 200
-expect bk_arpfx 4
+card K3 FUNCTION=RANDOM
 expect tut 254
 expect pattern 0
 expect lane_kick 0
 expect patall 0
-expect kslot 13
+expect kslot 3
 memhash same 1
 memhash same 2
 memhash same 3

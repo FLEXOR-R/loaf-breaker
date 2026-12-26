@@ -5,7 +5,7 @@
 wait 4200
 press HOME
 wait 20
-turn SELECT 3 40
+turn SELECT 2 40
 release HOME
 wait 200
 at SPLIT

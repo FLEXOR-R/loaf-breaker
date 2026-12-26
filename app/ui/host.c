@@ -38,8 +38,8 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
  * comment: two branches that each add one merge by themselves */
 static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     mo_cmd, pg_cmd, ed_cmd,
-    /* HOME: PERFORM, KICKS, ROLLS, BRK SEQ */
-    home_cmd, ro_cmd,
+    /* HOME: PERFORM, KICKS, BRK SEQ */
+    home_cmd,
     /* SEQ */
     sq_cmd,
     /* ENV, what every page has */
@@ -66,8 +66,8 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
 };
 static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
-    /* HOME: PERFORM, KICKS, ROLLS, BRK SEQ */
-    home_probe, ro_probe,
+    /* HOME: PERFORM, KICKS, BRK SEQ */
+    home_probe,
     /* SEQ */
     sq_probe,
     /* ENV, what every page has */
@@ -436,8 +436,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         static const struct {
             const char *w;
             uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN) */
-        } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0}, {"ROLLS", R_RO, 0, 0}, {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
-                  {"PATTERN", R_SQ, 0, 1}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
+        } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0}, {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
+                  {"PATTERN", R_SQ, 0, 1}, {"SQ_KICK", R_SQ + 1, 0, 0}, {"SQ_SNARE", R_SQ + 2, 0, 0}, {"SQ_HAT", R_SQ + 3, 0, 0}, {"SQ_CLAP", R_SQ + 4, 0, 0}, {"SQ_BREAK", R_SQ + 5, 0, 0}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
                   {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
                   {"LEVELS", R_LV, 0, 0}, {"BRK_MIX", R_BX, 0, 0}, {"DUCK", R_DK, 0, 0}, {"CROSS", R_CR, 0, 0}, {"MASTER", R_MA, 0, 0},
                   {"MIDI", R_SY, 0, 0}, {"SETUP", R_SU, 0, 0}, {"SCREEN", R_SC, 0, 0}, {"RESET", R_RS, 0, 0},
@@ -1431,9 +1431,9 @@ int app_expect(const char *what, int *got)
 #endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
-    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 10 ROLLS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS; 0 not HOME; the
+    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS; 0 not HOME; the
                                           * button of the page x 10 + 1: 1 HOME, 2 SEQ, 3 ENV, 4 LFO, 5 GLO, 6 ARP; 0 EDIT, FX) */
-        static const uint8_t HT[R_CH + 1] = {1u, 9u, 10u, 3u, 8u, 5u}, DM[6] = {B_HOME, B_SEQ, B_ENV, B_LFO, B_GLO, B_ARP};
+        static const uint8_t HT[5] = {1u, 9u, 3u, 8u, 5u}, DM[6] = {B_HOME, B_SEQ, B_ENV, B_LFO, B_GLO, B_ARP};
         uint32_t r = pg_row();
         v[387] = r <= R_CH ? HT[r] : 0;
         for (v[391] = 0, i = 0; r < ROWS && i < 6u; i++)

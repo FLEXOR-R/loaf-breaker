@@ -46,7 +46,7 @@ for (const b of ["HOME", "EDIT", "EDIT", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP
   }
 }
 // 2. their other names
-note(await go("tap SEQ\nturn SELECT -1\nkey w0 down\nwait 400"), "SEQ › PATTERN › STEPS HELD"); await go("key w0 up");                 // (the lane it is on: the drums', or the kick)
+note(await go("tap SEQ\ngo PATTERN\nkey w0 down\nwait 400"), "SEQ › PATTERN › STEPS HELD"); await go("key w0 up");                 // (the lane it is on: the drums', or the kick)
 for (let i = 0, had = new Set(); i < 14; i++) {
   const m = await go("turn ALGO 1"), r = at(m); if (/ › (P|BRK)$/.test(r) || had.has(m.words[0])) continue;
   had.add(m.words[0]); note(await go("key w1 down\nwait 300"), "SEQ › PATTERN › STEPS HELD"); await go("key w1 up");
