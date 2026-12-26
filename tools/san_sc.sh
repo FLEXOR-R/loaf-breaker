@@ -28,7 +28,7 @@ a=()
 for x in "\$@"; do
     case \$x in */host/plat_host.c) a+=("$T/$O/plat_host.c" "-I\$(dirname "\$x")") ;; *) a+=("\$x") ;; esac
 done
-exec cc "\${a[@]}" -fsanitize=address,undefined -fno-sanitize-recover=address -g -fno-omit-frame-pointer
+exec cc "\${a[@]}" '-DLOAF_VERSION="1.0.100 NEW 100"' -fsanitize=address,undefined -fno-sanitize-recover=address -g -fno-omit-frame-pointer
 EOF
     chmod +x "$O/cc"
     CC="$T/$O/cc" nice ./build.sh --host > "$O/build.log" 2>&1 || { tail -5 "$O/build.log"; exit 2; }
@@ -46,6 +46,10 @@ one() {                                  # NAME [VAR=VALUE ..]
 export -f one
 printf '%s\n' "$L0" | xargs -P "$J" -d '\n' -I{} bash -c 'one {}'
 rm -rf "$O/o"
+# (26 Dec 2026) breaks of one's own and a long name for the version (above): SETUP's line ran past its place with both, a crash on the FM-1
+mkdir -p app/build/scenarios
+if HOST_BIN="$H" sh tests/custom_break.sh > "$O/custom_break.log" 2>&1; then x=0; else x=9; fi
+echo "custom_break $x $(cat "$O/custom_break.log" app/build/custom/run.log | grep -c 'ERROR: AddressSanitizer') $(grep -c 'runtime error' app/build/custom/run.log)" >> "$O/_res"
 awk '{n++; if ($2 > 1) c = c " " $1 "(" $2 ")"; if ($3) a = a " " $1; if ($4) u = u " " $1}
      END {printf "san_sc: %d scenarios; address:%s; undefined:%s; crashed:%s\n", n, a ? a : " none", u ? u : " none", c ? c : " none"
           exit a || u || c ? 1 : 0}' "$O/_res" > "$O/_said"

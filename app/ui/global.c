@@ -256,7 +256,8 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
     static const uint8_t BK_AFTER[11] = {0u, 1u, 2u, 4u, 5u, 7u, 8u, 9u, 11u, 12u, 14u};   /* (F3 up: the black keys between the white) */
     uint32_t p = pg_part(), s, j, ex = (uint32_t)ext_active();
     int32_t x, y;
-    char t[40];
+    char t[sizeof GL_VER + sizeof CH_VERSION + 40u];   /* (SETUP's line, the longest: ": 12 BREAKS, 12 OF YOURS", whatever the version is
+                                          * called; 26 Dec 2026: 40 letters, a TEST's name and breaks of one's own: written past it, a crash) */
     for (s = 0; s < 3u; s++) {
         cv_begin(240, s < 2u ? 60u : 28u, C_BLACK);
         cv_oy = -(int32_t)s * 60;
@@ -295,7 +296,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 cv_rect(x, GL_Y + 45, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
             }
         } else if (p == 1u) {
-            cv_frame(2, 2, 236, 118, C_GRAY);
+            cv_frame(2, 2, 236, 116, C_GRAY);
             cv_rect(73, 9, 55, 46, C_BLOCK);
             for (j = 0; j < 8u; j++)     /* (SELECT, PRESETS .. at its left, K1 to K4) */
                 cv_rect(j < 4u ? 24 + (int32_t)(j & 1u) * 25 : 145 + (int32_t)(j - 4u) * 24, j < 4u ? 13 + (int32_t)(j >> 1) * 21 : 13, 10, 10, C_GRAY);
@@ -313,14 +314,14 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             num_cat((int32_t)n_bank, t);
             text_cat(t, " BREAKS");
             if (n_user) {
-                text_cat(t, " AND ");
+                text_cat(t, ", ");
                 num_cat((int32_t)n_user, t);
                 text_cat(t, " OF YOURS");
             }
 #if defined(LB_BIG) && LB_BIG
             cv_text(4, 128, &FONT_XS, t, C_GRAY);
 #else
-            cv_text(4, 122, &FONT_XS, t, C_GRAY);
+            cv_text(4, 118, &FONT_XS, t, C_GRAY);
             gl_two(131, GL_RECM, RM_NAME, rec_bk());
 #endif
         } else {

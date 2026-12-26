@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 19** (26 Dec 2026, FLEXOR: "Je vais dans Setup à droite et de suite ça crash", with a photo of the crash screen): GLO › SETUP crashed at once on an FM-1 with breaks of the player's own, both
+  versions, since the line "VERSION ..: 5 BREAKS AND 3 OF YOURS" is there: 46 letters with a TEST's name in a place of 40 (`gl_draw`), so the registers it gives back were spoiled. 1.0.0's name would have
+  fitted by one letter. The place now follows the version's name; the line is shorter (", 3 OF YOURS"), 4 px higher, clear of REC MODE's boxes. No test had both a real name and own breaks: tools/san_sc.sh
+  builds with a long name and plays tests/custom_break.sh too, which opens SETUP. *Reading the red screen*: vec, pc, emu, dbg, rets; build each version told to FLEXOR and look pc and rets up in its
+  objdump: rets must follow a call (here `lcd_data` after `lcd_sync`, pc in the page loop just after the door's draw: the public VERSION 17).
 - **VERSION 18** (26 Dec 2026, FLEXOR's dump on a new FM-1): the tutorial's GLO question and reminder out, EDIT plays nothing by itself (ui.md); FX's slots empty as new, tabs FX1 to FX4 (mix-fx.md); X2 X4 TRI while held, REVERSE's arrows without
   their black box (keys.md); TRACKS stay out (seq-song.md).
 - **VERSION 17** (26 Dec 2026): the tiles of the lit white keys a little lighter: KICKS (everybody, kick-keys.md), TRICKS (the BLACK, custom.md).

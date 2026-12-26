@@ -60,6 +60,15 @@ expect n_breaks 8
 expect brk 7
 #six expect p_brk5 9
 shot cu_loaded.png
+# (26 Dec 2026, FLEXOR: a crash as GLO's SETUP opened: its line, the version and the breaks of one's own, longer than its place)
+tap GLO
+wait 300
+turn SELECT 1
+wait 600
+at SETUP
+shot cu_setup.png
+tap HOME
+wait 300
 tap PLAY
 wait 1500
 expect peak_db_min -30
@@ -198,7 +207,7 @@ open(p, "w").write(s)
 P2
 sed -i "1,/^sysex_out\$/s|^sysex_out\$|sysex_log $PWD/$O/out.syx\nsysex_out|" "$O/custom.txt"   # (the first one: the others only empty the script's frames)
 rm -f "$O/out.syx"
-app/build/host/loaf-breaker_host "$O/custom.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
+"${HOST_BIN:-app/build/host/loaf-breaker_host}" "$O/custom.txt" app/build/scenarios > "$O/run.log" 2>&1 || { grep -E "FAIL|host:" "$O/run.log"; exit 1; }
 grep -E "FAIL|host:" "$O/run.log" || true
 python3 - "$O/out.syx" "$O/bank.bin" "$O/bank1.bin" <<'P'
 import sys
