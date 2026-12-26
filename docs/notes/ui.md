@@ -277,7 +277,8 @@
   line LOST? GLO: QUIT THE TUTORIAL every other 2 s (`tut_lost_now`), GLO blinking. Scenario tutaway (tu_lost_a/b.png).
 - Skins (0.237, FLEXOR's for 1.0): 24 in common.c (SKIN_NAME, SKIN_RGB; picked and named on the artifacts
   https://claude.ai/artifact/QpXSifxqofMdzMw1AM23yr, .../KuYXSJbwFsLJJUTTZRCUU6, .../PZo1tMVjmi2HcoLLJtY3tV), RED
-  (SKIN_DEFAULT 10; CHOPPAH 0.237-0.239) to start; names in full (0.239: a foot value wider than 54 px is drawn in FONT_T, 2 px left;
+  (SKIN_DEFAULT 10) to start; the third is AMBER again (26 Dec 2026, VERSION 15, FLEXOR: "Enlève le nom du skin choppah, remplace le par amber et supprime toute référence de choppah dans loaf breaker a part a l'allumage";
+  its name was CHOPPAH from 0.237 to 0.9.138): on the FM-1's screen that name is on the start screen alone, BASED ON CHOPPAH (screen.c), and the old layout's card says LOAF 1 (keys.md); names in full (0.239: a foot value wider than 54 px is drawn in FONT_T, 2 px left;
   BREADCRUMBZ, 11 letters, is the widest that fits); set.skin
   carries SKIN_NEW (bit 7), an older save's 0..17 mapped by SKIN_OLD; read it with `skin_idx()`. SETUP shows two rows
   of twelve swatches.

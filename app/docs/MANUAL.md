@@ -336,9 +336,9 @@ its settings**, framed white, on any page; the page goes on behind. A key that c
 
 | Key | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | OCT− | OCT+ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | R8 | R16 | R32 | REV | FRZ | HLF | VNL | GAT | RND | FLT | KIL | pitch − | pitch + |
+| | R8 | R16 | R32 | REV | DUB | HLF | GAT | RND | ARP (DIVE) | VNL | KIL | pitch − | pitch + |
 
-CHOPPAH's, with the kick's switch on the last one: **KIL, a press and the kick is out, another and it is back**. They are yours to change on
+The layout is called LOAF. The kick's switch is on the last one: **KIL, a press and the kick is out, another and it is back**. They are yours to change on
 **ARP › KEYS** (§6), from the forty-four below, and each key can have a second function with SEL held. An FM-1 that played LOAF BREAKER before
 keeps its own.
 
@@ -438,7 +438,7 @@ and it plays what the layer shown gives it, so you hear what you choose.
 
 LOAF's are R8 R16 R32 REV DUB HLF GAT RND ARP VNL KIL, FLEXOR's R8 R16 R32 ARP ARP TRI X4 X2 GAT DUB KIL (DIVE, RISE), nothing with SEL nor REC on
 either. Change one and YOURS starts as its copy; GLO › RESET ›
-KEYS AND KNOBS brings LOAF back. An FM-1 that was on CHOPPAH, or on the FLEXOR of before (FLEXOR 1), stays on it until you turn LAYOUT.
+KEYS AND KNOBS brings LOAF back. An FM-1 that had the keys of before (LOAF 1, FLEXOR 1) stays on them until you turn LAYOUT.
 
 ### KNOBS
 
@@ -1063,7 +1063,7 @@ Save nothing there, AUTO SAVE off, and all of it is back when you update again. 
 **A backup on another LOAF BREAKER.** Breaks are saved by their number: where other breaks are built in, a CUSTOM build say, the patterns,
 the drops and the splits call other ones. The Backup page says it before it restores; the file keeps everything.
 
-**Another firmware's save.** LOAF BREAKER knows its own. After CHOPPAH, say, which writes in the same places, it starts as new, says
+**Another firmware's save.** LOAF BREAKER knows its own. After another one, which may write in the same places, it starts as new, says
 ANOTHER FIRMWARE'S SAVE, and your next SAVE makes the memory its own again.
 
 ---

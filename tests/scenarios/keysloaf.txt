@@ -365,10 +365,10 @@ turn K2 9 5
 wait 20
 yours other
 # CHOPPAH (26 Dec 2026, FLEXOR: "tu peux enlever le layout Chopa ... À la place, on met le layout l'autre"): off the wheel; an FM-1 saved on it keeps
-# its eleven, DUB on the last, after a restart too, and the card's name; a detent, either way, leaves it for LOAF and it isn't met again
+# its eleven, DUB on the last, after a restart too, its card LOAF 1; a detent, either way, leaves it for LOAF and it isn't met again
 bklay 0
 wait 60
-card K1 LAYOUT=CHOPPAH
+card K1 LAYOUT=LOAF_1
 tap SAVE
 wait 1500
 reboot
@@ -376,7 +376,7 @@ wait 4200
 go BLACK
 wait 100
 expect bk_pre 0
-card K1 LAYOUT=CHOPPAH
+card K1 LAYOUT=LOAF_1
 turn K2 20 5
 wait 20
 card K3 FUNCTION=DUB

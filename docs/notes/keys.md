@@ -12,6 +12,7 @@
 - **X2 X4 TRI LEFT ARP'S EFFECTS** (26 Dec 2026, FLEXOR: "il ne faut plus qu'ils soient dans les ARP FX et qu'ils soient remplacés par 3 ARP FX différents"; no second page: "la place c'est quelque chose donc ... on va affiner la première"): white keys 14-16 are OCTAVE,
   SMASH, LOW CUT (mix-fx.md). Black keys still. ARPR_TAG 0x7E; a save of before (0x7D): an ARP key that had one is that function's own key from the first start, on each layer that had it (ovl.c `ovl_kick_out`; scenario keysloaf's end, `arpold`), a MOTION's not looked at
   ("dans une motion, on s'en fout").
+- **The layout of before is called LOAF 1 on the card** (26 Dec 2026, VERSION 15: no CHOPPAH on the screen but at power-on, ui.md), as FLEXOR 1 is FLEXOR's of before: place 0, off the wheel, its keys and its saves the same.
 - **LAYOUT: LOAF, FLEXOR, YOURS; CHOPPAH IS OFF THE WHEEL** (26 Dec 2026, VERSION 14, FLEXOR: "tu peux enlever le layout Chopa, tu peux le supprimer. À la place, on met le layout l'autre, qui sera le layout de
   départ et de base, quoi. Et puis, on va affiner tout ça tout doucement"). LOAF is a place of its own now, `BKP_LOAF` 3 (saved in bk[1]; 0.9.137 reads it as CHOPPAH), its eleven BK_LAY's third row (`bk_lay(p)`), read only; YOURS says YOURS,
   LOAF's keys in it or not. A new FM-1 and RESET, KEYS AND KNOBS: LOAF, YOURS starting as its copy. The wheel is ovl.c `KY_W`. **An FM-1 saved on CHOPPAH (0.9.137's start, so most players) keeps it**: DUB on the last, its card CHOPPAH, until
