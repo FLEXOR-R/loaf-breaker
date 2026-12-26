@@ -292,26 +292,9 @@ def backup(site):
 ATELIER_HTML = """<h1>Atelier</h1>
   <p class="atlead">Installe n'importe quel LOAF BREAKER : la TEST du moment, une ancienne version, un firmware fait sur une
   branche. Page secrète : dans aucun menu, ni dans les moteurs de recherche.</p>
-  <div class="atcustom atc-next">
-    <p><strong><span class="atdot" style="background:#3fd6a4"></span>Le nouveau LOAF BREAKER</strong> (en essai, fait pour
-      ta FM-1 : tes sept breaks, et ta sauvegarde y joue) : <span id="atcinfo-next">recherche…</span></p>
-    <p><button type="button" id="atcload-next" disabled>Charger pour installer</button>
-      <button type="button" id="atcdown-next" disabled>Télécharger le .fwsc</button></p>
-    <p>Mets-le sur une seule de tes deux FM-1, après un <a href="../backup/">backup</a>. Pour revenir en arrière : ta
-      CUSTOM BLACK, plus bas.</p>
-  </div>
-  <div class="atcustom atc-pub">
-    <p><strong><span class="atdot" style="background:#ffd23f"></span>Le nouveau LOAF BREAKER, version publique</strong>
-      (en essai, pas encore publiée : ce que les joueurs auront) : <span id="atcinfo-pub">recherche…</span></p>
-    <p><button type="button" id="atcload-pub" disabled>Charger pour installer</button>
-      <button type="button" id="atcdown-pub" disabled>Télécharger le .fwsc</button></p>
-    <p>Elle a la snare, le hat et le clap, et les breaks de tout le monde à la place des tiens : tes splits et tes patterns
-      peuvent y jouer d'autres breaks. Fais un <a href="../backup/">backup</a> avant. Pour revenir en arrière : une carte
-      BLACK, puis ton backup.</p>
-  </div>
   <div class="atcustom atc-black">
-    <p><strong><span class="atdot" style="background:#000"></span>Ta CUSTOM BLACK</strong> (la FM-1 noire) :
-      <span id="atcinfo-black">recherche…</span></p>
+    <p><strong><span class="atdot" style="background:#000"></span>Ta CUSTOM BLACK</strong> (le nouveau LOAF BREAKER,
+      version custom : tes sept breaks, TRICKS, les LAB des drums) : <span id="atcinfo-black">recherche…</span></p>
     <p><button type="button" id="atcload-black" disabled>Charger pour installer</button>
       <button type="button" id="atcdown-black" disabled>Télécharger le .fwsc</button></p>
     <p><label class="atauto"><input type="checkbox" id="atcauto-black"> Après l'installation, ouvrir la page BREAKS
@@ -319,15 +302,13 @@ ATELIER_HTML = """<h1>Atelier</h1>
     <p>Une fois installée, <strong>ses breaks en mémoire</strong> :
       <a href="../breaks/#custom-black">la page BREAKS en mode CUSTOM BLACK</a>, connecte la FM-1 noire et appuie sur Send.</p>
   </div>
-  <div class="atcustom atc-orange">
-    <p><strong><span class="atdot" style="background:#ff8a1f"></span>Ta CUSTOM ORANGE</strong> (la FM-1 orange) :
-      <span id="atcinfo-orange">recherche…</span></p>
-    <p><button type="button" id="atcload-orange" disabled>Charger pour installer</button>
-      <button type="button" id="atcdown-orange" disabled>Télécharger le .fwsc</button></p>
-    <p><label class="atauto"><input type="checkbox" id="atcauto-orange"> Après l'installation, ouvrir la page BREAKS
-      (elle trouve la FM-1 et te demande de confirmer l'envoi de tes breaks en mémoire)</label></p>
-    <p>Une fois installée, <strong>ses breaks en mémoire</strong> :
-      <a href="../breaks/#custom-orange">la page BREAKS en mode CUSTOM ORANGE</a>, connecte la FM-1 orange et appuie sur Send.</p>
+  <div class="atcustom atc-pub">
+    <p><strong><span class="atdot" style="background:#ffd23f"></span>La prochaine version publique</strong>
+      (en essai : ce que les joueurs auront à la prochaine sortie) : <span id="atcinfo-pub">recherche…</span></p>
+    <p><button type="button" id="atcload-pub" disabled>Charger pour installer</button>
+      <button type="button" id="atcdown-pub" disabled>Télécharger le .fwsc</button></p>
+    <p>La version déjà sortie est sur <a href="../install/">Install</a>. Elle a les breaks de tout le monde à la place des
+      tiens : tes splits et tes patterns peuvent y jouer d'autres breaks. Fais un <a href="../backup/">backup</a> avant.</p>
   </div>
   <div class="atcustom atc-kicker">
     <p><strong><span class="atdot" style="background:#ff4848"></span>LOAF KICKER</strong> (ta machine à kick, sur sa
@@ -358,12 +339,11 @@ ATELIER_HTML = """<h1>Atelier</h1>
     <li><strong>Une branche à toi</strong> : pousse-la en <code>perso/un-nom</code> (ou Actions › LOAF BREAKER › Run
       workflow sur ta branche) : un brouillon « LOAF BREAKER PERSO un-nom » arrive dans
       <a data-at="/releases" target="_blank" rel="noopener">Releases</a>.</li>
-    <li><strong>Le nouveau LOAF BREAKER</strong> : le premier cadre (<code>perso/next-black</code>), ou le brouillon
-      « LOAF BREAKER PERSO next-black » ; la version publique : le deuxième cadre (<code>perso/next</code>), ou le brouillon
-      « LOAF BREAKER PERSO next ».</li>
-    <li><strong>Tes CUSTOM</strong> : leurs deux cadres ci-dessus (les dernières builds de <code>perso/custom-black</code> et
-      <code>perso/custom-orange</code>), ou <a data-at="/releases" target="_blank" rel="noopener">Releases</a>, les
-      brouillons « LOAF BREAKER PERSO custom-black » et « custom-orange » (connecté à GitHub).</li>
+    <li><strong>Ta CUSTOM BLACK</strong> : le premier cadre (<code>perso/next-black</code>), ou le brouillon
+      « LOAF BREAKER PERSO next-black » ; la prochaine version publique : le deuxième cadre (<code>perso/next</code>), ou
+      le brouillon « LOAF BREAKER PERSO next ».</li>
+    <li><strong>La CUSTOM BLACK d'avant</strong> (0.9.138) : <a data-at="/releases" target="_blank" rel="noopener">Releases</a>,
+      le brouillon « LOAF BREAKER PERSO custom-black » (connecté à GitHub).</li>
     <li><strong>LOAF KICKER et LOAF BREAKER BREAK</strong> : leurs cadres ci-dessus (<code>perso/kicker</code>,
       <code>perso/break</code>), ou les brouillons « LOAF BREAKER PERSO kicker » et « break ».</li>
     <li><strong>LOAF BREAKER GK</strong> : son cadre ci-dessus (<code>perso/custom-gabberkix</code>, ses sources GPL-3.0
@@ -382,9 +362,7 @@ ATELIER_CSS = """<style>
 .atcustom { border: 2px solid currentColor; border-radius: 10px; padding: 14px 16px; margin: 18px 0; }
 .atcustom p { margin: 6px 0; }
 .atcustom button { margin: 4px 8px 4px 0; }
-.atc-orange { border-color: #ff8a1f; }
 .atc-gk { border-color: #b46cff; }
-.atc-next { border-color: #3fd6a4; }
 .atc-pub { border-color: #ffd23f; }
 .atdot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px;
   border: 1px solid #5a5550; }

@@ -72,9 +72,7 @@ document.querySelectorAll("a[data-at]").forEach((a) => { a.href = AT_REPO + a.da
 /* (14 Dec 2026, FLEXOR: "pouvoir télécharger le dernier build custom depuis la page atelier"): loaf.yml puts each
    CUSTOM build on its own branch (one commit: loaf-breaker-custom.fwsc and custom.json, its version, date and commit);
    read here at the branch's commit (the API), so raw's cache never serves an older one, else by name.
-   (16 Dec 2026, FLEXOR: "j'ai 2 machines ... custom 1 c'est custom black et custom 2 c'est custom orange"): two cards,
-   perso/custom-black -> custom-build-black, perso/custom-orange -> custom-build-orange (BLACK falls back on
-   custom-build, perso/custom's, until its first build). */
+   (A card a build: AT_CU, below.) */
 const AT_RAW = "https://raw.githubusercontent.com/FLEXOR-R/loaf-breaker/";
 /* (16 Dec 2026, FLEXOR: "sur l'atelier ... que ça me mette tous les breaks que j'ai choisis en firmware et en mémoire et
    qu'il n'y ait aucun problème et que ce soit fluide"): a CUSTOM installed from its card, the installer's after hook
@@ -90,17 +88,15 @@ const atAfter = async (midi, ui) => {
 };
 if (APP) { const own = APP.after; APP.after = async (m, u, st) => { if (own) await own(m, u, st); await atAfter(m, u); }; }
 else APP = { after: atAfter };          /* (a site without install_app: site_style.py made it a let) */
-const AT_CU = { black: ["custom-build-black", "custom-build"], orange: ["custom-build-orange"],
-                kicker: ["custom-build-kicker"], break: ["custom-build-break"],
-                next: ["custom-build-next-black"],   /* (24 Dec 2026, FLEXOR: "J'ai besoin que tu mettes la dernière
-                                           version sur l'atelier": the next LOAF BREAKER for their FM-1, perso/next-black) */
+const AT_CU = { black: ["custom-build-next-black"],   /* (26 Dec 2026, FLEXOR, the 1.0 out: "Tu remplaces la custom black par ... le nouveau ...
+                                           version custom. Tu supprimes la custom orange": the BLACK's card is perso/next-black's; the card "le nouveau LOAF
+                                           BREAKER", its own until then, and the ORANGE's are gone, their branches stay) */
+                kicker: ["custom-build-kicker"], break: ["custom-build-break"],   /* (18 Dec 2026: FLEXOR's two live editions, no breaks in memory to send) */
                 pub: ["custom-build-next"],   /* (25 Dec 2026, FLEXOR: "mets moi une nouvelle carte pour la version destinée
                                            au public": the same for everybody, perso/next, what "publie" would put out) */
                 gk: ["custom-build-gabberkix"] };   /* (20 Dec 2026, FLEXOR: "met la version gabberkix sur l'atelier,
-                                           nommée loaf breaker GK": perso/custom-gabberkix, GPL-3.0) */   /* (18 Dec 2026: FLEXOR's two live
-                                           editions, LOAF KICKER and LOAF BREAKER BREAK, no breaks in memory to send) */
-const AT_NM = { black: "CUSTOM BLACK", orange: "CUSTOM ORANGE", kicker: "LOAF KICKER", break: "LOAF BREAKER BREAK",
-                gk: "LOAF BREAKER GK", next: "Nouvelle version BLACK", pub: "Nouvelle version publique" };
+                                           nommée loaf breaker GK": perso/custom-gabberkix, GPL-3.0) */
+const AT_NM = { black: "CUSTOM BLACK", kicker: "LOAF KICKER", break: "LOAF BREAKER BREAK", gk: "LOAF BREAKER GK", pub: "Prochaine version publique" };
 const atCu = {};
 async function atCustomFile(k) {
   const c = atCu[k];
