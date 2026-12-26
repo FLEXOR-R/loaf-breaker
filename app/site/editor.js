@@ -1756,9 +1756,11 @@ async function goTab(i) {
   pin = null;
   if (M.dom === "LIVE") {                    /* (HOME's SELECT is the tempo: HOME held + SELECT its tabs. The FM-1 of before goes
                                                       * round them in an order of its own, not the row's: one by one until it is there) */
-    const t = M.tabs[i];
+    const t = M.tabs[i], there = async (f) => { for (let k = 0; k < 12 && M && !f(); k++) { await sleep(50); await pollModel(true); } };   /* (a late answer is
+                                                       * waited for: one more turn for it went a tab too far) */
     await hold(B.HOME, 1); await sleep(40);
-    for (let n = 0; n < 9 && M && M.tabs[M.on] !== t; n++) { await turnEnc(EN.SELECT, 1); await sleep(50); await pollModel(true); }
+    if (NOW) { await turnEnc(EN.SELECT, d); await there(() => M.tabs[M.on] === t); }
+    else for (let n = 0; n < 9 && M && M.tabs[M.on] !== t; n++) { const was = M.on; await turnEnc(EN.SELECT, 1); await there(() => M.on !== was); }
     await hold(B.HOME, 0);
   } else await turnEnc(EN.SELECT, d);
   soon(60);

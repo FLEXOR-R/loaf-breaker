@@ -135,8 +135,16 @@ if (NOW) {
       if (["CHAOS", "SPLIT", "DROP", "KEYS", "LEVELS", "SETUP"].includes(t)) await shot(`studio_${t.toLowerCase()}.png`);
     }
   }
+  // HOME's tabs, clicked one after the other with nothing waited for between two: each one reached (26 Dec 2026: 15 of 40 went elsewhere)
+  await cat("HOME"); await until(() => document.getElementById("crumb").textContent.startsWith("HOME"));
+  const lost = [];
+  for (const t of ["PERFORM", "CHAOS", "BRK SEQ", "SPLIT", "ROLLS", "KICKS", "CHAOS", "SPLIT", "PERFORM", "BRK SEQ", "ROLLS", "KICKS"]) {
+    await tab(t);
+    if (!(await until((x) => document.getElementById("crumb").textContent.startsWith("HOME / " + x), t, 3000))) lost.push(t);
+  }
+  check(!lost.length, `HOME: twelve tabs clicked in a row, each one there (${lost.join(", ")})`);
   // HOME's own
-  await cat("HOME"); await tab("BRK SEQ"); await until(() => document.querySelectorAll(".bqgrid .lane").length === 5); await quiet();
+  await tab("BRK SEQ"); await until(() => document.querySelectorAll(".bqgrid .lane").length === 5); await quiet();
   check((await count(".bqgrid .lane")) === 5, "BRK SEQ: its five lanes");
   const on0 = await count(".bqgrid .bs.on");
   await page.click('.bqgrid .bs[data-l="1"][data-s="2"]');

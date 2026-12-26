@@ -19,6 +19,10 @@
   RATIO and times, KICK SWITCH, the drums THRU the chain); the number asked says which page answers a knob (a drum's, or 64 and over: ui/page.h's door;
   the others the page of before), never what is on the screen; raw numbers, their words in the page's own table (tools/studio_opts.py makes
   app/site/editor_opts.js: OPTS for the older firmwares, OPTN for this one). The effect in hand moves along the chain by knob 6. 104 bytes of the FM-1's.
+- **A tab clicked is the one reached, however late the FM-1 answers** (26 Dec 2026, found by the whole check run while the computer had other work): HOME's tabs are HOME held + SELECT, turned one by one with a look
+  50 ms after each, and a look taken while another was still out was no look at all: one turn too many, 15 clicks of 40 on another tab when they followed each other quickly. editor.js `goTab`: on this firmware the
+  whole way at once, on those before one by one, and either way asked again until the FM-1 is there (`there`, 0.6 s at most): 0 of 40, in 0.22 s instead of 0.55. studio_page.mjs clicks twelve in a row. The rule: after a
+  press or a turn, wait for what it changes (`tapGo`, `there`), never for a time.
 - **One page for three firmwares**: editor.js asks and shows what each says; editor_now.js (new) holds the pages of this one, the eight buttons, their tabs,
   the P row, MORE, SPLIT with its B LEVEL, the 64 patterns and MOTION pinned beside the FM-1's own; a firmware of before (no 0xC5, or BEGINNER in it) gets the
   pages it had. A card turned only from the Studio has a dashed border and says ONLY FROM THE STUDIO. Every word that comes from the FM-1 goes in as text.
