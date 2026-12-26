@@ -4,15 +4,12 @@ LOAF BREAKER turns the M-VAVE FM-1 into a hardcore kick synthesizer powerhouse a
 Built for hardcore, gabber, terror and speedcore: shape a heavy kick from its attack to its tail, with its own synth,
 DISTO and SCREAM distortion, its own effects and twenty kick memories, and bend it live from the knobs. Chop a break on
 the white keys, throw effects with the black keys, write the kick, snare, hat and clap step by step, give each pattern
-its own kick and break, and chain them into a set with builds and drops. A new FM-1 starts with eight tracks; its screen
-says what to try.
-
-> Work in progress
+its own kick and break, and chain them into a set with builds and drops. A new FM-1 offers a tutorial, twelve short steps while it plays.
 
 ![LOAF BREAKER playing: the break on top, the mix scrolling in under it](manual/img/home-perform.png "Playing")
 ![The kick, as it sounds, its four knobs under it](manual/img/kick-preset.png "The kick")
 
-Version {{VERSION}} (beta). Installing is at your own risk; the installer can put M-VAVE's own firmware back. Six breaks, 2 bars
+Version {{VERSION}}. Installing is at your own risk; the installer can put M-VAVE's own firmware back. Six breaks, 2 bars
 each: AMEN10 135, TOASPC 175, BANGPHS 155, FOCUZ 175, AMEN14 175, POLYCHR 190. Five to seven of your own after them: [Breaks](breaks/), the library's breaks to hear, or a sample of yours.
 
 - [**VST**](vst/) **New: LOAF BREAKER on the computer**, a plugin for your DAW (Windows and Mac): the same firmware with real menus, a full sequencer, 134 breaks in CD quality, a kick library and your FM-1 managed from it.

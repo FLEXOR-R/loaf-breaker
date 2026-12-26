@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **1.0.0: "Allez, vas-y, publie, c'est bon"** (FLEXOR, 26 Dec 2026, 17:40 UTC), and "il faut que tu mettes à jour très consciencieusement et en profondeur le manuel, le GitHub, et que tu
+  mettes à jour ... la description sur le [Firmware Hub] et que tu t'occupes de tout ce qui gravite autour en faisant un scan complet". Read whole before the push: the manual, README, the site's pages, the hub's card, the
+  release's text. Out of date and written again: README's "work in progress" paragraph (1.0 is out, how to update, where to say a bug), its SEQ row, its engine's files; landing.md ("beta", "eight tracks"); docs/FLASHING.md
+  (CHOPPAH's until then); vst.html (MB DRIVE, gone since 0.9.129; the VST 0.9.136 and an FM-1 on 1.0, said there and in the manual's chapter 14); fm1.toml's tagline and description; fmhub.json's `what`; the 63 pictures.
+  The hub reads fmhub.json on `loaf` every three hours; a 0.x number wore its beta tag, 1.0.0 doesn't. **GitHub's own description line and topics can't be changed from a session (403)**: FLEXOR's to paste.
+  README's pictures say the version: write app/loaf_version.h (git-ignored), ./build.sh --host, site_shots.sh, take it out.
 - **THE RELEASE OF THE NEW ONE, MADE READY** (25 Dec 2026, late evening, FLEXOR: "Ok maintenant quoi ? J'aimerais release au public mais je suis sur que y'aurais deux trois trucs a faire avant").
   Not said "publie" yet: nothing is on `loaf`. It goes out as **1.0.0** (package 2.20.0, FM-1_2623022000), "théoriquement" (FLEXOR, 26 Dec 2026, 08:16 UTC: "Le firmware va
   théoriquement donc passer en 1.0 mais les vst non"): *The 1.0*, below. The TESTs up to VERSION 11 are called 0.9.138, a number no player ever had.

@@ -299,7 +299,7 @@ B1–B8 (§8). It comes in at the bar's end.
 
 **Is it on?** While BRK SEQ plays, **BSQ** is lit in the top line of every page and HOME's BRK SEQ tab is underlined. To have the plain break
 again: PRESETS to the left, to THE BREAK.
- **Touch a ready one and it is yours**: it goes on as your first empty BP, and the screen says which.
+**Touch a ready one and it is yours**: it goes on as your first empty BP, and the screen says which.
 SEL + ARP copies one, SEL + REC empties the row.
 
 **Each pattern keeps its own**: what you pick while P1 plays is P1's. A black key can be its switch: **BSQ** (§6).
@@ -994,6 +994,8 @@ All of it is on [the site](https://flexor-r.github.io/loaf-breaker/), in Chrome 
 
 Two free plugins for Ableton, FL Studio and other DAWs. **The LOAF BREAKER VST** is the FM-1's own firmware in your DAW, a big screen
 for every page; kicks and patterns go to the FM-1 and back. **VST-X** is LOAF BREAKER's sound made again for the studio.
+The VST has a number of its own, and each release says which firmware is inside: **one older than your FM-1 (the VST 0.9.136 and an FM-1 on
+1.0) must not send it kicks**, they would lose what the new kick engine adds.
 
 **The FM-1 plays either of them**: plugged in by USB, its keys, knobs and lights are the plugin's, and its screen says CONTROLLER. Unplug
 it, or close the plugin, and it is itself again. In a DAW, route the FM-1's MIDI to the plugin's track (channel 16), and the plugin's MIDI

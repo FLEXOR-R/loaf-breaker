@@ -4,7 +4,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 <!-- (25 Dec 2026: if app/lb_layout.h's LAY_NO_LAB and LAY_NO_ROOM are 1 at the release, "Two things don't" and the line after it are: "Four things don't: a
 snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is gone, and TRACKS no longer play (their patterns do, each by itself: ENV's CHAIN puts them in order), and what was on AMEN19 172 plays BANGPHS 155.") -->
 
-**One LOAF BREAKER for everybody.** No more BEGINNER nor EXPERT, and a new menu. A big update: [back up first](https://flexor-r.github.io/loaf-breaker/backup/).
+**LOAF BREAKER 1.0, out of beta: one for everybody.** No more BEGINNER nor EXPERT, and a new menu. A big update: [back up first](https://flexor-r.github.io/loaf-breaker/backup/).
 
 - **Every button opens on a page that does something at once.** SELECT walks its tabs (on HOME it is the tempo), ALGORITHM what is under them, SEL + SELECT turns the tempo anywhere.
 - **A pattern brings its own kick, its own break and its own BRK SEQ pattern.**

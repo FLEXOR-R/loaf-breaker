@@ -25,11 +25,10 @@
 <a href="https://flexor-r.github.io/loaf-breaker/moved/">What moved</a>
 </p>
 
-> **A work in progress, on purpose.** LOAF BREAKER changes all the time: new versions come out often, and each can
-> move things. The built-in breaks are not final: they will be swapped for better ones as they are sampled (the breaks
-> you send from the site's Breaks page stay yours). Pages of the firmware and of the site may still change their layout
-> or their look, and some sections will be redesigned. The aim is a machine that is quick to play live, easy to find
-> your way in, and yours to shape: if you are here, you are early, and the best is still to come.
+> **1.0 is out.** One LOAF BREAKER for everybody, a new menu, a new kick engine. Updates go on from here: they keep what
+> you saved, and [each release](../../releases) says what it changes. You had it before?
+> [Back up first](https://flexor-r.github.io/loaf-breaker/backup/), then [see what moved](https://flexor-r.github.io/loaf-breaker/moved/).
+> A bug, an idea? [Open an issue](../../issues).
 
 LOAF BREAKER is FLEXOR's firmware for the [M-VAVE FM-1](https://www.m-vave.com/), built on
 **[CHOPPAH](https://github.com/profikid/fm1-break-choppah)**, Laurens Profittlich's Amen chopper. It keeps CHOPPAH's
@@ -103,7 +102,7 @@ the snare, the hat, the kick's rhythms on the white keys.
 - **The manual**: [online](https://flexor-r.github.io/loaf-breaker/manual/), or [app/docs/MANUAL.md](app/docs/MANUAL.md); every
   page on [the control map](https://flexor-r.github.io/loaf-breaker/manual/#controls)
 - **You had it before?** [What moved](https://flexor-r.github.io/loaf-breaker/moved/) finds an old page by its name.
-- **Download the firmware**: [releases](../../releases) (`loaf-breaker-A.B.C.fwsc`, e.g. `loaf-breaker-0.9.112.fwsc`), each release also carries
+- **Download the firmware**: [releases](../../releases) (`loaf-breaker-A.B.C.fwsc`, e.g. `loaf-breaker-1.0.0.fwsc`), each release also carries
   the site (emulator, installer, manual) as `loaf-breaker-site-A.B.C.zip`.
 - **Install**: fm1-base's web installer (Chrome or Edge, the FM-1 plugged in), or
   `python3 base/tools/fm1_install.py loaf-breaker-A.B.C.fwsc`
@@ -112,7 +111,8 @@ Installing is at your own risk; the installer can put M-VAVE's own firmware back
 twice comes up in a safe mode the installer can still reach. If your FM-1 runs M-VAVE's FM1 Open firmware, restore
 M-VAVE's original firmware first ([docs/FLASHING.md](docs/FLASHING.md)).
 
-**Status: 1.0, out of beta.** Every push to the `loaf` branch is a release (`loaf-vA.B.C`). LOAF BREAKER has no Bluetooth.
+**Status: 1.0, out of beta.** The VST and VST-X have numbers of their own, and take this version next: until then, don't send kicks from the VST 0.9.136
+to an FM-1 on 1.0. Every push to the `loaf` branch is a release (`loaf-vA.B.C`). LOAF BREAKER has no Bluetooth.
 
 ## Panel
 
@@ -130,7 +130,7 @@ Eight buttons, a row of tabs each; the button again is its next tab.
 | SEL, REC | Held; tapped twice, locked; tapped once, a card says all they do |
 | HOME | PERFORM · KICKS · SPLIT · BRK SEQ · CHAOS |
 | EDIT | The kick: PRESET · ATTACK · BODY · TAIL · DIST · EQ · FX; again, SNARE · HAT · CLAP; again, the BREAK |
-| SEQ | PATTERN · KICK KEYS; REC there records |
+| SEQ | PATTERN · KICK · SNARE · HAT · CLAP · BREAK · KICK KEYS; REC there records |
 | ENV | DROP · CHAIN; SEL + ENV, a build and the drop |
 | FX | Four effects on the break, a tab each · SPACE |
 | LFO | LEVELS · BRK MIX · DUCK · CROSS · MASTER; held, K1–K4 are the levels |
@@ -144,13 +144,13 @@ LOAF BREAKER has six breaks on ALGORITHM, 2 bars each: AMEN10 135, TOASPC 175, B
 POLYCHR 190 (FLEXOR's choice; TOASPC, BANGPHS, FOCUZ and POLYCHR from `breaks/flexor/`), every break
 on an even grid and at the same level (-12 LUFS). [`breaks/breaks.txt`](breaks/breaks.txt) marks with `*` the ones
 built in (the bank has 400 KB); `./build.sh` builds them into `app/bank_data.h` (generated, git-ignored). The breaks
-are built in, and your own go after them, five to seven in 232 KB (0.9.32, from CHOPPAH 1.4's break manager): the site's
+are built in, and your own go after them, five to seven in 232 KB (from CHOPPAH 1.4's break manager): the site's
 [Breaks](https://flexor-r.github.io/loaf-breaker/breaks/) page (`app/site/breaks.html`) plays the breaks of
 `breaks/` (made by `tools/break_lib.py`) or a sample of yours as the FM-1 will, and writes your list over USB into two
 places of the flash (140 KB and 92 KB, outside the saves), after the six built in. The library holds 134 breaks:
 64 of FLEXOR's own (`breaks/flexor/`, sampled from hardcore, terror and speedcore records), 60 of Cyberworm's Amens and
 10 classics; the VST plays all of them.
-Your own snare, hat and clap too (0.9.45): the site's [Import](https://flexor-r.github.io/loaf-breaker/import/) page
+Your own snare, hat and clap too: the site's [Import](https://flexor-r.github.io/loaf-breaker/import/) page
 (`app/site/import.html`) trims them, fits the three in the FM-1's 8 KB for them (22.05, 16 or 11.025 kHz, IMA ADPCM)
 and writes them over USB; each drum's SOUND then has one more, the last: your sample.
 
@@ -170,7 +170,7 @@ Clone with `--recursive` (fm1-base is a submodule in `base/`).
 | Path | What |
 | --- | --- |
 | `app/` | The firmware: `app.c` (screens, controls, glue), `app.h`, `fm1.toml` (build and site settings) |
-| `app/dsp/` | The engine, platform-free: `brk` (sequencer, generator, pads, voices), `brk_fx`, `adpcm`, `brk_synth`, `brk_bank.h` |
+| `app/dsp/` | The engine, platform-free: `kick` (the kick synthesizer), `brk` (the break, its sequencer, pads, voices), `perc` (snare, hat, clap), `brk_fx` (the effects), `ovl` (ARP's) |
 | `app/docs/`, `app/site/` | The manual and the site's front page |
 | `tests/engine/` | Engine tests (plain cc), with WAV renders |
 | `tests/scenarios/` | Host-simulator scripts: keys in, audio and screenshots out |
@@ -183,7 +183,7 @@ Clone with `--recursive` (fm1-base is a submodule in `base/`).
 Every push to the `loaf` branch is a release (`.github/workflows/loaf.yml`): the engine tests, the firmware and
 its size report, the host scenarios, then a GitHub release `loaf-vA.B.C` (the last tag's patch + 1) with `loaf-breaker-A.B.C.fwsc` and the site
 built from the same commit (front page, installer, emulator, manual with its screenshots: `loaf-breaker-site-A.B.C.zip`).
-The package number fm1-base sees is A+2.B.C (0.9.76 is 2.9.76; from 0.9.100 the hundreds go to the middle: 0.9.112 is 2.10.12).
+The package number fm1-base sees is one of its own, always above the last: 1.0.0 is 2.20.0 (`scripts/loaf_version.sh`).
 
 The manual's and the site's screenshots come from the host simulator: `./build.sh --host`, then
 `sh tools/site_shots.sh` (into `app/docs/img`).
