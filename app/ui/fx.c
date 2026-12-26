@@ -782,10 +782,12 @@ static void fx_value(uint32_t slot, int i, char *t)
         return;
     }
 }
-static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it) */
+static const char *fx_tab(uint32_t i)    /* (a slot's tab: the name of what is in it; empty, its own: 26 Dec 2026, FLEXOR: "au lieu d'un petit trait ... FX1,
+                                          * FX2, FX3, FX4") */
 {
+    static const char E[4][4] = {"FX1", "FX2", "FX3", "FX4"};
     uint32_t t = fx_ty(i);
-    return !t ? "-" : fxt_nm(t);
+    return !t ? E[i & 3u] : fxt_nm(t);
 }
 
 static void fx_knob_turn(uint32_t slot, int i, int32_t d)

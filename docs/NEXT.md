@@ -18,7 +18,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **The black keys start on LOAF** (ARP, KEYS): rolls, REVERSE, DUB, HALF, GATE, RANDOM, DIVE, VINYL BREAK, and the kick's switch on the last. FLEXOR's layout is new too. An FM-1 with the keys of before (LOAF 1, FLEXOR 1) keeps them until you turn LAYOUT. The orange skin is called AMBER.
 - **Three new effects on ARP:** OCTAVE (the break an octave lower, same speed), SMASH, LOW CUT. They take the places of the kick's X2, X4, TRI, which are black keys; a key of yours that had one plays on.
 - **SEL + K1 to K4** turn what you give them (ARP, KNOBS): nothing to start on a new FM-1. Your kicks keep theirs.
-- **A tutorial**, twelve short steps while it plays: a new FM-1 offers it at its first start (yours: GLO, SETUP, K4), GLO twice leaves it. New to all this? [Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/).
+- **A tutorial**, twelve short steps while it plays: a new FM-1 offers it at its first start (yours: GLO, SETUP, K4), SEL + GLO leaves it. New to all this? [Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/).
 
 **Your kicks, patterns, splits and keys play as they did.** Two things don't:
 

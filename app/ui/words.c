@@ -339,8 +339,7 @@ enum { TA_PLAY, TA_KEYS, TA_BLACK, TA_KIL, TA_TURN, TA_SAVE };
 #define TW_KS 0xFFu                      /* (K1 to K4, any) */
 /* (26 Dec 2026, FLEXOR, on a new machine: "aller jusqu'au séquenceur de break, c'est pas nécessaire"; the kick's switch "bien dans le tutoriel"; no
  * SEL + nor REC + black keys, "les gens vont faire ce qu'ils veulent avec": twelve steps, it was eighteen) */
-static const char TUT_OK[] = "OK", TUT_END[] = "THAT IS ALL. ENJOY", TUT_OUT[] = "GLO: LEAVE THE TUTORIAL", TUT_ASKA[] = "LEAVE THE TUTORIAL?",
-                  TUT_ASKB[] = "GLO AGAIN: YES";
+static const char TUT_OK[] = "OK", TUT_END[] = "THAT IS ALL. ENJOY";
 static const struct { uint8_t at, act, n, wheel, play, wait, keys; uint16_t btn; const char *a, *b, *ok; } TUT[] = {
     {TN_ANY, TA_PLAY, 0, 0, 0, 40, 0, 1u << B_PLAY, "PRESS PLAY", "THE BREAK STARTS", "PLAY AGAIN STOPS IT"},
     {R_PF, TA_KEYS, 4, 0, 1, 25, HK_WHITE, 0, "PLAY THE WHITE KEYS", "THEY CHOP THE BREAK", "HELD, A KEY LOOPS"},

@@ -9,7 +9,10 @@ static int drum_hear_key(uint32_t i)    /* (white key i plays a drum to hear it:
 }
 static void drum_hear(uint32_t i)        /* (it does: the drum once, its name said) */
 {
-    midi_drum(i);
+    if (i == DR_HAT && dr_open && IS_PERC)
+        midi_ohat();                     /* (OH DECAY was turned last: the open hat is what is wanted) */
+    else
+        midi_drum(i);
     app_say("PLAY", DRUM_NAME[i]);
     ui.aud_t = plat_ms();
     ui.aud_d = (uint8_t)i;

@@ -105,7 +105,7 @@ after GLO › RESET, EVERYTHING, it is asked again.
 **The tutorial** is twelve short steps on the FM-1's own pages, while it plays: PLAY, the white keys, a roll on the first black key, another
 break, the tempo, a kick on each beat, two kicks by hand, the kick's switch on the last black key, another kick and its knobs, an effect, SAVE. The top
 line says what to do, the button or the keys to press blink, and once it is done it leaves you the time to hear it. Nothing is locked: go
-where you like, and it says the way back. **GLO, then GLO again, leaves it**; it says so itself when a step waits for a while. Switched off half
+where you like, and it says the way back. **SEL + GLO leaves it**, or GLO › SETUP, K4. Switched off half
 way, it goes on from the same step, if you saved. An FM-1 that played LOAF BREAKER before is asked nothing.
 
 ![The tutorial, step 3: hold the first black key, the break rolls](img/tutorial.png "The tutorial")
@@ -122,7 +122,7 @@ Eight buttons, a row of tabs each. Nothing is behind a long press.
 | EDIT | The kick: PRESET, ATTACK, BODY, TAIL, DIST, EQ, FX (§9). EDIT again, the drums: SNARE, HAT, CLAP; again, the BREAK (§10); again, the kick |
 | SEQ | PATTERN, then KICK, SNARE, HAT, CLAP, BREAK, one instrument each; KICK KEYS (§7) |
 | ENV | DROP, CHAIN (§8) |
-| FX | The four effects in the slots, by their names; SPACE (§12) |
+| FX | The four slots, FX1 to FX4 while empty, then by the name of the effect in each; SPACE (§12) |
 | LFO | LEVELS, BRK MIX, DUCK, CROSS, MASTER (§11) |
 | ARP | EFFECTS, KEYS, KNOBS (§6); MOTION, once something is recorded there |
 | GLO | SYNC, SETUP, SCREEN, RESET (§13) |
@@ -138,8 +138,8 @@ straight back to PERFORM. **HOME held + SELECT** walks them both ways.
   KICKS, SPLIT, LFO, SPACE) ALGORITHM is the break.
 - **PRESETS** is a ready one of what you see, or the pattern: the ones you wrote, one empty after them, then the chains.
 - **The white keys play slices**, but on a row of steps, KICKS, ARP's EFFECTS, KICK KEYS and SYNC (a tap tempo).
-- **What you turn, you hear.** Stopped, on EDIT, the kick or the drum plays once as your knob rests, and keys 1–4 play the
-  kick, the snare, the hat and the clap. Playing, nothing sounds that your hand didn't play.
+- **Nothing sounds that your hand didn't play.** Stopped, on EDIT, turn what you like in silence: keys 1–4 play the kick, the snare,
+  the hat (the open one after a turn of OH DECAY) and the clap.
 
 ### SEL and REC
 
@@ -371,7 +371,7 @@ VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 ha
 | BTM | BREAK TIME: NORMAL, or back to the last one | K1 BREAK TIME |
 | BMX | BRK MIX off and on (§11) | K1 KICK · K2 SNARE · K3 HAT · K4 WHEN |
 
-**LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it. R8 R16 R32 roll the break, the kick, or
+**LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it (X2, X4, TRI as new). R8 R16 R32 roll the break, the kick, or
 both: ARP › KEYS, K4 on one of them.
 
 ### On the kick

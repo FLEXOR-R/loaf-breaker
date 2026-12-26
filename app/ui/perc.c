@@ -209,7 +209,7 @@ static uint32_t dr_wrote(uint32_t v)     /* (the pattern in hand has a step of i
 static void dr_hear(void)
 {
     uint32_t n = plat_ms();
-    if (!playing_now() || dr_wrote(ui.pvoice % 3u))
+    if (!LAY_HEAR || !playing_now() || dr_wrote(ui.pvoice % 3u))
         return;
     if (!dr_due)
         dr_due0 = n;

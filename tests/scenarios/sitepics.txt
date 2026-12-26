@@ -24,9 +24,11 @@ tutsay 3 HOLD THE FIRST BLACK KEY / THE BREAK ROLLS
 shot man_tutorial.png
 tap PLAY
 wait 300
+press SEL
+wait 60
 tap GLO
-wait 300
-tap GLO
+wait 60
+release SEL
 wait 2500
 pg SETUP
 wait 200
@@ -395,7 +397,52 @@ card K2 MAX_OUT=-3_DB
 shot man_mix-master.png
 turn K1 -120 5
 wait 200
-# 12 FX: a slot that is off; EQ and COMP, turned as a hand would (they come in plain); SPACE
+# 12 FX: the four slots of a new FM-1 are empty (26 Dec 2026): DRIVE CRUNCH EQ COMP put in, off
+pg FX1
+wait 200
+turn PRESET 1 60
+wait 200
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 0
+pg FX2
+wait 200
+turn PRESET 2 60
+wait 200
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 0
+pg FX3
+wait 200
+turn PRESET 3 60
+wait 200
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 0
+pg FX4
+wait 200
+turn PRESET 4 60
+wait 200
+press SEL
+wait 60
+tap FX
+wait 60
+release SEL
+wait 200
+expect fx_on 0
+# a slot that is off; EQ and COMP, turned as a hand would (they come in plain); SPACE
 pg FX1
 wait 4500
 expect fx_on 0

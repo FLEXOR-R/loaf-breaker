@@ -54,22 +54,22 @@ tap FX
 wait 300
 expect page 2
 expect fx_focus 0
-expect fx_type 3   # (DRIVE)
+expect fx_type 0   # (empty: 26 Dec 2026, FLEXOR)
 expect fx_on 0
 turn SELECT 1 10
 wait 100
 expect fx_focus 1
-expect fx_type 2   # (CRUNCH)
+expect fx_type 0   # (empty: 26 Dec 2026, FLEXOR)
 expect fx_on 0
 turn SELECT 1 10
 wait 100
 expect fx_focus 2
-expect fx_type 10   # (EQ)
+expect fx_type 0   # (empty: 26 Dec 2026, FLEXOR)
 expect fx_on 0
 turn SELECT 1 10
 wait 100
 expect fx_focus 3
-expect fx_type 12   # (COMP)
+expect fx_type 0
 expect fx_on 0
 # SPACE off; LFO's five tabs plain
 expect sproom 0
@@ -128,7 +128,7 @@ tap FX
 wait 200
 turn SELECT -3 10
 wait 100
-turn PRESET 2 10
+turn PRESET 3 10
 wait 200
 expect fx_focus 0
 expect fx_type 10   # (EQ)
@@ -209,9 +209,10 @@ memhash same 20
 tap FX
 wait 300
 expect fx_focus 0
-expect fx_type 3
+expect fx_type 0
+expect_text FX1
 turn SELECT 3 10
 wait 100
-expect fx_type 12
+expect fx_type 0
 expect mb_pre 0   # (plain: MAGIC MBC went, 26 Dec 2026)
 expect fx_on 0

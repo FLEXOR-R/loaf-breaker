@@ -514,8 +514,10 @@ static void page_say(void)               /* the header, 3.5 s or until a key, a 
     if (r == PG_NONE)
         return;
     t[0] = 0;
-    text_cat(t, pg_btn(r));
-    text_cat(t, "  ");
+    if (ROW[r].tab || fx_ty(r - R_FX)) {   /* (an empty slot is FX1, not FX  FX1) */
+        text_cat(t, pg_btn(r));
+        text_cat(t, "  ");
+    }
     text_cat(t, pg_word(r));
     ui.msg_until = 0u;                   /* (what the page before was saying: over) */
     head_say(t, pg_sent(r, p), 3500u);

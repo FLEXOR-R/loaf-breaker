@@ -117,7 +117,7 @@ wait 100
 tap GLO
 wait 200
 expect_msg FX AND MIX / DONE
-expect fx_type 3
+expect fx_type 0
 wait 3100
 # KEYS AND KNOBS: a screen effect, the skin, a white key's LENGTH and DECAY, ARP's DIST on the break, SEL + K1: each as it came
 glo 11 2

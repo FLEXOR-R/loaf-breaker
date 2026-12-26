@@ -1103,11 +1103,12 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
         for (i = 0; i < 240; i++)
             fx_wcol(i, at - (float)(i - 120) * cpx, 256u);
         cv_rect(119, 0, 3, FX_H, C_WHITE);
-        cv_rect(26, FX_MID - 14, 50, 28, C_BLACK);
-        for (i = 0; i < 2; i++) {        /* two chevrons pointing left, sliding */
-            int32_t cx = 32 + i * 22 + 8 - (int32_t)(held / 60u % 11u), r;
-            for (r = 0; r < 9; r++)
-                cv_rect(cx + r, FX_MID - r - 1, 3, 2, C_WHITE), cv_rect(cx + r, FX_MID + r, 3, 2, C_WHITE);
+        for (i = 0; i < 4; i++) {        /* two chevrons pointing left, sliding, on the wave itself: their dark edge, then the white (26 Dec 2026, FLEXOR:
+                                          * "un gros carré noir tout moche"; "du blanc un petit peu détouré") */
+            int32_t cx = 32 + (i & 1) * 24 + 8 - (int32_t)(held / 60u % 11u), o = i < 2 ? 2 : 0, r;
+            for (r = 0; r < 13; r++)
+                cv_rect(cx + r - o, FX_MID - r - 1 - o, 5 + 2 * o, 2 + 2 * o, o ? C_BLACK : C_WHITE),
+                cv_rect(cx + r - o, FX_MID + r - 1 - o, 5 + 2 * o, 2 + 2 * o, o ? C_BLACK : C_WHITE);
         }
         fx_label(1, t, C_HI);
         break;

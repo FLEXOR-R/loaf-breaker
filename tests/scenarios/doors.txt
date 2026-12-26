@@ -884,19 +884,18 @@ expect tload 21
 trial 0
 wait 100
 
-# WHAT IS TURNED IS HEARD, on EDIT's kick and drums: stopped, once, 140 ms after the last detent, whatever their number; not for a knob refused
-# (K3) nor for one that says NOT HEARD (K2), a tab walked, another page's knob, nor once the page is left; playing, never
+# NOTHING TURNED IS HEARD BY ITSELF, on EDIT's kick and drums, stopped or playing (26 Dec 2026, FLEXOR; heard.txt)
 trial 1
 pg PRESET
 wait 300
-expect heard 1   # (K1's turns above, not K2's)
+expect heard 0
 turn K1 1 10
 wait 60
 turn K1 3 10
 wait 90
 expect heard 0
 wait 80
-expect heard 1
+expect heard 0
 wait 400
 expect heard 0
 turn K3 1
@@ -912,7 +911,7 @@ pg SNARE
 wait 100
 turn K1 -1
 wait 300
-expect heard 1
+expect heard 0
 turn K1 -1 10
 wait 40
 pg DROP

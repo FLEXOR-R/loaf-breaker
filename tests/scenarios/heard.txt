@@ -1,6 +1,6 @@
-# WHAT IS TURNED IS HEARD (24 Dec 2026, SPEC 2.2, `hear_ask`): stopped, on every tab of EDIT's KICK and of its DRUMS, the sound plays once,
-# 140 ms after its knob, or PRESETS, rests: the kick on the kick's tabs, that drum on its own. REC on: heard, nothing written. Playing:
-# never one more. Another page before the 140 ms: not heard; no other page asks (`heard`: how many since the last look)
+# NOTHING IN EDIT PLAYS BY ITSELF (26 Dec 2026, FLEXOR: "je ne souhaite pas que ... ça joue le kick à chaque fois que je fais bouger un truc. Il y a déjà des
+# touches pour ça"; until VERSION 17 a knob at rest, stopped, played its sound): on every tab of the kick's and the drums', a knob, PRESETS, stopped, REC on or
+# playing: not a sound. White keys 1-4 play the kick, the snare, the hat, the clap
 #   app/build/host/loaf-breaker_host tests/scenarios/heard.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -9,87 +9,87 @@ tap EDIT
 wait 300
 at PRESET
 expect heard 0
-# one knob, one detent: nothing yet at 100 ms, one hit at 200, none after
+# one knob, one detent
 turn K2 1
 wait 40
 expect heard 0
 wait 100
-expect heard 1
+expect heard 0
 wait 800
 expect heard 0
-# many detents, 60 ms apart: one hit, once the hand rests; it is a sound
+# many detents, 60 ms apart
 peakreset
 turn K2 6 60
 expect heard 0
 wait 200
-expect heard 1
+expect heard 0
 wait 300
-expect peak_db_min -40
-# PRESETS: a kick picked is a kick heard
+expect peak_db_max -60
+# PRESETS
 wait 1500
 turn PRESET 1
 wait 200
-expect heard 1
+expect heard 0
 turn PRESET -1
 wait 200
-expect heard 1
+expect heard 0
 # each tab
 pg ATTACK
 wait 300
 expect heard 0
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 pg BODY
 wait 300
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 pg TAIL
 wait 300
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 pg DIST
 wait 300
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 pg EQ
 wait 300
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 pg KICK_FX
 wait 300
 turn PRESET 1
 wait 200
-expect heard 1
+expect heard 0
 turn K1 1
 wait 200
-expect heard 1
+expect heard 0
 # the drums: the one shown
 pg SNARE
 wait 1500
 peakreset
 turn K2 1
 wait 300
-expect heard 1
-expect peak_db_min -40
+expect heard 0
+expect peak_db_max -60
 pg HAT
 wait 1500
 peakreset
 turn K2 1
 wait 300
-expect heard 1
-expect peak_db_min -40
+expect heard 0
+expect peak_db_max -60
 pg CLAP
 wait 1500
 peakreset
 turn PRESET 1
 wait 300
-expect heard 1
-expect peak_db_min -40
+expect heard 0
+expect peak_db_max -60
 # a tab, a part, the tempo, the pattern: not a sound's knob
 turn SELECT 1
 wait 200
@@ -121,7 +121,7 @@ turn K1 -1
 wait 300
 expect heard 0
 
-# REC on: heard, and nothing written
+# REC on: nothing heard, nothing written
 pg PATTERN
 wait 200
 expect lane_kick 0
@@ -132,13 +132,13 @@ pg DIST
 wait 200
 turn K1 1
 wait 300
-expect heard 1
+expect heard 0
 expect lane_kick 0
 pg SNARE
 wait 200
 turn K2 1
 wait 300
-expect heard 1
+expect heard 0
 expect recording 1
 expect lane_kick 0
 expect lane_hat 0
@@ -162,3 +162,10 @@ expect khits 0
 tap PLAY
 wait 600
 expect heard 0
+
+# the white keys play them, stopped: 1 the kick, 2 the snare, 3 the hat, 4 the clap
+wait 2500
+peakreset
+tapkey w0
+wait 200
+expect peak_db_min -40

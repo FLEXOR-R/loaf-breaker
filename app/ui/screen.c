@@ -11,15 +11,12 @@
  * after RESET, EVERYTHING, asks: TUTORIAL or JUST PLAY, a knob, then PLAY (or the white key 1, 2). The TUTORIAL: words.c TUT, its steps on the
  * player's own pages: the header says the step, on a ground of its colour, what to press blinking; done, what to remember of it, the time to hear
  * it, then the next. Nothing is held back: off the step's page it says the way there, stopped where it takes the sound, PLAY. A message of the
- * page's comes first. GLO asks, GLO again: out (or SETUP K4); said, GLO blinking, when nobody follows (26 Dec 2026,
- * FLEXOR: "au bout d'un moment, faudrait quand même l'afficher"): 6 s off the step's page, or 25 s on it. set.tut 0xFD the question, 0x80 + the step, 0xFE none. ---- */
+ * page's comes first. SEL + GLO, or SETUP K4: out, never said in the steps (26 Dec 2026, FLEXOR, of GLO asking and its reminder:
+ * "enlève, annule ... ça s'applique trop souvent"). set.tut 0xFD the question, 0x80 + the step, 0xFE none. ---- */
 #define TUT_ASK 0xFDu
-#define TUT_LOST_AT 25000u               /* (a step not done: the way out, every other 2 s; off its page, after TUT_LOST_OFF) */
-#define TUT_LOST_OFF 6000u
 #define TUT_CALM 60000u                  /* (a step nobody does: after this, said 4 s in 12) */
 static struct {
     uint32_t keys, key_t, t, ok;         /* (the last frame's; a key of the step's down since; the step begun; done at, 0 not yet) */
-    uint32_t here, ask;                  /* (its page last seen; GLO pressed: until then, asked) */
     uint8_t on, n, save;                 /* (begun; keys or detents so far; SAVE pressed) */
 } hn;
 static const char *tut_a, *tut_b;        /* what the header says (0: nothing), its button, its keys */
@@ -94,17 +91,9 @@ static int tut_press(uint32_t btn, uint32_t bdn)   /* the buttons, before anythi
         return 0;
     if (bdn & 1u << B_SAVE)
         hn.save = 1u;
-    if (!(bdn & 1u << B_GLO) || pg_row() == R_RS) {   /* (on RESET, GLO is its last click) */
-        if (bdn)
-            hn.ask = 0u;
+    if (!(bdn & 1u << B_GLO) || !(btn & 1u << B_SEL))
         return 0;
-    }
-    if (btn & 1u << B_SEL)
-        ui.tap_combo = 1u;               /* (SEL let go is no tap) */
-    if (!hn.ask) {
-        hn.ask = (plat_ms() + 4000u) | 1u;
-        return 1;
-    }
+    ui.tap_combo = 1u;                   /* (SEL + GLO: SEL let go is no tap) */
     tut_to(0xFEu);
     set_dirty = 1u;
     app_say("TUTORIAL OFF", "GLO, SETUP, K4");
@@ -112,13 +101,13 @@ static int tut_press(uint32_t btn, uint32_t bdn)   /* the buttons, before anythi
 }
 static int ky_roll1(void);               /* (ovl.c: the first black key is a roll) */
 static int ky_kil11(void);               /* (the last one is KIL) */
-static void tut_line(uint32_t s, int play, uint32_t now)   /* what to say: the step's own, or the way to it */
+static void tut_line(uint32_t s, int play)   /* what to say: the step's own, or the way to it */
 {
     static char a[24], b[24];
     uint32_t r = pg_row(), to = TUT[s].at == TN_KICK ? R_KP : TUT[s].at == TN_FX ? R_FX : TUT[s].at;
     char wa[24] = "", wb[24] = "";
     tut_btn = TUT[s].btn, tut_keys = TUT[s].keys;
-    tut_a = TUT[s].a, tut_b = s == 0u && (now / 3000u) & 1u ? TUT_OUT : TUT[s].act == TA_BLACK && !ky_roll1() ? "HEAR WHAT IT DOES" : TUT[s].b;
+    tut_a = TUT[s].a, tut_b = TUT[s].act == TA_BLACK && !ky_roll1() ? "HEAR WHAT IT DOES" : TUT[s].b;
     if (hn.ok) {
         tut_btn = 0u, tut_keys = 0u;
         tut_a = s + 1u < TUT_N ? TUT_OK : TUT_END, tut_b = TUT[s].ok;
@@ -160,7 +149,7 @@ static void hint_frame(uint32_t now)     /* each frame: is the step done, what i
     s = tut_step();
     if (!hn.on) {
         hn.on = 1u;
-        hn.t = hn.here = now;
+        hn.t = now;
         if (TUT[s].act == TA_KIL && !ky_kil11()) {   /* (the player's own keys: no kick switch there) */
             tut_to(0x81u + s);
             return;
@@ -190,17 +179,9 @@ static void hint_frame(uint32_t now)     /* each frame: is the step done, what i
         if (c == TA_PLAY ? play : c == TA_BLACK ? now - hn.key_t >= 400u : c == TA_SAVE ? hn.save : hn.n >= TUT[s].n)
             hn.ok = now ? now : 1u;
     }
-    tut_line(s, play, now);
-    if (tut_here(s))
-        hn.here = now;
-    if (hn.ask && (int32_t)(now - hn.ask) >= 0)
-        hn.ask = 0u;
-    if (hn.ask)
-        tut_a = TUT_ASKA, tut_b = TUT_ASKB, tut_btn = 1u << B_GLO, tut_keys = 0u;
-    else if (!hn.ok && now - hn.t >= TUT_CALM && (now / 1000u) % 12u >= 4u)
+    tut_line(s, play);
+    if (!hn.ok && now - hn.t >= TUT_CALM && (now / 1000u) % 12u >= 4u)
         tut_a = 0;
-    else if (!hn.ok && (now - hn.t >= TUT_LOST_AT || now - hn.here >= TUT_LOST_OFF) && (now / 2000u) & 1u)
-        tut_b = TUT_OUT, tut_btn |= 1u << B_GLO;
     if (a != tut_a || was != tut_b)
         ui.redraw |= RG_HEAD;
 }

@@ -58,7 +58,8 @@
 #define LAY_REC1 1        /* REC's one rule, REC MODE and its two modes out (S1d; kx2.rsv[RL_RSV]) */
 #define LAY_REC_TAP (!LB_CUSTOM)   /* a tap of REC on SEQ records; 0: only the break step by step, its row in hand, stopped; else its card (the CUSTOMs, S1d) */
 #define LAY_NO_HOLD 1     /* SEQ, REC, FX, EDIT, ENV held: what a long press did (S1d, S1c; LFO held + K1-K4 stays) */
-#define LAY_HEAR (!LB_CUSTOM)      /* stopped, what EDIT's knobs turn is heard as they rest (page.c hear_ask) */
+#define LAY_HEAR 0        /* what EDIT's knobs turn played by itself as they rest (page.c hear_ask, perc.c dr_hear): out, 26 Dec 2026, FLEXOR: "je ne
+                           * souhaite pas que ... ça joue le kick à chaque fois"; the first white keys play it */
 #define LAY_MO_TAB 1      /* MOTION's tab only where one is recorded, no MOT on the keys' grid (S1d, S5) */
 /* (ARP's BLACK, SEL BLK, REC BLK, ASSIGN, REC ASN and HOME K4, and FX with the ARP key held, its MORE: KEYS' and KNOBS' parts and EFFECTS' TAKES
  * since S5a, ui/ovl.c, ui/assign.c. Gone from the source: git show 587802b4:app/ui/ovl.c, assign.c, and main.c for MORE) */

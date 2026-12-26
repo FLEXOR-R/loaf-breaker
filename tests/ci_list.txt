@@ -237,6 +237,7 @@ firstplay LOAF_FRESH=1  # (its first minute, in firstboot's place: a kick on eve
 wheelpast LOAF_FRESH=1  # (turned past on the wheel: neither its break nor itself comes in)
 dropsfresh LOAF_FRESH=1  # (its eight drops, read back, then heard: no two alike)
 freshkeys LOAF_FRESH=1  # (its thirty-three black keys, OCT- and OCT+: each changes the sound)
+x2held LOAF_FRESH=1  # (X2 X4 TRI as long as their key is held)
 tutorial LOAF_FRESH=1      # (its window and the TUTORIAL, ui/screen.c TUT_ASK, hint_frame; RESET, EVERYTHING as a first start)
 doors                    # (every line of the rows, its parts, each question asked of its door, ui/page.h; EDIT's BREAK)
 held                     # (a key held is a page too, ui/held.c HELD[]; two at once)

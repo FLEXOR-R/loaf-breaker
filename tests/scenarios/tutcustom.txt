@@ -175,20 +175,21 @@ expect tut 128
 card K4 TUTORIAL=ON
 tap HOME
 wait 500
+# GLO alone is GLO, as ever; SEL + GLO leaves
 tap GLO
 wait 200
-expect page 0
-tutsay 1 LEAVE THE TUTORIAL? / GLO AGAIN: YES
+expect tut 128
+tap GLO
+wait 200
+expect tut 128
 tap HOME
-wait 200
-expect tut 128
-tap GLO
-wait 4300
-expect tut 128
-tap GLO
-wait 300
+wait 500
+expect page 0
+press SEL
+wait 60
 tap GLO
 wait 60
+release SEL
 expect_msg TUTORIAL OFF / GLO, SETUP, K4
 wait 200
 expect tut 254
@@ -208,12 +209,11 @@ wait 1200
 reboot
 wait 6500
 tutsay 2 PRESS PLAY / TO HEAR IT
-# a step nobody does: after 25 s the way out, every other 2 s; after a minute, 4 s in 12
-wait 26000
+# a step nobody does: nothing else is said; after a minute, 4 s in 12
 texts
-wait 4000
-expect_text GLO: LEAVE THE TUTORIAL
-expect_text TO HEAR IT
+wait 30000
+expect_no_text GLO: LEAVE THE TUTORIAL
+tutsay 2 PRESS PLAY / TO HEAR IT
 wait 32000
 texts
 wait 12000

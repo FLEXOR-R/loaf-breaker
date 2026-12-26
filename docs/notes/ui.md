@@ -2,7 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- **THE TUTORIAL: TWELVE STEPS, GLO TWICE LEAVES IT** (26 Dec 2026, VERSION 12; FLEXOR, on an empty FM-1: "aller jusqu'au séquenceur de break, c'est pas nécessaire"; the kick's switch "bien dans le tutoriel"; "au bout d'un moment, faudrait quand même
+- **NOTHING TURNED PLAYS BY ITSELF** (26 Dec 2026, VERSION 18, FLEXOR: "je ne souhaite pas que dans le kick edit, dès que je bouge un truc, ça fasse jouer le kick ... Il y a déjà des touches pour ça"): `LAY_HEAR` 0 for everybody: `hear_ask` (stopped,
+  EDIT's knobs and PRESETS) and perc.c `dr_hear` (playing, a drum the pattern hasn't) are out of the build. White keys 1-4, stopped, play them; 3 is the open hat once OH DECAY was the last knob turned (kkeys.c `drum_hear`, `dr_open`). Scenarios heard, doors, hatopen. Not to propose again.
+- **THE TUTORIAL NEVER SPEAKS OF LEAVING IT** (26 Dec 2026, VERSION 18; FLEXOR, on a new FM-1: "le truc de GLO pour quitter le tutoriel, enlève, annule ... parce que là ça s'applique trop souvent et j'aime pas. Donc on oublie cette idée-là"): GLO alone is
+  GLO again, its question and the reminder (25 s on a step, 6 s off its page, the first step's line) are out, GLO never blinks for it. SEL + GLO leaves it, as before VERSION 12, or SETUP K4; the first start's window says LATER: GLO, SETUP, K4. Not to propose again.
+- **THE TUTORIAL: TWELVE STEPS** (26 Dec 2026, VERSION 12; its way out: the entry above; FLEXOR, on an empty FM-1: "aller jusqu'au séquenceur de break, c'est pas nécessaire"; the kick's switch "bien dans le tutoriel"; "au bout d'un moment, faudrait quand même
   l'afficher et trouver un moyen de quitter le tutoriel"). words.c TUT: 1 PLAY; 2 the white keys; 3 the first black key held (the roll); 4 ALGORITHM, another break; 5 SELECT, the tempo; 6 SEQ, KICK: K1 up to 4; 7 two white keys, kicks in, out; 8 the last
   black key, KIL off, on; 9 EDIT, PRESETS; 10 a knob, K1 to K4; 11 FX, PRESETS; 12 SAVE. GLO asks LEAVE THE TUTORIAL? / GLO AGAIN: YES for 4 s; the way out is shown, GLO blinking, after 25 s on a step or 6 s off its page. Steps 3 and 8 only where those keys
   hold R8 and KIL (`ky_roll1`, `ky_kil11`). It replaces the eighteen steps below.
@@ -74,7 +78,7 @@
   - *SEL + FX off FX's page*: `fx_mute`, a byte in RAM, in app.c `fx_apply` where the wet goes to the chain, never `set.fx.wet`, which AUTO SAVE would keep at 0; FX blinks; the fader
     turned ends it; never on at a power-on. SEL locked, FX opens its page: a layer locked to play with one hand never mutes the set.
   - *A PLAY without a sound* says why, once a PLAY: `play_why()` (SPEAKER IS OFF: LFO, MASTER, where the knob is until S5 moves it to GLO, SETUP: `MU_SPK` moves with it; only when nothing else can be heard; MASTER IS AT ZERO; BREAK AND KICK ARE AT 0: LFO).
-  - *What is turned is heard* (public alone, `LAY_HEAR`): stopped, on EDIT's KICK or a drum, 140 ms after a knob rests, once; the level's knobs too; never while playing, never from the Studio's hand.
+  - (Out since 26 Dec 2026, VERSION 18: the entry on top.) *What is turned is heard* (public alone, `LAY_HEAR`): stopped, on EDIT's KICK or a drum, 140 ms after a knob rests, once; the level's knobs too; never while playing, never from the Studio's hand.
   - Switches in app/lb_layout.h: LAY_NO_PG2, LAY_SEL_TABS, LAY_REC1, LAY_REC_TAP (0 on the CUSTOMs), LAY_NO_HOLD, LAY_HEAR (0 there), LAY_MO_TAB.
   - Scenarios: **stage** (rule 8 on the thirty-eight tabs: what ALGORITHM moved is what the lower row, the row or the line lit says; round, both ways, ten detents), stagekick (the same, the KICK's
     seventeen parts: waits for S2), recrule, headsay, fxmute, heldpage, heard, homeflip, editround, oldsave (midi-saves.md). Probes `chip` `chips` (the lower row as last drawn), `prow` `ppart` `prows`,

@@ -49,14 +49,13 @@ static void fact_kicks(void)             /* (and the kick in hand: KICK 4, ROTTE
 #endif
 }
 static void fact_drums(void) { drum_kits(); }   /* the snare's, the hat's and the clap's ten memories: KIT 1-10 (perc.c) */
-static void fact_fx(void)                /* FX's four slots, all off: DRIVE CRUNCH EQ COMP, the wheel's four as it brings them (0.9.137's FILTER FLANGER
-                                          * RING MOD aren't on the wheel any more: they read FROM YOUR SAVE on a new FM-1); SPACE OFF */
+static void fact_fx(void)                /* FX's four slots empty, their tabs FX1 to FX4 (26 Dec 2026, FLEXOR: "les FX soient vides ... FX1, FX2, FX3, FX4";
+                                          * VERSION 12 to 17: DRIVE CRUNCH EQ COMP, off); SPACE OFF */
 {
-    static const uint8_t CH[BRK_FX_SLOTS] = {FXT_DRIVE, FXT_CRUNCH, FXT_EQ, FXT_MBCOMP};
     uint32_t k;
     for (k = 0; k < BRK_FX_SLOTS; k++) {
         brk_mbc_defaults(&set.mbc[k]);
-        fx_new(k, CH[k], 0);
+        fx_new(k, FXT_EMPTY, 0);
     }
     memset(set2.space, 0, sizeof set2.space);
 }
@@ -123,7 +122,7 @@ static void fact_keys(void)
 #else
     memset(kx2.px_rsv, 0, 3u);
     lay_fx(BKP_LOAF);
-    set.half_mt_off = 4u;                /* (KIL's LATCH: a press the kick is out, a press it is back) */
+    set.half_mt_off = 0x3Cu;             /* (KIL's LATCH: a press the kick is out, a press it is back; X2 X4 TRI while held: 26 Dec 2026, FLEXOR) */
 #endif
 #else
     set.bkeys.bk[1] = BKP_FLEXOR;

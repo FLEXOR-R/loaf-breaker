@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 18** (26 Dec 2026, FLEXOR's dump on a new FM-1): the tutorial's GLO question and reminder out, EDIT plays nothing by itself (ui.md); FX's slots empty as new, tabs FX1 to FX4 (mix-fx.md); X2 X4 TRI while held, REVERSE's arrows without
+  their black box (keys.md); TRACKS stay out (seq-song.md).
 - **VERSION 17** (26 Dec 2026): the tiles of the lit white keys a little lighter: KICKS (everybody, kick-keys.md), TRICKS (the BLACK, custom.md).
 - **VERSION 16** (26 Dec 2026): the BLACK's TRICKS: PLAYS ONCE to start, START BAR END and BREAK END (custom.md). The public version: the same.
 - **VERSION 15** (26 Dec 2026): the skin CHOPPAH is AMBER; no CHOPPAH on the screen but at power-on (ui.md).
@@ -366,7 +368,7 @@
   MAGIC EQ and MAGIC MBC out (mix-fx.md). PERFORM's wave instead of its slices is SEL + HOME (they asked; a new FM-1 opens on the slices unless they say otherwise).
 - **VERSION 12: what FLEXOR found on an empty FM-1** (26 Dec 2026, morning; the public version on a wiped machine, the BLACK on the other). The rule it gave: **no setting of FLEXOR's in the public version** ("il y a des paramètres à moi que tu as laissés, et ça, il faut
   absolument pas le faire. Il faut revenir au même principe que les paramètres de base"). factory.c had their mix, knobs, keys, CHAOS and lights of 23 Dec for everybody: they are the CUSTOMs' alone now (`FACT_HIS`), the public one starts on 0.9.137's.
-  Compared byte by byte with a new FM-1 on 0.9.137. *What still differs, on purpose*: the twenty kicks and the ten kits, DROP 2 to 8 ready (DROP 1 is 0.9.137's), the FX slots DRIVE CRUNCH EQ COMP (all off), the black keys (KIL on the last, latched, for DUB), AUTO SAVE on,
+  Compared byte by byte with a new FM-1 on 0.9.137. *What still differs, on purpose*: the twenty kicks and the ten kits, DROP 2 to 8 ready (DROP 1 is 0.9.137's), the FX slots DRIVE CRUNCH EQ COMP (all off; empty since VERSION 18), the black keys (KIL on the last, latched, for DUB), AUTO SAVE on,
   ARP's CRUSH at 100 (70 before), the first break AMEN10 135 at 170 BPM. Every level, DUCK, BRK MIX, CROSS, MASTER, CHAOS, FILTERS: as 0.9.137's. Scenarios fresh, freshkeys (public), freshcustom, freshkeyscustom.
   The rest, each in its subject: the tutorial and SELECT (ui.md), the keys and REC MODE (keys.md), SEQ's tabs (seq-song.md), BRK SEQ (brkseq-chaos.md), ROLLS out (breaks.md), a new FM-1's FX (mix-fx.md). SAVE after WIPE MEMORY says SWITCH OFF, ON FIRST.
   FLEXOR on who it is for: "trouver, même s'il n'y a plus de mode débutant, une contrepartie entre l'utilisateur qui démarre ... et le mec qui sait déjà ce qu'il fait ... pas non plus trop difficile et trop cryptique".

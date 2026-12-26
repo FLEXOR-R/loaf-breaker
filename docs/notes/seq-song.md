@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRACKS STAY OUT** (26 Dec 2026; FLEXOR asked what they would cost so that nobody loses a song: 3,044 B measured for the playing alone, about 4 KB with a way to pick and start them, 7 to 8 KB with their editor, of 9,496 free; then: "on va laisser
+  tomber l'onglet tracks pour le profit du nouveau truc"). A save's songs stay in it, unread; their patterns play. Not to propose again.
 - **ON AN INSTRUMENT'S TAB EACH LINE IS WRITTEN BY ITSELF** (26 Dec 2026, VERSION 13; FLEXOR, on an empty FM-1: "des fois quand je mets 4 steps sur un étage, ça me met 4 steps sur l'étage juste en dessous aussi"): HITS, BEAT, a step, SEL + REC write the bar in hand
   alone there (`sl_put_on`, `sv_one()`), stopped or playing. *A bar written goes on*, and an empty row written whole while it plays, are PATTERN's alone, where one bar is in sight. One exception, the tutorial's step TURN K1 UP TO 4 / A KICK ON EACH BEAT (`tut_beat`): it fills every line, or the
   kick would play every other bar (a new pattern's rows are 32 steps, FLEXOR's choice of 0.9.32). Scenarios bargoes (its end), tutorial.

@@ -1,0 +1,59 @@
+# A NEW FM-1'S X2 X4 TRI LAST AS LONG AS THEIR KEY IS HELD (26 Dec 2026, VERSION 18, FLEXOR: "on appuie et quand on lâche, ça désactive"), KIL alone a switch;
+# K1 LATCH, the key held, still makes one a switch, and it is kept
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/x2held.txt app/build/scenarios
+wait 4200
+tapkey w1
+wait 600
+go BLACK
+wait 300
+tapkey b0
+wait 200
+bkto X2
+wait 300
+expect bk_fn 16
+tap HOME
+wait 300
+key b0 down
+wait 100
+expect kx2on 1
+key b0 up
+wait 60
+expect kx2on 0
+key b0 down
+wait 100
+turn K1 1
+wait 60
+key b0 up
+wait 60
+expect kx2on 1
+tapkey b0
+wait 60
+expect kx2on 0
+go BLACK
+wait 300
+tapkey b0
+wait 200
+bkto X4
+wait 300
+tap HOME
+wait 300
+key b0 down
+wait 100
+expect kx2on 2
+key b0 up
+wait 60
+expect kx2on 0
+go BLACK
+wait 300
+tapkey b0
+wait 200
+bkto TRI
+wait 300
+tap HOME
+wait 300
+key b0 down
+wait 100
+expect kx2on 4
+key b0 up
+wait 60
+expect kx2on 0

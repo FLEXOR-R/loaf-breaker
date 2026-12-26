@@ -45,8 +45,8 @@ tap PLAY
 wait 1500
 expect phits >0
 tap PLAY
-# the hat's page (EDIT from the hat's lane), SHAPE (ALGORITHM): K4 OH DECAY, 2 % a detent; stopped, it is the open hat that is
-# heard, longer than the closed one (70 ms): 200 ms after the hit there is still some of it
+# the hat's page (EDIT from the hat's lane), SHAPE (ALGORITHM): K4 OH DECAY, 2 % a detent; stopped, a turn plays nothing (26 Dec
+# 2026, FLEXOR); white key 3 the hat, the open one after OH DECAY: 200 ms after the hit there is still some of it
 tap EDIT
 wait 200
 expect einst 2
@@ -60,16 +60,20 @@ wait 100
 expect ohd 78
 card K4 OH_DECAY=553_MS
 wait 300
-peakreset
-expect heard 1
+expect heard 0
+tapkey w2
 wait 300
+peakreset
+wait 100
 expect peak_db_min -60
 wait 1500
 turn K3 1 10
 wait 400
-peakreset
-expect heard 1
+expect heard 0
+tapkey w2
 wait 300
+peakreset
+wait 100
 expect peak_db_max -60
 # the open hat's LEVEL, a number of before
 drold 1.2.2.0 OH_LEVEL=92%

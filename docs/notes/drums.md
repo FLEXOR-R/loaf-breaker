@@ -138,6 +138,6 @@
 - A drum's page opened from anywhere (24 Dec 2026): edit_open alone sets its view (`ui.pbig`; from SEQ's snare lane it
   opened the CLASSIC one), the CLASSIC view asked by hand (EDIT held) kept; main.c redraws the strip on leaving
   PG_PERC too (its picture stayed on HOME, MIX, EFFECTS and ARP). Scenario drumpage.
-- **A drum turned is heard** (25 Dec 2026, branch next): with no pattern written on a new FM-1 the SNARE, HAT and CLAP pages were silent while it played (the TUTORIAL's step 13
+- (Out since 26 Dec 2026, VERSION 18: ui.md, NOTHING TURNED PLAYS BY ITSELF.) **A drum turned is heard** (25 Dec 2026, branch next): with no pattern written on a new FM-1 the SNARE, HAT and CLAP pages were silent while it played (the TUTORIAL's step 13
   too). While it plays and the pattern in hand has no step of the drum, a turn on its page, or the KIT, plays it once, 80 ms after the last detent, each 250 ms of a long turn
   (ui/perc.c `dr_hear`, `dr_hear_poll`, called by the main loop). A drum the pattern plays is not doubled; stopped, the white keys 2 to 4 as before. Probe dheard, scenario tutorial.

@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **X2 X4 TRI LAST AS LONG AS THEY ARE HELD, ON A NEW FM-1** (26 Dec 2026, VERSION 18, FLEXOR: "Par défaut, le kick x2, x4 et le triolet ne sont pas en latch ... On appuie et quand on lâche, ça désactive"): VERSION 12's `set.half_mt_off = 4`
+  (KIL a switch) had made the three switches too; factory.c 0x3C. KIL stays a switch in the public version. A saved FM-1 keeps its own (K1 LATCH, the key held). Scenario x2held.
+- **REVERSE'S ARROWS HAVE NO BLACK BOX** (26 Dec 2026, VERSION 18, FLEXOR: "un gros carré noir tout moche ... du blanc un petit peu détouré"): pads.c, two larger white chevrons with a dark edge of 2, on the wave. No other effect's picture had one (VINYL
+  BREAK's black column holds its figures).
 - **THE TWO LAYOUTS AS FLEXOR CHOSE THEM** (26 Dec 2026, VERSION 14, their page's database, `layouts/loaf` and `layouts/flexor`; "Tout ce qui va changer, c'est vraiment le layout de base avec les touches seules ... Je peux carrément vider ... tout le
   choix de SEL et de REC pour le layout flexor. Et pareil pour les knobs, ils ne font rien en SEL ni en REC"). LOAF: R8 R16 R32 REV DUB HLF GAT RND ARP(DIVE) VNL KIL. FLEXOR: R8 R16 R32 ARP(DIVE) ARP(RISE) TRI X4 X2 GAT DUB KIL, nothing on SEL + nor REC +
   (`ky_all3`: given one there, YOURS starts as its copy). It is a place of its own, `BKP_FLEX2` 4; the FLEXOR of before, three layers, is `BKP_FLEXOR` 1, card FLEXOR 1, off the wheel as CHOPPAH: a save on it plays on. Effects of ARP keys 4, 5, 9: YOURS's three
