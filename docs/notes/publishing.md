@@ -13,6 +13,9 @@
     list, **one line a paragraph**: GitHub breaks a release's text at each of the file's own line ends. Two pictures said VERSION DEV.
   - *Only an FM-1 can say* (asked of FLEXOR): MAKE's twelve DIRTs, made again in VERSION 10 and heard by nobody; an update from 0.9.137 with something SAVEd, what every player will do; the tutorial to its end; whether
     SPACE is loud enough under a big kick (evolution.md: a louder table is ready).
+  - *The last round before the release* (26 Dec 2026, FLEXOR: "On fait une dernière vérification, on fait un dernier tour"), on VERSION 19, in the simulator, a long version name and the memory checker on: every page and
+    tab, every knob to both ends, stopped and playing, on four used machines (one with breaks of its own): nothing; twelve random evenings of fifteen minutes (tools/soak_wide.py, seeds 2601 to 2612, six on an owner's save, four with
+    random SysEx): nothing; 0.9.137's saves: the three known differences, all AMEN19's; the rehearsal: GOOD. README.md still opens on "A work in progress" while its Status says "1.0, out of beta": FLEXOR's to choose.
   - *Being prepared while they play it* (FLEXOR, the same evening: "Prépare tout, y'aura des petites modifs quand j'aurais testé"): what they play is **VERSION 12** since 26 Dec (evolution.md); that evening VERSION 11 (dev d141767c: HOME › ROLLS, which they asked for
     that evening, and the small repairs), the BLACK made on it; SPACE louder waits for their ear on a local branch, `v11-space`. **tools/version.sh** does the rest: `check` (everything that can fall, in copies, three things
     at a time), `push` (dev, perso/next, perso/next-black, TEST_NO; used for VERSION 11), `links`, and **`rehearse`** (loaf.yml's release on a copy, nothing sent: 3 min 25). Rehearsed on VERSION 11 at 23:18 UTC, all of
