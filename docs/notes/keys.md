@@ -7,6 +7,9 @@
   LOAF's keys in it or not. A new FM-1 and RESET, KEYS AND KNOBS: LOAF, YOURS starting as its copy. The wheel is ovl.c `KY_W`. **An FM-1 saved on CHOPPAH (0.9.137's start, so most players) keeps it**: DUB on the last, its card CHOPPAH, until
   LAYOUT is turned; then it isn't met again. SEL + and REC + on LOAF are the player's own bytes, as they were on CHOPPAH. The CUSTOMs: FLEXOR, YOURS (the word LOAF there still is YOURS as a new one has it: FLEXOR's three layers). Asked at the same
   time: whether FLEXOR's own stays on the public wheel (not answered: it stays). Scenario command `bklay N`.
+- **THE TWO LAYOUTS ARE BEING CHOSEN BY FLEXOR** (26 Dec 2026: "On va bosser sur le layout flexor et on va bosser sur les layouts. Fais-moi un artefact pour le layout loaf et pour le layout flexor"): their private page
+  https://claude.ai/artifact/PvQscfWx19ZaEs16vt5PNK (slug b99e2eb0-d57c-4ca4-bc05-6f44e277ea1c), database `layouts/loaf` and `layouts/flexor`: keys (PLAIN 11, SEL 13, REC 13; BKF_NAME's words, "" its own), fx (an ARP key's effect), sel and rec
+  (K1-K4), note. No document: as the firmware has them today. FLEXOR's SEL layer has FLT twice, keys 6 and 7. LAYOUT turns no knob today: SEL + K1-K4 are each kick's.
 - **A NEW FM-1'S KEYS ARE CHOPPAH'S, KIL ON THE LAST, A LATCH** (26 Dec 2026, VERSION 12, after FLEXOR tried the public version on an empty FM-1: "J'aimerais garder le layout par défaut comme étant celui de Chopa ... on va le
   modifier un petit peu", "garder l'interrupteur de kick tout à droite sur la dernière touche noire, mais il faut que ce soit un latch"; "mon layout ne doit pas du tout être le layout qu'il y a sur la version publique"): R8 R16 R32
   REV FRZ HLF VNL GAT RND FLT KIL, nothing with SEL nor REC (the player's to give), OCT- and OCT+ the pitch. ovl.c `KY_FACT`, factory.c `fact_keys`; `set.half_mt_off` bit 2 is KIL's LATCH. DUB is off it (still in the
