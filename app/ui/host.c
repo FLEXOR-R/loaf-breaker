@@ -68,6 +68,9 @@ static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
     /* HOME: PERFORM, KICKS, BRK SEQ */
     home_probe,
+#if LB_TRICKS
+    ts_probe,
+#endif
     /* SEQ */
     sq_probe,
     /* ENV, what every page has */
@@ -436,7 +439,11 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         static const struct {
             const char *w;
             uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN) */
-        } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0}, {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
+        } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0},
+#if LB_TRICKS
+            {"TRICKS", R_TS, 0, 0},
+#endif
+            {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
                   {"PATTERN", R_SQ, 0, 1}, {"SQ_KICK", R_SQ + 1, 0, 0}, {"SQ_SNARE", R_SQ + 2, 0, 0}, {"SQ_HAT", R_SQ + 3, 0, 0}, {"SQ_CLAP", R_SQ + 4, 0, 0}, {"SQ_BREAK", R_SQ + 5, 0, 0}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
                   {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
                   {"LEVELS", R_LV, 0, 0}, {"BRK_MIX", R_BX, 0, 0}, {"DUCK", R_DK, 0, 0}, {"CROSS", R_CR, 0, 0}, {"MASTER", R_MA, 0, 0},

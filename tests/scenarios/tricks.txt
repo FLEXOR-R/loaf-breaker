@@ -1,0 +1,186 @@
+# LOAF BREAKER CUSTOM, HOME's TRICKS (26 Dec 2026, FLEXOR: a little effect on the break on each white key, each with its own settings): after KICKS, a key
+# held plays its trick from the next START, let go it ends; K1 EFFECT, K2 its own setting, K3 START, K4 PLAYS (HELD, ONCE, LATCH); saved; as new with
+# RESET, KEYS AND KNOBS. Probes tkon the key heard, tknext the one waiting (1..16, 0 none), tkfx its effect.
+wait 4300
+at PERFORM
+turn SELECT 2 60
+wait 300
+at TRICKS
+texts
+card K1 EFFECT=SNARE_RUSH
+card K2 LENGTH=AUTO
+card K3 START=1/16
+card K4 PLAYS=HELD
+# stopped: a key is in hand, nothing plays
+key w12 down
+wait 100
+expect_msg FREEZE / PRESS PLAY
+expect tkon 0
+card K1 EFFECT=FREEZE
+card K2 PIECE=1/2
+shot tricks_stop.png
+# PLAY with it held: it plays
+tap PLAY
+wait 600
+expect tkon 13
+key w12 up
+wait 200
+expect tkon 0
+# the last pressed, then the one still held
+key w0 down
+wait 300
+expect tkon 1
+key w7 down
+wait 300
+expect tkon 8
+shot tricks_two.png
+key w7 up
+wait 300
+expect tkon 1
+# another page: on while the key is held
+go MASTER
+wait 300
+expect tkon 1
+key w0 up
+wait 200
+expect tkon 0
+go TRICKS
+wait 200
+# its own: the tape stop over a bar, on the next bar, once
+key w7 down
+wait 60
+key w7 up
+wait 200
+turn K2 4 60
+turn K3 3 60
+turn K4 1 60
+wait 100
+card K1 EFFECT=TAPE_STOP
+card K2 LENGTH=1_BAR
+card K3 START=BAR
+card K4 PLAYS=ONCE
+key w0 down
+wait 60
+key w0 up
+wait 100
+card K2 LENGTH=AUTO
+card K4 PLAYS=HELD
+key w7 down
+wait 60
+key w7 up
+expect tknext 8
+wait 1700
+expect tkon 8
+wait 1900
+expect tkon 0
+expect tknext 0
+# LATCH: a press on, a press off; a key held over it, then it again; STOP ends it
+turn ALGO 1 60
+wait 100
+card K1 EFFECT=GATE_CHOP
+turn K4 2 60
+wait 60
+card K4 PLAYS=LATCH
+key w8 down
+wait 60
+key w8 up
+wait 300
+expect tkon 9
+key w1 down
+wait 300
+expect tkon 2
+key w1 up
+wait 300
+expect tkon 9
+key w8 down
+wait 60
+key w8 up
+wait 300
+expect tkon 0
+key w8 down
+wait 60
+key w8 up
+wait 300
+expect tkon 9
+tap PLAY
+wait 300
+expect tkon 0
+tap PLAY
+wait 600
+expect tkon 0
+tap PLAY
+wait 300
+# EFFECT: both ends of the list; another kind of effect brings its own setting as it starts
+turn ALGO -8 60
+wait 60
+card K1 EFFECT=SNARE_RUSH
+turn K1 -3 60
+wait 60
+card K1 EFFECT=SNARE_RUSH
+turn K2 2 60
+turn K1 1 60
+wait 60
+card K1 EFFECT=KICK_RUSH
+card K2 LENGTH=1/4
+turn K1 40 30
+wait 60
+card K1 EFFECT=DUB
+card K2 -
+turn K1 -2 60
+wait 60
+card K1 EFFECT=HALF_SPEED
+card K2 SPEED=50_%
+turn K2 -9 60
+wait 60
+card K2 SPEED=25_%
+texts
+shot tricks_set.png
+tap PLAY
+wait 400
+key w0 down
+wait 400
+expect tkfx 16
+key w0 up
+wait 300
+tap PLAY
+wait 400
+# saved
+tap SAVE
+wait 1500
+reboot
+wait 4300
+go TRICKS
+wait 200
+turn ALGO 1 60
+turn ALGO -1 60
+wait 60
+card K1 EFFECT=HALF_SPEED
+card K2 SPEED=25_%
+turn ALGO 7 60
+wait 60
+card K1 EFFECT=TAPE_STOP
+card K4 PLAYS=ONCE
+# RESET, KEYS AND KNOBS: as new
+go RESET
+wait 200
+turn K1 12 10
+turn K1 -2 10
+wait 100
+card K1 WHAT=KEYS_AND_KNOBS
+turn K4 5 10
+wait 100
+tap GLO
+wait 3500
+go TRICKS
+wait 200
+turn ALGO 1 60
+turn ALGO -1 60
+wait 60
+card K1 EFFECT=TAPE_STOP
+card K2 LENGTH=AUTO
+card K3 START=1/16
+card K4 PLAYS=HELD
+turn ALGO -7 60
+wait 60
+card K1 EFFECT=SNARE_RUSH
+card K2 LENGTH=AUTO

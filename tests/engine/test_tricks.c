@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOAF BREAKER CUSTOM (26 Dec 2026): HOME's TRICKS (dsp/brk.h BRK_TRICK, LB_TRICKS): each begins on its step and not before, is heard, stays in level,
+ * ends when let go (ONCE by itself), and leaves the break as if it had never been. test_tricks [WAV: 16 bits mono] measures on that break */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "brk.h"
+
+static int fails, checks;
+#define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
+#define BLOCK 256u
+#define N16 6200u                        /* (a 16th, whole blocks aside: 106.7 BPM) */
+#define LEN (N16 * 96u)
+static int16_t pcm[400000];
+static uint32_t plen = 72993u, prate = 22050u, pbpm = 14500u;
+static brk_break_t bk;
+static float a[LEN], b[LEN];
+static uint32_t on_at, off_at;           /* (samples: when the engine said it began, was over) */
+
+static void mk(void)
+{
+    uint32_t i;
+    bk.pcm = pcm; bk.len = plen; bk.rate = prate; bk.bpm_x100 = pbpm; bk.bars = 2u; bk.nslices = 16u;
+    for (i = 0; i <= 16u; i++)
+        bk.slice[i] = plen * i / 16u;
+    brk_auto_roles(&bk);
+}
+static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bars, the key down and up at those samples */
+{
+    static const brk_gen_t G;            /* (the old GENERATOR's fills off: they are random) */
+    brk_padset_t ps;
+    uint32_t i, nx, down = 0u;
+    brk_init();
+    mk();
+    brk_set_break(&bk);
+    brk_tempo((float)BRK_SR * 15.0f / (float)N16);
+    brk_swing(0.5f);
+    brk_gate(1.0f);
+    brk_padset_defaults(&ps);
+    brk_padset(&ps);
+    brk_gen(&G);
+    brk_play(1);
+    on_at = off_at = 0u;
+    for (i = 0; i < LEN; i += BLOCK) {
+        if (w && i >= press && !down)
+            brk_trick(w), down = 1u;
+        if (w && i >= rel && down == 1u)
+            brk_trick(0u), down = 2u;
+        brk_render(o + i, LEN - i < BLOCK ? LEN - i : BLOCK);
+        if (w && !on_at && brk_trick_on(&nx))
+            on_at = i + 1u;
+        if (on_at && !off_at && !brk_trick_on(&nx))
+            off_at = i;
+    }
+}
+static float rms(const float *x, uint32_t f, uint32_t n)
+{
+    double s = 0.0;
+    uint32_t i;
+    for (i = f; i < f + n; i++)
+        s += (double)x[i] * x[i];
+    return (float)sqrt(s / n);
+}
+static float jump(const float *x, uint32_t f, uint32_t n)
+{
+    float m = 0.0f;
+    uint32_t i;
+    for (i = f + 1u; i < f + n; i++)
+        if (fabsf(x[i] - x[i - 1u]) > m)
+            m = fabsf(x[i] - x[i - 1u]);
+    return m;
+}
+static uint32_t differs(uint32_t f, uint32_t t)   /* (the first sample that isn't the plain break's, t none) */
+{
+    while (f < t && fabsf(a[f] - b[f]) < 1e-6f)
+        f++;
+    return f;
+}
+
+int main(int argc, char **argv)
+{
+    static const char *const NAME[BRK_TK_N] = {"-", "SNARE RUSH", "KICK RUSH", "DRILL BURST", "SLICE LOOP", "PITCH RISE", "PITCH DIVE", "OCTAVES", "TAPE STOP",
+        "GATE CHOP", "STABS", "REV SNARE", "7/8 BAR", "SHUFFLE", "REVERSE", "FREEZE", "HALF SPEED", "RANDOM", "DUB"};
+    static const uint32_t L[5] = {0u, 2u, 4u, 8u, 16u};
+    uint32_t e, i, bar = N16 * 16u, press = bar + N16 * 5u + 1000u, beat = bar + N16 * 8u, rel = bar * 3u + 700u;
+    if (argc > 1) {
+        FILE *f = fopen(argv[1], "rb");
+        uint8_t h[44];
+        if (!f || fread(h, 1, 44, f) != 44)
+            return 2;
+        prate = h[24] | h[25] << 8 | h[26] << 16;
+        plen = (uint32_t)fread(pcm, 2, sizeof pcm / 2, f);
+        fclose(f);
+        pbpm = (uint32_t)(48000.0f * (float)prate / (float)plen);
+    } else
+        for (i = 0; i < plen; i++) {     /* (kick, hat, snare, hat ..: a thump, noise, both, decaying) */
+            uint32_t s = i * 16u / plen, q = i - plen * s / 16u;
+            float g = expf(-(float)q / (s & 1u ? 400.0f : 1500.0f)), n = (float)(int32_t)((i * 1103515245u + 12345u) >> 16 & 0x7FFFu) / 16384.0f - 1.0f;
+            pcm[i] = (int16_t)(12000.0f * g * (s & 1u ? n : s & 2u ? 0.6f * n + 0.4f * sinf((float)q * 0.05f) : sinf((float)q * 0.02f)));
+        }
+    run(a, 0u, 0u, 0u);
+    for (e = 1; e < BRK_TK_N; e++) {
+        uint32_t d, end;
+        float p, l, j;
+        run(b, BRK_TRICK(e, 0u, 4u, 0u, 1u), press, rel);
+        d = differs(0u, LEN);
+        for (end = LEN; end > 0u && fabsf(a[end - 1u] - b[end - 1u]) < 1e-6f; end--)
+            ;
+        p = 0.0f;
+        for (i = 0; i < LEN; i++)
+            p = fabsf(b[i]) > p ? fabsf(b[i]) : p;
+        l = 20.0f * log10f(rms(b, beat, bar) / rms(a, beat, bar) + 1e-9f);
+        j = jump(b, beat, rel - beat) / jump(a, 0u, LEN);
+        if (argc > 1 || getenv("V"))
+            printf("%-11s from %+6d, over %+7d, level %+6.1f dB, peak %.2f, largest step x%.2f\n", NAME[e], (int)d - (int)beat, (int)end - (int)rel, (double)l,
+                   (double)p, (double)j);
+        if (e == BRK_TK_DUB)             /* (the echo is the FX chain's: here its pad alone) */
+            continue;
+        CHECK(d >= beat - 256u && d < beat + 9u * N16, "%s begins on the beat after the press (%d samples from it)", NAME[e], (int)d - (int)beat);
+        CHECK(end < rel + 2u * bar, "%s let go: the break as if it had never been (%d samples after)", NAME[e], (int)end - (int)rel);
+        CHECK(p < 1.6f && p == p, "%s stays in level (peak %.2f)", NAME[e], (double)p);
+        CHECK(j < 2.5f, "%s: no click (the largest step x%.2f the break's own)", NAME[e], (double)j);
+    }
+    for (e = 1; e < BRK_TK_DUB; e++) {   /* ONCE: a short press, one length, a black key's effect to the bar's end */
+        uint32_t len = e < BRK_TK_REV ? 4u : 8u;
+        run(b, BRK_TRICK(e, e < BRK_TK_REV ? 4u : 0u, 4u, 1u, 1u), press, press + 2000u);
+        CHECK(on_at && off_at && (int)(off_at - on_at) - (int)(len * N16) < 600 && (int)(off_at - on_at) - (int)(len * N16) > -600,
+              "%s ONCE: %u 16ths by itself (%d samples)", NAME[e], len, (int)(off_at - on_at));
+    }
+    for (e = 1; e < BRK_TK_DUB; e++) {   /* HELD, a tap shorter than the wait: its one step */
+        run(b, BRK_TRICK(e, 0u, 4u, 0u, 1u), press, press + 2000u);
+        CHECK(on_at && off_at && off_at - on_at < N16 + 600u, "%s tapped: one step (%d samples)", NAME[e], (int)(off_at - on_at));
+    }
+    for (i = 0; i < 5u; i++) {           /* every LENGTH of a RUSH, a RISE, a DIVE, a STOP */
+        static const uint8_t T[4] = {BRK_TK_SRUSH, BRK_TK_RISE, BRK_TK_DIVE, BRK_TK_STOP};
+        for (e = 0; e < 4u; e++) {
+            run(b, BRK_TRICK(T[e], L[i], 16u, 0u, 1u), press, rel);
+            CHECK(differs(0u, LEN) >= bar * 2u - 256u, "%s on the BAR", NAME[T[e]]);
+            CHECK(rms(b, bar * 2u, bar / 4u) > 1e-4f && jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "%s, LENGTH %u: heard, no click", NAME[T[e]], L[i]);
+        }
+    }
+    printf("test_tricks: %d of %d\n", checks - fails, checks);
+    return fails != 0;
+}

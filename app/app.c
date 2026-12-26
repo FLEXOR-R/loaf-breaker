@@ -2475,6 +2475,9 @@ static void perc_apply(void)             /* all the drums' voices for the engine
         perc_set_lab(k, lab_cur(k));
 #endif
 }
+#if LB_TRICKS
+static void ts_padset(void);           /* (ui/tricks.c) */
+#endif
 static void settings_apply(void)
 {
     brk_tempo((float)set.tempo_x10 * 0.1f);
@@ -2484,7 +2487,11 @@ static void settings_apply(void)
     brk_gen(&set.gen);
     fx_apply();
     set.pads.roll_pitch = 0.0f;          /* LOAF BREAKER: the rolls' pitch gone (an older save's: off) */
+#if LB_TRICKS
+    ts_padset();                         /* (HOME's TRICKS: its own over the black keys' settings) */
+#else
     brk_padset(&set.pads);
+#endif
     brk_pitch_mode(pitch_keeps(), (float)(set.grain_ms ? set.grain_ms : 30u));
     brk_half_master(!(set.half_mt_off & 1u));
     brk_vinyl((set.vinyl & 3u) != 2u);

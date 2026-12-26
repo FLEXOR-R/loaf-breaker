@@ -50,7 +50,7 @@ static void home_turn(uint32_t k, int32_t d)
 static void home_frame(uint32_t now)     /* (each frame) the views that scroll, PERFORM's WAVEFORM, KICKS' TOP and SCROLL: about 30 times a
                                           * second (0.254, FLEXOR: smoother); the others as they move, and as their line's ms says */
 {
-    ui.cdj = (uint8_t)(ui.page == PG_HOME && (ui.hkick ? kkv_view() != 0u : !ui.blocks));
+    ui.cdj = (uint8_t)(ui.page == PG_HOME && (ui.hkick ? ON_HKICK && kkv_view() != 0u : !ui.blocks));
     if (ui.cdj && now - ui.panel_drawn >= 33u) {
         ui.redraw |= RG_BLOCKS;
         ui.panel_drawn = now;

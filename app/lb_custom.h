@@ -72,4 +72,10 @@
                                           * samples bit for bit. Since 23 Dec 2026 the public firmware's too (never the
                                           * VST's core, nor KICKER and BREAK): the drums first, then the DUCK, the GAP's
                                           * break share and the chain's first pass, app.c pub_job */
+#if LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER
+#define LB_TRICKS 1                      /* (26 Dec 2026, FLEXOR: "pour l'instant, tu vas la mettre seulement dans la custom") HOME's
+                                          * TRICKS: a little effect on the break on each white key (ui/tricks.c, dsp brk_trick) */
+#else
+#define LB_TRICKS 0
+#endif
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

@@ -117,7 +117,7 @@ static void fact_keys(void)
         arpk_set_fx(KY_ARP[k][0], KY_ARP[k][1]);
     }
     kx2.rsv[RL_RSV] |= 1u;               /* (0.9.138's REC MODE BLACK KEYS: the layer heard there too) */
-    kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;  /* (nothing of YOURS put aside: ui/ovl.c ky_layout) */
+    memset(kx2.px_rsv, 0, 3u);           /* (nothing of YOURS put aside: ui/ovl.c ky_layout) */
     arp_route_set(OV_LOFI, 1u);          /* (LO-FI TAKES BREAK) */
     set.half_mt_off = 0x38u;             /* (X2 X4 TRI and KIL stop with the finger, KIL MUTES the kicks: one byte) */
 #else

@@ -23,7 +23,12 @@
  *   A file's own commands and probes: one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
 
 /* the lines of ROW[], in the buttons' order: 42 tabs and MOTION's */
-enum { R_PF, R_KK, R_ST, R_PL, R_CH,                             /* HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS */
+#if LB_TRICKS
+enum { R_PF, R_KK, R_TS, R_ST,
+#else
+enum { R_PF, R_KK, R_ST,
+#endif
+       R_PL, R_CH,                                               /* HOME: PERFORM KICKS (the CUSTOMs: TRICKS) SPLIT BRK SEQ CHAOS */
        R_KP, R_KFX = R_KP + 6, R_SN, R_HH, R_CP, R_BP,           /* EDIT: PRESET ATTACK BODY TAIL DIST EQ FX; SNARE HAT CLAP; BREAK */
        R_SQ, R_KQ = R_SQ + 6, R_DP, R_CN,                        /* SEQ: PATTERN, KICK SNARE HAT CLAP BREAK alone, KICK KEYS; ENV: DROP CHAIN */
        R_FX, R_SP = R_FX + 4,                                    /* FX: the four slots, SPACE */
@@ -35,6 +40,9 @@ enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM,
        D_KP, D_DR, D_BP,                                         /* S2 the KICK; S3 SNARE HAT CLAP, BREAK */
        D_FX, D_SP, D_MIX,                                        /* S4: the four slots, SPACE, LFO's five */
        D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS,           /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
+#if LB_TRICKS
+       D_TS,
+#endif
        D_KO, DOORS };                                            /* (an old part of the KICK's by its number: PG_NONE) */
 
 /* a line's heights: the header 0..29, the tabs 30..43, then the break's wave (or none), the picture, the four cards. The picture is
@@ -134,3 +142,9 @@ static int pg_probe(const char *name, int *v);
 
 static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
     ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR, KO_DOOR;   /* (each written where its page is: grep _DOOR) */
+#if LB_TRICKS
+static const page_t TS_DOOR;
+#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2) */
+#else
+#define ON_HKICK (ui.hkick)
+#endif

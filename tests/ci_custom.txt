@@ -18,7 +18,8 @@ chainwheel
 resetcustom
 newscustom               # (WHAT'S NEW there; the public list: whatsnew)
 homecustom
-homeflip
+homeflipcustom           # (homeflip with TRICKS among the tabs)
+tricks                   # (HOME: TRICKS, a little effect on the break on each white key; the CUSTOMs alone)
 homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)
 kickspause
 mkmake

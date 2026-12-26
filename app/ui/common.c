@@ -1252,7 +1252,7 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
 #endif
                                             };
-static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", LB_NOBRK || LB_NOKICK ? "FLEXOR" : "FLEXOR 1", "YOURS", KY_LOAF, "FLEXOR"};
+static const char *const BKP_NAME[BKP_N] = {"CHOPPAH", LB_CUSTOM ? "FLEXOR" : "FLEXOR 1", "YOURS", KY_LOAF, LB_CUSTOM ? "FLEXOR 2" : "FLEXOR"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
 /* LOAF BREAKER (0.216, FLEXOR): EDIT ZOOM, how much time EDIT's pictures show (SYSTEM › EFFECTS, PRESETS) */
 #define EZ_N 7u

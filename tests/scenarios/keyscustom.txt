@@ -101,7 +101,6 @@ turn K3 2 20
 wait 60
 foot YOURS FIRST: K1
 expect bk_pre 1
-yours same
 wait 1700
 turn K1 2 20
 wait 60

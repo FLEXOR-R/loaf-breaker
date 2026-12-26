@@ -5,6 +5,7 @@
 TOUCH @cdj_picture          # the bar numbers and DROP IN over the waveform
 HCENTER @cdj_picture
 VCENTER @draw_ovl           # the black keys' number over their name; ARP's effect names over their level's bar
+VCENTER @ts_draw            # (the CUSTOMs) TRICKS: a key's number under its effect's name
 HCENTER @draw_ovl
 TOUCH "WRK"                 # a lit black key's name, three letters in a key 16 px wide
 TOUCH "NO MOTION ON THIS PATTERN"

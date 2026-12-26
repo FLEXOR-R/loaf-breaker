@@ -31,3 +31,9 @@ for f in brk_fx kick brk_math; do
 done
 "$CC" -std=c99 -O2 -Wall -DLB_AG=1 -Iapp/dsp tests/engine/test_autogain.c "$OUT"/ag_brk_fx.o "$OUT"/ag_kick.o "$OUT"/ag_brk_math.o -lm -o "$OUT/test_autogain"
 "$OUT/test_autogain"
+# HOME's TRICKS (26 Dec 2026), the CUSTOMs' alone (app/lb_custom.h LB_TRICKS)
+for f in brk brk_math; do
+    "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Wno-unused-parameter -DLB_CUSTOM=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/tk_$f.o"
+done
+"$CC" -std=c99 -O2 -Wall -DLB_CUSTOM=1 -Iapp/dsp tests/engine/test_tricks.c "$OUT"/tk_brk.o "$OUT"/tk_brk_math.o -lm -o "$OUT/test_tricks"
+"$OUT/test_tricks"

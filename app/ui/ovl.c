@@ -366,7 +366,7 @@ static const uint8_t KY_W[] = {
 #if !LB_CUSTOM
     BKP_LOAF,
 #endif
-    KY_LOAFS ? BKP_FLEX2 : BKP_FLEXOR, BKP_CUSTOM};
+    KY_LOAFS && !LB_CUSTOM ? BKP_FLEX2 : BKP_FLEXOR, BKP_CUSTOM};   /* (the CUSTOMs': FLEXOR's three layers, theirs) */
 static int32_t ky_wat(void)              /* (where it is; -1: off it) */
 {
     int32_t i = sizeof KY_W;

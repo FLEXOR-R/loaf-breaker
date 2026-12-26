@@ -7,6 +7,7 @@
  * presses go through a lock-free single-producer queue; parameters are single words written whole. */
 #pragma once
 #include <stdint.h>
+#include "../lb_custom.h"
 
 #define BRK_SR 44100u                    /* the render's rate */
 #define BRK_STEPS_PER_BAR 16u
@@ -272,6 +273,17 @@ void brk_chaos2(uint32_t packed);
 #define BRK_BC_SCHEMES 14u
 #define BRK_BC_MOVES 8u
 void brk_bcore(uint32_t packed);
+#if LB_TRICKS
+/* (26 Dec 2026, FLEXOR: the little effects under the white keys) A TRICK on the break, one at a time, from a step on: hits of its own in the
+ * pattern's place (to BRK_TK_SHUF) or a black key's effect. BRK_TRICK(e, len, grid, once, n): len the 16ths before it begins again (0 its own;
+ * a black key's: nothing), grid the 16ths it may begin on (1, 2, 4, 16), once 1: one length, a black key's to the bar's end, whatever is let go;
+ * n a count, another one at each press. 0: let go. brk_trick_on: the word playing, *next the one that waits */
+enum { BRK_TK_NONE, BRK_TK_SRUSH, BRK_TK_KRUSH, BRK_TK_DRILL, BRK_TK_LOOP, BRK_TK_RISE, BRK_TK_DIVE, BRK_TK_OCT, BRK_TK_STOP, BRK_TK_CHOP,
+       BRK_TK_STABS, BRK_TK_RSNR, BRK_TK_78, BRK_TK_SHUF, BRK_TK_REV, BRK_TK_FRZ, BRK_TK_HALF, BRK_TK_RND, BRK_TK_DUB, BRK_TK_N };
+#define BRK_TRICK(e, len, grid, once, n) ((e) | (len) << 8 | (grid) << 14 | (uint32_t)(once) << 19 | ((uint32_t)(n) & 255u) << 24)
+void brk_trick(uint32_t w);
+uint32_t brk_trick_on(uint32_t *next);
+#endif
 void brk_bcore_fire(void);
 uint32_t brk_bcore_moving(void);         /* (a move playing now) */
 int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the scheme's step at pattern step pos, as

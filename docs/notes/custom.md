@@ -2,6 +2,16 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRICKS, HOME's tab after KICKS** (26 Dec 2026, VERSION 14; the CUSTOMs alone, `LB_TRICKS`; FLEXOR: "à la place de cette page de roles, j'aimerais une page avec le même principe, mais avec ... les effets de fil ... tout ce qui est pitch dive, gate chop ...
+  un menu où je peux les jouer avec les touches blanches ... comme ARP, c'est-à-dire choisir que sur telle touche ... je peux mettre un tape stop, sur l'autre ... un drill burst ... je puisse ... les régler individuellement"; "pour l'instant, tu vas la mettre
+  seulement dans la custom"; the name is Claude's, asked for: "il faut que tu trouves un nom plus pertinent que fil"; not confirmed yet).
+  - Each of the 16 white keys has one little effect on the break. As new: SNARE RUSH, KICK RUSH, DRILL BURST, SLICE LOOP, PITCH RISE, PITCH DIVE, OCTAVES, TAPE STOP, GATE CHOP, STABS, SHUFFLE, REVERSE, FREEZE, HALF SPEED, RANDOM, DUB; REV SNARE and 7/8 BAR
+    are on the wheel too. ALGORITHM or a press picks the key in hand; K1 EFFECT, K2 its own setting (LENGTH AUTO to 1 BAR, FREEZE's PIECE, HALF's SPEED, RANDOM's PITCH, none for DUB), K3 START (1/16, 1/8, BEAT, BAR), K4 PLAYS (HELD, ONCE, LATCH).
+  - One is heard at a time: the last pressed, then the one still held, then the one latched. ONCE plays its LENGTH; the kinds that are a black key's (SHUFFLE to DUB) to the bar's end. STOP ends a latch. Lit: 2 4 .. 16, KICKS' other way round.
+  - Code: app/ui/tricks.c (the page; saved in kx2.rsv[0..24], TS_TAG and 12 bits a key; RESET, KEYS AND KNOBS puts them back), dsp/brk.c tk_* (`brk_trick`, BRK_TK_*, dsp/brk.h). It plays the same slices and black-key pads as CHAOS's FILL and the keys, so it adds
+    no voice; a black key's own settings aren't changed by a trick of the same kind (`ts_padset`). ui.hkick: 1 KICKS, 2 TRICKS (`ON_HKICK`).
+  - Tests: tests/engine/test_tricks.c (each one begins on its step, no click, the break as if it had never been once let go, ONCE's length, a short tap, every LENGTH), scenario `tricks`; `homeflipcustom` is homeflip with this tab. 3.7 KB of the BLACK's flash.
+- **The CUSTOMs' FLEXOR is FLEXOR's own three layers still** (26 Dec 2026: "dans la custom, je vais me faire un layout qui sera que dans la custom ... Pour l'instant, on en reste là"): LAYOUT's wheel there is FLEXOR, YOURS; the public's new FLEXOR isn't on it.
 - What the CUSTOMs have that the public build doesn't yet (24 Dec 2026), each a switch of app/lb_custom.h: MOTEUR 2
   (`LB_KM2`, kick-sound.md), HQ 2X (`LB_HQ`, kick-sound.md), AUTO GAIN on KICK › MORE › LEVEL (`LB_AG`, kick-menu.md),
   the FX chain's first pass on the second core (`LB_CPU2K`, room-cores.md); each with its own scenarios

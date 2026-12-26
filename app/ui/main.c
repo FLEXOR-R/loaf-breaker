@@ -421,6 +421,9 @@ static void rec_toggle(void)
 }
 
 #include "kkeys.c"                       /* (HOME's KICKS: KICK KEYS) */
+#if LB_TRICKS
+#include "tricks.c"                      /* (HOME's TRICKS) */
+#endif
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
 {
@@ -947,6 +950,9 @@ static void input(void)
             brk_key((int)i, 0);
     }
     kick_keys_poll(keys);
+#if LB_TRICKS
+    ts_poll(keys);
+#endif
     if (ui.key_focus >= 0 && (!slices_page() || !(keys >> WK[ui.key_focus] & 1u))) {
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
         if (slices_page())
