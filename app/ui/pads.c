@@ -388,8 +388,6 @@ static const char *pad_knob_name(int pad, int k)
             int tk = ovl_time_kind(e);
             return tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
         }
-        if (k == 1 && e >= OV_KX2)       /* (KICK X2 X4 TRI: no amount) */
-            return 0;
         if (k == 3 && e == OV_RISE)
             return "RETURN";             /* (0.9.95: RISE's sweep back, no LATCH) */
     }

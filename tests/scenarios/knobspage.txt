@@ -35,6 +35,10 @@ turn K1 1 10
 wait 450
 turn K1 -60 5
 wait 60
+# (26 Dec 2026: given nothing, the first of the list, as REC +'s: the knob does what it does alone)
+card K1 SEL_+_K1=ITS_OWN
+turn K1 1 10
+wait 40
 expect selk1_fn 3
 card K1 SEL_+_K1=DISTO
 turn K1 1 10

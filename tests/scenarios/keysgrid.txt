@@ -5,7 +5,7 @@ wait 4200
 go BLACK
 wait 100
 expect chips 3
-turn K1 1 10
+turn K1 9 10
 wait 20
 card K1 LAYOUT=YOURS
 bkto R8

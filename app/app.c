@@ -296,7 +296,7 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
                                           * 0.9.58 KBR, KILL BREAK; 0.9.76 CHS, CHAOS on / off; 0.9.78 SPL, the
                                           * break's SPLIT on / off) */   /* (BKF_DRV: the kick's DRIVE, 0.9.43;
                                           * BKF_X2: the kicks doubled, 0.9.48) */
-enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_LOAF, BKP_N };   /* (LOAF, 26 Dec 2026, FLEXOR: "tu peux enlever le layout Chopa ... À la place, on met le
+enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_LOAF, BKP_FLEX2, BKP_N };   /* (LOAF, 26 Dec 2026, FLEXOR: "tu peux enlever le layout Chopa ... À la place, on met le
                                           * layout l'autre": CHOPPAH's with KIL on the last. CHOPPAH is off the wheel, a save on it plays it) */
 #define BK_TAG 0xB4u
 #define BK_VIEW 14u                      /* (bk[14]: HOME's VIEW, 0 the waveform, 1 the slices, 0.9.2) */
@@ -307,18 +307,18 @@ enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_LOAF, BKP_N };   /* (LOAF, 26 De
 #if LB_NOBRK                             /* (18 Dec 2026, FLEXOR: LOAF KICKER, "profiter de toutes les touches noires et
                                           * blanches": the kick's live switches alone, both presets; its SEL layer the
                                           * sculpt, its REC the drums) */
-static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 4][11] = {{BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
                                        BKF_NTE, BKF_ARP},
                                       {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
                                        BKF_NTE, BKF_ARP}};
 #elif LB_NOKICK                          /* (LOAF BREAKER BREAK: the break's alone; SEL its pages' switches, REC the
                                           * drums: v2, 19 Dec 2026) */
-static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 4][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
                                        PAD_HALF, BKF_ARP, BKF_CHS, BKF_KBR},
                                       {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
                                        PAD_HALF, BKF_ARP, BKF_CHS, BKF_KBR}};
 #else
-static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 4][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
                                        PAD_TAPESTOP, PAD_GATE, PAD_RANDOM, PAD_FILTER, PAD_DUB},
                                       {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, BKF_TRI,
                                        BKF_X4, BKF_X2, BKF_ARP, BKF_CHS, BKF_KIL},   /* (FLEXOR LAYOUT, 0.9.78, FLEXOR, on
@@ -330,12 +330,21 @@ static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{PAD_ROLL8, PA
                                           * key 4 ARP, 5 ARP RISE (its own effect, flexor_lay_fix), 6 KICK TRIPLETS, 7
                                           * KICKS X4, 8 KICKS X2; REC KILL BREAK; 0.9.53-0.9.57: VNL GAT FLT ARP ARP from key
                                           * 4; 0.9.26-0.9.52: RND HLF FLT ARP VNL) */
-                                      {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
-                                       PAD_TAPESTOP, PAD_GATE, PAD_RANDOM, PAD_FILTER, BKF_KIL}};   /* (LOAF) */
+                                      {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_DUB, PAD_HALF,
+                                       PAD_GATE, PAD_RANDOM, BKF_ARP, PAD_TAPESTOP, BKF_KIL},   /* (LOAF, 26 Dec 2026, FLEXOR, on
+                                          * https://claude.ai/artifact/PvQscfWx19ZaEs16vt5PNK: its ARP DIVE) */
+                                      {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, BKF_ARP, BKF_ARP, BKF_TRI,
+                                       BKF_X4, BKF_X2, PAD_GATE, PAD_DUB, BKF_KIL}};   /* (FLEXOR, there too: ARP DIVE and RISE; the plain keys
+                                          * alone, "juste ... les touches seules": nothing with SEL nor REC. The row above it in this list, BKP_FLEXOR,
+                                          * is the one of before, three layers: a save on it plays on, LAYOUT's wheel has it no more) */
 #endif
 static const uint8_t *bk_lay(uint32_t p) /* (a ready layout's eleven) */
 {
-    return BK_LAY[p != BKP_LOAF ? p : sizeof BK_LAY / sizeof BK_LAY[0] - 1u];
+#if LB_NOBRK || LB_NOKICK
+    return BK_LAY[p & 1u];
+#else
+    return BK_LAY[p < BKP_CUSTOM ? p : p - 1u];
+#endif
 }
 /* (0.9.78, FLEXOR) FLEXOR LAYOUT's SEL layer (1 + BKF_*, 0 the key's own) and its REC key, part of the preset: read
  * while it is in use (selb_fn, recb_fn), the player's own SEL BLACK and REC kept for the other layouts;
@@ -372,7 +381,8 @@ static uint32_t bk_broll(void) { return (set.bkeys.bk[BK_BROLL] & 0xF0u) == 0xE0
                                           * (effect k: bk[19 + k / 4], bits 2 * (k % 4)): 0 THRU (the whole mix), 1 the
                                           * BREAK, 2 the KICK; bk[23] ARPR_TAG; untagged (an older save): every effect the
                                           * ARP's THRU of before, ovl_pad bits 6-7) */
-#define ARPR_TAG 0x7Du                   /* (0.9.55: the effects' new order; 0x7C the order before, read once by ovl_order_fix) */
+#define ARPR_TAG 0x7Eu                   /* (26 Dec 2026: OCTAVE, SMASH, LOW CUT where KICK X2, X4, TRI were, 0x7D; 0x7C the order before 0.9.55: read once by
+                                          * ovl_order_fix) */
 static uint32_t arp_route(uint32_t k)
 {
     if (set.bkeys.bk[BK_ARPR_TAG] != ARPR_TAG)
@@ -473,6 +483,7 @@ static void bk_defaults(void)
     set.bkeys.bk[BK_BROLL] = 0xE0u;
     for (j = 19u; j < 23u; j++)
         set.bkeys.bk[j] = 0u;            /* (0.9.50: every ARP effect THRU) */
+    set.bkeys.bk[22] = 1u << 2;          /* (OCTAVE TAKES BREAK) */
     set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
 }
 static uint32_t brk_view(void) { return (set.brkv & 0xF0u) == BRKV_TAG && (set.brkv & 15u) <= 2u ? set.brkv & 15u : 2u; }
@@ -1581,6 +1592,8 @@ static uint32_t recb_fn(uint32_t j)      /* (black key j's REC function, 1 + BKF
         return set2.oct[2u + j - 11u] <= BKF_N ? set2.oct[2u + j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.93: FLEXOR LAYOUT's own REC layer) */
         f = j < 11u ? FLX_RL[j] : 0u;
+    if (bk_preset() == BKP_FLEX2 && j < 11u)   /* (FLEXOR: the plain keys alone) */
+        f = 0u;
     return f <= BKF_N ? f : 0u;
 }
 static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*; 0: none) */
@@ -1602,6 +1615,7 @@ static void selk_clear(void)             /* (0.9.49: the SEL layer, none: RESET 
  * A save from before (bk[23] untagged or 0x7C): each effect's AMOUNT and THRU, the ARP keys' effects and SEL WHITE's
  * EFFECT keys read into the new places (the gone ones: WAH as RADIO, WOBBLE as JET, REESE as BOOM), once a boot until
  * SAVE writes them so */
+static void ovl_kick_out(void);
 static void ovl_order_fix(void)
 {
     static const uint8_t MAP[16] = {0u, 1u, 2u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 12u, 12u, 11u};
@@ -1610,6 +1624,10 @@ static void ovl_order_fix(void)
     uint32_t k, j;
     if (set.bkeys.bk[BK_ARPR_TAG] == ARPR_TAG)
         return;
+    if (set.bkeys.bk[BK_ARPR_TAG] == 0x7Du) {
+        ovl_kick_out();
+        return;
+    }
     for (k = 0; k < 16u; k++) {
         amt[k] = set.ovl_amt[k];
         rt[k] = (uint8_t)(set.bkeys.bk[BK_ARPR_TAG] == 0x7Cu ? (set.bkeys.bk[19u + k / 4u] >> (2u * (k & 3u)) & 3u) % 3u
@@ -1632,6 +1650,7 @@ static void ovl_order_fix(void)
             set.rsv2[j] = (uint8_t)(MAP[set.rsv2[j] & 15u] | MAP[set.rsv2[j] >> 4] << 4);
         set.rsv2[6] = (uint8_t)((set.rsv2[6] & 0xF0u) | MAP[set.rsv2[6] & 15u]);
     }
+    ovl_kick_out();                      /* (none of them has a KICK one: the last three as a new FM-1's) */
 }
 static uint32_t selb_fn(uint32_t j)      /* (black key j's SEL function, 1 + BKF_*; 0: none; 11 / 12 SEL + OCT- / OCT+, 2 Dec
                                           * 2026, the player's own on every layout) */
@@ -1641,6 +1660,8 @@ static uint32_t selb_fn(uint32_t j)      /* (black key j's SEL function, 1 + BKF
         return set2.oct[j - 11u] <= BKF_N ? set2.oct[j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.78: FLEXOR LAYOUT's own SEL layer) */
         f = j < 11u ? FLX_SEL[j] : 0u;
+    if (bk_preset() == BKP_FLEX2)
+        return 0u;
     return f <= BKF_N ? f : 0u;
 }
 static void klab_defaults(void)
@@ -2106,7 +2127,7 @@ static void def_keys(void)               /* the black keys, ARP's sixteen, the w
         brk_slicefx_defaults(&set.slx[k]);
     }
     for (k = 0; k < 16u; k++)            /* the overlays: full, the sweeps and the dirt a little less */
-        set.ovl_amt[k] = k == OV_DIVE || k == OV_RISE || k == OV_CRUSH || k == OV_DIST || k == OV_BOOM ? 70u : 100u;
+        set.ovl_amt[k] = k == OV_DIVE || k == OV_RISE || k == OV_CRUSH || k == OV_DIST || k == OV_BOOM || k == OV_SMASH || k == OV_LCUT ? 70u : 100u;
     set.ovl_rate = 2u;                   /* 1/16 */
     set.ovl_sweep = 2u | 1u << 4;        /* a bar; RISE's RETURN 1/4 BAR (0.9.95; an older save's bits 4-6: 0, CUT) */
 }
@@ -3552,8 +3573,6 @@ static volatile uint8_t kick_x2;         /* LOAF BREAKER (0.9.48, FLEXOR): bit 0
                                           * step (1, 3, 5 .. 15) of a bar that has kicks: four to the floor becomes eight;
                                           * 0.9.55, FLEXOR: bit 1 X4, a kick on every step of such a bar; bit 2 TRI, the
                                           * kicks in 8th-note triplets (three a beat, from the next beat) instead */
-static volatile uint8_t kick_ovl;        /* (0.9.55, FLEXOR: the same three as ARP effects, KICK X2 X4 TRI: their bits, ovl.c's
-                                          * ovl_push; the render takes kick_x2 | kick_ovl) */
 static volatile uint16_t kick_rhy;       /* (18 Dec 2026, a TEST, issue #10, FLEXOR: "j'aimerais faire un test"): a white key
                                           * held on the KICK menu, playing: the kicks this rhythm instead of the pattern's,
                                           * a bit a 16th of the bar (main.c's KR_MASK); 0 none */
@@ -5782,7 +5801,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         {                                /* (5 Dec 2026, FLEXOR: "on kick ... seuls les snares qui se joueront sur des kicks
                                           * qui sont placés dans les steps du séquenceur seront plus forts"): BREAK MIX's
                                           * ON KICK, the pattern's kick steps (X2, X4 as they add; KIL holding: none) */
-            uint32_t km[2] = {0u, 0u}, b4, kx = (uint32_t)kick_x2 | kick_ovl;
+            uint32_t km[2] = {0u, 0u}, b4, kx = (uint32_t)kick_x2;
             if (bmx_act() == 4u && !(kick_hold && kil_what() != KIL_DRUMS))
                 for (b4 = 0; b4 < 4u; b4++) {
                     uint32_t w = drum_now[DR_KICK][b4];
@@ -5929,7 +5948,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             float kpm[8];                /* (crossbreed: each kick's note, a factor) */
             uint8_t idx[8], who[8];
             uint32_t k, ne = brk_step_events(off, idx, 8u), nk = 0u, np = 0u;
-            uint32_t kxm = (uint32_t)kick_x2 | kick_ovl;   /* (0.9.55: the black keys' and the ARP's) */
+            uint32_t kxm = kick_x2;
             const uint32_t krq = kroll;
             const uint32_t krm0 = kick_rhy, kmo = kick_rmode;   /* (18 Dec 2026, issue #10: a white key's rhythm; HOME ›
                                           * KICKS's K2: replacing the pattern's kicks, alone, or added) */

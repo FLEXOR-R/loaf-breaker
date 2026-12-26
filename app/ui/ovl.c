@@ -23,29 +23,8 @@ static void ovl_push(void)
 {
     uint32_t on = ovl_held | ovl_latched | ovl_pad_bits();
     ovl_set(on, set.ovl_amt, set.ovl_rate, set.ovl_sweep);
-    kick_ovl = (uint8_t)(LB_NOKICK ? 0u : on >> OV_KX2 & 7u);   /* (0.9.55, FLEXOR: KICK X2, X4, TRI: the render's, as
-                                          * the black keys; LOAF BREAKER BREAK none) */
 }
-static int ovl_ok(uint32_t e)            /* (an ARP effect the edition has: LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève
-                                          * ... les fonctions ARP qui servent pour les kicks x2, x4, triplets": none of the
-                                          * KICK ones) */
-{
-    return !LB_NOKICK || (e & 15u) < OV_KX2;
-}
-#if LB_NOKICK
-static uint32_t ovl_next(uint32_t e, int32_t d)   /* (the next effect it has, round) */
-{
-    uint32_t k;
-    for (k = 0; k < 16u; k++) {
-        e = (e + (d > 0 ? 1u : 15u)) & 15u;
-        if (ovl_ok(e))
-            break;
-    }
-    return e;
-}
-#else
-#define ovl_next(e, d) (((e) + ((d) > 0 ? 1u : 15u)) & 15u)   /* (every edition but BREAK: as it always was) */
-#endif
+#define ovl_next(e, d) (((e) + ((d) > 0 ? 1u : 15u)) & 15u)   /* (the next effect, round) */
 static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black key j (0..10) down or up */
 {
     uint16_t b = (uint16_t)(1u << (j % 11u));
@@ -81,7 +60,7 @@ static int ov_white(uint32_t i, uint32_t down)
         return 1;
     if (!down)
         ovl_held &= ~b;
-    else if (ovl_ok(i)) {
+    else {
         int lat = set.ovl_latch && i != OV_RISE;   /* (0.9.95: RISE never latches) */
         ov_hand(i);
         if (lat)
@@ -153,8 +132,8 @@ static const uint8_t KY_FACT[3][13] = {
     {K_(TRI), K_(X4), K_(X2), K_(AIR), K_(RSB), K_(PEQ), K_(XSB), K_(DRV), K_(DST), K_(KBR), K_(KIL), K_(SPL), K_(BMX)}};
 static const uint8_t KY_ARP[4][2] = {{3u, OV_CHOP}, {5u, OV_JET}, {7u, OV_DIVE}, {8u, OV_LOFI}};   /* (its ARP keys' effects) */
 #else
-static const uint8_t KY_FACT[3][13] = {{P_(ROLL8), P_(ROLL16), P_(ROLL32), P_(REVERSE), P_(FREEZE), P_(HALF), P_(TAPESTOP), P_(GATE), P_(RANDOM),
-                                        P_(FILTER), K_(KIL), 0u, 0u}};
+static const uint8_t KY_FACT[3][13] = {{P_(ROLL8), P_(ROLL16), P_(ROLL32), P_(REVERSE), P_(DUB), P_(HALF), P_(GATE), P_(RANDOM), K_(ARP),
+                                        P_(TAPESTOP), K_(KIL), 0u, 0u}};
 #endif
 #undef K_
 #undef P_
@@ -219,24 +198,39 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR: set once on an FM-1
     kx2.rsv[52] = FLAY_TAG;
     set_dirty = 1u;
 }
-static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more */
+static void lay_fx(uint32_t n)           /* (26 Dec 2026: LOAF's and FLEXOR's ARP keys, as they are picked) */
 {
-    uint32_t p = bk_preset();
+    if (n == BKP_LOAF)
+        arpk_set_fx(8u, OV_DIVE);
+    else if (n == BKP_FLEX2) {
+        arpk_set_fx(3u, OV_DIVE);
+        arpk_set_fx(4u, OV_RISE);
+    }
+}
+static int ky_all3(void) { return bk_preset() == BKP_FLEXOR || bk_preset() == BKP_FLEX2; }   /* (a ready layout that is the three layers) */
+static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; YOURS's effects on keys 4, 5 and 9, the ready ones' ARP keys, wait in
+                                          * kx2.px_rsv (FLAY_PTAG: 5 and 9 alone, until 26 Dec 2026) */
+{
     uint8_t *w = kx2.px_rsv;
-    if (n == p)
+    if (n == bk_preset())
         return;
     bk_release_all();
-    if (p == BKP_FLEXOR && w[0] == FLAY_PTAG) {
+    if (n != BKP_CUSTOM) {
+        if (w[0] != FLAY_PTAG && w[0] != FLAY_PTAG + 1u)
+            w[1] = (uint8_t)(arpk_fx(FLAY_KA) | arpk_fx(FLAY_KB) << 4);
+        if (w[0] != FLAY_PTAG + 1u)
+            w[2] = (uint8_t)arpk_fx(3u);
+        w[0] = FLAY_PTAG + 1u;
+    } else if (w[0] == FLAY_PTAG || w[0] == FLAY_PTAG + 1u) {
+        if (w[0] != FLAY_PTAG)
+            arpk_set_fx(3u, w[2] & 15u);
         arpk_set_fx(FLAY_KA, w[1] & 15u);
         arpk_set_fx(FLAY_KB, w[1] >> 4);
-        w[0] = w[1] = 0u;
-    }
-    if (n == BKP_FLEXOR) {
-        w[1] = (uint8_t)(arpk_fx(FLAY_KA) | arpk_fx(FLAY_KB) << 4);
-        w[0] = FLAY_PTAG;
+        w[0] = w[1] = w[2] = 0u;
     }
     set.bkeys.bk[1] = (uint8_t)n;
     flexor_lay_fix(1);
+    lay_fx(n);
     set_dirty = 1u;
 }
 static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
@@ -250,9 +244,44 @@ static void bk_custom_of(void)           /* a ready layout edited: YOURS from he
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
         for (j = 0; j < 11u; j++)
             *rl_at(j) = FLX_RL[j];
-        kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;   /* (its RISE and CHOP too) */
+    } else if (p == BKP_FLEX2) {
+        memset(kx2.selk, 0, sizeof kx2.selk);
+        for (j = 0; rl_ok() && j < 11u; j++)
+            *rl_at(j) = 0u;
     }
+    memset(kx2.px_rsv, 0, 3u);           /* (its ARP keys' effects too) */
     set.bkeys.bk[1] = BKP_CUSTOM;
+}
+/* (26 Dec 2026, FLEXOR: "il ne faut plus qu'ils soient dans les ARP FX") an ARP key that had KICK X2, X4 or TRI, the effects of white keys 14-16 until
+ * then, is that function's own black key from here, as it played; the three that took their places as a new FM-1 has them (app.c ovl_order_fix, once) */
+static void ovl_kick_out(void)
+{
+    static const uint8_t F[3] = {BKF_X2, BKF_X4, BKF_TRI};
+    uint8_t *w = kx2.px_rsv, *b;
+    uint32_t j, p, e;
+    for (j = 0; j < 11u; j++) {
+        int s = w[0] == FLAY_PTAG && (j == FLAY_KA || j == FLAY_KB);   /* (YOURS's, put aside) */
+        e = !s ? arpk_fx(j) : j == FLAY_KB ? w[1] >> 4 : w[1] & 15u;
+        if (e < OV_OCT)
+            continue;
+        for (p = 0; p < 3u; p++)
+            if (p < 2u || rl_ok()) {
+                b = ky_at(p, j);
+                if (*b == BKF_ARP + !!p)
+                    *b = (uint8_t)(F[e - OV_OCT] + !!p);
+            }
+        if (!s)
+            arpk_set_fx(j, OV_DIVE);
+        else
+            w[1] &= j == FLAY_KB ? 0x0Fu : 0xF0u;
+    }
+    if (ovl_last >= OV_OCT)
+        set.ovl_pad &= (uint8_t)~15u;
+    set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
+    for (e = OV_OCT; e < OVL_N; e++) {
+        set.ovl_amt[e] = e == OV_OCT ? 100u : 70u;
+        arp_route_set(e, e == OV_OCT);
+    }
 }
 /* THE FUNCTIONS OFFERED (SPEC 3.2), 1 + BKF_*: ITS OWN first (SEL +, REC +), then BREAK's, KICK's, DRUMS', K3's order and the grid's, ten a row.
  * The others (HRM SCK D+ DEN PNC GRT HIT SUB, MOT SCH MBD) play as ever on a key that has one, and K3 finds it again past the end (wheel_step) */
@@ -290,7 +319,7 @@ static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u ? 1 : c < 40u ? 0 : 2
 static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
     static const char *const A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
-                                         "X2", "X4", "TRI"};
+                                         "OCT", "SMSH", "LCUT"};
     return f == BKF_ARP && j < 11u ? A[arpk_fx(j)] : BKF_NAME[f];
 }
 static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide: four letters a pixel from its sides) */
@@ -300,14 +329,14 @@ static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint
 static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
     bk_release_all();
-    if (j < 11u && (!p || bk_preset() == BKP_FLEXOR))
+    if (j < 11u && (!p || ky_all3()))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
     set_dirty = 1u;
 }
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
 {
-    uint32_t b = bk_preset(), n = b == BKP_FLEXOR ? 3u : 1u;   /* (the layers it would write) */
+    uint32_t b = bk_preset(), n = ky_all3() ? 3u : 1u;   /* (the layers it would write) */
     return j < 11u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
 }
 static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
@@ -337,7 +366,7 @@ static const uint8_t KY_W[] = {
 #if !LB_CUSTOM
     BKP_LOAF,
 #endif
-    BKP_FLEXOR, BKP_CUSTOM};
+    KY_LOAFS ? BKP_FLEX2 : BKP_FLEXOR, BKP_CUSTOM};
 static int32_t ky_wat(void)              /* (where it is; -1: off it) */
 {
     int32_t i = sizeof KY_W;
@@ -453,12 +482,12 @@ static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effe
     app_say("EFFECT", OVL_NAME[ovl_last]);
     return 1;
 }
-/* the effect in hand's four: KICK X2 X4 TRI have LATCH alone (the kick's own rolls: no amount, no route) */
+/* the effect in hand's four */
 static const char *ov_name(uint32_t p, uint32_t k)
 {
     int tk = ovl_time_kind(ovl_last);
     (void)p;
-    return k == 3u ? (ovl_last == OV_RISE ? "RETURN" : "LATCH") : ovl_last >= OV_KX2 ? 0 : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
+    return k == 3u ? (ovl_last == OV_RISE ? "RETURN" : "LATCH") : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
            tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
 }
 static void ov_value(uint32_t p, uint32_t k, char *t)
@@ -509,14 +538,10 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
             int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
             cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
             cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
-            if (!ovl_ok(i))              /* (LOAF BREAKER BREAK: the KICK ones' places empty) */
-                continue;
             t[0] = 0;
             int_text((int32_t)i + 1, t);
             text_in(x + 1, y + 1, 55, 11, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
             text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
-            if (i >= OV_KX2)
-                continue;
             if (arp_route(i))
                 text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(i)], lit ? C_BLACK : C_AMB, 0, 1);
             cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : C_LINE);
@@ -552,6 +577,8 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
         set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
     else if (!strcmp(cmd, "recbtn"))
         kx2.rsv[50] = (uint8_t)atoi(a);
+    else if (!strcmp(cmd, "arpold"))     /* (arpold: the ARP effects' numbers as a save of 0.9.55 to VERSION 13 has them, 13-15 the kick's) */
+        set.bkeys.bk[BK_ARPR_TAG] = 0x7Du;
     else if (!strcmp(cmd, "arpfx")) {
         for (e = 0; e < OVL_N; e++) {
             for (n = 0; b[n] && (OVL_NAME[e][n] == ' ' ? '_' : OVL_NAME[e][n]) == b[n]; n++)

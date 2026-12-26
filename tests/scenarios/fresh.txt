@@ -100,13 +100,13 @@ card K3 FILTERS=CLASSIC
 card K4 RESO=0%
 tap HOME
 wait 300
-# key 9 RANDOM, the last KICK; KICK KEYS REPLACE on BASE
+# key 9 ARP, DIVE, the last KICK; KICK KEYS REPLACE on BASE
 go BLACK
 wait 200
 turn K2 8 20
 wait 200
 expect bk_key 8
-card K3 FUNCTION=RANDOM
+card K3 FUNCTION=ARP
 expect kkmode 1
 expect kksel 0
 # key 9's function, KICK KEYS' mode, bank and a step of it, slot 1's effect and the black keys changed, then RESET, EVERYTHING: a new
@@ -180,7 +180,7 @@ card K1 LAYOUT=LOAF
 turn K2 -12 10
 turn K2 8 20
 wait 200
-card K3 FUNCTION=RANDOM
+card K3 FUNCTION=ARP
 expect tut 254
 expect pattern 0
 expect lane_kick 0

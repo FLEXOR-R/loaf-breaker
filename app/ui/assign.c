@@ -20,9 +20,9 @@ static const uint8_t AS_ORD[] = {3u, 1u, 5u, 21u, 4u, 6u, 7u, 8u,            /* 
 #endif
 #define AS_N (sizeof AS_ORD / sizeof AS_ORD[0])
 static uint8_t as_foc;                   /* (the knob touched last) */
-static uint32_t kn_does(uint32_t p, uint32_t k)   /* what knob k turns on part p, 1 + SK_*; 0 (REC +): what it turns without */
+static uint32_t kn_does(uint32_t p, uint32_t k)   /* what knob k turns on part p, 1 + SK_*; 0 (SEL +, REC +): what it turns without */
 {
-    return p == 2u ? 1u + home_k4() : p ? reck_fn(k) : 1u + selk_fn(k);
+    return p == 2u ? 1u + home_k4() : p ? reck_fn(k) : sk_none(k) ? 0u : 1u + selk_fn(k);
 }
 static const char *kn_word(uint32_t f) { return f ? sk_short(f - 1u) : KY_ITS; }
 static const char *kn_name(uint32_t p, uint32_t k)
@@ -37,8 +37,10 @@ static void kn_put(uint32_t p, uint32_t k, uint32_t f)
         *rl_at(11u + k) = (uint8_t)f;
     else if (p)
         home_k4_set(f - 1u);
-    else
+    else if (f)
         sk_give(k, f - 1u);
+    else
+        sk_code_set(k, SK_NO);
     changed();
 }
 /* (0.9.86, FLEXOR: "bouger un cran de knob pour faire bouger le knob surligné sur un autre ne fait pas bouger
@@ -56,7 +58,7 @@ static void kn_turn(uint32_t p, uint32_t k, int32_t d)
         as_lock_t = 0u;
         while (f && at < AS_N && AS_ORD[at++] != f - 1u)
             ;                            /* (its place, 1 on; 0 none) */
-        at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), p != 1u, (int32_t)AS_N);
+        at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), p > 1u, (int32_t)AS_N);
         f = at ? 1u + AS_ORD[at - 1u] : 0u;
         kn_put(p, k, f);
     } else
@@ -92,7 +94,7 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
         cv_oy = -(int32_t)band * 55;
         for (i = 0; i < sizeof F / sizeof F[0]; i++)
             text_in(0, F[i].r * 11, 32, 10, F[i].s, i > 3u ? C_DUB : DR_COL[i], 0, 1);
-        for (i = p != 1u; i <= AS_N; i++) {
+        for (i = p > 1u; i <= AS_N; i++) {
             uint32_t c = kn_cell(i), f = i ? 1u + AS_ORD[i - 1u] : 0u, r = c >> 2;
             int32_t x = 32 + (int32_t)(c & 3u) * 52, y = (int32_t)r * 11, w = 51, m = 2;
             int on = 0;

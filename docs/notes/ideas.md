@@ -2,13 +2,16 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A TAB AFTER KICKS WHERE THE WHITE KEYS PLAY THE LITTLE EFFECTS, CUSTOM ONLY** (26 Dec 2026, FLEXOR: "à la place de cette page de roles, j'aimerais une page avec le même principe, mais avec ... les effets de fil ... tout ce qui est pitch dive, gate chop ... les avoir sur un
+  menu où je peux les jouer avec les touches blanches. Et aussi ... comme ARP, c'est-à-dire choisir que sur telle touche j'ai un fill et sur telle touche je peux mettre un tape stop, sur l'autre un drill burst"; "que je puisse les jouer avec les touches blanches et les régler individuellement"; "pour
+  l'instant, tu vas la mettre seulement dans la custom"; the name is Claude's to find, FILL says too little).
 - **BRAINSTORM TO COME: NEW EFFECTS FOR THE BLACK KEYS AND FOR ARP** (26 Dec 2026, FLEXOR, while filling the layouts' page (keys.md): "Pour l'instant, on ne fait rien, prends juste mes idées". Nothing to build nor to search before they open that session,
   which they want heavier: "peut-être que je te mette sur une session un peu plus intense en termes de moyens et de tokens"). Their words: "des touches noires comme celles de Chopa à la base, avec des effets qui seraient utiles à rajouter soit au
   kick, soit au break, soit aux deux, parce qu'il y a des effets comme le filtre, le dub, ou etc., qui seraient bien sur les deux, mais il y a des effets comme le reverse qui servent uniquement au break ... pour avoir une gamme un peu plus
   complète". "le x2, x4 et le triangle [TRI] pour le kick, ils sont dans les [ARP FX], mais il ne faut plus qu'ils soient dans les [ARP FX] et qu'ils soient remplacés par 3 [ARP FX] différents. Et pourquoi pas faire une deuxième page de [ARP FX] si on
   trouve des trucs qui sont pertinents".
   To bring to it: (1) new live effects for black keys; (2) for each, old or new, whether it goes to the KICK, the BREAK or BOTH (today VNL, FLT, NTE and the rolls choose; DUB is the break's alone); (3) X2 X4 TRI out of ARP, EFFECTS (white keys 14, 15,
-  16), black keys still, three new effects in their place, and what an FM-1 that has one of them on an ARP key, a MOTION or a recorded lane then plays; (4) a second page of sixteen, only if enough of them are worth it. Limits: the render's block, 11 KB of
+  16), black keys still, three new effects in their place, and what an FM-1 that has one of them on an ARP key, a MOTION or a recorded lane then plays; (4) a second page of sixteen, only if enough of them are worth it. (Same day, FLEXOR: no second page, "Tu peux commencer à opérer": (3) done, OCTAVE SMASH LOW CUT, mix-fx.md; (1) and (2) wait, DUB on the kick too among them.) Limits: the render's block, 11 KB of
   flash in the public one, CLAUDE.md's *Not to propose again*.
 - MAKE could say what a kick is made of (25 Dec 2026, found on the VST, not asked): after a restart MAKE says OWN / OWN on every kick, a new FM-1's KICK 12-20 too, which are BASE + DIRT pairs (KICK 14: TERROR + SOLID). The VST
   reads the pair back from the kick's own settings (its core/fm1sync.c `sy_half`: each list's entry against them, about 40 lines, no byte more in a save): the same here would show a new player at once what MAKE does. To weigh: its

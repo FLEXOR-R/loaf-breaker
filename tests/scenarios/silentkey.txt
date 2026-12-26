@@ -387,16 +387,6 @@ key b0 up
 wait 60
 wait 1700
 foot -
-# (X2 X4 TRI, the kick's own effects of ARP: the same)
-bkput 1 ARP
-arpfx 1 KICK_X4
-key b0 down
-wait 60
-foot NO KICK IN P1: SEQ
-key b0 up
-wait 60
-wait 1700
-foot -
 # with a kick in P1: none of them
 go K1
 tapkey w1

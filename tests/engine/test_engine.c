@@ -3316,15 +3316,36 @@ static void test_ovl(void)
     ovl_init(ovl_buf);
     ovl_run(0u, 0u, 22050u, 2000.0f, &dry, &df);
     CHECK(df < 1e-6f && ovl_sounding() == 0u, "OVERLAY: nothing on, the sound passes as it is (%.6f off)", df);
-    for (k = 0; k < OV_KX2; k++) {     /* (0.9.55: KICK X2, X4, TRI no sound here: the app's render) */
+    for (k = 0; k < OVL_N; k++) {
         ovl_init(ovl_buf);
         ovl_run(1u << k, 0u, 44100u, 2000.0f, &pk, &df);
         CHECK(pk < 1.5f, "OVERLAY %s: bounded (peak %.2f)", OVL_NAME[k], pk);
         CHECK(df > 0.01f, "OVERLAY %s: audible (%.4f off the dry sound)", OVL_NAME[k], df);
     }
     ovl_init(ovl_buf);
-    ovl_run(7u << OV_KX2, 0u, 22050u, 2000.0f, &pk, &df);
-    CHECK(df < 1e-6f, "OVERLAY KICK X2, X4, TRI: the sound as it is (%.6f off)", df);
+    ovl_run(1u << OV_LCUT, 0u, 22050u, 40.0f, &pk, &df);   /* (26 Dec 2026: a 40 Hz tone and the 97 Hz one under it) */
+    CHECK(pk < 0.06f, "OVERLAY LOW CUT: the lows gone (peak %.3f of ~0.48)", pk);
+    {                                    /* OCTAVE: 1 kHz comes out at 500 Hz (its crossings counted), on a 16th's first sample at once */
+        uint8_t amt[OVL_N] = {0};
+        float l[BLOCK], r[BLOCK], was = 0.0f, spb = (float)BRK_SR * 60.0f / 165.0f, jump = 0.0f;
+        uint32_t i, j, up = 0u;
+        amt[OV_OCT] = 100u;
+        ovl_init(ovl_buf);
+        for (i = 0; i < 44100u; i += BLOCK) {
+            ovl_set(i >= 4410u ? 1u << OV_OCT : 0u, amt, 2u, 0u);
+            for (j = 0; j < BLOCK; j++)
+                l[j] = r[j] = 0.4f * sinf(6.2831853f * 1000.0f * (float)(i + j) / (float)BRK_SR);
+            ovl_process(l, r, BLOCK, (float)i / spb, spb, 0xFFFFu);
+            for (j = 0; j < BLOCK; j++) {
+                if (i + j)
+                    jump = fabsf(l[j] - was) > jump ? fabsf(l[j] - was) : jump;
+                up += i >= 22050u && was < 0.0f && l[j] >= 0.0f;
+                was = l[j];
+            }
+        }
+        CHECK(up > 235u && up < 265u, "OVERLAY OCTAVE: 1 kHz an octave down (%u crossings in half a second)", up);
+        CHECK(jump < 0.08f, "OVERLAY OCTAVE: no click, on nor at a 16th (%.3f a sample)", jump);
+    }
     ovl_init(ovl_buf);
     ovl_run(1u << OV_DIVE, 0u, 88200u, 8000.0f, &pk, &df);
     CHECK(pk < 0.15f, "OVERLAY DIVE: an 8 kHz tone down past the sweep (peak %.3f of ~0.6)", pk);

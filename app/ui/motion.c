@@ -263,7 +263,7 @@ static void draw_motion(const brk_status_t *st)
                 t[2] = 0;
                 cv_text(24, y - 1, &FONT_T, t, on ? C_BLACK : C_HI);
             }
-            text_in(1, y + 9, 42, 10, sk_short(f ? f - 1u : selk_fn(k)), on ? C_BLACK : f ? C_HI : C_DIM, 0, 1);
+            text_in(1, y + 9, 42, 10, (!f && sk_none(k) ? "-" : sk_short(f ? f - 1u : selk_fn(k))), on ? C_BLACK : f ? C_HI : C_DIM, 0, 1);
             for (s = 0; s < MO_STEPS; s++) {
                 uint32_t v = f ? mo.v[m - 1u][k][s] : MO_NONE;
                 int32_t x = 46 + (int32_t)s * 3, bh;

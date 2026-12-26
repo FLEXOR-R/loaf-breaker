@@ -2,12 +2,22 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE TWO LAYOUTS AS FLEXOR CHOSE THEM** (26 Dec 2026, VERSION 14, their page's database, `layouts/loaf` and `layouts/flexor`; "Tout ce qui va changer, c'est vraiment le layout de base avec les touches seules ... Je peux carrément vider ... tout le
+  choix de SEL et de REC pour le layout flexor. Et pareil pour les knobs, ils ne font rien en SEL ni en REC"). LOAF: R8 R16 R32 REV DUB HLF GAT RND ARP(DIVE) VNL KIL. FLEXOR: R8 R16 R32 ARP(DIVE) ARP(RISE) TRI X4 X2 GAT DUB KIL, nothing on SEL + nor REC +
+  (`ky_all3`: given one there, YOURS starts as its copy). It is a place of its own, `BKP_FLEX2` 4; the FLEXOR of before, three layers, is `BKP_FLEXOR` 1, card FLEXOR 1, off the wheel as CHOPPAH: a save on it plays on. Effects of ARP keys 4, 5, 9: YOURS's three
+  wait in kx2.px_rsv (tag 0x9C; 0x9B two alone) while a ready layout is read; `lay_fx` gives the ready one's. **SEL + K1-K4 can be given nothing**: `SK_NO` (code 255), ITS OWN in KNOBS, the knob does what it does alone (REC +'s way); a new FM-1's four, and after
+  RESET; a kick saved with its own four keeps them; the CUSTOMs keep FLEXOR's. A firmware of before reads 255 as the knob's own.
+- **FLEXOR'S OWN LAYOUT LIVES IN THE CUSTOM, AND SIMPLE COMES FIRST** (26 Dec 2026): "moi, dans la custom, je vais me faire un layout qui sera que dans la custom, qui sera mon layout de base, qui va évoluer"; "pour l'instant, un layout simple vaut mieux que trop de
+  layout compliqués. Donc aller droit au but et l'affiner plus tard". No third layout, no layers written for the player, until they say.
+- **X2 X4 TRI LEFT ARP'S EFFECTS** (26 Dec 2026, FLEXOR: "il ne faut plus qu'ils soient dans les ARP FX et qu'ils soient remplacés par 3 ARP FX différents"; no second page: "la place c'est quelque chose donc ... on va affiner la première"): white keys 14-16 are OCTAVE,
+  SMASH, LOW CUT (mix-fx.md). Black keys still. ARPR_TAG 0x7E; a save of before (0x7D): an ARP key that had one is that function's own key from the first start, on each layer that had it (ovl.c `ovl_kick_out`; scenario keysloaf's end, `arpold`), a MOTION's not looked at
+  ("dans une motion, on s'en fout").
 - **LAYOUT: LOAF, FLEXOR, YOURS; CHOPPAH IS OFF THE WHEEL** (26 Dec 2026, VERSION 14, FLEXOR: "tu peux enlever le layout Chopa, tu peux le supprimer. À la place, on met le layout l'autre, qui sera le layout de
   départ et de base, quoi. Et puis, on va affiner tout ça tout doucement"). LOAF is a place of its own now, `BKP_LOAF` 3 (saved in bk[1]; 0.9.137 reads it as CHOPPAH), its eleven BK_LAY's third row (`bk_lay(p)`), read only; YOURS says YOURS,
   LOAF's keys in it or not. A new FM-1 and RESET, KEYS AND KNOBS: LOAF, YOURS starting as its copy. The wheel is ovl.c `KY_W`. **An FM-1 saved on CHOPPAH (0.9.137's start, so most players) keeps it**: DUB on the last, its card CHOPPAH, until
   LAYOUT is turned; then it isn't met again. SEL + and REC + on LOAF are the player's own bytes, as they were on CHOPPAH. The CUSTOMs: FLEXOR, YOURS (the word LOAF there still is YOURS as a new one has it: FLEXOR's three layers). Asked at the same
   time: whether FLEXOR's own stays on the public wheel (not answered: it stays). Scenario command `bklay N`.
-- **THE TWO LAYOUTS ARE BEING CHOSEN BY FLEXOR** (26 Dec 2026: "On va bosser sur le layout flexor et on va bosser sur les layouts. Fais-moi un artefact pour le layout loaf et pour le layout flexor"): their private page
+- **THE PAGE THEY WERE CHOSEN ON** (26 Dec 2026: "On va bosser sur le layout flexor et on va bosser sur les layouts. Fais-moi un artefact pour le layout loaf et pour le layout flexor"): their private page
   https://claude.ai/artifact/PvQscfWx19ZaEs16vt5PNK (slug b99e2eb0-d57c-4ca4-bc05-6f44e277ea1c), database `layouts/loaf` and `layouts/flexor`: keys (PLAIN 11, SEL 13, REC 13; BKF_NAME's words, "" its own), fx (an ARP key's effect), sel and rec
   (K1-K4), note. No document: as the firmware has them today. FLEXOR's SEL layer has FLT twice, keys 6 and 7. LAYOUT turns no knob today: SEL + K1-K4 are each kick's.
 - **A NEW FM-1'S KEYS ARE CHOPPAH'S, KIL ON THE LAST, A LATCH** (26 Dec 2026, VERSION 12, after FLEXOR tried the public version on an empty FM-1: "J'aimerais garder le layout par défaut comme étant celui de Chopa ... on va le

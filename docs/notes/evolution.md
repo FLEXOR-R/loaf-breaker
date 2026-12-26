@@ -2,7 +2,8 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
-- **VERSION 14** (26 Dec 2026, begun; FLEXOR is still giving what follows, "on va affiner tout ça tout doucement"): LAYOUT's CHOPPAH out, LOAF in its place (keys.md).
+- **VERSION 14** (26 Dec 2026, begun; FLEXOR is still giving what follows, "on va affiner tout ça tout doucement"): LAYOUT's CHOPPAH out, LOAF in its place, the two layouts as FLEXOR chose them, nothing on SEL + K1-K4 of a new FM-1 (keys.md); OCTAVE, SMASH, LOW CUT
+  where ARP's effects had KICK X2, X4, TRI (mix-fx.md).
 - **What FLEXOR asked** (23 Dec 2026, 12:42): "Lance une session ultra code qui peut durer longtemps ... prendre des décisions radicales, à couper
   des fonctions qui servent pas à grand chose et à essayer de transformer le firmware pour faire rentrer en fait un moteur de kick plus conséquent
   ... toutes les fonctions qu'il n'y a pas sur la custom, c'est des fonctions que moi je n'utilise pas ... quitte à ce que certaines personnes ne

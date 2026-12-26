@@ -74,7 +74,7 @@ turn K1 -60 10
 wait 450
 turn K1 -60 10
 wait 450
-turn K1 13 10
+turn K1 14 10
 wait 200
 expect selk1_fn 13
 motab 1

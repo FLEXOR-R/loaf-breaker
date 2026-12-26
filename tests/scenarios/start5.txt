@@ -101,7 +101,7 @@ turn K1 3 120
 card K1 BASE=TERROR
 wait 4500
 shot s5_make.png
-# from any page: SEL held + PRESETS the next kick, SEL held + K1 K2 K3 K4 its DRIVE, SCREAM, SCREECH, DISTO
+# from any page: SEL held + PRESETS the next kick, (26 Dec 2026) SEL held + K1-K4 as they are alone, until ARP, KNOBS gives them something
 tap HOME
 wait 300
 press SEL
@@ -111,17 +111,6 @@ wait 200
 release SEL
 wait 1500
 texts
-press SEL
-wait 60
-turn K1 1
-wait 200
-expect_text DRIVE
-expect_text SCREAM
-expect_text SCREECH
-expect_text DISTO
-turn K1 -1
-release SEL
-wait 2500
 # 6 PRESETS on SEQ: P2, empty, in at the end of the loop: its own kicks; and back to P1. HOME, SEL held + ENV: a build, then the drop; PRESETS
 # meanwhile, the pattern it lands on
 tap SEQ

@@ -409,7 +409,8 @@ one each (K1 LATCH); the pattern stays as it is.
 ![ARP, EFFECTS: a tile a white key, RING on the break, JET on the kick](img/arp.png "EFFECTS")
 
 **Sixteen effects under the sixteen white keys**, on while you hold them, any together: DIVE, RISE, RADIO, CRUSH, LO-FI, DIST,
-RING, CHOP, GATE, DUCK, PAN, BOOM, JET, and the kick's X2, X4, TRI.
+RING, CHOP, GATE, DUCK, PAN, BOOM, JET, OCTAVE, SMASH, LOW CUT. OCTAVE plays an octave lower at the same speed (it TAKES the BREAK to
+start), SMASH squashes it all up, LOW CUT takes the lows out until you let go. (The kick's X2, X4, TRI are black keys: KEYS, below.)
 
 | Knob | The effect you touched last |
 | --- | --- |
@@ -435,8 +436,9 @@ and it plays what the layer shown gives it, so you hear what you choose.
 | K3 FUNCTION | Any of the forty-four (§5); on SEL + and REC +, ITS OWN first: what the key does without |
 | K4 | What that function asks: an ARP key's EFFECT, an NTE key's NOTE, what R8 R16 R32 roll |
 
-LOAF's are R8 R16 R32 REV FRZ HLF VNL GAT RND FLT KIL, nothing with SEL. Change one and YOURS starts as its copy; GLO › RESET ›
-KEYS AND KNOBS brings LOAF back. An FM-1 that was on CHOPPAH (the same, DUB in KIL's place) stays on it until you turn LAYOUT.
+LOAF's are R8 R16 R32 REV DUB HLF GAT RND ARP VNL KIL, FLEXOR's R8 R16 R32 ARP ARP TRI X4 X2 GAT DUB KIL (DIVE, RISE), nothing with SEL nor REC on
+either. Change one and YOURS starts as its copy; GLO › RESET ›
+KEYS AND KNOBS brings LOAF back. An FM-1 that was on CHOPPAH, or on the FLEXOR of before (FLEXOR 1), stays on it until you turn LAYOUT.
 
 ### KNOBS
 
@@ -445,7 +447,7 @@ KEYS AND KNOBS brings LOAF back. An FM-1 that was on CHOPPAH (the same, DUB in K
 **What K1–K4 turn with SEL, and with REC**, and what K4 is on HOME, from thirty-five functions: the kick's dirt, its shape, its PRE EQ,
 X FREQ, HOME's filters and gate, MAKE's TONE, COLOUR, AIR, ROLL SUB. ALGORITHM walks them:
 
-- **SEL +**: each kick has its own four. A new FM-1's are DRIVE, SCREAM, SCREECH, DISTO.
+- **SEL +**: each kick has its own four. A new FM-1's are ITS OWN: the knob does what it does alone, until you give it something.
 - **REC +** (REC MODE on BLACK KEYS): one set for all the kicks. ITS OWN: what the knob does alone.
 - **HOME K4**: SUB DECAY to start.
 
@@ -1008,7 +1010,7 @@ out back to the FM-1 for the lights.
 | HOME held + SELECT | HOME's tabs |
 | SEL + ALGORITHM | The break |
 | SEL + PRESETS | The kick; on EDIT's KICK, the pattern |
-| SEL + K1–K4 | Four settings of the kick |
+| SEL + K1–K4 | Four settings of the kick, the ones you give them in ARP › KNOBS |
 | SEL + a black key | Its second function, or its own |
 | REC MODE on BLACK KEYS (GLO › SETUP, ALGORITHM): REC + SELECT, ALGORITHM, PRESETS | BREAK TIME, the BRK SEQ pattern, the pattern |
 | REC + K1–K4, REC + a black key, there too | Four more settings, its third function |

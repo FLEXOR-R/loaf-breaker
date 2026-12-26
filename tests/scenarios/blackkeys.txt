@@ -12,9 +12,9 @@ turn SELECT 1 10
 wait 300
 expect opage 1
 shot a_blackkeys.png
-turn K1 -1 10
+bklay 0   # (26 Dec 2026: LOAF's keys are others; these are CHOPPAH's, a save's)
 wait 200
-expect bk_pre 3
+expect bk_pre 0
 key b4 down
 wait 100
 key b4 up
@@ -33,14 +33,14 @@ expect bk_fn 4
 turn K2 6 10
 wait 200
 expect bk_key 10
-expect bk_fn 12
+expect bk_fn 10
 bkto DUB
 wait 100
 expect bk_fn 10
 turn SELECT -1 10
 wait 300
 expect opage 0
-# YOURS, LOAF's copy: FREEZE on the fifth key, its LENGTH on K1; DUB given to the last
+# YOURS, CHOPPAH's copy: FREEZE on the fifth key, its LENGTH on K1; DUB on the last
 tap HOME
 wait 200
 tap PLAY
@@ -64,7 +64,7 @@ wait 200
 expect opage 1
 turn K1 -1 10
 wait 200
-expect bk_pre 1
+expect bk_pre 4
 tap HOME
 wait 200
 key b6 down

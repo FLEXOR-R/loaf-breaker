@@ -478,6 +478,7 @@ static int mk_cmd(const char *cmd, const char *a, const char *b)
     }
     if (!strcmp(cmd, "kfn")) {
         k = ((uint32_t)atoi(a) - 1u) & 3u;
+        sk_code_set(k, 0u);              /* (given nothing until now: selk_fn says its own there) */
         for (h = 0; h < 255u && selk_fn(k) != (uint32_t)atoi(b); h++)
             sk_code_set(k, h);
         host_fails += h == 255u;

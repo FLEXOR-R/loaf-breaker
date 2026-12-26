@@ -50,15 +50,42 @@ yours keep
 turn K1 -1 20
 wait 60
 card K1 LAYOUT=FLEXOR
-expect bk_pre 1
+expect bk_pre 4
 card K3 FUNCTION=ROLL_1/8
-# FLEXOR LAYOUT's own keys 5 and 9: RISE, CHOP
-turn K2 4 10
+# FLEXOR's eleven (26 Dec 2026, its page of layouts): R8 R16 R32 ARP(DIVE) ARP(RISE) TRI X4 X2 GAT DUB KIL, nothing with SEL nor REC
+turn K2 3 10
+wait 60
+card K4 EFFECT=DIVE
+turn K2 1 10
 wait 60
 card K4 EFFECT=RISE
-turn K2 4 10
+turn K2 1 10
 wait 60
-card K4 EFFECT=CHOP
+card K3 FUNCTION=TRIPLETS
+turn K2 1 10
+wait 60
+card K3 FUNCTION=KICKS_X4
+turn K2 1 10
+wait 60
+card K3 FUNCTION=KICKS_X2
+turn K2 1 10
+wait 60
+card K3 FUNCTION=GATE
+turn K2 1 10
+wait 60
+card K3 FUNCTION=DUB
+turn K2 1 10
+wait 60
+card K3 FUNCTION=KICKS_OFF
+pg KEYS 1
+turn K2 -20 5
+turn K2 3 5
+wait 40
+card K3 FUNCTION=ITS_OWN
+turn K2 4 5
+wait 40
+card K3 FUNCTION=ITS_OWN
+pg KEYS 0
 turn K1 -1 20
 wait 60
 card K1 LAYOUT=LOAF
@@ -104,7 +131,6 @@ turn K3 2 20
 wait 60
 foot YOURS FIRST: K1
 expect bk_pre 3
-yours same
 wait 1700
 turn K1 2 20
 wait 60
@@ -146,7 +172,7 @@ card K3 FUNCTION=REVERSE
 turn K2 1 5
 wait 20
 card K2 KEY=5
-card K3 FUNCTION=FREEZE
+card K3 FUNCTION=DUB
 turn K2 1 5
 wait 20
 card K2 KEY=6
@@ -154,19 +180,19 @@ card K3 FUNCTION=HALF_SPEED
 turn K2 1 5
 wait 20
 card K2 KEY=7
-card K3 FUNCTION=VINYL_BREAK
-turn K2 1 5
-wait 20
-card K2 KEY=8
 card K3 FUNCTION=GATE
 turn K2 1 5
 wait 20
-card K2 KEY=9
+card K2 KEY=8
 card K3 FUNCTION=RANDOM
 turn K2 1 5
 wait 20
+card K2 KEY=9
+card K3 FUNCTION=ARP
+turn K2 1 5
+wait 20
 card K2 KEY=10
-card K3 FUNCTION=FILTER
+card K3 FUNCTION=VINYL_BREAK
 turn K2 1 5
 wait 20
 card K2 KEY=11
@@ -244,7 +270,7 @@ card K3 FUNCTION=REVERSE
 turn K2 1 5
 wait 20
 card K2 KEY=5
-card K3 FUNCTION=FREEZE
+card K3 FUNCTION=DUB
 turn K2 1 5
 wait 20
 card K2 KEY=6
@@ -252,19 +278,19 @@ card K3 FUNCTION=HALF_SPEED
 turn K2 1 5
 wait 20
 card K2 KEY=7
-card K3 FUNCTION=VINYL_BREAK
-turn K2 1 5
-wait 20
-card K2 KEY=8
 card K3 FUNCTION=GATE
 turn K2 1 5
 wait 20
-card K2 KEY=9
+card K2 KEY=8
 card K3 FUNCTION=RANDOM
 turn K2 1 5
 wait 20
+card K2 KEY=9
+card K3 FUNCTION=ARP
+turn K2 1 5
+wait 20
 card K2 KEY=10
-card K3 FUNCTION=FILTER
+card K3 FUNCTION=VINYL_BREAK
 turn K2 1 5
 wait 20
 card K2 KEY=11
@@ -277,7 +303,7 @@ turn K2 1 5
 wait 20
 card K2 KEY=11
 card K3 FUNCTION=KICKS_OFF
-# (26 Dec 2026: CHOPPAH's ten and KIL, a switch; nothing on SEL + nor REC +; SEL's DRIVE SCREAM SCREECH DISTO)
+# (26 Dec 2026, FLEXOR's page of layouts: KIL a switch; nothing on SEL + nor REC +, the four knobs either)
 # (on PLAIN: on SEL + and REC + a key plays the part shown, 25 Dec 2026)
 pg KEYS 0
 wait 60
@@ -294,10 +320,10 @@ wait 60
 expect kickhold 0
 bkput 1 R8
 pg KNOBS 0
-card K1 SEL_+_K1=DRIVE
-card K2 SEL_+_K2=SCREAM
-card K3 SEL_+_K3=SCREECH
-card K4 SEL_+_K4=DISTO
+card K1 SEL_+_K1=ITS_OWN
+card K2 SEL_+_K2=ITS_OWN
+card K3 SEL_+_K3=ITS_OWN
+card K4 SEL_+_K4=ITS_OWN
 pg KNOBS 2
 card K1 HOME_K4=SUB_DECAY
 yours same
@@ -326,7 +352,7 @@ card K1 LAYOUT=YOURS
 expect bk_pre 2
 turn K2 3 5
 wait 20
-card K3 FUNCTION=DUB
+card K4 EFFECT=DIVE
 turn K2 1 5
 wait 20
 card K4 EFFECT=RISE
@@ -364,3 +390,31 @@ expect bk_pre 3
 turn K1 9 20
 wait 60
 card K1 LAYOUT=YOURS
+# (26 Dec 2026, FLEXOR: "il ne faut plus qu'ils soient dans les ARP FX") an FM-1 saved with KICK X4 on an ARP key, the effect whose number SMASH has now:
+# the key is X4 from the first start, on the layers that had it, and SMASH as a new FM-1 has it; the others' effects don't move
+bkput 4 ARP
+bkput 6 ARP
+bkput S4 ARP
+arpfx 4 SMASH
+arpfx 6 BOOM
+arpold
+tap SAVE
+wait 1500
+reboot
+wait 4200
+go BLACK
+wait 100
+card K1 LAYOUT=YOURS
+turn K2 -20 5
+turn K2 3 5
+wait 20
+card K3 FUNCTION=KICKS_X4
+turn K2 2 5
+wait 20
+card K3 FUNCTION=ARP
+card K4 EFFECT=BOOM
+pg KEYS 1
+turn K2 -20 5
+turn K2 3 5
+wait 20
+card K3 FUNCTION=KICKS_X4

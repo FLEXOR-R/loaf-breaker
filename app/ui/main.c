@@ -663,7 +663,7 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
         ui.redraw |= RG_FOOT;
         return;
     }
-    if (kn && sel && !own) {             /* LOAF BREAKER: SEL + K1-K4, on any page: the kick's four live functions */
+    if (kn && sel && !own && !sk_none(i)) {   /* LOAF BREAKER: SEL + K1-K4, on any page: the kick's four live functions */
         selk_turn(selk_fn(i), 0, d);
         if (!LB_CUT_MOTION)
             mo_rec(i);                   /* (0.9.85: MOTION's REC on, playing: written into the pattern's motion) */
@@ -2145,7 +2145,7 @@ static void draw_foot(const brk_status_t *st)
     }
     for (i = 0; !foot_l && i < 4u; i++) {
         const char *name = knob_name((int)i);
-        fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u ? 2u :
+        fc_ctx = (uint8_t)(ui.sel_foot == 2u && reck_fn(i) ? 3u : ui.sel_foot == 1u && !sk_none(i) ? 2u :
                            held_knob(i, 1) >= 0 ? 1u : 0u);
         if (fc_ctx && page_sk(i) >= 0) { /* (2 Dec 2026: the context's knob the page's own: not framed) */
             int32_t cs = fc_ctx == 3u ? (int32_t)reck_fn(i) - 1 : fc_ctx == 2u ? (int32_t)selk_fn(i) : -1;
@@ -2159,7 +2159,7 @@ static void draw_foot(const brk_status_t *st)
             foot_card(i, sk_short(reck_fn(i) - 1u), C_HI, t, sk_norm(reck_fn(i) - 1u, 0), 0);
             continue;
         }
-        if (ui.sel_foot == 1u) {         /* LOAF BREAKER (0.258, FLEXOR): SEL held or locked (SEL x2): the knobs are
+        if (ui.sel_foot == 1u && !sk_none(i)) {   /* LOAF BREAKER (0.258, FLEXOR): SEL held or locked (SEL x2): the knobs are
                                           * SEL + K1-K4's, their functions (EDIT KICK › KNOBS) and their values */
             selk_value(selk_fn(i), 0, t);
             foot_card(i, sk_short(selk_fn(i)), C_AMB, t, sk_norm(selk_fn(i), 0), 0);

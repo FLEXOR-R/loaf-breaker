@@ -605,7 +605,7 @@ expect_msg DRUM FILTER
 turn K3 -1 10
 key b0 up
 wait 60
-# the ARP key: EFFECT, AMOUNT, K3 RATE or SWEEP as the effect has one, else the page's; LATCH, RISE's RETURN; KICK X2 X4 TRI have no AMOUNT
+# the ARP key: EFFECT, AMOUNT, K3 RATE or SWEEP as the effect has one, else the page's; LATCH, RISE's RETURN; OCTAVE, SMASH, LOW CUT AMOUNT and TAKES alone
 bkput 1 ARP
 arpfx 1 CHOP
 key b0 down
@@ -661,11 +661,11 @@ hcard K3 -
 hcard K4 LATCH
 key b0 up
 wait 60
-arpfx 1 KICK_X4
+arpfx 1 SMASH
 key b0 down
 wait 60
-hcard K1 EFFECT=KICK_X4
-hcard K2 -
+hcard K1 EFFECT=SMASH
+hcard K2 AMOUNT
 hcard K3 -
 hcard K4 LATCH
 key b0 up

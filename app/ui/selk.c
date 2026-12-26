@@ -166,6 +166,9 @@ static void sk_code_set(uint32_t kn, uint32_t code)   /* (LOAF BREAKER: its code
     set.selk_hi = (uint8_t)((set.selk_hi & ~(1u << (kn & 3u))) | (code >> 4 & 1u) << (kn & 3u));
     set2.skx[kn & 3u] = (uint8_t)(code >> 5 & 7u);
 }
+#define SK_NO 255u                       /* (26 Dec 2026: SEL + the knob given nothing: it turns what it does alone, as REC + does; a firmware of before, which
+                                          * has no such code, reads the knob's own) */
+static int sk_none(uint32_t kn) { return sk_code(kn & 3u) == SK_NO; }
 static void sk_give(uint32_t kn, uint32_t f)   /* (SEL + its knob turns SK_* f) */
 {
     uint32_t c = 0u;

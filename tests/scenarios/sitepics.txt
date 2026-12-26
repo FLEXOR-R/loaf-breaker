@@ -137,6 +137,10 @@ wait 3600
 card K1 LAYOUT=LOAF
 card K2 KEY=1
 shot man_blackkeys.png
+kfn 1 5
+kfn 2 1
+kfn 3 7
+kfn 4 3   # (26 Dec 2026: a new FM-1's are given nothing: four a hand chose)
 pg KNOBS 0
 wait 3600
 card K1 SEL_+_K1=DRIVE

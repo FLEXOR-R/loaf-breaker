@@ -88,15 +88,15 @@ static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a k
 }
 #else
 static void fact_mix(void) { fact_fx(); }   /* (LFO's tabs flat: def_mix's) */
-static void fact_knobs(void)             /* (SEL + K1-K4 on the kick in hand: their own four) */
+static void fact_knobs(void)             /* (SEL + K1-K4 on the kick in hand: none given, 26 Dec 2026, FLEXOR: "les knobs, ils ne font rien en SEL ni en REC") */
 {
     uint32_t k;
     for (k = 0; k < 4u; k++)
-        sk_code_set(k, 0u);
+        sk_code_set(k, SK_NO);
 }
 #endif
 /* the black keys (ovl.c KY_FACT; LAYOUT's card says LOAF while YOURS holds them), written as a layout of the player's own, which 0.9.138 plays too:
- * CHOPPAH's eleven with the kick's switch, KIL, on the last (26 Dec 2026, FLEXOR: "le layout par défaut comme étant celui de Chopa", "l'interrupteur de kick
+ * the kick's switch, KIL, on the last (26 Dec 2026, FLEXOR: "le layout par défaut comme étant celui de Chopa", "l'interrupteur de kick
  * tout à droite sur la dernière touche noire, mais il faut que ce soit un latch"), nothing with SEL nor REC: the player's to give. The CUSTOMs: FLEXOR's
  * three layers of 23 December key for key, REC + K1-K4, SEL + K1-K4 on the twenty kicks (SPEC 3.1) */
 static void fact_keys(void)
@@ -121,7 +121,8 @@ static void fact_keys(void)
     arp_route_set(OV_LOFI, 1u);          /* (LO-FI TAKES BREAK) */
     set.half_mt_off = 0x38u;             /* (X2 X4 TRI and KIL stop with the finger, KIL MUTES the kicks: one byte) */
 #else
-    kx2.px_rsv[0] = kx2.px_rsv[1] = 0u;
+    memset(kx2.px_rsv, 0, 3u);
+    lay_fx(BKP_LOAF);
     set.half_mt_off = 4u;                /* (KIL's LATCH: a press the kick is out, a press it is back) */
 #endif
 #else

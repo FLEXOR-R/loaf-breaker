@@ -63,9 +63,9 @@ expect selk 4
 go BLACK
 wait 200
 expect opage 1
-turn K1 1 60
+bklay 2
 wait 150
-turn K1 -1 60
+bklay 1   # (26 Dec 2026: off the wheel, a save's)
 wait 200
 expect bk_pre 1
 tap HOME

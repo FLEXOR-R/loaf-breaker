@@ -9,9 +9,9 @@
 
 enum {
     OV_DIVE, OV_RISE, OV_RADIO, OV_CRUSH, OV_LOFI, OV_DIST, OV_RING, OV_CHOP,
-    OV_GATE, OV_DUCK, OV_PAN, OV_BOOM, OV_JET, OV_KX2, OV_KX4, OV_KTRI, OVL_N
-    /* (LOAF BREAKER 0.9.55, FLEXOR: WAH, WOBBLE and REESE gone; the last three are the kicks' (KICK X2, X4, TRI: the app's
-     * render, as the black keys; nothing here)) */
+    OV_GATE, OV_DUCK, OV_PAN, OV_BOOM, OV_JET, OV_OCT, OV_SMASH, OV_LCUT, OVL_N
+    /* (LOAF BREAKER 0.9.55, FLEXOR: WAH, WOBBLE and REESE gone. 26 Dec 2026, FLEXOR: the last three were the kick's X2, X4, TRI, black keys still:
+     * OCTAVE, lower at the same speed; SMASH, all of it as loud; LOW CUT, the lows out at once) */
 };
 extern const char *const OVL_NAME[OVL_N];
 extern const char *const OVL_RATE_NAME[4];   /* 1/4 1/8 1/16 1/32 */

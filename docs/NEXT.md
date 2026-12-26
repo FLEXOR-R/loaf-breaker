@@ -15,7 +15,9 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **AUTO GAIN** brings your kicks closer in level. Off until you turn it on.
 - **SEQ has a tab an instrument**: KICK, SNARE, HAT, CLAP, BREAK, all the bars of one in sight; PATTERN still has them all.
 - **BRK SEQ opens on the ready-made ones**, and says when it is on: BSQ, lit on every page. PRESETS to the left puts the plain break back.
-- **The black keys start on LOAF** (ARP, KEYS): CHOPPAH's, with the kick's switch, KIL, on the last. LOAF takes CHOPPAH's place on LAYOUT; an FM-1 that was on CHOPPAH keeps its keys until you turn it.
+- **The black keys start on LOAF** (ARP, KEYS): rolls, REVERSE, DUB, HALF, GATE, RANDOM, DIVE, VINYL BREAK, and the kick's switch on the last. FLEXOR's layout is new too. An FM-1 on CHOPPAH's or on the FLEXOR of before keeps its keys until you turn LAYOUT.
+- **Three new effects on ARP:** OCTAVE (the break an octave lower, same speed), SMASH, LOW CUT. They take the places of the kick's X2, X4, TRI, which are black keys; a key of yours that had one plays on.
+- **SEL + K1 to K4** turn what you give them (ARP, KNOBS): nothing to start on a new FM-1. Your kicks keep theirs.
 - **A tutorial**, twelve short steps while it plays: a new FM-1 offers it at its first start (yours: GLO, SETUP, K4), GLO twice leaves it. New to all this? [Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/).
 
 **Your kicks, patterns, splits and keys play as they did.** Two things don't:

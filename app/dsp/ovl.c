@@ -6,7 +6,7 @@
 #include "brk_math.h"
 
 const char *const OVL_NAME[OVL_N] = {"DIVE", "RISE", "RADIO", "CRUSH", "LO-FI", "DIST", "RING", "CHOP",
-                                     "GATE", "DUCK", "PAN", "BOOM", "JET", "KICK X2", "KICK X4", "KICK TRI"};
+                                     "GATE", "DUCK", "PAN", "BOOM", "JET", "OCTAVE", "SMASH", "LOW CUT"};
 const char *const OVL_RATE_NAME[4] = {"1/4", "1/8", "1/16", "1/32"};
 const char *const OVL_SWEEP_NAME[4] = {"1/4 BAR", "1/2 BAR", "1 BAR", "2 BARS"};
 
@@ -21,11 +21,20 @@ static uint32_t held[OVL_N];             /* samples since it came on (the sweeps
 static int16_t *line, *line_buf;          /* (line: this pass's, the buffer or none; 0.9.50) */
 static uint32_t wpos;
 typedef struct { float ic1, ic2; } svf_t;   /* a state-variable filter's state (TPT) */
-static svf_t sv[3][2];                   /* DIVE, RISE, RADIO; left, right */
+static svf_t sv[4][2];                   /* DIVE, RISE, RADIO, LOW CUT; left, right */
 static float boom_lp[2], hold_v[2], chop_g = 1.0f, gate_g = 1.0f;
 static uint32_t hold_n;
 static float ring_ph, jet_ph;
 static uint32_t sounding;
+/* OCTAVE (26 Dec 2026): each 16th of the beat is taken as it comes and read slower, so it sounds lower and stays in time: a hit is on its 16th, not a
+ * mix of two windows. oc_d: how far behind the two readings are (the one heard, the one before it fading out over OC_X samples); a 16th longer than
+ * the line starts again before it is out of it. One side (left and right together), in the line's own OC_N samples */
+#define OC_N 2048u
+#define OC_X 64.0f
+static int16_t oc_line[OC_N];
+static uint32_t oc_w;
+static float oc_d[2], oc_f, oc_at;       /* (oc_f: the old reading's fade, 1 to 0; oc_at: the 16th it is in) */
+static float sm_env;                     /* SMASH's level, both sides' */
 
 typedef struct { float a1, a2, a3, k; } svc_t;
 static void svc(svc_t *c, float hz, float q)
@@ -113,12 +122,65 @@ __attribute__((noinline)) static float ov_flt(uint32_t k, svf_t *s, const svc_t 
     return ev;
 }
 
+__attribute__((noinline)) static float ov_oct(float *l, float *r, uint32_t i0, uint32_t i1, float ev, float dr, float a, float beat, float inv)
+{
+    float slow = 1.0f - brk_exp2f_c(-a), d0 = oc_d[0], d1 = oc_d[1], f = oc_f;   /* (a sample back more each sample: an octave, half) */
+    uint32_t i;
+    for (i = i0; i < i1; i++) {
+        float at = (float)(int32_t)((beat + (float)i * inv) * 4.0f), y = 0.0f, w = 1.0f - f;
+        uint32_t t;
+        oc_line[oc_w] = (int16_t)(brk_clampf((l[i] + r[i]) * 0.5f, -1.99f, 1.99f) * 16384.0f);
+        if (f <= 0.0f && (at != oc_at || d0 > (float)OC_N - 2.0f - OC_X)) {   /* (a new 16th: from its first sample) */
+            d1 = d0;
+            d0 = 0.0f;
+            f = 1.0f;
+            w = 0.0f;
+            oc_at = at;
+        }
+        for (t = 0; t < (f > 0.0f ? 2u : 1u); t++) {
+            float d = t ? d1 : d0, g = t ? f : w, u;
+            uint32_t b = (uint32_t)d, p = (oc_w - b) & (OC_N - 1u);
+            u = d - (float)b;
+            y += g * ((float)oc_line[p] * (1.0f - u) + (float)oc_line[(p - 1u) & (OC_N - 1u)] * u);
+        }
+        y *= 1.0f / 16384.0f;
+        oc_w = (oc_w + 1u) & (OC_N - 1u);
+        d0 += slow;
+        d1 += slow;
+        f = f > 1.0f / OC_X ? f - 1.0f / OC_X : 0.0f;
+        ev = brk_clampf(ev + dr, 0.0f, 1.0f);
+        l[i] += (y - l[i]) * ev;
+        r[i] += (y - r[i]) * ev;
+    }
+    oc_d[0] = d0;
+    oc_d[1] = d1;
+    oc_f = f;
+    return ev;
+}
+__attribute__((noinline)) static float ov_smash(float *l, float *r, uint32_t i0, uint32_t i1, float ev, float dr, float a)
+{
+    float e = sm_env;                    /* (the louder side's level: up in 1 ms, down in 40) */
+    uint32_t i;
+    for (i = i0; i < i1; i++) {
+        float x = brk_absf(l[i]), y = brk_absf(r[i]), g;
+        x = x > y ? x : y;
+        e += (x - e) * (x > e ? 0.02f : 0.0006f);
+        g = 0.45f / (e + 0.03f);         /* (what is quiet comes up to 24 dB) */
+        g = 1.0f + (g - 1.0f) * a;
+        ev = brk_clampf(ev + dr, 0.0f, 1.0f);
+        l[i] += (soft(l[i] * g * 1.5f) * 0.95f - l[i]) * ev;
+        r[i] += (soft(r[i] * g * 1.5f) * 0.95f - r[i]) * ev;
+    }
+    sm_env = e;
+    return ev;
+}
+
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask)
 {
     uint32_t on = p_on & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
     uint8_t ak[OVL_N];
     float amt[OVL_N], div = (float)(1u << rate), sweep_n = (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
-    svc_t c_dive, c_rise, c_radio;
+    svc_t c_dive, c_rise, c_radio, c_lcut;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
     own = !(MFX_OVOFF >> 12 & 1) && (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
     {                                    /* (0.9.95, FLEXOR: RISE let go sweeps back down over RETURN, then fades) */
@@ -148,12 +210,21 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
     for (k = 0; k < OVL_N; k++)          /* (16 Dec 2026: the effects on, in their order: the sample's loop over
                                           * these alone, not over the sixteen; the same sums in the same order) */
         if ((act >> k) & 1u) {
-            if (k >= OV_KX2) {           /* (KICK X2, X4, TRI: no sound here, their fades alone, as the loop did) */
-                for (i = 0; i < n; i++)
-                    env[k] = brk_clampf(env[k] + ((on >> k) & 1u ? RAMP : -RAMP), 0.0f, 1.0f);
-                held[k] += n;
+            if (k == OV_OCT || k == OV_SMASH) {   /* (OCTAVE before all of them, SMASH after DIST and before what cuts the level: below) */
+                j = k == OV_OCT ? 0u : na;
+                while (k == OV_SMASH && j && ak[j - 1u] > OV_DIST && ak[j - 1u] != OV_OCT)
+                    j--;
+                for (i = na++; i > j; i--)
+                    ak[i] = ak[i - 1u];
+                ak[j] = (uint8_t)k;
             } else
                 ak[na++] = (uint8_t)k;
+            if (k == OV_OCT && !held[k]) {   /* (just on: it starts from what comes in now) */
+                oc_d[0] = oc_d[1] = oc_f = 0.0f;
+                oc_at = -1.0f;
+            }
+            if (k == OV_SMASH && !held[k])
+                sm_env = 0.0f;
         }
     jet = line && (act >> OV_JET & 1u);   /* (JET heard: it reads the line as it is written, sample by sample) */
     if (line && !jet) {                  /* the line: what comes in (JET off: a clean start for it; read by none here) */
@@ -180,6 +251,8 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
         svc(&c_rise, 20.0f * brk_exp2f_c(tr * (3.0f + 5.5f * amt[OV_RISE])), 0.8f + 0.9f * amt[OV_RISE]);
         if (!(MFX_OVOFF & 4u))
         svc(&c_radio, 1300.0f, 1.2f + 3.0f * amt[OV_RADIO]);
+        if (act >> OV_LCUT & 1u)         /* (AMOUNT: how high, 60 to 380 Hz) */
+            svc(&c_lcut, 60.0f * brk_exp2f_c(2.66f * amt[OV_LCUT]), 0.8f);
     }
     /* (18 Dec 2026) an effect at a time over the block: each sample still goes through the effects in their order and
      * each effect's state moves as it did, the same sums in the same order (bit for bit). The loop over the effects
@@ -204,6 +277,12 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                 continue;
             if (k <= OV_RADIO && (MFX_OVOFF & 7u) != 7u)           /* (the filters: their states in locals, a function of their own) */
                 ev = ov_flt(k, sv[k], k == OV_DIVE ? &c_dive : k == OV_RISE ? &c_rise : &c_radio, l, r, i0, i1, ev, dr, a);
+            else if (k == OV_LCUT)
+                ev = ov_flt(OV_RISE, sv[3], &c_lcut, l, r, i0, i1, ev, dr, 1.0f);   /* (RISE's filter, still) */
+            else if (k == OV_OCT)
+                ev = ov_oct(l, r, i0, i1, ev, dr, a, beat, inv);
+            else if (k == OV_SMASH)
+                ev = ov_smash(l, r, i0, i1, ev, dr, a);
             else
                 for (i = i0; i < i1; i++) {
                     float bp_ = beat + (float)i * inv, ph;
