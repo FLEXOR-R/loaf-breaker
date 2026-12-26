@@ -1,5 +1,5 @@
 # LOAF BREAKER CUSTOM, HOME's TRICKS (26 Dec 2026, FLEXOR: a little effect on the break on each white key, each with its own settings): after KICKS, a key
-# held plays its trick from the next START, let go it ends; K1 EFFECT, K2 its own setting, K3 START, K4 PLAYS (HELD, ONCE, LATCH); saved; as new with
+# held plays its trick from the next START, let go it ends; K1 EFFECT, K2 its own setting, K3 START, K4 PLAYS (ONCE to start, HELD, LATCH); saved; as new with
 # RESET, KEYS AND KNOBS. Probes tkon the key heard, tknext the one waiting (1..16, 0 none), tkfx its effect.
 wait 4300
 at PERFORM
@@ -10,7 +10,7 @@ texts
 card K1 EFFECT=SNARE_RUSH
 card K2 LENGTH=AUTO
 card K3 START=1/16
-card K4 PLAYS=HELD
+card K4 PLAYS=ONCE
 # stopped: a key is in hand, nothing plays
 key w12 down
 wait 100
@@ -19,6 +19,19 @@ expect tkon 0
 card K1 EFFECT=FREEZE
 card K2 PIECE=1/2
 shot tricks_stop.png
+turn K4 -1 60
+wait 60
+card K4 PLAYS=HELD
+turn ALGO -12 40
+turn K4 -1 60
+turn ALGO 1 60
+turn K4 -1 60
+turn ALGO 6 60
+turn K4 -1 60
+turn ALGO 5 60
+wait 60
+card K1 EFFECT=FREEZE
+card K4 PLAYS=HELD
 # PLAY with it held: it plays
 tap PLAY
 wait 600
@@ -110,8 +123,41 @@ wait 600
 expect tkon 0
 tap PLAY
 wait 300
+# START's BAR END, BREAK END (FLEXOR: as the FILL, it ends with the break): a short press, it waits, plays, is over with the bar
+turn ALGO -4 60
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K4 PLAYS=ONCE
+tap PLAY
+wait 200
+turn K3 4 60
+wait 60
+card K3 START=BAR_END
+key w4 down
+wait 60
+key w4 up
+wait 60
+expect tknext 5
+wait 2600
+expect tknext 0
+expect tkon 0
+turn K3 3 60
+wait 60
+card K3 START=BREAK_END
+texts
+shot tricks_end.png
+key w4 down
+wait 60
+key w4 up
+wait 60
+expect tknext 5
+wait 4200
+expect tknext 0
+expect tkon 0
+tap PLAY
+wait 300
 # EFFECT: both ends of the list; another kind of effect brings its own setting as it starts
-turn ALGO -8 60
+turn ALGO -4 60
 wait 60
 card K1 EFFECT=SNARE_RUSH
 turn K1 -3 60
@@ -156,9 +202,15 @@ turn ALGO -1 60
 wait 60
 card K1 EFFECT=HALF_SPEED
 card K2 SPEED=25_%
-turn ALGO 7 60
+turn ALGO 4 60
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K3 START=BREAK_END
+card K4 PLAYS=ONCE
+turn ALGO 3 60
 wait 60
 card K1 EFFECT=TAPE_STOP
+card K3 START=BAR
 card K4 PLAYS=ONCE
 # RESET, KEYS AND KNOBS: as new
 go RESET
@@ -179,7 +231,7 @@ wait 60
 card K1 EFFECT=TAPE_STOP
 card K2 LENGTH=AUTO
 card K3 START=1/16
-card K4 PLAYS=HELD
+card K4 PLAYS=ONCE
 turn ALGO -7 60
 wait 60
 card K1 EFFECT=SNARE_RUSH

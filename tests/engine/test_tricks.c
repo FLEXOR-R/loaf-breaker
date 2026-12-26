@@ -128,6 +128,17 @@ int main(int argc, char **argv)
         CHECK(on_at && off_at && (int)(off_at - on_at) - (int)(len * N16) < 600 && (int)(off_at - on_at) - (int)(len * N16) > -600,
               "%s ONCE: %u 16ths by itself (%d samples)", NAME[e], len, (int)(off_at - on_at));
     }
+    for (e = 1; e < BRK_TK_DUB; e++)     /* START's ends: ONCE, or HELD and let go while it waits: over with the bar, or with the break's two bars */
+        for (i = 0; i < 4u; i++) {
+            static const uint8_t O[BRK_TK_SHUF + 1] = {0, 4, 4, 8, 8, 8, 8, 2, 8, 1, 4, 4, 14, 16};
+            uint32_t loop = i & 1u, len = e < BRK_TK_REV ? O[e] : 4u, p = loop ? N16 * 33u : N16 * 15u + 1000u, stop = loop ? bar * 4u : bar * 2u;
+            run(b, BRK_TRICK(e, 0u, loop ? BRK_TK_LOOPEND : BRK_TK_BAREND, i < 2u, 1u), p, p + 2000u);
+            CHECK(on_at && (int)on_at - (int)(stop - len * N16) < 600 && (int)on_at - (int)(stop - len * N16) > -600, "%s, %s END: begins %u 16ths before (%d samples)",
+                  NAME[e], loop ? "BREAK" : "BAR", len, (int)on_at - (int)(stop - len * N16));
+            CHECK((int)off_at - (int)stop < 600 && (int)off_at - (int)stop > -600, "%s, %s END: over with it (%d samples)", NAME[e], loop ? "BREAK" : "BAR",
+                  (int)off_at - (int)stop);
+            CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "%s, %s END: no click", NAME[e], loop ? "BREAK" : "BAR");
+        }
     for (e = 1; e < BRK_TK_DUB; e++) {   /* HELD, a tap shorter than the wait: its one step */
         run(b, BRK_TRICK(e, 0u, 4u, 0u, 1u), press, press + 2000u);
         CHECK(on_at && off_at && off_at - on_at < N16 + 600u, "%s tapped: one step (%d samples)", NAME[e], (int)(off_at - on_at));

@@ -276,10 +276,13 @@ void brk_bcore(uint32_t packed);
 #if LB_TRICKS
 /* (26 Dec 2026, FLEXOR: the little effects under the white keys) A TRICK on the break, one at a time, from a step on: hits of its own in the
  * pattern's place (to BRK_TK_SHUF) or a black key's effect. BRK_TRICK(e, len, grid, once, n): len the 16ths before it begins again (0 its own;
- * a black key's: nothing), grid the 16ths it may begin on (1, 2, 4, 16), once 1: one length, a black key's to the bar's end, whatever is let go;
+ * a black key's: nothing), grid the 16ths it may begin on (1, 2, 4, 16) or BRK_TK_BAREND, BRK_TK_LOOPEND: as many 16ths before the bar's or the loop's
+ * end as it lasts, so that it ends there (a black key's: the last beat; let go while it waits, it plays all the same, once), once 1: one length, a black key's to the bar's end, whatever is let go;
  * n a count, another one at each press. 0: let go. brk_trick_on: the word playing, *next the one that waits */
 enum { BRK_TK_NONE, BRK_TK_SRUSH, BRK_TK_KRUSH, BRK_TK_DRILL, BRK_TK_LOOP, BRK_TK_RISE, BRK_TK_DIVE, BRK_TK_OCT, BRK_TK_STOP, BRK_TK_CHOP,
        BRK_TK_STABS, BRK_TK_RSNR, BRK_TK_78, BRK_TK_SHUF, BRK_TK_REV, BRK_TK_FRZ, BRK_TK_HALF, BRK_TK_RND, BRK_TK_DUB, BRK_TK_N };
+#define BRK_TK_BAREND 30u
+#define BRK_TK_LOOPEND 31u
 #define BRK_TRICK(e, len, grid, once, n) ((e) | (len) << 8 | (grid) << 14 | (uint32_t)(once) << 19 | ((uint32_t)(n) & 255u) << 24)
 void brk_trick(uint32_t w);
 uint32_t brk_trick_on(uint32_t *next);
