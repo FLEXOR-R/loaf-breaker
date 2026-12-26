@@ -1479,8 +1479,8 @@ static void kk_turn(int i, int32_t d)
  * triplets seen as such: three a beat, spread over the row's width), now the one playing (-1 none). hot (24 Dec 2026):
  * the tile bright, the key held, latched, playing or edited: the kicks black, the other 16ths a shade of its ground, the
  * one playing white in a black ring, for the skins whose bright is near white (all of them near black before: the key
- * held hid its own rhythm); else the kicks c, the others dark */
-static void kr_dots(int32_t x, int32_t y, int32_t dy, uint32_t k, int hot, int32_t now, uint16_t c)
+ * held hid its own rhythm); else the kicks c, the others e */
+static void kr_dots(int32_t x, int32_t y, int32_t dy, uint32_t k, int hot, int32_t now, uint16_t c, uint16_t e)
 {
     uint32_t j, tri = kr_tri(k), w = tri ? 3u : 4u, m = kr_mask(k);
     for (j = 0; j < 4u * w; j++) {
@@ -1489,7 +1489,7 @@ static void kr_dots(int32_t x, int32_t y, int32_t dy, uint32_t k, int hot, int32
         if (hot && pl)
             cv_rect(px - 1, py - 1, 6, 6, C_BLACK);
         cv_rect(px, py, 4, 4, pl ? C_WHITE : lit ? (hot ? C_BLACK : c) :
-                              hot ? skin_rgb(SKIN_RGB[skin_idx()][4], 75u) : C_LINE);
+                              hot ? skin_rgb(SKIN_RGB[skin_idx()][4], 75u) : e);
     }
 }
 static void kk_tile(int32_t x, int32_t y, uint32_t k, int edit, int now16)   /* (a key's tile, 28 x 44) */
@@ -1505,7 +1505,7 @@ static void kk_tile(int32_t x, int32_t y, uint32_t k, int edit, int now16)   /* 
             cv_rect(x + 4 + (int32_t)j, y + 15 - h / 2, 1, h, edit ? C_BLACK : C_HI);
         }
     } else
-        kr_dots(x + 3, y + 4, 6, k, edit, now16, C_HI);
+        kr_dots(x + 3, y + 4, 6, k, edit, now16, C_HI, C_LINE);
     int_text((int32_t)k + 1, t);
     text_in(x + 2, y + 26, 24, edit ? 16 : 18, t, edit ? C_BLACK : C_AMB, 0, 0);
 }

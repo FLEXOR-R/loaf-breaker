@@ -865,7 +865,8 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
         on = co && kick_rcn && co - 1u == kick_rci % kick_rcn && (plat_ms() / 250u & 1u);
     } else
         on = kk_mode && held;
-    uint16_t ground = on ? C_BLOCK_HI : C_BLOCK;
+    int mark = kk_mode == 1u && !(k & 1u);   /* (26 Dec 2026, FLEXOR: the lit white keys' tiles a little lighter, kk_lights' 1 3 .. 15) */
+    uint16_t ground = on ? C_BLOCK_HI : mark ? C_LINE : C_BLOCK;
     cv_rect(x, 0, 28, 50, held ? C_WHITE : ground);
     if (held)
         cv_rect(x + 2, 2, 24, 46, ground);
@@ -875,7 +876,7 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
             cv_rect(x + 3 + (int32_t)j, 18 - h / 2, 1, h, !kk_mode ? C_LINE : on ? C_BLACK : C_HI);
         }
     } else                               /* (18 Dec 2026: the bank played, SEQ › KICK KEYS) */
-        kr_dots(x + 3, 4, 7, k, on, on ? now : -1, kk_mode ? C_HI : C_GRAY);
+        kr_dots(x + 3, 4, 7, k, on, on ? now : -1, kk_mode ? C_HI : C_GRAY, mark ? C_BLOCK : C_LINE);
     int_text((int32_t)k + 1, t);
     text_in(x + 2, 31, co ? 13 : 24, 16, t, on ? C_BLACK : kk_mode ? C_AMB : C_LINE, 0, 1);
     if (co) {                            /* (its place in the chain, boxed at the right) */

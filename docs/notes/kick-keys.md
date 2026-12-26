@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The tiles of the lit white keys are a little lighter** (26 Dec 2026, FLEXOR, of TRICKS, then "Fais sur kick aussi": "de la même façon que les white keys sont allumés par intermittence, il faudrait qu'il y ait une légère différence de couleur sur l'écran aussi"):
+  REPLACE and R KILL, where 1 3 .. 15 are lit (`kk_lights`): their ground C_LINE, their empty 16ths C_BLOCK (screen.c `hk_tile`, seq.c `kr_dots`'s e). The other modes light no such marks: the tiles as before. Public and CUSTOMs.
 - **SEQ › KICK KEYS, their editor, on its door** (24 Dec 2026, step S1c: seq.c KQ_DOOR; it was SEQ's page 2): ALGORITHM the key (SELECT is the tabs), the white
   keys its steps, K1 BANK, K2 GRID, K3 ROTATE (SHIFT until then), K4 RESET; key 16's knobs are HOME › KICKS's: K1 TIMING, K2 REPEAT, K4 PITCH (one knob
   to the right until then). On BASE a step, ROTATE, GRID, RESET, SEL + REC say BASE STAYS: K1, A BANK (`kk_wait`), nothing written. SEL + REC empties the key in
