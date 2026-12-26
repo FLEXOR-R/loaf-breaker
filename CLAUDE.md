@@ -47,6 +47,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - **FLEXOR plays the BLACK on one FM-1, the public version on the other** (25 Dec 2026; ORANGE on hold): every firmware push to dev
   goes to perso/next too, and perso/next-black is made again on it at once (*Where things stand*); the reply gives both links. A CUSTOM's or an edition's code never goes on loaf, the site or the VST: app/lb_custom.h's switches stay 0 on
   dev, and CUSTOM-only work leaves the public build byte for byte the same. GK's kick engine is GPL: never copied into dev.
+- **Until the 1.0 is out, the FM-1's firmware alone** (FLEXOR, 26 Dec 2026: "full focus sur le firmware FM1. On laisse tomber la VST. À partir du moment où on posera la 1.0, tu pourras faire les modifications sur les VST").
 - **Order**: the FM-1 first, its TEST; then ask FLEXOR whether to publish, and about the VST; VST-X last. A firmware function
   that makes or changes sound goes to all three in time.
 - With each change: the subject's notes, app/docs/MANUAL.md, app/site/controlmap.html, docs/PRD.md, docs/NEXT.md (the players'

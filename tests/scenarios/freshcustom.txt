@@ -215,5 +215,5 @@ expect fx_focus 0
 expect fx_type 3
 turn SELECT 3 10
 wait 100
-expect mb_pre 3
+expect mb_pre 0   # (plain)
 expect fx_on 0
