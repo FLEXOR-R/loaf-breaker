@@ -83,6 +83,7 @@ rehearse)
     row "$(git log --oneline -1 | cut -c1-60): the next release is $v, package $p"
     export PYTHON=${PYTHON:-/usr/bin/python3}
     copy "$W/rel" && copy "$W/web" || exit 2
+    for d in rel web; do printf '#define LOAF_VERSION "%s"\n' "$v" > "$W/$d/app/loaf_version.h"; done   # (as loaf.yml: the number on every screen)
     (cd "$W/web" && nice ./build.sh --web --release "$p" > web.log 2>&1) & e=$!   # (the emulator apart: the two builds share base/)
     cd "$W/rel" || exit 2
     nice ./build.sh --release "$p" > fm1.log 2>&1 || { row "THE FM-1 BUILD FALLS"; tail -4 fm1.log; exit 1; }
