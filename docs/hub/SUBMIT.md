@@ -9,8 +9,8 @@ zven confirmed on 12 Nov 2026 that LOAF BREAKER is welcome on the hub.
 ## Identity
 
 - **Package identity:** `FM-1_2623` (fm1.toml `id_prefix`): dev builds `FM-1_262300`, releases `FM-1_2623` + the
-  package number as two digits each (0.220 was package 1.0.21: `FM-1_2623010021`; since 0.9.1 (12 Nov 2026) A.B.C is
-  A+2 . B . C: 0.9.1 is `FM-1_2623020901`, 1.0.0 will be 3.0.0: `FM-1_2623030000`, always above the last: `scripts/loaf_version.sh`; the hub's catalogue knows `FM-1_262302` and four digits, 25 Dec 2026: tell it before a 1.0.0). Checked free on the hub's catalogue on
+  package number as two digits each (0.220 was package 1.0.21: `FM-1_2623010021`; since 0.9.1 (12 Nov 2026) 0.9.C is
+  2 . 9 + C/100 . C%100: 0.9.1 is `FM-1_2623020901`; 1.0.0 is 2.20.0: `FM-1_2623022000`, always above the last: `scripts/loaf_version.sh`; the hub's catalogue knows `FM-1_262302` and four digits (its catalog.json, 26 Dec 2026), and every number up to 1.7.999 stays inside that: tell it before a 1.8.0 or a 2.0.0). Checked free on the hub's catalogue on
   9 Nov 2026: no identity there starts with 2623, and 2623 starts none of theirs. CHOPPAH keeps its own, `FM-1_86`.
   Nothing is reserved on the hub: an identity is chosen, used in the releases, and given in the mail.
 - **Files:** `loaf-breaker-A.B.C.fwsc` (fm1.toml `name`), the site's installer and the releases.

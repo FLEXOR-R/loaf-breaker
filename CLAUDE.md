@@ -40,7 +40,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   replaces the one draft release "LOAF BREAKER TEST" (only FLEXOR sees it). Work that doesn't build or fit yet, or waits for
   their word: a branch of its own (`perso/NAME` makes a draft "LOAF BREAKER PERSO NAME").
 - **A release only when FLEXOR asks** ("publie"): `git push origin dev:loaf`, a fast-forward; every push to `loaf` is a
-  release loaf-vA.B.C, numbered by itself (always 0.9.x), and updates the site https://flexor-r.github.io/loaf-breaker/.
+  release loaf-vA.B.C, numbered by itself (1.0.0 next, `./LOAF_FROM`, then 1.0.1 ...), and updates the site https://flexor-r.github.io/loaf-breaker/.
   Publish only what changed: the site, the firmware, the VST each on its own (publishing.md). After it: a row in the
   changelog (their Claude Doc), docs/NEXT.md emptied.
 - **Links**: a reply that brings a TEST or a release gives its direct download link, once its CI run has finished.
@@ -88,7 +88,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - **dev is the new LOAF BREAKER** (FLEXOR, 25 Dec 2026: "Ok donc tout est refait autour du nouveau loaf breaker et c'est désormais le firmware principal"): one for everybody, 75 pages at most,
   each button one row of tabs, MOTEUR 2 whole, six breaks, no BEGINNER. Built on branch `next`, its VERSION 10, merged that evening; the versions one by one: evolution.md. New work goes
   to dev. The firmware of before stays in dev's history (64225b55) and on `loaf`.
-- **Players still have 0.9.137**: 0.9.138 and the new one aren't released. FLEXOR says "publie" for that, after trying the public version on an FM-1 (25 Dec, late: they want it out; rehearsed, what is left: publishing.md, first entry). The release is their word: don't keep asking.
+- **Players still have 0.9.137**: 0.9.138 and the new one aren't released. The new one goes out as **1.0.0**; the VST and VST-X stay in 0.x, numbers of their own (FLEXOR, 26 Dec 2026: "Le firmware va théoriquement donc passer en 1.0 mais les vst non"). FLEXOR says "publie" for that, after trying the public version on an FM-1 (25 Dec, late: they want it out; rehearsed, what is left: publishing.md, first entry). The release is their word: don't keep asking.
 - What FLEXOR installs: the site's atelier. Its first card is the BLACK (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO; force-pushed to perso/next-black), its
   second the public version (perso/next, which is dev; force-pushed, its older history isn't dev's); docs/TEST_NO is the number they are told (VERSION 11 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages) and GK stay as they are, the way back, until "publie": not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).

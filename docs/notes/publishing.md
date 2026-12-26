@@ -3,7 +3,8 @@
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
 - **THE RELEASE OF THE NEW ONE, MADE READY** (25 Dec 2026, late evening, FLEXOR: "Ok maintenant quoi ? J'aimerais release au public mais je suis sur que y'aurais deux trois trucs a faire avant").
-  Not said "publie" yet: nothing is on `loaf`. It goes out as **0.9.138** (package 2.10.38, FM-1_2623021038), unless they say 1.0.0 ("la 1.0 sortira bien assez tôt", 24 Dec).
+  Not said "publie" yet: nothing is on `loaf`. It goes out as **1.0.0** (package 2.20.0, FM-1_2623022000), "théoriquement" (FLEXOR, 26 Dec 2026, 08:16 UTC: "Le firmware va
+  théoriquement donc passer en 1.0 mais les vst non"): *The 1.0*, below. The TESTs up to VERSION 11 are called 0.9.138, a number no player ever had.
   - *Rehearsed whole, in a copy, nothing sent*: loaf.yml's own steps on VERSION 10's code with the number 0.9.138: the firmware (567,284 B), the 64 pictures, the emulator (Emscripten 3.1.74; it starts, on the
     first start's window), the site (16 pages, 190 links, tests/site_page.mjs). dev -> loaf is a fast-forward; tests/ci_falls.txt is empty, as CI_STRICT wants it.
   - *Saves of 0.9.137 and 0.9.138* opened in it: thirteen evenings of thirteen keep every byte they had; what plays otherwise is what was on AMEN19 172 (AMEN05 158 now, said in NEXT.md) and the repairs already told:
@@ -27,7 +28,9 @@
     kick's MOTEUR 2 settings, its MID EQ and GLUE** (OBJ_DX 1272 bytes to 772, OBJ_KFXM 3712 to 3256: it keeps what it knows); MENU's MANAGER, a kick sent, leaves the FM-1's old SUB, PUNCH and HIT types under the
     new kick. Nothing on the FM-1 can tell such an image from an old .bak. So NEXT.md tells the players not to send from the VST until its update, and the VST should follow the firmware closely.
   - *On "publie"*: `git push origin dev:loaf`; the changelog's row; NEXT.md emptied; then S8 and S9b (evolution.md), the VST after the firmware.
-  - *Before a 1.0.0*: it is package 3.0.0, FM-1_2623030000, and the hub's catalogue knows LOAF BREAKER by `FM-1_262302` and four digits (read there on 25 Dec 2026): tell the hub first.
+  - *1.0.0 and the hub* (26 Dec 2026): its catalogue (thefirmwarehub.com/catalog.json, `ident`) knows LOAF BREAKER by `FM-1_262302` and four digits, and 1.0.0 was to be package 3.0.0, FM-1_2623030000, outside it. So 1.0.0
+    is package **2.20.0** (scripts/loaf_version.sh: 1.B.C is 2 . 20 + 10 B + C/100 . C%100): inside, above every 0.9.x, and so is every number up to 1.7.999: nobody to tell. Its card loses its "beta" by itself (the hub
+    puts that on 0.x numbers), and the site's front page its "(beta)" (tools/site_style.py `home`, the same rule).
 - The repository is FLEXOR-R/loaf-breaker (public from 11 Nov 2026, FLEXOR). **Work goes to `dev`** (12 Nov 2026, FLEXOR:
   not twenty public versions a day): each push there replaces the one **draft** release "LOAF BREAKER TEST" (loaf-breaker-A.B.C-testN.fwsc; a draft,
   seen by FLEXOR only: the hub looks at the newest release, pre-releases too, and a TEST pre-release made its check fail;
@@ -85,7 +88,7 @@
 - Identity (9 Nov 2026): its own, `FM-1_2623` (fm1.toml `id_prefix`; CHOPPAH's is FM-1_86), files `loaf-breaker*`
   (`name`: loaf-breaker.fwsc, app/build/host/loaf-breaker_host), `fmhub.json` LOAF BREAKER's (author FLEXOR). CHOPPAH
   stays credited (README, site credits, the card's text, fm1.toml). The hub checklist: docs/hub/SUBMIT.md.
-- Numbers: LOAF_FROM 0.9.101 (29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
+- Numbers: LOAF_FROM 1.0.0 (26 Dec 2026; 0.9.101 before: 29 Nov 2026, FLEXOR: "la prochaine version ne sera pas .100 mais .101").
 - Release notes (24 Nov 2026, FLEXOR: "mettre à jour aussi le github"; this session can't edit releases): docs/NEXT.md
   lists, for the players, what the next firmware release adds (not the site's changes: they go up on their own); loaf.yml puts it at the top of the release's notes (its
   comment stripped). Add a line there with each change worth telling; empty it (the comment kept) after a release.
@@ -96,17 +99,18 @@
   ended "silent", which is that setting, not a fault.
 - Releases are automatic: every push to `loaf` is a release. Numbers A.B.C since 12 Nov 2026 (FLEXOR: "on passe en
   0.9.1"): the last `loaf-vA.B.C` tag's patch + 1 (`scripts/loaf_version.sh next`), or `./LOAF_FROM` if higher
-  (0.9.21 now, FLEXOR: "on va dire 0.9.21"; then 0.9.22 ...; write 0.10.0 or 1.0.0 there for a new minor or major). Before: X.YY, 0.02 to 0.267. The package's own
-  number (fm1-base's X.Y.Z, two digits each) is `scripts/loaf_version.sh pkg`: 0.267 is 1.0.68, A.B.C is A+2 . B . C
-  (0.9.1 is 2.9.1, 1.0.0 is 3.0.0), always above the one before (`check` in CI). After 0.9.99 (28 Nov 2026, FLEXOR: "on
-  reste en 0.9 dans tous les cas"): 0.9.100, 0.9.101 ... (the package A+2 . B + C/100 . C%100: 0.9.100 is 2.10.0, up to
-  0.9.999); never a 0.10.x, it would sort under them. Don't tag by hand. (`scripts/next_version.sh` and
+  (1.0.0 now; then 1.0.1 ... by itself; write 1.1.0 or 2.0.0 there for a new minor or major). Before: X.YY, 0.02 to 0.267. The package's own
+  number (fm1-base's X.Y.Z, two digits each) is `scripts/loaf_version.sh pkg`: 0.267 is 1.0.68, 0.9.1 is 2.9.1, 0.9.137 is 2.10.37, 1.0.0 is
+  2.20.0, 1.1.0 is 2.30.0, 2.0.0 is 4.0.0 (a thousand releases a minor), always above the one before and, up to 1.7.999, among
+  the hub's (`check` in CI). After 0.9.99 (28 Nov 2026, FLEXOR: "on reste en 0.9 dans tous les cas") came 0.9.100, 0.9.101 ...;
+  never a 0.10.x, it would sort under them. Don't tag by hand. (`scripts/next_version.sh` and
   `VERSION` are CHOPPAH's main branch's.)
 - **The 1.0** (FLEXOR, the night of 24 to 25 Dec 2026, after forty minutes on the next LOAF BREAKER and the pictures of its kick menu: "Ok c'est super
-  on continue comme ça et la 1.0 sortira bien assez tôt"): it is where this work goes, and nothing hurries it. The number stays 0.9.x until they say
-  otherwise (28 Nov 2026: "on reste en 0.9 dans tous les cas"). When the next LOAF BREAKER is whole and they are ready for "publie", ask once: 1.0.0
-  (written in `./LOAF_FROM`, the package 3.0.0) or the next 0.9.x. What the PRD still wants before it (M8): installs over M-VAVE's own firmware and
-  over another one, another firmware put back over it, an hour's play, the breaks' rights.
+  on continue comme ça et la 1.0 sortira bien assez tôt"). **Decided on 26 Dec 2026** (FLEXOR: "Le firmware va théoriquement donc passer en 1.0 mais les vst non"):
+  the new LOAF BREAKER goes out as 1.0.0, on "publie" as any release; `./LOAF_FROM` says it, so the TESTs made from VERSION 12 on are called 1.0.0 too. **The VST and VST-X keep numbers of their own**, 0.x: VST-X has its VERSION
+  file, the VST gets one (its branch `next`: 0.9.138 first, then its last release's + 1; a release's title says which firmware it carries). The way back, if they change their mind: 0.9.101 in LOAF_FROM, README's
+  "Status" line. What the PRD wanted before a 1.0 (M8): installs over M-VAVE's own firmware and over another one, and another firmware put back over it (done by FLEXOR with 0.9.1, 12 Nov 2026, docs/hub/SUBMIT.md; fm1-base
+  has moved since, on 24 Dec: worth doing once more), an hour's play, the breaks' rights (FLEXOR answers for them).
 - **Always push to GitHub after changes** (Laurens' standing rule, 4 Nov 2026): commit and push as soon as a change is
   done, before moving on: to `dev` (a TEST build for FLEXOR), never straight to `loaf` (FLEXOR, 12 Nov 2026); `loaf`
   takes dev when FLEXOR asks for a release. Work that doesn't build or fit yet goes to a branch of its own.

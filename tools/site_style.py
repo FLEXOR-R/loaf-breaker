@@ -553,7 +553,9 @@ def home(site):
     s = (APP / "site" / "home.html").read_text(encoding="utf-8")
     css = (APP / "site" / "site.css").read_text(encoding="utf-8")
     s = s.replace("<style>/*SITE_CSS*/", FONTS + "<style>" + css, 1).replace("<!--HEADER-->", top("", ""), 1)
-    s = s.replace("<!--FOOT-->", FOOT.replace("{up}", ""), 1).replace("{{VERSION}}", v.group(1) if v else "dev")
+    v = v.group(1) if v else "dev"
+    v += " (beta)" if v.startswith("0.") else ""      # (26 Dec 2026: the firmware goes to 1.0.0; the hub's card has its beta tag by the same rule)
+    s = s.replace("<!--FOOT-->", FOOT.replace("{up}", ""), 1).replace("{{VERSION}}", v)
     page.write_text(s, encoding="utf-8")
     for f in ("lb_title.png", "lord_face.png"):
         src = APP / "site" / "img" / f

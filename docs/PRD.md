@@ -2,8 +2,9 @@
 
 > **LOAF BREAKER** (FLEXOR's fork, 2026) builds on this PRD: CHOPPAH's sections below are where it started, and each
 > LOAF BREAKER change has its own row (marked "LOAF BREAKER", A-50 onwards). It has no Bluetooth, kicks and drums
-> only (no melody), 10 breaks (AMEN15 174 out in 0.9.30 for room; 0.9.34, FLEXOR: THEWORM, NUSKOOL, JUNGLE, APACHE out, his five in; 0.9.37 his sixth, OBEDIENC165, then 0.9.38 SHUFFLE 190 in its place). Its 1.0 (§13, M8) waits on launch points, not code: the repository made public, the
-> tests on an FM-1 (installs from M-VAVE's V15 and from another firmware, another firmware back over it, an hour's
+> only (no melody), 10 breaks (AMEN15 174 out in 0.9.30 for room; 0.9.34, FLEXOR: THEWORM, NUSKOOL, JUNGLE, APACHE out, his five in; 0.9.37 his sixth, OBEDIENC165, then 0.9.38 SHUFFLE 190 in its place). Its 1.0.0 is the new LOAF BREAKER of 23 to 26 Dec 2026 (FLEXOR: "Le firmware va
+> théoriquement donc passer en 1.0 mais les vst non"; A-150 on), released on FLEXOR's word. Its launch points of before (M8): the repository public (11 Nov 2026), the
+> tests on an FM-1 (installs from M-VAVE's V15 and from another firmware, another firmware back over it: 12 Nov 2026, once more with today's fm1-base; an hour's
 > play) and the breaks' rights. (The site's install code is gone: public since 0.261.)
 
 **Product requirements document** · v0.1 · 30 Oct 2026 · Owner: Laurens (Sylverline)
