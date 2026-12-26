@@ -283,7 +283,7 @@
       { n: "DELAY", k: ["TIME", "FEEDBK", "TONE", "SEND"], strip: "ITS ECHOES, LEFT UP, RIGHT DOWN · IN / OUT METERS", note: "ECHOES ON THE TEMPO" },
       { n: "TAPE", k: ["DRIVE", "WARMTH", "WOW", "MIX"], strip: "THE WAVE IN, AND OUT · IN / OUT METERS", note: "WARM, A LITTLE WOW" },
       { n: "CLIP", k: ["DRIVE", "KNEE", "CEILING", "MIX"], strip: "THE WAVE IN, AND OUT · IN / OUT METERS", note: "THE PEAKS CUT, LOUDER" },
-      { n: "EMPTY", k: ["", "", "", ""], strip: "NOTHING IN THIS SLOT", note: "Its tab says -. PRESETS puts an effect in it" },
+      { n: "EMPTY", k: ["", "", "", ""], strip: "NOTHING IN THIS SLOT", note: "Its tab says FX1, FX2, FX3 or FX4. PRESETS puts an effect in it" },
       { n: "SPACE", k: ["ECHO", "TIME", "REVERB", "SIZE"], strip: "THE ROOM'S NAME, WHAT OF THE BREAK GOES IN, THE ECHOES GOING AWAY, THE REVERB BEHIND", note: "ECHO AND REVERB ON THE BREAK. PRESETS its eight rooms: OFF, ROOM, HALL, DUB, SNARE ROOM, SNARE DUB, KICK HALL, HAT DUB; a knob turned: YOURS. SAVE keeps it; TIME is the DUB key's too" } ],
       algo: "On a slot nothing: K1–K4 are all of the effect · on SPACE the break (SEL: the break; REC: the BRK SEQ pattern)", presets: "The effect of the slot: OFF all the way left, DRIVE, CRUNCH, EQ, COMP, FILTER, PUNCH, FLANGER, RING MOD, TREMOLO, REVERB, DELAY, TAPE, CLIP · on SPACE its rooms (SEL: the kick; REC: the pattern)", keys: "slices", sel: "The tabs: the four slots, each by its effect's name (- empty), SPACE (SEL: the tempo; REC: BREAK TIME)",
       notes: [["Four slots, one after the other", "Empty on a new FM-1: FX1 FX2 FX3 FX4; then each tab has the name of the effect in it, any of the thirteen in any slot"], ["A slot that is off", "Its knobs turn and leave it off: get it ready in silence, SEL + FX puts it on, PRESETS too"], ["SEL + FX", "This effect, or SPACE, off or on; from any other page all of them silent, again: as they were"], ["SEL + REC", "The effect as it came, SPACE OFF; again within 4 s: back"],
@@ -346,7 +346,7 @@
     const parts = p.subs.map((x, i) => tabOf(x) === tabOf(s) ? i : -1).filter(i => i >= 0);
     $("parts").innerHTML = s.tab ? "<small>ALGORITHM</small>" + parts.map(i => btn(i, p.subs[i].n, i === sub)).join("") : "";
     const tabs = first.filter(i => p.subs[i].g === s.g).map(i => p.subs[i].tab || p.subs[i].n), on = tabs.indexOf(s.tab || s.n);
-    $("tabs").innerHTML = "<b>" + p.btn + "</b>" + tabs.map((t, i) => '<span class="' + (i === on ? "on" : "") + '">' + (t === "EMPTY" ? "-" : t) + "</span>").join("");
+    $("tabs").innerHTML = "<b>" + p.btn + "</b>" + tabs.map((t, i) => '<span class="' + (i === on ? "on" : "") + '">' + (t === "EMPTY" ? "FX1" : t) + "</span>").join("");
     $("zparts").innerHTML = parts.length > 1 ? parts.map(i => '<span class="' + (i === sub ? "on" : "") + '">' + p.subs[i].n + "</span>").join("") : "";
     const m = /^([^a-z]{8,}?[.:])( |$)(.*)$/s.exec(s.note || "");    // (the first words in capitals: what the page is for)
     $("say").innerHTML = m ? "<b>" + m[1] + "</b> " + m[3] : s.note || "";
@@ -374,7 +374,7 @@
 
   $("nav").innerHTML = PAGES.map(p => '<div class="navrow"><span class="cap">' + p.btn + '</span><div class="chain">' +
     p.subs.filter((x, i) => p.subs.findIndex(y => tabOf(y) === tabOf(x)) === i).map((x, i, a) => (i ? '<span class="arr">' + (x.g !== a[i - 1].g ? "· " + p.btn + " again ·" : "→") + "</span>" : "") +
-      '<span class="chip' + (i ? "" : " first") + '">' + (x.tab || (x.n === "EMPTY" ? "-" : x.n)) + "</span>").join("") + '</div><span class="again">again: ' + p.again + "</span></div>").join("") +
+      '<span class="chip' + (i ? "" : " first") + '">' + (x.tab || (x.n === "EMPTY" ? "FX1" : x.n)) + "</span>").join("") + '</div><span class="again">again: ' + p.again + "</span></div>").join("") +
     '<div class="navrow"><span class="cap">REC</span><div class="chain"><span class="chip">record on / off</span></div><span class="again">SEL + REC on SEQ: clear the row</span></div>' +
     '<div class="navrow"><span class="cap">SAVE</span><div class="chain"><span class="chip">settings, the patterns, the chains, the steps</span></div><span class="again">SEL + SAVE: undo</span></div>' +
     '<div class="navrow"><span class="cap">OCT ±</span><div class="chain"><span class="chip">pitch in semitones</span></div><span class="again">both: back to 0</span></div>';
