@@ -15,10 +15,6 @@ const PAGE_SUB = { LEVELS: "HOW LOUD EACH ONE IS", "BRK MIX": "THE BREAK'S OWN K
   KICKS: "THE WHITE KEYS PLAY THE KICKS", "KICK KEYS": "A RHYTHM A WHITE KEY", CHAIN: "PATTERNS ONE AFTER ANOTHER", KNOBS: "WHAT K1-K4 TURN WITH A KEY HELD" };
 /* a setting's list by the address it is read at (OPTN, tools/studio_opts.py) */
 const nowKey = (name, i, p) => { const a = p.addr; return a.t === "p" ? `#p${a.pg}.${a.a || 0}|${name}` : a.t === "k" ? `#${a.snd ? `d${a.snd}.` : "k"}${a.part}|${name}` : ""; };
-for (const [k, v] of Object.entries(OPTN.K)) {   /* (EQ and COMP: turned by hand, their name is no longer the preset's) */
-  if (k.startsWith("fMAGIC EQ|")) OPTN.K["fEQ|" + k.slice(10)] = v;
-  if (k.startsWith("fMAGIC MBC|")) OPTN.K["fCOMP|" + k.slice(11)] = v;
-}
 
 /* ================================================================== where the FM-1 is -> the view */
 function viewNow(m) {
@@ -141,8 +137,8 @@ function pageRest(row, t) {
 }
 
 /* ================================================================== an effect of the chain or of the KICK */
-const fxNow = (n) => ({ "MAGIC EQ": "EQ", "MAGIC MBC": "COMP", "MB COMP": "COMP" })[n] || n;
-/* PRESETS' wheel, two ends: EMPTY (OFF on its screen) DRIVE CRUNCH EQ COMP; a slot with another effect of a save keeps it, last */
+const fxNow = (n) => ({ "MB COMP": "COMP" })[n] || n;
+/* PRESETS' wheel, two ends: EMPTY (OFF on its screen), then the thirteen; one the wheel hasn't, a save's, last */
 const fxNowList = (g, list) => list.map(fxNow).concat(g.own ? [g.own] : []);
 const fxNowPick = (g, base, list, name) => { const L = fxNowList(g, list); return fxSteps(g, base, L.indexOf(name) - L.indexOf(fxNow(g.name))); };
 function fxNowHead(g, lc, base, ctx) {       /* (REC + SELECT on the FM-1's FX page moves it too) */

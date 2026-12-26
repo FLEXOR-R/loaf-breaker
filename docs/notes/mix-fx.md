@@ -2,8 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- **A new FM-1's FX slots: DRIVE, CRUNCH, EQ, COMP, all OFF** (26 Dec 2026, VERSION 12, factory.c `fact_fx`): the wheel's four, as it brings them, SPACE OFF. 0.9.137's were DRIVE FILTER FLANGER RING MOD, three of which left the wheel: a new FM-1 read FROM YOUR
-  SAVE: IT STILL WORKS. LFO's tabs are 0.9.137's, plain (`fact_mix`): DUCK OFF, BRK MIX all 0 dB and WHEN OFF, CROSS OFF, MASTER clean; until VERSION 11 they were FLEXOR's (evolution.md, *VERSION 12*).
+- **THE THIRTEEN EFFECTS ARE BACK ON PRESETS, MAGIC EQ AND MAGIC MBC OUT** (26 Dec 2026, VERSION 13; FLEXOR, on the public version: "tu peux enlever le magic EQ et le magic MBC ... est-ce qu'il y a des FX qui ont été
+  supprimés? Parce que j'ai l'impression qu'il y en a quand même un peu moins"). FILTER PUNCH FLANGER RING MOD TREMOLO REVERB DELAY TAPE CLIP had left the wheel in VERSION 4 (S4, `MFX_HID`) without FLEXOR being told so plainly; told, they said "tu peux faire
+  les modifs dont on a parlé". `MFX_HID` 0: the engine never lost them, their pictures and their words cost 1,232 B. The kick's FX1, FX2: all but REVERB, DELAY. Their MORE and MOD pages stay out (`MFX_NOMORE`, `MFX_NOMOD`), a save's play. A slot saved with one of the two
+  MAGIC plays as it was, under EQ or COMP (their marks rsv[0] are read by nothing but the scenarios' `mb_pre`). Scenarios fxplain (was magic), fxeasy, fxsaved, fxmem.
+- **A new FM-1's FX slots: DRIVE, CRUNCH, EQ, COMP, all OFF** (26 Dec 2026, VERSION 12, factory.c `fact_fx`): the wheel's four, as it brings them, SPACE OFF. 0.9.137's were DRIVE FILTER FLANGER RING MOD, three of which had left the wheel (back since VERSION 13). LFO's tabs are 0.9.137's, plain (`fact_mix`): DUCK OFF, BRK MIX all 0 dB and WHEN OFF, CROSS OFF, MASTER clean; until VERSION 11 they were FLEXOR's (evolution.md, *VERSION 12*).
 - MIX › FILTERS (28 Nov 2026, 0.9.97, FLEXOR: "go pour la page filter dans LFO", the page stored on the menus page,
   `choix/menus` filters): MIX's fifth tab (ui.mpage 4, EXPERT; the tabs tab_pad 2/2 so five fit): K1 BREAK FLT, HOME's
   break filter's kind (set2.bft, BRK_DFT_*: CLASSIC as it always was, SMOOTH a Butterworth with a mixer's taper, SOFT one
@@ -133,12 +136,10 @@
   - A new FM-1's mix is FLEXOR's of 23 Dec 2026 (factory.c `fact_mix`, SPEC 4.1): BREAK 55,
     KICK and DRUMS 100, DUCK 32 % 52 ms NO SNARE, the snare +6 dB ON 5+13, CROSS 20 % 200 / 200 ms on BRK MIX, SMOOTH; the four slots DRIVE CRUNCH EQ COMP, off; SPACE OFF. Scenarios
     mixtabs, mixpairs, ducklow, duckpick, filters, drumflt, breakmix, xbreed, lfomix, fresh.
-- **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: OFF (an empty slot) DRIVE CRUNCH EQ COMP (`fx_type_turn`) and, last, the one the slot was saved with when
-  the wheel hasn't it (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in as MAGIC EQ, a new COMP as MAGIC MBC, a
-  kick's EQ flat. DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. An effect the wheel hasn't keeps its name, its sound, its four knobs, and says FROM YOUR SAVE: IT STILL
-  WORKS (PLAYS until 25 Dec 2026, false of one that is off: an untouched 0.9.137 has three such slots). ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
+- **FX's four slots are a door** (25 Dec 2026, S4, SPEC 2.5): `FX_DOOR`, ui/fx.c. PRESETS: OFF (an empty slot), then the thirteen, DRIVE CRUNCH EQ COMP first (`fx_type_turn`; VERSION 4 to 12: those four and, last, the one the slot was saved with);
+  the slot's own, come back to, as it was (`fx_was[]`, RAM: its settings, extras and bands whole, to the bit, until the power goes); picked, it is on. A new EQ comes in flat, a new COMP plain (MAGIC EQ, MAGIC MBC until VERSION 12). DRIVE's K2 is SHAPE (`fxx[].x[0]`, on MORE before), its LEVEL as saved. `MFX_HID` takes an effect off the wheel (0 now); the slot it is in keeps its name, its sound, its four knobs. ALGORITHM moves nothing there (K1 TO K4): **MORE, MOD and COMP's bands turn nowhere in this version**, the Studio neither (it answers one part); a save's play.
   - **The wheel has two ends** (25 Dec 2026, VERSION 9, FLEXOR: "Dans la FX, fais en sorte que si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie"): OFF
-    all the way left, the slot's own older effect all the way right, a turn past an end says it again and moves nothing; the kick's FX1 and FX2 the same, as SPACE's wheel already was. In VERSION 4 to 8 a
+    all the way left, CLIP all the way right (the slot's own older effect until VERSION 12), a turn past an end says it again and moves nothing; the kick's FX1 and FX2 the same, as SPACE's wheel already was. In VERSION 4 to 8 a
     slot saved with FILTER, FLANGER, RING MOD (FLEXOR's) went round through it. OFF is the header's word for the empty type, whose name stays EMPTY (KIL's LINK TO, the Studio). The Studio counts its turns
     the same way (editor_now.js `fxNowList`). Scenario fxsaved.
   - **A slot off** (25 Dec 2026, FLEXOR, after TEST 3): its cards are lit, a turn moves the value and **the slot stays off**, as on 0.9.138: one gets an effect ready in silence, then switches it on. Its picture says
@@ -149,8 +150,8 @@
     (`fx_why`: THE FX FADER IS AT 0: LFO, EFFECTS MUTED: SEL + FX), and SEL + FX there gives everything back first. SPACE's TIME with ECHO OFF, its SIZE with REVERB OFF: NOT HEARD: ECHO IS OFF, REVERB IS OFF. LEVELS'
     FX fader turned while muted still ends the silence. SEL + REC: the effect as it comes (`fx_reset`),
     again within 4 s: as it was (`fx_undo`), the kick's FX1 and FX2 the same.
-  - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping; an effect off the wheel: the mix going by. Scenarios fxsaved
-    (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, magic, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.
+  - Pictures: the curve in and out (DRIVE, CRUNCH, CLIP), the EQ's over the sound's lows, mids and highs, COMP's three bands dipping, the nine others theirs of 0.9.137 (`x_plot`); an effect off the wheel: the mix going by. Scenarios fxsaved
+    (all thirteen, saved, read back, to the bit), fxwake, fxeasy, fxmem, fxplain, fxmute, kfx. `fxold K TYPE` in a scenario puts one in as an older version's save had it.
   - What is in a slot is `fx_ty(k)`, never the byte itself in a table nor in a shift: a number this version hasn't (another version's save) is EMPTY to every reader, as the engine plays it;
     the byte stays as saved until PRESETS turns, and is found again where OFF is (alien, fxsaved; `fxold K NUMBER`). The undo of SEL + REC and the wheel's own copy know whose they are
     (`fx_of()`: the slot, the kick): a pattern can bring another kick meanwhile.

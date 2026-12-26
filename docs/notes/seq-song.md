@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ON AN INSTRUMENT'S TAB EACH LINE IS WRITTEN BY ITSELF** (26 Dec 2026, VERSION 13; FLEXOR, on an empty FM-1: "des fois quand je mets 4 steps sur un étage, ça me met 4 steps sur l'étage juste en dessous aussi"): HITS, BEAT, a step, SEL + REC write the bar in hand
+  alone there (`sl_put_on`, `sv_one()`), stopped or playing. *A bar written goes on*, and an empty row written whole while it plays, are PATTERN's alone, where one bar is in sight. One exception, the tutorial's step TURN K1 UP TO 4 / A KICK ON EACH BEAT (`tut_beat`): it fills every line, or the
+  kick would play every other bar (a new pattern's rows are 32 steps, FLEXOR's choice of 0.9.32). Scenarios bargoes (its end), tutorial.
 - **SEQ HAS A TAB AN INSTRUMENT** (26 Dec 2026, VERSION 12; FLEXOR: "si j'ai des nombres de steps qui ne sont pas égaux sur le kick, le snare, le hi-hat, etc., il est difficile de s'y retrouver ... un autre sous-menu dans
   lequel il y ait les catégories d'instruments seuls"): PATTERN KICK SNARE HAT CLAP BREAK KICK KEYS. `ui.seqv` SV_ONE (8) .. 12, `sv_one()` 1 + DR_*, 5 the break; page.c R_SQ + 1 .. 5 (a scenario says `go SQ_KICK`,
   `at SQ_HAT`). `sv_one_picture`: that instrument's bars one under the other, as large as there are few; ALGORITHM its bars alone; keys, knobs, a step held, copy, clear as on PATTERN (`sv_rows()` is "a page of the pattern's

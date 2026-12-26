@@ -488,7 +488,8 @@ the rows, a bar at a time, round. **The white keys are the row's sixteen steps**
   brings them back. SAME brings nothing: the sound you have stays.
 - **A bar written goes on.** Four kicks on bar 1 are on all the bars, for as long as those are the same. To change bar 4 alone, write
   bar 4. On an empty row,
-  while it plays, the bar in sight is whichever is playing: all of them are written, until you stop for eight seconds.
+  while it plays, the bar in sight is whichever is playing: all of them are written, until you stop for eight seconds. That is PATTERN's
+  way, where one bar is in sight; on an instrument's own tab each line is written by itself.
 - **Hold a step**, or several, and K1–K4 are theirs: the KICK's NOTE (−8 to +7), the HAT's OPEN; ROLL, two, three or four taps;
   CHANCE, or one loop in two; NUDGE, late by a hair. Turned on an empty step, it comes on.
 
@@ -497,8 +498,8 @@ the rows, a bar at a time, round. **The white keys are the row's sixteen steps**
 ![SEQ, KICK: its four bars, one under the other](img/seq-kick.png "KICK")
 
 **One instrument alone, all its bars in sight.** The same steps as on PATTERN, the same knobs, the same keys: whatever the others' lengths, ALGORITHM
-goes only through this one's bars, sixteen steps each, and the line in hand is framed. K4 LENGTH makes it 16, 32 or 64 steps. The bar in hand
-stays while it plays. On BREAK, the slices are written with the keys and K1–K4 (the BRK row above).
+goes only through this one's bars, sixteen steps each, and the line in hand is framed. K4 LENGTH makes it 16, 32 or 64 steps. **Each line is
+written by itself**: four kicks on 1-16 leave 17-32 as it was. The line in hand stays while it plays. On BREAK, the slices are written with the keys and K1–K4 (the BRK row above).
 
 ![Three kicks held, one turn for the three](img/seq-step.png "Steps held")
 
@@ -860,14 +861,14 @@ Both are heard while one of the two filters is on.
 ## 12. FX: the effects
 
 ![DRIVE's slot, off: SEL + FX puts it on](img/fx-chain.png "A slot that is off")
-![COMP: MAGIC MBC](img/fx-mbcomp.png "COMP")
-![EQ: MAGIC EQ over the break](img/fx-eq.png "EQ")
+![COMP: three bands held](img/fx-mbcomp.png "COMP")
+![EQ: over the break](img/fx-eq.png "EQ")
 
 **Four effects on the break, one after the other, then SPACE.** A tab each, named after the effect in it. The kick and the drums go round
 them.
 
-- **PRESETS** picks the effect of the slot: OFF all the way left, then DRIVE, CRUNCH, EQ, COMP. One you saved there before and the wheel
-  no longer has plays as it did, all the way right.
+- **PRESETS** picks the effect of the slot: OFF all the way left, then the thirteen below, in that order. The effect you had there comes
+  back as you left it when you turn back to it.
 - **SEL + FX puts it out and back**, SEL + REC gives it back as it came. Its knobs turn while it is off and leave it off: get it ready in
   silence, then SEL + FX. PRESETS, which picks an effect, puts it on.
 - **SEL + FX from any other page** silences the whole chain, FX blinking; again, it is back.
@@ -878,8 +879,17 @@ them.
 | **CRUNCH** | BITS | RATE | DRIVE | MIX |
 | **EQ** | LOW | MID | HIGH | MID FREQ |
 | **COMP**, three bands held tight | LOW | MID | HIGH | MIX |
+| **FILTER** | CUTOFF | RESO | MODE: LP, BP, HP | MIX |
+| **PUNCH**, a compressor for the hits | AMOUNT | ATTACK | RELEASE | MIX |
+| **FLANGER** | RATE | DEPTH | FEEDBK | MIX |
+| **RING MOD** | FREQ | SPREAD | | MIX |
+| **TREMOLO**, on the tempo | RATE | DEPTH | PAN | MIX |
+| **REVERB** | SIZE | TONE | PRE | MIX |
+| **DELAY**, on the tempo | TIME | FEEDBK | TONE | SEND |
+| **TAPE** | DRIVE | WARMTH | WOW | MIX |
+| **CLIP** | DRIVE | KNEE | CEILING | MIX |
 
-EQ and COMP come in as MAGIC EQ and MAGIC MBC, made for the break: hear them, then turn.
+An EQ comes in flat. The kick's own two slots (EDIT, FX) have all of them but REVERB and DELAY.
 
 ### SPACE: an echo and a reverb on the break
 

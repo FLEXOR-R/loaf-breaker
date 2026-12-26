@@ -107,6 +107,7 @@ shot tut6.png
 turn K1 1
 wait 200
 expect lane_kick 4369
+expect lane_kick2 4369   # (this step alone fills every bar of the tab: a kick on each beat)
 tutsay 6 OK / P1: YOUR FIRST PATTERN
 wait 7500
 tutsay 7 TAP TWO WHITE KEYS / KICKS IN, KICKS OUT
@@ -114,6 +115,8 @@ tapkey w2
 wait 200
 tapkey w3
 wait 300
+expect lane_kick 4381
+expect lane_kick2 4369   # (a bar by itself)
 tutsay 7 OK / SIXTEEN STEPS: A BAR
 wait 5500
 # 8: the kick's switch, on the last black key: a press off, a press on

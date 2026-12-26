@@ -1,7 +1,7 @@
-# FX, A CHAIN SAVED WITH EFFECTS THE WHEEL NO LONGER HAS (25 Dec 2026, S4, SPEC 2.5, rule 6): FILTER FLANGER REVERB DELAY, every knob of their
-# MAIN, their MORE, their MOD turned. Each keeps its name on its tab and says what it is, plays, and its knobs work; PRESETS has OFF DRIVE
-# CRUNCH EQ COMP and, last, the slot's own, back to the bit, from as far as one likes. Then a chain the wheel has: a turn away and
-# back gives the very settings again, MAGIC MBC's amounts turned by hand too; at the wheel's ends nothing
+# FX, A CHAIN SAVED WITH OTHER EFFECTS THAN A NEW FM-1'S (25 Dec 2026, S4, SPEC 2.5, rule 6): FILTER FLANGER REVERB DELAY, every knob of their
+# MAIN, their MORE, their MOD turned. Each keeps its name on its tab and says what it is, plays, and its knobs work; PRESETS has all thirteen
+# (26 Dec 2026, VERSION 13; in VERSION 4 to 12 the first four and the slot's own), and the slot's own, come back to, is back to the bit, from as
+# far as one likes: a COMP's amounts turned by hand too; at the wheel's ends nothing
 #   app/build/host/loaf-breaker_host tests/scenarios/fxsaved.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -27,7 +27,7 @@ expect_text FLANGER
 expect_text REVERB
 expect_text DELAY
 expect_text SPACE
-expect_text IT STILL WORKS
+expect_text LOW, BAND OR HIGH PASS
 wait 4000
 card K1 CUTOFF=210HZ
 card K3 MODE=BP
@@ -35,7 +35,7 @@ sum keep
 texts
 turn SELECT 1
 wait 300
-expect_text IT STILL WORKS
+expect_text A COMB SWEEPING UP AND DOWN
 wait 4000
 card K1 RATE=0.14HZ
 turn SELECT 1
@@ -51,20 +51,23 @@ sum same LOOKING
 fxsum same LOOKING
 
 # the wheel has two ends (25 Dec 2026, FLEXOR: "si je remonte tout en haut, je sois sur off et que ça revienne pas, que ce soit pas une roue
-# infinie"): the slot's own the last at the right, OFF the first at the left; past an end nothing, said again; from OFF back to it, to the bit
+# infinie"): CLIP the last at the right, OFF the first at the left; past an end nothing, said again; from an end back to the slot's own, to the bit
 turn PRESET 1 60
-expect fx_type 9
-expect_msg FX4 / DELAY
+expect fx_type 11
+expect_msg FX4 / TAPE
 turn PRESET 5 60
+expect fx_type 13
+expect_msg FX4 / CLIP
+turn PRESET -2 60
 expect fx_type 9
 fxsum same PAST_THE_RIGHT_END
-turn PRESET -1 60
+turn PRESET -7 60
 expect fx_type 12
-expect_msg FX4 / MAGIC MBC
-expect mb_pre 3
+expect_msg FX4 / COMP
+expect mb_pre 0
 turn PRESET -1 60
 expect fx_type 10
-expect_msg FX4 / MAGIC EQ
+expect_msg FX4 / EQ
 turn PRESET -1 60
 expect fx_type 2
 turn PRESET -1 60
@@ -85,7 +88,7 @@ expect_msg FX4 / OFF
 turn PRESET -9 60
 expect fx_type 0
 expect fxlit 7
-turn PRESET 5 60
+turn PRESET 11 60
 expect fx_type 9
 fxsum same THERE_AND_BACK
 # three slots left at once, each finds its own
@@ -95,19 +98,19 @@ pg FX1
 turn PRESET -4 60
 expect fx_type 3
 pg FX2
-turn PRESET -2 60
+turn PRESET -4 60
 expect fx_type 10
 pg FX3
-turn PRESET -1 60
+turn PRESET -6 60
 expect fx_type 12
 pg FX1
 turn PRESET 4 60
 expect fx_type 1
 pg FX2
-turn PRESET 2 60
+turn PRESET 4 60
 expect fx_type 5
 pg FX3
-turn PRESET 1 60
+turn PRESET 6 60
 expect fx_type 8
 fxsum same THREE_SLOTS
 
@@ -123,7 +126,7 @@ turn PRESET 3 60
 fxsum same TURNED_FINER
 expect_msg FX1 / FILTER
 
-# on a wheel that has it: the ends hold, a slip of a detent costs nothing. FLEXOR's MAGIC MBC with its LOW turned
+# a slip of a detent costs nothing: a COMP with its LOW turned
 fxold 2 CRUNCH
 tap SAVE
 wait 3000
@@ -133,11 +136,9 @@ tap HOME
 wait 300
 pg FX2
 wait 200
-turn PRESET 9 60
+turn PRESET 2 60
 expect fx_type 12
-expect mb_pre 3
-turn PRESET 1 60
-expect fx_type 12
+expect mb_pre 0
 turn K1 7 60
 wait 100
 tap SAVE
@@ -149,18 +150,19 @@ wait 300
 pg FX2
 wait 300
 fxsum keep
-expect mb_pre 3
 card K1 LOW=5.5:1
 turn PRESET -1 60
 expect fx_type 10
 turn PRESET 1 60
 expect fx_type 12
-fxsum same A_SLIP_ON_MAGIC_MBC
+fxsum same A_SLIP_ON_COMP
 turn PRESET -9 60
 expect fx_type 0
 turn PRESET -1 60
 expect fx_type 0
-turn PRESET 9 60
+turn PRESET 40 60
+expect fx_type 13
+turn PRESET -9 60
 fxsum same FROM_END_TO_END
 
 # another version's effect, a number this one hasn't: an empty slot, as the engine plays it; nothing writes over the number but a hand on
@@ -218,6 +220,6 @@ wait 300
 at FX1
 expect fxlit 14
 expect_text FILTER
-expect_text IT STILL WORKS
+expect_text LOW, BAND OR HIGH PASS
 expect_text OFF: SEL + FX
 expect_no_text PLAYS

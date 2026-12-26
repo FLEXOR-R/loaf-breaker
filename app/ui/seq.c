@@ -250,7 +250,9 @@ static uint32_t pat_len(void)            /* the steps the engine plays of a patt
     return n < PAT_STEPS ? n : PAT_STEPS;
 }
 /* A BAR WRITTEN GOES ON (24 Dec 2026, SPEC 2.3): sl's bar, then those after it for as long as they are what this one was: four on the floor on bar 1
- * is four on the floor, not every other bar; bar 3 alone: write 3, then 4. The page's own hand alone (HITS, BEAT, a step pressed, SEL + REC):
+ * is four on the floor, not every other bar; bar 3 alone: write 3, then 4. On PATTERN alone, where one bar is in sight: an instrument's tab shows its bars
+ * one under the other, each written by itself (26 Dec 2026, FLEXOR: "quand je mets 4 steps sur un étage, ça me met 4 steps sur l'étage juste en
+ * dessous aussi"), but for the tutorial's A KICK ON EACH BEAT, all of them. The page's own hand alone (HITS, BEAT, a step pressed, SEL + REC):
  * never sl_set, which the Studio, the live record and a whole pattern's clear use. put_bars: those written, framed on the map for PUT_MS.
  * While it plays the bar in sight is the one playing, no choice of the hand's: a row with nothing in it is written in every bar, and goes on so while
  * its bars are alike and the hand goes on, PUT_ALL_MS (25 Dec 2026: a new FM-1 has no pattern written, the first one is written while it plays) */
@@ -259,11 +261,16 @@ static uint32_t pat_len(void)            /* the steps the engine plays of a patt
 static uint8_t put_bars;
 static uint8_t put_all;                  /* (1 + the row, that one's; 0 none) */
 static uint32_t put_t;
+static uint32_t tut_beat(void)           /* (the tutorial is at its step of K1: words.c TUT) */
+{
+    uint32_t s = set.tut - 0x80u;
+    return s < TUT_N && TUT[s].wheel == EN_K1;
+}
 static void sl_put_on(uint32_t sl, uint32_t m)
 {
     pat_t *p = pat_now();
     uint32_t d = sl_drum(sl), b = SL_BAR[sl % NSEQL], n = drum_bars(p, d), o = drum_bar(p, d, b);
-    uint32_t i, any = 0u, same = 1u;
+    uint32_t i, any = 0u, same = 1u, all = sv_one() && tut_beat();
     put_bars = 0u;
     for (i = 0; i < n; i++) {
         any |= drum_bar(p, d, i);
@@ -273,10 +280,12 @@ static void sl_put_on(uint32_t sl, uint32_t m)
         put_all = 0u;
     else
         put_all = (uint8_t)(1u + d), b = 0u;
+    if (all)
+        b = 0u;
     do {
         drum_bar_set(p, d, b, m);
         put_bars |= (uint8_t)(1u << b);
-    } while (++b < n && drum_bar(p, d, b) == o);
+    } while (++b < n && (all || (!sv_one() && drum_bar(p, d, b) == o)));
     put_t = plat_ms();
     pat_lanes_out();
     set_dirty = 1u;

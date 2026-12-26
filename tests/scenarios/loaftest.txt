@@ -1,5 +1,5 @@
 # LOAF BREAKER TEST: the test firmware's new things. The start-up glitch; ARP: the OVERLAY page (0.244; FILL gone); the kick's BASS part (GLIDE,
-# REV BASS); MAGIC MBC on the chain (MB OTT, gone in 0.229, was here); DROP's BUILD KICK.
+# REV BASS); COMP on the chain (MB OTT, gone in 0.229, MAGIC MBC, gone in VERSION 13, were here); DROP's BUILD KICK.
 #   app/build/host/loaf-breaker_host tests/scenarios/loaftest.txt app/build/scenarios
 wait 250
 shot x_glitch.png
@@ -25,9 +25,9 @@ expect kbass1 50
 shot x_bass.png
 tap FX
 wait 300
-turn PRESET 10 10   # (COMP: a new one comes in as MAGIC MBC)
+turn PRESET 2 10   # (COMP)
 wait 300
-expect mb_pre 3
+expect fx_type 12
 shot x_ott.png
 turn PRESET 1 10
 turn PRESET -20 10

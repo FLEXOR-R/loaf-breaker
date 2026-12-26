@@ -1,6 +1,6 @@
 # LOAF BREAKER (24 Dec 2026): what a new FM-1 has in it, and one after RESET ALL (ui/factory.c). The simulator starts from
 # 0.9.138's defaults, which are what an older save is completed with; LOAF_FRESH=1 gives it the factory's: the four effects
-# DRIVE, CRUNCH, MAGIC EQ, MAGIC MBC, all off, the keys and the knobs of SPEC 3.1 (freshkeys has them one by one), CHAOS behind its key, the
+# DRIVE, CRUNCH, EQ, COMP, all off, the keys and the knobs of SPEC 3.1 (freshkeys has them one by one), CHAOS behind its key, the
 # TUTORIAL or JUST PLAY asked (JUST PLAY here), no pattern written.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/freshcustom.txt app/build/scenarios
 wait 4200
@@ -72,7 +72,7 @@ turn SELECT 1 10
 wait 100
 expect fx_focus 3
 expect fx_type 12   # (MB COMP)
-expect mb_pre 3   # (MAGIC MBC)
+expect mb_pre 0   # (plain)
 expect fx_on 0
 # SPACE off; LFO's five tabs as FLEXOR had them on 23 Dec 2026 (SPEC 4.1, fact_mix)
 expect sproom 0
@@ -134,7 +134,7 @@ wait 100
 turn PRESET 2 10
 wait 200
 expect fx_focus 0
-expect fx_type 10   # (MAGIC EQ)
+expect fx_type 10   # (EQ)
 go BLACK
 wait 100
 turn K1 -2 10

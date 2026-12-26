@@ -95,7 +95,7 @@ pg FX1
 turn PRESET 1 60
 wait 100
 expect fx_on 1
-card K1 LOW=-5.8DB
+card K1 LOW=0_DB
 turnall FX1 0
 press SEL
 wait 60

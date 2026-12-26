@@ -72,7 +72,7 @@ pat64
 overlay
 klab
 fxround
-magic
+fxplain
 fxeasy
 brkview
 drumfx

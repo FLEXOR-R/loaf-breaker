@@ -391,18 +391,16 @@ card K2 MAX_OUT=-3_DB
 shot man_mix-master.png
 turn K1 -120 5
 wait 200
-# 12 FX: a slot that is off; EQ and COMP as they come in, MAGIC; SPACE
+# 12 FX: a slot that is off; EQ and COMP, turned as a hand would (they come in plain); SPACE
 pg FX1
 wait 4500
 expect fx_on 0
 shot man_fx-chain.png
 pg FX4
 wait 300
-turn K4 1
-turn K4 -1
+turn K4 -8
 wait 2600
 card K1 LOW=4.5:1
-card K4 MIX=60%
 expect fx_type 12
 shot man_fx-mbcomp.png
 press SEL
@@ -410,11 +408,10 @@ tap FX
 release SEL
 pg FX3
 wait 300
-turn K4 1
-turn K4 -1
+turn K1 -10
+turn K3 6
+turn K2 -4
 wait 2600
-card K1 LOW=-5.8DB
-card K3 HIGH=+1.9DB
 expect fx_type 10
 shot man_fx-eq.png
 press SEL

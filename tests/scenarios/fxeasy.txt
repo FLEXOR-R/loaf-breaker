@@ -1,7 +1,7 @@
 # FX, THE FIRST FOUR TABS (25 Dec 2026, S4, SPEC 2.5; until then BEGINNER's two slots and its short list, FLEXOR, 11 Nov 2026): the chain's four
 # slots under the names of what is in them. An effect off says how it goes on: SEL + FX, off and on; its cards are lit, a knob gets it ready and
 # leaves it off (25 Dec 2026, FLEXOR: no more greyed settings, a turn switches nothing on by itself); PRESETS OFF
-# DRIVE CRUNCH EQ COMP, each heard at once, its four cards; ALGORITHM moves nothing here, the break least of all; SEL + ALGORITHM is the break.
+# DRIVE CRUNCH EQ COMP and the nine others (26 Dec 2026), each heard at once, its four cards, EQ flat and COMP plain; ALGORITHM moves nothing here, the break least of all; SEL + ALGORITHM is the break.
 # The keys of before, still: DST leaves a DISTO at 0 as it is, SUB turns the SUB FX off and on again (0.9.43: a switch, the effect untouched)
 #   app/build/host/loaf-breaker_host tests/scenarios/fxeasy.txt app/build/scenarios
 wait 4200
@@ -74,7 +74,7 @@ tap FX
 wait 200
 at FX1
 
-# the wheel's five on slot 1
+# the wheel's first five on slot 1
 turn PRESET -9 60
 wait 1500
 expect fx_type 0
@@ -106,27 +106,29 @@ texts
 turn PRESET 1 60
 expect fx_type 10
 expect fx_on 1
-expect_msg FX1 / MAGIC EQ
+expect_msg FX1 / EQ
 wait 1500
 cards
-card K1 LOW=-5.8DB
-card K2 MID=-2.9DB
-card K3 HIGH=+1.9DB
+card K1 LOW=0_DB
+card K2 MID=0_DB
+card K3 HIGH=0_DB
 card K4 MID_FREQ=999HZ
-expect_text MAGIC EQ
+expect_text EQ
 texts
 turn PRESET 1 60
 expect fx_type 12
-expect mb_pre 3
-expect_msg FX1 / MAGIC MBC
+expect mb_pre 0
+expect_msg FX1 / COMP
 wait 1500
 cards
 card K1 LOW=4.5:1
-card K4 MIX=60%
+card K4 MIX=100%
 turn K1 -60 10
 wait 100
 card K1 LOW=OFF
-turn PRESET 1 60
+turn PRESET 30 60
+expect fx_type 13   # (CLIP, the last)
+turn PRESET -9 60
 expect fx_type 12
 shot fe_chain.png
 

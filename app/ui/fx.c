@@ -867,50 +867,8 @@ static int fx_mem_get(brk_fxslot_t *sl, brk_fxx_t *x)   /* 1: sl and x as the ef
         x->x[i] = fxm_f(m[4u + i]);
     return 1;
 }
-/* FLEXOR's two presets (they stood at the end of the effects' list; on the new wheel an EQ, a COMP come in as them) */
-static uint32_t mb_preset(uint32_t k)    /* an MB COMP set as MAGIC MBC (its detail's rsv[0]: 3), else 0 */
-{
-    return fx_sl(k)->type == FXT_MBCOMP && mbc_at(k)->rsv[0] == 3u ? 3u : 0u;
-}
-static int eq_magic_is(uint32_t k)       /* an EQ set as MAGIC EQ: its extras' rsv[0] 1 */
-{
-    const brk_fxx_t *x = fxx_at(k);
-    return fx_sl(k)->type == FXT_EQ && x->type == FXT_EQ && x->rsv[0] == 1u;
-}
-static const char *fx_name(uint32_t k)
-{
-    uint32_t r = mb_preset(k);
-    return r == 3u ? "MAGIC MBC" : eq_magic_is(k) ? "MAGIC EQ" : fxt_nm(fx_ty(k));
-}
-/* LOAF BREAKER: MAGIC MBC, FLEXOR's MB COMP (10 Nov 2026, set by ear on the FM-1): the low untouched at its threshold
- * (0 dB, 8:1, 10 / 150 ms) and 6 dB down, the mid -34 dB 3:1 5 / 100 ms, the high -48 dB 2:1 2 / 60 ms and 2 dB up;
- * split at 200 Hz and 2.5 kHz, a hard knee, 0 dB out; the amounts LOW 4.5:1, MID 1.7:1, HIGH 1.5:1, 60 % wet */
-static void mb_magic_preset(brk_fxslot_t *sl, brk_mbc_t *m)
-{
-    static const float THR[3] = {1.0f, 14.0f / 48.0f, 0.0f}, RAT[3] = {9.0f / 14.0f, 5.0f / 14.0f, 3.0f / 14.0f},
-                       GAIN[3] = {0.25f, 0.5f, 0.5f + 2.0f / 24.0f}, AMT[3] = {0.5f, 0.35f, 0.5f};
-    uint32_t b;
-    brk_mbc_defaults(m);                 /* (its attacks, releases, splits, knee and output: MB COMP's own) */
-    for (b = 0; b < MB_BANDS; b++) {
-        m->thr[b] = THR[b];
-        m->ratio[b] = RAT[b];
-        m->gain[b] = GAIN[b];
-        sl->p[b] = AMT[b];
-    }
-    m->rsv[0] = 3u;
-    sl->mix = 0.6f;
-}
-/* LOAF BREAKER: MAGIC EQ, FLEXOR's EQ (10 Nov 2026): LOW -5.8 dB at 182 Hz, MID -2.9 dB at 999 Hz (Q 1.59), HIGH
- * +1.9 dB at 8 kHz, 0 dB out, no MOD: on an EQ as it comes (its MID FREQ, HIGH F and LEVEL are that one's); marked in its extras' rsv[0] (1) */
-static void eq_magic_preset(brk_fxslot_t *sl, brk_fxx_t *x)
-{
-    sl->p[0] = 0.26f;                    /* -5.8 dB */
-    sl->p[1] = 0.38f;                    /* -2.9 dB */
-    sl->p[2] = 0.58f;                    /* +1.9 dB */
-    x->x[0] = 0.65712f;                  /* LOW F 182 Hz */
-    x->x[1] = 0.64413f;                  /* MID Q 1.59 */
-    x->rsv[0] = 1u;
-}
+static const char *fx_name(uint32_t k) { return fxt_nm(fx_ty(k)); }   /* (MAGIC EQ, MAGIC MBC, FLEXOR's two ready ones: out, 26 Dec 2026, their
+                                          * word; one of a save plays as it was saved and says EQ, COMP) */
 /* one effect whole, a slot's: its settings, its extras, its COMP's detail: into a, or back from it */
 typedef struct { brk_fxslot_t sl; brk_fxx_t x; brk_mbc_t m; } fx_all_t;
 static void fx_copy(uint32_t k, fx_all_t *a, int back)
@@ -926,22 +884,20 @@ static void fx_copy(uint32_t k, fx_all_t *a, int back)
     }
 }
 static void fx_new(uint32_t k, uint32_t t, int mem)   /* effect t in slot k: as it was last left (mem, if it ever was), else as it comes, off: an
-                                          * EQ as MAGIC EQ (the kick's flat: MAGIC EQ cuts the lows), a COMP as MAGIC MBC, FLEXOR's */
+                                          * EQ flat, a COMP plain, its bands' detail with it */
 {
     brk_fxslot_t *sl = fx_sl(k);
     brk_fxx_t *x = fxx_at(k);
-    mbc_at(k)->rsv[0] = 0u;              /* (MAGIC MBC left: a plain COMP's detail from here) */
+    mbc_at(k)->rsv[0] = 0u;              /* (the mark a MAGIC MBC of a save has: from here it is any COMP) */
     brk_fx_slot_defaults(sl, (int)t);
     brk_fxx_defaults(x, (int)t);
     if (mem && fx_mem_get(sl, x))
         return;
     if (t == FXT_MBCOMP)
-        mb_magic_preset(sl, mbc_at(k));
-    else if (t == FXT_EQ && k < BRK_FX_SLOTS)
-        eq_magic_preset(sl, x);
+        brk_mbc_defaults(mbc_at(k));
 }
-/* PRESETS: the effect of the slot in hand, on at once: OFF (an empty slot) DRIVE CRUNCH EQ COMP and, last, the one this slot was saved with when
- * the wheel no longer has it (MFX_HID). Two ends, as SPACE's: OFF all the way left, nothing past it (25 Dec 2026, FLEXOR: "si je remonte tout en
+/* PRESETS: the effect of the slot in hand, on at once: OFF (an empty slot) DRIVE CRUNCH EQ COMP, then the nine others (26 Dec 2026, FLEXOR: "est-ce qu'il y
+ * a des FX qui ont été supprimés?"; MFX_HID takes one off the wheel: the slot it was saved in keeps it). Two ends, as SPACE's: OFF all the way left, nothing past it (25 Dec 2026, FLEXOR: "si je remonte tout en
  * haut, je sois sur off et que ça revienne pas, que ce soit pas une roue infinie": it went round to that saved one). That one, on the wheel or off it, comes back to the bit, MORE, MOD and all (fx_was: a run-time copy
  * a slot, the kick's two the kick's; forgotten at a power-on, a restore, a RESET) */
 static struct { fx_all_t a; uint8_t of; } fx_was[BRK_FX_ALL];   /* (of: 0 nothing kept, else whose: fx_of) */
@@ -973,8 +929,7 @@ static void fx_type_turn(int32_t d)
         fx_copy(k, w, 0);
         fx_was[k].of = of;
     }
-    if (!mb_preset(k) && !eq_magic_is(k))
-        fx_mem_put(sl, fxx_at(k));       /* (as it was left, for any slot: FLEXOR's two presets not) */
+    fx_mem_put(sl, fxx_at(k));           /* (as it was left, for any slot) */
     ui.fx_page = 0u;
     if (W[j] == own)
         fx_copy(k, w, 1);
@@ -1461,7 +1416,7 @@ static int fxd_onoff(void)
 }
 static void fxd_load(void) { memset(fx_was, 0, sizeof fx_was); fx_undo.t = 0u; }
 /* its picture, live: DRIVE's and CRUNCH's wave in and out, EQ's curve over what the mix has of lows, mids and highs now, COMP's three bands
- * dipping; an effect the wheel no longer has, the mix as it leaves, scrolling (cdj.c); its level in and out; under them why it isn't heard, or which of FLEXOR's two it is */
+ * dipping; an effect the wheel no longer has, the mix as it leaves, scrolling (cdj.c); its level in and out; under them why it isn't heard */
 static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t ht);
 static void fxd_draw(const brk_status_t *st, uint32_t now)
 {
@@ -1486,7 +1441,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
     brk_fx_mb_meter(k, gr, lv);
     for (i = 0; i < 4u; i++)
         p[i] = lit ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
-    w = !t ? FX_NONE : w ? w : fx_name(k) == fxt_nm(t) ? "" : fx_name(k);
+    w = !t ? FX_NONE : w ? w : "";
     for (top = 0; top < 104; top += 52) {
         cv_begin(240, 52, C_BLACK);
         if (FX_NOPIC >> t & 1u)

@@ -11,7 +11,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **A new kick engine** (EDIT): choose a SUB, a PUNCH, a HIT, or a BASE and a DIRT and throw the dice, with everything the kick had before.
 - **ENV** makes the drop, then chains patterns into a set that plays by itself. SAVE keeps the chain you were on.
 - **Six breaks:** POLYCHR 190 is new, and AMEN05 158 takes the place of AMEN19 172.
-- **SPACE** (FX): an echo and a reverb for the break alone.
+- **SPACE** (FX): an echo and a reverb for the break alone. The thirteen effects are on PRESETS as before; the two ready-made ones at its end went, and one you had there plays on.
 - **AUTO GAIN** brings your kicks closer in level. Off until you turn it on.
 - **SEQ has a tab an instrument**: KICK, SNARE, HAT, CLAP, BREAK, all the bars of one in sight; PATTERN still has them all.
 - **BRK SEQ opens on the ready-made ones**, and says when it is on: BSQ, lit on every page. PRESETS to the left puts the plain break back.

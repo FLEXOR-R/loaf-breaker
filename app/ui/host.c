@@ -1000,7 +1000,7 @@ int app_expect(const char *what, int *got)
     v[41] = trk_now()->it[ui.trk_cur % TRK_ITEMS];
     v[42] = (int)fx_sl(fx_foc())->type;
     v[43] = 0;                           /* ("mb_kick": MB KICK, gone in 0.229) */
-    v[44] = (int)mb_preset(fx_foc());
+    v[44] = fx_ty(fx_foc()) == FXT_MBCOMP ? mbc_at(fx_foc())->rsv[0] : 0;
     v[45] = 0;                           /* ("fill": FILL, gone in 0.244) */
     v[46] = set.kbass[1];
     v[47] = set.drop_accel;

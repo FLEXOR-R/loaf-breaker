@@ -22,10 +22,10 @@
 #define MS_FACT 1         /* a new FM-1's drops (ui/factory.c) */
 
 /* ---- FX and LFO */
-#define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: DRIVE CRUNCH EQ COMP SPACE.
+#define MFX_LAY 1         /* LFO: LEVELS BRK MIX DUCK CROSS MASTER (ROUTING, DYNAMICS, FILTERS in them); FX: its four slots, SPACE.
                            * Written again on 25 Dec 2026 (S4): the pages of before come back by hand, git show next-test2a:app/ui/mixer.c, fx.c */
-#define MFX_HID 0x2BF2u   /* the effects off PRESETS' wheel, a bit a FXT_*, a saved one plays: FILTER PUNCH FLANGER RING TREMOLO REVERB
-                           * DELAY TAPE CLIP; 0: all on it (ui/fx.c fx_type_turn) */
+#define MFX_HID 0u         /* effects off PRESETS' wheel, a bit a FXT_*, a saved one plays; 0: all thirteen on it (26 Dec 2026; 0x2BF2 in VERSION 4 to 12:
+                           * FILTER PUNCH FLANGER RING TREMOLO REVERB DELAY TAPE CLIP off; ui/fx.c fx_type_turn) */
 #define MFX_NOMORE 1      /* an effect's MORE page, COMP's bands (set.fxx, set.mbc read; at 0 ALGORITHM walks the parts) */
 #define MFX_NOMOD 1       /* an effect's MOD page */
 #define MFX_NOSLXUI 1     /* FX on a white key held: its slice's own effect (set.slx plays) */
@@ -135,8 +135,6 @@
 #if LB_BIG
 #undef MS_NOTRK
 #define MS_NOTRK 0        /* its arranger (the VST's own window; no page here) */
-#undef MFX_HID
-#define MFX_HID 0u        /* the thirteen effects */
 #undef MFX_NOMORE
 #define MFX_NOMORE 0      /* their MORE, COMP's bands */
 #undef MFX_NOMOD

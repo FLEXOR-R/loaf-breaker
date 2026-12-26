@@ -1,0 +1,97 @@
+# FX, AN EQ AND A COMP COME IN PLAIN (26 Dec 2026, FLEXOR: "tu peux enlever le magic EQ et le magic MBC"; until VERSION 12 they came in as those
+# two ready ones of FLEXOR's, by their name): the EQ flat, the COMP as brk_fx.c has it, its bands' detail too. On at once; turned by hand, SEL + REC
+# gives them back as they came, again within 4 s as they were turned; left and come back to, as they were left. A kick's own two the same
+#   app/build/host/loaf-breaker_host tests/scenarios/fxplain.txt app/build/scenarios
+wait 4200
+tap PLAY
+wait 300
+pg FX1
+wait 300
+expect fx_focus 0
+turn PRESET 2 10
+wait 300
+expect fx_type 12
+expect mb_pre 0
+expect fx_p1 50
+expect mb_thr_low -30
+expect fx_on 1
+expect_msg FX1 / COMP
+wait 1300
+card K1 LOW=4.5:1
+card K2 MID=3.5:1
+card K3 HIGH=4.1:1
+card K4 MIX=100%
+shot plain_comp.png
+turn PRESET -1 10
+wait 300
+expect fx_type 10
+expect mb_pre 0
+expect fx_p1 50
+expect_msg FX1 / EQ
+wait 1300
+card K1 LOW=0_DB
+card K2 MID=0_DB
+card K3 HIGH=0_DB
+card K4 MID_FREQ=999HZ
+shot plain_eq.png
+
+# turned, then as it came, then back
+turn K1 5 60
+wait 100
+expect fx_p1 60
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 100
+expect fx_p1 50
+expect fx_on 1
+expect_msg EQ / SEL + REC: BACK
+press SEL
+wait 60
+tap REC
+wait 60
+release SEL
+wait 100
+expect fx_p1 60
+expect_msg EQ / BACK
+
+# saved, slipped off by a detent and back: as it was left. Another slot gets the EQ as it was last left, the COMP as it came
+tap SAVE
+wait 3000
+reboot
+wait 4200
+tap HOME
+wait 300
+pg FX1
+wait 300
+expect fx_p1 60
+turn PRESET 1 10
+expect fx_type 12
+turn PRESET -1 10
+expect fx_type 10
+expect fx_p1 60
+pg FX2
+turn PRESET -1 10
+wait 100
+expect fx_type 12
+expect mb_pre 0
+expect fx_p1 50
+turn PRESET -1 10
+wait 100
+expect fx_type 10
+expect fx_p1 60
+
+# the kick's own two (EDIT, FX1): the EQ flat, the COMP plain
+pg KICK_FX
+wait 200
+turn PRESET 3 10
+wait 200
+expect kfxt0 10
+expect kfxp0 50
+turn PRESET 1 10
+wait 200
+expect kfxt0 12
+expect kfxp0 50
+expect_msg KICK FX1 / COMP

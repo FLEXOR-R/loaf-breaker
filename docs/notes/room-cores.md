@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **VERSION 13: public 570,316 B, 11,248 free, SRAM 28,104 free; BLACK 562,048 B, 19,516 free, SRAM 31,648 free** (26 Dec 2026): the nine effects' pictures and words, +1,232 B.
 - **VERSION 12: public 569,084 B, 12,480 free, SRAM 28,104 free; BLACK 560,780 B, 20,784 free** (26 Dec 2026).
 - **VERSION 11 (HOME › ROLLS): public 570,980 B, 10,584 free; SRAM 28,120 free** (25 Dec 2026). ROLLS is 3,648 of it. Under 8,000 B free, the reserves below come first (the texts in the packed
   image: 8,636 B for 15,776 of SRAM), then the LABs' and the ROOM's sound (about 7,000).

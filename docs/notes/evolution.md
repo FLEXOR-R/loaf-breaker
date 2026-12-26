@@ -357,6 +357,8 @@
   own commits since the split were notes alone, so the code is VERSION 10's byte for byte. The 312 commits since 6b0dfc03^ came in as copies in which tests/scenarios/kickreach.txt never held a
   kick of FLEXOR's (its versions of 24 and 25 Dec did, on perso/next and perso/next-black; dev's history has only MAKE's old DIRT made from their kick 12, 22 Dec: a purge if they ask). Not
   released: players have 0.9.137 until "publie". After it: S8, S9b (the BLACK for good, GK, the VST, VST-X), the atelier's two cards out.
+- **VERSION 13** (26 Dec 2026, afternoon; FLEXOR, after VERSION 12 on an empty FM-1: "Le tutoriel est bien ... visuellement, ça va"; "tu peux faire les modifs dont on a parlé"): SEQ's instrument tabs write a line by itself (seq-song.md); the thirteen effects back on FX's PRESETS,
+  MAGIC EQ and MAGIC MBC out (mix-fx.md). PERFORM's wave instead of its slices is SEL + HOME (they asked; a new FM-1 opens on the slices unless they say otherwise).
 - **VERSION 12: what FLEXOR found on an empty FM-1** (26 Dec 2026, morning; the public version on a wiped machine, the BLACK on the other). The rule it gave: **no setting of FLEXOR's in the public version** ("il y a des paramètres à moi que tu as laissés, et ça, il faut
   absolument pas le faire. Il faut revenir au même principe que les paramètres de base"). factory.c had their mix, knobs, keys, CHAOS and lights of 23 Dec for everybody: they are the CUSTOMs' alone now (`FACT_HIS`), the public one starts on 0.9.137's.
   Compared byte by byte with a new FM-1 on 0.9.137. *What still differs, on purpose*: the twenty kicks and the ten kits, DROP 2 to 8 ready (DROP 1 is 0.9.137's), the FX slots DRIVE CRUNCH EQ COMP (all off), the black keys (KIL on the last, latched, for DUB), AUTO SAVE on,

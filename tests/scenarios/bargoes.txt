@@ -189,3 +189,65 @@ wait 60
 expect slice_3 4
 expect slice_19 1
 expect bar_K1 9361
+# AN INSTRUMENT'S TAB: EACH BAR BY ITSELF (26 Dec 2026, VERSION 13, FLEXOR: "quand je mets 4 steps sur un étage, ça me met 4 steps sur l'étage juste
+# en dessous aussi"): KICK's four bars under one another, HITS, BEAT, a step, SEL + REC the framed one alone, stopped and while it plays
+tap HOME
+wait 200
+tap SEQ
+wait 300
+turn SELECT 1 80
+wait 200
+at SQ_KICK
+wait 60
+turn K3 -1 10
+wait 60
+expect bar_K1 0
+expect bar_K2 4369
+turn ALGO 1 10
+turn K3 -1 10
+turn ALGO 1 10
+turn K3 -1 10
+turn ALGO 1 10
+turn K3 -1 10
+wait 60
+expect bar_K2 0
+expect bar_K3 0
+expect bar_K4 0
+turn ALGO -3 10
+wait 60
+turn K1 4 10
+wait 60
+expect bar_K1 4369
+expect bar_K2 0
+expect bar_K3 0
+expect bar_K4 0
+expect put 1
+tap PLAY
+wait 2500
+expect playing 1
+turn ALGO 1 10
+wait 60
+turn K1 4 10
+wait 60
+expect bar_K1 4369
+expect bar_K2 4369
+expect bar_K3 0
+expect bar_K4 0
+key w1 down
+wait 40
+key w1 up
+wait 60
+expect bar_K1 4369
+expect bar_K2 4371
+expect bar_K3 0
+press SEL
+wait 40
+tap REC
+wait 40
+release SEL
+wait 60
+expect_msg CLEARED / KICK 17-32
+expect bar_K1 4369
+expect bar_K2 0
+tap PLAY
+wait 200
