@@ -38,6 +38,7 @@ lane_fm1() { cd "$W/fm1" || return 2; local b=0
     cd "$W/black" || return 2
     image BLACK || b=1
     row "BLACK, $(sc)" || b=1
+    JOBS=2 nice tools/layout_check.sh > layout.log 2>&1 && row "BLACK, its texts: 0 left" || { b=1; row "BLACK, ITS TEXTS: $(grep ' left$' layout.log)"; }   # (26 Dec 2026: GitHub alone looked)
     return $b; }
 lane_rest() { cd "$W/rest" || return 2
     # (the atelier's test takes the fm1 lane's package, made minutes before it gets there: without one it was skipped, here as on GitHub,

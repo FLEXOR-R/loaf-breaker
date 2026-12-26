@@ -133,7 +133,7 @@
 - **S1 IS WHOLE: the two versions of TEST 1** (24 Dec 2026, 19:00 UTC, step merge1). Branch `next`, local tag `next-test1a`: the public one. Branch `next-black`: that tree and one commit, `python3
   tools/custom_commit.py BLACK SPLASH SFX VINYL STUDIO` (the BLACK's seven breaks, TOASPC 175's samples in), made again on every new `next`, never put on perso/custom-black. Nothing is pushed. The four entries above say
   what each part changed; this one, what they are together, for whoever comes next.
-  - *The machine now*: eight buttons, one row of tabs each, thirty-nine tabs (ui/page.c `ROW[]`): HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS (ROLLS in VERSION 11 alone). SEQ since VERSION 12: PATTERN KICK SNARE HAT CLAP BREAK KICK KEYS. EDIT: the kick's PRESET ATTACK BODY TAIL DIST EQ FX, then SNARE HAT CLAP, then BREAK. SEQ:
+  - *The machine now*: eight buttons, one row of tabs each, forty-three tabs (ui/page.c `ROW[]`): HOME: PERFORM KICKS SPLIT BRK SEQ CHAOS (ROLLS in VERSION 11 alone). SEQ since VERSION 12: PATTERN KICK SNARE HAT CLAP BREAK KICK KEYS. EDIT: the kick's PRESET ATTACK BODY TAIL DIST EQ FX, then SNARE HAT CLAP, then BREAK. SEQ:
     PATTERN, KICK KEYS. ENV: DROP, CHAIN. FX: the four effects by their names, SPACE. LFO: LEVELS BRK MIX DUCK CROSS MASTER. ARP: EFFECTS KEYS KNOBS, MOTION where one is recorded. GLO: SYNC SETUP SCREEN RESET.
     PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN and EDIT's BREAK are the plan's pages, each behind its door. The others have the new frame (tabs, lower row, header, cards) round today's page, whose old
     branches answer as long as its door is empty: the KICK is S2's, the drums S3's, FX and LFO S4's, SPLIT CHAOS ARP GLO S5's, a new FM-1 S6's.

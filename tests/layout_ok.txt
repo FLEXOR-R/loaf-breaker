@@ -35,6 +35,8 @@ TOUCH "REC + SELECT"         # the hint past 200, and what a hand is told of SEL
 TOUCH "THE TEMPO: SEL + SELECT"
 TOUCH "TURN ALGORITHM"     # the TUTORIAL's lines (25 Dec 2026): the button drawn as it is, black on white (key_tok)
 TOUCH "TURN SELECT"
+TOUCH "HOLD SEL, TURN SELECT"
+TOUCH "SELECT ALONE: THE TABS"
 TOUCH "TURN PRESETS"
 TOUCH "K2: THE KICK'S"
 TOUCH @app_frame            # a big say over the page (the knob's value turned)
