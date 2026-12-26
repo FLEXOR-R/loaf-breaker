@@ -214,7 +214,7 @@ static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way 
     }
     return m;
 }
-/* the picture: ARP's sixteen tiles: the effect, how it plays or its own setting when a hand changed it, its key; heard lit, waiting or latched amber round it, in hand white */
+/* the picture: ARP's sixteen tiles: the effect, how it plays or its own setting when a hand changed it, its key, a lighter ground where the white key is lit (FLEXOR, 26 Dec 2026); heard lit, waiting or latched amber round it, in hand white */
 static void ts_draw(const brk_status_t *st, uint32_t now)
 {
     int32_t n, h = ts_on(&n);
@@ -228,11 +228,11 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
             uint32_t c = ts_cfg(i), q = ts_kind(c & 31u);
             int lit = h == (int32_t)i, sel = ts_last == (int8_t)i, am = n == (int32_t)i || ts_lat == (int8_t)i;
             cv_rect(x, y, 57, 24, lit ? C_HI : am ? C_AMB : sel ? C_WHITE : C_LINE);
-            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
+            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : i & 1u ? C_LINE : C_BLOCK);   /* (the lit white keys' a little lighter: ts_lit's) */
             t[0] = 0;
             int_text((int32_t)i + 1, t);
             text_in(x + 1, y + 1, 55, 12, TS_NAME[c & 31u], lit ? C_BLACK : sel ? C_WHITE : C_GRAY, 1, 1);
-            text_in(x + 38, y + 13, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
+            text_in(x + 38, y + 13, 18, 8, t, lit ? C_BLACK : i & 1u ? C_GRAY : C_DIM, 0, 0);
             if (ts_plays(c) != 1u || (q < 5u && (c >> 5 & 7u) != TS_DEF[q]))   /* (as it comes: its name alone) */
                 text_in(x + 1, y + 13, 36, 8, ts_plays(c) != 1u ? TS_PLAYS[ts_plays(c) % 3u] : TS_VAL[q][(c >> 5 & 7u) % 5u], lit ? C_BLACK : C_AMB, 0, 1);
         }
