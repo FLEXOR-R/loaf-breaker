@@ -93,7 +93,8 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - What FLEXOR installs: the site's atelier. Its card **CUSTOM BLACK** is the new LOAF BREAKER's custom version (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO DRUMS; force-pushed to
   perso/next-black); the second, the next public version (perso/next, which is dev). ORANGE's card is out (FLEXOR, 26 Dec 2026). docs/TEST_NO is the number they are told (VERSION 21 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages), perso/custom-orange and GK keep their branches, not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).
-- VST 0.9.136 and VST-X 0.1.3 are the firmware of before (the VST must not send kicks to an FM-1 on 1.0); they take the new one now (evolution.md, S9b; S8, a borrowed page, is built and off). The VST's is ready on its repository's branch `next` (its CLAUDE.md): it follows the release closely.
+- **The VST 0.9.138 (the firmware 1.0.0 inside) and VST-X 0.1.4 are out** (26 Dec 2026, FLEXOR: "Publie absolument tout"). An older VST (0.9.136) must not send kicks to an FM-1 on 1.0. VST-X keeps its own engine
+  of before MOTEUR 2 (a kick preset of FLEXOR's is out of it, that is all). S8, a borrowed page, is built and off (evolution.md, S9b).
 - What is not in the repository (the plan page by page, the checking tools, FLEXOR's words): their private page "Dossier LOAF BREAKER", https://claude.ai/artifact/MUo3ribixwy1c88rcqdKQL.
   What is left: FLEXOR's arrangements after playing it, in lighter sessions; their answers (evolution.md).
 

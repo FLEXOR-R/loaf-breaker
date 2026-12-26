@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The VSTs followed the 1.0.0 the same evening** (26 Dec 2026, FLEXOR: "Publie absolument tout"): VST 0.9.138, VST-X 0.1.4, then the site alone (site-studio-vst.md).
 - **1.0.0 IS OUT** (26 Dec 2026, 17:55 UTC, run 51985398308): a2c26eb0 on `loaf` and dev, tag loaf-v1.0.0, the file downloaded and the live site read after it (install says 1.0.0, the atelier has CUSTOM BLACK
   and the next public version, no ORANGE). NEXT.md emptied, the changelog's row written. Left: the hub's card (it reads fmhub.json by itself), GitHub's description line (FLEXOR's to paste), then the VST.
 - **1.0.0: "Allez, vas-y, publie, c'est bon"** (FLEXOR, 26 Dec 2026, 17:40 UTC), and "il faut que tu mettes à jour très consciencieusement et en profondeur le manuel, le GitHub, et que tu

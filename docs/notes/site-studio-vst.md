@@ -2,7 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-## The VST on the new LOAF BREAKER (25 Dec 2026, ready, not released)
+## The VST on the new LOAF BREAKER (released 26 Dec 2026: 0.9.138)
+
+- **OUT** (26 Dec 2026, FLEXOR: "Publie absolument tout"): vst-v0.9.138, the submodule on loaf-v1.0.0, and lbx-v0.1.4. What it asked, in the VST's CLAUDE.md: two tests brought up to the 1.0.0 (SEL's K1-K4 empty on a new
+  machine; ARP's KICK X2 / X4 / TRI made OCTAVE, SMASH, LOW CUT in an older save), two overlaps in its window mended. The site after it, a site-only push: vst.html's texts and its eleven pictures, all 1400 x 850 but
+  manager.png (1422 x 736), taken in English on that core; README's two; which VST an FM-1 on 1.0 wants (vst.html, the manual's chapter 14, README).
 
 - FLEXOR, of the release: "Prépare tout, y'aura des petites modifs quand j'aurais testé". On the branch `next` of FLEXOR-R/loaf-breaker-vst (bb8d3a7: the core, both windows, its CLAUDE.md's entry says all of it), the submodule on
   dev's d141767c. After the firmware's release: the submodule on its tag, main (a TEST), FLEXOR's word, then its release. A change of menu, of a saved object or of a door's numbers made here before then is to be carried there too:
