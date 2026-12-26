@@ -305,6 +305,21 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_store_save(OBJ_SETTINGS, &z, sizeof z);
         return 1;
     }
+    if (!strcmp(cmd, "choppah_first")) {    /* choppah_first N: the settings alone as CHOPPAH leaves them (its size, no PX_OK at the end, its bytes past
+                                          * the slices'), slices 1-8 at LEVEL 0, on an FM-1 where LOAF BREAKER never saved; N 1: as large as
+                                          * LOAF BREAKER's, 2 larger; then reboot (26 Dec 2026, a player's: the break's first half silent) */
+        static struct { settings_t s; uint8_t more[4]; } y;
+        settings_t *const p = &y.s;
+        uint32_t k, big = (uint32_t)atoi(a);
+        y.s = set;
+        for (k = 0; k < 8u; k++)
+            p->slx[k].level = 0u;
+        p->bta_on = p->mel_vol = 0u;
+        p->tempo_x10 = 1234u;
+        p->pxv = 0u;
+        plat_store_save(OBJ_SETTINGS, &y, big > 1u ? sizeof y : big ? sizeof(settings_t) : offsetof(settings_t, skin) + 400u);
+        return 1;
+    }
 #if LB_KM2
     if (!strcmp(cmd, "old_save")) {      /* old_save: the drums' bars 3-4 as a firmware before MOTEUR 2 SAVEs them (its part
                                           * of the object alone: the kicks' modes, the motions' new functions gone); then

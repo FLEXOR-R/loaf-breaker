@@ -1,0 +1,67 @@
+# LOAF BREAKER installed for the first time after CHOPPAH (26 Dec 2026, a player's FM-1 on 1.0.0: "la première moitié du break ne se joue
+# pas, que ce soit en jouant sur les white keys ou en étant sur play", no TUTORIAL window either): CHOPPAH's settings have the same magic and
+# each slice's level at the same place; LOAF BREAKER had never saved, so there was no mark to tell them by. They have no PX_OK, which every
+# release has written since the first: another firmware's, not read, a new FM-1's start. Then a SAVE, and its own settings come back.
+#   app/build/host/loaf-breaker_host tests/scenarios/alienfirst.txt app/build/scenarios
+wait 4200
+choppah_first 0
+reboot
+wait 4200
+expect alien 1
+expect tempo10 1700
+slx 1 = OFF,100
+slx 8 = OFF,100
+expect tut 253   # (a new FM-1's window: TUTORIAL or JUST PLAY)
+# as large as LOAF BREAKER's own
+choppah_first 1
+reboot
+wait 4200
+expect alien 1
+expect tempo10 1700
+slx 1 = OFF,100
+# longer than LOAF BREAKER ever wrote
+choppah_first 2
+reboot
+wait 4200
+expect alien 1
+expect tempo10 1700
+slx 1 = OFF,100
+expect tut 253
+shot alienfirst.png
+turn SELECT 1    # (JUST PLAY)
+wait 200
+tap PLAY
+wait 600
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect alien 0
+expect ltok 1
+slx 1 = OFF,100
+# its own, a slice's level an older LOAF BREAKER saved: kept as it was
+slx 3 OFF,40
+tap SAVE
+wait 800
+reboot
+wait 4200
+expect alien 0
+slx 3 = OFF,40
+# who SAVEd such settings as their own: RESET, KEYS AND KNOBS, puts the slices back (the manual says it), the pattern's kicks kept
+tap SEQ
+wait 300
+tapkey w2
+wait 150
+expect lane_kick 4
+go RESET
+wait 200
+turn K1 20 10
+turn K1 -2
+wait 200
+expect_text KEYS AND KNOBS
+turn K4 5 10
+wait 200
+tap GLO
+wait 3500
+slx 3 = OFF,100
+expect lane_kick 4

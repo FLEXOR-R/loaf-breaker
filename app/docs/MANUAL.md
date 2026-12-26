@@ -100,6 +100,9 @@ each beat.
 **The first start asks**: TUTORIAL or JUST PLAY. Turn any knob, press PLAY. GLO › SETUP K4 starts the tutorial again whenever you like;
 after GLO › RESET, EVERYTHING, it is asked again.
 
+**Part of the break stays silent?** A slice can have a volume of its own, left by an older save: hold its white key, LEVEL 0% shows in the
+title. SEL while you hold it puts that slice back; GLO › RESET › KEYS AND KNOBS all sixteen. Then SAVE.
+
 ![The first start: TUTORIAL or JUST PLAY](img/first-start.png "The first start")
 
 **The tutorial** is twelve short steps on the FM-1's own pages, while it plays: PLAY, the white keys, a roll on the first black key, another

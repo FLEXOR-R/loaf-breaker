@@ -66,6 +66,14 @@
   in app.c goes through lbs_* (st_size / st_load are fm1-base's names on the device). No mark (a save before 0.9.113): read
   as before. The VST's fm1sync copies settings and OBJ_KLAB whole: their marks travel together. Probes alien lgrp ltok;
   the host's `alien_settings`; scenario alien.
+- **The first install after CHOPPAH** (26 Dec 2026, a player on 1.0.0; FLEXOR: "la première moitié du break ne se joue pas, que ce soit en jouant sur les white
+  keys ou en étant sur play", then "l'utilisateur a fait un reset et maintenant apparemment ça marche, et il n'avait pas eu le prompt pour le tutoriel ... je
+  soupçonne que ce soit des données de firmware précédent"): the mark above only tells once LOAF BREAKER has SAVEd. Never installed before: no OBJ_KLAB, CHOPPAH's
+  settings (same magic) were read as an old LOAF BREAKER save: no first window, its `slx` (each slice's own effect and level) at LEVEL 0 for slices 1-8, which
+  no page of 1.0.0 shows (a red tag in the held key's title does). app_init now wants the settings whole (`sizeof set`) with `pxv` PX_OK at
+  their end, as every release since 0.9.1 writes them (compared: 0.9.1, .2, .30, .70, .113, .137: the same bytes); else, or longer than ours: st_alien. Lost by it:
+  nothing released, only saves of the tests before 11 Nov 2026. Who already SAVEd on 1.0.0 with those settings has them as their own: RESET › KEYS AND KNOBS (kicks and patterns stay) or EVERYTHING, or the
+  key held + SEL, slice by slice; never undone by itself (a saved setting never changes). Host command `choppah_first 0|1|2`; scenario alienfirst.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
   se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
   (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c

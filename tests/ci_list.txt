@@ -295,3 +295,4 @@ seqtabs LOAF_FRESH=1     # (SEQ's KICK SNARE HAT CLAP BREAK: an instrument alone
 bsqsign LOAF_FRESH=1     # (BRK SEQ's wheel, the ready ones first; the sign that one plays, how to put it off)
 recmode LOAF_FRESH=1     # (REC MODE: RECORD on a new FM-1, BLACK KEYS by GLO, SETUP, ALGORITHM)
 homeselect               # (SELECT alone on HOME: the tempo, whatever the tab)
+alienfirst LOAF_FRESH=1   # (the first start after CHOPPAH: its settings not read, a new FM-1's start)

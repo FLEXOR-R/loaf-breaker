@@ -5088,9 +5088,18 @@ void app_init(void)
     settings_defaults();                 /* (what a shorter, older save doesn't reach keeps these) */
     {
         int sz = lbs_size(OBJ_SETTINGS);
-        if (sz < (int)SET_SIZE_MIN || sz > (int)sizeof set || lbs_load(OBJ_SETTINGS, &set, (uint32_t)sz) != sz)
+        if (sz < (int)SET_SIZE_MIN || sz > (int)sizeof set || lbs_load(OBJ_SETTINGS, &set, (uint32_t)sz) != sz) {
             set.magic = 0u;
-        else if (sz <= (int)offsetof(settings_t, novice))
+            st_alien = (uint8_t)(sz > (int)sizeof set);   /* (longer than LOAF BREAKER ever wrote: another firmware's, as below) */
+        } else if (set.magic == SET_MAGIC && (sz != (int)sizeof set || set.pxv != PX_OK)) {   /* (26 Dec 2026, a player's
+                                          * FM-1: LOAF BREAKER installed for the first time after CHOPPAH: no mark yet to
+                                          * tell its settings by (below), read as LOAF BREAKER's: its slices' levels, the
+                                          * break's first half silent, no TUTORIAL window. Every release since the first,
+                                          * 0.9.1, writes them whole, PX_OK at their end: without it, another
+                                          * firmware's) */
+            set.magic = 0u;
+            st_alien = 1u;
+        } else if (sz <= (int)offsetof(settings_t, novice))
             set.novice = 0u;             /* (TEST: a save from before the MODE: its owner knows the way, EXPERT) */
         if (set.magic == SET_MAGIC && sz <= (int)offsetof(settings_t, tut))
             set.tut = 0u;
@@ -5105,14 +5114,14 @@ void app_init(void)
         if (set.bkeys.bk[0] != BK_TAG || set.bkeys.bk[1] >= BKP_N)
             bk_defaults();               /* (LOAF BREAKER: a save from before the BLACK KEYS: the STAB's leftovers) */
     }
-    if (set.magic == SET_MAGIC) {        /* (3 Dec 2026, issue #6) LOAF BREAKER's mark in set2 (after the KICK LAB) and
+    if (set.magic == SET_MAGIC || st_alien) {   /* (3 Dec 2026, issue #6) LOAF BREAKER's mark in set2 (after the KICK LAB) and
                                           * another in the settings: they are another firmware's (CHOPPAH's, its magic
                                           * the same): none of the store read, a new FM-1's start */
         int n = plat_store_load(OBJ_KLAB, lb_bu_buf, sizeof lb_bu_buf);
         uint32_t m = sizeof klab, at = m + (uint32_t)offsetof(set2_t, ltok);
         uint32_t mg = S2_MAGIC;
         if (n >= (int)(at + 2u) && !memcmp(lb_bu_buf + m, &mg, 4u) && lb_bu_buf[at] >= 0x10u &&
-            (set.bta_on != lb_bu_buf[at] || set.mel_vol != lb_bu_buf[at + 1u])) {
+            (st_alien || set.bta_on != lb_bu_buf[at] || set.mel_vol != lb_bu_buf[at + 1u])) {
             set2.ltok[0] = lb_bu_buf[at];    /* (the mark kept: the next SAVE's settings agree with the set2 there) */
             set2.ltok[1] = lb_bu_buf[at + 1u];
             set.magic = 0u;
