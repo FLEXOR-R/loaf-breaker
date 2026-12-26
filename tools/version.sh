@@ -40,7 +40,9 @@ lane_fm1() { cd "$W/fm1" || return 2; local b=0
     row "BLACK, $(sc)" || b=1
     return $b; }
 lane_rest() { cd "$W/rest" || return 2
-    JOBS=2 nice tools/ci_rest.sh . all > rest.log 2>&1; local b=$?
+    # (the atelier's test takes the fm1 lane's package, made minutes before it gets there: without one it was skipped, here as on GitHub,
+    # where no page is tried at all: no browser. 26 Dec 2026)
+    AT_PKG="$W/fm1/app/build/loaf-breaker.fwsc" JOBS=2 nice tools/ci_rest.sh . all > rest.log 2>&1; local b=$?
     row "$(grep '^tests\|FALLS\|TAKE\|DIDN' rest.log | cut -c1-240)"; return $b; }
 case ${1:-} in
 check)

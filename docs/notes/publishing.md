@@ -16,6 +16,9 @@
     that evening, and the small repairs), the BLACK made on it; SPACE louder waits for their ear on a local branch, `v11-space`. **tools/version.sh** does the rest: `check` (everything that can fall, in copies, three things
     at a time), `push` (dev, perso/next, perso/next-black, TEST_NO; used for VERSION 11), `links`, and **`rehearse`** (loaf.yml's release on a copy, nothing sent: 3 min 25). Rehearsed on VERSION 11 at 23:18 UTC, all of
     it passed: 0.9.138, package 2.10.38, image 570,980 B, 65 pictures of the site and 7 of the README, the emulator, 16 pages walked at 1280 and 390 px, 190 links followed. Run it again after any change, before "publie".
+    *The pages' tests run here only* (26 Dec 2026): GitHub's machine has no browser, so studio_page, live_page, order_page, atelier_page, moved_page and backup_page are "skipped" there, at a release too: `check`
+    before "publie" is their only run. atelier_page was skipped in `check` as well (no package in that copy): it takes the fm1 lane's now (AT_PKG). Each of them made the BREAKS page's 134 breaks one after the other,
+    a minute and a half each time: break_lib.py makes them four at a time, 27 s, the 135 files the same to the byte, and so does the release.
   - ***The VST of today and an FM-1 on the new one*** (measured, 25 Dec 2026, the 0.9.136 core on a backup of the new firmware): it takes the backup (the same version number, 1), and **FM-1 to VST to FM-1 loses every
     kick's MOTEUR 2 settings, its MID EQ and GLUE** (OBJ_DX 1272 bytes to 772, OBJ_KFXM 3712 to 3256: it keeps what it knows); MENU's MANAGER, a kick sent, leaves the FM-1's old SUB, PUNCH and HIT types under the
     new kick. Nothing on the FM-1 can tell such an image from an old .bak. So NEXT.md tells the players not to send from the VST until its update, and the VST should follow the firmware closely.

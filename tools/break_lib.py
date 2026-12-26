@@ -9,8 +9,10 @@ fit the FM-1's buffer (the page's own rule for a sample). And index.json, the li
 """
 import argparse
 import json
+import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -44,28 +46,38 @@ def titles(readme):
     return out
 
 
+def made(line):
+    """a line of the catalogue: (its bank of one slot, its name, its bpm, its bars), or (None, why it won't make, 0, 0)"""
+    _, file, bpm, bars, name, grid, loud, hz = line
+    nb = len(bars.split("+")) if isinstance(bars, str) else bars   # (bars "3+4": two, picked; CHOPPAH 1.5.3's)
+    rate = hz or min(22050, int(pb.BANK_MAX_LEN // (nb * 240.0 / bpm)))   # (its own, or slow ones lower, as the page does)
+    args = argparse.Namespace(bars=nb, slices=16, break_slices=16, rate=rate, transients=True, loudness=-12.0,
+                              name_prefix="")
+    try:
+        s = pb.prepare(f"{ROOT / 'breaks' / file}:{bpm}:{bars}:{name}" + (":grid" if grid else "") +
+                       (f":loud={loud}" if loud is not None else "") + (f":hz={hz}" if hz else ""), args, file)
+    except SystemExit as e:                         # (one that won't make: left out, said)
+        return None, str(e), 0, 0
+    return pb.build_bank([s]), s["name"], s["bpm"], nb
+
+
 def main(outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     index = []
     full = {f"flexor/{k}": v for k, v in titles(ROOT / "breaks" / "flexor" / "README.md").items()}
-    for built, file, bpm, bars, name, grid, loud, hz in entries(ROOT / "breaks" / "breaks.txt"):
-        nb = len(bars.split("+")) if isinstance(bars, str) else bars   # (bars "3+4": two, picked; CHOPPAH 1.5.3's)
-        rate = hz or min(22050, int(pb.BANK_MAX_LEN // (nb * 240.0 / bpm)))   # (its own, or slow ones lower, as the page does)
-        args = argparse.Namespace(bars=nb, slices=16, break_slices=16, rate=rate, transients=True, loudness=-12.0,
-                                  name_prefix="")
-        try:
-            s = pb.prepare(f"{ROOT / 'breaks' / file}:{bpm}:{bars}:{name}" + (":grid" if grid else "") +
-                           (f":loud={loud}" if loud is not None else "") + (f":hz={hz}" if hz else ""), args, file)
-        except SystemExit as e:                     # (one that won't make: left out, said)
-            print(f"break_lib: {file}: {e}", file=sys.stderr)
+    lines = entries(ROOT / "breaks" / "breaks.txt")
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:   # (26 Dec 2026: one after the other, a minute and a half
+        done = list(pool.map(made, lines))                          # of every site and of every page's test)
+    for (built, file, *_), (img, name, bpm, nb) in zip(lines, done):
+        if img is None:
+            print(f"break_lib: {file}: {name}", file=sys.stderr)
             continue
-        img = pb.build_bank([s])
         bid = re.sub(r"[^a-z0-9]+", "-", Path(file).stem.lower()).strip("-")
         (out / f"{bid}.bin").write_bytes(img)
         folder = file.split("/")[0]
-        index.append({"id": bid, "name": s["name"], "file": file, "folder": FOLDER.get(folder, folder.upper()),
-                      "bpm": s["bpm"], "bars": nb, "size": len(img), "built": built})
+        index.append({"id": bid, "name": name, "file": file, "folder": FOLDER.get(folder, folder.upper()),
+                      "bpm": bpm, "bars": nb, "size": len(img), "built": built})
         if file in full:                         # (the track's whole name, on the page only: the FM-1 keeps "name")
             index[-1]["title"] = full[file]
     (out / "index.json").write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")

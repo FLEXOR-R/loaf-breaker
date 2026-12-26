@@ -6,11 +6,11 @@
 # holding one too, another version (a TEST: the site's release is another number) too, another identity (m-bootloader's)
 # refused; the page is noindex and no other page links it. The Install page's way back to an older version (app/site/older.js): the same
 # file taken, another identity refused, its button goes to the installer's own question, then to the FM-1.
-# Needs app/build/loaf-breaker.fwsc (./build.sh) and Playwright with its Chromium; without either it says so and passes.
+# Needs app/build/loaf-breaker.fwsc (./build.sh; or AT_PKG=its path) and Playwright with its Chromium; without either it says so and passes.
 #   tests/atelier_page.sh
 set -e
 cd "$(dirname "$0")/.."
-PKG="$(ls app/build/loaf-breaker*.fwsc 2>/dev/null | head -1)"
+PKG="${AT_PKG:-$(ls app/build/loaf-breaker*.fwsc 2>/dev/null | head -1)}"
 if ! node -e "require('playwright')" 2>/dev/null || [ ! -f "${PKG:-/none}" ]; then
     echo "atelier_page: no Playwright or no $PKG here, skipped"
     exit 0
