@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **1.0.0** (26 Dec 2026): VERSION 21's firmware, released on FLEXOR's "publie" (publishing.md, first entry).
 - **VERSION 21** (26 Dec 2026): BANGPHS 155 in AMEN05 158's place, TOASPC 175 in UPDOWN 165's, in the public version (breaks.md). The BLACK: the same.
 - **VERSION 20** (26 Dec 2026): the BLACK has its drums again, SNARE HAT CLAP, their LABs and MAKE, for SATAN 200 (custom.md, first entry). The public version: the same image but for the build's number.
 - **VERSION 19** (26 Dec 2026, FLEXOR: "Je vais dans Setup à droite et de suite ça crash", with a photo of the crash screen): GLO › SETUP crashed at once on an FM-1 with breaks of the player's own, both

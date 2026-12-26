@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **1.0.0 IS OUT** (26 Dec 2026, 17:55 UTC, run 51985398308): a2c26eb0 on `loaf` and dev, tag loaf-v1.0.0, the file downloaded and the live site read after it (install says 1.0.0, the atelier has CUSTOM BLACK
+  and the next public version, no ORANGE). NEXT.md emptied, the changelog's row written. Left: the hub's card (it reads fmhub.json by itself), GitHub's description line (FLEXOR's to paste), then the VST.
 - **1.0.0: "Allez, vas-y, publie, c'est bon"** (FLEXOR, 26 Dec 2026, 17:40 UTC), and "il faut que tu mettes à jour très consciencieusement et en profondeur le manuel, le GitHub, et que tu
   mettes à jour ... la description sur le [Firmware Hub] et que tu t'occupes de tout ce qui gravite autour en faisant un scan complet". Read whole before the push: the manual, README, the site's pages, the hub's card, the
   release's text. Out of date and written again: README's "work in progress" paragraph (1.0 is out, how to update, where to say a bug), its SEQ row, its engine's files; landing.md ("beta", "eight tracks"); docs/FLASHING.md
