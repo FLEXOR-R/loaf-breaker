@@ -40,7 +40,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   replaces the one draft release "LOAF BREAKER TEST" (only FLEXOR sees it). Work that doesn't build or fit yet, or waits for
   their word: a branch of its own (`perso/NAME` makes a draft "LOAF BREAKER PERSO NAME").
 - **A release only when FLEXOR asks** ("publie"): `git push origin dev:loaf`, a fast-forward; every push to `loaf` is a
-  release loaf-vA.B.C, numbered by itself (1.0.0 out on 26 Dec 2026, 1.0.1 next; `./LOAF_FROM` the lowest), and updates the site https://flexor-r.github.io/loaf-breaker/.
+  release loaf-vA.B.C, numbered by itself (1.0.0 and 1.0.1 out on 26 Dec 2026, 1.0.2 next; `./LOAF_FROM` the lowest), and updates the site https://flexor-r.github.io/loaf-breaker/.
   Publish only what changed: the site, the firmware, the VST each on its own (publishing.md). After it: a row in the
   changelog (their Claude Doc), docs/NEXT.md emptied.
 - **Links**: a reply that brings a TEST or a release gives its direct download link, once its CI run has finished.
@@ -87,11 +87,11 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 
 ## Where things stand (26 Dec 2026, evening)
 
-- **1.0.0 is out** (26 Dec 2026, FLEXOR: "Allez, vas-y, publie, c'est bon"): the new LOAF BREAKER, one for everybody, 79 pages at most, each button one row of tabs, MOTEUR 2 whole, six breaks, no
+- **1.0.1 is out**, 1.0.0 and one repair, the first install after CHOPPAH (midi-saves.md). **1.0.0** (26 Dec 2026, FLEXOR: "Allez, vas-y, publie, c'est bon"): the new LOAF BREAKER, one for everybody, 79 pages at most, each button one row of tabs, MOTEUR 2 whole, six breaks, no
   BEGINNER. dev and `loaf` are the same firmware; the next releases number themselves 1.0.1, 1.0.2 ...; 1.1.0 for a big novelty takes a word of theirs (./LOAF_FROM). The way there, version by version: evolution.md.
 - The VST and VST-X stay in 0.x, numbers of their own (FLEXOR, 26 Dec 2026: "Le firmware va théoriquement donc passer en 1.0 mais les vst non").
 - What FLEXOR installs: the site's atelier. Its card **CUSTOM BLACK** is the new LOAF BREAKER's custom version (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO DRUMS; force-pushed to
-  perso/next-black); the second, the next public version (perso/next, which is dev). ORANGE's card is out (FLEXOR, 26 Dec 2026). docs/TEST_NO is the number they are told (VERSION 21 now), one more at each firmware change.
+  perso/next-black); the second, the next public version (perso/next, which is dev). ORANGE's card is out (FLEXOR, 26 Dec 2026). docs/TEST_NO is the number they are told (VERSION 22 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages), perso/custom-orange and GK keep their branches, not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).
 - **The VST 0.9.138 (the firmware 1.0.0 inside) and VST-X 0.1.4 are out** (26 Dec 2026, FLEXOR: "Publie absolument tout"). An older VST (0.9.136) must not send kicks to an FM-1 on 1.0. VST-X keeps its own engine
   of before MOTEUR 2 (a kick preset of FLEXOR's is out of it, that is all). S8, a borrowed page, is built and off (evolution.md, S9b).

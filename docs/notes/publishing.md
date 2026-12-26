@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **1.0.1** (26 Dec 2026, 23:15 UTC; FLEXOR: "Oui" to "Je publie la 1.0.1 pour tout le monde ?"): f55cb18d on `loaf`, run 52026115000. One repair, the first install after CHOPPAH (midi-saves.md), and the manual's
+  paragraph on a silent slice. The VSTs aren't concerned: they read no other firmware's saves at a start.
 - **The VSTs followed the 1.0.0 the same evening** (26 Dec 2026, FLEXOR: "Publie absolument tout"): VST 0.9.138, VST-X 0.1.4, then the site alone (site-studio-vst.md).
 - **1.0.0 IS OUT** (26 Dec 2026, 17:55 UTC, run 51985398308): a2c26eb0 on `loaf` and dev, tag loaf-v1.0.0, the file downloaded and the live site read after it (install says 1.0.0, the atelier has CUSTOM BLACK
   and the next public version, no ORANGE). NEXT.md emptied, the changelog's row written. Left: the hub's card (it reads fmhub.json by itself), GitHub's description line (FLEXOR's to paste), then the VST.
