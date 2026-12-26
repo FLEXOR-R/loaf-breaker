@@ -229,8 +229,10 @@
 - BREAK TIME (11 Nov 2026, 0.256, FLEXOR): HOME › SETTINGS K4 (SYSTEM › MIDI K4 until 0.9.1) NORMAL / HALF, `set.bkeys.bk[BK_BHALF]` (the STAB's old
   bytes again: bk[14] BK_VIEW since 0.9.2, bk[15], bk[16] the latches and FILTER's THRU (0.9.26), bk[17..23] still free); brk.c `p_bhalf` (`brk_half_time`): the break a step every other 16th at half
   ratio, the drums' step events, the swing and the clock at the tempo (they count `steps_total - pat_org`, not `step`).
+- **TOASPC 175 in UPDOWN 165's place, in the public version** (26 Dec 2026, VERSION 21 too; FLEXOR: "on enlève updown et a la place on met TOASPC"). **The six now: AMEN10 135, TOASPC 175, BANGPHS 155, FOCUZ 175, AMEN14 175, POLYCHR 190**, TOASPC with
+  `#2`: what was on UPDOWN plays it, the others keep their numbers; a split that never chose its B, on AMEN10, plays TOASPC. UPDOWN is in the library. The image 570,624 B, 10,940 free. Two Amens left, four breaks of FLEXOR's records.
 - **BANGPHS 155 in AMEN05 158's place, in the public version** (26 Dec 2026, VERSION 21; FLEXOR: "on va changer amen05", then "break choisi" on « Remplacer AMEN05 », https://claude.ai/artifact/Nf6cUjM3PSpAET17LbeNnn, store
-  `choix/amen05`: `pick`, `final` empty, « C'est lui » not pressed, as for the six). The six: AMEN10 135, UPDOWN 165, BANGPHS 155, FOCUZ 175, AMEN14 175, POLYCHR 190. It takes `#3` in breaks.txt: what was on AMEN05 (on AMEN19 172, 0.9.137) plays it, the
+  `choix/amen05`: `pick`, `final` empty, « C'est lui » not pressed, as for the six). It takes `#3` in breaks.txt: what was on AMEN05 (on AMEN19 172, 0.9.137) plays it, the
   others keep their numbers. AMEN05 is in the library. The image 572,352 B, 9,212 free (AMEN05: 571,568). The BLACK had BANGPHS already; its bank doesn't move.
 - **THE SIX, FLEXOR'S** (25 Dec 2026, branch next, VERSION 7; "Breaks choisis"; « Les 6 breaks », https://claude.ai/artifact/64WvAqmiiKr9BCjRLQEJjC, store `choix/six`): AMEN10 135, UPDOWN 165,
   AMEN05 158, FOCUZ 175, AMEN14 175, POLYCHR 190. Out to the library: AMEN19 172 and SATAN 200. `final` was empty (« C'est mon choix » not pressed): the cases as they stood when they said it.

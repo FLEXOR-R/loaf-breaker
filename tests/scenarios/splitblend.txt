@@ -3,7 +3,7 @@
 # the loops before it play the old break's bar with the new one's last 16ths of each bar, a larger share each loop
 # (BLEND 4: its last beat, two beats, three beats, then the new break alone; BLEND 8 by eighths), with the split's
 # own mechanics, no gap. Another break asked meanwhile: the loop playing is the blend's last, then that break; STOP: the
-# new break at once. split_blend4.wav: AMEN10 into UPDOWN over four loops. (24 Dec 2026: CHANGE
+# new break at once. split_blend4.wav: AMEN10 into TOASPC over four loops. (24 Dec 2026: CHANGE
 # is EDIT › BREAK's K2; the break is ALGORITHM there, SEL + ALGORITHM everywhere.)
 #   app/build/host/loaf-breaker_host tests/scenarios/splitblend.txt app/build/scenarios
 wait 4200

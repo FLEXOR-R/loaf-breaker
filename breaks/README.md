@@ -1,9 +1,8 @@
 # Breaks
 
 The source of the breaks built into LOAF BREAKER, and which of them go in: [`breaks.txt`](breaks.txt) lists every WAV here
-with its tempo, its bars and a name, and marks with `*` the ones in the firmware; ALGORITHM steps through them by
-tempo, slowest first (the slowest is the break at power-on). All paths are relative to this folder. The firmware has five: AMEN10 135, UPDOWN 165, AMEN19 172, AMEN14 175 (four of Cyberworm's Amens, from `cw/` and
-`huge/`) and FOCUZ 175 (from `flexor/`); every line is in the site's library: 134 breaks, 64 of `flexor/`, 60 of
+with its tempo, its bars and a name, and marks with `*` the ones in the firmware; ALGORITHM steps through them. All paths are
+relative to this folder. The firmware has six: AMEN10 135 (at power-on), TOASPC 175, BANGPHS 155, FOCUZ 175, AMEN14 175, POLYCHR 190; every line is in the site's library: 134 breaks, 64 of `flexor/`, 60 of
 `cw/` and `huge/`, 10 classics. The VST plays all of them.
 
 ## classics/: the records
@@ -38,8 +37,8 @@ and labels, published by FLEXOR's choice. Their list, the records they come from
 ## cw/, huge/: Cyberworm's Amens
 
 60 Amen loops by Dmitriy "Cyberworm" Vasilyev (rhythm-lab.com), who offers them royalty free (`huge/info.txt`): 20 in
-`cw/` (tempo in the name), 40 from the "Huge Amen Break Loops Collection" in `huge/`. 16-bit 44.1 kHz WAV. Three of
-the firmware's six are theirs: AMEN10 and AMEN14 from `cw/`, UPDOWN from `huge/`.
+`cw/` (tempo in the name), 40 from the "Huge Amen Break Loops Collection" in `huge/`. 16-bit 44.1 kHz WAV. Two of
+the firmware's six are theirs: AMEN10 and AMEN14, from `cw/`.
 
 ## How the bank is made
 

@@ -10,7 +10,7 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **A pattern brings its own kick, its own break and its own BRK SEQ pattern.**
 - **A new kick engine** (EDIT): choose a SUB, a PUNCH, a HIT, or a BASE and a DIRT and throw the dice, with everything the kick had before.
 - **ENV** makes the drop, then chains patterns into a set that plays by itself. SAVE keeps the chain you were on.
-- **Six breaks:** POLYCHR 190 is new, and BANGPHS 155 takes the place of AMEN19 172.
+- **Six breaks:** POLYCHR 190 is new, TOASPC 175 takes the place of UPDOWN 165, and BANGPHS 155 that of AMEN19 172.
 - **SPACE** (FX): an echo and a reverb for the break alone. The thirteen effects are on PRESETS as before; the two ready-made ones at its end went, and one you had there plays on.
 - **AUTO GAIN** brings your kicks closer in level. Off until you turn it on.
 - **SEQ has a tab an instrument**: KICK, SNARE, HAT, CLAP, BREAK, all the bars of one in sight; PATTERN still has them all.
@@ -20,10 +20,11 @@ snare, a hat or a clap built in a LAB plays its base sound, the drums' ROOM is g
 - **SEL + K1 to K4** turn what you give them (ARP, KNOBS): nothing to start on a new FM-1. Your kicks keep theirs.
 - **A tutorial**, twelve short steps while it plays: a new FM-1 offers it at its first start (yours: GLO, SETUP, K4), SEL + GLO leaves it. New to all this? [Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/).
 
-**Your kicks, patterns, splits and keys play as they did.** Two things don't:
+**Your kicks, patterns, splits and keys play as they did.** Three things don't:
 
 - TRACKS no longer play. Their patterns do, each by itself, and ENV's CHAIN puts them in order.
-- What was on AMEN19 172 plays BANGPHS 155. AMEN19 is in the [library](https://flexor-r.github.io/loaf-breaker/breaks/), to put back as one of your own.
+- What was on UPDOWN 165 plays TOASPC 175.
+- What was on AMEN19 172 plays BANGPHS 155. UPDOWN and AMEN19 are in the [library](https://flexor-r.github.io/loaf-breaker/breaks/), to put back as your own.
 
 The drums' LABs and ROOM have no page any more, but what you made there plays on. MOTION has its page wherever one is recorded, and the GENERATOR its own, at the end of CHAOS, wherever one plays. SCREAM, D+ TAIL and CLEAN SUB are repaired: a kick that uses one sounds as you saved it until you turn that knob.
 

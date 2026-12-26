@@ -342,10 +342,10 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
     } else if (!strcmp(cmd, "eight")) {   /* (eight: P1-P8 written as somebody's, a kick, a break and a BRK SEQ pattern each, C1 P1 P3 P1 P4, then a drop,
                                           * and C2 P2 P6 P2 P5: what the tests of the wheel, the drops and the chains play. A new FM-1 has none) */
         static const struct { uint8_t kick, dr; uint16_t st, ds; const char *brk, *bsq; } E[8] = {
-            {14u, DR_HAT, 0x1111u, 0x4444u, "UPDOWN 165", PL_NAME0}, {2u, 0u, 0x0441u, 0u, "AMEN10 135", "JUNGLE"},
+            {14u, DR_HAT, 0x1111u, 0x4444u, "TOASPC 175", PL_NAME0}, {2u, 0u, 0x0441u, 0u, "AMEN10 135", "JUNGLE"},
             {4u, DR_CLAP, 0x1111u, 0x1010u, "FOCUZ 175", PL_NAME0}, {6u, 0u, 0x0449u, 0u, "BANGPHS 155", "AMEN CUT"},
             {7u, 0u, 0x5555u, 0u, "POLYCHR 190", "DRILL"}, {17u, DR_SNARE, 0x4441u, 0x1010u, "AMEN14 175", "ROLLER"},
-            {15u, 0u, 0x0101u, 0u, "UPDOWN 165", "HALFTIME"}, {10u, 0u, 0xFFFFu, 0u, "POLYCHR 190", "HARD CUT"}};
+            {15u, 0u, 0x0101u, 0u, "TOASPC 175", "HALFTIME"}, {10u, 0u, 0xFFFFu, 0u, "POLYCHR 190", "HARD CUT"}};
         static const uint8_t C[2][4] = {{1u, 3u, 1u, 4u}, {2u, 6u, 2u, 5u}};
         uint32_t i, k, v;
         char t[16];

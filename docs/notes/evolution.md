@@ -2,7 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
-- **VERSION 21** (26 Dec 2026): BANGPHS 155 in AMEN05 158's place in the public version (breaks.md). The BLACK: the same.
+- **VERSION 21** (26 Dec 2026): BANGPHS 155 in AMEN05 158's place, TOASPC 175 in UPDOWN 165's, in the public version (breaks.md). The BLACK: the same.
 - **VERSION 20** (26 Dec 2026): the BLACK has its drums again, SNARE HAT CLAP, their LABs and MAKE, for SATAN 200 (custom.md, first entry). The public version: the same image but for the build's number.
 - **VERSION 19** (26 Dec 2026, FLEXOR: "Je vais dans Setup à droite et de suite ça crash", with a photo of the crash screen): GLO › SETUP crashed at once on an FM-1 with breaks of the player's own, both
   versions, since the line "VERSION ..: 5 BREAKS AND 3 OF YOURS" is there: 46 letters with a TEST's name in a place of 40 (`gl_draw`), so the registers it gives back were spoiled. 1.0.0's name would have

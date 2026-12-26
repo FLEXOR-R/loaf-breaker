@@ -22,7 +22,7 @@ expect_msg BUILD /
 # ALGORITHM, a detent at a time: read for as long as it is turned
 turn ALGO 1 10
 wait 400
-expect_msg NEXT BREAK? / UPDOWN
+expect_msg NEXT BREAK? / TOASPC
 turn ALGO 1 10
 wait 550
 expect_msg NEXT BREAK? / BANGPHS 155

@@ -45,7 +45,7 @@ wait 2824
 expect chpos 1
 expect pattern 1
 expect kslot 2
-expect bheard 2   # (UPDOWN)
+expect bheard 2   # (TOASPC)
 wait 2824
 # P3, round 1
 expect chpos 2
@@ -69,7 +69,7 @@ wait 2824
 expect chpos 1
 expect pattern 1
 expect kslot 2
-expect bheard 2   # (UPDOWN)
+expect bheard 2   # (TOASPC)
 wait 2824
 # P3, round 2
 expect chpos 2
@@ -93,7 +93,7 @@ wait 2824
 expect chpos 1
 expect pattern 1
 expect kslot 2
-expect bheard 2   # (UPDOWN)
+expect bheard 2   # (TOASPC)
 # (25 Dec 2026: a chain's kicks come in unsaid: KICK n was over the name and the tempo for 1.3 s of each pattern)
 wait 1612
 expect chpos 2

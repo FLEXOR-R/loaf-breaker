@@ -80,7 +80,7 @@ wait 200
 turn K3 1
 wait 400
 card K1 KICK=KICK_14
-card K2 BREAK=UPDOWN_165
+card K2 BREAK=TOASPC_175
 card K3 BRK_SEQ=THE_BREAK
 turnto ALGO K1
 tap PLAY
