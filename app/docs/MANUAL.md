@@ -994,8 +994,8 @@ All of it is on [the site](https://flexor-r.github.io/loaf-breaker/), in Chrome 
 
 Two free plugins for Ableton, FL Studio and other DAWs. **The LOAF BREAKER VST** is the FM-1's own firmware in your DAW, a big screen
 for every page; kicks and patterns go to the FM-1 and back. **VST-X** is LOAF BREAKER's sound made again for the studio.
-The VST has a number of its own, and each release says which firmware is inside: **one older than your FM-1 (the VST 0.9.136 and an FM-1 on
-1.0) must not send it kicks**, they would lose what the new kick engine adds.
+The VST has a number of its own, and each release says which firmware is inside: **an FM-1 on 1.0 wants the VST 0.9.138 or
+newer**. An older one (0.9.136) must not send it kicks: they would lose what the new kick engine adds.
 
 **The FM-1 plays either of them**: plugged in by USB, its keys, knobs and lights are the plugin's, and its screen says CONTROLLER. Unplug
 it, or close the plugin, and it is itself again. In a DAW, route the FM-1's MIDI to the plugin's track (channel 16), and the plugin's MIDI

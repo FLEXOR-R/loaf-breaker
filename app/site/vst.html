@@ -3,8 +3,8 @@
 <!-- LOAF BREAKER's VST page (24 Nov 2026, FLEXOR: "faire un onglet VST sur le site, et mettre en avant le côté VST";
      4 Dec 2026, FLEXOR: "met à jour la page de la VST ... avec des images comme loaf breaker for fm1, met tout à jour et
      montre les fonctionnalités comme sur l'autre page"): laid out as the front page (home.html): a hero, three things you
-     do, then each feature beside its picture, the steps to install. The pictures are the VST 0.9.116 itself
-     (app/site/vst_img/, copied to vst/ by tools/site_style.py), taken in its LOAF LORD skin. tools/site_style.py puts it
+     do, then each feature beside its picture, the steps to install. The pictures are the VST 0.9.138 itself
+     (on the firmware 1.0.0, 26 Dec 2026; app/site/vst_img/, copied to vst/ by tools/site_style.py), taken in its LOAF LORD skin. tools/site_style.py puts it
      at vst/ on the site, with the site's style and header. -->
 <html lang="en">
 <head>
@@ -87,8 +87,8 @@ body.vstp main { display: block; }
     screen for everything. In Ableton, FL Studio, Logic, Bitwig or on its own. Synced to your DAW, with a real sequencer,
     a song arranger and 134 breakbeats in CD quality.</p>
     <div class="paths"><a class="btn p" href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">Download (Windows, Mac)</a><a class="btn" href="../">LOAF BREAKER for FM-1</a></div>
-    <div class="small"><span class="wip">Work in progress</span><br>Free · VST3 and Standalone on Windows; VST3, AU and
-    Standalone on a Mac · Things still move from one version to the next: keep a backup of what matters.</div>
+    <div class="small"><span class="wip">New: LOAF BREAKER 1.0 inside</span><br>Free · VST3 and Standalone on Windows; VST3, AU and
+    Standalone on a Mac · The new kick engine and the FM-1's new menus, since 0.9.138. Keep a backup of what matters.</div>
   </div>
   <img class="shot" src="sequencer.png" alt="The LOAF BREAKER VST playing: the break's waveform on top of the sequencer, the kick, snare, hat and clap rows, the playhead, the master's waveform in the header" width="1400" height="850">
 </section>
@@ -96,13 +96,13 @@ body.vstp main { display: block; }
 <section class="sec" id="does">
   <div><div class="eyebrow">What you do with it</div><h2>Everything the FM-1 does, with room to see it</h2></div>
   <div class="does">
-    <article><img src="menus.png" alt="The kick's TAIL page: the kick drawn big over 1.5 s in RGB, its settings as cards with tiles and sliders" loading="lazy">
+    <article><img src="menus.png" alt="The kick's PRESET page: the kick drawn big in colour, and its cards: SOUND, MAKE, LEVEL and MORE" loading="lazy">
       <div><h3>Shape your kick</h3><p>The kick drawn big as you turn it, every setting of a page on screen at once, with
       the control it needs: tiles, buttons, lists, sliders. Twenty kicks in the project, a library on your disk.</p></div></article>
     <article><img src="sequencer.png" alt="The sequencer: the break's steps with their waveforms, the four drums' steps, the step's settings below" loading="lazy">
       <div><h3>Program the beat</h3><p>The break's 32 steps with their own waveforms, the kick's 64, the snare, hat and clap:
       click or paint, set each step's hits, chance and nudge. Keyboard first: arrows and ENTER.</p></div></article>
-    <article><img src="song.jpg" alt="The song arranger: eight tracks on a timeline, each block a pattern, a drop between them" loading="lazy">
+    <article><img src="song.jpg" alt="SONG, the CHAIN page: eight tracks on a timeline, each block a pattern, a drop between them" loading="lazy">
       <div><h3>Build the set</h3><p>Lay your patterns on eight tracks like in a DAW, stretch them, drop builds and drops
       between them, and play the track. Or play it all live from the pads.</p></div></article>
   </div>
@@ -111,15 +111,16 @@ body.vstp main { display: block; }
 <section class="sec">
   <div class="feat">
     <div><div class="eyebrow">Sound design</div><h3>The whole kick engine, laid out</h3>
-      <p>Each section of the FM-1's KICK menu as one page: the layers, the tail, the distortion, the EQs, two effects.</p>
-      <ul><li><b>DIST</b>: DISTO, DISTO + and its nine shapes drawn, SCREAM, HARMONICS, DRIVE ENV, WRECK</li>
-        <li><b>EQ</b>: the PRE EQ into the distortion and the KICK EQ after it, as curves you drag</li>
-        <li><b>SUB SPLIT</b>: the sub kept clean under the distortion</li>
-        <li>Eleven built-in kicks, from 909 to DOOMCORE, as a starting point</li></ul></div>
-    <img class="shot" src="dist.jpg" alt="The kick's DIST page: DISTO, DISTO + with its curves, SCREAM, HARMONICS, SUB SPLIT, DRIVE ENV, WRECK" loading="lazy" width="1400" height="850">
+      <p>Each tab of the FM-1's KICK menu as one page: PRESET, ATTACK, BODY, TAIL, DIST, EQ, FX.</p>
+      <ul><li><b>SOUND</b>: pick one of 12 SUB, 7 PUNCH and 5 HIT, and it is a kick. <b>MAKE</b>: a BASE pushed through a DIRT, twelve of each, or the dice</li>
+        <li><b>DIST</b>: DRIVE and its four tables of nine curves, drawn, DISTO, SCREAM, HARMONICS, WRECK</li>
+        <li><b>EQ</b>: the PRE EQ into the distortion, the MID EQ inside it, the KICK EQ after it</li>
+        <li><b>XSUB</b>: the sub kept clean under the distortion</li>
+        <li>Twenty kicks to start from: 909 to DOOMCORE, and nine made of a BASE and a DIRT</li></ul></div>
+    <img class="shot" src="dist.jpg" alt="The kick's DIST page: DRIVE and its curve drawn, DISTO, SCREAM, HARMONICS, WRECK, XSUB, LAST, WAVE" loading="lazy" width="1400" height="850">
   </div>
   <div class="pair">
-    <figure><img class="shot" src="eq.jpg" alt="The kick's EQ page: the PRE EQ and the KICK EQ as curves with their points" loading="lazy" width="1400" height="850"><figcaption>EQ: the PRE EQ (into the distortion) and the KICK EQ, each band's DB, FREQ and Q.</figcaption></figure>
+    <figure><img class="shot" src="eq.jpg" alt="The X window: the PRE EQ as a curve with its three points, over the sequencer, the kick and the drums" loading="lazy" width="1400" height="850"><figcaption>The X button: the same plugin on one screen, the sequencer, the kick and the drums together, its EQs as curves you drag.</figcaption></figure>
     <figure><img class="shot" src="drums.jpg" alt="The drums page: the snare drawn, its sections, the SNARE LAB's settings" loading="lazy" width="1400" height="850"><figcaption>The drums: snare, hat and clap, each with its LAB to build your own.</figcaption></figure>
   </div>
 </section>
@@ -133,7 +134,7 @@ body.vstp main { display: block; }
         <li>The break always drawn, its slices, a click plays one</li>
         <li>Waveforms as you like them: RGB, SERATO, 3 BAND, BLUE or the FM-1's</li>
         <li>CHAOS, SHRED and BRK SEQ to make the break your own</li></ul></div>
-    <img class="shot" src="breaks.jpg" alt="The break menu: the 134 breaks by category, the classics open with their tempos" loading="lazy" width="1400" height="850">
+    <img class="shot" src="breaks.jpg" alt="The break menu: the 134 breaks by category, an Amen pack open with its tempos" loading="lazy" width="1400" height="850">
   </div>
 </section>
 
@@ -160,11 +161,9 @@ body.vstp main { display: block; }
         <li><b>A kick library</b> on your computer: named, filed in folders, heard before it goes anywhere</li>
         <li><b>Play the plugin with your FM-1</b>: its keys, knobs and buttons drive the VST, its lights follow it</li>
         <li>The FM-1's own screen in a corner, or in a window of its own</li>
-        <li><b>Both up to date?</b> Then a kick is the same on both. A newer FM-1's kick in an older plugin plays without what
-        that plugin doesn't know yet. The plugin has numbers of its own: each release says which firmware is inside</li>
-        <li><b>FM-1 on 1.0?</b> The plugin's update to it follows. Until then, with the VST 0.9.136, don't send kicks to that FM-1: what they
-        have of the new kick engine would be lost</li></ul></div>
-    <img class="shot" src="manager.png" alt="The manager: the VST's kicks on the left, the FM-1 on the right, COPY between them" loading="lazy" width="1400" height="850">
+        <li><b>Keep both up to date</b>: an FM-1 on 1.0 wants the plugin 0.9.138 or newer. An older one (0.9.136) loses what a kick
+        has of the new engine: don't send kicks with it. Each release says which firmware is inside</li></ul></div>
+    <img class="shot" src="manager.png" alt="The manager: the VST's kicks on the left, the FM-1 on the right, COPY between them" loading="lazy" width="1422" height="736">
   </div>
 </section>
 
@@ -204,7 +203,7 @@ body.vstp main { display: block; }
     <div><b><em>1</em>Download</b><p>The Windows zip, or the Mac zip, from <a href="https://github.com/FLEXOR-R/loaf-breaker-vst/releases/latest">the latest release</a>.</p></div>
     <div><b><em>2</em>Install</b><p>Windows 10 or 11, 64-bit: copy <strong>LOAF BREAKER.vst3</strong> into C:\Program Files\Common
     Files\VST3. Mac (macOS 11 or later): run <strong>xattr -cr</strong> on the unzipped folder once (not signed by Apple; its
-    LISEZ-MOI says how), then copy the plugins into ~/Library/Audio/Plug-Ins.</p></div>
+    README says how), then copy the plugins into ~/Library/Audio/Plug-Ins.</p></div>
     <div><b><em>3</em>Play</b><p>Rescan your plugins, put LOAF BREAKER on an instrument track and press play in your DAW.
     Or open the standalone app.</p></div>
   </div>
@@ -214,7 +213,7 @@ body.vstp main { display: block; }
 <section class="sec">
   <div class="eyebrow">Made for</div>
   <div class="genres"><span>Hardcore</span><span>Gabber</span><span>Breakcore</span><span>Terror</span><span>Speedcore</span></div>
-  <p class="ver">The pictures: the VST 0.9.116, skin LOAF LORD. LOAF BREAKER is FLEXOR's, built on CHOPPAH by Laurens
+  <p class="ver">The pictures: the VST 0.9.138, skin LOAF LORD. LOAF BREAKER is FLEXOR's, built on CHOPPAH by Laurens
   Profittlich (profikid), on fm1-base and felucca-bsp. M-VAVE and FM-1 are trademarks of their owners; LOAF BREAKER is
   not affiliated with M-VAVE.</p>
 </section>

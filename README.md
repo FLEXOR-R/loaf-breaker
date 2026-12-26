@@ -96,7 +96,7 @@ the snare, the hat, the kick's rhythms on the white keys.
 
 ![The LOAF BREAKER VST: the sequencer, four bars of every drum over the break](docs/img/vst_sequencer.jpg)
 
-![The LOAF BREAKER VST: the kick's EQ tab, the PRE EQ and the KICK EQ drawn in frequency](docs/img/vst_kick_eq.jpg)
+![The LOAF BREAKER VST: the kick's DIST tab, the kick drawn in colour and every setting of the distortion](docs/img/vst_kick_eq.jpg)
 
 - **[Start in 5 minutes](https://flexor-r.github.io/loaf-breaker/start/)**: eight things to do, in order, a screen each.
 - **The manual**: [online](https://flexor-r.github.io/loaf-breaker/manual/), or [app/docs/MANUAL.md](app/docs/MANUAL.md); every
@@ -111,8 +111,8 @@ Installing is at your own risk; the installer can put M-VAVE's own firmware back
 twice comes up in a safe mode the installer can still reach. If your FM-1 runs M-VAVE's FM1 Open firmware, restore
 M-VAVE's original firmware first ([docs/FLASHING.md](docs/FLASHING.md)).
 
-**Status: 1.0, out of beta.** The VST and VST-X have numbers of their own, and take this version next: until then, don't send kicks from the VST 0.9.136
-to an FM-1 on 1.0. Every push to the `loaf` branch is a release (`loaf-vA.B.C`). LOAF BREAKER has no Bluetooth.
+**Status: 1.0, out of beta.** The VST and VST-X have numbers of their own, and the VST 0.9.138 has this version inside: don't send kicks from
+an older one (0.9.136) to an FM-1 on 1.0. Every push to the `loaf` branch is a release (`loaf-vA.B.C`). LOAF BREAKER has no Bluetooth.
 
 ## Panel
 
