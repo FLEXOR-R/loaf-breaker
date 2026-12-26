@@ -19,6 +19,10 @@
     *The pages' tests run here only* (26 Dec 2026): GitHub's machine has no browser, so studio_page, live_page, order_page, atelier_page, moved_page and backup_page are "skipped" there, at a release too: `check`
     before "publie" is their only run. atelier_page was skipped in `check` as well (no package in that copy): it takes the fm1 lane's now (AT_PKG). Each of them made the BREAKS page's 134 breaks one after the other,
     a minute and a half each time: break_lib.py makes them four at a time, 27 s, the 135 files the same to the byte, and so does the release.
+    Rehearsed again on 2f827df3 (26 Dec 2026, 08:12 UTC; VERSION 11's firmware, the site's repairs): all of it passed, 1 min 51.
+    *To see the update as a player does, on an FM-1 that has had the new one* (26 Dec 2026, in the simulator, one flash image passed from one firmware to the other): back on 0.9.137 it keeps "WHAT'S NEW seen", so the
+    window doesn't come again; GLO, RESET, K4 EVERYTHING, K2 five clicks, GLO on 0.9.137 first, then a pattern, SAVE and the new one: WHAT'S NEW, their kicks and patterns as they were. (0.9.137's own RESET leaves the two ARP
+    keys on DIVE, RISE and CHOP on an FM-1 out of its box: shown as saved.) RESET, EVERYTHING on the new one gives the same new FM-1 whatever was there before.
   - ***The VST of today and an FM-1 on the new one*** (measured, 25 Dec 2026, the 0.9.136 core on a backup of the new firmware): it takes the backup (the same version number, 1), and **FM-1 to VST to FM-1 loses every
     kick's MOTEUR 2 settings, its MID EQ and GLUE** (OBJ_DX 1272 bytes to 772, OBJ_KFXM 3712 to 3256: it keeps what it knows); MENU's MANAGER, a kick sent, leaves the FM-1's old SUB, PUNCH and HIT types under the
     new kick. Nothing on the FM-1 can tell such an image from an old .bak. So NEXT.md tells the players not to send from the VST until its update, and the VST should follow the firmware closely.
