@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **LAYOUT: LOAF, FLEXOR, YOURS; CHOPPAH IS OFF THE WHEEL** (26 Dec 2026, VERSION 14, FLEXOR: "tu peux enlever le layout Chopa, tu peux le supprimer. À la place, on met le layout l'autre, qui sera le layout de
+  départ et de base, quoi. Et puis, on va affiner tout ça tout doucement"). LOAF is a place of its own now, `BKP_LOAF` 3 (saved in bk[1]; 0.9.137 reads it as CHOPPAH), its eleven BK_LAY's third row (`bk_lay(p)`), read only; YOURS says YOURS,
+  LOAF's keys in it or not. A new FM-1 and RESET, KEYS AND KNOBS: LOAF, YOURS starting as its copy. The wheel is ovl.c `KY_W`. **An FM-1 saved on CHOPPAH (0.9.137's start, so most players) keeps it**: DUB on the last, its card CHOPPAH, until
+  LAYOUT is turned; then it isn't met again. SEL + and REC + on LOAF are the player's own bytes, as they were on CHOPPAH. The CUSTOMs: FLEXOR, YOURS (the word LOAF there still is YOURS as a new one has it: FLEXOR's three layers). Asked at the same
+  time: whether FLEXOR's own stays on the public wheel (not answered: it stays). Scenario command `bklay N`.
 - **A NEW FM-1'S KEYS ARE CHOPPAH'S, KIL ON THE LAST, A LATCH** (26 Dec 2026, VERSION 12, after FLEXOR tried the public version on an empty FM-1: "J'aimerais garder le layout par défaut comme étant celui de Chopa ... on va le
   modifier un petit peu", "garder l'interrupteur de kick tout à droite sur la dernière touche noire, mais il faut que ce soit un latch"; "mon layout ne doit pas du tout être le layout qu'il y a sur la version publique"): R8 R16 R32
   REV FRZ HLF VNL GAT RND FLT KIL, nothing with SEL nor REC (the player's to give), OCT- and OCT+ the pitch. ovl.c `KY_FACT`, factory.c `fact_keys`; `set.half_mt_off` bit 2 is KIL's LATCH. DUB is off it (still in the

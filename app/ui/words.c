@@ -245,9 +245,9 @@ static const char *const SP_TAKE[4] = {"ON THE WHOLE BREAK", "ON ITS SNARES", "O
 #define CH_GENL "ONE LOOP IN FOUR BREAKS THE RULES"
 #define KN_OWN "'S OWN"                  /* (after KICK 7: SEL's four are each kick's) */
 #define KN_ALL "ALL KICKS"
-#define KY_LOAF "LOAF"                   /* (LAYOUT's card on the starting keys) */
+#define KY_LOAF "LOAF"                   /* (LAYOUT: a new FM-1's keys) */
 #define KY_ITS "ITS OWN"                 /* (a key with SEL or REC: what it does without) */
-#define KY_FIRST "YOURS FIRST: K1"       /* (FUNCTION on CHOPPAH's or FLEXOR's keys, while YOURS holds the player's: it would be written over) */
+#define KY_FIRST "YOURS FIRST: K1"       /* (FUNCTION on LOAF's or FLEXOR's keys, while YOURS holds the player's: it would be written over) */
 #define GL_NOTES "NOTES IN: K3"
 #define GL_KNOBS "K1 TO K4"
 #define GL_ROLLV "ALGORITHM: ROLL VIEW"

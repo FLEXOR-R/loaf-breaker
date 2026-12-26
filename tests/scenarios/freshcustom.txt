@@ -139,7 +139,7 @@ go BLACK
 wait 100
 turn K1 -2 10
 wait 200
-expect bk_pre 0
+expect bk_pre 1
 # KICK 3, 12 and the one playing made others, too
 mkmake 3 2+2
 mkmake 12 1+1

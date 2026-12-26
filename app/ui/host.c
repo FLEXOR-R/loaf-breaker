@@ -493,6 +493,10 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         memset(kx2.selk, 0, sizeof kx2.selk);
         return 1;
     }
+    if (!strcmp(cmd, "bklay")) {         /* bklay N: LAYOUT as a save has it (0 CHOPPAH, off the wheel) */
+        set.bkeys.bk[1] = (uint8_t)atoi(a);
+        return 1;
+    }
     if (!strcmp(cmd, "layout_0953")) {   /* layout_0953: the black keys as FLEXOR LAYOUT was 0.9.53-0.9.57 (R8 R16 R32 VNL
                                           * GAT FLT ARP ARP KIL DST SUB), as CUSTOM: the scenarios written on it */
         static const uint8_t L[11] = {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_TAPESTOP, PAD_GATE, PAD_FILTER, BKF_ARP,

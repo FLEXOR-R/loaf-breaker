@@ -430,13 +430,13 @@ and it plays what the layer shown gives it, so you hear what you choose.
 
 | Knob | Does |
 | --- | --- |
-| K1 LAYOUT | CHOPPAH, FLEXOR, or YOURS: the first two are only read, YOURS is never written over |
+| K1 LAYOUT | LOAF, a new FM-1's; FLEXOR; or YOURS. The first two are only read, YOURS is never written over |
 | K2 KEY | The key in hand, 1–11; on SEL + and REC +, OCT− and OCT+ too |
 | K3 FUNCTION | Any of the forty-four (§5); on SEL + and REC +, ITS OWN first: what the key does without |
 | K4 | What that function asks: an ARP key's EFFECT, an NTE key's NOTE, what R8 R16 R32 roll |
 
-CHOPPAH's are R8 R16 R32 REV FRZ HLF VNL GAT RND FLT DUB. LAYOUT says LOAF while YOURS holds a new FM-1's keys; GLO › RESET ›
-KEYS AND KNOBS brings them back.
+LOAF's are R8 R16 R32 REV FRZ HLF VNL GAT RND FLT KIL, nothing with SEL. Change one and YOURS starts as its copy; GLO › RESET ›
+KEYS AND KNOBS brings LOAF back. An FM-1 that was on CHOPPAH (the same, DUB in KIL's place) stays on it until you turn LAYOUT.
 
 ### KNOBS
 

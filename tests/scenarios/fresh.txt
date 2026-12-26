@@ -8,7 +8,7 @@
 wait 4200
 tapkey w1
 wait 200
-expect bk_pre 2
+expect bk_pre 3
 go BLACK
 card K1 LAYOUT=LOAF
 go PERFORM
@@ -136,7 +136,7 @@ go BLACK
 wait 100
 turn K1 -2 10
 wait 200
-expect bk_pre 0
+expect bk_pre 3
 # KICK 3, 12 and the one playing made others, too
 mkmake 3 2+2
 mkmake 12 1+1
@@ -169,7 +169,7 @@ wait 6500
 expect tut 253
 tapkey w1
 wait 200
-expect bk_pre 2
+expect bk_pre 3
 expect kkmode 1
 expect kksel 0
 expect chaos 0

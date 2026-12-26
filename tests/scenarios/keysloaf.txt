@@ -1,4 +1,4 @@
-# LOAF BREAKER, LAYOUT (24 Dec 2026, SPEC 2.7, 3.1): which layout is read, CHOPPAH, FLEXOR or YOURS, and no more. YOURS's three layers survive the
+# LOAF BREAKER, LAYOUT (24 Dec 2026, SPEC 2.7, 3.1): which layout is read, LOAF, FLEXOR or YOURS, and no more. YOURS's three layers survive the
 # walk end to end, to the byte, the effects of its ARP keys with them (FLEXOR LAYOUT has two of its own on keys 5 and 9). LOAF is a word on
 # the card, while YOURS holds the keys of a new FM-1: GLO, RESET, KEYS AND KNOBS writes them, key for key; one changed, and it reads YOURS.
 wait 4200
@@ -46,7 +46,7 @@ go BLACK
 wait 100
 card K1 LAYOUT=YOURS
 yours keep
-# to CHOPPAH and back, a detent at a time, then in one turn past each end
+# to LOAF and back, a detent at a time, then in one turn past each end
 turn K1 -1 20
 wait 60
 card K1 LAYOUT=FLEXOR
@@ -61,11 +61,11 @@ wait 60
 card K4 EFFECT=CHOP
 turn K1 -1 20
 wait 60
-card K1 LAYOUT=CHOPPAH
-expect bk_pre 0
+card K1 LAYOUT=LOAF
+expect bk_pre 3
 turn K1 -3 20
 wait 60
-expect bk_pre 0
+expect bk_pre 3
 turn K1 1 20
 wait 60
 card K1 LAYOUT=FLEXOR
@@ -99,11 +99,11 @@ yours same
 # FUNCTION on a ready layout would make YOURS its copy: never over keys the player chose. It waits, and says what comes first
 turn K1 -2 20
 wait 60
-card K1 LAYOUT=CHOPPAH
+card K1 LAYOUT=LOAF
 turn K3 2 20
 wait 60
 foot YOURS FIRST: K1
-expect bk_pre 0
+expect bk_pre 3
 yours same
 wait 1700
 turn K1 2 20
@@ -301,17 +301,19 @@ card K4 SEL_+_K4=DISTO
 pg KNOBS 2
 card K1 HOME_K4=SUB_DECAY
 yours same
-# one key given another function: YOURS; given back: LOAF
+# one of LOAF's keys given another function: YOURS, its copy (YOURS held nobody's)
 pg KEYS 0
+turn K1 -9 5
 turn K2 -20 5
 wait 20
 card K1 LAYOUT=LOAF
 turn K3 1 5
 wait 20
 card K1 LAYOUT=YOURS
+expect bk_pre 2
 turn K3 -1 5
 wait 20
-card K1 LAYOUT=LOAF
+card K1 LAYOUT=YOURS
 # LOAF's keys are nobody's: a ready layout's key given a function makes YOURS its copy, its three layers
 turn K1 -1 20
 wait 60
@@ -336,3 +338,29 @@ turn K2 -20 5
 turn K2 9 5
 wait 20
 yours other
+# CHOPPAH (26 Dec 2026, FLEXOR: "tu peux enlever le layout Chopa ... À la place, on met le layout l'autre"): off the wheel; an FM-1 saved on it keeps
+# its eleven, DUB on the last, after a restart too, and the card's name; a detent, either way, leaves it for LOAF and it isn't met again
+bklay 0
+wait 60
+card K1 LAYOUT=CHOPPAH
+tap SAVE
+wait 1500
+reboot
+wait 4200
+go BLACK
+wait 100
+expect bk_pre 0
+card K1 LAYOUT=CHOPPAH
+turn K2 20 5
+wait 20
+card K3 FUNCTION=DUB
+turn K1 1 20
+wait 60
+card K1 LAYOUT=LOAF
+card K3 FUNCTION=KICKS_OFF
+turn K1 -4 20
+wait 60
+expect bk_pre 3
+turn K1 9 20
+wait 60
+card K1 LAYOUT=YOURS

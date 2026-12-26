@@ -296,7 +296,8 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
                                           * 0.9.58 KBR, KILL BREAK; 0.9.76 CHS, CHAOS on / off; 0.9.78 SPL, the
                                           * break's SPLIT on / off) */   /* (BKF_DRV: the kick's DRIVE, 0.9.43;
                                           * BKF_X2: the kicks doubled, 0.9.48) */
-enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_N };
+enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_LOAF, BKP_N };   /* (LOAF, 26 Dec 2026, FLEXOR: "tu peux enlever le layout Chopa ... À la place, on met le
+                                          * layout l'autre": CHOPPAH's with KIL on the last. CHOPPAH is off the wheel, a save on it plays it) */
 #define BK_TAG 0xB4u
 #define BK_VIEW 14u                      /* (bk[14]: HOME's VIEW, 0 the waveform, 1 the slices, 0.9.2) */
 #define BK_BHALF 13u                     /* (bk[13]: BREAK TIME, 0 NORMAL, 1 HALF: the break at half the tempo, 0.256; 3
@@ -306,21 +307,21 @@ enum { BKP_CHOPPAH, BKP_FLEXOR, BKP_CUSTOM, BKP_N };
 #if LB_NOBRK                             /* (18 Dec 2026, FLEXOR: LOAF KICKER, "profiter de toutes les touches noires et
                                           * blanches": the kick's live switches alone, both presets; its SEL layer the
                                           * sculpt, its REC the drums) */
-static const uint8_t BK_LAY[2][11] = {{BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
                                        BKF_NTE, BKF_ARP},
                                       {BKF_KIL, BKF_X2, BKF_X4, BKF_TRI, BKF_DRV, BKF_DST, BKF_SDR, BKF_XSB, BKF_PEQ,
                                        BKF_NTE, BKF_ARP}};
 #elif LB_NOKICK                          /* (LOAF BREAKER BREAK: the break's alone; SEL its pages' switches, REC the
                                           * drums: v2, 19 Dec 2026) */
-static const uint8_t BK_LAY[2][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
                                        PAD_HALF, BKF_ARP, BKF_CHS, BKF_KBR},
                                       {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, PAD_REVERSE, PAD_FREEZE,
                                        PAD_HALF, BKF_ARP, BKF_CHS, BKF_KBR}};
 #else
-static const uint8_t BK_LAY[2][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
+static const uint8_t BK_LAY[LB_NOBRK || LB_NOKICK ? 2 : 3][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
                                        PAD_TAPESTOP, PAD_GATE, PAD_RANDOM, PAD_FILTER, PAD_DUB},
                                       {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_DUB, BKF_ARP, BKF_TRI,
-                                       BKF_X4, BKF_X2, BKF_ARP, BKF_CHS, BKF_KIL}};   /* (FLEXOR LAYOUT, 0.9.78, FLEXOR, on
+                                       BKF_X4, BKF_X2, BKF_ARP, BKF_CHS, BKF_KIL},   /* (FLEXOR LAYOUT, 0.9.78, FLEXOR, on
                                           * https://claude.ai/artifact/DVMkj5gTUY7xE9uHSZwkiV (store layout/flexor): R8
                                           * R16 R32 DUB ARP(RISE) TRI X4 X2 ARP(CHOP) CHS KIL, REC VNL; with SEL: key 4
                                           * ARP, 5 GAT, 6 FLT, 7 RND, 8 FRZ, 9 SUB, 10 DST, REC KBR (ovl.c
@@ -329,7 +330,13 @@ static const uint8_t BK_LAY[2][11] = {{PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_RE
                                           * key 4 ARP, 5 ARP RISE (its own effect, flexor_lay_fix), 6 KICK TRIPLETS, 7
                                           * KICKS X4, 8 KICKS X2; REC KILL BREAK; 0.9.53-0.9.57: VNL GAT FLT ARP ARP from key
                                           * 4; 0.9.26-0.9.52: RND HLF FLT ARP VNL) */
+                                      {PAD_ROLL8, PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_FREEZE, PAD_HALF,
+                                       PAD_TAPESTOP, PAD_GATE, PAD_RANDOM, PAD_FILTER, BKF_KIL}};   /* (LOAF) */
 #endif
+static const uint8_t *bk_lay(uint32_t p) /* (a ready layout's eleven) */
+{
+    return BK_LAY[p != BKP_LOAF ? p : sizeof BK_LAY / sizeof BK_LAY[0] - 1u];
+}
 /* (0.9.78, FLEXOR) FLEXOR LAYOUT's SEL layer (1 + BKF_*, 0 the key's own) and its REC key, part of the preset: read
  * while it is in use (selb_fn, recb_fn), the player's own SEL BLACK and REC kept for the other layouts;
  * edited on FLEXOR LAYOUT, they become a CUSTOM's (ovl.c bk_custom_of). Keys 1-11 */
@@ -424,7 +431,7 @@ static uint32_t bk_preset(void)          /* the preset in use (0.9.23, FLEXOR: B
 static uint32_t bk_plain(uint32_t j)     /* key j's own in the layout in use, no layer (0..10) */
 {
     uint32_t p = bk_preset(), f = set.bkeys.bk[2u + j];
-    return p != BKP_CUSTOM ? BK_LAY[p][j] : f < BKF_N ? f : BK_LAY[0][j];
+    return p != BKP_CUSTOM ? bk_lay(p)[j] : f < BKF_N ? f : BK_LAY[0][j];
 }
 static uint32_t selb_fn(uint32_t j);     /* (0.9.49: its SEL layer's, below) */
 static uint16_t bk_sel_dn;               /* (0.9.49: the black keys pressed with SEL, their SEL function: bit j) */

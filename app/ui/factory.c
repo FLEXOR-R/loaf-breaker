@@ -107,7 +107,7 @@ static void fact_keys(void)
     static const uint8_t RK[4] = {24u, 27u, 19u, 30u};   /* (PRE MID, its FREQ, DRUM FLT, X FREQ: 1 + SK_*) */
 #endif
     uint32_t p;
-    set.bkeys.bk[1] = BKP_CUSTOM;
+    set.bkeys.bk[1] = FACT_HIS ? BKP_CUSTOM : BKP_LOAF;   /* (YOURS starts as its copy) */
     for (p = 0; p < 3u; p++)
         for (k = 0; k < (p ? 13u : 11u); k++)
             *ky_at(p, k) = (uint8_t)(KY_FACT[p][k] - !p);

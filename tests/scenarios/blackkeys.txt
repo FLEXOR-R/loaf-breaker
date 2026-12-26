@@ -1,4 +1,4 @@
-# LOAF BREAKER (11 Nov 2026): ARP's tabs, EFFECTS, KEYS, KNOBS. KEYS: K1 the preset (CHOPPAH,
+# LOAF BREAKER (11 Nov 2026): ARP's tabs, EFFECTS, KEYS, KNOBS. KEYS: K1 the preset (LOAF,
 # FLEXOR LAYOUT, CUSTOM), K2 the key (or a black key pressed: it picks itself), K3 its effect (a preset: a CUSTOM copy
 # first). CHOPPAH's FREEZE and DUB back on its keys. (The simulator starts on FLEXOR LAYOUT; an FM-1 on CHOPPAH.)
 #   app/build/host/loaf-breaker_host tests/scenarios/blackkeys.txt app/build/scenarios
@@ -14,14 +14,14 @@ expect opage 1
 shot a_blackkeys.png
 turn K1 -1 10
 wait 200
-expect bk_pre 0
+expect bk_pre 3
 key b4 down
 wait 100
 key b4 up
 wait 200
 expect bk_key 4
 expect bk_fn 4
-shot a_blackkeys_choppah.png
+shot a_blackkeys_loaf.png
 turn K3 1 10
 wait 200
 expect bk_pre 2
@@ -33,11 +33,14 @@ expect bk_fn 4
 turn K2 6 10
 wait 200
 expect bk_key 10
+expect bk_fn 12
+bkto DUB
+wait 100
 expect bk_fn 10
 turn SELECT -1 10
 wait 300
 expect opage 0
-# CUSTOM is CHOPPAH's again: FREEZE on the fifth key, its LENGTH on K1; DUB on the last
+# YOURS, LOAF's copy: FREEZE on the fifth key, its LENGTH on K1; DUB given to the last
 tap HOME
 wait 200
 tap PLAY

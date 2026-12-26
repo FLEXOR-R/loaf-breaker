@@ -185,7 +185,7 @@ static int ky_loaf(void)                 /* (LAYOUT's card reads LOAF) */
         if (arpk_fx(KY_ARP[i][0]) != KY_ARP[i][1])
             return 0;
 #endif
-    return bk_preset() == BKP_CUSTOM && ky_yours(1, 3u);
+    return LB_CUSTOM && bk_preset() == BKP_CUSTOM && ky_yours(1, 3u);
 }
 /* FLEXOR LAYOUT's two ARP keys have effects of their own, 5 RISE and 9 CHOP, and a key's effect is one for every layout (pads.c arpk_fx): YOURS's
  * two are put aside while it is in use and given back as it is left. (Until 24 Dec 2026 they stayed: LAYOUT walked end to end, YOURS's key 9
@@ -245,7 +245,7 @@ static void bk_custom_of(void)           /* a ready layout edited: YOURS from he
     if (p == BKP_CUSTOM)
         return;
     for (j = 0; j < 11u; j++)
-        set.bkeys.bk[2u + j] = BK_LAY[p][j];
+        set.bkeys.bk[2u + j] = bk_lay(p)[j];
     if (p == BKP_FLEXOR) {
         memcpy(kx2.selk, FLX_SEL, sizeof kx2.selk);
         for (j = 0; j < 11u; j++)
@@ -331,11 +331,25 @@ static void ky_value(uint32_t p, uint32_t k, char *t)
     text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
              k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
 }
+/* LAYOUT's wheel (26 Dec 2026): LOAF, FLEXOR, YOURS; the CUSTOMs' LOAF is YOURS as a new one has it. One a save has and the wheel hasn't (CHOPPAH) plays on
+ * and is left by the first detent, for the wheel's first */
+static const uint8_t KY_W[] = {
+#if !LB_CUSTOM
+    BKP_LOAF,
+#endif
+    BKP_FLEXOR, BKP_CUSTOM};
+static int32_t ky_wat(void)              /* (where it is; -1: off it) */
+{
+    int32_t i = sizeof KY_W;
+    while (--i >= 0 && KY_W[i] != bk_preset())
+        ;
+    return i;
+}
 static void ky_turn(uint32_t p, uint32_t k, int32_t d)
 {
     uint32_t j = ky_j(p), f = ky_raw(p, j), v = f;
     if (!k)
-        ky_layout((uint32_t)clamp((int32_t)bk_preset() + d, 0, BKP_N - 1));
+        ky_layout(KY_W[clamp((int32_t)ky_wat() + d, 0, (int32_t)sizeof KY_W - 1)]);
     else if (k == 1u)
         ui.bk_sel = (uint8_t)clamp((int32_t)j + d, 0, p ? 12 : 10);
     else if (k == 2u) {
