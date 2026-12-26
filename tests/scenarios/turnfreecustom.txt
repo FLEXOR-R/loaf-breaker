@@ -6,19 +6,20 @@
 # hand, with what was turned in between. The cards one by one: kickwait, stageoff, fxeasy, breakmix, chaoswhere ..
 #   app/build/host/loaf-breaker_host tests/scenarios/turnfreecustom.txt app/build/scenarios
 wait 4200
-# 1. a new FM-1. Refused: ROTATE on BRK SEQ and PATTERN (no step to move), KICK KEYS on BASE (its rhythm is the layout's: GRID, ROTATE, RESET)
-turnall * 5
-# 2. a kick with every stage on: the same five
+# 1. a new FM-1. Refused: ROTATE on BRK SEQ and PATTERN (no step to move), KICK KEYS on BASE (its rhythm is the layout's: GRID, ROTATE, RESET),
+# the drums' tabs (ROTATE), the hat's and the clap's MAKE (RESET, no LAB in them): eleven
+turnall * 11
+# 2. a kick with every stage on: the same eleven
 kpall
 wait 60
-turnall * 5
+turnall * 11
 # its TAIL's MODE CLEAN: the PUNCH's and the GRIT's PITCH too, on ATTACK's page and BODY's (two of MORE's cards have none)
 pg TAIL 0
 turn K1 -30 5
 turn K1 1 10
 wait 60
 card K1 MODE=CLEAN
-turnall * 7
+turnall * 13
 # the PUNCH an 808 at DEPTH 100 %, a NOTE set: the fall's DROP, TIME and CURVE
 kpall
 pg PRESET 0
@@ -30,7 +31,7 @@ turn K1 60 5
 pg BODY 1
 turn K3 5 20
 wait 60
-turnall * 8
+turnall * 14
 # MORPH (MORE, CLEAN), which plays another kick's in their place: at 100 % its layers, DRIVE, DISTOs and SYNTH, from 50 % an effect of a layer's
 # where the two differ; under that each is heard in part (KICK 20: a value it lands on to the last bit, for the ear)
 kpall

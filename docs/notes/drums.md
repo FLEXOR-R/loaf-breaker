@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The LABs' pages are played again, in the CUSTOM BLACK alone** (26 Dec 2026, VERSION 20): custom.md, first entry; `LAY_NO_LABPG` is 1 but there and in the VST. Scenario labpages.
 - **EDIT's DRUMS, a door** (25 Dec 2026, the next LOAF BREAKER's S3, branch `next-s3`; the plan's 2.2). **Where an entry below names a page, a tab, a
   part or a knob, it is of the menu before** (P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE, the LABs, SECT, BEGINNER's, CLASSIC); what it says of
   the engine, of the bytes saved, of a preset's numbers holds.

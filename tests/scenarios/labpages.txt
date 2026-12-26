@@ -1,0 +1,210 @@
+# THE DRUMS' LAB PAGES (26 Dec 2026, FLEXOR: "remettre les drums, donc vraiment le drum lab et tout le bordel ... dans la version custom"): the CUSTOM BLACK's
+# alone (app/lb_custom.h LB_CUSTOM_DRUMS), hung after SOUND and SHAPE in each drum's row: ROOM, the LAB's five or six, MAKE. Every one is walked by hand,
+# ALGORITHM alone; the row shows the half the page is in (chips: how many names). A part turned on is heard and shown; MAKE makes a drum, a turn left
+# gives the one before back to the byte; RESET takes the LAB out and back; what is made is SAVEd and stands after a power-on.
+#   app/build/host/loaf-breaker_host tests/scenarios/labpages.txt app/build/scenarios
+wait 4200
+# SNARE: 10 pages, 5 names on the first half, 5 on the other
+pg SNARE 0
+wait 300
+at SNARE 0
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 1
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 2
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 3
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 4
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 5
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 6
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 7
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 8
+expect chips 5
+turn ALGO 1 20
+wait 150
+at SNARE 9
+expect chips 5
+shot lab_snare.png
+turn ALGO 1 20
+wait 150
+at SNARE 0
+# HAT: 9 pages, 5 names on the first half, 4 on the other
+pg HAT 0
+wait 300
+at HAT 0
+expect chips 5
+turn ALGO 1 20
+wait 150
+at HAT 1
+expect chips 5
+turn ALGO 1 20
+wait 150
+at HAT 2
+expect chips 5
+turn ALGO 1 20
+wait 150
+at HAT 3
+expect chips 5
+turn ALGO 1 20
+wait 150
+at HAT 4
+expect chips 5
+turn ALGO 1 20
+wait 150
+at HAT 5
+expect chips 4
+turn ALGO 1 20
+wait 150
+at HAT 6
+expect chips 4
+turn ALGO 1 20
+wait 150
+at HAT 7
+expect chips 4
+turn ALGO 1 20
+wait 150
+at HAT 8
+expect chips 4
+shot lab_hat.png
+turn ALGO 1 20
+wait 150
+at HAT 0
+# CLAP: 9 pages, 5 names on the first half, 4 on the other
+pg CLAP 0
+wait 300
+at CLAP 0
+expect chips 5
+turn ALGO 1 20
+wait 150
+at CLAP 1
+expect chips 5
+turn ALGO 1 20
+wait 150
+at CLAP 2
+expect chips 5
+turn ALGO 1 20
+wait 150
+at CLAP 3
+expect chips 5
+turn ALGO 1 20
+wait 150
+at CLAP 4
+expect chips 5
+turn ALGO 1 20
+wait 150
+at CLAP 5
+expect chips 4
+turn ALGO 1 20
+wait 150
+at CLAP 6
+expect chips 4
+turn ALGO 1 20
+wait 150
+at CLAP 7
+expect chips 4
+turn ALGO 1 20
+wait 150
+at CLAP 8
+expect chips 4
+shot lab_clap.png
+turn ALGO 1 20
+wait 150
+at CLAP 0
+# the snare's CRACK, stopped: its hit changes, and the card
+pg SNARE 3
+wait 300
+card K1 CRACK=OFF
+expect plab 0
+turn K1 20 10
+wait 100
+expect plab >0
+card K2 CR_TONE=3.5KHZ
+turn K1 -40 5
+wait 100
+expect plab 0
+# (turned while it plays, nothing sounds by itself: FLEXOR, 26 Dec 2026, lb_layout.h LAY_HEAR; the white keys 2 to 4, stopped, are the drums)
+peakreset
+wait 200
+expect peak_db_max -80
+turn K1 20 10
+tapkey w1
+wait 300
+expect peak_db_min -30
+wait 1000
+# MAKE: a new snare; left, the one before, to the byte; left again, the made one
+pg SNARE 9
+wait 300
+drsum keep
+turn K2 1
+wait 200
+turn K2 -1
+wait 200
+drsum same
+turn K2 1
+wait 200
+drsum keep
+turn K3 1
+wait 200
+turn K3 -1
+wait 200
+drsum same
+# the hat's: RESET greyed with no LAB, then takes it out, and a turn left brings it back
+pg HAT 8
+wait 300
+card K4 RESET=TURN_>
+waits K4 NO_LAB_IN_THIS_SOUND_YET
+turn K2 1
+wait 200
+drsum keep
+turn K4 1
+wait 200
+expect plab 0
+turn K4 -1
+wait 200
+drsum same
+# the hat's DIRT is on SHAPE here, its open hat on ROOM
+pg HAT 1
+wait 200
+card K4 DIRT=SOFT
+pg HAT 2
+wait 200
+turn K1 3 20
+# the clap's MAKE, one of each STYLE
+pg CLAP 8
+wait 300
+turn K1 1
+wait 100
+turn K2 1
+wait 200
+turn K1 1
+wait 100
+turn K2 1
+wait 200
+# SAVEd, and there after a power-on
+drsum keep
+tap SAVE
+wait 2500
+reboot
+wait 4200
+drsum same

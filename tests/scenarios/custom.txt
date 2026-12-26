@@ -1,6 +1,6 @@
 # LOAF BREAKER CUSTOM (14 Dec 2026, FLEXOR's own build, app/lb_custom.h LB_CUSTOM 1): its CI runs this instead of the
-# public scenarios. The start (CUSTOM over LOAF BREAKER), PLAY heard, EDIT the kick, then the break, SEQ
-# the break's rows and the kick's lanes, ENV's DROP and CHAIN, ARP's black keys, GLO; no crash. REC alone never records there,
+# public scenarios. The start (CUSTOM over LOAF BREAKER), PLAY heard, EDIT the kick, the drums (26 Dec 2026, back), then the break, SEQ
+# every row, ENV's DROP and CHAIN, ARP's black keys, GLO; no crash. REC alone never records there,
 # on SEQ either (their choice, REC MODE BLACK KEYS until 24 Dec 2026): its card.
 #   app/build/host/loaf-breaker_host tests/scenarios/custom.txt app/build/scenarios
 wait 300
@@ -21,6 +21,11 @@ wait 400
 expect page 4
 expect einst 0
 shot custom_kick.png
+tap EDIT
+wait 400
+at SNARE
+expect page 7
+shot custom_drum.png
 tap EDIT
 wait 400
 at BREAK

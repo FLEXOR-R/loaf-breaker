@@ -1442,9 +1442,14 @@ int app_expect(const char *what, int *got)
 #endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
-    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS; 0 not HOME; the
+    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS, 11 TRICKS; 0 not HOME; the
                                           * button of the page x 10 + 1: 1 HOME, 2 SEQ, 3 ENV, 4 LFO, 5 GLO, 6 ARP; 0 EDIT, FX) */
-        static const uint8_t HT[5] = {1u, 9u, 3u, 8u, 5u}, DM[6] = {B_HOME, B_SEQ, B_ENV, B_LFO, B_GLO, B_ARP};
+#if LB_TRICKS
+        static const uint8_t HT[6] = {1u, 9u, 11u, 3u, 8u, 5u};
+#else
+        static const uint8_t HT[5] = {1u, 9u, 3u, 8u, 5u};
+#endif
+        static const uint8_t DM[6] = {B_HOME, B_SEQ, B_ENV, B_LFO, B_GLO, B_ARP};
         uint32_t r = pg_row();
         v[387] = r <= R_CH ? HT[r] : 0;
         for (v[391] = 0, i = 0; r < ROWS && i < 6u; i++)

@@ -1,5 +1,5 @@
 # LOAF BREAKER, A DRUM'S KEY THAT DOES NOTHING SAYS WHY (24 Dec 2026, SPEC 3.4, silentkey's last line): KDR KSN KHH KCP, SNR HAT CLP with DRUMS
-# at 0 on LFO, LEVELS, or their own LEVEL. The public list's alone: the CUSTOMs have no drums.
+# at 0 on LFO, LEVELS, or their own LEVEL. The CUSTOM BLACK's list too since its drums are back (26 Dec 2026).
 wait 4200
 go PERFORM
 wait 100

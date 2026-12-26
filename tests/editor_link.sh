@@ -79,7 +79,7 @@ echo "wait 400"
 fr 13 "1, 1, 0, 0, 0, 0"                   # STATUS with the live scope
 echo "wait 50"
 # (24 Dec 2026) the drums' numbers: 0 to 3 are 0.9.138's four parts, their knobs where they were; 11 and 12 the two pages of today, SOUND and
-# SHAPE; a LAB's (4): refused; the wheel turned from there, PRESET, then read as the FM-1 has it
+# SHAPE; a LAB's (4): refused (the CUSTOM BLACK: there); the wheel turned from there, PRESET, then read as the FM-1 has it
 for x in "1, 0, 0, 0" "1, 1, 0, 0" "1, 2, 2, 5" "1, 3, 0, 0" "2, 2, 1, 250" "3, 1, 0, 0" "1, 11, 0, 0" "2, 12, 3, 2" "3, 12, 0, 0" "1, 4, 0, 0" "1, 10, 0, 0" "1, 3, 0, 4" "1, 11, 0, 0"; do
     fr 8 "$x"
     echo "wait 50"
@@ -163,9 +163,12 @@ want = {0: ["LEVEL", "TUNE", "DECAY", "TONE"], 1: ["SNAP", "DRIVE", "PRESET=909"
         3: ["PRESET=909", "", "LEVEL", "DECAY"], 4: ["OH DECAY", "OH LEVEL=80%", "LIFT=OFF", "ROOM=OFF"], 5: ["SPREAD", "DRIVE", "PRESET=909", "DIRT=SOFT"],
         6: ["SOUND=OWN", "DRIVE", "DECAY", "LEVEL"], 7: ["TUNE", "NOISE", "CUT", "OH DECAY"], 8: ["TUNE", "TONE", "SPREAD", "DIRT=SOFT"],
         9: [""] * 4, 10: [""] * 4, 11: ["PRESET=SHRAPNEL", "", "LEVEL=85%", "DECAY"], 12: ["SOUND=SHRAPNEL", "DRIVE=86%", "DECAY", "LEVEL=85%"]}
+lab = dr[9][1] == 0                      # (26 Dec 2026: the CUSTOM BLACK has the LABs' pages: 4 and 10 are the snare's first and last; its hat's DIRT on SHAPE)
+if lab:
+    want.update({7: ["TUNE", "NOISE", "CUT", "DIRT=FOLD"], 9: ["CRACK=OFF", "CR TONE", "CR TIME", "RIM=OFF"], 10: ["STYLE=909", "MAKE=TURN >", "MUTATE=TURN >", "CLAP IN=TURN >"]})
 for i, w in want.items():
-    assert dr[i][1] == (2 if i in (9, 10) else 0), f"the drums' answer {i}: code {dr[i][1]}"
+    assert dr[i][1] == (2 if i in (9, 10) and not lab else 0), f"the drums' answer {i}: code {dr[i][1]}"
     assert all(g == e or (e and "=" not in e and g.split("=")[0] == e) for g, e in zip(kn[i], w)), f"the drums' answer {i}: {kn[i]}, not {w}"
-print("editor_link: the drums: 0.9.138's parts 0 to 3 as they were, 11 SOUND, 12 SHAPE, a LAB's refused; " + ", ".join(kn[12]))
+print("editor_link: the drums: 0.9.138's parts 0 to 3 as they were, 11 SOUND, 12 SHAPE, a LAB's " + ("there; " if lab else "refused; ") + ", ".join(kn[12]))
 print(f"editor_link: kick SUB LEVEL {a[0][1]} -> {b[0][1]}, snare TUNE {c[1][1]} -> {d[1][1]}, kick EQ LOW {e[0][1]}; FX1 {f0[1]} -> {f1[1]}, its {f2[0][0][0]} {f1[0][0][1]} -> {f2[0][0][1]}; the wave; KICK 5; the screen kept")
 P

@@ -24,6 +24,10 @@
                                           * studio"; it hides what the CUSTOM leaves out, told by ED_INFO's last bytes) */
 #define LB_CUSTOM_STUDIO 0
 #endif
+#ifndef LB_CUSTOM_DRUMS                  /* (the snare, hat, clap back, and their LABs' pages, which the public one hides: 26 Dec 2026,
+                                          * FLEXOR: "remettre les drums, donc vraiment le drum lab et tout le bordel ... dans la version custom") */
+#define LB_CUSTOM_DRUMS 0
+#endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
 #define LB_KICKER 0
@@ -32,7 +36,7 @@
                                           * kick out, its lane kept silent; perso/break) */
 #define LB_BREAK 0
 #endif
-#define LB_CUT_DRUMS (LB_CUSTOM && !LB_KICKER && !LB_BREAK)   /* (the snare, hat, clap: the CUSTOM's out, KICKER's and
+#define LB_CUT_DRUMS (LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_CUSTOM_DRUMS)   /* (the snare, hat, clap: the CUSTOM's out, KICKER's and
                                           * BREAK's kept: BREAK v2, 19 Dec 2026, FLEXOR: "remettre les drums") */
 #define LB_CUT_WT (LB_CUSTOM && !LB_KICKER)   /* (the public firmware keeps the tables a saved kick may be on, no page) */
 #define LB_CUT_MOTION (LB_CUSTOM && !LB_KICKER)  /* (MOTION, M SET, the MOT key) */
@@ -65,7 +69,7 @@
 #else
 #define LB_KM2 0
 #endif
-#define LB_CPU2K (LB_CUT_DRUMS || (!LB_CUSTOM && !LB_BIG))   /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail
+#define LB_CPU2K (LB_CUT_DRUMS || LB_CUSTOM_DRUMS || (!LB_CUSTOM && !LB_BIG))   /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail
                                           * dans tes CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes
                                           * the FX chain's first pass on the break while the first core makes the kick
                                           * (app.c chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same

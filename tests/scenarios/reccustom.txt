@@ -26,17 +26,10 @@ sum same REC_ON_A_KICK_S_ROW_WRITES_NOTHING
 texts
 turn ALGO -1 10
 wait 300
-expect row 3
+expect row 2
 expect footsay 1
 expect_text REC: STEP BY STEP
 shot reccustom_foot.png
-turn ALGO -1 10
-wait 300
-expect row 2
-expect footsay 0
-wait 1500
-expect footsay 0
-# a tap: it writes; the last black key is said
 texts
 tap REC
 wait 300
@@ -85,19 +78,19 @@ expect footsay 0
 tap REC
 wait 600
 expect recording 1
-turn ALGO 2 10
+turn ALGO 1 10
 wait 100
 expect row 4
 expect recording 0
 turn ALGO -1 10
 wait 300
-expect row 3
+expect row 2
 expect recording 0
 expect footsay 1
 tap REC
 wait 600
 expect recording 1
-expect recstep 25
+expect recstep 9
 tap HOME
 wait 300
 expect recording 0
@@ -117,19 +110,19 @@ expect help 2
 tap REC
 wait 600
 expect help 0
-# SEQ again: KICK KEYS, and back
+# SEQ again: the next tab, and back
 tap SEQ
 wait 200
 turn ALGO -1 10
 wait 200
-expect row 3
+expect row 2
 tap REC
 wait 600
 expect recording 1
 tap SEQ
 wait 200
 expect recording 0
-tap SEQ
+pg PATTERN
 wait 200
 at PATTERN
 expect recording 0

@@ -18,7 +18,7 @@ cd "$T" || exit 2
 R=https://github.com/FLEXOR-R/loaf-breaker
 W=${W:-$(dirname "$T")/version-check}
 export JIELI_TOOLCHAIN=${JIELI_TOOLCHAIN:-$HOME/.jieli/toolchain} AC79_SDK=${AC79_SDK:-$HOME/fw-AC79_AIoT_SDK}
-BLACK="BLACK SPLASH SFX VINYL STUDIO"
+BLACK="BLACK SPLASH SFX VINYL STUDIO DRUMS"
 copy() {                                 # a copy of this commit, its own base/ (tests/*.sh ask git: a repository of its own)
     rm -rf "$1"; mkdir -p "$1/base"
     git archive HEAD | tar -C "$1" -xf - && (cd base && tar --exclude=.git -cf - .) | tar -C "$1/base" -xf - &&

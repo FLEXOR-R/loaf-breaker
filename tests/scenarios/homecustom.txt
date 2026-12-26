@@ -10,9 +10,9 @@ turn K1 1
 wait 150
 expect split 1
 expect split_b 2
-turn K2 5 120
+turn K2 4 120
 wait 200
-expect split_b 7
+expect split_b 6
 turn K2 1
 wait 200
 expect split_b 2

@@ -8,10 +8,10 @@
 # 17 Dec 2026 (store custom/breaks, BLACK, the one-page artifact): eight.
 # 19 Dec 2026, FLEXOR: "enlève detest": DETEST 175 out for room (the BLACK had 16 B left): seven.
 # 23 Dec 2026 (store custom/breaks, BLACK): PANTHER 170 for NIGHT2 175, SATAN 200 for BADMAN 200: seven.
+# 26 Dec 2026, FLEXOR: "Oui, enlève SATAN 200": out for the snare, hat, clap and their LABs (LB_CUSTOM_DRUMS 1): six.
 flexor/dolphin_bangphase.wav
 flexor/the_outside_agency_like_a_fire.wav
 flexor/tripped_matt_green_underground_panther_jacket.wav
 flexor/the_outside_agency_deep_sleep.wav
 flexor/the_outside_agency_enlightened_species.wav
 flexor/dolphin_the_polychronicon_vip.wav
-flexor/the_satan_gangzta_cash.wav

@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 20** (26 Dec 2026): the BLACK has its drums again, SNARE HAT CLAP, their LABs and MAKE, for SATAN 200 (custom.md, first entry). The public version: the same image but for the build's number.
 - **VERSION 19** (26 Dec 2026, FLEXOR: "Je vais dans Setup à droite et de suite ça crash", with a photo of the crash screen): GLO › SETUP crashed at once on an FM-1 with breaks of the player's own, both
   versions, since the line "VERSION ..: 5 BREAKS AND 3 OF YOURS" is there: 46 letters with a TEST's name in a place of 40 (`gl_draw`), so the registers it gives back were spoiled. 1.0.0's name would have
   fitted by one letter. The place now follows the version's name; the line is shorter (", 3 OF YOURS"), 4 px higher, clear of REC MODE's boxes. No test had both a real name and own breaks: tools/san_sc.sh

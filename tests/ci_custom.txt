@@ -1,4 +1,4 @@
-# The CUSTOMs' scenarios (app/lb_custom.h LB_CUSTOM 1: no drums, no TRACKS), as tests/ci_list.txt is the public's. KICKER and BREAK have one
+# The CUSTOMs' scenarios (app/lb_custom.h LB_CUSTOM 1: no TRACKS; the BLACK has its drums, 26 Dec 2026), as tests/ci_list.txt is the public's. KICKER and BREAK have one
 # each, of their name (tools/ci.py).
 custom
 hq
@@ -49,3 +49,16 @@ chaosyours               # (as the public list)
 overspace                # (as the public list: the guard on the chain in two passes)
 keylevel                 # (as the public list)
 turnfreecustom                 # (as the public list)
+# the drums, back in the BLACK (26 Dec 2026, lb_custom.h LB_CUSTOM_DRUMS): the LAB's pages, there alone, and what the public list has of them
+labpages
+clap
+drum909
+drum64
+drumflt
+drumkill
+silentdrum
+midinotes
+duckpick
+spacesave
+seqtabs
+resetwhat

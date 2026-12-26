@@ -1,6 +1,6 @@
 # LOAF BREAKER (25 Dec 2026, FLEXOR: "Il faudrait au moins un tutoriel bien rodé qui va a l'essentiel"; "avec plus d'étapes comme c'était le cas avant ...
 # à l'allumage, avoir une fenêtre ... à choisir entre un tutoriel ou juste démarrer"): a new FM-1's window, then the TUTORIAL (ui/screen.c TUT_ASK,
-# hint_frame; ui/words.c TUT), run with LOAF_FRESH=1, the CUSTOM BLACK's (no drums, SELECT HOME's tabs, SEQ one tab): each step as a hand does it, the wrong ways round, then out and back.
+# hint_frame; ui/words.c TUT), run with LOAF_FRESH=1, the CUSTOM BLACK's (SELECT HOME's tabs): each step as a hand does it, the wrong ways round, then out and back.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/tutcustom.txt app/build/scenarios
 texts
 wait 4500
@@ -92,9 +92,12 @@ release SEL
 wait 200
 tutsay 5 OK / SELECT ALONE: THE TABS
 wait 4500
-tutsay 6 PRESS SEQ / TO PATTERN
+tutsay 6 PRESS SEQ / TO KICK
 tap SEQ
 wait 500
+tutsay 6 TURN SELECT / TO KICK
+turn SELECT 1
+wait 300
 expect lane_kick 0
 tutsay 6 TURN K1 UP TO 4 / A KICK ON EACH BEAT
 turn K1 3 60

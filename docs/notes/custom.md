@@ -2,6 +2,19 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The BLACK's drums are back, SATAN 200 out** (26 Dec 2026, VERSION 20; FLEXOR: "Est-ce qu'on a la place de remettre les drums, donc vraiment le drum lab et tout le bordel, snare, hi-hat, clap, dans la version custom?", told that it fits with a
+  break less: "Oui, enlève SATAN 200"). `LB_CUSTOM_DRUMS` (lb_custom.h; 0 on dev), the word DRUMS of tools/custom_commit.py: LB_CUT_DRUMS 0, LAY_NO_LABPG 0, the second core's job the public's (pub_job). **Where an entry below says that the BLACK has no
+  drums, it is of before.** ORANGE, made without the word, still has none; its scenarios would be the old ones.
+  - *What it has*: EDIT's SNARE HAT CLAP with ten, nine and nine pages (SOUND SHAPE ROOM, the LAB's, MAKE: ui/perclab.c), SEQ's tabs SNARE HAT CLAP, DRUMS on LFO's LEVELS, THE DRUMS in RESET, the tutorial's and SEQ's ways the public's, the Studio's
+    parts 4 to 10. Six breaks: BANGPHS 155, TOAFIRE 160, PANTHER 170, TOASLEEP175, TOASPC 175, POLYCHR 190.
+  - *The LAB's pages in today's menu*: their row shows the half the page is in, > or < on the side of the other one (page.c `pg_chips`: ten names ran into each other); the hat's SHAPE has DIRT in the open hat's place, ROOM has OH DECAY and OH LEVEL; RESET is
+    grey with no LAB in the sound and nothing to go back to (`lp_wait`); a turn plays nothing by itself, as everywhere in EDIT.
+  - *A save of the BLACK of seven breaks* (`un_load`, set2.un_base past own_at()): the player's own breaks came after SATAN: their number is one less, with their keys, splits and what patterns say of them; what was on SATAN reads SAME, the break playing the first.
+    And the drums' switch (KDR, set2.sw[1]) is put on once: FLEXOR's save of 23 Dec had the three off since before they were taken out, and no KDR on any of the three layers to put them on: a snare written would never have been heard. After a SAVE there, what a hand switches off stays off.
+  - **FLEXOR's P5, P6, P7, P8 and P11 had drum steps from before**: silent until VERSION 19, they are heard again, DRUMS at 28 %. A pattern without any is the same to the sample as VERSION 19's.
+  - *Room*: 570,416 B, 11,148 free; SRAM 23,952 free. The LAB's pages are about 7,500 of it, the drums 18,500, SATAN 200 24,300.
+  - *CPU* (callgrind, as in room-cores.md; FLEXOR's save, P6): the first core 482,000 instructions at worst, as before; the second 157,000 with their drums, 342,000 with three drums of MAKE and ROOM; a block is about 830,000 or more.
+  - *Tests*: scenario labpages, and eleven of the public list's now in tests/ci_custom.txt; custom, reccustom, homecustom, resetcustom, turnfreecustom, tutcustom follow. tools/san_sc.sh on this build: clean.
 - **TRICKS, HOME's tab after KICKS** (26 Dec 2026, VERSION 14; the CUSTOMs alone, `LB_TRICKS`; FLEXOR: "à la place de cette page de roles, j'aimerais une page avec le même principe, mais avec ... les effets de fil ... tout ce qui est pitch dive, gate chop ...
   un menu où je peux les jouer avec les touches blanches ... comme ARP, c'est-à-dire choisir que sur telle touche ... je peux mettre un tape stop, sur l'autre ... un drill burst ... je puisse ... les régler individuellement"; "pour l'instant, tu vas la mettre
   seulement dans la custom"; the name is Claude's, asked for: "il faut que tu trouves un nom plus pertinent que fil"; not confirmed yet).

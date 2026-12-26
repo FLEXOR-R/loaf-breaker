@@ -266,6 +266,39 @@ static void pg_chips(void)
         if (w <= 232u || t == 6u)
             break;
     }
+#if !LAY_NO_LABPG                        /* (26 Dec 2026: a drum's nine or ten with its LAB's never fit, their letters ran into each other: the half the
+                                          * page is in, > or < where the other one is) */
+    q = t == 6u && ROW[r].door == D_DR ? (n + 1u) / 2u : 0u;
+    if (q) {
+        const uint32_t two = p - ROW[r].first >= q, i0 = two ? q : 0u, i1 = two ? n : q;
+        cv_begin(240, 18, C_BLACK);
+        f = &FONT_XS;
+        for (w = 14u, i = i0; i < i1; i++)
+            w += (uint32_t)text_w(f, pg_chip(r, ROW[r].first + i)) + 2u;
+        w = w < 232u ? 232u - w : 0u;
+        n = i1 - i0;
+        if (two) {
+            text_fit(&FONT_XS, x, 0, 12, 15, "<", C_GRAY, 0);
+            x += 14;
+        }
+        for (i = i0; i < i1; i++) {
+            const char *c = pg_chip(r, ROW[r].first + i);
+            const int on = ROW[r].first + i == p;
+            q = (uint32_t)text_w(f, c) + w / n + (k++ < w % n);
+            cv_rect(x, 0, (int32_t)q, 15, on ? C_HI : C_BLOCK);
+            text_fit(f, x, 0, (int32_t)q, 15, c, on ? C_BLACK : C_GRAY, 0);
+            x += (int32_t)(q + 2u);
+#ifdef PLAT_HOST
+            pg_lit = on ? (int)i : pg_lit;
+            pg_litn = (int)k;
+#endif
+        }
+        if (!two)
+            text_fit(&FONT_XS, x, 0, 12, 15, ">", C_GRAY, 0);
+        cv_blit(0, CHIP_Y);
+        return;
+    }
+#endif
     w = w < 232u ? 232u - w : 0u;        /* (the room left, shared) */
     cv_begin(240, 18, C_BLACK);
     for (i = 0; i < ROW[r].n; i++) {

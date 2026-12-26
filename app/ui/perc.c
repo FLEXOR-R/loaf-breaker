@@ -266,8 +266,8 @@ static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' m
 }
 
 #if !LAY_NO_LABPG && !LB_CUT_DRUMS
-#include "perclab.c"
 #define DR_ISLAB(p) ((p) % DR_PN > 2u)   /* (and DR_PN 3 + n: the LAB's page n) */
+#include "perclab.c"
 #else
 #define DR_ISLAB(p) 0
 #define lab_np(v) 0u
@@ -290,7 +290,7 @@ static uint32_t dr_f(uint32_t p, uint32_t k)
                                     {DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE}, {DF_SNAP, DF_DRIVE, DF_SOUND, DF_DIRT},   /* (.. 0.9.138's) */
                                     {DF_DROP, DF_TIME, DF_LIFT, LAY_NO_ROOM ? DF_NO : DF_ROOM}, {DF_SOUND, DF_NO, DF_LEVEL, DF_DECAY}};
     uint32_t v = p / DR_PN, f = F[dr_old ? dr_old + 1u : !LAY_NO_LABPG && p % DR_PN == 2u ? 4u : p % DR_PN & 1u][k & 3u];
-    if (v == PV_HAT && (f == DF_DROP || f == DF_TIME || (f == DF_DIRT && !dr_old)))
+    if (v == PV_HAT && (f == DF_DROP || f == DF_TIME || (f == DF_DIRT && !dr_old && LAY_NO_LABPG)))   /* (ROOM has it, with the LABs' pages) */
         return f == DF_TIME ? DF_OHL : DF_OHD;
     return f < DF_DIRT && f >= DF_X && (v || perc_smp(v) || perc_brk(v)) ? DF_NO : f;   /* (DROP, TIME: the synthetic snare's) */
 }
@@ -377,6 +377,7 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
     char t[16];
     if (DR_ISLAB(p)) {
         lab_turn(v, p % DR_PN - 3u, k, d);
+        dr_hear();
         return;
     }
     if (f < DF_X)
@@ -525,7 +526,7 @@ static void dr_draw(const brk_status_t *st, uint32_t now)
 }
 static const page_t DR_DOOR = {
 #if !LAY_NO_LABPG
-    .say = LP_SAY, .part = LP_PART,
+    .say = LP_SAY, .part = LP_PART, .wait = lp_wait,
 #else
     .say = DR_SAY, .part = DR_PART,
 #endif

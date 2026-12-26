@@ -4405,12 +4405,9 @@ static void un_two(void *v, uint32_t size, uint32_t a, uint32_t b)   /* (rows a 
         *q++ = t;
     }
 }
-static void un_fix(void)
+static void un_swap(uint32_t a, uint32_t b)   /* (breaks a and b, one for the other, in everything that is saved by a number) */
 {
-    uint32_t a = BK_FIRST + un_at, b = BK_FIRST + n_user, i;
-    un_at = (uint8_t)n_user;
-    if (BK_FIRST == 255u || a == b || n_bank <= BK_FIRST)   /* (255: a CUSTOM, the VST: their whole bank first) */
-        return;
+    uint32_t i;
     wk_store();
     set.brk = un_no(set.brk, a, b);
     set.drop_brk = un_no(set.drop_brk, a + 1u, b + 1u);
@@ -4428,11 +4425,30 @@ static void un_fix(void)
     un_two(kfxm.spl, 1u, a, b);
     wk_brk = (wkrow_t)wk_idx();
 }
+static void un_fix(void)
+{
+    uint32_t a = BK_FIRST + un_at, b = BK_FIRST + n_user;
+    un_at = (uint8_t)n_user;
+    if (BK_FIRST == 255u || a == b || n_bank <= BK_FIRST)   /* (255: a CUSTOM, the VST: their whole bank first) */
+        return;
+    un_swap(a, b);
+}
 static void un_load(void)                /* (a power-on, a restore: what the save read says of its numbers) */
 {
     int tag = set2.un_tag == UN_TAG, own = set2.un_base == own_at();
     un_at = (uint8_t)(tag && own && set2.chp & UN_SIX && set2.un_n <= CU_NZ * CU_MAX ? set2.un_n : n_user);
     un_fix();
+#if LB_CUSTOM && !LB_BIG                 /* (26 Dec 2026: the BLACK's last break out for the drums: the player's own came after it: each keeps what is
+                                          * saved for it, its number one less; the break gone is past the last: SAME) */
+    if (tag && set2.un_base > own_at() && set2.un_base < WK_NB) {
+        uint32_t i, d;
+        for (d = set2.un_base; d > own_at(); d--)
+            for (i = 0; i < n_user && d + i < WK_NB; i++)
+                un_swap(d + i - 1u, d + i);
+        set2.un_base = (uint8_t)own_at();
+        drum_mute = 0u;                  /* (and it had no drums: their switch, off since before, on: no key of the layers there to do it) */
+    }
+#endif
     if (set.brk >= n_breaks) {           /* (the break it was on gone: the first, with its own keys) */
         set.brk = 0u;
         wk_follow();
