@@ -152,10 +152,13 @@ static void no_draw(const brk_status_t *st, uint32_t now);
 #if LB_MYK                               /* (ui/mykeys.c's, for the files before it) */
 static uint32_t my_fxbits(uint32_t lat);
 static void my_once(uint32_t m), my_clear(void);
-static int my_rhy(void), my_k16(void);
+static int my_rhy(void), my_k16(void), my_wave(void), my_free(void);
+static uint32_t my_bkm(uint32_t f);
 #define MY_K16 || my_k16()
+#define MY_WAVE || my_wave()
 #else
 #define MY_K16
+#define MY_WAVE
 #endif
 #ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */
 static int pg_cmd(const char *cmd, const char *a, const char *b);
@@ -169,7 +172,7 @@ static const page_t TS_DOOR;
 #if LB_MYK
 static const page_t MY_DOOR;
 #endif
-#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2, MY KEYS 3, its SETTINGS 4) */
+#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2, MY KEYS 3, its SETTINGS 4, its PERFORM 5) */
 #else
 #define ON_HKICK (ui.hkick)
 #endif

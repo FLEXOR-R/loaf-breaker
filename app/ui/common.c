@@ -1304,8 +1304,11 @@ static uint32_t bkf_mask(uint32_t f)
         bkm_b4 = bk_b4_dn;
 #endif
     }
+#if LB_MYK
+    m = my_bkm(f);                       /* (MY KEYS: a white key that does it, pressed there) */
+#endif
     if (f < 64u && !(bkm_has[f >> 5] >> (f & 31u) & 1u))
-        return 0u;
+        return m;
     for (j = 0; j < 13u; j++)            /* (2 Dec 2026: 11 / 12 SEL or REC + OCT- / OCT+, bits OCT_KBIT + 0 / 1) */
         if (bkm_f[j] == f)
             m |= 1u << (j < 11u ? BK[j] : OCT_KBIT + j - 11u);

@@ -436,6 +436,10 @@ static const held_t *held_at(int f)
 static int held_nth(uint32_t n, int foot)
 {
     int w;
+#if LB_MYK
+    if (n - 2u > 1u && my_free())        /* (MY KEYS' PERFORM: PERFORM's four, whatever white key is down) */
+        return -1;
+#endif
     if (foot && ui.lfo_hold)             /* (LFO held: K1-K4 are the four levels, whatever key is down: no card of the key's) */
         return -1;
     if (n < 2u)
@@ -445,6 +449,10 @@ static int held_nth(uint32_t n, int foot)
     w = foot ? ui.shown - 100 : key_tuned();
     if (n == 3u)
         return w >= 0 ? HK_SLICE + w : -1;
+#if LB_MYK
+    if (ui.pad_focus < 0 && my_hset())   /* (MY KEYS, SETTINGS, a BLACK KEYS key in hand: its function's four, as while it is held) */
+        return (int)my_bk(my_hand);
+#endif
     return !foot ? ui.pad_focus : ui.shown < 100 ? (int)foot_pad() : -1;
 }
 static int held_key(int foot)            /* the one key held, -1 none */
@@ -483,9 +491,15 @@ static void held_press(uint32_t kdn, uint32_t now)   /* (the keys just pressed: 
             ui.pad_since = now;
             ui.redraw |= RG_FOOT;
         }
+#if LB_MYK
+    for (i = 0; i < 27u; i++)            /* (a black key that does nothing says why, once a press; MY KEYS' white ones too) */
+        if (kdn >> (i < 11u ? BK[i] : WK[i - 11u]) & 1u && (i < 11u || my_bf[i - 11u])) {
+            int f = i < 11u ? (int)bk_fn_shown(i) : my_bf[i - 11u] - 1;
+#else
     for (i = 0; i < 11u; i++)            /* (a black key that does nothing says why, once a press) */
         if (kdn >> BK[i] & 1u) {
             int f = (int)bk_fn_shown(i);
+#endif
             const char *w = held_at(f)->why(f);
             if (w) {
                 foot_say(w);
@@ -498,6 +512,14 @@ static int held_turn(int k, int32_t d)   /* (knob k turned: 1 a key held had it;
     int f = held_knob((uint32_t)(k - EN_K1), 0);
     if (f < 0)
         return 0;
+#if LB_MYK
+    if (!bk_knobs_held() && my_hset()) {   /* (MY KEYS, SETTINGS, nothing down: a LATCH put on there holds nothing by itself) */
+        uint8_t h = kick_hold, x = kick_x2, b = kbrk_hold;
+        held_at(f)->turn(f, k - EN_K1, d);
+        kick_hold = h, kick_x2 = x, kbrk_hold = b;
+        return 1;
+    }
+#endif
     held_at(f)->turn(f, k - EN_K1, d);
     return 1;
 }

@@ -11,7 +11,7 @@ static const row_t ROW[ROWS + 1u] = {
     [R_TS] = {T_TRICKS, LB_FX2 ? B_ARP : B_HOME, 0, D_TS, 0, 1, LY_WAVE, 200},
 #endif
 #if LB_MYK
-    [R_MY] = {T_MYKEYS, B_HOME, 0, D_MY, 0, 2, LY_WAVE, 200},
+    [R_MY] = {T_MYKEYS, B_HOME, 0, D_MY, 0, 3, LY_WAVE, 200},   /* ASSIGN SETTINGS PERFORM */
 #endif
     [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
     [R_PL] = {T_BRKSEQ, B_HOME, 0, D_PL, 0, 1, LY_LIST, 50},
@@ -88,6 +88,7 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
 #if LB_MYK
     {R_MY, 0, PG_HOME, AT_(hkick), 3, AT_NO, 0},
     {R_MY, 1, PG_HOME, AT_(hkick), 4, AT_NO, 0},
+    {R_MY, 2, PG_HOME, AT_(hkick), 5, AT_NO, 0},
 #endif
     {R_ST, 0, PG_SPLIT, AT_NO, 0, AT_NO, 0},
     {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT_NO, 0},

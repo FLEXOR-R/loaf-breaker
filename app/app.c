@@ -1846,6 +1846,9 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
 static int32_t morph_i(int32_t a, int32_t b, uint32_t m) { return a + (b - a) * (int32_t)m / 100; }
 /* LOAF BREAKER: TER (the tenth black key), as SUB's DRIVE: the kick's TERROR off, whatever its amount (kept as it is),
  * or on again; the kick's own (selk_hi bit 4, with its memory: kx_put), saved */
+#if LB_MYK
+static int my_has(uint32_t f);           /* (a white key of MY KEYS does it) */
+#endif
 static int bk_has(uint32_t f)            /* (a black key of the layout in use does f; 0.9.71, FLEXOR: or a key's SEL
                                           * function (SEL BLACK, the REC key's too), or the REC key's own: DST, DRV, SUB
                                           * switch there as well, their lights following) */
@@ -1861,6 +1864,10 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
     for (j = 0; j < 13u; j++)
         if (b4_fn(j) == f + 1u)
             return 1;
+#endif
+#if LB_MYK
+    if (my_has(f))
+        return 1;
 #endif
     return 0;
 }
@@ -3138,6 +3145,17 @@ static uint32_t my_kick(uint32_t i);
 #define KFXM_END sizeof(kfxm_t)
 #endif
 static kfxm_t kfxm PLAT_POOL;
+#if LB_MYK
+#define MY_B 6u                          /* (ui/mykeys.c MY_BLACK: 1 + BKF_* from bit 3) */
+static int my_has(uint32_t f)
+{
+    uint32_t i;
+    for (i = 0; i < 16u; i++)
+        if ((kfxm.myk[i] & 0x3FFu) == ((f + 1u) << 3 | MY_B))
+            return 1;
+    return 0;
+}
+#endif
 #if LB_BK4
 static uint32_t b4_fn(uint32_t j) { return j < 13u && kfxm.bk4[j] <= BKF_N ? kfxm.bk4[j] : 0u; }
 #endif

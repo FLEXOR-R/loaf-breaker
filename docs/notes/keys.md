@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.
 - **KNOWN, NOT REPAIRED: A TRICK UNDER DOUBLE** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24): while DOUBLE (EFFECTS 2) plays the break twice as fast, its place goes on by two 16ths at once, and the strip can say a
   trick's beginning or end one 16th late (probe tkmiss). The eleven others of EFFECTS 2's first twelve, tried one by one, and the last four: nothing.
 - REC + PRESETS on BRK SEQ loads a ready one into the BP again (27 Dec 2026: brkseq-chaos.md, first entry).

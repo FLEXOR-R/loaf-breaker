@@ -450,6 +450,10 @@ static void rec_toggle(void)
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
 {
+#if LB_MYK
+    if (my_free())
+        return 0;
+#endif
     return ui.pad_focus >= 0 || ui.x2_focus || ui.kil_focus;
 }
 /* ------------------------------------------------ CONTROLLER (0.9.79, FLEXOR; app.c ctl_on says the protocol) --- */
@@ -1512,6 +1516,11 @@ static void input(void)
         home_dn = now;
         if (on != B_HOME) {
             home_in = now;
+#if LB_MYK
+            if (my_lk)                   /* (MY KEYS' PERFORM stands for PERFORM until HOME is pressed on it) */
+                pg_go(R_MY, PG_LEFT);
+            else
+#endif
             pg_go(pg_there(R_PF) ? R_PF : R_KK, PG_LEFT);
         } else {
             ui.home_hold = 1u;
@@ -1522,6 +1531,10 @@ static void input(void)
         ui.home_hold = 0u;
         if (ui.home_combo || now - home_in < 300u)
             ;                            /* (two presses in a hurry from another page: one) */
+#if LB_MYK
+        else if (my_out(now - home_dn >= 400u))
+            ;                            /* (MY KEYS' PERFORM: out of it, on ASSIGN; held, PERFORM) */
+#endif
         else if (now - home_dn >= 400u && pg_there(R_PF))
             pg_go(R_PF, PG_LEFT);
         else
@@ -2147,6 +2160,9 @@ static int32_t page_sk(uint32_t i)
 {
     static const uint8_t HS[3] = {SK_GATE, SK_BFLT, 18u};   /* (PERFORM: GATE, BRK FLT, DRUM FLT, then HOME K4's; KICKS its last two) */
     uint32_t r = pg_row();
+#if LB_MYK
+    if (!my_pf())
+#endif
     if (r != R_PF && (r != R_KK || i <= 1u))
         return -1;
     return i < 3u ? (int32_t)HS[i] : (int32_t)home_k4();
@@ -2695,7 +2711,7 @@ void app_frame(void)
     }
 #endif
     pg = &ROW[pg_row()];
-    scope_on = (uint8_t)(LB_NOBRK || (1u << D_PF | 1u << D_KK | 1u << D_KP | 1u << D_KO | 1u << D_FX | 1u << D_SP) >> pg->door & 1u ||
+    scope_on = (uint8_t)(LB_NOBRK || (1u << D_PF | 1u << D_KK | 1u << D_KP | 1u << D_KO | 1u << D_FX | 1u << D_SP) >> pg->door & 1u MY_WAVE ||
                          (ed_live_t && plat_ms() - ed_live_t < 1500u));   /* (the wave that scrolls, the live kick, an effect's: their work in
                                           * the render only where they show; 0.9.43: the editor's LIVE view) */
     if (pl_next != PL_SAME || (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0)) {   /* (POLY: a pattern asked, in at the bar's end; a BRK CHAIN's bars) */

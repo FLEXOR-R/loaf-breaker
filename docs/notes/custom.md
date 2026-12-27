@@ -2,6 +2,20 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **MY KEYS: BLACK KEYS, and the third part, PERFORM** (27 Dec 2026, VERSION 29, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "j'ai besoin rapidement d'une version ou je peux aussi mettre les black keys dans les my keys de la custom"; "après assign et
+  setting sur les onglets du bas, il y a un troisième onglet qui s'appelle perform, qui me permet d'avoir en fait les 4 knobs de perform au lieu d'avoir les réglages des différentes touches blanches"; "que je ne puisse en sortir que en appuyant sur Home ... il
+  faut que le knob algorithme puisse changer les breaks, que le knob select puisse avoir l'effet qu'il a d'habitude ... C'est l'équivalent de si j'étais sur le menu perform, mais avec les white keys changés par my keys"; "Quand j'aurai glissé sur ce mode-là,
+  et que j'y serai resté suffisamment longtemps, donc trouve un timing pertinent, je ne pourrai pas revenir sur les autres onglets en utilisant algorithme avant d'avoir appuyé sur Home").
+  - *BLACK KEYS*, K1 PAGE's last: K2 FUNCTION, ARP › KEYS' list in its order but ARP, NOTE and TRICK (each black key's own; EFFECTS and TRICKS are pages here; **NOTE has no way in yet**). The key is pressed as a black key is: input() asks `PAD_BIT(f)`, and
+    common.c `bkf_mask` answers for these keys too (`my_bkm`, `my_bf[16]`: what each white key pressed, kept for the pass its release is seen in). So LATCH, KIL's ways, X2's one-at-a-time and the picture held are the function's own, the same as on a black key;
+    `bk_has` counts them (a DST or an XSB switched off stays so with no black key left for it). Held on ASSIGN and SETTINGS, the knobs are the function's; SETTINGS shows those four with nothing held (held.c `held_nth`, `my_hset`: as while held, since a key's knob may turn another page's card and a door never calls a door). Changed under the hand: the old one goes on
+    until let go, the new one begins at the next press.
+  - *Lights and tiles*: violet, a black key between two white ones, its three letters, no line under. Lit while the function is on, out when off (not the 2 4 .. 16 of the others); blinks while held.
+  - *PERFORM*, ui.hkick 5: the cards, their turns and faders are home.c's; the picture the sixteen, taller. A second on it (`MY_STAY` 1000) and it stays (`my_lk`): the two others leave the row (`my_here`), so ALGORITHM is the break by page.c's own rule and the
+    chips go; the header says PERFORM, HOME: OUT. A detent past it within the second goes on to ASSIGN. SELECT is HOME's tabs, as on PERFORM in the BLACK, SEL + SELECT the tempo, PRESETS the pattern; it still stays when its tab comes back. From another button HOME
+    comes back to it, in PERFORM's place; HOME on it: out, on ASSIGN; HOME held 0.4 s: out, on PERFORM. Never kept past a power-off.
+  - *There* a white key's function never takes the knobs (`my_free`; a real black key held does), SEL + a key plays it, SEL + REC does nothing. SEL + HOME: PERFORM's long wave in place of the sixteen, for this part alone, kept (myk[17] bit 0).
+  - *Saved*: page 6 of the word, 1 + BKF_* from bit 3. An older BLACK reads those keys as empty. Scenario myperform; probes mybk, mylk.
 - **What a player of the BLACK is told of the kick's second round** (VERSION 27, 27 Dec 2026, `LB_KM3`; what FLEXOR kept of it on the listening page; how it works: kick-sound.md, first entry). All in EDIT, the KICK's tabs; a kick already saved plays as before:
   - *DIST, LAST*: LAST has two characters now, K2 TYPE: ROUND (the one you know), PULSE (the dirt breathes with the SUB, a breath a wave). K3 EVOLVE makes it move along the kick: right, TAIL, the hit stays as it is and LAST takes the tail; left, HIT, LAST on the hit alone, then the kick is itself again.
     The CLIP's PUSH and OUT are in PRESET, MORE, CLIP.

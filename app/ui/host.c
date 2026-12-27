@@ -480,7 +480,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             {"TRICKS", R_TS, 0, 0},
 #endif
 #if LB_MYK
-            {"MY_KEYS", R_MY, 0, 0}, {"MY_SET", R_MY, 1, 0},
+            {"MY_KEYS", R_MY, 0, 0}, {"MY_SET", R_MY, 1, 0}, {"MY_PERFORM", R_MY, 2, 0},
 #endif
 #if LB_FX2
             {"ARP2", R_OV2, 0, 0},
