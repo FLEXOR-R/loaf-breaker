@@ -142,6 +142,29 @@ int main(void)
             }
         say("REPEAT, ROLL UP over the bar: tempos with old sound", (float)bad, 0.0f);
     }
+    {   /* ECHO OUT at 3/16: the hit comes back every 3/16 of a bar (3/4 of a beat), at 1/4 every beat */
+        static const uint32_t D[] = {KP_3_16, KP_1_4, KP_1_8};
+        static const float T[] = {0.75f, 1.0f, 0.5f};
+        const float spb = (float)SR * 60.0f / 170.0f;
+        float worst = 0.0f;
+        for (k = 0u; k < 6u; k++) {
+            int i, h;
+            run(&(run_t){.bpm = 170.0f, .kind = KP_ECHO, .amt = 50u, .div = D[k % 3u], .stay = KP_STAY, .at = k < 3u ? 0.55f : 0.9f, .hold = 5.0f, .play = ONE});
+            for (h = 2; h <= 5; h++) {
+                const int due = beat[8] + (int)((float)h * T[k % 3u] * spb);
+                float w = 0.0f, x = (float)(SR / 10);
+                for (i = due - SR / 10; i < due + SR / 10; i++)
+                    w = fabsf(out[i]) > w ? fabsf(out[i]) : w;
+                for (i = due - SR / 10; i < due + SR / 10; i++)
+                    if (fabsf(out[i]) > 0.1f * w) {
+                        x = fabsf((float)(i - due));
+                        break;
+                    }
+                worst = x > worst ? x : worst;
+            }
+        }
+        say("ECHO OUT at 3/16, 1/4, 1/8: its echoes off their time, ms", worst / 44.1f, 2.5f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;

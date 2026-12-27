@@ -364,7 +364,7 @@ BRK_COLD static void piece(float spb)
             }
         }
         s.way = q;
-        e = kind == KP_ECHO && s.len == q ? (d - s.p0) % q : 0;   /* (where it falls in the beat) */
+        e = kind == KP_ECHO && s.len == q && (first || KP_48[s.key >> 16 & 15u] != 36u) ? (d - s.p0) % q : 0;   /* (where it falls in the beat; 3/16 goes round on its own) */
         e = e < FD || q - e < FD ? 0 : e;
         s.left = s.len - e;
         s.a = (float)wr(s.from + e);
