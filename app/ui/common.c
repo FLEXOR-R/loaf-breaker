@@ -1241,6 +1241,9 @@ static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "H
 #if LB_TRK
                                             , "TRK"
 #endif
+#if LB_MYK
+                                            , "MYK"
+#endif
                                             };
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
                                             "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP",
@@ -1256,6 +1259,9 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
 #endif
 #if LB_TRK
                                             , "TRICK"
+#endif
+#if LB_MYK
+                                            , "MY KEYS"
 #endif
                                             };
 static const char *const BKP_NAME[BKP_N] = {"LOAF 1", LB_CUSTOM ? "FLEXOR" : "FLEXOR 1", "YOURS", KY_LOAF, LB_CUSTOM ? "FLEXOR 2" : "FLEXOR"};

@@ -34,7 +34,7 @@ turn K2 12 10
 wait 60
 turn K3 19 10
 wait 60
-card K3 FUNCTION=KICKS_OFF
+card K3 FUNCTION=MY_KEYS
 turn K3 -19 10
 # stopped: nothing plays, it says so; held, it begins with PLAY; let go, over
 go PERFORM

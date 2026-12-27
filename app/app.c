@@ -278,6 +278,10 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_TRK,                          /* (27 Dec 2026, the CUSTOM BLACK's: a black key that plays one of TRICKS' eighteen, ui/tricks.c. Saved: dev's next
                                           * function takes the number after it) */
 #endif
+#if LB_MYK
+       BKF_MYK,                          /* (27 Dec 2026, the CUSTOM BLACK's, FLEXOR: "une black key qui s'appelle my keys, qui sert a changer les White
+                                          * keys en slice ou my keys en on off": GLO, SETUP's WHITE KEYS) */
+#endif
        BKF_N };   /* (20 Dec 2026,
                                           * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
                                           * j'ai mis sur le mid EQ": MEQ, as PEQ, the kick's MID EQ flat or back, its four

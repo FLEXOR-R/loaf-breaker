@@ -56,3 +56,33 @@ key w0 down
 wait 150
 expect mydn 0
 key w0 up
+# (FLEXOR: "une black key qui s'appelle my keys, qui sert a changer les White keys en slice ou my keys en on off") MYK, a press each
+bkput 6 MYK
+wait 100
+go PERFORM
+wait 100
+tapkey b5
+wait 100
+expect myall 1
+expect_msg MY KEYS
+key w0 down
+wait 100
+expect mydn 1
+key w0 up
+wait 100
+tapkey b5
+wait 100
+expect myall 0
+# a slice held while it is switched on: let go
+key w3 down
+wait 200
+tapkey b5
+wait 100
+key w3 up
+wait 200
+expect myall 1
+expect mydn 0
+shot mw_key.png
+go BLACK
+wait 200
+shot mw_grid.png

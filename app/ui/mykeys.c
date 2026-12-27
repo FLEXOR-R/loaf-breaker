@@ -68,9 +68,9 @@ static uint32_t my_first(uint32_t i)
     static const uint8_t E[8] = {OV_RISE, OV_CHOP, OV_LOFI, OV_LCUT, OV_REPEAT - 16, OV_RUSH - 16, OV_SCRATCH - 16, OV_ECHO - 16};
     return i < 4u ? MY_KICK | i << 3 : i < 8u ? MY_TRICK | tk_pack(ts_first(T[i - 4u])) << 3 : (i < 12u ? MY_FX : MY_FX2) | (uint32_t)E[i - 8u] << 3;
 }
-static int my_offer(uint32_t f)          /* (1 + BKF_*: a function there; not ARP, NOTE nor TRICK, each black key's own: the first and the last are pages here) */
+static int my_offer(uint32_t f)          /* (1 + BKF_*: a function there; not ARP, NOTE nor TRICK, each black key's own, nor MY KEYS, which would take itself away: the first and the last are pages here) */
 {
-    return f && f <= BKF_N && f != 1u + BKF_ARP && f != 1u + BKF_NTE && !KY_TRK(f);
+    return f && f <= BKF_N && f != 1u + BKF_ARP && f != 1u + BKF_NTE && f != 1u + BKF_MYK && !KY_TRK(f);
 }
 static uint32_t my_w(uint32_t i)
 {

@@ -361,6 +361,9 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
 #if LB_TRK
     , {PK_EFFECT, PK__, PK_START, PK__}  /* (27 Dec 2026: TRK's four are the TRICKS page's: ui/tricks.c) */
 #endif
+#if LB_MYK
+    , {PK__, PK__, PK__, PK__}           /* (MYK: a switch) */
+#endif
     };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
@@ -1551,6 +1554,10 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
 {
     if (f < BRK_NPADS)
         return (int)((st->pads >> f) & 1u) || roll_lit(f);
+#if LB_MYK
+    if (f == BKF_MYK)                    /* (the white keys MY KEYS' in place of the slices) */
+        return my_all();
+#endif
     if (f == BKF_ARP)
         return ovl_pad_on();
     if (f == BKF_KIL)

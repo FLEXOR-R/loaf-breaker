@@ -11,6 +11,9 @@
   - A page with its own white keys keeps them: KICKS, TRICKS, EFFECTS, EFFECTS 2, SPLIT's GRID, BRK SEQ, SEQ's steps, GLO's SYNC and SCREEN; EDIT stopped, keys 1 to 4 the
     drums (the others MY KEYS). Notes coming in by MIDI stay the slices.
   - The knobs stay the page's while a BLACK KEYS function is down on a white key (`my_free`, every page but MY KEYS). SEL picks a key without playing it on MY KEYS alone.
+  - *A black key too* (the same evening; FLEXOR: "Mets en place une black key qui s'appelle my keys, qui sert a changer les White keys en slice ou my keys en on off"): MYK,
+    `BKF_MYK`, the number after TRK's, the cell after it on ARP › KEYS, any of the four rows: a press each, lit while on, the same setting as GLO's (saved with it). Not offered
+    on a white key of MY KEYS. No layout has it: K3 puts it on a key.
   - Probe myall, scenario mywhite.
 - **A BREAK'S SNARES AND HATS AS DRUMS** (VERSION 30): drums.md, first entry.
 - **MY KEYS: BLACK KEYS, and the third part, PERFORM** (27 Dec 2026, VERSION 29, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "j'ai besoin rapidement d'une version ou je peux aussi mettre les black keys dans les my keys de la custom"; "après assign et

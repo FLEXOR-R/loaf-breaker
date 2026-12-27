@@ -1223,6 +1223,10 @@ static void input(void)
         app_say("PRE EQ", x->xoff & 2u ? "OFF" : "ON");
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
+#if LB_MYK
+    if (kdn & PAD_BIT(BKF_MYK))
+        my_all_put(!my_all());
+#endif
     if (kdn & PAD_BIT(BKF_MEQ)) {        /* (20 Dec 2026, FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout
                                           * rallumer"): MEQ, as PEQ, the kick's MID EQ flat or back, nothing changed */
         kick_px_t *x = kpx_at(set.kslot);

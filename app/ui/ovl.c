@@ -440,6 +440,9 @@ static const uint8_t KY_FN[] = {0u,
 #if LB_TRK
     1u + BKF_TRK,                        /* (BREAK's, its cell the first left after KICK's: its two rows are full) */
 #endif
+#if LB_MYK
+    1u + BKF_MYK,                        /* (the next cell) */
+#endif
 #if !LB_NOKICK
     1u + BKF_KIL, 1u + BKF_X2, 1u + BKF_X4, 1u + BKF_TRI,
 #if LB_KM2
@@ -451,7 +454,7 @@ static const uint8_t KY_FN[] = {0u,
     1u + BKF_SNR, 1u + BKF_HAT, 1u + BKF_CLP, 1u + BKF_KDR, 1u + BKF_KSN, 1u + BKF_KHH, 1u + BKF_KCP,
 #endif
 };
-enum { KY_N = sizeof KY_FN, KY_T = LB_TRK ? 21 : 0, KY_B = LB_NOBRK ? 2 : LB_TRK ? 21 : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
+enum { KY_N = sizeof KY_FN, KY_T = LB_TRK ? 21 : 0, KY_B = LB_NOBRK ? 2 : LB_TRK ? 21 + LB_MYK : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
        KY_OWN = 10 * KY_R - 3, KY_DY = 65 / KY_R };   /* (its rows; ITS OWN's cell, three wide; a row's height) */
 _Static_assert(KY_N == 1 + KY_B + KY_K + (LB_CUT_DRUMS ? 0 : 7), "the grid's three families");
 static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
@@ -459,11 +462,12 @@ static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
     , "DRUMS"
 #endif
     };                                   /* (a row's: the Studio's table 6) */
+#define KY_ODD(i) (KY_T && (i) - KY_T <= (uint32_t)LB_MYK)   /* (BREAK's TRK and MYK, after KICK's) */
 static uint32_t ky_cell(uint32_t i)      /* (KY_FN[i]'s: BREAK rows 0 and 1, KICK 2 and 3, DRUMS 4) */
 {
-    return !i ? KY_OWN : KY_T && i == KY_T ? 37u : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
+    return !i ? KY_OWN : KY_ODD(i) ? 37u + i - KY_T : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
 }
-static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
+static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c - 37u <= (uint32_t)LB_MYK) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
 #define O2_LAB(id, name, lab, ...) , lab
 #if LB_FX2                                /* (27 Dec 2026: three letters, no key's own: tools/words_check.py. The public's sixteen as they were) */
 static const char *const OV_A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
@@ -622,7 +626,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             for (i = 1; i < KY_N && KY_FN[i] != cur; i++)
                 ;
             if (cur && i < KY_N)
-                x = cv_text(x, 29, &FONT_XS, KY_FAM[KY_T && i == KY_T ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
+                x = cv_text(x, 29, &FONT_XS, KY_FAM[KY_ODD(i) ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
             f = ky_fn(p, s);
             if (!cur)
                 text_cat(t, KY_ITS ": ");
