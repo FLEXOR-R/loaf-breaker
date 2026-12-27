@@ -2793,9 +2793,15 @@ void app_frame(void)
     if (!ui.redraw)
         return;
 #if LB_TRICKS
-    static uint8_t late;                 /* (TRICKS: the keys and the cards never in one frame, too dear: one, then the other, turn about) */
-    late = pg_row() != R_TS || ui.shown != -1 || (ui.redraw & (RG_BLOCKS | RG_FOOT)) != (RG_BLOCKS | RG_FOOT) ? 0u : late == RG_FOOT ? RG_BLOCKS : RG_FOOT;
-    ui.redraw &= (uint8_t)~late;
+    static uint8_t turn = RG_WAVE;       /* (TRICKS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
+    uint8_t late = pg_row() == R_TS && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
+    if (late) {
+        do
+            turn = turn == RG_BLOCKS ? RG_FOOT : turn == RG_FOOT ? RG_WAVE : RG_BLOCKS;
+        while (!(late & turn));
+        late &= (uint8_t)~turn;
+        ui.redraw &= (uint8_t)~late;
+    }
 #endif
     if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
         ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */

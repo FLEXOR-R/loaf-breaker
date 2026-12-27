@@ -261,6 +261,24 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         printf("%s pix %s %s: %u pixels of %u apart\n", (n != 0u) != (m[0] == 'o') ? "FAIL" : "  ok", m, w, n, (y1 - y0) * 240u);
         return 1;
     }
+    if (!strcmp(cmd, "expect_ink")) {    /* expect_ink X Y AMB | HI | WHITE | BLACK | LINE: that pixel of the screen is the skin's colour of that name (27 Dec
+                                          * 2026); KEEP: noted, SAME: as it was noted */
+        static uint16_t was;
+        static const char *const N[5] = {"AMB", "HI", "WHITE", "BLACK", "LINE"};
+        const uint16_t c[5] = {C_AMB, C_HI, C_WHITE, C_BLACK, C_LINE};
+        char w[8] = "";
+        int x = 0, y = 0, i, ok;
+        uint16_t p;
+        sscanf(plat_host_line, " %*s %d %d %7s", &x, &y, w);
+        p = swap16(lc_fb[y % 240 * 240 + x % 240]);
+        ok = !strcmp(w, "KEEP") || (!strcmp(w, "SAME") && p == was);
+        for (i = 0; i < 5; i++)
+            ok |= !strcmp(w, N[i]) && p == c[i];
+        was = !strcmp(w, "KEEP") ? p : was;
+        host_fails += !ok;
+        printf("%s ink at %d,%d: %04x, wanted %s\n", ok ? "  ok" : "FAIL", x, y, p, w);
+        return 1;
+    }
     if (!strcmp(cmd, "expect_lum")) {    /* expect_lum X Y X2 Y2 MIN: the screen's two pixels at least MIN apart in
                                           * brightness (0..255), so that one is told from the other at a glance (24 Dec
                                           * 2026: a key's tile, its kicks and the 16ths without one, in any skin) */

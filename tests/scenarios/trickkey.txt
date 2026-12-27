@@ -78,7 +78,7 @@ wait 300
 expect tkon 8
 key w7 up
 wait 1100
-# (LAB, 27 Dec 2026: the white key is ONCE: it plays whole, then the one still held)
+# (27 Dec 2026: the white key is ONCE: it plays whole, then the one still held)
 expect tkon 17
 key b0 up
 wait 100

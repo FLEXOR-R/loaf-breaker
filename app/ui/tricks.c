@@ -4,8 +4,10 @@
  * peux mettre un tape stop, sur l'autre un drill burst ... et les régler individuellement"): each white key a little effect on the break (dsp brk.h
  * BRK_TRICK), the kick playing on. The key in hand, the one pressed last, has the four knobs, held or not: K1 EFFECT, K2 its own setting, K3 START,
  * K4 PLAYS. (The same day, FLEXOR: "le paramètre par défaut c'est [ONCE dans PLAYS] ... une des options pour que ... ça se déclenche à la fin du
- * break": ONCE to start, START's BAR END and BREAK END, the FILL's LANDS.) One is heard at a time: the key pressed last, then the highest still held, then the latched one. (Part of app.c's unity: included by
- * main.c; LB_TRICKS, the CUSTOMs' alone) */
+ * break": ONCE to start, START's BAR END and BREAK END, the FILL's LANDS.) One is heard at a time: the key pressed last, then the highest still held, then
+ * the latched one. (27 Dec 2026, FLEXOR: "réfléchi a comment améliorer la page des tricks") What a trick is, where it will land, when it is over, read from a
+ * metre away: ts_strip and ts_draw; one step past the sixteen, ALL KEYS: START and PLAYS of all, and KICK. (Part of app.c's unity: included by main.c;
+ * LB_TRICKS, the CUSTOMs' alone) */
 
 #define TS_RSV 0u                        /* kx2.rsv: TS_TAG, then 12 bits a key: effect | setting << 5 | START's low bits << 8 | PLAYS << 10; then a bit
                                           * a key, START's third (bit 12 here), [25..26]. TS_OLD, VERSION 14 and 15's: without it, HELD to start. SEL WHITE's old bytes,
@@ -208,7 +210,7 @@ static const char *ts_kname(uint32_t i, uint32_t k)   /* key i's four, the page'
     uint32_t q = ts_kind(ts_cfg(i) & 31u);
     return !k ? "EFFECT" : k == 1u ? (q < 5u ? TS_SET[q] : 0) : k == 2u ? "START" : "PLAYS";
 }
-static const char *ts_name(uint32_t p, uint32_t k) { (void)p; return ts_last > 15 && k < 2u ? (k ? "KICK" : 0) : ts_kname((uint32_t)ts_last, k); }
+static const char *ts_name(uint32_t p, uint32_t k) { (void)p; return ts_last > 15 && k < 2u ? (k && LB_TRK ? "KICK" : 0) : ts_kname((uint32_t)ts_last, k); }
 static void ts_kvalue(uint32_t i, uint32_t k, char *t)
 {
     uint32_t c = ts_cfg(i), q = ts_kind(c & 31u);
@@ -276,9 +278,9 @@ static void ts_turn(uint32_t p, uint32_t k, int32_t d)
         ts_kturn((uint32_t)ts_last, k, d);
         return;
     }
-    if (!k)
+    if (k < 1u + !LB_TRK)
         return;
-    if (k == 1u) {
+    if (k == 1u) {                       /* (dsp/fx2_hits.h kx_hits) */
         kx2.rsv[TS_KRSV] = kx2.rsv[TS_KRSV + 1u] = d > 0 ? 0xFFu : 0u;
         changed();
         app_say("KICK", d > 0 ? "OUT UNDER A TRICK" : "PLAYS ON");
@@ -370,19 +372,19 @@ static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way 
                                           * heard, or waiting, blinks */
 {
     int32_t n, h = ts_on(&n);
-    uint32_t m = 0x5555FFFFu, dark = plat_ms() / 62u & 1u;
+    uint32_t m = 0x5555FFFFu, up = plat_ms() / 62u & 1u;
     kk_ref = 0xAAAAu;
     if (h < 0)
-        dark = st->bar16 >= 0 ? (uint32_t)st->bar16 >> 1 & 1u : 0u;   /* (it waits: on the beat; heard: fast) */
+        up = st->bar16 >= 0 ? (uint32_t)st->bar16 >> 1 & 1u : 0u;   /* (it waits: on the beat; heard: fast) */
     h = h >= 0 ? h : n;
     if (h >= 0 && h < 16) {
         kk_act = (int8_t)h;
-        m = (m & ~((1u << 16) << h)) | 1u << h | (dark ? 0u : (1u << 16) << h);
+        m = (m & ~((1u << 16) << h)) | 1u << h | (up ? 0u : (1u << 16) << h);
     }
     return m;
 }
-/* THE STAGE (LAB, 27 Dec 2026): what a trick is, read from a metre away. Its sign is one picture in three sizes: on its key, in its place in the break,
- * and, heard, over the whole strip. Eleven bars, each its bottom (low four bits) and its top (high four), of ten */
+/* A trick's sign, the same on its key, in its place in the break and, while it goes on, over the whole strip: eleven bars, each its bottom (low four
+ * bits) and its top (high four), of ten */
 static const uint8_t TS_SIGN[BRK_TK_N - 1u][11] = {
     {0x30, 0x00, 0x40, 0x00, 0x60, 0x00, 0x80, 0x80, 0x00, 0xA0, 0xA0},   /* SNARE RUSH: harder, closer */
     {0x50, 0x50, 0x50, 0x00, 0x50, 0x50, 0x00, 0x50, 0x00, 0x50, 0x50},   /* KICK RUSH: low, closer and closer */
@@ -417,8 +419,8 @@ static void ts_sign(uint32_t e, int32_t x, int32_t w, int32_t yb, int32_t H, int
             cv_rect(a, yb - hi, z - a, hi - lo, ink);
     }
 }
-static uint16_t ts_half(uint16_t c) { return (uint16_t)(c >> 1 & 0x7BEFu); }
-/* where word w plays in the loop of N 16ths: from its first 16th to the one after its last; how: 0 in hand, 1 waiting, 2 heard; s the 16th now */
+/* where word w plays in the loop of N 16ths: from its first 16th to the one after its last (brk.c tk_now's rule: one changes, so does the other); how: 0 in
+ * hand, 1 waiting, 2 heard; s the 16th now, -1 stopped */
 static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa, int32_t *pz)
 {
     uint32_t q, g = w >> 14 & 31u;
@@ -428,26 +430,38 @@ static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa
     else if (end) {
         int32_t b = g == BRK_TK_LOOPEND ? N : 16;
         z = t / b * b + b;
-        if (z - t < l && z - t < 2)      /* (too late for this one: brk.c tk_now) */
+        if (z - t < l && z - t < 2)      /* (too late for this one) */
             z = z % N + b, t = 0;
         *pa = z - l > t ? z - l : t;     /* (pressed inside its place: what is left of it) */
         *pz = z;
         return;
     } else
-        a = (s / (int32_t)g + 1) * (int32_t)g % N;
+        a = (t + (int32_t)g - 1) / (int32_t)g * (int32_t)g % N;
     *pa = a;
     *pz = (w & 255u) >= BRK_TK_REV && !end && !(w >> 8 & 63u) ? (a & ~15) + 16 : a + l;   /* (REVERSE to DUB: to the bar's end) */
 }
+/* THE STRIP, in the wave's 44 rows, one scale whatever is heard: the break's loop, the white line where it is. At rest the break and, where START is an
+ * end, two rules over the place of the key in hand; a knob turned, that place in white with its sign. It comes: from the line to its place in the skin's
+ * amber, a block a beat, its place solid; heard, that same block lit, dark behind the line; the whole strip if it goes on */
+#ifdef PLAT_HOST
+static int32_t ts_said_at = -1, ts_seen, ts_miss;
+#endif
 static void ts_strip(const brk_status_t *st)
 {
-    int32_t N = (int32_t)pat_len(), s = st->step < 0 ? 0 : st->step, a = 0, z = 0, x, k,
-            ph = st->step < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = (s * 240 + ph) / N;
+    int32_t N = (int32_t)pat_len(), s = st->step < N ? st->step : N - 1, a = 0, z = 0, x, k,   /* (a shorter break just come: its step not yet) */
+            ph = st->step < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = ((s < 0 ? 0 : s) * 240 + ph) / N;
     uint32_t nw, w = brk_trick_on(&nw), how = w ? 2u : nw ? 1u : 0u, e;
     int hot = !how && ts_last < 16 && (int32_t)(ts_hot - plat_ms()) > 0;   /* (a knob or ALGORITHM just turned) */
     w = w ? w : nw ? nw : ts_last > 15 ? 0u : ts_word((uint32_t)ts_last);
     e = w & 255u;
     if (w)
         ts_place(w, how, s, N, &a, &z);
+#ifdef PLAT_HOST
+    if (how == 2u && ts_said_at >= 0)    /* (heard: where the strip said it would be? probes tkseen, tkmiss) */
+        ts_seen++, ts_miss += (a + N) % N != ts_said_at;
+    ts_said_at = how == 1u ? a % N : -1;
+    ts_miss += how && (z <= a || (how == 1u && (a < 0 || a >= N || (z > N && (w >> 14 & 31u) >= BRK_TK_BAREND))));   /* (on the grid: past the loop's end, cut there) */
+#endif
     if (how == 2u && !(w >> 19 & 1u || (w >> 14 & 31u) >= BRK_TK_BAREND))
         a = 0, z = N, how = 3u;          /* (HELD, LATCH on the grid: it goes on, the whole strip) */
     a = a * 240 / N;
@@ -458,7 +472,7 @@ static void ts_strip(const brk_status_t *st)
             int32_t x0 = k * 960 / N, x1 = (k + 1) * 960 / N - 4;
             for (x = x0; x < x1; x++)
                 if (a > now ? x >= now && x < a : x >= now || x < a) {
-                    cv_rect(x, 0, (a > now && a < x1 ? a : x1) - x, 44, ts_half(C_AMB));
+                    cv_rect(x, 0, (a > now && a < x1 ? a : x1) - x, 44, (uint16_t)(C_AMB >> 1 & 0x7BEFu));   /* (half as bright) */
                     break;
                 }
         }
@@ -496,8 +510,9 @@ static uint16_t ts_fam(uint32_t e)       /* a colour a family, BRK SEQ's: hits, 
 {
     return e <= BRK_TK_LOOP ? DR_COL[1] : e <= BRK_TK_STOP ? DR_COL[2] : e <= BRK_TK_78 ? DR_COL[0] : RGB(120, 220, 110);
 }
-/* the picture: the sixteen white keys, eight by two: a sign in its family's colour, its four letters, under them a
- * mark at the right if it ends with the break, in the middle too with the bar; coming, its key purple, heard orange, the others as they were */
+/* the picture: the sixteen white keys, eight by two, 2 4 .. 16 on a lighter ground, as their lights (FLEXOR, 26 Dec 2026): a sign in its family's colour, the
+ * three letters a TRK black key has, under them a mark at the right if it ends with the break, one in the middle too with the bar; H, L: HELD, LATCH. Coming,
+ * its ground the skin's amber, heard its lit one, the others as they were; in hand (ALL KEYS: the sixteen) white round it */
 static void ts_draw(const brk_status_t *st, uint32_t now)
 {
     uint32_t nw, hw = brk_trick_on(&nw), band, i;
@@ -508,14 +523,16 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             int32_t x = 1 + (int32_t)(i & 7u) * 30;
             uint32_t c = ts_cfg(i), g = ts_start(c);
-            int lit = h == (int32_t)i, on = lit || n == (int32_t)i, sel = (ts_last == (int8_t)i || ts_last > 15);
+            int lit = h == (int32_t)i, on = lit || n == (int32_t)i, sel = ts_last == (int8_t)i || ts_last > 15;
             uint32_t e = lit ? hw & 255u : c & 31u;   /* (heard: what it is, a knob turned since or not) */
             uint16_t gr = lit ? C_HI : on ? C_AMB : i & 1u ? C_LINE : C_BLACK, ink = on ? C_BLACK : ts_fam(e),
                      wh = on ? C_BLACK : C_WHITE;
-            cv_rect(x, 0, 28, 50, sel ? C_WHITE : gr);
-            cv_rect(x + 2, 2, 24, 46, gr);
+            if (sel || gr)
+                cv_rect(x, 0, 28, 50, sel ? C_WHITE : gr);
+            if (sel)
+                cv_rect(x + 2, 2, 24, 46, gr);
             ts_sign(e, x + 3, 22, 27, 24, 0, 240, ink);
-            text_in(x + 1, 28, 26, 11, TK_LAB[e - 1u], wh, 0, 0);
+            text_in(x + 1, 27, 26, 13, TK_LAB[e - 1u], wh, 1, 0);
             if (g > 3u)                  /* (it ends with the break: a mark at the right; with the bar: one in the middle too) */
                 cv_rect(x + 20, 41, 5, 4, wh);
             if (g == 4u)
@@ -529,7 +546,8 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
 static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value, .turn = ts_turn, .algo = ts_algo, .white = ts_white, .lit = ts_lit,
     .draw = ts_draw};
 #ifdef PLAT_HOST
-static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's; tkfx its effect (BRK_TK_*) */
+static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's; tkfx its effect (BRK_TK_*);
+                                          * tkseen: how many were seen to come on the strip, tkmiss: heard elsewhere than it said, or drawn past its edge */
 {
     int32_t n, h = ts_on(&n);
     if (!strcmp(name, "tkon"))
@@ -538,6 +556,10 @@ static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext
         *v = n + 1;
     else if (!strcmp(name, "tkfx"))
         *v = h < 0 ? 0 : (int)(ts_cfg((uint32_t)h) & 31u);
+    else if (!strcmp(name, "tkseen"))
+        *v = (int)ts_seen;
+    else if (!strcmp(name, "tkmiss"))
+        *v = (int)ts_miss;
     else
         return 0;
     return 1;

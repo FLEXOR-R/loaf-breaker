@@ -156,7 +156,7 @@ expect tknext 0
 expect tkon 0
 tap PLAY
 wait 300
-# (LAB, 27 Dec 2026) pressed again while it waits: it goes out, nothing plays
+# (27 Dec 2026) pressed again while it waits: it goes out, nothing plays
 tap PLAY
 wait 200
 key w4 down
@@ -329,7 +329,7 @@ turn ALGO -7 60
 wait 60
 card K1 EFFECT=SNARE_RUSH
 card K2 LENGTH=AUTO
-# (LAB, 27 Dec 2026) ALL, one before key 1: START and PLAYS of the sixteen, each from where it is; a key in hand again: its own
+# (27 Dec 2026) ALL KEYS, one before key 1: START and PLAYS of the sixteen, each from where it is; a key in hand again: its own
 turn ALGO -1 60
 wait 60
 expect_msg ALL KEYS / TOGETHER
@@ -368,3 +368,208 @@ wait 60
 card K1 EFFECT=DRILL_BURST
 card K3 START=BREAK_END
 card K4 PLAYS=HELD
+# (27 Dec 2026) THE STRIP and the keys, at a point: key 5 PITCH RISE, BREAK END, its place the strip's last quarter (x 180 to 239); 170 BPM, a 16th 88 ms, the break
+# 2.82 s. tkmiss: heard elsewhere than the strip said, or drawn past its edge. A knob turned: its place in white, 1.2 s; then two rules over it
+turn ALGO 17 60
+turn K3 -6 60
+key w4 down
+wait 40
+key w4 up
+turn K4 1 60
+turn K3 6 60
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K3 START=BREAK_END
+card K4 PLAYS=ONCE
+expect_ink 238 46 WHITE
+expect_ink 238 70 WHITE
+wait 1500
+expect_ink 238 45 WHITE
+expect_ink 238 56 KEEP
+expect_ink 7 101 KEEP
+tap PLAY
+wait 200
+key w4 down
+wait 40
+key w4 up
+wait 60
+# it comes: its place and its key amber, no white; the other keys as they were
+expect tknext 5
+expect_ink 238 86 AMB
+expect_ink 121 135 WHITE
+expect_ink 145 128 AMB
+expect_ink 7 101 SAME
+wait 1950
+expect tkon 5
+expect_ink 238 86 HI
+expect_ink 145 128 HI
+expect_ink 7 101 SAME
+wait 700
+expect tkon 0
+# late: some 0.35 s before the 1 (4 16ths left): what is left of it, over on the 1; 0.1 s before it: at the next end
+tap PLAY
+wait 400
+tap PLAY
+wait 2400
+key w4 down
+wait 40
+key w4 up
+wait 160
+expect tkon 5
+wait 400
+expect tkon 0
+expect tknext 0
+tap PLAY
+wait 400
+tap PLAY
+wait 2690
+key w4 down
+wait 40
+key w4 up
+wait 300
+expect tkon 0
+expect tknext 5
+wait 2100
+expect tkon 5
+wait 600
+expect tkon 0
+# LATCH with an end: at two ends in a row, the break plain between them, nothing once it is off
+turn K4 1 60
+wait 60
+card K4 PLAYS=LATCH
+tap PLAY
+wait 400
+tap PLAY
+wait 200
+key w4 down
+wait 40
+key w4 up
+wait 2100
+expect tkon 5
+wait 700
+expect tkon 0
+expect tknext 5
+wait 2100
+expect tkon 5
+key w4 down
+wait 40
+key w4 up
+wait 100
+expect_msg PITCH RISE / OFF
+expect tkon 0
+wait 2900
+expect tkon 0
+turn K4 -1 60
+# pressed again while it waits: OFF at BAR and BAR END as at BREAK END; at 1/16 two quick presses are two
+turn K3 -2 60
+wait 60
+card K3 START=BAR
+tap PLAY
+wait 400
+tap PLAY
+wait 200
+key w4 down
+wait 40
+key w4 up
+wait 60
+expect tknext 5
+key w4 down
+wait 40
+key w4 up
+wait 60
+expect_msg PITCH RISE / OFF
+expect tknext 0
+wait 1500
+expect tkon 0
+turn K3 1 60
+wait 60
+card K3 START=BAR_END
+tap PLAY
+wait 400
+tap PLAY
+wait 200
+key w4 down
+wait 40
+key w4 up
+wait 60
+expect tknext 5
+key w4 down
+wait 40
+key w4 up
+wait 60
+expect_msg PITCH RISE / OFF
+expect tknext 0
+wait 1500
+expect tkon 0
+turn K3 -4 60
+wait 60
+card K3 START=1/16
+key w4 down
+wait 20
+key w4 up
+wait 10
+key w4 down
+wait 20
+key w4 up
+wait 150
+expect tkon 5
+wait 900
+expect tkon 0
+expect tkmiss 0
+# where the loop isn't plain: SPLIT, BREAK TIME's three: heard where the strip said, never past its edge
+turn K3 5 60
+wait 60
+card K3 START=BREAK_END
+go SPLIT
+wait 200
+turn K1 1 10
+go TRICKS
+wait 300
+key w4 down
+wait 40
+key w4 up
+wait 5700
+expect tkon 0
+expect tkmiss 0
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+expect bhalf 1
+key w4 down
+wait 40
+key w4 up
+wait 3000
+shot tricks_half.png
+wait 8000
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+expect bhalf 3
+key w4 down
+wait 40
+key w4 up
+wait 11000
+expect tkon 0
+expect tkmiss 0
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+key w4 down
+wait 40
+key w4 up
+wait 5700
+expect tkon 0
+expect tkmiss 0
+expect tkseen >9

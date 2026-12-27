@@ -17,6 +17,7 @@ static uint32_t plen = 72993u, prate = 22050u, pbpm = 14500u;
 static brk_break_t bk;
 static float a[LEN], b[LEN];
 static uint32_t on_at, off_at;           /* (samples: when the engine said it began, was over) */
+static uint32_t own_roles;               /* (mk: the roles given, not heard) */
 static uint32_t ev[16], nev;             /* (each time it began, each time it was over) */
 
 static void mk(void)
@@ -26,6 +27,8 @@ static void mk(void)
     for (i = 0; i <= 16u; i++)
         bk.slice[i] = plen * i / 16u;
     brk_auto_roles(&bk);
+    for (i = 0; own_roles && i < 16u; i++)   /* (kicks and hats, one snare heard as a kick too, one that is a snare alone) */
+        bk.roles[i] = (uint8_t)(i & 1u ? 1u << BRK_ROLE_HAT : 1u << BRK_ROLE_KICK | (i == 4u || i == 14u ? 1u << BRK_ROLE_SNARE : 0u)) & (i == 14u ? (uint8_t)~(1u << BRK_ROLE_KICK) : 255u);
 }
 static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bars, the key down and up at those samples */
 {
@@ -102,6 +105,7 @@ int main(int argc, char **argv)
             float g = expf(-(float)q / (s & 1u ? 400.0f : 1500.0f)), n = (float)(int32_t)((i * 1103515245u + 12345u) >> 16 & 0x7FFFu) / 16384.0f - 1.0f;
             pcm[i] = (int16_t)(12000.0f * g * (s & 1u ? n : s & 2u ? 0.6f * n + 0.4f * sinf((float)q * 0.05f) : sinf((float)q * 0.02f)));
         }
+    uint32_t gaps = 0u;
     run(a, 0u, 0u, 0u);
     for (e = 1; e < BRK_TK_N; e++) {
         uint32_t d, end;
@@ -173,6 +177,33 @@ int main(int argc, char **argv)
             CHECK((int)ev[j] - at < 600 && (int)ev[j] - at > -600, "HELD, %s END: event %u (%d samples)", i ? "BREAK" : "BAR", j, (int)ev[j] - at);
         }
         CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "HELD, %s END: no click", i ? "BREAK" : "BAR");
+    }
+    run(b, BRK_TRICK(BRK_TK_CHOP, 0u, BRK_TK_LOOPEND, 1u, 1u), N16 * 3u, N16 * 3u + 2000u);   /* GATE CHOP, AUTO, at the BREAK's END: cut a 16th in two (it was the break itself) */
+    for (i = 24; i < 32u; i += 2u) {
+        float was = rms(a, i * N16 + N16 / 2u, N16 * 3u / 2u), is = rms(b, i * N16 + N16 / 2u, N16 * 3u / 2u);
+        gaps += is < 0.7f * was;
+    }
+    CHECK(gaps >= 3u, "GATE CHOP at the BREAK's END: heard as cuts (%u 8ths of 4 plainly lower)", gaps);
+    own_roles = 1u;                      /* SNARE RUSH: the break's snare, not the slice that is a kick too */
+    {
+        static float k[LEN];
+        run(k, BRK_TRICK(BRK_TK_KRUSH, 0u, 4u, 1u, 1u), press, press + 2000u);
+        run(b, BRK_TRICK(BRK_TK_SRUSH, 0u, 4u, 1u, 1u), press, press + 2000u);
+        for (i = 0; i < LEN; i++)
+            k[i] -= b[i];
+        CHECK(rms(k, beat, N16 * 4u) > 0.3f * rms(b, beat, N16 * 4u), "SNARE RUSH isn't KICK RUSH");
+    }
+    own_roles = 0u;
+    for (i = 0; i < plen; i++)           /* OCTAVES: a hit an octave down, the next one up: on a break that is one note, counted */
+        pcm[i] = (int16_t)(12000.0f * sinf((float)i * 6000.0f / (float)plen));
+    run(a, 0u, 0u, 0u);
+    run(b, BRK_TRICK(BRK_TK_OCT, 0u, 4u, 1u, 1u), press, press + 2000u);
+    for (i = 0; i < 2u; i++) {
+        uint32_t f0 = beat + i * 2u * N16 + 1000u, j, dry = 0u, wet = 0u;
+        for (j = f0; j < f0 + N16; j++)
+            dry += (a[j] < 0.0f) != (a[j - 1u] < 0.0f), wet += (b[j] < 0.0f) != (b[j - 1u] < 0.0f);
+        CHECK(i ? wet * 10u > dry * 17u && wet * 10u < dry * 23u : wet * 10u > dry * 4u && wet * 10u < dry * 6u, "OCTAVES, 8th %u: %u crossings against %u, wanted %s", i, wet, dry,
+              i ? "twice" : "half");
     }
     printf("test_tricks: %d of %d\n", checks - fails, checks);
     return fails != 0;

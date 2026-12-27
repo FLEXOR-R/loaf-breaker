@@ -46,16 +46,14 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
             }
     }
 #endif
+    seen = kick_hits();
 #if LB_TRICKS
-    {                                    /* (HOME > TRICKS, KICK OUT: no kick and no tail under the page's trick, till the next hit after it) */
-        uint32_t nx, w = brk_trick_on(&nx);
-        if (w && !(w >> 31) && ts_kick(w >> 20 & 15u)) {
-            n = 0u;
-            kx.shut |= !kx.one;
-        }
+    i = brk_trick_on(&k);
+    if (i && !(i >> 31) && ts_kick(i >> 20 & 15u)) {   /* (HOME > TRICKS, KICK OUT: no kick, no tail under a white key's trick, till the next hit after it) */
+        n = 0u;
+        kx.shut |= !kx.one;
     }
 #endif
-    seen = kick_hits();
     for (i = 0u; i < kp_ne; i++) {
         kx.ix = kp_ix[i] & 15u;
         one |= !kx.ix;                   /* (the 1 is in this block) */
