@@ -10,6 +10,9 @@ static const row_t ROW[ROWS + 1u] = {
 #if LB_TRICKS
     [R_TS] = {T_TRICKS, B_HOME, 0, D_TS, 0, 1, LY_WAVE, 200},
 #endif
+#if LB_MYK
+    [R_MY] = {T_MYKEYS, B_HOME, 0, D_MY, 0, 2, LY_WAVE, 200},
+#endif
     [R_ST] = {T_SPLIT, B_HOME, 0, D_ST, 0, 1, LY_WAVE, 200},
     [R_PL] = {T_BRKSEQ, B_HOME, 0, D_PL, 0, 1, LY_LIST, 50},
     [R_CH] = {T_CHAOS, B_HOME, 0, D_CH, 0, 4, LY_WAVE, 200},   /* HOW MUCH, WHERE, FILL, GENERATOR */
@@ -65,6 +68,9 @@ static const page_t *const DOOR[DOORS] = {
 #if LB_TRICKS
     [D_TS] = &TS_DOOR,
 #endif
+#if LB_MYK
+    [D_MY] = &MY_DOOR,
+#endif
     [D_RS] = &RS_DOOR, [D_KO] = &KO_DOOR,
 };
 
@@ -78,6 +84,10 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_KK, 0, PG_HOME, AT_(hkick), 1, AT_NO, 0},
 #if LB_TRICKS
     {R_TS, 0, PG_HOME, AT_(hkick), 2, AT_NO, 0},
+#endif
+#if LB_MYK
+    {R_MY, 0, PG_HOME, AT_(hkick), 3, AT_NO, 0},
+    {R_MY, 1, PG_HOME, AT_(hkick), 4, AT_NO, 0},
 #endif
     {R_ST, 0, PG_SPLIT, AT_NO, 0, AT_NO, 0},
     {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT_NO, 0},

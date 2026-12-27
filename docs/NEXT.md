@@ -1,3 +1,4 @@
 <!-- What the next release adds, in a few lines for the players: the release workflow (loaf.yml) puts it at the top of
 the release's notes. Emptied (this comment kept) once the release is out. -->
 - **More room for the heaviest kicks**: SPACE's echo and reverb no longer weigh on the kick, so OVERLOAD comes later. The sound is the same.
+- **PERFORM's and KICKS' scrolling waveform fills its place**, whatever the level of your mix.

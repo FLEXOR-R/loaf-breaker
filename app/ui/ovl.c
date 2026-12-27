@@ -14,6 +14,9 @@ static uint32_t ovl_pad_bits(void)       /* the ARP keys' effects on (0.9.45: ea
     for (j = 0; j < 11u; j++)
         if (arpk_on(j))
             m |= 1u << arpk_fx(j);
+#if LB_MYK
+    m |= my_fxbits(0u);                  /* (HOME › MY KEYS') */
+#endif
     return m;
 }
 static void ovl_push(void)
@@ -35,6 +38,9 @@ static void ovl_push(void)
         uint32_t j, lat = ovl_latched;   /* (latched: it does not land by itself) */
         for (j = 0; j < 11u; j++)
             lat |= arp_lat >> j & 1u ? 1u << arpk_fx(j) : 0u;
+#if LB_MYK
+        lat |= my_fxbits(1u);
+#endif
         o2_line(on, lat);
     }
     ovl_set(on, a, set.ovl_rate, set.ovl_sweep);
@@ -67,6 +73,10 @@ static void ov_poll(void)                /* (each pass) RUSH, BACKSPIN latched p
     static uint32_t was;
     uint32_t h = ov_heard(), m = OVL_ONCE & ~h, j, n = ovl_latched & m;
     ovl_latched &= ~m;
+#if LB_MYK
+    n |= my_fxbits(1u) & m;
+    my_once(m);
+#endif
     for (j = 0; j < 11u; j++)
         if (arp_lat >> j & 1u && m >> arpk_fx(j) & 1u) {
             arp_lat &= (uint16_t)~(1u << j);
@@ -446,21 +456,22 @@ static uint32_t ky_cell(uint32_t i)      /* (KY_FN[i]'s: BREAK rows 0 and 1, KIC
     return !i ? KY_OWN : KY_T && i == KY_T ? 37u : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
 }
 static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
-static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
-{
 #define O2_LAB(id, name, lab, ...) , lab
 #if LB_FX2                                /* (27 Dec 2026: three letters, no key's own: tools/words_check.py. The public's sixteen as they were) */
-    static const char *const A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
-                                         OVL2_LIST(O2_LAB)};
-#else
-    static const char *const A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
+static const char *const OV_A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
+                                     OVL2_LIST(O2_LAB)};
+#endif
+static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
+{
+#if !LB_FX2
+    static const char *const OV_A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
                                          "OCT", "SMSH", "LCUT" OVL2_LIST(O2_LAB)};
 #endif
 #if LB_TRK
     if (f == BKF_TRK && j < 11u)         /* (a TRK key its trick) */
         return TK_LAB[tkk_fx(j) - 1u];
 #endif
-    return f == BKF_ARP && j < 11u ? A[arpk_fx(j)] : BKF_NAME[f];
+    return f == BKF_ARP && j < 11u ? OV_A[arpk_fx(j)] : BKF_NAME[f];
 }
 static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide; the public's four letters a pixel from its sides) */
 {

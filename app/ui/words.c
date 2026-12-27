@@ -7,6 +7,7 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 #define T_PERFORM "PERFORM"
 #define T_KICKS "KICKS"
 #define T_TRICKS "TRICKS"
+#define T_MYKEYS "MY KEYS"
 #define T_KICK "KICK"
 #define T_SPLIT "SPLIT"
 #define T_BRKSEQ "BRK SEQ"
@@ -51,6 +52,9 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 #if LB_TRICKS
 static const char *const TS_SAY[1] = {"PRESS A KEY: A TRICK ON THE BREAK"};
+#if LB_MYK
+static const char *const MY_SAY[2] = {"EACH WHITE KEY WHAT YOU WANT", "THE KEY IN HAND, ALL IT HAS"}, *const MY_PART[2] = {"ASSIGN", "SETTINGS"};
+#endif
 /* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): three letters, none an ARP effect's (ui/ovl.c bk_nm) nor a key's own
  * function's (ui/common.c BKF_NAME: the REV key and the REVERSE trick are two things) */
 static const char *const TK_LAB[BRK_TK_N - 1u] = {"SRS", "KRS", "DRI", "LOP", "PUP", "PDN", "OCS", "STO", "CUT", "STA", "RSN", "7/8", "SHU", "RVS", "FZE", "SLO",

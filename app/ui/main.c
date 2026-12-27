@@ -444,6 +444,9 @@ static void rec_toggle(void)
 #if LB_TRICKS
 #include "tricks.c"                      /* (HOME's TRICKS) */
 #endif
+#if LB_MYK
+#include "mykeys.c"                      /* (HOME's MY KEYS) */
+#endif
 static int bk_knobs_held(void)           /* (0.9.57, FLEXOR: a black key held whose effect has knobs: they win over
                                           * SEL + K1-K4, on the foot and on the knobs) */
 {
@@ -969,6 +972,9 @@ static void input(void)
         if (kup >> WK[i] & 1u)
             brk_key((int)i, 0);
     }
+#if LB_MYK
+    my_poll(keys);
+#endif
     kick_keys_poll(keys);
 #if LB_TRICKS
     ts_poll(keys);
@@ -2006,6 +2012,9 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
 #if LB_TRICKS
             lit |= (uint32_t)(i == R_TS && ts_alive()) << n;
 #endif
+#if LB_MYK
+            lit |= (uint32_t)(i == R_MY && my_alive()) << n;
+#endif
             nm[n++] = pg_word(i);
             tw += text_w(&FONT_T, nm[n - 1u]);
         }
@@ -2801,7 +2810,7 @@ void app_frame(void)
         return;
 #if LB_TRICKS
     static uint8_t turn = RG_WAVE;       /* (TRICKS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
-    uint8_t late = pg_row() == R_TS && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
+    uint8_t late = TS_STAGE && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
     if (late) {
         do
             turn = turn == RG_BLOCKS ? RG_FOOT : turn == RG_FOOT ? RG_WAVE : RG_BLOCKS;
@@ -2814,7 +2823,12 @@ void app_frame(void)
         ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */
 #if LB_TRICKS
         if (pg_row() == R_TS)
-            ts_strip(&st);
+            ts_strip(&st, ts_last);
+        else
+#endif
+#if LB_MYK
+        if (pg_row() == R_MY && my_strip())
+            ts_strip(&st, my_src(my_hand) == MY_TRICK ? 32 + my_hand : 16);
         else
 #endif
         draw_wave(&st, b);

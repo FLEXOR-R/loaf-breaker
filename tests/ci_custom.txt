@@ -21,6 +21,7 @@ homecustom
 homeflipcustom           # (homeflip with TRICKS among the tabs)
 arpfx2                   # (ARP: EFFECTS 2, app/lb_custom.h LB_FX2; the CUSTOM BLACK alone)
 tricks                   # (HOME: TRICKS, a little effect on the break on each white key; the CUSTOMs alone)
+mykeys                   # (HOME: MY KEYS, a white key any white key of another page; the CUSTOM BLACK alone)
 trickkey                 # (TRK: one of TRICKS on a black key; the CUSTOM BLACK alone)
 trickout                 # (TRICKS, KICK OUT: the kick leaves under a trick; the CUSTOM BLACK alone)
 trickunder               # (TRICKS: one held under another, BREAK TIME; the CUSTOM BLACK alone)

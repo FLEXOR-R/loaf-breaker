@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The scrolling wave fills its room** (27 Dec 2026, FLEXOR, with a photo of PERFORM where it took half of its height: "les waveform sont toutes petites je sais pas pourquoi"). It was drawn at the mix's real level, so a mix some 6 dB under full scale took half
+  the rows. cdj.c `cdj_gain`: the loudest of the last 480 columns fills it, three times taller at most (what is quiet stays small), up slowly, down at once. PERFORM, KICKS' TOP and SCROLL, every firmware. It no longer tells the level: the header's meter does.
 - **NOTHING TURNED PLAYS BY ITSELF** (26 Dec 2026, VERSION 18, FLEXOR: "je ne souhaite pas que dans le kick edit, dès que je bouge un truc, ça fasse jouer le kick ... Il y a déjà des touches pour ça"): `LAY_HEAR` 0 for everybody: `hear_ask` (stopped,
   EDIT's knobs and PRESETS) and perc.c `dr_hear` (playing, a drum the pattern hasn't) are out of the build. White keys 1-4, stopped, play them; 3 is the open hat once OH DECAY was the last knob turned (kkeys.c `drum_hear`, `dr_open`). Scenarios heard, doors, hatopen. Not to propose again.
 - **THE TUTORIAL NEVER SPEAKS OF LEAVING IT** (26 Dec 2026, VERSION 18; FLEXOR, on a new FM-1: "le truc de GLO pour quitter le tutoriel, enlève, annule ... parce que là ça s'applique trop souvent et j'aime pas. Donc on oublie cette idée-là"): GLO alone is

@@ -50,7 +50,7 @@ at PERFORM
 # from this row's other tabs
 press HOME
 wait 20
-turn SELECT 4 30
+turn SELECT 5 30
 release HOME
 wait 100
 at BRK_SEQ
@@ -59,13 +59,16 @@ wait 450
 release HOME
 wait 100
 at PERFORM
-# again and again: the six (TRICKS, 26 Dec 2026), round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SEL + SELECT the tempo (alone: homeselect, homeselcustom)
+# again and again: the seven (TRICKS, 26 Dec 2026, MY KEYS, 27), round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SEL + SELECT the tempo (alone: homeselect, homeselcustom)
 tap HOME
 wait 100
 at KICKS
 tap HOME
 wait 100
 at TRICKS
+tap HOME
+wait 100
+at MY_KEYS
 tap HOME
 wait 100
 at SPLIT
@@ -79,13 +82,13 @@ wait 100
 at PERFORM
 press HOME
 wait 450
-turn SELECT 3 30
+turn SELECT 4 30
 release HOME
 wait 100
 at SPLIT
 press HOME
 wait 60
-turn SELECT -3 30
+turn SELECT -4 30
 release HOME
 wait 100
 at PERFORM
@@ -176,7 +179,7 @@ expect kkview 2
 at KICKS
 press HOME
 wait 20
-turn SELECT 3 30
+turn SELECT 4 30
 release HOME
 wait 100
 at BRK_SEQ

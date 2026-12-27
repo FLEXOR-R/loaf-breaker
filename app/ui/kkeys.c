@@ -116,7 +116,7 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     uint32_t i, pl = playing_now(), on = kick_keys_page() && pl;
     int32_t r;
     {
-        uint8_t dn = (uint8_t)(kick_keys_page() && keys >> WK[15] & 1u);
+        uint8_t dn = (uint8_t)((kick_keys_page() && keys >> WK[15] & 1u) MY_K16);
         if (dn != k16_down) {
             k16_down = dn;
             ui.redraw |= RG_FOOT;
@@ -136,6 +136,10 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
                     kr_key = (int8_t)i;
     }
     kkb_fix();                           /* (18 Dec 2026: the banks, BASE + 4) */
+#if LB_MYK
+    if (my_rhy())                        /* (HOME › MY KEYS: a rhythm of its, over ours) */
+        return;
+#endif
     if (kk_mode == 4u) {                 /* (18 Dec 2026, CHAIN: its keys a bar each, on every page; the keys held
                                           * nothing more) */
         static uint8_t was, wn;

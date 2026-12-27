@@ -3083,11 +3083,22 @@ typedef struct {
 #if MS_SCENE
     uint8_t sck[NPAT_ALL], scb[NPAT_ALL], cth[8];   /* PROTOTYPE: each pattern's own KICK and BREAK (0 SAME, 1 + n) */
 #endif
+#if LB_MYK
+    uint16_t myk[18];                    /* (27 Dec 2026) HOME > MY KEYS: a word a white key, MY_TAG, one spare (ui/mykeys.c); an older object: as
+                                          * they start. A SAVE on a firmware without it keeps none */
+#endif
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
 #define KFXM_WV offsetof(kfxm_t, kwv)
 #define KFXM_ME offsetof(kfxm_t, kme)
+#if LB_MYK
+#define MY_TAG 0x4D59u
+#define KFXM_END offsetof(kfxm_t, myk)
+static uint32_t my_kick(uint32_t i);
+#else
+#define KFXM_END sizeof(kfxm_t)
+#endif
 static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 #if LB_BIG
 /* (the VST, 9 Dec 2026: its 128 breaks' splits and the WAVE pass PLAT_STORE_MAX: the rest in OBJ_KFXMB) */
@@ -5275,11 +5286,15 @@ void app_init(void)
 #if MS_SCENE
             if (kn2 < (int)offsetof(kfxm_t, sck))
                 memset(kfxm.kme, 0, sizeof kfxm.kme);
-            if (kn2 < (int)sizeof kfxm)
+            if (kn2 < (int)KFXM_END)
                 memset(kfxm.sck, 0, sizeof kfxm.sck + sizeof kfxm.scb + sizeof kfxm.cth);
 #else
-            if (kn2 < (int)sizeof kfxm)  /* (19 Dec 2026: before MID EQ and GLUE: off) */
+            if (kn2 < (int)KFXM_END)     /* (19 Dec 2026: before MID EQ and GLUE: off) */
                 memset(kfxm.kme, 0, sizeof kfxm.kme);
+#endif
+#if LB_MYK
+            if (kn2 < (int)sizeof kfxm)
+                memset(kfxm.myk, 0, sizeof kfxm.myk);
 #endif
         }
         if (fresh) {

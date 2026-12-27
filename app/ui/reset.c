@@ -194,6 +194,9 @@ static void reset_do(uint32_t w)
 #if LB_TRK
         tkk_clear();
 #endif
+#if LB_MYK
+        my_clear();
+#endif
         memset(kx2.rsv + RL_RSV, 0, sizeof kx2.rsv - RL_RSV);   /* (the REC layer, KBR, FLEXOR LAYOUT's mark) */
         memset(set2.nte, 0, sizeof set2.nte);
         set2.hk4 = set2.kil_link = set2.rollv = set2.ptest[6] = set2.cpu1 = 0u;   /* (HOME K4, KIL's LINK, the views, 2ND CORE) */
@@ -278,6 +281,9 @@ static void reset_all(void)
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
     memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
+#if LB_MYK
+    my_clear();
+#endif
     memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
     memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
                                           * an older kfxm reads; they outlived RESET ALL with the split off) */

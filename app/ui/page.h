@@ -23,7 +23,9 @@
  *   A file's own commands and probes: one function each, in CMD[] and PROBE[] (ui/host.c), never in the older table. */
 
 /* the lines of ROW[], in the buttons' order: 42 tabs and MOTION's */
-#if LB_TRICKS
+#if LB_MYK
+enum { R_PF, R_KK, R_TS, R_MY, R_ST,
+#elif LB_TRICKS
 enum { R_PF, R_KK, R_TS, R_ST,
 #else
 enum { R_PF, R_KK, R_ST,
@@ -46,6 +48,9 @@ enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM,
        D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS,           /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
 #if LB_TRICKS
        D_TS,
+#endif
+#if LB_MYK
+       D_MY,
 #endif
        D_KO, DOORS };                                            /* (an old part of the KICK's by its number: PG_NONE) */
 
@@ -139,6 +144,14 @@ static uint32_t pg_top(void), pg_end(void);         /* the picture's first row, 
 static const char *no_name(uint32_t p, uint32_t k);
 static void no_draw(const brk_status_t *st, uint32_t now);
 #endif
+#if LB_MYK                               /* (ui/mykeys.c's, for the files before it) */
+static uint32_t my_fxbits(uint32_t lat);
+static void my_once(uint32_t m), my_clear(void);
+static int my_rhy(void), my_k16(void);
+#define MY_K16 || my_k16()
+#else
+#define MY_K16
+#endif
 #ifdef PLAT_HOST                         /* (pg, at, trial, gone: page.c's end) */
 static int pg_cmd(const char *cmd, const char *a, const char *b);
 static int pg_probe(const char *name, int *v);
@@ -148,7 +161,10 @@ static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOO
     ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR, KO_DOOR;   /* (each written where its page is: grep _DOOR) */
 #if LB_TRICKS
 static const page_t TS_DOOR;
-#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2) */
+#if LB_MYK
+static const page_t MY_DOOR;
+#endif
+#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2, MY KEYS 3, its SETTINGS 4) */
 #else
 #define ON_HKICK (ui.hkick)
 #endif
