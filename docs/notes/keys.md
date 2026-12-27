@@ -19,7 +19,8 @@
     whatever becomes of the two buttons (`bk_b4_dn`, `bk_fn`). The strip and the lights show the row at once. K1-K4 stay SEL's. SEL locked and REC pressed: SEL is freed, REC's row; the other way round, SEL's. No click, card, lock or recording is left after it.
   - *Set* on ARP, KEYS, its fourth part SEL + REC; empty to start; one row, the same on every layout; ARP or TRICK keys too (their settings are the key's, as on the other rows).
   - *The clear* (and its undo, the same gesture): three presses of the two in a row, less than 800 ms apart; the second says CLEAR, ONCE MORE where the page has one; a black key, OCT- or OCT+ played there: the count starts again. The BLACK's texts say X3 (words.c `CLR_BTN`).
-  - *Saved* in kfxm, `bk4[16]` after myk (eleven, OCT-, OCT+, 1 + BKF_*, 0 none; three spare): 3,764 of 3,840 B. An older save: none. RESET ALL, KEYS AND KNOBS clear it. Not in the Studio's list of layers.
+  - *Saved* in kfxm, `bk4[16]` after myk (eleven, OCT-, OCT+, 1 + BKF_*, 0 none; three spare): 3,764 of 3,840 B. An older save: none. A SAVE made on VERSION 25 loses the row alone, MY KEYS stays; on VERSION 24 or the public firmware, both (checked 24, 25, 26 both ways,
+    with `flash_dump`: the simulator doesn't write FM1B_FLASH's file back by itself). RESET ALL, KEYS AND KNOBS clear it. Not in the Studio's list of layers.
   - 600 B of flash with the tabs' move. Scenario row4 (`bkput B3 GAT` puts one there). LB_CLEAR1=1 in the simulator (tests/ci_custom.txt): one press clears, for the scenarios the public has too.
 - **THE SEVENTEEN LIVE EFFECTS OF THE CUSTOM BLACK** (27 Dec 2026, `LB_FX2` and `LB_TRK`, app/lb_custom.h; in the simulator alone, heard by no ear; what a player is told: custom.md). Sixteen are ARP's effects 16 to 31 (EFFECTS 2's white keys 1 to 16, and any black key set to
   ARP); the seventeenth is a black key's function, TRK. K1 AMOUNT, K2 TAKES, K3 below, K4 LATCH
