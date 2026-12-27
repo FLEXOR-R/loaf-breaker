@@ -106,6 +106,17 @@
 #ifndef LB_KTN                           /* (the same day: TORN to be done again) LAST's third TYPE: off; a kick that has it (lch 2) is ROUND */
 #define LB_KTN 0
 #endif
+#ifndef LB_KEQ                           /* (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de
+                                          * sonorités") the bands of the PRE EQ and of the MID EQ, further. The CUSTOM BLACK's alone (tools/custom_commit.py):
+                                          * 0, nothing of it. Its four things under it, a line each: 0 instead of LB_KEQ takes that one out alone, the
+                                          * others as they are; a kick saved with it keeps its bytes and plays as its band was before */
+#define LB_KEQ 0
+#endif
+#define LB_KEQ_GAIN LB_KEQ               /* PRE EQ, MID EQ, K1 DB: to +-36 dB (18, 24 before) */
+#define LB_KEQ_SHELF LB_KEQ              /* .. K3 Q, under the widest bell: a SHELF, all under its FREQ (dsp/kick.h KICK_EQ_SH) */
+#define LB_KEQ_CLIP LB_KEQ               /* MID TYPE, a band of the MID EQ a CLIP: cut flat before the next one (dsp/kick.h kick_me_t's ty) */
+#define LB_KEQ_PHASE LB_KEQ              /* .. a PHASE: its wave turned round, its colour kept. The two at 0: no page MID TYPE */
+#define LB_KEQ_TY (LB_KEQ_CLIP || LB_KEQ_PHASE)
 #define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
 #define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
 #define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum

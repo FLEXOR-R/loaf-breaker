@@ -177,7 +177,7 @@ nh K3 DB_IS_AT_0
 turn K1 6
 nh K2 -
 nh K3 -
-pg EQ 2
+pg EQ LAST
 nh K2 DB_IS_AT_0
 nh K3 DB_IS_AT_0
 turn K1 6

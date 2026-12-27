@@ -91,7 +91,7 @@ turn K1 -6 20
 turn K2 -8 20
 wait 4500
 shot site_kick_preeq.png
-pg EQ 2
+pg EQ LAST
 wait 100
 turn K1 6 20
 turn K4 2 20

@@ -368,6 +368,14 @@ typedef struct {
     float mvd, mvb, mvt, mvk;            /* (27 Dec 2026) MOVE: how far down the dirt goes, the lows (octaves of level, 0 nothing), how many of
                                           * the SUB's waves the grain spreads over (KNOCKS: past 1.3), its rhythm's step a sample */
 #endif
+#if LB_KEQ
+#if LB_KEQ_SHELF
+    float pq_m2[3], me_m2[4];            /* (27 Dec 2026) the PRE EQ's and the MID EQ's bands: what a shelf lays on or takes off of its lows */
+#endif
+#if LB_KEQ_CLIP
+    float me_c[4];                       /* (the same day) what leaves each band of the MID EQ is held within this: 1 a CLIP, else out of reach */
+#endif
+#endif
 } kc_t;
 static volatile kick_x2_t p_x2;          /* (0.9.45) kick_set_x2 */
 BRK_COLD void kick_set_x2(const kick_x2_t *x) { *(kick_x2_t *)&p_x2 = *x; }
@@ -627,10 +635,70 @@ BRK_COLD float kick_fx_hz(uint32_t fx, float a)
 }
 uint32_t kick_fx_bits(float a) { return 15u - (uint32_t)(brk_clampf(a, 0.0f, 1.0f) * 12.0f + 0.5f); }   /* 15..3 */
 
+#if LB_KEQ
+/* (27 Dec 2026) band b of an EQ's n, its coefficients in o[] (a1, a2, a3, m1, n of each): at hz, gd dB, its Q's step qs from q0. A bell, as it
+ * was, m2 0; or a low shelf (dsp/kick.h KICK_EQ_SH): the same filter, the lows it finds (v2) laid on it or taken off */
+BRK_COLD float kick_eq_q(float q0, int32_t qs)
+{
+    float q = brk_exp2f_c((float)(qs > KICK_EQ_SH ? qs : KICK_EQ_SH - qs) * 0.25f);
+    return (qs > KICK_EQ_SH ? q0 : 0.5f) * q;
+}
+#if LB_KEQ_TY
+BRK_COLD uint32_t kick_me_ty(const kick_me_t *m, uint32_t b)
+{
+    uint32_t t = (uint32_t)m->ty >> 2u * b & 3u;
+    return (1u | LB_KEQ_CLIP << KICK_ME_CLIP | LB_KEQ_PHASE << KICK_ME_PHASE) >> t & 1u ? t : KICK_ME_BELL;
+}
+#endif
+#if LB_KEQ_SHELF
+#define KQ_M2(x) (x)
+#else
+#define KQ_M2(x) 0
+#endif
+BRK_COLD static float band_make(uint32_t b, uint32_t n, float *o, float *m2, float hz, int32_t gd, int32_t qs, float q0)   /* (its k given back) */
+{
+    int32_t l = n == 3u ? KICK_PX_DB : KICK_ME_DB, t = gd < -l ? -l : gd > l ? l : gd;
+    float A = brk_exp2f_c((float)t * 0.0830482f), g = brk_tan_pi_c(hz / (float)BRK_SR), q, k;   /* (10^(dB / 40)) */
+    qs = qs < KICK_EQ_QLO ? KICK_EQ_QLO : qs;
+    q = kick_eq_q(q0, qs);
+    if (m2)
+        m2[b] = 0.0f;
+    if (!LB_KEQ_SHELF || qs > KICK_EQ_SH) {
+        k = 1.0f / (q * A);
+        q = k * (A * A - 1.0f);
+    } else {
+        k = 1.0f / q;
+        g *= brk_exp2f_c((float)t * -0.0415241f);   /* (over the root of A: its middle, half its GAIN, at FREQ) */
+        q = k * (A - 1.0f);
+        m2[b] = A * A - 1.0f;
+    }
+    o[b] = 1.0f / (1.0f + g * (g + k));
+    o[n + b] = g * o[b];
+    o[2u * n + b] = g * o[n + b];
+    o[3u * n + b] = q;
+    return k;
+}
+BRK_COLD float kick_eq_db(float gd, float q, int sh, float w)   /* (the analog filter's: |H|^2, a bell's ((1 - w^2)^2 + (w A / Q)^2) / ((1 -
+                                          * w^2)^2 + (w / (A Q))^2), a low shelf's A^2 ((A - w^2)^2 + A w^2 / Q^2) / ((1 - A w^2)^2 + A w^2 / Q^2)) */
+{
+    float a = brk_exp2f_c(gd * 0.0830482f), x = w * w, u, v, y;
+    if (sh) {
+        y = a * x / (q * q);
+        u = a * a * ((a - x) * (a - x) + y);
+        v = (1.0f - a * x) * (1.0f - a * x) + y;
+    } else {
+        y = (1.0f - x) * (1.0f - x);
+        u = y + x * a * a / (q * q);
+        v = y + x / (a * a * q * q);
+    }
+    return 3.0103f * brk_log2f_c(u / (v > 1e-9f ? v : 1e-9f));
+}
+#endif
 /* (0.9.82) a PRE EQ bell, band b (80 / 600 / 3000 Hz), gd dB, fs semitones from there, qs its Q's step: Simper's SVF
  * bell's coefficients (2 Dec 2026: the POST EQ's too) */
 static const float KB_F0[3] = {80.0f, 600.0f, 3000.0f};
 static const int8_t KB_FLO[3] = {-24, -59, -87}, KB_FHI[3] = {86, 51, 24};   /* (0.9.92: 20 Hz .. 12 kHz each) */
+#if !LB_KEQ
 BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, float *a1, float *a2, float *a3, float *m1)
 {
     float A, g, k, q;
@@ -646,11 +714,28 @@ BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, f
     a3[b] = g * a2[b];
     m1[b] = k * (A * A - 1.0f);
 }
+#endif
 static volatile kick_ps_t p_ps;          /* (2 Dec 2026) kick_set_ps */
 static volatile kick_me_t p_me;          /* (19 Dec 2026) kick_set_me */
 BRK_COLD void kick_set_me(const kick_me_t *x) { *(kick_me_t *)&p_me = *x; }
 static const float ME_F0[4] = {100.0f, 300.0f, 1000.0f, 3000.0f};
-BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, float *a1, float *a2, float *a3, float *m1)
+#if LB_KEQ
+BRK_COLD static float me_hz(const kick_me_t *m, uint32_t b) { return brk_clampf(ME_F0[b] * brk_exp2f_c((float)m->f[b] * (1.0f / 12.0f)), 20.0f, 16000.0f); }
+BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, kc_t *c)
+{
+    float k = band_make(b, 4u, c->me_a1, KQ_M2(c->me_m2), me_hz(m, b), m->g[b], m->q[b] > 16 ? 16 : m->q[b], 0.8f);
+#if LB_KEQ_PHASE
+    if (kick_me_ty(m, b) == KICK_ME_PHASE)
+        c->me_m1[b] = -c->me_m1[b] - 2.0f * k;   /* (k + m1 the other way round: the same size at every frequency) */
+#endif
+#if LB_KEQ_CLIP
+    c->me_c[b] = kick_me_ty(m, b) == KICK_ME_CLIP ? 1.0f : 1e9f;
+#endif
+    (void)k;
+}
+#else
+#define me_make(b, m, c) me_bell((b), (m), (c)->me_a1, (c)->me_a2, (c)->me_a3, (c)->me_m1)
+BRK_COLD static void me_bell(uint32_t b, const kick_me_t *m, float *a1, float *a2, float *a3, float *m1)
 {                                        /* (19 Dec 2026) a MID EQ bell, as bell_make: Simper's SVF bell */
     int32_t gd = m->g[b], qs = m->q[b];
     float A, g, k, q, hz;
@@ -689,6 +774,7 @@ BRK_COLD float kick_me_db(const kick_me_t *m, int band, float hz)   /* (the bell
     }
     return db;
 }
+#endif
 #if LB_KM2
 /* MOTEUR 2: live (22 Dec 2026) ROLL SUB, AIR, DARK / RAW (kick_src_t roll, air, dark). Each hit takes them for itself: whatever he
  * turns, nothing moves in a tail (no click, no zipper) */
@@ -763,7 +849,10 @@ BRK_COLD static void live_make(kc_t *c, const volatile int8_t *syn, float sb)
                 m.g[b] = (int8_t)(a * (w > 0.8f ? 10.0f : 8.0f) + 0.5f);
                 m.f[b] = (int8_t)(19 - 20 * (int32_t)b);
                 m.q[b] = 0;
-                me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
+#if LB_KEQ_TY
+                m.ty = 0u;
+#endif
+                me_make(b, &m, c);
             }
             if (!c->gl_clip && q < 2.0f) {   /* (no DISTO to hold its peaks: GLUE's clip, down to 0 dB) */
                 c->gl_clip = KICK_GL_HARD;
@@ -1568,9 +1657,13 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
         uint32_t b;
         c->me_on = 0u;
         for (b = 0; b < 4u; b++)
+#if LB_KEQ_TY
+            if (m.g[b] || kick_me_ty(&m, b)) {
+#else
             if (!CUT_MIDEQ && m.g[b]) {
+#endif
                 c->me_on |= (uint8_t)(1u << b);
-                me_make(b, &m, c->me_a1, c->me_a2, c->me_a3, c->me_m1);
+                me_make(b, &m, c);
             }
         c->gl_clip = (uint8_t)(m.clip < KICK_GL_N ? m.clip : 0u);
         c->gl_push = brk_exp2f_c((float)(m.push > 36u ? 36u : m.push) * 0.16609640f);   /* (10^(dB / 20)) */
@@ -1691,7 +1784,16 @@ BRK_COLD static void kc_make(const kick_t *k, kc_t *c, const volatile int8_t *sy
             n |= x.eq_g[b] != 0;
             if (x.eq_g[b] != 0)
                 n |= 2u << b;            /* (9 Dec 2026: pq_on's bit) */
+#if LB_KEQ
+            {
+                int32_t fs = x.eq_f[b], qs = b == 1u ? x.eq_q : x.eq_qe[b >> 1];
+                fs = fs < KB_FLO[b] ? KB_FLO[b] : fs > KB_FHI[b] ? KB_FHI[b] : fs;
+                (void)band_make(b, 3u, c->pq_a1, KQ_M2(c->pq_m2), KB_F0[b] * brk_exp2f_c((float)fs * (1.0f / 12.0f)), x.eq_g[b], qs > 12 ? 12 : qs,
+                          b == 1u ? 1.0f : 0.8f);
+            }
+#else
             bell_make(b, x.eq_g[b], x.eq_f[b], b == 1u ? x.eq_q : x.eq_qe[b >> 1], c->pq_a1, c->pq_a2, c->pq_a3, c->pq_m1);
+#endif
             /* (0.9.87: LOW's and HIGH's Q too, 0.8 at 0; its own variable since 0.9.91: 0.9.87-0.9.90 wrote it over the
              * frequency, FREQ did nothing) */
         }
@@ -2298,6 +2400,9 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
         q[0] = 2.0f * v1 - q[0];
         q[1] = 2.0f * v2 - q[1];
         y += c->pq_m1[i] * v1;
+#if LB_KEQ_SHELF
+        y += c->pq_m2[i] * v2;           /* (a shelf's; a bell's 0) */
+#endif
     }
     if (!CUT_HARM && c->hm_on) {                      /* (2 Dec 2026, FLEXOR) HARMONICS: what goes into the drive at its level followed
                                           * (u within +-1), the Chebyshev polynomials of u (a sine in: each harmonic
@@ -2392,6 +2497,12 @@ BRK_INL float kv_tick_in(kv_t *v, const kc_t *c KV_SIDE)
             q[0] = 2.0f * v1 - q[0];
             q[1] = 2.0f * v2 - q[1];
             out += c->me_m1[i] * v1;
+#if LB_KEQ_SHELF
+            out += c->me_m2[i] * v2;
+#endif
+#if LB_KEQ_CLIP
+            out = brk_clampf(out, -c->me_c[i], c->me_c[i]);
+#endif
         }
     if (!CUT_MIDEQ && c->me_on)                        /* (its boost bounded: the bells stacked, nothing after it to clip) */
         out = brk_clampf(out, -4.0f, 4.0f);

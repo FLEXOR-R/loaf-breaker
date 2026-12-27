@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **EQ, THE BLACK'S** (27 Dec 2026, `LB_KEQ`; what it does: kick-sound.md, first entry). PRE EQ and MID EQ: K1 DB to +-36; K3 Q, turned down, stops at the widest bell (0.20), and after a pause of 0.3 s goes on into SHELF 0.50 .. SHELF 4.00 (`kq_step`, as X FREQ at 40 HZ: a quick turn to the widest would else end in a SHELF of Q 4); up again
+  there is no stop. The knob functions PRE LOW Q .. turn the same way (selk.c). One picture for the three EQs (`kq_picture`): +-18 dB as before until a band, or two on one place, passes it, then +-36 whole with a dotted line at 18; the KICK EQ's always +-18. Scenario eqshelf (the CUSTOMs' list).
+- **EQ › MID TYPE** (27 Dec 2026, `LB_KEQ`, the CUSTOM BLACK's alone; what it does: kick-sound.md, first entry). A page after MID EQ: BAND 1 to BAND 4 = EQ (as MID EQ has it, a bell or a SHELF), CLIP or PHASE, a detent each; the KICK EQ becomes the row's fourth. A turn puts that band in hand, so MID EQ opens on it, and its number
+  on the picture says CLIP or PHASE. A PHASE band at 0 DB is heard, so it is never NOT HEARD; a CLIP band at 0 DB still cuts what is over 1. SEL + REC on MID EQ or here: the band flat and an EQ again, the same press within 4 s takes it back. The key MEQ off: all of it off. kickpage.c KD_MTY, K_MT; kset `me.t0` to `me.t3` 0 to 2.
+  Scenarios name the row's last page `pg EQ LAST` (the KICK EQ in both builds), `kpsame EQ.9`. Scenario eqkinds.
 - **THE BLACK'S CARDS OF 27 DEC 2026** (`LB_KM3`, the CUSTOM BLACK's alone; what they do: kick-sound.md, first entry). No page more, no chip more:
   - *DIST › LAST*: LAST, TYPE (ROUND PULSE; TORN off, `LB_KTN`), EVOLVE (TAIL n right, HIT n left, OFF), CLIP. TYPE and EVOLVE turn with LAST at OFF, the header says NOT HEARD: LAST IS OFF. The CLIP before the KICK EQ keeps its card here; its PUSH and OUT are in PRESET › MORE, *CLIP* {50.1 50.2 50.3}, first in the list while the clip is on; the page's own
     sentence says so. The public's page as it was: LAST CLIP PUSH OUT (scenario lastpage: its lines stood in kickpages, kickwait and eqband, which both lists play).

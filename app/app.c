@@ -1809,8 +1809,12 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
         {                                /* (19 Dec 2026: MID EQ, GLUE; 20 Dec 2026, the MEQ key off: the bands flat, their
                                           * settings and GLUE kept) */
             kick_me_t m = *kme_at(set.kslot);
-            if (ko2_off(KO2_MEQ, BKF_MEQ))
+            if (ko2_off(KO2_MEQ, BKF_MEQ)) {
                 memset(m.g, 0, sizeof m.g);
+#if LB_KEQ_TY
+                m.ty = 0u;
+#endif
+            }
             kick_set_me(&m);
         }
     }

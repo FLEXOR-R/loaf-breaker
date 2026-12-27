@@ -21,8 +21,8 @@ static const row_t ROW[ROWS + 1u] = {
     [R_KP + 2] = {T_BODY, B_EDIT, 0, D_KP, 7, 5, LY_EDIT, 200},     /* SUB PITCH SHAPE BASS GRIT */
     [R_KP + 3] = {T_TAIL, B_EDIT, 0, D_KP, 12, 4, LY_EDIT, 200},    /* TAIL END GATE STACK */
     [R_KP + 4] = {T_DIST, B_EDIT, 0, D_KP, 16, 9, LY_EDIT, 200},    /* DRIVE DISTO SCREAM HARM WRECK XSUB LAST WAVE ENV */
-    [R_KP + 5] = {T_EQ, B_EDIT, 0, D_KP, 25, 3, LY_EDIT, 200},      /* PRE EQ, MID EQ, KICK EQ */
-    [R_KFX] = {T_FX, B_EDIT, 0, D_KP, 28, 2, LY_EDIT, 200},         /* FX1 FX2 */
+    [R_KP + 5] = {T_EQ, B_EDIT, 0, D_KP, 25, LB_KEQ_TY ? 4 : 3, LY_EDIT, 200},   /* PRE EQ, MID EQ (MID TYPE), KICK EQ */
+    [R_KFX] = {T_FX, B_EDIT, 0, D_KP, LB_KEQ_TY ? 29 : 28, 2, LY_EDIT, 200},   /* FX1 FX2 */
     [R_SN] = {T_SNARE, B_EDIT, 1, D_DR, 0, DR_PN, LY_EDIT, 200},   /* SOUND, SHAPE */
     [R_HH] = {T_HAT, B_EDIT, 1, D_DR, DR_PN, LAY_NO_LABPG ? 2 : 9 + LB_BHIT, LY_EDIT, 200},
     [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 2 * DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
@@ -855,7 +855,7 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
         host_fails++;
         return 1;
     }
-    p = b[0] ? ROW[r].first + (uint32_t)atoi(b) : PG_LEFT;
+    p = !strcmp(b, "LAST") ? (uint32_t)ROW[r].first + ROW[r].n - 1u : b[0] ? ROW[r].first + (uint32_t)atoi(b) : PG_LEFT;
     if (cmd[0] == 'p')
         pg_go(r, p);
     else {

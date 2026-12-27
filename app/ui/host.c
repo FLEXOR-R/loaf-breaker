@@ -798,6 +798,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             for (g = 0; g < 1000 && (c = !mk_here() ? 0 : (int32_t)(id == K2_DICE ? mk_here()->dice : mk_here()->half[id - K2_BASE])) != n; g++)
                 mk_turn(id, c < n ? 1 : -1);
 #endif
+#if LB_KEQ_TY
+        } else if (!strncmp(a, "me.t", 4) && a[4] >= '0' && a[4] <= '3') {   /* (27 Dec 2026: me.tN what band N of the MID EQ is, 0 BELL 1 CLIP 2 PHASE) */
+            kick_me_t *m = kme_at(set.kslot);
+            uint32_t j = 2u * (uint32_t)(a[4] - '0');
+            m->ty = (uint8_t)((m->ty & ~(3u << j)) | (uint32_t)(n & 3) << j);
+#endif
         } else if (!strncmp(a, "me.", 3) && a[3] && (a[3] == 'p' || a[3] == 'c' || a[3] == 'o' ||
                                                       (a[4] >= '0' && a[4] <= '3'))) {   /* (19 Dec 2026: the MID EQ's
                                           * me.gN / me.fN / me.qN, GLUE's me.push / me.clip / me.out; the raw values) */
@@ -808,7 +814,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             else if (a[3] == 'f')
                 m->f[j] = (int8_t)clamp(n, -36, 36);
             else if (a[3] == 'q')
-                m->q[j] = (int8_t)clamp(n, -8, 16);
+                m->q[j] = (int8_t)clamp(n, KICK_EQ_QLO, 16);
             else if (a[3] == 'p')
                 m->push = (uint8_t)clamp(n, 0, 36);
             else if (a[3] == 'c')
@@ -915,9 +921,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 if (!strcmp(f, "low") || !strcmp(f, "mid") || !strcmp(f, "high"))
                     x->eq_g[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2] = (int8_t)clamp(n, -KICK_PX_DB, KICK_PX_DB);
                 else if (!strcmp(f, "lof") || !strcmp(f, "midf") || !strcmp(f, "hif"))
-                    x->eq_f[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2] = (int8_t)clamp(n, -24, 30);
-                else if (!strcmp(f, "q")) x->eq_q = (int8_t)clamp(n, -8, 12);
-                else if (!strcmp(f, "ql") || !strcmp(f, "qh")) x->eq_qe[f[1] == 'h'] = (int8_t)clamp(n, -8, 12);
+                    x->eq_f[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2] = (int8_t)clamp(n, KPX_FLO[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2], KPX_FHI[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2]);
+                else if (!strcmp(f, "q")) x->eq_q = (int8_t)clamp(n, KICK_EQ_QLO, 12);
+                else if (!strcmp(f, "ql") || !strcmp(f, "qh")) x->eq_qe[f[1] == 'h'] = (int8_t)clamp(n, KICK_EQ_QLO, 12);
                 else if (!strcmp(f, "xo")) x->xo = (uint8_t)clamp(n, 0, (int32_t)KICK_XO_N);
                 else if (!strcmp(f, "sg")) x->sg = (int8_t)clamp(n, -50, 50);
                 else if (!strcmp(f, "sdrv")) x->sdrv = (uint8_t)clamp(n, 0, 100);

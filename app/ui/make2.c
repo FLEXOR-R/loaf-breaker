@@ -38,7 +38,11 @@ enum {
     MKD_S2PSH,
 #if LB_KM3
     /* (27 Dec 2026, the second round's four, after all the others: the lists' numbers stay; the SUB's movement on the tempo is the BASE's) */
-    MKD_EVO, MKD_LCH, MKD_MOV, MKB_TMP,
+    MKD_EVO, MKD_LCH, MKD_MOV,
+#if LB_KEQ_TY
+    MKD_ETY,                             /* (the same day: what the MID EQ's bands are) */
+#endif
+    MKB_TMP,
 #endif
     MK_N
 };
@@ -76,6 +80,9 @@ static const mk_f_t MK[MK_N] = {
     MKB(1, 2), MKB(3, 1)
 #if LB_KM3
     , {MS_SRC | MK_KEEP, MKO(kick_src_t, evo)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, lch)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, mov)},
+#if LB_KEQ_TY
+    {MS_ME | MK_KEEP, MKO(kick_me_t, ty)},
+#endif
     {MS_SRC | MK_KEEP, MKO(kick_src_t, tmp)}
 #endif
 };

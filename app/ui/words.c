@@ -77,7 +77,7 @@ static const char *const CN_SAY[1] = {"PATTERNS ONE AFTER ANOTHER"};
 
 /* EDIT, KICK (S2): the door kp's thirty parts, in ROW[]'s order. The five a stage has while it is in use, at its row's end: no sentence of
  * the SPEC's, S1a's words */
-static const char *const KP_SAY[30] = {
+static const char *const KP_SAY[LB_KEQ_TY ? 31 : 30] = {
     "THREE CHOICES MAKE THE KICK", "A BASE PUSHED THROUGH A DIRT", "EVEN THE TWENTY, OR JUST THIS ONE", "THE REST OF WHAT A KICK CAN USE",
     "THE FIRST MOMENT, LAID ON TOP", "THE THUMP ON TOP OF THE SUB", "A SHORT KNOCK BESIDE THE HIT",
     "THE LOW WAVE THAT CARRIES IT", "FROM HOW HIGH IT FALLS, AND WHERE TO", "ROUND OR SQUARE, HELD, UNEVEN", "A BASS BETWEEN THE KICKS",
@@ -92,11 +92,25 @@ static const char *const KP_SAY[30] = {
 #endif
     "THE DIRT'S OWN WAVE, AND WHERE IN IT",
     "THE DRIVE MOVES WHILE IT RINGS",
-    "BEFORE THE DIRT: IT SHAPES IT", "BETWEEN DRIVE AND DISTO", "AFTER THE DIRT",
+    "BEFORE THE DIRT: IT SHAPES IT", "BETWEEN DRIVE AND DISTO",
+#if LB_KEQ_TY
+    "WHAT EACH BAND OF THE MID EQ DOES",
+#endif
+    "AFTER THE DIRT",
     "AN EFFECT ON THIS KICK ALONE", "A SECOND ONE, AFTER FX1"};
-static const char *const KP_PART[30] = {
+static const char *const KP_PART[LB_KEQ_TY ? 31 : 30] = {
     "SOUND", "MAKE", "LEVEL", "MORE", "HIT", "PUNCH", "TOK", "SUB", "PITCH", "SHAPE", "BASS", "GRIT", "TAIL", "END", "GATE", "STACK",
-    "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "ENV", "PRE EQ", "MID EQ", "KICK EQ", "FX1", "FX2"};
+    "DRIVE", "DISTO", "SCREAM", "HARM", "WRECK", "XSUB", "LAST", "WAVE", "ENV", "PRE EQ", "MID EQ",
+#if LB_KEQ_TY
+    "MID TYPE",
+#endif
+    "KICK EQ", "FX1", "FX2"};
+#if LB_KEQ_TY
+/* (27 Dec 2026) MID TYPE's four cards; what a band of the MID EQ is (dsp/kick.h KICK_ME_*), and what the header says of each */
+static const char *const MT_BAND[4] = {"BAND 1", "BAND 2", "BAND 3", "BAND 4"};
+static const char *const MT_KIND[2][KICK_ME_N] = {{"EQ", "CLIP", "PHASE"},
+    {"LIFTS OR CUTS, NO MORE", "CLIPS WHAT IT LIFTS", "TURNS THE WAVE ROUND"}};
+#endif
 #define KP_WT "WT"                       /* (WAVE's chip while DRIVE ENV is there too: nine names; ENV, DRIVE ENV's, as 0.9.138's row says it) */
 #define KP_NEW "K2 K3 K4: NEW SUBS, PUNCHES, HITS"   /* (SOUND's sentence on a 909, 909, CLICK) */
 /* MORE's settings (ui/kickpage.c MR_*); the sentence of those with no page of their own, from SUB FX on: a page's is KP_SAY's */

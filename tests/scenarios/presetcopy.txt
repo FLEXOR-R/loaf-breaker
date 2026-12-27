@@ -18,7 +18,7 @@ turn K2 25 10
 wait 100
 expect kbass1 50
 texts
-pg EQ 2
+pg EQ LAST
 wait 200
 turn K1 3 10
 turn K4 3 10
@@ -59,7 +59,7 @@ expect kbass1 0
 expect keqlo 50
 expect pxlow 0
 texts
-pg EQ 2
+pg EQ LAST
 wait 300
 expect_text LEVEL
 expect_no_text 2.4DB
@@ -73,7 +73,7 @@ turn K1 -1 10
 wait 200
 expect kpreset 10
 texts
-pg EQ 2
+pg EQ LAST
 wait 300
 expect_no_text 1.4DB
 expect_no_text 1.5DB

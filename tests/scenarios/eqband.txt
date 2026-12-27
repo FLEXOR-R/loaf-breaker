@@ -38,7 +38,7 @@ expect kqb0 0
 card K1 DB=+4_DB
 # each EQ its own band, kept while it is left
 turn K4 1
-pg EQ 2
+pg EQ LAST
 expect kqb1 0
 turn K4 2
 pg EQ 0
@@ -98,7 +98,7 @@ release SEL
 wait 60
 card K1 DB=-8_DB
 # KICK EQ: LOW, MID, HIGH, and ALL: its LEVEL, no FREQ, no Q
-pg EQ 2
+pg EQ LAST
 turn K4 -3
 turn K1 4
 turn K3 4
