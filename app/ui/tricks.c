@@ -450,7 +450,7 @@ static void ts_strip(const brk_status_t *st)
                     break;
                 }
         }
-        c = p[k].how == 2u ? C_HI : p[k].how ? st->bar16 >= 0 && st->bar16 & 2 ? C_DIM : C_AMB : C_LINE;
+        c = p[k].how == 2u ? C_HI : p[k].how ? st->bar16 >= 0 && st->bar16 & 2 ? C_DIM : C_AMB : C_DIM;
         cv_rect(p[k].a * 240 / N, 0, (p[k].z - p[k].a) * 240 / N, 44, c);
         cv_rect(p[k].a * 240 / N, 3, (p[k].z - p[k].a) * 240 / N, 38, p[k].how ? C_LINE : C_BLACK);
     }
@@ -467,7 +467,7 @@ static void ts_strip(const brk_status_t *st)
                     c = ts_col(p[k].e, (x * N - p[k].a * 240) / 16, (p[k].z - p[k].a) * 15, from[k], c, &g, &y);
                     if (p[k].how == 2u && x < now)
                         g = g * 3u / 5u;   /* (behind the line: played) */
-                    br = p[k].how ? 255u : 150u;
+                    br = p[k].how ? 255u : 230u;
                     if (!g)
                         g = 1u;
                 }
@@ -475,9 +475,9 @@ static void ts_strip(const brk_status_t *st)
             if (g)
                 wave_col(x, 22, (int32_t)((uint32_t)v[3] * 17u * g / (255u * 256u)), v[0], v[1], v[2], br, ss, 0);
             else
-                wave_col(x, 22, wave_b[x][0] * 3 / 4, wave_b[x][1], wave_b[x][2], wave_b[x][3], p[0].z > p[0].a || p[1].z > p[1].a ? 100u : 185u, ss, 0);
+                wave_col(x, 22, wave_b[x][0] * 3 / 4, wave_b[x][1], wave_b[x][2], wave_b[x][3], (p[0].how && p[0].z > p[0].a) || (p[1].how && p[1].z > p[1].a) ? 100u : 170u, ss, 0);
             if (y)
-                cv_rect(x, y - 1, 1, 4, C_BLACK), cv_rect(x, y, 1, 2, br > 200u ? C_WHITE : C_GRAY);
+                cv_rect(x, y - 1, 1, 4, C_BLACK), cv_rect(x, y, 1, 2, br > 240u ? C_WHITE : C_GRAY);
         }
     if (st->step >= 0)
         cv_rect(now < 1 ? 0 : now - 1, 0, 2, 44, C_WHITE);
