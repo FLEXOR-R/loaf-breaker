@@ -8,7 +8,7 @@
     BREAK too (`pl_load`). BRK SEQ's line says FREE in ON's place. A BRK CHAIN wins over the patterns either way.
   - *Back to PATTERN*: the pattern's own comes in, at the bar's end while playing (`scene_in`).
   - **CLEAR has left K4 for SEL + REC on MIX** (`pl_clear`): the whole BP empty, the same press within 4 s puts it back; a ready one: PRESET BACK. An older firmware reading such a save ties it again, nothing lost.
-  - The kick and the break of a pattern (the P row's K1, K2) have no such switch: not asked. Scenario brklink; poly, brkcopy, thebreak follow. About 500 B.
+  - The kick and the break of a pattern (the P row's K1, K2) have no such switch: not asked. Scenarios brklink, brklinkchain (a chain of four, tied then free); poly, brkcopy, thebreak, stage follow. About 500 B.
 - **REC + PRESETS IS BACK ON BRK SEQ** (27 Dec 2026, VERSION 25, every firmware; FLEXOR: "Remet le rec +préset comme avant pour mettre des préset dans un pattern"; it had gone on 24 Dec with the FX row's LOAD, REC + PRESETS being the pattern
   everywhere). global.c `pl_load_turn`, the door's `recpre` (page.h; page.c `pg_recpre`): each detent a preset or a scheme, in the wheel's order, into the BP shown, heard at once; at the left end AS IT WAS. The copy it comes back to is taken again after a
   hand's edit (`pl_changed` forgets it), so no edit is lost to it. The BP's PICK stays, an empty one takes the presets'. On THE BREAK or a ready one: PICK A BP FIRST. On every other page REC + PRESETS is the pattern. Needs REC MODE BLACK KEYS, as before. The

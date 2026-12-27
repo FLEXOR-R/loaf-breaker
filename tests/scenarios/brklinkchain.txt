@@ -1,0 +1,96 @@
+# LOAF BREAKER (27 Dec 2026, FLEXOR: "changer en live le pattern de break sur une chaîne de pattern sans que le pattern de break change a chaque
+# fois"): C1 = P1-P4, AMEN on P1 and P3, JUNGLE on P2 and P4. LINK PATTERN: each brings its own. FREE: one plays over the chain, changed by hand
+# while it runs, the patterns' own untouched; PATTERN again: theirs. Scenario brklink has the rest.
+#   app/build/host/loaf-breaker_host tests/scenarios/brklinkchain.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 200
+turnto PRESET AMEN
+wait 100
+go PERFORM
+turn PRESET 1 10
+wait 200
+go BRK_SEQ
+turnto PRESET JUNGLE
+wait 100
+go PERFORM
+turn PRESET 1 10
+wait 200
+go BRK_SEQ
+turnto PRESET AMEN
+wait 100
+go PERFORM
+turn PRESET 1 10
+wait 200
+expect pattern 3
+go BRK_SEQ
+turnto PRESET JUNGLE
+wait 100
+pg CHAIN
+wait 200
+turn K3 1 10
+turn K2 1 10
+turn K3 2 10
+turn K2 1 10
+turn K3 3 10
+turn K2 1 10
+turn K3 4 10
+wait 200
+# (left of P1 is the last chain filled)
+go PERFORM
+turn PRESET -4 10
+wait 300
+expect chrun 0
+tap PLAY
+wait 700
+expect chpos 0
+expect ppat 16
+wait 2824
+expect chpos 1
+expect ppat 18
+wait 2824
+expect chpos 2
+expect ppat 16
+tap PLAY
+wait 400
+expect chpos 0
+# FREE, in the chain
+go BRK_SEQ
+wait 100
+turn ALGO -1 10
+wait 100
+expect plrow 20
+turn K4 1 10
+wait 100
+go PERFORM
+tap PLAY
+wait 700
+expect ppat 16
+wait 2824
+expect chpos 1
+expect ppat 16
+press REC
+wait 50
+turn ALGO 4 10
+release REC
+wait 1500
+expect ppat 20
+wait 1324
+expect chpos 2
+expect ppat 20
+expect pbp 17
+wait 2824
+expect chpos 3
+expect ppat 20
+expect pbp 19
+wait 2824
+expect chpos 0
+expect ppat 20
+# PATTERN: the one playing has its own again, at the bar's end, then each
+go BRK_SEQ
+turn K4 -1 10
+wait 1600
+expect ppat 16
+wait 1224
+expect chpos 1
+expect ppat 18
