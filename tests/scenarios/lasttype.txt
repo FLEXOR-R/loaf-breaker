@@ -1,0 +1,120 @@
+# LOAF BREAKER, the CUSTOM BLACK's LAST (27 Dec 2026, FLEXOR: "Plusieurs caractères pour LAST, qui n'en a qu'un aujourd'hui", "Un clip qui évolue
+# pendant le kick, par exemple dur sur l'attaque et rond sur la queue, ou l'inverse"; app/lb_custom.h LB_KM3): DIST, LAST: K1 how much, K2 its
+# TYPE (ROUND, as it ever was, PULSE TORN), K3 EVOLVE (TAIL: the hit as it is, then LAST; HIT: LAST on the hit, then gone; OFF: all along), K4 the
+# CLIP before the KICK EQ; its PUSH and OUT in MORE. TYPE and EVOLVE turn with LAST at OFF (the header says they aren't heard), EVOLVE stops at
+# OFF, a value it doesn't know is ROUND, OFF
+#   app/build/host/loaf-breaker_host tests/scenarios/lasttype.txt app/build/scenarios
+wait 4500
+expect kslot 3
+kset src.last 0
+pg DIST 6
+wait 300
+card K1 LAST=OFF
+card K2 TYPE=ROUND
+card K3 EVOLVE=OFF
+card K4 CLIP=OFF
+nh K2 LAST_IS_OFF
+nh K3 LAST_IS_OFF
+kset src.lch 0
+ear keep
+turn K2 1
+wait 100
+expect k2lch 1
+card K2 TYPE=PULSE
+ear same
+turn K2 -1
+turn K1 20 20
+wait 200
+card K1 LAST=40%
+nh K2 -
+nh K3 -
+kset src.lch 0
+ear keep
+pic keep
+turn K2 1
+wait 1500
+card K2 TYPE=PULSE
+ear other
+pic other
+# (TORN, the third, is off: LB_KTN) a kick that has it is ROUND
+turn K2 3 50
+wait 200
+expect k2lch 1
+shot lasttype.png
+kreach
+# one of another firmware's: ROUND, and the first detent goes on from there
+kset src.lch 200
+card K2 TYPE=ROUND
+ear keep
+kset src.lch 0
+ear same
+kset src.lch 200
+turn K2 1
+wait 100
+expect k2lch 1
+# EVOLVE: right, the tail
+wait 1500
+khash keep
+pic keep
+texts
+turn K3 5 30
+wait 100
+card K3 EVOLVE=TAIL_10
+expect k2evo 10
+expect_msg LAST ON THE TAIL ONLY
+turn K3 20 20
+wait 1500
+card K3 EVOLVE=TAIL_50
+khash other
+pic other
+shot lastevo_tail.png
+kreach
+turn K3 60 5
+wait 100
+expect k2evo 100
+# down: a moment at OFF, however fast the hand
+texts
+turn K3 -60 5
+wait 60
+expect k2evo 0
+expect_text OFF
+wait 1200
+khash same
+pic same
+turn K3 -25 10
+wait 100
+card K3 EVOLVE=HIT_50
+expect_msg LAST ON THE HIT ONLY
+expect k2evo 206
+wait 1500
+pic other
+shot lastevo_hit.png
+turn K3 -60 5
+wait 100
+expect k2evo 156
+# past the travel: OFF, and the first detent is from there
+kset src.evo 120
+wait 100
+card K3 EVOLVE=OFF
+turn K3 1 20
+wait 100
+expect k2evo 2
+turn K2 -4 50
+wait 200
+expect k2lch 0
+# the clip before the KICK EQ: here, its PUSH and OUT in MORE
+turn K4 1
+wait 100
+card K4 CLIP=HARD
+pg PRESET 3
+wait 200
+more CLIP
+wait 100
+card K2 CLIP=HARD
+card K3 PUSH=+9_DB
+card K4 OUT=-3_DB
+turn K4 -3
+wait 100
+card K4 OUT=-6_DB
+kreach
+shot lastclip.png

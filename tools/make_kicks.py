@@ -46,7 +46,9 @@ FIELDS = {   # the setting's name: its id in make2.c
     'grit.fa': 'MKD_GFA', 'grit.fb': 'MKD_GFB', 'grit.wet': 'MKD_GWET', 'click.fx': 'MKD_CFX', 'click.fa': 'MKD_CFA',
     'click.fb': 'MKD_CFB', 'click.wet': 'MKD_CWET',
     # (SCREAM's other three: SUB KEEP, SCREAM, PUSH)
-    't2.sub': 'MKD_S2SUB', 't2.scream': 'MKD_S2BRI', 't2.push': 'MKD_S2PSH'}
+    't2.sub': 'MKD_S2SUB', 't2.scream': 'MKD_S2BRI', 't2.push': 'MKD_S2PSH',
+    # (27 Dec 2026, app/lb_custom.h LB_KM3, the CUSTOM BLACK's alone: a list with one of these has its entry under that switch)
+    'src.evo': 'MKD_EVO', 'src.lch': 'MKD_LCH', 'src.mov': 'MKD_MOV', 'src.tmp': 'MKB_TMP'}
 
 
 def val(name, v):

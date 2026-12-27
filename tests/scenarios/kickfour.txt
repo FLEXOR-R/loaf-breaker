@@ -1,0 +1,124 @@
+# LOAF BREAKER, the CUSTOM BLACK's kick, second round (27 Dec 2026, FLEXOR: "Go kick ultracode"; app/lb_custom.h LB_KM3): the last four
+# bytes of a kick's MOTEUR 2 settings (dsp/kick.h kick_src_t evo lch tmp mov) go wherever its others go. 0 on a new kick; MAKE: a BASE takes the
+# SUB's (tmp) out, a DIRT the three others, OWN gives each back, DICE and a PRESET the four; COPY, SAVE and a restart keep them, RESET, THIS KICK
+# clears them. The CUSTOM BLACK's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickfour.txt app/build/scenarios
+wait 4500
+expect kslot 3
+expect k2evo 0
+expect k2lch 0
+expect k2tmp 0
+expect k2mov 0
+khash keep
+kset src.evo 37
+kset src.lch 200
+kset src.tmp 65
+kset src.mov -20
+wait 100
+khash other
+expect k2evo 37
+expect k2lch 200
+expect k2tmp 65
+expect k2mov 236
+khash keep
+# MAKE: the BASE's, the DIRT's
+kick_part 51
+wait 300
+turn K1 1 10
+wait 200
+expect mkbase 1
+expect k2tmp 0
+expect k2evo 37
+expect k2lch 200
+expect k2mov 236
+turn K1 -1 10
+wait 200
+khash same
+turn K2 1 10
+wait 200
+expect mkdirt 1
+expect k2tmp 65
+expect k2evo 0
+expect k2lch 0
+expect k2mov 0
+turn K1 1 10
+wait 200
+expect k2tmp 0
+turn K2 -1 10
+wait 200
+expect k2evo 37
+expect k2tmp 0
+turn K1 -1 10
+wait 200
+khash same
+# DICE: another kick, then the kick as it was
+turn K4 2 10
+wait 200
+expect k2evo 0
+expect k2tmp 0
+turn K4 -2 10
+wait 200
+khash same
+# SOUND's PRESET: a built-in one, then OWN
+kick_part 32
+wait 300
+turn K1 2 60
+wait 200
+expect mkpre 2
+expect k2evo 0
+expect k2lch 0
+expect k2tmp 0
+expect k2mov 0
+turn K1 -2 60
+wait 200
+expect mkpre 0
+khash same
+# COPY onto the next kick (SEL + ARP, here and there): whole
+press SEL
+wait 50
+tap ARP
+release SEL
+wait 200
+turn PRESET 1 10
+wait 200
+expect kslot 4
+expect k2evo 0
+press SEL
+wait 50
+tap ARP
+release SEL
+wait 200
+expect k2evo 37
+expect k2lch 200
+expect k2tmp 65
+expect k2mov 236
+expect mem4.evo 37
+expect mem4.mov 236
+# SAVE, a restart
+khash keep
+tap SAVE
+wait 1200
+reboot
+wait 4500
+expect kslot 4
+khash same
+expect k2evo 37
+expect k2mov 236
+expect mem4.lch 200
+expect mem4.tmp 65
+# RESET, THIS KICK: this one's alone
+tap GLO
+wait 150
+turn SELECT -1 10
+wait 300
+at RESET
+turn K4 5 10
+wait 200
+tap GLO
+wait 3100
+expect_msg THIS KICK / DONE
+expect k2evo 0
+expect k2lch 0
+expect k2tmp 0
+expect k2mov 0
+expect mem4.evo 37

@@ -34,6 +34,8 @@ for k in keep:
 if not {'ORANGE', 'KICKER', 'BREAK'} & set(sys.argv[1:]):   # (26 Dec 2026: ARP's second sixteen, dsp/ovl2.h, the BLACK's)
     s, n = re.subn(r'#define LB_FX2 0', '#define LB_FX2 1', s)
     assert n == 1, 'LB_FX2'
+    s, n = re.subn(r'#define LB_KM3 0', '#define LB_KM3 1', s)   # (27 Dec 2026: the kick's second round, dsp/kick.h kick_src_t's last four bytes)
+    assert n == 1, 'LB_KM3'
 open('app/lb_custom.h', 'w').write(s)
 want = [] if KICKER else [l.strip() for l in open(LIST) if l.strip() and not l.startswith('#')]
 out, seen = [], set()

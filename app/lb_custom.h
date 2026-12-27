@@ -88,6 +88,19 @@
 #define LB_FX2 0
 #endif
 #define LB_TRK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) TRK: a black key plays one of TRICKS' eighteen (app.c BKF_TRK, ui/tricks.c tkk_*) */
+#ifndef LB_KM3                           /* (27 Dec 2026, FLEXOR, "Go kick ultracode", to the offer of a clip that evolves along the kick, several
+                                          * characters for LAST, REESE and GRAVEL on the tempo) the kick's second round: the last four bytes of
+                                          * kick_src_t (dsp/kick.h: evo, lch, tmp, mov; each 0: nothing). The CUSTOM BLACK's alone
+                                          * (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
+#define LB_KM3 0
+#endif
+#ifndef LB_KMV                           /* (27 Dec 2026, FLEXOR's ear: SWELL to be done again, KNOCKS not answered) MOVE, the second round's: off
+                                          * everywhere until then, its byte (mov) kept and not heard */
+#define LB_KMV 0
+#endif
+#ifndef LB_KTN                           /* (the same day: TORN to be done again) LAST's third TYPE: off; a kick that has it (lch 2) is ROUND */
+#define LB_KTN 0
+#endif
 #define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
 #define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

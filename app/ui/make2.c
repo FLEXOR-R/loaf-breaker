@@ -35,7 +35,12 @@ enum {
     MKD_LAST, MKD_WT, MKD_WA, MKD_WTON, MKD_WMIX, MKD_TMODE, MKD_TAMT, MKD_TDRV, MKD_FIX, MKD_FILT, MKD_FTIME,
     MKD_CSUB, MKD_E0, MKD_E1, MKD_E2, MKD_E3, MKD_E4, MKD_E5, MKD_E6, MKD_E7, MKD_EQ0, MKD_EQ1,
     MKD_PFX, MKD_PFA, MKD_PFB, MKD_PWET, MKD_GFX, MKD_GFA, MKD_GFB, MKD_GWET, MKD_CFX, MKD_CFA, MKD_CFB, MKD_CWET, MKD_S2SUB, MKD_S2BRI,
-    MKD_S2PSH, MK_N
+    MKD_S2PSH,
+#if LB_KM3
+    /* (27 Dec 2026, the second round's four, after all the others: the lists' numbers stay; the SUB's movement on the tempo is the BASE's) */
+    MKD_EVO, MKD_LCH, MKD_MOV, MKB_TMP,
+#endif
+    MK_N
 };
 static const mk_f_t MK[MK_N] = {
     MKL(0, level), MKL(0, pitch), MKL(0, decay), MKL(0, tone), MKL(1, level), MKL(1, pitch), MKL(1, decay), MKL(1, tone),
@@ -69,7 +74,16 @@ static const mk_f_t MK[MK_N] = {
     MKE(5u), MKE(6u), MKE(7u), {MS_PS, MKO(kick_ps_t, keq_q[0])}, {MS_PS, MKO(kick_ps_t, keq_q[1])}, MKX(1), MKL(1, fa), MKL(1, fb),
     MKL(1, wet), MKX(2), MKL(2, fa), MKL(2, fb), MKL(2, wet), MKX(3), MKL(3, fa), MKL(3, fb), MKL(3, wet), MKB(1, 1),
     MKB(1, 2), MKB(3, 1)
+#if LB_KM3
+    , {MS_SRC | MK_KEEP, MKO(kick_src_t, evo)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, lch)}, {MS_SRC | MK_KEEP, MKO(kick_src_t, mov)},
+    {MS_SRC | MK_KEEP, MKO(kick_src_t, tmp)}
+#endif
 };
+#if LB_KM3
+#define MK_DN MKB_TMP                    /* (where the DIRT's end) */
+#else
+#define MK_DN MK_N
+#endif
 /* the stores of the kick playing: where each is, how far apart the kicks' are (0: the one playing's own), its size */
 typedef struct { void *at; uint8_t step, n; } mk_st_t;
 static const mk_st_t MK_ST[MS_N] = {
@@ -134,11 +148,17 @@ static uint8_t *mk_owned(mk_t *m, uint32_t s)   /* (store s in `own`) */
 static void mk_copy(mk_t *m, uint32_t h, int back)   /* (half h's settings into `own`, or back) */
 {
     uint32_t f;
-    for (f = h ? MKB_N : 0u; f < (h ? MK_N : MKB_N); f++) {
+    for (f = h ? MKB_N : 0u; f < (h ? MK_DN : MKB_N); f++) {
         uint32_t s = MK[f].st & 15u;
         uint8_t *l = mk_live(s) + MK[f].off, *o = mk_owned(m, s) + MK[f].off;
         memcpy(back ? l : o, back ? o : l, MK[f].st & MK_F ? 4u : 1u);
     }
+#if LB_KM3
+    if (!h) {                            /* (MKB_TMP, the BASE's last) */
+        uint8_t *l = &k2_cur()->tmp, *o = &((kick_src_t *)(void *)mk_owned(m, MS_SRC))->tmp;
+        *(back ? l : o) = *(back ? o : l);
+    }
+#endif
 }
 /* a half's switches: the BASE's PNC, GRT, CLK and MOD, the DIRT's DST, DRV, SUB, XSB, PEQ, HRM ... and the CPU page's: how
  * 0 kept with its own, 1 back with it, 2 on, as with a PRESET (0.9.40). The other half's are left alone: his own dirt on
@@ -260,7 +280,11 @@ static void mk_half(mk_t *k, uint32_t h)
         mk_copy(k, h, 1);
         return;
     }
-    mk_none(h ? MKB_N : 0u, h ? MK_N : MKB_N);
+    mk_none(h ? MKB_N : 0u, h ? MK_DN : MKB_N);
+#if LB_KM3
+    if (!h)
+        mk_none(MKB_TMP, MK_N);
+#endif
     mk_put(t, at[n - 1u], at[n], k->dice);
     if (!h && !set.kbass[1])             /* (REV BASS OFF: its START and CURVE where they rest, 37 % BEAT and SHARP, for the day it is turned) */
         set.kbass[2] = set.kbass[3] = 50u;
@@ -497,11 +521,12 @@ static int mk_cmd(const char *cmd, const char *a, const char *b)
     return 1;
 }
 /* mem12.sub, .punch, .hit, .col, .trim, .own, .read: KICK 12's, whichever is playing: MOTEUR 2's modes, COLOUR, its TRIM (half dBs), THIS
- * KICK (dB), its reading by AUTO GAIN's ear (half dBs, 0 none), .lev how loud it comes out, LEVEL's bar (tenths of dB). levapart: the loudest
+ * KICK (dB), its reading by AUTO GAIN's ear (half dBs, 0 none), .lev how loud it comes out, LEVEL's bar (tenths of dB); LB_KM3: .evo .lch .tmp
+ * .mov, 0..255, and k2evo k2lch k2tmp k2mov the kick playing's. levapart: the loudest
  * of the twenty over the quietest, by those bars (999 one of them not heard yet). mkpre: SOUND's PRESET, 0 OWN, 1 + its place */
 static int mk_probe(const char *name, int *v)
 {
-    static const char *const N[] = {"sub", "punch", "hit", "col", "trim", "own", "read"};
+    static const char *const N[] = {"sub", "punch", "hit", "col", "trim", "own", "read", "evo", "lch", "tmp", "mov"};
     unsigned k;
     char f[8];
     uint32_t i;
@@ -509,6 +534,13 @@ static int mk_probe(const char *name, int *v)
         *v = (int)kpre_n();
         return 1;
     }
+#if LB_KM3
+    for (i = 0; !strncmp(name, "k2", 2) && i < 4u; i++)
+        if (!strcmp(name + 2, N[7u + i])) {
+            *v = (&k2_cur()->evo)[i];
+            return 1;
+        }
+#endif
 #if LB_AG
     if (!strcmp(name, "levapart")) {
         int32_t lo = 0, hi = 0, l;
@@ -534,7 +566,11 @@ static int mk_probe(const char *name, int *v)
     {
         const kick_src_t *s = k2_at(k - 1u);
         const kick_ps_t *p = &set2.kps[k - 1u];
-        const int V[] = {s->sub, s->punch, s->hit, s->col, p->old[0] == LU_TAG ? (int8_t)p->old[1] : 0, (int8_t)p->old[4], p->old[3] & 127};
+        const int V[] = {s->sub, s->punch, s->hit, s->col, p->old[0] == LU_TAG ? (int8_t)p->old[1] : 0, (int8_t)p->old[4], p->old[3] & 127
+#if LB_KM3
+                         , s->evo, s->lch, s->tmp, s->mov
+#endif
+                        };
         for (i = 0; i < sizeof V / sizeof V[0]; i++)
             if (!strcmp(f, N[i])) {
                 *v = V[i];

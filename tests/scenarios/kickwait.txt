@@ -161,13 +161,6 @@ card K2 FILTER=OFF
 nh K3 FILTER_IS_OFF
 turn K2 3
 nh K3 -
-pg DIST 6
-card K2 CLIP=OFF
-nh K3 CLIP_IS_OFF
-nh K4 CLIP_IS_OFF
-turn K2 1
-nh K3 -
-nh K4 -
 # the EQs: a band's FREQ and Q, its DB; BAND never
 pg EQ 0
 turn K4 1

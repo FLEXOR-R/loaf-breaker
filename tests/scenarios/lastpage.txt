@@ -1,0 +1,40 @@
+# LOAF BREAKER: DIST, LAST's page (27 Dec 2026: these lines stood in kickpages, kickwait and eqband; the CUSTOM BLACK's page has its TYPE,
+# EVOLVE and CLIP, app/lb_custom.h LB_KM3, scenario lasttype): LAST, and GLUE's clip before the KICK EQ, its PUSH and OUT not heard without it
+#   app/build/host/loaf-breaker_host tests/scenarios/lastpage.txt app/build/scenarios
+wait 4200
+tap EDIT
+wait 300
+kpsame DIST.6.2 50.1
+kpsame DIST.6.3 50.2
+kpsame DIST.6.4 50.3
+pg DIST 6
+card K2 CLIP=OFF
+nh K3 CLIP_IS_OFF
+nh K4 CLIP_IS_OFF
+turn K2 1
+nh K3 -
+nh K4 -
+turn K2 -1
+wait 100
+# LAST: OFF .. 100 %, then the clip: OFF HARD SOFT, its PUSH and OUT once it is on
+pg DIST 6
+card K1 LAST=OFF
+turn K1 5
+wait 60
+card K1 LAST=10%
+card K2 CLIP=OFF
+turn K2 1
+wait 60
+card K2 CLIP=HARD
+turn K2 1
+wait 60
+card K2 CLIP=SOFT
+turn K3 3
+turn K4 -2
+wait 60
+sum keep
+turn K2 -2
+turn K2 2
+wait 60
+sum same CLIP
+shot eqband_last.png

@@ -13,7 +13,11 @@
 /* (their ids, K2_*: kick.c, before BEGINNER's pages) */
 static const char *const K2_NAME[K2_N] = {"", "SUB", "PUNCH", "HIT", "BASE", "DIRT", "DARK RAW", "DICE", "COLOUR", "DEPTH",
                                           "HEIGHT", "TIME", "", "LEVEL", "PITCH", "LENGTH", "DUCK", "HIT", "FADE", "TAME", "LAST",
-                                          "ROLL SUB", "AIR", "END"};
+                                          "ROLL SUB", "AIR", "END",
+#if LB_KM3
+                                          "EVOLVE", "TYPE", "MOVE",
+#endif
+};
 #define K2_MODES 12u                     /* (the longest of the three lists) */
 static const uint8_t K2_MN[3] = {KSM_N, KPM_N, KHM_N};
 _Static_assert(KSM_N <= K2_MODES && KPM_N <= K2_MODES && KHM_N <= K2_MODES, "K2_MODES");
@@ -31,6 +35,16 @@ static const char *const K2_SAY[3][K2_MODES] = {
     {"THE 909'S THUMP", "A LONG BEND DOWN", "A SHORT LOW TONE", "FROM VERY HIGH, FAST", "DOWN IN STEPS",
      "ROUGH ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
+#if LB_KM3
+/* (27 Dec 2026, the second round) LAST's characters (dsp/kick.h KLC_*), and what is heard */
+#if LB_KTN
+static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE", "TORN"},
+    {"THE LOWS PUSH IT", "BREATHES WITH THE SUB", "IT BREAKS UP"}};
+#else
+static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE"}, {"THE LOWS PUSH IT", "BREATHES WITH THE SUB"}};
+#endif
+static uint32_t k2_lch(void) { uint32_t c = k2_at(set.kslot)->lch; return c < KLC_N ? c : 0u; }
+#endif
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
     {{0u, 0u, 0u, 0u}, {50u}, {50u}, {50u}, {25u}, {35u}, {50u}, {35u}, {35u}, {14u}, {46u}, {35u}},
@@ -56,10 +70,17 @@ static uint8_t sk_quiet;                 /* (selk.c: a preset, a motion putting 
 static uint8_t k2_foc;                   /* (P: the mode turned last, 1 + w: its few words on the picture; 0 PRESET) */
 static uint8_t k2_old;                   /* (24 Dec 2026: the knob asked for is the one MOTEUR 2's took the place of: MORE's
                                           * SCREAM and SUB, kickpage.c ka_in) */
+#if LB_KM3
+static uint8_t k2_new;                   /* (27 Dec 2026: the knob asked for is this id, on no old part: EVOLVE, TYPE, MOVE: kickpage.c ka_in) */
+#endif
 static uint32_t k2_id(int i)             /* the id of knob i on the page shown; 0 none of MOTEUR 2's */
 {
     if (k2_old)
         return K2__;
+#if LB_KM3
+    if (k2_new)
+        return k2_new;
+#endif
     switch (ui.kpage) {
     case KP_PRESET: if (KCUT(KP_PRESET)) break; return i ? K2_MSUB + (uint32_t)i - 1u : K2__;
     case KP_MAKE: if (KCUT(KP_MAKE)) break; return K2_BASE + (uint32_t)i;
@@ -89,6 +110,22 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
         return &s->sc[id - K2_SC0];
     return id == K2_COL ? &s->col : id == K2_LAST ? &s->last : id == K2_ROLL ? &s->roll : id == K2_AIR ? &s->air : 0;
 }
+#if LB_KM3
+/* the two that go both ways from an OFF in their middle, -100 .. 100, 2 a detent, a moment there. EVOLVE (LAST's K3; dsp/kick.c la_out_of): right
+ * LAST comes in along the tail, left it is the hit's alone. MOVE (TAIL's END K4; mv_make): right the dirt leaves and comes back before the
+ * next beat, from KICK_MOVE_LOW on the lows too; left the growl opens into separate knocks */
+static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
+static int32_t k2_way(uint32_t id) { int32_t v = (int8_t)*k2_two(id); return v < -100 || v > 100 ? 0 : v; }   /* (past them: another firmware's) */
+static const char *k2_way_say(uint32_t id)
+{
+    int32_t v = k2_way(id);
+    return !LB_KMV || id == K2_EVO ? (!v ? "LAST ALL ALONG" : v > 0 ? "LAST ON THE TAIL ONLY" : "LAST ON THE HIT ONLY") :
+           !v ? "THE KICK AS IT WAS" : v < 0 ? "KNOCKS, FURTHER APART" : v > KICK_MOVE_LOW ? "THE LOWS GO TOO" : "DIRT LEAVES, RETURNS";
+}
+#define K2_STOPS(id) ((id) == K2_END || (id) == K2_EVO || (LB_KMV && (id) == K2_MOVE))     /* (a turn stops at their OFF) */
+#else
+#define K2_STOPS(id) ((id) == K2_END)
+#endif
 static const char *k2_name(uint32_t id)
 {
     if (id == K2_P0 && (KPQ(KP_MIX) || KPQ(KP_MACRO) || ui.kpage == KP_OUT))
@@ -122,6 +159,15 @@ static int k2_grid(void)                 /* (a SUB in the tempo: its COLOUR thos
     uint32_t m = k2_mode(0u);
     return m == KSM_MOTOR || (m >= KSM_PITCHDN && m != KSM_CRACKLE);
 }
+#if LB_KM3
+/* (27 Dec 2026) tempo: REESE's and GRAVEL's COLOUR goes on left of its 0 %: six places in the tempo, a detent each, 1/32 at the left end
+ * as MOTOR's (kick_src_t's tmp, dsp/kick.c tt_fat, tt_gravel). GRAVEL's: how long a piece is */
+#define K2_TT0 4u                        /* (where one picked by hand begins: REESE 1/8T, GRAVEL 1/16) */
+static int k2_tt_of(uint32_t m) { return m == KSM_REESE || m == KSM_GRAVEL; }
+static int k2_tt(void) { return k2_tt_of(k2_mode(0u)); }
+static uint32_t k2_tmp(void) { uint32_t g = k2_cur()->tmp; return k2_tt() && g <= KICK_TMP_N ? g : 0u; }
+static const char *const K2_TT[2][KICK_TMP_N] = {{"1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4"}, {"1/64", "1/32T", "1/16T", "1/16", "3+3+2", "1/8"}};
+#endif
 static void k2_tenths(uint32_t v, char *t)   /* ("3", "3.4") */
 {
     char u[12];
@@ -149,6 +195,19 @@ static void k2_value(uint32_t id, char *t)
         mk_value(id, t);
         return;
     }
+#if LB_KM3
+    if (id == K2_LCH) {
+        text_cat(t, K2_LCHN[0][k2_lch()]);
+        return;
+    }
+    if (k2_two(id)) {
+        int32_t n = k2_way(id);
+        text_cat(t, !n ? "OFF" : !LB_KMV || id == K2_EVO ? (n > 0 ? "TAIL " : "HIT ") : n > 0 ? "SWELL " : "KNOCKS ");
+        if (n)
+            int_text(n < 0 ? -n : n, t + text_n(t));
+        return;
+    }
+#endif
     if (id == K2_END) {                  /* (left of OFF, AIR: the tail over before the next kick, by a share of the gap) */
         if (s->air) {
             int_text((int32_t)s->air, t);
@@ -169,6 +228,12 @@ static void k2_value(uint32_t id, char *t)
         text_cat(t, "OFF");
         return;
     }
+#if LB_KM3
+    if (id == K2_COL && k2_tmp()) {
+        text_cat(t, K2_TT[k2_mode(0u) == KSM_GRAVEL][k2_tmp() - 1u]);
+        return;
+    }
+#endif
     if (id == K2_COL && k2_grid()) {
         m = kick_motor_rate(v);
         text_cat(t, k2_mode(0u) == KSM_MOTORUP ? K2_RUN[m] : m == 5u && k2_mode(0u) == KSM_PITCHUP ? "RUSH" :
@@ -217,14 +282,26 @@ static float k2_norm(uint32_t id)
 {
     kick_src_t *s = k2_cur();
     uint8_t *b = k2_byte(id);
+#if LB_KM3
+    if (id == K2_COL && k2_tmp())        /* (a hair under 0 %: a MOTION, 0 to 1, finds COLOUR as ever and never goes in the tempo by itself) */
+        return -0.003f;
+#endif
     if (b)
         return (float)*b * 0.01f;
     if (id >= K2_MSUB && id <= K2_MHIT)
         return (float)k2_mode(id - K2_MSUB) / (float)(K2_MN[id - K2_MSUB] - 1u);
+#if LB_KM3
+    if (id == K2_LCH)
+        return (float)k2_lch() * (1.0f / (float)(KLC_N - 1));
+#endif
     if (id >= K2_N)
         return 0.0f;                     /* (a function's empty knob) */
     if (id == K2_END)
         return s->air ? (float)s->air * 0.01f : (float)klab.cur.end * (1.0f / (float)KICK_END_MAX);
+#if LB_KM3
+    if (k2_two(id))
+        return 0.5f + 0.005f * (float)k2_way(id);
+#endif
     return mk_norm(id);
 }
 /* (a mode left on this kick, its knobs kept in RAM: turned past and back, as it was; another kick, or power off: its
@@ -245,6 +322,14 @@ static void k2_mode_set(uint32_t w, uint32_t m)
         k2_was.v[w][was][j] = v[j];
         v[j] = !m ? 0u : k2_was.on[w] >> m & 1u ? k2_was.v[w][m][j] : K2_ST[w][m][j];
     }
+#if LB_KM3
+    if (!w) {                            /* (its place in the tempo with its COLOUR) */
+        k2_was.v[0][was][1] = s->tmp;
+        s->tmp = m && k2_was.on[0] >> m & 1u ? k2_was.v[0][m][1] : 0u;
+        if (k2_tt_of(m) && !(k2_was.on[0] >> m & 1u) && !sk_quiet)
+            s->tmp = K2_TT0, s->col = 0u;   /* (picked by hand for the first time: in the tempo at once, as MOTOR; right of it as ever) */
+    }
+#endif
     *mode = (uint8_t)m;
 }
 static void k2_scream(void)              /* (SCREAM turned: from 12 or less, on its new travel from then on; a kick saved
@@ -262,6 +347,14 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
         *b = K2_MOTC[clamp((int32_t)kick_motor_rate(*b) + (d > 0 ? 1 : -1), 0, 5)];
         return;
     }
+#if LB_KM3
+    if (id == K2_COL && k2_tt() && (k2_tmp() || (d < 0 && !*b && !sk_quiet))) {   /* (tempo: a detent a place; a MOTION goes out of it at once) */
+        int32_t p = sk_quiet ? 0 : clamp((int32_t)k2_tmp() + (k2_tmp() ? 0 : (int32_t)KICK_TMP_N + 1) + (d > 0 ? 1 : -1), 1, (int32_t)KICK_TMP_N + 1);
+        s->tmp = p <= (int32_t)KICK_TMP_N ? (uint8_t)p : 0u;
+        *b = 0u;
+        return;
+    }
+#endif
     if (id == K2_END) {
         int32_t p = (s->air ? -(int32_t)((s->air + 4u) / 5u) : (int32_t)klab.cur.end) + d;
         k2_offz = 0u;
@@ -274,6 +367,13 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
             klab.cur.end = (uint8_t)clamp(p, 0, (int32_t)KICK_END_MAX);   /* (never across OFF in one turn) */
         return;
     }
+#if LB_KM3
+    if (k2_two(id)) {
+        int32_t v = k2_way(id), n = clamp(v + d * 2, -100, 100);
+        *k2_two(id) = (uint8_t)(v && (v > 0) != (n > 0) ? 0 : n);
+        return;
+    }
+#endif
     if (id == K2_ROLL && !sk_quiet)      /* (23 Dec 2026: its own knob turned: the RSB key's word over, the kick's back) */
         dx.rs = RS_OWN;
     if (b)
@@ -285,6 +385,10 @@ static void k2_val_in(uint32_t id, uint8_t i, char *t)
 {
     (void)i;
     k2_value(id, t);
+#if LB_KM3
+    if (id == K2_COL && k2_tt() && !k2_tmp() && !k2_cur()->col)   /* (its 0 %, between the tempo and as ever: a moment there) */
+        t[0] = 0, text_cat(t, "OFF");
+#endif
     if (id == K2_DARK ? !k2_cur()->dark : id == K2_END && k2_offz)   /* (its middle, 0; AIR just down to nothing: the safety at OFF
                                           * before END's own turns) */
         t[0] = 0, text_cat(t, "OFF");
@@ -304,6 +408,12 @@ static void k2_turn(uint32_t id, int32_t d)
         if ((uint32_t)n != m)
             k2_mode_set(w, (uint32_t)n);
         app_say(K2_MODE[w][n], K2_SAY[w][n]);
+#if LB_KM3
+    } else if (id == K2_LCH) {
+        int32_t n = clamp((int32_t)k2_lch() + (d > 0 ? 1 : -1), 0, KLC_N - 1);
+        k2_cur()->lch = (uint8_t)n;
+        app_say(K2_LCHN[0][n], K2_LCHN[1][n]);
+#endif
     } else {
         if (!k2_name(id)[0])
             return;                      /* (a mode with no fourth knob, a function's empty one) */
@@ -311,9 +421,18 @@ static void k2_turn(uint32_t id, int32_t d)
             app_say("COLOUR", "PICK A SUB: SOUND, K2");
             return;
         }
-        if (sk_quiet || !(k2_zero(id) || id == K2_END) || !off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in))
+        if (sk_quiet || !(k2_zero(id) || K2_STOPS(id) || (LB_KM3 && id == K2_COL)) || !off_turn(0x300u + id, id, 0, d, k2_turn_in, k2_val_in))
             k2_turn_in(id, 0, d);
         k2_value(id, t);
+#if LB_KM3
+        if (k2_two(id)) {                /* (what it does, said with it) */
+            if (!sk_quiet)
+                app_say(t, k2_way_say(id));
+        } else if (id == K2_COL && k2_tt() && !k2_tmp() && !k2_cur()->col) {
+            if (!sk_quiet)
+                app_say("COLOUR 0%", "LEFT: IN THE TEMPO");
+        } else
+#endif
         if (!sk_quiet)
             app_say(k2_name(id), t);
     }
@@ -327,6 +446,10 @@ static const char *k2_words(void)        /* (the picture's few words where a mod
         return K2_SAY[k2_foc - 1u][k2_mode(k2_foc - 1u)];
     if (KPQ(KP_LAYER) && ui.klayer != KL_GRIT) {
         uint32_t w = ui.klayer == KL_SUB ? 0u : ui.klayer == KL_PUNCH ? 1u : 2u;
+#if LB_KM3
+        if (!w && k2_tmp())
+            return k2_mode(0u) == KSM_GRAVEL ? "BROKEN UP IN TIME" : "IT TURNS IN TIME";
+#endif
         return k2_mode(w) ? K2_SAY[w][k2_mode(w)] : 0;
     }
     return 0;

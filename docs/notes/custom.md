@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **What a player of the BLACK is told of the kick's second round** (VERSION 27, 27 Dec 2026, `LB_KM3`; what FLEXOR kept of it on the listening page; how it works: kick-sound.md, first entry). All in EDIT, the KICK's tabs; a kick already saved plays as before:
+  - *DIST, LAST*: LAST has two characters now, K2 TYPE: ROUND (the one you know), PULSE (the dirt breathes with the SUB, a breath a wave). K3 EVOLVE makes it move along the kick: right, TAIL, the hit stays as it is and LAST takes the tail; left, HIT, LAST on the hit alone, then the kick is itself again.
+    The CLIP's PUSH and OUT are in PRESET, MORE, CLIP.
+  - *BODY, SUB*: REESE and GRAVEL in the tempo, as MOTOR: K4 COLOUR, left of 0 %. REESE 1/4 to 1/32: the growl opens and closes on the beat, at the same place on each kick. GRAVEL 1/8, 3+3+2, 1/16, 1/16T, 1/32T, 1/64: its pieces fall as a rhythm. Picked by hand they start there; COLOUR to the right is them as before.
 - **TRICKS IS ON ARP, MY KEYS AFTER KICKS** (27 Dec 2026, VERSION 26, the BLACK alone; FLEXOR: "dans la custom range tricks dans ARP après effect 2 et mets my keys après l'onglet kicks"). HOME: PERFORM KICKS MY KEYS SPLIT BRK SEQ CHAOS; ARP: EFFECTS
   EFFECTS 2 TRICKS KEYS KNOBS (page.h's enum is the order, page.c `ROW` the button; TRICKS' page byte is still PG_HOME, hkick 2). "HOME › TRICKS" in older entries is this page. The fourth row of black keys and the clear in three presses: keys.md, first entries.
 - **HOME › MY KEYS** (27 Dec 2026, VERSION 25, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "Pour la custom, il me faut une nouvelle page sur Home où je peux assigner en fait absolument n'importe lequel des effets sur les white keys de n'importe

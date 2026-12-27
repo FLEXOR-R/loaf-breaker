@@ -2,7 +2,7 @@
 # 2.2: old part.knob, the numbers the Studio, the VST and the notes know them by), both ways, compared byte for byte over all that is
 # saved, from a kick with every stage on (kpall), so that no card waits. Left out, and why: PRESET {32.1}, whose wheel starts from OWN
 # now, and DICE {51.4}, a new kick at each turn (kickmake's scenario); STACK's SOLO {30.4}, never saved, and WRECK's TYPE {39.1}, in
-# another order: both looked at below
+# another order: both looked at below; LAST's clip, which the CUSTOM BLACK's page has at other places (lastpage)
 wait 4200
 # the wheels: SELECT the seven tabs, round; ALGORITHM the parts of the one in hand, round, the stage in use at the row's end; each tab as
 # it was left
@@ -233,9 +233,6 @@ kpsame DIST.5.2 37.2
 kpsame DIST.5.3 37.3
 kpsame DIST.5.4 37.4
 kpsame DIST.6.1 50.4
-kpsame DIST.6.2 50.1
-kpsame DIST.6.3 50.2
-kpsame DIST.6.4 50.3
 kpsame DIST.7.1 46.1
 kpsame DIST.7.2 46.2
 kpsame DIST.7.3 46.3

@@ -36,6 +36,12 @@ for f in brk_fx kick brk_math; do
 done
 "$CC" -std=c99 -O2 -Wall -DLB_AG=1 -Iapp/dsp tests/engine/test_autogain.c "$OUT"/ag_brk_fx.o "$OUT"/ag_kick.o "$OUT"/ag_brk_math.o $FX2 -lm -o "$OUT/test_autogain"
 "$OUT/test_autogain"
+# the kick's second round (27 Dec 2026), the CUSTOM BLACK's alone (app/lb_custom.h LB_KM3): LAST's EVOLVE and TYPE, REESE in a tempo that moves, MOVE at the kick's end
+for f in kick brk_math; do
+    "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_KM3=1 -DLB_KMV=1 -DLB_KTN=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/km3_$f.o"
+done
+"$CC" -std=c99 -O2 -Wall -DLB_KM3=1 -DLB_KMV=1 -DLB_KTN=1 -Iapp/dsp tests/engine/test_second.c "$OUT"/km3_kick.o "$OUT"/km3_brk_math.o $FX2 -lm -o "$OUT/test_second"
+"$OUT/test_second"
 # HOME's TRICKS (26 Dec 2026), the CUSTOMs' alone (app/lb_custom.h LB_TRICKS)
 for f in brk brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Wno-unused-parameter -DLB_CUSTOM=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/tk_$f.o"

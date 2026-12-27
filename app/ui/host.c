@@ -590,6 +590,13 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 kpx_at(set.kslot)->xoff & 2u ? "FLAT" : "on");
         if (kpx_at(set.kslot)->xo)
             fprintf(f, "   X FREQ kept: %u HZ\n", 40u + 5u * (kpx_at(set.kslot)->xo - 1u));
+#if LB_KM3
+        {                                /* (27 Dec 2026: the second round's four bytes, said until a page has them) */
+            const kick_src_t *s = k2_cur();
+            if (s->evo | s->lch | s->tmp | s->mov)
+                fprintf(f, "   evo=%u lch=%u tmp=%u mov=%u\n", s->evo, s->lch, s->tmp, s->mov);
+        }
+#endif
         for (p = 0; p < KPARTS; p++) {
             pos_t c;
             uint8_t o[32];
@@ -778,6 +785,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             else if (!strcmp(a, "src.dark")) m->dark = (int8_t)clamp(n, -100, 100);
             else if (!strcmp(a, "src.fix")) m->fix = (uint8_t)n;
             else if (!strcmp(a, "src.col")) m->col = (uint8_t)clamp(n, 0, 100);
+#if LB_KM3                                /* (27 Dec 2026: src.evo, src.lch, src.tmp, src.mov, the byte as it is, -128..255) */
+            else if (!strcmp(a, "src.evo")) m->evo = (uint8_t)n;
+            else if (!strcmp(a, "src.lch")) m->lch = (uint8_t)n;
+            else if (!strcmp(a, "src.tmp")) m->tmp = (uint8_t)n;
+            else if (!strcmp(a, "src.mov")) m->mov = (uint8_t)n;
+#endif
             else (a[4] == 'p' ? m->p : m->h)[a[5] & 3] = (uint8_t)clamp(n, 0, 100);
         } else if (!strncmp(a, "make.", 5)) {  /* (MAKE's K1, K2, K4 at place N: make.base, make.dirt, make.dice) */
             uint32_t id = a[5] == 'b' ? K2_BASE : a[6] == 'i' && a[7] == 'r' ? K2_DIRT : K2_DICE;

@@ -436,6 +436,11 @@ static void test_gone(void)
             z.src.sub = SUB[w];
             z.src.col = 54u;
             z.src.last = w & 1u ? 40u : 0u;
+#if LB_KM3
+            y.src.lch = (KLC_N - 1);        /* (LAST's characters, its EVOLVE: what the silent one's leaves) */
+            y.src.evo = 90u;
+            z.src.lch = w > 1u ? KLC_ROUND : g & 1u ? (KLC_N - 1) : KLC_PULSE;
+#endif
             z.stack = w > 1u;
             for (m = 0; m < 3u; m++) {   /* (nothing before it; one silent, over; one silent, still there: what was heard) */
                 float *o = m ? x : a;

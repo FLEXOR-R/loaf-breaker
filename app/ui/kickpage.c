@@ -15,6 +15,10 @@ enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0
                                          /* no card; the band an EQ's page has in hand; MORE's setting; the CUSTOMs' METER and 2ND CORE, which are
                                           * no part's; from K_O the four knobs MOTEUR 2 took, still heard: SCREAM's three of before HIT, FADE and
                                           * TAME (17.2 .. 17.4), the SUB's TONE where a type has COLOUR (1.4) */
+#if LB_KM3
+enum { K_EVO = 0xD0u, K_LCH, K_MOVE };   /* (27 Dec 2026, the second round's cards, kick_src_t's evo lch mov, no old part's: ka_in gives MOTEUR
+                                          * 2's id for it, k2_new) */
+#endif
 #define K_TABLE (uint8_t)(LB_CUT_WT ? 0xFFu : K_(46, 4))   /* (WAVE's TABLE: the CUSTOMs have CLASSIC alone, no card) */
 static const uint8_t KN[KD_N][4] = {
     {K_(32, 1), K_(32, 2), K_(32, 3), K_(32, 4)},   /* SOUND */
@@ -30,7 +34,11 @@ static const uint8_t KN[KD_N][4] = {
     {K_(19, 1), K_(19, 2), K_(20, 2), K_(20, 3)},   /* BASS */
     {K_(5, 1), K_(5, 2), K_(5, 3), K_(5, 4)},       /* GRIT */
     {K_(28, 1), K_(29, 4), K_(29, 3), K_(1, 3)},    /* TAIL */
+#if LB_KMV
+    {K_(28, 4), K_(29, 1), K_(29, 2), K_MOVE},      /* END */
+#else
     {K_(28, 4), K_(29, 1), K_(29, 2), K_NO},        /* END */
+#endif
     {K_(34, 1), K_(34, 2), K_(34, 3), K_(34, 4)},   /* GATE */
     {K_(30, 1), K_(30, 2), K_(30, 3), K_(30, 4)},   /* STACK */
     {K_(9, 4), K_(16, 2), K_(2, 2), K_(15, 1)},     /* DRIVE */
@@ -39,7 +47,11 @@ static const uint8_t KN[KD_N][4] = {
     {K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4)},   /* HARM */
     {K_(39, 1), K_(39, 2), K_(39, 3), K_(39, 4)},   /* WRECK */
     {K_(37, 1), K_(37, 2), K_(37, 3), K_(37, 4)},   /* XSUB */
+#if LB_KM3
+    {K_(50, 4), K_LCH, K_EVO, K_(50, 1)},           /* LAST (its CLIP's PUSH and OUT: MORE, CLIP) */
+#else
     {K_(50, 4), K_(50, 1), K_(50, 2), K_(50, 3)},   /* LAST */
+#endif
     {K_(46, 1), K_(46, 2), K_(46, 3), K_TABLE},     /* WAVE */
     {K_(45, 1), K_(45, 2), K_(45, 3), K_(45, 4)},   /* DRIVE ENV */
     {K_(35, 1), K_(35, 2), K_(35, 3), K_BAND},      /* PRE EQ: LOW's; MID 36, HIGH 38 */
@@ -57,7 +69,11 @@ static const char *const KQ_BAND[4] = {"LOW", "MID", "HIGH", "ALL"};
                                          /* (kq_b, kick.c: the band in hand, not saved: PRE EQ's 0..2, KICK EQ's 0..3; MID EQ's is me_band) */
 
 /* MORE: the settings with no page of their own, in this order; those the kick uses come first */
-enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_PFX, MR_SUS, MR_PITCH, MR_REV, MR_PUNCH, MR_CLEAN, MR_SCR, MR_SUB,
+enum { MR_GRIT, MR_STACK, MR_DENV, MR_TOK, MR_WAVE, MR_SFX, MR_GFX, MR_HFX, MR_PFX, MR_SUS, MR_PITCH, MR_REV, MR_PUNCH, MR_CLEAN,
+#if LB_KM3
+       MR_CLIP,
+#endif
+       MR_SCR, MR_SUB,
 #if LAY_CPU
        MR_SYS, MR_METER,                 /* (the CUSTOMs') */
 #endif
@@ -67,7 +83,11 @@ static const uint8_t MR_K[MR_N][4] = {   /* its knobs; its own page while it is 
     {K_(33, 1), K_(33, 3), K_(33, 4), KD_TOK}, {K_(46, 1), K_(46, 3), K_TABLE, KD_WAVE}, {K_(2, 1), K_(2, 2), K_(2, 4), 0u},
     {K_(6, 1), K_(6, 2), K_(6, 4), 0u}, {K_(8, 1), K_(8, 2), K_(8, 4), 0u}, {K_(4, 1), K_(4, 2), K_(4, 4), 0u},
     {K_(15, 4), K_(16, 4), K_NO, 0u}, {K_(28, 3), K_(20, 1), K_NO, 0u}, {K_(20, 4), K_NO, K_NO, 0u}, {K_(3, 4), K_NO, K_NO, 0u},
-    {K_(26, 1), K_(26, 2), K_(26, 3), 0u}, {K_O, K_O + 1u, K_O + 2u, 0u}, {K_O + 3u, K_NO, K_NO, 0u},
+    {K_(26, 1), K_(26, 2), K_(26, 3), 0u},
+#if LB_KM3
+    {K_(50, 1), K_(50, 2), K_(50, 3), 0u},
+#endif
+    {K_O, K_O + 1u, K_O + 2u, 0u}, {K_O + 3u, K_NO, K_NO, 0u},
 #if LAY_CPU
     {K_(47, 4), K_(47, 2), K_(47, 1), 0u}, {K_METER, K_CORE2, K_NO, 0u},
 #endif
@@ -171,6 +191,9 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_REV: return set.kbass[1] && set.kbass[3] != 50u;
     case MR_PUNCH: case MR_SUB: return l->level >= 0.005f && brk_fabsf(l->tone - 0.5f) > 0.005f;
     case MR_CLEAN: return set.csub || set.kmorph;
+#if LB_KM3
+    case MR_CLIP: return kme_at(set.kslot)->clip != 0u;
+#endif
     case MR_SCR: return KICK_TERROR2(k) && (KICK_T2_SUB(k) || KICK_T2_SCREAM(k) || KICK_T2_PUSH(k));
 #if LAY_CPU
     case MR_SYS: return co_mask() || hq_on();
@@ -206,6 +229,10 @@ static int ka_in(pos_t *w, uint32_t a)   /* (.. its knob, 0..3; ka_out after) */
 {
     pos_get(w);
     k2_old = (uint8_t)(a - K_O < 4u);    /* (one that MOTEUR 2 took: as if it had not) */
+#if LB_KM3
+    if (a >= K_EVO && a <= K_MOVE)       /* (k2_id says it; on any part) */
+        k2_new = (uint8_t)(K2_EVO + a - K_EVO), a = K_(28, 4);
+#endif
     a = !k2_old ? a : a == K_O + 3u ? K_(1, 4) : a - K_O + K_(17, 2);
     (void)kp_by_number(a >> 2);
     return (int)(a & 3u);
@@ -213,6 +240,9 @@ static int ka_in(pos_t *w, uint32_t a)   /* (.. its knob, 0..3; ka_out after) */
 static void ka_out(const pos_t *w)
 {
     k2_old = 0u;
+#if LB_KM3
+    k2_new = 0u;
+#endif
     pos_put(w);
 }
 static const char *ka_name(uint32_t a)
@@ -420,6 +450,9 @@ static const uint8_t KF[][3] = {
     {K_(37, 2), 3, K_(37, 1)}, {K_(39, 2), 3, K_(39, 1)}, {K_(39, 2), 2, K_(39, 4)}, {K_(34, 2), 2, K_(34, 1)},   /* XSUB WRECK GATE */
     {K_(15, 2), 3, K_(15, 1)}, {K_(16, 1), 3, K_(15, 1)}, {K_(46, 1), 4, K_(15, 1)},   /* KEEP SUB FIZZ SUSTAIN, GAIN TYPE SCREECH, WAVE */
     {K_(19, 2), 1, K_(19, 1)}, {K_(20, 3), 2, K_(20, 2)}, {K_(29, 2), 1, K_(29, 1)}, {K_(50, 2), 2, K_(50, 1)},   /* BASS, END, LAST */
+#if LB_KM3
+    {K_EVO, 2, K_(50, 4)},               /* LAST's EVOLVE and TYPE */
+#endif
     {K_(30, 2), 3, K_(30, 1)}, {K_(45, 2), 3, K_(45, 1)}, {K_(26, 3), 1, K_(26, 2)},   /* STACK, DRIVE ENV, TO KICK */
     {K_(2, 1), 4, K_(1, 1)}, {K_(4, 1), 4, K_(3, 1)}, {K_(6, 1), 4, K_(5, 1)}, {K_(8, 1), 4, K_(7, 1)},   /* a layer's effect: its layer, */
     {K_(2, 2), 3, K_(2, 1)}, {K_(4, 2), 3, K_(4, 1)}, {K_(6, 2), 3, K_(6, 1)}, {K_(8, 2), 3, K_(8, 1)},   /* .. then its EFFECT */
@@ -537,7 +570,11 @@ static float kp_norm(uint32_t p, uint32_t k)
 {
     static const uint8_t MID[] = {K_(18, 1), K_(18, 3), K_(18, 4), K_(19, 4), K_(44, 1), K_(44, 2), K_(44, 3), K_(44, 4), K_(35, 1),
                                   K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
-                                  K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4), K_O + 2u};
+                                  K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4),
+#if LB_KM3
+                                  K_EVO, K_MOVE,
+#endif
+                                  K_O + 2u};
     uint32_t a = kp_addr(p, k), i;
     const kick_layer_t *l = ld_at(p, a);
     for (i = 0; i < sizeof MID; i++)
@@ -815,7 +852,7 @@ static uint32_t kp_ear(void)             /* the kick in hand as it sounds, stopp
                                           * GLUE's LAST after it (not its two effects): the samples' signature */
 {
     static const uint16_t AT[1] = {0u};
-    float b[256], st[16] = {0.0f};
+    float b[256], st[LB_KM3 ? 19 : 16] = {0.0f};
     uint32_t h = 0u, i;
     kick_apply();
     kick_pitches(0);                     /* (what app_render gives with each block: its own arrays, gone with it) */

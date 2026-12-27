@@ -1,6 +1,6 @@
 # KICK, EQ: three EQs, a page each, BAND on K4 (24 Dec 2026, evo SPEC 2.2, S2): K1 DB, K2 FREQ, K3 Q are those of the band in hand and of no
 # other; the band is not saved, each EQ keeps its own; SEL + REC puts the band in hand flat, its FREQ and Q kept, the same press within 4 s brings it
-# back. KICK EQ's fourth, ALL: its LEVEL alone. Then LAST, the clip of the end
+# back. KICK EQ's fourth, ALL: its LEVEL alone. (LAST, the clip of the end: lastpage)
 wait 4200
 pg EQ 0
 expect kqb0 0
@@ -145,25 +145,3 @@ shot eqband_all.png
 turn K4 -2
 wait 600
 shot eqband_mid.png
-# LAST: OFF .. 100 %, then the clip: OFF HARD SOFT, its PUSH and OUT once it is on
-pg DIST 6
-card K1 LAST=OFF
-turn K1 5
-wait 60
-card K1 LAST=10%
-card K2 CLIP=OFF
-turn K2 1
-wait 60
-card K2 CLIP=HARD
-turn K2 1
-wait 60
-card K2 CLIP=SOFT
-turn K3 3
-turn K4 -2
-wait 60
-sum keep
-turn K2 -2
-turn K2 2
-wait 60
-sum same CLIP
-shot eqband_last.png

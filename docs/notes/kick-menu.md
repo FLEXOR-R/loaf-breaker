@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE BLACK'S CARDS OF 27 DEC 2026** (`LB_KM3`, the CUSTOM BLACK's alone; what they do: kick-sound.md, first entry). No page more, no chip more:
+  - *DIST › LAST*: LAST, TYPE (ROUND PULSE; TORN off, `LB_KTN`), EVOLVE (TAIL n right, HIT n left, OFF), CLIP. TYPE and EVOLVE turn with LAST at OFF, the header says NOT HEARD: LAST IS OFF. The CLIP before the KICK EQ keeps its card here; its PUSH and OUT are in PRESET › MORE, *CLIP* {50.1 50.2 50.3}, first in the list while the clip is on; the page's own
+    sentence says so. The public's page as it was: LAST CLIP PUSH OUT (scenario lastpage: its lines stood in kickpages, kickwait and eqband, which both lists play).
+  - *TAIL › END*, K4 MOVE (off since VERSION 27, `LB_KMV`: the card is empty): SWELL n right, KNOCKS n left, OFF.
+  - *BODY › SUB*, K4 COLOUR of REESE and GRAVEL: left of 0 % a stop (LEFT: IN THE TEMPO), then six places, a detent each; a note under the picture says it is in time.
+  - EVOLVE and MOVE are one hand: two-sided, 2 a detent, a moment at OFF, a bar from the middle, a sentence of 23 letters at most in the header (kick2.c `k2_two`, `k2_way`, `k2_way_say`). They, and TYPE, are on no old part: kickpage.c K_EVO 0xD0, K_LCH, K_MOVE, for which `ka_in` gives MOTEUR 2's id. On no black key; the Studio, the VST don't know them. The picture shows all of it.
 - **The KICK's pages, all of them** (24 Dec 2026, the next LOAF BREAKER's S2, branch `next-s2a`; the plan's 2.2; FLEXOR: "Select pour les
   onglets du haut, Algorithme pour les onglets du bas ... un truc logique et uniforme partout"). **Where an entry below names a page, a tab or a
   part, it is of the menu before**: what it says of the engine, of what is saved, of a knob's steps holds; its KSECT, P, SOUND / DIRT / OUT rows, KNOBS,

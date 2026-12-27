@@ -152,8 +152,19 @@ typedef struct {
     uint8_t air;                         /* AIR, 0..100 (0 off): the tail's end before the next kick */
     int8_t dark;                         /* DARK / RAW, -100..100 (0 the kick as it is) */
     uint8_t fix;                         /* KICK_FIX_*: a bit a repaired knob this kick uses (0 as ever) */
+#if LB_KM3
+#define KICK_MOVE_LOW 42                 /* (.mov past it: the lows leave too) */
+#define KICK_TMP_N 6u
+    /* (27 Dec 2026, the second round; the four bytes left free, 0 in every save: each at 0 is nothing, bit for bit) */
+    uint8_t evo;                         /* LAST's EVOLVE, an int8_t: 1..100 it comes along the kick, -1..-100 it leaves (kick.c la_out_of) */
+    uint8_t lch;                         /* LAST's TYPE, KLC_* */
+    uint8_t tmp;                         /* REESE, GRAVEL on the tempo: 1 .. KICK_TMP_N, COLOUR's places left of its 0 % (0 and any other: none) */
+    uint8_t mov;                         /* MOVE, an int8_t, -100..100 (kick.c mv_make) */
+#else
     uint8_t rsv[4];
+#endif
 } kick_src_t;                            /* 24 bytes; all 0: the kick as it sounded, bit for bit */
+_Static_assert(sizeof(kick_src_t) == 24u, "the kicks' MOTEUR 2 settings in the save, 24 bytes each (app.c dx_t)");
 void kick_set_src(const kick_src_t *s);  /* main loop: the kick playing's */
 /* a PUNCH mode's knob k at v, for the screen: 1 HEIGHT in Hz (the 808's: times the note, over it), 2 TIME in ms, 3 its own
  * (HANG, FALL, GRAIN in ms, STAIRS' FLOORS, BODY 0..100) */
@@ -162,6 +173,16 @@ uint32_t kick_motor_rate(uint32_t col);  /* MOTOR's COLOUR: 0 1/32, 1/16T, 1/16,
 float kick_knocks(uint32_t col);         /* (24 Dec 2026) CRACKLE's COLOUR: its knocks a second */
 /* MOTEUR 2: hit */
 #include "brk.h"
+#if LB_KM3
+enum { KLC_ROUND, KLC_PULSE,
+#if LB_KTN
+       KLC_TORN,
+#endif
+       KLC_N };   /* LAST's characters (lch) */
+#define KICK_LAST_ST 9u                  /* (what kick_last_on keeps: floats) */
+#else
+#define KICK_LAST_ST 3u
+#endif
 /* HIT's samples, one place for the four modes: KNOCK's and CRACK's worked out, BKICK's and BSNARE's the first
  * milliseconds of the loudest kick or snare (one alone, if there is) of b, the break playing, by its Slice Map (no roles: CRACK's). Main loop, each
  * frame (b 0: not now, its samples being written): made again when the kick playing asks for another mode, or again

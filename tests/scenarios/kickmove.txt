@@ -1,0 +1,66 @@
+# NOT IN THE LISTS while app/lb_custom.h LB_KMV is 0 (27 Dec 2026: FLEXOR wants SWELL done again); back in tests/ci_custom.txt with it
+# LOAF BREAKER, the CUSTOM BLACK's kick, second round (27 Dec 2026; app/lb_custom.h LB_KM3): MOVE, TAIL's END K4 (kick_src_t mov; dsp/kick.c
+# mv_make, mv_over). Right SWELL, the dirt leaves and returns before the next beat, from 42 on the lows too; left KNOCKS, the growl opens into
+# knocks; OFF in the middle, where a turn stops. The kick changes with it and is back, bit for bit, at OFF; the byte is found by a card (kreach).
+# The CUSTOM BLACK's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kickmove.txt app/build/scenarios
+wait 4500
+tap EDIT
+wait 100
+pg TAIL 1
+wait 200
+khash keep
+card K4 MOVE=OFF
+expect kmid3 1050
+turn K4 1 40
+wait 200
+expect k2mov 2
+expect_msg SWELL 2 / DIRT LEAVES, RETURNS
+turn K4 19 40
+wait 200
+card K4 MOVE=SWELL_40
+expect k2mov 40
+expect kmid3 1070
+shot kmv_swell.png
+khash other
+turn K4 5 40
+wait 200
+expect k2mov 50
+expect_msg THE LOWS GO TOO
+turn K4 60 20
+wait 300
+expect k2mov 100
+card K4 MOVE=SWELL_100
+shot kmv_all.png
+kreach
+# down: it stops at OFF, the kick back as it was
+turn K4 -60 20
+wait 100
+expect k2mov 0
+expect_msg OFF / THE KICK AS IT WAS
+card K4 MOVE=OFF
+khash same
+wait 1500
+turn K4 -30 40
+wait 300
+expect k2mov 196
+card K4 MOVE=KNOCKS_60
+expect_msg KNOCKS 60 / KNOCKS, FURTHER APART
+expect kmid3 1020
+shot kmv_knocks.png
+khash other
+turn K4 -60 20
+wait 100
+expect k2mov 156
+card K4 MOVE=KNOCKS_100
+turn K4 51 20
+wait 100
+expect k2mov 0
+khash same
+# a byte no knob makes: nothing, and the knob starts from OFF
+kset src.mov 120
+wait 1500
+card K4 MOVE=OFF
+turn K4 -1 40
+wait 100
+expect k2mov 254

@@ -1,0 +1,118 @@
+# LOAF BREAKER, the CUSTOM BLACK's kick, second round (27 Dec 2026, FLEXOR's yes to: "REESE et GRAVEL calés sur le tempo, comme MOTOR";
+# app/lb_custom.h LB_KM3): REESE's and GRAVEL's COLOUR (BODY, SUB, K4) goes on left of its 0 %: six places in the tempo, a detent each (dsp/kick.h
+# kick_src_t tmp; dsp/kick.c tt_fat, tt_gravel). At 0 % a moment's stop; a mode left and found again keeps its place; DEEP and the others have none.
+# The CUSTOM BLACK's CI alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/kicktempo.txt app/build/scenarios
+wait 4500
+tap PLAY
+wait 300
+kick_part 32
+wait 300
+turn K2 -20 10
+wait 200
+# picked by hand: in the tempo at once (REESE 1/8T, GRAVEL 1/16)
+turn K2 3 10
+wait 300
+expect k2sub 3
+expect k2col 0
+expect k2tmp 4
+kset src.tmp 0
+kset src.col 50
+wait 200
+khash keep
+kick_part 1
+wait 300
+# down to 0 %: a stop there whatever comes, then the tempo
+turn K4 -40 5
+wait 400
+expect k2col 0
+expect k2tmp 0
+expect_msg LEFT: IN THE TEMPO
+shot kt_zero.png
+turn K4 -1 10
+wait 900
+expect k2tmp 6
+expect_msg 1/4
+turn K4 -1 10
+wait 900
+expect k2tmp 5
+expect_msg 1/8
+shot kt_reese.png
+turn K4 -9 10
+wait 900
+expect k2tmp 1
+expect k2col 0
+expect_msg 1/32
+kreach
+# another SUB and back: its place kept; DEEP has none
+kick_part 32
+wait 300
+turn K2 -1 10
+wait 300
+expect k2sub 2
+expect k2col 50
+expect k2tmp 0
+kick_part 1
+wait 300
+turn K4 -60 5
+wait 500
+turn K4 -5 10
+wait 300
+expect k2col 0
+expect k2tmp 0
+kick_part 32
+wait 300
+turn K2 1 10
+wait 300
+expect k2sub 3
+expect k2tmp 1
+# out of the tempo: 0 %, a stop, then as it was
+kick_part 1
+wait 300
+turn K4 40 5
+wait 500
+expect k2tmp 0
+expect k2col 0
+turn K4 25 10
+wait 300
+expect k2col 50
+khash same
+# GRAVEL
+kick_part 32
+wait 300
+turn K2 3 10
+wait 300
+expect k2sub 6
+expect k2col 0
+expect k2tmp 4
+kick_part 1
+wait 300
+turn K4 3 200
+wait 500
+expect k2tmp 0
+turn K4 -1 10
+wait 900
+expect k2tmp 6
+expect_msg 1/8
+turn K4 -1 10
+wait 900
+expect k2tmp 5
+expect_msg 3+3+2
+shot kt_gravel6.png
+turn K4 -1 10
+wait 900
+expect k2tmp 4
+expect_msg 1/16
+shot kt_gravel.png
+turn K4 -5 10
+wait 900
+expect k2tmp 1
+expect_msg 1/64
+kreach
+# a number nobody knows: as at 0 %, and COLOUR's own turn
+kset src.tmp 65
+kset src.col 40
+wait 200
+turn K4 1 10
+wait 300
+expect k2col 42

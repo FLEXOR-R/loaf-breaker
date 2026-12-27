@@ -130,6 +130,12 @@ static void rand_src(void)
         s.air = (uint8_t)(chance(30) ? ri(0, 100) : 0);
         s.dark = (int8_t)(chance(30) ? ri(-100, 100) : 0);
         s.fix = (uint8_t)ri(0, 63);
+#if LB_KM3
+        s.lch = (uint8_t)ri(0, KLC_N);   /* (LAST's character; KLC_N: one nobody knows. Drawn last: the others as before for a seed) */
+        s.tmp = (uint8_t)(chance(40) ? ri(1, KICK_TMP_N + 1) : 0);   /* (REESE, GRAVEL in the tempo; one nobody knows) */
+        s.mov = (uint8_t)(chance(50) ? ri(-128, 127) : 0);   /* (MOVE, LAST's EVOLVE, the numbers past their ends too) */
+        s.evo = (uint8_t)(chance(50) ? ri(-128, 127) : 0);
+#endif
     }
     kick_set_src(&s);
     kick_hit_load(0, 0);

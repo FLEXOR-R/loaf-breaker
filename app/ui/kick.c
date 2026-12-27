@@ -337,7 +337,11 @@ static int kick_easy(void) { return NOVICE && ui.page == PG_KICK && ui.kpage == 
 #endif
 #if LB_KM2
 enum { K2__, K2_MSUB, K2_MPUNCH, K2_MHIT, K2_BASE, K2_DIRT, K2_DARK, K2_DICE, K2_COL, K2_P0, K2_P1, K2_P2, K2_P3, K2_H0,
-       K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END, K2_N };
+       K2_H1, K2_H2, K2_H3, K2_SC0, K2_SC1, K2_SC2, K2_LAST, K2_ROLL, K2_AIR, K2_END,
+#if LB_KM3
+       K2_EVO, K2_LCH, K2_MOVE,          /* (LAST's EVOLVE and TYPE; TAIL's MOVE: in this order kickpage.c K_EVO .. K_MOVE) */
+#endif
+       K2_N };
 #endif
 static void kick_part_set(uint32_t p);   /* (kickpage.c) */
 #if LB_HQ
@@ -1967,7 +1971,7 @@ static uint8_t kv_job;                   /* (a picture being worked out) */
 typedef struct {
     uint32_t sig, n, i, k;               /* the kick measured (lu_hash); the beat's samples; how far; the second beat */
 #if LB_KM2
-    float e, st[13];                     /* (MOTEUR 2: dirt: and LAST's) */
+    float e, st[10u + KICK_LAST_ST];      /* (MOTEUR 2: dirt: and LAST's) */
 #else
     float e, st[10];                     /* the beat's energy so far; the KICK EQ's and the K weighting's states */
 #endif
