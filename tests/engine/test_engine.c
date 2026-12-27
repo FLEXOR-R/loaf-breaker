@@ -1069,7 +1069,7 @@ static void test_break_mix(void)
     fresh(2);
     brk_auto_roles(&brk);
     for (i = 0; i < brk.nslices; i++) {   /* (a slice that is a snare alone, one that is a kick alone) */
-        uint32_t r = brk.roles[i];
+        uint32_t r = brk.roles[i] & 15u;   /* (LB_FX2: FOLLOW's own two bits above) */
         if (sn == 99u && r == 1u << BRK_ROLE_SNARE)
             sn = i;
         if (kk == 99u && r == 1u << BRK_ROLE_KICK)
@@ -1158,9 +1158,9 @@ static void test_duck_part(void)
     fresh(2);
     brk_auto_roles(&brk);
     for (i = 0; i < brk.nslices; i++) {
-        if (sn == 99u && brk.roles[i] == 1u << BRK_ROLE_SNARE)
+        if (sn == 99u && (brk.roles[i] & 15u) == 1u << BRK_ROLE_SNARE)
             sn = i;
-        if (kk == 99u && brk.roles[i] == 1u << BRK_ROLE_KICK)
+        if (kk == 99u && (brk.roles[i] & 15u) == 1u << BRK_ROLE_KICK)
             kk = i;
     }
     if (sn == 99u || kk == 99u)
@@ -1197,7 +1197,7 @@ static void test_chaos(void)
         if (a[i] < 0 || b2[i] < 0 || a[i] == b2[i])
             continue;
         diff++;
-        if (!(brk.roles[a[i]] & brk.roles[b2[i]]))
+        if (!(brk.roles[a[i]] & brk.roles[b2[i]] & 15u))
             ok = 0;
     }
     CHECK(diff > 4 && ok, "CHAOS 100: %d hits swapped, each for one of its role", diff);

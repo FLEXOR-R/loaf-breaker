@@ -5046,6 +5046,9 @@ static const brk_break_t *break_load(uint32_t i)   /* (as the FM-1 starts: the a
     while (!break_more(0xFFFFFFFFu))
         ;
     brk_auto_roles((brk_break_t *)b);    /* (0.9.75: the Slice Map heard, for HOME › CHAOS) */
+#if LB_FX2
+    brk_fol_roles((brk_break_t *)b);
+#endif
     wave_build(b);
     return b;
 }
@@ -6171,9 +6174,17 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     kick_rci = rc_i;
                     krm = kick_rch[rc_i];
                 }
+#if LB_FX2                                /* (ARP's DOUBLE: a bit each lane it plays, two or four steps in this one; FOLLOW: the pattern's kicks out) */
+                const uint32_t dbt = ovl_live(OV_DOUBLE, LV_ANY) ? dbl_hits(idx[k], (int32_t)off[k], krp, krm, kmo, &x2_pm) : 0u,
+                               fol = dbt & 1u || ovl_live(OV_FOLLOW, LV_KICK);
+                krm = dbt & 1u ? 0u : krm;
+#else
+                const uint32_t dbt = 0u, fol = 0u;
+#endif
                 for (d = DR_SNARE; d < NDRUMS; d++)   /* (LOAF BREAKER: every drum, its bar) */
                     w |= (uint32_t)(drum_now[d][bar] >> s & 1u) << (d - 1u);
-                if (krm && kmo == 2u && krm >> s & 1u && !(drum_now[DR_KICK][bar] >> s & 1u) && !krp && nk < 8u) {
+                w &= ~(dbt >> 1);
+                if (krm && kmo == 2u && krm >> s & 1u && (fol || !(drum_now[DR_KICK][bar] >> s & 1u)) && !krp && nk < 8u) {
                     kpm[nk] = x2_pm;     /* (ADD: the key's kick where the pattern has none) */
                     kkm |= 1u << nk;
                     ka[nk++] = off[k];
@@ -6185,7 +6196,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         kkm |= 1u << nk;
                         ka[nk++] = off[k];
                     }
-                } else if (kmo == 1u)    /* (KEYS ONLY: no key held, no kick) */
+                } else if (kmo == 1u || fol)    /* (KEYS ONLY: no key held, no kick) */
                     ;
                 else if (drum_now[DR_KICK][bar] >> s & 1u && !krp) {   /* (a KICK ROLL: its hits instead) */
                     const pat_t *pp = &pats.p[set.pattern % NPAT];   /* (its note: this step of its bar) */
@@ -6247,7 +6258,15 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     hq_n = 0u;
                 while (q < hq_n) {
                     if (hq[q].at < (int32_t)m) {
+#if LB_FX2
+                        if (hq[q].kick && hq[q].who & 2u && !ovl_live(OV_DOUBLE, LV_KICK))
+                            ;            /* (DOUBLE let go in this 16th: no more of its hits) */
+                        else
+#endif
                         if (hq[q].kick && nk < 8u) {
+#if LB_FX2
+                            kkm |= (uint32_t)(hq[q].who & 1u) << nk;   /* (a key's rhythm under DOUBLE) */
+#endif
                             kpm[nk] = hq[q].pm;
                             ka[nk++] = (uint16_t)(hq[q].at < 0 ? 0 : hq[q].at);
                         } else if (!hq[q].kick && np < 8u) {
@@ -6260,6 +6279,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         q++;
                     }
                 }
+#if LB_FX2
+                if (ovl_live(OV_FOLLOW, LV_KICK) && st.playing && (!b_on || b_style == DS_SWEEP))   /* (a build's own kicks: those) */
+                    nk = kx_follow(ka, kpm, nk, x2_pm);
+#endif
                 for (a = 1; a < nk; a++)         /* (the kick's hits rising) */
                     for (b = a; b > 0u && ka[b - 1u] > ka[b]; b--) {
                         uint16_t to = ka[b];
@@ -6668,7 +6691,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #if LB_KM2
                 bad |= ck_was;
 #if LB_FX2
-                bad |= ovl_live(OV_TCUT, LV_KICK) | ovl_live(OV_THROW, LV_KICK) | kx.one;
+                bad |= ovl_live(OV_TCUT, LV_KICK) | ovl_live(OV_THROW, LV_KICK) | ovl_live(OV_DOUBLE, LV_KICK) | ovl_live(OV_FOLLOW, LV_KICK) | kx.one;
 #endif
 #endif
                 ag_hear(kick, m, ahit, bad);

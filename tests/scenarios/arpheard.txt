@@ -1,39 +1,31 @@
 # LOAF BREAKER CUSTOM, EFFECTS 2: what is lit is what is heard, and a key that does nothing says why (27 Dec 2026; app/ui/ovl.c ov_heard, ov_poll, ov_why).
-# RUSH, BACKSPIN, MUTE ALL latched play once a press; one that has ended on its 1 goes dark, the finger still down; of several latched on the echo's line the
-# newest is lit, a press brings back one that waits; STOP under MUTE ALL, under ECHO OUT: the last kick's tail doesn't come back; SUB DROP let go a little late:
-# that beat's kick is there. ov_heard: a bit each, 16 on the page's white keys; ovl_on: those pressed or latched.
+# RUSH, BACKSPIN latched play once a press; one that has ended on its 1 goes dark, the finger still down; of several latched on the echo's line the
+# newest is lit, a press brings back one that waits; DOUBLE and FOLLOW, which are not on that line, stay on with it; STOP under ECHO OUT: the last kick's tail doesn't
+# come back; SUB DROP let go a little late: that beat's kick is there. ov_heard: a bit each, 16 on the page's white keys; ovl_on: those pressed or latched.
 wait 4300
 go ARP2
 wait 200
 turn K4 1 10
 wait 60
 card K4 LATCH=ON
-# nothing plays: a latch waits for PLAY, MUTE ALL then ends on the 1 by itself and the next press plays it again
+# nothing plays: a latch waits for PLAY, RUSH then ends on the 1 by itself and the next press plays it again
 tap PLAY
 wait 2200
-tapkey w9
+tapkey w1
 wait 100
-expect ovl_on 33554432
-expect ov_heard 33554432
+expect ovl_on 131072
+expect ov_heard 131072
 wait 700
 expect ovl_on 0
 expect ov_heard 0
-tapkey w9
-wait 100
-expect ov_heard 33554432
-peakreset
-wait 200
-expect peak_db_max -60.0
-wait 1400
+tapkey w1
+wait 60
+expect ov_heard 131072
+wait 1600
 expect ovl_on 0
 tapkey w7
 wait 60
 expect ov_heard 8388608
-wait 1600
-expect ovl_on 0
-tapkey w1
-wait 60
-expect ov_heard 131072
 wait 1600
 expect ovl_on 0
 # two latched: the newest is heard; the other pressed comes back, pressed again it is off, and the first is heard again
@@ -53,6 +45,18 @@ expect ovl_on 16777216
 expect ov_heard 16777216
 leds
 shot arpheard_two.png
+# DOUBLE, FOLLOW latched: on till pressed again, lit with the echo's line and with each other
+tapkey w3
+tapkey w9
+wait 300
+expect ovl_on 50855936
+expect ov_heard 50855936
+wait 1600
+expect ov_heard 50855936
+leds
+shot arpheard_three.png
+tapkey w3
+tapkey w9
 tapkey w8
 wait 300
 expect ovl_on 0
@@ -62,19 +66,19 @@ tap PLAY
 wait 300
 tap PLAY
 wait 200
-key w9 down
+key w1 down
 wait 200
-expect ov_heard 33554432
+expect ov_heard 131072
 wait 1500
-expect ovl_on 33554432
+expect ovl_on 131072
 expect ov_heard 0
 leds
 shot arpheard_over.png
-key w9 up
+key w1 up
 wait 100
 # the same on a black key: its picture says OVER
 bkput 1 ARP
-arpfx 1 MUTE_ALL
+arpfx 1 RUSH
 go PERFORM
 wait 100
 tap PLAY
@@ -83,7 +87,7 @@ tap PLAY
 wait 200
 key b0 down
 wait 300
-expect arp_bits 33554432
+expect arp_bits 131072
 texts
 wait 100
 expect_no_text OVER
@@ -104,17 +108,55 @@ key b0 up
 wait 100
 tapkey b0
 wait 100
-expect ov_heard 33554432
+expect ov_heard 131072
 wait 1700
 expect arp_bits 0
 tapkey b0
 wait 100
-expect ov_heard 33554432
+expect ov_heard 131072
 wait 1700
 expect arp_bits 0
-# STOP under MUTE ALL: nothing comes back, the key let go or not; and the next PLAY is whole
+# P1 has no kick: CLIMB says so; FOLLOW makes its own
+key b0 down
+turn K4 -1 10
+wait 60
+hcard K4 LATCH=OFF
+key b0 up
+wait 100
+arpfx 1 CLIMB
+texts
+key b0 down
+wait 300
+expect_text NO KICK IN P1
+key b0 up
+wait 200
+arpfx 1 FOLLOW
+texts
+key b0 down
+wait 300
+expect_no_text NO KICK IN P1
+expect ov_heard 33554432
+key b0 up
+wait 200
+# STOP under ECHO OUT, four on the floor: nothing comes back, the key let go or not; and the next PLAY is whole
 bkput 4 ARP
-arpfx 4 MUTE_ALL
+arpfx 4 ECHO_OUT
+go K1
+wait 100
+turn K3 1 10
+wait 100
+expect bar_K1 4369
+go PERFORM
+wait 100
+key b3 down
+wait 100
+turn K2 -60 5
+turn K3 5 10
+wait 60
+hcard K2 AMOUNT=0%
+hcard K3 RATE=1/32
+key b3 up
+wait 100
 tap PLAY
 wait 300
 tap PLAY
@@ -127,13 +169,14 @@ peakreset
 wait 500
 key b3 up
 wait 800
-expect peak_db_max -60.0
+expect peak_db_max -50.0
 wait 1500
 tap PLAY
 wait 200
 peakreset
 wait 1200
 expect peak_db_min -20.0
+expect khits >3
 # why a key does nothing: AMOUNT at 0, where it does nothing there; the kicks killed; the break killed. Said at the press
 key b0 down
 turn K4 -1 10
@@ -184,5 +227,29 @@ key b3 down
 wait 300
 expect_text THE BREAK IS KILLED: KBR
 key b3 up
+key b2 up
+wait 200
+# FOLLOW: the kicks killed, it says so; the break killed, it plays on: the break's rhythm, on the kick alone
+arpfx 1 FOLLOW
+key b1 down
+wait 300
+texts
+key b0 down
+wait 300
+expect_text THE KICKS ARE KILLED: KIL
+key b0 up
+key b1 up
+wait 200
+key b2 down
+wait 300
+expect kbrk 1
+texts
+key b0 down
+wait 300
+expect_no_text THE BREAK IS KILLED
+expect khits >0
+wait 2824
+expect khits 5   # (the pattern's own: eight)
+key b0 up
 key b2 up
 wait 200

@@ -7,7 +7,7 @@
 /* SAVED in kx2.wk's row WK_SPLIT, sixteen words of 0.9.71's release that nobody has read since, and that every firmware's SAVE, the backup and the
  * VST keep whole. Word i: bits 0-5 effect 16 + i's AMOUNT / 2 + 1, 6-7 its TAKES, 8-9 its K3 (bits 0-5 at 0: the three as the list starts them);
  * 10-14 an effect's number - 15, for place i: 0-10 the ARP keys', 11 the one touched last, 12-14 YOURS's put aside (ky_layout); 0: no number past 15.
- * Word 15's: EFFECTS 2's own LATCH, 0 off (27 Dec 2026: off to start, whatever EFFECTS' is: a MUTE ALL, a SUB DROP, an ECHO OUT are held).
+ * Word 15's: EFFECTS 2's own LATCH, 0 off (27 Dec 2026: off to start, whatever EFFECTS' is: a SUB DROP, an ECHO OUT are held).
  * Bit 15 (WK_SET: a white key's settings, from an older save or from RESET, KEYS AND KNOBS: wk_fill): the whole word 0.
  * A number past 15 leaves its low four bits in the nibble: a firmware without them plays the first sixteen's on the same white key; and the number
  * here counts only while that nibble hasn't been changed there */
@@ -112,11 +112,13 @@ static uint32_t o2_hush(void)            /* those that are not heard though on: 
 #define O2_NUM(i, n) o2_num(i, n)
 #define O2_K3_NAME(e, of16) ((e) > 15u ? o2_four(e, 1u) : (of16))
 #define O2_K3_TEXT(e, of16) ((e) > 15u ? o2_four(e, 0u) : (of16))
+#define O2_K1_NAME(e) (OVL_LEN >> (e) & 1u ? "LENGTH" : "AMOUNT")
 #else
 #define O2_KEEP(i, e) (e)
 #define O2_NUM(i, n) (n)
 #define O2_K3_NAME(e, of16) (of16)
 #define O2_K3_TEXT(e, of16) (of16)
+#define O2_K1_NAME(e) "AMOUNT"
 #define ov_amt(e) set.ovl_amt[e]
 #define ov_amt_put(e, v) (set.ovl_amt[e] = (uint8_t)(v))
 #define ovl_next(e, d) (((e) + ((d) > 0 ? 1u : 15u)) & 15u)   /* (the next effect, round) */

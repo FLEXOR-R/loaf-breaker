@@ -243,7 +243,7 @@ static uint8_t hit_new;                  /* MOTEUR 2: hit (another break since i
  * lance un kick ça loupe l'input": done in the frame it came in, on the loop's first beat, they held the keys' reading;
  * now the roles the frame after, the pictures a few ms a frame: post_poll, from break_poll each frame) */
 static const brk_break_t *post_b;
-static uint8_t post_st;                  /* (1 the roles to do, 2 the pictures under way) */
+static uint8_t post_st;                  /* (1 the roles to do, 2 the pictures under way; 3 between them, FOLLOW's roles) */
 static void break_after(const brk_break_t *b)
 {
     post_b = b;
@@ -259,6 +259,13 @@ static void post_poll(void)
         hit_new = 1u;                    /* MOTEUR 2: hit */
 #endif
         wave_later(post_b);
+#if LB_FX2
+        post_st = 3u;
+        return;
+    }
+    if (post_st == 3u) {
+        brk_fol_roles((brk_break_t *)post_b);
+#endif
         post_st = 2u;
         return;
     }

@@ -102,6 +102,18 @@ BRK_COLD void ovl_set2(uint32_t brk, uint32_t kick, const uint8_t *k3)
     ovl_on[LV_KICK] = kick;
 }
 #endif
+#if LB_FX2
+BRK_COLD uint32_t dbl_n(uint32_t q)
+{
+    uint32_t k = ovl_k3(OV_DOUBLE), b = q >> 2 & 3u;
+    return k < 2u ? 2u << k : k == 2u && b > 1u ? 2u * b - 2u : 1u;
+}
+BRK_COLD uint32_t dbl_at(uint32_t q)
+{
+    uint32_t k = ovl_k3(OV_DOUBLE), n = dbl_n(q);
+    return k < 2u ? n * q : n > 1u ? (q & ~15u) + n * (q & 3u) : k == 3u ? q & ~1u : q;
+}
+#endif
 uint32_t ovl_sounding(void) { return sounding; }
 
 static float tap(uint32_t ch, float d)   /* the delay line, d samples back (linear between two) */

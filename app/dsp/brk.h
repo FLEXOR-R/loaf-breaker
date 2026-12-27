@@ -258,6 +258,9 @@ void brk_gen(const brk_gen_t *g);
  * (bits 16-23, 0..100: snares rolled in three, hats in two) and SEED (bits 24-31: which variation; the same seed, the
  * same chaos every loop, so it grooves). 0: the break as it is */
 void brk_auto_roles(brk_break_t *b);
+#if LB_FX2
+void brk_fol_roles(brk_break_t *b);      /* (then FOLLOW's, two bits above: brk.c) */
+#endif
 void brk_chaos(uint32_t packed);
 /* (0.9.95, FLEXOR: CHAOS+) packed: EVOLVE bits 0-2 (0 off; 1..4: a new seed every 1, 2, 4, 8 loops), TARGET 3-4 (0 all,
  * 1 no kick, 2 snares, 3 hats), WHERE 5-6 (0 all, 1 each bar's last beat, 2 the loop's second bar, 3 every other

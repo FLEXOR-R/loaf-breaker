@@ -6,8 +6,8 @@
 #ifndef KEEP_H
 #define KEEP_H
 #include <stdint.h>
-enum { KP_OFF, KP_REPEAT, KP_RUSH, KP_MIRROR, KP_HALF, KP_REVERSE, KP_ECHO, KP_FALL, KP_STRETCH, KP_STOP, KP_SPIN, KP_SCRATCH, KP_THROW, KP_HOLD,
-       KP_RUP, KP_DOUBLE, KP_N };                           /* (AMOUNT: RUSH the lows taken away on the way, MIRROR the hole in its middle, ECHO and THROW how long they last,
+enum { KP_OFF, KP_REPEAT, KP_RUSH, KP_MIRROR, KP_HALF, KP_REVERSE, KP_ECHO, KP_FALL, KP_STRETCH, KP_SPIN = 10, KP_SCRATCH, KP_THROW, KP_HOLD,
+       KP_RUP, KP_N };                   /* (AMOUNT: RUSH the lows taken away on the way, MIRROR the hole in its middle, ECHO and THROW how long they last,
                                           * FALL how low, SCRATCH how far; the others how much of it) */
 enum { KP_1_1, KP_1_2, KP_1_4, KP_1_8, KP_1_16, KP_1_32, KP_1_64,
        KP_3_16, KP_1_8B, KP_1_12, KP_1_16B, KP_DIVS, KP_STAY = 128 };   /* (the second row: DUB ALL's four, a dotted eighth first, a triplet) */

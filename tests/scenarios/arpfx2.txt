@@ -58,7 +58,7 @@ wait 60
 expect ovl_on 524288
 expect ovl_last 19
 expect_msg DOUBLE
-card K1 AMOUNT=100_%
+card K1 LENGTH=100_%
 card K2 TAKES=ALL
 card K3 TIMES=X2
 card K4 LATCH=OFF
@@ -129,11 +129,12 @@ key w9 down
 wait 60
 expect ovl_on 33554432
 expect ovl_last 25
-expect_msg MUTE ALL
-card K1 AMOUNT=100_%
-card K2 TAKES=ALL
-card K3 BARS=1_BAR
+expect_msg FOLLOW
+card K1 LENGTH=100_%
+card K2 TAKES=KICK
+card K3 ONTO=+_CUT
 card K4 LATCH=OFF
+waits K2 THIS_ONE_IS_ON_THE_KICK_ALONE
 key w9 up
 wait 60
 expect ovl_on 0
@@ -274,15 +275,35 @@ expect ovl_on 1
 key w0 up
 wait 60
 expect ovl_on 0
-# DOUBLE's K3 has two places, no more
+# DOUBLE's K3 has four places, FOLLOW's two, no more
 tapkey w3
+wait 60
+turn K3 1 10
+wait 60
+card K3 TIMES=X4
+turn K3 1 10
+wait 60
+card K3 TIMES=FILL
+turn K3 5 10
+wait 60
+card K3 TIMES=GALLOP
+turn K3 -7 10
+wait 60
+card K3 TIMES=X2
+tapkey w9
 wait 60
 turn K3 5 10
 wait 60
-card K3 TIMES=X4
+card K3 ONTO=+_CUT
 turn K3 -1 10
 wait 60
-card K3 TIMES=X2
+card K3 ONTO=KICKS
+turn K3 -5 10
+wait 60
+card K3 ONTO=KICKS
+turn K3 1 10
+wait 60
+card K3 ONTO=+_CUT
 # LATCH: a tap on, a tap off; two at once, one on the kick. It is EFFECTS 2's own, off to start with EFFECTS' on
 go ARP
 wait 60
@@ -307,8 +328,8 @@ tapkey w6
 tapkey w14
 wait 60
 expect ovl_on 0
-# the sound, by MUTE ALL, held from the bar's start to its end (1 BAR: it comes back by itself on the 1): all of it, the kick (the break stays), the break
-# (all there is in P1, which has no kick), and back
+# the sound, by ECHO OUT at its shortest (AMOUNT 0, 1/32: gone within the bar), held from the bar's start to its end (it comes back by itself on the 1): all of
+# it, the kick (the break stays), the break (all there is in P1, which has no kick), and back
 turn K4 -1 10
 wait 60
 expect ovl_latch 1
@@ -319,20 +340,26 @@ turn K4 -1 10
 go ARP2
 wait 60
 card K4 LATCH=OFF
-tapkey w9
-
+tapkey w8
+wait 60
+turn K1 -60 5
+turn K3 5 10
+wait 60
+card K1 AMOUNT=0_%
+card K3 RATE=1/32
+card K2 TAKES=ALL
 tap PLAY
 wait 1600
-key w9 down
-wait 150
-peakreset
+key w8 down
 wait 900
-expect peak_db_max -60.0
+peakreset
+wait 150
+expect peak_db_max -40.0
 wait 500
 peakreset
 wait 600
 expect peak_db_min -20.0
-key w9 up
+key w8 up
 tap PLAY
 wait 400
 turn K2 -1 10
@@ -340,16 +367,16 @@ wait 60
 card K2 TAKES=KICK
 tap PLAY
 wait 1600
-key w9 down
-wait 150
-peakreset
+key w8 down
 wait 900
+peakreset
+wait 150
 expect peak_db_min -30.0
 wait 500
 peakreset
 wait 600
 expect peak_db_min -20.0
-key w9 up
+key w8 up
 tap PLAY
 wait 400
 turn K2 -1 10
@@ -357,24 +384,105 @@ wait 60
 card K2 TAKES=BREAK
 tap PLAY
 wait 1600
-key w9 down
-wait 150
-peakreset
+key w8 down
 wait 900
-expect peak_db_max -60.0
+peakreset
+wait 150
+expect peak_db_max -40.0
 wait 500
 peakreset
 wait 600
 expect peak_db_min -20.0
-key w9 up
+key w8 up
 tap PLAY
 wait 400
 turn K2 5 10
+turn K1 25 5
+turn K3 -5 10
+wait 60
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 RATE=1/4
+# the kicks FOLLOW and DOUBLE make (khits: since the last look). P1 has none of its own: FOLLOW held puts one on each of the break's, let go none
+tap PLAY
+wait 1460
+expect khits 0
+key w9 down
+wait 1412
+expect khits 3
+key w9 up
+wait 1412
+expect khits 0
+wait 1412
+expect khits 0
+tap PLAY
+wait 400
+# four on the floor: DOUBLE X2 eight a bar, X4 sixteen, FILL its two beats, then two beats in one, then four in one, GALLOP each twice; on the BREAK alone, four
+go K1
+wait 100
+turn K3 1 10
+wait 100
+expect bar_K1 4369
+expect bar_K2 4369
+go ARP2
+wait 100
+tap PLAY
+wait 1460
+expect khits 5
+key w3 down
+wait 1412
+expect khits 8
+turn K3 1 10
+wait 1412
+expect khits 16
+turn K3 1 10
+wait 1412
+expect khits 8
+turn K3 1 10
+wait 1412
+expect khits 8
+turn K2 -1 10
+turn K2 -1 10
+wait 60
+card K2 TAKES=BREAK
+wait 1352
+expect khits 4
+turn K2 5 10
+turn K3 -5 10
+key w3 up
+wait 1412
+expect khits 4
+wait 1412
+expect khits 4
+# FOLLOW: the pattern's four leave their place to the break's own; DOUBLE over it takes the break alone
+key w9 down
+wait 1412
+expect khits 2
+key w3 down
+wait 1412
+expect khits 4
+key w3 up
+key w9 up
+tap PLAY
+wait 400
 # a black key set to ARP: any of the thirty-two, round; its cards, its name on the strip; held, then latched
+# (its three letters: 27 Dec 2026)
 bkput 1 ARP
 arpfx 1 LOW_CUT
+bkput 2 ARP
+arpfx 2 REPEAT
+bkput 3 ARP
+arpfx 3 FOLLOW
+bkput 4 ARP
+arpfx 4 DUB_ALL
+texts
 go PERFORM
-wait 100
+wait 200
+expect_text LCT
+expect_text RPT
+expect_text FOL
+expect_text DBA
+shot arpfx2_strip.png
 key b0 down
 wait 100
 expect arp_bits 32768

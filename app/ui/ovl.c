@@ -59,10 +59,10 @@ static const char *ov_why(uint32_t e)    /* effect e, just pressed, does nothing
     if (!ov_amt(e) && !(OVL_AT0 >> e & 1u))
         return WY_ARP2;
     if (r == 2u)
-        return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : no_kick_why();
+        return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : e == OV_FOLLOW ? 0 : no_kick_why();   /* (FOLLOW: the break's own, whatever the pattern has) */
     return r && kbrk_hold ? WY_KBR : 0;
 }
-static void ov_poll(void)                /* (each pass) RUSH, BACKSPIN, MUTE ALL latched play once: their latch goes as they end */
+static void ov_poll(void)                /* (each pass) RUSH, BACKSPIN latched play once: their latch goes as they end */
 {
     static uint32_t was;
     uint32_t h = ov_heard(), m = OVL_ONCE & ~h, j, n = ovl_latched & m;
@@ -449,15 +449,20 @@ static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u)
 static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
 #define O2_LAB(id, name, lab, ...) , lab
+#if LB_FX2                                /* (27 Dec 2026: three letters, no key's own: tools/words_check.py. The public's sixteen as they were) */
+    static const char *const A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
+                                         OVL2_LIST(O2_LAB)};
+#else
     static const char *const A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
                                          "OCT", "SMSH", "LCUT" OVL2_LIST(O2_LAB)};
+#endif
 #if LB_TRK
-    if (f == BKF_TRK && j < 11u)         /* (a TRK key its trick: those that are a black key's own function by that one's name) */
+    if (f == BKF_TRK && j < 11u)         /* (a TRK key its trick) */
         return TK_LAB[tkk_fx(j) - 1u];
 #endif
     return f == BKF_ARP && j < 11u ? A[arpk_fx(j)] : BKF_NAME[f];
 }
-static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide: four letters a pixel from its sides) */
+static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide; the public's four letters a pixel from its sides) */
 {
     text_in(x - 1, y, 22, h, bk_nm(f, j), c, 0, 0);
 }
@@ -651,7 +656,7 @@ static const char *ov_name(uint32_t p, uint32_t k)
 {
     int tk = ovl_time_kind(ov_e(p));
     (void)p;
-    return k == 3u ? (ov_e(p) == OV_RISE ? "RETURN" : "LATCH") : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
+    return k == 3u ? (ov_e(p) == OV_RISE ? "RETURN" : "LATCH") : k == 0u ? O2_K1_NAME(ov_e(p)) : k == 1u ? "TAKES" :
            O2_K3_NAME(ov_e(p), tk == 1 ? "RATE" : tk ? "SWEEP" : 0);
 }
 #if LB_FX2

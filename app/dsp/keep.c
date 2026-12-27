@@ -16,7 +16,7 @@
 #define IN(m) (((m) & ~KEEP_NO) >> kind & 1u)
 #define LATE(b) ((float)(b) < 0.2f * spb)
 #define RP(k) ((k) == KP_REPEAT || (HAS(14) && (k) == KP_RUP))
-#define LANDS (B(KP_ECHO) | B(KP_SCRATCH) | B(KP_HALF) | B(KP_RUP) | B(KP_DOUBLE))   /* (these too are over on the 1, the finger still down; latched, not) */
+#define LANDS (B(KP_ECHO) | B(KP_SCRATCH) | B(KP_HALF) | B(KP_RUP))   /* (these too are over on the 1, the finger still down; latched, not) */
 /* (what a key pressed over a REPEAT does to its loop, at once; the others begin again from what comes in) */
 #define KOVER ((B(KP_REPEAT) | B(KP_RUSH) | B(KP_MIRROR) | B(KP_HALF) | B(KP_REVERSE) | B(KP_ECHO)) & ~KEEP_NO)
 static const uint8_t DIV48[KP_DIVS] = {192, 96, 48, 24, 12, 6, 3, 36, 24, 16, 12};   /* (in 48ths of a beat) */
@@ -43,7 +43,7 @@ static struct {
     float k, lp;                         /* ECHO's repeat, its low-pass */
     float top;                           /* its share at most (AMOUNT, those that have no other use for it) */
     float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back */
-    uint8_t thr, busy;                   /* THROW: 1 what plays goes in, 2 let go, dying away; the line is another's */
+    uint8_t thr;                         /* THROW: 1 what plays goes in, 2 let go, dying away */
     float hp, z1, z2;                    /* RUSH's high-pass (z1: REVERSE's rounding too) */
     float sat, env;                      /* what gives back the level the lows took with them (RUSH, HALF); THROW: how loud what plays is */
 } s;
@@ -103,7 +103,7 @@ BRK_COLD static void go(int32_t to, float v)
 BRK_COLD static void top_of(uint32_t w)
 {
     uint32_t kind = w & 255u;
-    s.top = IN(B(KP_REPEAT) | B(KP_DOUBLE) | B(KP_HALF) | B(KP_REVERSE) | B(KP_STRETCH) | B(KP_STOP) | B(KP_SPIN) | B(KP_HOLD)) ? (float)(w >> 8 & 255u) * 0.01f : 1.0f;
+    s.top = IN(B(KP_REPEAT) | B(KP_HALF) | B(KP_REVERSE) | B(KP_STRETCH) | B(KP_SPIN) | B(KP_HOLD)) ? (float)(w >> 8 & 255u) * 0.01f : 1.0f;
 }
 BRK_COLD static int32_t span(uint32_t x, float spb) { return (int32_t)((float)x * spb * (1.0f / 48.0f) + 0.5f); }   /* 48ths of a beat, in samples */
 /* SCRATCH: how long ago its hit was: this beat's when it is well past; else the one before's, or, where the line can't reach that far (under 110
@@ -117,14 +117,6 @@ BRK_COLD static int32_t hit_ago(float spb)
         b /= 2;
     return o + b;
 }
-/* DOUBLE: how many 16ths it goes round, the last beat's four; two, or one, where the line can't hold them (under 110 BPM) */
-BRK_COLD static int32_t twice(float spb)
-{
-    int32_t k = 4;
-    while (k > 1 && span(12u, spb) * k + 160 > N)
-        k /= 2;
-    return k;
-}
 BRK_COLD static void grid(uint32_t w, float spb, grid_t *g)
 {
     uint32_t kind = w & 255u, x = DIV48[w >> 16 & 15u], u;
@@ -133,15 +125,13 @@ BRK_COLD static void grid(uint32_t w, float spb, grid_t *g)
         x = 12u;                         /* (its time is how long it falls, its pieces 16ths) */
     if (kind == KP_SPIN)
         x = 96u;                         /* (half a bar: shorter it is hardly one) */
-    if (HAS(15) && kind == KP_DOUBLE)
-        x = x > 24u ? 6u : 3u;           /* (a 16th of the beat kept, twice or four times as fast) */
     if (IN(B(KP_HALF) | B(KP_MIRROR) | B(KP_SPIN)))
         room *= 2;
-    if (IN(B(KP_RUSH) | B(KP_STOP)))
-        room *= kind == KP_STOP ? 16 : 4;
+    if (IN(B(KP_RUSH)))
+        room *= 4;
     while (span(x, spb) > room)          /* (more than the line holds) */
         x /= 2u;
-    u = RP(kind) ? 192u : kind == KP_STRETCH || (HAS(15) && kind == KP_DOUBLE) ? 48u : x < 12u ? 12u : x;
+    u = RP(kind) ? 192u : kind == KP_STRETCH ? 48u : x < 12u ? 12u : x;
     u = IN(B(KP_HOLD) | B(KP_THROW)) ? 0u : IN(B(KP_ECHO)) && u < 48u ? 48u : u;
     g->q = span(x, spb);
     g->unit = span(u, spb);
@@ -308,20 +298,6 @@ BRK_COLD static void piece(float spb)
         }
         break;
 #endif
-#if HAS(15)
-    case KP_DOUBLE: {                    /* the last beat, twice or four times in the time of one */
-        const int32_t a = span(12u, spb), v = g.q > a * 3 / 8 ? 2 : 4;   /* (a piece half a 16th, or a quarter: read that much faster) */
-        if (first) {
-            s.len = twice(spb);
-            s.from = wr(s.w - s.since % a - s.len * a);
-            s.p0 = (int32_t)(s.ix + (uint32_t)(s.since / a)) & 3;   /* (its first 16th's place in the beat) */
-            s.rec = 0u;
-        }
-        go(s.from + ((j - s.p0) & (s.len - 1)) * a + e * v, (float)v);
-        s.e = v > 2 ? 0.84f : 0.92f;
-        break;
-    }
-#endif
 #if HAS(4)
     case KP_HALF:
         go(s.w - e + e / 2 - 2, 0.5f);
@@ -423,9 +399,7 @@ BRK_COLD static void piece(float spb)
         break;
     }
 #endif
-    default:                             /* STOP */
-        s.live = 1u;
-        s.left = 1 << 30;
+    default:
         break;
     }
     if (s.left < 1)
@@ -441,7 +415,7 @@ BRK_COLD static void landing(uint32_t w, float spb)
             s.land += span(192u, spb);
     }
 }
-/* RUSH, STOP: K3 turned under the finger: to the end of the bar, the half, the quarter it is in now */
+/* RUSH: K3 turned under the finger: to the end of the bar, the half, the quarter it is in now */
 BRK_COLD static void other_way(uint32_t w, float spb)
 {
     int32_t b = span(48u, spb), k = wr(s.w - s.from);
@@ -454,7 +428,7 @@ BRK_COLD static void other_way(uint32_t w, float spb)
     k = k < b ? k : b;                   /* (longer: its pieces too, as far as was kept) */
     s.len = s.len > k ? s.len : k;
 }
-/* stopped with everything hidden (STOP, ECHO): what still sounds under it, l and r before it: 1 it has died away, 2 a hand plays something, 0 not yet */
+/* the transport stopped with everything hidden (ECHO): what still sounds under it, l and r before it: 1 it has died away, 2 a hand plays something, 0 not yet */
 BRK_COLD static uint32_t under(const float *l, const float *r, uint32_t n)
 {
     float p = 0.0f, was = s.pk;
@@ -469,7 +443,7 @@ BRK_COLD static uint32_t under(const float *l, const float *r, uint32_t n)
 /* a key: is it time? Where in its unit the finger falls; near the end of a piece, the next one's. loop: over a REPEAT, whose loop goes on, at once */
 BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
 {
-    uint32_t kind = w & 255u, way = IN(B(KP_RUSH) | B(KP_SPIN) | B(KP_STOP));
+    uint32_t kind = w & 255u, way = IN(B(KP_RUSH) | B(KP_SPIN));
     int32_t e, b, near, need;
     grid_t g;
     grid(w, spb, &g);
@@ -480,16 +454,12 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
     if (kind == KP_SPIN && g.q - e < g.q * 3 / 8)
         e -= g.q;                        /* (too short a way: to the next) */
     need = IN(B(KP_STRETCH)) ? g.d : IN(B(KP_RUSH)) ? e % (g.q / 4) : kind == KP_SPIN ? 4000 : e;
-    if (HAS(15) && kind == KP_DOUBLE)
-        need = s.since % span(12u, spb) + twice(spb) * span(12u, spb);
     if (IN(B(KP_REVERSE) | B(KP_HOLD)))
         need += g.q;
     if (kind == KP_SCRATCH)
         need = hit_ago(spb);
     if (kind == KP_ECHO)
         need = g.q;
-    if (kind == KP_STOP)
-        need = -4;
     if (kind == KP_HALF)
         need = e / 2 + 4;                /* (it is read from half as far) */
     if (kind == KP_MIRROR && s.ok < e && e < (int32_t)BRK_SR * 7 / 100)
@@ -514,7 +484,7 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
     s.sat = kind == KP_HALF ? 1.0f : 0.0f;   /* (an octave down, half of it is under what is heard: it bites instead) */
     s.loop = loop && IN(B(KP_REVERSE) | B(KP_HALF) | B(KP_MIRROR)) ? s.len : 0;
     if (!loop) {
-        s.rec = !s.busy;                 /* (MUTE over an echo: its line left alone) */
+        s.rec = 1u;
         s.g = 0.0f;
         s.v = 1.0f;
         s.a = (float)s.w;
@@ -540,7 +510,7 @@ static __attribute__((noinline)) void hear(const float *l, const float *r, int32
 static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
 {
     int32_t i, w = s.w;
-    const float up = (s.key & 255u) == KP_STOP ? 0.0f : 1.0f / 16384.0f, NF = (float)N;
+    const float up = 1.0f / 16384.0f, NF = (float)N;
     const float top = s.end || !s.key ? 0.0f : s.top, st = s.end || !s.key ? 1.0f / (float)FO : 1.0f / 64.0f;   /* (its share, and how fast) */
     float g = s.g;
 #if HAS(5) || HAS(6)
@@ -672,13 +642,13 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
     if (w && s.seen && !s.key && !((w ^ s.seen) >> 24))
         s.seen = w;                      /* (over, its knobs turned under the finger: not again till it is pressed again) */
     if (deaf & 2u && s.key && !s.thr) {  /* (STOP: what goes round stops too) */
-        over = (s.key & 255u) == KP_ECHO || (s.key & 255u) == KP_STOP;
-        if (over && !s.off) {            /* (these hide what still sounds: they go on, let go or not, till it has died away: it would come back. No 1 to end on) */
+        over = (s.key & 255u) == KP_ECHO;
+        if (over && !s.off) {            /* (it hides what still sounds: it goes on, let go or not, till it has died away: it would come back. No 1 to end on) */
             s.land = (int32_t)BRK_SR * 4;
             s.pk = 1.0f;
         }
         over = over ? under(l, r, n) : 2u;
-        s.end |= over > 1u || (over && (!w || (s.key & 255u) == KP_STOP));   /* (an echo held dies away by itself) */
+        s.end |= over > 1u || (over && !w);   /* (an echo held dies away by itself) */
         over = 0u;
     }
     if (s.off > (deaf & 2u)) {           /* (PLAY: the silence before it is nobody's past, and an echo held begins again) */
@@ -686,7 +656,6 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
         s.ok = 4;
         s.end = 1u;
     }
-    s.busy = deaf & 1u;
     s.off = deaf & 2u;
     if (s.key && spb != s.spb) {         /* (another tempo: what ends on a beat still does) */
         float k = spb / s.spb;
@@ -704,9 +673,9 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
     i = 0;
 #endif
     if (s.key && w && !s.end && !((w ^ s.key) & 255u)) {
-        if ((w ^ s.key) & 0x7F0000u && ((s.key & 255u) == KP_RUSH || (s.key & 255u) == KP_STOP) && !s.off)
+        if ((w ^ s.key) & 0x7F0000u && (s.key & 255u) == KP_RUSH && !s.off)
             other_way(w, spb);
-        if ((w ^ s.key) >> 23 && (w & 255u) != KP_RUSH && (w & 255u) != KP_SPIN && (w & 255u) != KP_STOP) {   /* (pressed again before it had died, or latched: its own end, not the last one's) */
+        if ((w ^ s.key) >> 23 && (w & 255u) != KP_RUSH && (w & 255u) != KP_SPIN) {   /* (pressed again before it had died, or latched: its own end, not the last one's) */
             s.land = 1 << 30;
             landing(w, spb);
         }
@@ -754,14 +723,14 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
             s.thr = 2u;
         } else if (s.key && w != s.key && !s.end && !over) {   /* let go: at once early in a 16th, else so that the next one is the pattern's; another key: at once */
             int32_t u = s.since % s16, o = s16 - FO - 2 - u;
-            if (!w && s.off && ((s.key & 255u) == KP_ECHO || (s.key & 255u) == KP_STOP))
+            if (!w && s.off && (s.key & 255u) == KP_ECHO)
                 ;                        /* (stopped: above) */
             else if (w || s.g < s.top || u < s16 / 2 || o <= 0)
                 s.end = 1u;
             else if (o < m)
                 m = o;
         }
-        if (w && w != s.seen && !s.key && !(deaf & ((w & 255u) == KP_ECHO ? 1u : (w & 255u) == KP_STOP ? 2u : 3u)))
+        if (w && w != s.seen && !s.key && !(deaf & ((w & 255u) == KP_ECHO ? 1u : 3u)))
             key(w, spb, now, 0u);
         if (s.key && !s.end) {
             int32_t o = s.land - FO;     /* (some end by themselves, on the pattern's next beat, half or bar) */

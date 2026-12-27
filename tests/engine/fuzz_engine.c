@@ -820,6 +820,10 @@ static void fuzz_brk(void)
     brk_synth_style(pcm[1], BRK_SR, s1, &bb[1]);
     brk_auto_roles(&bb[0]);
     brk_auto_roles(&bb[1]);
+#if LB_FX2
+    brk_fol_roles(&bb[0]);
+    brk_fol_roles(&bb[1]);
+#endif
     brk_set_break(&bb[0]);
     brk_seed(rnd());
     rand_break_settings();

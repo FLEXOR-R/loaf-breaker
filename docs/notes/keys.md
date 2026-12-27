@@ -16,28 +16,33 @@
   - *Its bytes*: eleven, 1 + BKF_*, 0 none (an older save: none). No row of eleven is free as such in kx2: kx2.rsv[27..28] and [50..52], px_rsv[2], kkb_rsv[1] are loose ones, `wk`'s row 24 (32 bytes) is said unused since 0.9.71: to be checked, and shared with what TRICKS' new page may ask for.
 - **THE SEVENTEEN LIVE EFFECTS OF THE CUSTOM BLACK** (27 Dec 2026, `LB_FX2` and `LB_TRK`, app/lb_custom.h; in the simulator alone, heard by no ear; what a player is told: custom.md). Sixteen are ARP's effects 16 to 31 (EFFECTS 2's white keys 1 to 16, and any black key set to
   ARP); the seventeenth is a black key's function, TRK. K1 AMOUNT, K2 TAKES, K3 below, K4 LATCH
-  (EFFECTS 2's white keys: one LATCH for the page, its own, OFF to start; a black key its own. RUSH, BACKSPIN, MUTE ALL play once a press, latched or not: custom.md, *Repaired after three attacks*).
+  (EFFECTS 2's white keys: one LATCH for the page, its own, OFF to start; a black key its own. RUSH and BACKSPIN play once a press, latched or not: custom.md, *Repaired after three attacks*).
 
   | key | name, label | what it does | starts | K3 | made in |
   |---|---|---|---|---|---|
   | 1 | REPEAT, RPT | the piece just played goes round | 100 ALL | RATE 1/8 | keep.c |
-  | 2 | RUSH, RUSH | repeats faster and faster up to the bar's end, the lows out | 50 ALL | BARS 1 BAR | keep.c |
-  | 3 | ROLL UP, RLUP | a roll that climbs, a semitone a repeat at 50 | 50 ALL | RATE 1/16 | keep.c |
-  | 4 | DOUBLE, DBL | twice as fast, or four times | 100 ALL | TIMES X2 (two places) | keep.c |
-  | 5 | HALF ALL, HLFA | half speed, kick and break | 100 ALL | HALVES 1/2 BAR | keep.c |
+  | 2 | RUSH, RUS | repeats faster and faster up to the bar's end, the lows out | 50 ALL | BARS 1 BAR | keep.c |
+  | 3 | ROLL UP, RLU | a roll that climbs, a semitone a repeat at 50 | 50 ALL | RATE 1/16 | keep.c |
+  | 4 | DOUBLE, DBL | the break and the kick twice as many in the bar, at their own pitch, while held (K1 is LENGTH: of each piece) | 100 ALL | TIMES X2 (X2 X4 FILL GALLOP) | ovl.c `dbl_n`, brk.c, fx2_hits.h |
+  | 5 | HALF ALL, HAL | half speed, kick and break | 100 ALL | HALVES 1/2 BAR | keep.c |
   | 6 | STRETCH, STR | an old sampler's grains, the pitch kept | 100 ALL | FINE 1/32 | keep.c |
-  | 7 | SCRATCH, SCRA | the record back and forth | 50 ALL | RATE 1/4 | keep.c |
-  | 8 | BACKSPIN, SPIN | the record thrown backwards, once a press | 100 ALL | none | keep.c |
-  | 9 | ECHO OUT, ECHO | what plays is cut, its echo goes on, the lows out (130 Hz) | 50 ALL | RATE 1/4 | keep.c |
-  | 10 | MUTE ALL, MUTE | silence up to K3's line | 100 ALL | BARS 1 BAR | keep.c |
-  | 11 | SWAP, SWAP | the kick and the break take turns | 100 ALL | HALVES 1/4 BAR | app.c, fx2_hits.h |
-  | 12 | DUB ALL, DUBA | one hit thrown in the echo, the kick cut to a 16th while held | 50 ALL | DUBS 1/8 (3/16 1/8 1/12 1/16) | keep.c |
+  | 7 | SCRATCH, SKR | the record back and forth | 50 ALL | RATE 1/4 | keep.c |
+  | 8 | BACKSPIN, SPN | the record thrown backwards, once a press | 100 ALL | none | keep.c |
+  | 9 | ECHO OUT, ECH | what plays is cut, its echo goes on, the lows out (130 Hz) | 50 ALL | RATE 1/4 | keep.c |
+  | 10 | FOLLOW, FOL (MUTE ALL in VERSION 23, the same number) | the kick on the break's own kicks, while held (K1 is LENGTH: of each kick) | 100 KICK, always | ONTO + CUT (KICKS, + CUT) | brk.c `hs_put`, fx2_hits.h |
+  | 11 | SWAP, SWP | the kick and the break take turns | 100 ALL | HALVES 1/4 BAR | app.c, fx2_hits.h |
+  | 12 | DUB ALL, DBA | one hit thrown in the echo, the kick cut to a 16th while held | 50 ALL | DUBS 1/8 (3/16 1/8 1/12 1/16) | keep.c |
   | 13 | REV TAIL, RVT | the kick's tail sucked back into the next hit | 100 KICK | HALVES 1/4 BAR | keep.c |
-  | 14 | TAIL CUT, TCUT | short, dry kicks: now, or little by little | 40 KICK | OVER NOW | brk.c, fx2_hits.h |
-  | 15 | CLIMB, CLMB | each kick a step higher, or lower | 100 KICK, always | STEP +2 | fx2_hits.h |
-  | 16 | SUB DROP, SDRP | the sub falls or rises, one octave or two, home on the 1 | 100 KICK, always | WAY DOWN 1 | fx2_hits.h |
+  | 14 | TAIL CUT, TCT | short, dry kicks: now, or little by little | 40 KICK | OVER NOW | brk.c, fx2_hits.h |
+  | 15 | CLIMB, CLM | each kick a step higher, or lower | 100 KICK, always | STEP +2 | fx2_hits.h |
+  | 16 | SUB DROP, SBD | the sub falls or rises, one octave or two, home on the 1 | 100 KICK, always | WAY DOWN 1 | fx2_hits.h |
   | a black key | TRICK, TRK, its label the trick's (words.c TK_LAB) | one of TRICKS' eighteen on the break | HELD, START 1/16 | the trick's own | brk.c tk_*, ui/tricks.c |
 
+  - **Three letters on every one of them** (27 Dec 2026, after VERSION 23, where DUBA, RLUP, CLMB, SCRA were squeezed and said little; LB_FX2 alone, the public's sixteen keep their four: ui/ovl.c `bk_nm`, dsp/ovl2.h, ui/words.c `TK_LAB`): no two alike, none a black key's own function's (`BKF_NAME`: REV, FRZ, DUB, SCR, GAT, RND, HLF, KSN ...),
+    18 px at most of the box's 22, so none is squeezed. tools/words_check.py holds them to it. The full names are where there is room: the tile, the header, the cards, the picture.
+    - EFFECTS: DIV RIS RAD CRU / LFI DIS RIN CHP / GTE DUK PAN BOM / JET OCT SMA LCT (DIVE RISE RADIO CRUSH, LO-FI DIST RING CHOP, GATE DUCK PAN BOOM, JET OCTAVE SMASH LOW CUT).
+    - EFFECTS 2: the table's.
+    - TRICK, its trick's: SRS KRS DRI LOP PUP PDN OCS STO CUT STA RSN 7/8 SHU RVS FZE SLO RDM DLY (SNARE RUSH, KICK RUSH, DRILL BURST, SLICE LOOP, PITCH RISE, PITCH DIVE, OCTAVES, TAPE STOP, GATE CHOP, STABS, REV SNARE, 7/8 BAR, SHUFFLE, REVERSE, FREEZE, HALF SPEED, RANDOM, DUB).
   - *TRK* (app.c `BKF_TRK`, the last number before BKF_N: **dev's next function takes the number after it**, or a save of the BLACK would read one as the other): cell 37 of KEYS, K4 EFFECT there; plain, SEL + and REC +, never OCT- OCT+ (a tap only). Held: EFFECT, its own setting (LENGTH,
     PIECE, SPEED, PITCH; none for DUB), START, PLAYS HELD ONCE LATCH. New: black key j as TRICKS' white key j, but HELD. One choice a key for its three layers, as an ARP key its effect. ui/tricks.c counts them 16 + j after the page's sixteen (`TS_BK`, `tkk_*`); the engine's word has the key in
     bits 20-23 and 31. It lets go when the layout or the function changes (`tkk_off`); a latched one plays on through the pages, STOP ends it.
@@ -45,7 +50,7 @@
     without it, or with a number that can't be, the key starts as new. The sixteen: `kx2.wk`'s row WK_SPLIT (custom.md). Nothing in set2, no new magic.
   - *Such a save in the public firmware* (tried, 27 Dec 2026, simulator to simulator by `flash_dump`, both ways): a plain key on TRK is CHOPPAH's key of that place (key 1 R8, key 5 FRZ), one on SEL + or REC + does its own; an ARP key past 15 plays the effect of the same white key on
     EFFECTS (SUB DROP: LOW CUT). Saved there and back in the BLACK: each trick and each effect as they were.
-  - *Held, their picture* (pads.c `fx_bar`, `fx_bar_of`, FP_*): one bar, a white line on it: the pieces that go round, the way through the record (BACKSPIN, SCRATCH, STRETCH, HALF ALL), the pitch (CLIMB, SUB DROP, PITCH RISE), what is cut left dark (MUTE ALL, TAIL CUT, GATE CHOP), the playhead; its
+  - *Held, their picture* (pads.c `fx_bar`, `fx_bar_of`, FP_*): one bar, a white line on it: the pieces that go round, the way through the record (BACKSPIN, SCRATCH, STRETCH, HALF ALL), the pitch (CLIMB, SUB DROP, PITCH RISE), what is cut left dark (TAIL CUT, GATE CHOP), the break as DOUBLE reads it, a kick on each of the break's own (FOLLOW), the playhead; its
     name left, K3's word right. A new line of ovl2.h needs its own in `fx_bar_of`. It costs a frame what REV's does (callgrind over 1.5 s held: 15.7 to 17.4 million instructions against REV's 15.9).
     Over on its 1 with the finger still down, the bar as it plays and OVER (words.c `OV_OVER`), the key dark.
   - Scenarios arpfx2, arpheard, arpover, trickkey (tests/ci_custom.txt).
