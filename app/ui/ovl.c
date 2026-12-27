@@ -488,7 +488,7 @@ static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint
 static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
     bk_release_all();
-    if (j < 11u && (!p || (p < 3u && ky_all3())))
+    if (j < 11u && (!p || ((!LB_BK4 || p < 3u) && ky_all3())))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
     set_dirty = 1u;
@@ -496,7 +496,7 @@ static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p doe
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
 {
     uint32_t b = bk_preset(), n = ky_all3() ? 3u : 1u;   /* (the layers it would write) */
-    return j < 11u && p < 3u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
+    return j < 11u && (!LB_BK4 || p < 3u) && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
 }
 static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
 #if LB_TRK
