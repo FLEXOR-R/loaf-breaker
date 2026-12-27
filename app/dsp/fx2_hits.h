@@ -13,7 +13,7 @@ static struct {
     uint32_t r, at;                      /* .. the samples since it bends; where the next kick begins in this block (APP_BLOCK: not in it) */
     kx_land_t dl, tl;                    /* SUB DROP's end, TAIL CUT's */
     float g, lv, z1, z2, px, py, df;     /* its low-pass; the last sample in, out; what is left of the jump at the next kick */
-} kx = {.h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
+} kx = {.dl = {.len = 1u}, .h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
 /* bars bars from the one playing (its last 16th: the next one: an early finger) */
 static void kx_land(kx_land_t *l, uint32_t bars, float spb)
 {
@@ -44,6 +44,15 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
                 at[n] = o[i];
                 pm[n++] = 1.0f;
             }
+    }
+#endif
+#if LB_TRICKS
+    {                                    /* (HOME > TRICKS, KICK OUT: no kick and no tail under the page's trick, till the next hit after it) */
+        uint32_t nx, w = brk_trick_on(&nx);
+        if (w && !(w >> 31) && ts_kick(w >> 20 & 15u)) {
+            n = 0u;
+            kx.shut |= !kx.one;
+        }
     }
 #endif
     seen = kick_hits();

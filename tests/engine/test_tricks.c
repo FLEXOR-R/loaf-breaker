@@ -133,7 +133,7 @@ int main(int argc, char **argv)
     }
     for (e = 1; e < BRK_TK_DUB; e++)     /* START's ends: ONCE, or HELD and let go while it waits: over with the bar, or with the break's two bars */
         for (i = 0; i < 4u; i++) {
-            static const uint8_t O[BRK_TK_SHUF + 1] = {0, 4, 4, 8, 8, 8, 8, 2, 8, 1, 4, 4, 14, 16};
+            static const uint8_t O[BRK_TK_SHUF + 1] = {0, 4, 4, 8, 8, 8, 8, 4, 8, 8, 4, 4, 14, 16};
             uint32_t loop = i & 1u, len = e < BRK_TK_REV ? O[e] : 4u, p = loop ? N16 * 33u : N16 * 15u + 1000u, stop = loop ? bar * 4u : bar * 2u;
             run(b, BRK_TRICK(e, 0u, loop ? BRK_TK_LOOPEND : BRK_TK_BAREND, i < 2u, 1u), p, p + 2000u);
             CHECK(on_at && (int)on_at - (int)(stop - len * N16) < 600 && (int)on_at - (int)(stop - len * N16) > -600, "%s, %s END: begins %u 16ths before (%d samples)",

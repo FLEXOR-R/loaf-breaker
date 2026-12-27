@@ -1049,6 +1049,10 @@ typedef struct {
 #define K16_RSV 29u                      /* (rsv[29..31]: HOME › KICKS's key 16, 18 Dec 2026; below its comment) */
 #define K16_TAG 0xB6u
 static kx2_t kx2 PLAT_POOL;
+#if LB_TRICKS
+#define TS_KRSV 27u                      /* (rsv[27..28]: HOME > TRICKS, a bit a white key: the kick is OUT under its trick) */
+static uint32_t ts_kick(uint32_t k) { return kx2.rsv[TS_KRSV + (k >> 3 & 1u)] >> (k & 7u) & 1u; }
+#endif
 #if LB_BIG
 /* (the VST: kx2 over several store objects, PLAT_STORE_MAX bytes each, the last one shorter) */
 static const int KX2_OBJ[] = {OBJ_KX2, OBJ_KX2B, OBJ_KX2C, OBJ_KX2D};

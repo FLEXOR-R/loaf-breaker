@@ -1219,14 +1219,14 @@ static const uint8_t TK_SEQ[] = {
     0x08, 0x41, 0x00, 0x00, 0x00, 0x52, 0x00, 0x00, 0x00,   /* SLICE LOOP */
     0x88, 0x52,   /* PITCH RISE */
     0x88, 0x62,   /* PITCH DIVE */
-    0x02, 0x6D, 0x75,   /* OCTAVES */
+    0x04, 0x6D, 0x00, 0x75, 0x00,   /* OCTAVES (in 8ths) */
     0x88, 0x07,   /* TAPE STOP */
-    0x01, 0x7D,   /* GATE CHOP */
+    0x08, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00,   /* GATE CHOP */
     0x04, 0x79, 0x06, 0x7A, 0x06,   /* STABS */
     0x84, 0x82,   /* REV SNARE */
     0x0E, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00,   /* 7/8 BAR */
 };
-static const uint8_t TK_AT[BRK_TK_SHUF] = {0, 0, 2, 4, 13, 22, 24, 26, 29, 31, 33, 38, 40};
+static const uint8_t TK_AT[BRK_TK_SHUF] = {0, 0, 2, 4, 13, 22, 24, 26, 31, 33, 42, 47, 49};
 static volatile uint32_t p_tk;
 static uint32_t tk_seen, tk_w, tk_wait, tk_q, tk_pad;   /* (the word read; the one playing, its 16th; the one waiting; its black key's bit) */
 static uint8_t tk_tap;                   /* (1 let go while it waited, 2 its one step playing) */
@@ -1386,8 +1386,13 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
         bc_shuf = 1u;
     if (TK_TOK) {                        /* (a trick's own hits, before SHRED's and BRK SEQ's) */
         static brk_step_t tq;
-        uint32_t t = tk_tok(), k = t & 7u;
+        uint32_t t = tk_tok(), k = t & 7u, e;
         bc_step(b, t, &tq);
+        for (e = 0; k == 2u && e < b->nslices && e < BRK_MAX_SLICES; e++)   /* (a snare that isn't a kick too: SNARE RUSH was KICK RUSH) */
+            if ((b->roles[e] & (1u << BRK_ROLE_SNARE | 1u << BRK_ROLE_KICK)) == 1u << BRK_ROLE_SNARE) {
+                tq.slice = (int8_t)e;
+                break;
+            }
         p = &tq;
         bc_mv = 2u;
         if (k && k != 7u)
