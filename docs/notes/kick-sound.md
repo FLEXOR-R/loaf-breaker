@@ -4,6 +4,7 @@
 
 - **THE SECOND ROUND JUDGED BY FLEXOR, VERSION 27** (27 Dec 2026, their private page https://claude.ai/artifact/VCC34c2i29pT7aqQSBDR9y, "Artefact rempli"; not a word written beside the answers). **Kept, in the BLACK (`LB_KM3`)**: PULSE, LAST's EVOLVE both ways, REESE and GRAVEL in the tempo.
   **To be done again**: SWELL and TORN. **No answer**: KNOCKS (touched, then taken back). MOVE (SWELL and KNOCKS, one knob) is under `LB_KMV`, TORN under `LB_KTN`, both 0 everywhere: their bytes are kept, not heard; TORN's number (lch 2) stays its own, ROUND meanwhile; tests/engine/test_second.c still tests them (run.sh turns them on);
+  *The interrupt's stack*: the round took its margin (5,800 B of 7,168, 7,250 wanted: the BLACK's build fell, which the lab's own build script did not say); STACK's attack's settings (kick_render's `c2`) are static under LB_KM3: 4,836 B, 944 B of SRAM. Look at `stack_calls` after each engine change.
   scenario kickmove is out of the lists until MOVE is back. What the next entry says of MOVE and TORN is how they are built, not what is in a version.
 - **THE KICK'S SECOND ROUND: LAST's TYPE and EVOLVE, REESE and GRAVEL in the tempo, MOVE** (27 Dec 2026; `LB_KM3`, the CUSTOM BLACK's alone; FLEXOR: "Go kick ultracode", yes to "Un clip qui évolue pendant le kick, par
   exemple dur sur l'attaque et rond sur la queue, ou l'inverse", "Plusieurs caractères pour LAST, qui n'en a qu'un aujourd'hui", "REESE et GRAVEL calés sur le tempo, comme MOTOR"). Four makers, two attackers, then one hand. **Heard by no ear yet, measured in

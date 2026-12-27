@@ -3417,7 +3417,13 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
     kick_t k = *(const kick_t *)&p_k;
     kick_lab_t lab = *(const kick_lab_t *)&p_lab;
+#if LB_KM3
+    static kc_t c2;                      /* (27 Dec 2026: STACK's attack's, off the interrupt's stack: the second round took its margin,
+                                          * tools/stack_calls.py; the audio's interrupt alone comes here, and never in the middle of itself) */
+    kc_t c;
+#else
     kc_t c, c2;
+#endif
     uint32_t i, j = 0, from = 0;         /* (from: a hit's sample, the block made again from there: MOTEUR 2: live) */
 #if LB_KM2
     const uint32_t t0 = lv.now;          /* (MOTEUR 2: live) */
