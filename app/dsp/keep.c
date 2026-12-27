@@ -169,7 +169,7 @@ BRK_COLD static void echo_on(float spb)  /* from here on what is read is written
 BRK_COLD static void piece(float spb)
 {
     uint32_t kind = s.key & 255u, first = !s.run;
-    float amt = (float)(s.key >> 8 & 255u) * 0.01f, t;
+    float amt = (float)(s.key >> 8 & 255u) * 0.01f, t, v;
     int32_t q, d, e, j, sh = 0;
     grid_t g;
     if (s.loop) {                        /* from where it is in that loop: backwards, half as fast, there and back */
@@ -235,24 +235,23 @@ BRK_COLD static void piece(float spb)
             s.from = wr(s.w - b);
             s.p0 = g.d - b;
         }
-        if (!s.live || !first)
-            go(s.from + e, 1.0f);
         s.len = q;
+        v = 1.0f;
 #if HAS(14)
         if (kind == KP_RUP && !first) {
             const int hush = s.e <= 0.0f;
             /* (each repeat higher: a quarter of a semitone at 0, one at 50, four at 100; never past what is written) */
             float m = spb / (float)q;
-            j = (s.run + q / 2) / q;
+            j = (s.run - e + q / 2) / q; /* (which repeat, the same in all its parts) */
             t = brk_exp2f_c(4.0f * amt - 2.0f) * (float)j;
             t = brk_exp2f_c((t < 24.0f ? t : 24.0f) * (1.0f / 12.0f));
             m = m < (float)j + 0.9f ? m : (float)j + 0.9f;
-            s.v = t < m ? t : m;
-            s.e = brk_exp2f_c((s.v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
+            v = t < m ? t : m;
+            s.e = brk_exp2f_c((v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
             s.de = 0.0f;
             if (m < 1.5f) {              /* (a beat: all there is of it, so the higher the shorter, and silence up to the next) */
-                s.v = t < 2.0f ? t : 2.0f;
-                j = (int32_t)((float)q / s.v) - FD;
+                v = t < 2.0f ? t : 2.0f;
+                j = (int32_t)((float)q / v) - FD;
                 if (j < q - 2 * FD) {
                     if (e < j)
                         s.left = j - e;
@@ -261,10 +260,8 @@ BRK_COLD static void piece(float spb)
                         s.de = -s.e / (float)FD;
                     } else
                         s.e = 0.0f;
-                    if (e || !hush)
-                        go(s.from + (int32_t)((float)e * s.v), s.v);
-                    else {               /* (out of the silence, in half a millisecond) */
-                        s.xf = 0;
+                    e = (int32_t)((float)e * v);
+                    if (!e && hush) {    /* (out of the silence, in half a millisecond) */
                         s.left = 24;
                         s.de = s.e / 24.0f;
                         s.e = 0.0f;
@@ -273,6 +270,10 @@ BRK_COLD static void piece(float spb)
             }
         }
 #endif
+        if (!first || !s.live)           /* (once, so that the seam is from what sounded) */
+            go(s.from + e, v);
+        if (s.de > 0.0f)
+            s.xf = 0;                    /* (out of the silence: nothing under it) */
 #if HAS(2)
         t = amt * (1.0f - (float)s.land / (float)(s.way + 1));   /* (how far along) */
         if (kind == KP_RUSH) {

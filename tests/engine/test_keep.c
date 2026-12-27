@@ -90,6 +90,14 @@ static float off_beat(float hold)
         }
     return worst;
 }
+/* the largest step of the wave, from a sample to the next */
+static float step_of(int a, int b)
+{
+    float w = 0.0f;
+    for (; a < b; a++)
+        w = fabsf(out[a + 1] - out[a]) > w ? fabsf(out[a + 1] - out[a]) : w;
+    return w;
+}
 int main(void)
 {
     uint32_t k;
@@ -101,6 +109,16 @@ int main(void)
             run(&(run_t){.bpm = 170.0f, .to = 190.0f, .kind = K[k], .amt = 50u, .div = KP_1_4, .stay = KP_STAY, .at = 2.05f, .hold = 9.0f, .play = HITS});
             say(NM[k], off_beat(8.0f), k == 2u ? 4.0f : 1.0f);   /* (ECHO OUT's piece begins on its first sample when that is under 2 ms off) */
         }
+    }
+    {   /* ROLL UP at a beat, at 3/16: each repeat ends in its 2 ms fade, and begins through its seam or out of a silence */
+        static const uint32_t D[] = {KP_1_4, KP_3_16, KP_1_8}, A[] = {20u, 50u, 100u};
+        float w = 0.0f, x;
+        for (k = 0u; k < 9u; k++) {
+            run(&(run_t){.bpm = 170.0f, .kind = KP_RUP, .amt = A[k % 3u], .div = D[k / 3u], .at = 0.02f, .hold = 3.4f, .play = SINE});
+            x = step_of(t0, n - 1);
+            w = x > w ? x : w;
+        }
+        say("ROLL UP at 1/4, 3/16, 1/8: the largest step", w, 0.1f);
     }
     if (fails)
         printf("%d FAIL\n", fails);
