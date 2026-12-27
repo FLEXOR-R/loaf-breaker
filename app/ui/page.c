@@ -74,6 +74,21 @@ static const page_t *const DOOR[DOORS] = {
     [D_RS] = &RS_DOOR, [D_KO] = &KO_DOOR,
 };
 
+#ifndef PLAT_HOST
+/* (27 Dec 2026, for room) A door's place k on an FM-1, where tools/door_pass.py stores the doors without their empty places (more than half of them):
+ * x a word, bit k its place k holds something, then what it holds, in order. The code above and below reads a door as page.h writes it, `x->turn`: the
+ * pass puts this call in its place. The same doors always, so `const`: asked twice in a row, it runs once */
+static __attribute__((noinline, used, const)) const void *pg_place(const uint32_t *x, uint32_t k)
+{
+    uint32_t m = *x;
+    if (!(m >> k & 1u))
+        return 0;
+    for (m &= (1u << k) - 1u; m; m &= m - 1u)
+        x++;
+    return (const void *)x[1];
+}
+#endif
+
 /* WHERE THE SCREEN IS. One truth, the bytes of `ui.pos` as they always were (ui.page and each page's own), read here as a line and its
  * part, and written back from them: the first entry that fits is the one pg_go writes, the others are pages of before that the line has
  * taken in. The KICK has its own two functions, kick.c kp_where and kp_go */

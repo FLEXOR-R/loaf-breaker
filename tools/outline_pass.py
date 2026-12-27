@@ -25,6 +25,7 @@ body back in its place and compares them instruction by instruction.
 """
 import collections
 import heapq
+import json
 import os
 import re
 import shutil
@@ -34,6 +35,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import door_pass
 import size_pass
 
 HERE = Path(__file__).resolve().parent
@@ -778,7 +780,9 @@ class Unit:
         self.internal = {f for f, (d, _) in self.fns.items() if d.startswith("define internal ")}
         seen.write_text(re.sub(r"^define internal ", "define ", self.ir, flags=re.M) if CODEGENS[0] is not None else
                         re.sub(r"^\s*uselistorder [^\n]*\basm\b[^\n]*\n", "", self.ir, flags=re.M))   # (it can't read those back)
-        (work / f"{self.name}_ir.opt.ll").write_text(self.ir)    # (fm1.toml stack_check reads every *.opt.ll of the build)
+        doors = work / "doors.json"                              # (door_pass.py, the unity's: what each place of a door may reach)
+        (work / f"{self.name}_ir.opt.ll").write_text(door_pass.seen(self.ir, json.loads(doors.read_text()))
+                                                     if self.name == "unity" and doors.exists() else self.ir)    # (fm1.toml stack_check reads every *.opt.ll of the build)
         return said
 
     def jobs(self, work):
