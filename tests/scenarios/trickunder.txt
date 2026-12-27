@@ -1,0 +1,374 @@
+# LOAF BREAKER CUSTOM, HOME's TRICKS, one under another and in any BREAK TIME (27 Dec 2026; app/ui/tricks.c ts_back, ts_press; app/dsp/brk.c tk_now): what is held or
+# latched goes on untouched when another that waits is taken back (tests/engine/test_tricks.c: to the sample); a HELD key tapped before its end comes once all the
+# same; the latched one put off, a ONCE that waits still comes. The strip's white block goes by itself, stopped too; the header keeps a trick's name until it is over
+# and nobody else's. Then START's six at HALF, HALF FAST, DOUBLE: tkmiss 0, begun and over where the strip says. 170 BPM: a 16th 88 ms, the break 2.82 s.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickunder.txt app/build/scenarios
+wait 4300
+go TRICKS
+wait 300
+# stopped: the white block, 1.2 s, then the wave as it was
+expect_ink 238 58 KEEP
+turn ALGO 4 20
+turn K3 5 20
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K3 START=BREAK_END
+expect_ink 238 46 WHITE
+expect_ink 236 80 WHITE
+wait 1400
+expect_ink 238 45 WHITE
+expect_ink 238 58 SAME
+# key 10 STABS latched, key 5 ONCE at the BREAK's END taken back: STABS never left
+turn ALGO 5 20
+turn K4 1 20
+wait 60
+card K1 EFFECT=STABS
+card K4 PLAYS=LATCH
+tap PLAY
+wait 200
+tapkey w9
+wait 300
+expect tkon 10
+tapkey w4
+wait 200
+expect tknext 5
+expect tkon 10
+tapkey w4
+wait 40
+expect_msg PITCH RISE / OFF
+expect tknext 0
+expect tkon 10
+# .. and put off while key 5 waits: key 5 still comes
+tapkey w4
+wait 60
+expect tknext 5
+tapkey w9
+wait 60
+expect_msg STABS / OFF
+expect tkon 0
+expect tknext 5
+wait 1400
+expect tkon 5
+wait 900
+expect tkon 0
+expect tknext 0
+tap PLAY
+wait 400
+# key 5 HELD, tapped over key 10 held: once at its end, then key 10 again
+turn K4 -1 20
+wait 60
+card K1 EFFECT=STABS
+card K4 PLAYS=ONCE
+turn K4 -1 20
+turn ALGO -5 20
+turn K4 -1 20
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K4 PLAYS=HELD
+tap PLAY
+wait 200
+key w9 down
+wait 300
+expect tkon 10
+tapkey w4
+wait 100
+expect tkon 10
+expect tknext 5
+wait 1900
+expect tkon 5
+wait 700
+expect tkon 10
+expect tknext 0
+key w9 up
+wait 100
+expect tkon 0
+# taken back over one held, that one let go after it: silence; STOP and PLAY with it still held: again
+key w9 down
+wait 200
+tapkey w4
+wait 40
+key w4 down
+wait 20
+key w4 up
+wait 40
+expect tknext 0
+expect tkon 10
+tap PLAY
+wait 300
+expect tkon 0
+tap PLAY
+wait 300
+expect tkon 10
+key w9 up
+wait 60
+expect tkon 0
+# the header: the trick's name until it is over; a word said meanwhile goes in its own time
+turn ALGO 5 20
+turn K4 1 20
+turn ALGO -5 20
+turn K4 1 20
+wait 60
+card K4 PLAYS=ONCE
+tap PLAY
+wait 300
+tap PLAY
+wait 100
+tapkey w4
+wait 1700
+expect tkmsg 1
+expect_msg PITCH RISE / BREAK END
+wait 1600
+expect tkmsg 0
+tap PLAY
+wait 300
+tap PLAY
+wait 100
+tapkey w4
+wait 60
+turn K3 1 20
+wait 60
+expect_msg START / IT ENDS WITH THE BREAK
+wait 1500
+expect tknext 5
+expect tkmsg 0
+wait 1500
+expect tkmiss 0
+# BREAK TIME HALF: START 1/16 1/8 BEAT BAR BAR END BREAK END
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+expect bhalf 1
+turn K3 -6 5
+card K3 START=1/16
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=1/8
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BEAT
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR_END
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BREAK_END
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+# BREAK TIME HALF FAST: START 1/16 1/8 BEAT BAR BAR END BREAK END
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+expect bhalf 3
+turn K3 -6 5
+card K3 START=1/16
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=1/8
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BEAT
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR_END
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BREAK_END
+tap PLAY
+wait 300
+tap PLAY
+wait 940
+tapkey w4
+wait 8600
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+# BREAK TIME DOUBLE: START 1/16 1/8 BEAT BAR BAR END BREAK END
+press REC
+wait 30
+turn SELECT 1 10
+wait 30
+release REC
+wait 300
+expect bhalf 2
+turn K3 -6 5
+card K3 START=1/16
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=1/8
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BEAT
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BAR_END
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+turn K3 1 20
+wait 60
+card K3 START=BREAK_END
+tap PLAY
+wait 300
+tap PLAY
+wait 235
+tapkey w4
+wait 2150
+expect tkon 0
+expect tknext 0
+expect tkmiss 0
+tap PLAY
+wait 300

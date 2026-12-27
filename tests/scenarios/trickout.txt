@@ -129,6 +129,12 @@ expect tkon 8
 peakreset
 wait 500
 expect peak_db_max -40.0
+# (a note of a MIDI keyboard's kick under it: out too, no tick of its start)
+midi USB 90 24 64
+wait 30
+midi USB 80 24 00
+wait 200
+expect peak_db_max -40.0
 key w7 up
 wait 200
 expect tkon 0

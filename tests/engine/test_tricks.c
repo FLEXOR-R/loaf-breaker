@@ -17,6 +17,8 @@ static uint32_t plen = 72993u, prate = 22050u, pbpm = 14500u;
 static brk_break_t bk;
 static float a[LEN], b[LEN];
 static uint32_t on_at, off_at;           /* (samples: when the engine said it began, was over) */
+static uint32_t w2, at2, w3, at3;        /* (two words more, at those samples; 0 none) */
+static uint32_t half;                    /* (brk_half_time's: BREAK TIME) */
 static uint32_t own_roles;               /* (mk: the roles given, not heard) */
 static uint32_t ev[16], nev;             /* (each time it began, each time it was over) */
 
@@ -44,6 +46,7 @@ static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bar
     brk_padset_defaults(&ps);
     brk_padset(&ps);
     brk_gen(&G);
+    brk_half_time((int)half);
     brk_play(1);
     on_at = off_at = nev = 0u;
     for (i = 0; i < LEN; i += BLOCK) {
@@ -51,6 +54,10 @@ static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bar
             brk_trick(w), down = 1u;
         if (w && i >= rel && down == 1u)
             brk_trick(0u), down = 2u;
+        if (w2 && i >= at2 && i < at2 + BLOCK)
+            brk_trick(w2);
+        if (w3 && i >= at3 && i < at3 + BLOCK)
+            brk_trick(w3);
         brk_render(o + i, LEN - i < BLOCK ? LEN - i : BLOCK);
         if (w && !on_at && brk_trick_on(&nx))
             on_at = i + 1u;
@@ -178,6 +185,42 @@ int main(int argc, char **argv)
         }
         CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "HELD, %s END: no click", i ? "BREAK" : "BAR");
     }
+    for (e = 1; e < BRK_TK_RND; e++) {   /* (RANDOM rolls its dice on from run to run) one held, another that waits taken back (its bit 19 alone, ui/tricks.c ts_back): the first as if nothing had been */
+        static float k[LEN];
+        run(k, BRK_TRICK(e, 0u, 1u, 0u, 1u), press, rel);
+        w2 = BRK_TRICK(BRK_TK_DIVE, 0u, BRK_TK_LOOPEND, 1u, 2u), at2 = bar * 2u + N16, w3 = 3u << 24 | 1u << 19, at3 = bar * 2u + N16 * 4u;
+        run(b, BRK_TRICK(e, 0u, 1u, 0u, 1u), press, rel);
+        w2 = w3 = 0u;
+        CHECK(!memcmp(k, b, sizeof k), "%s held, another taken back: on as it was", NAME[e]);
+    }
+    for (half = 1u; half < 4u; half++)   /* BREAK TIME: HALF, DOUBLE, HALF FAST: START counts the break's own 16ths, the ends are the break's: over on the 1 */
+        for (i = 0; i < 6u; i++) {
+            static const uint32_t G[6] = {1u, 2u, 4u, 16u, BRK_TK_BAREND, BRK_TK_LOOPEND}, ON[6] = {6, 6, 8, 16, 8, 24};
+            uint32_t n = half == 2u ? N16 / 2u : N16 * 2u, p = n * 5u + 600u;
+            run(a, 0u, 0u, 0u);
+            run(b, BRK_TRICK(BRK_TK_RISE, 0u, G[i], 1u, 1u), p, p + 600u);
+            CHECK((int)on_at - (int)(n * ON[i]) < 600 && (int)on_at - (int)(n * ON[i]) > -600, "BREAK TIME %u, START %u: begins on the break's 16th %u (%d samples)", half, i,
+                  ON[i], (int)on_at - (int)(n * ON[i]));
+            CHECK((int)off_at - (int)(n * (ON[i] + 8u)) < 600 && (int)off_at - (int)(n * (ON[i] + 8u)) > -600, "BREAK TIME %u, START %u: 8 of them (%d samples)", half, i,
+                  (int)off_at - (int)(n * (ON[i] + 8u)));
+        }
+    half = 0u;
+    run(a, 0u, 0u, 0u);
+    for (i = 0; i < 8u; i++) {           /* HALF SPEED in and out in the middle of a slice, on a break with no corner in it: no step but its own */
+        uint32_t p = bar + N16 * (3u + i) + 1500u;
+        static int16_t was[400000];
+        uint32_t q;
+        memcpy(was, pcm, sizeof pcm);
+        for (q = 0; q < plen; q++) {
+            uint32_t s = q * 16u / plen, t = q - plen * s / 16u;
+            pcm[q] = (int16_t)(12000.0f * expf(-(float)t / 2500.0f) * (t < 60u ? (float)t / 60.0f : 1.0f) * sinf((float)t * (s & 1u ? 0.12f : 0.05f)));
+        }
+        run(a, 0u, 0u, 0u);
+        run(b, BRK_TRICK(BRK_TK_HALF, 0u, 1u, 0u, 1u), p, p + bar);
+        CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "HALF SPEED, pressed in the 16th %u: no click (x%.1f)", 3u + i, (double)(jump(b, 0u, LEN) / jump(a, 0u, LEN)));
+        memcpy(pcm, was, sizeof pcm);
+    }
+    run(a, 0u, 0u, 0u);
     run(b, BRK_TRICK(BRK_TK_CHOP, 0u, BRK_TK_LOOPEND, 1u, 1u), N16 * 3u, N16 * 3u + 2000u);   /* GATE CHOP, AUTO, at the BREAK's END: cut a 16th in two (it was the break itself) */
     for (i = 24; i < 32u; i += 2u) {
         float was = rms(a, i * N16 + N16 / 2u, N16 * 3u / 2u), is = rms(b, i * N16 + N16 / 2u, N16 * 3u / 2u);

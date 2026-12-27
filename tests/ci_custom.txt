@@ -23,6 +23,7 @@ arpfx2                   # (ARP: EFFECTS 2, app/lb_custom.h LB_FX2; the CUSTOM B
 tricks                   # (HOME: TRICKS, a little effect on the break on each white key; the CUSTOMs alone)
 trickkey                 # (TRK: one of TRICKS on a black key; the CUSTOM BLACK alone)
 trickout                 # (TRICKS, KICK OUT: the kick leaves under a trick; the CUSTOM BLACK alone)
+trickunder               # (TRICKS: one held under another, BREAK TIME; the CUSTOM BLACK alone)
 arplights                # (ARP, EFFECTS 1 and 2: one key in two lit, one tile in two lighter; the CUSTOM BLACK alone)
 arpover
 homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)

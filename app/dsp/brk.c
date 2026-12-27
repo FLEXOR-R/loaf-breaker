@@ -1269,7 +1269,7 @@ BRK_COLD static void tk_poll(void)       /* (once a render) a key pressed, or le
         tk_tap = 1u;                     /* (a short press: one step of it) */
     else if (tk_wait && !(tk_wait >> 19 & 1u))
         tk_wait = 0u;
-    if (tk_w && !(tk_w >> 19 & 1u))
+    if (tk_w && !((tk_w | w) >> 19 & 1u))   /* (w its bit alone: only the one waiting is taken back) */
         tk_end();
 }
 BRK_COLD static uint32_t tk_len(uint32_t w)   /* the 16ths before it begins again */

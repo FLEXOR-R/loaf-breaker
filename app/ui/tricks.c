@@ -129,12 +129,13 @@ static uint32_t ts_word(uint32_t i)      /* key i's word, as the engine wants it
     return BRK_TRICK(e, e < BRK_TK_REV ? L[(c >> 5 & 7u) % 5u] : 0u, G[ts_start(c) % 6u], ts_plays(c) == 1u, 0u);
 }
 static uint32_t ts_hot;                  /* (until then the strip shows the key in hand's place in white: a knob or ALGORITHM just turned) */
-static uint8_t ts_one;                   /* (the word the engine was given plays once) */
+static uint8_t ts_one, ts_had, ts_kept;   /* (the word the engine was given plays once; it has been heard; ts_back's) */
 static void ts_send(int32_t i)           /* key i to the engine; -1: let go; -2: let go, and nothing waits any more */
 {
     uint32_t w = i < 0 ? 0u : ts_word((uint32_t)i);
     if (i >= 0 && !(ts_dn >> i & 1u) && ts_lat != (int8_t)i)
         w |= 1u << 19;                   /* (a knob turned while it waits, its key let go: once, as it was) */
+    ts_kept = ts_had = 0u;
     ts_one = (uint8_t)(w >> 19 & 1u);
     ts_sent = (int8_t)(i < 0 ? -1 : i);
     if (i >= 0) {
@@ -160,6 +161,19 @@ static int32_t ts_else(void)             /* the one that goes on once another is
         a--;
     return a >= 0 ? a : ts_lat;
 }
+static void ts_back(int32_t none)        /* another let go or taken back: the one held or latched under it, none (-1, -2) without. Heard all along, it goes on as it is:
+                                          * sent again it began again in the middle */
+{
+    int32_t n, h = ts_on(&n), o = ts_else();
+    if (o >= 0 && o == h && ts_start(ts_cfg((uint32_t)o)) < 4u) {
+        ts_n++;
+        brk_trick((ts_n & 127u ? ts_n & 127u : 1u) << 24 | 1u << 19);
+        ts_sent = (int8_t)o;
+        ts_one = 0u;
+        ts_kept = 1u;
+    } else
+        ts_send(o >= 0 ? o : none);
+}
 static int ts_alive(void)                /* (one waits, plays or is latched: TRICKS' tab lit from HOME's other pages, as BRK SEQ's) */
 {
     int32_t n;
@@ -183,17 +197,30 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 #endif
     if (!playing_now())
         ts_lat = -1;                     /* (STOP: the latched one too) */
-    if (a >= 0 && !(ts_dn >> a & 1u) && a != ts_lat && !(ts_one && playing_now() && (ts_on(&n) == a || n == a)))
-        ts_send(ts_else());              /* (a ONCE plays whole, whatever is held under it) */
     h = ts_on(&n);
+    ts_had |= h == a;
+    if (ts_kept && !playing_now())
+        ts_send(a);                      /* (STOP: held on, it begins with PLAY) */
+    if (a >= 0 && !(ts_dn >> a & 1u) && a != ts_lat && !(ts_one && playing_now() && (h == a || n == a))) {   /* (a ONCE plays whole, whatever is held under it) */
+        if (n == a && !ts_had && ts_else() >= 0 && ts_start(ts_cfg((uint32_t)a)) > 3u)
+            ts_send(a);                  /* (HELD, let go before its end came: once all the same, over the one held) */
+        else
+            ts_back(-1);
+        h = ts_on(&n);
+    }
+    if (ts_hot && (int32_t)(plat_ms() - ts_hot) >= 0) {
+        ts_hot = 0u;                     /* (stopped too: nothing else draws the strip there) */
+        ui.redraw |= RG_WAVE;
+    }
     if (pg_row() == R_TS && playing_now()) {
         static uint32_t t;
         if (plat_ms() - t >= 33u) {      /* (the stage: its line moves, about 30 times a second) */
             t = plat_ms();
             ui.redraw |= RG_WAVE;
         }
-        if (ui.msg_until && ts_lat < 0 && (h >= 0 || n >= 0) && (int32_t)(ui.msg_until - plat_ms()) < 100)
-            ui.msg_until = plat_ms() + 100u;   /* (its name in the header until it is over) */
+        i = (uint32_t)(n >= 0 ? n : h);
+        if (ui.msg_until && ts_lat < 0 && (int32_t)i >= 0 && !strncmp(ui.msg[0], TS_NAME[ts_cfg(i) & 31u], sizeof ui.msg[0]))
+            ui.msg_until = ui.msg_until < plat_ms() + 100u ? plat_ms() + 100u : ui.msg_until;   /* (its name in the header until it is over; nothing else's) */
     }
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
@@ -316,9 +343,13 @@ static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK b
     int go = playing_now();
     (void)ts_on(&n);
     if (go && (ts_lat == (int8_t)i || (n == (int32_t)i && at > 2u))) {   /* (a BEAT or less: two quick presses are two presses) */
-        ts_lat = ts_lat == (int8_t)i ? -1 : ts_lat;
-        n = ts_else();
-        ts_send(n >= 0 ? n : -2);
+        go = ts_lat == (int8_t)i && n >= 0 && n != (int32_t)i && ts_one;
+        if (ts_lat == (int8_t)i)
+            ts_lat = -1;
+        if (go)
+            brk_trick(0u);               /* (the latched one over, the ONCE that waits still comes) */
+        else
+            ts_back(-2);
         app_say(TS_NAME[c & 31u], "OFF");
     } else {
         if (go && ts_plays(c) == 2u)
@@ -460,7 +491,7 @@ static void ts_watch(void)               /* (each pass, whatever the page) does 
     int32_t N = (int32_t)pat_len(), a, z;
     uint32_t n, w = brk_trick_on(&n);
     brk_status(&st);
-    if (!st.playing || st.step < 0 || st.step >= N || st.pat_pos < p0 || (st.step != s0 && st.step != (s0 + 1) % N))
+    if (!st.playing || st.step < 0 || st.step >= N || !st.pat_pos || st.pat_pos < p0 || (st.step != s0 && st.step != (s0 + 1) % N))
         n0 = 0u, z0 = -1;                /* (stopped, begun again, the pattern changed) */
     if (w && w != w0) {
         sent = ts_n;
@@ -490,7 +521,7 @@ static void ts_strip(const brk_status_t *st)
     int32_t N = (int32_t)pat_len(), s = st->step < N ? st->step : N - 1, a = 0, z = 0, x, k,   /* (a shorter break just come: its step not yet) */
             ph = st->step < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = ((s < 0 ? 0 : s) * 240 + ph) / N;
     uint32_t nw, w = brk_trick_on(&nw), how = w ? 2u : nw ? 1u : 0u, e;
-    int hot = !how && ts_last < 16 && (int32_t)(ts_hot - plat_ms()) > 0;   /* (a knob or ALGORITHM just turned) */
+    int hot = !how && ts_last < 16 && ts_hot;   /* (a knob or ALGORITHM just turned) */
     w = w ? w : nw ? nw : ts_last > 15 ? 0u : ts_word((uint32_t)ts_last);
     e = w & 255u;
     if (w)
@@ -580,7 +611,7 @@ static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value
     .draw = ts_draw};
 #ifdef PLAT_HOST
 static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's; tkfx its effect (BRK_TK_*);
-                                          * tkseen: how many were seen to come on the strip, tkmiss: begun or over elsewhere than it says */
+                                          * tkseen: how many were seen to come on the strip, tkmiss: begun or over elsewhere than it says; tkmsg: a message is up in the header */
 {
     int32_t n, h = ts_on(&n);
     if (!strcmp(name, "tkon"))
@@ -593,7 +624,8 @@ static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext
         *v = (int)ts_seen;
     else if (!strcmp(name, "tkmiss"))
         *v = (int)ts_miss;
-
+    else if (!strcmp(name, "tkmsg"))
+        *v = ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0;
     else
         return 0;
     return 1;
