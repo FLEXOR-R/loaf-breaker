@@ -286,7 +286,7 @@ wait 60
 card K3 TIMES=FILL
 turn K3 5 10
 wait 60
-card K3 TIMES=GALLOP
+card K3 TIMES=PAIRS
 turn K3 -7 10
 wait 60
 card K3 TIMES=X2
@@ -417,7 +417,7 @@ wait 1412
 expect khits 0
 tap PLAY
 wait 400
-# four on the floor: DOUBLE X2 eight a bar, X4 sixteen, FILL its two beats, then two beats in one, then four in one, GALLOP each twice; on the BREAK alone, four
+# four on the floor: DOUBLE X2 eight a bar, X4 sixteen, FILL its two beats, then two beats in one, then four in one, PAIRS each twice; on the BREAK alone, four
 go K1
 wait 100
 turn K3 1 10
