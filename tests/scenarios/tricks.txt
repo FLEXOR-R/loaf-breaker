@@ -156,7 +156,7 @@ expect tknext 0
 expect tkon 0
 tap PLAY
 wait 300
-# (LAB, 27 Dec 2026) pressed again while it waits: now, once
+# (LAB, 27 Dec 2026) pressed again while it waits: it goes out, nothing plays
 tap PLAY
 wait 200
 key w4 down
@@ -165,13 +165,39 @@ key w4 up
 wait 300
 expect tknext 5
 expect tkon 0
+shot tricks_wait.png
 key w4 down
 wait 40
 key w4 up
-wait 250
+wait 60
+expect_msg PITCH RISE / OFF
+expect tknext 0
+wait 3200
+expect tkon 0
+expect tknext 0
+# its effect turned while it waits: what comes is what the key says; turned once heard: left alone, and it isn't played again
+tap PLAY
+wait 200
+tap PLAY
+wait 200
+key w4 down
+wait 40
+key w4 up
+wait 200
+turn K1 3 60
+wait 60
+card K1 EFFECT=TAPE_STOP
+expect tknext 5
+wait 1800
+expect tkon 5
+expect tkfx 8
+shot tricks_heard.png
+turn K1 -3 60
+wait 60
+card K1 EFFECT=PITCH_RISE
 expect tkon 5
 expect tknext 0
-wait 2600
+wait 1200
 expect tkon 0
 expect tknext 0
 # LATCH with an end: at each end of the break, plain between two; off while it waits: nothing more

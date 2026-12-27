@@ -120,39 +120,27 @@ static void ts_padset(void)
     ts_pads(&p);
     brk_padset(&p);
 }
-#ifndef TS_LOOK
-#define TS_LOOK 2                        /* (LAB: 0 the tiles as they were, 1 their names with a colour a family, 2 KICKS' eight by two: a sign, four letters) */
-#endif
-#ifndef TS_LAB
-#define TS_LAB 1                         /* (LAB: a second press: now; LATCH off while it waits: nothing; a ONCE over a held or a latched one plays) */
-#endif
-#ifndef TS_STRIP
-#define TS_STRIP 1                       /* (LAB: the two bars, the trick in its place) */
-#endif
-#ifndef TS_ALL
-#define TS_ALL 1                         /* (LAB: ALGORITHM past key 16, ALL: START and PLAYS of the sixteen, turned together, each from where it is) */
-#endif
-static uint8_t ts_now;                   /* (the key pressed again while it waited: on the next 1/16) */
 static uint32_t ts_word(uint32_t i)      /* key i's word, as the engine wants it, without its number */
 {
     static const uint8_t L[5] = {0u, 2u, 4u, 8u, 16u}, G[6] = {1u, 2u, 4u, 16u, BRK_TK_BAREND, BRK_TK_LOOPEND};
     uint32_t c = ts_cfg(i), e = c & 31u;
     return BRK_TRICK(e, e < BRK_TK_REV ? L[(c >> 5 & 7u) % 5u] : 0u, G[ts_start(c) % 6u], ts_plays(c) == 1u, 0u);
 }
+static uint8_t ts_one;                   /* (the word the engine was given plays once) */
 static void ts_send(int32_t i)           /* key i to the engine; -1: let go; -2: let go, and nothing waits any more */
 {
     uint32_t w = i < 0 ? 0u : ts_word((uint32_t)i);
+    if (i >= 0 && !(ts_dn >> i & 1u) && ts_lat != (int8_t)i)
+        w |= 1u << 19;                   /* (a knob turned while it waits, its key let go: once, as it was) */
+    ts_one = (uint8_t)(w >> 19 & 1u);
     ts_sent = (int8_t)(i < 0 ? -1 : i);
     if (i >= 0) {
         ts_set = (int8_t)i;
         ts_padset();
-        if (ts_now)
-            w = (w & ~(31u << 14)) | 1u << 14 | ((w & 255u) >= BRK_TK_REV ? 4u << 8 : 0u);
         w |= ((uint32_t)i & 15u) << 20 | (uint32_t)i >> 4 << 31;   /* (its key: bits 20-23, and 31 past the sixteen) */
     }
     if (i != -1)
         ts_n++, w |= (ts_n & 127u) << 24 | (ts_n & 127u ? 0u : 1u << 24);   /* (never the same word twice, never 0) */
-    ts_now = 0u;
     brk_trick(w);
 }
 static int32_t ts_who(uint32_t w) { return w ? (int32_t)((w >> 20 & 15u) | w >> 31 << 4) : -1; }
@@ -161,6 +149,18 @@ static int32_t ts_on(int32_t *next)      /* the key heard, the one waiting; -1 n
     uint32_t n, w = brk_trick_on(&n);
     *next = ts_who(n);
     return ts_who(w);
+}
+static int32_t ts_else(void)             /* the one that goes on once another is let go: held, or latched; -1 none */
+{
+    int32_t a = LB_TRK ? 26 : 15;
+    while (a >= 0 && !(ts_dn >> a & 1u && ts_plays(ts_cfg((uint32_t)a)) != 2u))
+        a--;
+    return a >= 0 ? a : ts_lat;
+}
+static int ts_alive(void)                /* (one waits, plays or is latched: TRICKS' tab lit from HOME's other pages, as BRK SEQ's) */
+{
+    int32_t n;
+    return ts_on(&n) >= 0 || n >= 0 || ts_lat >= 0;
 }
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
@@ -177,25 +177,22 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 #endif
     if (!playing_now())
         ts_lat = -1;                     /* (STOP: the latched one too) */
-    if (a >= 0 && !(ts_dn >> a & 1u) && a != ts_lat && !(TS_LAB && ts_plays(ts_cfg((uint32_t)a)) == 1u && playing_now() && (ts_on(&n) == a || n == a))) {
-        for (a = LB_TRK ? 26 : 15; a >= 0 && !(ts_dn >> a & 1u && ts_plays(ts_cfg((uint32_t)a)) != 2u); a--)
-            ;
-        ts_send(a >= 0 ? a : ts_lat);
-    }
-#if TS_STRIP
-    {                                    /* (the strip: its line moves, about 30 times a second) */
+    if (a >= 0 && !(ts_dn >> a & 1u) && a != ts_lat && !(ts_one && playing_now() && (ts_on(&n) == a || n == a)))
+        ts_send(ts_else());              /* (a ONCE plays whole, whatever is held under it) */
+    h = ts_on(&n);
+    if (pg_row() == R_TS && playing_now()) {
         static uint32_t t;
-        if (pg_row() == R_TS && playing_now() && plat_ms() - t >= 33u) {
+        if (plat_ms() - t >= 33u) {      /* (the stage: its line moves, about 30 times a second) */
             t = plat_ms();
             ui.redraw |= RG_WAVE;
         }
+        if (ui.msg_until && ts_lat < 0 && (h >= 0 || n >= 0) && (int32_t)(ui.msg_until - plat_ms()) < 100)
+            ui.msg_until = plat_ms() + 100u;   /* (its name in the header until it is over) */
     }
-#endif
-    h = ts_on(&n);
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
         was[1] = (int8_t)n;
-        ui.redraw |= LB_TRK ? RG_BLOCKS | RG_FOOT : RG_BLOCKS;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (the foot: its tab says it, from HOME's others) */
     }
     h = ts_sent >= 0 ? ts_sent : n >= 0 ? n : h;
     if (h != ts_set) {                   /* (over: the black keys have their own settings again) */
@@ -210,7 +207,7 @@ static const char *ts_kname(uint32_t i, uint32_t k)   /* key i's four, the page'
     uint32_t q = ts_kind(ts_cfg(i) & 31u);
     return !k ? "EFFECT" : k == 1u ? (q < 5u ? TS_SET[q] : 0) : k == 2u ? "START" : "PLAYS";
 }
-static const char *ts_name(uint32_t p, uint32_t k) { (void)p; return TS_ALL && ts_last > 15 && k < 2u ? 0 : ts_kname((uint32_t)ts_last, k); }
+static const char *ts_name(uint32_t p, uint32_t k) { (void)p; return ts_last > 15 && k < 2u ? 0 : ts_kname((uint32_t)ts_last, k); }
 static void ts_kvalue(uint32_t i, uint32_t k, char *t)
 {
     uint32_t c = ts_cfg(i), q = ts_kind(c & 31u);
@@ -220,7 +217,7 @@ static void ts_value(uint32_t p, uint32_t k, char *t)
 {
     uint32_t i = ts_last > 15 ? 0u : (uint32_t)ts_last, j, c = ts_cfg(i);
     (void)p;
-    for (j = 0; TS_ALL && ts_last > 15 && j < 16u; j++)
+    for (j = 0; ts_last > 15 && j < 16u; j++)
         if (k == 2u ? ts_start(ts_cfg(j)) != ts_start(c) : ts_plays(ts_cfg(j)) != ts_plays(c)) {
             text_cat(t, "MIXED");
             return;
@@ -239,6 +236,7 @@ static void ts_kturn(uint32_t i, uint32_t k, int32_t d)
         "IT ENDS WITH THE BAR", "IT ENDS WITH THE BREAK"};
     static const char *const PL[3] = {"WHILE THE KEY IS HELD", "ONE PRESS, ONE TIME", "A PRESS ON, A PRESS OFF"};
     uint32_t c = ts_cfg(i), was = c, q = ts_kind(c & 31u);
+    int32_t n;
     if (!k) {
         uint32_t e = (uint32_t)clamp((int32_t)(c & 31u) + d, 1, (int32_t)BRK_TK_N - 1);
         if (e != (c & 31u))
@@ -254,20 +252,21 @@ static void ts_kturn(uint32_t i, uint32_t k, int32_t d)
         ts_put(i, c);
         if (ts_lat == (int8_t)i && ts_plays(c) != 2u)
             ts_lat = -1;
-        if (ts_sent == (int8_t)i)        /* (it is playing: as it is now, from its next START) */
+        (void)ts_on(&n);
+        if (n == (int32_t)i || (ts_sent == (int8_t)i && !ts_one))   /* (it waits, or it goes on: as it is now; a ONCE already heard is left alone) */
             ts_send((int32_t)i);
     }
     if (!k)
         ts_said(i);
     else if (k > 1u)
         app_say(k == 2u ? "START" : "PLAYS", k == 2u ? ST[ts_start(c) % 6u] : PL[ts_plays(c) % 3u]);
-    ui.redraw |= RG_BLOCKS | RG_FOOT | (TS_STRIP ? RG_WAVE : 0);
+    ui.redraw |= (uint8_t)(RG_BLOCKS | RG_FOOT | (playing_now() ? 0u : RG_WAVE));   /* (playing: ts_poll draws the stage) */
 }
 static void ts_turn(uint32_t p, uint32_t k, int32_t d)
 {
     uint32_t i;
     char t[16] = "";
-    if (!TS_ALL || ts_last < 16) {
+    if (ts_last < 16) {
         ts_kturn((uint32_t)ts_last, k, d);
         return;
     }
@@ -280,35 +279,34 @@ static void ts_turn(uint32_t p, uint32_t k, int32_t d)
 }
 static int ts_algo(int32_t d)            /* (the key in hand, nothing played, as ARP's EFFECTS) */
 {
-    ts_last = (int8_t)(((uint32_t)ts_last + (d > 0 ? 1u : 15u + TS_ALL)) % (16u + TS_ALL));
-    if (TS_ALL && ts_last > 15)
+    ts_last = (int8_t)(((uint32_t)ts_last + (d > 0 ? 1u : 16u)) % 17u);
+    if (ts_last > 15)
         app_say("ALL KEYS", "TOGETHER");
     else
         ts_said((uint32_t)ts_last);
-    ui.redraw |= RG_BLOCKS | RG_FOOT | (TS_STRIP ? RG_WAVE : 0);
+    ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
     return 1;
 }
-static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK black key */
+static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK black key. A key lit goes out: the latched one, the one that waits */
 {
     uint32_t c = ts_cfg(i), at = ts_start(c);
     int32_t n;
+    int go = playing_now();
     (void)ts_on(&n);
-    if (ts_plays(c) == 2u && playing_now()) {   /* (LATCH) */
-        int off = ts_lat == (int8_t)i;
-        ts_lat = (int8_t)(off ? -1 : (int8_t)i);
-        if (!off)
-            ts_send((int32_t)i);         /* (off: ts_poll lets it go, or goes on with a key held) */
-        else if (TS_LAB && n == (int32_t)i)
-            ts_send(-2);                 /* (it waited: not any more) */
-        app_say(TS_NAME[c & 31u], off ? "OFF" : "LATCHED");
+    if (go && (ts_lat == (int8_t)i || (n == (int32_t)i && at > 2u))) {   /* (a BEAT or less: two quick presses are two presses) */
+        ts_lat = ts_lat == (int8_t)i ? -1 : ts_lat;
+        n = ts_else();
+        ts_send(n >= 0 ? n : -2);
+        app_say(TS_NAME[c & 31u], "OFF");
     } else {
-        int again = TS_LAB && n == (int32_t)i && at > 3u && playing_now();   /* (pressed again while it waits: now, as DROP's second press: sooner) */
-        ts_now = (uint8_t)again;
-        ts_dn |= 1u << i;
+        if (go && ts_plays(c) == 2u)
+            ts_lat = (int8_t)i;
+        else
+            ts_dn |= 1u << i;
         ts_send((int32_t)i);
-        app_say(TS_NAME[c & 31u], !playing_now() ? "PRESS PLAY" : again ? "NOW" : TS_LAB && at > 3u ? TS_START[at % 6u] : "");
+        app_say(TS_NAME[c & 31u], !go ? "PRESS PLAY" : ts_lat == (int8_t)i ? "LATCHED" : at > 3u ? TS_START[at % 6u] : "");
     }
-    ui.redraw |= RG_BLOCKS | RG_FOOT | (TS_STRIP ? RG_WAVE : 0);
+    ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
 }
 static int ts_white(uint32_t i, uint32_t down)
 {
@@ -358,9 +356,9 @@ static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way 
                                           * heard, or waiting, blinks */
 {
     int32_t n, h = ts_on(&n);
-    uint32_t m = 0x5555FFFFu, dark = plat_ms() / (TS_LAB ? 62u : 125u) & 1u;
+    uint32_t m = 0x5555FFFFu, dark = plat_ms() / 62u & 1u;
     kk_ref = 0xAAAAu;
-    if (TS_LAB && h < 0)
+    if (h < 0)
         dark = st->bar16 >= 0 ? (uint32_t)st->bar16 >> 1 & 1u : 0u;   /* (it waits: on the beat; heard: fast) */
     h = h >= 0 ? h : n;
     if (h >= 0 && h < 16) {
@@ -369,229 +367,167 @@ static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way 
     }
     return m;
 }
-#if TS_STRIP
-/* THE STRIP (LAB, 27 Dec 2026): the break's two bars as they will sound: the trick heard, waiting or in hand drawn where it plays, on the break's own
- * wave; the white line where the loop is now, steady whatever BRK SEQ and CHAOS play */
-typedef struct { int16_t a, z; uint8_t e, how; } ts_pl_t;   /* its first 16th, the one after its last (the same: no place of its own); its effect; 0 in hand, 1 waiting, 2 heard */
-static ts_pl_t ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N)
+/* THE STAGE (LAB, 27 Dec 2026): what a trick is, read from a metre away. Its sign is one picture in three sizes: on its key, in its place in the break,
+ * and, heard, over the whole strip. Eleven bars, each its bottom (low four bits) and its top (high four), of ten */
+static const uint8_t TS_SIGN[BRK_TK_N - 1u][11] = {
+    {0x30, 0x00, 0x40, 0x00, 0x60, 0x00, 0x80, 0x80, 0x00, 0xA0, 0xA0},   /* SNARE RUSH: harder, closer */
+    {0x50, 0x50, 0x50, 0x00, 0x50, 0x50, 0x00, 0x50, 0x00, 0x50, 0x50},   /* KICK RUSH: low, closer and closer */
+    {0xA0, 0xA0, 0x30, 0x30, 0xA0, 0xA0, 0x30, 0x30, 0xA0, 0xA0, 0x30},   /* DRILL BURST: high, low */
+    {0xA0, 0x80, 0x60, 0x40, 0x20, 0x00, 0xA0, 0x80, 0x60, 0x40, 0x20},   /* SLICE LOOP: the same, again */
+    {0x30, 0x30, 0x30, 0x62, 0x62, 0x62, 0x84, 0x84, 0x84, 0xA7, 0xA7},   /* PITCH RISE: steps up */
+    {0xA7, 0xA7, 0x84, 0x84, 0x84, 0x62, 0x62, 0x62, 0x30, 0x30, 0x30},   /* PITCH DIVE: steps down */
+    {0x40, 0x40, 0x40, 0x40, 0x40, 0x00, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6},   /* OCTAVES: low, high */
+    {0xA0, 0xA0, 0x90, 0x80, 0x60, 0x50, 0x40, 0x30, 0x20, 0x10, 0x10},   /* TAPE STOP: down to nothing */
+    {0xA0, 0xA0, 0xA0, 0x00, 0x00, 0xA0, 0xA0, 0xA0, 0x00, 0x00, 0xA0},   /* GATE CHOP: holes */
+    {0xA0, 0x60, 0x30, 0x00, 0x00, 0x00, 0xA0, 0x60, 0x30, 0x00, 0x00},   /* STABS: two hits, silence */
+    {0x10, 0x10, 0x20, 0x30, 0x40, 0x50, 0x70, 0xA0, 0x00, 0x00, 0x00},   /* REV SNARE: it swells, cut */
+    {0xA0, 0x60, 0x80, 0x60, 0xA0, 0x60, 0x80, 0x00, 0x00, 0xA0, 0x60},   /* 7/8 BAR: the 1 too soon */
+    {0x40, 0x40, 0x40, 0x00, 0xA6, 0xA6, 0xA6, 0x00, 0x73, 0x73, 0x73},   /* SHUFFLE: out of order */
+    {0x64, 0x73, 0x82, 0x91, 0xA0, 0x64, 0x73, 0x82, 0x91, 0xA0, 0x00},   /* REVERSE: back */
+    {0xA0, 0xA0, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73},   /* FREEZE: held */
+    {0xA0, 0xA0, 0x80, 0x80, 0x60, 0x60, 0x00, 0xA0, 0xA0, 0x80, 0x80},   /* HALF SPEED: twice as wide */
+    {0x70, 0x30, 0xA0, 0x50, 0x20, 0x90, 0x40, 0x80, 0x30, 0xA0, 0x60},   /* RANDOM: any */
+    {0xA0, 0xA0, 0x00, 0x70, 0x70, 0x00, 0x40, 0x40, 0x00, 0x20, 0x20},   /* DUB: again, lower */
+};
+static void ts_sign(uint32_t e, int32_t x, int32_t w, int32_t yb, int32_t H, int32_t xa, int32_t xz, uint16_t ink)   /* trick e's, w wide from x, H tall
+                                          * standing on yb, only its columns from xa to xz */
 {
-    ts_pl_t p = {0, 0, (uint8_t)(w & 255u), (uint8_t)how};
+    int32_t j, a, z;
+    for (j = 0; j < 11; j++) {
+        int32_t v = TS_SIGN[(e - 1u) % (BRK_TK_N - 1u)][j], lo = (v & 15) * H / 10, hi = (v >> 4) * H / 10;
+        a = x + j * w / 11;
+        z = x + (j + 1) * w / 11;
+        a = a > xa ? a : xa;
+        z = z < xz ? z : xz;
+        if (hi > lo && z > a)
+            cv_rect(a, yb - hi, z - a, hi - lo, ink);
+    }
+}
+static uint16_t ts_half(uint16_t c) { return (uint16_t)(c >> 1 & 0x7BEFu); }
+/* where word w plays in the loop of N 16ths: from its first 16th to the one after its last; how: 0 in hand, 1 waiting, 2 heard; s the 16th now */
+static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa, int32_t *pz)
+{
     uint32_t q, g = w >> 14 & 31u;
-    int32_t l = (int32_t)brk_trick_len(w, &q), t = s + 1 < N ? s + 1 : 0, a = t, z;
-    int end = g >= BRK_TK_BAREND, tail = p.e >= BRK_TK_REV && !end && !(w >> 8 & 63u);
-    if (how == 2u) {
-        a = s - (int32_t)q > 0 ? s - (int32_t)q : 0;
-        z = !(w >> 19 & 1u) && !end ? s + 1 : tail ? (a & ~15) + 16 : a + l;   /* (HELD, LATCH: as far as it has gone) */
-    } else if (end) {
+    int32_t l = (int32_t)brk_trick_len(w, &q), t = s + 1 < N ? s + 1 : 0, a, z, end = g >= BRK_TK_BAREND;
+    if (how == 2u)
+        a = s - (int32_t)q;
+    else if (end) {
         int32_t b = g == BRK_TK_LOOPEND ? N : 16;
         z = t / b * b + b;
         if (z - t < l && z - t < 2)      /* (too late for this one: brk.c tk_now) */
             z = z % N + b, t = 0;
-        a = z - l > t ? z - l : t;       /* (pressed inside its place: what is left of it) */
-    } else if (how || g == 16u) {
-        a = (s / (int32_t)g + 1) * (int32_t)g % N;
-        z = tail ? (a & ~15) + 16 : a + l;
+        *pa = z - l > t ? z - l : t;     /* (pressed inside its place: what is left of it) */
+        *pz = z;
+        return;
     } else
-        return p;                        /* (it begins under the finger) */
-    p.a = (int16_t)a;
-    p.z = (int16_t)(z < N ? z : N);
-    return p;
-}
-static int32_t ts_col(uint32_t e, int32_t u, int32_t L, int32_t from, int32_t here, uint32_t *g, int32_t *y)
-{                                        /* px u of the L of trick e (15 a 16th): the break's column (from: what it repeats; here: where it is), how tall of 256, its pitch's row 1..43, 0 none */
-    int32_t v = 15, k = u / 30, m = L / 30 > 1 ? L / 30 - 1 : 1, c = here - u;   /* (v: the length it begins again at, c: from where) */
-    switch (e) {
-    case BRK_TK_SRUSH: case BRK_TK_KRUSH: v = u < L / 2 ? L / 4 : u < L * 3 / 4 ? L / 8 : L / 12, c = from; break;
-    case BRK_TK_FRZ: v = 6; break;
-    case BRK_TK_LOOP: v = 30; break;
-    case BRK_TK_RISE: v = 30, *y = 37 - k * 32 / m; break;
-    case BRK_TK_DIVE: v = 30, *y = 5 + k * 32 / m; break;
-    case BRK_TK_OCT: *y = u / 15 & 1 ? 10 : 33; break;
-    case BRK_TK_STOP: *y = 5 + u * u / L * 32 / L; return here - u * u / (2 * L);
-    case BRK_TK_CHOP: *g = u % 15 < 8 ? 256u : 0u; return here;
-    case BRK_TK_STABS: *g = u % 30 < 14 ? 256u : 0u, v = 30, c = from; break;
-    case BRK_TK_RSNR: *g = (uint32_t)(u * u / L * 256 / L); return from + (L - u) / 2;
-    case BRK_TK_SHUF: case BRK_TK_RND: c = (int32_t)(fx_hash((uint32_t)(u / 15) + 7u) & 31u) * 15; break;
-    case BRK_TK_REV: return here - 2 * u;
-    case BRK_TK_HALF: return here - u / 2;
-    case BRK_TK_DUB: *g = 256u >> u / 45 % 4, v = 45; break;
-    case BRK_TK_78: return u;            /* (the break from its 1) */
-    default: break;
-    }
-    v = v > 4 ? v : 4;
-    if (u % v < 2)
-        *g = 0u;                         /* (where it begins again: a cut) */
-    return c + u % v;
+        a = (s / (int32_t)g + 1) * (int32_t)g % N;
+    *pa = a;
+    *pz = (w & 255u) >= BRK_TK_REV && !end && !(w >> 8 & 63u) ? (a & ~15) + 16 : a + l;   /* (REVERSE to DUB: to the bar's end) */
 }
 static void ts_strip(const brk_status_t *st)
 {
-    const brk_break_t *b = brk_get_break();
-    int32_t n, h = ts_on(&n), x, k, N = (int32_t)pat_len(), s = st->step < 0 ? 0 : st->step, from[2] = {0, 0},
-            now = (int32_t)(((float)s + (st->step < 0 ? 0.0f : st->phase)) * 240.0f / (float)N);
-    uint32_t w[2], ss = SS_WS[strip_style()];
-    ts_pl_t p[2];
-    w[0] = brk_trick_on(&w[1]);
-    if (!w[0] && !w[1])
-        w[1] = ts_last > 15 ? 0u : ts_word((uint32_t)ts_last);
+    int32_t N = (int32_t)pat_len(), s = st->step < 0 ? 0 : st->step, a = 0, z = 0, x, k,
+            ph = st->step < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = (s * 240 + ph) / N;
+    uint32_t nw, w = brk_trick_on(&nw), how = w ? 2u : nw ? 1u : 0u, e;
+    int hot = !how && ui.msg_until && ts_last < 16;   /* (a knob or ALGORITHM just turned: the header still says it) */
+    w = w ? w : nw ? nw : ts_last > 15 ? 0u : ts_word((uint32_t)ts_last);
+    e = w & 255u;
+    if (w)
+        ts_place(w, how, s, N, &a, &z);
+    if (how == 2u) {                     /* HEARD: the trick alone, as wide as the screen: its sign, the line through it, dark once played */
+        int once = w >> 19 & 1u || (w >> 14 & 31u) >= BRK_TK_BAREND;
+        int32_t L = z - a > 0 ? z - a : 1;
+        x = ((s - a) * 240 + ph) / L;
+        if (!once)                       /* (HELD, LATCH: again and again, nothing goes dark) */
+            x %= 240;
+        x = x < 0 ? 0 : x > 239 ? 239 : x;
+        cv_begin(240, 44, C_HI);
+        if (once)
+            cv_rect(0, 0, x, 44, C_LINE);
+        ts_sign(e, 0, 240, 39, 34, 0, once ? x : 0, C_DIM);
+        ts_sign(e, 0, 240, 39, 34, once ? x : 0, 240, C_BLACK);
+        cv_rect(x - 2, 0, 6, 44, C_BLACK);
+        cv_rect(x - 1, 0, 4, 44, C_WHITE);
+        cv_blit(0, 44);
+        return;
+    }
+    a = a * 240 / N;
+    z = (z < N ? z : N) * 240 / N;
     cv_begin(240, 44, C_BLACK);
-    for (k = 0; k < 2; k++) {
-        uint16_t c;
-        p[k] = ts_place(w[k], !w[k] ? 0u : k ? n >= 0 : 2u, s, N);
-        if (!w[k])
-            p[k].z = p[k].a;
-        if (p[k].z <= p[k].a)
-            continue;
-        {                                /* (what it repeats: the snare's, the kick's, or where it begins) */
-            uint32_t e = p[k].e, r = e == BRK_TK_SRUSH || e == BRK_TK_STABS || e == BRK_TK_RSNR ? 1u << BRK_ROLE_SNARE : e == BRK_TK_KRUSH ? 1u << BRK_ROLE_KICK : 0u;
-            from[k] = p[k].a * (int32_t)WVF_N / N;
-            for (x = 0; r && b && x < (int32_t)b->nslices; x++)
-                if (b->roles[x] & r) {
-                    from[k] = fx_scol(x);
+    if (how)                             /* COMING: the beats left before it, one block each, eaten by the line */
+        for (k = 0; k < N / 4; k++) {
+            int32_t x0 = k * 960 / N, x1 = (k + 1) * 960 / N - 4;
+            for (x = x0; x < x1; x++)
+                if (a > now ? x >= now && x < a : x >= now || x < a) {
+                    cv_rect(x, 0, (a > now && a < x1 ? a : x1) - x, 44, ts_half(C_AMB));
                     break;
                 }
         }
-        c = p[k].how == 2u ? C_HI : p[k].how ? st->bar16 >= 0 && st->bar16 & 2 ? C_DIM : C_AMB : C_DIM;
-        cv_rect(p[k].a * 240 / N, 0, (p[k].z - p[k].a) * 240 / N, 44, c);
-        cv_rect(p[k].a * 240 / N, 3, (p[k].z - p[k].a) * 240 / N, 38, p[k].how ? C_LINE : C_BLACK);
-    }
-    for (k = 1; k < N / 4; k++)
+    for (k = 1; k < N / 4 && !how; k++)
         cv_rect(k * 960 / N, 5, 1, 34, k % 4 ? C_LINE : C_DIM);
-    if (b && b->len)
-        for (x = 0; x < 240; x++) {
-            int32_t c = x * (int32_t)WVF_N / 240, y = 0;
-            uint32_t g = 0u, br = 255u;
-            const uint8_t *v;
-            for (k = 1; k >= 0; k--)
-                if (p[k].z > p[k].a && x >= p[k].a * 240 / N && x < p[k].z * 240 / N) {
-                    g = 256u;
-                    c = ts_col(p[k].e, (x * N - p[k].a * 240) / 16, (p[k].z - p[k].a) * 15, from[k], c, &g, &y);
-                    if (p[k].how == 2u && x < now)
-                        g = g * 3u / 5u;   /* (behind the line: played) */
-                    br = p[k].how ? 255u : 230u;
-                    if (!g)
-                        g = 1u;
-                }
-            v = wave_f[(uint32_t)(c + (int32_t)WVF_N * 4) % WVF_N];
-            if (g)
-                wave_col(x, 22, (int32_t)((uint32_t)v[3] * 17u * g / (255u * 256u)), v[0], v[1], v[2], br, ss, 0);
-            else
-                wave_col(x, 22, wave_b[x][0] * 3 / 4, wave_b[x][1], wave_b[x][2], wave_b[x][3], (p[0].how && p[0].z > p[0].a) || (p[1].how && p[1].z > p[1].a) ? 100u : 170u, ss, 0);
-            if (y)
-                cv_rect(x, y - 1, 1, 4, C_BLACK), cv_rect(x, y, 1, 2, br > 240u ? C_WHITE : C_GRAY);
-        }
-    if (st->step >= 0)
-        cv_rect(now < 1 ? 0 : now - 1, 0, 2, 44, C_WHITE);
-    for (k = 0; k < 2; k++)
-        if (p[k].how && (p[k].z - p[k].a) * 240 / N >= 26) {   /* (what comes, in the four letters of the keys: over the line) */
-            const char *t = TK_LAB[p[k].e - 1u];
-            int32_t tw = text_w(&FONT_T, t) + 4;
-            cv_rect(p[k].a * 240 / N, 0, tw, 11, p[k].how == 2u ? C_HI : C_AMB);
-            text_in(p[k].a * 240 / N, 0, tw, 11, t, C_BLACK, 0, 0);
-        }
+    for (x = 0; x < 240; x++) {
+        const uint8_t *v = wave_b[x];
+        if (how && (a > now ? x >= now && x < a : x >= now || x < a))
+            cv_rect(x, 22 - v[0] * 3 / 4, 1, v[0] * 3 / 2 + 1, C_AMB);
+        else
+            wave_col(x, 22, v[0], v[1], v[2], v[3], how ? 70u : hot ? 100u : 185u, SS_WS[strip_style()], 0);
+    }
+    if (how || hot) {                    /* (in its place: solid, its sign in it) */
+        cv_rect(a - 1, 0, z - a + 1, 44, C_BLACK);
+        cv_rect(a, 0, z - a, 44, how ? C_AMB : C_WHITE);
+        if (z - a >= 22)
+            ts_sign(e, a + 3, z - a - 5, 39, 34, a, z, C_BLACK);
+    } else if (w && (w >> 14 & 31u) >= BRK_TK_BAREND) {   /* (at rest: where the key in hand would play) */
+        cv_rect(a, 0, z - a, 3, C_WHITE);
+        cv_rect(a, 41, z - a, 3, C_WHITE);
+    }
+    if (st->step >= 0) {
+        cv_rect(now - 2, 0, 5, 44, C_BLACK);
+        cv_rect(now - 1, 0, 3, 44, C_WHITE);
+    }
+    if (!how)
+        chain_bands();
     cv_blit(0, 44);
 }
-#endif
-#if TS_LOOK
 static uint16_t ts_fam(uint32_t e)       /* a colour a family, BRK SEQ's: hits, pitch, cuts, the break turned */
 {
     return e <= BRK_TK_LOOP ? DR_COL[1] : e <= BRK_TK_STOP ? DR_COL[2] : e <= BRK_TK_78 ? DR_COL[0] : RGB(120, 220, 110);
 }
-#endif
-#if TS_LOOK == 2
-/* a trick's sign: eleven bars of 2 px, each its bottom (low four bits) and its top (high four), of ten */
-static const uint8_t TS_SIGN[BRK_TK_N - 1u][11] = {
-    {0xA0, 0, 0, 0, 0xA0, 0, 0, 0xA0, 0, 0xA0, 0xA0},                          /* SNARE RUSH: closer and closer */
-    {0x70, 0x70, 0, 0, 0x70, 0x70, 0, 0x70, 0, 0x70, 0x70},                    /* KICK RUSH */
-    {0xA0, 0, 0x50, 0, 0xA0, 0, 0x50, 0, 0xA0, 0, 0x50},                       /* DRILL BURST */
-    {0xA0, 0x60, 0x30, 0, 0xA0, 0x60, 0x30, 0, 0xA0, 0x60, 0x30},              /* SLICE LOOP: the same, three times */
-    {0x20, 0x20, 0x20, 0x53, 0x53, 0x53, 0x75, 0x75, 0xA8, 0xA8, 0xA8},        /* PITCH RISE: steps up */
-    {0xA8, 0xA8, 0xA8, 0x75, 0x75, 0x53, 0x53, 0x53, 0x20, 0x20, 0x20},        /* PITCH DIVE: steps down */
-    {0x41, 0x41, 0, 0x96, 0x96, 0, 0x41, 0x41, 0, 0x96, 0x96},                 /* OCTAVES: low, high */
-    {0xA0, 0xA0, 0x90, 0x80, 0x60, 0x50, 0x40, 0x30, 0x20, 0x10, 0x10},        /* TAPE STOP: down to nothing */
-    {0xA0, 0xA0, 0, 0xA0, 0xA0, 0, 0xA0, 0xA0, 0, 0xA0, 0xA0},                 /* GATE CHOP: holes */
-    {0xA0, 0x50, 0, 0, 0, 0, 0xA0, 0x50, 0, 0, 0},                             /* STABS: two hits, silence */
-    {0x10, 0x10, 0x20, 0x30, 0x40, 0x50, 0x70, 0xA0, 0, 0, 0},                 /* REV SNARE: it swells, cut */
-    {0xA0, 0x60, 0x80, 0x60, 0xA0, 0x60, 0x80, 0, 0, 0xA0, 0x60},              /* 7/8 BAR: the 1 too soon */
-    {0x40, 0x40, 0, 0xA5, 0xA5, 0, 0x72, 0x72, 0, 0xA7, 0xA7},                 /* SHUFFLE: out of order */
-    {0x64, 0x73, 0x82, 0x91, 0xA0, 0x64, 0x73, 0x82, 0x91, 0xA0, 0},           /* REVERSE: back */
-    {0xA0, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73},        /* FREEZE: held */
-    {0xA0, 0xA0, 0x80, 0x80, 0x60, 0x60, 0, 0xA0, 0xA0, 0x80, 0x80},           /* HALF SPEED: twice as wide */
-    {0x42, 0, 0x96, 0, 0x31, 0, 0xA8, 0, 0x64, 0, 0x20},                       /* RANDOM */
-    {0xA0, 0xA0, 0, 0x70, 0x70, 0, 0x40, 0x40, 0, 0x20, 0x20},                 /* DUB: again, lower */
-};
-/* the picture, KICKS' eight by two: a sign in its family's colour, its four letters, its key; H or L when it is HELD or LATCH; comes: purple, on the beat;
- * heard: lit */
+/* the picture: the sixteen white keys, eight by two: a sign in its family's colour, its four letters, under them where in
+ * the two bars it may begin; coming, its key purple, heard orange, the others dark until it is over */
 static void ts_draw(const brk_status_t *st, uint32_t now)
 {
-    int32_t n, h = ts_on(&n);
-    uint32_t band, i, j;
-    char t[4];
-    (void)now;
-    for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
-        for (i = band * 8u; i < band * 8u + 8u; i++) {
-            int32_t x = 1 + (int32_t)(i & 7u) * 30;
-            uint32_t c = ts_cfg(i), e = c & 31u;
-            int lit = h == (int32_t)i, wait = n == (int32_t)i, sel = ts_last == (int8_t)i || ts_last > 15, on = lit || (wait && !(st->bar16 >= 0 && st->bar16 & 2)), lat = ts_lat == (int8_t)i;
-            uint16_t gr = lit ? C_HI : on ? C_AMB : i & 1u ? C_LINE : C_BLOCK, ink = on ? C_BLACK : ts_fam(e);
-            cv_rect(x, 0, 28, 50, lit ? C_HI : wait || lat ? C_AMB : sel ? C_WHITE : gr);
-            cv_rect(x + 2, 2, 24, 46, gr);
-            for (j = 0; j < 11u; j++) {
-                uint32_t v = TS_SIGN[e - 1u][j], lo = v & 15u, hi = v >> 4;
-                if (hi)
-                    cv_rect(x + 3 + (int32_t)j * 2, 24 - (int32_t)hi * 2, 2, (int32_t)(hi - lo) * 2, ink);
-            }
-            text_in(x + 1, 25, 26, 11, TK_LAB[e - 1u], on ? C_BLACK : C_WHITE, 0, 0);
-            t[0] = 0;
-            int_text((int32_t)i + 1, t);
-            text_in(x + 2, 37, 14, 11, t, on ? C_BLACK : C_GRAY, 0, 1);
-            if (ts_plays(c) != 1u)
-                text_in(x + 15, 37, 10, 11, ts_plays(c) ? "L" : "H", on ? C_BLACK : C_AMB, 0, 0);
-        }
-        cv_blit(0, 88u + band * 52u);
-    }
-}
-#else
-/* the picture: ARP's sixteen tiles: the effect, how it plays or its own setting when a hand changed it, its key, a lighter ground where the white key is lit (FLEXOR, 26 Dec 2026); heard lit, waiting or latched amber round it, in hand white */
-static void ts_draw(const brk_status_t *st, uint32_t now)
-{
-    int32_t n, h = ts_on(&n);
-    uint32_t band, i;
-    char t[4];
+    uint32_t nw, hw = brk_trick_on(&nw), band, i, j, m;
+    int32_t h = ts_who(hw), n = ts_who(nw);
+    int dark = (hw || nw) && ts_lat < 0;
     (void)st, (void)now;
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 52, C_BLACK);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
-            int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
-            uint32_t c = ts_cfg(i), q = ts_kind(c & 31u);
-            int lit = h == (int32_t)i, sel = ts_last == (int8_t)i || ts_last > 15, am = n == (int32_t)i || ts_lat == (int8_t)i;
-#if TS_LOOK == 1
-            int on = lit || (n == (int32_t)i && !(st->bar16 >= 0 && st->bar16 & 2));
-            uint16_t gr = lit ? C_HI : on ? C_AMB : i & 1u ? C_LINE : C_BLOCK;
-            cv_rect(x, y, 57, 24, lit ? C_HI : am ? C_AMB : sel ? C_WHITE : gr);
-            cv_rect(x + 1, y + 1, 55, 22, gr);
-            cv_rect(x + 2, y + 2, 3, 20, on ? C_BLACK : ts_fam(c & 31u));
-            t[0] = 0;
-            int_text((int32_t)i + 1, t);
-            text_fit(&FONT_T, x + 5, y + 1, 51, 12, TS_NAME[c & 31u], on ? C_BLACK : C_WHITE, 1);
-            text_in(x + 38, y + 13, 18, 8, t, on ? C_BLACK : C_GRAY, 0, 0);
-            if (ts_plays(c) != 1u || (q < 5u && (c >> 5 & 7u) != TS_DEF[q]))
-                text_in(x + 5, y + 13, 33, 8, ts_plays(c) != 1u ? TS_PLAYS[ts_plays(c) % 3u] : TS_VAL[q][(c >> 5 & 7u) % 5u], on ? C_BLACK : C_AMB, 0, 1);
-            continue;
-#endif
-            cv_rect(x, y, 57, 24, lit ? C_HI : am ? C_AMB : sel ? C_WHITE : C_LINE);
-            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : i & 1u ? C_LINE : C_BLOCK);   /* (the lit white keys' a little lighter: ts_lit's) */
-            t[0] = 0;
-            int_text((int32_t)i + 1, t);
-            text_in(x + 1, y + 1, 55, 12, TS_NAME[c & 31u], lit ? C_BLACK : sel ? C_WHITE : C_GRAY, 1, 1);
-            text_in(x + 38, y + 13, 18, 8, t, lit ? C_BLACK : i & 1u ? C_GRAY : C_DIM, 0, 0);
-            if (ts_plays(c) != 1u || (q < 5u && (c >> 5 & 7u) != TS_DEF[q]))   /* (as it comes: its name alone) */
-                text_in(x + 1, y + 13, 36, 8, ts_plays(c) != 1u ? TS_PLAYS[ts_plays(c) % 3u] : TS_VAL[q][(c >> 5 & 7u) % 5u], lit ? C_BLACK : C_AMB, 0, 1);
+            int32_t x = 1 + (int32_t)(i & 7u) * 30;
+            uint32_t c = ts_cfg(i), g = ts_start(c), q, l;
+            int lit = h == (int32_t)i, on = lit || n == (int32_t)i, sel = !dark && (ts_last == (int8_t)i || ts_last > 15);
+            uint32_t e = lit ? hw & 255u : c & 31u;   /* (heard: what it is, a knob turned since or not) */
+            uint16_t gr = lit ? C_HI : on ? C_AMB : !dark && i & 1u ? C_LINE : C_BLACK, ink = on ? C_BLACK : dark ? ts_half(ts_fam(e)) : ts_fam(e),
+                     wh = on ? C_BLACK : dark ? C_GRAY : C_WHITE;
+            cv_rect(x, 0, 28, 50, sel ? C_WHITE : gr);
+            cv_rect(x + 2, 2, 24, 46, gr);
+            ts_sign(e, x + 3, 22, 27, 24, 0, 240, ink);
+            text_in(x + 1, 28, 26, 11, TK_LAB[e - 1u], wh, 0, 0);
+            l = brk_trick_len(ts_word(i), &q);
+            l = l > 32u ? 32u : l;
+            m = ts_plays(c) == 1u ? 24u : 14u;   /* (px the two bars: less where H or L stands) */
+            for (j = 0; j < m; j++) {
+                uint32_t to = g == 4u && j < m / 2u ? m / 2u : m;
+                if (g > 3u ? (to - j) * 32u <= l * m + 16u : !g || !(g == 1u ? j & 1u : g == 2u ? j % 3u : j % (m / 2u) > 1u))
+                    cv_rect(x + 2 + (int32_t)j, g > 3u ? 41 : 42, 1, g > 3u ? 4 : 2, g > 3u ? wh : on ? C_BLACK : dark ? C_LINE : C_DIM);
+            }
+            if (m < 24u)
+                text_in(x + 16, 38, 10, 10, ts_plays(c) ? "L" : "H", wh, 0, 0);
         }
         cv_blit(0, 88u + band * 52u);
     }
 }
-#endif
 static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value, .turn = ts_turn, .algo = ts_algo, .white = ts_white, .lit = ts_lit,
     .draw = ts_draw};
 #ifdef PLAT_HOST

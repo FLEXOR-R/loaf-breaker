@@ -1996,6 +1996,9 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
         if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
             on = i == r ? (int32_t)n : on;
             lit |= (uint32_t)(i == R_PL && poly_heard()) << n;   /* (26 Dec 2026: BRK SEQ plays: its tab says it, from HOME's others) */
+#if LB_TRICKS
+            lit |= (uint32_t)(i == R_TS && ts_alive()) << n;
+#endif
             nm[n++] = pg_word(i);
             tw += text_w(&FONT_T, nm[n - 1u]);
         }
@@ -2789,9 +2792,14 @@ void app_frame(void)
         ui.redraw &= ~(uint8_t)RG_BLOCKS;
     if (!ui.redraw)
         return;
+#if LB_TRICKS
+    static uint8_t late;                 /* (TRICKS: the keys and the cards never in one frame, too dear: one, then the other, turn about) */
+    late = pg_row() != R_TS || ui.shown != -1 || (ui.redraw & (RG_BLOCKS | RG_FOOT)) != (RG_BLOCKS | RG_FOOT) ? 0u : late == RG_FOOT ? RG_BLOCKS : RG_FOOT;
+    ui.redraw &= (uint8_t)~late;
+#endif
     if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
         ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */
-#if LB_TRICKS && TS_STRIP
+#if LB_TRICKS
         if (pg_row() == R_TS)
             ts_strip(&st);
         else
@@ -2814,7 +2822,11 @@ void app_frame(void)
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);
+#if LB_TRICKS
+    ui.redraw = late;
+#else
     ui.redraw = 0u;
+#endif
 }
 
 #include "studio.c"                      /* (the site's breaks, Studio, samples: SysEx) */
