@@ -10,7 +10,8 @@ are there already as IR: all of them are done in that one turn, the others then 
    EVERY_BLOCK, everything of the unity that the audio interrupt, the second core or a function pointer may run, whatever
    of the engine isn't BRK_COLD) and the platform's (but PLATFORM's) keep the compiler's usual code. Nothing passes from one code to another
    but the calling convention: the interprocedural register allocation is off, and the data must be laid out the same in
-   all of them (checked line by line).
+   all of them (checked line by line). In the CUSTOMs (27 Dec 2026) six other switches than the public's three, and after a first go of 3 each
+   function taken again, by what it weighs once shared (Match): 1,868 B less in the BLACK's image.
 3. The instruction sequences that come back in cold code are kept once and called (`ol_N`): on the FM-1 a call is 4 bytes,
    an address 6. Never in HOT's functions, in the loops of LOOPS's, in the RAM code nor in the platform's; never inside an
    if-block, nor where the return address isn't saved, nor with a stack argument in the way. Every instruction moved keeps
@@ -45,6 +46,15 @@ CODEGENS = [[],                                   # 0: the usual code (the hot f
             ["-enable-tail-merge", "-tail-merge-size=1", "-disable-machine-licm", "-enable-misched=0", "-disable-lsr"],
             ["-disable-block-placement", "-disable-machine-licm", "-enable-misched=0"],
             ["-machine-sink-split=0", "-disable-machine-licm", "-enable-misched=0"]]
+# (27 Dec 2026) The CUSTOMs', for the BLACK's room: other switches (these six measured the best of forty, one more at a time), and a function's code
+# taken by what it weighs once the shared bodies are out (Match), not before. NO_MERGE: each variable by its own address, not by the block of them the
+# compiler makes; `merged` then names it by its place in the usual code's block: the data are laid out as they were. The public firmware's four codes, and
+# its image, as they were.
+CUSTOM = size_pass.custom()
+NO_MERGE = "-enable-global-merge=0"
+if CUSTOM:
+    CODEGENS[1:] = [CODEGENS[1] + [NO_MERGE, "-disable-machine-sink"], CODEGENS[1] + [NO_MERGE, "-pre-RA-sched=source"],
+                    CODEGENS[1] + ["-disable-phi-elim-edge-splitting"], CODEGENS[1] + ["-disable-machine-cse"], *CODEGENS[2:]]
 # Called more than 20 times a frame, or run once a pixel, a letter, a column (measured on a host built with line counts: 47 scenarios, 53,651
 # frames; again with the doors, 25 Dec 2026: 287 scenarios, 597,237 frames). HOT: left whole. LOOPS: left alone inside their loops, shared
 # outside them.
@@ -158,17 +168,29 @@ class Fn:                                         # unit: the unit it belongs to
 
 
 SYMBOL = re.compile(r"[A-Za-z_.$][\w.$]*")
+UNMERGED = re.compile(r"^\s*\.set\s+([\w.$]+),\s*(\.L_MergedGlobals[\w.]*)(?:\+(\d+))?$", re.M)   # (the usual code says it of each)
+VARIABLE = re.compile(r"^(r\d+ = )\(?([A-Za-z_][\w.$]*)(?: ?\+ ?(\d+)\)?)?$")
+
+
+def merged(blocks, text):
+    """an instruction of a NO_MERGE code, the variable whose address it takes named as the usual code has it (it is named nowhere else)"""
+    m = VARIABLE.match(text) if blocks else None
+    if not m or m[2] not in blocks:
+        return text
+    block, at = blocks[m[2]]
+    at += int(m[3] or 0)
+    return f"{m[1]}({block} + {at})" if at else m[1] + block
 
 
 class Code:
     """one compile of a unit: its assembly's lines, and each function's instructions with the bytes of the object"""
-    def __init__(self, unit, n, sfile, ofile, internal):
-        self.unit, self.n = unit, n
+    def __init__(self, unit, n, sfile, ofile, internal, blocks=None):
+        self.unit, self.n, self.blocks = unit, n, blocks       # blocks: {variable: (the usual code's block, where in it)}
         self.lines = Path(sfile).read_text().split("\n")
         made = {m.group(1) for ln in self.lines for m in [re.match(r"^([^\s:;]+):|^\s*\.(?:set|l?comm)\s+([^\s,]+)", ln)]
                 if m and m.group(1)} | {m.group(1) for ln in self.lines for m in [re.match(r"^\s*\.(?:set|l?comm)\s+([^\s,]+)", ln)] if m}
         seen = {ln.split()[1] for ln in self.lines if ln.strip().startswith(".globl")}
-        self.local = made - seen | internal       # the names only this unit may use
+        self.local = made - seen | internal | {b for b, _ in (blocks or {}).values()}       # the names only this unit may use
         dis, cur = {}, None
         for ln in sh(OBJDUMP, "-d", "-mcpu=r3", ofile).split("\n"):
             if ln.startswith("Disassembly of section "):
@@ -216,7 +238,7 @@ class Code:
             elif t.startswith("."):
                 items.append(("D", t, i))
             else:
-                items.append(("I", re.sub(r"\s+", " ", t.split(";")[0].strip()), i))
+                items.append(("I", merged(blocks, re.sub(r"\s+", " ", t.split(";")[0].strip())), i))
         assert all(n == len(dis.get(q, [])) for q, n in done.items()), done
 
     def rest(self):
@@ -226,6 +248,16 @@ class Code:
             out += self.lines[p:f.lo]
             p = f.hi + 1
         return [re.sub(r"\s*;.*$", "", x) for x in out + self.lines[p:] if x.strip() and not x.strip().startswith(";")]
+
+    def constants(self):
+        """of rest(), what is read only (a NO_MERGE code lays its variables out otherwise, and only those: none of its lines is kept)"""
+        out, on = [], False
+        for ln in (ln.strip() for ln in self.rest()):
+            if ln.startswith(".section") or ln in (".text", ".data", ".bss"):
+                on = ".rodata" in ln or ".data.texts" in ln
+            elif on and not ln.startswith((".local", ".comm", ".type", ".set")) and not re.match(r"\.size\s+[A-Za-z]", ln):
+                out.append(ln)
+        return out
 
     def tokens(self, sec, items, d, rel, di):
         out, i = [], 0
@@ -422,7 +454,7 @@ class Outliner:
     def __init__(self, fns, still, safe):
         self.seqs = [[f, list(f.toks)] for f in fns]
         self.still, self.safe = still, safe       # still: {id(function): None (all of it) or the tokens (ids) never moved}
-        self.bodies, self.sp = [], set()
+        self.bodies, self.sp, self.made = [], set(), {}   # made: {a body's name: (its kind, its instructions, its unit)}, for Match
 
     def round(self):
         """the best sequences of this pass over the code, each kept once; bytes saved"""
@@ -578,6 +610,7 @@ class Outliner:
             f = Fn()
             f.code, f.unit, f.name, f.sec, f.toks = None, unit, name, ".text." + name, None
             self.bodies.append(name)
+            self.made[name] = sh_[0], body, unit
             self.seqs.append([f, self.wrap(name, sh_, body, saved)])
         return total
 
@@ -626,6 +659,58 @@ class Outliner:
             out.insert(0, self.tok("[--sp] = rets", "P", 2, "\t.short\t0x0410"))
             out.append(self.tok("pc = [sp++]", "R", 2, "\t.short\t0x0400"))
         return out
+
+
+class Match:
+    """what a function would weigh once shared (27 Dec 2026, CUSTOM): its code covered as cheaply as can be by the bodies a first go has found, four
+    bytes each. An estimate, for the choice of a code alone: the bodies are then looked for again from nothing"""
+    def __init__(self, ol):
+        self.bodies, self.ways, self.seen = ol.made, {}, {}
+        for name, (kind, _, unit) in ol.made.items():
+            way = self.ways
+            for k in self.keys(self.whole(name), unit)[0]:
+                way = way.setdefault(k, {})
+            way[None] = way.get(None, False) or kind == "R"
+
+    def whole(self, name):
+        """a body's instructions, those of the bodies it calls in their places"""
+        out = []
+        for x in self.bodies[name][1]:
+            out += self.whole(x.callee) if x.kind in "CR" and x.callee in self.bodies else [x]
+        return out
+
+    @staticmethod
+    def keys(toks, unit):
+        """what makes two instructions the same, a branch's by how far it goes (None: never shared); {a label's place: the branches to it}"""
+        at = {x.text: i for i, x in enumerate(toks) if x.kind == "L"}
+        to, out = collections.defaultdict(list), []
+        for i, x in enumerate(toks):
+            if x.kind in "BXD":
+                for m in re.findall(r"\.L[\w.]+", x.text):
+                    to[at.get(m, len(toks))].append(i if x.kind == "B" else -1)
+        for i, x in enumerate(toks):
+            m = re.findall(r"goto (\.L[\w.]+)", x.text) if x.kind == "B" and not re.search(r"\btb[bh]\b|[{#]", x.text) else ()
+            out.append((x.kind == "R", x.key, unit if x.own else None) if x.kind in "ICR" else
+                       (x.text.replace(m[0], "@"), at.get(m[0], len(toks)) - i) if len(m) == 1 else
+                       "L" if x.kind == "L" and to[i] and -1 not in to[i] else None)
+        return out, to
+
+    def weigh(self, f):
+        if id(f) not in self.seen:
+            self.seen[id(f)] = self.keys(f.toks, f.unit)
+        (keys, to), n = self.seen[id(f)], len(f.toks)
+        cost = [0] * (n + 1)                      # (from each instruction to the end)
+        for i in range(n - 1, -1, -1):
+            cost[i] = cost[i + 1] + f.toks[i].size
+            way, j, saved, lo, hi = self.ways, i, True, i, i
+            while j < n and keys[j] is not None and keys[j] in way:
+                way, saved = way[keys[j]], saved and f.toks[j].free
+                if keys[j] == "L":
+                    lo, hi = min(lo, *to[j]), max(hi, *to[j])
+                j += 1
+                if None in way and lo >= i and hi < j and (saved or way[None]):
+                    cost[i] = min(cost[i], 4 + cost[j])
+        return cost[0]
 
 
 # ------------------------------------------------------------------------------------------------ written out
@@ -703,32 +788,38 @@ class Unit:
                        work / f"{self.name}.seen.ll", "-o", work / f"{self.name}.{n}.{ext}"]
 
     def read(self, work):
-        self.codes = [Code(self.name, n, work / f"{self.name}.{n}.s", work / f"{self.name}.{n}.o", self.internal)
-                      for n in range(len(CODEGENS))]
-        rest = self.codes[0].rest()
+        blocks = {v: (b, int(at or 0)) for v, b, at in UNMERGED.findall((work / f"{self.name}.0.s").read_text())}
+        self.codes = [Code(self.name, n, work / f"{self.name}.{n}.s", work / f"{self.name}.{n}.o", self.internal,
+                           blocks if NO_MERGE in (more or ()) else None) for n, more in enumerate(CODEGENS)]
+        rest, const = self.codes[0].rest(), self.codes[0].constants()
         for c in self.codes[1:]:
-            if c.rest() != rest or c.fns.keys() != self.codes[0].fns.keys():
+            if (c.constants() != const if c.blocks is not None else c.rest() != rest) or c.fns.keys() != self.codes[0].fns.keys():
                 raise SystemExit(f"outline_pass: {self.name}: code {c.n} lays its data out otherwise")
 
     def choose(self, gone, still):
         """each function's code, and what of it is never moved"""
+        self.gone = gone
         if self.name == "unity":
             hot, ours = size_pass.audio_path(self.ir.split("\n"), self.fns, size_pass.app_names()), app_functions(self.fns)
         else:                                     # (the engine: BRK_COLD alone, less what runs every block)
             at = dict(re.findall(r"^attributes (#\d+) = \{(.*)\}$", self.ir, re.M))
             hot, ours = set(), {f for f, (d, _) in self.fns.items() if f not in EVERY_BLOCK and
                                 any("minsize" in at.get(a, "") for a in re.findall(r"#\d+", d))}
-        self.chosen = {}
+        self.chosen, self.cold = {}, []
         for sec, f in self.codes[0].fns.items():
             live = f.sec not in gone
             free = live and f.name in ours and f.name not in HOT and f.sec.startswith((".text.", ".app_ram"))
             cold = free and f.name not in hot and f.name not in LOOPS
-            g = min((c.fns[sec] for c in self.codes), key=lambda g: (sum(x.size for x in g.toks), g.code.n)) if cold else f
+            small = cold
+            g = min((c.fns[sec] for c in self.codes), key=lambda g: (sum(x.size for x in g.toks), g.code.n)) if small else f
             self.chosen[sec] = g
+            if small and f.sec != ".app_ram":
+                self.cold.append(sec)
             if not free or f.sec == ".app_ram":   # (a function kept in the RAM, packed at the start: no call out of it)
                 still[id(g)] = None
             elif not cold:
-                still[id(g)] = {id(g.toks[i]) for i in in_loops(g.toks)}
+                for g in (c.fns[sec] for c in self.codes) if small else (f,):
+                    still[id(g)] = {id(g.toks[i]) for i in in_loops(g.toks)}
             self.size0 += sum(x.size for x in f.toks) if live else 0
             self.size1 += sum(x.size for x in g.toks) if live else 0
 
@@ -789,8 +880,14 @@ def main():
     before = sum(u.size0 for u in units)
     chosen = before - sum(u.size1 for u in units)
     ol, total = None, 0
-    if level != 2:
-        ol = Outliner([f for u in units for f in u.chosen.values()], still, register_args(*[u.ir for u in units]))
+    for again in range(0 if level == 2 else 2 if CUSTOM else 1):
+        if again:
+            m = Match(ol)
+            for u in units:
+                for sec in u.cold:                # (as light: the one there is)
+                    u.chosen[sec] = min([u.chosen[sec]] + [c.fns[sec] for c in u.codes], key=m.weigh)
+            chosen = before - sum(sum(x.size for x in f.toks) for u in units for f in u.chosen.values() if f.sec not in u.gone)
+        ol, total = Outliner([f for u in units for f in u.chosen.values()], still, register_args(*[u.ir for u in units])), 0
         while True:
             g = ol.round()
             total += g
