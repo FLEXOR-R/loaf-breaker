@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ASKED, TO BE DONE LATER: A FOURTH ROW OF BLACK KEYS, SEL AND REC HELD TOGETHER** (27 Dec 2026, FLEXOR, during the kick's second round: "Je dump un truc qu'on va faire plus tard, on va rajouter dans la custom un 4ème row de touches noires en
+  appuyant sur SEL + REC (il faut vraiment que ce soit un appui simultané sur les deux, ça ne compte pas si l'un est latché)"). The CUSTOM alone. Not begun; not before they say so. What the code says today, for whoever builds it:
+  - *The rule asked*: both under a finger at the same time (`sel_now` and B_REC in the buttons as read, before input() lends SEL its lock). One locked (SEL x2 `ui.sel_lock`, REC x2 `rm_lock`) and the other held is not this row: as today, the one pressed frees the one locked.
+  - *What is in the way*: SEL held + REC is the clear (SEQ's line, an effect as it comes, a key of KICKS, an EQ's band), at the press. For both to live: the clear at the let go, only when no black key was pressed meanwhile (a short press of the two: the clear, as now; held and a black key: this row). To be told to FLEXOR as done so.
+  - *Where it is set*: ARP, KEYS: a fourth part after PLAIN, SEL +, REC + (ovl.c `ky_*`); the strip over the keys and the lights show it while the two are held (pads.c `bk_layer`, `bk_fn_shown`); a function is played from it by the same way as the other two (`selb_fn`, `recb_fn`), an ARP or TRICK key too.
+  - *Its bytes*: eleven, 1 + BKF_*, 0 none (an older save: none). No row of eleven is free as such in kx2: kx2.rsv[27..28] and [50..52], px_rsv[2], kkb_rsv[1] are loose ones, `wk`'s row 24 (32 bytes) is said unused since 0.9.71: to be checked, and shared with what TRICKS' new page may ask for.
 - **THE SEVENTEEN LIVE EFFECTS OF THE CUSTOM BLACK** (27 Dec 2026, `LB_FX2` and `LB_TRK`, app/lb_custom.h; in the simulator alone, heard by no ear; what a player is told: custom.md). Sixteen are ARP's effects 16 to 31 (EFFECTS 2's white keys 1 to 16, and any black key set to
   ARP); the seventeenth is a black key's function, TRK. K1 AMOUNT, K2 TAKES, K3 below, K4 LATCH
   (EFFECTS 2's white keys: one LATCH for the page, its own, OFF to start; a black key its own. RUSH, BACKSPIN, MUTE ALL play once a press, latched or not: custom.md, *Repaired after three attacks*).
