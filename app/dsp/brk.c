@@ -2758,60 +2758,72 @@ BRK_COLD void brk_chaos_peek(uint32_t st, brk_step_t *io)
 #if LB_VIS
 /* (27 Dec 2026, a black key held, its picture: ui/pads.c fx_bb) main loop: the loop's thirty-two steps as what is set has them played, with the numbers
  * and the dice on_step_in plays them with: the pattern, BRK SEQ, SPLIT, CHAOS. q[i].on 0: the slice before rings on; bit 1: a tape stop from there;
- * slice -1: a REST. at: the step playing, pp BRK SEQ's 16th there, tp the tempo's; what 0 nothing, 1 BRK SEQ, 2 CHAOS, 3 SPLIT (its B), 4 FILL (its move where
- * it lands). A bit a step: what that one makes of it */
+ * slice -1: a REST. A FILL move in it while it is asked for, due or playing. at: the step playing, pp BRK SEQ's 16th there, tp the tempo's; what 0 nothing,
+ * 1 BRK SEQ, 2 CHAOS, 3 SPLIT (its B), 4 FILL. A bit a step: what that one makes of it */
 static uint32_t look_sum(const brk_step_t *x) { return (uint32_t)(x->slice + x->pitch * 64) * 128u + x->ratchet * 8u + (x->flags & 3u); }
 BRK_COLD uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp, brk_step_t *q)
 {
     const brk_break_t *b = brk_now;
-    const uint32_t bc = what == 4u ? p_bc : 0u, mv = bc >> 8 & 255u, wh = bc >> 26, lc = bc >> 24 & 3u, mode = p_pm >> 2 & 3u, half = p_bhalf;
+    const uint32_t bc = p_bc, wh = bc >> 26, lc = bc >> 24 & 3u, ev = (bc >> 16 & 255u) - 1u, mode = p_pm >> 2 & 3u, half = p_bhalf, d = half && !p_bslow ? 2u : 1u;
+    uint32_t mv = bc >> 8 & 255u;
+    const int shuf4 = mv > BRK_BC_MOVES;
     const uint8_t *m = &BC_MOVE[BC_MOFF[(mv - 1u) % BRK_BC_MOVES]];
-    const uint32_t L = lc ? 2u << lc : m[0], from = !wh ? 16u - L : wh == 1u ? 0u : p_bc_fire == bc_seen ? bc_from : (tp | 3u) + 1u;
+    const uint32_t L = shuf4 ? 16u : lc ? 2u << lc : m[0], age = (tp + 1u - bc_from) & 0xFFFFu, mm = p_chaos >> 8 & 0xFFu;
+    const int live = bc_from != 0xFFFFFFFFu && (age <= (tp & 15u) + 1u || age <= L);   /* (the move: it plays, or has in this bar) */
+    const uint32_t from = live ? bc_from : wh == 2u ? (tp | 3u) + 1u : wh || shuf4 ? 0u : 16u - L;
     uint32_t bits = 0u, cyc[8], i, n, pos;
     int32_t sl = 0;
     if (!b || !b->nslices)
         return 0u;
     n = loop_steps(b);
-    pos = pp - at;                       /* (the pattern's 16th at the loop's first step; the pattern began later: < 0) */
+    if (!live && p_bc_fire == bc_seen && (wh || shuf4 || ev > 4u || ((tp >> 4) + 1u) & ((1u << ev) - 1u)))
+        mv = 0u;                         /* (neither asked nor due at this bar's end: BY KEY's comes once) */
+    pos = pp - (d - 1u & tp) - at * d;   /* (the pattern's 16th at the loop's first step, HALF FAST two a step; the pattern began later: < 0) */
     for (i = 0; i < 8u; i++)             /* (PICK's CYCLE: the render's counts, less the loop's hits it has played) */
         cyc[i] = i && i < 5u ? bc_cyc[i] : 0u;
-    if (bc_cyc[0] - pos < 40u)
-        for (i = pos; i != bc_cyc[0] + 1u; i++) {
+    if (bc_cyc[0] - pos < 70u)
+        for (i = pos; bc_cyc[0] - i < 70u; i += d) {
             uint32_t t = 0u, k;
             pl_tok(i, &t, &k);
             cyc[t & 7u]--;
         }
     cyc[0] = 0u;
     for (i = 0; i < 32u; i++) {
-        const uint32_t st = i % n, j = (tp - from + (half ? (i - at) * 2u - (tp & 1u) : p_bdbl ? (uint32_t)((int32_t)(i - at + (pp & 1u)) >> 1) : i - at)) & 15u;
+        const int32_t dt = (int32_t)(half ? (i - at) * 2u - (tp & 1u) : p_bdbl ? (uint32_t)((int32_t)(i - at + (pp & 1u)) >> 1) : i - at);   /* (tempo 16ths from now) */
+        const uint32_t st = i % n, j = (tp - from + (uint32_t)dt) & 15u;
         brk_step_t x = pat[st];
-        uint32_t t = 0u, rat = 1u, hit = 0u, k;
-        if (mv && mv <= BRK_BC_MOVES && j < L)
-            t = m[1u + ((j - L) & (m[0] - 1u))], hit = 1u;   /* (its lengths powers of two; it ends on its end) */
-        else if (p_pl_on && pl_tok(ch_mathq(pos + i, n, 0u), &t, &rat))
+        uint32_t t = 0u, rat = 1u, hit = 0u, k, pq = pos + i * d;
+        const int come = mv && j < L && (live || dt < 0 || (uint32_t)dt > ((from - tp - 1u) & 15u)), in = come && !shuf4;   /* (ahead of the line, once it is there) */
+        if (mm >= 2u && mm < BRK_STEPS_PER_BAR && ch_where(st, n, bar))   /* (CHAOS's MATH, on BRK SEQ's place: on_step_in's) */
+            pq = pq - pq % BRK_STEPS_PER_BAR + (p_chaos2 >> 9 & 1u ? pq % mm : pq % BRK_STEPS_PER_BAR % mm);
+        if (in)
+            t = m[1u + ((j - L) & (m[0] - 1u))];   /* (its lengths powers of two; it ends on its end) */
+        else if (p_pl_on && pl_tok(pq, &t, &rat))
             hit = what == 1u && t;
         else
             t = 256u;
         k = t & 7u;
         if (t < 256u) {
             bc_step(b, t, &x);
-            if (k - 1u < 4u && !(mv && hit))
-                x.slice = (int8_t)bc_pick(b, k, mode, pos + i, st, n, cyc);
+            if (k - 1u < 4u && !in)
+                x.slice = (int8_t)bc_pick(b, k, mode, pq, st, n, cyc);
             x.ratchet = (uint8_t)rat;
         }
         t = ch_mathq(st, n, bar);        /* (CHAOS's MATH) */
         hit |= what == 2u && t != st && x.slice < 0;
         x.slice = (int8_t)sp_map(b, x.slice < 0 ? follow_slice(b, t) : x.slice, st);
         x.on = x.on && x.slice >= 0;
-        x.flags |= mv > BRK_BC_MOVES ? 4u : 0u;   /* (SHUFFLE: on CHAOS's dice, brk_chaos_peek) */
+        x.flags |= come && shuf4 ? 4u : 0u;   /* (SHUFFLE: on CHAOS's dice, brk_chaos_peek) */
         t = look_sum(&x);
         if (x.on && k != 6u)
             brk_chaos_peek(st, &x);
-        hit |= (what == 2u || mv > BRK_BC_MOVES) && look_sum(&x) != t;
+        hit |= (what == 2u || (what == 4u && come && shuf4)) && look_sum(&x) != t;
         if (x.on)
             sl = x.slice;
         if (what == 3u)
             hit = (uint32_t)half_of(b, sl);
+        if (what == 4u && !shuf4)
+            hit = mv && j < L;           /* (where it lands, there yet or not) */
         bits |= hit << i;
         if (k >= 6u)
             x.on |= (uint8_t)(k - 5u);

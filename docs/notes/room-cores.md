@@ -11,7 +11,8 @@
   - *Four functions the audio or the pass runs once: -440* (outline_pass.py `ONCE`: input, kx_hits, dbl_hits, edx_sysex): the smallest code too, their loops left alone. The interrupt's stack as deep
     as before (4,836 B), the main's 208 less.
   - An FM-1's build of a CUSTOM takes some 20 s more (seven codes to make for each unit).
-  - On VERSION 28 (EFFECTS 2's times in): 577,960 -> 574,976 B; with the black keys' pictures (`LB_VIS`, 2,916 B: keys.md) **577,892 B, 3,672 free**.
+  - On VERSION 28 (EFFECTS 2's times in): 577,960 -> 574,976 B; with the black keys' pictures (`LB_VIS`, 3,612 B: keys.md) **578,588 B, 2,976 free**. **Merged with VERSION 30 (kl2/mykeys c5afd65a, 580,016 B by itself): 583,720 B, 2,156 over
+    the slot**: the pictures go in once some 3,200 B more are found.
   - **Reserve, one number**: `RAM_TEXTS_CUSTOM` 5640 -> 9640: **-2,492 B more for 4,000 of SRAM** (8,816 free then); measured, not taken: the SRAM is the scarcer. The tables that would pack best in their turn: BC_SEG
     (345 B gained of 595), AT (319 of 581), KN_KICK (314 of 624), XL_RANGE (360 of 960), ROW (299 of 564), PL_PRE (191 of 288): no better than the texts.
   - Looked for and not there: BLACK's code nothing reaches (a coverage over all 354 scenarios: what never ran is the Studio's, the saves of before, moments no scenario makes); the middle end's

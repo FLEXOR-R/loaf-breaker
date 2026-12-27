@@ -1426,8 +1426,6 @@ static void input(void)
                                           * does, quiet while KIL holds the kicks; 0.9.57-0.9.66 KIL turned it off and
                                           * refused it) */
                 ui.x2_focus = (uint8_t)(q + 1u);
-                if (LB_VIS && ui.pad_focus < 0)
-                    ui.pad_since = now;  /* (its picture's wait; a held key's own time stays) */
                 kick_x2 = set.half_mt_off & LB[q] ? (uint8_t)(kick_x2 | b) : (uint8_t)(kick_x2 ^ b);
                 if (kick_x2 & b && !(set.half_mt_off & LB[q]))
                     x2_solo(q);          /* (14 Dec 2026: one of the three latched at a time) */
@@ -1438,6 +1436,11 @@ static void input(void)
             } else if (!(keys & PAD_BIT(F[q]))) {
                 if (ui.x2_focus == q + 1u) {
                     ui.x2_focus = 0u;
+#if LB_VIS
+                    for (i = 0; i < 3u; i++)   /* (another of the three still down: its picture, its card again) */
+                        if (keys & PAD_BIT(F[i]))
+                            ui.x2_focus = (uint8_t)(i + 1u);
+#endif
                     ui.redraw |= RG_FOOT;
                 }
                 if (kick_x2 & b && set.half_mt_off & LB[q]) {   /* (let go, no LATCH: off) */
@@ -1471,6 +1474,9 @@ static void input(void)
         }
     }
     held_press(kdn, now);                /* (the keys a press switches, held: their settings on the knobs, held.c) */
+#if LB_VIS
+    vis_press(kdn, now);
+#endif
     if (ui.pad_focus >= 0 && !((keys & PAD_BIT(ui.pad_focus)))) {   /* let go: another pad still held, or none */
         ui.pad_focus = -1;
         ui.redraw |= RG_FOOT;            /* (24 Dec 2026: the page's own cards again; a switch's, BSQ SPL CHS, stayed under a page that never went) */
@@ -2158,7 +2164,8 @@ static int foot_pad_hidden(void)          /* (25 Dec 2026: the keys that have a 
 {
     return ui.pad_focus >= 0 && (!pad_pic(ui.pad_focus) || pg_row() == R_KY);
 }
-static int32_t foot_pad(void) { return ui.shown >= 0 ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
+/* (LB_VIS: a picture stays while its key is down, another without one tapped meanwhile: K1-K4 are that one's) */
+static int32_t foot_pad(void) { return ui.shown >= 0 && !(LB_VIS && ui.shown < 100 && foot_pad_hidden()) ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
 static uint8_t fc_mask;                  /* (the cards framed at the last draw, a bit each: the probe fctx) */
 static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
                                           * held (black or white), 2 SEL, 3 REC: its frame in the skin's white, secondary,
@@ -2721,6 +2728,9 @@ void app_frame(void)
         foot_dirty = 0u;
         ui.redraw |= RG_FOOT;
     }
+#if LB_TRICKS
+    static uint8_t turn = RG_WAVE;       /* (TRICKS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
+#endif
     {                                    /* the strip: a held key's loop, a held pad's animation, or the blocks */
         int16_t want = -1;
         int kt = key_tuned();
@@ -2733,6 +2743,8 @@ void app_frame(void)
 #if LB_VIS
         else if (ui.pad_focus < 0 && ui.x2_focus && pg_row() != R_KY && pad_pic((int)BKF_X2 - 1 + ui.x2_focus))
             want = (int16_t)((int)BKF_X2 - 1 + ui.x2_focus);   /* (27 Dec 2026: X2 X4 TRI, no pad's focus) */
+        else if (ui.shown >= 0 && ui.shown < 100 && ui.keys & PAD_BIT(ui.shown) && pg_row() != R_KY && pad_pic(ui.shown))
+            want = ui.shown;             /* (a key held keeps its picture through a tap of one that has none, or none yet: no flash of the page on each beat) */
         if (now - ui.pad_since < 50u)
             fx_from = fx_scol(st.slice);
 #endif
@@ -2748,6 +2760,9 @@ void app_frame(void)
                 ui.redraw |= RG_WAVE;    /* (the platter gone: the wave back) */
             ui.shown = want;
             ui.redraw |= RG_FOOT | (want != -1 ? RG_FX : RG_BLOCKS);
+#if LB_TRICKS
+            turn = RG_WAVE;              /* (27 Dec 2026: TRICKS and MY KEYS, a picture gone: the keys first, not a frame of black) */
+#endif
         }
     }
     if (ui.shown != -1) {                /* the animation runs at about 30 frames a second (the help card stays) */
@@ -2870,7 +2885,6 @@ void app_frame(void)
     if (!ui.redraw)
         return;
 #if LB_TRICKS
-    static uint8_t turn = RG_WAVE;       /* (TRICKS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
     uint8_t late = TS_STAGE && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
     if (late) {
         do
@@ -2879,6 +2893,14 @@ void app_frame(void)
         late &= (uint8_t)~turn;
         ui.redraw &= (uint8_t)~late;
     }
+#if LB_VIS
+    else if (ui.shown >= 0 && ui.shown != PAD_TAPESTOP && (ui.redraw & (RG_FX | RG_WAVE)) == (RG_FX | RG_WAVE)) {   /* (a held key's picture and the strip
+                                          * over it: turn about too, the picture first as it comes) */
+        turn = turn == RG_WAVE ? RG_FX : RG_WAVE;
+        late = turn == RG_FX ? RG_WAVE : RG_FX;
+        ui.redraw &= (uint8_t)~late;
+    }
+#endif
 #endif
     if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
         ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */

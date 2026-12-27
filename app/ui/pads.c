@@ -1081,25 +1081,44 @@ static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a 
 #error "LB_VIS wants LB_FX2 and LB_TRICKS (fx_bar_of)"
 #endif
 /* A PICTURE FOR THE KEYS THAT HAD NONE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent"): which one, and when.
- * A switch or a played key: only while what it switches is on and does something (held.c pad_mute_why), 300 ms after the press (a tap leaves the page as it is),
- * and not over its own page, which says more. GATE and RANDOM at once, as they always had one. VP_*, | 16 not now; 0 none of these */
-enum { VP_SEQ = 1, VP_CHS, VP_SPL, VP_FILL, VP_BTM, VP_KBR, VP_PAD, VP_KCK };   /* (to VP_FILL: dsp/brk.c brk_look's) */
+ * A switch or a played key: only while what it switches is on and does something (held.c pad_mute_why), 300 ms after its own press (a tap leaves the page as it
+ * is), and not over its own page, which says more; KILL BREAK's CUT is over before that. GATE, RANDOM, ARP at once unless they LATCH (a switch then). VP_*,
+ * | 16 not now; 0 none of these */
+enum { VP_SEQ = 1, VP_CHS, VP_SPL, VP_FILL, VP_BTM, VP_KBR, VP_PAD, VP_KCK, VP_ARP, VIS_N = 14 };   /* (to VP_FILL: dsp/brk.c brk_look's) */
+static const uint8_t VIS_K[VIS_N][3] = {{BKF_KBR, VP_KBR, 255u}, {BKF_SPL, VP_SPL, R_ST}, {BKF_CHS, VP_CHS, R_CH}, {BKF_BRC, VP_FILL, R_CH}, {BKF_SCH, VP_SEQ, R_PL},
+    {BKF_PLY, VP_SEQ, R_PL}, {BKF_BTM, VP_BTM, 255u}, {BKF_X2, VP_KCK, 255u}, {BKF_X4, VP_KCK, 255u}, {BKF_TRI, VP_KCK, 255u}, {BKF_AIR, VP_KCK, 255u},
+    {PAD_GATE, VP_PAD, 255u}, {PAD_RANDOM, VP_PAD, 255u}, {BKF_ARP, VP_ARP, 255u}};
+static uint32_t vis_t[VIS_N];            /* (when each went down: another key tapped meanwhile moves ui.pad_since) */
+static int8_t fx_rnd[16];                /* (RANDOM: the slice heard at each step, -1 none yet) */
+BRK_COLD static void vis_press(uint32_t kdn, uint32_t now)
+{
+    uint32_t i;
+    for (i = 0; i < VIS_N; i++)
+        if (kdn & PAD_BIT(VIS_K[i][0]))
+            vis_t[i] = now;
+    if (kdn & PAD_BIT(PAD_RANDOM))
+        memset(fx_rnd, -1, sizeof fx_rnd);
+}
 static int bkf_lit(uint32_t f, const brk_status_t *st);
 static const char *pad_mute_why(int f);  /* (held.c) */
 static int32_t fx_from;                  /* (the break's column as the key went down: main.c) */
-static int vis_wait(void) { return plat_ms() - ui.pad_since < 300u; }
 BRK_COLD static uint32_t vis_of(int pad)
 {
-    static const uint8_t K[12][3] = {{BKF_SPL, VP_SPL, R_ST}, {BKF_CHS, VP_CHS, R_CH}, {BKF_BRC, VP_FILL, R_CH}, {BKF_SCH, VP_SEQ, R_PL}, {BKF_PLY, VP_SEQ, R_PL},
-        {BKF_BTM, VP_BTM, 255u}, {BKF_KBR, VP_KBR, 255u}, {BKF_X2, VP_KCK, 255u}, {BKF_X4, VP_KCK, 255u}, {BKF_TRI, VP_KCK, 255u}, {BKF_NTE, VP_KCK, 255u},
-        {BKF_AIR, VP_KCK, 255u}};
-    uint32_t i;
-    if (pad == PAD_GATE || pad == PAD_RANDOM)
-        return VP_PAD;
-    for (i = 0; i < 12u; i++)
-        if (pad == K[i][0])
-            return K[i][1] | (vis_wait() || pg_row() == K[i][2] || (pad != BKF_BRC && !bkf_lit((uint32_t)pad, 0)) || pad_mute_why(pad) ? 16u : 0u);
-    return 0u;
+    uint32_t i, v;
+    int no;
+    for (i = 0; i < VIS_N && pad != VIS_K[i][0]; i++)
+        ;
+    if (i >= VIS_N)
+        return 0u;
+    v = VIS_K[i][1], no = plat_ms() - vis_t[i] < 300u;
+    if (v == VP_ARP)
+        no = no && ui.shown != pad && arpk_latch(arpk_focus());
+    else if (v == VP_PAD)
+        no = bk_lat() >> lat_bit((uint32_t)pad) & 1u && (no || !(pad_latched >> pad & 1u));
+    else
+        no = no || pg_row() == VIS_K[i][2] || (v != VP_FILL && !bkf_lit((uint32_t)pad, 0)) || pad_mute_why(pad) ||
+             ((v == VP_FILL || v == VP_KBR) && !playing_now()) || (v == VP_KBR && kb_mode() == KB_CUT);
+    return v | (no ? 16u : 0u);
 }
 #endif
 static int pad_pic(int pad)
@@ -1108,8 +1127,6 @@ static int pad_pic(int pad)
     const uint32_t v = vis_of(pad);
     if (v)
         return v < 16u;
-    if (pad == BKF_ARP && ui.shown != pad && arpk_latch(arpk_focus()) && vis_wait())
-        return 0;                        /* (LATCH: a tap is a switch) */
 #endif
     return pad <= PAD_ROLL32 ? rv_mode() != RV_WAVE : pad < (int)BRK_NPADS || pad == BKF_ARP || PIC_TRK(pad) || pad == BKF_KBR || (MFX_LAY && pad == BKF_BMX);
 }
@@ -1186,8 +1203,8 @@ static __attribute__((noinline)) void fx_line(int32_t x, int32_t e, int32_t y)  
 }
 #if LB_VIS
 /* ARP'S FIRST SIXTEEN: column x of the bar as effect e leaves it, from what dsp/ovl.c does with AMOUNT, RATE, SWEEP; t: the px since it came on, there. The
- * filters (DIVE RISE RADIO LOW CUT, JET's notch): the colour is what is left, the line the cutoff, 20 Hz at the bottom, 18 kHz at the top; OCTAVE's how far
- * down. RING and CRUSH are drawn larger than they are, a column being 6 ms */
+ * filters (DIVE RISE RADIO LOW CUT, JET's notch): the colour is what is left, the line the cutoff, 20 Hz at the bottom, 18 kHz at the top. RING, CRUSH and LO-FI
+ * are drawn larger than they are, a column being 6 ms */
 static __attribute__((noinline)) int32_t fx_sn(int32_t n) { return (int32_t)(256.0f * brk_sin_turns((float)n * (1.0f / 240.0f))); }   /* (n 240ths of a turn) */
 static __attribute__((noinline)) void fx_ov(uint32_t e, int32_t x, int32_t t, fx_px_t *o)
 {
@@ -1200,10 +1217,9 @@ static __attribute__((noinline)) void fx_ov(uint32_t e, int32_t x, int32_t t, fx
     case OV_LCUT: m = lo = 12 + a / 5; break;
     case OV_RADIO: m = hi = 90 - a * 35 / 100, lo = 90 - hi, o->y2 = 98 - lo; break;
     case OV_JET: m = (int32_t)(7.5f * brk_log2f_c(2822.4f / (276.0f + (float)fx_sn(x)))); break;
-    case OV_OCT: m = 68 - a / 2; break;
     case OV_CRUSH: t = 8 + a * a / 225, h = (h + t / 2) / t * t; break;
     case OV_DIST: h = h * (10 + 3 * a) / (10 + (3 * a * h >> 8)); break;
-    case OV_SMASH: h += (168 * h / (h + 5) - h) * a / 100; break;
+    case OV_SMASH: h += (220 * h / (h + 5) - h) * a / 100; break;
     case OV_RING: t = fx_sn(x * (833 + a * a) / 333), h = h * (t < 0 ? -t : t) >> 8; break;
     case OV_CHOP: case OV_GATE: h = (div << (e == OV_GATE)) / 30 & 1 ? h * (100 - a) / 100 : h; break;
     case OV_DUCK: t = 60 - x % 60, h -= h * a * (t * t * t / 2160) / 10000; break;
@@ -1223,19 +1239,20 @@ static __attribute__((noinline)) void fx_ov(uint32_t e, int32_t x, int32_t t, fx
         a1 += q;
         o->v[i] = (uint8_t)clamp(q, 0, 255);
     }
-    o->v[3] = (uint8_t)clamp(h * a1 / a0, 0, 255);
+    h = h * a1 / a0;                     /* (what is taken out is heard less than it weighs) */
+    o->v[3] = (uint8_t)clamp(a1 < a0 ? h * (2 * a0 - a1) / a0 : h, 0, 255);
     o->y = m < 0 ? 0 : 98 - m;
 }
-/* THE KICK'S KEYS: X2 X4 TRI, AIR, NOTE: the bar's kicks as they come with the key (KICK KEYS' rhythm, KIL, the others held too), the break where none sounds */
-typedef struct { uint32_t w; int32_t n, tgt, air, hit, end, low, cnt; } fx_kk_t;
-static void kk_set(fx_kk_t *s, int pad, const brk_status_t *st)
+/* THE KICK'S KEYS, X2 X4 TRI, AIR: the bar's kicks as they come with the key (KICK KEYS' rhythm, KIL, the others held too), the break where none sounds; those
+ * an ARP effect takes too */
+typedef struct { uint32_t w; int32_t n, air, hit, end, low, cnt; } fx_kk_t;
+static void kk_set(fx_kk_t *s, const brk_status_t *st)
 {
     const uint32_t x2 = kick_x2, tri = x2 & 4u || kick_rtri, kk = kick_rcn ? kick_rch[kick_rci % KK_CN] : kick_rhy,
                    own = drum_now[DR_KICK][st->bar64 < 0 ? 0u : (uint32_t)st->bar64 >> 4 & 3u];
     uint32_t w = own && x2 & 3u ? own | (x2 & 2u ? 0xFFFFu : 0x5555u) : own;
     w = kick_rmode == 2u ? w | kk : kk || kick_rmode == 1u ? kk : w;   /* (KICK KEYS: its rhythm instead, or added) */
-    s->tgt = pad == BKF_NTE ? (int32_t)ntk_tgt(nte_cur) : -1;   /* (-1: no note to show) */
-    s->w = s->tgt == NT_BREAK || (kick_hold && kil_what() != KIL_DRUMS) ? 0u : tri ? 0xFFFu : w;
+    s->w = kick_hold && kil_what() != KIL_DRUMS ? 0u : tri ? 0xFFFu : w;
     s->n = tri ? 20 : 15, s->air = k2_air ? k2_air : k2_at(set.kslot)->air, s->hit = -240, s->end = s->cnt = 0, s->low = 9;
 }
 static void fx_kk(fx_kk_t *s, int32_t x, fx_px_t *o)
@@ -1243,8 +1260,8 @@ static void fx_kk(fx_kk_t *s, int32_t x, fx_px_t *o)
     const int32_t was = x - s->hit, air = s->air;
     if (!(x % s->n) && s->w >> x / s->n & 1u) {
         /* AIR: the kick's end, half its beat at 100; in a roll (off the beat, close behind another; the next as far) a hole, its share of the beat
-         * cubed (kick.c live_make). ROLL SUB: a roll's lows sooner. NOTE: the break seen after each kick, its line on it or not */
-        s->hit = x, s->end = s->tgt < 0 ? 60 - air / 3 : 30, s->low = 9, s->cnt++;
+         * cubed (kick.c live_make). ROLL SUB: a roll's lows sooner */
+        s->hit = x, s->end = 60 - air / 3, s->low = 9, s->cnt++;
         if (was < 38 && x % 60) {
             s->low = 9 - (int32_t)k2_roll() / 16;
             if (air)
@@ -1253,49 +1270,49 @@ static void fx_kk(fx_kk_t *s, int32_t x, fx_px_t *o)
     }
     o->low = s->low;
     if (x - s->hit < s->end)
-        o->kick = x - s->hit;
-    if (s->tgt >= (o->kick < 0))         /* (NOTE: how far up or down, on the kicks, on the break) */
-        o->y = FX_MID - 1 - ntk_note(nte_cur) * 5 / 4;
+        o->kick = x - s->hit, o->g = 256u;
 }
-/* THE BREAK'S KEYS: the bar at the tempo (at BREAK TIME HALF eight of the break's steps in it, at DOUBLE its thirty-two; SPLIT: the whole loop), each step from
+/* THE BREAK, its keys' and under the ARP effects and the kicks: the bar at the tempo (at BREAK TIME HALF eight of the break's steps in it, at DOUBLE its
+ * thirty-two; SPLIT: the whole loop; KILL BREAK's END FADE: the loop, then its fade), each step from
  * the slice that really plays there, as it plays: backwards, rolled, cut (dsp/brk.c brk_look). At the foot a line where the key acts: CHAOS's hits, BRK SEQ's,
- * FILL's move where it lands, SPLIT's break B, RANDOM's picks as they were heard, the bar round. KILL BREAK: a bar with the place the break goes out from in it */
+ * FILL's move where it lands, SPLIT's break B, RANDOM's picks as they were heard, the bar round */
 static uint32_t bt_mode(void);
 static uint32_t bt_bpos(uint32_t p);
 typedef struct { brk_step_t q[32]; uint32_t bits, tail; int32_t z, off, i, sl, c0, v0, per, pe, cut, stop, dir, out, fade; } fx_bb_t;
-static int8_t fx_rnd[16];                /* (RANDOM: the slice heard at each step, -1 none yet) */
-BRK_COLD static int32_t bb_set(fx_bb_t *s, int pad, uint32_t what, const brk_status_t *st)   /* (back: where the white line is) */
+BRK_COLD static int32_t bb_set(fx_bb_t *s, int pad, uint32_t what, int32_t bar, const brk_status_t *st)   /* (bar: the bar's place, px; back: the white line's) */
 {
-    const uint32_t bt = bt_mode(), at = st->step < 0 ? 0u : (uint32_t)st->step & 31u, tp = st->playing ? st->pat_pos : 0u, held = plat_ms() - ui.pad_since;
-    const int32_t z = what == VP_SPL || bt == 3u ? 4 : bt ? 1 : 2, P = 960 / z;   /* (the break's columns, 15 a step, in two pixels; the loop's pixels) */
-    const int32_t now = (int32_t)(((float)at + st->phase) * 30.0f) / z;   /* (where it plays, pixels of the loop, then of the picture) */
-    int32_t head = what == VP_SPL ? now : st->bar16 < 0 ? 0 : (int32_t)(((float)st->bar16 + st->phase16) * 15.0f);
+    const uint32_t bt = bt_mode(), at = st->playing && st->step >= 0 ? (uint32_t)st->step & 31u : 0u, tp = st->playing ? st->pat_pos : 0u, kbm = kb_mode();
+    const int endf = what == VP_KBR && kbm == KB_ENDF, loop = endf || what == VP_SPL;
+    const int32_t z = endf ? 5 : loop || bt == 3u ? 4 : bt ? 1 : 2, P = 960 / z;   /* (the break's columns, 15 a step, in two pixels; the loop's pixels) */
+    const int32_t now = st->playing ? (int32_t)(((float)at + st->phase) * 30.0f) / z : 0;   /* (where it plays, pixels of the loop) */
+    int32_t head = loop ? now : bar;
     memset(s, 0, sizeof *s);
     s->z = z, s->i = s->sl = -1, s->cut = 480, s->dir = 1, s->out = 240, s->fade = 1, s->tail = 256u;
     s->bits = brk_look(what, at, bt == 3u ? 2u * tp + (st->phase16 >= 0.5f) : bt_bpos(tp), tp, s->q);
-    if (held < 60u)
-        memset(fx_rnd, -1, sizeof fx_rnd);
+    s->off = loop ? 0 : (now - bar + 96007) / 15 * 15;   /* (the loop's pixel at the bar's 1: on a 16th) */
     if (pad == PAD_RANDOM && st->step >= 0)
         fx_rnd[at & 15u] = (int8_t)st->slice;
     if (what == VP_KBR) {                /* (out from the press, the bar's end or the loop's, over its TIME; BAR END's REVERB after it) */
-        const uint32_t kbm = kb_mode();
-        const int32_t p = kbm == KB_BAR ? 240 : P, at0 = kbm == KB_BAR ? head : now;
-        int32_t x = at0 - (int32_t)((float)held * fx_cms()) + 96000;
-        s->out = 60;
-        s->fade = kbm == KB_CUT ? 1 : KB_T16[kb_time()] * 15;
-        if (kbm >= KB_BAR)
-            x = (x / p + 1) * p, s->out = 180;
+        const int32_t w = !endf ? 15 : bt == 3u ? 12 : bt ? 3 : 6, p = endf ? P : 240, at0 = kbm == KB_FADE ? now : head;   /* (w px a 16th) */
+        int32_t x = at0 - (int32_t)((float)(plat_ms() - vis_t[0]) * fx_cms() * (float)w * (1.0f / 15.0f)) + 96000;
+        s->out = kbm == KB_FADE ? 60 : endf ? P : 180;
+        s->fade = kbm == KB_BAR ? 60 : KB_T16[kb_time()] * w;
+        if (kbm != KB_FADE)
+            x = (x / p + 1) * p;
         if (kbm == KB_BAR)
-            s->fade = 60, s->tail = kb_rev();
+            s->tail = kb_rev();
         head = 96000 + at0 - x + s->out;   /* (gone at the right once it is out) */
+        if (!endf)
+            s->off += bar - head;
     }
-    s->off = (now - head + 96000) % P;
+    s->off = (s->off % P + P) % P;
     return head;
 }
 BRK_COLD static void fx_bb(fx_bb_t *s, int pad, int32_t x, fx_px_t *o)
 {
     static const uint8_t RP[BRK_SROLL_N] = {0u, 60u, 45u, 30u, 23u, 20u, 15u, 10u, 8u, 4u};   /* (a ROLL's hit, 15 a 16th) */
     const int32_t X = (s->off + x) * s->z / 2, y = X / 15;   /* (its column of the loop, its step) */
+    const uint32_t gd = set.pads.gate_div % BRK_GATE_DIVS;
     int32_t a;
     while (s->i < y) {                   /* (the step begins: another hit, or the one before rings on) */
         const brk_step_t *e = &s->q[++s->i & 31];
@@ -1315,7 +1332,8 @@ BRK_COLD static void fx_bb(fx_bb_t *s, int pad, int32_t x, fx_px_t *o)
     a = X - s->v0;
     a = s->per && a < s->pe ? a % s->per : a;
     a = s->stop ? a < 120 ? a - a * a / 240 : s->cut : a;   /* (a tape stop: half a bar) */
-    if (a >= s->cut || (pad == PAD_GATE && x * (8 << set.pads.gate_div % BRK_GATE_DIVS) % 240 >= (int32_t)(240.0f * set.pads.gate_len)))
+    if (a >= s->cut || (pad == PAD_GATE && (s->off + x) * 2 % (60 / s->z << !gd) % (60 >> gd) >= (int32_t)((float)(60 >> gd) * set.pads.gate_len)))   /* (GATE
+                                          * again from each step of the break's, at 1/8 every other: brk.c gate_pos; at DOUBLE it may never close) */
         o->g = 0u;
     else if (x >= s->out)
         o->g = x - s->out >= s->fade ? 0u : s->tail * (uint32_t)(s->fade - x + s->out) / (uint32_t)s->fade;
@@ -1330,13 +1348,17 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
     const int32_t from = fx_from;
     const uint32_t e = k - FP_OV;
     const int32_t am = set.ovl_amt[e & 15u];
-    const int thru = k >= FP_OV && arp_route(e) == 2u;   /* (it TAKES the KICK alone) */
+    const int thru = k >= FP_OV && arp_route(e) == 2u, heard = k >= FP_KCK || k == FP_BAR;   /* (it TAKES the KICK alone; drawn over the break as it plays) */
     fx_bb_t bb;
     fx_kk_t kk = {0};
 #else
     static int32_t from;                 /* (the break's column as the key went down) */
 #endif
+#if LB_VIS
+    int32_t head = st->bar16 < 0 || !st->playing ? 0 : (int32_t)(((float)st->bar16 + st->phase16) * 15.0f);   /* (the tempo's 16ths, BREAK TIME or not) */
+#else
     int32_t head = st->step < 0 ? 0 : (int32_t)(((float)(st->step & 15) + st->phase) * 15.0f);
+#endif
     int32_t x, b0 = st->step < 0 ? 0 : (st->step & 16) * 15, n = p > 0 ? p : 60, hit = -240, y = 0, yx = 0, y2 = 0, mx = 0;   /* (the line's run, the mark's) */
     uint32_t mark = 0u;
     const brk_break_t *b = brk_get_break();
@@ -1344,10 +1366,10 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
                       k == FP_FOL && ovl_am[OV_FOLLOW] < 100u ? brk_exp2f_c(0.04f * (float)ovl_am[OV_FOLLOW] - 4.0f) : 1.0f;   /* (their LENGTH) */
 #if LB_VIS
     const int32_t on = (int32_t)(ovl_since(e) / (441000u / set.tempo_x10)) - head;   /* (px since the ARP effect came on, at x 0) */
-    if (k == FP_KCK)
-        kk_set(&kk, pad, st);
-    else if (k == FP_BRK)
-        head = bb_set(&bb, pad, (uint32_t)p, st);
+    if (thru || k == FP_KCK)
+        kk_set(&kk, st);
+    if (heard)
+        head = bb_set(&bb, pad, k == FP_BRK ? (uint32_t)p : 0u, head, st);
 #else
     (void)pad;
     if (plat_ms() - ui.pad_since < 50u)
@@ -1362,7 +1384,7 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
         case FP_UP: o.y = 98 - up; break;
         case FP_DOWN: o.y = 24 + up; break;
         case FP_OCT: o.y = q & 1 ? 24 : 80; break;
-        case FP_BAR: o.c = b0 + x; break;
+        case FP_BAR: o.c = b0 + x; break;   /* (LB_VIS: below, as it plays) */
         case FP_DBL: {                   /* (the loop's eighths, 30 px, as many in a beat as dsp/ovl.c dbl_n says and from dbl_at, each cut where the next begins) */
             const int32_t j = x / 60 * 4, h = (int32_t)dbl_n((uint32_t)j), i = x % 60 * h / 30;
             u = x % 60 - i * 30 / h, u = p == 3 ? u % 15 : u;
@@ -1398,20 +1420,20 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
         case FP_RSNR: o.c = from + n - u, o.g = (uint32_t)(u * u * 256 / (n * n)); break;
         case FP_DICE: o.c = (int32_t)(fx_hash((uint32_t)(q + (st->step & ~3)) + 7u) & 31u) * 15 + u; break;
         case FP_REV: o.c = from - x; break;
-#if LB_VIS
-        case FP_KCK: o.c = b0 + x, fx_kk(&kk, x, &o); break;
-        case FP_BRK: fx_bb(&bb, pad, x, &o); break;
-        case FP_OV + OV_LOFI: o.c = b0 + x - x % (1 + am / 9); break;   /* (each sample held, a block) */
-        case FP_OV + OV_OCT: o.c = b0 + x - x % 15 * am / (100 + am); break;   /* (each 16th from its start, slower) */
-        case FP_REP: break;
-        default: o.c = b0 + x; break;    /* (the other ARP effects) */
-#else
         default: break;
-#endif
         }
 #if LB_VIS
-        if (thru)
-            o.kick = (o.c - b0) % 60;
+        if (heard) {
+            /* (LO-FI: each sample held, a block; OCTAVE: each 16th from its start, slower) */
+            const int32_t back = k == FP_OV + OV_LOFI ? x % (1 + am / 33) : k == FP_OV + OV_OCT ? x % 15 * am / (100 + am) : 0;
+            o.g = 0u;
+            if (!thru)
+                o.g = 256u, fx_bb(&bb, pad, x - back, &o);
+            if (thru || k == FP_KCK)
+                fx_kk(&kk, x, &o);
+            if (o.kick >= 0)
+                o.kick = back < o.kick ? o.kick - back : 0;
+        }
 #endif
         if (o.kick >= 0) {
             const int32_t j = o.kick;
@@ -1438,7 +1460,7 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
     fx_line(yx, 240, y), fx_line(0, 240, y2);
     if (mark)
         cv_rect(mx, FX_H - 4, 240 - mx, 4, C_AMB);
-    if (st->step >= 0)
+    if (LB_VIS ? st->playing : st->step >= 0)
         cv_rect(head, 0, 2, FX_H, C_WHITE);
 #if LB_VIS
     return (uint32_t)kk.cnt;
@@ -1459,7 +1481,7 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
     char t[24] = "";                     /* (a break's name: SPLIT's) */
 #if LB_VIS
     const uint32_t v = vis_of(pad) & 15u;
-    if (v) {
+    if (v && v != VP_ARP) {
         k = v == VP_KCK ? FP_KCK : FP_BRK, p = (int32_t)v, n = BKF_LONG[pad], w = t;
         pad_knob_value(pad, v == VP_CHS ? 2 : 0, t);
     } else
@@ -1479,6 +1501,8 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
         if (pad != BKF_ARP)
             return 0;
         n = OVL_NAME[e], w = ov_k3t(e), k = FP_OV + e, p = 0;
+        if (e == OV_OCT)
+            int_text(-12 * (int32_t)set.ovl_amt[e] / 100, t), text_cat(t, " ST"), w = t;
         if (e > 15u)
             k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;   /* (its piece, 15 px a 16th) */
         if (!arpk_on(arpk_focus()))      /* (LATCH, pressed off: the bar as it plays) */

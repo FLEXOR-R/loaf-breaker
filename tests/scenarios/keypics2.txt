@@ -1,8 +1,9 @@
 # LOAF BREAKER CUSTOM: A BLACK KEY HELD, ITS PICTURE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent";
 # app/lb_custom.h LB_VIS, the CUSTOM BLACK alone; app/ui/pads.c vis_of which key and when, fx_bar the picture). Let go: the page, each time.
 # 1 ARP's first sixteen: at once; the picture moves with AMOUNT. LATCH: a tap shows none, held 300 ms it does; pressed off, the bar as it plays.
-# 2 the kick's (X2 X4 TRI NTE AIR), 3 the break's (SPL CHS BSQ SHR BTM KBR): 300 ms after the press, only while on and doing something; the break's not
-# over their own page. GAT, RND: at once. 4 the ones that have none: a switch, a drum.
+# 2 the kick's (X2 X4 TRI AIR), 3 the break's (SPL CHS BSQ SHR BTM KBR): 300 ms after the press, only while on and doing something; the break's not
+# over their own page. GAT, RND: at once; with LATCH, a switch. 4 the ones that have none: a switch, a drum, NTE, KBR's CUT, SHR and KBR stopped.
+# 5 a key held keeps its picture through another's tap, and comes back at once after one that has its own. 6 TRICKS and MY KEYS, a picture gone: no black.
 #   app/build/host/loaf-breaker_host tests/scenarios/keypics2.txt app/build/scenarios
 wait 4300
 pg PERFORM
@@ -459,13 +460,7 @@ bkput 1 NTE
 wait 60
 key b0 down
 wait 400
-expect_text +12 ST
-turn K1 -14 10
-wait 100
-expect_text -2 ST
-turn K2 1
-wait 100
-shot keypics2_NTE.png
+expect shown -1
 key b0 up
 wait 150
 expect shown -1
@@ -749,3 +744,125 @@ wait 600
 expect shown -1
 key b0 up
 wait 150
+# KILL BREAK's CUT is over before a picture would come; stopped, neither it nor FILL
+pg PERFORM
+bkput 1 KBR
+wait 60
+key b0 down
+wait 450
+turn K1 -5 5
+wait 100
+turn K1 1
+wait 400
+expect shown -1
+turn K1 1
+wait 100
+expect shown 20
+key b0 up
+wait 150
+tap PLAY
+wait 300
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 SHR
+wait 60
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+tap PLAY
+wait 300
+# GATE with LATCH: held on, its picture after 300 ms; pressed off, the page
+bkput 1 GAT
+wait 60
+key b0 down
+wait 100
+turn K4 1
+wait 100
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+key b0 down
+wait 150
+expect shown -1
+wait 300
+expect shown 7
+turn K4 -1
+wait 60
+key b0 up
+wait 150
+expect shown -1
+# 5 (X2 held: DST on each beat, the picture there all along, K1-K4 the tapped key's; X4 and let go, X2's again; ARP its own, then X2's at once)
+bkput 1 X2
+bkput 2 DST
+bkput 3 X4
+bkput 4 ARP
+wait 60
+key b0 down
+wait 60
+turn K1 -1
+wait 60
+key b0 up
+wait 200
+key b0 down
+wait 450
+expect shown 16
+key b1 down
+wait 60
+expect shown 16
+key b1 up
+wait 20
+expect shown 16
+wait 200
+key b1 down
+wait 60
+expect shown 16
+key b1 up
+wait 20
+expect shown 16
+wait 200
+key b2 down
+wait 60
+expect shown 16
+key b2 up
+wait 60
+expect shown 16
+key b3 down
+wait 60
+expect shown 11
+key b3 up
+wait 40
+expect shown 16
+key b0 up
+wait 150
+expect shown -1
+# 6 (stopped: the page the same as before the press, a frame after the key is let go)
+tap PLAY
+wait 600
+pg TRICKS
+wait 600
+pix keep
+key b0 down
+wait 600
+expect shown 16
+key b0 up
+wait 34
+pix same TRICKS
+pg MY_KEYS
+wait 600
+pix keep
+key b0 down
+wait 600
+expect shown 16
+key b0 up
+wait 34
+pix same MY_KEYS
