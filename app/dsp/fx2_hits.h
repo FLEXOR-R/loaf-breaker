@@ -161,7 +161,7 @@ static __attribute__((noinline)) uint32_t kx_follow(uint16_t *at, float *pm, uin
     return n;
 }
 /* DOUBLE: the 16th pos, at off: each lane it takes plays the pattern's steps dbl_at gives, evenly in it, in with the HITS due. A bit each lane it has: their own
- * step isn't played. The kick's: HOME > KICKS's rhythm as its K2 says (krm, kmo; hq's who 1: KIL leaves those); none while a KICK ROLL (krp) or FOLLOW plays it */
+ * step isn't played. The kick's: HOME > KICKS's rhythm as its K2 says (krm, kmo; hq's who 1: KIL leaves those; 2: DOUBLE's, dropped once it is let go); none while a KICK ROLL (krp) or FOLLOW plays it */
 static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, uint32_t krp, uint32_t krm, uint32_t kmo, float *note)
 {
     const pat_t *pp = &pats.p[set.pattern % NPAT];
@@ -174,7 +174,7 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
         took |= 1u << d;
         for (j = 0; j < n; j++) {
             const uint32_t p = (at + j) & 63u, s = p & 15u, si = (p >> 4) % drum_bars(pp, d) * 16u + s, key = d == DR_KICK ? krm >> s & 1u : 0u;
-            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? key && kmo != 3u : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
+            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? 2u | (key && kmo != 3u) : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
             const int32_t t = off + (int32_t)j * len;
             float f = 1.0f;
             if (d == DR_KICK) {

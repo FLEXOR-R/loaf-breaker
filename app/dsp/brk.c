@@ -2165,9 +2165,9 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 dbl_h = 1u;
                 hs_new = 0u;
 #if LB_FX2
-                if (dt_on)
+                if (dt_on && ovl_live(OV_DOUBLE, LV_BREAK))
                     dt_play(b, dt_j + 1u);
-                else
+                else if (!dt_on)         /* (let go in this 16th: no more of its hits, the one that sounds goes on: a finger late on the 1) */
 #endif
                 on_step(b);
                 dbl_h = 0u;

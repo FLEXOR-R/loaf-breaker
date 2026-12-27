@@ -6254,6 +6254,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     hq_n = 0u;
                 while (q < hq_n) {
                     if (hq[q].at < (int32_t)m) {
+#if LB_FX2
+                        if (hq[q].kick && hq[q].who & 2u && !ovl_live(OV_DOUBLE, LV_KICK))
+                            ;            /* (DOUBLE let go in this 16th: no more of its hits) */
+                        else
+#endif
                         if (hq[q].kick && nk < 8u) {
 #if LB_FX2
                             kkm |= (uint32_t)(hq[q].who & 1u) << nk;   /* (a key's rhythm under DOUBLE) */
