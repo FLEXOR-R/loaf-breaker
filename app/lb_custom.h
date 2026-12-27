@@ -88,6 +88,11 @@
 #define LB_FX2 0
 #endif
 #define LB_TRK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) TRK: a black key plays one of TRICKS' eighteen (app.c BKF_TRK, ui/tricks.c tkk_*) */
+#ifndef LB_VIS                           /* (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent") a picture for
+                                          * the black keys held that had none (ui/pads.c fx_bar). The CUSTOM BLACK's alone (tools/custom_commit.py), with
+                                          * LB_FX2; at 0 the image is byte for byte the one without them */
+#define LB_VIS 0
+#endif
 #ifndef LB_KM3                           /* (27 Dec 2026, FLEXOR, "Go kick ultracode", to the offer of a clip that evolves along the kick, several
                                           * characters for LAST, REESE and GRAVEL on the tempo) the kick's second round: the last four bytes of
                                           * kick_src_t (dsp/kick.h: evo, lch, tmp, mov; each 0: nothing). The CUSTOM BLACK's alone
