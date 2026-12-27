@@ -142,7 +142,7 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
         kick_held(cut, 1.0f);
     return n;
 }
-/* FOLLOW: the break's own kicks in this block (brk.c fol_roles) are the kick's, at the last one's note; + CUT: every other hit of the break ends the tail that sounds */
+/* FOLLOW: the break's own kicks in this block (brk.c brk_fol_roles) are the kick's, at the last one's note; + CUT: every other hit of the break ends the tail that sounds */
 static __attribute__((noinline)) uint32_t kx_follow(uint16_t *at, float *pm, uint32_t n, float note)
 {
     uint16_t o[8];

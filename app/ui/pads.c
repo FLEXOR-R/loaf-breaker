@@ -1135,7 +1135,7 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
             g = (float)u >= len * (p == 3 ? 15.0f : 30.0f / (float)h) && (h > 1 || p == 3) ? 0u : g;
             break;
         }
-        case FP_FOL:                     /* (the break, and a kick on each of its own: brk.c fol_roles; + CUT: over at its next hit) */
+        case FP_FOL:                     /* (the break, and a kick on each of its own: brk.c brk_fol_roles; + CUT: over at its next hit) */
             c = b0 + x, u = c % 30;
             a = b && c / 30 < (int32_t)BRK_MAX_SLICES ? b->roles[c / 30] >> 4 & 3u : 0u;
             hit = (u == 0 && a & 1u) || (u == 15 && a & 2u) ? x : !u && p ? -240 : hit;
