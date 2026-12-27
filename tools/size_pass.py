@@ -33,9 +33,13 @@ round and alone, on this unit's own object (many a build: those whose callers ha
 from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
 size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
 
-RAM_TEXTS (25 Dec 2026): a reserve, 0 today: nothing done. The bytes of SRAM the app's texts may take, the longest first: a text there is stored
-LZMA-packed with the start's RAM images (fm1.toml boot_pack), and no code changes. All of them (20000): the image -8,636 B, the SRAM 15,776
-less; 8000: -4,676 B for 7,968 (the steps of TEST 4 together). SIZE_PASS_RAM_TEXTS=N ./build.sh measures another number.
+RAM_TEXTS (25 Dec 2026): the bytes of SRAM the app's texts may take, the longest first: a text there is stored LZMA-packed with the start's RAM
+images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: nothing done, the same image byte for byte. 26 Dec 2026: in the CUSTOMs
+(RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
+public one keeps its 0 until an FM-1 has started one of them so. A text read before the start has unpacked them stays in the flash (before_unpack:
+none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
+RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
+flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
 
   size_pass.py IN.ll OUT.ll [UNIT]
 """
@@ -51,7 +55,9 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS = 0
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 5640
+RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI"}
+TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
 TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
 TEXT_AT = re.compile(r"getelementptr inbounds \(\[\d+ x i8\], \[\d+ x i8\]\* (@\.str(?:\.\d+)?), i32 0, i32 (\d+)\)")
 OUT_TOO = {"ag_ps", "apply_flush", "bch_bars_of", "bk_more_turn", "bk_more_value", "bmx_from_fx", "brk_mb_db24",
@@ -106,13 +112,35 @@ def audio_path(lines, fns, app):
     return hot
 
 
-def ram_texts(lines, room):
+def custom():
+    """whether this is a CUSTOM's tree (tools/custom_commit.py: LB_CUSTOM 1, never on dev)"""
+    return bool(re.search(r"^#define LB_CUSTOM 1\b", (Path(__file__).resolve().parent.parent / "app/lb_custom.h").read_text(), re.M))
+
+
+def before_unpack(lines, fns):
+    """what may be read before the start has unpacked the RAM images: all that fm1_cstart (base/device/main_fm1.c) reaches but fm1_main, which
+    it runs last; and all that fm1_fault_c does, the crash screen: fm1_irq_init takes the faults before the images are unpacked, and only the
+    assembly (base/bsp/chip/fm1_vec.S) names it. (The interrupts are off until then; the second core and safe mode come after.)"""
+    if not {"fm1_cstart", "fm1_main", "fm1_fault_c"} <= set(fns):
+        raise SystemExit("size_pass: fm1_cstart, fm1_main or fm1_fault_c not found: RAM_TEXTS doesn't know what runs before the RAM is unpacked (0 does without)")
+    glob = {m[1]: ln for ln in lines for m in (GLOBAL.match(ln),) if m}
+    seen, todo = {"fm1_main"}, ["fm1_cstart", "fm1_fault_c"]
+    while todo:
+        x = todo.pop()
+        if x not in seen:
+            seen.add(x)
+            todo += {r for ln in (fns[x][1] if x in fns else [glob.get(x, "")]) for r in REF.findall(ln)}
+    return seen
+
+
+def ram_texts(lines, fns, room):
     """RAM_TEXTS: the texts into .data, the longest first, while they fit in `room` bytes. One that ends another is read inside it (the linker
     does that for the flash's, not for .data's), if nothing takes it but by its address."""
+    early = before_unpack(lines, fns)
     texts, at = {}, {}
     for i, ln in enumerate(lines):
         m = TEXT.match(ln)
-        if m:
+        if m and m[1][1:] not in early:
             t = re.sub(r"\\([0-9A-Fa-f]{2})", lambda x: chr(int(x[1], 16)), m[3]) if m[3] is not None else "\0" * int(m[2])
             texts[m[1]], at[m[1]] = t, i
     rest = "\n".join(TEXT_AT.sub("", ln) for ln in lines if not TEXT.match(ln))
@@ -141,7 +169,12 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     unit = sys.argv[3] if len(sys.argv) > 3 else None
     lines = open(src).read().split("\n")
-    if unit is not None:                         # an o2 unit (the engine): as it is
+    room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS_CUSTOM if custom() else RAM_TEXTS))
+    for i, ln in enumerate(lines if room else ()):
+        m = TABLE.match(ln)
+        if m and m[1] in RAM_TABLES:
+            lines[i] = ln[:m.start(2)] + ', section ".data.texts"' + m[2]
+    if unit is not None:                         # an o2 unit (the engine): its code as it is
         open(dst, "w").write("\n".join(lines))
         return
     least = int(os.environ.get("SIZE_PASS_MIN", "16"))
@@ -164,7 +197,8 @@ def main():
                 cur = None
             else:
                 body[cur].append(ln)
-    hot = audio_path(lines, {f: (defline[f], body[f]) for f in funcs}, app_names())
+    fns = {f: (defline[f], body[f]) for f in funcs}
+    hot = audio_path(lines, fns, app_names())
     n = 0
     for f, (i, g) in funcs.items():
         attrs = groups.get(g, "")
@@ -175,9 +209,8 @@ def main():
             continue
         lines[i] = re.sub(r" (#\d+)([^{]*\{\s*)$", r" noinline \1\2", lines[i])
         n += 1
-    room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS))
     if room:
-        ram_texts(lines, room)
+        ram_texts(lines, fns, room)
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "
           "callers")

@@ -4,6 +4,31 @@
 
 - **HOME › ROLLS, TRIED AND TAKEN OUT** (VERSION 11, 26 Dec 2026, FLEXOR's ask of the 25th: a roll on each white key, lit the other way round from KICKS; out in VERSION 12: "Tu peux aussi supprimer complètement le nouvel onglet Roles. Je l'ai essayé,
   il n'est pas pertinent, il ne rajoute pas grand-chose"). Not to propose again. Its code: git show d141767c. The repairs of the rolls made on its way stay (PLAY pressed with a roll key held).
+- **The built-in breaks' samples coded shorter, the same samples bit for bit** (26 Dec 2026, room for the live effects; in the simulator, not on an FM-1 yet): 3.1 bits a sample in the public
+  bank, 3.2 in the BLACK's (3.66 with the Huffman code of 17 Dec, 4 plain); the figures: room-cores.md. The player's own breaks, the site's library, the VST's bank: plain, untouched.
+  - *How* (told whole in tools/prep_breaks.py, CODED): the IMA ADPCM nibbles are the same; a small predictor that learns as it goes (the last two moves, the level, three moves of a place
+    earlier in the same bar where the same hit was played) guesses the next move, the guess picks one of 48 rows of odds, a range coder writes the nibble with them. bank_data.h: `CH_BANK_ODDS`
+    (769 B, the whole bank's counts), `CH_BANK_MID` (each break's reader as it stands where its second bar begins, 36 B: either bar is read alone, a split's too). brk_bank.h `BANK_CODED`.
+  - *breaks/alike.txt*: where each break sounds like an earlier place of its own bar, a line a break (the 133 of breaks.txt). **`python3 tools/alike.py` by hand when a break comes in or its
+    samples change** (its level, its cut): a C compiler, a few seconds a break, no build needs it. A break without its line plays the same and takes about 1.8 KB more; nothing says so but the image.
+  - *The reader*: dsp adpcm.c `adpcm_read(r, tab, dst, n)` (`rd_plain`, `rd_coded`), an `adpcm_reader_t` that carries all it needs. app.c: one way in for a glide, a split's A and its B, which had
+    their own each: `bar_set`, `bar_read` (`bar_a`, `bar_b`); `rd_set` puts a reader on a slot's start or its second bar; `bank_coded` says who is coded. A break written whole: `break_begin`,
+    then `break_more` n samples at a time (`break_load` both at once, a power-on's; split_load, split_tail, break_post, brk_post_later gone).
+  - *It costs four times the old one* (178 instructions a sample, 34 for a plain slot), in the main loop, only as a break is read; never in the audio interrupt. Some 30 to 40 ms for a whole
+    break, up to 130 at a 70 % load [estimates]. So: (1) what a frame writes (GL_CHUNK) goes `GL_BIT` 2,048 samples at a time as the frame begins, **the keys read between two pieces**
+    (`glide_ahead`, main.c app_frame; `bar_keys` for what break_poll writes at once as the break plays: in a drop's GAP, asked too late); (2) a break asked while one is read isn't lost
+    (`brk_again`); (3) break_poll counts the read when it chooses to write at once (`brk_ld_ms` in `late`), and what it writes at once isn't taken for a slow frame (`brk_fr_at`);
+    the lead counts the frames that write as long as they last on the machine (`brk_gl_ms`, 27 Dec 2026: 500 ns a sample is a guess, a cycle an instruction; read twice as slow, 42 of 64 changes
+    came a 16th late at 70 % load, 3 with it, in the slow simulator); (4) a drop with
+    BARS NONE asks for its break in the loop's last beat, as it does for its kick, no longer in the last 16th alone (`drop_near`, scene.c): 72 ms at 160 BPM weren't enough to write its first bar
+    on a loaded FM-1; never while a break is asked or browsed already (27 Dec 2026, found by random hands against the firmware before: ALGORITHM turned, then a drop with BREAK NEXT before the loop is
+    round, landed on NEXT's and the one turned was never heard; now it comes in on the drop and NEXT's the loop after, as ever: scenario dropturn). What stays: ALGORITHM turned within that last beat starts
+    from the break the header names by then, NEXT's. **Never `bar_keys` in what the input may call** (break_load: a RESET tells every page): the input would run inside itself; the build's stack check refuses it.
+  - *Proof*: tests/bank_same.sh (the built bank read back to the plain one: whole, in random pieces, from the second bar; in CI's rest), engine tests of the reader. A simulator whose reads and
+    frames take the time they would on an FM-1 (500 ns a sample, a frame 6 ms, both longer by the audio's load: 30, 50, 70 %): 40 changes by ALGORITHM or a drop at 145, 170 and 200 BPM, 0 or 1
+    a 16th late, as before; a late one is the old break's first 16th, then the new one, never a silence.
+  - *Not taken*: places across both bars (5 KB more in the BLACK, 11 in the public one: a split's bar 2 would need bar 1 first); no places at all and a shorter guess (half the gain, 135
+    instructions a sample) if the read ever proves too long on an FM-1.
 - Breaks (10 Nov 2026, 0.193; 0.9.43, FLEXOR: the bank always sorted by BPM, slowest first, by prep_breaks.py whatever breaks.txt's order, the same BPM in its order: a new FM-1 starts on the slowest; a saved one on the break it was left on, scenario brkorder): FLEXOR chose the bank on a listening page of all 70 breaks as the FM-1 holds them
   (https://claude.ai/artifact/MCakoDjuGTXjMLFiobM1k3; the choice in its store, `tri/choix`): 9 breaks, NUSKOOL first (FLEXOR's order; LO-FI out in 0.200 for room; AMEN15 174 out in 0.9.30, FLEXOR, for the drums' 64 steps: 8 breaks, 298 KB). 0.9.34 (14 Nov 2026, FLEXOR's Break Lab https://claude.ai/artifact/RqYzxYRDr9nMWw98PXnesW, store `lab/choix`: names, order, the ones out): AMEN20 164, AMEN19 172, UPDOWN 165, DETEST 175, LOUDER 175, SATAN 200, PANTHER 170, SHUFFLE 190 (0.9.38; OBEDIENC165 in 0.9.37, now the library's, `-=`), FOCUZ 175 and TIMES 175 (0.9.43, FLEXOR's Break Lab 2 https://claude.ai/artifact/PgZpqM7PwiTPx4qCi6AsPD, store `lab2/choix`: the library's 98 as the FM-1 holds them, the flash left worked out live; AKIRA 190 out in 0.9.40, THINK 114 out in 0.9.43, both the library's: ten; 0.9.50, FLEXOR: DETEST 175 out, TIMES 175 out for Dolphin's BANGPHS 155, the slowest so a new FM-1's first: nine, 548-552 KB image; 0.9.67, FLEXOR: SHUFFLE 190 out (the library's) for DJ Hidden's NIGHT 175: 272.6 KB, image 567,356 B), his seven of `breaks/flexor/` on an even grid (`*=`) louder than the others: every break of `breaks/flexor/` at -12 LUFS (0.9.42, FLEXOR "tout mieux égaliser": the level as heard, BS.1770 K-weighted and gated, prep_breaks.py `loudness_db` and the page's `loudnessDb` alike; -12 dBFS RMS before, up to 5 dB apart heard; prep_breaks.py `FOLDER_LOUD`, FLEXOR: his DJ library, mastered alike; a line's `@X` overrides; `@0` in 0.9.35, their files' level, too loud; tests/lib_same.sh holds the site's library to the firmware's); THEWORM, NUSKOOL, JUNGLE, APACHE out; 282.3 KB. `breaks/flexor/` (14 Nov 2026): FLEXOR's own breaks, sampled from artists' records (not royalty free), sliced on an even grid (breaks.txt `*=` / `-=`, FLEXOR: EVEN GRID); his first three were in a TEST, then taken out for him to make them again; his choosing page https://claude.ai/artifact/JqvNy6DuTPBk6WBZVDZHww (store `choix/breaks`; he wants more options on it). The bank is not final (FLEXOR, 14 Nov 2026): PANTHER, AKIRA and others will go as he samples more; the aim is the best set later (keep the out ones in the library, `-=`). Every break added to `breaks/flexor/` (in the firmware or the library): a row in breaks/flexor/README.md's table (`Artist, "Track" (kind)`: the site library's full name, 0.9.40, FLEXOR; break_lib.py `titles`, index.json `title`; the FM-1 keeps the short name), its artist named in `fmhub.json`'s `sounds` line too, at most 300 characters (FLEXOR, 14 Nov 2026; docs/hub/SUBMIT.md).
 - BUCK 120 (17 Dec 2026, FLEXOR: "les kicks de la track Pass The Buck de The Outside Agency sont bien à 240, mais les
@@ -99,7 +124,7 @@
   the reads guarded up to what is written; main.c `post_poll` (break_after: the roles the frame after, then the
   pictures 3 ms a frame), break_poll's lead from `glide_need` (the first bar's samples, a split's bars before it too),
   too late for that: `glide_now` (at once, as before). Scenario spglide-like checks: no gap; dropnext.
-- The split's decode halved (10 Dec 2026, FLEXOR: "le split ... va vers le FX bypass, overload ... alléger ça sans
+- The split's decode halved (its CH_BANK_MID holds the whole reader since 26 Dec 2026: the entry at the top) (10 Dec 2026, FLEXOR: "le split ... va vers le FX bypass, overload ... alléger ça sans
   impacter la qualité"; "juste calculé différemment, oui"): IMA ADPCM reads forwards only, so a split's bar 2 (A's or
   B's) was reached by decoding bar 1 and throwing it away. tools/prep_breaks.py writes into bank_data.h CH_BANK_MID
   (each ADPCM slot's data_off, its second bar's first sample bar_from(s, 1), the decoder's pred | index << 16, and
@@ -109,7 +134,8 @@
   strip's wave (wave_step) one pass fewer: the peaks in the bands' first pass. Bit for bit: every scenario's shots and
   wavs identical to before (a split on bar 2 across break changes too). Not done: smaller GL_CHUNK writes (begun
   earlier, the old first bar's slices called late would hear the new break sooner).
-- The bank Huffman-coded (17 Dec 2026, room for functions, nothing heard or seen changed: the long-term goal below):
+- The bank Huffman-coded (its code replaced on 26 Dec 2026, the entry at the top; the slots and who reads them as here) (17 Dec 2026, room for functions,
+  nothing heard or seen changed: the long-term goal below):
   the bank built into the image (bank_data.h CH_BANK, `--header`) keeps each slot's IMA ADPCM nibbles in one canonical
   Huffman code made from the whole bank's own nibble counts (tools/prep_breaks.py `huf_bank`: codes of 3 to 6 bits,
   ~3.66 bits a sample for 4; a break -7.7 to -10.2 % in the banks built: the public five -8.3 to -9.4, CUSTOM BLACK's

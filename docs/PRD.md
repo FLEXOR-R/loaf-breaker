@@ -722,8 +722,10 @@ slot count, data size, CRC-32 of everything after it), a slot table of 168-byte 
 rate, length, data offset and size, bars, slice count, 33 slice offsets), then each slot's IMA ADPCM. A break
 decodes whole into RAM from its start, so no per-slice decoder state is stored. Written verify-then-commit:
 data first, header last, so a cut upload leaves the old header valid or nothing (A-62).
-The bank built into the firmware (`--header`) is Huffman-coded and its entries are 36 bytes: no slice offsets, all its breaks
-being on the even grid (25 Dec 2026, `CH_BANK_SLOT`, app.c `slot_cut`); a player's own, the site's and the VST's are as above.
+The bank built into the firmware (`--header`) has its nibbles coded (26 Dec 2026: 3.1 to 3.2 bits a sample, the same samples bit for bit; the code is
+told in `tools/prep_breaks.py`, CODED, and read by `app/dsp/adpcm.c` `rd_coded`; `breaks/alike.txt`, by `tools/alike.py`, makes it shorter) and its
+entries are 36 bytes: no slice offsets, all its breaks being on the even grid (25 Dec 2026, `CH_BANK_SLOT`, app.c `slot_cut`); a player's own, the
+site's and the VST's are as above.
 
 ### 8.4 Persistence (store objects)
 

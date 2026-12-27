@@ -234,6 +234,8 @@ static void break_turn(int32_t d)
  * break, after a split): the old way, the old break on until just before the loop's end, muted as late as the decode
  * allows (brk_ld_ms, brk_fr_ms: the frame's gap and the decode measured on the machine); stopped or in the GAP, at once */
 static uint16_t brk_ld_ms = 40u, brk_fr_ms = 20u;
+static uint8_t brk_gl_ms;               /* (27 Dec 2026: the frames that write a glide's share, as long as they last on the machine: with a read twice as
+                                          * slow as guessed, half the changes came a 16th late on a loaded FM-1, in the slow simulator; 0 none yet) */
 #if LB_KM2
 static uint8_t hit_new;                  /* MOTEUR 2: hit (another break since its samples were taken) */
 #endif
@@ -283,7 +285,7 @@ static void hit_poll(void)               /* (HIT's samples again: another mode, 
 #endif
 static void break_poll(void)
 {
-    static uint32_t mark, last;
+    static uint32_t mark;
     static uint8_t muting;
     uint32_t now = plat_ms();
 #if LB_KM2
@@ -303,10 +305,13 @@ static void break_poll(void)
         drop_last = l;
     }
     {                                    /* (the main loop's frames, how far apart: the slowest lately) */
-        uint32_t dt = now - last;
-        last = now;
-        if (dt < 200u)
+        uint32_t dt = now - brk_fr_at;
+        brk_fr_at = now;
+        if (dt < 200u) {
             brk_fr_ms = (uint16_t)(dt > brk_fr_ms ? dt : brk_fr_ms - (brk_fr_ms > 8u && (now & 7u) == 0u));
+            if (gl.stage >= 2u)
+                brk_gl_ms = (uint8_t)(dt > brk_gl_ms ? dt : (uint32_t)brk_gl_ms - (brk_gl_ms > 8u));
+        }
     }
     if (gl.stage) {                      /* (a glide on its way: its second bar once in) */
         brk_status_t st;
@@ -326,6 +331,7 @@ static void break_poll(void)
     }
     if (brk_next < 0)
         return;
+    brk_again = 0u;
     if (!muting) {
         brk_status_t st;
         int gap = gap_live != 0u;
@@ -359,10 +365,12 @@ static void break_poll(void)
                                           * break's step, ms) */
             float left = ((float)(n - 1 - st.step) + (1.0f - st.phase)) * step;   /* (to the loop's end) */
             if (glide_ok((uint32_t)brk_next)) {
-                float need = (float)(4u + glide_need((uint32_t)brk_next) / GL_CHUNK) * (float)brk_fr_ms +
+                float wr = (float)(glide_need((uint32_t)brk_next) / GL_CHUNK) *
+                           (float)(brk_gl_ms > brk_fr_ms + 4u ? brk_gl_ms : brk_fr_ms);
+                float need = 4.0f * (float)brk_fr_ms + wr +
                              0.5f * (float)brk_ld_ms + 30.0f;   /* (9 Dec 2026: its first bar written GL_CHUNK a frame,
                                           * the frames it takes before the loop's end, and three to spare) */
-                int late = left < (float)(1u + glide_need((uint32_t)brk_next) / GL_CHUNK) * (float)brk_fr_ms + 10.0f;
+                int late = left < (float)brk_fr_ms + wr + 10.0f + (float)brk_ld_ms;   /* (26 Dec 2026: and the time it takes to read) */
                 if (st.step < n / 2 || left > (need > step ? need : step))
                     return;              /* (its second bar playing, and only just enough time left to write) */
                 if (glide_begin((uint32_t)brk_next)) {   /* (9 Dec 2026: a split too, CHANGE BY SPLIT's loop too) */
@@ -371,7 +379,7 @@ static void break_poll(void)
                     spv_on = spv_a != 0u;
                     spv_hold = spv_on;
                     spv_begin();
-                    if (!spv_a)
+                    if (!spv_a && !brk_again)
                         brk_next = -1;
                     spv_a = 0u;
                     return;
@@ -390,9 +398,12 @@ static void break_poll(void)
     {
         const brk_break_t *b;
         uint32_t t0 = plat_ms(), dt;
-        brk_post_later = 1u;
-        b = break_load((uint32_t)brk_next);
-        brk_post_later = 0u;
+        uint8_t i;
+        b = break_begin((uint32_t)brk_next);
+        i = set.brk;
+        while (!break_more(GL_BIT))
+            bar_keys();
+        set.brk = i;                     /* (another may have been asked meanwhile) */
         if (kx2.chaos[0])                /* (CHAOS on: its roles before the break plays) */
             brk_auto_roles((brk_break_t *)b);
         brk_swap_break(b);
@@ -402,10 +413,12 @@ static void break_poll(void)
         spv_on = spv_a != 0u;
         spv_hold = spv_on;
         spv_begin();
-        if (!spv_a)                      /* (CHANGE BY SPLIT: the new one asked again, for the loop after) */
+        if (!spv_a && !brk_again)        /* (CHANGE BY SPLIT: the new one asked again, for the loop after) */
             brk_next = -1;
         spv_a = 0u;
         split_push();
+        if (brk_next >= 0)               /* (26 Dec 2026: another asked as this one was written: after it, as below a glide) */
+            set.brk = (uint8_t)brk_next;
         muting = 0u;
         break_after(b);                  /* (the roles and the strip's wave, after: a frame at a time) */
     }
@@ -2235,6 +2248,8 @@ void app_frame(void)
     spk_poll();                          /* (0.9.98: MIX › LEVELS K4 SPEAKER) */
     if (park.on && !playing_now() && !wiped)   /* (0.9.99: a group left changed while playing, written once stopped) */
         (void)park_save();
+    while (glide_ahead())                /* (26 Dec 2026: this frame's share of the next break, the keys read as it is written) */
+        app_input_only();
     bw_before();
     input();
     bw_after();
@@ -2337,12 +2352,13 @@ void app_frame(void)
         if (set2.un_tag == UN_TAG && set2.un_base != own_at())
             head_say(HD_ALIEN, 5000u);
     }
-    if (build_p >= 0.0f && trk_drop_brk() && !ui.drop_asked) {   /* LOAF BREAKER
+    if ((build_p >= 0.0f || (brk_next < 0 && brk_pick < 0 && drop_near())) && trk_drop_brk() && !ui.drop_asked) {   /* LOAF BREAKER
                                           * (crossbreed): MORE's DROP BRK asked for in the bar that ends in the drop
-                                          * (break_poll swaps it in on the drop's step) */
+                                          * (break_poll swaps it in on the drop's step). 27 Dec 2026: with no build, a break already asked or browsed
+                                          * comes in on the drop, this one the loop after, as before drop_near: never skipped */
         brk_status_t bs;
         brk_status(&bs);
-        if (bs.bar16 >= 0 && (ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len)) {
+        if (bs.bar16 >= 0 && (build_p < 0.0f || ui.drop_early || build_p * (float)build_len + (float)(15 - bs.bar16) >= (float)build_len)) {
             ui.drop_asked = 1u;
             if (trk_drop_brk() - 1u != set.brk) {
                 brk_by_drop = 1u;

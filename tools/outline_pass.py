@@ -8,7 +8,7 @@ are there already as IR: all of them are done in that one turn, the others then 
 2. The best of several codes for each cold function. The middle end runs once; the code is then generated CODEGENS times
    from that same IR with other switches, and each cold function is taken from the smallest. A hot one (HOT, LOOPS,
    EVERY_BLOCK, everything of the unity that the audio interrupt, the second core or a function pointer may run, whatever
-   of the engine isn't BRK_COLD) and the platform's keep the compiler's usual code. Nothing passes from one code to another
+   of the engine isn't BRK_COLD) and the platform's (but PLATFORM's) keep the compiler's usual code. Nothing passes from one code to another
    but the calling convention: the interprocedural register allocation is off, and the data must be laid out the same in
    all of them (checked line by line).
 3. The instruction sequences that come back in cold code are kept once and called (`ol_N`): on the FM-1 a call is 4 bytes,
@@ -58,6 +58,10 @@ LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_
 EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last dl_settings brk_fx_drums_dj brk_fx_brk_hz
  kick_wt_at bell_make kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
  brk_decay_c brk_get_tempo brk_status""".split())
+# The platform's (fm1-base, never changed here) that only answer a computer over USB: the crash report, the start's announcement, the backup, the
+# restore. Treated as app/'s cold ones (26 Dec 2026: -368 B). The others stay the compiler's usual code: the start, the update, safe mode, the
+# saves, the interrupts (all the cold ones: 528 B more, docs/notes/room-cores.md).
+PLATFORM = set("log_frame log_line_send ann_send bu_end bu_frame bu_step bu_stop restore_rx rs_show rs_stage".split())
 # The functions fm1.toml's stack_bounds names (a turn that turns another page's knob): a shared body that ends in one of them
 # would be a function of its own inside their cycle, and the platform's stack check, that enters a cycle where Python's sets
 # happen to begin, then failed one build in five on a name that changes at every build (24 Dec 2026): their calls stay put.
@@ -96,8 +100,8 @@ def functions(text):
 
 
 def app_functions(fns):
-    """the functions app/ itself defines (all the others are fm1-base's or felucca-bsp's: left alone)"""
-    names = size_pass.app_names()
+    """the functions app/ itself defines, and PLATFORM's (all the others are fm1-base's or felucca-bsp's: left alone)"""
+    names = size_pass.app_names() | PLATFORM
     return {f for f in fns if f.split(".")[0] in names}
 
 
@@ -804,7 +808,7 @@ def main():
     for p in work.iterdir():                      # (~40 MB of what was only on the way)
         if re.search(r"\.(sized|mid|seen)\.ll$|\.[1-9]\.[os]$", p.name) and not os.environ.get("OUTLINE_KEEP"):
             p.unlink()
-    gone = sorted((HOT | LOOPS | EVERY_BLOCK) - {f for u in units for f in u.fns})
+    gone = sorted((HOT | LOOPS | EVERY_BLOCK | PLATFORM) - {f for u in units for f in u.fns})
     if gone:                                      # (inlined, taken out of this build, or renamed: then its list to be put right)
         print("  ok    outline_pass: left whole by name, not in this build: " + " ".join(gone))
     print(f"  ok    outline_pass: {before} B of code in {len(units)} units: each cold function from the smallest of {len(CODEGENS)} "

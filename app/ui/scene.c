@@ -4,12 +4,23 @@
 
 static uint8_t brk_by_drop;              /* (who asks for a break, not the player: 1 the drop, its AFTER; 2 a pattern, its own) */
 static int build_on(void) { return build_p >= 0.0f || build_wait; }   /* (a build on its way to the drop) */
+static int drop_near(void)               /* (26 Dec 2026: a drop with no build, armed, in the loop's last beat but its last 16th, which arms it: its break is
+                                          * asked then, as its kick is, loop_last_beat: that 16th alone was not always enough to write it) */
+{
+    brk_status_t bs;
+    uint32_t lp = loop_len16(), to;
+    if (!build_wait || build_bars || (!MS_NOCHAIN && !MS_NOLAND && ch_dm))
+        return 0;
+    brk_status(&bs);
+    to = lp - bs.pat_pos % lp;           /* (1 its last 16th: a drop still waiting then is for the loop after) */
+    return bs.bar64 >= 0 && to >= 2u && to <= 4u;
+}
 static int build_last_bar(void)          /* (the bar that ends in the drop, or the drop asked early) */
 {
     brk_status_t bs;
     uint32_t lp = loop_len16(), pos;
     if (build_p < 0.0f)
-        return 0;
+        return drop_near();
     brk_status(&bs);
     if (bs.bar64 < 0)                    /* (none yet: pat_pos 0xFFFF is a loop's last 16th too, 16 Dec 2026) */
         return 0;
@@ -321,6 +332,7 @@ static void break_ask(uint32_t i)
     set.brk = (uint8_t)i;                /* turning on fast just moves the target */
     wk_follow();                         /* (0.9.71, FLEXOR: the white keys, the break's own) */
     brk_next = (int32_t)i;
+    brk_again = 1u;
     if (MS_NOCHAIN || !brk_by_drop || ch_run < 0)   /* (a chain's drop's: the chain's own, nothing to keep) */
         set_dirty = 1u;
     app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));

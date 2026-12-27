@@ -15,11 +15,21 @@ void adpcm_decode(adpcm_state_t *st, const uint8_t *src, int16_t *dst, uint32_t 
 /* LOAF BREAKER (0.9.45): sample i of src decoded, the state carried (i rising one at a time from 0, the state {0, 0}):
  * the imported drum samples, read from flash as they play */
 int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i);
-/* LOAF BREAKER (17 Dec 2026): a break's samples read in order, n at a time, into dst (0: decoded and let go), from *p,
- * the byte holding the next one, both *p and st carried. st->rsv says where in *p: plain IMA ADPCM, 0 its low nibble,
- * 1 its high one; ADPCM_HUF | b the bank built into the image's nibbles Huffman-coded (tools/prep_breaks.py), b the
- * next bit (from the lowest), huf the code's table: for each value of the next ADPCM_HUF_W bits (the first lowest) the
- * nibble they begin with | its length << 4 (no code longer). The same samples either way, bit for bit */
-#define ADPCM_HUF 0x80u
-#define ADPCM_HUF_W 6u
-void adpcm_read(adpcm_state_t *st, const uint8_t **p, const uint8_t *huf, int16_t *dst, uint32_t n);
+/* LOAF BREAKER (17 Dec 2026; the coded ones' code of 26 Dec 2026): a break's reader. Its samples are read in order, n at a time, from
+ * *p on; the reader keeps where it is. Two kinds of data give the same nibbles, so the same samples, bit for bit:
+ * plain: IMA ADPCM, two samples a byte (the player's breaks, any bank but the image's);
+ * coded: the bank built into the image (tools/prep_breaks.py writes it and tells how). Each nibble's odds follow from a guess of
+ * the next move: the last two moves, the level, and three moves of a place of the same bar that sounds alike, each with a weight that
+ * learns as it goes. The nibbles are then written by a range coder (asymmetric numeral systems, 16 bits at a time). tab: the bank's odds */
+typedef struct {
+    const uint8_t *p;                    /* plain: the byte holding the next sample; coded: the next word, 16 bits */
+    uint32_t x;                          /* plain: 0 its low nibble, 1 its high one; coded: the coder's number, never under 65536 */
+    int16_t w[6];                        /* (coded, as all but s[0] and index:) the weights: the two moves', the level's, the place's three */
+    int16_t s[3];                        /* the last samples, the latest first */
+    int16_t err;                         /* how wide of the mark the last guesses were */
+    uint16_t lag, left;                  /* the run: its place, that many samples back (0 none: a bar's first), and its samples to come */
+    int8_t q[2];                         /* the last two moves, in eighths of their steps */
+    uint8_t index;                       /* 0..88 */
+} adpcm_reader_t;                        /* 36 bytes */
+/* dst 0 (plain only): decoded and let go. A coded one reads back what it wrote: dst goes on from the last call's, its bar's samples there */
+void adpcm_read(adpcm_reader_t *r, const uint8_t *tab, int16_t *dst, uint32_t n);

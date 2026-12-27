@@ -2,6 +2,41 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The texts in the packed RAM image: on in the CUSTOMs, the public firmware as it was, byte for byte** (26 Dec 2026; tools/size_pass.py `RAM_TEXTS_CUSTOM` 5640 and `RAM_TABLES`,
+  `RAM_TEXTS` 0; not started on an FM-1 yet): **BLACK 570,416 -> 565,572 B for 8,064 B of SRAM**. The compiler's `@.str` texts, the longest first, go to .data; the image keeps .data
+  LZMA-packed after the RAM code (fm1.toml `boot_pack`), the start unpacks both.
+  No code changes: a text is read by its address, in the SRAM instead of the flash. Measured on VERSION 21 (image, SRAM free with 3,072 kept):
+
+  | texts | BLACK | gain | SRAM free | public | gain | SRAM free |
+  |---|---|---|---|---|---|---|
+  | 0 | 570,416 | | 23,952 | 570,624 | | 23,976 |
+  | 4,000 | 568,468 | 1,948 | 19,952 | 568,564 | 2,060 | 19,976 |
+  | **8,000** | **565,840** | **4,576** | **15,952** | 565,992 | 4,632 | 16,008 |
+  | 12,000 | 563,608 | 6,808 | 11,984 | 563,784 | 6,840 | 12,008 |
+  | 16,000 | 561,684 | 8,732 | 8,016 | 561,604 | 9,020 | 8,040 |
+  | 20,000 (all) | 561,184 | 9,232 | 6,544 | 561,396 | 9,228 | 7,304 |
+
+  - *Eight tables with them* (`RAM_TABLES`: PRESET, PL_NEW, KT_X, the FX's defaults, K2_ST, LP_SAY, XL_HI; 2,360 B): they repeat themselves, a byte of them packs to 0.13-0.37 where a text's
+    takes 0.43: 268 B more for the same 8,000 (each tried in, one at a time, on the image's own bytes). A choice worked out at each build over all 532 tables and 1,549 texts gave 200 B less than
+    this list: what is left out no longer helps the rest pack. outline_check.py now compares .data too (a fault put in a text's address and in a number: both seen).
+  - *At the start*: 34,567 coded bits to unpack instead of 1,904 on top of the RAM code's 185,000 (counted with the start's own decoder, base/device/boot_lzma.h, on the real images): some 4 ms more
+    after some 25 [an estimate, 45 cycles a bit]. Its tables (8,270 B) are the pool's, cleared after: no memory of its own, whatever the size. A bad unpack ends in the chip's update mode, as today.
+  - *Who could read a text too early*: only what fm1_cstart runs before fm1_main, and `before_unpack` (size_pass.py) finds it at each build and leaves its texts in the flash: 27 functions, no text
+    (one table, fm1_enter_uboot.k, that stays in the flash). The interrupts, the second core, safe mode and update screens run after. The crash screen doesn't always (found by the check of 27 Dec 2026):
+    the start takes the faults (fm1_irq_init) before it unpacks, and only the assembly names `fm1_fault_c`: `before_unpack` begins there too. The same image today, byte for byte (its two texts weren't among
+    those moved); at 20,000 its title and its digits would have been: they stay in the flash. The update loader is another binary, after a reset. The installers'
+    mark FELUCCA-LOADER-1 is found in the loader's own part of the package.
+  - *What changes*: a wild write could spoil a word on the screen until the next start (the flash can't be written so); a text is read while the flash is busy, better than today.
+- **The built-in breaks' samples coded shorter, the same samples bit for bit: public 570,256 -> 545,452 B (-24,804), BLACK 565,204 -> 545,120 B (-20,084)** (26 Dec 2026; 36,112 and 36,444 B free; SRAM 32 and 64 B more; in the
+  simulator, not started on an FM-1 yet; breaks.md's first entries say how). The bank: public 149,526 B for its six breaks, BLACK 149,738. It is reserve (3) below ("the same samples by a range coder"), done with a reader four
+  times the old one's work instead of seven, and more gained: a guess of the next move, places of the same bar that sound alike. The price: 30 to 40 ms for a whole break read by the main loop [estimates], so the keys are read as it goes.
+  - *The breaks' nibbles chosen by ear* (reserve (2), task "breaks", their strengths A and B) on top of it free much less than alone, measured on the bank with this code: A 5,050 B public, 6,152 BLACK; B 8,188 and 9,362
+    (alone, over the Huffman code: 20,128 and 19,680; 31,584 and 30,604).
+  - *With so much flash back, the texts in the packed RAM image are the dearer trade* (4,856 B of flash for 8,064 of SRAM, measured, the scarcer of the two once live effects come): `RAM_TEXTS_CUSTOM` and `RAM_TABLES` can go back to 0, one line.
+- **fm1-base's code that only answers a computer, shared as app/'s: -368 B in both builds** (26 Dec 2026; tools/outline_pass.py `PLATFORM`; public 570,624 -> 570,256 B, BLACK 565,572 ->
+  565,204): the crash report (log_frame, -240 of it), the backup, the restore, the start's announcement. The submodule isn't touched: the pass takes these ten names as it takes app/'s cold functions.
+  The rest of fm1-base's cold code, measured, not taken: the update over USB and the restore's check at the start -128 B more, with fm1_main and safe_main -308, all 223 cold functions -528, the interrupts' outside their loops too -736
+  (1,104 in all; 1,488 on the firmware of before): the code that starts, updates and saves an FM-1, for 700 B.
 - **VERSION 21: public 570,624 B, 10,940 free** (26 Dec 2026, BANGPHS 155 for AMEN05 158, TOASPC 175 for UPDOWN 165); the BLACK as VERSION 20's.
 - **VERSION 20: public 571,568 B, 9,996 free, SRAM 23,976 free (VERSION 19's); BLACK, its drums and LABs back and a break less, 570,416 B, 11,148 free, SRAM 23,952 free** (26 Dec 2026).
 - **VERSION 13: public 570,316 B, 11,248 free, SRAM 28,104 free; BLACK 562,048 B, 19,516 free, SRAM 31,648 free** (26 Dec 2026): the nine effects' pictures and words, +1,232 B.

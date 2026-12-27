@@ -37,76 +37,167 @@ int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i)
     return nibble(st, (i & 1u) ? (uint32_t)(src[i >> 1] >> 4) : (uint32_t)(src[i >> 1] & 15u));
 }
 
-/* (17 Dec 2026) adpcm_read's reader: the state in registers, the clamps as the FM-1's compiler likes them (smin / smax,
- * the index never under -1: its sign as a mask), the same arithmetic as nibble's; dst always written (adpcm_read lets
- * a skip go through a buffer of its own). On the FM-1 a sample costs less than in adpcm_decode, coded or not (pi32v2,
- * the loops' instructions a sample: coded 37, and 4 more for each byte taken in, one every 2.2 samples on the bank,
- * 38.8 in all; plain 34; adpcm_decode 41, adpcm_at's calls more) */
-static inline void ima(int32_t *pr, int32_t *ix, uint32_t c)
+/* (17 Dec 2026) adpcm_read's plain loop: the state in registers, the clamps as the FM-1's compiler likes them (smin / smax, the index
+ * never under -1: its sign as a mask), the same arithmetic as nibble's (pi32v2: 34 instructions a sample; adpcm_decode 41) */
+static void rd_plain(adpcm_reader_t *g, int16_t *dst, uint32_t n)
 {
-    int32_t step = STEP[*ix], diff = step >> 3, p, i;
-    if (c & 4u)
-        diff += step;
-    if (c & 2u)
-        diff += step >> 1;
-    if (c & 1u)
-        diff += step >> 2;
-    p = *pr + ((c & 8u) ? -diff : diff);
-    p = p > 32767 ? 32767 : p;
-    *pr = p < -32768 ? -32768 : p;
-    i = *ix + INDEX_ADJ[c];
-    i &= ~(i >> 31);                     /* (0 when -1, its only value under 0) */
-    *ix = i > 88 ? 88 : i;
+    int32_t pr = g->s[0], ix = g->index;
+    const uint8_t *p = g->p;
+    uint32_t m = g->x;
+    do {
+        int32_t st = STEP[ix], df = st >> 3;
+        uint32_t c = *p;
+        if (m) {
+            c >>= 4;
+            p++;
+        } else
+            c &= 15u;
+        m ^= 1u;
+        if (c & 4u)
+            df += st;
+        if (c & 2u)
+            df += st >> 1;
+        if (c & 1u)
+            df += st >> 2;
+        pr += (c & 8u) ? -df : df;
+        pr = pr > 32767 ? 32767 : pr;
+        pr = pr < -32768 ? -32768 : pr;
+        ix += INDEX_ADJ[c];
+        ix &= ~(ix >> 31);               /* (0 when -1, its only value under 0) */
+        ix = ix > 88 ? 88 : ix;
+        *dst++ = (int16_t)pr;
+    } while (--n);
+    g->s[0] = (int16_t)pr;
+    g->index = (uint8_t)ix;
+    g->x = m;
+    g->p = p;
 }
-static void rd(adpcm_state_t *st, const uint8_t **pp, const uint8_t *t, int16_t *dst, uint32_t n)
+/* (26 Dec 2026) and the coded one's (tools/prep_breaks.py CODED tells the whole of it, and writes with the same whole numbers: any change
+ * here is one there). Sums and products as uint32_t: they wrap the same on every machine. pi32v2: 178 instructions a sample, 21 of them
+ * beside another; the main loop's alone (a break change, 12,288 samples a frame: app.c GL_CHUNK), never the audio's */
+static const int16_t NOWHERE[16];        /* (a bar's first samples: no place, no moves) */
+static __attribute__((noinline)) void rd_coded(adpcm_reader_t *g, const uint8_t *tab, int16_t *dst, uint32_t n)
 {
-    int32_t pr = st->pred, ix = st->index;
-    const uint8_t *p = *pp;
-    uint32_t m = st->rsv;
-    if (m & ADPCM_HUF) {
-        uint32_t nb = 8u - (m & 7u), bb = (uint32_t)*p++ >> (m & 7u);
-        do {                             /* (bb: the bits taken in and not used yet, nb of them, the next lowest) */
-            uint32_t e;
-            if (nb < ADPCM_HUF_W) {
-                bb |= (uint32_t)*p++ << nb;
-                nb += 8u;
-            }
-            e = t[bb & ((1u << ADPCM_HUF_W) - 1u)];
-            bb >>= e >> 4;
-            nb -= e >> 4;
-            ima(&pr, &ix, e & 15u);
-            *dst++ = (int16_t)pr;
-        } while (--n);
-        p -= (nb + 7u) >> 3;             /* (back to the byte holding the first bit not used) */
-        m = ADPCM_HUF | ((8u - (nb & 7u)) & 7u);
-    } else
+    uint32_t w0 = (uint32_t)g->w[0], w1 = (uint32_t)g->w[1], w2 = (uint32_t)g->w[2], w3 = (uint32_t)g->w[3], w4 = (uint32_t)g->w[4];
+    uint32_t w5 = (uint32_t)g->w[5], x = g->x, lag = g->lag, left = g->left;
+    int32_t pr = g->s[0], d0 = pr - g->s[1], d1 = g->s[1] - g->s[2], q0 = g->q[0], q1 = g->q[1], ix = g->index, er = g->err;
+    const uint16_t *p = (const uint16_t *)(const void *)g->p;
+    while (n) {
+        const int16_t *f;
+        int32_t a, b;
+        uint32_t k;
+        if (!left) {                     /* (a run begins: its samples, its place) */
+            left = *p++;
+            lag = *p++;
+        }
+        k = n < left ? n : left;
+        n -= k;
+        left -= k;
+        f = lag ? dst - lag : NOWHERE + 2;
+        a = f[0] - f[-1];                /* (the place's move there, the one before it b, the one after c) */
+        b = f[-1] - f[-2];
         do {
-            uint32_t c = *p;
-            if (m) {
-                c >>= 4;
-                p++;
-            } else
-                c &= 15u;
-            m ^= 1u;
-            ima(&pr, &ix, c);
+            int32_t st = STEP[ix], df = st >> 3, q = 1, c = f[1] - f[0], e, r, m;
+            const uint8_t *t;
+            uint32_t v = x & 255u, lo;
+            f++;
+            /* the guess, 1.5 steps at most, then r: in 56ths of a step */
+            e = (int32_t)(w0 * (uint32_t)d0 + w1 * (uint32_t)d1 + w2 * (uint32_t)pr + w3 * (uint32_t)a + w4 * (uint32_t)c + w5 * (uint32_t)b) >> 14;
+            m = st + (st >> 1);
+            e = e > m ? m : e;
+            e = e < -m ? -m : e;
+            r = (e * STEP[88 - ix]) >> 12;
+            m = r >> 31;
+            /* the odds: 16 bytes, by the guess's size (12) and how the last ones did (4) */
+            e = er >> 5;
+            e = e > 3 ? 3 : e;
+            t = tab + (((r ^ m) - m) * 2 & ~15) + e * 192;
+            /* the nibble, its sign the guess's when it is under 8 */
+            if (v >= t[8]) {
+                t += 8;
+                m = ~m;
+            }
+            if (v >= t[4]) {
+                t += 4;
+                df += st;
+                q += 8;
+            }
+            if (v >= t[2]) {
+                t += 2;
+                df += st >> 1;
+                q += 4;
+            }
+            if (v >= t[1]) {
+                t++;
+                df += st >> 2;
+                q += 2;
+            }
+            lo = t[0];
+            x = (uint32_t)(uint8_t)(t[1] - lo) * (x >> 8) + v - lo;
+            if (x < 65536u)
+                x = x << 16 | *p++;
+            ix += q > 8 ? q - 7 : -1;
+            ix &= ~(ix >> 31);
+            ix = ix > 88 ? 88 : ix;
+            /* what it was over the guess: the weights learn */
+            q = (q ^ m) - m;
+            r = 7 * q - r;
+            er += ((r < 0 ? -r : r) * 4 - er) >> 5;
+            w0 += (uint32_t)(r * q0);
+            w1 += (uint32_t)(r * q1);
+            e = pr >> 31;
+            w2 += (uint32_t)((r ^ e) - e);
+            r *= 4;
+            e = a >> 31;
+            w3 += (uint32_t)((r ^ e) - e);
+            e = c >> 31;
+            w4 += (uint32_t)((r ^ e) - e);
+            e = b >> 31;
+            w5 += (uint32_t)((r ^ e) - e);
+            b = a;
+            a = c;
+            q1 = q0;
+            q0 = q;
+            d1 = d0;
+            d0 = pr;
+            pr += (df ^ m) - m;
+            pr = pr > 32767 ? 32767 : pr;
+            pr = pr < -32768 ? -32768 : pr;
+            d0 = pr - d0;
             *dst++ = (int16_t)pr;
-        } while (--n);
-    st->pred = (int16_t)pr;
-    st->index = (uint8_t)ix;
-    st->rsv = (uint8_t)m;
-    *pp = p;
+        } while (--k);
+    }
+    g->w[0] = (int16_t)w0;
+    g->w[1] = (int16_t)w1;
+    g->w[2] = (int16_t)w2;
+    g->w[3] = (int16_t)w3;
+    g->w[4] = (int16_t)w4;
+    g->w[5] = (int16_t)w5;
+    g->x = x;
+    g->lag = (uint16_t)lag;
+    g->left = (uint16_t)left;
+    g->s[0] = (int16_t)pr;
+    g->s[1] = (int16_t)(pr -= d0);
+    g->s[2] = (int16_t)(pr - d1);
+    g->q[0] = (int8_t)q0;
+    g->q[1] = (int8_t)q1;
+    g->index = (uint8_t)ix;
+    g->err = (int16_t)er;
+    g->p = (const uint8_t *)p;
 }
-void adpcm_read(adpcm_state_t *st, const uint8_t **pp, const uint8_t *huf, int16_t *dst, uint32_t n)
+void adpcm_read(adpcm_reader_t *r, const uint8_t *tab, int16_t *dst, uint32_t n)
 {
     int16_t tmp[32];
     if (dst) {
-        if (n)
-            rd(st, pp, huf, dst, n);
+        if (r->x > 1u)
+            rd_coded(r, tab, dst, n);
+        else if (n)
+            rd_plain(r, dst, n);
         return;
     }
     while (n) {                          /* (decoded and let go: 32 at a time) */
         uint32_t k = n < 32u ? n : 32u;
-        rd(st, pp, huf, tmp, k);
+        rd_plain(r, tmp, k);
         n -= k;
     }
 }

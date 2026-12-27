@@ -15,10 +15,10 @@
 #define BANK_VERSION 1u
 #define BANK_SLOTS 16u
 #define BANK_SLICES 32u
-/* (17 Dec 2026) a slot's rsv bit 1: its IMA ADPCM nibbles Huffman-coded with the code of the bank it is in (the bank
- * built into the image alone: tools/prep_breaks.py --header, bank_data.h CH_BANK_HUF; adpcm.h adpcm_read), data_len
- * the coded bytes and one more. Any other bank's slots are read plain, whatever this bit says */
-#define BANK_HUF 2u
+/* (17 Dec 2026, another code since 26 Dec) a slot's rsv bit 1: its IMA ADPCM nibbles coded (the bank built into the image
+ * alone: tools/prep_breaks.py --header, bank_data.h CH_BANK_ODDS; adpcm.h adpcm_read), data_len the coded bytes. Any other
+ * bank's slots are read plain, whatever this bit says */
+#define BANK_CODED 2u
 
 typedef struct {
     uint32_t magic;
@@ -34,10 +34,10 @@ typedef struct {
     uint32_t rate;                       /* Hz */
     uint32_t len;                        /* samples */
     uint32_t data_off;                   /* from the bank's start */
-    uint32_t data_len;                   /* bytes of ADPCM: (len + 1) / 2 (Huffman-coded: fewer, BANK_HUF) */
+    uint32_t data_len;                   /* bytes of ADPCM: (len + 1) / 2 (coded: fewer, BANK_CODED) */
     uint8_t bars;
     uint8_t nslices;
-    uint16_t rsv;                        /* bit 0 16-bit PCM (the VST's bank), bit 1 BANK_HUF */
+    uint16_t rsv;                        /* bit 0 16-bit PCM (the VST's bank), bit 1 BANK_CODED */
     uint32_t slice[BANK_SLICES + 1];     /* sample offsets, slice[nslices] = len */
 } bank_slot_t;                           /* 168 bytes */
 

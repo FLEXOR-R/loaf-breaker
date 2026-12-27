@@ -6,7 +6,8 @@ It knows nothing of how the pass chose: it links the same code WITHOUT the share
 pass wrote it before sharing anything) with the build's other objects, then reads that image and the real one side by side,
 function by function: it goes into each shared body where the real one calls it, comes back where it returns, and asks for
 the same instructions, byte for byte, the same branch targets, the same addresses (a flash object may have moved: the same
-object, the same offset), the same read-only data; and that the return address was on the stack wherever a call was put in.
+object, the same offset), the same read-only data, the same .data (what the start puts in the SRAM: size_pass.py's texts and tables, 26 Dec 2026);
+and that the return address was on the stack wherever a call was put in.
 
   outline_check.py BUILD_DIR [NAME]        BUILD_DIR/NAME.elf (default loaf-breaker); exit 1 on any difference
 """
@@ -68,9 +69,11 @@ class Image:
             if not n.startswith("."):
                 self.at[a].add(n)
         tmp = Path(str(elf) + ".text")
-        run(OBJCOPY, "-O", "binary", "-j", ".text", elf, tmp)
-        self.text = tmp.read_bytes()
-        tmp.unlink()
+        self.text, self.data = b"", b""
+        for sec in ("text", "data"):
+            run(OBJCOPY, "-O", "binary", "-j", "." + sec, elf, tmp)
+            setattr(self, sec, tmp.read_bytes())
+            tmp.unlink()
 
     def func(self, a):
         i = bisect.bisect_right(self.starts, a) - 1
@@ -313,11 +316,18 @@ def compare(A, B):
                 if not same(*(int.from_bytes(d[i:i + 4], "little") for d in (da, db))):
                     bad.append((n, "read-only data changed", i))
                     break
+    if len(A.data) != len(B.data):
+        bad.append((".data", "of another size"))
+    for i in range(0, min(len(A.data), len(B.data)), 4):
+        p, q = (int.from_bytes(d[i:i + 4], "little") for d in (A.data, B.data))
+        if p != q and not same(p, q):
+            bad.append((".data", "changed", hex(i)))
     ram = [(a, z, n) for a, z, n in A.objs if not flash(a)]
     if ram != [(a, z, n) for a, z, n in B.objs if not flash(a)]:
         bad.append(("RAM", "laid out otherwise"))
     return bad, (f"{len(names)} functions, {count} instructions the same with the {calls} calls into shared bodies followed, "
-                 f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM")
+                 f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM, "
+                 f"{len(A.data)} B of .data")
 
 
 def main():

@@ -39,8 +39,8 @@ fi
 if [ "$P" != sim ]; then
     case $E in                           # (KICKER: no bank, the synthesised clock counts as a break; a CUSTOM: no drum kit, its
         kicker) W="doors_grep page_parity" ;;   # Studio hides what it leaves out: the public's checks of them don't hold)
-        public) W="doors_grep custom_break break_order page_parity lib_same editor_link drum_kit import_page studio_page live_page order_page atelier_page" ;;
-        *)      W="doors_grep custom_break break_order page_parity lib_same live_page order_page atelier_page" ;;
+        public) W="doors_grep bank_same custom_break break_order page_parity lib_same editor_link drum_kit import_page studio_page live_page order_page atelier_page" ;;
+        *)      W="doors_grep bank_same custom_break break_order page_parity lib_same live_page order_page atelier_page" ;;
     esac
     [ "$E" != public ] || W="$W map_page moved_page site_words backup_page web_build"   # (the site's map, "What moved" and the manual's names, held to the public version's pages; its emulator)
     for t in $W; do run "$t" sh "tests/$t.sh"; done
