@@ -270,6 +270,9 @@ BRK_COLD static void piece(float spb)
             }
         }
 #endif
+        j = wr(s.w - s.from);            /* (on the 1, a sample or two past what is written yet: what comes in, not what was there before) */
+        if (s.rec && !first && e >= j && e < j + 64)
+            e = j - 1;
         if (!first || !s.live)           /* (once, so that the seam is from what sounded) */
             go(s.from + e, v);
         if (s.de > 0.0f)

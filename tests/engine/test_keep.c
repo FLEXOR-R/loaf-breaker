@@ -120,6 +120,19 @@ int main(void)
         }
         say("ROLL UP at 1/4, 3/16, 1/8: the largest step", w, 0.1f);
     }
+    {   /* a loop whose first piece crosses the bar: on the 1 it reads what comes in, never what was in the line before (0 then) */
+        static const float at[] = {3.76f, 3.9f, 3.76f, 3.45f};
+        static const uint32_t K[] = {KP_REPEAT, KP_REPEAT, KP_RUP, KP_REPEAT}, D[] = {KP_3_16, KP_3_16, KP_3_16, KP_1_8};
+        int bad = 0, bpm, i, m;
+        for (bpm = 160; bpm <= 230; bpm++)
+            for (k = 0u; k < 4u; k++) {
+                run(&(run_t){.bpm = (float)bpm, .kind = K[k], .amt = 10u, .div = D[k], .at = at[k], .hold = 2.6f, .play = LATEDC});
+                for (i = t0 + 200, m = 0; i < t0 + (int)(1.5f * (float)SR * 60.0f / (float)bpm); i++)
+                    m += fabsf(out[i]) < 0.2f;
+                bad += m > 200 && k != 2u ? 1 : m > 2000;   /* (ROLL UP leaves a silence of its own) */
+            }
+        say("REPEAT, ROLL UP over the bar: tempos with old sound", (float)bad, 0.0f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
