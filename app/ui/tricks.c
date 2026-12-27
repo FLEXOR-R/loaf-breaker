@@ -521,7 +521,7 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
             if (g == 4u)
                 cv_rect(x + 11, 41, 5, 4, wh);
             if (ts_plays(c) != 1u)
-                text_in(x + 2, 38, 8, 10, ts_plays(c) ? "L" : "H", wh, 0, 0);
+                text_in(x + 2, 39, 8, 9, ts_plays(c) ? "L" : "H", wh, 0, 0);
         }
         cv_blit(0, 88u + band * 52u);
     }
