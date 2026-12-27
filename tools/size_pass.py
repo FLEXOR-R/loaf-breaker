@@ -51,6 +51,7 @@ import sys
 from pathlib import Path
 
 import door_pass
+import tab_pass
 
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
 DEF = re.compile(r"^define [^@]*@([\w.$]+)\(.*?(#\d+)[^{]*\{\s*$")
@@ -224,6 +225,8 @@ def main():
         n += 1
     if room:
         ram_texts(lines, fns, room)
+    n, big, small = tab_pass.tabs(lines, Path(dst).parent / "tabs.json")
+    print(f"  ok    tab_pass: {n} tables coded, {big} B as {small} B")
     d, e = door_pass.doors(lines, Path(dst).parent / "doors.json")
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "

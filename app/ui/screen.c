@@ -489,11 +489,12 @@ static void intro_draw(uint32_t now)
                                           * blue), across the screen, nearly as tall as it goes, coming in a step at a
                                           * time, clean of the screen effects */
         uint32_t x, band;
+        const uint8_t *w = TAB(PP_WAVE, 3u);   /* (at the canvas's end: past the bands of 36) */
         ui.intro_drawn = (uint8_t)shown;
         for (band = 0; band < 2u; band++) {   /* (y 38..110, two bands of 36 about y 74) */
             cv_begin(240, 36, C_BLACK);
             for (x = 0; x < shown * 15u && x < 240u; x++) {
-                const uint8_t *v = PP_WAVE[x];
+                const uint8_t *v = w + x * 3u;
                 int32_t h = v[2];
                 if (h)
                     cv_rect((int32_t)x, 36 - (int32_t)band * 36 - h, 1, 2 * h + 1, (uint16_t)(v[0] << 8 | v[1]));

@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import door_pass
+import tab_pass
 
 TC = Path(os.environ.get("JIELI_TOOLCHAIN") or Path.home() / ".jieli/toolchain")
 CC, LD, OBJDUMP, OBJCOPY = (TC / p for p in ("pi32v2/bin/clang", "pi32v2/bin/ld", "common/bin/objdump", "common/bin/objcopy"))
@@ -345,6 +346,8 @@ def main():
     names = json.loads((out / "outline" / "doors.json").read_text())
     odd, n = door_pass.check(whole, names, TEXT)
     bad, say = bad + odd, say + f"; {len(names)} doors, their {n} places as the C code has them"
+    odd, n = tab_pass.check(whole, json.loads((out / "outline" / "tabs.json").read_text()), TEXT)
+    bad, say = bad + odd, say + f"; {n} tables decoded from it, the same"
     if bad:
         print(f"outline_check: {len(bad)} differences between the code and its shared form:")
         for b in bad[:20]:

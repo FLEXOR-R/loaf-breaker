@@ -275,7 +275,6 @@ static void mk_put(const uint8_t *t, uint32_t f, uint32_t to, uint32_t dice)   /
 static void mk_half(mk_t *k, uint32_t h)
 {
     uint32_t n = k->half[h];
-    const uint8_t *t = h ? MK_DIRT : MK_BASE;
     const uint16_t *at = h ? MK_DIRT_AT : MK_BASE_AT;
     mk_sw(k, h, n ? 2u : 1u);
     if (!n) {
@@ -287,7 +286,7 @@ static void mk_half(mk_t *k, uint32_t h)
     if (!h)
         mk_none(MKB_TMP, MK_N);
 #endif
-    mk_put(t, at[n - 1u], at[n], k->dice);
+    mk_put(h ? TAB(MK_DIRT, 2u) : TAB(MK_BASE, 2u), at[n - 1u], at[n], k->dice);
     if (!h && !set.kbass[1])             /* (REV BASS OFF: its START and CURVE where they rest, 37 % BEAT and SHARP, for the day it is turned) */
         set.kbass[2] = set.kbass[3] = 50u;
 }

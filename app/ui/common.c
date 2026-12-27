@@ -158,13 +158,17 @@ static uint32_t ac_bit(ac_t *a, uint32_t node)   /* one bit, its probability the
     }
     return bit;
 }
+static void ac_start(ac_t *a, const uint8_t *s)
+{
+    lcd_sync();                          /* (the last blit may still read the canvas) */
+    a->b = s + 4;
+    a->rng = 0xFFFFFFFFu;
+    a->code = (uint32_t)s[0] << 24 | (uint32_t)s[1] << 16 | (uint32_t)s[2] << 8 | s[3];
+}
 static void ac_open(ac_t *a, ac_mem_t *m, const uint8_t *s)
 {
     uint32_t i, n;
-    lcd_sync();                          /* (the last blit may still read the canvas) */
-    a->b = s + 5;
-    a->rng = 0xFFFFFFFFu;
-    a->code = (uint32_t)s[1] << 24 | (uint32_t)s[2] << 16 | (uint32_t)s[3] << 8 | s[4];
+    ac_start(a, s + 1);
     a->m = m;
     memset(m->row, 0, sizeof m->row);
     for (i = 0; i < AC_N; i++)
@@ -194,6 +198,39 @@ static const uint8_t *ac_row(ac_t *a, uint32_t y, uint32_t w)   /* the picture's
     }
     return c;
 }
+/* (27 Dec 2026, for room) A byte table read now and then, whole: TAB(t, s) is that table, in the canvas (its last bytes), good until something else is
+ * drawn or read there. On an FM-1 tools/tab_pass.py codes it in the image and says how: by the byte s places before. Here, the simulator, the
+ * table itself, copied to the same place, the rest of the canvas spoiled as there */
+#ifdef PLAT_HOST
+static const void *tab_at(const void *x, uint32_t n, uint32_t s)
+{
+    uint8_t *o = (uint8_t *)(void *)(cv_px + CV_MAX) - n;
+    lcd_sync();
+    memset(cv_px, 0x5A, 34u * 256u * 2u);
+    (void)s;
+    return memcpy(o, x, n);
+}
+#else
+static __attribute__((noinline)) const void *tab_at(const void *x, uint32_t n, uint32_t s)
+{
+    uint8_t *o = (uint8_t *)(void *)(cv_px + CV_MAX) - n;
+    uint32_t i;
+    ac_t a;
+    ac_start(&a, (const uint8_t *)x);
+    for (i = 0; i < 34u * 256u; i++)
+        cv_px[i] = 0x8000u;
+    for (i = 0; i < n; i++) {
+        uint32_t v = 1u;
+        a.p = cv_px + (i >= s ? (uint32_t)o[i - s] >> 3 : 0u) * 256u;
+        a.q = cv_px + (32u + (i & 1u)) * 256u;
+        while (v < 256u)
+            v = v * 2u + ac_bit(&a, v);
+        o[i] = (uint8_t)v;
+    }
+    return o;
+}
+#endif
+#define TAB(t, s) tab_at(t, sizeof t, s)
 static const uint8_t LOAF_PX[512] = {
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x11u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
     0x00u, 0x00u, 0x00u, 0x00u, 0x10u, 0x11u, 0x54u, 0x55u, 0x55u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,

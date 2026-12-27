@@ -115,7 +115,7 @@ static int snl_back(uint32_t v)          /* (back to it; the one left kept in it
 }
 static void snl_make(void)               /* MAKE: a new snare of the STYLE (its LEVEL kept, dry) */
 {
-    const int8_t (*r)[2] = SNL_RANGE[set2.sl_style % SNL_STYLE_N];
+    const int8_t (*r)[2] = ((const int8_t (*)[SNL_RN][2])TAB(SNL_RANGE, 68u))[set2.sl_style % SNL_STYLE_N];
     perc_voice_t *pv = perc_voice(PV_SNARE);
     float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
     uint8_t *x = perc_x(PV_SNARE), *l = lab_cur(PV_SNARE);
@@ -431,7 +431,7 @@ static const int8_t XL_RANGE[2][XL_STYLE_N][XL_RN][2] = {
 static uint8_t *xl_style(uint32_t v) { return xl_of(v) ? &set2.cl_style : &set2.hl_style; }
 static void xl_make(uint32_t v)          /* MAKE: a new hat or clap of the STYLE (its LEVEL kept, dry) */
 {
-    const int8_t (*r)[2] = XL_RANGE[xl_of(v)][*xl_style(v) % XL_STYLE_N];
+    const int8_t (*r)[2] = ((const int8_t (*)[XL_STYLE_N][XL_RN][2])TAB(XL_RANGE, 60u))[xl_of(v)][*xl_style(v) % XL_STYLE_N];
     perc_voice_t *pv = perc_voice(v);
     float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
     uint8_t *x = perc_x(v), *l = lab_cur(v);
