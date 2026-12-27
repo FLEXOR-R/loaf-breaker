@@ -101,8 +101,8 @@
   "tu peux pas me sortir une version avant que tu finisse certains trucs". Tested in the simulator, heard by no ear yet, KICK OUT first). Nothing moves on the four knobs from VERSION 23.
   - *The strip* (`ts_strip`, tricks.c, in the wave's 44 rows; main.c calls it in draw_wave's place on TRICKS). One scale always, the break's loop over 240 px; the white line runs by the 16th (`st->step`, `st->phase`), not by the slice, so BRK SEQ and CHAOS don't
     make it jump. At rest the break and, when START is an end, two white rules over the place of the key in hand; a knob or ALGORITHM turned, that place whole in white for 1.2 s (`ts_hot`: a press never sets it); coming, C_AMB from the line to the place, a block a
-    beat; heard, the same block in C_HI; HELD or LATCH on 1/16 to BAR, the strip whole in C_HI. `ts_place` is brk.c `tk_now`'s rule written again: **if one changes, so does the other** (probes tkseen, how many were seen to come, tkmiss, heard elsewhere than said or
-    drawn past the edge: 0).
+    beat; heard, the same block in C_HI; HELD or LATCH on 1/16 to BAR, the strip whole in C_HI. `ts_place` is brk.c `tk_now`'s rule written again: **if one changes, so does the other** (probes tkseen, how many were heard, tkmiss, begun or over elsewhere than
+    `ts_place` says, on any page: 0; `ts_watch`).
   - *The keys* (`ts_draw`): eight by two, `TS_SIGN` a sign a trick (hits amber, pitch blue, cuts red, the break turned green), under it the three letters of the black keys' strip (`TK_LAB`, words.c). Last row: a mark at the right, it ends with the break; two, with the bar;
     H or L when PLAYS is HELD or LATCH. Coming: ground C_AMB; heard: C_HI; the fifteen others stay as they were.
   - *A lit key pressed goes out* (`ts_press`): the latched one, and the one that waits for a BAR or an END ("PITCH RISE OFF", nothing plays); on 1/16 to BEAT a second press is a second press. A knob turned while it waits changes what comes; once heard, a ONCE ends as it
@@ -114,9 +114,13 @@
     the break has one. **To be said to FLEXOR with the version.**
   - *The line on TRICKS' tab* (`ts_alive`), from HOME's other pages, while one waits, plays or is latched.
   - *A frame*: on TRICKS the strip, the keys and the cards take turns, one a frame (main.c, `turn`). The dearest seen 719 k instructions (VERSION 23: 1,571 k; PERFORM 932 k); mean 193 k, playing. Simulator, callgrind.
-  - Room: with ARP's lit keys below, the BLACK is 564,040 B (VERSION 23: 561,600), SRAM free 14,440 B, the same. The public build: the build number's 8 bytes apart, the same.
-  - Tests: engine test_tricks.c (GATE CHOP cut at an end, OCTAVES both ways, SNARE RUSH isn't KICK RUSH); scenarios `tricks` (where it lands against where the strip said, late presses, two ends in a row, OFF while it waits, the strip's colours, SPLIT and BREAK TIME),
-    `trickout` (KICK), `trickkey`. host.c `expect_ink X Y AMB|HI|WHITE|BLACK|LINE|KEEP|SAME`: a pixel's colour by the skin's name.
+  - *Attacked, repaired* (27 Dec 2026, branch kl2/tkfin2, simulator): BREAK TIME HALF, HALF FAST, DOUBLE: START BEAT, BAR and the ends count the break's own 16ths (`tk_now` was given the tempo's: BAR began on 8 when the strip said 16, BAR END wasn't over on the 1;
+    VERSION 23 too), and HALF FAST's rolls and TAPE STOP last what they say (`TK_FAC`). HALF SPEED, HLF on a black key too: no click going in and out (what the two heads differ by, faded over about 10 ms). KICK OUT: a kick played by MIDI makes no tick either.
+    What is held or latched goes on as it is when another that waits is taken back or let go (`ts_back`, a word that is its bit 19 alone: `tk_poll`): it began again in the middle. A HELD key tapped over it, START an end, comes once all the same. The latched one put off, a
+    ONCE that waits still comes. The white place goes by itself when stopped; the header keeps a trick's name until it is over, and no other message (`ts_msg`). The FM-1's build has no strncmp.
+  - Room, after it: the BLACK 564,416 B, SRAM free 14,440 B. Before it: with ARP's lit keys below, the BLACK is 564,040 B (VERSION 23: 561,600), SRAM free 14,440 B, the same. The public build: the build number's 8 bytes apart, the same.
+  - Tests: engine test_tricks.c (GATE CHOP cut at an end, OCTAVES both ways, SNARE RUSH isn't KICK RUSH, one held under another taken back to the sample, BREAK TIME by START, HALF SPEED's step); scenarios `tricks` (where it lands against where the strip said, late presses, two ends in a row, OFF while it waits, the strip's colours, SPLIT and BREAK TIME),
+    `trickout` (KICK), `trickunder` (one under another, the header, BREAK TIME by START), `trickkey`. host.c `expect_ink X Y AMB|HI|WHITE|BLACK|LINE|KEEP|SAME`: a pixel's colour by the skin's name.
 - **ARP, EFFECTS and EFFECTS 2: one white key in two lit, one tile in two lighter** (27 Dec 2026, FLEXOR: "Aussi il faudra mettre des cases avec une différence de couleur et appliquer le même traitement des White keys allumées pour différencier les effets sur les touches
   blanches pour effets 1 et 2"; the BLACK alone, `LB_FX2`; built, not seen by them yet). ui/ovl.c `ov_lit`: at rest 2 4 .. 16 lit, 1 3 .. 15 dark, the GLOW too, a place with no effect dark. An effect heard blinks fast (62 ms on, 62 off; it was lit steady), whichever key it is on;
   one latched that waits for the echo's line blinks on the beat. `ov_draw`: the even tiles on C_LINE, their number C_GRAY; heard, the tile whole in C_HI as before; latched and waiting, edge and name in C_AMB. Scenario `arplights`.

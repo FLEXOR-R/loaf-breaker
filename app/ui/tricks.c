@@ -129,6 +129,7 @@ static uint32_t ts_word(uint32_t i)      /* key i's word, as the engine wants it
     return BRK_TRICK(e, e < BRK_TK_REV ? L[(c >> 5 & 7u) % 5u] : 0u, G[ts_start(c) % 6u], ts_plays(c) == 1u, 0u);
 }
 static uint32_t ts_hot;                  /* (until then the strip shows the key in hand's place in white: a knob or ALGORITHM just turned) */
+static uint32_t ts_msg, ts_msgk;         /* (the message that says a key pressed: until when, the key) */
 static uint8_t ts_one, ts_had, ts_kept;   /* (the word the engine was given plays once; it has been heard; ts_back's) */
 static void ts_send(int32_t i)           /* key i to the engine; -1: let go; -2: let go, and nothing waits any more */
 {
@@ -182,13 +183,6 @@ static int ts_alive(void)                /* (one waits, plays or is latched: TRI
 #ifdef PLAT_HOST
 static void ts_watch(void);
 #endif
-static int ts_says(const char *w)       /* the header says w (no strncmp on the FM-1) */
-{
-    uint32_t i = 0;
-    while (i + 1u < sizeof ui.msg[0] && w[i] && w[i] == ui.msg[0][i])
-        i++;
-    return i + 1u == sizeof ui.msg[0] || (!w[i] && !ui.msg[0][i]);
-}
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
     static int8_t was[2] = {-1, -1};
@@ -226,8 +220,8 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
             ui.redraw |= RG_WAVE;
         }
         i = (uint32_t)(n >= 0 ? n : h);
-        if (ui.msg_until && ts_lat < 0 && (int32_t)i >= 0 && ts_says(TS_NAME[ts_cfg(i) & 31u]))
-            ui.msg_until = ui.msg_until < plat_ms() + 100u ? plat_ms() + 100u : ui.msg_until;   /* (its name in the header until it is over; nothing else's) */
+        if (ui.msg_until && ui.msg_until == ts_msg && ts_msgk == i && ts_lat < 0 && (int32_t)(ts_msg - plat_ms()) < 100)
+            ui.msg_until = ts_msg = plat_ms() + 100u;   /* (its name in the header until it is over; nothing else's) */
     }
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
@@ -365,6 +359,8 @@ static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK b
             ts_dn |= 1u << i;
         ts_send((int32_t)i);
         app_say(TS_NAME[c & 31u], !go ? "PRESS PLAY" : ts_lat == (int8_t)i ? "LATCHED" : at > 3u ? TS_START[at % 6u] : "");
+        ts_msg = ui.msg_until;
+        ts_msgk = i;
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
 }
