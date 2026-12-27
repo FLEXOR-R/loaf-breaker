@@ -2,6 +2,19 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
+  No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
+  - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of
+    them takes each variable by its own address instead of its place in a block the compiler makes; the data stay where the usual code puts them (its `.set` lines say where: `merged`; 711 addresses of 273
+    functions read back in the linked image, once, all right). More codes give less and less: the six -1,868, five more of the forty tried some 250; the choice made twice over: 24.
+  - *The two lists measured on the BLACK's own code: -632* (size_pass.py `OUT_CUSTOM`, `IN_CUSTOM`, by tools/size_tune.py): the public's were measured before EFFECTS 2, TRICKS and MY KEYS.
+  - *Four functions the audio or the pass runs once: -440* (outline_pass.py `ONCE`: input, kx_hits, dbl_hits, edx_sysex): the smallest code too, their loops left alone. The interrupt's stack as deep
+    as before (4,836 B), the main's 208 less.
+  - An FM-1's build of a CUSTOM takes some 20 s more (seven codes to make for each unit).
+  - **Reserve, one number**: `RAM_TEXTS_CUSTOM` 5640 -> 9640: **-2,492 B more for 4,000 of SRAM** (8,816 free then); measured, not taken: the SRAM is the scarcer. The tables that would pack best in their turn: BC_SEG
+    (345 B gained of 595), AT (319 of 581), KN_KICK (314 of 624), XL_RANGE (360 of 960), ROW (299 of 564), PL_PRE (191 of 288): no better than the texts.
+  - Looked for and not there: BLACK's code nothing reaches (a coverage over all 354 scenarios: what never ran is the Studio's, the saves of before, moments no scenario makes); the middle end's
+    switches: only `-enable-gvn-hoist`, -180, still an experiment in this compiler, left.
 - **The CUSTOM BLACK with its seventeen live effects, all merged: 561,600 B, 19,964 free; SRAM 14,440 free (3,072 kept spare)** (27 Dec 2026, custom.md): 15,860 B and 968 of SRAM over the same build with LB_FX2 at 0. The largest: keep.c some 6,900, dsp/fx2_hits.h and
   fx2_kick.h 2,700, their pictures 1,180 and TRK 1,056. The public image as it was, 546,156 B, byte for byte. To give back first: the pictures (pads.c `fx_bar`: the first sixteen's box for all).
 - **The texts in the packed RAM image: on in the CUSTOMs, the public firmware as it was, byte for byte** (26 Dec 2026; tools/size_pass.py `RAM_TEXTS_CUSTOM` 5640 and `RAM_TABLES`,

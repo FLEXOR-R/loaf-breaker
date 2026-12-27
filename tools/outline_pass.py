@@ -11,7 +11,7 @@ are there already as IR: all of them are done in that one turn, the others then 
    of the engine isn't BRK_COLD) and the platform's (but PLATFORM's) keep the compiler's usual code. Nothing passes from one code to another
    but the calling convention: the interprocedural register allocation is off, and the data must be laid out the same in
    all of them (checked line by line). In the CUSTOMs (27 Dec 2026) six other switches than the public's three, and after a first go of 3 each
-   function taken again, by what it weighs once shared (Match): 1,868 B less in the BLACK's image.
+   function taken again, by what it weighs once shared (Match): 1,868 B less in the BLACK's image, ONCE's four 440 more.
 3. The instruction sequences that come back in cold code are kept once and called (`ol_N`): on the FM-1 a call is 4 bytes,
    an address 6. Never in HOT's functions, in the loops of LOOPS's, in the RAM code nor in the platform's; never inside an
    if-block, nor where the return address isn't saved, nor with a stack argument in the way. Every instruction moved keeps
@@ -68,6 +68,8 @@ LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_
 EVERY_BLOCK = set("""slot_block mod_block svf_coef brk_fx_kick_eq_on kick_last dl_settings brk_fx_drums_dj brk_fx_brk_hz
  kick_wt_at bell_make kick_hit_load kick_lab_ms kick_pitch_hz kick_decay_ms brk_exp2f_c brk_tan_pi_c brk_log2f_c
  brk_decay_c brk_get_tempo brk_status""".split())
+# (27 Dec 2026, the CUSTOMs') Run once a pass, a block or a message, not a sample, a column or a letter: the smallest code too, their loops left alone.
+ONCE = set("input kx_hits dbl_hits edx_sysex".split()) if CUSTOM else set()
 # The platform's (fm1-base, never changed here) that only answer a computer over USB: the crash report, the start's announcement, the backup, the
 # restore. Treated as app/'s cold ones (26 Dec 2026: -368 B). The others stay the compiler's usual code: the start, the update, safe mode, the
 # saves, the interrupts (all the cold ones: 528 B more, docs/notes/room-cores.md).
@@ -810,7 +812,7 @@ class Unit:
             live = f.sec not in gone
             free = live and f.name in ours and f.name not in HOT and f.sec.startswith((".text.", ".app_ram"))
             cold = free and f.name not in hot and f.name not in LOOPS
-            small = cold
+            small = cold or free and f.name in ONCE
             g = min((c.fns[sec] for c in self.codes), key=lambda g: (sum(x.size for x in g.toks), g.code.n)) if small else f
             self.chosen[sec] = g
             if small and f.sec != ".app_ram":
