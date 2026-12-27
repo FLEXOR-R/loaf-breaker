@@ -60,7 +60,7 @@ if CUSTOM:
 # Called more than 20 times a frame, or run once a pixel, a letter, a column (measured on a host built with line counts: 47 scenarios, 53,651
 # frames; again with the doors, 25 Dec 2026: 287 scenarios, 597,237 frames). HOT: left whole. LOOPS: left alone inside their loops, shared
 # outside them.
-HOT = set("""glyph gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn ex_plat_enc
+HOT = set("""glyph face_gl gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn ex_plat_enc
  arp_route ac_grey bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
  k2_hold ws_style cv_pset wave_col bk_plain pg_at pg_row pg_door pg_on slices_page rec_mod ex_plat_buttons""".split())
 LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_hash wave_step arp_mask meter app_render
