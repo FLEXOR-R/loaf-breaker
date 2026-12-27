@@ -1426,6 +1426,8 @@ static void input(void)
                                           * does, quiet while KIL holds the kicks; 0.9.57-0.9.66 KIL turned it off and
                                           * refused it) */
                 ui.x2_focus = (uint8_t)(q + 1u);
+                if (LB_VIS && ui.pad_focus < 0)
+                    ui.pad_since = now;  /* (its picture's wait; a held key's own time stays) */
                 kick_x2 = set.half_mt_off & LB[q] ? (uint8_t)(kick_x2 | b) : (uint8_t)(kick_x2 ^ b);
                 if (kick_x2 & b && !(set.half_mt_off & LB[q]))
                     x2_solo(q);          /* (14 Dec 2026: one of the three latched at a time) */
@@ -2728,6 +2730,12 @@ void app_frame(void)
             want = (int16_t)(100 + kt);
         else if (ui.pad_focus >= 0 && !foot_pad_hidden())
             want = ui.pad_focus;
+#if LB_VIS
+        else if (ui.pad_focus < 0 && ui.x2_focus && pg_row() != R_KY && pad_pic((int)BKF_X2 - 1 + ui.x2_focus))
+            want = (int16_t)((int)BKF_X2 - 1 + ui.x2_focus);   /* (27 Dec 2026: X2 X4 TRI, no pad's focus) */
+        if (now - ui.pad_since < 50u)
+            fx_from = fx_scol(st.slice);
+#endif
         if (want != ui.shown) {
             int a = want >= 0 && want < 100, b0 = ui.shown >= 0 && ui.shown < 100;   /* (a black key's picture, and the one before it) */
             if (a != b0 || (a && (want == PAD_TAPESTOP || ui.shown == PAD_TAPESTOP)))

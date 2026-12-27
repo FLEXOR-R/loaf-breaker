@@ -71,6 +71,24 @@
   - *Held, their picture* (pads.c `fx_bar`, `fx_bar_of`, FP_*): one bar, a white line on it: the pieces that go round, the way through the record (BACKSPIN, SCRATCH, STRETCH, HALF ALL), the pitch (CLIMB, SUB DROP, PITCH RISE), what is cut left dark (TAIL CUT, GATE CHOP), the break as DOUBLE reads it, a kick on each of the break's own (FOLLOW), the playhead; its
     name left, K3's word right. A new line of ovl2.h needs its own in `fx_bar_of`. It costs a frame what REV's does (callgrind over 1.5 s held: 15.7 to 17.4 million instructions against REV's 15.9).
     Over on its 1 with the finger still down, the bar as it plays and OVER (words.c `OV_OVER`), the key dark.
+  - **Every black key that has something to show has its picture** (27 Dec 2026, `LB_VIS`, the CUSTOM BLACK's alone; FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent"). One family: PERFORM's wave, one bar 15 px a
+    16th, one white line where it is, the name left, one word or number right. One loop, pads.c `fx_bar`, a case each (a column is a `fx_px_t`: what of the break or of a kick, how high, a white line, a violet mark at the foot); a new key: a line in
+    `vis_of`, a case there. **When** (`vis_of`): GAT, RND and an ARP key without LATCH at once; the switches and the kick's keys 300 ms after the press (a tap, the page stays), only while on and doing something (held.c `pad_mute_why`), never
+    over their own page (SPLIT, CHAOS, BRK SEQ), none on ARP, KEYS. An ARP key with LATCH: a tap shows none, held 300 ms it does (EFFECTS 2's too); pressed off, the bar as it plays.
+    - *ARP's first sixteen* (`fx_ov`; their box, a name and ON WHILE HELD, gone; what it said is on the cards): from what dsp/ovl.c does with AMOUNT, RATE, SWEEP, read each frame. DIVE RISE RADIO LOW CUT JET: the colour of what is left, a white line the
+      cutoff (JET its notch), 20 Hz at the foot, 18 kHz at the top, DIVE's and RISE's from the press (`ovl_since`). CHOP GATE DUCK the gaps, PAN left up, right down, CRUSH steps, LO-FI blocks, DIST SMASH the tops, RING its beating, BOOM the lows,
+      OCTAVE each 16th stretched. TAKES KICK alone: four kicks a bar in place of the break. RING (34 times) and CRUSH are drawn larger than they are: a column is 6 ms.
+    - *The kick's*, X2 X4 TRI, NTE, AIR (`kk_set`, `fx_kk`): the bar's kicks as they come (KICK KEYS' rhythm, KIL, the others held too), how many at the right (8 HITS); ROLL SUB narrows the orange on the kicks the engine changes; AIR each kick over where
+      `live_make` ends it, the break in the hole; NTE a white line as far from the middle as NOTE, on what TARGET moves. Not in it: a step's CHANCE, NUDGE, HITS, note, BUILD, ARP's DOUBLE and FOLLOW, the kick's true length.
+    - *The break's*, SPL CHS BSQ (SCH, PLY) SHR BTM, and GAT RND KBR made again (`bb_set`, `fx_bb`): the break as it is heard, a violet mark under the 16ths the key acts on (SPL's: break B). From the engine's own functions and dice, dsp/brk.c `brk_look`
+      (main loop); RND's is what was heard. KBR: the break going out as MODE and TIME say. Not in it: a pitch, a roll in 6 (4 shown). For it `sp_map`, `bc_pick`, `ch_apply` take parameters they read by themselves before: every scenario's
+      sound is the same sample for sample.
+    - **Refused, the page's wave stays**: KIL, KDR KSN KHH KCP, MOT (on or off, the header says it), CRK (the snares it takes depend on what BRK SEQ and CHAOS play then), RSB (seen in X2's), MOD, KCK SNR HAT CLP (played), DST SUB SDR DRV XSB PEQ MEQ HRM SCR
+      SCK D+ WRK DEN PNC GRT HIT CLK (switches, tapped; the kick with and without would be two of kick.c's pictures, 3 ms a frame, and PERFORM shows the real one at the next kick). BMX and FLT keep theirs.
+    - Flash: 2,916 B for them all, 577,892 B in all, 3,672 left (577,960 before them: the room made on the same day, room-cores.md), SRAM as it was. A whole picture (callgrind on the PC, both bands, thousands of instructions): JET 617, SPL 614,
+      RND 601, CHS 597, DIVE 596; those of before, DUB 429, BACKSPIN 514, REV 516, SCRATCH 566: the dearest is a fifth over BACKSPIN's, a tenth on the whole frame. Not timed on an FM-1.
+      If the flash runs short: NTE first, then BTM.
+    - Scenario keypics2; heldpage's `pix page`: the page there too, or on the BLACK a picture.
   - Scenarios arpfx2, arpheard, arpover, trickkey (tests/ci_custom.txt).
 - **X2 X4 TRI LAST AS LONG AS THEY ARE HELD, ON A NEW FM-1** (26 Dec 2026, VERSION 18, FLEXOR: "Par défaut, le kick x2, x4 et le triolet ne sont pas en latch ... On appuie et quand on lâche, ça désactive"): VERSION 12's `set.half_mt_off = 4`
   (KIL a switch) had made the three switches too; factory.c 0x3C. KIL stays a switch in the public version. A saved FM-1 keeps its own (K1 LATCH, the key held). Scenario x2held.

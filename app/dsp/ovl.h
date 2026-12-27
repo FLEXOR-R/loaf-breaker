@@ -47,6 +47,9 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 /* (LOAF BREAKER 0.9.50: mask, the effects (bit OV_*) this pass runs: each effect in one pass a block (the break's, the
  * kick's, the whole mix's: each its own THRU); OVL_ALL, one pass on the whole mix as before) */
 uint32_t ovl_sounding(void);             /* bit OV_*: sounding now (fading out too) */
+#if LB_VIS
+uint32_t ovl_since(uint32_t k);          /* effect k (0-15): the samples since it came on (the sweeps' place, for its picture) */
+#endif
 #if LB_FX2
 /* an effect of the list made in brk.c, kick.c, app.c (its MADE): ovl_live(OV_X, LV_BREAK), ovl_live(OV_X, LV_KICK): 0 when it is off or takes the other
  * alone, else 1 + its AMOUNT, 0..100; ovl_k3(OV_X): its K3, a place 0..15 (ovl2.h). Words read, no call: from any code */

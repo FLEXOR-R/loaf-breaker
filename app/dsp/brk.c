@@ -715,13 +715,20 @@ static lane_t *lane_for(const brk_break_t *b, int32_t s)
 }
 
 /* (8 Dec 2026) the split's DISPO: a slice of the half the 16th doesn't want, the other half's at the same place */
-static int32_t sp_map(const brk_break_t *b, int32_t s)
+#if LB_VIS
+#define SP_ST st                         /* (the loop's step: brk_look asks for any) */
+static int32_t sp_map(const brk_break_t *b, int32_t s, uint32_t st)
+#else
+#define SP_ST (uint32_t)step
+#define sp_map(b, s, st) (sp_map)(b, s)
+static int32_t (sp_map)(const brk_break_t *b, int32_t s)
+#endif
 {
     uint32_t na = b->split, nb, t;
     if (!p_spon || !na || s < 0 || (uint32_t)s >= b->nslices || na >= b->nslices)
         return s;
     nb = b->nslices - na;
-    t = p_spm >> ((uint32_t)step & 31u) & 1u;
+    t = p_spm >> (SP_ST & 31u) & 1u;
     if (t == ((uint32_t)s >= na))
         return s;
     return t ? (int32_t)(na + (uint32_t)s * nb / na) : (int32_t)(((uint32_t)s - na) * na / nb);
@@ -791,9 +798,14 @@ BRK_COLD static void ch_apply(const brk_break_t *b, uint32_t st, uint32_t n, uin
     static const int8_t CPITCH[4] = {-12, -7, 7, 12};
     uint32_t amt = p_chaos & 0xFFu, rolls = p_chaos >> 16 & 0xFFu, seed = p_chaos >> 24, ev = p_chaos2 & 7u,
              tg = p_chaos2 >> 3 & 3u, col = p_chaos2 >> 7 & 3u, h, h2, r;
-    if (bc_shuf && amt < 60u)
+#if LB_VIS
+    const uint32_t shuf = bc_shuf | (uint32_t)(*cut & 2);   /* (brk_look's SHUFFLE: cut's bit 1) */
+#else
+#define shuf bc_shuf
+#endif
+    if (shuf && amt < 60u)
         amt = 60u;
-    if (!(amt || rolls) || (!ch_where(st, n, lp) && !bc_shuf))
+    if (!(amt || rolls) || (!ch_where(st, n, lp) && !shuf))
         return;
     if (ev)
         seed += lp >> (ev > 4u ? 3u : ev - 1u);   /* (EVOLVE: another seed every 1, 2, 4, 8 loops) */
@@ -1104,10 +1116,17 @@ BRK_COLD static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G:
 }
 /* (2 Dec 2026, FLEXOR) POLY's PICK (brk.h brk_poly_mix): a K S H G hit's slice among all of its role's, not the first;
  * pp the pattern's 16th, st the loop's step (n of them); FIRST: bc_role's */
+#if LB_VIS                               /* (CYCLE's counts the caller's, brk_look has its own: cyc[0] the 16th before, 1-4 a role's) */
+#define cyc_pp cyc[0]
+static uint32_t bc_cyc[5];
+static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t pp, uint32_t st, uint32_t n, uint32_t *cyc)
+{
+#else
 static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t pp, uint32_t st, uint32_t n)
 {
     static uint8_t cyc[5];
     static uint32_t cyc_pp;
+#endif
     uint8_t idx[BRK_MAX_SLICES];
     uint32_t i, c = 0u, ns = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES, r = k == 1u ? BRK_ROLE_KICK :
              k == 3u ? BRK_ROLE_HAT : BRK_ROLE_SNARE, own;
@@ -1130,7 +1149,7 @@ static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t
             for (i = 0; i < 5u; i++)
                 cyc[i] = 0u;
         cyc_pp = pp;
-        return idx[cyc[k]++ % c];
+        return idx[(uint8_t)cyc[k]++ % c];
     }
     return idx[ch_hash(pp % 256u * 7u + k * 131u + 0x5EEDu) % c];   /* RANDOM */
 }
@@ -1256,7 +1275,7 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
         float fr = (float)(p * b->nslices % steps) / (float)steps;
         if (f >= b->nslices)
             return;
-        f = (uint32_t)sp_map(b, (int32_t)f);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
+        f = (uint32_t)sp_map(b, (int32_t)f, (uint32_t)step);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
         roll_slice = (int32_t)f;
         roll_pos = (float)b->slice[f] + fr * (float)(b->slice[f + 1] - b->slice[f]);
         voice_start(b, roll_slice, (PN >> PAD_REVERSE) & 1u, roll_pos, 1.0f);
@@ -1519,7 +1538,11 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             FO_TOK(k);
             bc_step(b, t, &pq);
             if (k >= 1u && k <= 4u && (p_pm >> 2 & 3u))   /* (2 Dec 2026: PICK, which of the role's slices) */
+#if LB_VIS
+                pq.slice = (int8_t)bc_pick(b, k, p_pm >> 2 & 3u, pp, (uint32_t)step, n, bc_cyc);
+#else
                 pq.slice = (int8_t)bc_pick(b, k, p_pm >> 2 & 3u, pp, (uint32_t)step, n);
+#endif
             if (rat > pq.ratchet)
                 pq.ratchet = (uint8_t)rat;
             p = &pq;
@@ -1568,7 +1591,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             s = generate(b, f);         /* (fewer: a saved GENERATOR still plays) */
         else
             return;
-        s = sp_map(b, s);
+        s = sp_map(b, s, (uint32_t)step);
         if (p->flags & STEP_REVERSE)
             rev ^= 1;
         step_pitch = (float)p->pitch;
@@ -2722,15 +2745,83 @@ BRK_COLD void brk_chaos_peek(uint32_t st, brk_step_t *io)
     if (s < 0)
         return;                          /* (no slice starts here: the step stays as it is) */
     rev = (io->flags & STEP_REVERSE) != 0u;
-    cut = (io->flags & STEP_CUT) != 0u;
+    cut = LB_VIS ? io->flags >> 1 & 3 : (io->flags & STEP_CUT) != 0u;   /* (LB_VIS: 4, brk_look's FILL SHUFFLE) */
     ratch = io->ratchet ? io->ratchet : 1u;
     pitch = (float)io->pitch;
     ch_apply(b, st % n, n, bar, &s, &rev, &ratch, &dp, &pitch, &cut);
     io->slice = (int8_t)s;
-    io->flags = (uint8_t)((rev ? STEP_REVERSE : 0u) | (cut ? STEP_CUT : 0u));
+    io->flags = (uint8_t)((rev ? STEP_REVERSE : 0u) | ((LB_VIS ? cut & 1 : cut) ? STEP_CUT : 0u));
     io->ratchet = (uint8_t)(ratch > 4u ? 4u : ratch);
     io->pitch = (int8_t)(pitch > 24.0f ? 24 : pitch < -24.0f ? -24 : (int32_t)pitch);
 }
+
+#if LB_VIS
+/* (27 Dec 2026, a black key held, its picture: ui/pads.c fx_bb) main loop: the loop's thirty-two steps as what is set has them played, with the numbers
+ * and the dice on_step_in plays them with: the pattern, BRK SEQ, SPLIT, CHAOS. q[i].on 0: the slice before rings on; bit 1: a tape stop from there;
+ * slice -1: a REST. at: the step playing, pp BRK SEQ's 16th there, tp the tempo's; what 0 nothing, 1 BRK SEQ, 2 CHAOS, 3 SPLIT (its B), 4 FILL (its move where
+ * it lands). A bit a step: what that one makes of it */
+static uint32_t look_sum(const brk_step_t *x) { return (uint32_t)(x->slice + x->pitch * 64) * 128u + x->ratchet * 8u + (x->flags & 3u); }
+BRK_COLD uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp, brk_step_t *q)
+{
+    const brk_break_t *b = brk_now;
+    const uint32_t bc = what == 4u ? p_bc : 0u, mv = bc >> 8 & 255u, wh = bc >> 26, lc = bc >> 24 & 3u, mode = p_pm >> 2 & 3u, half = p_bhalf;
+    const uint8_t *m = &BC_MOVE[BC_MOFF[(mv - 1u) % BRK_BC_MOVES]];
+    const uint32_t L = lc ? 2u << lc : m[0], from = !wh ? 16u - L : wh == 1u ? 0u : p_bc_fire == bc_seen ? bc_from : (tp | 3u) + 1u;
+    uint32_t bits = 0u, cyc[8], i, n, pos;
+    int32_t sl = 0;
+    if (!b || !b->nslices)
+        return 0u;
+    n = loop_steps(b);
+    pos = pp - at;                       /* (the pattern's 16th at the loop's first step; the pattern began later: < 0) */
+    for (i = 0; i < 8u; i++)             /* (PICK's CYCLE: the render's counts, less the loop's hits it has played) */
+        cyc[i] = i && i < 5u ? bc_cyc[i] : 0u;
+    if (bc_cyc[0] - pos < 40u)
+        for (i = pos; i != bc_cyc[0] + 1u; i++) {
+            uint32_t t = 0u, k;
+            pl_tok(i, &t, &k);
+            cyc[t & 7u]--;
+        }
+    cyc[0] = 0u;
+    for (i = 0; i < 32u; i++) {
+        const uint32_t st = i % n, j = (tp - from + (half ? (i - at) * 2u - (tp & 1u) : p_bdbl ? (uint32_t)((int32_t)(i - at + (pp & 1u)) >> 1) : i - at)) & 15u;
+        brk_step_t x = pat[st];
+        uint32_t t = 0u, rat = 1u, hit = 0u, k;
+        if (mv && mv <= BRK_BC_MOVES && j < L)
+            t = m[1u + ((j - L) & (m[0] - 1u))], hit = 1u;   /* (its lengths powers of two; it ends on its end) */
+        else if (p_pl_on && pl_tok(ch_mathq(pos + i, n, 0u), &t, &rat))
+            hit = what == 1u && t;
+        else
+            t = 256u;
+        k = t & 7u;
+        if (t < 256u) {
+            bc_step(b, t, &x);
+            if (k - 1u < 4u && !(mv && hit))
+                x.slice = (int8_t)bc_pick(b, k, mode, pos + i, st, n, cyc);
+            x.ratchet = (uint8_t)rat;
+        }
+        t = ch_mathq(st, n, bar);        /* (CHAOS's MATH) */
+        hit |= what == 2u && t != st && x.slice < 0;
+        x.slice = (int8_t)sp_map(b, x.slice < 0 ? follow_slice(b, t) : x.slice, st);
+        x.on = x.on && x.slice >= 0;
+        x.flags |= mv > BRK_BC_MOVES ? 4u : 0u;   /* (SHUFFLE: on CHAOS's dice, brk_chaos_peek) */
+        t = look_sum(&x);
+        if (x.on && k != 6u)
+            brk_chaos_peek(st, &x);
+        hit |= (what == 2u || mv > BRK_BC_MOVES) && look_sum(&x) != t;
+        if (x.on)
+            sl = x.slice;
+        if (what == 3u)
+            hit = (uint32_t)half_of(b, sl);
+        bits |= hit << i;
+        if (k >= 6u)
+            x.on |= (uint8_t)(k - 5u);
+        if (k == 6u)
+            x.slice = -1;
+        q[i] = x;
+    }
+    return bits;
+}
+#endif
 
 /* LOAF BREAKER (0.9.75): the break's Slice Map, heard: CHOPPAH's mc_auto_roles (MATHCORE, MM-SM, MPL-2.0, Laurens
  * Profittlich), the same rules. The first 60 ms of each slice through three bands: a low one (under ~120 Hz, a kick's
