@@ -1923,7 +1923,7 @@ BRK_COLD static void dt_16th(const brk_break_t *b, float len)
                    m = k * u > 1u ? k * u >> 1 : g || !(q & 1u);   /* (u: half steps of the break a 16th; m steps now; HALF: one every other 16th) */
     dt_len = (uint32_t)len;
     dt_own = 2u * (uint32_t)(step + 1) - (u & q & 1u);
-    bar += dt_own >= n2;
+    bar += dt_own >= n2 || step < 0;     /* (the loop begins, once more or for the first time) */
     dt_own %= n2;
     dt_home = (int32_t)((dt_own + u - 1u) >> 1);
     dt_c = (dt_own + n2 - u * q % n2) >> 1;
