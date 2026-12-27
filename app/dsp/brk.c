@@ -194,13 +194,21 @@ static uint8_t dt_on, dt_j;              /* which of its steps in this 16th */
 static uint32_t dt_at, dt_c, dt_own, dt_len;   /* the break's 16th it plays from; the loop's place against the pattern's; the loop's own, in half steps; this 16th, samples */
 static int32_t dt_home;                  /* .. the last step it would have begun in this 16th */
 static float dt_f, dt_cut;               /* a step of it in 16ths; how much of a slice sounds (LENGTH) */
+#if LB_TRICKS
+static uint32_t dt_tk;                   /* the steps a trick held through it has gone further than it would have by itself (on_step_tk) */
+#define DT_TK(n) dt_tk += (n)
+#else
+#define DT_TK(n) (void)0
+#endif
 #define DT_ON dt_on
+#define DT_F (dt_on ? dt_f : 1.0f)
 #define DBL_LEFT ((float)step_in_len * (float)dbl_p)
 #define DBL_NEXT dbl_p--
 #define LEN16 (float)(dt_on ? dt_len : p_bdbl ? 2u * step_in_len : step_in_len)
 #define BC_POS (dt_on ? dt_at + dt_j : steps_total - pat_org)
 #else
 #define DT_ON 0
+#define DT_F 1.0f
 #define DBL_LEFT (float)step_in_len
 #define DBL_NEXT dbl_p = 0u
 #define LEN16 (float)(p_bdbl ? 2u * step_in_len : step_in_len)
@@ -1344,6 +1352,9 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
     uint32_t g = steps_total - pat_org, e, after = 0u;
     if (tk_w) {
         tk_q++;
+#if LB_FX2
+        DT_TK(dt_on);
+#endif
         if (tk_tap == 2u || (tk_w >> 19 & 1u && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u))))
             tk_end();
     }
@@ -1354,6 +1365,9 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
         tk_w = tk_wait;
         tk_tap = (uint8_t)(tap ? 2u : 0u);
         tk_wait = tk_q = 0u;
+#if LB_FX2
+        dt_tk = 0u;
+#endif
         e = tk_w & 255u;
         if (e >= BRK_TK_REV && e < BRK_TK_N)
             tk_pad = 1u << PAD[e - BRK_TK_REV];
@@ -1457,7 +1471,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
                 uint32_t q = 1u, u;
                 while (q < 16u && bc_at(BC_POS + q, 0, &u) && !(u & 7u))
                     q++;
-                bc_tdec = 1.0f / ((float)q * step_len());
+                bc_tdec = 1.0f / ((float)q * step_len() * DT_F);
             }
         } else if (!p_pl_on)
             bc_tape = 1.0f, bc_tdec = 0.0f;   /* (the pattern's own 16th: a tape stop's over, the scheme off or none;
@@ -1926,6 +1940,7 @@ BRK_COLD static void dt_16th(const brk_break_t *b, float len)
     bar += dt_own >= n2 || step < 0;     /* (the loop begins, once more or for the first time) */
     dt_own %= n2;
     dt_home = (int32_t)((dt_own + u - 1u) >> 1);
+    DT_TK(((dt_own + 1u) >> 1) - (uint32_t)dt_home - 1u);   /* (less the loop's own steps in this 16th) */
     dt_c = (dt_own + n2 - u * q % n2) >> 1;
     dt_at = dbl_at(q) * u >> 1;
     dt_f = 2.0f / (float)(k * u);
@@ -2081,6 +2096,12 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 if (dt_on) {             /* (DOUBLE: the loop as if it had gone on by itself, held on or let go) */
                     dt_on = 0u;
                     step = dt_home;
+#if LB_TRICKS
+                    if (!ovl_live(OV_DOUBLE, LV_BREAK)) {
+                        tk_q -= dt_tk;   /* (let go: a trick still held too, where it would have got to by itself) */
+                        dt_tk = 0u;
+                    }
+#endif
                 }
 #endif
                 if (p_rewind != rewind_seen) {   /* LOAF BREAKER: a new pattern: this step is its first */
