@@ -87,6 +87,7 @@ typedef struct page {
                                                   * card grey, the knob still */
     void (*turn)(uint32_t p, uint32_t k, int32_t d);
     int (*presets)(int32_t d);                   /* PRESETS. 0, or 0 returned: the pattern */
+    int (*recpre)(int32_t d);                    /* REC + PRESETS. 0, or 0 returned: the pattern */
     int (*algo)(int32_t d);                      /* ALGORITHM. 0, or 0 returned: the next part; a line of one part: the break */
     int (*white)(uint32_t i, uint32_t down);     /* a white key 0..15, down or up. 0, or 0 returned: the break's slice. i = PG_ASK, nothing
                                                   * played: are the sixteen the page's (1), or slices but for those it takes (0)? */
@@ -125,6 +126,7 @@ static uint32_t pg_left(uint32_t btn, uint32_t grp);   /* the line that button w
 static void pg_tab(int32_t d);           /* SELECT: the next line of the same button and group, round */
 static void pg_algo(int32_t d);          /* ALGORITHM, PRESETS alone, any page */
 static void pg_presets(int32_t d);
+static void pg_recpre(int32_t d);
 static void page_turn(uint32_t k, int32_t d);       /* K1-K4 */
 static const char *page_wait(uint32_t k);           /* 0: it turns, heard or not; else why nothing can move there */
 static int pg_white(uint32_t i, uint32_t down);     /* 1: the door has it, 0: a slice */

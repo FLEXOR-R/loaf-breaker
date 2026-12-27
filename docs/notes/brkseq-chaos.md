@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **REC + PRESETS IS BACK ON BRK SEQ** (27 Dec 2026, VERSION 25, every firmware; FLEXOR: "Remet le rec +préset comme avant pour mettre des préset dans un pattern"; it had gone on 24 Dec with the FX row's LOAD, REC + PRESETS being the pattern
+  everywhere). global.c `pl_load_turn`, the door's `recpre` (page.h; page.c `pg_recpre`): each detent a preset or a scheme, in the wheel's order, into the BP shown, heard at once; at the left end AS IT WAS. The copy it comes back to is taken again after a
+  hand's edit (`pl_changed` forgets it), so no edit is lost to it. The BP's PICK stays, an empty one takes the presets'. On THE BREAK or a ready one: PICK A BP FIRST. On every other page REC + PRESETS is the pattern. Needs REC MODE BLACK KEYS, as before. The
+  FX row's K4 LOAD isn't back. 250 B. Scenarios brkload, reclayer.
 - **BRK SEQ: THE READY ONES FIRST, AND A SIGN THAT ONE PLAYS** (26 Dec 2026, VERSION 12; FLEXOR: "quand on tourne certains potards, on arrive d'abord sur les patterns déjà préétablis ... et ensuite qu'on arrive sur les patterns en
   eux-mêmes"; "le pattern de break, s'il a été mis et que l'utilisateur est perdu, l'utilisateur doit avoir un moyen de savoir qu'il y a un pattern de break allumé"; "le séquenceur de break, c'est quand même une fonction avancée"):
   PRESETS' wheel: THE BREAK, the 12 + 14 ready ones, the 14 schemes, BP1-BP16 (an empty one passed over but the first), the chains. No code moved (a save's numbers are what they were), only the wheel's order.

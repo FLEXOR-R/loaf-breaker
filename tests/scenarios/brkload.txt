@@ -1,0 +1,80 @@
+# LOAF BREAKER (27 Dec 2026): BRK SEQ, REC + PRESETS (REC MODE BLACK KEYS): a ready pattern written into the BP shown, back as it was at the left
+# end; an edit is what it comes back to next. On THE BREAK or a ready one: PICK A BP FIRST. Elsewhere: the pattern, as before.
+# ppat plpick plk (LENGTH * 1000 + steps on). app/build/host/loaf-breaker_host tests/scenarios/brkload.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 300
+recmode 1
+turnto PRESET AMEN
+wait 200
+expect ppat 16
+press REC
+wait 50
+turn PRESET 1 10
+wait 60
+expect_msg PICK A BP FIRST / BP1 TO BP16
+release REC
+wait 100
+expect ppat 16
+# an empty BP: SPEEDCORE, then the next, with the presets' PICK (FOLLOW); back at the left end, empty
+turnto PRESET BP1
+wait 200
+expect ppat 0
+expect plk 32000
+press REC
+wait 50
+turn PRESET 1 10
+wait 60
+expect_msg SPEEDCORE / BP1
+expect ppat 0
+expect plk 32016
+expect plpick 1
+turn PRESET -3 10
+wait 60
+expect_msg AS IT WAS / BP1
+expect plk 32000
+turn PRESET 1 10
+wait 60
+expect plk 32016
+release REC
+wait 200
+expect ppat 0
+# a step by hand, another preset tried over it, back: the hand's
+key w1 down
+wait 60
+key w1 up
+wait 100
+expect plk 32017
+press REC
+wait 50
+turn PRESET 2 10
+wait 60
+expect ppat 0
+turn PRESET -5 10
+wait 60
+expect_msg AS IT WAS / BP1
+expect plk 32017
+turn PRESET 1 10
+release REC
+wait 100
+expect plk 32016
+# playing: at once, no step waited for; elsewhere REC + PRESETS picks the pattern
+tap PLAY
+wait 700
+press REC
+wait 50
+turn PRESET 1 10
+wait 60
+expect ppat 0
+release REC
+tap PLAY
+go PERFORM
+wait 200
+expect pattern 0
+press REC
+wait 50
+turn PRESET 1 10
+wait 100
+release REC
+expect pattern 1
+expect ppat 0

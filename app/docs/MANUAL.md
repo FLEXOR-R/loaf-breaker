@@ -305,6 +305,9 @@ again: PRESETS to the left, to THE BREAK.
 **Touch a ready one and it is yours**: it goes on as your first empty BP, and the screen says which.
 SEL + ARP copies one, SEL + REC empties the row.
 
+**A ready one into the BP you are on**: REC + PRESETS, on this page (REC MODE on BLACK KEYS: GLO › SETUP). It plays at once, and it is there to
+edit. All the way to the left: the BP as it was.
+
 **Each pattern keeps its own**: what you pick while P1 plays is P1's. A black key can be its switch: **BSQ** (§6).
 
 ### CHAOS
@@ -1018,7 +1021,7 @@ out back to the FM-1 for the lights.
 | SEL + PRESETS | The kick; on EDIT's KICK, the pattern |
 | SEL + K1–K4 | Four settings of the kick, the ones you give them in ARP › KNOBS |
 | SEL + a black key | Its second function, or its own |
-| REC + SELECT, ALGORITHM, PRESETS | BREAK TIME, the BRK SEQ pattern, the pattern: with REC MODE on BLACK KEYS (GLO › SETUP, ALGORITHM) |
+| REC + SELECT, ALGORITHM, PRESETS | BREAK TIME, the BRK SEQ pattern, the pattern (on BRK SEQ: a ready one into the BP shown): with REC MODE on BLACK KEYS (GLO › SETUP, ALGORITHM) |
 | REC + K1–K4, REC + a black key | Four more settings, its third function: REC MODE on BLACK KEYS too |
 | HOME | PERFORM; there, its next tab; held, PERFORM again |
 | SEL + HOME | The page's other view: PERFORM's slices or the mix scrolling in, KICKS' tiles or the mix, BRK SEQ's one bar or two |

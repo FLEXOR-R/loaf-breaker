@@ -483,6 +483,13 @@ static void pg_presets(int32_t d)
     else if (ROW[r].lay & LY_HEAR)
         hear_ask();
 }
+static void pg_recpre(int32_t d)
+{
+    const page_t *x = pg_on();
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+    if (!(x->recpre && x->recpre(d)))
+        pattern_pick(d);
+}
 static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went down, its release is that door's, wherever the screen is) */
 {
     const page_t *x;

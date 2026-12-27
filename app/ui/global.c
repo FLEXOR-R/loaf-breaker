@@ -810,11 +810,13 @@ static void pl_from_break(void)          /* (the first step on THE BREAK, on an 
                     pl_bit(l < 3u ? poly_now->st[l] : polyx_now->l, s);
 }
 static int pl_keyed(void) { return poly_off && (bk_has(BKF_PLY) || bk_has(BKF_SCH)); }   /* (off by the BSQ key, which can put it back on) */
+static uint8_t pl_ld_at = 0xFFu;         /* (pl_load_turn: the BP its copy is of) */
 static void pl_changed(int knob)         /* (an edit: a step, a paste, a clear is heard at once, BRK SEQ on again; a knob leaves the BSQ key's
                                           * switch alone, 25 Dec 2026) */
 {
     if (!(knob && pl_keyed()))
         set2.pl_off &= (uint8_t)~1u;
+    pl_ld_at = 0xFFu;                    /* (a hand on it: what it is now is what REC + PRESETS comes back to) */
     poly_push();
     set_dirty = 1u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -845,6 +847,40 @@ static int pl_keep(void)                 /* a touch on a ready one, on THE BREAK
     int_text((int32_t)to + 1, t + sizeof PL_KEPT - 1u);
     app_say(t, n);
     pl_kept = plat_ms();
+    return 1;
+}
+/* REC + PRESETS (FLEXOR, 3 Dec 2026: "sur mon pattern 1 le pattern de break jungle ... avec une combinaison"; out with the new LOAF BREAKER, back
+ * on 27 Dec 2026: "Remet le rec +préset comme avant pour mettre des préset dans un pattern"): a preset or a scheme written into the BP shown, heard at
+ * once, to edit after; at the left end the BP as it was. Its PICK stays; an empty one takes the presets', the same slices heard */
+static int pl_load_turn(int32_t d)
+{
+    static uint8_t ld;                   /* (0 as it was, 1 + the preset's place) */
+    static pl_pat_t p;
+    static plx_t x;
+    uint32_t c = pl_in();
+    char t[12], n[12];
+    if (c >= PL_PATS) {
+        app_say(PL_LOADNO, PL_LOADNO2);
+        return 1;
+    }
+    if (pl_ld_at != c) {
+        p = set2.pl[c];
+        x = set2.plx[c];
+        ld = 0u;
+    }
+    ld = (uint8_t)clamp((int32_t)ld + (d > 0 ? 1 : -1), 0, (int32_t)(PL_WHEEL - PL_PATS));
+    set2.pl[c] = p;
+    set2.plx[c] = x;
+    pl_name(c, t);
+    if (ld) {
+        uint32_t pk = pl_empty(&p, &x) ? set2.plpk : pl_pick(), o = pl_ord(PL_PATS + ld - 1u);
+        pl_pre_load(&set2.pl[c], &set2.plx[c], o - PL_PATS);
+        pl_pick_put(pk);
+        pl_name(o, n);
+    }
+    app_say(ld ? n : PL_LOADED0, t);
+    pl_changed(0);
+    pl_ld_at = (uint8_t)c;
     return 1;
 }
 static void pe_value(int i, char *t);
@@ -1894,7 +1930,7 @@ static void pl_load(void)                /* (power-on, a restore, RESET: what is
     poly_push();
 }
 static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now; draw_poly(); }
-static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dvalue, .wait = pl_dwait, .turn = pl_dturn, .presets = pl_presets,
+static const page_t PL_DOOR = {.say = PL_SAY, .name = pl_dname, .value = pl_dvalue, .wait = pl_dwait, .turn = pl_dturn, .presets = pl_presets, .recpre = pl_load_turn,
     .algo = pl_algo, .white = pl_white, .lit = pl_lit, .clear = pl_clear, .copy = pl_copy, .view = pl_view, .load = pl_load, .draw = pl_draw};
 
 #ifdef PLAT_HOST

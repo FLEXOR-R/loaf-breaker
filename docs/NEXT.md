@@ -2,3 +2,4 @@
 the release's notes. Emptied (this comment kept) once the release is out. -->
 - **More room for the heaviest kicks**: SPACE's echo and reverb no longer weigh on the kick, so OVERLOAD comes later. The sound is the same.
 - **PERFORM's and KICKS' scrolling waveform fills its place**, whatever the level of your mix.
+- **REC + PRESETS on BRK SEQ** puts a ready break pattern into the BP you are on, to edit (REC MODE on BLACK KEYS). All the way left: the BP as it was.

@@ -407,7 +407,7 @@ static uint32_t my_lit(const brk_status_t *st)   /* as TRICKS': 2 4 .. 16 lit, t
             kk_act = (int8_t)i;
         else
             kk_ref |= up << i;
-        m |= (up ? 1u : 0x10001u) << i;
+        m |= (up ? 1u : 1u << 16 | 1u) << i;
     }
     return m;
 }

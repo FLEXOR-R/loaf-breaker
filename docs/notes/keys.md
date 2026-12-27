@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **KNOWN, NOT REPAIRED: A TRICK AND AN EFFECT OF EFFECTS 2 TOGETHER** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24, on TRICKS with ARP's EFFECTS 2 latched): with some of the last ones latched (REV TAIL, TAIL CUT, CLIMB,
+  SUB DROP) the strip says a trick's place one 16th later than the engine's own step has it begin or end (probe tkmiss). Not known yet whether it is heard or only shown.
+- REC + PRESETS on BRK SEQ loads a ready one into the BP again (27 Dec 2026: brkseq-chaos.md, first entry).
 - **DECIDED, FOR THE BLACK'S VERSION 24: HOME › TRICKS' NEW PAGE** (27 Dec 2026, FLEXOR: "Mets cette page", after its screens, before and after, and a short text of what each part does). What they saw and said yes to: the strip
   showing where the trick lands (purple coming, orange heard), the keys eight by two with a sign, a colour a family and three letters, ALL KEYS (START and PLAYS of the sixteen together), KICK OUT off to start, a lit key pressed again: OFF. The CUSTOM alone. How KICK OUT sounds
   hasn't been judged by any ear. Then a doubt about the tiles of three letters ("Je suis pas hyper sûr pour en fait la version où on voit que quelques lettres"); shown VERSION 23's, this page and a mix (VERSION 23's sixteen tiles with their whole names, a

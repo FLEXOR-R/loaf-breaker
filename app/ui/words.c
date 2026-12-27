@@ -205,6 +205,9 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_CHIP "BSQ"                    /* (the header, while BRK SEQ plays: its black key's name) */
 #define PL_ONSAY "ON. OFF: PRESETS TO THE BREAK"
 #define PL_KEPT "KEPT AS BP"             /* (then its number) */
+#define PL_LOADNO "PICK A BP FIRST"      /* (REC + PRESETS on THE BREAK or a ready one) */
+#define PL_LOADNO2 "BP1 TO BP16"
+#define PL_LOADED0 "AS IT WAS"           /* (its left end) */
 #define PL_FULL "NOT KEPT"
 #define PL_FULL2 "CLEAR A BP FIRST"
 #define PL_BACK "PRESET BACK"

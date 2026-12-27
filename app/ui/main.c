@@ -718,7 +718,9 @@ static void enc_one(int k, int32_t d, uint32_t btn)   /* an encoder turned d (in
             pg_algo(d);
         return;
     case EN_PRESET:
-        if (rec || (sel && kick_wheel()))   /* (REC: the pattern, everywhere; where PRESETS alone is the kick, SEL + PRESETS too) */
+        if (rec)                         /* (BRK SEQ: a preset into the BP shown; elsewhere the pattern) */
+            pg_recpre(d);
+        else if (sel && kick_wheel())    /* (where PRESETS alone is the kick, SEL + PRESETS too) */
             pattern_pick(d);
         else if (sel)
             kick_mem_turn(d);
