@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ASKED, FOR THE BLACK'S VERSION 24: ARP'S TWO EFFECTS PAGES LIT AND COLOURED ONE KEY IN TWO, AS TRICKS** (27 Dec 2026, FLEXOR: "Aussi il faudra mettre des cases avec une différence de couleur et appliquer le même traitement des White keys allumées pour
+  différencier les effets sur les touches blanches pour effets 1 et 2"). Not begun. Today every tile has one ground (ovl.c `ov_draw`, C_BLOCK) and a white key is lit only while its effect is held or latched (`ov_lit`). As TRICKS does (tricks.c `ts_lit`, `ts_draw`): keys 2 4 .. 16 lit, their
+  tiles on the lighter ground with a lighter number; the one heard must still stand out (TRICKS blinks it), a latched one too; an empty place (`ov_there`) stays dark. EFFECTS is the public firmware's page too: the public build isn't touched without their word. If TRICKS' tiles change (its new page), these follow the same look.
 - **ASKED, TO BE DONE LATER: A FOURTH ROW OF BLACK KEYS, SEL AND REC HELD TOGETHER** (27 Dec 2026, FLEXOR, during the kick's second round: "Je dump un truc qu'on va faire plus tard, on va rajouter dans la custom un 4ème row de touches noires en
   appuyant sur SEL + REC (il faut vraiment que ce soit un appui simultané sur les deux, ça ne compte pas si l'un est latché)"). The CUSTOM alone. Not begun; not before they say so. What the code says today, for whoever builds it:
   - *The rule asked*: both under a finger at the same time (`sel_now` and B_REC in the buttons as read, before input() lends SEL its lock). One locked (SEL x2 `ui.sel_lock`, REC x2 `rm_lock`) and the other held is not this row: as today, the one pressed frees the one locked.
