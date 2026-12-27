@@ -57,6 +57,9 @@ typedef struct {                         /* a voice's settings, mapped */
     uint32_t dirt, slen;
     const uint8_t *sdat;
     uint8_t src, pick, shp;              /* (0 the synthesis, PX_SAMPLE, PX_BREAK) */
+#if LB_BHIT
+    uint8_t six;                         /* (its coder's first index) */
+#endif
 #if !LAY_NO_LAB
     lab_c_t l;
 #endif
@@ -67,11 +70,11 @@ typedef struct {                         /* a voice's settings, mapped */
 } pc_t;
 static volatile uint32_t p_gen = 1u;
 #if DRF_SMP || DRF_BANK
-static const uint8_t *volatile p_sd[PERC_VOICES];
-static volatile uint32_t p_sl[PERC_VOICES], p_sr[PERC_VOICES];
+static const uint8_t *volatile p_sd[PS_N];
+static volatile uint32_t p_sl[PS_N], p_sr[PS_N];
 BRK_COLD void perc_set_sample(uint32_t voice, const uint8_t *adpcm, uint32_t len, uint32_t rate)
 {
-    voice %= PERC_VOICES;
+    voice %= PS_N;
     p_sd[voice] = 0;
     p_sl[voice] = len;
     p_sr[voice] = rate;
@@ -137,6 +140,10 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
 #if HAS_SMP
     c->src = x[PX_RSV] == PX_BREAK && DRF_BRK ? PX_BREAK : 0u;
 #if DRF_SMP || DRF_BANK
+#if LB_BHIT
+    if (x[PX_RSV] == PX_HIT && voice < 2u)   /* (not there yet: nothing heard, never the synthesis) */
+        c->src = PX_SAMPLE;
+#endif
     if (x[PX_RSV] == PX_SAMPLE && p_sd[voice])
         c->src = PX_SAMPLE;
 #endif
@@ -154,10 +161,20 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
         c->pick = x[PX_RSV] == PX_BREAK ? (uint8_t)(x[PX_PRE] - PP_BRK) : 0u;
         c->sstep = (1.0f / (float)BRK_SR) * brk_exp2f_c((brk_clampf(s->tune, 0.0f, 1.0f) - 0.5f) * 2.0f);
 #if DRF_SMP || DRF_BANK
+#if LB_BHIT
+        if (x[PX_RSV] == PX_HIT && voice < 2u)
+            voice += PERC_VOICES;
+        c->six = (uint8_t)(p_sr[voice] >> 16);
+        c->sdat = p_sd[voice];
+        c->slen = c->sdat ? p_sl[voice] : 0u;
+        if (c->src == PX_SAMPLE)
+            c->sstep *= (float)(p_sr[voice] & 0xFFFFu);
+#else
         c->sdat = p_sd[voice];
         c->slen = p_sl[voice];
         if (c->src == PX_SAMPLE)
             c->sstep *= (float)p_sr[voice];
+#endif
 #if DRF_BANK
         if (bk) {                        /* (a built-in one) */
             c->sdat = DRB + bk->at;
@@ -243,7 +260,11 @@ static void pv_hit(pv_t *v, uint32_t k, const pc_t *c)
     v->on = 1u;
 #if HAS_SMP
     v->sst.pred = 0;
+#if LB_BHIT
+    v->sst.index = c->six;
+#else
     v->sst.index = 0u;
+#endif
     v->spos = 0u;
     v->sa = v->sb = 0.0f;
     v->sf = 1.0f;
@@ -489,8 +510,15 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
     if (pc_gen != p_gen) {
         perc_t s = *(const perc_t *)&p_p;
         pc_gen = p_gen;
-        for (k = 0; k < PV_STAB; k++)
+        for (k = 0; k < PV_STAB; k++) {
             pc_make(k, &s.v[k], s.volume, &pc_c[k]);
+#if LB_BHIT
+            if (pc_c[k].src == PX_SAMPLE && !pc_c[k].sdat && pv[k].on && !pv[k].pcm) {   /* (a hit about to be written over: let go) */
+                pv[k].declick = pv[k].last;
+                pv[k].on = 0u;
+            }
+#endif
+        }
         pc_make(PV_HAT, &s.v[PV_STAB], s.volume, &pc_c[PV_STAB]);   /* (the hat open) */
     }
     tw[0] = 0u;                          /* the keys' and MIDI's hits: now */

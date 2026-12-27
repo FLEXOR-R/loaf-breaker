@@ -1,0 +1,50 @@
+# LOAF BREAKER CUSTOM BLACK (27 Dec 2026, FLEXOR: "J'ai besoin que les snares et hh soient des instruments que je peux choisir dans le drum lab";
+# "break 1 puis un autre setting avec snare 1,2 3 etc"): EDIT, SNARE and HAT, BREAK: K1 the break, K2 which of its hits (ui/perchit.c)
+master 4096
+wait 4500
+pg SNARE 0
+wait 200
+pg SNARE 1
+wait 200
+at SNARE 1
+card K1 BREAK=OFF
+expect bhkey 0
+shot bh_off.png
+# stopped: the first break, its first snare; K2 the next ones, to the last and no further
+turn K1 1
+wait 1500
+expect bhkey >0
+expect bhsum >0
+expect bhn >0
+shot bh_sn1.png
+turn K2 1
+wait 1200
+shot bh_sn2.png
+turn K2 40
+wait 1500
+shot bh_snlast.png
+# heard on its white key
+tapkey w1
+wait 400
+# another break, playing: at the next pass of the first bar
+tap PLAY
+wait 700
+turn K1 1
+wait 6000
+expect bhsum >0
+shot bh_play.png
+tap PLAY
+wait 300
+# OFF: the drum as it was
+turn K1 -30
+wait 400
+card K1 BREAK=OFF
+# the hat
+pg HAT 1
+wait 200
+at HAT 1
+turn K1 1 2
+wait 1500
+expect bhkey >0
+expect bhsum >0
+shot bh_hat.png

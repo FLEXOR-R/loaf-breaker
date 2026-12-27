@@ -187,17 +187,33 @@ static void gl_turn(uint32_t p, uint32_t k, int32_t d)
     ui.redraw = p == 2u ? RG_ALL : ui.redraw | RG_BLOCKS | RG_FOOT;
 }
 static void rec_layer_off(void);         /* (main.c: REC held or locked, no more) */
+#if LB_MYK
+#define GL_TWH 14                        /* (SETUP has two of them) */
+#else
+#define GL_TWH 17
+#endif
 static void gl_two(int32_t y, const char *what, const char *const *nm, uint32_t on)   /* ALGORITHM's own, under a picture: two words, the one in use lit */
 {
     uint32_t j;
-    cv_text(4, y + 4, &FONT_XS, what, C_GRAY);
+    cv_text(4, y + GL_TWH / 2 - 4, &FONT_XS, what, C_GRAY);
     for (j = 0; j < 2u; j++) {
         int32_t x = 121 + (int32_t)j * 59;
-        cv_rect(x, y, 57, 17, on == j ? C_HI : C_BLOCK);
-        text_in(x, y, 57, 17, nm[j], on == j ? C_BLACK : C_GRAY, 0, 0);
+        cv_rect(x, y, 57, GL_TWH, on == j ? C_HI : C_BLOCK);
+        text_in(x, y, 57, GL_TWH, nm[j], on == j ? C_BLACK : C_GRAY, 0, 0);
     }
 }
+#if LB_MYK
+static int gl_presets(int32_t d)
+{
+    if (pg_part() == 1u)
+        my_all_put(d > 0);
+    else
+        foot_say(pg_part() ? GL_KNOBS : GL_NOTES);
+    return 1;
+}
+#else
 static int gl_presets(int32_t d) { (void)d; foot_say(pg_part() ? GL_KNOBS : GL_NOTES); return 1; }   /* (GLO never touches the music) */
+#endif
 static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, its card K3 until 24 Dec; the FX-less CUSTOM's too; SETUP's REC MODE, app.c rec_bk) */
 {
 #if !defined(LB_BIG) || !LB_BIG          /* (the VST has no REC to hold) */
@@ -296,7 +312,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 cv_rect(x, GL_Y + 45, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
             }
         } else if (p == 1u) {
-            cv_frame(2, 2, 236, 116, C_GRAY);
+            cv_frame(2, 2, 236, 116 - 14 * LB_MYK, C_GRAY);
             cv_rect(73, 9, 55, 46, C_BLOCK);
             for (j = 0; j < 8u; j++)     /* (SELECT, PRESETS .. at its left, K1 to K4) */
                 cv_rect(j < 4u ? 24 + (int32_t)(j & 1u) * 25 : 145 + (int32_t)(j - 4u) * 24, j < 4u ? 13 + (int32_t)(j >> 1) * 21 : 13, 10, 10, C_GRAY);
@@ -304,7 +320,7 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 gl_light(j < 12u ? 142 + (int32_t)(j % 6u) * 15 : 20 + (int32_t)(j - 12u) * 24, j < 12u ? 33 + (int32_t)(j / 6u) * 13 : 54,
                          j < 12u ? 12 : 18, j < 12u ? 9 : 7, 1u << j, lt_lb, lt_mb, lt_db);
             for (j = 0; j < 16u; j++)
-                gl_light(9 + (int32_t)j * 14, 90, 11, 24, 1u << WK[j], lt_lk, lt_mk, lt_dk);
+                gl_light(9 + (int32_t)j * 14, 90, 11, 24 - 13 * LB_MYK, 1u << WK[j], lt_lk, lt_mk, lt_dk);
             for (j = 0; j < 11u; j++)
                 gl_light(16 + (int32_t)BK_AFTER[j] * 14, 68, 11, 18, 1u << BK[j], lt_lk, lt_mk, lt_dk);
             t[0] = 0;
@@ -321,8 +337,14 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
 #if defined(LB_BIG) && LB_BIG
             cv_text(4, 128, &FONT_XS, t, C_GRAY);
 #else
+#if LB_MYK
+            cv_text(4, 105, &FONT_XS, t, C_GRAY);
+            gl_two(116, GL_RECM, RM_NAME, rec_bk());
+            gl_two(131, GL_WHK, WHK_NAME, (uint32_t)my_all());
+#else
             cv_text(4, 118, &FONT_XS, t, C_GRAY);
             gl_two(131, GL_RECM, RM_NAME, rec_bk());
+#endif
 #endif
         } else {
             cv_rect(2, 0, 236, 16, C_BLOCK);

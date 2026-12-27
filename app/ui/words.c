@@ -55,6 +55,9 @@ static const char *const TS_SAY[1] = {"PRESS A KEY: A TRICK ON THE BREAK"};
 #if LB_MYK
 static const char *const MY_SAY[3] = {"EACH WHITE KEY WHAT YOU WANT", "THE KEY IN HAND, ALL IT HAS", "YOUR KEYS, PERFORM'S KNOBS"},
     *const MY_PART[3] = {"ASSIGN", "SETTINGS", "PERFORM"}, *const MY_LK[2] = {"PERFORM", "HOME: OUT"};
+#define MY_OVER "WHITE KEYS MY KEYS, BLACK KEYS EFFECTS"
+#define GL_WHK "PRESETS: WHITE KEYS"
+static const char *const WHK_NAME[2] = {"SLICES", "MY KEYS"};
 #endif
 /* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): three letters, none an ARP effect's (ui/ovl.c bk_nm) nor a key's own
  * function's (ui/common.c BKF_NAME: the REV key and the REVERSE trick are two things) */

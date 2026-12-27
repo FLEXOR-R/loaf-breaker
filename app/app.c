@@ -4463,6 +4463,9 @@ static const bank_slot_t *slot_of(uint32_t i, const uint8_t **bank)
 #endif
     return 0;
 }
+#if LB_BHIT
+static void bh_stale(void);              /* (ui/perchit.c) */
+#endif
 static void breaks_count(void)
 {
     cu_scan();
@@ -4474,6 +4477,9 @@ static void breaks_count(void)
     if (!n_bank)                         /* a build without a bank still has a break: a synthesised Amen */
         n_synth = 1u;
     n_breaks = n_synth + n_bank + n_user;
+#if LB_BHIT
+    bh_stale();                          /* (another bank of the player's: the drums' hits taken again) */
+#endif
 }
 
 /* (4 Dec 2026) the player's breaks' names into set2 (un_*), for a backup read by the VST: its own breaks found there by

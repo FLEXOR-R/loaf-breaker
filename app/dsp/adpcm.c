@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* IMA ADPCM decoder (adpcm.h), from the IMA/DVI ADPCM recommendation (1992). */
 #include "adpcm.h"
+#if LB_BHIT
+#include "brk_math.h"
+#endif
 
 static const int8_t INDEX_ADJ[16] = {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
 static const int16_t STEP[89] = {
@@ -36,6 +39,25 @@ int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i)
 {
     return nibble(st, (i & 1u) ? (uint32_t)(src[i >> 1] >> 4) : (uint32_t)(src[i >> 1] & 15u));
 }
+
+#if LB_BHIT
+BRK_COLD void adpcm_put(adpcm_state_t *st, uint8_t *dst, uint32_t i, int32_t x)
+{
+    int32_t step = STEP[st->index], d = x - st->pred;
+    uint32_t c = 0u, k;
+    if (d < 0) {
+        c = 8u;
+        d = -d;
+    }
+    for (k = 4u; k; k >>= 1, step >>= 1)
+        if (d >= step) {
+            c |= k;
+            d -= step;
+        }
+    dst[i >> 1] = (uint8_t)(i & 1u ? (dst[i >> 1] & 15u) | c << 4 : c);
+    (void)nibble(st, c);
+}
+#endif
 
 /* (17 Dec 2026) adpcm_read's plain loop: the state in registers, the clamps as the FM-1's compiler likes them (smin / smax, the index
  * never under -1: its sign as a mask), the same arithmetic as nibble's (pi32v2: 34 instructions a sample; adpcm_decode 41) */

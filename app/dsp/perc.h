@@ -31,6 +31,13 @@ void perc_set_x(uint32_t voice, const uint8_t *x);
 #define PX_SAMPLE 0xA1u                  /* (PX_RSV: the player's sample) */
 #define PX_BREAK 0xA2u                   /* (PX_RSV: the break's hit PX_PRE - PP_BRK of its role, round) */
 #define PP_BRK 0xE0u
+#if LB_BHIT
+#define PX_HIT 0xA3u                     /* (PX_RSV: the hit PX_PRE of the drum's role in the break PX_DTIME - 1: the app's to hand over, as a sample
+                                          * of the drum's second place, PERC_VOICES + v, its coder's first index above its rate's 16 bits) */
+#define PS_N (PERC_VOICES + 2u)
+#else
+#define PS_N PERC_VOICES
+#endif
 void perc_set_sample(uint32_t voice, const uint8_t *adpcm, uint32_t len, uint32_t rate);
 float perc_sample_ms(float decay);
 #define PL_N 24u                         /* (a memory's bytes of its LAB, in set2) */

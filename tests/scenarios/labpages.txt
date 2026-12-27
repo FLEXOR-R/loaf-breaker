@@ -4,31 +4,31 @@
 # gives the one before back to the byte; RESET takes the LAB out and back; what is made is SAVEd and stands after a power-on.
 #   app/build/host/loaf-breaker_host tests/scenarios/labpages.txt app/build/scenarios
 wait 4200
-# SNARE: 10 pages, 5 names on the first half, 5 on the other
+# SNARE: 11 pages, 6 names on the first half, 5 on the other
 pg SNARE 0
 wait 300
 at SNARE 0
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 1
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 2
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 3
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 4
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 5
-expect chips 5
+expect chips 6
 turn ALGO 1 20
 wait 150
 at SNARE 6
@@ -48,8 +48,11 @@ expect chips 5
 shot lab_snare.png
 turn ALGO 1 20
 wait 150
+at SNARE 10
+turn ALGO 1 20
+wait 150
 at SNARE 0
-# HAT: 9 pages, 5 names on the first half, 4 on the other
+# HAT: 10 pages, 5 names on each half
 pg HAT 0
 wait 300
 at HAT 0
@@ -73,20 +76,23 @@ expect chips 5
 turn ALGO 1 20
 wait 150
 at HAT 5
-expect chips 4
+expect chips 5
 turn ALGO 1 20
 wait 150
 at HAT 6
-expect chips 4
+expect chips 5
 turn ALGO 1 20
 wait 150
 at HAT 7
-expect chips 4
+expect chips 5
 turn ALGO 1 20
 wait 150
 at HAT 8
-expect chips 4
+expect chips 5
 shot lab_hat.png
+turn ALGO 1 20
+wait 150
+at HAT 9
 turn ALGO 1 20
 wait 150
 at HAT 0
@@ -132,7 +138,7 @@ turn ALGO 1 20
 wait 150
 at CLAP 0
 # the snare's CRACK, stopped: its hit changes, and the card
-pg SNARE 3
+pg SNARE 4
 wait 300
 card K1 CRACK=OFF
 expect plab 0
@@ -153,7 +159,7 @@ wait 300
 expect peak_db_min -30
 wait 1000
 # MAKE: a new snare; left, the one before, to the byte; left again, the made one
-pg SNARE 9
+pg SNARE 10
 wait 300
 drsum keep
 turn K2 1
@@ -170,7 +176,7 @@ turn K3 -1
 wait 200
 drsum same
 # the hat's: RESET greyed with no LAB, then takes it out, and a turn left brings it back
-pg HAT 8
+pg HAT 9
 wait 300
 card K4 RESET=TURN_>
 waits K4 NO_LAB_IN_THIS_SOUND_YET
@@ -184,10 +190,10 @@ turn K4 -1
 wait 200
 drsum same
 # the hat's DIRT is on SHAPE here, its open hat on ROOM
-pg HAT 1
+pg HAT 2
 wait 200
 card K4 DIRT=SOFT
-pg HAT 2
+pg HAT 3
 wait 200
 turn K1 3 20
 # the clap's MAKE, one of each STYLE

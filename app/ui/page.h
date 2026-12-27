@@ -152,11 +152,14 @@ static void no_draw(const brk_status_t *st, uint32_t now);
 #if LB_MYK                               /* (ui/mykeys.c's, for the files before it) */
 static uint32_t my_fxbits(uint32_t lat);
 static void my_once(uint32_t m), my_clear(void);
-static int my_rhy(void), my_k16(void), my_wave(void), my_free(void);
+static int my_rhy(void), my_k16(void), my_wave(void), my_free(void), my_all(void), my_over(void);
+static void my_all_put(int on);
 static uint32_t my_bkm(uint32_t f);
 #define MY_K16 || my_k16()
 #define MY_WAVE || my_wave()
+#define MY_LIT || my_over()
 #else
+#define MY_LIT
 #define MY_K16
 #define MY_WAVE
 #endif

@@ -137,6 +137,9 @@ static int ed_enter(pos_t *c, uint32_t snd, uint32_t part)   /* the page shown m
             part--;                      /* (its LAB's pages, where they are in: perclab.c) */
         else
             return 0;
+#if LB_BHIT
+        part += part && snd < 2u;        /* (BREAK, the snare's and the hat's second part: no number of the Studio's) */
+#endif
         pg_put(R_SN + snd, snd * DR_PN + part);
         return 1;
 #endif

@@ -24,7 +24,7 @@ static const row_t ROW[ROWS + 1u] = {
     [R_KP + 5] = {T_EQ, B_EDIT, 0, D_KP, 25, 3, LY_EDIT, 200},      /* PRE EQ, MID EQ, KICK EQ */
     [R_KFX] = {T_FX, B_EDIT, 0, D_KP, 28, 2, LY_EDIT, 200},         /* FX1 FX2 */
     [R_SN] = {T_SNARE, B_EDIT, 1, D_DR, 0, DR_PN, LY_EDIT, 200},   /* SOUND, SHAPE */
-    [R_HH] = {T_HAT, B_EDIT, 1, D_DR, DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
+    [R_HH] = {T_HAT, B_EDIT, 1, D_DR, DR_PN, LAY_NO_LABPG ? 2 : 9 + LB_BHIT, LY_EDIT, 200},
     [R_CP] = {T_CLAP, B_EDIT, 1, D_DR, 2 * DR_PN, LAY_NO_LABPG ? 2 : 9, LY_EDIT, 200},
     [R_BP] = {T_BREAK, B_EDIT, 2, D_BP, 0, 1, LY_WAVE, 200},
     [R_SQ] = {T_PATTERN, B_SEQ, 0, D_SQ, 0, 1, LY_GRID, 200},
@@ -106,6 +106,9 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
 #define DR_AT(n) {R_SN, n, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), n}, {R_HH, DR_PN + n, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), n}, \
                  {R_CP, 2 * DR_PN + n, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), n}
     DR_AT(2), DR_AT(3), DR_AT(4), DR_AT(5), DR_AT(6), DR_AT(7), DR_AT(8), {R_SN, 9, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 9},
+#if LB_BHIT
+    {R_SN, 10, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 10}, {R_HH, DR_PN + 9, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 9},
+#endif
 #endif
     {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT_NO, 0},
     {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT_NO, 0},           /* (SV_KK) */
@@ -255,6 +258,10 @@ static const char *pg_sent(uint32_t r, uint32_t p)
     const page_t *x = DOOR[ROW[r].door];
     if (ROW[r].btn == B_FX && fx_why())  /* (no effect can be heard: why, first) */
         return fx_why();
+#if LB_MYK
+    if (r == R_PF && my_over())
+        return MY_OVER;
+#endif
     if (r == R_PL && poly_heard())       /* (26 Dec 2026: it plays: how to put it off) */
         return PL_ONSAY;
     if (r == R_KP && !p && kp_new())     /* (SOUND on a kick of before MOTEUR 2) */
@@ -506,8 +513,16 @@ static int pg_white(uint32_t i, uint32_t down)   /* (what a door took as it went
         return r != 0u;
     }
     x = pg_on();
-    if (!x->white || !x->white(i, 1u))
+    if (!x->white || !x->white(i, 1u)) {
+#if LB_MYK
+        if (my_over()) {                 /* (GLO, SETUP: MY KEYS' in place of the slices, the release its door's too) */
+            (void)my_white(i, 1u);
+            ui.pgw[i] = R_MY + 1u;
+            return 1;
+        }
+#endif
         return 0;
+    }
     ui.pgw[i] = (uint8_t)(pg_row() + 1u);
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return 1;
@@ -520,9 +535,22 @@ static int pg_black(uint32_t i)
     ui.redraw |= RG_FOOT | RG_BLOCKS;
     return x->black(i);
 }
+#if LB_MYK
+static int my_over(void)                 /* (27 Dec 2026, FLEXOR: "remplacer carrément les White keys qui slicent par my keys, absolument partout") the white
+                                          * keys here would be the slices, and are MY KEYS': any page with no white keys of its own; a break written step by
+                                          * step (SEQ, REC, stopped) keeps its slices */
+{
+    const page_t *x = pg_on();
+    return my_all() && !step_entry() && !(x->white && x->white(PG_ASK, 0u));
+}
+#endif
 static int pg_slices(void)
 {
     const page_t *x = pg_on();
+#if LB_MYK
+    if (my_over())
+        return 0;
+#endif
     return !(x->white && x->white(PG_ASK, 0u));
 }
 static uint32_t pg_sel(uint32_t bdn, int held)

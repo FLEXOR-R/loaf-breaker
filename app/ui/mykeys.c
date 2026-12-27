@@ -32,14 +32,22 @@ static uint32_t my_bkm(uint32_t f)       /* (common.c bkf_mask: the white keys d
         m |= (uint32_t)(my_bf[i] == f + 1u) << WK[i];
     return m;
 }
-static int my_free(void)                 /* (that part up, the function down a white key's and no black key's: the knobs stay PERFORM's) */
+static int my_all(void) { return kfxm.myk[17] >> 1 & 1u; }   /* (GLO, SETUP, WHITE KEYS: these sixteen wherever the white keys are the slices) */
+static void my_all_put(int on)
+{
+    kfxm.myk[17] = (uint16_t)((kfxm.myk[17] & ~2u) | (on ? 2u : 0u));
+    changed();
+    app_say("WHITE KEYS", WHK_NAME[on != 0]);
+    ui.redraw |= RG_ALL;
+}
+static int my_free(void)                 /* (that part up, or their place everywhere, the function down a white key's and no black key's: the knobs stay PERFORM's) */
 {
     uint32_t i, a = 0u, b = 0u;
     for (i = 0; i < 16u; i++)
         a |= my_bf[i];
     for (i = 0; i < 11u; i++)
         b |= ui.keys >> BK[i] & 1u;
-    return a && !b && my_pf();
+    return a && !b && (my_pf() || (my_all() && pg_row() != R_MY));
 }
 static int my_out(int held)              /* (HOME let go: out of that part, once it stays; 1: done) */
 {
@@ -458,14 +466,14 @@ static int my_white(uint32_t i, uint32_t down)
     if (i > 15u || !down)
         return 1;                        /* (a release: my_poll, whatever the page) */
     my_hand = (uint8_t)i;
-    if (ui.btn >> B_SEL & 1u && !my_pf()) {          /* (in hand, not played: to set it on stage) */
+    if (ui.btn >> B_SEL & 1u && pg_row() == R_MY && !my_pf()) {          /* (in hand, not played: to set it on stage) */
         char t[8] = "KEY ";
         int_text((int32_t)i + 1, t + 4);
         app_say(t, MY_PAGE[my_src(i)]);
     } else if (my_src(i))
         my_down(i);
     else
-        app_say("AN EMPTY KEY", my_pf() ? "" : "K1: ITS PAGE");
+        app_say("AN EMPTY KEY", pg_row() != R_MY || my_pf() ? "" : "K1: ITS PAGE");
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
     return 1;
 }
@@ -612,6 +620,8 @@ static int my_probe(const char *name, int *v)   /* (host.c PROBE[]) mykey: the k
         *v = (int)(my_fxbits(0u) >> 1);
     else if (!strcmp(name, "mylk"))
         *v = my_lk;
+    else if (!strcmp(name, "myall"))
+        *v = my_all();
     else if (!strcmp(name, "mybk"))
         *v = my_src(my_hand) == MY_BLACK ? (int)my_bk(my_hand) : -1;
     else

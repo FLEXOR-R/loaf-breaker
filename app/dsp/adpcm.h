@@ -3,6 +3,7 @@
  * tools/prep_breaks.py has the matching encoder. */
 #pragma once
 #include <stdint.h>
+#include "../lb_custom.h"
 
 typedef struct {
     int16_t pred;
@@ -15,6 +16,9 @@ void adpcm_decode(adpcm_state_t *st, const uint8_t *src, int16_t *dst, uint32_t 
 /* LOAF BREAKER (0.9.45): sample i of src decoded, the state carried (i rising one at a time from 0, the state {0, 0}):
  * the imported drum samples, read from flash as they play */
 int16_t adpcm_at(adpcm_state_t *st, const uint8_t *src, uint32_t i);
+#if LB_BHIT
+void adpcm_put(adpcm_state_t *st, uint8_t *dst, uint32_t i, int32_t x);   /* (sample i coded, the state carried: adpcm_at reads it back) */
+#endif
 /* LOAF BREAKER (17 Dec 2026; the coded ones' code of 26 Dec 2026): a break's reader. Its samples are read in order, n at a time, from
  * *p on; the reader keeps where it is. Two kinds of data give the same nibbles, so the same samples, bit for bit:
  * plain: IMA ADPCM, two samples a byte (the player's breaks, any bank but the image's);

@@ -1,0 +1,58 @@
+# LOAF BREAKER CUSTOM BLACK (27 Dec 2026, FLEXOR: "un setting pour remplacer carrément les White keys qui slicent par my keys, absolument partout ou les
+# White keys peuvent servir a slice comme dans perform"): GLO, SETUP, PRESETS: WHITE KEYS SLICES or MY KEYS (ui/page.c my_over)
+master 4096
+wait 4500
+expect myall 0
+go SETUP
+wait 200
+shot mw_setup.png
+turn PRESET 1
+wait 200
+expect myall 1
+shot mw_setup_on.png
+# PERFORM: key 1 its rhythm of KICKS, no slice
+go PERFORM
+wait 200
+tap PLAY
+wait 600
+shot mw_perform.png
+key w0 down
+wait 200
+expect mydn 1
+expect mykey 1
+shot mw_perform_held.png
+key w0 up
+wait 100
+expect mydn 0
+# FX, a page with no white keys of its own: the same
+pg FX1
+wait 200
+key w9 down
+wait 150
+expect mydn 512
+# let go on another page: let go
+go PERFORM
+wait 100
+key w9 up
+wait 150
+expect mydn 0
+# KICKS keeps its own keys
+go KICKS
+wait 200
+key w0 down
+wait 150
+expect mydn 0
+key w0 up
+wait 100
+# SLICES again
+go SETUP
+wait 200
+turn PRESET -1
+wait 100
+expect myall 0
+go PERFORM
+wait 100
+key w0 down
+wait 150
+expect mydn 0
+key w0 up

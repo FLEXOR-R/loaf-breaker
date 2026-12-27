@@ -746,16 +746,29 @@ static const char *lp_wait(uint32_t p, uint32_t k)   /* (the hat's and the clap'
 {
     const uint8_t *u = lab_undo.ok && lab_undo.voice == p / DR_PN ? lab_undo.d.lab : 0;
     uint32_t v = p / DR_PN, j, any = 0u;
-    if (!DR_ISLAB(p) || v == PV_SNARE || k != 3u || p % DR_PN - 3u != XL_MAKE)
+#if LB_BHIT
+    if (DR_Q(p) == 10u && k == 1u && !perc_hb(v))
+        return "TURN BREAK FIRST";
+#endif
+    if (!DR_ISLAB(p) || v == PV_SNARE || k != 3u || DR_Q(p) - 3u != XL_MAKE)
         return 0;
     for (j = 0; j < PL_N; j++)
         any |= lab_cur(v)[j] | (u ? u[j] : 0u);
     return any ? 0 : "NO LAB IN THIS SOUND YET";
 }
 #define LP_LINE "THE LAB: A DRUM MADE PART BY PART"
+#if LB_BHIT
+#define LP_SAY_2(room) DR_LINE, "ONE OF A BREAK'S OWN, KEPT", LP_SAY_0(room)
+#define LP_SAY_1(room) DR_LINE, LP_SAY_0(room), ""
+#define LP_SAY_0(room) DR_LINE, room, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE
+#define LP_BRK "BREAK",
+#else
+#define LP_SAY_2 LP_SAY_1
+#define LP_BRK
 #define LP_SAY_1(room) DR_LINE, DR_LINE, room, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE, LP_LINE
-static const char *const LP_SAY[3 * DR_PN] = {LP_SAY_1("ITS DROP, ITS TAIL, ITS ROOM"), LP_SAY_1("THE OPEN HAT, THE TAIL, THE ROOM"), LP_SAY_1("ITS TAIL, ITS ROOM")};
+#endif
+static const char *const LP_SAY[3 * DR_PN] = {LP_SAY_2("ITS DROP, ITS TAIL, ITS ROOM"), LP_SAY_2("THE OPEN HAT, THE TAIL, THE ROOM"), LP_SAY_1("ITS TAIL, ITS ROOM")};
 static const char *const LP_PART[3 * DR_PN] = {
-    "SOUND", "SHAPE", "ROOM", "CRACK", "BODY", "NOISE", "CLAP", "CLAP+", "GATE", "MAKE",
-    "SOUND", "SHAPE", "ROOM", "METAL", "FILTER", "CRACK", "MOVE", "GATE", "MAKE", "",
+    "SOUND", LP_BRK "SHAPE", "ROOM", "CRACK", "BODY", "NOISE", "CLAP", "CLAP+", "GATE", "MAKE",
+    "SOUND", LP_BRK "SHAPE", "ROOM", "METAL", "FILTER", "CRACK", "MOVE", "GATE", "MAKE", "",
     "SOUND", "SHAPE", "ROOM", "BURSTS", "BAND", "CRACK", "BODY", "GATE", "MAKE", ""};

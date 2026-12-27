@@ -326,6 +326,13 @@ static void break_poll(void)
         if (((gl.stage == 1u && brk_swap_waiting() && st.phase > 0.3f) || gl.stage == 3u) && st.step >= 0 &&
             st.step < 16)
             glide_cancel();              /* (the loop passed while its first bar was written: at the next step) */
+#if LB_BHIT
+        if (gl.stage == 4u) {            /* (a drum's hit read out of another break: ui/perchit.c) */
+            (void)glide_poll();
+            bh_step();
+            return;
+        }
+#endif
         if (glide_poll()) {
             set.brk = (uint8_t)gl.brk;
             break_after(gl.d);
@@ -336,8 +343,12 @@ static void break_poll(void)
         }
         return;                          /* (another asked meanwhile: after it) */
     }
-    if (brk_next < 0)
+    if (brk_next < 0) {
+#if LB_BHIT
+        bh_poll();
+#endif
         return;
+    }
     brk_again = 0u;
     if (!muting) {
         brk_status_t st;
@@ -1848,8 +1859,12 @@ static void leds(void)
     for (i = 0; i < 11u; i++)
         bkm |= 1u << BK[i];
     kk_ref = 0u, kk_act = -1, kk_off = 0u;
-    if (pg_on()->lit) {                  /* (a door's: lit, half lit, or both: dark, the GLOW too) */
+    if (pg_on()->lit MY_LIT) {           /* (a door's: lit, half lit, or both: dark, the GLOW too) */
+#if LB_MYK
+        uint32_t m = my_over() ? my_lit(&st) : pg_on()->lit(&st);
+#else
         uint32_t m = pg_on()->lit(&st);
+#endif
         kk_off = wk_bits(m & m >> 16);
         k |= wk_bits(m) & ~kk_off;
         mk |= wk_bits(m >> 16) & ~kk_off;
