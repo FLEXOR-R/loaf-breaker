@@ -965,6 +965,9 @@ static void input(void)
     kick_keys_poll(keys);
 #if LB_TRICKS
     ts_poll(keys);
+#if LB_FX2
+    ov_poll();
+#endif
 #endif
     if (ui.key_focus >= 0 && (!slices_page() || !(keys >> WK[ui.key_focus] & 1u))) {
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
@@ -1082,6 +1085,14 @@ static void input(void)
         } else if ((kup & kb) && !(keys & kb))
             ntk_key(i, 0);
     }
+#if LB_TRK
+    for (i = 0; i < 11u; i++)            /* (27 Dec 2026) the TRK keys, each its own of TRICKS' (let go: ts_poll) */
+        if (kdn >> BK[i] & 1u && bk_fn(i) == BKF_TRK) {
+            tkk_key(i);
+            ui.pad_focus = (int8_t)BKF_TRK;
+            ui.pad_since = now;
+        }
+#endif
     nte_poll();
     if (kdn & PAD_BIT(BKF_SUB)) {        /* LOAF BREAKER (0.9.43, FLEXOR): SUB, a switch: the kick's SUB FX (the SUB
                                           * layer's effect, whichever EDIT set) used or not, its settings never touched
@@ -1772,7 +1783,7 @@ static void leds(void)
     for (i = 0; i < 11u; i++) {          /* (LOAF BREAKER: each key lit as its function is on; 0.9.45 an ARP key as its
                                           * own effect; 0.9.49 SEL held or locked: its SEL KEYS function's) */
         uint32_t f = bk_fn_shown(i);
-        if (f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, &st))
+        if (f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, &st))
             k |= 1u << BK[i];
         if ((bk_layer(1u, (int)sel) && selb_fn(i)) || (bk_layer(2u, (int)sel) && recb_fn(i)))   /* (0.9.57: SEL held or locked: the keys with a SEL
                                           * function, mid; 0.9.93 REC's alike) */
@@ -2151,7 +2162,7 @@ static void draw_foot(const brk_status_t *st)
         uint32_t lf = ui.help == 1u ? selb_fn(i) : ui.help ? recb_fn(i) : 0u;   /* (a card up: its layer; SEL or REC held: theirs with the foot's,
                                           * not at a short SEL + HOME, where it stayed, 24 Dec 2026) */
         uint32_t f = lf ? lf - 1u : strip_l ? bk_fn_shown(i) : bk_fn(i);
-        int on = f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
+        int on = f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
         bk_box(x, 0, 14, f, i, on ? C_BLACK : C_GRAY);

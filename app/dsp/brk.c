@@ -2,6 +2,7 @@
 /* CHOPPAH's break engine (brk.h): the sequencer, the generator, the pads and two crossfading slice voices. */
 #include "brk.h"
 #include "brk_math.h"
+#include "ovl.h"                         /* (LB_FX2: ovl_live) */
 
 #define FADE_IN 44.0f                    /* samples: 1 ms in, 2 ms out on every cut (PRD A-6) */
 #define FADE_OUT 88.0f
@@ -557,6 +558,13 @@ BRK_COLD static void trigger(const brk_break_t *b, int32_t s, int rev)
     voice_start(b, s, rev, -1.0f, 1.0f);
     if (p_gate < 0.999f)                 /* the gate: this much of the slice, then a short fade */
         v[cur].gate_left = p_gate * (float)(b->slice[s + 1] - b->slice[s]);
+#if LB_FX2
+    if (ovl_cut < 0.999f && ovl_live(OV_TCUT, LV_BREAK)) {   /* (ARP's TAIL CUT) */
+        float g = ovl_cut * (float)(b->slice[s + 1] - b->slice[s]);
+        if (v[cur].gate_left < 0.0f || g < v[cur].gate_left)
+            v[cur].gate_left = g;
+    }
+#endif
     if ((PN >> PAD_FREEZE & 1u) && !frz_set)
         freeze_voice(b, &v[cur]);        /* (FREEZE on, nothing held yet: this slice) */
 }

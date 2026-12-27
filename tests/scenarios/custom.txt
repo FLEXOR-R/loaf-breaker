@@ -58,9 +58,7 @@ shot custom_song.png
 turn SELECT 1 10
 wait 200
 expect tpage 8
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 shot custom_black.png
 tap GLO

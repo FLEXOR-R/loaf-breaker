@@ -2,6 +2,9 @@
 /* LOAF BREAKER: app_render's DUCK, a piece of it (not a header): included where it runs, after the kick (app.c), or,
  * in the CUSTOMs (LB_CPU2K, 21 Dec 2026), before it, so the chain's first pass can go to the second core while this
  * one makes the kick. It reads app_render's own names (mono, echo, verb, perc, m, ka, nk, i) */
+#ifndef DK_T
+#define DK_T(j) 1.0f                      /* (a kick's push: whole; SWAP's, app.c) */
+#endif
 #if !MFX_NODUCK
             if (set.duck) {              /* LOAF BREAKER (crossbreed): DUCK: the break (and its throws; DRUMS: the
                                           * other drums too) pushed down at each kick, in its attack, back up over its
@@ -25,7 +28,7 @@
                     for (i = 0; i < m; i++) {
                         float g, v1, v2, v3;
                         while (j < nk && ka[j] <= i) {
-                            t = 1.0f;
+                            t = DK_T(j);
                             j++;
                         }
                         e += (t - e) * da;
@@ -52,7 +55,7 @@
                     for (i = 0; i < m; i++) {
                         float g;
                         while (j < nk && ka[j] <= i) {
-                            t = 1.0f;
+                            t = DK_T(j);
                             j++;
                         }
                         e += (t - e) * da;

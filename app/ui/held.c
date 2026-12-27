@@ -405,7 +405,14 @@ static const char *pad_mute_why(int f)
         float v = d < 3u ? perc_voice(d)->level : perc_voice(0u)->level + perc_voice(1u)->level + perc_voice(2u)->level;
         return LB_CUT_DRUMS || (set.perc.volume > 0.005f && v > 0.005f) ? 0 : WY_DRUMS;
     }
-    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : set.ovl_amt[e] ? 0 : WY_ARP2;
+#if LB_FX2
+    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_why(e);
+#else
+    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_amt(e) ? 0 : WY_ARP2;
+#endif
+#if LB_TRK
+    case BKF_TRK: return kbrk_hold ? WY_KBR : 0;
+#endif
     case BKF_MOT: return !LB_CUT_MOTION && mo_of() ? 0 : WY_MOT;
     default: return 0;
     }

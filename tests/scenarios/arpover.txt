@@ -1,0 +1,37 @@
+# LOAF BREAKER CUSTOM, one of ARP's first sixteen over one of EFFECTS 2's that keep what plays (27 Dec 2026; app.c: keep.c's kp_run on the whole mix comes
+# before ovl_process): RADIO held over a REPEAT that goes round is heard on the loop, live (it wasn't: 0 dB of change), and let go, the loop is as it was.
+wait 4300
+bkput 1 ARP
+arpfx 1 REPEAT
+bkput 2 ARP
+arpfx 2 RADIO
+go PERFORM
+wait 200
+key b1 down
+wait 60
+turn K2 20 10
+wait 60
+hcard K2 AMOUNT=100%
+key b1 up
+wait 400
+tap PLAY
+wait 1600
+key b0 down
+wait 700
+peakreset
+wait 700
+expect peak_db_min -18.0
+key b1 down
+wait 500
+peakreset
+wait 700
+expect peak_db_max -24.0
+key b1 up
+wait 700
+peakreset
+wait 700
+expect peak_db_min -18.0
+key b0 up
+wait 200
+tap PLAY
+wait 300

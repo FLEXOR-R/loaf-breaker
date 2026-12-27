@@ -56,7 +56,7 @@
     stageoff, fxeasy, fxwake, breakmix, mixtabs, chaoswhere, brkcore, thebreak, gapkeep, chainwheel, kickspause.
   - *A black key held* shows its picture again (25 Dec 2026, VERSION 8, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"). S5 had taken them out on 24 Dec for 3,448 B
     (LAY_NO_HPIC, gone) and nobody had asked FLEXOR: a picture is a function too, none leaves without their yes. pads.c `pad_pic` says which keys have one: R8 R16 R32 (but ROLL VIEW's WAVE), REV FRZ HLF
-    VNL GAT RND FLT DUB, KBR, ARP, BMX; the others were a name alone on black in 0.9.138, so the page stays (main.c `foot_pad_hidden`), as it does on ARP, KEYS, whichever is held: the key pressed is the one
+    VNL GAT RND FLT DUB, KBR, ARP, BMX (the BLACK, 27 Dec 2026: ARP's second sixteen and TRK too, one drawing for all, `fx_bar`, keys.md); the others were a name alone on black in 0.9.138, so the page stays (main.c `foot_pad_hidden`), as it does on ARP, KEYS, whichever is held: the key pressed is the one
     picked and the page says which. The picture (`draw_pic_band`, 240 x 104; `draw_fx_key` the three that are no PAD_*: with them in its switch the build's stack check couldn't read the table's end) is in the middle
     of the rows the page has (`fx_top`, from pg_top to `pic_end`), those rows cleared when it comes and goes. While it is up the page draws nothing under it (`blkdraws`). ROLL VIEW is GLO, SCREEN's
     ALGORITHM (`gl_algo`), two boxes under the eight effects, on both builds: ROLL (0; 1, COLOR's, reads as it) or PAGE (2, WAVE until then): FLEXOR's own save has 2, so their rolls leave the page.

@@ -458,6 +458,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 #if LB_TRICKS
             {"TRICKS", R_TS, 0, 0},
 #endif
+#if LB_FX2
+            {"ARP2", R_OV2, 0, 0},
+#endif
             {"SPLIT", R_ST, 0, 0}, {"BRK_SEQ", R_PL, 0, 0}, {"CHAOS", R_CH, 0, 0},
                   {"PATTERN", R_SQ, 0, 1}, {"SQ_KICK", R_SQ + 1, 0, 0}, {"SQ_SNARE", R_SQ + 2, 0, 0}, {"SQ_HAT", R_SQ + 3, 0, 0}, {"SQ_CLAP", R_SQ + 4, 0, 0}, {"SQ_BREAK", R_SQ + 5, 0, 0}, {"BAR", R_SQ, 0, 0}, {"KICK_KEYS", R_KQ, 0, 0},
                   {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
@@ -961,6 +964,10 @@ int app_expect(const char *what, int *got)
     }
     if (!strcmp(what, "fxmute"))
         return *got = fx_mute, 1;
+#if LB_FX2
+    if (!strcmp(what, "ov_heard"))       /* (27 Dec 2026: the ARP effects heard, a bit each: the lights, the tiles; ovl_on, arp_bits: those pressed) */
+        return *got = (int)ov_heard(), 1;
+#endif
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
@@ -1031,8 +1038,8 @@ int app_expect(const char *what, int *got)
     v[46] = set.kbass[1];
     v[47] = set.drop_accel;
     v[48] = TRK_FROM;
-    v[49] = set.ovl_pad & 15u;
-    v[50] = set.ovl_amt[set.ovl_pad & 15u];
+    v[49] = (int)ovl_last;
+    v[50] = (int)ov_amt(ovl_last);
     v[51] = 0;                           /* (pad_more: the ARP key's MORE, gone on 24 Dec 2026) */
     v[52] = (int)arp_route(ovl_last);   /* (0.9.50: the effect touched last's THRU) */
     v[53] = set.ovl_rate;

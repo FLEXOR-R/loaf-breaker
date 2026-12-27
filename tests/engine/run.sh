@@ -16,14 +16,16 @@ done
 "$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_engine.c "$OUT"/brk.o "$OUT"/brk_fx.o "$OUT"/brk_synth.o \
     "$OUT"/adpcm.o "$OUT"/kick.o "$OUT"/perc.o "$OUT"/ovl.o "$OUT"/brk_math.o -lm -o "$OUT/test_engine"
 "$OUT/test_engine" "$OUT"
+# (26 Dec 2026, app/lb_custom.h LB_FX2, the CUSTOM BLACK's: brk.c and kick.c ask ovl.c which of ARP's second sixteen are on, ovl.h ovl_live)
+FX2="$OUT/ovl.o"
 # the rolls never cut the break (15 Dec 2026): taps, GATE, BRK SEQ's STOP, the break's change at the loop
-"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_rolls.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o -lm -o "$OUT/test_rolls"
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_rolls.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o $FX2 -lm -o "$OUT/test_rolls"
 "$OUT/test_rolls"
 # a gapless break change never plays a silence (16 Dec 2026): whatever calls the new break's second bar while written
-"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_glide.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o -lm -o "$OUT/test_glide"
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_glide.c "$OUT"/brk.o "$OUT"/brk_synth.o "$OUT"/brk_math.o $FX2 -lm -o "$OUT/test_glide"
 "$OUT/test_glide"
 # the kick from hit to hit (24 Dec 2026): every hit the first one, whatever the kick before left; a key as it sounds, no tick
-"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_hits.c "$OUT"/brk_fx.o "$OUT"/kick.o "$OUT"/brk_math.o -lm -o "$OUT/test_hits"
+"$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_hits.c "$OUT"/brk_fx.o "$OUT"/kick.o "$OUT"/brk_math.o $FX2 -lm -o "$OUT/test_hits"
 "$OUT/test_hits"
 # the FX chain in two passes, the second core's with SPACE and the first's (26 Dec 2026): the samples of the chain in one, bit for bit
 "$CC" -std=c99 -O2 -Wall -D_POSIX_C_SOURCE=200809L -Iapp/dsp tests/engine/test_passes.c "$OUT"/brk_fx.o "$OUT"/brk_math.o -lm -o "$OUT/test_passes"
@@ -32,11 +34,11 @@ done
 for f in brk_fx kick brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_AG=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/ag_$f.o"
 done
-"$CC" -std=c99 -O2 -Wall -DLB_AG=1 -Iapp/dsp tests/engine/test_autogain.c "$OUT"/ag_brk_fx.o "$OUT"/ag_kick.o "$OUT"/ag_brk_math.o -lm -o "$OUT/test_autogain"
+"$CC" -std=c99 -O2 -Wall -DLB_AG=1 -Iapp/dsp tests/engine/test_autogain.c "$OUT"/ag_brk_fx.o "$OUT"/ag_kick.o "$OUT"/ag_brk_math.o $FX2 -lm -o "$OUT/test_autogain"
 "$OUT/test_autogain"
 # HOME's TRICKS (26 Dec 2026), the CUSTOMs' alone (app/lb_custom.h LB_TRICKS)
 for f in brk brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Wno-unused-parameter -DLB_CUSTOM=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/tk_$f.o"
 done
-"$CC" -std=c99 -O2 -Wall -DLB_CUSTOM=1 -Iapp/dsp tests/engine/test_tricks.c "$OUT"/tk_brk.o "$OUT"/tk_brk_math.o -lm -o "$OUT/test_tricks"
+"$CC" -std=c99 -O2 -Wall -DLB_CUSTOM=1 -Iapp/dsp tests/engine/test_tricks.c "$OUT"/tk_brk.o "$OUT"/tk_brk_math.o $FX2 -lm -o "$OUT/test_tricks"
 "$OUT/test_tricks"

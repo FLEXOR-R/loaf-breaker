@@ -256,6 +256,34 @@ static void rand_kick_more(void)
     kick_set_clean_sub(chance(30) ? rf(0, 1) : 0.0f);
     kick_set_bass(chance(30) ? rf(0, 400) : 0.0f, chance(20) ? rf(0, 1) : 0.0f, rf(0, 1), rf(0, 1));
 }
+/* (26 Dec 2026) app/lb_custom.h LB_FX2: ARP's second sixteen pressed, turned, let go while the kick or the break plays: those made in kick.c, in brk.c;
+ * numbers of its own, the other parts' as before for a seed. b: the block, 0 the first; last: all off */
+static void fuzz_live(uint32_t b, int last)
+{
+#if LB_FX2
+    static uint32_t own;
+    static int of = -1;
+    uint32_t keep = rs, i, on = 0u;
+    uint8_t amt[OVL_N], k3[OVL_N - 16];
+    if (of != cur_seed)
+        own = (uint32_t)cur_seed * 0x85EBCA6Bu | 1u;
+    of = cur_seed;
+    rs = own;
+    if (last || !b || chance(4)) {
+        for (i = 0; i < OVL_N; i++)
+            amt[i] = (uint8_t)ri(0, 100);
+        for (i = 0; i < OVL_N - 16u; i++)
+            k3[i] = (uint8_t)ri(0, 3);
+        on = last || chance(30) ? 0u : rnd() & rnd() & OVL_ALL & ~0xFFFFu;
+        ovl_set2(on & rnd(), on & rnd(), k3);
+        ovl_set(on, amt, 2u, 2u);
+    }
+    own = rs;
+    rs = keep;
+#else
+    (void)b, (void)last;
+#endif
+}
 static void fuzz_kick(void)
 {
     static float out[BLK], sp[BLK], pm[8];
@@ -300,6 +328,7 @@ static void fuzz_kick(void)
                 pm[i] = chance(50) ? 0.0f : rf(0.25f, 4.0f);
             kick_pitches(pm);
         }
+        fuzz_live(b, 0);
         kick_render(out, BLK, at, n);
         if (check(W_KICK, out, BLK, 12.0f, b))   /* (GLUE's OUT at +12 dB and a HIT laid over it: 8.9 at most in 2,500 seeds, no runaway) */
             return;
@@ -827,6 +856,7 @@ static void fuzz_brk(void)
         else if (x < 95)
             brk_tempo(rf(40, 300));
         brk_duck_part(chance(50) ? dp : 0, (uint32_t)ri(0, 4));
+        fuzz_live(b, 0);
         brk_render(out, BLK);
         if (check(W_BRK, out, BLK, 16.0f, b))
             return;
@@ -857,14 +887,14 @@ static void fuzz_ovl(void)
     ovl_init(oline);
     for (b = 0; b < nb; b++) {
         if (b == 0 || chance(5)) {
-            on = chance(10) ? 0u : rnd() & ((1u << OVL_N) - 1u);
+            on = chance(10) ? 0u : rnd() & OVL_ALL;
             for (i = 0; i < OVL_N; i++)
                 amt[i] = (uint8_t)ri(0, 100);
-            ovl_set(on, amt, (uint32_t)ri(0, 3), (uint32_t)ri(0, 255));
+            ovl_set(on, amt, (uint32_t)ri(0, 3), (uint32_t)ri(0, 255));   /* (the second sixteen's K3: as fuzz_live left them) */
         }
         for (i = 0; i < BLK; i++)
             l[i] = r[i] = rf(-1, 1) * (chance(1) ? 0.0f : 0.7f);
-        ovl_process(l, r, BLK, beat, spb, chance(30) ? rnd() & 0xFFFFu : 0xFFFFu);
+        ovl_process(l, r, BLK, beat, spb, chance(30) ? rnd() & OVL_ALL : OVL_ALL);
         beat += (float)BLK / spb;
         if (beat >= 256.0f)
             beat -= 256.0f;
@@ -883,10 +913,12 @@ int main(int argc, char **argv)
         if (!rs)
             rs = 1u;
         cur_what = "kick"; fuzz_kick();
+        fuzz_live(0u, 1);
         cur_what = "level"; fuzz_hear();
         cur_what = "drums"; fuzz_perc();
         cur_what = "fx"; fuzz_fx();
         cur_what = "break"; fuzz_brk();
+        fuzz_live(0u, 1);
         cur_what = "overlays"; fuzz_ovl();
         if (fails != f0 && argc > 2)
             printf("seed %d: %d failures\n", s, fails - f0);

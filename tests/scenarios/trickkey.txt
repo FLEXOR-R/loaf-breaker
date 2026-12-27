@@ -1,0 +1,261 @@
+# LOAF BREAKER CUSTOM, TRK on a black key (27 Dec 2026; app/app.c BKF_TRK, app/ui/tricks.c tkk_*): it plays one of TRICKS' eighteen on the break while held, or
+# ONCE, or latched, whatever the page; its cards are the TRICKS page's: EFFECT, its own setting, START, PLAYS; each key its own, one for its three layers;
+# saved; TRICKS' sixteen white keys and an ARP key's effect left as they are; as new with RESET, KEYS AND KNOBS.
+# Probes tkon the key heard, tknext the one waiting (1..16 TRICKS' white keys, 17..27 the black ones, 0 none), tkfx its effect.
+wait 4300
+# picked on ARP, KEYS: its cell, its line, the fourth card its effect; black key n starts as TRICKS' white key n, HELD
+go BLACK
+wait 200
+turn K2 -12 10
+texts
+bkto TRK
+wait 100
+card K2 KEY=1
+card K3 FUNCTION=TRICK
+card K4 EFFECT=SNARE_RUSH
+wait 100
+expect_text TRICK SNARE RUSH
+texts
+turn K4 3 20
+wait 200
+expect_text LOOP
+card K4 EFFECT=SLICE_LOOP
+turn K2 7 10
+bkto TRK
+wait 60
+card K2 KEY=8
+card K4 EFFECT=TAPE_STOP
+shot trickkey_keys.png
+bkput 5 TRK
+# never on OCT-, OCT+: K3 goes past it
+go SEL_BLACK
+wait 100
+turn K2 12 10
+wait 60
+turn K3 19 10
+wait 60
+card K3 FUNCTION=KICKS_OFF
+turn K3 -19 10
+# stopped: nothing plays, it says so; held, it begins with PLAY; let go, over
+go PERFORM
+wait 200
+key b7 down
+wait 100
+expect_msg TAPE STOP / PRESS PLAY
+expect tkon 0
+hcard K1 EFFECT=TAPE_STOP
+hcard K2 LENGTH=AUTO
+hcard K3 START=1/16
+hcard K4 PLAYS=HELD
+tap PLAY
+wait 600
+expect tkon 24
+expect tkfx 8
+texts
+wait 100
+expect_text TAPE STOP
+shot trickkey_held.png
+key b7 up
+wait 200
+expect tkon 0
+# two held: the last pressed, then the one still held, its cards with it; a white key of TRICKS the same way
+key b0 down
+wait 300
+expect tkon 17
+expect tkfx 4
+key b4 down
+wait 300
+expect tkon 21
+hcard K1 EFFECT=PITCH_RISE
+key b4 up
+wait 300
+expect tkon 17
+hcard K1 EFFECT=SLICE_LOOP
+go TRICKS
+wait 100
+key w7 down
+wait 300
+expect tkon 8
+key w7 up
+wait 300
+expect tkon 17
+key b0 up
+wait 100
+# its settings while held: another kind of effect brings its own second card, DUB none
+go PERFORM
+wait 100
+key b0 down
+wait 200
+turn K2 2 10
+wait 60
+hcard K2 LENGTH=1/4
+turn K1 14 10
+wait 60
+hcard K1 EFFECT=DUB
+hcard K2 -
+turn K1 -2 10
+wait 60
+hcard K1 EFFECT=HALF_SPEED
+hcard K2 SPEED=50_%
+wait 200
+expect tkfx 16
+turn K3 2 10
+turn K4 1 10
+wait 60
+hcard K3 START=BEAT
+hcard K4 PLAYS=ONCE
+key b0 up
+wait 2500
+# ONCE: a short press, it waits for the beat, plays, is over by itself
+expect tkon 0
+expect tknext 0
+key b0 down
+wait 40
+key b0 up
+wait 500
+expect tkon 17
+wait 2000
+expect tkon 0
+expect tknext 0
+# LATCH: a press on, whatever the page, a press off; STOP ends it
+key b0 down
+turn K4 1 10
+wait 60
+hcard K4 PLAYS=LATCH
+key b0 up
+wait 1500
+expect tkon 0
+tapkey b0
+wait 600
+expect_msg HALF SPEED / LATCHED
+expect tkon 17
+go MASTER
+wait 300
+expect tkon 17
+shot trickkey_latch.png
+tapkey b0
+wait 200
+expect_msg HALF SPEED / OFF
+expect tkon 0
+tapkey b0
+wait 600
+expect tkon 17
+# the layout changed under it: it lets go
+go BLACK
+wait 100
+turn K1 -1 10
+wait 200
+expect tkon 0
+turn K1 1 10
+wait 100
+card K1 LAYOUT=YOURS
+tapkey b0
+wait 600
+expect tkon 17
+tap PLAY
+wait 300
+expect tkon 0
+tap PLAY
+wait 600
+expect tkon 0
+# with SEL, with REC: the key TRK there alone, its choice the same
+bkput 1 R8
+bkput S1 TRK
+bkput R5 TRK
+bkput 5 R16
+recmode 1
+go PERFORM
+wait 100
+key b0 down
+wait 200
+expect tkon 0
+key b0 up
+wait 100
+press SEL
+key b0 down
+wait 700
+expect tkon 17
+expect tkfx 16
+key b0 up
+release SEL
+wait 100
+press SEL
+tapkey b0
+release SEL
+wait 300
+expect tkon 0
+press REC
+key b4 down
+wait 300
+expect tkon 21
+key b4 up
+release REC
+wait 200
+expect tkon 0
+tap PLAY
+wait 300
+# TRICKS' own sixteen were never moved, nor an ARP key's effect; the byte HOME K4 writes isn't TRICKS' any more (it put all sixteen back to their first)
+go TRICKS
+wait 200
+turn ALGO -7 20
+wait 60
+card K1 EFFECT=SNARE_RUSH
+card K4 PLAYS=ONCE
+turn K1 1 10
+wait 60
+card K1 EFFECT=KICK_RUSH
+go HOME_K4
+wait 200
+turn K1 3 20
+wait 60
+go TRICKS
+wait 200
+card K1 EFFECT=KICK_RUSH
+# saved
+bkput 11 TRK
+tap SAVE
+wait 1500
+reboot
+wait 4300
+go SEL_BLACK
+wait 200
+key b0 down
+wait 60
+card K4 EFFECT=HALF_SPEED
+key b0 up
+wait 60
+go PERFORM
+wait 100
+key b10 down
+wait 100
+hcard K1 EFFECT=SHUFFLE
+hcard K4 PLAYS=HELD
+key b10 up
+press SEL
+key b0 down
+wait 100
+hcard K1 EFFECT=HALF_SPEED
+hcard K3 START=BEAT
+hcard K4 PLAYS=LATCH
+key b0 up
+release SEL
+wait 100
+go TRICKS
+wait 200
+card K1 EFFECT=KICK_RUSH
+# RESET, KEYS AND KNOBS: as new
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 4 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+wait 3000
+bkput 1 TRK
+go BLACK
+wait 200
+turn K2 -12 10
+wait 60
+card K4 EFFECT=SNARE_RUSH

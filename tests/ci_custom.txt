@@ -19,7 +19,10 @@ resetcustom
 newscustom               # (WHAT'S NEW there; the public list: whatsnew)
 homecustom
 homeflipcustom           # (homeflip with TRICKS among the tabs)
+arpfx2                   # (ARP: EFFECTS 2, app/lb_custom.h LB_FX2; the CUSTOM BLACK alone)
 tricks                   # (HOME: TRICKS, a little effect on the break on each white key; the CUSTOMs alone)
+trickkey                 # (TRK: one of TRICKS on a black key; the CUSTOM BLACK alone)
+arpover
 homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)
 kickspause
 mkmake
@@ -62,3 +65,4 @@ duckpick
 spacesave
 seqtabs
 resetwhat
+arpheard

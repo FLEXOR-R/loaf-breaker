@@ -1238,6 +1238,9 @@ static const char *const BKF_NAME[BKF_N] = {"R8", "R16", "R32", "REV", "FRZ", "H
 #if LB_KM2
                                             , "MOD", "AIR", "CRK", "RSB"
 #endif
+#if LB_TRK
+                                            , "TRK"
+#endif
                                             };
 static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32", "REVERSE", "FREEZE", "HALF SPEED",
                                             "VINYL BREAK", "GATE", "RANDOM", "FILTER", "DUB", "ARP",
@@ -1250,6 +1253,9 @@ static const char *const BKF_LONG[BKF_N] = {"ROLL 1/8", "ROLL 1/16", "ROLL 1/32"
                                             "GRIT LAYER", LB_KM2 ? "HIT LAYER" : "CLICK LAYER", "BRK MIX", "NOTE", "MID EQ"
 #if LB_KM2
                                             , "KICK MODES", "KICK AIR", "KICK CRACK", "ROLL SUB"
+#endif
+#if LB_TRK
+                                            , "TRICK"
 #endif
                                             };
 static const char *const BKP_NAME[BKP_N] = {"LOAF 1", LB_CUSTOM ? "FLEXOR" : "FLEXOR 1", "YOURS", KY_LOAF, LB_CUSTOM ? "FLEXOR 2" : "FLEXOR"};
@@ -1324,7 +1330,7 @@ static struct {
             uint8_t page;                /* PG_* */
             uint8_t kpage;               /* the KICK page's (KP_*) */
             uint8_t opage;               /* ARP's tab: 0 EFFECTS, 1 BLACK, 2 SEL BLACK, 3 ASSIGN, 4 HOME K4, 5 MOTION, 6 M SET,
-                                          * 7 REC BLK, 8 REC K */
+                                          * 7 REC BLK, 8 REC K, 9 EFFECTS 2 (LB_FX2) */
             uint8_t seq_lane;
             uint8_t gpage;               /* GLO's: 0 SYNC, 1 GP_BREAK, 2 SETUP, 3 SCREEN, 5 RESET */
             uint8_t tpage;               /* ENV's: 0 TRACKS, 1 PLAY, 2 DROP, 7 DROP BANK, 8 CHAIN, 9 BRK CHAIN */

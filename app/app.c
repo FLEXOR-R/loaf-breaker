@@ -19,6 +19,9 @@
 #define KICK_WT_NAMES_ONLY                /* (its names and counts: the curves are the engine's) */
 #include "kick_wt.h"
 #include "ovl.h"
+#if LB_FX2
+#include "keep.h"
+#endif
 #include "perc.h"
 #if defined(__has_include)
 #if __has_include("bank_data.h")
@@ -271,6 +274,10 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB,   /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK; 23 Dec
                                           * 2026, FLEXOR: "une touche pour activer ou désactiver le roll sub") */
 #endif
+#if LB_TRK
+       BKF_TRK,                          /* (27 Dec 2026, the CUSTOM BLACK's: a black key that plays one of TRICKS' eighteen, ui/tricks.c. Saved: dev's next
+                                          * function takes the number after it) */
+#endif
        BKF_N };   /* (20 Dec 2026,
                                           * FLEXOR: "un mid EQ on-off qui va juste tout kill ou tout rallumer ... ce que
                                           * j'ai mis sur le mid EQ": MEQ, as PEQ, the kick's MID EQ flat or back, its four
@@ -384,8 +391,16 @@ static uint32_t bk_broll(void) { return (set.bkeys.bk[BK_BROLL] & 0xF0u) == 0xE0
                                           * ARP's THRU of before, ovl_pad bits 6-7) */
 #define ARPR_TAG 0x7Eu                   /* (26 Dec 2026: OCTAVE, SMASH, LOW CUT where KICK X2, X4, TRI were, 0x7D; 0x7C the order before 0.9.55: read once by
                                           * ovl_order_fix) */
+#if LB_FX2
+static uint32_t o2_route(uint32_t e);    /* (26 Dec 2026: the second sixteen's, saved apart: ui/ovl2.c) */
+static void o2_route_set(uint32_t e, uint32_t r);
+#endif
 static uint32_t arp_route(uint32_t k)
 {
+#if LB_FX2
+    if (k > 15u)
+        return o2_route(k);
+#endif
     if (set.bkeys.bk[BK_ARPR_TAG] != ARPR_TAG)
         return ((set.ovl_pad >> 6) & 3u) % 3u;
     return (set.bkeys.bk[19u + (k & 15u) / 4u] >> (2u * (k & 3u)) & 3u) % 3u;
@@ -393,6 +408,12 @@ static uint32_t arp_route(uint32_t k)
 static void arp_route_set(uint32_t k, uint32_t r)
 {
     uint32_t j;
+#if LB_FX2
+    if (k > 15u) {
+        o2_route_set(k, r);
+        return;
+    }
+#endif
     if (set.bkeys.bk[BK_ARPR_TAG] != ARPR_TAG) {   /* (first set: every effect as the THRU of before) */
         uint32_t o = arp_route(0u);
         for (j = 0; j < 4u; j++)
@@ -405,7 +426,14 @@ static void arp_route_set(uint32_t k, uint32_t r)
 static uint32_t arp_mask(uint32_t r)     /* (the effects THRU r: bit OV_*) */
 {
     uint32_t k, m = 0u;
+#if LB_FX2
+    const uint32_t h = 0xFFFFu | (OVL_HERE & (ovl_on[LV_ANY] | ovl_sounding()));   /* (the second sixteen's while heard alone: at rest, one that TAKES
+                                          * the BREAK or the KICK would put the kick after the chain, app_render's kick_dry) */
+#endif
     for (k = 0; k < OVL_N; k++)
+#if LB_FX2
+        if (h >> k & 1u)
+#endif
         if (arp_route(k) == r)
             m |= 1u << k;
     return m;
@@ -1117,7 +1145,8 @@ static kick_px_t *kpx_at(uint32_t k) { return &kx2.px[k % KICK_MEMS]; }   /* (0.
  * playing's (wk_brk), the others in kx2.wk, packed: LENGTH bits 0-3, DECAY 4-7, MODE 8-9, PITCH + 12 10-14, bit 15 set.
  * A break change stores the keys into their break and reads the next one's (wk_follow); SAVE keeps them all (OBJ_KX2) */
 #define WK_SPLIT WK_NB                   /* (wk's last row: the one split's keys of 0.9.71's release; then wks) */
-#define WK_ROWS (WK_SPLIT + 1u + WK_NB)  /* (a row: 0..23 a break's keys, 25..48 its split's; 24 unused) */
+#define WK_ROWS (WK_SPLIT + 1u + WK_NB)  /* (a row: 0..23 a break's keys, 25..48 its split's; 24 not a break's: since 26 Dec 2026 the CUSTOM
+                                          * BLACK keeps ARP's second sixteen there, ui/ovl2.c, in words without WK_SET) */
 #define WK_SET 0x8000u
 #define CH_TAG 0xC4u                     /* (0.9.75: CHAOS's bytes set) */
 #define CH_SW 0xE0u                      /* (0.9.76: the CHS key's switch, bit 0 off) */
@@ -5048,6 +5077,11 @@ void app_init(void)
     brk_init();
     brk_fx_init();
     brk_fx_delay_buffer(dub_line, CH_DUB_LEN);
+#if LB_FX2
+    keep_buffer(dub_line, CH_DUB_LEN);
+    keep_takes(0u);
+    keep_key(0u, 0u, 0u, 0u);            /* (the main loop's words: a key held, let go) */
+#endif
     kick_init();
     if (!LB_CUT_DRUMS)
         perc_init();
@@ -5707,7 +5741,14 @@ static struct {
     const uint8_t *gev_v;
     uint32_t nk, ngev;
     uint8_t gap, gap_was, split;
+#if LB_FX2
+    uint32_t hush;                       /* (SWAP: the kicks not heard, a bit each: fx2_hits.h kx_duck; how much they push) */
+    float lo;
+#endif
 } pu;
+#if LB_FX2
+#define DK_T(j) (pu.hush >> (j) & 1u ? pu.lo : 1.0f)
+#endif
 static void duck_run(float *mono, float *echo, float *verb, float *perc, uint32_t m, const uint16_t *ka, uint32_t nk)
 {
     uint32_t i;
@@ -5722,6 +5763,38 @@ static void pub_job(uint32_t a)
     if (pu.split)
         chain_job(a);
 }
+#endif
+#if LB_FX2                               /* (26 Dec 2026, dsp/keep.c: the live effects on the echo's line) */
+static uint16_t kp_at[8];                /* where the pattern's 16ths begin in this block, and their places */
+static uint8_t kp_ix[8];
+static uint32_t kp_ne, kp_t, kp_off;     /* how many; what they take: 0 the whole mix, 1 the kick, 2 the break; 2: the transport is stopped */
+static __attribute__((noinline)) void kp_run(float *l, float *r, uint32_t m)
+{
+    keep_run(l, r, m, kp_at, kp_ix, kp_ne, (float)BRK_SR * 60.0f / brk_get_tempo(), brk_fx_line_busy() | kp_off);
+}
+/* the break as it leaves its fader and KILL BREAK: the DUCK, the filter and the chain come after; its throws and what the DUCK spares of it quiet
+ * meanwhile, the hits they come from aren't heard */
+static __attribute__((noinline)) void kp_break(float *mono, float *echo, float *verb, uint32_t m)
+{
+    float g = 1.0f - keep_share(), d;
+    uint32_t i;
+    kp_run(mono, mono, m);
+    d = 1.0f - keep_share();
+    if (g >= 1.0f && d >= 1.0f)
+        return;
+    d = (d - g) / (float)m;
+    for (i = 0; i < m; i++, g += d) {
+#if !MFX_NOSPARE
+        duck_pt[i] *= g;
+#endif
+        echo[i] *= g;
+        verb[i] *= g;
+    }
+}
+#endif
+#if LB_FX2
+static volatile uint32_t ov_stay;        /* (bit OV_*: latched: it does not end by itself on the 1) */
+#include "dsp/fx2_hits.h"
 #endif
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
@@ -5751,6 +5824,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     (void)mb, (void)mk;
 #else
     int kick_dry = (mb | mk) != 0u;
+#endif
+#if LB_FX2
+    kp_t = keep_block();
+    kick_dry |= ovl_live(OV_SWAP, LV_ANY) || sw_g[0] != 1.0f || sw_g[1] != 1.0f;
+    brk_fx_line_lend(keep_on());
 #endif
          /* the kick apart from the chain (as the ARP's THRU BREAK or KICK was) */
     float gain = muted ? 0.0f : (float)master_q12 * (1.0f / 4096.0f) * 8300000.0f *
@@ -5826,11 +5904,17 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * modes split the break below instead) */
 #endif
         brk_render(mono, m);
+#if LB_FX2
+        kp_ne = brk_step_events(kp_at, kp_ix, 8u);
+#endif
 #if LB_NOBRK                             /* (LOAF KICKER: the break's engine kept as the clock, never heard) */
         memset(mono, 0, sizeof(float) * m);
 #endif
         SOAK_CHK(SK_BRK, mono, m);
         brk_status(&st);
+#if LB_FX2
+        kp_off = st.playing ? 0u : 2u;
+#endif
         {                                /* (16 Dec 2026) a restart playing (HOME + PLAY, a MIDI Start, a track from its
                                           * start): the steps since PLAY count again from the pattern's first, so a
                                           * chain's drop step moves with them. The pattern playing starts again whole (a
@@ -5934,6 +6018,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         }
 #else
         meter_brk = meter(mono, m, meter_brk);
+#endif
+#if LB_FX2
+        if (kp_t == 2u)
+            kp_break(mono, echo, verb, m);
 #endif
         if (set.clk_out) {               /* clock out: each tick due as its sample plays (a block from now) */
             uint16_t off[16];
@@ -6285,6 +6373,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * note) */
                 for (i = 0; i < nk; i++)
                     kpm[i] *= nte_kf;
+#if LB_FX2
+            nk = kx_hits(ka, kpm, nk, m, (float)BRK_SR * 60.0f / brk_get_tempo(), kil_k);
+#endif
             kick_pitches(kpm);
             kick_set_beat((float)BRK_SR * 60.0f / brk_get_tempo());   /* (TEST: the REVERSE BASS's beat) */
 #if LB_KM2
@@ -6384,6 +6475,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             cj.pads = st.pads;
             pu.ka = ka;
             pu.nk = nk;
+#if LB_FX2
+            pu.hush = kx_duck(ka, nk, (float)BRK_SR * 60.0f / brk_get_tempo(), &pu.lo);
+#endif
             pu.gev_at = gev_at;
             pu.gev_v = gev_v;
             pu.ngev = ngev;
@@ -6569,10 +6663,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
 #if LB_KM2
                 bad |= ck_was;
+#if LB_FX2
+                bad |= ovl_live(OV_TCUT, LV_KICK) | ovl_live(OV_THROW, LV_KICK) | kx.one;
+#endif
 #endif
                 ag_hear(kick, m, ahit, bad);
                 xb_n = xb_hits;
             }
+#endif
+#if LB_FX2
+            kx_out(kick, m);
+            if (kp_t == 1u)              /* (the kick whole, its EQ and FX in it: before the drums' filter and the chain) */
+                kp_run(kick, kick, m);
 #endif
 #if !LB_CPU2K                            /* (the CUSTOMs: before the kick, above) */
 #include "render_duck.inc"
@@ -6684,14 +6786,29 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * each 16th in DOUBLE: CHOP, GATE, DUCK, PAN off the beat, DUCK and PAN clicking) */
             if (kick_dry) {              /* (0.9.50: the break's effects on the break and the drums, the kick's on the
                                           * kick alone, the kick joining, then the THRU ones on the whole mix) */
+#if LB_FX2
+                kx_swap(l, r, m, beat, spb, 0u);
+#endif
                 ovl_process(l, r, m, beat, spb, mb);
                 for (i = 0; i < m; i++)
                     kl[i] = kr[i] = kick[i];
+#if LB_FX2
+                kx_swap(kl, kr, m, beat, spb, 1u);
+#endif
                 ovl_process(kl, kr, m, beat, spb, mk);
                 brk_fx_add_dry(l, r, kl, kr, m);
-                ovl_process(l, r, m, beat, spb, 0xFFFFu & ~(mb | mk));
-            } else
-                ovl_process(l, r, m, beat, spb, 0xFFFFu);
+#if LB_FX2
+                if (!kp_t)               /* (before those on the whole mix, as on the kick's and the break's: a DIVE over a REPEAT is heard, live) */
+                    kp_run(l, r, m);
+#endif
+                ovl_process(l, r, m, beat, spb, OVL_ALL & ~(mb | mk));
+            } else {
+#if LB_FX2
+                if (!kp_t)
+                    kp_run(l, r, m);
+#endif
+                ovl_process(l, r, m, beat, spb, OVL_ALL);
+            }
             SOAK_CHK(SK_OVL, l, m);
             SOAK_CHK(SK_OVL, r, m);
             if (!st.playing) {
@@ -6920,6 +7037,7 @@ void app_panic(void)
 #include "ui/words.c"                  /* (24 Dec 2026: the sentences, tables only) */
 #include "ui/common.c"
 #include "ui/fx.c"
+#include "ui/ovl2.c"                   /* (26 Dec 2026: ARP's effects past the sixteenth, LB_FX2; without it, names alone) */
 #include "ui/pads.c"
 #include "ui/keys.c"
 #include "ui/global.c"

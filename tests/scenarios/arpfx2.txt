@@ -1,0 +1,568 @@
+# LOAF BREAKER CUSTOM, ARP › EFFECTS 2 (27 Dec 2026, FLEXOR: "pourquoi pas faire une deuxième page de ARP FX"; app/lb_custom.h LB_FX2, app/dsp/ovl2.h the
+# list): sixteen white keys more. Each one's name, AMOUNT, TAKES and K3 as it starts, held, let go; TAKES grey on the two made in the kick alone; LATCH; what
+# is heard and what isn't; any of the thirty-two on a black key set to ARP, with SEL and with REC too; LAYOUT there and back; SAVE and a restart; RESET, KEYS AND
+# KNOBS. (The public firmware's reading of such a save: docs/notes/keys.md, measured by hand, this list being one simulator's.)
+# ovl_on: the effects the page plays, a bit each (65536: white key 1 of EFFECTS 2, 16 on), arp_bits the black keys'; ovl_last the one in hand.
+#   app/build/host/loaf-breaker_host tests/scenarios/arpfx2.txt app/build/scenarios
+wait 4300
+go ARP
+wait 200
+expect opage 0
+tap ARP
+wait 200
+expect opage 9
+expect ovl_last 0
+cards
+texts
+leds
+shot arpfx2_page.png
+# the sixteen, as they start
+key w0 down
+wait 60
+expect ovl_on 65536
+expect ovl_last 16
+expect_msg REPEAT
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 RATE=1/8
+card K4 LATCH=OFF
+key w0 up
+wait 60
+expect ovl_on 0
+key w1 down
+wait 60
+expect ovl_on 131072
+expect ovl_last 17
+expect_msg RUSH
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 BARS=1_BAR
+card K4 LATCH=OFF
+key w1 up
+wait 60
+expect ovl_on 0
+key w2 down
+wait 60
+expect ovl_on 262144
+expect ovl_last 18
+expect_msg ROLL UP
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 RATE=1/16
+card K4 LATCH=OFF
+key w2 up
+wait 60
+expect ovl_on 0
+key w3 down
+wait 60
+expect ovl_on 524288
+expect ovl_last 19
+expect_msg DOUBLE
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 TIMES=X2
+card K4 LATCH=OFF
+key w3 up
+wait 60
+expect ovl_on 0
+key w4 down
+wait 60
+expect ovl_on 1048576
+expect ovl_last 20
+expect_msg HALF ALL
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 HALVES=1/2_BAR
+card K4 LATCH=OFF
+key w4 up
+wait 60
+expect ovl_on 0
+key w5 down
+wait 60
+expect ovl_on 2097152
+expect ovl_last 21
+expect_msg STRETCH
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 FINE=1/32
+card K4 LATCH=OFF
+key w5 up
+wait 60
+expect ovl_on 0
+key w6 down
+wait 60
+expect ovl_on 4194304
+expect ovl_last 22
+expect_msg SCRATCH
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 RATE=1/4
+card K4 LATCH=OFF
+key w6 up
+wait 60
+expect ovl_on 0
+key w7 down
+wait 60
+expect ovl_on 8388608
+expect ovl_last 23
+expect_msg BACKSPIN
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 -
+card K4 LATCH=OFF
+key w7 up
+wait 60
+expect ovl_on 0
+key w8 down
+wait 60
+expect ovl_on 16777216
+expect ovl_last 24
+expect_msg ECHO OUT
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 RATE=1/4
+card K4 LATCH=OFF
+key w8 up
+wait 60
+expect ovl_on 0
+key w9 down
+wait 60
+expect ovl_on 33554432
+expect ovl_last 25
+expect_msg MUTE ALL
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 BARS=1_BAR
+card K4 LATCH=OFF
+key w9 up
+wait 60
+expect ovl_on 0
+key w10 down
+wait 60
+expect ovl_on 67108864
+expect ovl_last 26
+expect_msg SWAP
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 HALVES=1/4_BAR
+card K4 LATCH=OFF
+key w10 up
+wait 60
+expect ovl_on 0
+key w11 down
+wait 60
+expect ovl_on 134217728
+expect ovl_last 27
+expect_msg DUB ALL
+card K1 AMOUNT=50_%
+card K2 TAKES=ALL
+card K3 DUBS=1/8
+card K4 LATCH=OFF
+key w11 up
+wait 60
+expect ovl_on 0
+key w12 down
+wait 60
+expect ovl_on 268435456
+expect ovl_last 28
+expect_msg REV TAIL
+card K1 AMOUNT=100_%
+card K2 TAKES=KICK
+card K3 HALVES=1/4_BAR
+card K4 LATCH=OFF
+key w12 up
+wait 60
+expect ovl_on 0
+key w13 down
+wait 60
+expect ovl_on 536870912
+expect ovl_last 29
+expect_msg TAIL CUT
+card K1 AMOUNT=40_%
+card K2 TAKES=KICK
+card K3 OVER=NOW
+card K4 LATCH=OFF
+key w13 up
+wait 60
+expect ovl_on 0
+key w14 down
+wait 60
+expect ovl_on 1073741824
+expect ovl_last 30
+expect_msg CLIMB
+card K1 AMOUNT=100_%
+card K2 TAKES=KICK
+card K3 STEP=+2
+card K4 LATCH=OFF
+waits K2 THIS_ONE_IS_ON_THE_KICK_ALONE
+key w14 up
+wait 60
+expect ovl_on 0
+key w15 down
+wait 60
+wait 1
+expect ovl_last 31
+expect_msg SUB DROP
+card K1 AMOUNT=100_%
+card K2 TAKES=KICK
+card K3 WAY=DOWN_1
+card K4 LATCH=OFF
+waits K2 THIS_ONE_IS_ON_THE_KICK_ALONE
+key w15 up
+wait 60
+expect ovl_on 0
+# its own settings, EFFECTS' kept (DIVE's SWEEP): REPEAT's AMOUNT, TAKES, RATE, both ends of it
+go ARP
+wait 200
+tapkey w0
+wait 60
+card K3 SWEEP=1_BAR
+go ARP2
+wait 200
+tapkey w0
+wait 60
+turn K1 -20 10
+turn K2 -1 10
+turn K3 1 10
+wait 60
+expect arp_amt 60
+card K1 AMOUNT=60_%
+card K2 TAKES=KICK
+card K3 RATE=1/16
+turn K3 5 10
+wait 60
+card K3 RATE=1/32
+turn K3 -9 10
+wait 60
+card K3 RATE=1/4
+tapkey w2
+wait 60
+card K3 RATE=1/16
+go ARP
+wait 200
+card K1 AMOUNT=70_%
+card K2 TAKES=ALL
+card K3 SWEEP=1_BAR
+go ARP2
+wait 200
+tapkey w0
+wait 60
+card K1 AMOUNT=60_%
+card K2 TAKES=KICK
+turn ALGO 1 20
+wait 60
+expect ovl_last 17
+turn ALGO -2 20
+wait 60
+expect ovl_last 31
+# held here, let go on another page: over; the two pages held together
+key w6 down
+wait 60
+go PERFORM
+wait 100
+expect ovl_on 4194304
+key w6 up
+wait 60
+expect ovl_on 0
+go ARP
+wait 100
+key w0 down
+wait 60
+go ARP2
+wait 100
+expect ovl_on 1
+key w0 up
+wait 60
+expect ovl_on 0
+# DOUBLE's K3 has two places, no more
+tapkey w3
+wait 60
+turn K3 5 10
+wait 60
+card K3 TIMES=X4
+turn K3 -1 10
+wait 60
+card K3 TIMES=X2
+# LATCH: a tap on, a tap off; two at once, one on the kick. It is EFFECTS 2's own, off to start with EFFECTS' on
+go ARP
+wait 60
+turn K4 1 10
+wait 60
+card K4 LATCH=ON
+go ARP2
+wait 60
+card K4 LATCH=OFF
+turn K4 1 10
+wait 60
+tapkey w6
+wait 60
+expect ovl_on 4194304
+card K4 LATCH=ON
+tapkey w14
+wait 60
+expect ovl_on 1077936128
+leds
+shot arpfx2_latch.png
+tapkey w6
+tapkey w14
+wait 60
+expect ovl_on 0
+# the sound, by MUTE ALL, held from the bar's start to its end (1 BAR: it comes back by itself on the 1): all of it, the kick (the break stays), the break
+# (all there is in P1, which has no kick), and back
+turn K4 -1 10
+wait 60
+expect ovl_latch 1
+go ARP
+wait 60
+card K4 LATCH=ON
+turn K4 -1 10
+go ARP2
+wait 60
+card K4 LATCH=OFF
+tapkey w9
+
+tap PLAY
+wait 1600
+key w9 down
+wait 150
+peakreset
+wait 900
+expect peak_db_max -60.0
+wait 500
+peakreset
+wait 600
+expect peak_db_min -20.0
+key w9 up
+tap PLAY
+wait 400
+turn K2 -1 10
+wait 60
+card K2 TAKES=KICK
+tap PLAY
+wait 1600
+key w9 down
+wait 150
+peakreset
+wait 900
+expect peak_db_min -30.0
+wait 500
+peakreset
+wait 600
+expect peak_db_min -20.0
+key w9 up
+tap PLAY
+wait 400
+turn K2 -1 10
+wait 60
+card K2 TAKES=BREAK
+tap PLAY
+wait 1600
+key w9 down
+wait 150
+peakreset
+wait 900
+expect peak_db_max -60.0
+wait 500
+peakreset
+wait 600
+expect peak_db_min -20.0
+key w9 up
+tap PLAY
+wait 400
+turn K2 5 10
+# a black key set to ARP: any of the thirty-two, round; its cards, its name on the strip; held, then latched
+bkput 1 ARP
+arpfx 1 LOW_CUT
+go PERFORM
+wait 100
+key b0 down
+wait 100
+expect arp_bits 32768
+hcard K1 EFFECT=LOW_CUT
+turn K1 1 10
+wait 60
+hcard K1 EFFECT=REPEAT
+hcard K2 AMOUNT=60%
+hcard K3 RATE=1/4
+hcard K4 LATCH=OFF
+expect arp_bits 65536
+texts
+wait 200
+expect_text REPEAT
+shot arpfx2_black.png
+turn K1 15 10
+wait 60
+hcard K1 EFFECT=SUB_DROP
+hcard K3 WAY=DOWN_1
+turn K1 1 10
+wait 60
+hcard K1 EFFECT=DIVE
+expect arp_bits 1
+turn K1 -8 10
+wait 60
+hcard K1 EFFECT=ECHO_OUT
+turn K1 -1 10
+wait 60
+hcard K1 EFFECT=BACKSPIN
+hcard K3 -
+turn K1 1 10
+turn K2 -5 10
+turn K3 3 10
+turn K4 1 10
+wait 60
+hcard K2 AMOUNT=40%
+hcard K3 RATE=1/32
+hcard K4 LATCH=ON
+key b0 up
+wait 60
+expect arp_bits 0
+tapkey b0
+wait 100
+expect arp_bits 16777216
+tapkey b0
+wait 100
+expect arp_bits 0
+expect bk_arpfx 24
+# touched on either page, the ARP key touched last plays it (0.9.45)
+go ARP
+wait 100
+tapkey w2
+wait 100
+expect bk_arpfx 2
+go ARP2
+wait 100
+tapkey w12
+wait 100
+expect bk_arpfx 28
+arpfx 1 SCRATCH
+# with SEL, with REC: the same key ARP there alone; let go, over
+bkput 2 R16
+bkput S2 ARP
+bkput R3 ARP
+arpfx 2 HALF_ALL
+arpfx 3 TAIL_CUT
+recmode 1
+go PERFORM
+wait 100
+key b1 down
+wait 60
+expect arp_bits 0
+key b1 up
+wait 60
+press SEL
+key b1 down
+wait 60
+expect arp_bits 1048576
+key b1 up
+release SEL
+wait 100
+expect arp_bits 0
+press REC
+key b2 down
+wait 60
+expect arp_bits 536870912
+key b2 up
+release REC
+wait 100
+expect arp_bits 0
+go SEL_BLACK
+wait 100
+key b1 down
+wait 60
+card K4 EFFECT=HALF_ALL
+key b1 up
+wait 60
+shot arpfx2_keys.png
+# LAYOUT walked end to end and back: YOURS's own three, a number past sixteen with them
+bkput 5 ARP
+bkput 9 ARP
+arpfx 5 STRETCH
+arpfx 9 GATE
+go PERFORM
+go BLACK
+wait 100
+card K1 LAYOUT=YOURS
+yours keep
+turn K1 -6 20
+wait 100
+yours other
+turn K1 6 20
+wait 100
+card K1 LAYOUT=YOURS
+yours same
+# saved, and read back after a restart: AMOUNT, TAKES, K3, the keys' effects on the three layers
+go ARP2
+wait 100
+tapkey w10
+wait 60
+turn K1 -30 5
+turn K2 -2 10
+turn K3 1 10
+wait 60
+expect ovl_last 26
+card K1 AMOUNT=40_%
+card K3 HALVES=1/8
+card K2 TAKES=BREAK
+arpfx 1 SCRATCH
+yours keep
+tap SAVE
+wait 1500
+reboot
+wait 4300
+go ARP2
+wait 200
+expect ovl_last 26
+card K1 AMOUNT=40_%
+card K2 TAKES=BREAK
+card K3 HALVES=1/8
+yours same
+go PERFORM
+wait 100
+key b0 down
+wait 100
+expect arp_bits 4194304
+hcard K1 EFFECT=SCRATCH
+key b0 up
+wait 60
+# a save that went through a firmware of before VERSION 14 (its 13-15 were the kick's): the keys' numbers are that one's, AMOUNT and TAKES kept
+arpold
+tap SAVE
+wait 1500
+reboot
+wait 4300
+go PERFORM
+wait 100
+key b0 down
+wait 60
+hcard K1 EFFECT=RING
+key b0 up
+wait 60
+go ARP2
+wait 200
+tapkey w10
+wait 60
+card K1 AMOUNT=40_%
+card K2 TAKES=BREAK
+card K3 HALVES=1/8
+# RESET, KEYS AND KNOBS: as new
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 4 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+wait 3000
+go ARP2
+wait 200
+tapkey w10
+wait 60
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 HALVES=1/4_BAR
+tapkey w0
+wait 60
+card K1 AMOUNT=100_%
+card K2 TAKES=ALL
+card K3 RATE=1/8

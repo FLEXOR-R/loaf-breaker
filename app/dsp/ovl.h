@@ -6,13 +6,30 @@
 #ifndef OVL_H
 #define OVL_H
 #include <stdint.h>
+#include "../lb_custom.h"
+#if LB_FX2
+#include "ovl2.h"                        /* (the second sixteen's list: numbers 16 to 31) */
+#else
+#define OVL2_LIST(X)
+#endif
 
+#define OV2_ID(id, ...) id,
 enum {
     OV_DIVE, OV_RISE, OV_RADIO, OV_CRUSH, OV_LOFI, OV_DIST, OV_RING, OV_CHOP,
-    OV_GATE, OV_DUCK, OV_PAN, OV_BOOM, OV_JET, OV_OCT, OV_SMASH, OV_LCUT, OVL_N
+    OV_GATE, OV_DUCK, OV_PAN, OV_BOOM, OV_JET, OV_OCT, OV_SMASH, OV_LCUT, OVL2_LIST(OV2_ID) OVL_N
     /* (LOAF BREAKER 0.9.55, FLEXOR: WAH, WOBBLE and REESE gone. 26 Dec 2026, FLEXOR: the last three were the kick's X2, X4, TRI, black keys still:
      * OCTAVE, lower at the same speed; SMASH, all of it as loud; LOW CUT, the lows out at once) */
 };
+#define OVL_ALL (0xFFFFFFFFu >> (32 - OVL_N))   /* (a bit each) */
+#if LB_FX2
+_Static_assert(OVL_N <= 32, "dsp/ovl2.h: sixteen lines at most");
+#endif
+#define OV2_HERE(id, name, lab, amt, takes, k3, made, ...) | (uint32_t)((made) == O2_MIX || (made) == O2_MEM) << id
+#define OVL_HERE (0xFFFFu OVL2_LIST(OV2_HERE))  /* (those ovl_process makes: not those of brk.c and kick.c) */
+#define OV2_KEEPS(id, name, lab, amt, takes, k3, made, ...) | (uint32_t)((made) == O2_MEM) << id
+#define OVL_KEEP (0u OVL2_LIST(OV2_KEEPS))      /* (those with the memory, one at a time) */
+#define OV2_LINES(id, name, lab, amt, takes, k3, made, ...) | (uint32_t)((made) == O2_LINE) << id
+#define OVL_ECHO (0u OVL2_LIST(OV2_LINES))      /* (keep.c's, on the echo's line, one at a time) */
 extern const char *const OVL_NAME[OVL_N];
 extern const char *const OVL_RATE_NAME[4];   /* 1/4 1/8 1/16 1/32 */
 extern const char *const OVL_SWEEP_NAME[4];  /* 1/4 BAR .. 2 BARS */
@@ -28,7 +45,18 @@ void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_t sweep);
  * its own); spb: samples a beat */
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask);
 /* (LOAF BREAKER 0.9.50: mask, the effects (bit OV_*) this pass runs: each effect in one pass a block (the break's, the
- * kick's, the whole mix's: each its own THRU); all 16 bits, one pass on the whole mix as before) */
+ * kick's, the whole mix's: each its own THRU); OVL_ALL, one pass on the whole mix as before) */
 uint32_t ovl_sounding(void);             /* bit OV_*: sounding now (fading out too) */
+#if LB_FX2
+/* an effect of the list made in brk.c, kick.c, app.c (its MADE): ovl_live(OV_X, LV_BREAK), ovl_live(OV_X, LV_KICK): 0 when it is off or takes the other
+ * alone, else 1 + its AMOUNT, 0..100; ovl_k3(OV_X): its K3, 0..3. Words read, no call: from any code */
+enum { LV_ANY, LV_BREAK, LV_KICK };
+extern volatile float ovl_cut;           /* TAIL CUT: how much is left of a tail, 1 all (app.c fx2_hits.h) */
+extern volatile uint32_t ovl_on[3];
+extern volatile uint8_t ovl_am[OVL_N], ovl_k[OVL_N - 16];
+static inline uint32_t ovl_live(uint32_t e, uint32_t who) { return ovl_on[who] >> e & 1u ? 1u + ovl_am[e] : 0u; }
+static inline uint32_t ovl_k3(uint32_t e) { return ovl_k[e - 16u]; }
+void ovl_set2(uint32_t brk, uint32_t kick, const uint8_t *k3);   /* (before ovl_set) those on that take the BREAK, the KICK; the second sixteen's K3 */
+#endif
 
 #endif

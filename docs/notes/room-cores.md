@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The CUSTOM BLACK with its seventeen live effects, all merged: 561,600 B, 19,964 free; SRAM 14,440 free (3,072 kept spare)** (27 Dec 2026, custom.md): 15,860 B and 968 of SRAM over the same build with LB_FX2 at 0. The largest: keep.c some 6,900, dsp/fx2_hits.h and
+  fx2_kick.h 2,700, their pictures 1,180 and TRK 1,056. The public image as it was, 546,156 B, byte for byte. To give back first: the pictures (pads.c `fx_bar`: the first sixteen's box for all).
 - **The texts in the packed RAM image: on in the CUSTOMs, the public firmware as it was, byte for byte** (26 Dec 2026; tools/size_pass.py `RAM_TEXTS_CUSTOM` 5640 and `RAM_TABLES`,
   `RAM_TEXTS` 0; not started on an FM-1 yet): **BLACK 570,416 -> 565,572 B for 8,064 B of SRAM**. The compiler's `@.str` texts, the longest first, go to .data; the image keeps .data
   LZMA-packed after the RAM code (fm1.toml `boot_pack`), the start unpacks both.

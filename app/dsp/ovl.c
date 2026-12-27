@@ -5,17 +5,27 @@
 #include "brk.h"
 #include "brk_math.h"
 
+#define OV2_NAME(id, name, ...) , name
 const char *const OVL_NAME[OVL_N] = {"DIVE", "RISE", "RADIO", "CRUSH", "LO-FI", "DIST", "RING", "CHOP",
-                                     "GATE", "DUCK", "PAN", "BOOM", "JET", "OCTAVE", "SMASH", "LOW CUT"};
+                                     "GATE", "DUCK", "PAN", "BOOM", "JET", "OCTAVE", "SMASH", "LOW CUT" OVL2_LIST(OV2_NAME)};
 const char *const OVL_RATE_NAME[4] = {"1/4", "1/8", "1/16", "1/32"};
 const char *const OVL_SWEEP_NAME[4] = {"1/4 BAR", "1/2 BAR", "1 BAR", "2 BARS"};
 
 #define SR ((float)BRK_SR)
 #define RAMP (1.0f / 220.0f)             /* on / off: 5 ms */
 
-static volatile uint32_t p_on, p_rate, p_sweep, p_ret;
-static float rise_tr;                    /* (0.9.95: RISE's place in its sweep, 0..1: RETURN takes it back down) */
+#if LB_FX2                                /* (these read by brk.c, kick.c and app.c too: ovl.h ovl_live, ovl_k3) */
+volatile float ovl_cut = 1.0f;
+volatile uint32_t ovl_on[3];
+volatile uint8_t ovl_am[OVL_N], ovl_k[OVL_N - 16];
+#define p_on ovl_on[LV_ANY]
+#define p_amt ovl_am
+#else
+static volatile uint32_t p_on;
 static volatile uint8_t p_amt[OVL_N];
+#endif
+static volatile uint32_t p_rate, p_sweep, p_ret;
+static float rise_tr;                    /* (0.9.95: RISE's place in its sweep, 0..1: RETURN takes it back down) */
 static float env[OVL_N];                 /* each one's fade, 0..1 */
 static uint32_t held[OVL_N];             /* samples since it came on (the sweeps) */
 static int16_t *line, *line_buf;          /* (line: this pass's, the buffer or none; 0.9.50) */
@@ -82,6 +92,16 @@ BRK_COLD void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_
     p_on = on;
 }
 
+#if LB_FX2
+BRK_COLD void ovl_set2(uint32_t brk, uint32_t kick, const uint8_t *k3)
+{
+    uint32_t i;
+    for (i = 0; i < OVL_N - 16u; i++)
+        ovl_k[i] = k3[i] & 3u;
+    ovl_on[LV_BREAK] = brk;
+    ovl_on[LV_KICK] = kick;
+}
+#endif
 uint32_t ovl_sounding(void) { return sounding; }
 
 static float tap(uint32_t ch, float d)   /* the delay line, d samples back (linear between two) */
@@ -175,11 +195,66 @@ __attribute__((noinline)) static float ov_smash(float *l, float *r, uint32_t i0,
     return ev;
 }
 
+#if LB_FX2
+/* ---- THE SECOND SIXTEEN's, those made here (ovl2.h: O2_MIX, O2_MEM). Each a function of its own, never inlined (its registers its own), over samples
+ * [i0, i1) of l and r in place: the block, or 32 samples at a time while JET is heard. It returns its fade where it ends. Its state is static, near it,
+ * and starts again when t is 0. One effect runs in one pass a block, the break's, the kick's or the whole mix's (its TAKES) */
+typedef struct {
+    float *l, *r;
+    uint32_t i0, i1, t;                  /* t: samples since it came on, at i0 (0: just now); it goes on while it fades out */
+    float ev, dr, a;                     /* its fade at i0, dr by a sample (5 ms, in or out); AMOUNT 0..1 */
+    float beat, inv, spb;                /* sample i's place, in beats (0 to 256): beat + i * inv, on the engine's steps to the sample (the first
+                                          * sixteen's grid is a block ahead of them: ovl_process); samples a beat */
+    uint32_t k3;                         /* its K3, 0 to 3: RATE, 1 << k3 of them a beat; SWEEP, 1 << k3 beats */
+    int16_t *mem;                        /* O2_MEM: the memory, its alone while it sounds, as the one before left it */
+} ov2_t;
+
+/* THE MEMORY of those that keep the sound (O2_MEM): one of them at a time, the one pressed last; another still held comes back, from its start, once that
+ * one is let go. Each waits for the one before to have faded out (5 ms) */
+#define OV2_MEM 5512u                    /* (values: half a beat at 22 kHz from 120 BPM up. 11 KB of SRAM; none without such an effect) */
+static int16_t ov2_mem[OVL_KEEP ? OV2_MEM : 1u];
+static uint32_t ov2_one(uint32_t on)     /* (on: every effect's; back: without those of these that wait) */
+{
+    static uint32_t was, who;
+    uint32_t k, m = on & OVL_KEEP, p = m & ~was;
+    was = m;
+    if (!p && !(m >> who & 1u))          /* (none pressed now, the one heard let go: another still held) */
+        p = m;
+    for (k = 16u; k < OVL_N; k++)
+        who = p >> k & 1u ? k : who;
+    for (k = 16u; k < OVL_N; k++)
+        if (OVL_KEEP >> k & 1u && k != who && env[k] > 0.0f)
+            m = 0u;
+    return (on & ~OVL_KEEP) | (m & 1u << who);
+}
+
+#define OV2_CASE(id, name, lab, amt, takes, k3, made, place, run) case id: return run;
+static float ov2_run(uint32_t k, const ov2_t *o)
+{
+    (void)o;
+    switch (k) {
+    OVL2_LIST(OV2_CASE)
+    default: return 0.0f;
+    }
+}
+/* the order those that sound together go in, PLACE by number: OCTAVE before them all, SMASH after DIST and before what cuts the level, the first
+ * sixteen by number else */
+#define OV2_RANK(id, name, lab, amt, takes, k3, made, place, run) , place
+static const uint8_t OV_RANK[OVL_N] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 5, 65, 150 OVL2_LIST(OV2_RANK)};
+#endif
+
+#define OV_LAST (OVL_HERE >> 16 ? OVL_N : 16u)   /* (none past the first sixteen made here: their loops as before) */
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask)
 {
-    uint32_t on = p_on & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
-    uint8_t ak[OVL_N];
-    float amt[OVL_N], div = (float)(1u << rate), sweep_n = (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
+#if LB_FX2
+    const uint32_t p_live = OVL_KEEP ? ov2_one(p_on) : p_on;
+    mask &= OVL_HERE;
+#else
+#define p_live p_on
+#endif
+    uint32_t on = p_live & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
+    uint8_t ak[OV_LAST];
+    float amt[OV_LAST], div = (float)(1u << rate), sweep_n = (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
     svc_t c_dive, c_rise, c_radio, c_lcut;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
     own = !(MFX_OVOFF >> 12 & 1) && (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
@@ -196,7 +271,7 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                 rise_tr = 0.0f;
         }
     }
-    for (k = 0; k < OVL_N; k++) {
+    for (k = 0; k < OV_LAST; k++) {
         amt[k] = (float)p_amt[k] * 0.01f;
         if (!(mask >> k & 1u))
             continue;
@@ -207,9 +282,14 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
     }
     sounding = (sounding & ~mask) | act;
     line = own ? line_buf : 0;           /* (another pass has it: this one leaves it alone) */
-    for (k = 0; k < OVL_N; k++)          /* (16 Dec 2026: the effects on, in their order: the sample's loop over
+    for (k = 0; k < OV_LAST; k++)          /* (16 Dec 2026: the effects on, in their order: the sample's loop over
                                           * these alone, not over the sixteen; the same sums in the same order) */
         if ((act >> k) & 1u) {
+#if LB_FX2
+            for (j = na++; j && OV_RANK[ak[j - 1u]] > OV_RANK[k]; j--)
+                ak[j] = ak[j - 1u];
+            ak[j] = (uint8_t)k;
+#else
             if (k == OV_OCT || k == OV_SMASH) {   /* (OCTAVE before all of them, SMASH after DIST and before what cuts the level: below) */
                 j = k == OV_OCT ? 0u : na;
                 while (k == OV_SMASH && j && ak[j - 1u] > OV_DIST && ak[j - 1u] != OV_OCT)
@@ -219,6 +299,7 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
                 ak[j] = (uint8_t)k;
             } else
                 ak[na++] = (uint8_t)k;
+#endif
             if (k == OV_OCT && !held[k]) {   /* (just on: it starts from what comes in now) */
                 oc_d[0] = oc_d[1] = oc_f = 0.0f;
                 oc_at = -1.0f;
@@ -275,6 +356,13 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
             held[k] += i1 - i0;
             if (MFX_OVOFF >> k & 1u)
                 continue;
+#if LB_FX2
+            if (OVL_HERE >> 16 && k > OV_LCUT) {
+                const float b0 = beat - (float)n * inv;   /* (app_render's beat is where the block ends; stopped, a clock of its own) */
+                ov2_t o = {l, r, i0, i1, held[k] - (i1 - i0), ev, dr, a, b0 < 0.0f ? b0 + 256.0f : b0, inv, spb, ovl_k3(k), ov2_mem};
+                ev = ov2_run(k, &o);
+            } else
+#endif
             if (k <= OV_RADIO && (MFX_OVOFF & 7u) != 7u)           /* (the filters: their states in locals, a function of their own) */
                 ev = ov_flt(k, sv[k], k == OV_DIVE ? &c_dive : k == OV_RISE ? &c_rise : &c_radio, l, r, i0, i1, ev, dr, a);
             else if (k == OV_LCUT)

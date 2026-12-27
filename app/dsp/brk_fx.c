@@ -378,6 +378,22 @@ static struct {
  * coefficient, 0 none), width, ducking */
 typedef struct { float time, fb, tone, ret, lc, width, duck; } dl_c_t;
 
+#if LB_FX2
+static volatile uint32_t dl_lent;        /* (26 Dec 2026, keep.c on the same line while the delay sleeps) 1 its last block, fading; 2 keep.c plays on
+                                          * it: the delay hears nothing, says nothing */
+static uint32_t dl_dirty;                /* (keep.c has heard on it since: emptied before the delay wakes) */
+static float dl_rg = 1.0f;               /* (that fade) */
+BRK_INL void dl_empty(void)              /* the delay wakes: nothing of what keep.c heard there (once: 24,224 zeros, a few hundredths of a block) */
+{
+    uint32_t i;
+    if (!dl_dirty)
+        return;
+    dl_dirty = 0u;
+    for (i = 0; i < (MFX_DUBMONO ? dub_n : 2u * dub_n); i++)
+        dub_buf[i] = 0;
+    dl.lp_l = dl.lp_r = dl.y_l = dl.y_r = dl.yo_l = dl.yo_r = dl.lcz = dl.in_prev = 0.0f;
+}
+#endif
 BRK_INL float dl_read(uint32_t ch, float d)   /* d frames back, linear */
 {
     float r = (float)dub_w - d, t;
@@ -431,8 +447,14 @@ BRK_INL void dl_tick(const dl_c_t *c, float x, float *yl, float *yr)
     dub_buf[2u * dub_w] = (int16_t)(soft(x + or_ * c->fb) * 32000.0f);
     dub_buf[2u * dub_w + 1u] = (int16_t)(soft(dl.lp_l) * 32000.0f);
     dub_w = (dub_w + 1u) % dub_n;
+#if LB_FX2
+    dl_rg += ((dl_lent ? 0.0f : 1.0f) - dl_rg) * 0.1f;   /* (its last block: quiet in 1 ms, -115 dB at its end) */
+    *yl = dl.lp_l * dl_rg;
+    *yr = dl.lp_r * dl_rg;
+#else
     *yl = dl.lp_l;
     *yr = dl.lp_r;
+#endif
 }
 #endif
 
@@ -581,6 +603,26 @@ BRK_COLD void brk_fx_defaults(brk_fx_t *p)
     p->dub_mix = 0.6f;
 }
 
+#if LB_FX2
+BRK_COLD uint32_t brk_fx_line_busy(void)
+{
+    uint32_t k, on = dub_idle < 4u * dub_n;
+    for (k = 0; k < BRK_FX_SLOTS; k++)
+        on |= p_fx.slot[k].type == FXT_DELAY && p_fx.slot[k].on;
+    on = on && dl_lent < 2u;
+    dl_dirty |= !on;
+    return on;
+}
+BRK_COLD void brk_fx_line_lend(uint32_t on)   /* (the render, first thing in a block) */
+{
+    if (on)
+        dl_lent = brk_fx_line_busy() && !dl_lent ? 1u : 2u;
+    else if (dl_lent) {                  /* (back: empty, asleep till something is thrown into it) */
+        dl_lent = 0u;
+        dub_idle = 4u * dub_n;
+    }
+}
+#endif
 BRK_COLD void brk_fx_delay_buffer(int16_t *buf, uint32_t n)
 {
     uint32_t i;
@@ -1149,6 +1191,9 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
             c->on = 0u;
             break;
         }
+#if LB_FX2
+        dl_empty();
+#endif
         dl_taken = 1;
         dl_settings(&dl_slot_c, (uint32_t)(p0 * (float)(BRK_DLY_DIVS - 1u) + 0.5f), p1 * 0.95f, p2, 1.0f);
         dl_slot_c.width = x0;
@@ -1690,6 +1735,9 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
             if (dub_n && !dl_taken && (thr != 0.0f || dub_idle < 4u * dub_n)) {   /* the delay after the chain: the
                                           * throws in, the echoes at the pad's mix (LOAF BREAKER, 0.226: at rest once
                                           * nothing has gone in or come out for twice its line) */
+#if LB_FX2
+                dl_empty();
+#endif
                 dl_run(&q->dub_c, thr, &el, &er);
                 dub_idle = thr != 0.0f || brk_fabsf(el) + brk_fabsf(er) > 1e-5f ? 0u : dub_idle + 1u;
                 el *= q->dub_c.ret;
@@ -1782,6 +1830,9 @@ void brk_fx_process(const float *in, const float *thru, const float *echo, const
         dl_settings(&dub_c, DUB_DIV_DLY[fx.dub_div % BRK_DUB_DIVS], fx.dub_fb, fx.dub_tone,
                     brk_clampf(fx.dub_mix, 0.0f, 1.0f));
     rv_taken = dl_taken = 0;
+#if LB_FX2
+    dl_taken = dl_lent > 1u;             /* (its line is keep.c's) */
+#endif
     for (k = 0; k < BRK_FX_SLOTS; k++) { /* the chain's settings, once a block (each modulated first) */
         brk_fxx_t xx;
         fxx_get(k, fx.slot[k].type < BRK_NFXT ? fx.slot[k].type : FXT_EMPTY, &xx);

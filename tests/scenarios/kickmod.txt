@@ -7,9 +7,7 @@ wait 4500
 kset src.sub 1
 kset src.col 50
 wait 200
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto MOD
 wait 300

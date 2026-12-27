@@ -2,6 +2,41 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE SEVENTEEN LIVE EFFECTS OF THE CUSTOM BLACK** (27 Dec 2026, `LB_FX2` and `LB_TRK`, app/lb_custom.h; in the simulator alone, heard by no ear; what a player is told: custom.md). Sixteen are ARP's effects 16 to 31 (EFFECTS 2's white keys 1 to 16, and any black key set to
+  ARP); the seventeenth is a black key's function, TRK. K1 AMOUNT, K2 TAKES, K3 below, K4 LATCH
+  (EFFECTS 2's white keys: one LATCH for the page, its own, OFF to start; a black key its own. RUSH, BACKSPIN, MUTE ALL play once a press, latched or not: custom.md, *Repaired after three attacks*).
+
+  | key | name, label | what it does | starts | K3 | made in |
+  |---|---|---|---|---|---|
+  | 1 | REPEAT, RPT | the piece just played goes round | 100 ALL | RATE 1/8 | keep.c |
+  | 2 | RUSH, RUSH | repeats faster and faster up to the bar's end, the lows out | 50 ALL | BARS 1 BAR | keep.c |
+  | 3 | ROLL UP, RLUP | a roll that climbs, a semitone a repeat at 50 | 50 ALL | RATE 1/16 | keep.c |
+  | 4 | DOUBLE, DBL | twice as fast, or four times | 100 ALL | TIMES X2 (two places) | keep.c |
+  | 5 | HALF ALL, HLFA | half speed, kick and break | 100 ALL | HALVES 1/2 BAR | keep.c |
+  | 6 | STRETCH, STR | an old sampler's grains, the pitch kept | 100 ALL | FINE 1/32 | keep.c |
+  | 7 | SCRATCH, SCRA | the record back and forth | 50 ALL | RATE 1/4 | keep.c |
+  | 8 | BACKSPIN, SPIN | the record thrown backwards, once a press | 100 ALL | none | keep.c |
+  | 9 | ECHO OUT, ECHO | what plays is cut, its echo goes on, the lows out (130 Hz) | 50 ALL | RATE 1/4 | keep.c |
+  | 10 | MUTE ALL, MUTE | silence up to K3's line | 100 ALL | BARS 1 BAR | keep.c |
+  | 11 | SWAP, SWAP | the kick and the break take turns | 100 ALL | HALVES 1/4 BAR | app.c, fx2_hits.h |
+  | 12 | DUB ALL, DUBA | one hit thrown in the echo, the kick cut to a 16th while held | 50 ALL | DUBS 1/8 (3/16 1/8 1/12 1/16) | keep.c |
+  | 13 | REV TAIL, RVT | the kick's tail sucked back into the next hit | 100 KICK | HALVES 1/4 BAR | keep.c |
+  | 14 | TAIL CUT, TCUT | short, dry kicks: now, or little by little | 40 KICK | OVER NOW | brk.c, fx2_hits.h |
+  | 15 | CLIMB, CLMB | each kick a step higher, or lower | 100 KICK, always | STEP +2 | fx2_hits.h |
+  | 16 | SUB DROP, SDRP | the sub falls or rises, one octave or two, home on the 1 | 100 KICK, always | WAY DOWN 1 | fx2_hits.h |
+  | a black key | TRICK, TRK, its label the trick's (words.c TK_LAB) | one of TRICKS' eighteen on the break | HELD, START 1/16 | the trick's own | brk.c tk_*, ui/tricks.c |
+
+  - *TRK* (app.c `BKF_TRK`, the last number before BKF_N: **dev's next function takes the number after it**, or a save of the BLACK would read one as the other): cell 37 of KEYS, K4 EFFECT there; plain, SEL + and REC +, never OCT- OCT+ (a tap only). Held: EFFECT, its own setting (LENGTH,
+    PIECE, SPEED, PITCH; none for DUB), START, PLAYS HELD ONCE LATCH. New: black key j as TRICKS' white key j, but HELD. One choice a key for its three layers, as an ARP key its effect. ui/tricks.c counts them 16 + j after the page's sixteen (`TS_BK`, `tkk_*`); the engine's word has the key in
+    bits 20-23 and 31. It lets go when the layout or the function changes (`tkk_off`); a latched one plays on through the pages, STOP ends it.
+  - *Saved*: TRK: kx2's rsv4[14], selrec, rsv3, sixteen bytes in a row that no firmware reads now (0.9.54's KITS, 0.9.92's REC key) and that every SAVE and backup keeps: 11 bits a key, ((effect - 1) * 5 + setting) * 18 + START * 3 + PLAYS, then the tag 0x5A in the last seven bits;
+    without it, or with a number that can't be, the key starts as new. The sixteen: `kx2.wk`'s row WK_SPLIT (custom.md). Nothing in set2, no new magic.
+  - *Such a save in the public firmware* (tried, 27 Dec 2026, simulator to simulator by `flash_dump`, both ways): a plain key on TRK is CHOPPAH's key of that place (key 1 R8, key 5 FRZ), one on SEL + or REC + does its own; an ARP key past 15 plays the effect of the same white key on
+    EFFECTS (SUB DROP: LOW CUT). Saved there and back in the BLACK: each trick and each effect as they were.
+  - *Held, their picture* (pads.c `fx_bar`, `fx_bar_of`, FP_*): one bar, a white line on it: the pieces that go round, the way through the record (BACKSPIN, SCRATCH, STRETCH, HALF ALL), the pitch (CLIMB, SUB DROP, PITCH RISE), what is cut left dark (MUTE ALL, TAIL CUT, GATE CHOP), the playhead; its
+    name left, K3's word right. A new line of ovl2.h needs its own in `fx_bar_of`. It costs a frame what REV's does (callgrind over 1.5 s held: 15.7 to 17.4 million instructions against REV's 15.9).
+    Over on its 1 with the finger still down, the bar as it plays and OVER (words.c `OV_OVER`), the key dark.
+  - Scenarios arpfx2, arpheard, arpover, trickkey (tests/ci_custom.txt).
 - **X2 X4 TRI LAST AS LONG AS THEY ARE HELD, ON A NEW FM-1** (26 Dec 2026, VERSION 18, FLEXOR: "Par défaut, le kick x2, x4 et le triolet ne sont pas en latch ... On appuie et quand on lâche, ça désactive"): VERSION 12's `set.half_mt_off = 4`
   (KIL a switch) had made the three switches too; factory.c 0x3C. KIL stays a switch in the public version. A saved FM-1 keeps its own (K1 LATCH, the key held). Scenario x2held.
 - **REVERSE'S ARROWS HAVE NO BLACK BOX** (26 Dec 2026, VERSION 18, FLEXOR: "un gros carré noir tout moche ... du blanc un petit peu détouré"): pads.c, two larger white chevrons with a dark edge of 2, on the wave. No other effect's picture had one (VINYL
@@ -13,6 +48,8 @@
   RESET; a kick saved with its own four keeps them; the CUSTOMs keep FLEXOR's. A firmware of before reads 255 as the knob's own.
 - **FLEXOR'S OWN LAYOUT LIVES IN THE CUSTOM, AND SIMPLE COMES FIRST** (26 Dec 2026): "moi, dans la custom, je vais me faire un layout qui sera que dans la custom, qui sera mon layout de base, qui va évoluer"; "pour l'instant, un layout simple vaut mieux que trop de
   layout compliqués. Donc aller droit au but et l'affiner plus tard". No third layout, no layers written for the player, until they say.
+- **An ARP key's effect may go past 15 in the CUSTOM BLACK** (26 Dec 2026, `LB_FX2`, custom.md, *ARP's second sixteen*): read it with `arpk_fx(j)`, the one touched last with `ovl_last`, an AMOUNT with `ov_amt(e)`, never a nibble by itself; write with `arpk_set_fx`,
+  `ovl_last_put`, `ov_amt_put` (app/ui/ovl2.c; without the switch they are the bytes of before).
 - **X2 X4 TRI LEFT ARP'S EFFECTS** (26 Dec 2026, FLEXOR: "il ne faut plus qu'ils soient dans les ARP FX et qu'ils soient remplacés par 3 ARP FX différents"; no second page: "la place c'est quelque chose donc ... on va affiner la première"): white keys 14-16 are OCTAVE,
   SMASH, LOW CUT (mix-fx.md). Black keys still. ARPR_TAG 0x7E; a save of before (0x7D): an ARP key that had one is that function's own key from the first start, on each layer that had it (ovl.c `ovl_kick_out`; scenario keysloaf's end, `arpold`), a MOTION's not looked at
   ("dans une motion, on s'en fout").

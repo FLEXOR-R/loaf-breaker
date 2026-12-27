@@ -33,7 +33,11 @@ enum { R_PF, R_KK, R_ST,
        R_SQ, R_KQ = R_SQ + 6, R_DP, R_CN,                        /* SEQ: PATTERN, KICK SNARE HAT CLAP BREAK alone, KICK KEYS; ENV: DROP CHAIN */
        R_FX, R_SP = R_FX + 4,                                    /* FX: the four slots, SPACE */
        R_LV, R_BX, R_DK, R_CR, R_MA,                             /* LFO: LEVELS BRK MIX DUCK CROSS MASTER */
-       R_OV, R_KY, R_KN, R_MO,                                   /* ARP: EFFECTS KEYS KNOBS MOTION */
+       R_OV,
+#if LB_FX2
+       R_OV2,                                                    /* (the CUSTOM BLACK: EFFECTS 2, the same door's second part) */
+#endif
+       R_KY, R_KN, R_MO,                                         /* ARP: EFFECTS KEYS KNOBS MOTION */
        R_SY, R_SU, R_SC, R_RS, ROWS };                           /* GLO: SYNC SETUP SCREEN RESET */
 /* the twenty-one doors, by who fills them (SPEC 11.4) */
 enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM, KICKS, BRK SEQ, PATTERN, KICK KEYS, DROP, CHAIN */

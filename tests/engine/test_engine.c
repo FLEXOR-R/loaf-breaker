@@ -3386,7 +3386,7 @@ static void ovl_run(uint32_t on, uint32_t from, uint32_t n, float hz, float *pea
     for (i = from; i < from + n; i += BLOCK) {
         for (j = 0; j < BLOCK; j++)
             l[j] = r[j] = ovl_tone(i + j, hz) + 0.2f * ovl_tone(i + j, 97.0f);
-        ovl_process(l, r, BLOCK, (float)i / spb, spb, 0xFFFFu);
+        ovl_process(l, r, BLOCK, (float)i / spb, spb, OVL_ALL);
         for (j = 0; j < BLOCK; j++) {
             float d = ovl_tone(i + j, hz) + 0.2f * ovl_tone(i + j, 97.0f);
             if (i + j >= from + n / 2u) {    /* the second half: past the fade and the sweep */
@@ -3408,11 +3408,50 @@ static void test_ovl(void)
     ovl_run(0u, 0u, 22050u, 2000.0f, &dry, &df);
     CHECK(df < 1e-6f && ovl_sounding() == 0u, "OVERLAY: nothing on, the sound passes as it is (%.6f off)", df);
     for (k = 0; k < OVL_N; k++) {
+        if (!(OVL_HERE >> k & 1u) || !OVL_NAME[k])   /* (LB_FX2: one made in brk.c or kick.c, an empty place) */
+            continue;
         ovl_init(ovl_buf);
         ovl_run(1u << k, 0u, 44100u, 2000.0f, &pk, &df);
         CHECK(pk < 1.5f, "OVERLAY %s: bounded (peak %.2f)", OVL_NAME[k], pk);
         CHECK(df > 0.01f, "OVERLAY %s: audible (%.4f off the dry sound)", OVL_NAME[k], df);
+#if LB_FX2
+        if (k > OV_LCUT) {               /* (its K3 at each of its four) */
+            uint8_t k3[OVL_N - 16];
+            uint32_t v;
+            for (v = 1u; v < 4u; v++) {
+                memset(k3, (int)v, sizeof k3);
+                ovl_set2(0u, 0u, k3);
+                ovl_init(ovl_buf);
+                ovl_run(1u << k, 0u, 44100u, 2000.0f, &pk, &df);
+                CHECK(pk < 1.5f, "OVERLAY %s: bounded with its K3 at %u (peak %.2f)", OVL_NAME[k], v, pk);
+            }
+            memset(k3, 0, sizeof k3);
+            ovl_set2(0u, 0u, k3);
+        }
+#endif
     }
+#if LB_FX2
+    {                                    /* those with the memory: one at a time, the one pressed last; the one before comes back */
+        uint32_t a = 0u, b = 0u;
+        for (k = 16u; k < OVL_N; k++)
+            if (OVL_KEEP >> k & 1u) {
+                a = b;
+                b = 1u << k;
+            }
+        if (a) {
+            uint32_t s1, s2, s3;
+            ovl_init(ovl_buf);
+            ovl_run(a, 0u, 8u * BLOCK, 2000.0f, &pk, &df);
+            s1 = ovl_sounding();
+            ovl_run(a | b, 8u * BLOCK, 8u * BLOCK, 2000.0f, &pk, &df);
+            s2 = ovl_sounding();
+            ovl_run(a, 16u * BLOCK, 8u * BLOCK, 2000.0f, &pk, &df);
+            s3 = ovl_sounding();
+            CHECK(s1 == a && s2 == b && s3 == a, "OVERLAY: the memory's, one at a time (%x %x %x, of %x and %x)", s1, s2, s3, a, b);
+            ovl_run(0u, 24u * BLOCK, 8u * BLOCK, 2000.0f, &pk, &df);
+        }
+    }
+#endif
     ovl_init(ovl_buf);
     ovl_run(1u << OV_LCUT, 0u, 22050u, 40.0f, &pk, &df);   /* (26 Dec 2026: a 40 Hz tone and the 97 Hz one under it) */
     CHECK(pk < 0.06f, "OVERLAY LOW CUT: the lows gone (peak %.3f of ~0.48)", pk);
@@ -3426,7 +3465,7 @@ static void test_ovl(void)
             ovl_set(i >= 4410u ? 1u << OV_OCT : 0u, amt, 2u, 0u);
             for (j = 0; j < BLOCK; j++)
                 l[j] = r[j] = 0.4f * sinf(6.2831853f * 1000.0f * (float)(i + j) / (float)BRK_SR);
-            ovl_process(l, r, BLOCK, (float)i / spb, spb, 0xFFFFu);
+            ovl_process(l, r, BLOCK, (float)i / spb, spb, OVL_ALL);
             for (j = 0; j < BLOCK; j++) {
                 if (i + j)
                     jump = fabsf(l[j] - was) > jump ? fabsf(l[j] - was) : jump;

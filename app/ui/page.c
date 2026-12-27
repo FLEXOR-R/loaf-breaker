@@ -44,6 +44,9 @@ static const row_t ROW[ROWS + 1u] = {
     [R_CR] = {T_CROSS, B_LFO, 0, D_MIX, 3, 1, LY_WAVE, 50},
     [R_MA] = {T_MASTER, B_LFO, 0, D_MIX, 4, 1, LY_WAVE, 50},
     [R_OV] = {T_EFFECTS, B_ARP, 0, D_OV, 0, 1, LY_WAVE, 200},
+#if LB_FX2
+    [R_OV2] = {T_EFFECTS2, B_ARP, 0, D_OV, 1, 1, LY_WAVE, 200},
+#endif
     [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_W20, 200},      /* PLAIN, SEL +, REC + */
     [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_W20, 200},    /* SEL +, REC +, HOME K4 */
     [R_MO] = {T_MOTION, B_ARP, 0, D_MO, 0, 2, LY_WAVE, 200},   /* MOTION, SETTINGS */
@@ -123,6 +126,9 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_MA, 4, PG_MIX, AT_(mpage), 4, AT_NO, 0},          /* (FILTERS; ROUTING with LEVELS) */
     {R_LV, 0, PG_MIX, AT_(mpage), 1, AT_NO, 0},
     {R_OV, 0, PG_OVL, AT_(opage), 0, AT_NO, 0},
+#if LB_FX2
+    {R_OV2, 1, PG_OVL, AT_(opage), 9, AT_NO, 0},
+#endif
     {R_KY, 0, PG_OVL, AT_(opage), 1, AT_NO, 0},
     {R_KY, 1, PG_OVL, AT_(opage), 2, AT_NO, 0},
     {R_KY, 2, PG_OVL, AT_(opage), 7, AT_NO, 0},

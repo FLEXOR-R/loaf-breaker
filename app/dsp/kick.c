@@ -3079,6 +3079,9 @@ BRK_COLD void kick_init(void)
     kick_gone();
     hits_seen = p_hits;
 }
+#if LB_FX2
+#include "fx2_kick.h"
+#endif
 void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 {
     kick_t k = *(const kick_t *)&p_k;
@@ -3137,6 +3140,9 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
     lv.on = 1u;
 #endif
     kc_make(&k, &c, p_syn, &lab, p_spb);
+#if LB_FX2
+    kf_const(&c);
+#endif
 #if LB_KM2
     c.ck = ck;
     if (kv.pmh != c.pmd)                 /* MOTEUR 2: punch (another mode picked, or its key off: this hit's is over) */
@@ -3159,6 +3165,10 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
         c2.g_len = 0u;
 #if LB_KM2
         c2.tm = TN_OFF;                  /* MOTEUR 2: subtorn: the tail kick's alone */
+#endif
+#if LB_FX2
+        if (kf_cut > 0.0f)               /* (TAIL CUT: the attack too, when it is shorter still) */
+            kf_const(&c2);
 #endif
         c2.vol = c.vol;                  /* (at the kick's volume) */
 #if LB_KM2

@@ -82,4 +82,10 @@
 #else
 #define LB_TRICKS 0
 #endif
+#ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
+                                          * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
+                                          * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
+#define LB_FX2 0
+#endif
+#define LB_TRK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) TRK: a black key plays one of TRICKS' eighteen (app.c BKF_TRK, ui/tricks.c tkk_*) */
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

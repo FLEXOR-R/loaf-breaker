@@ -405,3 +405,9 @@ uint32_t kick_crack(const float *brk, float *out, uint32_t n, const uint16_t *at
 #define KICK_PIC_OCT 7.0f
 void kick_pic_note(uint8_t *hz);
 #endif
+
+#if LB_FX2
+void kick_held(float cut, float bend);   /* (dsp/fx2_kick.h) */
+void kick_bend(float f);
+uint32_t kick_rings(void);
+#endif

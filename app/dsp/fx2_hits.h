@@ -1,0 +1,226 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* ARP's second sixteen, those on the kick's hits and what they ask of its voice (LB_FX2): SWAP, TAIL CUT, CLIMB, SUB DROP. (Part of app.c, before
+ * app_render) */
+typedef struct { uint32_t need, t, len; } kx_land_t;   /* what ends on a 1: how many 1s to go, the samples since it began, till it ends */
+static struct {
+    uint32_t ix, h, gap, run;                 /* the last 16th begun; the samples since the last kick, those between it and the one before, how many short ones on end */
+    float f;                             /* CLIMB: the last kick's factor */
+    uint32_t up;                         /* .. its steps */
+    uint8_t cw, dw, tw, tk, tdone;       /* CLIMB, SUB DROP, TAIL CUT held the block before; TAIL CUT's K3 as it counts, it is over */
+    uint8_t one, shut, done, late, k, amt;   /* SUB DROP: its kick sounds; quiet till the next kick; over till it is pressed again; begun in a tail; its K3, its AMOUNT + 1 */
+    uint32_t miss;                       /* .. the samples since the last kick it kept back, */
+    float mpm;                           /* .. and that one's note */
+    uint32_t r, at;                      /* .. the samples since it bends; where the next kick begins in this block (APP_BLOCK: not in it) */
+    kx_land_t dl, tl;                    /* SUB DROP's end, TAIL CUT's */
+    float g, lv, z1, z2, px, py, df;     /* its low-pass; the last sample in, out; what is left of the jump at the next kick */
+} kx = {.h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
+/* bars bars from the one playing (its last 16th: the next one: an early finger) */
+static void kx_land(kx_land_t *l, uint32_t bars, float spb)
+{
+    l->need = bars + (kx.ix > 14u);
+    l->len = (uint32_t)(spb * 0.25f * (float)(16u * l->need - kx.ix));
+    l->t = 0u;
+}
+/* a block more; one: the 1 is in it: 1 when it ends there (or when no 1 comes: stopped) */
+static uint32_t kx_landed(kx_land_t *l, uint32_t one, float spb)
+{
+    l->need -= one && l->need;
+    return !l->need || (float)l->t > (float)l->len + spb;
+}
+/* the kicks of this block (at, their notes pm), before the voice makes them: how many are left. kil: KIL holds the kicks */
+static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint32_t n, uint32_t m, float spb, uint32_t kil)
+{
+    static uint32_t seen;
+    uint32_t c = ovl_live(OV_CLIMB, LV_KICK), d = ovl_live(OV_SDROP, LV_KICK), a = ovl_live(OV_TCUT, LV_ANY), k, i, one = 0u,
+             hand = kick_hits() != seen;
+    float cut = 0.0f, u;
+#ifdef LX_FOLLOW
+    if (ovl_live(OV_FOLLOW, LV_KICK) && !kick_hold) {   /* the break's own kicks in the pattern's place */
+        uint16_t o[8];
+        uint8_t r[8];
+        uint32_t h = brk_hit_events(o, r, 8u);
+        for (i = n = 0u; i < h; i++)
+            if ((r[i] & 3u) == 1u) {
+                at[n] = o[i];
+                pm[n++] = 1.0f;
+            }
+    }
+#endif
+    seen = kick_hits();
+    for (i = 0u; i < kp_ne; i++) {
+        kx.ix = kp_ix[i] & 15u;
+        one |= !kx.ix;                   /* (the 1 is in this block) */
+    }
+    /* SUB DROP: one kick, its tail held and bent, no other till it lands, on the 1 after its bars (latched: till it is let go). Pressed just after a
+     * kick: that one. KIL ends it. Let go a little late on a beat: that beat's kick, kept back, comes at once, or there was none before the next */
+    if (!d)
+        kx.done = 0u;
+    if (kx.one) {
+        if (kil || (d && kx_landed(&kx.dl, one, spb) && !(ov_stay >> OV_SDROP & 1u)))
+            kx.done = 1u;                /* (landed: the kick of the 1 is the pattern's) */
+        else if (d) {
+            for (i = 0u; i < n; i++)
+                kx.miss = 0u - at[i], kx.mpm = pm[i];
+            n = 0u;
+        } else if (!n && !hand && (float)kx.miss < 0.4f * spb) {
+            at[0] = 0u;
+            pm[0] = kx.mpm;
+            n = 1u;
+        }
+        if (kx.done || (!d && (n || hand))) {   /* (let go: it stays till the next kick, its own or a hand's) */
+            kx.one = 0u;
+            kx.shut = 1u;
+        }
+    } else if (d && !kx.done && !kil && (n || (!kx.dw && !kx.shut && (float)kx.h < 0.2f * spb && kick_rings()))) {
+        kx.late = !n;
+        kx.k = (uint8_t)ovl_k3(OV_SDROP);
+        kx_land(&kx.dl, 1u + (kx.k & 1u), spb);
+        kx.r = 0u;
+        kx.one = 1u;
+        n = n != 0u;
+    }
+    kx.miss = !kx.one || (kx.miss > 1u << 20 && kx.miss < 1u << 30) ? 1u << 20 : kx.miss + m;
+    kx.dw = d != 0u;
+    kx.at = hand ? 0u : n ? at[0] : APP_BLOCK;
+    /* CLIMB: each kick a step from the last (K3), two octaves up at most, one down; AMOUNT how much of all that. Pressed just after a kick: that one is the
+     * first; let go: the kick that sounds goes home, so the 1 is in tune */
+    if (hand)
+        kx.f = 1.0f;
+    k = ovl_k3(OV_CLIMB);
+    for (i = c && !kx.cw && !n && (float)kx.h < 0.2f * spb ? 0u : 1u; i <= n && c; i++) {
+        float s = (float)(++kx.up * (1u + (k & 1u))), top = k & 2u ? 12.0f : 24.0f;
+        s = (s < top ? s : top) * 0.01f * (float)(c - 1u);
+        kx.f = brk_exp2f_c((k & 2u ? -s : s) * (1.0f / 12.0f));
+        if (i)
+            pm[i - 1u] *= kx.f;
+        else
+            kick_bend(kx.f);
+    }
+    if (!c) {
+        if (kx.f != 1.0f)
+            kick_bend(1.0f / kx.f);
+        kx.f = 1.0f;
+        kx.up = 0u;
+    }
+    kx.cw = c != 0u;
+    /* TAIL CUT: at once, or little by little over 1, 2, 4 bars (K3), and over on the 1. How much of it is left: a sixteenth at 100, of a beat, or of a
+     * roll's own gap */
+    k = ovl_k3(OV_TCUT);
+    if (!a)
+        kx.tdone = 0u;
+    else if (!kx.tw || k != kx.tk)
+        kx_land(&kx.tl, k ? 1u << k >> 1 : 1u, spb);
+    else if (k && kx_landed(&kx.tl, one, spb) && !(ov_stay >> OV_TCUT & 1u))
+        kx.tdone = 1u;
+    kx.tw = a != 0u;
+    kx.tk = (uint8_t)k;
+    u = !k || kx.tl.t >= kx.tl.len ? 1.0f : (float)kx.tl.t / (float)kx.tl.len;
+    kx.tl.t += m;
+    u = a && !kx.tdone ? brk_exp2f_c(-0.04f * (float)(a - 1u) * u) : 1.0f;
+    ovl_cut = k && kx.tl.need == 1u && kx.ix == 15u && !(ov_stay >> OV_TCUT & 1u) ? 1.0f : u;   /* (the break's slice of the 1 begins before this is asked again) */
+    for (i = 0u; i < n; i++) {
+        kx.gap = kx.h + at[i];
+        kx.run = (float)kx.gap < 0.4f * spb ? kx.run + 1u : 0u;
+        kx.h = 0u - at[i];
+    }
+    kx.h = (hand ? 0u : kx.h) + m;
+    if (ovl_live(OV_TCUT, LV_KICK) && !kx.tdone) {
+        cut = u * 0.8f * (kx.run > (kx.ix ? 0u : 5u) ? (float)kx.gap : spb);   /* (the 1 after a run of 16ths: a beat's) */
+        cut = cut > 500.0f ? cut : 500.0f;
+    }
+    if (ovl_live(OV_THROW, LV_KICK) && (cut <= 0.0f || cut > 0.25f * spb))   /* (DUB ALL: a 16th) */
+        cut = 0.25f * spb;
+    if (kx.one) {                        /* (K3: DOWN 1, 2 bars, UP 1, 2; AMOUNT: how far, two octaves at 100; the bend in over 50 ms: the attack is the kick's) */
+        float w = 0.24f * (float)((kx.amt = d ? (uint8_t)d : kx.amt) - 1u), r = (float)kx.r * (1.0f / 2205.0f);
+        u = 1.0f - (float)kx.dl.t / (float)kx.dl.len;
+        u = u > 0.0f ? u : 0.0f;
+        cut = kx.late ? -2.0f : -1.0f;
+        kick_held(cut, brk_exp2f_c((kx.k & 2u ? w * (1.0f - u) : w * u * u - 4.0f * (1.0f - u)) * (r < 1.0f ? r : 1.0f) * (1.0f / 12.0f)));
+        kx.dl.t += m;
+        kx.r += m;
+    } else
+        kick_held(cut, 1.0f);
+    return n;
+}
+/* SWAP: the kick alone, then the break alone (who 0 the break and the drums, 1 the kick), by K3. The break's turn is brought up near the kick's level, 6 dB
+ * at most: under it, it was a hole */
+static float sw_g[2] = {1.0f, 1.0f}, sw_p, sw_pk;   /* (their gains; the turn, 5 ms ahead, where the next block begins; the break's peak) */
+static float sw_off;                     /* (the beats gone by since STOP) */
+static __attribute__((noinline)) void kx_swap(float *l, float *r, uint32_t m, float beat, float spb, uint32_t who)
+{
+    uint32_t i, a = ovl_live(OV_SWAP, who ? LV_KICK : LV_BREAK);
+    float g = sw_g[who], d = 0.5f * (float)(1u << ovl_k3(OV_SWAP)), p, lo = 1.0f - 0.01f * (float)(a - 1u), up = 1.0f;
+    p = (beat + 256.0f - ((float)m - 220.0f) / spb) * d;   /* (5 ms ahead: open where the beat is) */
+    d /= spb;
+    if (!kp_off)
+        sw_off = 0.0f;
+    else if (sw_off < 4.0f) {            /* (STOP: the turn it was in stays while what sounds dies away, it was chopped) */
+        p = sw_p;
+        d = 0.0f;
+        sw_off += who ? (float)m / spb : 0.0f;
+    }
+    sw_p = p + d * (float)m;
+    if (!a && g == 1.0f) {
+        sw_pk = who ? sw_pk : 0.0f;
+        return;
+    }
+    if (!who) {
+        sw_pk = meter(l, m, sw_pk * 1.0115f);   /* (its peak held a second or so) */
+        up = 0.7f * meter_kick;
+        up = a && ovl_live(OV_SWAP, LV_KICK) && up > sw_pk ? up < 2.0f * sw_pk ? up / sw_pk : 2.0f : 1.0f;
+        up = 1.0f + (up - 1.0f) * (1.0f - lo);
+    }
+    for (i = 0; i < m; i++, p += d) {
+        g += brk_clampf((!a ? 1.0f : ((uint32_t)p & 1u) == who ? lo * lo : up) - g, -1.0f / 220.0f, 1.0f / 220.0f);
+        l[i] *= g;
+        r[i] *= g;
+    }
+    sw_g[who] = g;
+}
+/* the kicks SWAP doesn't let one hear don't push the break down: a bit each of at; *lo the push that is left to them (AMOUNT). Asked before kx_swap */
+static uint32_t kx_duck(const uint16_t *at, uint32_t n, float spb, float *lo)
+{
+    uint32_t i, x = 0u, a = ovl_live(OV_SWAP, LV_KICK);
+    float d = 0.5f * (float)(1u << ovl_k3(OV_SWAP)) / spb;
+    *lo = 1.0f - 0.01f * (float)(a - 1u);
+    *lo *= *lo;
+    for (i = 0; a && i < n; i++)
+        x |= ((uint32_t)(sw_p + (float)at[i] * d) & 1u) << i;
+    return x;
+}
+/* the kick made: SUB DROP's dirt closes as it falls, then it is out; the next kick opens it again on its own sample, what was heard before fading under it
+ * as the voice's own does */
+static __attribute__((noinline)) void kx_out(float *x, uint32_t m)
+{
+    uint32_t i = 0u;
+    float u = (float)kx.dl.t / (float)kx.dl.len, g, o, d;
+    if (kx.one || kx.shut) {
+        uint32_t e = kx.shut && kx.at < m ? kx.at : m;
+        u = u < 1.0f ? 1.0f - u : 0.0f;
+        g = kx.k & 2u ? 1.0f : 0.023f * brk_exp2f_c(6.0f * u);   /* (160 Hz up to 10 kHz) */
+        g = g < 1.0f ? g : 1.0f;
+        o = !kx.shut && u > 0.0f ? 1.0f : 0.0f;
+        d = !kx.shut ? 0.0006f : 0.004f;
+        for (; i < e; i++) {
+            kx.px = x[i];
+            kx.g += (g - kx.g) * 0.03f;
+            kx.lv += (o - kx.lv) * d;
+            kx.z1 += (x[i] - kx.z1) * kx.g;
+            kx.z2 += (kx.z1 - kx.z2) * kx.g;
+            x[i] = kx.py = kx.z2 * kx.lv;
+        }
+        if (e == m)
+            return;
+        kx.shut = 0u;
+        kx.g = kx.lv = 1.0f;
+        kx.df = kx.py - kx.px;
+    }
+    if (kx.df != 0.0f) {
+        for (; i < m; i++) {
+            x[i] += kx.df;
+            kx.df *= 0.985f;
+        }
+        if (brk_absf(kx.df) < 1e-4f)
+            kx.df = 0.0f;
+    }
+}

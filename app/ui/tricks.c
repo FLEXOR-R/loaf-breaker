@@ -23,19 +23,55 @@ static const char *const TS_VAL[5][5] = {{"AUTO", "1/8", "1/4", "1/2", "1 BAR"},
 static const uint8_t TS_MAX[5] = {4u, 4u, 3u, 4u, 4u}, TS_DEF[5] = {0u, 2u, 1u, 2u, 0u};
 static const char *const TS_START[6] = {"1/16", "1/8", "BEAT", "BAR", "BAR END", "BREAK END"};
 static const char *const TS_PLAYS[3] = {"HELD", "ONCE", "LATCH"};
-static uint16_t ts_dn;                   /* the keys down, pressed on this tab, until let go */
+#define TS_BK 16u                        /* (LB_TRK: past the page's sixteen, the black keys set to TRK: 16 + j, 16..26) */
+static uint32_t ts_dn;                   /* the keys down, pressed on this tab, until let go; from TS_BK the TRK black keys */
 static int8_t ts_last, ts_sent = -1, ts_lat = -1, ts_set = -1;   /* the key in hand; the one the engine was given, the latched one, the one whose own
                                           * setting the pads have (-1 none) */
 static uint8_t ts_n;
 
 static uint32_t ts_kind(uint32_t e) { return e < BRK_TK_REV ? 0u : e == BRK_TK_DUB ? 5u : e - BRK_TK_REV + 1u; }   /* (5: no setting of its own) */
-static uint32_t ts_first(uint32_t i) { uint32_t e = TS_FIRST[i & 15u], k = ts_kind(e); return e | (k < 5u ? TS_DEF[k] : 0u) << 5 | 1u << 10; }
+static uint32_t ts_first(uint32_t i) { uint32_t e = TS_FIRST[i & 15u], k = ts_kind(e); return e | (k < 5u ? TS_DEF[k] : 0u) << 5 | (i < TS_BK) << 10; }   /* (ONCE; a black key's: HELD) */
 static uint32_t ts_start(uint32_t c) { return (c >> 8 & 3u) | (c >> 12 & 1u) << 2; }
 static uint32_t ts_plays(uint32_t c) { return c >> 10 & 3u; }
+#if LB_TRK
+/* THE TRK BLACK KEYS (27 Dec 2026, app.c BKF_TRK): each its own trick, one for its three layers, as an ARP key its effect; key j as white key j + 1 of
+ * the page starts, HELD. SAVED in sixteen bytes of kx2 in a row that no firmware reads (rsv4, selrec, rsv3: 0.9.54's KITS, 0.9.92's REC key), kept whole
+ * by every SAVE and the backup: 11 bits a key, ((effect - 1) * 5 + setting) * 18 + START * 3 + PLAYS, then TK_TAG in the last seven */
+#define TK_TAG 0x5Au
+_Static_assert(offsetof(kx2_t, rsv3) == offsetof(kx2_t, rsv4) + 15u && 5u * 18u * (BRK_TK_N - 1u) <= 2048u, "eleven keys of eleven bits and a tag, in a row");
+static uint8_t *tkk_b(void) { return (uint8_t *)&kx2 + offsetof(kx2_t, rsv4); }
+static uint32_t tkk_cfg(uint32_t j)
+{
+    const uint8_t *b = tkk_b(), *p = b + j * 11u / 8u;
+    uint32_t x = (p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16) >> (j * 11u & 7u) & 2047u, e = x / 90u + 1u, v = x / 18u % 5u, s = x / 3u % 6u, k = ts_kind(e);
+    if (b[15] >> 1 != TK_TAG || e >= BRK_TK_N || (k < 5u && v > TS_MAX[k]))
+        return ts_first(TS_BK + j);
+    return e | v << 5 | (s & 3u) << 8 | x % 3u << 10 | s >> 2 << 12;
+}
+static void tkk_put(uint32_t j, uint32_t c)
+{
+    uint32_t a[11], i, t;
+    uint8_t *b = tkk_b();
+    for (i = 0; i < 11u; i++) {
+        t = i == j ? c : tkk_cfg(i);
+        a[i] = (((t & 31u) - 1u) * 5u + (t >> 5 & 7u) % 5u) * 18u + ts_start(t) * 3u + ts_plays(t);
+    }
+    for (i = 0; i < 16u; i++)
+        b[i] = 0u;
+    for (i = 0; i < 121u; i++)
+        b[i >> 3] |= (uint8_t)((a[i / 11u] >> i % 11u & 1u) << (i & 7u));
+    b[15] |= TK_TAG << 1;
+    changed();
+}
+#endif
 static uint32_t ts_cfg(uint32_t i)
 {
     const uint8_t *p = &kx2.rsv[TS_RSV + 1u + (i & 15u) / 2u * 3u];
     uint32_t c = i & 1u ? p[1] >> 4 | (uint32_t)p[2] << 4 : p[0] | (p[1] & 15u) << 8, k = ts_kind(c & 31u);
+#if LB_TRK
+    if (i >= TS_BK)
+        return tkk_cfg(i - TS_BK);
+#endif
     if (kx2.rsv[TS_RSV] == TS_OLD && c == (ts_first(i) & 0x3FFu))
         return ts_first(i);              /* (never turned by a hand: as it starts today) */
     if (kx2.rsv[TS_RSV] == TS_TAG)
@@ -45,6 +81,12 @@ static uint32_t ts_cfg(uint32_t i)
 static void ts_put(uint32_t i, uint32_t c)
 {
     uint32_t a[16], j;
+#if LB_TRK
+    if (i >= TS_BK) {
+        tkk_put(i - TS_BK, c);
+        return;
+    }
+#endif
     for (j = 0; j < 16u; j++)
         a[j] = j == i ? c : ts_cfg(j);
     kx2.rsv[TS_HI] = kx2.rsv[TS_HI + 1u] = 0u;
@@ -88,13 +130,14 @@ static void ts_send(int32_t i)           /* key i to the engine; -1: let go */
         ts_padset();
         ts_n++;
     }
-    brk_trick(i < 0 ? 0u : BRK_TRICK(e, e < BRK_TK_REV ? L[(c >> 5 & 7u) % 5u] : 0u, G[ts_start(c) % 6u], ts_plays(c) == 1u, ts_n) | (uint32_t)i << 20);
+    brk_trick(i < 0 ? 0u : BRK_TRICK(e, e < BRK_TK_REV ? L[(c >> 5 & 7u) % 5u] : 0u, G[ts_start(c) % 6u], ts_plays(c) == 1u, ts_n & 127u) | ((uint32_t)i & 15u) << 20 | (uint32_t)i >> 4 << 31);   /* (its key: bits 20-23, and 31 past the sixteenth) */
 }
+static int32_t ts_who(uint32_t w) { return w ? (int32_t)((w >> 20 & 15u) | w >> 31 << 4) : -1; }
 static int32_t ts_on(int32_t *next)      /* the key heard, the one waiting; -1 none */
 {
     uint32_t n, w = brk_trick_on(&n);
-    *next = n ? (int32_t)(n >> 20 & 15u) : -1;
-    return w ? (int32_t)(w >> 20 & 15u) : -1;
+    *next = ts_who(n);
+    return ts_who(w);
 }
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
@@ -103,11 +146,16 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
     uint32_t i;
     for (i = 0; i < 16u; i++)
         if (!(keys >> WK[i] & 1u))
-            ts_dn &= (uint16_t)~(1u << i);
+            ts_dn &= ~(1u << i);
+#if LB_TRK
+    for (i = 0; i < 11u; i++)
+        if (!(keys >> BK[i] & 1u))
+            ts_dn &= ~((1u << TS_BK) << i);
+#endif
     if (!playing_now())
         ts_lat = -1;                     /* (STOP: the latched one too) */
     if (a >= 0 && !(ts_dn >> a & 1u) && a != ts_lat) {
-        for (a = 15; a >= 0 && !(ts_dn >> a & 1u && ts_plays(ts_cfg((uint32_t)a)) != 2u); a--)
+        for (a = LB_TRK ? 26 : 15; a >= 0 && !(ts_dn >> a & 1u && ts_plays(ts_cfg((uint32_t)a)) != 2u); a--)
             ;
         ts_send(a >= 0 ? a : ts_lat);
     }
@@ -115,7 +163,7 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
         was[1] = (int8_t)n;
-        ui.redraw |= RG_BLOCKS;
+        ui.redraw |= LB_TRK ? RG_BLOCKS | RG_FOOT : RG_BLOCKS;
     }
     h = ts_sent >= 0 ? ts_sent : n >= 0 ? n : h;
     if (h != ts_set) {                   /* (over: the black keys have their own settings again) */
@@ -125,31 +173,30 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 }
 
 /* its door */
-static const char *ts_name(uint32_t p, uint32_t k)
+static const char *ts_kname(uint32_t i, uint32_t k)   /* key i's four, the page's or a TRK black key's: their names, their values, their turns */
 {
-    uint32_t q = ts_kind(ts_cfg((uint32_t)ts_last) & 31u);
-    (void)p;
+    uint32_t q = ts_kind(ts_cfg(i) & 31u);
     return !k ? "EFFECT" : k == 1u ? (q < 5u ? TS_SET[q] : 0) : k == 2u ? "START" : "PLAYS";
 }
-static void ts_value(uint32_t p, uint32_t k, char *t)
+static const char *ts_name(uint32_t p, uint32_t k) { (void)p; return ts_kname((uint32_t)ts_last, k); }
+static void ts_kvalue(uint32_t i, uint32_t k, char *t)
 {
-    uint32_t c = ts_cfg((uint32_t)ts_last), q = ts_kind(c & 31u);
-    (void)p;
+    uint32_t c = ts_cfg(i), q = ts_kind(c & 31u);
     text_cat(t, !k ? TS_NAME[c & 31u] : k == 1u ? (q < 5u ? TS_VAL[q][(c >> 5 & 7u) % 5u] : "") : k == 2u ? TS_START[ts_start(c) % 6u] : TS_PLAYS[ts_plays(c) % 3u]);
 }
-static void ts_said(void)                /* (the header: KEY 8 TAPE STOP) */
+static void ts_value(uint32_t p, uint32_t k, char *t) { (void)p; ts_kvalue((uint32_t)ts_last, k, t); }
+static void ts_said(uint32_t i)          /* (the header: KEY 8 TAPE STOP) */
 {
     char t[8] = "KEY ";
-    int_text(ts_last + 1, t + 4);
-    app_say(t, TS_NAME[ts_cfg((uint32_t)ts_last) & 31u]);
+    int_text((int32_t)(i < TS_BK ? i : i - TS_BK) + 1, t + 4);
+    app_say(t, TS_NAME[ts_cfg(i) & 31u]);
 }
-static void ts_turn(uint32_t p, uint32_t k, int32_t d)
+static void ts_kturn(uint32_t i, uint32_t k, int32_t d)
 {
     static const char *const ST[6] = {"ON THE NEXT 1/16", "ON THE NEXT 1/8", "ON THE NEXT BEAT", "ON THE NEXT BAR",
         "IT ENDS WITH THE BAR", "IT ENDS WITH THE BREAK"};
     static const char *const PL[3] = {"WHILE THE KEY IS HELD", "ONE PRESS, ONE TIME", "A PRESS ON, A PRESS OFF"};
-    uint32_t i = (uint32_t)ts_last, c = ts_cfg(i), was = c, q = ts_kind(c & 31u);
-    (void)p;
+    uint32_t c = ts_cfg(i), was = c, q = ts_kind(c & 31u);
     if (!k) {
         uint32_t e = (uint32_t)clamp((int32_t)(c & 31u) + d, 1, (int32_t)BRK_TK_N - 1);
         if (e != (c & 31u))
@@ -169,23 +216,21 @@ static void ts_turn(uint32_t p, uint32_t k, int32_t d)
             ts_send((int32_t)i);
     }
     if (!k)
-        ts_said();
+        ts_said(i);
     else if (k > 1u)
         app_say(k == 2u ? "START" : "PLAYS", k == 2u ? ST[ts_start(c) % 6u] : PL[ts_plays(c) % 3u]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
+static void ts_turn(uint32_t p, uint32_t k, int32_t d) { (void)p; ts_kturn((uint32_t)ts_last, k, d); }
 static int ts_algo(int32_t d)            /* (the key in hand, nothing played, as ARP's EFFECTS) */
 {
     ts_last = (int8_t)(((uint32_t)ts_last + (d > 0 ? 1u : 15u)) & 15u);
-    ts_said();
+    ts_said((uint32_t)ts_last);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     return 1;
 }
-static int ts_white(uint32_t i, uint32_t down)
+static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK black key */
 {
-    if (i > 15u || !down)                /* (PG_ASK: they are the page's; a release: ts_poll sees it) */
-        return 1;
-    ts_last = (int8_t)i;
     if (ts_plays(ts_cfg(i)) == 2u && playing_now()) {   /* (LATCH) */
         int off = ts_lat == (int8_t)i;
         ts_lat = (int8_t)(off ? -1 : (int8_t)i);
@@ -193,13 +238,56 @@ static int ts_white(uint32_t i, uint32_t down)
             ts_send((int32_t)i);         /* (off: ts_poll lets it go, or goes on with a key held) */
         app_say(TS_NAME[ts_cfg(i) & 31u], off ? "OFF" : "LATCHED");
     } else {
-        ts_dn |= (uint16_t)(1u << i);
+        ts_dn |= 1u << i;
         ts_send((int32_t)i);
         app_say(TS_NAME[ts_cfg(i) & 31u], playing_now() ? "" : "PRESS PLAY");
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
+}
+static int ts_white(uint32_t i, uint32_t down)
+{
+    if (i > 15u || !down)                /* (PG_ASK: they are the page's; a release: ts_poll sees it) */
+        return 1;
+    ts_last = (int8_t)i;
+    ts_press(i);
     return 1;
 }
+#if LB_TRK
+/* A BLACK KEY SET TO TRK: held, its trick, whatever the page; its four on the knobs (pads.c, held.c), its name on the strip (ovl.c bk_nm). As the page's
+ * keys: one heard at a time, HELD, ONCE or LATCH */
+static uint8_t tkk_last;                 /* (the one pressed last) */
+static uint32_t tkk_foc(void)            /* the one its knobs turn: pressed last, or another still held once that one is let go */
+{
+    uint32_t j;
+    if (!(ui.keys >> BK[tkk_last] & 1u))
+        for (j = 0; j < 11u; j++)
+            if (ui.keys >> BK[j] & 1u && bk_fn(j) == BKF_TRK)
+                return j;
+    return tkk_last;
+}
+static uint32_t tkk_fx(uint32_t j) { return ts_cfg(TS_BK + j % 11u) & 31u; }
+static const char *tkk_tname(uint32_t e) { return TS_NAME[e]; }
+static int tkk_on(uint32_t j)            /* (lit: pressed, waiting for its START, or heard) */
+{
+    int32_t n, h = ts_on(&n), i = (int32_t)(TS_BK + j);
+    return ts_sent == i || h == i || n == i;
+}
+static void tkk_key(uint32_t j)
+{
+    tkk_last = (uint8_t)j;
+    ts_press(TS_BK + j);
+}
+static void tkk_off(void)                /* (bk_release_all: the black keys' alone) */
+{
+    ts_dn &= 0xFFFFu;
+    if (ts_lat >= (int8_t)TS_BK)
+        ts_lat = -1;
+}
+static void tkk_clear(void) { memset(tkk_b(), 0, 16u); }   /* (RESET) */
+static const char *tkk_name(uint32_t k) { return ts_kname(TS_BK + tkk_foc(), k); }
+static void tkk_value(uint32_t j, uint32_t k, char *t) { ts_kvalue(TS_BK + j, k, t); }
+static void tkk_turn(uint32_t j, uint32_t k, int32_t d) { ts_kturn(TS_BK + j, k, d); }
+#endif
 static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way round: 2 4 .. 16 lit, 1 3 .. 15 off (FLEXOR, 25 Dec 2026, of ROLLS); the one
                                           * heard, or waiting, blinks */
 {
@@ -208,7 +296,7 @@ static uint32_t ts_lit(const brk_status_t *st)   /* KICKS' lights the other way 
     (void)st;
     kk_ref = 0xAAAAu;
     h = h >= 0 ? h : n;
-    if (h >= 0) {
+    if (h >= 0 && h < 16) {
         kk_act = (int8_t)h;
         m = (m & ~((1u << 16) << h)) | 1u << h | (plat_ms() / 125u & 1u ? 0u : (1u << 16) << h);
     }
@@ -242,7 +330,7 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
 static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value, .turn = ts_turn, .algo = ts_algo, .white = ts_white, .lit = ts_lit,
     .draw = ts_draw};
 #ifdef PLAT_HOST
-static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none; tkfx its effect (BRK_TK_*) */
+static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's; tkfx its effect (BRK_TK_*) */
 {
     int32_t n, h = ts_on(&n);
     if (!strcmp(name, "tkon"))

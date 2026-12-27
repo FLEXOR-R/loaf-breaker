@@ -30,8 +30,8 @@ static uint32_t arpk_fx(uint32_t j)
 {
     j %= 11u;
     if (set.rsv2[0] != ARPK_TAG)
-        return set.ovl_pad & 15u;
-    return (uint32_t)(set.rsv2[1u + j / 2u] >> (j & 1u ? 4 : 0)) & 15u;
+        return ovl_last;
+    return O2_NUM(j, (uint32_t)(set.rsv2[1u + j / 2u] >> (j & 1u ? 4 : 0)) & 15u);
 }
 static uint32_t arpk_latch(uint32_t j)
 {
@@ -52,12 +52,19 @@ static void arpk_own(void)               /* (untagged: each key takes ovl_pad's,
         set.rsv2[i] = (uint8_t)(e | e << 4);
     set.rsv2[6] = (uint8_t)(e | (l ? 0x70u : 0u));
     set.rsv2[7] = l ? 0xFFu : 0u;
+#if LB_FX2
+    for (e = ovl_last, i = 0; i < 11u; i++)
+        (void)o2_keep(i, e);
+#endif
 }
 static void arpk_set_fx(uint32_t j, uint32_t e)
 {
     uint8_t *b;
     j %= 11u;
     arpk_own();
+#if LB_FX2
+    (void)o2_keep(j, e);                 /* (its number, past 15) */
+#endif
     b = &set.rsv2[1u + j / 2u];
     *b = (uint8_t)(j & 1u ? (*b & 0x0Fu) | (e & 15u) << 4 : (*b & 0xF0u) | (e & 15u));
 }
@@ -336,6 +343,9 @@ static const uint8_t PAD_KNOB[BKF_N][4] = {   /* (LOAF BREAKER: by function, app
     {PK_AMOUNT, PK_LENGTH, PK__, PK_LATCH},   /* (CRACK) */
     {PK_ROLL_SUB, PK__, PK__, PK__}      /* (23 Dec 2026: RSB) */
 #endif
+#if LB_TRK
+    , {PK_EFFECT, PK__, PK_START, PK__}  /* (27 Dec 2026: TRK's four are the TRICKS page's: ui/tricks.c) */
+#endif
     };   /* (20 Dec 2026: MEQ held, the MID EQ's BAND, its GAIN and FREQ; K3 the page's) */
 /* (5 Dec 2026, FLEXOR: BMX held, MIX › BRK MIX's four) (4 Dec 2026: BTM held, K1 NORMAL / HALF / HALF FAST) (SCH, BSQ
  * held: BRK SEQ's pattern (BP1-BP16, its presets, round) and its MIX) (0.9.96: KDR KSN KHH KCP, a press each; 1 Dec
@@ -347,6 +357,10 @@ static const char *const FRZ_LEN_NAME[4] = {"SLICE", "1/2", "1/4", "1/8"};
  * there, set.ovl_pad bit 5, stays OFF until its K1 or K2 is turned: that detent says ON and does no more) */
 static int ovl_time_kind(uint32_t e)     /* 1 RATE, 2 SWEEP, 0 none */
 {
+#if LB_FX2
+    if (e > 15u)                         /* (3: its own, one of its list's four: ui/ovl2.c) */
+        return O2[e - 16u].k3 ? 3 : 0;
+#endif
     return e == OV_CHOP || e == OV_GATE || e == OV_PAN ? 1 : e == OV_DIVE || e == OV_RISE ? 2 : 0;
 }
 /* LOAF BREAKER (0.9.95, FLEXOR: "quand j'utilise le rise et que je le relâche je veux un fondu paramétrable sur le
@@ -376,17 +390,31 @@ static void sweep_turn(int32_t d)        /* (SWEEP alone: RETURN's bits kept) */
 }
 /* LOAF BREAKER (FLEXOR, 11 Nov 2026): BEGINNER's pads have their knobs as EXPERT's (0.232; 0.224-0.231 none but the
  * ARP key's K1, K2); the DST and SUB keys do nothing there (main.c) */
+#if LB_TRK
+static const char *tkk_name(uint32_t k);   /* (ui/tricks.c: a TRK key's) */
+static uint32_t tkk_foc(void), tkk_fx(uint32_t j);
+static void tkk_value(uint32_t j, uint32_t k, char *t), tkk_turn(uint32_t j, uint32_t k, int32_t d), tkk_off(void), tkk_clear(void);
+static int tkk_on(uint32_t j);
+static const char *tkk_tname(uint32_t e);
+#define BK_LIT(f, i, st) ((f) == BKF_TRK ? tkk_on(i) : bkf_lit(f, st))   /* (by key, as ARP's and NTE's) */
+#else
+#define BK_LIT(f, i, st) bkf_lit(f, st)
+#endif
 static const char *pad_knob_name(int pad, int k)
 {
     if (pad < 0 || pad >= (int)BKF_N)
         return 0;
+#if LB_TRK
+    if (pad == BKF_TRK)
+        return tkk_name((uint32_t)k & 3u);
+#endif
     if (pad == PAD_DUB && delay_slot() >= 0)   /* (a DELAY in the chain: the pad throws into it, its settings) */
         return fx_param_name((uint32_t)delay_slot(), k)[0] ? fx_param_name((uint32_t)delay_slot(), k) : 0;
     if (pad == BKF_ARP) {
         uint32_t e = arpk_fx(arpk_focus());
         if (k == 2) {
             int tk = ovl_time_kind(e);
-            return tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
+            return O2_K3_NAME(e, tk == 1 ? "RATE" : tk ? "SWEEP" : 0);
         }
         if (k == 3 && e == OV_RISE)
             return "RETURN";             /* (0.9.95: RISE's sweep back, no LATCH) */
@@ -567,6 +595,12 @@ static void pad_knob_value(int pad, int k, char *t)
     const brk_padset_t *p = &set.pads;
     const brk_fx_t *f = &set.fx;
     t[0] = 0;
+#if LB_TRK
+    if (pad == BKF_TRK) {
+        tkk_value(tkk_foc(), (uint32_t)k, t);
+        return;
+    }
+#endif
     if (bk_more(pad, k)) {
         bk_more_value(pad, k, t);
         return;
@@ -658,10 +692,10 @@ static void pad_knob_value(int pad, int k, char *t)
         if (k == 0)
             text_cat(t, OVL_NAME[e]);
         else if (k == 1) {
-            int_text(set.ovl_amt[e], t);
+            int_text(ov_amt(e), t);
             text_cat(t, "%");
         } else if (k == 2)
-            text_cat(t, ovl_time_kind(e) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : OVL_SWEEP_NAME[set.ovl_sweep & 3u]);
+            text_cat(t, O2_K3_TEXT(e, ovl_time_kind(e) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : OVL_SWEEP_NAME[set.ovl_sweep & 3u]));
         else if (e == OV_RISE)
             text_cat(t, rise_ret_name());
         else
@@ -715,6 +749,12 @@ static void pad_knob_turn(int pad, int k, int32_t d)
     char t[16];
     if (pad < 0 || pad >= (int)BKF_N || k < 0 || k > 3 || !pad_knob_name(pad, k))
         return;
+#if LB_TRK
+    if (pad == BKF_TRK) {
+        tkk_turn(tkk_foc(), (uint32_t)k, d);
+        return;
+    }
+#endif
     if (bk_more(pad, k)) {
         bk_more_turn(pad, k, d);
         return;
@@ -832,13 +872,18 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                 return;
             }
             if (k == 0) {                /* K1 the effect (the EFFECTS page's follows it: ovl_last) */
-                e = (e + (d > 0 ? 1u : 15u)) & 15u;
+                e = ovl_next(e, d);
                 arpk_set_fx(arpk_focus(), e);
-                set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
+                ovl_last_put(e);
             }
             else if (k == 1)             /* K2 its amount */
-                set.ovl_amt[e] = (uint8_t)clamp((int32_t)set.ovl_amt[e] + d * 2, 0, 100);
+                ov_amt_put(e, clamp((int32_t)ov_amt(e) + d * 2, 0, 100));
             else if (k == 2) {           /* K3 its time: RATE or SWEEP, as the effect has */
+#if LB_FX2
+                if (tk == 3)
+                    o2_k3_turn(e, d);
+                else
+#endif
                 if (tk == 1)
                     set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + dir, 0, 3);
                 else if (tk == 2)
@@ -998,9 +1043,14 @@ static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a 
 /* the held pad's picture: what it does to the break, moving with it, and its settings. Out from 24 to 25 Dec 2026, a place the reorganisation
  * had saved (FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): the keys that had one have it again; the others, a name
  * alone on black before, leave the page as it is */
+#if LB_TRK
+#define PIC_TRK(pad) ((pad) == BKF_TRK)
+#else
+#define PIC_TRK(pad) 0
+#endif
 static int pad_pic(int pad)
 {
-    return pad <= PAD_ROLL32 ? rv_mode() != RV_WAVE : pad < (int)BRK_NPADS || pad == BKF_ARP || pad == BKF_KBR || (MFX_LAY && pad == BKF_BMX);
+    return pad <= PAD_ROLL32 ? rv_mode() != RV_WAVE : pad < (int)BRK_NPADS || pad == BKF_ARP || PIC_TRK(pad) || pad == BKF_KBR || (MFX_LAY && pad == BKF_BMX);
 }
 static uint32_t pic_end(void) { return pg_lay() & LY_CARDS ? 206u : 192u; }   /* (the rows a key's picture has: from pg_top to there) */
 static uint32_t fx_top(void) { return (pg_top() + pic_end() - FX_H) / 2u; }
@@ -1040,7 +1090,7 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         cv_rect(6, 30, 228, 40, on ? C_HI : C_BLOCK);
         cv_text((240 - text_w(&FONT_B, n)) / 2, 38, &FONT_B, n, on ? C_BLACK : C_GRAY);
         cv_rect(6, 72, 228, 3, C_BLOCK); /* (LOAF BREAKER: its amount) */
-        cv_rect(6, 72, (int32_t)set.ovl_amt[e] * 228 / 100, 3, on ? C_HI : C_GRAY);
+        cv_rect(6, 72, (int32_t)ov_amt(e) * 228 / 100, 3, on ? C_HI : C_GRAY);
         cv_text(6, 78, &FONT_XS, set.ovl_pad & 32u ? WY_ARP
                                  : arpk_latch(arpk_focus()) && e != OV_RISE ? "LATCH: EACH PRESS ON OR OFF" : "ON WHILE HELD", C_GRAY);
         if (arpk_count() > 1u) {         /* (0.9.45: several ARP keys: which one, each its own effect) */
@@ -1050,6 +1100,105 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         }
     }
 }
+#if LB_FX2
+/* EFFECTS 2 AND TRICKS ON A BLACK KEY, HELD (27 Dec 2026): one bar of the break, 15 px a 16th, as the effect makes it, the white line where it is in the bar.
+ * Its colours, its height: PERFORM's; a kick (four a bar, what the kick's own effects change) the same way, all lows. The first sixteen keep their box */
+enum { FP_REP, FP_RUSH, FP_UP, FP_DOWN, FP_SPEED, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_MUTE, FP_SWAP, FP_THROW, FP_RTAIL, FP_TCUT, FP_CLIMB,
+       FP_FALL, FP_OCT, FP_STOP, FP_GATE, FP_HITS, FP_RSNR, FP_DICE, FP_REV };
+static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_status_t *st)   /* p: its piece, its period (px); the way, for the kick's */
+{
+    static int32_t from;                 /* (the break's column as the key went down) */
+    int32_t x, b0 = st->step < 0 ? 0 : (st->step & 16) * 15, n = p > 0 ? p : 60;
+    if (plat_ms() - ui.pad_since < 50u)
+        from = fx_scol(st->slice >= 0 ? st->slice : 0);
+    for (x = 0; x < 240; x++) {
+        int32_t u = x % n, q = x / n, up = q * n / 3, bow = x * x / 768, c = from + u, y = 0, kick = -1;   /* (c the break's column; kick the px since one, -1 the break) */
+        uint32_t g = 256u, a;
+        uint8_t v[4] = {255u};
+        switch (k) {
+        case FP_RUSH: a = (uint32_t)(u < n / 2 ? n / 8 : u < n * 3 / 4 ? n / 16 : n / 32), c = from + (int32_t)((uint32_t)u % (a > 3u ? a : 3u)); break;   /* (shorter and shorter) */
+        case FP_UP: y = 98 - up; break;
+        case FP_DOWN: y = 24 + up; break;
+        case FP_OCT: y = q & 1 ? 24 : 80; break;
+        case FP_SPEED: c = b0 + x * p; break;
+        case FP_HALF: c = b0 + q * n + u / 2; break;
+        case FP_GRAIN: c = b0 + q * n / 2 + u; break;
+        case FP_ZIG: u = u < n / 2 ? u : n - u, c = from + u * 2, y = 90 - u * 160 / n; break;   /* (forwards and back, the hand's line over it) */
+        case FP_SPIN: c = from - x * (320 - x) / 80, g = (uint32_t)(256 - x); break;   /* (backwards, fast, then slower and gone) */
+        case FP_STOP: c = from + x - x * x / 480, y = 24 + bow; break;   /* (slower and slower) */
+        case FP_THROW: g = u > 14 ? 0u : g;   /* (a hit of it, again and again, each lower) */
+            /* fall through */
+        case FP_ECHO: g >>= (uint32_t)(q * (n + 20) / 60); break;
+        case FP_MUTE: g = 0u; break;
+        case FP_SWAP: kick = q & 1 ? -1 : x % 60, c = b0 + x; break;
+        case FP_RTAIL: kick = x % 60, kick = 60 - kick <= (n < 48 ? n : 48) ? 60 - kick : kick; break;
+        case FP_TCUT: kick = x % 60; break;
+        case FP_CLIMB: kick = x % 60, y = p < 0 ? 24 + up : 84 - up; break;
+        case FP_FALL: kick = x % 60, y = p < 0 ? 98 - bow : 24 + bow; break;
+        case FP_GATE: c = b0 + x, g = u < n / 2 ? g : 0u; break;
+        case FP_HITS: g = u < 12 ? g : 0u; break;
+        case FP_RSNR: c = from + n - u, g = (uint32_t)(u * u * 256 / (n * n)); break;
+        case FP_DICE: c = (int32_t)(fx_hash((uint32_t)(q + (st->step & ~3)) + 7u) & 31u) * 15 + u; break;
+        case FP_REV: c = from - x; break;
+        default: break;
+        }
+        if (kick >= 0) {
+            a = (uint32_t)((62 - kick) * (62 - kick)) / 15u;
+            v[1] = kick < 9 ? 150u : 24u, v[2] = kick < 3 ? 190u : 0u, v[3] = (uint8_t)(a > 255u ? 255u : a);
+            if (k == FP_TCUT && kick > 15) {   /* (what was cut: its outline) */
+                g = 0u;
+                cv_rect(x, FX_MID - v[3] / 5, 1, 1, C_GRAY), cv_rect(x, FX_MID + v[3] / 5, 1, 1, C_GRAY);
+            }
+        } else if (g < 8u)
+            cv_rect(x, FX_MID, 1, 1, C_GRAY);
+        wave_full(x, FX_MID, FX_HM, kick >= 0 ? v : wave_f[(uint32_t)(c + (int32_t)WVF_N * 4) % WVF_N], g);
+        if (y)                           /* (its pitch, its way) */
+            cv_rect(x, y - 1, 1, 4, C_BLACK), cv_rect(x, y, 1, 2, C_WHITE);
+    }
+    if (st->step >= 0)
+        cv_rect((int32_t)(((float)(st->step & 15) + st->phase) * 15.0f), 0, 2, FX_H, C_WHITE);
+}
+static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 drawn, 0 not one of these */
+{
+    static const uint8_t K2[16] = {FP_REP, FP_RUSH, FP_UP, FP_SPEED, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_MUTE, FP_SWAP, FP_THROW, FP_RTAIL,
+        FP_TCUT, FP_CLIMB, FP_FALL}, P2[16] = {60, 240, 60, 0, 120, 30, 60, 60, 60, 60, 120, 60, 120, 60, 0, 0};   /* (P2: K3's first; the next ones its half) */
+    const char *n, *w = 0;
+    uint32_t e, k;
+    int32_t p;
+#if LB_TRK
+    static const uint8_t KT[BRK_TK_N - 1u][2] = {{FP_RUSH, 120}, {FP_RUSH, 120}, {FP_REP, 15}, {FP_REP, 30}, {FP_UP, 30}, {FP_DOWN, 30}, {FP_OCT, 15}, {FP_STOP, 0},
+        {FP_GATE, 15}, {FP_HITS, 30}, {FP_RSNR, 60}, {FP_REP, 210}, {FP_DICE, 15}, {FP_REV, 0}, {FP_REP, 15}, {FP_HALF, 240}, {FP_DICE, 15}, {FP_THROW, 45}};
+    char t[12] = "";
+    if (pad == BKF_TRK) {
+        e = tkk_fx(tkk_foc());
+        n = tkk_tname(e), k = KT[e - 1u][0], p = KT[e - 1u][1];
+        if (tkk_name(1u))
+            tkk_value(tkk_foc(), 1u, t);
+        if (t[0] && t[0] != 'A' && t[0] != 'O')   /* (AUTO, RANDOM's PITCH OFF: nothing to say, or the wrong thing) */
+            w = t;
+    } else
+#endif
+    {
+        e = pad == BKF_ARP ? arpk_fx(arpk_focus()) : 0u;
+        if (e < 16u)
+            return 0;
+        n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = P2[e - 16u] >> o2_get(e, 2u);
+        if (arpk_on(arpk_focus()) && o2_hush() >> e & 1u)
+            k = FP_SPEED, p = 1, w = OV_OVER;   /* (it has ended: the bar as it plays) */
+        else if (k == FP_SPEED)
+            p = o2_get(e, 2u) ? 4 : 2;
+        else if (k == FP_THROW)
+            p = 45 >> (o2_get(e, 2u) >> 1), p = o2_get(e, 2u) & 1u ? p * 2 / 3 : p;   /* (3/16 1/8 1/12 1/16: 45 30 20 15) */
+        else if (k == FP_CLIMB || k == FP_FALL)
+            p = o2_get(e, 2u) > 1u ? -1 : 0;
+    }
+    fx_bar(k, p, st);
+    (void)fx_label(1, n, C_HI);
+    if (w)
+        (void)fx_label(-1, w, C_WHITE);
+    return 1;
+}
+#endif
 static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t top)
 {
     static const uint8_t RS12[BRK_ROLL_DIVS] = {48u, 24u, 12u, 6u, 3u, 16u, 8u, 4u, 72u, 36u, 18u};   /* (a roll's hit, 12ths of a 16th: brk.c ROLL_STEPS) */
@@ -1062,6 +1211,14 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
     float cpx = fx_cpx(), spx = 15.0f / cpx;   /* (pixels a 16th) */
     int wave = pad <= PAD_FREEZE || pad == PAD_HALF || pad == PAD_DUB;
     cv_begin(240, FX_PB, C_BLACK);
+#if LB_FX2
+    cv_oy = -top;
+    if (fx_bar_of(pad, st)) {
+        cv_oy = 0;
+        cv_blit(0, fx_top() + (uint32_t)top);
+        return;
+    }
+#endif
     cv_oy = (wave ? 0 : 4) - top;        /* (this band's rows of the picture) */
     t[0] = 0;
     if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */

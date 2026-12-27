@@ -22,10 +22,13 @@ for n, body in re.findall(r'(\w+)(?:\[[^\]]*\])+ = \{(.*?)\};', src, re.S):
     if n == 'NEWS':
         found += [(n, 'news' if b else 'head', s) for b, s in re.findall(r'\{' + STR + ', ' + STR + r'\}', body)]
         continue
-    k = 'head' if n.endswith('_SAY') or n in ('HINT', 'NEWS_SAVE') else 'chip' if n.endswith('_PART') or n in ('BTN_NAME', 'WORD_NEW') else 'foot'
+    k = 'head' if n.endswith('_SAY') or n in ('HINT', 'NEWS_SAVE') else 'key' if n == 'TK_LAB' else 'chip' if n.endswith('_PART') or n in ('BTN_NAME', 'WORD_NEW') else 'foot'
     found += [(n, k, s) for s in re.findall(STR, body)]
 found = [(n, 'tell', l) for n, k, s in found if n in ('RS_TELL', 'RS_WIPED') for l in s.split('/')] + \
         [f for f in found if f[0] not in ('RS_TELL', 'RS_WIPED')]
+L2 = open(R + '/app/dsp/ovl2.h').read()   # (26 Dec 2026: ARP's second sixteen: the tile's name, a black key's label; its K3's lists, on a card)
+found += [(i, k, s) for i, nm, lab in re.findall(r'^ *X\((OV_\w+), ' + STR + ', ' + STR, L2, re.M) for k, s in (('tile', nm), ('key', lab))]
+found += [(n, 'card', s) for n, four in re.findall(r'^ *Y\((\w+), (.*)\) \\', L2, re.M) for s in [n] + re.findall(STR, four)]
 if len(found) < 100 or not os.path.exists(H):
     sys.exit(print('words_check: %d texts found, simulator %s' % (len(found), H)) or 2)
 with tempfile.TemporaryDirectory() as d:
@@ -33,10 +36,10 @@ with tempfile.TemporaryDirectory() as d:
     out = subprocess.run([H, d + '/t.txt', d], capture_output=True, text=True, errors='replace').stdout
 W = {l.split(' ', 4)[4]: [int(x) for x in l.split()[1:4]] for l in out.split('\n') if l.startswith('TW ')}
 MAX = {'head': (0, 212), 'foot': (1, 232),   # (a line of the foot is drawn in FONT_T when FONT_XS doesn't hold it: common.c text_in)
-        'news': (0, 182), 'tell': (0, 144), 'chip': (1, 50), 'tab': (1, 60)}
+        'news': (0, 182), 'tell': (0, 144), 'chip': (1, 50), 'tab': (1, 60), 'tile': (0, 51), 'key': (1, 24), 'card': (0, 54)}
 bad = [(n, k, W[s.strip()][MAX[k][0]] if s.strip() in W else W.get(s, [999] * 3)[MAX[k][0]], s) for n, k, s in found if s.strip()]
 bad, top = [b for b in bad if b[2] > MAX[b[1]][1]], max(b[2] for b in bad if b[1] == 'head')
 for n, k, w, s in bad:
     print('WIDE %-10s %-4s %3d px of %d: %s' % (n, k, w, MAX[k][1], s))
-print('words_check: %d texts of ui/words.c measured, the widest sentence %d px of 212, %d too wide' % (len(found), top, len(bad)))
+print('words_check: %d texts of ui/words.c and dsp/ovl2.h measured, the widest sentence %d px of 212, %d too wide' % (len(found), top, len(bad)))
 sys.exit(1 if bad else 0)

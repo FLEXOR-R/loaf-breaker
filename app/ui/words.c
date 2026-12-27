@@ -33,6 +33,7 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 #define T_CROSS "CROSS"
 #define T_MASTER "MASTER"
 #define T_EFFECTS "EFFECTS"
+#define T_EFFECTS2 "EFFECTS 2"
 #define T_KEYS "KEYS"
 #define T_KNOBS "KNOBS"
 #define T_MOTION "MOTION"
@@ -50,6 +51,11 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 #if LB_TRICKS
 static const char *const TS_SAY[1] = {"HOLD A KEY: A TRICK ON THE BREAK"};
+#if LB_TRK
+/* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): 21 px at most, none an ARP effect's (ui/ovl.c bk_nm) */
+static const char *const TK_LAB[BRK_TK_N - 1u] = {"SRSH", "KRSH", "DRIL", "LOOP", "PIT+", "PIT-", "OCTS", "STOP", "CUTS", "STAB", "RSNR", "7/8", "SHUF",
+    "REV", "FRZ", "HLF", "RND", "DUB"};
+#endif
 #endif
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
@@ -123,7 +129,14 @@ static const char *const ST_SAY[1] = {"TWO BREAKS TAKE TURNS IN THE LOOP"};
 #define CH_LINE "ODD SLICES, THE SAME EVERY LOOP"
 static const char *const CH_SAY[4] = {CH_LINE, CH_LINE, CH_LINE, CH_LINE};
 static const char *const CH_PART[4] = {"HOW MUCH", "WHERE", "FILL", "GENERATOR"};
-static const char *const OV_SAY[1] = {"HOLD A WHITE KEY: AN EFFECT ON TOP"};
+static const char *const OV_SAY[] = {"HOLD A WHITE KEY: AN EFFECT ON TOP",
+#if LB_FX2
+    "HOLD A WHITE KEY: MORE EFFECTS",
+#endif
+    };
+#if LB_FX2
+static const char *const OV_ONLY[2] = {"THIS ONE IS ON THE BREAK ALONE", "THIS ONE IS ON THE KICK ALONE"};   /* (its TAKES, grey) */
+#endif
 #define KY_LINE "WHAT EACH BLACK KEY DOES"
 static const char *const KY_SAY[3] = {KY_LINE, KY_LINE, KY_LINE};
 static const char *const KY_PART[3] = {"PLAIN", "SEL +", "REC +"};
@@ -298,6 +311,9 @@ static const char *const RS_TELL[7] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define WY_DRUMS "DRUMS ARE AT 0: LFO"
 #define WY_ARP "THIS KEY IS OFF: TURN K1"
 #define WY_ARP2 "AMOUNT IS AT 0: K2"
+#define WY_KIL "THE KICKS ARE KILLED: KIL"
+#define WY_KBR "THE BREAK IS KILLED: KBR"
+#define OV_OVER "OVER"                 /* (an effect's picture: it has ended on the 1, the finger still down) */
 #define WY_MOT "NO MOTION RECORDED HERE"
 
 /* ---- THE HEADER'S MESSAGES of two lines (common.c head_say: a pair, texts that stay in the flash) */

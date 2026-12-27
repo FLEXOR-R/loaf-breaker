@@ -6,10 +6,7 @@
  * black key shares the effect touched last (0.9.27, ovl_last), and the white keys of the effects on are lit (seq.c
  * keys_lit). (Part of app.c's unity: included there in order.) */
 
-static uint32_t ovl_held, ovl_latched;   /* bit OV_*: held down on this page; switched on (LATCH) */
-#define ovl_last (set.ovl_pad & 15u)     /* the effect touched last: K1 its amount (0.9.27, FLEXOR: the ARP key's own, one
-                                          * effect for both: touched on the page, the key plays it; turned on the key's K1,
-                                          * the page tunes it) */
+static uint32_t ovl_held, ovl_latched;   /* bit OV_*: held down on this page; switched on (LATCH). (The one touched last: ui/ovl2.c ovl_last) */
 
 static uint32_t ovl_pad_bits(void)       /* the ARP keys' effects on (0.9.45: each key its own) */
 {
@@ -22,18 +19,82 @@ static uint32_t ovl_pad_bits(void)       /* the ARP keys' effects on (0.9.45: ea
 static void ovl_push(void)
 {
     uint32_t on = ovl_held | ovl_latched | ovl_pad_bits();
+#if LB_FX2
+    uint8_t a[OVL_N], k3[OVL_N - 16];
+    uint32_t e, brk = 0u, kick = 0u;     /* (those of the second sixteen that take the one, the other: ovl.h ovl_live) */
+    for (e = 0; e < OVL_N; e++) {
+        a[e] = (uint8_t)ov_amt(e);
+        if (e > 15u) {
+            k3[e - 16u] = (uint8_t)o2_get(e, 2u);
+            brk |= (uint32_t)(o2_route(e) != 2u) << e;
+            kick |= (uint32_t)(o2_route(e) != 1u) << e;
+        }
+    }
+    ovl_set2(on & brk, on & kick, k3);
+    {
+        uint32_t j, lat = ovl_latched;   /* (latched: it does not land by itself) */
+        for (j = 0; j < 11u; j++)
+            lat |= arp_lat >> j & 1u ? 1u << arpk_fx(j) : 0u;
+        o2_line(on, lat);
+    }
+    ovl_set(on, a, set.ovl_rate, set.ovl_sweep);
+#else
     ovl_set(on, set.ovl_amt, set.ovl_rate, set.ovl_sweep);
+#endif
 }
-#define ovl_next(e, d) (((e) + ((d) > 0 ? 1u : 15u)) & 15u)   /* (the next effect, round) */
+#if LB_FX2
+static const char *no_kick_why(void);    /* (held.c) */
+static uint32_t ov_heard(void) { return (ovl_held | ovl_latched | ovl_pad_bits()) & ~o2_hush(); }   /* (of those on, those that sound: the lights, the tiles) */
+static int arpk_lit(uint32_t j) { return arpk_on(j) && ov_heard() >> arpk_fx(j) & 1u; }
+static int ov_again(uint32_t e)          /* (latched, waiting under another on the line: a press brings it back, it isn't off) */
+{
+    if (!(OVL_ECHO >> e & 1u) || ov_heard() >> e & 1u)
+        return 0;
+    o2_was &= ~(1u << e);
+    return 1;
+}
+static const char *ov_why(uint32_t e)    /* effect e, just pressed, does nothing: why (0: it does something) */
+{
+    uint32_t r = arp_route(e);
+    if (!ov_amt(e) && !(OVL_AT0 >> e & 1u))
+        return WY_ARP2;
+    if (r == 2u)
+        return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : no_kick_why();
+    return r && kbrk_hold ? WY_KBR : 0;
+}
+static void ov_poll(void)                /* (each pass) RUSH, BACKSPIN, MUTE ALL latched play once: their latch goes as they end */
+{
+    static uint32_t was;
+    uint32_t h = ov_heard(), m = OVL_ONCE & ~h, j, n = ovl_latched & m;
+    ovl_latched &= ~m;
+    for (j = 0; j < 11u; j++)
+        if (arp_lat >> j & 1u && m >> arpk_fx(j) & 1u) {
+            arp_lat &= (uint16_t)~(1u << j);
+            n = 1u;
+        }
+    if (n)
+        ovl_push();
+    if (h != was) {
+        was = h;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+    }
+}
+#else
+#define arpk_lit(j) arpk_on(j)
+#endif
 static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black key j (0..10) down or up */
 {
     uint16_t b = (uint16_t)(1u << (j % 11u));
     if (down) {                          /* (0.9.45: the key touched last: its knobs; the OVERLAY page's K1 its effect) */
         arp_foc = (uint8_t)(j % 11u);
-        set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | arpk_fx(j));
+        ovl_last_put(arpk_fx(j));
     }
     if (arpk_latch(j)) {                 /* LOAF BREAKER: K4 LATCH on: each press turns it on, or off */
+#if LB_FX2
+        if (down && !(arp_lat & b && ov_again(arpk_fx(j))))
+#else
         if (down)
+#endif
             arp_lat ^= b;
         arp_held &= (uint16_t)~b;
     } else {                             /* (off: on while held) */
@@ -47,10 +108,28 @@ static void ovl_pad_key(uint32_t j, int down)   /* GLOUPI BREAKS: the ARP black 
 
 /* EFFECTS (24 Dec 2026: its door): the sixteen white keys an effect each over what plays, on while held, any together; LATCH: a press on, a
  * press off. The one touched last is in hand: K1-K4 are its, ALGORITHM walks them unheard, and the ARP key touched last plays it */
+#if LB_FX2
+/* (26 Dec 2026) EFFECTS 2, its second part: effects 16 to 31. Each page has its own in hand: the one touched last if it is there, else the last
+ * there since power-on: looking at a page changes no key */
+static uint32_t ov_e(uint32_t p)
+{
+    static uint8_t at[2] = {0u, 16u};
+    uint32_t e = ovl_last;
+    if (e >> 4 == p)
+        at[p] = (uint8_t)e;
+    return at[p];
+}
+#define OV_PART pg_part()
+#define OV_AT(p, i) (16u * (p) + (i))    /* (the effect of part p's white key i) */
+#else
+#define ov_e(p) ovl_last
+#define OV_PART 0u
+#define OV_AT(p, i) (i)
+#endif
 static void ov_hand(uint32_t e)
 {
     arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
-    set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | e);
+    ovl_last_put(e);
     set_dirty = 1u;
 }
 static int ov_white(uint32_t i, uint32_t down)
@@ -58,11 +137,31 @@ static int ov_white(uint32_t i, uint32_t down)
     uint32_t b = 1u << (i & 15u);
     if (i == PG_ASK)
         return 1;
+#if LB_FX2
+    b |= b << 16;                        /* (let go: whichever of the two pages it went down on) */
+    if (down) {
+        i = OV_AT(OV_PART, i);
+        if (!ov_there(i))
+            return 1;                    /* (an empty place) */
+        b = 1u << i;
+    }
+#endif
     if (!down)
         ovl_held &= ~b;
     else {
+#if LB_FX2
+        const char *w = ov_why(i);
+        int lat = i > 15u ? o2_latch() != 0u : set.ovl_latch && i != OV_RISE;
+        ov_hand(i);
+        if (w)
+            foot_say(w);
+        if (lat && ovl_latched & b && ov_again(i))
+            ;
+        else
+#else
         int lat = set.ovl_latch && i != OV_RISE;   /* (0.9.95: RISE never latches) */
         ov_hand(i);
+#endif
         if (lat)
             ovl_latched ^= b;
         else
@@ -73,7 +172,19 @@ static int ov_white(uint32_t i, uint32_t down)
     ui.redraw |= RG_BLOCKS | RG_FOOT;
     return 1;
 }
+#if LB_FX2
+static uint32_t ov_lit(const brk_status_t *st)   /* (the page's sixteen; an empty place dark, the GLOW too) */
+{
+    uint32_t i, e0 = OV_AT(OV_PART, 0u), m = ov_heard() >> e0 & 0xFFFFu;
+    (void)st;
+    for (i = 0; i < 16u; i++)
+        if (!ov_there(e0 + i))
+            m |= 1u << i | 1u << (i + 16u);
+    return m;
+}
+#else
 static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl_latched | ovl_pad_bits(); }
+#endif
 /* ------------------------------------------------ KEYS --- */
 /* ARP, KEYS (24 Dec 2026: one tab for the three pages of before, its parts): what each black key does alone (PLAIN), with SEL (SEL +) and with REC
  * (REC +). Its bytes, 0.9.138's: the plain ones set.bkeys.bk[2..12] (1 + them here), SEL's kx2.selk, REC's rl_at, OCT-'s and OCT+'s set2.oct; a
@@ -89,6 +200,9 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     half_lat = 0u;
     pad_latched = 0u;
     arp_held = arp_lat = 0u;
+#if LB_TRK
+    tkk_off();
+#endif
     ovl_push();
     kick_hold = 0u;
     ui.pad_focus = -1;
@@ -217,15 +331,15 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     bk_release_all();
     if (n != BKP_CUSTOM) {
         if (w[0] != FLAY_PTAG && w[0] != FLAY_PTAG + 1u)
-            w[1] = (uint8_t)(arpk_fx(FLAY_KA) | arpk_fx(FLAY_KB) << 4);
+            w[1] = (uint8_t)(O2_KEEP(O2_YOURS, arpk_fx(FLAY_KA)) | O2_KEEP(O2_YOURS + 1u, arpk_fx(FLAY_KB)) << 4);
         if (w[0] != FLAY_PTAG + 1u)
-            w[2] = (uint8_t)arpk_fx(3u);
+            w[2] = (uint8_t)O2_KEEP(O2_YOURS + 2u, arpk_fx(3u));
         w[0] = FLAY_PTAG + 1u;
     } else if (w[0] == FLAY_PTAG || w[0] == FLAY_PTAG + 1u) {
         if (w[0] != FLAY_PTAG)
-            arpk_set_fx(3u, w[2] & 15u);
-        arpk_set_fx(FLAY_KA, w[1] & 15u);
-        arpk_set_fx(FLAY_KB, w[1] >> 4);
+            arpk_set_fx(3u, O2_NUM(O2_YOURS + 2u, w[2] & 15u));
+        arpk_set_fx(FLAY_KA, O2_NUM(O2_YOURS, w[1] & 15u));
+        arpk_set_fx(FLAY_KB, O2_NUM(O2_YOURS + 1u, w[1] >> 4));
         w[0] = w[1] = w[2] = 0u;
     }
     set.bkeys.bk[1] = (uint8_t)n;
@@ -259,6 +373,10 @@ static void ovl_kick_out(void)
     static const uint8_t F[3] = {BKF_X2, BKF_X4, BKF_TRI};
     uint8_t *w = kx2.px_rsv, *b;
     uint32_t j, p, e;
+#if LB_FX2
+    for (j = 0; j < 16u; j++)            /* (that save went through a firmware of before: its nibbles are the truth) */
+        (void)o2_keep(j, 0u);
+#endif
     for (j = 0; j < 11u; j++) {
         int s = w[0] == FLAY_PTAG && (j == FLAY_KA || j == FLAY_KB);   /* (YOURS's, put aside) */
         e = !s ? arpk_fx(j) : j == FLAY_KB ? w[1] >> 4 : w[1] & 15u;
@@ -278,7 +396,7 @@ static void ovl_kick_out(void)
     if (ovl_last >= OV_OCT)
         set.ovl_pad &= (uint8_t)~15u;
     set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
-    for (e = OV_OCT; e < OVL_N; e++) {
+    for (e = OV_OCT; e < 16u; e++) {
         set.ovl_amt[e] = e == OV_OCT ? 100u : 70u;
         arp_route_set(e, e == OV_OCT);
     }
@@ -292,6 +410,9 @@ static const uint8_t KY_FN[] = {0u,
     1u + BKF_BMX,
 #endif
     1u + BKF_ARP, 1u + BKF_NTE,
+#if LB_TRK
+    1u + BKF_TRK,                        /* (BREAK's, its cell the first left after KICK's: its two rows are full) */
+#endif
 #if !LB_NOKICK
     1u + BKF_KIL, 1u + BKF_X2, 1u + BKF_X4, 1u + BKF_TRI,
 #if LB_KM2
@@ -303,7 +424,7 @@ static const uint8_t KY_FN[] = {0u,
     1u + BKF_SNR, 1u + BKF_HAT, 1u + BKF_CLP, 1u + BKF_KDR, 1u + BKF_KSN, 1u + BKF_KHH, 1u + BKF_KCP,
 #endif
 };
-enum { KY_N = sizeof KY_FN, KY_B = LB_NOBRK ? 2 : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
+enum { KY_N = sizeof KY_FN, KY_T = LB_TRK ? 21 : 0, KY_B = LB_NOBRK ? 2 : LB_TRK ? 21 : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
        KY_OWN = 10 * KY_R - 3, KY_DY = 65 / KY_R };   /* (its rows; ITS OWN's cell, three wide; a row's height) */
 _Static_assert(KY_N == 1 + KY_B + KY_K + (LB_CUT_DRUMS ? 0 : 7), "the grid's three families");
 static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
@@ -313,13 +434,18 @@ static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
     };                                   /* (a row's: the Studio's table 6) */
 static uint32_t ky_cell(uint32_t i)      /* (KY_FN[i]'s: BREAK rows 0 and 1, KICK 2 and 3, DRUMS 4) */
 {
-    return !i ? KY_OWN : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
+    return !i ? KY_OWN : KY_T && i == KY_T ? 37u : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
 }
-static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
+static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
 static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
+#define O2_LAB(id, name, lab, ...) , lab
     static const char *const A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
-                                         "OCT", "SMSH", "LCUT"};
+                                         "OCT", "SMSH", "LCUT" OVL2_LIST(O2_LAB)};
+#if LB_TRK
+    if (f == BKF_TRK && j < 11u)         /* (a TRK key its trick: those that are a black key's own function by that one's name) */
+        return TK_LAB[tkk_fx(j) - 1u];
+#endif
     return f == BKF_ARP && j < 11u ? A[arpk_fx(j)] : BKF_NAME[f];
 }
 static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide: four letters a pixel from its sides) */
@@ -340,11 +466,16 @@ static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a fu
     return j < 11u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
 }
 static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
+#if LB_TRK
+#define KY_TRK(f) ((f) == 1u + BKF_TRK)
+#else
+#define KY_TRK(f) 0
+#endif
 static const char *ky_name(uint32_t p, uint32_t k)
 {
     static const char *const N[3] = {"LAYOUT", "KEY", "FUNCTION"};
     uint32_t j = ky_j(p), f = ky_fn(p, j);
-    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
+    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP || KY_TRK(f) ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
 }
 static void ky_value(uint32_t p, uint32_t k, char *t)
 {
@@ -357,6 +488,12 @@ static void ky_value(uint32_t p, uint32_t k, char *t)
         nte_text(j, t);
         return;
     }
+#if LB_TRK
+    if (k == 3u && KY_TRK(ky_fn(p, j))) {
+        tkk_value(j, 0u, t);
+        return;
+    }
+#endif
     text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
              k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
 }
@@ -387,17 +524,21 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
         do {                             /* (round; an ARP or an NTE key is one of the eleven) */
             w = wheel_step(v, d, l, n);
             v = w != v ? w : l[d > 0 ? 0u : n - 1u];
-        } while (j > 10u && (v == 1u + BKF_ARP || v == 1u + BKF_NTE));
+        } while (j > 10u && (v == 1u + BKF_ARP || v == 1u + BKF_NTE || KY_TRK(v)));
         ky_put(p, j, v);
     } else if ((f = ky_fn(p, j)) <= 1u + PAD_ROLL32)
         roll_thru_turn(d);
     else if (f == 1u + BKF_NTE)
         ntk_set(j, ntk_note(j) + d, ntk_tgt(j));
+#if LB_TRK
+    else if (KY_TRK(f))
+        tkk_turn(j, 0u, d);
+#endif
     else {                               /* (0.9.45, FLEXOR: an ARP key's own effect, one for its three layers) */
         f = ovl_next(arpk_fx(j), d);
         arpk_set_fx(j, f);
         if (arpk_focus() == j)
-            set.ovl_pad = (uint8_t)((set.ovl_pad & ~15u) | f);
+            ovl_last_put(f);
         ovl_push();
     }
     set_dirty = 1u;
@@ -448,7 +589,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             for (i = 1; i < KY_N && KY_FN[i] != cur; i++)
                 ;
             if (cur && i < KY_N)
-                x = cv_text(x, 29, &FONT_XS, KY_FAM[ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
+                x = cv_text(x, 29, &FONT_XS, KY_FAM[KY_T && i == KY_T ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
             f = ky_fn(p, s);
             if (!cur)
                 text_cat(t, KY_ITS ": ");
@@ -457,6 +598,12 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 text_cat(t, " ");
                 text_cat(t, OVL_NAME[arpk_fx(s)]);
             }
+#if LB_TRK
+            if (KY_TRK(f) && s < 11u) {
+                text_cat(t, " ");
+                tkk_value(s, 0u, t);
+            }
+#endif
             cv_text(x, 29, &FONT_XS, t, C_HI);
         }
         for (i = !p; i < KY_N; i++) {
@@ -477,7 +624,15 @@ static const page_t KY_DOOR = {.say = KY_SAY, .part = KY_PART, .here = ky_here, 
 
 static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effect K1-K3 tune: the next or the one before, round, nothing played) */
 {
+#if LB_FX2
+    uint32_t p = OV_PART, e = ov_e(p);
+    do                                   /* (round the page's own) */
+        e = OV_AT(p, (e + (d > 0 ? 1u : 15u)) & 15u);
+    while (!ov_there(e));
+    ov_hand(e);
+#else
     ov_hand(ovl_next(ovl_last, d));
+#endif
     ovl_push();
     app_say("EFFECT", OVL_NAME[ovl_last]);
     return 1;
@@ -485,72 +640,114 @@ static int ov_algo(int32_t d)            /* (0.9.52, FLEXOR: ALGORITHM, the effe
 /* the effect in hand's four */
 static const char *ov_name(uint32_t p, uint32_t k)
 {
-    int tk = ovl_time_kind(ovl_last);
+    int tk = ovl_time_kind(ov_e(p));
     (void)p;
-    return k == 3u ? (ovl_last == OV_RISE ? "RETURN" : "LATCH") : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
-           tk == 1 ? "RATE" : tk ? "SWEEP" : 0;
+    return k == 3u ? (ov_e(p) == OV_RISE ? "RETURN" : "LATCH") : k == 0u ? "AMOUNT" : k == 1u ? "TAKES" :
+           O2_K3_NAME(ov_e(p), tk == 1 ? "RATE" : tk ? "SWEEP" : 0);
 }
+#if LB_FX2
+#define OV_LAT(e) ((e) > 15u ? o2_latch() != 0u : set.ovl_latch)   /* (each page its own) */
+#else
+#define OV_LAT(e) set.ovl_latch
+#endif
 static void ov_value(uint32_t p, uint32_t k, char *t)
 {
     (void)p;
     if (!k) {
-        int_text(set.ovl_amt[ovl_last], t);
+        int_text(ov_amt(ov_e(p)), t);
         text_cat(t, " %");
         return;
     }
-    text_cat(t, k == 1u ? ARP_THRU[arp_route(ovl_last)] : k == 2u ? (ovl_time_kind(ovl_last) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
-             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ovl_last == OV_RISE ? rise_ret_name() : set.ovl_latch ? "ON" : "OFF");
+    text_cat(t, k == 1u ? ARP_THRU[arp_route(ov_e(p))] : k == 2u ? O2_K3_TEXT(ov_e(p), ovl_time_kind(ov_e(p)) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
+             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ov_e(p) == OV_RISE ? rise_ret_name() : OV_LAT(ov_e(p)) ? "ON" : "OFF");
 }
-static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)set.ovl_amt[ovl_last] * 0.01f; }
+static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)ov_amt(ov_e(p)) * 0.01f; }
 static void ov_turn(uint32_t p, uint32_t k, int32_t d)
 {
     (void)p;
     if (!k)
-        set.ovl_amt[ovl_last] = (uint8_t)clamp((int32_t)set.ovl_amt[ovl_last] + d * 2, 0, 100);
+        ov_amt_put(ov_e(p), clamp((int32_t)ov_amt(ov_e(p)) + d * 2, 0, 100));
     else if (k == 1u)                    /* (0.9.50, FLEXOR: each effect its own) */
-        arp_thru_turn(ovl_last, d);
+        arp_thru_turn(ov_e(p), d);
     else if (k == 2u) {
-        if (ovl_time_kind(ovl_last) == 1)
+#if LB_FX2
+        if (ov_e(p) > 15u)
+            o2_k3_turn(ov_e(p), d);
+        else
+#endif
+        if (ovl_time_kind(ov_e(p)) == 1)
             set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
         else
             sweep_turn(d);
-    } else if (ovl_last == OV_RISE)
+    } else if (ov_e(p) == OV_RISE)
         rise_ret_turn(d);
     else {
+#if LB_FX2
+        if (ov_e(p) > 15u)
+            (void)o2_keep(O2_LATCH, d > 0 ? 16u : 0u);
+        else
+#endif
         set.ovl_latch = d > 0;
         if (d < 0)
+#if LB_FX2
+            ovl_latched &= ov_e(p) > 15u ? 0xFFFFu : ~0xFFFFu;
+#else
             ovl_latched = 0u;            /* (back to held: what was latched lets go) */
+#endif
     }
     changed();
     ovl_push();
 }
 /* the picture: sixteen tiles in key order, four by four: the effect's name, under it what it takes when it isn't ALL and its key's number,
  * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white */
+#if LB_FX2
+#define OV_ON ov_heard()
+#else
+#define OV_ON (ovl_held | ovl_latched | ovl_pad_bits())
+#endif
 static void ov_draw(const brk_status_t *st, uint32_t now)
 {
-    uint32_t band, i, on = ovl_sounding() | ovl_held | ovl_latched | ovl_pad_bits();
+    const uint32_t p = OV_PART;
+    uint32_t band, i, on = ovl_sounding() | OV_ON;
     char t[4];
-    (void)st, (void)now;
+    (void)st, (void)now, (void)p;
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 52, C_BLACK);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
+            const uint32_t e = OV_AT(p, i);
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
-            int lit = on >> i & 1u, lat = ovl_latched >> i & 1u, sel = i == ovl_last;
+            int lit = on >> e & 1u, lat = ovl_latched >> e & 1u, sel = e == ov_e(p);
             cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
             cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
             t[0] = 0;
             int_text((int32_t)i + 1, t);
-            text_in(x + 1, y + 1, 55, 11, OVL_NAME[i], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
+#if LB_FX2
+            if (!ov_there(e)) {          /* (an empty place: its key's number alone) */
+                text_in(x + 38, y + 12, 18, 8, t, C_DIM, 0, 0);
+                continue;
+            }
+#endif
+            text_in(x + 1, y + 1, 55, 11, OVL_NAME[e], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
             text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
-            if (arp_route(i))
-                text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(i)], lit ? C_BLACK : C_AMB, 0, 1);
+            if (arp_route(e))
+                text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(e)], lit ? C_BLACK : C_AMB, 0, 1);
             cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : C_LINE);
-            cv_rect(x + 3, y + 21, (int32_t)set.ovl_amt[i] * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
+            cv_rect(x + 3, y + 21, (int32_t)ov_amt(e) * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }
         cv_blit(0, 88u + band * 52u);
     }
 }
+#if LB_FX2
+static const char *ov_wait(uint32_t p, uint32_t k)   /* (made in brk.c or in kick.c: its TAKES is that one, always) */
+{
+    uint32_t m = k == 1u ? o2_only(ov_e(p)) : 0u;
+    return m ? OV_ONLY[m - 1u] : 0;
+}
+#endif
 static const page_t OV_DOOR = {.say = OV_SAY, .name = ov_name, .value = ov_value, .norm = ov_norm, .turn = ov_turn, .algo = ov_algo,
+#if LB_FX2
+    .wait = ov_wait,
+#endif
     .white = ov_white, .lit = ov_lit, .draw = ov_draw};
 #ifdef PLAT_HOST
 /* (host.c CMD[]) foot TEXT: the line said in the cards' place, whole; foot -: none. ksw N: LFO's KICK SWITCH as a save holds it, its knob gone;
@@ -581,13 +778,15 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
         set.bkeys.bk[BK_ARPR_TAG] = 0x7Du;
     else if (!strcmp(cmd, "arpfx")) {
         for (e = 0; e < OVL_N; e++) {
+            if (!OVL_NAME[e])            /* (an empty place of EFFECTS 2) */
+                continue;
             for (n = 0; b[n] && (OVL_NAME[e][n] == ' ' ? '_' : OVL_NAME[e][n]) == b[n]; n++)
                 ;
             if (!b[n] && !OVL_NAME[e][n])
                 break;
         }
         host_fails += e >= OVL_N;
-        arpk_set_fx((uint32_t)atoi(a) - 1u, e & 15u);
+        arpk_set_fx((uint32_t)atoi(a) - 1u, e < OVL_N ? e : 0u);
         if (e >= OVL_N)
             printf("FAIL arpfx %s %s\n", a, b);
     } else if (!strcmp(cmd, "yours")) {

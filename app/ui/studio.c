@@ -106,6 +106,9 @@ static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_MIX, 5, R_BX, 1}, {PG_MIX, 6, R_CR, 3},   /* (ROUTING's FX in LEVELS, FILTERS in MASTER) */
     {PG_TRACK, 2, R_DP, 1}, {PG_TRACK, 4, R_DP, 0}, {PG_TRACK, 6, R_DP, 2},   /* (DROP is AFTER, BUILD BRK SOUND) */
     {PG_OVL, 0, R_OV, 0}, {PG_OVL, 1, R_KY, 0}, {PG_OVL, 2, R_KY, 1},
+#if LB_FX2
+    {PG_OVL, 9, R_OV2, 1},               /* (the CUSTOM BLACK's EFFECTS 2: asked as any page, by its opage) */
+#endif
     {PG_SPLIT, 1, R_ST, 0}, {PG_SPLIT, 2, R_ST, 0}, {PG_CHAOS, 1, R_CH, 0}, {PG_CHAOS, 2, R_CH, 1},
     {PG_CHAOS, 3, R_CH, 2},
 };
@@ -767,7 +770,7 @@ static uint32_t edx_model(uint8_t *o)
     for (i = 0; i < 11u; i++) {
         uint32_t f = bk_fn_shown(i);
         o[k++] = (uint8_t)f;
-        lit |= (uint32_t)(f == BKF_ARP ? arpk_on(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, &st)) << i;
+        lit |= (uint32_t)(f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, &st)) << i;
     }
     lit |= (uint32_t)(ui.rec || (rec_bk() && rec_mod())) << 11;   /* (its light: recording, or its layer) */
     o[k++] = (uint8_t)lit;
@@ -975,7 +978,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         }
         k += 39u;
         for (m = 0, j = 0; j < 11u; j++)
-            m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_on(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : bkf_lit(bk_fn(j), &st)) << j;
+            m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_lit(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : BK_LIT(bk_fn(j), j, &st)) << j;
         o[k++] = (uint8_t)m;
         o[k++] = (uint8_t)(m >> 8);
         memset(o + k, 255, KY_R * 10u);  /* (its rows: as many as the families' names, table 6) */
@@ -990,7 +993,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         o[k++] = (uint8_t)(m >> 8);
         o[k++] = (uint8_t)ovl_latched;
         o[k++] = (uint8_t)(ovl_latched >> 8);
-        o[k++] = (uint8_t)ovl_last;
+        o[k++] = (uint8_t)ov_e(0u);
         o[k++] = (uint8_t)(set.ovl_latch != 0u);
         for (i = 0; i < 16u; i++) {
             o[k + i] = set.ovl_amt[i];

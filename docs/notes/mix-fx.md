@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A new effect of ARP's is a line of app/dsp/ovl2.h** (26 Dec 2026, the CUSTOM BLACK alone: custom.md, *ARP's second sixteen*) and its function, in ovl.c, brk.c, kick.c or keep.c (on the echo's line: one at a time, and against a DUB or SPACE's ECHO the newest wins; custom.md). The sixteen, one by one: keys.md.
 - **OCTAVE, SMASH, LOW CUT: ARP's effects 14, 15, 16** (26 Dec 2026, VERSION 14, chosen by Claude for FLEXOR to judge on the FM-1, none heard by them yet; dsp/ovl.c). OCTAVE (`ov_oct`): each 16th of the beat is taken as it comes and read slower, so a hit is on its
   16th and 1 kHz comes out at 500 Hz; AMOUNT 0 to an octave; mono, a line of its own (2,048 samples, 4 KB of SRAM); TAKES BREAK to start. A kick's sub goes to 25 Hz with it. SMASH (`ov_smash`): a level follower, 1 ms up, 40 down, what is quiet up to 24 dB louder,
   then soft; +2.5 LU on a break at 70, -0.4 on a kick. LOW CUT: RISE's filter still, 60 to 380 Hz by AMOUNT, at once in, at once out. OCTAVE runs before the others, SMASH after DIST and before CHOP. Not taken: a noise riser (NOISE was refused), an echo (no room for its

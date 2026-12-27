@@ -20,9 +20,7 @@ wait 30
 key w12 up
 tap HOME
 wait 300
-tap ARP
-wait 300
-turn SELECT 1 10
+go BLACK
 wait 300
 bkto CRK
 wait 300
