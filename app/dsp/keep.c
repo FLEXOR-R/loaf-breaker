@@ -763,6 +763,8 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                 if (s.left <= 0)
                     piece(spb);
                 m = s.left < m ? s.left : m;
+                if (!s.dir && s.run < s.len && s.len - s.run < m)
+                    m = s.len - s.run;   /* (an echo's first round is quieter as it is heard, seg's fr: to the sample) */
             }
             if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam, no more) */
                 int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + FD + 4;

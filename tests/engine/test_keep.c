@@ -165,6 +165,16 @@ int main(void)
         }
         say("ECHO OUT at 3/16, 1/4, 1/8: its echoes off their time, ms", worst / 44.1f, 2.5f);
     }
+    {   /* ECHO OUT: the wave has no step where its first round ends */
+        static const float at[] = {0.2f, 0.3f, 0.4f};
+        float w = 0.0f, x;
+        for (k = 0u; k < 3u; k++) {
+            run(&(run_t){.bpm = 170.0f, .kind = KP_ECHO, .amt = 50u, .div = KP_1_4, .at = at[k], .hold = 2.4f, .play = SINE});
+            x = step_of(t0 + 100, n - 1);
+            w = x > w ? x : w;
+        }
+        say("ECHO OUT, after its first round: the largest step", w, 0.1f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
