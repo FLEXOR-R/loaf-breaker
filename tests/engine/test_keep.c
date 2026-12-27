@@ -110,6 +110,15 @@ int main(void)
             say(NM[k], off_beat(8.0f), k == 2u ? 4.0f : 1.0f);   /* (ECHO OUT's piece begins on its first sample when that is under 2 ms off) */
         }
     }
+    {   /* the tempo turned down: the beat is longer than what was kept, the loop ends in silence, no ghost of the next kick before the beat */
+        static const uint32_t K[] = {KP_REPEAT, KP_RUP};
+        static const char *const NM[] = {"REPEAT held, down to 160, 169, 140: off the beat, ms", "ROLL UP held, down to 160, 169, 140: off the beat, ms"};
+        static const float TO[] = {160.0f, 169.0f, 140.0f};
+        for (k = 0u; k < 6u; k++) {
+            run(&(run_t){.bpm = 170.0f, .to = TO[k % 3u], .kind = K[k / 3u], .amt = 50u, .div = KP_1_4, .stay = KP_STAY, .at = 2.05f, .hold = 9.0f, .play = HITS});
+            say(NM[k / 3u], off_beat(8.0f), 1.0f);
+        }
+    }
     {   /* ROLL UP at a beat, at 3/16: each repeat ends in its 2 ms fade, and begins through its seam or out of a silence */
         static const uint32_t D[] = {KP_1_4, KP_3_16, KP_1_8}, A[] = {20u, 50u, 100u};
         float w = 0.0f, x;

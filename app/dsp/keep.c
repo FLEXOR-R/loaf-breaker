@@ -237,40 +237,48 @@ BRK_COLD static void piece(float spb)
         }
         s.len = q;
         v = 1.0f;
-#if HAS(14)
-        if (kind == KP_RUP && !first) {
+        j = wr(s.w - s.from);            /* (what is kept) */
+        if (!first && kind != KP_RUSH) {
+            const int32_t all = s.rec ? N : j - FD - 4;   /* (the tempo turned down, a beat can be longer than what was kept: that, then silence, not the old sound after it) */
             const int hush = s.e <= 0.0f;
-            /* (each repeat higher: a quarter of a semitone at 0, one at 50, four at 100; never past what is written) */
-            float m = spb / (float)q;
-            j = (s.run - e + q / 2) / q; /* (which repeat, the same in all its parts) */
-            t = brk_exp2f_c(4.0f * amt - 2.0f) * (float)j;
-            t = brk_exp2f_c((t < 24.0f ? t : 24.0f) * (1.0f / 12.0f));
-            m = m < (float)j + 0.9f ? m : (float)j + 0.9f;
-            v = t < m ? t : m;
-            s.e = brk_exp2f_c((v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
+            int32_t h;
+            float m = 1.0f;
+            s.e = 1.0f;
             s.de = 0.0f;
-            if (m < 1.5f) {              /* (a beat: all there is of it, so the higher the shorter, and silence up to the next) */
-                v = t < 2.0f ? t : 2.0f;
-                j = (int32_t)((float)q / v) - FD;
-                if (j < q - 2 * FD) {
-                    if (e < j)
-                        s.left = j - e;
-                    else if (e < j + FD) {
-                        s.left = FD;
-                        s.de = -s.e / (float)FD;
-                    } else
-                        s.e = 0.0f;
-                    e = (int32_t)((float)e * v);
-                    if (!e && hush) {    /* (out of the silence, in half a millisecond) */
-                        s.left = 24;
-                        s.de = s.e / 24.0f;
-                        s.e = 0.0f;
-                    }
-                }
+#if HAS(14)
+            if (kind == KP_RUP) {
+                /* (each repeat higher: a quarter of a semitone at 0, one at 50, four at 100; never past what is written) */
+                h = (s.run - e + q / 2) / q; /* (which repeat, the same in all its parts) */
+                m = (all < (int32_t)spb ? (float)all : spb) / (float)q;
+                t = brk_exp2f_c(4.0f * amt - 2.0f) * (float)h;
+                t = brk_exp2f_c((t < 24.0f ? t : 24.0f) * (1.0f / 12.0f));
+                m = m < (float)h + 0.9f ? m : (float)h + 0.9f;
+                v = t < m ? t : m;
+                s.e = brk_exp2f_c((v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
+                if (m < 1.5f)            /* (a beat: all there is of it, so the higher the shorter, and silence up to the next) */
+                    v = t < 2.0f ? t : 2.0f;
+            }
+#endif
+            h = (int32_t)((float)(all < q ? all : q) / v) - FD;
+            if (m < 1.5f && (h < q - 2 * FD || all < q)) {
+                h = h < q - 2 * FD ? h : q - 2 * FD - 8;
+                if (e < h)
+                    s.left = h - e;
+                else if (e < h + FD && !hush) {
+                    s.left = h + FD - e;
+                    s.de = s.e / (float)-FD;
+                    s.e = s.de * (float)-s.left;
+                } else
+                    s.e = 0.0f;
+                e = (int32_t)((float)e * v);
+            }
+            if (hush && s.e > 0.0f) {    /* (out of the silence, in half a millisecond) */
+                s.left = 24;
+                s.de = s.e / 24.0f;
+                s.e = 0.0f;
             }
         }
-#endif
-        j = wr(s.w - s.from);            /* (on the 1, a sample or two past what is written yet: what comes in, not what was there before) */
+        /* (on the 1, a sample or two past what is written yet: what comes in, not what was there before) */
         if (s.rec && !first && e >= j && e < j + 64)
             e = j - 1;
         if (!first || !s.live)           /* (once, so that the seam is from what sounded) */
