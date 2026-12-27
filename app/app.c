@@ -255,7 +255,7 @@ static uint32_t brk_view(void);          /* (below: set is declared after) */
 enum { DS_SNARE, DS_KICK, DS_BOTH, DS_STUTTER, DS_SWEEP, DS_RANDOM, DS_N };
 static const uint8_t DROP_GAP[6] = {0u, 1u, 2u, 4u, 8u, 16u};   /* its steps: none, a 16th, an 8th, a beat, half a bar, a
                                           * bar (29 Nov 2026, FLEXOR: "1/2 bar, c'est pas assez") */
-static const float COMP_RATIO[8] = {1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f, 12.0f, 20.0f};
+#define COMP_RATIO BRK_PUNCH_RATIO        /* (the same eight: 1.5:1 .. 20:1) */
 static float att_ms(uint32_t v) { return 0.1f * brk_exp2f_c((float)(v > 100u ? 100u : v) * 0.0825f); }
 static float rel_ms(uint32_t v) { return 20.0f * brk_exp2f_c((float)(v > 100u ? 100u : v) * 0.0532f); }
 #define SET_SIZE_MIN offsetof(settings_t, rsv2)   /* the shortest save that loads: CHP7's first size */
@@ -3622,10 +3622,9 @@ static struct {
     uint8_t on, want, wait;              /* the roll heard; the one waiting, for a step it can begin on: any (1), an 8th's (2), a beat's (4) */
     uint8_t tap;                         /* 1 let go while it waited, 2 its one step playing */
 } krl = {.next = -1};
-static float kr_16(void)                 /* the roll heard: its time, in 16ths (brk.c's ROLL_STEPS) */
+static float kr_16(void)                 /* the roll heard: its time, in 16ths */
 {
-    static const float RS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f, 3.0f, 1.5f};
-    return RS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
+    return BRK_ROLL_STEPS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
 }
 static void kr_go(uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
 {

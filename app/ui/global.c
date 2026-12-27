@@ -799,8 +799,7 @@ static uint32_t pl_hits(uint32_t l)      /* (the steps on in what the lane plays
 }
 static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's step playing, -1 stopped) */
 {
-    static const uint8_t DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};
-    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = bt_bpos(st->pat_pos);   /* (BREAK
+    uint32_t div = BRK_PL_DIV[*pl_ratep(l) % BRK_PL_RATES], pos = bt_bpos(st->pat_pos);   /* (BREAK
                                           * TIME HALF: the break's own 16ths, as the engine counts them, 2 Dec 2026) */
     if (!st->playing)
         return -1;
