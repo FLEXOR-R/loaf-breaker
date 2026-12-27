@@ -259,16 +259,16 @@ static void post_poll(void)
         hit_new = 1u;                    /* MOTEUR 2: hit */
 #endif
         wave_later(post_b);
-        post_st = LB_FX2 ? 3u : 2u;
+#if LB_FX2
+        post_st = 3u;
         return;
     }
-#if LB_FX2
     if (post_st == 3u) {
         brk_fol_roles((brk_break_t *)post_b);
+#endif
         post_st = 2u;
         return;
     }
-#endif
     if (post_st != 2u)
         return;
     t0 = plat_ms();

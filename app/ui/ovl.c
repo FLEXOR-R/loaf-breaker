@@ -440,7 +440,7 @@ static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u)
 static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
 #define O2_LAB(id, name, lab, ...) , lab
-#if LB_FX2                                /* (27 Dec 2026, FLEXOR: three letters, no key's own. The public's sixteen as they were) */
+#if LB_FX2                                /* (27 Dec 2026: three letters, no key's own: tools/words_check.py. The public's sixteen as they were) */
     static const char *const A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
                                          OVL2_LIST(O2_LAB)};
 #else

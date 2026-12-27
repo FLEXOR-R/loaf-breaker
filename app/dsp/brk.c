@@ -2793,11 +2793,13 @@ BRK_COLD void brk_auto_roles(brk_break_t *b)   /* (its four bits alone, in one g
  * brk_auto_roles: a frame of its own (ui/main.c post_poll) */
 BRK_COLD void brk_fol_roles(brk_break_t *b)
 {
-    float l1 = 0.0f, l2 = 0.0f, m1 = 0.0f, m2 = 0.0f, al = ch_onepole(110.0f, b->rate / 4u), a1 = ch_onepole(250.0f, b->rate / 4u),
-          a2 = ch_onepole(2500.0f, b->rate / 4u);
+    float l1 = 0.0f, l2 = 0.0f, m1 = 0.0f, m2 = 0.0f, al, a1, a2;
     uint32_t h, s = 0u, i, k, q;
-    if (!b || !b->pcm || b->nslices < 2u || !b->rate)
+    if (!b || !b->pcm || b->nslices < 2u || b->rate < 4u)
         return;
+    al = ch_onepole(110.0f, b->rate / 4u);
+    a1 = ch_onepole(250.0f, b->rate / 4u);
+    a2 = ch_onepole(2500.0f, b->rate / 4u);
     for (h = 0; h < 2u; h++) {
         float lo[BRK_MAX_SLICES], up[BRK_MAX_SLICES], md[BRK_MAX_SLICES], pl = 0.0f, pm = 0.0f, mx = 1e-9f, mm = 1e-9f;
         const uint32_t z = h ? b->nslices : b->split ? b->split : b->nslices / 2u, s0 = s;
