@@ -1,0 +1,98 @@
+# LOAF BREAKER CUSTOM, ARP's EFFECTS and EFFECTS 2: white keys 2 4 .. 16 lit at rest, 1 3 .. 15 dark, the GLOW too, and their tiles on a lighter ground (27 Dec 2026,
+# FLEXOR: "mettre des cases avec une différence de couleur et appliquer le même traitement des White keys allumées pour différencier les effets sur les touches
+# blanches pour effets 1 et 2"; app/ui/ovl.c ov_lit, ov_draw). An effect heard blinks, fast (62 ms on, 62 off), its tile lit whole; one latched that waits for the
+# echo's line blinks slower, its tile's edge and name amber; the others stay as they were. kkref 43690: 2 4 .. 16; llitk the keys lit, black ones too (none here),
+# ldimk those that glow, kkoff the dark ones, kkact the last one heard.
+#   app/build/host/loaf-breaker_host tests/scenarios/arplights.txt app/build/scenarios
+wait 4300
+go ARP
+wait 300
+expect kkref 43690
+expect kkact 0
+expect llitk 8
+expect lmidk 0
+expect ldimk 11
+expect kkoff 8
+expect_ink 72 104 LINE
+expect_lum 10 111 70 111 4
+shot arplights_rest.png
+# an odd one held: lit, dark, lit; its tile
+key w4 down
+wait 93
+expect kkact 5
+expect ovl_on 16
+expect_ink 50 116 HI
+expect_lum 10 137 70 137 60
+expect llitk 9
+wait 62
+expect llitk 8
+wait 62
+expect llitk 9
+wait 62
+expect llitk 8
+# an even one with it
+key w5 down
+wait 62
+expect kkact 6
+expect llitk 9
+wait 62
+expect llitk 7
+wait 62
+expect llitk 9
+shot arplights_two.png
+key w4 up
+key w5 up
+wait 60
+expect kkact 0
+expect llitk 8
+# the GLOW off, at its most: the odd ones dark all the same
+go SETUP
+wait 200
+turn K1 -7 10
+go ARP
+wait 200
+expect ldimk 0
+expect llitk 8
+go SETUP
+wait 200
+turn K1 7 10
+go ARP
+wait 200
+expect lglow 7
+expect ldimk 11
+expect kkoff 8
+# EFFECTS 2: the same; two latched: the newest is heard, the other waits
+go ARP2
+wait 300
+expect kkref 43690
+expect llitk 8
+expect kkoff 8
+expect_ink 72 104 LINE
+turn K4 1 10
+tapkey w0
+wait 200
+tapkey w8
+wait 200
+expect ov_heard 16777216
+expect kkact 9
+expect_ink 1 90 AMB
+expect_ink 50 145 HI
+shot arplights_waits.png
+tapkey w8
+wait 100
+tapkey w0
+wait 200
+expect ovl_on 0
+expect llitk 8
+expect kkact 0
+# the lights' PULSE goes over them and leaves them as they were
+tap PLAY
+wait 300
+expect llitk 8
+glo 4 1191
+wait 600
+glo 4 6
+wait 200
+expect llitk 8
+tap PLAY
+wait 200

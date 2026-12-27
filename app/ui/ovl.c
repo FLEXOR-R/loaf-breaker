@@ -173,13 +173,22 @@ static int ov_white(uint32_t i, uint32_t down)
     return 1;
 }
 #if LB_FX2
-static uint32_t ov_lit(const brk_status_t *st)   /* (the page's sixteen; an empty place dark, the GLOW too) */
+/* (27 Dec 2026, FLEXOR: "appliquer le même traitement des White keys allumées pour différencier les effets sur les touches blanches pour effets 1 et 2")
+ * TRICKS' lights: 2 4 .. 16 lit, 1 3 .. 15 dark, the GLOW too, an empty place always; those heard blink fast, those latched that wait (another has the
+ * echo's line) on the beat */
+static uint32_t kk_ref;                  /* (kkeys.c's, as leds() left them: the probes') */
+static int8_t kk_act;
+static uint32_t ov_lit(const brk_status_t *st)
 {
-    uint32_t i, e0 = OV_AT(OV_PART, 0u), m = ov_heard() >> e0 & 0xFFFFu;
-    (void)st;
-    for (i = 0; i < 16u; i++)
-        if (!ov_there(e0 + i))
-            m |= 1u << i | 1u << (i + 16u);
+    uint32_t i, e0 = OV_AT(OV_PART, 0u), on = ov_heard() >> e0, lat = ovl_latched >> e0, m = 0u,
+             fast = plat_ms() / 62u & 1u, slow = st->bar16 >= 0 ? (uint32_t)st->bar16 >> 1 & 1u : plat_ms() / 250u & 1u;
+    for (i = 0; i < 16u; i++) {
+        uint32_t there = ov_there(e0 + i) != 0, up = on >> i & 1u ? fast : lat >> i & 1u ? slow : i & 1u;
+        m |= (1u | (there && up ? 0u : 1u << 16)) << i;   /* (both bits: dark) */
+        kk_ref |= (there & i) << i;
+        if (on >> i & 1u)
+            kk_act = (int8_t)i;
+    }
     return m;
 }
 #else
@@ -699,10 +708,14 @@ static void ov_turn(uint32_t p, uint32_t k, int32_t d)
     ovl_push();
 }
 /* the picture: sixteen tiles in key order, four by four: the effect's name, under it what it takes when it isn't ALL and its key's number,
- * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white */
+ * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white. (EFFECTS 2's firmware: 2 4 .. 16 on a lighter ground, as TRICKS) */
 #if LB_FX2
 #define OV_ON ov_heard()
+#define OV_UP(e, i) (((i) & 1u) && ov_there(e))
+#define OV_WAITS lat           /* (latched, waiting for the line: its name amber too) */
 #else
+#define OV_UP(e, i) 0
+#define OV_WAITS 0
 #define OV_ON (ovl_held | ovl_latched | ovl_pad_bits())
 #endif
 static void ov_draw(const brk_status_t *st, uint32_t now)
@@ -717,8 +730,9 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
             const uint32_t e = OV_AT(p, i);
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
             int lit = on >> e & 1u, lat = ovl_latched >> e & 1u, sel = e == ov_e(p);
+            const int up = OV_UP(e, i);  /* (its white key lit at rest: a lighter ground, a lighter number) */
             cv_rect(x, y, 57, 24, lit ? C_HI : lat ? C_AMB : sel ? C_WHITE : C_LINE);
-            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : C_BLOCK);
+            cv_rect(x + 1, y + 1, 55, 22, lit ? C_HI : up ? C_LINE : C_BLOCK);
             t[0] = 0;
             int_text((int32_t)i + 1, t);
 #if LB_FX2
@@ -727,11 +741,11 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
                 continue;
             }
 #endif
-            text_in(x + 1, y + 1, 55, 11, OVL_NAME[e], lit ? C_BLACK : sel ? C_HI : C_GRAY, 1, 1);
-            text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : C_DIM, 0, 0);
+            text_in(x + 1, y + 1, 55, 11, OVL_NAME[e], lit ? C_BLACK : OV_WAITS ? C_AMB : sel ? C_HI : C_GRAY, 1, 1);
+            text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : up ? C_GRAY : C_DIM, 0, 0);
             if (arp_route(e))
                 text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(e)], lit ? C_BLACK : C_AMB, 0, 1);
-            cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : C_LINE);
+            cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : up ? C_BLOCK : C_LINE);
             cv_rect(x + 3, y + 21, (int32_t)ov_amt(e) * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }
         cv_blit(0, 88u + band * 52u);

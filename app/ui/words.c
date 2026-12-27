@@ -50,12 +50,11 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
 #if LB_TRICKS
-static const char *const TS_SAY[1] = {"HOLD A KEY: A TRICK ON THE BREAK"};
-#if LB_TRK
-/* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): 21 px at most, none an ARP effect's (ui/ovl.c bk_nm) */
-static const char *const TK_LAB[BRK_TK_N - 1u] = {"SRSH", "KRSH", "DRIL", "LOOP", "PIT+", "PIT-", "OCTS", "STOP", "CUTS", "STAB", "RSNR", "7/8", "SHUF",
-    "REV", "FRZ", "HLF", "RND", "DUB"};
-#endif
+static const char *const TS_SAY[1] = {"PRESS A KEY: A TRICK ON THE BREAK"};
+/* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): three letters, none an ARP effect's (ui/ovl.c bk_nm) nor a key's own
+ * function's (ui/common.c BKF_NAME: the REV key and the REVERSE trick are two things) */
+static const char *const TK_LAB[BRK_TK_N - 1u] = {"SRS", "KRS", "DRI", "LOP", "PUP", "PDN", "OCS", "STO", "CUT", "STA", "RSN", "7/8", "SHU", "RVS", "FZE", "SLO",
+    "RDM", "DLY"};
 #endif
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */
