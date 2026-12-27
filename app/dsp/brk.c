@@ -2776,14 +2776,28 @@ BRK_COLD void brk_auto_roles(brk_break_t *b)
 }
 #if LB_FX2
 #undef brk_auto_roles
+BRK_COLD void brk_auto_roles(brk_break_t *b)   /* (its four bits alone, in one go: FOLLOW keeps the ones it has until brk_fol_roles) */
+{
+    brk_break_t t;
+    uint32_t i;
+    if (!b)
+        return;
+    t = *b;
+    auto_roles(&t);
+    for (i = 0; i < BRK_MAX_SLICES; i++)
+        b->roles[i] = (uint8_t)((t.roles[i] & 15u) | (b->roles[i] & 0x30u));
+}
 /* FOLLOW (ARP's): where the break's own kicks fall, a 16th fine (the roles above are a slice's, an eighth), in each slice's roles too: 16 a kick as it begins,
  * 32 one at its middle. Heard by how far the lows (under 110 Hz) rise there, each half of the break by its own measure (of two breaks in one, one may have ten times
- * the other's lows): two to four a bar. Not right after another as the mids fall: that is the same kick, still swelling */
-BRK_COLD static void fol_roles(brk_break_t *b)
+ * the other's lows): two to four a bar, none in a silence. Not right after another as the mids fall: that is the same kick, still swelling. As long as
+ * brk_auto_roles: a frame of its own (ui/main.c post_poll) */
+BRK_COLD void brk_fol_roles(brk_break_t *b)
 {
     float l1 = 0.0f, l2 = 0.0f, m1 = 0.0f, m2 = 0.0f, al = ch_onepole(110.0f, b->rate / 4u), a1 = ch_onepole(250.0f, b->rate / 4u),
           a2 = ch_onepole(2500.0f, b->rate / 4u);
     uint32_t h, s = 0u, i, k, q;
+    if (!b || !b->pcm || b->nslices < 2u || !b->rate)
+        return;
     for (h = 0; h < 2u; h++) {
         float lo[BRK_MAX_SLICES], up[BRK_MAX_SLICES], md[BRK_MAX_SLICES], pl = 0.0f, pm = 0.0f, mx = 1e-9f, mm = 1e-9f;
         const uint32_t z = h ? b->nslices : b->split ? b->split : b->nslices / 2u, s0 = s;
@@ -2820,7 +2834,7 @@ BRK_COLD static void fol_roles(brk_break_t *b)
             s += n & 1u;
         }
         for (k = 0; k < 4u; k++) {       /* (the two that rise most, then two more if they rise enough) */
-            float best = k < 2u ? -1e9f : 0.18f * mx;
+            float best = k < 2u ? 0.0f : 0.18f * mx;
             uint32_t bq = n;
             for (q = 0; q < n; q++) {
                 float v = up[q] + (lo[q] > 0.8f * mx && up[q] > 0.05f * mx ? 0.1f * mx : 0.0f);
@@ -2834,12 +2848,6 @@ BRK_COLD static void fol_roles(brk_break_t *b)
         for (q = 0; q < n; q += 2u)
             b->roles[s0 + q / 2u] = (uint8_t)((b->roles[s0 + q / 2u] & 15u) | (got >> q & 3u) << 4);
     }
-}
-BRK_COLD void brk_auto_roles(brk_break_t *b)
-{
-    auto_roles(b);
-    if (b && b->pcm && b->nslices > 1u && b->rate)
-        fol_roles(b);
 }
 #endif
 BRK_COLD void brk_seed(uint32_t seed) { rng = seed ? seed : 1u; }

@@ -5042,6 +5042,9 @@ static const brk_break_t *break_load(uint32_t i)   /* (as the FM-1 starts: the a
     while (!break_more(0xFFFFFFFFu))
         ;
     brk_auto_roles((brk_break_t *)b);    /* (0.9.75: the Slice Map heard, for HOME › CHAOS) */
+#if LB_FX2
+    brk_fol_roles((brk_break_t *)b);
+#endif
     wave_build(b);
     return b;
 }
