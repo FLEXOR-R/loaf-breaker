@@ -194,7 +194,7 @@ static void kpre_extra(uint32_t p)
         changed_fx();
 }
 static void kick_copy_from(uint32_t n)    /* (0.9.26: kick memory n's everything onto the kick playing, its volume kept: SEL + ARP's
-                                          * paste) */
+                                          * paste, PRESET's COPY K n) */
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK: no kick menu) */
     (void)n; return;

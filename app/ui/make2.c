@@ -101,18 +101,20 @@ static const mk_st_t MK_ST[MS_N] = {
 #define MK_T0 (-90)                      /* (the loudness MK_TRIM brings every pair to at VOLUME 100 %: tenths of LUFS) */
 #define MK_EAR 70                        /* (the same as AUTO GAIN hears it, kps.old[3]'s half dBs, LB_AG: a kick made comes
                                           * out as loud as its own, 160 and 230 BPM, over the pairs: median -0.3, +0.5 dB) */
+#define KPRE_REST (sizeof kfxm.k[0] + 9u + 1u + 4u)   /* (kfx_put's, kx_put's three) */
 typedef struct {                         /* a kick made, in RAM: the MK_SLOTS made last (a kick left for another and come
                                           * back to: its own half still there) */
     uint8_t k;                           /* which, 1 + it (0 none) */
     uint8_t half[2];                     /* what its BASE and its DIRT are: 0 OWN, 1 + n */
     uint8_t hi;                          /* its switches as they were (set.selk_hi's bits 4-6) */
-    uint8_t pre;                         /* the built-in kick PRESET put over it, 1 + its place in KICK_PRESET_ORD (0: none; then both
-                                          * halves are 0) */
+    uint8_t pre;                         /* what PRESET put over it, 1 + its place on the wheel (0: none; then both halves are 0): a built-in kick, its
+                                          * place in KICK_PRESET_ORD, or past them another kick copied */
     int8_t lu;                           /* its own loudness over MK_T0, half dBs (0 not measured) */
     uint16_t dice;                       /* the throw, 0 none */
     uint8_t was[2];                      /* the halves before the first throw: 0's */
     uint32_t seed;                       /* where its throws start */
     uint8_t own[MK_OWN];                 /* the kick as it came, store by store */
+    uint8_t rest[KPRE_REST];             /* and what a copy brings besides (COPY K n): its FX section, its knobs' functions */
 } mk_t;
 #define MK_SLOTS 6u
 static mk_t mk_s[MK_SLOTS];              /* (the newest first) */
@@ -374,15 +376,42 @@ static void mk_turn(uint32_t id, int32_t d)
     k2_was.k = 0u;                       /* (the modes' knobs left on the kick before: not this one's) */
     mut_n = 0u;                          /* (nor MUTATE's undo) */
 }
-/* SOUND's K1, PRESET (24 Dec 2026, S2): OWN, then the eleven built-in kicks, KICK_PRESET_ORD's, an end each side (COPY K n, past them till
- * then: SEL + ARP copies a kick). The first one put on a kick keeps it whole, as it is in hand, in MAKE's place: OWN gives it back to the
+/* SOUND's K1, PRESET (24 Dec 2026, S2): OWN, then the eleven built-in kicks, KICK_PRESET_ORD's, then the nineteen other kicks, COPY K1..K20 (gone
+ * from the wheel that day for SEL + ARP; back 27 Dec 2026, FLEXOR: "dans les presets de kick je n'ai plus copy kick"), an end each side. The first one put on a kick keeps it whole, as it is in hand, in MAKE's place: OWN gives it back to the
  * last byte. One place, so each wheel's OWN is the kick as it was before that wheel: a BASE turned over a built-in makes that one its OWN,
  * a PRESET over a kick made keeps the kick made. A built-in is itself whatever kick it is put on: every layer and its effect, DRIVE, its SYNTH
  * and its LAB, its KICK EQ, and no stage, mode, CLEAN SUB, BASS or MORPH left of the other's (they stayed, and the KICK EQ's LEVEL and FREQ,
  * while there was no OWN); its volume, its steps, FX1, FX2 and its knobs' functions are not the sound's: kept */
 static uint32_t kpre_n(void) { return mk_here() ? mk_here()->pre : 0u; }
-static void kpre_text(char *t) { text_cat(t, kpre_n() ? KICK_PRESET_NAME[KICK_PRESET_ORD[kpre_n() - 1u]] : "OWN"); }
-static float kpre_norm(void) { return (float)kpre_n() / (float)KICK_PRESETS_ON; }
+#define KPRE_CP (KICK_PRESETS_ON + 1u)   /* (COPY K1's place) */
+static void kpre_text(char *t)
+{
+    uint32_t n = kpre_n();
+    text_cat(t, n >= KPRE_CP ? "COPY K" : n ? KICK_PRESET_NAME[KICK_PRESET_ORD[n - 1u]] : "OWN");
+    if (n >= KPRE_CP)
+        int_text((int32_t)(n - KPRE_CP + 1u), t + text_n(t));
+}
+static float kpre_norm(void) { return (float)kpre_n() / (float)(KICK_PRESETS_ON + KICK_MEMS); }
+/* what a copy brings that a built-in leaves alone, FX1, FX2, the knobs' functions: this kick's own put by before the first copy, back after the
+ * last (through its memory's place, written again when the kick is left or saved) */
+static void kpre_rest(mk_t *m, int back)
+{
+    uint32_t k = set.kslot % KICK_MEMS, s, j;
+    uint8_t *const at[4] = {(uint8_t *)&kfxm.k[k], kx_at(k), kxh_at(k), set2.skxm[k]};
+    static const uint8_t N[4] = {sizeof kfxm.k[0], 9u, 1u, 4u};
+    uint8_t *o = m->rest;
+    if (!back) {
+        kfx_put(k);
+        kx_put(k);
+    }
+    for (s = 0; s < 4u; s++)
+        for (j = 0; j < N[s]; j++, o++)
+            *(back ? at[s] + j : o) = *(back ? o : at[s] + j);
+    if (back) {
+        kfx_get(k);
+        kx_get(k);
+    }
+}
 static void kpre_is(uint32_t p)          /* (the kick playing the built-in one p, KICK_PRESET's number: itself, as above) */
 {
     uint32_t s;
@@ -402,19 +431,30 @@ static void kpre_is(uint32_t p)          /* (the kick playing the built-in one p
 static void kpre_turn(int32_t d)
 {
     mk_t *m = mk_here();
-    uint32_t j = kpre_n(), n = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, (int32_t)KICK_PRESETS_ON);
+    uint32_t j = kpre_n(), n = j, k = set.kslot % KICK_MEMS;
     char t[16];
+    do                                   /* (not COPY this one: past it, or where the wheel was, its end) */
+        n += d > 0 ? 1u : 0xFFFFFFFFu;
+    while (n == KPRE_CP + k);
+    if (n >= KPRE_CP + KICK_MEMS)        /* (left of OWN too) */
+        n = j;
     if (n != j) {
         if (!j) {
             if (m)                       /* (a kick made: as it is, its own) */
                 m->half[0] = m->half[1] = 0u, m->dice = 0u;
             m = mk_own(0u);
         }
+        if ((n >= KPRE_CP) != (j >= KPRE_CP))
+            kpre_rest(m, n < KPRE_CP);
         m->pre = (uint8_t)n;
         if (!n)
             mk_whole(m, 1);
-        else
+        else if (n < KPRE_CP)
             kpre_is(KICK_PRESET_ORD[n - 1u]);
+        else {
+            kick_copy_from(n - KPRE_CP);
+            m->k = (uint8_t)(1u + k);    /* (which forgets this one's OWN: not here) */
+        }
         ui.kpreset = (uint8_t)kpre_mem(set.kslot);
         k2_was.k = 0u;                   /* (the modes' knobs left on the kick before, MUTATE's undo: not this one's) */
         mut_n = 0u;

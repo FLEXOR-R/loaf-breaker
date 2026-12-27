@@ -39,6 +39,7 @@ homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, wh
 kickspause
 mkmake
 kickown
+presetk
 factkicks LOAF_FRESH=1
 factnine LOAF_FRESH=1
 freshcustom LOAF_FRESH=1  # (FLEXOR's own settings, only there)

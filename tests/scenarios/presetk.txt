@@ -1,0 +1,114 @@
+# SOUND's K1, PRESET, past the eleven built-in kicks: COPY K1 to K20, the kick in hand skipped (27 Dec 2026, FLEXOR: "dans les presets de kick je
+# n'ai plus copy kick"; gone from the wheel since 24 Dec). The kick copied comes whole, its FX section and its knobs' functions with it, its volume kept;
+# OWN gives the kick back as it was, its FX section and functions too; a built-in after a copy keeps nothing of it. memhash: every byte of a memory
+#   app/build/host/loaf-breaker_host tests/scenarios/presetk.txt app/build/scenarios
+wait 4500
+kick_part 32
+wait 200
+expect kslot 3
+# KICK 1 made different: CLEAN SUB, PRE EQ, KICK EQ, FX1, SEL + K1's function
+turn PRESET -3 10
+wait 200
+expect kslot 0
+kset csub 40
+kset px.low 5
+kfn 1 3
+kick_part 20
+wait 60
+turn K2 25 10
+pg FX1 0
+wait 200
+turn PRESET 4 10
+wait 200
+kick_part 32
+wait 100
+# KICK 4: its own FX1 and function, whole, kept
+turn PRESET 3 10
+wait 200
+expect kslot 3
+pg FX1 0
+wait 200
+turn PRESET 2 10
+wait 200
+kfn 1 6
+kick_part 32
+wait 100
+memhash keep 4
+khash keep
+# past DOOMCORE: KICK 1 whole
+turn K1 11 10
+wait 100
+expect mkpre 11
+turn K1 1 10
+wait 200
+expect mkpre 12
+expect_msg COPY K1
+expect csub 40
+expect kbass1 50
+expect pxlow 5
+wait 1500
+card K1 PRESET=COPY_K1
+shot presetk1.png
+khash other
+# K2, K3, then K5: KICK 4 is this one
+turn K1 2 10
+wait 100
+expect mkpre 14
+expect_msg COPY K3
+expect csub 0
+turn K1 1 10
+wait 100
+expect mkpre 16
+expect_msg COPY K5
+turn K1 -1 10
+wait 100
+expect mkpre 14
+# to the end, and no further
+turn K1 30 10
+wait 100
+expect mkpre 31
+expect_msg COPY K20
+wait 1500
+shot presetk20.png
+# back to DOOMCORE: itself; then OWN: every byte, FX1 and the function too
+turn K1 -19 10
+wait 100
+expect mkpre 11
+expect csub 0
+expect kbass1 0
+expect pxlow 0
+turn K1 -11 10
+wait 100
+expect mkpre 0
+expect_msg THE KICK AS IT WAS
+khash same
+memhash same 4
+# from a copy straight past a kick change and back: still there, OWN too
+turn K1 12 10
+wait 100
+expect mkpre 12
+turn PRESET 1 10
+wait 100
+expect mkpre 0
+turn PRESET -1 10
+wait 100
+expect mkpre 12
+expect csub 40
+turn K1 -12 10
+wait 100
+khash same
+memhash same 4
+# KICK 20: its end is K19
+turn PRESET 16 10
+wait 100
+expect kslot 19
+turn K1 40 10
+wait 100
+expect mkpre 30
+expect_msg COPY K19
+turn K1 1 10
+wait 100
+expect mkpre 30
+turn K1 -40 10
+wait 100
+expect mkpre 0

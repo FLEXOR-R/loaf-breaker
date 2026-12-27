@@ -636,6 +636,7 @@ four do most of a kick.
 **SOUND.** K1 **PRESET** puts a ready kick there: 909, 909 DRIVE, TECHNO, ROTTERDAM, EARLY HC, INDUSTRIAL, TERROR, SPINE, GABBER,
 MILLENNIUM, DOOMCORE. Its left end, **OWN**, is your kick, back as it was however far you went. K2, K3 and K4 say how its three
 sources are made:
+Past them, **COPY K1** to **COPY K20** put any of your other kicks there, whole. All the way left, OWN is your kick as it was.
 
 | K2 SUB | The low end | Its COLOUR (BODY › SUB, K4) |
 | --- | --- | --- |
