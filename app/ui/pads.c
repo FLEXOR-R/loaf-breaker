@@ -412,6 +412,10 @@ static const char *pad_knob_name(int pad, int k)
         return fx_param_name((uint32_t)delay_slot(), k)[0] ? fx_param_name((uint32_t)delay_slot(), k) : 0;
     if (pad == BKF_ARP) {
         uint32_t e = arpk_fx(arpk_focus());
+#if LB_FX2
+        if (k == 1)
+            return O2_K1_NAME(e);
+#endif
         if (k == 2) {
             int tk = ovl_time_kind(e);
             return O2_K3_NAME(e, tk == 1 ? "RATE" : tk ? "SWEEP" : 0);
@@ -1103,12 +1107,15 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
 #if LB_FX2
 /* EFFECTS 2 AND TRICKS ON A BLACK KEY, HELD (27 Dec 2026): one bar of the break, 15 px a 16th, as the effect makes it, the white line where it is in the bar.
  * Its colours, its height: PERFORM's; a kick (four a bar, what the kick's own effects change) the same way, all lows. The first sixteen keep their box */
-enum { FP_REP, FP_RUSH, FP_UP, FP_DOWN, FP_SPEED, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_MUTE, FP_SWAP, FP_THROW, FP_RTAIL, FP_TCUT, FP_CLIMB,
+enum { FP_REP, FP_RUSH, FP_UP, FP_DOWN, FP_BAR, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_DBL, FP_FOL, FP_SWAP, FP_THROW, FP_RTAIL, FP_TCUT, FP_CLIMB,
        FP_FALL, FP_OCT, FP_STOP, FP_GATE, FP_HITS, FP_RSNR, FP_DICE, FP_REV };
 static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_status_t *st)   /* p: its piece, its period (px); the way, for the kick's */
 {
     static int32_t from;                 /* (the break's column as the key went down) */
-    int32_t x, b0 = st->step < 0 ? 0 : (st->step & 16) * 15, n = p > 0 ? p : 60;
+    int32_t x, b0 = st->step < 0 ? 0 : (st->step & 16) * 15, n = p > 0 ? p : 60, hit = -240;
+    const brk_break_t *b = brk_get_break();
+    const float len = k == FP_DBL && ovl_am[OV_DOUBLE] < 100u ? brk_exp2f_c(0.03f * (float)ovl_am[OV_DOUBLE] - 3.0f) :
+                      k == FP_FOL && ovl_am[OV_FOLLOW] < 100u ? brk_exp2f_c(0.04f * (float)ovl_am[OV_FOLLOW] - 4.0f) : 1.0f;   /* (their LENGTH) */
     if (plat_ms() - ui.pad_since < 50u)
         from = fx_scol(st->slice >= 0 ? st->slice : 0);
     for (x = 0; x < 240; x++) {
@@ -1120,7 +1127,20 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
         case FP_UP: y = 98 - up; break;
         case FP_DOWN: y = 24 + up; break;
         case FP_OCT: y = q & 1 ? 24 : 80; break;
-        case FP_SPEED: c = b0 + x * p; break;
+        case FP_BAR: c = b0 + x; break;
+        case FP_DBL: {                   /* (the loop's eighths, 30 px, as many in a beat as dsp/ovl.c dbl_n says and from dbl_at, each cut where the next begins) */
+            const int32_t j = x / 60 * 4, h = (int32_t)dbl_n((uint32_t)j), i = x % 60 * h / 30;
+            u = x % 60 - i * 30 / h, u = p == 3 ? u % 15 : u;
+            c = (p < 2 ? 0 : b0) + (int32_t)dbl_at((uint32_t)j) * 15 + i * 30 + u;
+            g = (float)u >= len * (p == 3 ? 15.0f : 30.0f / (float)h) && (h > 1 || p == 3) ? 0u : g;
+            break;
+        }
+        case FP_FOL:                     /* (the break, and a kick on each of its own: brk.c fol_roles; + CUT: over at its next hit) */
+            c = b0 + x, u = c % 30;
+            a = b && c / 30 < (int32_t)BRK_MAX_SLICES ? b->roles[c / 30] >> 4 & 3u : 0u;
+            hit = (u == 0 && a & 1u) || (u == 15 && a & 2u) ? x : !u && p ? -240 : hit;
+            kick = (float)(x - hit) < 60.0f * len ? x - hit : -1;
+            break;
         case FP_HALF: c = b0 + q * n + u / 2; break;
         case FP_GRAIN: c = b0 + q * n / 2 + u; break;
         case FP_ZIG: u = u < n / 2 ? u : n - u, c = from + u * 2, y = 90 - u * 160 / n; break;   /* (forwards and back, the hand's line over it) */
@@ -1129,7 +1149,6 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
         case FP_THROW: g = u > 14 ? 0u : g;   /* (a hit of it, again and again, each lower) */
             /* fall through */
         case FP_ECHO: g >>= (uint32_t)(q * (n + 20) / 60); break;
-        case FP_MUTE: g = 0u; break;
         case FP_SWAP: kick = q & 1 ? -1 : x % 60, c = b0 + x; break;
         case FP_RTAIL: kick = x % 60, kick = 60 - kick <= (n < 48 ? n : 48) ? 60 - kick : kick; break;
         case FP_TCUT: kick = x % 60; break;
@@ -1160,8 +1179,8 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
 }
 static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 drawn, 0 not one of these */
 {
-    static const uint8_t K2[16] = {FP_REP, FP_RUSH, FP_UP, FP_SPEED, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_MUTE, FP_SWAP, FP_THROW, FP_RTAIL,
-        FP_TCUT, FP_CLIMB, FP_FALL}, P2[16] = {60, 240, 60, 0, 120, 30, 60, 60, 60, 60, 120, 60, 120, 60, 0, 0};   /* (P2: K3's first; the next ones its half) */
+    static const uint8_t K2[16] = {FP_REP, FP_RUSH, FP_UP, FP_DBL, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_FOL, FP_SWAP, FP_THROW, FP_RTAIL,
+        FP_TCUT, FP_CLIMB, FP_FALL}, P2[16] = {60, 240, 60, 0, 120, 30, 60, 60, 60, 0, 120, 60, 120, 60, 0, 0};   /* (P2: K3's first; the next ones its half) */
     const char *n, *w = 0;
     uint32_t e, k;
     int32_t p;
@@ -1184,9 +1203,9 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
             return 0;
         n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = P2[e - 16u] >> o2_get(e, 2u);
         if (arpk_on(arpk_focus()) && o2_hush() >> e & 1u)
-            k = FP_SPEED, p = 1, w = OV_OVER;   /* (it has ended: the bar as it plays) */
-        else if (k == FP_SPEED)
-            p = o2_get(e, 2u) ? 4 : 2;
+            k = FP_BAR, w = OV_OVER;     /* (it has ended: the bar as it plays) */
+        else if (k == FP_DBL || k == FP_FOL)
+            p = (int32_t)o2_get(e, 2u);
         else if (k == FP_THROW)
             p = 45 >> (o2_get(e, 2u) >> 1), p = o2_get(e, 2u) & 1u ? p * 2 / 3 : p;   /* (3/16 1/8 1/12 1/16: 45 30 20 15) */
         else if (k == FP_CLIMB || k == FP_FALL)

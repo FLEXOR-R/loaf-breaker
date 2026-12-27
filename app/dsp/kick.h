@@ -408,6 +408,7 @@ void kick_pic_note(uint8_t *hz);
 
 #if LB_FX2
 void kick_held(float cut, float bend);   /* (dsp/fx2_kick.h) */
+void kick_choke(uint32_t at);
 void kick_bend(float f);
 uint32_t kick_rings(void);
 #endif

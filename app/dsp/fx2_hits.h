@@ -27,25 +27,18 @@ static uint32_t kx_landed(kx_land_t *l, uint32_t one, float spb)
     l->need -= one && l->need;
     return !l->need || (float)l->t > (float)l->len + spb;
 }
+static float kx_least(float cut, float x)   /* the shorter of two cuts (0: none yet), some 11 ms at least */
+{
+    x = x > 500.0f ? x : 500.0f;
+    return cut <= 0.0f || x < cut ? x : cut;
+}
 /* the kicks of this block (at, their notes pm), before the voice makes them: how many are left. kil: KIL holds the kicks */
 static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint32_t n, uint32_t m, float spb, uint32_t kil)
 {
     static uint32_t seen;
     uint32_t c = ovl_live(OV_CLIMB, LV_KICK), d = ovl_live(OV_SDROP, LV_KICK), a = ovl_live(OV_TCUT, LV_ANY), k, i, one = 0u,
              hand = kick_hits() != seen;
-    float cut = 0.0f, u;
-#ifdef LX_FOLLOW
-    if (ovl_live(OV_FOLLOW, LV_KICK) && !kick_hold) {   /* the break's own kicks in the pattern's place */
-        uint16_t o[8];
-        uint8_t r[8];
-        uint32_t h = brk_hit_events(o, r, 8u);
-        for (i = n = 0u; i < h; i++)
-            if ((r[i] & 3u) == 1u) {
-                at[n] = o[i];
-                pm[n++] = 1.0f;
-            }
-    }
-#endif
+    float cut = 0.0f, u, gap;
     seen = kick_hits();
     for (i = 0u; i < kp_ne; i++) {
         kx.ix = kp_ix[i] & 15u;
@@ -124,9 +117,16 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
         kx.h = 0u - at[i];
     }
     kx.h = (hand ? 0u : kx.h) + m;
-    if (ovl_live(OV_TCUT, LV_KICK) && !kx.tdone) {
-        cut = u * 0.8f * (kx.run > (kx.ix ? 0u : 5u) ? (float)kx.gap : spb);   /* (the 1 after a run of 16ths: a beat's) */
-        cut = cut > 500.0f ? cut : 500.0f;
+    gap = kx.run > (kx.ix ? 0u : 5u) ? (float)kx.gap : spb;   /* (the 1 after a run of 16ths: a beat's) */
+    if (ovl_live(OV_TCUT, LV_KICK) && !kx.tdone)
+        cut = kx_least(cut, u * 0.8f * gap);
+    if (ovl_live(OV_FOLLOW, LV_KICK) && ovl_am[OV_FOLLOW] < 100u)   /* (FOLLOW's and DOUBLE's LENGTH: how much is left of each) */
+        cut = kx_least(cut, brk_exp2f_c(0.04f * (float)ovl_am[OV_FOLLOW] - 4.0f) * 0.8f * gap);
+    i = ovl_k3(OV_DOUBLE) == 3u ? 4u : dbl_n(kx.ix);
+    if (ovl_live(OV_DOUBLE, LV_KICK) && ovl_am[OV_DOUBLE] < 100u && i > 1u) {
+        spb /= (float)i;
+        cut = kx_least(cut, brk_exp2f_c(0.03f * (float)ovl_am[OV_DOUBLE] - 3.0f) * ((float)kx.gap < spb ? (float)kx.gap : spb));
+        spb *= (float)i;
     }
     if (ovl_live(OV_THROW, LV_KICK) && (cut <= 0.0f || cut > 0.25f * spb))   /* (DUB ALL: a 16th) */
         cut = 0.25f * spb;
@@ -141,6 +141,53 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
     } else
         kick_held(cut, 1.0f);
     return n;
+}
+/* FOLLOW: the break's own kicks in this block (brk.c fol_roles) are the kick's, at the last one's note; + CUT: every other hit of the break ends the tail that sounds */
+static __attribute__((noinline)) uint32_t kx_follow(uint16_t *at, float *pm, uint32_t n, float note)
+{
+    uint16_t o[8];
+    uint8_t r[8];
+    uint32_t i, j, h = krl.on ? 0u : brk_hit_events(o, r, 8u);   /* (a KICK ROLL plays: that) */
+    for (i = 0; i < h; i++)
+        if (r[i] & 16u) {
+            for (j = 0; j < n && at[j] != o[i]; j++)
+                ;
+            if (j == n && n < 8u) {
+                pm[n] = note;
+                at[n++] = o[i];
+            }
+        } else if (ovl_k3(OV_FOLLOW))
+            kick_choke(o[i]);
+    return n;
+}
+/* DOUBLE: the 16th pos, at off: each lane it takes plays the pattern's steps dbl_at gives, evenly in it, in with the HITS due. A bit each lane it has: their own
+ * step isn't played. The kick's: HOME > KICKS's rhythm as its K2 says (krm, kmo; hq's who 1: KIL leaves those); none while a KICK ROLL (krp) or FOLLOW plays it */
+static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, uint32_t krp, uint32_t krm, uint32_t kmo, float *note)
+{
+    const pat_t *pp = &pats.p[set.pattern % NPAT];
+    const uint32_t n = dbl_n(pos), at = dbl_at(pos);
+    const int32_t len = (int32_t)((float)BRK_SR * 0.3f * (float)(pos & 1u ? 100u - set.swing : set.swing) / (brk_get_tempo() * (float)n));
+    uint32_t d, j, took = 0u;
+    for (d = 0; d < NDRUMS; d++) {
+        if (!ovl_live(OV_DOUBLE, d == DR_KICK ? LV_KICK : LV_BREAK) || (d == DR_KICK && (krp || ovl_live(OV_FOLLOW, LV_KICK))))
+            continue;
+        took |= 1u << d;
+        for (j = 0; j < n; j++) {
+            const uint32_t p = (at + j) & 63u, s = p & 15u, si = (p >> 4) % drum_bars(pp, d) * 16u + s, key = d == DR_KICK ? krm >> s & 1u : 0u;
+            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? key && kmo != 3u : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
+            const int32_t t = off + (int32_t)j * len;
+            float f = 1.0f;
+            if (d == DR_KICK) {
+                on = kmo == 1u || (krm && kmo != 2u) ? 0u : on;
+                if (on)
+                    *note = kick_note(pp, si) ? brk_exp2f_c((float)kick_note(pp, si) * (1.0f / 12.0f)) : 1.0f;
+                f = *note;
+            }
+            if (on ? step_hit(set.pattern, d, si, t, len, d == DR_KICK, (uint8_t)w, f) : (int)key)
+                hq_push(t, d == DR_KICK, (uint8_t)w, f);
+        }
+    }
+    return took;
 }
 /* SWAP: the kick alone, then the break alone (who 0 the break and the drums, 1 the kick), by K3. The break's turn is brought up near the kick's level, 6 dB
  * at most: under it, it was a hole */
