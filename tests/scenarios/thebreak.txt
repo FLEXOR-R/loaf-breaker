@@ -1,6 +1,6 @@
 # HOME, BRK SEQ (24 Dec 2026, SPEC 2.1): THE BREAK, first on PRESETS' wheel: the break as it was recorded while the pattern that has it is
 # in. ppat 254, pbp 255. Its first step is kept as the first empty BP; SAME keeps it; a BP by name and the BSQ key wake BRK SEQ; REC +
-# ALGORITHM never lands on it; CLEAR alone on MIX's K4; SEL + ARP copies a BP, SEL + REC empties the row in hand, again puts it back.
+# ALGORITHM never lands on it; on MIX SEL + REC is CLEAR; SEL + ARP copies a BP, SEL + REC empties the row in hand, again puts it back.
 #   app/build/host/loaf-breaker_host tests/scenarios/thebreak.txt app/build/scenarios
 wait 4200
 bkput 1 BSQ
@@ -129,7 +129,7 @@ release SEL
 wait 60
 expect plk 32001
 
-# SEL + ARP: this BP copied, on another pasted with its PICK; on MIX, K4 left: CLEAR, five detents; to the right, nothing
+# SEL + ARP: this BP copied, on another pasted with its PICK; on MIX, SEL + REC: CLEAR (27 Dec 2026; K4 is LINK, scenario brklink)
 turn ALGO -1 10
 wait 60
 expect plrow 20
@@ -158,17 +158,13 @@ expect ppat 1
 expect pls 32005
 expect plh 32005
 expect plpick 2
-turn K4 5 10
+press SEL
+wait 40
+tap REC
 wait 60
-expect pls 32005
-expect ppat 1
-turn K4 -4 10
+release SEL
 wait 60
-expect_msg 1 MORE
-expect pls 32005
-turn K4 -1 10
-wait 60
-expect_msg BRK SEQ CLEAR / BP2
+expect_msg BP2 / SEL + REC: BACK
 expect pls 32000
 expect ppat 1
 turn ALGO 1 10
@@ -505,9 +501,13 @@ expect_msg NOT KEPT / CLEAR A BP FIRST
 turn ALGO -1 10
 wait 60
 expect plrow 20
-turn K4 -5 10
+press SEL
+wait 40
+tap REC
 wait 60
-expect_msg PRESET BACK / 
+release SEL
+wait 60
+expect_msg PRESET BACK
 turnto PRESET THE_BREAK
 wait 200
 expect ppat 254

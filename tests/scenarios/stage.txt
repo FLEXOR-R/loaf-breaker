@@ -2,7 +2,7 @@
 # sentence, a picture that isn't black, four cards that are drawn with their values, a knob without a card moving nothing (`cards`).
 # ALGORITHM on each: the parts of the lower row both ways, the one lit (`chip`) the one shown (`ppart`); on a list its rows, the one in
 # hand drawn elsewhere (`pix other`), back where it was (`pix same`); on a page that has neither, the break; on FX's and GLO's, nothing.
-# With SEL and with REC the wheels are the same on every page: tempo, break, kick; BREAK TIME, BRK SEQ, pattern; and the page stays
+# With SEL and with REC the wheels are the same on every page: tempo, break, kick; BREAK TIME, BRK SEQ, pattern (on BRK SEQ, REC + PRESETS is its own: scenario brkload); and the page stays
 #   app/build/host/loaf-breaker_host tests/scenarios/stage.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -296,7 +296,7 @@ expect kslot 3
 press REC
 turn PRESET 1
 wait 60
-expect pattern 1
+expect pattern 0
 turn PRESET -1
 wait 60
 expect pattern 0

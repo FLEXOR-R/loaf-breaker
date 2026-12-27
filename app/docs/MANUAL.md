@@ -294,7 +294,7 @@ keys are the row's steps. **SEL + HOME** shows one bar or two.
 | K1 | LENGTH, 1 to 64 steps | LENGTH | VARY: a ghost snare, a kick, a rolled hat now and then on the empty steps |
 | K2 | HITS, spread evenly | EFFECT, what the keys put | GAPS: HOLD, the slice rings on; BREAK, the break's own sound |
 | K3 | ROTATE | ROTATE | PICK: which of the break's hits a row plays: FIRST, FOLLOW, CYCLE, RANDOM |
-| K4 | RATE: 1/16, 1/8, 1/4, or rolled | | CLEAR: five clicks left, empty again |
+| K4 | RATE: 1/16, 1/8, 1/4, or rolled | | LINK: PATTERN, each pattern brings its own; FREE, what plays stays |
 
 **PRESETS** is what plays: at the left end **THE BREAK** (as it was recorded, BRK SEQ off), then twenty-six **ready ones** (AMEN, JUNGLE, ROLLER,
 GABBER, DRILL, HALFTIME ..), fourteen four-bar **schemes** (AMEN CUT, HARD CUT, ODD 5/8, STABS ..), then **BP1–BP16** yours, and the chains
@@ -303,12 +303,13 @@ B1–B8 (§8). It comes in at the bar's end.
 **Is it on?** While BRK SEQ plays, **BSQ** is lit in the top line of every page and HOME's BRK SEQ tab is underlined. To have the plain break
 again: PRESETS to the left, to THE BREAK.
 **Touch a ready one and it is yours**: it goes on as your first empty BP, and the screen says which.
-SEL + ARP copies one, SEL + REC empties the row.
+SEL + ARP copies one, SEL + REC empties the row, or the whole BP on MIX.
 
 **A ready one into the BP you are on**: REC + PRESETS, on this page (REC MODE on BLACK KEYS: GLO › SETUP). It plays at once, and it is there to
 edit. All the way to the left: the BP as it was.
 
-**Each pattern keeps its own**: what you pick while P1 plays is P1's. A black key can be its switch: **BSQ** (§6).
+**Each pattern keeps its own**: what you pick while P1 plays is P1's. To play one over a whole chain and change it by hand, live: MIX, K4
+**LINK** on FREE. Nothing is written in the patterns; on PATTERN again, each has its own back. A black key can be its switch: **BSQ** (§6).
 
 ### CHAOS
 

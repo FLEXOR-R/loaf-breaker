@@ -224,6 +224,7 @@ chainmix
 kicktile
 brkcopy
 brkload
+brklink
 drumpage
 words
 kicktone

@@ -79,16 +79,20 @@ expect_msg KICK HITS
 wait 3200
 expect_msg KICK HITS
 expect ppat 2
-# the preset is as it came; CLEAR there (MIX, K4 five detents left) has nothing to empty: PRESET BACK, no BP taken
+# the preset is as it came; CLEAR there (MIX, SEL + REC) has nothing to empty: PRESET BACK, no BP taken
 turnto PRESET AMEN
 wait 200
 expect ppat 16
 expect plk 32007
 turn ALGO -1 10
 wait 100
-turn K4 -5 30
-wait 200
-expect_msg PRESET BACK
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect_msg AMEN / PRESET BACK
 expect ppat 16
 expect plk 32007
 wait 3200

@@ -28,16 +28,16 @@ row() { printf '%s  %s\n' "$(date +%H:%M:%S)" "$*"; }
 sc() { nice tools/ci_sc.sh . 2 "" 2>&1 | grep '^scenarios\|FALLS\|TAKE\|DIDN' | cut -c1-200; return "${PIPESTATUS[0]}"; }
 image() { nice ./build.sh > fm1.log 2>&1 || { row "$1: THE FM-1 BUILD FALLS"; tail -4 fm1.log; return 1; }
           row "$1: $(grep 'ok    image' fm1.log | sed 's/^ *ok *//' | cut -c1-150)"; }
-lane_public() { cd "$W/public" || return 2; local b=0
+lane_public() { cd "$W/public" || return 2; local b=0 r
     nice ./build.sh test > engine.log 2>&1 && row "engine: good" || { b=1; row "ENGINE FALLS"; tail -3 engine.log; }
-    row "public, $(sc)" || b=1
+    r=$(sc) || b=1; row "public, $r"     # (27 Dec 2026: the row's own exit was asked: GOOD with a scenario fallen)
     [ -z "${OWNERS:-}" ] || { nice python3 "$OWNERS" app/build/host/loaf-breaker_host > owners.log 2>&1; row "owners' saves: $(tail -1 owners.log)"; }
     return $b; }
-lane_fm1() { cd "$W/fm1" || return 2; local b=0
+lane_fm1() { cd "$W/fm1" || return 2; local b=0 r
     image public || b=1
     cd "$W/black" || return 2
     image BLACK || b=1
-    row "BLACK, $(sc)" || b=1
+    r=$(sc) || b=1; row "BLACK, $r"
     JOBS=2 nice tools/layout_check.sh > layout.log 2>&1 && row "BLACK, its texts: 0 left" || { b=1; row "BLACK, ITS TEXTS: $(grep ' left$' layout.log)"; }   # (26 Dec 2026: GitHub alone looked)
     return $b; }
 lane_rest() { cd "$W/rest" || return 2

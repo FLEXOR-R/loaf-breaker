@@ -244,6 +244,8 @@ static void pbp_poll(void)
     b = pl_own_get(p);
     if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0))   /* (8 Dec 2026: a BRK CHAIN playing or asked wins over the pattern's own) */
         return;
+    if (pl_free)
+        return;
     if (b == pl_in() && pl_bare == 3u)   /* (by its name the one the BSQ key had over THE BREAK: it is in) */
         pl_bare = 0u;
     if (b == PL_SAME || b == pl_in())    /* (SAME: what plays goes on, the bare break too: only a name wakes BRK SEQ) */

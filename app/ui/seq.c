@@ -123,6 +123,8 @@ static void scene_get(uint32_t p, uint8_t *s)
 static void scene_in(uint32_t i, uint32_t v)   /* (its i-th heard, as a turn on the P row brings it; SAME: what plays goes on) */
 {
     if (i == 2u) {                       /* (by hand: it ends a BRK CHAIN; playing, in at the bar's end, as on BRK SEQ's page) */
+        if (pl_free)
+            return;
         pl_next = PL_SAME;
         if (v == PL_SAME || v == pl_in())
             return;
@@ -1867,6 +1869,8 @@ static const char *sq_wait(uint32_t p, uint32_t k)   /* (ROTATE on a drum's row 
 {
     uint32_t sl = ui.seq_lane, b;
     (void)p;
+    if (ui.seqv == SV_SCENE && k == 2u)
+        return nh(pl_free ? NH_FREE : 0);
     if (k != 1u || ui.seqv == SV_SCENE || sl < SL_KICK || sq_held())
         return 0;
     for (b = 0; b < sl_bars(pat_now(), sl); b++)

@@ -639,7 +639,8 @@ typedef struct {
     pl_pat_t pl[PL_PATS];                /* (1 Dec 2026) HOME › POLY's sixteen patterns, their own (not SEQ's) */
     uint8_t pl_cur;                      /* the one playing, 0..15 */
     uint8_t pl_off;                      /* bit 0: POLY switched off (the PLY key), the patterns kept; bit 1 (24 Dec 2026): THE
-                                          * BREAK was in as SAVE was pressed (sw_put), for the power-on on a pattern that says SAME */
+                                          * BREAK was in as SAVE was pressed (sw_put), for the power-on on a pattern that says SAME; bit 2
+                                          * (27 Dec 2026): LINK FREE, no pattern brings its own */
     plx_t plx[PL_PATS];                  /* (1 Dec 2026) their LOOP lanes and FX rows */
     uint8_t bord_tag, bord_n;            /* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les ranger comme on le
                                           * souhaite") the breaks' order, the site's BREAKS page's: BORD_TAG, how many */
@@ -1176,6 +1177,7 @@ static int pl_empty(const pl_pat_t *p, const plx_t *x)   /* (a POLY pattern with
     return 1;
 }
 #define poly_off (set2.pl_off & 1u)
+#define pl_free (set2.pl_off & 4u)       /* (BRK SEQ, MIX, LINK: what plays stays, whatever pattern comes, and a pick is no pattern's own) */
 /* (1 Dec 2026, FLEXOR: "garder une forme de presets dans le poly, c'est vachement important d'avoir des presets fournis
  * ... après avoir scrollé dans les 16 patterns ... comme une roue, ça revient à son point de départ"): POLY's built-in
  * patterns, after P1-P16 on PRESETS' wheel (set2.pl_cur 16 ..). Each lane 32 steps, a bit a step, bars 1 and 2; played from a
@@ -2915,7 +2917,7 @@ static void pl_own_put(uint32_t p, uint32_t w)
 {
     set2.pbp[p % 64u] = (uint8_t)(w == PL_THEBREAK ? 0xFFu : w < PL_WHEEL ? w + 1u : 0u);
 }
-static void pl_assign(void) { pl_own_put(pat_cur(), pl_in()); }   /* (the BRK SEQ pattern playing now the
+static void pl_assign(void) { if (!pl_free) pl_own_put(pat_cur(), pl_in()); }   /* (the BRK SEQ pattern playing now the
                                           * pattern's own) */
 static uint32_t grp_hash(void)
 {

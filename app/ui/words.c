@@ -211,7 +211,12 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_FULL "NOT KEPT"
 #define PL_FULL2 "CLEAR A BP FIRST"
 #define PL_BACK "PRESET BACK"
-#define PL_CLEAR "THIS BP: K4, LEFT"
+#define PL_FREE "FREE"                   /* (MIX, LINK: PATTERN or FREE) */
+#define PL_STAYS "BRK SEQ STAYS"
+#define PL_STAYS2 "WHATEVER PATTERN PLAYS"
+#define PL_FOLLOWS "BRK SEQ FOLLOWS"
+#define PL_FOLLOWS2 "EACH PATTERN'S OWN"
+#define NH_FREE "BRK SEQ'S LINK IS FREE"
 #define PL_STEP "WRITE A STEP FIRST"      /* (nothing there to turn: on THE BREAK every knob, ROTATE on a row with no step) */
 #define PL_RAW "AS RECORDED"             /* (the picture's line: THE BREAK; a BP with nothing in it) */
 #define PL_EMPTY "EMPTY"

@@ -2,8 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- **KNOWN, NOT REPAIRED: A TRICK AND AN EFFECT OF EFFECTS 2 TOGETHER** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24, on TRICKS with ARP's EFFECTS 2 latched): with some of the last ones latched (REV TAIL, TAIL CUT, CLIMB,
-  SUB DROP) the strip says a trick's place one 16th later than the engine's own step has it begin or end (probe tkmiss). Not known yet whether it is heard or only shown.
+- **KNOWN, NOT REPAIRED: A TRICK UNDER DOUBLE** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24): while DOUBLE (EFFECTS 2) plays the break twice as fast, its place goes on by two 16ths at once, and the strip can say a
+  trick's beginning or end one 16th late (probe tkmiss). The eleven others of EFFECTS 2's first twelve, tried one by one, and the last four: nothing.
 - REC + PRESETS on BRK SEQ loads a ready one into the BP again (27 Dec 2026: brkseq-chaos.md, first entry).
 - **DECIDED, FOR THE BLACK'S VERSION 24: HOME › TRICKS' NEW PAGE** (27 Dec 2026, FLEXOR: "Mets cette page", after its screens, before and after, and a short text of what each part does). What they saw and said yes to: the strip
   showing where the trick lands (purple coming, orange heard), the keys eight by two with a sign, a colour a family and three letters, ALL KEYS (START and PLAYS of the sixteen together), KICK OUT off to start, a lit key pressed again: OFF. The CUSTOM alone. How KICK OUT sounds

@@ -1,0 +1,117 @@
+# LOAF BREAKER (27 Dec 2026, FLEXOR: "que les patterns de break puissent être liés ou non, au patterns et aux chaînes de pattern"): BRK SEQ, MIX, K4
+# LINK. PATTERN: each pattern brings the BRK SEQ pattern picked on it (scenario poly). FREE: what plays stays, whatever pattern comes, a pick is no
+# pattern's own; back to PATTERN: the pattern's own, at the bar's end while playing. SEL + REC on MIX empties the BP, again: back.
+# app/build/host/loaf-breaker_host tests/scenarios/brklink.txt app/build/scenarios
+wait 4200
+# P1 has AMEN, P2 JUNGLE, picked on each
+go BRK_SEQ
+wait 300
+turnto PRESET AMEN
+wait 200
+expect ppat 16
+expect pbp 17
+go PERFORM
+wait 200
+turn PRESET 1 10
+wait 300
+expect pattern 1
+go BRK_SEQ
+wait 200
+turnto PRESET JUNGLE
+wait 200
+expect ppat 18
+expect pbp 19
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect ppat 16
+# MIX (one left of the kick's row), K4 right: FREE. Every pattern plays on what is in; a pick on one stays, and none has it
+go BRK_SEQ
+wait 200
+turn ALGO -1 10
+wait 100
+expect plrow 20
+turn K4 1 10
+wait 100
+expect_msg BRK SEQ STAYS / WHATEVER PATTERN PLAYS
+go PERFORM
+turn PRESET 1 10
+wait 300
+expect pattern 1
+expect ppat 16
+expect pbp 19
+press REC
+wait 50
+turn ALGO 4 10
+release REC
+wait 200
+expect ppat 20
+expect pbp 19
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect ppat 20
+expect pbp 17
+# playing, the patterns one after the other: still
+tap PLAY
+wait 900
+turn PRESET 1 10
+wait 4000
+expect pattern 1
+expect ppat 20
+# SAVE, off and on: FREE, and what was in
+tap PLAY
+wait 200
+tap SAVE
+wait 1500
+reboot
+wait 4200
+expect ppat 20
+expect pattern 1
+# K4 left, playing: the pattern's own, at the bar's end
+go BRK_SEQ
+wait 200
+turn ALGO -1 10
+tap PLAY
+wait 500
+turn K4 -1 10
+wait 100
+expect_msg BRK SEQ FOLLOWS / EACH PATTERN'S OWN
+wait 2500
+expect ppat 18
+tap PLAY
+wait 200
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect ppat 16
+expect pattern 0
+# SEL + REC on MIX: the whole BP empty, again within 4 s: back; a ready one: as it comes
+go BRK_SEQ
+wait 200
+press SEL
+wait 50
+tap ARP
+wait 50
+release SEL
+wait 200
+expect ppat 0
+expect plk 32007
+expect plrow 20
+press SEL
+wait 50
+tap REC
+wait 50
+release SEL
+wait 100
+expect_msg BP1 / SEL + REC: BACK
+expect plk 32000
+press SEL
+wait 50
+tap REC
+wait 50
+release SEL
+wait 100
+expect_msg BP1 / BACK
+expect plk 32007

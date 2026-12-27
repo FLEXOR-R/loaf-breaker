@@ -663,10 +663,10 @@ static uint32_t chk_get(uint32_t i)       /* (a value another version wrote, pas
  * that 16th) and an FX row (each step's effect: SHRED's old schemes' rolls, reverse, octaves, cut, REST, STOP). Its
  * rows, as SEQ's lanes: K, then its bars 2-4 while its LENGTH has them, S, H, L, FX, then MIX; ALGORITHM the row, the
  * white keys its 16 steps. A lane's row: K1 LENGTH 16 / 32 / 64, K2 HITS (the lane's steps spread evenly), K3 ROTATE, K4
- * RATE; FX: K1 LENGTH, K2 the effect the keys put, K3 ROTATE; MIX: K1 VARY, K2 GAPS, K3 PICK, K4 CLEAR (five detents left).
+ * RATE; FX: K1 LENGTH, K2 the effect the keys put, K3 ROTATE; MIX: K1 VARY, K2 GAPS, K3 PICK, K4 LINK (SEL + REC there: CLEAR).
  * PRESETS: THE BREAK (24 Dec 2026), BP1-BP16, the presets, SHRED's schemes, the chains, round (playing: at the bar's end). SEL + ARP a BP
  * copied, pasted, a ready one kept; SEL + REC the row empty, again: back. set2.pl[16] / plx[16], pl_cur, pl_off (the BSQ key) */
-static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "PICK", "CLEAR"},
+static const char *const PL_NAME[3][4] = {{"LENGTH", "HITS", "ROTATE", "RATE"}, {"VARY", "GAPS", "PICK", "LINK"},
                                           {"LENGTH", "EFFECT", "ROTATE", 0}};
 static const char *const PL_LANE[5] = {"KICK", "SNARE", "HAT", "LOOP", "FX"};
 static const char *const PL_PICK_NAME[BRK_PL_PICKS] = {"FIRST", "FOLLOW", "CYCLE", "RANDOM"};   /* (2 Dec 2026: MIX K3) */
@@ -810,7 +810,10 @@ static void pl_from_break(void)          /* (the first step on THE BREAK, on an 
                     pl_bit(l < 3u ? poly_now->st[l] : polyx_now->l, s);
 }
 static int pl_keyed(void) { return poly_off && (bk_has(BKF_PLY) || bk_has(BKF_SCH)); }   /* (off by the BSQ key, which can put it back on) */
+static void scene_in(uint32_t i, uint32_t v);   /* (seq.c) */
 static uint8_t pl_ld_at = 0xFFu;         /* (pl_load_turn: the BP its copy is of) */
+static pl_pat_t pl_was;                  /* (its copy; SEL + REC's on MIX) */
+static plx_t plx_was;
 static void pl_changed(int knob)         /* (an edit: a step, a paste, a clear is heard at once, BRK SEQ on again; a knob leaves the BSQ key's
                                           * switch alone, 25 Dec 2026) */
 {
@@ -855,8 +858,6 @@ static int pl_keep(void)                 /* a touch on a ready one, on THE BREAK
 static int pl_load_turn(int32_t d)
 {
     static uint8_t ld;                   /* (0 as it was, 1 + the preset's place) */
-    static pl_pat_t p;
-    static plx_t x;
     uint32_t c = pl_in();
     char t[12], n[12];
     if (c >= PL_PATS) {
@@ -864,16 +865,16 @@ static int pl_load_turn(int32_t d)
         return 1;
     }
     if (pl_ld_at != c) {
-        p = set2.pl[c];
-        x = set2.plx[c];
+        pl_was = set2.pl[c];
+        plx_was = set2.plx[c];
         ld = 0u;
     }
     ld = (uint8_t)clamp((int32_t)ld + (d > 0 ? 1 : -1), 0, (int32_t)(PL_WHEEL - PL_PATS));
-    set2.pl[c] = p;
-    set2.plx[c] = x;
+    set2.pl[c] = pl_was;
+    set2.plx[c] = plx_was;
     pl_name(c, t);
     if (ld) {
-        uint32_t pk = pl_empty(&p, &x) ? set2.plpk : pl_pick(), o = pl_ord(PL_PATS + ld - 1u);
+        uint32_t pk = pl_empty(&pl_was, &plx_was) ? set2.plpk : pl_pick(), o = pl_ord(PL_PATS + ld - 1u);
         pl_pre_load(&set2.pl[c], &set2.plx[c], o - PL_PATS);
         pl_pick_put(pk);
         pl_name(o, n);
@@ -917,20 +918,18 @@ static void poly_value(int i, char *t)
     else if (i == 2)
         text_cat(t, PL_PICK_NAME[pl_pick()]);
     else
-        text_cat(t, "< 5X");
+        text_cat(t, pl_free ? PL_FREE : "PATTERN");
 }
 static const char *poly_wait(uint32_t k)   /* (this row's knob k: nothing to turn on THE BREAK, no step to ROTATE; an empty BP keeps its VARY, GAPS,
                                           * PICK, a LENGTH, a RATE, for the steps to come: they turn) */
 {
     uint32_t r = pl_row();
-    if (r < PL_MIX && r / 4u == PL_FXL && k == 1u)
-        return 0;                        /* (the effect the keys put) */
+    if (r < PL_MIX ? r / 4u == PL_FXL && k == 1u : k > 2u)
+        return 0;                        /* (the effect the keys put; LINK) */
     if (pl_in() == PL_THEBREAK || (r < PL_MIX && k == 2u && !pl_hits(r / 4u)))
         return PL_STEP;
-    return nh(r >= PL_MIX && k > 2u ? 0 : pl_empty(poly_now, polyx_now) ? NH_BP : pl_keyed() ? OFF_BSQ : 0);   /* (CLEAR: always) */
+    return nh(pl_empty(poly_now, polyx_now) ? NH_BP : pl_keyed() ? OFF_BSQ : 0);
 }
-static uint8_t pl_clr_n;                 /* (MIX's CLEAR: detents left, within 2 s of each other) */
-static uint32_t pl_clr_t;
 static void poly_turn(int i, int32_t d)
 {
     uint32_t r = pl_row(), l = r / 4u, n, s;
@@ -976,28 +975,16 @@ static void poly_turn(int i, int32_t d)
         p->gaps = (uint8_t)((p->gaps & ~1u) | (d > 0 ? 1u : 0u));
     else if (i == 2)                     /* (2 Dec 2026, FLEXOR: PICK, which slice of the role: FIRST FOLLOW CYCLE RANDOM) */
         pl_pick_put((uint32_t)clamp((int32_t)pl_pick() + sg, 0, BRK_PL_PICKS - 1));
-    else {                               /* (K4) CLEAR, five detents left: a BP as new, 32 steps; a ready one as it comes */
-        uint32_t now = plat_ms();
-        if (d > 0 || now - pl_clr_t > 2000u)
-            pl_clr_n = 0u;
-        pl_clr_t = now;
-        if (d > 0)
-            return;
-        if (++pl_clr_n < 5u) {
-            nm[0] = '<', nm[1] = ' ';
-            int_text(5 - (int32_t)pl_clr_n, nm + 2);
-            text_cat(nm, " MORE");
-            app_say("CLEAR", nm);
-            return;
-        }
-        pl_clr_n = 0u;
-        pl_name(pl_in(), t);
-        app_say(pl_is_pre ? PL_BACK : "BRK SEQ CLEAR", t);
-        if (pl_is_pre)
-            pl_scr_at = 0xFFu;
-        else
-            pl_blank(p, polyx_now);
-        pl_changed(1);
+    else {                               /* (K4) LINK (27 Dec 2026, FLEXOR: "que les patterns de break puissent être liés ou non, au patterns et aux chaînes
+                                          * de pattern"): right FREE; left, the pattern's own comes back, at the bar's end while playing */
+        n = pl_own_get(pat_cur());
+        s = pl_free;
+        set2.pl_off = (uint8_t)((set2.pl_off & ~4u) | (d > 0 ? 4u : 0u));
+        if (s && !pl_free && bch_run < 0 && bch_pend < 0)
+            scene_in(2u, n);
+        app_say(pl_free ? PL_STAYS : PL_FOLLOWS, pl_free ? PL_STAYS2 : PL_FOLLOWS2);
+        set_dirty = 1u;
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     }
     poly_value(i, t);
@@ -1299,7 +1286,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
                                           * above the rows' outline, never under it; BAR n/N at the right, the words
                                           * before it shortened until they fit: PRESET left out, NEXT as >) */
         char u[8], nm[24], nx[24];
-        const char *st_ = poly_off ? OFF_BSQ : pl_in() == PL_THEBREAK ? PL_RAW : ow ? PL_EMPTY : "ON";
+        const char *st_ = poly_off ? OFF_BSQ : pl_in() == PL_THEBREAK ? PL_RAW : ow ? PL_EMPTY : pl_free ? PL_FREE : "ON";
         const felucca_font_t *sf = poly_off ? &FONT_T : &FONT_XS;
         int32_t xx = 4, bx, need, pre = pl_is_pre, nxw = 0;
         t[0] = 0;
@@ -1412,7 +1399,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
     h = 206 - y;                         /* (MIX: to the cards, 31 rows) */
     {                                    /* (2 Dec 2026, FLEXOR: "le bandeau mix ... un autre étage reconnaissable du
                                           * séquenceur", not words noted round it: a band of its own under an amber rule,
-                                          * its three settings as framed cells, name and value) */
+                                          * its four settings as framed cells, name and value) */
         static const char *const GN[2] = {"HOLD", "BREAK"};
         const char *cn[4], *cv[4];
         uint16_t cc[4];
@@ -1436,9 +1423,9 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             cv[2] = PL_PICK_NAME[pl_pick()];
             cc[2] = pl_pick() ? C_AMB : C_GRAY;
         }
-        cn[3] = "CLEAR";
-        cv[3] = "< 5X";
-        cc[3] = C_GRAY;
+        cn[3] = "LINK";
+        cv[3] = pl_free ? PL_FREE : "PATTERN";
+        cc[3] = pl_free ? C_AMB : C_GRAY;
         cv_rect(0, y, 240, h, sel ? C_LINE : C_BLOCK);
         cv_rect(0, y - 1, 240, 1, sel ? C_WHITE : C_AMB);
         cv_text(18 - 2 - text_w(&FONT_T, "MIX"), y + 8, &FONT_T, "MIX", sel ? C_WHITE : C_AMB);
@@ -1612,8 +1599,33 @@ static int pl_clear(void)
     static uint32_t at;
     uint32_t r = pl_row(), l = r / 4u, o = r % 4u * 16u, n = pl_n(l), g[4], s, any = 0u;
     const char *say = "";
-    if (r >= PL_MIX) {
-        foot_say(PL_CLEAR);
+    if (r >= PL_MIX) {                   /* (27 Dec 2026: MIX: the whole BP, as K4's CLEAR; a ready one as it comes) */
+        uint32_t c = pl_in();
+        char t[12];
+        pl_name(c, t);
+        if (pl_is_pre) {
+            pl_scr_at = 0xFFu;
+            say = PL_BACK;
+            pl_changed(0);
+        } else if (c < PL_PATS && !pl_empty(&set2.pl[c], &set2.plx[c])) {
+            pl_changed(0);               /* (the copy is this one's from here) */
+            pl_was = set2.pl[c];
+            plx_was = set2.plx[c];
+            pl_blank(&set2.pl[c], &set2.plx[c]);
+            of = (uint8_t)c;
+            ofr = PL_MIX;
+            at = plat_ms();
+            say = PL_UNDO;
+            poly_push();
+        } else if (c < PL_PATS && of == c && ofr == PL_MIX && pl_ld_at == 0xFFu && plat_ms() - at < 4000u) {
+            set2.pl[c] = pl_was;
+            set2.plx[c] = plx_was;
+            of = PL_SAME;
+            say = "BACK";
+            pl_changed(0);
+        } else
+            say = PL_EMPTY;
+        app_say(t, say);
         return 1;
     }
     n = n > o + 16u ? 16u : n - o;
@@ -1925,7 +1937,7 @@ static int pl_view(void)                 /* SEL + HOME: 32 steps, the two bars, 
 static void pl_load(void)                /* (power-on, a restore, RESET: what is in is what the saved bytes say; on SAME, as SAVE left it) */
 {
     uint32_t b = pl_own_get(pat_cur());
-    pl_bare = b == PL_THEBREAK || (b == PL_SAME && set2.pl_off & 2u);
+    pl_bare = pl_free || b == PL_SAME ? (set2.pl_off & 2u) != 0u : b == PL_THEBREAK;
     clip_bp = -1;
     poly_push();
 }
