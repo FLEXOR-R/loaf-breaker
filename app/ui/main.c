@@ -2790,8 +2790,14 @@ void app_frame(void)
     if (!ui.redraw)
         return;
     if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
-        ui.shown != PAD_TAPESTOP)        /* (0.9.30: VINYL BREAK's platter over it) */
+        ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */
+#if LB_TRICKS && TS_STRIP
+        if (pg_row() == R_TS)
+            ts_strip(&st);
+        else
+#endif
         draw_wave(&st, b);
+    }
     if (ui.redraw & RG_FX) {
         if (ui.shown >= 100)
             draw_key(ui.shown - 100, &st);

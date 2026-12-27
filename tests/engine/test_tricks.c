@@ -17,6 +17,7 @@ static uint32_t plen = 72993u, prate = 22050u, pbpm = 14500u;
 static brk_break_t bk;
 static float a[LEN], b[LEN];
 static uint32_t on_at, off_at;           /* (samples: when the engine said it began, was over) */
+static uint32_t ev[16], nev;             /* (each time it began, each time it was over) */
 
 static void mk(void)
 {
@@ -41,7 +42,7 @@ static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bar
     brk_padset(&ps);
     brk_gen(&G);
     brk_play(1);
-    on_at = off_at = 0u;
+    on_at = off_at = nev = 0u;
     for (i = 0; i < LEN; i += BLOCK) {
         if (w && i >= press && !down)
             brk_trick(w), down = 1u;
@@ -52,6 +53,8 @@ static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bar
             on_at = i + 1u;
         if (on_at && !off_at && !brk_trick_on(&nx))
             off_at = i;
+        if ((brk_trick_on(&nx) != 0u) != (nev & 1u) && nev < 16u)
+            ev[nev++] = i;
     }
 }
 static float rms(const float *x, uint32_t f, uint32_t n)
@@ -150,6 +153,26 @@ int main(int argc, char **argv)
             CHECK(differs(0u, LEN) >= bar * 2u - 256u, "%s on the BAR", NAME[T[e]]);
             CHECK(rms(b, bar * 2u, bar / 4u) > 1e-4f && jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "%s, LENGTH %u: heard, no click", NAME[T[e]], L[i]);
         }
+    }
+    for (i = 0; i < 6u; i++) {           /* (27 Dec 2026) BREAK END pressed inside its place (PITCH RISE: 8 16ths, 24 to 31): what is left of it, over on the same 1; less than
+                                          * 1/8 left: at the next end. Before it: as ever */
+        static const uint8_t AT[6] = {20, 23, 24, 27, 29, 30}, ON[6] = {24, 24, 25, 28, 30, 56};
+        run(b, BRK_TRICK(BRK_TK_RISE, 0u, BRK_TK_LOOPEND, 1u, 1u), N16 * AT[i] + 1000u, N16 * AT[i] + 3000u);
+        CHECK(on_at && (int)on_at - (int)(N16 * ON[i]) < 600 && (int)on_at - (int)(N16 * ON[i]) > -600, "BREAK END pressed in the 16th %u: from the 16th %u (%d samples)", AT[i],
+              ON[i], (int)on_at - (int)(N16 * ON[i]));
+        CHECK(nev == 2u && (int)ev[1] - (int)(N16 * (ON[i] < 32u ? 32u : 64u)) < 600 && (int)ev[1] - (int)(N16 * (ON[i] < 32u ? 32u : 64u)) > -600,
+              "BREAK END pressed in the 16th %u: over on the 1, once (%u)", AT[i], nev);
+        CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "BREAK END pressed in the 16th %u: no click", AT[i]);
+    }
+    for (i = 0; i < 2u; i++) {           /* HELD (LATCH the same) with an end: at each end, the break plain between two; let go while it waits: nothing more */
+        uint32_t g = i ? BRK_TK_LOOPEND : BRK_TK_BAREND, len = i ? 32u : 16u, j;
+        run(b, BRK_TRICK(BRK_TK_RISE, 0u, g, 0u, 1u), N16 * 3u, N16 * 66u);
+        CHECK(nev == 2u * (66u / len), "HELD, %s END: %u times (%u)", i ? "BREAK" : "BAR", 66u / len, nev / 2u);
+        for (j = 0; j < nev; j++) {
+            int at = (int)(N16 * (len * (j / 2u + 1u) - (j & 1u ? 0u : 8u)));
+            CHECK((int)ev[j] - at < 600 && (int)ev[j] - at > -600, "HELD, %s END: event %u (%d samples)", i ? "BREAK" : "BAR", j, (int)ev[j] - at);
+        }
+        CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "HELD, %s END: no click", i ? "BREAK" : "BAR");
     }
     printf("test_tricks: %d of %d\n", checks - fails, checks);
     return fails != 0;

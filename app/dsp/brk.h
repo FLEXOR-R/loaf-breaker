@@ -286,6 +286,7 @@ enum { BRK_TK_NONE, BRK_TK_SRUSH, BRK_TK_KRUSH, BRK_TK_DRILL, BRK_TK_LOOP, BRK_T
 #define BRK_TRICK(e, len, grid, once, n) ((e) | (len) << 8 | (grid) << 14 | (uint32_t)(once) << 19 | ((uint32_t)(n) & 255u) << 24)
 void brk_trick(uint32_t w);
 uint32_t brk_trick_on(uint32_t *next);
+uint32_t brk_trick_len(uint32_t w, uint32_t *q);   /* (LAB) the 16ths word w plays; *q those behind the one heard */
 #endif
 void brk_bcore_fire(void);
 uint32_t brk_bcore_moving(void);         /* (a move playing now) */

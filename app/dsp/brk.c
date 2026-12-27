@@ -1249,18 +1249,20 @@ BRK_COLD static void tk_poll(void)       /* (once a render) a key pressed, or le
     uint32_t w = p_tk;
     if (!p_playing) {                    /* (STOP: nothing goes on; held, it begins with PLAY) */
         tk_end();
-        tk_wait = w;
+        tk_wait = w & 255u ? w : 0u;
         tk_seen = w;
         return;
     }
     if (w == tk_seen)
         return;
     tk_seen = w;
-    if (w) {
+    if (w & 255u) {
         tk_wait = w;
         tk_tap = (uint8_t)(tk_tap & 2u);
         return;
     }
+    if (w || (tk_wait && tk_tap & 4u))   /* (LAB: taken back; or it has had its turn, and is let go) */
+        tk_wait = 0u, tk_tap = (uint8_t)(tk_tap & 2u);
     if (tk_wait && TK_END(tk_wait))
         tk_wait |= 1u << 19;             /* (it waits for the end: once) */
     else if (tk_wait && !(tk_wait >> 19 & 1u) && !tk_w)
@@ -1287,7 +1289,17 @@ BRK_COLD static int tk_now(const brk_break_t *b, uint32_t g)   /* the one waitin
     uint32_t s = tk_wait >> 14 & 31u, n = s == BRK_TK_LOOPEND ? loop_steps(b) : 16u, l = tk_len(tk_wait);
     if (!TK_END(tk_wait))
         return !(g % (s ? s : 1u));
-    return (s == BRK_TK_LOOPEND ? (uint32_t)(step + 1) % n : g & 15u) == (l < n ? n - l : 0u);
+    s = s == BRK_TK_LOOPEND ? (uint32_t)(step + 1) % n : g & 15u;
+    if (s < (l < n ? n - l : 0u) || (n - s < l && n - s < 2u))   /* (LAB: less than 1/8 of it left: the finger is early for the next one) */
+        return 0;
+    if (n - s < l)                       /* (LAB: pressed inside its place: what is left of it, over on the same 1) */
+        tk_wait = (tk_wait & ~(63u << 8)) | (n - s) << 8;
+    return 1;
+}
+BRK_COLD uint32_t brk_trick_len(uint32_t w, uint32_t *q)   /* (LAB, the page's strip: the 16ths word w plays; those behind the one heard) */
+{
+    *q = tk_q;
+    return tk_len(w);
 }
 BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick over, the next one in, then the step's own work */
 {
@@ -1295,8 +1307,12 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
     uint32_t g = steps_total - pat_org, e, after = 0u;
     if (tk_w) {
         tk_q++;
-        if (tk_tap == 2u || (tk_w >> 19 & 1u && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u))))
+        if (tk_tap == 2u || ((tk_w >> 19 & 1u || TK_END(tk_w)) && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u)))) {
+            e = TK_END(tk_w) && !(tk_w >> 19 & 1u) && !tk_wait ? p_tk : 0u;   /* (LAB: HELD or LATCH with an end: over with it, and again at the next one) */
             tk_end();
+            if (e)
+                tk_wait = e, tk_tap = 4u;
+        }
     }
     if (tk_wait && tk_now(b, g)) {
         uint32_t tap = tk_tap == 1u;
