@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE KICK'S SECOND ROUND, TO BE JUDGED** (27 Dec 2026, FLEXOR: "Go kick ultracode"): built and checked on the local branch kl2/fin2 (14f0a95f; the trial merge with VERSION 26 is kl2/fin2m, its notes whole there), not in dev: LAST's TYPE (PULSE, TORN)
+  and EVOLVE, MOVE (SWELL, KNOCKS), REESE and GRAVEL in the tempo. FLEXOR's private listening page: https://claude.ai/artifact/VCC34c2i29pT7aqQSBDR9y (answers in its store, `choix`). What they keep goes in the BLACK; 2,776 B of its flash left with all of it.
 - **MID EQ, GLUE, GABBER** (19 Dec 2026, a TEST, FLEXOR: "mélanger un petit peu les bonnes idées des deux [LOAF et
   GABBERKIX] afin d'arriver à des meilleurs résultats ... le moteur de kick ultime avec de la variation"; "oui pousse ça
   dans le test"): GABBERKIX's ideas rewritten in our own code (its code GPL: never copied into dev), the first three of
