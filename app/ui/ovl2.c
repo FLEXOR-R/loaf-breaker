@@ -67,7 +67,11 @@ static uint32_t o2_only(uint32_t e)      /* 0, or the one it always takes, by wh
 }
 static uint32_t o2_route(uint32_t e) { return o2_only(e) ? o2_only(e) : o2_get(e, 1u) % 3u; }   /* (app.c arp_route's, past 15) */
 static void o2_route_set(uint32_t e, uint32_t r) { o2_set(e, 1u, r % 3u); }
-static void o2_k3_turn(uint32_t e, int32_t d) { o2_set(e, 2u, (uint32_t)clamp((int32_t)o2_get(e, 2u) + (d > 0 ? 1 : -1), 0, 3)); }
+static void o2_k3_turn(uint32_t e, int32_t d)
+{
+    o2_set(e, 2u, (uint32_t)clamp((int32_t)o2_get(e, 2u) + (d > 0 ? 1 : -1), 0, 3));
+    o2_set(e, 2u, o2_get(e, 2u));        /* (a list of less than four: nothing kept past its last one, that a longer list would play one day) */
+}
 static const char *o2_four(uint32_t e, uint32_t name) { return O2_FOUR[O2[e - 16u].k3 >> 2][name ? 0u : 1u + o2_get(e, 2u)]; }   /* (0: none) */
 static uint32_t ovl_next(uint32_t e, int32_t d)   /* the next effect, round the thirty-two */
 {

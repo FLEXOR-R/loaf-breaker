@@ -49,7 +49,7 @@
     Y(OVER, "NOW", "1 BAR", "2 BARS", "4 BARS") \
     Y(STEP, "+1", "+2", "-1", "-2") \
     Y(WAY, "DOWN 1", "DOWN 2", "UP 1", "UP 2") \
-    Y(TIMES, "X2", "X4", "FILL", "GALLOP") \
+    Y(TIMES, "X2", "X4", "FILL", "PAIRS") \
     Y(DUBS, "3/16", "1/8", "1/12", "1/16") \
     Y(ONTO, "KICKS", "+ CUT", 0, 0) \
     /* (the next ones here: one word, its four) */

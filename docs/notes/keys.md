@@ -23,7 +23,7 @@
   | 1 | REPEAT, RPT | the piece just played goes round | 100 ALL | RATE 1/8 | keep.c |
   | 2 | RUSH, RUS | repeats faster and faster up to the bar's end, the lows out | 50 ALL | BARS 1 BAR | keep.c |
   | 3 | ROLL UP, RLU | a roll that climbs, a semitone a repeat at 50 | 50 ALL | RATE 1/16 | keep.c |
-  | 4 | DOUBLE, DBL | the break and the kick twice as many in the bar, at their own pitch, while held (K1 is LENGTH: of each piece) | 100 ALL | TIMES X2 (X2 X4 FILL GALLOP) | ovl.c `dbl_n`, brk.c, fx2_hits.h |
+  | 4 | DOUBLE, DBL | the break and the kick twice as many in the bar, at their own pitch, while held (K1 is LENGTH: of each piece) | 100 ALL | TIMES X2 (X2 X4 FILL PAIRS) | ovl.c `dbl_n`, brk.c, fx2_hits.h |
   | 5 | HALF ALL, HAL | half speed, kick and break | 100 ALL | HALVES 1/2 BAR | keep.c |
   | 6 | STRETCH, STR | an old sampler's grains, the pitch kept | 100 ALL | FINE 1/32 | keep.c |
   | 7 | SCRATCH, SKR | the record back and forth | 50 ALL | RATE 1/4 | keep.c |

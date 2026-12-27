@@ -57,7 +57,7 @@ extern volatile uint8_t ovl_am[OVL_N], ovl_k[OVL_N - 16];
 static inline uint32_t ovl_live(uint32_t e, uint32_t who) { return ovl_on[who] >> e & 1u ? 1u + ovl_am[e] : 0u; }
 static inline uint32_t ovl_k3(uint32_t e) { return ovl_k[e - 16u]; }
 /* DOUBLE (brk.c dt_16th, fx2_hits.h dbl_hits), by its K3: X2, X4: twice, four times as fast, from the pattern's start; FILL: each bar's beats as they are, as they
- * are, its first half in one, all of it in one; GALLOP: every hit twice, a 16th apart. How many steps the pattern's 16th q has, and the 16th they begin from */
+ * are, its first half in one, all of it in one; PAIRS: every hit twice, a 16th apart. How many steps the pattern's 16th q has, and the 16th they begin from */
 uint32_t dbl_n(uint32_t q);
 uint32_t dbl_at(uint32_t q);
 void ovl_set2(uint32_t brk, uint32_t kick, const uint8_t *k3);   /* (before ovl_set) those on that take the BREAK, the KICK; the second sixteen's K3 */
