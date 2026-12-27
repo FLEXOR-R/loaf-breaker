@@ -303,7 +303,11 @@ static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' m
  * DIRT, LIFT, ROOM) by theirs, the open hat's two, the wheel. The Studio's numbers: 0 to 3 are 0.9.138's four parts, their knobs where they were
  * (dr_old, ui/studio.c ed_enter), these two pages have DR_NUM + 0, + 1 */
 enum { DF_LEVEL, DF_TUNE, DF_DECAY, DF_TONE, DF_SNAP, DF_DRIVE, DF_X, DF_DROP = DF_X, DF_TIME, DF_DIRT, DF_LIFT, DF_ROOM, DF_OHD, DF_OHL,
-       DF_SOUND, DF_HBRK, DF_HIT, DF_NO };   /* (DF_HBRK, DF_HIT: perchit.c's) */
+       DF_SOUND,
+#if LB_BHIT
+       DF_HBRK, DF_HIT,                  /* (perchit.c's) */
+#endif
+       DF_NO };
 #define DR_NUM 11u
 static uint8_t dr_old;                   /* (a number of before is asked: 1 + it) */
 static uint32_t dr_f(uint32_t p, uint32_t k)
@@ -335,13 +339,19 @@ static uint32_t dr_at(uint32_t v) { return dr_own[v].kept || dr_old ? 1u + pp_at
 static const char *dr_name(uint32_t p, uint32_t k)
 {
     static const char *const N[DF_NO + 1] = {"LEVEL", "TUNE", "DECAY", "TONE", "SNAP", "DRIVE", "DROP", "TIME", "DIRT", "LIFT", "ROOM", "OH DECAY",
-                                             "OH LEVEL", "SOUND", "BREAK", "SNARE", 0};
+                                             "OH LEVEL", "SOUND",
+#if LB_BHIT
+                                             "BREAK", "SNARE",
+#endif
+                                             0};
     uint32_t v = p / DR_PN, f = dr_f(p, k);
     int smp = perc_smp(v) || perc_brk(v);
     if (DR_ISLAB(p))
         return lab_name(v, DR_Q(p) - 3u, k);
+#if LB_BHIT
     if (f == DF_HIT && v)
         return "HAT";
+#endif
     if (f == DF_SNAP)                    /* (the synthesis's alone: a hit, a sample: no card) */
         return smp ? 0 : v == PV_HAT ? "CUT" : v == PV_CLAP ? "SPREAD" : N[f];
     return f == DF_TONE && v == PV_HAT && !smp ? "NOISE" : f == DF_SOUND && dr_old ? "PRESET" : N[f];

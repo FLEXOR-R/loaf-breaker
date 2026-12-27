@@ -2,6 +2,17 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
+  les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
+  neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.
+  - *One place decides*: ui/page.c `my_over()`: the setting on, the page's door has no white keys of its own (`white(PG_ASK)`), and no break written step by step (SEQ, REC,
+    stopped: its slices stay). There `pg_white` hands the key to `my_white` and notes R_MY for its release, so a key let go on another page still lets go. `pg_slices` is then
+    false: no slice's knobs, no KEYS click. The lights: `my_lit`. PERFORM's sentence: MY_OVER.
+  - A page with its own white keys keeps them: KICKS, TRICKS, EFFECTS, EFFECTS 2, SPLIT's GRID, BRK SEQ, SEQ's steps, GLO's SYNC and SCREEN; EDIT stopped, keys 1 to 4 the
+    drums (the others MY KEYS). Notes coming in by MIDI stay the slices.
+  - The knobs stay the page's while a BLACK KEYS function is down on a white key (`my_free`, every page but MY KEYS). SEL picks a key without playing it on MY KEYS alone.
+  - Probe myall, scenario mywhite.
+- **A BREAK'S SNARES AND HATS AS DRUMS** (VERSION 30): drums.md, first entry.
 - **MY KEYS: BLACK KEYS, and the third part, PERFORM** (27 Dec 2026, VERSION 29, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "j'ai besoin rapidement d'une version ou je peux aussi mettre les black keys dans les my keys de la custom"; "après assign et
   setting sur les onglets du bas, il y a un troisième onglet qui s'appelle perform, qui me permet d'avoir en fait les 4 knobs de perform au lieu d'avoir les réglages des différentes touches blanches"; "que je ne puisse en sortir que en appuyant sur Home ... il
   faut que le knob algorithme puisse changer les breaks, que le knob select puisse avoir l'effet qu'il a d'habitude ... C'est l'équivalent de si j'étais sur le menu perform, mais avec les white keys changés par my keys"; "Quand j'aurai glissé sur ce mode-là,

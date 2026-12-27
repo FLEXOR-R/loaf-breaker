@@ -2,6 +2,20 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **ANY BREAK'S SNARE OR HAT AS A DRUM** (27 Dec 2026, VERSION 30, in the simulator; the CUSTOM BLACK alone, `LB_BHIT`, ui/perchit.c; FLEXOR: "que je puisse choisir tous les
+  snares présents dans mes breaks dans le snare lab, par exemple break 1 puis un autre setting avec snare 1,2 3 etc"; "J'ai besoin que les snares et hh soient des instruments
+  que je peux choisir dans le drum lab"). EDIT, SNARE or HAT, the part BREAK (the second): K1 the break (OFF at the left: the drum as it was), K2 which of its hits (n / how many),
+  DECAY, LEVEL. The built-in breaks and the player's own.
+  - *The engine*: PX_RSV = PX_HIT, PX_PRE the hit from 0, PX_DTIME the break + 1: the voice plays as PX_SAMPLE from a second sample place (perc.h PS_N: 4 the snare's, 5 the
+    hat's), silent until it is there. SHAPE, ROOM, the mix as for a sample; CRACK, BODY and METAL act on synthetic drums alone.
+  - *Taking it*: which are snares or hats is BREAK MIX's own reading (`brk_auto_roles`), bar by bar. A coded slot is read from a bar's start only: the break playing, from its own
+    samples at once; another, its bars over pcm_a's second half while the first bar plays or stopped (`gl.stage` 4, as a gapless change), then the break's second bar is written
+    again. The break heard is bit for bit the same (measured: stopped, playing, several asked in a row). Kept in RAM, ADPCM at 22 kHz: 6,144 samples of the snare (279 ms), 4,096
+    of the hat (186), 5,120 B. Taken again at power-on.
+  - *Limits*: playing, another break's hit comes at the next first bar; with a break of one bar in play (one of the player's), at the next two-bar one; the player's bank written
+    again: a break's number may be another's. A firmware without it plays the drum's own sound.
+  - *Repaired on the way*: `bh.at` cleared before the coder is primed (the same hit was coded two ways).
+  - In the BLACK the LAB's part numbers after SOUND are one more (`DR_Q`). Probes bhkey, bhn, bhsum; scenarios breakhits, labpages.
 - **The LABs' pages are played again, in the CUSTOM BLACK alone** (26 Dec 2026, VERSION 20): custom.md, first entry; `LAY_NO_LABPG` is 1 but there and in the VST. Scenario labpages.
 - **EDIT's DRUMS, a door** (25 Dec 2026, the next LOAF BREAKER's S3, branch `next-s3`; the plan's 2.2). **Where an entry below names a page, a tab, a
   part or a knob, it is of the menu before** (P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE, the LABs, SECT, BEGINNER's, CLASSIC); what it says of
